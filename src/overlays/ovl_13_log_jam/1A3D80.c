@@ -1,68 +1,20 @@
 #include "common.h"
+#include "logJam.h"
 
 extern s16 D_800CDD6A_main;
 extern u8 D_800D1FF0_main;
-extern Gfx D_8010E190_log_jam[];
-s32 func_8010DA84_log_jam(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+extern Gfx logJam_SprGfxSetup[];
+s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
 
-typedef struct UnkLogJam0C {
-    /* 0x00 */ s16 index;
-    /* 0x02 */ s16 group;
-    /* 0x04 */ s16 timer;
-    /* 0x06 */ s16 member;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 prev;
-} UnkLogJam0C; // sizeof 0xC
+extern UnkLogJam0C *logJam_Tally;
 
-extern UnkLogJam0C *D_8010E5D0_log_jam;
-
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} RGBA;
 extern u8 D_800D2008_main;
 
 void MgModelMotionRewind(u8);
 
-f32 func_8010C2DC_log_jam(f32, f32, f32);
+f32 logJam_AngleApproach(f32, f32, f32);
 
-typedef struct LogJamPlayerWork {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ void *unk04;
-    /* 0x08 */ void *unk08;
-    /* 0x0C */ void *unk0C;
-    /* 0x10 */ s16 side;
-    /* 0x12 */ s16 score;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 entry;
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s16 frame;
-    /* 0x1C */ s16 model;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 timer;
-    /* 0x22 */ char unk22[2];
-    /* 0x24 */ Vec pos;
-    /* 0x30 */ f32 rotX;
-    /* 0x34 */ f32 rotY;
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 velY;
-    /* 0x40 */ f32 rotXVel;
-    /* 0x44 */ f32 rotYVel;
-} LogJamPlayerWork;
-
-typedef struct LogJamSlot {
-    /* 0x00 */ s16 index;
-    /* 0x02 */ s16 type;
-    /* 0x04 */ s16 side;
-    /* 0x06 */ char unk06[2];
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ char unk0A[0xE];
-    /* 0x18 */ s16 player;
-    /* 0x1A */ char unk1A[0x1E];
-} LogJamSlot;
-extern LogJamSlot *D_8010E5B8_log_jam;
+extern LogJamSlot *logJam_Slot;
 
 typedef union LogJamColor {
     struct {
@@ -74,123 +26,46 @@ typedef union LogJamColor {
     u32 rgba;
 } LogJamColor;
 
-void func_80109B8C_log_jam(omObjData *);
+void logJam_BgInit(omObjData *);
 extern u16 D_800EBE28_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 
-extern s16 *D_8010E5C8_log_jam;
+extern s16 *logJam_LogModel;
 
-typedef struct LogJamWorkC {
-    /* 0x00 */ char unk00[0xC];
-    /* 0x0C */ u16 timer;
-} LogJamWorkC;
-u32 func_8010C588_log_jam(omObjData *);
-void func_8010C7F8_log_jam(omObjData *);
+u32 logJam_PtrGet(omObjData *);
+void logJam_MotionShiftCheck(omObjData *);
 
-typedef struct LogJamEntry78 {
-    /* 0x00 */ s16 id;
-    /* 0x02 */ s16 model[3];
-    /* 0x08 */ s16 active;
-    /* 0x0A */ s16 row;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ Vec pos;
-    /* 0x1C */ Vec scale;
-    /* 0x28 */ Vec unk28;
-    /* 0x34 */ struct {
-        /* 0x34 */ s16 side;
-        /* 0x36 */ char unk02[0x1C];
-        /* 0x52 */ s16 timer;
-    } unk34;
-    /* 0x54 */ struct {
-        /* 0x54 */ f32 vel;
-        /* 0x58 */ f32 amp;
-        /* 0x5C */ f32 decay;
-        /* 0x60 */ f32 angle;
-        /* 0x64 */ f32 speed;
-        /* 0x68 */ f32 base;
-        /* 0x6C */ char unk18[8];
-    } unk54;
-    /* 0x74 */ void (*unk74)(struct LogJamEntry78 *);
-} LogJamEntry78; // sizeof 0x78
-extern LogJamEntry78 *D_8010E5C4_log_jam;
+extern LogJamEntry78 *logJam_Log;
 
-void func_8010C5DC_log_jam(omObjData *, s16, s32);
+void logJam_MotionShift(omObjData *, s16, s32);
 
-extern s32 D_8010E030_log_jam[];
+extern s32 logJam_LogModelFile[];
 
-extern omObjData *D_8010E5C0_log_jam;
-void func_8010925C_log_jam(s16);
-
-typedef struct LogJamCpuParams {
-    /* 0x00 */ char unk00[0x1E];
-    /* 0x1E */ s16 mode;
-} LogJamCpuParams;
-
-typedef struct LogJamCpuCtx {
-    /* 0x00 */ char unk00[8];
-    /* 0x08 */ LogJamCpuParams *params;
-    /* 0x0C */ LogJamCpuParams *params2;
-    /* 0x10 */ char unk10[6];
-    /* 0x16 */ s16 forced;
-    /* 0x18 */ u16 forcedButton;
-} LogJamCpuCtx;
-
-typedef struct LogJamCpuWork {
-    /* 0x00 */ char unk00[8];
-    /* 0x08 */ s16 state;
-    /* 0x0A */ char unk0A[0x10];
-    /* 0x1A */ s16 pad;
-    /* 0x1C */ char unk1C[4];
-    /* 0x20 */ s16 level;
-    /* 0x22 */ char unk22[2];
-    /* 0x24 */ u16 button;
-    /* 0x26 */ char unk26[2];
-    /* 0x28 */ s16 timer;
-    /* 0x2A */ s16 interval;
-    /* 0x2C */ u16 buttons;
-    /* 0x2E */ s16 streak;
-    /* 0x30 */ s16 maxStreak;
-} LogJamCpuWork;
+extern omObjData *logJam_LogObj;
+void logJam_LogKill(s16);
 
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
 extern HmfModel *HmfModelData;
 
-typedef struct LogJamWork10 {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 digits;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ s16 sprite;
-    /* 0x0E */ s16 sprite2;
-} LogJamWork10;
-
-extern LogJamWork10 *D_8010E5CC_log_jam;
-
-typedef struct LogJamMgInfo {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ s8 unk01;
-    /* 0x02 */ char unk02[0x26];
-} LogJamMgInfo; // sizeof 0x28
+extern LogJamWork10 *logJam_SprData;
 
 extern u16 D_800EC280_minigame;
 extern s16 D_800EC1B8_minigame;
-extern s32 D_8010E598_log_jam;
-extern s32 D_8010E59C_log_jam;
-extern s32 D_8010E5A0_log_jam;
-extern s32 D_8010E5A4_log_jam;
-extern s32 D_8010E5A8_log_jam;
-extern s16 D_8010E5BC_log_jam;
-extern omObjData *D_8010E590_log_jam;
-extern LogJamMgInfo D_8010E640_log_jam;
-void func_80105B9C_log_jam(omObjData *obj);
+extern s32 logJam_FrameNo;
+extern s32 logJam_StateTime;
+extern s32 logJam_TimeLeft;
+extern s32 logJam_State;
+extern s32 logJam_ResultTime;
+extern s16 logJam_Unused;
+extern omObjData *logJam_MainObj;
+extern LogJamMgInfo logJam_FlowData;
+void logJam_Start(omObjData *obj);
 void MgFlowInit(LogJamMgInfo *);
 s16 omCameraViewAdd(void);
 
-void func_801059A0_log_jam(void) {
+// Set up the screen, camera, lights and the main object.
+void logJam_Init(void) {
     u8 cam;
 
     Hu3DAnimInit(0x32);
@@ -209,40 +84,41 @@ void func_801059A0_log_jam(void) {
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
     D_800EC1B8_minigame = 0;
-    D_8010E5A0_log_jam = 900;
-    D_8010E59C_log_jam = 0;
-    D_8010E598_log_jam = 0;
-    D_8010E5A4_log_jam = -1;
-    D_8010E5A8_log_jam = 0;
-    D_8010E5BC_log_jam = -1;
-    D_8010E5CC_log_jam = HuMemAllocTag(0x40, 0x7918);
-    D_8010E590_log_jam = omAddObj(0x20, 0, 0, -1, func_80105B9C_log_jam);
-    memset(&D_8010E640_log_jam, 0, sizeof(D_8010E640_log_jam));
-    D_8010E640_log_jam.unk01 = 4;
-    MgFlowInit(&D_8010E640_log_jam);
+    logJam_TimeLeft = 900;
+    logJam_StateTime = 0;
+    logJam_FrameNo = 0;
+    logJam_State = -1;
+    logJam_ResultTime = 0;
+    logJam_Unused = -1;
+    logJam_SprData = HuMemAllocTag(0x40, 0x7918);
+    logJam_MainObj = omAddObj(0x20, 0, 0, -1, logJam_Start);
+    memset(&logJam_FlowData, 0, sizeof(logJam_FlowData));
+    logJam_FlowData.unk01 = 4;
+    MgFlowInit(&logJam_FlowData);
 }
 
-void func_80105C10_log_jam(omObjData *);
-void func_80106190_log_jam(void);
-void func_80108D50_log_jam(void);
-void func_8010A344_log_jam(void);
-void func_8010A724_log_jam(void);
-void func_8010ABA4_log_jam(void);
-void func_8010B04C_log_jam(void);
-extern s32 D_8010E594_log_jam;
+void logJam_Main(omObjData *);
+void logJam_PlayersCreate(void);
+void logJam_LogInit(void);
+void logJam_TallyCreate(void);
+void logJam_PuffInit(void);
+void logJam_MissFxInit(void);
+void logJam_CameraInit(void);
+extern s32 logJam_Flag10Set;
 
-void func_80105B9C_log_jam(omObjData *obj) {
-    obj->func = func_80105C10_log_jam;
-    func_80109B34_log_jam();
-    func_8010A344_log_jam();
-    func_8010A724_log_jam();
-    func_8010ABA4_log_jam();
-    func_80109A00_log_jam();
-    func_80106190_log_jam();
-    func_80108D50_log_jam();
-    func_8010B04C_log_jam();
+// First frame: create everything, then hand over to logJam_Main.
+void logJam_Start(omObjData *obj) {
+    obj->func = logJam_Main;
+    logJam_BgCreate();
+    logJam_TallyCreate();
+    logJam_PuffInit();
+    logJam_MissFxInit();
+    logJam_LogModelLoad();
+    logJam_PlayersCreate();
+    logJam_LogInit();
+    logJam_CameraInit();
     if (_CheckFlag(0xA) != 0) {
-        D_8010E594_log_jam = 1;
+        logJam_Flag10Set = 1;
     }
 }
 
@@ -263,71 +139,72 @@ typedef struct LogJamTeam {
     /* 0x12 */ s16 score;
 } LogJamTeam;
 
-extern omObjData *D_8010E5B0_log_jam[];
+extern omObjData *logJam_TeamObj[];
 void MgFlowStateSet(s32);
-s16 func_80108CE0_log_jam(s16 value);
-void func_801091DC_log_jam(void);
-void func_80106FAC_log_jam(void);
-void func_80109AD8_log_jam(void);
-void func_801060C4_log_jam(void);
-void func_801060E8_log_jam(omObjData *obj);
+s16 logJam_PlayersAllState(s16 value);
+void logJam_LogClose(void);
+void logJam_PlayersModelKill(void);
+void logJam_LogModelKill(void);
+void logJam_Exit(void);
+void logJam_QuitCheck(omObjData *obj);
 
-void func_80105C10_log_jam(omObjData *obj) {
+// Run the states: messages, the 30 second timer and the result.
+void logJam_Main(omObjData *obj) {
     LogJamTeam *team1;
     LogJamTeam *team2;
 
-    switch (D_8010E5A4_log_jam) {
+    switch (logJam_State) {
         case -1:
-            if (D_8010E59C_log_jam >= 2) {
+            if (logJam_StateTime >= 2) {
                 WipeCreateIn(0xFF, 0x10);
-                D_8010E5A4_log_jam = 0;
-                D_8010E59C_log_jam = 0;
+                logJam_State = 0;
+                logJam_StateTime = 0;
             }
             break;
         case 0:
             if (WipeStatGet() == 0) {
                 GMesCreate(5);
                 HuAudFXPlay(0xE);
-                D_8010E5A4_log_jam++;
-                D_8010E59C_log_jam = 0;
+                logJam_State++;
+                logJam_StateTime = 0;
             }
             break;
         case 1:
-            if (D_8010E59C_log_jam == 30) {
+            if (logJam_StateTime == 30) {
                 HuAudSeqPlay(0x2E);
             }
             if (GMesStatGet() == 0) {
-                GMesCreate(0x1A, (D_8010E5A0_log_jam + 29) / 30, 0x9C, 0x20);
+                GMesCreate(0x1A, (logJam_TimeLeft + 29) / 30, 0x9C, 0x20);
                 MgFlowStateSet(2);
-                D_8010E5A4_log_jam++;
+                logJam_State++;
             }
             break;
         case 2:
-            GMesTimerValueSet((D_8010E5A0_log_jam-- + 28) / 30);
-            if (D_8010E5A0_log_jam <= 0) {
+            GMesTimerValueSet((logJam_TimeLeft-- + 28) / 30);
+            if (logJam_TimeLeft <= 0) {
                 GMesTimerEnd();
                 GMesCreate(0x10);
                 MgFlowStateSet(3);
                 HuAudSeqFadeOut(0x78);
-                D_8010E5A0_log_jam = 0;
-                D_8010E59C_log_jam = 0;
-                D_8010E5A4_log_jam++;
+                logJam_TimeLeft = 0;
+                logJam_StateTime = 0;
+                logJam_State++;
             }
             break;
         case 3:
-            if (func_80108CE0_log_jam(0xE) && GMesStatGet() == 0) {
+            if (logJam_PlayersAllState(0xE) && GMesStatGet() == 0) {
                 MgFlowStateSet(4);
-                func_801091DC_log_jam();
-                func_80106FAC_log_jam();
-                func_80109AD8_log_jam();
-                D_8010E59C_log_jam = 0;
-                D_8010E5A4_log_jam++;
+                logJam_LogClose();
+                logJam_PlayersModelKill();
+                logJam_LogModelKill();
+                logJam_StateTime = 0;
+                logJam_State++;
             }
             break;
         case 4:
-            if (func_80108CE0_log_jam(0x11)) {
-                team1 = (LogJamTeam *)func_8010C588_log_jam(D_8010E5B0_log_jam[0]);
-                team2 = (LogJamTeam *)func_8010C588_log_jam(D_8010E5B0_log_jam[1]);
+            if (logJam_PlayersAllState(0x11)) {
+                team1 = (LogJamTeam *)logJam_PtrGet(logJam_TeamObj[0]);
+                team2 = (LogJamTeam *)logJam_PtrGet(logJam_TeamObj[1]);
                 if (team1->score > team2->score) {
                     GMesCreate(0x1E, team1->a->name, team1->b->name);
                     GwPlayer[team1->a->player].bonusCoin += 10;
@@ -335,7 +212,7 @@ void func_80105C10_log_jam(omObjData *obj) {
                     team1->a->win = team1->b->win = 0;
                     team2->a->win = team2->b->win = 1;
                     HuAudSeqPlay(0x66);
-                    D_8010E5A8_log_jam = 0x8C;
+                    logJam_ResultTime = 0x8C;
                 } else if (team1->score < team2->score) {
                     GMesCreate(0x1E, team2->a->name, team2->b->name);
                     GwPlayer[team2->a->player].bonusCoin += 10;
@@ -343,81 +220,84 @@ void func_80105C10_log_jam(omObjData *obj) {
                     team1->a->win = team1->b->win = 1;
                     team2->a->win = team2->b->win = 0;
                     HuAudSeqPlay(0x66);
-                    D_8010E5A8_log_jam = 0x8C;
+                    logJam_ResultTime = 0x8C;
                 } else {
                     GMesCreate(0x20);
                     team1->a->win = team1->b->win = 1;
                     team2->a->win = team2->b->win = 1;
                     HuAudSeqPlay(0x6C);
-                    D_8010E5A8_log_jam = 0x90;
+                    logJam_ResultTime = 0x90;
                 }
-                D_8010E59C_log_jam = 0;
-                D_8010E5A4_log_jam++;
+                logJam_StateTime = 0;
+                logJam_State++;
             }
             break;
         case 5:
             if (GMesStatGet() == 0) {
-                D_8010E59C_log_jam = 0;
-                D_8010E5A4_log_jam++;
+                logJam_StateTime = 0;
+                logJam_State++;
             }
             break;
         case 6:
-            if (D_8010E59C_log_jam >= 16) {
+            if (logJam_StateTime >= 16) {
                 WipeCreateOut(0, 0x10);
                 HuAudSeqFadeOut(0x10);
                 HuAudFXFadeOutAll(0x10);
-                D_8010E59C_log_jam = 0;
-                D_8010E5A4_log_jam++;
+                logJam_StateTime = 0;
+                logJam_State++;
             }
             break;
         default:
             if (WipeStatGet() == 0) {
-                obj->func = (omObjFunc)func_801060C4_log_jam;
+                obj->func = (omObjFunc)logJam_Exit;
             }
             break;
     }
-    func_801060E8_log_jam(obj);
-    D_8010E598_log_jam++;
-    D_8010E59C_log_jam++;
+    logJam_QuitCheck(obj);
+    logJam_FrameNo++;
+    logJam_StateTime++;
 }
 
-void func_801060C4_log_jam(void) {
+// Leave the minigame.
+void logJam_Exit(void) {
     HuAudSeqStop();
     omOvlReturnEx(1);
 }
 
-extern s32 D_8010DF90_log_jam;
-extern s16 D_8010DF92_log_jam[];
+extern s32 logJam_QuitTimer;
+extern s16 logJam_QuitFadeTime[];
 
-void func_801060E8_log_jam(omObjData *obj) {
-    if (D_8010DF90_log_jam != 0) {
-        if (D_8010DF90_log_jam == 1) {
-            obj->func = (omObjFunc)func_801060C4_log_jam;
+// Fade out and leave early when asked to.
+void logJam_QuitCheck(omObjData *obj) {
+    if (logJam_QuitTimer != 0) {
+        if (logJam_QuitTimer == 1) {
+            obj->func = (omObjFunc)logJam_Exit;
         }
-        D_8010DF90_log_jam--;
+        logJam_QuitTimer--;
     } else if (D_800D530C_main == 1 && WipeStatGet() == 0) {
-        D_8010DF90_log_jam = 16;
-        WipeCreateOut(0, D_8010DF92_log_jam[0]);
-        HuAudSeqFadeOut(D_8010DF92_log_jam[0]);
-        HuAudFXFadeOutAll(D_8010DF92_log_jam[0]);
+        logJam_QuitTimer = 16;
+        WipeCreateOut(0, logJam_QuitFadeTime[0]);
+        HuAudSeqFadeOut(logJam_QuitFadeTime[0]);
+        HuAudFXFadeOutAll(logJam_QuitFadeTime[0]);
     }
 }
 
-extern LogJamPlayerWork *D_8010E5AC_log_jam;
-extern s32 D_8010DF94_log_jam[];
-extern s16 D_8010DFA4_log_jam[][2][2];
-extern s16 D_8010DFC4_log_jam[];
-extern s16 D_8010DFCC_log_jam[];
-extern Vec D_8010DE90_log_jam[];
-extern f32 D_8010DF20_log_jam[];
+extern LogJamPlayerWork *logJam_TeamWork;
+extern s32 logJam_PlayerOrder[];
+extern s16 logJam_DefaultTeams[][2][2];
+extern s16 logJam_SlotRole[];
+extern s16 logJam_SlotPriority[];
+extern Vec logJam_PlayerPos[];
+extern f32 logJam_PlayerRotY[];
 extern omObjData *D_800EC598_minigame[];
 void MgShadowTypeSet(s32);
 void MgPhysicsInit(void);
-void func_801065E8_log_jam(omObjData *obj);
-void func_80106968_log_jam(omObjData *obj);
-void func_8010C55C_log_jam(omObjData *arg0, u32 color);
+void logJam_TeamUpdate(omObjData *obj);
+void logJam_PlayerInit(omObjData *obj);
+void logJam_PtrSet(omObjData *arg0, u32 color);
 
-void func_80106190_log_jam(void) {
+// Make the two teams from the players' groups and create the four players.
+void logJam_PlayersCreate(void) {
     s32 team[2][2];
     LogJamPlayerWork *work;
     LogJamSlot *slot;
@@ -431,23 +311,23 @@ void func_80106190_log_jam(void) {
     s32 count2;
     s32 count3;
 
-    D_8010E5AC_log_jam = HuMemAllocTag(0x90, 0x7918);
-    work = D_8010E5AC_log_jam;
+    logJam_TeamWork = HuMemAllocTag(0x90, 0x7918);
+    work = logJam_TeamWork;
     memset(work, 0, 0x90);
-    D_8010E5B8_log_jam = HuMemAllocTag(0xE0, 0x7918);
-    memset(D_8010E5B8_log_jam, 0, 0xE0);
+    logJam_Slot = HuMemAllocTag(0xE0, 0x7918);
+    memset(logJam_Slot, 0, 0xE0);
     bad = 0;
     count3 = 0;
     count2 = 0;
     count1 = 0;
     count0 = 0;
     for (i = 0; i < 4; i++) {
-        switch (r = GwPlayer[D_8010DF94_log_jam[i]].group) {
+        switch (r = GwPlayer[logJam_PlayerOrder[i]].group) {
             case 0:
                 if (count0 > 0) {
                     bad = 1;
                 } else {
-                    team[0][1] = D_8010DF94_log_jam[i];
+                    team[0][1] = logJam_PlayerOrder[i];
                     count0++;
                 }
                 break;
@@ -455,7 +335,7 @@ void func_80106190_log_jam(void) {
                 if (count1 > 0) {
                     bad = 1;
                 } else {
-                    team[0][0] = D_8010DF94_log_jam[i];
+                    team[0][0] = logJam_PlayerOrder[i];
                     count1++;
                 }
                 break;
@@ -463,7 +343,7 @@ void func_80106190_log_jam(void) {
                 if (count2 > 0) {
                     bad = 1;
                 } else {
-                    team[1][0] = D_8010DF94_log_jam[i];
+                    team[1][0] = logJam_PlayerOrder[i];
                     count2++;
                 }
                 break;
@@ -471,7 +351,7 @@ void func_80106190_log_jam(void) {
                 if (count3 > 0) {
                     bad = 1;
                 } else {
-                    team[1][1] = D_8010DF94_log_jam[i];
+                    team[1][1] = logJam_PlayerOrder[i];
                     count3++;
                 }
                 break;
@@ -488,7 +368,7 @@ void func_80106190_log_jam(void) {
         r = r & 3;
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
-                team[i][j] = D_8010DFA4_log_jam[r][i][j];
+                team[i][j] = logJam_DefaultTeams[r][i][j];
             }
         }
     }
@@ -508,21 +388,21 @@ void func_80106190_log_jam(void) {
         work->rotX = (work->rotY = (work->unk38 = 0.0f));
         work->velY = 0.0f;
         work->rotXVel = (work->rotYVel = 0.0f);
-        D_8010E5B0_log_jam[i] = omAddObj(i + 16, 0, 0, -1, func_801065E8_log_jam);
-        func_8010C55C_log_jam(D_8010E5B0_log_jam[i], (u32) work);
+        logJam_TeamObj[i] = omAddObj(i + 16, 0, 0, -1, logJam_TeamUpdate);
+        logJam_PtrSet(logJam_TeamObj[i], (u32) work);
         for (j = 0; j < 2; j++) {
-            slot = &D_8010E5B8_log_jam[(i * 2) + j];
+            slot = &logJam_Slot[(i * 2) + j];
             slot->index = (i * 2) + j;
             slot->side = i;
-            slot->type = D_8010DFC4_log_jam[slot->index];
+            slot->type = logJam_SlotRole[slot->index];
             slot->player = team[i][j];
-            D_800EC598_minigame[D_800EC280_minigame] = omAddObj(D_8010DFCC_log_jam[slot->index], 8, 11, -1, func_80106968_log_jam);
+            D_800EC598_minigame[D_800EC280_minigame] = omAddObj(logJam_SlotPriority[slot->index], 8, 11, -1, logJam_PlayerInit);
             obj = D_800EC598_minigame[D_800EC280_minigame];
             D_800EC280_minigame++;
-            obj->trans.x = D_8010DE90_log_jam[slot->index].x;
-            obj->trans.z = D_8010DE90_log_jam[slot->index].z;
-            obj->rot.y = D_8010DF20_log_jam[slot->index];
-            func_8010C55C_log_jam(obj, (u32) slot);
+            obj->trans.x = logJam_PlayerPos[slot->index].x;
+            obj->trans.z = logJam_PlayerPos[slot->index].z;
+            obj->rot.y = logJam_PlayerRotY[slot->index];
+            logJam_PtrSet(obj, (u32) slot);
             if (slot->type == 0) {
                 (*work).unk00 = obj;
                 work->unk08 = slot;
@@ -534,42 +414,43 @@ void func_80106190_log_jam(void) {
     }
 }
 
-const Vec D_8010E1F0_log_jam = { 0.7f, 0.7f, 0.7f };
+const Vec logJam_PuffScale = { 0.7f, 0.7f, 0.7f };
 
-extern Vec D_8010DF30_log_jam[];
-extern const Vec D_8010E1F0_log_jam;
+extern Vec logJam_StumpPos[];
+extern const Vec logJam_PuffScale;
 u8 MgFlowStateGet(void);
-extern LogJamColor D_8010DF4C_log_jam;
-void func_80107080_log_jam(omObjData *, LogJamPlayerWork *);
-void func_80107C84_log_jam(omObjData *, LogJamPlayerWork *);
-LogJamEntry78 *func_8010910C_log_jam(s16 index);
-s32 func_8010A9D4_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
-void func_8010A6FC_log_jam(s16 arg0, s16 arg1);
-f32 func_8010C514_log_jam(f32 current, f32 target, f32 step);
+extern LogJamColor logJam_DustColor;
+void logJam_TosserUpdate(omObjData *, LogJamPlayerWork *);
+void logJam_ChopperUpdate(omObjData *, LogJamPlayerWork *);
+LogJamEntry78 *logJam_LogGet(s16 index);
+s32 logJam_PuffStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
+void logJam_TallySet(s16 arg0, s16 arg1);
+f32 logJam_Approach(f32 current, f32 target, f32 step);
 void HuMtxIdentF(Mtx *);
 void Hu3DMtxRotApply(Mtx *, f32, f32, f32);
 
-void func_801065E8_log_jam(omObjData *obj) {
+// Per-frame update of one team: both players, the tally and a dropped log.
+void logJam_TeamUpdate(omObjData *obj) {
     Vec pos;
-    Vec scale = D_8010E1F0_log_jam;
+    Vec scale = logJam_PuffScale;
     LogJamPlayerWork *work;
     LogJamEntry78 *entry;
     s16 done = FALSE;
 
-    work = (LogJamPlayerWork *)func_8010C588_log_jam(obj);
-    func_80107080_log_jam(work->unk00, work);
-    func_80107C84_log_jam(work->unk04, work);
+    work = (LogJamPlayerWork *)logJam_PtrGet(obj);
+    logJam_TosserUpdate(work->unk00, work);
+    logJam_ChopperUpdate(work->unk04, work);
     if (work->score >= 30) {
         work->score = 29;
     }
-    func_8010A6FC_log_jam(work->side, work->score);
+    logJam_TallySet(work->side, work->score);
     if (MgFlowStateGet() == 3 && work->entry != -1) {
-        entry = func_8010910C_log_jam(work->entry);
+        entry = logJam_LogGet(work->entry);
         pos.x = entry->pos.x;
         pos.z = entry->pos.z;
         pos.y = entry->pos.y + 40.0000005960464478;
-        func_8010A9D4_log_jam(&pos, NULL, &scale, 1.0f, (RGBA *)&D_8010DF4C_log_jam);
-        func_8010925C_log_jam(work->entry);
+        logJam_PuffStart(&pos, NULL, &scale, 1.0f, (RGBA *)&logJam_DustColor);
+        logJam_LogKill(work->entry);
         work->entry = work->unk18 = -1;
     }
     if (work->model != -1) {
@@ -577,8 +458,8 @@ void func_801065E8_log_jam(omObjData *obj) {
         work->rotY += work->rotYVel;
         work->pos.y += work->velY;
         work->velY -= 1.63330007f;
-        work->pos.x = func_8010C514_log_jam(D_8010DF30_log_jam[(s16)(work->side ^ 1)].x, work->pos.x, 7.0f);
-        work->pos.z = func_8010C514_log_jam(D_8010DF30_log_jam[(s16)(work->side ^ 1)].z, work->pos.z, 7.0f);
+        work->pos.x = logJam_Approach(logJam_StumpPos[(s16)(work->side ^ 1)].x, work->pos.x, 7.0f);
+        work->pos.z = logJam_Approach(logJam_StumpPos[(s16)(work->side ^ 1)].z, work->pos.z, 7.0f);
         if (work->pos.y < 184.000003337860107 && work->velY <= 0.0f) {
             done = TRUE;
             work->rotX = -225.0f;
@@ -590,7 +471,7 @@ void func_801065E8_log_jam(omObjData *obj) {
             pos.x = work->pos.x;
             pos.z = work->pos.z;
             pos.y = work->pos.y - 50.0;
-            func_8010A9D4_log_jam(&pos, NULL, &scale, 1.0f, (RGBA *)&D_8010DF4C_log_jam);
+            logJam_PuffStart(&pos, NULL, &scale, 1.0f, (RGBA *)&logJam_DustColor);
             Hu3DModelAttrChange(work->model, 4, 4);
             done = TRUE;
         }
@@ -605,7 +486,7 @@ void func_801065E8_log_jam(omObjData *obj) {
     work->frame++;
 }
 
-const char D_8010E218_log_jam[] = "item_hook";
+const char logJam_HookName[] = "item_hook";
 
 typedef struct LogJamPlayerSetup {
     /* 0x00 */ s16 unk00;
@@ -643,17 +524,18 @@ typedef struct LogJamMgObjData {
 } LogJamMgObjData;
 
 extern s32 D_800A178C_main[][6];
-extern s32 D_8010DFD4_log_jam[];
-extern s32 D_8010DFF4_log_jam[];
-extern const char D_8010E218_log_jam[];
+extern s32 logJam_CharDir[];
+extern s32 logJam_MotionFile[];
+extern const char logJam_HookName[];
 void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
 void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
 void Hu3DModelHookSet(s16, s16, char *);
-s16 func_80109A7C_log_jam(s16 row, s16 col);
-void func_8010C714_log_jam(omObjData *obj, s16 index, s16 frame);
-void func_80106F48_log_jam(omObjData *obj);
+s16 logJam_LogModelLink(s16 row, s16 col);
+void logJam_MotionSet(omObjData *obj, s16 index, s16 frame);
+void logJam_PlayerUpdate(omObjData *obj);
 
-void func_80106968_log_jam(omObjData *obj) {
+// Load a player's model and motions and pick the first state.
+void logJam_PlayerInit(omObjData *obj) {
     LogJamPlayerSetup *work;
     LogJamMgObjData *data;
     s16 chr;
@@ -663,7 +545,7 @@ void func_80106968_log_jam(omObjData *obj) {
     s32 k;
     s16 i;
 
-    work = (LogJamPlayerSetup *)func_8010C588_log_jam(obj);
+    work = (LogJamPlayerSetup *)logJam_PtrGet(obj);
     player = work->player;
     work->chr = chr = GwPlayer[player].chr;
     work->pad = GwPlayer[player].pad;
@@ -678,19 +560,19 @@ void func_80106968_log_jam(omObjData *obj) {
     if (work->side == 1) {
         obj->model[2] = ModelRead3(0x340000, 0xB9);
         Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
-        Hu3DModelHookSet(obj->model[2], obj->model[0], D_8010E218_log_jam);
+        Hu3DModelHookSet(obj->model[2], obj->model[0], logJam_HookName);
         for (i = 0; i < 3; i++) {
-            obj->model[i + 3] = func_80109A7C_log_jam(i, 0);
+            obj->model[i + 3] = logJam_LogModelLink(i, 0);
             Hu3DModelAttrChange(obj->model[i + 3], 4, 4);
             Hu3DModelAttrChange(obj->model[i + 3], 0x4000, 0x4000);
             Hu3DModelHookSet(obj->model[i + 3], obj->model[2], "m219-item-f");
         }
     } else {
         for (i = 0; i < 3; i++) {
-            obj->model[i + 3] = func_80109A7C_log_jam(i, 0);
+            obj->model[i + 3] = logJam_LogModelLink(i, 0);
             Hu3DModelAttrChange(obj->model[i + 3], 4, 4);
             Hu3DModelAttrChange(obj->model[i + 3], 0x4000, 0x4000);
-            Hu3DModelHookSet(obj->model[i + 3], obj->model[0], D_8010E218_log_jam);
+            Hu3DModelHookSet(obj->model[i + 3], obj->model[0], logJam_HookName);
         }
     }
     obj->model[6] = ModelRead3(8, 0x68D);
@@ -709,16 +591,16 @@ void func_80106968_log_jam(omObjData *obj) {
     }
     if (chr == 5) {
         MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, 0x31), 1, 0x78);
-        work->anims = D_8010DFD4_log_jam[chr] | 0x31;
+        work->anims = logJam_CharDir[chr] | 0x31;
     } else if (chr == 1 || chr == 6) {
-        MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, D_8010DFF4_log_jam[0]), 1, 0x78);
-        work->anims = D_8010DFD4_log_jam[chr] | D_8010DFF4_log_jam[0];
+        MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, logJam_MotionFile[0]), 1, 0x78);
+        work->anims = logJam_CharDir[chr] | logJam_MotionFile[0];
     } else {
         k = rand8() & 1;
-        MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, D_8010DFF4_log_jam[k]), 1, 0x78);
-        work->anims = D_8010DFD4_log_jam[chr] | D_8010DFF4_log_jam[k];
+        MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, logJam_MotionFile[k]), 1, 0x78);
+        work->anims = logJam_CharDir[chr] | logJam_MotionFile[k];
     }
-    MgPlayerMotionRegisterData(obj, 0xA, HuCharDataIdGet(chr, D_8010DFF4_log_jam[2]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xA, HuCharDataIdGet(chr, logJam_MotionFile[2]), 1, 0x78);
     work->unk06 = -1;
     work->unk0C = 0;
     work->unk0A = 0;
@@ -734,37 +616,39 @@ void func_80106968_log_jam(omObjData *obj) {
     work->maxStreak = 4 - work->level;
     if (work->side == 0) {
         work->state = 0;
-        func_8010C5DC_log_jam(obj, 0, 5);
+        logJam_MotionShift(obj, 0, 5);
         work->motion = 0;
     } else {
         work->state = 5;
-        func_8010C714_log_jam(obj, 4, 7);
+        logJam_MotionSet(obj, 4, 7);
         work->motion = 4;
     }
     work->unk34 = 0;
-    obj->func = (omObjFunc)func_80106F48_log_jam;
+    obj->func = (omObjFunc)logJam_PlayerUpdate;
 }
 
-void func_80106F48_log_jam(omObjData *obj) {
-    LogJamWorkC *work = (LogJamWorkC *)func_8010C588_log_jam(obj);
+// Per-frame housekeeping of a player: shadow model and motion changes.
+void logJam_PlayerUpdate(omObjData *obj) {
+    LogJamWorkC *work = (LogJamWorkC *)logJam_PtrGet(obj);
 
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     work->timer++;
-    func_8010C7F8_log_jam(obj);
-    func_8010C8B0_log_jam(obj);
+    logJam_MotionShiftCheck(obj);
+    logJam_ShadowUpdate(obj);
 }
 
-extern s32 D_8010E004_log_jam[];
+extern s32 logJam_HeldModelNo[];
 
-void func_80106FAC_log_jam(void) {
+// Remove the held log models of all players.
+void logJam_PlayersModelKill(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
-            if (D_800EC598_minigame[i]->model[D_8010E004_log_jam[j]] != -1) {
-                Hu3DModelKill(D_800EC598_minigame[i]->model[D_8010E004_log_jam[j]]);
-                D_800EC598_minigame[i]->model[D_8010E004_log_jam[j]] = -1;
+            if (D_800EC598_minigame[i]->model[logJam_HeldModelNo[j]] != -1) {
+                Hu3DModelKill(D_800EC598_minigame[i]->model[logJam_HeldModelNo[j]]);
+                D_800EC598_minigame[i]->model[logJam_HeldModelNo[j]] = -1;
             }
         }
     }
@@ -795,51 +679,52 @@ typedef struct LogJamJumpCtx {
     /* 0x08 */ s32 mode;
 } LogJamJumpCtx;
 
-extern Vec D_8010DEF0_log_jam[];
-extern s32 D_8010DF50_log_jam[];
-extern s32 D_8010DF70_log_jam[];
-void func_80108A80_log_jam(omObjData *obj, LogJamCpuCtx *ctx);
-s16 func_80108D1C_log_jam(f32 speed, f32 decel);
-s16 func_80109044_log_jam(s16 row, s16 col);
-void func_80109140_log_jam(s16 index, f32 x, f32 y, f32 z);
-void func_80109190_log_jam(s16 index, f32 xz, f32 y, f32 z);
-void func_80109350_log_jam(s16 index);
-f32 func_8010C49C_log_jam(f32 arg0, f32 arg1, f32 arg2);
-void func_8010C6A4_log_jam(omObjData *obj, s16 motion, s16 value);
-void func_8010C7D0_log_jam(omObjData *obj);
-void func_8010CAC0_log_jam(omObjData *obj, s32 arg1, s32 arg2);
+extern Vec logJam_ResultPos[];
+extern s32 logJam_WinVoice[];
+extern s32 logJam_LoseVoice[];
+void logJam_ComChopperInput(omObjData *obj, LogJamCpuCtx *ctx);
+s16 logJam_AirFramesGet(f32 speed, f32 decel);
+s16 logJam_LogCreate(s16 row, s16 col);
+void logJam_LogPosSet(s16 index, f32 x, f32 y, f32 z);
+void logJam_LogRotSet(s16 index, f32 xz, f32 y, f32 z);
+void logJam_LogSplit(s16 index);
+f32 logJam_Lerp(f32 arg0, f32 arg1, f32 arg2);
+void logJam_MotionShiftAt(omObjData *obj, s16 motion, s16 value);
+void logJam_MotionStop(omObjData *obj);
+void logJam_HookWorldMtxGet(omObjData *obj, s32 arg1, s32 arg2);
 void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, s32);
 
-extern Vec D_8010DEC0_log_jam[];
-extern f32 D_8010E010_log_jam[];
-void func_80108840_log_jam(omObjData *obj, LogJamCpuCtx *ctx);
-f32 func_8010C4B4_log_jam(f32 a, f32 b, f32 c);
-s32 func_8010AE58_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
+extern Vec logJam_TossPos[];
+extern f32 logJam_CharHeight[];
+void logJam_ComTosserInput(omObjData *obj, LogJamCpuCtx *ctx);
+f32 logJam_AngleLerp(f32 a, f32 b, f32 c);
+s32 logJam_MissFxStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
 
-void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
+// State machine of the player who tosses logs.
+void logJam_TosserUpdate(omObjData *obj, LogJamPlayerWork *pw) {
     f32 mtx[4][4];
-    Vec scale = D_8010E1F0_log_jam;
+    Vec scale = logJam_PuffScale;
     Vec pos;
     f32 t = 0.0f;
-    LogJamJumpWork *work = (LogJamJumpWork *)func_8010C588_log_jam(obj);
+    LogJamJumpWork *work = (LogJamJumpWork *)logJam_PtrGet(obj);
     HmfModel *model = &HmfModelData[obj->model[0]];
     LogJamJumpWork *partner = pw->unk0C;
     s32 pressed;
 
     if (work->isCpu != 0) {
-        func_80108840_log_jam(obj, (LogJamCpuCtx *)pw);
+        logJam_ComTosserInput(obj, (LogJamCpuCtx *)pw);
     }
     if (MgFlowStateGet() == 3 && work->state < 13) {
         work->state = 13;
         work->timer = 0;
     }
     if (*(s32 *)&work->state != 0x10000 && work->state < 13) {
-        obj->rot.y = func_8010C2DC_log_jam(D_8010DF20_log_jam[work->side], obj->rot.y, 10.0f);
+        obj->rot.y = logJam_AngleApproach(logJam_PlayerRotY[work->side], obj->rot.y, 10.0f);
     }
     switch (work->state) {
         case 0:
             if (work->timer >= 3.0f && MgFlowStateGet() == 2) {
-                func_8010C5DC_log_jam(obj, 7, 5);
+                logJam_MotionShift(obj, 7, 5);
                 HuAudFXPlayPlayerChecked(0x38A, work->player);
                 work->state = 1;
                 work->unk0A = 0;
@@ -854,7 +739,7 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 } else if (t > 1.0f) {
                     t = 1.0f;
                 }
-                obj->rot.y = func_8010C4B4_log_jam(D_8010DF20_log_jam[work->side], 0.0f, t);
+                obj->rot.y = logJam_AngleLerp(logJam_PlayerRotY[work->side], 0.0f, t);
                 if (model->unk04 == 0xFF && model->unk40 >= 14.0f && model->unk02 == obj->motion[7]) {
                     work->button = (u8)(rand8() % 3);
                     Hu3DModelAttrChange(obj->model[work->button + 3], 4, 0);
@@ -886,10 +771,10 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                         break;
                 }
                 if (pressed == work->button) {
-                    func_8010C5DC_log_jam(obj, 8, 5);
+                    logJam_MotionShift(obj, 8, 5);
                     work->state = 3;
                 } else {
-                    func_8010C714_log_jam(obj, 8, 0);
+                    logJam_MotionSet(obj, 8, 0);
                     model->unk40 = 0.0f;
                     model->unk44 = 0.0f;
                     omVibrate(work->player, 2, 3, 10);
@@ -904,9 +789,9 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 model->unk40 += 2.0f;
                 if (model->unk40 >= 10.0f) {
                     pos.x = obj->trans.x;
-                    pos.y = obj->trans.y + D_8010E010_log_jam[work->chr];
+                    pos.y = obj->trans.y + logJam_CharHeight[work->chr];
                     pos.z = obj->trans.z;
-                    func_8010AE58_log_jam(&pos, NULL, NULL, 1.0f, NULL);
+                    logJam_MissFxStart(&pos, NULL, NULL, 1.0f, NULL);
                     work->unk0A++;
                 }
             } else if (!(work->unk0A & 1)) {
@@ -919,15 +804,15 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 if (model->unk40 <= 0.0f) {
                     if (work->unk0A == 1 || work->unk0A == 5 || work->unk0A == 9) {
                         pos.x = obj->trans.x;
-                        pos.y = obj->trans.y + D_8010E010_log_jam[work->chr];
+                        pos.y = obj->trans.y + logJam_CharHeight[work->chr];
                         pos.z = obj->trans.z;
-                        func_8010AE58_log_jam(&pos, NULL, NULL, 1.0f, NULL);
+                        logJam_MissFxStart(&pos, NULL, NULL, 1.0f, NULL);
                     }
                     work->unk0A++;
                 }
             }
             if (work->unk0A >= 9) {
-                func_8010C7D0_log_jam(obj);
+                logJam_MotionStop(obj);
                 model->unk40 = 0.0f;
                 work->state = 2;
                 work->unk0A = 0;
@@ -944,13 +829,13 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 } else if (t > 1.0f) {
                     t = 1.0f;
                 }
-                obj->trans.x = func_8010C49C_log_jam(t, D_8010DE90_log_jam[work->side].x, D_8010DEC0_log_jam[work->side].x);
-                obj->trans.z = func_8010C49C_log_jam(t, D_8010DE90_log_jam[work->side].z, D_8010DEC0_log_jam[work->side].z);
+                obj->trans.x = logJam_Lerp(t, logJam_PlayerPos[work->side].x, logJam_TossPos[work->side].x);
+                obj->trans.z = logJam_Lerp(t, logJam_PlayerPos[work->side].z, logJam_TossPos[work->side].z);
                 if (model->unk04 == 0xFF && model->unk40 >= 19.0f && model->unk02 == obj->motion[8]) {
                     Hu3DModelAttrChange(obj->model[work->button + 3], 4, 4);
-                    work->entry = func_80109044_log_jam(work->button, 0);
-                    func_80109140_log_jam(work->entry, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z);
-                    func_80109190_log_jam(work->entry, 0.0f, 0.0f, 0.0f);
+                    work->entry = logJam_LogCreate(work->button, 0);
+                    logJam_LogPosSet(work->entry, logJam_StumpPos[pw->side].x, logJam_StumpPos[pw->side].y, logJam_StumpPos[pw->side].z);
+                    logJam_LogRotSet(work->entry, 0.0f, 0.0f, 0.0f);
                     pw->entry = work->entry;
                     pw->unk18 = work->button;
                     pw->frame = 0;
@@ -969,10 +854,10 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 } else if (t > 1.0f) {
                     t = 1.0f;
                 }
-                obj->trans.x = func_8010C49C_log_jam(t, D_8010DEC0_log_jam[work->side].x, D_8010DE90_log_jam[work->side].x);
-                obj->trans.z = func_8010C49C_log_jam(t, D_8010DEC0_log_jam[work->side].z, D_8010DE90_log_jam[work->side].z);
+                obj->trans.x = logJam_Lerp(t, logJam_TossPos[work->side].x, logJam_PlayerPos[work->side].x);
+                obj->trans.z = logJam_Lerp(t, logJam_TossPos[work->side].z, logJam_PlayerPos[work->side].z);
                 if (model->unk04 == 0xFF && model->unk40 >= 39.0f && model->unk02 == obj->motion[8]) {
-                    func_8010C5DC_log_jam(obj, 0, 5);
+                    logJam_MotionShift(obj, 0, 5);
                     work->state = 0;
                     work->unk0A = 0;
                     work->timer = 0;
@@ -982,21 +867,21 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
         case 13:
             if (work->button != -1) {
                 Hu3DModelAttrChange(obj->model[work->button + 3], 4, 4);
-                func_8010CAC0_log_jam(obj, (s32)D_8010E218_log_jam, (s32)mtx);
-                func_8010A9D4_log_jam((Vec *)mtx[3], NULL, &scale, 1.0f, (RGBA *)&D_8010DF4C_log_jam);
+                logJam_HookWorldMtxGet(obj, (s32)logJam_HookName, (s32)mtx);
+                logJam_PuffStart((Vec *)mtx[3], NULL, &scale, 1.0f, (RGBA *)&logJam_DustColor);
                 work->button = -1;
                 work->entry = -1;
             }
-            func_8010C5DC_log_jam(obj, 0, 5);
+            logJam_MotionShift(obj, 0, 5);
             work->state = 14;
         case 14:
-            obj->rot.y = func_8010C2DC_log_jam(0.0f, obj->rot.y, 10.0f);
-            obj->trans.x = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].x, obj->trans.x, 10.0f);
-            obj->trans.z = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].z, obj->trans.z, 10.0f);
+            obj->rot.y = logJam_AngleApproach(0.0f, obj->rot.y, 10.0f);
+            obj->trans.x = logJam_Approach(logJam_PlayerPos[work->side].x, obj->trans.x, 10.0f);
+            obj->trans.z = logJam_Approach(logJam_PlayerPos[work->side].z, obj->trans.z, 10.0f);
             if (MgFlowStateGet() == 4) {
-                func_8010C5DC_log_jam(obj, 1, 5);
+                logJam_MotionShift(obj, 1, 5);
                 work->velY = 32.0f;
-                work->duration = func_80108D1C_log_jam(32.0f, 1.6333001f);
+                work->duration = logJam_AirFramesGet(32.0f, 1.6333001f);
                 work->state = 15;
                 work->timer = 0;
             }
@@ -1009,16 +894,16 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 t = 0.0f;
             }
             if (work->timer == 6) {
-                func_8010C5DC_log_jam(obj, 2, 6);
+                logJam_MotionShift(obj, 2, 6);
             } else if (work->timer == work->duration - 10) {
-                func_8010C5DC_log_jam(obj, 1, 7);
+                logJam_MotionShift(obj, 1, 7);
             }
-            obj->trans.x = func_8010C49C_log_jam(t, D_8010DE90_log_jam[work->side].x, D_8010DEF0_log_jam[work->side].x);
-            obj->trans.z = func_8010C49C_log_jam(t, D_8010DE90_log_jam[work->side].z, D_8010DEF0_log_jam[work->side].z);
+            obj->trans.x = logJam_Lerp(t, logJam_PlayerPos[work->side].x, logJam_ResultPos[work->side].x);
+            obj->trans.z = logJam_Lerp(t, logJam_PlayerPos[work->side].z, logJam_ResultPos[work->side].z);
             obj->trans.y += work->velY;
             work->velY -= 1.6333001f;
             if (obj->trans.y <= 0.0f) {
-                func_8010C5DC_log_jam(obj, 0, 5);
+                logJam_MotionShift(obj, 0, 5);
                 obj->trans.y = 0.0f;
                 work->state = 16;
                 work->timer = 0;
@@ -1032,13 +917,13 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
             if (work->result != -1) {
                 switch (work->result) {
                     case 0:
-                        func_8010C5DC_log_jam(obj, 9, 5);
-                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010DF50_log_jam[work->chr]);
+                        logJam_MotionShift(obj, 9, 5);
+                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, logJam_WinVoice[work->chr]);
                         CharVoicePlayPanPlayer(work->unk14, -1, work->player);
                         break;
                     case 1:
-                        func_8010C5DC_log_jam(obj, 10, 5);
-                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010DF70_log_jam[work->chr]);
+                        logJam_MotionShift(obj, 10, 5);
+                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, logJam_LoseVoice[work->chr]);
                         break;
                 }
                 work->result = -1;
@@ -1047,10 +932,11 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
     }
 }
 
-void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
+// State machine of the player who chops logs.
+void logJam_ChopperUpdate(omObjData *obj, LogJamPlayerWork *pw) {
     f32 mtx[4][4];
-    Vec scale = D_8010E1F0_log_jam;
-    LogJamJumpWork *work = (LogJamJumpWork *)func_8010C588_log_jam(obj);
+    Vec scale = logJam_PuffScale;
+    LogJamJumpWork *work = (LogJamJumpWork *)logJam_PtrGet(obj);
     HmfModel *model = &HmfModelData[obj->model[0]];
     LogJamJumpCtx *ctx = pw->unk08;
     s32 button;
@@ -1058,7 +944,7 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
     f32 endFrame;
 
     if (work->isCpu != 0) {
-        func_80108A80_log_jam(obj, (LogJamCpuCtx *)pw);
+        logJam_ComChopperInput(obj, (LogJamCpuCtx *)pw);
     }
     if (MgFlowStateGet() == 3 && work->state < 13) {
         work->state = 13;
@@ -1067,7 +953,7 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
     switch (work->state) {
         case 5:
             if (MgFlowStateGet() == 2) {
-                func_8010C5DC_log_jam(obj, 3, 7);
+                logJam_MotionShift(obj, 3, 7);
                 work->state = 6;
                 work->unk0A = 0;
                 work->timer = 0;
@@ -1098,10 +984,10 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 }
                 HuAudFXPlayPlayerChecked(0x38D, work->player);
                 if (button == -1 || button == work->pressed) {
-                    func_8010C5DC_log_jam(obj, 4, 2);
+                    logJam_MotionShift(obj, 4, 2);
                     work->state = 8;
                 } else {
-                    func_8010C5DC_log_jam(obj, 5, 2);
+                    logJam_MotionShift(obj, 5, 2);
                     work->state = 9;
                 }
                 work->unk0A = 0;
@@ -1121,8 +1007,8 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                     work->state = 12;
                     work->unk0A = 0;
                     work->timer = 0;
-                    func_8010C5DC_log_jam(obj, 6, 5);
-                    MgPlayerEffectPlay(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
+                    logJam_MotionShift(obj, 6, 5);
+                    MgPlayerEffectPlay(obj, 6, logJam_StumpPos[pw->side].x, logJam_StumpPos[pw->side].y, logJam_StumpPos[pw->side].z, 0.0f, 0);
                 } else {
                     HuAudFXPlayPlayerChecked(0x38B, work->player);
                     omVibrate(work->player, 10, 0, 10);
@@ -1138,12 +1024,12 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                         Hu3DModelAttrChange(obj->model[work->button + 3], 4, 4);
                         work->entry = -1;
                         work->button = -1;
-                        work->entry = func_80109044_log_jam(button, 0);
-                        func_80109140_log_jam(work->entry, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z);
-                        func_80109190_log_jam(work->entry, 0.0f, 0.0f, 0.0f);
+                        work->entry = logJam_LogCreate(button, 0);
+                        logJam_LogPosSet(work->entry, logJam_StumpPos[pw->side].x, logJam_StumpPos[pw->side].y, logJam_StumpPos[pw->side].z);
+                        logJam_LogRotSet(work->entry, 0.0f, 0.0f, 0.0f);
                     }
                     if (work->entry != -1) {
-                        func_80109350_log_jam(work->entry);
+                        logJam_LogSplit(work->entry);
                         work->button = -1;
                         work->entry = -1;
                     }
@@ -1163,16 +1049,16 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                     work->entry = 0x20;
                     work->button = pw->unk18;
                     Hu3DModelAttrChange(obj->model[work->button + 3], 4, 0);
-                    func_8010925C_log_jam(pw->entry);
+                    logJam_LogKill(pw->entry);
                     pw->unk18 = -1;
                     pw->entry = -1;
                     pw->frame = 0;
-                    MgPlayerEffectPlay(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y + 50.0, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
+                    MgPlayerEffectPlay(obj, 6, logJam_StumpPos[pw->side].x, logJam_StumpPos[pw->side].y + 50.0, logJam_StumpPos[pw->side].z, 0.0f, 0);
                 } else {
-                    MgPlayerEffectPlay(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
+                    MgPlayerEffectPlay(obj, 6, logJam_StumpPos[pw->side].x, logJam_StumpPos[pw->side].y, logJam_StumpPos[pw->side].z, 0.0f, 0);
                 }
                 omVibrate(work->player, 2, 2, 20);
-                func_8010C7D0_log_jam(obj);
+                logJam_MotionStop(obj);
             }
             break;
         case 10:
@@ -1180,7 +1066,7 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 work->state = 5;
                 work->unk0A = 0;
                 work->timer = 0;
-                func_8010C5DC_log_jam(obj, 3, 5);
+                logJam_MotionShift(obj, 3, 5);
             }
             break;
         case 11:
@@ -1188,19 +1074,19 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 work->state = 6;
                 work->unk0A = 0;
                 work->timer = 0;
-                func_8010C6A4_log_jam(obj, 3, 12);
+                logJam_MotionShiftAt(obj, 3, 12);
             }
             break;
         case 12:
             if (work->timer >= 90.0f) {
-                func_8010C5DC_log_jam(obj, 3, 7);
+                logJam_MotionShift(obj, 3, 7);
                 work->state = 5;
                 work->unk0A = 0;
                 work->timer = 0;
             }
             break;
         case 13:
-            func_8010CAC0_log_jam(obj, (s32)D_8010E218_log_jam, (s32)mtx);
+            logJam_HookWorldMtxGet(obj, (s32)logJam_HookName, (s32)mtx);
             pw->model = obj->model[2];
             if (pw->model != -1) {
                 HuMtxIdentF((Mtx *)HmfModelData[pw->model].mtx);
@@ -1216,20 +1102,20 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
             }
             if (work->button != -1) {
                 Hu3DModelAttrChange(obj->model[work->button + 3], 4, 4);
-                func_8010A9D4_log_jam((Vec *)mtx[3], NULL, &scale, 1.0f, (RGBA *)&D_8010DF4C_log_jam);
+                logJam_PuffStart((Vec *)mtx[3], NULL, &scale, 1.0f, (RGBA *)&logJam_DustColor);
                 work->button = -1;
                 work->entry = -1;
             }
-            func_8010C5DC_log_jam(obj, 0, 5);
+            logJam_MotionShift(obj, 0, 5);
             work->state = 14;
         case 14:
-            obj->rot.y = func_8010C2DC_log_jam(0.0f, obj->rot.y, 10.0f);
-            obj->trans.x = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].x, obj->trans.x, 10.0f);
-            obj->trans.z = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].z, obj->trans.z, 10.0f);
+            obj->rot.y = logJam_AngleApproach(0.0f, obj->rot.y, 10.0f);
+            obj->trans.x = logJam_Approach(logJam_PlayerPos[work->side].x, obj->trans.x, 10.0f);
+            obj->trans.z = logJam_Approach(logJam_PlayerPos[work->side].z, obj->trans.z, 10.0f);
             if (MgFlowStateGet() == 4) {
-                func_8010C5DC_log_jam(obj, 1, 5);
+                logJam_MotionShift(obj, 1, 5);
                 work->velY = 25.0f;
-                work->duration = func_80108D1C_log_jam(25.0f, 1.6333001f);
+                work->duration = logJam_AirFramesGet(25.0f, 1.6333001f);
                 work->state = 15;
                 work->timer = 0;
             }
@@ -1242,16 +1128,16 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                 t = 0.0f;
             }
             if (work->timer == 6) {
-                func_8010C5DC_log_jam(obj, 2, 6);
+                logJam_MotionShift(obj, 2, 6);
             } else if (work->timer == work->duration - 6) {
-                func_8010C5DC_log_jam(obj, 1, 6);
+                logJam_MotionShift(obj, 1, 6);
             }
-            obj->trans.x = func_8010C49C_log_jam(t, D_8010DE90_log_jam[work->side].x, D_8010DEF0_log_jam[work->side].x);
-            obj->trans.z = func_8010C49C_log_jam(t, D_8010DE90_log_jam[work->side].z, D_8010DEF0_log_jam[work->side].z);
+            obj->trans.x = logJam_Lerp(t, logJam_PlayerPos[work->side].x, logJam_ResultPos[work->side].x);
+            obj->trans.z = logJam_Lerp(t, logJam_PlayerPos[work->side].z, logJam_ResultPos[work->side].z);
             obj->trans.y += work->velY;
             work->velY -= 1.6333001f;
             if (obj->trans.y <= 0.0f) {
-                func_8010C5DC_log_jam(obj, 0, 5);
+                logJam_MotionShift(obj, 0, 5);
                 obj->trans.y = 0.0f;
                 work->state = 16;
                 work->timer = 0;
@@ -1265,13 +1151,13 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
             if (work->result != -1) {
                 switch (work->result) {
                     case 0:
-                        func_8010C5DC_log_jam(obj, 9, 5);
-                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010DF50_log_jam[work->chr]);
+                        logJam_MotionShift(obj, 9, 5);
+                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, logJam_WinVoice[work->chr]);
                         CharVoicePlayPanPlayer(work->unk14, -1, work->player);
                         break;
                     case 1:
-                        func_8010C5DC_log_jam(obj, 10, 5);
-                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010DF70_log_jam[work->chr]);
+                        logJam_MotionShift(obj, 10, 5);
+                        HuCharTexAnimLoad(obj->model[0], 2, work->chr, logJam_LoseVoice[work->chr]);
                         break;
                 }
                 work->result = -1;
@@ -1280,8 +1166,9 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
     }
 }
 
-void func_80108840_log_jam(omObjData *obj, LogJamCpuCtx *ctx) {
-    LogJamCpuWork *work = (LogJamCpuWork *)func_8010C588_log_jam(obj);
+// Computer tosser: press the button of the log held, sometimes a wrong one.
+void logJam_ComTosserInput(omObjData *obj, LogJamCpuCtx *ctx) {
+    LogJamCpuWork *work = (LogJamCpuWork *)logJam_PtrGet(obj);
     LogJamCpuParams *params = ctx->params2;
 
     D_800D5558_main[work->pad] = 0;
@@ -1332,8 +1219,9 @@ void func_80108840_log_jam(omObjData *obj, LogJamCpuCtx *ctx) {
     work->timer++;
 }
 
-void func_80108A80_log_jam(omObjData *obj, LogJamCpuCtx *ctx) {
-    LogJamCpuWork *work = (LogJamCpuWork *)func_8010C588_log_jam(obj);
+// Computer chopper: press the matching button, sometimes a wrong one.
+void logJam_ComChopperInput(omObjData *obj, LogJamCpuCtx *ctx) {
+    LogJamCpuWork *work = (LogJamCpuWork *)logJam_PtrGet(obj);
     LogJamCpuParams *params = ctx->params;
     s16 button;
 
@@ -1389,11 +1277,12 @@ void func_80108A80_log_jam(omObjData *obj, LogJamCpuCtx *ctx) {
     work->timer++;
 }
 
-s16 func_80108CE0_log_jam(s16 value) {
+// TRUE when all four players are in the given state.
+s16 logJam_PlayersAllState(s16 value) {
     s32 i;
     LogJamSlot *slot;
 
-    for (i = 0, slot = D_8010E5B8_log_jam; i < 4; i++, slot++) {
+    for (i = 0, slot = logJam_Slot; i < 4; i++, slot++) {
         if (slot->unk08 != value) {
             return 0;
         }
@@ -1401,7 +1290,8 @@ s16 func_80108CE0_log_jam(s16 value) {
     return 1;
 }
 
-s16 func_80108D1C_log_jam(f32 speed, f32 decel) {
+// Number of frames a jump with this speed and gravity lasts.
+s16 logJam_AirFramesGet(f32 speed, f32 decel) {
     f32 dist = 0.0f;
     s32 count = 0;
 
@@ -1413,13 +1303,14 @@ s16 func_80108D1C_log_jam(f32 speed, f32 decel) {
     return count;
 }
 
-void func_80108E54_log_jam(omObjData *obj);
+void logJam_LogUpdate(omObjData *obj);
 
-void func_80108D50_log_jam(void) {
+// Create the pool of logs and the object that updates them.
+void logJam_LogInit(void) {
     LogJamEntry78 *entry;
     s32 i;
 
-    entry = D_8010E5C4_log_jam = HuMemAllocTag(32 * sizeof(LogJamEntry78), 0x7918);
+    entry = logJam_Log = HuMemAllocTag(32 * sizeof(LogJamEntry78), 0x7918);
     for (i = 0; i < 32; i++, entry++) {
         entry->id = i;
         entry->model[0] = -1;
@@ -1436,18 +1327,19 @@ void func_80108D50_log_jam(void) {
         memset(&entry->unk54, 0, sizeof(entry->unk54));
         entry->unk74 = 0;
     }
-    D_8010E5C0_log_jam = omAddObj(0x18, 0, 0, -1, func_80108E54_log_jam);
-    omSetStatBit(D_8010E5C0_log_jam, 0xA0);
+    logJam_LogObj = omAddObj(0x18, 0, 0, -1, logJam_LogUpdate);
+    omSetStatBit(logJam_LogObj, 0xA0);
 }
 
 extern u8 D_800D6A90_main;
 
-void func_80108E54_log_jam(omObjData *obj) {
+// Update every log in use, flashing those about to disappear.
+void logJam_LogUpdate(omObjData *obj) {
     LogJamEntry78 *entry;
     s32 i;
     s32 j;
 
-    for (i = 0, entry = D_8010E5C4_log_jam; i < 32; i++, entry++) {
+    for (i = 0, entry = logJam_Log; i < 32; i++, entry++) {
         if (entry->active == 0) {
             continue;
         }
@@ -1474,7 +1366,7 @@ void func_80108E54_log_jam(omObjData *obj) {
                 }
                 break;
             default:
-                func_8010925C_log_jam(entry->id);
+                logJam_LogKill(entry->id);
                 continue;
         }
         if (entry->unk74 != NULL && omPauseChk() + D_800D6A90_main == 0) {
@@ -1493,16 +1385,17 @@ void func_80108E54_log_jam(omObjData *obj) {
     }
 }
 
-s16 func_80109044_log_jam(s16 row, s16 col) {
+// Take a free log of a kind and part (whole, first half, second half).
+s16 logJam_LogCreate(s16 row, s16 col) {
     LogJamEntry78 *entry;
     s32 i;
 
-    if (D_8010E5C4_log_jam == NULL) {
+    if (logJam_Log == NULL) {
         return -1;
     }
-    for (i = 0, entry = D_8010E5C4_log_jam; i < 32; i++, entry++) {
+    for (i = 0, entry = logJam_Log; i < 32; i++, entry++) {
         if (entry->active == 0) {
-            entry->model[0] = func_80109A7C_log_jam(row, col);
+            entry->model[0] = logJam_LogModelLink(row, col);
             if (entry->model[0] != -1) {
                 Hu3DModelAttrChange(entry->model[0], 4, 0);
             }
@@ -1516,18 +1409,20 @@ s16 func_80109044_log_jam(s16 row, s16 col) {
     return -1;
 }
 
-LogJamEntry78 *func_8010910C_log_jam(s16 index) {
-    if (D_8010E5C4_log_jam == NULL) {
+// Log by number.
+LogJamEntry78 *logJam_LogGet(s16 index) {
+    if (logJam_Log == NULL) {
         return NULL;
     }
-    return &D_8010E5C4_log_jam[index];
+    return &logJam_Log[index];
 }
 
-void func_80109140_log_jam(s16 index, f32 x, f32 y, f32 z) {
+// Set a log's position.
+void logJam_LogPosSet(s16 index, f32 x, f32 y, f32 z) {
     LogJamEntry78 *entry;
 
-    if (D_8010E5C4_log_jam != NULL) {
-        entry = &D_8010E5C4_log_jam[index];
+    if (logJam_Log != NULL) {
+        entry = &logJam_Log[index];
         if (entry->active != 0) {
             entry->pos.x = x;
             entry->pos.y = y;
@@ -1536,11 +1431,12 @@ void func_80109140_log_jam(s16 index, f32 x, f32 y, f32 z) {
     }
 }
 
-void func_80109190_log_jam(s16 index, f32 xz, f32 y, f32 z) {
+// Set a log's rotation.
+void logJam_LogRotSet(s16 index, f32 xz, f32 y, f32 z) {
     LogJamEntry78 *entry;
 
-    if (D_8010E5C4_log_jam != NULL) {
-        entry = &D_8010E5C4_log_jam[index];
+    if (logJam_Log != NULL) {
+        entry = &logJam_Log[index];
         if (entry->active != 0) {
             entry->scale.x = xz;
             entry->scale.y = y;
@@ -1549,28 +1445,30 @@ void func_80109190_log_jam(s16 index, f32 xz, f32 y, f32 z) {
     }
 }
 
-void func_801091DC_log_jam(void) {
+// Remove all logs and free the pool.
+void logJam_LogClose(void) {
     LogJamEntry78 *entry;
     s32 i;
 
-    if (D_8010E5C4_log_jam != NULL) {
-        for (i = 0, entry = D_8010E5C4_log_jam; i < 32; i++, entry++) {
+    if (logJam_Log != NULL) {
+        for (i = 0, entry = logJam_Log; i < 32; i++, entry++) {
             if (entry->active != 0) {
-                func_8010925C_log_jam(i);
+                logJam_LogKill(i);
             }
         }
-        HuMemFree(D_8010E5C4_log_jam);
-        D_8010E5C4_log_jam = NULL;
-        D_8010E5C0_log_jam->func = NULL;
+        HuMemFree(logJam_Log);
+        logJam_Log = NULL;
+        logJam_LogObj->func = NULL;
     }
 }
 
-void func_8010925C_log_jam(s16 index) {
+// Remove one log.
+void logJam_LogKill(s16 index) {
     LogJamEntry78 *entry;
     s32 i;
 
-    if (D_8010E5C4_log_jam != NULL) {
-        entry = &D_8010E5C4_log_jam[index];
+    if (logJam_Log != NULL) {
+        entry = &logJam_Log[index];
         if (entry->active != 0) {
             for (i = 0; i < 3; i++) {
                 if (entry->model[i] != -1) {
@@ -1589,14 +1487,15 @@ void func_8010925C_log_jam(s16 index) {
     }
 }
 
-extern LogJamColor D_8010DF48_log_jam;
-extern const Vec D_8010E2C0_log_jam;
-extern const Vec D_8010E2CC_log_jam;
-void func_801094E4_log_jam(LogJamEntry78 *entry);
+extern LogJamColor logJam_PuffColor;
+extern const Vec logJam_ZeroVec;
+extern const Vec logJam_HalfPuffScale;
+void logJam_LogHalfUpdate(LogJamEntry78 *entry);
 
-void func_80109350_log_jam(s16 index) {
-    Vec pos = D_8010E2C0_log_jam;
-    Vec scale = D_8010E2CC_log_jam;
+// Replace a log with its two halves.
+void logJam_LogSplit(s16 index) {
+    Vec pos = logJam_ZeroVec;
+    Vec scale = logJam_HalfPuffScale;
     LogJamEntry78 *entry;
     s32 row;
     f32 x;
@@ -1605,10 +1504,10 @@ void func_80109350_log_jam(s16 index) {
     s32 i;
     s16 id;
 
-    if (D_8010E5C4_log_jam == NULL) {
+    if (logJam_Log == NULL) {
         return;
     }
-    entry = &D_8010E5C4_log_jam[index];
+    entry = &logJam_Log[index];
     if (entry->active == 0) {
         return;
     }
@@ -1619,30 +1518,31 @@ void func_80109350_log_jam(s16 index) {
     pos.x = entry->pos.x;
     pos.y = entry->pos.y;
     pos.z = entry->pos.z;
-    func_8010A9D4_log_jam(&pos, NULL, &scale, 1.0f, (RGBA *)&D_8010DF48_log_jam);
-    func_8010925C_log_jam(index);
+    logJam_PuffStart(&pos, NULL, &scale, 1.0f, (RGBA *)&logJam_PuffColor);
+    logJam_LogKill(index);
     for (i = 0; i < 2; i++) {
-        id = func_80109044_log_jam(row, i + 1);
+        id = logJam_LogCreate(row, i + 1);
         if (id != -1) {
-            entry = &D_8010E5C4_log_jam[id];
+            entry = &logJam_Log[id];
             entry->pos.x = x;
             entry->pos.y = y;
             entry->pos.z = z;
             entry->unk34.side = i;
             entry->unk34.timer = 0;
-            entry->unk74 = func_801094E4_log_jam;
+            entry->unk74 = logJam_LogHalfUpdate;
             entry->unk74(entry);
         }
     }
 }
 
-const Vec D_8010E2C0_log_jam = { 0.0f, 0.0f, 0.0f };
+const Vec logJam_ZeroVec = { 0.0f, 0.0f, 0.0f };
 
-const Vec D_8010E2CC_log_jam = { 0.5f, 0.5f, 0.5f };
+const Vec logJam_HalfPuffScale = { 0.5f, 0.5f, 0.5f };
 
-void func_801094E4_log_jam(LogJamEntry78 *entry) {
-    Vec pos = D_8010E2C0_log_jam;
-    Vec scale = D_8010E2CC_log_jam;
+// Let a half fly off, fall and rock on the ground.
+void logJam_LogHalfUpdate(LogJamEntry78 *entry) {
+    Vec pos = logJam_ZeroVec;
+    Vec scale = logJam_HalfPuffScale;
     f32 amp;
 
     switch (entry->unk34.timer) {
@@ -1674,7 +1574,7 @@ void func_801094E4_log_jam(LogJamEntry78 *entry) {
                 pos.x = entry->pos.x;
                 pos.y = entry->pos.y;
                 pos.z = entry->pos.z;
-                func_8010A9D4_log_jam(&pos, NULL, &scale, 1.0f, (RGBA *)&D_8010DF48_log_jam);
+                logJam_PuffStart(&pos, NULL, &scale, 1.0f, (RGBA *)&logJam_PuffColor);
             }
             break;
         case 2:
@@ -1699,34 +1599,38 @@ void func_801094E4_log_jam(LogJamEntry78 *entry) {
     entry->pos.z += entry->unk28.z;
 }
 
-void func_80109A00_log_jam(void) {
+// Load the nine log models (three kinds, whole and two halves).
+void logJam_LogModelLoad(void) {
     s32 i;
 
-    D_8010E5C8_log_jam = HuMemAllocTag(9 * sizeof(s16), 31000);
+    logJam_LogModel = HuMemAllocTag(9 * sizeof(s16), 31000);
     for (i = 0; i < 9; i++) {
-        D_8010E5C8_log_jam[i] = ModelRead3(D_8010E030_log_jam[i], 0xBD);
+        logJam_LogModel[i] = ModelRead3(logJam_LogModelFile[i], 0xBD);
     }
 }
 
-s16 func_80109A7C_log_jam(s16 row, s16 col) {
-    if (D_8010E5C8_log_jam == NULL) {
+// Make a copy of one log model.
+s16 logJam_LogModelLink(s16 row, s16 col) {
+    if (logJam_LogModel == NULL) {
         return -1;
     }
-    return Hu3DModelLink(D_8010E5C8_log_jam[row * 3 + col]);
+    return Hu3DModelLink(logJam_LogModel[row * 3 + col]);
 }
 
-void func_80109AD8_log_jam(void) {
+// Remove the log models.
+void logJam_LogModelKill(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        Hu3DModelKill(D_8010E5C8_log_jam[i]);
+        Hu3DModelKill(logJam_LogModel[i]);
     }
-    HuMemFree(D_8010E5C8_log_jam);
-    D_8010E5C8_log_jam = NULL;
+    HuMemFree(logJam_LogModel);
+    logJam_LogModel = NULL;
 }
 
-void func_80109B34_log_jam(void) {
-    omObjData *obj = omAddObj(1, 16, 0, -1, func_80109B8C_log_jam);
+// Create the background object.
+void logJam_BgCreate(void) {
+    omObjData *obj = omAddObj(1, 16, 0, -1, logJam_BgInit);
 
     D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
 }
@@ -1745,19 +1649,20 @@ typedef struct LogJamCloud {
     /* 0x20 */ s32 unk20;
 } LogJamCloud; // sizeof 0x24
 
-extern LogJamCloud *D_8010E5D4_log_jam;
+extern LogJamCloud *logJam_Cloud;
 
 typedef struct LogJamXY {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
 } LogJamXY;
 
-extern f32 D_8010E07C_log_jam[];
-extern LogJamXY D_8010E054_log_jam[];
-s32 func_8010A300_log_jam(s32 arg0);
-void func_8010A0B0_log_jam(omObjData *obj);
+extern f32 logJam_CloudScale[];
+extern LogJamXY logJam_CloudPos[];
+s32 logJam_SprFileLoad(s32 arg0);
+void logJam_CloudUpdate(omObjData *obj);
 
-void func_80109B8C_log_jam(omObjData *obj) {
+// Create the scenery models, the backdrop sprites and the clouds.
+void logJam_BgInit(omObjData *obj) {
     LogJamCloud *cloud;
     s16 model;
     s16 grp;
@@ -1776,46 +1681,46 @@ void func_80109B8C_log_jam(omObjData *obj) {
     model = Hu3DModelLink(model);
     obj->model[4] = model;
     Hu3DModelPosSet(model, 230.0f, 0.0f, 195.0f);
-    D_8010E5CC_log_jam->unk00 = func_8010A300_log_jam(0x34000C);
+    logJam_SprData->unk00 = logJam_SprFileLoad(0x34000C);
     grp = HuSprGrpCreate(3, 0);
-    HuSprResSet(grp, 0, D_8010E5CC_log_jam->unk00, 0);
+    HuSprResSet(grp, 0, logJam_SprData->unk00, 0);
     HuSprPosSet(grp, 0, 160, 120);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprImageSet(grp, 0, 0);
     HuSprAttrSet(grp, 0, 0x4000580C);
     HuSprPriSet(grp, 0, 0xFF00);
-    HuSprResSet(grp, 1, D_8010E5CC_log_jam->unk08 = func_8010A300_log_jam(0x340010), 0);
+    HuSprResSet(grp, 1, logJam_SprData->unk08 = logJam_SprFileLoad(0x340010), 0);
     HuSprPosSet(grp, 1, 0, 40);
     HuSprAnmModeSet(grp, 1, 0);
     HuSprImageSet(grp, 1, 0);
     HuSprAttrSet(grp, 1, 0x4000580C);
     HuSprPriSet(grp, 1, 0xFF01);
     HuSprAlphaSet(grp, 1, 200);
-    HuSprResSet(grp, 2, D_8010E5CC_log_jam->unk02 = func_8010A300_log_jam(0x34000D), 0);
+    HuSprResSet(grp, 2, logJam_SprData->unk02 = logJam_SprFileLoad(0x34000D), 0);
     HuSprPosSet(grp, 2, 0, 0);
     HuSprAnmModeSet(grp, 2, 0);
     HuSprImageSet(grp, 2, 0);
     HuSprAttrSet(grp, 2, 0x403C);
     HuSprPriSet(grp, 2, 0xFFFF);
-    D_8010E5CC_log_jam->unk04 = func_8010A300_log_jam(0x34000E);
-    D_8010E5CC_log_jam->unk0A = func_8010A300_log_jam(0x340011);
-    D_8010E5D4_log_jam = HuMemAllocTag(0xB4, 0x7918);
-    cloud = D_8010E5D4_log_jam;
+    logJam_SprData->unk04 = logJam_SprFileLoad(0x34000E);
+    logJam_SprData->unk0A = logJam_SprFileLoad(0x340011);
+    logJam_Cloud = HuMemAllocTag(0xB4, 0x7918);
+    cloud = logJam_Cloud;
     for (i = 0; i < 5; i++, cloud++) {
         cloud->unk00 = i;
         cloud->group = HuSprGrpCreate(2, 0);
         cloud->angle = rand8() % 360;
-        cloud->scale = D_8010E07C_log_jam[i];
-        cloud->x = D_8010E054_log_jam[i].x;
-        cloud->y = D_8010E054_log_jam[i].y;
+        cloud->scale = logJam_CloudScale[i];
+        cloud->x = logJam_CloudPos[i].x;
+        cloud->y = logJam_CloudPos[i].y;
         cloud->scaleX = cloud->scaleY = 1.0f;
         cloud->speed = -0.5f;
         cloud->unk20 = 0;
         for (j = 0; j < 2; j++) {
             if (j == 0) {
-                HuSprResSet(cloud->group, 0, D_8010E5CC_log_jam->unk04, 0);
+                HuSprResSet(cloud->group, 0, logJam_SprData->unk04, 0);
             } else {
-                HuSprResSet(cloud->group, j, D_8010E5CC_log_jam->unk0A, 0);
+                HuSprResSet(cloud->group, j, logJam_SprData->unk0A, 0);
                 HuSprAlphaSet(cloud->group, j, 0xBE);
             }
             HuSprAnmModeSet(cloud->group, j, 0);
@@ -1826,16 +1731,17 @@ void func_80109B8C_log_jam(omObjData *obj) {
             HuSprPriSet(cloud->group, j, i * 2 + j - 0xF1);
         }
     }
-    obj->func = (omObjFunc)func_8010A0B0_log_jam;
+    obj->func = (omObjFunc)logJam_CloudUpdate;
 }
 
-void func_8010A0B0_log_jam(omObjData *obj) {
+// Drift and wobble the clouds.
+void logJam_CloudUpdate(omObjData *obj) {
     LogJamCloud *cloud;
     HuSprite *spr;
     f32 wave;
     s16 i;
 
-    for (i = 0, cloud = D_8010E5D4_log_jam; i < 5; i++, cloud++) {
+    for (i = 0, cloud = logJam_Cloud; i < 5; i++, cloud++) {
         wave = sindf(cloud->angle);
         cloud->x += cloud->speed * ((f32)(u8)(rand8() % 100) * 0.01 * 0.4f + 0.6f);
         cloud->scaleX = cloud->scale + 0.075f + wave * 0.075f;
@@ -1860,7 +1766,8 @@ void func_8010A0B0_log_jam(omObjData *obj) {
     }
 }
 
-s32 func_8010A300_log_jam(s32 arg0) {
+// Load a sprite image from the data.
+s32 logJam_SprFileLoad(s32 arg0) {
     s16 temp_s1;
     void *temp_v0;
 
@@ -1870,24 +1777,25 @@ s32 func_8010A300_log_jam(s32 arg0) {
     return temp_s1 & 0xFFFF;
 }
 
-extern s16 D_8010E090_log_jam[];
-void func_8010A4C0_log_jam(omObjData *obj);
+extern s16 logJam_TallyX[];
+void logJam_TallyUpdate(omObjData *obj);
 
-void func_8010A344_log_jam(void) {
+// Create the tally marks of both teams.
+void logJam_TallyCreate(void) {
     UnkLogJam0C *grp;
     s32 i;
     s32 j;
     s32 x;
 
-    D_8010E5CC_log_jam->digits = func_8010A300_log_jam(0x34000F);
-    grp = D_8010E5D0_log_jam = HuMemAllocTag(0x18, 0x7918);
+    logJam_SprData->digits = logJam_SprFileLoad(0x34000F);
+    grp = logJam_Tally = HuMemAllocTag(0x18, 0x7918);
     for (i = 0; i < 2; i++, grp++) {
-        x = D_8010E090_log_jam[i];
+        x = logJam_TallyX[i];
         memset(grp, 0, 0xC);
         grp->index = i;
         grp->group = HuSprGrpCreate(10, 0);
         for (j = 0; j < 10; j++) {
-            HuSprResSet(grp->group, j, D_8010E5CC_log_jam->digits, 0);
+            HuSprResSet(grp->group, j, logJam_SprData->digits, 0);
             HuSprAnmModeSet(grp->group, j, 0);
             HuSprImageSet(grp->group, j, 0);
             HuSprAlphaSet(grp->group, j, 0x100);
@@ -1900,10 +1808,11 @@ void func_8010A344_log_jam(void) {
             }
         }
     }
-    omAddObj(0x1E, 0, 0, -1, (void *)func_8010A4C0_log_jam);
+    omAddObj(0x1E, 0, 0, -1, (void *)logJam_TallyUpdate);
 }
 
-void func_8010A4C0_log_jam(omObjData *obj) {
+// Show each team's score as tally marks, growing each new one in.
+void logJam_TallyUpdate(omObjData *obj) {
     UnkLogJam0C *p;
     f32 scale;
     s32 i;
@@ -1913,7 +1822,7 @@ void func_8010A4C0_log_jam(omObjData *obj) {
     s16 ones;
     s32 total;
 
-    for (i = 0, p = D_8010E5D0_log_jam; i < 2; i++, p++) {
+    for (i = 0, p = logJam_Tally; i < 2; i++, p++) {
         value = p->unk_08;
         total = (tens = (s16)(value / 5)) + (s16)(value % 5);
         if (p->prev != value) {
@@ -1952,8 +1861,9 @@ void func_8010A4C0_log_jam(omObjData *obj) {
     }
 }
 
-void func_8010A6FC_log_jam(s16 arg0, s16 arg1) {
-    UnkLogJam0C *temp = &D_8010E5D0_log_jam[arg0];
+// Set a team's score.
+void logJam_TallySet(s16 arg0, s16 arg1) {
+    UnkLogJam0C *temp = &logJam_Tally[arg0];
 
     temp->unk_08 = arg1;
 }
@@ -1969,32 +1879,33 @@ typedef struct LogJamFx34 {
     /* 0x28 */ Vec scale;
 } LogJamFx34; // sizeof 0x34
 
-extern LogJamFx34 *D_8010E5DC_log_jam;
-extern LogJamFx34 *D_8010E5E4_log_jam;
-void func_8010D950_log_jam(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3);
+extern LogJamFx34 *logJam_Puff;
+extern LogJamFx34 *logJam_MissFx;
+void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3);
 
-extern omObjData *D_8010E5D8_log_jam;
-s32 func_8010CB64_log_jam(HuSprite_Unk84_Struct *arg0, RGBA *arg1);
-s32 func_8010D74C_log_jam(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2);
-void func_8010A880_log_jam(void);
+extern omObjData *logJam_PuffObj;
+s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1);
+s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2);
+void logJam_PuffUpdate(void);
 
-void func_8010A724_log_jam(void) {
+// Create the pool of puff effects.
+void logJam_PuffInit(void) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
     s32 i;
     HmfModel *model;
 
-    spr = HuSprResGet(D_8010E5CC_log_jam->sprite = func_8010A300_log_jam(0xB));
-    D_8010E5D8_log_jam = omAddObj(0x1E, 0, 0, -1, func_8010A880_log_jam);
-    D_8010E5DC_log_jam = fx = HuMemAllocTag(0x1A0, 0x7918);
+    spr = HuSprResGet(logJam_SprData->sprite = logJam_SprFileLoad(0xB));
+    logJam_PuffObj = omAddObj(0x1E, 0, 0, -1, logJam_PuffUpdate);
+    logJam_Puff = fx = HuMemAllocTag(0x1A0, 0x7918);
     for (i = 0; i < 8; i++, fx++) {
         if (i == 0) {
-            fx->model = func_8010CB64_log_jam(spr, (RGBA *)&D_8010DF48_log_jam);
+            fx->model = logJam_SprModelCreate(spr, (RGBA *)&logJam_PuffColor);
         } else {
-            fx->model = func_8010D74C_log_jam(spr, D_8010E5DC_log_jam->model, (RGBA *)&D_8010DF48_log_jam);
+            fx->model = logJam_SprModelCopy(spr, logJam_Puff->model, (RGBA *)&logJam_PuffColor);
         }
         fx->active = 0;
-        fx->color = D_8010DF48_log_jam;
+        fx->color = logJam_PuffColor;
         fx->frame = fx->speed = 0.0f;
         fx->pos.x = fx->pos.y = fx->pos.z = 0.0f;
         fx->vel.x = fx->vel.y = fx->vel.z = 0.0f;
@@ -2005,14 +1916,15 @@ void func_8010A724_log_jam(void) {
     }
 }
 
-void func_8010A880_log_jam(void) {
+// Animate the puff effects.
+void logJam_PuffUpdate(void) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
     HmfModel *model;
     s32 i = 0;
 
-    spr = HuSprResGet(D_8010E5CC_log_jam->sprite);
-    for (fx = D_8010E5DC_log_jam; i < 8; i++, fx++) {
+    spr = HuSprResGet(logJam_SprData->sprite);
+    for (fx = logJam_Puff; i < 8; i++, fx++) {
         if (fx->active == 0) {
             continue;
         }
@@ -2029,7 +1941,7 @@ void func_8010A880_log_jam(void) {
         model->scale.x = fx->scale.x;
         model->scale.y = fx->scale.y;
         model->scale.z = fx->scale.z;
-        func_8010D950_log_jam(fx->model, spr, (s32)fx->frame, (RGBA *)&fx->color);
+        logJam_SprModelFrameSet(fx->model, spr, (s32)fx->frame, (RGBA *)&fx->color);
         fx->frame += fx->speed;
         if ((s32)fx->frame >= spr->unk10) {
             fx->active = 0;
@@ -2039,14 +1951,15 @@ void func_8010A880_log_jam(void) {
     }
 }
 
-s32 func_8010A9D4_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
+// Start a puff at a position.
+s32 logJam_PuffStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
     HmfModel *model;
     s32 i;
 
-    spr = HuSprResGet(D_8010E5CC_log_jam->sprite);
-    for (i = 0, fx = D_8010E5DC_log_jam; i < 8; i++, fx++) {
+    spr = HuSprResGet(logJam_SprData->sprite);
+    for (i = 0, fx = logJam_Puff; i < 8; i++, fx++) {
         if (fx->active != 0) {
             continue;
         }
@@ -2076,7 +1989,7 @@ s32 func_8010A9D4_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color
         *(RGBA *)&fx->color = *color;
         fx->speed = speed;
         fx->frame = 0.0f;
-        func_8010D950_log_jam(fx->model, spr, 0, (RGBA *)&fx->color);
+        logJam_SprModelFrameSet(fx->model, spr, 0, (RGBA *)&fx->color);
         Hu3DModelAttrChange(fx->model, 4, 0);
         model->unk40 = 0.0f;
         model->pos.x = fx->pos.x;
@@ -2090,26 +2003,27 @@ s32 func_8010A9D4_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color
     return -1;
 }
 
-extern omObjData *D_8010E5E0_log_jam;
-void func_8010AD04_log_jam(void);
+extern omObjData *logJam_MissFxObj;
+void logJam_MissFxUpdate(void);
 
-void func_8010ABA4_log_jam(void) {
+// Create the pool of the second effect.
+void logJam_MissFxInit(void) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
     s32 i;
     HmfModel *model;
 
-    spr = HuSprResGet(D_8010E5CC_log_jam->sprite2 = func_8010A300_log_jam(0x340012));
-    D_8010E5E0_log_jam = omAddObj(0x1E, 0, 0, -1, func_8010AD04_log_jam);
-    D_8010E5E4_log_jam = fx = HuMemAllocTag(0x1A0, 0x7918);
+    spr = HuSprResGet(logJam_SprData->sprite2 = logJam_SprFileLoad(0x340012));
+    logJam_MissFxObj = omAddObj(0x1E, 0, 0, -1, logJam_MissFxUpdate);
+    logJam_MissFx = fx = HuMemAllocTag(0x1A0, 0x7918);
     for (i = 0; i < 8; i++, fx++) {
         if (i == 0) {
-            fx->model = func_8010CB64_log_jam(spr, (RGBA *)&D_8010DF48_log_jam);
+            fx->model = logJam_SprModelCreate(spr, (RGBA *)&logJam_PuffColor);
         } else {
-            fx->model = func_8010D74C_log_jam(spr, D_8010E5E4_log_jam->model, (RGBA *)&D_8010DF48_log_jam);
+            fx->model = logJam_SprModelCopy(spr, logJam_MissFx->model, (RGBA *)&logJam_PuffColor);
         }
         fx->active = 0;
-        fx->color = D_8010DF48_log_jam;
+        fx->color = logJam_PuffColor;
         fx->frame = fx->speed = 0.0f;
         fx->pos.x = fx->pos.y = fx->pos.z = 0.0f;
         fx->vel.x = fx->vel.y = fx->vel.z = 0.0f;
@@ -2120,14 +2034,15 @@ void func_8010ABA4_log_jam(void) {
     }
 }
 
-void func_8010AD04_log_jam(void) {
+// Animate the second effect.
+void logJam_MissFxUpdate(void) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
     HmfModel *model;
     s32 i = 0;
 
-    spr = HuSprResGet(D_8010E5CC_log_jam->sprite2);
-    for (fx = D_8010E5E4_log_jam; i < 8; i++, fx++) {
+    spr = HuSprResGet(logJam_SprData->sprite2);
+    for (fx = logJam_MissFx; i < 8; i++, fx++) {
         if (fx->active == 0) {
             continue;
         }
@@ -2144,7 +2059,7 @@ void func_8010AD04_log_jam(void) {
         model->scale.x = fx->scale.x;
         model->scale.y = fx->scale.y;
         model->scale.z = fx->scale.z;
-        func_8010D950_log_jam(fx->model, spr, (s32)fx->frame, (RGBA *)&fx->color);
+        logJam_SprModelFrameSet(fx->model, spr, (s32)fx->frame, (RGBA *)&fx->color);
         fx->frame += fx->speed;
         if ((s32)fx->frame >= spr->unk10) {
             fx->active = 0;
@@ -2154,14 +2069,15 @@ void func_8010AD04_log_jam(void) {
     }
 }
 
-s32 func_8010AE58_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
+// Start the second effect, used over a tosser who pressed the wrong button.
+s32 logJam_MissFxStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
     HmfModel *model;
     s32 i;
 
-    spr = HuSprResGet(D_8010E5CC_log_jam->sprite2);
-    for (i = 0, fx = D_8010E5E4_log_jam; i < 8; i++, fx++) {
+    spr = HuSprResGet(logJam_SprData->sprite2);
+    for (i = 0, fx = logJam_MissFx; i < 8; i++, fx++) {
         if (fx->active != 0) {
             continue;
         }
@@ -2195,7 +2111,7 @@ s32 func_8010AE58_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color
         }
         fx->speed = speed;
         fx->frame = 0.0f;
-        func_8010D950_log_jam(fx->model, spr, 0, (RGBA *)&fx->color);
+        logJam_SprModelFrameSet(fx->model, spr, 0, (RGBA *)&fx->color);
         Hu3DModelAttrChange(fx->model, 4, 0);
         model->unk40 = 0.0f;
         model->pos.x = fx->pos.x;
@@ -2209,13 +2125,14 @@ s32 func_8010AE58_log_jam(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color
     return -1;
 }
 
-extern s32 D_8010E630_log_jam;
-extern s32 D_8010E634_log_jam;
-extern s32 D_8010E638_log_jam;
-void func_8010BCA8_log_jam(s32);
-void func_8010B86C_log_jam(void);
+extern s32 logJam_CameraTimeLeft;
+extern s32 logJam_CameraTime;
+extern s32 logJam_CameraMoving;
+void logJam_CameraSave(s32);
+void logJam_CameraUpdate(void);
 
-void func_8010B04C_log_jam(void) {
+// Set up the camera.
+void logJam_CameraInit(void) {
     HuCamera *cam;
     s32 i;
 
@@ -2226,12 +2143,12 @@ void func_8010B04C_log_jam(void) {
     CRot.y = 0.0f;
     CRot.z = 0.0f;
     CZoom = 1062.0f;
-    func_8010BCA8_log_jam(0);
-    func_8010BCA8_log_jam(1);
-    D_8010E638_log_jam = 0;
-    D_8010E634_log_jam = 0;
-    D_8010E630_log_jam = 0;
-    omAddObj(0x1F, 0, 0, -1, func_8010B86C_log_jam);
+    logJam_CameraSave(0);
+    logJam_CameraSave(1);
+    logJam_CameraMoving = 0;
+    logJam_CameraTime = 0;
+    logJam_CameraTimeLeft = 0;
+    omAddObj(0x1F, 0, 0, -1, logJam_CameraUpdate);
     cam = gCameraList;
     for (i = 1; i < D_800D1FF0_main; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
@@ -2250,18 +2167,19 @@ typedef struct LogJamCamTest {
     /* 0x1C */ char unk1C[8];
 } LogJamCamTest;
 
-extern s32 D_8010E094_log_jam;
-extern s32 D_8010E098_log_jam;
-extern s32 D_8010E09C_log_jam;
+extern s32 logJam_CameraDebugMode;
+extern s32 logJam_DebugX;
+extern s32 logJam_DebugY;
 extern char D_800D5218_main[];
 extern s32 fontcolor;
-void func_8010BE94_log_jam(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, s32 time);
+void logJam_CameraMoveTo(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, s32 time);
 
-void func_8010B17C_log_jam(void) {
+// Debug controls for moving the camera.
+void logJam_CameraDebug(void) {
     LogJamCamTest cam = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 0.0f, { 0, 0, 0, 0, 0, 0, 0, 0 } };
     f32 speed = 1.0f;
 
-    switch (D_8010E094_log_jam) {
+    switch (logJam_CameraDebugMode) {
         case 1:
             if ((u16)D_800CDA7C_main[0] & 0x8000) {
                 speed = 8.0f;
@@ -2311,53 +2229,53 @@ void func_8010B17C_log_jam(void) {
                 cam.rot.y += CRot.y;
                 cam.rot.z += CRot.z;
                 cam.zoom += CZoom;
-                func_8010BE94_log_jam(cam.pos.x, cam.pos.y, cam.pos.z, cam.rot.x, cam.rot.y, cam.rot.z, cam.zoom, 1);
+                logJam_CameraMoveTo(cam.pos.x, cam.pos.y, cam.pos.z, cam.rot.x, cam.rot.y, cam.rot.z, cam.zoom, 1);
             }
             sprintf(D_800D5218_main, "CAMERA TEST_MODE");
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 80, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 80, D_800D5218_main);
             sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 88, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 88, D_800D5218_main);
             sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 96, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 96, D_800D5218_main);
             sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 104, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 104, D_800D5218_main);
             break;
         case 2:
             if ((D_800CDA7C_main[0] & 0x100) || (D_800CDA7C_main[0] & 0x1)) {
-                D_8010E098_log_jam++;
+                logJam_DebugX++;
             }
             if (D_800CDA7C_main[0] & 0x202) {
-                D_8010E098_log_jam--;
+                logJam_DebugX--;
             }
             if (D_800CDA7C_main[0] & 0x404) {
-                D_8010E09C_log_jam++;
+                logJam_DebugY++;
             }
             if (D_800CDA7C_main[0] & 0x808) {
-                D_8010E09C_log_jam--;
+                logJam_DebugY--;
             }
             fontcolor = 8;
             sprintf(D_800D5218_main, "CAMERA TEST_MODE ");
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 80, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 80, D_800D5218_main);
             sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 88, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 88, D_800D5218_main);
             sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 96, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 96, D_800D5218_main);
             sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(D_8010E098_log_jam + 20, D_8010E09C_log_jam + 104, D_800D5218_main);
+            print8(logJam_DebugX + 20, logJam_DebugY + 104, D_800D5218_main);
             break;
         case 3:
-            D_8010E094_log_jam = 0;
+            logJam_CameraDebugMode = 0;
             break;
     }
     if (D_800D5558_main[0] & 0x10) {
-        if (D_8010E094_log_jam == 1) {
+        if (logJam_CameraDebugMode == 1) {
             osSyncPrintf("CAMERA TEST_MODE \n");
             osSyncPrintf(" CENTER X>%3.3f Y>%3.3f Z>%3.3f \n", Center.x, Center.y, Center.z);
             osSyncPrintf(" ROT    X>%3.3f Y>%3.3f Z>%3.3f \n", CRot.x, CRot.y, CRot.z);
             osSyncPrintf(" ZOOM   %3.3f \n\n", CZoom);
         }
-        if (D_8010E094_log_jam++ > 3) {
-            D_8010E094_log_jam = 0;
+        if (logJam_CameraDebugMode++ > 3) {
+            logJam_CameraDebugMode = 0;
         }
     }
 }
@@ -2370,26 +2288,27 @@ typedef struct LogJamCamSave {
     /* 0x20 */ f32 unk20;
 } LogJamCamSave; // sizeof 0x24
 
-extern LogJamCamSave D_8010E5E8_log_jam[];
+extern LogJamCamSave logJam_CameraSaved[];
 
-void func_8010C084_log_jam(s32 camIndex);
+void logJam_CameraApply(s32 camIndex);
 
-void func_8010B86C_log_jam(void) {
+// Move the camera toward its target.
+void logJam_CameraUpdate(void) {
     f32 t;
 
-    if (D_8010E634_log_jam <= 0) {
-        func_8010C084_log_jam(0);
-        D_8010E638_log_jam = 0;
+    if (logJam_CameraTime <= 0) {
+        logJam_CameraApply(0);
+        logJam_CameraMoving = 0;
         return;
     }
-    if (D_8010E630_log_jam == 0) {
-        Center.x = D_8010E5E8_log_jam[0].center.x;
-        Center.y = D_8010E5E8_log_jam[0].center.y;
-        Center.z = D_8010E5E8_log_jam[0].center.z;
-        CRot.x = D_8010E5E8_log_jam[0].rot.x;
-        CRot.y = D_8010E5E8_log_jam[0].rot.y;
-        CRot.z = D_8010E5E8_log_jam[0].rot.z;
-        CZoom = D_8010E5E8_log_jam[0].zoom;
+    if (logJam_CameraTimeLeft == 0) {
+        Center.x = logJam_CameraSaved[0].center.x;
+        Center.y = logJam_CameraSaved[0].center.y;
+        Center.z = logJam_CameraSaved[0].center.z;
+        CRot.x = logJam_CameraSaved[0].rot.x;
+        CRot.y = logJam_CameraSaved[0].rot.y;
+        CRot.z = logJam_CameraSaved[0].rot.z;
+        CZoom = logJam_CameraSaved[0].zoom;
         if (CRot.x >= 360.0) {
             CRot.x -= 360.0;
         } else if (CRot.x < 0.0) {
@@ -2405,16 +2324,16 @@ void func_8010B86C_log_jam(void) {
         } else if (CRot.z < 0.0) {
             CRot.z += 360.0;
         }
-        D_8010E634_log_jam = 0;
+        logJam_CameraTime = 0;
     } else {
-        t = (f32)D_8010E630_log_jam / (f32)D_8010E634_log_jam;
-        Center.x = func_8010C49C_log_jam(t, D_8010E5E8_log_jam[0].center.x, D_8010E5E8_log_jam[1].center.x);
-        Center.y = func_8010C49C_log_jam(t, D_8010E5E8_log_jam[0].center.y, D_8010E5E8_log_jam[1].center.y);
-        Center.z = func_8010C49C_log_jam(t, D_8010E5E8_log_jam[0].center.z, D_8010E5E8_log_jam[1].center.z);
-        CRot.x = func_8010C4B4_log_jam(t, D_8010E5E8_log_jam[0].rot.x, D_8010E5E8_log_jam[1].rot.x);
-        CRot.y = func_8010C4B4_log_jam(t, D_8010E5E8_log_jam[0].rot.y, D_8010E5E8_log_jam[1].rot.y);
-        CRot.z = func_8010C4B4_log_jam(t, D_8010E5E8_log_jam[0].rot.z, D_8010E5E8_log_jam[1].rot.z);
-        CZoom = func_8010C49C_log_jam(t, D_8010E5E8_log_jam[0].zoom, D_8010E5E8_log_jam[1].zoom);
+        t = (f32)logJam_CameraTimeLeft / (f32)logJam_CameraTime;
+        Center.x = logJam_Lerp(t, logJam_CameraSaved[0].center.x, logJam_CameraSaved[1].center.x);
+        Center.y = logJam_Lerp(t, logJam_CameraSaved[0].center.y, logJam_CameraSaved[1].center.y);
+        Center.z = logJam_Lerp(t, logJam_CameraSaved[0].center.z, logJam_CameraSaved[1].center.z);
+        CRot.x = logJam_AngleLerp(t, logJam_CameraSaved[0].rot.x, logJam_CameraSaved[1].rot.x);
+        CRot.y = logJam_AngleLerp(t, logJam_CameraSaved[0].rot.y, logJam_CameraSaved[1].rot.y);
+        CRot.z = logJam_AngleLerp(t, logJam_CameraSaved[0].rot.z, logJam_CameraSaved[1].rot.z);
+        CZoom = logJam_Lerp(t, logJam_CameraSaved[0].zoom, logJam_CameraSaved[1].zoom);
         if (CRot.x >= 360.0) {
             CRot.x -= 360.0;
         } else if (CRot.x < 0.0) {
@@ -2430,17 +2349,18 @@ void func_8010B86C_log_jam(void) {
         } else if (CRot.z < 0.0) {
             CRot.z += 360.0;
         }
-        if (D_8010E630_log_jam > 0) {
-            D_8010E630_log_jam--;
+        if (logJam_CameraTimeLeft > 0) {
+            logJam_CameraTimeLeft--;
         } else {
-            D_8010E630_log_jam++;
+            logJam_CameraTimeLeft++;
         }
     }
-    D_8010E638_log_jam = 1;
-    func_8010C084_log_jam(0);
+    logJam_CameraMoving = 1;
+    logJam_CameraApply(0);
 }
 
-void func_8010BCA8_log_jam(s32 index) {
+// Save the current camera in a slot.
+void logJam_CameraSave(s32 index) {
     if (CRot.x >= 360.0) {
         CRot.x -= 360.0;
     } else if (CRot.x < 0.0) {
@@ -2456,60 +2376,62 @@ void func_8010BCA8_log_jam(s32 index) {
     } else if (CRot.z < 0.0) {
         CRot.z += 360.0;
     }
-    D_8010E5E8_log_jam[index].center.x = Center.x;
-    D_8010E5E8_log_jam[index].center.y = Center.y;
-    D_8010E5E8_log_jam[index].center.z = Center.z;
-    D_8010E5E8_log_jam[index].rot.x = CRot.x;
-    D_8010E5E8_log_jam[index].rot.y = CRot.y;
-    D_8010E5E8_log_jam[index].rot.z = CRot.z;
-    D_8010E5E8_log_jam[index].zoom = CZoom;
-    D_8010E5E8_log_jam[index].unk1C = D_8010E5E8_log_jam[index].unk20 = 0.0f;
+    logJam_CameraSaved[index].center.x = Center.x;
+    logJam_CameraSaved[index].center.y = Center.y;
+    logJam_CameraSaved[index].center.z = Center.z;
+    logJam_CameraSaved[index].rot.x = CRot.x;
+    logJam_CameraSaved[index].rot.y = CRot.y;
+    logJam_CameraSaved[index].rot.z = CRot.z;
+    logJam_CameraSaved[index].zoom = CZoom;
+    logJam_CameraSaved[index].unk1C = logJam_CameraSaved[index].unk20 = 0.0f;
 }
 
-void func_8010BE94_log_jam(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, s32 time) {
+// Start moving the camera to a new view over a number of frames.
+void logJam_CameraMoveTo(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, s32 time) {
     if (time > 0) {
-        D_8010E630_log_jam = time - 1;
-        D_8010E634_log_jam = time;
+        logJam_CameraTimeLeft = time - 1;
+        logJam_CameraTime = time;
         if (x != 65535.0f) {
-            D_8010E5E8_log_jam[0].center.x = x;
+            logJam_CameraSaved[0].center.x = x;
         } else {
-            D_8010E5E8_log_jam[0].center.x = Center.x;
+            logJam_CameraSaved[0].center.x = Center.x;
         }
         if (y != 65535.0f) {
-            D_8010E5E8_log_jam[0].center.y = y;
+            logJam_CameraSaved[0].center.y = y;
         } else {
-            D_8010E5E8_log_jam[0].center.y = Center.y;
+            logJam_CameraSaved[0].center.y = Center.y;
         }
         if (z != 65535.0f) {
-            D_8010E5E8_log_jam[0].center.z = z;
+            logJam_CameraSaved[0].center.z = z;
         } else {
-            D_8010E5E8_log_jam[0].center.z = Center.z;
+            logJam_CameraSaved[0].center.z = Center.z;
         }
         if (rx != 65535.0f) {
-            D_8010E5E8_log_jam[0].rot.x = rx;
+            logJam_CameraSaved[0].rot.x = rx;
         } else {
-            D_8010E5E8_log_jam[0].rot.x = CRot.x;
+            logJam_CameraSaved[0].rot.x = CRot.x;
         }
         if (ry != 65535.0f) {
-            D_8010E5E8_log_jam[0].rot.y = ry;
+            logJam_CameraSaved[0].rot.y = ry;
         } else {
-            D_8010E5E8_log_jam[0].rot.y = CRot.y;
+            logJam_CameraSaved[0].rot.y = CRot.y;
         }
         if (rz != 65535.0f) {
-            D_8010E5E8_log_jam[0].rot.z = rz;
+            logJam_CameraSaved[0].rot.z = rz;
         } else {
-            D_8010E5E8_log_jam[0].rot.z = CRot.z;
+            logJam_CameraSaved[0].rot.z = CRot.z;
         }
         if (zoom != 65535.0f) {
-            D_8010E5E8_log_jam[0].zoom = zoom;
+            logJam_CameraSaved[0].zoom = zoom;
         } else {
-            D_8010E5E8_log_jam[0].zoom = CZoom;
+            logJam_CameraSaved[0].zoom = CZoom;
         }
-        func_8010BCA8_log_jam(1);
+        logJam_CameraSave(1);
     }
 }
 
-void func_8010C084_log_jam(s32 camIndex) {
+// Set the camera from the center, angles and distance.
+void logJam_CameraApply(s32 camIndex) {
     HuCamera *camera = &gCameraList[camIndex];
     f32 rx = CRot.x;
     f32 ry = CRot.y;
@@ -2525,7 +2447,8 @@ void func_8010C084_log_jam(s32 camIndex) {
     camera->up.z = cosdf(ry) * sindf(rx);
 }
 
-f32 func_8010C1D8_log_jam(f32 a, f32 b) {
+// Signed difference of two angles in degrees.
+f32 logJam_AngleDiff(f32 a, f32 b) {
     f32 diff;
 
     if (a >= 360.0f) {
@@ -2549,7 +2472,8 @@ f32 func_8010C1D8_log_jam(f32 a, f32 b) {
 
 double fmod(double, double);
 
-f32 func_8010C2DC_log_jam(f32 a, f32 b, f32 rate) {
+// Turn one angle toward another by a step.
+f32 logJam_AngleApproach(f32 a, f32 b, f32 rate) {
     f32 diff;
     f32 step;
 
@@ -2584,15 +2508,18 @@ f32 func_8010C2DC_log_jam(f32 a, f32 b, f32 rate) {
     return step;
 }
 
-f32 func_8010C49C_log_jam(f32 arg0, f32 arg1, f32 arg2) {
+// Interpolate between two values.
+f32 logJam_Lerp(f32 arg0, f32 arg1, f32 arg2) {
     return arg1 + (arg0 * (arg2 - arg1));
 }
 
-f32 func_8010C4B4_log_jam(f32 a, f32 b, f32 c) {
-    return func_8010C2DC_log_jam(c, b, __builtin_fabsf(func_8010C1D8_log_jam(c, b) * a));
+// Interpolate between two angles.
+f32 logJam_AngleLerp(f32 a, f32 b, f32 c) {
+    return logJam_AngleApproach(c, b, __builtin_fabsf(logJam_AngleDiff(c, b) * a));
 }
 
-f32 func_8010C514_log_jam(f32 current, f32 target, f32 step) {
+// Move a value toward a goal by a step.
+f32 logJam_Approach(f32 current, f32 target, f32 step) {
     if (__builtin_fabs(current - target) < step) {
         return current;
     }
@@ -2602,14 +2529,16 @@ f32 func_8010C514_log_jam(f32 current, f32 target, f32 step) {
     return target + step;
 }
 
-void func_8010C55C_log_jam(omObjData *arg0, u32 color) {
+// Store a 32 bit value in an object's work bytes.
+void logJam_PtrSet(omObjData *arg0, u32 color) {
     arg0->work[0] = color >> 24;
     arg0->work[1] = (color >> 16) & 0xFF;
     arg0->work[2] = (color >> 8) & 0xFF;
     arg0->work[3] = color & 0xFF;
 }
 
-u32 func_8010C588_log_jam(omObjData *obj) {
+// Read the value stored by logJam_PtrSet.
+u32 logJam_PtrGet(omObjData *obj) {
     LogJamColor color;
 
     color.c.r = obj->work[0];
@@ -2630,7 +2559,8 @@ typedef struct LogJamObjData {
     /* 0xE8 */ LogJamMotionInfo *motions;
 } LogJamObjData;
 
-void func_8010C5DC_log_jam(omObjData *obj, s16 motion, s32 arg2) {
+// Blend to another motion.
+void logJam_MotionShift(omObjData *obj, s16 motion, s32 arg2) {
     HmfModel *model = &HmfModelData[obj->model[0]];
     LogJamMotionInfo *info;
 
@@ -2644,10 +2574,11 @@ void func_8010C5DC_log_jam(omObjData *obj, s16 motion, s32 arg2) {
     model->unk54 = info->frame;
 }
 
-void func_8010C6A4_log_jam(omObjData *obj, s16 motion, s16 value) {
+// Blend to another motion, starting at a given frame.
+void logJam_MotionShiftAt(omObjData *obj, s16 motion, s16 value) {
     HmfModel *model = &HmfModelData[obj->model[0]];
 
-    func_8010C5DC_log_jam(obj, motion, 5);
+    logJam_MotionShift(obj, motion, 5);
     model->unk4C = value;
 }
 
@@ -2661,7 +2592,8 @@ typedef struct LogJamMotWork {
     LogJamKey *keys;
 } LogJamMotWork;
 
-void func_8010C714_log_jam(omObjData *obj, s16 index, s16 frame) {
+// Switch motion at once, at a given frame.
+void logJam_MotionSet(omObjData *obj, s16 index, s16 frame) {
     HmfModel *m = &HmfModelData[obj->model[0]];
     LogJamKey *key;
 
@@ -2680,7 +2612,8 @@ void func_8010C714_log_jam(omObjData *obj, s16 index, s16 frame) {
     m->unk48 = key->len;
 }
 
-void func_8010C7D0_log_jam(omObjData *obj) {
+// Freeze the current motion.
+void logJam_MotionStop(omObjData *obj) {
     HmfModel *model = &HmfModelData[obj->model[0]];
 
     model->unk44 = 0.0f;
@@ -2688,7 +2621,8 @@ void func_8010C7D0_log_jam(omObjData *obj) {
 
 extern s8 HmfPauseF;
 
-void func_8010C7F8_log_jam(omObjData *obj) {
+// Finish a motion blend when its time is up.
+void logJam_MotionShiftCheck(omObjData *obj) {
     f32 frame = 0.0f;
     HmfModel *m = &HmfModelData[obj->model[0]];
 
@@ -2707,7 +2641,8 @@ void func_8010C7F8_log_jam(omObjData *obj) {
     }
 }
 
-void func_8010C8B0_log_jam(omObjData *obj) {
+// Update the player's seventh model through the shared minigame code.
+void logJam_ShadowUpdate(omObjData *obj) {
     if (obj->model[6] != -1) {
         MgModelMotionRewind(obj->model[6]);
     }
@@ -2723,7 +2658,8 @@ void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
 void Hu3DMotionBlendExec(HmfData *, f32, f32);
 void Hu3DNodeMtxWalk(HmfData *, s16, s16);
 
-void func_8010C8E0_log_jam(s16 index, s32 arg1, Mtx *mtx) {
+// Matrix of a named attachment point on a model.
+void logJam_HookMtxGet(s16 index, s32 arg1, Mtx *mtx) {
     HmfModel *model = &HmfModelData[index];
     HmfData *hmf = model->hmf;
     s32 idx = Hu3DObjIndexGet(hmf, arg1);
@@ -2763,9 +2699,10 @@ void func_8010C8E0_log_jam(s16 index, s32 arg1, Mtx *mtx) {
 
 void Hu3DMtxScaleApply(Mtx *, f32, f32, f32);
 void Hu3DMtxCat(Mtx *, Mtx *, s32);
-void func_8010C8E0_log_jam(s16, s32, Mtx *);
+void logJam_HookMtxGet(s16, s32, Mtx *);
 
-void func_8010CAC0_log_jam(omObjData *obj, s32 arg1, s32 arg2) {
+// Matrix of an attachment point in world space.
+void logJam_HookWorldMtxGet(omObjData *obj, s32 arg1, s32 arg2) {
     Mtx sp10;
     Mtx sp50;
 
@@ -2773,11 +2710,12 @@ void func_8010CAC0_log_jam(omObjData *obj, s32 arg1, s32 arg2) {
     Hu3DMtxTransApply(&sp10, obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DMtxRotApply(&sp10, obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DMtxScaleApply(&sp10, obj->scale.x, obj->scale.y, obj->scale.z);
-    func_8010C8E0_log_jam(obj->model[0], arg1, &sp50);
+    logJam_HookMtxGet(obj->model[0], arg1, &sp50);
     Hu3DMtxCat(&sp50, &sp10, arg2);
 }
 
-s32 func_8010CB64_log_jam(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
+// Make a model that shows a sprite animation.
+s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     HmfData *temp_s4;
     Gfx *temp_v0_0;
     Gfx *temp_v0_2;
@@ -2792,8 +2730,8 @@ s32 func_8010CB64_log_jam(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
     temp_s4->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    func_8010DA84_log_jam(arg0, temp_s4, 1.0f, 0, 0);
-    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(D_8010E190_log_jam));
+    logJam_SprModelGfxBuild(arg0, temp_s4, 1.0f, 0, 0);
+    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(logJam_SprGfxSetup));
     gDPPipeSync(temp_v0_2++);
     gDPSetCycleType(temp_v0_2++, G_CYC_1CYCLE);
     gDPPipeSync(temp_v0_2++);
@@ -2883,7 +2821,8 @@ s32 func_8010CB64_log_jam(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     return temp_v0;
 }
 
-s32 func_8010D74C_log_jam(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2) {
+// Make another sprite model that shares the first one's images.
+s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2) {
     HmfModel *model = &HmfModelData[arg1];
     HmfData *src = model->hmf;
     HmfData *dst;
@@ -2913,7 +2852,8 @@ s32 func_8010D74C_log_jam(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2) {
     return id;
 }
 
-void func_8010D950_log_jam(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+// Show one frame of a sprite model.
+void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *temp_s3 = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *temp_v1 = temp_s3->unk3C;
@@ -2930,7 +2870,8 @@ void func_8010D950_log_jam(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, R
     gSPEndDisplayList(&temp_s0[7]);
 }
 
-s32 func_8010DA84_log_jam(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
+// Build the vertices and display list for one sprite model frame.
+s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
     Vtx *temp_s7;
     Vtx *var_s1;
     Vtx_t *var_t0;

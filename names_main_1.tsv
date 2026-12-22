@@ -343,3 +343,6 @@ func_80008B94_main	HuAudDmaNew	ALDMANew	sure
 func_80008BAC_main	HuAudDmaClean	Frees old buffers	sure
 func_80008CC0_main	HuAudSchedClientSet	Add or remove client	likely
 func_80008D28_main	HuAudTaskBuild	Fills OSTask	sure
+func_80035E3C_main	GWBoardRecordStub	Looks up a record and returns 0	guess
+func_80035E60_main	GWBoardRecordNop1	No effect	guess
+func_80035E88_main	GWBoardRecordNop2	No effect	guess

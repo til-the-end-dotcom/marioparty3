@@ -740,7 +740,8 @@ void mstory5_VoiceStopPeach(s32);
 extern s16 D_801154DA_mstory5;
 extern s16 D_801154E0_mstory5[];
 
-// A step of the player character: moves, turns, changes motion, plays a voice, plays sound, shows messages, shows or hides models.
+// The long middle of the Peach scene, led by the player's character: it moves between set spots,
+// turns, plays motions and sounds, and carries on the conversation.
 void mstory5_PlayerStepPeach1(omObjData *obj) {
     static const Vec mstory5_PlayerStepPeach1Rot = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory5_PlayerStepPeach1Rot2 = { 0.0f, 180.0f, 0.0f };
@@ -911,7 +912,7 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
     mstory5_ActorsPeach[0].func = mstory5_IdleStepPeach;
 }
 
-// A step of the player character: changes motion.
+// The player's character plays one motion to the end, waits, then goes back to standing.
 void mstory5_PlayerStepPeach2(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -922,13 +923,13 @@ void mstory5_PlayerStepPeach2(omObjData *obj) {
     mstory5_PlayerStepFuncPeach = mstory5_IdleStepPeach;
 }
 
-// A step of the player character: turns.
+// The player's character turns to a set angle.
 void mstory5_PlayerStepPeach3(omObjData *arg0) {
     mstory5_ObjRotTo(arg0, &mstory5_PlayerStepPeach3Rot, 10);
     mstory5_PlayerStepFuncPeach = mstory5_IdleStepPeach;
 }
 
-// A step of the player character: turns.
+// The player's character turns to a second set angle.
 void mstory5_PlayerStepPeach4(omObjData *arg0) {
     mstory5_ObjRotTo(arg0, &mstory5_PlayerStepPeach4Rot, 10);
     mstory5_PlayerStepFuncPeach = mstory5_IdleStepPeach;
@@ -1017,7 +1018,8 @@ void mstory5_StarStepPeach2();
 void mstory5_StampStepPeach1();
 const Vec mstory5_TumbleStepPeach1Rot9 = { 10.0f, 378.9f, 0.0f };
 
-// A step of Tumble: moves, turns, changes motion, shows messages.
+// Tumble moves to two spots and speaks, starting the steps of the player's character and the
+// Millennium Star as he goes.
 void mstory5_TumbleStepPeach1(omObjData *obj) {
     HuPrcSleep(40);
     HuPrcSleep(20);
@@ -1057,7 +1059,8 @@ void mstory5_TumbleStepPeach1(omObjData *obj) {
     mstory5_ActorsPeach[1].func = (void (*)(void))mstory5_IdleStepPeach;
 }
 
-// A step of Tumble: moves, turns, shows or hides models.
+// Tumble moves aside, waits for Bowser's signals while shifting place, then moves off and is
+// hidden.
 void mstory5_TumbleStepPeach2(omObjData *obj) {
     mstory5_ObjRotTo(obj, &mstory5_TumbleStepPeach2Rot, 20);
     mstory5_ObjMoveTo(obj, &mstory5_TumbleStepPeach2Dest, 20);
@@ -1074,7 +1077,7 @@ void mstory5_TumbleStepPeach2(omObjData *obj) {
     mstory5_ActorsPeach[1].func = mstory5_IdleStepPeach;
 }
 
-// A step of Tumble: places models.
+// Tumble hops once on the spot.
 void mstory5_TumbleStepPeach3(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -1185,7 +1188,8 @@ const Vec mstory5_RivalStepPeach1Dest = { 200.0f, 0.0f, 1200.0f };
 extern void (*mstory5_RivalStepFuncPeach)(void);
 void mstory5_TumbleStepPeach1();
 
-// A step of the rival: moves, changes motion, plays a voice, shows or hides models.
+// The rival makes a sound, lets Tumble start, then leaves. Another voice is used when the player is
+// this rival's character.
 void mstory5_RivalStepPeach1(omObjData *obj) {
     HuPrcSleep(10);
     if (mstory5_IsPlayerChr(2) == 0) {
@@ -1291,7 +1295,7 @@ void mstory5_SparkProcPeach(void) {
 
 extern s32 D_80114820_mstory5;
 extern omObjData *D_801153E8_mstory5;
-// A step of the sprite effect: shows or hides models, places models.
+// Every third frame, send out a new particle from a point in front of a moving model.
 void mstory5_SparkStepPeach1(void) {
     omObjData *obj;
     HmfModel *m;
@@ -1375,7 +1379,8 @@ void mstory5_BowserProcPeach(void) {
 void mstory5_BowserIdlePeach1(void) {
 }
 
-// A step of Bowser: moves, turns, changes motion, plays sound, shows messages, shows or hides models.
+// Bowser appears with his music, speaks, calls in Baby Bowser and the copy, and leads their part of
+// the scene.
 void mstory5_BowserStepPeach1(omObjData *obj) {
     s16 model;
     void (**fp)(void);
@@ -1499,7 +1504,7 @@ extern const Vec mstory5_BabyBowserStepPeach1Dest2;
 extern const Vec mstory5_BabyBowserStepPeach1Rot;
 extern const Vec mstory5_BabyBowserStepPeach1Rot2;
 
-// A step of Baby Bowser: moves, turns, changes motion, shows or hides models.
+// Baby Bowser appears, moves to his spot and plays motions on Bowser's cues.
 void mstory5_BabyBowserStepPeach1(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -1591,7 +1596,7 @@ extern const Vec mstory5_BabyBowserCopyStepPeach1Dest2;
 extern const Vec mstory5_BabyBowserCopyStepPeach1Rot;
 extern const Vec mstory5_BabyBowserCopyStepPeach1Rot2;
 
-// A step of the copy of Baby Bowser: moves, turns, changes motion, shows or hides models.
+// The copy of Baby Bowser appears and follows the same moves as Baby Bowser.
 void mstory5_BabyBowserCopyStepPeach1(omObjData *obj) {
     omObjData *other = mstory5_ActorsPeach[4].obj;
     s16 model = obj->model[1];
@@ -1725,7 +1730,7 @@ extern const Vec mstory5_StarStepPeach1Rot2;
 extern const Vec mstory5_StarStepPeach1Rot3;
 extern const Vec mstory5_StarStepPeach1Rot4;
 extern s32 D_801153F0_mstory5;
-// A step of the Millennium Star: moves, turns, shows or hides models.
+// The Millennium Star moves aside, shifts place on Bowser's signals and is hidden.
 void mstory5_StarStepPeach1(omObjData *obj) {
     static const Vec mstory5_StarStepPeach1Dest3 = { 250.0f, 0.0f, 150.0f };
     static const Vec mstory5_StarStepPeach1Dest4 = { 800.0f, 0.0f, 350.0f };
@@ -1755,7 +1760,7 @@ void mstory5_StarStepPeach1(omObjData *obj) {
     mstory5_StarStepFuncPeach = mstory5_IdleStepPeach;
 }
 
-// A step of the Millennium Star: turns.
+// The Millennium Star turns to a new angle.
 void mstory5_StarStepPeach2(omObjData *arg0) {
     mstory5_ObjRotTo(arg0, &mstory5_StarStepPeach2Rot, 20);
     mstory5_StarStepFuncPeach = mstory5_IdleStepPeach;
@@ -1841,7 +1846,7 @@ typedef struct MsObjSlot {
 } MsObjSlot;
 extern Vec mstory5_StampStepPeachPathPoints[];
 extern Vec mstory5_StampStepPeachPathPoints2[];
-// A step of the stamp models: changes motion, plays sound, shows or hides models, places models.
+// The Star Stamp appears, flies along one path with the camera following, then along a second.
 void mstory5_StampStepPeach1(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];

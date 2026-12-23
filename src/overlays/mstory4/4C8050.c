@@ -774,7 +774,7 @@ void mstory4_PlayerProcEnding(void) {
 void mstory4_PlayerIdleEnding(void) {
 }
 
-// A step of the player's character: its part of the conversation.
+// The player's character makes a sound and steps forward.
 void mstory4_PlayerStep1Ending(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -791,7 +791,7 @@ void mstory4_PlayerStep1Ending(omObjData *obj) {
     mstory4_PlayerStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-// A step of the player's character: its part of the conversation.
+// The player's character turns around.
 void mstory4_PlayerStep2Ending(omObjData *obj) {
     mstory4_ObjRotToXYZ(obj, 0.0f, 180.0f, 0.0f, 40);
     mstory4_PlayerStepFuncEnding = mstory4_IdleStepEnding;
@@ -884,13 +884,13 @@ void mstory4_TumbleProcEnding(void) {
 void mstory4_TumbleIdleEnding(void) {
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble turns partly to the side.
 void mstory4_TumbleStep1Ending(omObjData *obj) {
     mstory4_ObjRotToXYZ(obj, 0.0f, 230.0f, 0.0f, 30);
     mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble turns around, drops a little and lights up: a glow appears above him and grows.
 void mstory4_TumbleStep2Ending(omObjData *obj) {
     Vec pos;
     s32 i;
@@ -920,7 +920,7 @@ void mstory4_TumbleStep2Ending(omObjData *obj) {
     mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble turns, changes motion and moves off to one side and up.
 void mstory4_TumbleStep3Ending(omObjData *obj) {
     mstory4_ObjRotToXYZ(obj, 10.0f, -30.0f, 0.0f, 10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
@@ -976,7 +976,7 @@ void mstory4_StarIdleEnding(void) {
 
 const Vec mstory4_StarFlyOffset = { -400.0f, 300.0f, -400.0f };
 
-// A step of the Millennium Star: its part of the conversation.
+// The Millennium Star flies off along a curve, spinning, while its shadow shrinks, and is hidden.
 void mstory4_StarStep1Ending(omObjData *obj) {
     s16 m[2];
     Vec pos;
@@ -1171,7 +1171,9 @@ void mstory4_TumbleStep2Ending();
 void mstory4_StarStep1Ending();
 void mstory4_TumbleStep4Ending();
 void mstory4_TumbleStep5Ending(omObjData *);
-// The closing script: the conversation and the show that follows it.
+// The whole ending in order: the character, Tumble and the Millennium Star talk; the Star flies
+// away; the camera moves up to a light that Tumble turns into; the light speaks, rises into the sky
+// and bursts; the letters and the board are shown; then it waits for a button and asks to leave.
 void mstory4_ScriptStep1(omObjData *arg0) {
     Vec pos;
     MStory4Anim *anim[4];
@@ -2259,7 +2261,7 @@ s16 mstory4_ParticleHmfCreate(s32 arg0, s32 arg1) {
     return modelId;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble hops once on the spot while turning.
 void mstory4_TumbleStep4Ending(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -2290,7 +2292,7 @@ void mstory4_TumbleStep4Ending(omObjData *obj) {
     mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-// A step of Tumble: its part of the conversation.
+// Wait, then tilt and turn Tumble.
 void mstory4_TumbleStep5Ending(omObjData *obj) {
     HuPrcSleep(30);
     mstory4_ObjRotToXYZ(obj, -30.0f, -45.0f, 0.0f, 30);

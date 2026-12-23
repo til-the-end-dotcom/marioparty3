@@ -683,7 +683,9 @@ extern s16 mstory4_CameraModelWaluigi;
 extern s16 mstory4_PlayerMotionWaluigi[];
 extern s16 mstory4_TumbleFaceAnimWaluigi;
 
-// A step of the player's character: its part of the conversation.
+// The long middle of the Waluigi scene, led by the player's character: it takes out the item in its
+// hand, which pulses; the map of places comes up; it talks with Tumble while the Millennium Star
+// moves about and speaks; it then returns to face front and asks for the scene to end.
 void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     static const Vec mstory4_PlayerRotWaluigi1 = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory4_PlayerRotWaluigi2 = { 0.0f, 180.0f, 0.0f };
@@ -843,7 +845,7 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     mstory4_TumbleCastWaluigi[-1].func = mstory4_IdleStepWaluigi;
 }
 
-// A step of the player's character: its part of the conversation.
+// The player's character plays one motion to the end, waits, then goes back to standing.
 void mstory4_PlayerStep2Waluigi(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -854,13 +856,13 @@ void mstory4_PlayerStep2Waluigi(omObjData *obj) {
     mstory4_PlayerStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
-// A step of the player's character: its part of the conversation.
+// The player's character turns to a set angle.
 void mstory4_PlayerStep3Waluigi(omObjData *arg0) {
     mstory4_ObjRotTo(arg0, &mstory4_PlayerRotWaluigi6, 10);
     mstory4_PlayerStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
-// A step of the player's character: its part of the conversation.
+// The player's character turns to a second set angle.
 void mstory4_PlayerStep4Waluigi(omObjData *arg0) {
     mstory4_ObjRotTo(arg0, &mstory4_PlayerRotWaluigi7, 10);
     mstory4_PlayerStepFuncWaluigi = mstory4_IdleStepWaluigi;
@@ -941,7 +943,8 @@ void mstory4_StarStep2Waluigi();
 void mstory4_StampStep1Waluigi();
 void mstory4_PlayerStep1Waluigi(omObjData *obj);
 
-// A step of Tumble: its part of the conversation.
+// Tumble leads the scene: he moves about, speaks one message with the Millennium Star, and starts
+// the steps of the player's character, the Star and the Star Stamp in turn.
 void mstory4_TumbleStep1Waluigi(omObjData *obj) {
     mstory4_CastWaluigi[0].func = (void (*)(void))mstory4_PlayerStep2Waluigi;
     mstory4_CastWaluigi[3].func = (void (*)(void))mstory4_StarStep2Waluigi;
@@ -974,7 +977,7 @@ void mstory4_TumbleStep1Waluigi(omObjData *obj) {
     mstory4_CastWaluigi[1].func = mstory4_IdleStepWaluigi;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble turns, moves away and is hidden.
 void mstory4_TumbleStep2Waluigi(omObjData *arg0) {
     mstory4_ObjRotTo(arg0, &mstory4_TumbleRotWaluigi10, 10);
     mstory4_ObjMoveTo(arg0, &mstory4_TumblePosWaluigi3, 50);
@@ -983,7 +986,7 @@ void mstory4_TumbleStep2Waluigi(omObjData *arg0) {
     mstory4_TumbleStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble hops once on the spot and changes face.
 void mstory4_TumbleStep3Waluigi(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -1007,7 +1010,7 @@ void mstory4_TumbleStep3Waluigi(omObjData *obj) {
     mstory4_TumbleStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble hops once on the spot and changes to another face.
 void mstory4_TumbleStep4Waluigi(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -1031,13 +1034,13 @@ void mstory4_TumbleStep4Waluigi(omObjData *obj) {
     mstory4_TumbleStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
-// A step of Tumble: its part of the conversation.
+// Wait a moment, then make Tumble hop (TumbleStep3Waluigi).
 void mstory4_TumbleStep5Waluigi(void) {
     HuPrcSleep(5);
     mstory4_TumbleStepFuncWaluigi = (void (*)(void))mstory4_TumbleStep3Waluigi;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble turns back to face forward.
 void mstory4_TumbleStep6Waluigi(omObjData *obj) {
     mstory4_ObjRotToXYZ(obj, 0.0f, 0.0f, 0.0f, 10);
     mstory4_TumbleStepFuncWaluigi = mstory4_IdleStepWaluigi;
@@ -1114,7 +1117,7 @@ const Vec mstory4_TumblePosWaluigi3 = { 918.0f, 100.0f, 214.0f };
 const Vec mstory4_TumbleRotWaluigi10 = { 0.0f, 90.0f, 0.0f };
 const Vec mstory4_UnusedVec5 = { 0.0f, 270.0f, 0.0f };
 
-// A step of Waluigi: its part of the conversation.
+// Waluigi speaks one message, lets Tumble start, then walks off and is hidden.
 void mstory4_RivalStep1Waluigi(omObjData *obj) {
     static const Vec mstory4_RivalPosWaluigi_2 = { 200.0f, 0.0f, 1200.0f };
     static const Vec mstory4_UnusedVec6 = { 166.66666f, 0.0f, 150.0f };
@@ -1185,7 +1188,7 @@ extern const Vec mstory4_StarRotWaluigi1;
 const Vec mstory4_StarPosWaluigi1 = { 700.0f, 0.0f, 150.0f };
 const Vec mstory4_UnusedVec7 = { 216.66665649414062f, 0.0f, 150.0f };
 
-// A step of the Millennium Star: its part of the conversation.
+// The Millennium Star turns, moves away and is hidden.
 void mstory4_StarStep1Waluigi(omObjData *obj) {
     mstory4_ObjRotTo(obj, &mstory4_StarRotWaluigi1, 10);
     mstory4_ObjMoveTo(obj, (Vec *)&mstory4_StarPosWaluigi1, 50);
@@ -1194,7 +1197,7 @@ void mstory4_StarStep1Waluigi(omObjData *obj) {
     mstory4_StarStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
-// A step of the Millennium Star: its part of the conversation.
+// The Millennium Star turns to a new angle.
 void mstory4_StarStep2Waluigi(omObjData *arg0) {
     mstory4_ObjRotTo(arg0, &mstory4_StarRotWaluigi2, 20);
     mstory4_StarStepFuncWaluigi = mstory4_IdleStepWaluigi;
@@ -1280,7 +1283,8 @@ typedef struct MsObjSlot {
 } MsObjSlot;
 extern Vec mstory4_StampPathDataWaluigi1[];
 extern Vec mstory4_StampPathDataWaluigi2[];
-// A step of the Star Stamp: its part of the conversation.
+// The Star Stamp appears and flies along a first path with the camera following, then spins along a
+// second path and vanishes.
 void mstory4_StampStep1Waluigi(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];

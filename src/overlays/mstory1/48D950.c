@@ -499,7 +499,8 @@ extern s16 mstory1_CameraModelWario;
 // mstory1_PlayerFaceWario from its third entry on.
 extern s16 mstory1_PlayerFaceFrom2Wario[];
 
-// A step of the player's character: its part of the conversation.
+// The long middle of the scene, led by the player's character: it takes out the item in its hand
+// and carries on the conversation while it moves between set spots, until the scene asks to end.
 void mstory1_PlayerStep1Wario(omObjData *obj) {
     static const Vec mstory1_PlayerTurn1Wario = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory1_PlayerTurn5Wario = { 0.0f, 180.0f, 0.0f };
@@ -634,7 +635,7 @@ void mstory1_PlayerStep1Wario(omObjData *obj) {
     mstory1_CastWario[0].func = mstory1_IdleStepWario;
 }
 
-// A step of the player's character: changes motion.
+// The player's character plays one motion to the end, waits, then goes back to standing.
 void mstory1_PlayerStep2Wario(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -645,13 +646,13 @@ void mstory1_PlayerStep2Wario(omObjData *obj) {
     mstory1_PlayerStepFuncWario = mstory1_IdleStepWario;
 }
 
-// A step of the player's character: turns.
+// The player's character turns to a set angle.
 void mstory1_PlayerStep3Wario(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn7Wario, 10);
     mstory1_PlayerStepFuncWario = mstory1_IdleStepWario;
 }
 
-// A step of the player's character: turns.
+// The player's character turns to a second set angle.
 void mstory1_PlayerStep4Wario(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn8Wario, 10);
     mstory1_PlayerStepFuncWario = mstory1_IdleStepWario;
@@ -739,7 +740,8 @@ extern const Vec mstory1_TumbleTurn6Wario;
 void mstory1_StarStep2Wario();
 void mstory1_StampStep1Wario();
 
-// A step of Tumble: its part of the conversation.
+// Tumble moves to two spots and speaks, starting the steps of the player's character and the
+// Millennium Star as he goes. The lines differ when the player is the usual rival.
 void mstory1_TumbleStep1Wario(omObjData *obj) {
     static const Vec mstory1_TumbleTurn1Wario = { 10.0f, 378.9f, 0.0f };
 
@@ -788,7 +790,7 @@ void mstory1_TumbleStep1Wario(omObjData *obj) {
     mstory1_CastWario[1].func = mstory1_IdleStepWario;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble turns, moves away and is hidden.
 void mstory1_TumbleStep2Wario(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_TumbleTurn10Wario, 10);
     mstory1_ObjMoveTo(arg0, &mstory1_TumbleGoal3Wario, 50);
@@ -797,7 +799,7 @@ void mstory1_TumbleStep2Wario(omObjData *arg0) {
     mstory1_TumbleStepFuncWario = mstory1_IdleStepWario;
 }
 
-// A step of Tumble: places models.
+// Tumble hops once on the spot and changes face.
 void mstory1_TumbleStep3Wario(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -900,7 +902,8 @@ const Vec mstory1_TumbleGoal3Wario = { 918.0f, 100.0f, 214.0f };
 const Vec mstory1_TumbleTurn10Wario = { 0.0f, 90.0f, 0.0f };
 const Vec mstory1_UnusedVec6Wario = { 0.0f, 270.0f, 0.0f };
 
-// A step of the rival: its part of the conversation.
+// The rival speaks up, lets Tumble start, then walks off and is hidden. Luigi stands in with other
+// sounds, and without the opening line, when the player is this rival's character.
 void mstory1_RivalStep1Wario(omObjData *obj) {
     static const Vec mstory1_RivalGoal1Wario = { 200.0f, 0.0f, 1200.0f };
 
@@ -992,7 +995,8 @@ extern const Vec mstory1_BowserTurn3Wario;
 void mstory1_BabyBowserStep1Wario(omObjData *obj);
 void mstory1_BabyBowserCopyStep1Wario(omObjData *obj);
 
-// A step of Bowser: its part of the conversation.
+// Bowser appears and speaks, comes forward, calls in Baby Bowser and the copy of Baby Bowser, and
+// talks with them.
 void mstory1_BowserStep1Wario(omObjData *obj) {
     static const Vec mstory1_BowserGoal2Wario = { 800.0f, 0.0f, 480.0f };
     u16 model;
@@ -1107,7 +1111,7 @@ extern const Vec mstory1_BabyBowserTurn3Wario;
 extern const Vec mstory1_BabyBowserTurn2Wario;
 extern const Vec mstory1_BabyBowserTurn4Wario;
 
-// A step of Baby Bowser: its part of the conversation.
+// Baby Bowser appears, hops, looks from side to side and speaks his part of the talk with Bowser.
 void mstory1_BabyBowserStep1Wario(omObjData *obj) {
     s16 model;
 
@@ -1205,7 +1209,8 @@ extern const Vec mstory1_BabyBowserCopyTurn2Wario;
 extern const Vec mstory1_BabyBowserCopyTurn3Wario;
 extern const Vec mstory1_BabyBowserCopyTurn4Wario;
 
-// A step of the copy of Baby Bowser: its part of the conversation.
+// The copy of Baby Bowser appears and makes the same moves as Baby Bowser, then speaks its own
+// lines.
 void mstory1_BabyBowserCopyStep1Wario(omObjData *obj) {
     omObjData *other;
     s16 model;
@@ -1340,7 +1345,7 @@ extern const Vec mstory1_StarTurn1Wario;
 const Vec mstory1_StarGoal1Wario = { 700.0f, 0.0f, 150.0f };
 const Vec mstory1_UnusedVec9Wario = { 216.66665649414062f, 0.0f, 150.0f };
 
-// A step of the Millennium Star: its part of the conversation.
+// The Millennium Star turns, moves away and is hidden.
 void mstory1_StarStep1Wario(omObjData *obj) {
     mstory1_ObjRotTo(obj, &mstory1_StarTurn1Wario, 10);
     mstory1_ObjMoveTo(obj, (Vec *)&mstory1_StarGoal1Wario, 50);
@@ -1349,7 +1354,7 @@ void mstory1_StarStep1Wario(omObjData *obj) {
     mstory1_StarStepFuncWario = mstory1_IdleStepWario;
 }
 
-// A step of the Millennium Star: turns.
+// The Millennium Star turns to a new angle.
 void mstory1_StarStep2Wario(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_StarTurn2Wario, 20);
     mstory1_StarStepFuncWario = mstory1_IdleStepWario;
@@ -1435,7 +1440,8 @@ typedef struct MsObjSlot {
 } MsObjSlot;
 extern Vec mstory1_StampPathPosWario[];
 extern Vec mstory1_StampPathTimeWario[];
-// A step of the Star Stamp: flies along a path with sound, then shows or hides models.
+// The Star Stamp appears and flies along a first path with the camera following, then spins along a
+// second path and vanishes.
 void mstory1_StampStep1Wario(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];

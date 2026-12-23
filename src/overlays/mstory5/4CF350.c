@@ -1271,7 +1271,8 @@ void mstory5_VoiceStopMario(s32);
 void mstory5_StampFaceMario1(s32 arg0);
 extern s16 D_80115386_mstory5[];
 
-// A step of the player character: moves, turns, changes motion, plays a voice, plays sound, shows messages, shows or hides models, places models.
+// The long middle of the Mario scene, led by the player's character: it moves between set spots,
+// turns, plays motions and sounds, and carries on the conversation.
 void mstory5_PlayerStepMario1(omObjData *obj) {
     static const Vec mstory5_PlayerStepMario1Rot = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory5_PlayerStepMario1Rot2 = { 0.0f, 180.0f, 0.0f };
@@ -1440,7 +1441,7 @@ void mstory5_PlayerStepMario1(omObjData *obj) {
     mstory5_Actors[0].func = mstory5_IdleStepMario;
 }
 
-// A step of the player character: changes motion.
+// The player's character plays one motion to the end, waits, then goes back to standing.
 void mstory5_PlayerStepMario2(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -1451,7 +1452,7 @@ void mstory5_PlayerStepMario2(omObjData *obj) {
     mstory5_PlayerStepFuncMario = mstory5_IdleStepMario;
 }
 
-// A step of the player character: turns.
+// The player's character turns to a set angle.
 void mstory5_PlayerStepMario3(omObjData *arg0) {
     mstory5_ObjRotTo(arg0, &mstory5_PlayerStepMario3Rot, 10);
     mstory5_PlayerStepFuncMario = mstory5_IdleStepMario;
@@ -1557,7 +1558,8 @@ void mstory5_PlayerStepMario1();
 void mstory5_IdleStepMario();
 const Vec mstory5_TumbleStepMario1Rot9 = { 10.0f, 378.9f, 0.0f };
 
-// A step of Tumble: moves, turns, changes motion, shows messages.
+// Tumble moves to two spots and speaks, starting the steps of the player's character and the
+// Millennium Star as he goes.
 void mstory5_TumbleStepMario1(omObjData *obj) {
     HuPrcSleep(40);
     HuPrcSleep(20);
@@ -1597,7 +1599,7 @@ void mstory5_TumbleStepMario1(omObjData *obj) {
     mstory5_Actors[1].func = (void (*)(void))mstory5_IdleStepMario;
 }
 
-// A step of Tumble: moves, turns, shows or hides models, places models.
+// Tumble turns, leaves to one side and is hidden.
 void mstory5_TumbleStepMario2(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -1614,7 +1616,7 @@ void mstory5_TumbleStepMario2(omObjData *obj) {
 
 extern s16 D_8011537A_mstory5;
 
-// A step of Tumble: places models.
+// Tumble hops once on the spot.
 void mstory5_TumbleStepMario3(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -1661,7 +1663,8 @@ void mstory5_StarStepMario2(void);
 extern void (*mstory5_TumbleStepFuncMario3)(void);
 extern void (*mstory5_TumbleStepFuncMario2)(void);
 
-// A step of Tumble: moves, turns, changes motion, plays a voice, plays sound, shows messages.
+// Tumble leads the later part of the talk: it waits for Bowser's signal, moves the others into
+// place and speaks in turn with them.
 void mstory5_TumbleStepMario4(omObjData *obj) {
     omObjData *obj1 = mstory5_Actors[1].obj;
     omObjData *obj3 = mstory5_Actors[3].obj;
@@ -1892,7 +1895,8 @@ const Vec D_80114BFC_mstory5 = { 238.0f, 100.0f, 214.0f };
 const Vec mstory5_RivalStepMario1Dest = { 200.0f, 0.0f, 1200.0f };
 void mstory5_TumbleStepMario1();
 
-// A step of the rival: moves, changes motion, plays a voice, shows or hides models.
+// The rival makes a sound, lets Tumble start, then leaves. Another voice is used when the player is
+// this rival's character.
 void mstory5_RivalStepMario1(omObjData *obj) {
     HuPrcSleep(10);
     if (mstory5_IsPlayerChr(0) == 0) {
@@ -1979,7 +1983,8 @@ void mstory5_DaisyProcMario(void) {
 void mstory5_DaisyIdleMario1(void) {
 }
 
-// A step of Daisy: moves, changes motion, plays a voice, plays sound, shows or hides models.
+// Daisy appears with the transition effect, plays her entrance motions with sounds and waits for
+// her cue.
 void mstory5_DaisyStepMario1(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -2014,7 +2019,7 @@ void mstory5_DaisyStepMario1(omObjData *obj) {
     mstory5_Actors[3].func = mstory5_IdleStepMario;
 }
 
-// A step of Daisy: moves, turns, changes motion, plays a voice, shows or hides models, places models.
+// Daisy runs off to one side and is hidden.
 void mstory5_DaisyStepMario2(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -2032,7 +2037,7 @@ void mstory5_DaisyStepMario2(omObjData *obj) {
     mstory5_DaisyStepFuncMario = mstory5_IdleStepMario;
 }
 
-// A step of Daisy: changes motion.
+// Daisy finishes her motion and goes back to standing.
 void mstory5_DaisyStepMario3(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -2100,7 +2105,8 @@ void mstory5_DaisyStepMario3();
 
 #define M5MOT(o, m, t, l) Hu3DMotionShiftSet((o)->model[1], HmfModelData[(o)->motion[m]].unk02, 0, t, l)
 
-// A step of Bowser: moves, turns, changes motion, plays a voice, plays sound, shows messages, shows or hides models, places models.
+// Bowser appears with his music and leads his part of the scene: he speaks, moves about and cues
+// the other actors.
 void mstory5_BowserStepMario1(omObjData *obj) {
     s16 model = obj->model[1];
     omObjData *obj3 = mstory5_Actors[3].obj;
@@ -2284,7 +2290,7 @@ void mstory5_BabyBowserProcMario(void) {
 void mstory5_BabyBowserIdleMario1(void) {
 }
 
-// A step of Baby Bowser: moves, turns, changes motion, shows or hides models, places models.
+// Baby Bowser appears, moves to his spot and turns to face the others.
 void mstory5_BabyBowserStepMario1(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -2351,7 +2357,7 @@ void mstory5_BabyBowserCopyProcMario(void) {
     }
 }
 
-// A step of the copy of Baby Bowser: moves, turns, changes motion, shows or hides models, places models.
+// The copy of Baby Bowser appears and moves to its spot with the same motions as Baby Bowser.
 void mstory5_BabyBowserCopyStepMario1(omObjData *obj) {
     s16 model = obj->model[1];
     omObjData *other = mstory5_Actors[5].obj;
@@ -2442,7 +2448,8 @@ void mstory5_StarProcMario(void) {
     }
 }
 
-// A step of the Millennium Star: shows or hides models, places models.
+// Swap the shown model of the first actor of the Mario scene for its second look, at the same place
+// and angle.
 void mstory5_StarStepMario1(void) {
     omObjData *obj = mstory5_ActorsMario[0].obj;
     s16 m[2];
@@ -2464,12 +2471,12 @@ void mstory5_StarStepMario1(void) {
     obj->model[5] = m[0];
 }
 
-// A step of the Millennium Star.
+// The same swap as StarStepMario1.
 void mstory5_StarStepMario2(void) {
     mstory5_StarStepMario1();
 }
 
-// A step of the Millennium Star: shows or hides models, places models.
+// Swap that actor's shown model for another look, at the same place and angle.
 void mstory5_StarStepMario3(void) {
     omObjData *obj = mstory5_ActorsMario[0].obj;
     s16 m[2];
@@ -2491,7 +2498,7 @@ void mstory5_StarStepMario3(void) {
     obj->model[8] = m[0];
 }
 
-// A step of the Millennium Star.
+// The same swap as StarStepMario3.
 void mstory5_StarStepMario4(void) {
     mstory5_StarStepMario3();
 }
@@ -2500,7 +2507,7 @@ void mstory5_StarStepMario4(void) {
 void mstory5_StarIdleMario1(void) {
 }
 
-// A step of the Millennium Star: moves, turns, shows or hides models, places models.
+// That actor turns, runs off to one side and is hidden.
 void mstory5_StarStepMario5(omObjData *obj) {
     omObjData *o = mstory5_ActorsMario[0].obj;
     s16 model = o->model[1];
@@ -2516,13 +2523,13 @@ void mstory5_StarStepMario5(omObjData *obj) {
     mstory5_TumbleStepFuncMario3 = mstory5_IdleStepMario;
 }
 
-// A step of the Millennium Star: turns.
+// The Millennium Star turns to a new angle.
 void mstory5_StarStepMario6(omObjData *arg0) {
     mstory5_ObjRotTo(arg0, &mstory5_StarStepMario6Rot, 20);
     mstory5_StarStepFuncMario = mstory5_IdleStepMario;
 }
 
-// A step of the Millennium Star: turns, changes motion, places models.
+// Three actors are moved outwards together by different distances.
 void mstory5_StarStepMario7(void) {
     omObjData *objs[4];
     f32 dist[3];
@@ -2563,7 +2570,7 @@ typedef struct MStory5F3 {
 extern const MStory5F3 mstory5_StarStepMario8SpinSpeed;
 extern const MStory5F3 mstory5_StarStepMario8TiltSpeed;
 
-// A step of the Millennium Star: changes motion.
+// Three actors spin and tilt together for a short time.
 void mstory5_StarStepMario8(void) {
     omObjData *objs[3];
     MStory5F3 turn = mstory5_StarStepMario8SpinSpeed;
@@ -2599,7 +2606,7 @@ void mstory5_StarStepMario8(void) {
     mstory5_Actors[7].func = mstory5_IdleStepMario;
 }
 
-// A step of the Millennium Star: turns.
+// After a wait, turn slowly to a new angle.
 void mstory5_StarStepMario9(omObjData *obj) {
     HuPrcSleep(60);
     mstory5_ObjRotToXYZ(obj, 0.0f, 30.0f, 0.0f, 50);
@@ -2686,7 +2693,7 @@ void mstory5_StampIdleMario1(void) {
 
 extern Vec mstory5_StampStepMarioPathPoints2[];
 extern Vec mstory5_StampStepMarioPathPoints3[];
-// A step of the stamp models: changes motion, plays sound, shows or hides models, places models.
+// The Star Stamp appears, flies along one path with the camera following, then along a second.
 void mstory5_StampStepMario1(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];
@@ -2734,7 +2741,7 @@ void mstory5_StampStepMario1(omObjData *obj) {
     mstory5_StampActorMario.func = mstory5_IdleStepMario;
 }
 
-// A step of the stamp models: plays sound, shows or hides models, places models.
+// A second stamp model flies along its own path with sound.
 void mstory5_StampStepMario2(omObjData *obj) {
     PathInfo *path;
     Vec pos;
@@ -2829,7 +2836,7 @@ void mstory5_ScriptProcBMario(void) {
     }
 }
 
-// A step of the scene: moves, shows messages.
+// Show one message; the message number depends on whether the player is Mario.
 void mstory5_ScriptStepMario1(void) {
     mstory5_MesWinShow();
     if (mstory5_IsPlayerChr(0) == 0) {
@@ -2846,7 +2853,7 @@ void mstory5_ScriptStepMario1(void) {
 void mstory5_ObjJump(omObjData *, f32, s32);
 void mstory5_ScriptStepMario5(void);
 
-// A step of the scene: moves, changes motion, plays a voice.
+// A character turns to the player's character, jumps with a voice and then stands.
 void mstory5_ScriptStepMario2(omObjData *obj) {
     mstory5_ObjFaceMario(obj, mstory5_Actors[0].obj);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
@@ -2858,7 +2865,7 @@ void mstory5_ScriptStepMario2(omObjData *obj) {
     mstory5_TumbleStepFuncMario3 = mstory5_ScriptStepMario5;
 }
 
-// A step of the scene: places models.
+// Lower a model until it is at height 100.
 void mstory5_ScriptStepMario3(omObjData *arg0) {
     while (TRUE) {
         s16 model = arg0->model[1];
@@ -2873,7 +2880,7 @@ void mstory5_ScriptStepMario3(omObjData *arg0) {
     mstory5_TumbleStepFuncMario = mstory5_IdleStepMario;
 }
 
-// A step of the scene: turns.
+// Turn to a set angle.
 void mstory5_ScriptStepMario4(omObjData *arg0) {
     Vec pos = mstory5_ScriptStepMario4Pos;
 
@@ -2884,7 +2891,8 @@ void mstory5_ScriptStepMario4(omObjData *arg0) {
 extern s16 D_80115384_mstory5;
 void HuCharTexAnimStart(s16, s16, s16, s16);
 
-// A step of the scene: moves, changes motion, plays a voice.
+// The player's character turns to another character, jumps with a voice, and both change motion and
+// face.
 void mstory5_ScriptStepMario5(void) {
     omObjData *obj = mstory5_Actors[0].obj;
 
@@ -2900,7 +2908,7 @@ void mstory5_ScriptStepMario5(void) {
     mstory5_TumbleStepFuncMario3 = mstory5_IdleStepMario;
 }
 
-// A step of the scene: turns, places models.
+// Tumble changes face and hops.
 void mstory5_ScriptStepMario6(omObjData *obj) {
     u16 model = obj->model[1];
     Vec pos;
@@ -2927,7 +2935,7 @@ void mstory5_ScriptStepMario6(omObjData *obj) {
 
 extern const Vec mstory5_ScriptStepMario7Dest;
 
-// A step of the scene: moves, turns, changes motion, shows or hides models, places models.
+// The player's character is set at a spot with its effect model and face changed.
 void mstory5_ScriptStepMario7(void) {
     Vec end = mstory5_ScriptStepMario7Dest;
     Vec pos;
@@ -2952,7 +2960,7 @@ void mstory5_ScriptStepMario7(void) {
 
 extern const Vec mstory5_ScriptStepMario8Dest;
 
-// A step of the scene: moves, turns, changes motion, shows or hides models, places models.
+// The player's character steps to the side with its effect model, changing face and motion.
 void mstory5_ScriptStepMario8(omObjData *obj) {
     Vec end = mstory5_ScriptStepMario8Dest;
     Vec pos = { HmfModelData[obj->model[1]].pos.x + 5.0f, HmfModelData[obj->model[1]].pos.y, 500.0f };
@@ -2970,7 +2978,7 @@ void mstory5_ScriptStepMario8(omObjData *obj) {
     mstory5_DaisyStepFuncMario = mstory5_IdleStepMario;
 }
 
-// A step of the scene: turns, changes motion.
+// The player's character turns to face front and changes motion.
 void mstory5_ScriptStepMario9(void) {
     omObjData *obj = mstory5_Actors[0].obj;
 
@@ -2979,7 +2987,7 @@ void mstory5_ScriptStepMario9(void) {
     mstory5_TumbleStepFuncMario3 = mstory5_IdleStepMario;
 }
 
-// A step of the scene: turns, changes motion.
+// Daisy turns to face front and changes motion.
 void mstory5_ScriptStepMario10(void) {
     omObjData *obj = mstory5_DaisyActorMario.obj;
 
@@ -3098,7 +3106,7 @@ void mstory5_VoiceProcMario(void) {
 /* Unreferenced zero rodata that follows this function's jump table in the original. */
 const s32 D_80114D14_mstory5[3] = { 0, 0, 0 };
 
-// A step of the scene.
+// Gradually raise the volume of a sound that is playing.
 void mstory5_ScriptStepMario11(void) {
     f32 vol;
     f32 step;

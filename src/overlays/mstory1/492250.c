@@ -443,7 +443,8 @@ extern s16 mstory1_CameraModelYoshi;
 // mstory1_PlayerFaceYoshi from its third entry on.
 extern s16 mstory1_PlayerFaceFrom2Yoshi[];
 
-// A step of the player's character: its part of the conversation.
+// The long middle of the scene, led by the player's character: it takes out the item in its hand
+// and carries on the conversation while it moves between set spots, until the scene asks to end.
 void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     static const Vec mstory1_PlayerTurn1Yoshi = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory1_PlayerTurn5Yoshi = { 0.0f, 180.0f, 0.0f };
@@ -574,7 +575,7 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     mstory1_CastYoshi[0].func = mstory1_IdleStepYoshi;
 }
 
-// A step of the player's character: changes motion.
+// The player's character plays one motion to the end, waits, then goes back to standing.
 void mstory1_PlayerStep2Yoshi(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -585,13 +586,13 @@ void mstory1_PlayerStep2Yoshi(omObjData *obj) {
     mstory1_PlayerStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
-// A step of the player's character: turns.
+// The player's character turns to a set angle.
 void mstory1_PlayerStep3Yoshi(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn7Yoshi, 10);
     mstory1_PlayerStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
-// A step of the player's character: turns.
+// The player's character turns to a second set angle.
 void mstory1_PlayerStep4Yoshi(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn8Yoshi, 10);
     mstory1_PlayerStepFuncYoshi = mstory1_IdleStepYoshi;
@@ -684,7 +685,8 @@ void mstory1_StarStep2Yoshi();
 void mstory1_StampStep1Yoshi();
 const Vec mstory1_TumbleTurn1Yoshi = { 10.0f, 378.9f, 0.0f };
 
-// A step of Tumble: its part of the conversation.
+// Tumble moves to two spots and speaks, starting the steps of the player's character and the
+// Millennium Star as he goes. The lines differ when the player is the usual rival.
 void mstory1_TumbleStep1Yoshi(omObjData *obj) {
     HuPrcSleep(40);
     HuPrcSleep(20);
@@ -724,7 +726,7 @@ void mstory1_TumbleStep1Yoshi(omObjData *obj) {
     mstory1_CastYoshi[1].func = (void (*)(void))mstory1_IdleStepYoshi;
 }
 
-// A step of Tumble: its part of the conversation.
+// Tumble turns, moves away and is hidden.
 void mstory1_TumbleStep2Yoshi(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_TumbleTurn10Yoshi, 10);
     mstory1_ObjMoveTo(arg0, &mstory1_TumbleGoal3Yoshi, 50);
@@ -733,7 +735,7 @@ void mstory1_TumbleStep2Yoshi(omObjData *arg0) {
     mstory1_TumbleStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
-// A step of Tumble: places models.
+// Tumble hops once on the spot and changes face.
 void mstory1_TumbleStep3Yoshi(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
@@ -840,7 +842,8 @@ const Vec mstory1_RivalGoal1Yoshi = { 200.0f, 0.0f, 1200.0f };
 extern void (*mstory1_RivalStepFuncYoshi)(void);
 void mstory1_TumbleStep1Yoshi();
 
-// A step of the rival: its part of the conversation.
+// The rival speaks up, lets Tumble start, then walks off and is hidden. Luigi stands in with other
+// sounds, and without the opening line, when the player is this rival's character.
 void mstory1_RivalStep1Yoshi(omObjData *obj) {
     HuPrcSleep(10);
     if (mstory1_IsPlayerChr(3) == 0) {
@@ -923,7 +926,8 @@ void mstory1_BabyBowserCopyStep1Yoshi(omObjData *obj);
 void mstory1_IdleStepYoshi();
 void mstory1_ExitSetA(void);
 
-// A step of Bowser: its part of the conversation.
+// Bowser appears and speaks, comes forward, calls in Baby Bowser and the copy of Baby Bowser, and
+// talks with them.
 void mstory1_BowserStep1Yoshi(omObjData *obj) {
     u16 model;
 
@@ -1034,7 +1038,7 @@ extern const Vec mstory1_BabyBowserTurn3Yoshi;
 extern const Vec mstory1_BabyBowserTurn2Yoshi;
 extern const Vec mstory1_BabyBowserTurn4Yoshi;
 
-// A step of Baby Bowser: its part of the conversation.
+// Baby Bowser appears, hops, looks from side to side and speaks his part of the talk with Bowser.
 void mstory1_BabyBowserStep1Yoshi(omObjData *obj) {
     s16 model;
 
@@ -1129,7 +1133,8 @@ extern const Vec mstory1_BabyBowserCopyTurn2Yoshi;
 extern const Vec mstory1_BabyBowserCopyTurn3Yoshi;
 extern const Vec mstory1_BabyBowserCopyTurn4Yoshi;
 
-// A step of the copy of Baby Bowser: its part of the conversation.
+// The copy of Baby Bowser appears and makes the same moves as Baby Bowser, then speaks its own
+// lines.
 void mstory1_BabyBowserCopyStep1Yoshi(omObjData *obj) {
     omObjData *other;
     s16 model;
@@ -1262,7 +1267,7 @@ extern const Vec mstory1_StarTurn1Yoshi;
 const Vec mstory1_StarGoal1Yoshi = { 700.0f, 0.0f, 150.0f };
 const Vec mstory1_UnusedVec13Yoshi = { 216.66665649414062f, 0.0f, 150.0f };
 
-// A step of the Millennium Star: its part of the conversation.
+// The Millennium Star turns, moves away and is hidden.
 void mstory1_StarStep1Yoshi(omObjData *obj) {
     mstory1_ObjRotTo(obj, &mstory1_StarTurn1Yoshi, 10);
     mstory1_ObjMoveTo(obj, (Vec *)&mstory1_StarGoal1Yoshi, 50);
@@ -1271,7 +1276,7 @@ void mstory1_StarStep1Yoshi(omObjData *obj) {
     mstory1_StarStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
-// A step of the Millennium Star: turns.
+// The Millennium Star turns to a new angle.
 void mstory1_StarStep2Yoshi(omObjData *arg0) {
     mstory1_ObjRotTo(arg0, &mstory1_StarTurn2Yoshi, 20);
     mstory1_StarStepFuncYoshi = mstory1_IdleStepYoshi;
@@ -1357,7 +1362,8 @@ typedef struct MsObjSlot {
 } MsObjSlot;
 extern Vec mstory1_StampPathPosYoshi[];
 extern Vec mstory1_StampPathTimeYoshi[];
-// A step of the Star Stamp: flies along a path with sound, then shows or hides models.
+// The Star Stamp appears and flies along a first path with the camera following, then spins along a
+// second path and vanishes.
 void mstory1_StampStep1Yoshi(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];

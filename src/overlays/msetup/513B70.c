@@ -485,7 +485,7 @@ extern s16 msetup_ExitType;
 extern s16 msetup_ExitEvent;
 extern s16 msetup_NextOvl;
 extern s16 msetup_ExitTimer;
-extern s8 D_800CE20A_main;
+extern s8 GwOvlArg;
 extern u8 msetup_StoryCharTbl[];
 extern u8 msetup_StoryCamera[];
 void msetup_CameraSet(void *);
@@ -689,7 +689,7 @@ void msetup_StoryMain(void) {
         msetup_ExitType = 1;
         msetup_NextOvl = 0x75;
         msetup_ExitEvent = 0;
-        D_800CE20A_main = 1;
+        GwOvlArg = 1;
     }
     msetup_ExitTimer = 1;
     while (TRUE) {

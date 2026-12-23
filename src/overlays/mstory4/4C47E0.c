@@ -106,12 +106,12 @@ s16 mstory4_ParticleModelCreate(s32 dataNum, s32 attr);
 s16 mstory4_ParticleHmfCreate(s32 dataNum, s32 attr);
 void mstory4_ParticleHook(s16);
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
@@ -180,9 +180,9 @@ extern struct {
     s32 voiceOn;
 } mstory4_StarScriptEnding;
 extern s32 mstory4_StarFloatStopF;
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec mstory4_CameraEye;
 extern Vec mstory4_CameraTarget;
 extern Vec mstory4_CameraUp;
@@ -196,8 +196,8 @@ extern MStory4SeSlot mstory4_VoiceEnding[];
 extern s32 mstory4_PadNo;
 typedef struct MStory4ModelWork {
     /* 0x00 */ char unk00[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x10 */ s32 spread;
+    /* 0x14 */ f32 timer;
     /* 0x18 */ char unk18[4];
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
@@ -220,8 +220,8 @@ extern MStory4ObjCtl mstory4_ScriptSlot;
 void mstory4_ScriptStep1(omObjData *);
 extern omObjData *mstory4_TumbleObj;
 typedef struct MStory4PosWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+    /* 0x00 */ s16 time;
+    /* 0x02 */ s16 delay;
     /* 0x04 */ Vec pos;
 } MStory4PosWork;
 void mstory4_FireworkProc(void);
@@ -913,7 +913,7 @@ void mstory4_TumbleProcWaluigi(void) {
     HmfAnimFlagSet(mstory4_TumbleFaceAnimWaluigi, 1, 0);
     HmfAnimBankSet(mstory4_TumbleFaceAnimWaluigi, 0);
     mstory4_TumbleFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory4_TumbleFaceAnimWaluigi, 0, mstory4_TumbleAnimNameWaluigi);
-    mstory4_TumbleFaceAnimsWaluigi[0] = HmfAnimTbl[mstory4_TumbleFaceAnimsWaluigi[0]].unk_00;
+    mstory4_TumbleFaceAnimsWaluigi[0] = HmfAnimTbl[mstory4_TumbleFaceAnimsWaluigi[0]].dataNo;
     data = DataRead(0xA0080);
     mstory4_TumbleFaceAnimsWaluigi[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);

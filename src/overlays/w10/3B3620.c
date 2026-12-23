@@ -559,7 +559,7 @@ void w10_PlayerWalk(void) {
                     break;
             }
         } else {
-            if (player->player_obj->unk46 != 0) {
+            if (player->player_obj->motionNo != 0) {
                 MBPlayerMotionSet(-1, 0, 2);
             }
             switch (system->walk_speed) {

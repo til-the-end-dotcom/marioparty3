@@ -55,8 +55,8 @@ typedef struct {
     s16 unk28;
     s16 unk2A;
     char unk2C[0x16];
-    s16 unk42[3];
-    s16 unk48[3];
+    s16 boundsMin[3];
+    s16 boundsMax[3];
     char unk4E[2];
     s32 unk50;
     HmfObjectLinkData *unk54;
@@ -254,9 +254,9 @@ extern u8 *HmfObj1Data;
 extern u8 *HmfMaterialChunkP;
 extern u8 *HmfColorChunkP;
 extern u8 *HmfAttrChunkP;
-extern u8 *D_800B19CC_main;
+extern u8 *HmfMotionChunkP;
 extern u8 *HmfStrgData;
-extern u8 D_800CB8B0_main;
+extern u8 HmfLoadExtAttrF;
 extern u8 HmfLoadFlags;
 extern s16 HmfModeApplyF;
 extern s16 Hu3DMallocTag;
@@ -324,7 +324,7 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     HmfMaterialChunkP = HmfChunkFind(0x4D415431, hmf->unk34, hmf->unk30);
     HmfColorChunkP = HmfChunkFind(0x434F4C31, hmf->unk34, hmf->unk30);
     HmfAttrChunkP = HmfChunkFind(0x41545231, hmf->unk34, hmf->unk30);
-    D_800B19CC_main = HmfChunkFind(0x4D544E31, hmf->unk34, hmf->unk30);
+    HmfMotionChunkP = HmfChunkFind(0x4D544E31, hmf->unk34, hmf->unk30);
     HmfStrgData = HmfChunkFind(0x53545247, hmf->unk34, hmf->unk30);
     hmf->unk38 = HmfChunkFind(0x4D415031, hmf->unk34, hmf->unk30);
 
@@ -467,7 +467,7 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
                 }
                 attrMask = hmf->unk60[objectIndex].unk50 & 0x10000;
                 hmf->unk60[objectIndex].unk24 = 0;
-                if (((D_800CB8B0_main != 0) & (recordSize >= 0x3A)) && recordStart[0x35] != 0 && recordStart[0x36] == 0) {
+                if (((HmfLoadExtAttrF != 0) & (recordSize >= 0x3A)) && recordStart[0x35] != 0 && recordStart[0x36] == 0) {
                     if (recordSize == 0x3E) {
                         hmf->unk60[objectIndex].unk50 = (recordStart[0x37] << 0x18) | (recordStart[0x39] << 8) | recordStart[0x3A] | attrMask;
                     } else {
@@ -1081,11 +1081,11 @@ void HmfFaceListLoad(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 faceC
 
     hmf->unk60[objectIndex].unk50 =
         (flags & 1) ? (hmf->unk60[objectIndex].unk50 | 0x10000) : hmf->unk60[objectIndex].unk50;
-    bounds = hmf->unk60[objectIndex].unk42;
+    bounds = hmf->unk60[objectIndex].boundsMin;
     bounds[0] = minX;
     bounds[1] = minY;
     bounds[2] = minZ;
-    bounds = hmf->unk60[objectIndex].unk48;
+    bounds = hmf->unk60[objectIndex].boundsMax;
     bounds[0] = maxX;
     bounds[1] = maxY;
     bounds[2] = maxZ;

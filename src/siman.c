@@ -12,11 +12,11 @@
 void InitSI(void) {
     siClientList = NULL;
     siClientListHead = NULL;
-    osCreateMesgQueue(&siEventMesgQ, &D_800BCD00_main, 32);
+    osCreateMesgQueue(&siEventMesgQ, &siEventMesgBuf, 32);
     osSetEventMesg(OS_EVENT_SI, &siEventMesgQ, (OSMesg)32);
-    osCreateMesgQueue(&HuSiMesgQ, &D_800BCD80_main, 32);
-    osCreateThread(&D_800BCE00_main, 0x14, SIProc, NULL, &siClientList, HOS_PRIORITY_SIMGR);
-    osStartThread(&D_800BCE00_main);
+    osCreateMesgQueue(&HuSiMesgQ, &HuSiMesgBuf, 32);
+    osCreateThread(&HuSiThread, 0x14, SIProc, NULL, &siClientList, HOS_PRIORITY_SIMGR);
+    osStartThread(&HuSiThread);
 }
 
 // The head of the client list for an entry's type.

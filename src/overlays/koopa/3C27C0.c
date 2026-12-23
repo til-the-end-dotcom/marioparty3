@@ -129,7 +129,7 @@ void koopaEvent_CloseBoard(void);
 
 void MBSprSetCloseAll(void);
 void MBMotionEndShiftClose(void);
-void func_800F27C4_shared_board(void);
+void MBPlayerModelClose(void);
 void MBModelClose(void);
 
 void MBModelInit(void);
@@ -1331,7 +1331,7 @@ void koopaEvent_InitBoard(void) {
 void koopaEvent_CloseBoard(void) {
     MBSprSetCloseAll();
     MBMotionEndShiftClose();
-    func_800F27C4_shared_board();
+    MBPlayerModelClose();
     MBModelClose();
 }
 

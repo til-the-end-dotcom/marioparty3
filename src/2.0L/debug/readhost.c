@@ -3,21 +3,21 @@
 u32 __osRdbSend(u8 *buf, u32 size, u32 type);
 extern s32 __osReadHostInitF;
 extern OSMesgQueue __osReadHostMesgQ;
-extern OSMesg D_800C4CE8_main[];
-extern u8 *D_800D5200_main;
-extern u32 D_800CDA78_main;
+extern OSMesg __osReadHostMesgBuf[];
+extern u8 *__osRdb_Read_Data_Buf;
+extern u32 __osRdb_Read_Data_Ct;
 
 void osReadHost(void *dramAddr, u32 nbytes) {
     char tstr[4];
     u32 sent = 0;
 
     if (!__osReadHostInitF) {
-        osCreateMesgQueue(&__osReadHostMesgQ, D_800C4CE8_main, 1);
+        osCreateMesgQueue(&__osReadHostMesgQ, __osReadHostMesgBuf, 1);
         osSetEventMesg(0xF, &__osReadHostMesgQ, NULL);
         __osReadHostInitF = 1;
     }
-    D_800D5200_main = dramAddr;
-    D_800CDA78_main = nbytes;
+    __osRdb_Read_Data_Buf = dramAddr;
+    __osRdb_Read_Data_Ct = nbytes;
     while (sent == 0) {
         sent += __osRdbSend((u8 *)tstr, 1, 5);
     }

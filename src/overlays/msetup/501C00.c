@@ -170,7 +170,7 @@ typedef struct MsetupMdlPose {
     /* 0x00 */ s32 dataNum;
     /* 0x04 */ s32 attr;
     /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
+    /* 0x0A */ s16 motionAttr;
     /* 0x0C */ s32 mode;
     /* 0x10 */ Vec pos;
     /* 0x1C */ Vec rot;
@@ -266,7 +266,7 @@ void msetup_ModelsCreate(MsetupMdlPose *p) {
         msetup_ModelPosSet(p, m);
         msetup_ModelMotionTbl[i] = HmfModelData[m].motionNo;
         if (msetup_ModelMotionTbl[i] != -1) {
-            Hu3DMotionAttrChange(m, -1, p->unk0A);
+            Hu3DMotionAttrChange(m, -1, p->motionAttr);
         }
     }
 }
@@ -305,7 +305,7 @@ void msetup_ModelsCreateTo(MsetupMdlPose *p, MsetupMdlSlot *out, s32 n) {
         msetup_ModelPosSet(p, m);
         out->attr = HmfModelData[m].motionNo;
         if (out->attr >= 0) {
-            Hu3DMotionAttrChange(m, -1, p->unk0A);
+            Hu3DMotionAttrChange(m, -1, p->motionAttr);
         }
     }
 }
@@ -365,9 +365,9 @@ void msetup_CameraSet(MsetupCamSet *c) {
 extern s8 msetup_CameraFixedFlag;
 extern Vec msetup_CameraFixedTarget;
 extern Vec msetup_CameraFixedPos;
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 #define MS_ROT_X(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (x) + (1.0f - (x) * (x)) * cosdf(a)) + (vy) * ((x) * (y) * (1.0f - cosdf(a)) - (z) * sindf(a)) + (vz) * ((x) * (z) * (1.0f - cosdf(a)) + (y) * sindf(a)))
 #define MS_ROT_Y(x, y, z, a, vx, vy, vz) \
@@ -422,12 +422,12 @@ void msetup_CameraProc(void) {
             up.y = 1.0f;
             up.z = 0.0f;
         }
-        D_800CE17C_main[0] = pos.x;
-        D_800CE17C_main[1] = pos.z;
-        D_800CE17C_main[-1] = CRot.y;
-        D_800CE17C_main[2] = gCameraList->fov[0];
-        D_800CE17C_main[3] = D_800D5210_main;
-        D_800CE17C_main[4] = D_800CB890_main;
+        omOutViewDataX[0] = pos.x;
+        omOutViewDataX[1] = pos.z;
+        omOutViewDataX[-1] = CRot.y;
+        omOutViewDataX[2] = gCameraList->fov[0];
+        omOutViewDataX[3] = omOutViewDist;
+        omOutViewDataX[4] = omOutViewBack;
         Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
         Hu3DCamUpdateMtx(0);
         HuPrcVSleep();

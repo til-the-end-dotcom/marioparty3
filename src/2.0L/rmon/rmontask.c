@@ -163,7 +163,7 @@ typedef struct {
 
 int __rmonRCPrunning(void);
 u32 __rmonReadWordAt(u32 *addr);
-extern u8 D_800D6A5C_main;
+extern u8 __rmonRcpAtBreak;
 
 int __rmonGetThreadStatus(int method, int id, KKStatusEventTS_ *reply) {
     RmonThread_ *tptr;
@@ -190,7 +190,7 @@ int __rmonGetThreadStatus(int method, int id, KKStatusEventTS_ *reply) {
             if ((inst & 0xFC00003F) == 0xD) {
                 inst = 0xD;
             }
-            if (D_800D6A5C_main) {
+            if (__rmonRcpAtBreak) {
                 reply->status.why = 2;
                 reply->status.major = 2;
                 reply->status.minor = 4;
@@ -327,7 +327,7 @@ void __rmonWriteWordTo(u32 *addr, u32 val);
 u32 __rmonGetBranchTarget(int method, int thread, char *addr);
 int __rmonSetSingleStep(int thread, u32 *instptr);
 void __rmonGetExceptionStatus(KKStatusEventTS_ *reply);
-extern u8 D_800D6A5C_main;
+extern u8 __rmonRcpAtBreak;
 
 int __rmonRunThread(KKHdrTS_ *req) {
     KKRunThreadRequestTS_ *request = (KKRunThreadRequestTS_ *)req;
@@ -370,9 +370,9 @@ int __rmonRunThread(KKHdrTS_ *req) {
                     __rmonStepRCP();
                 }
                 __rmonStepRCP();
-                D_800D6A5C_main = TRUE;
+                __rmonRcpAtBreak = TRUE;
             } else {
-                D_800D6A5C_main = FALSE;
+                __rmonRcpAtBreak = FALSE;
                 __rmonRunRCP();
             }
             reply.header.code = request->header.code;

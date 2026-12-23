@@ -114,7 +114,7 @@ static Object *sMBModelAlloc(void) {
         object->velocity.y = 0.0f;
         object->velocity.z = 0.0f;
         object->unk44 = -1;
-        object->unk46 = -1;
+        object->motionNo = -1;
     }
     return object;
 }
@@ -128,7 +128,7 @@ Object* MBModelCreate(u8 modelNo, u32* motionList) {
         mbModelFileTbl[modelNo].shadowDataNum,
         mbModelFileTbl[modelNo].scale,
         mbModelFileTbl[modelNo].shadowScale, motionList);
-    object->unk8 = modelNo;
+    object->modelNo = modelNo;
     return object;
 }
 
@@ -149,7 +149,7 @@ Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowS
 
     object = sMBModelAlloc();
     if (object != NULL) {
-        object->unk8 = 0xFF;
+        object->modelNo = 0xFF;
 
         if (dataPtr != NULL) {
             motionCnt = dataPtr[0];
@@ -312,7 +312,7 @@ Object *MBModelLinkCreate(Object *src) {
 
     object = sMBModelAlloc();
     if (object != NULL) {
-        object->unk8 = src->unk8;
+        object->modelNo = src->modelNo;
 
         objData = object->omObj1 = omAddObj(0x4000, 1, src->omObj1->mtncnt, -1, sMBModelMain);
 
@@ -331,8 +331,8 @@ Object *MBModelLinkCreate(Object *src) {
         work = HuMemMemoryAllocTemp(sizeof(MBModelShadowWork));
         objData->data = work;
         work->object = object;
-        if (object->unk8 != 0xFF) {
-            work->scale = mbModelFileTbl[object->unk8].scale;
+        if (object->modelNo != 0xFF) {
+            work->scale = mbModelFileTbl[object->modelNo].scale;
         } else {
             work->scale = 1.0f;
         }
@@ -341,8 +341,8 @@ Object *MBModelLinkCreate(Object *src) {
             objData->motion[i] = sMBMotionLink(src->omObj1->motion[i]);
         }
 
-        if ((src->omObj2 != NULL) && (object->unk8 != 0xFF) &&
-            (mbModelFileTbl[object->unk8].shadowScale > 0.0f)) {
+        if ((src->omObj2 != NULL) && (object->modelNo != 0xFF) &&
+            (mbModelFileTbl[object->modelNo].shadowScale > 0.0f)) {
             objData = object->omObj2= omAddObj(0x4000, 1, 0, -1, sMBModelShadowMain);
 
             mdlIdx = Hu3DModelLink(src->omObj2->model[0]);
@@ -355,7 +355,7 @@ Object *MBModelLinkCreate(Object *src) {
             work = HuMemMemoryAllocTemp(sizeof(MBModelShadowWork));
             objData->data = work;
             work->object = object;
-            work->scale = mbModelFileTbl[object->unk8].shadowScale;
+            work->scale = mbModelFileTbl[object->modelNo].shadowScale;
         } else {
             object->omObj2 = NULL;
         }
@@ -462,10 +462,10 @@ void MBMotionSet(Object *object, s16 motionNo, u16 attr) {
 
     if (motionNo == -1) {
         motion = object->unk44;
-        object->unk46 = motionNo;
+        object->motionNo = motionNo;
     } else {
         motion = object->omObj1->motion[motionNo];
-        object->unk46 = motionNo;
+        object->motionNo = motionNo;
     }
     Hu3DMotionSet(object->omObj1->model[0], motion);
     Hu3DMotionAttrChange(object->omObj1->model[0], -1, attr);
@@ -477,10 +477,10 @@ void MBMotionShiftSet(Object* object, s16 motionNo, s32 start, s32 blendTime, u1
     
     if (motionNo == -1) {
         motion = object->unk44;
-        object->unk46 = motionNo;
+        object->motionNo = motionNo;
     } else {
         motion = object->omObj1->motion[motionNo];
-        object->unk46 = motionNo;
+        object->motionNo = motionNo;
     }
     Hu3DMotionShiftSet(object->omObj1->model[0], motion, start, blendTime, attr);
 }
@@ -572,7 +572,7 @@ void MBPlayerMotionLoad(s32 playerNo, s32 motionNo, s32 fileNum) {
 
     dataNum = HuCharDataIdGet(GwPlayer[playerNo].chr, fileNum);
 
-    if ((obj->motion[motionNo] != -1) && (model->unk46 != motionNo)) {
+    if ((obj->motion[motionNo] != -1) && (model->motionNo != motionNo)) {
         MBMotionKill(obj->motion[motionNo]);
     }
 

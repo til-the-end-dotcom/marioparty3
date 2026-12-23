@@ -164,7 +164,7 @@ s16 HuParticleEmitterCreate(s32 dataId, s32 attr) {
     *(f32 *)((u8 *)fx + 0x20) = zero;
     *(f32 *)((u8 *)fx + 0x1C) = zero;
 
-    fx->unk04 |= 1;
+    fx->flags |= 1;
 
     *(f32 *)((u8 *)fx + 0x10) = 100.0f;
     *(f32 *)((u8 *)fx + 0x14) = -1.0f;
@@ -221,10 +221,10 @@ void HuParticleEmitterUpdate(omObjData *obj) {
     hmf = HmfModelData[modelId].hmf;
     fx = HmfModelData[modelId].unkBC;
 
-    if (fx->unk04 & 4) {
-        particle = fx->unk58;
+    if (fx->flags & 4) {
+        particle = fx->parts;
         for (i = 0; i < hmf->unk1A; i++, particle++) {
-            if (particle->unk04 > 0.0f) {
+            if (particle->speed > 0.0f) {
                 break;
             }
         }
@@ -233,20 +233,20 @@ void HuParticleEmitterUpdate(omObjData *obj) {
             omDelObj(obj);
             return;
         }
-        fx->unk04 &= ~1;
+        fx->flags &= ~1;
     }
 
-    if (fx->unk14 >= 0.0f) {
-        fx->unk14 -= 1.0f;
-        if (fx->unk14 <= 0.0f) {
-            fx->unk04 &= ~1;
+    if (fx->timer >= 0.0f) {
+        fx->timer -= 1.0f;
+        if (fx->timer <= 0.0f) {
+            fx->flags &= ~1;
         }
     }
 
-    if (fx->unk04 & 1) {
-        x = rand8() * fx->unk10 / 256.0f - fx->unk10 / 2.0f;
-        z = rand8() * fx->unk10 / 256.0f - fx->unk10 / 2.0f;
-        HuParticleEmit(modelId, x + fx->unk1C.x, fx->unk1C.y, z + fx->unk1C.z);
+    if (fx->flags & 1) {
+        x = rand8() * fx->spread / 256.0f - fx->spread / 2.0f;
+        z = rand8() * fx->spread / 256.0f - fx->spread / 2.0f;
+        HuParticleEmit(modelId, x + fx->origin.x, fx->origin.y, z + fx->origin.z);
     }
 }
 

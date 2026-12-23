@@ -37,7 +37,7 @@ typedef struct om_obj_data {
 typedef struct Object_s {
 /* 0x00 */ struct Object_s *prev;
 /* 0x04 */ struct Object_s *next;
-/* 0x08 */ u8 unk8;
+/* 0x08 */ u8 modelNo;
 /* 0x09 */ s8 unk9;
 /* 0x0A */ u16 flags;
 /* 0x0C */ Vec coords;
@@ -48,7 +48,7 @@ typedef struct Object_s {
 /* 0x3C */ omObjData* omObj1;
 /* 0x40 */ omObjData* omObj2;
 /* 0x44 */ s16 unk44;
-/* 0x46 */ s16 unk46;
+/* 0x46 */ s16 motionNo;
 } Object; //sizeof 0x48
 
 void omInitObjMan(s16 numOfObjs, s32 numOfPrcs);

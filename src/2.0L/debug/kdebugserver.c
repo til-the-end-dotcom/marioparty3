@@ -6,7 +6,7 @@ typedef struct {
     char buf[3];
 } rdbPacket_;
 
-extern u32 D_800A2D80_main;
+extern u32 __osRdb_IP6_Empty;
 u32 __osGetCause(void);
 
 static inline void send_packet(u8 *s, u32 n) {
@@ -34,7 +34,7 @@ void send(u8 *s, u32 n) {
     u32 i = 0;
     u32 getLastIP6;
 
-    if (!D_800A2D80_main) {
+    if (!__osRdb_IP6_Empty) {
         clear_IP6();
         getLastIP6 = 0;
     } else {

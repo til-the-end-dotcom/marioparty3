@@ -6,10 +6,10 @@ typedef struct {
     char buf[3];
 } rdbPacketRS_;
 
-extern s32 D_800A2D80_main;
+extern s32 __osRdb_IP6_Empty;
 extern u32 __osRdbSendPacketCnt;
 extern u32 __osRdbSendBufPackets;
-extern u32 D_800CC43C_main;
+extern u32 __osRdb_IP6_CurWrite;
 extern rdbPacketRS_ *__osRdbSendBuf;
 
 u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
@@ -24,8 +24,8 @@ u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
 
     count = 0;
 
-    if (D_800A2D80_main) {
-        D_800A2D80_main = 0;
+    if (__osRdb_IP6_Empty) {
+        __osRdb_IP6_Empty = 0;
         packet.type = type;
         length = (size < 4) ? size : 3;
         packet.length = length;
@@ -38,15 +38,15 @@ u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
     }
     while (size != 0 && __osRdbSendPacketCnt < __osRdbSendBufPackets) {
         length = (size < 4) ? size : 3;
-        p = &__osRdbSendBuf[D_800CC43C_main];
+        p = &__osRdbSendBuf[__osRdb_IP6_CurWrite];
         p->type = type;
         p->length = length;
         for (i = 0; i < length; i++) {
             p->buf[i] = buf[sent++];
         }
-        D_800CC43C_main++;
-        if (D_800CC43C_main >= __osRdbSendBufPackets) {
-            D_800CC43C_main = 0;
+        __osRdb_IP6_CurWrite++;
+        if (__osRdb_IP6_CurWrite >= __osRdbSendBufPackets) {
+            __osRdb_IP6_CurWrite = 0;
         }
         __osRdbSendPacketCnt++;
         size -= length;

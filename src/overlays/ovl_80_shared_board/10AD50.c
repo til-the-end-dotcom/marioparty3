@@ -16,8 +16,8 @@ extern Object *mbItemMasuObj;
 extern Object* mbItemMasuGiveModel;
 
 extern s32 mbItemMasuGiveTbl[3];
-extern s32 D_80105634_shared_board; //TODO: fake symbol
-extern s32 D_80105638_shared_board; //TODO: fake symbol
+extern s32 mbItemMasuGive1; //TODO: fake symbol
+extern s32 mbItemMasuGive2; //TODO: fake symbol
 extern f32 mbItemMasuSpinAngle;
 extern s32 mbItemMasuToadF;
 extern s32 mbItemMasuParticle;
@@ -60,7 +60,7 @@ f32 mbItemMasuPosTbl[][2] = {
     { 88.0f, 44.0f }, { 245.0f, 44.0f }, { 88.0f, 220.0f }, { 245.0f, 220.0f }
 };
 
-s32 D_80101A94_shared_board[] = {
+s32 mbItemMasuRareMesTbl[] = {
     [ITEM_MUSHROOM] 0,
     [ITEM_SKELETON_KEY] 0,
     [ITEM_POISON_MUSHROOM] 0,
@@ -82,7 +82,7 @@ s32 D_80101A94_shared_board[] = {
     [ITEM_WACKY_WATCH] 0x00003C0F
 };
 
-void (*D_80101AE0_shared_board[])(void) = {
+void (*mbItemMasuToadResultTbl[])(void) = {
     sMBItemMasuToadNone,
     sMBItemMasuToadThree,
     sMBItemMasuToadKeys,
@@ -91,7 +91,7 @@ void (*D_80101AE0_shared_board[])(void) = {
     sMBItemMasuToadMushrooms
 };
 
-void (*D_80101AF8_shared_board[])(void) = {
+void (*mbItemMasuKoopaResultTbl[])(void) = {
     sMBItemMasuKoopaOne,
     sMBItemMasuKoopaTwo,
     sMBItemMasuKoopaThree,
@@ -228,7 +228,7 @@ void sMBItemMasuRarePick(void) {
         }
     }
 
-    D_80105634_shared_board = -1;
+    mbItemMasuGive1 = -1;
     mbItemMasuRareItem = itemID;
 }
 #else
@@ -254,7 +254,7 @@ void sMBItemMasuRarePick(void) {
         }
     }
 
-    D_80105634_shared_board = -1;
+    mbItemMasuGive1 = -1;
     mbItemMasuRareItem = itemID;
 }
 #endif
@@ -348,7 +348,7 @@ void sMBItemMasuItemGive(s32 rareF) {
         HuSprAlphaSet(sprite->spriteGroup, 0, 0xFF);
 
         if (rareF == 1) {
-            MBDlgWinInsertCreateY(-1, 0x3C0D, D_80101A94_shared_board[mbItemMasuRareItem], 0, 0, 0, 0, 0x8C);
+            MBDlgWinInsertCreateY(-1, 0x3C0D, mbItemMasuRareMesTbl[mbItemMasuRareItem], 0, 0, 0, 0, 0x8C);
             MBDlgWinClose();
             MBDlgWinKill();
         }
@@ -413,7 +413,7 @@ static void sMBItemMasuToadRare(void) {
 static void sMBItemMasuToadTwo(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C12);
     sMBItemMasuItemPick();
-    D_80105638_shared_board = -1;
+    mbItemMasuGive2 = -1;
     sMBItemMasuItemGive(0);
     MBDlgWinExec(CHAR_TOAD, 0x3C0A);
 }
@@ -432,7 +432,7 @@ static void sMBItemMasuToadMushrooms(void) {
 static void sMBItemMasuKoopaOne(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1C);
     sMBItemMasuKoopaPick();
-    D_80105634_shared_board = -1;
+    mbItemMasuGive1 = -1;
     sMBItemMasuItemGive(0);
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1D);
 }
@@ -441,7 +441,7 @@ static void sMBItemMasuKoopaOne(void) {
 static void sMBItemMasuKoopaTwo(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1E);
     sMBItemMasuKoopaPick();
-    D_80105638_shared_board = -1;
+    mbItemMasuGive2 = -1;
     sMBItemMasuItemGive(0);
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1D);
 }
@@ -590,7 +590,7 @@ static void sMBItemMasuProc(void) {
                 break;
         }
 
-        dispatch_func = D_80101AE0_shared_board[result];
+        dispatch_func = mbItemMasuToadResultTbl[result];
     } else {
         if (choice == 0) {
             if (roll < 2) {
@@ -620,7 +620,7 @@ static void sMBItemMasuProc(void) {
             }
         }
 
-        dispatch_func = D_80101AF8_shared_board[result];
+        dispatch_func = mbItemMasuKoopaResultTbl[result];
     }
 
     dispatch_func();

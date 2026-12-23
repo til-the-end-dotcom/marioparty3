@@ -4,8 +4,8 @@
 
 #define BUFF_LEN 0x18
 
-extern char D_800A4210_main[];
-extern char D_800A4224_main[];
+extern char ldigs[];
+extern char udigs[];
 
 void _Litob(_Pft *args, char type) {
     char buff[BUFF_LEN];
@@ -14,7 +14,7 @@ void _Litob(_Pft *args, char type) {
     int i;
     unsigned long long ullval;
 
-    digs = (type == 'X') ? D_800A4224_main : D_800A4210_main;
+    digs = (type == 'X') ? udigs : ldigs;
     base = (type == 'o') ? 8 : ((type != 'x' && type != 'X') ? 10 : 16);
     i = BUFF_LEN;
     ullval = args->v.ll;

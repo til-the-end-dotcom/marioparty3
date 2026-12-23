@@ -333,7 +333,7 @@ void selMenu_UpdateGameList(omObjData *obj) {
     }
     sprintf(omDbgStrBuf, selMenu_CategoryFmt, selMenu_Category + 1, 10);
     selMenu_DrawShadowText(0x80, 0x40, omDbgStrBuf, 0xF, 7);
-    sprintf(omDbgStrBuf, selMenu_ModeFmt, selMenu_ModeNames[D_800A175E_main]);
+    sprintf(omDbgStrBuf, selMenu_ModeFmt, selMenu_ModeNames[selMenuPlayModeNo]);
     selMenu_DrawShadowText(0x80, 0x48, omDbgStrBuf, 0xE, 6);
     espPosSet(selMenu_CursorSlot, 0x3C, (selMenu_Game + 11) * 9 - 1);
     for (i = 0; i < 4; i++) {
@@ -370,8 +370,8 @@ void selMenu_UpdateGameList(omObjData *obj) {
             selMenu_SetupEditF = 0;
             obj->func = selMenu_UpdatePlayerSetup;
         } else if (HuPadBtnDown[i] & 0x10) {
-            if (++D_800A175E_main >= 3) {
-                D_800A175E_main = 0;
+            if (++selMenuPlayModeNo >= 3) {
+                selMenuPlayModeNo = 0;
             }
         }
     }
@@ -690,13 +690,13 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
             selMenu_ApplyPlayerSetup();
             GwSystem.minigame_index = selMenu_GameTbl[selMenu_Category * 10 + selMenu_Game].mgNo;
             GwSystem.current_player_index = 0;
-            if (D_800A175E_main == 0) {
-                if (D_800D1F28_main == 0) {
+            if (selMenuPlayModeNo == 0) {
+                if (selMenuLHeldF == 0) {
                     omOvlCallEx(selMenu_GameTbl[selMenu_Category * 10 + selMenu_Game].ovl, 0, 0x94);
                 } else {
                     omOvlCallEx(MgOverlayNumGet(GwSystem.minigame_index), 0, 0x82);
                 }
-            } else if (D_800A175E_main == 1) {
+            } else if (selMenuPlayModeNo == 1) {
                 GwSystem.playMode = 1;
                 omOvlCallEx(selMenu_GameTbl[selMenu_Category * 10 + selMenu_Game].ovl, 0, 0x92);
             } else {
@@ -741,10 +741,10 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
         WipeColorSet(0, 0, 0);
         WipeCreateOut(0, 20);
         selMenu_StartF = 1;
-        D_800D1F28_main = 0;
+        selMenuLHeldF = 0;
         for (i = 0; i < 4; i++) {
             if (CheckControllerRead(i) && (HuPadBtn[i] & 0x20)) {
-                D_800D1F28_main = 1;
+                selMenuLHeldF = 1;
                 break;
             }
         }

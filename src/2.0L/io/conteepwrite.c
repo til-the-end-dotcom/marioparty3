@@ -26,7 +26,7 @@ typedef struct {
 
 extern OSEepPifRamView __osEepPifRam;
 extern u8 __osContLastCmd;
-extern s32 D_800D2004_main;
+extern s32 __osEepromRead16K;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
 s32 __osSiRawStartDma(s32 direction, void *dramAddr);
@@ -52,8 +52,8 @@ s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
                 }
                 break;
             case 0x8000 | 0x4000:
-                if (D_800D2004_main) {
-                    D_800D2004_main = 0;
+                if (__osEepromRead16K) {
+                    __osEepromRead16K = 0;
                     __osSiRelAccess();
                     osEepromRead(mq, (address ^ 1), temp);
                     __osSiGetAccess();

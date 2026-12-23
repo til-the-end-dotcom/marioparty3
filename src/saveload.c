@@ -11,7 +11,7 @@ extern u8 SLCurBoxNo;
 extern u8 SLCommonBuf[];
 extern u8 HuEepromBuf[];
 extern u16 SaveSizeTotal;
-extern u8 D_800BBAB0_main;
+extern u8 SLEepromOkF;
 extern u8 gEncodedSaveBuffer[220];
 extern u16 SaveSizeCommon;
 extern u16 SaveSizeSystem;
@@ -44,7 +44,7 @@ void SLInitData(void) {
     GwCommon.unkA1 = 3;
     SLCommonBuf[0] &= ~1;
     SLCommonBuf[1] = 0;
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         ClearBoxBuf(SLCurBoxNo);
         _SetFlag(0x2E);
         _SetFlag(0x2F);
@@ -61,10 +61,10 @@ void SLWriteCommonBlock(void);
 void SLCurBoxNoSet(u32 box);
 s32 InitEeprom(u8 *type);
 s32 ClearEepromBox(s8);
-extern s8 D_800A1E80_main;
+extern s8 SLNoControllerF;
 extern s16 SLBootCheckDoneF;
 extern u8 SLErrorStat;
-extern u16 D_800D09BE_main;
+extern u16 SLCommonBufChecksum;
 extern u8 HuEepromCommonBuf[];
 
 // Boot check: find the EEPROM, repair a bad common block and clear corrupt save files. Returns bits
@@ -81,24 +81,24 @@ s32 SLInit(void) {
         }
     }
     if (i == 4) {
-        D_800A1E80_main = 1;
+        SLNoControllerF = 1;
     }
     if (SLBootCheckDoneF == 0) {
         SLBootCheckDoneF = 1;
         if (InitEeprom(&eepType) != 0) {
-            D_800BBAB0_main = 0;
+            SLEepromOkF = 0;
         } else {
-            D_800BBAB0_main = 1;
+            SLEepromOkF = 1;
         }
     }
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         if (eepType == 1) {
             SLErrorStat = 0x1F;
         } else {
             SLErrorStat = 0;
         }
         ret = SLReadCommonBlock();
-        if (D_800D09BE_main != CalcChecksumEeprom(HuEepromCommonBuf, 0, 0x16)) {
+        if (SLCommonBufChecksum != CalcChecksumEeprom(HuEepromCommonBuf, 0, 0x16)) {
             ret = 1;
         }
         if (ret != 0) {
@@ -140,24 +140,24 @@ s32 SLInit(void) {
 }
 
 // Empty.
-void func_80050044_main(void) {
+void SLStub0(void) {
 }
 
 // Empty.
-void func_8005004C_main(void) {
+void SLStub1(void) {
 }
 
 // Empty.
-void func_80050054_main(void) {
+void SLStub2(void) {
 }
 
 // Empty.
-void func_8005005C_main(void) {
+void SLStub3(void) {
 }
 
 // Pack the common settings into the file buffer; write the file if flush is not 0.
 s32 SLSaveCommon(s32 flush) {
-    if (D_800BBAB0_main == 0) {
+    if (SLEepromOkF == 0) {
         return 0;
     }
     WriteEepromBoxBuf(SLCurBoxNo, 0, gEncodedSaveBuffer, SaveCommonStruct((u8 *)&GwCommon));
@@ -174,7 +174,7 @@ s32 SLSaveBoard(s32 flush) {
     s16 i;
     u16 offset;
 
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         SLSaveCommon(0);
         WriteEepromBoxBuf(SLCurBoxNo, SaveSizeCommon, gEncodedSaveBuffer, SaveSystemStruct((u8 *)&GwSystem));
         offset = SaveSizeCommon + SaveSizeSystem;
@@ -201,7 +201,7 @@ s32 SLSaveDuel(s32 flush) {
     s16 i;
     u16 offset;
 
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         SLSaveCommon(0);
         WriteEepromBoxBuf(SLCurBoxNo, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4), gEncodedSaveBuffer, SaveSystemStruct2((u8 *)&GwSystem));
         offset = SaveSizeSystem2 + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4));
@@ -228,7 +228,7 @@ s32 SLSaveStory(s32 flush) {
     s16 i;
     u16 offset;
 
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         GwStory.savedCopy[0] = GwStory.stage;
         GwStory.savedCopy[1] = GwStory.chr;
         GwStory.savedCopy[2] = GwStory.difficulty;
@@ -260,7 +260,7 @@ s32 SLSaveStoryNoCopy(s32 flush) {
     s16 i;
     u16 offset;
 
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         SLSaveCommon(0);
         WriteEepromBoxBuf(SLCurBoxNo, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2), gEncodedSaveBuffer, SaveSystemStruct2((u8 *)&GwSystem));
         WriteEepromBoxBuf(SLCurBoxNo, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2, gEncodedSaveBuffer, SaveStoryStruct(&GwStory));
@@ -280,7 +280,7 @@ s32 SLSaveStoryNoCopy(s32 flush) {
 
 // Load the current file and unpack the common settings. Returns 1 on a read error.
 s32 SLLoadCommon(void) {
-    if (D_800BBAB0_main == 0) {
+    if (SLEepromOkF == 0) {
         return 0;
     }
     if (ReadEepromBox(SLCurBoxNo | 0x80, 0, NULL, 0x2A0) != 0) {
@@ -295,7 +295,7 @@ s32 SLLoadBoard(void) {
     s16 offset;
     s16 i;
 
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         if (ReadEepromBox(SLCurBoxNo | 0x80, 0, NULL, 0x2A0) != 0) {
             return 1;
         }
@@ -317,7 +317,7 @@ s32 SLLoadDuel(void) {
     s16 offset;
     s16 i;
 
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         if (ReadEepromBox(SLCurBoxNo | 0x80, 0, NULL, 0x2A0) != 0) {
             return 1;
         }
@@ -339,7 +339,7 @@ s32 SLLoadStory(void) {
     s16 i;
     s16 offset;
 
-    if (D_800BBAB0_main != 0) {
+    if (SLEepromOkF != 0) {
         if (ReadEepromBox(SLCurBoxNo | 0x80, 0, NULL, 0x2A0) != 0) {
             return 1;
         }

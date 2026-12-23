@@ -4,9 +4,9 @@
 /*
  * libleo's boot code (__LeoBootGame family), compiled with IDO 5.3 -O2 -mips2.
  *
- * func_80071C8C_main and D_80071FD0_main are stored encrypted in the ROM: tools/leo_encrypt.py adds the key to
- * the third byte of every word and subtracts it from the fourth after linking. func_80071B50_main undoes that
- * at run time. The key is the byte sum of func_80071C8C_main's own address.
+ * __LeoBootGame2 and __LeoBootGame3 are stored encrypted in the ROM: tools/leo_encrypt.py adds the key to
+ * the third byte of every word and subtracts it from the fourth after linking. LeoBootGame undoes that
+ * at run time. The key is the byte sum of __LeoBootGame2's own address.
  */
 
 #define LOADER_SIZE 0x13C
@@ -17,54 +17,54 @@ extern u32 _osPreNMI;
 extern s32 osResetType;
 extern u32 D_800C2170_main;
 
-void func_80071B50_main(void *entry);
-void func_80071C8C_main(void *entry);
-void D_80071FD0_main(void *entry);
+void LeoBootGame(void *entry);
+void __LeoBootGame2(void *entry);
+void __LeoBootGame3(void *entry);
 
 /* Decrypt the boot and jump code in memory with a key made from the address of
- * func_80071C8C_main, flush the caches, then call func_80071C8C_main with the given entry. */
-void func_80071B50_main(void *entry) {
+ * __LeoBootGame2, flush the caches, then call __LeoBootGame2 with the given entry. */
+void LeoBootGame(void *entry) {
     u8 *p;
     u32 i;
     u8 key;
 
-    key = ((((u32)func_80071C8C_main & 0xFF000000) >> 24) + (((u32)func_80071C8C_main & 0xFF0000) >> 16) +
-           (((u32)func_80071C8C_main & 0xFF00) >> 8) + ((u32)func_80071C8C_main & 0xFF)) & 0xFF;
+    key = ((((u32)__LeoBootGame2 & 0xFF000000) >> 24) + (((u32)__LeoBootGame2 & 0xFF0000) >> 16) +
+           (((u32)__LeoBootGame2 & 0xFF00) >> 8) + ((u32)__LeoBootGame2 & 0xFF)) & 0xFF;
 
-    p = (u8 *)func_80071C8C_main;
+    p = (u8 *)__LeoBootGame2;
     for (i = 0; i < BOOT_SIZE; i += 4) {
         p[2] -= key;
         p[3] += key;
         p += 4;
     }
     osWritebackDCacheAll();
-    osInvalICache((void *)func_80071C8C_main, BOOT_SIZE);
+    osInvalICache((void *)__LeoBootGame2, BOOT_SIZE);
 
-    p = (u8 *)D_80071FD0_main;
+    p = (u8 *)__LeoBootGame3;
     for (i = 0; i < JUMP_SIZE; i += 4) {
         p[2] -= key;
         p[3] += key;
         p += 4;
     }
     osWritebackDCacheAll();
-    osInvalICache((void *)D_80071FD0_main, JUMP_SIZE);
+    osInvalICache((void *)__LeoBootGame3, JUMP_SIZE);
 
-    func_80071C8C_main(entry);
+    __LeoBootGame2(entry);
 }
 
 /*
  * Quiet the hardware, copy the new program's first 0x100 bytes over in scrambled order and back, wipe the
  * loader, the RSP memories and this function, then jump to the new entry point.
  */
-void func_80071C8C_main(void *entry) {
+void __LeoBootGame2(void *entry) {
     u32 j;
     vu32 *p;
     s32 i = 0;
     u8 buf[0x100];
     u8 *code = entry;
 
-    bzero((void *)func_80071B50_main, LOADER_SIZE);
-    osWritebackDCache((void *)func_80071B50_main, LOADER_SIZE);
+    bzero((void *)LeoBootGame, LOADER_SIZE);
+    osWritebackDCache((void *)LeoBootGame, LOADER_SIZE);
     __osSetSR(SR_CU1 | SR_CU0);
     if (_osPreNMI != 0) {
         while (1) {
@@ -126,7 +126,7 @@ void func_80071C8C_main(void *entry) {
         p++;
     }
 
-    bzero((void *)func_80071C8C_main, 0x304);
-    osWritebackDCache((void *)func_80071C8C_main, 0x304);
-    D_80071FD0_main(code);
+    bzero((void *)__LeoBootGame2, 0x304);
+    osWritebackDCache((void *)__LeoBootGame2, 0x304);
+    __LeoBootGame3(code);
 }

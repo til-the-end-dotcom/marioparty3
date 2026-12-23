@@ -5,7 +5,7 @@
 
 extern u8 omCameraNum;
 extern u8 omCameraViewNum;
-extern s32 D_800CE178_main; // TODO: type correctly
+extern s32 omOutViewDataSingle; // TODO: type correctly
 void Hu3DGridDrawView(void *, struct HmfModel *);
 
 typedef struct UnkC1F0 {
@@ -27,7 +27,7 @@ s32 omCameraViewAdd(void) {
     s32 camNo;
 
     camNo = omCameraViewNum;
-    Hu3DCamModelHookSet(omCameraViewNum, &Hu3DGridDrawView, &D_800CE178_main);
+    Hu3DCamModelHookSet(omCameraViewNum, &Hu3DGridDrawView, &omOutViewDataSingle);
     omCameraViewNum++;
     return camNo;
 }

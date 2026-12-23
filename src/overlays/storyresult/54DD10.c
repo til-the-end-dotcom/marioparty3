@@ -269,9 +269,9 @@ void storyResult_CameraSet(Vec *arg) {
 extern s8 storyResult_CameraFixedF;
 extern Vec storyResult_CameraFixedTarget;
 extern Vec storyResult_CameraFixedEye;
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 #define SR_ROT_X(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (x) + (1.0f - (x) * (x)) * cosdf(a)) + (vy) * ((x) * (y) * (1.0f - cosdf(a)) - (z) * sindf(a)) + (vz) * ((x) * (z) * (1.0f - cosdf(a)) + (y) * sindf(a)))
 #define SR_ROT_Y(x, y, z, a, vx, vy, vz) \
@@ -326,12 +326,12 @@ void storyResult_CameraApply(void) {
         up.y = 1.0f;
         up.z = 0.0f;
     }
-    D_800CE17C_main[0] = pos.x;
-    D_800CE17C_main[1] = pos.z;
-    D_800CE17C_main[-1] = CRot.y;
-    D_800CE17C_main[2] = gCameraList->fov[0];
-    D_800CE17C_main[3] = D_800D5210_main;
-    D_800CE17C_main[4] = D_800CB890_main;
+    omOutViewDataX[0] = pos.x;
+    omOutViewDataX[1] = pos.z;
+    omOutViewDataX[-1] = CRot.y;
+    omOutViewDataX[2] = gCameraList->fov[0];
+    omOutViewDataX[3] = omOutViewDist;
+    omOutViewDataX[4] = omOutViewBack;
     Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
     Hu3DCamUpdateMtx(0);
 }
@@ -494,7 +494,7 @@ void storyResult_MgSetupInit(void) {
 }
 
 extern u16 kakusiMasuItemHis[];
-extern s8 D_800CE20A_main;
+extern s8 GwOvlArg;
 
 // Check that the player's character won the stage. If not, leave for the losing screen.
 s16 storyResult_StageWonCheck(void) {
@@ -534,7 +534,7 @@ s16 storyResult_StageWonCheck(void) {
         storyResult_ExitType = 1;
         storyResult_NextOvl = 0x75;
         storyResult_NextEvent = 0;
-        D_800CE20A_main = 15;
+        GwOvlArg = 15;
         omOvlGotoEx(0x75, 0, 0x14);
     }
     return won;

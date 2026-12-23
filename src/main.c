@@ -6,9 +6,9 @@
 
 extern s32 Hu3DDrawCnt;
 extern void *HuFrameBufTbl[3];
-extern void *D_800A124C_main[4]; //TODO: is this correct size?
-extern void *D_800A125C_main;
-extern s32 D_800A12A0_main;
+extern void *HuGfxStackTbl[4]; //TODO: is this correct size?
+extern void *HuGfxUcodeTbl;
+extern s32 HuGfxPendingFrameCnt;
 extern u8 omVideoModeCur;
 extern OSMesgQueue HuGameThreadMesgQ;
 extern OSMesgQueue gameThreadMesgQ;
@@ -65,7 +65,7 @@ void HuMainThread() {
 
     omVideoModeCur = 3;
 
-    HuGfxInit(HuFrameBufTbl, 3, 2, (void*)&D_800A124C_main, (void*)&D_800A125C_main);
+    HuGfxInit(HuFrameBufTbl, 3, 2, (void*)&HuGfxStackTbl, (void*)&HuGfxUcodeTbl);
 
     if (osTvType == TV_TYPE_PAL) {
         while (TRUE) {}
@@ -111,7 +111,7 @@ void HuMainThread() {
 
                 if (nnRetraceCount - lastRetrace >= 2) {
                     lastRetrace = nnRetraceCount;
-                    if (D_800A12A0_main < omVideoModeCur) {
+                    if (HuGfxPendingFrameCnt < omVideoModeCur) {
                         HuProfGfxReset();
                         profile = HuProfGfxSampleStart(0xC8, 0, 0);
                         FlushController();
@@ -119,7 +119,7 @@ void HuMainThread() {
                         prevCount = Hu3DDrawCnt;
                         HuPrcCall(1);
                         if (prevCount != Hu3DDrawCnt) {
-                            D_800A12A0_main++;
+                            HuGfxPendingFrameCnt++;
                         }
                         HuProfGfxSampleEnd(profile);
                         HuProfGfxCopy();
@@ -128,7 +128,7 @@ void HuMainThread() {
             } break;
 
             case 777:
-                D_800A12A0_main--;
+                HuGfxPendingFrameCnt--;
                 Hu3DModelFrameCnt++;
                 break;
 

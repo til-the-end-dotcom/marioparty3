@@ -6,9 +6,9 @@
 #include "ECA50.h"
 #include "F9DE0.h"
 
-u8 D_80101630_shared_board[] = { 0, 1, 2, 3 };
+u8 mbPlayerComLevelTbl[] = { 0, 1, 2, 3 };
 
-u32 D_80101634_shared_board[] = {
+u32 mbMarioMotTbl[] = {
     7,
     0x00020001,
     0x00020002,
@@ -19,7 +19,7 @@ u32 D_80101634_shared_board[] = {
     0x00020035,
 };
 
-u32 D_80101654_shared_board[] = {
+u32 mbLuigiMotTbl[] = {
     7,
     0x00030001,
     0x00030002,
@@ -30,7 +30,7 @@ u32 D_80101654_shared_board[] = {
     0x00030035
 };
 
-u32 D_80101674_shared_board[] = {
+u32 mbPeachMotTbl[] = {
     7,
     0x00070001,
     0x00070002,
@@ -41,7 +41,7 @@ u32 D_80101674_shared_board[] = {
     0x00070035,
 };
 
-u32 D_80101694_shared_board[] = {
+u32 mbYoshiMotTbl[] = {
     7,
     0x00040001,
     0x00040002,
@@ -52,7 +52,7 @@ u32 D_80101694_shared_board[] = {
     0x00040035,
 };
 
-u32 D_801016B4_shared_board[] = {
+u32 mbWarioMotTbl[] = {
     7,
     0x00050001,
     0x00050002,
@@ -63,7 +63,7 @@ u32 D_801016B4_shared_board[] = {
     0x00050035,
 };
 
-u32 D_801016D4_shared_board[] = {
+u32 mbDkMotTbl[] = {
     7,
     0x00060001,
     0x00060002,
@@ -74,7 +74,7 @@ u32 D_801016D4_shared_board[] = {
     0x00060035,
 };
 
-u32 D_801016F4_shared_board[] = {
+u32 mbWaluigiMotTbl[] = {
     7,
     0x00020001,
     0x00020002,
@@ -85,7 +85,7 @@ u32 D_801016F4_shared_board[] = {
     0x00020035,
 };
 
-u32 D_80101714_shared_board[] = {
+u32 mbDaisyMotTbl[] = {
     7,
     0x00070001,
     0x00070002,
@@ -97,17 +97,17 @@ u32 D_80101714_shared_board[] = {
 };
 
 u32 *mbCharMotTbl[] = {
-    D_80101634_shared_board,
-    D_80101654_shared_board,
-    D_80101674_shared_board,
-    D_80101694_shared_board,
-    D_801016B4_shared_board,
-    D_801016D4_shared_board,
-    D_801016F4_shared_board,
-    D_80101714_shared_board
+    mbMarioMotTbl,
+    mbLuigiMotTbl,
+    mbPeachMotTbl,
+    mbYoshiMotTbl,
+    mbWarioMotTbl,
+    mbDkMotTbl,
+    mbWaluigiMotTbl,
+    mbDaisyMotTbl
 };
 
-u8 D_80101754_shared_board[] = {
+u8 mbPlayerModelDefaultTbl[] = {
     0, 1, 2, 3, 4, 5, 6, 7
 };
 
@@ -216,11 +216,11 @@ void MBPlayerMotionShiftSet(s32 playerNo, s16 motionNo, s16 start, s16 blendTime
 
 // Set a computer player's difficulty. The pause menu's controller page calls it.
 void MBPlayerComLevelSet(s32 playerNo, u8 level) {
-    MBPlayerGet(playerNo)->cpu_difficulty = D_80101630_shared_board[level];
+    MBPlayerGet(playerNo)->cpu_difficulty = mbPlayerComLevelTbl[level];
 }
 
 // Empty.
-void func_800F2484_shared_board(s32 arg0) {
+void MBPlayerSaveInitStub(s32 arg0) {
 }
 
 // Hold the player model at normal size unless flag 0x04 is set.
@@ -248,7 +248,7 @@ void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo) {
 
     switch (tableNo) {
         case 0:
-            player->player_obj = MBModelCreate(D_80101754_shared_board[chr], motionList);
+            player->player_obj = MBModelCreate(mbPlayerModelDefaultTbl[chr], motionList);
             break;
         case 1:
         case 2:
@@ -309,12 +309,12 @@ void MBPlayerModelInit(void) {
     }
 
     for (i = 1; i < 8; i++) {
-        for (j = 0; j < D_80101634_shared_board[0]; j++) {
-            mbCharMotTbl[i][j + 1] = HuCharDataIdGet(i, D_80101634_shared_board[j + 1]);
+        for (j = 0; j < mbMarioMotTbl[0]; j++) {
+            mbCharMotTbl[i][j + 1] = HuCharDataIdGet(i, mbMarioMotTbl[j + 1]);
         }
     }
 }
 
 // Empty.
-void func_800F27C4_shared_board(void) {
+void MBPlayerModelClose(void) {
 }

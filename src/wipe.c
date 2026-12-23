@@ -16,7 +16,7 @@ extern u8 WipeCaptureKeepF;
 extern s32 WipeCaptureImg;
 extern Gfx HuWipeFillDL[];
 extern s16 WipeMask[];
-extern u32 D_800D1F60_main;
+extern u32 WipeMaskImg;
 extern void *ScreenCaptureDl;
 extern s16 ScreenCaptureDrawHookNo;
 extern u8 ScreenCaptureFrames;
@@ -144,7 +144,7 @@ void WipeExecAlways(Gfx **dl) {
                     }
                     WipeBufs[i] = NULL;
                 }
-                D_800D1F60_main = 0;
+                WipeMaskImg = 0;
                 HuMemDelayedFreeAllWithTag(0x6D60);
             }
             break;
@@ -377,7 +377,7 @@ void WipeImageDraw(Gfx **dl, s32 img) {
 }
 
 extern s32 currFrameBuffer;
-extern Gfx D_800A2738_main[];
+extern Gfx WipeShrinkDL[];
 
 // Shrinks the frame into a spare buffer and stretches it back over the screen, so it loses
 // detail as the wipe goes on, and darkens it a little.
@@ -401,7 +401,7 @@ s32 WipeShrinkScreen(Gfx **dl) {
     gDPSetScissor((*dl)++, G_SC_NON_INTERLACE, 0, 0, 320, 240);
     img = currFrameBuffer;
     gDPSetColorImage((*dl)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0x003D0800);
-    gSPDisplayList((*dl)++, D_800A2738_main);
+    gSPDisplayList((*dl)++, WipeShrinkDL);
     gDPSetCombineMode((*dl)++, G_CC_DECALRGB, G_CC_DECALRGB);
     gDPSetRenderMode((*dl)++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
     for (y = 0; y < 240; y += 16) {
@@ -536,7 +536,7 @@ s32 WipeBlocksIn(s32 dl) {
     if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (WipeTime == 0.0f && D_800D1F60_main == 0) {
+    if (WipeTime == 0.0f && WipeMaskImg == 0) {
         WipeMaskRead(23);
     }
     WipeBlocksDraw((Gfx **)dl, 1.0f - 1.0f / WipeDuration * WipeTime);
@@ -719,10 +719,10 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
 
         gDPFillRectangle((*dl)++, 0, (f32)(s16)lineCenter - halfThickness, 320, (f32)(s16)lineCenter + halfThickness);
 
-        if (*(volatile u32 *)&D_800D1F60_main == 0) {
+        if (*(volatile u32 *)&WipeMaskImg == 0) {
             continue;
         }
-        height = ((s16 *)&D_800D1F60_main)[-1];
+        height = ((s16 *)&WipeMaskImg)[-1];
 
         center = (240 - height) / 2;
         centerY = (f32)center;
@@ -915,7 +915,7 @@ s32 WipeBandsOut(Gfx **dl, s32 fileNo) {
         if (fileNo != 0) {
             WipeMaskRead(fileNo);
         } else {
-            D_800D1F60_main = 0;
+            WipeMaskImg = 0;
         }
     }
     WipeBandsDraw(dl, 1.0f / WipeDuration * WipeTime);

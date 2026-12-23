@@ -176,15 +176,15 @@ void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 extern u16 ContBtnDown[];
-extern s32 D_80101040_shared_board[];
+extern s32 mbChrCursorFileTbl[];
 
 Process *MBCameraZoomMotStart(f32 zoom);
 extern s8 mbMajinLampStarF;
-extern s16 D_800C9930_main;
+extern s16 mbSubMusId;
 extern s16 mbBoardMusId;
 
 u16 MBMotionStartCheck(Object* object);
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 extern u8 mbShopItemPriceTbl[];
 extern HmfModel *HmfModelData;
 
@@ -205,7 +205,7 @@ extern s16 HuAudSeqId;
 
 void MBCameraSpeedSet(f32 speed);
 void MBCameraScrollDivSet(f32 div);
-extern s32 D_800A12D4_main;
+extern s32 mbCurPlayerVoiceOffF;
 
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList);
@@ -399,7 +399,7 @@ void MB5Ev_StarMapView(void) {
     SpaceData *space;
     s32 idx;
 
-    D_800A12D4_main = 0;
+    mbCurPlayerVoiceOffF = 0;
     data = MBGuideCreate(0, 0);
     HuAudSeqPlay(0x12);
     MBGuideFaceCreate(data->obj, 2, 0xF, mb5ev_StarGuideFaceTbl[0]);
@@ -454,7 +454,7 @@ void MB5Ev_StarMapView(void) {
     HuPrcSleep(30);
     WipeCreateOut(2, 0x10);
     HuPrcSleep(0x11);
-    D_800A12D4_main = 1;
+    mbCurPlayerVoiceOffF = 1;
     MBPlayerMapModelReset();
     HuAuraKill(mb5ev_MillenniumStarInModel->omObj1->model[0]);
     MBModelKill(mb5ev_MillenniumStarInModel);
@@ -1825,8 +1825,8 @@ void MB5Ev_StarMasu(void) {
                         MBDlgWinExec(0x16, 0x4802);
                         if (mbMajinLampStarF != 0) {
                             HuAudSeqStop();
-                            HuSndMusFadeOut(D_800C9930_main, 60);
-                            D_800C9930_main = -1;
+                            HuSndMusFadeOut(mbSubMusId, 60);
+                            mbSubMusId = -1;
                         } else {
                             HuAudSeqFadeOut(0x5A);
                         }
@@ -1838,11 +1838,11 @@ void MB5Ev_StarMasu(void) {
                         return;
                     case 1:
                         if (mbMajinLampStarF != 0) {
-                            HuSndMusFadeOut(D_800C9930_main, 60);
+                            HuSndMusFadeOut(mbSubMusId, 60);
                             HuSndMusStart(mbBoardMusId);
                             HuAudSeqVolFadeOut(0);
                             HuAudSeqVolFadeIn(0x5A);
-                            D_800C9930_main = -1;
+                            mbSubMusId = -1;
                         }
                         MBDlgWinExec(0x16, 0x4803);
                         MBDiceNumberDisp(loc->current_player_index);
@@ -1863,11 +1863,11 @@ void MB5Ev_StarMasu(void) {
         }
 
         if (mbMajinLampStarF != 0) {
-            HuSndMusFadeOut(D_800C9930_main, 60);
+            HuSndMusFadeOut(mbSubMusId, 60);
             HuSndMusStart(mbBoardMusId);
             HuAudSeqVolFadeOut(0);
             HuAudSeqVolFadeIn(0x5A);
-            D_800C9930_main = -1;
+            mbSubMusId = -1;
         }
 
         MBDiceNumberDisp(loc->current_player_index);
@@ -2779,7 +2779,7 @@ s32 MB5Ev_TeresaSteal(s32 playerIndex) {
     {
         playerGrp = HuSprGrpCreate(1, 5);
         playerSpriteVisible = 0;
-        data = DataRead(D_80101040_shared_board[GwPlayer[playerIndex].chr]);
+        data = DataRead(mbChrCursorFileTbl[GwPlayer[playerIndex].chr]);
         playerSpriteId = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(playerGrp, 0, playerSpriteId, 0);
@@ -4841,7 +4841,7 @@ void MB5Ev_KoopaKard(void) {
     f32 coinProgress;
 
     mbItemCursorGrpId = HuSprGrpCreate(1, 5);
-    data = DataRead(D_80101040_shared_board[GwPlayer[system->current_player_index].chr]);
+    data = DataRead(mbChrCursorFileTbl[GwPlayer[system->current_player_index].chr]);
     spriteId = HuSprResRead(data);
     DataClose(data);
     HuSprResSet(mbItemCursorGrpId, 0, spriteId, 0);
@@ -8660,7 +8660,7 @@ s32 MB5_ComThiefItemCheck(s32 baseOdds, s32 oddsPerLevel) {
 }
 
 extern s32 mbComItemPriorityTbl[];
-extern s32 D_80100FF4_shared_board[];
+extern s32 mbComItemPriTbl[];
 
 // Computer player: returns the item slot to use, or -1.
 s32 MB5_ComItemDecide(void) {
@@ -8883,9 +8883,9 @@ s32 MB5_ComItemDecide(void) {
                 return j;
             }
         }
-        if (slot < D_80100FF4_shared_board[results[j]]) {
+        if (slot < mbComItemPriTbl[results[j]]) {
             i = j;
-            slot = D_80100FF4_shared_board[results[j]];
+            slot = mbComItemPriTbl[results[j]];
         }
     }
     if (slot == 0) {

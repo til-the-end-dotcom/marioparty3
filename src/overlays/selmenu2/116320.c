@@ -772,7 +772,7 @@ typedef struct Selmenu2MgOvl {
     /* 0x04 */ char unk04[0x10];
 } Selmenu2MgOvl;
 extern Selmenu2MgOvl minigameInfoTbl[];
-extern s16 D_800D1F28_main;
+extern s16 selMenuLHeldF;
 extern char *selMenu2_CharNames[];
 extern s16 gNumOfControllers;
 void selMenu2_ApplyPlayerSetup(void);
@@ -845,10 +845,10 @@ void selMenu2_UpdateCharSelect(omObjData *obj) {
         WipeColorSet(0, 0, 0);
         WipeCreateOut(0, 20);
         selMenu2_StartF = 1;
-        D_800D1F28_main = 0;
+        selMenuLHeldF = 0;
         for (i = 0; i < 4; i++) {
             if (CheckControllerRead(i) && (HuPadBtn[i] & 0x20)) {
-                D_800D1F28_main = 1;
+                selMenuLHeldF = 1;
                 break;
             }
         }

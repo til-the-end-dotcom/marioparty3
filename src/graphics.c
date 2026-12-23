@@ -192,7 +192,7 @@ void HuGfxThreadProc(void *unused) {
             osViBlack(0);
         }
         HuGfxThreadCnt++;
-        func_8004D878_main(); // empty function
+        HuProfStub(); // empty function
     }
 }
 

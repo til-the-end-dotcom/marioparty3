@@ -108,7 +108,7 @@ const f64 HuTrigInvTbl[100] = {
 };
 
 /* Single-precision reciprocals indexed by the series term. */
-const f32 D_800A46A0[100] = {
+const f32 libmReciprocalTbl[100] = {
     0.0f,
     1.0f,
     0.5f,

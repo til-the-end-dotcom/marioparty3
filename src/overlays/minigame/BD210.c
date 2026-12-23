@@ -53,7 +53,7 @@ void MgModelObjUpdate(omObjData *);
 void MgModelObjShadowUpdate(omObjData *);
 
 s32 MgModelObjPartUpdate(omObjData *);
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 
 // Forgets the shared models.
 void MgModelObjDataInit(void) {

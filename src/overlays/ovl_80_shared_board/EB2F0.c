@@ -35,10 +35,10 @@ extern s16 mbMapFullPlayerX[];
 extern s16 mbMapFullPlayerY[];
 extern MBSprSet* mbMapFullLineTbl[];
 extern s16 mbMapFullSelPlayer;
-extern s32 D_801007A0_shared_board[];
-extern s16 D_801007D4_shared_board[][4];
-extern s32 D_80100804_shared_board[];
-extern s32 D_80100824_shared_board[];
+extern s32 MBMapFullIconSprTbl[];
+extern s16 MBMapFullSelMoveTbl[][4];
+extern s32 MBMapFullCharIconSprTbl[];
+extern s32 MBMapFullCharNameSprTbl[];
 extern s32 mbBackNo;
 
 // Set the board's map picture and empty the icon list.
@@ -321,7 +321,7 @@ static void MBMapFullMain(void) {
     for (i = 0, j = 0; j < ARRAY_COUNT(mbMapFullIconTbl); i++, j++) {
         entry = &mbMapFullIconTbl[j];
         if (entry->type >= 0) {
-            data = DataRead(D_801007A0_shared_board[entry->type]);
+            data = DataRead(MBMapFullIconSprTbl[entry->type]);
             iconGrp->model[i] = HuSprResRead(data);
             HuSprResSet(iconGrp->spriteGroup, i, iconGrp->model[i], 0);
             HuSprAttrSet(iconGrp->spriteGroup, i, 0x01001000);
@@ -356,7 +356,7 @@ static void MBMapFullMain(void) {
 
     for (i = 0; i < 4; i++) {
         player = MBPlayerGet(i);
-        data = DataRead(D_80100804_shared_board[player->chr]);
+        data = DataRead(MBMapFullCharIconSprTbl[player->chr]);
         charGrp->model[i] = HuSprResRead(data);
         HuSprResSet(charGrp->spriteGroup, i, charGrp->model[i], 0);
         HuSprPriSet(charGrp->spriteGroup, i, 1);
@@ -366,7 +366,7 @@ static void MBMapFullMain(void) {
                             mbMapFullLineYTbl[i]);
         DataClose(data);
 
-        data = DataRead(D_80100824_shared_board[player->chr]);
+        data = DataRead(MBMapFullCharNameSprTbl[player->chr]);
         charGrp->model[i+4] = HuSprResRead(data);
         HuSprResSet(charGrp->spriteGroup, i + 4, charGrp->model[i + 4], 0);
         HuSprPriSet(charGrp->spriteGroup, i + 4, 1);
@@ -398,7 +398,7 @@ static void MBMapFullMain(void) {
             dir = 3;
         }
         if (dir != -1) {
-            sel += D_801007D4_shared_board[sel][dir];
+            sel += MBMapFullSelMoveTbl[sel][dir];
         }
         mbMapFullSelPlayer = sel;
     } while (!(HuPadBtnDown[padNo] & 0xE010));

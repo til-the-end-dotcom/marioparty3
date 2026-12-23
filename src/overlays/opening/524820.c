@@ -3588,21 +3588,21 @@ void opSwirlHook(s16 model) {
 void opSwirlFadeHook(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     HmfParticle *bc = HmfModelData[model].unkBC;
-    HmfParticleData *particle = bc->unk58;
+    HmfParticleData *particle = bc->parts;
     s16 count = hmf->unk1A;
     f32 alpha;
     s16 i;
 
     for (i = 0; i < count; i++, particle++) {
-        if (particle->unk04 < 180.0f) {
-            particle->unk0C += particle->unk24 * 3.0f;
-            particle->unk10 = particle->unk10 + particle->unk28 * 3.0f - 1.0f;
-            particle->unk14 += particle->unk2C * 3.0f;
-            alpha = (particle->unk08 - 0.2f > 0.0f) ? particle->unk08 - 0.4f : 0.0f;
-            particle->unk08 = alpha;
+        if (particle->speed < 180.0f) {
+            particle->x += particle->velX * 3.0f;
+            particle->y = particle->y + particle->velY * 3.0f - 1.0f;
+            particle->z += particle->velZ * 3.0f;
+            alpha = (particle->scale - 0.2f > 0.0f) ? particle->scale - 0.4f : 0.0f;
+            particle->scale = alpha;
             if (alpha <= 0.0f) {
-                particle->unk08 = 0.0f;
-                particle->unk04 = 180.0f;
+                particle->scale = 0.0f;
+                particle->speed = 180.0f;
             }
         }
     }

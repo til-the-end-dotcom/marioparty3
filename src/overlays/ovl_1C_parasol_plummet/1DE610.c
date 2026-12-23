@@ -1,8 +1,6 @@
 #include "common.h"
 #include "parasolPlummet.h"
 
-extern UnkSlotSynch20 *D_8010DF5C_slot_synch;
-extern UnkSlotSynch10 *D_8010DF90_slot_synch;
 
 extern omObjData *parasolPlummet_VehicleObj;
 void parasolPlummet_VehicleUpdate(omObjData *);
@@ -1703,7 +1701,7 @@ void parasolPlummet_ItemCreate(s32 slot) {
     } else {
         id = HmfSprModelLink(parasolPlummet_ItemModel[slot / 6], 8);
     }
-    obj->model[0] = HmfSprData[id].unk00;
+    obj->model[0] = HmfSprData[id].modelNo;
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     item->scale = scales[slot / 6];

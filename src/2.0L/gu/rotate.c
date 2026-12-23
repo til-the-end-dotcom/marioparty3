@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern f32 D_800A3F80_main;
+extern f32 guRotateF_dtor;
 
 // libultra guRotateF.
 inline void guRotateF(f32 mf[4][4], f32 a, f32 x, f32 y, f32 z) {
@@ -9,7 +9,7 @@ inline void guRotateF(f32 mf[4][4], f32 a, f32 x, f32 y, f32 z) {
     f32 xs, ys, zs;
 
     guNormalize(&x, &y, &z);
-    a *= D_800A3F80_main;
+    a *= guRotateF_dtor;
     sine = sinf(a);
     cosine = cosf(a);
     t = (1 - cosine);

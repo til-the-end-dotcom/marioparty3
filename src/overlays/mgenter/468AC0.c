@@ -20,7 +20,7 @@ extern s16 mgEnter_MgEvent;
 extern s16 D_800D1FE0_main;
 extern s16 mgEnter_PadNo;
 extern s16 mgEnter_MgNo;
-extern u16 D_800A6D46_main[][10];
+extern u16 minigameInfoTblFlags[][10];
 extern s16 mgEnter_PictureCount;
 s16 MgOverlayNumGet(s32);
 void mgEnter_DinghySequence(void);
@@ -65,7 +65,7 @@ void mgEnter_ScreenInit(void) {
     mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
     mgEnter_MgEvent = 0;
     mgEnter_MgNo = GwSystem.minigame_index - 1;
-    pictures = (D_800A6D46_main[mgEnter_MgNo][0] & 0x3800) >> 11;
+    pictures = (minigameInfoTblFlags[mgEnter_MgNo][0] & 0x3800) >> 11;
     mgEnter_PictureCount = pictures + 1;
     if (mgEnter_PictureCount >= 2) {
         mgEnter_PictureCount = pictures;
@@ -106,8 +106,8 @@ extern s16 mgEnter_BoatState;
 extern s16 mgEnter_PictureState;
 extern s16 mgEnter_ArrowsShow;
 extern u16 mgEnter_BoatNo;
-extern s16 D_800CB890_main[];
-extern u8 D_800CE20A_main;
+extern s16 omOutViewBack[];
+extern u8 GwOvlArg;
 void mgEnter_ArrowsUpdate(void);
 void mgEnter_MessageShow(void);
 void mgEnter_CourseNamesShow(void);
@@ -169,7 +169,7 @@ void mgEnter_DinghySequence(void) {
             if (HuPadBtnDown[mgEnter_PadNo] & 0x8000) {
                 HuAudFXPlay(2);
                 mgEnterLastPictureNo = mgEnter_PictureNo;
-                D_800CE20A_main = mgEnter_PictureNo;
+                GwOvlArg = mgEnter_PictureNo;
                 break;
             }
             if (HuPadBtnDown[mgEnter_PadNo] & 0x4000) {
@@ -234,7 +234,7 @@ void mgEnter_DinghySequence(void) {
         HuPrcSleep(10);
     }
     GwPlayer[0].group = 0;
-    D_800CB890_main[2] = mgEnter_BoatNo;
+    omOutViewBack[2] = mgEnter_BoatNo;
     HuWinKill(win);
     mgEnter_ExitKind = 2;
     mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
@@ -260,7 +260,7 @@ void mgEnter_Sequence(void) {
     mgEnterLastPictureNo = -1;
     omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
     spr = mgEnter_PictureCreate();
-    mgEnter_PictureLoad(D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF);
+    mgEnter_PictureLoad(minigameInfoTblFlags[mgEnter_MgNo][0] & 0x7FF);
     espPosSet(spr, 0, -100);
     while (WipeStatGet()) {
         HuPrcVSleep();
@@ -599,7 +599,7 @@ void mgEnter_TargetSequence(void) {
     mgEnterLastPictureNo = -1;
     omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
     spr = mgEnter_PictureCreate();
-    mgEnter_PictureLoad(D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF);
+    mgEnter_PictureLoad(minigameInfoTblFlags[mgEnter_MgNo][0] & 0x7FF);
     espPosSet(spr, 0, -100);
     while (WipeStatGet()) {
         HuPrcVSleep();
@@ -652,7 +652,7 @@ void mgEnter_TargetSequence(void) {
         btn = HuPadBtnDown[mgEnter_PadNo];
         if ((s16)HuPadBtnDown[mgEnter_PadNo] & 0x8000) {
             HuAudFXPlay(2);
-            D_800CB890_main[2] = target;
+            omOutViewBack[2] = target;
             break;
         }
         if (btn & 0x4000) {
@@ -706,7 +706,7 @@ void mgEnter_PictureShow(void) {
 
     mgEnter_MessageState = -1;
     spr = mgEnter_PictureCreate();
-    mgEnter_PictureLoad((s16)((D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF) + mgEnter_PictureNo * 2));
+    mgEnter_PictureLoad((s16)((minigameInfoTblFlags[mgEnter_MgNo][0] & 0x7FF) + mgEnter_PictureNo * 2));
     espDispOff(spr);
     mgEnter_PictureState = -1;
     while (1) {
@@ -758,7 +758,7 @@ void mgEnter_PictureShow(void) {
             if (mgEnter_PictureNo < 0) {
                 mgEnter_PictureNo = mgEnter_PictureCount - 1;
             }
-            mgEnter_PictureLoad((s16)((D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF) + mgEnter_PictureNo * 2));
+            mgEnter_PictureLoad((s16)((minigameInfoTblFlags[mgEnter_MgNo][0] & 0x7FF) + mgEnter_PictureNo * 2));
             for (i = 1; i < 6; i++) {
                 x = -(1.0f - sindf(i * 18.0f)) * 240.0f * mgEnter_PictureDir + 160.0f;
                 espPosSet(spr, x, mgEnter_PictureY);

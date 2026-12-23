@@ -112,7 +112,7 @@ void modesel_ModelKill(s32);
 
 extern Vec modesel_CameraVecs[3];
 
-s32 func_800465D0_main(void);
+s32 HuModeSelByte1Get(void);
 
 void modesel_CameraUpdate(s32);
 
@@ -154,7 +154,7 @@ void modesel_SceneSetup(void) {
     Hu3DCamSetPerspective(0, 41.0f, 80.0f, 8000.0f);
     Hu3DCamSetPositionOrientation(0, &pos, &target, &up);
     Hu3DFrameStepSet(1.0f);
-    if (func_800465D0_main() != 0) {
+    if (HuModeSelByte1Get() != 0) {
         HuAudSeqStop();
     }
     pfInit();

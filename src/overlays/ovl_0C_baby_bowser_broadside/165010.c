@@ -27,9 +27,7 @@ typedef struct BroadsidePlayer {
 
 void m212_InitEnvironment(void);
 
-void func_80107140_opening(s32, s32, s32, s32, s32);
 
-void func_801110C0_option(s32, s32, s32, s32, s32);
 
 void m212_UpdateFuncGroup(s32);
 void m212_SyncWithModel(s32);
@@ -187,7 +185,7 @@ typedef struct BroadsideFuncState {
 } BroadsideFuncState;
 void m212_AlignAngles(f32 *, f32 *);
 extern s16 m212_showResultPose;
-extern u8 D_800CB8B1_main[];
+extern u8 mgPlayerTeamTbl[];
 extern u8 omAllPauseF;
 extern s16 HuPadBtn[];
 extern s8 HuPadStkX[];
@@ -391,18 +389,18 @@ void m212_CreateMinigame(omObjData *obj) {
     omSetStatBit(MgFloorObjs[1], 0xA0);
     count[0] = count[1] = 0;
     for (i = 0; i < 4; i++) {
-        if (D_800CB8B1_main[i] >= 2 || count[0] >= 3 || count[1] >= 3) {
+        if (mgPlayerTeamTbl[i] >= 2 || count[0] >= 3 || count[1] >= 3) {
             for (j = 0; j < 4; j++) {
-                D_800CB8B1_main[j] = GwPlayer[j].group;
+                mgPlayerTeamTbl[j] = GwPlayer[j].group;
             }
             break;
         }
-        count[D_800CB8B1_main[i]]++;
+        count[mgPlayerTeamTbl[i]]++;
     }
     for (i = 0; i < 4; i++) {
         BroadsideTeam *team;
 
-        m212_players[i].team = D_800CB8B1_main[i];
+        m212_players[i].team = mgPlayerTeamTbl[i];
         team = &m212_teams[m212_players[i].team];
         m212_players[i].aHeld = team->count;
         team->members[team->count++] = i;

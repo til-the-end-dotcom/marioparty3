@@ -38,9 +38,9 @@ typedef struct {
 typedef struct {
     u8 image[2];
     u8 duration[2];
-    u8 unk04;
-    u8 unk05;
-    u8 unk06;
+    u8 ofsX;
+    u8 ofsY;
+    u8 flip;
 } HuSprFileFrame;
 
 typedef struct {
@@ -69,11 +69,11 @@ extern s32 HuSprSortF; // redraw?
 extern Mtx HuSprProjMtx;
 extern HuSprite *HuSprDrawList; // head of sorted draw list
 extern s16 HuSprHookModelId;
-extern s16 D_800D10F2_main;
+extern s16 HuSprReplayHookModelId;
 extern HuSprAnmDesc *HuSprPalAnmTbl[0x100];
 extern u16 HuSprPalAnimNum;
 extern u16 HuSprResNum;
-extern u16 D_800CB8A0_main;
+extern u16 HuSprDrawNum;
 extern HuSprRes *HuSprResTbl[];
 extern void *HuSprWorkBuf[3];
 extern u8 Hu3DBufNo;
@@ -101,7 +101,7 @@ void HuSprInit(void) {
     }
     HuSprGrpFirst = NULL;
     HuSprGrpLast = NULL;
-    D_800CB8A0_main = 0;
+    HuSprDrawNum = 0;
     HuSprWorkBuf[0] =
         HuSprWorkBuf[1] =
             HuSprWorkBuf[2] =
@@ -110,7 +110,7 @@ void HuSprInit(void) {
     guOrtho(&HuSprProjMtx, -160.0f, 160.0f, -120.0f, 120.0f, 0.0f, 8000.0f, 2.0f);
     HuSprHookModelId = Hu3DHookFuncCreate(0, HuSprDraw, 0);
     Hu3DModelCameraSet(HuSprHookModelId, 1);
-    D_800D10F2_main = Hu3DHookFuncCreate(0, HuSprDrawReplay, 6);
+    HuSprReplayHookModelId = Hu3DHookFuncCreate(0, HuSprDrawReplay, 6);
     HuSprResInit();
     HuSprPalAnmInit();
     HuSprSortF = 1;
@@ -210,7 +210,7 @@ void HuSprGrpKillAll(void) {
     }
     HuSprGrpFirst = NULL;
     HuSprGrpLast = NULL;
-    D_800CB8A0_main = 0;
+    HuSprDrawNum = 0;
     HuSprSortF = 1;
 }
 
@@ -465,7 +465,7 @@ HuSprite *HuSprDrawListBuild(void) {
         return HuSprDrawList;
     }
     HuSprSortF = 0;
-    D_800CB8A0_main = 0;
+    HuSprDrawNum = 0;
     group = HuSprGrpLast;
     bzero(buckets, sizeof(buckets));
     while (group != NULL) {
@@ -537,7 +537,7 @@ HuSprite *HuSprDrawListBuild(void) {
                     maxBucket = bucket;
                 }
             }
-            D_800CB8A0_main++;
+            HuSprDrawNum++;
         }
     }
     HuSprDrawList = buckets[maxBucket].first;
@@ -1429,9 +1429,9 @@ s16 HuSprResRead(void *data) {
         for (i = 0; i < animation->frameNum; i++) {
             frame->imageNo = HUSPR_READ16(((HuSprFileFrame *)src)->image);
             frame->time = HUSPR_READ16(((HuSprFileFrame *)src)->duration);
-            frame->ofsX = ((HuSprFileFrame *)src)->unk04;
-            frame->ofsY = ((HuSprFileFrame *)src)->unk05;
-            frame->flip = ((HuSprFileFrame *)src)->unk06;
+            frame->ofsX = ((HuSprFileFrame *)src)->ofsX;
+            frame->ofsY = ((HuSprFileFrame *)src)->ofsY;
+            frame->flip = ((HuSprFileFrame *)src)->flip;
             src += sizeof(HuSprFileFrame);
             frame++;
         }
@@ -1847,7 +1847,7 @@ void HuSprClose(void) {
 }
 
 // Calls a few math routines and drops the results. Its purpose is unknown.
-void func_80056C28_main(void) {
+void HuSprDummy(void) {
     f32 mtx0[4][4];
     f32 mtx1[4][4];
     f32 mtx2[4][4];

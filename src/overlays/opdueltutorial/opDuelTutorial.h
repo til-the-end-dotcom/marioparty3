@@ -16,12 +16,12 @@
 //   MBDStatusInit and func_800F6xxx-800F8xxx  the duel status display
 
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 
@@ -67,7 +67,7 @@ extern Object *opDuelTutorial_Partners[2];
 extern Object *opDuelTutorial_Tumble;
 extern s16 opDuelTutorial_MessageWindow;
 extern s16 opDuelTutorial_TumbleMotion[7];
-extern u8 D_80101960[];
+extern u8 mbdCharPartnerTbl[];
 extern Process *opDuelTutorial_ExtraProc;
 extern s32 opDuelTutorial_HudCreatedF;
 extern s16 opDuelTutorial_TumbleFaceLink;

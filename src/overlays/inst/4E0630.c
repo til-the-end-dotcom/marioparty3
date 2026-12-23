@@ -42,9 +42,9 @@ extern InstHook inst_scene;
 
 void inst_SceneTurn(omObjData *obj);
 
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec inst_eye;
 extern Vec inst_at;
 extern Vec inst_up;

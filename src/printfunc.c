@@ -52,8 +52,8 @@ extern HuDebugBox pfWinData[4];
 extern u16 pfBorderF; // screen border enabled
 extern HuDebugBorder pfBorderColor;
 extern u16 pfFontColorCur;         // palette currently loaded for the font texture
-extern u8 D_8009F730_main[];        // 64x64 CI4 font texture, 8x8 glyphs starting at ' '
-extern u16 D_800A0330_main[16][16]; // font palettes
+extern u8 pfFontTex[];        // 64x64 CI4 font texture, 8x8 glyphs starting at ' '
+extern u16 pfFontTlut[16][16]; // font palettes
 
 // Reset the debug text: clear all strings, window rectangles and settings.
 void pfInit(void) {
@@ -338,12 +338,12 @@ Gfx *pfDrawFonts(Gfx *gfx) {
     gDPSetTexturePersp(gfx++, G_TP_NONE);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
     gDPSetBlendColor(gfx++, 0xFF, 0xFF, 0xFF, 0xFF);
-    gDPLoadTextureBlock_4b(gfx++, D_8009F730_main, G_IM_FMT_CI, 64, 64, pfFontColorCur,
+    gDPLoadTextureBlock_4b(gfx++, pfFontTex, G_IM_FMT_CI, 64, 64, pfFontColorCur,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                            G_TX_NOLOD, G_TX_NOLOD);
     gDPSetBlendColor(gfx++, 0, 0, 0, 1);
     for (pal = 0; pal < 16; pal++) {
-        gDPLoadTLUT_pal16(gfx++, pal, D_800A0330_main[pal]);
+        gDPLoadTLUT_pal16(gfx++, pal, pfFontTlut[pal]);
     }
 
     for (i = 0; i < MAX_STRINGS; i++) {

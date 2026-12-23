@@ -161,10 +161,10 @@ void MBStatusItemRotSet(s32 playerNo, s32 itemNo, f32 angle);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 extern u16 ContBtnDown[];
-extern s32 D_80101040_shared_board[];
+extern s32 mbChrCursorFileTbl[];
 
 u16 MBMotionStartCheck(Object* object);
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 extern u8 mbShopItemPriceTbl[];
 
 
@@ -397,7 +397,7 @@ void MB2Ev_StarMapView(void) {
     s32 mesNum;
     GW_SYSTEM *system = &GwSystem;
 
-    D_800A12D4_main = 0;
+    mbCurPlayerVoiceOffF = 0;
     guide = MBGuideCreate(0, 0);
     HuAudSeqPlay(0x12);
     MBGuideFaceCreate(guide->obj, 2, 0xF, mb2ev_StarGuideFaceTbl[0]);
@@ -467,7 +467,7 @@ void MB2Ev_StarMapView(void) {
     HuPrcSleep(30);
     WipeCreateOut(2, 0x10);
     HuPrcSleep(0x11);
-    D_800A12D4_main = 1;
+    mbCurPlayerVoiceOffF = 1;
     MBPlayerMapModelReset();
     HuAuraKill(mb2ev_MillenniumStarInModel->omObj1->model[0]);
     MBModelKill(mb2ev_MillenniumStarInModel);
@@ -1902,8 +1902,8 @@ void MB2Ev_StarMasu(void) {
                         MBDlgWinExec(0x16, 0x4802);
                         if (mbMajinLampStarF != 0) {
                             HuAudSeqStop();
-                            HuSndMusFadeOut(D_800C9930_main, 60);
-                            D_800C9930_main = -1;
+                            HuSndMusFadeOut(mbSubMusId, 60);
+                            mbSubMusId = -1;
                         } else {
                             HuAudSeqFadeOut(0x5A);
                         }
@@ -1915,11 +1915,11 @@ void MB2Ev_StarMasu(void) {
                         return;
                     case 1:
                         if (mbMajinLampStarF != 0) {
-                            HuSndMusFadeOut(D_800C9930_main, 60);
+                            HuSndMusFadeOut(mbSubMusId, 60);
                             HuSndMusStart(mbBoardMusId);
                             HuAudSeqVolFadeOut(0);
                             HuAudSeqVolFadeIn(0x5A);
-                            D_800C9930_main = -1;
+                            mbSubMusId = -1;
                         }
                         MBDlgWinExec(0x16, 0x4803);
                         MBDiceNumberDisp(loc->current_player_index);
@@ -1940,11 +1940,11 @@ void MB2Ev_StarMasu(void) {
         }
 
         if (mbMajinLampStarF != 0) {
-            HuSndMusFadeOut(D_800C9930_main, 60);
+            HuSndMusFadeOut(mbSubMusId, 60);
             HuSndMusStart(mbBoardMusId);
             HuAudSeqVolFadeOut(0);
             HuAudSeqVolFadeIn(0x5A);
-            D_800C9930_main = -1;
+            mbSubMusId = -1;
         }
 
         MBDiceNumberDisp(loc->current_player_index);
@@ -2856,7 +2856,7 @@ s32 MB2Ev_TeresaSteal(s32 playerIndex) {
     {
         playerGrp = HuSprGrpCreate(1, 5);
         playerSpriteVisible = 0;
-        data = DataRead(D_80101040_shared_board[GwPlayer[playerIndex].chr]);
+        data = DataRead(mbChrCursorFileTbl[GwPlayer[playerIndex].chr]);
         playerSpriteId = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(playerGrp, 0, playerSpriteId, 0);
@@ -4916,7 +4916,7 @@ void MB2Ev_KoopaKard(void) {
     f32 coinProgress;
 
     mbItemCursorGrpId = HuSprGrpCreate(1, 5);
-    data = DataRead(D_80101040_shared_board[GwPlayer[system->current_player_index].chr]);
+    data = DataRead(mbChrCursorFileTbl[GwPlayer[system->current_player_index].chr]);
     spriteId = HuSprResRead(data);
     DataClose(data);
     HuSprResSet(mbItemCursorGrpId, 0, spriteId, 0);
@@ -7185,30 +7185,30 @@ void MB2Ev_WhirlFxSpawn(s16 model) {
     i = 0;
     count = data->unk1A;
     for (; i < count; i++, p++) {
-        if (p->unk08 <= 0.0f) {
+        if (p->scale <= 0.0f) {
             f32 radius = (u8)(rand8() / 10) + 300;
             f32 angle = ((rand8() * 50) >> 8) + 15;
 
-            p->unk0C = sindf(angle) * radius + work->x;
-            p->unk10 = 0.0f;
-            p->unk14 = cosdf(angle) * radius + work->z;
+            p->x = sindf(angle) * radius + work->x;
+            p->y = 0.0f;
+            p->z = cosdf(angle) * radius + work->z;
             if (work->speed > 0.0f) {
-                p->unk18 = p->unk1C = p->unk20 = 0.0f;
+                p->dirX = p->dirY = p->dirZ = 0.0f;
             } else {
-                f32 dx = work->x - p->unk0C;
-                f32 dy = work->y - p->unk10;
-                f32 dz = work->z - p->unk14;
+                f32 dx = work->x - p->x;
+                f32 dy = work->y - p->y;
+                f32 dz = work->z - p->z;
 
                 radius = HuSqrtf(dx * dx + dy * dy + dz * dz);
 
-                p->unk18 = dx / radius * work->speed;
-                p->unk1C = dy / radius * work->speed;
-                p->unk20 = dz / radius * work->speed;
-                p->unk0C = work->x;
-                p->unk10 = work->y;
-                p->unk14 = work->z;
+                p->dirX = dx / radius * work->speed;
+                p->dirY = dy / radius * work->speed;
+                p->dirZ = dz / radius * work->speed;
+                p->x = work->x;
+                p->y = work->y;
+                p->z = work->z;
             }
-            p->unk08 = 1.0f;
+            p->scale = 1.0f;
             break;
         }
     }
@@ -7229,56 +7229,56 @@ void MB2Ev_WhirlFxUpdate(s16 modelId) {
     s16 i;
 
     if (effect->unk02 == 0) {
-        effect->unk04 &= ~4;
-        particle = effect->unk58;
+        effect->flags &= ~4;
+        particle = effect->parts;
         for (i = 0; i < count; i++, particle++) {
-            particle->unk0C = particle->unk10 = particle->unk14 = 0.0f;
-            particle->unk24 = particle->unk28 = particle->unk2C = 0.0f;
-            particle->unk08 = 0.0f;
-            particle->unk04 = 1.0f;
+            particle->x = particle->y = particle->z = 0.0f;
+            particle->velX = particle->velY = particle->velZ = 0.0f;
+            particle->scale = 0.0f;
+            particle->speed = 1.0f;
         }
         effect->unk02++;
     }
-    particle = effect->unk58;
+    particle = effect->parts;
     for (i = 0; i < count; i++, particle++) {
-        if (particle->unk08 > 0.0f) {
-            if (effect->unk0C > 0.0f) {
-                particle->unk0C += particle->unk18;
-                particle->unk10 += particle->unk1C;
-                particle->unk14 += particle->unk20;
-                dx = effect->unk1C.x - particle->unk0C;
-                dy = effect->unk1C.y - particle->unk10;
-                dz = effect->unk1C.z - particle->unk14;
+        if (particle->scale > 0.0f) {
+            if (effect->distSpeed > 0.0f) {
+                particle->x += particle->dirX;
+                particle->y += particle->dirY;
+                particle->z += particle->dirZ;
+                dx = effect->origin.x - particle->x;
+                dy = effect->origin.y - particle->y;
+                dz = effect->origin.z - particle->z;
                 speed = HuSqrtf(dx * dx + dy * dy + dz * dz);
                 dist = speed;
                 size = speed / 1000.0f * 3.0f;
                 if (speed < 100.0f || size < 0.1f) {
-                    particle->unk08 = 0.0f;
+                    particle->scale = 0.0f;
                 } else {
-                    particle->unk08 = size;
-                    speed = (effect->unk08 - speed) / speed;
+                    particle->scale = size;
+                    speed = (effect->dist - speed) / speed;
                     if (speed < 0.05f) {
                         speed = 0.05f;
                     }
-                    speed *= effect->unk0C;
-                    particle->unk18 = dx / dist * speed;
-                    particle->unk1C = dy / dist * speed;
-                    particle->unk20 = dz / dist * speed;
+                    speed *= effect->distSpeed;
+                    particle->dirX = dx / dist * speed;
+                    particle->dirY = dy / dist * speed;
+                    particle->dirZ = dz / dist * speed;
                 }
             } else {
-                particle->unk0C += particle->unk18;
-                particle->unk10 += particle->unk1C;
-                particle->unk14 += particle->unk20;
-                particle->unk18 *= 0.98;
-                particle->unk1C *= 0.98f;
-                particle->unk20 *= 0.98f;
-                particle->unk08 -= 0.001f;
-                if (particle->unk08 < 0.0f) {
-                    particle->unk08 = 0.0f;
+                particle->x += particle->dirX;
+                particle->y += particle->dirY;
+                particle->z += particle->dirZ;
+                particle->dirX *= 0.98;
+                particle->dirY *= 0.98f;
+                particle->dirZ *= 0.98f;
+                particle->scale -= 0.001f;
+                if (particle->scale < 0.0f) {
+                    particle->scale = 0.0f;
                 }
             }
         } else {
-            particle->unk08 = 0.0f;
+            particle->scale = 0.0f;
         }
     }
 }
@@ -8206,9 +8206,9 @@ s32 MB2_ComItemDecide(void) {
                 return j;
             }
         }
-        if (slot < D_80100FF4_shared_board[results[j]]) {
+        if (slot < mbComItemPriTbl[results[j]]) {
             i = j;
-            slot = D_80100FF4_shared_board[results[j]];
+            slot = mbComItemPriTbl[results[j]];
         }
     }
     if (slot == 0) {

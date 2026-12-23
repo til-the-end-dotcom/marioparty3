@@ -16,21 +16,21 @@ typedef struct DuelPrcVec {
 } DuelPrcVec; // sizeof 0x10
 
 typedef struct DuelPrcArgs {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x00 */ s32 player;
+    /* 0x04 */ s32 obj;
+    /* 0x08 */ s32 delay;
+    /* 0x0C */ s32 waitTime;
 } DuelPrcArgs; // sizeof 0x10
 
 typedef struct DuelObjWork {
     /* 0x000 */ char unk_00[0x180];
-    /* 0x180 */ s16 unk_180[16];
-    /* 0x1A0 */ s16 unk_1A0[16];
+    /* 0x180 */ s16 active[16];
+    /* 0x1A0 */ s16 sprId[16];
 } DuelObjWork;
 
 typedef struct BellMotion {
     char unk_00[0x14];
-    f32 unk_14;
+    f32 rotY;
 } BellMotion;
 
 typedef void (*PartnerFunc)(s16, s32, Object *, Object *, s32, s32);

@@ -40,13 +40,13 @@ typedef struct StarTarget {
     Vec coords;
 } StarTarget;
 
-extern s32 D_80100D90_shared_board;
+extern s32 mbDiceBlockSeF;
 extern s16 mbDiceNumberPosTbl[3][2];
 extern u8 mbHitBlockWaitF;
-extern f32 D_800A0A7C_main;
-extern u8 D_80105700_shared_board;
-extern s32 D_80100D60_shared_board[6];
-extern s32 D_80100D78_shared_board[6];
+extern f32 Hu3DExplodeSpinAngle;
+extern u8 mbDiceReverseSpinF;
+extern s32 MBDiceBlockModelTbl[6];
+extern s32 MBDiceBlockFaceTbl[6];
 extern s8 D_80105704_shared_board;
 extern u8 mbDiceNum;
 extern f32 mbDiceHeight;
@@ -90,7 +90,7 @@ static void sMBDiceBlockMain(omObjData *obj) {
             scale = (sindf(obj->work[1] * 2) * entry->unk48 * size) + size;
             obj->scale.x = obj->scale.y = obj->scale.z = scale;
 
-            if (D_80105700_shared_board == 0) {
+            if (mbDiceReverseSpinF == 0) {
                 obj->rot.y += 22.5f;
             } else {
                 obj->rot.y -= 22.5f;
@@ -141,7 +141,7 @@ static void sMBDiceBlockMain(omObjData *obj) {
             break;
 
         case 2:
-            D_800A0A7C_main = entry->unk48;
+            Hu3DExplodeSpinAngle = entry->unk48;
             Hu3DModelObjAllAttrChange(*obj->model, 0x22000, 0x20000);
             Hu3DModelExplodeSet(*obj->model, entry->explodeTime, entry->explodeScale, 2);
             if (HmfPauseF == 0) {
@@ -548,7 +548,7 @@ s16 MBDiceBlockCreate(s32 playerNo) {
     s32 i;
     s16 sfx;
 
-    D_80105700_shared_board = 0;
+    mbDiceReverseSpinF = 0;
     entry = &MBDiceData[playerNo];
     
     if (entry->modelId != -1) {
@@ -582,7 +582,7 @@ s16 MBDiceBlockCreate(s32 playerNo) {
                     num = (rand8() % 10) + 1;
                     entry->predecidedRollValue[1] = num;
                     entry->predecidedRollValue[0] = num;
-                    D_80105700_shared_board = 1;
+                    mbDiceReverseSpinF = 1;
                 }
             }
         }
@@ -591,13 +591,13 @@ s16 MBDiceBlockCreate(s32 playerNo) {
         }
     }
 
-    entry->modelId = Hu3DModelCreate(DataRead(D_80100D60_shared_board[entry->type]), 0x6A9);
+    entry->modelId = Hu3DModelCreate(DataRead(MBDiceBlockModelTbl[entry->type]), 0x6A9);
     Hu3DModelCameraSet(entry->modelId, 1);
     Hu3DModelScaleSet(entry->modelId, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(entry->modelId, 0x20000, 0x20000);
 
     if (entry->type != 5) {
-        entry->faceData = DataRead(D_80100D78_shared_board[entry->type]);
+        entry->faceData = DataRead(MBDiceBlockFaceTbl[entry->type]);
         entry->faceAnim[0] = HmfAnimCreate(HmfModelData[entry->modelId].hmf, entry->faceData, 0, "tile01_DEF");
         entry->faceAnim[1] = HmfAnimLink(HmfModelData[entry->modelId].hmf, entry->faceAnim[0], 0, "tile02_DEF");
         entry->faceAnim[2] = HmfAnimLink(HmfModelData[entry->modelId].hmf, entry->faceAnim[0], 0, "tile03_DEF");
@@ -635,7 +635,7 @@ s16 MBDiceBlockCreate(s32 playerNo) {
     dice->trans.y = GwPlayer[playerNo].player_obj->coords.y + mbDiceHeight;
     dice->trans.z = GwPlayer[playerNo].player_obj->coords.z;
 
-    if (D_80105700_shared_board == 0) {
+    if (mbDiceReverseSpinF == 0) {
         dice->rot.y = -90.0f;
     } else {
         dice->rot.y = 90.0f;
@@ -656,7 +656,7 @@ s16 MBDiceBlockCreate(s32 playerNo) {
 
     mbDiceMode = 0;
     sfx = -1;
-    if (D_80100D90_shared_board != 0) {
+    if (mbDiceBlockSeF != 0) {
         switch (entry->type) {
             case 0:
                 if (mbDiceMode != 2) {
@@ -686,7 +686,7 @@ s16 MBDiceBlockCreate(s32 playerNo) {
         }
     }
 
-    D_80100D90_shared_board = 1;
+    mbDiceBlockSeF = 1;
     return sfx;
 }
 
@@ -733,7 +733,7 @@ static void sMBDiceBlockFileCreate(s32 playerNo, s32 modelDataNum, s32 texDataNu
 
         Hu3DModelRemakeStatic(entry->modelId);
         Hu3DModelVtxBufferCopy(entry->modelId);
-        D_80105700_shared_board = 0;
+        mbDiceReverseSpinF = 0;
 
         dice = omAddObj(-0x8000, 1, 1, -1, sMBDiceBlockMain);
         entry->blockObj = dice;

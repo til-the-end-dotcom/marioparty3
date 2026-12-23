@@ -7,8 +7,8 @@
 
 static OSPfs HuVibPfs[4];
 static VibratorState HuVibratorTbl[4];
-static functionListEntry D_800BDA30_main;
-static functionListEntry D_800BDA3C_main;
+static functionListEntry sVibratorRetraceClient;
+static functionListEntry sVibratorPreNmiClient;
 static s16 vibratorActiveF;
 
 // Per retrace update of the four motors.
@@ -118,8 +118,8 @@ void InitVibrator(void) {
 
     vibratorActiveF = 1;
     RequestSIFunction(&siMesg, &_InitVibrator, NULL, 1);
-    AddSIClient(&D_800BDA30_main, 0, &RetraceCallbackVibrator);
-    AddSIClient(&D_800BDA3C_main, 1, &PRENMICallbackVibrator);
+    AddSIClient(&sVibratorRetraceClient, 0, &RetraceCallbackVibrator);
+    AddSIClient(&sVibratorPreNmiClient, 1, &PRENMICallbackVibrator);
 }
 
 // Set up one controller's motor and stop it; state 0 means no Rumble Pak.

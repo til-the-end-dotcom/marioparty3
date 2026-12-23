@@ -185,7 +185,7 @@ typedef struct MBBoardSpr {
     /* 0x14 */ Vec vel;
 } MBBoardSpr; /* size 0x20 */
 
-extern Unk800CD2A0 D_800CD2A0_main;
+extern Unk800CD2A0 Hu3DDitherModeLast;
 extern omOvlHisData D_800D4190_main;
 
 extern s16 mbDlgWinId;
@@ -203,7 +203,7 @@ extern s32 mbCharNameMesTbl[];
 extern Object* mbKSuitModel;
 extern omObjData* mbCoinTakeObj[];
 extern s8 HmfPauseF;
-extern s32 D_801055F8_shared_board;
+extern s32 mbStatusMgSoloPlayerNo;
 extern s16 mbMapFullStat;
 extern s16 kakusiMasuCoin;
 extern s16 kakusiMasuStar;

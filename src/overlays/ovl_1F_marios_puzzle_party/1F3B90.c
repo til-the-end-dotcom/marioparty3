@@ -225,8 +225,8 @@ typedef struct MariosPuzzlePartyColorPair {
     /* 0x00 */ s32 colorA;
     /* 0x04 */ s32 colorB;
 } MariosPuzzlePartyColorPair;
-extern u8 D_800CE20A_main;
-extern s16 D_800CB890_main[];
+extern u8 GwOvlArg;
+extern s16 omOutViewBack[];
 extern s32 mariosPuzzleParty_BlockSprite[];
 extern s32 mariosPuzzleParty_SparkSprite;
 extern s32 mariosPuzzleParty_BoardBackSprite;
@@ -278,10 +278,10 @@ void mariosPuzzleParty_GameInit(void) {
     s32 a;
     s32 tmp;
 
-    switch (D_800CE20A_main) {
+    switch (GwOvlArg) {
         case 1:
             mariosPuzzleParty_Mode = 1;
-            v = D_800CB890_main[2];
+            v = omOutViewBack[2];
             break;
         case 2:
             mariosPuzzleParty_Mode = 2;

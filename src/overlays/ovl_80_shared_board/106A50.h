@@ -43,7 +43,7 @@ void MBStatusItemScaleSet(s32 playerNo, s32 itemNo, f32 xScale, f32 yScale);
 void MBStatusItemPriSet(s32 playerNo, s32 itemNo, u16 priority);
 void MBStatusItemAttrSet(s32 playerNo, s32 itemNo, u16 attr);
 void MBStatusItemAttrReset(s32 playerNo, s32 itemNo, u16 attr);
-void func_800F6A88_shared_board(s16 sprGrp, u16 value);
+void MBSprGrpTypeSet(s16 sprGrp, u16 value);
 void MBStatusSprBmpClear(s16 sprGrp, s16 memberNo);
 void MBStatusScaleSet(s32 playerNo, f32 xScale, f32 yScale);
 void MBStatusShrink(s32 playerNo);

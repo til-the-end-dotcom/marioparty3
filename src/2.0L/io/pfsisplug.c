@@ -18,7 +18,7 @@ typedef struct {
 
 extern OSPfsPifRamView __osPfsPifRam;
 extern s32 __osPfsPifStatus;
-extern u8 D_800CE204;
+extern u8 __osMaxControllers;
 extern u8 __osContLastCmd;
 void __osPfsRequestData(u8 cmd);
 void __osPfsGetInitData(u8 *pattern, OSContStatus *data);
@@ -42,20 +42,20 @@ s32 osPfsIsPlug(OSMesgQueue *mq, u8 *pattern) {
         ret = __osSiRawStartDma(OS_READ, &__osPfsPifRam);
         osRecvMesg(mq, &dummy, OS_MESG_BLOCK);
         __osPfsGetInitData(&bitpattern, data);
-        for (channel = 0; channel < D_800CE204; channel++) {
+        for (channel = 0; channel < __osMaxControllers; channel++) {
             if ((data[channel].status & 4) == 0) {
                 crc_error_cnt--;
                 break;
             }
         }
-        if (channel == D_800CE204) {
+        if (channel == __osMaxControllers) {
             crc_error_cnt = 0;
         }
         if (crc_error_cnt < 1) {
             break;
         }
     }
-    for (channel = 0; channel < D_800CE204; channel++) {
+    for (channel = 0; channel < __osMaxControllers; channel++) {
         if ((data[channel].errno == 0) && ((data[channel].status & 1) != 0)) {
             bits |= (1 << channel);
         }
@@ -81,7 +81,7 @@ void __osPfsRequestData(u8 cmd) {
     requestformat.typel = 0xFF;
     requestformat.status = 0xFF;
     requestformat.dummy1 = 0xFF;
-    for (i = 0; i < D_800CE204; i++) {
+    for (i = 0; i < __osMaxControllers; i++) {
         *(__OSContRequesFormat *)ptr = requestformat;
         ptr += sizeof(__OSContRequesFormat);
     }
@@ -95,7 +95,7 @@ void __osPfsGetInitData(u8 *pattern, OSContStatus *data) {
     u8 bits = 0;
 
     ptr = (u8 *)&__osPfsPifRam;
-    for (i = 0; i < D_800CE204; i++, ptr += sizeof(requestformat), data++) {
+    for (i = 0; i < __osMaxControllers; i++, ptr += sizeof(requestformat), data++) {
         requestformat = *(__OSContRequesFormat *)ptr;
         data->errno = (requestformat.rxsize & 0xC0) >> 4;
         if (data->errno == 0) {

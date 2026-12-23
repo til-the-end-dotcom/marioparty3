@@ -491,7 +491,7 @@ void mgmode_SeriesListMake(void) {
 extern s32 HuSprGfxBufSize;
 #define MGQ_MG mgmode_GameNo
 #define MGQ_COIN D_800D1FE0_main
-extern u16 D_800A6D46_main[];
+extern u16 minigameInfoTblFlags[];
 extern s32 mgmode_SpotlightState;
 extern s16 mgmode_PlayerStandMotion;
 extern s16 mgmode_PlayerLoseMotion;
@@ -531,7 +531,7 @@ s32 mgmode_SeriesResume(void) {
     espPriSet(mgmode_SeriesPictureSpr, 15);
     espAttrSet(mgmode_SeriesPictureSpr, 0x5008);
     espPosSet(mgmode_SeriesPictureSpr, 0xB8, 0x84);
-    mgmode_PictureLoad(D_800A6D46_main[MGQ_MG * 10] & 0x7FF);
+    mgmode_PictureLoad(minigameInfoTblFlags[MGQ_MG * 10] & 0x7FF);
     mgmode_NameShow(MGQ_MG + 0x4700, 0xB8, 0x3E);
     mgmode_CoinBoxCreate(MGQ_COIN);
     Hu3DModelPosSet(mgmode_GameGuyModel[0], -208.0f, 63.75f, -332.0f);

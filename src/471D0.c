@@ -23,16 +23,16 @@ typedef struct {
 
 typedef struct {
     u16 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    u32 unk_14;
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    u32 color;
 } DbgRect;
 
 extern s16 dbgLightNo;
 extern s8 LightDebugBlinkStep;
-extern char *D_800A166C_main[];
+extern char *dbgLightStatStrTbl[];
 extern DbgRect pfWinData[];
 extern LightDbgData *Hu3DLightWork;
 extern u16 HuPadBtnRep[];
@@ -40,7 +40,7 @@ extern s32 fontcolor;
 void HmfLightStatSet(s16 lightNo, u8 clear, u8 set);
 
 extern s8 HuModeSelByte1;
-extern s8 HuModeSelByte2;
+extern s8 HuModeSelIntroShownF;
 extern omObjData *LightDebugObj;
 extern s16 dbgLightItemNo;
 extern u8 LightDebugBlink;
@@ -54,7 +54,7 @@ void LightDebugUpdate(omObjData *);
 s16 pfWinOpen(s32, s32, s32, s32, s32);
 
 // Read the first mode select byte.
-s32 func_800465D0_main(void) {
+s32 HuModeSelByte1Get(void) {
     return HuModeSelByte1;
 }
 
@@ -64,13 +64,13 @@ void HuModeSelByte1Set(u8 value) {
 }
 
 // Read the second mode select byte.
-s8 func_800465E8_main(void) {
-    return HuModeSelByte2;
+s8 HuModeSelIntroShownGet(void) {
+    return HuModeSelIntroShownF;
 }
 
 // Set the second mode select byte.
-void func_800465F4_main(u8 value) {
-    HuModeSelByte2 = value;
+void HuModeSelIntroShownSet(u8 value) {
+    HuModeSelIntroShownF = value;
 }
 
 // Open the light menu.
@@ -122,7 +122,7 @@ void LightDebugUpdate(omObjData *obj) {
 
     work0 = OM_GET_WORK_PTR(LightDebugObj, s16);
     work1 = &work0[4];
-    str = D_800A166C_main[(Hu3DLightWork->light[dbgLightNo].stat ^ 1) & 1];
+    str = dbgLightStatStrTbl[(Hu3DLightWork->light[dbgLightNo].stat ^ 1) & 1];
     fontcolor = 14;
     sprintf(omDbgStrBuf, "LIGHT%1d DIR%4d,%4d,%4d  STAT %s", dbgLightNo,
             Hu3DLightWork->light[dbgLightNo].x, Hu3DLightWork->light[dbgLightNo].y,
@@ -134,7 +134,7 @@ void LightDebugUpdate(omObjData *obj) {
     switch (dbgLightMenuMode) {
         case 0:
             if ((HuPadBtnDown[0] & 0x8000) && dbgLightItemNo == 1) {
-                pfWinData[work0[0]].unk_14 = 0x7070;
+                pfWinData[work0[0]].color = 0x7070;
                 LightDebugBlink = 0xF0;
                 LightDebugBlinkStep = -4;
                 dbgLightMenuMode = 1;
@@ -241,7 +241,7 @@ void LightDebugUpdate(omObjData *obj) {
         case 1:
             if (HuPadBtnDown[0] & 0xC000) {
                 dbgLightMenuMode = 0;
-                pfWinData[work0[0]].unk_14 = 0xDF70;
+                pfWinData[work0[0]].color = 0xDF70;
             }
             x = Hu3DLightWork->light[dbgLightNo].x;
             y = Hu3DLightWork->light[dbgLightNo].y;
@@ -268,9 +268,9 @@ void LightDebugUpdate(omObjData *obj) {
             HmfLightDirSet(dbgLightNo, x, y, z);
             break;
     }
-    pfWinData[work1[0]].unk_14 = (LightDebugBlink << 24) | 0x80;
-    pfWinData[work1[0]].unk_04 = dbgLightItemXTbl[dbgLightItemNo];
-    pfWinData[work1[0]].unk_08 = dbgLightItemYTbl[dbgLightItemNo];
-    pfWinData[work1[0]].unk_0C = dbgLightItemWTbl[dbgLightItemNo];
-    pfWinData[work1[0]].unk_10 = dbgLightItemHTbl[dbgLightItemNo];
+    pfWinData[work1[0]].color = (LightDebugBlink << 24) | 0x80;
+    pfWinData[work1[0]].x = dbgLightItemXTbl[dbgLightItemNo];
+    pfWinData[work1[0]].y = dbgLightItemYTbl[dbgLightItemNo];
+    pfWinData[work1[0]].w = dbgLightItemWTbl[dbgLightItemNo];
+    pfWinData[work1[0]].h = dbgLightItemHTbl[dbgLightItemNo];
 }

@@ -29,6 +29,6 @@ typedef struct {
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
     /* 0x22 */ char unk22[2];
-} D_800CD1DC_main_Struct; // Size 0x24
+} EspData; // Size 0x24
 
 #endif

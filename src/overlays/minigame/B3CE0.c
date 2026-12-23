@@ -152,7 +152,7 @@ s32 MgStickSmooth(omObjData *, s16, s16);
 void MgStickClamp(s16 *, s16 *);
 f32 MgDirDot(f32, f32, f32, f32);
 
-extern s32 D_800EB800_minigame[];
+extern s32 MgPlayerCharDataIdTbl[];
 s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 
@@ -165,7 +165,7 @@ typedef struct MinigameE1510Work {
 
 // Loads a character model and starts its first texture animation.
 void MgPlayerModelCreate(omObjData *obj, u16 index, u16 playerNo, s32 dataNum, s32 attr, f32 speed) {
-    s32 base = D_800EB800_minigame[GwPlayer[playerNo].chr];
+    s32 base = MgPlayerCharDataIdTbl[GwPlayer[playerNo].chr];
     s16 motion;
 
     obj->model[index] = ModelRead3(dataNum, attr & ~0x11);
@@ -328,14 +328,14 @@ void MgObjCylinderSet(omObjData *obj, s32 top, f32 height, f32 radius) {
 }
 
 // The object's matrices are built once by MgObjMtxUpdate and reused (flag 0x80).
-void func_800E1440_minigame(omObjData *obj) {
+void MgObjMtxFixSet(omObjData *obj) {
     MgPlayer *work = obj->data;
 
     work->flags |= 0x80;
 }
 
 // Also applies the model's own matrix to the object's collision (flag 0x100).
-void func_800E1454_minigame(omObjData *obj) {
+void MgObjModelMtxColSet(omObjData *obj) {
     MgPlayer *work = obj->data;
 
     work->flags |= 0x100;
@@ -750,7 +750,7 @@ extern s16 MgStickRotateTimer[];
 extern u8 MgStickRotatePrevDir[];
 extern s8 MgStickRotateOut[];
 extern s8 MgStickRotateIdleCnt[];
-extern s16 D_800EC28A_minigame[];
+extern s16 MgStickRotateLastTime[];
 extern u8 mgStickRotateStartDir[];
 
 // Detects the stick being turned around. Returns the direction of the turn, 1 or -1, doubled at
@@ -784,7 +784,7 @@ s16 MgStickRotateGet(s16 index, s16 limit, s8 x, s8 y) {
     MgStickRotateIdleCnt[index] = 0;
     if (mgStickRotateStartDir[index] == dir) {
         scale = 2;
-        D_800EC28A_minigame[index] = MgStickRotateTimer[index];
+        MgStickRotateLastTime[index] = MgStickRotateTimer[index];
         MgStickRotateTimer[index] = 0;
     }
     diff = dir - MgStickRotatePrevDir[index];

@@ -281,7 +281,7 @@ const char inst_nodeHookRed[] = "hook_aka";
 
 const char inst_nodeHookBlue[] = "hook_ao";
 
-extern u8 D_800CB8B1_main[];
+extern u8 mgPlayerTeamTbl[];
 
 // Pick the panel behind each player's icon.
 void inst_ChooseIconPanels(void) {
@@ -292,7 +292,7 @@ void inst_ChooseIconPanels(void) {
         case 1:
         case 2:
             for (i = 0; i < 4; i++) {
-                if (D_800CB8B1_main[inst_playerOrder[i]] == 0) {
+                if (mgPlayerTeamTbl[inst_playerOrder[i]] == 0) {
                     inst_playerPanelNo[i] = 0;
                 } else {
                     inst_playerPanelNo[i] = 1;

@@ -153,10 +153,10 @@ void filesel_SprAttrSet(s32, u16);
 
 
 extern s8 GwFileNo;
-extern u8 D_800CE20A_main;
+extern u8 GwOvlArg;
 extern u16 HuPadBtnDown[];
 void HuModeSelByte1Set(s32);
-void func_800465F4_main(s32);
+void HuModeSelIntroShownSet(s32);
 void SLWriteCommonBlock(void);
 void filesel_BackCreate(s32 fileId);
 
@@ -987,7 +987,7 @@ void filesel_MainProc(void) {
     }
     slot = &GwFileNo;
     *slot = sel;
-    func_800465F4_main(0);
+    HuModeSelIntroShownSet(0);
     *slot = sel;
     SLWriteCommonBlock();
     HuAudFXPlay(0x155);
@@ -1028,7 +1028,7 @@ void filesel_MainProc(void) {
                 his->overlayID = 0x7A;
                 his->event = 0;
                 his->stat = 0x82;
-                D_800CE20A_main = filesel_StorySceneTbl[chapter];
+                GwOvlArg = filesel_StorySceneTbl[chapter];
                 omOvlCallEx(0x75, 0, 0x81);
                 omOvlHisChg(1, 0x77, 0, 0x81);
             } else {
@@ -2092,7 +2092,7 @@ void filesel_FileModelCreate(s32 index, f32 x, f32 y, f32 z) {
     filesel_ModelDispOff(name);
 }
 
-extern f32 D_800A0A7C_main;
+extern f32 Hu3DExplodeSpinAngle;
 
 // Animation of a file model going away
 void filesel_FileEraseAnim(s16 model) {
@@ -2111,7 +2111,7 @@ void filesel_FileEraseAnim(s16 model) {
         if (t > 1.0f) {
             break;
         }
-        D_800A0A7C_main = rot;
+        Hu3DExplodeSpinAngle = rot;
         Hu3DModelExplodeSet(model, t, scale, 2);
         rot += 46.0f;
         if (rot > 360.0f) {

@@ -71,7 +71,7 @@ s32 MBDebugComboDoneCheck(UnkData* work) {
 }
 
 // Empty function. Not called by any C code.
-void func_800DA948_shared_board(void) {
+void MBStub1(void) {
 }
 
 // this needs a \0 due to rodata splitting problems
@@ -86,21 +86,21 @@ void MBDebugKakusiMasuPrint(s32 x, s16 y) {
 }
 
 // Empty function. Not called by any C code.
-void func_800DAA14_shared_board(void) {
+void MBStub2(void) {
 }
 
 // Empty function. Not called by any C code.
-void func_800DAA1C_shared_board(void) {
+void MBStub3(void) {
 }
 
 // Empty function. Not called by any C code.
-void func_800DAA24_shared_board(void) {
+void MBStub4(void) {
 }
 
 // Empty function. Not called by any C code.
-void func_800DAA2C_shared_board(void) {
+void MBStub5(void) {
 }
 
 // Empty function. Not called by any C code.
-void func_800DAA34_shared_board(void) {
+void MBStub6(void) {
 }

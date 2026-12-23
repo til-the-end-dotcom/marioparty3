@@ -10,7 +10,7 @@
 
 #define MIN_HEAP_NODE_SIZE sizeof(HeapNode) + MIN_ALLOC_SIZE
 
-extern s32 D_800A0530_main;
+extern s32 HuMemLastOp;
 
 /*
  * Creates an empty heap of a given size.
@@ -59,7 +59,7 @@ void *HuMemMemoryAlloc(HeapNode *heap, s32 size) {
         cur_heap = cur_heap->next;
     } while (cur_heap != heap);
 
-    D_800A0530_main = 0x10000;
+    HuMemLastOp = 0x10000;
     return NULL;
 }
 
@@ -76,7 +76,7 @@ void HuMemMemoryFree(void *ptr) {
 
     given_heap = (HeapNode *)(ptr - sizeof(HeapNode));
     if (given_heap->heap_constant != HEAP_CONSTANT) {
-        D_800A0530_main = 0x10001;
+        HuMemLastOp = 0x10001;
         return;
     }
 

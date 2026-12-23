@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern f32 D_800A2D70_main;
+extern f32 guRotateRPYF_dtor;
 
 inline void guRotateRPYF(float mf[4][4], float r, float p, float h) {
     float sinr;
@@ -10,9 +10,9 @@ inline void guRotateRPYF(float mf[4][4], float r, float p, float h) {
     float cosp;
     float cosh;
 
-    r *= D_800A2D70_main;
-    p *= D_800A2D70_main;
-    h *= D_800A2D70_main;
+    r *= guRotateRPYF_dtor;
+    p *= guRotateRPYF_dtor;
+    h *= guRotateRPYF_dtor;
     sinr = sinf(r);
     cosr = cosf(r);
     sinp = sinf(p);

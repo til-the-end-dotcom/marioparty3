@@ -12,7 +12,7 @@ typedef struct MinigameMotionChange {
     /* 0x04 */ s16 unk04;
     /* 0x06 */ s16 texAnimNo;
     /* 0x08 */ s32 unk08;
-    /* 0x0C */ f32 unk0C;
+    /* 0x0C */ f32 motionStart;
 } MinigameMotionChange;
 
 typedef struct MinigameMotionWork {
@@ -56,7 +56,7 @@ void MgPlayerMotionSwap(omObjData *, s32, s32);
 s16 MotionModelRead(s32);
 s16 HuSprAnimDataLoad(s32);
 
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 
 // Current motion number.
 s32 MgPlayerMotionGet(omObjData *obj) {
@@ -259,7 +259,7 @@ void MgPlayerMotionUpdate(omObjData *obj) {
                 HuCharTexAnimStart(work->texAnimModelNo, work->texAnimMotionNo, chr, change->texAnimNo);
             }
             Hu3DMotionShiftSet(model, motion, 0, blend, attr);
-            HmfModelData[model].nextMotionStart = change->unk0C;
+            HmfModelData[model].nextMotionStart = change->motionStart;
             if (work->flags & 0x100) {
                 MgPlayerMotionTexSet(obj);
             }
@@ -391,7 +391,7 @@ void MgMotionTimerSet(MinigameMotionChange *change, u16 attr, u16 motionNo, u16 
     change->attr = attr;
     change->motionNo = motionNo;
     change->unk08 = 0;
-    change->unk0C = param;
+    change->motionStart = param;
     change->texAnimNo = texAnimNo;
 }
 

@@ -23,14 +23,14 @@ extern s16 HuPadBtnRep[];
 extern s16 HuPadStkYAccum[];
 extern s16 gNumOfControllers;
 extern s8 HuPadStkY[];
-extern HuSiMessage D_800ABF00_main[];
+extern HuSiMessage HuPadReadSiMesgTbl[];
 extern s16 HuPadAutoReadF;
 extern OSMesgQueue HuPadSerialMesgQ;
-extern void* D_800ABFB8_main;
+extern void* HuPadSerialMesgBuf;
 
-extern functionListEntry D_800ABF90_main;
+extern functionListEntry HuPadAutoReadClient;
 
-extern OSContPad D_800ABE40_main[8];
+extern OSContPad HuPadContData[8];
 
 extern s8 HuPadStkLimitX;
 extern s8 HuPadStkLimitY;

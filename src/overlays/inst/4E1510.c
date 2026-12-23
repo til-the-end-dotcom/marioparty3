@@ -37,9 +37,9 @@ extern omObjData *inst_scene;
 
 void inst_SceneTurn(omObjData *obj);
 
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec inst_eye;
 extern Vec inst_at;
 extern Vec inst_up;
@@ -70,12 +70,12 @@ typedef struct InstObjProc {
 } InstObjProc;
 
 typedef struct InstMotionLink {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } InstMotionLink; // sizeof 0xC
 
@@ -111,7 +111,7 @@ void inst_GuideProc(void) {
     HmfAnimFlagSet(inst_guideFaceAnimLow, 1, 0);
     HmfAnimBankSet(inst_guideFaceAnimLow, 0);
     inst_guideFaceLink = HmfAnimLink(HmfModelData[obj->model[0]].hmf, inst_guideFaceAnimLow, 0, "c204n_0_DEF");
-    inst_guideFaceAnim[0] = HmfAnimTbl[inst_guideFaceAnim[0]].unk_00;
+    inst_guideFaceAnim[0] = HmfAnimTbl[inst_guideFaceAnim[0]].dataNo;
     data = DataRead(0xA007F);
     inst_guideFaceAnim[1] = (s16)HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
@@ -219,11 +219,11 @@ void inst_FaceAnimSet(s16 model, s16 index, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[index];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }

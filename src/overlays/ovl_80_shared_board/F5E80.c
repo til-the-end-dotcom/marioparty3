@@ -28,15 +28,15 @@ typedef struct TelopData {
     char unk_08[8];
 } TelopData;
 
-extern char* D_80101170_shared_board[];
+extern char* mbTelopMgTypeStrTbl[];
 extern Vec mbCameraPos3D;
 extern s8 mbTelopMgTypeOfsTbl[];
-extern f32 D_80102D94_shared_board;
+extern f32 mbGuideViewportTransY;
 extern u8 mbTelopStat;
 extern s16 mbWarpSwapPlayer1;
 extern s16 mbWarpSwapPlayer2;
 extern f32 mbBackScroll[2];
-extern s32 D_80101060_shared_board[];
+extern s32 mbPlayerNameTbl[];
 extern s32 mbItemDescMesTbl[];
 extern s16 mbItemNameMesTbl[];
 extern s16 mbTelopStrNo;
@@ -86,7 +86,7 @@ void MBPlayerNameCopy(s32 playerNo, char *text) {
     if (playerNo == CUR_PLAYER) {
         playerNo = GwSystem.current_player_index;
     }
-    HuWinStrConvert((u8 *)text, D_80101060_shared_board[GwPlayer[playerNo].chr]);
+    HuWinStrConvert((u8 *)text, mbPlayerNameTbl[GwPlayer[playerNo].chr]);
 }
 
 // Forget the two players of the last Warp Block swap.
@@ -648,7 +648,7 @@ static void MBItemSel(void) {
     MBStatusGrow(-1);
 
     mbItemCursorGrpId = HuSprGrpCreate(1, 5);
-    data = DataRead(D_80101040_shared_board[GwPlayer[GwSystem.current_player_index].chr]);
+    data = DataRead(mbChrCursorFileTbl[GwPlayer[GwSystem.current_player_index].chr]);
     cursorAnim = HuSprResRead(data);
     DataClose(data);
 
@@ -936,21 +936,21 @@ void MBItemDescExec(s32 playerNo) {
     HuPrcChildWait();
 }
 
-const u32 D_80102188_shared_board[] = { 0x82638260, 0x82688272, 0x82780000 };
+const u32 mbPlayerNameDaisyStr[] = { 0x82638260, 0x82688272, 0x82780000 };
 
-const u32 D_80102194_shared_board[] = { 0x82768260, 0x826B8274, 0x82688266, 0x82680000 };
+const u32 mbPlayerNameWaluigiStr[] = { 0x82768260, 0x826B8274, 0x82688266, 0x82680000 };
 
-const u32 D_801021A4_shared_board[] = { 0x8263826A, 0 };
+const u32 mbPlayerNameDkStr[] = { 0x8263826A, 0 };
 
-const u32 D_801021AC_shared_board[] = { 0x82768260, 0x82718268, 0x826E0000 };
+const u32 mbPlayerNameWarioStr[] = { 0x82768260, 0x82718268, 0x826E0000 };
 
-const u32 D_801021B8_shared_board[] = { 0x8278826E, 0x82728267, 0x82680000 };
+const u32 mbPlayerNameYoshiStr[] = { 0x8278826E, 0x82728267, 0x82680000 };
 
-const u32 D_801021C4_shared_board[] = { 0x826F8264, 0x82608262, 0x82670000 };
+const u32 mbPlayerNamePeachStr[] = { 0x826F8264, 0x82608262, 0x82670000 };
 
-const u32 D_801021D0_shared_board[] = { 0x826B8274, 0x82688266, 0x82680000 };
+const u32 mbPlayerNameLuigiStr[] = { 0x826B8274, 0x82688266, 0x82680000 };
 
-const u32 D_801021DC_shared_board[] = { 0x826C8260, 0x82718268, 0x826E0000 };
+const u32 mbPlayerNameMarioStr[] = { 0x826C8260, 0x82718268, 0x826E0000 };
 
 // With the Koopa suit on, take up to 20 coins from each player on the same space.
 void MBItemKSuitWalkExec(void) {
@@ -1430,7 +1430,7 @@ void MBTelopMgTypeCreate(s32 typeNo, u32 delay) {
         HuVecCopy3F(&mbTelopMgTypeModel->coords, &mbCameraPos3D);
         HuVecCopyXYZ(&mbTelopMgTypeModel->scale, 0.0f, 1.0f, 1.0f);
         mbTelopMgTypeModel->coords.y += 56.0f;
-        mbTelopStrNo = GMesStrCreateFirst(mbTelopMgTypeStr, D_80101170_shared_board[type], 0, 0, 0U);
+        mbTelopStrNo = GMesStrCreateFirst(mbTelopMgTypeStr, mbTelopMgTypeStrTbl[type], 0, 0, 0U);
         MBCamera3Dto2D(&mbTelopMgTypeModel->coords, screenPos);
         mbTelopMgTypeY = (screenPos[1] - 14.0f);
         mbTelopMgTypeY = mbTelopMgTypeY + ((1.3f - MBCameraZoomGet()) * 50.0f);
@@ -1645,7 +1645,7 @@ void MBGuidePosSet(MBGuide* guide, s16 y, s16 ofsY) {
     s16 winBaseY;
 
     guide->x = y;
-    D_80102D94_shared_board = (y * 4.0f) + 480.0f;
+    mbGuideViewportTransY = (y * 4.0f) + 480.0f;
     if ((ofsY) != 0) {
         winX = 0x5B;
         winBaseY = 0x50;
@@ -1657,4 +1657,4 @@ void MBGuidePosSet(MBGuide* guide, s16 y, s16 ofsY) {
     }
 }
 
-const char D_801021EC_shared_board[] = "";
+const char mbTelopMgTypeNoneStr[] = "";

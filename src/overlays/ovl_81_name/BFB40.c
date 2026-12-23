@@ -15,7 +15,7 @@ s16 MBDMotionLock(s16);
 typedef struct NameObjectTail {
     /* 0x00 */ s32 head[0x44 / 4];
     /* 0x44 */ s16 unk44;
-    /* 0x46 */ s16 unk46;
+    /* 0x46 */ s16 motionNo;
     /* 0x48 */ s16 unk48;
 } NameObjectTail; // sizeof 0x4C
 
@@ -39,7 +39,7 @@ typedef struct NamePrcData {
 
 void Hu3DMotionKill(s16);
 
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 
 typedef struct NameMovePrcData {
     /* 0x00 */ Object *obj;
@@ -133,7 +133,7 @@ Object *sMBDModelAlloc(void) {
         object->velocity.x = 0.0f;
         object->velocity.y = 0.0f;
         object->velocity.z = 0.0f;
-        ((NameObjectTail *)object)->unk46 = -1;
+        ((NameObjectTail *)object)->motionNo = -1;
         ((NameObjectTail *)object)->unk48 = -1;
     }
     return object;
@@ -163,7 +163,7 @@ Object *MBDModelCreate(u8 type, s32 *dataPtr) {
 
     object = sMBDModelAlloc();
     if (object != NULL) {
-        object->unk8 = type;
+        object->modelNo = type;
 
         if (dataPtr != NULL) {
             motionCnt = dataPtr[0];
@@ -175,7 +175,7 @@ Object *MBDModelCreate(u8 type, s32 *dataPtr) {
 
         objData = object->omObj1 = omAddObj(0x4000, 1, motionCnt, -1, sMBDModelMain);
 
-        mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].modelFile, 0x6A9);
+        mdlIdx = ModelRead3(mbdModelFileTbl[object->modelNo].modelFile, 0x6A9);
         omSetStatBit(objData, 0x80);
         objData->model[0] = mdlIdx;
         omSetRot(objData, 0.0f, 0.0f, 0.0f);
@@ -183,21 +183,21 @@ Object *MBDModelCreate(u8 type, s32 *dataPtr) {
         Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
         if (HmfModelData[mdlIdx].motionNo != 0xFF) {
-            ((NameObjectTail *)object)->unk46 = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
+            ((NameObjectTail *)object)->motionNo = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
         }
 
         work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
         objData->data = work;
         work->object = object;
-        work->scale = mbdModelFileTbl[object->unk8].scale * 0.6f;
+        work->scale = mbdModelFileTbl[object->modelNo].scale * 0.6f;
 
         for (i = 0; i < (s16)motionCnt; i++) {
             objData->motion[i] = MBDMotionFileCreate(*dataPtr++);
         }
 
-        if (mbdModelFileTbl[object->unk8].shadowScale > 0.0f) {
+        if (mbdModelFileTbl[object->modelNo].shadowScale > 0.0f) {
             objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, sMBDModelShadowMain);
-            mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].shadowFile, 0x229);
+            mdlIdx = ModelRead3(mbdModelFileTbl[object->modelNo].shadowFile, 0x229);
             omSetStatBit(objData, 0x80);
             objData->model[0] = mdlIdx;
             omSetRot(objData, 0.0f, 0.0f, 0.0f);
@@ -207,7 +207,7 @@ Object *MBDModelCreate(u8 type, s32 *dataPtr) {
             work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
             objData->data = work;
             work->object = object;
-            work->scale = mbdModelFileTbl[object->unk8].shadowScale * 0.6f;
+            work->scale = mbdModelFileTbl[object->modelNo].shadowScale * 0.6f;
         } else {
             object->omObj2 = NULL;
         }
@@ -233,7 +233,7 @@ Object *MBDModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadow
 
     object = sMBDModelAlloc();
     if (object != NULL) {
-        object->unk8 = 0xFF;
+        object->modelNo = 0xFF;
 
         if (dataPtr != NULL) {
             motionCnt = dataPtr[0];
@@ -250,7 +250,7 @@ Object *MBDModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadow
         Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
         if (HmfModelData[mdlIdx].motionNo != 0xFF) {
-            object->unk46 = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
+            object->motionNo = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
         }
 
         work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
@@ -381,30 +381,30 @@ void MBDModelChange(Object *object, u8 type) {
     NameModelWork *work;
     s16 mdlIdx;
 
-    object->unk8 = type;
+    object->modelNo = type;
     Hu3DMotionSet(object->omObj1->model[0], -1);
     Hu3DModelKill(object->omObj1->model[0]);
-    if (object->unk46 != -1) {
-        MBDMotionKill(object->unk46);
+    if (object->motionNo != -1) {
+        MBDMotionKill(object->motionNo);
     }
-    mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].modelFile, 0x6A9);
+    mdlIdx = ModelRead3(mbdModelFileTbl[object->modelNo].modelFile, 0x6A9);
     object->omObj1->model[0] = mdlIdx;
     Hu3DMotionAttrChange(mdlIdx, 2, 2);
     Hu3DModelCameraSet(mdlIdx, 1);
     work = object->omObj1->data;
-    work->scale = mbdModelFileTbl[object->unk8].scale;
+    work->scale = mbdModelFileTbl[object->modelNo].scale;
     if (HmfModelData[mdlIdx].motionNo != 0xFF) {
-        object->unk46 = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
+        object->motionNo = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
     } else {
-        object->unk46 = -1;
+        object->motionNo = -1;
     }
     if (object->omObj2 != NULL) {
         Hu3DModelKill(object->omObj2->model[0]);
-        mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].shadowFile, 0x229);
+        mdlIdx = ModelRead3(mbdModelFileTbl[object->modelNo].shadowFile, 0x229);
         object->omObj2->model[0] = mdlIdx;
         Hu3DModelCameraSet(mdlIdx, 1);
         work = object->omObj2->data;
-        work->scale = mbdModelFileTbl[object->unk8].shadowScale;
+        work->scale = mbdModelFileTbl[object->modelNo].shadowScale;
     }
 }
 
@@ -421,7 +421,7 @@ Object *MBDModelLinkCreate(Object *src) {
 
     object = sMBDModelAlloc();
     if (object != NULL) {
-        object->unk8 = src->unk8;
+        object->modelNo = src->modelNo;
 
         objData = object->omObj1 = omAddObj(0x4000, 1, src->omObj1->mtncnt, -1, sMBDModelMain);
 
@@ -434,16 +434,16 @@ Object *MBDModelLinkCreate(Object *src) {
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
         if (HmfModelData[mdlIdx].motionNo != 0xFF) {
-            ((NameObjectTail *)object)->unk46 = sMBDMotionLink(HmfModelData[mdlIdx].motionNo);
+            ((NameObjectTail *)object)->motionNo = sMBDMotionLink(HmfModelData[mdlIdx].motionNo);
         } else {
-            ((NameObjectTail *)object)->unk46 = ((NameObjectTail *)src)->unk46;
+            ((NameObjectTail *)object)->motionNo = ((NameObjectTail *)src)->motionNo;
         }
 
         work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
         objData->data = work;
         work->object = object;
-        if (object->unk8 != 0xFF) {
-            work->scale = mbdModelFileTbl[object->unk8].scale * 0.6f;
+        if (object->modelNo != 0xFF) {
+            work->scale = mbdModelFileTbl[object->modelNo].scale * 0.6f;
         } else {
             work->scale = 1.0f;
         }
@@ -453,8 +453,8 @@ Object *MBDModelLinkCreate(Object *src) {
         }
         ((NameObjectTail *)object)->unk44 = ((NameObjectTail *)src)->unk44;
 
-        if ((src->omObj2 != NULL) && (object->unk8 != 0xFF) &&
-            (mbdModelFileTbl[object->unk8].shadowScale > 0.0f)) {
+        if ((src->omObj2 != NULL) && (object->modelNo != 0xFF) &&
+            (mbdModelFileTbl[object->modelNo].shadowScale > 0.0f)) {
             objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, sMBDModelShadowMain);
 
             mdlIdx = Hu3DModelLink(src->omObj2->model[0]);
@@ -467,7 +467,7 @@ Object *MBDModelLinkCreate(Object *src) {
             work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
             objData->data = work;
             work->object = object;
-            work->scale = mbdModelFileTbl[object->unk8].shadowScale * 0.6f;
+            work->scale = mbdModelFileTbl[object->modelNo].shadowScale * 0.6f;
         } else {
             object->omObj2 = NULL;
         }
@@ -526,8 +526,8 @@ void MBDModelKill(Object *object) {
             MBDMotionKill(object->omObj1->motion[i]);
         }
 
-        if (object->unk46 != -1) {
-            MBDMotionKill(object->unk46);
+        if (object->motionNo != -1) {
+            MBDMotionKill(object->motionNo);
         }
 
         HuMemMemoryFreeTemp(object->omObj1->data);
@@ -573,16 +573,16 @@ void MBDMotionSet(Object *obj, s16 motion, u16 attr) {
         return;
     }
     if (motion == -1) {
-        t = obj->unk46;
+        t = obj->motionNo;
         id = t;
-        (&obj->unk46)[1] = motion;
+        (&obj->motionNo)[1] = motion;
     } else {
         m = motion;
         if (obj->unk44 - 1 < m) {
             return;
         }
         id = obj->omObj1->motion[m];
-        (&obj->unk46)[1] = motion;
+        (&obj->motionNo)[1] = motion;
     }
     Hu3DMotionSet(obj->omObj1->model[0], id);
     t = 0;
@@ -600,16 +600,16 @@ void MBDMotionShiftSet(Object *obj, s16 motion, s16 start, s16 blendTime, u16 at
         return;
     }
     if (motion == -1) {
-        t = obj->unk46;
+        t = obj->motionNo;
         id = t;
-        (&obj->unk46)[1] = motion;
+        (&obj->motionNo)[1] = motion;
     } else {
         m = motion;
         if (obj->unk44 - 1 < m) {
             return;
         }
         id = obj->omObj1->motion[m];
-        (&obj->unk46)[1] = motion;
+        (&obj->motionNo)[1] = motion;
     }
     Hu3DMotionShiftSet(obj->omObj1->model[0], id, start, blendTime, attr);
 }

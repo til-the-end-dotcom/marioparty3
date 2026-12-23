@@ -32,7 +32,7 @@ typedef struct {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ s16 unk04;
     /* 0x06 */ char unk06[0x1E];
-} D_800CD1DC_main_Struct; // Size 0x24
+} EspData; // Size 0x24
 
 typedef struct {
     /* 0x00 */ s8 order;

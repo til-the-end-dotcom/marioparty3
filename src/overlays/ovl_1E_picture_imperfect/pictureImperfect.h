@@ -102,7 +102,7 @@ extern s8 pictureImperfect_FlowResultType;
 extern u8 pictureImperfect_FlowWinners[4];
 extern u8 pictureImperfect_Level;
 extern s16 MgFlowMusicTime;
-extern u8 D_800CE20A_main;
+extern u8 GwOvlArg;
 extern u8 MgFaceList[];
 extern MinigameSetupInfo pictureImperfect_FlowData;
 extern s8 pictureImperfect_FaceSet;

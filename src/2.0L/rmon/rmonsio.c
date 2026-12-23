@@ -33,22 +33,22 @@ void __rmonIOputw(u32 word) {
 }
 
 extern OSMesgQueue __rmonIOMesgQ;
-extern OSMesg D_800C4D18_main[];
+extern OSMesg IOmsgs[];
 extern u8 *__rmonIOBuf;
-extern u8 D_800D1720_main[];
+extern u8 rmonRdbReadBuf[];
 int __rmonExecute(void *request);
 
 void __rmonIOhandler(void) {
     int sent;
     char tstr[2];
 
-    osCreateMesgQueue(&__rmonIOMesgQ, D_800C4D18_main, 1);
+    osCreateMesgQueue(&__rmonIOMesgQ, IOmsgs, 1);
     osSetEventMesg(0x14, &__rmonIOMesgQ, NULL);
-    __rmonIOBuf = D_800D1720_main;
+    __rmonIOBuf = rmonRdbReadBuf;
     while (TRUE) {
         osRecvMesg(&__rmonIOMesgQ, NULL, OS_MESG_BLOCK);
-        __rmonExecute(D_800D1720_main);
-        __rmonIOBuf = D_800D1720_main;
+        __rmonExecute(rmonRdbReadBuf);
+        __rmonIOBuf = rmonRdbReadBuf;
         sent = 0;
         while (sent <= 0) {
             sent += __osRdbSend((u8 *)tstr, 1, 0xB);

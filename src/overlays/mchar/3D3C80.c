@@ -396,7 +396,7 @@ extern s16 mChar_MotionIdSlot[][4];
 extern char mChar_PrintBuf[];
 extern s32 fontcolor;
 void mChar_MotionChange(s16);
-f32 Hu3DMotionTimeNext(D_800CCF58_main_Struct *, u8, f32, f32, f32);
+f32 Hu3DMotionTimeNext(Hu3DMotionInfo *, u8, f32, f32, f32);
 void CharVoicePlay(s32);
 
 // Every frame: pick characters and motions and print the debug readout.

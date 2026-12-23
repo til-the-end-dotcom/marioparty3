@@ -25,7 +25,7 @@ void HuMemInit(HuAllocFunc malloc, HuFreeFunc free) {
     newBlock->prev = newBlock;
     newBlock->next = newBlock;
 
-    D_800C993C_main = 0;
+    HuMemDelayedFreeNum = 0;
 }
 
 // Allocate a block with tag 0.
@@ -100,7 +100,7 @@ void HuMemFreeAllWithTag(s16 tag) {
                     HuMemBlockFree(block);
                     block = prevBlk;
 
-                    if (--D_800C993C_main <= 0) {
+                    if (--HuMemDelayedFreeNum <= 0) {
                         break;
                     }
                 }
@@ -124,7 +124,7 @@ void HuMemDelayedFree(void *data) {
     block->tag = TAG_DELAYED_FREE;
     block->framesLeft = Hu3DBufNum + 1;
 
-    ++D_800C993C_main;
+    ++HuMemDelayedFreeNum;
 }
 
 // Delayed free of every block with this tag.
@@ -136,7 +136,7 @@ void HuMemDelayedFreeAllWithTag(s16 tag) {
         if (block->tag == tag) {
             block->tag = TAG_DELAYED_FREE;
             block->framesLeft = Hu3DBufNum + 1;
-            ++D_800C993C_main;
+            ++HuMemDelayedFreeNum;
         }
         block = block->next;
     }
@@ -161,7 +161,7 @@ void HuMemFreeAll(void) {
 
     gFreeFunc((void *)gLastMallocBlock);
 
-    D_800C993C_main = 0;
+    HuMemDelayedFreeNum = 0;
     gHuMemIsDirty = FALSE;
 }
 
@@ -169,7 +169,7 @@ void HuMemFreeAll(void) {
 void HuMemCleanUp(void) {
     if (gHuMemIsDirty) {
         HuMemFreeAll();
-    } else if (D_800C993C_main != 0) {
+    } else if (HuMemDelayedFreeNum != 0) {
         HuMemFreeAllWithTag(TAG_DELAYED_FREE);
     }
 }
@@ -243,7 +243,7 @@ s32 HuMemDebugCheck(void) {
     if ((HuMemDebugCnt != 0) && (HuMemDebugCnt != count)) {
         for (i = 0; i < count; i++) {
             for (j = 0; j < HuMemDebugCnt; j++) {
-                if (D_800D2140_main[j] == HuMemDebugTbl[i])
+                if (HuMemDebugPrevTbl[j] == HuMemDebugTbl[i])
                     break;
             }
             if (j == HuMemDebugCnt) {
@@ -254,7 +254,7 @@ s32 HuMemDebugCheck(void) {
 
     HuMemDebugCnt = count;
     for (i = 0; i < count; i++) {
-        D_800D2140_main[i] = HuMemDebugTbl[i];
+        HuMemDebugPrevTbl[i] = HuMemDebugTbl[i];
     }
     return size;
 }

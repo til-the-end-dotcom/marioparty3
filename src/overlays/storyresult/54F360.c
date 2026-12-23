@@ -63,9 +63,9 @@ extern s16 storyResult_NextOvl;
 extern s8 storyResult_CameraFixedF;
 extern Vec storyResult_CameraFixedTarget;
 extern Vec storyResult_CameraFixedEye;
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 #define SR_ROT_X(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (x) + (1.0f - (x) * (x)) * cosdf(a)) + (vy) * ((x) * (y) * (1.0f - cosdf(a)) - (z) * sindf(a)) + (vz) * ((x) * (z) * (1.0f - cosdf(a)) + (y) * sindf(a)))
 #define SR_ROT_Y(x, y, z, a, vx, vy, vz) \
@@ -154,7 +154,7 @@ void storyResult_RecordSave(void) {
 }
 
 extern u8 D_128CC60[];
-extern s8 D_800CE20A_main;
+extern s8 GwOvlArg;
 extern s32 storyResult_StageBackList[];
 extern s32 storyResult_StageNameMesList[];
 extern s32 storyResult_GradeMesList[];
@@ -255,7 +255,7 @@ void storyResult_StageResultProc(void) {
         storyResult_ExitType = 1;
         storyResult_NextOvl = 0x75;
         storyResult_NextEvent = 0;
-        D_800CE20A_main = 0xE;
+        GwOvlArg = 0xE;
     } else {
         if (GwStory.stage == 11) {
             _SetFlag(0x2F);
@@ -276,7 +276,7 @@ void storyResult_StageResultProc(void) {
         storyResult_ExitType = 1;
         storyResult_NextOvl = 0x75;
         storyResult_NextEvent = 0;
-        D_800CE20A_main = storyResult_NextSceneList[GwStory.stage];
+        GwOvlArg = storyResult_NextSceneList[GwStory.stage];
         while (TRUE) {
             arg->state = 10;
             do {

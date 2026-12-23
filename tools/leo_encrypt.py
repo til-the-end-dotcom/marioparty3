@@ -2,7 +2,7 @@
 """
 Encrypt libleo's boot function in the finished ROM.
 
-func_80071B50_main (src/72750.c) decrypts func_80071C8C_main at run time, so the
+LeoBootGame (src/72750.c) decrypts __LeoBootGame2 at run time, so the
 ROM has to hold the encrypted form. For every word, the key is added to the third
 byte and subtracted from the fourth. The key is the byte sum of the function's
 address. Run this before n64cksum.py: the function is inside the checksummed area.
@@ -12,7 +12,7 @@ Usage: leo_encrypt.py file.elf file.z64
 import subprocess
 import sys
 
-FUNC = "func_80071C8C_main"
+FUNC = "__LeoBootGame2"
 SIZE = 0x344
 
 

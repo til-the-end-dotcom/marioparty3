@@ -331,9 +331,9 @@ void staff_CameraSet(StaffCamKey *key) {
     }
 }
 
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 
 #define ST2_ROT_X(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (x) + (1.0f - (x) * (x)) * cosdf(a)) + (vy) * ((x) * (y) * (1.0f - cosdf(a)) - (z) * sindf(a)) + (vz) * ((x) * (z) * (1.0f - cosdf(a)) + (y) * sindf(a)))
@@ -389,12 +389,12 @@ void staff_CameraApply(void) {
         up.y = 1.0f;
         up.z = 0.0f;
     }
-    D_800CE17C_main[0] = pos.x;
-    D_800CE17C_main[1] = pos.z;
-    D_800CE17C_main[-1] = CRot.y;
-    D_800CE17C_main[2] = gCameraList->fov[0];
-    D_800CE17C_main[3] = D_800D5210_main;
-    D_800CE17C_main[4] = D_800CB890_main;
+    omOutViewDataX[0] = pos.x;
+    omOutViewDataX[1] = pos.z;
+    omOutViewDataX[-1] = CRot.y;
+    omOutViewDataX[2] = gCameraList->fov[0];
+    omOutViewDataX[3] = omOutViewDist;
+    omOutViewDataX[4] = omOutViewBack;
     Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
     Hu3DCamUpdateMtx(0);
 }

@@ -13,9 +13,9 @@ s32 MBDHelpWinCreate(s16, s16, s16, u16);
 
 typedef struct NameHelpWinData {
     /* 0x00 */ u8 type;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04;
+    /* 0x01 */ u8 flags;
+    /* 0x02 */ s16 x;
+    /* 0x04 */ s16 y;
     /* 0x08 */ omObjData *obj;
     /* 0x0C */ s16 winID;
     /* 0x10 */ char *mem;
@@ -43,10 +43,10 @@ void sMBDHelpWinOpen(NameScrollWork *work) {
     }
 
     HuWinMesMaxSizeGet(1, size, (s32)mbdHelpWinMesTbl[win->type]);
-    if (win->unk02 == -1) {
-        win->winID = HuWinCreate(0xA0 - size[0] / 2, win->unk04, size[0], size[1], 0, 0);
+    if (win->x == -1) {
+        win->winID = HuWinCreate(0xA0 - size[0] / 2, win->y, size[0], size[1], 0, 0);
     } else {
-        win->winID = HuWinCreate(win->unk02, win->unk04, size[0], size[1], 0, 4);
+        win->winID = HuWinCreate(win->x, win->y, size[0], size[1], 0, 4);
     }
 
     if (win->mem != NULL) {
@@ -91,9 +91,9 @@ s32 MBDHelpWinCreate(s16 type, s16 x, s16 y, u16 flags) {
     win = HuMemMemoryAllocTemp(sizeof(NameHelpWinData));
     if (win != NULL) {
         win->type = type;
-        win->unk02 = x;
-        win->unk04 = y;
-        win->unk01 = flags;
+        win->x = x;
+        win->y = y;
+        win->flags = flags;
         obj = omAddObj(0x100, 0, 0, -1, sMBDHelpWinMain);
         win->obj = obj;
         obj->data = win;

@@ -63,9 +63,9 @@ extern struct {
     s32 flags;
     s32 voiceOn;
 } mstory1_StarScriptWario;
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec mstory1_CameraPos;
 extern Vec mstory1_CameraTarget;
 extern Vec mstory1_CameraUp;
@@ -705,7 +705,7 @@ void mstory1_TumbleProcWario(void) {
     HmfAnimFlagSet(mstory1_TumbleFaceAnimWario, 1, 0);
     HmfAnimBankSet(mstory1_TumbleFaceAnimWario, 0);
     mstory1_TumbleFaceLinkWario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory1_TumbleFaceAnimWario, 0, "c204n_0_DEF");
-    mstory1_TumbleMotionWario[0] = HmfAnimTbl[mstory1_TumbleMotionWario[0]].unk_00;
+    mstory1_TumbleMotionWario[0] = HmfAnimTbl[mstory1_TumbleMotionWario[0]].dataNo;
     data = DataRead(0xA0080);
     mstory1_TumbleMotionWario[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);

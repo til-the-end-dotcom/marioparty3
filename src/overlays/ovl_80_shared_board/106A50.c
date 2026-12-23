@@ -68,23 +68,23 @@ s16 PlayerBoardStatusRootPositionExtras[][2] = {
     { 0x01B0, 0x00BA }
 };
 
-s16 D_8010183C_shared_board[4][2] = {
+s16 mbStatusDispPosFfaTbl[4][2] = {
     {0x0028, 0x005C}, {0x00A8, 0x005C}, {0x0028, 0x00B8}, {0x00A8, 0x00B8}
 };
 
-s16 D_8010184C_shared_board[4][2] = {
+s16 mbStatusDispPosOneTeamTbl[4][2] = {
     {0x0028, 0x005C}, {0x00A8, 0x005C}, {0x0028, 0x00B8}, {0x00A8, 0x00B8}
 };
 
-s16 D_8010185C_shared_board[4][2] = {
+s16 mbStatusDispPos3v1Tbl[4][2] = {
     {0x00A8, 0x005C}, {0x00A8, 0x008A}, {0x00A8, 0x00B8}, {0x0028, 0x008A}
 };
 
-s16 D_8010186C_shared_board[4][2] = {
+s16 mbStatusDispPos2v2Tbl[4][2] = {
     {0x0028, 0x005C}, {0x0028, 0x00B8}, {0x00A8, 0x005C}, {0x00A8, 0x00B8}
 };
 
-s16 D_8010187C_shared_board[4][2] = {
+s16 mbStatusDispPos1v3Tbl[4][2] = {
     {0x0020, 0x008A}, {0x00B0, 0x005C}, {0x00B0, 0x008A}, {0x00B0, 0x00B8}
 };
 
@@ -150,12 +150,12 @@ s32 mbStatusCharFileTbl[] = {
 };
 
 s16 (*mbStatusDispPosTbl[])[2] = {
-    D_8010184C_shared_board,
-    D_8010187C_shared_board,
-    D_8010186C_shared_board,
-    D_8010185C_shared_board,
-    D_8010184C_shared_board,
-    D_8010183C_shared_board
+    mbStatusDispPosOneTeamTbl,
+    mbStatusDispPos1v3Tbl,
+    mbStatusDispPos2v2Tbl,
+    mbStatusDispPos3v1Tbl,
+    mbStatusDispPosOneTeamTbl,
+    mbStatusDispPosFfaTbl
 };
 
 s32 mbItemSprFileTbl[] = {
@@ -1037,12 +1037,12 @@ s32 MBStatusMgTypeGet(void) {
     }
 
     if (blueCount == 1) {
-        D_801055F8_shared_board = bluePlayers[0];
+        mbStatusMgSoloPlayerNo = bluePlayers[0];
         return 1;
     }
 
     if (blueCount == 3) {
-        D_801055F8_shared_board = redPlayers[0];
+        mbStatusMgSoloPlayerNo = redPlayers[0];
         return 1;
     }
 
@@ -1314,12 +1314,12 @@ void MBStatusDuelPlayerSet(s32 playerNo1, s32 playerNo2) {
 }
 
 // Start status box move 22, which moves the first player of the Chance Time trade.
-void func_800F5F60_shared_board(void) {
+void MBStatusTradeFirstMove(void) {
     MBStatusDispMoveSet(0x16);
 }
 
 // Start status box move 23, which moves the second player of the Chance Time trade.
-void func_800F5F7C_shared_board(void) {
+void MBStatusTradeSecondMove(void) {
     MBStatusDispMoveSet(0x17);
 }
 
@@ -1557,7 +1557,7 @@ void MBStatusItemAttrReset(s32 playerNo, s32 itemNo, u16 attr) {
 }
 
 // Set the type field of a sprite group. Used by the status box squash and grow effects.
-void func_800F6A88_shared_board(s16 sprGrp, u16 value) {
+void MBSprGrpTypeSet(s16 sprGrp, u16 value) {
     HuSprGrpData[sprGrp]->type = value;
 }
 
@@ -1596,7 +1596,7 @@ void MBStatusShrink(s32 playerNo) {
         if (playerNo == CUR_PLAYER || playerNo == i) {
             status = &mbStatusData[i];
             if (status->uiUpdatePaused == TRUE) {
-                func_800F6A88_shared_board(status->sprGrp, 2);
+                MBSprGrpTypeSet(status->sprGrp, 2);
                 HuSprPosSet(status->sprGrp, 1, mbStatusSprPosTbl[1][0], mbStatusSprPosTbl[1][1]);
                 if (GwPlayer[i].itemNo[0] != ITEM_NONE) {
                     // used for item positions when closing items screen
@@ -1680,7 +1680,7 @@ void MBStatusGrow(s32 playerNo) {
             MBStatusScaleSet(i, 1.0f, 1.0f);
             status = &mbStatusData[i];
             if (status->uiUpdatePaused == TRUE) {
-                func_800F6A88_shared_board(status->sprGrp, 0);
+                MBSprGrpTypeSet(status->sprGrp, 0);
                 x = PlayerBoardStatusRootPosition[i][0] + ITEMS_POS_OFFSET_X;
                 y = PlayerBoardStatusRootPosition[i][1] + ITEMS_POS_OFFSET_Y;
                 HuSprPosSet(status->sprGrp, 1, x, y);

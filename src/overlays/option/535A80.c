@@ -89,7 +89,7 @@ extern OptionObjSlot option_FollowObjs[2];
 typedef struct OptionFollow {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
-    /* 0x18 */ Vec unk18;
+    /* 0x18 */ Vec pos;
     /* 0x24 */ s32 model;
     /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
 } OptionFollow;             // sizeof 0x2C
@@ -517,8 +517,8 @@ void option_HallProc(void) {
     }
 }
 
-s32 func_800465E8_main(void);
-void func_800465F4_main(s32);
+s32 HuModeSelIntroShownGet(void);
+void HuModeSelIntroShownSet(s32);
 void option_HallCursorSet(s32, s32);
 s32 option_StickButtonsGet(s32);
 s32 option_HallDoorExec(s32, s32);
@@ -538,8 +538,8 @@ u32 option_HallMenuRun(void) {
     Vec *p;
 
     sel = 0;
-    if (func_800465E8_main() != 0) {
-        func_800465F4_main(1);
+    if (HuModeSelIntroShownGet() != 0) {
+        HuModeSelIntroShownSet(1);
         option_HelpWinCreate(0, 0x4E00);
         option_HelpWinMesWait(0);
         option_HelpWinMesSet(0, 0x4E02);
@@ -2746,7 +2746,7 @@ void option_FollowInit(void) {
     do {
         HuVecCopyXYZ(&option_Follow[i].unk00, 0.0f, 0.0f, 0.0f);
         HuVecCopyXYZ(&option_Follow[i].unk0C, 0.0f, 0.0f, 0.0f);
-        HuVecCopyXYZ(&option_Follow[i].unk18, 0.0f, 0.0f, 0.0f);
+        HuVecCopyXYZ(&option_Follow[i].pos, 0.0f, 0.0f, 0.0f);
         option_Follow[i].obj = NULL;
         i++;
     } while (i < 2);
@@ -2796,7 +2796,7 @@ void option_FollowStart(s32 i, s32 model) {
     }
     option_SceneModelPosGet(model, &x, &y, &z);
     HuVecCopyXYZ(&option_Follow[i].unk0C, 0.0f, 0.0f, 0.0f);
-    HuVecCopyXYZ(&option_Follow[i].unk18, x, y, z);
+    HuVecCopyXYZ(&option_Follow[i].pos, x, y, z);
     option_Follow[i].model = model;
     obj = omAddObj(6, 0, 0, -1, option_FollowUpdate);
     option_Follow[i].obj = obj;

@@ -46,9 +46,9 @@ void MgPhysicsInit(void);
 void MgFlowInit(void *);
 void dizzyDinghies_StageCreate(omObjData *obj);
 void dizzyDinghies_CameraTargetSet(void);
-extern f32 D_800CB890_main;
-extern u8 D_800CE20A_main;
-extern f32 D_800D5210_main;
+extern f32 omOutViewBack;
+extern u8 GwOvlArg;
+extern f32 omOutViewDist;
 extern f32 MgAccelDiv;
 extern s32 MgFallSpeedStart;
 extern s16 MgFlowMusicNo;
@@ -100,8 +100,8 @@ void dizzyDinghies_Init(void) {
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 20.0f, 80.0f, 8000.0f);
-    D_800D5210_main = 20000.0f;
-    D_800CB890_main = 12000.0f;
+    omOutViewDist = 20000.0f;
+    omOutViewBack = 12000.0f;
     Hu3DBGColorSet(0, 0, 64);
     HmfLightMaxSet(2);
     HmfLightDirSet(1, -98.0f, 14.0f, 66.0f);
@@ -124,7 +124,7 @@ void dizzyDinghies_Init(void) {
     MgFlowInit(dizzyDinghies_FlowData);
     MgFlowMusicNo = 50;
     MgFlowMusicTime = 72;
-    dizzyDinghies_Course = D_800CE20A_main;
+    dizzyDinghies_Course = GwOvlArg;
 }
 
 // Point the camera ahead of the boat.

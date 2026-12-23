@@ -9,7 +9,7 @@ typedef struct OpDuelPart {
     /* 0x18 */ f32 unk18;
 } OpDuelPart;
 extern u32 mbdCharNameMesTbl[];
-extern u8 D_80101960[];
+extern u8 mbdCharPartnerTbl[];
 void HuParticleFlagSet(s16, s32, s32);
 OpDuelPart *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
@@ -927,7 +927,7 @@ spin:
         HuPrcSleep(10);
         MBDMotionSet(opduel_PartnerModels[0], -1, 2);
         MBDMotionSet(opduel_PartnerModels[1], -1, 2);
-        MBDPartnerSet(0, D_80101960[GwPlayer[0].chr], choice[0] - 1);
+        MBDPartnerSet(0, mbdCharPartnerTbl[GwPlayer[0].chr], choice[0] - 1);
         MBDStatusCostMoveSet(0);
         if (choice[0] == 1) {
             MBDStatusPartnerFrontSet(0);
@@ -936,7 +936,7 @@ spin:
             MBDStatusPartnerBackSet(0);
             MBDStatusPartnerPosSet(0, 0, -28, 1);
         }
-        MBDPartnerSet(1, D_80101960[GwPlayer[1].chr], choice[1] - 1);
+        MBDPartnerSet(1, mbdCharPartnerTbl[GwPlayer[1].chr], choice[1] - 1);
         if (choice[1] == 1) {
             MBDStatusPartnerFrontSet(1);
             MBDStatusPartnerPosSet(1, 0, 28, 0);

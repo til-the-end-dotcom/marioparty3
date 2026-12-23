@@ -28,39 +28,39 @@ extern s32 mbWinComWait;
 extern s32 mbWinComWaitSetting;
 extern s16 mbPauseOptionRedrawF;
 extern s32 mbPauseMesHelpF;
-extern s16 D_8010555A_shared_board;
-extern s16 D_8010555E_shared_board;
+extern s16 mbPauseHelpWinLo;
+extern s16 mbPauseHelpWin2Lo;
 extern MBGuide* mbPauseGuide;
 extern s32 mbPauseHelpWin;
-extern s32 D_8010555C_shared_board;
+extern s32 mbPauseHelpWin2;
 extern s32 mbPauseMgExplSprTbl[];
 extern s32 mbPauseComMgSprTbl[];
 extern s32 mbPauseMesSpeedSprTbl[];
 extern s32 mbPauseWalkSpeedSprTbl[];
 extern s32 mbPauseSaveModeSprTbl[];
-extern s32 D_80101594_shared_board;
-extern s32 D_80101598_shared_board;
+extern s32 mbPauseMgEasyOffIconFile;
+extern s32 mbPauseMgEasyOnIconFile;
 extern s8 mbPausePadIconModelNoTbl[8];
 extern s8 mbPausePadIconModelTbl[8];
 extern s16 mbPausePadCursorX[4];
 extern s16 mbPausePadCursorY[4];
-extern s16 D_8010160C_shared_board[4][4];
-extern s32 D_801015A8_shared_board[];
-extern s32 D_801015C8_shared_board[];
-extern s32 D_80101520_shared_board[];
-extern s32 D_80101540_shared_board[];
-extern s32 D_8010159C_shared_board;
+extern s16 mbPausePadMoveTbl[4][4];
+extern s32 mbPausePadChrFileTbl[];
+extern s32 mbPausePadIconFileTbl[];
+extern s32 mbPauseOptionMesTbl[];
+extern s32 mbPauseOptionIconFileTbl[];
+extern s32 mbPausePadOffIconFile;
 extern s16 mbPauseQuitF;
-extern s32 D_801015A0_shared_board;
+extern s32 mbPauseQuitMes;
 extern s16 mbPauseCursorSel;
 extern u16 HuPadBtnDown[];
 extern s32 mbPauseTurnNumType;
 extern u8 mbPauseColorTbl[][3];
-extern s32 D_801014D0_shared_board[];
-extern s32 D_80101504_shared_board[];
+extern s32 mbPauseBoardPicFileTbl[];
+extern s32 mbPauseLengthPicFileTbl[];
 extern s8 omKeepSoundF;
-extern s16 D_800C9930_main;
-extern s16 D_800D10F2_main;
+extern s16 mbSubMusId;
+extern s16 HuSprReplayHookModelId;
 extern s16 D_80105554_shared_board;
 extern MBMotionShift mbUnusedSlotTbl[16];
 extern u8 mbPlayerRandWeightTbl[];
@@ -577,7 +577,7 @@ void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum) {
 }
 
 // Empty.
-void func_800EF068_shared_board(void) {
+void MBGuideStub(void) {
 }
 
 // Replace a guide's face animation with the given data. Used during guide scenes.
@@ -676,7 +676,7 @@ static MBSprSet* MBPauseTurnNumCreate(void) {
         data = DataRead(0x13008B);
         mbPauseTurnNumType = 4;
     } else {
-        data = DataRead(D_80101504_shared_board[GwSystem.current_game_length]);
+        data = DataRead(mbPauseLengthPicFileTbl[GwSystem.current_game_length]);
     }
     sprite->model[0] = HuSprResRead(data);
     HuSprResSet(sprite->spriteGroup, 0, sprite->model[0], 0);
@@ -695,7 +695,7 @@ static MBSprSet* MBPauseTurnNumCreate(void) {
     DataClose(data2);
     sMBPauseNumSprSet(sprite, 2, GwSystem.total_turns, 0xCB, 0x90);
     sMBPauseNumSprSet(sprite, 4, GwSystem.current_turn, 0xA1, 0x90);
-    data3 = DataRead(D_801014D0_shared_board[GwSystem.current_board_index]);
+    data3 = DataRead(mbPauseBoardPicFileTbl[GwSystem.current_board_index]);
     sprite->model[6] = HuSprResRead(data3);
     HuSprResSet(sprite->spriteGroup, 6, sprite->model[6], 0);
     HuSprPriSet(sprite->spriteGroup, 6, 7);
@@ -817,7 +817,7 @@ static void MBPauseMesMain(void) {
 
     if (mbPauseMesHelpF != 0) {
         mbPauseHelpWin = MBPauseHelpMesCreate(0, 0, 0x92);
-        D_8010555C_shared_board = MBPauseHelpMesCreate(2, 0x64, 0x92);
+        mbPauseHelpWin2 = MBPauseHelpMesCreate(2, 0x64, 0x92);
     }
 
     while (1) {
@@ -946,8 +946,8 @@ static Process* MBPauseMesCreate(s32* mesList, s32 helpF, s16 winId) {
 // Close the help windows, if any, and end the message process when the options page is left.
 static void sMBPauseMesKill(Process* proc) {
     if (mbPauseMesHelpF != 0) {
-        HuWinKill(D_8010555A_shared_board);
-        HuWinKill(D_8010555E_shared_board);
+        HuWinKill(mbPauseHelpWinLo);
+        HuWinKill(mbPauseHelpWin2Lo);
     }
     omDelPrcObj(proc);
 }
@@ -1008,9 +1008,9 @@ static void sMBPauseOptionSprSet(MBSprSet *icons, s32 optionNo) {
         break;
     case 3:
         if (_CheckFlag(0x20) != 0) {
-            dataNum = D_80101598_shared_board;
+            dataNum = mbPauseMgEasyOnIconFile;
         } else {
-            dataNum = D_80101594_shared_board;
+            dataNum = mbPauseMgEasyOffIconFile;
         }
         break;
     default:
@@ -1066,9 +1066,9 @@ static s32 MBPauseOptionExec(s32 padNo) {
             switch (i) {
             case 0:
                 if ((sMBPauseWinStatGet()) != 0) {
-                    dataNum = D_8010159C_shared_board;
+                    dataNum = mbPausePadOffIconFile;
                 } else {
-                    dataNum = D_80101540_shared_board[0];
+                    dataNum = mbPauseOptionIconFileTbl[0];
                 }
                 break;
             case 1:
@@ -1088,13 +1088,13 @@ static s32 MBPauseOptionExec(s32 padNo) {
                 break;
             case 3:
                 if (_CheckFlag(0x20) != 0) {
-                    dataNum = D_80101598_shared_board;
+                    dataNum = mbPauseMgEasyOnIconFile;
                 } else {
-                    dataNum = D_80101594_shared_board;
+                    dataNum = mbPauseMgEasyOffIconFile;
                 }
                 break;
             default:
-                dataNum = D_80101540_shared_board[i];
+                dataNum = mbPauseOptionIconFileTbl[i];
                 break;
             }
     
@@ -1133,7 +1133,7 @@ static s32 MBPauseOptionExec(s32 padNo) {
                             ((mbPauseCursorSel % 4) * 64) + 0x2A,
                             ((mbPauseCursorSel / 4) * 60) + 0x20);
     
-        mesProc = MBPauseMesCreate(D_80101520_shared_board, 1, -1);
+        mesProc = MBPauseMesCreate(mbPauseOptionMesTbl, 1, -1);
     
     restart:
         while (1) {
@@ -1291,7 +1291,7 @@ static s32 MBPauseQuitWinExec(s32 padNo) {
         HuPrcVSleep();
     }
     
-    mesProc = MBPauseMesCreate(&D_801015A0_shared_board, 0, winId);
+    mesProc = MBPauseMesCreate(&mbPauseQuitMes, 0, winId);
     HuWinPadMaskSet(winId, 1 << padNo);
     choice = HuWinChoiceWait(winId, 0, 0);
     if (choice == 1) {
@@ -1478,7 +1478,7 @@ static s32 MBPausePadCfgExec(s32 padNo) {
 
     chr = MBSprSetCreate(4, 0);
     for (i = 0; i < 4; i++) {
-        data = DataRead(D_801015A8_shared_board[MBPlayerGet(i)->chr]);
+        data = DataRead(mbPausePadChrFileTbl[MBPlayerGet(i)->chr]);
         chr->model[i] = HuSprResRead(data);
         HuSprResSet(chr->spriteGroup, i, chr->model[i], 0);
         HuSprPriSet(chr->spriteGroup, i, 7);
@@ -1491,7 +1491,7 @@ static s32 MBPausePadCfgExec(s32 padNo) {
 
     icon = MBSprSetCreate(9, 0);
     for (i = 0; i < 9; i++) {
-        data = DataRead(D_801015C8_shared_board[i]);
+        data = DataRead(mbPausePadIconFileTbl[i]);
         icon->model[i] = HuSprResRead(data);
         DataClose(data);
     }
@@ -1567,7 +1567,7 @@ static s32 MBPausePadCfgExec(s32 padNo) {
         if (ContBtnDown[padNo] & 0x100) dir = 3;
 
         if (dir != -1) {
-            sel += D_8010160C_shared_board[sel][dir];
+            sel += mbPausePadMoveTbl[sel][dir];
             sMBPausePadCursorPosSet(cursor, sel);
             HuAudFXPlay(1);
         } else if (HuPadBtnDown[padNo] & 0x8000) {
@@ -1743,14 +1743,14 @@ void MBPauseCreate(s32 padNo) {
         }        
     }
 
-    if (D_800C9930_main != -1) {
-        HuSndMusVolSet(D_800C9930_main, 0x60);
+    if (mbSubMusId != -1) {
+        HuSndMusVolSet(mbSubMusId, 0x60);
     } else {
         HuAudSeqVolSet(0x60);
     }
     
-    Hu3DModelLayerSet(D_800D10F2_main, 2);
-    Hu3DModelCameraSet(D_800D10F2_main, 1);
+    Hu3DModelLayerSet(HuSprReplayHookModelId, 2);
+    Hu3DModelCameraSet(HuSprReplayHookModelId, 1);
     mbPauseGuide = 0;
     D_80105554_shared_board = 0;
     mbPauseQuitF = 0;
@@ -1760,9 +1760,9 @@ void MBPauseCreate(s32 padNo) {
     omPrcSetStatBit(proc, 0x80);
     HuPrcChildLink(parent, proc);
     HuPrcChildWait();
-    Hu3DModelLayerSet(D_800D10F2_main, 6);
-    if (D_800C9930_main != -1) {
-        HuSndMusVolSet(D_800C9930_main, 0x7F);
+    Hu3DModelLayerSet(HuSprReplayHookModelId, 6);
+    if (mbSubMusId != -1) {
+        HuSndMusVolSet(mbSubMusId, 0x7F);
     } else {
         HuAudSeqVolSet(0x7F);
     }
@@ -1772,9 +1772,9 @@ void MBPauseCreate(s32 padNo) {
     if (mbPauseQuitF != 0) {
         omKeepSoundF = 0;
         HuAudSeqFadeOut(0x5A);
-        if (D_800C9930_main != -1) {
-            HuSndMusFadeOut(D_800C9930_main, 0x5A);
-            D_800C9930_main = -1;
+        if (mbSubMusId != -1) {
+            HuSndMusFadeOut(mbSubMusId, 0x5A);
+            mbSubMusId = -1;
             HuAudSeqStop();
         }
         WipeCreateOut(0, 0x10);

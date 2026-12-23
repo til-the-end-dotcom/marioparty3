@@ -23,7 +23,6 @@ void HuSndSeStop(s16);
 
 extern u8 SLCommonBuf;
 extern HuAudSettings HuAudConfig;
-extern s32 D_800D52C0_main;
 extern s16 HuAudSubSeqId;
 void HuSndMusMasterVolSet(s8);
 extern u16 HuAudStat;
@@ -53,11 +52,11 @@ typedef struct {
 } AudFadeObj;
 
 extern AudFadeObj *HuAudFadeObj;
-extern s8 D_800D6A4C_main[];
-extern s8 D_800D123C_main[];
+extern s8 omPadStkX[];
+extern s8 omPadStkY[];
 extern s16 omPadBtn[];
 extern s16 omPadBtnDown[];
-extern s16 D_800CB9A4_main[];
+extern s16 omPadBtnRep[];
 extern s8 HuPadStkX[];
 extern s8 HuPadStkY[];
 extern s16 HuPadBtn[];
@@ -453,11 +452,11 @@ void HuPadStateCopy(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800D6A4C_main[i] = HuPadStkX[i];
-        D_800D123C_main[i] = HuPadStkY[i];
+        omPadStkX[i] = HuPadStkX[i];
+        omPadStkY[i] = HuPadStkY[i];
         omPadBtn[i] = HuPadBtn[i];
         omPadBtnDown[i] = HuPadBtnDown[i];
-        D_800CB9A4_main[i] = HuPadBtnRep[i];
+        omPadBtnRep[i] = HuPadBtnRep[i];
     }
 }
 
@@ -469,7 +468,7 @@ void omVibrate(s16 player, s16 duration, s16 off, s16 on) {
 }
 
 // Always returns 0.
-s32 func_8004B2C0_main() {
+s32 HuAudStopCheckStub() {
     return 0;
 }
 

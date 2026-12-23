@@ -1,16 +1,16 @@
 #include "common.h"
 
-extern u32 D_800A3FD0_main;
-extern u32 D_800A3FD4_main;
+extern u32 msp_stat;
+extern u32 msp_wport;
 extern s32 __mspPutCnt;
 
 static inline void msp_waitwrite(char c) {
     u32 data;
 
     while (TRUE) {
-        osPiReadIo(D_800A3FD0_main, &data);
+        osPiReadIo(msp_stat, &data);
         if (data & 4) {
-            osPiWriteIo(D_800A3FD4_main, c);
+            osPiWriteIo(msp_wport, c);
             break;
         }
     }
@@ -58,13 +58,13 @@ void *msp_proutSyncPrintf(void *arg, const char *str, int count) {
     return (void *)1;
 }
 
-extern s32 D_800CB9A0_main;
-extern u32 D_8007FB20_main[];
+extern s32 __kmc_pt_mode;
+extern u32 __ptExceptionPreamble[];
 extern void *__printfunc;
 void *msp_proutSyncPrintf(void *arg, const char *str, int count);
 
 void __osInitialize_msp(void) {
-    if (!D_800CB9A0_main) {
+    if (!__kmc_pt_mode) {
         void (*fnc)(u32, u32);
         u32 *src;
         u32 *dst;
@@ -80,7 +80,7 @@ void __osInitialize_msp(void) {
         if (*mon != 0x4B4D4300) {
             return;
         }
-        vs = D_8007FB20_main;
+        vs = __ptExceptionPreamble;
         vd = (u32 *)0x80000180;
         *vd++ = *vs++;
         *vd++ = *vs++;
@@ -92,7 +92,7 @@ void __osInitialize_msp(void) {
         *vd = *vs;
         osWritebackDCache((void *)0x80000180, 0x24);
         osInvalICache((void *)0x80000180, 0x24);
-        D_800CB9A0_main = 1;
+        __kmc_pt_mode = 1;
         if (!(*stat & 0x10)) {
             monadr = *(u32 *)0xBFF00004;
             if (monadr != (u32)mon) {

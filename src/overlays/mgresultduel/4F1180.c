@@ -393,8 +393,8 @@ void mgResultDuel_UpdateCoins(omObjData *obj) {
         for (i = 0; i < 20; i++) {
             if (mgResultDuel_Coins[i].active != 1 && mgResultDuel_CoinFrame % mgResultDuel_CoinInterval == 0) {
                 spr = &HmfSprData[mgResultDuel_Coins[i].spr];
-                bank = &HuAnimDataTbl[spr->unk2];
-                anim = &bank->anims[spr->unk6];
+                bank = &HuAnimDataTbl[spr->dataNo];
+                anim = &bank->anims[spr->bank];
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 if (mgResultDuel_CoinTotal >= 20) {
                     launchMax = (rand8() & 1) + 1;
@@ -407,8 +407,8 @@ void mgResultDuel_UpdateCoins(omObjData *obj) {
                 mgResultDuel_Coins[i].offsetZ = rand8() % 40 - 20;
                 mgResultDuel_Coins[i].active = 1;
                 mgResultDuel_Coins[i].timer = 0;
-                spr->unk4 = rand8() % anim->count;
-                spr->unk8 = 0;
+                spr->frame = rand8() % anim->count;
+                spr->time = 0;
                 if (++mgResultDuel_CoinsLaunched >= mgResultDuel_CoinLaunchNum || ++madeNum >= launchMax) {
                     break;
                 }
@@ -531,7 +531,7 @@ void mgResultDuel_HostProc(void) {
     HmfAnimFlagSet(mgResultDuel_HostMotion0Low, 1, 0);
     HmfAnimBankSet(mgResultDuel_HostMotion0Low, 0);
     mgResultDuel_HostAnimSlot = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mgResultDuel_HostMotion0Low, 0, "c204n_0_DEF");
-    mgResultDuel_HostMotions[0] = HmfAnimTbl[mgResultDuel_HostMotions[0]].unk_00;
+    mgResultDuel_HostMotions[0] = HmfAnimTbl[mgResultDuel_HostMotions[0]].dataNo;
     data = DataRead(0xA0081);
     mgResultDuel_HostMotions[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
@@ -661,11 +661,11 @@ void mgResultDuel_SetModelMotion(s16 model, s16 link, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[link];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }

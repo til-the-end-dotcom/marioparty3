@@ -390,7 +390,7 @@ void opBoard_ExecTurnOrder(void) {
     MBDiceValInit();
     for (i = 0; i < 4; i++) {
         if (i != 0) {
-            D_80100D90_shared_board = 0;
+            mbDiceBlockSeF = 0;
         }
         MBDiceBlockCreate(i);
         MBDiceNumberSprCreate(i);
@@ -971,7 +971,7 @@ void opBoard_InitBoard(void) {
 void opBoard_CloseBoard(void) {
     MBSprSetCloseAll();
     MBMotionEndShiftClose();
-    func_800F27C4_shared_board();
+    MBPlayerModelClose();
     MBModelClose();
 }
 

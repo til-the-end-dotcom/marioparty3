@@ -43,14 +43,14 @@ s16 PauseInfoWindowCreate(s16, s16);
 omObjData *CharVoicePlayEx(u32, s16, s16, s16);
 void HuAuraProc(void);
 
-extern u8 D_800A1590_main[];
-extern s16 D_800A159C_main[];
-extern u8 *D_800A1610_main[];
-extern u8 D_800A1630_main[];
+extern u8 CharVoiceLineTbl[];
+extern s16 CharVoiceSoundTbl[];
+extern u8 *CharVoiceDelayTbl[];
+extern u8 CharVoiceChrTbl[];
 extern u8 HuAuraColorTbl[][4];
 extern s16 pauseInfoWinId[3];
 extern s16 pauseInfoBodyWinId;
-extern CharVoicePending D_800B2350_main[];
+extern CharVoicePending CharVoicePendingTbl[];
 extern omObjData *CharVoiceObj;
 extern f32 HuAuraScaleR;
 extern f32 HuAuraScaleG;
@@ -231,7 +231,7 @@ s32 CharVoiceLineFind(s32 code) {
     u32 i;
 
     for (i = 0; i < 9; i++) {
-        if ((code & 0xFF) == D_800A1590_main[i]) {
+        if ((code & 0xFF) == CharVoiceLineTbl[i]) {
             break;
         }
     }
@@ -247,7 +247,7 @@ void CharVoiceInit(void) {
 
     CharVoiceObj = NULL;
     for (i = 0; i < 8; i++) {
-        D_800B2350_main[i].soundId = -1;
+        CharVoicePendingTbl[i].soundId = -1;
     }
 }
 
@@ -266,7 +266,7 @@ s16 CharVoiceDecode(u32 code, CharVoicePending *out) {
     }
     chr = (code >> 16) & 0xFF;
     for (i = 0; i < 8; i++) {
-        if (chr == D_800A1630_main[i]) {
+        if (chr == CharVoiceChrTbl[i]) {
             break;
         }
     }
@@ -274,8 +274,8 @@ s16 CharVoiceDecode(u32 code, CharVoicePending *out) {
         return -1;
     }
     chr = i;
-    soundId = D_800A159C_main[line];
-    delay = D_800A1610_main[chr][line];
+    soundId = CharVoiceSoundTbl[line];
+    delay = CharVoiceDelayTbl[chr][line];
     i = delay;
     if (i == 0xFF) {
         delay = -1;
@@ -301,19 +301,19 @@ void CharVoiceUpdate(omObjData *obj) {
     s32 soundNo;
 
     for (i = 0; i < 8; i++) {
-        if (D_800B2350_main[i].soundId < 0) {
+        if (CharVoicePendingTbl[i].soundId < 0) {
             continue;
         }
-        if (D_800B2350_main[i].delay != 0) {
-            D_800B2350_main[i].delay--;
+        if (CharVoicePendingTbl[i].delay != 0) {
+            CharVoicePendingTbl[i].delay--;
             continue;
         }
-        channel = D_800B2350_main[i].channel;
+        channel = CharVoicePendingTbl[i].channel;
         if (channel < 4) {
-            soundNo = D_800B2350_main[i].soundId + D_800B2350_main[i].chr + 1;
+            soundNo = CharVoicePendingTbl[i].soundId + CharVoicePendingTbl[i].chr + 1;
             voice = HuAudFXPlayPlayerChecked(soundNo, (s8)channel);
         } else {
-            soundNo = D_800B2350_main[i].soundId + D_800B2350_main[i].chr + 1;
+            soundNo = CharVoicePendingTbl[i].soundId + CharVoicePendingTbl[i].chr + 1;
             voice = HuAudFXPlayPlayer(soundNo, obj->work[0]);
             obj->work[0]++;
             if (obj->work[0] >= 4) {
@@ -321,14 +321,14 @@ void CharVoiceUpdate(omObjData *obj) {
             }
         }
         if (voice >= 0) {
-            if (D_800B2350_main[i].pan >= 0) {
-                HuAudFXPanSet(voice, D_800B2350_main[i].pan);
+            if (CharVoicePendingTbl[i].pan >= 0) {
+                HuAudFXPanSet(voice, CharVoicePendingTbl[i].pan);
             }
-            if (D_800B2350_main[i].vol >= 0) {
-                HuAudFXVolSet(voice, D_800B2350_main[i].vol);
+            if (CharVoicePendingTbl[i].vol >= 0) {
+                HuAudFXVolSet(voice, CharVoicePendingTbl[i].vol);
             }
         }
-        D_800B2350_main[i].soundId = -1;
+        CharVoicePendingTbl[i].soundId = -1;
     }
 }
 
@@ -356,12 +356,12 @@ omObjData *CharVoicePlayEx(u32 code, s16 pan, s16 vol, s16 channel) {
     if (CharVoiceDecode(code, &line) >= 0) {
         u8 chr = line.chr;
 
-        D_800B2350_main[chr].soundId = line.soundId;
-        D_800B2350_main[chr].pan = pan;
-        D_800B2350_main[chr].vol = vol;
-        D_800B2350_main[chr].channel = channel;
-        D_800B2350_main[chr].chr = line.chr;
-        D_800B2350_main[chr].delay = line.delay;
+        CharVoicePendingTbl[chr].soundId = line.soundId;
+        CharVoicePendingTbl[chr].pan = pan;
+        CharVoicePendingTbl[chr].vol = vol;
+        CharVoicePendingTbl[chr].channel = channel;
+        CharVoicePendingTbl[chr].chr = line.chr;
+        CharVoicePendingTbl[chr].delay = line.delay;
         if (CharVoiceObj == NULL) {
             CharVoiceObj = omAddObj(32000, 0, 0, -1, CharVoiceUpdate);
             CharVoiceObj->work[0] = 0;
@@ -458,5 +458,5 @@ void HuAuraColorScaleSet(s32 unused, f32 r, f32 g, f32 b) {
     HuAuraScaleB = b;
 }
 
-const char D_800A7A28_main[] = "CAME";
-const char D_800A7A30_main[] = "STAT";
+const char HuProfStrCame[] = "CAME";
+const char HuProfStrStat[] = "STAT";

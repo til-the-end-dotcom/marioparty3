@@ -57,7 +57,7 @@ void pictureImperfect_OverlayMain(void) {
     MgFloorObjNum = 0;
     func_800E1804_minigame();
     pictureImperfect_InitCameras();
-    pictureImperfect_Level = 2 - D_800CE20A_main;
+    pictureImperfect_Level = 2 - GwOvlArg;
     pictureImperfect_LoadSprites();
     pictureImperfect_InitFlowData(&pictureImperfect_FlowData);
     MgFlowInit((MgFlowData *)&pictureImperfect_FlowData);

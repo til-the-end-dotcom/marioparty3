@@ -66,11 +66,11 @@ extern s16 mgmode_ExitType;
 extern s16 mgmode_DepthClearF;
 extern Gfx mgmode_DepthClearDl[];
 
-extern s16 D_800CB890_main[];
-extern u8 D_800CB8B1_main[];
+extern s16 omOutViewBack[];
+extern u8 mgPlayerTeamTbl[];
 extern s16 mbBattleCoinNum;
 extern u16 pauseInfoProc[];
-extern s8 D_800CE20A_main;
+extern s8 GwOvlArg;
 extern s16 HuSprHookModelId;
 extern s16 D_800D1FE0_main;
 extern f32 mgmode_CameraFov;
@@ -157,7 +157,7 @@ void mgmode_SceneSetup(void) {
         }
     } else if (omovlevtno == 3 || omovlevtno == 5) {
         omAddPrcObj(mgmode_SeriesSetup, 0x3FF6, 0x2000, 0);
-        if (omovlevtno == 5 && D_800D1FE0_main + D_800CB890_main[2] * GwPlayer[0].bonusCoin >= 1000) {
+        if (omovlevtno == 5 && D_800D1FE0_main + omOutViewBack[2] * GwPlayer[0].bonusCoin >= 1000) {
             HuAudSeqPlay(0x46);
         } else {
             HuAudSeqPlay(0x4D);
@@ -180,7 +180,7 @@ void mgmode_SceneSetup(void) {
     mgmode_SeriesPlayerNo = 0;
     _ClearFlag(0xD);
     _SetFlag(0x1C);
-    D_800CE20A_main = 0;
+    GwOvlArg = 0;
     m = &HmfModelData[HuSprHookModelId];
     m->layer = (m->layer & 0xF9) | 3;
     Hu3DModelCameraSet(HuSprHookModelId, 1);
@@ -199,7 +199,7 @@ void mgmode_SceneSetup(void) {
     mgmode_DepthClearF = 0;
     Hu3DModelCameraSet(Hu3DHookFuncCreate(0, (void *)mgmode_DepthClear, 0), 2);
     for (i = 0; i < 4; i++) {
-        D_800CB8B1_main[i] = 0;
+        mgPlayerTeamTbl[i] = 0;
     }
     mbBattleCoinNum = 0;
     for (i = 0; i < 4; i++) {
@@ -1085,7 +1085,7 @@ void mgmode_TypeSelect(s16 sel) {
 extern s16 mgmode_ModeTypeTbl[][2];
 extern s16 mgmode_GameScreenPos[][2];
 extern u16 mgmode_GameMesTbl[];
-extern u16 D_800A6D46_main[];
+extern u16 minigameInfoTblFlags[];
 extern s32 HuSprGfxBufSize;
 void espAttrSet(u16, u16);
 void mgmode_GameCursorMove(s16, s16);
@@ -1156,12 +1156,12 @@ void mgmode_GameSelect(s16 mode) {
     HuWinPortraitOpen(win);
     if (MGS_VALID(mgmode_MonitorFaceTbl[kind][sel])) {
         espDispOn(spr);
-        if (D_800A6D46_main[mgmode_MonitorFaceTbl[kind][sel] * 10] >> 15) {
+        if (minigameInfoTblFlags[mgmode_MonitorFaceTbl[kind][sel] * 10] >> 15) {
             espDispOn(esp);
         } else {
             espDispOff(esp);
         }
-        mgmode_PictureLoad(D_800A6D46_main[mgmode_MonitorFaceTbl[kind][sel] * 10] & 0x7FF);
+        mgmode_PictureLoad(minigameInfoTblFlags[mgmode_MonitorFaceTbl[kind][sel] * 10] & 0x7FF);
     } else {
         espDispOff(spr);
     }
@@ -1181,12 +1181,12 @@ void mgmode_GameSelect(s16 mode) {
                 if (MGS_VALID(mgmode_MonitorFaceTbl[kind][sel])) {
                     mgmode_GameCursorPlace(mode, sel);
                     espDispOn(spr);
-                    if (D_800A6D46_main[mgmode_MonitorFaceTbl[kind][sel] * 10] >> 15) {
+                    if (minigameInfoTblFlags[mgmode_MonitorFaceTbl[kind][sel] * 10] >> 15) {
                         espDispOn(esp);
                     } else {
                         espDispOff(esp);
                     }
-                    mgmode_PictureLoad(D_800A6D46_main[mgmode_MonitorFaceTbl[kind][sel] * 10] & 0x7FF);
+                    mgmode_PictureLoad(minigameInfoTblFlags[mgmode_MonitorFaceTbl[kind][sel] * 10] & 0x7FF);
                     HuWinInsertMesSet(win, mgmode_MonitorFaceTbl[kind][sel] + 0x4700, 0);
                     HuWinMesSet(win, mgmode_GameMesTbl[mgmode_MonitorFaceTbl[kind][sel]], -1, -1);
                 } else {
@@ -1415,11 +1415,11 @@ s16 mgmode_TeamMenuRun(s16 type) {
             HuAudFXPlay(2);
             if (type == 2) {
                 for (i = 0; i < 4; i++) {
-                    GwPlayer[mgmode_PlayerIconOrder[i]].group = D_800CB8B1_main[mgmode_PlayerIconOrder[i]] = (i != 0);
+                    GwPlayer[mgmode_PlayerIconOrder[i]].group = mgPlayerTeamTbl[mgmode_PlayerIconOrder[i]] = (i != 0);
                 }
             } else {
                 for (i = 0; i < 4; i++) {
-                    GwPlayer[mgmode_PlayerIconOrder[i]].group = D_800CB8B1_main[mgmode_PlayerIconOrder[i]] = (i >= 2);
+                    GwPlayer[mgmode_PlayerIconOrder[i]].group = mgPlayerTeamTbl[mgmode_PlayerIconOrder[i]] = (i >= 2);
                 }
             }
             break;

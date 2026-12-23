@@ -1908,7 +1908,7 @@ void m254_ExecEntrance(FuncContext *ctx) {
     }
 }
 
-extern Vec D_800D6AE4_main[];
+extern Vec CRotMY[];
 void HuAudFXFadeOutAll(s16);
 void m254_ExecJumpOff(FuncContext *ctx);
 
@@ -1928,7 +1928,7 @@ void m254_ExecWinnerFinish(FuncContext *ctx) {
             ctx->work.s8[2] = 0;
             ctx->work.s16[0] = 1;
             ctx->work.f32[3] = obj->rot.y;
-            player->targetRotY = D_800D6AE4_main[id].x + 90.0f;
+            player->targetRotY = CRotMY[id].x + 90.0f;
             if (ctx->work.f32[3] > 360.0f) {
                 ctx->work.f32[3] -= 360.0f;
             }
@@ -1984,7 +1984,7 @@ void m254_ExecWinnerFinish(FuncContext *ctx) {
     }
 }
 
-extern Vec D_800D6AE4_main[];
+extern Vec CRotMY[];
 s16 CharFXPlay(s16 seId, u8 charNo);
 void m254_ExecCameraToWinner(FuncContext *ctx);
 
@@ -2000,7 +2000,7 @@ void m254_ExecJumpOff(FuncContext *ctx) {
         ctx->work.f32[0] = pose.pos.x;
         ctx->work.f32[1] = pose.pos.y;
         ctx->work.f32[2] = pose.pos.z;
-        ctx->work.f32[3] = D_800D6AE4_main[obj->work[0]].x;
+        ctx->work.f32[3] = CRotMY[obj->work[0]].x;
         if (ctx->work.f32[3] <= -360.0f) {
             ctx->work.f32[3] += 360.0f;
         }

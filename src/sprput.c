@@ -116,10 +116,10 @@ s32 HuSprQuadOnScreen(f32 *quad) {
 
 extern s32 HuSprTlutTmem;
 extern s32 HuSprOtherModeShiftTbl[4];
-extern s32 D_800A1EC4_main[];
-extern s32 D_800A1ED0_main[4];
-extern s16 D_800A1EE0_main[];
-extern s16 D_800A2018_main[];
+extern s32 HuSprAlphaCmpTbl[];
+extern s32 HuSprWidthShiftTbl[4];
+extern s16 HuSprTmemLineTbl[];
+extern s16 HuSprTmemLineExactTbl[];
 extern s32 HuSprTexFmt;
 extern s32 HuSprTexSiz;
 extern s32 HuSprTexLoadType;
@@ -127,7 +127,7 @@ extern s32 HuSprTexDsDx;
 extern s32 HuSprStripNum;
 extern s32 HuSprLineNum;
 extern s32 HuSprStripRemain;
-extern s32 D_800BD850_main;
+extern s32 HuSprTriModeF;
 extern Gfx *HuSprDispListBuf;
 extern u8 Hu3DBufNo;
 extern Vtx *HuSprVtxBufPtr;
@@ -267,8 +267,8 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
     HuSprStripNum = cel->height / HuSprLineNum;
     HuSprStripRemain = cel->height - HuSprStripNum * HuSprLineNum;
     if (cel->width % (16 >> HuSprTexSiz) == 0 && ((cel->width * HuSprLineNum) << HuSprTexSiz) <= 0x1000) {
-        idx = cel->width >> D_800A1ED0_main[HuSprTexSiz];
-        if (D_800A1EE0_main[idx] >= HuSprLineNum || HuSprLineNum == D_800A2018_main[idx]) {
+        idx = cel->width >> HuSprWidthShiftTbl[HuSprTexSiz];
+        if (HuSprTmemLineTbl[idx] >= HuSprLineNum || HuSprLineNum == HuSprTmemLineExactTbl[idx]) {
             HuSprTexLoadType++;
         }
     }
@@ -279,7 +279,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
                     ((((u32)sprite->drawAttr >> 4) ^ 3) & 3) << HuSprOtherModeShiftTbl[1]);
     gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, HuSprOtherModeShiftTbl[2], 2,
                     (((u32)sprite->drawAttr >> 6) & 3) << HuSprOtherModeShiftTbl[2]);
-    gSPSetOtherMode(gfx++, G_SETOTHERMODE_L, HuSprOtherModeShiftTbl[3], 2, D_800A1EC4_main[((u32)sprite->drawAttr >> 22) & 3]);
+    gSPSetOtherMode(gfx++, G_SETOTHERMODE_L, HuSprOtherModeShiftTbl[3], 2, HuSprAlphaCmpTbl[((u32)sprite->drawAttr >> 22) & 3]);
     if (((u32)sprite->drawAttr >> 6) & 2) {
         gDPSetRenderMode(gfx++, 0, 0);
         gDPSetCombine(gfx++, 0xFFFFFF, 0xFFFCF279);
@@ -343,9 +343,9 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
         gDPSetPrimColor(gfx++, 0, 0, sprite->color[0], sprite->color[1], sprite->color[2], sprite->alpha);
         HuSprTexDsDx = 1;
     }
-    D_800BD850_main = ((u32)sprite->drawAttr >> 30) & 1;
+    HuSprTriModeF = ((u32)sprite->drawAttr >> 30) & 1;
     gSPSegment(gfx++, 2, osVirtualToPhysical(cel->pixels));
-    if (D_800BD850_main != 0) {
+    if (HuSprTriModeF != 0) {
         if (sprite->drawAttr & 0x10000) {
             ox = (sprite->rectX0 - sprite->rectX1) * cel->centerX / cel->width;
             oy = (sprite->rectY1 - sprite->rectY0) * cel->centerY / cel->height;
@@ -365,7 +365,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
     }
     if (sprite->drawAttr & 0x8000000) {
         if (sprite->drawAttr & 0x10000000) {
-            if (D_800BD850_main != 0) {
+            if (HuSprTriModeF != 0) {
                 dl = HuSprDispTiled(HuSprDispListBuf, sprite, sprite->unk_134[sprite->unk_120],
                                         &sprite->unk_140[Hu3DBufNo], unused);
             } else {
@@ -382,7 +382,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
             sprite->drawAttr &= ~0x10000000;
         }
         gSPDisplayList(gfx++, sprite->unk_124);
-    } else if (D_800BD850_main != 0) {
+    } else if (HuSprTriModeF != 0) {
         vtx = HuSprVtxBufPtr;
         gfx = HuSprDispTiled(gfx, sprite, vtx, &sprite->unk_140[Hu3DBufNo], unused);
         if (!(sprite->drawAttr & 0x2000)) {
@@ -460,7 +460,7 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
     } else {
         HuSprStripLoopNum = HuSprStripNum;
     }
-    if (D_800BD850_main != 0) {
+    if (HuSprTriModeF != 0) {
         vtxBase = vtx;
         dirS = 0;
         if (sprite->drawAttr & 1) {
@@ -592,7 +592,7 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         rest -= HuSprLineNum;
         HuSprTexLoad(&gfx, sprite, h, 0, i * HuSprLineNum, cel->width - 1, i * HuSprLineNum + h - 1, cms,
                            cmt, masks, maskt);
-        if (D_800BD850_main != 0) {
+        if (HuSprTriModeF != 0) {
             gSPVertex(gfx++, &vtxBase[i * 2], 4, 0);
             gSP2Triangles(gfx++, 0, 2, 3, 0, 0, 3, 1, 0);
         } else {

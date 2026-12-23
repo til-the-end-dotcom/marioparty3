@@ -8,9 +8,9 @@
 // The computer player's decision trees.
 
 extern s32 (*mbComItemDecideHook)(void);
-extern s32 D_80102BC0_shared_board;
-extern s16 D_80102BC2_shared_board;
-extern s16 D_80100D50_shared_board[];
+extern s32 mbComTargetPlayerNo;
+extern s16 mbComTargetPlayerNoLo;
+extern s16 MBComTreeFlagTbl[];
 
 // Walk a table of decision nodes and return the answer (0 or 1). Each node has a
 // condition type (coins, items, position, turns left, a callback and so on). When it
@@ -54,7 +54,7 @@ s16 MBComTreeExec(DecisionTreeNonLeafNode *tree) {
                             }
                         }
                     }
-                    if (!GWBoardFlagCheck(D_80100D50_shared_board[i])) {
+                    if (!GWBoardFlagCheck(MBComTreeFlagTbl[i])) {
                         break;
                     }
                 }
@@ -206,7 +206,7 @@ s16 MBComTreeExec(DecisionTreeNonLeafNode *tree) {
                 clink = node->node_data1.data_u8[1];
                 cidxMin = node->node_data1.data_u8[2];
                 cidxMax = node->node_data1.data_u8[3];
-                player = MBPlayerGet(D_80102BC2_shared_board);
+                player = MBPlayerGet(mbComTargetPlayerNoLo);
                 if (player->clink != clink) {
                     continue;
                 }
@@ -273,5 +273,5 @@ s32 MBComItemDecide(void) {
 
 // Set the player that tree condition 15 looks at.
 void MBComTargetPlayerSet(s32 playerNo) {
-    D_80102BC0_shared_board = playerNo;
+    mbComTargetPlayerNo = playerNo;
 }

@@ -8,31 +8,31 @@
 // TODO: properly split data/rodata in F5E80.c and F9DE0.c
 
 extern u16 mbKSuitMotTbl[24];
-extern u32 D_801011A0_shared_board;
-extern char *D_801011C0_shared_board[];
-extern u32 D_801011E0_shared_board;
-extern omObjData *D_80101200_shared_board;
+extern u32 mbKSuitMotionTbl;
+extern char *mbKSuitHeadObjTbl[];
+extern u32 mbKSuitAltMotionTbl;
+extern omObjData *mbKSuitObj;
 extern s16 mbKSuitMasuNo;
 extern Object *D_80105710_shared_board;
 
-const char D_801021F0_shared_board[] = " 1 VS 1 GAME";
-const char D_80102200_shared_board[] = " BATTLE GAME";
-const char D_80102210_shared_board[] = " ITEM   GAME";
-const char D_80102220_shared_board[] = " 2 VS 2 GAME";
-const char D_80102230_shared_board[] = " 1 VS 3 GAME";
-const char D_80102240_shared_board[] = "4=PLAYER GAME";
+const char mbTelopMgTypeDuelStr[] = " 1 VS 1 GAME";
+const char mbTelopMgTypeBattleStr[] = " BATTLE GAME";
+const char mbTelopMgTypeItemStr[] = " ITEM   GAME";
+const char mbTelopMgType2vs2Str[] = " 2 VS 2 GAME";
+const char mbTelopMgType1vs3Str[] = " 1 VS 3 GAME";
+const char mbTelopMgType4PStr[] = "4=PLAYER GAME";
 
 const u32 mbTelopLast5FrameTbl[] = { 258, 0x03030303, 0x03040000 };
 const u32 mbTelopPlayerFileTbl[] = { 0x00EE00EF, 0x00F000F1, 0x00F200F3, 0x00F400F5 };
 
-const char D_8010226C_shared_board[] = "c005_000-bmerge1";
-const char D_80102280_shared_board[] = "Luigi1-atama_1";
-const char D_80102290_shared_board[] = "c003_000-head_1";
-const char D_801022A0_shared_board[] = "C002_000b-bmerge10_1";
-const char D_801022B8_shared_board[] = "c001_000-atama_2";
-const char D_801022CC_shared_board[] = "atama_2";
+const char mbKSuitHeadDkStr[] = "c005_000-bmerge1";
+const char mbKSuitHeadWarioStr[] = "Luigi1-atama_1";
+const char mbKSuitHeadYoshiStr[] = "c003_000-head_1";
+const char mbKSuitHeadPeachDaisyStr[] = "C002_000b-bmerge10_1";
+const char mbKSuitHeadLuigiWaluigiStr[] = "c001_000-atama_2";
+const char mbKSuitHeadMarioStr[] = "atama_2";
 
-extern const char D_801022CC_shared_board[];
+extern const char mbKSuitHeadMarioStr[];
 
 // Defined after the INCLUDE_RODATA lines so gcc switches back to .rodata for the "atama_3" literal.
 // Keep the suit model on top of the player wearing it.
@@ -62,14 +62,14 @@ Object *MBKSuitCreate(void) {
     player = MBPlayerGet(CUR_PLAYER);
     MBKSuitKill();
     if (playerNo < 4) {
-        mbKSuitModel = MBModelCreate(0x23, &D_801011A0_shared_board);
+        mbKSuitModel = MBModelCreate(0x23, &mbKSuitMotionTbl);
         obj = omAddObj(0x3FFF, 0U, 0U, -1, MBKSuitMain);
-        D_80101200_shared_board = obj;
+        mbKSuitObj = obj;
         obj->work[0] = playerNo & 0xFF;
-        Hu3DModelObjReplace(player->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[playerNo].chr], mbKSuitModel->omObj1->model[0], "atama_3");
+        Hu3DModelObjReplace(player->player_obj->omObj1->model[0], mbKSuitHeadObjTbl[GwPlayer[playerNo].chr], mbKSuitModel->omObj1->model[0], "atama_3");
         HuVecCopy3F(&mbKSuitModel->coords, &player->player_obj->coords);
     } else {
-        model = MBModelCreate(8, &D_801011E0_shared_board);
+        model = MBModelCreate(8, &mbKSuitAltMotionTbl);
         mbKSuitModel = model;
         GwPlayer[4].player_obj = model;
         MBModelDispOff(model);
@@ -83,16 +83,16 @@ void MBKSuitKill(void) {
         MBModelKill(mbKSuitModel);
         mbKSuitModel = NULL;
     }
-    if (D_80101200_shared_board != NULL) {
-        omDelObj(D_80101200_shared_board);
-        D_80101200_shared_board = NULL;
+    if (mbKSuitObj != NULL) {
+        omDelObj(mbKSuitObj);
+        mbKSuitObj = NULL;
     }
 }
 
 // Forget the model and object; MBKSuitClose removes them.
 void MBKSuitInit(void) {
     mbKSuitModel = NULL;
-    D_80101200_shared_board = NULL;
+    mbKSuitObj = NULL;
 }
 
 // Delete the suit when the board closes.
@@ -157,7 +157,7 @@ void MBKSuitMotionLoad(s32 motionNo, s32 fileNum) {
     dataNum = mbKSuitMotTbl[i + 1] | 0x000A0000;
     motion = objData->motion[motionNo];
 
-    if ((motion != -1) && (obj->unk46 != motionNo)) {
+    if ((motion != -1) && (obj->motionNo != motionNo)) {
         MBMotionKill(motion);
     }
 

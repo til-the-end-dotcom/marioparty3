@@ -37,9 +37,9 @@ s32 RequestSIFunction(HuSiMessage* siMessg, void* func, void* arg, s32 type);
 void AddSchedulerClient(HuSiMessageWrapper*, OSMesgQueue*, s32);
 void SIProc(void* arg0);
 
-extern void *D_800BCD00_main;
-extern void *D_800BCD80_main;
-extern OSThread D_800BCE00_main;
+extern void *siEventMesgBuf;
+extern void *HuSiMesgBuf;
+extern OSThread HuSiThread;
 
 extern functionListEntry* siClientList;
 extern functionListEntry* siClientListHead;

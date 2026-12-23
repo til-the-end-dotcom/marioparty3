@@ -48,7 +48,7 @@ extern u8 omOvlChangeF;
 extern omObjData *omobjall;
 extern s8 omReverbAmount;
 extern s16 omPauseMarkerPosTbl[][2];
-extern u8 D_800A18B7_main[];
+extern u8 omPracticeMarkPosNoTbl[];
 extern s16 omReverbTypeNext;
 extern s16 D_800A190C_main;
 extern u16 omPauseMarkerFileId;
@@ -74,21 +74,21 @@ typedef struct {
 
 extern HuOmOvlBufSize omOvlBufSizeTbl[];
 
-extern f32 D_800CB890_main;
+extern f32 omOutViewBack;
 extern s16 omobjlast;
 extern s16 ommaxobjs;
 extern u8 omVideoModeCur;
 extern s16 omnumobjs;
-extern f32 D_800CCF98_main[];
+extern f32 omOutViewDistM[];
 extern omObjGroup omgroup[];
 extern u16 HuGfxBufNum;
 extern s32 omovl;
-extern u16 D_800CE202_main;
+extern u16 omovlLo;
 extern u16 omOvlChangeDelay;
 extern omObjData *omSysPauseObj;
 extern u16 HuGfxVtxBufNum;
-extern f32 D_800D4198_main[];
-extern f32 D_800D5210_main;
+extern f32 omOutViewBackM[];
+extern f32 omOutViewDist;
 extern u16 omSysExitReq;
 extern s16 omobjfirst;
 extern s32 HuAudFadeObj;
@@ -97,8 +97,8 @@ extern u8 omAllPauseF;
 extern s16 omnextidx;
 
 extern u8 omOvlKillWaitCnt;
-extern u16 D_800B23C0_main;
-extern u16 D_800CD050_main;
+extern u16 omOvlAudWaitTimer;
+extern u16 omOvlAudWaitTime;
 
 typedef struct OverlayInfo {
     u8 *rom_start;
@@ -181,16 +181,16 @@ void omInitObjMan(s16 numOfObjs, s32 numOfPrcs) {
         prcInfo->destructor = NULL;
     }
 
-    D_800D5210_main = 20000.0f;
-    D_800CB890_main = 10000.0f;
+    omOutViewDist = 20000.0f;
+    omOutViewBack = 10000.0f;
 
     for (i = 0; i < 4; ++i) {
-        D_800CCF98_main[i] = 20000.0f;
-        D_800D4198_main[i] = 10000.0f;
+        omOutViewDistM[i] = 20000.0f;
+        omOutViewBackM[i] = 10000.0f;
     }
 
     HuAudFadeObj = 0;
-    D_800CD050_main = 0x5A;
+    omOvlAudWaitTime = 0x5A;
 }
 
 // Free every object, group and process.
@@ -668,7 +668,7 @@ void omOvlGotoEx(s32 ovlID, s16 event, u16 stat) {
 
     if (omovl != selmenu && omovl != selmenu2) {
         omprevovl = omovl;
-        omOvlPrev = D_800CE202_main;
+        omOvlPrev = omovlLo;
     }
 
     omOvlChangeF = 1;
@@ -738,7 +738,7 @@ void omOvlHisChg(s16 level, s32 overlay, s16 event, s16 stat) {
 // Tear down the current overlay: models, sprites, objects and processes.
 void omOvlKill(void) {
     omOvlKillWaitCnt = 4;
-    D_800B23C0_main = D_800CD050_main;
+    omOvlAudWaitTimer = omOvlAudWaitTime;
     GMesClose();
     Hu3DModelAllKill();
     Hu3DGridKillAll();
@@ -755,27 +755,27 @@ extern s16 omDbgWinNo;
 extern u8 omAudVolRestoreF;
 extern u8 D_800D1FA0_main;
 extern void *HuFrameBufTbl[3];
-extern u8 D_800A1782_main;
-extern u8 D_800A1848_main;
-extern u8 D_800A1849_main;
+extern u8 omSndResetWaitF;
+extern u8 omSndCloseDelay;
+extern u8 omSndCloseStat;
 extern u8 omReverbWaitTimer;
 extern u16 omReverbType;
 extern u16 D_800A190E_main;
 extern f32 Hu3DMatColScale;
 extern f32 Hu3DAmbColScale;
 extern u8 omKeepSoundF;
-extern s32 D_800CC370_main;
-extern omObjData *D_800D054C_main;
+extern s32 omObjExecCnt;
+extern omObjData *omObjCur;
 extern s16 omOvlChangeStage;
-extern void (*D_800CC3B8_main)(omObjData *);
+extern void (*omObjFuncCur)(omObjData *);
 void HuAudSeqStop(void);
 void Hu3DReset(void);
 
 
-u16 func_8004B2C0_main(void);
+u16 HuAudStopCheckStub(void);
 void HuGfxFrameBufferSet(void *, u8, s32);
 void ResetVibrator(s16);
-s32 func_80000F08_main(s32);
+s32 HuSndStub(s32);
 s32 pfWinOpen(s32, s32, s32, s32, s32);
 void HuPadStateCopy(void);
 void HuAudStateRefresh(void);
@@ -828,8 +828,8 @@ void omMain(void) {
         print8(0x18, 0x38, omDbgStrBuf);
         sprintf(omDbgStrBuf, "%02X", HuAudStat);
         print8(0x70, 0x38, omDbgStrBuf);
-        i = func_80000F08_main(6);
-        sprintf(omDbgStrBuf, "C:%04X D:%02X", i, func_80000F08_main(5));
+        i = HuSndStub(6);
+        sprintf(omDbgStrBuf, "C:%04X D:%02X", i, HuSndStub(5));
         print8(0x28, 0x40, omDbgStrBuf);
         if (omDbgWinNo == -1) {
             omDbgWinNo = pfWinOpen(0xE, 0x16, 0x82, 0x4A, 0xFF70);
@@ -840,8 +840,8 @@ void omMain(void) {
     if (omOvlChangeF != 0) {
         if (HuAudStat & 8) {
             omAudVolRestoreF = 1;
-            if (!(HuAudStat & 1) && (D_800B23C0_main != 0)) {
-                D_800B23C0_main--;
+            if (!(HuAudStat & 1) && (omOvlAudWaitTimer != 0)) {
+                omOvlAudWaitTimer--;
                 if (omOvlKillWaitCnt != 0) {
                     omOvlKillWaitCnt--;
                 }
@@ -867,29 +867,29 @@ void omMain(void) {
                     Hu3DCamInit(1);
                 }
                 omVideoModeChangeF = 0;
-                if (D_800A1782_main == 0) {
-                    if (D_800A1848_main != 0) {
-                        if (!(--D_800A1848_main & 0xFF)) {
-                            D_800A1849_main = 1;
+                if (omSndResetWaitF == 0) {
+                    if (omSndCloseDelay != 0) {
+                        if (!(--omSndCloseDelay & 0xFF)) {
+                            omSndCloseStat = 1;
                         }
                         return;
                     } else {
                         omReverbWaitTimer = 0;
-                        if ((func_8004B2C0_main()) == 1) {
+                        if ((HuAudStopCheckStub()) == 1) {
                             HuAudSeqStop();
                             HuSndMusStop(0);
                             HuSndMusStop(1);
                             HuAudFXStopAll();
-                            if (D_800A1849_main == 0) {
-                                D_800A1848_main = 5;
+                            if (omSndCloseStat == 0) {
+                                omSndCloseDelay = 5;
                                 return;
-                            } else if (D_800A1849_main != 1) {
+                            } else if (omSndCloseStat != 1) {
                                 return;
                             } else if (HuSndClose() != 0) {
                                 return;
                             }
                             omReverbWaitTimer = 1;
-                            D_800A1782_main = 1;
+                            omSndResetWaitF = 1;
                             return;
                         }
                     }
@@ -898,8 +898,8 @@ void omMain(void) {
                         HuAudInit();
                         omReverbType = omReverbTypeNext;
                         D_800A190E_main = D_800A190C_main;
-                        D_800A1782_main = 0;
-                        D_800A1849_main = 0;
+                        omSndResetWaitF = 0;
+                        omSndCloseStat = 0;
                     } else {
                         return;
                     }
@@ -967,16 +967,16 @@ void omMain(void) {
         }
     }
     perfId = HuProfGfxSampleStart(0, 0, 0xFF);
-    D_800CC370_main = 0;
-    D_800D054C_main = NULL;
+    omObjExecCnt = 0;
+    omObjCur = NULL;
     for (objIdx = omobjlast; objIdx != -1;) {
         obj = &omobjall[objIdx];
         omOvlChangeStage = 0;
-        D_800CC370_main++;
-        D_800D054C_main = obj;
+        omObjExecCnt++;
+        omObjCur = obj;
         objIdx = obj->prev;
         if (!(obj->stat & 3)) {
-            D_800CC3B8_main = obj->func;
+            omObjFuncCur = obj->func;
             func = obj->func;
             if (func != NULL && !(obj->stat & (0x40 | 0x10 | 0x08))) {
                 func(obj);
@@ -1015,12 +1015,12 @@ void omMain(void) {
 }
 
 void omSysPauseCreate(void);
-char const D_800A7AE4_main[] = " SE STP";
-char const D_800A7AEC_main[] = " MUSSTP";
-char const D_800A7AF4_main[] = " INFO  ";
-char const D_800A7AFC_main[] = " LIGHT ";
-char const D_800A7B04_main[] = " RESET ";
-char const D_800A7B0C_main[] = " CANCEL";
+char const omPauseStrSeStop[] = " SE STP";
+char const omPauseStrMusStop[] = " MUSSTP";
+char const omPauseStrInfo[] = " INFO  ";
+char const omPauseStrLight[] = " LIGHT ";
+char const omPauseStrReset[] = " RESET ";
+char const omPauseStrCancel[] = " CANCEL";
 
 void omSysPauseProc(omObjData *);
 
@@ -1052,7 +1052,7 @@ extern u16 omPadBtnDown[];
 extern u16 omPadBtn[];
 extern u8 omPauseHmfSaveTbl[];
 extern u16 omSysPauseF;
-extern s8 D_800A1785_main;
+extern s8 omDebugMusPauseF;
 extern u8 pfBorderColor[];
 extern u16 HuAudSeqEnableF;
 extern u16 HuAudFXEnableF;
@@ -1218,9 +1218,9 @@ void omDebugPauseProc(omObjData *obj) {
                     }
                 }
                 HuSndMusResume(HuAudSeqId, 0);
-                if (D_800A1785_main == 1) {
+                if (omDebugMusPauseF == 1) {
                     HuSndMusResume(1, 0);
-                    D_800A1785_main = 0;
+                    omDebugMusPauseF = 0;
                 }
                 HuAudFXResumeAll();
                 if (HuAudStat & 8) {
@@ -1264,7 +1264,7 @@ void omDebugPauseProc(omObjData *obj) {
                 HuSndMusPause(HuAudSeqId);
                 if (HuSndMusStateGet(1) == 4) {
                     HuSndMusPause(1);
-                    D_800A1785_main = 1;
+                    omDebugMusPauseF = 1;
                 }
                 HuAudFXPauseAll(4);
                 for (i = 0; i < 4; i++) {
@@ -1279,7 +1279,7 @@ void omDebugPauseProc(omObjData *obj) {
 }
 
 extern u8 pauseInfoDispF;
-extern s16 D_800A1894_main[];
+extern s16 omPauseGroupNumTbl[];
 extern u8 HuWinInitF;
 void PauseInfoKill(void);
 void PauseInfoCreate(void);
@@ -1327,9 +1327,9 @@ void omSysPauseProc(omObjData *obj) {
             }
             PauseInfoKill();
             HuSndMusResume(HuAudSeqId, 0);
-            if (D_800A1785_main == 1) {
+            if (omDebugMusPauseF == 1) {
                 HuSndMusResume(1, 0);
-                D_800A1785_main = 0;
+                omDebugMusPauseF = 0;
             }
             HuAudFXResumeAll();
             if (HuAudStat & 8) {
@@ -1357,7 +1357,7 @@ void omSysPauseProc(omObjData *obj) {
             if (j != 0) {
                 continue;
             }
-        } else if (GwPlayer[j].group >= D_800A1894_main[type]) {
+        } else if (GwPlayer[j].group >= omPauseGroupNumTbl[type]) {
             continue;
         }
         if (omPadBtnDown[GwPlayer[j].pad] & 0x1000) {
@@ -1390,7 +1390,7 @@ void omSysPauseProc(omObjData *obj) {
             HuSndMusPause(HuAudSeqId);
             if (HuSndMusStateGet(1) == 4) {
                 HuSndMusPause(1);
-                D_800A1785_main = 1;
+                omDebugMusPauseF = 1;
             }
             HuAudFXPauseAll(4);
             for (i = 0; i < 4; i++) {
@@ -1476,7 +1476,7 @@ void omSysObjInit(void) {
         omPauseMarkerSprId = InitEspriteSlot(omPauseMarkerFileId, 0, 1);
         espTPLvlSet(omPauseMarkerSprId, 0x100);
         espPriSet(omPauseMarkerSprId, 1);
-        omPracticeMarkPosNo = D_800A18B7_main[GwSystem.minigame_index];
+        omPracticeMarkPosNo = omPracticeMarkPosNoTbl[GwSystem.minigame_index];
         espPosSet(omPauseMarkerSprId, omPauseMarkerPosTbl[omPracticeMarkPosNo][0], omPauseMarkerPosTbl[omPracticeMarkPosNo][1]);
         omPracticeMarkAlpha = 0;
         omSetStatBit(omAddObj(10, 0, 0, -1, omPracticeMarkProc), 0xA0);

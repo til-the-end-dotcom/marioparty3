@@ -187,6 +187,6 @@ typedef struct {
     /* 0x0C */ void *unk0C;
     /* 0x10 */ void *unk10;
     /* 0x14 */ void *unk14;
-} D_800CCF58_main_Struct; // Size 0x18
+} Hu3DMotionInfo; // Size 0x18
 
 #endif

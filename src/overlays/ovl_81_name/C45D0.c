@@ -9,7 +9,7 @@ void sMBDPtclRiseAdd(s16);
 
 Process *MBDModelAnimCreateSpeed(s32, Vec *, Vec *, f32, s32, f32);
 
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 void HuParticleFlagSet(s16, s32, s32);
 void HuParticleCountSet(s16, s32);
 
@@ -194,36 +194,36 @@ void sMBDPtclBurstHook(s16 modelId) {
 
     hmf = HmfModelData[modelId].hmf;
     st = HmfModelData[modelId].unkBC;
-    if (st->unk00 == -1) {
+    if (st->objNo == -1) {
         n = hmf->unk1A;
     } else {
-        n = hmf->unk60[st->unk00].unk2E;
+        n = hmf->unk60[st->objNo].unk2E;
     }
     if (st->unk02 == 0) {
-        st->unk04 &= ~4;
+        st->flags &= ~4;
         side = HuSqrtf(hmf->unk1A);
-        for (i = 0, p = st->unk58; i < (s16)n; i++, p++) {
-            p->unk0C = p->unk10 = p->unk14 = 0.0f;
-            p->unk24 = sindf(360.0f / side * (i % side)) * sindf(180.0f / side * (i / side));
-            p->unk28 = cosdf(180.0f / side * (i / side));
-            p->unk2C = cosdf(360.0f / side * (i % side)) * sindf(180.0f / side * (i / side));
-            p->unk0C = p->unk24 * 50.0f;
-            p->unk10 = p->unk28 * 50.0f;
-            p->unk14 = p->unk2C * 50.0f;
-            p->unk04 = (rand8() & 0xF) + 5;
-            p->unk08 = 3.0f;
+        for (i = 0, p = st->parts; i < (s16)n; i++, p++) {
+            p->x = p->y = p->z = 0.0f;
+            p->velX = sindf(360.0f / side * (i % side)) * sindf(180.0f / side * (i / side));
+            p->velY = cosdf(180.0f / side * (i / side));
+            p->velZ = cosdf(360.0f / side * (i % side)) * sindf(180.0f / side * (i / side));
+            p->x = p->velX * 50.0f;
+            p->y = p->velY * 50.0f;
+            p->z = p->velZ * 50.0f;
+            p->speed = (rand8() & 0xF) + 5;
+            p->scale = 3.0f;
         }
     }
-    p = st->unk58;
+    p = st->parts;
     for (i = 0; i < (s16)n; i++, p++) {
-        p->unk0C += p->unk24 * p->unk04;
-        p->unk10 += p->unk28 * p->unk04;
-        p->unk14 += p->unk2C * p->unk04;
-        p->unk04 *= 0.98f;
-        p->unk08 *= 0.9f;
+        p->x += p->velX * p->speed;
+        p->y += p->velY * p->speed;
+        p->z += p->velZ * p->speed;
+        p->speed *= 0.98f;
+        p->scale *= 0.9f;
     }
     if (++st->unk02 > 100) {
-        st->unk04 |= 4;
+        st->flags |= 4;
     }
 }
 
@@ -337,17 +337,17 @@ void sMBDPtclRiseAdd(s16 modelId) {
 
     hmf = HmfModelData[modelId].hmf;
     st = HmfModelData[modelId].unkBC;
-    p = st->unk58;
+    p = st->parts;
     n = hmf->unk1A;
     for (i = 0; i < (s16)n; i++, p++) {
-        if (p->unk08 <= 0.0f) {
-            p->unk18 = (rand8() * 75 >> 6) + 100;
-            p->unk1C = st->unk08;
-            p->unk20 = rand8() * 45 >> 5;
-            p->unk0C = sindf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.x + 142.0f;
-            p->unk10 = mbdPtclRisePos.y;
-            p->unk14 = cosdf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.z;
-            p->unk08 = 0.3f;
+        if (p->scale <= 0.0f) {
+            p->dirX = (rand8() * 75 >> 6) + 100;
+            p->dirY = st->dist;
+            p->dirZ = rand8() * 45 >> 5;
+            p->x = sindf(p->dirZ) * p->dirX / 20.0f + mbdPtclRisePos.x + 142.0f;
+            p->y = mbdPtclRisePos.y;
+            p->z = cosdf(p->dirZ) * p->dirX / 20.0f + mbdPtclRisePos.z;
+            p->scale = 0.3f;
             break;
         }
     }
@@ -365,27 +365,27 @@ void sMBDPtclRiseHook(s16 modelId) {
     st = HmfModelData[modelId].unkBC;
     n = hmf->unk1A;
     if (st->unk02 == 0) {
-        st->unk04 &= ~4;
-        p = st->unk58;
+        st->flags &= ~4;
+        p = st->parts;
         for (i = 0; i < (s16)n; i++, p++) {
-            p->unk08 = p->unk24 = p->unk28 = p->unk2C = p->unk0C = p->unk10 = p->unk14 = 0.0f;
-            p->unk04 = 1.0f;
+            p->scale = p->velX = p->velY = p->velZ = p->x = p->y = p->z = 0.0f;
+            p->speed = 1.0f;
         }
         st->unk02++;
     }
-    p = st->unk58;
+    p = st->parts;
     for (i = 0; i < (s16)n; i++, p++) {
-        if (p->unk08 > 0.0f) {
-            p->unk0C = sindf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.x + 142.0f;
-            p->unk10 += p->unk1C;
-            p->unk14 = cosdf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.z;
-            p->unk20 = (400.0f - p->unk18) / 20.0f * st->unk0C + p->unk20;
-            if (p->unk20 > 360.0f) {
-                p->unk20 -= 360.0f;
+        if (p->scale > 0.0f) {
+            p->x = sindf(p->dirZ) * p->dirX / 20.0f + mbdPtclRisePos.x + 142.0f;
+            p->y += p->dirY;
+            p->z = cosdf(p->dirZ) * p->dirX / 20.0f + mbdPtclRisePos.z;
+            p->dirZ = (400.0f - p->dirX) / 20.0f * st->distSpeed + p->dirZ;
+            if (p->dirZ > 360.0f) {
+                p->dirZ -= 360.0f;
             }
-            p->unk08 -= 0.015f;
+            p->scale -= 0.015f;
         } else {
-            p->unk08 = 0.0f;
+            p->scale = 0.0f;
         }
     }
 }

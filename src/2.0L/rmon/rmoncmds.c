@@ -11,7 +11,7 @@ typedef struct {
 } KKHeaderC_;
 
 typedef int (*RmonFunc_)(KKHeaderC_ *);
-extern RmonFunc_ D_800A4240_main[];
+extern RmonFunc_ dispatchTable[];
 void __rmonSendReply(void *reply, u32 replyLen, u32 replyType);
 
 int __rmonExecute(KKHeaderC_ *request) {
@@ -21,7 +21,7 @@ int __rmonExecute(KKHeaderC_ *request) {
     if (request->code >= 53) {
         return -1;
     }
-    retval = D_800A4240_main[(int)request->code](request);
+    retval = dispatchTable[(int)request->code](request);
     if (retval < 0) {
         reply.code = request->code;
         reply.error = retval;

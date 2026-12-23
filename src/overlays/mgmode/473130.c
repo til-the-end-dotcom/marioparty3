@@ -25,13 +25,13 @@ void mgmode_SprSetScale(s32, s32, f32, f32);
 extern s16 mgmode_GameCount;
 extern s16 mgmode_GameType;
 extern s16 mgmode_GameNo;
-extern s16 D_800CB890_main[];
+extern s16 omOutViewBack[];
 extern s16 omobjlast;
 extern s16 mgmode_TypeCounts[];
 extern struct MgModeSpr mgmode_RuleSignSprDefs;
 extern s16 mgmode_RuleSignRandomSpr;
-extern s16 D_800D03FC[];
-extern u8 D_800D1720_main[];
+extern s16 mgmode_PlayerMarks[];
+extern u8 rmonRdbReadBuf[];
 extern s16 mgmode_ExitEventNo;
 extern s16 mgmode_ExitOvlNo;
 extern u8 mgmode_ExitRequestF;
@@ -83,7 +83,7 @@ extern s16 mgmode_UsableTypeCount;
 extern s16 mgmode_UsableTypes[];
 
 typedef struct MgModeObj24 {
-    /* 0x00 */ s32 unk0;
+    /* 0x00 */ s32 dataNum;
     /* 0x04 */ char unk4[8];
     /* 0x0C */ f32 unkC;
     /* 0x10 */ char unk10[4];
@@ -150,12 +150,12 @@ void mgmode_BattleSetup(void) {
     HuWinPriSet(mgmode_MesWin, 5);
     for (i = 0; i < 4; i++) {
         chr = mgmode_PlayerChrs[i] = GwPlayer[i].chr;
-        mgmode_ModelPoses[i + 7].unk0 = HuCharDataIdGet(chr, 0xA1);
-        mgmode_ModelPoses[i + 11].unk0 = HuCharDataIdGet(chr, 2);
-        mgmode_ModelPoses[i + 15].unk0 = HuCharDataIdGet(chr, 0x33);
-        mgmode_ModelPoses[i + 19].unk0 = HuCharDataIdGet(chr, 0x3A);
-        mgmode_ModelPoses[i + 23].unk0 = HuCharDataIdGet(chr, 0x2F);
-        mgmode_ModelPoses[i + 27].unk0 = HuCharDataIdGet(chr, mgmode_ChrMotionTbl[chr]);
+        mgmode_ModelPoses[i + 7].dataNum = HuCharDataIdGet(chr, 0xA1);
+        mgmode_ModelPoses[i + 11].dataNum = HuCharDataIdGet(chr, 2);
+        mgmode_ModelPoses[i + 15].dataNum = HuCharDataIdGet(chr, 0x33);
+        mgmode_ModelPoses[i + 19].dataNum = HuCharDataIdGet(chr, 0x3A);
+        mgmode_ModelPoses[i + 23].dataNum = HuCharDataIdGet(chr, 0x2F);
+        mgmode_ModelPoses[i + 27].dataNum = HuCharDataIdGet(chr, mgmode_ChrMotionTbl[chr]);
         p = &mgmode_ModelPoses[i + 7];
         mgmode_PlayerSparkles[i] = mgmode_SparklesCreate(p->unkC, 400.0f, p->unk14, 30.0f);
     }
@@ -457,7 +457,7 @@ void mgmode_MatchSetupRun(void) {
                 break;
             case 3:
                 for (i = 0; i < 4; i++) {
-                    D_800D1720_main[0x800 + i] = GwPlayer[i].group;
+                    rmonRdbReadBuf[0x800 + i] = GwPlayer[i].group;
                 }
                 mgmode_PlayersWalkIn(mgmode_GameType);
                 mgmode_GameOrderShuffle();
@@ -494,10 +494,10 @@ void mgmode_MatchSetupRun(void) {
                 }
                 _SetFlag(0xD);
                 for (i = 0; i < 4; i++) {
-                    D_800D03FC[i + 1] = 0;
+                    mgmode_PlayerMarks[i + 1] = 0;
                 }
                 GwSystem.minigame_index = mgmode_GameNo + 1;
-                D_800CB890_main[2] = 100;
+                omOutViewBack[2] = 100;
                 omOvlHisChg(0, 0x69, 4, 0x84);
                 mgmode_ExitRequestF = 1;
                 mgmode_ExitOvlNo = 0x70;
@@ -505,7 +505,7 @@ void mgmode_MatchSetupRun(void) {
                 mgmode_ExitType = 2;
                 if (mgmode_GameType == 0 || mgmode_GameType == 3) {
                     for (i = 0; i < 4; i++) {
-                        GwPlayer[i].star = D_800D03FC[i + 1];
+                        GwPlayer[i].star = mgmode_PlayerMarks[i + 1];
                         GwPlayer[i].coin = rand8() & 0xF;
                     }
                 }
@@ -771,7 +771,7 @@ void mgmode_TeamsOrder(s16 mode) {
 
     n = (mode != 4) ? 4 : 2;
     for (i = 0; i < n; i++) {
-        grp[i] = D_800D1720_main[0x800 + i];
+        grp[i] = rmonRdbReadBuf[0x800 + i];
     }
     g = k = 0;
     for (g = k = 0; g < n || k < n; g++) {
@@ -824,7 +824,7 @@ void mgmode_PlayersWalkIn(s16 type) {
     ang = 0.0f;
     n = (type != 4) ? 4 : 2;
     for (i = 0; i < n; i++) {
-        grp[i] = D_800D1720_main[0x800 + i];
+        grp[i] = rmonRdbReadBuf[0x800 + i];
     }
     g = k = 0;
     for (g = k = 0; g < n || k < n; g++) {
@@ -952,7 +952,7 @@ void mgmode_PlayersWalkOut(s16 type) {
 }
 
 extern s16 mgmode_GameCount;
-extern u16 D_800A6D46_main[];
+extern u16 minigameInfoTblFlags[];
 extern s16 mgmode_RuleSignRandomSpr;
 u16 mgmode_PictureCreate(void);
 void mgmode_PictureLoad(s32);
@@ -986,7 +986,7 @@ s16 mgmode_RouletteShow(s16 mode) {
     }
     prev = -1;
     sel = (rand8() * cnt) >> 8;
-    mgmode_PictureLoad(D_800A6D46_main[list[sel] * 10] & 0x7FF);
+    mgmode_PictureLoad(minigameInfoTblFlags[list[sel] * 10] & 0x7FF);
     for (i = 0; i < 30; i++) {
         HuPrcVSleep();
         if (sel == prev) {
@@ -997,13 +997,13 @@ s16 mgmode_RouletteShow(s16 mode) {
         } else {
             prev = sel;
         }
-        tbl = &D_800A6D46_main[list[sel] * 10];
+        tbl = &minigameInfoTblFlags[list[sel] * 10];
         mgmode_PictureLoad(*tbl & 0x7FF);
         HuAudFXPlay(0x104);
     }
     HuPrcVSleep();
     prev = (&empstrline)[4 + mgmode_GameCount];
-    mgmode_PictureLoad(D_800A6D46_main[prev * 10] & 0x7FF);
+    mgmode_PictureLoad(minigameInfoTblFlags[prev * 10] & 0x7FF);
     HuPrcVSleep();
     HuAudFXPlay(0x105);
     return prev;
@@ -1017,15 +1017,15 @@ extern s16 mgmode_TypeCounts[];
 extern MgModeSpr mgmode_RuleSignSprDefs;
 extern s16 mgmode_RuleSignRandomSpr;
 extern s16 pauseInfoProc[];
-extern u16 D_800A6D46_main[];
+extern u16 minigameInfoTblFlags[];
 extern s16 omobjlast;
 extern u8 mgmode_Winners[];
 extern u8 mgmode_WinnerCount;
 extern s16 mgmode_TypeModels[];
 extern s16 mgmode_PlayerMotionTbl[][4];
 extern u8 mgmode_PlayerVoiceChrs[];
-extern s16 D_800D03FC[];
-extern u8 D_800D1720_main[];
+extern s16 mgmode_PlayerMarks[];
+extern u8 rmonRdbReadBuf[];
 extern omOvlHisData D_800D4190_main;
 extern s16 mgmode_MesWin;
 extern s16 mgmode_ExitEventNo;
@@ -1091,7 +1091,7 @@ s32 mgmode_MatchContinue(void) {
     mgmode_RuleSignRandomSpr = mgmode_PictureCreate();
     espAttrSet(mgmode_RuleSignRandomSpr, 0x4008);
     espPosSet(mgmode_RuleSignRandomSpr, 180, 134);
-    mgmode_PictureLoad(D_800A6D46_main[mgmode_GameNo * 10] & 0x7FF);
+    mgmode_PictureLoad(minigameInfoTblFlags[mgmode_GameNo * 10] & 0x7FF);
     WipeCreateIn(11, 10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
@@ -1263,7 +1263,7 @@ s32 mgmode_MatchContinue(void) {
     }
     _SetFlag(0xD);
     for (i = 0; i < 4; i++) {
-        GwPlayer[i].group = D_800D1720_main[0x800 + i];
+        GwPlayer[i].group = rmonRdbReadBuf[0x800 + i];
     }
     GwSystem.minigame_index = ((s8 *)&mgmode_GameNo)[1] + 1;
     omOvlHisChg(0, 0x69, 4, 0x84);
@@ -1273,7 +1273,7 @@ s32 mgmode_MatchContinue(void) {
     mgmode_ExitType = 2;
     if (mgmode_GameType == 0 || mgmode_GameType == 3) {
         for (i = 0; i < 4; i++) {
-            GwPlayer[i].star = D_800D03FC[i + 1];
+            GwPlayer[i].star = mgmode_PlayerMarks[i + 1];
             GwPlayer[i].coin = rand8() & 0xF;
         }
     }
@@ -1316,8 +1316,8 @@ extern s32 mgmode_MarkPicTblTeam[];
 extern s32 mgmode_MarkPicTblOther[];
 extern s16 mgmode_MarkXTbl[];
 extern s16 omobjlast;
-extern s16 D_800D03FC[];
-extern u8 D_800D1720_main[];
+extern s16 mgmode_PlayerMarks[];
+extern u8 rmonRdbReadBuf[];
 extern omOvlHisData D_800D4190_main;
 void espAttrSet(u16, s32);
 void espScaleSet(u16, f32, f32);
@@ -1373,7 +1373,7 @@ void mgmode_MarksCreate(void) {
                 chars[i] = GwPlayer[i].chr;
             }
             for (i = 0; i < 4; i++) {
-                for (j = 0; j < D_800D03FC[i + 1]; j++) {
+                for (j = 0; j < mgmode_PlayerMarks[i + 1]; j++) {
                     espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
                     espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_GOAL * 7 + j] + 0xB4, i * 24 + 0x50);
                     mgmode_MarkCount++;
@@ -1390,15 +1390,15 @@ void mgmode_MarksCreate(void) {
             }
             j = 0;
             for (i = 0; i < 4; i++) {
-                if (D_800D1720_main[0x800 + i] == 0) {
+                if (rmonRdbReadBuf[0x800 + i] == 0) {
                     chars[j++] = GwPlayer[i].chr;
-                    counts[0] = D_800D03FC[i + 1];
+                    counts[0] = mgmode_PlayerMarks[i + 1];
                 }
             }
             for (i = 0; i < 4; i++) {
-                if (D_800D1720_main[0x800 + i] == 1) {
+                if (rmonRdbReadBuf[0x800 + i] == 1) {
                     chars[j++] = GwPlayer[i].chr;
-                    counts[1] = D_800D03FC[i + 1];
+                    counts[1] = mgmode_PlayerMarks[i + 1];
                 }
             }
             for (i = 0; i < 2; i++) {
@@ -1422,15 +1422,15 @@ void mgmode_MarksCreate(void) {
             p->attr &= 0x7FFF;
             j = 0;
             for (i = 0; i < 4; i++) {
-                if (D_800D1720_main[0x800 + i] == 0) {
+                if (rmonRdbReadBuf[0x800 + i] == 0) {
                     chars[j++] = GwPlayer[i].chr;
-                    counts[0] = D_800D03FC[i + 1];
+                    counts[0] = mgmode_PlayerMarks[i + 1];
                 }
             }
             for (i = 0; i < 4; i++) {
-                if (D_800D1720_main[0x800 + i] == 1) {
+                if (rmonRdbReadBuf[0x800 + i] == 1) {
                     chars[j++] = GwPlayer[i].chr;
-                    counts[1] = D_800D03FC[i + 1];
+                    counts[1] = mgmode_PlayerMarks[i + 1];
                 }
             }
             for (i = 0; i < 2; i++) {
@@ -1460,7 +1460,7 @@ void mgmode_MarksCreate(void) {
                 chars[i] = -1;
             }
             for (i = 0; i < 2; i++) {
-                for (j = 0; j < D_800D03FC[i + 1]; j++) {
+                for (j = 0; j < mgmode_PlayerMarks[i + 1]; j++) {
                     espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
                     espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_GOAL * 7 + j] + 0xB4, i * 24 + 0x68);
                     mgmode_MarkCount++;
@@ -1561,7 +1561,7 @@ s32 mgmode_MarksAward(void) {
                 count++;
                 espDispOn(sprites[i]);
                 espPosSet(sprites[i],
-                                   mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                   mgmode_MarkXTbl[MGMODE_GOAL * 7 + mgmode_PlayerMarks[player + 1]] + 0xB4,
                                    player * 24 + 0x50);
                 mgmode_MarkCount += 1;
             }
@@ -1570,13 +1570,13 @@ s32 mgmode_MarksAward(void) {
             done = 0;
             for (i = 0; i < mgmode_WinnerCount; i++) {
                 player = mgmode_Winners[i];
-                if (!((done >> D_800D1720_main[0x800 + player]) & 1)) {
-                    done |= 1 << D_800D1720_main[0x800 + player];
+                if (!((done >> rmonRdbReadBuf[0x800 + player]) & 1)) {
+                    done |= 1 << rmonRdbReadBuf[0x800 + player];
                     sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
                     espDispOn(sprites[count]);
                     espPosSet(sprites[count],
-                                       mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4,
-                                       D_800D1720_main[0x800 + player] * 48 + 0x5D);
+                                       mgmode_MarkXTbl[MGMODE_GOAL * 7 + mgmode_PlayerMarks[player + 1]] + 0xB4,
+                                       rmonRdbReadBuf[0x800 + player] * 48 + 0x5D);
                     count++;
                     mgmode_MarkCount++;
                 }
@@ -1586,16 +1586,16 @@ s32 mgmode_MarksAward(void) {
             done = 0;
             for (i = 0; i < mgmode_WinnerCount; i++) {
                 player = mgmode_Winners[i];
-                if (!((done >> D_800D1720_main[0x800 + player]) & 1)) {
-                    done |= 1 << D_800D1720_main[0x800 + player];
+                if (!((done >> rmonRdbReadBuf[0x800 + player]) & 1)) {
+                    done |= 1 << rmonRdbReadBuf[0x800 + player];
                     sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
                     y = 0x80;
-                    if (D_800D1720_main[0x800 + player] == 0) {
+                    if (rmonRdbReadBuf[0x800 + player] == 0) {
                         y = 0x50;
                     }
                     espDispOn(sprites[count]);
                     espPosSet(sprites[count],
-                                       mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4, y);
+                                       mgmode_MarkXTbl[MGMODE_GOAL * 7 + mgmode_PlayerMarks[player + 1]] + 0xB4, y);
                     count++;
                     mgmode_MarkCount++;
                 }
@@ -1612,7 +1612,7 @@ s32 mgmode_MarksAward(void) {
                 }
                 espDispOn(sprites[count]);
                 espPosSet(sprites[count],
-                                   mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                   mgmode_MarkXTbl[MGMODE_GOAL * 7 + mgmode_PlayerMarks[player + 1]] + 0xB4,
                                    player * 24 + 0x68);
                 count++;
                 mgmode_MarkCount++;
@@ -1620,10 +1620,10 @@ s32 mgmode_MarksAward(void) {
             break;
     }
     for (i = 0; i < mgmode_WinnerCount; i++) {
-        D_800D03FC[mgmode_Winners[i] + 1]++;
+        mgmode_PlayerMarks[mgmode_Winners[i] + 1]++;
     }
     for (i = 0, mgmode_WinnerCount = 0; i < 4; i++) {
-        if (D_800D03FC[i + 1] >= mgmode_WinGoalTbl[MGMODE_GOAL]) {
+        if (mgmode_PlayerMarks[i + 1] >= mgmode_WinGoalTbl[MGMODE_GOAL]) {
             mgmode_Winners[mgmode_WinnerCount] = i;
             mgmode_WinnerCount++;
             if (!(GwPlayer[i].stat & 1)) {
@@ -1656,7 +1656,7 @@ s32 mgmode_GoalCheck(void) {
 
     mgmode_WinnersGet(pauseInfoProc[2]);
     for (i = 0; i < mgmode_WinnerCount; i++) {
-        if (D_800D03FC[mgmode_Winners[i] + 1] + 1 >= mgmode_WinGoalTbl[(&omobjlast)[4]]) {
+        if (mgmode_PlayerMarks[mgmode_Winners[i] + 1] + 1 >= mgmode_WinGoalTbl[(&omobjlast)[4]]) {
             return 1;
         }
     }
@@ -1729,7 +1729,7 @@ void mgmode_WinnerSparklesSet(s32 on) {
     s16 k;
 
     for (i = 0; i < 4; i++) {
-        grp[i] = D_800D1720_main[0x800 + i];
+        grp[i] = rmonRdbReadBuf[0x800 + i];
     }
     k = 0;
     for (g = 0; g < 4; g++) {

@@ -177,9 +177,9 @@ typedef struct FridgedGrid {
     /* 0x08 */ f32 sizeX;
     /* 0x0C */ f32 sizeZ;
     /* 0x10 */ void *unk10;
-    /* 0x14 */ s16 *unk14;
-    /* 0x18 */ s16 *unk18;
-    /* 0x1C */ s16 *unk1C;
+    /* 0x14 */ s16 *partLayer0;
+    /* 0x18 */ s16 *partLayer1;
+    /* 0x1C */ s16 *partLayer2;
     /* 0x20 */ void *unk20;
 } FridgedGrid; // sizeof 0x24
 
@@ -213,8 +213,8 @@ extern s32 fridgedBridges_SeaModelFiles[];
 extern FridgedCamPos fridgedBridges_CpuPathBase[3][12];
 extern FridgedCamPos fridgedBridges_CpuPaths[4][3][12];
 extern FridgedCamPos fridgedBridges_CameraPathBase[12];
-extern f32 D_800CCF98_main[];
-extern f32 D_800D4198_main[];
+extern f32 omOutViewDistM[];
+extern f32 omOutViewBackM[];
 extern s16 MgFlowMusicNo;
 extern s16 MgFlowMusicTime;
 extern u8 MgFaceList[];

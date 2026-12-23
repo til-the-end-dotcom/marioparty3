@@ -10,7 +10,7 @@ extern u8 mbdDiceDispF;
 extern s8 mbdDiceWork;
 
 extern u8 mbdDiceDispF;
-extern f32 D_800A0A7C_main;
+extern f32 Hu3DExplodeSpinAngle;
 void MBDDiceBlockKill(s32 playerNo);
 
 void sMBDDiceNumberPosSet(s32 playerNo, s32 numberNo, s32 x, s32 y);
@@ -128,7 +128,7 @@ void sMBDDiceBlockMain(omObjData *obj) {
             break;
 
         case 2:
-            D_800A0A7C_main = dice->unk48;
+            Hu3DExplodeSpinAngle = dice->unk48;
             Hu3DModelObjAllAttrChange(*obj->model, 0x22000, 0x20000);
             Hu3DModelExplodeSet(*obj->model, dice->explodeTime, dice->explodeScale, 2);
             if (HmfPauseF == 0) {

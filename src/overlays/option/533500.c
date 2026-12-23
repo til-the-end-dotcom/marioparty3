@@ -262,7 +262,7 @@ extern OptionObjSlot option_FollowObjs[2];
 typedef struct OptionFollow {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
-    /* 0x18 */ Vec unk18;
+    /* 0x18 */ Vec pos;
     /* 0x24 */ s32 model;
     /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
 } OptionFollow;             // sizeof 0x2C

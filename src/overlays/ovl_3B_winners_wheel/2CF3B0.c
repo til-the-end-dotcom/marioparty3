@@ -132,7 +132,7 @@ void winnersWheel_WheelUpdate(omObjData *);
 
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 // flags: 1 pressing, 2 coming back up, 4 sinking, 8 rising
 typedef struct WwSwitchWork {
     /* 0x00 */ s32 flags;

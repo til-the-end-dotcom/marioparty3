@@ -77,7 +77,7 @@ void MBDPlayerScaleSet(s16, Vec *);
 void MBDCameraSnap(Vec *, s32);
 void MBDPlayerMasuSwap(s16, s16);
 void MBDPlayerPosMasuSet(s16, s16);
-extern s16 D_800CE1D0_main;
+extern s16 mbdPartnerDirUsedF;
 s16 MBDMasuLinkMasuIdGet(u16, u16);
 
 // The two players shrink into warp blocks and come out at each other's spaces.
@@ -144,7 +144,7 @@ static void MBDItemWarpBlockSwap(void) {
 
     player1Copy = player1;
     MBDModelKill(effect);
-    D_800CE1D0_main = 0;
+    mbdPartnerDirUsedF = 0;
     MBDPlayerMasuSwap(mbdWarpSwapPlayer1, mbdWarpSwapPlayer2);
     MBDPlayerPosMasuSet(mbdWarpSwapPlayer1, MBDMasuLinkMasuIdGet(player1Copy->clink, player1->cidx));
     MBDPlayerPosMasuSet(mbdWarpSwapPlayer2, MBDMasuLinkMasuIdGet(player2->clink, player2->cidx));
@@ -308,7 +308,7 @@ void sMBDWarpOutProc(void) {
         player->bidx = mbdWarpPrevIdx;
     }
     player->rev = 0;
-    D_800CE1D0_main = 0;
+    mbdPartnerDirUsedF = 0;
     MBDPlayerPosMasuSet(mbdWarpSwapPlayer1, MBDMasuLinkMasuIdGet(player->clink, player->cidx));
     if (GwSystem.current_board_index == 5 && GwSystem.boardData.halfWordBytes[0] != 0) {
         player->rev = 1;

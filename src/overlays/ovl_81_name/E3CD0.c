@@ -20,15 +20,15 @@ extern Vec mbdFocusPosCopy;
 extern s16 mbdExitWork;
 extern s16 mbReturnWipeType;
 extern f32 mbCameraZoomKeep;
-extern s16 D_800CE1D0_main;
+extern s16 mbdPartnerDirUsedF;
 extern s16 D_800CE206;
-extern s16 D_800D124C_main;
+extern s16 mbdPartnerDiceUsedF;
 extern s16 mbdTurnStartDoneF;
 extern s32 mbdMgReturnHook;
 extern void (*mbdFocusProc)(void);
 extern s32 mbdBoardOvlTbl[];
 extern s32 mbdBoardNameMesTbl[];
-extern s16 D_800CE204;
+extern s16 __osMaxControllers;
 extern s16 D_800CE206;
 extern s32 mbdExitOvl;
 extern s16 mbdExitEvent;
@@ -69,7 +69,7 @@ void MBDOvlCall(s32 id, s16 event, u16 stat) {
 
 // Set up the board overlay and its history.
 void MBDOvlCallInit(void) {
-    D_800CD2A0_main.unk_02 = 1;
+    Hu3DDitherModeLast.unk_02 = 1;
     mbovlhisidx = 0;
 
     if (GWBoardFlagCheck(1) == 0) {
@@ -93,7 +93,7 @@ void MBDOvlCallExec(void) {
         omOvlCallEx(overlay->overlayID, overlay->event, overlay->stat);
         return;
     }
-    if (D_800CD2A0_main.unk_02 != 0) {
+    if (Hu3DDitherModeLast.unk_02 != 0) {
         D_800D4190_main.stat = 0;
         omOvlCallEx(mbdBoardNameMesTbl[GwSystem.current_board_index], 2, 0x4190);
         return;
@@ -108,7 +108,7 @@ void MBDOvlCallExec(void) {
 
 // Mark the overlay call as finished.
 void MBDOvlCallClose(void) {
-    D_800CD2A0_main.unk_02 = 0;
+    Hu3DDitherModeLast.unk_02 = 0;
 }
 
 // Check whether we returned from another overlay.
@@ -142,7 +142,7 @@ void sMBDPlayerVoiceProc(omObjData *obj) {
         if (
             (MBDPlayerComCheck(args[0]) == 0) &&
             (mbPlayerVoiceDisableF == 0) &&
-            ((GwSystem.current_player_index != args[0]) || (D_800A12D4_main == 0)) &&
+            ((GwSystem.current_player_index != args[0]) || (mbCurPlayerVoiceOffF == 0)) &&
             (ContBtnDown[GwPlayer[args[0]].pad] & 0x20)) {
             CharFXPlayPlayer(0x2BD, args[0]);
         }
@@ -294,16 +294,16 @@ void MBDSaveInit(void) {
 
     mbGameMode = 0;
     mbWalkNum = 0;
-    D_800CE1D0_main = 0;
-    D_800D124C_main = 0;
+    mbdPartnerDirUsedF = 0;
+    mbdPartnerDiceUsedF = 0;
     mbdTurnStartDoneF = 0;
     mbCameraZoomKeep = 1.4f;
     MBDMgCallHisInit();
     MBDDiceValueClearAll();
     mbReturnWipeType = -1;
-    D_800C9930_main = -1;
+    mbSubMusId = -1;
     D_800CE206 = 0;
-    D_800A12D4_main = 1;
+    mbCurPlayerVoiceOffF = 1;
     mbPlayerVoiceDisableF = 0;
 
     if (((common->unk9E == 3) | (common->unk9E == 1)) != 0) {
@@ -503,10 +503,10 @@ void sMBDOvlExitProc(void) {
 
         if (mbdExitArg != 0) {
             HuAudSeqFadeOut(0x5A);
-            D_800C9930_main = D_800C9930_main;
-            if (D_800C9930_main != -1) {
-                HuSndMusFadeOut(D_800C9930_main, 0x5A);
-                D_800C9930_main = -1;
+            mbSubMusId = mbSubMusId;
+            if (mbSubMusId != -1) {
+                HuSndMusFadeOut(mbSubMusId, 0x5A);
+                mbSubMusId = -1;
                 HuAudSeqStop();
             }
             if (D_800CE206 != 0) {
@@ -804,7 +804,7 @@ void MBDCurPlayerTurnProc(void) {
     mbItemBtnF = 0;
     Hu3DMotionClear(player->player_obj->omObj1->model[0]);
     MBDPartnerMotionReset(GwSystem.current_player_index);
-    D_800A12D4_main = 0;
+    mbCurPlayerVoiceOffF = 0;
     HuPrcChildLink(proc, MBDMgCallCreate());
     HuPrcChildWait();
     mbGameMode = 10;
@@ -819,7 +819,7 @@ void MBDCurPlayerTurnProc(void) {
 
 extern s32 D_800A12CC_main;
 extern s32 mbPlayerVoiceDisableF;
-extern s16 D_800D1380_main;
+extern s16 mbExitWipeType;
 extern s32 mbdEventResult;
 
 extern process_func mbdHatenaFunc;
@@ -973,11 +973,11 @@ void MBDCurPlayerTurnCreate(void) {
                 }
             }
             GWBoardFlagClear(1);
-            D_800A12D4_main = 0;
+            mbCurPlayerVoiceOffF = 0;
             mbdEventResult = MBDMasuEventCall(-2, 7);
         }
 
-        D_800A12D4_main = 1;
+        mbCurPlayerVoiceOffF = 1;
         for (i = 0; i < 2; i++) {
             MBDGetPlayerStruct(i);
             MBDPlayerMakeWay(i, 1);
@@ -1030,7 +1030,7 @@ void MBDCurPlayerTurnCreate(void) {
                 MBDHelpBarOpen();
                 mbCameraZoomKeep = 1.7f;
                 HuPrcChildLink(proc, MBDCameraZoomMotStart(1.7f));
-                if (D_800D124C_main == 0) {
+                if (mbdPartnerDiceUsedF == 0) {
                     dice = MBDKakusiStarCreate(system->current_player_index);
                 }
                 HuPrcChildWait();
@@ -1038,7 +1038,7 @@ void MBDCurPlayerTurnCreate(void) {
                 mbCameraBtnF = 1;
                 mbItemBtnF = 1;
                 mbBranchHelpF = 1;
-                if (D_800D124C_main != 0) {
+                if (mbdPartnerDiceUsedF != 0) {
                     GWBoardFlagClear(0x11);
                     MBDDiceRollSfxPlay(system->current_player_index);
                 }
@@ -1197,7 +1197,7 @@ void MBDCurPlayerTurnCreate(void) {
                 if (mbdTurnStartDoneF == -1) {
                     mbdTurnStartDoneF = 0;
                 } else {
-                    if ((player->stats.partners.frontID == 7 || player->stats.partners.backID == 7) && D_800D124C_main == 0 && D_800CE1D0_main == 0 &&
+                    if ((player->stats.partners.frontID == 7 || player->stats.partners.backID == 7) && mbdPartnerDiceUsedF == 0 && mbdPartnerDirUsedF == 0 &&
                         (MBDRand(100.0f) < 50 || mbdTurnStartDoneF != 0)) {
                         Vec dir;
                         Vec oldRot;
@@ -1232,13 +1232,13 @@ void MBDCurPlayerTurnCreate(void) {
                         HuPrcSleep(6);
                         MBDPartnerMotionKillAll();
                         MBDCameraFocusModeSet(1);
-                        D_800D124C_main = 1;
+                        mbdPartnerDiceUsedF = 1;
                         goto diceRoll;
                     }
                 }
 
-                D_800D124C_main = 0;
-                if (D_800CE1D0_main != 0) {
+                mbdPartnerDiceUsedF = 0;
+                if (mbdPartnerDirUsedF != 0) {
                     s8 link = player->nlink;
                     s8 idx = player->nidx;
 
@@ -1247,7 +1247,7 @@ void MBDCurPlayerTurnCreate(void) {
                     player->blink = link;
                     player->bidx = idx;
                     player->rev = 0;
-                    D_800CE1D0_main = 0;
+                    mbdPartnerDirUsedF = 0;
                 }
                 MBDPlayerMotionSet(-1, -1, 2);
                 masu = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
@@ -1466,7 +1466,7 @@ void MBDCurPlayerTurnCreate(void) {
                             mbGameMode = 8;
                             mbdExitType = 2;
                             mbdExitArg = 1;
-                            D_800D1380_main = 9;
+                            mbExitWipeType = 9;
                             GwPlayer[OPPONENT].group = 1;
                             GwPlayer[2].group = 1;
                             GwPlayer[3].group = 1;
@@ -1582,7 +1582,7 @@ void MBDCurPlayerTurnCreate(void) {
                     case 5:
                         if (system->current_board_index != 5) {
                             MBDDiceTypeNextSet(system->current_player_index, 1);
-                            if (D_800CE1D0_main == 0) {
+                            if (mbdPartnerDirUsedF == 0) {
                                 s8 link = player->nlink;
                                 s8 idx = player->nidx;
 
@@ -1592,7 +1592,7 @@ void MBDCurPlayerTurnCreate(void) {
                                 player->bidx = idx;
                             }
                             player->rev = 7;
-                            D_800CE1D0_main = 1;
+                            mbdPartnerDirUsedF = 1;
                             goto diceRoll;
                         }
                         break;
@@ -1634,7 +1634,7 @@ void MBDCurPlayerTurnCreate(void) {
             GwSystem.boardData.halfWordBytes[1] = MBDMasuItemCountGet(1);
             mbdExitType = 32;
             mbdExitArg = 1;
-            D_800D1380_main = 2;
+            mbExitWipeType = 2;
             HuPrcSleep(-1);
         }
         HuPrcSleep(4);
@@ -1798,7 +1798,7 @@ void MBDStart(u32 mode) {
 
 // Leave the board overlay.
 void MBDOvlExit(s16 wipeType) {
-    D_800CD2A0_main.unk_02 = 1;
+    Hu3DDitherModeLast.unk_02 = 1;
     mbdExitType = MBD_EXIT_OVL;
     D_800D1360.unk_20 = wipeType;
     mbdExitArg = 0;

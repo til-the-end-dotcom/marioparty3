@@ -5,7 +5,7 @@
 
 extern const s32 HuCosdSignTbl[12];
 extern const f64 HuTrigInvTbl[100];
-extern const f32 D_800A46A0[100];
+extern const f32 libmReciprocalTbl[100];
 extern const f32 HuSinTblF32[91];
 extern const f64 HuSinTblF64[91];
 

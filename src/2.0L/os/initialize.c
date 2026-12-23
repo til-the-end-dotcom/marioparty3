@@ -34,9 +34,6 @@ typedef struct {
 extern __osExceptionVector __osExceptionPreamble[];
 extern u64 __osClockRate;
 extern u32 osViClock;
-extern s32 D_8000030C;
-extern u8 D_8000031C[];
-extern s32 D_80000300;
 u32 __osGetSR(void);
 void __osSetSR(u32 value);
 void __osSetFpcCsr(u32 value);
@@ -67,12 +64,12 @@ void __osInitialize_common(void) {
     osUnmapTLBAll();
     osMapTLBRdb();
     __osClockRate = __osClockRate * 3 / 4;
-    if (D_8000030C == 0) {
-        bzero(D_8000031C, 0x40);
+    if (osResetType == 0) {
+        bzero(osAppNMIBuffer, 0x40);
     }
-    if (D_80000300 == 0) {
+    if (osTvType == 0) {
         osViClock = 49656530;
-    } else if (D_80000300 == 2) {
+    } else if (osTvType == 2) {
         osViClock = 48628316;
     } else {
         osViClock = 48681812;

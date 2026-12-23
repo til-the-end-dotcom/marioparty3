@@ -46,21 +46,21 @@ void etchNCatch_InitFlowData(EtchNCatchFlowData *info) {
     s32 i;
 
     MgFlowMusicTime = 60;
-    info->unk_00 = 0;
-    info->unk_01 = 1;
-    info->unk_02 = 1;
-    info->unk_03 = 2;
+    info->state = 0;
+    info->type = 1;
+    info->timerMode = 1;
+    info->timeDisplay = 2;
     info->unk_04 = 0;
     info->unk_05 = 0;
-    info->unk_06 = 0;
-    info->unk_1C = 90;
-    info->unk_1E = 900;
-    info->unk_20 = -1;
-    info->unk_22 = 75;
-    info->unk_24 = 150;
+    info->resultType = 0;
+    info->openDelay = 90;
+    info->timer = 900;
+    info->timeLimit = -1;
+    info->finishDelay = 75;
+    info->closeDelay = 150;
     for (i = 0; i < 4; i++) {
-        info->unk_08[i] = 0;
-        info->unk_18[i] = 0xFF;
+        info->gaugeValue[i] = 0;
+        info->winners[i] = 0xFF;
     }
 }
 
@@ -119,22 +119,22 @@ void etchNCatch_UpdateRules(omObjData *obj) {
         case 3:
             if (MgFlowTimeGet() == 74.0) {
                 if (etchNCatch_LeftScore == (s8)etchNCatch_RightScore) {
-                    etchNCatch_FlowData.unk_06 = 4;
+                    etchNCatch_FlowData.resultType = 4;
                 } else {
-                    etchNCatch_FlowData.unk_06 = 1;
+                    etchNCatch_FlowData.resultType = 1;
                     for (i = 0; i < 4; i++) {
                         if (etchNCatch_LeftScore > (s8)etchNCatch_RightScore && GwPlayer[i].group == 0) {
-                            if (etchNCatch_FlowData.unk_18[0] == 0xFF) {
-                                etchNCatch_FlowData.unk_18[0] = i;
+                            if (etchNCatch_FlowData.winners[0] == 0xFF) {
+                                etchNCatch_FlowData.winners[0] = i;
                             } else {
-                                etchNCatch_FlowData.unk_18[1] = i;
+                                etchNCatch_FlowData.winners[1] = i;
                             }
                             GwPlayer[i].gameCoin += 10;
                         } else if (etchNCatch_LeftScore < (s8)etchNCatch_RightScore && GwPlayer[i].group == 1) {
-                            if (etchNCatch_FlowData.unk_18[0] == 0xFF) {
-                                etchNCatch_FlowData.unk_18[0] = i;
+                            if (etchNCatch_FlowData.winners[0] == 0xFF) {
+                                etchNCatch_FlowData.winners[0] = i;
                             } else {
-                                etchNCatch_FlowData.unk_18[1] = i;
+                                etchNCatch_FlowData.winners[1] = i;
                             }
                             GwPlayer[i].gameCoin += 10;
                         }
@@ -145,8 +145,8 @@ void etchNCatch_UpdateRules(omObjData *obj) {
         case 4:
             if (mgWinMesF != 0) {
                 for (i = 0; i < 4; i++) {
-                    if (etchNCatch_FlowData.unk_06 == 1) {
-                        if (i == etchNCatch_FlowData.unk_18[0] || i == etchNCatch_FlowData.unk_18[1]) {
+                    if (etchNCatch_FlowData.resultType == 1) {
+                        if (i == etchNCatch_FlowData.winners[0] || i == etchNCatch_FlowData.winners[1]) {
                             MgPlayerMotionSet(MgPlayerObjs[i], 13);
                             switch (GwPlayer[i].chr) {
                                 case 0:

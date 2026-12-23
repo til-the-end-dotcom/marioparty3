@@ -55,7 +55,7 @@ s16 InitController(s16 ch, s32 flags) {
     }
 
     SetStickValueLimit(0x46, 0x46);
-    osCreateMesgQueue(&HuPadSerialMesgQ, &D_800ABFB8_main, 1);
+    osCreateMesgQueue(&HuPadSerialMesgQ, &HuPadSerialMesgBuf, 1);
     osSendMesg(&HuPadSerialMesgQ, 0, 1);
 
     return gNumOfControllers;
@@ -69,7 +69,7 @@ s32 _ReadController(s32 unused) {
         osSendMesg(&HuPadSerialMesgQ, 0, 1);
         osContStartReadData(&siEventMesgQ);
         osRecvMesg(&siEventMesgQ, 0, 1);
-        osContGetReadData(&D_800ABE40_main[HuPadReadNo * 4]); //?
+        osContGetReadData(&HuPadContData[HuPadReadNo * 4]); //?
         osRecvMesg(&HuPadSerialMesgQ, 0, 1);
 
         ++HuPadReadCnt;
@@ -87,7 +87,7 @@ s32 _ReadController(s32 unused) {
 void ReadController(void) {
     osRecvMesg(&HuPadSerialMesgQ, NULL, 1);
     if (HuPadReadCnt < 8) {
-        RequestSIFunction(&D_800ABF00_main[HuPadReadNo], &_ReadController, 0, 0);
+        RequestSIFunction(&HuPadReadSiMesgTbl[HuPadReadNo], &_ReadController, 0, 0);
     }
     osSendMesg(&HuPadSerialMesgQ, NULL, 1);
 }
@@ -115,7 +115,7 @@ s16 UpdateController(void) {
     if (waiting != 0) {
         --HuPadReadCnt;
 
-        pads = &D_800ABE40_main[HuPadTakeNo * 4];
+        pads = &HuPadContData[HuPadTakeNo * 4];
         ++HuPadTakeNo;
         if (HuPadTakeNo >= 8) {
             HuPadTakeNo = 0;
@@ -172,7 +172,7 @@ s16 UpdateController(void) {
 
 extern s8 HuPadStkXHist[][8];
 extern s8 HuPadStkYHist[][8];
-extern s16 D_800D5542_main;
+extern s16 HuPadReadCntLast;
 
 // Take all waiting reads: presses are combined and stick values summed.
 s16 FlushController(void) {
@@ -207,7 +207,7 @@ s16 FlushController(void) {
             HuPadBtnRep[i] = buttons[1][i];
         }
     }
-    D_800D5542_main = count;
+    HuPadReadCntLast = count;
     return count;
 }
 
@@ -221,14 +221,14 @@ void SetAutoReadController(void) {
     if (HuPadAutoReadF != 0) {
         ResetAutoReadController();
     }
-    AddSIClient(&D_800ABF90_main, 0, &_AutoReadController);
+    AddSIClient(&HuPadAutoReadClient, 0, &_AutoReadController);
     HuPadAutoReadF = 1;
 }
 
 // Stop automatic reading.
 void ResetAutoReadController(void) {
     if (HuPadAutoReadF != 0) {
-        RemoveSIClient(&D_800ABF90_main);
+        RemoveSIClient(&HuPadAutoReadClient);
     }
     HuPadAutoReadF = 0;
 }

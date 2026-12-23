@@ -6,8 +6,8 @@
 
 extern u8 mbShopItemPriceTbl[];
 extern s32 mbComItemPriorityTbl[];
-extern s32 D_80100FF4_shared_board[];
-extern s32 D_80101040_shared_board[];
+extern s32 mbComItemPriTbl[];
+extern s32 mbChrCursorFileTbl[];
 
 void MBPlayerNameCopy(s32 playerNo, char *text);
 void MBItemWarpBlockSwapInit(void);

@@ -13,7 +13,7 @@ void MBSprSetInit(void);
 
 void MBSprSetCloseAll(void);
 void MBMotionEndShiftClose(void);
-void func_800F27C4_shared_board(void);
+void MBPlayerModelClose(void);
 void MBModelClose(void);
 
 GW_PLAYER *MBPlayerGet(s32 playerIndex);
@@ -180,7 +180,7 @@ s16 opBoardTutorial_CreateTumbleFaceAnim(s16 model, s32 dataNum, char *name) {
     opBoardTutorial_TumbleFaceAnim = anim;
     HmfAnimFlagSet((s16)anim, 1, 1);
     DataClose(data);
-    motion = HmfAnimTbl[(s16)anim].unk_00;
+    motion = HmfAnimTbl[(s16)anim].dataNo;
     opBoardTutorial_TumbleFaceLink = HmfAnimLink(HmfModelData[model].hmf, (u16)anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
@@ -196,11 +196,11 @@ void opBoardTutorial_SetTumbleFace(s16 model, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[opBoardTutorial_TumbleFaceLink];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }
@@ -374,7 +374,7 @@ void opBoardTutorial_TumbleHop(Object *tumble) {
 #include "../ovl_80_shared_board/106A50.h"
 #include "../ovl_80_shared_board/ECA50.h"
 #include "../ovl_80_shared_board/F5B90.h"
-extern s32 D_80100D90_shared_board;
+extern s32 mbDiceBlockSeF;
 extern Object *opBoardTutorial_Tumble;
 extern s16 opBoardTutorial_TumbleMotion[7];
 void MBDiceValForceSet(s32, s32);
@@ -395,7 +395,7 @@ void opBoardTutorial_PlayTurnOrder(void) {
     MBDiceValInit();
     for (i = 0; i < 4; i++) {
         if (i != 0) {
-            D_80100D90_shared_board = 0;
+            mbDiceBlockSeF = 0;
         }
         MBDiceBlockCreate(i);
         MBDiceNumberSprCreate(i);
@@ -636,7 +636,7 @@ void opBoardTutorial_InitBoard(void) {
 void opBoardTutorial_CloseBoard(void) {
     MBSprSetCloseAll();
     MBMotionEndShiftClose();
-    func_800F27C4_shared_board();
+    MBPlayerModelClose();
     MBModelClose();
 }
 

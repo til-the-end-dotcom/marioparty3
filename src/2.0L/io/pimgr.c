@@ -5,19 +5,19 @@
 extern void __osPiGetAccess(void);
 extern void __osPiRelAccess(void);
 
-extern OSDevMgr __osPiDevMgr;       /* __osPiDevMgr */
-extern u32 __osPiAccessQueueEnabled;            /* __osPiAccessQueueEnabled */
-extern OSMesgQueue __osPiAccessQueue;    /* __osPiAccessQueue */
-extern OSThread piThread;       /* piThread */
-extern u8 D_800C2330_main[OS_PIM_STACKSIZE]; /* piThreadStack */
-extern OSThread ramromThread;       /* ramromThread */
-extern u8 D_800C34E0_main[1024];       /* ramromThreadStack */
-extern OSMesgQueue getRamromQ;    /* getRamromQ */
-extern OSMesg D_800C38F8_main[1];      /* getRamromBuf */
-extern OSMesgQueue freeRamromQ;    /* freeRamromQ */
-extern OSMesg D_800C3918_main[1];      /* freeRamromBuf */
-extern OSMesgQueue piEventQueue;    /* piEventQueue */
-extern OSMesg D_800C3938_main[1];      /* piEventBuf */
+extern OSDevMgr __osPiDevMgr;
+extern u32 __osPiAccessQueueEnabled;
+extern OSMesgQueue __osPiAccessQueue;
+extern OSThread piThread;
+extern u8 piThreadStack[OS_PIM_STACKSIZE];
+extern OSThread ramromThread;
+extern u8 ramromThreadStack[1024];
+extern OSMesgQueue getRamromQ;
+extern OSMesg getRamromBuf[1];
+extern OSMesgQueue freeRamromQ;
+extern OSMesg freeRamromBuf[1];
+extern OSMesgQueue piEventQueue;
+extern OSMesg piEventBuf[1];
 
 extern void __osDevMgrMain(void *);
 extern void __osPiCrateAccessQueue(void);
@@ -32,7 +32,7 @@ void osCreatePiManager(OSPri pri, OSMesgQueue *cmdQ, OSMesg *cmdBuf, s32 cmdMsgC
 
     if (!__osPiDevMgr.active) {
         osCreateMesgQueue(cmdQ, cmdBuf, cmdMsgCnt);
-        osCreateMesgQueue(&piEventQueue, D_800C3938_main, 1);
+        osCreateMesgQueue(&piEventQueue, piEventBuf, 1);
         if (!__osPiAccessQueueEnabled) {
             __osPiCrateAccessQueue();
         }
@@ -52,10 +52,10 @@ void osCreatePiManager(OSPri pri, OSMesgQueue *cmdQ, OSMesg *cmdBuf, s32 cmdMsgC
         __osPiDevMgr.dma = osPiRawStartDma;
         __osPiDevMgr.edma = __osEPiRawStartDma;
         osCreateThread(&piThread, 0, __osDevMgrMain, &__osPiDevMgr,
-                       &D_800C2330_main[OS_PIM_STACKSIZE], pri);
+                       &piThreadStack[OS_PIM_STACKSIZE], pri);
         osStartThread(&piThread);
         osCreateThread(&ramromThread, 0, ramromMain, NULL,
-                       &D_800C34E0_main[1024], pri - 1);
+                       &ramromThreadStack[1024], pri - 1);
         osStartThread(&ramromThread);
         __osRestoreInt(savedMask);
         if (oldPri != -1) {
@@ -68,8 +68,8 @@ static void ramromMain(void *arg) {
     u32 sent;
     u8 tmp;
 
-    osCreateMesgQueue(&getRamromQ, D_800C38F8_main, 1);
-    osCreateMesgQueue(&freeRamromQ, D_800C3918_main, 1);
+    osCreateMesgQueue(&getRamromQ, getRamromBuf, 1);
+    osCreateMesgQueue(&freeRamromQ, freeRamromBuf, 1);
     osSetEventMesg(OS_EVENT_RDB_REQ_RAMROM, &getRamromQ, NULL);
     osSetEventMesg(OS_EVENT_RDB_FREE_RAMROM, &freeRamromQ, NULL);
     while (TRUE) {

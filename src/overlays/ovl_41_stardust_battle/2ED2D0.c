@@ -4742,7 +4742,7 @@ extern void *Hu3DMtxBakeIdx;
 extern s16 Hu3DMtxBakeNum;
 extern f32 Hu3DMtxStack[][4][4];
 extern s16 Hu3DMtxStackNo;
-void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
+void Hu3DMotionExec(HmfData *, f32, Hu3DMotionInfo *, s32);
 void Hu3DMotionBlendExec(HmfData *, f32, f32);
 void Hu3DNodeMtxWalk(HmfData *, s16, s16);
 
@@ -4751,7 +4751,7 @@ void stardustBattle_ModelPartMtxGet(s16 index, char *name, Mtx *mtx) {
     HmfModel *model = &HmfModelData[index];
     HmfData *hmf = model->hmf;
     s16 part = Hu3DObjIndexGet(hmf, name);
-    D_800CCF58_main_Struct *s = &Hu3DMotionData[HmfModelData[index].motionNo];
+    Hu3DMotionInfo *s = &Hu3DMotionData[HmfModelData[index].motionNo];
     s16 buf[4];
 
     Hu3DMtxBakeBuf = mtx;
@@ -4776,7 +4776,7 @@ void stardustBattle_ModelPartMtxGet(s16 index, char *name, Mtx *mtx) {
         Hu3DMotionBlendExec(hmf, hmf->unkA4, hmf->unkA8);
     }
     if (hmf->unk94 != NULL) {
-        Hu3DMotionExec(hmf, hmf->unkAC, (D_800CCF58_main_Struct *)hmf->unk94, 0);
+        Hu3DMotionExec(hmf, hmf->unkAC, (Hu3DMotionInfo *)hmf->unk94, 0);
     }
     Hu3DMtxStackNo = 0;
     Hu3DNodeMtxWalk(hmf, 0, part);

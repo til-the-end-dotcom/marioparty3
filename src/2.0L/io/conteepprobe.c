@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s32 D_800D2004_main;
+extern s32 __osEepromRead16K;
 s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data);
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
@@ -28,7 +28,7 @@ s32 osEepromProbe(OSMesgQueue *mq) {
     } else {
         ret = 0;
     }
-    D_800D2004_main = 0;
+    __osEepromRead16K = 0;
     __osSiRelAccess();
     return ret;
 }

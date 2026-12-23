@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u32 *D_800C93D0_main;
+extern u32 *breakpoints;
 extern u32 __rmonTempBreakInst1;
 extern u32 *rmonTempBreakAddr;
 extern u32 __rmonTempBreakInst2;
@@ -57,9 +57,9 @@ int __rmonSetBreak(KKHdrCB_ *req) {
         whichBreak = &__rmonBreakTbl[1];
         lastBreak = &__rmonBreakTbl[16];
     } else {
-        breakBase = (BreakInfo_ *)&D_800C93D0_main;
-        whichBreak = &((BreakInfo_ *)&D_800C93D0_main)[1];
-        lastBreak = &((BreakInfo_ *)&D_800C93D0_main)[16];
+        breakBase = (BreakInfo_ *)&breakpoints;
+        whichBreak = &((BreakInfo_ *)&breakpoints)[1];
+        lastBreak = &((BreakInfo_ *)&breakpoints)[16];
     }
     for (; whichBreak < lastBreak; whichBreak++) {
         if (whichBreak->breakAddress == NULL) {
@@ -116,7 +116,7 @@ int __rmonClearBreak(KKHdrCB_ *req) {
             __rmonWriteWordTo(whichBreak->breakAddress, whichBreak->oldInstruction);
         }
     } else {
-        whichBreak = &((BreakInfo_ *)&D_800C93D0_main)[request->breakpoint];
+        whichBreak = &((BreakInfo_ *)&breakpoints)[request->breakpoint];
         if (whichBreak->breakAddress == NULL) {
             return -2;
         }
@@ -209,7 +209,7 @@ static inline void __rmonSetTempBreak(u32 *addr1, u32 *addr2) {
     *addr1 = 0x40D;
     osWritebackDCache(addr1, 4);
     osInvalICache(addr1, 4);
-    D_800C93D0_main = addr1;
+    breakpoints = addr1;
     if (addr2 != NULL) {
         __rmonTempBreakInst2 = *addr2;
         *addr2 = 0x40D;
@@ -283,14 +283,14 @@ void __rmonGetExceptionStatus(KKStatusEvent_ *reply) {
 void __rmonHitBreak(void) {
     u32 inst;
 
-    if (D_800C93D0_main != NULL) {
-        inst = *D_800C93D0_main;
+    if (breakpoints != NULL) {
+        inst = *breakpoints;
         if ((inst & 0xFC00003F) == 0xD) {
-            *D_800C93D0_main = __rmonTempBreakInst1;
-            osWritebackDCache(D_800C93D0_main, 4);
-            osInvalICache(D_800C93D0_main, 4);
+            *breakpoints = __rmonTempBreakInst1;
+            osWritebackDCache(breakpoints, 4);
+            osInvalICache(breakpoints, 4);
         }
-        D_800C93D0_main = NULL;
+        breakpoints = NULL;
     }
     if (rmonTempBreakAddr != NULL) {
         inst = *rmonTempBreakAddr;
@@ -309,7 +309,7 @@ u32 __rmonReadWordAt(u32 *addr);
 void __rmonWriteWordTo(u32 *addr, u32 val);
 int __rmonGetThreadStatus(int method, int id, void *reply);
 void __rmonSendReply(void *reply, u32 replyLen, u32 replyType);
-extern u8 D_800D6A5C_main;
+extern u8 __rmonRcpAtBreak;
 
 void __rmonHitSpBreak(void) {
     KKStatusEvent_ exceptionReply;
@@ -326,7 +326,7 @@ void __rmonHitSpBreak(void) {
     exceptionReply.error = 0;
     exceptionReply.length = sizeof(exceptionReply);
     __rmonSendReply(&exceptionReply, sizeof(exceptionReply), 2);
-    D_800D6A5C_main = 1;
+    __rmonRcpAtBreak = 1;
 }
 
 void __rmonMaskIdleThreadInts(void);

@@ -6,15 +6,15 @@
 OSPiHandle *osCartRomInit(void);
 extern OSPiHandle *dmaPiHandle;
 extern OSMesgQueue HuRomDmaMesgQ;
-extern void *D_800B2A08_main;
-extern void *D_800CCFA8_main;
-extern OSMesgQueue D_800D6B28_main;
+extern void *HuRomDmaMesgBuf;
+extern void *HuRomPiMesgBuf;
+extern OSMesgQueue HuRomPiMesgQ;
 
 // Start the PI manager and get the cartridge handle.
 void dmaInit(void) {
-    osCreatePiManager(OS_PRIORITY_PIMGR, &D_800D6B28_main, &D_800CCFA8_main, 0x2A);
+    osCreatePiManager(OS_PRIORITY_PIMGR, &HuRomPiMesgQ, &HuRomPiMesgBuf, 0x2A);
     dmaPiHandle = osCartRomInit();
-    osCreateMesgQueue(&HuRomDmaMesgQ, &D_800B2A08_main, 0xA);
+    osCreateMesgQueue(&HuRomDmaMesgQ, &HuRomDmaMesgBuf, 0xA);
 }
 
 // Start one DMA transfer.

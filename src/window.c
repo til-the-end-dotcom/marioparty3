@@ -35,14 +35,14 @@ extern u8 gLanguageIndex;
 extern u8 HuWinCharMarkTbl[];
 extern u8 *HuWinCharTbls[];
 extern s16 HuWinIconSprTbl[12];
-extern s8 D_800BDA6D_main;
+extern s8 HuWinMesMaxWidthLo;
 extern s16 HuWinNextArrowSprRes;
 extern u8 HuWinSizeBreakIgnoreF;
-extern void *D_800CE2C4_main;
+extern void *HuWinTextSprData;
 extern Process *HuWinUpdateProc;
 extern u8 HuWinComKeyWriteIdx;
 extern void *HuWinFontData;
-extern void *D_800D4084_main;
+extern void *HuWinBGSprData;
 extern u8 HuWinInsertMesSizeTbl[5];
 extern u8 HuWinTabWidth;
 extern u8 HuWinComKeyReadIdx;
@@ -54,7 +54,7 @@ extern u16 HuWinMesMaxHeight;
 extern u8 HuWinInsertMesSizeTbl[5];
 extern u8 HuWinTabWidth;
 s32 HuWinCursorMove(TextWindow *, s32);
-extern s32 D_800D209C_main;
+extern s32 HuWinCursorAdvanceLast;
 extern u8 HuWinCharWidthTbl[];
 s32 HuWinNewLine(TextWindow *window);
 void *HuWinBufferGet(s16);
@@ -130,8 +130,8 @@ void HuWinInit(void) {
 
         HuWinInitF = 1;
         HuWinPauseF = 0;
-        D_800D4084_main = DataReadTemp(0x00000029);
-        D_800CE2C4_main = DataReadTemp(0x0000002A);
+        HuWinBGSprData = DataReadTemp(0x00000029);
+        HuWinTextSprData = DataReadTemp(0x0000002A);
 
         for (i = 0; i < ARRAY_COUNT(HuWinIconSprTbl); i++) {
             HuWinIconSprTbl[i] = -1;
@@ -150,8 +150,8 @@ void HuWinInit(void) {
     }
 }
 
-extern u8 D_800A2154_main[];
-extern u8 D_800A2174_main[];
+extern u8 HuWinBGColDefault[];
+extern u8 HuWinDefaultData[];
 void HuWinFrameRound(u8 *buf, s32 w, s32 h);
 void HuWinFrameDraw(u8 *buf, s16 w, s16 h);
 
@@ -223,9 +223,9 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
     window->arrowX = window->w - window->charW - 4;
     window->arrowY = window->h - window->charH;
     window->centerX = window->centerY = 0;
-    window->bgR = D_800A2154_main[0];
-    window->bgG = D_800A2154_main[1];
-    window->bgB = D_800A2154_main[2];
+    window->bgR = HuWinBGColDefault[0];
+    window->bgG = HuWinBGColDefault[1];
+    window->bgB = HuWinBGColDefault[2];
     window->padMask = 15;
     window->choiceNo = window->choiceStart = 0;
     window->attr = 0;
@@ -244,8 +244,8 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
         window->sprSlots[i] = (i < 3) ? 0 : -1;
     }
     window->sprSlots[0x16] = 0;
-    window->bgSprRes = HuSprResRead(D_800D4084_main);
-    window->textSprRes = HuSprResRead(D_800CE2C4_main);
+    window->bgSprRes = HuSprResRead(HuWinBGSprData);
+    window->textSprRes = HuSprResRead(HuWinTextSprData);
     window->sprGrp = grp = HuSprGrpCreate(0x16, 5);
     HuSprAlphaSet(grp, 0, 0x100);
     HuSprAttrReset(grp, 0, 0xFFFF);
@@ -287,7 +287,7 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
     HuSprAnmModeSet(grp, 1, 0);
     HuSprPosSet(grp, 1, 0, 0);
     HuSprParentSet(grp, 1, 0);
-    bcopy(D_800A2174_main, window, 0x20);
+    bcopy(HuWinDefaultData, window, 0x20);
     for (i = 0; i < 0x16; i++) {
         HuSprPriSet(grp, i, HuWinPri);
     }
@@ -893,7 +893,7 @@ s32 HuWinCursorAdvance(TextWindow *window) {
 s32 HuWinCursorMove(TextWindow *window, s32 advance) {
     s32 nextWidth;
 
-    D_800D209C_main = (s16)advance;
+    HuWinCursorAdvanceLast = (s16)advance;
     window->cursorX = advance + window->cursorX;
     if (gLanguageIndex == LANGUAGE_JAPANESE) {
         nextWidth = window->charW;
@@ -974,8 +974,8 @@ void HuWinArrowDispOff(s16 winId) {
 typedef struct HuWinIcon {
     /* 0x00 */ u32 file;
     /* 0x04 */ u32 fileAlt;
-    /* 0x08 */ u8 unk8;
-    /* 0x09 */ u8 unk9;
+    /* 0x08 */ u8 bank;
+    /* 0x09 */ u8 width;
     /* 0x0A */ char unkA[2];
 } HuWinIcon;
 
@@ -1010,7 +1010,7 @@ s32 HuWinIconAdd(s16 winId, s16 icon) {
     }
     window->sprSlots[i] = fileId;
     HuSprAttrSet(window->sprGrp, i, 0x1000);
-    HuSprResSet(window->sprGrp, i, fileId, HuWinIconTbl[icon].unk8);
+    HuSprResSet(window->sprGrp, i, fileId, HuWinIconTbl[icon].bank);
     HuSprPosSet(window->sprGrp, i, window->cursorX - window->centerX, window->cursorY - window->centerY);
     HuSprParentSet(window->sprGrp, i, 0);
     if ((u8)window->color == 0) {
@@ -1025,7 +1025,7 @@ s32 HuWinIconAdd(s16 winId, s16 icon) {
     } else {
         HuSprAttrReset(window->sprGrp, i, 0x8000);
     }
-    return HuWinIconTbl[icon].unk9;
+    return HuWinIconTbl[icon].width;
 }
 
 // Clear the text of a window.
@@ -1731,8 +1731,8 @@ void HuWinAllKill(void) {
             HuWinKill(i);
         }
         DataCloseTemp(HuWinFontData);
-        DataCloseTemp(D_800D4084_main);
-        DataCloseTemp(D_800CE2C4_main);
+        DataCloseTemp(HuWinBGSprData);
+        DataCloseTemp(HuWinTextSprData);
         HuMemMemoryFreeTemp(HuWinData);
         omDelPrcObj(HuWinUpdateProc);
         HuWinInitF = 0;
@@ -1879,7 +1879,7 @@ void HuWinStrConvert(u8 *dst, s32 srcAddr) {
     *dst = 0;
 }
 
-extern u16 D_800A2186_main[];
+extern u16 HuWinShadeColTbl[];
 
 // Set the background color and derive the text shading colors from it.
 void HuWinBGColSet(s16 winId, u8 r, u8 g, u8 b) {
@@ -1898,7 +1898,7 @@ void HuWinBGColSet(s16 winId, u8 r, u8 g, u8 b) {
     HuSprColorSet(window->sprGrp, 0, r, g, b);
     sprite = HuSprGet(window->sprGrp, 1);
     for (i = 0; i < 7; i++) {
-        c = D_800A2186_main[i];
+        c = HuWinShadeColTbl[i];
         cr = ((c >> 8) & 0xF8) * 0.3f + r * 0.7f;
         if (cr >= 256) {
             cr = 255;
@@ -2027,7 +2027,7 @@ void HuWinInsertMesSizeSet(u32 mess, s16 slot) {
     HuWinMesMaxWidth = 0;
     HuWinMesSizeCalc(mess);
     HuWinSizeBreakIgnoreF = 0;
-    HuWinInsertMesSizeTbl[slot] = D_800BDA6D_main;
+    HuWinInsertMesSizeTbl[slot] = HuWinMesMaxWidthLo;
 }
 
 // As HuWinInsertMesSizeSet, with line breaks removed first.
@@ -2051,7 +2051,7 @@ void HuWinInsertMesSizeSetStrip(u8 *mess, s16 slot) {
     if (allocated) {
         HuStrFree(str);
     }
-    HuWinInsertMesSizeTbl[slot] = D_800BDA6D_main;
+    HuWinInsertMesSizeTbl[slot] = HuWinMesMaxWidthLo;
 }
 
 // Give an insert string its own text color.
@@ -2112,67 +2112,67 @@ void HuWinMesRangeSizeGet(s16 *out, s16 first, s16 last) {
     out[1] = HuWinMesMaxHeight + 6;
 }
 
-const u32 D_800A7CB0_main[] = {
+const u32 HuWinSjisRowKataMa[] = {
     0x837E8380, 0x83818382, 0x83848386, 0x83888389, 0x838A838B, 0x838C838D, 0x838F8393, 0x816381A5, 0,
 };
 
-const u32 D_800A7CD4_main[] = {
+const u32 HuWinSjisRowKataTa[] = {
     0x835E8360, 0x83638365, 0x83678369, 0x836A836B, 0x836C836D, 0x836E8371, 0x83748377, 0x837A837D, 0,
 };
 
-const u32 D_800A7CF8_main[] = {
+const u32 HuWinSjisRowKataA[] = {
     0x81A68341, 0x83438345, 0x83478349, 0x834A834C, 0x834E8350, 0x83528354, 0x83568358, 0x835A835C, 0,
 };
 
-const u32 D_800A7D1C_main[] = {
+const u32 HuWinSjisRowKataSmall[] = {
     0x81758176, 0x81498148, 0x81F281F3, 0x83928340, 0x83428344, 0x83468348, 0x83838385, 0x83878362, 0,
 };
 
-const u32 D_800A7D40_main[] = {
+const u32 HuWinSjisRowHiraMa[] = {
     0x82DD82DE, 0x82DF82E0, 0x82E282E4, 0x82E682E7, 0x82E882E9, 0x82EA82EB, 0x82ED82F1, 0x81A681A6, 0,
 };
 
-const u32 D_800A7D64_main[] = {
+const u32 HuWinSjisRowHiraTa[] = {
     0x82BD82BF, 0x82C282C4, 0x82C682C8, 0x82C982CA, 0x82CB82CC, 0x82CD82D0, 0x82D382D6, 0x82D982DC, 0,
 };
 
-const u32 D_800A7D88_main[] = {
+const u32 HuWinSjisRowHiraA[] = {
     0x81A682A0, 0x82A282A4, 0x82A682A8, 0x82A982AB, 0x82AD82AF, 0x82B182B3, 0x82B582B7, 0x82B982BB, 0,
 };
 
-const u32 D_800A7DAC_main[] = {
+const u32 HuWinSjisRowHiraSmall[] = {
     0x814A814B, 0x81418142, 0x815B8144, 0x82F0829F, 0x82A182A3, 0x82A582A7, 0x82E182E3, 0x82E582C1, 0,
 };
 
-const u32 D_800A7DD0_main[] = {
+const u32 HuWinSjisRowLowerP[] = {
     0x82908291, 0x82928293, 0x82948295, 0x82968297, 0x82988299, 0x829A8146, 0x81938145, 0x81A681A6, 0,
 };
 
-const u32 D_800A7DF4_main[] = {
+const u32 HuWinSjisRowLowerA[] = {
     0x81A68281, 0x82828283, 0x82848285, 0x82868287, 0x82888289, 0x828A828B, 0x828C828D, 0x828E828F, 0,
 };
 
-const u32 D_800A7E18_main[] = {
+const u32 HuWinSjisRowUpperP[] = {
     0x826F8270, 0x82718272, 0x82738274, 0x82758276, 0x82778278, 0x82798168, 0x81668169, 0x816A815E, 0,
 };
 
-const u32 D_800A7E3C_main[] = {
+const u32 HuWinSjisRowUpperA[] = {
     0x81A68260, 0x82618262, 0x82638264, 0x82658266, 0x82678268, 0x8269826A, 0x826B826C, 0x826D826E, 0,
 };
 
-const u32 D_800A7E60_main[] = {
+const u32 HuWinSjisRowDigit[] = {
     0x824F8250, 0x82518252, 0x82538254, 0x82558256, 0x82578258, 0x819B8199, 0x817B817C, 0x817E81A8, 0,
 };
 
-const u32 D_800A7E84_main[] = {
+const u32 HuWinSjisRowSymbol[] = {
     0x81A683BF, 0x83C08785, 0x87898788, 0x878783A4, 0x81A7819C, 0x819A8E6E, 0x894581A6, 0x81A681A6, 0,
 };
 
-const u32 D_800A7EA8_main[] = {
+const u32 HuWinSjisRowInsert[] = {
     0x81408740, 0x87418742, 0x87438744, 0x816E94BC, 0x93C18AEE, 0x81A681A6, 0x81A681A6, 0x81A681A6, 0,
 };
 
-const u32 D_800A7ECC_main[] = {
+const u32 HuWinSjisRowCtrl[] = {
     0x8F498D95, 0x90C290D4, 0x8E8797CE, 0x908589A9, 0x949281A6, 0x8D7395C5, 0x81838184, 0x8AD4816D, 0,
 };
 
@@ -2318,7 +2318,7 @@ typedef struct HuWinStyle {
     /* 0x19 */ u8 sprAttr;
 } HuWinStyle; // size: 0x1C
 
-extern HuWinStyle D_800A2384_main[];
+extern HuWinStyle HuWinStyleTbl[];
 
 // Create a hidden window in one of the preset styles (background image and layout).
 s32 HuWinStyledCreate(s32 x, s32 y, s32 type) {
@@ -2328,7 +2328,7 @@ s32 HuWinStyledCreate(s32 x, s32 y, s32 type) {
     s32 winId;
     s32 slot;
 
-    style = &D_800A2384_main[type];
+    style = &HuWinStyleTbl[type];
     winId = HuWinCreate(x, y, style->w, style->h, 0, 12);
     HuWinMesSpeedSet(winId, 0);
     HuWinMesPalSet(winId, 2, 0xFF, 0, 0);

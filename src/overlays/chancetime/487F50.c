@@ -77,8 +77,8 @@ void chancetime_ShowReelBlock(s8);
 
 void MBStatusDuelMapInit(s32, s32);
 void MBStatusDuelPlayerSet(s32, s32);
-void func_800F5F60_shared_board(void);
-void func_800F5F7C_shared_board(void);
+void MBStatusTradeFirstMove(void);
+void MBStatusTradeSecondMove(void);
 void MBStatusItemIconHide(void);
 void chancetime_PlayerCheer(void);
 void chancetime_PlayerNeutralReact(void);
@@ -636,7 +636,7 @@ void HuWinPadMaskSet(s16, s16);
 void HuWinStyledPriSet(s16, s32);
 void chancetime_TradeDestroy(void);
 void chancetime_TradeIdle(void);
-extern s16 D_800D10F2_main;
+extern s16 HuSprReplayHookModelId;
 extern s32 chancetime_window;
 extern s16 chancetime_starShadows[];
 extern s16 chancetime_coinSprites[];
@@ -652,9 +652,9 @@ void chancetime_TradeProc(void) {
 
     obj = omAddObj(20, 21, 0, -1, NULL);
     chancetime_tradeObj = obj;
-    model = &HmfModelData[D_800D10F2_main];
+    model = &HmfModelData[HuSprReplayHookModelId];
     model->layer = (model->layer & 0xF9) | 3;
-    Hu3DModelCameraSet(D_800D10F2_main, 2);
+    Hu3DModelCameraSet(HuSprReplayHookModelId, 2);
     sprite = espFileLoad(0x210026);
     for (i = 0; i < 20; i++) {
         chancetime_coinSprites[i] = InitEspriteSlot(sprite, 0, 1);
@@ -794,8 +794,8 @@ void chancetime_TradeRun(omObjData *obj) {
     MBStatusDuelMapInit(players[0], players[1]);
     MBStatusItemIconHide();
     MBStatusDuelPlayerSet(players[0], players[1]);
-    func_800F5F60_shared_board();
-    func_800F5F7C_shared_board();
+    MBStatusTradeFirstMove();
+    MBStatusTradeSecondMove();
     HuPrcSleep(40);
     chancetime_Transfer(obj);
     if (coin + 1 == GwPlayer[chancetime_playerOrder[0]].coin) {

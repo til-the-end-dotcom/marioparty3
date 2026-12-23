@@ -3,7 +3,7 @@
 #include "PR/osint.h"
 #include "PR/rcp.h"
 
-extern OSTask D_800C3950_main;
+extern OSTask tmp_task;
 
 #define _osVirtualToPhysical(ptr)                \
     if (ptr != NULL) {                           \
@@ -11,7 +11,7 @@ extern OSTask D_800C3950_main;
     }
 
 static inline OSTask *_VirtualToPhysicalTask(OSTask *intp) {
-    OSTask *tp = &D_800C3950_main;
+    OSTask *tp = &tmp_task;
     bcopy(intp, tp, sizeof(OSTask));
     _osVirtualToPhysical(tp->t.ucode);
     _osVirtualToPhysical(tp->t.ucode_data);

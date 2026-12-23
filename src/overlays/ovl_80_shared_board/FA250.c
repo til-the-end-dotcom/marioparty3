@@ -55,8 +55,8 @@ extern OverlayBgEntry mbBackTileDrawTbl[];
 extern OSMesgQueue mbBackDmaMesgQ;
 extern u16 mbMasuLinkNum;
 extern u8 mbBackTPLvl;
-extern s32 D_801012C8_shared_board[];
-extern s32 D_80101318_shared_board[];
+extern s32 mbMasuBmpFileTbl[];
+extern s32 mbMasuBmpMapFileTbl[];
 extern s32* mbBackFileOfsTbl;
 extern u32 mbBackArcRomAddr;
 extern s32 mbBackArcNum;
@@ -65,13 +65,13 @@ extern f32 mbBackScale;
 extern Vec2f mbCameraScreenPos;
 extern f32 mbCameraZoom;
 extern f32 mbBackScroll[];
-extern void* D_80103480_shared_board;
+extern void* mbBackDmaMesgBuf;
 extern OSThread mbBackDmaThread;
 extern OSThread mbBackDecodeThread;
 extern s32 mbBackThreadPri;
-extern void* D_80104898_shared_board;
-extern void* D_80104940_shared_board;
-extern void* D_801049E8_shared_board;
+extern void* mbBackDecodeQueueBuf;
+extern void* mbBackDecodeMesgBuf;
+extern void* mbBackSyncQueueBuf;
 extern s16 mbBackOfsX;
 extern s16 mbBackOfsY;
 extern s16 mbBackHalfW;
@@ -84,15 +84,15 @@ extern Vec mbBackCamTarget;
 extern Vec mbBackCamUp;
 extern Vec mbBackScaleSize;
 extern Vec mbCameraPos3D;
-extern s32 D_80101268_shared_board;
-extern u8 D_8010126C_shared_board;
-extern Gfx D_80101270_shared_board[];
+extern s32 mbBackAnimDrawF;
+extern u8 mbBackAnimTPLvl;
+extern Gfx mbBackDrawDL[];
 extern s32 mbBoardSprDispF;
 extern Process* mbBoardSprProc;
 extern f32 mbCameraSpeed;
 extern void* mbMasuFileData;
 extern s32 D_80105500_shared_board[];
-extern s16 D_80105540_shared_board[];
+extern s16 mbMasuStarTbl[];
 extern s16 mbMasuBlockTblNum;
 extern u8 mbMasuTypeBitTbl[];
 extern s16 mbMasuBlockTblExtNum;
@@ -108,11 +108,10 @@ extern s32* mbBackFileOfsTbl; //TODO: fix type
 extern Vec mbBackStartPos;
 extern f32 mbCameraFarZ;
 extern f32 mbCameraNearZ;
-extern s32 D_8010345C_shared_board;
-extern u16 D_8010345E_shared_board;
+extern s32 mbBackAnimNo;
 extern s32 mbBackTileCacheNo;
 extern BackAnimList *mbBackAnimListTbl;
-extern u8* D_80102DCC_shared_board;
+extern u8* mbBackHvqWorkBuf;
 extern HvqFileHeader* mbBackFileHeader;
 extern OSMesgQueue mbBackDecodeQueue;
 extern OSMesgQueue mbBackDecodeMesgQ;
@@ -153,7 +152,7 @@ void MBBackDataInit(u32 romAddr) {
     offsets = HuMemMemoryAllocTemp(size);
     mbBackFileOfsTbl = offsets;
     dmaRead(romAddr + 4, (u8*)offsets, size);
-    D_80102DCC_shared_board = HuMemMemoryAllocTemp(0x300); //TODO: hardcoded size
+    mbBackHvqWorkBuf = HuMemMemoryAllocTemp(0x300); //TODO: hardcoded size
     mbBackHeader = NULL;
 }
 
@@ -167,7 +166,7 @@ void MBBackClose(void) {
     if (mbBackFileOfsTbl != NULL) {
         HuMemMemoryFreeTemp(mbBackFileOfsTbl);
         mbBackFileOfsTbl = NULL;
-        HuMemMemoryFreeTemp(D_80102DCC_shared_board);
+        HuMemMemoryFreeTemp(mbBackHvqWorkBuf);
     }
 }
 
@@ -390,7 +389,7 @@ static void sMBBackDecodeThread(void) {
             header = entry->compressedData;
             mbBackHvqHeader = entry->compressedData;
             if (header->magic == ASCII_HVQS) {
-                hvqMpsDecode1(&header->data.image, entry->pixels, 0x40, D_80102DCC_shared_board);
+                hvqMpsDecode1(&header->data.image, entry->pixels, 0x40, mbBackHvqWorkBuf);
             } else {
                 // 0x1800 size for decoded tile
                 sMBBackLzDecode(mbBackHvqHeader->data.slide, (u8 *)entry->pixels, 0x1800);
@@ -407,10 +406,10 @@ static void sMBBackDecodeThread(void) {
 
 // Make the message queues and start the tile decode and DMA threads.
 static void sMBBackThreadCreate(void) {
-    osCreateMesgQueue(&mbBackDmaMesgQ, &D_80103480_shared_board, 0x24);
-    osCreateMesgQueue(&mbBackDecodeQueue, &D_80104898_shared_board, 0x24);
-    osCreateMesgQueue(&mbBackDecodeMesgQ, &D_80104940_shared_board, 0x24);
-    osCreateMesgQueue(&mbBackSyncQueue, &D_801049E8_shared_board, 2);
+    osCreateMesgQueue(&mbBackDmaMesgQ, &mbBackDmaMesgBuf, 0x24);
+    osCreateMesgQueue(&mbBackDecodeQueue, &mbBackDecodeQueueBuf, 0x24);
+    osCreateMesgQueue(&mbBackDecodeMesgQ, &mbBackDecodeMesgBuf, 0x24);
+    osCreateMesgQueue(&mbBackSyncQueue, &mbBackSyncQueueBuf, 2);
     mbBackThreadPri = 1;
     osCreateThread(&mbBackDecodeThread, 0x64, (void (*)(void*)) sMBBackDecodeThread, NULL, &mbBackDecodeQueue, 1);
     osStartThread(&mbBackDecodeThread);
@@ -574,10 +573,10 @@ static OverlayBgEntry *sMBBackTileGet(u16 tileNo) {
     entry = mbBackTileTbl;
     bank = 0;
 
-    if (D_8010345C_shared_board != 0) {
+    if (mbBackAnimNo != 0) {
         for (i = 0; i < mbBackAnimListTbl[mbBackTileCacheNo].num - 1; i++) {
             if (tileNo == mbBackAnimListTbl[mbBackTileCacheNo].list[i]) {
-                bank = D_8010345C_shared_board;
+                bank = mbBackAnimNo;
             }
         }
     }
@@ -742,7 +741,7 @@ static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
     tileY = (s32)(((f32)(((mbBackHalfH + mbBackOfsY)) - 120) - ((240.0f - (240.0f / mbCameraZoom)) / 2.0f)) / 48.0f) - ((((mbBackHalfH + mbBackOfsY)) - 120) / 48);
     tileX = (s32)(((f32)(((mbBackHalfW + mbBackOfsX)) - 160) - ((320.0f - (320.0f / mbCameraZoom)) / 2.0f)) / 64.0f) - ((((mbBackHalfW + mbBackOfsX)) - 160) / 64);
 
-    gSPDisplayList((*gfx)++, D_80101270_shared_board);
+    gSPDisplayList((*gfx)++, mbBackDrawDL);
     gDPSetEnvColor((*gfx)++, 0xFF, 0xFF, 0xFF, mbBackTPLvl);
 
     if (mbBackTPLvl < 0xFF) {
@@ -767,7 +766,7 @@ static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
                 continue;
             }
 
-            if (D_80101268_shared_board != 0 && D_8010126C_shared_board == 0xFF) {
+            if (mbBackAnimDrawF != 0 && mbBackAnimTPLvl == 0xFF) {
                 for (i = 0; i < (mbBackAnimListTbl->num - 1) && i < 0x24; i++) {
                     if (bgEntry->tileNo == mbBackTileDrawTbl[i].tileNo) {
                         break;
@@ -786,7 +785,7 @@ static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
                 0
             );
 
-            if (D_80101268_shared_board != 0 && D_8010126C_shared_board > 0 && D_8010126C_shared_board < 0xFF) {
+            if (mbBackAnimDrawF != 0 && mbBackAnimTPLvl > 0 && mbBackAnimTPLvl < 0xFF) {
                 for (i = 0; i < (mbBackAnimListTbl->num - 1) && i < 0x24; i++) {
                     if (bgEntry->tileNo == mbBackTileDrawTbl[i].tileNo) {
                         break;
@@ -794,7 +793,7 @@ static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
                 }
                 if (i != (mbBackAnimListTbl->num - 1) && i != 0x24) {
                     bgEntry = &mbBackTileDrawTbl[i];
-                    gDPSetEnvColor((*gfx)++, 0xFF, 0xFF, 0xFF, D_8010126C_shared_board);
+                    gDPSetEnvColor((*gfx)++, 0xFF, 0xFF, 0xFF, mbBackAnimTPLvl);
                     gDPSetCombineLERP((*gfx)++, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT);
                     gDPSetRenderMode((*gfx)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
 
@@ -1460,7 +1459,7 @@ void MBBackColorModeSet(s16 modeNo) {
 }
 
 // Sleep forever. Not called by any C code.
-void func_800EA4CC_shared_board(void) {
+void MBBackIdleProc(void) {
     while (1) {
         HuPrcVSleep();
     }
@@ -1476,10 +1475,10 @@ static void MBMasuBmpCreate(s16 modeNo) {
     switch (modeNo) {
         case 0:
         default:
-            files = D_801012C8_shared_board;
+            files = mbMasuBmpFileTbl;
             break;
         case 1:
-            files = D_80101318_shared_board;
+            files = mbMasuBmpMapFileTbl;
             break;
     }
 
@@ -1537,7 +1536,7 @@ void MBMasuBmpChange(s16 modeNo) {
 
 // Record the space where star number starNo can appear.
 void MBMasuStarSet(s32 starNo, s16 spaceIdx) {
-    D_80105540_shared_board[starNo] = spaceIdx;
+    mbMasuStarTbl[starNo] = spaceIdx;
 }
 
 extern u16 mbMasuDispF;

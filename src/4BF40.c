@@ -5,12 +5,12 @@
 #include "common.h"
 #include "game/camera.h"
 
-extern f32 D_800CB890_main;
-extern f32 D_800CCF98_main[];
-extern f32 D_800CE17C_main[];
+extern f32 omOutViewBack;
+extern f32 omOutViewDistM[];
+extern f32 omOutViewDataX[];
 extern f32 omOutViewData[][6];
-extern f32 D_800D4198_main[];
-extern f32 D_800D5210_main;
+extern f32 omOutViewBackM[];
+extern f32 omOutViewDist;
 extern omObjData *omPracticeQuitObj;
 extern s32 omExitDelayTime;
 extern Gfx *gMainGfxPos;
@@ -32,12 +32,12 @@ void omOutView(omObjData *object) {
     up.x = sindf(rot_y) * sindf(rot_x);
     up.y = cosdf(rot_x);
     up.z = cosdf(rot_y) * sindf(rot_x);
-    D_800CE17C_main[0] = pos.x;
-    D_800CE17C_main[1] = pos.z;
-    D_800CE17C_main[-1] = CRot.y; // actually D_800CE178_main?
-    D_800CE17C_main[2] = gCameraList->fov[0];
-    D_800CE17C_main[3] = D_800D5210_main;
-    D_800CE17C_main[4] = D_800CB890_main;
+    omOutViewDataX[0] = pos.x;
+    omOutViewDataX[1] = pos.z;
+    omOutViewDataX[-1] = CRot.y; // actually omOutViewDataSingle?
+    omOutViewDataX[2] = gCameraList->fov[0];
+    omOutViewDataX[3] = omOutViewDist;
+    omOutViewDataX[4] = omOutViewBack;
     Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
     Hu3DCamUpdateMtx(0);
 }
@@ -64,8 +64,8 @@ void omOutViewMulti(omObjData *object) {
         omOutViewData[i][2] = pos.z;
         omOutViewData[i][0] = CRotM[i].y;
         omOutViewData[i][3] = gCameraList[i].fov[0];
-        omOutViewData[i][4] = D_800CCF98_main[i];
-        omOutViewData[i][5] = D_800D4198_main[i];
+        omOutViewData[i][4] = omOutViewDistM[i];
+        omOutViewData[i][5] = omOutViewBackM[i];
         Hu3DCamSetPositionOrientation(i, &pos, &at, &up);
         Hu3DCamUpdateMtx(i);
     }
@@ -292,12 +292,12 @@ void HuScrollBgUpdate(omObjData *object) {
     up.x = sindf(rot_y) * sindf(rot_x);
     up.y = cosdf(rot_x);
     up.z = cosdf(rot_y) * sindf(rot_x);
-    D_800CE17C_main[0] = pos.x;
-    D_800CE17C_main[1] = pos.z;
-    D_800CE17C_main[-1] = CRot.y;
-    D_800CE17C_main[2] = gCameraList->fov[0];
-    D_800CE17C_main[3] = D_800D5210_main;
-    D_800CE17C_main[4] = D_800CB890_main;
+    omOutViewDataX[0] = pos.x;
+    omOutViewDataX[1] = pos.z;
+    omOutViewDataX[-1] = CRot.y;
+    omOutViewDataX[2] = gCameraList->fov[0];
+    omOutViewDataX[3] = omOutViewDist;
+    omOutViewDataX[4] = omOutViewBack;
     Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
     Hu3DCamUpdateMtx(0);
     dist = HuSqrtf((Center.x - pos.x) * (Center.x - pos.x) + (Center.y - pos.y) * (Center.y - pos.y) + (Center.z - pos.z) * (Center.z - pos.z));
@@ -343,8 +343,8 @@ void HuScrollBgUpdateMulti(omObjData *object) {
         omOutViewData[i][2] = pos.z;
         omOutViewData[i][0] = CRotM[i].y;
         omOutViewData[i][3] = gCameraList[i].fov[0];
-        omOutViewData[i][4] = D_800CCF98_main[i];
-        omOutViewData[i][5] = D_800D4198_main[i];
+        omOutViewData[i][4] = omOutViewDistM[i];
+        omOutViewData[i][5] = omOutViewBackM[i];
         Hu3DCamSetPositionOrientation(i, &pos, &at, &up);
         Hu3DCamUpdateMtx(i);
         dist = HuSqrtf((CenterM[i].x - pos.x) * (CenterM[i].x - pos.x) + (CenterM[i].y - pos.y) * (CenterM[i].y - pos.y) + (CenterM[i].z - pos.z) * (CenterM[i].z - pos.z));

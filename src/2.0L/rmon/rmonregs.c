@@ -163,7 +163,7 @@ extern u32 __rmonSaveSpPc;
 extern u32 __rmonSaveImemWord;
 extern u32 __rmonSaveDmemWord;
 extern u32 __rmonSaveDmemWord4;
-extern u32 D_800C8F40_main;
+extern u32 __rmonSaveDmemWord8;
 extern u32 __rmonSaveDmemWordC;
 
 static inline void LoadStoreSU(int opcode, int regno) {
@@ -316,7 +316,7 @@ int __rmonGetVRegs(KKHeaderR_ *req) {
     __rmonSaveImemWord = __rmonReadWordAt((u32 *)0x04001000);
     __rmonSaveDmemWord = __rmonReadWordAt((u32 *)0x04000000);
     __rmonSaveDmemWord4 = __rmonReadWordAt((u32 *)0x04000004);
-    D_800C8F40_main = __rmonReadWordAt((u32 *)0x04000008);
+    __rmonSaveDmemWord8 = __rmonReadWordAt((u32 *)0x04000008);
     __rmonSaveDmemWordC = __rmonReadWordAt((u32 *)0x0400000C);
     for (i = 0; i < 32; i++) {
         LoadStoreVU(0x3A, i);
@@ -324,8 +324,8 @@ int __rmonGetVRegs(KKHeaderR_ *req) {
     }
     __rmonWriteWordTo((u32 *)0x04000000, __rmonSaveDmemWord);
     __rmonWriteWordTo((u32 *)0x04000004, __rmonSaveDmemWord4);
-    __rmonWriteWordTo((u32 *)0x04000008, D_800C8F40_main);
-    __rmonWriteWordTo((u32 *)0x0400000C, D_800C8F40_main);
+    __rmonWriteWordTo((u32 *)0x04000008, __rmonSaveDmemWord8);
+    __rmonWriteWordTo((u32 *)0x0400000C, __rmonSaveDmemWord8);
     __rmonWriteWordTo((u32 *)0x04001000, __rmonSaveImemWord);
     __rmonWriteWordTo((u32 *)0x04080000, __rmonSaveSpPc);
     return 0;
@@ -343,7 +343,7 @@ int __rmonSetVRegs(KKHeaderR_ *req) {
     __rmonSaveImemWord = __rmonReadWordAt((u32 *)0x04001000);
     __rmonSaveDmemWord = __rmonReadWordAt((u32 *)0x04000000);
     __rmonSaveDmemWord4 = __rmonReadWordAt((u32 *)0x04000004);
-    D_800C8F40_main = __rmonReadWordAt((u32 *)0x04000008);
+    __rmonSaveDmemWord8 = __rmonReadWordAt((u32 *)0x04000008);
     __rmonSaveDmemWordC = __rmonReadWordAt((u32 *)0x0400000C);
     for (i = 0; i < 32; i++) {
         __rmonCopyWords((u32 *)0x04000000, &request->vregs[i], 4);
@@ -351,8 +351,8 @@ int __rmonSetVRegs(KKHeaderR_ *req) {
     }
     __rmonWriteWordTo((u32 *)0x04000000, __rmonSaveDmemWord);
     __rmonWriteWordTo((u32 *)0x04000004, __rmonSaveDmemWord4);
-    __rmonWriteWordTo((u32 *)0x04000008, D_800C8F40_main);
-    __rmonWriteWordTo((u32 *)0x0400000C, D_800C8F40_main);
+    __rmonWriteWordTo((u32 *)0x04000008, __rmonSaveDmemWord8);
+    __rmonWriteWordTo((u32 *)0x0400000C, __rmonSaveDmemWord8);
     __rmonWriteWordTo((u32 *)0x04001000, __rmonSaveImemWord);
     __rmonWriteWordTo((u32 *)0x04080000, __rmonSaveSpPc);
     reply.object = request->tid;

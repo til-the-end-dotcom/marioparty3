@@ -1077,7 +1077,7 @@ void bowserToss_BowserInit(s16 index) {
     u8 saved02;
     u8 saved06;
     s32 size;
-    D_800CCF58_main_Struct *motion;
+    Hu3DMotionInfo *motion;
     s16 bit;
 
     bowser->obj = MgPlayerObjs[index];
@@ -2607,7 +2607,7 @@ void bowserToss_HookAnimBake(s16, s16, BowserTossAnimBuf *, s16, s16, s16);
 
 // Record the path of a model's hook through a motion.
 BowserTossAnimBuf *bowserToss_HookAnimCreate(s16 model, s16 step, void *motion, s16 alt, s16 keepModel) {
-    D_800CCF58_main_Struct *sprite;
+    Hu3DMotionInfo *sprite;
     HmfData *hmf;
     s16 count;
     BowserTossAnimBuf *buf;
@@ -2633,14 +2633,14 @@ extern void *Hu3DMtxBakeIdx;
 extern s16 Hu3DMtxBakeNum;
 extern s16 Hu3DMtxStackNo;
 extern f32 Hu3DMtxStack[4][4];
-void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
+void Hu3DMotionExec(HmfData *, f32, Hu3DMotionInfo *, s32);
 void Hu3DNodeMtxWalk(HmfData *, s32, s16);
 
 // Fill in the matrices of a hook path.
 void bowserToss_HookAnimBake(s16 model, s16 step, BowserTossAnimBuf *buf, s16 count, s16 alt, s16 frame) {
     HmfData *hmf = HmfModelData[model].hmf;
-    D_800CCF58_main_Struct *main = &Hu3DMotionData[HmfModelData[model].motionNo];
-    D_800CCF58_main_Struct *sub = &Hu3DMotionData[HmfModelData[model].layerMotionNo];
+    Hu3DMotionInfo *main = &Hu3DMotionData[HmfModelData[model].motionNo];
+    Hu3DMotionInfo *sub = &Hu3DMotionData[HmfModelData[model].layerMotionNo];
     s16 i;
 
     Hu3DMtxBakeBuf = buf->frameData;

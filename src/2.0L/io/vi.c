@@ -4,10 +4,6 @@
 
 extern __OSViContext __osViContexts[2];
 extern __OSViContext *__osViDevCurr;
-extern s32 D_80000300;
-extern OSViMode D_800A4160_main;
-extern OSViMode D_800A41B0_main;
-extern OSViMode D_800A4110_main;
 void osViSwapContext(void);
 
 void __osViInit(void) {
@@ -18,12 +14,12 @@ void __osViInit(void) {
     __osViDevCurr->retraceCount = 1;
     __osViNext->framep = (void *)K0BASE;
     __osViDevCurr->framep = (void *)K0BASE;
-    if (D_80000300 == OS_TV_PAL) {
-        __osViNext->modep = &D_800A4160_main;
-    } else if (D_80000300 == OS_TV_MPAL) {
-        __osViNext->modep = &D_800A41B0_main;
+    if (osTvType == OS_TV_PAL) {
+        __osViNext->modep = &osViModePalLan1;
+    } else if (osTvType == OS_TV_MPAL) {
+        __osViNext->modep = &osViModeMpalLan1;
     } else {
-        __osViNext->modep = &D_800A4110_main;
+        __osViNext->modep = &osViModeNtscLan1;
     }
     __osViNext->state = VI_STATE_BLACK;
     __osViNext->control = __osViNext->modep->comRegs.ctrl;

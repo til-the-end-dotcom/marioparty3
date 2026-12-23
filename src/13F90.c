@@ -42,19 +42,19 @@ void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
     fx = HuMemAllocTag(sizeof(HmfParticle), (s16)(hmf->unk0E + 1));
     m->unkBC = fx;
     e = HuMemAllocTag(hmf->unk1A * sizeof(HmfParticleData), (s16)(hmf->unk0E + 1));
-    fx->unk58 = e;
+    fx->parts = e;
     if (mode == -1) {
-        fx->unk18 = func;
+        fx->updateFunc = func;
     }
     fx->unk02 = 0;
-    fx->unk04 = 0;
-    fx->unk08 = fx->unk0C = 0.0f;
+    fx->flags = 0;
+    fx->dist = fx->distSpeed = 0.0f;
     if (name != NULL) {
-        fx->unk00 = Hu3DObjIndexGet(HmfModelData[model].hmf, name);
-        start = (s16)hmf->unk60[fx->unk00].unk2C;
-        count = (s16)hmf->unk60[fx->unk00].unk2E;
+        fx->objNo = Hu3DObjIndexGet(HmfModelData[model].hmf, name);
+        start = (s16)hmf->unk60[fx->objNo].unk2C;
+        count = (s16)hmf->unk60[fx->objNo].unk2E;
     } else {
-        fx->unk00 = -1;
+        fx->objNo = -1;
         start = 0;
         count = hmf->unk1A;
     }
@@ -75,41 +75,41 @@ void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
     grp = &((HmfParticleQuad *)hmf->unkB0)[start];
     for (temp = 0; temp < grp->count; temp++) {
         vtx = &((Vtx *)hmf->unk40)[grp->idx[temp]];
-        fx->unk28[temp].x = vtx->v.ob[0] - grp->center.x;
-        fx->unk28[temp].y = vtx->v.ob[1] - grp->center.y;
-        fx->unk28[temp].z = vtx->v.ob[2] - grp->center.z;
+        fx->verts[temp].x = vtx->v.ob[0] - grp->center.x;
+        fx->verts[temp].y = vtx->v.ob[1] - grp->center.y;
+        fx->verts[temp].z = vtx->v.ob[2] - grp->center.z;
     }
 
     if (mode != -1) {
         switch (mode) {
             case 0:
-                fx->unk18 = HuParticleUpdateNone;
+                fx->updateFunc = HuParticleUpdateNone;
                 break;
             case 1:
-                fx->unk18 = HuParticleUpdateBurst;
+                fx->updateFunc = HuParticleUpdateBurst;
                 break;
             case 2:
-                fx->unk18 = HuParticleUpdateFountain;
+                fx->updateFunc = HuParticleUpdateFountain;
                 break;
         }
         side = HuSqrtf(count);
         for (i = 0; i < count; i++) {
-            e->unk04 = 1.0f;
-            e->unk0C = e->unk10 = e->unk14 = 0.0f;
+            e->speed = 1.0f;
+            e->x = e->y = e->z = 0.0f;
             temp = order[i];
             yaw = 360.0f / side * (temp % side);
             s = sindf(yaw);
             pitch = 180.0f / side * (temp / side);
-            e->unk18 = e->unk24 = s * sindf(pitch);
-            e->unk1C = e->unk28 = cosdf(pitch);
+            e->dirX = e->velX = s * sindf(pitch);
+            e->dirY = e->velY = cosdf(pitch);
             c = cosdf(yaw);
-            e->unk20 = e->unk2C = c * sindf(pitch);
-            e->unk08 = 1.0f;
+            e->dirZ = e->velZ = c * sindf(pitch);
+            e->scale = 1.0f;
             e++;
         }
     } else {
         for (i = 0; i < count; i++) {
-            e->unk0C = e->unk10 = e->unk14 = e->unk08 = e->unk18 = e->unk1C = e->unk20 = 0.0f;
+            e->x = e->y = e->z = e->scale = e->dirX = e->dirY = e->dirZ = 0.0f;
             e++;
         }
     }
@@ -119,12 +119,12 @@ void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
 
 // Clear the effect flag bits in clearBits, then set those in setBits.
 void HuParticleFlagSet(s16 model, s32 clearBits, s32 setBits) {
-    HmfModelData[model].unkBC->unk04 = setBits | (HmfModelData[model].unkBC->unk04 & ~clearBits);
+    HmfModelData[model].unkBC->flags = setBits | (HmfModelData[model].unkBC->flags & ~clearBits);
 }
 
 // Read the effect flags.
 s16 HuParticleFlagGet(s16 model) {
-    return HmfModelData[model].unkBC->unk04;
+    return HmfModelData[model].unkBC->flags;
 }
 
 // Set the effect's frame counter (0 restarts it).
@@ -208,12 +208,12 @@ void HuParticleDraw(s16 model, s16 obj) {
             n = grp->count & 0x7F;
             idx = grp->idx;
             o = out;
-            scale = light->unk08;
+            scale = light->scale;
             for (i = 0; i < n; i++) {
                 v = &vtx[*idx];
-                v->v.ob[0] = o->x * scale + light->unk0C;
-                v->v.ob[1] = o->y * scale + light->unk10;
-                v->v.ob[2] = o->z * scale + light->unk14;
+                v->v.ob[0] = o->x * scale + light->x;
+                v->v.ob[1] = o->y * scale + light->y;
+                v->v.ob[2] = o->z * scale + light->z;
                 w = &vtx[*idx++];
                 w->v.cn[0] = light->unk00[0];
                 w->v.cn[1] = light->unk00[1];
@@ -228,12 +228,12 @@ void HuParticleDraw(s16 model, s16 obj) {
             n = grp->count & 0x7F;
             idx = grp->idx;
             o = out;
-            scale = light->unk08;
+            scale = light->scale;
             for (i = 0; i < n; i++) {
                 v = &vtx[*idx++];
-                v->v.ob[0] = o->x * scale + light->unk0C;
-                v->v.ob[1] = o->y * scale + light->unk10;
-                v->v.ob[2] = o->z * scale + light->unk14;
+                v->v.ob[0] = o->x * scale + light->x;
+                v->v.ob[1] = o->y * scale + light->y;
+                v->v.ob[2] = o->z * scale + light->z;
                 o++;
             }
             grp++;
@@ -260,40 +260,40 @@ void HuParticleUpdateBurst(s16 model) {
 
     hmf = HmfModelData[model].hmf;
     fx = HmfModelData[model].unkBC;
-    if (fx->unk00 == -1) {
+    if (fx->objNo == -1) {
         count = hmf->unk1A;
     } else {
-        count = hmf->unk60[fx->unk00].unk2E;
+        count = hmf->unk60[fx->objNo].unk2E;
     }
-    e = fx->unk58;
+    e = fx->parts;
     if (fx->unk02 >= 50) {
-        if (!(fx->unk04 & 1)) {
+        if (!(fx->flags & 1)) {
             return;
         }
         fx->unk02 = 0;
     }
     scale = 2.0f * cosdf(fx->unk02 * 1.8f);
     if (fx->unk02 <= 0) {
-        fx->unk04 &= ~4;
-        fx->unk08 = 0.0f;
-        fx->unk0C = 10.0f;
+        fx->flags &= ~4;
+        fx->dist = 0.0f;
+        fx->distSpeed = 10.0f;
         for (i = 0; i < (s16)count; i++) {
-            e[i].unk04 = (rand8() & 0xF) * 0.1f;
+            e[i].speed = (rand8() & 0xF) * 0.1f;
         }
         scale = 0.0f;
     }
-    dist = fx->unk08;
+    dist = fx->dist;
     for (i = 0; i < (s16)count; i++, e++) {
-        speed = e->unk04;
-        e->unk0C = dist * e->unk18 * speed;
-        e->unk10 = dist * e->unk1C * speed;
-        e->unk14 = dist * e->unk20 * speed;
-        e->unk08 = scale;
+        speed = e->speed;
+        e->x = dist * e->dirX * speed;
+        e->y = dist * e->dirY * speed;
+        e->z = dist * e->dirZ * speed;
+        e->scale = scale;
     }
-    fx->unk08 += fx->unk0C;
-    fx->unk0C *= 0.98;
+    fx->dist += fx->distSpeed;
+    fx->distSpeed *= 0.98;
     if (++fx->unk02 >= 50) {
-        fx->unk04 |= 4;
+        fx->flags |= 4;
     }
 }
 
@@ -310,48 +310,48 @@ void HuParticleUpdateFountain(s16 model) {
 
     hmf = HmfModelData[model].hmf;
     fx = HmfModelData[model].unkBC;
-    if (fx->unk00 == -1) {
+    if (fx->objNo == -1) {
         count = hmf->unk1A;
     } else {
-        count = hmf->unk60[fx->unk00].unk2E;
+        count = hmf->unk60[fx->objNo].unk2E;
     }
     if (fx->unk02 >= 100) {
-        if (!(fx->unk04 & 1)) {
+        if (!(fx->flags & 1)) {
             return;
         }
         fx->unk02 = 0;
     }
     scale = 2.0f * cosdf(fx->unk02 * 0.9f);
     if (fx->unk02 <= 0) {
-        fx->unk04 &= ~4;
+        fx->flags &= ~4;
         scale = 0.0f;
-        e = fx->unk58;
+        e = fx->parts;
         for (i = 0; i < (s16)count; i++, e++) {
-            e->unk0C = e->unk10 = e->unk14 = 0.0f;
-            e->unk24 = e->unk18 * 10.0f;
-            e->unk28 = e->unk1C * 10.0f;
-            e->unk2C = e->unk20 * 10.0f;
+            e->x = e->y = e->z = 0.0f;
+            e->velX = e->dirX * 10.0f;
+            e->velY = e->dirY * 10.0f;
+            e->velZ = e->dirZ * 10.0f;
         }
     }
-    e = fx->unk58;
+    e = fx->parts;
     modelY = HmfModelData[model].pos.y;
     for (i = 0; i < (s16)count; i++, e++) {
-        e->unk0C = e->unk24 * e->unk04 + e->unk0C;
-        e->unk10 = e->unk28 * e->unk04 + e->unk10;
-        e->unk14 = e->unk2C * e->unk04 + e->unk14;
-        e->unk28 -= 0.1f;
-        if (modelY + e->unk10 < 0.0f) {
-            e->unk10 = -modelY;
-            e->unk24 *= 0.9f;
-            e->unk28 = -(e->unk28 * 0.3f);
-            e->unk2C *= 0.9f;
+        e->x = e->velX * e->speed + e->x;
+        e->y = e->velY * e->speed + e->y;
+        e->z = e->velZ * e->speed + e->z;
+        e->velY -= 0.1f;
+        if (modelY + e->y < 0.0f) {
+            e->y = -modelY;
+            e->velX *= 0.9f;
+            e->velY = -(e->velY * 0.3f);
+            e->velZ *= 0.9f;
         }
-        e->unk24 *= 0.999f;
-        e->unk28 *= 0.999f;
-        e->unk2C *= 0.999f;
-        e->unk08 = scale;
+        e->velX *= 0.999f;
+        e->velY *= 0.999f;
+        e->velZ *= 0.999f;
+        e->scale = scale;
     }
     if (++fx->unk02 >= 100) {
-        fx->unk04 |= 4;
+        fx->flags |= 4;
     }
 }

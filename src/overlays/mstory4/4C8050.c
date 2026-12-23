@@ -4,9 +4,9 @@ u8 HuSprAnimDataLoad(s32);
 extern u8 mstory4_FireworkColorList[];
 
 typedef struct Unk {
-    /* 0x00 */ s16 unk_00;
+    /* 0x00 */ s16 count;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ s16 (*unk_04)[2];
+    /* 0x04 */ s16 (*pos)[2];
 } Unk; // sizeof 0x8
 extern const Unk mstory4_DotList[6];
 extern const s32 mstory4_DotGroupSizeList[];
@@ -36,7 +36,7 @@ typedef struct PtclEnt {
     /* 0x2C */ char unk2C[4];
 } PtclEnt; // sizeof 0x30
 typedef struct PtclWork {
-    /* 0x00 */ s16 unk00;
+    /* 0x00 */ s16 objNo;
     /* 0x02 */ s16 tick;
     /* 0x04 */ u16 flags;
     /* 0x06 */ char unk06[2];
@@ -108,12 +108,12 @@ s16 mstory4_ParticleModelCreate(s32 dataNum, s32 attr);
 s16 mstory4_ParticleHmfCreate(s32 dataNum, s32 attr);
 void mstory4_ParticleHook(s16);
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
@@ -185,9 +185,9 @@ extern struct {
     s32 voiceOn;
 } mstory4_StarScriptEnding;
 extern s32 mstory4_StarFloatStopF;
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec mstory4_CameraEye;
 extern Vec mstory4_CameraTarget;
 extern Vec mstory4_CameraUp;
@@ -201,8 +201,8 @@ extern MStory4SeSlot mstory4_VoiceEnding[];
 extern s32 mstory4_PadNo;
 typedef struct MStory4ModelWork {
     /* 0x00 */ char unk00[0x10];
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x10 */ f32 spread;
+    /* 0x14 */ f32 timer;
     /* 0x18 */ char unk18[4];
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
@@ -225,8 +225,8 @@ extern MStory4ObjCtl mstory4_ScriptSlot;
 void mstory4_ScriptStep1(omObjData *);
 extern omObjData *mstory4_TumbleObj;
 typedef struct MStory4PosWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+    /* 0x00 */ s16 time;
+    /* 0x02 */ s16 delay;
     /* 0x04 */ Vec pos;
 } MStory4PosWork;
 void mstory4_FireworkProc(void);
@@ -862,7 +862,7 @@ void mstory4_TumbleProcEnding(void) {
     HmfAnimFlagSet((s16)mstory4_TumbleFaceAnimsEnding[0], 1, 0);
     HmfAnimBankSet((s16)mstory4_TumbleFaceAnimsEnding[0], 0);
     mstory4_TumbleFaceSlotEnding = HmfAnimLink(HmfModelData[obj->model[1]].hmf, (s16)mstory4_TumbleFaceAnimsEnding[0], 0, mstory4_TumbleAnimNameEnding);
-    mstory4_TumbleFaceAnimsEnding[0] = HmfAnimTbl[mstory4_TumbleFaceAnimsEnding[0]].unk_00;
+    mstory4_TumbleFaceAnimsEnding[0] = HmfAnimTbl[mstory4_TumbleFaceAnimsEnding[0]].dataNo;
     data = DataRead(0xA0080);
     mstory4_TumbleFaceAnimsEnding[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
@@ -1131,7 +1131,7 @@ const char mstory4_AuraName0[] = "c221_000-aura_0";
 typedef struct MStory4Anim {
     /* 0x00 */ char unk00[0x10];
     /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x14 */ f32 rotY;
     /* 0x18 */ char unk18[4];
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
@@ -1386,10 +1386,10 @@ void mstory4_ScriptStep1(omObjData *self) {
     Hu3DMotionTrackOff(tumble->model[6], HmfModelData[tumble->model[6]].motionNo, mstory4_LightHookName, 0x4C, 0x46);
     parts[0] = (MStory4Anim *)Hu3DModelObjGroupGet(tumble->model[6], mstory4_LightHookName);
     y = 0.0f;
-    parts[0]->unk14 = y;
+    parts[0]->rotY = y;
     parts[0]->unk3C = y;
     for (i = 0; i < 10; i++) {
-        parts[0]->unk14 += 4.5f;
+        parts[0]->rotY += 4.5f;
         parts[0]->unk3C += 4.5f;
         parts[0]->unk10 += 0.5f;
         parts[0]->unk34 += 0.5f;
@@ -1402,7 +1402,7 @@ void mstory4_ScriptStep1(omObjData *self) {
     Hu3DMotionShiftSet(tumble->model[1], HmfModelData[tumble->motion[0]].motionNo, 0, 10, 2);
     mstory4_ObjRotToXYZ(tumble, 10.0f, -20.0f, 0.0f, 10);
     for (i = 0; i < 10; i++) {
-        parts[0]->unk14 -= 4.5f;
+        parts[0]->rotY -= 4.5f;
         parts[0]->unk3C -= 4.5f;
         parts[0]->unk10 -= 0.5f;
         parts[0]->unk34 -= 0.5f;
@@ -1844,10 +1844,10 @@ void mstory4_ScriptDotsCreate(void) {
     data = DataRead(0x1D001D);
     k = 0;
     for (i = 0; i < 6; i++) {
-        for (j = 0; j < mstory4_DotList[i].unk_00; j++) {
+        for (j = 0; j < mstory4_DotList[i].count; j++) {
             mstory4_DotSprId = HuSprResRead(data);
             mstory4_DotSpr[k] = InitEspriteSlot(mstory4_DotSprId, 0, 1);
-            espPosSet(mstory4_DotSpr[k], mstory4_DotList[i].unk_04[j][0], mstory4_DotList[i].unk_04[j][1]);
+            espPosSet(mstory4_DotSpr[k], mstory4_DotList[i].pos[j][0], mstory4_DotList[i].pos[j][1]);
             espAttrSet(mstory4_DotSpr[k], 0x1000);
             espColorSet(mstory4_DotSpr[k], 0xFF, 0xFF, 0xDC);
             espAttrSet(mstory4_DotSpr[k], 8);
@@ -1884,7 +1884,7 @@ void mstory4_ScriptDotsCreate(void) {
     HuAudFXPlay(0x227);
     k = 0;
     for (i = 0; i < 6; i++) {
-        for (j = 0; j < mstory4_DotList[i].unk_00; j++) {
+        for (j = 0; j < mstory4_DotList[i].count; j++) {
             espAnimFrameSet(mstory4_DotSpr[k], 0, 0);
             espAnimTypeSet(mstory4_DotSpr[k], 1);
             espDispOn(mstory4_DotSpr[k]);
@@ -1960,7 +1960,7 @@ void mstory4_ScriptBoardShow(void) {
     MBDBackCreate(0x20, 0);
     mstory4_EndPictureHide(7);
     for (i = 0; i < 6; i++) {
-        for (j = 0; j < mstory4_DotList[i].unk_00; j++) {
+        for (j = 0; j < mstory4_DotList[i].count; j++) {
             espAnimFrameSet(mstory4_DotSpr[k], 0, 0);
             espAnimTypeSet(mstory4_DotSpr[k], 1);
             espDispOff(mstory4_DotSpr[k]);
@@ -2049,7 +2049,7 @@ s16 mstory4_ParticleCreate(s32 dataNum, s32 attr) {
     *(f32 *)((u8 *)setup + 0x20) = zero;
     *(f32 *)((u8 *)setup + 0x1C) = zero;
 
-    setup->unk04 |= 1;
+    setup->flags |= 1;
 
     *(f32 *)((u8 *)setup + 0x10) = 100.0f;
     *(f32 *)((u8 *)setup + 0x14) = -1.0f;
@@ -2070,14 +2070,14 @@ void mstory4_ParticlePosSet(s16 model, s32 x, s32 y, s32 z) {
 void mstory4_ParticleTimerSet(s16 model, s16 value) {
     MStory4ModelWork *work = (MStory4ModelWork *)HmfModelData[model].unkBC;
 
-    work->unk14 = value;
+    work->timer = value;
 }
 
 // Set an emitter's range.
 void mstory4_ParticleRangeSet(s16 model, f32 value) {
     MStory4ModelWork *work = (MStory4ModelWork *)HmfModelData[model].unkBC;
 
-    work->unk10 = value;
+    work->spread = value;
 }
 
 // Set the display setting of an emitter model.
@@ -2313,8 +2313,8 @@ void mstory4_FireworkCreate(f32 x, f32 y, f32 z, s16 time) {
     work->pos.x = x;
     work->pos.y = y;
     work->pos.z = z;
-    work->unk_02 = time;
-    work->unk_00 = 0;
+    work->delay = time;
+    work->time = 0;
 }
 
 // Process: a firework rises, bursts and fades.
@@ -2366,7 +2366,7 @@ void mstory4_FireworkProc(void) {
     Hu3DModelScaleSet(models[1], 0.2f, 0.2f, 0.2f);
     models[2] = ModelRead3(0xB004C, 0x29D);
     Hu3DModelScaleSet(models[2], 0.4f, 0.4f, 0.4f);
-    HuPrcSleep(work->unk_02);
+    HuPrcSleep(work->delay);
     Hu3DModelAttrChange(model, 4, 0);
     while (TRUE) {
         HuPrcVSleep();
@@ -2475,10 +2475,10 @@ void mstory4_FireworkHook(s16 model) {
     s16 k;
     f32 vx, vy, vz;
 
-    if (work->unk00 == -1) {
+    if (work->objNo == -1) {
         n = hmf->unk1A;
     } else {
-        n = hmf->unk60[work->unk00].unk2E;
+        n = hmf->unk60[work->objNo].unk2E;
     }
     ent = work->entries;
     if (work->tick >= 50) {

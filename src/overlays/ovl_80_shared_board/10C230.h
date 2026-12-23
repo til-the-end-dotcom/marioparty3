@@ -40,7 +40,7 @@ void MBStart(u32 startNo);
 void MBExitOvlDataSet(s32 ovlId, s32 event, s32 wipeType, s32 fadeF);
 void MBExitOvlSet(s32 ovlId, s16 event, s16 wipeType);
 void MBExitReqSet(s32 unused);
-void func_800FF800_shared_board(s16 wipeType, s16 fadeF); //unused
+void MBExitEndSet(s16 wipeType, s16 fadeF); //unused
 s16 MBExitTypeGet(void);
 void MBCameraViewSnap(Vec *pos);
 

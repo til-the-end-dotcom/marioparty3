@@ -39,12 +39,12 @@ typedef struct OpSwirlWork {
 } OpSwirlWork;
 
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 

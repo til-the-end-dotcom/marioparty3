@@ -2,12 +2,12 @@
 
 extern OSMesgQueue __osSiAccessQueue;
 extern u32 __osSiAccessQueueEnabled;
-extern OSMesg D_800C3990_main[];
+extern OSMesg siAccessBuf[];
 
 // libultra __osSiCreateAccessQueue.
 inline void __osSiCreateAccessQueue(void) {
     __osSiAccessQueueEnabled = 1;
-    osCreateMesgQueue(&__osSiAccessQueue, D_800C3990_main, 1);
+    osCreateMesgQueue(&__osSiAccessQueue, siAccessBuf, 1);
     osSendMesg(&__osSiAccessQueue, NULL, OS_MESG_NOBLOCK);
 }
 

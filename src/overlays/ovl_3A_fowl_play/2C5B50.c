@@ -125,7 +125,7 @@ void fowlPlay_Init(void) {
 
 typedef struct FowlPlayCamera {
     /* 0x00 */ u8 index;
-    /* 0x01 */ u8 unk01;
+    /* 0x01 */ u8 timer;
     /* 0x04 */ f32 zoom;
     /* 0x08 */ f32 speed;
     /* 0x0C */ Vec center;
@@ -166,7 +166,7 @@ void fowlPlay_CamerasCreate(omObjData *obj) {
         memset(work, 0, sizeof(FowlPlayCamera));
         work->index = i;
         work->speed = 0.0f;
-        work->unk01 = 2;
+        work->timer = 2;
         work->center.x = CenterM[i].x = Center.x;
         work->center.y = CenterM[i].y = Center.y;
         work->center.z = CenterM[i].z = Center.z;
@@ -211,8 +211,8 @@ void fowlPlay_CameraUpdate(omObjData *obj) {
             work->speed += 0.25;
         }
         work->rot.y = fowlPlay_Atan2Deg(camera->pos.x - work->obj->trans.x, camera->pos.z - work->obj->trans.z);
-        work->unk01 = 5;
-    } else if (--work->unk01 == 0) {
+        work->timer = 5;
+    } else if (--work->timer == 0) {
         work->speed = 0.25f;
         work->rot.y = angle + 180.0;
     }
@@ -408,7 +408,7 @@ extern s16 fowlPlay_AmbientSound;
 extern s16 fowlPlay_AmbientWait;
 extern s16 fowlPlay_BackGroup[];
 
-extern Vec D_800D6AE4_main[];
+extern Vec CRotMY[];
 
 typedef struct FowlPlayResultView {
     /* 0x00 */ char unk00[0x22];
@@ -511,7 +511,7 @@ void fowlPlay_MainUpdate(void) {
     }
     for (i = 0; i < 2; i++) {
         spr = HuSprGet(fowlPlay_BackGroup[0], i);
-        x = D_800D6AE4_main[i].x * 256.0 / 360.0 - 256.0 + i * 160;
+        x = CRotMY[i].x * 256.0 / 360.0 - 256.0 + i * 160;
         HuSprPosSet(fowlPlay_BackGroup[0], i, x, 0);
         spr->posX = x;
     }
@@ -970,7 +970,7 @@ typedef struct FowlPlayObjData {
     /* 0x158 */ FowlPlayPlayer *work;
 } FowlPlayObjData;
 
-extern Vec D_800D6AE4_main[];
+extern Vec CRotMY[];
 extern s16 HuPadBtn[];
 u8 fowlPlay_ChickenGrabCheck(omObjData *, u8);
 u16 fowlPlay_ComInput(omObjData *obj);
@@ -1024,7 +1024,7 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
             break;
         case 2:
             if (work->isCpu == 0) {
-                ang = fowlPlay_Atan2Deg(HuPadStkX[player], -HuPadStkY[player]) + D_800D6AE4_main[work->side].x;
+                ang = fowlPlay_Atan2Deg(HuPadStkX[player], -HuPadStkY[player]) + CRotMY[work->side].x;
                 mag = sqrtf(HuPadStkX[player] * HuPadStkX[player] + HuPadStkY[player] * HuPadStkY[player]);
                 HuPadStkX[player] = mag * sindf(ang);
                 HuPadStkY[player] = -mag * cosdf(ang);

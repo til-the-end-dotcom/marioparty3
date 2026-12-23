@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_800CE204;
+extern u8 __osMaxControllers;
 extern u8 __osContLastCmd;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
@@ -12,9 +12,9 @@ s32 osContSetCh(u8 ch) {
 
     __osSiGetAccess();
     if (ch > MAXCONTROLLERS) {
-        D_800CE204 = MAXCONTROLLERS;
+        __osMaxControllers = MAXCONTROLLERS;
     } else {
-        D_800CE204 = ch;
+        __osMaxControllers = ch;
     }
     __osContLastCmd = CONT_CMD_END;
     __osSiRelAccess();

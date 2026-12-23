@@ -56,21 +56,21 @@ typedef struct EtchNCatchPointList {
 } EtchNCatchPointList;
 
 typedef struct EtchNCatchFlowData {
-    /* 0x00 */ u8 unk_00;      // flow state
-    /* 0x01 */ u8 unk_01;      // start/finish message type
-    /* 0x02 */ u8 unk_02;      // timer mode
-    /* 0x03 */ u8 unk_03;      // time display
+    /* 0x00 */ u8 state;      // flow state
+    /* 0x01 */ u8 type;      // start/finish message type
+    /* 0x02 */ u8 timerMode;      // timer mode
+    /* 0x03 */ u8 timeDisplay;      // time display
     /* 0x04 */ u8 unk_04;
     /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;      // result type: 1 a team wins, 4 draw
+    /* 0x06 */ u8 resultType;      // result type: 1 a team wins, 4 draw
     /* 0x07 */ char unk_07;
-    /* 0x08 */ s32 unk_08[4];  // gauges
-    /* 0x18 */ u8 unk_18[4];   // winners, 0xFF none
-    /* 0x1C */ s16 unk_1C;     // open delay
-    /* 0x1E */ s16 unk_1E;     // timer, in frames (30 a second)
-    /* 0x20 */ s16 unk_20;     // time limit
-    /* 0x22 */ s16 unk_22;     // finish delay
-    /* 0x24 */ s16 unk_24;     // close delay
+    /* 0x08 */ s32 gaugeValue[4];  // gauges
+    /* 0x18 */ u8 winners[4];   // winners, 0xFF none
+    /* 0x1C */ s16 openDelay;     // open delay
+    /* 0x1E */ s16 timer;     // timer, in frames (30 a second)
+    /* 0x20 */ s16 timeLimit;     // time limit
+    /* 0x22 */ s16 finishDelay;     // finish delay
+    /* 0x24 */ s16 closeDelay;     // close delay
 } EtchNCatchFlowData;
 
 typedef struct EtchNCatchBoundsData {
@@ -233,7 +233,7 @@ extern s16 etchNCatch_ToadModel;
 extern s16 etchNCatch_ShadowModel;
 extern u16 etchNCatch_MarkerSprites[];
 extern u8 etchNCatch_CaughtStep[];
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 extern s16 etchNCatch_BackGroup;
 extern s16 etchNCatch_CanvasGroup;
 extern s16 etchNCatch_CanvasHeight;

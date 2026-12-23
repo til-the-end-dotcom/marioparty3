@@ -9,7 +9,7 @@
 // Moves and turns are done by small "tween" objects that step a player or a model each frame.
 //
 // Shared functions used (meanings inferred from use):
-//   MBPlayerModelInit / func_800F27C4_shared_board  set up / free the board dialogs
+//   MBPlayerModelInit / MBPlayerModelClose  set up / free the board dialogs
 //   MBVecTurnCreate  starts a process that turns a direction toward another
 //   HuMtxRotXF          tilts a model matrix by an angle
 //   Hu3DModelObjTexScrollSet          scrolls a named texture of a model
@@ -54,7 +54,7 @@ extern Process *majinLamp_CameraProc;
 extern Vec majinLamp_PathPos[4];
 extern s16 majinLamp_PlayerNoLow;
 extern s16 majinLamp_MotionId[2];
-extern s16 D_800C9930_main;
+extern s16 mbSubMusId;
 extern u32 *mbCharMotTbl[];
 
 void MBModelInit(void);

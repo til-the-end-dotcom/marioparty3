@@ -16,7 +16,7 @@ extern Gfx *gMainGfxPos;
 extern u8 Hu3DClipRatioIdx;
 extern s32 Hu3DClipRatioTbl[];
 extern u32 Hu3DObjFlagsLast;
-extern Gfx D_800A0A80_main[];
+extern Gfx Hu3DObjStateDL[];
 extern u8 Hu3DFogF;
 void Hu3DHiliteSet(s32 hmfAddr, s16 index);
 void Hu3DReflectSet(HmfData *, s16);
@@ -30,8 +30,8 @@ extern f32 Hu3DMotSpeed;
 extern s16 Hu3DMotLoopF;
 extern s16 Hu3DMotSpeedScale;
 extern s16 Hu3DMotionMemTag;
-s32 Hu3DMotionChunkRead(D_800CCF58_main_Struct *, s32);
-s32 Hu3DMotionFileRead(D_800CCF58_main_Struct *, void *);
+s32 Hu3DMotionChunkRead(Hu3DMotionInfo *, s32);
+s32 Hu3DMotionFileRead(Hu3DMotionInfo *, void *);
 
 typedef struct {
     /* 0x00 */ char unk00[9];
@@ -75,13 +75,13 @@ extern void *Hu3DVtxBufTbl[];
 extern void *Hu3DMtxBufTbl[];
 extern Gfx *Hu3DGfxBufTbl[];
 
-extern u16 D_800D1FEE_main;
+extern u16 Hu3DVtxBufNum;
 extern u16 Hu3DMtxBufNum;
 extern u16 Hu3DGfxBufNum;
 extern u8 Hu3DSortListSizeTbl[];
 extern void *Hu3DSortEntryTbl;
 extern s32 Hu3DLightWork;
-extern u8 D_800CB8B0_main;
+extern u8 HmfLoadExtAttrF;
 extern u8 D_800D10F0_main;
 extern f32 Hu3DMatColScale;
 extern f32 Hu3DAmbColScale;
@@ -101,7 +101,7 @@ void Hu3DGfxInit(HuAllocFunc malloc, HuFreeFunc free, u16 vtxBufNum, u16 gfxBufN
     Hu3DBufNum = frameNum;
     Hu3DBufNo = 0;
     HuMemInit(malloc, free);
-    D_800D1FEE_main = vtxBufNum;
+    Hu3DVtxBufNum = vtxBufNum;
     Hu3DMtxBufNum = mtxBufNum;
     Hu3DGfxBufNum = gfxBufNum;
     for (i = 0; i < frameNum; i++) {
@@ -117,7 +117,7 @@ void Hu3DGfxInit(HuAllocFunc malloc, HuFreeFunc free, u16 vtxBufNum, u16 gfxBufN
     HmfLightInit();
     HuTexInit();
     HuVtxAnmInit();
-    D_800CB8B0_main = 1;
+    HmfLoadExtAttrF = 1;
     D_800D10F0_main = 2;
     Hu3DMatColScale = 1.0f;
     Hu3DAmbColScale = 1.0f;
@@ -134,16 +134,16 @@ typedef struct {
     /* 0x00 */ char unk00[0x60];
 } UnkStruct_800D1408; // size 0x60
 
-extern u16 D_800D20EE_main;
+extern u16 Hu3DInitF;
 extern void *Hu3DVtxBuf;
 extern void *MTXBuf;
 extern Gfx *Hu3DGfxStart;
-extern UnkStruct_800D1408 D_800D1408_main[];
+extern UnkStruct_800D1408 Hu3DHiliteBuf[];
 extern UnkStruct_800D1408 *Hu3DFrameCur;
 extern s16 Hu3DVtxNum;
 extern s16 MTXBufNum;
-extern s16 D_800D1FD8_main;
-extern s16 D_800D6A92_main;
+extern s16 totalPolyCnt;
+extern s16 totalMatCnt;
 extern u8 Hu3DSortCameraNo;
 void Hu3DCamBufSync(void);
 void HmfLightClose(void);
@@ -151,19 +151,19 @@ void HmfLightClose(void);
 // Start a new frame: switch to the next set of vertex, matrix and command buffers.
 void Hu3DFrameBufferSwap(void) {
     HuMemCleanUp();
-    if (D_800D20EE_main != 0) {
+    if (Hu3DInitF != 0) {
         Hu3DVtxBuf = Hu3DVtxBufTbl[Hu3DBufNo];
         MTXBuf = Hu3DMtxBufTbl[Hu3DBufNo];
         Hu3DGfxStart = gMainGfxPos = Hu3DGfxBufTbl[Hu3DBufNo];
-        Hu3DFrameCur = &D_800D1408_main[Hu3DBufNo];
+        Hu3DFrameCur = &Hu3DHiliteBuf[Hu3DBufNo];
         if (++Hu3DBufNo >= Hu3DBufNum) {
             Hu3DBufNo = 0;
         }
         HmfLightClose();
         Hu3DVtxNum = 0;
         MTXBufNum = 0;
-        D_800D1FD8_main = 0;
-        D_800D6A92_main = 0;
+        totalPolyCnt = 0;
+        totalMatCnt = 0;
         Hu3DSortCameraNo = 0;
         Hu3DCamBufSync();
         Hu3DFrameCnt++;
@@ -199,8 +199,8 @@ extern u16 Hu3DAmbColB;
 extern u16 Hu3DAmbColG;
 extern u16 Hu3DAmbColR;
 extern Gfx *Hu3DBuildGfxPos;
-extern u8 D_800D5544_main;
-extern s32 D_800CC0AC_main;
+extern u8 Hu3DBuildDynamicF;
+extern s32 Hu3DBuildTexLast;
 extern u16 Hu3DPolyInfoNo;
 void Hu3DFaceGroupAlloc(HmfData *hmf);
 void Hu3DFaceGroupCenterCalc(HmfData *hmf);
@@ -280,7 +280,7 @@ void Hu3DModelBuild(HmfData *hmf) {
     for (i = 0; i < hmf->unk10; i++, model++) {
         gMainGfxPos = gfxBuf;
         Hu3DBuildGfxPos = subBuf;
-        D_800D5544_main = 0;
+        Hu3DBuildDynamicF = 0;
         vtxNum = Hu3DVtxNum;
         Hu3DAmbColR = Hu3DAmbColG = Hu3DAmbColB = 0;
         Hu3DCombineCur = Hu3DRenderModeLast = 0xFFFFFFFF;
@@ -313,7 +313,7 @@ void Hu3DModelBuild(HmfData *hmf) {
             *(Gfx **)model->unk64 = NULL;
         } else {
             gSPEndDisplayList(Hu3DBuildGfxPos++);
-            model->unk5C = D_800CC0AC_main;
+            model->unk5C = Hu3DBuildTexLast;
             ((Gfx **)hmf->unk3C)[i] = HuMemAllocTag((gMainGfxPos - gfxBuf + Hu3DBuildGfxPos - subBuf) * sizeof(Gfx), Hu3DMallocTag);
             bcopy(gfxBuf, ((Gfx **)hmf->unk3C)[i], (gMainGfxPos - gfxBuf) * sizeof(Gfx));
             *(Gfx **)model->unk64 = ((Gfx **)hmf->unk3C)[i] + (gMainGfxPos - gfxBuf);
@@ -448,7 +448,7 @@ void Hu3DTexSegmentAssign(HmfData *hmf) {
             hmf->unk84[i].unk4 = hmf->unk84[j].unk4;
         } else {
             hmf->unk84[i].unk3 = textureIndex++;
-            if (hmf->unk84[i].unkC->unk_30 != NULL) {
+            if (hmf->unk84[i].unkC->palette != NULL) {
                 hmf->unk84[i].unk4 = textureIndex++;
             }
 
@@ -1106,9 +1106,9 @@ extern u16 Hu3DLightColB;
 extern u16 Hu3DAmbColB;
 extern u16 Hu3DAmbColG;
 extern u16 Hu3DAmbColR;
-extern u8 D_800CD2A0_main;
+extern u8 Hu3DDitherModeLast;
 extern u8 Hu3DFilterModeLast;
-extern u8 D_800D211C_main;
+extern u8 Hu3DShadeModeLast;
 extern Light *Hu3DLightP;
 extern u64 Hu3DRenderModeLast;
 extern u64 Hu3DCombineCur;
@@ -1170,7 +1170,7 @@ Gfx *Hu3DSortListDraw(s16 camera, Gfx *setup, Gfx *init) {
             gSPLight(gMainGfxPos++, &Hu3DLightP[k], k);
         }
         gSPLight(gMainGfxPos++, &Hu3DLightP[0], numLights);
-        Hu3DFilterModeLast = D_800D211C_main = D_800CD2A0_main = 0xFF;
+        Hu3DFilterModeLast = Hu3DShadeModeLast = Hu3DDitherModeLast = 0xFF;
         Hu3DClipRatioApply();
         prev = -1;
         node = &((HmfSortNode *)Hu3DSortList[i])[((HmfSortNode *)Hu3DSortList[i])->next];
@@ -1215,26 +1215,26 @@ Gfx *Hu3DSortListDraw(s16 camera, Gfx *setup, Gfx *init) {
 }
 
 typedef struct {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2[4];
+    /* 0x00 */ s16 count;
+    /* 0x02 */ s16 indices[4];
     /* 0x0A */ u8 unkA;
-    /* 0x0C */ HmfMaterial *unkC;
-    /* 0x10 */ HmfTexAttr *unk10;
+    /* 0x0C */ HmfMaterial *material;
+    /* 0x10 */ HmfTexAttr *texture;
 } HmfPolyFace; // size: 0x14
 
 typedef struct {
-    /* 0x00 */ u8 unk0;
+    /* 0x00 */ u8 count;
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
-    /* 0x04 */ s16 unk4[10];
+    /* 0x04 */ s16 indices[10];
 } UnkHmfPolyInfo; // size: 0x18
 
 extern HmfObjData *Hu3DObjAttrCur;
 extern s32 Hu3DTlutModeCur;
 extern s16 Hu3DBatchPolyNum;
 extern s16 Hu3DVtxStart;
-extern u8 D_800A0AD8_main[];
+extern u8 Hu3DBatchVtxMaxTbl[];
 extern HmfPolyFace Hu3DPolyBatch[];
 typedef struct HmfTexture {
     /* 0x00 */ char unk00[0x1C];
@@ -1303,7 +1303,7 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
     } else {
         prevTex = (HmfTexAttr *)-1;
     }
-    maxVtx = D_800A0AD8_main[(Hu3DModelAttrCur & 0x1C00U) >> 10];
+    maxVtx = Hu3DBatchVtxMaxTbl[(Hu3DModelAttrCur & 0x1C00U) >> 10];
     for (i = 0, flush = 0; i < count; i++) {
         node = &hmf->unk60[idx].unk54[i];
         if (node->unk00 < 3) {
@@ -1333,15 +1333,15 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
             flush = 0;
         }
         poly = &Hu3DPolyBatch[Hu3DBatchPolyNum];
-        n = poly->unk0 = (u8)(node->unk00 & 0x7F);
+        n = poly->count = (u8)(node->unk00 & 0x7F);
         if (n == 2) {
             continue;
         }
-        poly->unkC = mat;
-        poly->unk10 = tex;
+        poly->material = mat;
+        poly->texture = tex;
         if (tex != (HmfTexAttr *)-1) {
-            tw = tex->unkC->unk_24 << 5;
-            th = tex->unkC->unk_26 << 5;
+            tw = tex->unkC->width << 5;
+            th = tex->unkC->height << 5;
             if (tex->unkC->unk_1F & 1) {
                 flush = 1;
             }
@@ -1349,7 +1349,7 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
             tw = th = 0;
         }
         if (hasInfo) {
-            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk0 = n;
+            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].count = n;
             ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk1 = node->unk01;
             ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk2 = node->unk02;
             ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk3 = node->unk03;
@@ -1368,7 +1368,7 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
             v = &((Vtx *)Hu3DVtxBuf)[vi - 1];
             if (flags & 0x20000) {
                 if (hasInfo) {
-                    ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk4[j] = vi;
+                    ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].indices[j] = vi;
                 }
                 vi = Hu3DVtxStart;
             } else {
@@ -1390,14 +1390,14 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
                 v->n.tc[0] = s;
                 v->n.tc[1] = t;
                 v->n.a = 0xFF;
-                poly->unk2[j] = Hu3DVtxNum - Hu3DVtxStart;
+                poly->indices[j] = Hu3DVtxNum - Hu3DVtxStart;
                 poly->unkA = lit;
                 if (hmf->unk5C != NULL) {
                     hmf->unk5C[k] = Hu3DVtxNum;
                 }
                 Hu3DVtxNum++;
             } else {
-                poly->unk2[j] = vi - Hu3DVtxStart;
+                poly->indices[j] = vi - Hu3DVtxStart;
                 if (hmf->unk5C != NULL) {
                     hmf->unk5C[k] = vi;
                 }
@@ -1432,13 +1432,13 @@ extern u16 Hu3DAmbColG;
 extern u16 Hu3DAmbColR;
 extern s32 Hu3DTexLast;
 extern Gfx *Hu3DBuildGfxPos;
-extern u8 D_800D5544_main;
-extern s32 D_800CC0AC_main;
+extern u8 Hu3DBuildDynamicF;
+extern s32 Hu3DBuildTexLast;
 extern u32 Hu3DTexLoadSiz;
 extern u32 Hu3DTexLoadIncr;
 extern u32 Hu3DTexLoadShift;
-extern u32 D_800D6A20_main;
-extern u32 D_800C952C_main;
+extern u32 Hu3DTexSizBytes;
+extern u32 Hu3DTexLineBytes;
 void Hu3DRenderModeSet(HmfMaterial *mat, HmfTexAttr *tex, u32 flags);
 void Hu3DLightColorApply(Gfx **gfx, s16 n, u32 color);
 
@@ -1478,8 +1478,8 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
     if (Hu3DBatchPolyNum == 0) {
         return;
     }
-    mat = Hu3DPolyBatch[0].unkC;
-    tex = Hu3DPolyBatch[0].unk10;
+    mat = Hu3DPolyBatch[0].material;
+    tex = Hu3DPolyBatch[0].texture;
     if (!(*flags & 0x06000000)) {
         Hu3DRenderModeSet(mat, tex, *flags);
         r = g = b = 0;
@@ -1640,52 +1640,52 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
                     img = (void *)((s8)tex->unk3 << 24);
                     *flags |= 0x40000;
                     gfx = &gMainGfxPos;
-                    D_800D5544_main = 1;
+                    Hu3DBuildDynamicF = 1;
                 } else {
-                    img = tex2->unk_28;
-                    if (D_800D5544_main == 0 && !(Hu3DModelAttrCur & 0x2000) && !flag) {
+                    img = tex2->data;
+                    if (Hu3DBuildDynamicF == 0 && !(Hu3DModelAttrCur & 0x2000) && !flag) {
                         gfx = &Hu3DBuildGfxPos;
-                        D_800CC0AC_main = Hu3DTexLast;
+                        Hu3DBuildTexLast = Hu3DTexLast;
                     } else {
                         gfx = &gMainGfxPos;
                     }
                 }
-                if (tex2->unk_1C != G_IM_FMT_CI) {
+                if (tex2->fmt != G_IM_FMT_CI) {
                     if (Hu3DTlutModeCur != G_TT_NONE) {
                         Hu3DTlutModeCur = G_TT_NONE;
                         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
                     }
                     if (tex2->unk_1D != G_IM_SIZ_4b) {
                         if (tex2->unk_1F & 1) {
-                            gDPSetTextureImage((*gfx)++, tex2->unk_1C, tex2->unk_1D, tex2->unk_24, img);
+                            gDPSetTextureImage((*gfx)++, tex2->fmt, tex2->unk_1D, tex2->width, img);
                             switch (tex2->unk_1D) {
                                 case G_IM_SIZ_16b:
                                     Hu3DTexLoadIncr = 2;
-                                    D_800D6A20_main = 2;
+                                    Hu3DTexSizBytes = 2;
                                     break;
                                 case G_IM_SIZ_8b:
                                     Hu3DTexLoadIncr = 1;
-                                    D_800D6A20_main = 1;
+                                    Hu3DTexSizBytes = 1;
                                     break;
                                 case G_IM_SIZ_4b:
                                     Hu3DTexLoadIncr = 0;
-                                    D_800D6A20_main = 0;
+                                    Hu3DTexSizBytes = 0;
                                     break;
                                 default:
                                     Hu3DTexLoadIncr = 2;
-                                    D_800D6A20_main = 2;
+                                    Hu3DTexSizBytes = 2;
                                     break;
                             }
-                            gDPSetTile((*gfx)++, tex2->unk_1C, tex2->unk_1D, (((maxS - minS + 1) * Hu3DTexLoadIncr) + 7) >> 3, 0,
-                                       G_TX_LOADTILE, 0, tex->unk0[2], TEX_MASK(tex2->unk_26), 0, tex->unk0[1],
-                                       TEX_MASK(tex2->unk_24), 0);
+                            gDPSetTile((*gfx)++, tex2->fmt, tex2->unk_1D, (((maxS - minS + 1) * Hu3DTexLoadIncr) + 7) >> 3, 0,
+                                       G_TX_LOADTILE, 0, tex->unk0[2], TEX_MASK(tex2->height), 0, tex->unk0[1],
+                                       TEX_MASK(tex2->width), 0);
                             gDPLoadSync((*gfx)++);
                             gDPLoadTile((*gfx)++, G_TX_LOADTILE, minS << G_TEXTURE_IMAGE_FRAC, minT << G_TEXTURE_IMAGE_FRAC,
                                         maxS << G_TEXTURE_IMAGE_FRAC, maxT << G_TEXTURE_IMAGE_FRAC);
                             gDPPipeSync((*gfx)++);
-                            gDPSetTile((*gfx)++, tex2->unk_1C, tex2->unk_1D, (((maxS - minS + 1) * D_800D6A20_main) + 7) >> 3, 0,
-                                       G_TX_RENDERTILE, 0, tex->unk0[2], TEX_MASK(tex2->unk_26), 0, tex->unk0[1],
-                                       TEX_MASK(tex2->unk_24), 0);
+                            gDPSetTile((*gfx)++, tex2->fmt, tex2->unk_1D, (((maxS - minS + 1) * Hu3DTexSizBytes) + 7) >> 3, 0,
+                                       G_TX_RENDERTILE, 0, tex->unk0[2], TEX_MASK(tex2->height), 0, tex->unk0[1],
+                                       TEX_MASK(tex2->width), 0);
                             gDPSetTileSize((*gfx)++, G_TX_RENDERTILE, minS << G_TEXTURE_IMAGE_FRAC, minT << G_TEXTURE_IMAGE_FRAC,
                                            maxS << G_TEXTURE_IMAGE_FRAC, maxT << G_TEXTURE_IMAGE_FRAC);
                         } else {
@@ -1693,70 +1693,70 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
                                 case G_IM_SIZ_16b:
                                     Hu3DTexLoadSiz = G_IM_SIZ_16b;
                                     Hu3DTexLoadIncr = 0;
-                                    D_800D6A20_main = 2;
-                                    D_800C952C_main = 2;
+                                    Hu3DTexSizBytes = 2;
+                                    Hu3DTexLineBytes = 2;
                                     Hu3DTexLoadShift = 0;
                                     break;
                                 case G_IM_SIZ_8b:
                                     Hu3DTexLoadSiz = G_IM_SIZ_16b;
                                     Hu3DTexLoadIncr = 1;
-                                    D_800D6A20_main = 1;
-                                    D_800C952C_main = 1;
+                                    Hu3DTexSizBytes = 1;
+                                    Hu3DTexLineBytes = 1;
                                     Hu3DTexLoadShift = 1;
                                     break;
                                 case G_IM_SIZ_4b:
                                     Hu3DTexLoadSiz = G_IM_SIZ_16b;
                                     Hu3DTexLoadIncr = 3;
-                                    D_800D6A20_main = 0;
-                                    D_800C952C_main = 0;
+                                    Hu3DTexSizBytes = 0;
+                                    Hu3DTexLineBytes = 0;
                                     Hu3DTexLoadShift = 2;
                                     break;
                                 default:
                                     Hu3DTexLoadSiz = G_IM_SIZ_32b;
                                     Hu3DTexLoadIncr = 0;
-                                    D_800D6A20_main = 4;
-                                    D_800C952C_main = 2;
+                                    Hu3DTexSizBytes = 4;
+                                    Hu3DTexLineBytes = 2;
                                     Hu3DTexLoadShift = 0;
                                     break;
                             }
-                            gDPSetTextureImage((*gfx)++, tex2->unk_1C, Hu3DTexLoadSiz, 1, img);
-                            gDPSetTile((*gfx)++, tex2->unk_1C, Hu3DTexLoadSiz, 0, 0, G_TX_LOADTILE, 0, tex->unk0[2],
-                                       TEX_MASK(tex2->unk_26), 0, tex->unk0[1], TEX_MASK(tex2->unk_24), 0);
+                            gDPSetTextureImage((*gfx)++, tex2->fmt, Hu3DTexLoadSiz, 1, img);
+                            gDPSetTile((*gfx)++, tex2->fmt, Hu3DTexLoadSiz, 0, 0, G_TX_LOADTILE, 0, tex->unk0[2],
+                                       TEX_MASK(tex2->height), 0, tex->unk0[1], TEX_MASK(tex2->width), 0);
                             gDPLoadSync((*gfx)++);
                             gDPLoadBlock((*gfx)++, G_TX_LOADTILE, 0, 0,
-                                         ((tex2->unk_24 * tex2->unk_26 + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
-                                         ((1 << G_TX_DXT_FRAC) + MAX(1, tex2->unk_24 * D_800D6A20_main / 8) - 1) /
-                                             MAX(1, tex2->unk_24 * D_800D6A20_main / 8));
+                                         ((tex2->width * tex2->height + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
+                                         ((1 << G_TX_DXT_FRAC) + MAX(1, tex2->width * Hu3DTexSizBytes / 8) - 1) /
+                                             MAX(1, tex2->width * Hu3DTexSizBytes / 8));
                             gDPPipeSync((*gfx)++);
-                            gDPSetTile((*gfx)++, tex2->unk_1C, tex2->unk_1D, ((tex2->unk_24 * D_800C952C_main) + 7) >> 3, 0,
-                                       G_TX_RENDERTILE, 0, tex->unk0[2], TEX_MASK(tex2->unk_26), 0, tex->unk0[1],
-                                       TEX_MASK(tex2->unk_24), 0);
-                            gDPSetTileSize((*gfx)++, G_TX_RENDERTILE, 0, 0, (tex2->unk_24 - 1) << G_TEXTURE_IMAGE_FRAC,
-                                           (tex2->unk_26 - 1) << G_TEXTURE_IMAGE_FRAC);
+                            gDPSetTile((*gfx)++, tex2->fmt, tex2->unk_1D, ((tex2->width * Hu3DTexLineBytes) + 7) >> 3, 0,
+                                       G_TX_RENDERTILE, 0, tex->unk0[2], TEX_MASK(tex2->height), 0, tex->unk0[1],
+                                       TEX_MASK(tex2->width), 0);
+                            gDPSetTileSize((*gfx)++, G_TX_RENDERTILE, 0, 0, (tex2->width - 1) << G_TEXTURE_IMAGE_FRAC,
+                                           (tex2->height - 1) << G_TEXTURE_IMAGE_FRAC);
                         }
-                    } else if (tex2->unk_24 < 16) {
-                        gDPLoadTextureTile_4b((*gfx)++, img, tex2->unk_1C, tex2->unk_24, tex2->unk_26, 0, 0, tex2->unk_24,
-                                              tex2->unk_26, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->unk_24),
-                                              TEX_MASK(tex2->unk_26), 0, 0);
+                    } else if (tex2->width < 16) {
+                        gDPLoadTextureTile_4b((*gfx)++, img, tex2->fmt, tex2->width, tex2->unk_26, 0, 0, tex2->width,
+                                              tex2->height, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->width),
+                                              TEX_MASK(tex2->height), 0, 0);
                     } else if (tex2->unk_1F & 1) {
-                        gDPLoadTextureTile_4b((*gfx)++, img, tex2->unk_1C, tex2->unk_24, tex2->unk_26, minS, minT, maxS + 1,
-                                              maxT + 1, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->unk_24),
-                                              TEX_MASK(tex2->unk_26), 0, 0);
+                        gDPLoadTextureTile_4b((*gfx)++, img, tex2->fmt, tex2->width, tex2->unk_26, minS, minT, maxS + 1,
+                                              maxT + 1, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->width),
+                                              TEX_MASK(tex2->height), 0, 0);
                     } else {
-                        gDPLoadTextureBlock_4b((*gfx)++, img, tex2->unk_1C, tex2->unk_24, tex2->unk_26, 0, tex->unk0[1],
-                                               tex->unk0[2], TEX_MASK(tex2->unk_24), TEX_MASK(tex2->unk_26), 0, 0);
+                        gDPLoadTextureBlock_4b((*gfx)++, img, tex2->fmt, tex2->width, tex2->height, 0, tex->unk0[1],
+                                               tex->unk0[2], TEX_MASK(tex2->width), TEX_MASK(tex2->height), 0, 0);
                     }
                 } else {
                     if ((s8)tex->unk4 != -1) {
                         pal = (void *)((s8)tex->unk4 << 24);
                         *flags |= 0x40000;
                         gfx = &gMainGfxPos;
-                        D_800D5544_main = 1;
+                        Hu3DBuildDynamicF = 1;
                     } else {
-                        pal = ((HmfTexture *)tex2->unk_30)->img;
-                        if (D_800D5544_main == 0 && !(Hu3DModelAttrCur & 0x2000) && !flag) {
+                        pal = ((HmfTexture *)tex2->palette)->img;
+                        if (Hu3DBuildDynamicF == 0 && !(Hu3DModelAttrCur & 0x2000) && !flag) {
                             gfx = &Hu3DBuildGfxPos;
-                            D_800CC0AC_main = Hu3DTexLast;
+                            Hu3DBuildTexLast = Hu3DTexLast;
                         } else {
                             gfx = &gMainGfxPos;
                         }
@@ -1765,39 +1765,39 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
                         Hu3DTlutModeCur = G_TT_RGBA16;
                         gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
                     }
-                    if (((HmfTexture *)tex2->unk_30)->numColors <= 16) {
+                    if (((HmfTexture *)tex2->palette)->numColors <= 16) {
                         gDPLoadTLUT_pal16((*gfx)++, 0, pal);
-                        if (tex2->unk_24 < 16) {
-                            gDPLoadTextureTile_4b((*gfx)++, img, tex2->unk_1C, tex2->unk_24, tex2->unk_26, 0, 0, tex2->unk_24,
-                                                  tex2->unk_26, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->unk_24),
-                                                  TEX_MASK(tex2->unk_26), 0, 0);
+                        if (tex2->width < 16) {
+                            gDPLoadTextureTile_4b((*gfx)++, img, tex2->fmt, tex2->width, tex2->unk_26, 0, 0, tex2->width,
+                                                  tex2->height, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->width),
+                                                  TEX_MASK(tex2->height), 0, 0);
                         } else if (tex2->unk_1F & 1) {
-                            gDPLoadTextureTile_4b((*gfx)++, img, tex2->unk_1C, tex2->unk_24, tex2->unk_26, minS, minT,
-                                                  maxS + 1, maxT + 1, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->unk_24),
-                                                  TEX_MASK(tex2->unk_26), 0, 0);
+                            gDPLoadTextureTile_4b((*gfx)++, img, tex2->fmt, tex2->width, tex2->unk_26, minS, minT,
+                                                  maxS + 1, maxT + 1, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->width),
+                                                  TEX_MASK(tex2->height), 0, 0);
                         } else {
-                            gDPLoadTextureBlock_4b((*gfx)++, img, tex2->unk_1C, tex2->unk_24, tex2->unk_26, 0, tex->unk0[1],
-                                                   tex->unk0[2], TEX_MASK(tex2->unk_24), TEX_MASK(tex2->unk_26), 0, 0);
+                            gDPLoadTextureBlock_4b((*gfx)++, img, tex2->fmt, tex2->width, tex2->height, 0, tex->unk0[1],
+                                                   tex->unk0[2], TEX_MASK(tex2->width), TEX_MASK(tex2->height), 0, 0);
                         }
                     } else {
                         gDPLoadTLUT_pal256((*gfx)++, pal);
-                        if (tex2->unk_24 < 8) {
+                        if (tex2->width < 8) {
                             gfx = &gMainGfxPos;
-                            gDPLoadTextureTile((*gfx)++, img, tex2->unk_1C, G_IM_SIZ_8b, tex2->unk_24, tex2->unk_26, 0, 0,
-                                               tex2->unk_24, tex2->unk_26, 0, tex->unk0[1], tex->unk0[2],
-                                               TEX_MASK(tex2->unk_24), TEX_MASK(tex2->unk_26), 0, 0);
+                            gDPLoadTextureTile((*gfx)++, img, tex2->fmt, G_IM_SIZ_8b, tex2->width, tex2->unk_26, 0, 0,
+                                               tex2->width, tex2->height, 0, tex->unk0[1], tex->unk0[2],
+                                               TEX_MASK(tex2->width), TEX_MASK(tex2->height), 0, 0);
                         } else if (tex2->unk_1F & 1) {
-                            gDPLoadTextureTile((*gfx)++, img, tex2->unk_1C, G_IM_SIZ_8b, tex2->unk_24, tex2->unk_26, minS, minT,
-                                               maxS, maxT, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->unk_24),
-                                               TEX_MASK(tex2->unk_26), 0, 0);
+                            gDPLoadTextureTile((*gfx)++, img, tex2->fmt, G_IM_SIZ_8b, tex2->width, tex2->unk_26, minS, minT,
+                                               maxS, maxT, 0, tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->width),
+                                               TEX_MASK(tex2->height), 0, 0);
                         } else {
-                            gDPLoadTextureBlock((*gfx)++, img, tex2->unk_1C, G_IM_SIZ_8b, tex2->unk_24, tex2->unk_26, 0,
-                                                tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->unk_24), TEX_MASK(tex2->unk_26),
+                            gDPLoadTextureBlock((*gfx)++, img, tex2->fmt, G_IM_SIZ_8b, tex2->width, tex2->height, 0,
+                                                tex->unk0[1], tex->unk0[2], TEX_MASK(tex2->width), TEX_MASK(tex2->height),
                                                 0, 0);
                         }
                     }
                 }
-                D_800D5544_main = 1;
+                Hu3DBuildDynamicF = 1;
             }
         }
     }
@@ -1808,16 +1808,16 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
         gSPVertex(gMainGfxPos++, (Vtx *)0x01000000 + Hu3DVtxStart, Hu3DVtxNum - Hu3DVtxStart, 0);
     }
     for (i = 0, p = Hu3DPolyBatch; i < Hu3DBatchPolyNum; i++) {
-        if (p->unk0 == 3) {
-            if (i + 1 < Hu3DBatchPolyNum && p[1].unk0 == p->unk0) {
-                gSP2Triangles(gMainGfxPos++, p->unk2[0], p->unk2[1], p->unk2[2], 0, p[1].unk2[0], p[1].unk2[1], p[1].unk2[2], 0);
+        if (p->count == 3) {
+            if (i + 1 < Hu3DBatchPolyNum && p[1].count == p->count) {
+                gSP2Triangles(gMainGfxPos++, p->indices[0], p->indices[1], p->indices[2], 0, p[1].indices[0], p[1].indices[1], p[1].indices[2], 0);
                 i++;
                 p += 2;
                 continue;
             }
-            gSP1Triangle(gMainGfxPos++, p->unk2[0], p->unk2[1], p->unk2[2], 0);
+            gSP1Triangle(gMainGfxPos++, p->indices[0], p->indices[1], p->indices[2], 0);
         } else {
-            gSP1Quadrangle(gMainGfxPos++, p->unk2[0], p->unk2[1], p->unk2[2], p->unk2[3], 0);
+            gSP1Quadrangle(gMainGfxPos++, p->indices[0], p->indices[1], p->indices[2], p->indices[3], 0);
         }
         p++;
     }
@@ -1924,14 +1924,14 @@ void Hu3DRenderModeSet(HmfMaterial *mat, HmfTexAttr *tex, u32 flags) {
                 SET_COMBINE(0xFC327FFF, 0xFFFFFC38);
             }
         }
-    } else if (tex->unkC->unk_1C == 3) {
+    } else if (tex->unkC->fmt == 3) {
         if (!Hu3DFogF) {
             SET_COMBINE(0xFC119623, 0xFF2FFFFF);
         } else {
             SET_COMBINE(0xFC1197FF, 0xFFFFFE38);
         }
         mflags |= 1;
-    } else if (tex->unkC->unk_1C == 4) {
+    } else if (tex->unkC->fmt == 4) {
         if (!Hu3DFogF) {
             SET_COMBINE(0xFCFF97FF, 0xFF2DFEFF);
         } else {
@@ -2093,11 +2093,11 @@ void Hu3DRenderModeSet(HmfMaterial *mat, HmfTexAttr *tex, u32 flags) {
 
 #undef SET_COMBINE
 
-extern s16 D_800A0AE0_main[];
-extern u8 D_800CD2A0_main;
+extern s16 Hu3DFilterModeTbl[];
+extern u8 Hu3DDitherModeLast;
 extern u8 Hu3DFilterModeLast;
-extern u8 D_800D20A0_main;
-extern u8 D_800D211C_main;
+extern u8 Hu3DShadeModeCur;
+extern u8 Hu3DShadeModeLast;
 
 // Set texture filter and shading when they change.
 void Hu3DFilterShadeSet(u32 flags) {
@@ -2106,19 +2106,19 @@ void Hu3DFilterShadeSet(u32 flags) {
     mode = (flags >> 7) & 3;
     if (mode != Hu3DFilterModeLast) {
         Hu3DFilterModeLast = mode;
-        gDPSetTextureFilter(gMainGfxPos++, D_800A0AE0_main[mode]);
+        gDPSetTextureFilter(gMainGfxPos++, Hu3DFilterModeTbl[mode]);
     }
-    if (D_800D20A0_main != D_800D211C_main) {
-        D_800D211C_main = D_800D20A0_main;
-        if (D_800D20A0_main == 0) {
+    if (Hu3DShadeModeCur != Hu3DShadeModeLast) {
+        Hu3DShadeModeLast = Hu3DShadeModeCur;
+        if (Hu3DShadeModeCur == 0) {
             gSPSetGeometryMode(gMainGfxPos++, G_SHADING_SMOOTH);
         } else {
             gSPClearGeometryMode(gMainGfxPos++, G_SHADING_SMOOTH);
         }
     }
     mode = (flags >> 9) & 3;
-    if (mode != D_800CD2A0_main) {
-        D_800CD2A0_main = mode;
+    if (mode != Hu3DDitherModeLast) {
+        Hu3DDitherModeLast = mode;
         switch (mode) {
             case 0:
                 gDPSetColorDither(gMainGfxPos++, G_CD_DISABLE);
@@ -2152,7 +2152,7 @@ void Hu3DClipRatioApply(void) {
 void Hu3DObjStateSet(s32 hmfAddr, u32 flags, s16 objIdx) {
     if (Hu3DObjFlagsLast != flags || (flags & 0x0E000000)) {
         Hu3DObjFlagsLast = flags;
-        gSPDisplayList(gMainGfxPos++, D_800A0A80_main);
+        gSPDisplayList(gMainGfxPos++, Hu3DObjStateDL);
         if (flags & 0x2000) {
             gSPSetGeometryMode(gMainGfxPos++, G_CULL_BACK);
         }
@@ -2197,8 +2197,8 @@ void Hu3DReflectSet(HmfData *hmf, s16 index) {
 extern u32 Hu3DTexLoadSiz;
 extern u32 Hu3DTexLoadIncr;
 extern u32 Hu3DTexLoadShift;
-extern u32 D_800D6A20_main;
-extern u32 D_800C952C_main;
+extern u32 Hu3DTexSizBytes;
+extern u32 Hu3DTexLineBytes;
 
 #define TEX_MASK(n) ((n) < 3 ? 1 : (n) < 5 ? 2 \
                                : (n) < 9   ? 3 \
@@ -2218,29 +2218,29 @@ void Hu3DTexLoad(HmfTexture *tex, u8 cms, u8 cmt) {
             case G_IM_SIZ_16b:
                 Hu3DTexLoadSiz = G_IM_SIZ_16b;
                 Hu3DTexLoadIncr = 0;
-                D_800D6A20_main = 2;
-                D_800C952C_main = 2;
+                Hu3DTexSizBytes = 2;
+                Hu3DTexLineBytes = 2;
                 Hu3DTexLoadShift = 0;
                 break;
             case G_IM_SIZ_8b:
                 Hu3DTexLoadSiz = G_IM_SIZ_16b;
                 Hu3DTexLoadIncr = 1;
-                D_800D6A20_main = 1;
-                D_800C952C_main = 1;
+                Hu3DTexSizBytes = 1;
+                Hu3DTexLineBytes = 1;
                 Hu3DTexLoadShift = 1;
                 break;
             case G_IM_SIZ_4b:
                 Hu3DTexLoadSiz = G_IM_SIZ_16b;
                 Hu3DTexLoadIncr = 3;
-                D_800D6A20_main = 0;
-                D_800C952C_main = 0;
+                Hu3DTexSizBytes = 0;
+                Hu3DTexLineBytes = 0;
                 Hu3DTexLoadShift = 2;
                 break;
             default:
                 Hu3DTexLoadSiz = G_IM_SIZ_32b;
                 Hu3DTexLoadIncr = 0;
-                D_800D6A20_main = 4;
-                D_800C952C_main = 2;
+                Hu3DTexSizBytes = 4;
+                Hu3DTexLineBytes = 2;
                 Hu3DTexLoadShift = 0;
                 break;
         }
@@ -2249,9 +2249,9 @@ void Hu3DTexLoad(HmfTexture *tex, u8 cms, u8 cmt) {
                    TEX_MASK(tex->width), 0);
         gDPLoadSync(gMainGfxPos++);
         gDPLoadBlock(gMainGfxPos++, G_TX_LOADTILE, 0, 0, ((tex->width * tex->height + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
-                     ((1 << G_TX_DXT_FRAC) + MAX(1, tex->width * D_800D6A20_main / 8) - 1) / MAX(1, tex->width * D_800D6A20_main / 8));
+                     ((1 << G_TX_DXT_FRAC) + MAX(1, tex->width * Hu3DTexSizBytes / 8) - 1) / MAX(1, tex->width * Hu3DTexSizBytes / 8));
         gDPPipeSync(gMainGfxPos++);
-        gDPSetTile(gMainGfxPos++, tex->fmt, tex->siz, ((tex->width * D_800C952C_main) + 7) >> 3, 0, G_TX_RENDERTILE, 0, cmt,
+        gDPSetTile(gMainGfxPos++, tex->fmt, tex->siz, ((tex->width * Hu3DTexLineBytes) + 7) >> 3, 0, G_TX_RENDERTILE, 0, cmt,
                    TEX_MASK(tex->height), 0, cms, TEX_MASK(tex->width), 0);
         gDPSetTileSize(gMainGfxPos++, G_TX_RENDERTILE, 0, 0, (tex->width - 1) << G_TEXTURE_IMAGE_FRAC,
                        (tex->height - 1) << G_TEXTURE_IMAGE_FRAC);
@@ -2269,8 +2269,8 @@ void Hu3DTexLoad(HmfTexture *tex, u8 cms, u8 cmt) {
     }
 }
 
-extern Gfx D_800A1118_main[];
-extern u8 *D_800A114C_main[];
+extern Gfx Hu3DHiliteDL[];
+extern u8 *Hu3DHiliteTexTbl[];
 extern Light *Hu3DLightP;
 extern s16 Hu3DHiliteLightNo;
 extern s32 Hu3DTexLast;
@@ -2285,7 +2285,7 @@ void Hu3DHiliteSet(s32 hmfAddr, s16 index) {
     u8 *timg;
     HmfObjData *entry;
 
-    gSPDisplayList(gMainGfxPos++, D_800A1118_main);
+    gSPDisplayList(gMainGfxPos++, Hu3DHiliteDL);
     light = &Hu3DLightP[Hu3DHiliteLightNo];
     guLookAtHilite(&mtx, (LookAt *)&Hu3DFrameCur->unk00[0x40], (Hilite *)Hu3DFrameCur,
                    Hu3DCameraCur->pos.x, Hu3DCameraCur->pos.y, Hu3DCameraCur->pos.z,
@@ -2296,7 +2296,7 @@ void Hu3DHiliteSet(s32 hmfAddr, s16 index) {
     entry = &hmf->unk60[index];
     gDPSetPrimColor(gMainGfxPos++, 0, 0, light->l.col[0], light->l.col[1], light->l.col[2], 0xFF);
     gDPSetEnvColor(gMainGfxPos++, 0x40, 0x40, 0x40, 0x80);
-    timg = D_800A114C_main[((u32)hmf->unk60[index].unk50 >> 25) & 3];
+    timg = Hu3DHiliteTexTbl[((u32)hmf->unk60[index].unk50 >> 25) & 3];
     gDPLoadTextureBlock_4b(gMainGfxPos++, timg, G_IM_FMT_I, 32, 32, 0,
                            G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetHilite1Tile(gMainGfxPos++, G_TX_RENDERTILE, (Hilite *)Hu3DFrameCur, 32, 32);
@@ -2734,11 +2734,11 @@ extern u16 Hu3DMotionValueNum;
 u8 *HmfChunkFind(s32, void *, void *);
 u8 *HmfChunkNext(void *);
 s16 HmfRecordIndexFind(void *, s16);
-s32 Hu3DMotionTrackRead(D_800CCF58_main_Struct *, s16, u8 *);
+s32 Hu3DMotionTrackRead(Hu3DMotionInfo *, s16, u8 *);
 s32 Hu3DMotionColorRead(HmfData *, s16, u8 *);
 
 // Read the motion chunks ("MTN1") of model data into a motion entry.
-s32 Hu3DMotionChunkRead(D_800CCF58_main_Struct *motion, s32 hmfAddr) {
+s32 Hu3DMotionChunkRead(Hu3DMotionInfo *motion, s32 hmfAddr) {
     UnkMtnHmf *hmf = (UnkMtnHmf *)hmfAddr;
     u8 *chunk;
     u8 *p;
@@ -2845,7 +2845,7 @@ s32 Hu3DMotionChunkRead(D_800CCF58_main_Struct *motion, s32 hmfAddr) {
 }
 
 // Read one curve: linear ("I") or with tangents ("#").
-s32 Hu3DMotionTrackRead(D_800CCF58_main_Struct *anim, s16 idx, u8 *data) {
+s32 Hu3DMotionTrackRead(Hu3DMotionInfo *anim, s16 idx, u8 *data) {
     HmfMtnTrack *track;
     u16 temp; // holds the chunk type first, then the key time index
     s16 i;
@@ -2914,12 +2914,12 @@ s32 Hu3DMotionTrackRead(D_800CCF58_main_Struct *anim, s16 idx, u8 *data) {
 }
 
 typedef struct {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
+    /* 0x00 */ s16 materialNo;
+    /* 0x02 */ s16 keyNum;
     /* 0x04 */ s16 unk4;
     /* 0x06 */ s16 unk6;
-    /* 0x08 */ u16 *unk8;
-    /* 0x0C */ u8 (*unkC)[4];
+    /* 0x08 */ u16 *times;
+    /* 0x0C */ u8 (*colors)[4];
 } HmfColorAnim; // size: 0x10
 
 typedef struct {
@@ -2935,28 +2935,28 @@ s32 Hu3DMotionColorRead(HmfData *hmf, s16 idx, u8 *data) {
     u16 total;
 
     ent->unk4 = (data[0] << 8) + data[1];
-    ent->unk0 = (data[2] << 8) + data[3];
-    hmf->unk88[ent->unk0].unk09 |= 5;
-    count = ent->unk2 = (data[6] << 8) + data[7];
-    ent->unk8 = HuMemAllocTag(count * 2, hmf->unk0E + 1);
-    ent->unkC = HuMemAllocTag(count * 4, hmf->unk0E + 1);
+    ent->materialNo = (data[2] << 8) + data[3];
+    hmf->unk88[ent->materialNo].unk09 |= 5;
+    count = ent->keyNum = (data[6] << 8) + data[7];
+    ent->times = HuMemAllocTag(count * 2, hmf->unk0E + 1);
+    ent->colors = HuMemAllocTag(count * 4, hmf->unk0E + 1);
     data += 8;
     for (i = 0, total = 0; i < count; i++) {
-        ent->unkC[i][0] = data[0];
-        ent->unkC[i][1] = data[1];
-        ent->unkC[i][2] = data[2];
-        ent->unkC[i][3] = data[3];
-        ent->unk8[i] = (data[4] << 8) + data[5];
-        total += ent->unk8[i];
+        ent->colors[i][0] = data[0];
+        ent->colors[i][1] = data[1];
+        ent->colors[i][2] = data[2];
+        ent->colors[i][3] = data[3];
+        ent->times[i] = (data[4] << 8) + data[5];
+        total += ent->times[i];
         data += 6;
     }
-    ent->unk8[i - 1]++;
+    ent->times[i - 1]++;
     ent->unk6 = total + 1;
     return 1;
 }
 
 // Set up a motion entry that points into a prepared motion file.
-s32 Hu3DMotionFileRead(D_800CCF58_main_Struct *motion, void *data) {
+s32 Hu3DMotionFileRead(Hu3DMotionInfo *motion, void *data) {
     u8 *buf = data;
     s16 count;
     void **tbl;
@@ -3279,8 +3279,8 @@ typedef struct HmfTangentKey {
     /* 0x08 */ f32 t1;
 } HmfTangentKey;
 
-const f64 D_800A6CD0_main = 1.0;
-const f64 D_800A6CD8_main = 3.0;
+const f64 HmfCurveOne = 1.0;
+const f64 HmfCurveThree = 3.0;
 
 // Value of a curve with tangents at a time.
 f32 Hu3DCurveBezier(HmfMotionKeys *data, HmfMotionCurve *track, f32 frame) {
@@ -3322,13 +3322,13 @@ f32 Hu3DCurveBezier(HmfMotionKeys *data, HmfMotionCurve *track, f32 frame) {
     p0 = &keys[i];
     f0 = frames[i];
     t = frame - f0;
-    inv = D_800A6CD0_main / (f1 - f0);
+    inv = HmfCurveOne / (f1 - f0);
     inv2 = inv * inv;
     t2 = t * t;
     a = t2 * inv;
     b = t2 * t * inv2;
     h = 2.0 * b * inv;
-    g = t2 * D_800A6CD8_main * inv2;
+    g = t2 * HmfCurveThree * inv2;
     return (h - g + 1.0f) * p0->v + (-h + g) * p1->v + (b - a - a + t) * p0->t0 + (b - a) * p0->t1;
 }
 
@@ -3577,31 +3577,31 @@ s32 Hu3DMotionColorExec(HmfData *hmf) {
         ent = &((HmfColorAnimSet *)hmf->unk98)->entries[i];
         frame = ((HmfColorAnimSet *)hmf->unk98)->frame;
         sum = 0;
-        for (j = 0; j < ent->unk2; j++) {
-            sum += ent->unk8[j];
+        for (j = 0; j < ent->keyNum; j++) {
+            sum += ent->times[j];
             if (!(sum < frame)) {
                 break;
             }
         }
-        if (j < ent->unk2 - 1) {
-            sum -= ent->unk8[j];
+        if (j < ent->keyNum - 1) {
+            sum -= ent->times[j];
             t = frame - sum;
-            alpha = ent->unkC[j + 1][0] - ent->unkC[j][0];
-            hmf->unk88[ent->unk0].unk05 = ent->unkC[j][0] + alpha / (s16)ent->unk8[j] * t;
-            alpha = ent->unkC[j + 1][1] - ent->unkC[j][1];
-            hmf->unk88[ent->unk0].unk06 = ent->unkC[j][1] + alpha / (s16)ent->unk8[j] * t;
-            alpha = ent->unkC[j + 1][2] - ent->unkC[j][2];
-            hmf->unk88[ent->unk0].unk07 = ent->unkC[j][2] + alpha / (s16)ent->unk8[j] * t;
-            alpha = ent->unkC[j + 1][3] - ent->unkC[j][3];
-            alpha = ent->unkC[j][3] + alpha / (s16)ent->unk8[j] * t;
+            alpha = ent->colors[j + 1][0] - ent->colors[j][0];
+            hmf->unk88[ent->materialNo].unk05 = ent->colors[j][0] + alpha / (s16)ent->times[j] * t;
+            alpha = ent->colors[j + 1][1] - ent->colors[j][1];
+            hmf->unk88[ent->materialNo].unk06 = ent->colors[j][1] + alpha / (s16)ent->times[j] * t;
+            alpha = ent->colors[j + 1][2] - ent->colors[j][2];
+            hmf->unk88[ent->materialNo].unk07 = ent->colors[j][2] + alpha / (s16)ent->times[j] * t;
+            alpha = ent->colors[j + 1][3] - ent->colors[j][3];
+            alpha = ent->colors[j][3] + alpha / (s16)ent->times[j] * t;
         } else {
-            hmf->unk88[ent->unk0].unk05 = ent->unkC[j][0];
-            hmf->unk88[ent->unk0].unk06 = ent->unkC[j][1];
-            hmf->unk88[ent->unk0].unk07 = ent->unkC[j][2];
-            alpha = ent->unkC[j][3];
+            hmf->unk88[ent->materialNo].unk05 = ent->colors[j][0];
+            hmf->unk88[ent->materialNo].unk06 = ent->colors[j][1];
+            hmf->unk88[ent->materialNo].unk07 = ent->colors[j][2];
+            alpha = ent->colors[j][3];
         }
         for (k = 0; k < hmf->unk10; k++) {
-            if (hmf->unk60[k].unk1E == ent->unk0) {
+            if (hmf->unk60[k].unk1E == ent->materialNo) {
                 hmf->unk60[k].unk20 = alpha;
             }
         }
@@ -3708,7 +3708,7 @@ typedef struct HmfMtnCurveView {
 
 // Set or clear the disable bit of the curve matching object, type and axis.
 void Hu3DMotionTrackSet(s16 modelId, s16 motion, s32 objName, s16 type, s16 axis, s16 disable) {
-    D_800CCF58_main_Struct *anim;
+    Hu3DMotionInfo *anim;
     HmfData *hmf;
     HmfMtnCurveView *e;
     s16 objIdx;

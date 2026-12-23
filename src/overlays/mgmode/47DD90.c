@@ -32,9 +32,9 @@ typedef struct {
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
     /* 0x22 */ char unk22[2];
-} D_800CD1DC_main_Struct; // Size 0x24
+} EspData; // Size 0x24
 
-extern D_800CD1DC_main_Struct *espData;
+extern EspData *espData;
 extern s16 mgmode_PictureSpr;
 extern s16 mgmode_PictureBufferNo;
 extern u16 *mgmode_PictureBuffers[3];

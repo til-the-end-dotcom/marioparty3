@@ -17,13 +17,13 @@ void MBPlayerMotionWait(s32 playerNo);
 void MBPlayerMotionSet(s32 playerNo, s16 arg1, u16 arg2) ;
 void MBPlayerMotionShiftSet(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 arg4) ;
 void MBPlayerComLevelSet(s32 playerNo, u8 level);
-void func_800F2484_shared_board(s32 arg0);
+void MBPlayerSaveInitStub(s32 arg0);
 void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo);
 void MBPlayerModelMotCreate(s16 playerNo, u32 *motionList); //unused
 void MBPlayerModelDefaultCreate(s16 playerNo);
 void MBPlayerModelNoMotCreate(s16 playerNo); //unused
 void MBPlayerModelKill(s16 playerNo); //unused
 void MBPlayerModelInit(void);
-void func_800F27C4_shared_board(void);
+void MBPlayerModelClose(void);
 
 #endif //_ovl_80_105D50

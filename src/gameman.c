@@ -16,9 +16,9 @@ extern u8 GWComForceF[];
 extern f32 CZoomM[];
 extern u16 HuGfxBufNum;
 extern s32 dmaPiHandle;
-extern Process *D_800D0448_main;
+extern Process *GameFrameDrawPrc;
 extern u8 SLCommonBuf;
-extern Process *D_800D170C_main;
+extern Process *GameAnimPrc;
 extern u8 omVideoModeReq;
 extern s16 HuBootPadNo;
 extern u16 HuGfxVtxBufNum;
@@ -80,9 +80,9 @@ void GameBootProc(void) {
     }
 
     HuMemHeapAllocPermSizeGet();
-    D_800D0448_main = HuPrcCreate(&GameFrameDrawProc, 0xF000, 0x3000, 0);
+    GameFrameDrawPrc = HuPrcCreate(&GameFrameDrawProc, 0xF000, 0x3000, 0);
     HuPrcCreate(&GameObjProc, 0x4000, 0x3000, 0);
-    D_800D170C_main = HuPrcCreate(&GameAnimProc, 0x1000, 0x3000, 0);
+    GameAnimPrc = HuPrcCreate(&GameAnimProc, 0x1000, 0x3000, 0);
 
     {
         s32 status = SLInit();

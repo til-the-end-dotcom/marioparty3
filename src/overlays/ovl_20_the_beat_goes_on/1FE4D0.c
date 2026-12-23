@@ -28,21 +28,21 @@ typedef struct BeatGoesOnWork {
 extern omObjData *theBeatGoesOn_BarObj;
 
 typedef struct BeatGoesOnFlowData {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ u8 unk02;
-    /* 0x03 */ u8 unk03;
+    /* 0x00 */ u8 state;
+    /* 0x01 */ u8 type;
+    /* 0x02 */ u8 timerMode;
+    /* 0x03 */ u8 timeDisplay;
     /* 0x04 */ u8 unk04;
     /* 0x05 */ u8 unk05;
-    /* 0x06 */ u8 unk06;
+    /* 0x06 */ u8 resultType;
     /* 0x07 */ char unk07;
-    /* 0x08 */ s32 unk08[4];
-    /* 0x18 */ u8 unk18[4];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ s16 unk24;
+    /* 0x08 */ s32 gaugeValue[4];
+    /* 0x18 */ u8 winners[4];
+    /* 0x1C */ s16 openDelay;
+    /* 0x1E */ s16 timer;
+    /* 0x20 */ s16 timeLimit;
+    /* 0x22 */ s16 finishDelay;
+    /* 0x24 */ s16 closeDelay;
 } BeatGoesOnFlowData;
 
 typedef struct BeatSprFrame {
@@ -223,21 +223,21 @@ void theBeatGoesOn_OvlEntry(void) {
 void theBeatGoesOn_FlowDataInit(BeatGoesOnFlowData *player) {
     s32 i;
 
-    player->unk00 = 0; // type: which start and finish messages
-    player->unk01 = 0;
-    player->unk02 = 2; // timerMode: stands still
-    player->unk03 = 0;
+    player->state = 0; // type: which start and finish messages
+    player->type = 0;
+    player->timerMode = 2; // timerMode: stands still
+    player->timeDisplay = 0;
     player->unk04 = 0;
     player->unk05 = 0;
-    player->unk06 = 0;
-    player->unk1C = 64; // openDelay
-    player->unk1E = -1; // timer: off
-    player->unk20 = 0; // timeLimit
-    player->unk22 = -1; // finishDelay: off
-    player->unk24 = 150; // closeDelay
+    player->resultType = 0;
+    player->openDelay = 64; // openDelay
+    player->timer = -1; // timer: off
+    player->timeLimit = 0; // timeLimit
+    player->finishDelay = -1; // finishDelay: off
+    player->closeDelay = 150; // closeDelay
     for (i = 0; i < 4; i++) {
-        player->unk08[i] = 0;
-        player->unk18[i] = 0xFF;
+        player->gaugeValue[i] = 0;
+        player->winners[i] = 0xFF;
     }
 }
 

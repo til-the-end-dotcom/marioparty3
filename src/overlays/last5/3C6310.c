@@ -7,7 +7,7 @@ void MBMotionEndShiftInit(void);
 
 void MBModelClose(void);
 void MBMotionEndShiftClose(void);
-void func_800F27C4_shared_board(void);
+void MBPlayerModelClose(void);
 
 void MBStatusClose(void);
 
@@ -530,7 +530,7 @@ void Last5_ModelInit(void) {
 // Shut the model and player systems down.
 void Last5_ModelClose(void) {
     MBMotionEndShiftClose();
-    func_800F27C4_shared_board();
+    MBPlayerModelClose();
     MBModelClose();
 }
 

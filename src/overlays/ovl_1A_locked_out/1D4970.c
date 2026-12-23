@@ -90,7 +90,7 @@ typedef struct LockedOutBlock {
     /* 0x11 */ char unk11[3];
 } LockedOutBlock; // sizeof 0x14
 extern LockedOutBlock lockedOut_Doors[];
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 f32 lockedOut_AngleGet(f32, f32);
 f32 lockedOut_DistGet(Vec *, Vec *);
 

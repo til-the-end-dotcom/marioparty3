@@ -71,12 +71,12 @@ extern s16 msetup_PartnerSel;
 s16 msetup_CursorMoveGet(MsCurPos *, u8 *, s32, s16, s16, s16);
 
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
@@ -365,7 +365,7 @@ s16 msetup_FaceAnimSet(s16 model, MsetupAnimSlot *slot, s32 dataNum, char *name)
     idx = anim;
     HmfAnimFlagSet(idx, 1, 1);
     DataClose(data);
-    motion = HmfAnimTbl[idx].unk_00;
+    motion = HmfAnimTbl[idx].dataNo;
     slot->motion = motion;
     slot->link = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
     Hu3DModelRemakeStatic(model);
@@ -382,11 +382,11 @@ void msetup_FaceMotionSet(s16 model, s16 *index, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[*index];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }

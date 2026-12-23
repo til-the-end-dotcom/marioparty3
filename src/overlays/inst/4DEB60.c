@@ -38,9 +38,9 @@ extern omObjData *inst_scene;
 
 void inst_SceneTurn(omObjData *obj);
 
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec inst_eye;
 extern Vec inst_at;
 extern Vec inst_up;
@@ -412,12 +412,12 @@ s32 inst_CameraMove(Vec *eyeFrom, Vec *eyeTo, Vec *atFrom, Vec *atTo, s32 frames
 
 // Every frame: give the camera position to the view.
 void inst_CameraApply(omObjData *obj) {
-    D_800CE17C_main[0] = inst_eye.x;
-    D_800CE17C_main[1] = inst_eye.z;
-    D_800CE17C_main[-1] = 0.0f;
-    D_800CE17C_main[2] = gCameraList->fov[0];
-    D_800CE17C_main[3] = D_800D5210_main;
-    D_800CE17C_main[4] = D_800CB890_main;
+    omOutViewDataX[0] = inst_eye.x;
+    omOutViewDataX[1] = inst_eye.z;
+    omOutViewDataX[-1] = 0.0f;
+    omOutViewDataX[2] = gCameraList->fov[0];
+    omOutViewDataX[3] = omOutViewDist;
+    omOutViewDataX[4] = omOutViewBack;
     Hu3DCamSetPositionOrientation(0, &inst_eye, &inst_at, &inst_up);
     Hu3DCamUpdateMtx(0);
 }
@@ -693,7 +693,7 @@ typedef struct InstMinigameInfo {
     /* 0x04 */ char unk04[0x10];
 } InstMinigameInfo; // sizeof 0x14, view of MinigameTable
 
-extern u8 D_800CE20A_main;
+extern u8 GwOvlArg;
 extern s32 inst_previewFile;
 
 // Work out which preview picture to show, picking a variant where there are several.
@@ -706,7 +706,7 @@ void inst_ChoosePreviewFile(void) {
     if (inst_fromPractice == 1) {
         if (inst_minigameNo == 0x1D || inst_minigameNo == 0x37) {
             mess = ((InstMinigameInfo *)D_800A6D44_main)[inst_minigameNo].flags & 0x7FF;
-            mess += D_800CE20A_main * 2;
+            mess += GwOvlArg * 2;
             normal = FALSE;
         }
     }
@@ -717,18 +717,18 @@ void inst_ChoosePreviewFile(void) {
             if (inst_minigameNo != 0x46) {
                 flags = (flags & 0x3800) >> 11;
                 extra = rand8();
-                D_800CE20A_main = extra % flags;
+                GwOvlArg = extra % flags;
                 extra = extra % flags;
             } else {
-                extra = D_800CE20A_main;
+                extra = GwOvlArg;
             }
             mess += extra * 2;
         } else if (inst_minigameNo == 0x47) {
-            D_800CE20A_main = 2;
+            GwOvlArg = 2;
         } else if (inst_minigameNo == 0x1E && _CheckFlag(0x1C)) {
-            D_800CE20A_main = 1;
+            GwOvlArg = 1;
         } else {
-            D_800CE20A_main = 0;
+            GwOvlArg = 0;
         }
     }
     inst_previewFile = mess;

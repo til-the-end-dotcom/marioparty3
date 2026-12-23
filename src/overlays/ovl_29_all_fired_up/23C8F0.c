@@ -39,16 +39,16 @@ extern s8 allFiredUp_FireballCount;
 extern omObjData *allFiredUp_Fireballs[];
 
 typedef struct MinigameSetupInfo {
-    /* 0x00 */ u8 type;
-    /* 0x01 */ u8 unk_01;
+    /* 0x00 */ u8 state;
+    /* 0x01 */ u8 type;
     /* 0x02 */ u8 timerMode;
     /* 0x03 */ u8 timeDisplay;
     /* 0x04 */ u8 unk_04;
     /* 0x05 */ u8 unk_05;
     /* 0x06 */ u8 resultType;
     /* 0x07 */ char unk_07;
-    /* 0x08 */ s32 unk_08[4];
-    /* 0x18 */ u8 unk_18[4];
+    /* 0x08 */ s32 gaugeValue[4];
+    /* 0x18 */ u8 winners[4];
     /* 0x1C */ s16 openDelay;
     /* 0x1E */ s16 timer;
     /* 0x20 */ s16 timeLimit;
@@ -163,13 +163,13 @@ void allFiredUp_OvlEntry(void) {
     WipeCreateIn(0xFF, 16);
 }
 
-// Fill the game flow data: type 0, a clock counting down 60 seconds.
+// Fill the game flow data: a clock counting down 60 seconds.
 void allFiredUp_FlowDataInit(MinigameSetupInfo *info) {
     s32 i;
 
     MgFlowMusicTime = 15;
-    info->type = 0; // which start and finish messages
-    info->unk_01 = 5;
+    info->state = 0;
+    info->type = 5;
     info->timerMode = 1; // counts down
     info->timeDisplay = 2; // seconds
     info->unk_04 = 0;
@@ -181,8 +181,8 @@ void allFiredUp_FlowDataInit(MinigameSetupInfo *info) {
     info->finishDelay = 75;
     info->closeDelay = 150;
     for (i = 0; i < 4; i++) {
-        info->unk_08[i] = 0;
-        info->unk_18[i] = 0xFF;
+        info->gaugeValue[i] = 0;
+        info->winners[i] = 0xFF;
     }
 }
 

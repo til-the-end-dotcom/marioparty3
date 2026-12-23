@@ -31,11 +31,11 @@ typedef struct {
     /* 0x1E */ s16 alpha;
     /* 0x20 */ s16 alphaStep; // fade: added to alpha each update
     /* 0x22 */ char unk22[2];
-} D_800CD1DC_main_Struct; // Size 0x24
+} EspData; // Size 0x24
 
 extern u16 espMax; // number of slots
 extern u16 espNum; // slots in use
-extern D_800CD1DC_main_Struct *espData; // slot array
+extern EspData *espData; // slot array
 extern s16 espFreeSlot; // first free slot
 
 // Set up the sprite system and 256 free slots.
@@ -43,11 +43,11 @@ void espInit(void) {
     u16 i;
 
     HuSprInit();
-    espData = HuMemAlloc(0x100 * sizeof(D_800CD1DC_main_Struct));
+    espData = HuMemAlloc(0x100 * sizeof(EspData));
     espMax = 0x100;
     espNum = 0;
     for (i = 0; i < 0x100; i++) {
-        D_800CD1DC_main_Struct *slot = &espData[i];
+        EspData *slot = &espData[i];
 
         slot->flags = 0;
         slot->nextFree = i + 1;
@@ -109,7 +109,7 @@ void espClose() {
 
 // Send each used slot's position to its sprite and advance any fade.
 void espUpdate(void) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
     s16 group;
     s32 i;
 
@@ -153,7 +153,7 @@ void espDispOff(u16 spriteId) {
 
 // Set sprite center. Takes effect at the next update.
 void espPosSet(u16 spriteId, s16 x, s16 y) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     sprite->x = x;
@@ -162,7 +162,7 @@ void espPosSet(u16 spriteId, s16 x, s16 y) {
 
 // Set opacity at once (0x100 is solid). A running fade ends at the next update.
 void espTPLvlSet(u16 spriteId, s16 alpha) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     sprite->alpha = alpha;
@@ -172,21 +172,21 @@ void espTPLvlSet(u16 spriteId, s16 alpha) {
 
 // Turn on sprite attribute bits.
 void espAttrSet(u16 spriteId, u16 attr) {
-    D_800CD1DC_main_Struct *sprite = &espData[spriteId];
+    EspData *sprite = &espData[spriteId];
 
     HuSprAttrSet(sprite->groupId, 0, attr);
 }
 
 // Turn off sprite attribute bits.
 void espAttrReset(u16 spriteId, u16 attr) {
-    D_800CD1DC_main_Struct *sprite = &espData[spriteId];
+    EspData *sprite = &espData[spriteId];
 
     HuSprAttrReset(sprite->groupId, 0, attr);
 }
 
 // Set draw priority.
 void espPriSet(u16 spriteId, s32 priority) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprPriSet(sprite->groupId, 0, priority);
@@ -194,7 +194,7 @@ void espPriSet(u16 spriteId, s32 priority) {
 
 // Set animation playback speed (1.0 is normal).
 void espSpeedSet(u16 spriteId, f32 speed) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprAnmSpeedSet(sprite->groupId, 0, speed);
@@ -202,7 +202,7 @@ void espSpeedSet(u16 spriteId, f32 speed) {
 
 // Choose which image of the sprite file to draw.
 void espImageSet(u16 spriteId, s16 image) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprImageSet(sprite->groupId, 0, image);
@@ -210,7 +210,7 @@ void espImageSet(u16 spriteId, s16 image) {
 
 // Jump to a frame of one of the animations.
 void espAnimFrameSet(u16 spriteId, s32 anim, s32 frame) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprAnmSet(sprite->groupId, 0, anim, (u16)frame);
@@ -218,7 +218,7 @@ void espAnimFrameSet(u16 spriteId, s32 anim, s32 frame) {
 
 // Set how the sprite animates (0 = still).
 void espAnimTypeSet(u16 spriteId, s32 animType) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprAnmModeSet(sprite->groupId, 0, (u16)animType);
@@ -226,7 +226,7 @@ void espAnimTypeSet(u16 spriteId, s32 animType) {
 
 // Read the sprite's animation state flags.
 u8 espAttrGet(u16 spriteId) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     return HuSprAnmFlagsGet(sprite->groupId, 0);
@@ -234,7 +234,7 @@ u8 espAttrGet(u16 spriteId) {
 
 // Scale sprite.
 void espScaleSet(u16 spriteId, f32 x, f32 y) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprScaleSet(sprite->groupId, 0, x, y);
@@ -242,7 +242,7 @@ void espScaleSet(u16 spriteId, f32 x, f32 y) {
 
 // Set the sprite color.
 void espColorSet(u16 spriteId, s32 r, s32 g, s32 b) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprColorSet(sprite->groupId, 0, r, g, b);
@@ -250,7 +250,7 @@ void espColorSet(u16 spriteId, s32 r, s32 g, s32 b) {
 
 // Rotate the sprite, in degrees.
 void espZRotSet(u16 spriteId, f32 degrees) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     HuSprZRotSet(sprite->groupId, 0, degrees);
@@ -258,7 +258,7 @@ void espZRotSet(u16 spriteId, f32 degrees) {
 
 // Start a fade toward target. A start of 0 or less keeps the current opacity.
 void espTPLvlFadeSet(u16 spriteId, s16 target, s16 start, s16 step) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     sprite->flags |= ESPRITE_FADING;
@@ -271,7 +271,7 @@ void espTPLvlFadeSet(u16 spriteId, s16 target, s16 start, s16 step) {
 
 // Stop a fade. An alpha above 0 is applied at once.
 void espTPLvlFadeStop(u16 spriteId, s16 alpha) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     sprite->flags &= 0xFFFF & ~ESPRITE_FADING;
@@ -284,7 +284,7 @@ void espTPLvlFadeStop(u16 spriteId, s16 alpha) {
 
 // Take a free slot and make its sprite from a loaded file. Returns -1 if full.
 s16 InitEspriteSlot(s16 fileId, s16 anim, u16 animType) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
     s16 slot;
     s16 group;
 
@@ -314,7 +314,7 @@ s16 InitEspriteSlot(s16 fileId, s16 anim, u16 animType) {
 
 // Destroy a sprite and put its slot back on the free list.
 void espKill(u16 spriteId) {
-    D_800CD1DC_main_Struct *sprite;
+    EspData *sprite;
 
     sprite = espData + spriteId;
     if ((sprite->flags & ESPRITE_IN_USE) != 0) {

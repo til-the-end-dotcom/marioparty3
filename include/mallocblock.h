@@ -25,7 +25,7 @@ typedef void (*HuFreeFunc)(void* ptr);
 extern s16 gHuMemIsDirty;
 extern s16 HuMemDebugCnt;
 
-extern s16 D_800C993C_main;
+extern s16 HuMemDelayedFreeNum;
 extern void* HuMemDebugTbl[];
 
 extern HuMallocHeader* gLastMallocBlock;
@@ -33,7 +33,7 @@ extern HuFreeFunc gFreeFunc;
 extern HuMallocHeader* gLastFreedBlock;
 extern u8 Hu3DBufNum;
 extern s32 Hu3DFrameCnt;
-extern void* D_800D2140_main[];
+extern void* HuMemDebugPrevTbl[];
 extern HuAllocFunc gMallocFunc;
 extern HuMallocHeader* gFirstMallocBlock;
 

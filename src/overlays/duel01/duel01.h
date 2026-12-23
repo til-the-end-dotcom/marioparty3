@@ -62,7 +62,6 @@ void MBDMasuLinkFind(s32, s8*, s8*);
 void MBDMasuItemClearAll(void);
 void MBDMoveMasuSet(s32, s8, s8);
 void MBDVecDirGet(s32, s32, MBDVecView*);
-MBDProcessView* func_80047EA0_main(void*, s32, s32, s32);
 void duel01_MissSprProc(void); //probably takes object as arg
 void MBDCameraFocusVecSet(void*);
 extern Vec mbdSavedPlayerPos;
@@ -75,7 +74,6 @@ void Hu3DModelTaskModeSet(s16, u32);
 void* MBDModelCreate(s32, s32);
 void MBDModelTempAllocFree(Object*);
 void MBDModelDispOff(Object*);
-void func_80089A20_main(Vec*, s32);
 void MBDModelDispOn(Object *);
 s16 MBDGetCurrentPlayerIndex(void);
 GW_PLAYER* MBDGetPlayerStruct(s32);

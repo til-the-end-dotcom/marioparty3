@@ -19,9 +19,9 @@ f32 sindf(f32);
 void HuMtxIdent(Mtx *);
 
 extern HuCamera *gCameraList;
-extern Vec D_800A0554_main;
-extern Vec D_800A0590_main;
-extern RectF D_800A05CC_main;
+extern Vec cameraViewportScaleDef;
+extern Vec cameraViewportTransDef;
+extern RectF cameraScissorDef;
 extern s16 Hu3DCamNum;
 extern HuCamMtxs *Hu3DCamMtxP;
 extern HuCamera *Hu3DCameraCur;
@@ -46,8 +46,8 @@ void Hu3DCamInit(u32 mode) {
         gCameraList[cam].fov[2] = 8000.0f;
         gCameraList[cam].unk2 = 0;
         gCameraList[cam].modelNo = -1;
-        CameraViewportSet(cam, &D_800A0554_main, &D_800A0590_main);
-        CameraScissorSet(cam, &D_800A05CC_main);
+        CameraViewportSet(cam, &cameraViewportScaleDef, &cameraViewportTransDef);
+        CameraScissorSet(cam, &cameraScissorDef);
         gCameraList[cam].modelHook = NULL;
         gCameraList[cam].preDrawHook = NULL;
         gCameraList[cam].postDrawHook = NULL;

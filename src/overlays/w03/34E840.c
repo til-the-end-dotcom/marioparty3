@@ -192,7 +192,7 @@ void MB3Ev_StarMapView(void) {
     s32 mesNum;
     GW_SYSTEM *system = &GwSystem;
 
-    D_800A12D4_main = 0;
+    mbCurPlayerVoiceOffF = 0;
     guide = MBGuideCreate(0, 0);
     HuAudSeqPlay(0x12);
     MBGuideFaceCreate(guide->obj, 2, 0xF, 0xA007E);
@@ -278,7 +278,7 @@ void MB3Ev_StarMapView(void) {
     HuPrcSleep(30);
     WipeCreateOut(2, 0x10);
     HuPrcSleep(0x11);
-    D_800A12D4_main = 1;
+    mbCurPlayerVoiceOffF = 1;
     MBPlayerMapModelReset();
     HuAuraKill(mb3ev_MillenniumStarInModel->omObj1->model[0]);
     MBModelKill(mb3ev_MillenniumStarInModel);
@@ -1821,11 +1821,11 @@ void MB3Ev_StarMasu(void) {
         if (GwPlayer[loc->current_player_index].star >= 99) {
             MBDlgWinExec(0x16, 0x4804);
             if (mbMajinLampStarF != 0) {
-                HuSndMusFadeOut(D_800C9930_main, 60);
+                HuSndMusFadeOut(mbSubMusId, 60);
                 HuSndMusStart(mbBoardMusId);
                 HuAudSeqVolFadeOut(0);
                 HuAudSeqVolFadeIn(0x5A);
-                D_800C9930_main = -1;
+                mbSubMusId = -1;
             }
             MBDiceNumberDisp(loc->current_player_index);
             HuPrcChildLink(HuPrcCurrentGet(), MBCameraZoomMotStart(1.3f));
@@ -1845,8 +1845,8 @@ void MB3Ev_StarMasu(void) {
                         MBDlgWinExec(0x16, 0x4802);
                         if (mbMajinLampStarF != 0) {
                             HuAudSeqStop();
-                            HuSndMusFadeOut(D_800C9930_main, 60);
-                            D_800C9930_main = -1;
+                            HuSndMusFadeOut(mbSubMusId, 60);
+                            mbSubMusId = -1;
                         } else {
                             HuAudSeqFadeOut(0x5A);
                         }
@@ -1857,11 +1857,11 @@ void MB3Ev_StarMasu(void) {
                         break;
                     case 1:
                         if (mbMajinLampStarF != 0) {
-                            HuSndMusFadeOut(D_800C9930_main, 60);
+                            HuSndMusFadeOut(mbSubMusId, 60);
                             HuSndMusStart(mbBoardMusId);
                             HuAudSeqVolFadeOut(0);
                             HuAudSeqVolFadeIn(0x5A);
-                            D_800C9930_main = -1;
+                            mbSubMusId = -1;
                         }
                         MBDlgWinExec(0x16, 0x4803);
                         MBDiceNumberDisp(loc->current_player_index);
@@ -1877,11 +1877,11 @@ void MB3Ev_StarMasu(void) {
             } else {
                 MBDlgWinExec(0x16, 0x4801);
                 if (mbMajinLampStarF != 0) {
-                    HuSndMusFadeOut(D_800C9930_main, 60);
+                    HuSndMusFadeOut(mbSubMusId, 60);
                     HuSndMusStart(mbBoardMusId);
                     HuAudSeqVolFadeOut(0);
                     HuAudSeqVolFadeIn(0x5A);
-                    D_800C9930_main = -1;
+                    mbSubMusId = -1;
                 }
                 MBDiceNumberDisp(loc->current_player_index);
                 HuPrcChildLink(HuPrcCurrentGet(), MBCameraZoomMotStart(1.3f));
@@ -2830,7 +2830,7 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
     {
         playerGrp = HuSprGrpCreate(1, 5);
         ret = 0;
-        data = DataRead(D_80101040_shared_board[GwPlayer[playerIndex].chr]);
+        data = DataRead(mbChrCursorFileTbl[GwPlayer[playerIndex].chr]);
         playerSpriteId = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(playerGrp, 0, playerSpriteId, 0);
@@ -4890,7 +4890,7 @@ void MB3Ev_KoopaKard(void) {
     GW_SYSTEM *system = &GwSystem;
 
     mbItemCursorGrpId = HuSprGrpCreate(1, 5);
-    file = DataRead(D_80101040_shared_board[GwPlayer[system->current_player_index].chr]);
+    file = DataRead(mbChrCursorFileTbl[GwPlayer[system->current_player_index].chr]);
     sprId = HuSprResRead(file);
     DataClose(file);
     HuSprResSet(mbItemCursorGrpId, 0, sprId, 0);
@@ -8114,9 +8114,9 @@ s32 MB3_ComItemDecide(void) {
                 return j;
             }
         }
-        if (slot < D_80100FF4_shared_board[results[j]]) {
+        if (slot < mbComItemPriTbl[results[j]]) {
             i = j;
-            slot = D_80100FF4_shared_board[results[j]];
+            slot = mbComItemPriTbl[results[j]];
         }
     }
     if (slot == 0) {

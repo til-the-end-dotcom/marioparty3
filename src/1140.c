@@ -614,7 +614,7 @@ s32 HuSndVersionGet(void) {
 }
 
 // Always returns 0.
-s32 func_80000F08_main(s32 unused) {
+s32 HuSndStub(s32 unused) {
     return 0;
 }
 

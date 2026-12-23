@@ -21,11 +21,11 @@ void __osTimerServicesInit(void) {
     __osTimerList->msg = 0;
 }
 
-extern OSThread *__osRunQueue;   // __osRunQueue
-extern OSMesgQueue D_800D41A8_main; // __osProfTimerQ
-extern OSProf *D_800CCF24_main;     // __osProfileList
-extern OSProf *D_800D4190_main;     // __osProfileListEnd
-extern u32 D_800CC0B0_main;         // __osProfileOverflowBin
+extern OSThread *__osRunQueue;
+extern OSMesgQueue __osProfTimerQ;
+extern OSProf *__osProfileList;
+extern OSProf *D_800D4190_main;
+extern u32 __osProfileOverflowBin;
 void __osSetTimerIntr(OSTime tim);
 OSTime __osInsertTimer(OSTimer *t);
 
@@ -60,18 +60,18 @@ void __osTimerInterrupt(void) {
             t->next = NULL;
             t->prev = NULL;
             if (t->mq != NULL) {
-                if (t->mq != &D_800D41A8_main) {
+                if (t->mq != &__osProfTimerQ) {
                     osSendMesg(t->mq, t->msg, OS_MESG_NOBLOCK);
                 } else {
                     pc = __osRunQueue->context.pc;
-                    for (prof = D_800CCF24_main; prof < D_800D4190_main; prof++) {
+                    for (prof = __osProfileList; prof < D_800D4190_main; prof++) {
                         offset = pc - (u32)prof->text_start;
                         if (offset >= 0 && (s32)((u32)prof->text_end - pc) > 0) {
                             prof->histo_base[offset >> 2]++;
                             goto done;
                         }
                     }
-                    D_800CC0B0_main++;
+                    __osProfileOverflowBin++;
                 }
             }
         done:

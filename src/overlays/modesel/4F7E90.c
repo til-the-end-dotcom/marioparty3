@@ -106,7 +106,7 @@ void modesel_ModelKill(s32);
 
 extern Vec modesel_CameraVecs[3];
 
-s32 func_800465D0_main(void);
+s32 HuModeSelByte1Get(void);
 
 void modesel_CameraUpdate(s32);
 

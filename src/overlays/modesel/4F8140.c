@@ -87,7 +87,7 @@ void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 void modesel_ModelKill(s32);
 extern Vec modesel_CameraVecs[3];
-s32 func_800465D0_main(void);
+s32 HuModeSelByte1Get(void);
 void modesel_CameraUpdate(s32);
 s32 modesel_CameraModelGet(Vec *, Vec *, Vec *);
 void modesel_WinKill(s32);
@@ -796,8 +796,8 @@ const u8 modesel_EmptyMes[] = { 0, 0, 0, 0 };
 
 s16 MgStoryRankTotalGet(s16);
 void MgStoryNextGoto(void);
-s32 func_800465E8_main(void);
-void func_800465F4_main(s32);
+s32 HuModeSelIntroShownGet(void);
+void HuModeSelIntroShownSet(s32);
 void SLLoadBoard(void);
 void Hu3DCamAttach(s16, s32);
 void modesel_WinCreate(s32, u32, s16, s16, s16, s16, s16);
@@ -851,7 +851,7 @@ void modesel_MainProc(void) {
     modesel_CameraTurnClear();
     modesel_PanelSprCreate();
     modesel_PanelSprDispOn();
-    if (GwStory.stage == 12 && func_800465D0_main() == 0) {
+    if (GwStory.stage == 12 && HuModeSelByte1Get() == 0) {
         HuAudSeqPlay(0x29);
     } else {
         HuAudSeqPlay(4);
@@ -880,7 +880,7 @@ void modesel_MainProc(void) {
         Hu3DCamAttach(model, 0);
         modesel_PanelSprDispOn();
     }
-    if (func_800465D0_main() == 1) {
+    if (HuModeSelByte1Get() == 1) {
         if (_CheckFlag(0x16) != 0) {
             goto show;
         }
@@ -894,7 +894,7 @@ void modesel_MainProc(void) {
         modesel_ModelMotionAttrReset(5, 1);
         modesel_ModelMotionWait(5);
     }
-    if (GwStory.stage == 12 && func_800465D0_main() == 0) {
+    if (GwStory.stage == 12 && HuModeSelByte1Get() == 0) {
         omDelPrcObj(modesel_CameraModelProc);
         modesel_CameraModelProc = modesel_CameraHoldStart();
         modesel_MillenniumStarObj = modesel_MillenniumStarHoverStart(10);
@@ -905,8 +905,8 @@ void modesel_MainProc(void) {
     HuPrcSleep(40);
     modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
     HuAudFXPlay(0x159);
-    if (func_800465D0_main() == 1) {
-        if (func_800465E8_main() == 0) {
+    if (HuModeSelByte1Get() == 1) {
+        if (HuModeSelIntroShownGet() == 0) {
             modesel_WinCreate(0, 0x3100, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
             HuPrcSleep(30);
             modesel_WinMesWait(0);
@@ -946,7 +946,7 @@ void modesel_MainProc(void) {
                     modesel_WinCreate(0, (s32)modesel_EmptyMes, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
                 }
             }
-            func_800465F4_main(1);
+            HuModeSelIntroShownSet(1);
             modesel_WinMesSet(0, 0x3101);
         } else {
             modesel_WinCreate(0, 0x3101, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
@@ -1103,7 +1103,7 @@ void modesel_MainProc(void) {
             omovlhisidx++;
             break;
         case 13:
-            if (func_800465D0_main() == 1) {
+            if (HuModeSelByte1Get() == 1) {
                 omOvlCallEx(0x78, 5, 0x91);
             } else {
                 omOvlCallEx(0x78, 6, 0x91);
@@ -2081,7 +2081,7 @@ void modesel_ModelsCreate(void) {
     modesel_Stars[2].kage = Hu3DModelObjGroupGet(model, "yellow_kage");
     modesel_StarPosApply(9, 0.0f, 0.0f, 16.0f, 20.0f);
     modesel_ModelCreate(0xA, 0xA0122, 0xAA9);
-    if (GwStory.stage == 0xC && func_800465D0_main() == 0) {
+    if (GwStory.stage == 0xC && HuModeSelByte1Get() == 0) {
         modesel_ModelPosSet(0xA, -300.0f, 225.0f, 300.0f);
         modesel_ModelDispOn(0xA);
     } else {
@@ -2198,7 +2198,7 @@ u32 modesel_ChoiceRun(void) {
     u32 mes;
 
     sel = 10;
-    if (func_800465D0_main() == 1) {
+    if (HuModeSelByte1Get() == 1) {
         if (_CheckFlag(0x16) == 0 && _CheckFlag(0x17) == 0) {
             modesel_WinMesSet(0, 0x3124);
         } else {
@@ -2252,7 +2252,7 @@ u32 modesel_ChoiceRun(void) {
                 modesel_WinMesWait(0);
                 break;
             }
-            if (func_800465D0_main() == 1) {
+            if (HuModeSelByte1Get() == 1) {
                 HuWinComKeyWait(-0x8000, 0, 0, 0, 1);
                 modesel_WinMesSet(0, 0x3101);
             } else if (GwStory.stage == 12) {
@@ -2282,7 +2282,7 @@ u32 modesel_ChoiceRun(void) {
             modesel_PanelSprDispOff();
             modesel_CameraMoveStart(-1, 20);
             modesel_StarSettleStart(9);
-            if (GwStory.stage != 12 || func_800465D0_main() != 0) {
+            if (GwStory.stage != 12 || HuModeSelByte1Get() != 0) {
                 modesel_MillenniumStarLeaveStart(10);
             }
             HuPrcSleep(20);
@@ -2310,7 +2310,7 @@ u32 modesel_ChoiceRun(void) {
             modesel_StarFlyStart(sel);
             modesel_CameraMoveStart(-1, 20);
             omDelObj(modesel_MillenniumStarObj);
-            if (GwStory.stage != 12 || func_800465D0_main() != 0) {
+            if (GwStory.stage != 12 || HuModeSelByte1Get() != 0) {
                 modesel_MillenniumStarObj = modesel_MillenniumStarLeaveStart(10);
             }
             HuPrcSleep(20);
@@ -2729,7 +2729,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
         case 5:
             HuAudFXPlay(3);
             modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
-            if (func_800465D0_main() == 1) {
+            if (HuModeSelByte1Get() == 1) {
                 if (_CheckFlag(0x16) != 0 && _CheckFlag(0x17) != 0) {
                     modesel_WinMesSet(0, 0x3112);
                     picked = modesel_ContinueChoice();
@@ -2766,7 +2766,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
             HuAudFXPlay(3);
             modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
             modesel_SprDispOffExec(1);
-            if ((func_800465D0_main() == 0 && GwStory.stage == 12) || (func_800465D0_main() == 0 && !(GwSystem.playMode & 2))) {
+            if ((HuModeSelByte1Get() == 0 && GwStory.stage == 12) || (HuModeSelByte1Get() == 0 && !(GwSystem.playMode & 2))) {
                 modesel_WinMesSet(0, 0x3118);
                 modesel_WinMesWait(0);
                 modesel_WinMesSet(0, 0x3104);
@@ -2778,7 +2778,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
                         ret = 6;
                         break;
                     case 1:
-                        if (func_800465D0_main() == 1) {
+                        if (HuModeSelByte1Get() == 1) {
                             if (_CheckFlag(0x17) != 0) {
                                 modesel_WinMesSet(0, 0x310B);
                                 modesel_WinMesWait(0);
@@ -2829,7 +2829,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
             HuAudFXPlay(3);
             modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
             modesel_SprDispOffExec(1);
-            if ((func_800465D0_main() == 0 && GwStory.stage == 12) || (func_800465D0_main() == 0 && (GwSystem.playMode & 2))) {
+            if ((HuModeSelByte1Get() == 0 && GwStory.stage == 12) || (HuModeSelByte1Get() == 0 && (GwSystem.playMode & 2))) {
                 modesel_WinMesSet(0, 0x3118);
                 modesel_WinMesWait(0);
                 modesel_WinMesSet(0, 0x3103);
@@ -2841,7 +2841,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
                         ret = 9;
                         break;
                     case 1:
-                        if (func_800465D0_main() == 1) {
+                        if (HuModeSelByte1Get() == 1) {
                             if (_CheckFlag(0x16) != 0) {
                                 modesel_WinMesSet(0, 0x310B);
                                 modesel_WinMesWait(0);
@@ -2897,7 +2897,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
                     break;
                 }
             }
-            if (func_800465D0_main() == 0) {
+            if (HuModeSelByte1Get() == 0) {
                 modesel_WinMesSet(0, 0x3118);
                 modesel_WinMesWait(0);
                 modesel_WinMesSet(0, 0x313E);
@@ -2916,7 +2916,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
                     modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
                     break;
                 }
-                if (func_800465D0_main() == 0) {
+                if (HuModeSelByte1Get() == 0) {
                     modesel_WinMesSet(0, 0x313E);
                 } else {
                     modesel_WinMesSet(0, 0x3105);
@@ -2928,7 +2928,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
         case 10:
             HuAudFXPlay(3);
             modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
-            if (func_800465D0_main() == 0 && GwStory.stage == 12) {
+            if (HuModeSelByte1Get() == 0 && GwStory.stage == 12) {
                 modesel_SprDispOff(1);
                 modesel_WinMesSet(0, 0x313C);
                 modesel_WinMesWait(0);
@@ -2943,7 +2943,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
                 }
             } else {
                 modesel_SprDispOff(1);
-                if (func_800465D0_main() == 0) {
+                if (HuModeSelByte1Get() == 0) {
                     modesel_WinMesSet(0, 0x3137);
                     modesel_WinMesWait(0);
                     answer = modesel_WinChoiceGet(0, 1, 0);
@@ -3035,7 +3035,7 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
     s32 mode;
 
     next = cur;
-    mode = func_800465D0_main();
+    mode = HuModeSelByte1Get();
     canContinue = 0;
     if (mode == 1) {
         if (_CheckFlag(0x16) || _CheckFlag(0x17)) {
@@ -3069,7 +3069,7 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
                 }
             } else if (btn & 0x200) {
                 next = 8;
-                if (func_800465D0_main() == 0) {
+                if (HuModeSelByte1Get() == 0) {
                     next = (GwStory.stage == 12) ? 10 : 8;
                 }
             } else if (btn & 0x100) {
@@ -3098,7 +3098,7 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
                 }
             } else if (btn & 0x200) {
                 next = 10;
-                if (func_800465D0_main() == 0) {
+                if (HuModeSelByte1Get() == 0) {
                     next = (GwStory.stage != 12) ? 10 : 8;
                 }
             }
@@ -3106,12 +3106,12 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
         case 8:
             if (btn & 0x800) {
                 next = 9;
-                if (func_800465D0_main() == 0 && GwStory.stage == 12) {
+                if (HuModeSelByte1Get() == 0 && GwStory.stage == 12) {
                     next = 10;
                 }
             } else if (btn & 0x100) {
                 next = 10;
-                if (func_800465D0_main() == 0 && GwStory.stage == 12) {
+                if (HuModeSelByte1Get() == 0 && GwStory.stage == 12) {
                     next = 7;
                 }
             }
@@ -3121,12 +3121,12 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
                 next = 3;
             } else if (btn & 0x200) {
                 next = 8;
-                if (func_800465D0_main() == 0) {
+                if (HuModeSelByte1Get() == 0) {
                     next = (GwStory.stage == 12) ? 10 : 8;
                 }
             } else if (btn & 0x400) {
                 next = 10;
-                if (func_800465D0_main() == 0) {
+                if (HuModeSelByte1Get() == 0) {
                     next = (GwStory.stage != 12) ? 10 : 8;
                 }
             } else if (btn & 0x100) {
@@ -3134,7 +3134,7 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
             }
             break;
         case 10:
-            if (func_800465D0_main() == 0 && GwStory.stage == 12) {
+            if (HuModeSelByte1Get() == 0 && GwStory.stage == 12) {
                 if (btn & 0x800) {
                     next = 9;
                 } else if (btn & 0x200) {
@@ -3191,7 +3191,7 @@ void modesel_ChoiceMesShow(s32 mode) {
             modesel_WinMesSet(0, 0x3106);
             break;
         case 7:
-            if (func_800465D0_main() == 1) {
+            if (HuModeSelByte1Get() == 1) {
                 modesel_WinMesSet(0, 0x3104);
             } else if ((GwSystem.playMode & 2) && GwStory.stage != 0xC) {
                 modesel_WinMesInsert(0, 0, modesel_StageBoardGet(GwStory.stage) + 0x3127);
@@ -3201,7 +3201,7 @@ void modesel_ChoiceMesShow(s32 mode) {
             }
             break;
         case 8:
-            if (func_800465D0_main() == 1) {
+            if (HuModeSelByte1Get() == 1) {
                 modesel_WinMesSet(0, 0x3103);
             } else if ((GwSystem.playMode & 1) && GwStory.stage != 0xC) {
                 modesel_WinMesInsert(0, 0, modesel_StageBoardGet(GwStory.stage) + 0x3127);
@@ -3211,16 +3211,16 @@ void modesel_ChoiceMesShow(s32 mode) {
             }
             break;
         case 9:
-            if (func_800465D0_main() == 0) {
+            if (HuModeSelByte1Get() == 0) {
                 modesel_WinMesSet(0, 0x313E);
             } else {
                 modesel_WinMesSet(0, 0x3105);
             }
             break;
         case 10:
-            if (func_800465D0_main() == 0 && GwStory.stage == 0xC) {
+            if (HuModeSelByte1Get() == 0 && GwStory.stage == 0xC) {
                 modesel_WinMesSet(0, 0x3119);
-            } else if (func_800465D0_main() == 0) {
+            } else if (HuModeSelByte1Get() == 0) {
                 modesel_WinMesSet(0, 0x3122);
             } else {
                 modesel_WinMesSet(0, 0x3124);
@@ -3260,7 +3260,7 @@ void modesel_ChoiceCameraStart(s32 sel) {
             modesel_CursorMove(1, 9);
             break;
         case 10:
-            func_800465D0_main();
+            HuModeSelByte1Get();
             modesel_CameraMoveStart(10, 8);
             modesel_CursorMove(1, 10);
             break;
@@ -3320,7 +3320,7 @@ void modesel_CursorPosGet(s32 sel, s32 *outX, s32 *outY) {
             idx = 2;
             break;
         case 10:
-            if (func_800465D0_main() == 0) {
+            if (HuModeSelByte1Get() == 0) {
                 idx = (GwStory.stage == 0xC) ? 7 : 6;
             } else {
                 idx = 6;
@@ -3373,7 +3373,7 @@ void modesel_ChoiceModelPosGet(s32 sel, f32 *x, f32 *y, f32 *z) {
             idx = 2;
             break;
         case 10:
-            ret = func_800465D0_main();
+            ret = HuModeSelByte1Get();
             idx = 2;
             if (ret == 0) {
                 idx = (GwStory.stage == 0xC) ? 7 : 2;
@@ -3543,7 +3543,7 @@ void modesel_RecordRead(void) {
     s8 n;
 
     modesel_PanelState[0] = modesel_PanelState[1] = modesel_PanelState[2] = modesel_PanelState[3] = modesel_PanelState[4] = modesel_PanelState[5] = 0;
-    if (func_800465D0_main() == 1) {
+    if (HuModeSelByte1Get() == 1) {
         SLLoadBoard();
         for (i = 0; i < 4; i++) {
             modesel_PlayerChrs[i] = GwPlayer[i].chr;
@@ -3569,7 +3569,7 @@ void modesel_PanelSprCreate(void) {
     u16 y;
     s32 s;
 
-    s = func_800465D0_main();
+    s = HuModeSelByte1Get();
     x = 0x40;
     if (s == 1) {
         modesel_SprLoadCreate(6, 0xD0011);
@@ -3631,7 +3631,7 @@ void modesel_PanelSprKill(void) {
 void modesel_PanelSprDispOn(void) {
     modesel_SprDispOn(6);
     modesel_SprDispOn(7);
-    if (func_800465D0_main() != 1) {
+    if (HuModeSelByte1Get() != 1) {
         modesel_SprDispOn(8);
         modesel_SprDispOn(9);
     }

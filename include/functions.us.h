@@ -13,7 +13,6 @@ void HuSndMusPause(s32);
 void HuSndMusResume(s32, s32);
 s16 HuAudSubSeqPlay(s16);
 void MBDStatusKillAll(void);
-void func_80106850_mgresultduel(omObjData*, s32);
 void ovlEventCall(OvlEntrypoint*, s16);
 void HuMemMemoryFreePerm(void *ptr);
 s32 HmfSprModelCreate(void*, s32, u16);

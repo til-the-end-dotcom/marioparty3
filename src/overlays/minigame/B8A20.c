@@ -28,9 +28,9 @@ extern MgFlowData *MgFlowPtr;
 extern s16 MgTimerAnim;
 
 
-extern u8 D_800CE20A_main;
+extern u8 GwOvlArg;
 extern s32 omovl;
-extern s32 D_800EB92C_minigame;
+extern s32 MgFlowRecordNo;
 void MgTimerAnimLoad(void);
 void MgRecordAnimLoad(void);
 s16 MgTimerSprCreate(s32, s32);
@@ -55,15 +55,15 @@ void MgFlowInit(MgFlowData *flow) {
         MgTimerSprCreate(MgTimerPosX, MgTimerPosY + 12);
         switch ((u32)omovl) {
             case 0x10:
-                D_800EB92C_minigame = 1;
+                MgFlowRecordNo = 1;
                 MgRecordTime = GWMgRecordGet(MgRecordNo);
                 break;
             case 0x23:
-                D_800EB92C_minigame = 2;
+                MgFlowRecordNo = 2;
                 MgRecordTime = GWMgRecordGet(MgRecordNo);
                 break;
             case 0x46:
-                D_800EB92C_minigame = D_800CE20A_main + 5;
+                MgFlowRecordNo = GwOvlArg + 5;
                 MgRecordTime = GWMgRecordGet(MgRecordNo);
                 break;
         }

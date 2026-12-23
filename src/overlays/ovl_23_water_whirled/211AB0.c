@@ -81,7 +81,7 @@ void waterWhirled_Boat2Init(s32 obj);
 void waterWhirled_Boat3Init(s32 obj);
 void waterWhirled_Boat4Init(s32 obj);
 void waterWhirled_HudCreate(omObjData *obj);
-extern f32 D_800D5210_main;
+extern f32 omOutViewDist;
 extern f32 MgAccelDiv;
 extern s32 MgFallSpeedStart;
 extern s16 MgFlowMusicNo;
@@ -128,7 +128,7 @@ void waterWhirled_OvlEntry(void) {
     cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    D_800D5210_main = 30000.0f;
+    omOutViewDist = 30000.0f;
     Hu3DCamSetPerspective(0, 20.0f, 80.0f, 16000.0f);
     HmfLightDirSet(1, -35.0f, -114.0f, -3.0f);
     MgItemNum = 0;

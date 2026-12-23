@@ -179,7 +179,7 @@ extern OptionObjSlot option_FollowObjs[2];
 typedef struct OptionFollow {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
-    /* 0x18 */ Vec unk18;
+    /* 0x18 */ Vec pos;
     /* 0x24 */ s32 model;
     /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
 } OptionFollow;             // sizeof 0x2C
@@ -227,8 +227,8 @@ void option_CameraPanUpdate(omObjData *);
 void option_CameraEaseUpdate(omObjData *);
 void option_AngleBlendA(Vec *, Vec *, f32, Vec *);
 void option_AngleBlendB(Vec *, Vec *, f32, Vec *);
-s32 func_800465E8_main(void);
-void func_800465F4_main(s32);
+s32 HuModeSelIntroShownGet(void);
+void HuModeSelIntroShownSet(s32);
 void option_HallCursorSet(s32, s32);
 s32 option_StickButtonsGet(s32);
 s32 option_HallDoorExec(s32, s32);

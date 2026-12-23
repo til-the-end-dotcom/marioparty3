@@ -35,7 +35,7 @@ f32 cosdf(f32);
 f32 sindf(f32);
 
 // esprite
-extern D_800CD1DC_main_Struct *espData;
+extern EspData *espData;
 
 // pad
 extern u16 HuPadBtnDown[];

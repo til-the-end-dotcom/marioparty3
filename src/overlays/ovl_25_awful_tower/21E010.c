@@ -93,7 +93,7 @@ extern s32 CharModelFileTbl[][6];
 void awfulTower_PlayerMain(omObjData *);
 
 typedef struct AwfulTowerSpr24 {
-    /* 0x00 */ s16 unk0;
+    /* 0x00 */ s16 modelNo;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ char unk04[0x20];
 } AwfulTowerSpr24;
@@ -530,7 +530,7 @@ void awfulTower_CoinCreate(omObjData *obj) {
         awfulTower_CoinSprId[0] = work->spr;
     } else {
         work->spr = HmfSprModelLink(awfulTower_CoinSprFile, 8);
-        obj->model[0] = HmfSprData[work->spr].unk0;
+        obj->model[0] = HmfSprData[work->spr].modelNo;
         Hu3DModelObjAllAttrChange(obj->model[0], 0x70000000, 0x70000000);
     }
     work->unk44 = 0;
@@ -583,7 +583,7 @@ s16 awfulTower_SprModelCreate(s32 dataNum, s16 *out) {
     spr = HmfSprModelCreate((void *)-1, 0x6B9, 0);
     *out = spr;
     HmfSprData[(u16)spr].unk2 = id;
-    return HmfSprData[(u16)spr].unk0;
+    return HmfSprData[(u16)spr].modelNo;
 }
 
 typedef struct AwtBlockWork {

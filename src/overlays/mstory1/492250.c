@@ -648,7 +648,7 @@ void mstory1_TumbleProcYoshi(void) {
     HmfAnimFlagSet(mstory1_TumbleFaceAnimYoshi, 1, 0);
     HmfAnimBankSet(mstory1_TumbleFaceAnimYoshi, 0);
     mstory1_TumbleFaceLinkYoshi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory1_TumbleFaceAnimYoshi, 0, "c204n_0_DEF");
-    mstory1_TumbleMotionYoshi[0] = HmfAnimTbl[mstory1_TumbleMotionYoshi[0]].unk_00;
+    mstory1_TumbleMotionYoshi[0] = HmfAnimTbl[mstory1_TumbleMotionYoshi[0]].dataNo;
     data = DataRead(0xA0080);
     mstory1_TumbleMotionYoshi[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);

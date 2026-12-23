@@ -202,7 +202,7 @@ extern DecisionTreeNonLeafNode *mb1_ComShopSkeletonKeyTree[2];
 extern DecisionTreeNonLeafNode *mb1_ComShopFallbackTree[];
 extern u8 mb1ev_TeresaCoinByTurn[6][3];
 extern u8 mb1ev_TeresaCoinTbl[14][3];
-extern s32 D_80101040_shared_board[];
+extern s32 mbChrCursorFileTbl[];
 extern s16 mb1ev_LakeMasuTbl[];
 extern u32 *mbCharMotTbl[];
 extern DecisionTreeNonLeafNode mb1ev_Branch4ComTree;
@@ -439,7 +439,7 @@ void MB1Ev_StarMapView(void) {
     s32 mesNum;
     GW_SYSTEM *system = &GwSystem;
 
-    D_800A12D4_main = 0;
+    mbCurPlayerVoiceOffF = 0;
     guide = MBGuideCreate(0, 0);
     HuAudSeqPlay(0x12);
     MBGuideFaceCreate(guide->obj, 2, 0xF, mb1ev_StarGuideFaceTbl[0]);
@@ -511,7 +511,7 @@ void MB1Ev_StarMapView(void) {
     HuPrcSleep(30);
     WipeCreateOut(2, 0x10);
     HuPrcSleep(0x11);
-    D_800A12D4_main = 1;
+    mbCurPlayerVoiceOffF = 1;
     MBPlayerMapModelReset();
     HuAuraKill(mb1ev_StarViewModel->omObj1->model[0]);
     MBModelKill(mb1ev_StarViewModel);
@@ -2044,11 +2044,11 @@ void MB1Ev_StarMasu(void) {
         if (GwPlayer[system->current_player_index].star >= STARS_MAX) {
             MBDlgWinExec(0x16, 0x4804);
             if (mbMajinLampStarF != 0) {
-                HuSndMusFadeOut(D_800C9930_main, 0x3C);
+                HuSndMusFadeOut(mbSubMusId, 0x3C);
                 HuSndMusStart(mbBoardMusId);
                 HuAudSeqVolFadeOut(0);
                 HuAudSeqVolFadeIn(0x5A);
-                D_800C9930_main = -1;
+                mbSubMusId = -1;
             }
             MBDiceNumberDisp(system->current_player_index);
             process = HuPrcCurrentGet();
@@ -2068,9 +2068,9 @@ void MB1Ev_StarMasu(void) {
                     MBDlgWinExec(0x16, 0x4802);
                     if (mbMajinLampStarF != 0) {
                         HuAudSeqStop();
-                        HuSndMusFadeOut(D_800C9930_main, 0x3C);
+                        HuSndMusFadeOut(mbSubMusId, 0x3C);
                         ret = -1;
-                        D_800C9930_main = -1;
+                        mbSubMusId = -1;
                     } else {
                         HuAudSeqFadeOut(0x5A);
                     }
@@ -2081,11 +2081,11 @@ void MB1Ev_StarMasu(void) {
                     break;
                 case 1:
                     if (mbMajinLampStarF != 0) {
-                        HuSndMusFadeOut(D_800C9930_main, 0x3C);
+                        HuSndMusFadeOut(mbSubMusId, 0x3C);
                         HuSndMusStart(mbBoardMusId);
                         HuAudSeqVolFadeOut(0);
                         HuAudSeqVolFadeIn(0x5A);
-                        D_800C9930_main = -1;
+                        mbSubMusId = -1;
                     }
                     MBDlgWinExec(0x16, 0x4803);
                     MBDiceNumberDisp(system->current_player_index);
@@ -2100,11 +2100,11 @@ void MB1Ev_StarMasu(void) {
         } else {
             MBDlgWinExec(0x16, 0x4801);
             if (mbMajinLampStarF != 0) {
-                HuSndMusFadeOut(D_800C9930_main, 0x3C);
+                HuSndMusFadeOut(mbSubMusId, 0x3C);
                 HuSndMusStart(mbBoardMusId);
                 HuAudSeqVolFadeOut(0);
                 HuAudSeqVolFadeIn(0x5A);
-                D_800C9930_main = -1;
+                mbSubMusId = -1;
             }
             MBDiceNumberDisp(system->current_player_index);
             process = HuPrcCurrentGet();
@@ -2992,7 +2992,7 @@ s32 MB1Ev_TeresaSteal(s32 playerIndex) {
 
     chrGrp = HuSprGrpCreate(1, 5);
     pulled = 0;
-    file = DataRead(D_80101040_shared_board[GwPlayer[playerIndex].chr]);
+    file = DataRead(mbChrCursorFileTbl[GwPlayer[playerIndex].chr]);
     chrSpr = HuSprResRead(file);
     DataClose(file);
     HuSprResSet(chrGrp, 0, chrSpr, 0);
@@ -5062,7 +5062,7 @@ void MB1Ev_KoopaKard(void) {
     GW_SYSTEM *system = &GwSystem;
 
     mbItemCursorGrpId = HuSprGrpCreate(1, 5);
-    file = DataRead(D_80101040_shared_board[GwPlayer[system->current_player_index].chr]);
+    file = DataRead(mbChrCursorFileTbl[GwPlayer[system->current_player_index].chr]);
     sprId = HuSprResRead(file);
     DataClose(file);
     HuSprResSet(mbItemCursorGrpId, 0, sprId, 0);
@@ -8826,9 +8826,9 @@ s32 MB1_ComItemDecide(void) {
                 return j;
             }
         }
-        if (slot < D_80100FF4_shared_board[results[j]]) {
+        if (slot < mbComItemPriTbl[results[j]]) {
             i = j;
-            slot = D_80100FF4_shared_board[results[j]];
+            slot = mbComItemPriTbl[results[j]];
         }
     }
     if (slot == 0) {

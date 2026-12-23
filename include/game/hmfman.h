@@ -70,26 +70,26 @@ typedef struct {
 } HmfModelData_Unk64_Unk98_Struct;
 
 typedef struct {
-    /* 0x00 */ char unk_00[0x1C];
-    /* 0x1C */ u8 unk_1C;
+    /* 0x00 */ char name[0x1C];
+    /* 0x1C */ u8 fmt;
     /* 0x1D */ u8 unk_1D;
     /* 0x1E */ u8 unk_1E;
     /* 0x1F */ u8 unk_1F;
     /* 0x20 */ char unk_20[2];
-    /* 0x22 */ u16 unk_22;
-    /* 0x24 */ u16 unk_24;
-    /* 0x26 */ u16 unk_26;
-    /* 0x28 */ void *unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
+    /* 0x22 */ u16 nameHash;
+    /* 0x24 */ u16 width;
+    /* 0x26 */ u16 height;
+    /* 0x28 */ void *data;
+    /* 0x2C */ s32 file;
+    /* 0x30 */ s32 palette;
 } HmfTexEntry; // size: 0x34
 
 typedef struct {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ char unk02[0x26];
-    /* 0x28 */ Vec unk28;
-    /* 0x34 */ Vec unk34;
-    /* 0x40 */ Vec unk40;
+    /* 0x28 */ Vec pos;
+    /* 0x34 */ Vec rot;
+    /* 0x40 */ Vec scale;
     /* 0x4C */ char unk4C[4];
     /* 0x50 */ s16 *unk50;
     /* 0x54 */ void *unk54;
@@ -111,7 +111,7 @@ typedef struct {
     u8 unk5[4];
     u8 unk9;
     u8 unkA[2];
-    HmfTexEntry* unkC;  // Pointer to something with unk30 field
+    HmfTexEntry* unkC;
 } HmfTexAttr;
 
 typedef struct {
@@ -201,31 +201,31 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
+    /* 0x04 */ f32 speed;
+    /* 0x08 */ f32 scale;
+    /* 0x0C */ f32 x;
+    /* 0x10 */ f32 y;
+    /* 0x14 */ f32 z;
+    /* 0x18 */ f32 dirX;
+    /* 0x1C */ f32 dirY;
+    /* 0x20 */ f32 dirZ;
+    /* 0x24 */ f32 velX;
+    /* 0x28 */ f32 velY;
+    /* 0x2C */ f32 velZ;
 } HmfParticleData; // size: 0x30
 
 typedef struct {
-    /* 0x00 */ s16 unk00;
+    /* 0x00 */ s16 objNo;
     /* 0x02 */ s16 unk02;
-    /* 0x04 */ u16 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ void (*unk18)(s16);
-    /* 0x1C */ Vec unk1C;
-    /* 0x28 */ Vec unk28[4];
-    /* 0x58 */ HmfParticleData *unk58;
+    /* 0x04 */ u16 flags;
+    /* 0x08 */ f32 dist;
+    /* 0x0C */ f32 distSpeed;
+    /* 0x10 */ f32 spread;
+    /* 0x14 */ f32 timer;
+    /* 0x18 */ void (*updateFunc)(s16);
+    /* 0x1C */ Vec origin;
+    /* 0x28 */ Vec verts[4];
+    /* 0x58 */ HmfParticleData *parts;
 } HmfParticle; // size: 0x5C
 
 typedef struct HmfModel {

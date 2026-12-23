@@ -4,7 +4,6 @@
 #include "malloc.h"
 
 extern u8 omAllPauseF;
-extern char D_80102180_shared_board[];
 extern s16 mbHelpWinNum;
 
 s32 mbHelpWinMesTbl[] = {

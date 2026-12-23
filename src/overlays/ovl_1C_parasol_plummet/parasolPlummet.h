@@ -192,7 +192,7 @@ typedef struct ParasolSideWork {
 } ParasolSideWork; // size 0x40
 
 typedef struct SprModelEntry {
-    /* 0x00 */ u16 unk00;
+    /* 0x00 */ u16 modelNo;
     /* 0x02 */ char unk02[0x22];
 } SprModelEntry; // sizeof 0x24
 

@@ -5,9 +5,7 @@ extern u16 omSysExitReq;
 
 void boardResult2_ExitAfterFade(omObjData *);
 
-void func_80107140_opening(s32, s32, s32, s32, s32);
 
-void func_801110C0_option(s32, s32, s32, s32, s32);
 
 void boardResult2_BoardSystemsClose(void);
 
@@ -72,7 +70,7 @@ s16 boardResult2_CreateTumbleFaceAnim(s16 model, s32 dataNum, char *name) {
     boardResult2_TumbleFaceAnim = anim;
     HmfAnimFlagSet(anim, 1, 1);
     DataClose(data);
-    motion = HmfAnimTbl[(s16)anim].unk_00;
+    motion = HmfAnimTbl[(s16)anim].dataNo;
     boardResult2_TumbleFaceLink = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
@@ -88,11 +86,11 @@ void boardResult2_SetTumbleFace(s16 model, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[boardResult2_TumbleFaceLink];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }

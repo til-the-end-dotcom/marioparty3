@@ -44,7 +44,7 @@ typedef struct {
 
 void AddSchedulerClient(HuSchedClient*, OSMesgQueue*, s32);
 void HuProfIntReset();
-void func_8004D878_main();
+void HuProfStub();
 
 
 #endif

@@ -24,8 +24,8 @@ typedef struct HmfAnimPlayer {
 } HmfAnimPlayer; // size: 0xC
 
 typedef struct HmfAnimFrame {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
+    /* 0x00 */ s16 imageNo;
+    /* 0x02 */ s16 time;
     /* 0x04 */ u8 unk4;
     /* 0x05 */ u8 unk5;
     /* 0x06 */ u8 unk6;
@@ -33,62 +33,62 @@ typedef struct HmfAnimFrame {
 } HmfAnimFrame; // size: 0x8
 
 typedef struct HmfAnimBank {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ HmfAnimFrame *unk4;
+    /* 0x00 */ s16 frameNum;
+    /* 0x02 */ s16 totalTime;
+    /* 0x04 */ HmfAnimFrame *frames;
 } HmfAnimBank; // size: 0x8
 
 typedef struct UnkStruct_800D408C_Tex {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ u16 unk8;
-    /* 0x0C */ void *unkC;
-    /* 0x10 */ void *unk10;
+    /* 0x00 */ u16 width;
+    /* 0x02 */ u16 height;
+    /* 0x04 */ s16 centerX;
+    /* 0x06 */ s16 centerY;
+    /* 0x08 */ u16 colorNum;
+    /* 0x0C */ void *palette;
+    /* 0x10 */ void *data;
 } UnkStruct_800D408C_Tex; // size: 0x14
 
 typedef struct HmfAnimData {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ s16 unk02;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
+    /* 0x04 */ u16 colorNum;
+    /* 0x06 */ s16 flags;
+    /* 0x08 */ s16 refCount;
     /* 0x0A */ char unk0A[2];
-    /* 0x0C */ UnkStruct_800D408C_Tex *unk0C;
-    /* 0x10 */ HmfAnimBank *unk10;
-    /* 0x14 */ void *unk14;
+    /* 0x0C */ UnkStruct_800D408C_Tex *images;
+    /* 0x10 */ HmfAnimBank *banks;
+    /* 0x14 */ void *palette;
 } HmfAnimData; // size: 0x18
 
 extern HmfAnimPlayer *HmfAnimTbl;
 extern HmfAnimData *HuAnimDataTbl;
 
 typedef struct {
-    /* 0x00 */ char unk00[0x1C];
-    /* 0x1C */ u8 unk1C;
+    /* 0x00 */ char name[0x1C];
+    /* 0x1C */ u8 refCount;
     /* 0x1D */ char unk1D;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
+    /* 0x1E */ s16 colorNum;
+    /* 0x20 */ s16 nameHash;
     /* 0x22 */ char unk22[2];
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ u16 *unk28;
+    /* 0x24 */ s32 file;
+    /* 0x28 */ u16 *data;
 } HmfPalette;
 
 extern HmfPalette *HuPalTbl;
 
 typedef struct {
-    /* 0x00 */ char unk00[0x1C];
-    /* 0x1C */ u8 unk1C;
+    /* 0x00 */ char name[0x1C];
+    /* 0x1C */ u8 fmt;
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ char unk1E;
     /* 0x1F */ u8 unk1F;
     /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ u16 unk24;
-    /* 0x26 */ u16 unk26;
-    /* 0x28 */ void *unk28;
-    /* 0x2C */ void *unk2C;
-    /* 0x30 */ HmfPalette *unk30;
+    /* 0x22 */ s16 nameHash;
+    /* 0x24 */ u16 width;
+    /* 0x26 */ u16 height;
+    /* 0x28 */ void *data;
+    /* 0x2C */ void *file;
+    /* 0x30 */ HmfPalette *palette;
 } HmfBitmap;
 
 extern HmfBitmap *HuTexTbl;
@@ -109,10 +109,10 @@ void HuTexInit(void) {
     HuTexTbl = HuMemAlloc(0x1A00);
     HuPalTbl = HuMemAlloc(0x1600);
     for (i = 0; i < 128; i++) {
-        HuTexTbl[i].unk22 = 0;
+        HuTexTbl[i].nameHash = 0;
     }
     for (i = 0; i < 128; i++) {
-        HuPalTbl[i].unk20 = 0;
+        HuPalTbl[i].nameHash = 0;
     }
     HmfLoadFlags = 0;
     HuTexAnimInit();
@@ -147,13 +147,13 @@ void HuTexLoadBmp(HmfBmpChunkView *file) {
         }
         id = HmfStringGet((char *)file, name, (chunk[8] << 8) + chunk[9]);
         for (i = 0; i < 128; i++) {
-            if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
+            if ((u16)HuTexTbl[i].nameHash == id && strcmp(HuTexTbl[i].name, name) == 0) {
                 break;
             }
         }
         if (i == 128) {
             for (i = 0; i < 128; i++) {
-                if ((u16)HuTexTbl[i].unk22 == 0) {
+                if ((u16)HuTexTbl[i].nameHash == 0) {
                     break;
                 }
             }
@@ -162,15 +162,15 @@ void HuTexLoadBmp(HmfBmpChunkView *file) {
                 return;
             }
             tex = &HuTexTbl[i];
-            tex->unk22 = id;
-            strcpy(tex->unk00, name);
-            tex->unk2C = file;
+            tex->nameHash = id;
+            strcpy(tex->name, name);
+            tex->file = file;
             HuTexSetup(chunk, file, tex);
         } else {
             tex = &HuTexTbl[i];
             if (HmfLoadFlags & 2) {
-                HuMemDelayedFree(tex->unk28);
-                tex->unk2C = file;
+                HuMemDelayedFree(tex->data);
+                tex->file = file;
                 HuTexSetup(chunk, file, tex);
             }
         }
@@ -190,7 +190,7 @@ void HuTexRelease(HmfData *hmf) {
     }
     for (i = 0; i < hmf->unk12; i++) {
         texEntry = hmf->unk84[i].unkC;
-        if (texEntry->unk_22 == 0) {
+        if (texEntry->nameHash == 0) {
             continue;
         }
         for (j = 0; j < 128; j++) {
@@ -211,12 +211,12 @@ void HuTexRelease(HmfData *hmf) {
             }
         }
         if (j == 128) {
-            texEntry->unk_22 = 0;
-            texEntry->unk_2C = 0;
-            if (texEntry->unk_1C == 2) {
-                HuPalFree((HmfPalette *)texEntry->unk_30);
+            texEntry->nameHash = 0;
+            texEntry->file = 0;
+            if (texEntry->fmt == 2) {
+                HuPalFree((HmfPalette *)texEntry->palette);
             }
-            HuMemDelayedFree(texEntry->unk_28);
+            HuMemDelayedFree(texEntry->data);
         }
     }
 }
@@ -243,7 +243,7 @@ HmfBitmap *HuTexSearch(s32 file, char *name) {
 
     id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
-        if ((u16)HuTexTbl[i].unk22 != 0 && (u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].nameHash != 0 && (u16)HuTexTbl[i].nameHash == id && strcmp(HuTexTbl[i].name, name) == 0) {
             break;
         }
     }
@@ -267,14 +267,14 @@ void HuTexSetup(u8 *chunk, HmfBmpChunkView *file, HmfBitmap *tex) {
     u8 r;
 
     chunk += 11;
-    tex->unk24 = (chunk[2] << 8) + chunk[3];
-    tex->unk26 = (chunk[4] << 8) + chunk[5];
+    tex->width = (chunk[2] << 8) + chunk[3];
+    tex->height = (chunk[4] << 8) + chunk[5];
     if (chunk[0] == 0x28) {
-        tex->unk1C = 2;
-        tex->unk30 = HuPalSearch((char *)file, (chunk[6] << 8) + chunk[7]);
+        tex->fmt = 2;
+        tex->palette = HuPalSearch((char *)file, (chunk[6] << 8) + chunk[7]);
         tex->unk20 = (chunk[8] << 8) + chunk[9];
         tex->unk1D = 1;
-        if (tex->unk30->unk1E <= 16) {
+        if (tex->palette->colorNum <= 16) {
             nibblesPerTexel = 1;
         } else {
             nibblesPerTexel = 2;
@@ -305,33 +305,33 @@ void HuTexSetup(u8 *chunk, HmfBmpChunkView *file, HmfBitmap *tex) {
         }
         switch (chunk[0]) {
             case 0x26:
-                tex->unk1C = 0;
+                tex->fmt = 0;
                 break;
             case 0x27:
-                tex->unk1C = 0;
+                tex->fmt = 0;
                 break;
             case 0x25:
-                tex->unk1C = 3;
+                tex->fmt = 3;
                 break;
             default:
-                tex->unk1C = 4;
+                tex->fmt = 4;
                 break;
         }
     }
-    size = tex->unk24 * tex->unk26 * nibblesPerTexel / 2;
+    size = tex->width * tex->height * nibblesPerTexel / 2;
     tex->unk1F = 0;
     if (nibblesPerTexel != 6) {
-        if ((tex->unk1C == 2 && size > 0x800) || size > 0x1000) {
+        if ((tex->fmt == 2 && size > 0x800) || size > 0x1000) {
             tex->unk1F |= 1;
         }
-        tex->unk28 = HuMemAllocTag(size, 15000);
-        bcopy(chunk + 10, tex->unk28, size);
+        tex->data = HuMemAllocTag(size, 15000);
+        bcopy(chunk + 10, tex->data, size);
     } else {
         size = size / 3 * 2;
         if (size > 0x1000) {
             tex->unk1F |= 1;
         }
-        out = tex->unk28 = HuMemAllocTag(size, 15000);
+        out = tex->data = HuMemAllocTag(size, 15000);
         chunk += 10;
         for (i = 0; i < size; i += 2) {
             r = chunk[0] & 0xF8;
@@ -365,13 +365,13 @@ void HuTexLoadPal(HmfBmpChunkView *file) {
         }
         id = HmfStringGet((char *)file, name, (chunk[8] << 8) + chunk[9]);
         for (i = 0; i < 128; i++) {
-            if (HuPalTbl[i].unk20 == id && strcmp(HuPalTbl[i].unk00, name) == 0) {
+            if (HuPalTbl[i].nameHash == id && strcmp(HuPalTbl[i].name, name) == 0) {
                 break;
             }
         }
         if (i == 128) {
             for (i = 0; i < 128; i++) {
-                if (HuPalTbl[i].unk20 == 0) {
+                if (HuPalTbl[i].nameHash == 0) {
                     break;
                 }
             }
@@ -379,19 +379,19 @@ void HuTexLoadPal(HmfBmpChunkView *file) {
                 return;
             }
             pal = &HuPalTbl[i];
-            pal->unk20 = id;
-            strcpy(pal->unk00, name);
-            pal->unk24 = (s32)file;
-            pal->unk1C = 1;
+            pal->nameHash = id;
+            strcpy(pal->name, name);
+            pal->file = (s32)file;
+            pal->refCount = 1;
             HuPalSetup(chunk, (s32)file, pal);
         } else {
             pal = &HuPalTbl[i];
             if (HmfLoadFlags & 2) {
-                HuMemDelayedFree(pal->unk28);
-                pal->unk24 = (s32)file;
+                HuMemDelayedFree(pal->data);
+                pal->file = (s32)file;
                 HuPalSetup(chunk, (s32)file, pal);
             }
-            pal->unk1C++;
+            pal->refCount++;
         }
     }
 }
@@ -404,7 +404,7 @@ HmfPalette *HuPalSearch(char *file, s16 nameNum) {
 
     id = HmfStringGet(file, name, nameNum);
     for (i = 0; i < 128; i++) {
-        if ((u16)HuPalTbl[i].unk20 != 0 && (u16)HuPalTbl[i].unk20 == id && strcmp(HuPalTbl[i].unk00, name) == 0) {
+        if ((u16)HuPalTbl[i].nameHash != 0 && (u16)HuPalTbl[i].nameHash == id && strcmp(HuPalTbl[i].name, name) == 0) {
             break;
         }
     }
@@ -421,7 +421,7 @@ void HuPalFreeFile(s32 file) {
     s16 i;
 
     for (i = 0; i < 128; i++) {
-        if (HuPalTbl[i].unk20 != 0 && HuPalTbl[i].unk24 == file) {
+        if (HuPalTbl[i].nameHash != 0 && HuPalTbl[i].file == file) {
             HuPalFree(&HuPalTbl[i]);
         }
     }
@@ -429,9 +429,9 @@ void HuPalFreeFile(s32 file) {
 
 // Free one palette entry.
 void HuPalFree(HmfPalette *pal) {
-    pal->unk20 = 0;
-    pal->unk24 = 0;
-    HuMemDelayedFree(pal->unk28);
+    pal->nameHash = 0;
+    pal->file = 0;
+    HuMemDelayedFree(pal->data);
 }
 
 // Convert a "PAL1" chunk of 32 bit colors to an RGBA16 palette. Alpha below 0x80 becomes
@@ -443,10 +443,10 @@ void HuPalSetup(u8 *chunk, s32 file, HmfPalette *palEntry) {
 
     chunk += 0xA;
     count = (chunk[0] << 8) + chunk[1];
-    palEntry->unk28 = HuMemAllocTag(count * 2, 0x3A98);
-    palEntry->unk1E = count;
+    palEntry->data = HuMemAllocTag(count * 2, 0x3A98);
+    palEntry->colorNum = count;
     chunk += 2;
-    pal = palEntry->unk28;
+    pal = palEntry->data;
     for (i = 0; i < count; i++) {
         pal[i] = ((chunk[i * 4] & 0xF8) << 8) + ((chunk[i * 4 + 1] & 0xF8) << 3) + ((chunk[i * 4 + 2] & 0xF8) >> 2) + (chunk[i * 4 + 3] >= 0x80 ? 1 : 0);
     }
@@ -496,7 +496,7 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 bankArg, char *name) {
 
     id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
-        if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].nameHash == id && strcmp(HuTexTbl[i].name, name) == 0) {
             break;
         }
     }
@@ -554,7 +554,7 @@ s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
 
     id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
-        if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].nameHash == id && strcmp(HuTexTbl[i].name, name) == 0) {
             break;
         }
     }
@@ -573,7 +573,7 @@ s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
     p->time = 0;
     p->frame = 0;
     p->speed = 16;
-    HuAnimDataTbl[p->dataNo].unk08++;
+    HuAnimDataTbl[p->dataNo].refCount++;
     entry = &HuTexTbl[i];
     if (hmf != (HmfData *)-1) {
         for (i = 0; i < hmf->unk12; i++) {
@@ -603,7 +603,7 @@ typedef struct MinigameInfo {
     /* 0x08 */ s16 messages[6];
 } MinigameInfo; // sizeof 0x14
 
-// Other files also refer to the fields at 0x04 (D_800A6D44_main) and 0x06 (D_800A6D46_main).
+// Other files also refer to the fields at 0x04 (D_800A6D44_main) and 0x06 (minigameInfoTblFlags).
 const MinigameInfo minigameInfoTbl[] = {
     { 1, 2, 0x0048, { 0x3200, 0x3201, 0x3202, -1, -1, 0x3203 } },
     { 2, 2, 0x804A, { 0x3204, 0x3205, 0x3206, -1, -1, 0x3207 } },
@@ -689,7 +689,7 @@ void HuAnimDataInit(void) {
 
     HuAnimDataTbl = HuMemAlloc(0x300);
     for (i = 0; i < 0x20; i++) {
-        HuAnimDataTbl[i].unk0C = NULL;
+        HuAnimDataTbl[i].images = NULL;
     }
 }
 
@@ -718,7 +718,7 @@ s16 HuAnimDataRead(void *fileData) {
     s32 npal;
 
     for (id = 0; id < 32; id++) {
-        if (HuAnimDataTbl[id].unk0C == NULL) {
+        if (HuAnimDataTbl[id].images == NULL) {
             break;
         }
     }
@@ -726,52 +726,52 @@ s16 HuAnimDataRead(void *fileData) {
         return -1;
     }
     anim = &HuAnimDataTbl[id];
-    anim->unk06 = (data[0x18] << 8) + data[0x19];
-    bpp = anim->unk06 & 0xFF;
-    anim->unk04 = npal = data[0x1A];
+    anim->flags = (data[0x18] << 8) + data[0x19];
+    bpp = anim->flags & 0xFF;
+    anim->colorNum = npal = data[0x1A];
     p = data + (data[0xD] << 16) + (data[0xE] << 8) + data[0xF];
     if (bpp < 9) {
-        if (npal >= 2 && !(anim->unk06 & 0x8000)) {
+        if (npal >= 2 && !(anim->flags & 0x8000)) {
             npal *= 2;
-            anim->unk14 = HuMemAllocTag(npal, id + 20000);
-            bcopy(p, anim->unk14, npal);
+            anim->palette = HuMemAllocTag(npal, id + 20000);
+            bcopy(p, anim->palette, npal);
         } else {
-            anim->unk04 = 0;
-            anim->unk14 = NULL;
+            anim->colorNum = 0;
+            anim->palette = NULL;
         }
     } else {
-        anim->unk04 = 0;
-        anim->unk14 = NULL;
+        anim->colorNum = 0;
+        anim->palette = NULL;
     }
     anim->unk00 = count = (data[0x10] << 8) + data[0x11];
-    anim->unk0C = HuMemAllocTag(count * sizeof(UnkStruct_800D408C_Tex), id + 20000);
+    anim->images = HuMemAllocTag(count * sizeof(UnkStruct_800D408C_Tex), id + 20000);
     p = data + (data[1] << 16) + (data[2] << 8) + data[3];
     for (i = 0; i < count; i++, p += 12) {
-        tex = &anim->unk0C[i];
+        tex = &anim->images[i];
         img = data + (p[1] << 16) + (p[2] << 8) + p[3];
-        w = tex->unk0 = (p[4] << 8) + p[5];
-        h = tex->unk2 = (p[6] << 8) + p[7];
-        tex->unk4 = (p[8] << 8) + p[9];
-        tex->unk6 = (p[10] << 8) + p[11];
-        tex->unk10 = HuMemAllocTag(w * h * bpp / 8, id + 20000);
-        bcopy(img, tex->unk10, w * h * bpp / 8);
-        tex->unkC = anim->unk14;
-        tex->unk8 = anim->unk04;
+        w = tex->width = (p[4] << 8) + p[5];
+        h = tex->height = (p[6] << 8) + p[7];
+        tex->centerX = (p[8] << 8) + p[9];
+        tex->centerY = (p[10] << 8) + p[11];
+        tex->data = HuMemAllocTag(w * h * bpp / 8, id + 20000);
+        bcopy(img, tex->data, w * h * bpp / 8);
+        tex->palette = anim->palette;
+        tex->colorNum = anim->colorNum;
     }
     anim->unk02 = n = (data[0x12] << 8) + data[0x13];
     if (n != 0) {
-        anim->unk10 = HuMemAllocTag(n * sizeof(HmfAnimBank), id + 20000);
+        anim->banks = HuMemAllocTag(n * sizeof(HmfAnimBank), id + 20000);
         p = data + (data[5] << 16) + (data[6] << 8) + data[7];
         for (i = 0; i < n; i++) {
             src = data + (p[i * 4 + 1] << 16) + (p[i * 4 + 2] << 8) + p[i * 4 + 3];
-            anim->unk10[i].unk0 = v = (src[0] << 8) + src[1];
-            anim->unk10[i].unk4 = HuMemAllocTag(v * sizeof(HmfAnimFrame), id + 20000);
+            anim->banks[i].frameNum = v = (src[0] << 8) + src[1];
+            anim->banks[i].frames = HuMemAllocTag(v * sizeof(HmfAnimFrame), id + 20000);
             src += 2;
             total = 0;
             for (j = 0; j < v; j++, src += 7) {
-                frame = &anim->unk10[i].unk4[j];
-                frame->unk0 = (src[0] << 8) + src[1];
-                frame->unk2 = dur = (src[2] << 8) + src[3];
+                frame = &anim->banks[i].frames[j];
+                frame->imageNo = (src[0] << 8) + src[1];
+                frame->time = dur = (src[2] << 8) + src[3];
                 if (dur > 0) {
                     total += dur;
                 }
@@ -779,24 +779,24 @@ s16 HuAnimDataRead(void *fileData) {
                 frame->unk5 = src[5];
                 frame->unk6 = src[6];
             }
-            anim->unk10[i].unk2 = total;
+            anim->banks[i].totalTime = total;
         }
     } else {
         anim->unk02 = 1;
-        anim->unk10 = HuMemAllocTag(sizeof(HmfAnimBank), id + 20000);
-        anim->unk10->unk0 = v = count;
-        anim->unk10->unk4 = HuMemAllocTag(v * sizeof(HmfAnimFrame), id + 20000);
+        anim->banks = HuMemAllocTag(sizeof(HmfAnimBank), id + 20000);
+        anim->banks->frameNum = v = count;
+        anim->banks->frames = HuMemAllocTag(v * sizeof(HmfAnimFrame), id + 20000);
         for (j = 0; j < v; j++) {
-            frame = &anim->unk10->unk4[j];
-            frame->unk0 = j;
-            frame->unk2 = 1;
+            frame = &anim->banks->frames[j];
+            frame->imageNo = j;
+            frame->time = 1;
             frame->unk5 = 0;
             frame->unk4 = 0;
             frame->unk6 = 0;
         }
-        anim->unk10->unk2 = v;
+        anim->banks->totalTime = v;
     }
-    HuAnimDataTbl[id].unk08 = 1;
+    HuAnimDataTbl[id].refCount = 1;
     return id;
 }
 
@@ -823,9 +823,9 @@ void HmfAnimFrameSet(s32 player, u8 frame) {
     HmfAnimBank *e;
 
     p->frame = frame;
-    e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
-    if (e->unk0 <= frame) {
-        p->frame = frame % e->unk0;
+    e = &HuAnimDataTbl[p->dataNo].banks[p->bank];
+    if (e->frameNum <= frame) {
+        p->frame = frame % e->frameNum;
     }
     p->time = 0;
     p->speed = 16;
@@ -834,9 +834,9 @@ void HmfAnimFrameSet(s32 player, u8 frame) {
 // Return the number of frames in the player's current bank.
 u8 HmfAnimFrameCountGet(s16 player) {
     HmfAnimPlayer *p = &HmfAnimTbl[player];
-    HmfAnimBank *e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
+    HmfAnimBank *e = &HuAnimDataTbl[p->dataNo].banks[p->bank];
 
-    return e->unk0;
+    return e->frameNum;
 }
 
 // Advance every running player by a number of ticks, stopping or looping at the end of its bank.
@@ -855,14 +855,14 @@ void HmfAnimExec(u16 ticks) {
         if (p->flags & 1) {
             continue;
         }
-        e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
+        e = &HuAnimDataTbl[p->dataNo].banks[p->bank];
         for (j = 0; j < ticks; j++) {
             p->time += p->speed;
-            while (p->time >= e->unk4[p->frame].unk2 * 16) {
-                p->time -= e->unk4[p->frame].unk2 * 16;
+            while (p->time >= e->frames[p->frame].time * 16) {
+                p->time -= e->frames[p->frame].time * 16;
                 p->frame++;
-                if (e->unk0 <= p->frame) {
-                    if ((p->flags & 2) || e->unk4[p->frame - 1].unk2 != -1) {
+                if (e->frameNum <= p->frame) {
+                    if ((p->flags & 2) || e->frames[p->frame - 1].time != -1) {
                         p->frame--;
                     } else {
                         p->frame = 0;
@@ -891,11 +891,11 @@ void HmfAnimKill(s16 player) {
 
 // Drop one reference to a data set and free it when none are left.
 void HuAnimDataRelease(s16 set) {
-    if (HuAnimDataTbl[set].unk0C != NULL) {
-        HuAnimDataTbl[set].unk08--;
-        if (HuAnimDataTbl[set].unk08 == 0) {
+    if (HuAnimDataTbl[set].images != NULL) {
+        HuAnimDataTbl[set].refCount--;
+        if (HuAnimDataTbl[set].refCount == 0) {
             HuMemDelayedFreeAllWithTag(set + 20000);
-            HuAnimDataTbl[set].unk0C = NULL;
+            HuAnimDataTbl[set].images = NULL;
         }
     }
 }
@@ -912,8 +912,8 @@ void HmfAnimKillAll(void) {
     s16 i;
 
     for (i = 0; i < 32; i++) {
-        if (HuAnimDataTbl[i].unk0C != NULL) {
-            HuAnimDataTbl[i].unk0C = NULL;
+        if (HuAnimDataTbl[i].images != NULL) {
+            HuAnimDataTbl[i].images = NULL;
             HuMemDelayedFreeAllWithTag(i + 20000);
         }
     }
@@ -929,10 +929,10 @@ void HuTexKillAll(void) {
     s16 i;
 
     for (i = 0; i < 128; i++) {
-        HuTexTbl[i].unk22 = 0;
+        HuTexTbl[i].nameHash = 0;
     }
     for (i = 0; i < 128; i++) {
-        HuPalTbl[i].unk20 = 0;
+        HuPalTbl[i].nameHash = 0;
     }
     HuMemDelayedFreeAllWithTag(15000);
 }
@@ -944,14 +944,14 @@ void HuTexSizeGet(char *name, u16 *out) {
     HmfBitmap *entry;
 
     for (i = 0; i < 128; i++) {
-        if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].nameHash == id && strcmp(HuTexTbl[i].name, name) == 0) {
             break;
         }
     }
     if (i != 128) {
         entry = HuTexTbl;
-        out[0] = entry[i].unk24;
-        out[1] = entry[i].unk26;
+        out[0] = entry[i].width;
+        out[1] = entry[i].height;
     }
 }
 
@@ -1002,14 +1002,14 @@ void HmfAnimSetSegments(HmfTexAnimModelView *hmf) {
             if (HmfAnimTbl[no].dataNo != -1) {
                 p = &HmfAnimTbl[no];
                 set = HmfAnimTbl[no].dataNo;
-                e = &HuAnimDataTbl[set].unk10[p->bank];
-                frame = e->unk4[p->frame].unk0;
+                e = &HuAnimDataTbl[set].banks[p->bank];
+                frame = e->frames[p->frame].imageNo;
                 anim = &HuAnimDataTbl[set];
                 set = frame;
                 if (set != -1) {
-                    gSPSegment(gMainGfxPos++, hmf->unk84[i].unk3, osVirtualToPhysical(anim->unk0C[set].unk10));
-                    if (HuAnimDataTbl[p->dataNo].unk14 != 0) {
-                        gSPSegment(gMainGfxPos++, hmf->unk84[i].unk4, osVirtualToPhysical(anim->unk0C[set].unkC));
+                    gSPSegment(gMainGfxPos++, hmf->unk84[i].unk3, osVirtualToPhysical(anim->images[set].data));
+                    if (HuAnimDataTbl[p->dataNo].palette != 0) {
+                        gSPSegment(gMainGfxPos++, hmf->unk84[i].unk4, osVirtualToPhysical(anim->images[set].palette));
                     }
                     continue;
                 }
@@ -1128,11 +1128,11 @@ s32 HmfMotionTexSetup(UnkMtnHmf *hmf) {
                 HmfAnimTbl[player].time = 0;
                 HmfAnimTbl[player].speed = 0x10;
                 HmfAnimTbl[player].flags = 4;
-                HuAnimDataTbl[HmfAnimTbl[player].dataNo].unk08 = 1;
+                HuAnimDataTbl[HmfAnimTbl[player].dataNo].refCount = 1;
                 ref = &hmf->unk84[(track[2] << 8) + track[3]];
-                id = ref->unkC->unk22;
+                id = ref->unkC->nameHash;
                 for (k = 0; k < 128; k++) {
-                    if ((u16)HuTexTbl[k].unk22 == id && strcmp(HuTexTbl[k].unk00, ref->unkC->unk00) == 0) {
+                    if ((u16)HuTexTbl[k].nameHash == id && strcmp(HuTexTbl[k].name, ref->unkC->name) == 0) {
                         break;
                     }
                 }
@@ -1180,43 +1180,43 @@ s16 HuAnimDataFromTrack(s32 file, u8 *track) {
     }
     anim = &HuAnimDataTbl[id];
     anim->unk00 = count = (track[4] << 8) + track[5];
-    anim->unk0C = HuMemAllocTag(count * sizeof(UnkStruct_800D408C_Tex), tag = id + 20000);
+    anim->images = HuMemAllocTag(count * sizeof(UnkStruct_800D408C_Tex), tag = id + 20000);
     p = track + 6;
-    anim->unk06 = (track[0x18] << 8) + track[0x19];
+    anim->flags = (track[0x18] << 8) + track[0x19];
     anim->unk02 = 1;
-    anim->unk10 = HuMemAllocTag(sizeof(HmfAnimBank), tag);
-    anim->unk10->unk0 = count + 1;
-    anim->unk10->unk4 = HuMemAllocTag((count + 1) * sizeof(HmfAnimFrame), tag);
+    anim->banks = HuMemAllocTag(sizeof(HmfAnimBank), tag);
+    anim->banks->frameNum = count + 1;
+    anim->banks->frames = HuMemAllocTag((count + 1) * sizeof(HmfAnimFrame), tag);
     total = 0;
     for (i = 0; i < count; i++, p += 4) {
-        t = &anim->unk0C[i];
-        f = &anim->unk10->unk4[i];
+        t = &anim->images[i];
+        f = &anim->banks->frames[i];
         tex = HuTexSearchByNum(file, (p[0] << 8) + p[1]);
-        t->unk0 = tex->unk24;
-        t->unk2 = tex->unk26;
-        t->unk6 = 0;
-        t->unk4 = 0;
-        t->unk10 = tex->unk28;
-        f->unk0 = i;
-        f->unk2 = (p[2] << 8) + p[3];
-        if (f->unk2 == 0) {
-            f->unk2 = 1;
+        t->width = tex->width;
+        t->height = tex->height;
+        t->centerY = 0;
+        t->centerX = 0;
+        t->data = tex->data;
+        f->imageNo = i;
+        f->time = (p[2] << 8) + p[3];
+        if (f->time == 0) {
+            f->time = 1;
         }
-        if (f->unk2 > 0) {
-            total += f->unk2;
+        if (f->time > 0) {
+            total += f->time;
         }
         f->unk4 = f->unk5 = f->unk6 = 0;
-        if (tex->unk1C == 2) {
-            t->unk8 = tex->unk30->unk1E;
-            t->unkC = tex->unk30->unk28;
+        if (tex->fmt == 2) {
+            t->colorNum = tex->palette->colorNum;
+            t->palette = tex->palette->data;
         }
     }
     f++;
-    f->unk0 = 0;
-    f->unk2 = -1;
-    anim->unk10->unk2 = total;
-    anim->unk04 = anim->unk0C->unk8;
-    anim->unk14 = anim->unk0C->unkC;
+    f->imageNo = 0;
+    f->time = -1;
+    anim->banks->totalTime = total;
+    anim->colorNum = anim->images->colorNum;
+    anim->palette = anim->images->palette;
     return id;
 }
 
@@ -1237,7 +1237,7 @@ s16 HuAnimDataAlloc(void) {
     s16 i;
 
     for (i = 0; i < 0x20; i++) {
-        if (HuAnimDataTbl[i].unk0C == NULL) {
+        if (HuAnimDataTbl[i].images == NULL) {
             return i;
         }
     }
@@ -1254,16 +1254,16 @@ void HmfAnimTimeSet(s16 player, s16 count) {
         return;
     }
     p = &HmfAnimTbl[player];
-    e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
+    e = &HuAnimDataTbl[p->dataNo].banks[p->bank];
     p->frame = 0;
     p->time = 0;
     for (j = 0; j < count; j++) {
         p->time++;
-        while (p->time >= e->unk4[p->frame].unk2) {
-            p->time -= e->unk4[p->frame].unk2;
+        while (p->time >= e->frames[p->frame].time) {
+            p->time -= e->frames[p->frame].time;
             p->frame++;
-            if (e->unk0 <= p->frame) {
-                if ((p->flags & 2) || e->unk4[p->frame - 1].unk2 != -1) {
+            if (e->frameNum <= p->frame) {
+                if ((p->flags & 2) || e->frames[p->frame - 1].time != -1) {
                     p->frame--;
                 } else {
                     p->frame = 0;

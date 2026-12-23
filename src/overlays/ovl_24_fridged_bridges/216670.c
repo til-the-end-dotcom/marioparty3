@@ -26,8 +26,8 @@ void fridgedBridges_OverlayMain(void) {
         CenterM[i].x = -320.0f;
         CenterM[i].y = 100.0f;
         CenterM[i].z = -420.0f;
-        D_800CCF98_main[i] = 5000.0f;
-        D_800D4198_main[i] = 1000.0f;
+        omOutViewDistM[i] = 5000.0f;
+        omOutViewBackM[i] = 1000.0f;
         Hu3DCamModelHookSet(i, Hu3DGridDrawView, &fridgedBridges_CameraState[i]);
     }
     obj = omAddObj(0x7FDA, 0, 0, -1, fridgedBridges_CameraUpdate);

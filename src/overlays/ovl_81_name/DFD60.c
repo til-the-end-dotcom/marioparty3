@@ -1328,7 +1328,7 @@ void MBDPartnerAttackMotionPlay(Object *obj, s16 motionNo, u16 attr) {
 
 // Set a motion, loading the attack set if needed.
 void MBDPartnerAttackMotionSet(Object *obj, s32 motionNo, s32 attr) {
-    if (obj->unk8 == 0x2C) {
+    if (obj->modelNo == 0x2C) {
         if (mbdPartnerAttackMotionNum == 0) {
             MBDPartnerAttackMotionLoad(7);
         }

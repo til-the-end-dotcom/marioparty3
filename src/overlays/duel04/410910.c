@@ -32,10 +32,10 @@ typedef struct DuelPrcVec {
 void duel04_MissSprProc(void);
 
 typedef struct DuelPrcArgs {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x00 */ s32 player;
+    /* 0x04 */ s32 obj;
+    /* 0x08 */ s32 delay;
+    /* 0x0C */ s32 waitTime;
 } DuelPrcArgs; // sizeof 0x10
 
 void duel04_PartnerHopProc(void);
@@ -76,8 +76,8 @@ void MBDModelDispOff(Object *);
 
 typedef struct DuelObjWork {
     /* 0x000 */ char unk_00[0x180];
-    /* 0x180 */ s16 unk_180[16];
-    /* 0x1A0 */ s16 unk_1A0[16];
+    /* 0x180 */ s16 active[16];
+    /* 0x1A0 */ s16 sprId[16];
 } DuelObjWork;
 
 void HmfSprKill(s16);
@@ -128,7 +128,7 @@ SpaceData *MBDMasuGet(s16);
 
 typedef struct BellMotion {
     char unk_00[0x14];
-    f32 unk_14;
+    f32 rotY;
 } BellMotion;
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 BellMotion *Hu3DModelObjGroupGet(s16, char *);
@@ -521,10 +521,10 @@ void MBDPartnerAttackMotionSet(Object *, s32, s32);
 void duel04_PartnerHopProc(void) {
     Process *process = HuPrcCurrentGet();
     DuelPrcArgs *args = HuPrcCurrentGet()->user_data;
-    GW_PLAYER *player = (GW_PLAYER *)args->unk_00;
-    Object *obj = (Object *)args->unk_04;
-    s32 delay = args->unk_08;
-    s32 wait = args->unk_0C;
+    GW_PLAYER *player = (GW_PLAYER *)args->player;
+    Object *obj = (Object *)args->obj;
+    s32 delay = args->delay;
+    s32 wait = args->waitTime;
     Vec dest;
     Vec home;
 
@@ -562,10 +562,10 @@ Process *duel04_PartnerHopCreate(s32 player, s32 obj, s32 delay, s32 wait) {
     DuelPrcArgs *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcArgs));
 
     process->user_data = work;
-    work->unk_00 = player;
-    work->unk_04 = obj;
-    work->unk_08 = delay;
-    work->unk_0C = wait;
+    work->player = player;
+    work->obj = obj;
+    work->delay = delay;
+    work->waitTime = wait;
     return process;
 }
 
@@ -653,8 +653,8 @@ Process *duel04_CameraMoveStart(s32 strength, s32 decay) {
     DuelPrcArgs *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcArgs));
 
     process->user_data = work;
-    work->unk_00 = strength;
-    work->unk_04 = decay;
+    work->player = strength;
+    work->obj = decay;
     return process;
 }
 
@@ -2118,7 +2118,7 @@ s32 duel04_PieceActiveCheck(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (work->unk_180[i] != 0) {
+        if (work->active[i] != 0) {
             return 1;
         }
     }
@@ -2132,7 +2132,7 @@ void duel04_PieceKill(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        HmfSprKill(work->unk_1A0[i]);
+        HmfSprKill(work->sprId[i]);
     }
     omDelObj(duel04_PieceObj);
     HmfSprClose();
@@ -2908,7 +2908,7 @@ void duel04_BankObjMain(void) {
         if (angle >= 360.0f) {
             angle -= 360.0f;
         }
-        motion->unk_14 = angle;
+        motion->rotY = angle;
         HuPrcVSleep();
     }
 }
@@ -2917,7 +2917,7 @@ void duel04_BankObjMain(void) {
 // Set the number on the bank from its coins (60 motion frames per coin).
 void duel04_BankCoinUpdate(void) {
     Hu3DMotionTrackOff(duel04_BankMapModel->omObj1->model[0], HmfModelData[duel04_BankMapModel->omObj1->model[0]].motionNo, duel04_BankTexName, 0x4C, 0x46);
-    Hu3DModelObjGroupGet(duel04_BankMapModel->omObj1->model[0], duel04_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
+    Hu3DModelObjGroupGet(duel04_BankMapModel->omObj1->model[0], duel04_BankTexName)->rotY = (GwSystem.bank_coins - 5) * 60;
 }
 
 // Create the bank's object at its space.
@@ -4207,7 +4207,7 @@ void duel04_BankEventExec(void) {
     Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel04_BankTexName, 0x4C, 0x46);
     Hu3DMotionTrackOff(duel04_BankMapModel->omObj1->model[0], duel04_BankMapModel->omObj1->motion[2], duel04_BankTexName, 0x4C, 0x46);
     i = 0;
-    Hu3DModelObjGroupGet(duel04_BankMapModel->omObj1->model[0], duel04_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
+    Hu3DModelObjGroupGet(duel04_BankMapModel->omObj1->model[0], duel04_BankTexName)->rotY = (GwSystem.bank_coins - 5) * 60;
     while (TRUE) {
         if (MBDMotionCheck(duel04_BankMapModel) & 1) {
             break;
@@ -4221,10 +4221,10 @@ void duel04_BankEventExec(void) {
     model = duel04_BankMapModel->omObj1->model[0];
     Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel04_BankTexName, 0x4C, 0x46);
     mot = Hu3DModelObjGroupGet(duel04_BankMapModel->omObj1->model[0], duel04_BankTexName);
-    mot->unk_14 = (GwSystem.bank_coins - 5) * 60;
+    mot->rotY = (GwSystem.bank_coins - 5) * 60;
     HuAudFXPlay(0x1C7);
     for (f = 0.0f; f >= -60.0f; f -= 4.0f) {
-        mot->unk_14 = (GwSystem.bank_coins - 5) * 60 + f;
+        mot->rotY = (GwSystem.bank_coins - 5) * 60 + f;
         HuPrcVSleep();
     }
     HuPrcChildWait();

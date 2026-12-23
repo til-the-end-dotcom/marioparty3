@@ -24,25 +24,24 @@ typedef struct
 
 OSTime HuProfSampleEnd(ProfSampleBuff *buffer, s16 sampleIdx);
 
-extern u8 D_8008F1C0_main;
 extern ProfTaskConfig HuProfGfxBarPos;
 extern ProfTaskConfig HuProfRspBarPos;
 extern OSMesgQueue HuProfMesgQ;
-extern void *D_800B2590_main;
+extern void *HuProfMesgBuf;
 extern OSMesg HuProfTask;
-extern s32 D_800B25A4_main;
-extern u8 *D_800B25A8_main;
-extern s32 D_800B25AC_main;
-extern s32 D_800B25B0_main;
-extern s32 D_800B25B4_main;
-extern s32 D_800B25B8_main;
-extern s32 D_800B25BC_main;
-extern s32 D_800B25C4_main;
-extern u8 *D_800B25D0_main;
-extern s32 D_800B25D4_main;
-extern s32 D_800B25DC_main;
-extern OSMesgQueue *D_800B25E0_main;
-extern s32 D_800B25E4_main;
+extern s32 HuProfTaskFlags;
+extern u8 *HuProfTaskUcodeBoot;
+extern s32 HuProfTaskUcodeBootSize;
+extern s32 HuProfTaskUcode;
+extern s32 HuProfTaskUcodeSize;
+extern s32 HuProfTaskUcodeData;
+extern s32 HuProfTaskUcodeDataSize;
+extern s32 HuProfTaskDramStackSize;
+extern u8 *HuProfTaskDataPtr;
+extern s32 HuProfTaskDataSize;
+extern s32 HuProfTaskYieldDataSize;
+extern OSMesgQueue *HuProfTaskMesgQueue;
+extern s32 HuProfTaskMesg;
 extern Gfx HuProfGfxBuf[];
 extern s32 *gUCodeAddresses;
 extern long long int rspbootTextStart[];
@@ -54,21 +53,21 @@ void HuProfInit(s16 ucodeNo, s16 gfxX, s16 gfxY, s16 intX, u16 intY) {
     HuProfGfxBarPos.unk2 = gfxY;
     HuProfRspBarPos.unk0 = intX;
     HuProfRspBarPos.unk2 = intY;
-    D_800B25E0_main = &HuProfMesgQ;
-    D_800B25E4_main = 0;
+    HuProfTaskMesgQueue = &HuProfMesgQ;
+    HuProfTaskMesg = 0;
     HuProfTask = (OSMesg)1;
-    D_800B25A4_main = 2;
-    D_800B25A8_main = (u8 *)&rspbootTextStart;
-    D_800B25AC_main = (u32)&rspbootTextEnd - (u32)&rspbootTextStart;
-    D_800B25B4_main = 0x1000;
-    D_800B25BC_main = 0x800;
-    D_800B25C4_main = 0x400;
-    D_800B25D0_main = (u8 *)&HuProfGfxBuf;
-    D_800B25D4_main = 0;
-    D_800B25DC_main = 0xC00;
-    D_800B25B0_main = gUCodeAddresses[ucodeNo * 2];
-    D_800B25B8_main = gUCodeAddresses[(ucodeNo * 2) | 1];
-    osCreateMesgQueue(&HuProfMesgQ, &D_800B2590_main, 3);
+    HuProfTaskFlags = 2;
+    HuProfTaskUcodeBoot = (u8 *)&rspbootTextStart;
+    HuProfTaskUcodeBootSize = (u32)&rspbootTextEnd - (u32)&rspbootTextStart;
+    HuProfTaskUcodeSize = 0x1000;
+    HuProfTaskUcodeDataSize = 0x800;
+    HuProfTaskDramStackSize = 0x400;
+    HuProfTaskDataPtr = (u8 *)&HuProfGfxBuf;
+    HuProfTaskDataSize = 0;
+    HuProfTaskYieldDataSize = 0xC00;
+    HuProfTaskUcode = gUCodeAddresses[ucodeNo * 2];
+    HuProfTaskUcodeData = gUCodeAddresses[(ucodeNo * 2) | 1];
+    osCreateMesgQueue(&HuProfMesgQ, &HuProfMesgBuf, 3);
 }
 
 extern u32 HuProfRspTime;
@@ -169,7 +168,7 @@ void HuProfIntReset(void) {
 }
 
 // Empty.
-void func_8004D878_main(void) {
+void HuProfStub(void) {
 }
 
 // Stubbed out: the bar drawing code is not in the game.
@@ -177,13 +176,10 @@ Gfx *HuProfBarsDraw(ProfSampleBuff *samples, Gfx *gfx, s32 row) {
     return gfx;
 }
 
-extern u64 *D_800B25C0_main;
-extern s32 D_800B25C8_main;
-extern s32 D_800B25CC_main;
-extern s32 D_800B25D8_main;
-extern s32 D_800B25F4_main;
-extern s32 D_800B25FC_main;
-extern s32 D_800B2604_main;
+extern u64 *HuProfTaskDramStack;
+extern s32 HuProfTaskOutputBuff;
+extern s32 HuProfTaskOutputBuffSize;
+extern s32 HuProfTaskYieldDataPtr;
 extern OSMesgQueue HuSchedTaskMesgQ;
 extern u64 *gThread3Stack;
 extern s32 gThreadOutStack;
@@ -194,10 +190,10 @@ extern s32 gThreadYieldStack;
 void HuProfDraw(void) {
     Gfx *gfx = HuProfGfxBuf;
 
-    D_800B25C0_main = gThread3Stack;
-    D_800B25D8_main = gThreadYieldStack;
-    D_800B25C8_main = gThreadOutStack;
-    D_800B25CC_main = gThreadOutStackSize;
+    HuProfTaskDramStack = gThread3Stack;
+    HuProfTaskYieldDataPtr = gThreadYieldStack;
+    HuProfTaskOutputBuff = gThreadOutStack;
+    HuProfTaskOutputBuffSize = gThreadOutStackSize;
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_FILL);
     gDPSetRenderMode(gfx++, G_RM_NOOP, G_RM_NOOP2);

@@ -664,7 +664,7 @@ void mstory1_TumbleProcDk(void) {
     HmfAnimFlagSet(mstory1_TumbleFaceAnimDk, 1, 0);
     HmfAnimBankSet(mstory1_TumbleFaceAnimDk, 0);
     mstory1_TumbleFaceLinkDk = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory1_TumbleFaceAnimDk, 0, "c204n_0_DEF");
-    mstory1_TumbleMotionDk[0] = HmfAnimTbl[mstory1_TumbleMotionDk[0]].unk_00;
+    mstory1_TumbleMotionDk[0] = HmfAnimTbl[mstory1_TumbleMotionDk[0]].dataNo;
     data = DataRead(0xA0080);
     mstory1_TumbleMotionDk[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);

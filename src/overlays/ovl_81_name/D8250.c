@@ -17,7 +17,7 @@ extern s16 mbdPauseWinSize[];
 extern s32 mbdPauseMesConfirm;
 extern s8 omKeepSoundF;
 extern s16 mbdGuideFlag;
-extern s16 D_800D10F2_main;
+extern s16 HuSprReplayHookModelId;
 extern s16 mbdGuideShownF;
 extern MBGuide *mbdGuideData;
 extern s32 mbdPauseCharSprTbl[];
@@ -1271,12 +1271,12 @@ void MBDPauseCreate(s32 padNo) {
     }
 
     HuAudSeqVolSet(0x60);
-    if (D_800C9930_main != -1) {
-        HuSndMusVolSet(D_800C9930_main, 0x60);
+    if (mbSubMusId != -1) {
+        HuSndMusVolSet(mbSubMusId, 0x60);
     }
 
-    Hu3DModelLayerSet(D_800D10F2_main, 2);
-    Hu3DModelCameraSet(D_800D10F2_main, 1);
+    Hu3DModelLayerSet(HuSprReplayHookModelId, 2);
+    Hu3DModelCameraSet(HuSprReplayHookModelId, 1);
     mbdGuideData = 0;
     mbdGuideFlag = 0;
     mbdGuideShownF = 0;
@@ -1286,10 +1286,10 @@ void MBDPauseCreate(s32 padNo) {
     omPrcSetStatBit(proc, 0x80);
     HuPrcChildLink(parent, proc);
     HuPrcChildWait();
-    Hu3DModelLayerSet(D_800D10F2_main, 6);
+    Hu3DModelLayerSet(HuSprReplayHookModelId, 6);
     HuAudSeqVolSet(0x7F);
-    if (D_800C9930_main != -1) {
-        HuSndMusVolSet(D_800C9930_main, 0x7F);
+    if (mbSubMusId != -1) {
+        HuSndMusVolSet(mbSubMusId, 0x7F);
     }
     if (((_CheckFlag(0x20) != 0) && (quitF == 0)) || ((_CheckFlag(0x20) == 0) && (quitF != 0))) {
         MBDMgCallHisInit();
@@ -1297,9 +1297,9 @@ void MBDPauseCreate(s32 padNo) {
     if (mbdGuideShownF != 0) {
         omKeepSoundF = 0;
         HuAudSeqFadeOut(0x5A);
-        if (D_800C9930_main != -1) {
-            HuSndMusFadeOut(D_800C9930_main, 0x5A);
-            D_800C9930_main = -1;
+        if (mbSubMusId != -1) {
+            HuSndMusFadeOut(mbSubMusId, 0x5A);
+            mbSubMusId = -1;
             HuAudSeqStop();
         }
         WipeCreateOut(0, 0x10);

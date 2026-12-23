@@ -59,7 +59,7 @@ extern CrowdCoverPerson crowdCover_Crowd[];
 extern s16 crowdCover_CrowdCount;
 extern s16 crowdCover_TimeLeft;
 extern s16 crowdCover_WalkFrames[][13];
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 u32 crowdCover_RandomGet(void);
 f32 crowdCover_Atan2Deg(f32, f32);
 f32 crowdCover_DistGet(Vec *, Vec *);
@@ -113,7 +113,7 @@ s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *);
 
 extern s16 MgFloorObjNum;
 extern omObjData *MgFloorObjs[];
-extern u8 D_800CE20A_main;
+extern u8 GwOvlArg;
 extern s16 crowdCover_Variant;
 extern s16 crowdCover_Step;
 void crowdCover_StageInit(omObjData *);
@@ -268,7 +268,7 @@ void crowdCover_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
 void crowdCover_MainCreate(void) {
     MgFloorObjNum = 0;
     MgStageObjSet(0);
-    crowdCover_Variant = D_800CE20A_main;
+    crowdCover_Variant = GwOvlArg;
     MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(5, 1, 0, -1, crowdCover_StageInit);
     crowdCover_Step = CROWD_STEP_INIT;
 }

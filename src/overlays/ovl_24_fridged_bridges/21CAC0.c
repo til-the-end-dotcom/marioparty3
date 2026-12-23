@@ -120,8 +120,8 @@ void fridgedBridges_CameraUpdate(omObjData *obj) {
         fridgedBridges_CameraState[i].z = pos.z;
         fridgedBridges_CameraState[i].rotY = CRotM[i].y;
         fridgedBridges_CameraState[i].fov = gCameraList[i].fov[0];
-        fridgedBridges_CameraState[i].farValue = D_800CCF98_main[i];
-        fridgedBridges_CameraState[i].nearValue = D_800D4198_main[i];
+        fridgedBridges_CameraState[i].farValue = omOutViewDistM[i];
+        fridgedBridges_CameraState[i].nearValue = omOutViewBackM[i];
         Hu3DCamSetPositionOrientation(i, &pos, &at, &up);
         Hu3DCamUpdateMtx(i);
     }
@@ -208,7 +208,7 @@ void fridgedBridges_GridDraw(FridgedDrawSet *set, HmfModel *model) {
             idx = i * anim->numX + j;
             x0 = j * sizeX + model->pos.x;
             x1 = x0 + sizeX;
-            n = anim->unk14[idx];
+            n = anim->partLayer0[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     fridgedBridges_GridPartAdd(0, set, (FridgedDrawModel *)model->hmf, n);
@@ -220,7 +220,7 @@ void fridgedBridges_GridDraw(FridgedDrawSet *set, HmfModel *model) {
                     fridgedBridges_GridPartAdd(0, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
-            n = anim->unk18[idx];
+            n = anim->partLayer1[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     fridgedBridges_GridPartAdd(1, set, (FridgedDrawModel *)model->hmf, n);
@@ -232,7 +232,7 @@ void fridgedBridges_GridDraw(FridgedDrawSet *set, HmfModel *model) {
                     fridgedBridges_GridPartAdd(1, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
-            n = anim->unk1C[idx];
+            n = anim->partLayer2[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     fridgedBridges_GridPartAdd(2, set, (FridgedDrawModel *)model->hmf, n);

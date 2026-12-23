@@ -49,32 +49,32 @@ typedef struct MgCallWin {
 extern Vec mbCameraPos3D;
 extern MgCallRectTable const mbMgCallRectTbl;
 extern MgIdListTable const mbMgCallIdTbl;
-extern MgIdListTable const mbMgCallIdTbl20;
+extern MgIdListTable const mbMgCallIdEasyTbl;
 extern MgCallWin mbMgCallWinTbl[5];
 extern s8 mbMgCallMgTbl[5]; // generated minigame list
 extern s8 mbMgCallType;
 extern u8 mbMgCallListNumTbl[];
 extern u8 mbMgCallNumTbl[];
-extern u8 mbMgCallNumExtTbl[];
+extern u8 mbMgCallNumEasyTbl[];
 extern u8 mbMgCallRecentNumTbl[]; // recent minigames to skip for each type, flag 0x20 clear
-extern u8 mbMgCallRecentNumExtTbl[]; // recent minigames to skip for each type, flag 0x20 set
-extern u8 D_80100E9B_shared_board[];
-extern u8 D_80100E30_shared_board[][3];
-extern u8 D_80100DA0_shared_board[];
-extern u8 D_80100DC0_shared_board[];
-extern u8 D_80100DD4_shared_board[];
-extern u8 D_80100DF4_shared_board[];
-extern u8 D_80100DE8_shared_board[];
-extern u8 D_80100E04_shared_board[];
-extern u8 D_80100DB4_shared_board[];
-extern u8 D_80100DCC_shared_board[];
-extern u8 D_80100DE0_shared_board[];
-extern u8 D_80100DFC_shared_board[];
-extern u8 D_80100DF0_shared_board[];
-extern u8 D_80100E10_shared_board[];
+extern u8 mbMgCallRecentNumEasyTbl[]; // recent minigames to skip for each type, flag 0x20 set
+extern u8 mbMgCallMgColorTbl[];
+extern u8 mbMgCallListBgColorTbl[][3];
+extern u8 mbMgCallId4PTbl[];
+extern u8 mbMgCallId1vs3Tbl[];
+extern u8 mbMgCallId2vs2Tbl[];
+extern u8 mbMgCallIdItemTbl[];
+extern u8 mbMgCallIdBattleTbl[];
+extern u8 mbMgCallIdDuelTbl[];
+extern u8 mbMgCallId4PEasyTbl[];
+extern u8 mbMgCallId1vs3EasyTbl[];
+extern u8 mbMgCallId2vs2EasyTbl[];
+extern u8 mbMgCallIdItemEasyTbl[];
+extern u8 mbMgCallIdBattleEasyTbl[];
+extern u8 mbMgCallIdDuelEasyTbl[];
 
 extern MgCallRect mbMgCallColorRect;
-extern MgCallRect D_80100E5C_shared_board;
+extern MgCallRect mbMgCallListRect;
 
 #define PREV_MINIGAME_LIST_LENGTH 10
 
@@ -98,7 +98,7 @@ extern s16 mbMgCallListBgSpr;
 extern s16 mbMgCallCursorSpr;
 extern u8 mbdMgCallHisNo[];
 extern u8 mbMgCallRecentNumTbl[];
-extern u8 mbMgCallRecentNumExtTbl[];
+extern u8 mbMgCallRecentNumEasyTbl[];
 extern u8 mbMgCallListYTbl[];
 extern u8 mbMgCallCursorYTbl[];
 extern s8 mbMgCallCursorXTbl[][2];
@@ -262,7 +262,7 @@ static void MBMgCallListExec(omObjData *obj) {
                 mbMgCallListSel.unk_04[mbMgCallType]++;
 
                 if (_CheckFlag(0x20) != 0) {
-                    mbMgCallListSel.unk_04[mbMgCallType] = (mbMgCallListSel.unk_04[mbMgCallType] % (s32)mbMgCallRecentNumExtTbl[mbMgCallType]);
+                    mbMgCallListSel.unk_04[mbMgCallType] = (mbMgCallListSel.unk_04[mbMgCallType] % (s32)mbMgCallRecentNumEasyTbl[mbMgCallType]);
                 } else {
                     mbMgCallListSel.unk_04[mbMgCallType] = (mbMgCallListSel.unk_04[mbMgCallType] % (s32)mbMgCallRecentNumTbl[mbMgCallType]);
                 }
@@ -405,7 +405,7 @@ void MBMgCallListCreate(s32 typeNo) {
 
     tables.rectTable = mbMgCallRectTbl;
     tables.idTable = mbMgCallIdTbl;
-    tables.idTable20 = mbMgCallIdTbl20;
+    tables.idTable20 = mbMgCallIdEasyTbl;
 
     switch (typeNo) {
         case -1:
@@ -459,13 +459,13 @@ void MBMgCallListCreate(s32 typeNo) {
         while (1) {
 #ifdef BUG_FIX
             if (_CheckFlag(0x20)) {
-                mbMgCallMgTbl[i] = ((u8 *)mbMgCallIdTbl20.lists[type])[MBRand(mbMgCallNumExtTbl[type])];
+                mbMgCallMgTbl[i] = ((u8 *)mbMgCallIdEasyTbl.lists[type])[MBRand(mbMgCallNumEasyTbl[type])];
             } else {
                 mbMgCallMgTbl[i] = ((u8 *)mbMgCallIdTbl.lists[type])[MBRand(mbMgCallNumTbl[type])];
             }
 #else
             if (_CheckFlag(0x20)) {
-                mbMgCallMgTbl[i] = tables.idTable20.lists[type]->id[MBRand(mbMgCallNumExtTbl[type])];
+                mbMgCallMgTbl[i] = tables.idTable20.lists[type]->id[MBRand(mbMgCallNumEasyTbl[type])];
             } else {
                 mbMgCallMgTbl[i] = tables.idTable.lists[type]->id[MBRand(mbMgCallNumTbl[type])];
             }
@@ -484,7 +484,7 @@ void MBMgCallListCreate(s32 typeNo) {
                 continue;
             }
 
-            recentNum = _CheckFlag(0x20) ? mbMgCallRecentNumExtTbl[type] : mbMgCallRecentNumTbl[type];
+            recentNum = _CheckFlag(0x20) ? mbMgCallRecentNumEasyTbl[type] : mbMgCallRecentNumTbl[type];
             for (k = 0; k < recentNum; k++) {
                 if (mbMgCallMgTbl[i] == mbdMgCallHis.recentMinigames[type][k]) {
                     break;
@@ -516,7 +516,7 @@ void MBMgCallListCreate(s32 typeNo) {
             HuWinMesSet(win->obj, 0x4748, -2, 4);
         }
 
-        HuWinMesColSet(win->obj, D_80100E9B_shared_board[mbMgCallMgTbl[i]]);
+        HuWinMesColSet(win->obj, mbMgCallMgColorTbl[mbMgCallMgTbl[i]]);
         HuWinMesSpeedSet(win->obj, 0);
     }
 
@@ -531,9 +531,9 @@ void MBMgCallListCreate(s32 typeNo) {
     MBMgCallListBgSprCreate();
 
     HuSprColorSet(mbMgCallListBgSprGrp, 0,
-                        D_80100E30_shared_board[mbMgCallType][0],
-                        D_80100E30_shared_board[mbMgCallType][1],
-                        D_80100E30_shared_board[mbMgCallType][2]);
+                        mbMgCallListBgColorTbl[mbMgCallType][0],
+                        mbMgCallListBgColorTbl[mbMgCallType][1],
+                        mbMgCallListBgColorTbl[mbMgCallType][2]);
 }
 
 // Start the list opening.
@@ -721,30 +721,30 @@ static void MBMgCallColorGet(u8 *outSpaceTypes) {
 }
 
 MgCallRectTable const mbMgCallRectTbl = {
-    { &D_80100E5C_shared_board,
+    { &mbMgCallListRect,
       &mbMgCallColorRect,
       &mbMgCallColorRect,
       &mbMgCallColorRect,
       &mbMgCallColorRect,
-      &D_80100E5C_shared_board }
+      &mbMgCallListRect }
 };
 
 MgIdListTable const mbMgCallIdTbl = {
-    { (MgIdList *)D_80100DA0_shared_board,
-      (MgIdList *)D_80100DC0_shared_board,
-      (MgIdList *)D_80100DD4_shared_board,
-      (MgIdList *)D_80100DF4_shared_board,
-      (MgIdList *)D_80100DE8_shared_board,
-      (MgIdList *)D_80100E04_shared_board }
+    { (MgIdList *)mbMgCallId4PTbl,
+      (MgIdList *)mbMgCallId1vs3Tbl,
+      (MgIdList *)mbMgCallId2vs2Tbl,
+      (MgIdList *)mbMgCallIdItemTbl,
+      (MgIdList *)mbMgCallIdBattleTbl,
+      (MgIdList *)mbMgCallIdDuelTbl }
 };
 
-MgIdListTable const mbMgCallIdTbl20 = {
-    { (MgIdList *)D_80100DB4_shared_board,
-      (MgIdList *)D_80100DCC_shared_board,
-      (MgIdList *)D_80100DE0_shared_board,
-      (MgIdList *)D_80100DFC_shared_board,
-      (MgIdList *)D_80100DF0_shared_board,
-      (MgIdList *)D_80100E10_shared_board }
+MgIdListTable const mbMgCallIdEasyTbl = {
+    { (MgIdList *)mbMgCallId4PEasyTbl,
+      (MgIdList *)mbMgCallId1vs3EasyTbl,
+      (MgIdList *)mbMgCallId2vs2EasyTbl,
+      (MgIdList *)mbMgCallIdItemEasyTbl,
+      (MgIdList *)mbMgCallIdBattleEasyTbl,
+      (MgIdList *)mbMgCallIdDuelEasyTbl }
 };
 
 // The whole end-of-turn sequence: colors, roulette and the VS screen.

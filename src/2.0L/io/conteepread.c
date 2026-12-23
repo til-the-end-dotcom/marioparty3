@@ -9,8 +9,8 @@ typedef struct {
 } __OSContEepromFormat;
 
 extern u8 __osEepPifRam[];
-extern s32 D_800D04AC_main;
-extern s32 D_800D2004_main;
+extern s32 __osEepPifStatus;
+extern s32 __osEepromRead16K;
 extern u8 __osContLastCmd;
 void __osPackEepReadData(u8 address);
 s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data);
@@ -36,7 +36,7 @@ s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
                 }
                 break;
             case 0x8000 | 0x4000:
-                D_800D2004_main = 1;
+                __osEepromRead16K = 1;
                 break;
             default:
                 ret = 8;
@@ -75,7 +75,7 @@ void __osPackEepReadData(u8 address) {
     __OSContEepromFormat eepromformat;
     int i;
 
-    D_800D04AC_main = 1;
+    __osEepPifStatus = 1;
     eepromformat.txsize = 2;
     eepromformat.rxsize = 8;
     eepromformat.cmd = 4;

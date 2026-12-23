@@ -22,7 +22,7 @@
 #include "include_asm.h"
 
 s32 Hu3DModelRebuild(HmfData *);
-extern s32 D_800A0530_main;
+extern s32 HuMemLastOp;
 extern s32 Hu3DModelAttrCur;
 
 // graphics.c
@@ -69,16 +69,16 @@ s32 Hu3DMotionEntry(void *, HmfData *);
 extern u8 Hu3DBGColorR;
 extern u8 Hu3DBGColorG;
 extern u8 Hu3DBGColorB;
-extern Gfx D_800A09B0_main[];
-extern Gfx D_800A0A08_main[];
-extern Gfx D_800A0A38_main[];
+extern Gfx Hu3DClearInitDL[];
+extern Gfx Hu3DZBufClearDL[];
+extern Gfx Hu3DBGClearDL[];
 extern s16 Hu3DMotSpeedScale;
 extern s16 Hu3DCamNum;
 extern s32 Hu3DModelAttrCur;
 extern u16 Hu3DSortNumTbl[];
 extern s8 Hu3DClipRatioIdx;
 extern s32 Hu3DLayerHookTbl[];
-extern u16 D_800CD2F6_main;
+extern u16 Hu3DLayerModelCur;
 extern s16 Hu3DMallocTag;
 extern u8 Hu3DSortCameraNo;
 extern s8 Hu3DFogF;
@@ -90,7 +90,7 @@ extern s32 Hu3DModelFrameCnt;
 extern s32 Hu3DModelCreateNum;
 extern u8 Hu3DBufNo;
 extern s8 HmfPauseF;
-extern u16 D_800D20EE_main;
+extern u16 Hu3DInitF;
 extern u16 Hu3DModelMemTag;
 extern HmfData Hu3DMotionLoadWork;
 extern s16 Hu3DFogMin;
@@ -122,7 +122,7 @@ void Hu3DInit(void *allocFunc, void *freeFunc, u16 vtxBufNum, u16 gfxBufNum, u16
     Hu3DFrameBufferSwap();
     Hu3DFrameCnt = 0;
     Hu3DModelFrameCnt = 0;
-    D_800D20EE_main = 1;
+    Hu3DInitF = 1;
     HmfPauseF = 0;
     Hu3DBGColorF = 1;
     Hu3DLayerHookTbl[0] = Hu3DLayerHookTbl[1] = 0;
@@ -506,7 +506,7 @@ typedef struct {
 extern HmfSortNode *Hu3DSortList[];
 extern HmfSortEntry *Hu3DSortEntryTbl;
 extern s32 Hu3DDrawCnt;
-extern Gfx D_800A09C8_main[];
+extern Gfx Hu3DCamInitDL[];
 extern s32 Hu3DGfxStart;
 extern s16 Hu3DCamBufNo;
 extern u8 Hu3DCameraNo;
@@ -552,7 +552,7 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
 
     mask = 1;
     gfx = NULL;
-    if (D_800D20EE_main != 0) {
+    if (Hu3DInitF != 0) {
         gSPEndDisplayList(gMainGfxPos++);
         Hu3DSortNumTbl[0] = Hu3DSortNumTbl[1] = Hu3DSortNumTbl[2] = Hu3DSortNumTbl[3] = 0;
         for (i = 0; i < 128; i++) {
@@ -582,7 +582,7 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
             Hu3DCamDisplayListSet(Hu3DCameraNo, &gMainGfxPos);
             Hu3DCamScissorApply(Hu3DCameraNo, &gMainGfxPos);
             mask = 1 << Hu3DCameraNo;
-            gSPDisplayList(gMainGfxPos++, D_800A09C8_main);
+            gSPDisplayList(gMainGfxPos++, Hu3DCamInitDL);
             gSPEndDisplayList(gMainGfxPos++);
             gfx2 = gMainGfxPos;
             if (extraDl != 0) {
@@ -630,10 +630,10 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                 }
                 if (model->attr & 0x1000000) {
                     bc = model->unkBC;
-                    if ((HmfPauseF == 0 || (model->attr & 0x8000)) && !(bc->unk04 & 2)) {
-                        bc->unk18(i);
+                    if ((HmfPauseF == 0 || (model->attr & 0x8000)) && !(bc->flags & 2)) {
+                        bc->updateFunc(i);
                     }
-                    HuParticleDraw(i, bc->unk00);
+                    HuParticleDraw(i, bc->objNo);
                 }
                 hmf->unk0A = 1;
                 hmf->unk01 = model->layer;
@@ -782,7 +782,7 @@ Gfx *Hu3DLayerDraw(Gfx *taskStart, s16 layer, u16 cameraMask) {
         if (!(model->cameraMask & cameraMask) && cameraMask != 0) {
             continue;
         }
-        D_800CD2F6_main = Hu3DLayerModelTbl[layer][i];
+        Hu3DLayerModelCur = Hu3DLayerModelTbl[layer][i];
         if (model->hmf->unk00 != Hu3DSortCameraNo) {
             gDPFullSync(gMainGfxPos++);
             gSPEndDisplayList(gMainGfxPos++);
@@ -810,20 +810,20 @@ void Hu3DReset(void) {
     gCameraList = NULL;
     Hu3DCamNum = 0;
     Hu3DBufNo = 0;
-    D_800D20EE_main = 0;
+    Hu3DInitF = 0;
 }
 
 // Clear the depth buffer and set up the color buffer for a new frame.
 void Hu3DFrameBufferClear(u32 colorBuffer, u32 depthBuffer) {
     gSPSegment(gMainGfxPos++, 0x00, 0x00000000);
-    gSPDisplayList(gMainGfxPos++, D_800A09B0_main);
+    gSPDisplayList(gMainGfxPos++, Hu3DClearInitDL);
     gDPSetDepthImage(gMainGfxPos++, depthBuffer);
     gDPSetColorImage(gMainGfxPos++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, depthBuffer);
-    gSPDisplayList(gMainGfxPos++, D_800A0A08_main);
+    gSPDisplayList(gMainGfxPos++, Hu3DZBufClearDL);
     gDPSetColorImage(gMainGfxPos++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, colorBuffer);
     if (Hu3DBGColorF != 0) {
         gDPSetFillColor(gMainGfxPos++, PACK_FILL_COLOR(Hu3DBGColorR, Hu3DBGColorG, Hu3DBGColorB, 1));
-        gSPDisplayList(gMainGfxPos++, D_800A0A38_main);
+        gSPDisplayList(gMainGfxPos++, Hu3DBGClearDL);
     }
 }
 
@@ -917,7 +917,7 @@ void Hu3DModelRemakeStatic(s16 modelId) {
 
     if (Hu3DModelAttrCur & 0x10) {
         osSyncPrintf("RemakeStatic Error! Executed DynamicFree already!\n");
-        D_800A0530_main = 0x10002;
+        HuMemLastOp = 0x10002;
         return;
     }
 
@@ -1259,11 +1259,11 @@ void Hu3DModelObjExplodeSet(s16 modelId, f32 shrink, f32 spread, s32 objName, s3
 }
 
 typedef struct {
-    /* 0x00 */ u8 unk00;
+    /* 0x00 */ u8 count;
     /* 0x01 */ s8 unk01;
     /* 0x02 */ s8 unk02;
     /* 0x03 */ s8 unk03;
-    /* 0x04 */ s16 unk04[4];
+    /* 0x04 */ s16 indices[4];
     /* 0x0C */ f32 unk0C;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
@@ -1294,8 +1294,8 @@ void Hu3DExplodeSimple(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16
         ox = cx * spread;
         oy = cy * spread;
         oz = cz * spread;
-        n = grp->unk00 & 0x7F;
-        p = grp->unk04;
+        n = grp->count & 0x7F;
+        p = grp->indices;
         for (j = 0; j < n; j++) {
             idx = *p;
             src = (Vtx_t *)hmf->unk40 + idx;
@@ -1341,8 +1341,8 @@ void Hu3DExplodeScatter(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u1
         ox = cx * spread + cx * (1.0f - spread) * tbl.v[i & 7];
         oy = cy * spread + cy * (1.0f - spread) * tbl.v[i & 7];
         oz = cz * spread + cz * (1.0f - spread) * tbl.v[i & 7];
-        n = grp->unk00 & 0x7F;
-        p = grp->unk04;
+        n = grp->count & 0x7F;
+        p = grp->indices;
         for (j = 0; j < n; j++) {
             idx = *p;
             src = (Vtx_t *)hmf->unk40 + idx;
@@ -1356,10 +1356,10 @@ void Hu3DExplodeScatter(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u1
     }
 }
 
-extern f32 D_800A0A7C_main;
+extern f32 Hu3DExplodeSpinAngle;
 
 // Face-group effect, type 2: as type 1, and each group also spins about the axis
-// closest to its normal. The angle is D_800A0A7C_main.
+// closest to its normal. The angle is Hu3DExplodeSpinAngle.
 void Hu3DExplodeSpin(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 groupNum) {
     f32 sn[4];
     f32 cs[4];
@@ -1391,14 +1391,14 @@ void Hu3DExplodeSpin(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 g
     tbl = Hu3DJitterTbl;
     grp = (HmfExplodeGroup *)hmf->unkB0 + (u16)firstGroup;
     scale = 1.0f - shrink;
-    sn[0] = sindf(D_800A0A7C_main);
-    cs[0] = cosdf(D_800A0A7C_main);
-    sn[1] = sindf(-D_800A0A7C_main / 2.0f);
-    cs[1] = cosdf(-D_800A0A7C_main / 2.0f);
-    sn[2] = sindf(D_800A0A7C_main / 2.0f);
-    cs[2] = cosdf(D_800A0A7C_main / 2.0f);
-    sn[3] = sindf(-D_800A0A7C_main);
-    cs[3] = cosdf(-D_800A0A7C_main);
+    sn[0] = sindf(Hu3DExplodeSpinAngle);
+    cs[0] = cosdf(Hu3DExplodeSpinAngle);
+    sn[1] = sindf(-Hu3DExplodeSpinAngle / 2.0f);
+    cs[1] = cosdf(-Hu3DExplodeSpinAngle / 2.0f);
+    sn[2] = sindf(Hu3DExplodeSpinAngle / 2.0f);
+    cs[2] = cosdf(Hu3DExplodeSpinAngle / 2.0f);
+    sn[3] = sindf(-Hu3DExplodeSpinAngle);
+    cs[3] = cosdf(-Hu3DExplodeSpinAngle);
     for (i = 0; i < groupNum; i++) {
         s = sn[i & 3];
         c = cs[i & 3];
@@ -1408,8 +1408,8 @@ void Hu3DExplodeSpin(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 g
         ox = cx * spread + cx * (1.0f - spread) * tbl.v[i & 7];
         oy = cy * spread + cy * (1.0f - spread) * tbl.v[i & 7];
         oz = cz * spread + cz * (1.0f - spread) * tbl.v[i & 7];
-        n = grp->unk00 & 0x7F;
-        p = grp->unk04;
+        n = grp->count & 0x7F;
+        p = grp->indices;
         ax = grp->unk01;
         if (ax < 0) {
             ax = -ax;
@@ -1478,14 +1478,14 @@ void Hu3DModelTexReplace(s16 modelId, char *oldName, char *newName) {
 
     hash = HmfStringHash(newName);
     for (i = 0; i < 128; i++) {
-        if (HuTexTbl[i].unk_22 != 0 && HuTexTbl[i].unk_22 == hash && strcmp(HuTexTbl[i].unk_00, newName) == 0) {
+        if (HuTexTbl[i].nameHash != 0 && HuTexTbl[i].nameHash == hash && strcmp(HuTexTbl[i].name, newName) == 0) {
             found = &HuTexTbl[i];
             break;
         }
     }
     hash = HmfStringHash(oldName);
     for (i = 0; i < hmf->unk12; i++) {
-        if (hmf->unk84[i].unkC->unk_22 == hash) {
+        if (hmf->unk84[i].unkC->nameHash == hash) {
             hmf->unk84[i].unkC = found;
         }
     }

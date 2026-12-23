@@ -13,9 +13,9 @@ extern ISVDbg *__isvDbg;
 extern OSPiHandle *__isvPiHandle;
 extern char *(*__printfunc)(char *dst, const char *src, unsigned int count);
 extern u32 __isvMagicBss;
-extern u16 D_800D6A24_main;
+extern u16 gISVChk;
 s32 __checkHardware_isv(void);
-void func_80081A20_main(void);
+void MonitorInitBreak(void);
 
 void isPrintfInit(void) {
     __isvPiHandle = osCartRomInit();
@@ -84,7 +84,7 @@ s32 __checkHardware_isv(void) {
     __isvDbg = NULL;
     __isvReadWord = 0;
     __isvMagicBss = 0x49533634;
-    D_800D6A24_main = 0;
+    gISVChk = 0;
     for (; i < 4; i++) {
         osEPiReadIo(hnd, 0xB0000100 + i * 4, &save[i]);
     }
@@ -96,7 +96,7 @@ s32 __checkHardware_isv(void) {
         if (data == 0x49533634) {
             data = 0;
             osEPiWriteIo(hnd, 0xB0000100, 0);
-            D_800D6A24_main |= 1;
+            gISVChk |= 1;
             osEPiReadIo(hnd, 0xB0000104, (u32 *)&__isvDbg);
             osEPiReadIo(hnd, 0xB0000108, &__isvReadWord);
             break;
@@ -106,8 +106,8 @@ s32 __checkHardware_isv(void) {
         osEPiWriteIo(hnd, 0xB0000100 + i * 4, save[i]);
     }
     osEPiReadIo(hnd, 0xBFF00000, &data);
-    D_800D6A24_main |= (data == 0x49533634) ? 2 : 0;
-    return D_800D6A24_main != 0;
+    gISVChk |= (data == 0x49533634) ? 2 : 0;
+    return gISVChk != 0;
 }
 
 typedef struct __osExceptionVector {
@@ -129,7 +129,7 @@ void __osInitialize_isv(void) {
             __printfunc = (char *(*)(char *, const char *, unsigned int))is_proutSyncPrintf;
             isPrintfInit();
         }
-        if (D_800D6A24_main & 2) {
+        if (gISVChk & 2) {
             hnd = osCartRomInit();
             __isvExceptionBak = *(__osExceptionVector *)0x80000180;
             *(__osExceptionVector *)0x80000180 = __isExpJP;
@@ -140,8 +140,8 @@ void __osInitialize_isv(void) {
             osEPiReadIo(hnd, 0xBFF00010, (u32 *)&fn);
             fn();
         }
-        if (D_800D6A24_main & 2) {
-            func_80081A20_main();
+        if (gISVChk & 2) {
+            MonitorInitBreak();
         }
     }
 }

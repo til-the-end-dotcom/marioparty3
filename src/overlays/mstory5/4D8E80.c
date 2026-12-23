@@ -64,12 +64,12 @@ typedef struct SplinePath {
     f32 (*time)[2];
 } SplinePath;
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
@@ -126,9 +126,9 @@ extern struct {
     s32 flags;
     s32 voiceOn;
 } mstory5_StarActorPeach;
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec mstory5_CameraPos;
 extern Vec mstory5_CameraTarget;
 extern Vec mstory5_CameraUp;
@@ -981,7 +981,7 @@ void mstory5_TumbleProcPeach(void) {
     HmfAnimFlagSet(mstory5_TumbleFaceAnimIdPeach_1, 1, 0);
     HmfAnimBankSet(mstory5_TumbleFaceAnimIdPeach_1, 0);
     mstory5_TumbleFaceSlotPeach = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory5_TumbleFaceAnimIdPeach_1, 0, "c204n_0_DEF");
-    mstory5_TumbleFaceAnimPeach[0] = HmfAnimTbl[mstory5_TumbleFaceAnimPeach[0]].unk_00;
+    mstory5_TumbleFaceAnimPeach[0] = HmfAnimTbl[mstory5_TumbleFaceAnimPeach[0]].dataNo;
     data = DataRead(0xA0080);
     mstory5_TumbleFaceAnimPeach[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);

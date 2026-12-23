@@ -12,7 +12,7 @@ typedef struct {
 
 extern u8 __osContLastCmd;
 extern u32 __osContPifRam[];
-extern u8 D_800CE204;
+extern u8 __osMaxControllers;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
 s32 __osSiRawStartDma(s32 direction, void *dramAddr);
@@ -39,7 +39,7 @@ void osContGetReadData(OSContPad *data) {
     int i;
 
     ptr = (u8 *)__osContPifRam;
-    for (i = 0; i < D_800CE204; i++, ptr += sizeof(__OSContReadFormat), data++) {
+    for (i = 0; i < __osMaxControllers; i++, ptr += sizeof(__OSContReadFormat), data++) {
         readformat = *(__OSContReadFormat *)ptr;
         data->errno = (readformat.rxsize & 0xC0) >> 4;
         if (data->errno == 0) {
@@ -50,7 +50,7 @@ void osContGetReadData(OSContPad *data) {
     }
 }
 
-extern u32 D_800CC42C_main;
+extern u32 __osContPifStatus;
 
 void __osPackReadData(void) {
     u8 *ptr;
@@ -61,7 +61,7 @@ void __osPackReadData(void) {
     for (i = 0; i < 15; i++) {
         __osContPifRam[i] = 0;
     }
-    D_800CC42C_main = 1;
+    __osContPifStatus = 1;
     readformat.dummy = 0xFF;
     readformat.txsize = 1;
     readformat.rxsize = 4;
@@ -69,7 +69,7 @@ void __osPackReadData(void) {
     readformat.button = 0xFFFF;
     readformat.stick_x = -1;
     readformat.stick_y = -1;
-    for (i = 0; i < D_800CE204; i++) {
+    for (i = 0; i < __osMaxControllers; i++) {
         *(__OSContReadFormat *)ptr = readformat;
         ptr += sizeof(readformat);
     }

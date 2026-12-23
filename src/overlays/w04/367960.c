@@ -76,7 +76,7 @@ void MB4Ev_BooRepellentPuff(void);
 
 extern Object *mb4_BankCoinMdl[10];
 
-extern s32 D_80101040_shared_board[];
+extern s32 mbChrCursorFileTbl[];
 void MB4Ev_ItemUseStart(void);
 extern Object *mb4ev_KoopaKardCoinModel;
 void MB4_BankCoinUpdate(void);
@@ -394,7 +394,7 @@ extern u8 mb4ev_ShopGiftRowByTurnRank[2][3][4];
 extern s8 mb4ev_ShopGiftOdds[2][5][10];
 extern u8 mb4ev_ShopGiftItem[2][10];
 extern s32 mb4ev_ShopLeaveMes[2];
-extern D_800CCF58_main_Struct *Hu3DMotionData;
+extern Hu3DMotionInfo *Hu3DMotionData;
 extern u8 mbShopItemPriceTbl[];
 extern HmfModel *HmfModelData;
 
@@ -664,7 +664,7 @@ void MB4Ev_StarMapView(void) {
     SpaceData *space;
     s32 idx;
 
-    D_800A12D4_main = 0;
+    mbCurPlayerVoiceOffF = 0;
     data = MBGuideCreate(0, 0);
     HuAudSeqPlay(0x12);
     MBGuideFaceCreate(data->obj, 2, 0xF, mb4ev_StarGuideFaceTbl[0]);
@@ -719,7 +719,7 @@ void MB4Ev_StarMapView(void) {
     HuPrcSleep(30);
     WipeCreateOut(2, 0x10);
     HuPrcSleep(0x11);
-    D_800A12D4_main = 1;
+    mbCurPlayerVoiceOffF = 1;
     MBPlayerMapModelReset();
     HuAuraKill(mb4ev_MillenniumStarInModel->omObj1->model[0]);
     MBModelKill(mb4ev_MillenniumStarInModel);
@@ -2205,8 +2205,8 @@ void MB4Ev_StarMasu(void) {
                         MBDlgWinExec(0x16, 0x4802);
                         if (mbMajinLampStarF != 0) {
                             HuAudSeqStop();
-                            HuSndMusFadeOut(D_800C9930_main, 60);
-                            D_800C9930_main = -1;
+                            HuSndMusFadeOut(mbSubMusId, 60);
+                            mbSubMusId = -1;
                         } else {
                             HuAudSeqFadeOut(0x5A);
                         }
@@ -2218,11 +2218,11 @@ void MB4Ev_StarMasu(void) {
                         return;
                     case 1:
                         if (mbMajinLampStarF != 0) {
-                            HuSndMusFadeOut(D_800C9930_main, 60);
+                            HuSndMusFadeOut(mbSubMusId, 60);
                             HuSndMusStart(mbBoardMusId);
                             HuAudSeqVolFadeOut(0);
                             HuAudSeqVolFadeIn(0x5A);
-                            D_800C9930_main = -1;
+                            mbSubMusId = -1;
                         }
                         MBDlgWinExec(0x16, 0x4803);
                         MBDiceNumberDisp(loc->current_player_index);
@@ -2243,11 +2243,11 @@ void MB4Ev_StarMasu(void) {
         }
 
         if (mbMajinLampStarF != 0) {
-            HuSndMusFadeOut(D_800C9930_main, 60);
+            HuSndMusFadeOut(mbSubMusId, 60);
             HuSndMusStart(mbBoardMusId);
             HuAudSeqVolFadeOut(0);
             HuAudSeqVolFadeIn(0x5A);
-            D_800C9930_main = -1;
+            mbSubMusId = -1;
         }
 
         MBDiceNumberDisp(loc->current_player_index);
@@ -3160,7 +3160,7 @@ s32 MB4Ev_TeresaSteal(s32 playerIndex) {
     {
         playerGrp = HuSprGrpCreate(1, 5);
         playerSpriteVisible = 0;
-        data = DataRead(D_80101040_shared_board[GwPlayer[playerIndex].chr]);
+        data = DataRead(mbChrCursorFileTbl[GwPlayer[playerIndex].chr]);
         playerSpriteId = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(playerGrp, 0, playerSpriteId, 0);
@@ -5220,7 +5220,7 @@ void MB4Ev_KoopaKard(void) {
     GW_SYSTEM *system = &GwSystem;
 
     mbItemCursorGrpId = HuSprGrpCreate(1, 5);
-    file = DataRead(D_80101040_shared_board[GwPlayer[system->current_player_index].chr]);
+    file = DataRead(mbChrCursorFileTbl[GwPlayer[system->current_player_index].chr]);
     sprId = HuSprResRead(file);
     DataClose(file);
     HuSprResSet(mbItemCursorGrpId, 0, sprId, 0);
@@ -7977,7 +7977,7 @@ extern DecisionTreeNonLeafNode mb4_ComRKinokoTree[];
 extern s32 mbComItemPriorityTbl[];
 extern DecisionTreeNonLeafNode mb4_ComMagicLampTree[];
 extern DecisionTreeNonLeafNode mb4_ComLuckyLampTree[];
-extern s32 D_80100FF4_shared_board[];
+extern s32 mbComItemPriTbl[];
 
 // Computer player: returns the item slot to use, or -1.
 s32 MB4_ComItemDecide(void) {
@@ -8200,9 +8200,9 @@ s32 MB4_ComItemDecide(void) {
                 return j;
             }
         }
-        if (slot < D_80100FF4_shared_board[results[j]]) {
+        if (slot < mbComItemPriTbl[results[j]]) {
             i = j;
-            slot = D_80100FF4_shared_board[results[j]];
+            slot = mbComItemPriTbl[results[j]];
         }
     }
     if (slot == 0) {

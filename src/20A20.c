@@ -1,7 +1,7 @@
 // Grid maps: a large model cut into cells so that only the cells near the view are drawn and only
 // the faces near an object are tested. (The type is called Hu3DAnim, but what is read here is a
 // grid.)
-// Grid fields: unk14, unk18 and unk1C are three layers of part numbers per cell (-1 = none), and
+// Grid fields: partLayer0, partLayer1 and partLayer2 are three layers of part numbers per cell (-1 = none), and
 // cellFaces is the face list of each cell (offset, count).
 // A face entry is one u16, whose top two bits are the corner count minus 2, followed by vertex
 // numbers.
@@ -19,9 +19,9 @@ typedef struct Hu3DAnim {
     /* 0x08 */ f32 cellW;
     /* 0x0C */ f32 cellD;
     /* 0x10 */ void *faceData;
-    /* 0x14 */ s16 *unk14;
-    /* 0x18 */ s16 *unk18;
-    /* 0x1C */ s16 *unk1C;
+    /* 0x14 */ s16 *partLayer0;
+    /* 0x18 */ s16 *partLayer1;
+    /* 0x1C */ s16 *partLayer2;
     /* 0x20 */ void *cellFaces;
 } Hu3DAnim; // size: 0x24
 
@@ -87,14 +87,14 @@ s16 Hu3DGridCreate(s16 model) {
     grid->cellD = u.f;
     cell = grid->cellFaces = HuMemAllocTag(grid->cols * 8 * grid->rows, 0x55F0);
     p += 0x18;
-    grid->unk14 = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
-    grid->unk18 = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
-    grid->unk1C = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
+    grid->partLayer0 = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
+    grid->partLayer1 = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
+    grid->partLayer2 = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
     for (i = 0; i < grid->rows; i++) {
         for (j = 0; j < grid->cols; j++) {
-            grid->unk14[i * grid->cols + j] = (p[0] << 8) | p[1];
-            grid->unk18[i * grid->cols + j] = (p[2] << 8) | p[3];
-            grid->unk1C[i * grid->cols + j] = (p[4] << 8) | p[5];
+            grid->partLayer0[i * grid->cols + j] = (p[0] << 8) | p[1];
+            grid->partLayer1[i * grid->cols + j] = (p[2] << 8) | p[3];
+            grid->partLayer2[i * grid->cols + j] = (p[4] << 8) | p[5];
             cell->offset = (p[6] << 24) | (p[7] << 16) | (p[8] << 8) | p[9];
             cell->count = (p[10] << 8) | p[11];
             p += 12;
@@ -327,15 +327,15 @@ void Hu3DGridDrawRange(HmfGridRect *cam, HmfModel *model) {
     for (z = z0; z < z1; z++) {
         for (x = x0; x < x1; x++) {
             idx = z * Hu3DGridTbl[id].cols + x;
-            n = Hu3DGridTbl[id].unk14[idx];
+            n = Hu3DGridTbl[id].partLayer0[idx];
             if (n != -1) {
                 Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
             }
-            n = Hu3DGridTbl[id].unk18[idx];
+            n = Hu3DGridTbl[id].partLayer1[idx];
             if (n != -1) {
                 Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
             }
-            n = Hu3DGridTbl[id].unk1C[idx];
+            n = Hu3DGridTbl[id].partLayer2[idx];
             if (n != -1) {
                 Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
             }
@@ -408,7 +408,7 @@ void Hu3DGridDrawView(HmfGridCone *view, HmfModel *model) {
             idx = i * Hu3DGridTbl[id].cols + j;
             x0 = j * Hu3DGridTbl[id].cellW + model->pos.x;
             x1 = x0 + Hu3DGridTbl[id].cellW;
-            n = Hu3DGridTbl[id].unk14[idx];
+            n = Hu3DGridTbl[id].partLayer0[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)ident);
@@ -420,7 +420,7 @@ void Hu3DGridDrawView(HmfGridCone *view, HmfModel *model) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)ident);
                 }
             }
-            n = Hu3DGridTbl[id].unk18[idx];
+            n = Hu3DGridTbl[id].partLayer1[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
@@ -432,7 +432,7 @@ void Hu3DGridDrawView(HmfGridCone *view, HmfModel *model) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
                 }
             }
-            n = Hu3DGridTbl[id].unk1C[idx];
+            n = Hu3DGridTbl[id].partLayer2[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
@@ -538,15 +538,15 @@ void Hu3DGridDrawCircle(HmfGridCircle *area, HmfModel *model) {
             dx = x * Hu3DGridTbl[id].cellW + model->pos.x + Hu3DGridTbl[id].cellW / 2.0f - (Hu3DGridTbl[id].cols * Hu3DGridTbl[id].cellW / 2.0f + area->x);
             if (HuSqrtf(dx * dx + dz * dz) < *r) {
                 idx = z * Hu3DGridTbl[id].cols + x;
-                n = Hu3DGridTbl[id].unk14[idx];
+                n = Hu3DGridTbl[id].partLayer0[idx];
                 if (n != -1) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
                 }
-                n = Hu3DGridTbl[id].unk18[idx];
+                n = Hu3DGridTbl[id].partLayer1[idx];
                 if (n != -1) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
                 }
-                n = Hu3DGridTbl[id].unk1C[idx];
+                n = Hu3DGridTbl[id].partLayer2[idx];
                 if (n != -1) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
                 }
@@ -570,9 +570,9 @@ void Hu3DGridKill(s16 grid) {
     if (Hu3DGridNum != 0) {
         data = &Hu3DGridTbl[grid];
         HuMemFree(data->cellFaces);
-        HuMemFree(data->unk14);
-        HuMemFree(data->unk18);
-        HuMemFree(data->unk1C);
+        HuMemFree(data->partLayer0);
+        HuMemFree(data->partLayer1);
+        HuMemFree(data->partLayer2);
         HuMemFree(data->faceData);
         Hu3DGridNum--;
         Hu3DAnimFreeTbl[grid] = Hu3DGridHead;
@@ -581,14 +581,14 @@ void Hu3DGridKill(s16 grid) {
 }
 
 typedef struct HmfHitList {
-    /* 0x00 */ void **unk00;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06;
+    /* 0x00 */ void **faces;
+    /* 0x04 */ u16 faceNum;
+    /* 0x06 */ u16 faceNo;
 } HmfHitList;
 
 // Allocate room for max faces in a hit list.
 void Hu3DGridHitListInit(HmfHitList *list, u16 max) {
-    list->unk00 = HuMemAllocTag(max * 4, 0x55F0);
+    list->faces = HuMemAllocTag(max * 4, 0x55F0);
 }
 
 typedef struct HmfHitCircle {
@@ -618,8 +618,8 @@ void Hu3DGridHitCheck(s16 model, HmfHitList *list, Hu3DAnimHitFunc func, HmfHitC
     u16 *p;
     void **out;
 
-    list->unk06 = 0;
-    list->unk04 = 0;
+    list->faceNo = 0;
+    list->faceNum = 0;
     hmf = HmfModelData[model].hmf;
     grid = &Hu3DGridTbl[HmfModelData[model].gridNo];
     x = (grid->cols * grid->cellW / 2.0f + target->pos.x) / grid->cellW;
@@ -636,7 +636,7 @@ void Hu3DGridHitCheck(s16 model, HmfHitList *list, Hu3DAnimHitFunc func, HmfHitC
     if (grid->rows < z1) {
         z1 = grid->rows;
     }
-    out = list->unk00;
+    out = list->faces;
     for (z = z0; z < z1; z++) {
         for (x = x0; x < x1; x++) {
             cell = &((Hu3DAnimCell *)grid->cellFaces)[z * grid->cols + x];
@@ -647,7 +647,7 @@ void Hu3DGridHitCheck(s16 model, HmfHitList *list, Hu3DAnimHitFunc func, HmfHitC
             for (i = 0; i < cell->count; i++) {
                 if (func((*p >> 14) + 2, (s16 *)(p + 1), hmf->unk50, target)) {
                     *out++ = p;
-                    list->unk04++;
+                    list->faceNum++;
                 }
                 p += (*p >> 14) + 3;
             }
@@ -712,10 +712,10 @@ f32 HuTriBoundCircle(HmfMapTriVtx *v, s16 a, s16 b, s16 c, f32 *outX, f32 *outZ)
 
 // Return the next face of a hit list, or NULL at the end.
 void *Hu3DGridHitListNext(HmfHitList *list) {
-    if (list->unk06 == list->unk04) {
+    if (list->faceNo == list->faceNum) {
         return NULL;
     }
-    return list->unk00[list->unk06++];
+    return list->faces[list->faceNo++];
 }
 
 // Move the read position of a hit list. mode: 0 from the start, 1 from here, 2 from the end.
@@ -724,21 +724,21 @@ void Hu3DGridHitListSeek(HmfHitList *list, s32 offset, u16 mode) {
 
     switch (mode) {
         case 0:
-            if (offset >= 0 && offset + list->unk06 < list->unk04) {
-                list->unk06 = offset;
+            if (offset >= 0 && offset + list->faceNo < list->faceNum) {
+                list->faceNo = offset;
             }
             break;
         case 1:
-            pos = offset + list->unk06;
-            if (pos >= 0 && pos < list->unk04) {
-                list->unk06 += offset;
+            pos = offset + list->faceNo;
+            if (pos >= 0 && pos < list->faceNum) {
+                list->faceNo += offset;
             }
             break;
         case 2:
-            if (offset <= 0 && offset + list->unk06 >= 0) {
+            if (offset <= 0 && offset + list->faceNo >= 0) {
                 s32 last = offset + 0xFFFF;
 
-                list->unk06 = list->unk04 + last;
+                list->faceNo = list->faceNum + last;
             }
             break;
     }

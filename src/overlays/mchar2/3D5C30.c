@@ -71,7 +71,7 @@ const char mchar2_MotionName4[] = "C000_001";
 const char mchar2_MotionName5[] = "C000_000";
 
 extern s32 fontcolor;
-f32 Hu3DMotionTimeNext(D_800CCF58_main_Struct *, u8, f32, f32, f32);
+f32 Hu3DMotionTimeNext(Hu3DMotionInfo *, u8, f32, f32, f32);
 void CharVoicePlay(s32);
 
 // Every frame: pick motions and models from the controller and print the debug readout.

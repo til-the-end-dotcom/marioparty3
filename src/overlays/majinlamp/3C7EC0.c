@@ -349,7 +349,7 @@ void majinLamp_ExecArrival(void) {
     rideObj = omAddObj(0x1000, 0, 0, -1, (void (*)(omObjData *))majinLamp_UpdateRide);
     rideObj->rot.y = 0.0f;
     rideObj->scale.x = 0.0f;
-    D_800C9930_main = HuAudSubSeqPlay(60);
+    mbSubMusId = HuAudSubSeqPlay(60);
     HuAudFXPlay(0x129);
     WipeColorSet(255, 255, 255);
     WipeCreateIn(11, 16);
@@ -543,7 +543,7 @@ void majinLamp_InitBoard(void) {
 void majinLamp_Close(void) {
     HuSprKill(majinLamp_SprId);
     HuSprGrpKill(majinLamp_SprGrpId);
-    func_800F27C4_shared_board();
+    MBPlayerModelClose();
     MBModelClose();
 }
 

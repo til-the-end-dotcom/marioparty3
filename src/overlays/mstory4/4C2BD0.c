@@ -125,12 +125,12 @@ s16 mstory4_ParticleHmfCreate(s32 dataNum, s32 attr);
 void mstory4_ParticleHook(s16);
 
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
@@ -224,9 +224,9 @@ extern struct {
 } mstory4_StarScriptEnding;
 extern s32 mstory4_StarFloatStopF;
 
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec mstory4_CameraEye;
 extern Vec mstory4_CameraTarget;
 extern Vec mstory4_CameraUp;
@@ -243,8 +243,8 @@ extern s32 mstory4_PadNo;
 
 typedef struct MStory4ModelWork {
     /* 0x00 */ char unk00[0x10];
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x10 */ s32 spread;
+    /* 0x14 */ f32 timer;
     /* 0x18 */ char unk18[4];
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
@@ -271,8 +271,8 @@ void mstory4_ScriptStep1(omObjData *);
 extern omObjData *mstory4_TumbleObj;
 
 typedef struct MStory4PosWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+    /* 0x00 */ s16 time;
+    /* 0x02 */ s16 delay;
     /* 0x04 */ Vec pos;
 } MStory4PosWork;
 void mstory4_FireworkProc(void);
@@ -465,12 +465,12 @@ void mstory4_SceneryShow(void) {
 
 // Copy the view values to the camera.
 void mstory4_CameraApply(void) {
-    D_800CE17C_main[0] = mstory4_CameraEye.x;
-    D_800CE17C_main[1] = mstory4_CameraEye.z;
-    D_800CE17C_main[-1] = 0.0f;
-    D_800CE17C_main[2] = 35.0f;
-    D_800CE17C_main[3] = D_800D5210_main;
-    D_800CE17C_main[4] = D_800CB890_main;
+    omOutViewDataX[0] = mstory4_CameraEye.x;
+    omOutViewDataX[1] = mstory4_CameraEye.z;
+    omOutViewDataX[-1] = 0.0f;
+    omOutViewDataX[2] = 35.0f;
+    omOutViewDataX[3] = omOutViewDist;
+    omOutViewDataX[4] = omOutViewBack;
     Hu3DCamSetPositionOrientation(0, &mstory4_CameraEye, &mstory4_CameraTarget, &mstory4_CameraUp);
     Hu3DCamUpdateMtx(0);
 }
@@ -666,11 +666,11 @@ void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[index];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }

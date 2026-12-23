@@ -4,21 +4,21 @@
 void hyperHydrants_CameraSet(s32);
 
 typedef struct MinigameSetupInfo {
-    /* 0x00 */ u8 unk_00; // state
-    /* 0x01 */ u8 unk_01; // type: which start and finish messages
-    /* 0x02 */ u8 unk_02; // timerMode: 1 counts down
-    /* 0x03 */ u8 unk_03; // timeDisplay: 2 shows seconds
+    /* 0x00 */ u8 state; // state
+    /* 0x01 */ u8 type; // type: which start and finish messages
+    /* 0x02 */ u8 timerMode; // timerMode: 1 counts down
+    /* 0x03 */ u8 timeDisplay; // timeDisplay: 2 shows seconds
     /* 0x04 */ u8 unk_04;
     /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06; // resultType: 1 a team wins, 4 draw
+    /* 0x06 */ u8 resultType; // resultType: 1 a team wins, 4 draw
     /* 0x07 */ char unk_07;
-    /* 0x08 */ s32 unk_08[4];
-    /* 0x18 */ u8 unk_18[4]; // winners
-    /* 0x1C */ s16 unk_1C; // openDelay
-    /* 0x1E */ s16 unk_1E; // timer, in frames
-    /* 0x20 */ s16 unk_20; // timeLimit
-    /* 0x22 */ s16 unk_22; // finishDelay
-    /* 0x24 */ s16 unk_24; // closeDelay
+    /* 0x08 */ s32 gaugeValue[4];
+    /* 0x18 */ u8 winners[4]; // winners
+    /* 0x1C */ s16 openDelay; // openDelay
+    /* 0x1E */ s16 timer; // timer, in frames
+    /* 0x20 */ s16 timeLimit; // timeLimit
+    /* 0x22 */ s16 finishDelay; // finishDelay
+    /* 0x24 */ s16 closeDelay; // closeDelay
 } MinigameSetupInfo;
 extern s16 MgFlowMusicTime;
 
@@ -115,21 +115,21 @@ void hyperHydrants_FlowDataSet(MinigameSetupInfo *info) {
     s32 i;
 
     MgFlowMusicTime = 10;
-    info->unk_00 = 0;
-    info->unk_01 = 1;
-    info->unk_02 = 1;
-    info->unk_03 = 2;
+    info->state = 0;
+    info->type = 1;
+    info->timerMode = 1;
+    info->timeDisplay = 2;
     info->unk_04 = 0;
     info->unk_05 = 0;
-    info->unk_06 = 9;
-    info->unk_1C = 80;
-    info->unk_1E = 900;
-    info->unk_20 = -1;
-    info->unk_22 = 75;
-    info->unk_24 = 150;
+    info->resultType = 9;
+    info->openDelay = 80;
+    info->timer = 900;
+    info->timeLimit = -1;
+    info->finishDelay = 75;
+    info->closeDelay = 150;
     for (i = 0; i < 4; i++) {
-        info->unk_08[i] = 0;
-        info->unk_18[i] = 0xFF;
+        info->gaugeValue[i] = 0;
+        info->winners[i] = 0xFF;
     }
 }
 
@@ -502,27 +502,27 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
                     case 0:
                     case 1:
                         if ((s8)hyperHydrants_LeftScore > (s8)hyperHydrants_RightScore) {
-                            hyperHydrants_FlowData.unk_06 = 1;
-                            if (hyperHydrants_FlowData.unk_18[0] == 0xFF) {
-                                hyperHydrants_FlowData.unk_18[0] = data->player;
+                            hyperHydrants_FlowData.resultType = 1;
+                            if (hyperHydrants_FlowData.winners[0] == 0xFF) {
+                                hyperHydrants_FlowData.winners[0] = data->player;
                             } else {
-                                hyperHydrants_FlowData.unk_18[1] = data->player;
+                                hyperHydrants_FlowData.winners[1] = data->player;
                             }
                         } else if ((s8)hyperHydrants_LeftScore == (s8)hyperHydrants_RightScore) {
-                            hyperHydrants_FlowData.unk_06 = 4;
+                            hyperHydrants_FlowData.resultType = 4;
                         }
                         break;
                     case 2:
                     case 3:
                         if ((s8)hyperHydrants_LeftScore < (s8)hyperHydrants_RightScore) {
-                            hyperHydrants_FlowData.unk_06 = 1;
-                            if (hyperHydrants_FlowData.unk_18[0] == 0xFF) {
-                                hyperHydrants_FlowData.unk_18[0] = data->player;
+                            hyperHydrants_FlowData.resultType = 1;
+                            if (hyperHydrants_FlowData.winners[0] == 0xFF) {
+                                hyperHydrants_FlowData.winners[0] = data->player;
                             } else {
-                                hyperHydrants_FlowData.unk_18[1] = data->player;
+                                hyperHydrants_FlowData.winners[1] = data->player;
                             }
                         } else if ((s8)hyperHydrants_LeftScore == (s8)hyperHydrants_RightScore) {
-                            hyperHydrants_FlowData.unk_06 = 4;
+                            hyperHydrants_FlowData.resultType = 4;
                         }
                         break;
                 }
@@ -543,7 +543,7 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
         case 4:
             if (mgWinMesF != 0) {
                 data = obj->data;
-                if (data->player == hyperHydrants_FlowData.unk_18[0] || data->player == hyperHydrants_FlowData.unk_18[1]) {
+                if (data->player == hyperHydrants_FlowData.winners[0] || data->player == hyperHydrants_FlowData.winners[1]) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 0x1E, 2);
                     switch (GwPlayer[data->player].chr) {
                         case 0:

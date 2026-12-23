@@ -122,12 +122,12 @@ typedef struct {
     /* 0x28 */ void *paramHdl;
 } ALFx;
 
-extern s32 D_800A2A90_main[];
-extern s32 D_800A2AF8_main[];
-extern s32 D_800A2B80_main[];
-extern s32 D_800A2BA8_main[];
-extern s32 D_800A2BD0_main[];
-extern s32 D_800A2BF8_main[];
+extern s32 al_SMALLROOM_PARAMS[];
+extern s32 al_BIGROOM_PARAMS[];
+extern s32 al_ECHO_PARAMS[];
+extern s32 al_CHORUS_PARAMS[];
+extern s32 al_FLANGE_PARAMS[];
+extern s32 al_NULL_PARAMS[];
 
 Acmd *alFxPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
 s32 alFxParam(void *filter, s32 paramID, void *param);
@@ -145,25 +145,25 @@ void alFxNew(ALFx *r, ALSynConfig *c, ALHeap *hp) {
 
     switch (c->fxType) {
         case AL_FX_SMALLROOM:
-            param = D_800A2A90_main;
+            param = al_SMALLROOM_PARAMS;
             break;
         case AL_FX_BIGROOM:
-            param = D_800A2AF8_main;
+            param = al_BIGROOM_PARAMS;
             break;
         case AL_FX_ECHO:
-            param = D_800A2B80_main;
+            param = al_ECHO_PARAMS;
             break;
         case AL_FX_CHORUS:
-            param = D_800A2BA8_main;
+            param = al_CHORUS_PARAMS;
             break;
         case AL_FX_FLANGE:
-            param = D_800A2BD0_main;
+            param = al_FLANGE_PARAMS;
             break;
         case AL_FX_CUSTOM:
             param = c->params;
             break;
         default:
-            param = D_800A2BF8_main;
+            param = al_NULL_PARAMS;
             break;
     }
 

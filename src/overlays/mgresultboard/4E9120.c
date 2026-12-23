@@ -3,12 +3,12 @@
 
 extern HmfModel *HmfModelData;
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
@@ -256,7 +256,7 @@ void mgResultBoard_DigitProc(void) {
     data = DataRead(0x180005);
     mgResultBoard_DigitMotion[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mgResultBoard_DigitAnimName);
     HuMemMemoryFreePerm(data);
-    mgResultBoard_DigitColorMotion[0] = HmfAnimTbl[mgResultBoard_DigitMotion[0]].unk_00;
+    mgResultBoard_DigitColorMotion[0] = HmfAnimTbl[mgResultBoard_DigitMotion[0]].dataNo;
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
     HmfAnimFlagSet(mgResultBoard_DigitMotion1, 1, 1);
@@ -658,7 +658,7 @@ void mgResultBoard_DigitMotionSet(s16 model, s16 link, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[link];
-            work->unk_00 = motion;
+            work->dataNo = motion;
         }
     }
 }

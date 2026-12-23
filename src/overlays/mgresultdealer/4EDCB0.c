@@ -20,7 +20,7 @@ typedef struct MrdlSprModelEntry {
     /* 0x02 */ u16 data;
     /* 0x04 */ s16 frame;
     /* 0x06 */ s16 anim;
-    /* 0x08 */ s16 unk8;
+    /* 0x08 */ s16 time;
     /* 0x0A */ u8 pad[0x1A];
 } MrdlSprModelEntry;
 
@@ -138,7 +138,7 @@ void mgresultdealer_CoinsUpdate(omObjData *obj) {
             mgresultdealer_Coins[i].active = 1;
             mgresultdealer_Coins[i].speed = 0.98f;
             spr->frame = (u8)rand8() % anim->frames;
-            spr->unk8 = 0;
+            spr->time = 0;
             mgresultdealer_CoinCount++;
             if (mgresultdealer_CoinCount >= mgresultdealer_CoinShownMax) {
                 break;

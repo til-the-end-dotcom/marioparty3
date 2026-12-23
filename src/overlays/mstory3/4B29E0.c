@@ -123,9 +123,9 @@ extern struct {
 } mstory3_StarActorMario;
 extern s16 mstory3_StarHoldFMario;
 
-extern f32 D_800CE17C_main[];
-extern f32 D_800D5210_main;
-extern f32 D_800CB890_main;
+extern f32 omOutViewDataX[];
+extern f32 omOutViewDist;
+extern f32 omOutViewBack;
 extern Vec mstory3_CameraPos;
 extern Vec mstory3_CameraTarget;
 extern Vec mstory3_CameraUp;
@@ -133,12 +133,12 @@ extern Vec mstory3_CameraUp;
 extern HmfModel *HmfModelData;
 
 typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
+    /* 0x0A */ u8 flags;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
@@ -169,12 +169,12 @@ void mstory3_LightSet(void) {
 
 // Copy the view values to the camera.
 void mstory3_CameraApply(void) {
-    D_800CE17C_main[0] = mstory3_CameraPos.x;
-    D_800CE17C_main[1] = mstory3_CameraPos.z;
-    D_800CE17C_main[-1] = 0.0f;
-    D_800CE17C_main[2] = 35.0f;
-    D_800CE17C_main[3] = D_800D5210_main;
-    D_800CE17C_main[4] = D_800CB890_main;
+    omOutViewDataX[0] = mstory3_CameraPos.x;
+    omOutViewDataX[1] = mstory3_CameraPos.z;
+    omOutViewDataX[-1] = 0.0f;
+    omOutViewDataX[2] = 35.0f;
+    omOutViewDataX[3] = omOutViewDist;
+    omOutViewDataX[4] = omOutViewBack;
     Hu3DCamSetPositionOrientation(0, &mstory3_CameraPos, &mstory3_CameraTarget, &mstory3_CameraUp);
     Hu3DCamUpdateMtx(0);
 }
@@ -589,11 +589,11 @@ void mstory3_ModelFaceSet(s16 model, s16 faceSlot, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[faceSlot];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }

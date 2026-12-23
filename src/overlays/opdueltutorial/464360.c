@@ -149,7 +149,7 @@ s16 opDuelTutorial_CreateTumbleFaceAnim(s16 model, s32 dataNum, char *name) {
     opDuelTutorial_TumbleFaceAnim = anim;
     HmfAnimFlagSet(anim, 1, 1);
     DataClose(data);
-    motion = HmfAnimTbl[(s16)anim].unk_00;
+    motion = HmfAnimTbl[(s16)anim].dataNo;
     opDuelTutorial_TumbleFaceLink = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
@@ -165,11 +165,11 @@ void opDuelTutorial_SetTumbleFace(s16 model, s16 motion) {
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
             work = &HmfAnimTbl[opDuelTutorial_TumbleFaceLink];
-            work->unk_00 = motion;
-            work->unk_04 = 0;
-            work->unk_0A = 0;
-            work->unk_06 = 0;
-            work->unk_02 = 0;
+            work->dataNo = motion;
+            work->bank = 0;
+            work->flags = 0;
+            work->time = 0;
+            work->frame = 0;
         }
     }
 }
@@ -678,7 +678,7 @@ void opDuelTutorial_ExecExplanation(void) {
         HuPrcSleep(10);
         MBDMotionSet(opDuelTutorial_Partners[0], -1, 2);
         MBDMotionSet(opDuelTutorial_Partners[1], -1, 2);
-        MBDPartnerSet(0, D_80101960[GwPlayer[0].chr], choice[0] - 1);
+        MBDPartnerSet(0, mbdCharPartnerTbl[GwPlayer[0].chr], choice[0] - 1);
         MBDStatusCostMoveSet(0);
         if (choice[0] == 1) {
             MBDStatusPartnerFrontSet(0);
@@ -687,7 +687,7 @@ void opDuelTutorial_ExecExplanation(void) {
             MBDStatusPartnerBackSet(0);
             MBDStatusPartnerPosSet(0, 0, -28, 1);
         }
-        MBDPartnerSet(1, D_80101960[GwPlayer[1].chr], choice[1] - 1);
+        MBDPartnerSet(1, mbdCharPartnerTbl[GwPlayer[1].chr], choice[1] - 1);
         if (choice[1] == 1) {
             MBDStatusPartnerFrontSet(1);
             MBDStatusPartnerPosSet(1, 0, 28, 0);

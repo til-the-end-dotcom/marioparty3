@@ -16,6 +16,7 @@ void messyMemory_ScoreInit(omObjData *obj);
 
 extern u8 messyMemory_CpuKnows[4][10];
 
+// The same slot as MessyMemoryObjSlot below, which explains how each kind of object uses the fields.
 typedef struct MessyMemoryActor {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 counter;

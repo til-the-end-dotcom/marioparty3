@@ -1,68 +1,69 @@
 #include "common.h"
+#include "slotSynch.h"
 #include "overlays/minigame.h"
 
 extern s16 D_800CDD6A_main;
 extern u8 D_800D1FF0_main;
-extern Gfx D_8010DB60_slot_synch[];
+extern Gfx slotSynch_SprGfxSetup[];
 
 typedef struct SlotSynchMember {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 win;
+    /* 0x00 */ s16 reelNo;
+    /* 0x02 */ s16 teamNo;
+    /* 0x04 */ s16 endPose;
     /* 0x06 */ char unk06[0x16];
     /* 0x1C */ s16 player;
     /* 0x1E */ char unk1E[2];
-    /* 0x20 */ s16 name;
+    /* 0x20 */ s16 chr;
 } SlotSynchMember;
 
-typedef struct UnkSlotSynch20 {
+typedef struct SlotSynchTeam {
     /* 0x00 */ omObjData *objA;
     /* 0x04 */ omObjData *objB;
     /* 0x08 */ SlotSynchMember *a;
     /* 0x0C */ SlotSynchMember *b;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ u16 unk_16;
-    /* 0x18 */ s16 unk_18;
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ s16 unk_1E;
-} UnkSlotSynch20; // sizeof 0x20
+    /* 0x10 */ s16 teamNo;
+    /* 0x12 */ s16 state;
+    /* 0x14 */ s16 timer;
+    /* 0x16 */ u16 score;
+    /* 0x18 */ s16 prizeNo;
+    /* 0x1A */ s16 result;
+    /* 0x1C */ s16 canJump;
+    /* 0x1E */ s16 cpuTarget;
+} SlotSynchTeam; // sizeof 0x20
 
-typedef struct UnkSlotSynch10 {
+typedef struct SlotSynchScore {
     /* 0x00 */ s16 group;
     /* 0x02 */ s16 x;
     /* 0x04 */ s16 y;
     /* 0x06 */ s16 offsets[2];
     /* 0x0A */ s16 value;
-    /* 0x0C */ s16 unk_0C;
+    /* 0x0C */ s16 target;
     /* 0x0E */ s16 timer;
-} UnkSlotSynch10; // sizeof 0x10
+} SlotSynchScore; // sizeof 0x10
 
-extern UnkSlotSynch20 *D_8010DF5C_slot_synch;
-extern UnkSlotSynch10 *D_8010DF90_slot_synch;
+extern SlotSynchTeam *slotSynch_Teams;
+extern SlotSynchScore *slotSynch_Scores;
 
-typedef struct UnkSlotSynch3C {
+typedef struct SlotSynchReel {
     /* 0x00 */ s16 model;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04;
-    /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;
+    /* 0x02 */ u8 reelNo;
+    /* 0x03 */ u8 type;
+    /* 0x04 */ u8 side;
+    /* 0x05 */ u8 face;
+    /* 0x06 */ u8 symbol;
     /* 0x07 */ char unk_07[1];
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
+    /* 0x08 */ s16 forcedSymbol;
+    /* 0x0A */ s16 stateTimer;
+    /* 0x0C */ s16 state;
     /* 0x0E */ char unk_0E[2];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ s32 unk_20;
+    /* 0x10 */ f32 velY;
+    /* 0x14 */ f32 spinSpeed;
+    /* 0x18 */ f32 spinAccel;
+    /* 0x1C */ f32 maxSpin;
+    /* 0x20 */ s32 soundId;
     /* 0x24 */ Vec pos;
     /* 0x30 */ Vec rot;
-} UnkSlotSynch3C; // sizeof 0x3C
+} SlotSynchReel; // sizeof 0x3C
 
 typedef struct SlotSynchVtxGroup {
     /* 0x00 */ u16 index[0x48];
@@ -70,29 +71,29 @@ typedef struct SlotSynchVtxGroup {
     /* 0x92 */ s16 count;
 } SlotSynchVtxGroup; // sizeof 0x94
 
-typedef struct UnkSlotSynch20b {
+typedef struct SlotSynchPipe {
     /* 0x00 */ s16 model;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
+    /* 0x02 */ s16 teamNo;
+    /* 0x04 */ s16 bulging;
     /* 0x06 */ char unk_06[2];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
+    /* 0x08 */ f32 bulgeY;
+    /* 0x0C */ f32 bulgeRange;
+    /* 0x10 */ f32 bulgeAmount;
+    /* 0x14 */ f32 bulgeSpeed;
     /* 0x18 */ s16 count;
     /* 0x1A */ char unk_1A[2];
     /* 0x1C */ SlotSynchVtxGroup *groups;
-} UnkSlotSynch20b; // sizeof 0x20
+} SlotSynchPipe; // sizeof 0x20
 
 void *HuMemAllocTag(s32 size, s16 tag);
-extern UnkSlotSynch3C *D_8010DF7C_slot_synch;
-extern UnkSlotSynch20b *D_8010DF80_slot_synch;
+extern SlotSynchReel *slotSynch_Reels;
+extern SlotSynchPipe *slotSynch_Pipes;
 
-typedef struct SlotCoin {
+typedef struct SlotSynchPrize {
     /* 0x00 */ u8 active;
     /* 0x01 */ u8 player;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
+    /* 0x02 */ u8 scored;
+    /* 0x03 */ u8 noBurst;
     /* 0x04 */ s16 model[4];
     /* 0x0C */ s16 anim[4][3];
     /* 0x24 */ s16 shadow;
@@ -104,15 +105,15 @@ typedef struct SlotCoin {
     /* 0x34 */ Vec pos;
     /* 0x40 */ Vec rot;
     /* 0x4C */ Vec scale;
-} SlotCoin; // sizeof 0x58
+} SlotSynchPrize; // sizeof 0x58
 
-extern SlotCoin *D_8010DF88_slot_synch;
+extern SlotSynchPrize *slotSynch_Prizes;
 
-typedef struct SsState18 {
+typedef struct SlotSynchPrizeObj {
     char pad0[0x14];
     s32 unk14;
-} SsState18;
-extern SsState18 *D_8010DF84_slot_synch;
+} SlotSynchPrizeObj;
+extern SlotSynchPrizeObj *slotSynch_PrizeObj;
 
 typedef struct {
     u8 r;
@@ -122,8 +123,8 @@ typedef struct {
 } RGBA;
 extern u8 D_800D2008_main;
 
-f32 func_8010C1C4_slot_synch(f32, f32, f32);
-f32 func_8010C39C_slot_synch(f32 a, f32 b, f32 c);
+f32 slotSynch_AngleApproach(f32, f32, f32);
+f32 slotSynch_AngleLerp(f32 a, f32 b, f32 c);
 
 typedef union SlotSynchColor {
     struct {
@@ -135,10 +136,10 @@ typedef union SlotSynchColor {
     u32 rgba;
 } SlotSynchColor;
 
-void func_80105C08_slot_synch(omObjData *);
-void func_8010A39C_slot_synch(void);
-void func_80109508_slot_synch(void);
-void func_801075D4_slot_synch(void);
+void slotSynch_MainUpdate(omObjData *);
+void slotSynch_InitScores(void);
+void slotSynch_InitPrizes(void);
+void slotSynch_StageInit(void);
 typedef struct SlotSynchSpark {
     /* 0x00 */ u16 active;
     /* 0x02 */ s16 model;
@@ -150,10 +151,10 @@ typedef struct SlotSynchSpark {
     /* 0x28 */ Vec scale;
 } SlotSynchSpark;
 
-void func_8010AAB8_slot_synch(void);
-void func_8010614C_slot_synch(void);
-void func_8010AF38_slot_synch(void);
-extern s32 D_8010DF44_slot_synch;
+void slotSynch_InitFx(void);
+void slotSynch_CreateTeams(void);
+void slotSynch_InitCamera(void);
+extern s32 slotSynch_Flag10Set;
 
 typedef struct SlotSynchBuffer {
     /* 0x00 */ omObjData *obj;
@@ -161,52 +162,52 @@ typedef struct SlotSynchBuffer {
     /* 0x06 */ u16 count;
     /* 0x08 */ void *data;
 } SlotSynchBuffer; // sizeof 0xC
-extern SlotSynchBuffer D_8010DF70_slot_synch;
+extern SlotSynchBuffer slotSynch_Icons;
 
-extern omObjData *D_8010DF40_slot_synch;
-extern s32 D_8010DF48_slot_synch;
-extern s32 D_8010DF4C_slot_synch;
-extern s32 D_8010DF50_slot_synch;
-extern s32 D_8010DF54_slot_synch;
-extern s32 D_8010DF58_slot_synch;
-extern s16 D_8010DF64_slot_synch;
-extern s16 *D_8010DF8C_slot_synch;
-extern MgFlowData D_8010DFF8_slot_synch;
-void func_80105B98_slot_synch(omObjData *obj);
+extern omObjData *slotSynch_MainObj;
+extern s32 slotSynch_FrameCount;
+extern s32 slotSynch_StateTimer;
+extern s32 slotSynch_TimeLeft;
+extern s32 slotSynch_State;
+extern s32 slotSynch_ResultTime;
+extern s16 slotSynch_UnusedNo;
+extern s16 *slotSynch_SprIds;
+extern MgFlowData slotSynch_PlayerConfig;
+void slotSynch_MainInit(omObjData *obj);
 
-extern Vec D_8010D820_slot_synch[];
+extern Vec slotSynch_PipePosTbl[];
 
 typedef struct SlotSynchLamp {
     /* 0x00 */ s16 sprite;
-    /* 0x02 */ char unk02[2];
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ u8 unk07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u8 unk0A;
-    /* 0x0B */ u8 unk0B;
-    /* 0x0C */ u16 unk0C;
+    /* 0x02 */ char prio[2];
+    /* 0x04 */ u16 timer;
+    /* 0x06 */ u8 symbol;
+    /* 0x07 */ u8 team;
+    /* 0x08 */ u8 state;
+    /* 0x09 */ u8 moved;
+    /* 0x0A */ u8 frame;
+    /* 0x0B */ u8 delay;
+    /* 0x0C */ u16 duration;
     /* 0x0E */ char unk0E[2];
-    /* 0x10 */ f32 unk10;
+    /* 0x10 */ f32 height;
     /* 0x14 */ Vec2f basePos;
     /* 0x1C */ Vec2f prevPos;
     /* 0x24 */ Vec2f pos;
 } SlotSynchLamp; // sizeof 0x2C
 
-void func_80108428_slot_synch(omObjData *);
-extern Vec D_8010D7F0_slot_synch[];
-extern s16 D_8010D9C8_slot_synch[];
+void slotSynch_UpdateReels(omObjData *);
+extern Vec slotSynch_PlayerPosTbl[];
+extern s16 slotSynch_ReelTypeTbl[];
 
 f32 fabsf(f32);
 
-void func_8010A308_slot_synch(s16, s16, f32, f32);
-void func_80107D54_slot_synch(void);
-void func_80106D0C_slot_synch(s32, s32);
-extern f32 D_8010D9D0_slot_synch[];
+void slotSynch_SprPosSet(s16, s16, f32, f32);
+void slotSynch_UpdateIcons(void);
+void slotSynch_TeamVibrate(s32, s32);
+extern f32 slotSynch_HeadHeightTbl[];
 typedef struct SlotBodyData {
     /* 0x00 */ char unk00[0x38];
-    /* 0x38 */ f32 unk38;
+    /* 0x38 */ f32 velY;
 } SlotBodyData;
 
 typedef struct SlotSynchData {
@@ -219,26 +220,27 @@ void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgObjBoxSet(omObjData *, s32, f32, f32, f32, f32);
-void func_80107A80_slot_synch(void);
-extern s16 D_8010DF66_slot_synch[];
-s32 func_8010A2C4_slot_synch(s32);
+void slotSynch_PanelsUpdate(void);
+extern s16 slotSynch_PanelPrioTbl[];
+s32 slotSynch_SprFileLoad(s32);
 
-extern s32 D_8010D9F0_slot_synch[];
-extern s32 D_8010DA00_slot_synch[];
-extern s32 D_8010DA10_slot_synch[];
-s16 func_8010C47C_slot_synch(s32 id);
-void func_80109754_slot_synch(void);
+extern s32 slotSynch_PrizeModelTbl[];
+extern s32 slotSynch_PrizeLandMotionTbl[];
+extern s32 slotSynch_PrizeRunMotionTbl[];
+s16 slotSynch_MotionLoad(s32 id);
+void slotSynch_UpdatePrizes(void);
 
-void func_80107108_slot_synch(omObjData *);
+void slotSynch_CpuControl(omObjData *);
 void CharVoicePlayPanPlayer(s32, s32, s16);
 void MgPlayerMain(omObjData *);
-s32 func_80108A7C_slot_synch(s16);
-extern s32 D_8010D870_slot_synch[];
-extern s32 D_8010D890_slot_synch[];
+s32 slotSynch_ReelIsStopped(s16);
+extern s32 slotSynch_WinFaceTbl[];
+extern s32 slotSynch_LoseFaceTbl[];
 
-s16 func_80108C88_slot_synch(s16, s16);
+s16 slotSynch_FaceSymbolGet(s16, s16);
 
-void func_801059A0_slot_synch(void) {
+// Overlay entry point: set up the camera and lights, reset the game state and add the main object.
+void slotSynch_OvlEntry(void) {
     s32 camIndex;
 
     Hu3DAnimInit(50);
@@ -257,29 +259,30 @@ void func_801059A0_slot_synch(void) {
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
     D_800EC1B8_minigame = 0;
-    D_8010DF50_slot_synch = 900;
-    D_8010DF4C_slot_synch = 0;
-    D_8010DF48_slot_synch = 0;
-    D_8010DF54_slot_synch = 0;
-    D_8010DF58_slot_synch = 0;
-    D_8010DF64_slot_synch = -1;
-    D_8010DF8C_slot_synch = HuMemAllocTag(0x40, 31000);
-    D_8010DF40_slot_synch = omAddObj(0x20, 0, 0, -1, func_80105B98_slot_synch);
-    memset(&D_8010DFF8_slot_synch, 0, 0x28);
-    D_8010DFF8_slot_synch.type = 4;
-    MgFlowInit(&D_8010DFF8_slot_synch);
+    slotSynch_TimeLeft = 900;
+    slotSynch_StateTimer = 0;
+    slotSynch_FrameCount = 0;
+    slotSynch_State = 0;
+    slotSynch_ResultTime = 0;
+    slotSynch_UnusedNo = -1;
+    slotSynch_SprIds = HuMemAllocTag(0x40, 31000);
+    slotSynch_MainObj = omAddObj(0x20, 0, 0, -1, slotSynch_MainInit);
+    memset(&slotSynch_PlayerConfig, 0, 0x28);
+    slotSynch_PlayerConfig.type = 4;
+    MgFlowInit(&slotSynch_PlayerConfig);
 }
 
-void func_80105B98_slot_synch(omObjData *obj) {
-    obj->func = func_80105C08_slot_synch;
-    func_8010A39C_slot_synch();
-    func_80109508_slot_synch();
-    func_801075D4_slot_synch();
-    func_8010AAB8_slot_synch();
-    func_8010614C_slot_synch();
-    func_8010AF38_slot_synch();
+// Create the prizes, the stage, the scores, the effects, the players and the camera, then fade in.
+void slotSynch_MainInit(omObjData *obj) {
+    obj->func = slotSynch_MainUpdate;
+    slotSynch_InitScores();
+    slotSynch_InitPrizes();
+    slotSynch_StageInit();
+    slotSynch_InitFx();
+    slotSynch_CreateTeams();
+    slotSynch_InitCamera();
     if (_CheckFlag(10)) {
-        D_8010DF44_slot_synch = 1;
+        slotSynch_Flag10Set = 1;
     }
     WipeCreateIn(0xFF, 16);
 }
@@ -288,168 +291,172 @@ void MgFlowStateSet(s32);
 void GMesTimerValueSet(s16);
 void GMesTimerEnd(void);
 void HuAudFXStopAll(void);
-s16 func_80106CF0_slot_synch(s16);
-void func_80106080_slot_synch(void);
-void func_801060A4_slot_synch(omObjData *);
-void func_8010A1D0_slot_synch(void);
+s16 slotSynch_TeamStateGet(s16);
+void slotSynch_ExitOverlay(void);
+void slotSynch_CheckExitRequest(omObjData *);
+void slotSynch_KillPrizes(void);
 
-void func_80105C08_slot_synch(omObjData *obj) {
-    UnkSlotSynch20 *team1 = &D_8010DF5C_slot_synch[0];
-    UnkSlotSynch20 *team2 = &D_8010DF5C_slot_synch[1];
+// The game's sequence: start message, 30 second game, waiting for the last prizes, result and fade out.
+void slotSynch_MainUpdate(omObjData *obj) {
+    SlotSynchTeam *team1 = &slotSynch_Teams[0];
+    SlotSynchTeam *team2 = &slotSynch_Teams[1];
 
-    switch (D_8010DF54_slot_synch) {
+    switch (slotSynch_State) {
         case 0:
             if (WipeStatGet() == 0) {
                 GMesCreate(5);
                 HuAudFXPlay(0xE);
-                D_8010DF54_slot_synch++;
-                D_8010DF4C_slot_synch = 0;
+                slotSynch_State++;
+                slotSynch_StateTimer = 0;
             }
             break;
         case 1:
-            if (D_8010DF4C_slot_synch == 30) {
+            if (slotSynch_StateTimer == 30) {
                 HuAudSeqPlay(0x2E);
             }
             if (GMesStatGet() == 0) {
-                GMesCreate(0x1A, (D_8010DF50_slot_synch + 29) / 30, 0x9C, 0x20);
+                GMesCreate(0x1A, (slotSynch_TimeLeft + 29) / 30, 0x9C, 0x20);
                 MgFlowStateSet(2);
-                D_8010DF54_slot_synch++;
+                slotSynch_State++;
             }
             break;
         case 2:
-            GMesTimerValueSet((D_8010DF50_slot_synch-- + 28) / 30);
-            if (D_8010DF50_slot_synch <= 0) {
+            GMesTimerValueSet((slotSynch_TimeLeft-- + 28) / 30);
+            if (slotSynch_TimeLeft <= 0) {
                 HuAudFXStopAll();
                 GMesTimerEnd();
                 GMesCreate(0x10);
                 MgFlowStateSet(3);
                 HuAudSeqFadeOut(120);
-                D_8010DF50_slot_synch = 0;
-                D_8010DF4C_slot_synch = 0;
-                D_8010DF54_slot_synch++;
+                slotSynch_TimeLeft = 0;
+                slotSynch_StateTimer = 0;
+                slotSynch_State++;
             }
             break;
         case 3:
-            if (GMesStatGet() == 0 && func_80106CF0_slot_synch(0) == 0 && func_80106CF0_slot_synch(1) == 0) {
+            if (GMesStatGet() == 0 && slotSynch_TeamStateGet(0) == 0 && slotSynch_TeamStateGet(1) == 0) {
                 MgFlowStateSet(4);
-                func_8010A1D0_slot_synch();
-                D_8010DF4C_slot_synch = 0;
-                D_8010DF54_slot_synch++;
+                slotSynch_KillPrizes();
+                slotSynch_StateTimer = 0;
+                slotSynch_State++;
             }
             break;
         case 4:
-            if (D_8010DF4C_slot_synch >= 15) {
-                if ((s16)team1->unk_16 > (s16)team2->unk_16) {
-                    GMesCreate(0x1E, team1->a->name, team1->b->name);
+            if (slotSynch_StateTimer >= 15) {
+                if ((s16)team1->score > (s16)team2->score) {
+                    GMesCreate(0x1E, team1->a->chr, team1->b->chr);
                     GwPlayer[team1->a->player].bonusCoin += 10;
                     GwPlayer[team1->b->player].bonusCoin += 10;
-                    team1->a->win = team1->b->win = 0;
-                    team2->a->win = team2->b->win = 1;
+                    team1->a->endPose = team1->b->endPose = 0;
+                    team2->a->endPose = team2->b->endPose = 1;
                     HuAudSeqPlay(0x66);
-                    D_8010DF58_slot_synch = 140;
-                } else if ((s16)team1->unk_16 < (s16)team2->unk_16) {
-                    GMesCreate(0x1E, team2->a->name, team2->b->name);
+                    slotSynch_ResultTime = 140;
+                } else if ((s16)team1->score < (s16)team2->score) {
+                    GMesCreate(0x1E, team2->a->chr, team2->b->chr);
                     GwPlayer[team2->a->player].bonusCoin += 10;
                     GwPlayer[team2->b->player].bonusCoin += 10;
-                    team1->a->win = team1->b->win = 1;
-                    team2->a->win = team2->b->win = 0;
+                    team1->a->endPose = team1->b->endPose = 1;
+                    team2->a->endPose = team2->b->endPose = 0;
                     HuAudSeqPlay(0x66);
-                    D_8010DF58_slot_synch = 140;
+                    slotSynch_ResultTime = 140;
                 } else {
                     GMesCreate(0x20);
-                    team1->a->win = team1->b->win = 1;
-                    team2->a->win = team2->b->win = 1;
+                    team1->a->endPose = team1->b->endPose = 1;
+                    team2->a->endPose = team2->b->endPose = 1;
                     HuAudSeqPlay(0x6C);
-                    D_8010DF58_slot_synch = 144;
+                    slotSynch_ResultTime = 144;
                 }
-                D_8010DF4C_slot_synch = 0;
-                D_8010DF54_slot_synch++;
+                slotSynch_StateTimer = 0;
+                slotSynch_State++;
             }
             break;
         case 5:
             if (GMesStatGet() == 0) {
-                D_8010DF4C_slot_synch = 0;
-                D_8010DF54_slot_synch++;
+                slotSynch_StateTimer = 0;
+                slotSynch_State++;
             }
             break;
         case 6:
-            if (D_8010DF4C_slot_synch >= 15) {
+            if (slotSynch_StateTimer >= 15) {
                 WipeCreateOut(0, 16);
                 HuAudSeqFadeOut(16);
                 HuAudFXFadeOutAll(16);
-                D_8010DF4C_slot_synch = 0;
-                D_8010DF54_slot_synch++;
+                slotSynch_StateTimer = 0;
+                slotSynch_State++;
             }
             break;
         default:
             if (WipeStatGet() == 0) {
-                obj->func = (omObjFunc)func_80106080_slot_synch;
+                obj->func = (omObjFunc)slotSynch_ExitOverlay;
             }
             break;
     }
-    func_801060A4_slot_synch(obj);
-    D_8010DF48_slot_synch++;
-    D_8010DF4C_slot_synch++;
+    slotSynch_CheckExitRequest(obj);
+    slotSynch_FrameCount++;
+    slotSynch_StateTimer++;
 }
 
-extern s32 D_8010D8B0_slot_synch;
+extern s32 slotSynch_ExitTimer;
 extern u16 D_800D530C_main;
 
-void func_80106080_slot_synch(void) {
+// Leave the overlay.
+void slotSynch_ExitOverlay(void) {
     HuAudSeqStop();
     omOvlReturnEx(1);
 }
 
-void func_801060A4_slot_synch(omObjData *obj) {
-    if (D_8010D8B0_slot_synch != 0) {
-        if (D_8010D8B0_slot_synch == 1) {
-            obj->func = func_80106080_slot_synch;
+// Fade out and switch to the exit function when D_800D530C_main is 1.
+void slotSynch_CheckExitRequest(omObjData *obj) {
+    if (slotSynch_ExitTimer != 0) {
+        if (slotSynch_ExitTimer == 1) {
+            obj->func = slotSynch_ExitOverlay;
         }
-        D_8010D8B0_slot_synch--;
+        slotSynch_ExitTimer--;
     } else if (D_800D530C_main == 1 && WipeStatGet() == 0) {
-        D_8010D8B0_slot_synch = 16;
-        WipeCreateOut(0, D_8010D8B0_slot_synch);
-        HuAudSeqFadeOut(D_8010D8B0_slot_synch);
-        HuAudFXFadeOutAll(D_8010D8B0_slot_synch);
+        slotSynch_ExitTimer = 16;
+        WipeCreateOut(0, slotSynch_ExitTimer);
+        HuAudSeqFadeOut(slotSynch_ExitTimer);
+        HuAudFXFadeOutAll(slotSynch_ExitTimer);
     }
 }
 
 typedef struct SlotPlayerWork {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04;
+    /* 0x00 */ s16 reelNo;
+    /* 0x02 */ s16 teamNo;
+    /* 0x04 */ s16 endPose;
     /* 0x06 */ char unk06[2];
     /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ s32 unk18;
+    /* 0x0A */ s16 cpuTimer;
+    /* 0x0C */ f32 prevX;
+    /* 0x10 */ f32 prevY;
+    /* 0x14 */ f32 prevZ;
+    /* 0x18 */ s32 winVoice;
     /* 0x1C */ s16 player;
     /* 0x1E */ s16 pad;
     /* 0x20 */ s16 chr;
     /* 0x22 */ s16 com;
     /* 0x24 */ s16 dif;
-    /* 0x26 */ s16 unk26;
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
-    /* 0x2C */ s16 unk2C;
+    /* 0x26 */ s16 lastSymbol;
+    /* 0x28 */ s16 cpuMiss;
+    /* 0x2A */ s16 cpuDelay;
+    /* 0x2C */ s16 cpuTarget;
 } SlotPlayerWork;
-u32 func_8010C428_slot_synch(omObjData *);
+u32 slotSynch_PtrGet(omObjData *);
 
-extern SlotPlayerWork *D_8010DF60_slot_synch;
-extern s32 D_8010D8B4_slot_synch[];
-extern s16 D_8010D8C4_slot_synch[][2][2];
-extern s16 D_8010D8E4_slot_synch[];
-void func_80106560_slot_synch(omObjData *);
-void func_80106878_slot_synch(omObjData *);
-void func_8010A480_slot_synch(s16, s16, s16, s16);
-void func_8010C3FC_slot_synch(omObjData *, u32);
+extern SlotPlayerWork *slotSynch_Players;
+extern s32 slotSynch_PlayerOrderTbl[];
+extern s16 slotSynch_RandomTeamTbl[][2][2];
+extern s16 slotSynch_PlayerPrioTbl[];
+void slotSynch_PlayerInit(omObjData *);
+void slotSynch_TeamUpdate(omObjData *);
+void slotSynch_CreateScore(s16, s16, s16, s16);
+void slotSynch_PtrSet(omObjData *, u32);
 void MgPhysicsInit(void);
 
-void func_8010614C_slot_synch(void) {
+// Split the players into two pairs (at random if the groups are not two and two), and create their objects and score displays.
+void slotSynch_CreateTeams(void) {
     s32 order[2][2];
-    UnkSlotSynch20 *team;
+    SlotSynchTeam *team;
     SlotPlayerWork *work;
     omObjData *obj;
     s32 bad;
@@ -461,18 +468,18 @@ void func_8010614C_slot_synch(void) {
     s32 group;
     s32 idx;
 
-    team = D_8010DF5C_slot_synch = HuMemAllocTag(sizeof(UnkSlotSynch20) * 2, 31000);
-    D_8010DF60_slot_synch = HuMemAllocTag(sizeof(SlotPlayerWork) * 4, 31000);
-    memset(D_8010DF60_slot_synch, 0, sizeof(SlotPlayerWork) * 4);
+    team = slotSynch_Teams = HuMemAllocTag(sizeof(SlotSynchTeam) * 2, 31000);
+    slotSynch_Players = HuMemAllocTag(sizeof(SlotPlayerWork) * 4, 31000);
+    memset(slotSynch_Players, 0, sizeof(SlotPlayerWork) * 4);
     bad = 0;
     count1 = 0;
     count0 = 0;
     for (i = 0; i < 4; i++) {
-        group = GwPlayer[D_8010D8B4_slot_synch[i]].group;
+        group = GwPlayer[slotSynch_PlayerOrderTbl[i]].group;
         switch (group) {
             case 0:
                 if (count0 < 2) {
-                    order[group][count0] = D_8010D8B4_slot_synch[i];
+                    order[group][count0] = slotSynch_PlayerOrderTbl[i];
                     count0++;
                 } else {
                     bad = 1;
@@ -480,7 +487,7 @@ void func_8010614C_slot_synch(void) {
                 break;
             case 1:
                 if (count1 < 2) {
-                    order[group][count1] = D_8010D8B4_slot_synch[i];
+                    order[group][count1] = slotSynch_PlayerOrderTbl[i];
                     count1++;
                 } else {
                     bad = 1;
@@ -498,7 +505,7 @@ void func_8010614C_slot_synch(void) {
         group = rand8() & 3;
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
-                order[i][j] = D_8010D8C4_slot_synch[group][i][j];
+                order[i][j] = slotSynch_RandomTeamTbl[group][i][j];
             }
         }
     } else {
@@ -516,25 +523,25 @@ void func_8010614C_slot_synch(void) {
     MgShadowTypeSet(1);
     MgPhysicsInit();
     for (i = 0; i < 2; i++, team++) {
-        func_8010C3FC_slot_synch(omAddObj(i + 0x10, 0, 0, -1, func_80106878_slot_synch), (u32)team);
-        team->unk_10 = i;
-        team->unk_12 = 0;
-        team->unk_14 = 0;
-        team->unk_16 = 0;
-        team->unk_18 = -1;
-        team->unk_1A = -1;
-        team->unk_1C = 0;
-        team->unk_1E = -1;
+        slotSynch_PtrSet(omAddObj(i + 0x10, 0, 0, -1, slotSynch_TeamUpdate), (u32)team);
+        team->teamNo = i;
+        team->state = 0;
+        team->timer = 0;
+        team->score = 0;
+        team->prizeNo = -1;
+        team->result = -1;
+        team->canJump = 0;
+        team->cpuTarget = -1;
         for (j = 0; j < 2; j++) {
             idx = i * 2 + j;
-            work = &D_8010DF60_slot_synch[idx];
-            work->unk00 = idx;
-            work->unk02 = i;
+            work = &slotSynch_Players[idx];
+            work->reelNo = idx;
+            work->teamNo = i;
             work->player = order[i][j];
-            obj = D_800EC598_minigame[D_800EC280_minigame] = omAddObj(D_8010D8E4_slot_synch[work->unk00], 9, 60, -1, func_80106560_slot_synch);
+            obj = D_800EC598_minigame[D_800EC280_minigame] = omAddObj(slotSynch_PlayerPrioTbl[work->reelNo], 9, 60, -1, slotSynch_PlayerInit);
             D_800EC280_minigame++;
-            obj->trans.x = D_8010D7F0_slot_synch[work->unk00].x;
-            obj->trans.z = D_8010D7F0_slot_synch[work->unk00].z;
+            obj->trans.x = slotSynch_PlayerPosTbl[work->reelNo].x;
+            obj->trans.z = slotSynch_PlayerPosTbl[work->reelNo].z;
             if (j == 0) {
                 team->objA = obj;
                 team->a = (SlotSynchMember *)work;
@@ -542,19 +549,20 @@ void func_8010614C_slot_synch(void) {
                 team->objB = obj;
                 team->b = (SlotSynchMember *)work;
             }
-            func_8010C3FC_slot_synch(obj, (u32)work);
+            slotSynch_PtrSet(obj, (u32)work);
         }
-        func_8010A480_slot_synch(i, GwPlayer[team->a->player].chr, GwPlayer[team->b->player].chr, 0);
+        slotSynch_CreateScore(i, GwPlayer[team->a->player].chr, GwPlayer[team->b->player].chr, 0);
     }
 }
 
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
-void func_80106E8C_slot_synch(omObjData *);
+void slotSynch_PlayerUpdate(omObjData *);
 extern s32 D_800A178C_main[][6];
-extern s32 D_8010D8EC_slot_synch[];
-extern s32 D_8010D90C_slot_synch[];
+extern s32 slotSynch_WinVoiceBaseTbl[];
+extern s32 slotSynch_WinMotionTbl[];
 
-void func_80106560_slot_synch(omObjData *obj) {
+// Create a player's model, motions and work.
+void slotSynch_PlayerInit(omObjData *obj) {
     SlotPlayerWork *work;
     func_800E1BA8_minigame_ObjData *data;
     s32 *p;
@@ -565,17 +573,17 @@ void func_80106560_slot_synch(omObjData *obj) {
     s32 m0;
     s32 m2;
 
-    work = (SlotPlayerWork *)func_8010C428_slot_synch(obj);
+    work = (SlotPlayerWork *)slotSynch_PtrGet(obj);
     player = work->player;
     chr = GwPlayer[player].chr;
     work->chr = chr;
     work->pad = GwPlayer[player].pad;
     work->com = GwPlayer[player].stat & 1;
     work->dif = GwPlayer[player].cpu_difficulty;
-    work->unk26 = 0;
-    work->unk28 = 0;
-    work->unk2A = 0;
-    work->unk2C = -1;
+    work->lastSymbol = 0;
+    work->cpuMiss = 0;
+    work->cpuDelay = 0;
+    work->cpuTarget = -1;
     m0 = D_800A178C_main[chr][0];
     m2 = D_800A178C_main[chr][2];
     MgPlayerCreate(obj, m0, m2, player, 0x2A9, 0x299);
@@ -590,156 +598,160 @@ void func_80106560_slot_synch(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x3A), 1, 0x3C);
     if (chr != 5) {
         r = rand8() & 1;
-        q = D_8010D90C_slot_synch;
+        q = slotSynch_WinMotionTbl;
         p = &q[r];
         MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, (s16)*p), 1, 0x78);
-        work->unk18 = D_8010D8EC_slot_synch[chr] | *p;
+        work->winVoice = slotSynch_WinVoiceBaseTbl[chr] | *p;
     } else {
-        MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[1]), 1, 0x78);
-        work->unk18 = D_8010D8EC_slot_synch[chr] | D_8010D90C_slot_synch[1];
+        MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, (s16)slotSynch_WinMotionTbl[1]), 1, 0x78);
+        work->winVoice = slotSynch_WinVoiceBaseTbl[chr] | slotSynch_WinMotionTbl[1];
     }
-    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[2]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, (s16)slotSynch_WinMotionTbl[2]), 1, 0x78);
     MgPlayerMotionSet(obj, 0);
     MgPlayerHitFlagSet(obj, 0, 2);
-    work->unk04 = -1;
-    work->unk0A = 0;
+    work->endPose = -1;
+    work->cpuTimer = 0;
     work->unk08 = 0;
-    work->unk0C = work->unk10 = work->unk14 = 0.0f;
-    obj->func = func_80106E8C_slot_synch;
+    work->prevX = work->prevY = work->prevZ = 0.0f;
+    obj->func = slotSynch_PlayerUpdate;
 }
 
-s16 func_80108AA8_slot_synch(s16);
-void func_801089F8_slot_synch(s16);
-void func_80108CD0_slot_synch(s16);
-void func_8010800C_slot_synch(u8, u8);
-s16 func_80109FA4_slot_synch(s16, s16);
-s32 func_8010A178_slot_synch(s16);
-void func_8010AA9C_slot_synch(s16, s16);
+s16 slotSynch_ReelSymbolGet(s16);
+void slotSynch_StartReel(s16);
+void slotSynch_HideReel(s16);
+void slotSynch_BounceIcons(u8, u8);
+s16 slotSynch_CreatePrize(s16, s16);
+s32 slotSynch_PrizeIsDone(s16);
+void slotSynch_ScoreSet(s16, s16);
 
-void func_80106878_slot_synch(omObjData *obj) {
-    UnkSlotSynch20 *team = (UnkSlotSynch20 *)func_8010C428_slot_synch(obj);
-    UnkSlotSynch3C *reel;
+// One team's turn: spin both reels, wait for both to stop, compare them and send out a prize.
+void slotSynch_TeamUpdate(omObjData *obj) {
+    SlotSynchTeam *team = (SlotSynchTeam *)slotSynch_PtrGet(obj);
+    SlotSynchReel *reel;
     SlotBodyData *bodyA;
     SlotBodyData *bodyB;
     s16 faceA;
     s16 faceB;
 
-    switch (team->unk_12) {
+    switch (team->state) {
         case 0:
             if (MgFlowStateGet() == 2) {
-                func_801089F8_slot_synch(team->a->unk00);
-                func_801089F8_slot_synch(team->b->unk00);
-                reel = &D_8010DF7C_slot_synch[team->a->unk00];
-                if (reel->unk_20 != -1) {
-                    HuAudFXStop((s16)reel->unk_20);
-                    reel->unk_20 = -1;
+                slotSynch_StartReel(team->a->reelNo);
+                slotSynch_StartReel(team->b->reelNo);
+                reel = &slotSynch_Reels[team->a->reelNo];
+                if (reel->soundId != -1) {
+                    HuAudFXStop((s16)reel->soundId);
+                    reel->soundId = -1;
                 }
-                reel->unk_20 = HuAudFXPlay(team->unk_10 == 0 ? 0x38F : 0x395);
-                team->unk_14 = 0;
-                team->unk_12 = 1;
+                reel->soundId = HuAudFXPlay(team->teamNo == 0 ? 0x38F : 0x395);
+                team->timer = 0;
+                team->state = 1;
             } else if (MgFlowStateGet() == 3 || MgFlowStateGet() == 4) {
-                func_80108CD0_slot_synch(team->a->unk00);
-                func_80108CD0_slot_synch(team->b->unk00);
+                slotSynch_HideReel(team->a->reelNo);
+                slotSynch_HideReel(team->b->reelNo);
             }
             break;
         case 1:
             if (MgFlowStateGet() != 2) {
-                team->unk_1C = 0;
-                team->unk_14 = 0;
-                team->unk_12 = 0;
+                team->canJump = 0;
+                team->timer = 0;
+                team->state = 0;
             }
-            if (team->unk_14 >= 30) {
-                team->unk_1C = 1;
-                team->unk_14 = 0;
-                team->unk_12 = 2;
+            if (team->timer >= 30) {
+                team->canJump = 1;
+                team->timer = 0;
+                team->state = 2;
             }
             break;
         case 2:
-            if ((s16)func_80108A7C_slot_synch(team->a->unk00) != 0 && (s16)func_80108A7C_slot_synch(team->b->unk00) != 0) {
+            if ((s16)slotSynch_ReelIsStopped(team->a->reelNo) != 0 && (s16)slotSynch_ReelIsStopped(team->b->reelNo) != 0) {
                 if (MgFlowStateGet() == 2) {
-                    reel = &D_8010DF7C_slot_synch[team->a->unk00];
-                    if (reel->unk_20 != -1) {
-                        HuAudFXStop((s16)reel->unk_20);
-                        reel->unk_20 = -1;
+                    reel = &slotSynch_Reels[team->a->reelNo];
+                    if (reel->soundId != -1) {
+                        HuAudFXStop((s16)reel->soundId);
+                        reel->soundId = -1;
                     }
                 }
-                team->unk_1C = 0;
-                faceA = func_80108AA8_slot_synch(team->a->unk00);
-                faceB = func_80108AA8_slot_synch(team->b->unk00);
+                team->canJump = 0;
+                faceA = slotSynch_ReelSymbolGet(team->a->reelNo);
+                faceB = slotSynch_ReelSymbolGet(team->b->reelNo);
                 if (MgFlowStateGet() == 3) {
-                    func_80108CD0_slot_synch(team->a->unk00);
-                    func_80108CD0_slot_synch(team->b->unk00);
+                    slotSynch_HideReel(team->a->reelNo);
+                    slotSynch_HideReel(team->b->reelNo);
                 }
                 if (faceA == faceB) {
-                    team->unk_1A = faceA;
+                    team->result = faceA;
                 } else {
-                    team->unk_1A = 4;
+                    team->result = 4;
                 }
-                team->unk_18 = func_80109FA4_slot_synch(team->unk_10, team->unk_1A);
-                team->unk_14 = 0;
-                team->unk_12 = 3;
+                team->prizeNo = slotSynch_CreatePrize(team->teamNo, team->result);
+                team->timer = 0;
+                team->state = 3;
             } else if (MgFlowStateGet() != 2) {
-                team->unk_1C = 0;
+                team->canJump = 0;
                 bodyA = team->objA->data;
                 bodyB = team->objB->data;
-                if (bodyA->unk38 == 1000.0f && bodyB->unk38 == 1000.0f) {
+                if (bodyA->velY == 1000.0f && bodyB->velY == 1000.0f) {
                     if (MgFlowStateGet() == 3) {
-                        func_80108CD0_slot_synch(team->a->unk00);
-                        func_80108CD0_slot_synch(team->b->unk00);
+                        slotSynch_HideReel(team->a->reelNo);
+                        slotSynch_HideReel(team->b->reelNo);
                     }
-                    team->unk_14 = 0;
-                    team->unk_12 = 0;
+                    team->timer = 0;
+                    team->state = 0;
                 }
             }
             break;
         case 3:
-            if ((s16)func_8010A178_slot_synch(team->unk_18) != 0) {
-                if (team->unk_1A != 4) {
-                    func_8010800C_slot_synch(team->unk_1A, team->unk_10);
+            if ((s16)slotSynch_PrizeIsDone(team->prizeNo) != 0) {
+                if (team->result != 4) {
+                    slotSynch_BounceIcons(team->result, team->teamNo);
                 }
-                if (team->unk_1A != 3 && team->unk_1A != 4) {
+                if (team->result != 3 && team->result != 4) {
                     MgPlayerMotionSet(team->objA, 0x26);
                     MgPlayerMotionSet(team->objB, 0x26);
                 } else {
                     MgPlayerMotionSet(team->objA, 0x27);
                     MgPlayerMotionSet(team->objB, 0x27);
                 }
-                team->unk_14 = 0;
-                team->unk_12 = 4;
+                team->timer = 0;
+                team->state = 4;
             }
             break;
         case 4:
-            if (team->unk_14 >= 30.0f) {
+            if (team->timer >= 30.0f) {
                 MgPlayerMotionSet(team->objA, 0);
                 MgPlayerMotionSet(team->objB, 0);
-                team->unk_14 = 0;
-                team->unk_12 = 0;
+                team->timer = 0;
+                team->state = 0;
             }
             break;
     }
-    team->unk_14++;
-    if ((s16)team->unk_16 >= 100) {
-        team->unk_16 = 99;
-    } else if ((s16)team->unk_16 < 0) {
-        team->unk_16 = 0;
+    team->timer++;
+    if ((s16)team->score >= 100) {
+        team->score = 99;
+    } else if ((s16)team->score < 0) {
+        team->score = 0;
     }
-    func_8010AA9C_slot_synch(team->unk_10, team->unk_16);
+    slotSynch_ScoreSet(team->teamNo, team->score);
 }
 
-void func_80106CCC_slot_synch(s16 arg0, s32 arg1) {
-    UnkSlotSynch20 *temp = &D_8010DF5C_slot_synch[arg0];
+// Add to a team's score.
+void slotSynch_ScoreAdd(s16 arg0, s32 arg1) {
+    SlotSynchTeam *temp = &slotSynch_Teams[arg0];
 
-    temp->unk_16 += arg1;
+    temp->score += arg1;
 }
 
-s16 func_80106CF0_slot_synch(s16 arg0) {
-    UnkSlotSynch20 *temp = &D_8010DF5C_slot_synch[arg0];
+// A team's current state.
+s16 slotSynch_TeamStateGet(s16 arg0) {
+    SlotSynchTeam *temp = &slotSynch_Teams[arg0];
 
-    return temp->unk_12;
+    return temp->state;
 }
 
-void func_80106D0C_slot_synch(s32 index, s32 kind) {
-    UnkSlotSynch20 *pair = &D_8010DF5C_slot_synch[(s16)index];
+// Rumble both partners' controllers with one of six patterns.
+void slotSynch_TeamVibrate(s32 index, s32 kind) {
+    SlotSynchTeam *pair = &slotSynch_Teams[(s16)index];
 
     switch ((s16)kind) {
         case 1:
@@ -769,39 +781,40 @@ void func_80106D0C_slot_synch(s32 index, s32 kind) {
     }
 }
 
-void func_80106E8C_slot_synch(omObjData *obj) {
+// Move a player. Only jumping is read, and only while the player's own reel is spinning.
+void slotSynch_PlayerUpdate(omObjData *obj) {
     s16 idle = 1;
-    SlotPlayerWork *work = (SlotPlayerWork *)func_8010C428_slot_synch(obj);
-    UnkSlotSynch20 *player = &D_8010DF5C_slot_synch[work->unk02];
+    SlotPlayerWork *work = (SlotPlayerWork *)slotSynch_PtrGet(obj);
+    SlotSynchTeam *player = &slotSynch_Teams[work->teamNo];
     u16 held;
     u16 pressed;
     s16 stickX;
     s16 stickY;
 
     if (work->com != 0) {
-        func_80107108_slot_synch(obj);
+        slotSynch_CpuControl(obj);
     }
-    if (work->unk04 != -1) {
-        switch (work->unk04) {
+    if (work->endPose != -1) {
+        switch (work->endPose) {
             case 0:
                 MgPlayerMotionSet(obj, 0xD);
-                HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010D870_slot_synch[work->chr]);
-                CharVoicePlayPanPlayer(work->unk18, -1, work->player);
+                HuCharTexAnimLoad(obj->model[0], 2, work->chr, slotSynch_WinFaceTbl[work->chr]);
+                CharVoicePlayPanPlayer(work->winVoice, -1, work->player);
                 break;
             case 1:
                 MgPlayerMotionSet(obj, 0xE);
-                HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010D890_slot_synch[work->chr]);
+                HuCharTexAnimLoad(obj->model[0], 2, work->chr, slotSynch_LoseFaceTbl[work->chr]);
                 break;
         }
-        work->unk04 = -1;
+        work->endPose = -1;
     }
-    work->unk0C = obj->trans.x;
-    work->unk10 = obj->trans.y;
-    work->unk14 = obj->trans.z;
-    if ((s16)func_80108A7C_slot_synch(work->unk00) != 0) {
+    work->prevX = obj->trans.x;
+    work->prevY = obj->trans.y;
+    work->prevZ = obj->trans.z;
+    if ((s16)slotSynch_ReelIsStopped(work->reelNo) != 0) {
         idle = 0;
     }
-    if (player->unk_1C == 0 || idle == 0) {
+    if (player->canJump == 0 || idle == 0) {
         held = D_800CDA7C_main[work->pad];
         pressed = D_800D5558_main[work->pad];
         D_800CDA7C_main[work->pad] = 0;
@@ -817,22 +830,23 @@ void func_80106E8C_slot_synch(omObjData *obj) {
     MgPlayerMain(obj);
     D_800CBB6E_main[work->pad] = stickX;
     D_800D20A1_main[work->pad] = stickY;
-    if (player->unk_1C == 0) {
+    if (player->canJump == 0) {
         D_800CDA7C_main[work->pad] = held;
         D_800D5558_main[work->pad] = pressed;
     }
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    work->unk0A++;
+    work->cpuTimer++;
 }
 
-extern s16 D_8010D91C_slot_synch[];
-extern s16 D_8010D928_slot_synch[];
-s16 func_80108B74_slot_synch(s16, s16);
-void func_80108D14_slot_synch(s16, s16);
+extern s16 slotSynch_CpuSymbolTbl[];
+extern s16 slotSynch_CpuLookAheadTbl[];
+s16 slotSynch_ReelSymbolPredict(s16, s16);
+void slotSynch_ReelForceSymbol(s16, s16);
 
-void func_80107108_slot_synch(omObjData *obj) {
-    SlotPlayerWork *work = (SlotPlayerWork *)func_8010C428_slot_synch(obj);
-    UnkSlotSynch20 *team = &D_8010DF5C_slot_synch[work->unk02];
+// Computer player: pick a symbol to aim for and jump when the reel is about to show it.
+void slotSynch_CpuControl(omObjData *obj) {
+    SlotPlayerWork *work = (SlotPlayerWork *)slotSynch_PtrGet(obj);
+    SlotSynchTeam *team = &slotSynch_Teams[work->teamNo];
     SlotPlayerWork *partner;
     s16 step;
     s16 face;
@@ -846,30 +860,30 @@ void func_80107108_slot_synch(omObjData *obj) {
     }
     D_800CDA7C_main[work->pad] = 0;
     D_800D5558_main[work->pad] = 0;
-    step = D_8010D928_slot_synch[work->chr];
-    switch (team->unk_12) {
+    step = slotSynch_CpuLookAheadTbl[work->chr];
+    switch (team->state) {
         case 0:
-            if (work->unk2C == -1) {
+            if (work->cpuTarget == -1) {
                 if (partner->com == 0) {
-                    work->unk2A = 150;
-                    work->unk2C = D_8010D91C_slot_synch[rand8() % 3];
+                    work->cpuDelay = 150;
+                    work->cpuTarget = slotSynch_CpuSymbolTbl[rand8() % 3];
                 } else {
                     if (rand8() % 100 < work->dif * 15 + 60) {
-                        work->unk28 = 0;
+                        work->cpuMiss = 0;
                     } else {
-                        work->unk28 = 1;
+                        work->cpuMiss = 1;
                     }
-                    work->unk2A = rand8() % 30 + 75 - work->dif * 12;
-                    if (team->unk_1E == -1) {
+                    work->cpuDelay = rand8() % 30 + 75 - work->dif * 12;
+                    if (team->cpuTarget == -1) {
                         face = rand8() % 100 * (1.0f - work->dif * 0.075f);
-                        team->unk_1E = work->unk2C = D_8010D91C_slot_synch[(s16)(face / 25)];
+                        team->cpuTarget = work->cpuTarget = slotSynch_CpuSymbolTbl[(s16)(face / 25)];
                     } else {
-                        work->unk2C = team->unk_1E;
-                        if (abs(work->unk2A - partner->unk2A) < 9.0f) {
-                            if (work->unk2A > partner->unk2A) {
-                                work->unk2A = work->unk2A + 9.0f;
+                        work->cpuTarget = team->cpuTarget;
+                        if (abs(work->cpuDelay - partner->cpuDelay) < 9.0f) {
+                            if (work->cpuDelay > partner->cpuDelay) {
+                                work->cpuDelay = work->cpuDelay + 9.0f;
                             } else {
-                                work->unk2A = work->unk2A - 9.0f;
+                                work->cpuDelay = work->cpuDelay - 9.0f;
                             }
                         }
                     }
@@ -877,41 +891,41 @@ void func_80107108_slot_synch(omObjData *obj) {
             }
             break;
         case 1:
-            work->unk0A = 0;
+            work->cpuTimer = 0;
             break;
         case 2:
-            if ((s16)func_80108A7C_slot_synch(work->unk00) == 0) {
-                func_80108AA8_slot_synch(work->unk00);
-                if (work->unk0A > work->unk2A) {
-                    if (work->unk28 == 0) {
-                        face = func_80108B74_slot_synch(work->unk00, step);
-                        if (face == work->unk2C) {
-                            func_80108D14_slot_synch(work->unk00, face);
+            if ((s16)slotSynch_ReelIsStopped(work->reelNo) == 0) {
+                slotSynch_ReelSymbolGet(work->reelNo);
+                if (work->cpuTimer > work->cpuDelay) {
+                    if (work->cpuMiss == 0) {
+                        face = slotSynch_ReelSymbolPredict(work->reelNo, step);
+                        if (face == work->cpuTarget) {
+                            slotSynch_ReelForceSymbol(work->reelNo, face);
                             D_800D5558_main[work->pad] |= 0x8000;
                         }
                     } else {
-                        face = func_80108B74_slot_synch(work->unk00, step);
-                        if (face != work->unk2C) {
+                        face = slotSynch_ReelSymbolPredict(work->reelNo, step);
+                        if (face != work->cpuTarget) {
                             D_800D5558_main[work->pad] |= 0x8000;
                         }
                     }
-                } else if (partner->com == 0 && (s16)func_80108A7C_slot_synch(partner->unk00) != 0) {
-                    work->unk0A = 0;
-                    mine = func_80108B74_slot_synch(work->unk00, step);
-                    other = func_80108AA8_slot_synch(partner->unk00);
+                } else if (partner->com == 0 && (s16)slotSynch_ReelIsStopped(partner->reelNo) != 0) {
+                    work->cpuTimer = 0;
+                    mine = slotSynch_ReelSymbolPredict(work->reelNo, step);
+                    other = slotSynch_ReelSymbolGet(partner->reelNo);
                     if (mine == other) {
-                        func_80108D14_slot_synch(work->unk00, func_80108AA8_slot_synch(partner->unk00));
+                        slotSynch_ReelForceSymbol(work->reelNo, slotSynch_ReelSymbolGet(partner->reelNo));
                         D_800D5558_main[work->pad] |= 0x8000;
                     }
                 }
             }
-            work->unk26 = func_80108AA8_slot_synch(work->unk00);
+            work->lastSymbol = slotSynch_ReelSymbolGet(work->reelNo);
             break;
         case 3:
-            if (work->unk2C != -1) {
-                work->unk28 = 0;
-                work->unk2A = 0;
-                team->unk_1E = work->unk2C = -1;
+            if (work->cpuTarget != -1) {
+                work->cpuMiss = 0;
+                work->cpuDelay = 0;
+                team->cpuTarget = work->cpuTarget = -1;
             }
             break;
     }
@@ -921,46 +935,48 @@ typedef struct SlotSynchPoint {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
     /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
+    /* 0x05 */ u8 symbol;
 } SlotSynchPoint; // sizeof 0x06
 
-extern SlotSynchPoint D_8010D938_slot_synch[];
-extern SlotSynchPoint D_8010D980_slot_synch[];
-void func_80108D3C_slot_synch(void);
-s16 func_80107B00_slot_synch(f32 x, f32 y, u8 arg2, u8 arg3, u16 arg4);
-void func_80107794_slot_synch(omObjData *obj);
+extern SlotSynchPoint slotSynch_LeftIconTbl[];
+extern SlotSynchPoint slotSynch_RightIconTbl[];
+void slotSynch_InitPipes(void);
+s16 slotSynch_AddIcon(f32 x, f32 y, u8 arg2, u8 arg3, u16 arg4);
+void slotSynch_PanelsInit(omObjData *obj);
 
-void func_801075D4_slot_synch(void) {
+// Create the icons, the reels, the pipes, the panels and the camera object.
+void slotSynch_StageInit(void) {
     s16 i;
     s16 count;
     u16 id = 0xFFFF;
 
-    func_80107A88_slot_synch();
-    func_80108238_slot_synch();
-    func_80108D3C_slot_synch();
-    D_8010DF66_slot_synch[0] = id;
+    slotSynch_InitIcons();
+    slotSynch_InitReels();
+    slotSynch_InitPipes();
+    slotSynch_PanelPrioTbl[0] = id;
     id--;
-    D_8010DF66_slot_synch[1] = id;
+    slotSynch_PanelPrioTbl[1] = id;
     id--;
     count = 12;
     for (i = 0; i < count; i++) {
-        func_80107B00_slot_synch(D_8010D938_slot_synch[i].x, D_8010D938_slot_synch[i].y, D_8010D938_slot_synch[i].unk05, 0, id);
+        slotSynch_AddIcon(slotSynch_LeftIconTbl[i].x, slotSynch_LeftIconTbl[i].y, slotSynch_LeftIconTbl[i].symbol, 0, id);
         id--;
     }
     count = 12;
     for (i = 0; i < count; i++) {
-        func_80107B00_slot_synch(D_8010D980_slot_synch[i].x, D_8010D980_slot_synch[i].y, D_8010D980_slot_synch[i].unk05, 1, id);
+        slotSynch_AddIcon(slotSynch_RightIconTbl[i].x, slotSynch_RightIconTbl[i].y, slotSynch_RightIconTbl[i].symbol, 1, id);
         id--;
     }
-    D_8010DF66_slot_synch[2] = id;
+    slotSynch_PanelPrioTbl[2] = id;
     id--;
-    D_8010DF66_slot_synch[3] = id;
-    func_80107BAC_slot_synch();
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(29, 16, 0, -1, func_80107794_slot_synch);
+    slotSynch_PanelPrioTbl[3] = id;
+    slotSynch_CreateIconSprites();
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(29, 16, 0, -1, slotSynch_PanelsInit);
     MgStageObjSet(0);
 }
 
-void func_80107794_slot_synch(omObjData *obj) {
+// Create the four panel sprites.
+void slotSynch_PanelsInit(omObjData *obj) {
     SlotSynchData *data;
     s16 group;
 
@@ -973,61 +989,63 @@ void func_80107794_slot_synch(omObjData *obj) {
     MgFloorGripSet(obj, 10.0f);
     MgObjBoxSet(obj, 0, -2000.0f, -2000.0f, 2000.0f, 2000.0f);
     group = HuSprGrpCreate(4, 0);
-    D_8010DF8C_slot_synch[3] = func_8010A2C4_slot_synch(0x350007);
-    HuSprResSet(group, 0, D_8010DF8C_slot_synch[3], 0);
+    slotSynch_SprIds[3] = slotSynch_SprFileLoad(0x350007);
+    HuSprResSet(group, 0, slotSynch_SprIds[3], 0);
     HuSprPosSet(group, 0, 0, 0);
     HuSprAnmModeSet(group, 0, 0);
     HuSprImageSet(group, 0, 0);
     HuSprAttrSet(group, 0, 0x580C);
-    HuSprPriSet(group, 0, D_8010DF66_slot_synch[0]);
-    D_8010DF8C_slot_synch[8] = func_8010A2C4_slot_synch(0x350008);
-    HuSprResSet(group, 1, D_8010DF8C_slot_synch[8], 0);
+    HuSprPriSet(group, 0, slotSynch_PanelPrioTbl[0]);
+    slotSynch_SprIds[8] = slotSynch_SprFileLoad(0x350008);
+    HuSprResSet(group, 1, slotSynch_SprIds[8], 0);
     HuSprPosSet(group, 1, 0, 0x54);
     HuSprAnmModeSet(group, 1, 0);
     HuSprImageSet(group, 1, 0);
     HuSprAttrSet(group, 1, 0x580C);
-    HuSprPriSet(group, 1, D_8010DF66_slot_synch[1]);
-    D_8010DF8C_slot_synch[9] = func_8010A2C4_slot_synch(0x350009);
-    HuSprResSet(group, 2, D_8010DF8C_slot_synch[9], 0);
+    HuSprPriSet(group, 1, slotSynch_PanelPrioTbl[1]);
+    slotSynch_SprIds[9] = slotSynch_SprFileLoad(0x350009);
+    HuSprResSet(group, 2, slotSynch_SprIds[9], 0);
     HuSprPosSet(group, 2, 0xA0, 0);
     HuSprAnmModeSet(group, 2, 0);
     HuSprImageSet(group, 2, 0);
     HuSprAttrSet(group, 2, 0x580C);
-    HuSprPriSet(group, 2, D_8010DF66_slot_synch[2]);
-    D_8010DF8C_slot_synch[0] = func_8010A2C4_slot_synch(0x35000A);
-    HuSprResSet(group, 3, D_8010DF8C_slot_synch[0], 0);
+    HuSprPriSet(group, 2, slotSynch_PanelPrioTbl[2]);
+    slotSynch_SprIds[0] = slotSynch_SprFileLoad(0x35000A);
+    HuSprResSet(group, 3, slotSynch_SprIds[0], 0);
     HuSprPosSet(group, 3, 0, 0x8A);
     HuSprAnmModeSet(group, 3, 0);
     HuSprImageSet(group, 3, 0);
     HuSprAttrSet(group, 3, 0x580C);
-    HuSprPriSet(group, 3, D_8010DF66_slot_synch[3]);
-    obj->func = (void (*)(omObjData *))func_80107A80_slot_synch;
+    HuSprPriSet(group, 3, slotSynch_PanelPrioTbl[3]);
+    obj->func = (void (*)(omObjData *))slotSynch_PanelsUpdate;
 }
 
-void func_80107A80_slot_synch(void) {
+// Does nothing.
+void slotSynch_PanelsUpdate(void) {
 }
 
-void func_80107A88_slot_synch(void) {
-    memset(&D_8010DF70_slot_synch, 0, sizeof(SlotSynchBuffer));
-    D_8010DF70_slot_synch.count = 0;
-    D_8010DF70_slot_synch.data = HuMemAllocTag(0x420, 31000);
-    memset(D_8010DF70_slot_synch.data, 0, 0x420);
-    D_8010DF70_slot_synch.obj = omAddObj(0x1C, 0, 0, -1, NULL);
+// Allocate the icon list.
+void slotSynch_InitIcons(void) {
+    memset(&slotSynch_Icons, 0, sizeof(SlotSynchBuffer));
+    slotSynch_Icons.count = 0;
+    slotSynch_Icons.data = HuMemAllocTag(0x420, 31000);
+    memset(slotSynch_Icons.data, 0, 0x420);
+    slotSynch_Icons.obj = omAddObj(0x1C, 0, 0, -1, NULL);
 }
 
 typedef struct SlotSynchEntry {
     /* 0x00 */ s16 index;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ char unk04[2];
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ u8 unk07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u8 unk0A;
-    /* 0x0B */ u8 unk0B;
-    /* 0x0C */ s16 unk0C;
+    /* 0x02 */ u16 prio;
+    /* 0x04 */ char timer[2];
+    /* 0x06 */ u8 symbol;
+    /* 0x07 */ u8 team;
+    /* 0x08 */ u8 state;
+    /* 0x09 */ u8 moved;
+    /* 0x0A */ u8 frame;
+    /* 0x0B */ u8 delay;
+    /* 0x0C */ s16 duration;
     /* 0x0E */ char unk0E[2];
-    /* 0x10 */ s32 unk10;
+    /* 0x10 */ s32 height;
     /* 0x14 */ f32 x;
     /* 0x18 */ f32 y;
     /* 0x1C */ f32 startX;
@@ -1036,151 +1054,156 @@ typedef struct SlotSynchEntry {
     /* 0x28 */ f32 targetY;
 } SlotSynchEntry; // sizeof 0x2C
 
-s16 func_80107B00_slot_synch(f32 x, f32 y, u8 arg2, u8 arg3, u16 arg4) {
+// Add a symbol icon at a position. Returns its index, or -1.
+s16 slotSynch_AddIcon(f32 x, f32 y, u8 arg2, u8 arg3, u16 arg4) {
     SlotSynchEntry *entry;
     s16 index;
 
-    if (D_8010DF70_slot_synch.obj->func != NULL || (u16)D_8010DF70_slot_synch.count >= 24) {
+    if (slotSynch_Icons.obj->func != NULL || (u16)slotSynch_Icons.count >= 24) {
         return -1;
     }
-    index = D_8010DF70_slot_synch.count;
-    entry = &((SlotSynchEntry *)D_8010DF70_slot_synch.data)[index];
+    index = slotSynch_Icons.count;
+    entry = &((SlotSynchEntry *)slotSynch_Icons.data)[index];
     entry->index = index;
-    entry->unk06 = arg2;
-    entry->unk07 = arg3;
-    entry->unk02 = arg4;
+    entry->symbol = arg2;
+    entry->team = arg3;
+    entry->prio = arg4;
     entry->startX = entry->x = entry->targetX = x;
     entry->startY = entry->y = entry->targetY = y;
-    entry->unk08 = 0;
-    entry->unk0A = 0;
-    entry->unk09 = 0;
-    entry->unk0B = 0;
-    entry->unk0C = 0;
-    entry->unk10 = 0;
-    D_8010DF70_slot_synch.count++;
+    entry->state = 0;
+    entry->frame = 0;
+    entry->moved = 0;
+    entry->delay = 0;
+    entry->duration = 0;
+    entry->height = 0;
+    slotSynch_Icons.count++;
     return index;
 }
 
-void func_80107BAC_slot_synch(void) {
+// Create the sprites of the listed icons.
+void slotSynch_CreateIconSprites(void) {
     s16 sprites[4];
     SlotSynchEntry *entry;
     s16 group;
     s16 i;
 
-    sprites[0] = D_8010DF8C_slot_synch[4] = func_8010A2C4_slot_synch(0x350003);
-    sprites[1] = D_8010DF8C_slot_synch[5] = func_8010A2C4_slot_synch(0x350005);
-    sprites[2] = D_8010DF8C_slot_synch[6] = func_8010A2C4_slot_synch(0x350004);
-    sprites[3] = D_8010DF8C_slot_synch[7] = func_8010A2C4_slot_synch(0x350006);
-    group = D_8010DF70_slot_synch.group = HuSprGrpCreate(D_8010DF70_slot_synch.count, 0);
-    entry = D_8010DF70_slot_synch.data;
-    for (i = 0; i < D_8010DF70_slot_synch.count; i++, entry++) {
+    sprites[0] = slotSynch_SprIds[4] = slotSynch_SprFileLoad(0x350003);
+    sprites[1] = slotSynch_SprIds[5] = slotSynch_SprFileLoad(0x350005);
+    sprites[2] = slotSynch_SprIds[6] = slotSynch_SprFileLoad(0x350004);
+    sprites[3] = slotSynch_SprIds[7] = slotSynch_SprFileLoad(0x350006);
+    group = slotSynch_Icons.group = HuSprGrpCreate(slotSynch_Icons.count, 0);
+    entry = slotSynch_Icons.data;
+    for (i = 0; i < slotSynch_Icons.count; i++, entry++) {
         HuSprScaleSet(group, entry->index, 0.75f, 0.75f);
-        HuSprResSet(group, entry->index, sprites[entry->unk06], 0);
-        func_8010A308_slot_synch(group, entry->index, entry->targetX, entry->targetY);
+        HuSprResSet(group, entry->index, sprites[entry->symbol], 0);
+        slotSynch_SprPosSet(group, entry->index, entry->targetX, entry->targetY);
         HuSprAnmModeSet(group, entry->index, 0);
         HuSprImageSet(group, entry->index, 0);
         HuSprAttrSet(group, entry->index, 0x4000580C);
-        HuSprPriSet(group, entry->index, entry->unk02);
+        HuSprPriSet(group, entry->index, entry->prio);
     }
-    D_8010DF70_slot_synch.obj->func = (void *)func_80107D54_slot_synch;
+    slotSynch_Icons.obj->func = (void *)slotSynch_UpdateIcons;
 }
 
-void func_80107D54_slot_synch(void) {
-    SlotSynchLamp *lamp = D_8010DF70_slot_synch.data;
+// Make the bouncing icons hop and flip, then settle back.
+void slotSynch_UpdateIcons(void) {
+    SlotSynchLamp *lamp = slotSynch_Icons.data;
     s16 i;
     f32 wave;
 
-    for (i = 0; i < D_8010DF70_slot_synch.count; i++, lamp++) {
+    for (i = 0; i < slotSynch_Icons.count; i++, lamp++) {
         lamp->prevPos.x = lamp->pos.x;
         lamp->prevPos.y = lamp->pos.y;
-        switch (lamp->unk08) {
+        switch (lamp->state) {
 
             case 1:
-                if (lamp->unk0B != 0) {
-                    lamp->unk0B--;
-                    lamp->unk04 = 0;
+                if (lamp->delay != 0) {
+                    lamp->delay--;
+                    lamp->timer = 0;
                 } else {
-                    if (lamp->unk0A & 0x80) {
-                        lamp->unk0A++;
-                        if ((lamp->unk0A & 0x7F) >= 2) {
-                            lamp->unk0A = 2;
+                    if (lamp->frame & 0x80) {
+                        lamp->frame++;
+                        if ((lamp->frame & 0x7F) >= 2) {
+                            lamp->frame = 2;
                         }
                     } else {
-                        lamp->unk0A--;
-                        if ((lamp->unk0A & 0x7F) == 0) {
-                            lamp->unk0A = 0x80;
+                        lamp->frame--;
+                        if ((lamp->frame & 0x7F) == 0) {
+                            lamp->frame = 0x80;
                         }
                     }
-                    HuSprImageSet(D_8010DF70_slot_synch.group, lamp->sprite, (s16)(lamp->unk0A & 2));
-                    wave = sindf(lamp->unk04 * 25);
+                    HuSprImageSet(slotSynch_Icons.group, lamp->sprite, (s16)(lamp->frame & 2));
+                    wave = sindf(lamp->timer * 25);
                     lamp->pos.x = lamp->basePos.x;
-                    lamp->pos.y = lamp->basePos.y - fabs(wave) * lamp->unk10;
-                    lamp->unk09 = 1;
-                    if (lamp->unk04 >= lamp->unk0C) {
-                        lamp->unk04 = 0;
-                        lamp->unk08++;
+                    lamp->pos.y = lamp->basePos.y - fabs(wave) * lamp->height;
+                    lamp->moved = 1;
+                    if (lamp->timer >= lamp->duration) {
+                        lamp->timer = 0;
+                        lamp->state++;
                     }
                 }
                 break;
             case 2:
                 if (lamp->pos.y < lamp->basePos.y - 1.0f) {
-                    if (lamp->unk0A & 0x80) {
-                        lamp->unk0A++;
-                        if ((lamp->unk0A & 0x7F) >= 2) {
-                            lamp->unk0A = 2;
+                    if (lamp->frame & 0x80) {
+                        lamp->frame++;
+                        if ((lamp->frame & 0x7F) >= 2) {
+                            lamp->frame = 2;
                         }
                     } else {
-                        lamp->unk0A--;
-                        if ((lamp->unk0A & 0x7F) == 0) {
-                            lamp->unk0A = 0x80;
+                        lamp->frame--;
+                        if ((lamp->frame & 0x7F) == 0) {
+                            lamp->frame = 0x80;
                         }
                     }
-                    HuSprImageSet(D_8010DF70_slot_synch.group, lamp->sprite, (s16)(lamp->unk0A & 2));
+                    HuSprImageSet(slotSynch_Icons.group, lamp->sprite, (s16)(lamp->frame & 2));
                     lamp->pos.y += 1.0f;
                 } else {
-                    HuSprImageSet(D_8010DF70_slot_synch.group, lamp->sprite, 0);
+                    HuSprImageSet(slotSynch_Icons.group, lamp->sprite, 0);
                     lamp->pos.y = lamp->basePos.y;
-                    lamp->unk04 = 0;
-                    lamp->unk08 = 0;
+                    lamp->timer = 0;
+                    lamp->state = 0;
                 }
-                lamp->unk09 = 1;
+                lamp->moved = 1;
                 break;
         }
-        if (lamp->unk09 != 0) {
-            func_8010A308_slot_synch(D_8010DF70_slot_synch.group, lamp->sprite, lamp->pos.x, lamp->pos.y);
-            lamp->unk09 = 0;
+        if (lamp->moved != 0) {
+            slotSynch_SprPosSet(slotSynch_Icons.group, lamp->sprite, lamp->pos.x, lamp->pos.y);
+            lamp->moved = 0;
         }
-        lamp->unk04++;
+        lamp->timer++;
     }
 }
 
-void func_8010800C_slot_synch(u8 arg0, u8 arg1) {
-    SlotSynchLamp *lamp = D_8010DF70_slot_synch.data;
+// Start a team's icons of one symbol bouncing.
+void slotSynch_BounceIcons(u8 arg0, u8 arg1) {
+    SlotSynchLamp *lamp = slotSynch_Icons.data;
     s16 i;
 
-    for (i = 0; i < D_8010DF70_slot_synch.count; i++, lamp++) {
-        if (lamp->unk06 == arg0 && lamp->unk07 == arg1 && lamp->unk08 == 0) {
-            lamp->unk08 = 1;
-            lamp->unk04 = 0;
-            lamp->unk0A = 0x80;
-            lamp->unk0C = (f32)(u8)(rand8() % 100) * 0.01 * 30.0 + 30.0;
-            lamp->unk0B = rand8() % 22;
-            lamp->unk10 = (f32)(u8)(rand8() % 100) * 0.01 * 5.0 + 5.0;
+    for (i = 0; i < slotSynch_Icons.count; i++, lamp++) {
+        if (lamp->symbol == arg0 && lamp->team == arg1 && lamp->state == 0) {
+            lamp->state = 1;
+            lamp->timer = 0;
+            lamp->frame = 0x80;
+            lamp->duration = (f32)(u8)(rand8() % 100) * 0.01 * 30.0 + 30.0;
+            lamp->delay = rand8() % 22;
+            lamp->height = (f32)(u8)(rand8() % 100) * 0.01 * 5.0 + 5.0;
         }
     }
 }
 
-void func_80108238_slot_synch(void) {
+// Create the four reel blocks.
+void slotSynch_InitReels(void) {
     s16 modelB = -1;
     s16 modelA = -1;
-    UnkSlotSynch3C *slot;
+    SlotSynchReel *slot;
     s16 i;
 
-    slot = D_8010DF7C_slot_synch = HuMemAllocTag(sizeof(UnkSlotSynch3C) * 4, 31000);
-    memset(slot, 0, sizeof(UnkSlotSynch3C) * 4);
+    slot = slotSynch_Reels = HuMemAllocTag(sizeof(SlotSynchReel) * 4, 31000);
+    memset(slot, 0, sizeof(SlotSynchReel) * 4);
     for (i = 0; i < 4; i++, slot++) {
-        slot->unk_03 = D_8010D9C8_slot_synch[i];
-        if (slot->unk_03 == 0) {
+        slot->type = slotSynch_ReelTypeTbl[i];
+        if (slot->type == 0) {
             if (modelA != -1) {
                 slot->model = Hu3DModelLink(modelA);
             } else {
@@ -1193,62 +1216,63 @@ void func_80108238_slot_synch(void) {
                 modelB = slot->model = ModelRead3(0x350001, 0xB9);
             }
         }
-        slot->unk_02 = i;
-        slot->unk_04 = i % 2;
-        slot->unk_0A = 0;
-        slot->unk_05 = 0;
-        slot->unk_06 = 0;
-        slot->unk_0C = 0;
-        slot->unk_10 = 0;
-        slot->unk_08 = -1;
-        slot->unk_14 = 0.0f;
-        slot->unk_18 = 0.5f;
-        slot->unk_1C = 14.0f;
-        slot->unk_20 = -1;
-        slot->pos.x = D_8010D7F0_slot_synch[i].x;
-        slot->pos.z = D_8010D7F0_slot_synch[i].z;
+        slot->reelNo = i;
+        slot->side = i % 2;
+        slot->stateTimer = 0;
+        slot->face = 0;
+        slot->symbol = 0;
+        slot->state = 0;
+        slot->velY = 0;
+        slot->forcedSymbol = -1;
+        slot->spinSpeed = 0.0f;
+        slot->spinAccel = 0.5f;
+        slot->maxSpin = 14.0f;
+        slot->soundId = -1;
+        slot->pos.x = slotSynch_PlayerPosTbl[i].x;
+        slot->pos.z = slotSynch_PlayerPosTbl[i].z;
         slot->pos.y = 280.0f;
         slot->rot.x = 0.0f;
         slot->rot.y = slot->rot.z = 0.0f;
     }
-    omAddObj(26, 0, 0, -1, func_80108428_slot_synch);
+    omAddObj(26, 0, 0, -1, slotSynch_UpdateReels);
 }
 
-extern f32 D_8010D840_slot_synch[];
-extern u8 D_8010D86C_slot_synch[];
-s16 func_80108848_slot_synch(s16);
-s16 func_80108C88_slot_synch(s16, s16);
-s32 func_8010AD68_slot_synch(Vec *, Vec *, Vec *, f32, RGBA *);
+extern f32 slotSynch_FaceAngleTbl[];
+extern u8 slotSynch_WhiteFxColor[];
+s16 slotSynch_CheckReelHit(s16);
+s16 slotSynch_FaceSymbolGet(s16, s16);
+s32 slotSynch_CreateFx(Vec *, Vec *, Vec *, f32, RGBA *);
 
-void func_80108428_slot_synch(omObjData *obj) {
+// Spin the reel blocks, let a hit block fall back and remove the blocks at the end.
+void slotSynch_UpdateReels(omObjData *obj) {
     Vec pos;
-    UnkSlotSynch3C *reel = D_8010DF7C_slot_synch;
+    SlotSynchReel *reel = slotSynch_Reels;
     f32 angle;
     s32 i;
     s32 j;
     s32 face;
 
     for (i = 0; i < 4; i++, reel++) {
-        switch (reel->unk_0C) {
+        switch (reel->state) {
             case 0:
                 break;
             case 1:
-                reel->unk_14 += reel->unk_18;
-                if (reel->unk_14 >= reel->unk_1C) {
-                    reel->unk_14 = reel->unk_1C;
-                    reel->unk_0C = 2;
-                    reel->unk_0A = 0;
+                reel->spinSpeed += reel->spinAccel;
+                if (reel->spinSpeed >= reel->maxSpin) {
+                    reel->spinSpeed = reel->maxSpin;
+                    reel->state = 2;
+                    reel->stateTimer = 0;
                 }
                 break;
             case 2:
                 break;
             case 3:
-                reel->pos.y += reel->unk_10;
-                reel->unk_10 -= 6.0;
+                reel->pos.y += reel->velY;
+                reel->velY -= 6.0;
                 if (reel->pos.y <= 280.0) {
                     reel->pos.y = 280.0f;
-                    reel->unk_0A = 0;
-                    reel->unk_0C = 0;
+                    reel->stateTimer = 0;
+                    reel->state = 0;
                 }
                 break;
             case 4:
@@ -1256,8 +1280,8 @@ void func_80108428_slot_synch(omObjData *obj) {
                 pos.x = reel->pos.x;
                 pos.y = reel->pos.y;
                 pos.z = reel->pos.z;
-                func_8010AD68_slot_synch(&pos, NULL, NULL, 1.0f, (RGBA *)D_8010D86C_slot_synch);
-                reel->unk_0C = 5;
+                slotSynch_CreateFx(&pos, NULL, NULL, 1.0f, (RGBA *)slotSynch_WhiteFxColor);
+                reel->state = 5;
                 break;
             case 5:
                 break;
@@ -1268,21 +1292,21 @@ void func_80108428_slot_synch(omObjData *obj) {
         } else if (angle < 0.0f) {
             angle += 360.0f;
         }
-        reel->unk_05 = angle / 90.0f;
-        if (reel->unk_05 >= 4) {
-            reel->unk_05 -= 4;
+        reel->face = angle / 90.0f;
+        if (reel->face >= 4) {
+            reel->face -= 4;
         }
-        reel->unk_06 = func_80108C88_slot_synch(reel->unk_02, reel->unk_05);
-        reel->rot.x += reel->unk_14;
+        reel->symbol = slotSynch_FaceSymbolGet(reel->reelNo, reel->face);
+        reel->rot.x += reel->spinSpeed;
         if (reel->rot.x >= 360.0f) {
             reel->rot.x -= 360.0f;
         }
-        if (func_80108848_slot_synch(reel->unk_02) != -1 && (reel->unk_0C == 1 || reel->unk_0C == 2)) {
+        if (slotSynch_CheckReelHit(reel->reelNo) != -1 && (reel->state == 1 || reel->state == 2)) {
             HuAudFXPlayPlayerChecked(0x38E, i);
-            face = reel->unk_08;
-            reel->unk_14 = 0.0f;
+            face = reel->forcedSymbol;
+            reel->spinSpeed = 0.0f;
             if (face == -1) {
-                reel->rot.x = D_8010D840_slot_synch[reel->unk_05];
+                reel->rot.x = slotSynch_FaceAngleTbl[reel->face];
             } else {
                 for (j = 0; j < 4; j++) {
                     reel->rot.x = j * 90;
@@ -1292,30 +1316,31 @@ void func_80108428_slot_synch(omObjData *obj) {
                     } else if (angle < 0.0f) {
                         angle += 360.0f;
                     }
-                    reel->unk_05 = angle / 90.0f;
-                    if (reel->unk_05 >= 4) {
-                        reel->unk_05 -= 4;
+                    reel->face = angle / 90.0f;
+                    if (reel->face >= 4) {
+                        reel->face -= 4;
                     }
-                    reel->unk_06 = func_80108C88_slot_synch(reel->unk_02, reel->unk_05);
-                    if (reel->unk_06 == reel->unk_08) {
+                    reel->symbol = slotSynch_FaceSymbolGet(reel->reelNo, reel->face);
+                    if (reel->symbol == reel->forcedSymbol) {
                         break;
                     }
                 }
             }
             reel->pos.y = 340.0f;
-            reel->unk_10 = 0.0f;
-            reel->unk_08 = -1;
-            reel->unk_0A = 0;
-            reel->unk_0C = 3;
+            reel->velY = 0.0f;
+            reel->forcedSymbol = -1;
+            reel->stateTimer = 0;
+            reel->state = 3;
         }
         Hu3DModelPosSet(reel->model, reel->pos.x, reel->pos.y, reel->pos.z);
         Hu3DModelRotSet(reel->model, reel->rot.x, reel->rot.y, reel->rot.z);
-        reel->unk_0A++;
+        reel->stateTimer++;
     }
 }
 
-s16 func_80108848_slot_synch(s16 index) {
-    UnkSlotSynch3C *coin = &D_8010DF7C_slot_synch[index];
+// Whether a player's head hit a spinning reel. If so, stop it. Returns the player or -1.
+s16 slotSynch_CheckReelHit(s16 index) {
+    SlotSynchReel *coin = &slotSynch_Reels[index];
     omObjData *obj;
     SlotBodyData *body;
     SlotPlayerWork *work;
@@ -1325,56 +1350,59 @@ s16 func_80108848_slot_synch(s16 index) {
     for (i = 0; i < 4; i++) {
         obj = D_800EC598_minigame[i];
         body = obj->data;
-        work = (SlotPlayerWork *)func_8010C428_slot_synch(obj);
+        work = (SlotPlayerWork *)slotSynch_PtrGet(obj);
         if (fabs(obj->trans.x - coin->pos.x) > 50.0) {
             continue;
         }
         if (fabs(obj->trans.x - coin->pos.x) > 50.0) {
             continue;
         }
-        if (coin->unk_0C == 1 || coin->unk_0C == 2) {
-            height = D_8010D9D0_slot_synch[work->chr];
+        if (coin->state == 1 || coin->state == 2) {
+            height = slotSynch_HeadHeightTbl[work->chr];
         } else {
-            height = D_8010D9D0_slot_synch[work->chr] + 50.0;
+            height = slotSynch_HeadHeightTbl[work->chr] + 50.0;
         }
-        if (height + obj->trans.y >= coin->pos.y && height + work->unk10 <= coin->pos.y) {
-            obj->trans.y = coin->pos.y - D_8010D9D0_slot_synch[work->chr] * 1.1;
-            body->unk38 = 0.0f;
+        if (height + obj->trans.y >= coin->pos.y && height + work->prevY <= coin->pos.y) {
+            obj->trans.y = coin->pos.y - slotSynch_HeadHeightTbl[work->chr] * 1.1;
+            body->velY = 0.0f;
             return i;
         }
     }
     return -1;
 }
 
-typedef struct UnkSlotSynch3CF {
+typedef struct SlotSynchReelStart {
     /* 0x00 */ char unk_00[0xA];
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
+    /* 0x0A */ s16 stateTimer;
+    /* 0x0C */ s16 state;
     /* 0x0E */ char unk_0E[0xE];
-    /* 0x1C */ f32 unk_1C;
-} UnkSlotSynch3CF;
-f32 func_8010C384_slot_synch(f32, f32, f32);
-s32 func_80108A7C_slot_synch(s16);
+    /* 0x1C */ f32 maxSpin;
+} SlotSynchReelStart;
+f32 slotSynch_Lerp(f32, f32, f32);
+s32 slotSynch_ReelIsStopped(s16);
 
-void func_801089F8_slot_synch(s16 index) {
+// Start a stopped reel spinning. The top speed rises as time runs out.
+void slotSynch_StartReel(s16 index) {
     float new_var;
-    UnkSlotSynch3CF *slot = (UnkSlotSynch3CF *)(&D_8010DF7C_slot_synch[index]);
-    if (((s16)func_80108A7C_slot_synch(index)) != 0) {
-        new_var = ((f32)D_8010DF50_slot_synch) / 900;
-        slot->unk_1C = func_8010C384_slot_synch(new_var, 30.0f, 14.0f);
-        slot->unk_0C = 1;
-        slot->unk_0A = 0;
+    SlotSynchReelStart *slot = (SlotSynchReelStart *)(&slotSynch_Reels[index]);
+    if (((s16)slotSynch_ReelIsStopped(index)) != 0) {
+        new_var = ((f32)slotSynch_TimeLeft) / 900;
+        slot->maxSpin = slotSynch_Lerp(new_var, 30.0f, 14.0f);
+        slot->state = 1;
+        slot->stateTimer = 0;
     }
 }
 
-s32 func_80108A7C_slot_synch(s16 index) {
-    UnkSlotSynch3C *slot = &D_8010DF7C_slot_synch[index];
+// Whether a reel is stopped.
+s32 slotSynch_ReelIsStopped(s16 index) {
+    SlotSynchReel *slot = &slotSynch_Reels[index];
 
-    return slot->unk_0C == 0;
+    return slot->state == 0;
 }
 
-s16 func_80108AA8_slot_synch(s16 index) {
-    UnkSlotSynch3C *reel = &D_8010DF7C_slot_synch[index];
+// Symbol on the reel's current face.
+s16 slotSynch_ReelSymbolGet(s16 index) {
+    SlotSynchReel *reel = &slotSynch_Reels[index];
     f32 angle = reel->rot.x;
     s16 face;
 
@@ -1385,24 +1413,25 @@ s16 func_80108AA8_slot_synch(s16 index) {
         angle += 360.0f;
     }
     face = angle / 90.0f;
-    return func_80108C88_slot_synch(index, face);
+    return slotSynch_FaceSymbolGet(index, face);
 }
 
-typedef struct SsReelAngle {
+typedef struct SlotSynchReelAngle {
     char pad0[0x14];
-    f32 speed;
+    f32 spinSpeed;
     char pad18[0x18];
     f32 angle;
-} SsReelAngle;
-s16 func_80108C88_slot_synch(s16 index, s16 face);
+} SlotSynchReelAngle;
+s16 slotSynch_FaceSymbolGet(s16 index, s16 face);
 
-s16 func_80108B74_slot_synch(s16 index, s16 step) {
-    SsReelAngle *reel = (SsReelAngle *)&D_8010DF7C_slot_synch[index];
+// Symbol the reel will show after a number of frames.
+s16 slotSynch_ReelSymbolPredict(s16 index, s16 step) {
+    SlotSynchReelAngle *reel = (SlotSynchReelAngle *)&slotSynch_Reels[index];
     f32 scaled;
     s16 face;
     f32 angle;
 
-    scaled = step * reel->speed;
+    scaled = step * reel->spinSpeed;
     angle = scaled + reel->angle;
     angle += 45.0f;
 
@@ -1413,30 +1442,33 @@ s16 func_80108B74_slot_synch(s16 index, s16 step) {
         angle += 360.0f;
     }
     face = angle / 90.0f;
-    return func_80108C88_slot_synch(index, face);
+    return slotSynch_FaceSymbolGet(index, face);
 }
 
-extern u8 D_8010D854_slot_synch[][4];
+extern u8 slotSynch_ReelSymbolTbl[][4];
 
-s16 func_80108C88_slot_synch(s16 index, s16 face) {
-    UnkSlotSynch3C *slot = &D_8010DF7C_slot_synch[index];
+// Symbol on one face of a reel.
+s16 slotSynch_FaceSymbolGet(s16 index, s16 face) {
+    SlotSynchReel *slot = &slotSynch_Reels[index];
 
-    return D_8010D854_slot_synch[slot->unk_03][face];
+    return slotSynch_ReelSymbolTbl[slot->type][face];
 }
 
-void func_80108CD0_slot_synch(s16 index) {
-    UnkSlotSynch3C *slot = &D_8010DF7C_slot_synch[index];
+// Make a reel disappear.
+void slotSynch_HideReel(s16 index) {
+    SlotSynchReel *slot = &slotSynch_Reels[index];
 
-    if (slot->unk_0C != 4 && slot->unk_0C != 5) {
-        slot->unk_0C = 4;
-        slot->unk_0A = 0;
+    if (slot->state != 4 && slot->state != 5) {
+        slot->state = 4;
+        slot->stateTimer = 0;
     }
 }
 
-void func_80108D14_slot_synch(s16 arg0, s16 arg1) {
-    UnkSlotSynch3C *temp = &D_8010DF7C_slot_synch[arg0];
+// Make the next hit on a reel stop it on a given symbol.
+void slotSynch_ReelForceSymbol(s16 arg0, s16 arg1) {
+    SlotSynchReel *temp = &slotSynch_Reels[arg0];
 
-    temp->unk_08 = arg1;
+    temp->forcedSymbol = arg1;
 }
 
 typedef struct SlotSynchVtx {
@@ -1445,12 +1477,13 @@ typedef struct SlotSynchVtx {
     /* 0x04 */ char unk04[0xC];
 } SlotSynchVtx; // sizeof 0x10
 
-void func_801091D8_slot_synch(void);
+void slotSynch_UpdatePipes(void);
 void osSyncPrintf(const char *, ...);
 
-void func_80108D3C_slot_synch(void) {
+// Create the two pipes and group their vertices into rings by height.
+void slotSynch_InitPipes(void) {
     s16 ys[256];
-    UnkSlotSynch20b *work;
+    SlotSynchPipe *work;
     SlotSynchVtxGroup *group;
     HmfData *hmf;
     SlotSynchVtx *vtx;
@@ -1460,20 +1493,20 @@ void func_80108D3C_slot_synch(void) {
     s16 k;
     s16 num;
 
-    work = D_8010DF80_slot_synch = HuMemAllocTag(sizeof(UnkSlotSynch20b) * 2, 31000);
-    memset(work, 0, sizeof(UnkSlotSynch20b) * 2);
+    work = slotSynch_Pipes = HuMemAllocTag(sizeof(SlotSynchPipe) * 2, 31000);
+    memset(work, 0, sizeof(SlotSynchPipe) * 2);
     for (i = 0; i < 2; i++, work++) {
         work->model = ModelRead3(0x350002, 0xB9);
-        Hu3DModelPosSet(work->model, D_8010D820_slot_synch[i].x, D_8010D820_slot_synch[i].y, D_8010D820_slot_synch[i].z);
+        Hu3DModelPosSet(work->model, slotSynch_PipePosTbl[i].x, slotSynch_PipePosTbl[i].y, slotSynch_PipePosTbl[i].z);
         Hu3DModelScaleSet(work->model, 1.0f, 0.85f, 1.0f);
         Hu3DModelVtxBufferCopy(work->model);
         hmf = HmfModelData[work->model].hmf;
-        work->unk_02 = i;
-        work->unk_04 = 0;
-        work->unk_08 = -75.0f;
-        work->unk_0C = 75.0f;
-        work->unk_10 = 0.75f;
-        work->unk_14 = 0.0f;
+        work->teamNo = i;
+        work->bulging = 0;
+        work->bulgeY = -75.0f;
+        work->bulgeRange = 75.0f;
+        work->bulgeAmount = 0.75f;
+        work->bulgeSpeed = 0.0f;
         if (i == 0) {
             vtx = (SlotSynchVtx *)hmf->unk40;
             num = 0;
@@ -1521,32 +1554,34 @@ void func_80108D3C_slot_synch(void) {
                 }
             }
         } else {
-            work->count = D_8010DF80_slot_synch->count;
-            work->groups = D_8010DF80_slot_synch->groups;
+            work->count = slotSynch_Pipes->count;
+            work->groups = slotSynch_Pipes->groups;
         }
     }
-    omSetStatBit(omAddObj(0x1B, 0, 0, -1, (void (*)(omObjData *))func_801091D8_slot_synch), 0xA0);
+    omSetStatBit(omAddObj(0x1B, 0, 0, -1, (void (*)(omObjData *))slotSynch_UpdatePipes), 0xA0);
 }
 
 extern u8 D_800D6A90_main;
 
-void func_801091D8_slot_synch(void) {
-    UnkSlotSynch20b *work = D_8010DF80_slot_synch;
+// Move each pipe's bulge.
+void slotSynch_UpdatePipes(void) {
+    SlotSynchPipe *work = slotSynch_Pipes;
     s32 i;
 
     for (i = 0; i < 2; i++, work++) {
-        if (omPauseChk() + D_800D6A90_main == 0 && work->unk_04 == 1) {
-            work->unk_08 += work->unk_14;
-            if (work->unk_08 >= 359.999990463256836 || work->unk_08 <= -120.000004768371582) {
-                work->unk_14 = 0.0f;
-                work->unk_04 = 0;
+        if (omPauseChk() + D_800D6A90_main == 0 && work->bulging == 1) {
+            work->bulgeY += work->bulgeSpeed;
+            if (work->bulgeY >= 359.999990463256836 || work->bulgeY <= -120.000004768371582) {
+                work->bulgeSpeed = 0.0f;
+                work->bulging = 0;
             }
         }
-        func_801092B8_slot_synch(work);
+        slotSynch_PipeVtxBulge(work);
     }
 }
 
-void func_801092B8_slot_synch(UnkSlotSynch20b *work) {
+// Widen the rings of a pipe near the bulge.
+void slotSynch_PipeVtxBulge(SlotSynchPipe *work) {
     SlotSynchVtxGroup *group = work->groups;
     HmfData *hmf = HmfModelData[work->model].hmf;
     Vtx *src = hmf->unk40;
@@ -1557,11 +1592,11 @@ void func_801092B8_slot_synch(UnkSlotSynch20b *work) {
     f32 rate;
 
     for (i = 0; i < work->count; i++, group++) {
-        dist = fabsf(work->unk_08 - group->y * 0.85f);
-        if (work->unk_0C < dist) {
+        dist = fabsf(work->bulgeY - group->y * 0.85f);
+        if (work->bulgeRange < dist) {
             rate = 0.0f;
         } else {
-            rate = 1.0f - dist / work->unk_0C;
+            rate = 1.0f - dist / work->bulgeRange;
         }
         if (rate >= 1.0f) {
             rate = 1.0f;
@@ -1569,7 +1604,7 @@ void func_801092B8_slot_synch(UnkSlotSynch20b *work) {
             rate = 0.0f;
         }
         if (rate != 0.0f) {
-            rate = rate * work->unk_10 + 1.0f;
+            rate = rate * work->bulgeAmount + 1.0f;
             for (j = 0; j < group->count; j++) {
                 dst[group->index[j]].v.ob[0] = src[group->index[j]].v.ob[0] * rate;
                 dst[group->index[j]].v.ob[2] = src[group->index[j]].v.ob[2] * rate;
@@ -1582,26 +1617,28 @@ void func_801092B8_slot_synch(UnkSlotSynch20b *work) {
     }
 }
 
-void func_801094E0_slot_synch(s16 arg0, f32 arg1, f32 arg2) {
-    UnkSlotSynch20b *temp = &D_8010DF80_slot_synch[arg0];
+// Send a bulge along a team's pipe.
+void slotSynch_PipeBulgeStart(s16 arg0, f32 arg1, f32 arg2) {
+    SlotSynchPipe *temp = &slotSynch_Pipes[arg0];
 
-    temp->unk_04 = 1;
-    temp->unk_08 = arg1;
-    temp->unk_14 = arg2;
+    temp->bulging = 1;
+    temp->bulgeY = arg1;
+    temp->bulgeSpeed = arg2;
 }
 
-void func_80109508_slot_synch(void) {
-    SlotCoin *coin;
+// Allocate the prizes and load their models.
+void slotSynch_InitPrizes(void) {
+    SlotSynchPrize *coin;
     s32 i;
     s32 j;
 
-    coin = D_8010DF88_slot_synch = HuMemAllocTag(sizeof(SlotCoin) * 5, 31000);
-    memset(coin, 0, sizeof(SlotCoin) * 5);
+    coin = slotSynch_Prizes = HuMemAllocTag(sizeof(SlotSynchPrize) * 5, 31000);
+    memset(coin, 0, sizeof(SlotSynchPrize) * 5);
     for (i = 0; i < 5; i++, coin++) {
         coin->active = 0;
         coin->player = 0;
-        coin->unk2 = 0;
-        coin->unk3 = 0;
+        coin->scored = 0;
+        coin->noBurst = 0;
         coin->kind = 0;
         coin->timer = 0;
         coin->state = 0;
@@ -1609,42 +1646,43 @@ void func_80109508_slot_synch(void) {
         coin->speed = 0.0f;
         if (i == 0) {
             for (j = 0; j < 4; j++) {
-                coin->model[j] = ModelRead3(D_8010D9F0_slot_synch[j], 0x299);
+                coin->model[j] = ModelRead3(slotSynch_PrizeModelTbl[j], 0x299);
                 Hu3DModelAttrChange(coin->model[j], 4, 4);
                 coin->anim[j][0] = HmfModelData[coin->model[j]].unk02;
-                coin->anim[j][1] = func_8010C47C_slot_synch(D_8010DA00_slot_synch[j]);
-                coin->anim[j][2] = func_8010C47C_slot_synch(D_8010DA10_slot_synch[j]);
+                coin->anim[j][1] = slotSynch_MotionLoad(slotSynch_PrizeLandMotionTbl[j]);
+                coin->anim[j][2] = slotSynch_MotionLoad(slotSynch_PrizeRunMotionTbl[j]);
             }
             coin->shadow = ModelRead3(9, 0x99);
             Hu3DModelAttrChange(coin->shadow, 4, 4);
         } else {
             for (j = 0; j < 4; j++) {
-                coin->model[j] = Hu3DModelLink(D_8010DF88_slot_synch->model[j]);
+                coin->model[j] = Hu3DModelLink(slotSynch_Prizes->model[j]);
                 Hu3DModelAttrChange(coin->model[j], 4, 4);
-                coin->anim[j][0] = D_8010DF88_slot_synch->anim[j][0];
-                coin->anim[j][1] = D_8010DF88_slot_synch->anim[j][1];
-                coin->anim[j][2] = D_8010DF88_slot_synch->anim[j][2];
+                coin->anim[j][0] = slotSynch_Prizes->anim[j][0];
+                coin->anim[j][1] = slotSynch_Prizes->anim[j][1];
+                coin->anim[j][2] = slotSynch_Prizes->anim[j][2];
             }
-            coin->shadow = Hu3DModelLink(D_8010DF88_slot_synch->shadow);
+            coin->shadow = Hu3DModelLink(slotSynch_Prizes->shadow);
             Hu3DModelAttrChange(coin->shadow, 4, 4);
         }
     }
-    D_8010DF84_slot_synch = (SsState18 *)omAddObj(25, 0, 6, -1, (void (*)(omObjData *))func_80109754_slot_synch);
+    slotSynch_PrizeObj = (SlotSynchPrizeObj *)omAddObj(25, 0, 6, -1, (void (*)(omObjData *))slotSynch_UpdatePrizes);
 }
 
-extern s16 D_8010D85C_slot_synch[];
-extern u8 D_8010D864_slot_synch[];
-extern u8 D_8010D868_slot_synch[];
-extern u8 D_8010D86C_slot_synch[];
-extern f32 D_8010DA20_slot_synch[];
-extern s16 D_8010DA32_slot_synch[][2];
-s32 func_8010AD68_slot_synch(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
+extern s16 slotSynch_PrizePointTbl[];
+extern u8 slotSynch_LandFxColor[];
+extern u8 slotSynch_FxColor[];
+extern u8 slotSynch_WhiteFxColor[];
+extern f32 slotSynch_PrizeRunAnimSpeedTbl[];
+extern s16 slotSynch_PrizeVoiceTbl[][2];
+s32 slotSynch_CreateFx(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
 
-void func_80109754_slot_synch(void) {
+// Move the prizes: out of the pipe, into the air, landing, scoring and running off.
+void slotSynch_UpdatePrizes(void) {
     Vec pos;
     Vec vel;
     Vec col;
-    SlotCoin *p;
+    SlotSynchPrize *p;
     f32 sy;
     HmfModel *hmf;
     s32 m;
@@ -1654,10 +1692,10 @@ void func_80109754_slot_synch(void) {
     f32 base;
     f32 t;
 
-    if (D_8010DF88_slot_synch == NULL) {
+    if (slotSynch_Prizes == NULL) {
         return;
     }
-    p = D_8010DF88_slot_synch;
+    p = slotSynch_Prizes;
 
     for (i = 0; i < 5; i++, p++) {
         if (p->active == 0) {
@@ -1677,7 +1715,7 @@ void func_80109754_slot_synch(void) {
                     Hu3DModelAttrChange(m, 4, 0);
                     Hu3DModelAttrChange(p->shadow, 4, 0);
                 }
-                if (p->unk3 == 0 && p->pos.y > 204.00000876188287) {
+                if (p->noBurst == 0 && p->pos.y > 204.00000876188287) {
                     j = 0;
                     base = (f32)(u8)(rand8() % 100) * 0.01 * 360.0;
                     for (; j < 4; j++) {
@@ -1690,16 +1728,16 @@ void func_80109754_slot_synch(void) {
                         vel.z = cosdf(t) * 100.0 * 0.10000000149011612;
                         vel.y = 10.0f;
                         col.x = col.y = col.z = 0.5f;
-                        func_8010AD68_slot_synch(&pos, &vel, &col, 1.0f, D_8010D868_slot_synch);
+                        slotSynch_CreateFx(&pos, &vel, &col, 1.0f, slotSynch_FxColor);
                     }
                     HuAudFXPlay(0x390);
                 }
                 if (p->pos.y >= 255.00000715255737) {
-                    HuAudFXPlayPlayerChecked(D_8010DA32_slot_synch[p->kind][0], p->player);
+                    HuAudFXPlayPlayerChecked(slotSynch_PrizeVoiceTbl[p->kind][0], p->player);
                     if (p->kind == 3) {
-                        func_80106D0C_slot_synch(p->player, 4);
+                        slotSynch_TeamVibrate(p->player, 4);
                     } else {
-                        func_80106D0C_slot_synch(p->player, 3);
+                        slotSynch_TeamVibrate(p->player, 3);
                     }
                     p->pos.y = 255.0f;
                     p->vy = 20.0f;
@@ -1723,10 +1761,10 @@ void func_80109754_slot_synch(void) {
                     pos.x = p->pos.x;
                     pos.y = p->pos.y;
                     pos.z = p->pos.z;
-                    func_8010AD68_slot_synch(&pos, NULL, NULL, 1.0f, D_8010D864_slot_synch);
+                    slotSynch_CreateFx(&pos, NULL, NULL, 1.0f, slotSynch_LandFxColor);
                     Hu3DMotionShiftSet(m, p->anim[p->kind][0], 0, 5, 2);
-                    func_80106CCC_slot_synch(p->player, D_8010D85C_slot_synch[p->kind]);
-                    p->unk2 = 1;
+                    slotSynch_ScoreAdd(p->player, slotSynch_PrizePointTbl[p->kind]);
+                    p->scored = 1;
                     p->pos.y = 0.0f;
                     p->timer = 0;
                     p->state++;
@@ -1735,7 +1773,7 @@ void func_80109754_slot_synch(void) {
             case 2:
                 if (p->timer >= 7.5f) {
                     Hu3DMotionShiftSet(m, p->anim[p->kind][2], 0, 5, 2);
-                    hmf->unk44 = D_8010DA20_slot_synch[p->kind];
+                    hmf->unk44 = slotSynch_PrizeRunAnimSpeedTbl[p->kind];
                     p->speed = 0.0f;
                     p->timer = 0;
                     p->state++;
@@ -1753,7 +1791,7 @@ void func_80109754_slot_synch(void) {
                     p->pos.x += p->speed;
                     a = 90.0f;
                 }
-                p->rot.y = func_8010C1C4_slot_synch(a, p->rot.y, 15.0f);
+                p->rot.y = slotSynch_AngleApproach(a, p->rot.y, 15.0f);
                 if (fabs(p->pos.x) >= 600.0) {
                     p->timer = 0;
                     goto set40;
@@ -1767,12 +1805,12 @@ void func_80109754_slot_synch(void) {
                     pos.z = p->pos.z;
                     vel.x = vel.z = 0.0f;
                     vel.y = 10.0f;
-                    func_8010AD68_slot_synch(&pos, &vel, NULL, 1.0f, D_8010D86C_slot_synch);
+                    slotSynch_CreateFx(&pos, &vel, NULL, 1.0f, slotSynch_WhiteFxColor);
                     p->pos.y = 255.0f;
                     p->vy = 20.0f;
-                    func_80106D0C_slot_synch(p->player, 2);
-                    func_80106CCC_slot_synch(p->player, 0);
-                    p->unk2 = 1;
+                    slotSynch_TeamVibrate(p->player, 2);
+                    slotSynch_ScoreAdd(p->player, 0);
+                    p->scored = 1;
                     p->timer = 0;
                 set40:
                     p->state = 0x40;
@@ -1799,27 +1837,28 @@ void func_80109754_slot_synch(void) {
     }
 }
 
-s16 func_80109FA4_slot_synch(s16 player, s16 kind) {
-    SlotCoin *coin;
+// Send out a team's prize. Returns its index, or -1.
+s16 slotSynch_CreatePrize(s16 player, s16 kind) {
+    SlotSynchPrize *coin;
     HmfModel *hmf;
     s16 model;
     s32 i;
 
-    if (D_8010DF88_slot_synch == NULL) {
+    if (slotSynch_Prizes == NULL) {
         return -1;
     }
-    for (coin = D_8010DF88_slot_synch, i = 0; i < 5; i++, coin++) {
+    for (coin = slotSynch_Prizes, i = 0; i < 5; i++, coin++) {
         if (coin->active == 0) {
             coin->active = 1;
             coin->player = player;
-            coin->unk2 = 0;
-            coin->unk3 = 0;
+            coin->scored = 0;
+            coin->noBurst = 0;
             coin->kind = kind;
             coin->timer = 0;
             coin->vy = 0.0f;
-            coin->pos.x = D_8010D820_slot_synch[coin->player].x;
-            coin->pos.z = D_8010D820_slot_synch[coin->player].z;
-            coin->pos.y = D_8010D820_slot_synch[coin->player].y - 200.0 * 0.1f;
+            coin->pos.x = slotSynch_PipePosTbl[coin->player].x;
+            coin->pos.z = slotSynch_PipePosTbl[coin->player].z;
+            coin->pos.y = slotSynch_PipePosTbl[coin->player].y - 200.0 * 0.1f;
             coin->rot.x = coin->rot.y = coin->rot.z = 0.0f;
             coin->scale.x = coin->scale.y = coin->scale.z = 0.1f;
             if (coin->kind != 4) {
@@ -1834,36 +1873,37 @@ s16 func_80109FA4_slot_synch(s16 player, s16 kind) {
             } else {
                 coin->state = 16;
             }
-            func_801094E0_slot_synch(coin->player, coin->pos.y, 20.0f);
+            slotSynch_PipeBulgeStart(coin->player, coin->pos.y, 20.0f);
             return i;
         }
     }
     return -1;
 }
 
-typedef struct SsReel58 {
-    u8 unk00;
+typedef struct SlotSynchPrizeView {
+    u8 active;
     u8 unk01;
-    u8 unk02;
+    u8 scored;
     char pad3;
     s16 model[4];
     struct {
         s16 a;
         s16 b;
         s16 c;
-    } snd[4];
-    s16 unk24;
+    } anim[4];
+    s16 shadow;
     char pad26[0x32];
-} SsReel58;
+} SlotSynchPrizeView;
 
-s32 func_8010A178_slot_synch(s16 id) {
-    SsReel58 *reel;
+// Whether a prize is finished with, as far as its team is concerned.
+s32 slotSynch_PrizeIsDone(s16 id) {
+    SlotSynchPrizeView *reel;
 
-    if (D_8010DF88_slot_synch == NULL) {
+    if (slotSynch_Prizes == NULL) {
         return 1;
     }
-    reel = &D_8010DF88_slot_synch[id];
-    if (reel->unk00 == 0 || reel->unk02 != 0) {
+    reel = &slotSynch_Prizes[id];
+    if (reel->active == 0 || reel->scored != 0) {
         return 1;
     }
     return 0;
@@ -1872,8 +1912,9 @@ s32 func_8010A178_slot_synch(s16 id) {
 extern HmfModel *HmfModelData;
 void HuMemFree(void *);
 
-void func_8010A1D0_slot_synch(void) {
-    SsReel58 *reel = D_8010DF88_slot_synch;
+// Delete the prize models and free the list.
+void slotSynch_KillPrizes(void) {
+    SlotSynchPrizeView *reel = slotSynch_Prizes;
     s32 i;
     s32 j;
 
@@ -1882,29 +1923,31 @@ void func_8010A1D0_slot_synch(void) {
             for (j = 0; j < 4; j++) {
                 HmfModelData[reel->model[j]].unk02 = 0xFF;
                 Hu3DModelKill(reel->model[j]);
-                Hu3DMotionKill(reel->snd[j].a);
-                Hu3DMotionKill(reel->snd[j].b);
-                Hu3DMotionKill(reel->snd[j].c);
+                Hu3DMotionKill(reel->anim[j].a);
+                Hu3DMotionKill(reel->anim[j].b);
+                Hu3DMotionKill(reel->anim[j].c);
             }
-            Hu3DModelKill(reel->unk24);
+            Hu3DModelKill(reel->shadow);
         }
-        HuMemFree(D_8010DF88_slot_synch);
-        D_8010DF88_slot_synch = NULL;
-        D_8010DF84_slot_synch->unk14 = 0;
+        HuMemFree(slotSynch_Prizes);
+        slotSynch_Prizes = NULL;
+        slotSynch_PrizeObj->unk14 = 0;
     }
 }
 
-s32 func_8010A2C4_slot_synch(s32 arg0) {
-    s16 temp_s1;
-    void *temp_v0;
+// Load a sprite image from the data.
+s32 slotSynch_SprFileLoad(s32 arg0) {
+    s16 sprData;
+    void *data;
 
-    temp_v0 = DataRead(arg0);
-    temp_s1 = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
-    return temp_s1 & 0xFFFF;
+    data = DataRead(arg0);
+    sprData = HuSprResRead(data);
+    DataClose(data);
+    return sprData & 0xFFFF;
 }
 
-void func_8010A308_slot_synch(s16 arg0, s16 arg1, f32 arg2, f32 arg3) {
+// Move a sprite if its position changed.
+void slotSynch_SprPosSet(s16 arg0, s16 arg1, f32 arg2, f32 arg3) {
     HuSprGrp *temp_s0;
     HuSprite *temp_v0;
 
@@ -1917,75 +1960,77 @@ void func_8010A308_slot_synch(s16 arg0, s16 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-extern s16 D_8010D838_slot_synch[][2];
-void func_8010A7D0_slot_synch(void);
+extern s16 slotSynch_ScorePosTbl[][2];
+void slotSynch_UpdateScores(void);
 
-void func_8010A39C_slot_synch(void) {
-    UnkSlotSynch10 *spr;
+// Load the score images and set up both score displays.
+void slotSynch_InitScores(void) {
+    SlotSynchScore *spr;
     s32 i;
 
-    D_8010DF8C_slot_synch[10] = func_8010A2C4_slot_synch(0x35000C);
-    D_8010DF8C_slot_synch[11] = func_8010A2C4_slot_synch(0x35000B);
-    D_8010DF8C_slot_synch[12] = func_8010A2C4_slot_synch(0x2D);
-    spr = D_8010DF90_slot_synch = HuMemAllocTag(2 * sizeof(UnkSlotSynch10), 31000);
+    slotSynch_SprIds[10] = slotSynch_SprFileLoad(0x35000C);
+    slotSynch_SprIds[11] = slotSynch_SprFileLoad(0x35000B);
+    slotSynch_SprIds[12] = slotSynch_SprFileLoad(0x2D);
+    spr = slotSynch_Scores = HuMemAllocTag(2 * sizeof(SlotSynchScore), 31000);
     for (i = 0; i < 2; i++, spr++) {
         spr->group = -1;
-        spr->x = D_8010D838_slot_synch[i][0];
-        spr->y = D_8010D838_slot_synch[i][1];
+        spr->x = slotSynch_ScorePosTbl[i][0];
+        spr->y = slotSynch_ScorePosTbl[i][1];
         spr->offsets[0] = 0;
         spr->offsets[1] = 0;
         spr->value = 0;
-        spr->unk_0C = 0;
+        spr->target = 0;
         spr->timer = 0;
     }
-    omAddObj(30, 0, 0, -1, func_8010A7D0_slot_synch);
+    omAddObj(30, 0, 0, -1, slotSynch_UpdateScores);
 }
 
-extern s32 D_8010DA40_slot_synch[];
-void func_8010AA9C_slot_synch(s16 arg0, s16 arg1);
+extern s32 slotSynch_FaceSprFileTbl[];
+void slotSynch_ScoreSet(s16 arg0, s16 arg1);
 void HuSprPosSet(s16 group, s16 member, s16 arg2, s16 arg3);
 void HuSprImageSet(s16 group, s16 member, s32 arg2);
 void HuSprResSet(s16 group, s16 member, s16 arg2, u16 arg3);
 void HuSprAnmModeSet(s16, s16, s32);
 void HuSprColorAlphaSet(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
 
-void func_8010A480_slot_synch(s16 id, s16 upper, s16 lower, s16 arg3) {
-    UnkSlotSynch10 *spr = &D_8010DF90_slot_synch[id];
+// Create a team's score display with the partners' faces.
+void slotSynch_CreateScore(s16 id, s16 upper, s16 lower, s16 arg3) {
+    SlotSynchScore *spr = &slotSynch_Scores[id];
     s32 group;
     s32 i;
 
-    D_8010DF8C_slot_synch[id * 2 + 13] = func_8010A2C4_slot_synch(D_8010DA40_slot_synch[upper]);
-    D_8010DF8C_slot_synch[id * 2 + 14] = func_8010A2C4_slot_synch(D_8010DA40_slot_synch[lower]);
+    slotSynch_SprIds[id * 2 + 13] = slotSynch_SprFileLoad(slotSynch_FaceSprFileTbl[upper]);
+    slotSynch_SprIds[id * 2 + 14] = slotSynch_SprFileLoad(slotSynch_FaceSprFileTbl[lower]);
     spr->group = group = HuSprGrpCreate(6, 0);
     spr->offsets[0] = -8;
     spr->offsets[1] = 8;
-    spr->value = spr->unk_0C = spr->timer = 0;
-    func_8010AA9C_slot_synch(id, arg3);
+    spr->value = spr->target = spr->timer = 0;
+    slotSynch_ScoreSet(id, arg3);
     for (i = 0; i < 6; i++) {
         switch (i) {
             case 0:
                 HuSprAttrSet(group, i, 0x8000);
             case 1:
-                HuSprResSet(group, i, D_8010DF8C_slot_synch[12], 0);
+                HuSprResSet(group, i, slotSynch_SprIds[12], 0);
                 HuSprPosSet(group, i, spr->x + spr->offsets[i], spr->y);
                 break;
             case 2:
                 HuSprPosSet(group, i, spr->x - 26, spr->y - 9);
-                HuSprResSet(group, i, D_8010DF8C_slot_synch[id * 2 + 13], 0);
+                HuSprResSet(group, i, slotSynch_SprIds[id * 2 + 13], 0);
                 break;
             case 3:
                 HuSprPosSet(group, i, spr->x - 26, spr->y + 8);
-                HuSprResSet(group, i, D_8010DF8C_slot_synch[id * 2 + 14], 0);
+                HuSprResSet(group, i, slotSynch_SprIds[id * 2 + 14], 0);
                 break;
             case 4:
                 HuSprPosSet(group, i, spr->x + 27, spr->y);
-                HuSprResSet(group, i, D_8010DF8C_slot_synch[11], 0);
+                HuSprResSet(group, i, slotSynch_SprIds[11], 0);
                 break;
             case 5:
                 HuSprPosSet(group, i, spr->x, spr->y);
                 HuSprScaleSet(group, i, 1.0f, 1.0f);
                 HuSprColorAlphaSet(group, i, 0, 0, 0xFF, 0xA0);
-                HuSprResSet(group, i, D_8010DF8C_slot_synch[10], 0);
+                HuSprResSet(group, i, slotSynch_SprIds[10], 0);
                 break;
         }
         HuSprAnmModeSet(group, i, 0);
@@ -1995,9 +2040,10 @@ void func_8010A480_slot_synch(s16 id, s16 upper, s16 lower, s16 arg3) {
     }
 }
 
-void func_8010A7D0_slot_synch(void) {
+// Count the shown scores toward the real ones, one point at a time.
+void slotSynch_UpdateScores(void) {
     u16 digits[2];
-    UnkSlotSynch10 *counter = D_8010DF90_slot_synch;
+    SlotSynchScore *counter = slotSynch_Scores;
     s32 i;
     f32 scale;
 
@@ -2012,9 +2058,9 @@ void func_8010A7D0_slot_synch(void) {
         }
         HuSprImageSet(counter->group, 0, (s16)digits[0]);
         HuSprImageSet(counter->group, 1, (s16)digits[1]);
-        if (counter->value != counter->unk_0C && counter->timer == 0) {
+        if (counter->value != counter->target && counter->timer == 0) {
             counter->timer = 15;
-            counter->value = (counter->value < counter->unk_0C) ? counter->value + 1 : counter->value - 1;
+            counter->value = (counter->value < counter->target) ? counter->value + 1 : counter->value - 1;
             HuSprAttrSet(counter->group, 0, 0x838);
             HuSprAttrSet(counter->group, 1, 0x838);
             if (counter->value >= 10) {
@@ -2038,38 +2084,40 @@ void func_8010A7D0_slot_synch(void) {
     }
 }
 
-void func_8010AA9C_slot_synch(s16 arg0, s16 arg1) {
-    UnkSlotSynch10 *temp = &D_8010DF90_slot_synch[arg0];
+// Set the score a display counts toward.
+void slotSynch_ScoreSet(s16 arg0, s16 arg1) {
+    SlotSynchScore *temp = &slotSynch_Scores[arg0];
 
-    temp->unk_0C = arg1;
+    temp->target = arg1;
 }
 
-extern SlotSynchSpark *D_8010DF98_slot_synch;
-extern omObjData *D_8010DF94_slot_synch;
-s32 func_8010C4C0_slot_synch(HuSprite_Unk84_Struct *arg0, RGBA *arg1);
-s32 func_8010D0A8_slot_synch(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2);
-void func_8010AC14_slot_synch(omObjData *obj);
+extern SlotSynchSpark *slotSynch_Fx;
+extern omObjData *slotSynch_FxObj;
+s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1);
+s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2);
+void slotSynch_UpdateFx(omObjData *obj);
 
-void func_8010AAB8_slot_synch(void) {
+// Create the eight effect sprite models.
+void slotSynch_InitFx(void) {
     HuSprite_Unk84_Struct *spr;
     HmfModel *hmf;
     SlotSynchSpark *spark;
     s16 sprite;
     s32 i;
 
-    sprite = func_8010A2C4_slot_synch(11);
-    D_8010DF8C_slot_synch[1] = sprite;
+    sprite = slotSynch_SprFileLoad(11);
+    slotSynch_SprIds[1] = sprite;
     spr = HuSprResGet(sprite);
-    D_8010DF94_slot_synch = omAddObj(30, 0, 0, -1, func_8010AC14_slot_synch);
-    D_8010DF98_slot_synch = spark = HuMemAllocTag(0x1A0, 31000);
+    slotSynch_FxObj = omAddObj(30, 0, 0, -1, slotSynch_UpdateFx);
+    slotSynch_Fx = spark = HuMemAllocTag(0x1A0, 31000);
     for (i = 0; i < 8; i++, spark++) {
         if (i == 0) {
-            spark->model = func_8010C4C0_slot_synch(spr, &D_8010D868_slot_synch);
+            spark->model = slotSynch_SprModelCreate(spr, &slotSynch_FxColor);
         } else {
-            spark->model = func_8010D0A8_slot_synch(spr, D_8010DF98_slot_synch->model, &D_8010D868_slot_synch);
+            spark->model = slotSynch_SprModelCopy(spr, slotSynch_Fx->model, &slotSynch_FxColor);
         }
         spark->active = 0;
-        *(u32 *)&spark->color = *(u32 *)&D_8010D868_slot_synch;
+        *(u32 *)&spark->color = *(u32 *)&slotSynch_FxColor;
         spark->frame = spark->speed = 0.0f;
         spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
         spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
@@ -2080,16 +2128,17 @@ void func_8010AAB8_slot_synch(void) {
     }
 }
 
-void func_8010D2AC_slot_synch(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3);
+void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3);
 
-void func_8010AC14_slot_synch(omObjData *obj) {
+// Move and animate the effects.
+void slotSynch_UpdateFx(omObjData *obj) {
     HuSprite_Unk84_Struct *spr;
     SlotSynchSpark *spark;
     HmfModel *hmf;
     s32 i;
 
-    spr = HuSprResGet(D_8010DF8C_slot_synch[1]);
-    spark = D_8010DF98_slot_synch;
+    spr = HuSprResGet(slotSynch_SprIds[1]);
+    spark = slotSynch_Fx;
     for (i = 0; i < 8; i++, spark++) {
         if (spark->active == 0) {
             continue;
@@ -2107,7 +2156,7 @@ void func_8010AC14_slot_synch(omObjData *obj) {
         hmf->scale.x = spark->scale.x;
         hmf->scale.y = spark->scale.y;
         hmf->scale.z = spark->scale.z;
-        func_8010D2AC_slot_synch(spark->model, spr, (s32)spark->frame, &spark->color);
+        slotSynch_SprModelFrameSet(spark->model, spr, (s32)spark->frame, &spark->color);
         spark->frame += spark->speed;
         if ((s32)spark->frame >= spr->unk10) {
             spark->active = 0;
@@ -2117,7 +2166,7 @@ void func_8010AC14_slot_synch(omObjData *obj) {
     }
 }
 
-typedef union LogJamColor {
+typedef union SlotSynchFxColor {
     struct {
         u32 r : 8;
         u32 g : 8;
@@ -2125,26 +2174,27 @@ typedef union LogJamColor {
         u32 a : 8;
     } c;
     u32 rgba;
-} LogJamColor;
-typedef struct LogJamFx34 {
+} SlotSynchFxColor;
+typedef struct SlotSynchFx {
     /* 0x00 */ u16 active;
     /* 0x02 */ s16 model;
-    /* 0x04 */ LogJamColor color;
+    /* 0x04 */ SlotSynchFxColor color;
     /* 0x08 */ f32 frame;
     /* 0x0C */ f32 speed;
     /* 0x10 */ Vec pos;
     /* 0x1C */ Vec vel;
     /* 0x28 */ Vec scale;
-} LogJamFx34; // sizeof 0x34
+} SlotSynchFx; // sizeof 0x34
 
-s32 func_8010AD68_slot_synch(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
+// Start an effect at a position. Returns its index, or -1.
+s32 slotSynch_CreateFx(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
     HuSprite_Unk84_Struct *spr;
-    LogJamFx34 *fx;
+    SlotSynchFx *fx;
     HmfModel *model;
     s32 i;
 
-    spr = HuSprResGet(D_8010DF8C_slot_synch[1]);
-    for (i = 0, fx = D_8010DF98_slot_synch; i < 8; i++, fx++) {
+    spr = HuSprResGet(slotSynch_SprIds[1]);
+    for (i = 0, fx = slotSynch_Fx; i < 8; i++, fx++) {
         if (fx->active != 0) {
             continue;
         }
@@ -2174,7 +2224,7 @@ s32 func_8010AD68_slot_synch(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *co
         *(RGBA *)&fx->color = *color;
         fx->speed = speed;
         fx->frame = 0.0f;
-        func_8010D2AC_slot_synch(fx->model, spr, 0, (RGBA *)&fx->color);
+        slotSynch_SprModelFrameSet(fx->model, spr, 0, (RGBA *)&fx->color);
         Hu3DModelAttrChange(fx->model, 4, 0);
         model->unk40 = 0.0f;
         model->pos.x = fx->pos.x;
@@ -2188,13 +2238,14 @@ s32 func_8010AD68_slot_synch(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *co
     return -1;
 }
 
-extern s32 D_8010DFE8_slot_synch;
-extern s32 D_8010DFEC_slot_synch;
-extern s32 D_8010DFF0_slot_synch;
-void func_8010BB90_slot_synch(s32);
-void func_8010B754_slot_synch(void);
+extern s32 slotSynch_CameraTimeLeft;
+extern s32 slotSynch_CameraTime;
+extern s32 slotSynch_CameraMoving;
+void slotSynch_CameraSave(s32);
+void slotSynch_CameraUpdate(void);
 
-void func_8010AF38_slot_synch(void) {
+// Set the camera view and add the camera object.
+void slotSynch_InitCamera(void) {
     HuCamera *cam;
     s32 i;
 
@@ -2205,12 +2256,12 @@ void func_8010AF38_slot_synch(void) {
     CRot.y = 0.0f;
     CRot.z = 0.0f;
     CZoom = 2000.0f;
-    func_8010BB90_slot_synch(0);
-    func_8010BB90_slot_synch(1);
-    D_8010DFF0_slot_synch = 0;
-    D_8010DFEC_slot_synch = 0;
-    D_8010DFE8_slot_synch = 0;
-    omAddObj(0x1F, 0, 0, -1, func_8010B754_slot_synch);
+    slotSynch_CameraSave(0);
+    slotSynch_CameraSave(1);
+    slotSynch_CameraMoving = 0;
+    slotSynch_CameraTime = 0;
+    slotSynch_CameraTimeLeft = 0;
+    omAddObj(0x1F, 0, 0, -1, slotSynch_CameraUpdate);
     cam = gCameraList;
     for (i = 1; i < D_800D1FF0_main; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
@@ -2222,18 +2273,19 @@ void func_8010AF38_slot_synch(void) {
     }
 }
 
-extern s32 D_8010DA60_slot_synch;
-extern s32 D_8010DA64_slot_synch;
-extern s32 D_8010DA68_slot_synch;
+extern s32 slotSynch_CameraDebugMode;
+extern s32 slotSynch_CameraDebugX;
+extern s32 slotSynch_CameraDebugY;
 extern s32 fontcolor;
-void func_8010BD7C_slot_synch(f32, f32, f32, f32, f32, f32, f32, s32);
+void slotSynch_CameraMoveTo(f32, f32, f32, f32, f32, f32, f32, s32);
 
-void func_8010B064_slot_synch(void) {
+// Camera test mode on controller 1.
+void slotSynch_CameraDebug(void) {
     f32 v[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
     f32 spd;
 
     spd = 1.0f;
-    switch (D_8010DA60_slot_synch) {
+    switch (slotSynch_CameraDebugMode) {
         case 1:
             if ((u16)D_800CDA7C_main[0] & 0x8000) {
                 spd = 8.0f;
@@ -2283,53 +2335,53 @@ void func_8010B064_slot_synch(void) {
                 v[4] += CRot.y;
                 v[5] += CRot.z;
                 v[6] += CZoom;
-                func_8010BD7C_slot_synch(v[0], v[1], v[2], v[3], v[4], v[5], v[6], 1);
+                slotSynch_CameraMoveTo(v[0], v[1], v[2], v[3], v[4], v[5], v[6], 1);
             }
             sprintf(D_800D5218_main, "CAMERA TEST_MODE");
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 80, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 80, D_800D5218_main);
             sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 88, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 88, D_800D5218_main);
             sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 96, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 96, D_800D5218_main);
             sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 104, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 104, D_800D5218_main);
             break;
         case 2:
             if ((D_800CDA7C_main[0] & 0x100) || (D_800CDA7C_main[0] & 1)) {
-                D_8010DA64_slot_synch++;
+                slotSynch_CameraDebugX++;
             }
             if (D_800CDA7C_main[0] & 0x202) {
-                D_8010DA64_slot_synch--;
+                slotSynch_CameraDebugX--;
             }
             if (D_800CDA7C_main[0] & 0x404) {
-                D_8010DA68_slot_synch++;
+                slotSynch_CameraDebugY++;
             }
             if (D_800CDA7C_main[0] & 0x808) {
-                D_8010DA68_slot_synch--;
+                slotSynch_CameraDebugY--;
             }
             fontcolor = 8;
             sprintf(D_800D5218_main, "CAMERA TEST_MODE ");
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 80, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 80, D_800D5218_main);
             sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 88, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 88, D_800D5218_main);
             sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 96, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 96, D_800D5218_main);
             sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(D_8010DA64_slot_synch + 20, D_8010DA68_slot_synch + 104, D_800D5218_main);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 104, D_800D5218_main);
             break;
         case 3:
-            D_8010DA60_slot_synch = 0;
+            slotSynch_CameraDebugMode = 0;
             break;
     }
     if (D_800D5558_main[0] & 0x10) {
-        if (D_8010DA60_slot_synch == 1) {
+        if (slotSynch_CameraDebugMode == 1) {
             osSyncPrintf("CAMERA TEST_MODE \n");
             osSyncPrintf(" CENTER X>%3.3f Y>%3.3f Z>%3.3f \n", Center.x, Center.y, Center.z);
             osSyncPrintf(" ROT    X>%3.3f Y>%3.3f Z>%3.3f \n", CRot.x, CRot.y, CRot.z);
             osSyncPrintf(" ZOOM   %3.3f \n\n", CZoom);
         }
-        if (D_8010DA60_slot_synch++ >= 4) {
-            D_8010DA60_slot_synch = 0;
+        if (slotSynch_CameraDebugMode++ >= 4) {
+            slotSynch_CameraDebugMode = 0;
         }
     }
 }
@@ -2341,29 +2393,30 @@ typedef struct SlotSynchCamKey {
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
 } SlotSynchCamKey; // sizeof 0x24
-extern SlotSynchCamKey D_8010DFA0_slot_synch[2];
-extern s32 D_8010DFE8_slot_synch;
-extern s32 D_8010DFEC_slot_synch;
-extern s32 D_8010DFF0_slot_synch;
-f32 func_8010C384_slot_synch(f32 arg0, f32 arg1, f32 arg2);
-void func_8010BF6C_slot_synch(s32 camIndex);
+extern SlotSynchCamKey slotSynch_CameraSaved[2];
+extern s32 slotSynch_CameraTimeLeft;
+extern s32 slotSynch_CameraTime;
+extern s32 slotSynch_CameraMoving;
+f32 slotSynch_Lerp(f32 arg0, f32 arg1, f32 arg2);
+void slotSynch_CameraApply(s32 camIndex);
 
-void func_8010B754_slot_synch(void) {
+// Move the camera toward its target.
+void slotSynch_CameraUpdate(void) {
     f32 t;
 
-    if (D_8010DFEC_slot_synch <= 0) {
-        func_8010BF6C_slot_synch(0);
-        D_8010DFF0_slot_synch = 0;
+    if (slotSynch_CameraTime <= 0) {
+        slotSynch_CameraApply(0);
+        slotSynch_CameraMoving = 0;
         return;
     }
-    if (D_8010DFE8_slot_synch == 0) {
-        Center.x = D_8010DFA0_slot_synch[0].center.x;
-        Center.y = D_8010DFA0_slot_synch[0].center.y;
-        Center.z = D_8010DFA0_slot_synch[0].center.z;
-        CRot.x = D_8010DFA0_slot_synch[0].rot.x;
-        CRot.y = D_8010DFA0_slot_synch[0].rot.y;
-        CRot.z = D_8010DFA0_slot_synch[0].rot.z;
-        CZoom = D_8010DFA0_slot_synch[0].zoom;
+    if (slotSynch_CameraTimeLeft == 0) {
+        Center.x = slotSynch_CameraSaved[0].center.x;
+        Center.y = slotSynch_CameraSaved[0].center.y;
+        Center.z = slotSynch_CameraSaved[0].center.z;
+        CRot.x = slotSynch_CameraSaved[0].rot.x;
+        CRot.y = slotSynch_CameraSaved[0].rot.y;
+        CRot.z = slotSynch_CameraSaved[0].rot.z;
+        CZoom = slotSynch_CameraSaved[0].zoom;
         if (CRot.x >= 360.0) {
             CRot.x -= 360.0;
         } else if (CRot.x < 0.0) {
@@ -2379,16 +2432,16 @@ void func_8010B754_slot_synch(void) {
         } else if (CRot.z < 0.0) {
             CRot.z += 360.0;
         }
-        D_8010DFEC_slot_synch = 0;
+        slotSynch_CameraTime = 0;
     } else {
-        t = (f32)D_8010DFE8_slot_synch / (f32)D_8010DFEC_slot_synch;
-        Center.x = func_8010C384_slot_synch(t, D_8010DFA0_slot_synch[0].center.x, D_8010DFA0_slot_synch[1].center.x);
-        Center.y = func_8010C384_slot_synch(t, D_8010DFA0_slot_synch[0].center.y, D_8010DFA0_slot_synch[1].center.y);
-        Center.z = func_8010C384_slot_synch(t, D_8010DFA0_slot_synch[0].center.z, D_8010DFA0_slot_synch[1].center.z);
-        CRot.x = func_8010C39C_slot_synch(t, D_8010DFA0_slot_synch[0].rot.x, D_8010DFA0_slot_synch[1].rot.x);
-        CRot.y = func_8010C39C_slot_synch(t, D_8010DFA0_slot_synch[0].rot.y, D_8010DFA0_slot_synch[1].rot.y);
-        CRot.z = func_8010C39C_slot_synch(t, D_8010DFA0_slot_synch[0].rot.z, D_8010DFA0_slot_synch[1].rot.z);
-        CZoom = func_8010C384_slot_synch(t, D_8010DFA0_slot_synch[0].zoom, D_8010DFA0_slot_synch[1].zoom);
+        t = (f32)slotSynch_CameraTimeLeft / (f32)slotSynch_CameraTime;
+        Center.x = slotSynch_Lerp(t, slotSynch_CameraSaved[0].center.x, slotSynch_CameraSaved[1].center.x);
+        Center.y = slotSynch_Lerp(t, slotSynch_CameraSaved[0].center.y, slotSynch_CameraSaved[1].center.y);
+        Center.z = slotSynch_Lerp(t, slotSynch_CameraSaved[0].center.z, slotSynch_CameraSaved[1].center.z);
+        CRot.x = slotSynch_AngleLerp(t, slotSynch_CameraSaved[0].rot.x, slotSynch_CameraSaved[1].rot.x);
+        CRot.y = slotSynch_AngleLerp(t, slotSynch_CameraSaved[0].rot.y, slotSynch_CameraSaved[1].rot.y);
+        CRot.z = slotSynch_AngleLerp(t, slotSynch_CameraSaved[0].rot.z, slotSynch_CameraSaved[1].rot.z);
+        CZoom = slotSynch_Lerp(t, slotSynch_CameraSaved[0].zoom, slotSynch_CameraSaved[1].zoom);
         if (CRot.x >= 360.0) {
             CRot.x -= 360.0;
         } else if (CRot.x < 0.0) {
@@ -2404,17 +2457,18 @@ void func_8010B754_slot_synch(void) {
         } else if (CRot.z < 0.0) {
             CRot.z += 360.0;
         }
-        if (D_8010DFE8_slot_synch > 0) {
-            D_8010DFE8_slot_synch--;
+        if (slotSynch_CameraTimeLeft > 0) {
+            slotSynch_CameraTimeLeft--;
         } else {
-            D_8010DFE8_slot_synch++;
+            slotSynch_CameraTimeLeft++;
         }
     }
-    D_8010DFF0_slot_synch = 1;
-    func_8010BF6C_slot_synch(0);
+    slotSynch_CameraMoving = 1;
+    slotSynch_CameraApply(0);
 }
 
-void func_8010BB90_slot_synch(s32 i) {
+// Save the current camera in a slot.
+void slotSynch_CameraSave(s32 i) {
     if (CRot.x >= 360.0) {
         CRot.x -= 360.0;
     } else if (CRot.x < 0.0) {
@@ -2430,60 +2484,62 @@ void func_8010BB90_slot_synch(s32 i) {
     } else if (CRot.z < 0.0) {
         CRot.z += 360.0;
     }
-    D_8010DFA0_slot_synch[i].center.x = Center.x;
-    D_8010DFA0_slot_synch[i].center.y = Center.y;
-    D_8010DFA0_slot_synch[i].center.z = Center.z;
-    D_8010DFA0_slot_synch[i].rot.x = CRot.x;
-    D_8010DFA0_slot_synch[i].rot.y = CRot.y;
-    D_8010DFA0_slot_synch[i].rot.z = CRot.z;
-    D_8010DFA0_slot_synch[i].zoom = CZoom;
-    D_8010DFA0_slot_synch[i].unk1C = D_8010DFA0_slot_synch[i].unk20 = 0.0f;
+    slotSynch_CameraSaved[i].center.x = Center.x;
+    slotSynch_CameraSaved[i].center.y = Center.y;
+    slotSynch_CameraSaved[i].center.z = Center.z;
+    slotSynch_CameraSaved[i].rot.x = CRot.x;
+    slotSynch_CameraSaved[i].rot.y = CRot.y;
+    slotSynch_CameraSaved[i].rot.z = CRot.z;
+    slotSynch_CameraSaved[i].zoom = CZoom;
+    slotSynch_CameraSaved[i].unk1C = slotSynch_CameraSaved[i].unk20 = 0.0f;
 }
 
-void func_8010BD7C_slot_synch(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, s32 time) {
+// Start moving the camera to a new view over a number of frames.
+void slotSynch_CameraMoveTo(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, s32 time) {
     if (time > 0) {
-        D_8010DFE8_slot_synch = time - 1;
-        D_8010DFEC_slot_synch = time;
+        slotSynch_CameraTimeLeft = time - 1;
+        slotSynch_CameraTime = time;
         if (x != 65535.0f) {
-            D_8010DFA0_slot_synch[0].center.x = x;
+            slotSynch_CameraSaved[0].center.x = x;
         } else {
-            D_8010DFA0_slot_synch[0].center.x = Center.x;
+            slotSynch_CameraSaved[0].center.x = Center.x;
         }
         if (y != 65535.0f) {
-            D_8010DFA0_slot_synch[0].center.y = y;
+            slotSynch_CameraSaved[0].center.y = y;
         } else {
-            D_8010DFA0_slot_synch[0].center.y = Center.y;
+            slotSynch_CameraSaved[0].center.y = Center.y;
         }
         if (z != 65535.0f) {
-            D_8010DFA0_slot_synch[0].center.z = z;
+            slotSynch_CameraSaved[0].center.z = z;
         } else {
-            D_8010DFA0_slot_synch[0].center.z = Center.z;
+            slotSynch_CameraSaved[0].center.z = Center.z;
         }
         if (rx != 65535.0f) {
-            D_8010DFA0_slot_synch[0].rot.x = rx;
+            slotSynch_CameraSaved[0].rot.x = rx;
         } else {
-            D_8010DFA0_slot_synch[0].rot.x = CRot.x;
+            slotSynch_CameraSaved[0].rot.x = CRot.x;
         }
         if (ry != 65535.0f) {
-            D_8010DFA0_slot_synch[0].rot.y = ry;
+            slotSynch_CameraSaved[0].rot.y = ry;
         } else {
-            D_8010DFA0_slot_synch[0].rot.y = CRot.y;
+            slotSynch_CameraSaved[0].rot.y = CRot.y;
         }
         if (rz != 65535.0f) {
-            D_8010DFA0_slot_synch[0].rot.z = rz;
+            slotSynch_CameraSaved[0].rot.z = rz;
         } else {
-            D_8010DFA0_slot_synch[0].rot.z = CRot.z;
+            slotSynch_CameraSaved[0].rot.z = CRot.z;
         }
         if (zoom != 65535.0f) {
-            D_8010DFA0_slot_synch[0].zoom = zoom;
+            slotSynch_CameraSaved[0].zoom = zoom;
         } else {
-            D_8010DFA0_slot_synch[0].zoom = CZoom;
+            slotSynch_CameraSaved[0].zoom = CZoom;
         }
-        func_8010BB90_slot_synch(1);
+        slotSynch_CameraSave(1);
     }
 }
 
-void func_8010BF6C_slot_synch(s32 camIndex) {
+// Set the camera from the center, angles and distance.
+void slotSynch_CameraApply(s32 camIndex) {
     HuCamera *camera = &gCameraList[camIndex];
     f32 rx = CRot.x;
     f32 ry = CRot.y;
@@ -2499,7 +2555,8 @@ void func_8010BF6C_slot_synch(s32 camIndex) {
     camera->up.z = cosdf(ry) * sindf(rx);
 }
 
-f32 func_8010C0C0_slot_synch(f32 a, f32 b) {
+// Signed difference of two angles in degrees.
+f32 slotSynch_AngleDiff(f32 a, f32 b) {
     f32 diff;
 
     if (a >= 360.0f) {
@@ -2523,7 +2580,8 @@ f32 func_8010C0C0_slot_synch(f32 a, f32 b) {
 
 f64 fmod(f64, f64);
 
-f32 func_8010C1C4_slot_synch(f32 a, f32 b, f32 step) {
+// Turn an angle toward another by at most a step.
+f32 slotSynch_AngleApproach(f32 a, f32 b, f32 step) {
     f32 d;
     f32 r;
     f64 t;
@@ -2562,22 +2620,26 @@ f32 func_8010C1C4_slot_synch(f32 a, f32 b, f32 step) {
     return r;
 }
 
-f32 func_8010C384_slot_synch(f32 arg0, f32 arg1, f32 arg2) {
+// Interpolate between two values.
+f32 slotSynch_Lerp(f32 arg0, f32 arg1, f32 arg2) {
     return arg1 + (arg0 * (arg2 - arg1));
 }
 
-f32 func_8010C39C_slot_synch(f32 a, f32 b, f32 c) {
-    return func_8010C1C4_slot_synch(c, b, __builtin_fabsf(func_8010C0C0_slot_synch(c, b) * a));
+// Interpolate between two angles.
+f32 slotSynch_AngleLerp(f32 a, f32 b, f32 c) {
+    return slotSynch_AngleApproach(c, b, __builtin_fabsf(slotSynch_AngleDiff(c, b) * a));
 }
 
-void func_8010C3FC_slot_synch(omObjData *arg0, u32 color) {
+// Store a 32 bit value in an object's work bytes.
+void slotSynch_PtrSet(omObjData *arg0, u32 color) {
     arg0->work[0] = color >> 24;
     arg0->work[1] = (color >> 16) & 0xFF;
     arg0->work[2] = (color >> 8) & 0xFF;
     arg0->work[3] = color & 0xFF;
 }
 
-u32 func_8010C428_slot_synch(omObjData *obj) {
+// Read the value stored by slotSynch_PtrSet.
+u32 slotSynch_PtrGet(omObjData *obj) {
     SlotSynchColor color;
 
     color.c.r = obj->work[0];
@@ -2587,7 +2649,8 @@ u32 func_8010C428_slot_synch(omObjData *obj) {
     return color.rgba;
 }
 
-s16 func_8010C47C_slot_synch(s32 id) {
+// Load a motion from the data. Returns its number, or -1.
+s16 slotSynch_MotionLoad(s32 id) {
     s16 result = Hu3DMotionCreate(DataRead(id), 0x18);
 
     if (result >= 0) {
@@ -2596,9 +2659,10 @@ s16 func_8010C47C_slot_synch(s32 id) {
     return -1;
 }
 
-s32 func_8010D3E0_slot_synch(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
 
-s32 func_8010C4C0_slot_synch(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
+// Make a model that shows a sprite animation.
+s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     HmfData *temp_s4;
     Gfx *temp_v0_0;
     Gfx *temp_v0_2;
@@ -2613,8 +2677,8 @@ s32 func_8010C4C0_slot_synch(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
     temp_s4->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    func_8010D3E0_slot_synch(arg0, temp_s4, 1.0f, 0, 0);
-    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(D_8010DB60_slot_synch));
+    slotSynch_SprModelGfxBuild(arg0, temp_s4, 1.0f, 0, 0);
+    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(slotSynch_SprGfxSetup));
     gDPPipeSync(temp_v0_2++);
     gDPSetCycleType(temp_v0_2++, G_CYC_1CYCLE);
     gDPPipeSync(temp_v0_2++);
@@ -2704,7 +2768,8 @@ s32 func_8010C4C0_slot_synch(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     return temp_v0;
 }
 
-s32 func_8010D0A8_slot_synch(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2) {
+// Make another sprite model that shares the first one's images.
+s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *src = model->hmf;
     HmfData *dst;
@@ -2734,101 +2799,103 @@ s32 func_8010D0A8_slot_synch(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg
     return id;
 }
 
-void func_8010D2AC_slot_synch(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+// Show one frame of a sprite model in a color.
+void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *temp_s3 = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *temp_v1 = temp_s3->unk3C;
-    Gfx *temp_s0 = temp_v1->unk00[D_800D2008_main + 1];
+    HmfModelData_Unk64_Unk3C_Struct *buf = temp_s3->unk3C;
+    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
 
-    temp_v1->unk00[0] = temp_s0;
-    gDPPipeSync(&temp_s0[0]);
-    gSPSegment(&temp_s0[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
-    gSPDisplayList(&temp_s0[2], osVirtualToPhysical(temp_s3->unk3C->unk10));
-    gDPSetPrimColor(&temp_s0[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
-    gDPPipeSync(&temp_s0[4]);
-    gSPDisplayList(&temp_s0[5], osVirtualToPhysical(temp_s3->unk3C->unk14));
-    gDPPipeSync(&temp_s0[6]);
-    gSPEndDisplayList(&temp_s0[7]);
+    buf->unk00[0] = gfx;
+    gDPPipeSync(&gfx[0]);
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
+    gSPDisplayList(&gfx[2], osVirtualToPhysical(temp_s3->unk3C->unk10));
+    gDPSetPrimColor(&gfx[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
+    gDPPipeSync(&gfx[4]);
+    gSPDisplayList(&gfx[5], osVirtualToPhysical(temp_s3->unk3C->unk14));
+    gDPPipeSync(&gfx[6]);
+    gSPEndDisplayList(&gfx[7]);
 }
 
-s32 func_8010D3E0_slot_synch(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
-    Vtx *temp_s7;
-    Vtx *var_s1;
-    Vtx_t *var_t0;
-    Vtx_t *var_a3;
-    s32 var_a2;
-    s32 temp_s4;
-    s32 temp_a1;
+// Build the vertices for a sprite model. Returns the number of strips the image needs.
+s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
+    Vtx *vtxStart;
+    Vtx *vtx;
+    Vtx_t *dst;
+    Vtx_t *src;
+    s32 tmemSize;
+    s32 width;
+    s32 height;
     s32 sp24;
-    s32 temp_f2;
-    s32 var_s0;
-    s32 var_s2;
+    s32 quadH;
+    s32 bytes;
+    s32 strips;
     s32 sp2C;
-    s32 temp_lo;
-    s32 temp_s3;
-    s32 var_s0_2;
-    s32 var_a2_2;
+    s32 stripH;
+    s32 vtxCount;
+    s32 i;
+    s32 j;
 
     if (arg0->unk1A >= 2) {
-        var_a2 = 0x800;
+        tmemSize = 0x800;
     } else {
-        var_a2 = 0x1000;
+        tmemSize = 0x1000;
     }
-    temp_s4 = arg0->unk00->unk04;
-    temp_a1 = arg0->unk00->unk06;
-    sp24 = temp_s4 * 100.0 * arg2 / 32.0;
-    temp_f2 = temp_a1 * 100.0 * arg2 / 32.0;
+    width = arg0->unk00->unk04;
+    height = arg0->unk00->unk06;
+    sp24 = width * 100.0 * arg2 / 32.0;
+    quadH = height * 100.0 * arg2 / 32.0;
     if ((arg0->unk18 & 0xFFF) == 4) {
-        var_s0 = ((temp_s4 + 1) & 0xFFFE) * temp_a1 * 4;
+        bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        var_s0 = temp_s4 * temp_a1 * arg0->unk18;
+        bytes = width * height * arg0->unk18;
     }
-    var_s0 = (var_s0 < 0) ? (var_s0 + 7) : var_s0;
-    var_s0 >>= 3;
-    var_s2 = var_s0 / var_a2;
-    if (var_s2 <= 0) {
-        var_s2 = 1;
+    bytes = (bytes < 0) ? (bytes + 7) : bytes;
+    bytes >>= 3;
+    strips = bytes / tmemSize;
+    if (strips <= 0) {
+        strips = 1;
     }
-    sp2C = temp_a1 / var_s2;
-    temp_lo = temp_f2 / var_s2;
-    temp_s3 = var_s2 * 4;
-    temp_s7 = var_s1 = HuMemAllocTag(temp_s3 * sizeof(Vtx), arg1->unk0E);
-    memset(temp_s7, 0, temp_s3 * sizeof(Vtx));
-    for (var_s0_2 = 0; var_s0_2 < var_s2; var_s0_2++, var_s1 += 4) {
-        var_s1[0].v.ob[0] = (s32)(sp24 * 0.5);
-        var_s1[0].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * var_s0_2);
-        var_s1[0].v.tc[0] = (temp_s4 - 1) * 64;
-        var_s1[0].v.tc[1] = 0;
-        var_s1[1].v.ob[0] = (s32)(sp24 * 0.5);
-        var_s1[1].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * (var_s0_2 + 1));
-        var_s1[1].v.tc[0] = (temp_s4 - 1) * 64;
-        var_s1[1].v.tc[1] = (sp2C - 1) * 64;
-        var_s1[2].v.ob[0] = (s32) - (sp24 * 0.5);
-        var_s1[2].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * var_s0_2);
-        var_s1[2].v.tc[0] = 0;
-        var_s1[2].v.tc[1] = 0;
-        var_s1[3].v.ob[0] = (s32) - (sp24 * 0.5);
-        var_s1[3].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * (var_s0_2 + 1));
-        var_s1[3].v.tc[0] = 0;
-        var_s1[3].v.tc[1] = (sp2C - 1) * 64;
-        for (var_a2_2 = 0; var_a2_2 < 4; var_a2_2++) {
-            var_s1[var_a2_2].v.ob[0] += arg3;
-            var_s1[var_a2_2].v.ob[1] += arg4;
-            var_s1[var_a2_2].v.ob[2] = 0;
-            var_s1[var_a2_2].v.flag = 0;
-            var_s1[var_a2_2].v.cn[3] = 0xFF;
-            var_s1[var_a2_2].v.cn[0] = var_s1[var_a2_2].v.cn[1] = var_s1[var_a2_2].v.cn[2] = 0;
+    sp2C = height / strips;
+    stripH = quadH / strips;
+    vtxCount = strips * 4;
+    vtxStart = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
+    memset(vtxStart, 0, vtxCount * sizeof(Vtx));
+    for (i = 0; i < strips; i++, vtx += 4) {
+        vtx[0].v.ob[0] = (s32)(sp24 * 0.5);
+        vtx[0].v.ob[1] = (s32)(quadH * 0.5 - stripH * i);
+        vtx[0].v.tc[0] = (width - 1) * 64;
+        vtx[0].v.tc[1] = 0;
+        vtx[1].v.ob[0] = (s32)(sp24 * 0.5);
+        vtx[1].v.ob[1] = (s32)(quadH * 0.5 - stripH * (i + 1));
+        vtx[1].v.tc[0] = (width - 1) * 64;
+        vtx[1].v.tc[1] = (sp2C - 1) * 64;
+        vtx[2].v.ob[0] = (s32) - (sp24 * 0.5);
+        vtx[2].v.ob[1] = (s32)(quadH * 0.5 - stripH * i);
+        vtx[2].v.tc[0] = 0;
+        vtx[2].v.tc[1] = 0;
+        vtx[3].v.ob[0] = (s32) - (sp24 * 0.5);
+        vtx[3].v.ob[1] = (s32)(quadH * 0.5 - stripH * (i + 1));
+        vtx[3].v.tc[0] = 0;
+        vtx[3].v.tc[1] = (sp2C - 1) * 64;
+        for (j = 0; j < 4; j++) {
+            vtx[j].v.ob[0] += arg3;
+            vtx[j].v.ob[1] += arg4;
+            vtx[j].v.ob[2] = 0;
+            vtx[j].v.flag = 0;
+            vtx[j].v.cn[3] = 0xFF;
+            vtx[j].v.cn[0] = vtx[j].v.cn[1] = vtx[j].v.cn[2] = 0;
         }
     }
-    var_s1 = temp_s7;
-    for (var_s0_2 = 0; var_s0_2 < D_800D1FF0_main; var_s0_2++) {
-        arg1->unk44[var_s0_2] = HuMemAllocTag(temp_s3 * sizeof(Vtx), arg1->unk0E);
-        var_t0 = &arg1->unk44[var_s0_2]->v;
-        var_a3 = &var_s1->v;
-        for (var_a2_2 = 0; var_a2_2 < temp_s3; var_a2_2++) {
-            *(var_t0++) = *(var_a3++);
+    vtx = vtxStart;
+    for (i = 0; i < D_800D1FF0_main; i++) {
+        arg1->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
+        dst = &arg1->unk44[i]->v;
+        src = &vtx->v;
+        for (j = 0; j < vtxCount; j++) {
+            *(dst++) = *(src++);
         }
     }
-    HuMemFree(temp_s7);
-    return var_s2;
+    HuMemFree(vtxStart);
+    return strips;
 }

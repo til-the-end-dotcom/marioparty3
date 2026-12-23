@@ -140,12 +140,6 @@ extern Gfx rockinRaceway_SprModelSetupDl[];
 extern s16 D_800CDD6A_main;
 extern HmfModel *HmfModelData;
 
-typedef struct RacewayPosView {
-    char pad[0x58];
-    f32 x;
-    f32 y;
-    f32 z;
-} RacewayPosView;
 void rockinRaceway_CameraPointAdd(Vec *, f32);
 
 extern s16 rockinRaceway_BoostFxPaused;
@@ -270,16 +264,6 @@ void rockinRaceway_RacerSpark(RacewaySpinState *state);
 
 s32 rockinRaceway_SparkStart(Vec *pos, Vec *vel, Vec *scale, f32 speed);
 
-typedef struct RacewayRankView {
-    /* 0x00 */ char unk00[0x1C];
-    /* 0x1C */ u16 rank;
-    /* 0x1E */ char unk1E[0x10];
-    /* 0x2E */ u16 lane;
-    /* 0x30 */ char unk30[0x1C];
-    /* 0x4C */ u16 segment;
-    /* 0x4E */ char unk4E[6];
-    /* 0x54 */ f32 noseLength;
-} RacewayRankView;
 u32 rockinRaceway_ObjGetData(omObjData *);
 extern omObjData *D_800EC598_minigame[];
 extern s32 rockinRaceway_FinishSegTbl[];
@@ -476,25 +460,6 @@ typedef struct RacewayCamParam {
     /* 0x14 */ f32 rotZ;
     /* 0x18 */ f32 zoom;
 } RacewayCamParam; // sizeof 0x1C
-typedef struct RacewayPlayerView {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 state;
-    /* 0x04 */ s16 sfxNoA;
-    /* 0x06 */ s16 sfxNoB;
-    /* 0x08 */ char unk08[2];
-    /* 0x0A */ u16 playerNo;
-    /* 0x0C */ u16 pad;
-    /* 0x0E */ u16 chr;
-    /* 0x10 */ char unk10[0xC];
-    /* 0x1C */ u16 rank;
-    /* 0x1E */ u16 button;
-    /* 0x20 */ char unk20[8];
-    /* 0x28 */ f32 stamina;
-    /* 0x2C */ char unk2C[0xC];
-    /* 0x38 */ f32 speed;
-    /* 0x3C */ char unk3C[0xC];
-    /* 0x48 */ f32 frontDist;
-} RacewayPlayerView;
 typedef struct RacewayMesWin {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
@@ -538,7 +503,7 @@ void rockinRaceway_ReplayAdjust(s32);
 void rockinRaceway_SfxQueueUpdate(void);
 f32 rockinRaceway_Lerp(f32, f32, f32);
 void rockinRaceway_ExitOverlay(void);
-#define RR_PLAYER(o) ((RacewayPlayerView *)rockinRaceway_ObjGetData(o))
+#define RR_PLAYER(o) ((RacewayRacer *)rockinRaceway_ObjGetData(o))
 #define RR_CAM(p, n) rockinRaceway_CameraMoveTo((p).x, (p).y, (p).z, (p).rotX, (p).rotY, (p).rotZ, (p).zoom, n)
 
 // The game's sequence: opening, race, finish, close-finish replay and results.
@@ -547,8 +512,8 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
     f32 t;
     omObjData *o1;
     omObjData *o2;
-    RacewayPlayerView *p1;
-    RacewayPlayerView *p2;
+    RacewayRacer *p1;
+    RacewayRacer *p2;
     s32 i;
     s16 mes;
 
@@ -797,7 +762,7 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                 case 2:
                     if (rockinRaceway_Winner != -1) {
                         p1 = RR_PLAYER(D_800EC598_minigame[rockinRaceway_Winner]);
-                        GMesCreate(0x16, p1->chr);
+                        GMesCreate(0x16, (u16)p1->chr);
                         if (rockinRaceway_NewRecord == 0) {
                             HuAudSeqPlay(0x65);
                             D_80111AD4_rockin_raceway = 0x8A;
@@ -996,7 +961,7 @@ void rockinRaceway_RacerCreate(omObjData *obj) {
 }
 
 void rockinRaceway_RacerMove(omObjData *);
-void rockinRaceway_CameraRacerAdd(RacewayPosView *, f32);
+void rockinRaceway_CameraRacerAdd(RacewayRacer *, f32);
 
 // Run one racer according to the game's state.
 void rockinRaceway_RacerUpdate(omObjData *obj) {
@@ -1063,7 +1028,7 @@ void rockinRaceway_RacerUpdate(omObjData *obj) {
             switch (racer->state) {
                 case 0:
                 case 2:
-                    rockinRaceway_RacerPaddle((RacewayPlayerView *)racer);
+                    rockinRaceway_RacerPaddle((RacewayRacer *)racer);
                     if (rockinRaceway_RaceOn == 0) {
                         racer->speed = 0.0f;
                         racer->bobAngle = 0.0f;
@@ -1075,7 +1040,7 @@ void rockinRaceway_RacerUpdate(omObjData *obj) {
                     rockinRaceway_RacerSpinOut((RacewaySpinState *)racer);
                     break;
             }
-            rockinRaceway_CameraRacerAdd((RacewayPosView *)racer, 0.03f);
+            rockinRaceway_CameraRacerAdd((RacewayRacer *)racer, 0.03f);
             rockinRaceway_RacerMove(obj);
             break;
         case 5:
@@ -1105,7 +1070,7 @@ void rockinRaceway_RacerUpdate(omObjData *obj) {
                     break;
             }
             if (rockinRaceway_State == 6 && racer->no == rockinRaceway_Winner) {
-                rockinRaceway_CameraRacerAdd((RacewayPosView *)racer, 0.1f);
+                rockinRaceway_CameraRacerAdd((RacewayRacer *)racer, 0.1f);
             }
             rockinRaceway_RacerMove(obj);
             break;
@@ -1190,7 +1155,7 @@ void rockinRaceway_CpuInput(omObjData *obj) {
 extern f32 rockinRaceway_AccelTbl[];
 
 // Speed up and use stamina on a correct press, which alternates A with B or Z.
-void rockinRaceway_RacerPaddle(RacewayPlayerView *player) {
+void rockinRaceway_RacerPaddle(RacewayRacer *player) {
     if (D_800D5558_main[player->pad] & player->button) {
         player->speed += rockinRaceway_AccelTbl[player->rank] * 0.1f;
         if (player->speed >= 1.0f) {
@@ -1394,11 +1359,11 @@ void rockinRaceway_RanksUpdate(s32 *order) {
 
 // The first-ranked racer past the finish line, or -1.
 s32 rockinRaceway_WinnerGet(void) {
-    RacewayRankView *racer;
+    RacewayRacer *racer;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        racer = (RacewayRankView *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
+        racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
         if (racer->segment < rockinRaceway_FinishSegTbl[racer->lane] - 1) {
             continue;
         }
@@ -1408,7 +1373,7 @@ s32 rockinRaceway_WinnerGet(void) {
     }
     if (i < 4) {
         for (i = 0; i < 4; i++) {
-            if (((RacewayRankView *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]))->rank == 0) {
+            if (((RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]))->rank == 0) {
                 return i;
             }
         }
@@ -2816,16 +2781,16 @@ void rockinRaceway_CameraPointAdd(Vec *pos, f32 w) {
 }
 
 // Add two points around a racer to the camera's view.
-void rockinRaceway_CameraRacerAdd(RacewayPosView *p, f32 weight) {
+void rockinRaceway_CameraRacerAdd(RacewayRacer *p, f32 weight) {
     Vec v;
 
-    v.x = p->x + 100.0;
-    v.y = p->y + 100.0;
-    v.z = p->z;
+    v.x = p->pos.x + 100.0;
+    v.y = p->pos.y + 100.0;
+    v.z = p->pos.z;
     rockinRaceway_CameraPointAdd(&v, weight);
-    v.x = p->x - 100.0;
-    v.y = p->y - 100.0;
-    v.z = p->z;
+    v.x = p->pos.x - 100.0;
+    v.y = p->pos.y - 100.0;
+    v.z = p->pos.z;
     rockinRaceway_CameraPointAdd(&v, weight);
 }
 

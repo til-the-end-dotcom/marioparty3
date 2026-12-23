@@ -67,7 +67,7 @@ typedef struct StormChasersPlayer {
     /* 0x04 */ s32 isCpu;
     /* 0x08 */ s32 arrived;
     /* 0x0C */ s32 startNo;
-    /* 0x10 */ char unk_10[4];
+    /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 rain;
     /* 0x18 */ s32 pose;
     /* 0x1C */ s32 place;
@@ -107,7 +107,8 @@ extern StormChasersPlant stormChasers_Plants[4];
 
 typedef struct StormChasersPuff {
     /* 0x00 */ s32 state;
-    /* 0x04 */ char unk_04[0x8];
+    /* 0x04 */ s32 alpha;
+    /* 0x08 */ omObjData *obj;
 } StormChasersPuff; // sizeof 0xC
 
 extern StormChasersPuff stormChasers_Puffs[4];
@@ -152,69 +153,21 @@ void stormChasers_ResultSet(void);
 
 void stormChasers_MoleAct(omObjData *);
 
-typedef struct StormChasersThrowView {
-    s32 state;
-    char pad4[8];
-    f32 speed;
-    f32 accel;
-    char pad14[4];
-    f32 x;
-    f32 z;
-    char pad20[8];
-} StormChasersThrowView;
-typedef struct StormChasersThrowerView {
-    s32 state;
-    char pad4[8];
-    s32 startNo;
-    char pad10[0x34];
-    omObjData *obj;
-    char pad48[0x10];
-} StormChasersThrowerView;
 extern f32 stormChasers_PlantRotTbl[][5];
 
 extern s32 D_800A178C_main[][6];
 void CharVoicePlay(s32);
-typedef struct StormChasersPoseView {
-    char pad0[0x18];
-    s32 pose;
-    char pad1C[0x3C];
-} StormChasersPoseView;
 typedef struct StormChasersYawView {
     char pad0[0x3C];
     s32 yaw;
 } StormChasersYawView;
 
-typedef struct StormChasersGrowView {
-    s32 state;
-    s32 wait;
-    s32 done;
-    char padC[0x14];
-    s16 sfxNo;
-    char pad22[6];
-} StormChasersGrowView;
-typedef struct StormChasersPlaceView {
-    char pad0[0x1C];
-    s32 place;
-    char pad20[0x38];
-} StormChasersPlaceView;
 extern s32 stormChasers_HasWinner;
 
 typedef struct StormChasersTurnView {
     char pad0[0x3C];
     f32 yaw;
 } StormChasersTurnView;
-typedef struct StormChasersStartView {
-    char pad0[0xC];
-    s32 startNo;
-    char pad10[0x48];
-} StormChasersStartView;
-
-typedef struct StormChasersHoldView {
-    s32 state;
-    s32 active;
-    char pad8[0x1C];
-    omObjData *obj;
-} StormChasersHoldView;
 void stormChasers_PuffStart(omObjData *);
 extern const char stormChasers_ItemHookName[];
 void Hu3DModelHookSet(s16, s16, char *);
@@ -235,17 +188,6 @@ void stormChasers_PlayerCreate(omObjData *obj);
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
 
-typedef struct StormChasersPlayerView {
-    s32 state;
-    char pad4[0x40];
-    omObjData *obj;
-    char pad48[0x10];
-} StormChasersPlayerView;
-typedef struct StormChasersPuffView {
-    s32 state;
-    s32 alpha;
-    omObjData *obj;
-} StormChasersPuffView;
 void stormChasers_PuffUpdate(omObjData *obj);
 extern s32 stormChasers_PuffSfxNo;
 
@@ -562,7 +504,7 @@ void stormChasers_BackdropAdd(void) {
 
 // Start a puff in front of a player.
 void stormChasers_PuffStart(omObjData *obj) {
-    StormChasersPuffView *slot = (StormChasersPuffView *)&stormChasers_Puffs[obj->work[0]];
+    StormChasersPuff *slot = &stormChasers_Puffs[obj->work[0]];
 
     slot->state = 1;
     slot->obj->trans.x = obj->trans.x;
@@ -575,7 +517,7 @@ void stormChasers_PuffStart(omObjData *obj) {
 
 // Grow and fade a puff.
 void stormChasers_PuffUpdate(omObjData *obj) {
-    StormChasersPuffView *slot = (StormChasersPuffView *)&stormChasers_Puffs[obj->work[0]];
+    StormChasersPuff *slot = &stormChasers_Puffs[obj->work[0]];
 
     if (slot->state == -1) {
         return;
@@ -606,21 +548,21 @@ void stormChasers_PuffUpdate(omObjData *obj) {
 
 // Create one player's puff, hidden.
 void stormChasers_PuffCreate(omObjData *obj) {
-    StormChasersPlayerView *src;
-    StormChasersPuffView *slot;
+    StormChasersPlayer *src;
+    StormChasersPuff *slot;
 
     obj->model[0] = ModelRead3(0x50000D, 0x289);
     Hu3DModelColorChangeInit(obj->model[0]);
     Hu3DModelTPLvlSet(obj->model[0], 0xFF);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
-    src = (StormChasersPlayerView *)&stormChasers_Players[obj->work[0]];
+    src = &stormChasers_Players[obj->work[0]];
     obj->trans.x = src->obj->trans.x;
     obj->trans.y = 100.0f;
     obj->trans.z = src->obj->trans.z + 80.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     Hu3DModelCameraSet(obj->model[0], 1);
     obj->func = stormChasers_PuffUpdate;
-    slot = (StormChasersPuffView *)&stormChasers_Puffs[obj->work[0]];
+    slot = &stormChasers_Puffs[obj->work[0]];
     slot->state = 0;
     slot->alpha = 0xFF;
     slot->obj = obj;
@@ -1025,17 +967,17 @@ void stormChasers_MolesAdd(void) {
 // Start a Piranha Plant's jump from the player to its spot.
 void stormChasers_PlantThrowStart(omObjData *obj) {
     s32 index = obj->work[0];
-    StormChasersThrowView *plant = (StormChasersThrowView *)&stormChasers_Plants[index];
-    StormChasersThrowerView *player = (StormChasersThrowerView *)&stormChasers_Players[index];
+    StormChasersPlant *plant = &stormChasers_Plants[index];
+    StormChasersPlayer *player = &stormChasers_Players[index];
 
     obj->trans.x = player->obj->trans.x;
     obj->trans.y = 100.0f;
     obj->trans.z = player->obj->trans.z + 50.0f;
     obj->rot.y = stormChasers_PlantRotTbl[player->startNo][0];
-    plant->speed = 14.0f;
-    plant->accel = 2.0f;
-    plant->x = obj->trans.x;
-    plant->z = obj->trans.z;
+    plant->velY = 14.0f;
+    plant->gravity = 2.0f;
+    plant->startX = obj->trans.x;
+    plant->startZ = obj->trans.z;
     plant->state = 2;
 }
 
@@ -1064,8 +1006,8 @@ void stormChasers_PlantFly(omObjData *obj) {
 // Start a landed plant growing.
 void stormChasers_PlantGrowStart(omObjData *obj) {
     s32 index = obj->work[0];
-    StormChasersGrowView *slot = (StormChasersGrowView *)&stormChasers_Plants[index];
-    StormChasersPlaceView *player = (StormChasersPlaceView *)&stormChasers_Players[index];
+    StormChasersPlant *slot = &stormChasers_Plants[index];
+    StormChasersPlayer *player = &stormChasers_Players[index];
 
     if (stormChasers_HasWinner == 1 && player->place == 0 && slot->sfxNo == -1) {
         slot->sfxNo = HuAudFXPlay(0x484);
@@ -1121,7 +1063,7 @@ void stormChasers_PlantGrow(omObjData *);
 
 // Carry, throw and grow a plant, and take in rain during play.
 void stormChasers_PlantUpdate(omObjData *obj) {
-    StormChasersGrowView *slot = (StormChasersGrowView *)&stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *slot = &stormChasers_Plants[obj->work[0]];
     StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
     Vec dist;
     f32 x;
@@ -1255,27 +1197,27 @@ void stormChasers_PlantsAdd(void) {
 
 // Put a plant back in the player's hands.
 void stormChasers_PlantHold(omObjData *obj) {
-    StormChasersHoldView *link = (StormChasersHoldView *)&stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *link = &stormChasers_Plants[obj->work[0]];
 
     if (link->state != -1) {
         Hu3DModelAttrChange(link->obj->model[0], 0x4000, 0x4000);
         Hu3DModelHookSet(link->obj->model[0], obj->model[0], stormChasers_ItemHookName);
         Hu3DMotionOverlaySet(obj->model[0], obj->motion[22], 1);
         obj->work[1] = 1;
-        link->active = 1;
+        link->wait = 1;
     }
 }
 
 // Attach a new plant to the player's hands.
 void stormChasers_PlantAttach(omObjData *obj) {
     StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
-    StormChasersHoldView *link = (StormChasersHoldView *)&stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *link = &stormChasers_Plants[obj->work[0]];
 
     Hu3DModelAttrChange(obj->model[0], 0x4000, 0x4000);
     Hu3DModelHookSet(obj->model[0], player->obj->model[0], stormChasers_ItemHookName);
     Hu3DMotionOverlaySet(player->obj->model[0], player->obj->motion[22], 1);
     player->obj->work[1] = 1;
-    link->active = 1;
+    link->wait = 1;
 }
 
 #define SC_RAND3() ((u8)(rand8() % 3))
@@ -1453,14 +1395,14 @@ void stormChasers_PlayerWalkToSpot(omObjData *obj) {
 // Let go of the plant and turn.
 void stormChasers_PlayerThrowPlant(omObjData *obj) {
     s32 idx = obj->work[0];
-    StormChasersStartView *player = (StormChasersStartView *)&stormChasers_Players[idx];
+    StormChasersPlayer *player = &stormChasers_Players[idx];
     StormChasersTurnView *data = obj->data;
-    StormChasersHoldView *link = (StormChasersHoldView *)&stormChasers_Plants[idx];
+    StormChasersPlant *link = &stormChasers_Plants[idx];
 
-    if (link->active != 0) {
+    if (link->wait != 0) {
         HmfModelData[obj->model[0]].unk06 = 0xFF;
         Hu3DModelAttrChange(link->obj->model[0], 0x4000, 0);
-        link->active = 0;
+        link->wait = 0;
         stormChasers_PuffStart(obj);
     }
     data->yaw = stormChasers_StartRotTbl[player->startNo][0];
@@ -1468,7 +1410,7 @@ void stormChasers_PlayerThrowPlant(omObjData *obj) {
 
 // Turn a player step by step until facing the front.
 void stormChasers_PlayerTurn(omObjData *obj) {
-    StormChasersStartView *player = (StormChasersStartView *)&stormChasers_Players[obj->work[0]];
+    StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
     StormChasersTurnView *data = obj->data;
     f32 yaw;
 
@@ -1488,7 +1430,7 @@ void stormChasers_PlayerTurn(omObjData *obj) {
 // Play the winning or losing pose.
 void stormChasers_PlayerResultPose(omObjData *obj) {
     s32 index = obj->work[0];
-    StormChasersPoseView *slot = (StormChasersPoseView *)&stormChasers_Players[index];
+    StormChasersPlayer *slot = &stormChasers_Players[index];
     StormChasersYawView *data = obj->data;
     s32 voice = D_800A178C_main[GwPlayer[index].chr][0];
 
@@ -1582,26 +1524,6 @@ typedef struct StormChasersSetupData {
     /* 0x44 */ char unk44[0xA8];
     /* 0xEC */ s32 unkEC;
 } StormChasersSetupData;
-typedef struct StormChasersSetupView {
-    /* 0x00 */ s32 state;
-    /* 0x04 */ s32 isCpu;
-    /* 0x08 */ s32 arrived;
-    /* 0x0C */ s32 startNo;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 rain;
-    /* 0x18 */ s32 pose;
-    /* 0x1C */ s32 place;
-    /* 0x20 */ s32 knockState;
-    /* 0x24 */ char knockY[0x18];
-    /* 0x3C */ s32 knockMotion;
-    /* 0x40 */ s32 cpuWait;
-    /* 0x44 */ omObjData *obj;
-    /* 0x48 */ f32 cpuRange;
-    /* 0x4C */ s32 cpuDelay;
-    /* 0x50 */ s32 cpuTimer;
-    /* 0x54 */ s16 cpuStickX;
-    /* 0x56 */ s16 cpuStickY;
-} StormChasersSetupView;
 typedef struct StormChasersStart {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 z;
@@ -1621,7 +1543,7 @@ void stormChasers_PlayerCreate(omObjData *obj) {
     s32 k1;
     s32 k2;
     StormChasersSetupData *data;
-    StormChasersSetupView *s;
+    StormChasersPlayer *s;
 
     k1 = 0x2B9;
     k2 = 0xC9;
@@ -1676,7 +1598,7 @@ void stormChasers_PlayerCreate(omObjData *obj) {
     stormChasers_ComPadClear(obj->work[0]);
     data->unk40 = 0;
     obj->func = stormChasers_PlayerUpdate;
-    s = (StormChasersSetupView *)&stormChasers_Players[obj->work[0]];
+    s = &stormChasers_Players[obj->work[0]];
     s->state = 0;
     s->isCpu = GwPlayer[obj->work[0]].stat & 1;
     s->rain = 0;

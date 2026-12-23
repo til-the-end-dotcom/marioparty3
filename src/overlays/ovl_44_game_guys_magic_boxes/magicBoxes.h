@@ -11,6 +11,7 @@
 // 14 next round, 15 result, 16 leave.
 // Index 0 of ChrPos is Toad and 1 is Baby Bowser; the side is -150 or 150 in x. Choice 0 is left.
 // The spotlight code in the second file is the same as in Game Guy's Roulette.
+// The sprite names LightA, LightB, Corner and Stage are guesses; the pictures were not seen.
 //
 // Some data that is only written, or that no code here names, keeps its old name:
 // D_8010C1FB, D_8010C5D4, D_8010C7FE, D_8010C81E and D_8010C9CC.

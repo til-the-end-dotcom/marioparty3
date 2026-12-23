@@ -212,6 +212,7 @@ void cheepCheepChase_ObstacleRowPlace(omObjData *, s16);
 extern s16 D_800CDA7C_main[];
 extern u16 D_800D5558_main[];
 
+// No code here writes this; how it gets its value is unknown.
 extern u8 cheepCheepChase_ControlType;
 extern s16 cheepCheepChase_SurprisedNum;
 extern s16 cheepCheepChase_StartState;

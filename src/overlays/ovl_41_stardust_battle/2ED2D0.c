@@ -273,16 +273,6 @@ typedef struct StardustBossMoveView {
     /* 0x38 */ s16 unk_38;
 } StardustBossMoveView;
 
-typedef struct StardustBossBurstView {
-    /* 0x00 */ s16 timer;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 state;
-    /* 0x06 */ char unk_06[0x12];
-    /* 0x18 */ s32 spinSpeed;
-    /* 0x1C */ char unk_1C[0x30];
-    /* 0x4C */ Vec burstPos;
-} StardustBossBurstView;
-
 s16 Hu3DObjIndexGet(HmfData *, char *);
 void stardustBattle_MirrorStageUpdate(omObjData *obj);
 
@@ -330,18 +320,6 @@ extern s32 stardustBattle_CamMoveTimer;
 extern s32 stardustBattle_CamMoveFrames;
 extern s32 stardustBattle_CamMoving;
 extern s32 stardustBattle_CamEaseType;
-
-typedef struct StardustBossFlyView {
-    /* 0x00 */ s16 timer;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 state;
-    /* 0x06 */ char unk_06[0x1E];
-    /* 0x24 */ s16 riseTimer;
-    /* 0x26 */ s16 flyTime;
-    /* 0x28 */ char unk_28[0xC];
-    /* 0x34 */ Vec target;
-    /* 0x40 */ Vec flyStart;
-} StardustBossFlyView;
 
 
 typedef struct StardustMirrorCharaView {
@@ -2810,13 +2788,13 @@ void stardustBattle_BossStopStart(void) {
 
 // Fly the boss in front of the camera.
 void stardustBattle_BossFlyStart(void) {
-    StardustBossFlyView *work;
+    StardustBossWork *work;
     f32 dx;
     f32 dy;
     f32 dz;
 
     if (stardustBattle_BossObj != NULL) {
-        work = (StardustBossFlyView *)stardustBattle_ObjGetData(stardustBattle_BossObj);
+        work = (StardustBossWork *)stardustBattle_ObjGetData(stardustBattle_BossObj);
         work->flyStart.x = stardustBattle_BossObj->trans.x;
         work->flyStart.y = stardustBattle_BossObj->trans.y;
         work->flyStart.z = stardustBattle_BossObj->trans.z;
@@ -2909,10 +2887,10 @@ f32 stardustBattle_BossMotionTimeGet(void) {
 
 // Have the boss nod.
 void stardustBattle_BossNodStart(void) {
-    StardustBossBurstView *work;
+    StardustBossWork *work;
 
     if (stardustBattle_BossObj != NULL) {
-        work = (StardustBossBurstView *)stardustBattle_ObjGetData(stardustBattle_BossObj);
+        work = (StardustBossWork *)stardustBattle_ObjGetData(stardustBattle_BossObj);
         work->timer = 0;
         work->state = 15;
         stardustBattle_BossMotionPlay(1, 0, 0, 2);
@@ -2921,10 +2899,10 @@ void stardustBattle_BossNodStart(void) {
 
 // Start the boss's burst after a win.
 void stardustBattle_BossBurstStart(void) {
-    StardustBossBurstView *work;
+    StardustBossWork *work;
 
     if (stardustBattle_BossObj != NULL) {
-        work = (StardustBossBurstView *)stardustBattle_ObjGetData(stardustBattle_BossObj);
+        work = (StardustBossWork *)stardustBattle_ObjGetData(stardustBattle_BossObj);
         work->spinSpeed = 0;
         work->timer = 0;
         work->state = 0x11;
@@ -2940,7 +2918,7 @@ s16 stardustBattle_BossStateGet(void) {
     s32 ret = 0;
 
     if (stardustBattle_BossObj != NULL) {
-        ret = ((StardustBossBurstView *)stardustBattle_ObjGetData(stardustBattle_BossObj))->state;
+        ret = ((StardustBossWork *)stardustBattle_ObjGetData(stardustBattle_BossObj))->state;
     }
     return ret;
 }

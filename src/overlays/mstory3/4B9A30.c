@@ -2379,7 +2379,8 @@ void mstory3_StampFollowWaluigi(void) {
 void mstory3_BurstIdleWaluigi(void) {
 }
 
-// Create the burst and sparkle models and run their steps.
+// Create the "burst" (model 0x1D0030, a flat picture that grows from nothing; what it shows is
+// unknown) and the sparkle models, and run their steps.
 void mstory3_BurstProcWaluigi(void) {
     omObjData *obj;
 

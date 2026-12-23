@@ -1,7 +1,8 @@
 #include "common.h"
+#include "puddle_paddle.h"
 
-void func_8010BC14_puddle_paddle(s8 groupId);
-void func_80110714_puddle_paddle(s32);
+void puddlePaddle_UpdateFuncGroup(s8 groupId);
+void puddlePaddle_SyncWithModel(s32);
 extern u8 D_800D2008_main;
 typedef struct {
     u8 r;
@@ -12,11 +13,11 @@ typedef struct {
 typedef struct PuddlePaddleSprite {
     /* 0x00 */ s8 active;
     /* 0x01 */ u8 sprite;
-    /* 0x02 */ u8 unk02;
-    /* 0x04 */ u16 unk04;
+    /* 0x02 */ u8 sprFile;
+    /* 0x04 */ u16 frameCount;
     /* 0x06 */ s16 unk06;
 } PuddlePaddleSprite; // sizeof 0x8
-extern PuddlePaddleSprite *D_80111664_puddle_paddle;
+extern PuddlePaddleSprite *puddlePaddle_Sprites;
 typedef struct PuddleSortNode {
     /* 0x00 */ u32 key;
     /* 0x04 */ s16 next;
@@ -32,8 +33,8 @@ typedef struct PuddlePaddleBuf {
     /* 0x10 */ u8 dirty;
     /* 0x11 */ char unk_11[3];
 } PuddlePaddleBuf; // sizeof 0x14
-extern PuddlePaddleBuf *D_8011166C_puddle_paddle;
-typedef struct PuddleEntry24 {
+extern PuddlePaddleBuf *puddlePaddle_FuncGroups;
+typedef struct PuddlePaddleBill {
     /* 0x00 */ s8 active;
     /* 0x01 */ char unk01[3];
     /* 0x04 */ s32 flags;
@@ -49,32 +50,32 @@ typedef struct PuddleEntry24 {
     /* 0x18 */ f32 *px;
     /* 0x1C */ f32 *py;
     /* 0x20 */ f32 *pz;
-} PuddleEntry24;
-extern PuddleEntry24 *D_80111668_puddle_paddle;
-void func_8010C16C_puddle_paddle(void);
-void func_8010C664_puddle_paddle(void);
-void func_8010CCF0_puddle_paddle(void);
-void func_80110D3C_puddle_paddle(HuMtx4F);
+} PuddlePaddleBill;
+extern PuddlePaddleBill *puddlePaddle_BillModels;
+void puddlePaddle_UpdateSprites(void);
+void puddlePaddle_UpdateAnimModels(void);
+void puddlePaddle_UpdateBillModels(void);
+void puddlePaddle_MakeIdentityMtx(HuMtx4F);
 typedef struct PuddlePaddleF410Arg {
     /* 0x00 */ char unk00[5];
     /* 0x05 */ s8 index;
 } PuddlePaddleF410Arg;
-void func_8010BAA8_puddle_paddle(s8 id, void *entry);
-typedef struct PuddleModelEntry {
+void puddlePaddle_ResetFunc(s8 id, void *entry);
+typedef struct PuddlePaddleAnimModel {
     /* 0x00 */ s8 active;
     /* 0x01 */ char unk01[3];
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s8 unk08;
+    /* 0x04 */ s32 flags;
+    /* 0x08 */ s8 playState;
     /* 0x09 */ char unk09;
     /* 0x0A */ s16 id;
     /* 0x0C */ s16 model;
     /* 0x0E */ char unk0E[2];
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 speed;
+    /* 0x10 */ f32 animSpeed;
+    /* 0x14 */ f32 delayTimer;
+    /* 0x18 */ f32 startDelay;
     /* 0x1C */ Vec rot;
-} PuddleModelEntry; // sizeof 0x28
-extern PuddleModelEntry *D_80111660_puddle_paddle;
+} PuddlePaddleAnimModel; // sizeof 0x28
+extern PuddlePaddleAnimModel *puddlePaddle_AnimModels;
 typedef struct PuddleTrail {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ s16 *buf;
@@ -85,41 +86,42 @@ typedef struct PuddleTrail {
     /* 0x24 */ f32 unk24;
     /* 0x28 */ s16 unk28;
 } PuddleTrail;
-s16 func_8010EFEC_puddle_paddle(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
-extern Gfx D_80111330_puddle_paddle[];
+s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+extern Gfx puddlePaddle_BillModelInitGfx[];
 extern s16 D_800CDD6A_main;
 extern u8 D_800D1FF0_main;
 extern HmfModel *HmfModelData;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 extern u8 D_800D1FF0_main;
 extern void *HuMemAllocTag(s32 size, s16 tag);
-void func_8010B820_puddle_paddle(void);
-void *func_8010B8B4_puddle_paddle(omObjData *obj, s8 id, s16 arg2, s16 arg3);
-s16 func_8010BA04_puddle_paddle(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
-s16 func_8010BEE8_puddle_paddle(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr);
-void func_8010C088_puddle_paddle(s16 id, s32 x, s32 y);
-s16 func_8010C214_puddle_paddle(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5);
-s16 func_8010C804_puddle_paddle(s32 dir, s32 file, s16 delay, s16 id, s32 flags);
-void *func_8010B8B4_puddle_paddle(omObjData *obj, s8 id, s16 arg2, s16 arg3);
-s16 func_8010BA04_puddle_paddle(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
-s16 func_8010BA04_puddle_paddle(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
-void func_80110BBC_puddle_paddle(f32 *a, f32 *b);
-s16 func_8010C42C_puddle_paddle(s16 id);
-s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 scale, f32 speed);
+void puddlePaddle_CreateSystem(void);
+void *puddlePaddle_InitFuncGroup(omObjData *obj, s8 id, s16 arg2, s16 arg3);
+s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr);
+void puddlePaddle_SetSpriteDispOn(s16 id, s32 x, s32 y);
+s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5);
+s16 puddlePaddle_SetBillModel(s32 dir, s32 file, s16 delay, s16 id, s32 flags);
+void *puddlePaddle_InitFuncGroup(omObjData *obj, s8 id, s16 arg2, s16 arg3);
+s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+void puddlePaddle_AlignAngles(f32 *a, f32 *b);
+s16 puddlePaddle_FindAnimModel(s16 id);
+s32 puddlePaddle_SetAnimModelDispOn(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 scale, f32 speed);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
-s16 func_8010C98C_puddle_paddle(s16 id);
-void func_8010CA30_puddle_paddle(s16 index, f32 x, f32 y, f32 z);
-s16 func_8010C42C_puddle_paddle(s16);
-s32 func_8010C4D0_puddle_paddle(s16, f32, f32, f32, f32, f32, f32, f32, f32);
+s16 puddlePaddle_FindBillModel(s16 id);
+void puddlePaddle_SetBillModelDispOn(s16 index, f32 x, f32 y, f32 z);
+s16 puddlePaddle_FindAnimModel(s16);
+s32 puddlePaddle_SetAnimModelDispOn(s16, f32, f32, f32, f32, f32, f32, f32, f32);
 
-void func_8010B820_puddle_paddle(void) {
-    D_80111664_puddle_paddle = HuMemAllocTag(20 * sizeof(PuddlePaddleSprite), 0x7918);
-    memset(D_80111664_puddle_paddle, 0, 20 * sizeof(PuddlePaddleSprite));
-    D_80111660_puddle_paddle = HuMemAllocTag(0x280, 0x7918);
-    memset(D_80111660_puddle_paddle, 0, 0x280);
-    D_80111668_puddle_paddle = HuMemAllocTag(0x240, 0x7918);
-    memset(D_80111668_puddle_paddle, 0, 0x240);
-    D_8011166C_puddle_paddle = HuMemAllocTag(0xA0, 0x7918);
+// Allocate the sprite, model and function tables.
+void puddlePaddle_CreateSystem(void) {
+    puddlePaddle_Sprites = HuMemAllocTag(20 * sizeof(PuddlePaddleSprite), 0x7918);
+    memset(puddlePaddle_Sprites, 0, 20 * sizeof(PuddlePaddleSprite));
+    puddlePaddle_AnimModels = HuMemAllocTag(0x280, 0x7918);
+    memset(puddlePaddle_AnimModels, 0, 0x280);
+    puddlePaddle_BillModels = HuMemAllocTag(0x240, 0x7918);
+    memset(puddlePaddle_BillModels, 0, 0x240);
+    puddlePaddle_FuncGroups = HuMemAllocTag(0xA0, 0x7918);
 }
 
 typedef struct {
@@ -156,13 +158,14 @@ typedef struct {
     /* 0x10 */ s8 sort;
 } FuncGroup; // Size 0x14
 
-void *func_8010B8B4_puddle_paddle(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs) {
+// Set up an empty function group.
+void *puddlePaddle_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs) {
     FuncGroup *group;
 
     if (groupId >= 8) {
         return NULL;
     }
-    group = (FuncGroup *)&D_8011166C_puddle_paddle[groupId];
+    group = (FuncGroup *)&puddlePaddle_FuncGroups[groupId];
     if (maxFuncs != 0) {
         group->funcCtx = HuMemAllocTag(maxFuncs * sizeof(FuncContext), 31000);
         memset(group->funcCtx, 0, maxFuncs * sizeof(FuncContext));
@@ -184,17 +187,18 @@ typedef struct PuddleBufEntry {
     /* 0x00 */ s8 active;
     /* 0x01 */ char unk01;
     /* 0x02 */ s16 index;
-    /* 0x04 */ s8 unk04;
-    /* 0x05 */ s8 unk05;
+    /* 0x04 */ s8 state;
+    /* 0x05 */ s8 tag;
     /* 0x06 */ char unk06[2];
-    /* 0x08 */ s32 unk08;
+    /* 0x08 */ s32 prio;
     /* 0x0C */ char unk0C[0x30];
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
+    /* 0x3C */ s32 data;
+    /* 0x40 */ s32 func;
 } PuddleBufEntry; // sizeof 0x44
 
-s16 func_8010BA04_puddle_paddle(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4) {
-    PuddlePaddleBuf *entry = &D_8011166C_puddle_paddle[id];
+// Add a function to a group.
+s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4) {
+    PuddlePaddleBuf *entry = &puddlePaddle_FuncGroups[id];
     PuddleBufEntry *buf = entry->buf;
     s16 count = entry->count;
     s16 i;
@@ -202,12 +206,12 @@ s16 func_8010BA04_puddle_paddle(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4) {
     for (i = 0; i < count; i++, buf++) {
         if (buf->active == 0) {
             buf->active = 1;
-            buf->unk08 = arg1;
+            buf->prio = arg1;
             buf->index = i;
-            buf->unk05 = arg4;
-            buf->unk04 = 0;
-            buf->unk3C = arg2;
-            buf->unk40 = arg3;
+            buf->tag = arg4;
+            buf->state = 0;
+            buf->data = arg2;
+            buf->func = arg3;
             break;
         }
     }
@@ -215,37 +219,41 @@ s16 func_8010BA04_puddle_paddle(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4) {
     return i;
 }
 
-void func_8010BAA8_puddle_paddle(s8 id, void *entry) {
+// Remove one function.
+void puddlePaddle_ResetFunc(s8 id, void *entry) {
     memset(entry, 0, sizeof(PuddleBufEntry));
-    D_8011166C_puddle_paddle[id].dirty = 1;
+    puddlePaddle_FuncGroups[id].dirty = 1;
 }
 
-void func_8010BB00_puddle_paddle(s8 id, s8 type) {
-    PuddlePaddleBuf *entry = &D_8011166C_puddle_paddle[id];
+// Remove every function with a given tag.
+void puddlePaddle_ResetFuncTag(s8 id, s8 type) {
+    PuddlePaddleBuf *entry = &puddlePaddle_FuncGroups[id];
     PuddleBufEntry *buf = entry->buf;
     s16 i;
 
     for (i = 0; i < entry->count; i++, buf++) {
-        if (buf->unk05 == type) {
-            func_8010BAA8_puddle_paddle(id, buf);
+        if (buf->tag == type) {
+            puddlePaddle_ResetFunc(id, buf);
         }
     }
 }
 
-void func_8010BBB4_puddle_paddle(s8 id) {
-    PuddlePaddleBuf *entry = &D_8011166C_puddle_paddle[id];
+// Remove every function in a group.
+void puddlePaddle_ResetFuncGroup(s8 id) {
+    PuddlePaddleBuf *entry = &puddlePaddle_FuncGroups[id];
 
     memset(entry->buf, 0, entry->count * 0x44);
     entry->dirty = 1;
 }
 
-void func_8010BC14_puddle_paddle(s8 groupId) {
-    FuncGroup *group = &D_8011166C_puddle_paddle[groupId];
+// Run a group's functions in priority order.
+void puddlePaddle_UpdateFuncGroup(s8 groupId) {
+    FuncGroup *group = &puddlePaddle_FuncGroups[groupId];
     FuncContext *ctx;
     s8 orderId;
 
     if (group->sort) {
-        func_8010BD18_puddle_paddle(group);
+        puddlePaddle_SortFuncGroup(group);
     }
     orderId = 0;
     while (group->order[orderId].next != -1) {
@@ -257,7 +265,8 @@ void func_8010BC14_puddle_paddle(s8 groupId) {
     }
 }
 
-void func_8010BD18_puddle_paddle(PuddlePaddleBuf *pb) {
+// Rebuild a group's run order.
+void puddlePaddle_SortFuncGroup(PuddlePaddleBuf *pb) {
     PuddleSortNode *nodes = pb->nodes;
     PuddleBufEntry *e = pb->buf;
     s16 n;
@@ -279,14 +288,14 @@ void func_8010BD18_puddle_paddle(PuddlePaddleBuf *pb) {
         j = 0;
         while (nodes[j].next != -1) {
             j = nodes[j].next;
-            if (e->unk08 < nodes[j].key) {
+            if (e->prio < nodes[j].key) {
                 prev = j;
                 found = 1;
                 break;
             }
         }
         nodes[n].index = i;
-        nodes[n].key = e->unk08;
+        nodes[n].key = e->prio;
         if (found) {
             nodes[n].next = nodes[nodes[prev].prev].next;
             nodes[n].prev = nodes[prev].prev;
@@ -303,21 +312,22 @@ void func_8010BD18_puddle_paddle(PuddlePaddleBuf *pb) {
     pb->dirty = 0;
 }
 
-void func_8010C11C_puddle_paddle(s16 id);
+void puddlePaddle_SetSpriteDispOff(s16 id);
 
-s16 func_8010BEE8_puddle_paddle(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
+// Create a sprite, hidden. Returns its index.
+s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
     PuddlePaddleSprite *sprite;
     HuSprite *temp_v0_2;
     s16 i;
 
-    sprite = D_80111664_puddle_paddle;
+    sprite = puddlePaddle_Sprites;
     for (i = 0; i < 20; i++, sprite++) {
         if (sprite->active == 0) {
-            sprite->unk02 = espFileLoad((dir << 16) | file);
+            sprite->sprFile = espFileLoad((dir << 16) | file);
             sprite->sprite = HuSprGrpCreate(1, 0);
             sprite->unk06 = 0xFF;
             HuSprAttrReset(sprite->sprite, 0, -1);
-            HuSprResSet(sprite->sprite, 0, sprite->unk02, 0);
+            HuSprResSet(sprite->sprite, 0, sprite->sprFile, 0);
             HuSprAttrSet(sprite->sprite, 0, attr);
             HuSprAnmModeSet(sprite->sprite, 0, arg3);
             HuSprPriSet(sprite->sprite, 0, prio);
@@ -327,20 +337,21 @@ s16 func_8010BEE8_puddle_paddle(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr)
             HuSprPosSet(sprite->sprite, 0, 100, 100);
             temp_v0_2 = HuSprGet(sprite->sprite, 0);
             if (arg3 == 0) {
-                sprite->unk04 = 99;
+                sprite->frameCount = 99;
             } else {
-                sprite->unk04 = temp_v0_2->unk_84->unk10;
+                sprite->frameCount = temp_v0_2->unk_84->unk10;
             }
             sprite->active = 2;
-            func_8010C11C_puddle_paddle(i);
+            puddlePaddle_SetSpriteDispOff(i);
             break;
         }
     }
     return i;
 }
 
-void func_8010C088_puddle_paddle(s16 id, s32 x, s32 y) {
-    PuddlePaddleSprite *entry = &D_80111664_puddle_paddle[id];
+// Show a sprite at a screen position.
+void puddlePaddle_SetSpriteDispOn(s16 id, s32 x, s32 y) {
+    PuddlePaddleSprite *entry = &puddlePaddle_Sprites[id];
 
     if (entry->active != 0) {
         HuSprImageSet(entry->sprite, 0, 0);
@@ -350,8 +361,9 @@ void func_8010C088_puddle_paddle(s16 id, s32 x, s32 y) {
     }
 }
 
-void func_8010C11C_puddle_paddle(s16 id) {
-    PuddlePaddleSprite *entry = &D_80111664_puddle_paddle[id];
+// Hide a sprite.
+void puddlePaddle_SetSpriteDispOff(s16 id) {
+    PuddlePaddleSprite *entry = &puddlePaddle_Sprites[id];
 
     if (entry->active != 0) {
         HuSprAttrSet(entry->sprite, 0, 0x8000);
@@ -359,15 +371,16 @@ void func_8010C11C_puddle_paddle(s16 id) {
     }
 }
 
-void func_8010C16C_puddle_paddle(void) {
+// Hide animated sprites that have reached their last frame.
+void puddlePaddle_UpdateSprites(void) {
     PuddlePaddleSprite *sprite;
     s16 i;
 
-    sprite = D_80111664_puddle_paddle;
+    sprite = puddlePaddle_Sprites;
     for (i = 0; i < 20; i++, sprite++) {
         switch (sprite->active) {
             case 2:
-                if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->unk04) {
+                if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->frameCount) {
                     HuSprAttrSet(sprite->sprite, 0, 0x8000);
                     HuSprImageSet(sprite->sprite, 0, 0);
                 }
@@ -376,8 +389,9 @@ void func_8010C16C_puddle_paddle(void) {
     }
 }
 
-s16 func_8010C214_puddle_paddle(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5) {
-    PuddleModelEntry *entry = D_80111660_puddle_paddle;
+// Load an animated model, hidden. Returns its index.
+s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5) {
+    PuddlePaddleAnimModel *entry = puddlePaddle_AnimModels;
     HmfModel *model;
     s16 i;
 
@@ -392,9 +406,9 @@ s16 func_8010C214_puddle_paddle(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s
                 model->hmf->unk98->unk08 = 0;
             }
             entry->id = id;
-            entry->unk04 = arg4;
-            entry->unk10 = arg2;
-            entry->unk08 = -1;
+            entry->flags = arg4;
+            entry->animSpeed = arg2;
+            entry->playState = -1;
             entry->active = 1;
             break;
         }
@@ -402,8 +416,9 @@ s16 func_8010C214_puddle_paddle(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s
     return i;
 }
 
-s16 func_8010C324_puddle_paddle(s16 link, f32 arg1, s16 id, s32 arg3) {
-    PuddleModelEntry *entry = D_80111660_puddle_paddle;
+// Add a linked copy of an animated model, hidden.
+s16 puddlePaddle_LinkAnimModel(s16 link, f32 arg1, s16 id, s32 arg3) {
+    PuddlePaddleAnimModel *entry = puddlePaddle_AnimModels;
     HmfModel *model;
     s16 i;
 
@@ -418,9 +433,9 @@ s16 func_8010C324_puddle_paddle(s16 link, f32 arg1, s16 id, s32 arg3) {
                 model->hmf->unk98->unk08 = 0;
             }
             entry->id = id;
-            entry->unk04 = arg3;
-            entry->unk10 = arg1;
-            entry->unk08 = -1;
+            entry->flags = arg3;
+            entry->animSpeed = arg1;
+            entry->playState = -1;
             entry->active = 1;
             break;
         }
@@ -428,12 +443,13 @@ s16 func_8010C324_puddle_paddle(s16 link, f32 arg1, s16 id, s32 arg3) {
     return i;
 }
 
-s16 func_8010C42C_puddle_paddle(s16 id) {
-    PuddleModelEntry *entry = D_80111660_puddle_paddle;
+// Index of an idle animated model with a given number, or -1.
+s16 puddlePaddle_FindAnimModel(s16 id) {
+    PuddlePaddleAnimModel *entry = puddlePaddle_AnimModels;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->active != 0 && entry->id == id && (HmfModelData[entry->model].unk18 & 4) && entry->unk08 == -1) {
+        if (entry->active != 0 && entry->id == id && (HmfModelData[entry->model].unk18 & 4) && entry->playState == -1) {
             break;
         }
     }
@@ -443,19 +459,20 @@ s16 func_8010C42C_puddle_paddle(s16 id) {
     return i;
 }
 
-s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 scale, f32 speed) {
-    PuddleModelEntry *entry;
+// Show an animated model, starting its animation now or after a delay.
+s32 puddlePaddle_SetAnimModelDispOn(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 scale, f32 speed) {
+    PuddlePaddleAnimModel *entry;
     HmfModel *model;
 
     if (index >= 16) {
         return 0;
     }
-    if (D_80111660_puddle_paddle[index].active == 0) {
+    if (puddlePaddle_AnimModels[index].active == 0) {
         return 0;
     }
-    entry = &D_80111660_puddle_paddle[index];
+    entry = &puddlePaddle_AnimModels[index];
     model = &HmfModelData[entry->model];
-    if ((model->unk18 & 4) && entry->unk08 == -1) {
+    if ((model->unk18 & 4) && entry->playState == -1) {
         Hu3DModelPosSet(entry->model, x, y, z);
         Hu3DModelScaleSet(entry->model, scale, scale, scale);
         entry->rot.x = rx;
@@ -463,14 +480,14 @@ s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, 
         entry->rot.z = rz;
         if (speed == 0.0f) {
             Hu3DModelAttrChange(entry->model, 4, 0);
-            entry->unk08 = 1;
-            entry->speed = 0.0f;
-            entry->unk14 = 0.0f;
-            model->unk44 = entry->unk10;
+            entry->playState = 1;
+            entry->startDelay = 0.0f;
+            entry->delayTimer = 0.0f;
+            model->unk44 = entry->animSpeed;
         } else {
-            entry->unk08 = 0;
-            entry->speed = speed;
-            entry->unk14 = 0.0f;
+            entry->playState = 0;
+            entry->startDelay = speed;
+            entry->delayTimer = 0.0f;
         }
         return 1;
     }
@@ -479,8 +496,9 @@ s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, 
 
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
-void func_8010C664_puddle_paddle(void) {
-    PuddleModelEntry *entry = D_80111660_puddle_paddle;
+// Start delayed animations and restart or hide finished ones.
+void puddlePaddle_UpdateAnimModels(void) {
+    PuddlePaddleAnimModel *entry = puddlePaddle_AnimModels;
     HmfModel *model;
     f32 time;
     s16 i;
@@ -489,40 +507,41 @@ void func_8010C664_puddle_paddle(void) {
         if (entry->active == 0) {
             continue;
         }
-        if (entry->unk08 == -1) {
+        if (entry->playState == -1) {
             continue;
         }
         model = &HmfModelData[entry->model];
         HuMtxRotXYZF(model->mtx, entry->rot.x, entry->rot.y, entry->rot.z);
-        if (entry->unk08 != 0) {
+        if (entry->playState != 0) {
             if (model->unk40 >= D_800CCF58_main[HmfModelData[entry->model].unk02].unk02) {
                 model->unk40 = 0.0f;
                 if (model->hmf->unk98 != NULL) {
                     model->hmf->unk98->unk08 = 0;
                 }
-                if (!(entry->unk04 & 1)) {
+                if (!(entry->flags & 1)) {
                     Hu3DModelAttrChange(entry->model, 4, 4);
-                    entry->unk08 = -1;
+                    entry->playState = -1;
                     model->unk44 = 0.0f;
                 }
             }
         } else {
-            time = entry->unk14;
-            entry->unk14 = time + 1.0f;
-            if (time >= entry->speed) {
+            time = entry->delayTimer;
+            entry->delayTimer = time + 1.0f;
+            if (time >= entry->startDelay) {
                 Hu3DModelAttrChange(entry->model, 4, 0);
-                entry->unk08 = 1;
-                model->unk44 = entry->unk10;
+                entry->playState = 1;
+                model->unk44 = entry->animSpeed;
             }
         }
     }
 }
 
-s16 func_8010CE74_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1);
-s16 func_8010D5E4_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1);
+s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1);
+s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1);
 
-s16 func_8010C804_puddle_paddle(s32 dir, s32 file, s16 delay, s16 id, s32 flags) {
-    PuddleEntry24 *entry = D_80111668_puddle_paddle;
+// Create a billboard model in a free slot.
+s16 puddlePaddle_SetBillModel(s32 dir, s32 file, s16 delay, s16 id, s32 flags) {
+    PuddlePaddleBill *entry = puddlePaddle_BillModels;
     s16 sprite;
     s16 i;
 
@@ -531,9 +550,9 @@ s16 func_8010C804_puddle_paddle(s32 dir, s32 file, s16 delay, s16 id, s32 flags)
             sprite = espFileLoad((dir << 16) | file);
             entry->sprite = sprite;
             if (flags & 1) {
-                entry->model = func_8010D5E4_puddle_paddle(HuSprResGet(sprite), 1.0f);
+                entry->model = puddlePaddle_CreateFrameBillModel(HuSprResGet(sprite), 1.0f);
             } else {
-                entry->model = func_8010CE74_puddle_paddle(HuSprResGet(sprite), 1.0f);
+                entry->model = puddlePaddle_CreateStripBillModel(HuSprResGet(sprite), 1.0f);
             }
             if (flags & 8) {
                 Hu3DModelAttrChange(entry->model, 4, 4);
@@ -554,8 +573,9 @@ s16 func_8010C804_puddle_paddle(s32 dir, s32 file, s16 delay, s16 id, s32 flags)
     return i;
 }
 
-s16 func_8010C98C_puddle_paddle(s16 id) {
-    PuddleEntry24 *entry = D_80111668_puddle_paddle;
+// Index of an idle billboard with a given number, or -1.
+s16 puddlePaddle_FindBillModel(s16 id) {
+    PuddlePaddleBill *entry = puddlePaddle_BillModels;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
@@ -569,61 +589,66 @@ s16 func_8010C98C_puddle_paddle(s16 id) {
     return i;
 }
 
-void func_8010CA30_puddle_paddle(s16 billId, f32 posX, f32 posY, f32 posZ) {
+// Show a billboard at a position.
+void puddlePaddle_SetBillModelDispOn(s16 billId, f32 posX, f32 posY, f32 posZ) {
     if (billId < 16) {
-        HmfModel *model = &HmfModelData[D_80111668_puddle_paddle[billId].model];
+        HmfModel *model = &HmfModelData[puddlePaddle_BillModels[billId].model];
 
         model->pos.x = posX;
         model->pos.y = posY;
         model->pos.z = posZ;
-        Hu3DModelAttrChange(D_80111668_puddle_paddle[billId].model, 4, 0);
-        D_80111668_puddle_paddle[billId].flags &= ~0x18;
+        Hu3DModelAttrChange(puddlePaddle_BillModels[billId].model, 4, 0);
+        puddlePaddle_BillModels[billId].flags &= ~0x18;
     }
 }
 
-void func_8010CAD4_puddle_paddle(s16 billId, f32 *posX, f32 *posY, f32 *posZ) {
+// Show a billboard that follows the given coordinates.
+void puddlePaddle_AttachBillModel(s16 billId, f32 *posX, f32 *posY, f32 *posZ) {
     if (billId < 16) {
-        HmfModel *model = &HmfModelData[D_80111668_puddle_paddle[billId].model];
+        HmfModel *model = &HmfModelData[puddlePaddle_BillModels[billId].model];
 
         if (posX != NULL) {
-            D_80111668_puddle_paddle[billId].px = posX;
+            puddlePaddle_BillModels[billId].px = posX;
         } else {
-            D_80111668_puddle_paddle[billId].px = &model->pos.x;
+            puddlePaddle_BillModels[billId].px = &model->pos.x;
         }
         if (posY != NULL) {
-            D_80111668_puddle_paddle[billId].py = posY;
+            puddlePaddle_BillModels[billId].py = posY;
         } else {
-            D_80111668_puddle_paddle[billId].py = &model->pos.y;
+            puddlePaddle_BillModels[billId].py = &model->pos.y;
         }
         if (posZ != NULL) {
-            D_80111668_puddle_paddle[billId].pz = posZ;
+            puddlePaddle_BillModels[billId].pz = posZ;
         } else {
-            D_80111668_puddle_paddle[billId].pz = &model->pos.z;
+            puddlePaddle_BillModels[billId].pz = &model->pos.z;
         }
-        Hu3DModelAttrChange(D_80111668_puddle_paddle[billId].model, 4, 0);
-        D_80111668_puddle_paddle[billId].flags &= ~0x18;
-        D_80111668_puddle_paddle[billId].flags |= 0x10;
+        Hu3DModelAttrChange(puddlePaddle_BillModels[billId].model, 4, 0);
+        puddlePaddle_BillModels[billId].flags &= ~0x18;
+        puddlePaddle_BillModels[billId].flags |= 0x10;
     }
 }
 
-PuddleEntry24 *func_8010CC64_puddle_paddle(s16 index) {
+// Billboard slot by index, or NULL.
+PuddlePaddleBill *puddlePaddle_GetBillModel(s16 index) {
     if (index >= 16) {
         return NULL;
     }
-    return &D_80111668_puddle_paddle[index];
+    return &puddlePaddle_BillModels[index];
 }
 
-HmfModel *func_8010CC9C_puddle_paddle(s16 index) {
+// Model of a billboard slot, or NULL.
+HmfModel *puddlePaddle_GetBillModelData(s16 index) {
     if (index >= 16) {
         return NULL;
     }
-    return &HmfModelData[D_80111668_puddle_paddle[index].model];
+    return &HmfModelData[puddlePaddle_BillModels[index].model];
 }
 
-void func_8010EDE8_puddle_paddle(u16 model, HuSprite_Unk84_Struct *spr, u16 frame);
+void puddlePaddle_BillModelFrameSet(u16 model, HuSprite_Unk84_Struct *spr, u16 frame);
 
-void func_8010CCF0_puddle_paddle(void) {
-    PuddleEntry24 *entry = D_80111668_puddle_paddle;
+// Turn the shown billboards to the camera and step their animation.
+void puddlePaddle_UpdateBillModels(void) {
+    PuddlePaddleBill *entry = puddlePaddle_BillModels;
     HmfModel *model;
     s32 flags;
     s16 i;
@@ -652,7 +677,7 @@ void func_8010CCF0_puddle_paddle(void) {
         }
         if (++entry->timer > entry->delay) {
             entry->timer = 0;
-            func_8010EDE8_puddle_paddle(entry->model, HuSprResGet(entry->sprite), entry->frame);
+            puddlePaddle_BillModelFrameSet(entry->model, HuSprResGet(entry->sprite), entry->frame);
             if (++entry->frame >= entry->frames) {
                 if (entry->flags & 4) {
                     entry->frame = 0;
@@ -666,7 +691,8 @@ void func_8010CCF0_puddle_paddle(void) {
     }
 }
 
-s16 func_8010CE74_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
+// Make a still billboard model, drawing the image as a stack of strips.
+s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     HmfData *temp_s6;
     Gfx *temp_v0_0;
     Gfx *temp_v0;
@@ -680,8 +706,8 @@ s16 func_8010CE74_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
     temp_s6 = HmfModelData[temp_v0_2].hmf;
     temp_s6->unk60->unk50 |= 0x01010000;
-    temp_s5 = func_8010EFEC_puddle_paddle(arg0, temp_s6, 1.0f, 0, 0x64);
-    gSPDisplayList(temp_v0++, osVirtualToPhysical(D_80111330_puddle_paddle));
+    temp_s5 = puddlePaddle_BillModelVtxSet(arg0, temp_s6, 1.0f, 0, 0x64);
+    gSPDisplayList(temp_v0++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(temp_v0++);
     gDPSetCycleType(temp_v0++, G_CYC_1CYCLE);
     gDPPipeSync(temp_v0++);
@@ -736,7 +762,8 @@ s16 func_8010CE74_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     return temp_v0_2;
 }
 
-s16 func_8010D5E4_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
+// Make a billboard model drawn as one quad, whose image can be changed.
+s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     HmfData *temp_s4;
     Gfx *temp_v0_0;
     Gfx *temp_v0;
@@ -751,8 +778,8 @@ s16 func_8010D5E4_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
     temp_s4->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
-    func_8010EFEC_puddle_paddle(arg0, temp_s4, 1.0f, 0, 0x1E);
-    gSPDisplayList(temp_v0++, osVirtualToPhysical(D_80111330_puddle_paddle));
+    puddlePaddle_BillModelVtxSet(arg0, temp_s4, 1.0f, 0, 0x1E);
+    gSPDisplayList(temp_v0++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(temp_v0++);
     gDPSetCycleType(temp_v0++, G_CYC_1CYCLE);
     gDPPipeSync(temp_v0++);
@@ -838,7 +865,8 @@ s16 func_8010D5E4_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     return temp_v0_2;
 }
 
-s16 func_8010E1FC_puddle_paddle(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
+// Make a billboard model whose image and color can be changed.
+s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     HmfData *temp_s4;
     Gfx *temp_v0_0;
     Gfx *temp_v0_2;
@@ -853,8 +881,8 @@ s16 func_8010E1FC_puddle_paddle(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
     temp_s4->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    func_8010EFEC_puddle_paddle(arg0, temp_s4, 1.0f, 0, 0);
-    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(D_80111330_puddle_paddle));
+    puddlePaddle_BillModelVtxSet(arg0, temp_s4, 1.0f, 0, 0);
+    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(temp_v0_2++);
     gDPSetCycleType(temp_v0_2++, G_CYC_1CYCLE);
     gDPPipeSync(temp_v0_2++);
@@ -944,7 +972,8 @@ s16 func_8010E1FC_puddle_paddle(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     return temp_v0;
 }
 
-void func_8010EDE8_puddle_paddle(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2) {
+// Show a given frame on a billboard model.
+void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *temp_s2 = model->hmf;
     Gfx *temp_s0 = temp_s2->unk3C->unk00[D_800D2008_main + 1];
@@ -957,7 +986,8 @@ void func_8010EDE8_puddle_paddle(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 a
     gSPEndDisplayList(&temp_s0[4]);
 }
 
-void func_8010EEB8_puddle_paddle(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+// Show a given frame on a billboard model in a given color.
+void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *temp_s3 = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *temp_v1 = temp_s3->unk3C;
@@ -974,7 +1004,8 @@ void func_8010EEB8_puddle_paddle(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 a
     gSPEndDisplayList(&temp_s0[7]);
 }
 
-s16 func_8010EFEC_puddle_paddle(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
+// Build the vertices for a billboard model. Returns the number of strips the image needs.
+s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
     Vtx *temp_s7;
     Vtx *var_s1;
     Vtx_t *var_t0;
@@ -1056,17 +1087,20 @@ s16 func_8010EFEC_puddle_paddle(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 
     return var_s2;
 }
 
-void func_8010F410_puddle_paddle(s32 unused, PuddlePaddleF410Arg *arg) {
-    func_8010BAA8_puddle_paddle(arg->index, arg);
+// Remove the function whose work is passed in.
+void puddlePaddle_ResetCurrentFunc(s32 unused, PuddlePaddleF410Arg *arg) {
+    puddlePaddle_ResetFunc(arg->index, arg);
 }
 
-s32 func_8010F42C_puddle_paddle(void) {
+// Returns 0.
+s32 puddlePaddle_ReturnZeroA(void) {
     s32 sp0[6];
 
     return 0;
 }
 
-s32 func_8010F43C_puddle_paddle(void) {
+// Returns 0.
+s32 puddlePaddle_ReturnZeroB(void) {
     s32 sp0[6];
 
     return 0;
@@ -1093,29 +1127,32 @@ typedef struct PuddleCollider {
     /* 0xE0 */ char unkE0[4];
 } PuddleCollider; // sizeof 0xE4
 
-extern PuddleCollider *D_80111670_puddle_paddle;
-void func_80110888_puddle_paddle(Vec *tri, PuddleTriPlane *plane);
+extern PuddleCollider *puddlePaddle_Colliders;
+void puddlePaddle_CalcPlane(Vec *tri, PuddleTriPlane *plane);
 
-void func_8010F44C_puddle_paddle(s16 id, Vec *points, f32 height) {
+// Change a shape's points. It only acts on a negative index.
+void puddlePaddle_SetColliderPoints(s16 id, Vec *points, f32 height) {
     PuddleCollider *cols;
     PuddleCollider *col;
 
     if (id < 0) {
-        cols = D_80111670_puddle_paddle;
+        cols = puddlePaddle_Colliders;
         col = (PuddleCollider *)(id * sizeof(PuddleCollider) + (u32)cols);
         if (col->active) {
             memcpy(col->points, points, col->count * sizeof(Vec));
             col->height = height;
-            func_80110888_puddle_paddle(col->points, &col->plane);
+            puddlePaddle_CalcPlane(col->points, &col->plane);
         }
     }
 }
 
-void func_8010F4DC_puddle_paddle(void) {
+// Does nothing.
+void puddlePaddle_Nothing(void) {
     s32 sp0[8];
 }
 
-void func_8010F4E8_puddle_paddle(PuddleTrail *trail, s32 length, f32 arg2, s16 arg3) {
+// Set up a list of model numbers for a trail, all -1.
+void puddlePaddle_InitTrail(PuddleTrail *trail, s32 length, f32 arg2, s16 arg3) {
     if (trail != NULL) {
         trail->count = length + 1;
         trail->buf = HuMemAllocTag(trail->count * sizeof(s16), 0x7918);
@@ -1145,12 +1182,13 @@ typedef struct PuddleMover {
 struct PuddlePlane;
 struct PuddlePoly;
 
-s16 func_8010F80C_puddle_paddle(PuddleCollider *col, PuddleMover *m);
-s16 func_8010F9FC_puddle_paddle(PuddleCollider *col, PuddleMover *m);
-s16 func_8010FBD4_puddle_paddle(struct PuddlePlane *plane, PuddleMover *m);
-s16 func_80110284_puddle_paddle(struct PuddlePoly *p, Object *m);
+s16 puddlePaddle_CollideCylinder(PuddleCollider *col, PuddleMover *m);
+s16 puddlePaddle_CollideSphere(PuddleCollider *col, PuddleMover *m);
+s16 puddlePaddle_CollidePlane(struct PuddlePlane *plane, PuddleMover *m);
+s16 puddlePaddle_CollidePolygonXZ(struct PuddlePoly *p, Object *m);
 
-void func_8010F580_puddle_paddle(PuddleMover *m) {
+// Test a ball against its shapes, record what it hit and move it.
+void puddlePaddle_MoveAndCollide(PuddleMover *m) {
     PuddleCollider *col;
     s16 id;
     s16 i;
@@ -1170,12 +1208,12 @@ void func_8010F580_puddle_paddle(PuddleMover *m) {
         if (id == -1) {
             continue;
         }
-        col = &D_80111670_puddle_paddle[id];
+        col = &puddlePaddle_Colliders[id];
         if (col->flags & 1) {
             continue;
         }
         if (col->flags & 0x400) {
-            if (func_8010F80C_puddle_paddle(col, m)) {
+            if (puddlePaddle_CollideCylinder(col, m)) {
                 if (col->flags & 0x80) {
                     m->flags |= 1;
                 } else {
@@ -1183,7 +1221,7 @@ void func_8010F580_puddle_paddle(PuddleMover *m) {
                 }
             }
         } else if (col->flags & 0x200) {
-            if (func_8010F9FC_puddle_paddle(col, m)) {
+            if (puddlePaddle_CollideSphere(col, m)) {
                 if (col->flags & 0x80) {
                     m->flags |= 1;
                 } else {
@@ -1191,11 +1229,11 @@ void func_8010F580_puddle_paddle(PuddleMover *m) {
                 }
             }
         } else if (col->flags & 0x100) {
-            if (func_8010FBD4_puddle_paddle((struct PuddlePlane *)col, m)) {
+            if (puddlePaddle_CollidePlane((struct PuddlePlane *)col, m)) {
                 m->hitPlane = i;
             }
         } else {
-            if (func_80110284_puddle_paddle((struct PuddlePoly *)col, (Object *)m)) {
+            if (puddlePaddle_CollidePolygonXZ((struct PuddlePoly *)col, (Object *)m)) {
                 if (col->flags & 0x80) {
                     m->flags |= 1;
                 } else {
@@ -1214,7 +1252,8 @@ void func_8010F580_puddle_paddle(PuddleMover *m) {
     }
 }
 
-s16 func_8010F80C_puddle_paddle(PuddleCollider *col, PuddleMover *m) {
+// Test a ball against an upright cylinder and push it out.
+s16 puddlePaddle_CollideCylinder(PuddleCollider *col, PuddleMover *m) {
     f32 range[2];
     Vec pos;
     Vec vel;
@@ -1267,7 +1306,8 @@ s16 func_8010F80C_puddle_paddle(PuddleCollider *col, PuddleMover *m) {
     return 1;
 }
 
-s16 func_8010F9FC_puddle_paddle(PuddleCollider *col, PuddleMover *m) {
+// Test a ball against a sphere and push it out.
+s16 puddlePaddle_CollideSphere(PuddleCollider *col, PuddleMover *m) {
     Vec pos;
     Vec vel;
     Vec next;
@@ -1325,10 +1365,11 @@ typedef struct PuddlePlane {
     /* 0xD8 */ s8 axis;
 } PuddlePlane;
 
-f32 func_801101E0_puddle_paddle(PuddlePlane *plane, Vec *pos);
-s16 func_8010FEC0_puddle_paddle(PuddlePlane *plane, Vec *pos);
+f32 puddlePaddle_PlaneDistance(PuddlePlane *plane, Vec *pos);
+s16 puddlePaddle_PointInPolygon(PuddlePlane *plane, Vec *pos);
 
-s16 func_8010FBD4_puddle_paddle(PuddlePlane *plane, PuddleMover *m) {
+// Test a ball against a flat four-sided face and push it out.
+s16 puddlePaddle_CollidePlane(PuddlePlane *plane, PuddleMover *m) {
     Vec n;
     Vec pos;
     Vec vel;
@@ -1361,7 +1402,7 @@ s16 func_8010FBD4_puddle_paddle(PuddlePlane *plane, PuddleMover *m) {
     next.z = pos.z + vel.z;
     if (!(plane->flags & 0x20)) {
         side = n.x * next.x + n.y * next.y + n.z * next.z + d;
-        dist = func_801101E0_puddle_paddle(plane, &next);
+        dist = puddlePaddle_PlaneDistance(plane, &next);
         if (side > 0.0f) {
             radius = m->radius;
             if ((dist > 0.0f) ? (radius <= dist) : (radius <= -dist)) {
@@ -1369,7 +1410,7 @@ s16 func_8010FBD4_puddle_paddle(PuddlePlane *plane, PuddleMover *m) {
             }
         }
     } else {
-        dist = func_801101E0_puddle_paddle(plane, &next);
+        dist = puddlePaddle_PlaneDistance(plane, &next);
         radius = m->radius;
         if ((dist > 0.0f) ? (radius <= dist) : (radius <= -dist)) {
             return 0;
@@ -1378,7 +1419,7 @@ s16 func_8010FBD4_puddle_paddle(PuddlePlane *plane, PuddleMover *m) {
     hit.x = -n.x * dist + next.x;
     hit.y = -n.y * dist + next.y;
     hit.z = -n.z * dist + next.z;
-    result = func_8010FEC0_puddle_paddle(plane, &hit);
+    result = puddlePaddle_PointInPolygon(plane, &hit);
     if (result != 0) {
         if (plane->flags & 0x10) {
             return 1;
@@ -1396,7 +1437,8 @@ s16 func_8010FBD4_puddle_paddle(PuddlePlane *plane, PuddleMover *m) {
     return result;
 }
 
-s16 func_8010FEC0_puddle_paddle(PuddlePlane *p, Vec *pos) {
+// Whether a point lies inside a face. The top-down case also runs the front-on test.
+s16 puddlePaddle_PointInPolygon(PuddlePlane *p, Vec *pos) {
     Vec e;
     Vec d;
     s16 i;
@@ -1455,7 +1497,8 @@ s16 func_8010FEC0_puddle_paddle(PuddlePlane *p, Vec *pos) {
     return 1;
 }
 
-f32 func_801101E0_puddle_paddle(PuddlePlane *plane, Vec *pos) {
+// Distance from a point to a face's plane.
+f32 puddlePaddle_PlaneDistance(PuddlePlane *plane, Vec *pos) {
     f32 x = pos->x;
     f32 y = pos->y;
     f32 z = pos->z;
@@ -1477,9 +1520,10 @@ typedef struct PuddlePoly {
     /* 0xC4 */ f32 height;
 } PuddlePoly;
 
-f32 func_801104C8_puddle_paddle(Object *obj, Vec *a, Vec *b);
+f32 puddlePaddle_EdgeSide(Object *obj, Vec *a, Vec *b);
 
-s16 func_80110284_puddle_paddle(PuddlePoly *p, Object *m) {
+// Whether an object is inside a polygon seen from above, and low enough.
+s16 puddlePaddle_CollidePolygonXZ(PuddlePoly *p, Object *m) {
     f32 side;
     f32 d;
     s16 i;
@@ -1488,7 +1532,7 @@ s16 func_80110284_puddle_paddle(PuddlePoly *p, Object *m) {
     if (!(p->flags & 2) && m->coords.y > p->height) {
         return 0;
     }
-    side = func_801104C8_puddle_paddle(m, &p->pts[0], &p->pts[1]);
+    side = puddlePaddle_EdgeSide(m, &p->pts[0], &p->pts[1]);
     if (side == 0.0f) {
         return 0;
     }
@@ -1498,7 +1542,7 @@ s16 func_80110284_puddle_paddle(PuddlePoly *p, Object *m) {
             if (next == p->count) {
                 next = 0;
             }
-            d = func_801104C8_puddle_paddle(m, &p->pts[i], &p->pts[next]);
+            d = puddlePaddle_EdgeSide(m, &p->pts[i], &p->pts[next]);
             if (d == 0.0f) {
                 return 1;
             }
@@ -1512,7 +1556,7 @@ s16 func_80110284_puddle_paddle(PuddlePoly *p, Object *m) {
             if (next == p->count) {
                 next = 0;
             }
-            d = func_801104C8_puddle_paddle(m, &p->pts[i], &p->pts[next]);
+            d = puddlePaddle_EdgeSide(m, &p->pts[i], &p->pts[next]);
             if (d == 0.0f) {
                 return 1;
             }
@@ -1524,7 +1568,8 @@ s16 func_80110284_puddle_paddle(PuddlePoly *p, Object *m) {
     return 1;
 }
 
-f32 func_801104C8_puddle_paddle(Object *obj, Vec *a, Vec *b) {
+// Which side of an edge an object is on, seen from above.
+f32 puddlePaddle_EdgeSide(Object *obj, Vec *a, Vec *b) {
     Vec origin;
     Vec da;
     Vec db;
@@ -1538,7 +1583,8 @@ f32 func_801104C8_puddle_paddle(Object *obj, Vec *a, Vec *b) {
     return da.z * db.x - da.x * db.z;
 }
 
-u8 func_80110524_puddle_paddle(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
+// Step a value from start to end. Returns TRUE on arriving.
+u8 puddlePaddle_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
     f32 t = *timer / duration;
 
     *out = start + (end - start) * t;
@@ -1550,14 +1596,16 @@ u8 func_80110524_puddle_paddle(f32 *out, u8 *timer, f32 start, f32 end, f32 dura
     return FALSE;
 }
 
-f32 func_8011059C_puddle_paddle(f32 t, f32 p0, f32 p1, f32 p2) {
+// Point on a curve through three control values.
+f32 puddlePaddle_CalcQuadraticBezier(f32 t, f32 p0, f32 p1, f32 p2) {
     if (t > 1.0f) {
         t = 1.0f;
     }
     return (1.0f - t) * (1.0f - t) * p0 + 2.0f * (1.0f - t) * t * p1 + t * t * p2;
 }
 
-void func_80110608_puddle_paddle(s16 *out, s16 n) {
+// Fisher-Yates shuffle on [0, n-1].
+void puddlePaddle_MakeRandPermutation(s16 *out, s16 n) {
     s16 temp;
     s16 i;
 
@@ -1573,7 +1621,8 @@ void func_80110608_puddle_paddle(s16 *out, s16 n) {
     }
 }
 
-void func_80110714_puddle_paddle(s32 arg0) {
+// Copy the model's position, rotation and scale to the object.
+void puddlePaddle_SyncWithModel(s32 arg0) {
     omObjData *obj = (omObjData *)arg0;
     HmfModel *model = &HmfModelData[obj->model[0]];
 
@@ -1606,7 +1655,8 @@ void func_80110714_puddle_paddle(s32 arg0) {
     obj->rot.z = model->rot.z;
 }
 
-void func_80110888_puddle_paddle(Vec *tri, PuddleTriPlane *plane) {
+// Plane through three points, and the axis it faces most.
+void puddlePaddle_CalcPlane(Vec *tri, PuddleTriPlane *plane) {
     f32 n[3];
     f32 e1x, e1y, e1z;
     f32 e2x, e2y, e2z;
@@ -1645,7 +1695,8 @@ void func_80110888_puddle_paddle(Vec *tri, PuddleTriPlane *plane) {
     plane->axis = best;
 }
 
-void func_80110A8C_puddle_paddle(Vec from, Vec to, f32 *out) {
+// Angles pointing from one point to another.
+void puddlePaddle_CalcPitchAndYaw(Vec from, Vec to, f32 *out) {
     f32 range = 360.0f;
     Vec diff;
     f32 angle;
@@ -1669,7 +1720,8 @@ void func_80110A8C_puddle_paddle(Vec from, Vec to, f32 *out) {
     *out = angle;
 }
 
-void func_80110BBC_puddle_paddle(f32 *a, f32 *b) {
+// Wrap two angles so that they are no more than 180 degrees apart.
+void puddlePaddle_AlignAngles(f32 *a, f32 *b) {
     f32 diff;
 
     while (*b < 0.0f) {
@@ -1697,7 +1749,8 @@ void func_80110BBC_puddle_paddle(f32 *a, f32 *b) {
     }
 }
 
-void func_80110D3C_puddle_paddle(HuMtx4F mtx) {
+// Identity matrix.
+void puddlePaddle_MakeIdentityMtx(HuMtx4F mtx) {
     f32 *elems = (f32 *)mtx;
     s16 i;
     s16 j;
@@ -1710,30 +1763,34 @@ void func_80110D3C_puddle_paddle(HuMtx4F mtx) {
     }
 }
 
-void func_80110DC4_puddle_paddle(HuMtx4F mtx, f32 x, f32 y, f32 z) {
-    func_80110D3C_puddle_paddle(mtx);
+// Translation matrix.
+void puddlePaddle_MakeTransMtx(HuMtx4F mtx, f32 x, f32 y, f32 z) {
+    puddlePaddle_MakeIdentityMtx(mtx);
     mtx[3][0] = x;
     mtx[3][1] = y;
     mtx[3][2] = z;
 }
 
-void func_80110E1C_puddle_paddle(HuMtx4F mtx, f32 angle) {
-    func_80110D3C_puddle_paddle(mtx);
+// Rotation matrix about X.
+void puddlePaddle_MakeRotXMtx(HuMtx4F mtx, f32 angle) {
+    puddlePaddle_MakeIdentityMtx(mtx);
     mtx[1][1] = cosdf(angle);
     mtx[1][2] = sindf(angle);
     mtx[2][1] = -sindf(angle);
     mtx[2][2] = cosdf(angle);
 }
 
-void func_80110E84_puddle_paddle(HuMtx4F mtx, f32 angle) {
-    func_80110D3C_puddle_paddle(mtx);
+// Rotation matrix about Y.
+void puddlePaddle_MakeRotYMtx(HuMtx4F mtx, f32 angle) {
+    puddlePaddle_MakeIdentityMtx(mtx);
     mtx[0][0] = cosdf(angle);
     mtx[0][2] = -sindf(angle);
     mtx[2][0] = sindf(angle);
     mtx[2][2] = cosdf(angle);
 }
 
-void func_80110EEC_puddle_paddle(HuMtx4F a, HuMtx4F b, f32 *out) {
+// Multiply two matrices.
+void puddlePaddle_MultiplyMtx(HuMtx4F a, HuMtx4F b, f32 *out) {
     s16 i;
     s16 j;
 
@@ -1744,26 +1801,29 @@ void func_80110EEC_puddle_paddle(HuMtx4F a, HuMtx4F b, f32 *out) {
     }
 }
 
-void func_80110FA0_puddle_paddle(f32 mtx[4][4], f32 *out) {
+// Turn a matrix's translation by its rotation.
+void puddlePaddle_RotateOffset(f32 mtx[4][4], f32 *out) {
     *out++ = mtx[3][0] * mtx[0][0] + mtx[3][1] * mtx[1][0] + mtx[3][2] * mtx[2][0];
     *out++ = mtx[3][0] * mtx[0][1] + mtx[3][1] * mtx[1][1] + mtx[3][2] * mtx[2][1];
     *out = mtx[3][0] * mtx[0][2] + mtx[3][1] * mtx[1][2] + mtx[3][2] * mtx[2][2];
 }
 
-void func_80111038_puddle_paddle(f32 x, f32 y, f32 z, f32 rotX, f32 rotY, f32 rotZ, HuMtx4F out) {
+// Matrix from a position and X and Y rotations. The Z rotation is ignored.
+void puddlePaddle_MakeModelMtx(f32 x, f32 y, f32 z, f32 rotX, f32 rotY, f32 rotZ, HuMtx4F out) {
     HuMtx4F trans;
     HuMtx4F mtxX;
     HuMtx4F mtxY;
     HuMtx4F rot;
 
-    func_80110DC4_puddle_paddle(trans, x, y, z);
-    func_80110E1C_puddle_paddle(mtxX, rotX);
-    func_80110E84_puddle_paddle(mtxY, rotY);
-    func_80110EEC_puddle_paddle(mtxX, mtxY, rot);
-    func_80110EEC_puddle_paddle(rot, trans, out);
+    puddlePaddle_MakeTransMtx(trans, x, y, z);
+    puddlePaddle_MakeRotXMtx(mtxX, rotX);
+    puddlePaddle_MakeRotYMtx(mtxY, rotY);
+    puddlePaddle_MultiplyMtx(mtxX, mtxY, rot);
+    puddlePaddle_MultiplyMtx(rot, trans, out);
 }
 
-void func_801110F0_puddle_paddle(Vec *in, s16 count, HuMtx4F mtx, Vec *out) {
+// Apply a matrix to a list of points.
+void puddlePaddle_TransformPoints(Vec *in, s16 count, HuMtx4F mtx, Vec *out) {
     s16 i;
 
     for (i = 0; i < count; i++) {

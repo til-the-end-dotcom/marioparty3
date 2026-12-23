@@ -6,10 +6,10 @@
 
 // Story Mode scenes with a rival character (overlay mstory1).
 //
-// One of three scenes, chosen by the story's progress: the Donkey Kong, Wario or Waluigi one
-// (Yoshi stands in when the player is that character). Each has the player's character, the
-// rival, Tumble, Bowser, Baby Bowser and the Millennium Star. Every actor has its own process
-// that runs one step function at a time, and the steps hand over to each other.
+// One of three scenes, chosen by the story's progress: the Wario, Yoshi or Donkey Kong one.
+// Luigi stands in when the player is that character. Each has the player's character, the rival,
+// Tumble, Bowser, Baby Bowser and the Millennium Star. Every actor has its own process that runs
+// one step function at a time, and the steps hand over to each other.
 
 typedef struct SplinePath {
     s16 n;

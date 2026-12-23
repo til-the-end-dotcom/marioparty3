@@ -8,13 +8,13 @@ void mstory1_CameraApply();
 void mstory1_MainUpdate(omObjData *);
 void mstory1_ExitWatch();
 void mstory1_TransitionCreate();
-void mstory1_SceneDk(void);
 void mstory1_SceneWario(void);
-void mstory1_SceneWaluigi(void);
+void mstory1_SceneYoshi(void);
+void mstory1_SceneDk(void);
 
 // Set up the screen, pick the scene by how many rivals are behind, and start it.
 void mstory1_OvlEntry(void) {
-    static void (*const funcs[])(void) = { mstory1_SceneDk, mstory1_SceneWario, mstory1_SceneWaluigi };
+    static void (*const funcs[])(void) = { mstory1_SceneWario, mstory1_SceneYoshi, mstory1_SceneDk };
     static const s32 flags[] = { 0x34, 0x36, 0x38 };
     omObjData *obj;
     s16 cnt;
@@ -72,22 +72,22 @@ void mstory1_OvlEntry(void) {
     WipeCreateIn(2, 0x10);
 }
 
-extern s16 mstory1_StageModelDk;
-void mstory1_PlayerProcDk(void);
-void mstory1_TumbleProcDk(void);
-void mstory1_RivalProcDk(void);
-void mstory1_BowserProcDk(void);
-void mstory1_BabyBowserProcDk(void);
-void mstory1_BabyBowserCopyProcDk(void);
-void mstory1_StarProcDk(void);
-void mstory1_StarFloatDk(void);
-void mstory1_StampProcDk(void);
-void mstory1_VoiceProcDk(void);
+extern s16 mstory1_StageModelWario;
+void mstory1_PlayerProcWario(void);
+void mstory1_TumbleProcWario(void);
+void mstory1_RivalProcWario(void);
+void mstory1_BowserProcWario(void);
+void mstory1_BabyBowserProcWario(void);
+void mstory1_BabyBowserCopyProcWario(void);
+void mstory1_StarProcWario(void);
+void mstory1_StarFloatWario(void);
+void mstory1_StampProcWario(void);
+void mstory1_VoiceProcWario(void);
 void mstory1_MesWinCreate(void);
 
-extern s16 mstory1_TumbleFaceAnimDk;
+extern s16 mstory1_TumbleFaceAnimWario;
 extern s16 D_80115A22_mstory1;
-void mstory1_TumbleStep1Dk();
+void mstory1_TumbleStep1Wario();
 
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
@@ -107,18 +107,18 @@ extern s32 mstory1_MapShowPlace;
 void mstory1_MapShowProc(void);
 
 
-extern Vec D_80114E40_mstory1;
+extern Vec mstory1_PlayerTurn7Wario;
 extern void (*D_801158F4_mstory1)(void);
-void func_801081D8_mstory1(void);
+void mstory1_IdleStepWario(void);
 
-extern Vec D_80114E4C_mstory1;
+extern Vec mstory1_PlayerTurn8Wario;
 extern void (*D_801158F4_mstory1)(void);
 
-extern Vec D_80115050_mstory1;
+extern Vec mstory1_StarTurn2Wario;
 extern void (*D_80115984_mstory1)(void);
 
-extern Vec D_80114F00_mstory1;
-extern Vec D_80114F0C_mstory1;
+extern Vec mstory1_TumbleGoal3Wario;
+extern Vec mstory1_TumbleTurn10Wario;
 extern void (*D_8011590C_mstory1)(void);
 
 extern MotionLinkWork *HmfAnimTbl;
@@ -127,20 +127,20 @@ void HmfAnimShow(HmfData *);
 
 s32 mstory1_MotionEndCheck(s16 model);
 
-extern s16 mstory1_TumbleFaceLinkDk;
+extern s16 mstory1_TumbleFaceLinkWario;
 extern s16 D_80115A26_mstory1;
 
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
 void espAttrSet(u16, u16);
 
-extern s32 mstory1_StarFloatAngleDk;
+extern s32 mstory1_StarFloatAngleWario;
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory1_StarScriptDk;
+} mstory1_StarScriptWario;
 
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
@@ -251,8 +251,8 @@ void mstory1_MapShowStart(s32 arg0) {
 
 void mstory1_TransitionHide(void);
 void mstory1_TransitionShow(void);
-extern const s32 D_80114C6C_mstory1[];
-extern const s16 D_80114C88_mstory1[][2];
+extern const s32 mstory1_PlacePictureFiles[];
+extern const s16 mstory1_PlacePicturePos[][2];
 extern s16 mstory1_MapShowSpr[];
 extern s16 mstory1_MapShowMarkSpr[];
 extern s16 mstory1_MapShowFadeSpr;
@@ -277,16 +277,16 @@ void mstory1_MapShowProc(void) {
     espPosSet(mstory1_MapShowSpr[0], 0xA0, 0x78);
     espDispOff(mstory1_MapShowSpr[0]);
     for (j = 0; j < 7; j++) {
-        mstory1_MapShowSpr[j + 1] = InitEspriteSlot(espFileLoad(D_80114C6C_mstory1[j]), 0, 0);
-        espPosSet(mstory1_MapShowSpr[j + 1], D_80114C88_mstory1[j][0] + 0x30, D_80114C88_mstory1[j][1] + 0x30);
+        mstory1_MapShowSpr[j + 1] = InitEspriteSlot(espFileLoad(mstory1_PlacePictureFiles[j]), 0, 0);
+        espPosSet(mstory1_MapShowSpr[j + 1], mstory1_PlacePicturePos[j][0] + 0x30, mstory1_PlacePicturePos[j][1] + 0x30);
         espAttrSet(mstory1_MapShowSpr[j + 1], 8);
         espDispOff(mstory1_MapShowSpr[j + 1]);
     }
     data = DataRead(0x1D0002);
     for (j = 0; j < 8; j++) {
         mstory1_MapShowMarkSpr[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
-        x = D_80114C88_mstory1[mstory1_MapShowPlace][0] + 0x30;
-        y = D_80114C88_mstory1[mstory1_MapShowPlace][1] + 0x30;
+        x = mstory1_PlacePicturePos[mstory1_MapShowPlace][0] + 0x30;
+        y = mstory1_PlacePicturePos[mstory1_MapShowPlace][1] + 0x30;
         angle = j * 45.0f;
         x = x + cosdf(angle) * 32.0f;
         y = y - sindf(angle) * 32.0f;
@@ -660,9 +660,9 @@ void mstory1_ObjMoveForward(omObjData *obj, f32 speed, s16 frames) {
 }
 
 
-const s32 D_80114C6C_mstory1[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
+const s32 mstory1_PlacePictureFiles[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
 
-const s16 D_80114C88_mstory1[][2] = {
+const s16 mstory1_PlacePicturePos[][2] = {
     { 57, 20 },
     { 129, 36 },
     { 200, 22 },

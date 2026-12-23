@@ -8,25 +8,25 @@ void mstory1_CameraApply();
 void mstory1_MainUpdate(omObjData *);
 void mstory1_ExitWatch();
 void mstory1_TransitionCreate();
-void mstory1_SceneDk(void);
 void mstory1_SceneWario(void);
-void mstory1_SceneWaluigi(void);
+void mstory1_SceneYoshi(void);
+void mstory1_SceneDk(void);
 void mstory1_OvlEntry(void);
-extern s16 mstory1_StageModelDk;
-void mstory1_PlayerProcDk(void);
-void mstory1_TumbleProcDk(void);
-void mstory1_RivalProcDk(void);
-void mstory1_BowserProcDk(void);
-void mstory1_BabyBowserProcDk(void);
-void mstory1_BabyBowserCopyProcDk(void);
-void mstory1_StarProcDk(void);
-void mstory1_StarFloatDk(void);
-void mstory1_StampProcDk(void);
-void mstory1_VoiceProcDk(void);
+extern s16 mstory1_StageModelWario;
+void mstory1_PlayerProcWario(void);
+void mstory1_TumbleProcWario(void);
+void mstory1_RivalProcWario(void);
+void mstory1_BowserProcWario(void);
+void mstory1_BabyBowserProcWario(void);
+void mstory1_BabyBowserCopyProcWario(void);
+void mstory1_StarProcWario(void);
+void mstory1_StarFloatWario(void);
+void mstory1_StampProcWario(void);
+void mstory1_VoiceProcWario(void);
 void mstory1_MesWinCreate(void);
-extern s16 mstory1_TumbleFaceAnimDk;
+extern s16 mstory1_TumbleFaceAnimWario;
 extern s16 D_80115A22_mstory1;
-void mstory1_TumbleStep1Dk();
+void mstory1_TumbleStep1Wario();
 f32 HuCurveInterp(f32 *, f32 *, f32);
 extern s32 mstory1_MapShowDoneF;
 extern s32 mstory1_SceneState;
@@ -38,31 +38,31 @@ void mstory1_ObjMoveToBEx(omObjData *, Vec *, s32, s32);
 void mstory1_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory1_MapShowPlace;
 void mstory1_MapShowProc(void);
-extern const Vec D_80114E40_mstory1;
+extern const Vec mstory1_PlayerTurn7Wario;
 extern void (*D_801158F4_mstory1)(void);
-void func_801081D8_mstory1(void);
-extern const Vec D_80114E4C_mstory1;
+void mstory1_IdleStepWario(void);
+extern const Vec mstory1_PlayerTurn8Wario;
 extern void (*D_801158F4_mstory1)(void);
-extern const Vec D_80115050_mstory1;
+extern const Vec mstory1_StarTurn2Wario;
 extern void (*D_80115984_mstory1)(void);
-extern const Vec D_80114F00_mstory1;
-extern const Vec D_80114F0C_mstory1;
+extern const Vec mstory1_TumbleGoal3Wario;
+extern const Vec mstory1_TumbleTurn10Wario;
 extern void (*D_8011590C_mstory1)(void);
 extern MotionLinkWork *HmfAnimTbl;
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
 s32 mstory1_MotionEndCheck(s16 model);
-extern s16 mstory1_TumbleFaceLinkDk;
+extern s16 mstory1_TumbleFaceLinkWario;
 extern s16 D_80115A26_mstory1;
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 void espAttrSet(u16, u16);
-extern s32 mstory1_StarFloatAngleDk;
+extern s32 mstory1_StarFloatAngleWario;
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory1_StarScriptDk;
+} mstory1_StarScriptWario;
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
@@ -79,8 +79,8 @@ void mstory1_TransitionShow(void);
 void mstory1_CameraApply(void);
 void mstory1_ExitSetA(void);
 void mstory1_MapShowStart(s32 arg0);
-extern s32 D_80114C6C_mstory1[];
-extern s16 D_80114C88_mstory1[][2];
+extern s32 mstory1_PlacePictureFiles[];
+extern s16 mstory1_PlacePicturePos[][2];
 extern s16 mstory1_MapShowSpr[];
 extern s16 mstory1_MapShowMarkSpr[];
 extern s16 mstory1_MapShowFadeSpr;
@@ -110,8 +110,8 @@ void mstory1_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 
 void mstory1_ObjRotTo(omObjData *obj, Vec *rot, s32 frames);
 void mstory1_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
 void mstory1_MotionEndWait(s16 model);
-// Build the spline path used by the Donkey Kong scene.
-PathInfo *mstory1_PathCreateDk(Vec *pts, s16 flags) {
+// Build the spline path used by the Wario scene.
+PathInfo *mstory1_PathCreateWario(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -181,7 +181,7 @@ PathInfo *mstory1_PathCreateDk(Vec *pts, s16 flags) {
 }
 
 // Get the position at a point along a path.
-void mstory1_PathEvalDk(SplinePath *sp, f32 t, Vec *out) {
+void mstory1_PathEvalWario(SplinePath *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -350,31 +350,31 @@ void mstory1_PathEvalDk(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory1_PathFreeDk(UnkBufferHeader *arg0) {
+void mstory1_PathFreeWario(UnkBufferHeader *arg0) {
     HuMemFree(arg0->unk_0C);
     HuMemFree(arg0);
 }
 
-// Start the processes of the Donkey Kong scene.
-void mstory1_SceneDk(void) {
+// Start the processes of the Wario scene.
+void mstory1_SceneWario(void) {
     mstory1_MesWinCreate();
-    mstory1_StageModelDk = ModelRead3(9, 0x2B9);
-    omAddPrcObj(mstory1_PlayerProcDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_TumbleProcDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_RivalProcDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_BowserProcDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_BabyBowserProcDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_BabyBowserCopyProcDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_StarProcDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_StarFloatDk, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory1_StampProcDk, 0x384, 0x800, 0);
-    omAddPrcObj(mstory1_VoiceProcDk, 0x384, 0x800, 0);
+    mstory1_StageModelWario = ModelRead3(9, 0x2B9);
+    omAddPrcObj(mstory1_PlayerProcWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_TumbleProcWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_RivalProcWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_BowserProcWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_BabyBowserProcWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_BabyBowserCopyProcWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_StarProcWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_StarFloatWario, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory1_StampProcWario, 0x384, 0x800, 0);
+    omAddPrcObj(mstory1_VoiceProcWario, 0x384, 0x800, 0);
     HuPrcVSleep();
-    Hu3DModelAttrChange(mstory1_StageModelDk, 4, 4);
+    Hu3DModelAttrChange(mstory1_StageModelWario, 4, 4);
 }
 
 // Step that does nothing.
-void func_801081D8_mstory1(void) {
+void mstory1_IdleStepWario(void) {
 }
 
 typedef struct MStory1Cast {
@@ -385,28 +385,28 @@ typedef struct MStory1Cast {
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
 } MStory1Cast; // sizeof 0x18
-extern MStory1Cast mstory1_CastDk[];
+extern MStory1Cast mstory1_CastWario[];
 extern s32 D_800A178C_main[][6];
-extern const s32 D_80114D10_mstory1[];
-extern const s32 D_80114D30_mstory1[];
-extern const s32 D_80114D50_mstory1[];
-extern const s32 D_80114D70_mstory1[];
+extern const s32 mstory1_PlayerMotion5FilesWario[];
+extern const s32 mstory1_PlayerMotion6FilesWario[];
+extern const s32 mstory1_PlayerMotion7FilesWario[];
+extern const s32 mstory1_PlayerMotion9FilesWario[];
 extern s16 D_80115A14_mstory1[4];
-extern Vec mstory1_PlayerPosDk;
-extern const Vec D_80114CB0_mstory1;
-void mstory1_PlayerIdleDk(void);
+extern Vec mstory1_PlayerPosWario;
+extern const Vec mstory1_PlayerStartPosWario;
+void mstory1_PlayerIdleWario(void);
 // Process: create the player's character and run its steps.
-void mstory1_PlayerProcDk(void) {
+void mstory1_PlayerProcWario(void) {
     omObjData *obj;
     s16 chr;
 
     obj = omAddObj(0x14, 6, 0x10, -1, NULL);
-    mstory1_CastDk[0].obj = obj;
-    mstory1_CastDk[0].flags = 0;
-    mstory1_CastDk[0].unkC = 0;
+    mstory1_CastWario[0].obj = obj;
+    mstory1_CastWario[0].flags = 0;
+    mstory1_CastWario[0].unkC = 0;
     chr = GwStory.unk1;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
-    obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+    obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
     if (GwStory.unk1 == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
     }
@@ -419,11 +419,11 @@ void mstory1_PlayerProcDk(void) {
     MotionRead(obj, 2, HuCharDataIdGet(chr, 0x2F));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 1));
     MotionRead(obj, 4, HuCharDataIdGet(chr, 0x21));
-    MotionRead(obj, 5, D_80114D10_mstory1[chr]);
-    MotionRead(obj, 6, D_80114D30_mstory1[chr]);
-    MotionRead(obj, 7, D_80114D50_mstory1[chr]);
+    MotionRead(obj, 5, mstory1_PlayerMotion5FilesWario[chr]);
+    MotionRead(obj, 6, mstory1_PlayerMotion6FilesWario[chr]);
+    MotionRead(obj, 7, mstory1_PlayerMotion7FilesWario[chr]);
     MotionRead(obj, 8, HuCharDataIdGet(chr, 0x33));
-    MotionRead(obj, 9, D_80114D70_mstory1[chr]);
+    MotionRead(obj, 9, mstory1_PlayerMotion9FilesWario[chr]);
     MotionRead(obj, 10, HuCharDataIdGet(chr, 0x9B));
     D_80115A14_mstory1[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
     D_80115A14_mstory1[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
@@ -438,45 +438,45 @@ void mstory1_PlayerProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 120.0f, 0.0f);
-    mstory1_PlayerPosDk = D_80114CB0_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_PlayerPosDk.x, mstory1_PlayerPosDk.y, mstory1_PlayerPosDk.z);
-    Hu3DModelPosSet(obj->model[2], mstory1_PlayerPosDk.x, -5.0f, mstory1_PlayerPosDk.z);
-    Hu3DModelPosSet(obj->model[4], mstory1_PlayerPosDk.x, mstory1_PlayerPosDk.y, mstory1_PlayerPosDk.z);
-    omPrcSetDestructor(0, mstory1_PlayerIdleDk);
-    mstory1_CastDk[0].func = func_801081D8_mstory1;
+    mstory1_PlayerPosWario = mstory1_PlayerStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_PlayerPosWario.x, mstory1_PlayerPosWario.y, mstory1_PlayerPosWario.z);
+    Hu3DModelPosSet(obj->model[2], mstory1_PlayerPosWario.x, -5.0f, mstory1_PlayerPosWario.z);
+    Hu3DModelPosSet(obj->model[4], mstory1_PlayerPosWario.x, mstory1_PlayerPosWario.y, mstory1_PlayerPosWario.z);
+    omPrcSetDestructor(0, mstory1_PlayerIdleWario);
+    mstory1_CastWario[0].func = mstory1_IdleStepWario;
     while (TRUE) {
-        ((void (*)(omObjData *))mstory1_CastDk[0].func)(obj);
+        ((void (*)(omObjData *))mstory1_CastWario[0].func)(obj);
         HuPrcVSleep();
     }
 }
 
 // Nothing to free for the player's character.
-void mstory1_PlayerIdleDk(void) {
+void mstory1_PlayerIdleWario(void) {
 }
 
-const Vec D_80114CB0_mstory1 = { -120.0f, 0.0f, 480.0f };
+const Vec mstory1_PlayerStartPosWario = { -120.0f, 0.0f, 480.0f };
 
-const Vec D_80114CBC_mstory1 = { 38.0f, 100.0f, 214.0f };
+const Vec mstory1_TumbleStartPosWario = { 38.0f, 100.0f, 214.0f };
 
-const Vec D_80114CC8_mstory1 = { 150.0f, 0.0f, 384.0f };
+const Vec mstory1_RivalStartPosWario = { 150.0f, 0.0f, 384.0f };
 
-const Vec D_80114CD4_mstory1 = { -800.0f, 0.0f, 480.0f };
+const Vec mstory1_BowserStartPosWario = { -800.0f, 0.0f, 480.0f };
 
-const Vec D_80114CE0_mstory1 = { -700.0f, 0.0f, 300.0f };
+const Vec mstory1_BabyBowserStartPosWario = { -700.0f, 0.0f, 300.0f };
 
-const Vec D_80114CEC_mstory1 = { -800.0f, 0.0f, 300.0f };
+const Vec mstory1_BabyBowserCopyStartPosWario = { -800.0f, 0.0f, 300.0f };
 
-const Vec D_80114CF8_mstory1 = { 0.0f, 200.0f, 150.0f };
+const Vec mstory1_StarStartPosWario = { 0.0f, 200.0f, 150.0f };
 
-const Vec D_80114D04_mstory1 = { 0.0f, 200.0f, 100.0f };
+const Vec mstory1_StampStartPosWario = { 0.0f, 200.0f, 100.0f };
 
-const s32 D_80114D10_mstory1[] = { 0x1D003E, 0x1D0048, 0x1D0052, 0x1D005B, 0x1D0065, 0x1D006E, 0x1D003E, 0x1D003E };
+const s32 mstory1_PlayerMotion5FilesWario[] = { 0x1D003E, 0x1D0048, 0x1D0052, 0x1D005B, 0x1D0065, 0x1D006E, 0x1D003E, 0x1D003E };
 
-const s32 D_80114D30_mstory1[] = { 0x1D0040, 0x1D004B, 0x1D0054, 0x1D005D, 0x1D0067, 0x1D0070, 0x1D0040, 0x1D0040 };
+const s32 mstory1_PlayerMotion6FilesWario[] = { 0x1D0040, 0x1D004B, 0x1D0054, 0x1D005D, 0x1D0067, 0x1D0070, 0x1D0040, 0x1D0040 };
 
-const s32 D_80114D50_mstory1[] = { 0x1D0041, 0x1D004C, 0x1D0055, 0x1D005E, 0x1D0068, 0x1D0071, 0x1D0041, 0x1D0041 };
+const s32 mstory1_PlayerMotion7FilesWario[] = { 0x1D0041, 0x1D004C, 0x1D0055, 0x1D005E, 0x1D0068, 0x1D0071, 0x1D0041, 0x1D0041 };
 
-const s32 D_80114D70_mstory1[] = { 0x1D0043, 0x1D004E, 0x1D0057, 0x1D0060, 0x1D006A, 0x1D0073, 0x1D0043, 0x1D0043 };
+const s32 mstory1_PlayerMotion9FilesWario[] = { 0x1D0043, 0x1D004E, 0x1D0057, 0x1D0060, 0x1D006A, 0x1D0073, 0x1D0043, 0x1D0043 };
 
 typedef struct MStory1Motion {
     /* 0x00 */ char unk00[0x1C];
@@ -489,29 +489,29 @@ MStory1Motion *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DModelHookSet(s16, s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void Hu3DMotionTrackOn(s16, s32, char *, s32, s32);
-void mstory1_TumbleStep3Dk(omObjData *obj);
-void mstory1_TumbleStep2Dk(omObjData *arg0);
-void mstory1_StarStep1Dk(omObjData *obj);
-void mstory1_BowserStep1Dk(omObjData *obj);
-void mstory1_VoiceStartDk(s32, s32);
-void mstory1_VoiceStopDk(s32);
-extern s16 mstory1_CameraModelDk;
+void mstory1_TumbleStep3Wario(omObjData *obj);
+void mstory1_TumbleStep2Wario(omObjData *arg0);
+void mstory1_StarStep1Wario(omObjData *obj);
+void mstory1_BowserStep1Wario(omObjData *obj);
+void mstory1_VoiceStartWario(s32, s32);
+void mstory1_VoiceStopWario(s32);
+extern s16 mstory1_CameraModelWario;
 extern s16 D_80115A18_mstory1[];
 
 // A step of the player's character: its part of the conversation.
-void mstory1_PlayerStep1Dk(omObjData *obj) {
-    static const Vec D_80114D90_mstory1 = { 0.0f, 0.0f, 0.0f };
-    static const Vec D_80114D9C_mstory1 = { 0.0f, 180.0f, 0.0f };
-    static const Vec D_80114DA8_mstory1 = { 0.0f, 90.0f, 0.0f };
+void mstory1_PlayerStep1Wario(omObjData *obj) {
+    static const Vec mstory1_PlayerTurn1Wario = { 0.0f, 0.0f, 0.0f };
+    static const Vec mstory1_PlayerTurn5Wario = { 0.0f, 180.0f, 0.0f };
+    static const Vec mstory1_PlayerTurn6Wario = { 0.0f, 90.0f, 0.0f };
     static const Vec D_80114DB4_mstory1 = { 0.0f, -90.0f, 0.0f };
     static const Vec D_80114DC0_mstory1 = { 146.66666f, 0.0f, 480.0f };
-    static const Vec D_80114DCC_mstory1 = { 730.0f, 0.0f, 480.0f };
+    static const Vec mstory1_PlayerGoal3Wario = { 730.0f, 0.0f, 480.0f };
     static const Vec D_80114DD8_mstory1 = { 196.66666f, 0.0f, 480.0f };
-    static const Vec D_80114DE4_mstory1 = { -100.0f, 0.0f, 350.0f };
-    static const Vec D_80114DF0_mstory1 = { -100.0f, 0.0f, 150.0f };
-    static const Vec D_80114DFC_mstory1 = { 0.0f, 20.0f, 0.0f };
-    static const Vec D_80114E08_mstory1 = { 0.0f, 0.0f, 0.0f };
-    static const Vec D_80114E14_mstory1 = { 0.0f, -26.565f, 0.0f };
+    static const Vec mstory1_PlayerGoal1Wario = { -100.0f, 0.0f, 350.0f };
+    static const Vec mstory1_PlayerGoal2Wario = { -100.0f, 0.0f, 150.0f };
+    static const Vec mstory1_PlayerTurn3Wario = { 0.0f, 20.0f, 0.0f };
+    static const Vec mstory1_PlayerTurn4Wario = { 0.0f, 0.0f, 0.0f };
+    static const Vec mstory1_PlayerTurn2Wario = { 0.0f, -26.565f, 0.0f };
     omObjData *obj1;
     s16 model;
     s32 se;
@@ -532,11 +532,11 @@ void mstory1_PlayerStep1Dk(omObjData *obj) {
     mstory1_MotionEndWait(model);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].unk02, 0, 10, 0);
     mstory1_MotionEndWait(model);
-    while (!(mstory1_CastDk[7].flags & 1)) {
+    while (!(mstory1_CastWario[7].flags & 1)) {
         HuPrcVSleep();
     }
-    Hu3DModelAttrChange(mstory1_CastDk[7].obj->model[1], 4, 4);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 4);
+    Hu3DModelAttrChange(mstory1_CastWario[7].obj->model[1], 4, 4);
+    Hu3DModelAttrChange(mstory1_CameraModelWario, 4, 4);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
@@ -582,31 +582,31 @@ void mstory1_PlayerStep1Dk(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     HuAudSeqFadeOut(20);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
-    mstory1_ObjRotTo(obj, (Vec *)&D_80114D90_mstory1, 10);
+    mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn1Wario, 10);
     HuAudSeqPlay(0x72);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
     HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80115A18_mstory1[0]);
     mstory1_MotionEndWait(model);
     se = CharFXPlay(0x262, GwStory.unk1);
     HuPrcSleep(30);
-    obj1 = mstory1_CastDk[6].obj;
-    mstory1_ObjRotTo(obj1, (Vec *)&D_80114E14_mstory1, 3);
-    mstory1_ObjMoveTo(obj1, (Vec *)&D_80114DE4_mstory1, 5);
-    mstory1_ObjRotTo(obj1, (Vec *)&D_80114DFC_mstory1, 3);
-    mstory1_CastDk[1].func = (void (*)(void))mstory1_TumbleStep3Dk;
+    obj1 = mstory1_CastWario[6].obj;
+    mstory1_ObjRotTo(obj1, (Vec *)&mstory1_PlayerTurn2Wario, 3);
+    mstory1_ObjMoveTo(obj1, (Vec *)&mstory1_PlayerGoal1Wario, 5);
+    mstory1_ObjRotTo(obj1, (Vec *)&mstory1_PlayerTurn3Wario, 3);
+    mstory1_CastWario[1].func = (void (*)(void))mstory1_TumbleStep3Wario;
     HuAudFXPlay(0x219);
     HuAudFXStop(se);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
     HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80115A18_mstory1[1]);
-    mstory1_ObjRotTo(obj1, (Vec *)&D_80114E08_mstory1, 3);
-    mstory1_ObjMoveToEx(obj1, (Vec *)&D_80114DF0_mstory1, 10, 0);
+    mstory1_ObjRotTo(obj1, (Vec *)&mstory1_PlayerTurn4Wario, 3);
+    mstory1_ObjMoveToEx(obj1, (Vec *)&mstory1_PlayerGoal2Wario, 10, 0);
     mstory1_MotionEndWait(model);
     HuAudSeqPlay(0x26);
-    mstory1_ObjRotTo(obj, (Vec *)&D_80114D9C_mstory1, 10);
+    mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn5Wario, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80115A18_mstory1[-2]);
-    Hu3DMotionShiftSet(mstory1_CastDk[6].obj->model[1], HmfModelData[mstory1_CastDk[6].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory1_CastWario[6].obj->model[1], HmfModelData[mstory1_CastWario[6].obj->motion[1]].unk02, 0, 10, 2);
     mstory1_MesWinShow();
     if (mstory1_IsPlayerChr(4) == 0) {
         mstory1_MesSay(0x5A17);
@@ -616,73 +616,73 @@ void mstory1_PlayerStep1Dk(omObjData *obj) {
         mstory1_MesSay(0x5B08);
     }
     mstory1_MesWinHide();
-    Hu3DMotionShiftSet(mstory1_CastDk[6].obj->model[1], HmfModelData[mstory1_CastDk[6].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory1_CastWario[6].obj->model[1], HmfModelData[mstory1_CastWario[6].obj->motion[0]].unk02, 0, 10, 2);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[8]].unk02, 0, 10, 0);
     mstory1_MotionEndWait(model);
-    mstory1_CastDk[6].func = (void (*)(void))mstory1_StarStep1Dk;
-    mstory1_CastDk[1].func = (void (*)(void))mstory1_TumbleStep2Dk;
+    mstory1_CastWario[6].func = (void (*)(void))mstory1_StarStep1Wario;
+    mstory1_CastWario[1].func = (void (*)(void))mstory1_TumbleStep2Wario;
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
-    mstory1_CastDk[3].func = (void (*)(void))mstory1_BowserStep1Dk;
+    mstory1_CastWario[3].func = (void (*)(void))mstory1_BowserStep1Wario;
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
-    mstory1_VoiceStartDk(0, 0x1F);
-    mstory1_ObjRotTo(obj, (Vec *)&D_80114DA8_mstory1, 10);
-    mstory1_ObjMoveTo(obj, (Vec *)&D_80114DCC_mstory1, 50);
-    mstory1_VoiceStopDk(0);
+    mstory1_VoiceStartWario(0, 0x1F);
+    mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn6Wario, 10);
+    mstory1_ObjMoveTo(obj, (Vec *)&mstory1_PlayerGoal3Wario, 50);
+    mstory1_VoiceStopWario(0);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    mstory1_CastDk[0].func = func_801081D8_mstory1;
+    mstory1_CastWario[0].func = mstory1_IdleStepWario;
 }
 
 // A step of the player's character: changes motion.
-void mstory1_PlayerStep2Dk(omObjData *obj) {
+void mstory1_PlayerStep2Wario(omObjData *obj) {
     s16 model = obj->model[1];
 
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[9]].unk02, 0, 10, 0);
     mstory1_MotionEndWait(model);
     HuPrcSleep(80);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    D_801158F4_mstory1 = func_801081D8_mstory1;
+    D_801158F4_mstory1 = mstory1_IdleStepWario;
 }
 
 // A step of the player's character: turns.
-void mstory1_PlayerStep3Dk(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &D_80114E40_mstory1, 10);
-    D_801158F4_mstory1 = func_801081D8_mstory1;
+void mstory1_PlayerStep3Wario(omObjData *arg0) {
+    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn7Wario, 10);
+    D_801158F4_mstory1 = mstory1_IdleStepWario;
 }
 
 // A step of the player's character: turns.
-void mstory1_PlayerStep4Dk(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &D_80114E4C_mstory1, 10);
-    D_801158F4_mstory1 = func_801081D8_mstory1;
+void mstory1_PlayerStep4Wario(omObjData *arg0) {
+    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn8Wario, 10);
+    D_801158F4_mstory1 = mstory1_IdleStepWario;
 }
 
-const Vec D_80114E40_mstory1 = { 0.0f, 150.0f, 0.0f };
+const Vec mstory1_PlayerTurn7Wario = { 0.0f, 150.0f, 0.0f };
 
-const Vec D_80114E4C_mstory1 = { 0.0f, 162.4f, 0.0f };
+const Vec mstory1_PlayerTurn8Wario = { 0.0f, 162.4f, 0.0f };
 
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory1_TumbleScriptDk;
-extern Vec mstory1_TumblePosDk;
-extern const Vec D_80114CBC_mstory1;
-extern s32 mstory1_TumbleMotionDk[3];
+} mstory1_TumbleScriptWario;
+extern Vec mstory1_TumblePosWario;
+extern const Vec mstory1_TumbleStartPosWario;
+extern s32 mstory1_TumbleMotionWario[3];
 s16 HuAnimDataRead(void *);
 void HmfAnimFlagSet(s16, s32, s32);
-void mstory1_TumbleIdleDk(void);
+void mstory1_TumbleIdleWario(void);
 // Process: create Tumble and run its steps.
-void mstory1_TumbleProcDk(void) {
+void mstory1_TumbleProcWario(void) {
     omObjData *obj;
     void *data;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory1_TumbleScriptDk.obj = obj;
-    mstory1_TumbleScriptDk.unk8 = 0;
-    mstory1_TumbleScriptDk.unkC = 0;
+    mstory1_TumbleScriptWario.obj = obj;
+    mstory1_TumbleScriptWario.unk8 = 0;
+    mstory1_TumbleScriptWario.unkC = 0;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
-    obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+    obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
     MotionRead(obj, 0, 0xA0076);
     MotionRead(obj, 1, 0x1D0029);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
@@ -692,112 +692,112 @@ void mstory1_TumbleProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 30.0f, 390.0f, 0.0f);
-    mstory1_TumblePosDk = D_80114CBC_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_TumblePosDk.x, mstory1_TumblePosDk.y, mstory1_TumblePosDk.z);
-    Hu3DModelPosSet(obj->model[2], mstory1_TumblePosDk.x, -5.0f, mstory1_TumblePosDk.z);
+    mstory1_TumblePosWario = mstory1_TumbleStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_TumblePosWario.x, mstory1_TumblePosWario.y, mstory1_TumblePosWario.z);
+    Hu3DModelPosSet(obj->model[2], mstory1_TumblePosWario.x, -5.0f, mstory1_TumblePosWario.z);
     data = DataRead(0xA007E);
-    mstory1_TumbleMotionDk[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
+    mstory1_TumbleMotionWario[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(mstory1_TumbleFaceAnimDk, 1, 0);
-    HmfAnimBankSet(mstory1_TumbleFaceAnimDk, 0);
-    mstory1_TumbleFaceLinkDk = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory1_TumbleFaceAnimDk, 0, "c204n_0_DEF");
-    mstory1_TumbleMotionDk[0] = HmfAnimTbl[mstory1_TumbleMotionDk[0]].unk_00;
+    HmfAnimFlagSet(mstory1_TumbleFaceAnimWario, 1, 0);
+    HmfAnimBankSet(mstory1_TumbleFaceAnimWario, 0);
+    mstory1_TumbleFaceLinkWario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory1_TumbleFaceAnimWario, 0, "c204n_0_DEF");
+    mstory1_TumbleMotionWario[0] = HmfAnimTbl[mstory1_TumbleMotionWario[0]].unk_00;
     data = DataRead(0xA0080);
-    mstory1_TumbleMotionDk[1] = HuAnimDataRead(data);
+    mstory1_TumbleMotionWario[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0083);
-    mstory1_TumbleMotionDk[2] = HuAnimDataRead(data);
+    mstory1_TumbleMotionWario[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkDk, mstory1_TumbleFaceAnimDk);
-    omPrcSetDestructor(0, mstory1_TumbleIdleDk);
-    mstory1_TumbleScriptDk.func = func_801081D8_mstory1;
+    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkWario, mstory1_TumbleFaceAnimWario);
+    omPrcSetDestructor(0, mstory1_TumbleIdleWario);
+    mstory1_TumbleScriptWario.func = mstory1_IdleStepWario;
     while (TRUE) {
-        mstory1_TumbleScriptDk.func(obj);
+        mstory1_TumbleScriptWario.func(obj);
         HuPrcVSleep();
     }
 }
 
 // Nothing to free for Tumble.
-void mstory1_TumbleIdleDk(void) {
+void mstory1_TumbleIdleWario(void) {
 }
 
-const Vec D_80114E64_mstory1 = { -5.0f, 300.0f, 0.0f };
+const Vec mstory1_TumbleTurn7Wario = { -5.0f, 300.0f, 0.0f };
 
-extern const Vec D_80114E64_mstory1;
-extern const Vec D_80114E7C_mstory1;
-extern const Vec D_80114E94_mstory1;
-extern const Vec D_80114EA0_mstory1;
-extern const Vec D_80114EAC_mstory1;
-extern const Vec D_80114EB8_mstory1;
-extern const Vec D_80114EC4_mstory1;
-extern const Vec D_80114ED0_mstory1;
-extern const Vec D_80114EDC_mstory1;
-extern const Vec D_80114EE8_mstory1;
-void mstory1_StarStep2Dk();
-void mstory1_StampStep1Dk();
+extern const Vec mstory1_TumbleTurn7Wario;
+extern const Vec mstory1_TumbleTurn3Wario;
+extern const Vec mstory1_TumbleTurn4Wario;
+extern const Vec mstory1_TumbleTurn2Wario;
+extern const Vec mstory1_TumbleTurn9Wario;
+extern const Vec mstory1_TumbleTurn8Wario;
+extern const Vec mstory1_TumbleGoal2Wario;
+extern const Vec mstory1_TumbleGoal1Wario;
+extern const Vec mstory1_TumbleTurn5Wario;
+extern const Vec mstory1_TumbleTurn6Wario;
+void mstory1_StarStep2Wario();
+void mstory1_StampStep1Wario();
 
 // A step of Tumble: its part of the conversation.
-void mstory1_TumbleStep1Dk(omObjData *obj) {
-    static const Vec D_80114E70_mstory1 = { 10.0f, 378.9f, 0.0f };
+void mstory1_TumbleStep1Wario(omObjData *obj) {
+    static const Vec mstory1_TumbleTurn1Wario = { 10.0f, 378.9f, 0.0f };
 
-    mstory1_CastDk[0].func = (void (*)(void))mstory1_PlayerStep2Dk;
-    mstory1_CastDk[6].func = (void (*)(void))mstory1_StarStep2Dk;
-    mstory1_ObjRotTo(obj, (Vec *)&D_80114E70_mstory1, 30);
-    mstory1_ObjMoveTo(obj, &D_80114ED0_mstory1, 20);
+    mstory1_CastWario[0].func = (void (*)(void))mstory1_PlayerStep2Wario;
+    mstory1_CastWario[6].func = (void (*)(void))mstory1_StarStep2Wario;
+    mstory1_ObjRotTo(obj, (Vec *)&mstory1_TumbleTurn1Wario, 30);
+    mstory1_ObjMoveTo(obj, &mstory1_TumbleGoal1Wario, 20);
     HuPrcSleep(30);
-    mstory1_ObjRotTo(obj, &D_80114EA0_mstory1, 10);
-    mstory1_ObjMoveTo(obj, &D_80114EC4_mstory1, 15);
-    mstory1_CastDk[0].func = (void (*)(void))mstory1_PlayerStep3Dk;
+    mstory1_ObjRotTo(obj, &mstory1_TumbleTurn2Wario, 10);
+    mstory1_ObjMoveTo(obj, &mstory1_TumbleGoal2Wario, 15);
+    mstory1_CastWario[0].func = (void (*)(void))mstory1_PlayerStep3Wario;
     if (mstory1_IsPlayerChr(4) == 0) {
-        mstory1_ObjRotToXYZ(mstory1_CastDk[0].obj, 0.0f, 162.4744f, 0.0f, 10);
-        mstory1_ObjRotTo(obj, &D_80114E7C_mstory1, 15);
+        mstory1_ObjRotToXYZ(mstory1_CastWario[0].obj, 0.0f, 162.4744f, 0.0f, 10);
+        mstory1_ObjRotTo(obj, &mstory1_TumbleTurn3Wario, 15);
         HuPrcSleep(20);
-        mstory1_ObjRotTo(obj, &D_80114E94_mstory1, 10);
-        mstory1_ObjRotTo(mstory1_CastDk[6].obj, &D_80114EDC_mstory1, 10);
+        mstory1_ObjRotTo(obj, &mstory1_TumbleTurn4Wario, 10);
+        mstory1_ObjRotTo(mstory1_CastWario[6].obj, &mstory1_TumbleTurn5Wario, 10);
     } else {
-        mstory1_ObjRotTo(obj, &D_80114E7C_mstory1, 10);
-        mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkDk, D_80115A22_mstory1);
+        mstory1_ObjRotTo(obj, &mstory1_TumbleTurn3Wario, 10);
+        mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkWario, D_80115A22_mstory1);
         mstory1_MesWinShow();
         mstory1_MesSay(0x5B04);
         mstory1_MesWinHide();
-        mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkDk, mstory1_TumbleFaceAnimDk);
-        mstory1_ObjRotToXYZ(mstory1_CastDk[0].obj, 0.0f, 162.4744f, 0.0f, 10);
-        mstory1_ObjRotTo(mstory1_CastDk[6].obj, &D_80114EDC_mstory1, 10);
-        mstory1_ObjRotTo(obj, &D_80114E94_mstory1, 20);
+        mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkWario, mstory1_TumbleFaceAnimWario);
+        mstory1_ObjRotToXYZ(mstory1_CastWario[0].obj, 0.0f, 162.4744f, 0.0f, 10);
+        mstory1_ObjRotTo(mstory1_CastWario[6].obj, &mstory1_TumbleTurn5Wario, 10);
+        mstory1_ObjRotTo(obj, &mstory1_TumbleTurn4Wario, 20);
     }
     HuAudFXPlay(0x159);
-    Hu3DMotionShiftSet(mstory1_CastDk[6].obj->model[1], HmfModelData[mstory1_CastDk[6].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory1_CastWario[6].obj->model[1], HmfModelData[mstory1_CastWario[6].obj->motion[1]].unk02, 0, 10, 2);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(4) == 0 ? 0x5A15 : 0x5B05);
     mstory1_MesWinHide();
-    Hu3DMotionShiftSet(mstory1_CastDk[6].obj->model[1], HmfModelData[mstory1_CastDk[6].obj->motion[0]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(mstory1_CastDk[6].obj, &D_80114EE8_mstory1, 10);
-    mstory1_CastDk[7].func = (void (*)(void))mstory1_StampStep1Dk;
-    mstory1_ObjRotTo(obj, &D_80114E64_mstory1, 20);
-    Hu3DMotionShiftSet(mstory1_CastDk[0].obj->model[1], HmfModelData[mstory1_CastDk[0].obj->motion[10]].unk02, 0, 10, 2);
-    while (!(mstory1_CastDk[7].flags & 2)) {
+    Hu3DMotionShiftSet(mstory1_CastWario[6].obj->model[1], HmfModelData[mstory1_CastWario[6].obj->motion[0]].unk02, 0, 10, 2);
+    mstory1_ObjRotTo(mstory1_CastWario[6].obj, &mstory1_TumbleTurn6Wario, 10);
+    mstory1_CastWario[7].func = (void (*)(void))mstory1_StampStep1Wario;
+    mstory1_ObjRotTo(obj, &mstory1_TumbleTurn7Wario, 20);
+    Hu3DMotionShiftSet(mstory1_CastWario[0].obj->model[1], HmfModelData[mstory1_CastWario[0].obj->motion[10]].unk02, 0, 10, 2);
+    while (!(mstory1_CastWario[7].flags & 2)) {
         HuPrcVSleep();
     }
-    mstory1_CastDk[0].func = (void (*)(void))mstory1_PlayerStep1Dk;
+    mstory1_CastWario[0].func = (void (*)(void))mstory1_PlayerStep1Wario;
     HuPrcSleep(40);
-    mstory1_ObjRotTo(obj, &D_80114EB8_mstory1, 50);
-    mstory1_ObjRotTo(obj, &D_80114EAC_mstory1, 40);
-    mstory1_CastDk[1].func = func_801081D8_mstory1;
+    mstory1_ObjRotTo(obj, &mstory1_TumbleTurn8Wario, 50);
+    mstory1_ObjRotTo(obj, &mstory1_TumbleTurn9Wario, 40);
+    mstory1_CastWario[1].func = mstory1_IdleStepWario;
 }
 
 // A step of Tumble: its part of the conversation.
-void mstory1_TumbleStep2Dk(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &D_80114F0C_mstory1, 10);
-    mstory1_ObjMoveTo(arg0, &D_80114F00_mstory1, 50);
+void mstory1_TumbleStep2Wario(omObjData *arg0) {
+    mstory1_ObjRotTo(arg0, &mstory1_TumbleTurn10Wario, 10);
+    mstory1_ObjMoveTo(arg0, &mstory1_TumbleGoal3Wario, 50);
     Hu3DModelAttrChange(arg0->model[1], 4, 4);
     Hu3DModelAttrChange(arg0->model[2], 4, 4);
-    D_8011590C_mstory1 = func_801081D8_mstory1;
+    D_8011590C_mstory1 = mstory1_IdleStepWario;
 }
 
 // A step of Tumble: places models.
-void mstory1_TumbleStep3Dk(omObjData *obj) {
+void mstory1_TumbleStep3Wario(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
     Vec base;
@@ -816,8 +816,8 @@ void mstory1_TumbleStep3Dk(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelPosSet(model, base.x, y + base.y, base.z);
-    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkDk, D_80115A26_mstory1);
-    D_8011590C_mstory1 = func_801081D8_mstory1;
+    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkWario, D_80115A26_mstory1);
+    D_8011590C_mstory1 = mstory1_IdleStepWario;
 }
 
 extern struct {
@@ -825,29 +825,29 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory1_RivalScriptDk;
-extern Vec mstory1_RivalPosDk;
-extern const Vec D_80114CC8_mstory1;
-void mstory1_RivalIdleDk();
-void mstory1_RivalStep1Dk();
+} mstory1_RivalScriptWario;
+extern Vec mstory1_RivalPosWario;
+extern const Vec mstory1_RivalStartPosWario;
+void mstory1_RivalIdleWario();
+void mstory1_RivalStep1Wario();
 
 // Process: create the rival and run its steps.
-void mstory1_RivalProcDk(void) {
+void mstory1_RivalProcWario(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory1_RivalScriptDk.obj = obj;
-    mstory1_RivalScriptDk.unk8 = 0;
-    mstory1_RivalScriptDk.unkC = 0;
+    mstory1_RivalScriptWario.obj = obj;
+    mstory1_RivalScriptWario.unk8 = 0;
+    mstory1_RivalScriptWario.unkC = 0;
     if (mstory1_IsPlayerChr(4) == 0) {
         obj->model[1] = ModelRead3(0x500A0, 0x2B9);
-        obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+        obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
         MotionRead(obj, 0, 0x50000);
         MotionRead(obj, 1, 0x1D0063);
         MotionRead(obj, 2, 0x1D0064);
     } else {
         obj->model[1] = ModelRead3(0x300A0, 0x2B9);
-        obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+        obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
         MotionRead(obj, 0, 0x30000);
         MotionRead(obj, 1, 0x1D0046);
         MotionRead(obj, 2, 0x1D0047);
@@ -859,49 +859,49 @@ void mstory1_RivalProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 340.0f, 0.0f);
-    mstory1_RivalPosDk = D_80114CC8_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_RivalPosDk.x, mstory1_RivalPosDk.y, mstory1_RivalPosDk.z);
-    Hu3DModelPosSet(obj->model[2], mstory1_RivalPosDk.x, -5.0f, mstory1_RivalPosDk.z);
-    omPrcSetDestructor(0, mstory1_RivalIdleDk);
-    mstory1_RivalScriptDk.func = mstory1_RivalStep1Dk;
+    mstory1_RivalPosWario = mstory1_RivalStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_RivalPosWario.x, mstory1_RivalPosWario.y, mstory1_RivalPosWario.z);
+    Hu3DModelPosSet(obj->model[2], mstory1_RivalPosWario.x, -5.0f, mstory1_RivalPosWario.z);
+    omPrcSetDestructor(0, mstory1_RivalIdleWario);
+    mstory1_RivalScriptWario.func = mstory1_RivalStep1Wario;
     while (1) {
-        mstory1_RivalScriptDk.func(obj);
+        mstory1_RivalScriptWario.func(obj);
         HuPrcVSleep();
     }
 }
 
 // Nothing to free for the rival.
-void mstory1_RivalIdleDk(void) {
+void mstory1_RivalIdleWario(void) {
 }
 
-const Vec D_80114E7C_mstory1 = { 20.0f, 320.0f, 0.0f };
+const Vec mstory1_TumbleTurn3Wario = { 20.0f, 320.0f, 0.0f };
 const Vec D_80114E88_mstory1 = { 0.0f, 450.0f, 0.0f };
 
-const Vec D_80114E94_mstory1 = { 0.0f, 225.0f, 0.0f };
+const Vec mstory1_TumbleTurn4Wario = { 0.0f, 225.0f, 0.0f };
 
-const Vec D_80114EA0_mstory1 = { 0.0f, 134.2f, 0.0f };
+const Vec mstory1_TumbleTurn2Wario = { 0.0f, 134.2f, 0.0f };
 
-const Vec D_80114EAC_mstory1 = { 0.0f, 320.0f, 0.0f };
+const Vec mstory1_TumbleTurn9Wario = { 0.0f, 320.0f, 0.0f };
 
-const Vec D_80114EB8_mstory1 = { -30.0f, 260.0f, 0.0f };
+const Vec mstory1_TumbleTurn8Wario = { -30.0f, 260.0f, 0.0f };
 
-const Vec D_80114EC4_mstory1 = { 238.0f, 100.0f, 214.0f };
+const Vec mstory1_TumbleGoal2Wario = { 238.0f, 100.0f, 214.0f };
 
-const Vec D_80114ED0_mstory1 = { 88.0f, 100.0f, 360.0f };
+const Vec mstory1_TumbleGoal1Wario = { 88.0f, 100.0f, 360.0f };
 
-const Vec D_80114EDC_mstory1 = { 30.0f, -20.0f, 0.0f };
+const Vec mstory1_TumbleTurn5Wario = { 30.0f, -20.0f, 0.0f };
 
-const Vec D_80114EE8_mstory1 = { 0.0f, 0.0f, 0.0f };
+const Vec mstory1_TumbleTurn6Wario = { 0.0f, 0.0f, 0.0f };
 const Vec D_80114EF4_mstory1 = { 384.66666f, 100.0f, 214.0f };
 
-const Vec D_80114F00_mstory1 = { 918.0f, 100.0f, 214.0f };
+const Vec mstory1_TumbleGoal3Wario = { 918.0f, 100.0f, 214.0f };
 
-const Vec D_80114F0C_mstory1 = { 0.0f, 90.0f, 0.0f };
+const Vec mstory1_TumbleTurn10Wario = { 0.0f, 90.0f, 0.0f };
 const Vec D_80114F18_mstory1 = { 0.0f, 270.0f, 0.0f };
 
 // A step of the rival: its part of the conversation.
-void mstory1_RivalStep1Dk(omObjData *obj) {
-    static const Vec D_80114F24_mstory1 = { 200.0f, 0.0f, 1200.0f };
+void mstory1_RivalStep1Wario(omObjData *obj) {
+    static const Vec mstory1_RivalGoal1Wario = { 200.0f, 0.0f, 1200.0f };
 
     HuPrcSleep(10);
     if (mstory1_IsPlayerChr(4) == 0) {
@@ -911,25 +911,25 @@ void mstory1_RivalStep1Dk(omObjData *obj) {
     }
     HuPrcSleep(20);
     if (mstory1_IsPlayerChr(4) == 0) {
-        mstory1_ModelFaceSet(mstory1_CastDk[1].obj->model[1], mstory1_TumbleFaceLinkDk, D_80115A22_mstory1);
+        mstory1_ModelFaceSet(mstory1_CastWario[1].obj->model[1], mstory1_TumbleFaceLinkWario, D_80115A22_mstory1);
         mstory1_MesWinShow();
         mstory1_MesSay(0x5A14);
         mstory1_MesWinHide();
-        mstory1_ModelFaceSet(mstory1_CastDk[1].obj->model[1], mstory1_TumbleFaceLinkDk, mstory1_TumbleFaceAnimDk);
+        mstory1_ModelFaceSet(mstory1_CastWario[1].obj->model[1], mstory1_TumbleFaceLinkWario, mstory1_TumbleFaceAnimWario);
     }
-    mstory1_CastDk[1].func = mstory1_TumbleStep1Dk;
+    mstory1_CastWario[1].func = mstory1_TumbleStep1Wario;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
     if (mstory1_IsPlayerChr(4) == 0) {
         CharFXPlay(0x286, 4);
     } else {
         CharFXPlay(0x286, 1);
     }
-    mstory1_VoiceStartDk(2, 40);
-    mstory1_ObjMoveTo(obj, (Vec *)&D_80114F24_mstory1, 40);
-    mstory1_VoiceStopDk(2);
+    mstory1_VoiceStartWario(2, 40);
+    mstory1_ObjMoveTo(obj, (Vec *)&mstory1_RivalGoal1Wario, 40);
+    mstory1_VoiceStopWario(2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    mstory1_CastDk[2].func = func_801081D8_mstory1;
+    mstory1_CastWario[2].func = mstory1_IdleStepWario;
 }
 
 extern struct {
@@ -937,21 +937,21 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory1_BowserScriptDk;
-extern Vec mstory1_BowserPosDk;
-extern const Vec D_80114CD4_mstory1;
-void mstory1_BowserIdleDk();
+} mstory1_BowserScriptWario;
+extern Vec mstory1_BowserPosWario;
+extern const Vec mstory1_BowserStartPosWario;
+void mstory1_BowserIdleWario();
 
 // Process: create Bowser and run its steps.
-void mstory1_BowserProcDk(void) {
+void mstory1_BowserProcWario(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory1_BowserScriptDk.obj = obj;
-    mstory1_BowserScriptDk.unk8 = 0;
-    mstory1_BowserScriptDk.unkC = 0;
+    mstory1_BowserScriptWario.obj = obj;
+    mstory1_BowserScriptWario.unk8 = 0;
+    mstory1_BowserScriptWario.unkC = 0;
     obj->model[1] = ModelRead3(0xA002F, 0x2B9);
-    obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+    obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
     Hu3DModelScaleSet(obj->model[2], 3.0f, 1.0f, 3.0f);
     MotionRead(obj, 0, 0xA0030);
     MotionRead(obj, 1, 0xA0035);
@@ -966,34 +966,34 @@ void mstory1_BowserProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
-    mstory1_BowserPosDk = D_80114CD4_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_BowserPosDk.x, mstory1_BowserPosDk.y, mstory1_BowserPosDk.z);
-    Hu3DModelPosSet(obj->model[2], mstory1_BowserPosDk.x, -5.0f, mstory1_BowserPosDk.z);
-    omPrcSetDestructor(0, mstory1_BowserIdleDk);
-    mstory1_BowserScriptDk.func = func_801081D8_mstory1;
+    mstory1_BowserPosWario = mstory1_BowserStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_BowserPosWario.x, mstory1_BowserPosWario.y, mstory1_BowserPosWario.z);
+    Hu3DModelPosSet(obj->model[2], mstory1_BowserPosWario.x, -5.0f, mstory1_BowserPosWario.z);
+    omPrcSetDestructor(0, mstory1_BowserIdleWario);
+    mstory1_BowserScriptWario.func = mstory1_IdleStepWario;
     while (1) {
-        mstory1_BowserScriptDk.func(obj);
+        mstory1_BowserScriptWario.func(obj);
         HuPrcVSleep();
     }
 }
 
 // Nothing to free for Bowser.
-void mstory1_BowserIdleDk(void) {
+void mstory1_BowserIdleWario(void) {
 }
 
-const Vec D_80114F30_mstory1 = { 0.0f, 0.0f, 480.0f };
+const Vec mstory1_BowserGoal1Wario = { 0.0f, 0.0f, 480.0f };
 
-extern const Vec D_80114F30_mstory1;
-extern const Vec D_80114F48_mstory1;
-extern const Vec D_80114F54_mstory1;
-extern const Vec D_80114F6C_mstory1;
-extern const Vec D_80114F78_mstory1;
-void mstory1_BabyBowserStep1Dk(omObjData *obj);
-void mstory1_BabyBowserCopyStep1Dk(omObjData *obj);
+extern const Vec mstory1_BowserGoal1Wario;
+extern const Vec mstory1_BowserTurn1Wario;
+extern const Vec mstory1_BowserTurn4Wario;
+extern const Vec mstory1_BowserTurn2Wario;
+extern const Vec mstory1_BowserTurn3Wario;
+void mstory1_BabyBowserStep1Wario(omObjData *obj);
+void mstory1_BabyBowserCopyStep1Wario(omObjData *obj);
 
 // A step of Bowser: its part of the conversation.
-void mstory1_BowserStep1Dk(omObjData *obj) {
-    static const Vec D_80114F3C_mstory1 = { 800.0f, 0.0f, 480.0f };
+void mstory1_BowserStep1Wario(omObjData *obj) {
+    static const Vec mstory1_BowserGoal2Wario = { 800.0f, 0.0f, 480.0f };
     u16 model;
 
     HuPrcSleep(80);
@@ -1005,32 +1005,32 @@ void mstory1_BowserStep1Dk(omObjData *obj) {
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(4) == 0 ? 0x5A19 : 0x5B09);
     mstory1_MesWinHide();
-    mstory1_CastDk[4].func = (void (*)(void))mstory1_BabyBowserStep1Dk;
-    mstory1_CastDk[5].func = (void (*)(void))mstory1_BabyBowserCopyStep1Dk;
-    mstory1_ObjMoveTo(obj, &D_80114F30_mstory1, 60);
+    mstory1_CastWario[4].func = (void (*)(void))mstory1_BabyBowserStep1Wario;
+    mstory1_CastWario[5].func = (void (*)(void))mstory1_BabyBowserCopyStep1Wario;
+    mstory1_ObjMoveTo(obj, &mstory1_BowserGoal1Wario, 60);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114F48_mstory1, 20);
+    mstory1_ObjRotTo(obj, &mstory1_BowserTurn1Wario, 20);
     HuAudFXPlay(0x29C);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(4) == 0 ? 0x5A1A : 0x5B0A);
     mstory1_MesWinHide();
-    mstory1_CastDk[3].flags |= 1;
+    mstory1_CastWario[3].flags |= 1;
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
     HuPrcSleep(30);
-    while (!(mstory1_CastDk[4].flags & 1)) {
+    while (!(mstory1_CastWario[4].flags & 1)) {
         HuPrcVSleep();
     }
-    mstory1_ObjRotTo(obj, &D_80114F6C_mstory1, 10);
+    mstory1_ObjRotTo(obj, &mstory1_BowserTurn2Wario, 10);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(4) == 0 ? 0x5A1C : 0x5B0C);
     mstory1_MesWinHide();
-    mstory1_CastDk[3].flags |= 2;
-    while (!(mstory1_CastDk[5].flags & 1)) {
+    mstory1_CastWario[3].flags |= 2;
+    while (!(mstory1_CastWario[5].flags & 1)) {
         HuPrcVSleep();
     }
-    mstory1_ObjRotTo(obj, &D_80114F78_mstory1, 10);
+    mstory1_ObjRotTo(obj, &mstory1_BowserTurn3Wario, 10);
     HuPrcSleep(50);
-    mstory1_ObjRotTo(obj, &D_80114F48_mstory1, 15);
+    mstory1_ObjRotTo(obj, &mstory1_BowserTurn1Wario, 15);
     HuPrcSleep(30);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(20);
@@ -1042,14 +1042,14 @@ void mstory1_BowserStep1Dk(omObjData *obj) {
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(4) == 0 ? 0x5A1E : 0x5B0E);
     mstory1_MesWinHide();
-    mstory1_CastDk[3].flags |= 4;
+    mstory1_CastWario[3].flags |= 4;
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114F54_mstory1, 10);
-    mstory1_ObjMoveTo(obj, (Vec *)&D_80114F3C_mstory1, 50);
+    mstory1_ObjRotTo(obj, &mstory1_BowserTurn4Wario, 10);
+    mstory1_ObjMoveTo(obj, (Vec *)&mstory1_BowserGoal2Wario, 50);
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     mstory1_ExitSetA();
-    mstory1_CastDk[3].func = func_801081D8_mstory1;
+    mstory1_CastWario[3].func = mstory1_IdleStepWario;
 }
 
 extern struct {
@@ -1057,21 +1057,21 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory1_BabyBowserScriptDk;
-extern Vec mstory1_BabyBowserPosDk;
-extern const Vec D_80114CE0_mstory1;
-void mstory1_BabyBowserIdleDk();
+} mstory1_BabyBowserScriptWario;
+extern Vec mstory1_BabyBowserPosWario;
+extern const Vec mstory1_BabyBowserStartPosWario;
+void mstory1_BabyBowserIdleWario();
 
 // Process: create Baby Bowser and run its steps.
-void mstory1_BabyBowserProcDk(void) {
+void mstory1_BabyBowserProcWario(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory1_BabyBowserScriptDk.obj = obj;
-    mstory1_BabyBowserScriptDk.unk8 = 0;
-    mstory1_BabyBowserScriptDk.unkC = 0;
+    mstory1_BabyBowserScriptWario.obj = obj;
+    mstory1_BabyBowserScriptWario.unk8 = 0;
+    mstory1_BabyBowserScriptWario.unkC = 0;
     obj->model[1] = ModelRead3(0xA00EE, 0x2B9);
-    obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+    obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
     MotionRead(obj, 0, 0xA00EF);
     MotionRead(obj, 1, 0xA00F1);
     MotionRead(obj, 2, 0xA00F0);
@@ -1084,39 +1084,39 @@ void mstory1_BabyBowserProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
-    mstory1_BabyBowserPosDk = D_80114CE0_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_BabyBowserPosDk.x, mstory1_BabyBowserPosDk.y, mstory1_BabyBowserPosDk.z);
-    Hu3DModelPosSet(obj->model[2], mstory1_BabyBowserPosDk.x, -5.0f, mstory1_BabyBowserPosDk.z);
-    omPrcSetDestructor(0, mstory1_BabyBowserIdleDk);
-    mstory1_BabyBowserScriptDk.func = func_801081D8_mstory1;
+    mstory1_BabyBowserPosWario = mstory1_BabyBowserStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_BabyBowserPosWario.x, mstory1_BabyBowserPosWario.y, mstory1_BabyBowserPosWario.z);
+    Hu3DModelPosSet(obj->model[2], mstory1_BabyBowserPosWario.x, -5.0f, mstory1_BabyBowserPosWario.z);
+    omPrcSetDestructor(0, mstory1_BabyBowserIdleWario);
+    mstory1_BabyBowserScriptWario.func = mstory1_IdleStepWario;
     while (1) {
-        mstory1_BabyBowserScriptDk.func(obj);
+        mstory1_BabyBowserScriptWario.func(obj);
         HuPrcVSleep();
     }
 }
 
 // Nothing to free for Baby Bowser.
-void mstory1_BabyBowserIdleDk(void) {
+void mstory1_BabyBowserIdleWario(void) {
 }
 
-extern const Vec D_80114F84_mstory1;
-extern const Vec D_80114F90_mstory1;
-extern const Vec D_80114F9C_mstory1;
-extern const Vec D_80114FA8_mstory1;
-extern const Vec D_80114FB4_mstory1;
-extern const Vec D_80114FC0_mstory1;
+extern const Vec mstory1_BabyBowserGoal1Wario;
+extern const Vec mstory1_BabyBowserGoal2Wario;
+extern const Vec mstory1_BabyBowserTurn1Wario;
+extern const Vec mstory1_BabyBowserTurn3Wario;
+extern const Vec mstory1_BabyBowserTurn2Wario;
+extern const Vec mstory1_BabyBowserTurn4Wario;
 
 // A step of Baby Bowser: its part of the conversation.
-void mstory1_BabyBowserStep1Dk(omObjData *obj) {
+void mstory1_BabyBowserStep1Wario(omObjData *obj) {
     s16 model;
 
     model = obj->model[1];
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    mstory1_ObjMoveTo(obj, &D_80114F84_mstory1, 30);
-    mstory1_ObjRotTo(obj, &D_80114F9C_mstory1, 10);
+    mstory1_ObjMoveTo(obj, &mstory1_BabyBowserGoal1Wario, 30);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn1Wario, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    while (!(mstory1_CastDk[3].flags & 1)) {
+    while (!(mstory1_CastWario[3].flags & 1)) {
         HuPrcVSleep();
     }
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
@@ -1126,31 +1126,31 @@ void mstory1_BabyBowserStep1Dk(omObjData *obj) {
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FB4_mstory1, 5);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn2Wario, 5);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FA8_mstory1, 5);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn3Wario, 5);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114F9C_mstory1, 5);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn1Wario, 5);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FC0_mstory1, 10);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn4Wario, 10);
     HuAudFXPlay(0x2A0);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(4) == 0 ? 0x5A1B : 0x5B0B);
     mstory1_MesWinHide();
-    mstory1_CastDk[4].flags |= 1;
-    while (!(mstory1_CastDk[3].flags & 4)) {
+    mstory1_CastWario[4].flags |= 1;
+    while (!(mstory1_CastWario[3].flags & 4)) {
         HuPrcVSleep();
     }
     model = obj->model[1];
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FA8_mstory1, 10);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn3Wario, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjMoveTo(obj, &D_80114F90_mstory1, 20);
-    mstory1_CastDk[4].func = func_801081D8_mstory1;
+    mstory1_ObjMoveTo(obj, &mstory1_BabyBowserGoal2Wario, 20);
+    mstory1_CastWario[4].func = mstory1_IdleStepWario;
 }
 
 extern struct {
@@ -1160,23 +1160,23 @@ extern struct {
     s32 unkC;
     s32 unk10;
     s32 unk14;
-} mstory1_BabyBowserCopyScriptDk;
-extern Vec mstory1_BabyBowserCopyPosDk;
-extern const Vec D_80114CEC_mstory1;
-void mstory1_BabyBowserCopyIdleDk();
+} mstory1_BabyBowserCopyScriptWario;
+extern Vec mstory1_BabyBowserCopyPosWario;
+extern const Vec mstory1_BabyBowserCopyStartPosWario;
+void mstory1_BabyBowserCopyIdleWario();
 
 // Process: create the copy of Baby Bowser and run its steps.
-void mstory1_BabyBowserCopyProcDk(void) {
+void mstory1_BabyBowserCopyProcWario(void) {
     omObjData *obj;
     omObjData *original;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory1_BabyBowserCopyScriptDk.obj = obj;
-    mstory1_BabyBowserCopyScriptDk.unk8 = 0;
-    mstory1_BabyBowserCopyScriptDk.unkC = 0;
-    original = (&mstory1_BabyBowserCopyScriptDk)[-1].obj;
+    mstory1_BabyBowserCopyScriptWario.obj = obj;
+    mstory1_BabyBowserCopyScriptWario.unk8 = 0;
+    mstory1_BabyBowserCopyScriptWario.unkC = 0;
+    original = (&mstory1_BabyBowserCopyScriptWario)[-1].obj;
     obj->model[1] = Hu3DModelLink(original->model[1]);
-    obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+    obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
     Hu3DMotionCopy(obj->model[1], original->motion[1]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -1186,37 +1186,37 @@ void mstory1_BabyBowserCopyProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
-    mstory1_BabyBowserCopyPosDk = D_80114CEC_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_BabyBowserCopyPosDk.x, mstory1_BabyBowserCopyPosDk.y, mstory1_BabyBowserCopyPosDk.z);
-    Hu3DModelPosSet(obj->model[2], mstory1_BabyBowserCopyPosDk.x, -5.0f, mstory1_BabyBowserCopyPosDk.z);
-    omPrcSetDestructor(0, mstory1_BabyBowserCopyIdleDk);
-    mstory1_BabyBowserCopyScriptDk.func = func_801081D8_mstory1;
+    mstory1_BabyBowserCopyPosWario = mstory1_BabyBowserCopyStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_BabyBowserCopyPosWario.x, mstory1_BabyBowserCopyPosWario.y, mstory1_BabyBowserCopyPosWario.z);
+    Hu3DModelPosSet(obj->model[2], mstory1_BabyBowserCopyPosWario.x, -5.0f, mstory1_BabyBowserCopyPosWario.z);
+    omPrcSetDestructor(0, mstory1_BabyBowserCopyIdleWario);
+    mstory1_BabyBowserCopyScriptWario.func = mstory1_IdleStepWario;
     while (1) {
-        mstory1_BabyBowserCopyScriptDk.func(obj);
+        mstory1_BabyBowserCopyScriptWario.func(obj);
         HuPrcVSleep();
     }
 }
 
-extern const Vec D_80114FCC_mstory1;
-extern const Vec D_80114FD8_mstory1;
-extern const Vec D_80114FE4_mstory1;
-extern const Vec D_80114FF0_mstory1;
-extern const Vec D_80114FFC_mstory1;
-extern const Vec D_80115008_mstory1;
+extern const Vec mstory1_BabyBowserCopyGoal1Wario;
+extern const Vec mstory1_BabyBowserCopyGoal2Wario;
+extern const Vec mstory1_BabyBowserCopyTurn1Wario;
+extern const Vec mstory1_BabyBowserCopyTurn2Wario;
+extern const Vec mstory1_BabyBowserCopyTurn3Wario;
+extern const Vec mstory1_BabyBowserCopyTurn4Wario;
 
 // A step of the copy of Baby Bowser: its part of the conversation.
-void mstory1_BabyBowserCopyStep1Dk(omObjData *obj) {
+void mstory1_BabyBowserCopyStep1Wario(omObjData *obj) {
     omObjData *other;
     s16 model;
 
-    other = mstory1_CastDk[4].obj;
+    other = mstory1_CastWario[4].obj;
     model = obj->model[1];
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    mstory1_ObjMoveTo(obj, &D_80114FCC_mstory1, 30);
-    mstory1_ObjRotTo(obj, &D_80114FE4_mstory1, 10);
+    mstory1_ObjMoveTo(obj, &mstory1_BabyBowserCopyGoal1Wario, 30);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn1Wario, 10);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
-    while (!(mstory1_CastDk[3].flags & 1)) {
+    while (!(mstory1_CastWario[3].flags & 1)) {
         HuPrcVSleep();
     }
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[2]].unk02, 0, 10, 0);
@@ -1226,58 +1226,58 @@ void mstory1_BabyBowserCopyStep1Dk(omObjData *obj) {
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FF0_mstory1, 5);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn2Wario, 5);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FFC_mstory1, 5);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn3Wario, 5);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FE4_mstory1, 5);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn1Wario, 5);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80115008_mstory1, 5);
-    while (!(mstory1_CastDk[3].flags & 2)) {
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn4Wario, 5);
+    while (!(mstory1_CastWario[3].flags & 2)) {
         HuPrcVSleep();
     }
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(4) == 0 ? 0x5A1D : 0x5B0D);
     mstory1_MesWinHide();
-    mstory1_CastDk[5].flags |= 1;
-    while (!(mstory1_CastDk[3].flags & 4)) {
+    mstory1_CastWario[5].flags |= 1;
+    while (!(mstory1_CastWario[3].flags & 4)) {
         HuPrcVSleep();
     }
     model = obj->model[1];
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjRotTo(obj, &D_80114FF0_mstory1, 10);
+    mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn2Wario, 10);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
-    mstory1_ObjMoveTo(obj, &D_80114FD8_mstory1, 20);
-    mstory1_CastDk[5].func = func_801081D8_mstory1;
+    mstory1_ObjMoveTo(obj, &mstory1_BabyBowserCopyGoal2Wario, 20);
+    mstory1_CastWario[5].func = mstory1_IdleStepWario;
 }
 
 // Nothing to free for the copy of Baby Bowser.
-void mstory1_BabyBowserCopyIdleDk(void) {
+void mstory1_BabyBowserCopyIdleWario(void) {
 }
 
-extern Vec mstory1_StarPosDk;
-extern const Vec D_80114CF8_mstory1;
-void mstory1_StarIdleDk();
+extern Vec mstory1_StarPosWario;
+extern const Vec mstory1_StarStartPosWario;
+void mstory1_StarIdleWario();
 
 // Process: create the Millennium Star and run its steps.
-void mstory1_StarProcDk(void) {
+void mstory1_StarProcWario(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory1_StarScriptDk.obj = obj;
-    mstory1_StarScriptDk.unk8 = 0;
-    mstory1_StarScriptDk.unkC = 0;
+    mstory1_StarScriptWario.obj = obj;
+    mstory1_StarScriptWario.unk8 = 0;
+    mstory1_StarScriptWario.unkC = 0;
     obj->model[1] = ModelRead3(0xA0122, 0x2A9);
     Hu3DModelScaleSet(obj->model[1], 2.0f, 2.0f, 2.0f);
     HuAuraCreateDefault(obj->model[1]);
     MotionRead(obj, 0, 0xA0123);
     MotionRead(obj, 1, 0xA0125);
     MotionRead(obj, 2, 0xA0127);
-    obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
+    obj->model[2] = Hu3DModelLink(mstory1_StageModelWario);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 1.0f, 2.0f);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -1285,84 +1285,84 @@ void mstory1_StarProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 30.0f, 0.0f);
-    mstory1_StarPosDk = D_80114CF8_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_StarPosDk.x, mstory1_StarPosDk.y, mstory1_StarPosDk.z);
-    Hu3DModelPosSet(obj->model[2], mstory1_StarPosDk.x, -5.0f, mstory1_StarPosDk.z);
-    omPrcSetDestructor(0, mstory1_StarIdleDk);
-    mstory1_StarScriptDk.func = func_801081D8_mstory1;
-    mstory1_StarFloatAngleDk = 1;
+    mstory1_StarPosWario = mstory1_StarStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_StarPosWario.x, mstory1_StarPosWario.y, mstory1_StarPosWario.z);
+    Hu3DModelPosSet(obj->model[2], mstory1_StarPosWario.x, -5.0f, mstory1_StarPosWario.z);
+    omPrcSetDestructor(0, mstory1_StarIdleWario);
+    mstory1_StarScriptWario.func = mstory1_IdleStepWario;
+    mstory1_StarFloatAngleWario = 1;
     while (1) {
-        mstory1_StarScriptDk.func(obj);
+        mstory1_StarScriptWario.func(obj);
         HuPrcVSleep();
     }
 }
 
 // Nothing to free for the Millennium Star.
-void mstory1_StarIdleDk(void) {
+void mstory1_StarIdleWario(void) {
 }
 
-const Vec D_80114F48_mstory1 = { 0.0f, 0.0f, 0.0f };
+const Vec mstory1_BowserTurn1Wario = { 0.0f, 0.0f, 0.0f };
 
-const Vec D_80114F54_mstory1 = { 0.0f, 90.0f, 0.0f };
+const Vec mstory1_BowserTurn4Wario = { 0.0f, 90.0f, 0.0f };
 const Vec D_80114F60_mstory1 = { 0.0f, -90.0f, 0.0f };
 
-const Vec D_80114F6C_mstory1 = { 0.0f, -40.0f, 0.0f };
+const Vec mstory1_BowserTurn2Wario = { 0.0f, -40.0f, 0.0f };
 
-const Vec D_80114F78_mstory1 = { 0.0f, 40.0f, 0.0f };
+const Vec mstory1_BowserTurn3Wario = { 0.0f, 40.0f, 0.0f };
 
-const Vec D_80114F84_mstory1 = { -300.0f, 0.0f, 350.0f };
+const Vec mstory1_BabyBowserGoal1Wario = { -300.0f, 0.0f, 350.0f };
 
-const Vec D_80114F90_mstory1 = { 500.0f, 0.0f, 350.0f };
+const Vec mstory1_BabyBowserGoal2Wario = { 500.0f, 0.0f, 350.0f };
 
-const Vec D_80114F9C_mstory1 = { 0.0f, 0.0f, 0.0f };
+const Vec mstory1_BabyBowserTurn1Wario = { 0.0f, 0.0f, 0.0f };
 
-const Vec D_80114FA8_mstory1 = { 0.0f, 90.0f, 0.0f };
+const Vec mstory1_BabyBowserTurn3Wario = { 0.0f, 90.0f, 0.0f };
 
-const Vec D_80114FB4_mstory1 = { 0.0f, -90.0f, 0.0f };
+const Vec mstory1_BabyBowserTurn2Wario = { 0.0f, -90.0f, 0.0f };
 
-const Vec D_80114FC0_mstory1 = { 0.0f, 30.0f, 0.0f };
+const Vec mstory1_BabyBowserTurn4Wario = { 0.0f, 30.0f, 0.0f };
 
-const Vec D_80114FCC_mstory1 = { 300.0f, 0.0f, 350.0f };
+const Vec mstory1_BabyBowserCopyGoal1Wario = { 300.0f, 0.0f, 350.0f };
 
-const Vec D_80114FD8_mstory1 = { 1100.0f, 0.0f, 350.0f };
+const Vec mstory1_BabyBowserCopyGoal2Wario = { 1100.0f, 0.0f, 350.0f };
 
-const Vec D_80114FE4_mstory1 = { 0.0f, 0.0f, 0.0f };
+const Vec mstory1_BabyBowserCopyTurn1Wario = { 0.0f, 0.0f, 0.0f };
 
-const Vec D_80114FF0_mstory1 = { 0.0f, 90.0f, 0.0f };
+const Vec mstory1_BabyBowserCopyTurn2Wario = { 0.0f, 90.0f, 0.0f };
 
-const Vec D_80114FFC_mstory1 = { 0.0f, -90.0f, 0.0f };
+const Vec mstory1_BabyBowserCopyTurn3Wario = { 0.0f, -90.0f, 0.0f };
 
-const Vec D_80115008_mstory1 = { 0.0f, -30.0f, 0.0f };
+const Vec mstory1_BabyBowserCopyTurn4Wario = { 0.0f, -30.0f, 0.0f };
 const Vec D_80115014_mstory1 = { 166.66666f, 0.0f, 150.0f };
 
-extern const Vec D_80115038_mstory1;
-const Vec D_80115020_mstory1 = { 700.0f, 0.0f, 150.0f };
+extern const Vec mstory1_StarTurn1Wario;
+const Vec mstory1_StarGoal1Wario = { 700.0f, 0.0f, 150.0f };
 const Vec D_8011502C_mstory1 = { 216.66665649414062f, 0.0f, 150.0f };
 
 // A step of the Millennium Star: its part of the conversation.
-void mstory1_StarStep1Dk(omObjData *obj) {
-    mstory1_ObjRotTo(obj, &D_80115038_mstory1, 10);
-    mstory1_ObjMoveTo(obj, (Vec *)&D_80115020_mstory1, 50);
+void mstory1_StarStep1Wario(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_StarTurn1Wario, 10);
+    mstory1_ObjMoveTo(obj, (Vec *)&mstory1_StarGoal1Wario, 50);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_80115984_mstory1 = func_801081D8_mstory1;
+    D_80115984_mstory1 = mstory1_IdleStepWario;
 }
 
 // A step of the Millennium Star: turns.
-void mstory1_StarStep2Dk(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &D_80115050_mstory1, 20);
-    D_80115984_mstory1 = func_801081D8_mstory1;
+void mstory1_StarStep2Wario(omObjData *arg0) {
+    mstory1_ObjRotTo(arg0, &mstory1_StarTurn2Wario, 20);
+    D_80115984_mstory1 = mstory1_IdleStepWario;
 }
 
 // Make the Millennium Star float up and down.
-void mstory1_StarFloatDk(void) {
+void mstory1_StarFloatWario(void) {
     f32 angle = 0.0f;
     s16 model;
     Vec pos;
     f32 y;
 
-    if (mstory1_StarFloatAngleDk != 0) {
-        model = mstory1_StarScriptDk.obj->model[1];
+    if (mstory1_StarFloatAngleWario != 0) {
+        model = mstory1_StarScriptWario.obj->model[1];
         pos.y = HmfModelData[model].pos.y;
         while (TRUE) {
             pos.x = HmfModelData[model].pos.x;
@@ -1381,21 +1381,21 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory1_StampScriptDk;
-extern Vec mstory1_StampPosDk;
-extern const Vec D_80114D04_mstory1;
+} mstory1_StampScriptWario;
+extern Vec mstory1_StampPosWario;
+extern const Vec mstory1_StampStartPosWario;
 extern const s32 D_8011505C_mstory1[];
-void mstory1_StampIdleDk();
+void mstory1_StampIdleWario();
 
 // Process: create the Star Stamp and run its steps.
-void mstory1_StampProcDk(void) {
+void mstory1_StampProcWario(void) {
     omObjData *obj;
     s16 obj_2;
 
     obj = omAddObj(0x14, 8, 0, -1, NULL);
-    mstory1_StampScriptDk.obj = obj;
-    mstory1_StampScriptDk.unk8 = 0;
-    mstory1_StampScriptDk.unkC = 0;
+    mstory1_StampScriptWario.obj = obj;
+    mstory1_StampScriptWario.unk8 = 0;
+    mstory1_StampScriptWario.unkC = 0;
     obj->model[1] = ModelRead3(D_8011505C_mstory1[0], 0x20299);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -1404,24 +1404,24 @@ void mstory1_StampProcDk(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    mstory1_StampPosDk = D_80114D04_mstory1;
-    Hu3DModelPosSet(obj->model[1], mstory1_StampPosDk.x, mstory1_StampPosDk.y, mstory1_StampPosDk.z);
+    mstory1_StampPosWario = mstory1_StampStartPosWario;
+    Hu3DModelPosSet(obj->model[1], mstory1_StampPosWario.x, mstory1_StampPosWario.y, mstory1_StampPosWario.z);
     obj_2 = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    mstory1_CameraModelDk = obj_2;
+    mstory1_CameraModelWario = obj_2;
     HuParticleEmitterParamSet(obj_2, 4.0f, 20.0f, 4.0f);
-    HuParticleEmitterWidthSet(mstory1_CameraModelDk, 60.0f);
-    HuParticleFlagSet(mstory1_CameraModelDk, 1, 0);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 4);
-    omPrcSetDestructor(0, mstory1_StampIdleDk);
-    mstory1_StampScriptDk.func = func_801081D8_mstory1;
+    HuParticleEmitterWidthSet(mstory1_CameraModelWario, 60.0f);
+    HuParticleFlagSet(mstory1_CameraModelWario, 1, 0);
+    Hu3DModelAttrChange(mstory1_CameraModelWario, 4, 4);
+    omPrcSetDestructor(0, mstory1_StampIdleWario);
+    mstory1_StampScriptWario.func = mstory1_IdleStepWario;
     while (1) {
-        mstory1_StampScriptDk.func(obj);
+        mstory1_StampScriptWario.func(obj);
         HuPrcVSleep();
     }
 }
 
 // Nothing to free for the Star Stamp.
-void mstory1_StampIdleDk(void) {
+void mstory1_StampIdleWario(void) {
 }
 
 typedef struct MsObjSlot {
@@ -1432,10 +1432,10 @@ typedef struct MsObjSlot {
     s32 unk10;
     s32 unk14;
 } MsObjSlot;
-extern Vec mstory1_StampPathPosDk[];
-extern Vec mstory1_StampPathTimeDk[];
+extern Vec mstory1_StampPathPosWario[];
+extern Vec mstory1_StampPathTimeWario[];
 // A step of the Star Stamp: flies along a path with sound, then shows or hides models.
-void mstory1_StampStep1Dk(omObjData *obj) {
+void mstory1_StampStep1Wario(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];
     f32 t;
@@ -1443,47 +1443,47 @@ void mstory1_StampStep1Dk(omObjData *obj) {
     omObjData *bank;
     s32 i;
 
-    path[0] = (SplinePath *)mstory1_PathCreateDk(mstory1_StampPathPosDk, 0);
-    path[1] = (SplinePath *)mstory1_PathCreateDk(mstory1_StampPathTimeDk, 0);
+    path[0] = (SplinePath *)mstory1_PathCreateWario(mstory1_StampPathPosWario, 0);
+    path[1] = (SplinePath *)mstory1_PathCreateWario(mstory1_StampPathTimeWario, 0);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 0);
-    HuParticleFlagSet(mstory1_CameraModelDk, 1, 1);
+    Hu3DModelAttrChange(mstory1_CameraModelWario, 4, 0);
+    HuParticleFlagSet(mstory1_CameraModelWario, 1, 1);
     HuAudFXPlay(0x215);
     for (i = 0; i < 50; i++) {
         t = i * 0.02f;
-        mstory1_PathEvalDk(path[0], t * t, &pos);
+        mstory1_PathEvalWario(path[0], t * t, &pos);
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
-        HuParticleEmitterPosSet(mstory1_CameraModelDk, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory1_CameraModelWario, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     HuPrcSleep(40);
-    bank = mstory1_StarScriptDk.obj;
+    bank = mstory1_StarScriptWario.obj;
     Hu3DMotionShiftSet(bank->model[1], HmfModelData[bank->motion[2]].unk02, 0, 10, 0);
     HuPrcSleep(20);
-    ((MsObjSlot *)&mstory1_StarScriptDk)[1].unk8 |= 2;
+    ((MsObjSlot *)&mstory1_StarScriptWario)[1].unk8 |= 2;
     HuAudFXPlay(0x218);
     Hu3DMotionShiftSet(bank->model[1], HmfModelData[bank->motion[0]].unk02, 0, 10, 2);
     rot = 0.0f;
     for (i = 0; i < 120; i++) {
         t = i * (1.0f / 120.0f);
-        mstory1_PathEvalDk(path[1], t * t, &pos);
+        mstory1_PathEvalWario(path[1], t * t, &pos);
         rot -= 24.0f;
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
         Hu3DModelRotSet(obj->model[1], 0.0f, rot, 0.0f);
-        HuParticleEmitterPosSet(mstory1_CameraModelDk, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory1_CameraModelWario, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 4);
+    Hu3DModelAttrChange(mstory1_CameraModelWario, 4, 4);
     HuAudFXPlay(0x21A);
-    mstory1_PathFreeDk((UnkBufferHeader *)path[0]);
-    mstory1_PathFreeDk((UnkBufferHeader *)path[1]);
-    mstory1_StampScriptDk.unk8 = 1;
-    mstory1_StampScriptDk.func = func_801081D8_mstory1;
+    mstory1_PathFreeWario((UnkBufferHeader *)path[0]);
+    mstory1_PathFreeWario((UnkBufferHeader *)path[1]);
+    mstory1_StampScriptWario.unk8 = 1;
+    mstory1_StampScriptWario.func = mstory1_IdleStepWario;
 }
 
 // Turn one character toward another.
-void mstory1_ObjFaceDk(omObjData *arg0, omObjData *arg1) {
+void mstory1_ObjFaceWario(omObjData *arg0, omObjData *arg1) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
@@ -1507,27 +1507,27 @@ void mstory1_ObjFaceDk(omObjData *arg0, omObjData *arg1) {
     Hu3DModelRotSet(models[0], rot.x, rot.y, rot.z);
 }
 
-const Vec D_80115038_mstory1 = { 0.0f, 90.0f, 0.0f };
+const Vec mstory1_StarTurn1Wario = { 0.0f, 90.0f, 0.0f };
 const Vec D_80115044_mstory1 = { 0.0f, -90.0f, 0.0f };
 
-const Vec D_80115050_mstory1 = { 0.0f, 10.0f, 0.0f };
+const Vec mstory1_StarTurn2Wario = { 0.0f, 10.0f, 0.0f };
 
 const s32 D_8011505C_mstory1[] = { 0x1D0003, 0x1D0004, 0x1D0005, 0x1D0006, 0x1D0007, 0x1D0008, 0x1D0009 };
 
 // Start a character voice.
-void mstory1_VoiceStartDk(s32 idx, s32 se) {
-    if (mstory1_CastDk[idx].unkC == 0) {
-        mstory1_CastDk[idx].unkC = 1;
-        mstory1_CastDk[idx].unk10 = se;
+void mstory1_VoiceStartWario(s32 idx, s32 se) {
+    if (mstory1_CastWario[idx].unkC == 0) {
+        mstory1_CastWario[idx].unkC = 1;
+        mstory1_CastWario[idx].unk10 = se;
         switch (idx) {
             case 0:
-                mstory1_CastDk[idx].unk14 = CharFXPlay(se, GwStory.unk1);
+                mstory1_CastWario[idx].unk14 = CharFXPlay(se, GwStory.unk1);
                 break;
             case 2:
                 if (mstory1_IsPlayerChr(4) == 0) {
-                    mstory1_CastDk[idx].unk14 = CharFXPlay(se, 4);
+                    mstory1_CastWario[idx].unk14 = CharFXPlay(se, 4);
                 } else {
-                    mstory1_CastDk[idx].unk14 = CharFXPlay(se, 1);
+                    mstory1_CastWario[idx].unk14 = CharFXPlay(se, 1);
                 }
                 break;
             case 1:
@@ -1545,16 +1545,16 @@ typedef struct StorySound {
     /* 0x0A */ s16 seNo;
     /* 0x0C */ char unk0C[0xC];
 } StorySound; // sizeof 0x18
-extern StorySound mstory1_VoiceDk[];
+extern StorySound mstory1_VoiceWario[];
 
 // Stop a character voice.
-void mstory1_VoiceStopDk(s32 index) {
-    if (mstory1_VoiceDk[index].active == 1) {
-        mstory1_VoiceDk[index].active = 0;
+void mstory1_VoiceStopWario(s32 index) {
+    if (mstory1_VoiceWario[index].active == 1) {
+        mstory1_VoiceWario[index].active = 0;
         switch (index) {
             case 0:
             case 2:
-                HuAudFXStop(mstory1_VoiceDk[index].seNo);
+                HuAudFXStop(mstory1_VoiceWario[index].seNo);
                 break;
             case 1:
             case 3:
@@ -1566,23 +1566,23 @@ void mstory1_VoiceStopDk(s32 index) {
 }
 
 // Process: play a character voice.
-void mstory1_VoiceProcDk(void) {
+void mstory1_VoiceProcWario(void) {
     s32 i;
     s32 se;
 
     while (TRUE) {
         for (i = 0; i < 8; i++) {
-            if (mstory1_CastDk[i].unkC == 1 && HmfModelData[mstory1_CastDk[i].obj->model[1]].unk40 == 0.0f) {
-                se = mstory1_CastDk[i].unk10;
+            if (mstory1_CastWario[i].unkC == 1 && HmfModelData[mstory1_CastWario[i].obj->model[1]].unk40 == 0.0f) {
+                se = mstory1_CastWario[i].unk10;
                 switch (i) {
                     case 0:
-                        mstory1_CastDk[i].unk14 = CharFXPlay(se, GwStory.unk1);
+                        mstory1_CastWario[i].unk14 = CharFXPlay(se, GwStory.unk1);
                         break;
                     case 2:
                         if (mstory1_IsPlayerChr(4) == 0) {
-                            mstory1_CastDk[i].unk14 = CharFXPlay(se, 4);
+                            mstory1_CastWario[i].unk14 = CharFXPlay(se, 4);
                         } else {
-                            mstory1_CastDk[i].unk14 = CharFXPlay(se, 1);
+                            mstory1_CastWario[i].unk14 = CharFXPlay(se, 1);
                         }
                         break;
                     case 1:

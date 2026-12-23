@@ -26,21 +26,9 @@ typedef struct UnkBufferHeader {
     /* 0x0C */ void *unk_0C;
 } UnkBufferHeader;
 
-extern Vec D_80114E40_mstory1;
-extern void (*D_801158F4_mstory1)(void);
-void func_801081D8_mstory1(void);
 
-extern Vec D_80114E4C_mstory1;
-extern void (*D_801158F4_mstory1)(void);
-void func_801081D8_mstory1(void);
 
-extern Vec D_80115050_mstory1;
-extern void (*D_80115984_mstory1)(void);
-void func_801081D8_mstory1(void);
 
-extern Vec D_80114F00_mstory1;
-extern Vec D_80114F0C_mstory1;
-extern void (*D_8011590C_mstory1)(void);
 
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;

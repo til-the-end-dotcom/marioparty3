@@ -1,29 +1,30 @@
 #include "common.h"
+#include "mstory4.h"
 u8 HuSprAnimDataLoad(s32);
-extern u8 D_80111C04_mstory4[];
+extern u8 mstory4_FireworkColorList[];
 
 typedef struct Unk {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ char unk_02[2];
     /* 0x04 */ s16 (*unk_04)[2];
 } Unk; // sizeof 0x8
-extern const Unk D_80112088_mstory4[6];
-extern const s32 D_801120B8_mstory4[];
-extern s16 D_80112378_mstory4[];
-extern s16 D_801123A4_mstory4;
-extern s16 D_80112326_mstory4;
-extern Vec D_80111DDC_mstory4;
-extern Vec D_80111DF4_mstory4;
-extern Vec D_80111E0C_mstory4;
-extern Vec D_80111E18_mstory4;
-extern Vec D_80111E24_mstory4;
-extern Vec D_80111E30_mstory4;
-extern Vec D_80111E3C_mstory4;
-extern Vec D_80111E48_mstory4;
-extern Vec D_80111E54_mstory4;
-extern Vec D_80111E60_mstory4;
-extern const Vec D_80111F80_mstory4;
-extern void (*D_801122D4_mstory4)(void);
+extern const Unk mstory4_DotList[6];
+extern const s32 mstory4_DotGroupSizeList[];
+extern s16 mstory4_DotSpr[];
+extern s16 mstory4_DotSprId;
+extern s16 mstory4_ParticleModel;
+extern Vec mstory4_TumbleRotWaluigi1;
+extern Vec mstory4_TumbleRotWaluigi3;
+extern Vec mstory4_TumbleRotWaluigi4;
+extern Vec mstory4_TumbleRotWaluigi5;
+extern Vec mstory4_TumbleRotWaluigi6;
+extern Vec mstory4_TumbleRotWaluigi7;
+extern Vec mstory4_TumblePosWaluigi1;
+extern Vec mstory4_TumblePosWaluigi2;
+extern Vec mstory4_TumbleRotWaluigi8;
+extern Vec mstory4_TumbleRotWaluigi9;
+extern const Vec mstory4_StarFlyOffset;
+extern void (*mstory4_StarStepFuncEnding)(void);
 typedef struct PtclEnt {
     /* 0x00 */ u8 r, g, b, a;
     /* 0x04 */ f32 life;
@@ -44,34 +45,34 @@ typedef struct PtclWork {
     /* 0x10 */ char unk10[0x48];
     /* 0x58 */ PtclEnt *entries;
 } PtclWork;
-extern u8 D_80111BFC_mstory4[];
-extern s32 D_801122B4_mstory4;
-extern const s32 D_80112008_mstory4[];
-extern const Vec D_80111F1C_mstory4;
-extern const s32 D_801120D4_mstory4[];
-extern const s16 D_801120F4_mstory4[][2];
-extern const s16 D_80112114_mstory4[];
-extern u16 D_801123A6_mstory4[];
-extern s16 D_8011228C_mstory4;
-void func_80108288_mstory4(void);
-void func_801094DC_mstory4(void);
-void func_80109EA4_mstory4(void);
-void func_8010A1C4_mstory4(void);
-void func_8010A480_mstory4(void);
-void func_8010A5AC_mstory4(void);
-void func_8010ACF4_mstory4(void);
-extern s16 D_80112324_mstory4;
-void func_8010BAF8_mstory4(void);
-void func_8010C0BC_mstory4(void);
-void func_8010C8D0_mstory4(void);
-void func_8010CE90_mstory4(void);
-void func_8010CD40_mstory4(void);
-void func_8010D128_mstory4(void);
-void func_801119C0_mstory4(void);
-void func_80109840_mstory4();
-void func_8010ABD0_mstory4(s32, s32);
-void func_8010AC84_mstory4(s32);
-extern s16 D_8011223E_mstory4;
+extern u8 mstory4_SparkScaleList[];
+extern s32 mstory4_VoiceHandle;
+extern const s32 mstory4_LetterSprList[];
+extern const Vec mstory4_TumblePosEnding1;
+extern const s32 mstory4_WinnerSprList[];
+extern const s16 mstory4_WinnerPosList[][2];
+extern const s16 mstory4_WinnerPosOffsetList[];
+extern u16 mstory4_WinnerSpr[];
+extern s16 mstory4_StageModelWaluigi;
+void mstory4_PlayerProcWaluigi(void);
+void mstory4_TumbleProcWaluigi(void);
+void mstory4_RivalProcWaluigi(void);
+void mstory4_StarProcWaluigi(void);
+void mstory4_StarFloatWaluigi(void);
+void mstory4_StampProcWaluigi(void);
+void mstory4_VoiceProcWaluigi(void);
+extern s16 mstory4_StageModelEnding;
+void mstory4_PlayerProcEnding(void);
+void mstory4_TumbleProcEnding(void);
+void mstory4_StarProcEnding(void);
+void mstory4_ModelFloatEnding(void);
+void mstory4_StarFloatEnding(void);
+void mstory4_ScriptProc(void);
+void mstory4_VoiceProcEnding(void);
+void mstory4_TumbleStep1Waluigi();
+void mstory4_VoiceStartWaluigi(s32, s32);
+void mstory4_VoiceStopWaluigi(s32);
+extern s16 mstory4_TumbleFaceAnim2Waluigi;
 f32 HuCurveInterp(f32 *, f32 *, f32);
 typedef struct SplinePath {
     s16 n;
@@ -101,11 +102,11 @@ typedef struct ParticleHmf {
     /* 0x00 */ char unk00[0x1A];
     /* 0x1A */ s16 count;
 } ParticleHmf;
-s32 func_80110724_mstory4(s16 modelId, f32 x, f32 y, f32 z);
-void func_80110528_mstory4(omObjData *obj);
-s16 func_801108FC_mstory4(s32 arg0, s32 arg1);
-s16 func_80110B4C_mstory4(s32 arg0, s32 arg1);
-void func_801109EC_mstory4(s16);
+s32 mstory4_ParticleEmit(s16 modelId, f32 x, f32 y, f32 z);
+void mstory4_ParticleObjUpdate(omObjData *obj);
+s16 mstory4_ParticleModelCreate(s32 arg0, s32 arg1);
+s16 mstory4_ParticleHmfCreate(s32 arg0, s32 arg1);
+void mstory4_ParticleHook(s16);
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
@@ -116,40 +117,40 @@ typedef struct MotionLinkWork {
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
-extern s32 D_80111AF4_mstory4;
-extern s32 D_80111AC0_mstory4;
-extern s16 D_80112120_mstory4;
-extern s16 D_80112122_mstory4;
-extern u16 D_80112128_mstory4;
-void func_80106DBC_mstory4(omObjData *, Vec *, s32, s32);
-void func_8010700C_mstory4(omObjData *, Vec *, s32, s32);
+extern s32 mstory4_MapShowDoneF;
+extern s32 mstory4_SceneState;
+extern s16 mstory4_MesWin;
+extern s16 mstory4_TransitionModel;
+extern u16 mstory4_TransitionSpr;
+void mstory4_ObjMoveToEx(omObjData *, Vec *, s32, s32);
+void mstory4_ObjMoveToBEx(omObjData *, Vec *, s32, s32);
 void HuParticleFlagSet(s32, s32, s32);
-extern u16 D_80112368_mstory4[];
-void func_801072D8_mstory4(omObjData *, Vec *, s32);
-extern s32 D_801121B4_mstory4;
-void func_80106134_mstory4(void);
+extern u16 mstory4_LetterSpr[];
+void mstory4_ObjRotTo(omObjData *, Vec *, s32);
+extern s32 mstory4_MapShowPlace;
+void mstory4_MapShowProc(void);
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
 } UnkBufferHeader;
-extern Vec D_80111DB8_mstory4;
-extern void (*D_801121C4_mstory4)(void);
-void func_80108280_mstory4(void);
-extern Vec D_80111DC4_mstory4;
-extern void (*D_801121C4_mstory4)(void);
-void func_80108280_mstory4(void);
-extern Vec D_80111EE4_mstory4;
-extern void (*D_8011220C_mstory4)(void);
-void func_80108280_mstory4(void);
-extern Vec D_80111E84_mstory4;
-extern Vec D_80111E78_mstory4;
-extern void (*D_801121DC_mstory4)();
+extern Vec mstory4_PlayerRotWaluigi6;
+extern void (*mstory4_PlayerStepFuncWaluigi)(void);
+void mstory4_IdleStepWaluigi(void);
+extern Vec mstory4_PlayerRotWaluigi7;
+extern void (*mstory4_PlayerStepFuncWaluigi)(void);
+void mstory4_IdleStepWaluigi(void);
+extern Vec mstory4_StarRotWaluigi2;
+extern void (*mstory4_StarStepFuncWaluigi)(void);
+void mstory4_IdleStepWaluigi(void);
+extern Vec mstory4_TumbleRotWaluigi10;
+extern Vec mstory4_TumblePosWaluigi3;
+extern void (*mstory4_TumbleStepFuncWaluigi)();
 void espTPLvlSet(u16, s16);
-extern void (*D_801122A4_mstory4)(void);
-extern void (*D_801122BC_mstory4)(void);
-extern u16 D_80112376_mstory4;
-extern s16 D_80112366_mstory4;
-s32 func_801074F8_mstory4(s16 model);
+extern void (*mstory4_PlayerStepFuncEnding)(void);
+extern void (*mstory4_TumbleStepFuncEnding)(void);
+extern u16 mstory4_LetterSprLast;
+extern s16 mstory4_LetterSprIdLast;
+s32 mstory4_MotionEndCheck(s16 model);
 typedef struct UnkModel {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ char unk_04[0x14];
@@ -163,41 +164,41 @@ typedef struct MStory4SeCast {
     /* 0x10 */ s32 seNo;
     /* 0x14 */ s32 fxId;
 } MStory4SeCast; // sizeof 0x18
-extern MStory4SeCast D_801122A0_mstory4[];
-extern s16 D_80112248_mstory4;
-extern s16 D_80112242_mstory4;
-extern s16 D_80112248_mstory4;
-extern s16 D_80112246_mstory4;
+extern MStory4SeCast mstory4_CastEnding[];
+extern s16 mstory4_TumbleFaceLinkWaluigi;
+extern s16 mstory4_TumbleFaceAnim3Waluigi;
+extern s16 mstory4_TumbleFaceLinkWaluigi;
+extern s16 mstory4_TumbleFaceAnim4Waluigi;
 void espAttrSet(u16, u16);
-extern s32 D_80111B00_mstory4;
+extern s32 mstory4_StarFloatFWaluigi;
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} D_80112208_mstory4;
-extern s32 D_80111B80_mstory4;
+} mstory4_StarScriptWaluigi;
+extern s32 mstory4_StarFloatF;
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} D_801122D0_mstory4;
-extern s32 D_80111B84_mstory4;
+} mstory4_StarScriptEnding;
+extern s32 mstory4_StarFloatStopF;
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
-extern Vec D_80111AD0_mstory4;
-extern Vec D_80111ADC_mstory4;
-extern Vec D_80111AE8_mstory4;
+extern Vec mstory4_CameraEye;
+extern Vec mstory4_CameraTarget;
+extern Vec mstory4_CameraUp;
 typedef struct MStory4SeSlot {
     /* 0x00 */ s32 active;
     /* 0x04 */ char unk04[6];
     /* 0x0A */ s16 seNo;
     /* 0x0C */ char unk0C[0xC];
 } MStory4SeSlot; // sizeof 0x18
-extern MStory4SeSlot D_801122AC_mstory4[];
-extern s32 D_80112124_mstory4;
+extern MStory4SeSlot mstory4_VoiceEnding[];
+extern s32 mstory4_PadNo;
 typedef struct MStory4ModelWork {
     /* 0x00 */ char unk00[0x10];
     /* 0x10 */ f32 unk10;
@@ -213,80 +214,80 @@ typedef struct MStory4Sound {
     /* 0x0A */ s16 seNo;
     /* 0x0C */ char unk0C[0xC];
 } MStory4Sound; // sizeof 0x18
-extern MStory4Sound D_801121CC_mstory4[];
+extern MStory4Sound mstory4_VoiceWaluigi[];
 typedef struct MStory4ObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(omObjData *);
     /* 0x08 */ s32 unk08;
     /* 0x0C */ s32 unk0C;
 } MStory4ObjCtl;
-extern MStory4ObjCtl D_801122E8_mstory4;
-void func_8010D1A0_mstory4(omObjData *);
-extern omObjData *D_801122B8_mstory4;
+extern MStory4ObjCtl mstory4_ScriptSlot;
+void mstory4_ScriptStep1(omObjData *);
+extern omObjData *mstory4_TumbleObj;
 typedef struct MStory4PosWork {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
     /* 0x04 */ Vec pos;
 } MStory4PosWork;
-void func_80110E3C_mstory4(void);
-extern s16 D_80112358_mstory4[];
-extern u16 D_8011234A_mstory4[2][2];
-extern s16 D_80112352_mstory4;
-extern s32 D_801123B0_mstory4[];
-extern s32 D_80111AC8_mstory4;
-void func_80106068_mstory4();
-void func_80105C90_mstory4(omObjData *);
-void func_80105DA8_mstory4();
-void func_80105F40_mstory4();
-void func_8010818C_mstory4(void);
-void func_8010B9FC_mstory4(void);
-void func_801059A0_mstory4(void);
-extern s32 D_80111AC4_mstory4;
-void func_80105C90_mstory4(omObjData *obj);
-extern s8 D_80111ACC_mstory4;
-extern s32 D_80111AC4_mstory4;
-void func_80105DA8_mstory4(void);
-void func_80105E58_mstory4(void);
-void func_80105EAC_mstory4(void);
-void func_80105F40_mstory4(void);
-void func_80106000_mstory4(void);
-void func_80106034_mstory4(void);
-void func_80106068_mstory4(void);
-void func_801060E8_mstory4(void);
-void func_801060F8_mstory4(s32 arg0);
-extern s32 D_80111C34_mstory4[];
-extern s16 D_80111C50_mstory4[][2];
-extern s16 D_80112130_mstory4[];
-extern s16 D_80112140_mstory4[][8];
-extern s16 D_801121B0_mstory4;
+void mstory4_FireworkProc(void);
+extern s16 mstory4_LetterSprId[];
+extern u16 mstory4_QuadSpr[2][2];
+extern s16 mstory4_QuadSprId;
+extern s32 mstory4_PlayerOrder[];
+extern s32 mstory4_SeenF;
+void mstory4_CameraApply();
+void mstory4_MainUpdate(omObjData *);
+void mstory4_ExitWatch();
+void mstory4_TransitionCreate();
+void mstory4_SceneWaluigi(void);
+void mstory4_SceneEnding(void);
+void mstory4_OvlEntry(void);
+extern s32 mstory4_CameraMode;
+void mstory4_MainUpdate(omObjData *obj);
+extern s8 mstory4_ExitStartedF;
+extern s32 mstory4_CameraMode;
+void mstory4_ExitWatch(void);
+void mstory4_TransitionStart(void);
+void mstory4_TransitionEnd(void);
+void mstory4_TransitionCreate(void);
+void mstory4_TransitionHide(void);
+void mstory4_TransitionShow(void);
+void mstory4_CameraApply(void);
+void mstory4_ExitSetA(void);
+void mstory4_MapShowStart(s32 arg0);
+extern s32 mstory4_PlacePictureList[];
+extern s16 mstory4_PlacePosList[][2];
+extern s16 mstory4_MapShowSpr[];
+extern s16 mstory4_MapShowMarkSpr[][8];
+extern s16 mstory4_MapShowFadeSpr;
 void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
-void func_80106B2C_mstory4(void);
-void func_80106134_mstory4(void);
-s32 func_80106B20_mstory4(void);
-void func_80106B2C_mstory4(void);
-void func_80106B34_mstory4(void);
-void func_80106B3C_mstory4(s16 model, s16 index, s16 motion);
-void func_80106C10_mstory4(void);
-void func_80106C78_mstory4(void);
-void func_80106CA8_mstory4(void);
-void func_80106CCC_mstory4(s32 mesNo);
-void func_80106D20_mstory4(s32 arg0);
-void func_80106D4C_mstory4(void);
-s32 func_80106D88_mstory4(s32 arg0);
-void func_80106DA0_mstory4(omObjData *arg0, Vec *arg1, s32 arg2);
-void func_80106DBC_mstory4(omObjData *obj, Vec *dest, s32 frames, s32 turn);
-void func_80106FF0_mstory4(omObjData *arg0, Vec *arg1, s32 arg2);
-void func_8010700C_mstory4(omObjData *obj, Vec *dest, s32 frames, s32 turn);
-void func_80107220_mstory4(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
-void func_8010724C_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 arg4, s32 arg5);
-void func_8010727C_mstory4(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
-void func_801072A8_mstory4(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5);
-void func_801072D8_mstory4(omObjData *obj, Vec *rot, s32 frames);
-void func_80107480_mstory4(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
-void func_801074AC_mstory4(s16 model);
+void mstory4_EmptyProcA(void);
+void mstory4_MapShowProc(void);
+s32 mstory4_MapShowDoneGet(void);
+void mstory4_EmptyProcA(void);
+void mstory4_EmptyProcB(void);
+void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion);
+void mstory4_MesWinCreate(void);
+void mstory4_MesWinShow(void);
+void mstory4_MesWinHide(void);
+void mstory4_MesSay(s32 mesNo);
+void mstory4_MesStart(s32 arg0);
+void mstory4_MesWait(void);
+s32 mstory4_IsPlayerChr(s32 arg0);
+void mstory4_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2);
+void mstory4_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn);
+void mstory4_ObjMoveToB(omObjData *arg0, Vec *arg1, s32 arg2);
+void mstory4_ObjMoveToBEx(omObjData *obj, Vec *dest, s32 frames, s32 turn);
+void mstory4_ObjMoveToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory4_ObjMoveToXYZEx(void *arg0, f32 x, f32 y, f32 z, s32 arg4, s32 arg5);
+void mstory4_ObjMoveToBXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory4_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5);
+void mstory4_ObjRotTo(omObjData *obj, Vec *rot, s32 frames);
+void mstory4_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory4_MotionEndWait(s16 model);
 typedef struct PathSeg {
     f32 start;
     f32 end;
@@ -298,11 +299,11 @@ typedef struct PathInfo {
     Vec *pts;
     PathSeg *segs;
 } PathInfo;
-PathInfo *func_801075B0_mstory4(Vec *pts, s16 flags);
-void func_801078B4_mstory4(SplinePath *sp, f32 t, Vec *out);
-void func_8010815C_mstory4(UnkBufferHeader *arg0);
-void func_8010818C_mstory4(void);
-void func_80108280_mstory4(void);
+PathInfo *mstory4_PathCreateWaluigi(Vec *pts, s16 flags);
+void mstory4_PathEvalWaluigi(SplinePath *sp, f32 t, Vec *out);
+void mstory4_PathFreeWaluigi(UnkBufferHeader *arg0);
+void mstory4_SceneWaluigi(void);
+void mstory4_IdleStepWaluigi(void);
 typedef struct MStory4CastA {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
@@ -311,18 +312,18 @@ typedef struct MStory4CastA {
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;
 } MStory4CastA; // sizeof 0x18
-extern MStory4CastA D_801121C0_mstory4[];
+extern MStory4CastA mstory4_CastWaluigi[];
 extern s32 D_800A178C_main[][6];
-extern s32 D_80111CAC_mstory4[];
-extern s32 D_80111CCC_mstory4[];
-extern s32 D_80111CEC_mstory4[];
-extern s32 D_80111D0C_mstory4[];
-extern s16 D_80112290_mstory4[4];
-extern Vec D_80112250_mstory4;
-extern Vec D_80111C70_mstory4;
-void func_801086EC_mstory4(void);
-void func_80108288_mstory4(void);
-void func_801086EC_mstory4(void);
+extern s32 mstory4_PlayerMotionListWaluigi1[];
+extern s32 mstory4_PlayerMotionListWaluigi2[];
+extern s32 mstory4_PlayerMotionListWaluigi3[];
+extern s32 mstory4_PlayerMotionListWaluigi4[];
+extern s16 mstory4_PlayerMotionListWaluigi5[4];
+extern Vec mstory4_PlayerPosWaluigi3;
+extern Vec mstory4_PlayerStartPosWaluigi;
+void mstory4_PlayerIdleWaluigi(void);
+void mstory4_PlayerProcWaluigi(void);
+void mstory4_PlayerIdleWaluigi(void);
 typedef struct MStory4Motion {
     /* 0x00 */ char unk00[0x14];
     /* 0x14 */ f32 ofs;
@@ -336,20 +337,20 @@ MStory4Motion *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DModelHookSet(s16, s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void Hu3DMotionTrackOn(s16, s32, char *, s32, s32);
-void func_80106B3C_mstory4(s16 model, s16 index, s16 motion);
-void func_80106DA0_mstory4(omObjData *arg0, Vec *arg1, s32 arg2);
-void func_80107480_mstory4(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
-void func_801074AC_mstory4(s16 model);
-void func_801060E8_mstory4(void);
-void func_801060F8_mstory4(s32 arg0);
-s32 func_80106B20_mstory4(void);
-void func_80106C78_mstory4(void);
-void func_80106CA8_mstory4(void);
-void func_80106CCC_mstory4(s32 mesNo);
-void func_80109CCC_mstory4(omObjData *obj);
-void func_80109B5C_mstory4(omObjData *obj);
-void func_80109E3C_mstory4(void);
-void func_80109E68_mstory4(omObjData *obj);
+void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion);
+void mstory4_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2);
+void mstory4_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory4_MotionEndWait(s16 model);
+void mstory4_ExitSetA(void);
+void mstory4_MapShowStart(s32 arg0);
+s32 mstory4_MapShowDoneGet(void);
+void mstory4_MesWinShow(void);
+void mstory4_MesWinHide(void);
+void mstory4_MesSay(s32 mesNo);
+void mstory4_TumbleStep4Waluigi(omObjData *obj);
+void mstory4_TumbleStep3Waluigi(omObjData *obj);
+void mstory4_TumbleStep5Waluigi(void);
+void mstory4_TumbleStep6Waluigi(omObjData *obj);
 typedef struct MStory4Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
@@ -357,70 +358,70 @@ typedef struct MStory4Cast {
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ char unk10[0x8];
 } MStory4Cast; // sizeof 0x18
-extern MStory4Cast D_801121D8_mstory4[];
-extern s16 D_8011228E_mstory4;
-extern s16 D_80112294_mstory4[];
-extern s16 D_8011223A_mstory4;
-void func_801086F4_mstory4(omObjData *obj);
-void func_801093B0_mstory4(omObjData *obj);
-void func_80109474_mstory4(omObjData *arg0);
-void func_801094A8_mstory4(omObjData *arg0);
-extern Vec D_8011225C_mstory4;
-extern Vec D_80111C7C_mstory4;
-extern s32 D_80112238_mstory4[4];
-extern s16 D_8011223A_mstory4;
-extern s16 D_80112248_mstory4;
-extern s16 D_8011228C_mstory4;
+extern MStory4Cast mstory4_TumbleCastWaluigi[];
+extern s16 mstory4_CameraModelWaluigi;
+extern s16 mstory4_PlayerMotionWaluigi[];
+extern s16 mstory4_TumbleFaceAnimWaluigi;
+void mstory4_PlayerStep1Waluigi(omObjData *obj);
+void mstory4_PlayerStep2Waluigi(omObjData *obj);
+void mstory4_PlayerStep3Waluigi(omObjData *arg0);
+void mstory4_PlayerStep4Waluigi(omObjData *arg0);
+extern Vec mstory4_TumblePosWaluigi4;
+extern Vec mstory4_TumbleStartPosWaluigi;
+extern s32 mstory4_TumbleMotionWaluigi[4];
+extern s16 mstory4_TumbleFaceAnimWaluigi;
+extern s16 mstory4_TumbleFaceLinkWaluigi;
+extern s16 mstory4_StageModelWaluigi;
 s16 HuAnimDataRead(void *);
 void HmfAnimFlagSet(s16, s32, s32);
-void func_80109838_mstory4(void);
-void func_801094DC_mstory4(void);
-void func_80109838_mstory4(void);
-void func_801093B0_mstory4();
-void func_8010A44C_mstory4();
-void func_8010A76C_mstory4();
-void func_801086F4_mstory4(omObjData *obj);
-void func_80109840_mstory4(omObjData *obj);
-void func_80109AE0_mstory4(omObjData *arg0);
-void func_80109B5C_mstory4(omObjData *obj);
-void func_80109CCC_mstory4(omObjData *obj);
-void func_80109E3C_mstory4(void);
-void func_80109E68_mstory4(omObjData *obj);
+void mstory4_TumbleIdleWaluigi(void);
+void mstory4_TumbleProcWaluigi(void);
+void mstory4_TumbleIdleWaluigi(void);
+void mstory4_PlayerStep2Waluigi();
+void mstory4_StarStep2Waluigi();
+void mstory4_StampStep1Waluigi();
+void mstory4_PlayerStep1Waluigi(omObjData *obj);
+void mstory4_TumbleStep1Waluigi(omObjData *obj);
+void mstory4_TumbleStep2Waluigi(omObjData *arg0);
+void mstory4_TumbleStep3Waluigi(omObjData *obj);
+void mstory4_TumbleStep4Waluigi(omObjData *obj);
+void mstory4_TumbleStep5Waluigi(void);
+void mstory4_TumbleStep6Waluigi(omObjData *obj);
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} D_801121F0_mstory4;
-extern Vec D_80112268_mstory4;
-extern Vec D_80111C88_mstory4;
-extern s16 D_8011228C_mstory4;
-void func_8010A05C_mstory4();
-void func_8010A064_mstory4();
-void func_80109EA4_mstory4(void);
-void func_8010A05C_mstory4(void);
-void func_8010A064_mstory4(omObjData *obj);
-extern Vec D_80112274_mstory4;
-extern Vec D_80111C94_mstory4;
-void func_8010A3C8_mstory4();
-void func_8010A1C4_mstory4(void);
-void func_8010A3C8_mstory4(void);
-extern Vec D_80111ECC_mstory4;
-void func_8010A3D0_mstory4(omObjData *obj);
-void func_8010A44C_mstory4(omObjData *arg0);
-void func_8010A480_mstory4(void);
+} mstory4_RivalScriptWaluigi;
+extern Vec mstory4_RivalPosWaluigi;
+extern Vec mstory4_RivalStartPosWaluigi;
+extern s16 mstory4_StageModelWaluigi;
+void mstory4_RivalIdleWaluigi();
+void mstory4_RivalStep1Waluigi();
+void mstory4_RivalProcWaluigi(void);
+void mstory4_RivalIdleWaluigi(void);
+void mstory4_RivalStep1Waluigi(omObjData *obj);
+extern Vec mstory4_StarPosWaluigi2;
+extern Vec mstory4_StarStartPosWaluigi;
+void mstory4_StarIdleWaluigi();
+void mstory4_StarProcWaluigi(void);
+void mstory4_StarIdleWaluigi(void);
+extern Vec mstory4_StarRotWaluigi1;
+void mstory4_StarStep1Waluigi(omObjData *obj);
+void mstory4_StarStep2Waluigi(omObjData *arg0);
+void mstory4_StarFloatWaluigi(void);
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} D_80112220_mstory4;
-extern Vec D_80112280_mstory4;
-extern Vec D_80111CA0_mstory4;
-extern s32 D_80111F08_mstory4;
-void func_8010A764_mstory4();
-void func_8010A5AC_mstory4(void);
-void func_8010A764_mstory4(void);
+} mstory4_StampScriptWaluigi;
+extern Vec mstory4_StampPosWaluigi;
+extern Vec mstory4_StampStartPosWaluigi;
+extern s32 mstory4_StampModelList;
+void mstory4_StampIdleWaluigi();
+void mstory4_StampProcWaluigi(void);
+void mstory4_StampIdleWaluigi(void);
 typedef struct MsObjSlot {
     omObjData *obj;
     void (*func)();
@@ -429,18 +430,19 @@ typedef struct MsObjSlot {
     s32 unk10;
     s32 unk14;
 } MsObjSlot;
-extern Vec D_80111B04_mstory4[];
-extern Vec D_80111B34_mstory4[];
-void func_8010A76C_mstory4(omObjData *obj);
-void func_8010AA88_mstory4(omObjData *arg0, omObjData *arg1);
-void func_8010ABD0_mstory4(s32 arg0, s32 arg1);
-void func_8010AC84_mstory4(s32 index);
+extern Vec mstory4_StampPathDataWaluigi1[];
+extern Vec mstory4_StampPathDataWaluigi2[];
+void mstory4_StampStep1Waluigi(omObjData *obj);
+void mstory4_ObjFaceWaluigi(omObjData *arg0, omObjData *arg1);
+void mstory4_VoiceStartWaluigi(s32 arg0, s32 arg1);
+void mstory4_VoiceStopWaluigi(s32 index);
 
 extern s16 D_80111C00_mstory4;
-void func_80111430_mstory4(s16, f32, f32, f32, s16, s32);
-void func_80111740_mstory4(s16);
+void mstory4_FireworkEmit(s16, f32, f32, f32, s16, s32);
+void mstory4_FireworkHook(s16);
 
-PathInfo *func_8010AE20_mstory4(Vec *pts, s16 flags) {
+// Build the spline path used by the ending.
+PathInfo *mstory4_PathCreateEnding(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -509,7 +511,8 @@ PathInfo *func_8010AE20_mstory4(Vec *pts, s16 flags) {
     return info;
 }
 
-void func_8010B124_mstory4(SplinePath *sp, f32 t, Vec *out) {
+// Get the position at a point along a path.
+void mstory4_PathEvalEnding(SplinePath *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -677,48 +680,52 @@ void func_8010B124_mstory4(SplinePath *sp, f32 t, Vec *out) {
     out->z = HuCurveInterp(p, k, t);
 }
 
-void func_8010B9CC_mstory4(UnkBufferHeader *arg0) {
+// Free a path.
+void mstory4_PathFreeEnding(UnkBufferHeader *arg0) {
     HuMemFree(arg0->unk_0C);
     HuMemFree(arg0);
 }
 
-void func_8010B9FC_mstory4(void) {
-    func_80106C10_mstory4();
-    D_80112324_mstory4 = ModelRead3(9, 0x2B9);
-    omAddPrcObj(func_8010BAF8_mstory4, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8010C0BC_mstory4, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8010C8D0_mstory4, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8010CE90_mstory4, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8010CD40_mstory4, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8010D128_mstory4, 0x1002, 0x800, 0);
-    omAddPrcObj(func_801119C0_mstory4, 0x1002, 0x800, 0);
+// Start the processes of the ending.
+void mstory4_SceneEnding(void) {
+    mstory4_MesWinCreate();
+    mstory4_StageModelEnding = ModelRead3(9, 0x2B9);
+    omAddPrcObj(mstory4_PlayerProcEnding, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory4_TumbleProcEnding, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory4_StarProcEnding, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory4_ModelFloatEnding, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory4_StarFloatEnding, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory4_ScriptProc, 0x1002, 0x800, 0);
+    omAddPrcObj(mstory4_VoiceProcEnding, 0x1002, 0x800, 0);
     HuPrcVSleep();
-    Hu3DModelAttrChange(D_80112324_mstory4, 4, 4);
+    Hu3DModelAttrChange(mstory4_StageModelEnding, 4, 4);
 }
 
-void func_8010BAF0_mstory4(void) {
+// Step that does nothing.
+void mstory4_IdleStepEnding(void) {
 }
 
 extern s32 D_800A178C_main[][6];
-extern const s32 D_80111F34_mstory4[];
-extern const s32 D_80111F54_mstory4[];
-extern s16 D_80112328_mstory4[5];
-extern Vec D_80112300_mstory4;
-extern const Vec D_80111F10_mstory4;
-void func_8010BF3C_mstory4(void);
-void func_8010BAF0_mstory4(void);
+extern const s32 mstory4_PlayerMotionListEnding1[];
+extern const s32 mstory4_PlayerMotionListEnding2[];
+extern s16 mstory4_PlayerMotionEnding[5];
+extern Vec mstory4_PlayerPosEnding;
+extern const Vec mstory4_PlayerStartPosEnding;
+void mstory4_PlayerIdleEnding(void);
+void mstory4_IdleStepEnding(void);
 
-void func_8010BAF8_mstory4(void) {
+// Process: create the player's character and run its steps.
+void mstory4_PlayerProcEnding(void) {
     omObjData *obj;
     s16 chr;
 
     obj = omAddObj(0x14, 6, 0x10, -1, NULL);
-    D_801122A0_mstory4[0].obj = obj;
-    D_801122A0_mstory4[0].unk08 = 0;
-    D_801122A0_mstory4[0].active = 0;
+    mstory4_CastEnding[0].obj = obj;
+    mstory4_CastEnding[0].unk08 = 0;
+    mstory4_CastEnding[0].active = 0;
     chr = GwStory.unk1;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80112324_mstory4);
+    obj->model[2] = Hu3DModelLink(mstory4_StageModelEnding);
     if (GwStory.unk1 == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
     }
@@ -731,20 +738,20 @@ void func_8010BAF8_mstory4(void) {
     MotionRead(obj, 4, HuCharDataIdGet(chr, 0x32));
     MotionRead(obj, 5, HuCharDataIdGet(chr, 0x36));
     MotionRead(obj, 6, HuCharDataIdGet(chr, 1));
-    MotionRead(obj, 7, D_80111F34_mstory4[chr]);
+    MotionRead(obj, 7, mstory4_PlayerMotionListEnding1[chr]);
     MotionRead(obj, 8, HuCharDataIdGet(chr, 0x9B));
     MotionRead(obj, 9, HuCharDataIdGet(chr, 0x7A));
-    MotionRead(obj, 10, D_80111F54_mstory4[chr]);
+    MotionRead(obj, 10, mstory4_PlayerMotionListEnding2[chr]);
     MotionRead(obj, 11, HuCharDataIdGet(chr, 2));
     MotionRead(obj, 12, HuCharDataIdGet(chr, 0x72));
     MotionRead(obj, 13, HuCharDataIdGet(chr, 0x6C));
-    D_80112328_mstory4[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
-    D_80112328_mstory4[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
-    D_80112328_mstory4[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
-    D_80112328_mstory4[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
-    D_80112328_mstory4[4] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAB));
+    mstory4_PlayerMotionEnding[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    mstory4_PlayerMotionEnding[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
+    mstory4_PlayerMotionEnding[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
+    mstory4_PlayerMotionEnding[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
+    mstory4_PlayerMotionEnding[4] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAB));
     Hu3DModelDynamicFree(obj->model[1]);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80112328_mstory4[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionEnding[0]);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -752,21 +759,23 @@ void func_8010BAF8_mstory4(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    D_80112300_mstory4 = D_80111F10_mstory4;
-    Hu3DModelPosSet(obj->model[1], D_80112300_mstory4.x, D_80112300_mstory4.y, D_80112300_mstory4.z);
-    Hu3DModelPosSet(obj->model[2], D_80112300_mstory4.x, -5.0f, D_80112300_mstory4.z);
-    omPrcSetDestructor(0, func_8010BF3C_mstory4);
-    D_801122A4_mstory4 = func_8010BAF0_mstory4;
+    mstory4_PlayerPosEnding = mstory4_PlayerStartPosEnding;
+    Hu3DModelPosSet(obj->model[1], mstory4_PlayerPosEnding.x, mstory4_PlayerPosEnding.y, mstory4_PlayerPosEnding.z);
+    Hu3DModelPosSet(obj->model[2], mstory4_PlayerPosEnding.x, -5.0f, mstory4_PlayerPosEnding.z);
+    omPrcSetDestructor(0, mstory4_PlayerIdleEnding);
+    mstory4_PlayerStepFuncEnding = mstory4_IdleStepEnding;
     while (TRUE) {
-        ((void (*)(omObjData *))D_801122A4_mstory4)(obj);
+        ((void (*)(omObjData *))mstory4_PlayerStepFuncEnding)(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010BF3C_mstory4(void) {
+// Nothing to free for the player's character.
+void mstory4_PlayerIdleEnding(void) {
 }
 
-void func_8010BF44_mstory4(omObjData *obj) {
+// A step of the player's character: its part of the conversation.
+void mstory4_PlayerStep1Ending(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
 
@@ -775,46 +784,48 @@ void func_8010BF44_mstory4(omObjData *obj) {
     pos.z = HmfModelData[model].pos.z;
     HuPrcSleep(30);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 2);
-    func_801118F8_mstory4(0, 31);
-    func_8010724C_mstory4(obj, pos.x, pos.y, pos.z + 50.0f, 15, 0);
-    func_8011196C_mstory4(0);
+    mstory4_VoiceStartEnding(0, 31);
+    mstory4_ObjMoveToXYZEx(obj, pos.x, pos.y, pos.z + 50.0f, 15, 0);
+    mstory4_VoiceStopEnding(0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    D_801122A4_mstory4 = func_8010BAF0_mstory4;
+    mstory4_PlayerStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-void func_8010C080_mstory4(omObjData *obj) {
-    func_80107480_mstory4(obj, 0.0f, 180.0f, 0.0f, 40);
-    D_801122A4_mstory4 = func_8010BAF0_mstory4;
+// A step of the player's character: its part of the conversation.
+void mstory4_PlayerStep2Ending(omObjData *obj) {
+    mstory4_ObjRotToXYZ(obj, 0.0f, 180.0f, 0.0f, 40);
+    mstory4_PlayerStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-const Vec D_80111F10_mstory4 = { -120.0f, 0.0f, 480.0f };
+const Vec mstory4_PlayerStartPosEnding = { -120.0f, 0.0f, 480.0f };
 
-const Vec D_80111F1C_mstory4 = { 188.0f, 100.0f, 314.0f };
+const Vec mstory4_TumblePosEnding1 = { 188.0f, 100.0f, 314.0f };
 
-const Vec D_80111F28_mstory4 = { 0.0f, 200.0f, 150.0f };
+const Vec mstory4_StarStartPosEnding = { 0.0f, 200.0f, 150.0f };
 
-const s32 D_80111F34_mstory4[] = { 0x1D0042, 0x1D004D, 0x1D0056, 0x1D005F, 0x1D0069, 0x1D0072, 0x1D0042, 0x1D0042 };
+const s32 mstory4_PlayerMotionListEnding1[] = { 0x1D0042, 0x1D004D, 0x1D0056, 0x1D005F, 0x1D0069, 0x1D0072, 0x1D0042, 0x1D0042 };
 
-const s32 D_80111F54_mstory4[] = { 0x1D007D, 0x1D007E, 0x1D007F, 0x1D0080, 0x1D0081, 0x1D0082, 0x1D007D, 0x1D007D };
+const s32 mstory4_PlayerMotionListEnding2[] = { 0x1D007D, 0x1D007E, 0x1D007F, 0x1D0080, 0x1D0081, 0x1D0082, 0x1D007D, 0x1D007D };
 
-extern Vec D_8011230C_mstory4;
-extern s32 D_80112338_mstory4[4];
-extern s16 D_80112348_mstory4;
-extern s32 D_80111B88_mstory4;
-void func_8010C54C_mstory4(void);
+extern Vec mstory4_TumblePosEnding2;
+extern s32 mstory4_TumbleMotionEnding[4];
+extern s16 mstory4_TumbleFaceLinkEnding;
+extern s32 mstory4_ModelFloatF;
+void mstory4_TumbleIdleEnding(void);
 
-const char D_80111F74_mstory4[] = "c204n_0_DEF";
+const char mstory4_TumbleAnimNameEnding[] = "c204n_0_DEF";
 
-void func_8010C0BC_mstory4(void) {
+// Process: create Tumble and run its steps.
+void mstory4_TumbleProcEnding(void) {
     omObjData *obj;
     void *data;
 
     obj = omAddObj(0x14, 8, 8, -1, NULL);
-    D_801122A0_mstory4[1].obj = obj;
-    D_801122A0_mstory4[1].unk08 = 0;
-    D_801122A0_mstory4[1].active = 0;
+    mstory4_CastEnding[1].obj = obj;
+    mstory4_CastEnding[1].unk08 = 0;
+    mstory4_CastEnding[1].active = 0;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80112324_mstory4);
+    obj->model[2] = Hu3DModelLink(mstory4_StageModelEnding);
     obj->model[3] = ModelRead3(0x1D002B, 0x2B9);
     obj->model[4] = ModelRead3(0x1D002C, 0x2B9);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
@@ -827,7 +838,7 @@ void func_8010C0BC_mstory4(void) {
     obj->model[6] = ModelRead3(0xA015F, 0x2A9);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
     Hu3DMotionAttrChange(obj->model[6], 2, 2);
-    D_80111B88_mstory4 = 1;
+    mstory4_ModelFloatF = 1;
     MotionRead(obj, 0, 0xA0076);
     MotionRead(obj, 1, 0x1D0029);
     MotionRead(obj, 2, 0x1D0083);
@@ -839,55 +850,58 @@ void func_8010C0BC_mstory4(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 10.0f, 330.0f, 0.0f);
-    D_8011230C_mstory4 = D_80111F1C_mstory4;
-    Hu3DModelPosSet(obj->model[1], D_8011230C_mstory4.x, D_8011230C_mstory4.y, D_8011230C_mstory4.z);
-    Hu3DModelPosSet(obj->model[2], D_8011230C_mstory4.x, -5.0f, D_8011230C_mstory4.z);
+    mstory4_TumblePosEnding2 = mstory4_TumblePosEnding1;
+    Hu3DModelPosSet(obj->model[1], mstory4_TumblePosEnding2.x, mstory4_TumblePosEnding2.y, mstory4_TumblePosEnding2.z);
+    Hu3DModelPosSet(obj->model[2], mstory4_TumblePosEnding2.x, -5.0f, mstory4_TumblePosEnding2.z);
     data = DataRead(0xA007E);
-    D_80112338_mstory4[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_80111F74_mstory4);
+    mstory4_TumbleMotionEnding[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory4_TumbleAnimNameEnding);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet((s16)D_80112338_mstory4[0], 1, 0);
-    HmfAnimBankSet((s16)D_80112338_mstory4[0], 0);
-    D_80112348_mstory4 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, (s16)D_80112338_mstory4[0], 0, D_80111F74_mstory4);
-    D_80112338_mstory4[0] = HmfAnimTbl[D_80112338_mstory4[0]].unk_00;
+    HmfAnimFlagSet((s16)mstory4_TumbleMotionEnding[0], 1, 0);
+    HmfAnimBankSet((s16)mstory4_TumbleMotionEnding[0], 0);
+    mstory4_TumbleFaceLinkEnding = HmfAnimLink(HmfModelData[obj->model[1]].hmf, (s16)mstory4_TumbleMotionEnding[0], 0, mstory4_TumbleAnimNameEnding);
+    mstory4_TumbleMotionEnding[0] = HmfAnimTbl[mstory4_TumbleMotionEnding[0]].unk_00;
     data = DataRead(0xA0080);
-    D_80112338_mstory4[1] = HuAnimDataRead(data);
+    mstory4_TumbleMotionEnding[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0083);
-    D_80112338_mstory4[2] = HuAnimDataRead(data);
+    mstory4_TumbleMotionEnding[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0081);
-    D_80112338_mstory4[3] = HuAnimDataRead(data);
+    mstory4_TumbleMotionEnding[3] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_80106B3C_mstory4(obj->model[1], D_80112348_mstory4, (s16)D_80112338_mstory4[0]);
-    omPrcSetDestructor(0, func_8010C54C_mstory4);
-    D_801122A0_mstory4[1].func = func_8010BAF0_mstory4;
+    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceLinkEnding, (s16)mstory4_TumbleMotionEnding[0]);
+    omPrcSetDestructor(0, mstory4_TumbleIdleEnding);
+    mstory4_CastEnding[1].func = mstory4_IdleStepEnding;
     while (TRUE) {
-        ((void (*)(omObjData *))D_801122BC_mstory4)(obj);
+        ((void (*)(omObjData *))mstory4_TumbleStepFuncEnding)(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010C54C_mstory4(void) {
+// Nothing to free for Tumble.
+void mstory4_TumbleIdleEnding(void) {
 }
 
-void func_8010C554_mstory4(omObjData *obj) {
-    func_80107480_mstory4(obj, 0.0f, 230.0f, 0.0f, 30);
-    D_801122BC_mstory4 = func_8010BAF0_mstory4;
+// A step of Tumble: its part of the conversation.
+void mstory4_TumbleStep1Ending(omObjData *obj) {
+    mstory4_ObjRotToXYZ(obj, 0.0f, 230.0f, 0.0f, 30);
+    mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-void func_8010C590_mstory4(omObjData *obj) {
+// A step of Tumble: its part of the conversation.
+void mstory4_TumbleStep2Ending(omObjData *obj) {
     Vec pos;
     s32 i;
     f32 s;
 
-    func_80107480_mstory4(obj, 0.0f, 360.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(obj, 0.0f, 360.0f, 0.0f, 10);
     HmfModelData[obj->model[1]].rot.y = 0.0f;
     pos.x = HmfModelData[obj->model[1]].pos.x;
     pos.y = HmfModelData[obj->model[1]].pos.y;
     pos.z = HmfModelData[obj->model[1]].pos.z;
-    func_8010724C_mstory4(obj, pos.x, pos.y - 50.0f, pos.z, 20, 0);
+    mstory4_ObjMoveToXYZEx(obj, pos.x, pos.y - 50.0f, pos.z, 20, 0);
     pos.x = HmfModelData[obj->model[1]].pos.x;
     pos.y = HmfModelData[obj->model[1]].pos.y + 80.0f;
     pos.z = HmfModelData[obj->model[1]].pos.z;
@@ -903,29 +917,31 @@ void func_8010C590_mstory4(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelScaleSet(obj->model[5], 2.0f, 2.0f, 2.0f);
-    D_801122BC_mstory4 = func_8010BAF0_mstory4;
+    mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-void func_8010C7F8_mstory4(omObjData *obj) {
-    func_80107480_mstory4(obj, 10.0f, -30.0f, 0.0f, 10);
+// A step of Tumble: its part of the conversation.
+void mstory4_TumbleStep3Ending(omObjData *obj) {
+    mstory4_ObjRotToXYZ(obj, 10.0f, -30.0f, 0.0f, 10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
     HuPrcSleep(30);
-    func_8010724C_mstory4(obj, D_80111F1C_mstory4.x + 300.0f, D_80111F1C_mstory4.y + 100.0f, D_80111F1C_mstory4.z, 20, 0);
-    D_801122BC_mstory4 = func_8010BAF0_mstory4;
+    mstory4_ObjMoveToXYZEx(obj, mstory4_TumblePosEnding1.x + 300.0f, mstory4_TumblePosEnding1.y + 100.0f, mstory4_TumblePosEnding1.z, 20, 0);
+    mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-extern Vec D_80112318_mstory4;
-extern const Vec D_80111F28_mstory4;
-extern s16 D_80112324_mstory4;
-void func_8010CAE8_mstory4();
+extern Vec mstory4_StarPosEnding;
+extern const Vec mstory4_StarStartPosEnding;
+extern s16 mstory4_StageModelEnding;
+void mstory4_StarIdleEnding();
 
-void func_8010C8D0_mstory4(void) {
+// Process: create the Millennium Star and run its steps.
+void mstory4_StarProcEnding(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    D_801122D0_mstory4.obj = obj;
-    D_801122D0_mstory4.unk8 = 0;
-    D_801122D0_mstory4.unkC = 0;
+    mstory4_StarScriptEnding.obj = obj;
+    mstory4_StarScriptEnding.unk8 = 0;
+    mstory4_StarScriptEnding.unkC = 0;
     obj->model[1] = ModelRead3(0xA0122, 0x2A9);
     Hu3DModelScaleSet(obj->model[1], 2.0f, 2.0f, 2.0f);
     HuAuraCreateDefault(obj->model[1]);
@@ -934,7 +950,7 @@ void func_8010C8D0_mstory4(void) {
     MotionRead(obj, 2, 0xA0129);
     MotionRead(obj, 3, 0xA0127);
     MotionRead(obj, 4, 0xA012D);
-    obj->model[2] = Hu3DModelLink(D_80112324_mstory4);
+    obj->model[2] = Hu3DModelLink(mstory4_StageModelEnding);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 1.0f, 2.0f);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -942,24 +958,26 @@ void func_8010C8D0_mstory4(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    D_80112318_mstory4 = D_80111F28_mstory4;
-    Hu3DModelPosSet(obj->model[1], D_80112318_mstory4.x, D_80112318_mstory4.y, D_80112318_mstory4.z);
-    Hu3DModelPosSet(obj->model[2], D_80112318_mstory4.x, -5.0f, D_80112318_mstory4.z);
-    omPrcSetDestructor(0, func_8010CAE8_mstory4);
-    D_801122D0_mstory4.func = func_8010BAF0_mstory4;
-    D_80111B80_mstory4 = 1;
+    mstory4_StarPosEnding = mstory4_StarStartPosEnding;
+    Hu3DModelPosSet(obj->model[1], mstory4_StarPosEnding.x, mstory4_StarPosEnding.y, mstory4_StarPosEnding.z);
+    Hu3DModelPosSet(obj->model[2], mstory4_StarPosEnding.x, -5.0f, mstory4_StarPosEnding.z);
+    omPrcSetDestructor(0, mstory4_StarIdleEnding);
+    mstory4_StarScriptEnding.func = mstory4_IdleStepEnding;
+    mstory4_StarFloatF = 1;
     while (1) {
-        D_801122D0_mstory4.func(obj);
+        mstory4_StarScriptEnding.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010CAE8_mstory4(void) {
+// Nothing to free for the Millennium Star.
+void mstory4_StarIdleEnding(void) {
 }
 
-const Vec D_80111F80_mstory4 = { -400.0f, 300.0f, -400.0f };
+const Vec mstory4_StarFlyOffset = { -400.0f, 300.0f, -400.0f };
 
-void func_8010CAF0_mstory4(omObjData *obj) {
+// A step of the Millennium Star: its part of the conversation.
+void mstory4_StarStep1Ending(omObjData *obj) {
     s16 m[2];
     Vec pos;
     Vec ofs;
@@ -979,13 +997,13 @@ void func_8010CAF0_mstory4(omObjData *obj) {
     ofs.y = 0.0f;
     ofs.z = 0.0f;
     sc = rz = ofs.x;
-    D_80111B84_mstory4 = 1;
+    mstory4_StarFloatStopF = 1;
     for (i = 0; i < 20; i++) {
         t = i * 4.5f;
         s = sindf(t);
-        ofs.x = s * D_80111F80_mstory4.x;
-        ofs.y = s * D_80111F80_mstory4.y;
-        ofs.z = s * D_80111F80_mstory4.z;
+        ofs.x = s * mstory4_StarFlyOffset.x;
+        ofs.y = s * mstory4_StarFlyOffset.y;
+        ofs.z = s * mstory4_StarFlyOffset.z;
         Hu3DModelPosSet(m[0], pos.x + ofs.x, pos.y + ofs.y, pos.z + ofs.z);
         Hu3DModelPosSet(m[1], pos.x + ofs.x, 0.0f, pos.z + ofs.z);
         c = cosdf(t) * 2.0f;
@@ -1001,17 +1019,18 @@ void func_8010CAF0_mstory4(omObjData *obj) {
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_801122D4_mstory4 = func_8010BAF0_mstory4;
+    mstory4_StarStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-void func_8010CD40_mstory4(void) {
+// Make the Millennium Star float up and down.
+void mstory4_StarFloatEnding(void) {
     f32 angle = 0.0f;
     s16 model;
     Vec pos;
     f32 y;
 
-    if (D_80111B80_mstory4 != 0) {
-        model = D_801122D0_mstory4.obj->model[1];
+    if (mstory4_StarFloatF != 0) {
+        model = mstory4_StarScriptEnding.obj->model[1];
         pos.y = HmfModelData[model].pos.y;
         while (TRUE) {
             pos.x = HmfModelData[model].pos.x;
@@ -1020,7 +1039,7 @@ void func_8010CD40_mstory4(void) {
             angle += 2.0f;
             angle = (angle >= 360.0f) ? angle - 360.0f : angle;
             Hu3DModelPosSet(model, pos.x, y + pos.y, pos.z);
-            if (D_80111B84_mstory4 == 1) {
+            if (mstory4_StarFloatStopF == 1) {
                 break;
             }
             HuPrcVSleep();
@@ -1031,20 +1050,21 @@ void func_8010CD40_mstory4(void) {
     }
 }
 
-extern s32 D_80111B88_mstory4;
-extern s32 D_80111B8C_mstory4;
+extern s32 mstory4_ModelFloatF;
+extern s32 mstory4_ModelFloatStopF;
 
-void func_8010CE90_mstory4(void) {
+// Make one of Tumble's extra models float up and down.
+void mstory4_ModelFloatEnding(void) {
     f32 angle = 0.0f;
     s16 model;
     Vec pos;
     f32 y;
 
-    if (D_80111B88_mstory4 != 0) {
-        model = D_801122B8_mstory4->model[6];
+    if (mstory4_ModelFloatF != 0) {
+        model = mstory4_TumbleObj->model[6];
         pos.y = HmfModelData[model].pos.y;
         while (TRUE) {
-            if (D_80111B8C_mstory4 == 0) {
+            if (mstory4_ModelFloatStopF == 0) {
                 pos.x = HmfModelData[model].pos.x;
                 pos.z = HmfModelData[model].pos.z;
                 y = sindf(angle) * 40.0f;
@@ -1060,7 +1080,8 @@ void func_8010CE90_mstory4(void) {
     }
 }
 
-void func_8010CFE0_mstory4(omObjData *arg0, omObjData *arg1) {
+// Turn one character toward another.
+void mstory4_ObjFaceEnding(omObjData *arg0, omObjData *arg1) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
@@ -1084,15 +1105,16 @@ void func_8010CFE0_mstory4(omObjData *arg0, omObjData *arg1) {
     Hu3DModelRotSet(models[0], rot.x, rot.y, rot.z);
 }
 
-void func_8010D128_mstory4(void) {
+// Process: run the steps of the closing script.
+void mstory4_ScriptProc(void) {
     omObjData *obj = omAddObj(0x14, 0, 0, -1, NULL);
 
-    D_801122E8_mstory4.obj = obj;
-    D_801122E8_mstory4.unk08 = 0;
-    D_801122E8_mstory4.unk0C = 0;
-    D_801122E8_mstory4.func = func_8010D1A0_mstory4;
+    mstory4_ScriptSlot.obj = obj;
+    mstory4_ScriptSlot.unk08 = 0;
+    mstory4_ScriptSlot.unk0C = 0;
+    mstory4_ScriptSlot.func = mstory4_ScriptStep1;
     while (TRUE) {
-        D_801122E8_mstory4.func(obj);
+        mstory4_ScriptSlot.func(obj);
         HuPrcVSleep();
     }
 }
@@ -1122,34 +1144,35 @@ typedef struct MStory4Anim {
     /* 0x48 */ f32 unk48;
 } MStory4Anim;
 void Hu3DModelObjReplace(s16, char *, s16, char *);
-extern char *D_80111B94_mstory4[];
-extern const Vec D_80111F1C_mstory4;
-extern const char D_80111FF8_mstory4[];
-extern s16 D_80112328_mstory4[];
-extern s16 D_80112346_mstory4;
-extern s16 D_80112348_mstory4;
-extern s32 D_80111B8C_mstory4;
-void func_80106C78_mstory4(void);
-void func_80106CA8_mstory4(void);
-void func_801118F8_mstory4(s32, s32);
-void func_8011196C_mstory4(s32);
-void func_8010E5C4_mstory4(void *, f32, f32, f32, s32, s32);
-void func_8010EC38_mstory4();
-void func_8010EDA0_mstory4(void);
-void func_8010EE3C_mstory4();
-void func_8010F0E0_mstory4(void);
-void func_8010F12C_mstory4(void);
-void func_8010F178_mstory4(void);
-void func_8010F588_mstory4();
-void func_8010F660_mstory4();
-void func_8010F910_mstory4();
-void func_8010FC98_mstory4(void);
-void func_8010BF44_mstory4();
-void func_8010C590_mstory4();
-void func_8010CAF0_mstory4();
-void func_80110BB4_mstory4();
-void func_80110D5C_mstory4(omObjData *);
-void func_8010D1A0_mstory4(omObjData *arg0) {
+extern char *mstory4_LightHookNameList[];
+extern const Vec mstory4_TumblePosEnding1;
+extern const char mstory4_LightHookName[];
+extern s16 mstory4_PlayerMotionEnding[];
+extern s16 mstory4_TumbleFaceAnimEnding;
+extern s16 mstory4_TumbleFaceLinkEnding;
+extern s32 mstory4_ModelFloatStopF;
+void mstory4_MesWinShow(void);
+void mstory4_MesWinHide(void);
+void mstory4_VoiceStartEnding(s32, s32);
+void mstory4_VoiceStopEnding(s32);
+void mstory4_LightMoveTo(void *, f32, f32, f32, s32, s32);
+void mstory4_QuadSpriteCreate();
+void mstory4_QuadSpriteKill(void);
+void mstory4_LetterSpriteCreate();
+void mstory4_PlayerHide(void);
+void mstory4_PlayerShow(void);
+void mstory4_TumbleHide(void);
+void mstory4_ScriptLightRise();
+void mstory4_ScriptLightBurst();
+void mstory4_ScriptDotsCreate();
+void mstory4_ScriptBoardShow(void);
+void mstory4_PlayerStep1Ending();
+void mstory4_TumbleStep2Ending();
+void mstory4_StarStep1Ending();
+void mstory4_TumbleStep4Ending();
+void mstory4_TumbleStep5Ending(omObjData *);
+// The closing script: the conversation and the show that follows it.
+void mstory4_ScriptStep1(omObjData *arg0) {
     Vec pos;
     MStory4Anim *anim[4];
     omObjData *obj;
@@ -1168,94 +1191,94 @@ void func_8010D1A0_mstory4(omObjData *arg0) {
     zero = 0;
     off = 0;
     HuPrcVSleep();
-    obj = D_801122A0_mstory4[0].obj;
-    obj2 = D_801122A0_mstory4[1].obj;
-    obj3 = D_801122A0_mstory4[2].obj;
+    obj = mstory4_CastEnding[0].obj;
+    obj2 = mstory4_CastEnding[1].obj;
+    obj3 = mstory4_CastEnding[2].obj;
     model = obj->model[1];
     HuPrcSleep(10);
     CharFXPlay(0x262, GwStory.unk1);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80112328_mstory4[2]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionEnding[2]);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 20, 0);
-    func_801074AC_mstory4(model);
+    mstory4_MotionEndWait(model);
     HuPrcSleep(30);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(20);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80112328_mstory4[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionEnding[0]);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[10]].unk02, 0, 10, 2);
-    func_80107480_mstory4(obj, 0.0f, 180.0f, 0.0f, 20);
+    mstory4_ObjRotToXYZ(obj, 0.0f, 180.0f, 0.0f, 20);
     HuPrcSleep(30);
-    func_80107480_mstory4(obj2, 0.0f, 210.0f, 0.0f, 10);
-    func_80106C78_mstory4();
-    func_80106CCC_mstory4(0x5A79);
-    func_80106CA8_mstory4();
+    mstory4_ObjRotToXYZ(obj2, 0.0f, 210.0f, 0.0f, 10);
+    mstory4_MesWinShow();
+    mstory4_MesSay(0x5A79);
+    mstory4_MesWinHide();
     HuPrcSleep(40);
-    func_8010724C_mstory4(obj3, 0.0f, 200.0f, -150.0f, 40, 0);
+    mstory4_ObjMoveToXYZEx(obj3, 0.0f, 200.0f, -150.0f, 40, 0);
     HuPrcSleep(50);
     HuAudFXPlay(0x15C);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(D_801122A0_mstory4[2].obj->model[1], HmfModelData[D_801122A0_mstory4[2].obj->motion[2]].unk02, 0, 10, 2);
-    D_801122A0_mstory4[0].func = func_8010BF44_mstory4;
-    func_80107480_mstory4(obj3, 0.0f, -10.0f, 0.0f, 10);
-    func_8010724C_mstory4(obj3, -120.0f, 200.0f, 400.0f, 20, 0);
-    func_80107480_mstory4(obj3, 0.0f, 0.0f, 0.0f, 10);
-    func_80106C78_mstory4();
-    func_80106CCC_mstory4(0x5A7A);
-    func_80106CA8_mstory4();
-    Hu3DMotionShiftSet(D_801122A0_mstory4[2].obj->model[1], HmfModelData[D_801122A0_mstory4[2].obj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(mstory4_CastEnding[2].obj->model[1], HmfModelData[mstory4_CastEnding[2].obj->motion[2]].unk02, 0, 10, 2);
+    mstory4_CastEnding[0].func = mstory4_PlayerStep1Ending;
+    mstory4_ObjRotToXYZ(obj3, 0.0f, -10.0f, 0.0f, 10);
+    mstory4_ObjMoveToXYZEx(obj3, -120.0f, 200.0f, 400.0f, 20, 0);
+    mstory4_ObjRotToXYZ(obj3, 0.0f, 0.0f, 0.0f, 10);
+    mstory4_MesWinShow();
+    mstory4_MesSay(0x5A7A);
+    mstory4_MesWinHide();
+    Hu3DMotionShiftSet(mstory4_CastEnding[2].obj->model[1], HmfModelData[mstory4_CastEnding[2].obj->motion[2]].unk02, 0, 10, 0);
     HuPrcSleep(30);
-    func_8010724C_mstory4(obj3, 0.0f, 200.0f, -150.0f, 5, 0);
-    func_80107480_mstory4(obj3, 0.0f, 0.0f, 0.0f, 5);
+    mstory4_ObjMoveToXYZEx(obj3, 0.0f, 200.0f, -150.0f, 5, 0);
+    mstory4_ObjRotToXYZ(obj3, 0.0f, 0.0f, 0.0f, 5);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(D_801122A0_mstory4[2].obj->model[1], HmfModelData[D_801122A0_mstory4[2].obj->motion[4]].unk02, 0, 10, 2);
-    func_80106C78_mstory4();
-    func_80106CCC_mstory4(0x5A7B);
-    func_80106CA8_mstory4();
-    D_801122A0_mstory4[2].func = func_8010CAF0_mstory4;
+    Hu3DMotionShiftSet(mstory4_CastEnding[2].obj->model[1], HmfModelData[mstory4_CastEnding[2].obj->motion[4]].unk02, 0, 10, 2);
+    mstory4_MesWinShow();
+    mstory4_MesSay(0x5A7B);
+    mstory4_MesWinHide();
+    mstory4_CastEnding[2].func = mstory4_StarStep1Ending;
     HuAudFXPlay(0x224);
     HuAudSeqFadeOut(120);
     HuPrcSleep(10);
-    D_801122A0_mstory4[1].func = func_80110BB4_mstory4;
+    mstory4_CastEnding[1].func = mstory4_TumbleStep4Ending;
     pos.x = HmfModelData[(s16)model].pos.x;
     pos.y = HmfModelData[(s16)model].pos.y;
     pos.z = HmfModelData[(s16)model].pos.z;
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 2);
-    func_801118F8_mstory4(0, 0x1F);
-    func_80107220_mstory4(obj, pos.x - 80.0f, pos.y, pos.z - 200.0f, 20);
-    func_8011196C_mstory4(0);
+    mstory4_VoiceStartEnding(0, 0x1F);
+    mstory4_ObjMoveToXYZ(obj, pos.x - 80.0f, pos.y, pos.z - 200.0f, 20);
+    mstory4_VoiceStopEnding(0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(50);
-    func_80107480_mstory4(obj, 0.0f, 0.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(obj, 0.0f, 0.0f, 0.0f, 10);
     CharFXPlay(0x286, GwStory.unk1);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].unk02, 0, 10, 0);
-    func_801074AC_mstory4(model);
+    mstory4_MotionEndWait(model);
     HuPrcSleep(40);
-    D_801122A0_mstory4[1].func = func_8010C590_mstory4;
+    mstory4_CastEnding[1].func = mstory4_TumbleStep2Ending;
     HuPrcSleep(40);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 30, 0);
     HuPrcSleep(20);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[9]].unk02, 0, 10, 0);
-    func_80107480_mstory4(obj, 0.0f, 110.0f, 0.0f, 20);
-    func_801074AC_mstory4(model);
+    mstory4_ObjRotToXYZ(obj, 0.0f, 110.0f, 0.0f, 20);
+    mstory4_MotionEndWait(model);
     HuPrcSleep(25);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 2);
     Hu3DMotionSpeedSet(model, 1.0f);
-    func_801118F8_mstory4(0, 0x1F);
-    func_80107220_mstory4(obj, -100.0f, 0.0f, 300.0f, 35);
-    func_8011196C_mstory4(0);
+    mstory4_VoiceStartEnding(0, 0x1F);
+    mstory4_ObjMoveToXYZ(obj, -100.0f, 0.0f, 300.0f, 35);
+    mstory4_VoiceStopEnding(0);
     Hu3DMotionSpeedSet(model, 1.0f);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(20);
     i = 0;
-    func_80106000_mstory4();
-    func_8010EC38_mstory4();
-    D_80111ADC_mstory4.x = HmfModelData[obj2->model[1]].pos.x;
-    D_80111ADC_mstory4.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
-    D_80111ADC_mstory4.z = HmfModelData[obj2->model[1]].pos.z;
-    D_80111AD0_mstory4.x = HmfModelData[obj2->model[1]].pos.x;
-    D_80111AD0_mstory4.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
-    D_80111AD0_mstory4.z = HmfModelData[obj2->model[1]].pos.z + 400.0f;
-    func_8010F0E0_mstory4();
+    mstory4_TransitionHide();
+    mstory4_QuadSpriteCreate();
+    mstory4_CameraTarget.x = HmfModelData[obj2->model[1]].pos.x;
+    mstory4_CameraTarget.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
+    mstory4_CameraTarget.z = HmfModelData[obj2->model[1]].pos.z;
+    mstory4_CameraEye.x = HmfModelData[obj2->model[1]].pos.x;
+    mstory4_CameraEye.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
+    mstory4_CameraEye.z = HmfModelData[obj2->model[1]].pos.z + 400.0f;
+    mstory4_PlayerHide();
     pos.x = HmfModelData[obj2->model[1]].pos.x;
     pos.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
     pos.z = HmfModelData[obj2->model[1]].pos.z - 5.0f;
@@ -1268,10 +1291,10 @@ void func_8010D1A0_mstory4(omObjData *arg0) {
     Hu3DModelObjReplace(obj2->model[4], "c204nj1-futa", obj2->model[1], "futa");
     y = 0.0f;
     for (; i < 4; i++) {
-        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, D_80111B94_mstory4[i], 0x1B, 0x45);
-        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, D_80111B94_mstory4[i], 0x1B, 0x46);
-        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, D_80111B94_mstory4[i], 0x1B, 0x47);
-        anim[i] = (MStory4Anim *)Hu3DModelObjGroupGet(obj2->model[6], D_80111B94_mstory4[i]);
+        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x45);
+        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x46);
+        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x47);
+        anim[i] = (MStory4Anim *)Hu3DModelObjGroupGet(obj2->model[6], mstory4_LightHookNameList[i]);
         anim[i]->unk24 = anim[i]->unk20 = anim[i]->unk1C = y;
         anim[i]->unk48 = anim[i]->unk44 = anim[i]->unk40 = y;
     }
@@ -1286,47 +1309,47 @@ void func_8010D1A0_mstory4(omObjData *arg0) {
     h = 250.0f;
     y = 0.0f;
     for (i = 0; i <= t; i++) {
-        D_80111ADC_mstory4.y += h / t;
-        D_80111AD0_mstory4.y += h / t;
+        mstory4_CameraTarget.y += h / t;
+        mstory4_CameraEye.y += h / t;
         y += h / t;
         HuPrcVSleep();
         Hu3DModelPosSet(obj2->model[6], pos.x, pos.y + y, pos.z);
         Hu3DModelPosSet(obj2->model[5], pos.x, pos.y + y, pos.z - 80.0f);
     }
     HuPrcSleep(50);
-    D_80111ADC_mstory4.x = -25.0f;
-    D_80111ADC_mstory4.y = 0.0f;
-    D_80111ADC_mstory4.z = -650.0f;
-    D_80111AD0_mstory4.x = 14.0f;
-    D_80111AD0_mstory4.y = 193.0f;
-    D_80111AD0_mstory4.z = 1400.0f;
+    mstory4_CameraTarget.x = -25.0f;
+    mstory4_CameraTarget.y = 0.0f;
+    mstory4_CameraTarget.z = -650.0f;
+    mstory4_CameraEye.x = 14.0f;
+    mstory4_CameraEye.y = 193.0f;
+    mstory4_CameraEye.z = 1400.0f;
     HuPrcVSleep();
-    Hu3DModelPosSet(obj2->model[6], D_80111F1C_mstory4.x, D_80111F1C_mstory4.y + 150.0f, D_80111F1C_mstory4.z);
+    Hu3DModelPosSet(obj2->model[6], mstory4_TumblePosEnding1.x, mstory4_TumblePosEnding1.y + 150.0f, mstory4_TumblePosEnding1.z);
     Hu3DModelAttrChange(obj2->model[5], 4, 4);
     for (i = 0; i < 4; i++) {
         {
             s32 m = obj2->model[6];
 
-            Hu3DMotionTrackOn(m, HmfModelData[m].unk02, D_80111B94_mstory4[i], 0x1B, 0x45);
+            Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookNameList[i], 0x1B, 0x45);
         }
         {
             s32 m = obj2->model[6];
 
-            Hu3DMotionTrackOn(m, HmfModelData[m].unk02, D_80111B94_mstory4[i], 0x1B, 0x46);
+            Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookNameList[i], 0x1B, 0x46);
         }
         {
             s32 m = obj2->model[6];
 
-            Hu3DMotionTrackOn(m, HmfModelData[m].unk02, D_80111B94_mstory4[i], 0x1B, 0x47);
+            Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookNameList[i], 0x1B, 0x47);
         }
     }
-    func_8010EDA0_mstory4();
-    func_80106034_mstory4();
-    func_8010F12C_mstory4();
+    mstory4_QuadSpriteKill();
+    mstory4_TransitionShow();
+    mstory4_PlayerShow();
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 300.0f);
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, 300.0f);
     HuPrcVSleep();
-    D_80111B8C_mstory4 = zero;
+    mstory4_ModelFloatStopF = zero;
     Hu3DMotionCopy(obj2->model[1], obj2->motion[2]);
     Hu3DMotionAttrChange(obj2->model[1], 2, off);
     Hu3DMotionAttrChange(obj2->model[1], 4, 4);
@@ -1341,22 +1364,22 @@ void func_8010D1A0_mstory4(omObjData *arg0) {
     Hu3DMotionCopy(obj2->model[1], obj2->motion[0]);
     Hu3DMotionAttrChange(obj2->model[1], 2, 2);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[8]].unk02, 0, 30, 2);
-    D_80111B8C_mstory4 = 1;
-    D_801122A0_mstory4[0].func = func_8010C080_mstory4;
-    func_8010E5C4_mstory4(obj2, 0.0f, 300.0f, 300.0f, 40, 0);
-    D_80111B8C_mstory4 = zero;
+    mstory4_ModelFloatStopF = 1;
+    mstory4_CastEnding[0].func = mstory4_PlayerStep2Ending;
+    mstory4_LightMoveTo(obj2, 0.0f, 300.0f, 300.0f, 40, 0);
+    mstory4_ModelFloatStopF = zero;
     pos.x = HmfModelData[obj2->model[1]].pos.x;
     pos.y = HmfModelData[obj2->model[1]].pos.y + 100.0f;
     pos.z = HmfModelData[obj2->model[1]].pos.z;
-    func_8010724C_mstory4(obj2, pos.x, pos.y, pos.z, 15, 0);
+    mstory4_ObjMoveToXYZEx(obj2, pos.x, pos.y, pos.z, 15, 0);
     HuPrcSleep(20);
     HuAudSeqPlay(0x2A);
-    func_80106C78_mstory4();
-    func_80106CCC_mstory4(0x5A7C);
-    func_80106CA8_mstory4();
-    Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, D_80111FF8_mstory4, 0x4C, 0x45);
-    Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, D_80111FF8_mstory4, 0x4C, 0x46);
-    anim[0] = (MStory4Anim *)Hu3DModelObjGroupGet(obj2->model[6], D_80111FF8_mstory4);
+    mstory4_MesWinShow();
+    mstory4_MesSay(0x5A7C);
+    mstory4_MesWinHide();
+    Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookName, 0x4C, 0x45);
+    Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookName, 0x4C, 0x46);
+    anim[0] = (MStory4Anim *)Hu3DModelObjGroupGet(obj2->model[6], mstory4_LightHookName);
     y = 0.0f;
     anim[0]->unk14 = y;
     anim[0]->unk3C = y;
@@ -1367,12 +1390,12 @@ void func_8010D1A0_mstory4(omObjData *arg0) {
         anim[0]->unk34 += 0.5f;
         HuPrcVSleep();
     }
-    func_80107480_mstory4(obj2, 0.0f, -45.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(obj2, 0.0f, -45.0f, 0.0f, 10);
     Hu3DMotionShiftSet(obj2->model[1], HmfModelData[obj2->motion[3]].unk02, 0, 10, 2);
-    func_80106B3C_mstory4(obj2->model[1], D_80112348_mstory4, D_80112346_mstory4);
+    mstory4_ModelFaceSet(obj2->model[1], mstory4_TumbleFaceLinkEnding, mstory4_TumbleFaceAnimEnding);
     HuPrcSleep(40);
     Hu3DMotionShiftSet(obj2->model[1], HmfModelData[obj2->motion[0]].unk02, 0, 10, 2);
-    func_80107480_mstory4(obj2, 10.0f, -20.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(obj2, 10.0f, -20.0f, 0.0f, 10);
     for (i = 0; i < 10; i++) {
         anim[0]->unk14 -= 4.5f;
         anim[0]->unk3C -= 4.5f;
@@ -1383,44 +1406,45 @@ void func_8010D1A0_mstory4(omObjData *arg0) {
     {
         s32 m = obj2->model[6];
 
-        Hu3DMotionTrackOn(m, HmfModelData[m].unk02, D_80111FF8_mstory4, 0x4C, 0x45);
+        Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookName, 0x4C, 0x45);
     }
     {
         s32 m = obj2->model[6];
 
-        Hu3DMotionTrackOn(m, HmfModelData[m].unk02, D_80111FF8_mstory4, 0x4C, 0x46);
+        Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookName, 0x4C, 0x46);
     }
     HuPrcSleep(40);
-    func_80106C78_mstory4();
-    func_80106CCC_mstory4(0x5A7D);
-    func_80106CA8_mstory4();
+    mstory4_MesWinShow();
+    mstory4_MesSay(0x5A7D);
+    mstory4_MesWinHide();
     HuPrcSleep(30);
-    D_80111B8C_mstory4 = 1;
-    D_801122A0_mstory4[1].func = func_80110D5C_mstory4;
-    func_8010E5C4_mstory4(obj2, 0.0f, 230.0f, 300.0f, 30, 0);
+    mstory4_ModelFloatStopF = 1;
+    mstory4_CastEnding[1].func = mstory4_TumbleStep5Ending;
+    mstory4_LightMoveTo(obj2, 0.0f, 230.0f, 300.0f, 30, 0);
     HuAudFXPlay(0x225);
-    func_8010E5C4_mstory4(obj2, 0.0f, 700.0f, 300.0f, 30, 0);
+    mstory4_LightMoveTo(obj2, 0.0f, 700.0f, 300.0f, 30, 0);
     HuPrcSleep(30);
-    func_8010F0E0_mstory4();
-    func_8010F178_mstory4();
-    HuAuraKill(D_801122A0_mstory4[2].obj->model[1]);
-    Hu3DModelKill(D_801122A0_mstory4[2].obj->model[1]);
-    func_80106000_mstory4();
-    func_8010EE3C_mstory4();
-    D_80111B8C_mstory4 = 1;
-    func_8010F588_mstory4();
-    func_8010F660_mstory4();
-    func_8010F910_mstory4();
-    func_8010FC98_mstory4();
+    mstory4_PlayerHide();
+    mstory4_TumbleHide();
+    HuAuraKill(mstory4_CastEnding[2].obj->model[1]);
+    Hu3DModelKill(mstory4_CastEnding[2].obj->model[1]);
+    mstory4_TransitionHide();
+    mstory4_LetterSpriteCreate();
+    mstory4_ModelFloatStopF = 1;
+    mstory4_ScriptLightRise();
+    mstory4_ScriptLightBurst();
+    mstory4_ScriptDotsCreate();
+    mstory4_ScriptBoardShow();
     HuPrcSleep(150);
     while (D_800D5558_main[zero] == 0) {
         HuPrcVSleep();
     }
-    func_801060E8_mstory4();
-    D_801122A0_mstory4[3].func = func_8010BAF0_mstory4;
+    mstory4_ExitSetA();
+    mstory4_CastEnding[3].func = mstory4_IdleStepEnding;
 }
 
-void func_8010E5C4_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
+// Move Tumble's sixth model to a point in a straight line.
+void mstory4_LightMoveTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -1453,7 +1477,8 @@ void func_8010E5C4_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn
     HuPrcVSleep();
 }
 
-void func_8010E7C0_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
+// Move that model to a point, rising along a curve and growing.
+void mstory4_LightFlyTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -1492,9 +1517,10 @@ void func_8010E7C0_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn
     HuPrcVSleep();
 }
 
-extern f32 D_80111B90_mstory4;
+extern f32 mstory4_LightSpinAngle;
 
-f32 func_8010EA34_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
+// Move that model to a point while turning it.
+f32 mstory4_LightSpinTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -1516,7 +1542,7 @@ f32 func_8010EA34_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn)
     step.x = diff.x / t;
     step.y = diff.y / t;
     step.z = diff.z / t;
-    D_80111B90_mstory4 = 0.0f;
+    mstory4_LightSpinAngle = 0.0f;
     for (t = 0.0f; t < frames; t += 1.0f) {
         cur.x = t * step.x + start.x;
         cur.y = t * step.y + start.y;
@@ -1528,112 +1554,124 @@ f32 func_8010EA34_mstory4(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn)
     return 20.0f;
 }
 
-void func_8010EC38_mstory4(void) {
+// Create four quarter-screen sprites.
+void mstory4_QuadSpriteCreate(void) {
     s32 i;
     s32 j;
 
-    D_80112352_mstory4 = espFileLoad(0x1D0028);
+    mstory4_QuadSprId = espFileLoad(0x1D0028);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            D_8011234A_mstory4[i][j] = InitEspriteSlot(D_80112352_mstory4, 0, 0);
-            espPosSet(D_8011234A_mstory4[i][j], j * 160 + 80, i * 120 + 60);
-            espAttrSet(D_8011234A_mstory4[i][j], 0x4000);
+            mstory4_QuadSpr[i][j] = InitEspriteSlot(mstory4_QuadSprId, 0, 0);
+            espPosSet(mstory4_QuadSpr[i][j], j * 160 + 80, i * 120 + 60);
+            espAttrSet(mstory4_QuadSpr[i][j], 0x4000);
         }
     }
-    espAttrSet(D_8011234A_mstory4[0][1], 1);
-    espAttrSet(D_8011234A_mstory4[1][0], 2);
-    espAttrSet(D_8011234A_mstory4[1][1], 3);
+    espAttrSet(mstory4_QuadSpr[0][1], 1);
+    espAttrSet(mstory4_QuadSpr[1][0], 2);
+    espAttrSet(mstory4_QuadSpr[1][1], 3);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            espDispOn(D_8011234A_mstory4[i][j]);
+            espDispOn(mstory4_QuadSpr[i][j]);
         }
     }
 }
 
-void func_8010EDA0_mstory4(void) {
+// Free the quarter-screen sprites.
+void mstory4_QuadSpriteKill(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            espDispOff(D_8011234A_mstory4[i][j]);
-            espKill(D_8011234A_mstory4[i][j]);
+            espDispOff(mstory4_QuadSpr[i][j]);
+            espKill(mstory4_QuadSpr[i][j]);
         }
     }
-    HuSprKill(D_80112352_mstory4);
+    HuSprKill(mstory4_QuadSprId);
 }
 
-void func_8010EE3C_mstory4(void) {
+// Create the eight full-screen picture sprites, hidden.
+void mstory4_LetterSpriteCreate(void) {
     s32 i;
     s16 spr;
 
     for (i = 0; i < 8; i++) {
-        D_80112358_mstory4[i] = spr = espFileLoad(D_80112008_mstory4[i]);
-        D_80112368_mstory4[i] = InitEspriteSlot(spr, 0, 0);
-        espPosSet(D_80112368_mstory4[i], 160, 120);
-        espAttrSet(D_80112368_mstory4[i], 0x4000);
-        espDispOff(D_80112368_mstory4[i]);
+        mstory4_LetterSprId[i] = spr = espFileLoad(mstory4_LetterSprList[i]);
+        mstory4_LetterSpr[i] = InitEspriteSlot(spr, 0, 0);
+        espPosSet(mstory4_LetterSpr[i], 160, 120);
+        espAttrSet(mstory4_LetterSpr[i], 0x4000);
+        espDispOff(mstory4_LetterSpr[i]);
     }
 }
 
-void func_8010EF00_mstory4(s32 arg0) {
-    espDispOn(D_80112368_mstory4[arg0]);
+// Show quarter-screen sprites.
+void mstory4_QuadSpriteShow(s32 arg0) {
+    espDispOn(mstory4_LetterSpr[arg0]);
 }
 
-void func_8010EF28_mstory4(s32 arg0) {
-    espDispOff(D_80112368_mstory4[arg0]);
+// Hide quarter-screen sprites.
+void mstory4_QuadSpriteHide(s32 arg0) {
+    espDispOff(mstory4_LetterSpr[arg0]);
 }
 
-void func_8010EF50_mstory4(s32 index, s16 arg1) {
-    espTPLvlSet(D_80112368_mstory4[index], arg1);
+// Set the transparency of the quarter-screen sprites.
+void mstory4_QuadSpriteAlphaSet(s32 index, s16 arg1) {
+    espTPLvlSet(mstory4_LetterSpr[index], arg1);
 }
 
-void func_8010EF80_mstory4(void) {
+// Free all the picture sprites.
+void mstory4_LetterSpriteKill(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        espDispOff(D_80112368_mstory4[i]);
-        espKill(D_80112368_mstory4[i]);
-        HuSprKill(D_80112358_mstory4[i]);
+        espDispOff(mstory4_LetterSpr[i]);
+        espKill(mstory4_LetterSpr[i]);
+        HuSprKill(mstory4_LetterSprId[i]);
     }
     HuPrcSleep(3);
 }
 
-void func_8010F010_mstory4(void) {
+// Free the first seven picture sprites one after another.
+void mstory4_LetterSpriteKillEach(void) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        espDispOff(D_80112368_mstory4[i]);
-        espKill(D_80112368_mstory4[i]);
-        HuSprKill(D_80112358_mstory4[i]);
+        espDispOff(mstory4_LetterSpr[i]);
+        espKill(mstory4_LetterSpr[i]);
+        HuSprKill(mstory4_LetterSprId[i]);
         HuPrcSleep(3);
     }
 }
 
-void func_8010F0A0_mstory4(void) {
-    u16 *sprId = &D_80112376_mstory4;
+// Free the eighth picture sprite.
+void mstory4_LetterSpriteKillLast(void) {
+    u16 *sprId = &mstory4_LetterSprLast;
 
     espDispOff(*sprId);
     espKill(*sprId);
-    HuSprKill(D_80112366_mstory4);
+    HuSprKill(mstory4_LetterSprIdLast);
 }
 
-void func_8010F0E0_mstory4(void) {
-    omObjData *obj = D_801122A0_mstory4[0].obj;
+// Hide the player's character.
+void mstory4_PlayerHide(void) {
+    omObjData *obj = mstory4_CastEnding[0].obj;
 
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
 }
 
-void func_8010F12C_mstory4(void) {
-    omObjData *obj = D_801122A0_mstory4[0].obj;
+// Show the player's character.
+void mstory4_PlayerShow(void) {
+    omObjData *obj = mstory4_CastEnding[0].obj;
 
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
 }
 
-void func_8010F178_mstory4(void) {
-    omObjData *obj = D_801122B8_mstory4;
+// Hide Tumble and the extra models.
+void mstory4_TumbleHide(void) {
+    omObjData *obj = mstory4_TumbleObj;
 
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -1643,207 +1681,211 @@ void func_8010F178_mstory4(void) {
     Hu3DModelKill(obj->model[5]);
 }
 
-const char D_80111FF8_mstory4[] = "c221_000-body";
+const char mstory4_LightHookName[] = "c221_000-body";
 
-const s32 D_80112008_mstory4[] = { 0x1D0017, 0x1D0015, 0x1D0018, 0x1D0019, 0x1D001A, 0x1D001B, 0x1D001C, 0x1D0016 };
+const s32 mstory4_LetterSprList[] = { 0x1D0017, 0x1D0015, 0x1D0018, 0x1D0019, 0x1D001A, 0x1D001B, 0x1D001C, 0x1D0016 };
 
-const char D_80112028_mstory4[16] = "POSX   :[%f]";
-const char D_80112038_mstory4[16] = "POSY   :[%f]";
-const char D_80112048_mstory4[16] = "POSZ   :[%f]";
-const char D_80112058_mstory4[16] = "INTERX :[%f]";
-const char D_80112068_mstory4[16] = "INTERY :[%f]";
-const char D_80112078_mstory4[16] = "INTERZ :[%f]";
+const char mstory4_EyeXFormat[16] = "POSX   :[%f]";
+const char mstory4_EyeYFormat[16] = "POSY   :[%f]";
+const char mstory4_EyeZFormat[16] = "POSZ   :[%f]";
+const char mstory4_TargetXFormat[16] = "INTERX :[%f]";
+const char mstory4_TargetYFormat[16] = "INTERY :[%f]";
+const char mstory4_TargetZFormat[16] = "INTERZ :[%f]";
 
-void func_8010F1F4_mstory4(void) {
+// Developer aid: move the camera with the first controller.
+void mstory4_DebugCameraControl(void) {
     while (TRUE) {
         if (D_800CDA7C_main[0] & 0x2000) {
             if (D_800CDA7C_main[0] & 0x100) {
-                D_80111AD0_mstory4.x -= 10.0f;
+                mstory4_CameraEye.x -= 10.0f;
             }
             if (D_800CDA7C_main[0] & 0x200) {
-                D_80111AD0_mstory4.x += 10.0f;
+                mstory4_CameraEye.x += 10.0f;
             }
         } else {
             if (D_800CDA7C_main[0] & 0x800) {
-                D_80111AD0_mstory4.z -= 10.0f;
+                mstory4_CameraEye.z -= 10.0f;
             }
             if (D_800CDA7C_main[0] & 0x400) {
-                D_80111AD0_mstory4.z += 10.0f;
+                mstory4_CameraEye.z += 10.0f;
             }
             if (D_800CDA7C_main[0] & 0x100) {
-                D_80111AD0_mstory4.y -= 10.0f;
+                mstory4_CameraEye.y -= 10.0f;
             }
             if (D_800CDA7C_main[0] & 0x200) {
-                D_80111AD0_mstory4.y += 10.0f;
+                mstory4_CameraEye.y += 10.0f;
             }
         }
         if (D_800CDA7C_main[0] & 0x2000) {
             if (D_800CDA7C_main[0] & 1) {
-                D_80111ADC_mstory4.x -= 10.0f;
+                mstory4_CameraTarget.x -= 10.0f;
             }
             if (D_800CDA7C_main[0] & 2) {
-                D_80111ADC_mstory4.x += 10.0f;
+                mstory4_CameraTarget.x += 10.0f;
             }
         } else {
             if (D_800CDA7C_main[0] & 8) {
-                D_80111ADC_mstory4.z -= 10.0f;
+                mstory4_CameraTarget.z -= 10.0f;
             }
             if (D_800CDA7C_main[0] & 4) {
-                D_80111ADC_mstory4.z += 10.0f;
+                mstory4_CameraTarget.z += 10.0f;
             }
             if (D_800CDA7C_main[0] & 1) {
-                D_80111ADC_mstory4.y -= 10.0f;
+                mstory4_CameraTarget.y -= 10.0f;
             }
             if (D_800CDA7C_main[0] & 2) {
-                D_80111ADC_mstory4.y += 10.0f;
+                mstory4_CameraTarget.y += 10.0f;
             }
         }
-        sprintf(D_800D5218_main, D_80112028_mstory4, D_80111AD0_mstory4.x);
+        sprintf(D_800D5218_main, mstory4_EyeXFormat, mstory4_CameraEye.x);
         print8(24, 128, D_800D5218_main);
-        sprintf(D_800D5218_main, D_80112038_mstory4, D_80111AD0_mstory4.y);
+        sprintf(D_800D5218_main, mstory4_EyeYFormat, mstory4_CameraEye.y);
         print8(24, 136, D_800D5218_main);
-        sprintf(D_800D5218_main, D_80112048_mstory4, D_80111AD0_mstory4.z);
+        sprintf(D_800D5218_main, mstory4_EyeZFormat, mstory4_CameraEye.z);
         print8(24, 144, D_800D5218_main);
-        sprintf(D_800D5218_main, D_80112058_mstory4, D_80111ADC_mstory4.x);
+        sprintf(D_800D5218_main, mstory4_TargetXFormat, mstory4_CameraTarget.x);
         print8(24, 160, D_800D5218_main);
-        sprintf(D_800D5218_main, D_80112068_mstory4, D_80111ADC_mstory4.y);
+        sprintf(D_800D5218_main, mstory4_TargetYFormat, mstory4_CameraTarget.y);
         print8(24, 168, D_800D5218_main);
-        sprintf(D_800D5218_main, D_80112078_mstory4, D_80111ADC_mstory4.z);
+        sprintf(D_800D5218_main, mstory4_TargetZFormat, mstory4_CameraTarget.z);
         print8(24, 176, D_800D5218_main);
         HuPrcVSleep();
     }
 }
 
-void func_8010F588_mstory4(void) {
+// Part of the closing script: the light flies up into the sky.
+void mstory4_ScriptLightRise(void) {
     omObjData *obj;
 
-    obj = D_801122B8_mstory4;
-    func_8010EF00_mstory4(1);
-    D_80111AD0_mstory4.x = 1720.0f;
-    D_80111AD0_mstory4.y = 4000.0f;
-    D_80111AD0_mstory4.z = 4000.0f;
-    D_80111ADC_mstory4.x = 140.0f;
-    D_80111ADC_mstory4.y = 1000.0f;
-    D_80111ADC_mstory4.z = 500.0f;
+    obj = mstory4_TumbleObj;
+    mstory4_QuadSpriteShow(1);
+    mstory4_CameraEye.x = 1720.0f;
+    mstory4_CameraEye.y = 4000.0f;
+    mstory4_CameraEye.z = 4000.0f;
+    mstory4_CameraTarget.x = 140.0f;
+    mstory4_CameraTarget.y = 1000.0f;
+    mstory4_CameraTarget.z = 500.0f;
     HuPrcVSleep();
     Hu3DModelPosSet(obj->model[6], 0.0f, 0.0f, 0.0f);
     HuAudFXPlay(0x225);
-    func_8010E7C0_mstory4(obj, 0.0f, 3000.0f, 0.0f, 100, 0);
+    mstory4_LightFlyTo(obj, 0.0f, 3000.0f, 0.0f, 100, 0);
 }
 
-s16 func_80110394_mstory4(s32 arg0, s32 arg1);
-void func_80110888_mstory4(s16 modelId, f32 x, f32 y, f32 z);
-void func_801104D4_mstory4(s16 model, f32 value);
+s16 mstory4_ParticleCreate(s32 arg0, s32 arg1);
+void mstory4_ParticleSpeedSet(s16 modelId, f32 x, f32 y, f32 z);
+void mstory4_ParticleRangeSet(s16 model, f32 value);
 
-void func_8010F660_mstory4(void) {
+// Part of the closing script: the light moves with a trail of particles.
+void mstory4_ScriptLightBurst(void) {
     omObjData *obj;
     s16 model;
     s32 i;
     f32 speed;
     MStory4Motion *mot;
-    obj = D_801122B8_mstory4;
-    D_80112326_mstory4 = func_80110394_mstory4(0xB0004, 0x689);
-    func_80110888_mstory4(D_80112326_mstory4, 7.0f, 50.0f, 12.0f);
-    func_801104D4_mstory4(D_80112326_mstory4, 120.0f);
-    HuParticleFlagSet(D_80112326_mstory4, 1, 0);
-    Hu3DModelAttrChange(D_80112326_mstory4, 4, 4);
-    func_8010EF28_mstory4(1);
-    func_8010EF00_mstory4(0);
-    D_80111AD0_mstory4.x = 0.0f;
-    D_80111AD0_mstory4.y = 0.0f;
-    D_80111AD0_mstory4.z = 500.0f;
-    D_80111ADC_mstory4.x = 0.0f;
-    D_80111ADC_mstory4.y = 0.0f;
-    D_80111ADC_mstory4.z = 0.0f;
+    obj = mstory4_TumbleObj;
+    mstory4_ParticleModel = mstory4_ParticleCreate(0xB0004, 0x689);
+    mstory4_ParticleSpeedSet(mstory4_ParticleModel, 7.0f, 50.0f, 12.0f);
+    mstory4_ParticleRangeSet(mstory4_ParticleModel, 120.0f);
+    HuParticleFlagSet(mstory4_ParticleModel, 1, 0);
+    Hu3DModelAttrChange(mstory4_ParticleModel, 4, 4);
+    mstory4_QuadSpriteHide(1);
+    mstory4_QuadSpriteShow(0);
+    mstory4_CameraEye.x = 0.0f;
+    mstory4_CameraEye.y = 0.0f;
+    mstory4_CameraEye.z = 500.0f;
+    mstory4_CameraTarget.x = 0.0f;
+    mstory4_CameraTarget.y = 0.0f;
+    mstory4_CameraTarget.z = 0.0f;
     HuPrcVSleep();
     Hu3DModelPosSet(obj->model[6], 0.0f, -100.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[6], 1.0f, 1.0f, 1.0f);
     model = obj->model[6];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, D_80111FF8_mstory4, 0x4C, 0x46);
-    func_8010EA34_mstory4(obj, 0.0f, 50.0f, 0.0f, 40, 0);
+    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, mstory4_LightHookName, 0x4C, 0x46);
+    mstory4_LightSpinTo(obj, 0.0f, 50.0f, 0.0f, 40, 0);
     speed = 0.0f;
     HuPrcSleep(20);
-    mot = Hu3DModelObjGroupGet(obj->model[6], D_80111FF8_mstory4);
-    mot->ofs2 = mot->ofs = D_80111B90_mstory4;
+    mot = Hu3DModelObjGroupGet(obj->model[6], mstory4_LightHookName);
+    mot->ofs2 = mot->ofs = mstory4_LightSpinAngle;
     HuAudFXPlay(0x226);
     for (i = 0; i < 80; i++) {
         if (i == 30) {
-            HuParticleFlagSet(D_80112326_mstory4, 1, 1);
-            Hu3DModelAttrChange(D_80112326_mstory4, 4, 0);
+            HuParticleFlagSet(mstory4_ParticleModel, 1, 1);
+            Hu3DModelAttrChange(mstory4_ParticleModel, 4, 0);
         }
-        D_80111B90_mstory4 += speed;
+        mstory4_LightSpinAngle += speed;
         speed += 1.0f;
         if (speed > 30.0f) {
             speed = 40.0f;
         }
-        mot->ofs2 = mot->ofs = D_80111B90_mstory4;
+        mot->ofs2 = mot->ofs = mstory4_LightSpinAngle;
         HuPrcVSleep();
     }
     model = obj->model[6];
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, D_80111FF8_mstory4, 0x4C, 0x46);
-    D_80111B90_mstory4 = 0.0f;
+    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, mstory4_LightHookName, 0x4C, 0x46);
+    mstory4_LightSpinAngle = 0.0f;
 }
 
-void func_8010F910_mstory4(void) {
+// Part of the closing script: create groups of small sprites.
+void mstory4_ScriptDotsCreate(void) {
     omObjData *obj;
     void *data;
     s32 i;
     s32 j;
     s32 k;
 
-    obj = D_801122B8_mstory4;
+    obj = mstory4_TumbleObj;
     data = DataRead(0x1D001D);
     k = 0;
     for (i = 0; i < 6; i++) {
-        for (j = 0; j < D_80112088_mstory4[i].unk_00; j++) {
-            D_801123A4_mstory4 = HuSprResRead(data);
-            D_80112378_mstory4[k] = InitEspriteSlot(D_801123A4_mstory4, 0, 1);
-            espPosSet(D_80112378_mstory4[k], D_80112088_mstory4[i].unk_04[j][0], D_80112088_mstory4[i].unk_04[j][1]);
-            espAttrSet(D_80112378_mstory4[k], 0x1000);
-            espColorSet(D_80112378_mstory4[k], 0xFF, 0xFF, 0xDC);
-            espAttrSet(D_80112378_mstory4[k], 8);
-            espTPLvlSet(D_80112378_mstory4[k], 0xFF);
-            espDispOff(D_80112378_mstory4[k]);
+        for (j = 0; j < mstory4_DotList[i].unk_00; j++) {
+            mstory4_DotSprId = HuSprResRead(data);
+            mstory4_DotSpr[k] = InitEspriteSlot(mstory4_DotSprId, 0, 1);
+            espPosSet(mstory4_DotSpr[k], mstory4_DotList[i].unk_04[j][0], mstory4_DotList[i].unk_04[j][1]);
+            espAttrSet(mstory4_DotSpr[k], 0x1000);
+            espColorSet(mstory4_DotSpr[k], 0xFF, 0xFF, 0xDC);
+            espAttrSet(mstory4_DotSpr[k], 8);
+            espTPLvlSet(mstory4_DotSpr[k], 0xFF);
+            espDispOff(mstory4_DotSpr[k]);
             k++;
         }
     }
     HuMemMemoryFreePerm(data);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
-    func_8010EF28_mstory4(0);
-    func_8010EF00_mstory4(1);
-    D_80111AD0_mstory4.x = 0.0f;
-    D_80111AD0_mstory4.y = 40.0f;
-    D_80111AD0_mstory4.z = 310.0f;
-    D_80111ADC_mstory4.x = 0.0f;
-    D_80111ADC_mstory4.y = -270.0f;
-    D_80111ADC_mstory4.z = -180.0f;
+    mstory4_QuadSpriteHide(0);
+    mstory4_QuadSpriteShow(1);
+    mstory4_CameraEye.x = 0.0f;
+    mstory4_CameraEye.y = 40.0f;
+    mstory4_CameraEye.z = 310.0f;
+    mstory4_CameraTarget.x = 0.0f;
+    mstory4_CameraTarget.y = -270.0f;
+    mstory4_CameraTarget.z = -180.0f;
     HuPrcVSleep();
     HuPrcSleep(90);
-    HuParticleFlagSet(D_80112326_mstory4, 1, 0);
+    HuParticleFlagSet(mstory4_ParticleModel, 1, 0);
     HuPrcSleep(10);
     HuAudFXPlay(0x24E);
     for (j = 1; j < 7; j++) {
-        func_8010EF00_mstory4(j + 1);
-        func_8010EF50_mstory4(j + 1, 0);
-        for (i = 0; i < D_801120B8_mstory4[j]; i++) {
-            func_8010EF50_mstory4(j + 1, 256.0f / D_801120B8_mstory4[j] * i);
+        mstory4_QuadSpriteShow(j + 1);
+        mstory4_QuadSpriteAlphaSet(j + 1, 0);
+        for (i = 0; i < mstory4_DotGroupSizeList[j]; i++) {
+            mstory4_QuadSpriteAlphaSet(j + 1, 256.0f / mstory4_DotGroupSizeList[j] * i);
             HuPrcVSleep();
         }
-        func_8010EF28_mstory4(j);
-        func_8010EF50_mstory4(j + 1, 0x100);
+        mstory4_QuadSpriteHide(j);
+        mstory4_QuadSpriteAlphaSet(j + 1, 0x100);
     }
     HuAudFXPlay(0x227);
     k = 0;
     for (i = 0; i < 6; i++) {
-        for (j = 0; j < D_80112088_mstory4[i].unk_00; j++) {
-            espAnimFrameSet(D_80112378_mstory4[k], 0, 0);
-            espAnimTypeSet(D_80112378_mstory4[k], 1);
-            espDispOn(D_80112378_mstory4[k]);
+        for (j = 0; j < mstory4_DotList[i].unk_00; j++) {
+            espAnimFrameSet(mstory4_DotSpr[k], 0, 0);
+            espAnimTypeSet(mstory4_DotSpr[k], 1);
+            espDispOn(mstory4_DotSpr[k]);
             HuPrcSleep(1);
             k++;
         }
     }
-    func_8010F010_mstory4();
+    mstory4_LetterSpriteKillEach();
     HuPrcSleep(129);
 }
 
@@ -1856,36 +1898,37 @@ void HuCharTexAnimStart(s16, s16, s16, s16);
 void Hu3DModelRotSet(s16, f32, f32, f32);                    /* extern */
 void MBDBackArchiveInit(Addr *);                          /* extern */
 void MBDBackCreate(s32, s32);                                /* extern */
-void func_80106C78_mstory4(void);                            /* extern */
-void func_80106CA8_mstory4(void);                            /* extern */
-void func_80106CCC_mstory4(s32);                             /* extern */
-void func_8010724C_mstory4(void *, f32, f32, f32, s32, s32); /* extern */
-void func_80107480_mstory4(omObjData *, f32, f32, f32, s32);
-void func_801074AC_mstory4(s16);                             /* extern */
-void func_8010E5C4_mstory4(void *, f32, f32, f32, s32, s32); /* extern */
-void func_8010EF28_mstory4(s32);                             /* extern */
-void func_8010F0A0_mstory4(void);                            /* extern */
-void func_8010F12C_mstory4(void);                            /* extern */
-void func_80110270_mstory4(void);                            /* extern */
-void func_80110DB0_mstory4(f32, f32, f32, s16);              /* extern */
-void func_801118F8_mstory4(s32, s32);                        /* extern */
-void func_8011196C_mstory4(s32);                             /* extern */
+void mstory4_MesWinShow(void);                            /* extern */
+void mstory4_MesWinHide(void);                            /* extern */
+void mstory4_MesSay(s32);                             /* extern */
+void mstory4_ObjMoveToXYZEx(void *, f32, f32, f32, s32, s32); /* extern */
+void mstory4_ObjRotToXYZ(omObjData *, f32, f32, f32, s32);
+void mstory4_MotionEndWait(s16);                             /* extern */
+void mstory4_LightMoveTo(void *, f32, f32, f32, s32, s32); /* extern */
+void mstory4_QuadSpriteHide(s32);                             /* extern */
+void mstory4_LetterSpriteKillLast(void);                            /* extern */
+void mstory4_PlayerShow(void);                            /* extern */
+void mstory4_WinnerSpriteCreate(void);                            /* extern */
+void mstory4_FireworkCreate(f32, f32, f32, s16);              /* extern */
+void mstory4_VoiceStartEnding(s32, s32);                        /* extern */
+void mstory4_VoiceStopEnding(s32);                             /* extern */
 extern Addr D_128CC60;
 
-extern s32 D_80111AC4_mstory4;
-extern Vec D_80111AD0_mstory4;
-extern Vec D_80111ADC_mstory4;
-extern s32 D_80111B8C_mstory4;
+extern s32 mstory4_CameraMode;
+extern Vec mstory4_CameraEye;
+extern Vec mstory4_CameraTarget;
+extern s32 mstory4_ModelFloatStopF;
 
 // Unk is defined near the top of the file
 
-extern const Unk D_80112088_mstory4[6];
+extern const Unk mstory4_DotList[6];
 
-extern s16 D_80112330_mstory4;
-extern s16 D_80112378_mstory4[];
-extern s16 D_801123A4_mstory4;
+extern s16 mstory4_PlayerFaceMotionEnding;
+extern s16 mstory4_DotSpr[];
+extern s16 mstory4_DotSprId;
 
-void func_8010FC98_mstory4(void) {
+// Part of the closing script: show a board with the sprites over it.
+void mstory4_ScriptBoardShow(void) {
     omObjData *obj;
     omObjData *obj2;
     u16 model;
@@ -1894,32 +1937,32 @@ void func_8010FC98_mstory4(void) {
     s32 n;
     s32 k;
 
-    obj = D_801122A0_mstory4[0].obj;
-    obj2 = D_801122A0_mstory4[1].obj;
+    obj = mstory4_CastEnding[0].obj;
+    obj2 = mstory4_CastEnding[1].obj;
     model = obj->model[1];
     Hu3DCamSetPerspective(0, 40.0f, 80.0f, 8000.0f);
-    D_80111AD0_mstory4.x = 0.0f;
-    D_80111AD0_mstory4.y = 190.0f;
-    D_80111AD0_mstory4.z = 3770.0f;
-    D_80111ADC_mstory4.x = 0.0f;
-    D_80111ADC_mstory4.y = 130.0f;
-    D_80111ADC_mstory4.z = 450.0f;
-    D_80111AC4_mstory4 = 1;
+    mstory4_CameraEye.x = 0.0f;
+    mstory4_CameraEye.y = 190.0f;
+    mstory4_CameraEye.z = 3770.0f;
+    mstory4_CameraTarget.x = 0.0f;
+    mstory4_CameraTarget.y = 130.0f;
+    mstory4_CameraTarget.z = 450.0f;
+    mstory4_CameraMode = 1;
     k = 0;
     MBDBackArchiveInit(&D_128CC60);
     MBDBackCreate(0x20, 0);
-    func_8010EF28_mstory4(7);
+    mstory4_QuadSpriteHide(7);
     for (i = 0; i < 6; i++) {
-        for (j = 0; j < D_80112088_mstory4[i].unk_00; j++) {
-            espAnimFrameSet(D_80112378_mstory4[k], 0, 0);
-            espAnimTypeSet(D_80112378_mstory4[k], 1);
-            espDispOff(D_80112378_mstory4[k]);
-            espKill(D_80112378_mstory4[k]);
+        for (j = 0; j < mstory4_DotList[i].unk_00; j++) {
+            espAnimFrameSet(mstory4_DotSpr[k], 0, 0);
+            espAnimTypeSet(mstory4_DotSpr[k], 1);
+            espDispOff(mstory4_DotSpr[k]);
+            espKill(mstory4_DotSpr[k]);
             k++;
         }
     }
-    HuSprKill(D_801123A4_mstory4);
-    func_8010F12C_mstory4();
+    HuSprKill(mstory4_DotSprId);
+    mstory4_PlayerShow();
     Hu3DMotionCopy(obj->model[1], obj->motion[13]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 2220.0f);
@@ -1928,66 +1971,68 @@ void func_8010FC98_mstory4(void) {
     Hu3DModelScaleSet(obj->model[1], 1.5f, 1.5f, 1.5f);
     Hu3DModelScaleSet(obj->model[2], 1.5f, 1.5f, 1.5f);
     HuPrcVSleep();
-    func_8010F0A0_mstory4();
+    mstory4_LetterSpriteKillLast();
     HuPrcSleep(30);
     Hu3DModelAttrChange(obj2->model[6], 4, 0);
     Hu3DModelPosSet(obj2->model[6], 0.0f, 1000.0f, 2120.0f);
     Hu3DModelRotSet(obj2->model[6], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj2->model[6], 1.5f, 1.5f, 1.5f);
-    func_8010E5C4_mstory4(obj2, 0.0f, 400.0f, 2120.0f, 60, 0);
-    D_80111B8C_mstory4 = 0;
+    mstory4_LightMoveTo(obj2, 0.0f, 400.0f, 2120.0f, 60, 0);
+    mstory4_ModelFloatStopF = 0;
     HuPrcSleep(20);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    func_80107480_mstory4(obj, 0.0f, 180.0f, 0.0f, 8);
+    mstory4_ObjRotToXYZ(obj, 0.0f, 180.0f, 0.0f, 8);
     HuPrcSleep(20);
-    func_80106C78_mstory4();
-    func_80106CCC_mstory4(0x5A7E);
-    func_80106CA8_mstory4();
+    mstory4_MesWinShow();
+    mstory4_MesSay(0x5A7E);
+    mstory4_MesWinHide();
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
-    func_801074AC_mstory4(model);
+    mstory4_MotionEndWait(model);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    func_80107480_mstory4(obj, 0.0f, 0.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(obj, 0.0f, 0.0f, 0.0f, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[11]].unk02, 0, 10, 2);
-    func_801118F8_mstory4(0, 0x1F);
-    func_8010724C_mstory4(obj, 0.0f, 0.0f, 2930.0f, 40, 0);
-    func_8011196C_mstory4(0);
+    mstory4_VoiceStartEnding(0, 0x1F);
+    mstory4_ObjMoveToXYZEx(obj, 0.0f, 0.0f, 2930.0f, 40, 0);
+    mstory4_VoiceStopEnding(0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(20);
     CharFXPlay(0x2C6, GwStory.unk1);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(model, 2, GwStory.unk1, D_80112330_mstory4);
-    func_8010E5C4_mstory4(obj2, 0.0f, 400.0f, 2500.0f, 20, 0);
-    func_801074AC_mstory4(model);
+    HuCharTexAnimStart(model, 2, GwStory.unk1, mstory4_PlayerFaceMotionEnding);
+    mstory4_LightMoveTo(obj2, 0.0f, 400.0f, 2500.0f, 20, 0);
+    mstory4_MotionEndWait(model);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
-    func_80110270_mstory4();
+    mstory4_WinnerSpriteCreate();
     HuPrcVSleep();
     for (i = 0; i < 4; i++) {
-        func_80110DB0_mstory4(0.0f, 400.0f, 2500.0f, i << 3);
+        mstory4_FireworkCreate(0.0f, 400.0f, 2500.0f, i << 3);
         HuPrcSleep(2);
     }
 }
 
-void func_80110270_mstory4(void) {
+// Create the two sprites naming the player's character.
+void mstory4_WinnerSpriteCreate(void) {
     s8 chr;
     s8 i;
 
     chr = GwStory.unk1;
-    D_801123A6_mstory4[0] = InitEspriteSlot(espFileLoad(D_801120D4_mstory4[chr]), 0, 0);
-    D_801123A6_mstory4[1] = InitEspriteSlot(espFileLoad(0x1D001E), 0, 0);
+    mstory4_WinnerSpr[0] = InitEspriteSlot(espFileLoad(mstory4_WinnerSprList[chr]), 0, 0);
+    mstory4_WinnerSpr[1] = InitEspriteSlot(espFileLoad(0x1D001E), 0, 0);
     for (i = 0; i < 2; i++) {
-        espPosSet(D_801123A6_mstory4[i], D_801120F4_mstory4[chr][i] + D_80112114_mstory4[i] / 2, 0xC2);
+        espPosSet(mstory4_WinnerSpr[i], mstory4_WinnerPosList[chr][i] + mstory4_WinnerPosOffsetList[i] / 2, 0xC2);
     }
 }
 
-s16 func_80110394_mstory4(s32 arg0, s32 arg1) {
+// Create a particle emitter and its object.
+s16 mstory4_ParticleCreate(s32 arg0, s32 arg1) {
     omObjData *obj;
     s16 modelId;
     HmfModelData_UnkBC_Struct *setup;
     f32 zero;
 
-    obj = omAddObj(1000, 0, 0, -1, func_80110528_mstory4);
+    obj = omAddObj(1000, 0, 0, -1, mstory4_ParticleObjUpdate);
 
-    modelId = func_801108FC_mstory4(arg0, arg1);
+    modelId = mstory4_ParticleModelCreate(arg0, arg1);
     obj->work[0] = modelId;
 
     setup = HmfModelData[modelId].unkBC;
@@ -2005,7 +2050,8 @@ s16 func_80110394_mstory4(s32 arg0, s32 arg1) {
     return modelId;
 }
 
-void func_80110460_mstory4(s16 model, s32 a, s32 b, s32 c) {
+// Set an emitter's position.
+void mstory4_ParticlePosSet(s16 model, s32 a, s32 b, s32 c) {
     MStory4ModelWork *work = (MStory4ModelWork *)HmfModelData[model].unkBC;
 
     work->unk1C = a;
@@ -2013,23 +2059,27 @@ void func_80110460_mstory4(s16 model, s32 a, s32 b, s32 c) {
     work->unk24 = c;
 }
 
-void func_80110494_mstory4(s16 model, s16 value) {
+// Set how long an emitter keeps emitting.
+void mstory4_ParticleTimerSet(s16 model, s16 value) {
     MStory4ModelWork *work = (MStory4ModelWork *)HmfModelData[model].unkBC;
 
     work->unk14 = value;
 }
 
-void func_801104D4_mstory4(s16 model, f32 value) {
+// Set an emitter's range.
+void mstory4_ParticleRangeSet(s16 model, f32 value) {
     MStory4ModelWork *work = (MStory4ModelWork *)HmfModelData[model].unkBC;
 
     work->unk10 = value;
 }
 
-void func_80110500_mstory4(s16 arg0) {
+// Set the display setting of an emitter model.
+void mstory4_ParticleLayerSet(s16 arg0) {
     HuParticleFlagSet(arg0, 5, 4);
 }
 
-void func_80110528_mstory4(omObjData *obj) {
+// Emit from an emitter and delete it when its particles are gone.
+void mstory4_ParticleObjUpdate(omObjData *obj) {
     s16 model = obj->work[0];
     ParticleHmf *hmf = (ParticleHmf *)HmfModelData[model].hmf;
     ParticleSetup *setup = (ParticleSetup *)HmfModelData[model].unkBC;
@@ -2063,11 +2113,12 @@ void func_80110528_mstory4(omObjData *obj) {
     if (setup->flags & 1) {
         x = rand8() * setup->range / 256.0f - setup->range / 2.0f;
         z = rand8() * setup->range / 256.0f - setup->range / 2.0f;
-        func_80110724_mstory4(model, x + setup->pos.x, setup->pos.y, z + setup->pos.z);
+        mstory4_ParticleEmit(model, x + setup->pos.x, setup->pos.y, z + setup->pos.z);
     }
 }
 
-s32 func_80110724_mstory4(s16 modelId, f32 x, f32 y, f32 z) {
+// Start one free particle at a point.
+s32 mstory4_ParticleEmit(s16 modelId, f32 x, f32 y, f32 z) {
     s16 i;
     u8 *hmfData;
     u8 *modelSetup;
@@ -2108,7 +2159,8 @@ s32 func_80110724_mstory4(s16 modelId, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-void func_80110888_mstory4(s16 modelId, f32 x, f32 y, f32 z) {
+// Set the speed, size and starting direction of the particles.
+void mstory4_ParticleSpeedSet(s16 modelId, f32 x, f32 y, f32 z) {
     s16 i;
     u8 *hmfData;
     u8 *modelSetup;
@@ -2131,7 +2183,8 @@ void func_80110888_mstory4(s16 modelId, f32 x, f32 y, f32 z) {
     }
 }
 
-s16 func_801108FC_mstory4(s32 arg0, s32 arg1) {
+// Create the model of an emitter with all particles off.
+s16 mstory4_ParticleModelCreate(s32 arg0, s32 arg1) {
     s16 modelId;
     s16 i;
     f32 zero;
@@ -2140,8 +2193,8 @@ s16 func_801108FC_mstory4(s32 arg0, s32 arg1) {
     u8 *hmfData;
     u8 *entry;
 
-    modelId = func_80110B4C_mstory4(arg0, arg1);
-    HuParticleSetup(modelId, -1, 0, func_801109EC_mstory4);
+    modelId = mstory4_ParticleHmfCreate(arg0, arg1);
+    HuParticleSetup(modelId, -1, 0, mstory4_ParticleHook);
 
     hmfData = (u8 *)HmfModelData[modelId].hmf;
     modelSetup = (u8 *)HmfModelData[modelId].unkBC;
@@ -2170,7 +2223,8 @@ s16 func_801108FC_mstory4(s32 arg0, s32 arg1) {
     return modelId;
 }
 
-void func_801109EC_mstory4(s16 model) {
+// Move and fade the particles each frame.
+void mstory4_ParticleHook(s16 model) {
     ParticleHmf *hmf = (ParticleHmf *)HmfModelData[model].hmf;
     PtclWork *work = (PtclWork *)HmfModelData[model].unkBC;
     PtclEnt *ent = work->entries;
@@ -2186,25 +2240,27 @@ void func_801109EC_mstory4(s16 model) {
             if (ent->life <= 0.0f) {
                 ent->life = 0.0f;
             }
-            ent->scale = (D_80111BFC_mstory4[(work->tick + i) & 3] * 0.15f + 1.0f) * ent->life;
+            ent->scale = (mstory4_SparkScaleList[(work->tick + i) & 3] * 0.15f + 1.0f) * ent->life;
         }
     }
     work->tick++;
 }
 
-s16 func_80110B4C_mstory4(s32 arg0, s32 arg1) {
-    s16 temp_v0;
+// Create the particle model itself.
+s16 mstory4_ParticleHmfCreate(s32 arg0, s32 arg1) {
+    s16 modelId;
 
-    temp_v0 = ModelRead3(arg0, arg1);
-    Hu3DModelPosSet(temp_v0, 0.0f, 0.0f, 0.0f);
-    Hu3DModelObjAllAttrChange(temp_v0, 0x20000, 0x20000);
-    Hu3DModelRemakeStatic(temp_v0);
-    Hu3DModelVtxBufferCopy(temp_v0);
-    Hu3DModelDynamicFree(temp_v0);
-    return temp_v0;
+    modelId = ModelRead3(arg0, arg1);
+    Hu3DModelPosSet(modelId, 0.0f, 0.0f, 0.0f);
+    Hu3DModelObjAllAttrChange(modelId, 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(modelId);
+    Hu3DModelVtxBufferCopy(modelId);
+    Hu3DModelDynamicFree(modelId);
+    return modelId;
 }
 
-void func_80110BB4_mstory4(omObjData *obj) {
+// A step of Tumble: its part of the conversation.
+void mstory4_TumbleStep4Ending(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
     Vec base;
@@ -2231,17 +2287,19 @@ void func_80110BB4_mstory4(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelPosSet(model, base.x, base.y, base.z);
-    D_801122BC_mstory4 = func_8010BAF0_mstory4;
+    mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-void func_80110D5C_mstory4(omObjData *obj) {
+// A step of Tumble: its part of the conversation.
+void mstory4_TumbleStep5Ending(omObjData *obj) {
     HuPrcSleep(30);
-    func_80107480_mstory4(obj, -30.0f, -45.0f, 0.0f, 30);
-    D_801122BC_mstory4 = func_8010BAF0_mstory4;
+    mstory4_ObjRotToXYZ(obj, -30.0f, -45.0f, 0.0f, 30);
+    mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-void func_80110DB0_mstory4(f32 x, f32 y, f32 z, s16 arg3) {
-    Process *process = omAddPrcObj(func_80110E3C_mstory4, 0x3F00, 0x2000, 0);
+// Start one firework at a position.
+void mstory4_FireworkCreate(f32 x, f32 y, f32 z, s16 arg3) {
+    Process *process = omAddPrcObj(mstory4_FireworkProc, 0x3F00, 0x2000, 0);
     MStory4PosWork *work = HuMemAllocTag(sizeof(MStory4PosWork), 0x7918);
 
     process->user_data = work;
@@ -2252,7 +2310,8 @@ void func_80110DB0_mstory4(f32 x, f32 y, f32 z, s16 arg3) {
     work->unk_00 = 0;
 }
 
-void func_80110E3C_mstory4(void) {
+// Process: a firework rises, bursts and fades.
+void mstory4_FireworkProc(void) {
     MStory4PosWork *work = HuPrcCurrentGet()->user_data;
     s16 models[3];
     s16 model;
@@ -2286,7 +2345,7 @@ void func_80110E3C_mstory4(void) {
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_80111740_mstory4);
+    HuParticleSetup(model, -1, 0, mstory4_FireworkHook);
     HuParticleFlagSet(model, 8, 8);
     HuParticleCountSet(model, 0);
     ent = ((PtclWork *)HmfModelData[model].unkBC)->entries;
@@ -2329,13 +2388,13 @@ void func_80110E3C_mstory4(void) {
             Hu3DMotionSpeedSet(models[2], 3.0f);
             Hu3DModelPosSet(models[2], x, y, z);
             for (i = 0; i < 8; i++) {
-                func_80111430_mstory4(model, x, y, z, n / 8, i & 3);
+                mstory4_FireworkEmit(model, x, y, z, n / 8, i & 3);
                 HuPrcVSleep();
             }
             Hu3DModelAttrChange(models[2], 4, 4);
         } else {
             for (i = 0; i < 8; i++) {
-                func_80111430_mstory4(model, x, y, z, n / 8, i & 3);
+                mstory4_FireworkEmit(model, x, y, z, n / 8, i & 3);
                 HuPrcVSleep();
             }
         }
@@ -2343,7 +2402,8 @@ void func_80110E3C_mstory4(void) {
     }
 }
 
-void func_80111430_mstory4(s16 model, f32 x, f32 y, f32 z, s16 count, s32 random) {
+// Send out a ring of sparks.
+void mstory4_FireworkEmit(s16 model, f32 x, f32 y, f32 z, s16 count, s32 random) {
     f32 step = 360.0f / count;
     HmfData *hmf = HmfModelData[model].hmf;
     PtclEnt *ent = ((PtclWork *)HmfModelData[model].unkBC)->entries;
@@ -2398,7 +2458,8 @@ void func_80111430_mstory4(s16 model, f32 x, f32 y, f32 z, s16 count, s32 random
     }
 }
 
-void func_80111740_mstory4(s16 model) {
+// Colour and move the sparks each frame.
+void mstory4_FireworkHook(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     PtclWork *work = (PtclWork *)HmfModelData[model].unkBC;
     PtclEnt *ent;
@@ -2423,9 +2484,9 @@ void func_80111740_mstory4(s16 model) {
         if (ent->scale > 0.0f) {
             k = (s16)ent->frame;
             ent->anim += 1.0f;
-            ent->r = D_80111C04_mstory4[k * 3 + 0];
-            ent->g = D_80111C04_mstory4[k * 3 + 1];
-            ent->b = D_80111C04_mstory4[k * 3 + 2];
+            ent->r = mstory4_FireworkColorList[k * 3 + 0];
+            ent->g = mstory4_FireworkColorList[k * 3 + 1];
+            ent->b = mstory4_FireworkColorList[k * 3 + 2];
             vx = ent->vel.x * ent->life;
             vy = ent->vel.y * ent->life;
             vz = ent->vel.z * ent->life;
@@ -2438,35 +2499,38 @@ void func_80111740_mstory4(s16 model) {
     }
 }
 
-void func_801118F8_mstory4(s32 arg0, s32 arg1) {
-    if (D_801122AC_mstory4[arg0].active == 0) {
-        D_801122AC_mstory4[arg0].active = 1;
-        *(s32 *)D_801122AC_mstory4[arg0].unk04 = arg1;
+// Start a character voice.
+void mstory4_VoiceStartEnding(s32 arg0, s32 arg1) {
+    if (mstory4_VoiceEnding[arg0].active == 0) {
+        mstory4_VoiceEnding[arg0].active = 1;
+        *(s32 *)mstory4_VoiceEnding[arg0].unk04 = arg1;
         if (arg0 == 0) {
-            D_801122B4_mstory4 = CharFXPlay(arg1, GwStory.unk1);
+            mstory4_VoiceHandle = CharFXPlay(arg1, GwStory.unk1);
         }
     }
 }
 
-void func_8011196C_mstory4(s32 index) {
-    if (D_801122AC_mstory4[index].active == 1) {
-        D_801122AC_mstory4[index].active = 0;
+// Stop a character voice.
+void mstory4_VoiceStopEnding(s32 index) {
+    if (mstory4_VoiceEnding[index].active == 1) {
+        mstory4_VoiceEnding[index].active = 0;
         if (index == 0) {
-            HuAudFXStop(D_801122AC_mstory4[0].seNo);
+            HuAudFXStop(mstory4_VoiceEnding[0].seNo);
         }
     }
 }
 
-void func_801119C0_mstory4(void) {
+// Process: play a character voice.
+void mstory4_VoiceProcEnding(void) {
     s32 i;
     s32 se;
 
     while (TRUE) {
         for (i = 0; i < 3; i++) {
-            if (D_801122A0_mstory4[i].active == 1 && HmfModelData[D_801122A0_mstory4[i].obj->model[1]].unk40 == 0.0f) {
-                se = D_801122A0_mstory4[i].seNo;
+            if (mstory4_CastEnding[i].active == 1 && HmfModelData[mstory4_CastEnding[i].obj->model[1]].unk40 == 0.0f) {
+                se = mstory4_CastEnding[i].seNo;
                 if (i == 0) {
-                    D_801122B4_mstory4 = CharFXPlay(se, GwStory.unk1);
+                    mstory4_VoiceHandle = CharFXPlay(se, GwStory.unk1);
                 }
             }
         }
@@ -2474,7 +2538,7 @@ void func_801119C0_mstory4(void) {
     }
 }
 
-const Unk D_80112088_mstory4[6] = {
+const Unk mstory4_DotList[6] = {
     { 4, { 0, 0 }, (void *)0x80111BA4 },
     { 5, { 0, 0 }, (void *)0x80111BB4 },
     { 4, { 0, 0 }, (void *)0x80111BC8 },
@@ -2483,10 +2547,10 @@ const Unk D_80112088_mstory4[6] = {
     { 3, { 0, 0 }, (void *)0x80111BF0 },
 };
 
-const s32 D_801120B8_mstory4[] = { 8, 8, 8, 8, 8, 8, 24 };
+const s32 mstory4_DotGroupSizeList[] = { 8, 8, 8, 8, 8, 8, 24 };
 
-const s32 D_801120D4_mstory4[] = { 0x1D001F, 0x1D0020, 0x1D0021, 0x1D0022, 0x1D0023, 0x1D0024, 0x1D001F, 0x1D001F };
+const s32 mstory4_WinnerSprList[] = { 0x1D001F, 0x1D0020, 0x1D0021, 0x1D0022, 0x1D0023, 0x1D0024, 0x1D001F, 0x1D001F };
 
-const s16 D_801120F4_mstory4[][2] = { { 25, 98 }, { 25, 92 }, { 25, 100 }, { 25, 97 }, { 25, 98 }, { 25, 81 }, { 25, 98 }, { 25, 98 } };
+const s16 mstory4_WinnerPosList[][2] = { { 25, 98 }, { 25, 92 }, { 25, 100 }, { 25, 97 }, { 25, 98 }, { 25, 81 }, { 25, 98 }, { 25, 98 } };
 
-const s16 D_80112114_mstory4[] = { 78, 190, 0, 0, 0, 0 };
+const s16 mstory4_WinnerPosOffsetList[] = { 78, 190, 0, 0, 0, 0 };

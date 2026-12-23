@@ -436,7 +436,9 @@ void MBMoveBackMasuSet(s16 playerNo, s16 link, s16 idx) {
     }
 }
 
-// Sets two board flags; if flag 3 is set, leaves for another overlay and returns 1.
+// Called when a player has got the Star. Marks its space as no longer the Star space and sets
+// flag 0xE, which makes the board pick the next one when it is set up again. If the Star moves
+// (flag 3), goes on to the board's event 4, the view of the new place, and returns 1.
 s32 func_800EDA58_shared_board(void) {
     s32 ret = 0;
 

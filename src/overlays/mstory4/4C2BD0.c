@@ -648,7 +648,7 @@ s32 mstory4_StampCardDoneGet(void) {
     return mstory4_StampCardDoneF;
 }
 
-// Unused.
+// Does nothing.
 void mstory4_EmptyProcA(void) {
 }
 

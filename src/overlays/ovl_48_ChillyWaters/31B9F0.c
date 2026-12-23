@@ -2124,7 +2124,7 @@ void MB1Ev_BankMasu(void) {
     SpaceData *bankSpace;
     SpaceData *pos;
     Object *bank;
-    Object *coins;
+    Object *koopa;
     f32 base;
     f32 angle;
     s16 masu = MBMasuCurGet();
@@ -2171,14 +2171,14 @@ void MB1Ev_BankMasu(void) {
     MBMotionSet(bank, -1, 1);
     MBModelDispFlagOn(bank);
 
-    coins = MBModelCreate(0x35, mb1ev_BankMotionTbl);
-    MBModelTempAllocFree(coins);
-    HuVecCopy3F(&coins->rot, &dir);
-    HuVecCopy3F(&coins->coords, &pos->coords);
-    coins->scale.z = 1.2f;
-    coins->scale.x = 1.2f;
-    coins->scale.y = 1.2f;
-    MBModelDispOff(coins);
+    koopa = MBModelCreate(0x35, mb1ev_BankMotionTbl);
+    MBModelTempAllocFree(koopa);
+    HuVecCopy3F(&koopa->rot, &dir);
+    HuVecCopy3F(&koopa->coords, &pos->coords);
+    koopa->scale.z = 1.2f;
+    koopa->scale.x = 1.2f;
+    koopa->scale.y = 1.2f;
+    MBModelDispOff(koopa);
 
     base = 1.0f / sindf(50.0f);
     for (angle = 0.0f; angle < 90.0f; angle += 11.25f) {
@@ -2196,7 +2196,7 @@ void MB1Ev_BankMasu(void) {
     bank->scale.y = 1.0f;
     bank->scale.x = 1.0f;
     bank->scale.z = 1.0f;
-    MBModelDispFlagOn(coins);
+    MBModelDispFlagOn(koopa);
 
     if (MBItemFind(-1, 0xF) != -1) {
     loopstart:
@@ -2221,11 +2221,11 @@ void MB1Ev_BankMasu(void) {
         HuPrcVSleep();
     }
     HuAudFXPlay(0x259);
-    MBMotionSet(coins, 0, 0);
-    while (MBMotionCheck(coins) == 0) {
+    MBMotionSet(koopa, 0, 0);
+    while (MBMotionCheck(koopa) == 0) {
         HuPrcVSleep();
     }
-    MBMotionSet(coins, -1, 2);
+    MBMotionSet(koopa, -1, 2);
 
     if (useItem != 0) {
         sprintf(numStr, mb1ev_FormatStr, GwSystem.bank_coins);
@@ -2320,7 +2320,7 @@ void MB1Ev_BankMasu(void) {
     while (MBMotionStartCheck(bank) == 0) {
         HuPrcVSleep();
     }
-    MBModelDispOff(coins);
+    MBModelDispOff(koopa);
 
     base = 1.0f / sindf(50.0f);
     for (angle = 50.0f; angle < 90.0f; angle += 11.25f) {
@@ -2340,7 +2340,7 @@ void MB1Ev_BankMasu(void) {
     bank->scale.z = 0.0f;
 
     MBModelKill(bank);
-    MBModelKill(coins);
+    MBModelKill(koopa);
     MB1Ev_Branch13RevAt17();
 }
 
@@ -2436,7 +2436,7 @@ void MB1Ev_ShopMasu(void) {
     s16 masuId;
     s16 camMasu;
     GW_PLAYER *player;
-    Object *effectModel;
+    Object *hostModel;
     f32 angle;
     f32 speed;
     f32 scaleK;
@@ -2449,7 +2449,7 @@ void MB1Ev_ShopMasu(void) {
     spaceA = NULL;
     spaceB = NULL;
     model = NULL;
-    effectModel = NULL;
+    hostModel = NULL;
     MBPlayerMotionSet(-1, -1, 2);
 
     masuId = MBMasuLinkMasuIdGet(player->clink, player->cidx);
@@ -2509,15 +2509,15 @@ void MB1Ev_ShopMasu(void) {
         HuVecCopy3F(&model->coords, &spaceA->coords);
 
         if (flag2 != 0) {
-            effectModel = MBModelCreate(0x39, mb1ev_ShopMotionTbl2);
+            hostModel = MBModelCreate(0x39, mb1ev_ShopMotionTbl2);
         } else {
-            effectModel = MBModelCreate(0x1B, mb1ev_ShopMotionTbl1);
+            hostModel = MBModelCreate(0x1B, mb1ev_ShopMotionTbl1);
         }
-        MBModelTempAllocFree(effectModel);
-        HuVecCopy3F(&effectModel->rot, &shopDir);
-        HuVecCopy3F(&effectModel->coords, &spaceA->coords);
-        effectModel->scale.y = effectModel->scale.x = effectModel->scale.z = 1.2f;
-        MBModelDispOff(effectModel);
+        MBModelTempAllocFree(hostModel);
+        HuVecCopy3F(&hostModel->rot, &shopDir);
+        HuVecCopy3F(&hostModel->coords, &spaceA->coords);
+        hostModel->scale.y = hostModel->scale.x = hostModel->scale.z = 1.2f;
+        MBModelDispOff(hostModel);
 
         speed = 1.0f / sindf(50.0f);
         angle = 0.0f;
@@ -2547,13 +2547,13 @@ void MB1Ev_ShopMasu(void) {
         }
 
         model->scale.y = model->scale.x = model->scale.z = 1.0f;
-        MBModelDispFlagOn(effectModel);
+        MBModelDispFlagOn(hostModel);
         MBMotionSet(model, -1, 0);
         Hu3DMotionSpeedSet(model->omObj1->model[0], 1.2f);
         while (MBMotionCheck(model) == 0) {
             HuPrcVSleep();
         }
-        MBMotionSet(effectModel, 0, 0);
+        MBMotionSet(hostModel, 0, 0);
 
         if (shopIdx != 0) {
             HuAudFXPlay(0x2A0);
@@ -2567,10 +2567,10 @@ void MB1Ev_ShopMasu(void) {
             }
         }
 
-        while (MBMotionCheck(effectModel) == 0) {
+        while (MBMotionCheck(hostModel) == 0) {
             HuPrcVSleep();
         }
-        MBMotionSet(effectModel, -1, 2);
+        MBMotionSet(hostModel, -1, 2);
     }
 
     if (system->current_turn == system->total_turns) {
@@ -2805,7 +2805,7 @@ end:
         while (MBMotionStartCheck(model) == 0) {
             HuPrcVSleep();
         }
-        MBModelDispOff(effectModel);
+        MBModelDispOff(hostModel);
 
         speed = 1.0f / sindf(50.0f);
         angle = 50.0f;
@@ -2840,7 +2840,7 @@ end:
         model->scale.x = 0;
         model->scale.z = 0;
         MBModelKill(model);
-        MBModelKill(effectModel);
+        MBModelKill(hostModel);
     }
     MBDiceNumberDisp(system->current_player_index);
     HuPrcSleep(10);

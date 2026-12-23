@@ -605,10 +605,12 @@ void MBKinokoEffKillHookSet(void (*func)()) {
     D_80101B68_shared_board = func;
 }
 
+// Remember the number of the board's music.
 void func_800F8D6C_shared_board(s32 value) {
     D_800CC0B8_main = value;
 }
 
+// Returns the number of the board's music.
 s16 func_800F8D78_shared_board(void) {
     return D_800CC0B8_main;
 }

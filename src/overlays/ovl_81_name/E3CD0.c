@@ -275,13 +275,13 @@ void MBDKinokoEffKillHookSet(void (*func)(void)) {
     mbdFocusProc = func;
 }
 
-// Set the overlay flag.
-void MBDOvlFlagSet(s32 flag) {
-    D_800CC0B8_main = flag;
+// Remember the number of the board's music.
+void MBDBoardMusicNoSet(s32 musicNo) {
+    D_800CC0B8_main = musicNo;
 }
 
-// Get the overlay flag.
-s16 MBDOvlFlagGet(void) {
+// Returns the number of the board's music.
+s16 MBDBoardMusicNoGet(void) {
     return D_800CC0B8_main;
 }
 

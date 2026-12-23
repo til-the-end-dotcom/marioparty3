@@ -396,7 +396,7 @@ s32 mstory1_StampCardDoneGet(void) {
     return mstory1_StampCardDoneF;
 }
 
-// Unused.
+// Does nothing.
 void mstory1_EmptyProcA(void) {
 }
 

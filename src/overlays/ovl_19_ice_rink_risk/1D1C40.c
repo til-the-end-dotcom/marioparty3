@@ -1,8 +1,8 @@
 #include "common.h"
 #include "iceRinkRisk.h"
 
-extern s32 iceRinkRisk_HazardActive[];
-extern s32 iceRinkRisk_HazardCount;
+extern s32 iceRinkRisk_ShellActive[];
+extern s32 iceRinkRisk_ShellCount;
 
 extern s32 D_800A178C_main[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
@@ -47,7 +47,7 @@ void iceRinkRisk_Player0Init(omObjData *obj);
 void iceRinkRisk_Player1Init(omObjData *obj);
 void iceRinkRisk_Player2Init(omObjData *obj);
 void iceRinkRisk_Player3Init(omObjData *obj);
-void iceRinkRisk_HazardCreate(omObjData *obj);
+void iceRinkRisk_ShellCreate(omObjData *obj);
 extern s32 D_800EB77C_minigame;
 extern s16 D_800EB930_minigame;
 extern s16 D_800EB932_minigame;
@@ -63,17 +63,17 @@ extern Vec iceRinkRisk_CameraRot;
 extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
 void MgPlayerPushAdd(f32, f32, f32);
-void iceRinkRisk_HazardBounce(omObjData *, f32, f32);
+void iceRinkRisk_ShellBounce(omObjData *, f32, f32);
 
 f32 HuAngleWrap(f32);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 void MgObjTransSet(omObjData *, f32, f32, f32);
-f32 iceRinkRisk_HazardMove(omObjData *, f32, f32, f32);
+f32 iceRinkRisk_ShellMove(omObjData *, f32, f32, f32);
 extern f32 D_800EB720_minigame;
 extern f32 D_800EB72C_minigame;
 extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
-extern f32 iceRinkRisk_HazardRoll[];
+extern f32 iceRinkRisk_ShellRoll[];
 
 // Set up the screen, lights, objects and the minigame intro.
 void iceRinkRisk_Init(void) {
@@ -104,9 +104,9 @@ void iceRinkRisk_Init(void) {
     D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player1Init);
     D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player2Init);
     D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player3Init);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
+    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
+    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
+    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
     iceRinkRisk_CameraRot.x = 0.0f;
     iceRinkRisk_CameraRot.y = 18.995f;
     iceRinkRisk_CameraRot.z = -31.245f;
@@ -132,19 +132,19 @@ void iceRinkRisk_ExitMain(void) {
     }
 }
 
-// Turn on the next hazard.
-void iceRinkRisk_HazardStart(void) {
-    iceRinkRisk_HazardActive[iceRinkRisk_HazardCount] = 1;
-    iceRinkRisk_HazardCount++;
+// Turn on the next shell.
+void iceRinkRisk_ShellStart(void) {
+    iceRinkRisk_ShellActive[iceRinkRisk_ShellCount] = 1;
+    iceRinkRisk_ShellCount++;
     HuAudFXPlay(0x3D3);
 }
 
-// Freeze all hazards when the game ends.
-void iceRinkRisk_HazardStopAll(void) {
+// Freeze all shells when the game ends.
+void iceRinkRisk_ShellStopAll(void) {
     omObjData *obj;
     s32 i;
 
-    for (i = 0; i < iceRinkRisk_HazardCount; i++) {
+    for (i = 0; i < iceRinkRisk_ShellCount; i++) {
         obj = D_800EBE70_minigame[i];
         // swap the shell and its shadow for a white puff
         Hu3DModelAttrChange(obj->model[2], 4, 0);
@@ -209,7 +209,7 @@ extern s16 D_800EB934_minigame;
 extern s32 iceRinkRisk_PlayerAlive[];
 extern s8 iceRinkRisk_WinnerCount;
 extern s8 iceRinkRisk_Winners[];
-extern s32 iceRinkRisk_HazardTime;
+extern s32 iceRinkRisk_ShellTime;
 
 typedef struct IceRinkPlayerWork {
     /* 0x00 */ char unk00[0x3C];
@@ -246,21 +246,21 @@ void iceRinkRisk_Main(omObjData *obj) {
             break;
         case 2:
             iceRinkRisk_HitEffectUpdate(obj);
-            switch (iceRinkRisk_HazardTime) {
+            switch (iceRinkRisk_ShellTime) {
                 case 0:
                 case 300:
                 case 600:
-                    iceRinkRisk_HazardStart();
+                    iceRinkRisk_ShellStart();
                     break;
             }
             if (alive < 2) {
                 MgFlowStateSet(3);
             }
-            iceRinkRisk_HazardTime++;
+            iceRinkRisk_ShellTime++;
             break;
         case 3:
             if (iceRinkRisk_FinishAnimF == 1) {
-                iceRinkRisk_HazardStopAll();
+                iceRinkRisk_ShellStopAll();
             }
             if (alive == 0) {
                 iceRinkRisk_WinnerCount = 4;
@@ -276,7 +276,7 @@ void iceRinkRisk_Main(omObjData *obj) {
             for (i = 0; i < 4; i++) {
                 if (iceRinkRisk_PlayerAlive[i] == 1) {
                     player = D_800EC598_minigame[i];
-                    // probably turns the survivors to face the front
+                    // turn the survivors to face the front (angle 0)
                     ((IceRinkPlayerWork *)player->data)->angle *= 0.8f;
                 }
             }
@@ -431,7 +431,7 @@ void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
 void HuVecNormalizeCheck(Vec *);
 void iceRinkRisk_PlayerKnockOutMain(omObjData *);
 
-// Check whether a hazard has hit a player.
+// Check whether a shell has hit a player.
 s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other) {
     IceRinkSkaterWork *work = obj->data;
     f32 x;
@@ -599,7 +599,7 @@ s32 iceRinkRisk_ComControl(omObjData *obj) {
         } else {
             bestDist = 20000.0f;
             nearest = -1;
-            for (i = 0; i < iceRinkRisk_HazardCount; i++) {
+            for (i = 0; i < iceRinkRisk_ShellCount; i++) {
                 other = D_800EBE70_minigame[i];
                 dx = obj->trans.x - other->trans.x;
                 dy = obj->trans.y - other->trans.y;
@@ -716,15 +716,15 @@ typedef struct IceRinkShellWork {
     /* 0x80 */ char unk80[4];
     /* 0x84 */ s32 unk84[9];
 } IceRinkShellWork;
-extern Vec iceRinkRisk_HazardStartPos[];
-extern s32 iceRinkRisk_HazardCreateNum;
+extern Vec iceRinkRisk_ShellStartPos[];
+extern s32 iceRinkRisk_ShellCreateNum;
 s16 ModelRead2(s32, s32);
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void MgModelVtxBufCopy(s16);
-void iceRinkRisk_HazardMain(omObjData *);
+void iceRinkRisk_ShellMain(omObjData *);
 
-// Create one hazard at its starting position.
-void iceRinkRisk_HazardCreate(omObjData *obj) {
+// Create one shell at its starting position.
+void iceRinkRisk_ShellCreate(omObjData *obj) {
     IceRinkShellWork *work;
     s32 i;
 
@@ -735,7 +735,7 @@ void iceRinkRisk_HazardCreate(omObjData *obj) {
     obj->model[1] = ModelRead2(9, 0xADD);
     obj->model[2] = ModelRead3(0x3A0002, 0xADD);
     MgModelVtxBufCopy(obj->model[1]);
-    obj->func = iceRinkRisk_HazardMain;
+    obj->func = iceRinkRisk_ShellMain;
     work->unk44 = 0.3f;
     work->radius = 60.0f;
     work->height = 50.0f;
@@ -746,21 +746,21 @@ void iceRinkRisk_HazardCreate(omObjData *obj) {
     work->flags = 0;
     work->speed = 11.0f;
     work->unk74 = 0.5f;
-    work->slot = iceRinkRisk_HazardCreateNum;
+    work->slot = iceRinkRisk_ShellCreateNum;
     work->unk54 = 1;
     for (i = 0; i < 9; i++) {
         work->unk84[i] = 0;
     }
     MgPlayerHitFlagSet(obj, 0, 2);
     obj->trans.x = (rand8() & 0xFF) >> 2;
-    obj->trans.y = iceRinkRisk_HazardStartPos[iceRinkRisk_HazardCreateNum].y;
+    obj->trans.y = iceRinkRisk_ShellStartPos[iceRinkRisk_ShellCreateNum].y;
     obj->trans.z = (rand8() & 0xFF) >> 2;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.2f;
-    iceRinkRisk_HazardCreateNum++;
+    iceRinkRisk_ShellCreateNum++;
 }
 
-// Per-frame update of one hazard.
-void iceRinkRisk_HazardMain(omObjData *obj) {
+// Per-frame update of one shell.
+void iceRinkRisk_ShellMain(omObjData *obj) {
     IceRinkShellWork *work = obj->data;
     f32 x;
     f32 y;
@@ -770,7 +770,7 @@ void iceRinkRisk_HazardMain(omObjData *obj) {
     s32 hit;
     s32 i;
 
-    if (iceRinkRisk_HazardActive[work->slot] == 0) {
+    if (iceRinkRisk_ShellActive[work->slot] == 0) {
         return;
     }
     D_800EBE2C_minigame = D_800EC5D8_minigame = 0.0f;
@@ -789,7 +789,7 @@ void iceRinkRisk_HazardMain(omObjData *obj) {
         if (work->velY > D_800EB720_minigame) {
             work->velY = D_800EB720_minigame;
         }
-        ground = iceRinkRisk_HazardMove(obj, x, y, z);
+        ground = iceRinkRisk_ShellMove(obj, x, y, z);
         if (y < ground) {
             do {
                 y = ground;
@@ -809,24 +809,24 @@ void iceRinkRisk_HazardMain(omObjData *obj) {
             }
         }
     } else {
-        y = iceRinkRisk_HazardMove(obj, x, y, z);
+        y = iceRinkRisk_ShellMove(obj, x, y, z);
     }
     MgObjTransSet(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
-    iceRinkRisk_HazardRoll[work->slot] += work->speed / 5.0f;
-    iceRinkRisk_HazardRoll[work->slot] = HuAngleWrap(iceRinkRisk_HazardRoll[work->slot]);
-    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, iceRinkRisk_HazardRoll[work->slot], 0.0f);
+    iceRinkRisk_ShellRoll[work->slot] += work->speed / 5.0f;
+    iceRinkRisk_ShellRoll[work->slot] = HuAngleWrap(iceRinkRisk_ShellRoll[work->slot]);
+    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, iceRinkRisk_ShellRoll[work->slot], 0.0f);
 }
 
 typedef struct IceRinkShellMoveWork {
     /* 0x00 */ char unk00[0x48];
     /* 0x48 */ f32 radius;
 } IceRinkShellMoveWork;
-void iceRinkRisk_HazardCollide(omObjData *, f32, f32, f32);
-void iceRinkRisk_HazardWallCheck(omObjData *, f32 *);
-f32 iceRinkRisk_HazardFloorCheck(omObjData *, Vec *);
+void iceRinkRisk_ShellCollide(omObjData *, f32, f32, f32);
+void iceRinkRisk_ShellWallCheck(omObjData *, f32 *);
+f32 iceRinkRisk_ShellFloorCheck(omObjData *, Vec *);
 
 // Move one shell: bounce it off shells and walls, then keep it on the floor.
-f32 iceRinkRisk_HazardMove(omObjData *obj, f32 x, f32 y, f32 z) {
+f32 iceRinkRisk_ShellMove(omObjData *obj, f32 x, f32 y, f32 z) {
     IceRinkShellMoveWork *work = obj->data;
     f32 v[4];
 
@@ -834,9 +834,9 @@ f32 iceRinkRisk_HazardMove(omObjData *obj, f32 x, f32 y, f32 z) {
     v[1] = y;
     v[2] = z;
     v[3] = work->radius;
-    iceRinkRisk_HazardCollide(obj, x, y, z);
-    iceRinkRisk_HazardWallCheck(obj, v);
-    return iceRinkRisk_HazardFloorCheck(obj, (Vec *)v);
+    iceRinkRisk_ShellCollide(obj, x, y, z);
+    iceRinkRisk_ShellWallCheck(obj, v);
+    return iceRinkRisk_ShellFloorCheck(obj, (Vec *)v);
 }
 
 typedef struct IceRinkShellBodyWork {
@@ -844,11 +844,11 @@ typedef struct IceRinkShellBodyWork {
     /* 0x34 */ f32 height;
     /* 0x38 */ f32 velY;
 } IceRinkShellBodyWork;
-void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5);
+void iceRinkRisk_ShellModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5);
 f32 iceRinkRisk_FloorHeightGet(omObjData *obj, s32 unused, Vec *dir);
 
 // Stop the shell at the floor height and place its shadow.
-f32 iceRinkRisk_HazardFloorCheck(omObjData *obj, Vec *pos) {
+f32 iceRinkRisk_ShellFloorCheck(omObjData *obj, Vec *pos) {
     IceRinkShellBodyWork *work = obj->data;
     f32 y = pos->y;
     Vec dir;
@@ -863,12 +863,12 @@ f32 iceRinkRisk_HazardFloorCheck(omObjData *obj, Vec *pos) {
         }
         height = y;
     }
-    iceRinkRisk_HazardModelUpdate(obj, pos->x, height, pos->z, ground, (s32)&dir);
+    iceRinkRisk_ShellModelUpdate(obj, pos->x, height, pos->z, ground, (s32)&dir);
     return height;
 }
 
 // Place and scale the shell's shadow.
-void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 normal) {
+void iceRinkRisk_ShellModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 normal) {
     IceRinkShellFloorWork *work = obj->data;
     f32 scale = 1.0f;
     f32 dy;
@@ -906,7 +906,7 @@ f32 iceRinkRisk_FloorHeightGet(omObjData *obj, s32 unused, Vec *dir) {
 }
 
 // Bounce this shell off any other shell it touches.
-void iceRinkRisk_HazardCollide(omObjData *obj, f32 x, f32 y, f32 z) {
+void iceRinkRisk_ShellCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     IceRinkShellBounceWork *work = obj->data;
     IceRinkShellBounceWork *other;
     omObjData *target;
@@ -917,7 +917,7 @@ void iceRinkRisk_HazardCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     s32 i;
     s32 still;
 
-    for (i = 0; i < iceRinkRisk_HazardCount; i++) {
+    for (i = 0; i < iceRinkRisk_ShellCount; i++) {
         if (i != work->slot) {
             target = D_800EBE70_minigame[i];
             other = target->data;
@@ -930,7 +930,7 @@ void iceRinkRisk_HazardCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                 if (work->velY == 1000.0f) {
                     MgPlayerPushAdd(dx, dz, dist);
                 }
-                iceRinkRisk_HazardBounce(obj, dx, dz);
+                iceRinkRisk_ShellBounce(obj, dx, dz);
                 if (iceRinkRisk_HitPos[work->slot].timer >= 16) {
                     iceRinkRisk_HitPos[work->slot].hitBy = other->slot;
                     iceRinkRisk_HitPos[work->slot].timer = 0;
@@ -949,8 +949,8 @@ void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
 void MgMtxRotVec(f32 *, Vec *);
 void iceRinkRisk_WallBounce(omObjData *obj);
 
-// Test a hazard against the walls.
-void iceRinkRisk_HazardWallCheck(omObjData *obj, f32 *pos) {
+// Test a shell against the walls.
+void iceRinkRisk_ShellWallCheck(omObjData *obj, f32 *pos) {
     f32 center[4];
     f32 local[4];
     f32 world[3];
@@ -977,7 +977,7 @@ void iceRinkRisk_HazardWallCheck(omObjData *obj, f32 *pos) {
     iceRinkRisk_WallBounce(obj);
 }
 
-// Reflect a hazard off a wall.
+// Reflect a shell off a wall.
 void iceRinkRisk_WallBounce(omObjData *obj) {
     IceRinkShellBounceWork *work;
     Vec normal;
@@ -1006,7 +1006,7 @@ void iceRinkRisk_WallBounce(omObjData *obj) {
 void HuVecNormalizeCheck(Vec *);
 
 // Reflect a shell off another one, play the sound and record the hit effect.
-void iceRinkRisk_HazardBounce(omObjData *obj, f32 x, f32 z) {
+void iceRinkRisk_ShellBounce(omObjData *obj, f32 x, f32 z) {
     Vec normal;
     Vec dir;
     Vec out;

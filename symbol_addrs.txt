@@ -6417,16 +6417,16 @@ iceRinkRisk_Player0Init = 0x80107590; //type:func segment:ice_rink_risk
 iceRinkRisk_Player1Init = 0x80107604; //type:func segment:ice_rink_risk
 iceRinkRisk_Player2Init = 0x80107678; //type:func segment:ice_rink_risk
 iceRinkRisk_Player3Init = 0x801076EC; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardCreate = 0x80107760; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardMain = 0x8010796C; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardMove = 0x80107CB4; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardFloorCheck = 0x80107D14; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardModelUpdate = 0x80107DEC; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellCreate = 0x80107760; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellMain = 0x8010796C; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellMove = 0x80107CB4; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellFloorCheck = 0x80107D14; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellModelUpdate = 0x80107DEC; //type:func segment:ice_rink_risk
 iceRinkRisk_FloorHeightGet = 0x80107F24; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardCollide = 0x80107F58; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardWallCheck = 0x80108134; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellCollide = 0x80107F58; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellWallCheck = 0x80108134; //type:func segment:ice_rink_risk
 iceRinkRisk_WallBounce = 0x8010826C; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardBounce = 0x80108384; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellBounce = 0x80108384; //type:func segment:ice_rink_risk
 
 // dizzy dinghies (share 3)
 dizzyDinghies_Init = 0x801059A0; //type:func segment:dizzy_dinghies
@@ -7247,14 +7247,14 @@ toadstoolTitan_Result = 0x8010F596; //segment:toadstool_titan
 iceRinkRisk_FlowData = 0x8010860C; //segment:ice_rink_risk
 iceRinkRisk_PlayerAlive = 0x801085FC; //segment:ice_rink_risk
 iceRinkRisk_FinishAnimF = 0x80108634; //segment:ice_rink_risk
-iceRinkRisk_HazardTime = 0x80108638; //segment:ice_rink_risk
+iceRinkRisk_ShellTime = 0x80108638; //segment:ice_rink_risk
 iceRinkRisk_WinnerCount = 0x80108612; //segment:ice_rink_risk
 iceRinkRisk_Winners = 0x80108624; //segment:ice_rink_risk
-iceRinkRisk_HazardActive = 0x801085EC; //segment:ice_rink_risk
-iceRinkRisk_HazardCount = 0x801085F8; //segment:ice_rink_risk
-iceRinkRisk_HazardCreateNum = 0x80108684; //segment:ice_rink_risk
-iceRinkRisk_HazardStartPos = 0x80108580; //segment:ice_rink_risk
-iceRinkRisk_HazardRoll = 0x80108688; //segment:ice_rink_risk
+iceRinkRisk_ShellActive = 0x801085EC; //segment:ice_rink_risk
+iceRinkRisk_ShellCount = 0x801085F8; //segment:ice_rink_risk
+iceRinkRisk_ShellCreateNum = 0x80108684; //segment:ice_rink_risk
+iceRinkRisk_ShellStartPos = 0x80108580; //segment:ice_rink_risk
+iceRinkRisk_ShellRoll = 0x80108688; //segment:ice_rink_risk
 
 // awfulTower data (share 3)
 awfulTower_PreloadChars = 0x8010CCE0; //segment:awful_tower
@@ -7279,8 +7279,8 @@ dizzyDinghies_CamDistBase = 0x801097E0; //segment:dizzy_dinghies
 dizzyDinghies_WaveHeight = 0x80109778; //segment:dizzy_dinghies
 
 // iceRinkRisk (share 3)
-iceRinkRisk_HazardStart = 0x80105E60; //type:func segment:ice_rink_risk
-iceRinkRisk_HazardStopAll = 0x80105EA4; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellStart = 0x80105E60; //type:func segment:ice_rink_risk
+iceRinkRisk_ShellStopAll = 0x80105EA4; //type:func segment:ice_rink_risk
 iceRinkRisk_HitEffectUpdate = 0x80105FAC; //type:func segment:ice_rink_risk
 iceRinkRisk_PlayerKnockOutMain = 0x80106C54; //type:func segment:ice_rink_risk
 

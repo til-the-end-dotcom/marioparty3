@@ -8,10 +8,11 @@
 //
 // Four players skate on an ice rink while red Koopa shells slide around and bounce off the walls
 // and each other. Shells start at frames 0, 300 and 600. A player who is hit flies off the rink.
-// The game ends when at most one player is left.
+// The game ends when at most one player is left or the time runs out. Everyone still on the rink
+// gets 10 coins.
 //
-// The code calls a shell a "hazard". Computer players jump away from the nearest shell; how close
-// they let it come depends on their level.
+// Computer players jump away from the nearest shell; how close they let it come depends on their
+// level.
 
 typedef struct IceRinkShellFloorWork {
     /* 0x00 */ char unk00[0x53];

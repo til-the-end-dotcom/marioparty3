@@ -60,6 +60,9 @@ typedef struct GW_SYSTEM {
     /* 0x15 - 800CD06D */ s8 walk_speed; //00 - Fast, 01 - Normal, 02 - Slow
     /* 0x16 - 800CD06E */ s8 show_com_minigames; //00 - Show COM minigame, 01 - Hide COM minigame
     /* 0x17 - 800CD06F */ char unk_17[0x27]; //unknown
+    // In a duel, 0x42 to 0x59 are not used as named below. They count the spaces each of the two players
+    // has landed on, one s16 per player: 0x42 Happening, 0x46 Game Guy, 0x4A Reverse, 0x4E Mini-Game,
+    // 0x52 Power Up and 0x56 basic.
     union {
         /* 0x3E - 800CD096 */ s16 halfWordBytes[9]; //bytes related to storing information for each board
         /* 0x3E - 800CD096 */ s8 bytes[18]; //bytes related to storing information for each board

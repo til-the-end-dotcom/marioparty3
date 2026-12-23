@@ -16,8 +16,8 @@ void w10_Masu24ModelCreate(void);
 
 void MBCameraViewSnap(Vec *);
 
-extern Object *w10_GameGuyModel;
-extern Object *w10_ItemSubModel;
+extern Object *w10_DescendModel;
+extern Object *w10_DescendSubModel;
 
 extern Object *w10_KuriboModel;
 extern Object *w10_KuriboSubModel;
@@ -78,10 +78,10 @@ extern s32 w10_SpinF;
 void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx);
 s32 MBPlayerComCheck(s16 playerNo);
 void MBPlayerMotionSet(s32 playerNo, s16 motionNo, u16 attr);
-void MBArrowSelKill(void *arg0);
-s32 MBArrowSelMesgSend(void *arg0, s32 arg1);
-s32 MBArrowSelStart(void *arg0, s16 playerNo, s32 arg2);
-s32 MBArrowSelWait(void *arg0);
+void MBArrowSelKill(void *arrows);
+s32 MBArrowSelMesgSend(void *arrows, s32 count);
+s32 MBArrowSelStart(void *arrows, s16 playerNo, s32 choice);
+s32 MBArrowSelWait(void *arrows);
 void *MBArrowSelSpacesCreate(s16 playerNo, s16* spaces);
 extern s16 w10_BranchArrowData[];
 extern s16 w10_BranchComCountTbl[];
@@ -247,19 +247,19 @@ void w10_PlayerComSet(void) {
 
 // Run the wipe out effect and wait for it.
 void w10_ScissorWipeOutExec(void) {
-    Process *temp_s0;
+    Process *process;
 
-    temp_s0 = HuPrcCurrentGet();
-    HuPrcChildLink(temp_s0, MBScissorWipeOut());
+    process = HuPrcCurrentGet();
+    HuPrcChildLink(process, MBScissorWipeOut());
     HuPrcChildWait();
 }
 
 // Run the wipe in effect and wait for it.
 void w10_ScissorWipeInExec(void) {
-    Process *temp_s0;
+    Process *process;
 
-    temp_s0 = HuPrcCurrentGet();
-    HuPrcChildLink(temp_s0, MBScissorWipeIn());
+    process = HuPrcCurrentGet();
+    HuPrcChildLink(process, MBScissorWipeIn());
     HuPrcChildWait();
 }
 
@@ -464,32 +464,33 @@ void w10_PlayerNext(void) {
 }
 
 // Jump the camera into place.
-void w10_CameraSnap(Vec *arg0) {
-    MBCameraViewSnap(arg0);
+void w10_CameraSnap(Vec *pos) {
+    MBCameraViewSnap(pos);
 }
 
 // Show the turn banner of the current player.
 void w10_TurnTelopExec(void) {
-    Process *temp_s0;
+    Process *process;
 
-    temp_s0 = HuPrcCurrentGet();
-    HuPrcChildLink(temp_s0, MBTelopCreate(GwSystem.current_player_index));
+    process = HuPrcCurrentGet();
+    HuPrcChildLink(process, MBTelopCreate(GwSystem.current_player_index));
     HuPrcChildWait();
 }
 
 // Zoom in and roll a dice block that gives the number passed in.
 void w10_DiceExec(s16 number) {
-    Process *new_var;
+    Process *curProc;
     Process *self;
     Process *child;
+    // Both arms are the same. This form is needed to match.
     if (self || GwSystem.current_player_index) {
         MBDiceValForceSet(GwSystem.current_player_index, number);
-        new_var = HuPrcCurrentGet();
-        self = new_var;
+        curProc = HuPrcCurrentGet();
+        self = curProc;
     } else {
         MBDiceValForceSet(GwSystem.current_player_index, number);
-        new_var = HuPrcCurrentGet();
-        self = new_var;
+        curProc = HuPrcCurrentGet();
+        self = curProc;
     }
     do {
         HuPrcChildLink(self, MBCameraZoomMotStart(1.3f));
@@ -656,7 +657,7 @@ void w10_PlayerWalk(void) {
 
 s16 MBMasuLinkMasuIdGet(u16, u16);
 
-// Colour the space and give or take 3 coins for blue and red spaces.
+// Color the space and give or take 3 coins for blue and red spaces.
 void w10_MasuEffectExec(void) {
     GW_SYSTEM *sys = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
@@ -737,23 +738,23 @@ void w10_ModelJump(Object **objp) {
 }
 
 // Hop the guide to a new screen x position.
-void w10_GuideMove(UnkMBGuideData *arg0, s16 arg1) {
+void w10_GuideMove(UnkMBGuideData *guide, s16 x) {
     s32 i;
     Object *obj;
-    s16 temp_s2;
-    s16 temp = arg0->spriteGroup;
+    s16 step;
+    s16 curX = guide->spriteGroup;
 
-    obj = arg0->obj;
+    obj = guide->obj;
     obj->velocity.y = 4.0f;
     obj->velocity.z = -0.5f;
-    temp_s2 = (arg1 - temp) / 14;
+    step = (x - curX) / 14;
 
     for (i = 0; i < 14; i++) {
-        temp = arg0->spriteGroup;
-        MBGuidePosSet(arg0, (temp + temp_s2), 0);
+        curX = guide->spriteGroup;
+        MBGuidePosSet(guide, (curX + step), 0);
         HuPrcVSleep();
     }
-    MBGuidePosSet(arg0, arg1, 0);
+    MBGuidePosSet(guide, x, 0);
 }
 
 // Change the guide's motion when another part asks for it.
@@ -792,22 +793,22 @@ void w10_GuideMotionProc(void) {
 }
 
 // Ask for a guide motion.
-void w10_GuideMotionSet(s16 arg0) {
-    w10_GuideMotionReq = arg0;
+void w10_GuideMotionSet(s16 motionNo) {
+    w10_GuideMotionReq = motionNo;
 }
 
-// Bob the item models up and down.
-void w10_ItemBobMain(omObjData *arg0) {
-    w10_GameGuyModel->coords.y = -sindf(arg0->rot.x) * 3.0f;
-    w10_ItemSubModel->coords.y = -sindf(arg0->rot.x) * 3.0f;
-    arg0->rot.x += 3.0f;
+// Bob the two lowered models up and down.
+void w10_DescendBobMain(omObjData *obj) {
+    w10_DescendModel->coords.y = -sindf(obj->rot.x) * 3.0f;
+    w10_DescendSubModel->coords.y = -sindf(obj->rot.x) * 3.0f;
+    obj->rot.x += 3.0f;
 }
 
 // Bob the Goomba models up and down.
-void w10_KuriboBobMain(omObjData *arg0) {
-    w10_KuriboModel->coords.y = sindf(arg0->rot.x) * 3.0f;
-    w10_KuriboSubModel->coords.y = sindf(arg0->rot.x) * 3.0f;
-    arg0->rot.x += 10.0f;
+void w10_KuriboBobMain(omObjData *obj) {
+    w10_KuriboModel->coords.y = sindf(obj->rot.x) * 3.0f;
+    w10_KuriboSubModel->coords.y = sindf(obj->rot.x) * 3.0f;
+    obj->rot.x += 10.0f;
 }
 
 void MBModelKill(Object* object);
@@ -824,28 +825,28 @@ void w10_Model09DescendProc(void) {
 
     state = HuPrcCurrentGet()->user_data;
     player = MBPlayerGet(-1);
-    w10_GameGuyModel = MBModelCreate(9, NULL);
-    w10_ItemSubModel = MBModelFileCreate(0x1301C8, -1, 1.0f, 0.0f, NULL);
+    w10_DescendModel = MBModelCreate(9, NULL);
+    w10_DescendSubModel = MBModelFileCreate(0x1301C8, -1, 1.0f, 0.0f, NULL);
     eff = (s16)HuParticleEmitterCreate(0xB0004, 0xAA9);
     HuAudFXPlay(0x119);
     Hu3DModelCameraSet(eff, 1);
     HuParticleEmitterParamSet(eff, 1.0f, 20.0f, 1.0f);
     HuParticleEmitterWidthSet(eff, 15.0f);
-    MBModelTempAllocFree(w10_GameGuyModel);
-    w10_GameGuyModel->flags |= 1;
-    MBModelTempAllocFree(w10_ItemSubModel);
-    HuVecCopy3F(&w10_GameGuyModel->coords, &player->player_obj->coords);
-    HuVecCopy3F(&w10_ItemSubModel->coords, &player->player_obj->coords);
-    w10_GameGuyModel->velocity.x = 120.0f;
-    w10_ItemSubModel->velocity.x = 120.0f;
+    MBModelTempAllocFree(w10_DescendModel);
+    w10_DescendModel->flags |= 1;
+    MBModelTempAllocFree(w10_DescendSubModel);
+    HuVecCopy3F(&w10_DescendModel->coords, &player->player_obj->coords);
+    HuVecCopy3F(&w10_DescendSubModel->coords, &player->player_obj->coords);
+    w10_DescendModel->velocity.x = 120.0f;
+    w10_DescendSubModel->velocity.x = 120.0f;
 
-    while (w10_GameGuyModel->velocity.x > 50.0f) {
-        HuParticleEmitterPosSet(eff, w10_GameGuyModel->coords.x, w10_GameGuyModel->velocity.x - 10.0f, w10_GameGuyModel->coords.z);
+    while (w10_DescendModel->velocity.x > 50.0f) {
+        HuParticleEmitterPosSet(eff, w10_DescendModel->coords.x, w10_DescendModel->velocity.x - 10.0f, w10_DescendModel->coords.z);
         HuPrcVSleep();
-        w10_GameGuyModel->velocity.x -= 4.0f;
-        w10_ItemSubModel->velocity.x -= 4.0f;
+        w10_DescendModel->velocity.x -= 4.0f;
+        w10_DescendSubModel->velocity.x -= 4.0f;
     }
-    obj = omAddObj(0x1F4, 0, 0, -1, w10_ItemBobMain);
+    obj = omAddObj(0x1F4, 0, 0, -1, w10_DescendBobMain);
     obj->rot.x = 180.0f;
 
     wait = 1;
@@ -857,16 +858,16 @@ void w10_Model09DescendProc(void) {
     do {
         HuPrcVSleep();
     } while (*state == wait);
-    while (w10_GameGuyModel->velocity.x < 120.0f) {
-        HuParticleEmitterPosSet(eff, w10_GameGuyModel->coords.x, w10_GameGuyModel->velocity.x - 10.0f, w10_GameGuyModel->coords.z);
+    while (w10_DescendModel->velocity.x < 120.0f) {
+        HuParticleEmitterPosSet(eff, w10_DescendModel->coords.x, w10_DescendModel->velocity.x - 10.0f, w10_DescendModel->coords.z);
         HuPrcVSleep();
-        w10_GameGuyModel->velocity.x += 4.0f;
-        w10_ItemSubModel->velocity.x += 4.0f;
+        w10_DescendModel->velocity.x += 4.0f;
+        w10_DescendSubModel->velocity.x += 4.0f;
     }
     *state = 3;
     HuParticleEmitterKill(eff);
-    MBModelKill(w10_GameGuyModel);
-    MBModelKill(w10_ItemSubModel);
+    MBModelKill(w10_DescendModel);
+    MBModelKill(w10_DescendSubModel);
     omDelObj(obj);
     omDelPrcObj(NULL);
 }
@@ -881,28 +882,28 @@ void w10_Model39DescendProc(void) {
 
     state = HuPrcCurrentGet()->user_data;
     player = MBPlayerGet(-1);
-    w10_GameGuyModel = MBModelCreate(0x39, NULL);
-    w10_ItemSubModel = MBModelFileCreate(0x130203, -1, 1.0f, 0.0f, NULL);
+    w10_DescendModel = MBModelCreate(0x39, NULL);
+    w10_DescendSubModel = MBModelFileCreate(0x130203, -1, 1.0f, 0.0f, NULL);
     eff = (s16)HuParticleEmitterCreate(0xB0005, 0xAA9);
     HuAudFXPlay(0x11A);
     Hu3DModelCameraSet(eff, 1);
     HuParticleEmitterParamSet(eff, 1.0f, 20.0f, 1.0f);
     HuParticleEmitterWidthSet(eff, 15.0f);
-    MBModelTempAllocFree(w10_GameGuyModel);
-    w10_GameGuyModel->flags |= 1;
-    MBModelTempAllocFree(w10_ItemSubModel);
-    HuVecCopy3F(&w10_GameGuyModel->coords, &player->player_obj->coords);
-    HuVecCopy3F(&w10_ItemSubModel->coords, &player->player_obj->coords);
-    w10_GameGuyModel->velocity.x = 120.0f;
-    w10_ItemSubModel->velocity.x = 120.0f;
+    MBModelTempAllocFree(w10_DescendModel);
+    w10_DescendModel->flags |= 1;
+    MBModelTempAllocFree(w10_DescendSubModel);
+    HuVecCopy3F(&w10_DescendModel->coords, &player->player_obj->coords);
+    HuVecCopy3F(&w10_DescendSubModel->coords, &player->player_obj->coords);
+    w10_DescendModel->velocity.x = 120.0f;
+    w10_DescendSubModel->velocity.x = 120.0f;
 
-    while (w10_GameGuyModel->velocity.x > 50.0f) {
-        HuParticleEmitterPosSet(eff, w10_GameGuyModel->coords.x, w10_GameGuyModel->velocity.x - 10.0f, w10_GameGuyModel->coords.z);
+    while (w10_DescendModel->velocity.x > 50.0f) {
+        HuParticleEmitterPosSet(eff, w10_DescendModel->coords.x, w10_DescendModel->velocity.x - 10.0f, w10_DescendModel->coords.z);
         HuPrcVSleep();
-        w10_GameGuyModel->velocity.x -= 4.0f;
-        w10_ItemSubModel->velocity.x -= 4.0f;
+        w10_DescendModel->velocity.x -= 4.0f;
+        w10_DescendSubModel->velocity.x -= 4.0f;
     }
-    obj = omAddObj(0x1F4, 0, 0, -1, w10_ItemBobMain);
+    obj = omAddObj(0x1F4, 0, 0, -1, w10_DescendBobMain);
     obj->rot.x = 180.0f;
 
     wait = 1;
@@ -914,16 +915,16 @@ void w10_Model39DescendProc(void) {
     do {
         HuPrcVSleep();
     } while (*state == wait);
-    while (w10_GameGuyModel->velocity.x < 120.0f) {
-        HuParticleEmitterPosSet(eff, w10_GameGuyModel->coords.x, w10_GameGuyModel->velocity.x - 10.0f, w10_GameGuyModel->coords.z);
+    while (w10_DescendModel->velocity.x < 120.0f) {
+        HuParticleEmitterPosSet(eff, w10_DescendModel->coords.x, w10_DescendModel->velocity.x - 10.0f, w10_DescendModel->coords.z);
         HuPrcVSleep();
-        w10_GameGuyModel->velocity.x += 4.0f;
-        w10_ItemSubModel->velocity.x += 4.0f;
+        w10_DescendModel->velocity.x += 4.0f;
+        w10_DescendSubModel->velocity.x += 4.0f;
     }
     *state = 3;
     HuParticleEmitterKill(eff);
-    MBModelKill(w10_GameGuyModel);
-    MBModelKill(w10_ItemSubModel);
+    MBModelKill(w10_DescendModel);
+    MBModelKill(w10_DescendSubModel);
     omDelObj(obj);
     omDelPrcObj(NULL);
 }
@@ -987,27 +988,27 @@ void w10_GameGuyDescendProc(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     Process *proc;
 
-    w10_GameGuyModel = MBModelCreate(0x3E, 0);
-    MBModelTempAllocFree(w10_GameGuyModel);
-    HuVecCopy3F(&w10_GameGuyModel->coords, &player->player_obj->coords);
-    w10_GameGuyModel->velocity.x = 100.0f;
+    w10_DescendModel = MBModelCreate(0x3E, 0);
+    MBModelTempAllocFree(w10_DescendModel);
+    HuVecCopy3F(&w10_DescendModel->coords, &player->player_obj->coords);
+    w10_DescendModel->velocity.x = 100.0f;
     do {
-        w10_GameGuyModel->velocity.x -= 2.0f;
+        w10_DescendModel->velocity.x -= 2.0f;
         HuPrcVSleep();
-    } while (w10_GameGuyModel->velocity.x >= 30.0f);
+    } while (w10_DescendModel->velocity.x >= 30.0f);
     waiting = 1;
-    proc = MBModelFloatCreate(w10_GameGuyModel, 5.0f, 2.0f);
+    proc = MBModelFloatCreate(w10_DescendModel, 5.0f, 2.0f);
     *state = waiting;
     do {
         HuPrcVSleep();
     } while (*state == 1);
     omDelPrcObj(proc);
-    while (w10_GameGuyModel->velocity.x < 100.0f) {
-        w10_GameGuyModel->velocity.x += 2.0f;
+    while (w10_DescendModel->velocity.x < 100.0f) {
+        w10_DescendModel->velocity.x += 2.0f;
         HuPrcVSleep();
     }
     *state = 3;
-    MBModelKill(w10_GameGuyModel);
+    MBModelKill(w10_DescendModel);
     omDelPrcObj(0);
 }
 
@@ -2146,7 +2147,7 @@ void MBObjectSetup(s32 backNo, s16 masuFileNo, s32 mapArg, s32 unused);
 void MBVecDirGet(Vec *from, Vec *to, Vec *dir);
 f32 MBVecAngleGet(Vec *vec);
 void MBMasuArrowAngleAdd(f32 angle);
-void MBMasuEventTblAdd(void *arg0);
+void MBMasuEventTblAdd(void *table);
 void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx);
 void MBPlayerForwardSet(s16 playerNo);
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx);

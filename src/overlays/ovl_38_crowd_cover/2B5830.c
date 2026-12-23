@@ -1,138 +1,140 @@
 #include "common.h"
+#include "crowdCover.h"
 void guLookAtF(f32 (*)[4], f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void HuGfxLoadBlock4b(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void HuGfxLoadTile(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-typedef struct MgTexImg {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06;
+typedef struct CrowdCoverImage {
+    /* 0x00 */ void *data;
+    /* 0x04 */ u16 width;
+    /* 0x06 */ u16 height;
     /* 0x08 */ s32 unk08;
-} MgTexImg;
+} CrowdCoverImage;
 
-typedef struct MgTexInfo {
-    /* 0x00 */ MgTexImg *unk00;
+typedef struct CrowdCoverSprite {
+    /* 0x00 */ CrowdCoverImage *image;
     /* 0x04 */ void *unk04;
     /* 0x08 */ void *unk08;
-    /* 0x0C */ void *unk0C;
+    /* 0x0C */ void *palette;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 unk12;
     /* 0x14 */ s16 unk14;
     /* 0x16 */ s16 unk16;
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u16 unk1A;
-} MgTexInfo;
+    /* 0x18 */ u16 bits;
+    /* 0x1A */ u16 type;
+} CrowdCoverSprite;
 
-extern s32 D_8010C804_crowd_cover[];
-extern s16 D_8010C814_crowd_cover[];
-extern s16 D_8010C94C_crowd_cover[];
-void func_8010949C_crowd_cover(Gfx **, MgTexImg *, u8, u8, u16, u16, u16, u16, u16, u16, u16, u16, u16, s32);
+extern s32 crowdCover_TexelShift[];
+extern s16 crowdCover_TexLineMax[];
+extern s16 crowdCover_TexLineExact[];
+void crowdCover_BillboardTileLoad(Gfx **, CrowdCoverImage *, u8, u8, u16, u16, u16, u16, u16, u16, u16, u16, u16, s32);
 void *memcpy(void *, const void *, unsigned int);
 
-typedef struct CrowdCoverEntity {
-    /* 0x00 */ s16 id;
-    /* 0x02 */ s16 model;
+typedef struct CrowdCoverPerson {
+    /* 0x00 */ s16 billboard;
+    /* 0x02 */ s16 shadow;
     /* 0x04 */ s16 dir;
-    /* 0x06 */ u8 unk06;
-    /* 0x07 */ u8 unk07;
+    /* 0x06 */ u8 animDir;
+    /* 0x07 */ u8 animStep;
     /* 0x08 */ u8 state;
     /* 0x09 */ u8 timer;
     /* 0x0A */ char unk0A[2];
-    /* 0x0C */ f32 unk0C;
+    /* 0x0C */ f32 animTime;
     /* 0x10 */ Vec pos;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
+    /* 0x1C */ f32 swayX;
+    /* 0x20 */ f32 liftY;
     /* 0x24 */ char unk24[4];
     /* 0x28 */ f32 velX;
     /* 0x2C */ f32 velY;
     /* 0x30 */ f32 velZ;
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ f32 unk40;
-} CrowdCoverEntity; // sizeof 0x44
+    /* 0x34 */ f32 wobble;
+    /* 0x38 */ f32 leaveAngle;
+    /* 0x3C */ f32 turnFrame;
+    /* 0x40 */ f32 unused40;
+} CrowdCoverPerson; // sizeof 0x44
 
-extern CrowdCoverEntity D_8010CFE0_crowd_cover[];
-extern s16 D_8010D866_crowd_cover;
-extern s16 D_8010C6C0_crowd_cover;
-extern s16 D_8010C714_crowd_cover[][13];
+extern CrowdCoverPerson crowdCover_Crowd[];
+extern s16 crowdCover_CrowdCount;
+extern s16 crowdCover_TimeLeft;
+extern s16 crowdCover_WalkFrames[][13];
 extern D_800CCF58_main_Struct *D_800CCF58_main;
-u32 func_80108F1C_crowd_cover(void);
-f32 func_80108F74_crowd_cover(f32, f32);
-f32 func_80108FDC_crowd_cover(Vec *, Vec *);
-void func_8010AD3C_crowd_cover(s16, s16);
-void func_8010AE5C_crowd_cover(s16, f32, f32, f32);
-void func_8010AF14_crowd_cover(s16, f32, f32, f32);
-void func_8010AFB4_crowd_cover(s16, s32);
-void func_8010B1DC_crowd_cover(s16, s32, s32, s32, u16);
+u32 crowdCover_RandomGet(void);
+f32 crowdCover_Atan2Deg(f32, f32);
+f32 crowdCover_DistGet(Vec *, Vec *);
+void crowdCover_BillboardFrameSet(s16, s16);
+void crowdCover_BillboardPosSet(s16, f32, f32, f32);
+void crowdCover_BillboardScaleSet(s16, f32, f32, f32);
+void crowdCover_BillboardAttrSet(s16, s32);
+void crowdCover_BillboardColorSet(s16, s32, s32, s32, u16);
 
-extern u32 D_8010C800_crowd_cover;
+extern u32 crowdCover_RandomSeed;
 
-void func_80107E40_crowd_cover(omObjData *);
+void crowdCover_CrowdInit(omObjData *);
 
-typedef struct MgEntityWork {
-    /* 0x00 */ void *unk_00;
-    /* 0x04 */ Vtx *unk_04;
-    /* 0x08 */ void *unk_08;
+typedef struct CrowdCoverBillboard {
+    /* 0x00 */ void *dl;
+    /* 0x04 */ Vtx *vtx;
+    /* 0x08 */ void *sprite;
     /* 0x0C */ char unk_0C[8];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 unk_18;
-    /* 0x19 */ char unk_19;
-    /* 0x1A */ u8 unk_1A;
-    /* 0x1B */ u8 unk_1B;
-    /* 0x1C */ u8 unk_1C;
-    /* 0x1D */ u8 unk_1D;
-    /* 0x1E */ u8 unk_1E;
-    /* 0x1F */ u8 unk_1F;
-    /* 0x20 */ s16 unk_20;
-    /* 0x22 */ u16 unk_22;
-    /* 0x24 */ s16 unk_24;
+    /* 0x14 */ s32 func;
+    /* 0x18 */ u8 vtxRows;
+    /* 0x19 */ char stripLines;
+    /* 0x1A */ u8 mode;
+    /* 0x1B */ u8 maskS;
+    /* 0x1C */ u8 maskT;
+    /* 0x1D */ u8 r;
+    /* 0x1E */ u8 g;
+    /* 0x1F */ u8 b;
+    /* 0x20 */ s16 alpha;
+    /* 0x22 */ u16 gfxCount;
+    /* 0x24 */ s16 frame;
     /* 0x26 */ char unk_26[2];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ Vec unk_40;
-    /* 0x4C */ Vec unk_4C;
-    /* 0x58 */ Vec unk_58;
+    /* 0x28 */ s32 attr;
+    /* 0x2C */ s32 time;
+    /* 0x30 */ f32 speed;
+    /* 0x34 */ f32 centerX;
+    /* 0x38 */ f32 centerY;
+    /* 0x3C */ f32 centerZ;
+    /* 0x40 */ Vec pos;
+    /* 0x4C */ Vec scale;
+    /* 0x58 */ Vec rot;
     /* 0x64 */ char unk_64[4];
-} MgEntityWork; // sizeof 0x68
-extern MgEntityWork *D_8010D8EC_crowd_cover;
+} CrowdCoverBillboard; // sizeof 0x68
+extern CrowdCoverBillboard *crowdCover_Billboard;
 
-extern f32 D_8010D8E8_crowd_cover;
-extern f32 D_8010D868_crowd_cover[4][4];
-extern f32 D_8010D8A8_crowd_cover[4][4];
-void func_80105CD4_crowd_cover(f32 (*)[4], f32 (*)[4]);
+extern f32 crowdCover_FovTan;
+extern f32 crowdCover_ViewMtx[4][4];
+extern f32 crowdCover_ViewMtxInv[4][4];
+void crowdCover_MtxInvert(f32 (*)[4], f32 (*)[4]);
 
-s32 func_8010980C_crowd_cover(MgEntityWork *);
+s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *);
 
 extern s16 D_800EBE28_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 extern u8 D_800CE20A_main;
-extern s16 D_8010D860_crowd_cover;
-extern s16 D_8010CFD8_crowd_cover;
-void func_80106144_crowd_cover(omObjData *);
+extern s16 crowdCover_Variant;
+extern s16 crowdCover_Step;
+void crowdCover_StageInit(omObjData *);
 
 extern void *D_800C9530_main[];
 
 void MgPhysicsInit(void);
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
-void func_80106D4C_crowd_cover(omObjData *);
+void crowdCover_PlayerInit(omObjData *);
 
-extern s32 D_8010D904_crowd_cover;
-extern void *D_8010D8F0_crowd_cover[];
-void func_8010B228_crowd_cover(s16);
+extern s32 crowdCover_BillboardMax;
+extern void *crowdCover_DrawBuffer[];
+void crowdCover_BillboardKill(s16);
 
 extern u8 D_800EBEB0_minigame[];
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
 
-void func_801059A0_crowd_cover(void) {
+// Set up the managers, camera and every object.
+void crowdCover_OvlEntry(void) {
     omObjData *obj;
     u8 cam;
     s32 n;
@@ -149,21 +151,22 @@ void func_801059A0_crowd_cover(void) {
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
     func_800E1804_minigame();
-    func_80105B58_crowd_cover(obj);
-    func_801060C4_crowd_cover();
-    func_80109354_crowd_cover(0x80);
-    func_80106CB8_crowd_cover();
-    func_80107E0C_crowd_cover();
-    n = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 16.0) - 1;
+    crowdCover_CameraInit(obj);
+    crowdCover_MainCreate();
+    crowdCover_BillboardInit(0x80);
+    crowdCover_PlayersCreate();
+    crowdCover_CrowdCreate();
+    n = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 16.0) - 1;
     while (n != 0) {
         n--;
-        func_80108F1C_crowd_cover();
+        crowdCover_RandomGet();
     }
     Hu3DBGColorSet(0xB4, 0xB4, 0xB4);
     WipeCreateIn(0xFF, 0x10);
 }
 
-void func_80105B58_crowd_cover(omObjData *obj) {
+// Set up the view and keep its matrices.
+void crowdCover_CameraInit(omObjData *obj) {
     HuCamera *camera;
 
     CZoom = 400.0f;
@@ -175,19 +178,21 @@ void func_80105B58_crowd_cover(omObjData *obj) {
     Center.z = 0.0f;
     omOutView(obj);
     camera = gCameraList;
-    D_8010D8E8_crowd_cover = sindf(camera->fov[0] / 2.0) / cosdf(camera->fov[0] / 2.0);
-    guMtxL2F(D_8010D868_crowd_cover, &camera->mtxs[0].lookAtMtx);
-    guMtxL2F(D_8010D8A8_crowd_cover, &camera->mtxs[0].lookAtMtx);
-    func_80105CD4_crowd_cover(D_8010D8A8_crowd_cover, D_8010D8A8_crowd_cover);
+    crowdCover_FovTan = sindf(camera->fov[0] / 2.0) / cosdf(camera->fov[0] / 2.0);
+    guMtxL2F(crowdCover_ViewMtx, &camera->mtxs[0].lookAtMtx);
+    guMtxL2F(crowdCover_ViewMtxInv, &camera->mtxs[0].lookAtMtx);
+    crowdCover_MtxInvert(crowdCover_ViewMtxInv, crowdCover_ViewMtxInv);
 }
 
-void func_80105C54_crowd_cover(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
+// Rotate a vector by a matrix.
+void crowdCover_MtxVecApply(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
     out->x = x * mtx[0][0] + y * mtx[1][0] + z * mtx[2][0];
     out->y = x * mtx[0][1] + y * mtx[1][1] + z * mtx[2][1];
     out->z = x * mtx[0][2] + y * mtx[1][2] + z * mtx[2][2];
 }
 
-void func_80105CD4_crowd_cover(HuMtx4F src, HuMtx4F dst) {
+// Invert a view matrix.
+void crowdCover_MtxInvert(HuMtx4F src, HuMtx4F dst) {
     HuMtx4F m;
     f32 a;
     f32 b;
@@ -212,19 +217,20 @@ void func_80105CD4_crowd_cover(HuMtx4F src, HuMtx4F dst) {
         dst[2][2] = (m[0][0] * m[1][1] - m[0][1] * m[1][0]) * det;
         dst[0][3] = dst[1][3] = dst[2][3] = 0.0f;
         dst[3][3] = 1.0f;
-        func_80105C54_crowd_cover(dst, -m[3][0], -m[3][1], -m[3][2], (Vec *)dst[3]);
+        crowdCover_MtxVecApply(dst, -m[3][0], -m[3][1], -m[3][2], (Vec *)dst[3]);
     }
 }
 
 void func_8007DFE0_main(f32 mf[4][4], f32 x, f32 y, f32 z);
 
-void func_80105EC4_crowd_cover(Vec *pos, Vec *out) {
+// Find where a point in the field appears on screen.
+void crowdCover_ScreenPosGet(Vec *pos, Vec *out) {
     f32 mf[4][4];
     f32 z;
 
     func_8007DFE0_main(mf, pos->x, pos->y, pos->z);
-    func_8007DE20_main(mf, D_8010D868_crowd_cover, mf);
-    z = fabs(mf[3][2] * D_8010D8E8_crowd_cover);
+    func_8007DE20_main(mf, crowdCover_ViewMtx, mf);
+    z = fabs(mf[3][2] * crowdCover_FovTan);
     if (z != 0.0) {
         out->x = mf[3][0] * 160.0f / z / 1.3333333333333333;
         out->y = -mf[3][1] * 120.0f / z;
@@ -234,12 +240,13 @@ void func_80105EC4_crowd_cover(Vec *pos, Vec *out) {
     out->z = z;
 }
 
-extern f32 D_8010D8A0_crowd_cover;
+extern f32 crowdCover_ViewZ;
 
-void func_80105FD0_crowd_cover(f32 x, f32 y, f32 dist, Vec *out) {
+// Find the point in the field behind a screen position.
+void crowdCover_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
     f32 mf[4][4];
-    f32 z = dist + D_8010D8A0_crowd_cover;
-    f32 t = fabs(z * D_8010D8E8_crowd_cover);
+    f32 z = dist + crowdCover_ViewZ;
+    f32 t = fabs(z * crowdCover_FovTan);
     f32 px;
     f32 py;
     f32 sx;
@@ -251,343 +258,348 @@ void func_80105FD0_crowd_cover(f32 x, f32 y, f32 dist, Vec *out) {
     py = -((2.0f * y * t) / 240.0f);
 
     func_8007DFE0_main(mf, sx, py, z);
-    func_8007DE20_main(mf, D_8010D8A8_crowd_cover, mf);
+    func_8007DE20_main(mf, crowdCover_ViewMtxInv, mf);
     out->x = mf[3][0];
     out->y = mf[3][1];
     out->z = mf[3][2];
 }
 
-void func_801060C4_crowd_cover(void) {
+// Create the main object and pick the variant.
+void crowdCover_MainCreate(void) {
     D_800EBE28_minigame = 0;
     MgStageObjSet(0);
-    D_8010D860_crowd_cover = D_800CE20A_main;
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, func_80106144_crowd_cover);
-    D_8010CFD8_crowd_cover = 0;
+    crowdCover_Variant = D_800CE20A_main;
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, crowdCover_StageInit);
+    crowdCover_Step = CROWD_STEP_INIT;
 }
 
-typedef struct CrowdSpr3 {
+typedef struct CrowdCoverFileTable {
     u16 v[3];
-} CrowdSpr3;
+} CrowdCoverFileTable;
 
-typedef struct CrowdSprTbl {
+typedef struct CrowdCoverOrderTable {
     s16 v[6][3];
-} CrowdSprTbl;
+} CrowdCoverOrderTable;
 
-typedef struct CrowdPt {
+typedef struct CrowdCoverPoint {
     s16 x;
     s16 y;
-} CrowdPt;
+} CrowdCoverPoint;
 
-extern CrowdPt D_8010C6C4_crowd_cover[];
-extern s16 D_8010CF88_crowd_cover[];
-extern s16 D_8010CFA8_crowd_cover[];
-extern s16 D_8010D862_crowd_cover;
-void func_80106580_crowd_cover(omObjData *);
-s16 func_801091FC_crowd_cover(s32);
-s16 func_80109244_crowd_cover(s16, s16);
+extern CrowdCoverPoint crowdCover_ChoicePos[];
+extern s16 crowdCover_StageSprites[];
+extern s16 crowdCover_StageGroups[];
+extern s16 crowdCover_Answer;
+void crowdCover_Main(omObjData *);
+s16 crowdCover_SpriteDataLoad(s32);
+s16 crowdCover_SpriteGroupMake(s16, s16);
 
-void func_80106144_crowd_cover(omObjData *obj) {
-    CrowdSpr3 file = { { 4, 5, 6 } };
-    CrowdSpr3 file2 = { { 7, 8, 9 } };
-    CrowdSprTbl tbl = { { { 0, 1, 2 }, { 0, 2, 1 }, { 1, 0, 2 }, { 1, 2, 0 }, { 2, 1, 0 }, { 2, 0, 1 } } };
+// Load the backdrop, the hidden picture and the three answers.
+void crowdCover_StageInit(omObjData *obj) {
+    CrowdCoverFileTable pictureFiles = { { 4, 5, 6 } };
+    CrowdCoverFileTable choiceFiles = { { 7, 8, 9 } };
+    CrowdCoverOrderTable orders = { { { 0, 1, 2 }, { 0, 2, 1 }, { 1, 0, 2 }, { 1, 2, 0 }, { 2, 1, 0 }, { 2, 0, 1 } } };
     s32 pad[8];
     s32 i;
-    s16 k;
+    s16 order;
 
     omSetStatBit(obj, 0xA0);
-    D_8010CF88_crowd_cover[0] = func_801091FC_crowd_cover(0x590000);
-    D_8010CFA8_crowd_cover[0] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[0], 1);
-    HuSprPosSet(D_8010CFA8_crowd_cover[0], 0, 160, 120);
-    HuSprAttrSet(D_8010CFA8_crowd_cover[0], 0, 0x4000);
-    D_8010CF88_crowd_cover[3] = func_801091FC_crowd_cover(0x59000A);
-    D_8010CFA8_crowd_cover[4] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[3], 1);
-    HuSprPosSet(D_8010CFA8_crowd_cover[4], 0, 160, 198);
-    HuSprAttrSet(D_8010CFA8_crowd_cover[4], 0, 0x100C);
-    D_8010CF88_crowd_cover[2] = func_801091FC_crowd_cover(file2.v[D_8010D860_crowd_cover] | 0x590000);
-    D_8010CFA8_crowd_cover[2] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[2], 3);
-    k = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 6.0);
+    crowdCover_StageSprites[0] = crowdCover_SpriteDataLoad(0x590000);
+    crowdCover_StageGroups[0] = crowdCover_SpriteGroupMake(crowdCover_StageSprites[0], 1);
+    HuSprPosSet(crowdCover_StageGroups[0], 0, 160, 120);
+    HuSprAttrSet(crowdCover_StageGroups[0], 0, 0x4000);
+    crowdCover_StageSprites[3] = crowdCover_SpriteDataLoad(0x59000A);
+    crowdCover_StageGroups[4] = crowdCover_SpriteGroupMake(crowdCover_StageSprites[3], 1);
+    HuSprPosSet(crowdCover_StageGroups[4], 0, 160, 198);
+    HuSprAttrSet(crowdCover_StageGroups[4], 0, 0x100C);
+    crowdCover_StageSprites[2] = crowdCover_SpriteDataLoad(choiceFiles.v[crowdCover_Variant] | 0x590000);
+    crowdCover_StageGroups[2] = crowdCover_SpriteGroupMake(crowdCover_StageSprites[2], 3);
+    order = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 6.0);
     for (i = 0; i < 3; i++) {
-        HuSprPosSet(D_8010CFA8_crowd_cover[2], i, D_8010C6C4_crowd_cover[i].x, D_8010C6C4_crowd_cover[i].y);
-        HuSprAttrSet(D_8010CFA8_crowd_cover[2], i, 0x1008);
-        HuSprImageSet(D_8010CFA8_crowd_cover[2], i, tbl.v[k][i]);
+        HuSprPosSet(crowdCover_StageGroups[2], i, crowdCover_ChoicePos[i].x, crowdCover_ChoicePos[i].y);
+        HuSprAttrSet(crowdCover_StageGroups[2], i, 0x1008);
+        HuSprImageSet(crowdCover_StageGroups[2], i, orders.v[order][i]);
     }
-    D_8010CF88_crowd_cover[1] = func_801091FC_crowd_cover(file.v[D_8010D860_crowd_cover] | 0x590000);
-    D_8010CFA8_crowd_cover[1] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[1], 1);
-    HuSprPosSet(D_8010CFA8_crowd_cover[1], 0, 160, 110);
-    D_8010D862_crowd_cover = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 3.0);
-    HuSprImageSet(D_8010CFA8_crowd_cover[1], 0, tbl.v[k][D_8010D862_crowd_cover]);
-    HuSprAttrSet(D_8010CFA8_crowd_cover[1], 0, 0x405808);
-    D_8010CF88_crowd_cover[4] = func_801091FC_crowd_cover(0x59000B);
-    D_8010CFA8_crowd_cover[5] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[4], 1);
-    HuSprPosSet(D_8010CFA8_crowd_cover[5], 0, 160, 110);
-    HuSprScaleSet(D_8010CFA8_crowd_cover[5], 0, 1.2f, 1.2f);
-    HuSprAttrSet(D_8010CFA8_crowd_cover[5], 0, 0x940C);
-    obj->func = func_80106580_crowd_cover;
+    crowdCover_StageSprites[1] = crowdCover_SpriteDataLoad(pictureFiles.v[crowdCover_Variant] | 0x590000);
+    crowdCover_StageGroups[1] = crowdCover_SpriteGroupMake(crowdCover_StageSprites[1], 1);
+    HuSprPosSet(crowdCover_StageGroups[1], 0, 160, 110);
+    crowdCover_Answer = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0);
+    HuSprImageSet(crowdCover_StageGroups[1], 0, orders.v[order][crowdCover_Answer]);
+    HuSprAttrSet(crowdCover_StageGroups[1], 0, 0x405808);
+    crowdCover_StageSprites[4] = crowdCover_SpriteDataLoad(0x59000B);
+    crowdCover_StageGroups[5] = crowdCover_SpriteGroupMake(crowdCover_StageSprites[4], 1);
+    HuSprPosSet(crowdCover_StageGroups[5], 0, 160, 110);
+    HuSprScaleSet(crowdCover_StageGroups[5], 0, 1.2f, 1.2f);
+    HuSprAttrSet(crowdCover_StageGroups[5], 0, 0x940C);
+    obj->func = crowdCover_Main;
 }
 
-typedef struct CrowdSetupEnt {
+typedef struct CrowdCoverPlayer {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
     /* 0x0C */ char unk0C[8];
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x14 */ f32 startAngle;
+    /* 0x18 */ f32 startAngle2;
     /* 0x1C */ f32 unk1C;
-    /* 0x20 */ s16 unk20;
+    /* 0x20 */ s16 resultStep;
     /* 0x22 */ char unk22[2];
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ u8 unk28;
-    /* 0x29 */ u8 unk29;
-    /* 0x2A */ u8 unk2A;
-    /* 0x2B */ u8 unk2B;
-    /* 0x2C */ u8 unk2C;
-    /* 0x2D */ u8 unk2D;
-    /* 0x2E */ u8 unk2E;
-    /* 0x2F */ u8 unk2F;
-    /* 0x30 */ u8 unk30;
-    /* 0x31 */ u8 unk31;
-    /* 0x32 */ s16 unk32;
-    /* 0x34 */ s16 unk34;
-    /* 0x36 */ s16 unk36;
-} CrowdSetupEnt;
+    /* 0x24 */ s32 winVoice;
+    /* 0x28 */ u8 playerNo;
+    /* 0x29 */ u8 chr;
+    /* 0x2A */ u8 side;
+    /* 0x2B */ u8 level;
+    /* 0x2C */ u8 won;
+    /* 0x2D */ u8 isCom;
+    /* 0x2E */ u8 comState;
+    /* 0x2F */ u8 winAnim;
+    /* 0x30 */ u8 loseAnim;
+    /* 0x31 */ u8 faceAnim;
+    /* 0x32 */ s16 choice;
+    /* 0x34 */ s16 comWait;
+    /* 0x36 */ s16 comButton;
+} CrowdCoverPlayer;
 
-typedef struct CrowdSetupWork {
+typedef struct CrowdCoverPlayerObj {
     /* 0x000 */ char unk000[0x3C];
-    /* 0x03C */ f32 unk3C;
+    /* 0x03C */ f32 angle;
     /* 0x040 */ char unk040[0x118];
-    /* 0x158 */ CrowdSetupEnt *unk158;
-} CrowdSetupWork;
+    /* 0x158 */ CrowdCoverPlayer *player;
+} CrowdCoverPlayerObj;
 
-typedef struct CrowdSnd3 {
+typedef struct CrowdCoverShortTable {
     s16 v[3];
-} CrowdSnd3;
+} CrowdCoverShortTable;
 
-#define CROWD_ENT(n) (((CrowdSetupWork *)D_800EC598_minigame[n]->data)->unk158)
+#define CROWD_PLAYER(n) (((CrowdCoverPlayerObj *)D_800EC598_minigame[n]->data)->player)
 
-extern s16 D_8010CF80_crowd_cover;
-extern s16 D_8010CF82_crowd_cover;
-extern s32 D_8010C6D0_crowd_cover;
-extern s32 D_8010C6D4_crowd_cover;
-extern s32 D_8010C6D8_crowd_cover;
+extern s16 crowdCover_PictureAlpha;
+extern s16 crowdCover_MusicWait;
+extern s32 crowdCover_ResultWait;
+extern s32 crowdCover_Winner;
+extern s32 crowdCover_WrongChoice;
 extern u16 D_800D530C_main;
-void func_8010BB4C_crowd_cover();
+void crowdCover_BillboardDraw();
 extern s8 HmfPauseF;
-void func_8010C61C_crowd_cover(void);
+void crowdCover_BillboardKillAll(void);
 
-void func_80106580_crowd_cover(omObjData *obj) {
-    CrowdSnd3 snd = { { 1208, 1209, 1210 } };
+// Run the game: start, wait for an answer, show who was right.
+void crowdCover_Main(omObjData *obj) {
+    CrowdCoverShortTable voices = { { 1208, 1209, 1210 } };
 
     if (HmfPauseF != 0) {
-        HuSprAttrSet(D_8010CFA8_crowd_cover[1], 0, 0x8000);
+        HuSprAttrSet(crowdCover_StageGroups[1], 0, 0x8000);
         return;
     }
-    HuSprAttrReset(D_8010CFA8_crowd_cover[1], 0, 0x8000);
-    switch (D_8010CFD8_crowd_cover) {
-        case 0:
-            Hu3DHookFuncCreate(0xC0, func_8010BB4C_crowd_cover, 2);
-            D_8010CF80_crowd_cover = 0;
-            HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, 0);
+    HuSprAttrReset(crowdCover_StageGroups[1], 0, 0x8000);
+    switch (crowdCover_Step) {
+        case CROWD_STEP_INIT:
+            Hu3DHookFuncCreate(0xC0, crowdCover_BillboardDraw, 2);
+            crowdCover_PictureAlpha = 0;
+            HuSprAlphaSet(crowdCover_StageGroups[1], 0, 0);
             GMesCreate(6);
-            D_8010C6C0_crowd_cover = 900;
-            D_8010CFD8_crowd_cover++;
-            HuAudFXPlay(snd.v[D_8010D860_crowd_cover]);
-            D_8010CF82_crowd_cover = 45;
-        case 1:
-            if (--D_8010CF82_crowd_cover == 0) {
+            crowdCover_TimeLeft = 900;
+            crowdCover_Step++;
+            HuAudFXPlay(voices.v[crowdCover_Variant]);
+            crowdCover_MusicWait = 45;
+        case CROWD_STEP_START:
+            if (--crowdCover_MusicWait == 0) {
                 HuAudSeqPlay(0x31);
             }
             if (GMesStatGet() == 0) {
-                D_8010CFD8_crowd_cover++;
-                GMesCreate(0x1A, (D_8010C6C0_crowd_cover + 29) / 30, 160, 32);
+                crowdCover_Step++;
+                GMesCreate(0x1A, (crowdCover_TimeLeft + 29) / 30, 160, 32);
                 HuAudFXPlay(0xE);
             }
             break;
-        case 2:
-            if (D_8010CF80_crowd_cover < 0x100) {
-                D_8010CF80_crowd_cover += 8;
-                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, D_8010CF80_crowd_cover);
+        case CROWD_STEP_PLAY:
+            if (crowdCover_PictureAlpha < 0x100) {
+                crowdCover_PictureAlpha += 8;
+                HuSprAlphaSet(crowdCover_StageGroups[1], 0, crowdCover_PictureAlpha);
             } else {
-                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, 0x100);
+                HuSprAlphaSet(crowdCover_StageGroups[1], 0, 0x100);
             }
-            D_8010C6C0_crowd_cover--;
-            GMesTimerValueSet((D_8010C6C0_crowd_cover + 29) / 30);
-            if (D_8010C6C0_crowd_cover == 0) {
-                D_8010CFD8_crowd_cover = 3;
+            crowdCover_TimeLeft--;
+            GMesTimerValueSet((crowdCover_TimeLeft + 29) / 30);
+            if (crowdCover_TimeLeft == 0) {
+                crowdCover_Step = CROWD_STEP_ANSWERED;
             }
-            if (CROWD_ENT(0)->unk32 | CROWD_ENT(1)->unk32) {
-                D_8010CFD8_crowd_cover = 3;
-                if (CROWD_ENT(0)->unk32 != 0 && CROWD_ENT(1)->unk32 != 0) {
-                    CROWD_ENT(func_80108F1C_crowd_cover() & 1)->unk32 = 0;
+            if (CROWD_PLAYER(0)->choice | CROWD_PLAYER(1)->choice) {
+                crowdCover_Step = CROWD_STEP_ANSWERED;
+                if (CROWD_PLAYER(0)->choice != 0 && CROWD_PLAYER(1)->choice != 0) {
+                    CROWD_PLAYER(crowdCover_RandomGet() & 1)->choice = 0;
                 }
             }
             break;
-        case 3:
-            if (CROWD_ENT(0)->unk32 != 0) {
-                if (CROWD_ENT(0)->unk32 == D_8010D862_crowd_cover + 1) {
-                    D_8010C6D4_crowd_cover = 0;
-                    CROWD_ENT(0)->unk2C = 1;
-                    CROWD_ENT(1)->unk2C = 0;
+        case CROWD_STEP_ANSWERED:
+            if (CROWD_PLAYER(0)->choice != 0) {
+                if (CROWD_PLAYER(0)->choice == crowdCover_Answer + 1) {
+                    crowdCover_Winner = 0;
+                    CROWD_PLAYER(0)->won = 1;
+                    CROWD_PLAYER(1)->won = 0;
                 } else {
-                    D_8010C6D4_crowd_cover = 1;
-                    D_8010C6D8_crowd_cover = CROWD_ENT(0)->unk32;
-                    CROWD_ENT(0)->unk2C = 0;
-                    CROWD_ENT(1)->unk2C = 1;
+                    crowdCover_Winner = 1;
+                    crowdCover_WrongChoice = CROWD_PLAYER(0)->choice;
+                    CROWD_PLAYER(0)->won = 0;
+                    CROWD_PLAYER(1)->won = 1;
                 }
-                D_8010C6D0_crowd_cover = 36;
-            } else if (CROWD_ENT(1)->unk32 != 0) {
-                if (CROWD_ENT(1)->unk32 == D_8010D862_crowd_cover + 1) {
-                    D_8010C6D4_crowd_cover = 1;
-                    CROWD_ENT(0)->unk2C = 0;
-                    CROWD_ENT(1)->unk2C = 1;
+                crowdCover_ResultWait = 36;
+            } else if (CROWD_PLAYER(1)->choice != 0) {
+                if (CROWD_PLAYER(1)->choice == crowdCover_Answer + 1) {
+                    crowdCover_Winner = 1;
+                    CROWD_PLAYER(0)->won = 0;
+                    CROWD_PLAYER(1)->won = 1;
                 } else {
-                    D_8010C6D4_crowd_cover = 0;
-                    D_8010C6D8_crowd_cover = CROWD_ENT(1)->unk32;
-                    CROWD_ENT(0)->unk2C = 1;
-                    CROWD_ENT(1)->unk2C = 0;
+                    crowdCover_Winner = 0;
+                    crowdCover_WrongChoice = CROWD_PLAYER(1)->choice;
+                    CROWD_PLAYER(0)->won = 1;
+                    CROWD_PLAYER(1)->won = 0;
                 }
             } else {
-                D_8010C6D4_crowd_cover = -1;
+                crowdCover_Winner = -1;
             }
-            D_8010C6D0_crowd_cover = 15;
+            crowdCover_ResultWait = 15;
             GMesTimerEnd();
             GMesCreate(0x11);
             HuAudSeqFadeOut(120);
-            D_8010CFD8_crowd_cover++;
+            crowdCover_Step++;
             break;
-        case 4:
-            if (D_8010CF80_crowd_cover < 0x100) {
-                D_8010CF80_crowd_cover += 8;
-                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, D_8010CF80_crowd_cover);
+        case CROWD_STEP_REVEAL:
+            if (crowdCover_PictureAlpha < 0x100) {
+                crowdCover_PictureAlpha += 8;
+                HuSprAlphaSet(crowdCover_StageGroups[1], 0, crowdCover_PictureAlpha);
             } else {
-                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, 0x100);
+                HuSprAlphaSet(crowdCover_StageGroups[1], 0, 0x100);
             }
-            D_8010C6C0_crowd_cover -= 10;
-            if (D_8010C6C0_crowd_cover <= 0) {
-                D_8010C6C0_crowd_cover = 0;
+            crowdCover_TimeLeft -= 10;
+            if (crowdCover_TimeLeft <= 0) {
+                crowdCover_TimeLeft = 0;
                 if (GMesStatGet() == 0) {
-                    if (D_8010C6D0_crowd_cover == 15) {
-                        HuSprAttrReset(D_8010CFA8_crowd_cover[5], 0, 0x8000);
-                        if (D_8010C6D8_crowd_cover == 0) {
-                            HuAudFXPlay((D_8010C6D4_crowd_cover == -1) ? 0x4B6 : 0x4B5);
-                            HuSprPosSet(D_8010CFA8_crowd_cover[5], 0, D_8010C6C4_crowd_cover[D_8010D862_crowd_cover].x, D_8010C6C4_crowd_cover[D_8010D862_crowd_cover].y);
+                    if (crowdCover_ResultWait == 15) {
+                        HuSprAttrReset(crowdCover_StageGroups[5], 0, 0x8000);
+                        if (crowdCover_WrongChoice == 0) {
+                            HuAudFXPlay((crowdCover_Winner == -1) ? 0x4B6 : 0x4B5);
+                            HuSprPosSet(crowdCover_StageGroups[5], 0, crowdCover_ChoicePos[crowdCover_Answer].x, crowdCover_ChoicePos[crowdCover_Answer].y);
                         } else {
                             HuAudFXPlay(0x4B6);
-                            HuSprImageSet(D_8010CFA8_crowd_cover[5], 0, 1);
-                            HuSprPosSet(D_8010CFA8_crowd_cover[5], 0, D_8010C6C4_crowd_cover[D_8010C6D8_crowd_cover - 1].x, D_8010C6C4_crowd_cover[D_8010C6D8_crowd_cover - 1].y);
+                            HuSprImageSet(crowdCover_StageGroups[5], 0, 1);
+                            HuSprPosSet(crowdCover_StageGroups[5], 0, crowdCover_ChoicePos[crowdCover_WrongChoice - 1].x, crowdCover_ChoicePos[crowdCover_WrongChoice - 1].y);
                         }
                     }
-                    if (--D_8010C6D0_crowd_cover == 0) {
-                        if (D_8010C6D4_crowd_cover == -1) {
+                    if (--crowdCover_ResultWait == 0) {
+                        if (crowdCover_Winner == -1) {
                             GMesCreate(0x20);
                             HuAudSeqPlay(0x6C);
                         } else {
-                            GMesCreate(0x16, CROWD_ENT(D_8010C6D4_crowd_cover)->unk29);
+                            GMesCreate(0x16, CROWD_PLAYER(crowdCover_Winner)->chr);
                             HuAudSeqPlay(0x67);
                         }
-                        D_8010C6D0_crowd_cover = 15;
-                        D_8010CFD8_crowd_cover++;
+                        crowdCover_ResultWait = 15;
+                        crowdCover_Step++;
                     }
                 }
             }
             break;
-        case 5:
+        case CROWD_STEP_RESULT_WAIT:
             if (GMesStatGet() == 0) {
-                if (--D_8010C6D0_crowd_cover == 0) {
-                    D_8010CFD8_crowd_cover++;
+                if (--crowdCover_ResultWait == 0) {
+                    crowdCover_Step++;
                 }
             }
             break;
-        case 6:
-            if (D_8010C6D0_crowd_cover != 0) {
-                if (--D_8010C6D0_crowd_cover == 0) {
-                    D_8010CFD8_crowd_cover++;
+        case CROWD_STEP_FADE:
+            if (crowdCover_ResultWait != 0) {
+                if (--crowdCover_ResultWait == 0) {
+                    crowdCover_Step++;
                 }
             } else {
-                D_8010C6D0_crowd_cover = 16;
-                WipeCreateOut(0, D_8010C6D0_crowd_cover);
-                HuAudSeqFadeOut(D_8010C6D0_crowd_cover);
-                HuAudFXFadeOutAll(D_8010C6D0_crowd_cover);
+                crowdCover_ResultWait = 16;
+                WipeCreateOut(0, crowdCover_ResultWait);
+                HuAudSeqFadeOut(crowdCover_ResultWait);
+                HuAudFXFadeOutAll(crowdCover_ResultWait);
             }
             break;
-        case 7:
+        case CROWD_STEP_EXIT:
             HuAudSeqStop();
             omOvlReturnEx(1);
-            func_8010C61C_crowd_cover();
+            crowdCover_BillboardKillAll();
             break;
     }
     if (D_800D530C_main == 1 && WipeStatGet() == 0) {
-        D_8010C6D0_crowd_cover = 0;
-        D_8010CFD8_crowd_cover = 6;
+        crowdCover_ResultWait = 0;
+        crowdCover_Step = CROWD_STEP_FADE;
     }
 }
 
-void func_80106CB8_crowd_cover(void) {
+// Create the two players.
+void crowdCover_PlayersCreate(void) {
     s32 i;
 
     MgPhysicsInit();
     D_800EC280_minigame = 0;
     for (i = 0; i < 2; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, func_80106D4C_crowd_cover);
+        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, crowdCover_PlayerInit);
     }
 }
 
-typedef struct CrowdIdx8 {
+typedef struct CrowdCoverByteTable {
     u8 v[8];
-} CrowdIdx8;
+} CrowdCoverByteTable;
 
-typedef struct CrowdMot3 {
+typedef struct CrowdCoverMotionTable {
     s32 v[3][8];
-} CrowdMot3;
+} CrowdCoverMotionTable;
 
-typedef struct CrowdMdl3 {
+typedef struct CrowdCoverModelTable {
     s16 v[3];
-} CrowdMdl3;
+} CrowdCoverModelTable;
 
 extern s32 D_800A178C_main[][6];
-extern u8 D_8010C6E4_crowd_cover;
-extern s16 D_8010C6EC_crowd_cover[][3];
-extern f32 D_8010C704_crowd_cover[];
-void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr);
-void func_80107554_crowd_cover(omObjData *);
+extern u8 crowdCover_SideNo;
+extern s16 crowdCover_PlayerPos[][3];
+extern f32 crowdCover_PlayerAngle[];
+void crowdCover_PlayerWorkInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr);
+void crowdCover_PlayerMain(omObjData *);
 void Hu3DModelHookSet(s16, s16, char *);
 
-void func_80106D4C_crowd_cover(omObjData *obj) {
-    CrowdIdx8 idx = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
-    CrowdMot3 mot = {
+// Load a player's character and answer signs.
+void crowdCover_PlayerInit(omObjData *obj) {
+    CrowdCoverByteTable materials = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
+    CrowdCoverMotionTable motionFiles = {
         {
             { 165, 165, 165, 165, 165, 165, 165, 28 },
             { 166, 166, 166, 166, 166, 166, 166, 29 },
             { 164, 164, 164, 164, 164, 164, 164, 27 },
         },
     };
-    CrowdMdl3 mdl = { { 14, 13, 12 } };
-    CrowdSetupWork *data;
+    CrowdCoverModelTable signFiles = { { 14, 13, 12 } };
+    CrowdCoverPlayerObj *data;
     s32 pad[4];
-    CrowdSetupEnt *e;
+    CrowdCoverPlayer *info;
     s32 i;
     u8 player;
     s8 chr;
-    u32 m0;
-    u32 m2;
+    u32 chrDir;
+    u32 modelFile;
     s32 k;
     s32 j;
 
     for (i = 0; i < 4; i++) {
-        if (D_8010C6E4_crowd_cover == GwPlayer[i].group) {
+        if (crowdCover_SideNo == GwPlayer[i].group) {
             break;
         }
     }
     player = i;
     chr = GwPlayer[player].chr;
-    m0 = D_800A178C_main[chr][0];
-    m2 = D_800A178C_main[chr][2];
+    chrDir = D_800A178C_main[chr][0];
+    modelFile = D_800A178C_main[chr][2];
     MgShadowTypeSet(1);
-    func_80107298_crowd_cover(obj, m0, m2, player, 0x2C9);
+    crowdCover_PlayerWorkInit(obj, chrDir, modelFile, player, 0x2C9);
     data = obj->data;
-    obj->trans.x = D_8010C6EC_crowd_cover[D_8010C6E4_crowd_cover][0];
-    obj->trans.y = D_8010C6EC_crowd_cover[D_8010C6E4_crowd_cover][1];
-    obj->trans.z = D_8010C6EC_crowd_cover[D_8010C6E4_crowd_cover][2];
-    data->unk3C = D_8010C704_crowd_cover[D_8010C6E4_crowd_cover];
+    obj->trans.x = crowdCover_PlayerPos[crowdCover_SideNo][0];
+    obj->trans.y = crowdCover_PlayerPos[crowdCover_SideNo][1];
+    obj->trans.z = crowdCover_PlayerPos[crowdCover_SideNo][2];
+    data->angle = crowdCover_PlayerAngle[crowdCover_SideNo];
     obj->rot.y = obj->rot.x = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.65f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -596,42 +608,42 @@ void func_80106D4C_crowd_cover(omObjData *obj) {
     Hu3DModelRotSet(obj->model[1], -50.0f, obj->rot.y, obj->rot.z);
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    e = data->unk158;
-    e->unk28 = i;
-    e->unk29 = chr;
-    e->unk2A = D_8010C6E4_crowd_cover;
-    e->unk18 = e->unk14 = data->unk3C;
-    e->unk2D = GwPlayer[player].stat & 1;
-    e->unk2E = 0;
-    e->unk2B = GwPlayer[player].cpu_difficulty;
-    e->unk24 = m0 | 0x2F;
-    e->unk2C = 0;
-    e->unk1C = 11.0f;
-    e->x = obj->trans.x;
-    e->y = obj->trans.y;
-    e->z = obj->trans.z;
-    e->unk20 = 0;
-    e->unk31 = HuCharTexAnimLoad(obj->model[0], 2, idx.v[chr], m0 | mot.v[2][chr]);
-    e->unk2F = HuSprAnimDataLoad(m0 | mot.v[0][chr]);
-    e->unk30 = HuSprAnimDataLoad(m0 | mot.v[1][chr]);
+    info = data->player;
+    info->playerNo = i;
+    info->chr = chr;
+    info->side = crowdCover_SideNo;
+    info->startAngle2 = info->startAngle = data->angle;
+    info->isCom = GwPlayer[player].stat & 1;
+    info->comState = 0;
+    info->level = GwPlayer[player].cpu_difficulty;
+    info->winVoice = chrDir | 0x2F;
+    info->won = 0;
+    info->unk1C = 11.0f;
+    info->x = obj->trans.x;
+    info->y = obj->trans.y;
+    info->z = obj->trans.z;
+    info->resultStep = 0;
+    info->faceAnim = HuCharTexAnimLoad(obj->model[0], 2, materials.v[chr], chrDir | motionFiles.v[2][chr]);
+    info->winAnim = HuSprAnimDataLoad(chrDir | motionFiles.v[0][chr]);
+    info->loseAnim = HuSprAnimDataLoad(chrDir | motionFiles.v[1][chr]);
     Hu3DModelDynamicFree(obj->model[0]);
     k = 0x2BD;
     for (i = 0; i < 3; i++) {
         j = i + 2;
-        obj->model[j] = ModelRead3(mdl.v[i] | 0x590000, (u16)k);
+        obj->model[j] = ModelRead3(signFiles.v[i] | 0x590000, (u16)k);
         Hu3DModelHookSet(obj->model[j], obj->model[0], "item_hook");
         Hu3DModelAttrChange(obj->model[j], 0x4000, 0x4000);
     }
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     obj->model[9] = ModelRead(7, 0x2DD);
-    obj->func = func_80107554_crowd_cover;
+    obj->func = crowdCover_PlayerMain;
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
     MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0x66), 1, 0);
     MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x67), 1, 0x3C);
     MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 2, 0x78);
     MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 2, 0x78);
     MgPlayerMotionSet(obj, 0x26);
-    D_8010C6E4_crowd_cover++;
+    crowdCover_SideNo++;
 }
 
 typedef struct CrowdCoverInitMot {
@@ -642,21 +654,21 @@ typedef struct CrowdCoverInitMot {
 
 typedef struct CrowdCoverInitWork {
     /* 0x000 */ char unk000[0x3C];
-    /* 0x03C */ f32 unk3C;
+    /* 0x03C */ f32 angle;
     /* 0x040 */ char unk040[0xC];
     /* 0x04C */ f32 unk4C;
     /* 0x050 */ char unk050[2];
     /* 0x052 */ u8 unk52;
     /* 0x053 */ char unk053[4];
-    /* 0x057 */ u8 unk57;
+    /* 0x057 */ u8 pad;
     /* 0x058 */ char unk058[1];
-    /* 0x059 */ u8 unk59;
+    /* 0x059 */ u8 playerNo;
     /* 0x05A */ char unk05A[0x42];
     /* 0x09C */ f32 unk9C;
     /* 0x0A0 */ f32 unkA0;
     /* 0x0A4 */ f32 unkA4;
     /* 0x0A8 */ char unk0A8[4];
-    /* 0x0AC */ f32 unkAC;
+    /* 0x0AC */ f32 scale;
     /* 0x0B0 */ char unk0B0[4];
     /* 0x0B4 */ f32 unkB4;
     /* 0x0B8 */ char unk0B8[0x14];
@@ -665,7 +677,7 @@ typedef struct CrowdCoverInitWork {
     /* 0x0D2 */ char unk0D2[0x16];
     /* 0x0E8 */ CrowdCoverInitMot *unkE8;
     /* 0x0EC */ char unk0EC[0x6C];
-    /* 0x158 */ void *unk158;
+    /* 0x158 */ void *player;
 } CrowdCoverInitWork; // size 0x15C
 
 void MgPlayerFallSpeedSet(omObjData *, f32);
@@ -674,7 +686,8 @@ void MgPlayerHeightSet(omObjData *, f32);
 void MgPlayerPunchReachSet(omObjData *, f32);
 void MgModelVtxBufCopy(s16);
 
-void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr) {
+// Allocate and fill a player's work area.
+void crowdCover_PlayerWorkInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr) {
     CrowdCoverInitWork *work;
     s32 i;
 
@@ -686,8 +699,8 @@ void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pl
     work = obj->data;
     work->unkE8 = HuMemAllocTag(obj->mtncnt * sizeof(CrowdCoverInitMot), 0x7918);
     memset(work->unkE8, 0, obj->mtncnt * sizeof(CrowdCoverInitMot));
-    work->unk158 = HuMemAllocTag(0x54, 0x7918);
-    memset(work->unk158, 0, 0x54);
+    work->player = HuMemAllocTag(0x54, 0x7918);
+    memset(work->player, 0, 0x54);
     obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
     obj->model[1] = ModelRead2(9, attr);
     MgModelVtxBufCopy(obj->model[1]);
@@ -697,39 +710,39 @@ void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pl
     for (i = 0; i < obj->mtncnt; i++) {
         work->unkE8[i].unk0 = work->unkE8[i].unk2 = 0;
     }
-    work->unk57 = GwPlayer[player].pad;
+    work->pad = GwPlayer[player].pad;
     work->unk52 = 0;
     work->unkB4 = 1.0f;
     work->unkD0 = 0xFFFF;
     work->unk4C = 0.5f;
     work->unkCC = 1.0f;
     work->unkA0 = work->unk9C = work->unkA4 = 0.0f;
-    work->unk59 = player;
-    work->unk3C = atan2df(-obj->trans.x, -obj->trans.z);
+    work->playerNo = player;
+    work->angle = atan2df(-obj->trans.x, -obj->trans.z);
     MgPlayerRadiusSet(obj, 60.0f);
     MgPlayerHeightSet(obj, 150.0f);
     MgPlayerPunchReachSet(obj, 20.0f);
     MgPlayerFallSpeedSet(obj, 1000.0f);
     switch (dataNum >> 16) {
         case 6:
-            work->unkAC = 0.8f;
+            work->scale = 0.8f;
             break;
         case 5:
-            work->unkAC = 0.9f;
+            work->scale = 0.9f;
             break;
         case 4:
         default:
-            work->unkAC = 1.0f;
+            work->scale = 1.0f;
             break;
     }
 }
 
-typedef struct CrowdS16x4 {
+typedef struct CrowdCoverWaitTable {
     s16 v[4];
-} CrowdS16x4;
+} CrowdCoverWaitTable;
 
-u16 func_80107C5C_crowd_cover(omObjData *);
-void func_801090CC_crowd_cover(s16 model, char *name, s16 part, Vec *out);
+u16 crowdCover_ComInput(omObjData *);
+void crowdCover_HookPosGet(s16 model, char *name, s16 part, Vec *out);
 void CharVoicePlayPanPlayer(s32, s32, s32);
 void HuMtxRotXF(f32 (*)[4], f32);
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
@@ -737,141 +750,145 @@ void MgPlayerStateGet(omObjData *);
 void MgPlayerMotionUpdate(omObjData *);
 void MgPlayerMotionSet(omObjData *, s32);
 
-void func_80107554_crowd_cover(omObjData *obj) {
-    CrowdIdx8 idx = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
-    CrowdS16x4 wait = { { 450, 240, 150, 90 } };
-    CrowdS16x4 unused = { { 180, 150, 90, 60 } };
-    CrowdSnd3 ans = { { -32768, 16384, 8192 } };
+// Read the answer, hold up its sign and react to the result.
+void crowdCover_PlayerMain(omObjData *obj) {
+    CrowdCoverByteTable materials = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
+    CrowdCoverWaitTable comWaits = { { 450, 240, 150, 90 } };
+    CrowdCoverWaitTable unused = { { 180, 150, 90, 60 } };
+    CrowdCoverShortTable comButtons = { { -32768, 16384, 8192 } };
     s32 pad[3];
     Vec pos;
     CrowdCoverInitWork *work;
-    CrowdSetupEnt *e;
+    CrowdCoverPlayer *e;
     f32(*mtx)[4];
     f32 rot;
     s8 port;
     u16 btn;
-    s32 mdl;
+    s32 puff;
 
     work = obj->data;
-    e = work->unk158;
-    port = work->unk57;
-    rot = work->unk3C;
+    e = work->player;
+    port = work->pad;
+    rot = work->angle;
     MgPlayerStateGet(obj);
-    switch (D_8010CFD8_crowd_cover) {
-        case 0:
-            if (e->unk2D != 0) {
-                e->unk34 = wait.v[e->unk2B] + (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * wait.v[e->unk2B]);
-                if ((s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 100.0) < (e->unk2B + 1) * 20) {
-                    e->unk36 = ans.v[D_8010D862_crowd_cover];
+    switch (crowdCover_Step) {
+        case CROWD_STEP_INIT:
+            if (e->isCom != 0) {
+                e->comWait = comWaits.v[e->level] + (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * comWaits.v[e->level]);
+                if ((s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 100.0) < (e->level + 1) * 20) {
+                    // meant to be right, but A is the right-hand answer, so this is wrong for the left and right ones
+                    e->comButton = comButtons.v[crowdCover_Answer];
                 } else {
-                    e->unk36 = ans.v[(s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 3.0)];
+                    e->comButton = comButtons.v[(s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0)];
                 }
             }
             break;
-        case 2:
-            if (e->unk2D == 0) {
+        case CROWD_STEP_PLAY:
+            if (e->isCom == 0) {
                 btn = D_800D5558_main[port];
             } else {
-                btn = func_80107C5C_crowd_cover(obj);
+                btn = crowdCover_ComInput(obj);
             }
             if (btn & 0xE000) {
                 if (btn & 0x8000) {
-                    e->unk32 = 3;
+                    e->choice = 3;
                 } else if (btn & 0x4000) {
-                    e->unk32 = 2;
+                    e->choice = 2;
                 } else if (btn & 0x2000) {
-                    e->unk32 = 1;
+                    e->choice = 1;
                 }
             }
             break;
-        case 3:
-            if (e->unk32 != 0) {
+        case CROWD_STEP_ANSWERED:
+            if (e->choice != 0) {
                 HuAudFXPlay(0x4B4);
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
-                Hu3DModelAttrChange(obj->model[e->unk32 + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[e->choice + 1], 4, 0);
             } else {
                 MgPlayerMotionSet(obj, 0);
-                mdl = obj->model[9];
-                func_801090CC_crowd_cover(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
-                Hu3DModelAttrChange(mdl, 4, 0);
-                Hu3DModelPosSet(mdl, pos.x, pos.y, pos.z + 10.0);
-                Hu3DModelScaleSet(mdl, 0.4f, 0.4f, 0.4f);
-                Hu3DMotionTimeSet(mdl, 0.0f);
-                Hu3DMotionSpeedSet(mdl, 2.0f);
-                Hu3DMotionAttrChange(mdl, 1, 0);
+                puff = obj->model[9];
+                crowdCover_HookPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
+                Hu3DModelAttrChange(puff, 4, 0);
+                Hu3DModelPosSet(puff, pos.x, pos.y, pos.z + 10.0);
+                Hu3DModelScaleSet(puff, 0.4f, 0.4f, 0.4f);
+                Hu3DMotionTimeSet(puff, 0.0f);
+                Hu3DMotionSpeedSet(puff, 2.0f);
+                Hu3DMotionAttrChange(puff, 1, 0);
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
             }
-        case 4:
+        case CROWD_STEP_REVEAL:
             if (rot > 0.0) {
                 rot -= 30.0;
-            } else if (e->unk32 != 0) {
+            } else if (e->choice != 0) {
                 rot = 0.0f;
                 MgPlayerMotionSet(obj, 0x27);
                 if (HmfModelData[obj->model[0]].unk40 == D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0) {
-                    omVibrate((s8)work->unk59, 2, 3, 10);
+                    omVibrate((s8)work->playerNo, 2, 3, 10);
                 }
             }
             break;
-        case 5:
-            if (e->unk20 == 0) {
-                if (e->unk32 != 0) {
-                    mdl = obj->model[9];
-                    func_801090CC_crowd_cover(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
-                    Hu3DModelAttrChange(mdl, 4, 0);
-                    Hu3DModelPosSet(mdl, pos.x, pos.y, pos.z + 10.0);
-                    Hu3DModelScaleSet(mdl, 0.4f, 0.4f, 0.4f);
-                    Hu3DMotionTimeSet(mdl, 0.0f);
-                    Hu3DMotionSpeedSet(mdl, 2.0f);
-                    Hu3DMotionAttrChange(mdl, 1, 0);
-                    Hu3DModelAttrChange(obj->model[e->unk32 + 1], 4, 4);
+        case CROWD_STEP_RESULT_WAIT:
+            if (e->resultStep == 0) {
+                if (e->choice != 0) {
+                    puff = obj->model[9];
+                    crowdCover_HookPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
+                    Hu3DModelAttrChange(puff, 4, 0);
+                    Hu3DModelPosSet(puff, pos.x, pos.y, pos.z + 10.0);
+                    Hu3DModelScaleSet(puff, 0.4f, 0.4f, 0.4f);
+                    Hu3DMotionTimeSet(puff, 0.0f);
+                    Hu3DMotionSpeedSet(puff, 2.0f);
+                    Hu3DMotionAttrChange(puff, 1, 0);
+                    Hu3DModelAttrChange(obj->model[e->choice + 1], 4, 4);
                 }
-                if (e->unk2C != 0) {
-                    GwPlayer[(s8)work->unk59].bonusCoin += 10;
-                    HuCharTexAnimStart(obj->model[0], 2, idx.v[e->unk29], e->unk2F);
+                if (e->won != 0) {
+                    GwPlayer[(s8)work->playerNo].bonusCoin += 10;
+                    HuCharTexAnimStart(obj->model[0], 2, materials.v[e->chr], e->winAnim);
                     MgPlayerMotionSet(obj, 0xD);
-                    CharVoicePlayPanPlayer(e->unk24, -1, e->unk2A);
+                    CharVoicePlayPanPlayer(e->winVoice, -1, e->side);
                 } else {
-                    HuCharTexAnimStart(obj->model[0], 2, idx.v[e->unk29], e->unk30);
+                    HuCharTexAnimStart(obj->model[0], 2, materials.v[e->chr], e->loseAnim);
                     MgPlayerMotionSet(obj, 0xE);
                 }
-                e->unk20++;
+                e->resultStep++;
             }
             break;
-        case 6:
+        case CROWD_STEP_FADE:
             if (work != NULL) {
                 HuMemFree(work->unkE8);
-                HuMemFree(work->unk158);
+                HuMemFree(work->player);
                 HuMemFree(work);
                 obj->data = NULL;
                 obj->func = NULL;
             }
             return;
-        case 7:
+        case CROWD_STEP_EXIT:
             return;
     }
     mtx = HmfModelData[obj->model[0]].mtx;
     guMtxIdentF(mtx);
     HuMtxRotXF(mtx, -50.0f);
     Hu3DMtxRotApply(mtx, 0.0f, rot, 0.0f);
-    work->unk3C = rot;
+    work->angle = rot;
     MgPlayerMotionUpdate(obj);
 }
 
-u16 func_80107C5C_crowd_cover(omObjData *obj) {
-    CrowdSetupEnt *e;
+// Return the computer's button once its wait is over.
+u16 crowdCover_ComInput(omObjData *obj) {
+    CrowdCoverPlayer *e;
     s16 unused[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     u16 ret = 0;
 
-    e = ((CrowdSetupWork *)obj->data)->unk158;
-    if (--e->unk34 == 0) {
-        ret = e->unk36;
+    e = ((CrowdCoverPlayerObj *)obj->data)->player;
+    if (--e->comWait == 0) {
+        ret = e->comButton;
     }
     return ret;
 }
 
-extern s16 D_8010CFB8_crowd_cover[16];
+extern s16 crowdCover_SpriteSlotUsed[16];
 
-s16 func_80107CE0_crowd_cover(s16 id, s16 x, s16 y, f32 scale) {
+// Show a sprite in a free slot of 16; not called.
+s16 crowdCover_SpriteSlotAdd(s16 id, s16 x, s16 y, f32 scale) {
     s16 grp;
     s32 i;
 
@@ -879,14 +896,14 @@ s16 func_80107CE0_crowd_cover(s16 id, s16 x, s16 y, f32 scale) {
         return -1;
     }
     for (i = 0; i < 16; i++) {
-        if (D_8010CFB8_crowd_cover[i] == 0) {
+        if (crowdCover_SpriteSlotUsed[i] == 0) {
             break;
         }
     }
     if (i >= 16) {
         return -1;
     }
-    D_8010CFB8_crowd_cover[i] = 1;
+    crowdCover_SpriteSlotUsed[i] = 1;
     HuSprResSet(grp, i, id, 0);
     HuSprAnmModeSet(grp, i, 2);
     HuSprPosSet(grp, i, x, y);
@@ -895,26 +912,28 @@ s16 func_80107CE0_crowd_cover(s16 id, s16 x, s16 y, f32 scale) {
     return i;
 }
 
-void func_80107E0C_crowd_cover(void) {
-    omAddObj(3, 11, 50, -1, func_80107E40_crowd_cover);
+// Create the crowd object.
+void crowdCover_CrowdCreate(void) {
+    omAddObj(3, 11, 50, -1, crowdCover_CrowdInit);
 }
 
-typedef struct CrowdPos30 {
+typedef struct CrowdCoverPlaceTable {
     Vec v[30];
-} CrowdPos30;
+} CrowdCoverPlaceTable;
 
-typedef struct CrowdFile3 {
+typedef struct CrowdCoverCrowdFiles {
     u16 v[3];
-} CrowdFile3;
+} CrowdCoverCrowdFiles;
 
-extern s16 D_8010D864_crowd_cover;
-void func_80108238_crowd_cover(omObjData *);
-s16 func_801091FC_crowd_cover(s32);
-s16 func_8010A12C_crowd_cover(s16 index, s32 flags);
-void func_8010ADBC_crowd_cover(s16 id, f32 x, f32 y, f32 z);
+extern s16 crowdCover_CrowdSprite;
+void crowdCover_CrowdUpdate(omObjData *);
+s16 crowdCover_SpriteDataLoad(s32);
+s16 crowdCover_BillboardCreate(s16 index, s32 flags);
+void crowdCover_BillboardCenterSet(s16 id, f32 x, f32 y, f32 z);
 
-void func_80107E40_crowd_cover(omObjData *obj) {
-    CrowdPos30 pos = {
+// Place the 30 members of the crowd in a random order.
+void crowdCover_CrowdInit(omObjData *obj) {
+    CrowdCoverPlaceTable places = {
         {
             { 180.0f, 0.0f, -80.0f },
             { 170.0f, 0.0f, -160.0f },
@@ -949,124 +968,125 @@ void func_80107E40_crowd_cover(omObjData *obj) {
         },
     };
     s16 order[30];
-    CrowdFile3 file = { { 1, 2, 3 } };
-    CrowdCoverEntity *e;
+    CrowdCoverCrowdFiles crowdFiles = { { 1, 2, 3 } };
+    CrowdCoverPerson *e;
     s32 i;
     s16 j;
     s16 tmp;
 
-    D_8010D864_crowd_cover = func_801091FC_crowd_cover(file.v[D_8010D860_crowd_cover] | 0x590000);
-    D_8010D866_crowd_cover = 30;
+    crowdCover_CrowdSprite = crowdCover_SpriteDataLoad(crowdFiles.v[crowdCover_Variant] | 0x590000);
+    crowdCover_CrowdCount = 30;
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.8f;
-    for (i = 0; i < D_8010D866_crowd_cover; i++) {
+    for (i = 0; i < crowdCover_CrowdCount; i++) {
         order[i] = i;
     }
-    for (i = D_8010D866_crowd_cover; i > 0; i--) {
-        j = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * i);
+    for (i = crowdCover_CrowdCount; i > 0; i--) {
+        j = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * i);
         tmp = order[i - 1];
         order[i - 1] = order[j];
         order[j] = tmp;
     }
-    e = D_8010CFE0_crowd_cover;
-    for (i = 0; i < D_8010D866_crowd_cover; i++, e++) {
-        e->id = func_8010A12C_crowd_cover(D_8010D864_crowd_cover, 0x401808);
-        e->model = ModelRead2(9, 0x2C9);
-        Hu3DModelColorChangeInit(e->model);
-        Hu3DModelTPLvlSet(e->model, 0xFF);
-        e->pos.x = pos.v[order[i]].x;
-        e->pos.y = pos.v[order[i]].y;
-        e->pos.z = pos.v[order[i]].z;
-        e->state = 1;
+    e = crowdCover_Crowd;
+    for (i = 0; i < crowdCover_CrowdCount; i++, e++) {
+        e->billboard = crowdCover_BillboardCreate(crowdCover_CrowdSprite, 0x401808);
+        e->shadow = ModelRead2(9, 0x2C9);
+        Hu3DModelColorChangeInit(e->shadow);
+        Hu3DModelTPLvlSet(e->shadow, 0xFF);
+        e->pos.x = places.v[order[i]].x;
+        e->pos.y = places.v[order[i]].y;
+        e->pos.z = places.v[order[i]].z;
+        e->state = CROWD_STATE_STAND;
         e->dir = 0;
-        e->timer = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 30.0) + 1;
+        e->timer = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 30.0) + 1;
         e->velX = e->velY = e->velZ = 0.0f;
-        e->unk06 = e->unk07 = 0;
-        e->unk0C = 0.0f;
-        e->unk34 = (f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 360.0;
-        e->unk38 = e->unk3C = e->unk40 = 0.0f;
-        if (D_8010D860_crowd_cover == 1) {
-            e->unk34 = (u16)ModelRead(0x10013, 0x2DD);
-        } else if (D_8010D860_crowd_cover == 2) {
-            e->unk3C = e->dir * 4;
+        e->animDir = e->animStep = 0;
+        e->animTime = 0.0f;
+        e->wobble = (f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 360.0;
+        e->leaveAngle = e->turnFrame = e->unused40 = 0.0f;
+        if (crowdCover_Variant == 1) {
+            e->wobble = (u16)ModelRead(0x10013, 0x2DD);
+        } else if (crowdCover_Variant == 2) {
+            e->turnFrame = e->dir * 4;
         }
-        func_8010ADBC_crowd_cover(e->id, 16.0f, 32.0f, 0.0f);
-        func_8010AE5C_crowd_cover(e->id, e->pos.x, e->pos.y, e->pos.z);
-        func_8010AF14_crowd_cover(e->id, 2.5f, 2.5f, 1.0f);
-        Hu3DModelScaleSet(e->model, 0.45f, 0.45f, 0.45f);
+        crowdCover_BillboardCenterSet(e->billboard, 16.0f, 32.0f, 0.0f);
+        crowdCover_BillboardPosSet(e->billboard, e->pos.x, e->pos.y, e->pos.z);
+        crowdCover_BillboardScaleSet(e->billboard, 2.5f, 2.5f, 1.0f);
+        Hu3DModelScaleSet(e->shadow, 0.45f, 0.45f, 0.45f);
     }
-    obj->func = func_80108238_crowd_cover;
+    obj->func = crowdCover_CrowdUpdate;
 }
 
-void func_80108238_crowd_cover(omObjData *obj) {
-    CrowdCoverEntity *e;
-    CrowdCoverEntity *o;
+// Move the crowd, keep it apart and send members away as time passes.
+void crowdCover_CrowdUpdate(omObjData *obj) {
+    CrowdCoverPerson *e;
+    CrowdCoverPerson *o;
     f32 angle;
     s16 mdl;
     s32 frame;
     s32 i;
     s32 j;
 
-    e = D_8010CFE0_crowd_cover;
-    for (i = 0; i < D_8010D866_crowd_cover; i++, e++) {
+    e = crowdCover_Crowd;
+    for (i = 0; i < crowdCover_CrowdCount; i++, e++) {
         e->timer--;
         switch (e->state) {
-            case 0:
-                e->timer = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 10.0) + 15;
-                e->state = 1;
+            case CROWD_STATE_DECIDE:
+                e->timer = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 10.0) + 15;
+                e->state = CROWD_STATE_STAND;
                 e->velX = e->velZ = 0.0f;
-                if (func_80108F1C_crowd_cover() & 1) {
+                if (crowdCover_RandomGet() & 1) {
                     break;
                 }
-                e->dir = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 8.0);
-                if (func_80108F1C_crowd_cover() & 1) {
+                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 8.0);
+                if (crowdCover_RandomGet() & 1) {
                     break;
                 }
-            case 2:
+            case CROWD_STATE_SET_OFF:
                 e->velX = sindf(e->dir * 45.0) * 4.0;
                 e->velZ = cosdf(e->dir * 45.0) * 4.0;
                 e->timer = 20;
-                e->state = 3;
+                e->state = CROWD_STATE_WALK;
                 break;
-            case 1:
-                e->unk06 = e->dir & 7;
+            case CROWD_STATE_STAND:
+                e->animDir = e->dir & 7;
                 if (e->timer == 0) {
-                    e->state = 0;
+                    e->state = CROWD_STATE_DECIDE;
                 }
                 break;
-            case 3:
-                e->unk0C += 0.5;
+            case CROWD_STATE_WALK:
+                e->animTime += 0.5;
                 if (e->timer == 0) {
-                    e->state = 0;
+                    e->state = CROWD_STATE_DECIDE;
                 }
                 break;
-            case 4:
-                switch (D_8010D860_crowd_cover) {
+            case CROWD_STATE_LEAVE:
+                switch (crowdCover_Variant) {
                     case 0:
                         if (e->pos.x >= 0.0) {
                             e->velX = 8.0f;
                             e->dir = 2;
                             if (e->pos.x >= 500.0) {
-                                e->state = 6;
+                                e->state = CROWD_STATE_GONE;
                             }
                         } else {
                             e->velX = -8.0f;
                             e->dir = 6;
                             if (e->pos.x <= -500.0) {
-                                e->state = 6;
+                                e->state = CROWD_STATE_GONE;
                             }
                         }
-                        e->unk0C += 1.0;
+                        e->animTime += 1.0;
                         break;
                     case 1:
                         e->dir = 8;
-                        e->unk0C += 0.5;
-                        e->unk07 = e->unk0C;
-                        func_8010AF14_crowd_cover(e->id, e->unk0C * 0.1 + 2.5, e->unk0C * 0.1 + 2.5, 1.0f);
-                        if (e->unk07 >= 8) {
-                            func_8010AFB4_crowd_cover(e->id, 0x8000);
-                            Hu3DModelAttrChange(e->model, 4, 4);
-                            mdl = e->unk34;
+                        e->animTime += 0.5;
+                        e->animStep = e->animTime;
+                        crowdCover_BillboardScaleSet(e->billboard, e->animTime * 0.1 + 2.5, e->animTime * 0.1 + 2.5, 1.0f);
+                        if (e->animStep >= 8) {
+                            crowdCover_BillboardAttrSet(e->billboard, 0x8000);
+                            Hu3DModelAttrChange(e->shadow, 4, 4);
+                            mdl = e->wobble;
                             HuAudFXPlay(0x4B7);
                             Hu3DModelAttrChange(mdl, 4, 0);
                             Hu3DModelPosSet(mdl, e->pos.x, e->pos.y + 40.0, e->pos.z);
@@ -1074,61 +1094,61 @@ void func_80108238_crowd_cover(omObjData *obj) {
                             Hu3DMotionTimeSet(mdl, 0.0f);
                             Hu3DMotionSpeedSet(mdl, 1.5f);
                             Hu3DMotionAttrChange(mdl, 1, 0);
-                            e->state = 5;
+                            e->state = CROWD_STATE_BURST;
                         }
                         break;
                     case 2:
                         e->dir = 0;
                         e->pos.y += 8.0;
-                        e->unk34 = 0.0f;
-                        e->unk38 += 20.0;
-                        if (e->unk38 >= 360.0) {
-                            e->unk38 -= 360.0;
+                        e->wobble = 0.0f;
+                        e->leaveAngle += 20.0;
+                        if (e->leaveAngle >= 360.0) {
+                            e->leaveAngle -= 360.0;
                         }
-                        e->unk1C = sindf(e->unk38) * 6.0;
+                        e->swayX = sindf(e->leaveAngle) * 6.0;
                         e->timer -= 9;
-                        func_8010B1DC_crowd_cover(e->id, 0, 0, 0, e->timer);
-                        Hu3DModelTPLvlSet(e->model, e->timer);
+                        crowdCover_BillboardColorSet(e->billboard, 0, 0, 0, e->timer);
+                        Hu3DModelTPLvlSet(e->shadow, e->timer);
                         if (e->timer == 0) {
-                            e->state = 6;
+                            e->state = CROWD_STATE_GONE;
                         }
                         break;
                 }
                 break;
-            case 5:
-                frame = e->unk34;
+            case CROWD_STATE_BURST:
+                frame = e->wobble;
                 if (HmfModelData[frame].unk40 >= D_800CCF58_main[HmfModelData[frame].unk02].unk02) {
                     Hu3DModelKill(frame);
-                    e->state = 6;
+                    e->state = CROWD_STATE_GONE;
                 }
                 continue;
-            case 6:
-                func_8010AFB4_crowd_cover(e->id, 0x8000);
-                Hu3DModelAttrChange(e->model, 4, 4);
+            case CROWD_STATE_GONE:
+                crowdCover_BillboardAttrSet(e->billboard, 0x8000);
+                Hu3DModelAttrChange(e->shadow, 4, 4);
                 continue;
         }
         e->pos.x += e->velX;
         e->pos.z += e->velZ;
-        if (e->state < 4) {
-            if (i >= (s16)(D_8010C6C0_crowd_cover / 30)) {
+        if (e->state < CROWD_STATE_LEAVE) {
+            if (i >= (s16)(crowdCover_TimeLeft / 30)) {
                 e->velX = e->velZ = 0.0f;
-                e->state = 4;
-                e->unk38 = e->unk0C = 0.0f;
+                e->state = CROWD_STATE_LEAVE;
+                e->leaveAngle = e->animTime = 0.0f;
                 e->timer = 250;
             }
-            for (j = 0; j < D_8010D866_crowd_cover; j++) {
+            for (j = 0; j < crowdCover_CrowdCount; j++) {
                 if (i == j) {
                     continue;
                 }
-                o = &D_8010CFE0_crowd_cover[j];
-                if (o->state >= 4) {
+                o = &crowdCover_Crowd[j];
+                if (o->state >= CROWD_STATE_LEAVE) {
                     continue;
                 }
-                if (func_80108FDC_crowd_cover(&e->pos, &o->pos) >= 40.0) {
+                if (crowdCover_DistGet(&e->pos, &o->pos) >= 40.0) {
                     continue;
                 }
-                angle = func_80108F74_crowd_cover(o->pos.x - e->pos.x, o->pos.z - e->pos.z) + 180.0;
-                e->state = 0;
+                angle = crowdCover_Atan2Deg(o->pos.x - e->pos.x, o->pos.z - e->pos.z) + 180.0;
+                e->state = CROWD_STATE_DECIDE;
                 if (angle >= 360.0) {
                     angle -= 360.0;
                 }
@@ -1136,79 +1156,81 @@ void func_80108238_crowd_cover(omObjData *obj) {
                 e->pos.z = o->pos.z + cosdf(angle) * 42.0;
             }
             if (e->pos.x > 200.0) {
-                e->state = func_80108F1C_crowd_cover() & 1;
-                e->dir = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 3.0) + 5;
+                e->state = crowdCover_RandomGet() & 1;
+                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 5;
                 e->pos.x = 200.0f;
             } else if (e->pos.x < -200.0) {
-                e->state = func_80108F1C_crowd_cover() & 1;
-                e->dir = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 3.0) + 1;
+                e->state = crowdCover_RandomGet() & 1;
+                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 1;
                 e->pos.x = -200.0f;
             }
             if (e->pos.z > -60.0) {
-                e->state = func_80108F1C_crowd_cover() & 1;
-                e->dir = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 3.0) + 3;
+                e->state = crowdCover_RandomGet() & 1;
+                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 3;
                 e->pos.z = -60.0f;
             } else if (e->pos.z < -500.0) {
-                e->state = func_80108F1C_crowd_cover() & 1;
-                e->dir = ((s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 3.0) + 7) & 7;
+                e->state = crowdCover_RandomGet() & 1;
+                e->dir = ((s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 7) & 7;
                 e->pos.z = -500.0f;
             }
         }
-        e->unk06 = e->dir;
-        e->unk07 = e->unk0C;
-        frame = D_8010C714_crowd_cover[e->unk06][e->unk07];
+        e->animDir = e->dir;
+        e->animStep = e->animTime;
+        frame = crowdCover_WalkFrames[e->animDir][e->animStep];
         if (frame == -1) {
-            e->unk07 = 0;
-            e->unk0C = 0.0f;
-            frame = D_8010C714_crowd_cover[e->unk06][e->unk07];
+            e->animStep = 0;
+            e->animTime = 0.0f;
+            frame = crowdCover_WalkFrames[e->animDir][e->animStep];
         }
-        if (D_8010D860_crowd_cover == 2) {
-            e->unk34 += 10.0;
-            if (e->unk34 >= 360.0) {
-                e->unk34 -= 360.0;
+        if (crowdCover_Variant == 2) {
+            e->wobble += 10.0;
+            if (e->wobble >= 360.0) {
+                e->wobble -= 360.0;
             }
-            e->unk20 = sindf(e->unk34) * 8.0 + 20.0;
+            e->liftY = sindf(e->wobble) * 8.0 + 20.0;
             e->pos.x -= e->velX * 0.5;
             e->pos.z -= e->velZ * 0.5;
             frame = e->dir * 4;
-            if (frame != (s32)e->unk3C) {
-                if ((s32)e->unk3C < frame) {
-                    if (frame - (s32)e->unk3C < 16) {
-                        e->unk3C += 1.0;
+            if (frame != (s32)e->turnFrame) {
+                if ((s32)e->turnFrame < frame) {
+                    if (frame - (s32)e->turnFrame < 16) {
+                        e->turnFrame += 1.0;
                     } else {
-                        e->unk3C -= 1.0;
+                        e->turnFrame -= 1.0;
                     }
-                } else if (frame < (s32)e->unk3C) {
-                    if (frame - (s32)e->unk3C >= -15) {
-                        e->unk3C -= 1.0;
+                } else if (frame < (s32)e->turnFrame) {
+                    if (frame - (s32)e->turnFrame >= -15) {
+                        e->turnFrame -= 1.0;
                     } else {
-                        e->unk3C += 1.0;
+                        e->turnFrame += 1.0;
                     }
                 }
-                if (e->unk3C >= 30.0) {
-                    e->unk3C -= 30.0;
-                } else if (e->unk3C < 0.0) {
-                    e->unk3C += 30.0;
+                if (e->turnFrame >= 30.0) {
+                    e->turnFrame -= 30.0;
+                } else if (e->turnFrame < 0.0) {
+                    e->turnFrame += 30.0;
                 }
-                frame = e->unk3C;
+                frame = e->turnFrame;
             }
         }
-        func_8010AE5C_crowd_cover(e->id, e->pos.x + e->unk1C, e->pos.y + e->unk20, e->pos.z);
-        func_8010AD3C_crowd_cover(e->id, frame);
-        Hu3DModelPosSet(e->model, e->pos.x, 0.0f, e->pos.z - 5.0);
+        crowdCover_BillboardPosSet(e->billboard, e->pos.x + e->swayX, e->pos.y + e->liftY, e->pos.z);
+        crowdCover_BillboardFrameSet(e->billboard, frame);
+        Hu3DModelPosSet(e->shadow, e->pos.x, 0.0f, e->pos.z - 5.0);
     }
 }
 
-u32 func_80108F1C_crowd_cover(void) {
-    u32 temp_v0;
+// Return a random number from 0 to 0xFFFF.
+u32 crowdCover_RandomGet(void) {
+    u32 value;
 
-    D_8010C800_crowd_cover = (D_8010C800_crowd_cover * 0x41C64E6D) + 0x3039;
-    temp_v0 = (rand8() & 0xFF) + D_8010C800_crowd_cover;
-    D_8010C800_crowd_cover = temp_v0;
-    return temp_v0 >> 0x10;
+    crowdCover_RandomSeed = (crowdCover_RandomSeed * 0x41C64E6D) + 0x3039;
+    value = (rand8() & 0xFF) + crowdCover_RandomSeed;
+    crowdCover_RandomSeed = value;
+    return value >> 0x10;
 }
 
-f32 func_80108F74_crowd_cover(f32 x, f32 z) {
+// Angle of a direction in degrees, from 0 to 360.
+f32 crowdCover_Atan2Deg(f32 x, f32 z) {
     f32 full = 360.0f;
     f32 angle = atan2df(x, z);
 
@@ -1220,15 +1242,17 @@ f32 func_80108F74_crowd_cover(f32 x, f32 z) {
     return angle;
 }
 
-f32 func_80108FDC_crowd_cover(Vec *a, Vec *b) {
+// Distance between two points.
+f32 crowdCover_DistGet(Vec *a, Vec *b) {
     return sqrtf((a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y) + (a->z - b->z) * (a->z - b->z));
 }
 
-void func_80109044_crowd_cover(Vec *dir, f32 *out) {
+// Turn a direction into angles about X and Y.
+void crowdCover_DirToAngles(Vec *dir, f32 *out) {
     f32 xz = sqrtf(dir->x * dir->x + dir->z * dir->z);
 
-    *out++ = func_80108F74_crowd_cover(xz, -dir->y);
-    *out++ = func_80108F74_crowd_cover(dir->z, dir->x);
+    *out++ = crowdCover_Atan2Deg(xz, -dir->y);
+    *out++ = crowdCover_Atan2Deg(dir->z, dir->x);
     *out = 0.0f;
 }
 
@@ -1238,7 +1262,8 @@ void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
-void func_801090CC_crowd_cover(s16 model, char *name, s16 part, Vec *out) {
+// Get the position of a named point on a model.
+void crowdCover_HookPosGet(s16 model, char *name, s16 part, Vec *out) {
     f32 xform[4][4];
     f32 world[4][4];
     f32 local[4][4];
@@ -1257,17 +1282,19 @@ void func_801090CC_crowd_cover(s16 model, char *name, s16 part, Vec *out) {
     out->z = world[0][2] + world[1][2] + world[2][2] + world[3][2];
 }
 
-s16 func_801091FC_crowd_cover(s32 arg0) {
-    s16 temp_s0;
-    void *temp_v0;
+// Load a sprite from a file.
+s16 crowdCover_SpriteDataLoad(s32 arg0) {
+    s16 sprite;
+    void *data;
 
-    temp_v0 = DataRead(arg0);
-    temp_s0 = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
-    return temp_s0;
+    data = DataRead(arg0);
+    sprite = HuSprResRead(data);
+    DataClose(data);
+    return sprite;
 }
 
-s16 func_80109244_crowd_cover(s16 sprite, s16 count) {
+// Make a group of copies of one sprite.
+s16 crowdCover_SpriteGroupMake(s16 sprite, s16 count) {
     s16 group;
     s32 i;
 
@@ -1284,64 +1311,68 @@ s16 func_80109244_crowd_cover(s16 sprite, s16 count) {
     return group;
 }
 
-HuSprite_Unk84_Unk00_Struct *func_8010930C_crowd_cover(s16 sprite, s16 index) {
+// Get one image of a sprite.
+HuSprite_Unk84_Unk00_Struct *crowdCover_SpriteImageGet(s16 sprite, s16 index) {
     return &HuSprResGet(sprite)->unk00[index];
 }
 
-void func_80109354_crowd_cover(u16 count) {
-    MgEntityWork *work;
+// Allocate the billboards.
+void crowdCover_BillboardInit(u16 count) {
+    CrowdCoverBillboard *work;
     s16 i;
 
-    D_8010D904_crowd_cover = count;
-    D_8010D8EC_crowd_cover = HuMemAlloc(count * sizeof(MgEntityWork));
+    crowdCover_BillboardMax = count;
+    crowdCover_Billboard = HuMemAlloc(count * sizeof(CrowdCoverBillboard));
     for (i = 0; i < 3; i++) {
-        D_8010D8F0_crowd_cover[i] = NULL;
+        crowdCover_DrawBuffer[i] = NULL;
     }
-    for (i = 0; i < D_8010D904_crowd_cover; i++) {
-        work = &D_8010D8EC_crowd_cover[i];
-        work->unk_08 = NULL;
-        work->unk_14 = 0;
-        work->unk_28 = 0;
-        work->unk_20 = 0x100;
-        work->unk_1D = work->unk_1E = work->unk_1F = 0xFF;
-        work->unk_2C = 0;
-        work->unk_24 = 0;
-        work->unk_30 = 1.0f;
-        work->unk_1C = 0;
-        work->unk_1B = 0;
-        work->unk_34 = work->unk_38 = work->unk_3C = 0.0f;
-        work->unk_40.x = work->unk_40.y = work->unk_40.z = 0.0f;
-        work->unk_4C.x = work->unk_4C.y = work->unk_4C.z = 1.0f;
-        work->unk_58.x = work->unk_58.y = work->unk_58.z = 0.0f;
+    for (i = 0; i < crowdCover_BillboardMax; i++) {
+        work = &crowdCover_Billboard[i];
+        work->sprite = NULL;
+        work->func = 0;
+        work->attr = 0;
+        work->alpha = 0x100;
+        work->r = work->g = work->b = 0xFF;
+        work->time = 0;
+        work->frame = 0;
+        work->speed = 1.0f;
+        work->maskT = 0;
+        work->maskS = 0;
+        work->centerX = work->centerY = work->centerZ = 0.0f;
+        work->pos.x = work->pos.y = work->pos.z = 0.0f;
+        work->scale.x = work->scale.y = work->scale.z = 1.0f;
+        work->rot.x = work->rot.y = work->rot.z = 0.0f;
     }
 }
 
-void func_8010949C_crowd_cover(Gfx **gdl, MgTexImg *img, u8 fmt, u8 siz, u16 lines, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 cms, u16 cmt, u16 masks, u16 maskt, s32 mode) {
+// Add the commands that load one strip of texture.
+void crowdCover_BillboardTileLoad(Gfx **gdl, CrowdCoverImage *img, u8 fmt, u8 siz, u16 lines, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 cms, u16 cmt, u16 masks, u16 maskt, s32 mode) {
     Gfx *gfx = *gdl;
 
     switch (mode) {
         case 0:
-            gDPLoadTextureTile_4b(gfx++, 0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            gDPLoadTextureTile_4b(gfx++, 0x0C000000, fmt, img->width, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            HuGfxLoadBlock4b(&gfx, (void *)0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock4b(&gfx, (void *)0x0C000000, fmt, img->width, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 2:
-            HuGfxLoadTile(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, img->unk06, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadTile(&gfx, (void *)0x0C000000, fmt, siz, img->width, img->height, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 3:
-            HuGfxLoadBlock(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock(&gfx, (void *)0x0C000000, fmt, siz, img->width, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
     }
     *gdl = gfx;
 }
 
-s32 func_8010980C_crowd_cover(MgEntityWork *arg0) {
-    MgTexImg info;
+// Build a billboard's display list.
+s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *arg0) {
+    CrowdCoverImage info;
     Gfx *gfx;
     Gfx *buf;
     Gfx *start;
-    MgTexImg *img;
+    CrowdCoverImage *img;
     s32 fmt;
     s32 siz;
     s32 mode;
@@ -1355,40 +1386,40 @@ s32 func_8010980C_crowd_cover(MgEntityWork *arg0) {
     s32 shiftt;
     s32 maskt;
 
-    img = ((MgTexInfo *)arg0->unk_08)->unk00;
+    img = ((CrowdCoverSprite *)arg0->sprite)->image;
     gfx = buf = HuMemAlloc(0x1000);
-    gSPSegment(gfx++, 0x0C, img->unk00);
-    gSPSegment(gfx++, 0x0E, arg0->unk_04);
+    gSPSegment(gfx++, 0x0C, img->data);
+    gSPSegment(gfx++, 0x0E, arg0->vtx);
     start = gfx;
     gDPPipeSync(gfx++);
-    switch (((MgTexInfo *)arg0->unk_08)->unk18) {
+    switch (((CrowdCoverSprite *)arg0->sprite)->bits) {
         case 4:
             siz = 0;
-            if (((MgTexInfo *)arg0->unk_08)->unk1A == 1) {
+            if (((CrowdCoverSprite *)arg0->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal16(gfx++, 0, ((MgTexInfo *)arg0->unk_08)->unk0C);
+                gDPLoadTLUT_pal16(gfx++, 0, ((CrowdCoverSprite *)arg0->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 0;
             break;
         case 8:
             siz = 1;
-            if (((MgTexInfo *)arg0->unk_08)->unk1A == 1) {
+            if (((CrowdCoverSprite *)arg0->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal256(gfx++, ((MgTexInfo *)arg0->unk_08)->unk0C);
+                gDPLoadTLUT_pal256(gfx++, ((CrowdCoverSprite *)arg0->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 2;
             break;
         case 0x10:
             siz = 2;
-            fmt = (((MgTexInfo *)arg0->unk_08)->unk1A == 1) ? 3 : 0;
+            fmt = (((CrowdCoverSprite *)arg0->sprite)->type == 1) ? 3 : 0;
             gDPSetTextureLUT(gfx++, G_TT_NONE);
             mode = 2;
             break;
@@ -1411,84 +1442,85 @@ s32 func_8010980C_crowd_cover(MgEntityWork *arg0) {
             mode = 2;
             break;
     }
-    w = ((img->unk04 << siz) >> 4 << 4) >> siz;
-    if (w < img->unk04) {
+    w = ((img->width << siz) >> 4 << 4) >> siz;
+    if (w < img->width) {
         w += 16 >> siz;
     }
     switch (fmt) {
         case 2:
-            if ((0x1000 >> siz) >= img->unk06 * w) {
-                lines = img->unk06;
+            if ((0x1000 >> siz) >= img->height * w) {
+                lines = img->height;
             } else {
                 lines = (0x1000 >> siz) / w;
             }
             break;
         case 4:
-            if (img->unk06 * w <= 0x1000) {
-                lines = img->unk06;
+            if (img->height * w <= 0x1000) {
+                lines = img->height;
             } else {
                 lines = 0x1000 / w;
             }
             break;
         default:
-            if ((0x2000 >> siz) >= img->unk06 * w) {
-                lines = img->unk06;
+            if ((0x2000 >> siz) >= img->height * w) {
+                lines = img->height;
             } else {
                 lines = (0x2000 >> siz) / w;
             }
             break;
     }
-    n = img->unk06 / lines;
-    rem = img->unk06 - n * lines;
-    if (img->unk04 % (16 >> siz) == 0 && (u32)((lines * img->unk04) << siz) <= 0x1000 && (D_8010C814_crowd_cover[img->unk04 >> D_8010C804_crowd_cover[siz]] >= lines || lines == D_8010C94C_crowd_cover[img->unk04 >> D_8010C804_crowd_cover[siz]])) {
+    n = img->height / lines;
+    rem = img->height - n * lines;
+    if (img->width % (16 >> siz) == 0 && (u32)((lines * img->width) << siz) <= 0x1000 && (crowdCover_TexLineMax[img->width >> crowdCover_TexelShift[siz]] >= lines || lines == crowdCover_TexLineExact[img->width >> crowdCover_TexelShift[siz]])) {
         mode++;
     }
-    if (arg0->unk_28 & 0xC0000) {
-        masks = arg0->unk_1B;
-        shifts = (arg0->unk_28 >> 18) - 1;
+    if (arg0->attr & 0xC0000) {
+        masks = arg0->maskS;
+        shifts = (arg0->attr >> 18) - 1;
     } else {
         masks = 0;
         shifts = 0;
     }
-    if (arg0->unk_28 & 0x300000) {
-        maskt = arg0->unk_1C;
-        shiftt = (arg0->unk_28 >> 20) - 1;
+    if (arg0->attr & 0x300000) {
+        maskt = arg0->maskT;
+        shiftt = (arg0->attr >> 20) - 1;
     } else {
         maskt = 0;
         shiftt = 0;
     }
     gDPPipeSync(gfx++);
     info = *img;
-    info.unk00 = (void *)0x0C000000;
-    if ((((arg0->unk_28 >> 31) == -1) & (n == 1)) && rem == 0) {
-        func_8010949C_crowd_cover(&gfx, &info, fmt, siz, lines, 0, 0, img->unk04 - 1, img->unk06 - 1, shifts, shiftt, masks, maskt, mode);
+    info.data = (void *)0x0C000000;
+    if ((((arg0->attr >> 31) == -1) & (n == 1)) && rem == 0) {
+        crowdCover_BillboardTileLoad(&gfx, &info, fmt, siz, lines, 0, 0, img->width - 1, img->height - 1, shifts, shiftt, masks, maskt, mode);
         gSPVertex(gfx++, 0x0E000000, 5, 0);
         gSP2Triangles(gfx++, 0, 2, 4, 0, 2, 3, 4, 0);
         gSP2Triangles(gfx++, 0, 4, 1, 0, 4, 3, 1, 0);
     } else {
         for (i = 0; i < n; i++) {
-            func_8010949C_crowd_cover(&gfx, &info, fmt, siz, lines, 0, i * lines, img->unk04 - 1, (i + 1) * lines - 1, shifts, shiftt, masks, maskt, mode);
+            crowdCover_BillboardTileLoad(&gfx, &info, fmt, siz, lines, 0, i * lines, img->width - 1, (i + 1) * lines - 1, shifts, shiftt, masks, maskt, mode);
             gSPVertex(gfx++, 0x0E000000 + i * 32, 4, 0);
             gSP2Triangles(gfx++, 0, 2, 3, 0, 0, 3, 1, 0);
         }
         if (rem != 0) {
-            func_8010949C_crowd_cover(&gfx, &info, fmt, siz, rem, 0, i * lines, img->unk04 - 1, img->unk06 - 1, shifts, shiftt, masks, maskt, mode);
+            crowdCover_BillboardTileLoad(&gfx, &info, fmt, siz, rem, 0, i * lines, img->width - 1, img->height - 1, shifts, shiftt, masks, maskt, mode);
             gSPVertex(gfx++, 0x0E000000 + i * 32, 4, 0);
             gSP2Triangles(gfx++, 0, 2, 3, 0, 0, 3, 1, 0);
         }
     }
     gDPPipeSync(gfx++);
     gSPEndDisplayList(gfx++);
-    arg0->unk_22 = (gfx - start);
-    arg0->unk_00 = HuMemAlloc(arg0->unk_22 * 8);
-    memcpy(arg0->unk_00, start, arg0->unk_22 * 8);
+    arg0->gfxCount = (gfx - start);
+    arg0->dl = HuMemAlloc(arg0->gfxCount * 8);
+    memcpy(arg0->dl, start, arg0->gfxCount * 8);
     HuMemFree(buf);
     return 1;
 }
 
-s16 func_8010A12C_crowd_cover(s16 index, s32 flags) {
-    MgEntityWork *work;
-    MgTexImg *img;
+// Create a billboard for a sprite.
+s16 crowdCover_BillboardCreate(s16 index, s32 flags) {
+    CrowdCoverBillboard *work;
+    CrowdCoverImage *img;
     s32 fmt;
     s32 siz;
     s32 w;
@@ -1499,31 +1531,31 @@ s16 func_8010A12C_crowd_cover(s16 index, s32 flags) {
     s32 j;
     s32 id;
 
-    for (id = 0; id < D_8010D904_crowd_cover; id++) {
-        if (D_8010D8EC_crowd_cover[id].unk_08 == NULL) {
+    for (id = 0; id < crowdCover_BillboardMax; id++) {
+        if (crowdCover_Billboard[id].sprite == NULL) {
             break;
         }
     }
-    if (id == D_8010D904_crowd_cover) {
+    if (id == crowdCover_BillboardMax) {
         return -1;
     }
-    work = &D_8010D8EC_crowd_cover[id];
-    work->unk_08 = D_800C9530_main[index];
-    work->unk_28 = flags;
-    work->unk_1A = 7;
-    img = ((MgTexInfo *)work->unk_08)->unk00;
-    switch (((MgTexInfo *)work->unk_08)->unk18) {
+    work = &crowdCover_Billboard[id];
+    work->sprite = D_800C9530_main[index];
+    work->attr = flags;
+    work->mode = 7;
+    img = ((CrowdCoverSprite *)work->sprite)->image;
+    switch (((CrowdCoverSprite *)work->sprite)->bits) {
         case 4:
             siz = 0;
-            fmt = (((MgTexInfo *)work->unk_08)->unk1A == 1) ? 3 : 2;
+            fmt = (((CrowdCoverSprite *)work->sprite)->type == 1) ? 3 : 2;
             break;
         case 8:
             siz = 1;
-            fmt = (((MgTexInfo *)work->unk_08)->unk1A == 1) ? 3 : 2;
+            fmt = (((CrowdCoverSprite *)work->sprite)->type == 1) ? 3 : 2;
             break;
         case 0x10:
             siz = 2;
-            fmt = (((MgTexInfo *)work->unk_08)->unk1A == 1) ? 3 : 0;
+            fmt = (((CrowdCoverSprite *)work->sprite)->type == 1) ? 3 : 0;
             break;
         case 0x20:
             siz = 3;
@@ -1538,89 +1570,90 @@ s16 func_8010A12C_crowd_cover(s16 index, s32 flags) {
             fmt = 4;
             break;
     }
-    w = ((img->unk04 << siz) >> 4 << 4) >> siz;
-    if (w < img->unk04) {
+    w = ((img->width << siz) >> 4 << 4) >> siz;
+    if (w < img->width) {
         w += 16 >> siz;
     }
     switch (fmt) {
         case 2:
-            if ((0x1000 >> siz) >= img->unk06 * w) {
-                lines = img->unk06;
+            if ((0x1000 >> siz) >= img->height * w) {
+                lines = img->height;
             } else {
                 lines = (0x1000 >> siz) / w;
             }
             break;
         case 4:
-            if (img->unk06 * w <= 0x1000) {
-                lines = img->unk06;
+            if (img->height * w <= 0x1000) {
+                lines = img->height;
             } else {
                 lines = 0x1000 / w;
             }
             break;
         default:
-            if ((0x2000 >> siz) >= img->unk06 * w) {
-                lines = img->unk06;
+            if ((0x2000 >> siz) >= img->height * w) {
+                lines = img->height;
             } else {
                 lines = (0x2000 >> siz) / w;
             }
             break;
     }
-    n = img->unk06 / lines;
-    rem = img->unk06 - n * lines;
-    work->unk_18 = n + 2;
-    work->unk_19 = lines;
-    work->unk_04 = HuMemAlloc((n + 2) * 32);
+    n = img->height / lines;
+    rem = img->height - n * lines;
+    work->vtxRows = n + 2;
+    work->stripLines = lines;
+    work->vtx = HuMemAlloc((n + 2) * 32);
     for (i = 0; i < n + 1; i++) {
-        work->unk_04[i * 2].v.ob[0] = 0;
-        work->unk_04[i * 2 + 1].v.ob[0] = img->unk04;
-        work->unk_04[i * 2].v.ob[1] = work->unk_04[i * 2 + 1].v.ob[1] = -i * lines;
-        work->unk_04[i * 2].v.tc[0] = 0;
-        work->unk_04[i * 2 + 1].v.tc[0] = img->unk04 << 6;
-        work->unk_04[i * 2].v.tc[1] = (i * lines) << 6;
-        work->unk_04[i * 2 + 1].v.tc[1] = (i * lines) << 6;
+        work->vtx[i * 2].v.ob[0] = 0;
+        work->vtx[i * 2 + 1].v.ob[0] = img->width;
+        work->vtx[i * 2].v.ob[1] = work->vtx[i * 2 + 1].v.ob[1] = -i * lines;
+        work->vtx[i * 2].v.tc[0] = 0;
+        work->vtx[i * 2 + 1].v.tc[0] = img->width << 6;
+        work->vtx[i * 2].v.tc[1] = (i * lines) << 6;
+        work->vtx[i * 2 + 1].v.tc[1] = (i * lines) << 6;
         for (j = 0; j < 2; j++) {
-            work->unk_04[i * 2 + j].v.ob[2] = 0;
-            work->unk_04[i * 2 + j].v.cn[0] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[1] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[2] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[3] = 0xFF;
+            work->vtx[i * 2 + j].v.ob[2] = 0;
+            work->vtx[i * 2 + j].v.cn[0] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[1] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[2] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[3] = 0xFF;
         }
     }
     if (rem != 0) {
-        work->unk_04[i * 2].v.ob[0] = 0;
-        work->unk_04[i * 2 + 1].v.ob[0] = img->unk04;
-        work->unk_04[i * 2].v.ob[1] = work->unk_04[i * 2 + 1].v.ob[1] = img->unk06;
-        work->unk_04[i * 2].v.tc[0] = 0;
-        work->unk_04[i * 2 + 1].v.tc[0] = img->unk04 << 6;
-        work->unk_04[i * 2].v.tc[1] = work->unk_04[i * 2 + 1].v.tc[1] = img->unk06 << 6;
+        work->vtx[i * 2].v.ob[0] = 0;
+        work->vtx[i * 2 + 1].v.ob[0] = img->width;
+        work->vtx[i * 2].v.ob[1] = work->vtx[i * 2 + 1].v.ob[1] = img->height;
+        work->vtx[i * 2].v.tc[0] = 0;
+        work->vtx[i * 2 + 1].v.tc[0] = img->width << 6;
+        work->vtx[i * 2].v.tc[1] = work->vtx[i * 2 + 1].v.tc[1] = img->height << 6;
         for (j = 0; j < 2; j++) {
-            work->unk_04[i * 2 + j].v.ob[2] = 0;
-            work->unk_04[i * 2 + j].v.cn[0] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[1] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[2] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[3] = 0xFF;
+            work->vtx[i * 2 + j].v.ob[2] = 0;
+            work->vtx[i * 2 + j].v.cn[0] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[1] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[2] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[3] = 0xFF;
         }
     } else if (n == 1) {
-        work->unk_04[4].v.ob[0] = img->unk04 * 0.5;
-        work->unk_04[4].v.ob[1] = -img->unk06 * 0.5;
-        work->unk_04[4].v.ob[2] = 0;
-        work->unk_04[4].v.tc[0] = img->unk04 * 0.5 * 64.0;
-        work->unk_04[4].v.tc[1] = img->unk06 * 0.5 * 64.0;
-        work->unk_04[4].v.cn[0] = 0xFF;
-        work->unk_04[4].v.cn[1] = 0xFF;
-        work->unk_04[4].v.cn[2] = 0xFF;
-        work->unk_04[4].v.cn[3] = 0xFF;
+        work->vtx[4].v.ob[0] = img->width * 0.5;
+        work->vtx[4].v.ob[1] = -img->height * 0.5;
+        work->vtx[4].v.ob[2] = 0;
+        work->vtx[4].v.tc[0] = img->width * 0.5 * 64.0;
+        work->vtx[4].v.tc[1] = img->height * 0.5 * 64.0;
+        work->vtx[4].v.cn[0] = 0xFF;
+        work->vtx[4].v.cn[1] = 0xFF;
+        work->vtx[4].v.cn[2] = 0xFF;
+        work->vtx[4].v.cn[3] = 0xFF;
     }
-    if ((s16)func_8010980C_crowd_cover(work) == 0) {
-        HuMemFree(work->unk_04);
+    if ((s16)crowdCover_BillboardDLBuild(work) == 0) {
+        HuMemFree(work->vtx);
         id = -1;
     }
     return id;
 }
 
-void func_8010A734_crowd_cover(s16 id, s16 index) {
-    MgEntityWork *work;
-    MgTexImg *img;
+// Give a billboard another sprite and rebuild it.
+void crowdCover_BillboardSpriteChange(s16 id, s16 index) {
+    CrowdCoverBillboard *work;
+    CrowdCoverImage *img;
     s32 fmt;
     s32 siz;
     s32 w;
@@ -1630,23 +1663,23 @@ void func_8010A734_crowd_cover(s16 id, s16 index) {
     s32 rem;
     s32 j;
 
-    work = &D_8010D8EC_crowd_cover[id];
-    work->unk_08 = D_800C9530_main[index];
-    img = ((MgTexInfo *)work->unk_08)->unk00;
-    HuMemFree(work->unk_04);
-    HuMemFree(work->unk_00);
-    switch (((MgTexInfo *)work->unk_08)->unk18) {
+    work = &crowdCover_Billboard[id];
+    work->sprite = D_800C9530_main[index];
+    img = ((CrowdCoverSprite *)work->sprite)->image;
+    HuMemFree(work->vtx);
+    HuMemFree(work->dl);
+    switch (((CrowdCoverSprite *)work->sprite)->bits) {
         case 4:
             siz = 0;
-            fmt = (((MgTexInfo *)work->unk_08)->unk1A == 1) ? 3 : 2;
+            fmt = (((CrowdCoverSprite *)work->sprite)->type == 1) ? 3 : 2;
             break;
         case 8:
             siz = 1;
-            fmt = (((MgTexInfo *)work->unk_08)->unk1A == 1) ? 3 : 2;
+            fmt = (((CrowdCoverSprite *)work->sprite)->type == 1) ? 3 : 2;
             break;
         case 0x10:
             siz = 2;
-            fmt = (((MgTexInfo *)work->unk_08)->unk1A == 1) ? 3 : 0;
+            fmt = (((CrowdCoverSprite *)work->sprite)->type == 1) ? 3 : 0;
             break;
         case 0x20:
             siz = 3;
@@ -1661,235 +1694,251 @@ void func_8010A734_crowd_cover(s16 id, s16 index) {
             fmt = 4;
             break;
     }
-    w = ((img->unk04 << siz) >> 4 << 4) >> siz;
-    if (w < img->unk04) {
+    w = ((img->width << siz) >> 4 << 4) >> siz;
+    if (w < img->width) {
         w += 16 >> siz;
     }
     switch (fmt) {
         case 2:
-            if ((0x1000 >> siz) >= img->unk06 * w) {
-                lines = img->unk06;
+            if ((0x1000 >> siz) >= img->height * w) {
+                lines = img->height;
             } else {
                 lines = (0x1000 >> siz) / w;
             }
             break;
         case 4:
-            if (img->unk06 * w <= 0x1000) {
-                lines = img->unk06;
+            if (img->height * w <= 0x1000) {
+                lines = img->height;
             } else {
                 lines = 0x1000 / w;
             }
             break;
         default:
-            if ((0x2000 >> siz) >= img->unk06 * w) {
-                lines = img->unk06;
+            if ((0x2000 >> siz) >= img->height * w) {
+                lines = img->height;
             } else {
                 lines = (0x2000 >> siz) / w;
             }
             break;
     }
-    n = img->unk06 / lines;
-    rem = img->unk06 - n * lines;
-    work->unk_18 = n + 2;
-    work->unk_19 = lines;
-    work->unk_04 = HuMemAlloc((n + 2) * 32);
+    n = img->height / lines;
+    rem = img->height - n * lines;
+    work->vtxRows = n + 2;
+    work->stripLines = lines;
+    work->vtx = HuMemAlloc((n + 2) * 32);
     for (i = 0; i < n + 1; i++) {
-        work->unk_04[i * 2].v.ob[0] = 0;
-        work->unk_04[i * 2 + 1].v.ob[0] = img->unk04;
-        work->unk_04[i * 2].v.ob[1] = work->unk_04[i * 2 + 1].v.ob[1] = -i * lines;
-        work->unk_04[i * 2].v.tc[0] = 0;
-        work->unk_04[i * 2 + 1].v.tc[0] = img->unk04 << 6;
-        work->unk_04[i * 2].v.tc[1] = (i * lines) << 6;
-        work->unk_04[i * 2 + 1].v.tc[1] = (i * lines) << 6;
+        work->vtx[i * 2].v.ob[0] = 0;
+        work->vtx[i * 2 + 1].v.ob[0] = img->width;
+        work->vtx[i * 2].v.ob[1] = work->vtx[i * 2 + 1].v.ob[1] = -i * lines;
+        work->vtx[i * 2].v.tc[0] = 0;
+        work->vtx[i * 2 + 1].v.tc[0] = img->width << 6;
+        work->vtx[i * 2].v.tc[1] = (i * lines) << 6;
+        work->vtx[i * 2 + 1].v.tc[1] = (i * lines) << 6;
         for (j = 0; j < 2; j++) {
-            work->unk_04[i * 2 + j].v.ob[2] = 0;
-            work->unk_04[i * 2 + j].v.cn[0] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[1] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[2] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[3] = 0xFF;
+            work->vtx[i * 2 + j].v.ob[2] = 0;
+            work->vtx[i * 2 + j].v.cn[0] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[1] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[2] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[3] = 0xFF;
         }
     }
     if (rem != 0) {
-        work->unk_04[i * 2].v.ob[0] = 0;
-        work->unk_04[i * 2 + 1].v.ob[0] = img->unk04;
-        work->unk_04[i * 2].v.ob[1] = work->unk_04[i * 2 + 1].v.ob[1] = img->unk06;
-        work->unk_04[i * 2].v.tc[0] = 0;
-        work->unk_04[i * 2 + 1].v.tc[0] = img->unk04 << 6;
-        work->unk_04[i * 2].v.tc[1] = work->unk_04[i * 2 + 1].v.tc[1] = img->unk06 << 6;
+        work->vtx[i * 2].v.ob[0] = 0;
+        work->vtx[i * 2 + 1].v.ob[0] = img->width;
+        work->vtx[i * 2].v.ob[1] = work->vtx[i * 2 + 1].v.ob[1] = img->height;
+        work->vtx[i * 2].v.tc[0] = 0;
+        work->vtx[i * 2 + 1].v.tc[0] = img->width << 6;
+        work->vtx[i * 2].v.tc[1] = work->vtx[i * 2 + 1].v.tc[1] = img->height << 6;
         for (j = 0; j < 2; j++) {
-            work->unk_04[i * 2 + j].v.ob[2] = 0;
-            work->unk_04[i * 2 + j].v.cn[0] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[1] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[2] = 0xFF;
-            work->unk_04[i * 2 + j].v.cn[3] = 0xFF;
+            work->vtx[i * 2 + j].v.ob[2] = 0;
+            work->vtx[i * 2 + j].v.cn[0] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[1] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[2] = 0xFF;
+            work->vtx[i * 2 + j].v.cn[3] = 0xFF;
         }
     } else if (n == 1) {
-        work->unk_04[4].v.ob[0] = img->unk04 * 0.5;
-        work->unk_04[4].v.ob[1] = -img->unk06 * 0.5;
-        work->unk_04[4].v.ob[2] = 0;
-        work->unk_04[4].v.tc[0] = img->unk04 * 0.5 * 64.0;
-        work->unk_04[4].v.tc[1] = img->unk06 * 0.5 * 64.0;
-        work->unk_04[4].v.cn[0] = 0xFF;
-        work->unk_04[4].v.cn[1] = 0xFF;
-        work->unk_04[4].v.cn[2] = 0xFF;
-        work->unk_04[4].v.cn[3] = 0xFF;
+        work->vtx[4].v.ob[0] = img->width * 0.5;
+        work->vtx[4].v.ob[1] = -img->height * 0.5;
+        work->vtx[4].v.ob[2] = 0;
+        work->vtx[4].v.tc[0] = img->width * 0.5 * 64.0;
+        work->vtx[4].v.tc[1] = img->height * 0.5 * 64.0;
+        work->vtx[4].v.cn[0] = 0xFF;
+        work->vtx[4].v.cn[1] = 0xFF;
+        work->vtx[4].v.cn[2] = 0xFF;
+        work->vtx[4].v.cn[3] = 0xFF;
     }
-    func_8010980C_crowd_cover(work);
+    crowdCover_BillboardDLBuild(work);
 }
 
-void func_8010ACBC_crowd_cover(s16 id, s16 index) {
-    MgEntityWork *work;
+// Give a billboard another sprite of the same size.
+void crowdCover_BillboardSpriteSet(s16 id, s16 index) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_08 = D_800C9530_main[index];
-        work->unk_20 = 0x100;
-        work->unk_1D = work->unk_1E = work->unk_1F = 0xFF;
-        work->unk_2C = 0;
-        work->unk_24 = 0;
-        work->unk_30 = 1.0f;
+        work = &crowdCover_Billboard[id];
+        work->sprite = D_800C9530_main[index];
+        work->alpha = 0x100;
+        work->r = work->g = work->b = 0xFF;
+        work->time = 0;
+        work->frame = 0;
+        work->speed = 1.0f;
     }
 }
 
-void func_8010AD3C_crowd_cover(s16 id, s16 value) {
-    MgEntityWork *work;
+// Set the frame.
+void crowdCover_BillboardFrameSet(s16 id, s16 value) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_24 = value;
-        work->unk_2C = 0;
+        work = &crowdCover_Billboard[id];
+        work->frame = value;
+        work->time = 0;
     }
 }
 
-void func_8010AD7C_crowd_cover(s16 id, f32 value) {
-    MgEntityWork *work;
+// Set the animation speed.
+void crowdCover_BillboardSpeedSet(s16 id, f32 value) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_30 = value;
+        work = &crowdCover_Billboard[id];
+        work->speed = value;
     }
 }
 
-void func_8010ADBC_crowd_cover(s16 id, f32 x, f32 y, f32 z) {
-    MgEntityWork *work;
+// Set the center point.
+void crowdCover_BillboardCenterSet(s16 id, f32 x, f32 y, f32 z) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_28 |= 0x4000000;
-        work->unk_34 = x;
-        work->unk_38 = y;
-        work->unk_3C = z;
+        work = &crowdCover_Billboard[id];
+        work->attr |= 0x4000000;
+        work->centerX = x;
+        work->centerY = y;
+        work->centerZ = z;
     }
 }
 
-void func_8010AE1C_crowd_cover(s16 id, f32 value) {
-    MgEntityWork *work;
+// Set the depth of the center point.
+void crowdCover_BillboardCenterZSet(s16 id, f32 value) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_3C = value;
+        work = &crowdCover_Billboard[id];
+        work->centerZ = value;
     }
 }
 
-void func_8010AE5C_crowd_cover(s16 id, f32 x, f32 y, f32 z) {
-    MgEntityWork *work;
+// Set the position.
+void crowdCover_BillboardPosSet(s16 id, f32 x, f32 y, f32 z) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_40.x = x;
-        work->unk_40.y = y;
-        work->unk_40.z = z;
+        work = &crowdCover_Billboard[id];
+        work->pos.x = x;
+        work->pos.y = y;
+        work->pos.z = z;
     }
 }
 
-void func_8010AEAC_crowd_cover(s16 id, f32 x, f32 y, f32 z) {
-    MgEntityWork *work;
+// Move by an amount.
+void crowdCover_BillboardPosAdd(s16 id, f32 x, f32 y, f32 z) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_40.x += x;
-        work->unk_40.y += y;
-        work->unk_40.z += z;
+        work = &crowdCover_Billboard[id];
+        work->pos.x += x;
+        work->pos.y += y;
+        work->pos.z += z;
     }
 }
 
-void func_8010AF14_crowd_cover(s16 id, f32 x, f32 y, f32 z) {
-    MgEntityWork *work;
+// Set the scale.
+void crowdCover_BillboardScaleSet(s16 id, f32 x, f32 y, f32 z) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_4C.x = x;
-        work->unk_4C.y = y;
-        work->unk_4C.z = z;
+        work = &crowdCover_Billboard[id];
+        work->scale.x = x;
+        work->scale.y = y;
+        work->scale.z = z;
     }
 }
 
-void func_8010AF64_crowd_cover(s16 id, f32 x, f32 y, f32 z) {
-    MgEntityWork *work;
+// Set the rotation.
+void crowdCover_BillboardRotSet(s16 id, f32 x, f32 y, f32 z) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_58.x = x;
-        work->unk_58.y = y;
-        work->unk_58.z = z;
+        work = &crowdCover_Billboard[id];
+        work->rot.x = x;
+        work->rot.y = y;
+        work->rot.z = z;
     }
 }
 
-void func_8010AFB4_crowd_cover(s16 id, s32 flag) {
-    MgEntityWork *work;
+// Turn attribute bits on.
+void crowdCover_BillboardAttrSet(s16 id, s32 flag) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_28 |= flag;
+        work = &crowdCover_Billboard[id];
+        work->attr |= flag;
     }
 }
 
-void func_8010AFF8_crowd_cover(s16 id, s32 flag) {
-    MgEntityWork *work;
+// Turn attribute bits off.
+void crowdCover_BillboardAttrReset(s16 id, s32 flag) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_28 &= ~flag;
+        work = &crowdCover_Billboard[id];
+        work->attr &= ~flag;
     }
 }
 
-s32 func_8010B040_crowd_cover(s16 id) {
-    MgEntityWork *entity;
+// Get the attribute bits.
+s32 crowdCover_BillboardAttrGet(s16 id) {
+    CrowdCoverBillboard *entity;
 
     if (id != -1) {
-        entity = &D_8010D8EC_crowd_cover[id];
-        return entity->unk_28;
+        entity = &crowdCover_Billboard[id];
+        return entity->attr;
     }
 }
 
-void func_8010B080_crowd_cover(s16 id, s32 value) {
-    MgEntityWork *work;
+// Set how it turns to the camera.
+void crowdCover_BillboardModeSet(s16 id, s32 value) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_1A = value;
+        work = &crowdCover_Billboard[id];
+        work->mode = value;
     }
 }
 
-MgEntityWork *func_8010B0BC_crowd_cover(s16 id) {
+// Get a billboard.
+CrowdCoverBillboard *crowdCover_BillboardGet(s16 id) {
     if (id == -1) {
         return NULL;
     }
-    return &D_8010D8EC_crowd_cover[id];
+    return &crowdCover_Billboard[id];
 }
 
-void *func_8010B0FC_crowd_cover(s16 id) {
-    MgEntityWork *work;
+// Get a billboard's vertices.
+void *crowdCover_BillboardVtxGet(s16 id) {
+    CrowdCoverBillboard *work;
 
     if (id == -1) {
         return NULL;
     }
-    work = &D_8010D8EC_crowd_cover[id];
-    return work->unk_04;
+    work = &crowdCover_Billboard[id];
+    return work->vtx;
 }
 
-s32 func_8010B140_crowd_cover(s16 id, s32 x, s32 y) {
-    MgEntityWork *work;
+// Set the size of a one strip billboard.
+s32 crowdCover_BillboardSizeSet(s16 id, s32 x, s32 y) {
+    CrowdCoverBillboard *work;
     Vtx *vtx;
     s32 s;
     s32 t;
@@ -1897,12 +1946,12 @@ s32 func_8010B140_crowd_cover(s16 id, s32 x, s32 y) {
     if (id == -1) {
         return 0;
     }
-    work = &D_8010D8EC_crowd_cover[id];
-    if (work->unk_18 != 3) {
+    work = &crowdCover_Billboard[id];
+    if (work->vtxRows != 3) {
         return 0;
     }
-    work->unk_28 |= 0x80000000;
-    vtx = &work->unk_04[4];
+    work->attr |= 0x80000000;
+    vtx = &work->vtx[4];
     vtx->v.ob[0] = x;
     vtx->v.ob[1] = -y;
     vtx->v.ob[2] = 0;
@@ -1913,137 +1962,145 @@ s32 func_8010B140_crowd_cover(s16 id, s32 x, s32 y) {
     return 1;
 }
 
-void func_8010B1DC_crowd_cover(s16 id, s32 r, s32 g, s32 b, u16 a) {
-    MgEntityWork *work;
+// Set the color and transparency.
+void crowdCover_BillboardColorSet(s16 id, s32 r, s32 g, s32 b, u16 a) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_1D = r;
-        work->unk_1E = g;
-        work->unk_1F = b;
-        work->unk_20 = a;
+        work = &crowdCover_Billboard[id];
+        work->r = r;
+        work->g = g;
+        work->b = b;
+        work->alpha = a;
     }
 }
 
-void func_8010B228_crowd_cover(s16 id) {
-    MgEntityWork *work;
+// Free a billboard.
+void crowdCover_BillboardKill(s16 id) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        if (work->unk_08 != NULL) {
-            HuMemFree(work->unk_00);
-            HuMemFree(work->unk_04);
-            work->unk_08 = NULL;
-            work->unk_28 = 0;
-            work->unk_20 = 0x100;
-            work->unk_1D = work->unk_1E = work->unk_1F = 0xFF;
-            work->unk_2C = 0;
-            work->unk_24 = 0;
-            work->unk_1C = 0;
-            work->unk_1B = 0;
-            work->unk_34 = work->unk_38 = work->unk_3C = 0.0f;
-            work->unk_40.x = work->unk_40.y = work->unk_40.z = 0.0f;
-            work->unk_4C.x = work->unk_4C.y = work->unk_4C.z = 1.0f;
-            work->unk_58.x = work->unk_58.y = work->unk_58.z = 0.0f;
-            work->unk_30 = 1.0f;
+        work = &crowdCover_Billboard[id];
+        if (work->sprite != NULL) {
+            HuMemFree(work->dl);
+            HuMemFree(work->vtx);
+            work->sprite = NULL;
+            work->attr = 0;
+            work->alpha = 0x100;
+            work->r = work->g = work->b = 0xFF;
+            work->time = 0;
+            work->frame = 0;
+            work->maskT = 0;
+            work->maskS = 0;
+            work->centerX = work->centerY = work->centerZ = 0.0f;
+            work->pos.x = work->pos.y = work->pos.z = 0.0f;
+            work->scale.x = work->scale.y = work->scale.z = 1.0f;
+            work->rot.x = work->rot.y = work->rot.z = 0.0f;
+            work->speed = 1.0f;
         }
     }
 }
 
-void func_8010B308_crowd_cover(s32 id, s32 dark) {
-    MgEntityWork *work;
+// Switch a dark blue tint.
+void crowdCover_BillboardDarkSet(s32 id, s32 dark) {
+    CrowdCoverBillboard *work;
     s32 i;
 
-    work = &D_8010D8EC_crowd_cover[id];
+    work = &crowdCover_Billboard[id];
     if (dark) {
-        work->unk_28 |= 0x10000;
-        for (i = 0; i < work->unk_18; i++) {
-            work->unk_04[i].v.cn[0] = 0;
-            work->unk_04[i].v.cn[1] = 0;
-            work->unk_04[i].v.cn[2] = 0x80;
+        work->attr |= 0x10000;
+        for (i = 0; i < work->vtxRows; i++) {
+            work->vtx[i].v.cn[0] = 0;
+            work->vtx[i].v.cn[1] = 0;
+            work->vtx[i].v.cn[2] = 0x80;
         }
     } else {
-        work->unk_28 &= ~0x10000;
-        for (i = 0; i < work->unk_18; i++) {
-            work->unk_04[i].v.cn[0] = 0xFF;
-            work->unk_04[i].v.cn[1] = 0xFF;
-            work->unk_04[i].v.cn[2] = 0xFF;
-            work->unk_04[i].v.cn[3] = 0xFF;
+        work->attr &= ~0x10000;
+        for (i = 0; i < work->vtxRows; i++) {
+            work->vtx[i].v.cn[0] = 0xFF;
+            work->vtx[i].v.cn[1] = 0xFF;
+            work->vtx[i].v.cn[2] = 0xFF;
+            work->vtx[i].v.cn[3] = 0xFF;
         }
     }
 }
 
-void func_8010B408_crowd_cover(s32 id, s32 flip) {
-    MgEntityWork *work;
+// Mirror the picture left to right.
+void crowdCover_BillboardFlipXSet(s32 id, s32 flip) {
+    CrowdCoverBillboard *work;
     s32 i;
 
-    work = &D_8010D8EC_crowd_cover[id];
+    work = &crowdCover_Billboard[id];
     if (flip) {
-        for (i = 0; i < work->unk_18; i++) {
-            work->unk_04[i * 2].v.tc[0] = ((MgTexInfo *)work->unk_08)->unk00->unk04 << 6;
-            work->unk_04[i * 2 + 1].v.tc[0] = 0;
+        for (i = 0; i < work->vtxRows; i++) {
+            work->vtx[i * 2].v.tc[0] = ((CrowdCoverSprite *)work->sprite)->image->width << 6;
+            work->vtx[i * 2 + 1].v.tc[0] = 0;
         }
     } else {
-        for (i = 0; i < work->unk_18; i++) {
-            work->unk_04[i * 2].v.tc[0] = 0;
-            work->unk_04[i * 2 + 1].v.tc[0] = ((MgTexInfo *)work->unk_08)->unk00->unk04 << 6;
+        for (i = 0; i < work->vtxRows; i++) {
+            work->vtx[i * 2].v.tc[0] = 0;
+            work->vtx[i * 2 + 1].v.tc[0] = ((CrowdCoverSprite *)work->sprite)->image->width << 6;
         }
     }
 }
 
-void func_8010B4D8_crowd_cover(s32 id, s32 vertical) {
-    MgEntityWork *work;
+// Flip the picture top to bottom.
+void crowdCover_BillboardFlipYSet(s32 id, s32 vertical) {
+    CrowdCoverBillboard *work;
     s32 rem;
     s32 i;
 
-    work = &D_8010D8EC_crowd_cover[id];
-    rem = ((MgTexInfo *)work->unk_08)->unk00->unk06 - (work->unk_18 - 2) * (u8)work->unk_19;
+    work = &crowdCover_Billboard[id];
+    rem = ((CrowdCoverSprite *)work->sprite)->image->height - (work->vtxRows - 2) * (u8)work->stripLines;
     if (vertical) {
-        for (i = 0; i < work->unk_18 - 1; i++) {
-            work->unk_04[i * 2].v.tc[1] = work->unk_04[i * 2 + 1].v.tc[1] = ((MgTexInfo *)work->unk_08)->unk00->unk06 - i * (u8)work->unk_19;
+        for (i = 0; i < work->vtxRows - 1; i++) {
+            work->vtx[i * 2].v.tc[1] = work->vtx[i * 2 + 1].v.tc[1] = ((CrowdCoverSprite *)work->sprite)->image->height - i * (u8)work->stripLines;
         }
         if (rem != 0) {
-            work->unk_04[i * 2].v.tc[1] = work->unk_04[i * 2 + 1].v.tc[1] = 0;
+            work->vtx[i * 2].v.tc[1] = work->vtx[i * 2 + 1].v.tc[1] = 0;
         }
     } else {
-        for (i = 0; i < work->unk_18 - 1; i++) {
-            work->unk_04[i * 2].v.ob[1] = work->unk_04[i * 2 + 1].v.ob[1] = i * (u8)work->unk_19;
+        for (i = 0; i < work->vtxRows - 1; i++) {
+            work->vtx[i * 2].v.ob[1] = work->vtx[i * 2 + 1].v.ob[1] = i * (u8)work->stripLines;
         }
         if (rem != 0) {
-            work->unk_04[i * 2].v.ob[1] = work->unk_04[i * 2 + 1].v.ob[1] = ((MgTexInfo *)work->unk_08)->unk00->unk06;
+            work->vtx[i * 2].v.ob[1] = work->vtx[i * 2 + 1].v.ob[1] = ((CrowdCoverSprite *)work->sprite)->image->height;
         }
     }
 }
 
-void func_8010B610_crowd_cover(s16 id, s32 value) {
-    MgEntityWork *work;
+// Set a function to run each frame.
+void crowdCover_BillboardFuncSet(s16 id, s32 value) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_14 = value;
+        work = &crowdCover_Billboard[id];
+        work->func = value;
     }
 }
 
-void func_8010B64C_crowd_cover(s16 id, u8 a, u8 b, s32 flags) {
-    MgEntityWork *work;
+// Set texture wrapping and rebuild.
+void crowdCover_BillboardWrapSet(s16 id, u8 a, u8 b, s32 flags) {
+    CrowdCoverBillboard *work;
 
     if (id != -1) {
-        work = &D_8010D8EC_crowd_cover[id];
-        work->unk_1B = a;
-        work->unk_1C = b;
-        work->unk_28 |= flags;
-        HuMemFree(work->unk_00);
-        func_8010980C_crowd_cover(work);
+        work = &crowdCover_Billboard[id];
+        work->maskS = a;
+        work->maskT = b;
+        work->attr |= flags;
+        HuMemFree(work->dl);
+        crowdCover_BillboardDLBuild(work);
     }
 }
 
-void func_8010B6BC_crowd_cover(s16 id, s32 shade) {
-    MgEntityWork *entity;
+// Switch a yellow tint.
+void crowdCover_BillboardShadeSet(s16 id, s32 shade) {
+    CrowdCoverBillboard *entity;
     s32 i;
     s32 blue;
 
     if (id != -1) {
-        entity = &D_8010D8EC_crowd_cover[id];
+        entity = &crowdCover_Billboard[id];
         if (shade) {
             shade = 0;
             blue = 0x70;
@@ -2051,41 +2108,42 @@ void func_8010B6BC_crowd_cover(s16 id, s32 shade) {
             shade = -1;
             blue = -1;
         }
-        for (i = 0; i < entity->unk_18; i++) {
-            entity->unk_04[i].v.cn[0] = entity->unk_04[i].v.cn[1] = entity->unk_04[i].v.cn[3] = shade;
-            entity->unk_04[i].v.cn[2] = blue;
+        for (i = 0; i < entity->vtxRows; i++) {
+            entity->vtx[i].v.cn[0] = entity->vtx[i].v.cn[1] = entity->vtx[i].v.cn[3] = shade;
+            entity->vtx[i].v.cn[2] = blue;
         }
     }
 }
 
-extern s32 D_8010CA9C_crowd_cover;
-extern void *D_8010D8FC_crowd_cover;
-extern s32 D_8010D900_crowd_cover;
+extern s32 crowdCover_BufferNo;
+extern void *crowdCover_DrawBufferPos;
+extern s32 crowdCover_DrawBufferSize;
 
-void func_8010B754_crowd_cover(void) {
-    MgEntityWork *work;
+// Get this frame's drawing buffer.
+void crowdCover_BillboardBufferSwap(void) {
+    CrowdCoverBillboard *work;
     s32 i;
 
-    D_8010CA9C_crowd_cover++;
-    if (D_8010CA9C_crowd_cover >= 3) {
-        D_8010CA9C_crowd_cover = 0;
+    crowdCover_BufferNo++;
+    if (crowdCover_BufferNo >= 3) {
+        crowdCover_BufferNo = 0;
     }
-    D_8010D900_crowd_cover = 0;
-    for (i = 0; i < D_8010D904_crowd_cover; i++) {
-        work = &D_8010D8EC_crowd_cover[i];
-        if (work->unk_08 != NULL) {
-            D_8010D900_crowd_cover += 0x40 + (work->unk_22 * 8 + work->unk_18 * 32);
+    crowdCover_DrawBufferSize = 0;
+    for (i = 0; i < crowdCover_BillboardMax; i++) {
+        work = &crowdCover_Billboard[i];
+        if (work->sprite != NULL) {
+            crowdCover_DrawBufferSize += 0x40 + (work->gfxCount * 8 + work->vtxRows * 32);
         }
     }
-    if (D_8010D8F0_crowd_cover[D_8010CA9C_crowd_cover] != NULL) {
-        HuMemFree(D_8010D8F0_crowd_cover[D_8010CA9C_crowd_cover]);
+    if (crowdCover_DrawBuffer[crowdCover_BufferNo] != NULL) {
+        HuMemFree(crowdCover_DrawBuffer[crowdCover_BufferNo]);
     }
-    if (D_8010D900_crowd_cover != 0) {
-        D_8010D8F0_crowd_cover[D_8010CA9C_crowd_cover] = HuMemAlloc(D_8010D900_crowd_cover);
+    if (crowdCover_DrawBufferSize != 0) {
+        crowdCover_DrawBuffer[crowdCover_BufferNo] = HuMemAlloc(crowdCover_DrawBufferSize);
     } else {
-        D_8010D8F0_crowd_cover[D_8010CA9C_crowd_cover] = NULL;
+        crowdCover_DrawBuffer[crowdCover_BufferNo] = NULL;
     }
-    D_8010D8FC_crowd_cover = D_8010D8F0_crowd_cover[D_8010CA9C_crowd_cover];
+    crowdCover_DrawBufferPos = crowdCover_DrawBuffer[crowdCover_BufferNo];
 }
 
 typedef struct CrowdCoverDrawCam {
@@ -2097,25 +2155,26 @@ typedef struct CrowdCoverDrawCam {
 
 typedef struct CrowdCoverSortNode {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ void *unk08;
+    /* 0x08 */ void *sprite;
     /* 0x0C */ struct CrowdCoverSortNode *prev;
     /* 0x10 */ struct CrowdCoverSortNode *next;
     /* 0x14 */ char unk14[0xC];
-    /* 0x20 */ u16 unk20;
+    /* 0x20 */ u16 alpha;
     /* 0x22 */ char unk22[6];
-    /* 0x28 */ s32 unk28;
+    /* 0x28 */ s32 attr;
     /* 0x2C */ char unk2C[0x14];
     /* 0x40 */ Vec pos;
     /* 0x4C */ char unk4C[0x18];
     /* 0x64 */ f32 depth;
 } CrowdCoverSortNode; // sizeof 0x68
 
-extern CrowdCoverSortNode D_8010D918_crowd_cover;
-extern CrowdCoverSortNode D_8010D980_crowd_cover;
+extern CrowdCoverSortNode crowdCover_SortList;
+extern CrowdCoverSortNode crowdCover_XluSortList;
 
 void func_8007DE20_main(void *, void *, void *);
 
-void func_8010B8A8_crowd_cover(CrowdCoverDrawCam *cam, void *view) {
+// Sort the visible billboards by depth.
+void crowdCover_BillboardSort(CrowdCoverDrawCam *cam, void *view) {
     CrowdCoverSortNode tail1;
     CrowdCoverSortNode tail2;
     u8 pad[0x400];
@@ -2133,21 +2192,21 @@ void func_8010B8A8_crowd_cover(CrowdCoverDrawCam *cam, void *view) {
     xmax = cam->at.x + 640.0;
     zmin = cam->at.z - 640.0;
     zmax = cam->at.z + 640.0;
-    D_8010D918_crowd_cover.depth = 0.0f;
-    D_8010D980_crowd_cover.depth = 99999.9f;
+    crowdCover_SortList.depth = 0.0f;
+    crowdCover_XluSortList.depth = 99999.9f;
     tail1.depth = -99999.9f;
     tail2.depth = 0.0f;
-    D_8010D980_crowd_cover.prev = NULL;
-    D_8010D918_crowd_cover.prev = NULL;
-    D_8010D918_crowd_cover.next = &tail1;
-    D_8010D980_crowd_cover.next = &tail2;
-    tail1.prev = &D_8010D918_crowd_cover;
-    tail2.prev = &D_8010D980_crowd_cover;
+    crowdCover_XluSortList.prev = NULL;
+    crowdCover_SortList.prev = NULL;
+    crowdCover_SortList.next = &tail1;
+    crowdCover_XluSortList.next = &tail2;
+    tail1.prev = &crowdCover_SortList;
+    tail2.prev = &crowdCover_XluSortList;
     tail2.next = NULL;
     tail1.next = NULL;
-    for (i = 0; i < D_8010D904_crowd_cover; i++) {
-        node = (CrowdCoverSortNode *)&D_8010D8EC_crowd_cover[i];
-        if (node->unk08 == NULL) {
+    for (i = 0; i < crowdCover_BillboardMax; i++) {
+        node = (CrowdCoverSortNode *)&crowdCover_Billboard[i];
+        if (node->sprite == NULL) {
             continue;
         }
         if (node->pos.x < xmin || xmax < node->pos.x) {
@@ -2163,11 +2222,11 @@ void func_8010B8A8_crowd_cover(CrowdCoverDrawCam *cam, void *view) {
         if (z > 0.0) {
             continue;
         }
-        if ((node->unk28 & 0x1000) && node->unk20 < 0x100) {
+        if ((node->attr & 0x1000) && node->alpha < 0x100) {
             node->depth = -z;
-            p = &D_8010D980_crowd_cover;
+            p = &crowdCover_XluSortList;
         } else {
-            p = &D_8010D918_crowd_cover;
+            p = &crowdCover_SortList;
         }
         for (p = p->next; p->depth > node->depth; p = p->next) {
         }
@@ -2179,7 +2238,7 @@ void func_8010B8A8_crowd_cover(CrowdCoverDrawCam *cam, void *view) {
     tail1.prev->next = tail2.prev->next = NULL;
 }
 
-// CrowdCoverDrawCam is defined above func_8010B8A8_crowd_cover
+// CrowdCoverDrawCam is defined above crowdCover_BillboardSort
 
 typedef struct CrowdCoverDrawEntry {
     /* 0x00 */ u32 seg;
@@ -2214,7 +2273,7 @@ typedef struct CrowdCoverDrawNode {
             u8 hi;
             u8 a;
         } c;
-    } unk20;
+    } alpha;
     /* 0x22 */ u16 ngfx;
     /* 0x24 */ s16 entry;
     /* 0x26 */ char unk26[2];
@@ -2228,16 +2287,17 @@ typedef struct CrowdCoverDrawNode {
     /* 0x58 */ Vec rot;
 } CrowdCoverDrawNode;
 
-extern CrowdCoverDrawNode *D_8010D928_crowd_cover;
-extern CrowdCoverDrawNode *D_8010D990_crowd_cover;
-void func_80109044_crowd_cover(Vec *, f32 *);
-void func_8010B754_crowd_cover(void);
-void func_8010B8A8_crowd_cover(CrowdCoverDrawCam *, void *);
-Gfx *func_8010BD74_crowd_cover(Gfx *, CrowdCoverDrawNode *, void *, f32 *);
-void func_8010C45C_crowd_cover(void);
+extern CrowdCoverDrawNode *crowdCover_SortListNext;
+extern CrowdCoverDrawNode *crowdCover_XluSortListNext;
+void crowdCover_DirToAngles(Vec *, f32 *);
+void crowdCover_BillboardBufferSwap(void);
+void crowdCover_BillboardSort(CrowdCoverDrawCam *, void *);
+Gfx *crowdCover_BillboardDLAdd(Gfx *, CrowdCoverDrawNode *, void *, f32 *);
+void crowdCover_BillboardAnimUpdate(void);
 extern s8 HmfPauseF;
 
-void func_8010BB4C_crowd_cover(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
+// Draw all billboards for one camera.
+void crowdCover_BillboardDraw(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
     u8 pad0[0x80];
     u8 mtx[0x140];
     f32 dirn[4];
@@ -2251,8 +2311,8 @@ void func_8010BB4C_crowd_cover(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
     dir.x = cam->pos.x - cam->at.x;
     dir.y = cam->pos.y - cam->at.y;
     dir.z = cam->pos.z - cam->at.z;
-    func_80109044_crowd_cover(&dir, dirn);
-    func_8010B754_crowd_cover();
+    crowdCover_DirToAngles(&dir, dirn);
+    crowdCover_BillboardBufferSwap();
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_2CYCLE);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
@@ -2260,23 +2320,23 @@ void func_8010BB4C_crowd_cover(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
     gSPClearGeometryMode(gfx++, 0x060600);
     gSPSetGeometryMode(gfx++, 0x280004);
     gDPSetAlphaDither(gfx++, G_AD_PATTERN);
-    func_8010B8A8_crowd_cover(cam, mtx);
-    for (node = D_8010D928_crowd_cover; node != NULL; node = node->next) {
-        gfx = func_8010BD74_crowd_cover(gfx, node, mtx, dirn);
+    crowdCover_BillboardSort(cam, mtx);
+    for (node = crowdCover_SortListNext; node != NULL; node = node->next) {
+        gfx = crowdCover_BillboardDLAdd(gfx, node, mtx, dirn);
     }
-    for (node = D_8010D990_crowd_cover; node != NULL; node = node->next) {
-        gfx = func_8010BD74_crowd_cover(gfx, node, mtx, dirn);
+    for (node = crowdCover_XluSortListNext; node != NULL; node = node->next) {
+        gfx = crowdCover_BillboardDLAdd(gfx, node, mtx, dirn);
     }
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
     *gfxp = gfx;
     if (!HmfPauseF) {
-        func_8010C45C_crowd_cover();
+        crowdCover_BillboardAnimUpdate();
     }
 }
 
-extern s16 D_8010CA84_crowd_cover[];
-extern s16 D_8010CA8C_crowd_cover[];
-extern s16 D_8010CA94_crowd_cover[];
+extern s16 crowdCover_BillboardFilter[];
+extern s16 crowdCover_BillboardPerspective[];
+extern s16 crowdCover_BillboardAlphaMode[];
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 void HuMtxRotXF(f32 (*)[4], f32);
@@ -2290,7 +2350,8 @@ void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
         _g->words.w1 = (b);       \
     }
 
-Gfx *func_8010BD74_crowd_cover(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f32 *dirn) {
+// Add one billboard to the display list.
+Gfx *crowdCover_BillboardDLAdd(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f32 *dirn) {
     f32 s[4][4];
     f32 m[4][4];
     f32 mf[4][4];
@@ -2305,9 +2366,9 @@ Gfx *func_8010BD74_crowd_cover(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f
 
     entry = &node->model->entries[node->entry];
     PGD_W(0xE7000000, 0);
-    PGD_W(0xE3001201, D_8010CA8C_crowd_cover[(node->flags >> 2) & 3]);
-    PGD_W(0xE3001801, D_8010CA84_crowd_cover[(node->flags >> 4) & 3]);
-    PGD_W(0xE2001E01, D_8010CA94_crowd_cover[(node->flags >> 22) & 3]);
+    PGD_W(0xE3001201, crowdCover_BillboardPerspective[(node->flags >> 2) & 3]);
+    PGD_W(0xE3001801, crowdCover_BillboardFilter[(node->flags >> 4) & 3]);
+    PGD_W(0xE2001E01, crowdCover_BillboardAlphaMode[(node->flags >> 22) & 3]);
     if (node->flags & 0x10000) {
         PGD_W(0xD9FFFFFF, 0x20000);
     } else {
@@ -2322,12 +2383,12 @@ Gfx *func_8010BD74_crowd_cover(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f
         if (mflags & 0x8000) {
             cc = 0x4850;
             rm = 0x100000;
-            if (node->unk20.h == 0x100) {
+            if (node->alpha.h == 0x100) {
                 PGD_W(0xFCFFFE04, 0xFFFDF3F8);
             } else {
                 PGD_W(0xFCFF9604, 0xFF11FFFF);
             }
-        } else if (node->unk20.h == 0x100) {
+        } else if (node->alpha.h == 0x100) {
             cc = 0x3038;
             if (node->flags & 0x2000000) {
                 PGD_W(0xFC60FE04, 0x3FFDF3F8);
@@ -2374,11 +2435,11 @@ Gfx *func_8010BD74_crowd_cover(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f
         PGD_W(0xD9FEFFFF, 0);
         PGD_W(0xE200001C, cc | rm | 0x0C080000);
     }
-    PGD_W(0xFA000000, (node->r << 24) | (node->g << 16) | (node->b << 8) | node->unk20.c.a);
-    vtx = D_8010D8FC_crowd_cover;
+    PGD_W(0xFA000000, (node->r << 24) | (node->g << 16) | (node->b << 8) | node->alpha.c.a);
+    vtx = crowdCover_DrawBufferPos;
     mtx = (Mtx *)(vtx + node->nvtx * 32);
     dl = (Gfx *)(mtx + 1);
-    D_8010D8FC_crowd_cover = dl + node->ngfx;
+    crowdCover_DrawBufferPos = dl + node->ngfx;
     guMtxIdentF(mf);
     if (node->flags & 0x4000000) {
         mf[3][0] = -node->x;
@@ -2446,16 +2507,17 @@ typedef struct CrowdCoverAnimEnt {
     /* 0x34 */ char unk34[0x34];
 } CrowdCoverAnimEnt; // sizeof 0x68
 
-void func_8010B228_crowd_cover(s16);
+void crowdCover_BillboardKill(s16);
 
-void func_8010C45C_crowd_cover(void) {
+// Advance the billboard animations.
+void crowdCover_BillboardAnimUpdate(void) {
     CrowdCoverAnimEnt *ent;
     CrowdCoverAnimData *anim;
     s32 i;
     s32 num;
 
-    for (i = 0; i < D_8010D904_crowd_cover; i++) {
-        ent = (CrowdCoverAnimEnt *)&D_8010D8EC_crowd_cover[i];
+    for (i = 0; i < crowdCover_BillboardMax; i++) {
+        ent = (CrowdCoverAnimEnt *)&crowdCover_Billboard[i];
         if (ent->func != NULL) {
             ent->func(ent);
         }
@@ -2481,7 +2543,7 @@ void func_8010C45C_crowd_cover(void) {
                         ent->frame--;
                         ent->time += 1.0f;
                         if (ent->attr & 0x40000000) {
-                            func_8010B228_crowd_cover(i);
+                            crowdCover_BillboardKill(i);
                         }
                         break;
                     } else if (ent->attr & 0x40000000) {
@@ -2496,16 +2558,17 @@ void func_8010C45C_crowd_cover(void) {
     }
 }
 
-void func_8010C61C_crowd_cover(void) {
+// Free every billboard.
+void crowdCover_BillboardKillAll(void) {
     s32 i;
 
-    for (i = 0; i < D_8010D904_crowd_cover; i++) {
-        func_8010B228_crowd_cover(i);
+    for (i = 0; i < crowdCover_BillboardMax; i++) {
+        crowdCover_BillboardKill(i);
     }
     for (i = 0; i < 3; i++) {
-        if (D_8010D8F0_crowd_cover[i] != NULL) {
-            HuMemFree(D_8010D8F0_crowd_cover[i]);
+        if (crowdCover_DrawBuffer[i] != NULL) {
+            HuMemFree(crowdCover_DrawBuffer[i]);
         }
     }
-    HuMemFree(D_8010D8EC_crowd_cover);
+    HuMemFree(crowdCover_Billboard);
 }

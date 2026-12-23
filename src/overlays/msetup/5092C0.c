@@ -1,4 +1,5 @@
 #include "common.h"
+#include "msetup.h"
 
 typedef struct MsCurItem {
     /* 0x0 */ s16 spr;
@@ -32,14 +33,14 @@ typedef struct MsCurIcons {
     s16 espr[4];
 } MsCurIcons;
 
-extern s32 D_80119AD0_msetup[];
-extern s16 D_80119CB0_msetup[];
-extern s32 D_80119CC0_msetup[];
-extern s32 D_80119CE0_msetup[];
-extern s32 D_80119D00_msetup[];
-extern s32 D_80119D20_msetup[];
-extern s16 D_8011A906_msetup;
-s16 func_8010D4DC_msetup(MsCurPos *, u8 *, s32, s16, s16, s16);
+extern s32 msetup_CursorSprTbl[];
+extern s16 msetup_CharVoiceTbl[];
+extern s32 msetup_PartyCharMesTbl[];
+extern s32 msetup_DuelCharMesTbl[];
+extern s32 msetup_RoomCharMesTbl[];
+extern s32 msetup_StoryRoomCharMesTbl[];
+extern s16 msetup_PartnerSel;
+s16 msetup_CursorMoveGet(MsCurPos *, u8 *, s32, s16, s16, s16);
 
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;
@@ -64,59 +65,59 @@ void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 void Hu3DModelAttrChange(s16, s32, s32);
 void HuSprKill(s16);
-void func_8010B82C_msetup(s32);
-s32 func_8010B858_msetup();
-void func_8010B998_msetup();
-s32 func_8010D684_msetup(s16, s16 *);
-void func_8010DDD8_msetup(void *);
-omObjData *func_8010DE38_msetup(s32, s32, s32);
-void func_8010E4BC_msetup(Array2D *, s32, f32);
-void func_8010E4D8_msetup(s16 (*)[18], s32);
-void func_8010E8C8_msetup(void *, s16, s16, f32, f32, f32, f32, s16);
-void func_8010F320_msetup(Process *, s32, s16, s16);
-extern s32 D_80119420_msetup;
-extern s32 D_80119E94_msetup[];
-extern s32 D_80119EAC_msetup[];
-extern s32 D_80119EC4_msetup[];
-extern s32 D_80119EE0_msetup[];
-extern s16 D_8011A938_msetup;
-extern s16 D_8011A948_msetup;
-extern u8 D_8011AA45_msetup; // board index chosen
-extern s16 D_8011A890_msetup;
+void msetup_MesSet(s32);
+s32 msetup_MesWait();
+void msetup_MesClear();
+s32 msetup_PadTrigGet(s16, s16 *);
+void msetup_ArrowsKill(void *);
+omObjData *msetup_ArrowsCreate(s32, s32, s32);
+void msetup_PanelPairCreate(Array2D *, s32, f32);
+void msetup_PanelsDynamicFree(s16 (*)[18], s32);
+void msetup_PanelsSpin(void *, s16, s16, f32, f32, f32, f32, s16);
+void msetup_SummarySet(Process *, s32, s16, s16);
+extern s32 msetup_SummaryProcess;
+extern s32 msetup_BoardSprTbl[];
+extern s32 msetup_DuelBoardSprTbl[];
+extern s32 msetup_BoardMesTbl[];
+extern s32 msetup_DuelBoardMesTbl[];
+extern s16 msetup_Type;
+extern s16 msetup_FirstPad;
+extern u8 msetup_BoardNo; // board index chosen
+extern s16 msetup_MesWin;
 typedef struct MsetupSel5 {
     /* 0x00 */ u8 pad[4];
     /* 0x04 */ u8 chr[4];
-    /* 0x08 */ u8 com[4];
-    /* 0x0C */ u8 unk0C[4];
-    /* 0x10 */ u8 first;
-    /* 0x11 */ u8 count;
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-    /* 0x14 */ u8 unk14;
-    /* 0x15 */ u8 unk15;
-    /* 0x16 */ u8 unk16;
-    /* 0x17 */ u8 unk17;
+    /* 0x08 */ u8 cpuLevel[4];
+    /* 0x0C */ u8 handicap[4];
+    /* 0x10 */ u8 humanNum;
+    /* 0x11 */ u8 comNum;
+    /* 0x12 */ u8 turns;
+    /* 0x13 */ u8 bonusOn;
+    /* 0x14 */ u8 padNum;
+    /* 0x15 */ u8 boardNo;
+    /* 0x16 */ u8 gameLength;
+    /* 0x17 */ u8 easyOnly;
 } MsetupSel5;
-extern MsetupSel5 D_8011AA30_msetupSel;
+extern MsetupSel5 msetup_Sel;
 
 typedef struct UnkStarLift {
     char unk_00[0x04];
-    s16 unk4;
+    s16 result;
 } UnkStarLift;
 
 s32 _CheckFlag(s32);            /* extern */
 s16 HuSprResRead(void *); /* extern */
 
-s32 func_80113ED4_msetup(UnkStarLift *arg0);
+s32 msetup_BoardSelect(UnkStarLift *arg0);
 
-void func_8010BA6C_msetup(s32, s32);
+void msetup_PlayersCreate(s32, s32);
 
-void func_8010BC18_msetup(s32, s32);
+void msetup_PlayersRemove(s32, s32);
 
 s32 HuAnimDataRead(void *);
 
-extern s32 D_8011A8B0_msetup[];
-void func_8010EB94_msetup(void);
+extern s32 msetup_SummaryWork[];
+void msetup_SummaryProc(void);
 
 typedef struct OpSwirlParticle {
     /* 0x00 */ char unk00[4];
@@ -146,7 +147,7 @@ typedef struct OpSwirlWork {
 } OpSwirlWork;
 
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
-void func_8010CE8C_msetup(s16);
+void msetup_SwirlUpdate(s16);
 
 typedef struct MsetupSlotWork {
     /* 0x00 */ s16 unk00[2];
@@ -154,24 +155,24 @@ typedef struct MsetupSlotWork {
     /* 0x14 */ s16 unk14[8];
 } MsetupSlotWork;
 
-s16 func_801138F8_msetup(s32, s32, s32 *, s32);
-extern s32 D_80119E58_msetup[];
+s16 msetup_TwoChoiceSelect(s32, s32, s32 *, s32);
+extern s32 msetup_HandicapMesTbl[];
 
-s16 func_801138F8_msetup(s32, s32, s32 *, s32);
-extern s32 D_80119E64_msetup[];
+s16 msetup_TwoChoiceSelect(s32, s32, s32 *, s32);
+extern s32 msetup_BonusMesTbl[];
 
-s16 func_801138F8_msetup(s32, s32, s32 *, s32);
-extern s32 D_80119E70_msetup[];
+s16 msetup_TwoChoiceSelect(s32, s32, s32 *, s32);
+extern s32 msetup_DuelHandicapMesTbl[];
 
 typedef struct MsetupEntry14 {
     /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
+    /* 0x02 */ s16 cmd;
     /* 0x04 */ char unk04[0x10];
 } MsetupEntry14; // sizeof 0x14
-extern MsetupEntry14 D_8011A9F0_msetup[];
+extern MsetupEntry14 msetup_PlayerCmdTbl[];
 
-extern s32 D_80119E7C_msetup[];
-extern s32 D_80119E88_msetup[];
+extern s32 msetup_DuelMinigameMesTbl[];
+extern s32 msetup_MinigameMesTbl[];
 
 typedef struct MsetupPosWork {
     /* 0x00 */ Vec pos[4];
@@ -203,25 +204,27 @@ typedef struct MsetupMenu {
     /* 0x84 */ MsetupMenuEnt *ents;
 } MsetupMenu;
 
-extern s16 D_8011A058_msetup[4][4];
-extern s16 D_8011A078_msetup[4][4];
-extern Vec D_8011A028_msetup[];
+extern s16 msetup_PlayerNumSlotTbl[4][4];
+extern s16 msetup_PlayerNumSlot3Tbl[4][4];
+extern Vec msetup_PlayerNumPanelPosTbl[];
 
 void HmfAnimSpeedSet(s16, f32);
 u16 HmfAnimRead(void *, s32, char *);
-extern s32 D_8011A098_msetup[];
-extern f32 D_8011A0A8_msetup[];
-extern f32 D_8011A0B8_msetup[];
-extern s32 D_80119B34_msetup[];
-extern char D_8011A6D8_msetup[];
+extern s32 msetup_PlayerNumSprTbl[];
+extern f32 msetup_PlayerNumSlotRotTbl[];
+extern f32 msetup_HumanNumTbl[];
+extern s32 msetup_PlayerNumMesTbl[];
+extern char msetup_PanelTexName[];
 
-void func_8010D060_msetup(MsetupMenu *menu, s16 i) {
+// Set bit 0x80 of a menu entry.
+void msetup_MenuEntFlagSet(MsetupMenu *menu, s16 i) {
     if (menu->ents[i].unk03 != -1) {
         menu->ents[i].unk09 |= 0x80;
     }
 }
 
-void func_8010D094_msetup(MsetupMenu *menu, s16 i) {
+// Clear bit 0x80 of a menu entry.
+void msetup_MenuEntFlagClear(MsetupMenu *menu, s16 i) {
     if (menu->ents[i].unk03 != -1) {
         menu->ents[i].unk09 &= 0x7F;
     }
@@ -237,7 +240,8 @@ s16 HmfStringHash(char *);
 s32 strcmp(const char *, const char *);
 void osSyncPrintf(const char *, ...);
 
-s16 func_8010D0C8_msetup(s16 mdl, char *name) {
+// Find the material that uses the named texture, or -1. The original name is mSetupGetMpAttrIdx.
+s16 msetup_MpAttrIdxGet(s16 mdl, char *name) {
     HmfData *hmf;
     MsetupTexEnt *found;
     s32 i;
@@ -267,7 +271,8 @@ s16 func_8010D0C8_msetup(s16 mdl, char *name) {
     return i;
 }
 
-s16 func_8010D234_msetup(MsCurPos *pos, u8 *used, s16 n, s16 cur, s16 dx, s16 dy) {
+// Find the closest free cursor position in the given direction, or -1.
+s16 msetup_CursorNearFind(MsCurPos *pos, u8 *used, s16 n, s16 cur, s16 dx, s16 dy) {
     f32 cx;
     f32 cy;
     f32 len;
@@ -316,9 +321,10 @@ s16 func_8010D234_msetup(MsCurPos *pos, u8 *used, s16 n, s16 cur, s16 dx, s16 dy
     return sel;
 }
 
-s16 func_8010D234_msetup(MsCurPos *, u8 *, s16, s16, s16, s16);
+s16 msetup_CursorNearFind(MsCurPos *, u8 *, s16, s16, s16, s16);
 
-s16 func_8010D4DC_msetup(MsCurPos *pos, u8 *buf, s32 a2, s16 a3, s16 pad, s16 btn) {
+// Turn the stick or D-pad into a direction and find the next cursor position.
+s16 msetup_CursorMoveGet(MsCurPos *pos, u8 *buf, s32 a2, s16 a3, s16 pad, s16 btn) {
     s16 dx;
     s16 dy;
 
@@ -342,10 +348,11 @@ s16 func_8010D4DC_msetup(MsCurPos *pos, u8 *buf, s32 a2, s16 a3, s16 pad, s16 bt
             dy = -100;
         }
     }
-    return func_8010D234_msetup(pos, buf, a2, a3, dx, dy);
+    return msetup_CursorNearFind(pos, buf, a2, a3, dx, dy);
 }
 
-s16 func_8010D5EC_msetup(s16 pad) {
+// Held buttons of a pad, with the stick added as direction bits.
+s16 msetup_PadDirGet(s16 pad) {
     u16 buttons = D_800CDA7C_main[pad];
     s8 stickY = D_800D20A1_main[pad];
     s8 stickX = D_800CBB6E_main[pad];
@@ -363,12 +370,13 @@ s16 func_8010D5EC_msetup(s16 pad) {
     return buttons;
 }
 
-s32 func_8010D684_msetup(s16 pad, s16 *prev) {
+// Buttons and stick directions newly pressed since the last call.
+s32 msetup_PadTrigGet(s16 pad, s16 *prev) {
     u16 old;
     s16 cur;
 
     old = *prev;
-    cur = func_8010D5EC_msetup(pad);
+    cur = msetup_PadDirGet(pad);
     old &= cur;
     old ^= cur;
     *prev = cur;
@@ -385,7 +393,8 @@ typedef struct MsetupSlideWork {
     /* 0x12 */ s16 attr;
 } MsetupSlideWork;
 
-void func_8010D6D0_msetup(void) {
+// A sprite that slides to the position chosen in its work and fades in or out.
+void msetup_SlideSprProc(void) {
     MsetupSlideWork *w;
     MsCurPos *pos;
     s16 file;
@@ -512,7 +521,8 @@ typedef struct MsetupArrowWork {
     /* 0x08 */ MsetupArrowPos pos[2];
 } MsetupArrowWork; // sizeof 0x10
 
-void func_8010DAC4_msetup(omObjData *obj) {
+// Fade the two arrows in or out, or bump one of them, as work[0] asks.
+void msetup_ArrowsUpdate(omObjData *obj) {
     MsetupArrowWork *w = obj->data;
     s32 alpha;
     u16 spr;
@@ -613,7 +623,8 @@ void func_8010DAC4_msetup(omObjData *obj) {
     }
 }
 
-void func_8010DDD8_msetup(void *arg0) {
+// Delete the arrows.
+void msetup_ArrowsKill(void *arg0) {
     omObjData *obj = arg0;
 
     espKill(obj->model[0]);
@@ -631,17 +642,18 @@ typedef struct MsetupGaugeWork {
     /* 0x0C */ s16 x1;
     /* 0x0E */ s16 y1;
 } MsetupGaugeWork; // sizeof 0x10
-void func_8010DAC4_msetup(omObjData *);
+void msetup_ArrowsUpdate(omObjData *);
 void *HuMemAllocTag(s32, s32);
 
-omObjData *func_8010DE38_msetup(s32 x0, s32 x1, s32 y) {
+// Create a pair of arrows at x0 and x1.
+omObjData *msetup_ArrowsCreate(s32 x0, s32 x1, s32 y) {
     omObjData *obj;
     MsetupGaugeWork *w;
     s16 file;
     u16 spr;
     s16 i;
 
-    obj = omAddObj(0x17D0, 4, 0, -1, func_8010DAC4_msetup);
+    obj = omAddObj(0x17D0, 4, 0, -1, msetup_ArrowsUpdate);
     if (obj == NULL) {
         return NULL;
     }
@@ -672,7 +684,8 @@ omObjData *func_8010DE38_msetup(s32 x0, s32 x1, s32 y) {
     return obj;
 }
 
-s16 func_8010E00C_msetup(omObjData *obj, s16 value) {
+// Set how many sparkle emitters are used, at most 4.
+s16 msetup_SparkleCountSet(omObjData *obj, s16 value) {
     MSetupE00CWork *work;
 
     if (obj == NULL) {
@@ -686,7 +699,8 @@ s16 func_8010E00C_msetup(omObjData *obj, s16 value) {
     return value;
 }
 
-void func_8010E044_msetup(omObjData *obj, s16 index, s16 value, f32 x, f32 y, f32 z) {
+// Set the position and spread of a sparkle emitter.
+void msetup_SparkleEmitterSet(omObjData *obj, s16 index, s16 value, f32 x, f32 y, f32 z) {
     MsetupPosWork *work;
 
     if (obj != NULL) {
@@ -700,12 +714,13 @@ void func_8010E044_msetup(omObjData *obj, s16 index, s16 value, f32 x, f32 y, f3
     }
 }
 
-extern f32 D_80119AF4_msetup;
-extern f32 D_80119AF8_msetup;
-extern f32 D_80119AFC_msetup;
+extern f32 msetup_SparkleParamA;
+extern f32 msetup_SparkleParamB;
+extern f32 msetup_SparkleParamC;
 void HuParticleEmit(s16, f32, f32, f32);
 
-void func_8010E09C_msetup(omObjData *obj) {
+// While work[0] is 1, emit a particle at each emitter.
+void msetup_SparkleUpdate(omObjData *obj) {
     s16 new_var;
     s32 mdl;
     MsetupPosWork *w;
@@ -719,7 +734,7 @@ void func_8010E09C_msetup(omObjData *obj) {
     mdl = obj->model[0];
     new_var2 = mdl;
     if (obj->work[1] != obj->work[2]) {
-        HuParticleEmitterParamSet(new_var2, D_80119AF4_msetup, D_80119AF8_msetup, D_80119AFC_msetup);
+        HuParticleEmitterParamSet(new_var2, msetup_SparkleParamA, msetup_SparkleParamB, msetup_SparkleParamC);
         obj->work[2] = obj->work[1];
     }
     w = obj->data;
@@ -751,16 +766,17 @@ typedef struct MsetupCursorBC {
 } MsetupCursorBC;
 void *HuMemAllocTag(s32, s32);
 s16 HuParticleModelCreate(s32, s32);
-void func_8010E09C_msetup(omObjData *);
-extern omObjData *D_80119AF0_msetup;
+void msetup_SparkleUpdate(omObjData *);
+extern omObjData *msetup_SparkleObj;
 
-omObjData *func_8010E21C_msetup(void) {
+// Create the sparkle particle object.
+omObjData *msetup_SparkleCreate(void) {
     omObjData *obj;
     void *w;
     s16 mdl;
     MsetupCursorBC *bc;
 
-    D_80119AF0_msetup = obj = omAddObj(0x17D0, 1, 0, -1, func_8010E09C_msetup);
+    msetup_SparkleObj = obj = omAddObj(0x17D0, 1, 0, -1, msetup_SparkleUpdate);
     if (obj == NULL) {
         return NULL;
     }
@@ -787,12 +803,13 @@ typedef struct MsetupRing {
     /* 0x1A */ s16 anim;
     /* 0x1C */ s16 slot;
     /* 0x1E */ s16 prevSlot;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ char unk22[2];
+    /* 0x20 */ s16 flags;
+    /* 0x22 */ char pad22[2];
 } MsetupRing; // sizeof 0x24
-extern Vec D_80119B20_msetup;
+extern Vec msetup_PanelStartPos;
 
-void func_8010E32C_msetup(void *arg, s32 n, f32 rotY, s32 link) {
+// Create n spinning panels at the start position.
+void msetup_PanelsCreate(void *arg, s32 n, f32 rotY, s32 link) {
     MsetupRing *r;
     Vec *rot;
     s16 base;
@@ -807,7 +824,7 @@ void func_8010E32C_msetup(void *arg, s32 n, f32 rotY, s32 link) {
             mdl = Hu3DModelLink(base);
         }
         ((MsetupRing *)arg)[i].mdl = mdl;
-        ((MsetupRing *)arg)[i].unk20 = 0;
+        ((MsetupRing *)arg)[i].flags = 0;
         r = &((MsetupRing *)arg)[i];
         rot = &r->rot;
         r->rot.x = r->rot.z = 0.0f;
@@ -817,20 +834,22 @@ void func_8010E32C_msetup(void *arg, s32 n, f32 rotY, s32 link) {
             rot->y = rotY;
         }
         Hu3DModelRotSet(mdl, rot->x, rot->y, rot->z);
-        r->pos = D_80119B20_msetup;
+        r->pos = msetup_PanelStartPos;
         Hu3DModelPosSet(mdl, r->pos.x, r->pos.y, r->pos.z);
         Hu3DModelScaleSet(mdl, 0.1f, 0.1f, 0.1f);
         HuPrcVSleep();
     }
 }
 
-void func_8010E32C_msetup(void *, s32, f32, s32);
+void msetup_PanelsCreate(void *, s32, f32, s32);
 
-void func_8010E4BC_msetup(Array2D *arg0, s32 arg1, f32 arg2) {
-    func_8010E32C_msetup(arg0, arg1, arg2, 1);
+// Create n panels that share their model data.
+void msetup_PanelPairCreate(Array2D *arg0, s32 arg1, f32 arg2) {
+    msetup_PanelsCreate(arg0, arg1, arg2, 1);
 }
 
-void func_8010E4D8_msetup(s16 (*row)[18], s32 n) {
+// Call Hu3DModelDynamicFree on each panel model.
+void msetup_PanelsDynamicFree(s16 (*row)[18], s32 n) {
     s32 i;
 
     for (i = 0; i < n; i++, row++) {
@@ -843,7 +862,8 @@ typedef struct MsetupRingGoal {
     /* 0x0C */ f32 rotY;
 } MsetupRingGoal;
 
-void func_8010E52C_msetup(MsetupRing *ring, MsetupRingGoal *goal, s16 n, s16 steps, s16 *mdls, s16 cnt, f32 scale0, f32 scale1) {
+// Move the panels to goal positions over a number of frames, scaling extra models with them.
+void msetup_PanelsMove(MsetupRing *ring, MsetupRingGoal *goal, s16 n, s16 steps, s16 *mdls, s16 cnt, f32 scale0, f32 scale1) {
     MsetupRing *r;
     Vec p;
     f32 t;
@@ -861,7 +881,7 @@ void func_8010E52C_msetup(MsetupRing *ring, MsetupRingGoal *goal, s16 n, s16 ste
     for (j = 0; j < steps; j++) {
         t = (f32)j / steps;
         for (i = 0; i < n; i++) {
-            if (ring[i].unk20 & 1) {
+            if (ring[i].flags & 1) {
                 continue;
             }
             mdl = ring[i].mdl;
@@ -894,7 +914,7 @@ void func_8010E52C_msetup(MsetupRing *ring, MsetupRingGoal *goal, s16 n, s16 ste
         HuPrcVSleep();
     }
     for (i = 0; i < n; i++) {
-        if (ring[i].unk20 & 1) {
+        if (ring[i].flags & 1) {
             continue;
         }
         mdl = ring[i].mdl;
@@ -913,7 +933,8 @@ void func_8010E52C_msetup(MsetupRing *ring, MsetupRingGoal *goal, s16 n, s16 ste
     }
 }
 
-void func_8010E8C8_msetup(void *arg, s16 n, s16 steps, f32 rotY, f32 posY, f32 scale0, f32 scale1, s16 cnt) {
+// Spin the panels while moving and scaling them, with sparkles.
+void msetup_PanelsSpin(void *arg, s16 n, s16 steps, f32 rotY, f32 posY, f32 scale0, f32 scale1, s16 cnt) {
     MsetupRing *r;
     f32 dRot;
     f32 dPos;
@@ -923,10 +944,10 @@ void func_8010E8C8_msetup(void *arg, s16 n, s16 steps, f32 rotY, f32 posY, f32 s
     s32 i;
     Vec *pos;
 
-    if ((D_80119AF0_msetup != NULL) & (cnt != 0)) {
-        D_80119AF0_msetup->work[0] = 1;
-        D_80119AF0_msetup->work[1] = 1;
-        cnt = func_8010E00C_msetup(D_80119AF0_msetup, cnt);
+    if ((msetup_SparkleObj != NULL) & (cnt != 0)) {
+        msetup_SparkleObj->work[0] = 1;
+        msetup_SparkleObj->work[1] = 1;
+        cnt = msetup_SparkleCountSet(msetup_SparkleObj, cnt);
     } else {
         cnt = 0;
     }
@@ -936,7 +957,7 @@ void func_8010E8C8_msetup(void *arg, s16 n, s16 steps, f32 rotY, f32 posY, f32 s
     for (; steps != 0; steps--) {
         r = arg;
         for (i = 0; i < n; i++) {
-            if (r->unk20 & 1) {
+            if (r->flags & 1) {
                 continue;
             }
             mdl = r->mdl;
@@ -954,7 +975,7 @@ void func_8010E8C8_msetup(void *arg, s16 n, s16 steps, f32 rotY, f32 posY, f32 s
             Hu3DModelPosSet(mdl, pos->x, pos->y, pos->z);
             Hu3DModelScaleSet(mdl, scale0, scale0, scale0);
             if (i < cnt) {
-                func_8010E044_msetup(D_80119AF0_msetup, i, 120, pos->x, pos->y, pos->z);
+                msetup_SparkleEmitterSet(msetup_SparkleObj, i, 120, pos->x, pos->y, pos->z);
             }
             r++;
         }
@@ -963,13 +984,13 @@ void func_8010E8C8_msetup(void *arg, s16 n, s16 steps, f32 rotY, f32 posY, f32 s
     }
     r = arg;
     for (i = 0; i < n; i++) {
-        if (!(r->unk20 & 1)) {
+        if (!(r->flags & 1)) {
             Hu3DModelScaleSet(r->mdl, scale1, scale1, scale1);
             r++;
         }
     }
     if (cnt != 0) {
-        D_80119AF0_msetup->work[0] = 0;
+        msetup_SparkleObj->work[0] = 0;
     }
 }
 
@@ -979,9 +1000,10 @@ typedef struct MsetupLogoWork {
     /* 0x04 */ s16 mdl[8];
     /* 0x14 */ s16 spr[8];
 } MsetupLogoWork;
-extern f32 D_80119B0C_msetup[];
+extern f32 msetup_SummaryScaleTbl[];
 
-void func_8010EB94_msetup(void) {
+// Show the icons of the chosen board and turn count at the top of the screen.
+void msetup_SummaryProc(void) {
     f32 scale[2];
     f32 step[2];
     s16 flag[4];
@@ -1027,9 +1049,9 @@ void func_8010EB94_msetup(void) {
                         alpha[0] = 0;
                         speed[0] = 25;
                         id = mdl[2];
-                        if ((s16)D_8011A938_msetup == 0) {
+                        if ((s16)msetup_Type == 0) {
                             espScaleSet(id, 0.8f, 0.8f);
-                        } else if ((s16)D_8011A938_msetup == 1) {
+                        } else if ((s16)msetup_Type == 1) {
                             espScaleSet(id, 0.8f, 0.8f);
                         }
                         espPosSet(id, 0x107, 0x30);
@@ -1126,8 +1148,8 @@ void func_8010EB94_msetup(void) {
                 id = mdl[j];
                 if (id >= 0) {
                     scale[i] += step[i];
-                    if (D_80119B0C_msetup[j] <= scale[i]) {
-                        scale[i] = D_80119B0C_msetup[j];
+                    if (msetup_SummaryScaleTbl[j] <= scale[i]) {
+                        scale[i] = msetup_SummaryScaleTbl[j];
                         step[i] = 0.0f;
                     } else if (scale[i] <= 0.0f) {
                         scale[i] = 0.0f;
@@ -1184,11 +1206,13 @@ void func_8010EB94_msetup(void) {
     }
 }
 
-void func_8010F2BC_msetup(void) {
-    omAddPrcObj(func_8010EB94_msetup, 0x3F00, 0x600, 0)->user_data = D_8011A8B0_msetup;
+// Start the summary process.
+void msetup_SummaryCreate(void) {
+    omAddPrcObj(msetup_SummaryProc, 0x3F00, 0x600, 0)->user_data = msetup_SummaryWork;
 }
 
-s16 func_8010F2F4_msetup(Process *process, s16 val) {
+// Send a command to the summary process, or read it when val is 0.
+s16 msetup_SummaryCmd(Process *process, s16 val) {
     s16 *w = process->user_data;
 
     if (val == 0) {
@@ -1198,7 +1222,8 @@ s16 func_8010F2F4_msetup(Process *process, s16 val) {
     return val;
 }
 
-void func_8010F320_msetup(Process *process, s32 slot, s16 arg2, s16 arg3) {
+// Give the summary process the model or sprite of one of its slots.
+void msetup_SummarySet(Process *process, s32 slot, s16 arg2, s16 arg3) {
     MsetupSlotWork *work = process->user_data;
 
     work->unk04[(s16)slot] = arg2;
@@ -1210,7 +1235,8 @@ void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
-void func_8010F33C_msetup(s16 mdl, Vec *out, f32 (*hook)[4]) {
+// Turn a hook matrix of a model into a world position.
+void msetup_HookPosGet(s16 mdl, Vec *out, f32 (*hook)[4]) {
     f32 mtx[4][4];
     f32 res[4][4];
     HmfModel *m;
@@ -1227,11 +1253,12 @@ void func_8010F33C_msetup(s16 mdl, Vec *out, f32 (*hook)[4]) {
 
 void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
 
-void func_8010F43C_msetup(s16 mdl, char *name, Vec2f *out) {
+// Screen position of a named part of a model.
+void msetup_HookScreenPosGet(s16 mdl, char *name, Vec2f *out) {
     f32 mtx[4][4];
     Vec pos;
 
     Hu3DMotionObjMtxGet(mdl, HmfModelData[mdl].unk40, name, mtx);
-    func_8010F33C_msetup(mdl, &pos, mtx);
+    msetup_HookPosGet(mdl, &pos, mtx);
     Hu3DCam3DToScreen(0, &pos, out);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "msetup.h"
 
 typedef struct MsCurItem {
     /* 0x0 */ s16 spr;
@@ -32,14 +33,14 @@ typedef struct MsCurIcons {
     s16 espr[4];
 } MsCurIcons;
 
-extern s32 D_80119AD0_msetup[];
-extern s16 D_80119CB0_msetup[];
-extern s32 D_80119CC0_msetup[];
-extern s32 D_80119CE0_msetup[];
-extern s32 D_80119D00_msetup[];
-extern s32 D_80119D20_msetup[];
-extern s16 D_8011A906_msetup;
-s16 func_8010D4DC_msetup(MsCurPos *, u8 *, s32, s16, s16, s16);
+extern s32 msetup_CursorSprTbl[];
+extern s16 msetup_CharVoiceTbl[];
+extern s32 msetup_PartyCharMesTbl[];
+extern s32 msetup_DuelCharMesTbl[];
+extern s32 msetup_RoomCharMesTbl[];
+extern s32 msetup_StoryRoomCharMesTbl[];
+extern s16 msetup_PartnerSel;
+s16 msetup_CursorMoveGet(MsCurPos *, u8 *, s32, s16, s16, s16);
 
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;
@@ -64,43 +65,43 @@ void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 void Hu3DModelAttrChange(s16, s32, s32);
 void HuSprKill(s16);
-void func_8010B82C_msetup(s32);
-s32 func_8010B858_msetup();
-void func_8010B998_msetup();
-s32 func_8010D684_msetup(s16, s16 *);
-void func_8010DDD8_msetup(void *);
-omObjData *func_8010DE38_msetup(s32, s32, s32);
-void func_8010E4BC_msetup(Array2D *, s32, s32);
-void func_8010E4D8_msetup(Array2D *, s32);
-void func_8010E8C8_msetup(Array2D *, s32, s32, f32, f32, f32, f32, s32);
-void func_8010F320_msetup(Process *, s32, s16, s16);
-extern s32 D_80119420_msetup;
-extern s32 D_80119E94_msetup[];
-extern s32 D_80119EAC_msetup[];
-extern s32 D_80119EC4_msetup[];
-extern s32 D_80119EE0_msetup[];
-extern s16 D_8011A938_msetup;
-extern s16 D_8011A948_msetup;
-extern u8 D_8011AA45_msetup; // board index chosen
-extern s16 D_8011A890_msetup;
+void msetup_MesSet(s32);
+s32 msetup_MesWait();
+void msetup_MesClear();
+s32 msetup_PadTrigGet(s16, s16 *);
+void msetup_ArrowsKill(void *);
+omObjData *msetup_ArrowsCreate(s32, s32, s32);
+void msetup_PanelPairCreate(Array2D *, s32, s32);
+void msetup_PanelsDynamicFree(Array2D *, s32);
+void msetup_PanelsSpin(Array2D *, s32, s32, f32, f32, f32, f32, s32);
+void msetup_SummarySet(Process *, s32, s16, s16);
+extern s32 msetup_SummaryProcess;
+extern s32 msetup_BoardSprTbl[];
+extern s32 msetup_DuelBoardSprTbl[];
+extern s32 msetup_BoardMesTbl[];
+extern s32 msetup_DuelBoardMesTbl[];
+extern s16 msetup_Type;
+extern s16 msetup_FirstPad;
+extern u8 msetup_BoardNo; // board index chosen
+extern s16 msetup_MesWin;
 typedef struct UnkStarLift {
     char unk_00[0x04];
-    s16 unk4;
+    s16 result;
 } UnkStarLift;
 
 s32 _CheckFlag(s32);            /* extern */
 s16 HuSprResRead(void *); /* extern */
 
-s32 func_80113ED4_msetup(UnkStarLift *arg0);
+s32 msetup_BoardSelect(UnkStarLift *arg0);
 
-void func_8010BA6C_msetup(s32, s32);
+void msetup_PlayersCreate(s32, s32);
 
-void func_8010BC18_msetup(s32, s32);
+void msetup_PlayersRemove(s32, s32);
 
 s32 HuAnimDataRead(void *);
 
-extern s32 D_8011A8B0_msetup[];
-void func_8010EB94_msetup(void);
+extern s32 msetup_SummaryWork[];
+void msetup_SummaryProc(void);
 
 typedef struct OpSwirlParticle {
     /* 0x00 */ char unk00[4];
@@ -130,7 +131,7 @@ typedef struct OpSwirlWork {
 } OpSwirlWork;
 
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
-void func_8010CE8C_msetup(s16);
+void msetup_SwirlUpdate(s16);
 
 typedef struct MsetupSlotWork {
     /* 0x00 */ s16 unk00[2];
@@ -138,22 +139,22 @@ typedef struct MsetupSlotWork {
     /* 0x14 */ s16 unk14[8];
 } MsetupSlotWork;
 
-s16 func_801138F8_msetup(s32, s32, s32 *, s32);
-extern s32 D_80119E58_msetup[];
+s16 msetup_TwoChoiceSelect(s32, s32, s32 *, s32);
+extern s32 msetup_HandicapMesTbl[];
 
-extern s32 D_80119E64_msetup[];
+extern s32 msetup_BonusMesTbl[];
 
-extern s32 D_80119E70_msetup[];
+extern s32 msetup_DuelHandicapMesTbl[];
 
 typedef struct MsetupEntry14 {
     /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
+    /* 0x02 */ s16 cmd;
     /* 0x04 */ char unk04[0x10];
 } MsetupEntry14; // sizeof 0x14
-extern MsetupEntry14 D_8011A9F0_msetup[];
+extern MsetupEntry14 msetup_PlayerCmdTbl[];
 
-extern s32 D_80119E7C_msetup[];
-extern s32 D_80119E88_msetup[];
+extern s32 msetup_DuelMinigameMesTbl[];
+extern s32 msetup_MinigameMesTbl[];
 
 typedef struct MsetupPosWork {
     /* 0x00 */ Vec pos[4];
@@ -172,7 +173,8 @@ extern TextWindow *D_800CC69C_main;
 
 extern s8 D_800CBB6E_main[];
 
-s16 func_8010CAF0_msetup(s32 arg0, s32 arg1) {
+// Create a model whose parts circle and rise, updated by msetup_SwirlUpdate.
+s16 msetup_SwirlCreate(s32 arg0, s32 arg1) {
     s16 model = ModelRead3(arg0, arg1);
     HmfData *hmf;
     OpSwirlWork *work;
@@ -187,7 +189,7 @@ s16 func_8010CAF0_msetup(s32 arg0, s32 arg1) {
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_8010CE8C_msetup);
+    HuParticleSetup(model, -1, 0, msetup_SwirlUpdate);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -236,7 +238,8 @@ typedef struct MsetupBC {
     /* 0x58 */ MsetupBCPart *parts;
 } MsetupBC;
 
-void func_8010CC70_msetup(s16 mdl, f32 a, f32 b, f32 c, f32 d) {
+// Set the size and speed values of a swirl.
+void msetup_SwirlParamSet(s16 mdl, f32 a, f32 b, f32 c, f32 d) {
     HmfData *hmf;
     MsetupBC *bc;
     MsetupBCPart *p;
@@ -260,9 +263,10 @@ void func_8010CC70_msetup(s16 mdl, f32 a, f32 b, f32 c, f32 d) {
     }
 }
 
-u32 func_80106208_msetup(u32);
+u32 msetup_RandMod(u32);
 
-s32 func_8010CD14_msetup(s16 mdl, f32 x, f32 y, f32 z) {
+// Restart one finished part of a swirl at a position. Returns 0 if none is free.
+s32 msetup_SwirlEmit(s16 mdl, f32 x, f32 y, f32 z) {
     HmfData *hmf;
     MsetupBC *bc;
     MsetupBCPart *p;
@@ -277,9 +281,9 @@ s32 func_8010CD14_msetup(s16 mdl, f32 x, f32 y, f32 z) {
     bc->unk24 = z;
     for (i = 0; i < hmf->unk1A; i++, p++) {
         if (p->unk04 >= 180.0f) {
-            p->unk18 = func_80106208_msetup(360);
+            p->unk18 = msetup_RandMod(360);
             p->unk20 = bc->unk10 / 10.0f;
-            ang = func_80106208_msetup(150);
+            ang = msetup_RandMod(150);
             ang -= 75.0f;
             if (ang < 0.0f) {
                 ang += 360.0f;
@@ -321,7 +325,8 @@ typedef struct MsetupSwirlWork {
     /* 0x58 */ MsetupSwirlParticle *particles;
 } MsetupSwirlWork;
 
-void func_8010CE8C_msetup(s16 model) {
+// Move the active parts of a swirl.
+void msetup_SwirlUpdate(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     MsetupSwirlWork *work = (MsetupSwirlWork *)HmfModelData[model].unkBC;
     MsetupSwirlParticle *particle = work->particles;

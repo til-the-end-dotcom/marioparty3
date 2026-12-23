@@ -1,13 +1,15 @@
 #include "common.h"
+#include "msetup.h"
 
-extern s16 D_8011A948_msetup;
+extern s16 msetup_FirstPad;
 void espAttrSet(u16, s32);
-void func_80118D48_msetup(void);
+void msetup_StoryMain(void);
 
 f32 HuSprPos3DSet(s16, s16, s16, f32, f32, f32);
 extern s16 D_800D418E_main;
 
-void func_80117910_msetup(s16 grp, s16 mem, s16 cam, f32 x, f32 y, f32 z, f32 scale) {
+// Place a sprite at a 3D position, scaled by its distance.
+void msetup_SprPos3DSet(s16 grp, s16 mem, s16 cam, f32 x, f32 y, f32 z, f32 scale) {
     HuSprite *spr;
     HuCamera *c;
     f64 d;
@@ -49,30 +51,31 @@ typedef struct MsStoryIcon {
     /* 0x04 */ Vec ofs;
 } MsStoryIcon;
 
-extern Vec *D_8011A16C_msetup[];
-extern MsStoryIcon D_8011A178_msetup[];
-extern MsStoryIcon D_8011A218_msetup[];
-extern MsStoryIcon D_8011A2B8_msetup[];
-extern MsStoryIcon D_8011A3B8_msetup[];
-extern MsStoryIcon D_8011A428_msetup[];
-extern MsStoryIcon D_8011A478_msetup[];
-extern MsStoryIcon D_8011A4C8_msetup[];
-extern Vec D_8011A368_msetup[];
-extern Vec D_8011A38C_msetup[];
-extern MsCurPos *D_8011A544_msetup[];
-extern s32 D_8011A508_msetup[];
-extern u8 D_8011A550_msetup[];
-extern s16 D_8011A0D0_msetup[];
-extern MsCurPos D_8011A514_msetup[];
-s16 func_8010D4DC_msetup(MsCurPos *, u8 *, s32, s16, s16, s16);
-s32 func_8010D684_msetup(s16, s16 *);
-void func_8010D6D0_msetup(void);
+extern Vec *msetup_StoryPathTbl[];
+extern MsStoryIcon msetup_CharSignSparkleTbl[];
+extern MsStoryIcon msetup_LevelSignSparkleTbl[];
+extern MsStoryIcon msetup_MinigameSignSparkleTbl[];
+extern MsStoryIcon msetup_CharSignSprTbl[];
+extern MsStoryIcon msetup_LevelSign4SprTbl[];
+extern MsStoryIcon msetup_LevelSign3SprTbl[];
+extern MsStoryIcon msetup_MinigameSignSprTbl[];
+extern Vec msetup_CloudOfsTbl[];
+extern Vec msetup_CloudRotTbl[];
+extern MsCurPos *msetup_SignCursorPosTbl[];
+extern s32 msetup_SignCursorSprTbl[];
+extern u8 msetup_SignCursorStartTbl[];
+extern s16 msetup_StoryCharVoiceTbl[];
+extern MsCurPos msetup_CharCursorPosTbl[];
+s16 msetup_CursorMoveGet(MsCurPos *, u8 *, s32, s16, s16, s16);
+s32 msetup_PadTrigGet(s16, s16 *);
+void msetup_SlideSprProc(void);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 void Hu3DModelAttrChange(s16, s32, s32);
 void RepeatVibrator(s16, s16, s16, s16);
 
-void func_80117A3C_msetup(void) {
+// One sign of the story mode setup, hung from a cloud: characters, level or Mini-Games.
+void msetup_StorySignProc(void) {
     MsetupSlideWork slide;
     Vec ofs[16];
     Vec pos;
@@ -118,32 +121,32 @@ void func_80117A3C_msetup(void) {
     switch (w->kind) {
         case 0:
         default:
-            icons = D_8011A178_msetup;
+            icons = msetup_CharSignSparkleTbl;
             nIcons = 10;
-            items = D_8011A3B8_msetup;
+            items = msetup_CharSignSprTbl;
             nItems = 7;
             break;
         case 1:
-            icons = D_8011A218_msetup;
+            icons = msetup_LevelSignSparkleTbl;
             nIcons = 10;
             if (_CheckFlag(0x2D)) {
-                items = D_8011A428_msetup;
+                items = msetup_LevelSign4SprTbl;
                 nItems = 5;
                 max = 4;
             } else {
-                items = D_8011A478_msetup;
+                items = msetup_LevelSign3SprTbl;
                 nItems = 5;
                 max = 3;
             }
             break;
         case 2:
-            icons = D_8011A2B8_msetup;
+            icons = msetup_MinigameSignSparkleTbl;
             nIcons = 11;
-            items = D_8011A4C8_msetup;
+            items = msetup_MinigameSignSprTbl;
             nItems = 4;
             break;
     }
-    path = D_8011A16C_msetup[w->kind];
+    path = msetup_StoryPathTbl[w->kind];
     for (i = 0; i < nIcons; i++) {
         spr[i] = -1;
     }
@@ -218,20 +221,20 @@ void func_80117A3C_msetup(void) {
     Hu3DModelAttrChange(mdl2, 4, 0);
     Hu3DModelScaleSet(mdl, 0.8f, 0.8f, 0.8f);
     Hu3DModelScaleSet(mdl2, 0.8f, 0.8f, 0.8f);
-    dst = &D_8011A38C_msetup[w->kind];
+    dst = &msetup_CloudRotTbl[w->kind];
     Hu3DModelRotSet(mdl, dst->x, dst->y, dst->z);
     Hu3DModelRotSet(mdl2, dst->x, dst->y, dst->z);
-    mofs = &D_8011A368_msetup[w->kind];
+    mofs = &msetup_CloudOfsTbl[w->kind];
     pos.x = wp->x + mofs->x;
     pos.y = wp->y + mofs->y;
     pos.z = wp->z + mofs->z;
     Hu3DModelPosSet(mdl, pos.x, pos.y, pos.z);
     Hu3DModelPosSet(mdl2, pos.x, pos.y, pos.z);
-    omAddPrcObj(func_8010D6D0_msetup, 0x3F00, 0x800, 0)->user_data = &slide;
+    omAddPrcObj(msetup_SlideSprProc, 0x3F00, 0x800, 0)->user_data = &slide;
     slide.pos.x = 160;
     slide.pos.y = 120;
-    slide.tbl = D_8011A544_msetup[w->kind];
-    slide.file = D_8011A508_msetup[w->kind];
+    slide.tbl = msetup_SignCursorPosTbl[w->kind];
+    slide.file = msetup_SignCursorSprTbl[w->kind];
     slide.idx = -1;
     slide.cmd = 0;
     slide.time = 0;
@@ -245,10 +248,10 @@ void func_80117A3C_msetup(void) {
     t = 0.0f;
     len = 0.0f;
     lastCmd = 0;
-    cur = D_8011A550_msetup[w->kind];
+    cur = msetup_SignCursorStartTbl[w->kind];
     slide.idx = cur;
     slide.time = 4;
-    func_8010D684_msetup(D_8011A948_msetup, &padbuf);
+    msetup_PadTrigGet(msetup_FirstPad, &padbuf);
     while (TRUE) {
         if (lastCmd != w->cmd) {
             switch (w->cmd) {
@@ -309,7 +312,7 @@ void func_80117A3C_msetup(void) {
                     }
                     break;
                 case 5:
-                    func_8010D684_msetup(D_8011A948_msetup, &padbuf);
+                    msetup_PadTrigGet(msetup_FirstPad, &padbuf);
                     slide.cmd = 1;
                     switch (w->kind) {
                         case 0:
@@ -347,16 +350,16 @@ void func_80117A3C_msetup(void) {
             if (angle[i] > 360) {
                 angle[i] -= 360;
             }
-            func_80117910_msetup(grp, i, 0, x, y, z, 2.5f);
+            msetup_SprPos3DSet(grp, i, 0, x, y, z, 2.5f);
         }
         for (i = 0; i < nItems; i++) {
             dst = &items[i].ofs;
             x = wp->x + dst->x;
             y = wp->y + dst->y;
             z = wp->z + dst->z;
-            func_80117910_msetup(grp2, i, 0, x, y, z, 2.5f);
+            msetup_SprPos3DSet(grp2, i, 0, x, y, z, 2.5f);
             if (w->kind == 0) {
-                func_80117910_msetup(grp3, i, 0, x, y, z, 2.5f);
+                msetup_SprPos3DSet(grp3, i, 0, x, y, z, 2.5f);
             }
         }
         pos.x = wp->x + mofs->x;
@@ -372,12 +375,12 @@ void func_80117A3C_msetup(void) {
         prev.x = wp->x;
         prev.y = wp->y;
         prev.z = wp->z;
-        btn = func_8010D684_msetup(D_8011A948_msetup, &padbuf);
+        btn = msetup_PadTrigGet(msetup_FirstPad, &padbuf);
         if (lastCmd == 5) {
             switch (w->kind) {
                 case 0:
                     if (btn & 0xF00) {
-                        i = func_8010D4DC_msetup(D_8011A514_msetup, buf, 6, cur, D_8011A948_msetup, btn);
+                        i = msetup_CursorMoveGet(msetup_CharCursorPosTbl, buf, 6, cur, msetup_FirstPad, btn);
                         if (i >= 0 && i < sizeof(buf)) {
                             cur = i;
                         }
@@ -392,8 +395,8 @@ void func_80117A3C_msetup(void) {
                         w->cmd = 0;
                         w->result = cur;
                         HuSprAttrReset(grp2, cur + 1, 0x8000);
-                        HuAudFXPlay(D_8011A0D0_msetup[cur]);
-                        RepeatVibrator(D_8011A948_msetup, 5, 0, 5);
+                        HuAudFXPlay(msetup_StoryCharVoiceTbl[cur]);
+                        RepeatVibrator(msetup_FirstPad, 5, 0, 5);
                         for (i = 1; i < nItems; i++) {
                             if (i != cur + 1) {
                                 HuSprAttrReset(grp3, i, 0x8000);
@@ -471,22 +474,23 @@ void func_80117A3C_msetup(void) {
     }
 }
 
-/* MsetupStoryWork is defined above func_80117A3C_msetup. */
+/* MsetupStoryWork is defined above msetup_StorySignProc. */
 
 void HuWinStyledTPLvlSet(s16, s32);
-extern s16 D_8011A910_msetup;
-extern s16 D_8011AA48_msetup;
-extern s16 D_8011A944_msetup;
-extern s16 D_8011A946_msetup;
-extern s16 D_8011AA4C_msetup;
-extern s16 D_80119410_msetup;
+extern s16 msetup_StoryMesWin;
+extern s16 msetup_WipeType;
+extern s16 msetup_ExitType;
+extern s16 msetup_ExitEvent;
+extern s16 msetup_NextOvl;
+extern s16 msetup_ExitTimer;
 extern s8 D_800CE20A_main;
-extern u8 D_8011A3B0_msetup[];
-extern u8 D_8011A554_msetup[];
-void func_80106260_msetup(void *);
-void func_80117A3C_msetup(void);
+extern u8 msetup_StoryCharTbl[];
+extern u8 msetup_StoryCamera[];
+void msetup_CameraSet(void *);
+void msetup_StorySignProc(void);
 
-void func_80118D48_msetup(void) {
+// Setup before story mode: character, level and Mini-Game setting.
+void msetup_StoryMain(void) {
     MsetupStoryWork w0;
     MsetupStoryWork w1;
     MsetupStoryWork w2;
@@ -500,25 +504,25 @@ void func_80118D48_msetup(void) {
     u16 r;
 
     D_800CD280_main = 1;
-    func_80106260_msetup(D_8011A554_msetup);
+    msetup_CameraSet(msetup_StoryCamera);
     for (i = 0; i < 6; i++) {
         b[6] = -1;
         a[6] = -1;
     }
     memset(&w0, 0, sizeof(w0));
-    omAddPrcObj(func_80117A3C_msetup, 0x3F00, 0x800, 0)->user_data = &w0;
+    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &w0;
     w0.kind = 0;
     w0.pos.x = 0;
     w0.pos.y = 0;
     w0.pos.z = 0;
     memset(&w1, 0, sizeof(w1));
-    omAddPrcObj(func_80117A3C_msetup, 0x3F00, 0x800, 0)->user_data = &w1;
+    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &w1;
     w1.kind = 1;
     w1.pos.x = 0;
     w1.pos.y = 0;
     w1.pos.z = 0;
     memset(&w2, 0, sizeof(w2));
-    omAddPrcObj(func_80117A3C_msetup, 0x3F00, 0x800, 0)->user_data = &w2;
+    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &w2;
     w2.kind = 2;
     w2.pos.x = 0;
     w2.pos.y = 0;
@@ -527,16 +531,16 @@ void func_80118D48_msetup(void) {
     espAttrSet(spr, 0x4000);
     espPosSet(spr, 0xA0, 0x78);
     win = HuWinStyledCreate(0xA0, 0xCC, 0x13);
-    D_8011A910_msetup = win;
-    HuWinPadMaskSet(win, 1 << D_8011A948_msetup);
-    HuWinStyledTPLvlSet(D_8011A910_msetup, 0xE0);
-    HuWinMesPalSet(D_8011A910_msetup, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(D_8011A910_msetup, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(D_8011A910_msetup, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(D_8011A910_msetup, 0);
+    msetup_StoryMesWin = win;
+    HuWinPadMaskSet(win, 1 << msetup_FirstPad);
+    HuWinStyledTPLvlSet(msetup_StoryMesWin, 0xE0);
+    HuWinMesPalSet(msetup_StoryMesWin, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(msetup_StoryMesWin, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(msetup_StoryMesWin, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(msetup_StoryMesWin, 0);
     HuAudSeqPlay(0xA);
     WipeColorSet(0xFF, 0xFF, 0xFF);
-    WipeCreateIn(D_8011AA48_msetup, 0x10);
+    WipeCreateIn(msetup_WipeType, 0x10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
@@ -545,8 +549,8 @@ void func_80118D48_msetup(void) {
     while (TRUE) {
         switch (state) {
             case 0:
-                HuWinMesSet(D_8011A910_msetup, 0x6000, -1, -1);
-                while (HuWinStatGet(D_8011A910_msetup) != 0) {
+                HuWinMesSet(msetup_StoryMesWin, 0x6000, -1, -1);
+                while (HuWinStatGet(msetup_StoryMesWin) != 0) {
                     HuPrcVSleep();
                 }
                 state++;
@@ -557,12 +561,12 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w0.cmd != 0);
-                HuWinMesSet(D_8011A910_msetup, 0x6001, -1, -1);
+                HuWinMesSet(msetup_StoryMesWin, 0x6001, -1, -1);
                 w0.cmd = 5;
                 do {
                     HuPrcVSleep();
                 } while (w0.cmd != 0);
-                HuWinMesClear(D_8011A910_msetup);
+                HuWinMesClear(msetup_StoryMesWin);
                 if (w0.result >= 0) {
                     w0.cmd = 3;
                     state++;
@@ -574,12 +578,12 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w1.cmd != 0);
-                HuWinMesSet(D_8011A910_msetup, 0x6002, -1, -1);
+                HuWinMesSet(msetup_StoryMesWin, 0x6002, -1, -1);
                 w1.cmd = 5;
                 do {
                     HuPrcVSleep();
                 } while (w1.cmd != 0);
-                HuWinMesClear(D_8011A910_msetup);
+                HuWinMesClear(msetup_StoryMesWin);
                 if (w1.result < 0) {
                     w1.cmd = 3;
                     state--;
@@ -595,8 +599,8 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w2.cmd != 0);
-                HuWinMesSet(D_8011A910_msetup, 0x6004, -1, -1);
-                while (HuWinStatGet(D_8011A910_msetup) != 0) {
+                HuWinMesSet(msetup_StoryMesWin, 0x6004, -1, -1);
+                while (HuWinStatGet(msetup_StoryMesWin) != 0) {
                     HuPrcVSleep();
                 }
                 last = -1;
@@ -605,14 +609,14 @@ void func_80118D48_msetup(void) {
                     if (last != w2.result) {
                         last = w2.result;
                         if (w2.result != 0) {
-                            HuWinMesSet(D_8011A910_msetup, 0x6006, -1, -1);
+                            HuWinMesSet(msetup_StoryMesWin, 0x6006, -1, -1);
                         } else {
-                            HuWinMesSet(D_8011A910_msetup, 0x6005, -1, -1);
+                            HuWinMesSet(msetup_StoryMesWin, 0x6005, -1, -1);
                         }
                     }
                     HuPrcVSleep();
                 } while (w2.cmd != 0);
-                HuWinMesClear(D_8011A910_msetup);
+                HuWinMesClear(msetup_StoryMesWin);
                 if (w2.result < 0) {
                     w2.cmd = 3;
                     w0.cmd = 3;
@@ -629,11 +633,11 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w1.cmd != 0);
-                HuWinMesSet(D_8011A910_msetup, 0x6003, -1, -1);
-                while (HuWinStatGet(D_8011A910_msetup) != 0) {
+                HuWinMesSet(msetup_StoryMesWin, 0x6003, -1, -1);
+                while (HuWinStatGet(msetup_StoryMesWin) != 0) {
                     HuPrcVSleep();
                 }
-                if (HuWinChoiceWait(D_8011A910_msetup, 0, 0) != 0) {
+                if (HuWinChoiceWait(msetup_StoryMesWin, 0, 0) != 0) {
                     w0.cmd = 4;
                     w1.cmd = 4;
                     state--;
@@ -641,7 +645,7 @@ void func_80118D48_msetup(void) {
                     state = -2;
                     r = w0.result;
                     if (r < 6) {
-                        GwStory.unk1 = D_8011A3B0_msetup[(s16)r];
+                        GwStory.unk1 = msetup_StoryCharTbl[(s16)r];
                         GwStory.unk2 = w1.result;
                         GwStory.unk0 = 0;
                         GwStory.unkF = 0;
@@ -671,7 +675,7 @@ void func_80118D48_msetup(void) {
                     w1.cmd = 6;
                     w2.cmd = 6;
                 }
-                HuWinMesClear(D_8011A910_msetup);
+                HuWinMesClear(msetup_StoryMesWin);
                 break;
         }
         HuPrcVSleep();
@@ -680,12 +684,12 @@ void func_80118D48_msetup(void) {
         }
     }
     if (state < -1) {
-        D_8011A944_msetup = 1;
-        D_8011AA4C_msetup = 0x75;
-        D_8011A946_msetup = 0;
+        msetup_ExitType = 1;
+        msetup_NextOvl = 0x75;
+        msetup_ExitEvent = 0;
         D_800CE20A_main = 1;
     }
-    D_80119410_msetup = 1;
+    msetup_ExitTimer = 1;
     while (TRUE) {
         HuPrcVSleep();
     }

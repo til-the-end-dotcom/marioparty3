@@ -862,7 +862,7 @@ s32 koopaEvent_CoinTakeAll(void) {
 
 UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type);
 void MBSprSetKill(UnkBoard8* set);
-s32 MBItemFindEmpty(s32 arg0);
+s32 MBItemFindEmpty(s32 playerNo);
 void koopaEvent_StatusShowNoWait(void);
 
 // Outcome: a Bowser Suit. Returns 1 if the player has no room.

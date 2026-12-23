@@ -6,7 +6,7 @@
 void MBMgCallHisInit(void);
 void MBMgCallInit(void);
 void MBMgCallClose(void);
-void MBMgCallListCreate(s32 arg0);
+void MBMgCallListCreate(s32 typeNo);
 void MBMgCallListStart(void);
 void MBArrayShuffle(u8 *output, s32 count);
 Process *MBMgCallCreate(void);

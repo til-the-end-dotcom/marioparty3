@@ -4,38 +4,38 @@
 #include "common.h"
 #include "game/board.h"
 
-void MBDiceSoundStart(s32 arg0);
+void MBDiceSoundStart(s32 playerNo);
 void MBDiceValInit(void);
 void MBDiceInit(void);
-void MBDiceNumberSprCreate(s32 arg0);
-void MBDiceNumberDisp(s32 arg0);
-void MBDiceNumberObjKill(s32 arg0);
-s32 MBDiceNumberKill(s32 arg0);
-void MBDiceNumberDec(s32 arg0);
-void MBDiceBlockDispOff(s32 arg0);
-void MBDiceBlockHide(s32 arg0);
-void MBDiceBlockDispOn(s32 arg0);
-void MBDiceBlockShow(s32 arg0);
-s16 MBDiceBlockCreate(s32 arg0);
-void MBDiceBlockKill(s32 arg0);
+void MBDiceNumberSprCreate(s32 playerNo);
+void MBDiceNumberDisp(s32 playerNo);
+void MBDiceNumberObjKill(s32 playerNo);
+s32 MBDiceNumberKill(s32 playerNo);
+void MBDiceNumberDec(s32 playerNo);
+void MBDiceBlockDispOff(s32 playerNo);
+void MBDiceBlockHide(s32 playerNo);
+void MBDiceBlockDispOn(s32 playerNo);
+void MBDiceBlockShow(s32 playerNo);
+s16 MBDiceBlockCreate(s32 playerNo);
+void MBDiceBlockKill(s32 playerNo);
 void MBDiceKillAll(void);
-void MBDiceBlockHit(s32 arg0);
-s32 MBDiceBlockCheck(s32 arg0);
-void MBDiceValSet(s32 arg0, s32 arg1);
-s32 MBDiceValGet(s32 arg0);
+void MBDiceBlockHit(s32 playerNo);
+s32 MBDiceBlockCheck(s32 playerNo);
+void MBDiceValSet(s32 playerNo, s32 val);
+s32 MBDiceValGet(s32 playerNo);
 Process* MBDiceRollCreate(s32 playerNo);
-Process* MBKakusiStarCreate(s32 arg0);
-Process* MBKakusiItemCreate(s32 arg0, s32 arg1);
-Process* MBKakusiCoinCreate(s32 arg0);
+Process* MBKakusiStarCreate(s32 playerNo);
+Process* MBKakusiItemCreate(s32 playerNo, s32 itemId);
+Process* MBKakusiCoinCreate(s32 playerNo);
 u8 MBHitBlockWaitGet(void);
 void MBHitBlockWaitSet(void);
 void MBHitBlockWaitReset(void);
-void MBDiceSoundStop(s32 arg0);
-void MBDiceSoundResume(s32 arg0);
-void MBDiceModeSet(s8 arg0);
-void MBDiceValIdxSet(s32 arg0, s32 arg1);
-void MBDiceNumSet(s32 arg0, s32 arg1);
-s32 MBDiceTypeGet(s32 arg0);
+void MBDiceSoundStop(s32 playerNo);
+void MBDiceSoundResume(s32 playerNo);
+void MBDiceModeSet(s8 mode);
+void MBDiceValIdxSet(s32 playerNo, s32 idx);
+void MBDiceNumSet(s32 playerNo, s32 num);
+s32 MBDiceTypeGet(s32 playerNo);
 void MBMusicFadeDown(void); //unused
 void MBMusicFadeUp(void);
 

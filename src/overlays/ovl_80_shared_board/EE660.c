@@ -17,28 +17,28 @@
 // Dice types: 0 normal (1..10), 3 rolls 1..3, 5 rolls nothing. Mode 1 is the turn order
 // roll, where no two players may get the same number.
 
-typedef struct UnkDice2 {
-    s32 unk0;
-    s32 unk4;
-} UnkDice2;
-
-typedef struct UnkSharedBoard {
+typedef struct DiceRollWork {
     s32 playerNo;
-    s32 unk_04;
+    s32 state;
+} DiceRollWork;
+
+typedef struct DiceRollData {
+    s32 playerNo;
+    s32 state;
     char unk_08[8];
-} UnkSharedBoard; //sizeof 0x10
+} DiceRollData; //sizeof 0x10
 
 typedef struct UnkCoinProc {
     /* 0x00 */ s32  playerNo;
     /* 0x04 */ s32  state;
-    /* 0x08 */ s32  unk_08;    // item ID; also indexes D_8010197C texture table
+    /* 0x08 */ s32  itemId;    // also indexes the D_8010197C texture table
     /* 0x0C */ char unk_0C[4];
 } UnkCoinProc;
 
-typedef struct UnkSharedBoard2 {
+typedef struct StarTarget {
     char unk_00[0xC];
-    Vec unk_0C;
-} UnkSharedBoard2;
+    Vec coords;
+} StarTarget;
 
 extern s32 D_80100D90_shared_board;
 extern s16 D_80100D94_shared_board[3][2];
@@ -53,56 +53,57 @@ extern f32 mbDiceHeight;
 extern u8 mbDiceMode;
 extern u8 mbDiceDispF;
 
-static void sMBDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void sMBDiceNumberPosSet(s32 playerNo, s32 idx, s32 x, s32 y);
 
-void MBDiceSoundStart(s32 arg0) {
-    UnkDiceRelated* temp_s0;
+// Start the player's block sound once the block is waiting.
+void MBDiceSoundStart(s32 playerNo) {
+    UnkDiceRelated* entry;
 
-    temp_s0 = &D_800CDBD0_main[arg0];
-    if ((temp_s0->unk28 == -1) && (temp_s0->dice->work[0] == 1)) {
-        temp_s0->unk28 = HuAudFXPlay(0x100);
+    entry = &D_800CDBD0_main[playerNo];
+    if ((entry->unk28 == -1) && (entry->dice->work[0] == 1)) {
+        entry->unk28 = HuAudFXPlay(0x100);
     }
 }
 
 // Block states in work[0]: 0 appear and spin, 1 bob while waiting, 2 break apart.
-static void sMBDiceBlockMain(omObjData *arg0) {
+static void sMBDiceBlockMain(omObjData *obj) {
     UnkDiceRelated *entry;
-    f32 base;
+    f32 size;
     f32 scale;
     f32 decay;
     s32 i;
 
-    entry = &D_800CDBD0_main[arg0->work[3]];
+    entry = &D_800CDBD0_main[obj->work[3]];
     if (mbDiceMode == 1) {
-        base = 1.0f;
+        size = 1.0f;
     } else {
-        base = 0.1f;
+        size = 0.1f;
     }
 
-    switch (arg0->work[0]) {
+    switch (obj->work[0]) {
         case 0:
             if (HmfPauseF != 0) {
                 return;
             }
-            arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbDiceHeight;
+            obj->trans.y = GwPlayer[obj->work[3]].player_obj->coords.y + mbDiceHeight;
 
-            scale = (sindf(arg0->work[1] * 2) * entry->unk48 * base) + base;
-            arg0->scale.x = arg0->scale.y = arg0->scale.z = scale;
+            scale = (sindf(obj->work[1] * 2) * entry->unk48 * size) + size;
+            obj->scale.x = obj->scale.y = obj->scale.z = scale;
 
             if (D_80105700_shared_board == 0) {
-                arg0->rot.y += 22.5f;
+                obj->rot.y += 22.5f;
             } else {
-                arg0->rot.y -= 22.5f;
+                obj->rot.y -= 22.5f;
             }
-            arg0->work[1] = (arg0->work[1] + 25) % 180;
+            obj->work[1] = (obj->work[1] + 25) % 180;
 
             decay = entry->unk48 - 0.05;
             entry->unk48 = decay;
             if (decay <= 0.0f) {
                 entry->unk48 = 0.0f;
-                arg0->scale.x = arg0->scale.y = arg0->scale.z = base;
-                arg0->work[1] = 0;
-                arg0->work[0] = 1;
+                obj->scale.x = obj->scale.y = obj->scale.z = size;
+                obj->work[1] = 0;
+                obj->work[0] = 1;
 
                 if (mbDiceMode == 1) {
                     for (i = 0; i < 4; i++) {
@@ -131,24 +132,24 @@ static void sMBDiceBlockMain(omObjData *arg0) {
 
         case 1:
             if (HmfPauseF == 0) {
-                arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y
+                obj->trans.y = GwPlayer[obj->work[3]].player_obj->coords.y
                               + mbDiceHeight
-                              + (sindf(arg0->work[1] * 2) * 10.0f * base);
-                arg0->work[1] = (arg0->work[1] + 5) % 180;
+                              + (sindf(obj->work[1] * 2) * 10.0f * size);
+                obj->work[1] = (obj->work[1] + 5) % 180;
                 return;
             }
             break;
 
         case 2:
             D_800A0A7C_main = entry->unk48;
-            Hu3DModelObjAllAttrChange(*arg0->model, 0x22000, 0x20000);
-            Hu3DModelExplodeSet(*arg0->model, entry->unk40, entry->unk44, 2);
+            Hu3DModelObjAllAttrChange(*obj->model, 0x22000, 0x20000);
+            Hu3DModelExplodeSet(*obj->model, entry->unk40, entry->unk44, 2);
             if (HmfPauseF == 0) {
                 entry->unk48 += 39.0f;
                 entry->unk40 += 0.05f;
                 entry->unk44 = ((10.0f - entry->unk44) / 30.0f) + entry->unk44;
                 if (entry->unk40 > 1.0f) {
-                    MBDiceBlockKill(arg0->work[3]);
+                    MBDiceBlockKill(obj->work[3]);
                 }
             }
             break;
@@ -156,92 +157,91 @@ static void sMBDiceBlockMain(omObjData *arg0) {
 }
 
 // Keep the rolled number above the player and move it towards its place on screen.
-static void sMBDiceNumberMain(omObjData *arg0) {
+static void sMBDiceNumberMain(omObjData *obj) {
     UnkDiceRelated *entry;
     Vec pos;
     f32 pos2d[2];
-    f32 scale;
-    u32 roll;
+    u32 idx;
 
-    entry = &D_800CDBD0_main[arg0->work[3]];
+    entry = &D_800CDBD0_main[obj->work[3]];
 
-    if ((arg0->work[0] == 0) && (HmfPauseF == 0)) {
-        arg0->scale.x = (sindf(arg0->rot.x) * arg0->scale.z) + 1.0f;
-        arg0->rot.x += 20.0f;
-        arg0->scale.z -= 0.15;
+    if ((obj->work[0] == 0) && (HmfPauseF == 0)) {
+        obj->scale.x = (sindf(obj->rot.x) * obj->scale.z) + 1.0f;
+        obj->rot.x += 20.0f;
+        obj->scale.z -= 0.15;
 
-        if (arg0->rot.x >= 360.0f) {
-            arg0->rot.x -= 360.0f;
+        if (obj->rot.x >= 360.0f) {
+            obj->rot.x -= 360.0f;
         }
-        if (arg0->scale.z <= 0.0f) {
-            arg0->scale.x = 1.0f;
-            arg0->work[0] = 1;
+        if (obj->scale.z <= 0.0f) {
+            obj->scale.x = 1.0f;
+            obj->work[0] = 1;
         }
     }
 
-    HuSprScaleSet(entry->sprites[arg0->work[1]], 0, arg0->scale.x / 2.0f, arg0->scale.x / 2.0f);
-    HuSprScaleSet(entry->sprites[arg0->work[1]], 1, arg0->scale.x / 2.0f, arg0->scale.x / 2.0f);
+    HuSprScaleSet(entry->sprites[obj->work[1]], 0, obj->scale.x / 2.0f, obj->scale.x / 2.0f);
+    HuSprScaleSet(entry->sprites[obj->work[1]], 1, obj->scale.x / 2.0f, obj->scale.x / 2.0f);
 
-    roll = arg0->work[1];
-    HuSprAnmSet(entry->sprites[roll], 0, entry->rollValue[roll] % 10, 0);
-    HuSprAnmModeSet(entry->sprites[arg0->work[1]], 0, 1);
+    idx = obj->work[1];
+    HuSprAnmSet(entry->sprites[idx], 0, entry->rollValue[idx] % 10, 0);
+    HuSprAnmModeSet(entry->sprites[obj->work[1]], 0, 1);
 
-    roll = arg0->work[1];
-    HuSprAnmSet(entry->sprites[roll], 1, entry->rollValue[roll] / 10, 0);
-    HuSprAnmModeSet(entry->sprites[arg0->work[1]], 1, 1);
+    idx = obj->work[1];
+    HuSprAnmSet(entry->sprites[idx], 1, entry->rollValue[idx] / 10, 0);
+    HuSprAnmModeSet(entry->sprites[obj->work[1]], 1, 1);
 
-    pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbDiceHeight + arg0->trans.y;
-    pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
+    pos.x = GwPlayer[obj->work[3]].player_obj->coords.x;
+    pos.y = GwPlayer[obj->work[3]].player_obj->coords.y + mbDiceHeight + obj->trans.y;
+    pos.z = GwPlayer[obj->work[3]].player_obj->coords.z;
     MBCamera3Dto2D(&pos, pos2d);
 
-    HuSprPosSet(entry->sprites[arg0->work[1]], 0, pos2d[0], pos2d[1] - 8.0f);
+    HuSprPosSet(entry->sprites[obj->work[1]], 0, pos2d[0], pos2d[1] - 8.0f);
 
     if ((pos2d[0] >= 0.0f) && (pos2d[0] <= 320.0f) &&
         (pos2d[1] >= 0.0f) && (pos2d[1] <= 240.0f)) {
-        sMBDiceNumberPosSet(arg0->work[3], arg0->work[1], 160,
+        sMBDiceNumberPosSet(obj->work[3], obj->work[1], 160,
                                          120 - (s32)(MBCameraZoomGet() * 24.0f));
     }
 }
 
-static void sMBDiceNumberFollowMain(omObjData *arg0) {
+static void sMBDiceNumberFollowMain(omObjData *obj) {
     UnkDiceRelated *entry;
     Vec pos;
     f32 pos2d[2];
-    f32 scale;
-    s8 roll;
+    s8 idx;
 
-    entry = &D_800CDBD0_main[arg0->work[3]];
+    entry = &D_800CDBD0_main[obj->work[3]];
 
-    if ((arg0->work[0] == 0) && (HmfPauseF == 0)) {
-        arg0->scale.x = (sindf(arg0->rot.x) * arg0->scale.z) + 1.0f;
+    if ((obj->work[0] == 0) && (HmfPauseF == 0)) {
+        obj->scale.x = (sindf(obj->rot.x) * obj->scale.z) + 1.0f;
 
-        arg0->rot.x += 20.0f;
-        if (arg0->rot.x >= 360.0f) {
-            arg0->rot.x -= 360.0f;
+        obj->rot.x += 20.0f;
+        if (obj->rot.x >= 360.0f) {
+            obj->rot.x -= 360.0f;
         }
 
-        arg0->scale.z -= 0.05;
-        if (arg0->scale.z <= 0.0f) {
-            arg0->scale.x = 1.0f;
-            arg0->work[0] = 1;
+        obj->scale.z -= 0.05;
+        if (obj->scale.z <= 0.0f) {
+            obj->scale.x = 1.0f;
+            obj->work[0] = 1;
         }
     }
 
-    HuSprScaleSet(entry->sprites[entry->rollValueIdx], 0, arg0->scale.x, arg0->scale.x);
+    HuSprScaleSet(entry->sprites[entry->rollValueIdx], 0, obj->scale.x, obj->scale.x);
 
-    roll = entry->rollValueIdx;
-    HuSprAnmSet(entry->sprites[roll], 0, entry->rollValue[roll], 0);
+    idx = entry->rollValueIdx;
+    HuSprAnmSet(entry->sprites[idx], 0, entry->rollValue[idx], 0);
     HuSprAnmModeSet(entry->sprites[entry->rollValueIdx], 0, 1);
 
-    pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbDiceHeight + arg0->trans.y;
-    pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
+    pos.x = GwPlayer[obj->work[3]].player_obj->coords.x;
+    pos.y = GwPlayer[obj->work[3]].player_obj->coords.y + mbDiceHeight + obj->trans.y;
+    pos.z = GwPlayer[obj->work[3]].player_obj->coords.z;
     MBCamera3Dto2D(&pos, pos2d);
 
     HuSprPosSet(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
 }
 
+// Clear all rolled and forced numbers.
 void MBDiceValInit(void) {
     s32 i;
     s32 j;
@@ -255,6 +255,7 @@ void MBDiceValInit(void) {
     D_800CC0C0_main = 0;
 }
 
+// Reset the dice state of every player.
 void MBDiceInit(void) {
     UnkDiceRelated *entry;
     s32 i;
@@ -291,14 +292,15 @@ void MBDiceInit(void) {
     mbDiceNum = 1;
 }
 
-void MBDiceNumberSprCreate(s32 arg0) {
+// Make the sprites for the player's current number.
+void MBDiceNumberSprCreate(s32 playerNo) {
     UnkDiceRelated *entry;
     void *data;
     s32 i;
 
-    entry = &D_800CDBD0_main[arg0];
+    entry = &D_800CDBD0_main[playerNo];
 
-    if ((arg0 != 0) && (D_800CDBD0_main[0].unk_14 != -1)) {
+    if ((playerNo != 0) && (D_800CDBD0_main[0].unk_14 != -1)) {
         entry->unk_14 = D_800CDBD0_main[0].unk_14;
         D_800CDBD0_main[0].unk_0C++;
     } else if ((entry->rollValueIdx == 0) || (mbDiceNum == 1)) {
@@ -324,34 +326,34 @@ void MBDiceNumberSprCreate(s32 arg0) {
 }
 
 // Show the player's current rolled number.
-void MBDiceNumberDisp(s32 arg0) {
+void MBDiceNumberDisp(s32 playerNo) {
     UnkDiceRelated *entry;
     omObjData *obj;
     Vec pos;
     f32 pos2d[2];
-    s8 roll;
+    s8 idx;
 
-    entry = &D_800CDBD0_main[arg0];
+    entry = &D_800CDBD0_main[playerNo];
 
     if (entry->rollValue[entry->rollValueIdx] != 0) {
         if ((entry->dice == NULL) || (entry->dice->work[0] == 2)) {
-            pos.x = GwPlayer[arg0].player_obj->coords.x;
-            pos.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
-            pos.z = GwPlayer[arg0].player_obj->coords.z;
+            pos.x = GwPlayer[playerNo].player_obj->coords.x;
+            pos.y = GwPlayer[playerNo].player_obj->coords.y + mbDiceHeight;
+            pos.z = GwPlayer[playerNo].player_obj->coords.z;
             MBCamera3Dto2D(&pos, pos2d);
 
             if (entry->sprites[entry->rollValueIdx] == -1) {
-                MBDiceNumberSprCreate(arg0);
+                MBDiceNumberSprCreate(playerNo);
                 entry->unk_0B = 0;
             } else {
-                roll = entry->rollValueIdx;
-                HuSprAnmSet(entry->sprites[roll], 0, entry->rollValue[roll], 0);
+                idx = entry->rollValueIdx;
+                HuSprAnmSet(entry->sprites[idx], 0, entry->rollValue[idx], 0);
                 HuSprPriSet(entry->sprites[entry->rollValueIdx], 0, 0x4000);
                 HuSprAnmModeSet(entry->sprites[entry->rollValueIdx], 0, 1);
             }
 
             if ((MBOvlReturnCheck() == 0) && (mbDiceMode == 0)) {
-                sMBDiceNumberPosSet(arg0, entry->rollValueIdx, pos2d[0], pos2d[1] - 8.0f);
+                sMBDiceNumberPosSet(playerNo, entry->rollValueIdx, pos2d[0], pos2d[1] - 8.0f);
             } else {
                 HuSprPosSet(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
             }
@@ -376,7 +378,7 @@ void MBDiceNumberDisp(s32 arg0) {
                     obj->scale.z = 1.0f;
                 }
                 obj->work[0] = 0;
-                obj->work[3] = arg0;
+                obj->work[3] = playerNo;
                 obj->scale.x = 0.0f;
                 obj->rot.x = 270.0f;
                 obj->trans.y = 0.0f;
@@ -386,14 +388,14 @@ void MBDiceNumberDisp(s32 arg0) {
 }
 
 // Choose the number: a forced value if one was set, otherwise random for the dice type.
-static void sMBDiceValDecide(s32 arg0) {
-    UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
+static void sMBDiceValDecide(s32 playerNo) {
+    UnkDiceRelated *entry = &D_800CDBD0_main[playerNo];
     s8 forcedRoll;
     s32 i;
 
     if ((entry->unk_0B == 0) ) {
         if ((entry->rollValueIdx == 0)) {
-            MBDiceNumberKill(arg0);
+            MBDiceNumberKill(playerNo);
         }
     }
 
@@ -409,7 +411,7 @@ static void sMBDiceValDecide(s32 arg0) {
             }
 
             for (i = 0; i < 5; i++) {
-                if (i == arg0) {
+                if (i == playerNo) {
                     continue;
                 }
                 if (D_800CDBD0_main[i].rollValue[D_800CDBD0_main[i].rollValueIdx] == entry->rollValue[entry->rollValueIdx]) {
@@ -442,22 +444,22 @@ static void sMBDiceValDecide(s32 arg0) {
         }
     }
 
-    MBDiceNumberDisp(arg0);
+    MBDiceNumberDisp(playerNo);
 }
 
-void MBDiceNumberObjKill(s32 arg0) {
-    UnkDiceRelated* dice = &D_800CDBD0_main[arg0];
+void MBDiceNumberObjKill(s32 playerNo) {
+    UnkDiceRelated* entry = &D_800CDBD0_main[playerNo];
 
-    if (dice->omObj != NULL) {
-        omDelObj(dice->omObj);
-        dice->omObj = NULL;
+    if (entry->omObj != NULL) {
+        omDelObj(entry->omObj);
+        entry->omObj = NULL;
     }
 }
 
 // Remove the number sprites. Returns how many things were removed.
-s32 MBDiceNumberKill(s32 arg0) {
+s32 MBDiceNumberKill(s32 playerNo) {
     s32 count = 0;
-    UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
+    UnkDiceRelated *entry = &D_800CDBD0_main[playerNo];
     s32 i;
 
     for (i = 0; i < DICE_TOTAL; i++) {
@@ -489,66 +491,64 @@ s32 MBDiceNumberKill(s32 arg0) {
 }
 
 // Count the number down by one (one step of movement), removing it at zero.
-void MBDiceNumberDec(s32 arg0) {
-    UnkDiceRelated* dice = &D_800CDBD0_main[arg0];
+void MBDiceNumberDec(s32 playerNo) {
+    UnkDiceRelated* entry = &D_800CDBD0_main[playerNo];
 
-    dice->rollValue[dice->rollValueIdx]--;
-    if (dice->rollValue[dice->rollValueIdx] <= 0) {
-        MBDiceNumberKill(arg0);
+    entry->rollValue[entry->rollValueIdx]--;
+    if (entry->rollValue[entry->rollValueIdx] <= 0) {
+        MBDiceNumberKill(playerNo);
     }
 }
 
-void MBDiceBlockDispOff(s32 arg0) {
-    if (D_800CDBD0_main[arg0].unk_16 != -1) {
-        Hu3DModelAttrChange(D_800CDBD0_main[arg0].unk_16, 4, 4);
+void MBDiceBlockDispOff(s32 playerNo) {
+    if (D_800CDBD0_main[playerNo].unk_16 != -1) {
+        Hu3DModelAttrChange(D_800CDBD0_main[playerNo].unk_16, 4, 4);
     }
 }
 
-void MBDiceBlockHide(s32 arg0) {
+void MBDiceBlockHide(s32 playerNo) {
     mbDiceDispF = 0;
-    MBDiceBlockDispOff(arg0);
+    MBDiceBlockDispOff(playerNo);
 }
 
-void MBDiceBlockDispOn(s32 arg0) {
+void MBDiceBlockDispOn(s32 playerNo) {
     if (mbDiceDispF != 0) {
-        if (D_800CDBD0_main[arg0].unk_16 != -1) {
-            Hu3DModelAttrChange(D_800CDBD0_main[arg0].unk_16, 4, 0);
+        if (D_800CDBD0_main[playerNo].unk_16 != -1) {
+            Hu3DModelAttrChange(D_800CDBD0_main[playerNo].unk_16, 4, 0);
         }
     }
 }
 
-void MBDiceBlockShow(s32 arg0) {
+void MBDiceBlockShow(s32 playerNo) {
     mbDiceDispF = 1;
-    MBDiceBlockDispOn(arg0);
+    MBDiceBlockDispOn(playerNo);
 }
 
-void MBDiceTypeNextSet(s32 arg0, s8 arg1) {
-    D_800CDBD0_main[arg0].unk_09 = arg1;
+// Force the type of the player's next block.
+void MBDiceTypeNextSet(s32 playerNo, s8 type) {
+    D_800CDBD0_main[playerNo].unk_09 = type;
 }
 
 // Make the player's dice block with the texture for its type. Returns the sound handle.
-s16 MBDiceBlockCreate(s32 arg0) {
+s16 MBDiceBlockCreate(s32 playerNo) {
     UnkDiceRelated *entry;
     omObjData *dice;
-    f32 chance;
-    s8 mode;
-    s8 val;
-    s16 sound;
+    f32 range;
+    s8 num;
     s32 rot;
     s32 tile;
     s32 i;
-    s16 ret;
-    s32* temp;
+    s16 sfx;
 
     D_80105700_shared_board = 0;
-    entry = &D_800CDBD0_main[arg0];
+    entry = &D_800CDBD0_main[playerNo];
     
     if (entry->unk_16 != -1) {
         return -1;
     }
     
     if (entry->rollValueIdx == 0) {
-        MBDiceNumberKill(arg0);
+        MBDiceNumberKill(playerNo);
     }
 
     if (entry->unk_09 != -1) {
@@ -566,14 +566,14 @@ s16 MBDiceBlockCreate(s32 arg0) {
             entry->unk_0A = 4;
             if (entry->rollValueIdx == 0) {
                 if (D_800CC0C0_main != 0) {
-                    chance = 6.0f;
+                    range = 6.0f;
                 } else {
-                    chance = 10.0f;
+                    range = 10.0f;
                 }
-                if (MBRand(chance) == 0) {
-                    val = (rand8() % 10) + 1;
-                    entry->predecidedRollValue[1] = val;
-                    entry->predecidedRollValue[0] = val;
+                if (MBRand(range) == 0) {
+                    num = (rand8() % 10) + 1;
+                    entry->predecidedRollValue[1] = num;
+                    entry->predecidedRollValue[0] = num;
                     D_80105700_shared_board = 1;
                 }
             }
@@ -623,9 +623,9 @@ s16 MBDiceBlockCreate(s32 arg0) {
     *dice->model = entry->unk_16;
     omSetStatBit(dice, 0xA0);
 
-    dice->trans.x = GwPlayer[arg0].player_obj->coords.x;
-    dice->trans.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
-    dice->trans.z = GwPlayer[arg0].player_obj->coords.z;
+    dice->trans.x = GwPlayer[playerNo].player_obj->coords.x;
+    dice->trans.y = GwPlayer[playerNo].player_obj->coords.y + mbDiceHeight;
+    dice->trans.z = GwPlayer[playerNo].player_obj->coords.z;
 
     if (D_80105700_shared_board == 0) {
         dice->rot.y = -90.0f;
@@ -640,19 +640,19 @@ s16 MBDiceBlockCreate(s32 arg0) {
     dice->work[0] = 0;
     dice->work[1] = 0x87;
     dice->work[2] = 0;
-    dice->work[3] = arg0;
+    dice->work[3] = playerNo;
 
     entry->unk48 = 1.0f;
     entry->unk40 = 0.0f;
     entry->unk44 = 1.0f;
 
     mbDiceMode = 0;
-    ret = -1;
+    sfx = -1;
     if (D_80100D90_shared_board != 0) {
         switch (entry->unk_0A) {
             case 0:
                 if (mbDiceMode != 2) {
-                    ret = HuAudFXPlay(0x102);
+                    sfx = HuAudFXPlay(0x102);
                 } else {
                     HuAudFXPlay(0x10E);
                 }
@@ -679,13 +679,12 @@ s16 MBDiceBlockCreate(s32 arg0) {
     }
 
     D_80100D90_shared_board = 1;
-    return ret;
+    return sfx;
 }
 
-static void sMBDiceBlockFileCreate(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
-    UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
+static void sMBDiceBlockFileCreate(s32 playerNo, s32 modelDataNum, s32 texDataNum, char *nameTbl[]) {
+    UnkDiceRelated *entry = &D_800CDBD0_main[playerNo];
     omObjData *dice;
-    f32 height;
     s32 i;
 
     if (entry->unk_16 == -1) {
@@ -695,27 +694,27 @@ static void sMBDiceBlockFileCreate(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
             mbDiceHeight = 25.0f;
         }
 
-        MBDiceNumberKill(arg0);
+        MBDiceNumberKill(playerNo);
         entry->unk_0A = 0;
 
-        entry->unk_16 = Hu3DModelCreate(DataRead(arg1), 0x6A9);
+        entry->unk_16 = Hu3DModelCreate(DataRead(modelDataNum), 0x6A9);
         Hu3DModelCameraSet(entry->unk_16, 1);
         Hu3DModelScaleSet(entry->unk_16, 0.0f, 0.0f, 0.0f);
         Hu3DModelObjAllAttrChange(entry->unk_16, 0x20000, 0x20000);
         
         
-        if (arg2 != -1) {
-            entry->unk_2C = DataRead(arg2);
+        if (texDataNum != -1) {
+            entry->unk_2C = DataRead(texDataNum);
         } else {
             entry->unk_2C = NULL;
         }
 
         for (i = 0; i < 6; i++) {
-            if (arg3[i] != 0) {
+            if (nameTbl[i] != 0) {
                 if (i == 0) {
-                    entry->unk_1A[0] = HmfAnimCreate(HmfModelData[entry->unk_16].hmf, entry->unk_2C, 0, arg3[0]);
+                    entry->unk_1A[0] = HmfAnimCreate(HmfModelData[entry->unk_16].hmf, entry->unk_2C, 0, nameTbl[0]);
                 } else {
-                    entry->unk_1A[1] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, arg3[i]);
+                    entry->unk_1A[1] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, nameTbl[i]);
                 }
             } else {
                 entry->unk_1A[i] = -1;
@@ -730,9 +729,9 @@ static void sMBDiceBlockFileCreate(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
         entry->dice = dice;
         dice->model[0] = entry->unk_16;
         omSetStatBit(dice, 0xA0);
-        dice->trans.x = GwPlayer[arg0].player_obj->coords.x;
-        dice->trans.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
-        dice->trans.z = GwPlayer[arg0].player_obj->coords.z;
+        dice->trans.x = GwPlayer[playerNo].player_obj->coords.x;
+        dice->trans.y = GwPlayer[playerNo].player_obj->coords.y + mbDiceHeight;
+        dice->trans.z = GwPlayer[playerNo].player_obj->coords.z;
         dice->rot.y = -90.0f;
         dice->scale.z =
         dice->scale.y =
@@ -742,7 +741,7 @@ static void sMBDiceBlockFileCreate(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
         dice->work[0] = 0;
         dice->work[1] = 0x87;
         dice->work[2] = 0;
-        dice->work[3] = arg0;
+        dice->work[3] = playerNo;
 
         entry->unk48 = 1.0f;
         entry->unk40 = 0.0f;
@@ -752,18 +751,17 @@ static void sMBDiceBlockFileCreate(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
     }
 }
 
-static void sMBHitBlockCreate(s32 arg0) {
+static void sMBHitBlockCreate(s32 playerNo) {
     char* anims[6] =  {NULL, NULL, NULL, NULL, NULL, NULL}; //TODO: is this right?
 
-    sMBDiceBlockFileCreate(arg0, 0x1301FB, -1, anims);
+    sMBDiceBlockFileCreate(playerNo, 0x1301FB, -1, anims);
     mbDiceMode = 2;
 }
 
 s32 const pad2[2] = {0 , 0};
 
-void MBDiceBlockKill(s32 arg0) {
-    UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
-    s16 id;
+void MBDiceBlockKill(s32 playerNo) {
+    UnkDiceRelated *entry = &D_800CDBD0_main[playerNo];
     s32 i;
 
     if (entry->unk_16 != -1) {
@@ -811,19 +809,18 @@ void MBDiceKillAll(void) {
 }
 
 // The player hits the block: roll the number and break the block.
-void MBDiceBlockHit(s32 arg0) {
+void MBDiceBlockHit(s32 playerNo) {
     UnkDiceRelated *entry;
-    s16 sound;
     s32 count;
     s32 i;
 
-    entry = &D_800CDBD0_main[arg0];
+    entry = &D_800CDBD0_main[playerNo];
 
     if (entry->unk_16 != -1) {
         entry->dice->work[0] = 2;
 
         if (mbDiceMode != 2) {
-            sMBDiceValDecide(arg0);
+            sMBDiceValDecide(playerNo);
         }
 
         
@@ -858,145 +855,142 @@ void MBDiceTurnOrderSet(void) {
     mbDiceHeight = 250.0f;
 }
 
-s32 MBDiceBlockCheck(s32 arg0) {
-    if (~D_800CDBD0_main[arg0].unk_16) {
+s32 MBDiceBlockCheck(s32 playerNo) {
+    if (~D_800CDBD0_main[playerNo].unk_16) {
         return 1;
     } else {
         return 0;
     }
 }
 
-void MBDiceValSet(s32 arg0, s32 arg1) {
-    D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
+void MBDiceValSet(s32 playerNo, s32 val) {
+    D_800CDBD0_main[playerNo].rollValue[D_800CDBD0_main[playerNo].rollValueIdx] = val;
 }
 
 // Decide what the next roll will be.
-void MBDiceValForceSet(s32 arg0, s32 arg1) {
-    D_800CDBD0_main[arg0].predecidedRollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
+void MBDiceValForceSet(s32 playerNo, s32 val) {
+    D_800CDBD0_main[playerNo].predecidedRollValue[D_800CDBD0_main[playerNo].rollValueIdx] = val;
 }
 
-s32 MBDiceValGet(s32 arg0) {
-    return D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx];
+s32 MBDiceValGet(s32 playerNo) {
+    return D_800CDBD0_main[playerNo].rollValue[D_800CDBD0_main[playerNo].rollValueIdx];
 }
 
 // Run the rolls for a turn, including the doubles and triples coin bonuses when more
 // than one block is used.
 static void sMBDiceRollProc(void) {
-    f32 temp_f20;
-    f32 temp_f20_2;
-    f32 temp_f20_3;
-    f32 temp_f20_4;
-    f32 temp_f20_5;
-    f32 temp_f20_6;
-    f32 temp_f20_7;
-    f32 temp_f20_8;
-    f32 temp_f20_9;
-    f32 temp_f20_10;
-    f32 temp_f22;
-    f32 temp_f22_2;
-    f32 temp_f24;
-    s16 var_a0;
-    s16 var_a1;
-    s32 temp_s0;
-    s32 var_s1;
-    s32 var_s5;
+    f32 scale1;
+    f32 scale2;
+    f32 scale3;
+    f32 scale4;
+    f32 scale5;
+    f32 scale6;
+    f32 scale7;
+    f32 scale8;
+    f32 scale9;
+    f32 scale10;
+    f32 angle;
+    f32 angle2;
+    s32 angleI;
+    s32 timer;
+    s32 rollNum;
     s32 i, j;
-    UnkDice2 *temp_s3;
-    UnkDiceRelated *temp_s4;
-    var_s1 = 0;
-    temp_s3 = HuPrcCurrentGet()->user_data;
-    temp_s4 = &D_800CDBD0_main[temp_s3->unk0];
-    var_s5 = 0;
+    DiceRollWork *work;
+    UnkDiceRelated *entry;
+    timer = 0;
+    work = HuPrcCurrentGet()->user_data;
+    entry = &D_800CDBD0_main[work->playerNo];
+    rollNum = 0;
     while (1) {
-        switch (temp_s3->unk4) {
+        switch (work->state) {
             case 0:
                 D_80105704_shared_board = 0;
-                MBDiceBlockCreate(temp_s3->unk0);
+                MBDiceBlockCreate(work->playerNo);
                 D_80105704_shared_board = 1;
-                temp_s3->unk4++;
+                work->state++;
                 HuPrcSleep(0x14);
                 break;
             case 1:
-                if (((GwPlayer[temp_s3->unk0].stat & 1) || (D_800D5558_main[GwPlayer[temp_s3->unk0].pad] & 0x8000)) && !(HmfModelData[D_800CDBD0_main[temp_s3->unk0].unk_16].unk18 & 4) && (GWBoardFlagCheck(0x11) == 0)) {
-                    temp_s3->unk4++;
-                    MBPlayerMotionSet(temp_s3->unk0, 2, 0);
-                    MBModelJumpSet(GwPlayer[temp_s3->unk0].player_obj, 2.0f, -0.3f);
+                if (((GwPlayer[work->playerNo].stat & 1) || (D_800D5558_main[GwPlayer[work->playerNo].pad] & 0x8000)) && !(HmfModelData[D_800CDBD0_main[work->playerNo].unk_16].unk18 & 4) && (GWBoardFlagCheck(0x11) == 0)) {
+                    work->state++;
+                    MBPlayerMotionSet(work->playerNo, 2, 0);
+                    MBModelJumpSet(GwPlayer[work->playerNo].player_obj, 2.0f, -0.3f);
                     mbCameraBtnF = 0;
                     D_800CDD64_main = 0;
                 }
                 break;
             case 2:
-                if (++var_s1 >= 5) {
-                    MBDiceBlockHit(temp_s3->unk0);
-                    MBPlayerMotionShiftSet(temp_s3->unk0, -1, 0, 0xA, 2);
-                    temp_s3->unk4++;
+                if (++timer >= 5) {
+                    MBDiceBlockHit(work->playerNo);
+                    MBPlayerMotionShiftSet(work->playerNo, -1, 0, 0xA, 2);
+                    work->state++;
                 }
                 break;
             case 3:
                 HuPrcSleep(20);
-                var_s5++;
-                if (var_s5 != mbDiceNum) {
+                rollNum++;
+                if (rollNum != mbDiceNum) {
                     HuPrcSleep(10);
-                    var_s1 = 0;
-                    MBDiceNumberObjKill(temp_s3->unk0);
+                    timer = 0;
+                    MBDiceNumberObjKill(work->playerNo);
                     {
-                        s16 *temp0 = &D_80100D94_shared_board[var_s5-1][0];
-                        s16 *temp1 = &D_80100D94_shared_board[var_s5-1][1];
-                        sMBDiceNumberPosSet(temp_s3->unk0, temp_s4->rollValueIdx, *temp0, *temp1);
+                        s16 *xPtr = &D_80100D94_shared_board[rollNum-1][0];
+                        s16 *yPtr = &D_80100D94_shared_board[rollNum-1][1];
+                        sMBDiceNumberPosSet(work->playerNo, entry->rollValueIdx, *xPtr, *yPtr);
                     }
-                    temp_s4->rollValueIdx++;
-                    temp_s3->unk4 = 0;
+                    entry->rollValueIdx++;
+                    work->state = 0;
                 } else {
                     if (mbDiceNum != 1) {
                         HuPrcSleep(10);
-                        MBDiceNumberObjKill(temp_s3->unk0);
+                        MBDiceNumberObjKill(work->playerNo);
                         {
-                            s16 *temp0 = &D_80100D94_shared_board[var_s5-1][0];
-                            s16 *temp1 = &D_80100D94_shared_board[var_s5-1][1];
-                            sMBDiceNumberPosSet(temp_s3->unk0, temp_s4->rollValueIdx, *temp0, *temp1);
+                            s16 *xPtr = &D_80100D94_shared_board[rollNum-1][0];
+                            s16 *yPtr = &D_80100D94_shared_board[rollNum-1][1];
+                            sMBDiceNumberPosSet(work->playerNo, entry->rollValueIdx, *xPtr, *yPtr);
                         }
                         HuPrcSleep(20);
                         if (mbDiceNum == 2) {
-                            if (temp_s4->rollValue[0] != temp_s4->rollValue[1]) {
+                            if (entry->rollValue[0] != entry->rollValue[1]) {
                             } else {
                                 HuAudFXPlay(0x15D);
-                                if (temp_s4->rollValue[0] == 7) {
+                                if (entry->rollValue[0] == 7) {
                                     MBPlayerVibrate(-1, 3);
                                 } else {
                                     MBPlayerVibrate(-1, 2);
                                 }
                                 for (j = 0; j < 37; j++) {
-                                    temp_f22 = (f32)(((j * 4) + j) * 4);
-                                    temp_f20 = (sindf(temp_f22) * 0.5f) + 1.0f;
-                                    HuSprScaleSet(temp_s4->sprites[0], 0, temp_f20, (sindf(temp_f22) * 0.5f) + 1.0f);
-                                    temp_f20_2 = (sindf(temp_f22) * 0.5f) + 1.0f;
-                                    HuSprScaleSet(temp_s4->sprites[1], 0, temp_f20_2, (sindf(temp_f22) * 0.5f) + 1.0f);
-                                    if (temp_s4->rollValue[0] == 0xA) {
-                                        temp_f20_3 = (sindf(temp_f22) * 0.5f) + 1.0f;
-                                        HuSprScaleSet(temp_s4->sprites[0], 1, temp_f20_3, (sindf(temp_f22) * 0.5f) + 1.0f);
-                                        temp_f20_4 = (sindf(temp_f22) * 0.5f) + 1.0f;
-                                        HuSprScaleSet(temp_s4->sprites[1], 1, temp_f20_4, (sindf(temp_f22) * 0.5f) + 1.0f);
+                                    angle = (f32)(((j * 4) + j) * 4);
+                                    scale1 = (sindf(angle) * 0.5f) + 1.0f;
+                                    HuSprScaleSet(entry->sprites[0], 0, scale1, (sindf(angle) * 0.5f) + 1.0f);
+                                    scale2 = (sindf(angle) * 0.5f) + 1.0f;
+                                    HuSprScaleSet(entry->sprites[1], 0, scale2, (sindf(angle) * 0.5f) + 1.0f);
+                                    if (entry->rollValue[0] == 0xA) {
+                                        scale3 = (sindf(angle) * 0.5f) + 1.0f;
+                                        HuSprScaleSet(entry->sprites[0], 1, scale3, (sindf(angle) * 0.5f) + 1.0f);
+                                        scale4 = (sindf(angle) * 0.5f) + 1.0f;
+                                        HuSprScaleSet(entry->sprites[1], 1, scale4, (sindf(angle) * 0.5f) + 1.0f);
                                     }
                                     HuPrcVSleep();
                                 }
-                                if (temp_s4->rollValue[0] == 7) {
+                                if (entry->rollValue[0] == 7) {
                                     MBDlgWinExec(0x16, 0x3A24);
-                                    MBCoinChangeCreate(temp_s3->unk0, 20);
-                                    MBCoinTakeCreate(temp_s3->unk0, 20);
+                                    MBCoinChangeCreate(work->playerNo, 20);
+                                    MBCoinTakeCreate(work->playerNo, 20);
                                 } else {
                                     MBDlgWinExec(0x16, 0x3A26);
-                                    MBCoinChangeCreate(temp_s3->unk0, 10);
-                                    MBCoinTakeCreate(temp_s3->unk0, 10);
+                                    MBCoinChangeCreate(work->playerNo, 10);
+                                    MBCoinTakeCreate(work->playerNo, 10);
                                 }
-                                CharFXPlayPlayer(0x274, temp_s3->unk0);
-                                MBPlayerMotionSet(temp_s3->unk0, 5, 0);
+                                CharFXPlayPlayer(0x274, work->playerNo);
+                                MBPlayerMotionSet(work->playerNo, 5, 0);
                                 HuPrcSleep(0x1E);
-                                MBPlayerMotionSet(temp_s3->unk0, -1, 2);
+                                MBPlayerMotionSet(work->playerNo, -1, 2);
                             }
                         } else {
                             if (mbDiceNum == 3) {
-                                if ((temp_s4->rollValue[0] == temp_s4->rollValue[1]) && (temp_s4->rollValue[0] == temp_s4->rollValue[2])) {
-                                    if (temp_s4->rollValue[0] == 7) {
+                                if ((entry->rollValue[0] == entry->rollValue[1]) && (entry->rollValue[0] == entry->rollValue[2])) {
+                                    if (entry->rollValue[0] == 7) {
                                         mbItemBtnF = 0;
                                         HuAudFXPlay(0x15E);
                                         HuAudSeqVolFadeOut(0);
@@ -1009,49 +1003,49 @@ static void sMBDiceRollProc(void) {
                                         MBPlayerVibrate(-1, 3);
                                     }
                                     for (i = 0; i < 73; i++, HuPrcVSleep()) {
-                                        var_s1 = i;
-                                        temp_s0 = (i * 4) + var_s1;
-                                        temp_f24 = (f32)(temp_s0 * 4);
-                                        temp_f20_5 = (sindf(temp_f24) * 0.5f) + 1.0f;
-                                        HuSprScaleSet(temp_s4->sprites[0], 0, temp_f20_5, (sindf(temp_s0) * 0.5f) + 1.0f);
-                                        temp_f20_6 = (sindf(temp_f24) * 0.5f) + 1.0f;
-                                        HuSprScaleSet(temp_s4->sprites[1], 0, temp_f20_6, (sindf(temp_s0) * 0.5f) + 1.0f);
-                                        temp_f20_7 = (sindf(temp_f24) * 0.5f) + 1.0f;
-                                        HuSprScaleSet(temp_s4->sprites[2], 0, temp_f20_7, (sindf(temp_s0) * 0.5f) + 1.0f);
-                                        if (temp_s4->rollValue[0] == 0xA) {
-                                            temp_f20_8 = (sindf(temp_f24) * 0.5f) + 1.0f;
-                                            HuSprScaleSet(temp_s4->sprites[0], 1, temp_f20_8, (sindf(temp_s0) * 0.5f) + 1.0f);
-                                            temp_f20_9 = (sindf(temp_f24) * 0.5f) + 1.0f;
-                                            HuSprScaleSet(temp_s4->sprites[1], 1, temp_f20_9, (sindf(temp_s0) * 0.5f) + 1.0f);
-                                            temp_f20_10 = (sindf(temp_f24) * 0.5f) + 1.0f;
-                                            HuSprScaleSet(temp_s4->sprites[2], 1, temp_f20_10, (sindf(temp_s0) * 0.5f) + 1.0f);
+                                        timer = i;
+                                        angleI = (i * 4) + timer;
+                                        angle2 = (f32)(angleI * 4);
+                                        scale5 = (sindf(angle2) * 0.5f) + 1.0f;
+                                        HuSprScaleSet(entry->sprites[0], 0, scale5, (sindf(angleI) * 0.5f) + 1.0f);
+                                        scale6 = (sindf(angle2) * 0.5f) + 1.0f;
+                                        HuSprScaleSet(entry->sprites[1], 0, scale6, (sindf(angleI) * 0.5f) + 1.0f);
+                                        scale7 = (sindf(angle2) * 0.5f) + 1.0f;
+                                        HuSprScaleSet(entry->sprites[2], 0, scale7, (sindf(angleI) * 0.5f) + 1.0f);
+                                        if (entry->rollValue[0] == 0xA) {
+                                            scale8 = (sindf(angle2) * 0.5f) + 1.0f;
+                                            HuSprScaleSet(entry->sprites[0], 1, scale8, (sindf(angleI) * 0.5f) + 1.0f);
+                                            scale9 = (sindf(angle2) * 0.5f) + 1.0f;
+                                            HuSprScaleSet(entry->sprites[1], 1, scale9, (sindf(angleI) * 0.5f) + 1.0f);
+                                            scale10 = (sindf(angle2) * 0.5f) + 1.0f;
+                                            HuSprScaleSet(entry->sprites[2], 1, scale10, (sindf(angleI) * 0.5f) + 1.0f);
                                         }
                                     }
-                                    if (temp_s4->rollValue[0] == 7) {
+                                    if (entry->rollValue[0] == 7) {
                                         MBDlgWinExec(0x16, 0x3A25);
-                                        MBCoinChangeCreate(temp_s3->unk0, 50);
-                                        MBCoinTakeCreate(temp_s3->unk0, 50);
+                                        MBCoinChangeCreate(work->playerNo, 50);
+                                        MBCoinTakeCreate(work->playerNo, 50);
                                         D_800CC0C0_main = 1;
                                     } else {
                                         MBDlgWinExec(0x16, 0x3A24);
-                                        MBCoinChangeCreate(temp_s3->unk0, 20);
-                                        MBCoinTakeCreate(temp_s3->unk0, 20);
+                                        MBCoinChangeCreate(work->playerNo, 20);
+                                        MBCoinTakeCreate(work->playerNo, 20);
                                     }
-                                    CharFXPlayPlayer(0x274, temp_s3->unk0);
-                                    MBPlayerMotionSet(temp_s3->unk0, 5, 0);
+                                    CharFXPlayPlayer(0x274, work->playerNo);
+                                    MBPlayerMotionSet(work->playerNo, 5, 0);
                                     HuPrcSleep(0x1E);
-                                    if (temp_s4->rollValue[0] == 7) {
+                                    if (entry->rollValue[0] == 7) {
                                         mbItemBtnF = 1;
                                     }
-                                    MBPlayerMotionSet(temp_s3->unk0, -1, 2);
+                                    MBPlayerMotionSet(work->playerNo, -1, 2);
                                 }
                             }
                         }
-                        for (var_s1 = 0; var_s1 < 50; HuPrcVSleep(), var_s1 += 2) {
-                            sMBDiceNumberPosSet(temp_s3->unk0, 0, D_80100D94_shared_board[0][0] + var_s1, D_80100D94_shared_board[0][1] + (var_s1 / 2));
-                            sMBDiceNumberPosSet(temp_s3->unk0, 1, D_80100D94_shared_board[1][0] - var_s1, D_80100D94_shared_board[1][1] + (var_s1 / 2));
+                        for (timer = 0; timer < 50; HuPrcVSleep(), timer += 2) {
+                            sMBDiceNumberPosSet(work->playerNo, 0, D_80100D94_shared_board[0][0] + timer, D_80100D94_shared_board[0][1] + (timer / 2));
+                            sMBDiceNumberPosSet(work->playerNo, 1, D_80100D94_shared_board[1][0] - timer, D_80100D94_shared_board[1][1] + (timer / 2));
                             if (mbDiceNum == 3) {
-                                sMBDiceNumberPosSet(temp_s3->unk0, 2, D_80100D94_shared_board[2][0], D_80100D94_shared_board[2][1] + (var_s1 / 2));
+                                sMBDiceNumberPosSet(work->playerNo, 2, D_80100D94_shared_board[2][0], D_80100D94_shared_board[2][1] + (timer / 2));
                             }
                         }
                         if (mbDiceNum == 2) {
@@ -1060,12 +1054,12 @@ static void sMBDiceRollProc(void) {
                             HuAudFXPlay(0x146);
                         }
                         mbDiceNum = 1;
-                        temp_s4->rollValueIdx = 0;
-                        temp_s4->rollValue[0] += temp_s4->rollValue[1] + temp_s4->rollValue[2];
-                        temp_s4->rollValue[2] = 0;
-                        temp_s4->rollValue[1] = 0;
-                        MBDiceNumberKill(temp_s3->unk0);
-                        MBDiceNumberDisp(temp_s3->unk0);
+                        entry->rollValueIdx = 0;
+                        entry->rollValue[0] += entry->rollValue[1] + entry->rollValue[2];
+                        entry->rollValue[2] = 0;
+                        entry->rollValue[1] = 0;
+                        MBDiceNumberKill(work->playerNo);
+                        MBDiceNumberDisp(work->playerNo);
                         HuPrcSleep(20);
                     }
                     omDelPrcObj(0);
@@ -1078,62 +1072,57 @@ static void sMBDiceRollProc(void) {
 
 Process* MBDiceRollCreate(s32 playerNo) {
     Process* proc = omAddPrcObj(sMBDiceRollProc, 0, 0, 0x40);
-    UnkSharedBoard* temp_v0_2 = HuMemMemoryAlloc(proc->heap, sizeof(UnkSharedBoard));
+    DiceRollData* work = HuMemMemoryAlloc(proc->heap, sizeof(DiceRollData));
 
-    proc->user_data = temp_v0_2;
-    temp_v0_2->playerNo = playerNo;
-    temp_v0_2->unk_04 = 0;
+    proc->user_data = work;
+    work->playerNo = playerNo;
+    work->state = 0;
     return proc;
 }
 
 // The star comes out of the hidden block and goes to the player.
 static void sMBKakusiStarGetProc(void) {
-    Vec sp10;
-    GW_PLAYER* temp_s4;
-    Object* temp_v0;
-    Object* temp_v0_3;
-    Vec* temp_a2;
-    f32 var_f20;
-    f32 var_f22;
-    s32 temp_v0_2;
-    s32 temp_v1;
-    s32 temp_v1_2;
-    s32 var_s0;
-    s32 var_s0_2;
-    s32 var_s0_3;
-    UnkSharedBoard2* temp_s0;
+    Vec pos;
+    GW_PLAYER* player;
+    Object* star;
+    Object* playerObj;
+    Vec* starPos;
+    f32 scale;
+    f32 angle;
+    s32 effect;
+    StarTarget* target;
     s32 i;
 
-    temp_s0 = HuPrcCurrentGet()->user_data;
-    temp_s4 = MBPlayerGet(CUR_PLAYER);
+    target = HuPrcCurrentGet()->user_data;
+    player = MBPlayerGet(CUR_PLAYER);
     HuAudFXPlay(0x11B);
-    temp_v0 = MBModelCreate(0x1AU, NULL);
-    temp_v0->flags |= 4;
-    MBModelCameraFace(temp_v0);
-    HuVecCopyXYZ(&temp_v0->coords, temp_s0->unk_0C.x, temp_s0->unk_0C.y + 10.0f, temp_s0->unk_0C.z - 10.0f);
-    HuVecCopyXYZ(&sp10, gCameraList->pos.x, gCameraList->pos.y, gCameraList->pos.z);
-    temp_v0->velocity.x = 15.0f;
-    temp_v0_2 = HuParticleEmitterCreate(0xB0004, 0xAA9);
-    HuParticleEmitterParamSet(temp_v0_2, 1.0f, 20.0f, 1.0f);
-    HuParticleEmitterWidthSet(temp_v0_2, 15.0f);
-    Hu3DModelCameraSet(temp_v0_2, 1);
-    HuParticleEmitterPosSet(temp_v0_2, temp_v0->coords.x, temp_v0->coords.y + temp_v0->velocity.x, temp_v0->coords.z);
+    star = MBModelCreate(0x1AU, NULL);
+    star->flags |= 4;
+    MBModelCameraFace(star);
+    HuVecCopyXYZ(&star->coords, target->coords.x, target->coords.y + 10.0f, target->coords.z - 10.0f);
+    HuVecCopyXYZ(&pos, gCameraList->pos.x, gCameraList->pos.y, gCameraList->pos.z);
+    star->velocity.x = 15.0f;
+    effect = HuParticleEmitterCreate(0xB0004, 0xAA9);
+    HuParticleEmitterParamSet(effect, 1.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(effect, 15.0f);
+    Hu3DModelCameraSet(effect, 1);
+    HuParticleEmitterPosSet(effect, star->coords.x, star->coords.y + star->velocity.x, star->coords.z);
     
-    for (var_f20 = 0.0f, i = 0; i < 6; i++) {
-        HuVecCopyXYZ(&temp_v0->scale, var_f20, var_f20, var_f20);
-        var_f20 += 0.5f;
-        HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
+    for (scale = 0.0f, i = 0; i < 6; i++) {
+        HuVecCopyXYZ(&star->scale, scale, scale, scale);
+        scale += 0.5f;
+        HuParticleEmitterWidthSet(effect, scale * 15.0f);
         HuPrcVSleep();
     }
 
     for (i = 0; i < 3; i++) {
-        HuVecCopyXYZ(&temp_v0->scale, var_f20, var_f20, var_f20);
-        var_f20 -= 0.4f;
-        HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
+        HuVecCopyXYZ(&star->scale, scale, scale, scale);
+        scale -= 0.4f;
+        HuParticleEmitterWidthSet(effect, scale * 15.0f);
         HuPrcVSleep();
     }
 
-    HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
+    HuParticleEmitterWidthSet(effect, scale * 15.0f);
     HuPrcSleep(0x14);
     MBHitBlockWaitSet();
 
@@ -1148,28 +1137,28 @@ static void sMBKakusiStarGetProc(void) {
 
     
     HuAudFXPlay(0x132);
-    var_f22 = 0.0f;
-    temp_v0_3 = temp_s4->player_obj;
-    HuVecCopyXYZ(&sp10, temp_v0_3->coords.x, temp_v0_3->coords.y - 10.0f, temp_v0_3->coords.z);
-    temp_a2 = &temp_v0->coords;
-    MBPlayerPosMoveCreate(temp_a2, &sp10, temp_a2, 0x28);
+    angle = 0.0f;
+    playerObj = player->player_obj;
+    HuVecCopyXYZ(&pos, playerObj->coords.x, playerObj->coords.y - 10.0f, playerObj->coords.z);
+    starPos = &star->coords;
+    MBPlayerPosMoveCreate(starPos, &pos, starPos, 0x28);
 
     for (i = 0; i < 0x28; i++) {
-        HuMtxRotYF(HmfModelData[temp_v0->omObj1->model[0]].mtx, var_f22);
-        var_f22 += 20.0f;
-        var_f20 -= 0.05f;
+        HuMtxRotYF(HmfModelData[star->omObj1->model[0]].mtx, angle);
+        angle += 20.0f;
+        scale -= 0.05f;
         
-        if (var_f20 < 0.0f) {
-            var_f20 = 0.0f;
+        if (scale < 0.0f) {
+            scale = 0.0f;
         }
-        HuVecCopyXYZ(&temp_v0->scale, var_f20, var_f20, var_f20);
-        HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
-        HuParticleEmitterPosSet(temp_v0_2, temp_v0->coords.x, temp_v0->coords.y + temp_v0->velocity.x, temp_v0->coords.z);
+        HuVecCopyXYZ(&star->scale, scale, scale, scale);
+        HuParticleEmitterWidthSet(effect, scale * 15.0f);
+        HuParticleEmitterPosSet(effect, star->coords.x, star->coords.y + star->velocity.x, star->coords.z);
         HuPrcVSleep();
     }
 
-    MBModelKill(temp_v0);
-    HuParticleEmitterKill(temp_v0_2);
+    MBModelKill(star);
+    HuParticleEmitterKill(effect);
     MBPlayerVibrate(-1, 5);
     HuAudSeqVolFadeOut(0xE);
 
@@ -1179,7 +1168,7 @@ static void sMBKakusiStarGetProc(void) {
         GwPlayer[GwSystem.current_player_index].star = STARS_MAX;
     }
     
-    MBVecForwardSet(&temp_s4->player_obj->rot);
+    MBVecForwardSet(&player->player_obj->rot);
     MBPlayerMotionSet(-1, 6, 0);
     CharFXPlayPlayer(0x262, GwSystem.current_player_index);
     HuPrcSleep(16);
@@ -1192,13 +1181,13 @@ static void sMBKakusiStarGetProc(void) {
     omDelPrcObj(NULL);
 }
 
-static void sMBKakusiStarGet(void* arg0) {
-    Process* temp_v0;
+static void sMBKakusiStarGet(void* playerObj) {
+    Process* proc;
 
     mbItemBtnF = 0;
-    temp_v0 = omAddPrcObj(sMBKakusiStarGetProc, 0x4800U, 0, 0);
-    temp_v0->user_data = arg0;
-    HuPrcChildLink(HuPrcCurrentGet(), temp_v0);
+    proc = omAddPrcObj(sMBKakusiStarGetProc, 0x4800U, 0, 0);
+    proc->user_data = playerObj;
+    HuPrcChildLink(HuPrcCurrentGet(), proc);
     HuPrcChildWait();
     mbItemBtnF = 1;
 }
@@ -1249,24 +1238,24 @@ static void sMBKakusiStarProc(void) {
 }
 
 // Hidden star block.
-Process* MBKakusiStarCreate(s32 arg0) {
-    Process* temp_v0;
-    UnkCoinProc* temp_v0_2;
+Process* MBKakusiStarCreate(s32 playerNo) {
+    Process* proc;
+    UnkCoinProc* work;
 
-    temp_v0 = omAddPrcObj(sMBKakusiStarProc, 0, 0, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkCoinProc));
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->playerNo = arg0;
-    temp_v0_2->state = 0;
+    proc = omAddPrcObj(sMBKakusiStarProc, 0, 0, 0x40);
+    work = HuMemMemoryAlloc(proc->heap, sizeof(UnkCoinProc));
+    proc->user_data = work;
+    work->playerNo = playerNo;
+    work->state = 0;
     mbHitBlockWaitF = 0;
-    return temp_v0;
+    return proc;
 }
 
 // Hidden item block: show the item and give it if there is a free slot.
 static void sMBKakusiItemProc(void) {
     UnkCoinProc *work;
     f32 scale, amp, angle;
-    s32 grp, anim, motion;
+    s32 grp, anim;
     s32 gotItem, timer, i;
     void *data;
 
@@ -1306,7 +1295,7 @@ static void sMBKakusiItemProc(void) {
             case 3:
                 HuAudFXPlay(0x19);
                 grp = HuSprGrpCreate(1, 5);
-                data = DataRead(D_8010197C_shared_board[work->unk_08]);
+                data = DataRead(D_8010197C_shared_board[work->itemId]);
                 anim = HuSprResRead(data);
                 DataClose(data);
                 HuSprResSet(grp, 0, anim, 0);
@@ -1320,17 +1309,17 @@ static void sMBKakusiItemProc(void) {
                 
                 for (angle = 0.0f; angle < 90.0f; angle += 11.25f) {
                     //temp variables seem to not impact codegen?
-                    f32 temp1 = sindf(angle) * amp * 0.8f + 0.2f;
-                    f32 temp2 = sindf(angle) * amp * 0.8f + 0.2f;
-                    HuSprScaleSet(grp, 0, temp1, temp2);
+                    f32 scaleX = sindf(angle) * amp * 0.8f + 0.2f;
+                    f32 scaleY = sindf(angle) * amp * 0.8f + 0.2f;
+                    HuSprScaleSet(grp, 0, scaleX, scaleY);
                     HuSprAlphaSet(grp, 0, 0x100);
                     HuPrcVSleep();
                 }
                 
                 while (angle > 20.0f) {
-                    f32 temp1 = sindf(angle) * amp * 0.8f + 0.2f;
-                    f32 temp2 = sindf(angle) * amp * 0.8f + 0.2f;
-                    HuSprScaleSet(grp, 0, temp1, temp2);
+                    f32 scaleX = sindf(angle) * amp * 0.8f + 0.2f;
+                    f32 scaleY = sindf(angle) * amp * 0.8f + 0.2f;
+                    HuSprScaleSet(grp, 0, scaleX, scaleY);
                     HuPrcVSleep();
                     angle -= 11.25f;
                 }
@@ -1347,7 +1336,7 @@ static void sMBKakusiItemProc(void) {
 
                 if (MBItemFindEmpty(work->playerNo) != -1) {
                     gotItem = 1;
-                    GwPlayer[work->playerNo].itemNo[MBItemFindEmpty(work->playerNo)] = work->unk_08;
+                    GwPlayer[work->playerNo].itemNo[MBItemFindEmpty(work->playerNo)] = work->itemId;
                     HuAudFXPlay(0x10);
                 } else {
                     for (i = 1; i < 64; i++) {
@@ -1378,46 +1367,46 @@ static void sMBKakusiItemProc(void) {
     }
 }
 
-Process* MBKakusiItemCreate(s32 arg0, s32 arg1) {
-    Process* temp_v0;
-    UnkCoinProc* temp_v0_2;
+Process* MBKakusiItemCreate(s32 playerNo, s32 itemId) {
+    Process* proc;
+    UnkCoinProc* work;
 
-    temp_v0 = omAddPrcObj(sMBKakusiItemProc, 0, 0, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkCoinProc));
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->playerNo = arg0;
-    temp_v0_2->state = 0;
-    temp_v0_2->unk_08 = arg1;
+    proc = omAddPrcObj(sMBKakusiItemProc, 0, 0, 0x40);
+    work = HuMemMemoryAlloc(proc->heap, sizeof(UnkCoinProc));
+    proc->user_data = work;
+    work->playerNo = playerNo;
+    work->state = 0;
+    work->itemId = itemId;
     mbHitBlockWaitF = 0;
-    return temp_v0;
+    return proc;
 }
 
 static void sMBCoinPopMain(void) {
-    Object* temp_v0;
-    Object* temp_s0;
-    f32 var_f20;
+    Object* coin;
+    Object* object;
+    f32 angle;
     s32 i;
     
-    temp_s0 = HuPrcCurrentGet()->user_data;
-    temp_v0 = MBModelCreate(0x19U, NULL);
-    HuVecCopyXYZ(&temp_v0->coords, temp_s0->coords.x, 0.0f, temp_s0->coords.z);
-    HuVecCopyXYZ(&temp_v0->scale, 2.0f, 2.0f, 2.0f);
-    temp_v0->velocity.x = 35.0f;
-    var_f20 = (f32) MBRand(360.0f);
+    object = HuPrcCurrentGet()->user_data;
+    coin = MBModelCreate(0x19U, NULL);
+    HuVecCopyXYZ(&coin->coords, object->coords.x, 0.0f, object->coords.z);
+    HuVecCopyXYZ(&coin->scale, 2.0f, 2.0f, 2.0f);
+    coin->velocity.x = 35.0f;
+    angle = (f32) MBRand(360.0f);
 
     for (i = 0; i < 5; i++) {
         HuPrcVSleep();
-        temp_v0->velocity.x += 3.0f;
-        var_f20 += 40.0f;
-        HuMtxRotYF(HmfModelData[temp_v0->omObj1->model[0]].mtx, var_f20);
+        coin->velocity.x += 3.0f;
+        angle += 40.0f;
+        HuMtxRotYF(HmfModelData[coin->omObj1->model[0]].mtx, angle);
     }
 
-    MBModelKill(temp_v0);
+    MBModelKill(coin);
     omDelPrcObj(NULL);
 }
 
-static void sMBCoinPopCreate(void* arg0) {
-    omAddPrcObj(sMBCoinPopMain, 0x4800, 0, 0)->user_data = arg0;
+static void sMBCoinPopCreate(void* object) {
+    omAddPrcObj(sMBCoinPopMain, 0x4800, 0, 0)->user_data = object;
 }
 
 // Hidden coin block: 20 coins, one at a time.
@@ -1473,17 +1462,17 @@ static void sMBKakusiCoinProc(void) {
     }
 }
 
-Process* MBKakusiCoinCreate(s32 arg0) {
-    Process* temp_v0;
-    UnkCoinProc* temp_v0_2;
+Process* MBKakusiCoinCreate(s32 playerNo) {
+    Process* proc;
+    UnkCoinProc* work;
 
-    temp_v0 = omAddPrcObj(sMBKakusiCoinProc, 0, 0, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkCoinProc));
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->playerNo = arg0;
-    temp_v0_2->state = 0;
+    proc = omAddPrcObj(sMBKakusiCoinProc, 0, 0, 0x40);
+    work = HuMemMemoryAlloc(proc->heap, sizeof(UnkCoinProc));
+    proc->user_data = work;
+    work->playerNo = playerNo;
+    work->state = 0;
     mbHitBlockWaitF = 0;
-    return temp_v0;
+    return proc;
 }
 
 u8 MBHitBlockWaitGet(void) {
@@ -1499,103 +1488,104 @@ void MBHitBlockWaitReset(void) {
 }
 
 
-void MBDiceSoundStop(s32 arg0) {
-    UnkDiceRelated* temp_s0 = &D_800CDBD0_main[arg0];
+void MBDiceSoundStop(s32 playerNo) {
+    UnkDiceRelated* entry = &D_800CDBD0_main[playerNo];
 
-    if (temp_s0->unk28 != -1) {
-        HuAudFXStop(temp_s0->unk28);
-        temp_s0->unk28 = -1;
+    if (entry->unk28 != -1) {
+        HuAudFXStop(entry->unk28);
+        entry->unk28 = -1;
     }
-    temp_s0->unk2A = 1;
+    entry->unk2A = 1;
 }
 
-void MBDiceSoundResume(s32 arg0) {
-    UnkDiceRelated* temp_s0;
+void MBDiceSoundResume(s32 playerNo) {
+    UnkDiceRelated* entry;
     
-    temp_s0 = &D_800CDBD0_main[arg0];
-    if ((temp_s0->unk2A == 1) && (temp_s0->unk_16 != -1)) {
-        if ((temp_s0->dice != NULL) && (temp_s0->dice->work[0] != 2) && (temp_s0->unk_0A != 5) && (mbDiceMode != 2)) {
-            temp_s0->unk28 = HuAudFXPlay(0x100);
+    entry = &D_800CDBD0_main[playerNo];
+    if ((entry->unk2A == 1) && (entry->unk_16 != -1)) {
+        if ((entry->dice != NULL) && (entry->dice->work[0] != 2) && (entry->unk_0A != 5) && (mbDiceMode != 2)) {
+            entry->unk28 = HuAudFXPlay(0x100);
         }
     }
-    temp_s0->unk2A = 0;
+    entry->unk2A = 0;
 }
 
-void MBDiceModeSet(s8 arg0) {
-    mbDiceMode = arg0;
+void MBDiceModeSet(s8 mode) {
+    mbDiceMode = mode;
 }
 
 //unused
-void MBDiceValIdxSet(s32 arg0, s32 arg1) {
-    D_800CDBD0_main[arg0].rollValueIdx = arg1;
+void MBDiceValIdxSet(s32 playerNo, s32 idx) {
+    D_800CDBD0_main[playerNo].rollValueIdx = idx;
 }
 
 // Set how many dice blocks the next roll uses.
-void MBDiceNumSet(s32 arg0, s32 arg1) {
-    mbDiceNum = arg1;
+void MBDiceNumSet(s32 playerNo, s32 num) {
+    mbDiceNum = num;
 }
 
 // Place a number, showing the second digit when it is 10 or more.
-static void sMBDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static void sMBDiceNumberPosSet(s32 playerNo, s32 idx, s32 x, s32 y) {
     UnkDiceRelated *entry;
 
-    entry = &D_800CDBD0_main[arg0];
+    entry = &D_800CDBD0_main[playerNo];
 
-    if (entry->rollValue[arg1] >= 10) {
-        HuSprAttrReset(entry->sprites[arg1], 1, 0x8000);
-        HuSprPosSet(entry->sprites[arg1], 0, arg2 + 10, arg3);
-        HuSprPosSet(entry->sprites[arg1], 1, -0x1C, 0);
+    if (entry->rollValue[idx] >= 10) {
+        HuSprAttrReset(entry->sprites[idx], 1, 0x8000);
+        HuSprPosSet(entry->sprites[idx], 0, x + 10, y);
+        HuSprPosSet(entry->sprites[idx], 1, -0x1C, 0);
     } else {
-        HuSprAttrSet(entry->sprites[arg1], 1, 0x8000);
-        HuSprPosSet(entry->sprites[arg1], 0, arg2, arg3);
+        HuSprAttrSet(entry->sprites[idx], 1, 0x8000);
+        HuSprPosSet(entry->sprites[idx], 0, x, y);
     }
 }
 
-void MBDiceBlockPosReset(s32 arg0) {
-    UnkDiceRelated* temp_a1 = &D_800CDBD0_main[arg0];
+void MBDiceBlockPosReset(s32 playerNo) {
+    UnkDiceRelated* entry = &D_800CDBD0_main[playerNo];
     
-    if (temp_a1->dice != NULL) {
-        temp_a1->dice->trans.x = GwPlayer[arg0].player_obj->coords.x;
-        temp_a1->dice->trans.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
-        temp_a1->dice->trans.z = GwPlayer[arg0].player_obj->coords.z;
+    if (entry->dice != NULL) {
+        entry->dice->trans.x = GwPlayer[playerNo].player_obj->coords.x;
+        entry->dice->trans.y = GwPlayer[playerNo].player_obj->coords.y + mbDiceHeight;
+        entry->dice->trans.z = GwPlayer[playerNo].player_obj->coords.z;
     }
 }
 
-s32 MBDiceTypeGet(s32 arg0) {
-    return D_800CDBD0_main[arg0].unk_0A;
+s32 MBDiceTypeGet(s32 playerNo) {
+    return D_800CDBD0_main[playerNo].unk_0A;
 }
 
 static void sMBMusicFadeUpProc(void) {
-    f32 var_f20 = 96.0f;
+    f32 volume = 96.0f;
 
     HuAudSeqVolSet(0x60);
 
-    while (var_f20 < 127.0f) {
+    while (volume < 127.0f) {
         HuPrcVSleep();
-        var_f20 += 1.9375f;
-        if (var_f20 >= 127.0f) {
-            var_f20 = 127.0f;
+        volume += 1.9375f;
+        if (volume >= 127.0f) {
+            volume = 127.0f;
         }
-        HuAudSeqVolSet(var_f20);
+        HuAudSeqVolSet(volume);
     }
     omDelPrcObj(NULL);
 }
 
 static void sMBMusicFadeDownProc(void) {
-    f32 var_f20 = 127.0f;
+    f32 volume = 127.0f;
     
     HuAudSeqVolSet(0x7F);
-    while (var_f20 > 96.0f) {
+    while (volume > 96.0f) {
         HuPrcVSleep();
-        var_f20 -= 1.9375f;
-        if (var_f20 <= 96.0f) {
-            var_f20 = 96.0f;
+        volume -= 1.9375f;
+        if (volume <= 96.0f) {
+            volume = 96.0f;
         }
-        HuAudSeqVolSet(var_f20);
+        HuAudSeqVolSet(volume);
     }
     omDelPrcObj(NULL);
 }
 
+// Fade the music between full volume (127) and 96.
 void MBMusicFadeDown(void) {
     omAddPrcObj(sMBMusicFadeDownProc, 0xEFFF, 0, 0);
 }

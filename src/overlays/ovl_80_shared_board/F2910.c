@@ -13,51 +13,51 @@
 
 extern u32 D_800D2094_main;
 extern u32 D_80100EE8_shared_board;
-typedef struct ItemRect {
+typedef struct MgCallRect {
     s16 x;
     s16 y;
     s16 w;
     s16 h;
-} ItemRect;
+} MgCallRect;
 
-typedef struct DefinitelyNotItemRect {
-    s8 x[100500];
-} DefinitelyNotItemRect;
+typedef struct MgIdList {
+    s8 id[100500];
+} MgIdList;
 
-typedef struct ItemRectTable {
-    ItemRect *rects[6];
-} ItemRectTable; // sizeof 0x18
+typedef struct MgCallRectTable {
+    MgCallRect *rects[6];
+} MgCallRectTable; // sizeof 0x18
 
-typedef struct DefinitelyNotItemRectTable {
-    DefinitelyNotItemRect *notRects[6];
-} DefinitelyNotItemRectTable; // sizeof 0x18
+typedef struct MgIdListTable {
+    MgIdList *lists[6];
+} MgIdListTable; // sizeof 0x18
 
-typedef struct Sp18Struct {
-    ItemRectTable rectTable;
-    DefinitelyNotItemRectTable notRectTable1;
-    DefinitelyNotItemRectTable notRectTable2;
-} Sp18Struct;
+typedef struct MgCallTables {
+    MgCallRectTable rectTable;
+    MgIdListTable idTable;
+    MgIdListTable idTable20;
+} MgCallTables;
 
-typedef struct ItemSlotEntry {
+typedef struct MgCallWin {
     /* 0x00 */ s16 obj;
     /* 0x02 */ s16 x;
     /* 0x04 */ s16 y;
     /* 0x06 */ s16 w;
     /* 0x08 */ s16 h;
-} ItemSlotEntry; // sizeof 0xA
+} MgCallWin; // sizeof 0xA
 
 extern Vec D_8010125C_shared_board;
-extern ItemRectTable const D_801020B0_shared_board;
-extern DefinitelyNotItemRectTable const D_801020C8_shared_board;
-extern DefinitelyNotItemRectTable const D_801020E0_shared_board;
-extern ItemSlotEntry mbMgCallWinTbl[5];
+extern MgCallRectTable const D_801020B0_shared_board;
+extern MgIdListTable const D_801020C8_shared_board;
+extern MgIdListTable const D_801020E0_shared_board;
+extern MgCallWin mbMgCallWinTbl[5];
 extern s8 mbMgCallMgTbl[5]; // generated minigame list
 extern s8 mbMgCallType;
 extern u8 mbMgCallListNumTbl[];
 extern u8 D_80100EEC_shared_board[];
 extern u8 D_80100EF4_shared_board[];
-extern u8 D_80100E20_shared_board[]; /* normal mode: recent minigame avoid count per category */
-extern u8 D_80100E28_shared_board[]; /* hard mode: recent minigame avoid count per category */
+extern u8 D_80100E20_shared_board[]; // recent minigames to skip for each type, flag 0x20 clear
+extern u8 D_80100E28_shared_board[]; // recent minigames to skip for each type, flag 0x20 set
 extern u8 D_80100E9B_shared_board[];
 extern u8 D_80100E30_shared_board[][3];
 extern u8 D_80100DA0_shared_board[];
@@ -73,8 +73,8 @@ extern u8 D_80100DFC_shared_board[];
 extern u8 D_80100DF0_shared_board[];
 extern u8 D_80100E10_shared_board[];
 
-extern ItemRect D_80100E44_shared_board;
-extern ItemRect D_80100E5C_shared_board;
+extern MgCallRect D_80100E44_shared_board;
+extern MgCallRect D_80100E5C_shared_board;
 
 #define PREV_MINIGAME_LIST_LENGTH 10
 
@@ -117,147 +117,147 @@ static void MBMgCallCursorFXPlay(void) {
 
 // State in work[0]: 0 unfold the list, 4 open it sideways, 1 run the highlight until it
 // stops on the chosen entry, 2 remember the result and close, 3 wait.
-static void MBMgCallListExec(omObjData *arg0) {
-    ItemSlotEntry *entry = NULL;
+static void MBMgCallListExec(omObjData *obj) {
+    MgCallWin *win = NULL;
     s32 i;
-    s16 new_var;
+    s16 ofsY;
 
-    switch (arg0->work[0]) {
+    switch (obj->work[0]) {
         case 3:
             break;
         case 0:
-            if (arg0->work[1] == 0) {
-                arg0->scale.y += 0.1f;
-                if (arg0->scale.y > 1.0f) {
-                    arg0->scale.y = 1.0f;
+            if (obj->work[1] == 0) {
+                obj->scale.y += 0.1f;
+                if (obj->scale.y > 1.0f) {
+                    obj->scale.y = 1.0f;
                 }
                 for (i = 0; i < mbMgCallListNumTbl[mbMgCallType]; i++) {
-                    new_var = 0xE0;
-                    entry = &mbMgCallWinTbl[i];
-                    HuWinPosSet(entry->obj, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                    HuWinScaleSet(entry->obj, 0.0f, arg0->scale.y);
+                    ofsY = 0xE0;
+                    win = &mbMgCallWinTbl[i];
+                    HuWinPosSet(win->obj, (win->x + (win->w / 2)), (win->y + ((win->h / 2) - ofsY)));
+                    HuWinScaleSet(win->obj, 0.0f, obj->scale.y);
                 }
 
-                new_var = 0xE0;
-                HuSprPosSet(D_80102C0E_shared_board, 0, 0xA0, (D_80102BD4_shared_board + (D_80100E84_shared_board[mbMgCallType] - new_var)));
+                ofsY = 0xE0;
+                HuSprPosSet(D_80102C0E_shared_board, 0, 0xA0, (D_80102BD4_shared_board + (D_80100E84_shared_board[mbMgCallType] - ofsY)));
 
-                HuSprScaleSet(D_80102C0E_shared_board, 0, sindf(arg0->scale.x), arg0->scale.y);
-                if (arg0->scale.y >= 1.0f) {
-                    arg0->work[0] = 4;
-                    arg0->work[1] = 5;
+                HuSprScaleSet(D_80102C0E_shared_board, 0, sindf(obj->scale.x), obj->scale.y);
+                if (obj->scale.y >= 1.0f) {
+                    obj->work[0] = 4;
+                    obj->work[1] = 5;
                 }
             } else {
-                arg0->work[1] -= 1;
+                obj->work[1] -= 1;
             }
             break;
         case 4:
-            if (arg0->work[1] != 0) {
-                arg0->work[1] -= 1;
+            if (obj->work[1] != 0) {
+                obj->work[1] -= 1;
                 break;
             }
 
-            arg0->scale.x += 10.0f;
-            if (arg0->scale.x > 90.0f) {
-                arg0->scale.x = 90.0f;
+            obj->scale.x += 10.0f;
+            if (obj->scale.x > 90.0f) {
+                obj->scale.x = 90.0f;
             }
 
             for (i = 0; i < mbMgCallListNumTbl[mbMgCallType]; i++) {
-                new_var = 0xE0;
-                entry = &mbMgCallWinTbl[i];
-                HuWinPosSet(entry->obj, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                HuWinScaleSet(entry->obj, sindf(arg0->scale.x), arg0->scale.y);
+                ofsY = 0xE0;
+                win = &mbMgCallWinTbl[i];
+                HuWinPosSet(win->obj, (win->x + (win->w / 2)), (win->y + ((win->h / 2) - ofsY)));
+                HuWinScaleSet(win->obj, sindf(obj->scale.x), obj->scale.y);
             }
 
-            new_var = 0xE0;
+            ofsY = 0xE0;
             HuSprPosSet(D_80102C0E_shared_board, 0, 0xA0,
-                                (D_80102BD4_shared_board + (D_80100E84_shared_board[mbMgCallType] - new_var)));
+                                (D_80102BD4_shared_board + (D_80100E84_shared_board[mbMgCallType] - ofsY)));
 
-            HuSprScaleSet(D_80102C0E_shared_board, 0, sindf(arg0->scale.x), arg0->scale.y);
+            HuSprScaleSet(D_80102C0E_shared_board, 0, sindf(obj->scale.x), obj->scale.y);
 
-            if (arg0->scale.x >= 90.0f) {
+            if (obj->scale.x >= 90.0f) {
                 MBMgCallCursorFXPlay();
-                arg0->work[0] = 1;
-                arg0->scale.x = 1.0f;
-                arg0->scale.z = -1.0f;
-                arg0->scale.y = 0.0f;
-                arg0->work[1] = 0;
-                arg0->work[2] = MBRand((f32)mbMgCallListNumTbl[mbMgCallType]);
-                arg0->work[3] = 0;
+                obj->work[0] = 1;
+                obj->scale.x = 1.0f;
+                obj->scale.z = -1.0f;
+                obj->scale.y = 0.0f;
+                obj->work[1] = 0;
+                obj->work[2] = MBRand((f32)mbMgCallListNumTbl[mbMgCallType]);
+                obj->work[3] = 0;
                 MBMgCallCursorSprCreate();
             }
             break;
         case 1:
-            arg0->scale.z += arg0->scale.x;
+            obj->scale.z += obj->scale.x;
 
-            if (arg0->scale.z >= 1.0f) {
-                if ((arg0->work[3] != 0) && (arg0->scale.x <= 0.08f)) {
-                    arg0->work[3]--;
+            if (obj->scale.z >= 1.0f) {
+                if ((obj->work[3] != 0) && (obj->scale.x <= 0.08f)) {
+                    obj->work[3]--;
                 }
-                arg0->scale.z -= 1.0f;
-                if (arg0->scale.y == 0.0f) {
-                    arg0->work[1]++;
-                    arg0->work[1] = arg0->work[1] % mbMgCallListNumTbl[mbMgCallType];
+                obj->scale.z -= 1.0f;
+                if (obj->scale.y == 0.0f) {
+                    obj->work[1]++;
+                    obj->work[1] = obj->work[1] % mbMgCallListNumTbl[mbMgCallType];
                 } else {
-                    arg0->work[1]--;
-                    if (arg0->work[1] >= 0x80U) {
-                        arg0->work[1] = mbMgCallListNumTbl[mbMgCallType] - 1;
+                    obj->work[1]--;
+                    if (obj->work[1] >= 0x80U) {
+                        obj->work[1] = mbMgCallListNumTbl[mbMgCallType] - 1;
                     }
                 }
                 MBMgCallCursorFXPlay();
             }
 
             for (i = 0; i < mbMgCallListNumTbl[mbMgCallType]; i++) {
-                entry = &mbMgCallWinTbl[i];
-                if (i == arg0->work[1]) {
-                    HuWinBGColSet(entry->obj, 0, 0xC8, 0);
-                    HuWinBGTPLvlSet(entry->obj, 0x100);
-                    HuWinPriSet(entry->obj, 0x2328);
+                win = &mbMgCallWinTbl[i];
+                if (i == obj->work[1]) {
+                    HuWinBGColSet(win->obj, 0, 0xC8, 0);
+                    HuWinBGTPLvlSet(win->obj, 0x100);
+                    HuWinPriSet(win->obj, 0x2328);
                 } else {
-                    HuWinBGColSet(entry->obj, 0x40, 0x40, 0x80);
-                    HuWinBGTPLvlSet(entry->obj, 0);
-                    HuWinPriSet(entry->obj, 0x2710);
+                    HuWinBGColSet(win->obj, 0x40, 0x40, 0x80);
+                    HuWinBGTPLvlSet(win->obj, 0);
+                    HuWinPriSet(win->obj, 0x2710);
                 }
             }
 
-            if ((arg0->work[1] == arg0->work[2]) || (arg0->scale.x < 1.0f)) {
-                arg0->scale.x -= 0.02;
+            if ((obj->work[1] == obj->work[2]) || (obj->scale.x < 1.0f)) {
+                obj->scale.x -= 0.02;
             }
 
-            if (arg0->scale.x <= 0.08f) {
-                arg0->scale.x = 0.08f;
-                if ((arg0->work[1] == arg0->work[2]) && (arg0->work[3] == 0) && ((arg0->scale.z + 0.08f) >= 1.0f)) {
-                    if ((rand8() & 0xF) || (arg0->scale.y == 1.0f) || (arg0->work[1] == 0)) {
+            if (obj->scale.x <= 0.08f) {
+                obj->scale.x = 0.08f;
+                if ((obj->work[1] == obj->work[2]) && (obj->work[3] == 0) && ((obj->scale.z + 0.08f) >= 1.0f)) {
+                    if ((rand8() & 0xF) || (obj->scale.y == 1.0f) || (obj->work[1] == 0)) {
                         if ((GwSystem.show_minigame_explanations == FALSE) || (GwSystem.current_board_index == 6)) {
                             HuAudFXPlay(0x105);
                         } else {
                             HuAudFXPlay(0x112);
                         }
 
-                        arg0->work[0] = 2;
-                        arg0->work[3] = 0x3C;
-                        HuWinNoWaitSet(entry->obj);
-                        HuWinMesClear(mbMgCallWinTbl[arg0->work[1]].obj);
-                        HuWinMesSet(mbMgCallWinTbl[arg0->work[1]].obj,
-                                            mbMgCallMgTbl[arg0->work[1]] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
-                        HuWinMesColSet(mbMgCallWinTbl[arg0->work[1]].obj, 1);
-                        HuWinMesPalFirstSet(mbMgCallWinTbl[arg0->work[1]].obj, 0xA0, 0xA0, 0xA0);
-                        HuWinBGColSet(mbMgCallWinTbl[arg0->work[1]].obj, 0xFE, 0xFF, 0xD0);
-                        HuWinMesSpeedSet(mbMgCallWinTbl[arg0->work[1]].obj, 0);
+                        obj->work[0] = 2;
+                        obj->work[3] = 0x3C;
+                        HuWinNoWaitSet(win->obj);
+                        HuWinMesClear(mbMgCallWinTbl[obj->work[1]].obj);
+                        HuWinMesSet(mbMgCallWinTbl[obj->work[1]].obj,
+                                            mbMgCallMgTbl[obj->work[1]] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
+                        HuWinMesColSet(mbMgCallWinTbl[obj->work[1]].obj, 1);
+                        HuWinMesPalFirstSet(mbMgCallWinTbl[obj->work[1]].obj, 0xA0, 0xA0, 0xA0);
+                        HuWinBGColSet(mbMgCallWinTbl[obj->work[1]].obj, 0xFE, 0xFF, 0xD0);
+                        HuWinMesSpeedSet(mbMgCallWinTbl[obj->work[1]].obj, 0);
                     } else {
-                        arg0->scale.y = 1.0f;
-                        arg0->work[2]--;
-                        if (arg0->work[2] >= 128) {
-                            arg0->work[2] = mbMgCallListNumTbl[mbMgCallType] - 1;
+                        obj->scale.y = 1.0f;
+                        obj->work[2]--;
+                        if (obj->work[2] >= 128) {
+                            obj->work[2] = mbMgCallListNumTbl[mbMgCallType] - 1;
                         }
                     }
                 }
             }
             break;
         case 2:
-            if (arg0->work[3] != 0) {
-                arg0->work[3]--;
+            if (obj->work[3] != 0) {
+                obj->work[3]--;
             } else {
-                D_800CC4A0_main.recentMinigames[mbMgCallType][D_800CC3DC_main.unk_04[mbMgCallType]] = mbMgCallMgTbl[arg0->work[2]];
+                D_800CC4A0_main.recentMinigames[mbMgCallType][D_800CC3DC_main.unk_04[mbMgCallType]] = mbMgCallMgTbl[obj->work[2]];
                 D_800CC3DC_main.unk_04[mbMgCallType]++;
 
                 if (_CheckFlag(0x20) != 0) {
@@ -265,38 +265,38 @@ static void MBMgCallListExec(omObjData *arg0) {
                 } else {
                     D_800CC3DC_main.unk_04[mbMgCallType] = (D_800CC3DC_main.unk_04[mbMgCallType] % (s32)D_80100E20_shared_board[mbMgCallType]);
                 }
-                GWMgNoSet(mbMgCallMgTbl[arg0->work[2]]);
+                GWMgNoSet(mbMgCallMgTbl[obj->work[2]]);
                 if (GwSystem.current_board_index != 6) {
                     MBTelopMgTypeKill();
                     MBMgCallClose();
                 }
             }
-            arg0->rot.z += 1.0f;
-            if (arg0->rot.z >= 13.0f) {
-                arg0->rot.z -= 13.0f;
+            obj->rot.z += 1.0f;
+            if (obj->rot.z >= 13.0f) {
+                obj->rot.z -= 13.0f;
             }
             break;
     }
     if (D_80102C12_shared_board != -1) {
 
-        for (i = 0; !(arg0->rot.z < (f32)*D_80100E94_shared_board[i]); i++) {}
+        for (i = 0; !(obj->rot.z < (f32)*D_80100E94_shared_board[i]); i++) {}
 
         HuSprPosSet(D_80102C12_shared_board, 0,
                             (D_80100E94_shared_board[i][1] + 50),
-                            (D_80100E8C_shared_board[mbMgCallType] + (arg0->work[1] * 20)));
+                            (D_80100E8C_shared_board[mbMgCallType] + (obj->work[1] * 20)));
     }
 }
 
 // Forget which minigames were played recently.
 void MBMgCallHisInit(void) {
-    s32 category;
-    s32 minigameCategoryIndex;
+    s32 type;
+    s32 slot;
 
-    for (category = 0; category < MINIGAME_TYPE_END; category++) {
-        for (minigameCategoryIndex = 0; minigameCategoryIndex < PREV_MINIGAME_LIST_LENGTH; minigameCategoryIndex++) {
-            D_800CC4A0_main.recentMinigames[category][minigameCategoryIndex] = -1;
+    for (type = 0; type < MINIGAME_TYPE_END; type++) {
+        for (slot = 0; slot < PREV_MINIGAME_LIST_LENGTH; slot++) {
+            D_800CC4A0_main.recentMinigames[type][slot] = -1;
         }
-        D_800CC3E0_main[category] = 0;
+        D_800CC3E0_main[type] = 0;
     }
 }
 
@@ -315,14 +315,14 @@ void MBMgCallInit(void) {
 }
 
 void MBMgCallClose(void) {
-    ItemSlotEntry *entry;
+    MgCallWin *win;
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbMgCallWinTbl); i++) {
-        entry = &mbMgCallWinTbl[i];
-        if (entry->obj != -1) {
-            HuWinKill(entry->obj);
-            entry->obj = -1;
+        win = &mbMgCallWinTbl[i];
+        if (win->obj != -1) {
+            HuWinKill(win->obj);
+            win->obj = -1;
         }
     }
 
@@ -385,82 +385,81 @@ static void MBMgCallCursorSprCreate(void) {
 // TODO: this function is a confusing mess. BUG_FIX macros should work to make it act correctly?
 // Build the list: pick different minigames of the wanted type, skipping recent ones,
 // and write their names (hidden names for ones not unlocked yet).
-void MBMgCallListCreate(s32 arg0) {
-    Sp18Struct sp18;
-    ItemSlotEntry *entry;
+void MBMgCallListCreate(s32 typeNo) {
+    MgCallTables tables;
+    MgCallWin *win;
     omObjData *obj;
-    s32 category;
+    s32 type;
     s32 minigame;
-    s32 forbidCount;
-    s32 count;
+    s32 recentNum;
     s32 i;
     s32 j;
     s32 k;
 
-    sp18.rectTable = D_801020B0_shared_board;
-    sp18.notRectTable1 = D_801020C8_shared_board;
-    sp18.notRectTable2 = D_801020E0_shared_board;
+    tables.rectTable = D_801020B0_shared_board;
+    tables.idTable = D_801020C8_shared_board;
+    tables.idTable20 = D_801020E0_shared_board;
 
-    switch (arg0) {
+    switch (typeNo) {
         case -1:
-            category = MBStatusMgTypeGet();
-            if (category == -1) {
-                category = 3;
+            type = MBStatusMgTypeGet();
+            if (type == -1) {
+                type = 3;
             }
             break;
         case 0:
         default:
-            category = 3;
+            type = 3;
             break;
         case 1:
-            category = 4;
+            type = 4;
             break;
         case 2:
-            category = 5;
+            type = 5;
             break;
     }
 
-    mbMgCallType = category;
+    mbMgCallType = type;
 
-    for (i = 0; i < mbMgCallListNumTbl[category]; i++) {
-        entry = &mbMgCallWinTbl[i];
+    for (i = 0; i < mbMgCallListNumTbl[type]; i++) {
+        win = &mbMgCallWinTbl[i];
 
 #ifdef BUG_FIX
         // new way to get xy and width/height. Original code crashes for some reason but this logic works out the same
-        entry->x = D_801020B0_shared_board.rects[category]->x;
-        entry->y = D_801020B0_shared_board.rects[category]->y + (i * 20);
-        entry->w = D_801020B0_shared_board.rects[category]->w;
-        entry->h = D_801020B0_shared_board.rects[category]->h;
+        win->x = D_801020B0_shared_board.rects[type]->x;
+        win->y = D_801020B0_shared_board.rects[type]->y + (i * 20);
+        win->w = D_801020B0_shared_board.rects[type]->w;
+        win->h = D_801020B0_shared_board.rects[type]->h;
 #else
-        entry->x = sp18.rectTable.rects[category][i].x;
-        entry->y = sp18.rectTable.rects[category][i].y;
-        entry->w = sp18.rectTable.rects[category][i].w;
-        entry->h = sp18.rectTable.rects[category][i].h;
+        win->x = tables.rectTable.rects[type][i].x;
+        win->y = tables.rectTable.rects[type][i].y;
+        win->w = tables.rectTable.rects[type][i].w;
+        win->h = tables.rectTable.rects[type][i].h;
 #endif
 
-        entry->obj = HuWinCreate(
-            (entry->x + (entry->w / 2)),
-            (entry->y + (entry->h / 2)),
-            entry->w,
-            entry->h,
+        win->obj = HuWinCreate(
+            (win->x + (win->w / 2)),
+            (win->y + (win->h / 2)),
+            win->w,
+            win->h,
             0, 4);
-        HuWinPriSet(entry->obj, 0x2328);
-        HuWinStub(entry->obj);
-        HuWinCenterPointSet(entry->obj, entry->w / 2, entry->h / 2);
-        HuWinBGTPLvlSet(entry->obj, 0);
+        HuWinPriSet(win->obj, 0x2328);
+        HuWinStub(win->obj);
+        HuWinCenterPointSet(win->obj, win->w / 2, win->h / 2);
+        HuWinBGTPLvlSet(win->obj, 0);
 
         while (1) {
 #ifdef BUG_FIX
             if (_CheckFlag(0x20)) {
-                mbMgCallMgTbl[i] = ((u8 *)D_801020E0_shared_board.notRects[category])[MBRand(D_80100EF4_shared_board[category])];
+                mbMgCallMgTbl[i] = ((u8 *)D_801020E0_shared_board.lists[type])[MBRand(D_80100EF4_shared_board[type])];
             } else {
-                mbMgCallMgTbl[i] = ((u8 *)D_801020C8_shared_board.notRects[category])[MBRand(D_80100EEC_shared_board[category])];
+                mbMgCallMgTbl[i] = ((u8 *)D_801020C8_shared_board.lists[type])[MBRand(D_80100EEC_shared_board[type])];
             }
 #else
             if (_CheckFlag(0x20)) {
-                mbMgCallMgTbl[i] = sp18.notRectTable2.notRects[category]->x[MBRand(D_80100EF4_shared_board[category])];
+                mbMgCallMgTbl[i] = tables.idTable20.lists[type]->id[MBRand(D_80100EF4_shared_board[type])];
             } else {
-                mbMgCallMgTbl[i] = sp18.notRectTable1.notRects[category]->x[MBRand(D_80100EEC_shared_board[category])];
+                mbMgCallMgTbl[i] = tables.idTable.lists[type]->id[MBRand(D_80100EEC_shared_board[type])];
             }
 #endif
 
@@ -477,14 +476,14 @@ void MBMgCallListCreate(s32 arg0) {
                 continue;
             }
 
-            forbidCount = _CheckFlag(0x20) ? D_80100E28_shared_board[category] : D_80100E20_shared_board[category];
-            for (k = 0; k < forbidCount; k++) {
-                if (mbMgCallMgTbl[i] == D_800CC4A0_main.recentMinigames[category][k]) {
+            recentNum = _CheckFlag(0x20) ? D_80100E28_shared_board[type] : D_80100E20_shared_board[type];
+            for (k = 0; k < recentNum; k++) {
+                if (mbMgCallMgTbl[i] == D_800CC4A0_main.recentMinigames[type][k]) {
                     break;
                 }
             }
 
-            if (k != forbidCount) {
+            if (k != recentNum) {
                 continue;
             }
 
@@ -501,16 +500,16 @@ void MBMgCallListCreate(s32 arg0) {
             break;
         }
 
-        HuWinNoWaitSet(entry->obj);
+        HuWinNoWaitSet(win->obj);
 
         if (GWMgUnlockCheck(mbMgCallMgTbl[i] - 1) != FALSE) {
-            HuWinMesSet(entry->obj, mbMgCallMgTbl[i] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
+            HuWinMesSet(win->obj, mbMgCallMgTbl[i] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
         } else {
-            HuWinMesSet(entry->obj, 0x4748, -2, 4);
+            HuWinMesSet(win->obj, 0x4748, -2, 4);
         }
 
-        HuWinMesColSet(entry->obj, D_80100E9B_shared_board[mbMgCallMgTbl[i]]);
-        HuWinMesSpeedSet(entry->obj, 0);
+        HuWinMesColSet(win->obj, D_80100E9B_shared_board[mbMgCallMgTbl[i]]);
+        HuWinMesSpeedSet(win->obj, 0);
     }
 
     obj = omAddObj(-0x8000, 0, 0, -1, MBMgCallListExec);
@@ -529,6 +528,7 @@ void MBMgCallListCreate(s32 arg0) {
                         D_80100E30_shared_board[mbMgCallType][2]);
 }
 
+// Start the list opening.
 void MBMgCallListStart(void) {
     D_80102C04_shared_board->work[0] = 0;
 }
@@ -556,7 +556,7 @@ void MBArrayShuffle(u8 *output, s32 count) {
     }
 }
 
-// Decide each player's final panel colour: green ones are turned into blue or red,
+// Decide each player's final panel color: green ones are turned into blue or red,
 // with odds that depend on how the others are split.
 static void MBMgCallColorGet(u8 *outSpaceTypes) {
     s32 redAssignmentFlags[MB_MAX_PLAYERS];
@@ -712,7 +712,7 @@ static void MBMgCallColorGet(u8 *outSpaceTypes) {
     }
 }
 
-ItemRectTable const D_801020B0_shared_board = {
+MgCallRectTable const D_801020B0_shared_board = {
     { &D_80100E5C_shared_board,
       &D_80100E44_shared_board,
       &D_80100E44_shared_board,
@@ -721,121 +721,121 @@ ItemRectTable const D_801020B0_shared_board = {
       &D_80100E5C_shared_board }
 };
 
-DefinitelyNotItemRectTable const D_801020C8_shared_board = {
-    { (DefinitelyNotItemRect *)D_80100DA0_shared_board,
-      (DefinitelyNotItemRect *)D_80100DC0_shared_board,
-      (DefinitelyNotItemRect *)D_80100DD4_shared_board,
-      (DefinitelyNotItemRect *)D_80100DF4_shared_board,
-      (DefinitelyNotItemRect *)D_80100DE8_shared_board,
-      (DefinitelyNotItemRect *)D_80100E04_shared_board }
+MgIdListTable const D_801020C8_shared_board = {
+    { (MgIdList *)D_80100DA0_shared_board,
+      (MgIdList *)D_80100DC0_shared_board,
+      (MgIdList *)D_80100DD4_shared_board,
+      (MgIdList *)D_80100DF4_shared_board,
+      (MgIdList *)D_80100DE8_shared_board,
+      (MgIdList *)D_80100E04_shared_board }
 };
 
-DefinitelyNotItemRectTable const D_801020E0_shared_board = {
-    { (DefinitelyNotItemRect *)D_80100DB4_shared_board,
-      (DefinitelyNotItemRect *)D_80100DCC_shared_board,
-      (DefinitelyNotItemRect *)D_80100DE0_shared_board,
-      (DefinitelyNotItemRect *)D_80100DFC_shared_board,
-      (DefinitelyNotItemRect *)D_80100DF0_shared_board,
-      (DefinitelyNotItemRect *)D_80100E10_shared_board }
+MgIdListTable const D_801020E0_shared_board = {
+    { (MgIdList *)D_80100DB4_shared_board,
+      (MgIdList *)D_80100DCC_shared_board,
+      (MgIdList *)D_80100DE0_shared_board,
+      (MgIdList *)D_80100DFC_shared_board,
+      (MgIdList *)D_80100DF0_shared_board,
+      (MgIdList *)D_80100E10_shared_board }
 };
 
-// The whole end-of-turn sequence: colours, roulette and the VS screen.
+// The whole end-of-turn sequence: colors, roulette and the VS screen.
 static void MBMgCallExec(void) {
-    u8 sp10[MB_MAX_PLAYERS];
+    u8 greenF[MB_MAX_PLAYERS];
     u8 spaceTypes[MB_MAX_PLAYERS];
-    u32 sp20[2];
-    s32 init;
-    Object *temp_v0;
-    Process *process;
-    s32 var_s1;
-    s32 xVelocity;
-    u32 var_s5;
-    u32 *temp_s2;
+    u32 motionList[2];
+    s32 playedF;
+    Object *guide;
+    Process *proc;
+    s32 anyGreenF;
+    s32 counter;
+    u32 guideState;
+    u32 *state;
     s32 j, k;
 
-    process = HuPrcCurrentGet();
-    sp20[0] = 1;
-    sp20[1] = (0x000A << 16) | 0x007C;
-    var_s5 = 0;
-    xVelocity = 0;
-    init = 0;
+    proc = HuPrcCurrentGet();
+    motionList[0] = 1;
+    motionList[1] = (0x000A << 16) | 0x007C;
+    guideState = 0;
+    counter = 0;
+    playedF = 0;
     do {
-        temp_v0 = MBModelCreate(0x3B, sp20);
-        MBModelTempAllocFree(temp_v0);
-        HuVecCopy3F(&temp_v0->coords, &D_8010125C_shared_board);
+        guide = MBModelCreate(0x3B, motionList);
+        MBModelTempAllocFree(guide);
+        HuVecCopy3F(&guide->coords, &D_8010125C_shared_board);
     } while (0);
-    HuVecCopyXYZ(&temp_v0->scale, 1.2f, 1.2f, 1.2f);
-    temp_v0->velocity.x = 120.0f;
-    MBMotionSet(temp_v0, 0, 0);
+    HuVecCopyXYZ(&guide->scale, 1.2f, 1.2f, 1.2f);
+    guide->velocity.x = 120.0f;
+    MBMotionSet(guide, 0, 0);
     HuPrcVSleep();
-    Hu3DMotionAttrChange(temp_v0->omObj1->model[0], 2, 1);
-    temp_s2 = process->user_data;
+    Hu3DMotionAttrChange(guide->omObj1->model[0], 2, 1);
+    state = proc->user_data;
 
     for (;;) {
-        switch (var_s5) {
+        switch (guideState) {
             case 0:
                 break;
             case 1:
-                if ((init == 0) && (temp_v0->velocity.x < 100.0f)) {
-                    init = 1;
+                if ((playedF == 0) && (guide->velocity.x < 100.0f)) {
+                    playedF = 1;
                     HuAudFXPlay(0x156);
                 }
-                if ((temp_v0->velocity.x > 30.0f)) {
-                    temp_v0->velocity.x -= 10.0f;
+                if ((guide->velocity.x > 30.0f)) {
+                    guide->velocity.x -= 10.0f;
                 } else {
-                    var_s5 = 2;
-                    xVelocity = 0;
-                    Hu3DMotionAttrChange(temp_v0->omObj1->model[0], 1, 0);
+                    guideState = 2;
+                    counter = 0;
+                    Hu3DMotionAttrChange(guide->omObj1->model[0], 1, 0);
                 }
                 break;
             case 2:
-                if (xVelocity++ >= 0xA) {
-                    xVelocity = 5;
-                    var_s5 = 3;
+                if (counter++ >= 0xA) {
+                    counter = 5;
+                    guideState = 3;
                 }
                 break;
             case 3:
-                if (xVelocity != 0) {
-                    temp_v0->velocity.x += (f32)xVelocity;
-                    xVelocity -= 1;
+                if (counter != 0) {
+                    guide->velocity.x += (f32)counter;
+                    counter -= 1;
                     break;
                 }
 
-                var_s5 = 4;
+                guideState = 4;
                 break;
 
             case 4:
-                if (xVelocity++ >= 0xF) {
-                    MBModelDispOff(temp_v0);
+                if (counter++ >= 0xF) {
+                    MBModelDispOff(guide);
                 }
                 break;
         }
 
-        switch (*temp_s2) {
+        switch (*state) {
             case 0:
                 MBStatusDispMoveSet(4);
-                *temp_s2 = 0xAU;
+                *state = 0xAU;
                 break;
             case 10:
                 if (MBStatusMoveCheck() == 0) {
-                    *temp_s2 = 0xBU;
+                    *state = 0xBU;
                 }
                 break;
             case 11:
-                for (var_s1 = 0, j = 0; j < MB_MAX_PLAYERS; j++) {
+                for (anyGreenF = 0, j = 0; j < MB_MAX_PLAYERS; j++) {
                     if (MBStatusColorGet(j) == SPACE_HAPPENING) {
-                        var_s1 = 1;
-                        sp10[j] = 1;
+                        anyGreenF = 1;
+                        greenF[j] = 1;
                     } else {
-                        sp10[j] = 0;
+                        greenF[j] = 0;
                     }
                 }
 
-                if (var_s1) {
-                    *temp_s2 = 0xC;
+                if (anyGreenF) {
+                    *state = 0xC;
                 } else {
-                    *temp_s2 = 1;
-                    var_s5 = 1;
+                    *state = 1;
+                    guideState = 1;
                 }
                 break;
             case 12:
@@ -843,8 +843,8 @@ static void MBMgCallExec(void) {
                 HuAudFXPlay(0x13F);
                 for (j = 0; j < 24; j++) {
                     for (k = 0; k < MB_MAX_PLAYERS; k++) {
-                        s16 temp = sp10[k] != 0; // TODO: regalloc hack
-                        if (temp) {
+                        s16 changeF = greenF[k] != 0; // TODO: regalloc hack
+                        if (changeF) {
                             MBStatusColorSet(k, j + 5);
                         }
                     }
@@ -857,21 +857,21 @@ static void MBMgCallExec(void) {
                     }
                 }
 
-                *temp_s2 = 1;
-                var_s5 = 1;
+                *state = 1;
+                guideState = 1;
                 break;
             case 1:
                 if (MBStatusMoveCheck() == 0) {
                     HuPrcSleep(1);
                     MBTelopMgTypeCreate(0, 0x25);
                     HuPrcSleep(5);
-                    *temp_s2 += 1;
+                    *state += 1;
                 }
                 break;
             case 2:
                 MBStatusDispMoveSet(2);
                 MBVsSprCreate();
-                *temp_s2 = *temp_s2 + 1;
+                *state = *state + 1;
                 break;
             case 3:
                 if (MBStatusMoveCheck() == 0) {
@@ -897,14 +897,14 @@ static void MBMgCallExec(void) {
                     } else {
                         GWMgNoSet(-1);
                     }
-                    *temp_s2 += 1;
+                    *state += 1;
                     break;
                 }
                 break;
             case 4:
                 if ((MBStatusMgTypeGet() == -1) || (MBTelopMgTypeStatGet() == 0)) {
                     MBVsSprKill();
-                    MBModelKill(temp_v0);
+                    MBModelKill(guide);
                     omDelPrcObj(NULL);
                 }
                 break;
@@ -914,49 +914,49 @@ static void MBMgCallExec(void) {
     }
 }
 
-typedef struct UnkSize10 {
-    /* 0x00 */ s32 unk_00;
+typedef struct MgCallData {
+    /* 0x00 */ s32 state;
     /* 0x04 */ s32 curPlayerNo;
     /* 0x08 */ char unk_08[0x08];
-} UnkSize10;
+} MgCallData;
 
 // TODO: this and MBMgCallBattleCreate might potentially use different structs that happen to be the same size. unsure
 Process *MBMgCallCreate(void) {
     Process *proc;
-    UnkSize10 *data;
+    MgCallData *data;
 
     proc = omAddPrcObj(&MBMgCallExec, 0, 0x2000, 0x40);
-    data = HuMemMemoryAlloc(proc->heap, sizeof(UnkSize10));
+    data = HuMemMemoryAlloc(proc->heap, sizeof(MgCallData));
     proc->user_data = data;
-    data->unk_00 = 0;
+    data->state = 0;
     return proc;
 }
 
 static void MBMgCallBattleExec(void) {
-    UnkSize10 *temp_s0;
+    MgCallData *data;
     s32 i;
 
-    temp_s0 = HuPrcCurrentGet()->user_data;
+    data = HuPrcCurrentGet()->user_data;
 
     while (1) {
-        switch (temp_s0->unk_00) {
+        switch (data->state) {
             case 0:
                 MBStatusDispMoveSet(4);
                 HuPrcSleep(0x14);
-                temp_s0->unk_00++;
+                data->state++;
                 break;
             case 1:
                 if (MBStatusMoveCheck() == 0) {
                     HuPrcSleep(1);
-                    MBTelopMgTypeCreate(temp_s0->curPlayerNo, 7);
+                    MBTelopMgTypeCreate(data->curPlayerNo, 7);
                     HuPrcSleep(5);
-                    temp_s0->unk_00++;
+                    data->state++;
                 }
                 /* fallthrough */
             case 2:
                 MBStatusDispMoveSet(2);
                 MBVsSprCreate();
-                temp_s0->unk_00++;
+                data->state++;
                 break;
             case 3:
                 if (MBStatusMoveCheck() == 0) {
@@ -968,7 +968,7 @@ static void MBMgCallBattleExec(void) {
                     if (i == MB_MAX_PLAYERS) {
                         MBMgCallListStart();
                         MBStatusDispMoveSet(5);
-                        temp_s0->unk_00++;
+                        data->state++;
                         break;
                     } else {
                         for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -981,7 +981,7 @@ static void MBMgCallBattleExec(void) {
                         if (i != MB_MAX_PLAYERS) {
                             MBMgCallListStart();
                             MBStatusDispMoveSet(5);
-                            temp_s0->unk_00++;
+                            data->state++;
                             break;
                         }
                     }
@@ -999,99 +999,97 @@ static void MBMgCallBattleExec(void) {
 }
 
 Process *MBMgCallBattleCreate(void) {
-    Process *temp_v0;
-    UnkSize10 *temp_v0_2;
+    Process *proc;
+    MgCallData *data;
 
-    temp_v0 = omAddPrcObj(&MBMgCallBattleExec, 0, 0x2000, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkSize10));
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->unk_00 = 0;
-    temp_v0_2->curPlayerNo = 2;
-    return temp_v0;
+    proc = omAddPrcObj(&MBMgCallBattleExec, 0, 0x2000, 0x40);
+    data = HuMemMemoryAlloc(proc->heap, sizeof(MgCallData));
+    proc->user_data = data;
+    data->state = 0;
+    data->curPlayerNo = 2;
+    return proc;
 }
 
 // Roulette for an item minigame.
 static void sMBMgCallItemExec(void) {
-    u32 sp20[2];
-    Object *temp_v0;
-    Process *process;
-    s32 var_s1;
-    s32 xVelocity;
-    u32 var_s5;
-    UnkSize10 *temp_s2;
-    s32 j, k;
+    u32 motionList[2];
+    Object *toad;
+    Process *proc;
+    s32 counter;
+    u32 toadState;
+    MgCallData *data;
 
-    process = HuPrcCurrentGet();
-    sp20[0] = 1;
-    sp20[1] = (0x000A << 16) | 0x001B;
-    var_s5 = 1;
-    xVelocity = 0;
+    proc = HuPrcCurrentGet();
+    motionList[0] = 1;
+    motionList[1] = (0x000A << 16) | 0x001B;
+    toadState = 1;
+    counter = 0;
 
-    temp_v0 = MBModelCreate(9, sp20);
-    MBModelTempAllocFree(temp_v0);
-    HuVecCopy3F(&temp_v0->coords, &MBPlayerGet(CUR_PLAYER)->player_obj->coords);
+    toad = MBModelCreate(9, motionList);
+    MBModelTempAllocFree(toad);
+    HuVecCopy3F(&toad->coords, &MBPlayerGet(CUR_PLAYER)->player_obj->coords);
 
-    temp_v0->velocity.x = 120.0f;
-    MBMotionSet(temp_v0, 0, 0);
+    toad->velocity.x = 120.0f;
+    MBMotionSet(toad, 0, 0);
     HuPrcVSleep();
-    Hu3DMotionAttrChange(temp_v0->omObj1->model[0], 2, 1);
-    temp_s2 = process->user_data;
+    Hu3DMotionAttrChange(toad->omObj1->model[0], 2, 1);
+    data = proc->user_data;
     HuAudFXPlay(0x156);
 
     for (;;) {
-        switch (var_s5) {
+        switch (toadState) {
             case 0:
                 break;
             case 1:
-                if ((temp_v0->velocity.x > 30.0f)) {
-                    temp_v0->velocity.x -= 10.0f;
+                if ((toad->velocity.x > 30.0f)) {
+                    toad->velocity.x -= 10.0f;
                 } else {
-                    var_s5 = 2;
-                    xVelocity = 0;
-                    Hu3DMotionAttrChange(temp_v0->omObj1->model[0], 1, 0);
+                    toadState = 2;
+                    counter = 0;
+                    Hu3DMotionAttrChange(toad->omObj1->model[0], 1, 0);
                 }
                 break;
             case 2:
-                if (xVelocity++ >= 0xA) {
-                    xVelocity = 5;
-                    var_s5 = 3;
+                if (counter++ >= 0xA) {
+                    counter = 5;
+                    toadState = 3;
                 }
                 break;
             case 3:
-                if (xVelocity != 0) {
-                    temp_v0->velocity.x += (f32)xVelocity;
-                    xVelocity -= 1;
+                if (counter != 0) {
+                    toad->velocity.x += (f32)counter;
+                    counter -= 1;
                     break;
                 }
 
-                var_s5 = 4;
+                toadState = 4;
                 break;
 
             case 4:
-                if (xVelocity++ >= 0xF) {
-                    MBModelDispOff(temp_v0);
+                if (counter++ >= 0xF) {
+                    MBModelDispOff(toad);
                 }
                 break;
         }
 
-        switch (temp_s2->unk_00) {
+        switch (data->state) {
             case 0:
-                MBStatusDispMoveSet(temp_s2->curPlayerNo + 6);
+                MBStatusDispMoveSet(data->curPlayerNo + 6);
                 MBTelopMgTypeCreate(1, 0x1F);
-                temp_s2->unk_00++;
+                data->state++;
                 break;
             case 1:
                 if ((MBStatusMoveCheck() == 0) &&
-                    (((D_800D5558_main[GwPlayer[temp_s2->curPlayerNo].pad] & 0x8000) && !(GwPlayer[temp_s2->curPlayerNo].stat & 1)) || (GwPlayer[temp_s2->curPlayerNo].stat & 1))) {
+                    (((D_800D5558_main[GwPlayer[data->curPlayerNo].pad] & 0x8000) && !(GwPlayer[data->curPlayerNo].stat & 1)) || (GwPlayer[data->curPlayerNo].stat & 1))) {
                     MBMgCallListStart();
                     MBStatusDispMoveSet(5);
-                    temp_s2->unk_00++;
+                    data->state++;
                     break;
                 }
                 break;
             case 2:
                 if (D_80102C0E_shared_board == -1) {
-                    MBModelKill(temp_v0);
+                    MBModelKill(toad);
                     omDelPrcObj(NULL);
                 }
                 break;
@@ -1101,47 +1099,44 @@ static void sMBMgCallItemExec(void) {
 }
 
 Process *MBMgCallItemCreate(void) {
-    Process *temp_v0;
-    UnkSize10 *temp_v0_2;
+    Process *proc;
+    MgCallData *data;
 
-    temp_v0 = omAddPrcObj(sMBMgCallItemExec, 0, 0x2000, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkSize10));
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->unk_00 = 0;
-    temp_v0_2->curPlayerNo = GwSystem.current_player_index;
-    return temp_v0;
+    proc = omAddPrcObj(sMBMgCallItemExec, 0, 0x2000, 0x40);
+    data = HuMemMemoryAlloc(proc->heap, sizeof(MgCallData));
+    proc->user_data = data;
+    data->state = 0;
+    data->curPlayerNo = GwSystem.current_player_index;
+    return proc;
 }
 
-typedef struct UnkSize10_2 {
-    s32 unk_00;
+typedef struct MgCallDuelData {
+    s32 state;
     s32 curPlayerNo;
-    s32 unk_08;
+    s32 rivalNo;
     char unk_0C[4];
-} UnkSize10_2;
+} MgCallDuelData;
 
 // Roulette for a duel between two players.
 static void sMBMgCallDuelExec(void) {
-    s32 temp_v1;
-    s32 temp_v1_2;
-    s32 temp_v1_3;
-    UnkSize10_2 *temp_s0;
+    MgCallDuelData *data;
 
-    temp_s0 = HuPrcCurrentGet()->user_data;
+    data = HuPrcCurrentGet()->user_data;
     while (1) {
-        switch (temp_s0->unk_00) {
+        switch (data->state) {
             case 0:
                 MBTelopMgTypeCreate(3, 7);
-                MBStatusVsPlayerSet(temp_s0->curPlayerNo, temp_s0->unk_08);
+                MBStatusVsPlayerSet(data->curPlayerNo, data->rivalNo);
                 MBStatusDispMoveSet(0x1B);
                 MBVsSprCreate();
-                temp_s0->unk_00++;
+                data->state++;
                 break;
             case 1:
                 if ((MBStatusMoveCheck() == 0) &&
-                    (((GwPlayer[temp_s0->curPlayerNo].stat & PLAYER_IS_CPU) && (GwPlayer[temp_s0->unk_08].stat & PLAYER_IS_CPU)) || ((D_800D5558_main[GwPlayer[temp_s0->curPlayerNo].pad] & A_BUTTON) && !(GwPlayer[temp_s0->curPlayerNo].stat & PLAYER_IS_CPU)) || ((D_800D5558_main[GwPlayer[temp_s0->unk_08].pad] & A_BUTTON) && !(GwPlayer[temp_s0->unk_08].stat & PLAYER_IS_CPU)))) {
+                    (((GwPlayer[data->curPlayerNo].stat & PLAYER_IS_CPU) && (GwPlayer[data->rivalNo].stat & PLAYER_IS_CPU)) || ((D_800D5558_main[GwPlayer[data->curPlayerNo].pad] & A_BUTTON) && !(GwPlayer[data->curPlayerNo].stat & PLAYER_IS_CPU)) || ((D_800D5558_main[GwPlayer[data->rivalNo].pad] & A_BUTTON) && !(GwPlayer[data->rivalNo].stat & PLAYER_IS_CPU)))) {
                     MBMgCallListStart();
                     MBStatusDispMoveSet(5);
-                    temp_s0->unk_00++;
+                    data->state++;
                     break;
                 }
                 break;
@@ -1157,16 +1152,16 @@ static void sMBMgCallDuelExec(void) {
 }
 
 Process *MBMgCallDuelCreate(s32 playerNo, s32 rivalNo) {
-    Process *temp_v0;
-    UnkSize10_2 *temp_v0_2;
+    Process *proc;
+    MgCallDuelData *data;
 
-    temp_v0 = omAddPrcObj(sMBMgCallDuelExec, 0, 0x2000, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkSize10_2));
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->unk_00 = 0;
-    temp_v0_2->curPlayerNo = playerNo;
-    temp_v0_2->unk_08 = rivalNo;
-    return temp_v0;
+    proc = omAddPrcObj(sMBMgCallDuelExec, 0, 0x2000, 0x40);
+    data = HuMemMemoryAlloc(proc->heap, sizeof(MgCallDuelData));
+    proc->user_data = data;
+    data->state = 0;
+    data->curPlayerNo = playerNo;
+    data->rivalNo = rivalNo;
+    return proc;
 }
 
 static void MBMgCallTutorialExec(void) {
@@ -1174,15 +1169,15 @@ static void MBMgCallTutorialExec(void) {
     u8 spaceTypes[MB_MAX_PLAYERS];
     s32 i;
     s32 j;
-    s32 *temp_s3;
+    s32 *state;
 
-    temp_s3 = HuPrcCurrentGet()->user_data;
+    state = HuPrcCurrentGet()->user_data;
 
     while (1) {
-        switch (*temp_s3) {
+        switch (*state) {
             case 10:
                 if (MBStatusMoveCheck() == 0) {
-                    *temp_s3 = 0xB;
+                    *state = 0xB;
                 }
                 break;
             case 11:
@@ -1195,9 +1190,9 @@ static void MBMgCallTutorialExec(void) {
                     }
                 }
                 if (j == 0) {
-                    *temp_s3 = 1;
+                    *state = 1;
                 } else {
-                    *temp_s3 = 0xC;
+                    *state = 0xC;
                 }
                 break;
             case 12:
@@ -1216,7 +1211,7 @@ static void MBMgCallTutorialExec(void) {
                         MBStatusColorSet(i, spaceTypes[i]);
                     }
                 }
-                *temp_s3 = 1;
+                *state = 1;
                 break;
             case 1:
                 omDelPrcObj(NULL);
@@ -1227,12 +1222,12 @@ static void MBMgCallTutorialExec(void) {
 }
 
 Process *MBMgCallTutorialCreate(void) {
-    Process *temp_v0;
-    UnkSize10_2 *temp_v0_2;
+    Process *proc;
+    MgCallDuelData *data;
 
-    temp_v0 = omAddPrcObj(MBMgCallTutorialExec, 0, 0x2000, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkSize10_2));
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->unk_00 = 0xA;
-    return temp_v0;
+    proc = omAddPrcObj(MBMgCallTutorialExec, 0, 0x2000, 0x40);
+    data = HuMemMemoryAlloc(proc->heap, sizeof(MgCallDuelData));
+    proc->user_data = data;
+    data->state = 0xA;
+    return proc;
 }

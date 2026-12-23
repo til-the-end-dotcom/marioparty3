@@ -55,7 +55,7 @@ Object *MBModelCreate(u8, u32 *);
 SpaceData *MBMasuGet(s16);
 void MBModelDispOff(Object *);
 
-void MBGuidePosSet(UnkMBGuideData *arg0, s16 arg1, s16 arg2);
+void MBGuidePosSet(UnkMBGuideData* guide, s16 x, s16 ofsY);
 
 void MBMotionSet(Object *, s32, s32);
 u16 MBMotionCheck(Object *);
@@ -501,9 +501,9 @@ void w10_DiceExec(s16 number) {
 }
 
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx);
-s32 MBDiceValGet(s32 arg0);
+s32 MBDiceValGet(s32 playerNo);
 s32 MBPlayerJumpCheck(s32 arg0);
-void MBDiceNumberDec(s32 arg0);
+void MBDiceNumberDec(s32 playerNo);
 void MBMasuPopStart(s16 arg0);
 Process *MBVecSpinCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 void MBStatusPulseStop(s32 playerNo);
@@ -1467,12 +1467,12 @@ extern UnkMBGuideData *w10_Guide;
 extern Process *w10_DemoPanelProcess;
 void MBCameraFocusVecSet(Vec *arg0);
 void MBExit(void);
-UnkMBGuideData *MBGuideCreate(u32 *arg0, s32 arg1);
+UnkMBGuideData *MBGuideCreate(u32* motionList, s32 ofsY);
 void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum);
 void MBGuideFaceSet(Object* object, s32 dataNum);
-void MBGuideKill(UnkMBGuideData *arg0);
+void MBGuideKill(UnkMBGuideData* guide);
 void MBMgCallClose(void);
-void MBMgCallListCreate(s32 arg0);
+void MBMgCallListCreate(s32 typeNo);
 Process *MBMgCallTutorialCreate(void);
 void MBModelDispOn(Object* object);
 s32 MBStatusDispMoveSet(s32 mode);
@@ -1507,7 +1507,7 @@ void w10_KakusiExplainExec(W10Window *win);
     w10_PlayerWalk();     \
     HuPrcVSleep()
 
-void MBGuidePosSet(UnkMBGuideData *arg0, s16 arg1, s16 arg2);
+void MBGuidePosSet(UnkMBGuideData* guide, s16 x, s16 ofsY);
 
 // The tutorial script.
 void w10_TutorialProc(void) {

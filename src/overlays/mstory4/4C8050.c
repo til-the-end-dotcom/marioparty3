@@ -1172,8 +1172,9 @@ void mstory4_StarStep1Ending();
 void mstory4_TumbleStep4Ending();
 void mstory4_TumbleStep5Ending(omObjData *);
 // The whole ending in order: the character, Tumble and the Millennium Star talk; the Star flies
-// away; the camera moves up to a light that Tumble turns into; the light speaks, rises into the sky
-// and bursts; the letters and the board are shown; then it waits for a button and asks to leave.
+// away; Tumble opens up and a light comes out, with the camera following it up; Tumble closes again,
+// speaks and flies off; the light rises into the sky and bursts; the letters and the board are shown;
+// then it waits for a button and asks to leave.
 void mstory4_ScriptStep1(omObjData *arg0) {
     Vec pos;
     MStory4Anim *anim[4];

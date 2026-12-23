@@ -902,8 +902,8 @@ const Vec mstory1_TumbleGoal3Wario = { 918.0f, 100.0f, 214.0f };
 const Vec mstory1_TumbleTurn10Wario = { 0.0f, 90.0f, 0.0f };
 const Vec mstory1_UnusedVec6Wario = { 0.0f, 270.0f, 0.0f };
 
-// The rival speaks up, lets Tumble start, then walks off and is hidden. Luigi stands in with other
-// sounds, and without the opening line, when the player is this rival's character.
+// The rival speaks one message, lets Tumble start, then walks off and is hidden. When the player is
+// this rival's character, Luigi's voice is used and the message is left out.
 void mstory1_RivalStep1Wario(omObjData *obj) {
     static const Vec mstory1_RivalGoal1Wario = { 200.0f, 0.0f, 1200.0f };
 

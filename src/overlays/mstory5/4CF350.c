@@ -2448,8 +2448,8 @@ void mstory5_StarProcMario(void) {
     }
 }
 
-// Swap the shown model of the first actor of the Mario scene for its second look, at the same place
-// and angle.
+// Swap the Millennium Star's model for its copy with other eyes (file 0x1D002E), at the same place and
+// angle, or back again.
 void mstory5_StarStepMario1(void) {
     omObjData *obj = mstory5_ActorsMario[0].obj;
     s16 m[2];
@@ -2476,7 +2476,7 @@ void mstory5_StarStepMario2(void) {
     mstory5_StarStepMario1();
 }
 
-// Swap that actor's shown model for another look, at the same place and angle.
+// Swap the Millennium Star's model for its other copy, with the eyes from file 0x1D002F, or back again.
 void mstory5_StarStepMario3(void) {
     omObjData *obj = mstory5_ActorsMario[0].obj;
     s16 m[2];
@@ -2507,7 +2507,7 @@ void mstory5_StarStepMario4(void) {
 void mstory5_StarIdleMario1(void) {
 }
 
-// That actor turns, runs off to one side and is hidden.
+// The Millennium Star turns, leaves to one side and is hidden.
 void mstory5_StarStepMario5(omObjData *obj) {
     omObjData *o = mstory5_ActorsMario[0].obj;
     s16 model = o->model[1];
@@ -2529,7 +2529,7 @@ void mstory5_StarStepMario6(omObjData *arg0) {
     mstory5_StarStepFuncMario = mstory5_IdleStepMario;
 }
 
-// Three actors are moved outwards together by different distances.
+// The player's character, Tumble and the Millennium Star move aside together by different distances.
 void mstory5_StarStepMario7(void) {
     omObjData *objs[4];
     f32 dist[3];
@@ -2570,7 +2570,7 @@ typedef struct MStory5F3 {
 extern const MStory5F3 mstory5_StarStepMario8SpinSpeed;
 extern const MStory5F3 mstory5_StarStepMario8TiltSpeed;
 
-// Three actors spin and tilt together for a short time.
+// The player's character, the Millennium Star and Tumble turn together, then turn back and tilt.
 void mstory5_StarStepMario8(void) {
     omObjData *objs[3];
     MStory5F3 turn = mstory5_StarStepMario8SpinSpeed;
@@ -2606,7 +2606,7 @@ void mstory5_StarStepMario8(void) {
     mstory5_Actors[7].func = mstory5_IdleStepMario;
 }
 
-// After a wait, turn slowly to a new angle.
+// After a wait, the Millennium Star turns slowly to a new angle.
 void mstory5_StarStepMario9(omObjData *obj) {
     HuPrcSleep(60);
     mstory5_ObjRotToXYZ(obj, 0.0f, 30.0f, 0.0f, 50);
@@ -2853,7 +2853,7 @@ void mstory5_ScriptStepMario1(void) {
 void mstory5_ObjJump(omObjData *, f32, s32);
 void mstory5_ScriptStepMario5(void);
 
-// A character turns to the player's character, jumps with a voice and then stands.
+// Daisy turns to the player's character, jumps with a voice and then stands.
 void mstory5_ScriptStepMario2(omObjData *obj) {
     mstory5_ObjFaceMario(obj, mstory5_Actors[0].obj);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);

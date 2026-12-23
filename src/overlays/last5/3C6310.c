@@ -303,7 +303,8 @@ void MBDlgWinExecAny(s32, s32);
 
 // Announces the standings, then one player is given 10 coins. Usually the Millennium Star comes
 // down and picks a player at random, with the odds of each place in last5_GiftOddsTbl. When Mario
-// is in the game there is a 1 in 6 chance that a character walks in instead and Mario gets them.
+// is in the game there is a 1 in 6 chance that a character walks in instead and Mario gets them. Its
+// model is the one mb5ev_TollMotionTbl is used with on the board w05.
 void Last5_CoinGiftEvent(void) {
     Object *guide;
     s32 marioF = 0;

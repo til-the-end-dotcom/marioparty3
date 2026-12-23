@@ -12,8 +12,8 @@
 // Bowser Phone (sometimes two), everyone's dice slowed, everyone reversed, players swap spaces,
 // and all coins shared equally.
 //
-// The result does not depend on when the button is pressed as far as "nothing" goes: it can
-// only come up on the 1 in 70 visits where it is forced to.
+// "Nothing" only comes up on the 1 in 70 visits where it is forced to. On all others the roulette
+// skips it, whenever the button is pressed.
 
 typedef struct KoopaEventRect {
     s16 x;

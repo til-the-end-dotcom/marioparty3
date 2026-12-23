@@ -82,7 +82,7 @@ typedef struct ThreeDoorMontyPlayer {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 motion;
     /* 0x06 */ s16 door;
-    /* 0x08 */ s16 outKind;
+    /* 0x08 */ s16 outKind; // 1 no choice, 2 wrong door, 3 too slow, 10 walking off, 50 gone
     /* 0x0A */ char unk0A[8];
     /* 0x12 */ s16 time;
     /* 0x14 */ s16 playing;

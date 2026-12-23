@@ -80,7 +80,7 @@ typedef struct RacewayTrack {
 } RacewayTrack;
 extern RacewayTrack *rockinRaceway_Tracks;
 
-typedef union RockinRacewayColor {
+typedef union RockinRacewayWord {
     struct {
         u32 r : 8;
         u32 g : 8;
@@ -88,7 +88,7 @@ typedef union RockinRacewayColor {
         u32 a : 8;
     } c;
     u32 rgba;
-} RockinRacewayColor;
+} RockinRacewayWord;
 
 extern omObjData *D_800EC1C0_minigame[];
 typedef struct RacewaySprFiles {
@@ -290,7 +290,7 @@ typedef struct RacewayPanel {
     /* 0x04 */ s16 model1;
     /* 0x06 */ u16 toggleTimer;
     /* 0x08 */ u16 togglePeriod;
-    /* 0x0A */ u16 kind;
+    /* 0x0A */ u16 kind; // 0 boosts, 1 spins out
     /* 0x0C */ Vec pos;
     /* 0x18 */ Vec vel;
 } RacewayPanel;
@@ -508,17 +508,17 @@ void rockinRaceway_ExitOverlay(void);
 
 // The game's sequence: opening, race, finish, close-finish replay and results.
 void rockinRaceway_MainUpdate(omObjData *obj) {
-    s32 rec[2];
+    s32 times[2];
     f32 t;
-    omObjData *o1;
-    omObjData *o2;
-    RacewayRacer *p1;
-    RacewayRacer *p2;
+    omObjData *leadObj;
+    omObjData *otherObj;
+    RacewayRacer *lead;
+    RacewayRacer *other;
     s32 i;
-    s16 mes;
+    s16 mesNo;
 
-    rec[0] = 0;
-    rec[1] = 0;
+    times[0] = 0;
+    times[1] = 0;
     rockinRaceway_ExitCheck();
     rockinRaceway_SfxQueueUpdate();
     if (rockinRaceway_LoopSfxDelay >= 0 && --rockinRaceway_LoopSfxDelay == 0) {
@@ -597,18 +597,18 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
             }
             rockinRaceway_RanksUpdate(rockinRaceway_RaceOrder);
             if (rockinRaceway_RaceOn != 0) {
-                rec[0] = ++rockinRaceway_RaceTime;
-                rec[1] = rockinRaceway_RecordTime;
-                rockinRaceway_TimeSplit(rec);
+                times[0] = ++rockinRaceway_RaceTime;
+                times[1] = rockinRaceway_RecordTime;
+                rockinRaceway_TimeSplit(times);
                 rockinRaceway_OrderBoardSet((s32)rockinRaceway_RaceOrder);
-                rockinRaceway_TimeBoardSet((s32)rec);
+                rockinRaceway_TimeBoardSet((s32)times);
                 rockinRaceway_HistoryRecord();
                 rockinRaceway_TimeLeft--;
             }
             if (rockinRaceway_TimeLeft == 900) {
-                mes = GMesCreate(0x1A, 0x1E, 0x9C, 0x38);
-                D_800CD360_main[mes].x = 156.0f;
-                D_800CD360_main[mes].y = 56.0f;
+                mesNo = GMesCreate(0x1A, 0x1E, 0x9C, 0x38);
+                D_800CD360_main[mesNo].x = 156.0f;
+                D_800CD360_main[mesNo].y = 56.0f;
             } else if (rockinRaceway_TimeLeft < 900) {
                 GMesTimerValueSet((rockinRaceway_TimeLeft + 29) / 30);
                 if (rockinRaceway_TimeLeft == 0) {
@@ -622,20 +622,20 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                 RR_CAM(rockinRaceway_FinishView, 10);
                 rockinRaceway_CamEaseType = 2;
                 if (rockinRaceway_Winner != -1) {
-                    o1 = D_800EC598_minigame[rockinRaceway_RaceOrder[0]];
-                    p1 = RR_PLAYER(o1);
+                    leadObj = D_800EC598_minigame[rockinRaceway_RaceOrder[0]];
+                    lead = RR_PLAYER(leadObj);
                     for (i = 1; i < 4; i++) {
-                        o2 = D_800EC598_minigame[rockinRaceway_RaceOrder[i]];
-                        p2 = RR_PLAYER(o2);
-                        if (p2->state == 1) {
+                        otherObj = D_800EC598_minigame[rockinRaceway_RaceOrder[i]];
+                        other = RR_PLAYER(otherObj);
+                        if (other->state == 1) {
                             continue;
                         }
-                        if (fabs(p1->frontDist - p2->frontDist) < 30.0) {
+                        if (fabs(lead->frontDist - other->frontDist) < 30.0) {
                             rockinRaceway_CloseFinish = 3;
                             break;
                         }
-                        if (p1->frontDist - p2->frontDist < 100.0) {
-                            if (fabs(o1->trans.x - o2->trans.x) < 30.0) {
+                        if (lead->frontDist - other->frontDist < 100.0) {
+                            if (fabs(leadObj->trans.x - otherObj->trans.x) < 30.0) {
                                 rockinRaceway_CloseFinish = 3;
                             } else {
                                 rockinRaceway_CloseFinish = 1;
@@ -645,14 +645,14 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                     }
                 }
                 for (i = 0; i < 4; i++) {
-                    p1 = RR_PLAYER(D_800EC598_minigame[i]);
-                    if (p1->sfxNoA != -1) {
-                        HuAudFXStop(p1->sfxNoA);
-                        p1->sfxNoA = -1;
+                    lead = RR_PLAYER(D_800EC598_minigame[i]);
+                    if (lead->sfxNoA != -1) {
+                        HuAudFXStop(lead->sfxNoA);
+                        lead->sfxNoA = -1;
                     }
-                    if (p1->sfxNoB != -1) {
-                        HuAudFXStop(p1->sfxNoB);
-                        p1->sfxNoB = -1;
+                    if (lead->sfxNoB != -1) {
+                        HuAudFXStop(lead->sfxNoB);
+                        lead->sfxNoB = -1;
                     }
                 }
                 GMesCreate(14);
@@ -747,9 +747,9 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                         } else {
                             rockinRaceway_StateStep = 2;
                         }
-                        rec[0] = rockinRaceway_RaceTime;
-                        rec[1] = rockinRaceway_RecordTime;
-                        rockinRaceway_TimeSplit(rec);
+                        times[0] = rockinRaceway_RaceTime;
+                        times[1] = rockinRaceway_RecordTime;
+                        rockinRaceway_TimeSplit(times);
                         rockinRaceway_StateFrame = 0;
                     }
                     break;
@@ -761,15 +761,15 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                     break;
                 case 2:
                     if (rockinRaceway_Winner != -1) {
-                        p1 = RR_PLAYER(D_800EC598_minigame[rockinRaceway_Winner]);
-                        GMesCreate(0x16, (u16)p1->chr);
+                        lead = RR_PLAYER(D_800EC598_minigame[rockinRaceway_Winner]);
+                        GMesCreate(0x16, (u16)lead->chr);
                         if (rockinRaceway_NewRecord == 0) {
                             HuAudSeqPlay(0x65);
                             D_80111AD4_rockin_raceway = 0x8A;
                         } else {
                             HuAudSeqPlay(0x6A);
                         }
-                        CharFXPlayPlayer(0x28F, p1->playerNo);
+                        CharFXPlayPlayer(0x28F, lead->playerNo);
                         rockinRaceway_CameraMoveStop();
                         rockinRaceway_CameraFollowStart();
                     } else {
@@ -1082,7 +1082,7 @@ void rockinRaceway_RacerUpdate(omObjData *obj) {
 
 // Computer racer: decide when to press the button.
 void rockinRaceway_CpuInput(omObjData *obj) {
-    s32 jump = 0;
+    s32 press = 0;
     RacewayRacer *racer = (RacewayRacer *)rockinRaceway_ObjGetData(obj);
     s32 level;
 
@@ -1140,10 +1140,10 @@ void rockinRaceway_CpuInput(omObjData *obj) {
         if (racer->cpuHold > rockinRaceway_CpuPressFramesTbl[level]) {
             racer->cpuHold = 0;
             racer->cpuPress = 0;
-            jump = 1;
+            press = 1;
         }
     }
-    if (jump) {
+    if (press) {
         if (racer->button == 0x8000) {
             D_800D5558_main[racer->pad] = 0x8000;
         } else {
@@ -1155,20 +1155,20 @@ void rockinRaceway_CpuInput(omObjData *obj) {
 extern f32 rockinRaceway_AccelTbl[];
 
 // Speed up and use stamina on a correct press, which alternates A with B or Z.
-void rockinRaceway_RacerPaddle(RacewayRacer *player) {
-    if (D_800D5558_main[player->pad] & player->button) {
-        player->speed += rockinRaceway_AccelTbl[player->rank] * 0.1f;
-        if (player->speed >= 1.0f) {
-            player->speed = 1.0f;
+void rockinRaceway_RacerPaddle(RacewayRacer *racer) {
+    if (D_800D5558_main[racer->pad] & racer->button) {
+        racer->speed += rockinRaceway_AccelTbl[racer->rank] * 0.1f;
+        if (racer->speed >= 1.0f) {
+            racer->speed = 1.0f;
         }
-        if (D_800D5558_main[player->pad] == 0x8000) {
-            player->button = 0x6000;
+        if (D_800D5558_main[racer->pad] == 0x8000) {
+            racer->button = 0x6000;
         } else {
-            player->button = 0x8000;
+            racer->button = 0x8000;
         }
-        player->stamina -= 0.05f;
-        if (player->stamina < 0.0f) {
-            player->stamina = 0.0f;
+        racer->stamina -= 0.05f;
+        if (racer->stamina < 0.0f) {
+            racer->stamina = 0.0f;
         }
     }
 }
@@ -1212,24 +1212,24 @@ void rockinRaceway_RacerStamina(RacewayRacer *racer) {
 }
 
 // Spin the racer until the stamina is back.
-void rockinRaceway_RacerSpinOut(RacewaySpinState *state) {
-    state->speed = 0.0f;
-    if (state->stamina >= 0.975f) {
-        state->spinAngle = rockinRaceway_AngleStep(state->speed, state->spinAngle, 30.0f);
-        if (rockinRaceway_AngleDiff(0.0f, state->spinAngle) < 0.5f) {
-            state->bobAngle = 0;
-            state->spinAngle = 0.0f;
-            state->state = 0;
+void rockinRaceway_RacerSpinOut(RacewaySpinState *racer) {
+    racer->speed = 0.0f;
+    if (racer->stamina >= 0.975f) {
+        racer->spinAngle = rockinRaceway_AngleStep(racer->speed, racer->spinAngle, 30.0f);
+        if (rockinRaceway_AngleDiff(0.0f, racer->spinAngle) < 0.5f) {
+            racer->bobAngle = 0;
+            racer->spinAngle = 0.0f;
+            racer->state = 0;
         }
     } else {
-        state->spinAngle += 30.0f;
-        if (state->spinAngle >= 360.0f) {
-            state->spinAngle -= 360.0f;
+        racer->spinAngle += 30.0f;
+        if (racer->spinAngle >= 360.0f) {
+            racer->spinAngle -= 360.0f;
         }
-        if (state->frame & 3) {
-            rockinRaceway_RacerSpark(state);
+        if (racer->frame & 3) {
+            rockinRaceway_RacerSpark(racer);
         }
-        state->stamina += 0.025f;
+        racer->stamina += 0.025f;
     }
 }
 
@@ -1265,25 +1265,25 @@ void rockinRaceway_RacerMove(omObjData *obj) {
 void rockinRaceway_AfterImageSave(s32 slot, s32 holdTime) {
     omObjData *obj;
     RacewayRacer *racer;
-    RacewayAfterImages *results;
+    RacewayAfterImages *images;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         obj = D_800EC598_minigame[i];
         racer = (RacewayRacer *)rockinRaceway_ObjGetData(obj);
-        results = &rockinRaceway_AfterImages[slot];
-        if (results->entry[racer->playerNo].saved == 0) {
-            results->entry[racer->playerNo].saved = 1;
-            results->entry[racer->playerNo].holdTime = holdTime;
-            results->entry[racer->playerNo].trans.x = obj->trans.x;
-            results->entry[racer->playerNo].trans.y = obj->trans.y;
-            results->entry[racer->playerNo].trans.z = obj->trans.z;
-            results->entry[racer->playerNo].rot.x = obj->rot.x;
-            results->entry[racer->playerNo].rot.y = obj->rot.y;
-            results->entry[racer->playerNo].rot.z = obj->rot.z;
-            results->entry[racer->playerNo].scale.x = obj->scale.x;
-            results->entry[racer->playerNo].scale.y = obj->scale.y;
-            results->entry[racer->playerNo].scale.z = obj->scale.z;
+        images = &rockinRaceway_AfterImages[slot];
+        if (images->entry[racer->playerNo].saved == 0) {
+            images->entry[racer->playerNo].saved = 1;
+            images->entry[racer->playerNo].holdTime = holdTime;
+            images->entry[racer->playerNo].trans.x = obj->trans.x;
+            images->entry[racer->playerNo].trans.y = obj->trans.y;
+            images->entry[racer->playerNo].trans.z = obj->trans.z;
+            images->entry[racer->playerNo].rot.x = obj->rot.x;
+            images->entry[racer->playerNo].rot.y = obj->rot.y;
+            images->entry[racer->playerNo].rot.z = obj->rot.z;
+            images->entry[racer->playerNo].scale.x = obj->scale.x;
+            images->entry[racer->playerNo].scale.y = obj->scale.y;
+            images->entry[racer->playerNo].scale.z = obj->scale.z;
         }
     }
 }
@@ -1385,27 +1385,27 @@ s32 rockinRaceway_WinnerGet(void) {
 void rockinRaceway_PanelsCreate(void) {
     f32 rot[3];
     Vec pos;
-    RacewayPanel *pickup;
+    RacewayPanel *panel;
     RacewayRacer *racer;
     s32 i;
 
-    rockinRaceway_Panels = pickup = HuMemAllocTag(8 * sizeof(RacewayPanel), 31000);
-    for (i = 0; i < 8; i++, pickup++) {
-        memset(pickup, 0, sizeof(RacewayPanel));
+    rockinRaceway_Panels = panel = HuMemAllocTag(8 * sizeof(RacewayPanel), 31000);
+    for (i = 0; i < 8; i++, panel++) {
+        memset(panel, 0, sizeof(RacewayPanel));
         if (i == 0) {
-            pickup->model0 = ModelRead3(0x4D0007, 0x99);
-            pickup->model1 = ModelRead3(0x4D0008, 0x99);
+            panel->model0 = ModelRead3(0x4D0007, 0x99);
+            panel->model1 = ModelRead3(0x4D0008, 0x99);
         } else {
-            pickup->model0 = Hu3DModelLink(rockinRaceway_Panels->model0);
-            pickup->model1 = Hu3DModelLink(rockinRaceway_Panels->model1);
+            panel->model0 = Hu3DModelLink(rockinRaceway_Panels->model0);
+            panel->model1 = Hu3DModelLink(rockinRaceway_Panels->model1);
         }
-        Hu3DModelAttrChange(pickup->model0, 4, 4);
-        Hu3DModelAttrChange(pickup->model1, 4, 4);
-        pickup->kind = 0;
-        pickup->toggleTimer = 0;
-        pickup->active = 0;
-        pickup->pos.x = pickup->pos.y = pickup->pos.z = 0.0f;
-        pickup->vel.x = pickup->vel.y = pickup->vel.z = 0.0f;
+        Hu3DModelAttrChange(panel->model0, 4, 4);
+        Hu3DModelAttrChange(panel->model1, 4, 4);
+        panel->kind = 0;
+        panel->toggleTimer = 0;
+        panel->active = 0;
+        panel->pos.x = panel->pos.y = panel->pos.z = 0.0f;
+        panel->vel.x = panel->vel.y = panel->vel.z = 0.0f;
     }
     for (i = 0, racer = rockinRaceway_Racers; i < 4; i++, racer++) {
         rockinRaceway_TrackPosGet(racer->lane, racer->laneStart, 1500.0f, 0.0f, NULL, NULL, &pos, rot);
@@ -1418,43 +1418,43 @@ void rockinRaceway_PanelsCreate(void) {
 // Use a free panel at a position.
 s32 rockinRaceway_PanelAdd(Vec *pos, s32 hasVel, u16 togglePeriod) {
     s32 i;
-    RacewayPanel *p;
+    RacewayPanel *panel;
 
     i = 0;
-    p = rockinRaceway_Panels;
-    for (; i < 8; i++, p++) {
-        if (p->active == 0) {
+    panel = rockinRaceway_Panels;
+    for (; i < 8; i++, panel++) {
+        if (panel->active == 0) {
             break;
         }
     }
     if (i >= 8) {
         return -1;
     }
-    p->active = 1;
-    p->togglePeriod = togglePeriod;
-    p->kind = 0;
+    panel->active = 1;
+    panel->togglePeriod = togglePeriod;
+    panel->kind = 0;
     if (pos != NULL) {
-        p->pos.x = pos->x;
-        p->pos.y = pos->y;
-        p->pos.z = pos->z;
+        panel->pos.x = pos->x;
+        panel->pos.y = pos->y;
+        panel->pos.z = pos->z;
     } else {
-        p->pos.x = p->pos.y = p->pos.z = 0.0f;
+        panel->pos.x = panel->pos.y = panel->pos.z = 0.0f;
     }
     if (hasVel) {
-        p->vel.x = pos->x;
-        p->vel.y = pos->y;
-        p->vel.z = pos->z;
+        panel->vel.x = pos->x;
+        panel->vel.y = pos->y;
+        panel->vel.z = pos->z;
     } else {
-        p->vel.x = p->vel.y = p->vel.z = 0.0f;
+        panel->vel.x = panel->vel.y = panel->vel.z = 0.0f;
     }
-    Hu3DModelPosSet(p->model0, p->pos.x, p->pos.y, p->pos.z);
-    Hu3DModelPosSet(p->model1, p->pos.x, p->pos.y, p->pos.z);
+    Hu3DModelPosSet(panel->model0, panel->pos.x, panel->pos.y, panel->pos.z);
+    Hu3DModelPosSet(panel->model1, panel->pos.x, panel->pos.y, panel->pos.z);
     return i;
 }
 
 // Alternate each panel between its two looks and move it.
 void rockinRaceway_PanelsUpdate(omObjData *obj) {
-    RacewayPanel *pickup;
+    RacewayPanel *panel;
     s16 show;
     s16 hide;
     s32 i;
@@ -1462,32 +1462,32 @@ void rockinRaceway_PanelsUpdate(omObjData *obj) {
     if (omPauseChk() + D_800D6A90_main == 0 && rockinRaceway_State == 2) {
         rockinRaceway_PanelsCheck();
     }
-    for (i = 0, pickup = rockinRaceway_Panels; i < 8; i++, pickup++) {
-        if (pickup->active != 0) {
+    for (i = 0, panel = rockinRaceway_Panels; i < 8; i++, panel++) {
+        if (panel->active != 0) {
             if (omPauseChk() + D_800D6A90_main == 0 && rockinRaceway_State == 2) {
-                if (++pickup->toggleTimer >= pickup->togglePeriod) {
-                    pickup->toggleTimer = 0;
-                    pickup->kind ^= 1;
+                if (++panel->toggleTimer >= panel->togglePeriod) {
+                    panel->toggleTimer = 0;
+                    panel->kind ^= 1;
                 }
             }
-            if (pickup->kind & 1) {
-                show = pickup->model1;
-                hide = pickup->model0;
+            if (panel->kind & 1) {
+                show = panel->model1;
+                hide = panel->model0;
             } else {
-                show = pickup->model0;
-                hide = pickup->model1;
+                show = panel->model0;
+                hide = panel->model1;
             }
             Hu3DModelAttrChange(show, 4, 0);
             Hu3DModelAttrChange(hide, 4, 4);
-            pickup->pos.x += pickup->vel.x;
-            pickup->pos.y += pickup->vel.y;
-            pickup->pos.z += pickup->vel.z;
-            Hu3DModelPosSet(show, pickup->pos.x, pickup->pos.y, pickup->pos.z);
-            Hu3DModelPosSet(hide, pickup->pos.x, pickup->pos.y, pickup->pos.z);
+            panel->pos.x += panel->vel.x;
+            panel->pos.y += panel->vel.y;
+            panel->pos.z += panel->vel.z;
+            Hu3DModelPosSet(show, panel->pos.x, panel->pos.y, panel->pos.z);
+            Hu3DModelPosSet(hide, panel->pos.x, panel->pos.y, panel->pos.z);
             Hu3DModelScaleSet(show, 1.0f, 1.0f, 1.0f);
             Hu3DModelScaleSet(hide, 1.0f, 1.0f, 1.0f);
             if (rockinRaceway_State >= 3) {
-                pickup->active = 0;
+                panel->active = 0;
                 Hu3DModelAttrChange(show, 4, 4);
                 Hu3DModelAttrChange(hide, 4, 4);
             }
@@ -1498,23 +1498,23 @@ void rockinRaceway_PanelsUpdate(omObjData *obj) {
 // Take the panel at a position and return its kind, or -1.
 s32 rockinRaceway_PanelTake(Vec *pos) {
     s32 i;
-    RacewayPanel *p;
+    RacewayPanel *panel;
     f32 dx;
     f32 dy;
     f32 dz;
 
     i = 0;
-    p = rockinRaceway_Panels;
-    for (; i < 8; i++, p++) {
-        if (p->active != 0) {
-            dx = p->pos.x - pos->x;
-            dy = p->pos.y - pos->y;
-            dz = p->pos.z - pos->z;
+    panel = rockinRaceway_Panels;
+    for (; i < 8; i++, panel++) {
+        if (panel->active != 0) {
+            dx = panel->pos.x - pos->x;
+            dy = panel->pos.y - pos->y;
+            dz = panel->pos.z - pos->z;
             if (dx * dx + dy * dy + dz * dz < 3600.0002861023004) {
-                Hu3DModelAttrChange(p->model0, 4, 4);
-                Hu3DModelAttrChange(p->model1, 4, 4);
-                p->active = 0;
-                if (rockinRaceway_LoopSfxNo == -1 && rockinRaceway_LoopSfxDelay == rockinRaceway_LoopSfxNo && p->togglePeriod == 30) {
+                Hu3DModelAttrChange(panel->model0, 4, 4);
+                Hu3DModelAttrChange(panel->model1, 4, 4);
+                panel->active = 0;
+                if (rockinRaceway_LoopSfxNo == -1 && rockinRaceway_LoopSfxDelay == rockinRaceway_LoopSfxNo && panel->togglePeriod == 30) {
                     rockinRaceway_LoopSfxDelay = 4;
                 }
                 break;
@@ -1522,7 +1522,7 @@ s32 rockinRaceway_PanelTake(Vec *pos) {
         }
     }
     if (i < 8) {
-        return p->kind;
+        return panel->kind;
     }
     return -1;
 }
@@ -1841,16 +1841,16 @@ s32 rockinRaceway_SparkStart(Vec *pos, Vec *vel, Vec *scale, f32 speed) {
 }
 
 // Throw a spark from a spinning racer.
-void rockinRaceway_RacerSpark(RacewaySpinState *state) {
+void rockinRaceway_RacerSpark(RacewaySpinState *racer) {
     Vec pos;
     Vec dir;
     Vec scale;
 
-    pos.x = state->pos.x;
-    pos.z = state->pos.z;
-    pos.y = state->pos.y + 20.0000002980232239;
-    dir.x = -(sindf(state->yaw + state->spinAngle) * 100.0 * 0.100000001490116119);
-    dir.z = -(cosdf(state->yaw + state->spinAngle) * 100.0 * 0.100000001490116119);
+    pos.x = racer->pos.x;
+    pos.z = racer->pos.z;
+    pos.y = racer->pos.y + 20.0000002980232239;
+    dir.x = -(sindf(racer->yaw + racer->spinAngle) * 100.0 * 0.100000001490116119);
+    dir.z = -(cosdf(racer->yaw + racer->spinAngle) * 100.0 * 0.100000001490116119);
     dir.y = 1.0f;
     scale.x = scale.y = scale.z = 0.25f;
     rockinRaceway_SparkStart(&pos, &dir, &scale, 1.0f);
@@ -2973,22 +2973,22 @@ void rockinRaceway_HistoryInit(void) {
 
 // Record this frame.
 void rockinRaceway_HistoryRecord(void) {
-    RacewayFrame *entry = &rockinRaceway_History[rockinRaceway_HistoryNext];
+    RacewayFrame *frame = &rockinRaceway_History[rockinRaceway_HistoryNext];
     RacewayCarFrame *car;
-    RacewayFxFrame *course;
+    RacewayFxFrame *fx;
     RacewaySparkSave *save;
     RacewaySpark *spark;
     RacewayRacer *racer;
     HmfModel *model;
     s32 i;
 
-    entry->time = rockinRaceway_RaceTime;
+    frame->time = rockinRaceway_RaceTime;
     for (i = 0; i < 4; i++) {
-        entry->order[i] = rockinRaceway_RaceOrder[i];
+        frame->order[i] = rockinRaceway_RaceOrder[i];
     }
     for (i = 0; i < 4; i++) {
         racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
-        car = &entry->cars[i];
+        car = &frame->cars[i];
         car->x = D_800EC598_minigame[i]->trans.x;
         car->y = D_800EC598_minigame[i]->trans.y;
         car->z = D_800EC598_minigame[i]->trans.z;
@@ -3001,25 +3001,25 @@ void rockinRaceway_HistoryRecord(void) {
         car->speed = racer->speed;
         car->bobAngle = racer->bobAngle;
     }
-    course = entry->fx;
-    for (i = 1; i < 13; i++, course++) {
+    fx = frame->fx;
+    for (i = 1; i < 13; i++, fx++) {
         if (rockinRaceway_BoostFxObj->model[i] != -1) {
             model = &HmfModelData[rockinRaceway_BoostFxObj->model[i]];
-            course->attr = model->unk18;
-            course->motionTime = model->unk40;
-            course->unk08 = 0;
-            course->pos.x = model->pos.x;
-            course->pos.y = model->pos.y;
-            course->pos.z = model->pos.z;
-            course->rot.x = model->rot.x;
-            course->rot.y = model->rot.y;
-            course->rot.z = model->rot.z;
-            course->scale.x = model->scale.x;
-            course->scale.y = model->scale.y;
-            course->scale.z = model->scale.z;
+            fx->attr = model->unk18;
+            fx->motionTime = model->unk40;
+            fx->unk08 = 0;
+            fx->pos.x = model->pos.x;
+            fx->pos.y = model->pos.y;
+            fx->pos.z = model->pos.z;
+            fx->rot.x = model->rot.x;
+            fx->rot.y = model->rot.y;
+            fx->rot.z = model->rot.z;
+            fx->scale.x = model->scale.x;
+            fx->scale.y = model->scale.y;
+            fx->scale.z = model->scale.z;
         }
     }
-    save = entry->spark;
+    save = frame->spark;
     spark = rockinRaceway_Sparks;
     for (i = 0; i < 16; i++, save++, spark++) {
         if (spark->model != -1) {
@@ -3064,13 +3064,13 @@ RacewayFrame *rockinRaceway_HistoryGet(s32 index) {
 // Put racers and effects where they were in a recorded frame.
 void rockinRaceway_ReplayShow(s32 no) {
     s32 times[2];
-    RacewayFrame *entry;
-    RacewayFrame *prevEntry;
+    RacewayFrame *frame;
+    RacewayFrame *prevFrame;
     RacewayCarFrame *car;
     RacewayCarFrame *prev;
     RacewayCarFrame *prev2;
-    RacewayFxFrame *course;
-    RacewayFxFrame *prevCourse;
+    RacewayFxFrame *fx;
+    RacewayFxFrame *prevFx;
     RacewaySparkSave *save;
     RacewaySparkSave *prevSave;
     RacewaySpark *spark;
@@ -3092,20 +3092,20 @@ void rockinRaceway_ReplayShow(s32 no) {
     } else if (t <= 0.0f) {
         t = 0.0f;
     }
-    entry = rockinRaceway_HistoryGet(no);
-    times[0] = entry->time;
+    frame = rockinRaceway_HistoryGet(no);
+    times[0] = frame->time;
     times[1] = rockinRaceway_RecordTime;
     rockinRaceway_TimeSplit(times);
-    rockinRaceway_OrderBoardSet((s32)entry->order);
+    rockinRaceway_OrderBoardSet((s32)frame->order);
     rockinRaceway_TimeBoardSet((s32)times);
     for (i = 0; i < 4; i++) {
-        car = &entry->cars[i];
+        car = &frame->cars[i];
         obj = D_800EC598_minigame[i];
         if (no - 1 < 0) {
             prev = car;
         } else {
-            prevEntry = rockinRaceway_HistoryGet(no - 1);
-            prev = &prevEntry->cars[i];
+            prevFrame = rockinRaceway_HistoryGet(no - 1);
+            prev = &prevFrame->cars[i];
         }
         obj->trans.x = rockinRaceway_Lerp(t, prev->x, car->x);
         obj->trans.y = rockinRaceway_Lerp(t, prev->y, car->y);
@@ -3121,16 +3121,16 @@ void rockinRaceway_ReplayShow(s32 no) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 2; j++) {
                 if (no - (j + 1) < 0) {
-                    prev = &entry->cars[i];
+                    prev = &frame->cars[i];
                 } else {
-                    prevEntry = rockinRaceway_HistoryGet(no - (j + 2));
-                    prev = &prevEntry->cars[i];
+                    prevFrame = rockinRaceway_HistoryGet(no - (j + 2));
+                    prev = &prevFrame->cars[i];
                 }
                 if (no - (j + 2) < 0) {
                     prev2 = prev;
                 } else {
-                    prevEntry = rockinRaceway_HistoryGet(no - (j + 3));
-                    prev2 = &prevEntry->cars[i];
+                    prevFrame = rockinRaceway_HistoryGet(no - (j + 3));
+                    prev2 = &prevFrame->cars[i];
                 }
                 model = &HmfModelData[D_800EC598_minigame[i]->model[j + 3]];
                 if (rockinRaceway_AfterImages[j].entry[i].saved != 0) {
@@ -3161,31 +3161,31 @@ void rockinRaceway_ReplayShow(s32 no) {
         }
     }
     if (no - 1 < 0) {
-        prevEntry = entry;
+        prevFrame = frame;
     } else {
-        prevEntry = rockinRaceway_HistoryGet(no - 1);
+        prevFrame = rockinRaceway_HistoryGet(no - 1);
     }
-    course = entry->fx;
-    prevCourse = prevEntry->fx;
-    for (i = 1; i < 13; i++, course++, prevCourse++) {
+    fx = frame->fx;
+    prevFx = prevFrame->fx;
+    for (i = 1; i < 13; i++, fx++, prevFx++) {
         if (rockinRaceway_BoostFxObj->model[i] != -1) {
             model = &HmfModelData[rockinRaceway_BoostFxObj->model[i]];
-            model->unk18 = course->attr;
-            model->unk40 = rockinRaceway_Lerp(t, prevCourse->motionTime, course->motionTime);
+            model->unk18 = fx->attr;
+            model->unk40 = rockinRaceway_Lerp(t, prevFx->motionTime, fx->motionTime);
             model->unk44 = 0.0f;
-            model->pos.x = course->pos.x;
-            model->pos.y = course->pos.y;
-            model->pos.z = course->pos.z;
-            model->rot.x = course->rot.x;
-            model->rot.y = course->rot.y;
-            model->rot.z = course->rot.z;
-            model->scale.x = course->scale.x;
-            model->scale.y = course->scale.y;
-            model->scale.z = course->scale.z;
+            model->pos.x = fx->pos.x;
+            model->pos.y = fx->pos.y;
+            model->pos.z = fx->pos.z;
+            model->rot.x = fx->rot.x;
+            model->rot.y = fx->rot.y;
+            model->rot.z = fx->rot.z;
+            model->scale.x = fx->scale.x;
+            model->scale.y = fx->scale.y;
+            model->scale.z = fx->scale.z;
         }
     }
-    save = entry->spark;
-    prevSave = prevEntry->spark;
+    save = frame->spark;
+    prevSave = prevFrame->spark;
     spark = rockinRaceway_Sparks;
     for (i = 0; i < 16; i++, spark++, save++, prevSave++) {
         if (spark->model != -1) {
@@ -3215,8 +3215,8 @@ void rockinRaceway_ReplayShow(s32 no) {
 }
 
 // Move the recorded winner ahead and the others back so the replay is clear.
-void rockinRaceway_ReplayAdjust(s32 no) {
-    RacewayCarFrame *entry;
+void rockinRaceway_ReplayAdjust(s32 winner) {
+    RacewayCarFrame *car;
     RacewayRacer *racer;
     s32 ofs;
     s32 i;
@@ -3224,34 +3224,34 @@ void rockinRaceway_ReplayAdjust(s32 no) {
 
     for (i = 0; i < 30; i++) {
         for (j = 0; j < 4; j++) {
-            entry = &rockinRaceway_HistoryGet(i)->cars[j];
-            if (j == no) {
-                entry->x -= 200.0 * 0.1f;
-                entry->x += i / 30.0f * (400.0 * 0.1f);
+            car = &rockinRaceway_HistoryGet(i)->cars[j];
+            if (j == winner) {
+                car->x -= 200.0 * 0.1f;
+                car->x += i / 30.0f * (400.0 * 0.1f);
             } else {
-                entry->x -= 200.0 * 0.1f;
+                car->x -= 200.0 * 0.1f;
             }
         }
     }
     for (j = 0; j < 4; j++) {
         racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[j]);
-        if (no == j) {
+        if (winner == j) {
             racer->dist += 200.0 * 0.1f;
         } else {
             racer->dist -= 200.0 * 0.1f;
         }
     }
-    entry = &rockinRaceway_HistoryGet(29)->cars[no];
-    ofs = 90.0f - entry->bobAngle;
+    car = &rockinRaceway_HistoryGet(29)->cars[winner];
+    ofs = 90.0f - car->bobAngle;
     for (i = 0; i < 30; i++) {
-        entry = &rockinRaceway_HistoryGet(i)->cars[no];
-        entry->bobAngle += ofs;
-        if (entry->bobAngle > 360.0f) {
-            entry->bobAngle -= 360.0f;
-        } else if (entry->bobAngle < 0.0f) {
-            entry->bobAngle += 360.0f;
+        car = &rockinRaceway_HistoryGet(i)->cars[winner];
+        car->bobAngle += ofs;
+        if (car->bobAngle > 360.0f) {
+            car->bobAngle -= 360.0f;
+        } else if (car->bobAngle < 0.0f) {
+            car->bobAngle += 360.0f;
         }
-        entry->rotX = sindf(entry->bobAngle) * entry->speed * 30.0f;
+        car->rotX = sindf(car->bobAngle) * car->speed * 30.0f;
     }
 }
 
@@ -3468,13 +3468,13 @@ void rockinRaceway_ObjSetData(omObjData *obj, u32 data) {
 
 // Read that pointer back.
 u32 rockinRaceway_ObjGetData(omObjData *obj) {
-    RockinRacewayColor color;
+    RockinRacewayWord word;
 
-    color.c.r = obj->work[0];
-    color.c.g = obj->work[1];
-    color.c.b = obj->work[2];
-    color.c.a = obj->work[3];
-    return color.rgba;
+    word.c.r = obj->work[0];
+    word.c.g = obj->work[1];
+    word.c.b = obj->work[2];
+    word.c.a = obj->work[3];
+    return word.rgba;
 }
 
 // Make a model that shows a sprite picture.

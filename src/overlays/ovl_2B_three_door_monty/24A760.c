@@ -65,7 +65,7 @@ void threeDoorMonty_WaterInit(omObjData *);
 extern void *threeDoorMonty_FaceData[3];
 extern s16 threeDoorMonty_FaceAnim;
 
-extern const char threeDoorMonty_WaterName[];
+extern const char threeDoorMonty_FaceMaterial[];
 
 f32 threeDoorMonty_RandomCalc(s16, f32);
 
@@ -377,13 +377,13 @@ f32 threeDoorMonty_FallStep(f32 height, f32 *speed, f32 gravity) {
 // Show a runner's face in the picture.
 void threeDoorMonty_PictureSet(omObjData *obj, u8 index) {
     HmfAnimKill(threeDoorMonty_FaceAnim);
-    threeDoorMonty_FaceAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, threeDoorMonty_FaceData[index], 0, threeDoorMonty_WaterName);
+    threeDoorMonty_FaceAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, threeDoorMonty_FaceData[index], 0, threeDoorMonty_FaceMaterial);
 }
 
 extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite1;
 extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite2;
 
-// Draw part of the background picture.
+// Draw the lower part of the background picture, from line 49 down.
 void threeDoorMonty_BackDraw1(Gfx **gfxp, s32 arg1, s32 arg2) {
     Gfx *gfx;
     s32 i;
@@ -418,7 +418,7 @@ void threeDoorMonty_BackDraw1(Gfx **gfxp, s32 arg1, s32 arg2) {
 
 extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite2;
 
-// Draw part of the background picture.
+// Draw the top of the background picture.
 void threeDoorMonty_BackDraw2(Gfx **gfxp, s32 arg1, s32 arg2) {
     Gfx *gfx;
     s32 i;
@@ -451,7 +451,7 @@ void threeDoorMonty_BackDraw2(Gfx **gfxp, s32 arg1, s32 arg2) {
     *gfxp = gfx;
 }
 
-// Draw part of the background picture.
+// Draw two narrow strips over the background.
 void threeDoorMonty_BackDraw3(Gfx **gfxp, s32 arg1, s32 arg2) {
     Gfx *gfx;
     s32 i;
@@ -507,7 +507,7 @@ void threeDoorMonty_BackCreate(void) {
     threeDoorMonty_SlotTbl[0].obj = obj;
 }
 
-const char threeDoorMonty_WaterName[] = "243_kino_DEF";
+const char threeDoorMonty_FaceMaterial[] = "243_kino_DEF";
 
 typedef struct ThreeDoorScroll {
     /* 0x00 */ char unk00[0x18];
@@ -552,157 +552,157 @@ void threeDoorMonty_WaterCreate(void) {
 
 // Walk a runner between the doors during the shuffle.
 void threeDoorMonty_RunnerShuffle(omObjData *obj) {
-    ThreeDoorMontyRunner *work;
-    ThreeDoorMontyRunner *wi;
-    ThreeDoorMontyRunner *wj;
-    omObjData *oi;
-    omObjData *oj;
+    ThreeDoorMontyRunner *runner;
+    ThreeDoorMontyRunner *runnerA;
+    ThreeDoorMontyRunner *runnerB;
+    omObjData *objA;
+    omObjData *objB;
     f32 dz;
     f32 dx;
     f32 tmp;
     s16 i;
     s16 j;
-    s16 k;
-    s16 n;
+    s16 door;
+    s16 next;
 
-    work = TDM_WORK(obj->work[0] + 5);
+    runner = TDM_WORK(obj->work[0] + 5);
     dx = dz = 0.0f;
-    switch (work->state) {
+    switch (runner->state) {
         case 0:
-            if (work->door == -1) {
-                k = (u8)(rand8() % 3);
+            if (runner->door == -1) {
+                door = (u8)(rand8() % 3);
                 for (;;) {
                     if (threeDoorMonty_StepTime < 60) {
-                        if (k != work->prevDoor) {
+                        if (door != runner->prevDoor) {
                         exit0:
-                            work->door = k;
+                            runner->door = door;
                             break;
                         }
-                    } else if (threeDoorMonty_DoorRunner[k] == -1) {
+                    } else if (threeDoorMonty_DoorRunner[door] == -1) {
                         goto exit0;
                     }
-                    n = k + 1;
-                    k = n;
-                    if (n >= 3) {
-                        k = 0;
+                    next = door + 1;
+                    door = next;
+                    if (next >= 3) {
+                        door = 0;
                     }
                 }
             } else {
-                work->prevDoor = work->door;
-                if (obj->trans.z > threeDoorMonty_DoorPos[work->door][1] + 300.0f) {
+                runner->prevDoor = runner->door;
+                if (obj->trans.z > threeDoorMonty_DoorPos[runner->door][1] + 300.0f) {
                     if (threeDoorMonty_StepTime < 60) {
-                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[work->door][0], threeDoorMonty_DoorPos[work->door][1] + 300.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerStep[obj->work[0]]);
+                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[runner->door][0], threeDoorMonty_DoorPos[runner->door][1] + 300.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerStep[obj->work[0]]);
                     } else {
-                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[work->door][0], threeDoorMonty_DoorPos[work->door][1] + 300.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerLateStep[obj->work[0]]);
+                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[runner->door][0], threeDoorMonty_DoorPos[runner->door][1] + 300.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerLateStep[obj->work[0]]);
                     }
-                    work->angle = atan2df(threeDoorMonty_DoorPos[work->door][0] - obj->trans.x, threeDoorMonty_DoorPos[work->door][1] + 300.0f - obj->trans.z);
-                    work->angle = threeDoorMonty_AngleAdd(work->angle, 0.0f);
-                    obj->rot.y = threeDoorMonty_AngleApproach(obj->rot.y, work->angle, 15.0f);
+                    runner->angle = atan2df(threeDoorMonty_DoorPos[runner->door][0] - obj->trans.x, threeDoorMonty_DoorPos[runner->door][1] + 300.0f - obj->trans.z);
+                    runner->angle = threeDoorMonty_AngleAdd(runner->angle, 0.0f);
+                    obj->rot.y = threeDoorMonty_AngleApproach(obj->rot.y, runner->angle, 15.0f);
                     obj->trans.x += dx;
                     obj->trans.z += dz;
-                } else if (obj->trans.z > threeDoorMonty_DoorPos[work->door][1] - 500.0f) {
+                } else if (obj->trans.z > threeDoorMonty_DoorPos[runner->door][1] - 500.0f) {
                     if (threeDoorMonty_StepTime < 60) {
-                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[work->door][0], threeDoorMonty_DoorPos[work->door][1] - 500.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerStep[obj->work[0]]);
+                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[runner->door][0], threeDoorMonty_DoorPos[runner->door][1] - 500.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerStep[obj->work[0]]);
                     } else {
-                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[work->door][0], threeDoorMonty_DoorPos[work->door][1] - 500.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerLateStep[obj->work[0]]);
+                        threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[runner->door][0], threeDoorMonty_DoorPos[runner->door][1] - 500.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerLateStep[obj->work[0]]);
                     }
-                    work->angle = atan2df(threeDoorMonty_DoorPos[work->door][0] - obj->trans.x, threeDoorMonty_DoorPos[work->door][1] - 500.0f - obj->trans.z);
-                    work->angle = threeDoorMonty_AngleAdd(work->angle, 0.0f);
-                    obj->rot.y = threeDoorMonty_AngleApproach(obj->rot.y, work->angle, 15.0f);
+                    runner->angle = atan2df(threeDoorMonty_DoorPos[runner->door][0] - obj->trans.x, threeDoorMonty_DoorPos[runner->door][1] - 500.0f - obj->trans.z);
+                    runner->angle = threeDoorMonty_AngleAdd(runner->angle, 0.0f);
+                    obj->rot.y = threeDoorMonty_AngleApproach(obj->rot.y, runner->angle, 15.0f);
                     obj->trans.x += dx;
                     obj->trans.z += dz;
                 } else if (threeDoorMonty_StepTime < 60) {
                     if ((u8)(rand8() % 30) == 0) {
-                        work->state = 2;
+                        runner->state = 2;
                     }
                 } else {
-                    threeDoorMonty_DoorRunner[work->door] = obj->work[0];
-                    work->state = 5;
+                    threeDoorMonty_DoorRunner[runner->door] = obj->work[0];
+                    runner->state = 5;
                 }
             }
             break;
         case 2:
-            if (obj->trans.z < threeDoorMonty_DoorPos[work->door][1] + 260.0f) {
+            if (obj->trans.z < threeDoorMonty_DoorPos[runner->door][1] + 260.0f) {
                 if (threeDoorMonty_StepTime < 60) {
-                    threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[work->door][0], threeDoorMonty_DoorPos[work->door][1] + 280.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerStep[obj->work[0]]);
+                    threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[runner->door][0], threeDoorMonty_DoorPos[runner->door][1] + 280.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerStep[obj->work[0]]);
                 } else {
-                    threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[work->door][0], threeDoorMonty_DoorPos[work->door][1] + 280.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerLateStep[obj->work[0]]);
+                    threeDoorMonty_MoveStepGet(threeDoorMonty_DoorPos[runner->door][0], threeDoorMonty_DoorPos[runner->door][1] + 280.0f, obj->trans.x, obj->trans.z, &dx, &dz, threeDoorMonty_RunnerLateStep[obj->work[0]]);
                 }
-                work->angle = atan2df(threeDoorMonty_DoorPos[work->door][0] - obj->trans.x, threeDoorMonty_DoorPos[work->door][1] + 280.0f - obj->trans.z);
-                work->angle = threeDoorMonty_AngleAdd(work->angle, 0.0f);
-                obj->rot.y = threeDoorMonty_AngleApproach(obj->rot.y, work->angle, 15.0f);
+                runner->angle = atan2df(threeDoorMonty_DoorPos[runner->door][0] - obj->trans.x, threeDoorMonty_DoorPos[runner->door][1] + 280.0f - obj->trans.z);
+                runner->angle = threeDoorMonty_AngleAdd(runner->angle, 0.0f);
+                obj->rot.y = threeDoorMonty_AngleApproach(obj->rot.y, runner->angle, 15.0f);
                 obj->trans.x += dx;
                 obj->trans.z += dz;
                 break;
             }
-            k = (u8)(rand8() % 3);
+            door = (u8)(rand8() % 3);
             for (;;) {
                 if (threeDoorMonty_StepTime < 60) {
-                    if (k != work->prevDoor) {
+                    if (door != runner->prevDoor) {
                     exit1:
-                        work->door = k;
+                        runner->door = door;
                         break;
                     }
-                } else if (threeDoorMonty_DoorRunner[k] == -1) {
+                } else if (threeDoorMonty_DoorRunner[door] == -1) {
                     goto exit1;
                 }
-                n = k + 1;
-                k = n;
-                if (n >= 3) {
-                    k = 0;
+                next = door + 1;
+                door = next;
+                if (next >= 3) {
+                    door = 0;
                 }
             }
-            switch (work->prevDoor) {
+            switch (runner->prevDoor) {
                 case 0:
-                    if (work->door == 1) {
-                        work->state = 3;
-                        work->turnSpeed = 4.0f;
+                    if (runner->door == 1) {
+                        runner->state = 3;
+                        runner->turnSpeed = 4.0f;
                     }
-                    if (work->door == 2) {
-                        work->state = 6;
-                        work->turnSpeed = 4.0f;
+                    if (runner->door == 2) {
+                        runner->state = 6;
+                        runner->turnSpeed = 4.0f;
                     }
-                    work->turnTime = 0;
+                    runner->turnTime = 0;
                     break;
                 case 1:
-                    if (work->door == 0) {
-                        work->state = 3;
-                        work->turnSpeed = -4.0f;
+                    if (runner->door == 0) {
+                        runner->state = 3;
+                        runner->turnSpeed = -4.0f;
                     }
-                    if (work->door == 2) {
-                        work->state = 3;
-                        work->turnSpeed = 4.0f;
+                    if (runner->door == 2) {
+                        runner->state = 3;
+                        runner->turnSpeed = 4.0f;
                     }
-                    work->turnTime = 0;
+                    runner->turnTime = 0;
                     break;
                 case 2:
-                    if (work->door == 0) {
-                        work->state = 6;
-                        work->turnSpeed = -4.0f;
+                    if (runner->door == 0) {
+                        runner->state = 6;
+                        runner->turnSpeed = -4.0f;
                     }
-                    if (work->door == 1) {
-                        work->state = 3;
-                        work->turnSpeed = -4.0f;
+                    if (runner->door == 1) {
+                        runner->state = 3;
+                        runner->turnSpeed = -4.0f;
                     }
-                    work->turnTime = 0;
+                    runner->turnTime = 0;
                     break;
                 default:
-                    work->turnTime = 0;
+                    runner->turnTime = 0;
                     break;
             }
             break;
         case 3:
-            work->prevDoor = work->door;
+            runner->prevDoor = runner->door;
             threeDoorMonty_TurnStepGet(obj, &dx, &dz, 0.17f);
             obj->trans.x += dx;
             obj->trans.z += dz;
-            obj->rot.y = threeDoorMonty_AngleAdd(obj->rot.y, work->turnSpeed);
-            if (++work->turnTime >= 46) {
-                work->state = 0;
+            obj->rot.y = threeDoorMonty_AngleAdd(obj->rot.y, runner->turnSpeed);
+            if (++runner->turnTime >= 46) {
+                runner->state = 0;
             }
             break;
         case 4:
-            if (work->motion != 0) {
+            if (runner->motion != 0) {
                 obj->rot.y = threeDoorMonty_AngleApproach(obj->rot.y, 0.0f, 15.0f);
             }
             if (obj->trans.z < -225.0f) {
@@ -714,61 +714,61 @@ void threeDoorMonty_RunnerShuffle(omObjData *obj) {
                 obj->trans.z += dz;
                 break;
             }
-            threeDoorMonty_MotionShift(obj, 0, 0, 3, 2, &work->motion);
-            if (work->wait >= 5) {
-                work->state = 0;
-                work->wait = 0;
-                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &work->motion);
+            threeDoorMonty_MotionShift(obj, 0, 0, 3, 2, &runner->motion);
+            if (runner->wait >= 5) {
+                runner->state = 0;
+                runner->wait = 0;
+                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &runner->motion);
             } else {
-                work->wait++;
+                runner->wait++;
             }
             break;
         case 6:
             threeDoorMonty_TurnStepGet(obj, &dx, &dz, 0.25f);
             obj->trans.x += dx;
             obj->trans.z += dz;
-            obj->rot.y = threeDoorMonty_AngleAdd(obj->rot.y, work->turnSpeed);
-            if (++work->turnTime >= 23) {
-                work->state = 0;
+            obj->rot.y = threeDoorMonty_AngleAdd(obj->rot.y, runner->turnSpeed);
+            if (++runner->turnTime >= 23) {
+                runner->state = 0;
             }
             break;
     }
     if (obj->work[0] == 2) {
         for (i = 0; i < 3; i++) {
-            wi = TDM_WORK(i + 5);
-            oi = wi->obj;
+            runnerA = TDM_WORK(i + 5);
+            objA = runnerA->obj;
             for (j = 0; j < 3; j++) {
-                wj = TDM_WORK(j + 5);
-                oj = wj->obj;
-                if (oj->work[0] != oi->work[0] && oj->trans.x + 50.0f > oi->trans.x - 50.0f && oj->trans.x - 50.0f < oi->trans.x + 50.0f && oj->trans.z + 50.0f > oi->trans.z - 50.0f && oj->trans.z - 50.0f < oi->trans.z + 50.0f) {
-                    if (oi->trans.z < threeDoorMonty_DoorPos[0][1] - 350.0f && oj->trans.z < threeDoorMonty_DoorPos[0][1] - 350.0f) {
+                runnerB = TDM_WORK(j + 5);
+                objB = runnerB->obj;
+                if (objB->work[0] != objA->work[0] && objB->trans.x + 50.0f > objA->trans.x - 50.0f && objB->trans.x - 50.0f < objA->trans.x + 50.0f && objB->trans.z + 50.0f > objA->trans.z - 50.0f && objB->trans.z - 50.0f < objA->trans.z + 50.0f) {
+                    if (objA->trans.z < threeDoorMonty_DoorPos[0][1] - 350.0f && objB->trans.z < threeDoorMonty_DoorPos[0][1] - 350.0f) {
                         if (rand8() & 1) {
-                            tmp = oj->trans.z;
-                            oj->trans.z = oi->trans.z;
-                            oi->trans.z = tmp;
+                            tmp = objB->trans.z;
+                            objB->trans.z = objA->trans.z;
+                            objA->trans.z = tmp;
                         }
-                        if (oi->trans.z < oj->trans.z) {
-                            wi->state = 0;
-                            wj->state = 2;
+                        if (objA->trans.z < objB->trans.z) {
+                            runnerA->state = 0;
+                            runnerB->state = 2;
                         } else {
-                            wi->state = 2;
-                            wj->state = 0;
+                            runnerA->state = 2;
+                            runnerB->state = 0;
                         }
-                    } else if (oj->trans.z < oi->trans.z) {
-                        wi->state = 4;
-                        wi->door = -1;
-                    } else if (oj->trans.z == oi->trans.z) {
-                        if (oj->work[0] > oi->work[0]) {
-                            wi->state = 4;
-                            wi->door = -1;
-                        } else if (wi->state != 3) {
-                            wi->state = 0;
-                            wi->door = wi->prevDoor;
+                    } else if (objB->trans.z < objA->trans.z) {
+                        runnerA->state = 4;
+                        runnerA->door = -1;
+                    } else if (objB->trans.z == objA->trans.z) {
+                        if (objB->work[0] > objA->work[0]) {
+                            runnerA->state = 4;
+                            runnerA->door = -1;
+                        } else if (runnerA->state != 3) {
+                            runnerA->state = 0;
+                            runnerA->door = runnerA->prevDoor;
                         }
-                    } else if (oj->trans.z > oi->trans.z) {
-                        if (wi->state != 3) {
-                            wi->state = 0;
-                            wi->door = wi->prevDoor;
+                    } else if (objB->trans.z > objA->trans.z) {
+                        if (runnerA->state != 3) {
+                            runnerA->state = 0;
+                            runnerA->door = runnerA->prevDoor;
                         }
                     }
                 }
@@ -778,58 +778,58 @@ void threeDoorMonty_RunnerShuffle(omObjData *obj) {
 }
 
 // Run a runner through the steps of the game.
-void threeDoorMonty_RunnerUpdate(omObjData *arg0) {
-    ThreeDoorMontyRunner *work;
-    ThreeDoorMontyDoor *ptrs[3];
-    ThreeDoorMontyRunner *w;
-    omObjData *obj;
+void threeDoorMonty_RunnerUpdate(omObjData *obj) {
+    ThreeDoorMontyRunner *runner;
+    ThreeDoorMontyDoor *doors[3];
+    ThreeDoorMontyRunner *other;
+    omObjData *otherObj;
     s16 i;
-    s16 flag;
+    s16 waiting;
 
-    work = TDM_WORK(arg0->work[0] + 5);
+    runner = TDM_WORK(obj->work[0] + 5);
     for (i = 0; i < 3; i++) {
-        ptrs[i] = (ThreeDoorMontyDoor *)TDM_WORK(i + 9);
+        doors[i] = (ThreeDoorMontyDoor *)TDM_WORK(i + 9);
     }
     switch (threeDoorMonty_Step) {
         case 1:
-            flag = 0;
+            waiting = 0;
             if (threeDoorMonty_StepTime >= 15) {
                 for (i = 0; i < 3; i++) {
-                    if (ptrs[i]->state != 5 && ptrs[i]->state != 6) {
-                        ptrs[i]->state = 5;
+                    if (doors[i]->state != 5 && doors[i]->state != 6) {
+                        doors[i]->state = 5;
                     }
                 }
             }
             for (i = 0; i < 3; i++) {
-                if (ptrs[i]->open != 1) {
-                    flag = 1;
+                if (doors[i]->open != 1) {
+                    waiting = 1;
                 }
             }
-            if (flag == 0) {
-                if (arg0->trans.z < -450.0f) {
-                    threeDoorMonty_MotionShift(arg0, 1, 0, 3, 2, &work->motion);
-                    arg0->trans.z += threeDoorMonty_RunnerStep[arg0->work[0]];
+            if (waiting == 0) {
+                if (obj->trans.z < -450.0f) {
+                    threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &runner->motion);
+                    obj->trans.z += threeDoorMonty_RunnerStep[obj->work[0]];
                 }
                 for (i = 0; i < 3; i++) {
-                    w = TDM_WORK(i + 5);
-                    obj = w->obj;
-                    if (obj->trans.z < -450.0f) {
-                        flag = 1;
+                    other = TDM_WORK(i + 5);
+                    otherObj = other->obj;
+                    if (otherObj->trans.z < -450.0f) {
+                        waiting = 1;
                     } else {
-                        threeDoorMonty_MotionShift(obj, 0, 0, 3, 2, &w->motion);
+                        threeDoorMonty_MotionShift(otherObj, 0, 0, 3, 2, &other->motion);
                     }
                 }
-                if (flag == 0) {
+                if (waiting == 0) {
                     threeDoorMonty_StepDone = 1;
                 }
             }
             break;
         case 3:
-            threeDoorMonty_RunnerShuffle(arg0);
-            threeDoorMonty_MotionShift(arg0, 1, 0, 3, 2, &work->motion);
-            flag = 0;
-            if (arg0->work[0] == 2) {
-                if (arg0->trans.z < -350.0f) {
+            threeDoorMonty_RunnerShuffle(obj);
+            threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &runner->motion);
+            waiting = 0;
+            if (obj->work[0] == 2) {
+                if (obj->trans.z < -350.0f) {
                     threeDoorMonty_FadeStep = 2;
                 }
                 switch (threeDoorMonty_FadeStep) {
@@ -855,30 +855,30 @@ void threeDoorMonty_RunnerUpdate(omObjData *arg0) {
                         }
                         break;
                 }
-                flag = 0;
-                Hu3DModelTPLvlSet(arg0->model[0], threeDoorMonty_RunnerAlpha);
-                Hu3DModelTPLvlSet(arg0->model[1], threeDoorMonty_RunnerAlpha);
+                waiting = 0;
+                Hu3DModelTPLvlSet(obj->model[0], threeDoorMonty_RunnerAlpha);
+                Hu3DModelTPLvlSet(obj->model[1], threeDoorMonty_RunnerAlpha);
             }
             for (i = 0; i < 3; i++) {
-                w = TDM_WORK(i + 5);
-                if (w->state != 5) {
-                    flag = 1;
+                other = TDM_WORK(i + 5);
+                if (other->state != 5) {
+                    waiting = 1;
                 }
             }
-            if (flag == 0) {
+            if (waiting == 0) {
                 threeDoorMonty_RunnerAlpha = 255;
-                Hu3DModelTPLvlSet(arg0->model[0], threeDoorMonty_RunnerAlpha);
-                Hu3DModelTPLvlSet(arg0->model[1], threeDoorMonty_RunnerAlpha);
+                Hu3DModelTPLvlSet(obj->model[0], threeDoorMonty_RunnerAlpha);
+                Hu3DModelTPLvlSet(obj->model[1], threeDoorMonty_RunnerAlpha);
                 for (i = 0; i < 3; i++) {
-                    if ((u16)ptrs[i]->state >= 2) {
-                        ptrs[i]->state = 0;
+                    if ((u16)doors[i]->state >= 2) {
+                        doors[i]->state = 0;
                     }
                     threeDoorMonty_StepDone = 3;
                 }
             }
             break;
         case 4:
-            work->state = 0;
+            runner->state = 0;
             break;
         case 7:
             threeDoorMonty_RunnerArrived = 0;
@@ -892,80 +892,80 @@ void threeDoorMonty_RunnerUpdate(omObjData *arg0) {
                 threeDoorMonty_DoorRunner[i] = -1;
             }
             for (i = 0; i < 3; i++) {
-                if (ptrs[i]->state != 5 && ptrs[i]->state != 6) {
-                    ptrs[i]->state = 5;
+                if (doors[i]->state != 5 && doors[i]->state != 6) {
+                    doors[i]->state = 5;
                 }
             }
-            arg0->rot.y = 0.0f;
-            if (arg0->work[0] == threeDoorMonty_TargetRunner) {
-                switch (work->state) {
+            obj->rot.y = 0.0f;
+            if (obj->work[0] == threeDoorMonty_TargetRunner) {
+                switch (runner->state) {
                     case 0:
-                        if (ptrs[work->door]->open == 1) {
-                            if (arg0->trans.z > -600.0f && threeDoorMonty_RevealState == 0) {
+                        if (doors[runner->door]->open == 1) {
+                            if (obj->trans.z > -600.0f && threeDoorMonty_RevealState == 0) {
                                 threeDoorMonty_RevealState = 1;
                             }
-                            if (arg0->trans.z < -450.0f) {
-                                threeDoorMonty_MotionShift(arg0, 1, 0, 3, 2, &work->motion);
-                                arg0->trans.z += threeDoorMonty_RunnerStep[arg0->work[0]];
+                            if (obj->trans.z < -450.0f) {
+                                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &runner->motion);
+                                obj->trans.z += threeDoorMonty_RunnerStep[obj->work[0]];
                             } else {
-                                Hu3DMotionSpeedSet(arg0->model[0], 0.5f);
-                                work->riseSpeed = 20.0f;
-                                work->state = 1;
+                                Hu3DMotionSpeedSet(obj->model[0], 0.5f);
+                                runner->riseSpeed = 20.0f;
+                                runner->state = 1;
                             }
                         }
                         break;
                     case 1:
-                        arg0->trans.y = threeDoorMonty_FallStep(arg0->trans.y, &work->riseSpeed, 2.0f);
-                        if (arg0->trans.y < work->floor) {
-                            arg0->trans.y = work->floor;
+                        obj->trans.y = threeDoorMonty_FallStep(obj->trans.y, &runner->riseSpeed, 2.0f);
+                        if (obj->trans.y < runner->floor) {
+                            obj->trans.y = runner->floor;
                         }
-                        if (arg0->trans.y <= work->floor) {
-                            Hu3DMotionSpeedSet(arg0->model[0], 1.0f);
-                            threeDoorMonty_MotionShift(arg0, 0, 0, 3, 2, &work->motion);
-                            work->state = 2;
+                        if (obj->trans.y <= runner->floor) {
+                            Hu3DMotionSpeedSet(obj->model[0], 1.0f);
+                            threeDoorMonty_MotionShift(obj, 0, 0, 3, 2, &runner->motion);
+                            runner->state = 2;
                         }
                         break;
                     case 2:
                         threeDoorMonty_RunnerArrived = 1;
                         if ((threeDoorMonty_Step == 10 || threeDoorMonty_Step == 11 || threeDoorMonty_Step == 12 || threeDoorMonty_Step == 13) && threeDoorMonty_JumpStarted == 1) {
-                            if (arg0->trans.y <= work->floor) {
-                                threeDoorMonty_MotionShift(arg0, 1, 0, 3, 2, &work->motion);
-                                Hu3DMotionSpeedSet(arg0->model[0], 0.5f);
-                                work->riseSpeed = 20.0f;
+                            if (obj->trans.y <= runner->floor) {
+                                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &runner->motion);
+                                Hu3DMotionSpeedSet(obj->model[0], 0.5f);
+                                runner->riseSpeed = 20.0f;
                             }
-                            arg0->trans.y = threeDoorMonty_FallStep(arg0->trans.y, &work->riseSpeed, 2.0f);
-                            if (arg0->trans.y < work->floor) {
-                                arg0->trans.y = work->floor;
+                            obj->trans.y = threeDoorMonty_FallStep(obj->trans.y, &runner->riseSpeed, 2.0f);
+                            if (obj->trans.y < runner->floor) {
+                                obj->trans.y = runner->floor;
                             }
                         }
                         break;
                 }
             } else if (TDM_WORK(threeDoorMonty_TargetRunner + 5)->state == 2) {
-                switch (work->state) {
+                switch (runner->state) {
                     case 0:
-                        if (ptrs[work->door]->open == 1) {
-                            if (arg0->trans.z < -450.0f) {
-                                threeDoorMonty_MotionShift(arg0, 1, 0, 3, 2, &work->motion);
-                                arg0->trans.z += threeDoorMonty_RunnerStep[arg0->work[0]];
+                        if (doors[runner->door]->open == 1) {
+                            if (obj->trans.z < -450.0f) {
+                                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &runner->motion);
+                                obj->trans.z += threeDoorMonty_RunnerStep[obj->work[0]];
                             } else {
-                                threeDoorMonty_MotionShift(arg0, 0, 0, 3, 2, &work->motion);
-                                work->state = 1;
+                                threeDoorMonty_MotionShift(obj, 0, 0, 3, 2, &runner->motion);
+                                runner->state = 1;
                             }
                         }
                         break;
                     case 1:
-                        work->state = 2;
+                        runner->state = 2;
                         break;
                     case 2:
                         if (threeDoorMonty_Step == 10 || threeDoorMonty_Step == 11 || threeDoorMonty_Step == 12 || threeDoorMonty_Step == 13) {
-                            if (arg0->trans.y <= work->floor) {
-                                threeDoorMonty_MotionShift(arg0, 1, 0, 3, 2, &work->motion);
-                                Hu3DMotionSpeedSet(arg0->model[0], 0.5f);
-                                work->riseSpeed = 20.0f;
+                            if (obj->trans.y <= runner->floor) {
+                                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &runner->motion);
+                                Hu3DMotionSpeedSet(obj->model[0], 0.5f);
+                                runner->riseSpeed = 20.0f;
                             }
-                            arg0->trans.y = threeDoorMonty_FallStep(arg0->trans.y, &work->riseSpeed, 2.0f);
-                            if (arg0->trans.y < work->floor) {
-                                arg0->trans.y = work->floor;
+                            obj->trans.y = threeDoorMonty_FallStep(obj->trans.y, &runner->riseSpeed, 2.0f);
+                            if (obj->trans.y < runner->floor) {
+                                obj->trans.y = runner->floor;
                             }
                             threeDoorMonty_JumpStarted = 1;
                         }
@@ -973,19 +973,19 @@ void threeDoorMonty_RunnerUpdate(omObjData *arg0) {
                 }
             }
             if (threeDoorMonty_Step == 8) {
-                flag = 0;
-                if (arg0->work[0] == 2) {
+                waiting = 0;
+                if (obj->work[0] == 2) {
                     for (i = 0; i < 3; i++) {
-                        w = TDM_WORK(i + 5);
-                        if (w->state != 2) {
-                            flag = 1;
+                        other = TDM_WORK(i + 5);
+                        if (other->state != 2) {
+                            waiting = 1;
                         }
                     }
-                    if (flag == 0) {
+                    if (waiting == 0) {
                         for (i = 0; i < 3; i++) {
-                            w = TDM_WORK(i + 5);
-                            w->state = 0;
-                            w->door = -1;
+                            other = TDM_WORK(i + 5);
+                            other->state = 0;
+                            other->door = -1;
                         }
                         threeDoorMonty_StepDone = 8;
                     }
@@ -993,22 +993,22 @@ void threeDoorMonty_RunnerUpdate(omObjData *arg0) {
             }
             break;
     }
-    Hu3DModelPosSet(arg0->model[0], arg0->trans.x, arg0->trans.y, arg0->trans.z);
-    Hu3DModelRotSet(arg0->model[0], arg0->rot.x, arg0->rot.y, arg0->rot.z);
-    Hu3DModelScaleSet(arg0->model[0], arg0->scale.x, arg0->scale.y, arg0->scale.z);
-    Hu3DModelPosSet(arg0->model[1], arg0->trans.x, 0.0f, arg0->trans.z);
-    Hu3DModelRotSet(arg0->model[1], arg0->rot.x, arg0->rot.y, arg0->rot.z);
-    if (work->riseSpeed > 0.0f) {
-        work->shadowScale -= 0.02f;
-    } else if (work->riseSpeed < 0.0f) {
-        work->shadowScale += 0.02f;
+    Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
+    Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
+    Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
+    Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
+    Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
+    if (runner->riseSpeed > 0.0f) {
+        runner->shadowScale -= 0.02f;
+    } else if (runner->riseSpeed < 0.0f) {
+        runner->shadowScale += 0.02f;
     }
-    if (work->shadowScale < 0.1f) {
-        work->shadowScale = 0.1f;
-    } else if (work->shadowScale > 1.0f) {
-        work->shadowScale = 1.0f;
+    if (runner->shadowScale < 0.1f) {
+        runner->shadowScale = 0.1f;
+    } else if (runner->shadowScale > 1.0f) {
+        runner->shadowScale = 1.0f;
     }
-    Hu3DModelScaleSet(arg0->model[1], work->shadowScale, arg0->scale.y, work->shadowScale);
+    Hu3DModelScaleSet(obj->model[1], runner->shadowScale, obj->scale.y, runner->shadowScale);
 }
 
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
@@ -1017,7 +1017,7 @@ extern s32 threeDoorMonty_RunnerMotionFile[][2];
 
 // Load one runner and its shadow.
 void threeDoorMonty_RunnerInit(omObjData *obj) {
-    ThreeDoorMontySlot *work = &threeDoorMonty_Runner[obj->work[0]];
+    ThreeDoorMontySlot *runner = &threeDoorMonty_Runner[obj->work[0]];
 
     switch (obj->work[0]) {
         case 0:
@@ -1025,7 +1025,7 @@ void threeDoorMonty_RunnerInit(omObjData *obj) {
             MotionRead(obj, 0, threeDoorMonty_RunnerMotionFile[obj->work[0]][0] | 0xA0000);
             MotionRead(obj, 1, threeDoorMonty_RunnerMotionFile[obj->work[0]][1] | 0xA0000);
             obj->trans.x = threeDoorMonty_DoorPos[obj->work[0]][0];
-            work->floor = obj->trans.y = 10.0f;
+            runner->floor = obj->trans.y = 10.0f;
             obj->trans.z = threeDoorMonty_DoorPos[obj->work[0]][1] - 300.0f;
             obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
             obj->scale.z = obj->scale.y = obj->scale.x = 1.0f;
@@ -1035,7 +1035,7 @@ void threeDoorMonty_RunnerInit(omObjData *obj) {
             MotionRead(obj, 0, threeDoorMonty_RunnerMotionFile[obj->work[0]][0] | 0xA0000);
             MotionRead(obj, 1, threeDoorMonty_RunnerMotionFile[obj->work[0]][1] | 0xA0000);
             obj->trans.x = threeDoorMonty_DoorPos[obj->work[0]][0];
-            work->floor = obj->trans.y = 30.0f;
+            runner->floor = obj->trans.y = 30.0f;
             obj->trans.z = threeDoorMonty_DoorPos[obj->work[0]][1] - 300.0f;
             obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
             obj->scale.z = obj->scale.y = obj->scale.x = 1.0f;
@@ -1045,7 +1045,7 @@ void threeDoorMonty_RunnerInit(omObjData *obj) {
             MotionRead(obj, 0, threeDoorMonty_RunnerMotionFile[obj->work[0]][0] | 0xA0000);
             MotionRead(obj, 1, threeDoorMonty_RunnerMotionFile[obj->work[0]][1] | 0xA0000);
             obj->trans.x = threeDoorMonty_DoorPos[obj->work[0]][0];
-            work->floor = obj->trans.y = 0.0f;
+            runner->floor = obj->trans.y = 0.0f;
             obj->trans.z = threeDoorMonty_DoorPos[obj->work[0]][1] - 300.0f;
             obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
             obj->scale.z = obj->scale.y = obj->scale.x = 0.52f;
@@ -1069,12 +1069,12 @@ void threeDoorMonty_RunnerInit(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
-    work->shadowScale = 1.0f;
-    Hu3DModelScaleSet(obj->model[1], work->shadowScale, obj->scale.y, work->shadowScale);
+    runner->shadowScale = 1.0f;
+    Hu3DModelScaleSet(obj->model[1], runner->shadowScale, obj->scale.y, runner->shadowScale);
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     Hu3DMotionTimeSet(obj->model[0], 0.0f);
-    work->door = -1;
+    runner->door = -1;
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = threeDoorMonty_RunnerUpdate;
@@ -1086,14 +1086,14 @@ void threeDoorMonty_RunnerInit(omObjData *obj);
 // Create the three runner objects.
 void threeDoorMonty_RunnersCreate(void) {
     s16 i;
-    ThreeDoorMontySlot *slot;
+    ThreeDoorMontySlot *runner;
     omObjData *obj;
 
     for (i = 0; i < 3; i++) {
-        slot = &threeDoorMonty_Runner[i];
+        runner = &threeDoorMonty_Runner[i];
         obj = omAddObj(150, 5, 10, -1, threeDoorMonty_RunnerInit);
         obj->work[0] = i;
-        slot->obj = obj;
+        runner->obj = obj;
     }
 }
 
@@ -1102,13 +1102,13 @@ extern s16 threeDoorMonty_DoorSoundCount;
 
 // Open the picture to show the runner to find, then close it.
 void threeDoorMonty_PictureUpdate(omObjData *obj) {
-    ThreeDoorMontyDoor *slot[3];
-    ThreeDoorMontySlot *work = &threeDoorMonty_SlotTbl[8];
+    ThreeDoorMontyDoor *doors[3];
+    ThreeDoorMontySlot *picture = &threeDoorMonty_SlotTbl[8];
     s16 closed;
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        slot[i] = &threeDoorMonty_Door[i];
+        doors[i] = &threeDoorMonty_Door[i];
     }
     switch (threeDoorMonty_Step) {
         case 1:
@@ -1118,15 +1118,15 @@ void threeDoorMonty_PictureUpdate(omObjData *obj) {
         case 4:
             closed = 0;
             for (i = 0; i < 3; i++) {
-                if (slot[i]->open != 1) {
+                if (doors[i]->open != 1) {
                     closed = 1;
                 }
             }
             if (closed == 0) {
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
-                work->scale += 0.1f;
-                if (work->scale > 1.0f) {
-                    work->scale = 1.0f;
+                picture->scale += 0.1f;
+                if (picture->scale > 1.0f) {
+                    picture->scale = 1.0f;
                     threeDoorMonty_TargetRunner = (u8)(rand8() % 3);
                     threeDoorMonty_PictureSet(obj, threeDoorMonty_TargetRunner);
                     threeDoorMonty_StepDone = 4;
@@ -1167,17 +1167,17 @@ void threeDoorMonty_PictureUpdate(omObjData *obj) {
         case 10:
         case 11:
         case 13:
-            if (work->scale > 0.1f) {
-                work->scale -= 0.1f;
+            if (picture->scale > 0.1f) {
+                picture->scale -= 0.1f;
             } else {
-                work->scale = 0.1f;
+                picture->scale = 0.1f;
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
             }
             break;
     }
-    obj->scale.x = obj->scale.y = work->scale;
+    obj->scale.x = obj->scale.y = picture->scale;
 }
 
 extern volatile f32 threeDoorMonty_PictureScale;
@@ -1189,7 +1189,7 @@ void threeDoorMonty_PictureInit(omObjData *obj) {
     threeDoorMonty_FaceData[0] = DataRead(0x4C0000);
     threeDoorMonty_FaceData[1] = DataRead(0x4C0001);
     threeDoorMonty_FaceData[2] = DataRead(0x4C0002);
-    threeDoorMonty_FaceAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, threeDoorMonty_FaceData[0], 0, threeDoorMonty_WaterName);
+    threeDoorMonty_FaceAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, threeDoorMonty_FaceData[0], 0, threeDoorMonty_FaceMaterial);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
     Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -1218,11 +1218,11 @@ extern ThreeDoorMontyDoor threeDoorMonty_Door[];
 
 // Slide a door open or shut.
 void threeDoorMonty_DoorUpdate(omObjData *obj) {
-    ThreeDoorMontyDoor *slot = &threeDoorMonty_Door[obj->work[0]];
+    ThreeDoorMontyDoor *door = &threeDoorMonty_Door[obj->work[0]];
 
-    switch (slot->state) {
+    switch (door->state) {
         case 0:
-            slot->state = 1;
+            door->state = 1;
             HuAudFXPlay(0x452);
             break;
         case 1:
@@ -1231,11 +1231,11 @@ void threeDoorMonty_DoorUpdate(omObjData *obj) {
             }
             if (obj->trans.y < 0.0f) {
                 obj->trans.y = 0.0f;
-                slot->open = 0;
+                door->open = 0;
             }
             break;
         case 5:
-            slot->state = 6;
+            door->state = 6;
             HuAudFXPlay(0x451);
             break;
         case 6:
@@ -1244,7 +1244,7 @@ void threeDoorMonty_DoorUpdate(omObjData *obj) {
             }
             if (obj->trans.y > 185.0f) {
                 obj->trans.y = 185.0f;
-                slot->open = 1;
+                door->open = 1;
             }
             break;
     }
@@ -1254,7 +1254,7 @@ void threeDoorMonty_DoorInit(omObjData *);
 
 // Load one door.
 void threeDoorMonty_DoorInit(omObjData *obj) {
-    ThreeDoorMontyDoor *slot = &threeDoorMonty_Door[obj->work[0]];
+    ThreeDoorMontyDoor *door = &threeDoorMonty_Door[obj->work[0]];
 
     switch (obj->work[0]) {
         case 0:
@@ -1280,7 +1280,7 @@ void threeDoorMonty_DoorInit(omObjData *obj) {
     obj->scale.z = 1.0f;
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelCameraSet(obj->model[0], 2);
-    slot->state = 1;
+    door->state = 1;
     obj->func = threeDoorMonty_DoorUpdate;
 }
 
@@ -1289,14 +1289,14 @@ void threeDoorMonty_DoorInit(omObjData *obj);
 // Create the three door objects.
 void threeDoorMonty_DoorsCreate(void) {
     s16 i;
-    ThreeDoorMontySlot *slot;
+    ThreeDoorMontySlot *door;
     omObjData *obj;
 
     for (i = 0; i < 3; i++) {
-        slot = &threeDoorMonty_Door[i];
+        door = &threeDoorMonty_Door[i];
         obj = omAddObj(250, 5, 10, -1, threeDoorMonty_DoorInit);
         obj->work[0] = i;
-        slot->obj = obj;
+        door->obj = obj;
     }
 }
 
@@ -1502,48 +1502,48 @@ void threeDoorMonty_PlayersJudge(void) {
 
 // Run a player through the steps of the game.
 void threeDoorMonty_PlayerUpdate(omObjData *obj) {
-    ThreeDoorMontyPlayer *work;
-    ThreeDoorMontyPlayer *w;
+    ThreeDoorMontyPlayer *player;
+    ThreeDoorMontyPlayer *other;
     s16 i;
-    s16 flag;
+    s16 waiting;
 
-    work = (ThreeDoorMontyPlayer *)TDM_WORK(obj->work[0] + 1);
+    player = (ThreeDoorMontyPlayer *)TDM_WORK(obj->work[0] + 1);
     switch (threeDoorMonty_Step) {
         case 1:
             break;
         case 3:
             if (obj->rot.y >= 0.0f && obj->rot.y < 180.0f) {
                 obj->rot.y = threeDoorMonty_AngleAdd(obj->rot.y, 9.0f);
-                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &work->motion);
+                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &player->motion);
             } else {
                 obj->rot.y = 180.0f;
-                threeDoorMonty_MotionShift(obj, 2, 0, 3, 2, &work->motion);
+                threeDoorMonty_MotionShift(obj, 2, 0, 3, 2, &player->motion);
             }
             break;
         case 4:
         case 5:
             if (obj->rot.y > 0.0f && obj->rot.y < 270.0f) {
                 obj->rot.y = threeDoorMonty_AngleAdd(obj->rot.y, -9.0f);
-                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &work->motion);
+                threeDoorMonty_MotionShift(obj, 1, 0, 3, 2, &player->motion);
             } else {
                 obj->rot.y = 0.0f;
-                threeDoorMonty_MotionShift(obj, 3, 0, 20, 2, &work->motion);
+                threeDoorMonty_MotionShift(obj, 3, 0, 20, 2, &player->motion);
             }
-            work->door = -1;
+            player->door = -1;
             break;
         case 6:
             if (threeDoorMonty_ElapsedTime > 32 && threeDoorMonty_ElapsedTime < 4958) {
                 threeDoorMonty_PlayerChoose(obj);
             }
             if (obj->work[0] == 3) {
-                flag = 0;
+                waiting = 0;
                 for (i = 0; i < 4; i++) {
-                    w = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
-                    if (w->playing == 1 && w->door == -1) {
-                        flag = 1;
+                    other = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
+                    if (other->playing == 1 && other->door == -1) {
+                        waiting = 1;
                     }
                 }
-                if (flag == 0) {
+                if (waiting == 0) {
                     threeDoorMonty_AllChosen = 1;
                 }
             }
@@ -1554,15 +1554,15 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                 threeDoorMonty_StepDone = 7;
                 threeDoorMonty_OutPlayers = 0;
                 for (i = 0; i < 4; i++) {
-                    w = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
-                    if (w->outKind == 1 || w->outKind == 2 || w->outKind == 3) {
+                    other = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
+                    if (other->outKind == 1 || other->outKind == 2 || other->outKind == 3) {
                         threeDoorMonty_OutPlayers++;
                     }
                 }
                 if (threeDoorMonty_OutPlayers >= 4) {
                     for (i = 0; i < 4; i++) {
-                        w = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
-                        w->score = 99;
+                        other = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
+                        other->score = 99;
                     }
                 }
             }
@@ -1572,21 +1572,21 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
             if (threeDoorMonty_OutCount >= 3) {
                 break;
             }
-            if (work->playing == 0) {
-                switch (work->outKind) {
+            if (player->playing == 0) {
+                switch (player->outKind) {
                     case 1:
                     case 2:
                         if (threeDoorMonty_RevealState >= 2) {
                             for (i = 0; i < 3; i++) {
                                 Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
-                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &work->motion);
+                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &player->motion);
                             if (threeDoorMonty_VoicePlayed[obj->work[0]] == 0) {
                                 CharFXPlayPlayer(0x286, obj->work[0]);
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
-                            if (work->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                                work->outKind = 10;
+                            if (player->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                                player->outKind = 10;
                             }
                         }
                         break;
@@ -1595,24 +1595,24 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                             for (i = 0; i < 3; i++) {
                                 Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
-                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &work->motion);
+                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &player->motion);
                             if (threeDoorMonty_VoicePlayed[obj->work[0]] == 0) {
                                 CharFXPlayPlayer(0x286, obj->work[0]);
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
-                            if (work->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                                work->outKind = 10;
+                            if (player->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                                player->outKind = 10;
                             }
                         }
                         break;
                     case 10:
-                        threeDoorMonty_MotionShift(obj, 1, 0, 30, 2, &work->motion);
+                        threeDoorMonty_MotionShift(obj, 1, 0, 30, 2, &player->motion);
                         if (obj->trans.z < 500.0f) {
                             obj->trans.z += 10.0f;
                             obj->trans.y -= 3.0f;
                         } else {
                             obj->trans.z = 500.0f;
-                            work->outKind = 50;
+                            player->outKind = 50;
                         }
                         break;
                     case 50:
@@ -1620,40 +1620,40 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                 }
             }
             if (threeDoorMonty_Step == 9 && obj->work[0] == 3) {
-                flag = 0;
+                waiting = 0;
                 for (i = 0; i < 4; i++) {
-                    w = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
-                    if (w->playing == 0 && w->outKind != 50) {
-                        flag = 1;
+                    other = (ThreeDoorMontyPlayer *)TDM_WORK(i + 1);
+                    if (other->playing == 0 && other->outKind != 50) {
+                        waiting = 1;
                     }
                 }
-                if (flag == 0) {
+                if (waiting == 0) {
                     threeDoorMonty_StepDone = 9;
                 }
             }
             break;
         case 12:
-            if (work->playing != 0) {
+            if (player->playing != 0) {
                 if (threeDoorMonty_RevealState >= 2) {
                     for (i = 0; i < 3; i++) {
                         Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                     }
-                    threeDoorMonty_MotionShift(obj, 5, 0, 30, 0, &work->motion);
+                    threeDoorMonty_MotionShift(obj, 5, 0, 30, 0, &player->motion);
                     if (threeDoorMonty_VoicePlayed[obj->work[0]] == 0) {
                         CharVoicePlay((threeDoorMonty_VoiceDir[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                         threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                     }
                 }
             }
-            if (work->playing == 0) {
-                switch (work->outKind) {
+            if (player->playing == 0) {
+                switch (player->outKind) {
                     case 1:
                     case 2:
                         if (threeDoorMonty_RevealState >= 2) {
                             for (i = 0; i < 3; i++) {
                                 Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
-                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &work->motion);
+                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &player->motion);
                             if (threeDoorMonty_OutCount >= 4 && threeDoorMonty_VoicePlayed[obj->work[0]] == 0) {
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
@@ -1665,14 +1665,14 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                             for (i = 0; i < 3; i++) {
                                 Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
-                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &work->motion);
+                            threeDoorMonty_MotionSet(obj, 6, 2, 0, &player->motion);
                             if (threeDoorMonty_OutCount >= 4 && threeDoorMonty_VoicePlayed[obj->work[0]] == 0) {
                                 CharVoicePlay((threeDoorMonty_VoiceDir[GwPlayer[obj->work[0]].chr] << 16) | 0x36);
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
                         check:
-                            if (work->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                                work->outKind = 10;
+                            if (player->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                                player->outKind = 10;
                             }
                         }
                         break;
@@ -1771,11 +1771,11 @@ void threeDoorMonty_PlayerInit(omObjData *);
 void threeDoorMonty_PlayersCreate(void) {
     s16 order[4];
     omObjData *obj;
-    ThreeDoorMontyPlayer *slot;
+    ThreeDoorMontyPlayer *entry;
     s32 player;
     s16 i;
     s16 j;
-    s16 k;
+    s16 spot;
 
     for (i = 0; i < 4; i++) {
         order[i] = i;
@@ -1798,14 +1798,14 @@ void threeDoorMonty_PlayersCreate(void) {
                 player = 0;
                 break;
         }
-        slot = &threeDoorMonty_Player[i];
+        entry = &threeDoorMonty_Player[i];
         obj = omAddObj(100, 10, 60, -1, threeDoorMonty_PlayerInit);
         obj->work[0] = (u16)player;
         obj->work[3] = GwPlayer[(u16)player].pad;
-        slot->obj = obj;
-        k = rand8() % (4 - i);
-        obj->work[1] = order[k];
-        order[k] = -1;
+        entry->obj = obj;
+        spot = rand8() % (4 - i);
+        obj->work[1] = order[spot];
+        order[spot] = -1;
         for (j = 1; j < 4 - i; j++) {
             if (order[j - 1] == -1) {
                 order[j - 1] = order[j];
@@ -1935,34 +1935,34 @@ void threeDoorMonty_TimeDigitUpdate(omObjData *);
 void threeDoorMonty_TimeDigitInit(omObjData *obj) {
     s32 slot = obj->work[0] * 4;
     s32 column = obj->work[1] + 13;
-    ThreeDoorMontySlot *mark;
+    ThreeDoorMontySlot *digit;
     ThreeDoorMontyMarkPos *pos;
     ThreeDoorMontyMarkRow *row;
-    s32 kind;
+    s32 spot;
     ThreeDoorMontyPlayer *players[4];
     omObjData *objs[4];
     u8 i;
 
     slot += column;
-    mark = &threeDoorMonty_SlotTbl[slot];
+    digit = &threeDoorMonty_SlotTbl[slot];
     for (i = 0; i < 4; i++) {
         players[i] = &threeDoorMonty_Player[i];
         objs[i] = players[i]->obj;
     }
-    mark->spriteFile = espFileLoad(0x31);
-    mark->sprite = InitEspriteSlot(mark->spriteFile, 0, 0);
+    digit->spriteFile = espFileLoad(0x31);
+    digit->sprite = InitEspriteSlot(digit->spriteFile, 0, 0);
     if (obj->work[1] == 1) {
-        mark->digit = 11;
-        espImageSet(mark->sprite, mark->digit);
+        digit->digit = 11;
+        espImageSet(digit->sprite, digit->digit);
     } else {
-        mark->digit = (u8)rand8() % 10;
-        espImageSet(mark->sprite, mark->digit);
+        digit->digit = (u8)rand8() % 10;
+        espImageSet(digit->sprite, digit->digit);
     }
-    kind = (s16)objs[obj->work[0]]->work[1];
+    spot = (s16)objs[obj->work[0]]->work[1];
     row = threeDoorMonty_DigitPos;
-    pos = row[kind].pos;
-    espPosSet(mark->sprite, pos[obj->work[1]].y, 0x8C);
-    espDispOff(mark->sprite);
+    pos = row[spot].pos;
+    espPosSet(digit->sprite, pos[obj->work[1]].y, 0x8C);
+    espDispOff(digit->sprite);
     obj->func = threeDoorMonty_TimeDigitUpdate;
 }
 

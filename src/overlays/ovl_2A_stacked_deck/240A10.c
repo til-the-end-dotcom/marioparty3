@@ -29,7 +29,7 @@ typedef struct StackedDeckInitWork {
 typedef struct StackedDeckPlayerData {
     /* 0x00 */ char unk00[0x3C];
     /* 0x3C */ f32 facing;
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ s32 speed;
     /* 0x44 */ char unk44[0xC];
     /* 0x50 */ u16 unk50;
     /* 0x52 */ char unk52[0x9A];
@@ -506,16 +506,16 @@ void stackedDeck_CalcStepToward(f32, f32, f32, f32, f32 *, f32 *, f32);
 // Computer picker: walk to a random card that is still in play and ground pound it.
 void stackedDeck_UpdateComStick(omObjData *obj) {
     StackedDeckPlayer *cpu = &stackedDeck_players[obj->work[0]];
-    StackedDeckCard *slots;
-    omObjData *card;
+    StackedDeckCard *cards;
+    omObjData *cardObj;
     f32 stickX;
     f32 stickY;
 
     if (cpu->hasTarget == 0) {
         cpu->target = (u8)(rand8() % 12);
-        slots = stackedDeck_cards;
+        cards = stackedDeck_cards;
         while (TRUE) {
-            if (slots[cpu->target].inPlay == 1) {
+            if (cards[cpu->target].inPlay == 1) {
                 cpu->hasTarget = 1;
                 return;
             }
@@ -524,12 +524,12 @@ void stackedDeck_UpdateComStick(omObjData *obj) {
             }
         }
     }
-    card = stackedDeck_cards[cpu->target].obj;
-    stackedDeck_CalcStepToward(card->trans.x, card->trans.z, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
+    cardObj = stackedDeck_cards[cpu->target].obj;
+    stackedDeck_CalcStepToward(cardObj->trans.x, cardObj->trans.z, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
     D_800CBB6E_main[obj->work[3]] = stickX;
     D_800D20A1_main[obj->work[3]] = -stickY;
-    if (card->trans.x - 45.0f <= obj->trans.x && obj->trans.x <= card->trans.x + 45.0f) {
-        if (card->trans.z - 67.5f <= obj->trans.z && obj->trans.z <= card->trans.z + 67.5f) {
+    if (cardObj->trans.x - 45.0f <= obj->trans.x && obj->trans.x <= cardObj->trans.x + 45.0f) {
+        if (cardObj->trans.z - 67.5f <= obj->trans.z && obj->trans.z <= cardObj->trans.z + 67.5f) {
             D_800D5558_main[obj->work[3]] |= 0x8000;
             D_800D5558_main[obj->work[3]] |= 0x2000;
         }
@@ -547,24 +547,24 @@ extern u8 stackedDeck_pickerAirborne;
 
 // Flip the card the picker ground pounds, and keep the picker on the table.
 void stackedDeck_CheckCardPound(omObjData *obj) {
-    StackedDeckPlayer *cpu = &stackedDeck_players[obj->work[0]];
+    StackedDeckPlayer *picker = &stackedDeck_players[obj->work[0]];
     StackedDeckPlayerDataView *data = obj->data;
-    StackedDeckCard *slot;
-    omObjData *card;
+    StackedDeckCard *card;
+    omObjData *cardObj;
     s16 i;
 
-    if (cpu->pounded == 0 && data->unk5C == 0x200 && data->unk50 == 0x80) {
-        cpu->pounded = 1;
+    if (picker->pounded == 0 && data->unk5C == 0x200 && data->unk50 == 0x80) {
+        picker->pounded = 1;
         for (i = 0; i < 12; i++) {
-            slot = &stackedDeck_cards[i];
-            card = slot->obj;
-            if (card->trans.x - 90.0f < obj->trans.x && obj->trans.x < card->trans.x + 90.0f) {
-                if (card->trans.z - 135.0f < obj->trans.z && obj->trans.z < card->trans.z + 135.0f) {
-                    if (*(s32 *)&slot->flipped == 1) { // flipped and inPlay are tested as one word
-                        cpu->target = 0;
-                        cpu->hasTarget = 0;
-                        slot->flipped = 1;
-                        stackedDeck_flippedType = card->work[1];
+            card = &stackedDeck_cards[i];
+            cardObj = card->obj;
+            if (cardObj->trans.x - 90.0f < obj->trans.x && obj->trans.x < cardObj->trans.x + 90.0f) {
+                if (cardObj->trans.z - 135.0f < obj->trans.z && obj->trans.z < cardObj->trans.z + 135.0f) {
+                    if (*(s32 *)&card->flipped == 1) { // flipped and inPlay are tested as one word
+                        picker->target = 0;
+                        picker->hasTarget = 0;
+                        card->flipped = 1;
+                        stackedDeck_flippedType = cardObj->work[1];
                         stackedDeck_finishedPhase = 6;
                     }
                 }
@@ -572,7 +572,7 @@ void stackedDeck_CheckCardPound(omObjData *obj) {
         }
     }
     if (data->unk5C != 0x200 && data->unk50 != 0x80 && obj->trans.y <= 1.0f) {
-        cpu->pounded = 0;
+        picker->pounded = 0;
         stackedDeck_pickerAirborne = 0;
     }
     if (obj->trans.y > 1.0f) {
@@ -593,24 +593,24 @@ const char stackedDeck_cardFaceMaterial[] = "card_k_DEF";
 
 // Move and animate one player according to the game phase.
 void stackedDeck_UpdatePlayer(omObjData *obj) {
-    f32 sx;
-    f32 sz;
-    StackedDeckPlayer *s;
-    StackedDeckPlayer *t;
+    f32 stickX;
+    f32 stickY;
+    StackedDeckPlayer *slot;
+    StackedDeckPlayer *other;
     StackedDeckCard *card;
-    StackedDeckCharacter *w;
-    StackedDeckPlayerData *p;
-    omObjData *o;
-    omObjData *q;
-    omObjData *o2;
+    StackedDeckCharacter *character;
+    StackedDeckPlayerData *data;
+    omObjData *cardObj;
+    omObjData *characterObj;
+    omObjData *otherObj;
     s16 i;
     s16 j;
-    s16 k;
+    s16 otherStep;
     f32 tx;
-    s16 flag;
+    s16 waiting;
 
-    s = &stackedDeck_players[obj->work[0]];
-    p = obj->data;
+    slot = &stackedDeck_players[obj->work[0]];
+    data = obj->data;
     if (stackedDeck_phase != 6) {
         stackedDeck_ClearPadInput(obj->work[0]);
     }
@@ -619,7 +619,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
         case 2:
         case 3:
             obj->rot.y = 0.0f;
-            p->facing = 180.0f;
+            data->facing = 180.0f;
             break;
         case 4:
             if (obj->work[1] == 0) {
@@ -636,7 +636,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                     D_800CBB6E_main[obj->work[3]] = -60;
                 } else {
                     obj->trans.x = (obj->work[1] - 1) * 140.0f;
-                    p->facing = 180.0f;
+                    data->facing = 180.0f;
                 }
             }
             break;
@@ -647,7 +647,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         D_800CBB6E_main[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 1) * 140.0f;
-                        p->facing = 180.0f;
+                        data->facing = 180.0f;
                     }
                 }
             }
@@ -667,7 +667,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                     D_800CBB6E_main[obj->work[3]] = -60;
                 } else {
                     obj->trans.x = (obj->work[1] - 1) * 140.0f;
-                    p->facing = 180.0f;
+                    data->facing = 180.0f;
                 }
             }
             break;
@@ -688,7 +688,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         D_800CBB6E_main[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 1) * 140.0f;
-                        p->facing = 180.0f;
+                        data->facing = 180.0f;
                     }
                 }
                 stackedDeck_pickerWaitFrames = 0;
@@ -698,12 +698,12 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
             if (obj->work[1] == 0) {
                 for (i = 0; i < 12; i++) {
                     card = &stackedDeck_cards[i];
-                    o = card->obj;
+                    cardObj = card->obj;
                     if (card->flipped == 1) {
                         break;
                     }
                 }
-                if (p->unk50 == 0x80 || (o->trans.x - 90.0f < obj->trans.x && obj->trans.x < o->trans.x + 90.0f && o->trans.z - 135.0f < obj->trans.z && obj->trans.z < o->trans.z + 135.0f && card->flipped == 1 && stackedDeck_pickerJumped == 0)) {
+                if (data->unk50 == 0x80 || (cardObj->trans.x - 90.0f < obj->trans.x && obj->trans.x < cardObj->trans.x + 90.0f && cardObj->trans.z - 135.0f < obj->trans.z && obj->trans.z < cardObj->trans.z + 135.0f && card->flipped == 1 && stackedDeck_pickerJumped == 0)) {
                     MgPlayerMotionSet(obj, 0);
                     D_800D5558_main[obj->work[3]] |= 0x8000;
                     stackedDeck_pickerJumped = 1;
@@ -713,12 +713,12 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 if (stackedDeck_pickerWaitFrames == 3) {
                     stackedDeck_pickerWaitFrames = 4;
                     HuAudFXPlayPlayerChecked(0x445, obj->work[0]);
-                    p->facing = 0.0f;
+                    data->facing = 0.0f;
                 } else {
                     if (stackedDeck_pickerWaitFrames < 3) {
                         stackedDeck_pickerWaitFrames++;
                     }
-                    p->facing = 0.0f;
+                    data->facing = 0.0f;
                 }
                 if (obj->trans.x >= -175.0f && obj->trans.x <= 175.0f) {
                     if (obj->trans.x < -20.0f) {
@@ -746,44 +746,44 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                     D_800CBB6E_main[obj->work[3]] = -60;
                 } else {
                     obj->trans.x = (obj->work[1] - 1) * 140.0f;
-                    p->facing = 180.0f;
+                    data->facing = 180.0f;
                 }
             }
             stackedDeck_launchSfxPlayed = 0;
             break;
         case 8:
             if (obj->work[1] == 0) {
-                w = &stackedDeck_characters[0];
-                switch (s->step) {
+                character = &stackedDeck_characters[0];
+                switch (slot->step) {
                     case 0:
-                        if (w->charState == 2 && s->motion != 39) {
+                        if (character->charState == 2 && slot->motion != 39) {
                             MgPlayerMotionSet(obj, 39);
-                            s->motion = 39;
+                            slot->motion = 39;
                         }
-                        if (s->motion == 39) {
+                        if (slot->motion == 39) {
                             if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                                s->step = 1;
-                                s->motion = 0;
+                                slot->step = 1;
+                                slot->motion = 0;
                             }
                         }
                         break;
                     case 1:
                         if (stackedDeck_lastInLine >= 2) {
-                            stackedDeck_CalcStepToward((stackedDeck_lastInLine - 1) * 140.0f, 800.0f, obj->trans.x, obj->trans.z, &sx, &sz, 60.0f);
-                            D_800CBB6E_main[obj->work[3]] = sx;
-                            D_800D20A1_main[obj->work[3]] = -sz;
+                            stackedDeck_CalcStepToward((stackedDeck_lastInLine - 1) * 140.0f, 800.0f, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
+                            D_800CBB6E_main[obj->work[3]] = stickX;
+                            D_800D20A1_main[obj->work[3]] = -stickY;
                             if ((stackedDeck_lastInLine - 1) * 140.0f - 10.0f < obj->trans.x && obj->trans.x < (stackedDeck_lastInLine - 1) * 140.0f + 10.0f) {
-                                s->step = 2;
-                                p->unk40 = 0;
+                                slot->step = 2;
+                                data->speed = 0;
                                 obj->trans.x = (stackedDeck_lastInLine - 1) * 140.0f;
                             }
                         } else {
-                            stackedDeck_CalcStepToward(stackedDeck_lastInLine * 140.0f, 800.0f, obj->trans.x, obj->trans.z, &sx, &sz, 60.0f);
-                            D_800CBB6E_main[obj->work[3]] = sx;
-                            D_800D20A1_main[obj->work[3]] = -sz;
+                            stackedDeck_CalcStepToward(stackedDeck_lastInLine * 140.0f, 800.0f, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
+                            D_800CBB6E_main[obj->work[3]] = stickX;
+                            D_800D20A1_main[obj->work[3]] = -stickY;
                             if (stackedDeck_lastInLine * 140.0f - 10.0f < obj->trans.x && obj->trans.x < stackedDeck_lastInLine * 140.0f + 10.0f) {
-                                s->step = 2;
-                                p->unk40 = 0;
+                                slot->step = 2;
+                                data->speed = 0;
                                 obj->trans.x = stackedDeck_lastInLine * 140.0f;
                             }
                         }
@@ -796,28 +796,28 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             if ((stackedDeck_lastInLine - 1) * 140.0f < obj->trans.x) {
                                 D_800CBB6E_main[obj->work[3]] = -60;
                             } else {
-                                p->unk40 = 0;
+                                data->speed = 0;
                                 obj->trans.x = (stackedDeck_lastInLine - 1) * 140.0f;
-                                if (p->facing <= 200.0f && p->facing >= 160.0f) {
-                                    if (s->motion != 0) {
+                                if (data->facing <= 200.0f && data->facing >= 160.0f) {
+                                    if (slot->motion != 0) {
                                         MgPlayerMotionSet(obj, 2);
                                         obj->motion[0] = obj->motion[43];
                                         MgPlayerMotionSet(obj, 0);
-                                        s->motion = 0;
+                                        slot->motion = 0;
                                     }
-                                    p->facing = 180.0f;
-                                    if (w->charState == 5) {
-                                        s->step = 0;
+                                    data->facing = 180.0f;
+                                    if (character->charState == 5) {
+                                        slot->step = 0;
                                         stackedDeck_finishedPhase = 8;
-                                        w->charState = 0;
+                                        character->charState = 0;
                                     }
                                 } else {
-                                    p->facing = stackedDeck_AddAngle(p->facing, -15.0f);
-                                    if (s->motion != 2) {
+                                    data->facing = stackedDeck_AddAngle(data->facing, -15.0f);
+                                    if (slot->motion != 2) {
                                         MgPlayerMotionSet(obj, 2);
                                         obj->motion[43] = obj->motion[0];
                                         obj->motion[0] = obj->motion[2];
-                                        s->motion = 2;
+                                        slot->motion = 2;
                                     }
                                 }
                             }
@@ -826,13 +826,13 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
                 for (i = 0; i < 4; i++) {
-                    t = &stackedDeck_players[i];
-                    o2 = t->obj;
-                    if (o2->work[1] == 0) {
+                    other = &stackedDeck_players[i];
+                    otherObj = other->obj;
+                    if (otherObj->work[1] == 0) {
                         break;
                     }
                 }
-                if (o2->trans.x > 60.0f) {
+                if (otherObj->trans.x > 60.0f) {
                     if (obj->work[1] == 1) {
                         if (obj->trans.z > 800.0f) {
                             D_800D20A1_main[obj->work[3]] = 60;
@@ -841,36 +841,36 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         D_800CBB6E_main[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 2) * 140.0f;
-                        p->facing = 180.0f;
+                        data->facing = 180.0f;
                     }
                 }
             }
             if (obj->work[0] == 3 && stackedDeck_finishedPhase == 8) {
                 for (i = 0; i < 4; i++) {
-                    t = &stackedDeck_players[i];
-                    o2 = t->obj;
-                    if (o2->work[1] == 0) {
-                        o2->work[1] = stackedDeck_lastInLine;
-                    } else if (stackedDeck_lastInLine >= o2->work[1]) {
-                        o2->work[1]--;
+                    other = &stackedDeck_players[i];
+                    otherObj = other->obj;
+                    if (otherObj->work[1] == 0) {
+                        otherObj->work[1] = stackedDeck_lastInLine;
+                    } else if (stackedDeck_lastInLine >= otherObj->work[1]) {
+                        otherObj->work[1]--;
                     }
                 }
             }
             break;
         case 9:
-            w = &stackedDeck_characters[1];
+            character = &stackedDeck_characters[1];
             if (obj->work[1] == 0) {
-                switch (s->step) {
+                switch (slot->step) {
                     case 0:
-                        p->facing = 0.0f;
-                        if (w->charState == 2 && s->motion != 40) {
+                        data->facing = 0.0f;
+                        if (character->charState == 2 && slot->motion != 40) {
                             MgPlayerMotionSet(obj, 40);
-                            s->motion = 40;
+                            slot->motion = 40;
                         }
-                        if (s->motion == 40) {
+                        if (slot->motion == 40) {
                             if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                                s->step = 1;
-                                s->motion = 0;
+                                slot->step = 1;
+                                slot->motion = 0;
                                 obj->motion[43] = obj->motion[2];
                                 obj->motion[2] = obj->motion[42];
                                 CharFXPlayPlayer(0x286, obj->work[0]);
@@ -879,34 +879,34 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         break;
                     case 1:
                         if (obj->trans.z < 800.0f) {
-                            stackedDeck_CalcStepToward(150.0f, 800.0f, obj->trans.x, obj->trans.z, &sx, &sz, 60.0f);
+                            stackedDeck_CalcStepToward(150.0f, 800.0f, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
                         } else {
-                            stackedDeck_CalcStepToward(150.0f, 1600.0f, obj->trans.x, obj->trans.z, &sx, &sz, 60.0f);
+                            stackedDeck_CalcStepToward(150.0f, 1600.0f, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
                         }
-                        D_800CBB6E_main[obj->work[3]] = sx;
-                        D_800D20A1_main[obj->work[3]] = -sz;
+                        D_800CBB6E_main[obj->work[3]] = stickX;
+                        D_800D20A1_main[obj->work[3]] = -stickY;
                         if (obj->trans.z > 1500.0f) {
                             obj->trans.z = 3000.0f;
                             obj->motion[2] = obj->motion[43];
-                            s->step = 2;
+                            slot->step = 2;
                         }
                         break;
                     case 2:
-                        s->step = 3;
+                        slot->step = 3;
                         break;
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
-                switch (s->step) {
+                switch (slot->step) {
                     case 0:
-                        if (w->charState == 2 && s->motion != 40) {
-                            p->facing = 180.0f;
+                        if (character->charState == 2 && slot->motion != 40) {
+                            data->facing = 180.0f;
                             MgPlayerMotionSet(obj, 40);
-                            s->motion = 40;
+                            slot->motion = 40;
                         }
-                        if (s->motion == 40) {
+                        if (slot->motion == 40) {
                             if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                                s->step = 1;
-                                s->motion = 0;
+                                slot->step = 1;
+                                slot->motion = 0;
                                 obj->motion[43] = obj->motion[2];
                                 obj->motion[2] = obj->motion[42];
                             }
@@ -914,68 +914,68 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         break;
                     case 1:
                         for (i = 0; i < 4; i++) {
-                            t = &stackedDeck_players[i];
-                            o2 = t->obj;
-                            if (o2->work[1] == 0) {
+                            other = &stackedDeck_players[i];
+                            otherObj = other->obj;
+                            if (otherObj->work[1] == 0) {
                                 break;
                             }
                         }
-                        k = t->step;
-                        if (k == 1 && o2->trans.z > 800.0f && o2->trans.x > -150.0f && o2->trans.x < 450.0f) {
+                        otherStep = other->step;
+                        if (otherStep == 1 && otherObj->trans.z > 800.0f && otherObj->trans.x > -150.0f && otherObj->trans.x < 450.0f) {
                             j = (u8)(rand8() % 100);
                             switch (obj->work[1]) {
                                 case 1:
-                                    s->panicStickX = -60.0f;
-                                    s->panicStickY = -j;
+                                    slot->panicStickX = -60.0f;
+                                    slot->panicStickY = -j;
                                     break;
                                 case 2:
-                                    s->panicStickX = !(rand8() & 1) ? j : -j;
-                                    s->panicStickY = -60.0f;
+                                    slot->panicStickX = !(rand8() & 1) ? j : -j;
+                                    slot->panicStickY = -60.0f;
                                     break;
                                 case 3:
-                                    s->panicStickX = 60.0f;
-                                    s->panicStickY = -j;
+                                    slot->panicStickX = 60.0f;
+                                    slot->panicStickY = -j;
                                     break;
                             }
-                            s->step = 2;
+                            slot->step = 2;
                             CharFXPlayPlayer(0x286, obj->work[0]);
                         }
                         break;
                     case 2:
-                        D_800CBB6E_main[obj->work[3]] = s->panicStickX;
-                        D_800D20A1_main[obj->work[3]] = s->panicStickY;
+                        D_800CBB6E_main[obj->work[3]] = slot->panicStickX;
+                        D_800D20A1_main[obj->work[3]] = slot->panicStickY;
                         if (obj->trans.z > 1500.0f || obj->trans.x < -1000.0f || obj->trans.x > 1000.0f) {
                             obj->trans.z = 3000.0f;
                             obj->motion[2] = obj->motion[43];
-                            s->step = 3;
+                            slot->step = 3;
                         }
                         break;
                 }
             }
-            flag = 0;
+            waiting = 0;
             if (obj->work[0] == 3) {
                 for (i = 0; i < 4; i++) {
-                    t = &stackedDeck_players[i];
-                    o2 = t->obj;
-                    if (t->step != 3) {
-                        if (stackedDeck_lastInLine >= o2->work[1]) {
-                            flag = 1;
+                    other = &stackedDeck_players[i];
+                    otherObj = other->obj;
+                    if (other->step != 3) {
+                        if (stackedDeck_lastInLine >= otherObj->work[1]) {
+                            waiting = 1;
                         }
                     }
                 }
-                if (flag == 0 && w->charState == 5) {
+                if (waiting == 0 && character->charState == 5) {
                     for (i = 0; i < 4; i++) {
-                        t = &stackedDeck_players[i];
-                        t->step = 0;
+                        other = &stackedDeck_players[i];
+                        other->step = 0;
                     }
                     stackedDeck_finishedPhase = 9;
-                    w->charState = 0;
+                    character->charState = 0;
                 }
             }
             break;
         case 10:
             if (stackedDeck_lastInLine >= obj->work[1]) {
-                switch (s->step) {
+                switch (slot->step) {
                     case 0:
                         j = rand8() % (stackedDeck_lastInLine + 1);
                         while (TRUE) {
@@ -983,8 +983,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                                 obj->work[1] = j;
                                 obj->trans.x = j * 140.0f;
                                 obj->trans.z = 1500.0f;
-                                s->step = 1;
-                                p->unk40 = 0;
+                                slot->step = 1;
+                                data->speed = 0;
                                 stackedDeck_lineSpotTaken[j] = 1;
                                 break;
                             }
@@ -998,30 +998,30 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         if (obj->trans.z > 1100.0f) {
                             D_800D20A1_main[obj->work[3]] = 60;
                         } else {
-                            p->unk40 = 0;
+                            data->speed = 0;
                             obj->trans.z = 1100.0f;
-                            s->step = 2;
+                            slot->step = 2;
                         }
                         break;
                     case 2:
                         break;
                 }
             }
-            flag = 0;
+            waiting = 0;
             if (obj->work[0] == 3) {
                 for (i = 0; i < 4; i++) {
-                    t = &stackedDeck_players[i];
-                    o2 = t->obj;
-                    if (t->step != 2) {
-                        if (stackedDeck_lastInLine >= o2->work[1]) {
-                            flag = 1;
+                    other = &stackedDeck_players[i];
+                    otherObj = other->obj;
+                    if (other->step != 2) {
+                        if (stackedDeck_lastInLine >= otherObj->work[1]) {
+                            waiting = 1;
                         }
                     }
                 }
-                if (flag == 0) {
+                if (waiting == 0) {
                     for (i = 0; i < 4; i++) {
-                        t = &stackedDeck_players[i];
-                        t->step = 0;
+                        other = &stackedDeck_players[i];
+                        other->step = 0;
                         stackedDeck_lineSpotTaken[i] = 0;
                     }
                     stackedDeck_finishedPhase = 10;
@@ -1030,29 +1030,29 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
             break;
         case 11:
             if (obj->work[1] == 0) {
-                w = &stackedDeck_characters[2];
-                q = w->obj;
-                switch (s->step) {
+                character = &stackedDeck_characters[2];
+                characterObj = character->obj;
+                switch (slot->step) {
                     case 0:
-                        p->unk40 = 0;
-                        p->facing = 0.0f;
-                        if (w->charState == 2 && s->motion != 41) {
+                        data->speed = 0;
+                        data->facing = 0.0f;
+                        if (character->charState == 2 && slot->motion != 41) {
                             MgPlayerMotionSet(obj, 41);
-                            s->motion = 41;
-                            s->place = stackedDeck_lastInLine;
+                            slot->motion = 41;
+                            slot->place = stackedDeck_lastInLine;
                         }
-                        if (q->trans.x > obj->trans.x) {
-                            s->flyDir = 1;
+                        if (characterObj->trans.x > obj->trans.x) {
+                            slot->flyDir = 1;
                         } else {
-                            s->flyDir = 2;
+                            slot->flyDir = 2;
                         }
-                        if (w->charState >= 5) {
-                            s->step = 1;
+                        if (character->charState >= 5) {
+                            slot->step = 1;
                             MgPlayerMotionSet(obj, 18);
-                            s->motion = 18;
+                            slot->motion = 18;
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
-                            s->launchSpeed = 50.0f;
+                            slot->launchSpeed = 50.0f;
                             stackedDeck_hitEffectState = 1;
                         }
                         break;
@@ -1062,8 +1062,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             CharFXPlayPlayer(0x286, obj->work[0]);
                             HuAudFXPlay(0x44A);
                         }
-                        obj->trans.y = s->launchHeight = stackedDeck_ApplyVelocity(s->launchHeight, &s->launchSpeed, 0.05f);
-                        if (s->flyDir == 1) {
+                        obj->trans.y = slot->launchHeight = stackedDeck_ApplyVelocity(slot->launchHeight, &slot->launchSpeed, 0.05f);
+                        if (slot->flyDir == 1) {
                             obj->trans.x -= 20.0f;
                         } else {
                             obj->trans.x += 20.0f;
@@ -1073,28 +1073,28 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         obj->rot.x = stackedDeck_AddAngle(obj->rot.x, 66.0f);
                         if (obj->trans.y > 3000.0f) {
                             obj->trans.x = 3000.0f;
-                            s->step = 2;
+                            slot->step = 2;
                             obj->trans.y = 0.0f;
                         }
                         break;
                     case 2:
-                        if (w->charState == 7) {
-                            s->step = 0;
+                        if (character->charState == 7) {
+                            slot->step = 0;
                             stackedDeck_finishedPhase = 11;
-                            w->charState = 0;
-                            s->motion = 0;
+                            character->charState = 0;
+                            slot->motion = 0;
                         }
                         break;
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
                 for (i = 0; i < 4; i++) {
-                    t = &stackedDeck_players[i];
-                    o2 = t->obj;
-                    if (o2->work[1] == 0) {
+                    other = &stackedDeck_players[i];
+                    otherObj = other->obj;
+                    if (otherObj->work[1] == 0) {
                         break;
                     }
                 }
-                if (t->step > 0) {
+                if (other->step > 0) {
                     if (obj->work[1] == 1) {
                         if (obj->trans.z > 800.0f) {
                             D_800D20A1_main[obj->work[3]] = 60;
@@ -1103,18 +1103,18 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         D_800CBB6E_main[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 2) * 140.0f;
-                        p->facing = 180.0f;
+                        data->facing = 180.0f;
                     }
                 }
             }
             if (obj->work[0] == 3 && stackedDeck_finishedPhase == 11) {
                 for (i = 0; i < 4; i++) {
-                    t = &stackedDeck_players[i];
-                    o2 = t->obj;
-                    if (o2->work[1] == 0) {
-                        o2->work[1] = 99;
-                    } else if (stackedDeck_lastInLine >= o2->work[1]) {
-                        o2->work[1]--;
+                    other = &stackedDeck_players[i];
+                    otherObj = other->obj;
+                    if (otherObj->work[1] == 0) {
+                        otherObj->work[1] = 99;
+                    } else if (stackedDeck_lastInLine >= otherObj->work[1]) {
+                        otherObj->work[1]--;
                     }
                 }
                 stackedDeck_lastInLine--;
@@ -1123,29 +1123,29 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
         case 14:
         case 15:
             if (obj->work[1] == 0) {
-                w = &stackedDeck_characters[2];
-                q = w->obj;
-                switch (s->step) {
+                character = &stackedDeck_characters[2];
+                characterObj = character->obj;
+                switch (slot->step) {
                     case 0:
-                        p->unk40 = 0;
-                        p->facing = 0.0f;
-                        if (w->charState == 2 && s->motion != 41) {
+                        data->speed = 0;
+                        data->facing = 0.0f;
+                        if (character->charState == 2 && slot->motion != 41) {
                             MgPlayerMotionSet(obj, 41);
-                            s->motion = 41;
-                            s->place = stackedDeck_lastInLine;
+                            slot->motion = 41;
+                            slot->place = stackedDeck_lastInLine;
                         }
-                        if (q->trans.x > obj->trans.x) {
-                            s->flyDir = 1;
+                        if (characterObj->trans.x > obj->trans.x) {
+                            slot->flyDir = 1;
                         } else {
-                            s->flyDir = 2;
+                            slot->flyDir = 2;
                         }
-                        if (w->charState >= 5) {
-                            s->step = 1;
+                        if (character->charState >= 5) {
+                            slot->step = 1;
                             MgPlayerMotionSet(obj, 18);
-                            s->motion = 18;
+                            slot->motion = 18;
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
-                            s->launchSpeed = 50.0f;
+                            slot->launchSpeed = 50.0f;
                             stackedDeck_hitEffectState = 1;
                             stackedDeck_lastHitStarted = 1;
                         }
@@ -1156,8 +1156,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             CharFXPlayPlayer(0x286, obj->work[0]);
                             HuAudFXPlay(0x44A);
                         }
-                        obj->trans.y = s->launchHeight = stackedDeck_ApplyVelocity(s->launchHeight, &s->launchSpeed, 0.05f);
-                        if (s->flyDir == 1) {
+                        obj->trans.y = slot->launchHeight = stackedDeck_ApplyVelocity(slot->launchHeight, &slot->launchSpeed, 0.05f);
+                        if (slot->flyDir == 1) {
                             obj->trans.x -= 20.0f;
                         } else {
                             obj->trans.x += 20.0f;
@@ -1167,7 +1167,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         obj->rot.x = stackedDeck_AddAngle(obj->rot.x, 66.0f);
                         if (obj->trans.y > 3000.0f) {
                             obj->trans.x = 3000.0f;
-                            s->step = 2;
+                            slot->step = 2;
                         }
                         break;
                     case 2:
@@ -1175,19 +1175,19 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
                 if (stackedDeck_phase == 15) {
-                    if (p->facing <= 20.0f || p->facing >= 340.0f) {
-                        p->facing = 0.0f;
+                    if (data->facing <= 20.0f || data->facing >= 340.0f) {
+                        data->facing = 0.0f;
                         MgPlayerMotionSet(obj, 2);
                         obj->motion[0] = obj->motion[43];
                         MgPlayerMotionSet(obj, 0);
-                        s->motion = 0;
+                        slot->motion = 0;
                     } else {
-                        p->facing = stackedDeck_AddAngle(p->facing, 15.0f);
-                        if (s->motion != 2) {
+                        data->facing = stackedDeck_AddAngle(data->facing, 15.0f);
+                        if (slot->motion != 2) {
                             MgPlayerMotionSet(obj, 2);
                             obj->motion[43] = obj->motion[0];
                             obj->motion[0] = obj->motion[2];
-                            s->motion = 2;
+                            slot->motion = 2;
                         }
                     }
                 }
@@ -1196,29 +1196,29 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
         case 16:
         case 17:
             if (obj->work[1] == 0) {
-                w = &stackedDeck_characters[2];
-                q = w->obj;
-                switch (s->step) {
+                character = &stackedDeck_characters[2];
+                characterObj = character->obj;
+                switch (slot->step) {
                     case 0:
-                        p->unk40 = 0;
-                        p->facing = 0.0f;
-                        if (w->charState == 2 && s->motion != 41) {
+                        data->speed = 0;
+                        data->facing = 0.0f;
+                        if (character->charState == 2 && slot->motion != 41) {
                             MgPlayerMotionSet(obj, 41);
-                            s->motion = 41;
-                            s->place = stackedDeck_lastInLine;
+                            slot->motion = 41;
+                            slot->place = stackedDeck_lastInLine;
                         }
-                        if (q->trans.x > obj->trans.x) {
-                            s->flyDir = 1;
+                        if (characterObj->trans.x > obj->trans.x) {
+                            slot->flyDir = 1;
                         } else {
-                            s->flyDir = 2;
+                            slot->flyDir = 2;
                         }
-                        if (w->charState >= 5) {
-                            s->step = 1;
+                        if (character->charState >= 5) {
+                            slot->step = 1;
                             MgPlayerMotionSet(obj, 18);
-                            s->motion = 18;
+                            slot->motion = 18;
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
-                            s->launchSpeed = 50.0f;
+                            slot->launchSpeed = 50.0f;
                             stackedDeck_hitEffectState = 1;
                             stackedDeck_lastHitStarted = 1;
                         }
@@ -1229,8 +1229,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             CharFXPlayPlayer(0x286, obj->work[0]);
                             HuAudFXPlay(0x44A);
                         }
-                        obj->trans.y = s->launchHeight = stackedDeck_ApplyVelocity(s->launchHeight, &s->launchSpeed, 0.05f);
-                        if (s->flyDir == 1) {
+                        obj->trans.y = slot->launchHeight = stackedDeck_ApplyVelocity(slot->launchHeight, &slot->launchSpeed, 0.05f);
+                        if (slot->flyDir == 1) {
                             obj->trans.x -= 20.0f;
                         } else {
                             obj->trans.x += 20.0f;
@@ -1240,35 +1240,35 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         obj->rot.x = stackedDeck_AddAngle(obj->rot.x, 66.0f);
                         if (obj->trans.y > 3000.0f) {
                             obj->trans.x = 3000.0f;
-                            s->step = 2;
+                            slot->step = 2;
                         }
                         break;
                     case 2:
-                        if (w->charState == 7) {
-                            s->step = 0;
+                        if (character->charState == 7) {
+                            slot->step = 0;
                             stackedDeck_finishedPhase = 11;
-                            w->charState = 0;
-                            s->motion = 0;
+                            character->charState = 0;
+                            slot->motion = 0;
                         }
                         break;
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
-                if (p->facing <= 20.0f || p->facing >= 340.0f) {
-                    p->facing = 0.0f;
-                    if (s->motion != 13 && stackedDeck_phaseTimer >= 0) {
+                if (data->facing <= 20.0f || data->facing >= 340.0f) {
+                    data->facing = 0.0f;
+                    if (slot->motion != 13 && stackedDeck_phaseTimer >= 0) {
                         obj->motion[0] = obj->motion[43];
                         MgPlayerMotionSet(obj, 13);
-                        s->motion = 13;
-                        s->place = 0;
+                        slot->motion = 13;
+                        slot->place = 0;
                         CharVoicePlay((stackedDeck_charVoiceBanks[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
                     }
                 } else {
-                    p->facing = stackedDeck_AddAngle(p->facing, 15.0f);
-                    if (s->motion != 2) {
+                    data->facing = stackedDeck_AddAngle(data->facing, 15.0f);
+                    if (slot->motion != 2) {
                         MgPlayerMotionSet(obj, 2);
                         obj->motion[43] = obj->motion[0];
                         obj->motion[0] = obj->motion[2];
-                        s->motion = 2;
+                        slot->motion = 2;
                     }
                 }
             }
@@ -1281,7 +1281,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
     }
     if (stackedDeck_lastInLine < obj->work[1]) {
         stackedDeck_ClearPadInput(obj->work[0]);
-        p->unk40 = 0;
+        data->speed = 0;
     }
     MgPlayerMain(obj);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 1.0f, obj->trans.z);
@@ -1449,18 +1449,18 @@ void stackedDeck_CreatePlayers(void) {
 
 // Deal, shuffle, flip and remove one card according to the game phase.
 void stackedDeck_UpdateCard(omObjData *obj) {
-    StackedDeckCard *s;
-    StackedDeckCard *t;
-    omObjData *o;
+    StackedDeckCard *card;
+    StackedDeckCard *other;
+    omObjData *otherObj;
     s16 i;
-    u8 flag;
-    f32 tz;
-    s16 r;
+    u8 busy;
+    f32 targetZ;
+    s16 spot;
 
-    s = &stackedDeck_cards[obj->work[0]];
+    card = &stackedDeck_cards[obj->work[0]];
     switch (stackedDeck_phase) {
         case 1:
-            switch (s->inPlay) {
+            switch (card->inPlay) {
                 case 0:
                     for (i = 0; i < 12; i++) {
                         if (stackedDeck_spotTaken[i] == 0) {
@@ -1471,7 +1471,7 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             }
                             obj->trans.y = (obj->work[0] + 1) * 2;
                             obj->trans.z = stackedDeck_cardSpots[i].z;
-                            s->spot = i;
+                            card->spot = i;
                             stackedDeck_spotTaken[i] = 1;
                             break;
                         }
@@ -1552,15 +1552,15 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
                     Hu3DModelAttrChange(obj->model[1], 4, 0);
                     Hu3DModelAttrChange(obj->model[2], 4, 0);
-                    s->inPlay = 1;
-                    s->faceUp = 1;
+                    card->inPlay = 1;
+                    card->faceUp = 1;
                     break;
                 case 1:
-                    if (s->spot == 0 || s->spot == 1 || s->spot == 4 || s->spot == 5 || s->spot == 8 || s->spot == 9) {
-                        if (obj->trans.x < stackedDeck_cardSpots[s->spot].x) {
+                    if (card->spot == 0 || card->spot == 1 || card->spot == 4 || card->spot == 5 || card->spot == 8 || card->spot == 9) {
+                        if (obj->trans.x < stackedDeck_cardSpots[card->spot].x) {
                             obj->trans.x += 50.0f;
                         } else {
-                            obj->trans.x = stackedDeck_cardSpots[s->spot].x;
+                            obj->trans.x = stackedDeck_cardSpots[card->spot].x;
                             if (obj->trans.y > 0.0f) {
                                 obj->trans.y -= 5.0f;
                             }
@@ -1569,10 +1569,10 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             }
                         }
                     } else {
-                        if (obj->trans.x > stackedDeck_cardSpots[s->spot].x) {
+                        if (obj->trans.x > stackedDeck_cardSpots[card->spot].x) {
                             obj->trans.x -= 50.0f;
                         } else {
-                            obj->trans.x = stackedDeck_cardSpots[s->spot].x;
+                            obj->trans.x = stackedDeck_cardSpots[card->spot].x;
                             if (obj->trans.y > 0.0f) {
                                 obj->trans.y -= 5.0f;
                             }
@@ -1586,15 +1586,15 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             HuAudFXPlay(0x447);
                             stackedDeck_cardSfxState = 1;
                         }
-                        flag = 0;
+                        busy = 0;
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (o->trans.x != stackedDeck_cardSpots[t->spot].x || o->trans.y != 0.0f) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (otherObj->trans.x != stackedDeck_cardSpots[other->spot].x || otherObj->trans.y != 0.0f) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             stackedDeck_finishedPhase = 1;
                             stackedDeck_dealtCount = 0;
                             stackedDeck_cardSfxState = 0;
@@ -1604,92 +1604,92 @@ void stackedDeck_UpdateCard(omObjData *obj) {
             }
             break;
         case 2:
-            switch (s->cardStep) {
+            switch (card->cardStep) {
                 case 0:
-                    if (s->faceUp == 1) {
+                    if (card->faceUp == 1) {
                         if (stackedDeck_cardSfxState == 0) {
                             HuAudFXPlay(0x44F);
                             stackedDeck_cardSfxState = 1;
                         }
-                        if (s->velY > 0.0f) {
-                            s->shadowScaleZ -= 0.02;
-                        } else if (s->velY < 0.0f) {
-                            s->shadowScaleZ += 0.02;
+                        if (card->velY > 0.0f) {
+                            card->shadowScaleZ -= 0.02;
+                        } else if (card->velY < 0.0f) {
+                            card->shadowScaleZ += 0.02;
                         }
-                        s->flipAngle += 8.0f;
-                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &s->velY, 1.0f);
-                        if (s->flipAngle > 180.0f) {
-                            s->flipAngle = 180.0f;
+                        card->flipAngle += 8.0f;
+                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &card->velY, 1.0f);
+                        if (card->flipAngle > 180.0f) {
+                            card->flipAngle = 180.0f;
                         }
                         if (obj->trans.y <= 0.0f) {
                             obj->trans.y = 0.0f;
-                            s->shadowScaleZ = 1.0f;
-                            if (s->backAlpha < 0xFF) {
+                            card->shadowScaleZ = 1.0f;
+                            if (card->backAlpha < 0xFF) {
                                 if (stackedDeck_cardSfxState == 1) {
                                     HuAudFXPlay(0x450);
                                     stackedDeck_cardSfxState = 2;
                                 }
-                                s->backAlpha += 7;
+                                card->backAlpha += 7;
                             } else {
-                                s->velY = 15.0f;
-                                s->cardStep = 1;
+                                card->velY = 15.0f;
+                                card->cardStep = 1;
                             }
                         }
-                        if (s->flipAngle < 90.0f) {
-                            s->shadowScaleX -= 0.05f;
-                            s->shadowAlpha -= 3;
-                        } else if (s->flipAngle > 90.0f) {
-                            s->shadowScaleX += 0.05f;
-                            s->shadowAlpha += 3;
+                        if (card->flipAngle < 90.0f) {
+                            card->shadowScaleX -= 0.05f;
+                            card->shadowAlpha -= 3;
+                        } else if (card->flipAngle > 90.0f) {
+                            card->shadowScaleX += 0.05f;
+                            card->shadowAlpha += 3;
                         }
                     } else {
-                        s->cardStep = 1;
+                        card->cardStep = 1;
                     }
                     break;
                 case 1:
-                    if (s->faceUp == 1) {
+                    if (card->faceUp == 1) {
                         if (stackedDeck_cardSfxState == 2) {
                             HuAudFXPlay(0x44F);
                             stackedDeck_cardSfxState = 0;
                         }
-                        if (s->velY > 0.0f) {
-                            s->shadowScaleZ -= 0.02;
-                        } else if (s->velY < 0.0f) {
-                            s->shadowScaleZ += 0.02;
+                        if (card->velY > 0.0f) {
+                            card->shadowScaleZ -= 0.02;
+                        } else if (card->velY < 0.0f) {
+                            card->shadowScaleZ += 0.02;
                         }
-                        s->flipAngle -= 8.0f;
-                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &s->velY, 1.0f);
-                        if (s->flipAngle < 0.0f) {
-                            s->flipAngle = 0.0f;
+                        card->flipAngle -= 8.0f;
+                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &card->velY, 1.0f);
+                        if (card->flipAngle < 0.0f) {
+                            card->flipAngle = 0.0f;
                         }
                         if (obj->trans.y <= 0.0f) {
                             obj->trans.y = 0.0f;
-                            s->shadowScaleZ = 1.0f;
-                            s->velY = 15.0f;
+                            card->shadowScaleZ = 1.0f;
+                            card->velY = 15.0f;
                         }
-                        if (s->flipAngle > 90.0f) {
-                            s->shadowScaleX -= 0.05f;
-                            s->shadowAlpha -= 3;
-                        } else if (s->flipAngle < 90.0f) {
-                            s->shadowScaleX += 0.05f;
-                            s->shadowAlpha += 3;
+                        if (card->flipAngle > 90.0f) {
+                            card->shadowScaleX -= 0.05f;
+                            card->shadowAlpha -= 3;
+                        } else if (card->flipAngle < 90.0f) {
+                            card->shadowScaleX += 0.05f;
+                            card->shadowAlpha += 3;
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->cardStep != 1 || o->trans.y != 0.0f || t->flipAngle != 0.0f) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->cardStep != 1 || otherObj->trans.y != 0.0f || other->flipAngle != 0.0f) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 2;
-                                t->faceUp = 0;
-                                t->spot = 0;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 2;
+                                other->faceUp = 0;
+                                other->spot = 0;
                                 stackedDeck_spotTaken[i] = 0;
                             }
                         }
@@ -1705,35 +1705,35 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                     } else {
                         obj->trans.y = (obj->work[0] + 1) * 2;
                         {
-                            f32 d = stackedDeck_cardSpots[0].x;
-                            if (d < obj->trans.x) {
+                            f32 target = stackedDeck_cardSpots[0].x;
+                            if (target < obj->trans.x) {
                                 obj->trans.x -= 50.0f;
                             } else {
-                                obj->trans.x = d;
+                                obj->trans.x = target;
                             }
                         }
                         {
-                            f32 d = stackedDeck_cardSpots[0].z;
-                            if (d < obj->trans.z) {
+                            f32 target = stackedDeck_cardSpots[0].z;
+                            if (target < obj->trans.z) {
                                 obj->trans.z -= 50.0f;
                             } else {
-                                obj->trans.z = d;
+                                obj->trans.z = target;
                             }
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->cardStep != 2 || o->trans.x != stackedDeck_cardSpots[0].x || o->trans.z != stackedDeck_cardSpots[0].z) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->cardStep != 2 || otherObj->trans.x != stackedDeck_cardSpots[0].x || otherObj->trans.z != stackedDeck_cardSpots[0].z) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 3;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 3;
                                 stackedDeck_cardSfxState = 0;
                             }
                         }
@@ -1747,26 +1747,26 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                     if (obj->trans.y == 2.0f) {
                         stackedDeck_topCard = obj->work[0];
                         {
-                            f32 d = stackedDeck_cardSpots[1].x;
-                            if (obj->trans.x < d) {
+                            f32 target = stackedDeck_cardSpots[1].x;
+                            if (obj->trans.x < target) {
                                 obj->trans.x += 50.0f;
                             } else {
-                                obj->trans.x = d;
+                                obj->trans.x = target;
                             }
                         }
                         {
-                            f32 d = stackedDeck_cardSpots[1].z;
-                            if (obj->trans.z < d) {
+                            f32 target = stackedDeck_cardSpots[1].z;
+                            if (obj->trans.z < target) {
                                 obj->trans.z += 50.0f;
                             } else {
-                                obj->trans.z = d;
+                                obj->trans.z = target;
                             }
                         }
                         if (obj->trans.x == stackedDeck_cardSpots[1].x && obj->trans.z == stackedDeck_cardSpots[1].z) {
                             stackedDeck_topCardMoved++;
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 4;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 4;
                             }
                         }
                     }
@@ -1774,70 +1774,70 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                 case 4:
                     if (obj->work[0] != stackedDeck_topCard) {
                         obj->trans.y -= 2.0f;
-                        s->cardStep = 5;
+                        card->cardStep = 5;
                     } else if (obj->trans.y < 26.0f) {
                         obj->trans.y += 5.0f;
                     } else {
                         obj->trans.y = 26.0f;
                         {
-                            f32 d = stackedDeck_cardSpots[0].x;
-                            if (d < obj->trans.x) {
+                            f32 target = stackedDeck_cardSpots[0].x;
+                            if (target < obj->trans.x) {
                                 obj->trans.x -= 50.0f;
                             } else {
-                                obj->trans.x = d;
+                                obj->trans.x = target;
                             }
                         }
                         {
-                            f32 d = stackedDeck_cardSpots[0].z;
-                            if (d < obj->trans.z) {
+                            f32 target = stackedDeck_cardSpots[0].z;
+                            if (target < obj->trans.z) {
                                 obj->trans.z -= 50.0f;
                             } else {
-                                obj->trans.z = d;
+                                obj->trans.z = target;
                             }
                         }
                         if (obj->trans.x == stackedDeck_cardSpots[0].x && obj->trans.z == stackedDeck_cardSpots[0].z) {
-                            s->cardStep = 5;
+                            card->cardStep = 5;
                         }
                     }
                     break;
                 case 5:
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->cardStep != 5 || o->trans.x != stackedDeck_cardSpots[0].x || o->trans.z != stackedDeck_cardSpots[0].z) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->cardStep != 5 || otherObj->trans.x != stackedDeck_cardSpots[0].x || otherObj->trans.z != stackedDeck_cardSpots[0].z) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
+                                other = &stackedDeck_cards[i];
                                 if (stackedDeck_topCardMoved > 0) {
-                                    t->cardStep = 6;
+                                    other->cardStep = 6;
                                     if (i == 11) {
                                         stackedDeck_topCardMoved = 0;
                                     }
                                     stackedDeck_cardSfxState = 0;
                                 } else {
-                                    t->cardStep = 3;
+                                    other->cardStep = 3;
                                 }
                             }
                         }
                     }
                     break;
                 case 6:
-                    r = (u8)(rand8() % 12);
+                    spot = (u8)(rand8() % 12);
                     while (TRUE) {
-                        if (stackedDeck_spotTaken[r] == 0) {
-                            s->spot = r;
-                            stackedDeck_spotTaken[r] = 1;
-                            s->cardStep = 7;
+                        if (stackedDeck_spotTaken[spot] == 0) {
+                            card->spot = spot;
+                            stackedDeck_spotTaken[spot] = 1;
+                            card->cardStep = 7;
                             break;
                         }
-                        r++;
-                        if (r >= 12) {
-                            r = 0;
+                        spot++;
+                        if (spot >= 12) {
+                            spot = 0;
                         }
                     }
                     break;
@@ -1846,13 +1846,13 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                         stackedDeck_cardSfxState = 1;
                         HuAudFXPlay(0x449);
                     }
-                    obj->trans.x = (stackedDeck_cardSpots[s->spot].x > obj->trans.x) ? obj->trans.x + 50.0f : stackedDeck_cardSpots[s->spot].x;
-                    if (stackedDeck_cardSpots[s->spot].z > obj->trans.z) {
+                    obj->trans.x = (stackedDeck_cardSpots[card->spot].x > obj->trans.x) ? obj->trans.x + 50.0f : stackedDeck_cardSpots[card->spot].x;
+                    if (stackedDeck_cardSpots[card->spot].z > obj->trans.z) {
                         obj->trans.z += 50.0f;
                     } else {
-                        obj->trans.z = stackedDeck_cardSpots[s->spot].z;
+                        obj->trans.z = stackedDeck_cardSpots[card->spot].z;
                     }
-                    if (obj->trans.x == stackedDeck_cardSpots[s->spot].x && obj->trans.z == stackedDeck_cardSpots[s->spot].z) {
+                    if (obj->trans.x == stackedDeck_cardSpots[card->spot].x && obj->trans.z == stackedDeck_cardSpots[card->spot].z) {
                         if (obj->trans.y > 0.0f) {
                             obj->trans.y -= 5.0f;
                         }
@@ -1860,19 +1860,19 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             obj->trans.y = 0.0f;
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->cardStep != 7 || o->trans.x != stackedDeck_cardSpots[t->spot].x || o->trans.z != stackedDeck_cardSpots[t->spot].z || o->trans.y != 0.0f) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->cardStep != 7 || otherObj->trans.x != stackedDeck_cardSpots[other->spot].x || otherObj->trans.z != stackedDeck_cardSpots[other->spot].z || otherObj->trans.y != 0.0f) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 0;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 0;
                             }
                             stackedDeck_finishedPhase = 2;
                         }
@@ -1881,91 +1881,91 @@ void stackedDeck_UpdateCard(omObjData *obj) {
             }
             break;
         case 3:
-            switch (s->cardStep) {
+            switch (card->cardStep) {
                 case 0:
-                    if (s->faceUp == 1) {
+                    if (card->faceUp == 1) {
                         if (stackedDeck_cardSfxState == 0) {
                             HuAudFXPlay(0x44F);
                             stackedDeck_cardSfxState = 1;
                         }
-                        if (s->velY > 0.0f) {
-                            s->shadowScaleZ -= 0.02;
-                        } else if (s->velY < 0.0f) {
-                            s->shadowScaleZ += 0.02;
+                        if (card->velY > 0.0f) {
+                            card->shadowScaleZ -= 0.02;
+                        } else if (card->velY < 0.0f) {
+                            card->shadowScaleZ += 0.02;
                         }
-                        s->flipAngle += 8.0f;
-                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &s->velY, 1.0f);
-                        if (s->flipAngle > 180.0f) {
-                            s->flipAngle = 180.0f;
+                        card->flipAngle += 8.0f;
+                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &card->velY, 1.0f);
+                        if (card->flipAngle > 180.0f) {
+                            card->flipAngle = 180.0f;
                         }
                         if (obj->trans.y <= 0.0f) {
                             obj->trans.y = 0.0f;
-                            s->shadowScaleZ = 1.0f;
-                            if (s->backAlpha < 0xFF) {
+                            card->shadowScaleZ = 1.0f;
+                            if (card->backAlpha < 0xFF) {
                                 if (stackedDeck_cardSfxState == 1) {
                                     HuAudFXPlay(0x450);
                                     stackedDeck_cardSfxState = 2;
                                 }
-                                s->backAlpha += 7;
+                                card->backAlpha += 7;
                             } else {
-                                s->velY = 15.0f;
-                                s->cardStep = 1;
+                                card->velY = 15.0f;
+                                card->cardStep = 1;
                             }
                         }
-                        if (s->flipAngle < 90.0f) {
-                            s->shadowScaleX -= 0.05f;
-                            s->shadowAlpha -= 3;
-                        } else if (s->flipAngle > 90.0f) {
-                            s->shadowScaleX += 0.05f;
-                            s->shadowAlpha += 3;
+                        if (card->flipAngle < 90.0f) {
+                            card->shadowScaleX -= 0.05f;
+                            card->shadowAlpha -= 3;
+                        } else if (card->flipAngle > 90.0f) {
+                            card->shadowScaleX += 0.05f;
+                            card->shadowAlpha += 3;
                         }
                     } else {
-                        s->cardStep = 1;
+                        card->cardStep = 1;
                     }
                     break;
                 case 1:
-                    if (s->faceUp == 1) {
+                    if (card->faceUp == 1) {
                         if (stackedDeck_cardSfxState == 2) {
                             HuAudFXPlay(0x44F);
                             stackedDeck_cardSfxState = 0;
                         }
-                        if (s->velY > 0.0f) {
-                            s->shadowScaleZ -= 0.02;
-                        } else if (s->velY < 0.0f) {
-                            s->shadowScaleZ += 0.02;
+                        if (card->velY > 0.0f) {
+                            card->shadowScaleZ -= 0.02;
+                        } else if (card->velY < 0.0f) {
+                            card->shadowScaleZ += 0.02;
                         }
-                        s->flipAngle -= 8.0f;
-                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &s->velY, 1.0f);
-                        if (s->flipAngle < 0.0f) {
-                            s->flipAngle = 0.0f;
+                        card->flipAngle -= 8.0f;
+                        obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &card->velY, 1.0f);
+                        if (card->flipAngle < 0.0f) {
+                            card->flipAngle = 0.0f;
                         }
                         if (obj->trans.y <= 0.0f) {
                             obj->trans.y = 0.0f;
-                            s->shadowScaleZ = 1.0f;
-                            s->velY = 15.0f;
+                            card->shadowScaleZ = 1.0f;
+                            card->velY = 15.0f;
                         }
-                        if (s->flipAngle > 90.0f) {
-                            s->shadowScaleX -= 0.05f;
-                            s->shadowAlpha -= 3;
-                        } else if (s->flipAngle < 90.0f) {
-                            s->shadowScaleX += 0.05f;
-                            s->shadowAlpha += 3;
+                        if (card->flipAngle > 90.0f) {
+                            card->shadowScaleX -= 0.05f;
+                            card->shadowAlpha -= 3;
+                        } else if (card->flipAngle < 90.0f) {
+                            card->shadowScaleX += 0.05f;
+                            card->shadowAlpha += 3;
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->cardStep != 1 || o->trans.y != 0.0f || t->flipAngle != 0.0f) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->cardStep != 1 || otherObj->trans.y != 0.0f || other->flipAngle != 0.0f) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 2;
-                                t->faceUp = 0;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 2;
+                                other->faceUp = 0;
                                 stackedDeck_spotTaken[i] = 0;
                             }
                         }
@@ -1980,13 +1980,13 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                         obj->trans.y += 1.0f;
                     } else {
                         obj->trans.y = (obj->work[0] + 1) * 2;
-                        if (s->spot == 0 || s->spot == 1 || s->spot == 4 || s->spot == 5 || s->spot == 8 || s->spot == 9) {
+                        if (card->spot == 0 || card->spot == 1 || card->spot == 4 || card->spot == 5 || card->spot == 8 || card->spot == 9) {
                             {
-                                f32 d = stackedDeck_cardSpots[5].x;
-                                if (obj->trans.x < d) {
+                                f32 target = stackedDeck_cardSpots[5].x;
+                                if (obj->trans.x < target) {
                                     obj->trans.x += 40.0f;
                                 } else {
-                                    obj->trans.x = d;
+                                    obj->trans.x = target;
                                 }
                             }
                             if (stackedDeck_cardSpots[5].z < obj->trans.z) {
@@ -1994,14 +1994,14 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             } else if (obj->trans.z < stackedDeck_cardSpots[5].z) {
                                 obj->trans.z += 40.0f;
                             }
-                            tz = stackedDeck_cardSpots[5].z;
+                            targetZ = stackedDeck_cardSpots[5].z;
                         } else {
                             {
-                                f32 d = stackedDeck_cardSpots[6].x;
-                                if (d < obj->trans.x) {
+                                f32 target = stackedDeck_cardSpots[6].x;
+                                if (target < obj->trans.x) {
                                     obj->trans.x -= 40.0f;
                                 } else {
-                                    obj->trans.x = d;
+                                    obj->trans.x = target;
                                 }
                             }
                             if (stackedDeck_cardSpots[6].z < obj->trans.z) {
@@ -2009,36 +2009,36 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             } else if (obj->trans.z < stackedDeck_cardSpots[6].z) {
                                 obj->trans.z += 40.0f;
                             }
-                            tz = stackedDeck_cardSpots[6].z;
+                            targetZ = stackedDeck_cardSpots[6].z;
                         }
-                        if (tz - 30.0f < obj->trans.z && obj->trans.z < tz + 30.0f) {
-                            obj->trans.z = tz;
+                        if (targetZ - 30.0f < obj->trans.z && obj->trans.z < targetZ + 30.0f) {
+                            obj->trans.z = targetZ;
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->spot == 0 || t->spot == 1 || t->spot == 4 || t->spot == 5 || t->spot == 8 || t->spot == 9) {
-                                if (t->cardStep != 2 || o->trans.x != stackedDeck_cardSpots[5].x || o->trans.z != stackedDeck_cardSpots[5].z) {
-                                    flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->spot == 0 || other->spot == 1 || other->spot == 4 || other->spot == 5 || other->spot == 8 || other->spot == 9) {
+                                if (other->cardStep != 2 || otherObj->trans.x != stackedDeck_cardSpots[5].x || otherObj->trans.z != stackedDeck_cardSpots[5].z) {
+                                    busy = 1;
                                 }
                             } else {
-                                if (t->cardStep != 2 || o->trans.x != stackedDeck_cardSpots[6].x || o->trans.z != stackedDeck_cardSpots[6].z) {
-                                    flag = 1;
+                                if (other->cardStep != 2 || otherObj->trans.x != stackedDeck_cardSpots[6].x || otherObj->trans.z != stackedDeck_cardSpots[6].z) {
+                                    busy = 1;
                                 }
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 3;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 3;
                                 stackedDeck_cardSfxState = 0;
-                                if (t->spot == 0 || t->spot == 1 || t->spot == 4 || t->spot == 5 || t->spot == 8 || t->spot == 9) {
-                                    t->spot = 5;
+                                if (other->spot == 0 || other->spot == 1 || other->spot == 4 || other->spot == 5 || other->spot == 8 || other->spot == 9) {
+                                    other->spot = 5;
                                 } else {
-                                    t->spot = 6;
+                                    other->spot = 6;
                                 }
                             }
                         }
@@ -2049,88 +2049,88 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                         stackedDeck_cardSfxState = 1;
                         HuAudFXPlay(0x448);
                     }
-                    if (s->spot == 5) {
+                    if (card->spot == 5) {
                         {
-                            f32 d = stackedDeck_cardSpots[6].x;
-                            if (obj->trans.x < d) {
+                            f32 target = stackedDeck_cardSpots[6].x;
+                            if (obj->trans.x < target) {
                                 obj->trans.x += 40.0f;
                             } else {
-                                obj->trans.x = d;
+                                obj->trans.x = target;
                             }
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->cardStep != 3 || o->trans.x != stackedDeck_cardSpots[6].x) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->cardStep != 3 || otherObj->trans.x != stackedDeck_cardSpots[6].x) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 4;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 4;
                             }
                         }
                     }
                     break;
                 case 4:
-                    if (s->spot == 6) {
+                    if (card->spot == 6) {
                         {
-                            f32 d = stackedDeck_cardSpots[5].x;
-                            if (d < obj->trans.x) {
+                            f32 target = stackedDeck_cardSpots[5].x;
+                            if (target < obj->trans.x) {
                                 obj->trans.x -= 40.0f;
                             } else {
-                                obj->trans.x = d;
+                                obj->trans.x = target;
                             }
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->spot == 6 && (t->cardStep != 4 || o->trans.x != stackedDeck_cardSpots[5].x)) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->spot == 6 && (other->cardStep != 4 || otherObj->trans.x != stackedDeck_cardSpots[5].x)) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 7;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 7;
                                 stackedDeck_cardSfxState = 0;
                             }
                         }
                     }
                     break;
                 case 7:
-                    r = (u8)(rand8() % 12);
-                    if (s->spot == 5) {
+                    spot = (u8)(rand8() % 12);
+                    if (card->spot == 5) {
                         while (TRUE) {
-                            if ((r == 0 || r == 1 || r == 4 || r == 5 || r == 8 || r == 9) && stackedDeck_spotTaken[r] == 0) {
-                                s->spot = r;
-                                stackedDeck_spotTaken[r] = 1;
-                                s->cardStep = 8;
+                            if ((spot == 0 || spot == 1 || spot == 4 || spot == 5 || spot == 8 || spot == 9) && stackedDeck_spotTaken[spot] == 0) {
+                                card->spot = spot;
+                                stackedDeck_spotTaken[spot] = 1;
+                                card->cardStep = 8;
                                 break;
                             }
-                            r++;
-                            if (r >= 12) {
-                                r = 0;
+                            spot++;
+                            if (spot >= 12) {
+                                spot = 0;
                             }
                         }
                     } else {
                         while (TRUE) {
-                            if ((r == 2 || r == 3 || r == 6 || r == 7 || r == 10 || r == 11) && stackedDeck_spotTaken[r] == 0) {
-                                s->spot = r;
-                                stackedDeck_spotTaken[r] = 1;
-                                s->cardStep = 8;
+                            if ((spot == 2 || spot == 3 || spot == 6 || spot == 7 || spot == 10 || spot == 11) && stackedDeck_spotTaken[spot] == 0) {
+                                card->spot = spot;
+                                stackedDeck_spotTaken[spot] = 1;
+                                card->cardStep = 8;
                                 break;
                             }
-                            r++;
-                            if (r >= 12) {
-                                r = 0;
+                            spot++;
+                            if (spot >= 12) {
+                                spot = 0;
                             }
                         }
                     }
@@ -2140,23 +2140,23 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                         stackedDeck_cardSfxState = 1;
                         HuAudFXPlay(0x449);
                     }
-                    if (stackedDeck_cardSpots[s->spot].x < obj->trans.x) {
+                    if (stackedDeck_cardSpots[card->spot].x < obj->trans.x) {
                         obj->trans.x -= 40.0f;
-                    } else if (obj->trans.x < stackedDeck_cardSpots[s->spot].x) {
+                    } else if (obj->trans.x < stackedDeck_cardSpots[card->spot].x) {
                         obj->trans.x += 40.0f;
                     }
-                    if (stackedDeck_cardSpots[s->spot].x - 30.0f < obj->trans.x && obj->trans.x < stackedDeck_cardSpots[s->spot].x + 30.0f) {
-                        obj->trans.x = stackedDeck_cardSpots[s->spot].x;
+                    if (stackedDeck_cardSpots[card->spot].x - 30.0f < obj->trans.x && obj->trans.x < stackedDeck_cardSpots[card->spot].x + 30.0f) {
+                        obj->trans.x = stackedDeck_cardSpots[card->spot].x;
                     }
-                    if (stackedDeck_cardSpots[s->spot].z < obj->trans.z) {
+                    if (stackedDeck_cardSpots[card->spot].z < obj->trans.z) {
                         obj->trans.z -= 40.0f;
-                    } else if (obj->trans.z < stackedDeck_cardSpots[s->spot].z) {
+                    } else if (obj->trans.z < stackedDeck_cardSpots[card->spot].z) {
                         obj->trans.z += 40.0f;
                     }
-                    if (stackedDeck_cardSpots[s->spot].z - 30.0f < obj->trans.z && obj->trans.z < stackedDeck_cardSpots[s->spot].z + 30.0f) {
-                        obj->trans.z = stackedDeck_cardSpots[s->spot].z;
+                    if (stackedDeck_cardSpots[card->spot].z - 30.0f < obj->trans.z && obj->trans.z < stackedDeck_cardSpots[card->spot].z + 30.0f) {
+                        obj->trans.z = stackedDeck_cardSpots[card->spot].z;
                     }
-                    if (obj->trans.x == stackedDeck_cardSpots[s->spot].x && obj->trans.z == stackedDeck_cardSpots[s->spot].z) {
+                    if (obj->trans.x == stackedDeck_cardSpots[card->spot].x && obj->trans.z == stackedDeck_cardSpots[card->spot].z) {
                         if (obj->trans.y > 0.0f) {
                             obj->trans.y -= 5.0f;
                         }
@@ -2164,19 +2164,19 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             obj->trans.y = 0.0f;
                         }
                     }
-                    flag = 0;
+                    busy = 0;
                     if (obj->work[0] == 11) {
                         for (i = 0; i < 12; i++) {
-                            t = &stackedDeck_cards[i];
-                            o = t->obj;
-                            if (t->cardStep != 8 || o->trans.x != stackedDeck_cardSpots[t->spot].x || o->trans.z != stackedDeck_cardSpots[t->spot].z || o->trans.y != 0.0f) {
-                                flag = 1;
+                            other = &stackedDeck_cards[i];
+                            otherObj = other->obj;
+                            if (other->cardStep != 8 || otherObj->trans.x != stackedDeck_cardSpots[other->spot].x || otherObj->trans.z != stackedDeck_cardSpots[other->spot].z || otherObj->trans.y != 0.0f) {
+                                busy = 1;
                             }
                         }
-                        if (!flag) {
+                        if (!busy) {
                             for (i = 0; i < 12; i++) {
-                                t = &stackedDeck_cards[i];
-                                t->cardStep = 0;
+                                other = &stackedDeck_cards[i];
+                                other->cardStep = 0;
                             }
                             stackedDeck_finishedPhase = 3;
                         }
@@ -2185,33 +2185,33 @@ void stackedDeck_UpdateCard(omObjData *obj) {
             }
             break;
         case 7:
-            if (stackedDeck_flippedType == 4 && s->inPlay == 1) {
-                if (s->flipped == 0 && obj->work[1] == 3) {
-                    s->flipped = 1;
+            if (stackedDeck_flippedType == 4 && card->inPlay == 1) {
+                if (card->flipped == 0 && obj->work[1] == 3) {
+                    card->flipped = 1;
                     stackedDeck_flippedType = 3;
                 }
-            } else if (*(s32 *)&s->flipped == 0x10001) {
-                if (s->velY > 0.0f) {
-                    s->shadowScaleZ -= 0.02;
-                } else if (s->velY < 0.0f) {
-                    s->shadowScaleZ += 0.02;
+            } else if (*(s32 *)&card->flipped == 0x10001) {
+                if (card->velY > 0.0f) {
+                    card->shadowScaleZ -= 0.02;
+                } else if (card->velY < 0.0f) {
+                    card->shadowScaleZ += 0.02;
                 }
-                obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &s->velY, 1.0f);
-                s->flipAngle += 45.0f;
-                if (s->flipAngle > 900.0f) {
-                    s->flipAngle = 900.0f;
+                obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &card->velY, 1.0f);
+                card->flipAngle += 45.0f;
+                if (card->flipAngle > 900.0f) {
+                    card->flipAngle = 900.0f;
                 }
-                if (s->velY > 0.0f) {
-                    s->shadowScaleX -= 0.05f;
-                    s->shadowAlpha -= 3;
-                } else if (s->velY < 0.0f) {
-                    s->shadowScaleX += 0.05f;
-                    s->shadowAlpha += 3;
+                if (card->velY > 0.0f) {
+                    card->shadowScaleX -= 0.05f;
+                    card->shadowAlpha -= 3;
+                } else if (card->velY < 0.0f) {
+                    card->shadowScaleX += 0.05f;
+                    card->shadowAlpha += 3;
                 }
                 if (obj->trans.y <= 0.0f) {
                     obj->trans.y = 0.0f;
                     Hu3DModelAttrChange(obj->model[1], 4, 4);
-                    s->shadowScaleZ = 1.0f;
+                    card->shadowScaleZ = 1.0f;
                     switch (obj->work[1]) {
                         case 1:
                             stackedDeck_SetCardFace(obj, 3);
@@ -2223,9 +2223,9 @@ void stackedDeck_UpdateCard(omObjData *obj) {
                             stackedDeck_SetCardFace(obj, 5);
                             break;
                     }
-                    s->landedFrames++;
-                    if (s->landedFrames >= 7) {
-                        s->landedFrames = 0;
+                    card->landedFrames++;
+                    if (card->landedFrames >= 7) {
+                        card->landedFrames = 0;
                         stackedDeck_finishedPhase = 7;
                     }
                 }
@@ -2239,72 +2239,72 @@ void stackedDeck_UpdateCard(omObjData *obj) {
         case 15:
         case 16:
         case 17:
-            if (s->flipped == 1) {
-                s->scale -= 0.02f;
-                s->shadowScaleX -= 0.02f;
-                s->shadowScaleZ -= 0.02f;
-                s->backAlpha -= 15;
-                if (s->scale < 0.1f) {
-                    s->scale = 0.1f;
+            if (card->flipped == 1) {
+                card->scale -= 0.02f;
+                card->shadowScaleX -= 0.02f;
+                card->shadowScaleZ -= 0.02f;
+                card->backAlpha -= 15;
+                if (card->scale < 0.1f) {
+                    card->scale = 0.1f;
                     Hu3DModelAttrChange(obj->model[0], 4, 4);
                     Hu3DModelAttrChange(obj->model[2], 4, 4);
-                    s->flipped = 0;
-                    s->inPlay = 0;
-                    stackedDeck_spotTaken[s->spot] = 0;
-                    s->spot = 0;
-                    s->velY = 15.0f;
-                    s->flipAngle = 0.0f;
-                    s->shadowAlpha = 150;
-                    s->backAlpha = 0;
-                    s->scale = 1.0f;
-                    s->shadowScaleX = 1.0f;
-                    s->shadowScaleZ = 1.0f;
+                    card->flipped = 0;
+                    card->inPlay = 0;
+                    stackedDeck_spotTaken[card->spot] = 0;
+                    card->spot = 0;
+                    card->velY = 15.0f;
+                    card->flipAngle = 0.0f;
+                    card->shadowAlpha = 150;
+                    card->backAlpha = 0;
+                    card->scale = 1.0f;
+                    card->shadowScaleX = 1.0f;
+                    card->shadowScaleZ = 1.0f;
                 }
             }
             break;
     }
-    if (s->shadowAlpha < 0) {
-        s->shadowAlpha = 0;
+    if (card->shadowAlpha < 0) {
+        card->shadowAlpha = 0;
     }
-    if (s->shadowAlpha > 150) {
-        s->shadowAlpha = 150;
+    if (card->shadowAlpha > 150) {
+        card->shadowAlpha = 150;
     }
-    Hu3DModelTPLvlSet(obj->model[1], s->shadowAlpha);
-    if (s->backAlpha < 0) {
-        s->backAlpha = 0;
+    Hu3DModelTPLvlSet(obj->model[1], card->shadowAlpha);
+    if (card->backAlpha < 0) {
+        card->backAlpha = 0;
     }
-    if (s->backAlpha > 255) {
-        s->backAlpha = 255;
+    if (card->backAlpha > 255) {
+        card->backAlpha = 255;
     }
-    Hu3DModelTPLvlSet(obj->model[2], s->backAlpha);
+    Hu3DModelTPLvlSet(obj->model[2], card->backAlpha);
     obj->rot.x = 0.0f;
     obj->rot.y = 180.0f;
-    obj->rot.z = stackedDeck_AddAngle(s->flipAngle, 0.0f);
+    obj->rot.z = stackedDeck_AddAngle(card->flipAngle, 0.0f);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
-    obj->scale.x = s->scale;
-    obj->scale.y = s->scale;
-    obj->scale.z = s->scale;
+    obj->scale.x = card->scale;
+    obj->scale.y = card->scale;
+    obj->scale.z = card->scale;
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    if (s->shadowScaleX < 0.1f) {
-        s->shadowScaleX = 0.1f;
+    if (card->shadowScaleX < 0.1f) {
+        card->shadowScaleX = 0.1f;
     }
-    if (s->shadowScaleX > 1.0f) {
-        s->shadowScaleX = 1.0f;
+    if (card->shadowScaleX > 1.0f) {
+        card->shadowScaleX = 1.0f;
     }
-    Hu3DModelScaleSet(obj->model[1], s->shadowScaleX, obj->scale.y, s->shadowScaleZ);
+    Hu3DModelScaleSet(obj->model[1], card->shadowScaleX, obj->scale.y, card->shadowScaleZ);
     Hu3DModelScaleSet(obj->model[2], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    s->shadowOfsX = 10.0f;
+    card->shadowOfsX = 10.0f;
     if (obj->trans.z < -100.0f) {
-        s->shadowOfsZ = 40.0f;
+        card->shadowOfsZ = 40.0f;
     } else if (obj->trans.z < 400.0f) {
-        s->shadowOfsZ = 35.0f;
+        card->shadowOfsZ = 35.0f;
     } else {
-        s->shadowOfsZ = 30.0f;
+        card->shadowOfsZ = 30.0f;
     }
-    Hu3DModelPosSet(obj->model[1], obj->trans.x + s->shadowOfsX, -4.0f, obj->trans.z + s->shadowOfsZ);
+    Hu3DModelPosSet(obj->model[1], obj->trans.x + card->shadowOfsX, -4.0f, obj->trans.z + card->shadowOfsZ);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
@@ -2381,17 +2381,17 @@ void stackedDeck_CreateCards(void) {
 
 // Act out Toad, Boo or Baby Bowser after their card is flipped.
 void stackedDeck_UpdateCharacter(omObjData *obj) {
-    StackedDeckCharacter *w;
+    StackedDeckCharacter *character;
     omObjData *player;
-    omObjData *o;
-    StackedDeckPlayer *s;
+    omObjData *cardObj;
+    StackedDeckPlayer *slot;
     StackedDeckCard *card;
     s16 i;
 
-    w = &stackedDeck_characters[obj->work[0]];
+    character = &stackedDeck_characters[obj->work[0]];
     for (i = 0; i < 4; i++) {
-        s = &stackedDeck_players[i];
-        player = s->obj;
+        slot = &stackedDeck_players[i];
+        player = slot->obj;
         if (player->work[1] == 0) {
             break;
         }
@@ -2401,77 +2401,77 @@ void stackedDeck_UpdateCharacter(omObjData *obj) {
             if (obj->work[0] != 0) {
                 break;
             }
-            switch (w->charState) {
+            switch (character->charState) {
                 case 0:
                     for (i = 0; i < 12; i++) {
                         card = &stackedDeck_cards[i];
-                        o = card->obj;
+                        cardObj = card->obj;
                         if (card->flipped == 1) {
-                            w->charState = 1;
-                            obj->trans.x = o->trans.x;
+                            character->charState = 1;
+                            obj->trans.x = cardObj->trans.x;
                             obj->trans.y = 0.0f;
-                            obj->trans.z = o->trans.z;
-                            w->angle = 0.0f;
+                            obj->trans.z = cardObj->trans.z;
+                            character->angle = 0.0f;
                             break;
                         }
                     }
                     break;
                 case 1:
-                    w->angle += 30.0f;
-                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &w->charMotion);
+                    character->angle += 30.0f;
+                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &character->charMotion);
                     if (stackedDeck_poofState == 0) {
                         stackedDeck_poofState = 1;
                         HuAudFXPlay(0x446);
                     }
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
                     Hu3DModelAttrChange(obj->model[1], 4, 0);
-                    w->velY = 20.0f;
-                    w->shadowScale = 1.0f;
-                    w->charState = 2;
+                    character->velY = 20.0f;
+                    character->shadowScale = 1.0f;
+                    character->charState = 2;
                     HuAudFXPlay(0x44C);
                     if (!(GwPlayer[player->work[0]].stat & 1)) {
                         omVibrate(player->work[0], 2, 3, 10);
                     }
                     break;
                 case 2:
-                    if (w->velY > 0.0f) {
-                        w->shadowScale -= 0.03;
-                    } else if (w->velY < 0.0f) {
-                        w->shadowScale += 0.03;
+                    if (character->velY > 0.0f) {
+                        character->shadowScale -= 0.03;
+                    } else if (character->velY < 0.0f) {
+                        character->shadowScale += 0.03;
                     }
-                    w->angle += 30.0f;
-                    obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &w->velY, 1.0f);
+                    character->angle += 30.0f;
+                    obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &character->velY, 1.0f);
                     if (obj->trans.y < 0.0f) {
                         obj->trans.y = 0.0f;
-                        w->shadowScale = 1.0f;
-                        w->charState = 3;
+                        character->shadowScale = 1.0f;
+                        character->charState = 3;
                     }
                     break;
                 case 3:
-                    w->charState = 4;
+                    character->charState = 4;
                     break;
                 case 4:
-                    stackedDeck_SetCharacterMotion(obj, 1, 0, 5, 2, &w->charMotion);
+                    stackedDeck_SetCharacterMotion(obj, 1, 0, 5, 2, &character->charMotion);
                     if (obj->trans.z < 150.0f) {
                         obj->trans.z += 25.0f;
-                        w->angle = 0.0f;
+                        character->angle = 0.0f;
                     } else {
-                        if (w->exitDir == 0) {
-                            w->exitDir = !(obj->trans.x <= player->trans.x) ? 2 : 1;
+                        if (character->exitDir == 0) {
+                            character->exitDir = !(obj->trans.x <= player->trans.x) ? 2 : 1;
                         }
-                        if (w->exitDir == 1) {
+                        if (character->exitDir == 1) {
                             obj->trans.x -= 25.0f;
-                            w->angle = 270.0f;
-                        } else if (w->exitDir == 2) {
+                            character->angle = 270.0f;
+                        } else if (character->exitDir == 2) {
                             obj->trans.x += 25.0f;
-                            w->angle = 90.0f;
+                            character->angle = 90.0f;
                         }
                     }
                     if (obj->trans.x < -1000.0f || obj->trans.x > 1000.0f) {
-                        w->exitDir = 0;
+                        character->exitDir = 0;
                         Hu3DModelAttrChange(obj->model[0], 4, 4);
                         Hu3DModelAttrChange(obj->model[1], 4, 4);
-                        w->charState = 5;
+                        character->charState = 5;
                     }
                     break;
                 case 5:
@@ -2482,117 +2482,117 @@ void stackedDeck_UpdateCharacter(omObjData *obj) {
             if (obj->work[0] != 1) {
                 break;
             }
-            switch (w->charState) {
+            switch (character->charState) {
                 case 0:
                     for (i = 0; i < 12; i++) {
                         card = &stackedDeck_cards[i];
-                        o = card->obj;
+                        cardObj = card->obj;
                         if (card->flipped == 1) {
-                            w->charState = 1;
-                            obj->trans.x = o->trans.x;
+                            character->charState = 1;
+                            obj->trans.x = cardObj->trans.x;
                             obj->trans.y = 0.0f;
-                            obj->trans.z = o->trans.z;
-                            w->angle = 0.0f;
-                            w->charScale = 0.1f;
-                            w->alpha = 0;
+                            obj->trans.z = cardObj->trans.z;
+                            character->angle = 0.0f;
+                            character->charScale = 0.1f;
+                            character->alpha = 0;
                             break;
                         }
                     }
                     break;
                 case 1:
-                    w->angle += 30.0f;
-                    w->charScale += 0.05f;
-                    if (w->charScale >= 1.7f) {
-                        w->charScale = 1.7f;
+                    character->angle += 30.0f;
+                    character->charScale += 0.05f;
+                    if (character->charScale >= 1.7f) {
+                        character->charScale = 1.7f;
                     }
-                    w->alpha += 10;
-                    if (w->alpha >= 0x100) {
-                        w->alpha = 0xFF;
+                    character->alpha += 10;
+                    if (character->alpha >= 0x100) {
+                        character->alpha = 0xFF;
                     }
-                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &w->charMotion);
+                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &character->charMotion);
                     if (stackedDeck_poofState == 0) {
                         stackedDeck_poofState = 1;
                         HuAudFXPlay(0x446);
                     }
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
                     Hu3DModelAttrChange(obj->model[1], 4, 0);
-                    w->velY = 20.0f;
-                    w->shadowScale = w->charScale;
-                    w->charState = 2;
+                    character->velY = 20.0f;
+                    character->shadowScale = character->charScale;
+                    character->charState = 2;
                     HuAudFXPlay(0x44D);
-                    w->sfxTimer = 0;
+                    character->sfxTimer = 0;
                     if (!(GwPlayer[player->work[0]].stat & 1)) {
                         omVibrate(player->work[0], 10, 0, 10);
                     }
                     break;
                 case 2:
-                    w->shadowScale = w->charScale;
-                    w->angle += 30.0f;
-                    w->charScale += 0.05f;
-                    if (w->charScale >= 1.7f) {
-                        w->charScale = 1.7f;
+                    character->shadowScale = character->charScale;
+                    character->angle += 30.0f;
+                    character->charScale += 0.05f;
+                    if (character->charScale >= 1.7f) {
+                        character->charScale = 1.7f;
                     }
-                    w->alpha += 10;
-                    if (w->alpha >= 0x100) {
-                        w->alpha = 0xFF;
+                    character->alpha += 10;
+                    if (character->alpha >= 0x100) {
+                        character->alpha = 0xFF;
                     }
-                    obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &w->velY, 1.0f);
+                    obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &character->velY, 1.0f);
                     if (obj->trans.y < 0.0f) {
                         obj->trans.y = 0.0f;
-                        w->shadowScale = w->charScale;
-                        w->charState = 3;
+                        character->shadowScale = character->charScale;
+                        character->charState = 3;
                     }
                     goto sfx;
                 case 3:
-                    if (w->charTimer < 15) {
-                        w->alpha -= 15;
+                    if (character->charTimer < 15) {
+                        character->alpha -= 15;
                     } else {
-                        w->alpha += 15;
+                        character->alpha += 15;
                     }
-                    if (w->alpha >= 0x100) {
-                        w->alpha = 0xFF;
-                    } else if (w->alpha < 0) {
-                        w->alpha = 0;
+                    if (character->alpha >= 0x100) {
+                        character->alpha = 0xFF;
+                    } else if (character->alpha < 0) {
+                        character->alpha = 0;
                     }
-                    w->charTimer++;
-                    if (w->charTimer >= 31) {
-                        w->charState = 4;
-                        w->charTimer = 0;
-                        w->alpha = 0xFF;
+                    character->charTimer++;
+                    if (character->charTimer >= 31) {
+                        character->charState = 4;
+                        character->charTimer = 0;
+                        character->alpha = 0xFF;
                     }
                     goto sfx;
                 case 4:
                     if (player->trans.z < 1500.0f) {
-                        w->angle = atan2df(player->trans.x - obj->trans.x, player->trans.z - obj->trans.z);
-                        stackedDeck_CalcStepToward(player->trans.x, player->trans.z, obj->trans.x, obj->trans.z, &w->velX, &w->velZ, 15.0f);
+                        character->angle = atan2df(player->trans.x - obj->trans.x, player->trans.z - obj->trans.z);
+                        stackedDeck_CalcStepToward(player->trans.x, player->trans.z, obj->trans.x, obj->trans.z, &character->velX, &character->velZ, 15.0f);
                     } else {
-                        w->angle = atan2df(player->trans.x - obj->trans.x, 2500.0f - obj->trans.z);
-                        stackedDeck_CalcStepToward(player->trans.x, 2500.0f, obj->trans.x, obj->trans.z, &w->velX, &w->velZ, 17.0f);
+                        character->angle = atan2df(player->trans.x - obj->trans.x, 2500.0f - obj->trans.z);
+                        stackedDeck_CalcStepToward(player->trans.x, 2500.0f, obj->trans.x, obj->trans.z, &character->velX, &character->velZ, 17.0f);
                     }
-                    obj->trans.x += w->velX;
-                    obj->trans.z += w->velZ;
+                    obj->trans.x += character->velX;
+                    obj->trans.z += character->velZ;
                     if (obj->trans.x < -2000.0f || obj->trans.x > 2000.0f || obj->trans.z > 2000.0f) {
                         Hu3DModelAttrChange(obj->model[0], 4, 4);
                         Hu3DModelAttrChange(obj->model[1], 4, 4);
-                        w->charState = 5;
-                        w->velX = 0.0f;
-                        w->velZ = 0.0f;
-                        w->charScale = 1.7f;
-                        w->alpha = 0;
+                        character->charState = 5;
+                        character->velX = 0.0f;
+                        character->velZ = 0.0f;
+                        character->charScale = 1.7f;
+                        character->alpha = 0;
                     }
                 sfx:
-                    w->sfxTimer++;
-                    if (w->sfxTimer >= 45) {
-                        w->sfxTimer = 0;
+                    character->sfxTimer++;
+                    if (character->sfxTimer >= 45) {
+                        character->sfxTimer = 0;
                         HuAudFXPlay(0x44D);
                     }
                     break;
                 case 5:
                     break;
             }
-            obj->scale.x = obj->scale.y = obj->scale.z = w->charScale;
-            Hu3DModelTPLvlSet(obj->model[0], w->alpha);
-            Hu3DModelTPLvlSet(obj->model[1], w->alpha);
+            obj->scale.x = obj->scale.y = obj->scale.z = character->charScale;
+            Hu3DModelTPLvlSet(obj->model[0], character->alpha);
+            Hu3DModelTPLvlSet(obj->model[1], character->alpha);
             break;
         case 11:
         case 14:
@@ -2602,94 +2602,94 @@ void stackedDeck_UpdateCharacter(omObjData *obj) {
             if (obj->work[0] != 2) {
                 break;
             }
-            switch (w->charState) {
+            switch (character->charState) {
                 case 0:
                     for (i = 0; i < 12; i++) {
                         card = &stackedDeck_cards[i];
-                        o = card->obj;
+                        cardObj = card->obj;
                         if (card->flipped == 1) {
-                            w->charState = 1;
-                            obj->trans.x = o->trans.x;
+                            character->charState = 1;
+                            obj->trans.x = cardObj->trans.x;
                             obj->trans.y = 0.0f;
-                            obj->trans.z = o->trans.z;
-                            w->angle = 0.0f;
+                            obj->trans.z = cardObj->trans.z;
+                            character->angle = 0.0f;
                             break;
                         }
                     }
                     break;
                 case 1:
-                    w->angle += 30.0f;
-                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &w->charMotion);
+                    character->angle += 30.0f;
+                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &character->charMotion);
                     if (stackedDeck_poofState == 0) {
                         stackedDeck_poofState = 1;
                         HuAudFXPlay(0x446);
                     }
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
                     Hu3DModelAttrChange(obj->model[1], 4, 0);
-                    w->velY = 20.0f;
-                    w->shadowScale = 1.0f;
-                    w->charState = 2;
+                    character->velY = 20.0f;
+                    character->shadowScale = 1.0f;
+                    character->charState = 2;
                     HuAudFXPlay(0x44B);
                     break;
                 case 2:
-                    if (w->velY > 0.0f) {
-                        w->shadowScale -= 0.03;
-                    } else if (w->velY < 0.0f) {
-                        w->shadowScale += 0.03;
+                    if (character->velY > 0.0f) {
+                        character->shadowScale -= 0.03;
+                    } else if (character->velY < 0.0f) {
+                        character->shadowScale += 0.03;
                     }
-                    w->angle += 30.0f;
-                    obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &w->velY, 1.0f);
+                    character->angle += 30.0f;
+                    obj->trans.y = stackedDeck_ApplyVelocity(obj->trans.y, &character->velY, 1.0f);
                     if (obj->trans.y < 0.0f) {
                         obj->trans.y = 0.0f;
-                        w->shadowScale = 1.0f;
-                        w->charState = 3;
+                        character->shadowScale = 1.0f;
+                        character->charState = 3;
                     }
                     break;
                 case 3:
                     Hu3DMotionSpeedSet(obj->model[0], 2.0f);
-                    w->charState = 4;
+                    character->charState = 4;
                     break;
                 case 4:
-                    stackedDeck_SetCharacterMotion(obj, 1, 0, 5, 2, &w->charMotion);
-                    w->angle = atan2df(player->trans.x - obj->trans.x, player->trans.z - obj->trans.z);
-                    stackedDeck_CalcStepToward(player->trans.x, player->trans.z, obj->trans.x, obj->trans.z, &w->velX, &w->velZ, 30.0f);
-                    obj->trans.x += w->velX;
-                    obj->trans.z += w->velZ;
+                    stackedDeck_SetCharacterMotion(obj, 1, 0, 5, 2, &character->charMotion);
+                    character->angle = atan2df(player->trans.x - obj->trans.x, player->trans.z - obj->trans.z);
+                    stackedDeck_CalcStepToward(player->trans.x, player->trans.z, obj->trans.x, obj->trans.z, &character->velX, &character->velZ, 30.0f);
+                    obj->trans.x += character->velX;
+                    obj->trans.z += character->velZ;
                     if (obj->trans.x < player->trans.x + 120.0f && player->trans.x - 120.0f < obj->trans.x && obj->trans.z < player->trans.z + 120.0f && player->trans.z - 120.0f < obj->trans.z) {
-                        w->charState = 5;
+                        character->charState = 5;
                     }
                     break;
                 case 5:
-                    if (w->exitDir == 0) {
-                        w->exitDir = !(obj->trans.x <= 0.0f) ? 2 : 1;
+                    if (character->exitDir == 0) {
+                        character->exitDir = !(obj->trans.x <= 0.0f) ? 2 : 1;
                     }
-                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &w->charMotion);
-                    w->charTimer++;
-                    if (w->charTimer >= 16) {
-                        w->charState = 6;
-                        w->charTimer = 0;
+                    stackedDeck_SetCharacterMotion(obj, 0, 0, 5, 2, &character->charMotion);
+                    character->charTimer++;
+                    if (character->charTimer >= 16) {
+                        character->charState = 6;
+                        character->charTimer = 0;
                     }
                     break;
                 case 6:
-                    stackedDeck_SetCharacterMotion(obj, 1, 0, 5, 2, &w->charMotion);
+                    stackedDeck_SetCharacterMotion(obj, 1, 0, 5, 2, &character->charMotion);
                     if (obj->trans.z < 150.0f) {
                         obj->trans.z += 30.0f;
-                        w->angle = 0.0f;
-                    } else if (w->exitDir == 1) {
+                        character->angle = 0.0f;
+                    } else if (character->exitDir == 1) {
                         obj->trans.x -= 25.0f;
-                        w->angle = 270.0f;
-                    } else if (w->exitDir == 2) {
+                        character->angle = 270.0f;
+                    } else if (character->exitDir == 2) {
                         obj->trans.x += 25.0f;
-                        w->angle = 90.0f;
+                        character->angle = 90.0f;
                     }
                     if (obj->trans.x < -1000.0f || obj->trans.x > 1000.0f) {
-                        w->exitDir = 0;
+                        character->exitDir = 0;
                         Hu3DModelAttrChange(obj->model[0], 4, 4);
                         Hu3DModelAttrChange(obj->model[1], 4, 4);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                        w->velX = 0.0f;
-                        w->velZ = 0.0f;
-                        w->charState = 7;
+                        character->velX = 0.0f;
+                        character->velZ = 0.0f;
+                        character->charState = 7;
                     }
                     break;
                 case 7:
@@ -2699,19 +2699,19 @@ void stackedDeck_UpdateCharacter(omObjData *obj) {
     }
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 1.5f, obj->trans.z);
-    if (w->angle > 720.0f) {
-        w->angle = 720.0f;
+    if (character->angle > 720.0f) {
+        character->angle = 720.0f;
     }
-    obj->rot.y = stackedDeck_AddAngle(w->angle, 0.0f);
+    obj->rot.y = stackedDeck_AddAngle(character->angle, 0.0f);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    Hu3DModelScaleSet(obj->model[1], w->shadowScale, obj->scale.y, w->shadowScale);
+    Hu3DModelScaleSet(obj->model[1], character->shadowScale, obj->scale.y, character->shadowScale);
 }
 
 // Load Toad, Boo or Baby Bowser and a shadow, hidden.
 void stackedDeck_InitCharacter(omObjData *obj) {
-    StackedDeckCharacter *w = &stackedDeck_characters[obj->work[0]];
+    StackedDeckCharacter *character = &stackedDeck_characters[obj->work[0]];
 
     switch (obj->work[0]) {
         case 0:
@@ -2746,9 +2746,9 @@ void stackedDeck_InitCharacter(omObjData *obj) {
             obj->rot.x = 0.0f;
             obj->rot.y = 0.0f;
             obj->rot.z = 0.0f;
-            w->alpha = 0;
+            character->alpha = 0;
             Hu3DModelColorChangeInit(obj->model[0]);
-            Hu3DModelTPLvlSet(obj->model[0], w->alpha);
+            Hu3DModelTPLvlSet(obj->model[0], character->alpha);
             break;
         case 2:
             obj->model[0] = ModelRead3(0xA00EE, 0x2B9);
@@ -2772,7 +2772,7 @@ void stackedDeck_InitCharacter(omObjData *obj) {
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
     if (obj->work[0] == 1) {
         Hu3DModelColorChangeInit(obj->model[1]);
-        Hu3DModelTPLvlSet(obj->model[1], w->alpha);
+        Hu3DModelTPLvlSet(obj->model[1], character->alpha);
     } else {
         Hu3DModelRemakeStatic(obj->model[1]);
         Hu3DModelDynamicFree(obj->model[1]);
@@ -2781,9 +2781,9 @@ void stackedDeck_InitCharacter(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 1.5f, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
-    w->shadowScale = 1.0f;
+    character->shadowScale = 1.0f;
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    Hu3DModelScaleSet(obj->model[1], w->shadowScale, obj->scale.y, w->shadowScale);
+    Hu3DModelScaleSet(obj->model[1], character->shadowScale, obj->scale.y, character->shadowScale);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     obj->func = stackedDeck_UpdateCharacter;
@@ -2817,9 +2817,9 @@ u16 HmfSprFrameGet(s16);
 
 // Play the effect on the flipped card when a character comes out.
 void stackedDeck_UpdatePoofEffect(omObjData *obj) {
-    StackedDeckShine *shine = &stackedDeck_poofSprite;
-    StackedDeckCard *slot;
-    omObjData *card;
+    StackedDeckShine *poof = &stackedDeck_poofSprite;
+    StackedDeckCard *card;
+    omObjData *cardObj;
     s16 i;
 
     switch (stackedDeck_poofState) {
@@ -2827,24 +2827,24 @@ void stackedDeck_UpdatePoofEffect(omObjData *obj) {
             break;
         case 1:
             for (i = 0; i < 12; i++) {
-                slot = &stackedDeck_cards[i];
-                card = slot->obj;
-                if (slot->flipped == 1) {
+                card = &stackedDeck_cards[i];
+                cardObj = card->obj;
+                if (card->flipped == 1) {
                     break;
                 }
             }
-            obj->trans.x = card->trans.x;
+            obj->trans.x = cardObj->trans.x;
             obj->trans.y = -50.0f;
-            obj->trans.z = card->trans.z + 150.0f;
+            obj->trans.z = cardObj->trans.z + 150.0f;
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
             stackedDeck_poofState = 2;
             break;
         case 2:
-            shine->frame += 0.7f;
-            HmfSprFrameSet(shine->sprite, (s32)shine->frame);
-            if (HmfSprFrameGet(shine->sprite) >= 14) {
+            poof->frame += 0.7f;
+            HmfSprFrameSet(poof->sprite, (s32)poof->frame);
+            if (HmfSprFrameGet(poof->sprite) >= 14) {
                 stackedDeck_poofState = 0;
-                shine->frame = 0.0f;
+                poof->frame = 0.0f;
             }
             break;
     }
@@ -2961,7 +2961,7 @@ extern f32 stackedDeck_signSpeeds[];
 // Swing one question mark sign, faster for Toad and Boo, spinning during the shuffles and
 // Baby Bowser's attack.
 void stackedDeck_UpdateQuestionSign(omObjData *obj) {
-    StackedDeckWork *w = &stackedDeck_signs[obj->work[0]];
+    StackedDeckWork *sign = &stackedDeck_signs[obj->work[0]];
     StackedDeckWork *other;
     f32 speed;
     s16 moving;
@@ -2980,40 +2980,40 @@ void stackedDeck_UpdateQuestionSign(omObjData *obj) {
     }
     switch (stackedDeck_phase) {
         case 2:
-            w->angle = w->angle - stackedDeck_signSpeeds[obj->work[0]] * 5.0f;
-            if (w->angle < 0.0f) {
-                w->angle = stackedDeck_AddAngle(w->angle, 0.0f);
+            sign->angle = sign->angle - stackedDeck_signSpeeds[obj->work[0]] * 5.0f;
+            if (sign->angle < 0.0f) {
+                sign->angle = stackedDeck_AddAngle(sign->angle, 0.0f);
             }
-            w->swingDir = 0;
+            sign->swingDir = 0;
             break;
         case 3:
-            w->angle = stackedDeck_signSpeeds[obj->work[0]] * 5.0f + w->angle;
-            if (w->angle > 360.0f) {
-                w->angle = stackedDeck_AddAngle(w->angle, 0.0f);
+            sign->angle = stackedDeck_signSpeeds[obj->work[0]] * 5.0f + sign->angle;
+            if (sign->angle > 360.0f) {
+                sign->angle = stackedDeck_AddAngle(sign->angle, 0.0f);
             }
-            w->swingDir = 0;
+            sign->swingDir = 0;
             break;
         case 11:
             if (obj->work[0] == 0 || obj->work[0] == 2) {
-                w->angle = stackedDeck_signSpeeds[obj->work[0]] * 5.0f + w->angle;
+                sign->angle = stackedDeck_signSpeeds[obj->work[0]] * 5.0f + sign->angle;
             } else {
-                w->angle = w->angle - stackedDeck_signSpeeds[obj->work[0]] * 5.0f;
+                sign->angle = sign->angle - stackedDeck_signSpeeds[obj->work[0]] * 5.0f;
             }
-            if (w->angle > 360.0f) {
-                w->angle = stackedDeck_AddAngle(w->angle, 0.0f);
+            if (sign->angle > 360.0f) {
+                sign->angle = stackedDeck_AddAngle(sign->angle, 0.0f);
             }
-            if (w->angle < 0.0f) {
-                w->angle = stackedDeck_AddAngle(w->angle, 0.0f);
+            if (sign->angle < 0.0f) {
+                sign->angle = stackedDeck_AddAngle(sign->angle, 0.0f);
             }
-            w->swingDir = 0;
+            sign->swingDir = 0;
             break;
         default:
-            switch (w->swingDir) {
+            switch (sign->swingDir) {
                 case 0:
-                    if (w->angle > -40.0f) {
-                        w->angle = w->angle - speed * stackedDeck_signSpeeds[obj->work[0]];
+                    if (sign->angle > -40.0f) {
+                        sign->angle = sign->angle - speed * stackedDeck_signSpeeds[obj->work[0]];
                     } else {
-                        w->angle = -40.0f;
+                        sign->angle = -40.0f;
                     }
                     moving = 0;
                     for (i = 0; i < 3; i++) {
@@ -3030,10 +3030,10 @@ void stackedDeck_UpdateQuestionSign(omObjData *obj) {
                     }
                     break;
                 case 1:
-                    if (w->angle < 40.0f) {
-                        w->angle = speed * stackedDeck_signSpeeds[obj->work[0]] + w->angle;
+                    if (sign->angle < 40.0f) {
+                        sign->angle = speed * stackedDeck_signSpeeds[obj->work[0]] + sign->angle;
                     } else {
-                        w->angle = 40.0f;
+                        sign->angle = 40.0f;
                     }
                     moving = 0;
                     for (i = 0; i < 3; i++) {
@@ -3052,7 +3052,7 @@ void stackedDeck_UpdateQuestionSign(omObjData *obj) {
             }
             break;
     }
-    obj->rot.z = stackedDeck_AddAngle(w->angle, 0.0f);
+    obj->rot.z = stackedDeck_AddAngle(sign->angle, 0.0f);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
 }
 
@@ -3063,7 +3063,7 @@ void stackedDeck_UpdateQuestionSign(omObjData *);
 
 // Load one question mark sign.
 void stackedDeck_InitQuestionSign(omObjData *obj) {
-    StackedDeckWork *slot = &stackedDeck_signs[obj->work[0]];
+    StackedDeckWork *sign = &stackedDeck_signs[obj->work[0]];
 
     if (obj->work[0] == 0) {
         obj->model[0] = ModelRead3(0x4B000A, 0x2B9);
@@ -3083,7 +3083,7 @@ void stackedDeck_InitQuestionSign(omObjData *obj) {
     obj->scale.y = 1.0f;
     obj->scale.z = 1.0f;
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    slot->angle = 0;
+    sign->angle = 0;
     Hu3DModelAttrChange(obj->model[0], 4, 0);
     obj->func = stackedDeck_UpdateQuestionSign;
 }

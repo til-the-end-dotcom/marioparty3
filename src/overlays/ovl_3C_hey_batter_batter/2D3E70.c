@@ -69,7 +69,7 @@ void heyBatterBatter_FindBatter(void) {
 // Creates the objects of the scene, then starts the scene states.
 void heyBatterBatter_CreateObjects(omObjData *obj) {
     heyBatterBatter_PickComSwing();
-    omAddObj(10, 10, 0, -1, heyBatterBatter_InitDecor);
+    omAddObj(10, 10, 0, -1, heyBatterBatter_InitClouds);
     omAddObj(20, 10, 0, -1, heyBatterBatter_InitStage);
     heyBatterBatter_BatterObj = omAddObj(30, 10, 10, -1, heyBatterBatter_InitBatter);
     omAddObj(40, 10, 10, -1, heyBatterBatter_InitPitcher);
@@ -145,7 +145,7 @@ void heyBatterBatter_UpdateScene(omObjData *obj) {
             break;
         case 4:
             if (++heyBatterBatter_SceneTimer == 1) {
-                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotion1);
+                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterFaceFinish);
                 heyBatterBatter_BatterCommand = 1;
                 GMesCreate(0x13);
                 HuAudSeqFadeOut(120);
@@ -333,12 +333,12 @@ void heyBatterBatter_UpdateOutro(omObjData *obj) {
             break;
         case 2:
             if (heyBatterBatter_MissF == 1) {
-                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotion3);
+                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterFaceSad);
                 heyBatterBatter_BatterMotion = 3;
                 heyBatterBatter_PitcherMotion = 1;
                 HuAudFXPlay(0x4D8);
             } else if (heyBatterBatter_MissF == 0) {
-                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotion2);
+                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterFaceHappy);
                 heyBatterBatter_BatterMotion = 2;
                 heyBatterBatter_PitcherMotion = 2;
             }
@@ -376,46 +376,46 @@ void heyBatterBatter_CheckExit(omObjData *obj) {
     }
 }
 
-// Creates the backdrop sprite and the five pulsing decorations.
-void heyBatterBatter_InitDecor(omObjData *obj) {
+// Creates the backdrop sprite and the five pulsing clouds.
+void heyBatterBatter_InitClouds(omObjData *obj) {
     s16 i;
     s16 model;
 
     heyBatterBatter_CreateSprite(0x5D0000, 0x4000, 1000, 160, 120);
     for (i = 0; i < 2; i++) {
         model = ModelRead3(0x5D0003, 0x2A9);
-        heyBatterBatter_DecorModels[i] = model;
-        Hu3DModelPosSet(model, heyBatterBatter_DecorPos[i].x, heyBatterBatter_DecorPos[i].y, heyBatterBatter_DecorPos[i].z);
+        heyBatterBatter_CloudModels[i] = model;
+        Hu3DModelPosSet(model, heyBatterBatter_CloudPos[i].x, heyBatterBatter_CloudPos[i].y, heyBatterBatter_CloudPos[i].z);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
         HmfModelData[model].rot.x = 20.0f;
-        heyBatterBatter_DecorPhases[i] = (u8)(rand8() % 90);
+        heyBatterBatter_CloudPhases[i] = (u8)(rand8() % 90);
     }
     for (; i < 5; i++) {
         model = ModelRead3(0x5D0003, 0x2A9);
-        heyBatterBatter_DecorModels[i] = model;
-        Hu3DModelPosSet(model, heyBatterBatter_DecorPos[i].x, heyBatterBatter_DecorPos[i].y, heyBatterBatter_DecorPos[i].z);
+        heyBatterBatter_CloudModels[i] = model;
+        Hu3DModelPosSet(model, heyBatterBatter_CloudPos[i].x, heyBatterBatter_CloudPos[i].y, heyBatterBatter_CloudPos[i].z);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
         HmfModelData[model].rot.x = 20.0f;
         HmfModelData[model].rot.y = 90.0f;
-        heyBatterBatter_DecorPhases[i] = (u8)(rand8() % 90);
+        heyBatterBatter_CloudPhases[i] = (u8)(rand8() % 90);
     }
-    obj->func = (void *)heyBatterBatter_UpdateDecor;
+    obj->func = (void *)heyBatterBatter_UpdateClouds;
 }
 
-// Pulses the size of the decorations.
-void heyBatterBatter_UpdateDecor(void) {
+// Pulses the size of the clouds.
+void heyBatterBatter_UpdateClouds(void) {
     s16 i;
-    u16 index;
-    s16 *timer;
+    u16 model;
+    s16 *phase;
     f32 scale;
 
     for (i = 0; i < 5; i++) {
-        index = heyBatterBatter_DecorModels[i];
-        timer = &heyBatterBatter_DecorPhases[i];
-        scale = sindf(2.0f * *timer);
-        HmfModelData[(s16)index].scale.x = HmfModelData[(s16)index].scale.y = HmfModelData[(s16)index].scale.z = scale * 0.5f + 2.0f;
-        if ((*timer)++ >= 180.0f) {
-            *timer = 0;
+        model = heyBatterBatter_CloudModels[i];
+        phase = &heyBatterBatter_CloudPhases[i];
+        scale = sindf(2.0f * *phase);
+        HmfModelData[(s16)model].scale.x = HmfModelData[(s16)model].scale.y = HmfModelData[(s16)model].scale.z = scale * 0.5f + 2.0f;
+        if ((*phase)++ >= 180.0f) {
+            *phase = 0;
         }
     }
 }
@@ -452,12 +452,12 @@ void heyBatterBatter_InitBatter(omObjData *obj) {
     GwPlayer[(s16)heyBatterBatter_BatterNo].bonusCoin = -1;
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 2, 2);
     heyBatterBatter_BatterMotion = 1;
-    heyBatterBatter_BatterSubMotions[0] = HuCharTexAnimLoad(obj->model[0], 1, chr, HuCharDataIdGet(chr, 0xAA));
-    heyBatterBatter_BatterSubMotions[1] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA4));
-    heyBatterBatter_BatterSubMotions[2] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA5));
-    heyBatterBatter_BatterSubMotions[3] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA6));
+    heyBatterBatter_BatterFaces[0] = HuCharTexAnimLoad(obj->model[0], 1, chr, HuCharDataIdGet(chr, 0xAA));
+    heyBatterBatter_BatterFaces[1] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA4));
+    heyBatterBatter_BatterFaces[2] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA5));
+    heyBatterBatter_BatterFaces[3] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA6));
     Hu3DModelDynamicFree(obj->model[0]);
-    HuCharTexAnimStart(obj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotions[0]);
+    HuCharTexAnimStart(obj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterFaces[0]);
     obj->func = heyBatterBatter_UpdateBatter;
 }
 
@@ -551,7 +551,7 @@ void heyBatterBatter_UpdateBatter(omObjData *obj) {
     }
 }
 
-// Creates the pitcher, glove, ball and ball shadow.
+// Creates the pitcher (Baby Bowser), glove, ball and ball shadow.
 void heyBatterBatter_InitPitcher(omObjData *obj) {
     void *data;
     s16 anim;

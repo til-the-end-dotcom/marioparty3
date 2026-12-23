@@ -148,13 +148,13 @@ void MgFlowStateSet(s32);
 
 void HuParticleEmitterPosSet(s16, f32, f32, f32);
 
-typedef struct DorrieDipState {
+typedef struct DorrieDipCpuPlan {
     /* 0x00 */ s32 timer;
-    /* 0x04 */ s32 index;
-    /* 0x08 */ s32 active;
-} DorrieDipState;
+    /* 0x04 */ s32 raft;
+    /* 0x08 */ s32 step;
+} DorrieDipCpuPlan;
 extern u16 D_800A11DC_main[];
-extern DorrieDipState dorrieDip_CpuPlan;
+extern DorrieDipCpuPlan dorrieDip_CpuPlan;
 
 // Set up the managers, camera, objects and the player.
 void dorrieDip_OvlEntry(void) {
@@ -320,30 +320,30 @@ void dorrieDip_OvlExit(void) {
 
 // Create the six rafts and their ripples.
 void dorrieDip_RaftsCreate(void) {
-    s32 tag = 0x699;
-    s32 tag2 = 0x69D;
+    s32 attr = 0x699;
+    s32 rippleAttr = 0x69D;
     omObjData *obj;
-    DorrieDipRaftsWork *angles;
+    DorrieDipRaftsWork *rafts;
     s32 i;
 
     obj = omAddObj(0xFA, 12, 0, -1, dorrieDip_RaftsUpdate);
     dorrieDip_RaftsObj = obj;
-    angles = obj->data = HuMemAllocTag(sizeof(DorrieDipRaftsWork), 31000);
+    rafts = obj->data = HuMemAllocTag(sizeof(DorrieDipRaftsWork), 31000);
     for (i = 0; i < 6; i++) {
-        angles->flags[i] = 0;
-        angles->angle[i] = i * 60.0f;
-        angles->speed[i] = 0.0f;
+        rafts->flags[i] = 0;
+        rafts->angle[i] = i * 60.0f;
+        rafts->speed[i] = 0.0f;
         if (i == 0) {
-            obj->model[0] = ModelRead3(0x5F0002, tag);
-            omSetRot(obj, 0.0f, angles->angle[0], 0.0f);
+            obj->model[0] = ModelRead3(0x5F0002, attr);
+            omSetRot(obj, 0.0f, rafts->angle[0], 0.0f);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
-            Hu3DModelRotSet(obj->model[i], 0.0f, angles->angle[i], 0.0f);
+            Hu3DModelRotSet(obj->model[i], 0.0f, rafts->angle[i], 0.0f);
         }
     }
     for (i = 0; i < 6; i++) {
         if (i == 0) {
-            obj->model[6] = ModelRead3(0x5F000B, tag2);
+            obj->model[6] = ModelRead3(0x5F000B, rippleAttr);
             Hu3DModelRotSet(obj->model[6], 0.0f, 0.0f, 0.0f);
         } else {
             obj->model[i + 6] = Hu3DModelLink(obj->model[6]);
@@ -355,39 +355,39 @@ void dorrieDip_RaftsCreate(void) {
 
 // Place the rafts on the ring and turn them.
 void dorrieDip_RaftsUpdate(omObjData *obj) {
-    DorrieDipRaftsWork *angles = obj->data;
+    DorrieDipRaftsWork *rafts = obj->data;
     s32 i;
     f32 x;
     f32 y;
     f32 z;
 
     for (i = 0; i < 6; i++) {
-        x = sindf(angles->angle[i]) * 450.0f;
+        x = sindf(rafts->angle[i]) * 450.0f;
         y = dorrieDip_WaterHeight;
-        z = cosdf(angles->angle[i]) * 450.0f;
+        z = cosdf(rafts->angle[i]) * 450.0f;
         if (i == 0) {
             omSetTra(obj, x, y, z);
-            omSetRot(obj, 0.0f, angles->angle[0], 0.0f);
+            omSetRot(obj, 0.0f, rafts->angle[0], 0.0f);
         } else {
             Hu3DModelPosSet(obj->model[i], x, y, z);
-            Hu3DModelRotSet(obj->model[i], 0.0f, angles->angle[i], 0.0f);
+            Hu3DModelRotSet(obj->model[i], 0.0f, rafts->angle[i], 0.0f);
         }
     }
     for (i = 0; i < 6; i++) {
-        Hu3DModelPosSet(obj->model[i + 6], sindf(angles->angle[i]) * 450.0f, 0.0f, cosdf(angles->angle[i]) * 450.0f);
-        Hu3DModelRotSet(obj->model[i + 6], 0.0f, angles->angle[i], 0.0f);
+        Hu3DModelPosSet(obj->model[i + 6], sindf(rafts->angle[i]) * 450.0f, 0.0f, cosdf(rafts->angle[i]) * 450.0f);
+        Hu3DModelRotSet(obj->model[i + 6], 0.0f, rafts->angle[i], 0.0f);
     }
     for (i = 0; i < 6; i++) {
-        if (angles->flags[i] & DIP_RAFT_TURNING) {
-            angles->angle[i] -= angles->speed[i];
-            if (angles->angle[i] <= 0.0f) {
-                angles->angle[i] += 360.0f;
+        if (rafts->flags[i] & DIP_RAFT_TURNING) {
+            rafts->angle[i] -= rafts->speed[i];
+            if (rafts->angle[i] <= 0.0f) {
+                rafts->angle[i] += 360.0f;
             }
-            angles->speed[i] += 0.2f;
-            if (angles->speed[i] > 4.8f) {
-                angles->speed[i] = 4.8f;
+            rafts->speed[i] += 0.2f;
+            if (rafts->speed[i] > 4.8f) {
+                rafts->speed[i] = 4.8f;
             }
-            if (angles->speed[i] >= 4.0f && angles->speed[i] < 4.2f) {
+            if (rafts->speed[i] >= 4.0f && rafts->speed[i] < 4.2f) {
                 Hu3DModelAttrChange(dorrieDip_RaftsObj->model[i + 6], 4, 0);
                 Hu3DMotionAttrChange(dorrieDip_RaftsObj->model[i + 6], 2, 2);
             }
@@ -397,11 +397,11 @@ void dorrieDip_RaftsUpdate(omObjData *obj) {
 
 // Set the rafts turning.
 void dorrieDip_RaftsStart(void) {
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        angles->flags[i] |= DIP_RAFT_TURNING;
+        rafts->flags[i] |= DIP_RAFT_TURNING;
     }
 }
 
@@ -444,12 +444,12 @@ void dorrieDip_SprayStart(s32);
 void dorrieDip_DorrieUpdate(omObjData *obj) {
     Vec pos;
     DorrieDipHeadWork *work = obj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
-    DorrieDipItemsWork *fish = dorrieDip_ItemsObj->data;
-    DorrieDipBowserWork *other = dorrieDip_BowserObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
+    DorrieDipItemsWork *items = dorrieDip_ItemsObj->data;
+    DorrieDipBowserWork *bowser = dorrieDip_BowserObj->data;
     s32 i;
     s32 slot;
-    f32 time;
+    f32 frame;
 
     if (work->flags & DIP_DORRIE_DIPPING) {
         if (HmfModelData[obj->model[0]].unk40 == 50.0f && work->mouth.y < 20.0f && dorrieDip_GrabbedRaft == -1 && work->dipFrames < 15) {
@@ -457,7 +457,7 @@ void dorrieDip_DorrieUpdate(omObjData *obj) {
                 Hu3DMotionAttrChange(obj->model[0], 8, 8);
             }
             for (i = 0; i < 6; i++) {
-                if (angles->angle[i] >= 265.0f && angles->angle[i] < 275.0f) {
+                if (rafts->angle[i] >= 265.0f && rafts->angle[i] < 275.0f) {
                     dorrieDip_GrabbedRaft = i;
                     omVibrate(dorrieDip_RumblePad, 10, 0, 10);
                     break;
@@ -467,18 +467,18 @@ void dorrieDip_DorrieUpdate(omObjData *obj) {
                 Hu3DModelHookSet(dorrieDip_RaftsObj->model[dorrieDip_GrabbedRaft], obj->model[0], "item_hook");
                 Hu3DModelAttrChange(dorrieDip_RaftsObj->model[dorrieDip_GrabbedRaft], 0x4000, 0x4000);
                 Hu3DModelAttrChange(dorrieDip_RaftsObj->model[dorrieDip_GrabbedRaft + 6], 4, 4);
-                angles->flags[dorrieDip_GrabbedRaft] &= ~DIP_RAFT_TURNING;
+                rafts->flags[dorrieDip_GrabbedRaft] &= ~DIP_RAFT_TURNING;
                 Hu3DMotionAttrChange(obj->model[0], 8, 0);
                 if (dorrieDip_GrabbedRaft == dorrieDip_BowserRaft) {
-                    other->flags |= DIP_BOWSER_GRABBED;
+                    bowser->flags |= DIP_BOWSER_GRABBED;
                 } else {
                     slot = -1;
                     for (i = 0; i < 5; i++) {
-                        if (fish->raft[i] == dorrieDip_GrabbedRaft) {
+                        if (items->raft[i] == dorrieDip_GrabbedRaft) {
                             slot = i;
                         }
                     }
-                    fish->flags[slot] |= DIP_ITEM_GRABBED;
+                    items->flags[slot] |= DIP_ITEM_GRABBED;
                     HuAudFXPlay(0x4E6);
                 }
             }
@@ -488,11 +488,11 @@ void dorrieDip_DorrieUpdate(omObjData *obj) {
         }
     }
     if (work->flags & DIP_DORRIE_INTRO) {
-        time = HmfModelData[obj->model[0]].unk40;
-        if ((time >= 28.0f) & (time < 30.0f)) {
+        frame = HmfModelData[obj->model[0]].unk40;
+        if ((frame >= 28.0f) & (frame < 30.0f)) {
             HuAudFXPlay(0x4E3);
         }
-        if (time >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+        if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
             work->flags &= ~DIP_DORRIE_INTRO;
             Hu3DMotionShiftSet(obj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[0]].unk02, 0, 10, 0);
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
@@ -543,7 +543,7 @@ void dorrieDip_IntroStart(void) {
 }
 
 // Find the player and create the character.
-void dorrieDip_CharaCreate(s32 arg0) {
+void dorrieDip_CharaCreate(s32 obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -552,7 +552,7 @@ void dorrieDip_CharaCreate(s32 arg0) {
             break;
         }
     }
-    dorrieDip_CharaInit(arg0, dorrieDip_PlayerNo);
+    dorrieDip_CharaInit(obj, dorrieDip_PlayerNo);
 }
 
 typedef struct DorrieMotTbl {
@@ -577,24 +577,24 @@ void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 // Load the character and put it on Dorrie's head.
 void dorrieDip_CharaInit(omObjData *obj, s32 player) {
-    DorrieMotTbl t0 = dorrieDip_IdleMots;
-    DorrieMotTbl t1 = dorrieDip_JumpMots;
-    DorrieMotTbl t2 = dorrieDip_PoundMots;
-    DorrieMotTbl t3 = dorrieDip_LoseMots;
-    DorrieMotTbl t4 = dorrieDip_WinMots;
-    DorrieMotTbl t5 = dorrieDip_LandMots;
-    DorrieMotTbl t6 = dorrieDip_FallMots;
-    DorrieMotTbl t7 = dorrieDip_TurnMots;
+    DorrieMotTbl idle = dorrieDip_IdleMots;
+    DorrieMotTbl jump = dorrieDip_JumpMots;
+    DorrieMotTbl pound = dorrieDip_PoundMots;
+    DorrieMotTbl lose = dorrieDip_LoseMots;
+    DorrieMotTbl win = dorrieDip_WinMots;
+    DorrieMotTbl land = dorrieDip_LandMots;
+    DorrieMotTbl fall = dorrieDip_FallMots;
+    DorrieMotTbl turn = dorrieDip_TurnMots;
     DorrieSetupData *data;
     s32 chr;
-    s32 m0;
-    s32 m3;
+    s32 charData;
+    s32 modelFile;
 
     D_800EC598_minigame[(u16)D_800EC280_minigame++] = obj;
     chr = GwPlayer[player].chr;
-    m0 = D_800A178C_main[chr][0];
-    m3 = D_800A178C_main[chr][3];
-    MgPlayerCreate(obj, m0, m3, (u16)player, 0x20A99, 0x20A99);
+    charData = D_800A178C_main[chr][0];
+    modelFile = D_800A178C_main[chr][3];
+    MgPlayerCreate(obj, charData, modelFile, (u16)player, 0x20A99, 0x20A99);
     data = obj->data;
     obj->model[3] = ModelRead3(3, 0x6DD);
     obj->model[4] = ModelRead3(4, 0x6DD);
@@ -602,14 +602,14 @@ void dorrieDip_CharaInit(omObjData *obj, s32 player) {
     obj->model[5] = ModelRead3(6, 0x6DD);
     obj->model[7] = ModelRead3(8, 0x6DD);
     obj->model[8] = ModelRead3(7, 0x6DD);
-    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, t0.v[chr]), 1, 0);
-    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, t1.v[chr]), 1, 0x13);
-    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, t2.v[chr]), 0, 0);
-    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, t3.v[chr]), 1, 0x78);
-    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, t4.v[chr]), 1, 0x78);
-    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, t5.v[chr]), 2, 0);
-    MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, t6.v[chr]), 1, 0x1D);
-    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, t7.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, idle.v[chr]), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, jump.v[chr]), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, pound.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, lose.v[chr]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, win.v[chr]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, land.v[chr]), 2, 0);
+    MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, fall.v[chr]), 1, 0x1D);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, turn.v[chr]), 0, 0);
     omSetTra(obj, 50.0f, 133.0f, 0.0f);
     data->rotY = 270.0f;
     MgPlayerHitFlagSet(obj, 0, 2);
@@ -699,52 +699,52 @@ void dorrieDip_ItemsCreate(void) {
     DorrieDipFileTable files = dorrieDip_ItemFiles;
     omObjData *obj;
     DorrieDipItemsWork *work;
-    DorrieDipRaftsWork *angles;
+    DorrieDipRaftsWork *rafts;
     void *data;
     s32 spr;
-    s32 n;
+    s32 item;
     s32 i;
 
     obj = omAddObj(0xFE, 10, 0, -1, dorrieDip_ItemsUpdate);
     obj->data = HuMemAllocTag(sizeof(DorrieDipItemsWork), 31000);
     dorrieDip_ItemsObj = obj;
     work = obj->data;
-    angles = dorrieDip_RaftsObj->data;
+    rafts = dorrieDip_RaftsObj->data;
     for (i = 0; i < 16; i++) {
         unused[i] = 0;
     }
     dorrieDip_BowserRaft = (u8)(rand8() % 6);
     dorrieDip_RaftItems[dorrieDip_BowserRaft] = DIP_ITEM_BOWSER;
-    n = 0;
+    item = 0;
     for (i = 0; i < 6; i++) {
         if (i != dorrieDip_BowserRaft) {
-            dorrieDip_RaftItems[i] = D_800A11D0_main[n];
+            dorrieDip_RaftItems[i] = D_800A11D0_main[item];
             data = DataRead(files.file[dorrieDip_RaftItems[i]] | 0x210000);
             spr = HmfSprModelCreate(data, 0xA99, 8);
             DataClose(data);
-            obj->model[n] = D_800CBB60_main[(s16)spr].model;
-            Hu3DModelObjAllAttrChange(obj->model[n], 0x70000000, 0x70000000);
-            work->x[n] = sindf(angles->angle[i]) * 450.0f;
-            work->y[n] = 1500.0f;
-            work->z[n] = cosdf(angles->angle[i]) * 450.0f;
-            work->raft[n] = i;
-            work->shadowY[n] = 30.0f;
-            work->bobY[n] = 0.0f;
-            work->bobAngle[n] = 0.0f;
-            if (n == 0) {
+            obj->model[item] = D_800CBB60_main[(s16)spr].model;
+            Hu3DModelObjAllAttrChange(obj->model[item], 0x70000000, 0x70000000);
+            work->x[item] = sindf(rafts->angle[i]) * 450.0f;
+            work->y[item] = 1500.0f;
+            work->z[item] = cosdf(rafts->angle[i]) * 450.0f;
+            work->raft[item] = i;
+            work->shadowY[item] = 30.0f;
+            work->bobY[item] = 0.0f;
+            work->bobAngle[item] = 0.0f;
+            if (item == 0) {
                 omSetTra(obj, work->x[0], work->y[0], work->z[0]);
                 omSetSca(obj, 3.0f, 3.0f, 3.0f);
             } else {
-                Hu3DModelPosSet(obj->model[n], work->x[n], work->y[n], work->z[n]);
-                Hu3DModelScaleSet(obj->model[n], 3.0f, 3.0f, 3.0f);
+                Hu3DModelPosSet(obj->model[item], work->x[item], work->y[item], work->z[item]);
+                Hu3DModelScaleSet(obj->model[item], 3.0f, 3.0f, 3.0f);
             }
-            work->flags[n] = 0;
-            if (n == 0) {
+            work->flags[item] = 0;
+            if (item == 0) {
                 obj->model[5] = ModelRead3(9, 0x4A9);
             } else {
-                obj->model[n + 5] = Hu3DModelLink(obj->model[5]);
+                obj->model[item + 5] = Hu3DModelLink(obj->model[5]);
             }
-            n++;
+            item++;
         }
     }
 }
@@ -752,8 +752,8 @@ void dorrieDip_ItemsCreate(void) {
 // Drop, carry or float each item and its shadow.
 void dorrieDip_ItemsUpdate(omObjData *obj) {
     DorrieDipItemsWork *work = obj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
-    DorrieDipHeadWork *base = dorrieDip_DorrieObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
+    DorrieDipHeadWork *head = dorrieDip_DorrieObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -770,9 +770,9 @@ void dorrieDip_ItemsUpdate(omObjData *obj) {
         }
         Hu3DModelScaleSet(obj->model[i + 5], work->shadowScale[i], 1.0f, work->shadowScale[i]);
         if (work->flags[i] & DIP_ITEM_ON_RAFT) {
-            work->x[i] = sindf(angles->angle[work->raft[i]]) * 450.0f;
+            work->x[i] = sindf(rafts->angle[work->raft[i]]) * 450.0f;
             work->y[i] = dorrieDip_WaterHeight + 60.0f;
-            work->z[i] = cosdf(angles->angle[work->raft[i]]) * 450.0f;
+            work->z[i] = cosdf(rafts->angle[work->raft[i]]) * 450.0f;
         }
         if (work->flags[i] & DIP_ITEM_FALLING) {
             work->y[i] += work->fallSpeed[i];
@@ -784,10 +784,10 @@ void dorrieDip_ItemsUpdate(omObjData *obj) {
             }
         }
         if (work->flags[i] & DIP_ITEM_GRABBED) {
-            work->x[i] = base->mouth.x;
-            work->y[i] = base->mouth.y + 80.0f;
-            work->z[i] = base->mouth.z;
-            work->shadowY[i] = base->mouth.y + 30.0f;
+            work->x[i] = head->mouth.x;
+            work->y[i] = head->mouth.y + 80.0f;
+            work->z[i] = head->mouth.z;
+            work->shadowY[i] = head->mouth.y + 30.0f;
         }
         if (work->flags[i] & DIP_ITEM_FLYING) {
             work->y[i] = sindf(work->bobAngle[i]) * 50.0f + work->bobY[i];
@@ -816,21 +816,21 @@ void dorrieDip_ItemsDrop(void) {
 void dorrieDip_BowserCreate(void) {
     omObjData *obj = omAddObj(0xFE, 2, 3, -1, dorrieDip_BowserUpdate);
     DorrieDipBowserWork *work;
-    DorrieDipRaftsWork *angles;
+    DorrieDipRaftsWork *rafts;
 
     obj->data = HuMemAllocTag(sizeof(DorrieDipBowserWork), 0x7918);
     dorrieDip_BowserObj = obj;
     work = obj->data;
-    angles = dorrieDip_RaftsObj->data;
+    rafts = dorrieDip_RaftsObj->data;
     obj->model[0] = ModelRead3(0xA00EE, 0x4B9);
     obj->model[1] = ModelRead3(9, 0x4A9);
     MotionRead(obj, 0, 0xA00EF);
     MotionRead(obj, 1, 0xA00F6);
     MotionRead(obj, 2, 0xA00F1);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    work->pos.x = sindf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
+    work->pos.x = sindf(rafts->angle[dorrieDip_BowserRaft]) * 450.0f;
     work->pos.y = 1500.0f;
-    work->pos.z = cosdf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
+    work->pos.z = cosdf(rafts->angle[dorrieDip_BowserRaft]) * 450.0f;
     work->shadowY = 30.0f;
     work->rotY = 0.0f;
     work->flags = 0;
@@ -840,8 +840,8 @@ void dorrieDip_BowserCreate(void) {
 // Drop, ride or be carried, with a shadow.
 void dorrieDip_BowserUpdate(omObjData *obj) {
     DorrieDipBowserWork *work = obj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
-    DorrieDipHeadWork *base = dorrieDip_DorrieObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
+    DorrieDipHeadWork *head = dorrieDip_DorrieObj->data;
 
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
     omSetRot(obj, 0.0f, work->rotY, 0.0f);
@@ -853,15 +853,15 @@ void dorrieDip_BowserUpdate(omObjData *obj) {
     }
     Hu3DModelScaleSet(obj->model[1], work->shadowScale, 1.0f, work->shadowScale);
     if (work->flags & DIP_BOWSER_ON_RAFT) {
-        work->pos.x = sindf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
+        work->pos.x = sindf(rafts->angle[dorrieDip_BowserRaft]) * 450.0f;
         work->pos.y = 50.0f;
-        work->pos.z = cosdf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
-        work->rotY = angles->angle[dorrieDip_BowserRaft];
+        work->pos.z = cosdf(rafts->angle[dorrieDip_BowserRaft]) * 450.0f;
+        work->rotY = rafts->angle[dorrieDip_BowserRaft];
     }
     if (work->flags & DIP_BOWSER_FALLING) {
         work->pos.y += work->fallSpeed;
         work->fallSpeed -= 3.0f;
-        work->rotY = angles->angle[dorrieDip_BowserRaft];
+        work->rotY = rafts->angle[dorrieDip_BowserRaft];
         if (work->pos.y <= 60.0f) {
             work->pos.y = 60.0f;
             work->flags &= ~DIP_BOWSER_FALLING;
@@ -869,10 +869,10 @@ void dorrieDip_BowserUpdate(omObjData *obj) {
         }
     }
     if (work->flags & DIP_BOWSER_GRABBED) {
-        work->pos.x = base->mouth.x;
-        work->pos.y = base->mouth.y + 60.0f;
-        work->pos.z = base->mouth.z;
-        work->shadowY = base->mouth.y + 30.0f;
+        work->pos.x = head->mouth.x;
+        work->pos.y = head->mouth.y + 60.0f;
+        work->pos.z = head->mouth.z;
+        work->shadowY = head->mouth.y + 30.0f;
     }
 }
 
@@ -905,7 +905,7 @@ void dorrieDip_BowserReactStart(void) {
 // Laugh if picked up, else jump away off the raft.
 void dorrieDip_BowserReactProc(void) {
     DorrieDipBowserWork *work = dorrieDip_BowserObj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
     f32 radius;
     f32 speed;
     s32 falling;
@@ -927,10 +927,10 @@ void dorrieDip_BowserReactProc(void) {
     radius = 450.0f;
     speed = 90.0f;
     falling = 0;
-    work->rotY = angles->angle[dorrieDip_BowserRaft];
+    work->rotY = rafts->angle[dorrieDip_BowserRaft];
     Hu3DMotionCopy(dorrieDip_BowserObj->model[0], dorrieDip_BowserObj->motion[1]);
     do {
-        work->pos.x = radius * sindf(angles->angle[dorrieDip_BowserRaft]);
+        work->pos.x = radius * sindf(rafts->angle[dorrieDip_BowserRaft]);
         work->pos.y += speed;
         speed -= 10.0f;
         radius += 30.0f;
@@ -942,7 +942,7 @@ void dorrieDip_BowserReactProc(void) {
                 Hu3DMotionAttrChange(dorrieDip_BowserObj->model[0], 2, 2);
             }
         }
-        work->pos.z = radius * cosdf(angles->angle[dorrieDip_BowserRaft]);
+        work->pos.z = radius * cosdf(rafts->angle[dorrieDip_BowserRaft]);
         HuPrcVSleep();
     } while (radius < 1050.0f);
     omDelPrcObj(NULL);
@@ -974,12 +974,12 @@ const DorrieDipFileTable dorrieDip_ItemFiles = { { 45, 46, 47, 48, 49, 50, 51, 5
 // Clear the rafts and let Baby Bowser gloat.
 void dorrieDip_TimeUpProc(void) {
     DorrieDipBowserWork *work = dorrieDip_BowserObj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
     s32 i;
     f32 speed;
 
     for (i = 0; i < 6; i++) {
-        angles->flags[i] &= ~DIP_RAFT_TURNING;
+        rafts->flags[i] &= ~DIP_RAFT_TURNING;
         Hu3DModelAttrChange(dorrieDip_RaftsObj->model[i + 6], 4, 4);
         if (i != dorrieDip_BowserRaft) {
             dorrieDip_RaftVanish(i);
@@ -1139,7 +1139,7 @@ typedef struct DorrieDipPuffsWork {
 
 // Create the six puffs.
 void dorrieDip_PuffsCreate(void) {
-    s32 tag = 0xA3D;
+    s32 attr = 0xA3D;
     omObjData *obj;
     DorrieDipPuffsWork *work;
     s32 i;
@@ -1149,7 +1149,7 @@ void dorrieDip_PuffsCreate(void) {
     work = obj->data = HuMemAllocTag(0x60, 31000);
     for (i = 0; i < 6; i++) {
         if (i == 0) {
-            obj->model[0] = ModelRead3(0x5D0008, tag);
+            obj->model[0] = ModelRead3(0x5D0008, attr);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
         }
@@ -1160,14 +1160,14 @@ void dorrieDip_PuffsCreate(void) {
 // Keep the puffs on the rafts and hide finished ones.
 void dorrieDip_PuffsUpdate(omObjData *obj) {
     DorrieDipPuffsWork *work = obj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
     s32 i;
     f32 x;
     f32 z;
 
     for (i = 0; i < 6; i++) {
-        x = sindf(angles->angle[i]) * 450.0f;
-        z = cosdf(angles->angle[i]) * 450.0f;
+        x = sindf(rafts->angle[i]) * 450.0f;
+        z = cosdf(rafts->angle[i]) * 450.0f;
         work->x[i] = x;
         work->y[i] = 50.0f;
         work->z[i] = z;
@@ -1191,10 +1191,10 @@ void dorrieDip_PuffsUpdate(omObjData *obj) {
 
 // Remove a raft and its item in a puff.
 void dorrieDip_RaftVanish(s32 index) {
-    DorrieDipPuffsWork *effect = dorrieDip_PuffsObj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
-    DorrieDipItemsWork *fish = dorrieDip_ItemsObj->data;
-    DorrieDipHeadWork *base = dorrieDip_DorrieObj->data;
+    DorrieDipPuffsWork *puffs = dorrieDip_PuffsObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
+    DorrieDipItemsWork *items = dorrieDip_ItemsObj->data;
+    DorrieDipHeadWork *head = dorrieDip_DorrieObj->data;
     s32 slot;
     s32 i;
     f32 x;
@@ -1204,7 +1204,7 @@ void dorrieDip_RaftVanish(s32 index) {
     Hu3DModelAttrChange(dorrieDip_RaftsObj->model[index + 6], 4, 4);
     slot = -1;
     for (i = 0; i < 5; i++) {
-        if (fish->raft[i] == index) {
+        if (items->raft[i] == index) {
             slot = i;
         }
     }
@@ -1214,18 +1214,18 @@ void dorrieDip_RaftVanish(s32 index) {
         }
         Hu3DModelAttrChange(dorrieDip_ItemsObj->model[slot + 5], 4, 4);
     }
-    x = sindf(angles->angle[index]) * 450.0f;
-    z = cosdf(angles->angle[index]) * 450.0f;
-    effect->x[index] = x;
-    effect->y[index] = 50.0f;
-    effect->z[index] = z;
+    x = sindf(rafts->angle[index]) * 450.0f;
+    z = cosdf(rafts->angle[index]) * 450.0f;
+    puffs->x[index] = x;
+    puffs->y[index] = 50.0f;
+    puffs->z[index] = z;
     if (index == dorrieDip_GrabbedRaft) {
-        effect->x[index] = base->mouth.x;
-        effect->y[index] = base->mouth.y;
-        effect->z[index] = base->mouth.z;
+        puffs->x[index] = head->mouth.x;
+        puffs->y[index] = head->mouth.y;
+        puffs->z[index] = head->mouth.z;
     }
-    angles->flags[index] &= ~DIP_RAFT_TURNING;
-    effect->flags[index] |= 1;
+    rafts->flags[index] &= ~DIP_RAFT_TURNING;
+    puffs->flags[index] |= 1;
     Hu3DModelAttrChange(dorrieDip_PuffsObj->model[index], 4, 0);
     Hu3DMotionAttrChange(dorrieDip_LakeObj->model[1], 1, 1);
 }
@@ -1270,7 +1270,7 @@ void dorrieDip_ItemFlyStart(void) {
 // The item arcs from Dorrie's mouth to the player.
 void dorrieDip_ItemFlyProc(void) {
     DorrieDipItemsWork *work;
-    DorrieDipHeadWork *base;
+    DorrieDipHeadWork *head;
     s32 index;
     s32 i;
     f32 stepX;
@@ -1280,7 +1280,7 @@ void dorrieDip_ItemFlyProc(void) {
 
     HuAudFXPlay(0x19);
     work = dorrieDip_ItemsObj->data;
-    base = dorrieDip_DorrieObj->data;
+    head = dorrieDip_DorrieObj->data;
     dorrieDip_ItemSprite = HuParticleEmitterCreate(0xB0004, 0x6A9);
     index = -1;
     for (i = 0; i < 5; i++) {
@@ -1294,8 +1294,8 @@ void dorrieDip_ItemFlyProc(void) {
     work->flags[index] &= ~DIP_ITEM_GRABBED;
     work->flags[index] &= ~DIP_ITEM_ON_RAFT;
     work->flags[index] |= DIP_ITEM_FLYING;
-    stepX = D_800EC598_minigame[0]->trans.x - base->mouth.x;
-    stepZ = D_800EC598_minigame[0]->trans.z - base->mouth.z;
+    stepX = D_800EC598_minigame[0]->trans.x - head->mouth.x;
+    stepZ = D_800EC598_minigame[0]->trans.z - head->mouth.z;
     y = work->y[index];
     for (i = 0; i < 30; i++) {
         work->x[index] += stepX / 30.0f;
@@ -1317,7 +1317,7 @@ extern omObjData *dorrieDip_SparklesObj;
 
 // Create the water sparkles.
 void dorrieDip_SparklesCreate(void) {
-    s32 tag = 0x69D;
+    s32 attr = 0x69D;
     omObjData *obj;
     s32 *flags;
     s32 i;
@@ -1327,7 +1327,7 @@ void dorrieDip_SparklesCreate(void) {
     flags = obj->data = HuMemAllocTag(0x24, 31000);
     for (i = 0; i < 9; i++) {
         if (i == 0) {
-            obj->model[0] = ModelRead3(0x5F000C, tag);
+            obj->model[0] = ModelRead3(0x5F000C, attr);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
         }
@@ -1407,7 +1407,7 @@ void dorrieDip_CpuChoose(void) {
     s32 kind;
     s32 total;
     s32 i;
-    s32 slot;
+    s32 raft;
 
     roll = (u8)((rand8() & 0xFF) % 100);
     for (kind = 0, total = 0; kind < 5; kind++) {
@@ -1419,44 +1419,44 @@ void dorrieDip_CpuChoose(void) {
     if (kind == 5) {
         kind = 4;
     }
-    slot = 0;
+    raft = 0;
     for (i = 0; i < 6; i++) {
         if (dorrieDip_RaftItems[i] == kind) {
-            slot = i;
+            raft = i;
         }
     }
     roll = (u8)((rand8() & 0xFF) % 100);
     switch (GwPlayer[dorrieDip_PlayerNo].cpu_difficulty) {
         case 0:
             if (roll < 20) {
-                slot = dorrieDip_BowserRaft;
+                raft = dorrieDip_BowserRaft;
             }
             break;
         case 1:
             if (roll < 15) {
-                slot = dorrieDip_BowserRaft;
+                raft = dorrieDip_BowserRaft;
             }
             break;
         case 2:
             if (roll < 10) {
-                slot = dorrieDip_BowserRaft;
+                raft = dorrieDip_BowserRaft;
             }
             break;
         case 3:
             if (roll < 5) {
-                slot = dorrieDip_BowserRaft;
+                raft = dorrieDip_BowserRaft;
             }
             break;
     }
     dorrieDip_CpuPlan.timer = 8;
-    dorrieDip_CpuPlan.index = slot;
-    dorrieDip_CpuPlan.active = 0;
+    dorrieDip_CpuPlan.raft = raft;
+    dorrieDip_CpuPlan.step = 0;
 }
 
 void dorrieDip_SpraysUpdate(omObjData *);
 // Create the water sprays behind the rafts.
 void dorrieDip_SpraysCreate(void) {
-    s32 tag = 0x6BD;
+    s32 attr = 0x6BD;
     omObjData *obj;
     DorrieDipSpraysWork *work;
     s32 i;
@@ -1466,7 +1466,7 @@ void dorrieDip_SpraysCreate(void) {
     work = obj->data = HuMemAllocTag(0x78, 31000);
     for (i = 0; i < 6; i++) {
         if (i == 0) {
-            obj->model[0] = ModelRead3(0x5F000D, tag);
+            obj->model[0] = ModelRead3(0x5F000D, attr);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
         }
@@ -1478,41 +1478,41 @@ void dorrieDip_SpraysCreate(void) {
 // Keep the sprays with their rafts and shrink them as the rafts slow.
 void dorrieDip_SpraysUpdate(omObjData *obj) {
     DorrieDipSpraysWork *work = obj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
     s32 i;
 
     for (i = 0; i < 6; i++) {
         if (i == 0) {
             omSetTra(obj, work->x[i], work->y[i], work->z[i]);
-            omSetRot(obj, 0.0f, angles->angle[i], 0.0f);
+            omSetRot(obj, 0.0f, rafts->angle[i], 0.0f);
             omSetSca(obj, work->scaleX[i], 1.0f, 1.0f);
         } else {
             Hu3DModelPosSet(obj->model[i], work->x[i], work->y[i], work->z[i]);
-            Hu3DModelRotSet(obj->model[i], 0.0f, angles->angle[i], 0.0f);
+            Hu3DModelRotSet(obj->model[i], 0.0f, rafts->angle[i], 0.0f);
             Hu3DModelScaleSet(obj->model[i], work->scaleX[i], 1.0f, 1.0f);
         }
         if (work->flags[i] & 1) {
-            work->scaleX[i] = (4.8f - angles->speed[i]) / 4.8f;
+            work->scaleX[i] = (4.8f - rafts->speed[i]) / 4.8f;
             if (work->scaleX[i] == 0.0f) {
                 Hu3DModelAttrChange(obj->model[i], 4, 4);
                 work->flags[i] &= ~1;
             }
         }
-        work->x[i] = sindf(angles->angle[i]) * 450.0f;
+        work->x[i] = sindf(rafts->angle[i]) * 450.0f;
         work->y[i] = dorrieDip_WaterHeight;
-        work->z[i] = cosdf(angles->angle[i]) * 450.0f;
+        work->z[i] = cosdf(rafts->angle[i]) * 450.0f;
     }
 }
 
 // Start one raft's spray.
 void dorrieDip_SprayStart(s32 index) {
-    DorrieDipSpraysWork *fish = dorrieDip_SpraysObj->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipSpraysWork *sprays = dorrieDip_SpraysObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
 
-    fish->flags[index] |= 1;
-    fish->x[index] = sindf(angles->angle[index]) * 450.0f;
-    fish->y[index] = dorrieDip_WaterHeight;
-    fish->z[index] = cosdf(angles->angle[index]) * 450.0f;
+    sprays->flags[index] |= 1;
+    sprays->x[index] = sindf(rafts->angle[index]) * 450.0f;
+    sprays->y[index] = dorrieDip_WaterHeight;
+    sprays->z[index] = cosdf(rafts->angle[index]) * 450.0f;
     Hu3DModelAttrChange(dorrieDip_SpraysObj->model[index], 4, 0);
     Hu3DMotionAttrChange(dorrieDip_SpraysObj->model[index], 2, 2);
 }
@@ -1520,16 +1520,16 @@ void dorrieDip_SprayStart(s32 index) {
 // Jump when the chosen raft comes round, then ground pound.
 void dorrieDip_CpuInput(void) {
     DorrieDipCharaWork *work = D_800EC598_minigame[0]->data;
-    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;
 
-    if (dorrieDip_CpuPlan.active == 0) {
-        if (angles->angle[dorrieDip_CpuPlan.index] >= 175.0f && angles->angle[dorrieDip_CpuPlan.index] < 185.0f) {
+    if (dorrieDip_CpuPlan.step == 0) {
+        if (rafts->angle[dorrieDip_CpuPlan.raft] >= 175.0f && rafts->angle[dorrieDip_CpuPlan.raft] < 185.0f) {
             D_800CDA7C_main[work->pad] |= 0x8000;
             D_800D5558_main[work->pad] |= 0x8000;
-            dorrieDip_CpuPlan.active++;
+            dorrieDip_CpuPlan.step++;
         }
     }
-    if (dorrieDip_CpuPlan.active != 0) {
+    if (dorrieDip_CpuPlan.step != 0) {
         if (--dorrieDip_CpuPlan.timer == 0) {
             D_800CDA7C_main[work->pad] |= 0x2000;
             D_800D5558_main[work->pad] |= 0x2000;

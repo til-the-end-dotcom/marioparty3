@@ -7,6 +7,7 @@
 // stands on Dorrie's head and ground pounds once: Dorrie dips the head and picks up whatever
 // raft is in front at that moment. The player keeps the item; picking up Baby Bowser, missing
 // every raft or not pounding within 10 seconds gives nothing.
+// The result goes back in the player's bonusCoin: the item number, or -1 for nothing.
 //
 // Names and comments come from reading the code. The original names are not known.
 

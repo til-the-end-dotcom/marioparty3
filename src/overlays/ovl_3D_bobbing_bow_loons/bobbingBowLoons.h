@@ -10,6 +10,7 @@
 // that bob up and down, each carrying a prize. The player presses A once. If the arrow hits a
 // balloon, its prize moves over to the player. If it misses, it comes down on the player's own
 // balloon and the player falls. After 10 seconds the arrow is shot anyway, but it can't hit.
+// The result goes back in the player's bonusCoin: the item number, or -1 for nothing.
 //
 // bobbingBowLoons_ArrowState: 0 missed, 2 time up, 3 A pressed, 4 arrow shot.
 // bobbingBowLoons_Prize is -1 until a balloon is caught.
@@ -24,7 +25,7 @@ typedef struct BobbingBowLoonsWork {
     /* 0x14 */ f32 x[5];
     /* 0x28 */ f32 y[5];
     /* 0x3C */ char unk3C[0x3C];
-    /* 0x78 */ s32 unk78;
+    /* 0x78 */ s32 riseSpeed;
 } BobbingBowLoonsWork;
 
 typedef struct BobbingBowLoonsArrow {
@@ -65,10 +66,10 @@ typedef struct BowLoonPop {
     s32 timer;
 } BowLoonPop;
 
-typedef struct BobOfs {
-    f32 x;
-    f32 y;
-} BobOfs;
+typedef struct BblBowserPos {
+    f32 height;
+    f32 headAngle;
+} BblBowserPos;
 
 typedef struct BbArrowWork {
     u32 flags;

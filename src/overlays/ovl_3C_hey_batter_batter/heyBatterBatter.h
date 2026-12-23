@@ -3,7 +3,8 @@
 
 // Hey, Batter, Batter! (overlay hey_batter_batter).
 //
-// One player bats against a single pitch. A is pressed once to swing. A swing 5 to 11 frames
+// One player bats against a single pitch from Baby Bowser; the game ends after that pitch.
+// A is pressed once to swing. A swing 5 to 11 frames
 // before the ball arrives hits it. The exact frame gives a hit zone from 0 to 6: zones 1 to
 // 5 hit one of the five coin panels, and zones 0 and 6 hit none. The panel's coins go to
 // bonusCoin, which stays -1 on a miss.
@@ -66,12 +67,12 @@ extern s16 heyBatterBatter_SignState;
 extern s16 heyBatterBatter_HitPanel;
 extern u16 D_800D530C_main;
 extern omObjData *heyBatterBatter_BatterObj;
-extern s16 heyBatterBatter_DecorModels[];
-extern s16 heyBatterBatter_DecorPhases[];
+extern s16 heyBatterBatter_CloudModels[];
+extern s16 heyBatterBatter_CloudPhases[];
 extern s16 heyBatterBatter_BurstMotions[2];
 extern s16 heyBatterBatter_BurstRequestF[2];
 extern s32 D_800A178C_main[][6];
-extern s16 heyBatterBatter_BatterSubMotions[4];
+extern s16 heyBatterBatter_BatterFaces[4];
 extern HeyBatterCam heyBatterBatter_Camera;
 extern u16 D_800A11DC_main[5];
 extern s16 heyBatterBatter_MissF;
@@ -81,7 +82,7 @@ extern s16 heyBatterBatter_BatterCommand;
 extern s16 heyBatterBatter_SceneState;
 extern s16 heyBatterBatter_ResultMes;
 extern s16 heyBatterBatter_SceneTimer;
-extern s16 heyBatterBatter_BatterSubMotion1;
+extern s16 heyBatterBatter_BatterFaceFinish;
 extern u16 D_800A11D0_main[];
 extern s16 heyBatterBatter_IntroStep;
 extern s16 heyBatterBatter_IntroTimer;
@@ -96,9 +97,9 @@ extern s16 heyBatterBatter_OutroStep;
 extern s16 heyBatterBatter_OutroCamTime;
 extern Vec heyBatterBatter_HitCamRot;
 extern Vec heyBatterBatter_HitCamCenter;
-extern s16 heyBatterBatter_BatterSubMotion2;
-extern s16 heyBatterBatter_BatterSubMotion3;
-extern Vec heyBatterBatter_DecorPos[];
+extern s16 heyBatterBatter_BatterFaceHappy;
+extern s16 heyBatterBatter_BatterFaceSad;
+extern Vec heyBatterBatter_CloudPos[];
 extern s16 heyBatterBatter_PrevBatterMotion;
 extern s16 heyBatterBatter_BatterStep;
 extern s16 heyBatterBatter_BatterTimer;
@@ -128,7 +129,7 @@ void heyBatterBatter_CreateObjects(omObjData *obj);
 void heyBatterBatter_CheckExit(omObjData *obj);
 void heyBatterBatter_PickComSwing(void);
 void heyBatterBatter_UpdateScene(omObjData *obj);
-void heyBatterBatter_InitDecor(omObjData *obj);
+void heyBatterBatter_InitClouds(omObjData *obj);
 void heyBatterBatter_InitBatter(omObjData *obj);
 void heyBatterBatter_InitPitcher(omObjData *obj);
 void heyBatterBatter_InitPanels(omObjData *obj);
@@ -145,7 +146,7 @@ void heyBatterBatter_UpdatePlay(omObjData *obj);
 void heyBatterBatter_MoveCamera(f32 zoom0, Vec rot0, Vec center0, f32 zoom1, Vec rot1, Vec center1, f32 duration, f32 time);
 void GMesPosSet(s16, f32, f32);
 s16 heyBatterBatter_CreateSprite(s32 file, u16 attr, u16 prio, s16 x, s16 y);
-void heyBatterBatter_UpdateDecor(void);
+void heyBatterBatter_UpdateClouds(void);
 void Hu3DModelHookSet(s16, s16, char *);
 void HmfAnimFlagSet(s16, s32, s32);
 void heyBatterBatter_UpdatePitcher(omObjData *obj);

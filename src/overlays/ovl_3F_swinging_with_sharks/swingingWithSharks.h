@@ -5,7 +5,8 @@
 //
 // One player swings on a rope over shark-filled water and presses A to jump off, aiming
 // for one of five floats. Each float shows a coin number. Landing on one puts that many
-// coins in bonusCoin, which stays -1 if the player hits the water. When the time runs out,
+// coins in bonusCoin, which stays -1 if the player hits the water. The one jump ends the
+// game. When the time runs out,
 // the player is made to jump at the next forward point of the swing.
 //
 // A COM player waits a short random time, then either aims for one randomly chosen float
@@ -16,7 +17,7 @@
 //
 // swingingWithSharks_Models indices: 0 sea, 2 rope, 3-7 floats, 8-17 parts of the number
 // signs, 18-22 ripples, 23-27 float splashes, 32 player, 33 player shadow, 44 and 47 the
-// host (who turns their head to watch the player).
+// host, Baby Bowser (47 turns his head to watch the player).
 //
 // Unnamed shared functions used (meanings inferred from use):
 //   func_8001Cxxx_main  model flags and motions (flag 4 hides a model)
@@ -181,7 +182,7 @@ void swingingWithSharks_SharkProc(void);
 void swingingWithSharks_InitWakes(void);
 void swingingWithSharks_InitHostAngle(void);
 void swingingWithSharks_UpdateRopeSwing(omObjData *obj);
-void swingingWithSharks_StartCameraMove(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, u16 time);
+void swingingWithSharks_StartCameraMove(f32 x, f32 y, f32 z, f32 centerX, f32 centerY, f32 centerZ, f32 zoom, u16 time);
 void Hu3DModelPosGet(s16, Vec *);
 s16 HmfAnimRead(HmfData *, s32, char *);
 void HmfAnimBankSet(s32, u8);

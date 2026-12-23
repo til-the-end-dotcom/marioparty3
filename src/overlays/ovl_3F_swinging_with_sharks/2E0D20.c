@@ -4,8 +4,8 @@
 // Overlay entry: camera, lights, objects and the scene.
 void swingingWithSharks_OverlayMain(void) {
     s32 i;
-    s16 *model;
-    s32 r;
+    s16 *ripple;
+    s32 pick;
 
     omInitObjMan(20, 10);
     omSysObjInit();
@@ -59,8 +59,8 @@ void swingingWithSharks_OverlayMain(void) {
         swingingWithSharks_ComAimF = (rand8() & 0xFF) > swingingWithSharks_ComAimThreshold[GwPlayer[swingingWithSharks_PlayerNo].cpu_difficulty];
         swingingWithSharks_ComWait = (rand8() & 0x1F) + 15;
         if (swingingWithSharks_ComAimF != 0) {
-            r = (rand8() & 0xFF) * 5;
-            swingingWithSharks_ComJumpAngle = ((HmfModelData[swingingWithSharks_FloatModels[r >> 8]].pos.x + 70.0f) / 1000.0f) * 70.0f + 10.0f;
+            pick = (rand8() & 0xFF) * 5;
+            swingingWithSharks_ComJumpAngle = ((HmfModelData[swingingWithSharks_FloatModels[pick >> 8]].pos.x + 70.0f) / 1000.0f) * 70.0f + 10.0f;
         }
     }
     swingingWithSharks_InitRope();
@@ -74,9 +74,9 @@ void swingingWithSharks_OverlayMain(void) {
     swingingWithSharks_SetRopeAngle(0.0f);
     swingingWithSharks_GetStepPos(&swingingWithSharks_PrevStepPos);
     swingingWithSharks_SceneTimer = 0;
-    model = &swingingWithSharks_SinkRippleModel;
-    Hu3DModelColorChangeInit(*model);
-    Hu3DModelDynamicFree(*model);
+    ripple = &swingingWithSharks_SinkRippleModel;
+    Hu3DModelColorChangeInit(*ripple);
+    Hu3DModelDynamicFree(*ripple);
     GMesPreload(swingingWithSharks_PreloadChars, 1);
     swingingWithSharks_InitWakes();
     omAddPrcObj(swingingWithSharks_SharkProc, 0x3F00, 0x2000, 0);
@@ -333,13 +333,13 @@ void swingingWithSharks_UpdatePlayerSplash(omObjData *obj) {
 // The player has landed and rides the float down.
 void swingingWithSharks_UpdatePlayerLand(omObjData *obj) {
     s16 model = swingingWithSharks_Models[32];
-    HmfModel *target;
+    HmfModel *landed;
 
     if (HmfModelData[model].unk02 == swingingWithSharks_Motions[37] && HmfModelData[model].unk40 >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
         Hu3DMotionShiftSet(model, swingingWithSharks_Motions[32], 0, 16, 2);
     }
-    target = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
-    Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, target->pos.y + 80.0f, swingingWithSharks_PlayerPos.z);
+    landed = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
+    Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, landed->pos.y + 80.0f, swingingWithSharks_PlayerPos.z);
     if (++obj->work[0] > 20) {
         obj->work[0] = 0;
         Hu3DMotionShiftSet(swingingWithSharks_Models[47], swingingWithSharks_Motions[49], 0, 4, 0);
@@ -350,10 +350,10 @@ void swingingWithSharks_UpdatePlayerLand(omObjData *obj) {
 // Centers on the float and cheers.
 void swingingWithSharks_UpdatePlayerCheer(omObjData *obj) {
     s16 model = swingingWithSharks_Models[32];
-    HmfModel *target = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
+    HmfModel *landed = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
 
-    swingingWithSharks_PlayerPos.x = (target->pos.x - swingingWithSharks_PlayerPos.x) / 2.0f + swingingWithSharks_PlayerPos.x;
-    Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, target->pos.y + 80.0f, swingingWithSharks_PlayerPos.z);
+    swingingWithSharks_PlayerPos.x = (landed->pos.x - swingingWithSharks_PlayerPos.x) / 2.0f + swingingWithSharks_PlayerPos.x;
+    Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, landed->pos.y + 80.0f, swingingWithSharks_PlayerPos.z);
     if (obj->work[0] == 0) {
         Hu3DMotionShiftSet(model, swingingWithSharks_Motions[38], 0, 4, 2);
     }
@@ -448,8 +448,8 @@ const char swingingWithSharks_StepPartName[] = "step";
 // Sets up the floats and their coin numbers.
 void swingingWithSharks_InitFloats(void) {
     s16 i;
-    s16 *model;
-    s16 *shadow;
+    s16 *sign;
+    s16 *ripple;
     SharksFloat *floatObj;
 
     for (i = 0; i < 5; i++) {
@@ -459,14 +459,14 @@ void swingingWithSharks_InitFloats(void) {
         floatObj->phase = rand8() & 0xF8;
         floatObj->sinkTime = 0;
         floatObj->swayAmp = 30;
-        model = &swingingWithSharks_Models[i + 8];
-        HmfAnimBankSet(HmfAnimRead(HmfModelData[*model].hmf, 0x21002C, "m259_30_000_DEF"), D_800A11D0_main[i]);
-        shadow = &swingingWithSharks_Models[i + 18];
-        Hu3DModelRemakeStatic(*model);
-        Hu3DModelDynamicFree(*model);
+        sign = &swingingWithSharks_Models[i + 8];
+        HmfAnimBankSet(HmfAnimRead(HmfModelData[*sign].hmf, 0x21002C, "m259_30_000_DEF"), D_800A11D0_main[i]);
+        ripple = &swingingWithSharks_Models[i + 18];
+        Hu3DModelRemakeStatic(*sign);
+        Hu3DModelDynamicFree(*sign);
         floatObj->rippleTimer = (u8)(rand8() & 0x3F);
-        Hu3DModelColorChangeInit(*shadow);
-        Hu3DModelDynamicFree(*shadow);
+        Hu3DModelColorChangeInit(*ripple);
+        Hu3DModelDynamicFree(*ripple);
     }
     swingingWithSharks_Sparkle = HuParticleEmitterCreate(0xB0004, 0x2A9);
     HuParticleFlagSet(swingingWithSharks_Sparkle, 1, 0);
@@ -596,60 +596,60 @@ void swingingWithSharks_UpdateFloats(omObjData *obj) {
 
 // Creates the coin number and sparkle over the float landed on.
 void swingingWithSharks_StartPrize(omObjData *obj) {
-    HmfModel *model = &HmfModelData[swingingWithSharks_FloatModels[swingingWithSharks_LandedFloat]];
-    s16 id;
+    HmfModel *landed = &HmfModelData[swingingWithSharks_FloatModels[swingingWithSharks_LandedFloat]];
+    s16 number;
 
     swingingWithSharks_PrizeSpr = SprModelRead(swingingWithSharks_PrizeSprFiles[D_800A11D0_main[swingingWithSharks_LandedFloat]], 0xA4, 0x10);
-    id = D_800CBB60_main[swingingWithSharks_PrizeSpr].model;
-    Hu3DModelScaleSet(id, 5.0f, 5.0f, 5.0f);
-    Hu3DModelPosSet(id, model->pos.x, 200.0f, model->pos.z - 80.0f);
+    number = D_800CBB60_main[swingingWithSharks_PrizeSpr].model;
+    Hu3DModelScaleSet(number, 5.0f, 5.0f, 5.0f);
+    Hu3DModelPosSet(number, landed->pos.x, 200.0f, landed->pos.z - 80.0f);
     HmfSprRestart(swingingWithSharks_PrizeSpr);
     obj->work[0] = 0;
     obj->work[1] = 0;
     HuParticleFlagSet(swingingWithSharks_Sparkle, 1, 1);
     HuParticleEmitterParamSet(swingingWithSharks_Sparkle, 8.0f, 20.0f, 10.0f);
     HuParticleEmitterWidthSet(swingingWithSharks_Sparkle, 150.0f);
-    HuParticleEmitterPosSet(swingingWithSharks_Sparkle, model->pos.x, 200.0f, model->pos.z - 80.0f);
+    HuParticleEmitterPosSet(swingingWithSharks_Sparkle, landed->pos.x, 200.0f, landed->pos.z - 80.0f);
     HuAudFXPlay(0x4EE);
     obj->func = swingingWithSharks_UpdatePrize;
 }
 
 // Raises the coin number and awards the coins.
 void swingingWithSharks_UpdatePrize(omObjData *obj) {
-    HmfModel *target = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
+    HmfModel *landed = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
     s16 model = D_800CBB60_main[swingingWithSharks_PrizeSpr].model;
-    HmfModel *spr = &HmfModelData[model];
+    HmfModel *numberModel = &HmfModelData[model];
 
     switch (obj->work[0]) {
         case 0:
-            Hu3DModelPosSet(model, target->pos.x, sindf(obj->work[1] * 9.0f) * 200.0f + 200.0f, target->pos.z - (80.0f - sindf(obj->work[1] * 9.0f) * 80.0f));
-            HuParticleEmitterPosSet(swingingWithSharks_Sparkle, spr->pos.x, spr->pos.y - 50.0f, spr->pos.z);
+            Hu3DModelPosSet(model, landed->pos.x, sindf(obj->work[1] * 9.0f) * 200.0f + 200.0f, landed->pos.z - (80.0f - sindf(obj->work[1] * 9.0f) * 80.0f));
+            HuParticleEmitterPosSet(swingingWithSharks_Sparkle, numberModel->pos.x, numberModel->pos.y - 50.0f, numberModel->pos.z);
             if (++obj->work[1] > 10) {
                 GwPlayer[swingingWithSharks_PlayerNo].bonusCoin = D_800A11D0_main[swingingWithSharks_LandedFloat];
                 obj->work[0] = 1;
                 obj->work[1] = 0;
-                swingingWithSharks_StartCameraMove(334.0f, 0.0f, 0.0f, target->pos.x, 300.0f, target->pos.z, 2500.0f, 20);
+                swingingWithSharks_StartCameraMove(334.0f, 0.0f, 0.0f, landed->pos.x, 300.0f, landed->pos.z, 2500.0f, 20);
             }
             break;
         case 1:
             HmfModelData[model].pos.y = sindf(obj->work[1]) * 20.0f + 400.0f;
-            HuParticleEmitterPosSet(swingingWithSharks_Sparkle, spr->pos.x, spr->pos.y - 50.0f, spr->pos.z);
+            HuParticleEmitterPosSet(swingingWithSharks_Sparkle, numberModel->pos.x, numberModel->pos.y - 50.0f, numberModel->pos.z);
             obj->work[1] += 10;
             break;
     }
 }
 
 // Starts moving the camera to a rotation, center and zoom.
-void swingingWithSharks_StartCameraMove(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, u16 time) {
+void swingingWithSharks_StartCameraMove(f32 x, f32 y, f32 z, f32 centerX, f32 centerY, f32 centerZ, f32 zoom, u16 time) {
     swingingWithSharks_CamStartRot = CRot;
     swingingWithSharks_CamStartCenter = Center;
     swingingWithSharks_CamStartZoom = CZoom;
     swingingWithSharks_CamTargetRot.x = x;
     swingingWithSharks_CamTargetRot.y = y;
     swingingWithSharks_CamTargetRot.z = z;
-    swingingWithSharks_CamTargetCenter.x = rx;
-    swingingWithSharks_CamTargetCenter.y = ry;
-    swingingWithSharks_CamTargetCenter.z = rz;
+    swingingWithSharks_CamTargetCenter.x = centerX;
+    swingingWithSharks_CamTargetCenter.y = centerY;
+    swingingWithSharks_CamTargetCenter.z = centerZ;
     swingingWithSharks_CamTargetZoom = zoom;
     swingingWithSharks_CamMoveTime = time;
     swingingWithSharks_CamMoveLeft = time;
@@ -691,7 +691,7 @@ void swingingWithSharks_UpdateSea(void) {
 
 // Poses the rope and step, and sets the rope sound's pitch and volume.
 void swingingWithSharks_SetRopeAngle(f32 angle) {
-    SharksModelPart *motion;
+    SharksModelPart *step;
     f32(*mtx)[4];
     f32(*mtx2)[4];
     s32 deg;
@@ -707,10 +707,10 @@ void swingingWithSharks_SetRopeAngle(f32 angle) {
     mtx = Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_RopePartName)->mtx;
     Hu3DMtxCopy(mtx, swingingWithSharks_RopeBaseMtx);
     swingingWithSharks_RotateMatrix(mtx, angle);
-    motion = Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_StepPartName);
-    mtx2 = motion->mtx;
+    step = Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_StepPartName);
+    mtx2 = step->mtx;
     Hu3DMtxCopy(mtx2, mtx);
-    Hu3DMtxTransApply(mtx2, motion->unk08, motion->unk0C, motion->unk10);
+    Hu3DMtxTransApply(mtx2, step->unk08, step->unk0C, step->unk10);
 }
 
 // World position of the rope's step.
@@ -1026,13 +1026,13 @@ void swingingWithSharks_SwimPath(SharksPathPoint *keys, s16 model, f32 end) {
     }
 }
 
-// Turns the host's head toward the player.
+// Turns Baby Bowser's head toward the player.
 void swingingWithSharks_UpdateHostHead(void) {
     s16 model = swingingWithSharks_Models[47];
     s16 cur = HmfModelData[model].unk02;
-    HmfModel *target;
-    HmfModel *m;
-    SharksModelPart *motion;
+    HmfModel *player;
+    HmfModel *host;
+    SharksModelPart *head;
     f32 angle;
     f32 dx;
     f32 dy;
@@ -1042,17 +1042,17 @@ void swingingWithSharks_UpdateHostHead(void) {
         Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x46);
         return;
     }
-    target = &HmfModelData[swingingWithSharks_Models[32]];
-    m = &HmfModelData[model];
-    dx = target->pos.x - m->pos.x;
-    dy = target->pos.y - m->pos.y;
-    dz = target->pos.z - m->pos.z;
+    player = &HmfModelData[swingingWithSharks_Models[32]];
+    host = &HmfModelData[model];
+    dx = player->pos.x - host->pos.x;
+    dy = player->pos.y - host->pos.y;
+    dz = player->pos.z - host->pos.z;
     angle = atan2df(dx, dz);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x46);
-    motion = Hu3DModelObjGroupGet(model, "c162_000-atama");
-    motion->unk14 = motion->unk38 = angle - m->rot.y;
+    head = Hu3DModelObjGroupGet(model, "c162_000-atama");
+    head->unk14 = head->unk38 = angle - host->rot.y;
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x45);
-    motion->unk10 = motion->unk34 = -atan2df(dy, dz);
+    head->unk10 = head->unk34 = -atan2df(dy, dz);
 }
 
 // Projects the player's shadow onto the water.
@@ -1185,6 +1185,7 @@ void swingingWithSharks_UpdateHost(void) {
 
     if (swingingWithSharks_SceneState >= 3 && HmfModelData[swingingWithSharks_Models[47]].unk02 == swingingWithSharks_Motions[49]) {
         if (swingingWithSharks_HostTimer == 0) {
+    // the model number is used as an index into the table again, so this is not model 44
             Hu3DMotionShiftSet(swingingWithSharks_Models[model], swingingWithSharks_Motions[45], 0, 4, 2);
         }
         if (++swingingWithSharks_HostTimer >= 30) {

@@ -9,7 +9,6 @@
 // a player out. The game ends when three or four players are out, or after 30 seconds. Those who
 // lasted longest win; if all four lasted the same time, nobody does.
 // bonusCoin is set to each player's final place (0 for first), not to a number of coins.
-// bonusCoin is set to each player's final place (0 for first), not to a number of coins.
 //
 // Names and comments come from reading the code. The original names are not known.
 

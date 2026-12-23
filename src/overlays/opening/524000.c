@@ -236,8 +236,8 @@ void opIntroObjectSetup(void) {
     opDemoCreate();
 }
 
-// Event 2: the opening demo without sound and without waiting for the player. No caller of this
-// event was found in the C code.
+// Event 2: the opening demo shown after the boot logos (called from boot). It has its own music,
+// leaves out most sound effects and does not wait for the player at the messages.
 void opDemoObjectSetup(void) {
     opObjectInit();
     opDemoCreate();

@@ -2,8 +2,9 @@
 //
 // Event 0 is the title screen. Event 1 is the story told when Story Mode starts: the
 // Millennium Star, the six characters, the stamp card and Baby Bowser, with message windows.
-// Event 2 plays it without sound. The things on screen are kept in numbered slots for
-// sprites, models, windows and effect objects, with a small helper for each operation.
+// Event 2 is a shorter version shown after the boot logos: its messages go on by themselves and
+// most sound effects are left out. The things on screen are kept in numbered slots for sprites,
+// models, windows and effect objects, with a small helper for each operation.
 
 #include "common.h"
 #include "../ovl_80_shared_board/FA250.h"
@@ -1026,9 +1027,9 @@ static inline void opDemoSprInit(void) {
     }
 }
 
-// The opening demo, scene by scene. In events 0 and 1 (interactive) it plays sound and waits for
-// the player at the messages; otherwise the messages stay up for a fixed time and it stops before
-// the last scene. Model slots 0 to 5 are Mario, Luigi, Peach, Yoshi, Wario and DK.
+// The opening demo, scene by scene. For the Story Mode intro (interactive) it plays every sound
+// and waits for the player at the messages. After the boot logos the messages stay up for a fixed
+// time, most sound effects are left out and it stops before the last scene. Model slots 0 to 5 are Mario, Luigi, Peach, Yoshi, Wario and DK.
 void opDemoEvent(void) {
     s32 interactive;
     s32 i;

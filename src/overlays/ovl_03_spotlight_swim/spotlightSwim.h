@@ -19,7 +19,7 @@
 // spotlightSwim_Swimmer.dive: 0 on the surface, 1 diving, 2 just surfaced and resting. A computer
 // swimmer's comMode: 0 keep the heading, 1 circle a point of the pool, 2 head away from the lights.
 //
-// Character 5 is the one with its own ripple and shadow placement.
+// Character 5 (Donkey Kong) is the one with its own ripple and shadow placement.
 //
 // The spotlights are drawn into a 160x120 picture that is laid over the screen.
 

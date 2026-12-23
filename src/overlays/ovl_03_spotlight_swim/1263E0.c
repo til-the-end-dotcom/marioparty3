@@ -577,7 +577,7 @@ void spotlightSwim_RippleUpdate(omObjData *obj) {
                 }
                 Hu3DModelTPLvlSet(obj->model[6], spotlightSwim_Ripple.alpha1);
             }
-            // The second ring. For character 5 this moves the first ring again instead.
+            // The second ring. For Donkey Kong (character 5) this moves the first ring again instead.
             if (spotlightSwim_Ripple.timer == 8) {
                 Hu3DMotionTimeSet(obj->model[7], 0.0f);
                 Hu3DModelAttrChange(obj->model[7], 4, 0);
@@ -673,7 +673,7 @@ void spotlightSwim_BubbleStart(omObjData *obj) {
     }
 }
 
-// FALSE when the stick pushes past the side of the pool, and set bit 0 of the swimmer's edgeHit
+// FALSE when the stick pushes past the side of the pool. Also sets bit 0 of the swimmer's edgeHit
 // (SpotPlayer[9] is that byte).
 s8 spotlightSwim_CanMoveX(omObjData *obj) {
     if ((D_800CBB6E_main[obj->work[3]] < 3 && obj->trans.x <= -450.0f) || (D_800CBB6E_main[obj->work[3]] >= 4 && 450.0f <= obj->trans.x)) {
@@ -1792,9 +1792,8 @@ typedef struct SpotSwimWork {
 extern s16 spotlightSwim_EndingMode;
 void spotlightSwim_RippleUpdate(omObjData *);
 
-// The ending. When the swimmer escaped, Lakitu comes down, lifts them out of the pool and flies
-// off. When the swimmer was caught, model 2 drops on them from above and splashes. What that model
-// is was not checked.
+// The ending. When the swimmer escaped, Lakitu comes down with a ladder (model 1), lifts them out of
+// the pool and flies off. When the swimmer was caught, a cage (model 2) drops on them and splashes.
 void spotlightSwim_EndingUpdate(omObjData *obj) {
     SpotSwimWork *w = &spotlightSwim_EndingObj;
 

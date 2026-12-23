@@ -807,7 +807,7 @@ typedef struct MusCmdSlot {
     /* 0x2C */ s8 fadeVol;
     /* 0x2D */ char unk2D[2];
     /* 0x2F */ s8 vol;
-    /* 0x30 */ u8 resumeSlot;
+    /* 0x30 */ u8 waitSlot;
     /* 0x31 */ u8 resumeTime;
     /* 0x32 */ s8 isJingle;
 } MusCmdSlot; // size: 0x34
@@ -961,7 +961,7 @@ void HuSndMusCmdExec(void) {
                             }
                             e->flags = (e->flags | 8) & ~0x10;
                             e->fadeTimer = 0;
-                            e->resumeSlot = msg->slot;
+                            e->waitSlot = msg->slot;
                             e->resumeTime = D_800A97B8_main->songs[e->song].resumeTime[0];
                             e->flags |= 0x40;
                         }

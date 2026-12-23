@@ -8,9 +8,13 @@
 //
 // All four players fall through the sky holding parasols. The stick moves left and right. A opens
 // or closes the parasol: with it open a player drifts up the screen, with it closed the player
-// drops down the screen. Throwers at the sides toss out coins, coin bags (5 coins) and hazards.
-// A hazard spins the player helplessly for a moment, followed by a short blinking time. Players
-// can also bump each other. Coins go straight to each player's game coins.
+// drops down the screen. Hammer Bros at the sides (the code calls them throwers) toss out coins,
+// coin bags (5 coins) and hazards. A hazard spins the player helplessly for a moment, followed by a
+// short blinking time. Players can also bump each other. Coins go straight to each player's game
+// coins.
+//
+// The game lasts 30 seconds, then the players land on the vehicle. Nobody wins or loses: each
+// player keeps the coins they caught.
 //
 // parasolPlummet_State: 0 intro (players jump from the vehicle), 1 "start" message, 2 play,
 // 3 finish (players land on the vehicle), 4 result, 5 fade out.
@@ -24,11 +28,11 @@
 
 typedef struct {
     /* 0x00 */ char unk00[0x14];
-    /* 0x14 */ s32 unk14;
+    /* 0x14 */ s32 flags;
     /* 0x18 */ char unk18[0x24];
-    /* 0x3C */ s32 unk3C;
+    /* 0x3C */ s32 blinkTimer;
     /* 0x40 */ char unk40[4];
-    /* 0x44 */ s32 unk44;
+    /* 0x44 */ s32 stunTimer;
 } ParasolStunWork;
 
 typedef struct UnkSlotSynch20 {
@@ -43,11 +47,11 @@ typedef struct UnkSlotSynch10 {
     /* 0x0E */ char unk_0E[2];
 } UnkSlotSynch10; // sizeof 0x10
 
-typedef struct ParasolCameraData {
+typedef struct ParasolVehicleWork {
     /* 0x00 */ Vec pos;
     /* 0x0C */ f32 angle;
     /* 0x10 */ s32 flags;
-} ParasolCameraData; // size 0x14
+} ParasolVehicleWork; // size 0x14
 
 typedef struct ParasolPlummetSpeed {
     /* 0x00 */ char unk00[0xC];
@@ -84,15 +88,15 @@ typedef struct ParasolBlinkS {
 
 typedef struct ParasolWork5C {
     char pad0[0x10];
-    s8 unk10;
+    s8 openF;
     char pad11[3];
     s32 flags;
     char pad18[0xE];
     s16 player;
     char pad28[0x18];
-    s32 unk40;
+    s32 hurtTimer;
     char pad44[4];
-    s32 unk48;
+    s32 tilt;
 } ParasolWork5C;
 
 typedef struct ParasolSpin5C {
@@ -113,11 +117,11 @@ typedef struct ParasolInput5C {
 
 typedef struct ParasolChute28 {
     char pad0[0x10];
-    u8 unk10;
+    u8 openF;
     char pad11[3];
     s32 flags;
     char pad18[0xE];
-    s16 sfx;
+    s16 playerNo;
 } ParasolChute28;
 
 typedef struct ParasolThrowerWork {
@@ -130,32 +134,32 @@ typedef struct ParasolThrowerWork {
     /* 0x22 */ s16 timer;
 } ParasolThrowerWork;
 
-typedef struct ParasolTimerHud {
+typedef struct ParasolBgWork {
     /* 0x00 */ f32 x[2];
     /* 0x08 */ s16 file;
     /* 0x0A */ s16 sprite[2];
     /* 0x0E */ char pad0E[6];
-} ParasolTimerHud; // size 0x14
+} ParasolBgWork; // size 0x14
 
-typedef struct ParasolPush5C {
+typedef struct ParasolPlayerWork {
     /* 0x00 */ Vec pos;
     /* 0x0C */ f32 angle;
-    /* 0x10 */ s8 unk10;
+    /* 0x10 */ s8 openF;
     /* 0x14 */ s32 flags;
     /* 0x18 */ s32 timer;
     /* 0x1C */ char pad1C[8];
     /* 0x24 */ s32 player;
     /* 0x28 */ f32 speedY;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
+    /* 0x2C */ f32 jumpSpeed;
+    /* 0x30 */ f32 finishFallSpeed;
     /* 0x34 */ f32 push;
     /* 0x38 */ s32 cpuWait;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
+    /* 0x3C */ s32 blinkTimer;
+    /* 0x40 */ s32 hurtTimer;
+    /* 0x44 */ s32 stunTimer;
     /* 0x48 */ f32 tilt;
     /* 0x4C */ s32 rank;
-} ParasolPush5C;
+} ParasolPlayerWork;
 
 typedef struct ParasolCloudWork {
     /* 0x00 */ f32 x;
@@ -167,7 +171,7 @@ typedef struct ParasolCloudWork {
     /* 0x18 */ s32 slot;
 } ParasolCloudWork;
 
-typedef struct ParasolItem28 {
+typedef struct ParasolItemWork {
     /* 0x00 */ f32 spin;
     /* 0x04 */ s32 slot;
     /* 0x08 */ f32 x;
@@ -178,14 +182,14 @@ typedef struct ParasolItem28 {
     /* 0x1C */ u16 flags;
     /* 0x20 */ f32 scale;
     /* 0x24 */ u8 kind;
-} ParasolItem28;
+} ParasolItemWork;
 
-typedef struct ParasolBgSprites {
+typedef struct ParasolSideWork {
     /* 0x00 */ f32 x[6];
     /* 0x18 */ f32 y[6];
     /* 0x30 */ s16 unk30;
     /* 0x32 */ s16 sprite[6];
-} ParasolBgSprites; // size 0x40
+} ParasolSideWork; // size 0x40
 
 typedef struct SprModelEntry {
     /* 0x00 */ u16 unk00;

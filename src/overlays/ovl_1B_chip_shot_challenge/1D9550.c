@@ -5,7 +5,7 @@
 // Overlay entry: creates the objects and works out the turn order.
 void chipShotChallenge_OverlayMain(void) {
     u8 cam;
-    u16 spr;
+    u16 sprite;
     s32 i;
     s32 j;
 
@@ -36,10 +36,10 @@ void chipShotChallenge_OverlayMain(void) {
     omAddObj(3, 25, 10, -1, chipShotChallenge_InitHud);
     chipShotChallenge_BallObj = omAddObj(3, 10, 0, -1, chipShotChallenge_InitBall);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    spr = InitEspriteSlot(espFileLoad(0x3C001E), 0, 1);
-    espDispOn(spr);
-    espPosSet(spr, 160, 120);
-    espAttrSet(spr, 0x4000);
+    sprite = InitEspriteSlot(espFileLoad(0x3C001E), 0, 1);
+    espDispOn(sprite);
+    espPosSet(sprite, 160, 120);
+    espAttrSet(sprite, 0x4000);
     WipeCreateIn(0xFF, 16);
     MgFlowInit((MgFlowData *)chipShotChallenge_FlowData);
     D_800EB930_minigame = 45;
@@ -83,7 +83,8 @@ void chipShotChallenge_ExitAfterFade(void) {
     }
 }
 
-// Camera move while the flag is flown in and dropped at the hole.
+// Camera move while Lakitu flies in and drops the flag at the hole. The code calls Lakitu
+// the carrier.
 void chipShotChallenge_UpdateIntro(omObjData *obj) {
     s32 time = MgFlowTimeGet();
 
@@ -165,7 +166,7 @@ void chipShotChallenge_UpdateIntro(omObjData *obj) {
 void chipShotChallenge_UpdateCourse(omObjData *obj) {
     ChipShotActorWork *work;
     omObjData *player;
-    f32 min;
+    f32 minDist;
     f32 scale;
     s32 time;
     s32 file;
@@ -194,10 +195,10 @@ void chipShotChallenge_UpdateCourse(omObjData *obj) {
                 break;
             case 3:
                 if (time == 0) {
-                    min = 10000.0f;
+                    minDist = 10000.0f;
                     for (i = 0; i < 4; i++) {
-                        if (chipShotChallenge_Distances[i] < min) {
-                            min = chipShotChallenge_Distances[i];
+                        if (chipShotChallenge_Distances[i] < minDist) {
+                            minDist = chipShotChallenge_Distances[i];
                             chipShotChallenge_Closest = i;
                         }
                         if (chipShotChallenge_Distances[i] == 0.0f) {
@@ -214,7 +215,7 @@ void chipShotChallenge_UpdateCourse(omObjData *obj) {
                         }
                     } else {
                         for (i = 0; i < 4; i++) {
-                            if (i != chipShotChallenge_Closest && (s32)min == (s32)chipShotChallenge_Distances[i]) {
+                            if (i != chipShotChallenge_Closest && (s32)minDist == (s32)chipShotChallenge_Distances[i]) {
                                 chipShotChallenge_Closest = -1;
                             }
                         }
@@ -517,52 +518,52 @@ void chipShotChallenge_InitHud(omObjData *obj) {
 
 // Shows the ball's distance from the hole.
 void chipShotChallenge_ShowDistance(s16 value) {
-    s16 *spr;
-    s16 *score;
+    s16 *group;
+    s16 *digits;
     s16 digit;
     s16 rest;
 
     if ((s16)(value / 1000) != 0) {
-        spr = &chipShotChallenge_DigitGrp;
-        HuSprAttrReset(*spr, 0, 0x8000);
-        HuSprAnmSet(*spr, 0, value / 1000, 0);
-        HuSprAnmModeSet(*spr, 0, 1);
+        group = &chipShotChallenge_DigitGrp;
+        HuSprAttrReset(*group, 0, 0x8000);
+        HuSprAnmSet(*group, 0, value / 1000, 0);
+        HuSprAnmModeSet(*group, 0, 1);
     }
     rest = value - (s16)(value / 1000) * 1000;
-    score = &chipShotChallenge_DigitGrp;
-    HuSprAttrReset(*score, 1, 0x8000);
+    digits = &chipShotChallenge_DigitGrp;
+    HuSprAttrReset(*digits, 1, 0x8000);
     digit = rest / 100;
-    HuSprAnmSet(*score, 1, digit, 0);
-    HuSprAnmModeSet(*score, 1, 1);
+    HuSprAnmSet(*digits, 1, digit, 0);
+    HuSprAnmModeSet(*digits, 1, 1);
     rest -= digit * 100;
-    HuSprAttrReset(*score, 2, 0x8000);
+    HuSprAttrReset(*digits, 2, 0x8000);
     digit = rest / 10;
-    HuSprAnmSet(*score, 2, digit, 0);
-    HuSprAnmModeSet(*score, 2, 1);
+    HuSprAnmSet(*digits, 2, digit, 0);
+    HuSprAnmModeSet(*digits, 2, 1);
     value = rest - digit * 10;
-    HuSprAttrReset(*score, 3, 0x8000);
-    HuSprAnmSet(*score, 3, value, 0);
-    HuSprAnmModeSet(*score, 3, 1);
-    spr = &chipShotChallenge_MarkGrp;
-    HuSprAttrReset(*spr, 0, 0x8000);
-    HuSprImageSet(*spr, 0, 1);
-    HuSprAttrReset(*spr, 1, 0x8000);
-    HuSprImageSet(*spr, 1, 0);
+    HuSprAttrReset(*digits, 3, 0x8000);
+    HuSprAnmSet(*digits, 3, value, 0);
+    HuSprAnmModeSet(*digits, 3, 1);
+    group = &chipShotChallenge_MarkGrp;
+    HuSprAttrReset(*group, 0, 0x8000);
+    HuSprImageSet(*group, 0, 1);
+    HuSprAttrReset(*group, 1, 0x8000);
+    HuSprImageSet(*group, 1, 0);
 }
 
 // Celebration when the ball goes in.
 void chipShotChallenge_ShowCupIn(void) {
-    Vec pos;
+    Vec dir;
     f32 x;
     f32 y;
     f32 z;
-    s16 *shadow;
-    s16 *model;
+    s16 *sign;
+    s16 *lakitu;
 
-    x = pos.x = chipShotChallenge_BallObj->trans.x;
-    pos.y = chipShotChallenge_BallObj->trans.y;
-    z = pos.z = chipShotChallenge_BallObj->trans.z;
-    HuVecNormalizeCheck(&pos);
+    x = dir.x = chipShotChallenge_BallObj->trans.x;
+    dir.y = chipShotChallenge_BallObj->trans.y;
+    z = dir.z = chipShotChallenge_BallObj->trans.z;
+    HuVecNormalizeCheck(&dir);
     if (chipShotChallenge_RestTimer < 31) {
         y = chipShotChallenge_HolePos.y + 700.0f - chipShotChallenge_RestTimer * 10.0f;
         Center.y *= 1.02f;
@@ -587,14 +588,14 @@ void chipShotChallenge_ShowCupIn(void) {
     if (chipShotChallenge_HolePos.y + 400.0f < Center.y) {
         Center.y = chipShotChallenge_HolePos.y + 400.0f;
     }
-    model = &chipShotChallenge_Carrier;
-    Hu3DModelPosSet(*model, x, y, z);
-    shadow = &chipShotChallenge_CupInSign;
-    Hu3DModelPosSet(*shadow, x, y, z);
-    Hu3DModelRotSet(*model, 0.0f, CRot.y, 0.0f);
-    Hu3DModelRotSet(*shadow, 0.0f, CRot.y, 0.0f);
-    Hu3DModelAttrChange(*shadow, 4, 0);
-    Hu3DModelAttrChange(*model, 4, 0);
+    lakitu = &chipShotChallenge_Carrier;
+    Hu3DModelPosSet(*lakitu, x, y, z);
+    sign = &chipShotChallenge_CupInSign;
+    Hu3DModelPosSet(*sign, x, y, z);
+    Hu3DModelRotSet(*lakitu, 0.0f, CRot.y, 0.0f);
+    Hu3DModelRotSet(*sign, 0.0f, CRot.y, 0.0f);
+    Hu3DModelAttrChange(*sign, 4, 0);
+    Hu3DModelAttrChange(*lakitu, 4, 0);
 }
 
 // Sign for a ball that is out.
@@ -603,8 +604,8 @@ void chipShotChallenge_ShowOut(void) {
     f32 x;
     f32 y;
     f32 z;
-    s16 *shadow;
-    s16 *model;
+    s16 *sign;
+    s16 *lakitu;
 
     x = dir.x = chipShotChallenge_BallObj->trans.x;
     dir.y = chipShotChallenge_BallObj->trans.y;
@@ -620,27 +621,27 @@ void chipShotChallenge_ShowOut(void) {
     }
     x += dir.x * 200.0f;
     z += dir.z * 200.0f;
-    model = &chipShotChallenge_Carrier;
-    Hu3DModelPosSet(*model, x, y, z);
-    shadow = &chipShotChallenge_OutSign;
-    Hu3DModelPosSet(*shadow, x, y, z);
-    Hu3DModelRotSet(*model, 0.0f, CRot.y, 0.0f);
-    Hu3DModelRotSet(*shadow, 0.0f, CRot.y, 0.0f);
-    Hu3DModelAttrChange(*shadow, 4, 0);
-    Hu3DModelAttrChange(*model, 4, 0);
+    lakitu = &chipShotChallenge_Carrier;
+    Hu3DModelPosSet(*lakitu, x, y, z);
+    sign = &chipShotChallenge_OutSign;
+    Hu3DModelPosSet(*sign, x, y, z);
+    Hu3DModelRotSet(*lakitu, 0.0f, CRot.y, 0.0f);
+    Hu3DModelRotSet(*sign, 0.0f, CRot.y, 0.0f);
+    Hu3DModelAttrChange(*sign, 4, 0);
+    Hu3DModelAttrChange(*lakitu, 4, 0);
 }
 
 // Hides the distance and the signs.
 void chipShotChallenge_HideResults(void) {
-    s16 *spr = &chipShotChallenge_DigitGrp;
+    s16 *group = &chipShotChallenge_DigitGrp;
 
-    HuSprAttrSet(*spr, 0, 0x8000);
-    HuSprAttrSet(*spr, 1, 0x8000);
-    HuSprAttrSet(*spr, 2, 0x8000);
-    HuSprAttrSet(*spr, 3, 0x8000);
-    spr = &chipShotChallenge_MarkGrp;
-    HuSprAttrSet(*spr, 0, 0x8000);
-    HuSprAttrSet(*spr, 1, 0x8000);
+    HuSprAttrSet(*group, 0, 0x8000);
+    HuSprAttrSet(*group, 1, 0x8000);
+    HuSprAttrSet(*group, 2, 0x8000);
+    HuSprAttrSet(*group, 3, 0x8000);
+    group = &chipShotChallenge_MarkGrp;
+    HuSprAttrSet(*group, 0, 0x8000);
+    HuSprAttrSet(*group, 1, 0x8000);
     Hu3DModelAttrChange(chipShotChallenge_OutSign, 4, 4);
     Hu3DModelAttrChange(chipShotChallenge_CupInSign, 4, 4);
     if ((u32)(MgFlowStateGet() & 0xFF) >= 2) {
@@ -684,13 +685,13 @@ void chipShotChallenge_InitBall(omObjData *obj) {
 ChipShotGolferWork *chipShotChallenge_InitGolfer(omObjData *obj, s32 player) {
     ChipShotGolferWork *work;
     s32 chr;
-    s32 file;
-    s32 dir;
+    s32 modelFile;
+    s32 modelDir;
     s32 attr;
     s32 i;
 
-    file = D_800A178C_main[GwPlayer[player].chr][2];
-    dir = D_800A178C_main[GwPlayer[player].chr][0];
+    modelFile = D_800A178C_main[GwPlayer[player].chr][2];
+    modelDir = D_800A178C_main[GwPlayer[player].chr][0];
     attr = 0xAA9;
     chr = GwPlayer[player].chr;
     for (i = 0; i < obj->mdlcnt; i++) {
@@ -699,7 +700,7 @@ ChipShotGolferWork *chipShotChallenge_InitGolfer(omObjData *obj, s32 player) {
     work = obj->data = HuMemAllocTag(sizeof(ChipShotGolferWork), 31000);
     memset(work, 0, sizeof(ChipShotGolferWork));
     work->motion = HuMemAllocTag(obj->mtncnt * 0xC, 31000);
-    obj->model[0] = ModelRead(dir | file, attr);
+    obj->model[0] = ModelRead(modelDir | modelFile, attr);
     obj->model[1] = ModelRead(9, attr);
     HuCharTexAnimLoad(obj->model[0], 2, chr, HuCharDataIdTableGet(chr, 2, 0));
     obj->model[4] = HuSprAnimDataLoad(HuCharDataIdTableGet(chr, 2, 1));
@@ -726,7 +727,7 @@ ChipShotGolferWork *chipShotChallenge_InitGolfer(omObjData *obj, s32 player) {
     return work;
 }
 
-// 
+// Creates the first golfer in the turn order.
 void chipShotChallenge_InitGolfer1(omObjData *obj) {
     ChipShotGolferWork *work = chipShotChallenge_InitGolfer(obj, chipShotChallenge_TurnOrder);
 
@@ -736,7 +737,7 @@ void chipShotChallenge_InitGolfer1(omObjData *obj) {
     work->turnNo = 0;
 }
 
-// 
+// Creates the second golfer in the turn order.
 void chipShotChallenge_InitGolfer2(omObjData *obj) {
     ChipShotGolferWork *work = chipShotChallenge_InitGolfer(obj, chipShotChallenge_TurnOrder1);
 
@@ -746,7 +747,7 @@ void chipShotChallenge_InitGolfer2(omObjData *obj) {
     work->turnNo = 1;
 }
 
-// 
+// Creates the third golfer in the turn order.
 void chipShotChallenge_InitGolfer3(omObjData *obj) {
     ChipShotGolferWork *work = chipShotChallenge_InitGolfer(obj, chipShotChallenge_TurnOrder2);
 
@@ -756,7 +757,7 @@ void chipShotChallenge_InitGolfer3(omObjData *obj) {
     work->turnNo = 2;
 }
 
-// 
+// Creates the last golfer in the turn order.
 void chipShotChallenge_InitGolfer4(omObjData *obj) {
     ChipShotGolferWork *work = chipShotChallenge_InitGolfer(obj, chipShotChallenge_TurnOrder3);
 
@@ -772,7 +773,7 @@ void chipShotChallenge_UpdateGolfer(omObjData *obj) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     s32 stickX;
     s32 stickY;
-    s32 btn;
+    s32 buttons;
     ChipShotActorWork *ball;
     ChipShotActorWork *hitBall;
     s32 pad;
@@ -784,7 +785,7 @@ void chipShotChallenge_UpdateGolfer(omObjData *obj) {
     if (MgFlowStateGet() == 2) {
         stickX = D_800CBB6E_main[pad];
         stickY = D_800D20A1_main[pad];
-        btn = (u16)D_800CDA7C_main[pad];
+        buttons = (u16)D_800CDA7C_main[pad];
         if (stickX > 60) {
             stickX = 60;
         }
@@ -798,10 +799,10 @@ void chipShotChallenge_UpdateGolfer(omObjData *obj) {
             stickY = -60;
         }
     } else {
-        stickX = stickY = btn = 0;
+        stickX = stickY = buttons = 0;
     }
     if (chipShotChallenge_TurnNo == work->turnNo) {
-        chipShotChallenge_ComInput(obj, &stickX, &stickY, &btn);
+        chipShotChallenge_ComInput(obj, &stickX, &stickY, &buttons);
         switch (work->step) {
             case 0:
                 MgPlayerMotionSet(obj, 1);
@@ -825,7 +826,7 @@ void chipShotChallenge_UpdateGolfer(omObjData *obj) {
                 break;
             case 2:
                 GMesTimerValueSet(chipShotChallenge_AimTimer / 30 + 1);
-                if ((btn & 0x8000) || chipShotChallenge_AimTimer == 0) {
+                if ((buttons & 0x8000) || chipShotChallenge_AimTimer == 0) {
                     MgPlayerMotionSet(obj, 3);
                     work->step = 3;
                     chipShotChallenge_AimingF = 0;

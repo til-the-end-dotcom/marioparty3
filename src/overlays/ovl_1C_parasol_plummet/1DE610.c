@@ -142,7 +142,7 @@ void parasolPlummet_StunEnd(omObjData *);
 void parasolPlummet_Main(omObjData *obj) {
     s32 index[4];
     f32 x[4];
-    ParasolPush5C *work;
+    ParasolPlayerWork *work;
     f32 tmpX;
     s32 tmp;
     s32 i;
@@ -260,7 +260,7 @@ void parasolPlummet_PlayerCreate(s32 player) {
         },
     };
     omObjData *obj;
-    ParasolPush5C *work;
+    ParasolPlayerWork *work;
     s32 dir;
     s32 file;
     s32 slot;
@@ -268,7 +268,7 @@ void parasolPlummet_PlayerCreate(s32 player) {
     s16 chr;
 
     obj = omAddObj(80, 5, 10, -1, parasolPlummet_PlayerUpdate);
-    obj->data = HuMemAllocTag(sizeof(ParasolPush5C), 0x7918);
+    obj->data = HuMemAllocTag(sizeof(ParasolPlayerWork), 0x7918);
     parasolPlummet_PlayerObj[player] = obj;
     work = obj->data;
     work->pos.x = 0.0f;
@@ -276,16 +276,16 @@ void parasolPlummet_PlayerCreate(s32 player) {
     work->pos.z = 0.0f;
     work->angle = 0.0f;
     work->speedY = 0.0f;
-    work->unk30 = 0.0f;
-    work->unk2C = 0.0f;
+    work->finishFallSpeed = 0.0f;
+    work->jumpSpeed = 0.0f;
     work->push = 0.0f;
     work->player = player;
-    work->unk10 = 1;
+    work->openF = 1;
     work->cpuWait = 0;
-    work->unk3C = 0;
-    work->unk40 = 0;
+    work->blinkTimer = 0;
+    work->hurtTimer = 0;
     work->timer = 0;
-    work->unk44 = 0;
+    work->stunTimer = 0;
     work->tilt = 0.0f;
     work->flags = 0x20;
     chr = GwPlayer[player].chr;
@@ -357,8 +357,8 @@ typedef struct ParasolBodyWork {
     /* 0x18 */ s32 timer;
     /* 0x1C */ char unk1C[0xC];
     /* 0x28 */ f32 speedY;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
+    /* 0x2C */ f32 jumpSpeed;
+    /* 0x30 */ f32 finishFallSpeed;
     /* 0x34 */ char unk34[0x18];
     /* 0x4C */ s32 rank;
 } ParasolBodyWork;
@@ -398,9 +398,9 @@ void parasolPlummet_PlayerUpdate(omObjData *obj) {
         work->speedY = -24.0f;
     }
     if (work->flags & 0x10) {
-        work->speedY += work->unk2C;
-        work->unk2C -= 5.0f;
-        if (work->unk2C == 0.0f) {
+        work->speedY += work->jumpSpeed;
+        work->jumpSpeed -= 5.0f;
+        if (work->jumpSpeed == 0.0f) {
             work->flags &= ~0x10;
             work->pos.x = startX[work->rank];
             parasolPlummet_ParasolClose(obj);
@@ -408,8 +408,8 @@ void parasolPlummet_PlayerUpdate(omObjData *obj) {
         }
     }
     if ((work->flags & 0x60) == 0x40) {
-        work->speedY += work->unk30;
-        work->unk30 -= 2.0f;
+        work->speedY += work->finishFallSpeed;
+        work->finishFallSpeed -= 2.0f;
         work->angle = 0.0f;
     }
     work->pos.y += work->speedY;
@@ -459,10 +459,10 @@ void parasolPlummet_ParasolOpen(omObjData *obj) {
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[8]].unk02, 0, 10, 2);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
-        work->unk10 = 1;
+        work->openF = 1;
         work->flags &= ~4;
         if ((MgFlowStateGet() & 0xFF) == 2) {
-            HuAudFXPlayPlayer(0x3E1, work->sfx);
+            HuAudFXPlayPlayer(0x3E1, work->playerNo);
         }
     }
 }
@@ -475,8 +475,8 @@ void parasolPlummet_ParasolClose(omObjData *obj) {
         Hu3DMotionCopy(obj->model[0], obj->motion[2]);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[9]].unk02, 0, 10, 2);
-        work->unk10 = 0;
-        work->unk48 = 0;
+        work->openF = 0;
+        work->tilt = 0;
         work->flags = (work->flags | 4) & ~8;
     }
 }
@@ -486,7 +486,7 @@ void parasolPlummet_HurtStart(omObjData *obj) {
     ParasolWork5C *work = obj->data;
 
     if (!(work->flags & 0x40)) {
-        work->unk40 = 30;
+        work->hurtTimer = 30;
         work->flags = (work->flags & ~1) | 2;
         parasolPlummet_ParasolClose(obj);
         Hu3DMotionCopy(obj->model[0], obj->motion[4]);
@@ -522,7 +522,7 @@ void parasolPlummet_HurtUpdate(omObjData *obj) {
 
 // Move left and right with the stick, staying on screen.
 void parasolPlummet_PlayerMove(omObjData *obj) {
-    ParasolPush5C *work = obj->data;
+    ParasolPlayerWork *work = obj->data;
     Vec2f screen;
     Vec pos;
     s16 stick;
@@ -618,9 +618,9 @@ extern u8 parasolPlummet_ItemActive[18];
 void parasolPlummet_PlayerHitCheck(omObjData *obj) {
     Vec2f screen;
     Vec world;
-    ParasolPush5C *work = obj->data;
-    ParasolPush5C *other;
-    ParasolItem28 *item;
+    ParasolPlayerWork *work = obj->data;
+    ParasolPlayerWork *other;
+    ParasolItemWork *item;
     s16 hit;
     s32 x;
     f32 dx;
@@ -717,9 +717,9 @@ void parasolPlummet_PlayerEnterExit(omObjData *obj) {
     f32 startX[4] = { -260.0f, -100.0f, 100.0f, 260.0f };
     f32 endX[4] = { -210.0f, -70.0f, 70.0f, 210.0f };
     ParasolIntTbl8 unused = parasolPlummet_CharModelFile;
-    ParasolPush5C *work = obj->data;
-    ParasolCameraData *camera = parasolPlummet_VehicleObj->data;
-    s32 sfx;
+    ParasolPlayerWork *work = obj->data;
+    ParasolVehicleWork *camera = parasolPlummet_VehicleObj->data;
+    s32 voiceDir;
 
     if (!(work->flags & 0x20)) {
         return;
@@ -731,7 +731,7 @@ void parasolPlummet_PlayerEnterExit(omObjData *obj) {
         if (fabs(work->pos.x) <= 500.0 && fabs(work->pos.z) <= 100.0) {
             work->pos.z = 0.0f;
             work->flags = (work->flags | 0x10) & ~0x20;
-            work->unk2C = 130.0f;
+            work->jumpSpeed = 130.0f;
             Hu3DMotionCopy(obj->model[0], obj->motion[3]);
             Hu3DModelAttrChange(obj->model[4], 4, 0);
             Hu3DModelPosSet(obj->model[4], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -742,10 +742,10 @@ void parasolPlummet_PlayerEnterExit(omObjData *obj) {
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
         }
         if (work->timer == 120) {
-            sfx = parasolPlummet_CharDir[GwPlayer[work->player].chr] << 16;
+            voiceDir = parasolPlummet_CharDir[GwPlayer[work->player].chr] << 16;
             if (GwPlayer[work->player].gameCoin != 0) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[5]);
-                CharVoicePlay(sfx | 0x2F);
+                CharVoicePlay(voiceDir | 0x2F);
             } else {
                 Hu3DMotionCopy(obj->model[0], obj->motion[6]);
             }
@@ -763,8 +763,8 @@ s32 parasolPlummet_ComStickGet(omObjData *obj) {
     s32 count = 0;
     f32 dist[18];
     s32 index[18];
-    ParasolPush5C *work;
-    ParasolItem28 *item;
+    ParasolPlayerWork *work;
+    ParasolItemWork *item;
     f32 d;
     s32 tmp;
     s32 i;
@@ -849,12 +849,12 @@ s32 parasolPlummet_ComStickGet(omObjData *obj) {
 
 // Computer player: press A to move up or down toward the chosen item.
 u16 parasolPlummet_ComButtonGet(omObjData *obj) {
-    ParasolPush5C *work = obj->data;
-    u16 btn = 0;
+    ParasolPlayerWork *work = obj->data;
+    u16 buttons = 0;
     s32 count;
     f32 dist[18];
     s32 index[18];
-    ParasolItem28 *item;
+    ParasolItemWork *item;
     f32 d;
     s32 tmp;
     s32 i;
@@ -894,35 +894,35 @@ u16 parasolPlummet_ComButtonGet(omObjData *obj) {
         case 1:
             item = parasolPlummet_ItemObj[index[0]]->data;
             if (work->pos.y > item->y && !(work->flags & 4)) {
-                btn = 0x8000;
+                buttons = 0x8000;
             }
             if (work->pos.y < item->y && (work->flags & 4)) {
-                btn = 0x8000;
+                buttons = 0x8000;
             }
             work->cpuWait = (rand8() & 0x1F) + 0x20;
             break;
         case 2:
             item = parasolPlummet_ItemObj[index[0]]->data;
             if (work->pos.y > item->y && !(work->flags & 4)) {
-                btn = 0x8000;
+                buttons = 0x8000;
             }
             if (work->pos.y < item->y && (work->flags & 4)) {
-                btn = 0x8000;
+                buttons = 0x8000;
             }
             work->cpuWait = (rand8() & 0xF) + 0x10;
             break;
         case 3:
             item = parasolPlummet_ItemObj[index[0]]->data;
             if (work->pos.y > item->y && !(work->flags & 4)) {
-                btn = 0x8000;
+                buttons = 0x8000;
             }
             if (work->pos.y < item->y && (work->flags & 4)) {
-                btn = 0x8000;
+                buttons = 0x8000;
             }
             work->cpuWait = (rand8() & 7) + 8;
             break;
     }
-    return btn;
+    return buttons;
 }
 
 extern u8 parasolPlummet_ItemActive[18];
@@ -930,10 +930,10 @@ extern u8 parasolPlummet_ItemActive[18];
 // Distance from a player to an item, or -1 if the item is not in use.
 f32 parasolPlummet_ItemDistGet(omObjData *obj, s32 index) {
     f32 dist = -1.0f;
-    ParasolPush5C *work = obj->data;
+    ParasolPlayerWork *work = obj->data;
     f32 x = work->pos.x;
     f32 y = work->pos.y;
-    ParasolItem28 *item;
+    ParasolItemWork *item;
     f32 dx;
     f32 dy;
 
@@ -948,7 +948,7 @@ f32 parasolPlummet_ItemDistGet(omObjData *obj, s32 index) {
 
 // Slide a bumped player sideways, slowing down.
 void parasolPlummet_BumpMove(omObjData *obj) {
-    ParasolPush5C *work = obj->data;
+    ParasolPlayerWork *work = obj->data;
     Vec2f screen;
     Vec pos;
     s32 x;
@@ -980,11 +980,11 @@ void parasolPlummet_BumpMove(omObjData *obj) {
 }
 
 // Start the blinking time after a hit.
-void parasolPlummet_BlinkStart(omObjData *arg0) {
-    ParasolStunWork *temp_data = arg0->data;
+void parasolPlummet_BlinkStart(omObjData *obj) {
+    ParasolStunWork *work = obj->data;
 
-    temp_data->unk14 |= 0x100;
-    temp_data->unk3C = 45;
+    work->flags |= 0x100;
+    work->blinkTimer = 45;
 }
 
 // Flash the models until the blinking time is over.
@@ -1039,28 +1039,28 @@ void parasolPlummet_StunStart(omObjData *obj) {
 void parasolPlummet_StunUpdate(omObjData *obj) {
     ParasolStunWork *data = obj->data;
 
-    if (data->unk14 & 0x200) {
-        if (--data->unk44 <= 0) {
+    if (data->flags & 0x200) {
+        if (--data->stunTimer <= 0) {
             parasolPlummet_StunEnd(obj);
         }
     }
 }
 
 // Give control back.
-void parasolPlummet_StunEnd(omObjData *arg0) {
-    ParasolStunWork *temp_data = arg0->data;
+void parasolPlummet_StunEnd(omObjData *obj) {
+    ParasolStunWork *work = obj->data;
 
-    temp_data->unk14 = (temp_data->unk14 & ~0x200) | 1;
+    work->flags = (work->flags & ~0x200) | 1;
 }
 
 // Create the vehicle the players jump from.
 void parasolPlummet_VehicleCreate(void) {
     omObjData *obj;
-    ParasolCameraData *camera;
+    ParasolVehicleWork *camera;
 
     omAddPrcObj(parasolPlummet_VehicleMove, 0x50, 0x2000, 0);
     obj = omAddObj(0x50, 1, 2, -1, parasolPlummet_VehicleUpdate);
-    obj->data = HuMemAllocTag(sizeof(ParasolCameraData), 0x7918);
+    obj->data = HuMemAllocTag(sizeof(ParasolVehicleWork), 0x7918);
     parasolPlummet_VehicleObj = obj;
     camera = obj->data;
     obj->model[0] = ModelRead3(0xA011A, 0x6D9);
@@ -1076,7 +1076,7 @@ void parasolPlummet_VehicleCreate(void) {
 
 // Move the vehicle according to its flags (circle, rise, bob).
 void parasolPlummet_VehicleUpdate(omObjData *obj) {
-    ParasolCameraData *camera = obj->data;
+    ParasolVehicleWork *camera = obj->data;
 
     omSetTra(obj, camera->pos.x, camera->pos.y, camera->pos.z);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
@@ -1102,18 +1102,18 @@ void parasolPlummet_VehicleUpdate(omObjData *obj) {
     }
 }
 
-typedef struct ParasolIntroCam {
+typedef struct ParasolVehicleMoveWork {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
     /* 0x0C */ f32 angle;
     /* 0x10 */ s32 flags;
-} ParasolIntroCam;
+} ParasolVehicleMoveWork;
 
 // Process that switches the vehicle between its movements.
 void parasolPlummet_VehicleMove(void) {
     omObjData *obj = parasolPlummet_VehicleObj;
-    ParasolIntroCam *cam = obj->data;
+    ParasolVehicleMoveWork *cam = obj->data;
     s32 i;
 
     cam->flags |= 1;
@@ -1142,10 +1142,10 @@ void parasolPlummet_VehicleMove(void) {
 
 // Create the two background sprites that scroll forever.
 void parasolPlummet_BgCreate(omObjData *obj) {
-    ParasolTimerHud *hud;
+    ParasolBgWork *hud;
     s32 i;
 
-    obj->data = HuMemAllocTag(sizeof(ParasolTimerHud), 0x7918);
+    obj->data = HuMemAllocTag(sizeof(ParasolBgWork), 0x7918);
     parasolPlummet_BgObj = obj;
     hud = obj->data;
     hud->x[0] = 120.0f;
@@ -1166,7 +1166,7 @@ void parasolPlummet_BgCreate(omObjData *obj) {
 
 // Scroll and wrap the background sprites.
 void parasolPlummet_BgUpdate(omObjData *obj) {
-    ParasolTimerHud *hud = obj->data;
+    ParasolBgWork *hud = obj->data;
     s16 y;
     s32 i;
 
@@ -1301,12 +1301,12 @@ void parasolPlummet_SideCreate(omObjData *obj) {
     s32 xs[2] = { 24, 296 };
     s32 ys[3] = { 360, 600, 840 };
     s32 files[2];
-    ParasolBgSprites *work;
+    ParasolSideWork *work;
     s32 i;
     s16 x;
     s16 y;
 
-    work = obj->data = HuMemAllocTag(sizeof(ParasolBgSprites), 0x7918);
+    work = obj->data = HuMemAllocTag(sizeof(ParasolSideWork), 0x7918);
     files[0] = espFileLoad(0x3D0005);
     files[1] = espFileLoad(0x3D0003);
     for (i = 0; i < 6; i++) {
@@ -1333,7 +1333,7 @@ void parasolPlummet_SideCreate(omObjData *obj) {
 
 // Scroll and wrap the side sprites.
 void parasolPlummet_SideUpdate(omObjData *obj) {
-    ParasolBgSprites *bg = obj->data;
+    ParasolSideWork *bg = obj->data;
     s32 i;
     s32 x;
     s32 y;
@@ -1353,7 +1353,7 @@ void parasolPlummet_SideUpdate(omObjData *obj) {
             bg->y[i] -= 480.0f;
         }
     }
-    if (((ParasolCameraData *)parasolPlummet_VehicleObj->data)->pos.z >= 0.0f) {
+    if (((ParasolVehicleWork *)parasolPlummet_VehicleObj->data)->pos.z >= 0.0f) {
         espAttrSet(bg->sprite[3], 0x4000);
     }
 }
@@ -1645,8 +1645,8 @@ void parasolPlummet_ItemDrop(void) {
 // Launch an item from the throwing thrower.
 void parasolPlummet_ItemThrow(s32 slot) {
     omObjData *obj = parasolPlummet_ItemObj[slot];
-    ParasolItem28 *item = obj->data;
-    ParasolThrowerWork *crab;
+    ParasolItemWork *item = obj->data;
+    ParasolThrowerWork *thrower;
     Vec2f pos;
     Vec2f out;
     Vec2f unused;
@@ -1657,9 +1657,9 @@ void parasolPlummet_ItemThrow(s32 slot) {
     Hu3DModelAttrChange(obj->model[0], 4, 0);
     parasolPlummet_ItemActive[slot] = 1;
     item->slot = slot;
-    crab = parasolPlummet_ThrowerObj[parasolPlummet_ThrowerNo]->data;
-    pos.x = crab->x;
-    pos.y = crab->y;
+    thrower = parasolPlummet_ThrowerObj[parasolPlummet_ThrowerNo]->data;
+    pos.x = thrower->x;
+    pos.y = thrower->y;
     Hu3DCamScreenTo3D(0, CZoom, &pos, &out);
     x = out.x;
     y = out.y;
@@ -1685,7 +1685,7 @@ void parasolPlummet_ItemCreate(s32 slot) {
     u8 kinds[3] = { 1, 2, 3 };
     s32 files[3] = { 0x210026, 0x210027, 0x3D0004 };
     omObjData *obj;
-    ParasolItem28 *item;
+    ParasolItemWork *item;
     void *data;
     s16 id;
 
@@ -1711,7 +1711,7 @@ void parasolPlummet_ItemCreate(s32 slot) {
 
 // Move a thrown item until it leaves the screen.
 void parasolPlummet_ItemUpdate(omObjData *obj) {
-    ParasolItem28 *item = obj->data;
+    ParasolItemWork *item = obj->data;
     Vec2f screen;
     Vec pos;
     s32 y;
@@ -1770,19 +1770,19 @@ s16 parasolPlummet_HitCheck(omObjData *obj, s32 mode) {
     s32 i;
 
     if (mode == 0) {
-        ParasolPush5C *work = obj->data;
+        ParasolPlayerWork *work = obj->data;
         ofs = 0.0f;
         x = work->pos.x - ofs;
         y = work->pos.y - ofs;
         y += ofs;
     } else {
-        ParasolItem28 *item = obj->data;
+        ParasolItemWork *item = obj->data;
         x = item->x;
         y = item->y;
     }
     for (i = 0; i < 4; i++) {
         if (parasolPlummet_PlayerObj[i] != obj) {
-            ParasolPush5C *work = parasolPlummet_PlayerObj[i]->data;
+            ParasolPlayerWork *work = parasolPlummet_PlayerObj[i]->data;
             ofs = 0.0f;
             dx = work->pos.x - ofs;
             dy = work->pos.y - ofs;
@@ -1796,7 +1796,7 @@ s16 parasolPlummet_HitCheck(omObjData *obj, s32 mode) {
     if (mode == 0) {
         for (i = 0; i < 18; i++) {
             if (parasolPlummet_ItemActive[i] == 1 && parasolPlummet_ItemObj[i] != obj) {
-                ParasolItem28 *item = parasolPlummet_ItemObj[i]->data;
+                ParasolItemWork *item = parasolPlummet_ItemObj[i]->data;
                 dx = item->x;
                 dy = item->y;
                 dist = HuSqrtf((dx - x) * (dx - x) + (dy - y) * (dy - y));

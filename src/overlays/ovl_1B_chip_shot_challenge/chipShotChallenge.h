@@ -5,7 +5,7 @@
 //
 // The four players each hit one golf shot at the same hole. The turn order comes from the
 // standings (stars, then coins), with the leader first. The stick sets direction and power
-// and A hits. A runs the swing even without input when the time runs out.
+// and A hits. The swing also happens when the 10 seconds to aim run out.
 //
 // Every player who holes out wins 10 coins. If nobody does, the single closest ball wins.
 // A tie for closest, or every ball out of bounds, gives no winner.

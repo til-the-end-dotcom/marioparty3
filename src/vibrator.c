@@ -139,11 +139,13 @@ s32 _ResetVibrator(s16 *contId) {
     return result;
 }
 
+// Ask the SI thread to reset one controller's rumble.
 void ResetVibrator(s16 contId) {
     HuSiMessage siMesg;
     RequestSIFunction(&siMesg, _ResetVibrator, &contId, 1);
 }
 
+// SI thread part of StartVibrator: set the controller's rumble mode to 2.
 void _StartVibrator(s16 *contId) {
     VibratorState *state;
 
@@ -153,11 +155,13 @@ void _StartVibrator(s16 *contId) {
     }
 }
 
+// Ask the SI thread to start rumble on a controller. Not called by any C code.
 void StartVibrator(s16 contId) {
     HuSiMessage siMesg;
     RequestSIFunction(&siMesg, _StartVibrator, &contId, 1);
 }
 
+// SI thread part of StopVibrator: set the rumble mode to 1 for three frames.
 void _StopVibrator(s16 *contId) {
     VibratorState *state;
 
@@ -168,6 +172,7 @@ void _StopVibrator(s16 *contId) {
     }
 }
 
+// Ask the SI thread to stop rumble on a controller. Not called by any C code.
 void StopVibrator(s16 contId) {
     HuSiMessage siMesg;
     RequestSIFunction(&siMesg, _StopVibrator, &contId, 1);
@@ -188,6 +193,7 @@ void _RepeatVibrator(VibratorSetting *setting) {
     }
 }
 
+// Rumble a controller in an on and off pattern for the given duration.
 void RepeatVibrator(s16 contId, s16 onTime, s16 offTime, s16 duration) {
     HuSiMessage siMesg;
     VibratorSetting setting;

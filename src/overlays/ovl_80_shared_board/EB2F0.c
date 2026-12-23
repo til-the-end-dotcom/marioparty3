@@ -86,6 +86,7 @@ void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
     HuVecCopy3F(&entry->pos, pos);
 }
 
+// Delete the glow processes of the full map icons. Called by MBMapFullMain.
 static void MBMapFullStarGlowKill(void) {
     MBMapIcon *entry;
     s32 i;
@@ -138,6 +139,8 @@ static void MBMapFullStarGrow(void) {
     }
 }
 
+// Start a MBMapFullStarGrow process for one member of a sprite group and return it. Called by
+// MBMapFullMain.
 static Process* MBMapFullStarGlowCreate(s16 sprGrp, s16 memberNo) {
     StarGlowData* work;
     Process* proc;
@@ -165,6 +168,8 @@ static void MBMapFullLinePosFix(MBSprSet* line, s16 playerNo) {
     HuSprZRotSet(line->spriteGroup, 0, vecAngle);
 }
 
+// Create a two-part sprite set for each of the four players, place it with MBMapFullLinePosFix and
+// keep it in mbMapFullLineTbl. Called by MBMapFullMain.
 void MBMapFullLineCreate(void) {
     MBSprSet* line;
     s32 i;
@@ -192,6 +197,7 @@ void MBMapFullLineCreate(void) {
     }
 }
 
+// Delete the four sprite sets made by MBMapFullLineCreate.
 void MBMapFullLineKill(void) {
     s32 i;
 

@@ -3723,6 +3723,8 @@ void MB5Ev_ItemMove(void) {
     omDelPrcObj(NULL);
 }
 
+// Start a process that moves a sprite group from one screen position to another over the given
+// number of frames (25 if -1). Returns the process.
 Process *MB5Ev_ItemMoveCreate(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY,
                            s16 duration) {
     Process *process;

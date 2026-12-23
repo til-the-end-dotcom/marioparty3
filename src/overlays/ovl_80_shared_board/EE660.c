@@ -204,6 +204,8 @@ static void sMBDiceNumberMain(omObjData *obj) {
     }
 }
 
+// Object function that keeps the rolled number on screen above the player. It first bounces the
+// number's scale, which settles at 1.
 static void sMBDiceNumberFollowMain(omObjData *obj) {
     MBDiceWork *entry;
     Vec pos;
@@ -447,6 +449,7 @@ static void sMBDiceValDecide(s32 playerNo) {
     MBDiceNumberDisp(playerNo);
 }
 
+// Delete the player's rolled number object, if there is one. Called after a dice roll.
 void MBDiceNumberObjKill(s32 playerNo) {
     MBDiceWork* entry = &MBDiceData[playerNo];
 
@@ -500,17 +503,21 @@ void MBDiceNumberDec(s32 playerNo) {
     }
 }
 
+// Hide the player's dice block model, if there is one.
 void MBDiceBlockDispOff(s32 playerNo) {
     if (MBDiceData[playerNo].modelId != -1) {
         Hu3DModelAttrChange(MBDiceData[playerNo].modelId, 4, 4);
     }
 }
 
+// Hide the player's dice block and keep MBDiceBlockDispOn from showing it again. Called by item
+// events.
 void MBDiceBlockHide(s32 playerNo) {
     mbDiceDispF = 0;
     MBDiceBlockDispOff(playerNo);
 }
 
+// Show the player's dice block model, unless dice display has been turned off.
 void MBDiceBlockDispOn(s32 playerNo) {
     if (mbDiceDispF != 0) {
         if (MBDiceData[playerNo].modelId != -1) {
@@ -519,6 +526,7 @@ void MBDiceBlockDispOn(s32 playerNo) {
     }
 }
 
+// Turn dice display back on and show the player's dice block.
 void MBDiceBlockShow(s32 playerNo) {
     mbDiceDispF = 1;
     MBDiceBlockDispOn(playerNo);
@@ -682,6 +690,8 @@ s16 MBDiceBlockCreate(s32 playerNo) {
     return sfx;
 }
 
+// Create the player's block model above the player, with up to six face animations, and the object
+// that runs it. Does nothing if the player already has a block.
 static void sMBDiceBlockFileCreate(s32 playerNo, s32 modelDataNum, s32 texDataNum, char *nameTbl[]) {
     MBDiceWork *entry = &MBDiceData[playerNo];
     omObjData *dice;
@@ -751,6 +761,8 @@ static void sMBDiceBlockFileCreate(s32 playerNo, s32 modelDataNum, s32 texDataNu
     }
 }
 
+// Create the plain hit block (file 0x1301FB, no face animations) and set dice mode 2. Used for
+// hidden block events.
 static void sMBHitBlockCreate(s32 playerNo) {
     char* anims[6] =  {NULL, NULL, NULL, NULL, NULL, NULL}; //TODO: is this right?
 
@@ -760,6 +772,7 @@ static void sMBHitBlockCreate(s32 playerNo) {
 
 s32 const pad2[2] = {0 , 0};
 
+// Free the player's dice or hit block: its models, face animations, data and objects.
 void MBDiceBlockKill(s32 playerNo) {
     MBDiceWork *entry = &MBDiceData[playerNo];
     s32 i;
@@ -799,6 +812,7 @@ void MBDiceBlockKill(s32 playerNo) {
     }
 }
 
+// Free the blocks and rolled numbers of all five dice work entries. Called by MBExit.
 void MBDiceKillAll(void) {
     s32 i;
 
@@ -850,11 +864,13 @@ void MBDiceBlockHit(s32 playerNo) {
     }
 }
 
+// Set dice mode 1 with the block 250 units up. Called for the turn order rolls.
 void MBDiceTurnOrderSet(void) {
     mbDiceMode = 1;
     mbDiceHeight = 250.0f;
 }
 
+// Return 1 if the player has a dice block model, 0 if not. Not called by any C code.
 s32 MBDiceBlockCheck(s32 playerNo) {
     if (~MBDiceData[playerNo].modelId) {
         return 1;
@@ -863,6 +879,7 @@ s32 MBDiceBlockCheck(s32 playerNo) {
     }
 }
 
+// Set the value of the player's current roll. Called by board events.
 void MBDiceValSet(s32 playerNo, s32 val) {
     MBDiceData[playerNo].rollValue[MBDiceData[playerNo].rollValueIdx] = val;
 }
@@ -872,6 +889,7 @@ void MBDiceValForceSet(s32 playerNo, s32 val) {
     MBDiceData[playerNo].predecidedRollValue[MBDiceData[playerNo].rollValueIdx] = val;
 }
 
+// Return the value of the player's current roll.
 s32 MBDiceValGet(s32 playerNo) {
     return MBDiceData[playerNo].rollValue[MBDiceData[playerNo].rollValueIdx];
 }
@@ -1070,6 +1088,7 @@ static void sMBDiceRollProc(void) {
     }
 }
 
+// Start the dice roll process for a player and return it.
 Process* MBDiceRollCreate(s32 playerNo) {
     Process* proc = omAddPrcObj(sMBDiceRollProc, 0, 0, 0x40);
     DiceRollData* work = HuMemMemoryAlloc(proc->heap, sizeof(DiceRollData));
@@ -1181,6 +1200,7 @@ static void sMBKakusiStarGetProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Run sMBKakusiStarGetProc as a child process and wait for it, with item buttons turned off.
 static void sMBKakusiStarGet(void* playerObj) {
     Process* proc;
 
@@ -1192,6 +1212,8 @@ static void sMBKakusiStarGet(void* playerObj) {
     mbItemBtnF = 1;
 }
 
+// Process for a hidden Star block: the block appears, the player jumps into it and then the Star
+// is awarded.
 static void sMBKakusiStarProc(void) {
     MBKakusiWork *work;
     s32 timer;
@@ -1367,6 +1389,7 @@ static void sMBKakusiItemProc(void) {
     }
 }
 
+// Start the hidden item block process for a player with the given item and return it.
 Process* MBKakusiItemCreate(s32 playerNo, s32 itemId) {
     Process* proc;
     MBKakusiWork* work;
@@ -1381,6 +1404,8 @@ Process* MBKakusiItemCreate(s32 playerNo, s32 itemId) {
     return proc;
 }
 
+// Process that shows a coin model at an object's x and z for five frames, turning it, then deletes
+// it.
 static void sMBCoinPopMain(void) {
     Object* coin;
     Object* object;
@@ -1405,6 +1430,7 @@ static void sMBCoinPopMain(void) {
     omDelPrcObj(NULL);
 }
 
+// Start the coin effect over an object. Called by sMBKakusiCoinProc.
 static void sMBCoinPopCreate(void* object) {
     omAddPrcObj(sMBCoinPopMain, 0x4800, 0, 0)->user_data = object;
 }
@@ -1462,6 +1488,7 @@ static void sMBKakusiCoinProc(void) {
     }
 }
 
+// Start the hidden coin block process for a player and return it.
 Process* MBKakusiCoinCreate(s32 playerNo) {
     Process* proc;
     MBKakusiWork* work;
@@ -1475,19 +1502,23 @@ Process* MBKakusiCoinCreate(s32 playerNo) {
     return proc;
 }
 
+// Return the hit block wait flag.
 u8 MBHitBlockWaitGet(void) {
     return mbHitBlockWaitF;
 }
 
+// Set the hit block wait flag, which holds a hidden block process back.
 void MBHitBlockWaitSet(void) {
     mbHitBlockWaitF = 1;
 }
 
+// Clear the hit block wait flag.
 void MBHitBlockWaitReset(void) {
     mbHitBlockWaitF = 0;
 }
 
 
+// Stop the player's dice sound and remember that it was paused. Called when the game is paused.
 void MBDiceSoundStop(s32 playerNo) {
     MBDiceWork* entry = &MBDiceData[playerNo];
 
@@ -1498,6 +1529,7 @@ void MBDiceSoundStop(s32 playerNo) {
     entry->sfxPauseF = 1;
 }
 
+// Restart the dice sound stopped by MBDiceSoundStop, if the block is still rolling.
 void MBDiceSoundResume(s32 playerNo) {
     MBDiceWork* entry;
     
@@ -1510,6 +1542,7 @@ void MBDiceSoundResume(s32 playerNo) {
     entry->sfxPauseF = 0;
 }
 
+// Set the dice mode. Not called by any C code.
 void MBDiceModeSet(s8 mode) {
     mbDiceMode = mode;
 }
@@ -1540,6 +1573,7 @@ static void sMBDiceNumberPosSet(s32 playerNo, s32 idx, s32 x, s32 y) {
     }
 }
 
+// Move the player's dice block back above the player. Not called by any C code.
 void MBDiceBlockPosReset(s32 playerNo) {
     MBDiceWork* entry = &MBDiceData[playerNo];
     
@@ -1550,10 +1584,12 @@ void MBDiceBlockPosReset(s32 playerNo) {
     }
 }
 
+// Return the type of the player's dice.
 s32 MBDiceTypeGet(s32 playerNo) {
     return MBDiceData[playerNo].type;
 }
 
+// Process that raises the music volume from 96 to 127 in steps, then ends.
 static void sMBMusicFadeUpProc(void) {
     f32 volume = 96.0f;
 
@@ -1570,6 +1606,7 @@ static void sMBMusicFadeUpProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Process that lowers the music volume from 127 to 96 in steps, then ends.
 static void sMBMusicFadeDownProc(void) {
     f32 volume = 127.0f;
     
@@ -1590,6 +1627,7 @@ void MBMusicFadeDown(void) {
     omAddPrcObj(sMBMusicFadeDownProc, 0xEFFF, 0, 0);
 }
 
+// Start the music volume fade up. Called by MBStart.
 void MBMusicFadeUp(void) {
     omAddPrcObj(sMBMusicFadeUpProc, 0xEFFF, 0, 0);
 }

@@ -3095,6 +3095,8 @@ s32 GMesTextExec(GAMEMES *gMes, Gfx **gfx) {
     return 1;
 }
 
+// Per-frame update of the two-digit timer message: draw the number, animate it and play a sound.
+// Returns FALSE once it has been deleted. Called by GMesExec.
 s32 GMesTimerExec(GAMEMES *gMes, Gfx **gfx) {
     f32 scale;
     u8 value;

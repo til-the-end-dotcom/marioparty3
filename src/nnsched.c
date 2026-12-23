@@ -126,6 +126,7 @@ void RemoveSchedulerClient(SchedClient *c) {
     osSetIntMask(mask);
 }
 
+// Send an event to the message queue of every scheduler client that asked for it.
 void EventBroadcast(s32 event) {
     SchedClient *client;
 
@@ -140,6 +141,8 @@ extern void HuProfRecordAwaitRsp(void);
 extern void osAfterPreNMI(void);
 extern void PRENMICallbackVibrator();
 
+// Scheduler thread loop for system events: on each retrace tell the clients, and before a reset
+// blank the screen and stop rumble.
 void EventHandler(void) {
     OSMesg msg;
 
@@ -169,6 +172,8 @@ void EventHandler(void) {
 }
 
 
+// Thread loop that runs each audio RSP task, yielding a running graphics task and restarting it
+// afterwards.
 void ScExecuteAudio(void) {
     SchedClient client;
     OSMesgQueue mq;
@@ -220,6 +225,7 @@ extern s16 HuProfIntSampleStart(s32, s32, s32);
 extern void HuProfIntSampleEnd(s16);
 extern void HuProfDraw(void);
 
+// Thread loop that runs each graphics task on the RSP and RDP and sends its message when done.
 void ScExecuteGraphics(void) {
     ScTask *task = NULL;
     s32 mask;

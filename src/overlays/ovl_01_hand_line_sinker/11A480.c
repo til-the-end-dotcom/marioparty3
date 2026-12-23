@@ -175,16 +175,19 @@ void m201_InitPlayer1(omObjData *obj) {
     m201_InitPlayer(obj, 0);
 }
 
+// Object function that sets up player 2 (index 1). Set by m201_OverlayMain.
 void m201_InitPlayer2(omObjData *obj) {
     obj->trans.z = 5000.0f;
     m201_InitPlayer(obj, 1);
 }
 
+// Object function that sets up player 3 (index 2). Set by m201_OverlayMain.
 void m201_InitPlayer3(omObjData *obj) {
     obj->trans.z = 5000.0f;
     m201_InitPlayer(obj, 2);
 }
 
+// Object function that sets up player 4 (index 3). Set by m201_OverlayMain.
 void m201_InitPlayer4(omObjData *obj) {
     obj->trans.z = 5000.0f;
     m201_InitPlayer(obj, 3);
@@ -1597,6 +1600,8 @@ f32 m201_SolveLineCurve(f32 x) {
 // The C below does the same thing, but it does not match: the ROM has one more nop
 // after the second logf call. The normal build uses the assembly.
 #ifdef NON_MATCHING
+// Return how much the arc length of the parabola through the line's end points, with curvature a,
+// differs from the wanted length. Called by m201_SolveLineCurve.
 f32 m201_GetLineLengthError(f32 a) {
     f32 b;
     f32 t;

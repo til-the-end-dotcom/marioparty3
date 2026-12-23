@@ -30,6 +30,8 @@ extern s16 *Hu3DAnimFreeTbl;
 extern s16 Hu3DGridHead;
 void HuVecFaceNormal(s16 *a, s16 *b, s16 *c, Vec *out);
 
+// Allocate the animation table for count entries and its free list. Called by overlays when they
+// set up their scene.
 void Hu3DAnimInit(s16 count) {
     s32 i;
 

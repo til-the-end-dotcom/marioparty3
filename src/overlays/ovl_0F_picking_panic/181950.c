@@ -786,6 +786,7 @@ void pickingPanic_InitPlayer0(omObjData *obj) {
     obj->func = (void *)pickingPanic_UpdateTeam0;
 }
 
+// Object function that sets up player index 1, then does nothing more.
 void pickingPanic_InitPlayer1(omObjData *obj) {
     pickingPanic_InitPlayer(obj, 1);
     obj->func = NULL;
@@ -797,6 +798,7 @@ void pickingPanic_InitPlayer2(omObjData *obj) {
     obj->func = (void *)pickingPanic_UpdateTeam1;
 }
 
+// Object function that sets up player index 3, then does nothing more.
 void pickingPanic_InitPlayer3(omObjData *obj) {
     pickingPanic_InitPlayer(obj, 3);
     obj->func = NULL;
@@ -866,10 +868,12 @@ s8 player;
     pickingPanic_ExitF = 0;
 }
 
+// Update team 0. Set by pickingPanic_InitPlayer0.
 void pickingPanic_UpdateTeam0(s32 obj) {
     pickingPanic_UpdateTeam(obj, 0);
 }
 
+// Update team 1. Set by pickingPanic_InitPlayer2.
 void pickingPanic_UpdateTeam1(s32 obj) {
     pickingPanic_UpdateTeam(obj, 1);
 }

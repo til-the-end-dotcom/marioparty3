@@ -42,6 +42,7 @@ f32 MBVecAngleGet(Vec *vec) {
     return -1.0f;
 }
 
+// Normalize a vector. A zero vector becomes (0, 0, 1). Used widely by board events.
 void MBVecNormalize(Vec *vec) {
     if ((vec->x == 0.0f) && (vec->y == 0.0f) && (vec->z == 0.0f)) {
         vec->z = 1.0f;
@@ -50,6 +51,7 @@ void MBVecNormalize(Vec *vec) {
     HuVecNormalize3F(vec);
 }
 
+// Rotate a vector around the X axis by an angle in degrees. Not called by any C code.
 void MBVecRotateX(Vec *vec, f32 angle) {
     Vec old;
 
@@ -60,6 +62,7 @@ void MBVecRotateX(Vec *vec, f32 angle) {
     vec->z = ((cosdf(angle) * old.z) + (sindf(angle) * old.y));
 }
 
+// Rotate a vector around the Y axis by an angle in degrees.
 void MBVecRotateY(Vec *vec, f32 angle) {
     Vec old;
 
@@ -70,6 +73,7 @@ void MBVecRotateY(Vec *vec, f32 angle) {
     vec->z = ((cosdf(angle) * old.z) - (sindf(angle) * old.x));
 }
 
+// Rotate a vector around the Z axis by an angle in degrees. Not called by any C code.
 void MBVecRotateZ(Vec *vec, f32 angle) {
     Vec old;
 

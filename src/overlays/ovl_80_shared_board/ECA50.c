@@ -33,6 +33,7 @@ extern s16 mbMotionUseTbl[128];
 static void sMBModelMain(omObjData *playerObj);
 static void sMBModelShadowMain(omObjData* arg0);
 
+// Mark every entry of mbMotionUseTbl as free. Called by MBModelInit.
 static void sMBMotionUseInit(void) {
     s32 i;
     
@@ -75,6 +76,8 @@ static s16 sMBMotionLink(s16 motion) {
     return -1;
 }
 
+// Empty the board model list and reset the motion table. Called when a board or board scene sets
+// up.
 void MBModelInit(void) {
     mbModelHead = NULL;
     mbModelNum = 0;
@@ -83,6 +86,7 @@ void MBModelInit(void) {
     MBModelShadowHeightSet(100.0f);
 }
 
+// Delete every board model still in the list. Called when a board or board scene closes.
 void MBModelClose(void) {
     while (mbModelHead != NULL) {
         MBModelKill(mbModelHead);
@@ -372,11 +376,13 @@ void MBModelAttrSetDispOn(Object* object) {
     }
 }
 
+// Show a board model and its shadow and set its shown flag.
 void MBModelDispOn(Object* object) {
     MBModelAttrSetDispOn(object);
     MBModelDispFlagOn(object);
 }
 
+// Hide the drawn model and shadow without changing the shown flag.
 void MBModelAttrSetDispOff(Object* object) {
     Hu3DModelAttrChange(object->omObj1->model[0], 4, 4);
     if (object->omObj2 != NULL) {
@@ -384,11 +390,13 @@ void MBModelAttrSetDispOff(Object* object) {
     }
 }
 
+// Hide a board model and its shadow and clear its shown flag.
 void MBModelDispOff(Object* object) {
     MBModelAttrSetDispOff(object);
     object->flags &= ~8;
 }
 
+// Take a board model out of the list and free its models, motions, shadow and objects.
 void MBModelKill(Object* object) {
     s32 i;
 

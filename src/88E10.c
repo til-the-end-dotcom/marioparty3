@@ -10,6 +10,7 @@
         *vz *= invLen;                                                           \
     })
 
+// Build a floating point view matrix from the eye position, the target and the up vector.
 void HuMtxLookAtF(f32 mf[4][4], f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
     f32 xLook, yLook, zLook;
     f32 xRight, yRight, zRight;

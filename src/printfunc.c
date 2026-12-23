@@ -55,6 +55,7 @@ extern u16 pfFontColorCur;         // palette currently loaded for the font text
 extern u8 D_8009F730_main[];        // 64x64 CI4 font texture, 8x8 glyphs starting at ' '
 extern u16 D_800A0330_main[16][16]; // font palettes
 
+// Reset the debug text: clear all strings, window rectangles and settings.
 void pfInit(void) {
     s32 i;
 
@@ -75,6 +76,7 @@ void pfInit(void) {
     pfBorderF = 0;
 }
 
+// Remove all queued debug strings.
 void pfClsScr(void) {
     s32 i;
 
@@ -213,6 +215,8 @@ void pfStrReplace(s16 strNum, u8 *src) {
     }
 }
 
+// Add the display list for the debug text layer: the window rectangles, the color-cycling frame
+// and every queued string. Returns the new end of the list.
 Gfx *pfDrawFonts(Gfx *gfx) {
     u16 count;
     s32 i;

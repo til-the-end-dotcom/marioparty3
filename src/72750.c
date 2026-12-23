@@ -21,6 +21,8 @@ void func_80071B50_main(void *entry);
 void func_80071C8C_main(void *entry);
 void D_80071FD0_main(void *entry);
 
+/* Decrypt the boot and jump code in memory with a key made from the address of
+ * func_80071C8C_main, flush the caches, then call func_80071C8C_main with the given entry. */
 void func_80071B50_main(void *entry) {
     u8 *p;
     u32 i;

@@ -56,6 +56,7 @@ void MBDebugComboCreate(u16 *buttons) {
     work->unk_00 = process;
 }
 
+// Delete the process in the given process's next field. Not called by any C code.
 void MBDebugComboKill(Process* process) {
     omDelPrcObj(process->next);
 }
@@ -69,6 +70,7 @@ s32 MBDebugComboDoneCheck(UnkData* work) {
     }
 }
 
+// Empty function. Not called by any C code.
 void func_800DA948_shared_board(void) {
 }
 
@@ -83,17 +85,22 @@ void MBDebugKakusiMasuPrint(s32 x, s16 y) {
     sMBDebugPrint(x, ((y + 1) * 8), omDbgStrBuf, 0xF, 9);
 }
 
+// Empty function. Not called by any C code.
 void func_800DAA14_shared_board(void) {
 }
 
+// Empty function. Not called by any C code.
 void func_800DAA1C_shared_board(void) {
 }
 
+// Empty function. Not called by any C code.
 void func_800DAA24_shared_board(void) {
 }
 
+// Empty function. Not called by any C code.
 void func_800DAA2C_shared_board(void) {
 }
 
+// Empty function. Not called by any C code.
 void func_800DAA34_shared_board(void) {
 }

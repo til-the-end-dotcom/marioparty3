@@ -119,6 +119,7 @@ s32 _InitEeprom(s8 **outIsNew) {
     return 0;
 }
 
+// Ask the SI thread to run _InitEeprom and return its result.
 s32 InitEeprom(unkfunc_8001AFD8 *outIsNew) {
     HuSiMessage mesg;
     unkfunc_8001AFD8 *arg = outIsNew; //?
@@ -285,6 +286,7 @@ s32 _DestroyEeprom(void) {
     return 0;
 }
 
+// Ask the SI thread to run _DestroyEeprom. Not called by any C code.
 s32 DestroyEeprom(void) {
     HuSiMessage mesg;
 

@@ -23,6 +23,7 @@ MBArrow *MBArrowCreate(s32 modelNo) {
     return arrow;
 }
 
+// Delete an arrow's model and free its memory.
 static void sMBArrowKill(MBArrow* arrow) {
     MBModelKill(arrow->obj);
     HuMemMemoryFreeTemp(arrow);
@@ -132,6 +133,7 @@ void MBArrowSelRemove(MBArrowSel *sel, MBArrow* arrow) {
     sel->arrows = newList;
 }
 
+// Return the arrow at this index of an arrow selection.
 MBArrow* MBArrowSelArrowGet(MBArrowSel* sel, s16 index) {
     return sel->arrows[index];
 }

@@ -290,6 +290,8 @@ void Hu3DModelMtxUpdate(HmfLoadData *);
 void HuTexLoadBmp(HmfLoadData *);
 void HmfMotionTexSetup(HmfLoadData *);
 
+// Parse an HMF model file into an HmfLoadData: find its sections, allocate the object, motion, map
+// and camera data and read every record. Called by Hu3DModelCreate and Hu3DMotionCreate.
 void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     s16 i;
     s16 recordCount;

@@ -91,7 +91,7 @@ void opduel_OvlMain(void) {
 }
 
 // Create one swirl of particles
-s16 opduel_SwirlCreate(s32 arg0, s32 arg1) {
+s16 opduel_CreateSwirl(s32 arg0, s32 arg1) {
     s16 model = ModelRead3(arg0, arg1);
     HmfData *hmf;
     OpSwirlWork *work;
@@ -106,7 +106,7 @@ s16 opduel_SwirlCreate(s32 arg0, s32 arg1) {
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, opduel_SwirlHook);
+    HuParticleSetup(model, -1, 0, opduel_UpdateSwirl);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -128,12 +128,13 @@ s16 opduel_SwirlCreate(s32 arg0, s32 arg1) {
     return model;
 }
 
-// Start one finished particle again at a position; returns 0 if none is free
-s32 opduel_SwirlParticleAdd(s16 model, f32 x, f32 y, f32 z) {
+// Restarts one finished particle around a point. Returns 0 if all are in use.
+// A particle is alive while riseAngle, which runs from 0 to 180, is below 180.
+s32 opduel_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
-    f32 a;
+    f32 pitch;
     s16 i;
 
     work->center.x = x;
@@ -143,13 +144,13 @@ s32 opduel_SwirlParticleAdd(s16 model, f32 x, f32 y, f32 z) {
         if (particle->riseAngle >= 180.0f) {
             particle->angle = MBDRand(360.0f);
             particle->radius = work->maxRadius / 10.0f;
-            a = MBDRand(150.0f);
-            a -= 75.0f;
-            if (a < 0.0f) {
-                a += 360.0f;
+            pitch = MBDRand(150.0f);
+            pitch -= 75.0f;
+            if (pitch < 0.0f) {
+                pitch += 360.0f;
             }
-            particle->yScale = sindf(a);
-            particle->xzScale = cosdf(a);
+            particle->yScale = sindf(pitch);
+            particle->xzScale = cosdf(pitch);
             particle->height = 0;
             particle->riseAngle = 0.0f;
             return 1;
@@ -158,8 +159,8 @@ s32 opduel_SwirlParticleAdd(s16 model, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-// Particle hook: particles circle outward and rise
-void opduel_SwirlHook(s16 model) {
+// Moves the live particles outward along their circles.
+void opduel_UpdateSwirl(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
@@ -190,19 +191,19 @@ void opduel_SwirlHook(s16 model) {
     work->frame++;
 }
 
-// Swap the data of two players
-void opduel_PlayerSwap(s32 arg0, s32 arg1) {
-    GW_PLAYER *temp_s1;
-    GW_PLAYER *temp_s2;
-    void *temp_v0;
+// Swaps two players' GW_PLAYER structs.
+void opduel_SwapPlayers(s32 noA, s32 noB) {
+    GW_PLAYER *playerA;
+    GW_PLAYER *playerB;
+    void *buffer;
 
-    temp_s1 = MBDGetPlayerStruct(arg0);
-    temp_s2 = MBDGetPlayerStruct(arg1);
-    temp_v0 = HuMemMemoryAllocPerm(0x38U);
-    bcopy(temp_s1, temp_v0, 0x38);
-    bcopy(temp_s2, temp_s1, 0x38);
-    bcopy(temp_v0, temp_s2, 0x38);
-    HuMemMemoryFreePerm(temp_v0);
+    playerA = MBDGetPlayerStruct(noA);
+    playerB = MBDGetPlayerStruct(noB);
+    buffer = HuMemMemoryAllocPerm(0x38U);
+    bcopy(playerA, buffer, 0x38);
+    bcopy(playerB, playerA, 0x38);
+    bcopy(buffer, playerB, 0x38);
+    HuMemMemoryFreePerm(buffer);
 }
 
 // Once the wipe is done, free everything and go on
@@ -210,17 +211,17 @@ void opduel_ExitWait(omObjData *obj) {
     s32 i;
 
     if (WipeStatGet() == 0) {
-        if (opduel_EffectModel != -1) {
-            HuParticleEmitterKill(opduel_EffectModel);
-            opduel_EffectModel = -1;
+        if (opduel_Sparkle != -1) {
+            HuParticleEmitterKill(opduel_Sparkle);
+            opduel_Sparkle = -1;
         }
         if (opduel_HostModel != NULL) {
             MBDModelKill(opduel_HostModel);
             opduel_HostModel = NULL;
         }
-        if (opduel_StageModel != NULL) {
-            MBDModelKill(opduel_StageModel);
-            opduel_StageModel = NULL;
+        if (opduel_ShadowModel != NULL) {
+            MBDModelKill(opduel_ShadowModel);
+            opduel_ShadowModel = NULL;
         }
         if (opduel_FloatObj != NULL) {
             omDelObj(opduel_FloatObj);
@@ -282,15 +283,15 @@ void opduel_FloatUpdate(omObjData *obj) {
 
 // Show the board logo and name
 void opduel_TitleShow(void) {
-    OpDuelS6 logos = opduel_LogoFiles;
-    OpDuelS6 names = opduel_NameFiles;
+    OpDuelFiles logos = opduel_LogoFiles;
+    OpDuelFiles names = opduel_NameFiles;
     void *data;
     f32 scale;
     f32 angle;
 
     HuPrcSleep(10);
     opduel_LogoSprSet = MBDSprSetCreate(1, 0);
-    data = DataRead(logos.v[opduel_BoardNo]);
+    data = DataRead(logos.file[opduel_BoardNo]);
     opduel_LogoSprSet->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
     HuSprResSet(opduel_LogoSprSet->unk_0A, 0, opduel_LogoSprSet->unk_0C[0], 0);
@@ -310,7 +311,7 @@ void opduel_TitleShow(void) {
     HuPrcSleep(20);
     HuSprScaleSet(opduel_LogoSprSet->unk_0A, 0, 1.0f, 1.0f);
     opduel_NameSprSet = MBDSprSetCreate(1, 0);
-    data = DataRead(names.v[opduel_BoardNo]);
+    data = DataRead(names.file[opduel_BoardNo]);
     opduel_NameSprSet->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
     HuSprResSet(opduel_NameSprSet->unk_0A, 0, opduel_NameSprSet->unk_0C[0], 0);
@@ -329,7 +330,7 @@ void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
 // Play the opening scene
 void opduel_MainProc(void) {
     s32 i;
-    f32 s;
+    f32 shadowScale;
     f32 scale;
 
     for (i = 0; i < 2; i++) {
@@ -341,15 +342,15 @@ void opduel_MainProc(void) {
     }
     opduel_HostModel = MBDModelFileCreate(0x1301FF, -1, 1.0f, 0.0f, NULL);
     HuVecCopyXYZ(&opduel_HostModel->scale, 0.625f, 0.625f, 0.625f);
-    opduel_StageModel = MBDModelFileCreate(0x1301FD, -1, 1.0f, 0.0f, NULL);
+    opduel_ShadowModel = MBDModelFileCreate(0x1301FD, -1, 1.0f, 0.0f, NULL);
     HuVecCopy3F(&opduel_HostModel->coords, &opduel_StagePos);
-    HuVecCopy3F(&opduel_StageModel->coords, &opduel_StagePos);
-    opduel_StageModel->coords.y = 0.0f;
-    HuVecCopyXYZ(&opduel_StageModel->scale, opduel_StageModel->coords.y, opduel_StageModel->coords.y, opduel_StageModel->coords.y);
-    opduel_EffectModel = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    HuParticleEmitterParamSet(opduel_EffectModel, 2.0f, 20.0f, 1.0f);
-    HuParticleEmitterWidthSet(opduel_EffectModel, 40.0f);
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
+    HuVecCopy3F(&opduel_ShadowModel->coords, &opduel_StagePos);
+    opduel_ShadowModel->coords.y = 0.0f;
+    HuVecCopyXYZ(&opduel_ShadowModel->scale, opduel_ShadowModel->coords.y, opduel_ShadowModel->coords.y, opduel_ShadowModel->coords.y);
+    opduel_Sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(opduel_Sparkle, 2.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(opduel_Sparkle, 40.0f);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
     WipeCreateIn(2, 0x10);
     HuPrcSleep(17);
     opduel_SkipObj = omAddObj(0x1000, 0, 0, -1, opduel_SkipCheck);
@@ -363,9 +364,9 @@ void opduel_MainProc(void) {
             opduel_Players[i]->player_obj->coords.y -= 3.0f;
         }
         {
-            Vec *sc = &opduel_StageModel->scale;
-            s = 0.625f - opduel_HostModel->coords.y * 0.625f / 250.0f;
-            HuVecCopyXYZ(sc, s, s, s);
+            Vec *sc = &opduel_ShadowModel->scale;
+            shadowScale = 0.625f - opduel_HostModel->coords.y * 0.625f / 250.0f;
+            HuVecCopyXYZ(sc, shadowScale, shadowScale, shadowScale);
         }
         HuPrcVSleep();
     }
@@ -374,8 +375,8 @@ void opduel_MainProc(void) {
     opduel_FloatObj->rot.y = 5.0f;
     opduel_FloatObj->rot.z = opduel_HostModel->coords.y;
     HuPrcSleep(30);
-    HuParticleEmitterPosSet(opduel_EffectModel, opduel_HostModel->coords.x, opduel_HostModel->coords.y + 40.0f, opduel_HostModel->coords.z);
-    HuParticleFlagSet(opduel_EffectModel, 0, 1);
+    HuParticleEmitterPosSet(opduel_Sparkle, opduel_HostModel->coords.x, opduel_HostModel->coords.y + 40.0f, opduel_HostModel->coords.z);
+    HuParticleFlagSet(opduel_Sparkle, 0, 1);
     HuAudFXPlay(0x2E4);
     HuPrcSleep(30);
     for (scale = 1.0f; scale >= 0.0f; scale -= 0.1f) {
@@ -387,7 +388,7 @@ void opduel_MainProc(void) {
     for (i = 0; i < 2; i++) {
         MBDModelDispOff(opduel_Players[i]->player_obj);
     }
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
     HuPrcSleep(20);
     if (opduel_SkipF) {
         HuPrcSleep(-1);
@@ -407,12 +408,12 @@ void opduel_MainProc(void) {
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    HuParticleEmitterKill(opduel_EffectModel);
-    opduel_EffectModel = -1;
+    HuParticleEmitterKill(opduel_Sparkle);
+    opduel_Sparkle = -1;
     MBDModelKill(opduel_HostModel);
     opduel_HostModel = NULL;
-    MBDModelKill(opduel_StageModel);
-    opduel_StageModel = NULL;
+    MBDModelKill(opduel_ShadowModel);
+    opduel_ShadowModel = NULL;
     omDelObj(opduel_FloatObj);
     opduel_FloatObj = NULL;
     omDelPrcObj(NULL);
@@ -424,39 +425,44 @@ void opduel_HostMove(omObjData *obj) {
     obj->rot.y += 5.0f;
 }
 
-// Show the players arriving on the board
+// The players arrive on the board and the Millennium Star decides the order. It picks player 0
+// or 1 at random before spinning; the spin only differs in how it gets there: a straight stop, a
+// stop facing the other player that then flips over, or (once at most) stopping in between and
+// spinning again. If player 1 is picked, the two walk into each other's places and swap, so the
+// first player is always index 0. Then each player chooses where their partner stands (CPU
+// Donkey Kong takes the back, Peach half the time, Mario 1 in 5, the others the front).
 void opduel_BoardScene(void) {
-    Vec rot[2];
-    OpDuelS6 backs;
+    Vec dirs[2];
+    OpDuelFiles bgFiles;
     s16 swirl[2];
-    OpDuelS6 names;
+    OpDuelFiles boardMes;
     s32 i;
     s32 j;
-    s32 first;
-    s32 again;
-    f32 ang;
-    f32 spd;
-    f32 base;
+    s32 picked;
+    s32 respunF;
+    f32 angle;
+    f32 speed;
+    f32 baseVal;
     s16 model;
-    OpDuelPart *part;
-    s32 w0;
-    s32 w1;
+    OpDuelPart *facePart;
+    s32 helpWinA;
+    s32 helpWinB;
 
-    backs = opduel_BackFiles;
+    bgFiles = opduel_BackFiles;
     MBDBackKill();
-    MBDBackLoad(backs.v[GwSystem.current_board_index]);
+    MBDBackLoad(bgFiles.file[GwSystem.current_board_index]);
     MBDCameraRangeSet(1000.0f, 10000.0f);
     opduel_HostModel = MBDModelCreate(0x3B, &opduel_HostMotionFiles);
     HuAuraCreateDefault(opduel_HostModel->omObj1->model[0]);
     HuVecCopy3F(&opduel_HostModel->coords, &opduel_HostPos);
     opduel_HostModel->velocity.x = 900.0f;
-    opduel_EffectModel = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    HuParticleEmitterParamSet(opduel_EffectModel, 15.0f, 20.0f, 8.0f);
-    HuParticleEmitterWidthSet(opduel_EffectModel, 200.0f);
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
+    opduel_Sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(opduel_Sparkle, 15.0f, 20.0f, 8.0f);
+    HuParticleEmitterWidthSet(opduel_Sparkle, 200.0f);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
     for (i = 0; i < 2; i++) {
         HuVecCopy3F(&opduel_Players[i]->player_obj->coords, &opduel_BoardPos[i]);
-        swirl[i] = opduel_SwirlCreate(0xB0004, 0x689);
+        swirl[i] = opduel_CreateSwirl(0xB0004, 0x689);
     }
     WipeColorSet(0xFF, 0xFF, 0xFF);
     WipeCreateIn(0xB, 0x10);
@@ -466,17 +472,17 @@ void opduel_BoardScene(void) {
     HuAudFXPlay(0x2DB);
     for (j = 0; j < 20; j++) {
         for (i = 0; i < 2; i++) {
-            opduel_SwirlParticleAdd(swirl[i], opduel_Players[i]->player_obj->coords.x, opduel_Players[i]->player_obj->coords.y + 50.0f, opduel_Players[i]->player_obj->coords.z);
+            opduel_SpawnSwirlParticle(swirl[i], opduel_Players[i]->player_obj->coords.x, opduel_Players[i]->player_obj->coords.y + 50.0f, opduel_Players[i]->player_obj->coords.z);
             if (j == 0) {
                 MBDPlayerVibrate(i, 1);
             }
         }
         HuPrcVSleep();
     }
-    for (ang = 0.0f; ang <= 1.0f; ang += 0.1f) {
+    for (angle = 0.0f; angle <= 1.0f; angle += 0.1f) {
         for (i = 0; i < 2; i++) {
             MBDModelDispOn(opduel_Players[i]->player_obj);
-            HuVecCopyXYZ(&opduel_Players[i]->player_obj->scale, ang, 1.0f, ang);
+            HuVecCopyXYZ(&opduel_Players[i]->player_obj->scale, angle, 1.0f, angle);
         }
         HuPrcVSleep();
     }
@@ -484,21 +490,21 @@ void opduel_BoardScene(void) {
         HuVecCopyXYZ(&opduel_Players[i]->player_obj->scale, 1.0f, 1.0f, 1.0f);
     }
     HuAudFXPlay(0x2DD);
-    HuParticleFlagSet(opduel_EffectModel, 0, 1);
-    ang = 0.0f;
-    spd = 500.0f;
+    HuParticleFlagSet(opduel_Sparkle, 0, 1);
+    angle = 0.0f;
+    speed = 500.0f;
     j = 0;
     while (opduel_HostModel->velocity.x >= 300.0f) {
-        opduel_HostModel->coords.x = sindf(ang) * spd;
-        opduel_HostModel->coords.z = cosdf(ang) * spd + opduel_HostPos.z;
+        opduel_HostModel->coords.x = sindf(angle) * speed;
+        opduel_HostModel->coords.z = cosdf(angle) * speed + opduel_HostPos.z;
         opduel_HostModel->velocity.x -= 5.0f;
-        ang += 6.0;
-        spd -= 4.1666665f;
-        if (spd < 0.0f) {
-            spd = 0.0f;
+        angle += 6.0;
+        speed -= 4.1666665f;
+        if (speed < 0.0f) {
+            speed = 0.0f;
         }
         j++;
-        HuParticleEmitterPosSet(opduel_EffectModel, opduel_HostModel->coords.x, opduel_HostModel->velocity.x - 50.0f, opduel_HostModel->coords.z);
+        HuParticleEmitterPosSet(opduel_Sparkle, opduel_HostModel->coords.x, opduel_HostModel->velocity.x - 50.0f, opduel_HostModel->coords.z);
         if (j == 40) {
             for (i = 0; i < 2; i++) {
                 MBDVecDirGet(&opduel_Players[i]->player_obj->coords, &opduel_PlayerDirTarget[i], &opduel_Players[i]->player_obj->rot);
@@ -508,15 +514,15 @@ void opduel_BoardScene(void) {
         }
         if (j == 60) {
             for (i = 0; i < 2; i++) {
-                MBDVecDirGet(&opduel_Players[i]->player_obj->coords, &opduel_HostPos, &rot[i]);
-                MBDVecTurnCreate(&opduel_Players[i]->player_obj->rot, &rot[i], &opduel_Players[i]->player_obj->rot, 10);
+                MBDVecDirGet(&opduel_Players[i]->player_obj->coords, &opduel_HostPos, &dirs[i]);
+                MBDVecTurnCreate(&opduel_Players[i]->player_obj->rot, &dirs[i], &opduel_Players[i]->player_obj->rot, 10);
                 MBDMotionShiftSet(opduel_Players[i]->player_obj, -1, 0, 5, 2);
             }
         }
         HuPrcVSleep();
     }
     omAddObj(0x1000, 0, 0, -1, opduel_HostMove)->trans.y = opduel_HostModel->velocity.x;
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
     for (i = 0; i < 2; i++) {
         HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&opduel_Players[i]->player_obj->coords, &opduel_PlayerTurnDir[i], &opduel_Players[i]->player_obj->coords, 20));
         MBDMotionSet(opduel_Players[i]->player_obj, 2, 2);
@@ -527,106 +533,106 @@ void opduel_BoardScene(void) {
     }
     HuAudSeqPlay(0xD);
     HuAudFXPlay(0x159);
-    names = opduel_NameFilesB;
+    boardMes = opduel_NameFilesB;
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateQuiet(-1, 0x2700, names.v[opduel_BoardNo], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateQuiet(-1, 0x2700, boardMes.file[opduel_BoardNo], 0, 0, 0, 0);
     MBDDlgWinPromptWaitQuiet();
     MBDDlgWinPromptWaitQuiet();
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
-    HuParticleFlagSet(opduel_EffectModel, 0, 1);
-    for (ang = 0.0f; ang <= 360.0f; ang += 20.0f) {
-        opduel_HostModel->rot.x = sindf(ang);
-        opduel_HostModel->rot.z = cosdf(ang);
+    HuParticleFlagSet(opduel_Sparkle, 0, 1);
+    for (angle = 0.0f; angle <= 360.0f; angle += 20.0f) {
+        opduel_HostModel->rot.x = sindf(angle);
+        opduel_HostModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
-    MBDVecForwardSet(&rot[0]);
-    MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &rot[0], &opduel_Players[0]->player_obj->rot, 10);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
+    MBDVecForwardSet(&dirs[0]);
+    MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &dirs[0], &opduel_Players[0]->player_obj->rot, 10);
     MBDMotionSet(opduel_HostModel, 0, 2);
     MBDDlgWinInsertCreateQuiet(-1, 0x2707, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
-    MBDVecDirGet(&opduel_Players[0]->player_obj->coords, &opduel_HostModel->coords, &rot[0]);
-    MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &rot[0], &opduel_Players[0]->player_obj->rot, 10);
+    MBDVecDirGet(&opduel_Players[0]->player_obj->coords, &opduel_HostModel->coords, &dirs[0]);
+    MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &dirs[0], &opduel_Players[0]->player_obj->rot, 10);
     HuPrcSleep(10);
-    HuParticleFlagSet(opduel_EffectModel, 0, 1);
-    for (ang = 0.0f; ang <= 180.0f; ang += 20.0f) {
-        opduel_HostModel->rot.x = sindf(ang);
-        opduel_HostModel->rot.z = cosdf(ang);
+    HuParticleFlagSet(opduel_Sparkle, 0, 1);
+    for (angle = 0.0f; angle <= 180.0f; angle += 20.0f) {
+        opduel_HostModel->rot.x = sindf(angle);
+        opduel_HostModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
-    MBDVecForwardSet(&rot[1]);
-    MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &rot[1], &opduel_Players[1]->player_obj->rot, 10);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
+    MBDVecForwardSet(&dirs[1]);
+    MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &dirs[1], &opduel_Players[1]->player_obj->rot, 10);
     MBDMotionSet(opduel_HostModel, 0, 2);
     MBDDlgWinInsertCreateQuiet(-1, 0x2708, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
-    MBDVecDirGet(&opduel_Players[1]->player_obj->coords, &opduel_HostModel->coords, &rot[1]);
-    MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &rot[1], &opduel_Players[1]->player_obj->rot, 10);
+    MBDVecDirGet(&opduel_Players[1]->player_obj->coords, &opduel_HostModel->coords, &dirs[1]);
+    MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &dirs[1], &opduel_Players[1]->player_obj->rot, 10);
     HuPrcSleep(10);
-    HuParticleFlagSet(opduel_EffectModel, 0, 1);
-    for (; ang <= 360.0f; ang += 30.0f) {
-        opduel_HostModel->rot.x = sindf(ang);
-        opduel_HostModel->rot.z = cosdf(ang);
+    HuParticleFlagSet(opduel_Sparkle, 0, 1);
+    for (; angle <= 360.0f; angle += 30.0f) {
+        opduel_HostModel->rot.x = sindf(angle);
+        opduel_HostModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    again = 0;
+    respunF = 0;
     opduel_HostModel->rot.x = sindf(0.0f);
     opduel_HostModel->rot.z = cosdf(0.0f);
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
     MBDMotionSet(opduel_HostModel, 0, 2);
     MBDDlgWinExecQuiet(-1, 0x2709);
     MBDMotionSet(opduel_HostModel, -1, 2);
-    first = MBDRand(2.0f);
+    picked = MBDRand(2.0f);
 spin:
     HuAudFXPlay(0x2DE);
-    HuParticleFlagSet(opduel_EffectModel, 0, 1);
-    for (spd = 0.0f; spd <= 30.0f; spd += 1.0f) {
-        ang += spd;
-        if (ang > 360.0f) {
-            ang -= 360.0f;
+    HuParticleFlagSet(opduel_Sparkle, 0, 1);
+    for (speed = 0.0f; speed <= 30.0f; speed += 1.0f) {
+        angle += speed;
+        if (angle > 360.0f) {
+            angle -= 360.0f;
         }
-        opduel_HostModel->rot.x = sindf(ang);
-        opduel_HostModel->rot.z = cosdf(ang);
+        opduel_HostModel->rot.x = sindf(angle);
+        opduel_HostModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    for (spd = 30.0f, i = 0; i < 30; i++) {
-        ang += spd;
-        if (ang > 360.0f) {
-            ang -= 360.0f;
+    for (speed = 30.0f, i = 0; i < 30; i++) {
+        angle += speed;
+        if (angle > 360.0f) {
+            angle -= 360.0f;
         }
-        opduel_HostModel->rot.x = sindf(ang);
-        opduel_HostModel->rot.z = cosdf(ang);
+        opduel_HostModel->rot.x = sindf(angle);
+        opduel_HostModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
     switch (MBDRand(20.0f)) {
         case 0:
-            if (again == 0) {
-                again = 1;
-                while (!(ang >= 160.0f && ang <= 200.0f)) {
-                    ang += spd;
-                    if (ang > 360.0f) {
-                        ang -= 360.0f;
+            if (respunF == 0) {
+                respunF = 1;
+                while (!(angle >= 160.0f && angle <= 200.0f)) {
+                    angle += speed;
+                    if (angle > 360.0f) {
+                        angle -= 360.0f;
                     }
-                    opduel_HostModel->rot.x = sindf(ang);
-                    opduel_HostModel->rot.z = cosdf(ang);
+                    opduel_HostModel->rot.x = sindf(angle);
+                    opduel_HostModel->rot.z = cosdf(angle);
                     HuPrcVSleep();
                 }
-                for (spd = 30.0f; spd >= 0.0f; spd -= 1.0f) {
-                    ang += spd;
-                    if (ang > 360.0f) {
-                        ang -= 360.0f;
+                for (speed = 30.0f; speed >= 0.0f; speed -= 1.0f) {
+                    angle += speed;
+                    if (angle > 360.0f) {
+                        angle -= 360.0f;
                     }
-                    opduel_HostModel->rot.x = sindf(ang);
-                    opduel_HostModel->rot.z = cosdf(ang);
+                    opduel_HostModel->rot.x = sindf(angle);
+                    opduel_HostModel->rot.z = cosdf(angle);
                     HuPrcVSleep();
                 }
-                HuParticleFlagSet(opduel_EffectModel, 1, 0);
+                HuParticleFlagSet(opduel_Sparkle, 1, 0);
                 HuPrcSleep(30);
                 MBDMotionSet(opduel_HostModel, 0, 2);
                 MBDDlgWinExecQuiet(-1, 0x270A);
@@ -639,104 +645,104 @@ spin:
         case 4:
         case 5:
             while (TRUE) {
-                ang += spd;
-                if (ang > 360.0f) {
-                    ang -= 360.0f;
+                angle += speed;
+                if (angle > 360.0f) {
+                    angle -= 360.0f;
                 }
-                opduel_HostModel->rot.x = sindf(ang);
-                opduel_HostModel->rot.z = cosdf(ang);
+                opduel_HostModel->rot.x = sindf(angle);
+                opduel_HostModel->rot.z = cosdf(angle);
                 HuPrcVSleep();
-                if (first != 0) {
-                    if (ang >= 250.0f && ang <= 290.0f) {
+                if (picked != 0) {
+                    if (angle >= 250.0f && angle <= 290.0f) {
                         break;
                     }
                 } else {
-                    if (ang >= 70.0f && ang <= 110.0f) {
+                    if (angle >= 70.0f && angle <= 110.0f) {
                         break;
                     }
                 }
             }
-            for (spd = 30.0f; spd > 3.0f; spd -= 1.0f) {
-                ang += spd;
-                if (ang > 360.0f) {
-                    ang -= 360.0f;
+            for (speed = 30.0f; speed > 3.0f; speed -= 1.0f) {
+                angle += speed;
+                if (angle > 360.0f) {
+                    angle -= 360.0f;
                 }
-                opduel_HostModel->rot.x = sindf(ang);
-                opduel_HostModel->rot.z = cosdf(ang);
+                opduel_HostModel->rot.x = sindf(angle);
+                opduel_HostModel->rot.z = cosdf(angle);
                 HuPrcVSleep();
             }
-            HuParticleFlagSet(opduel_EffectModel, 1, 0);
+            HuParticleFlagSet(opduel_Sparkle, 1, 0);
             HuPrcSleep(20);
-            HuParticleFlagSet(opduel_EffectModel, 0, 1);
-            for (spd = -25.0f, i = 0; i < 6; i++) {
-                ang += spd;
-                if (ang > 360.0f) {
-                    ang -= 360.0f;
+            HuParticleFlagSet(opduel_Sparkle, 0, 1);
+            for (speed = -25.0f, i = 0; i < 6; i++) {
+                angle += speed;
+                if (angle > 360.0f) {
+                    angle -= 360.0f;
                 }
-                opduel_HostModel->rot.x = sindf(ang);
-                opduel_HostModel->rot.z = cosdf(ang);
+                opduel_HostModel->rot.x = sindf(angle);
+                opduel_HostModel->rot.z = cosdf(angle);
                 HuPrcVSleep();
             }
-            if (first == 0) {
-                ang = 0.0f;
+            if (picked == 0) {
+                angle = 0.0f;
             } else {
-                ang = 180.0f;
+                angle = 180.0f;
             }
-            opduel_HostModel->rot.x = sindf(ang);
-            opduel_HostModel->rot.z = cosdf(ang);
+            opduel_HostModel->rot.x = sindf(angle);
+            opduel_HostModel->rot.z = cosdf(angle);
             for (i = 0; i < 30; i++) {
-                ang += 90.0f;
-                if (ang > 360.0f) {
-                    ang -= 360.0f;
+                angle += 90.0f;
+                if (angle > 360.0f) {
+                    angle -= 360.0f;
                 }
-                opduel_HostModel->rot.x = sindf(ang) / (i + 10.0f);
+                opduel_HostModel->rot.x = sindf(angle) / (i + 10.0f);
                 HuPrcVSleep();
             }
             break;
         default:
             while (TRUE) {
-                ang += spd;
-                if (ang > 360.0f) {
-                    ang -= 360.0f;
+                angle += speed;
+                if (angle > 360.0f) {
+                    angle -= 360.0f;
                 }
-                opduel_HostModel->rot.x = sindf(ang);
-                opduel_HostModel->rot.z = cosdf(ang);
+                opduel_HostModel->rot.x = sindf(angle);
+                opduel_HostModel->rot.z = cosdf(angle);
                 HuPrcVSleep();
-                if (first == 0) {
-                    if (ang >= 250.0f && ang <= 290.0f) {
+                if (picked == 0) {
+                    if (angle >= 250.0f && angle <= 290.0f) {
                         break;
                     }
                 } else {
-                    if (ang >= 70.0f && ang <= 110.0f) {
+                    if (angle >= 70.0f && angle <= 110.0f) {
                         break;
                     }
                 }
             }
-            for (spd = 30.0f; spd > 3.0f; spd -= 1.04f) {
-                ang += spd;
-                if (ang > 360.0f) {
-                    ang -= 360.0f;
+            for (speed = 30.0f; speed > 3.0f; speed -= 1.04f) {
+                angle += speed;
+                if (angle > 360.0f) {
+                    angle -= 360.0f;
                 }
-                opduel_HostModel->rot.x = sindf(ang);
-                opduel_HostModel->rot.z = cosdf(ang);
+                opduel_HostModel->rot.x = sindf(angle);
+                opduel_HostModel->rot.z = cosdf(angle);
                 HuPrcVSleep();
             }
-            if (first == 0) {
-                ang = 0.0f;
+            if (picked == 0) {
+                angle = 0.0f;
             } else {
-                ang = 180.0f;
+                angle = 180.0f;
             }
-            opduel_HostModel->rot.x = sindf(ang);
-            opduel_HostModel->rot.z = cosdf(ang);
+            opduel_HostModel->rot.x = sindf(angle);
+            opduel_HostModel->rot.z = cosdf(angle);
             break;
     }
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
-    MBDPlayerVibrate(first, 2);
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
+    MBDPlayerVibrate(picked, 2);
     HuPrcSleep(20);
     MBDMotionSet(opduel_HostModel, 0, 2);
     MBDDlgWinExecQuiet(-1, 0x270B);
     MBDMotionSet(opduel_HostModel, -1, 2);
-    if (first == 0) {
+    if (picked == 0) {
         MBDMotionSet(opduel_HostModel, 0, 2);
         MBDDlgWinInsertCreateQuiet(-1, 0x270C, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
         MBDDlgWinClose();
@@ -753,22 +759,22 @@ spin:
         MBDMotionSet(opduel_Players[0]->player_obj, 2, 2);
         MBDMotionSet(opduel_Players[1]->player_obj, 2, 2);
         while (TRUE) {
-            first = MBDObjMoveStepKeep(opduel_Players[0]->player_obj, &opduel_PlayerMoveTarget[0], 10.0f);
-            if (MBDObjMoveStepKeep(opduel_Players[1]->player_obj, &opduel_PlayerMoveTarget[1], 10.0f) != 0 && first != 0) {
+            picked = MBDObjMoveStepKeep(opduel_Players[0]->player_obj, &opduel_PlayerMoveTarget[0], 10.0f);
+            if (MBDObjMoveStepKeep(opduel_Players[1]->player_obj, &opduel_PlayerMoveTarget[1], 10.0f) != 0 && picked != 0) {
                 break;
             }
             HuPrcVSleep();
         }
         while (TRUE) {
-            first = MBDObjMoveStepKeep(opduel_Players[0]->player_obj, &opduel_PlayerTurnDir[1], 10.0f);
-            if (MBDObjMoveStepKeep(opduel_Players[1]->player_obj, &opduel_PlayerTurnDir[0], 10.0f) != 0 && first != 0) {
+            picked = MBDObjMoveStepKeep(opduel_Players[0]->player_obj, &opduel_PlayerTurnDir[1], 10.0f);
+            if (MBDObjMoveStepKeep(opduel_Players[1]->player_obj, &opduel_PlayerTurnDir[0], 10.0f) != 0 && picked != 0) {
                 break;
             }
             HuPrcVSleep();
         }
-        opduel_PlayerSwap(0, 1);
-        MBDVecDirGet(&opduel_Players[1]->player_obj->coords, &opduel_HostModel->coords, &rot[1]);
-        MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &rot[1], &opduel_Players[1]->player_obj->rot, 5);
+        opduel_SwapPlayers(0, 1);
+        MBDVecDirGet(&opduel_Players[1]->player_obj->coords, &opduel_HostModel->coords, &dirs[1]);
+        MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &dirs[1], &opduel_Players[1]->player_obj->rot, 5);
         MBDMotionSet(opduel_Players[0]->player_obj, 0, 2);
         MBDMotionSet(opduel_Players[1]->player_obj, 0, 2);
     }
@@ -803,35 +809,36 @@ spin:
     MBDModelMotionWait(opduel_Players[1]->player_obj);
     HuPrcSleep(10);
     MBDMotionSet(opduel_Players[1]->player_obj, 0, 2);
-    if (first != 0) {
-        HuParticleFlagSet(opduel_EffectModel, 0, 1);
-        MBDVecForwardSet(&rot[0]);
-        MBDVecTurnCreate(&opduel_HostModel->rot, &rot[0], &opduel_HostModel->rot, 5);
+    if (picked != 0) {
+        HuParticleFlagSet(opduel_Sparkle, 0, 1);
+        MBDVecForwardSet(&dirs[0]);
+        MBDVecTurnCreate(&opduel_HostModel->rot, &dirs[0], &opduel_HostModel->rot, 5);
         HuPrcSleep(6);
-        HuParticleFlagSet(opduel_EffectModel, 1, 0);
+        HuParticleFlagSet(opduel_Sparkle, 1, 0);
     }
     MBDMotionSet(opduel_HostModel, 0, 2);
     MBDDlgWinExecQuiet(-1, 0x270E);
     MBDMotionSet(opduel_HostModel, -1, 2);
     model = opduel_HostModel->omObj1->model[0];
+    // Move the Millennium Star's left eyebrow, then shake its mustache.
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "l_mayu", 0x4C, 0x47);
-    part = Hu3DModelObjGroupGet(opduel_HostModel->omObj1->model[0], "l_mayu");
+    facePart = Hu3DModelObjGroupGet(opduel_HostModel->omObj1->model[0], "l_mayu");
     for (i = 0; i < 30; i += 2) {
-        part->unk18 = i;
+        facePart->unk18 = i;
         HuPrcVSleep();
     }
-    HuParticleFlagSet(opduel_EffectModel, 0, 1);
+    HuParticleFlagSet(opduel_Sparkle, 0, 1);
     HuAudFXPlay(0x174);
     model = opduel_HostModel->omObj1->model[0];
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "hige", 0x17, 0x46);
-    part = Hu3DModelObjGroupGet(opduel_HostModel->omObj1->model[0], "hige");
-    base = part->unk08;
+    facePart = Hu3DModelObjGroupGet(opduel_HostModel->omObj1->model[0], "hige");
+    baseVal = facePart->unk08;
     for (i = 0; i < 30; i += 2) {
-        part->unk08 = sindf(i * 45) * 10.0f + base;
+        facePart->unk08 = sindf(i * 45) * 10.0f + baseVal;
         HuPrcVSleep();
     }
-    part->unk08 = base;
-    HuParticleFlagSet(opduel_EffectModel, 1, 0);
+    facePart->unk08 = baseVal;
+    HuParticleFlagSet(opduel_Sparkle, 1, 0);
     {
         s32 ids[] = { 0x25, 0x0C, 0x09, 0x0A, 0x26, 0x0B, 0x2C, 0x24 };
         s32 fx[] = { 0x25A, 0x25B, 0x298, 0x257, 0x256, 0x25D, 0x2A4, 0x2A3 };
@@ -845,23 +852,23 @@ spin:
     MBDMotionSet(opduel_PartnerModels[0], 0, 2);
     MBDMotionSet(opduel_PartnerModels[1], 0, 2);
     while (TRUE) {
-        first = MBDObjMoveStepKeep(opduel_PartnerModels[0], &opduel_PartnerTarget[0], 20.0f);
-        if (MBDObjMoveStepKeep(opduel_PartnerModels[1], &opduel_PartnerTarget[1], 20.0f) != 0 && first != 0) {
+        picked = MBDObjMoveStepKeep(opduel_PartnerModels[0], &opduel_PartnerTarget[0], 20.0f);
+        if (MBDObjMoveStepKeep(opduel_PartnerModels[1], &opduel_PartnerTarget[1], 20.0f) != 0 && picked != 0) {
             break;
         }
         HuPrcVSleep();
     }
-    MBDVecForwardSet(&rot[0]);
-    MBDVecForwardSet(&rot[1]);
-    MBDVecTurnCreate(&opduel_PartnerModels[0]->rot, &rot[0], &opduel_PartnerModels[0]->rot, 10);
-    MBDVecTurnCreate(&opduel_PartnerModels[1]->rot, &rot[1], &opduel_PartnerModels[1]->rot, 10);
+    MBDVecForwardSet(&dirs[0]);
+    MBDVecForwardSet(&dirs[1]);
+    MBDVecTurnCreate(&opduel_PartnerModels[0]->rot, &dirs[0], &opduel_PartnerModels[0]->rot, 10);
+    MBDVecTurnCreate(&opduel_PartnerModels[1]->rot, &dirs[1], &opduel_PartnerModels[1]->rot, 10);
     HuPrcSleep(10);
     MBDMotionSet(opduel_PartnerModels[0], -1, 2);
     MBDMotionSet(opduel_PartnerModels[1], -1, 2);
-    MBDVecDirGet(&opduel_Players[0]->player_obj->coords, &opduel_Players[1]->player_obj->coords, &rot[0]);
-    MBDVecDirGet(&opduel_Players[1]->player_obj->coords, &opduel_Players[0]->player_obj->coords, &rot[1]);
-    MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &rot[0], &opduel_Players[0]->player_obj->rot, 5);
-    MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &rot[1], &opduel_Players[1]->player_obj->rot, 5);
+    MBDVecDirGet(&opduel_Players[0]->player_obj->coords, &opduel_Players[1]->player_obj->coords, &dirs[0]);
+    MBDVecDirGet(&opduel_Players[1]->player_obj->coords, &opduel_Players[0]->player_obj->coords, &dirs[1]);
+    MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &dirs[0], &opduel_Players[0]->player_obj->rot, 5);
+    MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &dirs[1], &opduel_Players[1]->player_obj->rot, 5);
     MBDMotionShiftSet(opduel_HostModel, 0, 0, 5, 2);
     MBDDlgWinExecQuiet(-1, 0x270F);
     MBDMotionShiftSet(opduel_HostModel, -1, 0, 5, 2);
@@ -870,8 +877,8 @@ spin:
 
         choice[0] = 0;
         choice[1] = 0;
-        w0 = MBDHelpWinPosCreate(0x14, 0xAE, 1);
-        w1 = MBDHelpWinPosCreate(0x15, 0xBC, 1);
+        helpWinA = MBDHelpWinPosCreate(0x14, 0xAE, 1);
+        helpWinB = MBDHelpWinPosCreate(0x15, 0xBC, 1);
         while (choice[0] == 0 || choice[1] == 0) {
             for (i = 0; i < 2; i++) {
                 if (choice[i] != 0) {
@@ -904,8 +911,8 @@ spin:
             }
             HuPrcVSleep();
         }
-        MgPlayerIndexGet(w0);
-        MgPlayerIndexGet(w1);
+        MgPlayerIndexGet(helpWinA);
+        MgPlayerIndexGet(helpWinB);
         MBDMotionSet(opduel_PartnerModels[0], 0, 2);
         MBDMotionSet(opduel_PartnerModels[1], 0, 2);
         MBDVecDirGet(&opduel_PartnerModels[0]->coords, &opduel_ChoiceTarget[(choice[0] - 1) * 2], &opduel_PartnerModels[0]->rot);
@@ -913,10 +920,10 @@ spin:
         MBDPlayerPosMoveCreate(&opduel_PartnerModels[0]->coords, &opduel_ChoiceTarget[(choice[0] - 1) * 2], &opduel_PartnerModels[0]->coords, 20);
         MBDPlayerPosMoveCreate(&opduel_PartnerModels[1]->coords, &opduel_ChoiceTarget[(choice[1] - 1) * 2 + 1], &opduel_PartnerModels[1]->coords, 20);
         HuPrcSleep(20);
-        MBDVecDirGet(&opduel_PartnerModels[0]->coords, &opduel_Players[1]->player_obj->coords, &rot[0]);
-        MBDVecDirGet(&opduel_PartnerModels[1]->coords, &opduel_Players[0]->player_obj->coords, &rot[1]);
-        MBDVecTurnCreate(&opduel_PartnerModels[0]->rot, &rot[0], &opduel_PartnerModels[0]->rot, 10);
-        MBDVecTurnCreate(&opduel_PartnerModels[1]->rot, &rot[1], &opduel_PartnerModels[1]->rot, 10);
+        MBDVecDirGet(&opduel_PartnerModels[0]->coords, &opduel_Players[1]->player_obj->coords, &dirs[0]);
+        MBDVecDirGet(&opduel_PartnerModels[1]->coords, &opduel_Players[0]->player_obj->coords, &dirs[1]);
+        MBDVecTurnCreate(&opduel_PartnerModels[0]->rot, &dirs[0], &opduel_PartnerModels[0]->rot, 10);
+        MBDVecTurnCreate(&opduel_PartnerModels[1]->rot, &dirs[1], &opduel_PartnerModels[1]->rot, 10);
         HuPrcSleep(10);
         MBDMotionSet(opduel_PartnerModels[0], -1, 2);
         MBDMotionSet(opduel_PartnerModels[1], -1, 2);
@@ -994,7 +1001,7 @@ void opduel_EndWait(void) {
     }
 }
 
-// Start the fade to white when the board starts
+// Once the scene is over, starts the fade and then the exit.
 void opduel_ExitCheck(omObjData *obj) {
     if (D_800D530C_main != 0) {
         WipeCreateOut(2, 20);
@@ -1020,11 +1027,11 @@ void opduel_ModelClose(void) {
 
 // Set up the camera and background
 void opduel_BackInit(void) {
-    s32 sp10[] = { 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D };
+    s32 bgFiles[] = { 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D };
 
     Hu3DCamInit(1);
     MBDBackArchiveInit(hvq_data_ROM_START);
-    MBDBackLoad(sp10[GwSystem.current_board_index]);
+    MBDBackLoad(bgFiles[GwSystem.current_board_index]);
 }
 
 // Free the background

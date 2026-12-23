@@ -1114,7 +1114,7 @@ extern u64 D_800CE2F0_main;
 extern u64 D_800D1FD0_main;
 void HmfLightExec(s16);
 void Hu3DCamScissorApply(s16 camIndex, Gfx **dispList);
-u8 HuGfxTaskQueue(void *arg0, u16 arg1, s32 arg2, void *arg3, s32 arg4);
+u8 HuGfxTaskQueue(void *dispList, u16 ucode, s32 flags, void *doneQueue, s32 doneMsg);
 void Hu3DLightColorApply(Gfx **gfx, s16 n, u32 color);
 void Hu3DFilterShadeSet(u32 flags);
 void Hu3DClipRatioApply(void);

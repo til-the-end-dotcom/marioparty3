@@ -6,9 +6,10 @@
 
 // Board opening used by the tutorial (overlay opboardtutorial).
 //
-// A scripted version of the start of a board, with four fixed characters and no input: they
-// descend on a platform, the Millennium Star arrives, Tumble has everyone hit the die with
-// preset rolls to fix the turn order, and the game continues with the board.
+// A scripted version of the start of a board, with no input: Yoshi, Peach, Mario and Wario
+// descend on a platform, the Millennium Star is there, and Tumble has everyone hit a dice block
+// with preset rolls. Mario rolls 10, Peach 6 to 9, Yoshi 2 to 5 and Wario 1, so that is the turn
+// order. The overlay then returns to its caller.
 
 typedef struct OpSwirlParticle {
     /* 0x00 */ char unk00[4];

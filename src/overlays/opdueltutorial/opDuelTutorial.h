@@ -3,8 +3,10 @@
 
 // Duel mode explanation (overlay opdueltutorial).
 //
-// Two players ride a platform down into the scene, then Tumble (the host) explains the duel rules.
-// The messages are 0x2500 to 0x250C. It ends by setting D_800D530C_main.
+// Mario and Luigi, both computer-controlled, ride a platform down into the scene, then Tumble
+// explains the duel rules in messages 0x2500 to 0x250C. Everything is scripted: the Millennium
+// Star's spin picks Mario, Mario's partner goes in front and Luigi's at the back, and both get
+// 10 coins. It ends by setting D_800D530C_main.
 //
 // Shared functions used (meanings inferred from use):
 //   MBDDlgWinChoiceWait  waits until the player closes the message
@@ -50,7 +52,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-extern Vec opDuelTutorial_HostPos;
+extern Vec opDuelTutorial_TumblePos;
 extern Vec opDuelTutorial_MillenniumStarPos;
 extern Vec opDuelTutorial_PlayerSidePos[2];
 extern Vec opDuelTutorial_PlayerFrontPos[2];
@@ -62,15 +64,15 @@ extern s32 *opDuelTutorial_PartnerMotions[];
 extern s32 opDuelTutorial_MillenniumStarMotions;
 extern GW_PLAYER *opDuelTutorial_Players[2];
 extern Object *opDuelTutorial_Partners[2];
-extern Object *opDuelTutorial_Host;
-extern s16 opDuelTutorial_HostWin;
-extern s16 opDuelTutorial_HostMotions[7];
+extern Object *opDuelTutorial_Tumble;
+extern s16 opDuelTutorial_MessageWindow;
+extern s16 opDuelTutorial_TumbleMotion[7];
 extern u8 D_80101960[];
 extern Process *opDuelTutorial_ExtraProc;
 extern s32 opDuelTutorial_HudCreatedF;
-extern s16 opDuelTutorial_HostAnimSlot;
+extern s16 opDuelTutorial_TumbleFaceLink;
 extern MotionLinkWork *HmfAnimTbl;
-extern s16 opDuelTutorial_HostAnim;
+extern s16 opDuelTutorial_TumbleFaceAnim;
 extern u16 D_800D530C_main;
 // First the platform the players ride, later the Millennium Star.
 extern Object *opDuelTutorial_SceneModel;
@@ -81,7 +83,7 @@ extern Vec opDuelTutorial_PlayerRidePos[2];
 extern Vec opDuelTutorial_PlatformPos;
 
 s32 opDuelTutorial_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z);
-void opDuelTutorial_UpdateHeadHeight(omObjData *bob);
+void opDuelTutorial_UpdateStarFloat(omObjData *bob);
 void opDuelTutorial_SitagocoroProc(void);
 void HuParticleFlagSet(s16, s32, s32);
 void MBDVecDirGet(Vec *, Vec *, Vec *);
@@ -112,10 +114,10 @@ void opDuelTutorial_InitView(void);
 void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
 void opDuelTutorial_UpdatePlatformBob(omObjData *bob);
 void opDuelTutorial_OverlayMain(void);
-s16 opDuelTutorial_CreateSwirl(s32 dir, s32 file);
-s16 opDuelTutorial_InitModelAnim(s16 model, s32 dataNum, char *name);
-void opDuelTutorial_SetModelMotion(s16 model, s16 motion);
-s16 opDuelTutorial_LoadMotion(s32 dirAndFile);
+s16 opDuelTutorial_CreateSwirl(s32 file, s32 flags);
+s16 opDuelTutorial_CreateTumbleFaceAnim(s16 model, s32 dataNum, char *name);
+void opDuelTutorial_SetTumbleFace(s16 model, s16 motion);
+s16 opDuelTutorial_LoadFaceMotion(s32 dirAndFile);
 void opDuelTutorial_ExitAfterFade(void);
 void opDuelTutorial_CloseBoard(void);
 void opDuelTutorial_CloseBack(void);

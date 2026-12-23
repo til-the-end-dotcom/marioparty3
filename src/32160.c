@@ -96,7 +96,7 @@ extern HmfData_Unk84_Entry2 HuTexDefault;
 extern u8 D_800CCF85_main;
 s32 HmfStringHash(char *name);
 void HuTexAnimInit(void);
-s32 HmfStringGet(char *arg0, char *arg1, s16 arg2);
+s32 HmfStringGet(char *hmf, char *buf, s16 offset);
 void HuAnimDataInit(void);
 
 UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name);

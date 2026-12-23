@@ -26,7 +26,7 @@ extern s32 D_800A0530_main;
 extern s32 D_800C9940_main;
 
 // graphics.c
-u8 HuGfxTaskQueue(void *arg0, u16 arg1, s32 arg2, void *arg3, s32 arg4);
+u8 HuGfxTaskQueue(void *dispList, u16 ucode, s32 flags, void *doneQueue, s32 doneMsg);
 
 // hmfload.c
 void HmfFree(HmfData *);
@@ -35,7 +35,7 @@ void HmfFree(HmfData *);
 void Hu3DGridKillAll(void);
 
 // 22EB0.c
-void Hu3DGfxInit(void *arg0, void *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5);
+void Hu3DGfxInit(void *allocFunc, void *freeFunc, u16 vtxBufNum, u16 gfxBufNum, u16 mtxBufNum, u8 frameNum);
 void Hu3DFrameBufferSwap(void);
 void Hu3DModelBuild(HmfData *);
 s16 Hu3DObjIndexGet(HmfData *, s32);

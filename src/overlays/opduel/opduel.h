@@ -1,15 +1,17 @@
 #ifndef OPDUEL_H
 #define OPDUEL_H
 
-// The opening scene of a duel board: the two players arrive, the board's logo is shown,
-// then the board starts. A human player can skip it with Start.
+// The opening scene of a duel board. The two players ride a floating platform down while the
+// board's logo is shown; Start skips that part. Then the Millennium Star spins to pick who goes
+// first, each player chooses with A or B to put their partner in front or at the back, and
+// everyone gets 10 coins.
 
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
 
-typedef struct OpDuelS6 {
-    s32 v[6];
-} OpDuelS6;
+typedef struct OpDuelFiles {
+    s32 file[6];
+} OpDuelFiles;
 
 // Data
 extern GW_PLAYER *opduel_Players[2];
@@ -17,11 +19,11 @@ extern Object *opduel_PartnerModels[2];
 // In the board scene this is the Millennium Star (board object 0x3B). In the title scene the same
 // variable holds the floating model (0x1301FF) that the players stand on.
 extern Object *opduel_HostModel;
-extern Object *opduel_StageModel;
-extern OpDuelS6 opduel_BackFiles;
-extern OpDuelS6 opduel_LogoFiles;
-extern OpDuelS6 opduel_NameFiles;
-extern OpDuelS6 opduel_NameFilesB;
+extern Object *opduel_ShadowModel;
+extern OpDuelFiles opduel_BackFiles;
+extern OpDuelFiles opduel_LogoFiles;
+extern OpDuelFiles opduel_NameFiles;
+extern OpDuelFiles opduel_NameFilesB;
 extern Process *opduel_MainProcess;
 extern Process *opduel_SubProc;
 extern UnkBoard4 *opduel_LogoSprSet;
@@ -38,7 +40,7 @@ extern Vec opduel_PlayerTurnDir[2];
 extern Vec opduel_StagePos;
 extern omObjData *opduel_FloatObj;
 extern omObjData *opduel_SkipObj;
-extern s16 opduel_EffectModel;
+extern s16 opduel_Sparkle;
 extern s32 *opduel_MotionTbl[];
 extern s32 *opduel_PartnerMotionTbl[];
 extern s32 opduel_HostMotionFiles;
@@ -48,9 +50,9 @@ extern u32 opduel_MotionFileTbl[];
 extern u8 opduel_BoardNo;
 
 // Functions
-s32 opduel_SwirlParticleAdd(s16 model, f32 x, f32 y, f32 z);
+s32 opduel_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z);
 void opduel_HostMove(omObjData *obj);
-void opduel_SwirlHook(s16);
+void opduel_UpdateSwirl(s16);
 void opduel_SceneProc(void);
 void opduel_ExitCheck(omObjData *obj);
 void opduel_ModelInit(void);

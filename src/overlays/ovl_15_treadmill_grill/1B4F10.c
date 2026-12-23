@@ -2,7 +2,7 @@
 #include "overlays/minigame.h"
 #include "treadmillGrill.h"
 
-// Overlay entry: creates the camera, stage, players and rim creatures.
+// Overlay entry: creates the camera, stage, players and rim fireballs.
 void treadmillGrill_OverlayMain(void) {
     u8 cam;
 
@@ -50,7 +50,7 @@ void treadmillGrill_OverlayMain(void) {
     D_800EB930_minigame = 53;
     D_800EB932_minigame = 20;
     HmfLightDirSet(1, 86.0f, 45.0f, 74.0f);
-    treadmillGrill_LoadCreatureModels();
+    treadmillGrill_LoadFireballModels();
 }
 
 // Leaves the overlay once the fade has finished.
@@ -60,7 +60,7 @@ void treadmillGrill_ExitAfterFade(void) {
     }
 }
 
-// The creatures around the edge pop up one after another.
+// The fireballs around the edge pop up one after another.
 void treadmillGrill_UpdateIntro(omObjData *obj) {
     omObjData *part;
     f32 scale;
@@ -90,8 +90,8 @@ void treadmillGrill_UpdateIntro(omObjData *obj) {
     }
 }
 
-// Shrinks the belt creatures away after the game.
-void treadmillGrill_ShrinkCreatures(omObjData *obj) {
+// Shrinks the belt fireballs away after the game.
+void treadmillGrill_ShrinkFireballs(omObjData *obj) {
     s32 i;
     f32 scale;
 
@@ -212,7 +212,7 @@ void treadmillGrill_InitCamera(omObjData *obj) {
     omSetStatBit(obj, 0xA0);
 }
 
-// Creates the belts, rollers and belt creatures.
+// Creates the belts, rollers and belt fireballs.
 void treadmillGrill_InitStage(omObjData *obj) {
     TreadmillStageWork *work;
 
@@ -230,15 +230,16 @@ void treadmillGrill_InitStage(omObjData *obj) {
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
     obj->model[9] = ModelRead(0x360006, 0x299);
-    obj->model[10] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
-    obj->model[11] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
-    obj->model[12] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
+    obj->model[10] = treadmillGrill_FireballModels[treadmillGrill_NextModel++];
+    obj->model[11] = treadmillGrill_FireballModels[treadmillGrill_NextModel++];
+    obj->model[12] = treadmillGrill_FireballModels[treadmillGrill_NextModel++];
     Hu3DModelObjAllAttrChange(obj->model[10], 0x70000000, 0);
     Hu3DModelObjAllAttrChange(obj->model[11], 0x70000000, 0);
     Hu3DModelObjAllAttrChange(obj->model[12], 0x70000000, 0);
     Hu3DMotionTrackOff(obj->model[10], HmfModelData[obj->model[10]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
     Hu3DMotionTrackOff(obj->model[11], HmfModelData[obj->model[11]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
     Hu3DMotionTrackOff(obj->model[12], HmfModelData[obj->model[12]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
+    // a round white picture drawn pulsing under each belt fireball, probably its glow
     obj->model[13] = ModelRead(0x360007, 0xAC9);
     obj->model[14] = Hu3DModelLink(obj->model[13]);
     obj->model[15] = Hu3DModelLink(obj->model[13]);
@@ -294,12 +295,12 @@ void treadmillGrill_InitPlayer(omObjData *obj, s32 dirFile, s32 modelFile, s32 p
     TGPlayerWork *work;
     s32 chr;
     s32 i;
-    s32 k;
+    s32 attr;
 
-    k = 0xA99;
+    attr = 0xA99;
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
-    MgPlayerCreate(obj, dirFile, modelFile, playerNo, k, k);
+    MgPlayerCreate(obj, dirFile, modelFile, playerNo, attr, attr);
     work = obj->data;
     chr = GwPlayer[work->player].chr;
     D_800D51FC_main = 1.0f;
@@ -351,7 +352,7 @@ s32 treadmillGrill_ReturnTrue(void) {
     return 1;
 }
 
-// Puts a player out when they touch a creature.
+// Puts a player out when they touch a fireball.
 // Also feeds a COM player's input back.
 void treadmillGrill_CheckPlayerOut(omObjData *obj) {
     TGPlayerWork *work = obj->data;
@@ -365,9 +366,9 @@ void treadmillGrill_CheckPlayerOut(omObjData *obj) {
 
     if (treadmillGrill_OutF[player] == 0) {
         for (i = 0; i < 3; i++) {
-            dx = obj->trans.x - treadmillGrill_CreaturePos[i].x;
-            dy = obj->trans.y - treadmillGrill_CreaturePos[i].y;
-            dz = obj->trans.z - treadmillGrill_CreaturePos[i].z;
+            dx = obj->trans.x - treadmillGrill_FireballPos[i].x;
+            dy = obj->trans.y - treadmillGrill_FireballPos[i].y;
+            dz = obj->trans.z - treadmillGrill_FireballPos[i].z;
             if (HuSqrtf(dx * dx + dy * dy + dz * dz) < work->radius + 40.0f) {
                 hit = 1;
                 break;
@@ -400,10 +401,10 @@ const char treadmillGrill_EyesPartName[] = "c201_000-eyes";
 void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
     TGPlayerWork *work = obj->data;
     omObjData *stage = D_800EC1C0_minigame[1];
-    TGStageBounds *sw;
-    f32 speed;
-    s32 se;
-    f32 sq;
+    TGStageBounds *bounds;
+    f32 phase;
+    s32 sound;
+    f32 phaseSq;
 
     if (HuSqrtf(*x * *x + *z * *z) > 2000.0f) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -413,39 +414,39 @@ void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
         Hu3DModelAttrChange(obj->model[13], 4, 4);
         return;
     }
-    sw = stage->data;
+    bounds = stage->data;
     work->dir = atan2df(*x - stage->trans.x, *z - stage->trans.z);
     work->speed = 25.0f;
-    speed = work->fallPhase;
-    if (speed > D_800EB774_minigame) {
-        speed = D_800EB774_minigame;
+    phase = work->fallPhase;
+    if (phase > D_800EB774_minigame) {
+        phase = D_800EB774_minigame;
     }
-    sq = speed * speed;
-    *y += work->fallPhase >= 0.0f ? sq * -35.0f : sq * 35.0f;
+    phaseSq = phase * phase;
+    *y += work->fallPhase >= 0.0f ? phaseSq * -35.0f : phaseSq * 35.0f;
     // z is checked against maxX as well. maxZ is not used here.
-    if (*x > sw->minX && *x < sw->maxX && *z > sw->minZ && *z < sw->maxX) {
-        if (*y <= sw->floorY) {
+    if (*x > bounds->minX && *x < bounds->maxX && *z > bounds->minZ && *z < bounds->maxX) {
+        if (*y <= bounds->floorY) {
             work->fallPhase = -D_800EB744_minigame;
-            *y = sw->floorY;
+            *y = bounds->floorY;
             switch (treadmillGrill_LandCount[work->player]) {
                 case 0:
-                    se = 0x39E;
+                    sound = 0x39E;
                     break;
                 case 1:
-                    se = 0x3A0;
+                    sound = 0x3A0;
                     break;
                 case 2:
-                    se = 0x3A1;
+                    sound = 0x3A1;
                     break;
                 case 3:
-                    se = 0x3A2;
+                    sound = 0x3A2;
                     break;
                 case 4:
                 default:
-                    se = 0x3A3;
+                    sound = 0x3A3;
                     break;
             }
-            HuAudFXPlayPlayerChecked(se, work->player);
+            HuAudFXPlayPlayerChecked(sound, work->player);
             treadmillGrill_LandCount[work->player]++;
         }
     } else if (*y <= 0.0f) {
@@ -453,23 +454,23 @@ void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
         *y = 0.0f;
         switch (treadmillGrill_LandCount[work->player]) {
             case 0:
-                se = 0x39E;
+                sound = 0x39E;
                 break;
             case 1:
-                se = 0x3A0;
+                sound = 0x3A0;
                 break;
             case 2:
-                se = 0x3A1;
+                sound = 0x3A1;
                 break;
             case 3:
-                se = 0x3A2;
+                sound = 0x3A2;
                 break;
             case 4:
             default:
-                se = 0x3A3;
+                sound = 0x3A3;
                 break;
         }
-        HuAudFXPlayPlayerChecked(se, work->player);
+        HuAudFXPlayPlayerChecked(sound, work->player);
         treadmillGrill_LandCount[work->player]++;
     }
     work->fallPhase += D_800EB748_minigame * 0.6f;
@@ -478,17 +479,17 @@ void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
 
 // Chooses a COM player's stick and buttons.
 void treadmillGrill_UpdateComInput(omObjData *obj) {
-    Vec v;
-    s32 diff;
+    Vec move;
+    s32 difficulty;
     TGPlayerWork *work;
     omObjData *stage;
-    TGStageBounds *sw;
+    TGStageBounds *bounds;
     omObjData *other;
     s32 player;
     s32 pad;
     s32 i;
     s32 j;
-    s32 dir;
+    s32 edgeAction;
     s32 bestIdx;
     f32 margin;
     f32 x;
@@ -502,9 +503,9 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
     f32 dx;
     f32 dz;
     f32 best;
-    f32 ang2;
-    f32 bestAng;
-    f32 dist2;
+    f32 angleFound;
+    f32 bestAngle;
+    f32 distFound;
 
     work = obj->data;
     player = work->player;
@@ -523,8 +524,8 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
         D_800CDA7C_main[pad] = 0;
         if (treadmillGrill_OutF[player] != 1) {
             stage = D_800EC1C0_minigame[1];
-            sw = stage->data;
-            diff = GwPlayer[work->player].cpu_difficulty;
+            bounds = stage->data;
+            difficulty = GwPlayer[work->player].cpu_difficulty;
             treadmillGrill_GetLaneAt(obj->trans.x, obj->trans.z);
             D_800D20A1_main[pad] = 0;
             D_800CBB6E_main[pad] = 0;
@@ -550,44 +551,45 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                 x = obj->trans.x;
                 z = obj->trans.z;
                 if (treadmillGrill_ComAction[player] == 4) {
-                    f = stage->trans.x + sw->minX + margin;
-                    maxX = stage->trans.x + sw->maxX - margin;
-                    minZ = stage->trans.z + sw->minZ + 200.0f;
-                    maxZ = stage->trans.z + sw->maxZ - 200.0f;
+                    // f is the low x limit here, and a chance or an angle further down
+                    f = stage->trans.x + bounds->minX + margin;
+                    maxX = stage->trans.x + bounds->maxX - margin;
+                    minZ = stage->trans.z + bounds->minZ + 200.0f;
+                    maxZ = stage->trans.z + bounds->maxZ - 200.0f;
                 } else if (treadmillGrill_ComAction[player] == 8) {
-                    f = stage->trans.x + sw->minX + margin;
-                    maxX = stage->trans.x + sw->maxX - margin;
-                    minZ = stage->trans.z + sw->minZ + 300.0f;
-                    maxZ = stage->trans.z + sw->maxZ - 300.0;
+                    f = stage->trans.x + bounds->minX + margin;
+                    maxX = stage->trans.x + bounds->maxX - margin;
+                    minZ = stage->trans.z + bounds->minZ + 300.0f;
+                    maxZ = stage->trans.z + bounds->maxZ - 300.0;
                 } else {
-                    f = stage->trans.x + sw->minX + 200.0f;
-                    maxX = stage->trans.x + sw->maxX - 200.0f;
-                    minZ = stage->trans.z + sw->minZ + 200.0f;
-                    maxZ = stage->trans.z + sw->maxZ - 200.0f;
+                    f = stage->trans.x + bounds->minX + 200.0f;
+                    maxX = stage->trans.x + bounds->maxX - 200.0f;
+                    minZ = stage->trans.z + bounds->minZ + 200.0f;
+                    maxZ = stage->trans.z + bounds->maxZ - 200.0f;
                 }
-                dir = 0;
+                edgeAction = 0;
                 if (x < f) {
-                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[diff] * 60.0f;
-                    dir = 4;
+                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[difficulty] * 60.0f;
+                    edgeAction = 4;
                     treadmillGrill_ComStick[player][0] = D_800CBB6E_main[pad];
                 } else if (maxX < x) {
-                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[diff] * -60.0f;
-                    dir = 4;
+                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[difficulty] * -60.0f;
+                    edgeAction = 4;
                     treadmillGrill_ComStick[player][0] = D_800CBB6E_main[pad];
                 }
                 if (z < minZ) {
-                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[diff] * -60.0f;
-                    dir = 8;
+                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[difficulty] * -60.0f;
+                    edgeAction = 8;
                     treadmillGrill_ComStick[player][1] = D_800D20A1_main[pad];
                 } else if (maxZ < z) {
-                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[diff] * 60.0f;
-                    dir = 8;
+                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[difficulty] * 60.0f;
+                    edgeAction = 8;
                     treadmillGrill_ComStick[player][1] = D_800D20A1_main[pad];
                 }
-                if (dir != 0) {
-                    treadmillGrill_ComAction[player] = dir;
+                if (edgeAction != 0) {
+                    treadmillGrill_ComAction[player] = edgeAction;
                     if (treadmillGrill_ComTimer[player] > 60) {
-                        f = treadmillGrill_ComChance[diff] / 4.0f;
+                        f = treadmillGrill_ComChance[difficulty] / 4.0f;
                         if ((f32)(rand8() & 0xFF) <= f) {
                             D_800D5558_main[pad] |= 0x8000;
                             treadmillGrill_ComAction[player] = 0x20;
@@ -598,10 +600,10 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                     best = 2000.0f;
                     bestIdx = -1;
                     for (i = 0; i < 3; i++) {
-                        if (treadmillGrill_CreatureOffF[i] == 0) {
-                            x = obj->trans.x - treadmillGrill_CreaturePos[i].x;
-                            dy = obj->trans.y - treadmillGrill_CreaturePos[i].y;
-                            z = obj->trans.z - treadmillGrill_CreaturePos[i].z;
+                        if (treadmillGrill_FireballOffF[i] == 0) {
+                            x = obj->trans.x - treadmillGrill_FireballPos[i].x;
+                            dy = obj->trans.y - treadmillGrill_FireballPos[i].y;
+                            z = obj->trans.z - treadmillGrill_FireballPos[i].z;
                             dy = HuSqrtf(x * x + dy * dy + z * z);
                             if (dy < best) {
                                 best = dy;
@@ -610,50 +612,50 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                         }
                     }
                     if (best < work->radius + 40.0f + 200.0f) {
-                        bestAng = -1.0f;
-                        ang2 = -1.0f;
+                        bestAngle = -1.0f;
+                        angleFound = -1.0f;
                         best = 10.0f;
-                        dist2 = 10.0f;
+                        distFound = 10.0f;
                         for (f = 0.0f; f < 360.0f; f += 60.0f) {
                             x = sindf(f) * (work->radius + 40.0f + 200.0f) + obj->trans.x;
                             z = cosdf(f) * (work->radius + 40.0f + 200.0f) + obj->trans.z;
                             if (treadmillGrill_GetLaneAt(x, z) != -1) {
                                 for (j = 0; j < 3; j++) {
-                                    dx = x - treadmillGrill_CreaturePos[j].x;
-                                    dz = z - treadmillGrill_CreaturePos[j].z;
+                                    dx = x - treadmillGrill_FireballPos[j].x;
+                                    dz = z - treadmillGrill_FireballPos[j].z;
                                     dy = HuSqrtf(dx * dx + dz * dz);
                                     if (dy < work->radius + 40.0f + 200.0f) {
-                                        ang2 = -1.0f;
-                                        dist2 = 10.0f;
+                                        angleFound = -1.0f;
+                                        distFound = 10.0f;
                                         break;
                                     }
-                                    if (dist2 < dy) {
-                                        dist2 = dy;
-                                        ang2 = f;
+                                    if (distFound < dy) {
+                                        distFound = dy;
+                                        angleFound = f;
                                     }
                                 }
-                                if (best < dist2) {
-                                    best = dist2;
-                                    bestAng = ang2;
+                                if (best < distFound) {
+                                    best = distFound;
+                                    bestAngle = angleFound;
                                 }
                             }
                         }
-                        if (bestAng > 0.0f) {
-                            v.x = sindf(bestAng);
-                            v.z = cosdf(bestAng);
+                        if (bestAngle > 0.0f) {
+                            move.x = sindf(bestAngle);
+                            move.z = cosdf(bestAngle);
                         } else {
-                            v.x = obj->trans.x - treadmillGrill_CreaturePos[bestIdx].x;
-                            v.y = obj->trans.y - treadmillGrill_CreaturePos[bestIdx].y;
-                            v.z = obj->trans.z - treadmillGrill_CreaturePos[bestIdx].z;
-                            HuVecNormalizeCheck(&v);
+                            move.x = obj->trans.x - treadmillGrill_FireballPos[bestIdx].x;
+                            move.y = obj->trans.y - treadmillGrill_FireballPos[bestIdx].y;
+                            move.z = obj->trans.z - treadmillGrill_FireballPos[bestIdx].z;
+                            HuVecNormalizeCheck(&move);
                         }
-                        D_800CBB6E_main[pad] = v.x * 60.0f * treadmillGrill_ComStickScale[diff];
-                        D_800D20A1_main[pad] = -v.z * 60.0f * treadmillGrill_ComStickScale[diff];
+                        D_800CBB6E_main[pad] = move.x * 60.0f * treadmillGrill_ComStickScale[difficulty];
+                        D_800D20A1_main[pad] = -move.z * 60.0f * treadmillGrill_ComStickScale[difficulty];
                         treadmillGrill_ComAction[player] = 2;
                     } else {
                         bestIdx = -1;
                         best = 2000.0f;
-                        if (treadmillGrill_ComChance[diff] >= (rand8() & 0xFF)) {
+                        if (treadmillGrill_ComChance[difficulty] >= (rand8() & 0xFF)) {
                             for (i = 0; i < 4; i++) {
                                 if (treadmillGrill_OutF[i] != 1)
                                     if (i != player) {
@@ -678,12 +680,12 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                             }
                             if (bestIdx != -1 && D_800D5558_main[pad] == 0) {
                                 other = D_800EC598_minigame[bestIdx];
-                                v.x = obj->trans.x - other->trans.x;
-                                v.y = 0.0f;
-                                v.z = obj->trans.z - other->trans.z;
-                                HuVecNormalizeCheck(&v);
-                                D_800CBB6E_main[pad] = -v.x * 60.0f * treadmillGrill_ComStickScale[diff];
-                                D_800D20A1_main[pad] = v.z * 60.0f * treadmillGrill_ComStickScale[diff];
+                                move.x = obj->trans.x - other->trans.x;
+                                move.y = 0.0f;
+                                move.z = obj->trans.z - other->trans.z;
+                                HuVecNormalizeCheck(&move);
+                                D_800CBB6E_main[pad] = -move.x * 60.0f * treadmillGrill_ComStickScale[difficulty];
+                                D_800D20A1_main[pad] = move.z * 60.0f * treadmillGrill_ComStickScale[difficulty];
                                 treadmillGrill_ComAction[player] = 0x10;
                             }
                         }
@@ -691,7 +693,7 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                             case 4:
                             case 8:
                                 if (treadmillGrill_ComTimer[player] > 60) {
-                                    f = treadmillGrill_ComChance[diff] / 4.0f;
+                                    f = treadmillGrill_ComChance[difficulty] / 4.0f;
                                     if ((f32)(rand8() & 0xFF) <= f) {
                                         D_800D5558_main[pad] |= 0x8000;
                                         treadmillGrill_ComAction[player] = 0x20;
@@ -791,8 +793,8 @@ void treadmillGrill_InitPlayer4(omObjData *obj) {
     ext->rotY = i * 90.0f + 135.0f;
 }
 
-// Creates three belt creatures and thirteen edge creatures.
-void treadmillGrill_LoadCreatureModels(void) {
+// Creates three belt fireballs and thirteen edge fireballs.
+void treadmillGrill_LoadFireballModels(void) {
     u8 *data;
     u16 anim;
     s32 i;
@@ -800,11 +802,12 @@ void treadmillGrill_LoadCreatureModels(void) {
 
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
+    // 0xA008A is a fireball with eyes
     data = DataRead(0xA008A);
-    treadmillGrill_CreatureModels[0] = Hu3DModelCreate(data, 0xAC1);
-    anim = HmfAnimRead(HmfModelData[treadmillGrill_CreatureModels[0]].hmf, 0xA008C, "c201n_00_DEF");
-    Hu3DModelRemakeStatic(treadmillGrill_CreatureModels[0]);
-    Hu3DModelDynamicFree(treadmillGrill_CreatureModels[0]);
+    treadmillGrill_FireballModels[0] = Hu3DModelCreate(data, 0xAC1);
+    anim = HmfAnimRead(HmfModelData[treadmillGrill_FireballModels[0]].hmf, 0xA008C, "c201n_00_DEF");
+    Hu3DModelRemakeStatic(treadmillGrill_FireballModels[0]);
+    Hu3DModelDynamicFree(treadmillGrill_FireballModels[0]);
     for (i = 1; i < 3; i++) {
         s32 id = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0xAC1);
 
@@ -812,14 +815,14 @@ void treadmillGrill_LoadCreatureModels(void) {
         HmfAnimLink(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
         Hu3DModelRemakeStatic(id);
         Hu3DModelDynamicFree(id);
-        treadmillGrill_CreatureModels[i] = model;
+        treadmillGrill_FireballModels[i] = model;
     }
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA008A);
-    treadmillGrill_CreatureModels[i] = Hu3DModelCreate(data, 0xAC1);
-    anim = HmfAnimRead(HmfModelData[treadmillGrill_CreatureModels[i]].hmf, 0xA008D, "c201n_00_DEF");
-    Hu3DModelRemakeStatic(treadmillGrill_CreatureModels[i]);
-    Hu3DModelDynamicFree(treadmillGrill_CreatureModels[i]);
+    treadmillGrill_FireballModels[i] = Hu3DModelCreate(data, 0xAC1);
+    anim = HmfAnimRead(HmfModelData[treadmillGrill_FireballModels[i]].hmf, 0xA008D, "c201n_00_DEF");
+    Hu3DModelRemakeStatic(treadmillGrill_FireballModels[i]);
+    Hu3DModelDynamicFree(treadmillGrill_FireballModels[i]);
     for (i++; i < 16; i++) {
         s32 id = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0xAC1);
 
@@ -827,7 +830,7 @@ void treadmillGrill_LoadCreatureModels(void) {
         HmfAnimLink(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
         Hu3DModelRemakeStatic(id);
         Hu3DModelDynamicFree(id);
-        treadmillGrill_CreatureModels[i] = model;
+        treadmillGrill_FireballModels[i] = model;
     }
     HuMemMemoryFreePerm(data);
     D_800D51FC_main = 1.0f;
@@ -836,30 +839,30 @@ void treadmillGrill_LoadCreatureModels(void) {
 
 // Grows and ends the dust puffs started behind a player.
 void treadmillGrill_UpdateDust(omObjData *obj, f32 x, f32 y, f32 z) {
-    s32 row;
+    s32 player;
     s32 i;
     f32 scale;
 
-    row = ((TGPlayerWork *)obj->data)->player;
+    player = ((TGPlayerWork *)obj->data)->player;
     for (i = 0; i < 4; i++) {
-        if (treadmillGrill_DustFrames[row][i] >= 0) {
-            if (treadmillGrill_DustFrames[row][i] == 0) {
+        if (treadmillGrill_DustFrames[player][i] >= 0) {
+            if (treadmillGrill_DustFrames[player][i] == 0) {
                 Hu3DModelPosSet(obj->model[i + 10], x, y + 30.0f, z);
                 Hu3DModelAttrChange(obj->model[i + 10], 4, 0);
             }
-            if (treadmillGrill_DustFrames[row][i] < 8) {
-                scale = treadmillGrill_DustScales[treadmillGrill_DustFrames[row][i] / 2];
+            if (treadmillGrill_DustFrames[player][i] < 8) {
+                scale = treadmillGrill_DustScales[treadmillGrill_DustFrames[player][i] / 2];
                 Hu3DModelScaleSet(obj->model[i + 10], scale, scale, 1.0f);
             }
-            if (treadmillGrill_DustFrames[row][i] >= 8) {
-                treadmillGrill_DustFrames[row][i] = -1;
+            if (treadmillGrill_DustFrames[player][i] >= 8) {
+                treadmillGrill_DustFrames[player][i] = -1;
             }
         }
-        treadmillGrill_DustFrames[row][i]++;
+        treadmillGrill_DustFrames[player][i]++;
     }
 }
 
-// Sets up one creature on the edge.
+// Sets up one fireball on the edge.
 void treadmillGrill_InitRimObj(omObjData *obj) {
     TreadmillRimWork *work;
     s32 i;
@@ -868,7 +871,7 @@ void treadmillGrill_InitRimObj(omObjData *obj) {
     memset(obj->data, 0, sizeof(TreadmillRimWork));
     work = obj->data;
     obj->model[1] = 0;
-    obj->model[0] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
+    obj->model[0] = treadmillGrill_FireballModels[treadmillGrill_NextModel++];
     obj->func = treadmillGrill_UpdateRimObj;
     work->unused44 = 0.3f;
     work->unused48 = 60.0f;
@@ -894,7 +897,7 @@ void treadmillGrill_InitRimObj(omObjData *obj) {
     treadmillGrill_RimNum++;
 }
 
-// Moves an edge creature along the edge and makes it pulse.
+// Moves an edge fireball along the edge and makes it pulse.
 void treadmillGrill_UpdateRimObj(omObjData *obj) {
     omObjData *player = D_800EC1C0_minigame[1];
     TreadmillRimWork *work = obj->data;
@@ -910,13 +913,13 @@ void treadmillGrill_UpdateRimObj(omObjData *obj) {
     }
 }
 
-// Spreads the edge creatures around the stage for the current width.
+// Spreads the edge fireballs around the stage for the current width.
 void treadmillGrill_SetRimPositions(omObjData *obj) {
     Vec dir;
     s32 i;
     s32 n = 0;
     f32 step;
-    f32 t;
+    f32 along;
     f32 dist;
     f32 width;
 
@@ -940,7 +943,7 @@ void treadmillGrill_SetRimPositions(omObjData *obj) {
     treadmillGrill_RimPath[5].x = treadmillGrill_RimPath[0].x;
     treadmillGrill_RimPath[5].y = 50.0f;
     treadmillGrill_RimPath[5].z = 350.0f;
-    t = 0.0f;
+    along = 0.0f;
     for (i = 0; i < 5; i++) {
         dir.x = treadmillGrill_RimPath[i + 1].x - treadmillGrill_RimPath[i].x;
         dir.y = treadmillGrill_RimPath[i + 1].y - treadmillGrill_RimPath[i].y;
@@ -948,13 +951,13 @@ void treadmillGrill_SetRimPositions(omObjData *obj) {
         dist = HuSqrtf(dir.x * dir.x + dir.z * dir.z);
         HuVecNormalizeCheck(&dir);
         do {
-            treadmillGrill_RimPositions[n].x = t * dir.x + treadmillGrill_RimPath[i].x;
-            treadmillGrill_RimPositions[n].y = t * dir.y + treadmillGrill_RimPath[i].y;
-            treadmillGrill_RimPositions[n].z = t * dir.z + treadmillGrill_RimPath[i].z;
-            t += step;
+            treadmillGrill_RimPositions[n].x = along * dir.x + treadmillGrill_RimPath[i].x;
+            treadmillGrill_RimPositions[n].y = along * dir.y + treadmillGrill_RimPath[i].y;
+            treadmillGrill_RimPositions[n].z = along * dir.z + treadmillGrill_RimPath[i].z;
+            along += step;
             n++;
-        } while (t < dist);
-        t -= dist;
+        } while (along < dist);
+        along -= dist;
     }
 }
 
@@ -962,69 +965,69 @@ void treadmillGrill_SetRimPositions(omObjData *obj) {
 void treadmillGrill_EmptyLaneHook(omObjData *obj, s32 lane) {
 }
 
-// Steers one belt creature and returns its heading.
+// Steers one belt fireball and returns its heading.
 f32 treadmillGrill_UpdateWander(s32 i, omObjData *obj) {
     f32 angle;
     f32 speed;
 
-    if (treadmillGrill_CreatureLoopPos[i].z < 0.0f && treadmillGrill_CreatureLoopPos[i].z > -900.0f) {
-        if (treadmillGrill_CreatureTimer[i] == 0) {
-            treadmillGrill_CreatureTurn[i] = rand8() / 100.0f;
-            treadmillGrill_CreatureSpeed[i] = rand8() / 100.0f + 1.0f;
-            treadmillGrill_CreatureTimer[i] = (rand8() >> 3) + 90;
+    if (treadmillGrill_FireballLoopPos[i].z < 0.0f && treadmillGrill_FireballLoopPos[i].z > -900.0f) {
+        if (treadmillGrill_FireballTimer[i] == 0) {
+            treadmillGrill_FireballTurn[i] = rand8() / 100.0f;
+            treadmillGrill_FireballSpeed[i] = rand8() / 100.0f + 1.0f;
+            treadmillGrill_FireballTimer[i] = (rand8() >> 3) + 90;
         }
-        if (treadmillGrill_CreatureTurn[i] > 0.0f) {
-            treadmillGrill_CreatureTurn[i] -= 0.05f;
+        if (treadmillGrill_FireballTurn[i] > 0.0f) {
+            treadmillGrill_FireballTurn[i] -= 0.05f;
         }
-        treadmillGrill_CreatureTimer[i]--;
+        treadmillGrill_FireballTimer[i]--;
     } else {
-        if (treadmillGrill_CreatureLoopPos[i].z >= 0.0f) {
-            if (treadmillGrill_CreatureHeading[i] > 210.0f) {
-                treadmillGrill_CreatureTurn[i] = -2.0f;
-                treadmillGrill_CreatureSpeed[i] -= 0.2f;
-                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
-                    treadmillGrill_CreatureSpeed[i] = 0.0f;
+        if (treadmillGrill_FireballLoopPos[i].z >= 0.0f) {
+            if (treadmillGrill_FireballHeading[i] > 210.0f) {
+                treadmillGrill_FireballTurn[i] = -2.0f;
+                treadmillGrill_FireballSpeed[i] -= 0.2f;
+                if (treadmillGrill_FireballSpeed[i] < 0.0f) {
+                    treadmillGrill_FireballSpeed[i] = 0.0f;
                 }
-            } else if (treadmillGrill_CreatureHeading[i] < 150.0f) {
-                treadmillGrill_CreatureTurn[i] = 2.0f;
-                treadmillGrill_CreatureSpeed[i] -= 0.2f;
-                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
-                    treadmillGrill_CreatureSpeed[i] = 0.0f;
+            } else if (treadmillGrill_FireballHeading[i] < 150.0f) {
+                treadmillGrill_FireballTurn[i] = 2.0f;
+                treadmillGrill_FireballSpeed[i] -= 0.2f;
+                if (treadmillGrill_FireballSpeed[i] < 0.0f) {
+                    treadmillGrill_FireballSpeed[i] = 0.0f;
                 }
             } else {
-                treadmillGrill_CreatureTurn[i] = 0.0f;
-                treadmillGrill_CreatureSpeed[i] = 2.0f;
+                treadmillGrill_FireballTurn[i] = 0.0f;
+                treadmillGrill_FireballSpeed[i] = 2.0f;
             }
-        } else if (treadmillGrill_CreatureLoopPos[i].z <= -900.0f) {
-            if (treadmillGrill_CreatureHeading[i] < 330.0f && treadmillGrill_CreatureHeading[i] > 180.0f) {
-                treadmillGrill_CreatureTurn[i] = 2.0f;
-                treadmillGrill_CreatureSpeed[i] -= 0.2f;
-                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
-                    treadmillGrill_CreatureSpeed[i] = 0.0f;
+        } else if (treadmillGrill_FireballLoopPos[i].z <= -900.0f) {
+            if (treadmillGrill_FireballHeading[i] < 330.0f && treadmillGrill_FireballHeading[i] > 180.0f) {
+                treadmillGrill_FireballTurn[i] = 2.0f;
+                treadmillGrill_FireballSpeed[i] -= 0.2f;
+                if (treadmillGrill_FireballSpeed[i] < 0.0f) {
+                    treadmillGrill_FireballSpeed[i] = 0.0f;
                 }
-            } else if (treadmillGrill_CreatureHeading[i] > 30.0f && treadmillGrill_CreatureHeading[i] < 180.0f) {
-                treadmillGrill_CreatureTurn[i] = -2.0f;
-                treadmillGrill_CreatureSpeed[i] -= 0.2f;
-                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
-                    treadmillGrill_CreatureSpeed[i] = 0.0f;
+            } else if (treadmillGrill_FireballHeading[i] > 30.0f && treadmillGrill_FireballHeading[i] < 180.0f) {
+                treadmillGrill_FireballTurn[i] = -2.0f;
+                treadmillGrill_FireballSpeed[i] -= 0.2f;
+                if (treadmillGrill_FireballSpeed[i] < 0.0f) {
+                    treadmillGrill_FireballSpeed[i] = 0.0f;
                 }
             } else {
-                treadmillGrill_CreatureTurn[i] = 0.0f;
-                treadmillGrill_CreatureSpeed[i] = 2.0f;
+                treadmillGrill_FireballTurn[i] = 0.0f;
+                treadmillGrill_FireballSpeed[i] = 2.0f;
             }
         }
     }
-    treadmillGrill_CreatureHeading[i] += treadmillGrill_CreatureTurn[i];
-    treadmillGrill_CreatureHeading[i] = HuAngleWrap(treadmillGrill_CreatureHeading[i]);
-    angle = treadmillGrill_CreatureHeading[i];
-    speed = treadmillGrill_CreatureSpeed[i];
-    treadmillGrill_CreatureLoopPos[i].x += sindf(angle) * speed;
-    treadmillGrill_CreatureLoopPos[i].z += cosdf(angle) * speed;
+    treadmillGrill_FireballHeading[i] += treadmillGrill_FireballTurn[i];
+    treadmillGrill_FireballHeading[i] = HuAngleWrap(treadmillGrill_FireballHeading[i]);
+    angle = treadmillGrill_FireballHeading[i];
+    speed = treadmillGrill_FireballSpeed[i];
+    treadmillGrill_FireballLoopPos[i].x += sindf(angle) * speed;
+    treadmillGrill_FireballLoopPos[i].z += cosdf(angle) * speed;
     return angle;
 }
 
-// Carries the belt creatures along and around the ends of the belts.
-void treadmillGrill_UpdateCreatures(omObjData *obj) {
+// Carries the belt fireballs along and around the ends of the belts.
+void treadmillGrill_UpdateFireballs(omObjData *obj) {
     TreadmillMotion *motion;
     f32 angle;
     f32 length;
@@ -1041,61 +1044,61 @@ void treadmillGrill_UpdateCreatures(omObjData *obj) {
     for (i = 0; i < 3; i++) {
         angle = treadmillGrill_UpdateWander(i, obj);
         length = treadmillGrill_Widths[i] + 100.0f + 200.0f + 200.0f;
-        treadmillGrill_CreatureLoopPos[i].x -=
-            treadmillGrill_BeltSpeed[treadmillGrill_GetLaneByZ(treadmillGrill_CreatureLoopPos[i].z)] * 3.125f;
-        if (treadmillGrill_CreatureLoopPos[i].x > length) {
-            treadmillGrill_CreatureLoopPos[i].x -= length;
+        treadmillGrill_FireballLoopPos[i].x -=
+            treadmillGrill_BeltSpeed[treadmillGrill_GetLaneByZ(treadmillGrill_FireballLoopPos[i].z)] * 3.125f;
+        if (treadmillGrill_FireballLoopPos[i].x > length) {
+            treadmillGrill_FireballLoopPos[i].x -= length;
         }
-        if (treadmillGrill_CreatureLoopPos[i].x < 0.0f) {
-            treadmillGrill_CreatureLoopPos[i].x = length + treadmillGrill_CreatureLoopPos[i].x;
+        if (treadmillGrill_FireballLoopPos[i].x < 0.0f) {
+            treadmillGrill_FireballLoopPos[i].x = length + treadmillGrill_FireballLoopPos[i].x;
         }
-        if (treadmillGrill_CreatureLoopPos[i].x < 100.0f) {
+        if (treadmillGrill_FireballLoopPos[i].x < 100.0f) {
             y = 0.0f;
             x = 0.0f;
             rot = 0.0f;
             scale = 1.0f;
-            treadmillGrill_CreatureOffF[i] = 1;
-        } else if (treadmillGrill_CreatureLoopPos[i].x <= 200.0f) {
-            y = treadmillGrill_CreatureLoopPos[i].x;
+            treadmillGrill_FireballOffF[i] = 1;
+        } else if (treadmillGrill_FireballLoopPos[i].x <= 200.0f) {
+            y = treadmillGrill_FireballLoopPos[i].x;
             x = -(treadmillGrill_Widths[i] + 100.0f) / 2.0f;
             rot = 90.0f;
             scale = (y - 100.0f) / 100.0f;
-            treadmillGrill_CreatureOffF[i] = 1;
-        } else if (treadmillGrill_CreatureLoopPos[i].x <= 250.0f) {
-            rot = 90.0f - (treadmillGrill_CreatureLoopPos[i].x - 200.0f) / 50.0f * 90.0f;
+            treadmillGrill_FireballOffF[i] = 1;
+        } else if (treadmillGrill_FireballLoopPos[i].x <= 250.0f) {
+            rot = 90.0f - (treadmillGrill_FireballLoopPos[i].x - 200.0f) / 50.0f * 90.0f;
             y = 250.0f - sindf(rot) * 50.0f;
             x = -(treadmillGrill_Widths[i] / 2.0f) + sindf(-rot) * 50.0f;
-            scale = (treadmillGrill_CreatureLoopPos[i].x - 200.0f) / 100.0f + 1.0f;
-            treadmillGrill_CreatureOffF[i] = 0;
-        } else if (treadmillGrill_CreatureLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f) {
-            x = -(treadmillGrill_Widths[i] + 100.0f) / 2.0f + treadmillGrill_CreatureLoopPos[i].x - 250.0f;
+            scale = (treadmillGrill_FireballLoopPos[i].x - 200.0f) / 100.0f + 1.0f;
+            treadmillGrill_FireballOffF[i] = 0;
+        } else if (treadmillGrill_FireballLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f) {
+            x = -(treadmillGrill_Widths[i] + 100.0f) / 2.0f + treadmillGrill_FireballLoopPos[i].x - 250.0f;
             y = 250.0f;
             rot = 0.0f;
             scale = 1.5f;
-            treadmillGrill_CreatureOffF[i] = 0;
-        } else if (treadmillGrill_CreatureLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f + 50.0f) {
-            rot = -((treadmillGrill_CreatureLoopPos[i].x - (treadmillGrill_Widths[i] + 250.0f)) / 50.0f) * 90.0f;
+            treadmillGrill_FireballOffF[i] = 0;
+        } else if (treadmillGrill_FireballLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f + 50.0f) {
+            rot = -((treadmillGrill_FireballLoopPos[i].x - (treadmillGrill_Widths[i] + 250.0f)) / 50.0f) * 90.0f;
             y = sindf(rot) * 50.0f + 250.0f;
             x = treadmillGrill_Widths[i] / 2.0f + sindf(-rot) * 50.0f;
-            scale = (treadmillGrill_Widths[i] + 250.0f + 50.0f - treadmillGrill_CreatureLoopPos[i].x) / 100.0f + 1.0f;
-            treadmillGrill_CreatureOffF[i] = 0;
-        } else if (treadmillGrill_CreatureLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f) {
-            y = treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f - treadmillGrill_CreatureLoopPos[i].x + 100.0f;
+            scale = (treadmillGrill_Widths[i] + 250.0f + 50.0f - treadmillGrill_FireballLoopPos[i].x) / 100.0f + 1.0f;
+            treadmillGrill_FireballOffF[i] = 0;
+        } else if (treadmillGrill_FireballLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f) {
+            y = treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f - treadmillGrill_FireballLoopPos[i].x + 100.0f;
             x = (treadmillGrill_Widths[i] + 100.0f) / 2.0f;
             rot = -90.0f;
-            scale = (treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f - treadmillGrill_CreatureLoopPos[i].x) / 100.0f;
-            treadmillGrill_CreatureOffF[i] = 1;
+            scale = (treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f - treadmillGrill_FireballLoopPos[i].x) / 100.0f;
+            treadmillGrill_FireballOffF[i] = 1;
         } else {
             y = 0.0f;
             x = 0.0f;
             rot = 0.0f;
             scale = 1.0f;
-            treadmillGrill_CreatureOffF[i] = 1;
+            treadmillGrill_FireballOffF[i] = 1;
         }
         if (y != 0.0f) {
             model = obj->model[i + 10];
             Hu3DModelAttrChange(model, 4, 0);
-            Hu3DModelPosSet(model, x + obj->trans.x, y, treadmillGrill_CreatureLoopPos[i].z);
+            Hu3DModelPosSet(model, x + obj->trans.x, y, treadmillGrill_FireballLoopPos[i].z);
             Hu3DModelRotSet(model, CRot.x, 0.0f, 0.0f);
             Hu3DModelScaleSet(model, scale, scale, scale);
             HuMtxRotXYZF(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
@@ -1106,16 +1109,16 @@ void treadmillGrill_UpdateCreatures(omObjData *obj) {
             scale = scale * 0.5f + sindf(treadmillGrill_PulseAngle) * 0.3f;
             model = obj->model[i + 13];
             Hu3DModelAttrChange(model, 4, 0);
-            Hu3DModelPosSet(model, x + obj->trans.x, y - 3.0f, treadmillGrill_CreatureLoopPos[i].z);
+            Hu3DModelPosSet(model, x + obj->trans.x, y - 3.0f, treadmillGrill_FireballLoopPos[i].z);
             Hu3DModelScaleSet(model, scale, scale, scale);
             HuMtxRotXYZF(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
         } else {
             Hu3DModelAttrChange(obj->model[i + 10], 4, 4);
             Hu3DModelAttrChange(obj->model[i + 13], 4, 4);
         }
-        treadmillGrill_CreaturePos[i].x = x + obj->trans.x;
-        treadmillGrill_CreaturePos[i].y = y;
-        treadmillGrill_CreaturePos[i].z = treadmillGrill_CreatureLoopPos[i].z;
+        treadmillGrill_FireballPos[i].x = x + obj->trans.x;
+        treadmillGrill_FireballPos[i].y = y;
+        treadmillGrill_FireballPos[i].z = treadmillGrill_FireballLoopPos[i].z;
     }
 }
 
@@ -1143,7 +1146,7 @@ void treadmillGrill_UpdateStage(omObjData *obj) {
         treadmillGrill_BeltScroll[1] += treadmillGrill_BeltSpeed[1];
         treadmillGrill_BeltScroll[2] += treadmillGrill_BeltSpeed[2];
         treadmillGrill_BeltScroll[3] += treadmillGrill_BeltSpeed[3];
-        treadmillGrill_UpdateCreatures(obj);
+        treadmillGrill_UpdateFireballs(obj);
         if (treadmillGrill_ShrinkTimer == -1) {
             treadmillGrill_PickBeltSpeeds();
             treadmillGrill_ShrinkTimer = 0;
@@ -1216,7 +1219,7 @@ void treadmillGrill_UpdateStage(omObjData *obj) {
             HuAudFXStop((s16)treadmillGrill_BeltSounds[3]);
             treadmillGrill_BeltSounds[3] = -1;
         }
-        treadmillGrill_ShrinkCreatures(obj);
+        treadmillGrill_ShrinkFireballs(obj);
     }
     treadmillGrill_WidthScale = treadmillGrill_Widths[0] / 1100.0f;
     Hu3DModelScaleSet(obj->model[4], treadmillGrill_WidthScale, 1.0f, 1.0f);

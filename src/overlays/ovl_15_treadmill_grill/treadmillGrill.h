@@ -4,7 +4,7 @@
 // Treadmill Grill (overlay treadmill_grill).
 //
 // Four players stand on four belts side by side. The belts change speed at random and carry
-// the players. Three round creatures with eyes (model c201) also ride the belts, and
+// the players. Three fireballs with eyes (model c201) also ride the belts, and
 // touching one puts a player out. The last player left wins 10 coins. If none or more than
 // one is left at the end, nobody wins.
 //
@@ -15,7 +15,7 @@
 //
 // Lanes 0 to 3 are chosen by z, from 150 down in steps of 300.
 //
-// treadmillGrill_ComAction values: 2 keep away from a creature, 4 and 8 get back from an
+// treadmillGrill_ComAction values: 2 keep away from a fireball, 4 and 8 get back from an
 // edge (x and z), 0x10 go for another player, 0x20 jump.
 //
 // MgFlowData (treadmillGrill_FlowData) fields used: 0x06 resultType, 0x18 winner.
@@ -168,8 +168,8 @@ extern s16 D_800EC1B8_minigame;
 extern omObjData *D_800EC598_minigame[];
 extern MgFlowData treadmillGrill_FlowData;
 extern u8 treadmillGrill_OutF[];
-extern Vec treadmillGrill_CreaturePos[];
-extern s32 treadmillGrill_CreatureOffF[];
+extern Vec treadmillGrill_FireballPos[];
+extern s32 treadmillGrill_FireballOffF[];
 extern f32 treadmillGrill_ComStickScale[];
 extern s32 treadmillGrill_ComAction[];
 extern s32 treadmillGrill_ComChance[];
@@ -188,7 +188,7 @@ extern s32 treadmillGrill_NextModel;
 extern s32 treadmillGrill_RimNum;
 extern f32 treadmillGrill_RollerX1;
 extern f32 treadmillGrill_RollerX2;
-extern s16 treadmillGrill_CreatureModels[];
+extern s16 treadmillGrill_FireballModels[];
 extern Vec treadmillGrill_RimPath[];
 extern f32 treadmillGrill_WidthScale;
 extern f32 treadmillGrill_BeltScroll[];
@@ -200,11 +200,11 @@ extern f32 D_800EB774_minigame;
 extern s32 treadmillGrill_LandCount[];
 extern s32 treadmillGrill_DustFrames[][4];
 extern f32 treadmillGrill_DustScales[];
-extern TreadmillPos treadmillGrill_CreatureLoopPos[];
-extern f32 treadmillGrill_CreatureHeading[];
-extern f32 treadmillGrill_CreatureTurn[];
-extern f32 treadmillGrill_CreatureSpeed[];
-extern s32 treadmillGrill_CreatureTimer[];
+extern TreadmillPos treadmillGrill_FireballLoopPos[];
+extern f32 treadmillGrill_FireballHeading[];
+extern f32 treadmillGrill_FireballTurn[];
+extern f32 treadmillGrill_FireballSpeed[];
+extern s32 treadmillGrill_FireballTimer[];
 
 void treadmillGrill_InitPlayer(omObjData *obj, s32 dirFile, s32 modelFile, s32 playerNo, f32 x, f32 y, f32 z);
 u8 MgFlowStateGet(void);
@@ -219,7 +219,7 @@ void treadmillGrill_InitPlayer1(omObjData *obj);
 void treadmillGrill_InitPlayer2(omObjData *obj);
 void treadmillGrill_InitPlayer3(omObjData *obj);
 void treadmillGrill_InitPlayer4(omObjData *obj);
-void treadmillGrill_LoadCreatureModels(void);
+void treadmillGrill_LoadFireballModels(void);
 void treadmillGrill_InitRimObj(omObjData *obj);
 s32 treadmillGrill_GetLaneAt(f32 x, f32 z);
 f32 MgDirDot(f32 ax, f32 az, f32 bx, f32 bz);
@@ -246,7 +246,7 @@ void treadmillGrill_StartShrink(void);
 void treadmillGrill_ShrinkStage(omObjData *obj);
 void treadmillGrill_AccelerateBelts(omObjData *obj);
 void treadmillGrill_SetBeltWidth(omObjData *obj);
-void treadmillGrill_UpdateCreatures(omObjData *obj);
+void treadmillGrill_UpdateFireballs(omObjData *obj);
 s32 treadmillGrill_GetLaneByZ(f32 z);
 TreadmillMotion *Hu3DModelObjGroupGet(s16, char *);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
@@ -262,7 +262,7 @@ f32 HuAngleWrap(f32);
 void treadmillGrill_OverlayMain(void);
 void treadmillGrill_ExitAfterFade(void);
 void treadmillGrill_UpdateIntro(omObjData *obj);
-void treadmillGrill_ShrinkCreatures(omObjData *obj);
+void treadmillGrill_ShrinkFireballs(omObjData *obj);
 s32 treadmillGrill_ReturnTrue(void);
 void treadmillGrill_EmptyLaneHook(omObjData *obj, s32 lane);
 f32 treadmillGrill_UpdateWander(s32 i, omObjData *obj);

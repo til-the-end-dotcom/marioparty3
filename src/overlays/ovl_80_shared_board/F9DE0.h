@@ -10,9 +10,9 @@ Object* MBKSuitCreate(void);
 void MBKSuitKill(void);
 void MBKSuitInit(void);
 void MBKSuitClose(void);
-void MBKSuitMotionSet(s16 arg0, s32 arg1);
-void MBKSuitMotionShiftSet(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
+void MBKSuitMotionSet(s16 motionNo, s32 attr);
+void MBKSuitMotionShiftSet(s16 motionNo, s16 start, s16 blendTime, s32 attr);
 void MBKSuitMasuPut(void);
-void MBKSuitMotionLoad(s32 arg0, s32 arg1);
+void MBKSuitMotionLoad(s32 motionNo, s32 fileNum);
 
 #endif //_ovl_80_F9DE0

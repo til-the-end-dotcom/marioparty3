@@ -67,7 +67,7 @@ Process *MBDiceRollCreate(s8);
 extern s32 w10_ImageFileTbl[];
 
 Object *MBModelLinkCreate(Object *src);
-void MBModelTempAllocFree(Object *arg0);
+void MBModelTempAllocFree(Object* object);
 extern Object *w10_Masu2FModelBase;
 extern Vec w10_Masu2FOffsetTbl[];
 extern Vec w10_Masu2FRotTbl[];
@@ -75,19 +75,19 @@ extern Vec w10_Masu2FRotTbl[];
 extern Object *w10_SpinModel;
 extern s32 w10_SpinF;
 
-void MBMoveNextMasuSet(s16 playerNo, s16 arg1, s16 arg2);
+void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx);
 s32 MBPlayerComCheck(s16 playerNo);
 void MBPlayerMotionSet(s32 playerNo, s16 arg1, u16 arg2);
 void MBArrowSelKill(void *arg0);
 s32 MBArrowSelMesgSend(void *arg0, s32 arg1);
 s32 MBArrowSelStart(void *arg0, s16 playerNo, s32 arg2);
 s32 MBArrowSelWait(void *arg0);
-void *MBArrowSelSpacesCreate(s16 arg0, s16 *arg1);
+void *MBArrowSelSpacesCreate(s16 playerNo, s16* spaces);
 extern s16 w10_BranchArrowData[];
 extern s16 w10_BranchComCountTbl[];
 
-UnkBoard8 *MBSprSetCreate(s16 arg0, s16 arg1);
-void MBSprSetKill(UnkBoard8 *arg0);
+UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type);
+void MBSprSetKill(UnkBoard8* set);
 
 // Set the board number and go to the next overlay.
 void w10_GameStart(void) {
@@ -505,7 +505,7 @@ s32 MBDiceValGet(s32 arg0);
 s32 MBPlayerJumpCheck(s32 arg0);
 void MBDiceNumberDec(s32 arg0);
 void MBMasuPopStart(s16 arg0);
-Process *MBVecSpinCreate(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3);
+Process *MBVecSpinCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 void MBStatusPulseStop(s32 arg0);
 
 // Move the current player space by space until the roll is used up.
@@ -810,7 +810,7 @@ void w10_KuriboBobMain(omObjData *arg0) {
     arg0->rot.x += 10.0f;
 }
 
-void MBModelKill(Object *arg0);
+void MBModelKill(Object* object);
 Object *MBModelFileCreate(s32, s32, f32, f32, u32 *);
 
 // Lower a character model onto the player, wait for the script, then lift it away.
@@ -1012,8 +1012,8 @@ void w10_GameGuyDescendProc(void) {
 }
 
 extern s32 w10_PopupType;
-void MBModelDispFlagOn(Object *arg0);
-u16 MBMotionStartCheck(Object *arg0);
+void MBModelDispFlagOn(Object* object);
+u16 MBMotionStartCheck(Object* object);
 extern u32 w10_Model1BMotionFiles;
 extern u32 w10_Model39MotionFiles;
 
@@ -1374,10 +1374,10 @@ typedef struct W10Offset {
     /* 0x04 */ f32 z;
 } W10Offset; // sizeof 8
 extern W10Offset w10_PlaceOffsetTbl[];
-Process *MBVecTurnCreate(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3);
+Process *MBVecTurnCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 void MBPlayerTurnMasu(s32, s32, s32);
-Process *MBPosStepCreate(Vec *arg0, Vec *arg1, Vec *arg2, f32 arg3);
-Process *MBPosStepEndCreate(Vec *arg0, Vec *arg1, Vec *arg2, f32 arg3);
+Process *MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed);
+Process *MBPosStepEndCreate(Vec* from, Vec* to, Vec* out, f32 speed);
 void MBModelJumpSet(Object *arg0, f32 arg1, f32 arg2);
 void MBModelJumpWait(Object *);
 void MBPlayerMotionShiftSet(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
@@ -1474,16 +1474,16 @@ void MBGuideKill(UnkMBGuideData *arg0);
 void MBMgCallClose(void);
 void MBMgCallListCreate(s32 arg0);
 Process *MBMgCallTutorialCreate(void);
-void MBModelDispOn(Object *arg0);
+void MBModelDispOn(Object* object);
 s32 MBStatusDispMoveSet(s32 arg0);
 void MBStatusHideAll(void);
 void MBVecNormalize(Vec *vec);
 void MBVsSprCreate(void);
 void MBVsSprKill(void);
-void MBModelDispFlagOn(Object *arg0);
-u16 MBMotionStartCheck(Object *arg0);
+void MBModelDispFlagOn(Object* object);
+u16 MBMotionStartCheck(Object* object);
 void MBMgCallListStart(void);
-Process *MBPosStepCreate(Vec *arg0, Vec *arg1, Vec *arg2, f32 arg3);
+Process *MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed);
 s32 MBStatusMoveCheck(void);
 void func_800F7108_shared_board(void);
 void func_800F884C_shared_board(void);
@@ -2143,8 +2143,8 @@ void w10_PauseProc(void) {
 }
 
 void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused);
-void MBVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
-f32 MBVecAngleGet(Vec *arg0);
+void MBVecDirGet(Vec *from, Vec *to, Vec *dir);
+f32 MBVecAngleGet(Vec *vec);
 void MBMasuArrowAngleAdd(f32 arg0);
 void MBMasuEventTblAdd(void *arg0);
 void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx);

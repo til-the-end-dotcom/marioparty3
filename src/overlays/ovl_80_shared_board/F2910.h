@@ -12,7 +12,7 @@ void MBArrayShuffle(u8 *output, s32 count);
 Process *MBMgCallCreate(void);
 Process *MBMgCallBattleCreate(void);
 Process *MBMgCallItemCreate(void);
-Process *MBMgCallDuelCreate(s32 arg0, s32 arg1);
+Process *MBMgCallDuelCreate(s32 playerNo, s32 rivalNo);
 Process *MBMgCallTutorialCreate(void);
 
 #endif //_ovl_80_F2910

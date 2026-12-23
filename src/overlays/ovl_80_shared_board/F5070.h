@@ -6,7 +6,7 @@
 
 void MBCoinChangeInit(void);
 void MBCoinChangeKillAll(void);
-void MBCoinChangeStatusCreate(s32 arg0, s32 arg1);
+void MBCoinChangeStatusCreate(s32 player, s32 coins);
 void MBCoinChangeCreate(s32 player, s32 coins);
 
 #endif //_ovl_80_F5070

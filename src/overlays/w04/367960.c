@@ -181,9 +181,9 @@ GW_PLAYER *MBPlayerGet(s32 playerIndex);
 
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx);
 
-void MBMoveNextMasuSet(s16 playerNo, s16 arg1, s16 arg2);
+void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx);
 
-void MBMoveBackMasuSet(s16 playerNo, s16 arg1, s16 arg2);
+void MBMoveBackMasuSet(s16 playerNo, s16 link, s16 idx);
 
 extern s16 mb4ev_PhoneWaveSprId;
 extern s32 mb4ev_PhoneWaveAngle[];
@@ -193,23 +193,23 @@ extern Vec2f mb4ev_RobItemStartPos[];
 extern Vec2f mb4ev_RobItemEndPos[];
 extern u32 *D_80101734_shared_board[];
 void MBDlgWinClose(void);
-void MBDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void MBDlgWinInsertCreate(s16 portrait, s32 mesNo, s32 str0, s32 str1, s32 str2, s32 str3, s32 str4);
 void MBDlgWinKill(void);
 s32 MBItemFindEmpty(s32 arg0);
 void MBItemRemoveEmpty(s32 arg0);
 s32 MBItemSelNoGet(void);
-Object *MBModelCreate(u8 arg0, u32 *arg1);
-void MBModelKill(Object *arg0);
-void MBPlayerMotionLoad(s32 arg0, s32 arg1, s32 arg2);
+Object *MBModelCreate(u8 modelNo, u32* motionList);
+void MBModelKill(Object* object);
+void MBPlayerMotionLoad(s32 playerNo, s32 motionNo, s32 fileNum);
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength);
 s32 MBRand(f32 arg0);
 void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3);
 void MBStatusItemPriSet(s32 playerNo, s32 arg1, u16 arg2);
 void MBStatusItemSprKill(s32 playerIndex);
 void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2);
-void MBWinInsertOpen(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
+void MBWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 str4);
 void func_800E2260_shared_board(s32 arg0, char *arg1);
-void MBWinWaitForPlayer(s32 arg0);
+void MBWinWaitForPlayer(s32 playerNo);
 s32 func_800EF0D8_shared_board(s32 arg0);
 
 extern s16 mb4ev_StarSwapMinIndex[];
@@ -225,14 +225,14 @@ extern Unk3 *mb4_BranchItemHelp;
 extern Unk3 *mb4_BranchMapScrollHelp;
 extern Unk3 *mb4_BranchMapOverheadHelp;
 s32 MBCameraStopCheck(void);
-Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
+Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
 
 extern Unk3 *mb4_BranchStickHelp;
 extern Unk3 *mb4_BranchBtnHelp;
 extern Unk3 *mb4_BranchItemHelp;
 extern Unk3 *mb4_BranchMapScrollHelp;
 extern Unk3 *mb4_BranchMapOverheadHelp;
-void MBHelpWinKill(Unk3 *arg0);
+void MBHelpWinKill(Unk3 *work);
 
 extern Object *mb4_MillenniumStarModel[8];
 extern Object *mb4_MillenniumStarModelBase;
@@ -240,24 +240,24 @@ extern Process *mb4_MillenniumStarEffProc[8];
 extern s16 mb4_MillenniumStarModelMasu[];
 extern s16 mb4_MillenniumStarMapIconOfs[][2];
 SpaceData *MBMasuGet(s16 arg0);
-s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
-Process *MBModelFloatCreate(Object *arg0, f32 arg1, f32 arg2);
+s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
+Process *MBModelFloatCreate(Object* model, f32 speed, f32 range);
 
 extern s16 mb4_TeresaMasu[];
 extern s16 mb4_TeresaMapIconOfs[][2];
 SpaceData *MBMasuGet(s16 arg0);
-void MBModelDispOff(Object *arg0);
+void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
-s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
+s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
 
 extern Object *mb4_BankCoinBaseMdl;
 extern s16 mb4_BankCoinMasu[];
 extern Vec mb4_BankCoinOfs[];
 extern Vec mb4_BankCoinRot[];
 SpaceData *MBMasuGet(s16 arg0);
-void MBModelDispOff(Object *arg0);
+void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
-void MBModelTempAllocFree(Object *arg0);
+void MBModelTempAllocFree(Object* object);
 
 extern s32 mb4_KeyGateOpenSfx2Delay[];
 extern s32 mb4_KeyGateOpenSfx2[];
@@ -265,7 +265,7 @@ extern s32 mb4_KeyGateOpenSfx2[];
 extern s32 mb4_KeyGateOpenSfx[];
 extern s32 mb4_KeyGateOpenSfx2[];
 void MB4Ev_KeyGateSoundProc(void);
-void MBMotionSet(Object *arg0, s16 arg1, u16 arg2);
+void MBMotionSet(Object *object, s16 motionNo, u16 attr);
 
 extern s16 mb4ev_StarMasu[];
 s32 MBMasuEventCall(s16 arg0, s16 arg1);
@@ -283,9 +283,9 @@ s32 MBWinComWaitGet(void);
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
 
-u16 MBMotionCheck(Object *arg0);
-void MBMotionSet(Object *arg0, s16 arg1, u16 arg2);
-void MBModelDispFlagOn(Object *arg0);
+u16 MBMotionCheck(Object* object);
+void MBMotionSet(Object *object, s16 motionNo, u16 attr);
+void MBModelDispFlagOn(Object* object);
 
 extern s32 mb4ev_After5GrpId[4];
 
@@ -294,13 +294,13 @@ extern s32 mb4ev_After5GrpId[4];
 
 extern DecisionTreeNonLeafNode *mb4_ComNKinokoTargetTrees[];
 extern DecisionTreeNonLeafNode mb4_ComNKinokoSelfTree[];
-void MBComTargetPlayerSet(s32 arg0);
+void MBComTargetPlayerSet(s32 playerNo);
 
 extern DecisionTreeNonLeafNode *mb4_ComRKinokoSelfTrees[];
 extern DecisionTreeNonLeafNode *mb4_ComRKinokoTargetTrees[];
-void MBComTargetPlayerSet(s32 arg0);
+void MBComTargetPlayerSet(s32 playerNo);
 
-s16 MBRandCheck100(s8 arg0);
+s16 MBRandCheck100(s8 percent);
 
 extern GW_PLAYER GwPlayer[5]; // 5 players due to remnants of mp2's bowser bomb
 extern GW_SYSTEM GwSystem;
@@ -390,7 +390,7 @@ extern u8 mb4ev_TeresaCoinByTurn[6][3];
 extern u8 mb4ev_TeresaCoinCutByPress[14][3];
 extern u16 D_800C9520_main[];
 
-u16 MBMotionStartCheck(Object *arg0);
+u16 MBMotionStartCheck(Object* object);
 extern u32 mb4ev_ShopMotionTblB[2];
 extern u32 mb4ev_ShopMotionTblA[2];
 extern s32 mb4ev_ShopLastTurnMes[2];
@@ -467,7 +467,7 @@ extern s16 mb4_KeyGateDirMasu[][2];
 extern s16 mb4_KeyGateModelIconOfs[][2];
 
 void Hu3DModelScaleSet(s16, f32, f32, f32);
-Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4);
+Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList);
 void MB4Ev_SparkleMain(omObjData *);
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
@@ -1184,7 +1184,7 @@ void MB4_GameInit(void) {
 }
 
 void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused);
-f32 MBVecAngleGet(Vec *arg0);
+f32 MBVecAngleGet(Vec *vec);
 void MB4_BooExec(void);
 void MB4Ev_ItemMajinLamp(void);
 void MB4Ev_ItemMajinLampStar(void);

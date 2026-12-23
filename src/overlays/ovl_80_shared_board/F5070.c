@@ -15,59 +15,59 @@ extern omObjData *D_80102C38_shared_board[UNK_SIZE];
 static void MBCoinChangeKill(s32 arg0);
 
 // Bob the number up or down, then squash it flat and remove it after 30 frames.
-static void sMBCoinChangeMain(omObjData *arg0) {
-    Vec sp10;
-    f32 sp20[2];
+static void sMBCoinChangeMain(omObjData *obj) {
+    Vec pos;
+    f32 screenPos[2];
     s32 i;
 
     if (D_80102C48_shared_board != 0) {
-        sp10.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-        sp10.y = GwPlayer[arg0->work[3]].player_obj->coords.y + 30.0f;
-        sp10.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
-        MBCamera3Dto2D(&sp10, sp20);
+        pos.x = GwPlayer[obj->work[3]].player_obj->coords.x;
+        pos.y = GwPlayer[obj->work[3]].player_obj->coords.y + 30.0f;
+        pos.z = GwPlayer[obj->work[3]].player_obj->coords.z;
+        MBCamera3Dto2D(&pos, screenPos);
     } else {
-        sp20[0] = mbCoinChangePosTbl[arg0->work[3]][0];
-        sp20[1] = mbCoinChangePosTbl[arg0->work[3]][1];
+        screenPos[0] = mbCoinChangePosTbl[obj->work[3]][0];
+        screenPos[1] = mbCoinChangePosTbl[obj->work[3]][1];
     }
 
-    if (arg0->work[0] < 10) {
-        if (arg0->rot.x > 0.0f) {
-            arg0->trans.y -= 1.5f;
+    if (obj->work[0] < 10) {
+        if (obj->rot.x > 0.0f) {
+            obj->trans.y -= 1.5f;
         } else {
-            arg0->trans.y += 1.5f;
+            obj->trans.y += 1.5f;
         }
-        HuSprPosSet(D_80102C20_shared_board[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
-    } else if (arg0->work[0] >= 0x18U) {
-        arg0->scale.x += 0.4f;
-        arg0->scale.y -= 0.3f;
+        HuSprPosSet(D_80102C20_shared_board[obj->work[3]], 0, screenPos[0], (screenPos[1] + obj->trans.y));
+    } else if (obj->work[0] >= 0x18U) {
+        obj->scale.x += 0.4f;
+        obj->scale.y -= 0.3f;
 
-        if (arg0->scale.x < 0.0f) {
-            arg0->scale.x = 0.0f;
+        if (obj->scale.x < 0.0f) {
+            obj->scale.x = 0.0f;
         }
-        if (arg0->scale.y < 0.0f) {
-            arg0->scale.y = 0.0f;
-        }
-
-        for (i = 1; i < arg0->work[1]; i++) {
-            HuSprScaleSet(D_80102C20_shared_board[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
-        }
-    } else if (arg0->work[0] >= 22) {
-        arg0->scale.y -= 0.3f;
-        if (arg0->scale.y < 0.0f) {
-            arg0->scale.y = 0.0f;
+        if (obj->scale.y < 0.0f) {
+            obj->scale.y = 0.0f;
         }
 
-        for (i = 1; i < arg0->work[1]; i++) {
-            HuSprScaleSet(D_80102C20_shared_board[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
+        for (i = 1; i < obj->work[1]; i++) {
+            HuSprScaleSet(D_80102C20_shared_board[obj->work[3]], i, obj->scale.x, obj->scale.y);
+        }
+    } else if (obj->work[0] >= 22) {
+        obj->scale.y -= 0.3f;
+        if (obj->scale.y < 0.0f) {
+            obj->scale.y = 0.0f;
+        }
+
+        for (i = 1; i < obj->work[1]; i++) {
+            HuSprScaleSet(D_80102C20_shared_board[obj->work[3]], i, obj->scale.x, obj->scale.y);
         }
     }
 
-    if (arg0->work[0] >= 30) {
-        MBCoinChangeKill(arg0->work[3]);
+    if (obj->work[0] >= 30) {
+        MBCoinChangeKill(obj->work[3]);
         return;
     }
 
-    arg0->work[0]++;
+    obj->work[0]++;
 }
 
 void MBCoinChangeInit(void) {
@@ -82,22 +82,22 @@ void MBCoinChangeInit(void) {
     }
 }
 
-static void MBCoinChangeKill(s32 arg0) {
+static void MBCoinChangeKill(s32 player) {
     s32 i;
 
-    if (D_80102C20_shared_board[arg0] != -1) {
-        HuSprGrpKill(D_80102C20_shared_board[arg0]);
-        D_80102C20_shared_board[arg0] = -1;
+    if (D_80102C20_shared_board[player] != -1) {
+        HuSprGrpKill(D_80102C20_shared_board[player]);
+        D_80102C20_shared_board[player] = -1;
     }
-    if (D_80102C38_shared_board[arg0] != 0) {
-        omDelObj(D_80102C38_shared_board[arg0]);
-        D_80102C38_shared_board[arg0] = 0;
+    if (D_80102C38_shared_board[player] != 0) {
+        omDelObj(D_80102C38_shared_board[player]);
+        D_80102C38_shared_board[player] = 0;
     }
 
     for (i = 0; i < UNK_SIZE2; i++) {
-        if (D_80102C28_shared_board[arg0][i] != -1) {
-            HuSprKill(D_80102C28_shared_board[arg0][i]);
-            D_80102C28_shared_board[arg0][i] = -1;
+        if (D_80102C28_shared_board[player][i] != -1) {
+            HuSprKill(D_80102C28_shared_board[player][i]);
+            D_80102C28_shared_board[player][i] = -1;
         }
     }
 }
@@ -112,121 +112,119 @@ void MBCoinChangeKillAll(void) {
 
 // Build the sprites: coin icon, sign and up to three digits (amount limited to +-999).
 static void sMBCoinChangeExec(s32 player, s32 amount) {
-    Vec sp18;
-    f32 sp28[2];
-    omObjData *temp_v0;
-    omObjData **temp_v1;
-    s16 temp_v0_2;
-    s32 var_s1;
-    s32 var_s2;
-    s32 var_s3;
-    void *temp_v0_3;
+    Vec pos;
+    f32 screenPos[2];
+    s16 sprGrp;
+    s32 digitX;
+    s32 memberNum;
+    s32 value;
+    void *file;
     s32 i;
 
-    var_s3 = amount;
+    value = amount;
     if (D_80102C20_shared_board[player] == -1) {
-        if (var_s3 < -999) {
-            var_s3 = -999;
+        if (value < -999) {
+            value = -999;
         }
-        if (var_s3 > 999) {
-            var_s3 = 999;
+        if (value > 999) {
+            value = 999;
         }
         D_80102C38_shared_board[player] = omAddObj(-0x8000, 0, 0, -1, sMBCoinChangeMain);
         D_80102C38_shared_board[player]->work[0] = 0;
-        D_80102C38_shared_board[player]->rot.x = var_s3;
+        D_80102C38_shared_board[player]->rot.x = value;
         D_80102C38_shared_board[player]->trans.y = 0.0f;
         D_80102C38_shared_board[player]->scale.x = 1.0f;
         D_80102C38_shared_board[player]->scale.y = 2.0f;
         D_80102C38_shared_board[player]->work[3] = player;
         D_80102C38_shared_board[player]->work[1] = 6;
-        D_80102C20_shared_board[player] = temp_v0_2 = HuSprGrpCreate(6, 5);
-        temp_v0_3 = DataRead(0x00130112);
-        D_80102C28_shared_board[player][0] = HuSprResRead(temp_v0_3);
-        DataClose(temp_v0_3);
+        D_80102C20_shared_board[player] = sprGrp = HuSprGrpCreate(6, 5);
+        file = DataRead(0x00130112);
+        D_80102C28_shared_board[player][0] = HuSprResRead(file);
+        DataClose(file);
 
-        if (var_s3 > 0) {
-            temp_v0_3 = DataRead(0x00130213);
+        if (value > 0) {
+            file = DataRead(0x00130213);
         } else {
-            temp_v0_3 = DataRead(0x00130214);
+            file = DataRead(0x00130214);
         }
 
-        D_80102C28_shared_board[player][1] = HuSprResRead(temp_v0_3);
-        DataClose(temp_v0_3);
-        HuSprResSet(temp_v0_2, 1, D_80102C28_shared_board[player][0], 0);
-        HuSprPriSet(temp_v0_2, 1, 0x2010U);
-        HuSprAttrSet(temp_v0_2, 1, 0x1000);
+        D_80102C28_shared_board[player][1] = HuSprResRead(file);
+        DataClose(file);
+        HuSprResSet(sprGrp, 1, D_80102C28_shared_board[player][0], 0);
+        HuSprPriSet(sprGrp, 1, 0x2010U);
+        HuSprAttrSet(sprGrp, 1, 0x1000);
 
-        var_s2 = 2;
-        HuSprResSet(temp_v0_2, 2, D_80102C28_shared_board[player][1], 0);
-        HuSprAnmModeSet(temp_v0_2, 2, 1);
+        memberNum = 2;
+        HuSprResSet(sprGrp, 2, D_80102C28_shared_board[player][1], 0);
+        HuSprAnmModeSet(sprGrp, 2, 1);
 
-        if (var_s3 > 0) {
-            HuSprAnmSet(temp_v0_2, var_s2, 0xA, 0);
+        if (value > 0) {
+            HuSprAnmSet(sprGrp, memberNum, 0xA, 0);
         } else {
-            HuSprAnmSet(temp_v0_2, var_s2, 0xB, 0);
+            HuSprAnmSet(sprGrp, memberNum, 0xB, 0);
         }
 
-        HuSprPriSet(temp_v0_2, var_s2, 0x2010);
-        HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
+        HuSprPriSet(sprGrp, memberNum, 0x2010);
+        HuSprAttrSet(sprGrp, memberNum, 0x1000);
 
-        var_s2++;
-        var_s3 = (var_s3 < 0) ? -var_s3 : var_s3;
+        memberNum++;
+        value = (value < 0) ? -value : value;
 
-        if (var_s3 >= 100) {
-            HuSprResSet(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
-            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
-            HuSprAnmSet(temp_v0_2, var_s2, (var_s3 / 100), 0);
-            HuSprPriSet(temp_v0_2, var_s2, 0x2010);
-            HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
-            var_s2++;
+        if (value >= 100) {
+            HuSprResSet(sprGrp, memberNum, D_80102C28_shared_board[player][1], 0);
+            HuSprAnmModeSet(sprGrp, memberNum, 1);
+            HuSprAnmSet(sprGrp, memberNum, (value / 100), 0);
+            HuSprPriSet(sprGrp, memberNum, 0x2010);
+            HuSprAttrSet(sprGrp, memberNum, 0x1000);
+            memberNum++;
         }
 
-        if (var_s3 >= 10) {
-            HuSprResSet(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
-            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
-            HuSprAnmSet(temp_v0_2, var_s2, ((var_s3 / 10) % 10), 0);
-            HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
-            HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
-            var_s2 += 1;
+        if (value >= 10) {
+            HuSprResSet(sprGrp, memberNum, D_80102C28_shared_board[player][1], 0);
+            HuSprAnmModeSet(sprGrp, memberNum, 1);
+            HuSprAnmSet(sprGrp, memberNum, ((value / 10) % 10), 0);
+            HuSprPriSet(sprGrp, memberNum, 0x2010U);
+            HuSprAttrSet(sprGrp, memberNum, 0x1000);
+            memberNum += 1;
         }
 
-        var_s3 = var_s3 % 10;
+        value = value % 10;
 
-        HuSprResSet(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
-        HuSprAnmModeSet(temp_v0_2, var_s2, 1);
-        HuSprAnmSet(temp_v0_2, var_s2, var_s3, 0);
-        HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
-        HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
-        var_s2++;
+        HuSprResSet(sprGrp, memberNum, D_80102C28_shared_board[player][1], 0);
+        HuSprAnmModeSet(sprGrp, memberNum, 1);
+        HuSprAnmSet(sprGrp, memberNum, value, 0);
+        HuSprPriSet(sprGrp, memberNum, 0x2010U);
+        HuSprAttrSet(sprGrp, memberNum, 0x1000);
+        memberNum++;
 
         if (D_80102C48_shared_board != 0) {
-            sp18.x = GwPlayer[player].player_obj->coords.x;
-            sp18.y = GwPlayer[player].player_obj->coords.y + 30.0f;
-            sp18.z = GwPlayer[player].player_obj->coords.z;
-            MBCamera3Dto2D(&sp18, sp28);
-            HuSprPosSet(temp_v0_2, 0, sp28[0], sp28[1]);
+            pos.x = GwPlayer[player].player_obj->coords.x;
+            pos.y = GwPlayer[player].player_obj->coords.y + 30.0f;
+            pos.z = GwPlayer[player].player_obj->coords.z;
+            MBCamera3Dto2D(&pos, screenPos);
+            HuSprPosSet(sprGrp, 0, screenPos[0], screenPos[1]);
         } else {
-            HuSprPosSet(temp_v0_2, 0, mbCoinChangePosTbl[player][0], mbCoinChangePosTbl[player][1]);
+            HuSprPosSet(sprGrp, 0, mbCoinChangePosTbl[player][0], mbCoinChangePosTbl[player][1]);
         }
 
-        var_s1 = (var_s2 - 2);
-        var_s1 = -(var_s1 * 8);
+        digitX = (memberNum - 2);
+        digitX = -(digitX * 8);
 
-        for (i = 1; i < var_s2; i++) {
-            HuSprPosSet(temp_v0_2, i, var_s1, 0);
-            var_s1 += 16;
+        for (i = 1; i < memberNum; i++) {
+            HuSprPosSet(sprGrp, i, digitX, 0);
+            digitX += 16;
         }
 
-        for (; var_s2 < 6; var_s2++) {
-            HuSprAttrSet(temp_v0_2, var_s2, 0x8000);
+        for (; memberNum < 6; memberNum++) {
+            HuSprAttrSet(sprGrp, memberNum, 0x8000);
         }
     }
 }
 
 // Show it over the player's status box.
-void MBCoinChangeStatusCreate(s32 arg0, s32 arg1) {
+void MBCoinChangeStatusCreate(s32 player, s32 coins) {
     D_80102C48_shared_board = 0;
-    sMBCoinChangeExec(arg0, arg1);
+    sMBCoinChangeExec(player, coins);
 }
 
 // Show it over the player on the board.

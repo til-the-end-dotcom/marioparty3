@@ -5,7 +5,7 @@
 #include "game/board.h"
 
 void sMBHelpWinOpen(Unk3 *arg0);
-Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
-void MBHelpWinKill(Unk3 *arg0);
+Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
+void MBHelpWinKill(Unk3 *work);
 
 #endif //_ovl_80_F5B90

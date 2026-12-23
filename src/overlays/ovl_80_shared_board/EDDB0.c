@@ -12,14 +12,13 @@ extern s32 D_80102BC0_shared_board;
 extern s16 D_80102BC2_shared_board;
 extern s16 D_80100D50_shared_board[];
 
-// main CPU decision logic function
 // Walk a table of decision nodes and return the answer (0 or 1). Each node has a
 // condition type (coins, items, position, turns left, a callback and so on). When it
 // matches, the node either jumps to another part of the table or answers with a
 // random chance that depends on the computer player's difficulty.
-s16 MBComTreeExec(DecisionTreeNonLeafNode *arg0) {
+s16 MBComTreeExec(DecisionTreeNonLeafNode *tree) {
     char pad[38];
-    DecisionTreeNonLeafNode *node = arg0;
+    DecisionTreeNonLeafNode *node = tree;
     GW_PLAYER *player;
     s16 cmp;
     s16 clink;
@@ -263,15 +262,16 @@ s16 MBComTreeExec(DecisionTreeNonLeafNode *arg0) {
 }
 
 // Set the current board's function for choosing the computer player's item.
-void MBComItemDecideHookSet(s32 (*arg0)(void)) {
-    D_80102BC4_shared_board = arg0;
+void MBComItemDecideHookSet(s32 (*func)(void)) {
+    D_80102BC4_shared_board = func;
 }
 
+// Ask the board which item the computer player should use.
 s32 MBComItemDecide(void) {
     return D_80102BC4_shared_board();
 }
 
 // Set the player that tree condition 15 looks at.
-void MBComTargetPlayerSet(s32 arg0) {
-    D_80102BC0_shared_board = arg0;
+void MBComTargetPlayerSet(s32 playerNo) {
+    D_80102BC0_shared_board = playerNo;
 }

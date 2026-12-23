@@ -9,11 +9,13 @@
 extern UnkBoard8 *mbSprSetHead;
 extern u16 mbSprSetNum;
 
+// Forget all sets.
 void MBSprSetInit(void) {
     mbSprSetHead = NULL;
     mbSprSetNum = 0;
 }
 
+// Remove every set.
 void MBSprSetCloseAll(void) {
     while (mbSprSetHead != NULL) {
         MBSprSetKill(mbSprSetHead);
@@ -21,59 +23,60 @@ void MBSprSetCloseAll(void) {
 }
 
 // Allocate a set for this many members and link it into the list.
-static UnkBoard8 *sMBSprSetAlloc(s16 amount) {
-    UnkBoard8 *temp_v0;
+static UnkBoard8 *sMBSprSetAlloc(s16 memberNum) {
+    UnkBoard8 *set;
     s32 i;
 
-    temp_v0 = HuMemMemoryAllocTemp(sizeof(UnkBoard8));
-    if (temp_v0 != NULL) {
+    set = HuMemMemoryAllocTemp(sizeof(UnkBoard8));
+    if (set != NULL) {
         mbSprSetNum++;
-        temp_v0->unk_00 = mbSprSetHead;
-        temp_v0->unk_04 = 0;
+        set->unk_00 = mbSprSetHead;
+        set->unk_04 = 0;
 
         if (mbSprSetHead != NULL) {
-            mbSprSetHead->unk_04 = temp_v0;
+            mbSprSetHead->unk_04 = set;
         }
 
-        mbSprSetHead = temp_v0;
-        temp_v0->amount = amount;
+        mbSprSetHead = set;
+        set->amount = memberNum;
 
-        temp_v0->model = HuMemMemoryAllocTemp(amount * (sizeof *temp_v0->model));
-        for (i = 0; i < amount; i++) {
-            temp_v0->model[i] = -1;
+        set->model = HuMemMemoryAllocTemp(memberNum * (sizeof *set->model));
+        for (i = 0; i < memberNum; i++) {
+            set->model[i] = -1;
         }
 
-        temp_v0->unk_10 = HuMemMemoryAllocTemp(amount * (sizeof *temp_v0->unk_10));
-        for (i = 0; i < amount; i++) {
-            temp_v0->unk_10[i] = 1.0f;
+        set->unk_10 = HuMemMemoryAllocTemp(memberNum * (sizeof *set->unk_10));
+        for (i = 0; i < memberNum; i++) {
+            set->unk_10[i] = 1.0f;
         }
 
-        temp_v0->unk_14 = HuMemMemoryAllocTemp(amount * (sizeof *temp_v0->unk_14));
-        for (i = 0; i < amount; i++) {
-            temp_v0->unk_14[i] = 1.0f;
+        set->unk_14 = HuMemMemoryAllocTemp(memberNum * (sizeof *set->unk_14));
+        for (i = 0; i < memberNum; i++) {
+            set->unk_14[i] = 1.0f;
         }
 
-        temp_v0->xPositions = HuMemMemoryAllocTemp(amount * (sizeof *temp_v0->xPositions));
-        for (i = 0; i < amount; i++) {
-            temp_v0->xPositions[i] = 0;
+        set->xPositions = HuMemMemoryAllocTemp(memberNum * (sizeof *set->xPositions));
+        for (i = 0; i < memberNum; i++) {
+            set->xPositions[i] = 0;
         }
 
-        temp_v0->yPositions = HuMemMemoryAllocTemp(amount * (sizeof *temp_v0->yPositions));
-        for (i = 0; i < amount; i++) {
-            temp_v0->yPositions[i] = 0;
+        set->yPositions = HuMemMemoryAllocTemp(memberNum * (sizeof *set->yPositions));
+        for (i = 0; i < memberNum; i++) {
+            set->yPositions[i] = 0;
         }
     }
-    return temp_v0;
+    return set;
 }
 
-UnkBoard8 *MBSprSetCreate(s16 amount, s16 arg1) {
-    UnkBoard8 *temp_v0;
+// Make a set with a new sprite group of memberNum members.
+UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type) {
+    UnkBoard8 *set;
 
-    temp_v0 = sMBSprSetAlloc(amount);
-    if (temp_v0 != NULL) {
-        temp_v0->spriteGroup = HuSprGrpCreate(amount, arg1);
+    set = sMBSprSetAlloc(memberNum);
+    if (set != NULL) {
+        set->spriteGroup = HuSprGrpCreate(memberNum, type);
     }
-    return temp_v0;
+    return set;
 }
 
 // Unlink a set and free its sprites, group and memory.

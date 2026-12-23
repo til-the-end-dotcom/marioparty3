@@ -4,12 +4,12 @@
 #include "common.h"
 #include "game/board.h"
 
-f32 MBVecAngleGet(Vec *arg0);
+f32 MBVecAngleGet(Vec *vec);
 void MBVecNormalize(Vec *vec);
-void MBVecRotateX(Vec *arg0, f32 arg1);
-void MBVecRotateY(Vec *arg0, f32 arg1);
-void MBVecRotateZ(Vec *arg0, f32 arg1);
-void MBVecRotateAxis(Vec* arg0, Vec* arg1, f32 arg2);
+void MBVecRotateX(Vec *vec, f32 angle);
+void MBVecRotateY(Vec *vec, f32 angle);
+void MBVecRotateZ(Vec *vec, f32 angle);
+void MBVecRotateAxis(Vec* vec, Vec* axis, f32 angle);
 f32 MBVecAngleBetweenGet(Vec *vec_1, Vec *vec_2);
 
 #endif //_ovl_80_EC3B0

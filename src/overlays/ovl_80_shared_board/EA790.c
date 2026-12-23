@@ -8,15 +8,14 @@
 
 //this file matches BE940.c in ovl_81
 
-// Make one arrow model. arg0 picks the model (all three entries are the same one).
-UnkBoard2 *MBArrowCreate(s32 arg0) {
+// Make one arrow model. modelNo picks the model (all three entries are the same one).
+UnkBoard2 *MBArrowCreate(s32 modelNo) {
     s32 models[3] = { 0x00000016, 0x00000016, 0x00000016 };
     UnkBoard2 *arrow;
-    Object *temp_v0_2;
 
     arrow = HuMemMemoryAllocTemp(sizeof(UnkBoard2));
     arrow->unk_00 = 0;
-    arrow->obj = MBModelCreate(models[arg0], NULL);
+    arrow->obj = MBModelCreate(models[modelNo], NULL);
     Hu3DModelAttrChange(arrow->obj->omObj1->model[0], 0x180, 0);
     Hu3DModelTaskModeSet(arrow->obj->omObj1->model[0], 0x1400);
     Hu3DModelRemakeStatic(arrow->obj->omObj1->model[0]);
@@ -24,9 +23,9 @@ UnkBoard2 *MBArrowCreate(s32 arg0) {
     return arrow;
 }
 
-static void sMBArrowKill(UnkBoard2* arg0) {
-    MBModelKill(arg0->obj);
-    HuMemMemoryFreeTemp(arg0);
+static void sMBArrowKill(UnkBoard2* arrow) {
+    MBModelKill(arrow->obj);
+    HuMemMemoryFreeTemp(arrow);
 }
 
 // Make an empty arrow selector.

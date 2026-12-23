@@ -136,6 +136,7 @@ static void sMBArrowSelProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Send a message to the selector. Returns -1 if it is not running.
 s32 MBArrowSelMesgSend(UnkEA790Struct* sel, s32 mesg) {
     if (sel->proc != NULL) {
         return osSendMesg(&sel->unk10, (void* ) mesg, 0);
@@ -194,7 +195,7 @@ static void sMBArrowSelPadProc(void) {
 
 // Start the selector for a player. Returns 1 if that player is computer controlled,
 // in which case the caller has to send the choice itself.
-s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
+s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 flags) {
     GW_PLAYER* player;
     Process* proc;
 
@@ -203,7 +204,7 @@ s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
         sel->proc = proc;
         proc->user_data = sel;
         osCreateMesgQueue(&sel->unk10, &sel->unk28, 0x10);
-        sel->unk_00 = arg2 | sel->unk_00;
+        sel->unk_00 = flags | sel->unk_00;
         player = MBPlayerGet(playerNo);
         if (player->stat & 1) {
             sel->unk_00 |= 1;
@@ -239,23 +240,24 @@ void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist) {
 
 // Make a selector with one arrow around the player for each space in the list
 // (a negative entry ends the list).
-static UnkEA790Struct* sMBArrowSelSpacesCreate(s16 arg0, s16* arg1, s32 arg2) {
+static UnkEA790Struct* sMBArrowSelSpacesCreate(s16 playerNo, s16* spaces, s32 modelNo) {
     GW_PLAYER* player;
     UnkBoard2* arrow;
     UnkEA790Struct* sel;
 
-    player = MBPlayerGet(arg0);
+    player = MBPlayerGet(playerNo);
     sel = MBArrowSelCreate();
     sel->player = player;
-    for (; *arg1 >= 0; arg1++) {
-        arrow = MBArrowCreate(arg2);
-        MBArrowPlace(arrow, &player->player_obj->coords, &MBMasuGet(*arg1)->coords, 18.0f);
+    for (; *spaces >= 0; spaces++) {
+        arrow = MBArrowCreate(modelNo);
+        MBArrowPlace(arrow, &player->player_obj->coords, &MBMasuGet(*spaces)->coords, 18.0f);
         MBArrowSelAdd(sel, arrow, 0);
     }
     
     return sel;
 }
 
-UnkEA790Struct* MBArrowSelSpacesCreate(s16 arg0, s16* arg1) {
-    return sMBArrowSelSpacesCreate(arg0, arg1, 0);
+// A selector over the listed spaces, with the default arrow model.
+UnkEA790Struct* MBArrowSelSpacesCreate(s16 playerNo, s16* spaces) {
+    return sMBArrowSelSpacesCreate(playerNo, spaces, 0);
 }

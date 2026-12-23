@@ -43,7 +43,7 @@ extern DecisionTreeNonLeafNode mb1_ComLuckyLampTree[];
 extern s32 mb1ev_TeresaMotionTbl[];
 extern s32 mb1ev_TeresaResultMesLimit[];
 extern u8 mb1ev_TeresaComRankOdds[];
-void MBModelTurnCreate(Object *arg0, Vec *arg1, s32 arg2);
+void MBModelTurnCreate(Object* model, Vec* target, s32 frames);
 void Hu3DModelFaceReverse(s16);
 
 #define GET_STAR_MODEL() mb1_MillenniumStarModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]

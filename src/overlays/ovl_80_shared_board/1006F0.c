@@ -9,8 +9,8 @@
 // other small turn helpers.
 
 typedef struct UnkProcess {
-    /* 0x00 */ Vec vec1;
-    /* 0x0C */ Vec vec2;
+    /* 0x00 */ Vec from;
+    /* 0x0C */ Vec to;
     /* 0x18 */ Vec *outVec;
     /* 0x1C */ s32 interpolationTime;
 } UnkProcess;
@@ -30,22 +30,22 @@ void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx) {
 }
 
 // Unit vector pointing from the first point to the second.
-void MBVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2) {
-    HuVecSubtract(arg2, arg1, arg0);
-    MBVecNormalize(arg2);
+void MBVecDirGet(Vec *from, Vec *to, Vec *dir) {
+    HuVecSubtract(dir, to, from);
+    MBVecNormalize(dir);
 }
 
 // Make a player face a point.
-void MBPlayerDirPosSet(s16 playerIdx, Vec* arg1) {
+void MBPlayerDirPosSet(s16 playerIdx, Vec* pos) {
     Object* playerObj;
 
     playerObj = MBPlayerGet(playerIdx)->player_obj;
-    MBVecDirGet(&playerObj->coords, arg1, &playerObj->rot);
+    MBVecDirGet(&playerObj->coords, pos, &playerObj->rot);
 }
 
 // Make a model face a space.
-void MBModelDirMasuSet(Object* arg0, s16 arg1) {
-    MBVecDirGet(&arg0->coords, &MBMasuGet(arg1)->coords, &arg0->rot);
+void MBModelDirMasuSet(Object* model, s16 masuNo) {
+    MBVecDirGet(&model->coords, &MBMasuGet(masuNo)->coords, &model->rot);
 }
 
 void MBVecForwardSet(Vec* out) {
@@ -60,14 +60,14 @@ void MBPlayerForwardSet(s16 playerNo) {
 
 // Tilt and turn a model towards the camera.
 void MBModelCameraFace(Object* obj) {
-    Vec sp10;
-    Vec sp20;
+    Vec dir;
+    Vec flatDir;
 
-    HuVecSubtract(&sp10, &gCameraList->pos, &obj->coords);
-    HuVecCopyXYZ(&sp20, sp10.x, 0.0f, sp10.z);
-    obj->omObj1->rot.x = -MBVecAngleBetweenGet(&sp10, &sp20);
-    MBVecDirGet(&obj->coords, &gCameraList->pos, &sp10);
-    obj->omObj1->rot.y = MBVecAngleGet(&sp10);
+    HuVecSubtract(&dir, &gCameraList->pos, &obj->coords);
+    HuVecCopyXYZ(&flatDir, dir.x, 0.0f, dir.z);
+    obj->omObj1->rot.x = -MBVecAngleBetweenGet(&dir, &flatDir);
+    MBVecDirGet(&obj->coords, &gCameraList->pos, &dir);
+    obj->omObj1->rot.y = MBVecAngleGet(&dir);
     obj->omObj1->rot.z = 0;
 }
 
@@ -147,9 +147,9 @@ s16 MBTotalStarGet(void) {
 }
 
 // True with roughly the given percent chance.
-s16 MBRandCheck100(s8 arg0) {
+s16 MBRandCheck100(s8 percent) {
     u8 randByte = rand8();
-    s32 chance = arg0;
+    s32 chance = percent;
     return (randByte * 99 >> 8) < chance;
 }
 
@@ -160,200 +160,204 @@ s16 MBTurnRemain(void) {
 }
 
 // 1 if the stick is pushed at least this far.
-s32 MBPadStickTiltCheck(s16 arg0, f32 arg1) {
-    Vec sp10;
-    s32 var_v0;
+s32 MBPadStickTiltCheck(s16 padNo, f32 min) {
+    Vec stick;
+    s32 tilted;
 
-    sp10.x = D_800CBB6E_main[arg0];
-    sp10.y = 0.0f;
-    sp10.z = D_800D20A1_main[arg0];
+    stick.x = D_800CBB6E_main[padNo];
+    stick.y = 0.0f;
+    stick.z = D_800D20A1_main[padNo];
     
-    if (!(arg1 <= HuVecGetLength3F(&sp10))) {
-        var_v0 = 0;
+    if (!(min <= HuVecGetLength3F(&stick))) {
+        tilted = 0;
     } else {
-        var_v0 = 1;
+        tilted = 1;
     }
-    return var_v0;
+    return tilted;
 }
 
-void func_800ECF9C_shared_board(s16 arg0) {
-    MBWinComWaitSet(D_80101490_shared_board[arg0]);
+// Set the computer player's message wait from a small table.
+void func_800ECF9C_shared_board(s16 index) {
+    MBWinComWaitSet(D_80101490_shared_board[index]);
 }
 
 typedef struct UnkVecStruct {
-    Vec unk_00;
-    Vec coords; //?
-    Vec* unk_18;
-    s32 unk_1C;
-    s32 unk_20;
+    Vec from;
+    Vec to;
+    Vec* out;
+    s32 frames;
+    s32 spin;
 } UnkVecStruct; //sizeof 0x24
 
 typedef struct UnkVecStruct2 {
-    Vec unk_00;
-    Vec coords; //?
-    Vec* unk_18;
-    f32 unk_1C;
+    Vec from;
+    Vec to;
+    Vec* out;
+    f32 speed;
 } UnkVecStruct2; //sizeof 0x20
 
 // Rotate a direction from one heading to another over a number of frames, optionally
 // with two extra full turns.
 static void sMBVecTurnProc(void) {
-    UnkVecStruct* temp_s0 = HuPrcCurrentGet()->user_data;
-    s32 temp_s1 = temp_s0->unk_1C;
-    f32 var_f22 = MBVecAngleGet(&temp_s0->unk_00);
-    f32 var_f20 = MBVecAngleGet(&temp_s0->coords) - var_f22;
-    f32 temp_f2;
+    UnkVecStruct* work = HuPrcCurrentGet()->user_data;
+    s32 frames = work->frames;
+    f32 angle = MBVecAngleGet(&work->from);
+    f32 step = MBVecAngleGet(&work->to) - angle;
+    f32 framesF;
     
-    if (var_f20 < -180.0f) {
-        var_f20 += 360.0f;
+    if (step < -180.0f) {
+        step += 360.0f;
     }
-    if (var_f20 > 180.0f) {
-        var_f20 -= 360.0f;
+    if (step > 180.0f) {
+        step -= 360.0f;
     }
     
-    temp_f2 = (f32) temp_s1;
-    var_f20 = var_f20 / temp_f2;
+    framesF = (f32) frames;
+    step = step / framesF;
     
-    if (temp_s0->unk_20 != 0) {
-        if (var_f20 >= 0.0f) {
-            var_f20 += 720.0f / temp_f2;
+    if (work->spin != 0) {
+        if (step >= 0.0f) {
+            step += 720.0f / framesF;
         } else {
-            var_f20 -= 720.0f / temp_f2;
+            step -= 720.0f / framesF;
         }
     }
 
-    for (var_f22 = 0.0f; temp_s0->unk_1C != 0; ) {
-        HuVecCopy3F(temp_s0->unk_18, &temp_s0->unk_00);
-        var_f22 += var_f20;
-        MBVecRotateY(temp_s0->unk_18, var_f22);
-        temp_s0->unk_1C--;
+    for (angle = 0.0f; work->frames != 0; ) {
+        HuVecCopy3F(work->out, &work->from);
+        angle += step;
+        MBVecRotateY(work->out, angle);
+        work->frames--;
         HuPrcVSleep();        
     }
 
     omDelPrcObj(NULL);
 }
 
-Process* MBVecTurnCreate(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
-    Process* temp_v0 = omAddPrcObj(sMBVecTurnProc, 0x4002U, 0, 0x80);
-    UnkVecStruct* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct));
+// Start turning a direction from one heading to another over some frames.
+Process* MBVecTurnCreate(Vec* from, Vec* to, Vec* out, s32 frames) {
+    Process* proc = omAddPrcObj(sMBVecTurnProc, 0x4002U, 0, 0x80);
+    UnkVecStruct* work = HuMemMemoryAlloc(proc->heap, sizeof(UnkVecStruct));
 
-    temp_v0->user_data = temp_v0_2;
-    HuVecCopyXYZ(&temp_v0_2->unk_00, arg0->x, 0.0f, arg0->z);
-    HuVecCopyXYZ(&temp_v0_2->coords, arg1->x, 0.0f, arg1->z);
-    temp_v0_2->unk_18 = arg2;
-    temp_v0_2->unk_1C = arg3;
-    temp_v0_2->unk_20 = 0;
-    return temp_v0;
+    proc->user_data = work;
+    HuVecCopyXYZ(&work->from, from->x, 0.0f, from->z);
+    HuVecCopyXYZ(&work->to, to->x, 0.0f, to->z);
+    work->out = out;
+    work->frames = frames;
+    work->spin = 0;
+    return proc;
 }
 
 // Like the turn above, with the extra spins.
-Process* MBVecSpinCreate(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
-    Process* proc = MBVecTurnCreate(arg0, arg1, arg2, arg3);
-    ((UnkVecStruct*)(proc->user_data))->unk_20 = 1;
+Process* MBVecSpinCreate(Vec* from, Vec* to, Vec* out, s32 frames) {
+    Process* proc = MBVecTurnCreate(from, to, out, frames);
+    ((UnkVecStruct*)(proc->user_data))->spin = 1;
     return proc;
 }
 
 // Turn a player towards a space over a number of frames.
-void MBPlayerTurnMasu(s16 playerNo, s32 arg1, s16 masuAbsIndex) {
+void MBPlayerTurnMasu(s16 playerNo, s32 frames, s16 masuAbsIndex) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
-    Vec sp10;
+    Vec dir;
 
-    HuVecSubtract(&sp10, &MBMasuGet(masuAbsIndex)->coords, &player->player_obj->coords);
-    MBVecNormalize(&sp10);
-    MBVecTurnCreate(&player->player_obj->rot, &sp10, &player->player_obj->rot, arg1);
+    HuVecSubtract(&dir, &MBMasuGet(masuAbsIndex)->coords, &player->player_obj->coords);
+    MBVecNormalize(&dir);
+    MBVecTurnCreate(&player->player_obj->rot, &dir, &player->player_obj->rot, frames);
 }
 
 // Move a position in a straight line over a fixed number of frames.
 void MBPosMoveProc(omObjData *obj) {
-    UnkProcess *temp_s0 = HuPrcCurrentGet()->user_data;
-    s32 interpolationTime = temp_s0->interpolationTime;
+    UnkProcess *work = HuPrcCurrentGet()->user_data;
+    s32 interpolationTime = work->interpolationTime;
 
-    while (temp_s0->interpolationTime) {
-        HuVecSubtract(temp_s0->outVec, &temp_s0->vec2, &temp_s0->vec1);
-        HuVecMulScalar(temp_s0->outVec, 1.0f - ((1.0f / (f32)interpolationTime) * (f32)(temp_s0->interpolationTime - 1)), temp_s0->outVec);
-        HuVecAdd(temp_s0->outVec, temp_s0->outVec, &temp_s0->vec1);
-        temp_s0->interpolationTime--;
+    while (work->interpolationTime) {
+        HuVecSubtract(work->outVec, &work->to, &work->from);
+        HuVecMulScalar(work->outVec, 1.0f - ((1.0f / (f32)interpolationTime) * (f32)(work->interpolationTime - 1)), work->outVec);
+        HuVecAdd(work->outVec, work->outVec, &work->from);
+        work->interpolationTime--;
         HuPrcVSleep();
     }
 
     omDelPrcObj(NULL);
 }
 
-Process *MBPlayerPosMoveCreate(Vec *arg0, Vec *arg1, Vec *outVec, s32 interpolationTime) {
+// Start a straight move from one point to another over a number of frames.
+Process *MBPlayerPosMoveCreate(Vec *from, Vec *to, Vec *outVec, s32 interpolationTime) {
     Process *interpolationProcess = omAddPrcObj(MBPosMoveProc, 0x4002, 0, 0x50);
-    UnkProcess *temp_v0_2 = HuMemMemoryAlloc(interpolationProcess->heap, sizeof(UnkProcess));
+    UnkProcess *work = HuMemMemoryAlloc(interpolationProcess->heap, sizeof(UnkProcess));
 
-    interpolationProcess->user_data = temp_v0_2;
-    temp_v0_2->vec1 = *arg0;
-    temp_v0_2->vec2 = *arg1;
-    temp_v0_2->outVec = outVec;
-    temp_v0_2->interpolationTime = interpolationTime;
+    interpolationProcess->user_data = work;
+    work->from = *from;
+    work->to = *to;
+    work->outVec = outVec;
+    work->interpolationTime = interpolationTime;
     return interpolationProcess;
 }
 
 // given a playerNo and interpolation time, walks a player to the next space
 void MBPlayerPosMoveSet(s16 playerNo, s32 interpolationFrameTotal) {
-    Vec sp10;
-    Vec sp20;
-    Process *temp_s0;
+    Vec from;
+    Vec to;
+    Process *proc;
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
-    MBMasuPosGet(playerNo, MBMasuLinkMasuIdGet(player->clink, player->cidx), &sp10);
-    MBMasuPosGet(playerNo, MBMasuLinkMasuIdGet(player->nlink, player->nidx), &sp20);
-    MBVecDirGet(&sp10, &sp20, &player->player_obj->rot);
-    temp_s0 = MBPlayerPosMoveCreate(&sp10, &sp20, &player->player_obj->coords, interpolationFrameTotal);
-    HuPrcChildLink(HuPrcCurrentGet(), temp_s0);
+    MBMasuPosGet(playerNo, MBMasuLinkMasuIdGet(player->clink, player->cidx), &from);
+    MBMasuPosGet(playerNo, MBMasuLinkMasuIdGet(player->nlink, player->nidx), &to);
+    MBVecDirGet(&from, &to, &player->player_obj->rot);
+    proc = MBPlayerPosMoveCreate(&from, &to, &player->player_obj->coords, interpolationFrameTotal);
+    HuPrcChildLink(HuPrcCurrentGet(), proc);
     HuPrcChildWait();
 }
 
 // Move a position towards a target at a fixed speed, ending exactly on it.
 static void sMBPosStepProc(void) {
-    UnkVecStruct2* temp_s0 = HuPrcCurrentGet()->user_data;
-    f32 temp_f20 = temp_s0->unk_1C;
-    Vec* temp_s1 = &temp_s0->coords;
+    UnkVecStruct2* work = HuPrcCurrentGet()->user_data;
+    f32 speed = work->speed;
+    Vec* target = &work->to;
     
-    while (!(HuVecDistance(&temp_s0->unk_00, temp_s1) < temp_f20)) {
-        HuVecSubtract(temp_s0->unk_18, temp_s1, &temp_s0->unk_00);
-        MBVecNormalize(temp_s0->unk_18);
-        HuVecMulScalar(temp_s0->unk_18, temp_f20, temp_s0->unk_18);
-        HuVecAdd(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
-        HuVecCopy3F(&temp_s0->unk_00, temp_s0->unk_18);
+    while (!(HuVecDistance(&work->from, target) < speed)) {
+        HuVecSubtract(work->out, target, &work->from);
+        MBVecNormalize(work->out);
+        HuVecMulScalar(work->out, speed, work->out);
+        HuVecAdd(work->out, work->out, &work->from);
+        HuVecCopy3F(&work->from, work->out);
         HuPrcVSleep();
     }
 
-    HuVecCopy3F(temp_s0->unk_18, &temp_s0->coords);
+    HuVecCopy3F(work->out, &work->to);
     omDelPrcObj(NULL);
 }
 
-Process* MBPosStepCreate(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
-    Process* temp_v0 = omAddPrcObj(sMBPosStepProc, 0x4002, 0, 0x50);
-    UnkVecStruct2* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct2));
+// Start a move towards a target at a fixed speed.
+Process* MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed) {
+    Process* proc = omAddPrcObj(sMBPosStepProc, 0x4002, 0, 0x50);
+    UnkVecStruct2* work = HuMemMemoryAlloc(proc->heap, sizeof(UnkVecStruct2));
 
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->unk_00 = *arg0;
-    temp_v0_2->coords = *arg1;
-    temp_v0_2->unk_18 = arg2;
-    temp_v0_2->unk_1C = arg3;
-    return temp_v0;
+    proc->user_data = work;
+    work->from = *from;
+    work->to = *to;
+    work->out = out;
+    work->speed = speed;
+    return proc;
 }
 
 
 static void sMBPosStepEndProc(void) {
-    UnkVecStruct2* temp_s0 = HuPrcCurrentGet()->user_data;
-    f32 temp_f20 = temp_s0->unk_1C;
-    s32 var_s1 = 0;
+    UnkVecStruct2* work = HuPrcCurrentGet()->user_data;
+    f32 speed = work->speed;
+    s32 done = 0;
 
     while (1) {
-        if (HuVecDistance(&temp_s0->unk_00, &temp_s0->coords) < temp_f20) {
-            var_s1 = 1;
+        if (HuVecDistance(&work->from, &work->to) < speed) {
+            done = 1;
         }
-        HuVecSubtract(temp_s0->unk_18, &temp_s0->coords, &temp_s0->unk_00);
-        MBVecNormalize(temp_s0->unk_18);
-        HuVecMulScalar(temp_s0->unk_18, temp_f20, temp_s0->unk_18);
-        HuVecAdd(temp_s0->unk_18, temp_s0->unk_18, &temp_s0->unk_00);
-        HuVecCopy3F(&temp_s0->unk_00, temp_s0->unk_18);
+        HuVecSubtract(work->out, &work->to, &work->from);
+        MBVecNormalize(work->out);
+        HuVecMulScalar(work->out, speed, work->out);
+        HuVecAdd(work->out, work->out, &work->from);
+        HuVecCopy3F(&work->from, work->out);
             
-        if (var_s1 != 0) {
+        if (done != 0) {
             break;
         }
         HuPrcVSleep();
@@ -364,31 +368,31 @@ static void sMBPosStepEndProc(void) {
 }
 
 // Like MBPosStepCreate, but the last move is a full step instead of stopping on the target.
-Process* MBPosStepEndCreate(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
-    Process* temp_v0 = omAddPrcObj(sMBPosStepEndProc, 0x4002, 0, 0x50);
-    UnkVecStruct2* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct2));
+Process* MBPosStepEndCreate(Vec* from, Vec* to, Vec* out, f32 speed) {
+    Process* proc = omAddPrcObj(sMBPosStepEndProc, 0x4002, 0, 0x50);
+    UnkVecStruct2* work = HuMemMemoryAlloc(proc->heap, sizeof(UnkVecStruct2));
 
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->unk_00 = *arg0;
-    temp_v0_2->coords = *arg1;
-    temp_v0_2->unk_18 = arg2;
-    temp_v0_2->unk_1C = arg3;
-    return temp_v0;
+    proc->user_data = work;
+    work->from = *from;
+    work->to = *to;
+    work->out = out;
+    work->speed = speed;
+    return proc;
 }
 
 // Walk a player to the next space at a fixed speed and wait.
-void MBPlayerPosStepSet(s16 arg0, f32 arg1) {
-    Vec sp10;
-    Vec sp20;
-    GW_PLAYER* temp_v0;
-    Process* temp_s0;
+void MBPlayerPosStepSet(s16 playerNo, f32 speed) {
+    Vec from;
+    Vec to;
+    GW_PLAYER* player;
+    Process* proc;
 
-    temp_v0 = MBPlayerGet(arg0);
-    MBMasuPosGet(arg0, MBMasuLinkMasuIdGet(temp_v0->clink, temp_v0->cidx), &sp10);
-    MBMasuPosGet(arg0, MBMasuLinkMasuIdGet(temp_v0->nlink, temp_v0->nidx), &sp20);
-    MBVecDirGet(&sp10, &sp20, &temp_v0->player_obj->rot);
-    temp_s0 = MBPosStepCreate(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
-    HuPrcChildLink(HuPrcCurrentGet(), temp_s0);
+    player = MBPlayerGet(playerNo);
+    MBMasuPosGet(playerNo, MBMasuLinkMasuIdGet(player->clink, player->cidx), &from);
+    MBMasuPosGet(playerNo, MBMasuLinkMasuIdGet(player->nlink, player->nidx), &to);
+    MBVecDirGet(&from, &to, &player->player_obj->rot);
+    proc = MBPosStepCreate(&from, &to, &player->player_obj->coords, speed);
+    HuPrcChildLink(HuPrcCurrentGet(), proc);
     HuPrcChildWait();
 }
 
@@ -410,25 +414,25 @@ void MBMoveMasuSet(s16 playerNo, s16 link, s16 idx) {
 }
 
 
-void MBMoveNextMasuSet(s16 playerNo, s16 arg1, s16 arg2) {
+void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
 
-    if (arg1 > -1) {
-        player->nlink = arg1;
+    if (link > -1) {
+        player->nlink = link;
     }
-    if (arg2> -1) {
-        player->nidx = arg2;
+    if (idx> -1) {
+        player->nidx = idx;
     }
 }
 
-void MBMoveBackMasuSet(s16 playerNo, s16 arg1, s16 arg2) {
+void MBMoveBackMasuSet(s16 playerNo, s16 link, s16 idx) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
 
-    if (arg1 > -1) {
-        player->blink = arg1;
+    if (link > -1) {
+        player->blink = link;
     }
-    if (arg2 > -1) {
-        player->bidx = arg2;
+    if (idx > -1) {
+        player->bidx = idx;
     }
 }
 
@@ -452,39 +456,40 @@ s32 func_800EDA58_shared_board(void) {
 
 typedef struct UnkUserData {
     Object* obj;
-    f32 unk_04;
-    f32 unk_08;
-    f32 velocity;
+    f32 speed;
+    f32 range;
+    f32 baseY;
 } UnkUserData;
 
 // Bob a model up and down.
 static void sMBModelFloatProc(void) {
-    UnkUserData* temp_v0 = HuPrcCurrentGet()->user_data;
-    Object* temp_s0 = temp_v0->obj;
-    f32 temp_f28 = temp_v0->unk_04;
-    f32 temp_f26 = temp_v0->unk_08;
-    f32 temp_f24 = temp_v0->velocity;
-    f32 var_f20 = 0.0f;
+    UnkUserData* work = HuPrcCurrentGet()->user_data;
+    Object* model = work->obj;
+    f32 speed = work->speed;
+    f32 range = work->range;
+    f32 baseY = work->baseY;
+    f32 angle = 0.0f;
 
     while (1) {
-        f32 temp_f0 = temp_f24 - (sindf(var_f20) * temp_f26);
-        var_f20 += temp_f28;
-        temp_s0->velocity.x = temp_f0;
-        if (var_f20 >= 360.0f) {
-            var_f20 -= 360.0f;
+        f32 y = baseY - (sindf(angle) * range);
+        angle += speed;
+        model->velocity.x = y;
+        if (angle >= 360.0f) {
+            angle -= 360.0f;
         }
         HuPrcVSleep();        
     }
 }
 
+// Start bobbing a model: speed is in degrees per frame, range the height.
 Process* MBModelFloatCreate(Object* model, f32 speed, f32 range) {
-    Process* temp_v0 = omAddPrcObj(sMBModelFloatProc, 0xA, 0, 0x40);
-    UnkUserData* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkUserData));
+    Process* proc = omAddPrcObj(sMBModelFloatProc, 0xA, 0, 0x40);
+    UnkUserData* work = HuMemMemoryAlloc(proc->heap, sizeof(UnkUserData));
 
-    temp_v0->user_data = temp_v0_2;
-    temp_v0_2->obj = model;
-    temp_v0_2->unk_04 = speed;
-    temp_v0_2->unk_08 = range;
-    temp_v0_2->velocity = model->velocity.x;
-    return temp_v0;
+    proc->user_data = work;
+    work->obj = model;
+    work->speed = speed;
+    work->range = range;
+    work->baseY = model->velocity.x;
+    return proc;
 }

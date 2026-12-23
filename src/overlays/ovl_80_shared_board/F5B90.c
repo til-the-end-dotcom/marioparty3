@@ -37,91 +37,91 @@ s32 mbHelpWinMesTbl[] = {
 };
 
 // Open the window, sized to fit its message.
-static void sMBHelpWinOpen(Unk3 *arg0) {
-    s16 sp18[2];
+static void sMBHelpWinOpen(Unk3 *work) {
+    s16 size[2];
 
-    if (arg0->unk_0C != NULL) {
-        HuWinInsertMesSizeSet((u32)arg0->unk_0C, 0);
+    if (work->unk_0C != NULL) {
+        HuWinInsertMesSizeSet((u32)work->unk_0C, 0);
     }
 
-    HuWinMesMaxSizeGet(1, sp18, mbHelpWinMesTbl[arg0->unk_00]);
-    arg0->winID = HuWinCreate(
-        0xA0 - sp18[0] / 2,
-        arg0->unk_02,
-        sp18[0],
-        sp18[1],
+    HuWinMesMaxSizeGet(1, size, mbHelpWinMesTbl[work->unk_00]);
+    work->winID = HuWinCreate(
+        0xA0 - size[0] / 2,
+        work->unk_02,
+        size[0],
+        size[1],
         0,
         0);
 
-    if (arg0->unk_0C != NULL) {
-        HuWinInsertMesSet(arg0->winID, (u32)arg0->unk_0C, 0);
+    if (work->unk_0C != NULL) {
+        HuWinInsertMesSet(work->winID, (u32)work->unk_0C, 0);
     }
-    HuWinPriSet(arg0->winID, 5);
-    HuWinBGTPLvlSet(arg0->winID, 0);
-    HuWinMesSpeedSet(arg0->winID, 0);
-    HuWinAttrChange(arg0->winID, 0, 0x20000);
-    HuWinMesSet(arg0->winID, mbHelpWinMesTbl[arg0->unk_00], -1, -1);
+    HuWinPriSet(work->winID, 5);
+    HuWinBGTPLvlSet(work->winID, 0);
+    HuWinMesSpeedSet(work->winID, 0);
+    HuWinAttrChange(work->winID, 0, 0x20000);
+    HuWinMesSet(work->winID, mbHelpWinMesTbl[work->unk_00], -1, -1);
 }
 
-static void sMBHelpWinClose(Unk3 *arg0) {
-    HuWinKill(arg0->winID);
-    arg0->winID = -1;
+static void sMBHelpWinClose(Unk3 *work) {
+    HuWinKill(work->winID);
+    work->winID = -1;
 }
 
 // Object update: keep the window open, but close it while D_800D6A90 is set
 // for windows that ask to be hidden then.
-static void sMBHelpWinMain(omObjData *arg0) {
-    Unk3 *temp_a0;
+static void sMBHelpWinMain(omObjData *obj) {
+    Unk3 *work;
 
-    temp_a0 = (Unk3 *)arg0->data;
-    if ((temp_a0->unk_01 == 1) && (D_800D6A90_main != 0)) {
-        if (temp_a0->winID >= 0) {
-            sMBHelpWinClose(temp_a0);
+    work = (Unk3 *)obj->data;
+    if ((work->unk_01 == 1) && (D_800D6A90_main != 0)) {
+        if (work->winID >= 0) {
+            sMBHelpWinClose(work);
         }
-    } else if (temp_a0->winID < 0) {
-        sMBHelpWinOpen(temp_a0);
+    } else if (work->winID < 0) {
+        sMBHelpWinOpen(work);
     }
 }
 
 // Make a help window. Type picks the message, y its height on screen.
 // Type 6 also shows the number in D_800D41C2.
 Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable) {
-    Unk3 *temp_v0;
-    char *temp_v0_3;
-    omObjData *temp_v0_2;
+    Unk3 *work;
+    char *text;
+    omObjData *obj;
 
-    temp_v0 = HuMemMemoryAllocTemp(sizeof(Unk3));
-    if (temp_v0 != NULL) {
-        temp_v0->unk_00 = type;
-        temp_v0->unk_02 = y;
-        temp_v0->unk_01 = hideable;
-        temp_v0_2 = omAddObj(0x100, 0, 0, -1, sMBHelpWinMain);
-        temp_v0->unk_04 = temp_v0_2;
-        temp_v0_2->data = temp_v0;
-        omSetStatBit(temp_v0->unk_04, 0x80);
-        temp_v0->winID = -1;
+    work = HuMemMemoryAllocTemp(sizeof(Unk3));
+    if (work != NULL) {
+        work->unk_00 = type;
+        work->unk_02 = y;
+        work->unk_01 = hideable;
+        obj = omAddObj(0x100, 0, 0, -1, sMBHelpWinMain);
+        work->unk_04 = obj;
+        obj->data = work;
+        omSetStatBit(work->unk_04, 0x80);
+        work->winID = -1;
         if (type != 6) {
-            temp_v0->unk_0C = NULL;
+            work->unk_0C = NULL;
         } else {
-            temp_v0_3 = HuMemMemoryAllocTemp(8);
-            temp_v0->unk_0C = temp_v0_3;
-            sprintf(temp_v0_3, "\x03%2d\x08", D_800D41C2_main);
-            return temp_v0;
+            text = HuMemMemoryAllocTemp(8);
+            work->unk_0C = text;
+            sprintf(text, "\x03%2d\x08", D_800D41C2_main);
+            return work;
         }
     }
-    return temp_v0;
+    return work;
 }
 
-void MBHelpWinKill(Unk3 *arg0) {
-    if (arg0 != NULL) {
-        arg0->unk_04->data = NULL;
-        omDelObj(arg0->unk_04);
-        if (arg0->winID >= 0) {
-            HuWinKill(arg0->winID);
-            if (arg0->unk_0C != NULL) {
-                HuMemMemoryFreeTemp(arg0->unk_0C);
+void MBHelpWinKill(Unk3 *work) {
+    if (work != NULL) {
+        work->unk_04->data = NULL;
+        omDelObj(work->unk_04);
+        if (work->winID >= 0) {
+            HuWinKill(work->winID);
+            if (work->unk_0C != NULL) {
+                HuMemMemoryFreeTemp(work->unk_0C);
             }
         }
-        HuMemMemoryFreeTemp(arg0);
+        HuMemMemoryFreeTemp(work);
     }
 }

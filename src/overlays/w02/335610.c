@@ -56,49 +56,49 @@ s16 MBComTreeExec(void *);
 
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx);
 
-void MBMoveNextMasuSet(s16 playerNo, s16 arg1, s16 arg2);
+void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx);
 
 extern u32 *D_80101734_shared_board[];
 void MBDlgWinClose(void);
-void MBDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void MBDlgWinInsertCreate(s16 portrait, s32 mesNo, s32 str0, s32 str1, s32 str2, s32 str3, s32 str4);
 void MBDlgWinKill(void);
 s32 MBItemFindEmpty(s32 arg0);
 void MBItemRemoveEmpty(s32 arg0);
 s32 MBItemSelNoGet(void);
-Object *MBModelCreate(u8 arg0, u32 *arg1);
-void MBModelKill(Object *arg0);
-void MBPlayerMotionLoad(s32 arg0, s32 arg1, s32 arg2);
+Object *MBModelCreate(u8 modelNo, u32* motionList);
+void MBModelKill(Object* object);
+void MBPlayerMotionLoad(s32 playerNo, s32 motionNo, s32 fileNum);
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength);
 s32 MBRand(f32 arg0);
 void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3);
 void MBStatusItemPriSet(s32 playerNo, s32 arg1, u16 arg2);
 void MBStatusItemSprKill(s32 playerIndex);
 void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2);
-void MBWinInsertOpen(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
+void MBWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 str4);
 void func_800E2260_shared_board(s32 arg0, char *arg1);
-void MBWinWaitForPlayer(s32 arg0);
+void MBWinWaitForPlayer(s32 playerNo);
 s32 func_800EF0D8_shared_board(s32 arg0);
 
 void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType);
 
 s32 MBCameraStopCheck(void);
-Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
+Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
 
-void MBHelpWinKill(Unk3 *arg0);
-
-SpaceData *MBMasuGet(s16 arg0);
-s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
-Process *MBModelFloatCreate(Object *arg0, f32 arg1, f32 arg2);
+void MBHelpWinKill(Unk3 *work);
 
 SpaceData *MBMasuGet(s16 arg0);
-void MBModelDispOff(Object *arg0);
+s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
+Process *MBModelFloatCreate(Object* model, f32 speed, f32 range);
+
+SpaceData *MBMasuGet(s16 arg0);
+void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
-s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
+s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
 
 SpaceData *MBMasuGet(s16 arg0);
-void MBModelDispOff(Object *arg0);
+void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
-void MBModelTempAllocFree(Object *arg0);
+void MBModelTempAllocFree(Object* object);
 
 s32 MBMasuEventCall(s16 arg0, s16 arg1);
 s16 func_800FF834_shared_board(void);
@@ -110,11 +110,11 @@ s32 MBWinComWaitGet(void);
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
 
-void MBComTargetPlayerSet(s32 arg0);
+void MBComTargetPlayerSet(s32 playerNo);
 
-void MBComTargetPlayerSet(s32 arg0);
+void MBComTargetPlayerSet(s32 playerNo);
 
-s16 MBRandCheck100(s8 arg0);
+s16 MBRandCheck100(s8 percent);
 
 extern GW_PLAYER GwPlayer[5]; // 5 players due to remnants of mp2's bowser bomb
 extern GW_SYSTEM GwSystem;
@@ -172,7 +172,7 @@ void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime)
 extern u16 D_800C9520_main[];
 extern s32 D_80101040_shared_board[];
 
-u16 MBMotionStartCheck(Object *arg0);
+u16 MBMotionStartCheck(Object* object);
 extern D_800CCF58_main_Struct *D_800CCF58_main;
 extern u8 D_80100F94_shared_board[];
 
@@ -188,7 +188,7 @@ typedef s16 SpaceTriple[3];
 void Hu3DModelFaceReverse(s16 arg0);
 void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
 
-f32 MBVecAngleGet(Vec *arg0);
+f32 MBVecAngleGet(Vec *vec);
 
 
 extern s16 D_800CDBC8_main;
@@ -199,7 +199,7 @@ void MBModelDispOn(Object *);
 
 void HuParticleSetup(s16, s32, s32, void *);
 
-Process *MBPlayerPosMoveCreate(Vec *arg0, Vec *arg1, Vec *outVec, s32 interpolationTime);
+Process *MBPlayerPosMoveCreate(Vec *from, Vec *to, Vec *outVec, s32 interpolationTime);
 Process *MBPosStepCreate(Vec *, Vec *, Vec *, f32);
 void MBMasuLinkFind(s16 arg0, s8 *chainOut, s8 *linkOut);
 void MBCameraPosWarp(Vec *arg0, s32 arg1);

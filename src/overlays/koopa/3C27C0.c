@@ -860,8 +860,8 @@ s32 koopaEvent_CoinTakeAll(void) {
     return 0;
 }
 
-UnkBoard8 *MBSprSetCreate(s16 arg0, s16 arg1);
-void MBSprSetKill(UnkBoard8 *arg0);
+UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type);
+void MBSprSetKill(UnkBoard8* set);
 s32 MBItemFindEmpty(s32 arg0);
 void koopaEvent_StatusShowNoWait(void);
 
@@ -1190,9 +1190,9 @@ s32 koopaEvent_CoinShare(void) {
     return 0;
 }
 
-void MBVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
-Process *MBPlayerPosMoveCreate(Vec *arg0, Vec *arg1, Vec *outVec, s32 interpolationTime);
-Process *MBVecTurnCreate(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3);
+void MBVecDirGet(Vec *from, Vec *to, Vec *dir);
+Process *MBPlayerPosMoveCreate(Vec *from, Vec *to, Vec *outVec, s32 interpolationTime);
+Process *MBVecTurnCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 
 // Outcome: Bowser leaves without doing anything.
 s32 koopaEvent_Leave(void) {

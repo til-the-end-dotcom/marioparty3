@@ -38,37 +38,37 @@ void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength) {
 
 // Repeat the pattern with a pause in between.
 static void sMBPlayerVibrateProc(void) {
-    UnkVibrateProcess* temp_s0;
+    UnkVibrateProcess* work;
 
-    temp_s0 = HuPrcCurrentGet()->user_data;
+    work = HuPrcCurrentGet()->user_data;
     while (1) {
-        MBPlayerVibrate(temp_s0->playerNo, temp_s0->vibrateStrength);
-        HuPrcSleep(temp_s0->sleepTime);        
+        MBPlayerVibrate(work->playerNo, work->vibrateStrength);
+        HuPrcSleep(work->sleepTime);        
     }
 }
 
+// Start a repeating rumble. sleepTime is the pause after each pattern.
 UnkVibrateProcess* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime) {
-    Process* temp_v0_2;
-    s16 temp_s1;
-    UnkVibrateProcess* temp_v0;
-    s8 temp;
+    Process* proc;
+    s16 period;
+    UnkVibrateProcess* work;
 
-    temp_s1 = D_80101E80_shared_board[vibrateStrength] + sleepTime;
-    temp_v0 = HuMemMemoryAllocTemp(sizeof(UnkVibrateProcess));
-    if (temp_v0 != NULL) {
-        temp_v0->playerNo = playerNo;
-        temp_v0->vibrateStrength = vibrateStrength;
-        temp_v0->sleepTime = (temp_s1 - 1);
-        temp_v0_2 = omAddPrcObj(sMBPlayerVibrateProc, 0x1005, 0, 0);
-        temp_v0->proc = temp_v0_2;
-        temp_v0_2->user_data = temp_v0;
+    period = D_80101E80_shared_board[vibrateStrength] + sleepTime;
+    work = HuMemMemoryAllocTemp(sizeof(UnkVibrateProcess));
+    if (work != NULL) {
+        work->playerNo = playerNo;
+        work->vibrateStrength = vibrateStrength;
+        work->sleepTime = (period - 1);
+        proc = omAddPrcObj(sMBPlayerVibrateProc, 0x1005, 0, 0);
+        work->proc = proc;
+        proc->user_data = work;
     }
-    return temp_v0;
+    return work;
 }
 
-void MBPlayerVibrateObjKill(UnkVibrateProcess* arg0) {
-    if (arg0 != NULL) {
-        omDelPrcObj(arg0->proc);
-        HuMemMemoryFreeTemp(arg0);
+void MBPlayerVibrateObjKill(UnkVibrateProcess* work) {
+    if (work != NULL) {
+        omDelPrcObj(work->proc);
+        HuMemMemoryFreeTemp(work);
     }
 }

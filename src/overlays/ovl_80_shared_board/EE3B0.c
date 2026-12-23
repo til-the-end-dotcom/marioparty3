@@ -12,18 +12,16 @@ typedef struct UnkData {
 } UnkData;
 
 // Print text with a one-pixel drop shadow (debug font).
-static void sMBDebugPrint(u16 arg0, u16 arg1, char *arg2, u8 arg3, u8 arg4) {
-    fontcolor = arg4;
-    print8((arg0 + 1), (arg1 + 1), arg2);
-    fontcolor = arg3;
-    print8(arg0, arg1, arg2);
+static void sMBDebugPrint(u16 x, u16 y, char *str, u8 color, u8 shadowColor) {
+    fontcolor = shadowColor;
+    print8((x + 1), (y + 1), str);
+    fontcolor = color;
+    print8(x, y, str);
 }
 
 // Follow the buttons as they are pressed. A wrong press starts the combination over;
 // once every entry of the 0-terminated list has been pressed, progress is set to -1.
 static void sMBDebugComboProc(void) {
-    s16 temp_v0;
-    s16 temp_v0_2;
     UnkData *work;
 
     work = HuPrcCurrentGet()->user_data;
@@ -58,13 +56,13 @@ void MBDebugComboCreate(u16 *buttons) {
     work->unk_00 = process;
 }
 
-void MBDebugComboKill(Process* arg0) {
-    omDelPrcObj(arg0->next);
+void MBDebugComboKill(Process* process) {
+    omDelPrcObj(process->next);
 }
 
 // 1 if the whole combination has been entered.
-s32 MBDebugComboDoneCheck(UnkData* arg0) {
-    if (~arg0->unk_08) {
+s32 MBDebugComboDoneCheck(UnkData* work) {
+    if (~work->unk_08) {
         return 0;
     } else {
         return 1;

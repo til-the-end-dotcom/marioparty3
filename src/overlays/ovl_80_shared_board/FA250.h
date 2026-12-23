@@ -20,7 +20,7 @@ void MBCameraZoomSet(f32 zoom);
 Process* MBCameraZoomMotStart(f32 arg0);
 Process* MBCameraZoomEaseStart(f32 arg0);
 void MBCameraProcKill(void);
-void MBCameraNearFarSet(f32 arg0, f32 arg1);
+void MBCameraNearFarSet(f32 nearZ, f32 farZ);
 void MBCameraScrollDivSet(f32 arg0);
 f32 MBCameraScrollDivGet(void);
 u16 MBCameraPos3DSet(Vec *arg0);

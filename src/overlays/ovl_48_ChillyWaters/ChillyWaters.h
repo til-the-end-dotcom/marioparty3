@@ -59,7 +59,7 @@ typedef struct BranchLink {
     /* 0x04 */ s16 rev;
 } BranchLink; /* size 6 */
 
-s16 MBComTreeExec(DecisionTreeNonLeafNode *arg0);
+s16 MBComTreeExec(DecisionTreeNonLeafNode *tree);
 void MB1_BranchHelpEnd(void);
 void MB1Ev_BranchMain(s16 (*masu)[3], BranchLink (*links)[2], DecisionTreeNonLeafNode **trees);
 

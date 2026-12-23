@@ -52,10 +52,10 @@ extern const char D_801022CC_shared_board[];
 
 // Defined after the INCLUDE_RODATA lines so gcc switches back to .rodata for the "atama_3" literal.
 // Keep the suit model on top of the player wearing it.
-static void MBKSuitMain(omObjData *arg0) {
+static void MBKSuitMain(omObjData *obj) {
     GW_PLAYER *player;
 
-    player = MBPlayerGet(arg0->work[0]);
+    player = MBPlayerGet(obj->work[0]);
     HuVecCopy3F(&D_801011FC_shared_board->coords, &player->player_obj->coords);
     HuVecCopy3F(&D_801011FC_shared_board->rot, &player->player_obj->rot);
     HuVecCopy3F(&D_801011FC_shared_board->scale, &player->player_obj->scale);
@@ -69,26 +69,26 @@ void Hu3DModelObjReplace(s16, char *, s16, const char *);
 
 // Make the suit for the current player. For player index 4 and up it makes model 8 instead.
 Object *MBKSuitCreate(void) {
-    GW_PLAYER *temp_s1;
-    Object *temp_v0_2;
-    omObjData *temp_v0;
-    u32 temp_s0;
+    GW_PLAYER *player;
+    Object *model;
+    omObjData *obj;
+    u32 playerNo;
 
-    temp_s0 = GwSystem.current_player_index;
-    temp_s1 = MBPlayerGet(CUR_PLAYER);
+    playerNo = GwSystem.current_player_index;
+    player = MBPlayerGet(CUR_PLAYER);
     MBKSuitKill();
-    if (temp_s0 < 4) {
+    if (playerNo < 4) {
         D_801011FC_shared_board = MBModelCreate(0x23, &D_801011A0_shared_board);
-        temp_v0 = omAddObj(0x3FFF, 0U, 0U, -1, MBKSuitMain);
-        D_80101200_shared_board = temp_v0;
-        temp_v0->work[0] = temp_s0 & 0xFF;
-        Hu3DModelObjReplace(temp_s1->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[temp_s0].chr], D_801011FC_shared_board->omObj1->model[0], "atama_3");
-        HuVecCopy3F(&D_801011FC_shared_board->coords, &temp_s1->player_obj->coords);
+        obj = omAddObj(0x3FFF, 0U, 0U, -1, MBKSuitMain);
+        D_80101200_shared_board = obj;
+        obj->work[0] = playerNo & 0xFF;
+        Hu3DModelObjReplace(player->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[playerNo].chr], D_801011FC_shared_board->omObj1->model[0], "atama_3");
+        HuVecCopy3F(&D_801011FC_shared_board->coords, &player->player_obj->coords);
     } else {
-        temp_v0_2 = MBModelCreate(8, &D_801011E0_shared_board);
-        D_801011FC_shared_board = temp_v0_2;
-        GwPlayer[4].player_obj = temp_v0_2;
-        MBModelDispOff(temp_v0_2);
+        model = MBModelCreate(8, &D_801011E0_shared_board);
+        D_801011FC_shared_board = model;
+        GwPlayer[4].player_obj = model;
+        MBModelDispOff(model);
     }
     return D_801011FC_shared_board;
 }
@@ -104,6 +104,7 @@ void MBKSuitKill(void) {
     }
 }
 
+// Forget the model and object; MBKSuitClose removes them.
 void MBKSuitInit(void) {
     D_801011FC_shared_board = NULL;
     D_80101200_shared_board = NULL;
@@ -113,12 +114,12 @@ void MBKSuitClose(void) {
     MBKSuitKill();
 }
 
-void MBKSuitMotionSet(s16 arg0, s32 arg1) {
-    MBMotionSet(D_801011FC_shared_board, arg0, arg1);
+void MBKSuitMotionSet(s16 motionNo, s32 attr) {
+    MBMotionSet(D_801011FC_shared_board, motionNo, attr);
 }
 
-void MBKSuitMotionShiftSet(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
-    MBMotionShiftSet(D_801011FC_shared_board, arg0, arg1, arg2, arg3);
+void MBKSuitMotionShiftSet(s16 motionNo, s16 start, s16 blendTime, s32 attr) {
+    MBMotionShiftSet(D_801011FC_shared_board, motionNo, start, blendTime, attr);
 }
 
 // Move that model to D_80105710's position and give the fifth player the path
@@ -130,8 +131,8 @@ void MBKSuitMasuPut(void) {
     GwPlayer[4].nidx = GwPlayer[4].nidx + 1;
 }
 
-void MBKSuitMasuSet(s16 arg0) {
-    D_80102DA0_shared_board = arg0;
+void MBKSuitMasuSet(s16 masuNo) {
+    D_80102DA0_shared_board = masuNo;
 }
 
 // Note: despite the name this calls MBModelDispOff (hides the suit).
@@ -148,8 +149,8 @@ void MBKSuitDispOff(void) {
     }
 }
 
-// Load the suit's version of motion arg1 into motion slot arg0.
-void MBKSuitMotionLoad(s32 arg0, s32 arg1) {
+// Load the suit's version of motion file fileNum into motion slot motionNo.
+void MBKSuitMotionLoad(s32 motionNo, s32 fileNum) {
     omObjData *objData;
     s16 motion;
     s32 dataNum;
@@ -159,17 +160,17 @@ void MBKSuitMotionLoad(s32 arg0, s32 arg1) {
     objData = obj->omObj1;
 
     for (i = 0; i < ARRAY_COUNT(D_80101204_shared_board); i += 2) {
-        if (D_80101204_shared_board[i] == arg1) {
+        if (D_80101204_shared_board[i] == fileNum) {
             break;
         }
     }
 
     dataNum = D_80101204_shared_board[i + 1] | 0x000A0000;
-    motion = objData->motion[arg0];
+    motion = objData->motion[motionNo];
 
-    if ((motion != -1) && (obj->unk46 != arg0)) {
+    if ((motion != -1) && (obj->unk46 != motionNo)) {
         MBMotionKill(motion);
     }
 
-    objData->motion[arg0] = MBMotionFileCreate(dataNum);
+    objData->motion[motionNo] = MBMotionFileCreate(dataNum);
 }

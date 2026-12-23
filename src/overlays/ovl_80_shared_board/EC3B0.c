@@ -8,35 +8,35 @@ f32 acosdf(f32);
 f32 HuVecDot3F(Vec *, Vec *);
 
 // Heading of a vector on the ground plane in degrees (0 is +z), or -1 if it has no length there.
-f32 MBVecAngleGet(Vec *arg0) {
-    f32 temp_f16;
+f32 MBVecAngleGet(Vec *vec) {
+    f32 angle;
 
-    if (arg0->x != 0.0f || arg0->z != 0.0f) {
-        if (arg0->x == 0.0f) {
-            if (0.0f < arg0->z) {
+    if (vec->x != 0.0f || vec->z != 0.0f) {
+        if (vec->x == 0.0f) {
+            if (0.0f < vec->z) {
                 return 0.0f;
             }
             return 180.0f;
         }
 
-        if (arg0->z == 0.0f) {
-            if (0.0f < arg0->x) {
+        if (vec->z == 0.0f) {
+            if (0.0f < vec->x) {
                 return 90.0f;
             }
             return 270.0f;
         }
 
-        temp_f16 = atan2df(arg0->z, arg0->x);
+        angle = atan2df(vec->z, vec->x);
 
-        if (arg0->z < 0.0f) {
-            temp_f16 = 90.0f - temp_f16;
+        if (vec->z < 0.0f) {
+            angle = 90.0f - angle;
         } else {
-            temp_f16 = 90.0f - temp_f16;
-            if (temp_f16 < 0.0f) {
-                temp_f16 += 360.0f;
+            angle = 90.0f - angle;
+            if (angle < 0.0f) {
+                angle += 360.0f;
             }
         }
-        return temp_f16;
+        return angle;
     }
 
     return -1.0f;
@@ -50,45 +50,40 @@ void MBVecNormalize(Vec *vec) {
     HuVecNormalize3F(vec);
 }
 
-void MBVecRotateX(Vec *arg0, f32 arg1) {
-    Vec sp10;
+void MBVecRotateX(Vec *vec, f32 angle) {
+    Vec old;
 
-    sp10.y = arg0->y;
-    sp10.z = arg0->z;
+    old.y = vec->y;
+    old.z = vec->z;
 
-    arg0->y = ((cosdf(arg1) * sp10.y) - (sindf(arg1) * sp10.z));
-    arg0->z = ((cosdf(arg1) * sp10.z) + (sindf(arg1) * sp10.y));
+    vec->y = ((cosdf(angle) * old.y) - (sindf(angle) * old.z));
+    vec->z = ((cosdf(angle) * old.z) + (sindf(angle) * old.y));
 }
 
-void MBVecRotateY(Vec *arg0, f32 arg1) {
-    Vec sp10;
+void MBVecRotateY(Vec *vec, f32 angle) {
+    Vec old;
 
-    sp10.x = arg0->x;
-    sp10.z = arg0->z;
+    old.x = vec->x;
+    old.z = vec->z;
 
-    arg0->x = ((cosdf(arg1) * sp10.x) + (sindf(arg1) * sp10.z));
-    arg0->z = ((cosdf(arg1) * sp10.z) - (sindf(arg1) * sp10.x));
+    vec->x = ((cosdf(angle) * old.x) + (sindf(angle) * old.z));
+    vec->z = ((cosdf(angle) * old.z) - (sindf(angle) * old.x));
 }
 
-void MBVecRotateZ(Vec *arg0, f32 arg1) {
-    Vec sp10;
+void MBVecRotateZ(Vec *vec, f32 angle) {
+    Vec old;
 
-    sp10.x = arg0->x;
-    sp10.y = arg0->y;
+    old.x = vec->x;
+    old.y = vec->y;
 
-    arg0->x = ((cosdf(arg1) * sp10.x) - (sindf(arg1) * sp10.y));
-    arg0->y = ((cosdf(arg1) * sp10.y) + (sindf(arg1) * sp10.x));
+    vec->x = ((cosdf(angle) * old.x) - (sindf(angle) * old.y));
+    vec->y = ((cosdf(angle) * old.y) + (sindf(angle) * old.x));
 }
 
 
 // Rotate a vector by an angle around an axis (the axis gets normalized).
-void MBVecRotateAxis(Vec* vec, Vec* arg1, f32 angle) {
+void MBVecRotateAxis(Vec* vec, Vec* axis, f32 angle) {
     Vec origPos;
-    f32 temp_f2; //should be fs4
-    f32 temp_f3; //should be fs1
-    f32 temp_f4; //should be fs2
-    f32 temp_f5; //should be fs3
-    f32 temp_f0;
     
     // Store original vector
     origPos.x = vec->x;
@@ -96,19 +91,19 @@ void MBVecRotateAxis(Vec* vec, Vec* arg1, f32 angle) {
     origPos.z = vec->z;
     
     // Normalize the rotation axis
-    MBVecNormalize(arg1);
+    MBVecNormalize(axis);
 
-    vec->x = ((arg1->x * arg1->x + (1.0f - arg1->x * arg1->x) * cosdf(angle)) * origPos.x) +
-              ((arg1->x * arg1->y * (1.0f - cosdf(angle)) - sindf(angle) * arg1->z) * origPos.y) +
-              ((arg1->x * arg1->z * (1.0f - cosdf(angle)) + sindf(angle) * arg1->y) * origPos.z);
+    vec->x = ((axis->x * axis->x + (1.0f - axis->x * axis->x) * cosdf(angle)) * origPos.x) +
+              ((axis->x * axis->y * (1.0f - cosdf(angle)) - sindf(angle) * axis->z) * origPos.y) +
+              ((axis->x * axis->z * (1.0f - cosdf(angle)) + sindf(angle) * axis->y) * origPos.z);
 
-    vec->y = ((arg1->x * arg1->y * (1.0f - cosdf(angle)) + sindf(angle) * arg1->z) * origPos.x) +
-              ((arg1->y * arg1->y + (1.0f - arg1->y * arg1->y) * cosdf(angle)) * origPos.y) +
-              ((arg1->y * arg1->z * (1.0f -  cosdf(angle)) - sindf(angle) * arg1->x) * origPos.z);
+    vec->y = ((axis->x * axis->y * (1.0f - cosdf(angle)) + sindf(angle) * axis->z) * origPos.x) +
+              ((axis->y * axis->y + (1.0f - axis->y * axis->y) * cosdf(angle)) * origPos.y) +
+              ((axis->y * axis->z * (1.0f -  cosdf(angle)) - sindf(angle) * axis->x) * origPos.z);
     
-    vec->z = ((arg1->x * arg1->z * (1.0f - cosdf(angle)) - sindf(angle) * arg1->y) * origPos.x) +
-              ((arg1->y * arg1->z * (1.0f - cosdf(angle)) + sindf(angle) * arg1->x) * origPos.y) +
-              ((arg1->z * arg1->z + (1.0f - arg1->z * arg1->z) * cosdf(angle)) * origPos.z);
+    vec->z = ((axis->x * axis->z * (1.0f - cosdf(angle)) - sindf(angle) * axis->y) * origPos.x) +
+              ((axis->y * axis->z * (1.0f - cosdf(angle)) + sindf(angle) * axis->x) * origPos.y) +
+              ((axis->z * axis->z + (1.0f - axis->z * axis->z) * cosdf(angle)) * origPos.z);
 }
 
 // Angle between two vectors in degrees.

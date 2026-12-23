@@ -4,26 +4,26 @@
 #include "common.h"
 #include "game/board.h"
 
-s16 MBMotionFileCreate(s32 arg0);
-void MBMotionKill(s16 arg0);
+s16 MBMotionFileCreate(s32 dataNum);
+void MBMotionKill(s16 motion);
 void MBModelInit(void);
 void MBModelClose(void);
-Object* MBModelCreate(u8 arg0, u32* arg1);
-Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4);
-void MBModelShadowHeightSet(f32 arg0);
-void MBModelTempAllocFree(Object* arg0);
+Object* MBModelCreate(u8 modelNo, u32* motionList);
+Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList);
+void MBModelShadowHeightSet(f32 height);
+void MBModelTempAllocFree(Object* object);
 Object *MBModelLinkCreate(Object *src);
-void MBModelDispFlagOn(Object* arg0);
-void MBModelAttrSetDispOn(Object* arg0);
-void MBModelDispOn(Object* arg0);
-void MBModelAttrSetDispOff(Object* arg0);
-void MBModelDispOff(Object* arg0);
-void MBModelKill(Object* arg0);
-s32 MBModelCheck(Object* arg0);
-void MBMotionSet(Object *arg0, s16 arg1, u16 arg2);
-void MBMotionShiftSet(Object* arg0, s16 arg1, s32 arg2, s32 arg3, u16 arg4);
-u16 MBMotionCheck(Object* arg0);
-u16 MBMotionStartCheck(Object* arg0);
-void MBPlayerMotionLoad(s32 arg0, s32 arg1, s32 arg2);
+void MBModelDispFlagOn(Object* object);
+void MBModelAttrSetDispOn(Object* object);
+void MBModelDispOn(Object* object);
+void MBModelAttrSetDispOff(Object* object);
+void MBModelDispOff(Object* object);
+void MBModelKill(Object* object);
+s32 MBModelCheck(Object* object);
+void MBMotionSet(Object *object, s16 motionNo, u16 attr);
+void MBMotionShiftSet(Object* object, s16 motionNo, s32 start, s32 blendTime, u16 attr);
+u16 MBMotionCheck(Object* object);
+u16 MBMotionStartCheck(Object* object);
+void MBPlayerMotionLoad(s32 playerNo, s32 motionNo, s32 fileNum);
 
 #endif //_ovl_80_ECA50

@@ -263,10 +263,10 @@ void opBoardTutorial_UpdatePlatformBob(omObjData *bob) {
 extern Vec opBoardTutorial_ArrivalPos[4];
 extern Vec opBoardTutorial_PlatformPos;
 void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
-Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4);
-void MBModelTempAllocFree(Object *arg0);
-void MBModelDispOff(Object *arg0);
-void MBModelKill(Object *arg0);
+Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList);
+void MBModelTempAllocFree(Object* object);
+void MBModelDispOff(Object* object);
+void MBModelKill(Object* object);
 void MBBackTPLvlSet(u8 arg0);
 void HuParticleFlagSet(s16, s32, s32);
 void opBoardTutorial_UpdatePlatformBob(omObjData *bob);

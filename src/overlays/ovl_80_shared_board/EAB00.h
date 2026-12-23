@@ -4,10 +4,10 @@
 #include "common.h"
 #include "game/board.h"
 
-s32 MBArrowSelMesgSend(UnkEA790Struct* arg0, s32 arg1);
-s32 MBArrowSelStart(UnkEA790Struct* arg0, s16 playerNo, s32 arg2);
-s32 MBArrowSelWait(UnkEA790Struct* arg0);
-void MBArrowPlace(UnkBoard2* arg0, Vec* arg1, Vec* arg2, f32 arg3);
-UnkEA790Struct* MBArrowSelSpacesCreate(s16 arg0, s16* arg1);
+s32 MBArrowSelMesgSend(UnkEA790Struct* sel, s32 mesg);
+s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 flags);
+s32 MBArrowSelWait(UnkEA790Struct* sel);
+void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist);
+UnkEA790Struct* MBArrowSelSpacesCreate(s16 playerNo, s16* spaces);
 
 #endif //_ovl_80_EAB00

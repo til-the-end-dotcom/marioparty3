@@ -302,7 +302,7 @@ void eyeSore_MovePlayer(omObjData *obj) {
     }
 }
 
-// Starts and ends the falling creatures on a 90 frame cycle.
+// Starts and ends the falling fireballs on a 90 frame cycle.
 void eyeSore_ScheduleHazards(EyeSoreObjView *owner) {
     EyeSoreRunner *runner = &eyeSore_Runners[owner->player];
     s16 hazardNo = owner->player * 2;
@@ -334,7 +334,7 @@ void eyeSore_ScheduleHazards(EyeSoreObjView *owner) {
 
 #define ABS(x) ((x) > 0 ? (x) : -(x))
 
-// Moves a COM player around the eye, avoiding creatures.
+// Moves a COM player around the eye, avoiding fireballs.
 void eyeSore_UpdateCom(omObjData *obj) {
     EyeSoreRunnerCom *com;
     EyeSoreEye *eye;
@@ -637,7 +637,7 @@ void eyeSore_UpdateDizzy(omObjData *obj) {
     }
 }
 
-// Checks the arena edge, the eye and the creatures.
+// Checks the arena edge, the eye and the fireballs.
 void eyeSore_CheckCollisions(omObjData *obj) {
     s8 no = obj->work[0];
     s8 pair = no * 2;
@@ -1191,7 +1191,7 @@ void eyeSore_CreateEyes(void) {
     }
 }
 
-// Drops, bounces, wanders and removes one creature.
+// Drops, bounces, wanders and removes one fireball.
 void eyeSore_UpdateHazard(omObjData *obj) {
     EyeSoreHazardSlot *hazardSlot;
     EyeSoreRunnerCom *runner;
@@ -1338,7 +1338,7 @@ void eyeSore_UpdateHazard(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 5.0f, obj->trans.z);
 }
 
-// Creates one creature and its shadow.
+// Creates one fireball and its shadow.
 void eyeSore_InitHazard(omObjData *obj) {
     u16 index = obj->work[0];
     s32 slot = index;
@@ -1408,7 +1408,7 @@ void eyeSore_InitHazard(omObjData *obj) {
     obj->func = eyeSore_UpdateHazard;
 }
 
-// Adds two creatures per player.
+// Adds two fireballs per player.
 void eyeSore_CreateHazards(void) {
     s8 i;
     EyeSoreModelSlot *slot;

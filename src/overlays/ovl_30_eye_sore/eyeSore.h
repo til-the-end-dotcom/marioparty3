@@ -7,7 +7,7 @@
 // middle of the view, called the "eye" here. Each lap makes it smaller, and after 15 laps
 // it bursts.
 //
-// Touching the eye knocks the player back. Creatures (model c201) drop from above and make
+// Touching the eye knocks the player back. Fireballs with eyes drop from above and make
 // a player dizzy on contact: one at a time after 3 laps, up to two after 8.
 //
 // The game lasts 1800 frames or until three players finish. Each player's place, 0 for
@@ -15,7 +15,7 @@
 // nobody finished everyone gets 3. Players who finish on the same frame are ordered at random.
 //
 // comAction values: 0 hold the usual distance, 1 move in, 2 move out, 3 and 4 avoid a
-// creature ahead, 5 drift into the eye, 6 and 7 sidestep, 8 wait.
+// fireball ahead, 5 drift into the eye, 6 and 7 sidestep, 8 wait.
 //
 // reaction values: 0 running, 1 knocked back, 2 dizzy, 99 winner camera.
 //

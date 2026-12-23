@@ -554,9 +554,10 @@ void vineWithMe_ModelCreate(omObjData *obj) {
 }
 
 // Stage object update: after a win, zoom the two half views toward the winner; draw the background;
-// play the drop of the platform the swingers land on in the intro (models 8 to 11); and animate the
-// Piranha Plants that come up where a swinger fell. (TODO from the matching work: it does not match
-// with -Wa,--vr4300mul-off.)
+// play the intro, in which a giant Piranha Plant (models 8 and 9 the upper jaw, 10 and 11 the lower
+// jaw and stem) rises, bites the branch the swingers stood on (2 and 3) and pulls it down; and
+// animate the Piranha Plants that come up where a swinger fell. (TODO from the matching work: it
+// does not match with -Wa,--vr4300mul-off.)
 void vineWithMe_DrawMain(omObjData *obj) {
     f32 bottom;
     f32 viewportX;
@@ -568,8 +569,8 @@ void vineWithMe_DrawMain(omObjData *obj) {
     f32 top;
     f32 right;
     f32 left;
-    f32 model8Y;
-    f32 model10Y;
+    f32 upperJawY;
+    f32 lowerJawY;
     s32 animFrame;
     s32 animTime;
     s32 plantTime;
@@ -634,8 +635,8 @@ void vineWithMe_DrawMain(omObjData *obj) {
     if (omPauseChk() != 0) {
         return;
     }
-    model8Y = -300.0f;
-    model10Y = -375.0f;
+    upperJawY = -300.0f;
+    lowerJawY = -375.0f;
     if (vineWithMe_State == VW_STATE_INTRO && vineWithMe_StateTime == 90) {
         vineWithMe_IntroTime++;
     }
@@ -661,26 +662,26 @@ void vineWithMe_DrawMain(omObjData *obj) {
         if (vineWithMe_IntroTime != 0 && vineWithMe_IntroTime < 0xE) {
             t = 1.0 - vineWithMe_IntroTime / 13.0f;
             t = 1.0f - t * t;
-            model10Y = t * 600.0 + -975.0;
-            Hu3DModelPosSet(obj->model[10], 375.0f, model10Y, 0.0f);
-            Hu3DModelPosSet(obj->model[11], 375.0f, model10Y, 0.0f);
+            lowerJawY = t * 600.0 + -975.0;
+            Hu3DModelPosSet(obj->model[10], 375.0f, lowerJawY, 0.0f);
+            Hu3DModelPosSet(obj->model[11], 375.0f, lowerJawY, 0.0f);
             if (vineWithMe_IntroTime != 0 && vineWithMe_IntroTime < 0xE) {
                 t = 1.0 - vineWithMe_IntroTime / 13.0f;
                 t = 1.0f - t * t;
-                model8Y = t * 700.0 + -1000.0;
-                Hu3DModelPosSet(obj->model[8], 375.0f, model8Y, 0.0f);
-                Hu3DModelPosSet(obj->model[9], 375.0f, model8Y, 0.0f);
+                upperJawY = t * 700.0 + -1000.0;
+                Hu3DModelPosSet(obj->model[8], 375.0f, upperJawY, 0.0f);
+                Hu3DModelPosSet(obj->model[9], 375.0f, upperJawY, 0.0f);
             }
         }
         if (vineWithMe_IntroTime >= 12 && vineWithMe_IntroTime < 21) {
-            f32 model8Bounce[9] = { 80.0f, 90.0f, 110.0f, 110.0f, -20.0f, -10.0f, -20.0f, -15.0f, -20.0f };
-            f32 model10Bounce[9] = { -5.0f, -15.0f, -35.0f, -35.0f, -20.0f, -10.0f, -20.0f, -15.0f, -20.0f };
+            f32 upperJawBounce[9] = { 80.0f, 90.0f, 110.0f, 110.0f, -20.0f, -10.0f, -20.0f, -15.0f, -20.0f };
+            f32 lowerJawBounce[9] = { -5.0f, -15.0f, -35.0f, -35.0f, -20.0f, -10.0f, -20.0f, -15.0f, -20.0f };
             f32 cameraBounce[9] = { 0.0f, 0.0f, 0.0f, 0.0f, -31.0f, -20.0f, -31.0f, -25.0f, -31.0f };
 
-            Hu3DModelPosSet(obj->model[8], 375.0f, model8Y - 75.0 + model8Bounce[vineWithMe_IntroTime - 12], 0.0f);
-            Hu3DModelPosSet(obj->model[9], 375.0f, model8Y - 75.0 + model8Bounce[vineWithMe_IntroTime - 12], 0.0f);
-            Hu3DModelPosSet(obj->model[10], 375.0f, model10Y + model10Bounce[vineWithMe_IntroTime - 12], 0.0f);
-            Hu3DModelPosSet(obj->model[11], 375.0f, model10Y + model10Bounce[vineWithMe_IntroTime - 12], 0.0f);
+            Hu3DModelPosSet(obj->model[8], 375.0f, upperJawY - 75.0 + upperJawBounce[vineWithMe_IntroTime - 12], 0.0f);
+            Hu3DModelPosSet(obj->model[9], 375.0f, upperJawY - 75.0 + upperJawBounce[vineWithMe_IntroTime - 12], 0.0f);
+            Hu3DModelPosSet(obj->model[10], 375.0f, lowerJawY + lowerJawBounce[vineWithMe_IntroTime - 12], 0.0f);
+            Hu3DModelPosSet(obj->model[11], 375.0f, lowerJawY + lowerJawBounce[vineWithMe_IntroTime - 12], 0.0f);
             vineWithMe_CameraDropY = cameraBounce[vineWithMe_IntroTime - 12];
             HmfModelData[obj->model[2]].pos.y += ((vineWithMe_CameraDropY + 0.75) / 15.0) * 16.0;
             HmfModelData[obj->model[3]].pos.y += ((vineWithMe_CameraDropY + 0.75) / 15.0) * 16.0;

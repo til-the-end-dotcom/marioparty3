@@ -26,7 +26,7 @@
 //   6 VW_STATE_EXIT    fade out
 //
 // vineWithMe_SwingPhase (per player): 0 flying, 1 holding a vine, 2 standing (on the
-// platform of the intro or on the goal).
+// branch of the intro or on the goal).
 
 typedef struct {
     /* 0x00 */ char unk00[4];

@@ -2642,7 +2642,7 @@ void pumpPumpAway_RecordDispAdd(void) {
     omAddObj(765, 1, 0, -1, pumpPumpAway_RecordDispCreate);
 }
 
-// Show a flag (probably) in the sky at the old record's height.
+// Show a flag on a cloud in the sky at the old record's height.
 void pumpPumpAway_RecordLineUpdate(omObjData *obj) {
     PumpPumpAwayRecordLine *line = (PumpPumpAwayRecordLine *)&pumpPumpAway_RecordLine;
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
@@ -2848,7 +2848,7 @@ void pumpPumpAway_MarkersAdd(void) {
 
 extern f32 pumpPumpAway_Flyer1Height[];
 
-// Fly a propeller creature or plane (unknown which) from side to side.
+// Fly a Fly Guy (a Shy Guy with a propeller) from side to side.
 void pumpPumpAway_Flyer1Update(omObjData *obj) {
     PumpPumpAwayFlyer *flyer = &pumpPumpAway_Flyer1[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
@@ -2921,7 +2921,7 @@ void pumpPumpAway_Flyer1Add(void) {
     }
 }
 
-// Fly the second kind of scenery object from side to side, faster.
+// Fly a Bullet Bill from side to side, faster.
 void pumpPumpAway_Flyer2Update(omObjData *obj) {
     PumpPumpAwayFastFlyer *flyer = &pumpPumpAway_Flyer2[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
@@ -3002,7 +3002,7 @@ void pumpPumpAway_Flyer2Add(void) {
 extern f32 pumpPumpAway_SwayHeight[];
 extern s32 pumpPumpAway_SwayNext;
 
-// Bring a swaying star (probably) into view and move it down.
+// Bring a swaying star into view and move it down.
 void pumpPumpAway_SwayUpdate(omObjData *obj) {
     PumpPumpAwayDecor *decor = &pumpPumpAway_Sway[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];

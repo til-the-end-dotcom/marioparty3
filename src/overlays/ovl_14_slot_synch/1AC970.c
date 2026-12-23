@@ -736,17 +736,17 @@ void slotSynch_TeamUpdate(omObjData *obj) {
 }
 
 // Add to a team's score.
-void slotSynch_ScoreAdd(s16 arg0, s32 arg1) {
-    SlotSynchTeam *temp = &slotSynch_Teams[arg0];
+void slotSynch_ScoreAdd(s16 teamNo, s32 points) {
+    SlotSynchTeam *team = &slotSynch_Teams[teamNo];
 
-    temp->score += arg1;
+    team->score += points;
 }
 
 // A team's current state.
-s16 slotSynch_TeamStateGet(s16 arg0) {
-    SlotSynchTeam *temp = &slotSynch_Teams[arg0];
+s16 slotSynch_TeamStateGet(s16 teamNo) {
+    SlotSynchTeam *team = &slotSynch_Teams[teamNo];
 
-    return temp->state;
+    return team->state;
 }
 
 // Rumble both partners' controllers with one of six patterns.
@@ -1024,7 +1024,8 @@ void slotSynch_PanelsInit(omObjData *obj) {
 void slotSynch_PanelsUpdate(void) {
 }
 
-// Allocate the icon list.
+// Allocate the icon list. The icons are small symbols on the panels, three rows of four in mixed order
+// for each team. They bounce when the team matches that symbol.
 void slotSynch_InitIcons(void) {
     memset(&slotSynch_Icons, 0, sizeof(SlotSynchBuffer));
     slotSynch_Icons.count = 0;
@@ -1383,11 +1384,11 @@ s32 slotSynch_ReelIsStopped(s16);
 
 // Start a stopped reel spinning. The top speed rises as time runs out.
 void slotSynch_StartReel(s16 index) {
-    float new_var;
+    float timeFraction;
     SlotSynchReelStart *slot = (SlotSynchReelStart *)(&slotSynch_Reels[index]);
     if (((s16)slotSynch_ReelIsStopped(index)) != 0) {
-        new_var = ((f32)slotSynch_TimeLeft) / 900;
-        slot->maxSpin = slotSynch_Lerp(new_var, 30.0f, 14.0f);
+        timeFraction = ((f32)slotSynch_TimeLeft) / 900;
+        slot->maxSpin = slotSynch_Lerp(timeFraction, 30.0f, 14.0f);
         slot->state = 1;
         slot->stateTimer = 0;
     }
@@ -1465,10 +1466,10 @@ void slotSynch_HideReel(s16 index) {
 }
 
 // Make the next hit on a reel stop it on a given symbol.
-void slotSynch_ReelForceSymbol(s16 arg0, s16 arg1) {
-    SlotSynchReel *temp = &slotSynch_Reels[arg0];
+void slotSynch_ReelForceSymbol(s16 index, s16 symbol) {
+    SlotSynchReel *reel = &slotSynch_Reels[index];
 
-    temp->forcedSymbol = arg1;
+    reel->forcedSymbol = symbol;
 }
 
 typedef struct SlotSynchVtx {
@@ -1618,12 +1619,12 @@ void slotSynch_PipeVtxBulge(SlotSynchPipe *work) {
 }
 
 // Send a bulge along a team's pipe.
-void slotSynch_PipeBulgeStart(s16 arg0, f32 arg1, f32 arg2) {
-    SlotSynchPipe *temp = &slotSynch_Pipes[arg0];
+void slotSynch_PipeBulgeStart(s16 teamNo, f32 y, f32 speed) {
+    SlotSynchPipe *pipe = &slotSynch_Pipes[teamNo];
 
-    temp->bulging = 1;
-    temp->bulgeY = arg1;
-    temp->bulgeSpeed = arg2;
+    pipe->bulging = 1;
+    pipe->bulgeY = y;
+    pipe->bulgeSpeed = speed;
 }
 
 // Allocate the prizes and load their models.
@@ -1947,16 +1948,16 @@ s32 slotSynch_SprFileLoad(s32 arg0) {
 }
 
 // Move a sprite if its position changed.
-void slotSynch_SprPosSet(s16 arg0, s16 arg1, f32 arg2, f32 arg3) {
-    HuSprGrp *temp_s0;
-    HuSprite *temp_v0;
+void slotSynch_SprPosSet(s16 groupId, s16 spriteId, f32 x, f32 y) {
+    HuSprGrp *group;
+    HuSprite *sprite;
 
-    temp_s0 = HuSprGrpData[arg0];
-    temp_v0 = HuSprGet(arg0, arg1);
-    if ((temp_v0->unk_48 != arg2) || (temp_v0->unk_4C != arg3)) {
-        temp_s0->unk_0C = 1;
-        temp_v0->unk_48 = arg2;
-        temp_v0->unk_4C = arg3;
+    group = HuSprGrpData[groupId];
+    sprite = HuSprGet(groupId, spriteId);
+    if ((sprite->unk_48 != x) || (sprite->unk_4C != y)) {
+        group->unk_0C = 1;
+        sprite->unk_48 = x;
+        sprite->unk_4C = y;
     }
 }
 
@@ -2085,10 +2086,10 @@ void slotSynch_UpdateScores(void) {
 }
 
 // Set the score a display counts toward.
-void slotSynch_ScoreSet(s16 arg0, s16 arg1) {
-    SlotSynchScore *temp = &slotSynch_Scores[arg0];
+void slotSynch_ScoreSet(s16 teamNo, s16 score) {
+    SlotSynchScore *display = &slotSynch_Scores[teamNo];
 
-    temp->target = arg1;
+    display->target = score;
 }
 
 extern SlotSynchSpark *slotSynch_Fx;
@@ -2663,109 +2664,109 @@ s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 a
 
 // Make a model that shows a sprite animation.
 s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
-    HmfData *temp_s4;
-    Gfx *temp_v0_0;
-    Gfx *temp_v0_2;
-    s32 temp_s0;
-    s32 temp_v0;
-    s32 var_a2;
-    s32 var_s1;
+    HmfData *hmf;
+    Gfx *start;
+    Gfx *gfx;
+    s32 size;
+    s32 model;
+    s32 fmt;
+    s32 i;
 
-    temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
-    temp_s4 = HmfModelData[temp_v0].hmf;
-    temp_s4->unk60->unk50 |= 0x01010000;
-    HuMemFree(temp_s4->unk3C);
-    temp_s4->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    slotSynch_SprModelGfxBuild(arg0, temp_s4, 1.0f, 0, 0);
-    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(slotSynch_SprGfxSetup));
-    gDPPipeSync(temp_v0_2++);
-    gDPSetCycleType(temp_v0_2++, G_CYC_1CYCLE);
-    gDPPipeSync(temp_v0_2++);
-    gSPClearGeometryMode(temp_v0_2++, G_CULL_BOTH | G_LIGHTING);
-    gSPSetGeometryMode(temp_v0_2++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
-    gDPSetColorDither(temp_v0_2++, G_CD_NOISE);
-    gDPSetTexturePersp(temp_v0_2++, G_TP_NONE);
-    gDPSetTextureFilter(temp_v0_2++, G_TF_BILERP);
-    gDPSetTextureConvert(temp_v0_2++, G_TC_FILT);
-    gDPSetAlphaDither(temp_v0_2++, G_AD_PATTERN);
-    gDPSetAlphaCompare(temp_v0_2++, G_AC_NONE);
-    gDPSetBlendColor(temp_v0_2++, 0x01, 0x01, 0x01, 0x01);
-    gDPPipeSync(temp_v0_2++);
-    gDPSetRenderMode(temp_v0_2++, G_RM_ZB_CLD_SURF, G_RM_NOOP2);
+    start = gfx = HuMemAlloc(0x10000);
+    model = Hu3DDisplayListModelCreate(0x8C1, start, 4);
+    hmf = HmfModelData[model].hmf;
+    hmf->unk60->unk50 |= 0x01010000;
+    HuMemFree(hmf->unk3C);
+    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    slotSynch_SprModelGfxBuild(arg0, hmf, 1.0f, 0, 0);
+    gSPDisplayList(gfx++, osVirtualToPhysical(slotSynch_SprGfxSetup));
+    gDPPipeSync(gfx++);
+    gDPSetCycleType(gfx++, G_CYC_1CYCLE);
+    gDPPipeSync(gfx++);
+    gSPClearGeometryMode(gfx++, G_CULL_BOTH | G_LIGHTING);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
+    gDPSetColorDither(gfx++, G_CD_NOISE);
+    gDPSetTexturePersp(gfx++, G_TP_NONE);
+    gDPSetTextureFilter(gfx++, G_TF_BILERP);
+    gDPSetTextureConvert(gfx++, G_TC_FILT);
+    gDPSetAlphaDither(gfx++, G_AD_PATTERN);
+    gDPSetAlphaCompare(gfx++, G_AC_NONE);
+    gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
+    gDPPipeSync(gfx++);
+    gDPSetRenderMode(gfx++, G_RM_ZB_CLD_SURF, G_RM_NOOP2);
     if (arg0->unk18 & 0x8000) {
-        gDPSetCombineLERP(temp_v0_2++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
+        gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
-        gDPSetCombineLERP(temp_v0_2++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+        gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
     }
-    gDPPipeSync(temp_v0_2++);
-    gSPEndDisplayList(temp_v0_2++);
-    temp_s0 = (u32)temp_v0_2 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk10 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk10, temp_s0);
-    HuMemFree(temp_v0_0);
-    temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    gSPTexture(temp_v0_2++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(temp_v0_2++, G_TP_PERSP);
+    gDPPipeSync(gfx++);
+    gSPEndDisplayList(gfx++);
+    size = (u32)gfx - (u32)start;
+    hmf->unk3C->unk10 = HuMemAllocTag(size, hmf->unk0E);
+    bcopy(start, hmf->unk3C->unk10, size);
+    HuMemFree(start);
+    start = gfx = HuMemAlloc(0x10000);
+    gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gfx++, G_TP_PERSP);
     if (arg0->unk1A >= 2) {
-        gDPSetTextureLUT(temp_v0_2++, G_TT_RGBA16);
+        gDPSetTextureLUT(gfx++, G_TT_RGBA16);
         if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(temp_v0_2++, 0, arg0->unk0C);
+            gDPLoadTLUT_pal16(gfx++, 0, arg0->unk0C);
         } else {
-            gDPLoadTLUT_pal256(temp_v0_2++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, arg0->unk0C);
         }
-        gDPPipeSync(temp_v0_2++);
-        var_a2 = 2;
+        gDPPipeSync(gfx++);
+        fmt = 2;
     } else {
-        gDPSetTextureLUT(temp_v0_2++, G_TT_NONE);
-        gDPPipeSync(temp_v0_2++);
-        var_a2 = (arg0->unk18 & 0x8000) ? 4 : 0;
+        gDPSetTextureLUT(gfx++, G_TT_NONE);
+        gDPPipeSync(gfx++);
+        fmt = (arg0->unk18 & 0x8000) ? 4 : 0;
     }
     switch (arg0->unk18 & 0xFFF) {
         case 4:
-            gDPLoadTextureBlock_4b(temp_v0_2++, 0x02000000, var_a2,
+            gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
                                    arg0->unk00->unk04, arg0->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
-            gDPLoadTextureBlock(temp_v0_2++, 0x02000000, var_a2, G_IM_SIZ_8b,
+            gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
                                 arg0->unk00->unk04, arg0->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
-            gDPLoadTextureBlock(temp_v0_2++, 0x02000000, var_a2, G_IM_SIZ_16b,
+            gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
                                 arg0->unk00->unk04, arg0->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
     }
-    gDPPipeSync(temp_v0_2++);
-    gSPSegment(temp_v0_2++, 0x01, osVirtualToPhysical(temp_s4->unk44[0]));
-    gSPVertex(temp_v0_2++, 0x01000000, 4, 0);
-    gSP2Triangles(temp_v0_2++, 0, 1, 2, 0, 1, 3, 2, 0);
-    gSPClearGeometryMode(temp_v0_2++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
-    gSPSetGeometryMode(temp_v0_2++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
-    gDPPipeSync(temp_v0_2++);
-    gSPEndDisplayList(temp_v0_2++);
-    temp_s0 = (u32)temp_v0_2 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk14 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk14, temp_s0);
-    HuMemFree(temp_v0_0);
-    for (var_s1 = 0; var_s1 < D_800D1FF0_main; var_s1++) {
-        temp_v0_2 = temp_s4->unk3C->unk00[var_s1 + 1] = HuMemAllocTag(0x100, temp_s4->unk0E);
-        gDPPipeSync(temp_v0_2++);
-        gSPSegment(temp_v0_2++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
-        gSPDisplayList(temp_v0_2++, osVirtualToPhysical(temp_s4->unk3C->unk10));
-        gDPSetPrimColor(temp_v0_2++, 0, 0, arg1->r, arg1->g, arg1->b, arg1->a);
-        gDPPipeSync(temp_v0_2++);
-        gSPDisplayList(temp_v0_2++, osVirtualToPhysical(temp_s4->unk3C->unk14));
-        gDPPipeSync(temp_v0_2++);
-        gSPEndDisplayList(temp_v0_2++);
+    gDPPipeSync(gfx++);
+    gSPSegment(gfx++, 0x01, osVirtualToPhysical(hmf->unk44[0]));
+    gSPVertex(gfx++, 0x01000000, 4, 0);
+    gSP2Triangles(gfx++, 0, 1, 2, 0, 1, 3, 2, 0);
+    gSPClearGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
+    gDPPipeSync(gfx++);
+    gSPEndDisplayList(gfx++);
+    size = (u32)gfx - (u32)start;
+    hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
+    bcopy(start, hmf->unk3C->unk14, size);
+    HuMemFree(start);
+    for (i = 0; i < D_800D1FF0_main; i++) {
+        gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
+        gDPPipeSync(gfx++);
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
+        gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
+        gDPSetPrimColor(gfx++, 0, 0, arg1->r, arg1->g, arg1->b, arg1->a);
+        gDPPipeSync(gfx++);
+        gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk14));
+        gDPPipeSync(gfx++);
+        gSPEndDisplayList(gfx++);
     }
-    temp_s4->unk3C->unk00[0] = temp_s4->unk3C->unk00[D_800D2008_main + 1];
-    return temp_v0;
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    return model;
 }
 
 // Make another sprite model that shares the first one's images.
@@ -2802,17 +2803,17 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2)
 // Show one frame of a sprite model in a color.
 void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
     HmfModel *model = &HmfModelData[modelId];
-    HmfData *temp_s3 = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *buf = temp_s3->unk3C;
+    HmfData *hmf = model->hmf;
+    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
     Gfx *gfx = buf->unk00[D_800D2008_main + 1];
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
     gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
-    gSPDisplayList(&gfx[2], osVirtualToPhysical(temp_s3->unk3C->unk10));
+    gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
     gDPPipeSync(&gfx[4]);
-    gSPDisplayList(&gfx[5], osVirtualToPhysical(temp_s3->unk3C->unk14));
+    gSPDisplayList(&gfx[5], osVirtualToPhysical(hmf->unk3C->unk14));
     gDPPipeSync(&gfx[6]);
     gSPEndDisplayList(&gfx[7]);
 }

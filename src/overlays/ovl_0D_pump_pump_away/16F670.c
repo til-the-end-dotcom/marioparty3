@@ -1,7 +1,7 @@
 #include "common.h"
 #include "pumpPumpAway.h"
 
-extern PumpPumpAwayResult pumpPumpAway_Parachute;
+extern PumpPumpAwayParachute pumpPumpAway_Parachute;
 extern s32 pumpPumpAway_RecordLine;
 extern s16 pumpPumpAway_RecordLineHeight;
 extern s32 pumpPumpAway_SceneryStopped;
@@ -307,8 +307,8 @@ f32 pumpPumpAway_AngleAdd(f32 angle, f32 delta) {
 }
 
 // Random number from 0 to the limit minus 1.
-s32 pumpPumpAway_Random(s32 arg0) {
-    return ((u32)((rand8() & 0xFF) * arg0) >> 8) & 0xFF;
+s32 pumpPumpAway_Random(s32 limit) {
+    return ((u32)((rand8() & 0xFF) * limit) >> 8) & 0xFF;
 }
 
 // Clear the object table.
@@ -352,11 +352,11 @@ void pumpPumpAway_EntryInit(void) {
 }
 
 // Clear a player's pad input.
-void pumpPumpAway_PadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void pumpPumpAway_PadClear(s32 playerNo) {
+    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
+    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
+    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
+    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
 }
 
 // Arc tangent in radians.
@@ -448,9 +448,9 @@ void pumpPumpAway_VecToPolar(Vec *from, Vec *to, Vec *out) {
 }
 
 // Print debug text in a color.
-void pumpPumpAway_DebugPrint(s32 arg0, s32 arg1, s8 *arg2, s32 arg3) {
-    fontcolor = arg3 & 0xFFFF;
-    print8(arg0 & 0xFFFF, arg1 & 0xFFFF, arg2);
+void pumpPumpAway_DebugPrint(s32 x, s32 y, s8 *str, s32 color) {
+    fontcolor = color & 0xFFFF;
+    print8(x & 0xFFFF, y & 0xFFFF, str);
 }
 
 // Move the ground down and scale the rocket shadows.
@@ -532,7 +532,7 @@ void pumpPumpAway_GroundAdd(void) {
     omAddObj(200, 3, 0, -1, pumpPumpAway_GroundCreate);
 }
 
-// Move the first scenery layer down as the rockets climb.
+// Move the mountains down as the rockets climb.
 void pumpPumpAway_Scenery1Update(omObjData *obj) {
     PumpPumpAwayRocket *first;
     PumpPumpAwayRocket *second;
@@ -572,7 +572,7 @@ void pumpPumpAway_Scenery1Update(omObjData *obj) {
     }
 }
 
-// Create the first scenery layer.
+// Create the mountains.
 void pumpPumpAway_Scenery1Create(omObjData *obj) {
     obj->model[0] = ModelRead3(0x2E0003, 0x289);
     obj->trans.x = obj->trans.y = 0.0f;
@@ -580,12 +580,12 @@ void pumpPumpAway_Scenery1Create(omObjData *obj) {
     obj->func = pumpPumpAway_Scenery1Update;
 }
 
-// Add the first scenery layer object.
+// Add the mountain object.
 void pumpPumpAway_Scenery1Add(void) {
     omAddObj(250, 1, 0, -1, pumpPumpAway_Scenery1Create);
 }
 
-// Move the second scenery layer down, a little more slowly.
+// Move the layer of clouds behind them down, a little more slowly.
 void pumpPumpAway_Scenery2Update(omObjData *obj) {
     PumpPumpAwayRocket *first;
     PumpPumpAwayRocket *second;
@@ -625,7 +625,7 @@ void pumpPumpAway_Scenery2Update(omObjData *obj) {
     }
 }
 
-// Create the second scenery layer.
+// Create the cloud layer.
 void pumpPumpAway_Scenery2Create(omObjData *obj) {
     obj->model[0] = ModelRead3(0x2E0004, 0x289);
     obj->trans.x = obj->trans.y = 0.0f;
@@ -633,7 +633,7 @@ void pumpPumpAway_Scenery2Create(omObjData *obj) {
     obj->func = pumpPumpAway_Scenery2Update;
 }
 
-// Add the second scenery layer object.
+// Add the cloud layer object.
 void pumpPumpAway_Scenery2Add(void) {
     omAddObj(260, 1, 0, -1, pumpPumpAway_Scenery2Create);
 }
@@ -740,7 +740,7 @@ void pumpPumpAway_SkyUpdate(omObjData *obj) {
                 }
             }
         case 5:
-            Hu3DModelObjTexScrollSet(obj->model[0], pumpPumpAway_SkyScrollY, pumpPumpAway_SkyScrollY, pumpPumpAway_SkyAnim.unk0, pumpPumpAway_SkyAnim.unk2, "dammy_0-sky_b_2", 0);
+            Hu3DModelObjTexScrollSet(obj->model[0], pumpPumpAway_SkyScrollY, pumpPumpAway_SkyScrollY, pumpPumpAway_SkyAnim.width, pumpPumpAway_SkyAnim.height, "dammy_0-sky_b_2", 0);
             break;
         case 6:
             if (pumpPumpAway_Fade < 2) {
@@ -990,7 +990,7 @@ void pumpPumpAway_PumpsAdd(void) {
 // Animate a team's tank and engine as fuel is pumped in.
 void pumpPumpAway_TankFillUpdate(omObjData *obj) {
     PumpPumpAwayPlayer *team[2];
-    PumpPumpAwayTank *slot = &pumpPumpAway_Tank[obj->work[0]];
+    PumpPumpAwayTank *tank = &pumpPumpAway_Tank[obj->work[0]];
     PumpPumpAwayRocket *rocket;
     s32 i;
     s32 count;
@@ -1002,16 +1002,16 @@ void pumpPumpAway_TankFillUpdate(omObjData *obj) {
             count++;
         }
     }
-    switch (slot->step) {
+    switch (tank->step) {
         case 0:
-            if (slot->fuel < team[0]->fuel + team[1]->fuel) {
+            if (tank->fuel < team[0]->fuel + team[1]->fuel) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-                level = (team[0]->fuel + team[1]->fuel - slot->fuel) / 3;
-                slot->fuel = team[0]->fuel + team[1]->fuel;
-                slot->level = MIN(level, 9);
-                Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->level]);
+                level = (team[0]->fuel + team[1]->fuel - tank->fuel) / 3;
+                tank->fuel = team[0]->fuel + team[1]->fuel;
+                tank->level = MIN(level, 9);
+                Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[tank->level]);
                 Hu3DMotionAttrChange(obj->model[0], 1, 0);
-                slot->step = 1;
+                tank->step = 1;
             } else {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
             }
@@ -1020,10 +1020,10 @@ void pumpPumpAway_TankFillUpdate(omObjData *obj) {
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
-                slot->step = 0;
+                tank->step = 0;
                 rocket = &pumpPumpAway_Rocket[obj->work[0]];
                 rocket->engineStep = 1;
-                rocket->engineLevel = slot->level;
+                rocket->engineLevel = tank->level;
             }
             break;
     }
@@ -1031,24 +1031,24 @@ void pumpPumpAway_TankFillUpdate(omObjData *obj) {
 
 // Let the tank's motion finish after pumping.
 void pumpPumpAway_TankStopUpdate(omObjData *obj) {
-    PumpPumpAwayTank *count = &pumpPumpAway_Tank[obj->work[0]];
+    PumpPumpAwayTank *tank = &pumpPumpAway_Tank[obj->work[0]];
 
-    if (count->step == 2) {
+    if (tank->step == 2) {
         if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
-            count->step = 3;
+            tank->step = 3;
         }
-    } else if (count->step != 3) {
+    } else if (tank->step != 3) {
         if (HmfModelData[obj->model[0]].unk40 != 0.0f) {
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                 Hu3DMotionAttrChange(obj->model[0], 2, 0);
-                count->step = 2;
+                tank->step = 2;
             }
         } else {
             Hu3DMotionCopy(obj->model[0], obj->motion[1]);
             Hu3DMotionAttrChange(obj->model[0], 2, 0);
-            count->step = 2;
+            tank->step = 2;
         }
     }
 }
@@ -1076,7 +1076,7 @@ void pumpPumpAway_TankUpdate(omObjData *obj) {
 
 // Create one team's tank.
 void pumpPumpAway_TankCreate(omObjData *obj) {
-    PumpPumpAwayTank *count;
+    PumpPumpAwayTank *tank;
     void *data;
 
     obj->model[0] = ModelRead3(0x2E0009, 0x289);
@@ -1096,11 +1096,11 @@ void pumpPumpAway_TankCreate(omObjData *obj) {
     obj->trans.y = pumpPumpAway_TankPos[obj->work[0]].y;
     obj->trans.z = pumpPumpAway_TankPos[obj->work[0]].z;
     obj->func = pumpPumpAway_TankUpdate;
-    count = &pumpPumpAway_Tank[obj->work[0]];
-    count->state = 0;
-    count->step = 0;
-    count->level = 0;
-    count->fuel = 0;
+    tank = &pumpPumpAway_Tank[obj->work[0]];
+    tank->state = 0;
+    tank->step = 0;
+    tank->level = 0;
+    tank->fuel = 0;
 }
 
 // Add the two tanks.
@@ -1114,7 +1114,7 @@ void pumpPumpAway_TanksAdd(void) {
 
 // Draw the labels of the height display.
 void pumpPumpAway_HeightLabelDraw(Gfx **gfxp) {
-    PumpPumpAwayHeightDisp *meter = &pumpPumpAway_HeightDisp[0];
+    PumpPumpAwayHeightDisp *disp = &pumpPumpAway_HeightDisp[0];
     Gfx *gfx;
     s32 i;
     s16 x;
@@ -1122,18 +1122,18 @@ void pumpPumpAway_HeightLabelDraw(Gfx **gfxp) {
     s16 x2;
     s16 y2;
 
-    if (meter->state != -1) {
-        if (meter->alpha < 255) {
+    if (disp->state != -1) {
+        if (disp->alpha < 255) {
             gfxp = pumpPumpAway_GfxSetupFade(gfxp);
-            gfxp = pumpPumpAway_GfxAlphaSet(gfxp, meter->alpha);
+            gfxp = pumpPumpAway_GfxAlphaSet(gfxp, disp->alpha);
         } else {
             gfxp = pumpPumpAway_GfxSetupOpaque(gfxp);
         }
         gfx = *gfxp;
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        gDPLoadTLUT_pal16(gfx++, 0, meter->texture->palette);
+        gDPLoadTLUT_pal16(gfx++, 0, disp->texture->palette);
         for (i = 0; i < 2; i++) {
-            gDPLoadTextureTile_4b(gfx++, meter->texture->pixels, G_IM_FMT_CI, 64, 16, 0, 0, 64, 16, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTextureTile_4b(gfx++, disp->texture->pixels, G_IM_FMT_CI, 64, 16, 0, 0, 64, 16, 0, 0, 0, 0, 0, 0, 0);
             gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 64 << 2, 16 << 2);
             x = pumpPumpAway_HeightLabelPos[i][0];
             y = pumpPumpAway_HeightLabelPos[i][1];
@@ -1147,7 +1147,7 @@ void pumpPumpAway_HeightLabelDraw(Gfx **gfxp) {
 
 // Draw the rolling digits of the height display.
 void pumpPumpAway_HeightDigitDraw(Gfx **gfxp) {
-    PumpPumpAwayHeightDisp *meter = &pumpPumpAway_HeightDisp[1];
+    PumpPumpAwayHeightDisp *disp = &pumpPumpAway_HeightDisp[1];
     Gfx *gfx;
     s32 i;
     s16 x;
@@ -1155,19 +1155,19 @@ void pumpPumpAway_HeightDigitDraw(Gfx **gfxp) {
     s16 x2;
     s16 y2;
 
-    if (meter->state != -1) {
-        if (meter->alpha < 255) {
+    if (disp->state != -1) {
+        if (disp->alpha < 255) {
             gfxp = pumpPumpAway_GfxSetupFade(gfxp);
-            gfxp = pumpPumpAway_GfxAlphaSet(gfxp, meter->alpha);
+            gfxp = pumpPumpAway_GfxAlphaSet(gfxp, disp->alpha);
         } else {
             gfxp = pumpPumpAway_GfxSetupOpaque(gfxp);
         }
         gfx = *gfxp;
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        gDPLoadTLUT_pal16(gfx++, 0, meter->texture->palette);
+        gDPLoadTLUT_pal16(gfx++, 0, disp->texture->palette);
         for (i = 0; i < 8; i++) {
             if ((i != 0) & (i != 4)) {
-                gDPLoadTextureTile_4b(gfx++, meter->texture->pixels, G_IM_FMT_CI, 8, 0, 0, meter->digitPos[i], 8, meter->digitPos[i] + 10, 0, 0, 0, 0, 0, 0, 0);
+                gDPLoadTextureTile_4b(gfx++, disp->texture->pixels, G_IM_FMT_CI, 8, 0, 0, disp->digitPos[i], 8, disp->digitPos[i] + 10, 0, 0, 0, 0, 0, 0, 0);
                 gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 8 << 2, 10 << 2);
                 x = pumpPumpAway_HeightDigitPos[i][0];
                 y = pumpPumpAway_HeightDigitPos[i][1];
@@ -1183,14 +1183,14 @@ void pumpPumpAway_HeightDigitDraw(Gfx **gfxp) {
 // Work out the digit positions from each rocket's height.
 void pumpPumpAway_HeightDigitCalc(omObjData *obj) {
     s32 digit[4];
-    PumpPumpAwayHeightDisp *meter;
+    PumpPumpAwayHeightDisp *disp;
     PumpPumpAwayRocket *slot;
     s32 i;
     s32 j;
     s32 height;
 
     for (i = 0; i < 2; i++) {
-        meter = &pumpPumpAway_HeightDisp[1];
+        disp = &pumpPumpAway_HeightDisp[1];
         slot = &pumpPumpAway_Rocket[i];
         height = slot->height / 10.0f;
         digit[0] = height / 10000;
@@ -1202,14 +1202,14 @@ void pumpPumpAway_HeightDigitCalc(omObjData *obj) {
         digit[3] = height / 10;
         height %= 10;
         for (j = 0; j < 4; j++) {
-            meter->digitPos[i * 4 + j] = 100 - digit[j] * 10;
+            disp->digitPos[i * 4 + j] = 100 - digit[j] * 10;
             if (j == 3) {
-                meter->digitPos[i * 4 + j] -= height;
+                disp->digitPos[i * 4 + j] -= height;
             }
         }
         for (j = 3; j > 0; j--) {
-            if (meter->digitPos[i * 4 + j] <= 10) {
-                meter->digitPos[i * 4 + j - 1] -= 10 - meter->digitPos[i * 4 + j];
+            if (disp->digitPos[i * 4 + j] <= 10) {
+                disp->digitPos[i * 4 + j - 1] -= 10 - disp->digitPos[i * 4 + j];
             }
         }
     }
@@ -1217,12 +1217,12 @@ void pumpPumpAway_HeightDigitCalc(omObjData *obj) {
 
 // Fade the height display in during the flight.
 void pumpPumpAway_HeightDispUpdate(omObjData *obj) {
-    PumpPumpAwayHeightDisp *meter;
+    PumpPumpAwayHeightDisp *disp;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        meter = &pumpPumpAway_HeightDisp[i];
-        if (meter->state == -1) {
+        disp = &pumpPumpAway_HeightDisp[i];
+        if (disp->state == -1) {
             return;
         }
     }
@@ -1231,8 +1231,8 @@ void pumpPumpAway_HeightDispUpdate(omObjData *obj) {
         case 0:
             if (pumpPumpAway_State < 4) {
                 for (i = 0; i < 2; i++) {
-                    meter = &pumpPumpAway_HeightDisp[i];
-                    meter->alpha = 0;
+                    disp = &pumpPumpAway_HeightDisp[i];
+                    disp->alpha = 0;
                 }
             } else {
                 obj->work[0] = 1;
@@ -1240,18 +1240,18 @@ void pumpPumpAway_HeightDispUpdate(omObjData *obj) {
             break;
         case 1:
             for (i = 0; i < 2; i++) {
-                meter = &pumpPumpAway_HeightDisp[i];
-                meter->alpha += 25;
-                if (meter->alpha >= 255) {
-                    meter->alpha = 255;
+                disp = &pumpPumpAway_HeightDisp[i];
+                disp->alpha += 25;
+                if (disp->alpha >= 255) {
+                    disp->alpha = 255;
                     obj->work[0] = 2;
                 }
             }
             break;
         case 2:
             for (i = 0; i < 2; i++) {
-                meter = &pumpPumpAway_HeightDisp[i];
-                meter->alpha = 255;
+                disp = &pumpPumpAway_HeightDisp[i];
+                disp->alpha = 255;
             }
             break;
     }
@@ -1259,25 +1259,25 @@ void pumpPumpAway_HeightDispUpdate(omObjData *obj) {
 
 // Load the height display.
 void pumpPumpAway_HeightDispCreate(omObjData *obj) {
-    PumpPumpAwayHeightDisp *meter = &pumpPumpAway_HeightDisp[0];
+    PumpPumpAwayHeightDisp *disp = &pumpPumpAway_HeightDisp[0];
     s32 i;
 
-    meter->file = espFileLoad(0x2E0015);
-    meter->texture = (PumpPumpAwayTexture *)HuSprResGet(meter->file);
-    meter->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, pumpPumpAway_HeightLabelDraw, 2);
-    Hu3DModelCameraSet(meter->model, 1);
-    meter->alpha = 0;
-    meter->state = 0;
-    meter++;
-    meter->file = espFileLoad(0x2E0016);
-    meter->texture = (PumpPumpAwayTexture *)HuSprResGet(meter->file);
-    meter->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, pumpPumpAway_HeightDigitDraw, 2);
-    Hu3DModelCameraSet(meter->model, 1);
-    meter->alpha = 0;
-    meter->state = 0;
+    disp->file = espFileLoad(0x2E0015);
+    disp->texture = (PumpPumpAwayTexture *)HuSprResGet(disp->file);
+    disp->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, pumpPumpAway_HeightLabelDraw, 2);
+    Hu3DModelCameraSet(disp->model, 1);
+    disp->alpha = 0;
+    disp->state = 0;
+    disp++;
+    disp->file = espFileLoad(0x2E0016);
+    disp->texture = (PumpPumpAwayTexture *)HuSprResGet(disp->file);
+    disp->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, pumpPumpAway_HeightDigitDraw, 2);
+    Hu3DModelCameraSet(disp->model, 1);
+    disp->alpha = 0;
+    disp->state = 0;
     obj->func = pumpPumpAway_HeightDispUpdate;
     for (i = 0; i < 8; i++) {
-        meter->digitPos[i] = 100;
+        disp->digitPos[i] = 100;
     }
 }
 
@@ -1408,11 +1408,11 @@ extern s16 pumpPumpAway_ParachuteSoundPlayed;
 
 // Open the parachute over a rocket and swing it down.
 void pumpPumpAway_ParachuteSwingUpdate(omObjData *obj) {
-    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
-    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[result->side];
+    PumpPumpAwayParachute *parachute = &pumpPumpAway_Parachute;
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[parachute->side];
     s16 snd;
 
-    switch (result->state) {
+    switch (parachute->state) {
         case 0:
             break;
         case 1:
@@ -1423,7 +1423,7 @@ void pumpPumpAway_ParachuteSwingUpdate(omObjData *obj) {
             obj->trans.x = slot->obj->trans.x;
             obj->trans.y = slot->obj->trans.y + 200.0f;
             obj->trans.z = slot->obj->trans.z;
-            result->state = 3;
+            parachute->state = 3;
             break;
         case 2:
             Hu3DMotionCopy(obj->model[0], obj->motion[1]);
@@ -1433,7 +1433,7 @@ void pumpPumpAway_ParachuteSwingUpdate(omObjData *obj) {
             obj->trans.x = slot->obj->trans.x;
             obj->trans.y = slot->obj->trans.y + 200.0f;
             obj->trans.z = slot->obj->trans.z;
-            result->state = 3;
+            parachute->state = 3;
             break;
         case 3:
             if (HmfModelData[obj->model[0]].unk40 >= 16.0f && pumpPumpAway_ParachuteSoundPlayed == 0) {
@@ -1447,38 +1447,38 @@ void pumpPumpAway_ParachuteSwingUpdate(omObjData *obj) {
             }
             obj->trans.y = slot->obj->trans.y + 200.0f;
             if (slot->landed == 2) {
-                result->state = 4;
+                parachute->state = 4;
                 break;
             }
             if (pumpPumpAway_ParachuteSwingDir != 0) {
-                if (result->angle <= 175.0f) {
-                    result->angle = 175.0f;
+                if (parachute->angle <= 175.0f) {
+                    parachute->angle = 175.0f;
                     pumpPumpAway_ParachuteSwingDir ^= 1;
                 } else {
-                    result->angle = PP_WRAP360(result->angle - 0.5);
+                    parachute->angle = PP_WRAP360(parachute->angle - 0.5);
                 }
             } else {
-                if (result->angle >= 185.0f) {
-                    result->angle = 185.0f;
+                if (parachute->angle >= 185.0f) {
+                    parachute->angle = 185.0f;
                     pumpPumpAway_ParachuteSwingDir ^= 1;
                 } else {
-                    result->angle = PP_WRAP360(result->angle + 0.5);
+                    parachute->angle = PP_WRAP360(parachute->angle + 0.5);
                 }
             }
-            obj->rot.z = PP_WRAP360(result->angle + 180.0f);
-            slot->obj->trans.x = obj->trans.x - sindf(result->angle) * 200.0f;
-            slot->obj->trans.y = cosdf(result->angle) * 200.0f + obj->trans.y;
+            obj->rot.z = PP_WRAP360(parachute->angle + 180.0f);
+            slot->obj->trans.x = obj->trans.x - sindf(parachute->angle) * 200.0f;
+            slot->obj->trans.y = cosdf(parachute->angle) * 200.0f + obj->trans.y;
             break;
     }
 }
 
 // Play the parachute's second motion after landing.
 void pumpPumpAway_ParachuteLandUpdate(omObjData *obj) {
-    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
+    PumpPumpAwayParachute *parachute = &pumpPumpAway_Parachute;
     PumpPumpAwayRocket *slot;
-    slot = &pumpPumpAway_Rocket[result->side];
+    slot = &pumpPumpAway_Rocket[parachute->side];
 
-    if (result->state == 4) {
+    if (parachute->state == 4) {
         Hu3DMotionCopy(obj->model[0], obj->motion[1]);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
         Hu3DMotionAttrChange(obj->model[0], 1, 0);
@@ -1486,7 +1486,7 @@ void pumpPumpAway_ParachuteLandUpdate(omObjData *obj) {
         obj->trans.x = slot->obj->trans.x;
         obj->trans.y = slot->obj->trans.y + 200.0f;
         obj->trans.z = slot->obj->trans.z;
-        result->state = 5;
+        parachute->state = 5;
     }
 }
 
@@ -1495,9 +1495,9 @@ void pumpPumpAway_ParachuteLandUpdate(omObjData *obj);
 
 // Per-frame parachute update by state.
 void pumpPumpAway_ParachuteUpdate(omObjData *obj) {
-    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
+    PumpPumpAwayParachute *parachute = &pumpPumpAway_Parachute;
 
-    if (result->state != -1) {
+    if (parachute->state != -1) {
         switch (pumpPumpAway_State) {
             case 0:
             case 1:
@@ -1508,7 +1508,7 @@ void pumpPumpAway_ParachuteUpdate(omObjData *obj) {
             case 5:
             case 6:
             case 7:
-                if (result->state < 4) {
+                if (parachute->state < 4) {
                     pumpPumpAway_ParachuteSwingUpdate(obj);
                     break;
                 }
@@ -1521,7 +1521,7 @@ void pumpPumpAway_ParachuteUpdate(omObjData *obj) {
 
 // Create the parachute, hidden.
 void pumpPumpAway_ParachuteCreate(omObjData *obj) {
-    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
+    PumpPumpAwayParachute *parachute = &pumpPumpAway_Parachute;
 
     obj->model[0] = ModelRead3(0x2E001B, 0x1689);
     MotionRead(obj, 0, 0x2E001C);
@@ -1532,10 +1532,10 @@ void pumpPumpAway_ParachuteCreate(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->func = pumpPumpAway_ParachuteUpdate;
-    result->state = 0;
-    result->side = -1;
-    result->angle = 180.0f;
-    result->obj = obj;
+    parachute->state = 0;
+    parachute->side = -1;
+    parachute->angle = 180.0f;
+    parachute->obj = obj;
 }
 
 // Add the parachute object.
@@ -1546,18 +1546,18 @@ void pumpPumpAway_ParachuteAdd(void) {
 // Start a puff below a rocket.
 void pumpPumpAway_PuffAtRocket(omObjData *obj) {
     PumpPumpAwayPuff *slot;
-    PumpPumpAwayRocket *s34;
+    PumpPumpAwayRocket *rocket;
     s32 i;
 
     for (i = 0; i < 20; i++) {
         slot = &pumpPumpAway_Puff[i];
         if (slot->state == 0) {
-            s34 = &pumpPumpAway_Rocket[obj->work[0]];
+            rocket = &pumpPumpAway_Rocket[obj->work[0]];
             slot->state = 1;
             slot->obj->trans.x = obj->trans.x;
             slot->obj->trans.y = obj->trans.y - 200.0f;
             slot->obj->trans.z = obj->trans.z;
-            slot->speed = s34->speed * 0.6;
+            slot->speed = rocket->speed * 0.6;
             return;
         }
     }
@@ -1719,32 +1719,32 @@ void pumpPumpAway_RocketPuffCheck(omObjData *obj) {
 
 // Stop bringing new scenery into view.
 void pumpPumpAway_SceneryStop(void) {
-    PumpPumpAwayMarker *sign;
-    PumpPumpAwayFlyer *slot14;
-    PumpPumpAwayFastFlyer *drop;
-    PumpPumpAwayDecor *gauge;
+    PumpPumpAwayMarker *marker;
+    PumpPumpAwayFlyer *flyer;
+    PumpPumpAwayFastFlyer *fastFlyer;
+    PumpPumpAwayDecor *decor;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        sign = &pumpPumpAway_Marker[i];
-        sign->stopped = 1;
+        marker = &pumpPumpAway_Marker[i];
+        marker->stopped = 1;
     }
     pumpPumpAway_SceneryStopped = 1;
     for (i = 0; i < 4; i++) {
-        slot14 = &pumpPumpAway_Flyer1[i];
-        slot14->stopped = 1;
+        flyer = &pumpPumpAway_Flyer1[i];
+        flyer->stopped = 1;
     }
     for (i = 0; i < 4; i++) {
-        drop = &pumpPumpAway_Flyer2[i];
-        drop->stopped = 1;
+        fastFlyer = &pumpPumpAway_Flyer2[i];
+        fastFlyer->stopped = 1;
     }
     for (i = 0; i < 6; i++) {
-        gauge = &pumpPumpAway_Sway[i];
-        gauge->stopped = 1;
+        decor = &pumpPumpAway_Sway[i];
+        decor->stopped = 1;
     }
     for (i = 0; i < 6; i++) {
-        gauge = &pumpPumpAway_Pulse[i];
-        gauge->stopped = 1;
+        decor = &pumpPumpAway_Pulse[i];
+        decor->stopped = 1;
     }
 }
 
@@ -1762,7 +1762,7 @@ void pumpPumpAway_RocketFly(omObjData *obj) {
     PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
     f32 a;
     s16 snd;
-    PumpPumpAwayResult *result;
+    PumpPumpAwayParachute *parachute;
 
     switch (slot->flyStep) {
         case 0:
@@ -1844,16 +1844,16 @@ void pumpPumpAway_RocketFly(omObjData *obj) {
             }
             if (pumpPumpAway_ParachuteWait <= 0) {
                 if (pumpPumpAway_ParachuteGiven == 0) {
-                    result = &pumpPumpAway_Parachute;
-                    result->state = 1;
-                    result->side = obj->work[0];
+                    parachute = &pumpPumpAway_Parachute;
+                    parachute->state = 1;
+                    parachute->side = obj->work[0];
                     obj->trans.y -= slot->speed * slot->speed;
                     slot->speed = -2.0f;
                     pumpPumpAway_ParachuteGiven = 1;
                 } else {
                     obj->trans.y -= slot->speed * slot->speed;
-                    result = &pumpPumpAway_Parachute;
-                    obj->rot.z = PUMP_WRAP(result->angle + 180.0f);
+                    parachute = &pumpPumpAway_Parachute;
+                    obj->rot.z = PUMP_WRAP(parachute->angle + 180.0f);
                 }
             } else {
                 pumpPumpAway_ParachuteWait--;
@@ -1929,7 +1929,7 @@ void pumpPumpAway_RocketLandSetup(omObjData *obj) {
 // Bring a rocket down, softly with the parachute or hard without.
 void pumpPumpAway_RocketLandUpdate(omObjData *obj) {
     PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
-    PumpPumpAwayResult *result;
+    PumpPumpAwayParachute *parachute;
     PumpPumpAwayPlayerView *p;
     s16 sfx;
     s32 i;
@@ -1940,8 +1940,8 @@ void pumpPumpAway_RocketLandUpdate(omObjData *obj) {
             slot->landStep = 11;
             break;
         case 11:
-            result = &pumpPumpAway_Parachute;
-            obj->rot.z = PUMP_WRAP(result->angle + 180.0f);
+            parachute = &pumpPumpAway_Parachute;
+            obj->rot.z = PUMP_WRAP(parachute->angle + 180.0f);
             obj->trans.y -= 10.0f;
             if (obj->trans.y <= 200.0f) {
                 obj->trans.y = 200.0f;
@@ -2509,19 +2509,19 @@ void pumpPumpAway_PlayersAdd(void) {
 s32 pumpPumpAway_RecordSave(void) {
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
-    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
+    PumpPumpAwayRecordDisp *disp = &pumpPumpAway_RecordDisp;
     u16 v;
 
     if (first->height > second->height) {
         v = (first->height * 0.01);
-        if (v > timer->record) {
+        if (v > disp->record) {
             GWMgRecordSet(0, v);
             return 1;
         }
         return 0;
     } else {
         v = (second->height * 0.01);
-        if (v > timer->record) {
+        if (v > disp->record) {
             GWMgRecordSet(0, v);
             return 1;
         }
@@ -2533,107 +2533,107 @@ u16 GWMgRecordGet(s16);
 
 // Split the record into digits.
 void pumpPumpAway_RecordDigitsSet(omObjData *obj) {
-    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
-    s32 time;
+    PumpPumpAwayRecordDisp *disp = &pumpPumpAway_RecordDisp;
+    s32 height;
 
     if (pumpPumpAway_State < 9) {
-        time = GWMgRecordGet(0);
-        pumpPumpAway_Record = time;
+        height = GWMgRecordGet(0);
+        pumpPumpAway_Record = height;
     } else {
-        time = GWMgRecordGet(0);
+        height = GWMgRecordGet(0);
     }
-    timer->digit[0] = time / 100;
-    time %= 100;
-    if (timer->digit[0] == 0) {
-        timer->digit[0] = -1;
+    disp->digit[0] = height / 100;
+    height %= 100;
+    if (disp->digit[0] == 0) {
+        disp->digit[0] = -1;
     }
-    timer->digit[1] = time / 10;
-    time %= 10;
-    if (timer->digit[1] == 0 && timer->digit[0] == -1) {
-        timer->digit[1] = -1;
+    disp->digit[1] = height / 10;
+    height %= 10;
+    if (disp->digit[1] == 0 && disp->digit[0] == -1) {
+        disp->digit[1] = -1;
     }
-    timer->digit[2] = time;
-    timer->shownSize = 12;
+    disp->digit[2] = height;
+    disp->shownSize = 12;
 }
 
 // Grow and show the new record.
 void pumpPumpAway_RecordDispUpdate(omObjData *obj) {
-    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
+    PumpPumpAwayRecordDisp *disp = &pumpPumpAway_RecordDisp;
     s32 i;
 
     if (pumpPumpAway_State == 9 && pumpPumpAway_RecordSave() != 0) {
         pumpPumpAway_RecordDigitsSet(obj);
-        if (timer->shrink == 0) {
-            if (timer->size > 12) {
-                timer->shrink = 1;
+        if (disp->shrink == 0) {
+            if (disp->size > 12) {
+                disp->shrink = 1;
             } else {
-                timer->size += 2;
+                disp->size += 2;
             }
-        } else if (timer->size > 0) {
-            timer->size -= 2;
+        } else if (disp->size > 0) {
+            disp->size -= 2;
         }
-        HuSprScaleSet(timer->group, 0, timer->size / 12.0f + 1.0f, timer->size / 12.0f + 1.0f);
-        HuSprPosSet(timer->group, 0, timer->size / 4 + 0x20, timer->size / 4 + 0x16);
-        HuSprResSet(timer->group, 0, timer->digitSprite, 0);
-        HuSprAnmModeSet(timer->group, 0, 0);
-        HuSprImageSet(timer->group, 0, (s16)timer->digit[0]);
-        HuSprAttrSet(timer->group, 0, 0x1000);
-        HuSprAttrSet(timer->group, 0, 0);
+        HuSprScaleSet(disp->group, 0, disp->size / 12.0f + 1.0f, disp->size / 12.0f + 1.0f);
+        HuSprPosSet(disp->group, 0, disp->size / 4 + 0x20, disp->size / 4 + 0x16);
+        HuSprResSet(disp->group, 0, disp->digitSprite, 0);
+        HuSprAnmModeSet(disp->group, 0, 0);
+        HuSprImageSet(disp->group, 0, (s16)disp->digit[0]);
+        HuSprAttrSet(disp->group, 0, 0x1000);
+        HuSprAttrSet(disp->group, 0, 0);
         for (i = 1; i < 3; i++) {
-            HuSprScaleSet(timer->group, i, timer->size / 12.0f + 1.0f, timer->size / 12.0f + 1.0f);
-            HuSprPosSet(timer->group, i, i * 12, 0);
-            HuSprResSet(timer->group, i, timer->digitSprite, 0);
-            HuSprAnmModeSet(timer->group, i, 0);
-            HuSprImageSet(timer->group, i, (s16)timer->digit[i]);
-            HuSprAttrSet(timer->group, i, 0x1000);
-            HuSprAttrSet(timer->group, i, 0);
+            HuSprScaleSet(disp->group, i, disp->size / 12.0f + 1.0f, disp->size / 12.0f + 1.0f);
+            HuSprPosSet(disp->group, i, i * 12, 0);
+            HuSprResSet(disp->group, i, disp->digitSprite, 0);
+            HuSprAnmModeSet(disp->group, i, 0);
+            HuSprImageSet(disp->group, i, (s16)disp->digit[i]);
+            HuSprAttrSet(disp->group, i, 0x1000);
+            HuSprAttrSet(disp->group, i, 0);
         }
-        espScaleSet(timer->icon, timer->size / 12.0f + 1.0f, timer->size / 12.0f + 1.0f);
-        espPosSet(timer->icon, timer->size * 4 + 0x4E, timer->size / 4 + 0x16);
+        espScaleSet(disp->icon, disp->size / 12.0f + 1.0f, disp->size / 12.0f + 1.0f);
+        espPosSet(disp->icon, disp->size * 4 + 0x4E, disp->size / 4 + 0x16);
     }
 }
 
 // Create the record display.
 void pumpPumpAway_RecordDispCreate(omObjData *obj) {
-    PumpPumpAwayRecordDisp *timer;
+    PumpPumpAwayRecordDisp *disp;
     s32 i;
 
     pumpPumpAway_RecordDigitsSet(obj);
-    timer = &pumpPumpAway_RecordDisp;
-    timer->digitSprite = espFileLoad(0x32);
-    timer->group = HuSprGrpCreate(4, 5);
-    HuSprPosSet(timer->group, 0, 0x20, 0x16);
-    HuSprResSet(timer->group, 0, timer->digitSprite, 0);
-    HuSprAnmModeSet(timer->group, 0, 0);
-    HuSprImageSet(timer->group, 0, (s16)timer->digit[0]);
-    HuSprAttrSet(timer->group, 0, 0x1000);
-    HuSprAttrSet(timer->group, 0, 0);
+    disp = &pumpPumpAway_RecordDisp;
+    disp->digitSprite = espFileLoad(0x32);
+    disp->group = HuSprGrpCreate(4, 5);
+    HuSprPosSet(disp->group, 0, 0x20, 0x16);
+    HuSprResSet(disp->group, 0, disp->digitSprite, 0);
+    HuSprAnmModeSet(disp->group, 0, 0);
+    HuSprImageSet(disp->group, 0, (s16)disp->digit[0]);
+    HuSprAttrSet(disp->group, 0, 0x1000);
+    HuSprAttrSet(disp->group, 0, 0);
     for (i = 1; i < 3; i++) {
-        HuSprParentSet(timer->group, i, 0);
-        HuSprResSet(timer->group, i, timer->digitSprite, 0);
-        if (timer->digit[i] != -1) {
-            HuSprPosSet(timer->group, i, i * 12, 0);
-            HuSprResSet(timer->group, i, timer->digitSprite, 0);
-            HuSprAnmModeSet(timer->group, i, 0);
-            HuSprImageSet(timer->group, i, (s16)timer->digit[i]);
-            HuSprAttrSet(timer->group, i, 0x1000);
-            HuSprAttrSet(timer->group, i, 0);
+        HuSprParentSet(disp->group, i, 0);
+        HuSprResSet(disp->group, i, disp->digitSprite, 0);
+        if (disp->digit[i] != -1) {
+            HuSprPosSet(disp->group, i, i * 12, 0);
+            HuSprResSet(disp->group, i, disp->digitSprite, 0);
+            HuSprAnmModeSet(disp->group, i, 0);
+            HuSprImageSet(disp->group, i, (s16)disp->digit[i]);
+            HuSprAttrSet(disp->group, i, 0x1000);
+            HuSprAttrSet(disp->group, i, 0);
         } else {
-            HuSprPosSet(timer->group, i, i * 12, 0);
-            HuSprResSet(timer->group, i, timer->digitSprite, 0);
-            HuSprAnmModeSet(timer->group, i, 0);
-            HuSprImageSet(timer->group, i, 0);
-            HuSprAttrSet(timer->group, i, 0x1000);
-            HuSprAttrSet(timer->group, i, 0x8000);
+            HuSprPosSet(disp->group, i, i * 12, 0);
+            HuSprResSet(disp->group, i, disp->digitSprite, 0);
+            HuSprAnmModeSet(disp->group, i, 0);
+            HuSprImageSet(disp->group, i, 0);
+            HuSprAttrSet(disp->group, i, 0x1000);
+            HuSprAttrSet(disp->group, i, 0x8000);
         }
     }
-    timer->iconSprite = espFileLoad(0x2E0023);
-    timer->icon = InitEspriteSlot(timer->iconSprite, 0, 0);
-    espAttrSet(timer->icon, 0x1000);
-    espPosSet(timer->icon, 0x4E, 0x16);
-    espDispOn(timer->icon);
-    timer->size = 0;
-    timer->shrink = 0;
+    disp->iconSprite = espFileLoad(0x2E0023);
+    disp->icon = InitEspriteSlot(disp->iconSprite, 0, 0);
+    espAttrSet(disp->icon, 0x1000);
+    espPosSet(disp->icon, 0x4E, 0x16);
+    espDispOn(disp->icon);
+    disp->size = 0;
+    disp->shrink = 0;
     obj->func = pumpPumpAway_RecordDispUpdate;
 }
 
@@ -2642,15 +2642,15 @@ void pumpPumpAway_RecordDispAdd(void) {
     omAddObj(765, 1, 0, -1, pumpPumpAway_RecordDispCreate);
 }
 
-// Show a marker in the sky at the old record's height.
+// Show a flag (probably) in the sky at the old record's height.
 void pumpPumpAway_RecordLineUpdate(omObjData *obj) {
-    PumpPumpAwayRecordLine *cloud = (PumpPumpAwayRecordLine *)&pumpPumpAway_RecordLine;
+    PumpPumpAwayRecordLine *line = (PumpPumpAwayRecordLine *)&pumpPumpAway_RecordLine;
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = first + 1;
     f32 height;
     f64 offset;
 
-    if (cloud->state == -1) {
+    if (line->state == -1) {
         return;
     }
     if (pumpPumpAway_SceneryStopped == 0) {
@@ -2660,24 +2660,24 @@ void pumpPumpAway_RecordLineUpdate(omObjData *obj) {
             height = second->height;
         }
         offset = height;
-        if (cloud->height * 10 - offset * 0.1 + 400.0 < 2000.0) {
+        if (line->height * 10 - offset * 0.1 + 400.0 < 2000.0) {
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            obj->trans.y = cloud->height * 10 - offset * 0.1 + 350.0;
+            obj->trans.y = line->height * 10 - offset * 0.1 + 350.0;
             if (obj->trans.y < -1000.0f) {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                cloud->hidden = 1;
+                line->hidden = 1;
             }
         }
     }
-    if (pumpPumpAway_Fade >= 2 && cloud->state < 10) {
+    if (pumpPumpAway_Fade >= 2 && line->state < 10) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        cloud->state = 10;
+        line->state = 10;
     }
 }
 
 void pumpPumpAway_RecordLineUpdate(omObjData *obj);
 
-// Create the record marker.
+// Create the record flag.
 void pumpPumpAway_RecordLineCreate(omObjData *obj) {
     obj->model[0] = ModelRead3(0x2E001F, 0x1689);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -2690,91 +2690,91 @@ void pumpPumpAway_RecordLineCreate(omObjData *obj) {
     pumpPumpAway_SceneryStopped = 0;
 }
 
-// Add the record marker object.
+// Add the record flag object.
 void pumpPumpAway_RecordLineAdd(void) {
     omAddObj(770, 1, 0, -1, pumpPumpAway_RecordLineCreate);
 }
 
-// Place the first height marker at the next step above.
+// Place the first Lakitu, holding a height sign, at the next step above.
 void pumpPumpAway_MarkerLowUpdate(omObjData *obj) {
-    PumpPumpAwayMarker *sign = &pumpPumpAway_Marker[obj->work[0]];
+    PumpPumpAwayMarker *marker = &pumpPumpAway_Marker[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     s32 level;
 
-    if (sign->stopped == 0) {
+    if (marker->stopped == 0) {
         if (first->height > second->height) {
             height = first->height;
         } else {
             height = second->height;
         }
         level = height * 0.01;
-        switch (sign->state) {
+        switch (marker->state) {
             case 0:
-                sign->step = level * 0.01 + 1.0;
-                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
-                sign->state = 1;
+                marker->step = level * 0.01 + 1.0;
+                obj->trans.y = marker->step * 1000 - height * 0.1 + 480.0;
+                marker->state = 1;
                 break;
             case 1:
-                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
+                obj->trans.y = marker->step * 1000 - height * 0.1 + 480.0;
                 if (obj->trans.y < -1000.0f) {
-                    sign->state = 0;
+                    marker->state = 0;
                 }
                 break;
         }
     }
-    HmfAnimTimeSet(obj->work[1], sign->step);
+    HmfAnimTimeSet(obj->work[1], marker->step);
     HmfAnimTimeSet(obj->work[2], 0);
     HmfAnimTimeSet(obj->work[3], 0);
-    sign->bobAngle = PP_WRAP360(sign->bobAngle + 6.0f);
-    obj->trans.y += sindf(sign->bobAngle) * 1.0;
+    marker->bobAngle = PP_WRAP360(marker->bobAngle + 6.0f);
+    obj->trans.y += sindf(marker->bobAngle) * 1.0;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
-// Place the second height marker at the step after that.
+// Place the second Lakitu at the step after that.
 void pumpPumpAway_MarkerHighUpdate(omObjData *obj) {
-    PumpPumpAwayMarker *sign = &pumpPumpAway_Marker[obj->work[0]];
+    PumpPumpAwayMarker *marker = &pumpPumpAway_Marker[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     s32 level;
 
-    if (sign->stopped == 0) {
+    if (marker->stopped == 0) {
         if (first->height > second->height) {
             height = first->height;
         } else {
             height = second->height;
         }
         level = height * 0.01;
-        switch (sign->state) {
+        switch (marker->state) {
             case 0:
-                sign->step = level * 0.01 + 2.0;
-                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
-                sign->state = 2;
+                marker->step = level * 0.01 + 2.0;
+                obj->trans.y = marker->step * 1000 - height * 0.1 + 480.0;
+                marker->state = 2;
                 break;
             case 1:
-                sign->step = level * 0.01 + 1.0;
-                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
-                sign->state = 2;
+                marker->step = level * 0.01 + 1.0;
+                obj->trans.y = marker->step * 1000 - height * 0.1 + 480.0;
+                marker->state = 2;
                 break;
             case 2:
-                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
+                obj->trans.y = marker->step * 1000 - height * 0.1 + 480.0;
                 if (obj->trans.y < -1000.0f) {
-                    sign->state = 1;
+                    marker->state = 1;
                 }
                 break;
         }
     }
-    HmfAnimTimeSet(obj->work[1], sign->step);
+    HmfAnimTimeSet(obj->work[1], marker->step);
     HmfAnimTimeSet(obj->work[2], 0);
     HmfAnimTimeSet(obj->work[3], 0);
-    sign->bobAngle = PP_WRAP360(sign->bobAngle + 6.0f);
-    obj->trans.y += sindf(sign->bobAngle) * 1.0;
+    marker->bobAngle = PP_WRAP360(marker->bobAngle + 6.0f);
+    obj->trans.y += sindf(marker->bobAngle) * 1.0;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
-// Per-frame update of a height marker.
+// Per-frame update of a Lakitu with a height sign.
 void pumpPumpAway_MarkerUpdate(omObjData *obj) {
     s32 index = obj->work[0];
     PumpPumpAwayMarker *slot = &pumpPumpAway_Marker[index];
@@ -2795,11 +2795,11 @@ void pumpPumpAway_MarkerUpdate(omObjData *obj) {
 
 extern u8 pumpPumpAway_MarkerAnim;
 
-// Create one height marker.
+// Create one Lakitu and the sign it holds.
 void pumpPumpAway_MarkerCreate(omObjData *obj) {
     void *data;
     s32 i;
-    PumpPumpAwayMarker *sign;
+    PumpPumpAwayMarker *marker;
 
     if (obj->work[0] == 0) {
         pumpPumpAway_MarkerModel = obj->model[0] = ModelRead3(0xA0089, 0x289);
@@ -2830,14 +2830,14 @@ void pumpPumpAway_MarkerCreate(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, obj->rot.y, 0.0f);
     obj->func = pumpPumpAway_MarkerUpdate;
-    sign = &pumpPumpAway_Marker[obj->work[0]];
-    sign->state = 0;
-    sign->step = 0;
-    sign->bobAngle = 0.0f;
-    sign->stopped = 0;
+    marker = &pumpPumpAway_Marker[obj->work[0]];
+    marker->state = 0;
+    marker->step = 0;
+    marker->bobAngle = 0.0f;
+    marker->stopped = 0;
 }
 
-// Add the two height markers.
+// Add the two Lakitus.
 void pumpPumpAway_MarkersAdd(void) {
     s32 i;
 
@@ -2848,44 +2848,44 @@ void pumpPumpAway_MarkersAdd(void) {
 
 extern f32 pumpPumpAway_Flyer1Height[];
 
-// Fly the first kind of scenery object from side to side.
+// Fly a propeller creature or plane (unknown which) from side to side.
 void pumpPumpAway_Flyer1Update(omObjData *obj) {
-    PumpPumpAwayFlyer *slot = &pumpPumpAway_Flyer1[obj->work[0]];
+    PumpPumpAwayFlyer *flyer = &pumpPumpAway_Flyer1[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f64 height;
 
-    if (slot->stopped == 0) {
+    if (flyer->stopped == 0) {
         height = first->height > second->height ? first->height : second->height;
         if (pumpPumpAway_Flyer1Height[obj->work[0]] - height * 0.1 + 400.0 < 1000.0) {
             Hu3DModelAttrChange(obj->model[0], 4, 0);
             obj->trans.y = pumpPumpAway_Flyer1Height[obj->work[0]] - height * 0.1 + 400.0;
             if (obj->trans.y < -1000.0f) {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                slot->stopped = 1;
+                flyer->stopped = 1;
             }
         }
     }
-    obj->rot.y = slot->dir * 180 + 90;
-    if (slot->dir == 0) {
-        obj->trans.x += slot->speed;
+    obj->rot.y = flyer->dir * 180 + 90;
+    if (flyer->dir == 0) {
+        obj->trans.x += flyer->speed;
     } else {
-        obj->trans.x -= slot->speed;
+        obj->trans.x -= flyer->speed;
     }
     if ((obj->trans.x < 0.0f ? -obj->trans.x : obj->trans.x) >= 700.0f) {
-        if (slot->dir == 0) {
+        if (flyer->dir == 0) {
             obj->trans.x = 700.0f;
         } else {
             obj->trans.x = -700.0f;
         }
-        slot->dir ^= 1;
-        slot->speed = (u8)(rand8() % 6) + 4;
+        flyer->dir ^= 1;
+        flyer->speed = (u8)(rand8() % 6) + 4;
     }
-    slot->bobAngle = PP_WRAP360(slot->bobAngle + 6.0f);
-    obj->trans.y += sindf(slot->bobAngle) * 2.0;
-    if (pumpPumpAway_Fade >= 2 && slot->state < 10) {
+    flyer->bobAngle = PP_WRAP360(flyer->bobAngle + 6.0f);
+    obj->trans.y += sindf(flyer->bobAngle) * 2.0;
+    if (pumpPumpAway_Fade >= 2 && flyer->state < 10) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        slot->state = 10;
+        flyer->state = 10;
     }
 }
 
@@ -2923,14 +2923,14 @@ void pumpPumpAway_Flyer1Add(void) {
 
 // Fly the second kind of scenery object from side to side, faster.
 void pumpPumpAway_Flyer2Update(omObjData *obj) {
-    PumpPumpAwayFastFlyer *drop = &pumpPumpAway_Flyer2[obj->work[0]];
+    PumpPumpAwayFastFlyer *flyer = &pumpPumpAway_Flyer2[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     f64 offset;
 
-    if (drop->state != -1) {
-        if (drop->stopped == 0) {
+    if (flyer->state != -1) {
+        if (flyer->stopped == 0) {
             if (first->height > second->height) {
                 height = first->height;
             } else {
@@ -2942,28 +2942,28 @@ void pumpPumpAway_Flyer2Update(omObjData *obj) {
                 obj->trans.y = pumpPumpAway_Flyer2Height[obj->work[0]] - offset * 0.1 + 400.0;
                 if (obj->trans.y < -1000.0f) {
                     Hu3DModelAttrChange(obj->model[0], 4, 4);
-                    drop->stopped = 1;
+                    flyer->stopped = 1;
                 }
             }
         }
-        obj->rot.y = drop->dir * 180 + 90;
-        if (drop->dir == 0) {
-            obj->trans.x += drop->speed;
+        obj->rot.y = flyer->dir * 180 + 90;
+        if (flyer->dir == 0) {
+            obj->trans.x += flyer->speed;
         } else {
-            obj->trans.x -= drop->speed;
+            obj->trans.x -= flyer->speed;
         }
         if ((obj->trans.x < 0.0f ? -obj->trans.x : obj->trans.x) >= 700.0f) {
-            if (drop->dir == 0) {
+            if (flyer->dir == 0) {
                 obj->trans.x = 700.0f;
             } else {
                 obj->trans.x = -700.0f;
             }
-            drop->speed = (u8)(rand8() % 10) + 10;
-            drop->dir ^= 1;
+            flyer->speed = (u8)(rand8() % 10) + 10;
+            flyer->dir ^= 1;
         }
-        if (pumpPumpAway_Fade >= 2 && drop->state < 10) {
+        if (pumpPumpAway_Fade >= 2 && flyer->state < 10) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
-            drop->state = 10;
+            flyer->state = 10;
         }
     }
 }
@@ -3002,28 +3002,28 @@ void pumpPumpAway_Flyer2Add(void) {
 extern f32 pumpPumpAway_SwayHeight[];
 extern s32 pumpPumpAway_SwayNext;
 
-// Bring a swaying scenery object into view and move it down.
+// Bring a swaying star (probably) into view and move it down.
 void pumpPumpAway_SwayUpdate(omObjData *obj) {
-    PumpPumpAwayDecor *gauge = &pumpPumpAway_Sway[obj->work[0]];
+    PumpPumpAwayDecor *decor = &pumpPumpAway_Sway[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
 
-    if (gauge->state == -1) {
+    if (decor->state == -1) {
         return;
     }
-    if (gauge->stopped == 0) {
+    if (decor->stopped == 0) {
         if (first->height > second->height) {
             height = first->height;
         } else {
             height = second->height;
         }
-        switch (gauge->state) {
+        switch (decor->state) {
             case 0:
                 if (pumpPumpAway_SwayHeight[pumpPumpAway_SwayNext] - height * 0.1 + 400.0 < 1000.0) {
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
                     obj->trans.y = pumpPumpAway_SwayHeight[obj->work[0]] + height * 0.1 + 400.0;
-                    gauge->state = 1;
+                    decor->state = 1;
                     obj->work[1] = pumpPumpAway_SwayNext;
                     pumpPumpAway_SwayNext++;
                 }
@@ -3037,22 +3037,22 @@ void pumpPumpAway_SwayUpdate(omObjData *obj) {
                     } else {
                         obj->trans.x = -(((rand8() << 8) | rand8()) % 501) - 100;
                     }
-                    gauge->state = 0;
+                    decor->state = 0;
                 }
                 break;
         }
     }
-    gauge->angle = PP_WRAP360(gauge->angle + 3.0f);
-    obj->rot.z = PP_WRAP360(sindf(gauge->angle) * 15.0f + 0.0f);
-    if (pumpPumpAway_Fade >= 2 && gauge->state < 10) {
+    decor->angle = PP_WRAP360(decor->angle + 3.0f);
+    obj->rot.z = PP_WRAP360(sindf(decor->angle) * 15.0f + 0.0f);
+    if (pumpPumpAway_Fade >= 2 && decor->state < 10) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        gauge->state = 10;
+        decor->state = 10;
     }
 }
 
 // Create one swaying object.
 void pumpPumpAway_SwayCreate(omObjData *obj) {
-    PumpPumpAwayDecor *gauge;
+    PumpPumpAwayDecor *decor;
 
     if (pumpPumpAway_SwayModel == 0) {
         pumpPumpAway_SwayModel = obj->model[0] = ModelRead3(0x2E0022, 0x289);
@@ -3069,10 +3069,10 @@ void pumpPumpAway_SwayCreate(omObjData *obj) {
     obj->trans.y = 1000.0f;
     obj->trans.z = -150.0f;
     obj->func = pumpPumpAway_SwayUpdate;
-    gauge = &pumpPumpAway_Sway[obj->work[0]];
-    gauge->state = 0;
-    gauge->stopped = 0;
-    gauge->angle = rand8();
+    decor = &pumpPumpAway_Sway[obj->work[0]];
+    decor->state = 0;
+    decor->stopped = 0;
+    decor->angle = rand8();
 }
 
 // Add the six swaying objects.
@@ -3089,24 +3089,24 @@ extern s32 pumpPumpAway_PulseNext;
 
 // Bring a pulsing scenery object into view and move it down.
 void pumpPumpAway_PulseUpdate(omObjData *obj) {
-    PumpPumpAwayDecor *gauge = &pumpPumpAway_Pulse[obj->work[0]];
+    PumpPumpAwayDecor *decor = &pumpPumpAway_Pulse[obj->work[0]];
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     s32 level;
 
-    if (gauge->state == -1) {
+    if (decor->state == -1) {
         return;
     }
     height = first->height > second->height ? first->height : second->height;
     level = height * 0.01;
-    if (gauge->stopped == 0) {
-        switch (gauge->state) {
+    if (decor->stopped == 0) {
+        switch (decor->state) {
             case 0:
                 if (pumpPumpAway_PulseHeight[pumpPumpAway_PulseNext] - height * 0.1 + 400.0 < 1000.0) {
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
                     obj->trans.y = pumpPumpAway_PulseHeight[obj->work[0]] + height * 0.1 + 400.0;
-                    gauge->state = 1;
+                    decor->state = 1;
                     obj->work[1] = pumpPumpAway_PulseNext;
                     pumpPumpAway_PulseNext++;
                 }
@@ -3121,23 +3121,23 @@ void pumpPumpAway_PulseUpdate(omObjData *obj) {
                         obj->trans.x = -(((rand8() << 8) | rand8()) % 301) - 100;
                     }
                     obj->trans.z = (rand8() & 1) ? -500.0f : 500.0f;
-                    gauge->state = 0;
+                    decor->state = 0;
                 }
                 break;
         }
     }
-    gauge->angle = PP_WRAP360(gauge->angle + 6.0f);
-    obj->scale.y = obj->scale.z = obj->scale.x = sindf(gauge->angle) * 0.03 + 0.5;
-    if ((pumpPumpAway_Fade >= 2 && gauge->state < 10) || (level > 350 && gauge->state == 0)) {
+    decor->angle = PP_WRAP360(decor->angle + 6.0f);
+    obj->scale.y = obj->scale.z = obj->scale.x = sindf(decor->angle) * 0.03 + 0.5;
+    if ((pumpPumpAway_Fade >= 2 && decor->state < 10) || (level > 350 && decor->state == 0)) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        gauge->state = 10;
-        gauge->stopped = 1;
+        decor->state = 10;
+        decor->stopped = 1;
     }
 }
 
 // Create one pulsing object.
 void pumpPumpAway_PulseCreate(omObjData *obj) {
-    PumpPumpAwayDecor *gauge;
+    PumpPumpAwayDecor *decor;
 
     if (pumpPumpAway_PulseModel == 0) {
         pumpPumpAway_PulseModel = obj->model[0] = ModelRead3(0x230005, 0x299);
@@ -3155,10 +3155,10 @@ void pumpPumpAway_PulseCreate(omObjData *obj) {
     obj->trans.z = (rand8() & 1) ? -500.0f : 500.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
     obj->func = pumpPumpAway_PulseUpdate;
-    gauge = &pumpPumpAway_Pulse[obj->work[0]];
-    gauge->state = 0;
-    gauge->stopped = 0;
-    gauge->angle = rand8();
+    decor = &pumpPumpAway_Pulse[obj->work[0]];
+    decor->state = 0;
+    decor->stopped = 0;
+    decor->angle = rand8();
 }
 
 // Add the six pulsing objects.
@@ -3224,7 +3224,7 @@ void pumpPumpAway_MainResultWait(omObjData *obj) {
 s32 pumpPumpAway_RecordCheck(void) {
     PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
     PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
-    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
+    PumpPumpAwayRecordDisp *disp = &pumpPumpAway_RecordDisp;
     u32 v;
 
     if (first->height > second->height) {
@@ -3232,7 +3232,7 @@ s32 pumpPumpAway_RecordCheck(void) {
     } else {
         v = (u16)(second->height * 0.01);
     }
-    return timer->record < v;
+    return disp->record < v;
 }
 
 // Give the winning team's players 10 coins and show their names.
@@ -3333,11 +3333,11 @@ void pumpPumpAway_MainFinish(omObjData *obj) {
 
 // Wait until the rockets have landed.
 void pumpPumpAway_MainLandWait(omObjData *obj) {
-    int new_var;
+    int bothLanded;
     PumpPumpAwayRocket *slots = pumpPumpAway_Rocket;
-    int new_var2;
-    new_var2 = pumpPumpAway_Rocket0Landed == 2;
-    new_var = new_var2 && (slots[1].landed == pumpPumpAway_Rocket0Landed);
+    int rocket0Landed;
+    rocket0Landed = pumpPumpAway_Rocket0Landed == 2;
+    bothLanded = rocket0Landed && (slots[1].landed == pumpPumpAway_Rocket0Landed);
     if ((pumpPumpAway_Rocket0Landed == 2) && (slots[1].landed == pumpPumpAway_Rocket0Landed)) {
         pumpPumpAway_StateStep = 1;
         obj->func = pumpPumpAway_MainFinish;
@@ -3355,9 +3355,9 @@ void pumpPumpAway_MainFadeWait(omObjData *obj) {
 // Start the fade when both rockets are ready.
 void pumpPumpAway_MainFadeStart(omObjData *obj) {
     PumpPumpAwayRocket *slots = pumpPumpAway_Rocket;
-    PumpPumpAwayRocket *new_var;
-    new_var = &slots[1];
-    if ((pumpPumpAway_Rocket0Landed != 0) && ((*new_var).landed != 0)) {
+    PumpPumpAwayRocket *rocket1;
+    rocket1 = &slots[1];
+    if ((pumpPumpAway_Rocket0Landed != 0) && ((*rocket1).landed != 0)) {
         pumpPumpAway_Fade = 1;
         pumpPumpAway_StateStep = 1;
         obj->func = pumpPumpAway_MainFadeWait;
@@ -3626,19 +3626,19 @@ void pumpPumpAway_RocketInit(void) {
 
 // Clear the height display values.
 void pumpPumpAway_HeightDispInit(void) {
-    PumpPumpAwayHeightDisp *gauge;
+    PumpPumpAwayHeightDisp *disp;
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
-        gauge = &pumpPumpAway_HeightDisp[i];
-        gauge->state = -1;
-        gauge->file = 0;
-        gauge->texture = 0;
-        gauge->model = 0;
-        gauge->alpha = 0;
+        disp = &pumpPumpAway_HeightDisp[i];
+        disp->state = -1;
+        disp->file = 0;
+        disp->texture = 0;
+        disp->model = 0;
+        disp->alpha = 0;
         for (j = 0; j < 8; j++) {
-            gauge->digitPos[j] = 0;
+            disp->digitPos[j] = 0;
         }
     }
 }
@@ -3657,11 +3657,11 @@ void pumpPumpAway_SmokeInit(void) {
 
 // Clear the parachute values.
 void pumpPumpAway_ParachuteInit(void) {
-    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
+    PumpPumpAwayParachute *parachute = &pumpPumpAway_Parachute;
 
-    result->state = -1;
-    result->side = -1;
-    result->angle = 0;
+    parachute->state = -1;
+    parachute->side = -1;
+    parachute->angle = 0;
 }
 
 // Clear the puff values.
@@ -3733,28 +3733,28 @@ void pumpPumpAway_Flyer2Init(void) {
 
 // Clear the swaying object values.
 void pumpPumpAway_SwayInit(void) {
-    PumpPumpAwayDecor *gauge;
+    PumpPumpAwayDecor *decor;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        gauge = &pumpPumpAway_Sway[i];
-        gauge->state = -1;
-        gauge->stopped = 0;
-        gauge->angle = 1.0f;
+        decor = &pumpPumpAway_Sway[i];
+        decor->state = -1;
+        decor->stopped = 0;
+        decor->angle = 1.0f;
     }
     pumpPumpAway_SwayModel = 0;
 }
 
 // Clear the pulsing object values.
 void pumpPumpAway_PulseInit(void) {
-    PumpPumpAwayDecor *gauge;
+    PumpPumpAwayDecor *decor;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        gauge = &pumpPumpAway_Pulse[i];
-        gauge->state = -1;
-        gauge->stopped = 0;
-        gauge->angle = 1.0f;
+        decor = &pumpPumpAway_Pulse[i];
+        decor->state = -1;
+        decor->stopped = 0;
+        decor->angle = 1.0f;
     }
     pumpPumpAway_PulseModel = 0;
 }

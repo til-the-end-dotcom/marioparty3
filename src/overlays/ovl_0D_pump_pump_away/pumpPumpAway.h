@@ -17,12 +17,12 @@
 // 5 one rocket is coming down, 6 fade to the landing, 7 landing, 8 "finish" message, 9 record
 // message, 10 result, 11 leave. The state is advanced by adding pumpPumpAway_StateStep.
 
-typedef struct PumpPumpAwayResult {
+typedef struct PumpPumpAwayParachute {
     /* 0x00 */ s32 state;
     /* 0x04 */ s32 side;
     /* 0x08 */ f32 angle;
     /* 0x0C */ omObjData *obj;
-} PumpPumpAwayResult; // sizeof 0x10
+} PumpPumpAwayParachute; // sizeof 0x10
 
 typedef struct PumpPumpAwayEntry {
     /* 0x00 */ s32 unk_00;
@@ -72,6 +72,7 @@ typedef struct PumpPumpAwayTank {
     /* 0x0C */ s32 fuel;
 } PumpPumpAwayTank; // sizeof 0x10
 
+// A Lakitu holding a height sign.
 typedef struct PumpPumpAwayMarker {
     /* 0x00 */ s32 state;
     /* 0x04 */ s32 step;
@@ -184,9 +185,9 @@ typedef struct PumpPumpAwayRocketHead {
 } PumpPumpAwayRocketHead;
 
 typedef struct PumpSkyScroll {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
-} PumpSkyScroll;
+    /* 0x00 */ u16 width;
+    /* 0x02 */ u16 height;
+} PumpSkyScroll; // size of the sky texture
 
 typedef struct MgCamDef {
     /* 0x00 */ f32 scissor[4];

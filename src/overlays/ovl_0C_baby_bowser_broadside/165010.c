@@ -1,7 +1,7 @@
 #include "common.h"
 #include "m212.h"
 
-typedef struct unk_80109EBC {
+typedef struct BroadsidePlayer {
     /* 0x00 */ s16 pad;
     /* 0x02 */ s16 chr;
     /* 0x04 */ s32 flags;
@@ -19,11 +19,11 @@ typedef struct unk_80109EBC {
     /* 0x4A */ char unk_4A[2];
     /* 0x4C */ f32 aimRot;
     /* 0x50 */ f32 orbitRot;
-    /* 0x54 */ struct BroadsideSlot30 *slots;
+    /* 0x54 */ struct BroadsideShotSlot *slots;
     /* 0x58 */ s16 cooldown;
     /* 0x5A */ s16 team;
-    /* 0x5C */ struct BroadsideShot *ball;
-} unk_80109EBC; // sizeof 0x60
+    /* 0x5C */ struct BroadsideBall *ball;
+} BroadsidePlayer; // sizeof 0x60
 
 void m212_InitEnvironment(void);
 
@@ -55,9 +55,9 @@ typedef struct BroadsideTeam {
     /* 0x16 */ char unk16[2];
 } BroadsideTeam; // sizeof 0x18
 extern BroadsideTeam *m212_teams;
-extern unk_80109EBC *m212_players;
+extern BroadsidePlayer *m212_players;
 
-typedef struct BroadsideCannon {
+typedef struct BroadsideStage {
     /* 0x00 */ s32 flags; // 1 before start, 2 playing, 4 over
     /* 0x04 */ f32 timer;
     /* 0x08 */ char unk08[0x10];
@@ -77,10 +77,10 @@ typedef struct BroadsideCannon {
     /* 0x5C */ f32 dirZ;
     /* 0x60 */ s8 spot;
     /* 0x61 */ s8 nextSpot;
-} BroadsideCannon; // sizeof 0x64
-extern BroadsideCannon *m212_stage;
+} BroadsideStage; // sizeof 0x64
+extern BroadsideStage *m212_stage;
 
-typedef struct BroadsideShot {
+typedef struct BroadsideBall {
     /* 0x00 */ s32 flags;
     /* 0x04 */ s16 *shapes;
     /* 0x08 */ char unk08[4];
@@ -90,9 +90,9 @@ typedef struct BroadsideShot {
     /* 0x2A */ s16 hitWall;
     /* 0x2C */ char unk2C[4];
     /* 0x30 */ s16 hitTarget;
-} BroadsideShot;
+} BroadsideBall;
 
-typedef struct BroadsideSlot30 {
+typedef struct BroadsideShotSlot {
     /* 0x00 */ s16 used;
     /* 0x02 */ s16 model;
     /* 0x04 */ f32 launchVelX; // set on firing and not read
@@ -104,8 +104,8 @@ typedef struct BroadsideSlot30 {
     /* 0x24 */ f32 angle;
     /* 0x28 */ s16 team;
     /* 0x2A */ char unk2A[2];
-    /* 0x2C */ BroadsideShot *mover;
-} BroadsideSlot30;
+    /* 0x2C */ BroadsideBall *mover;
+} BroadsideShotSlot;
 s32 m212_FindAnimModel(s16 model);
 void m212_SetAnimModelDispOn(s16, f32, f32, f32, s32, s32, s32, f32, f32);
 
@@ -160,30 +160,30 @@ typedef struct BroadsideGroup {
 } BroadsideGroup; // sizeof 0x14
 extern BroadsideGroup *m212_funcGroups;
 
-typedef struct BroadsideEntry24 {
+typedef struct BroadsideBillModel {
     /* 0x00 */ char unk00[0xC];
     /* 0x0C */ s16 model;
     /* 0x0E */ char unk0E[0x16];
-} BroadsideEntry24; // sizeof 0x24
-extern BroadsideEntry24 *m212_billModels;
+} BroadsideBillModel; // sizeof 0x24
+extern BroadsideBillModel *m212_billModels;
 
-typedef struct BroadsideTurnCtx {
+typedef struct BroadsideFuncState {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ s8 started;
     /* 0x05 */ char unk05[7];
-    /* 0x0C */ s8 unk0C; // in m212_ExecWinner: the winning team
+    /* 0x0C */ s8 unk0C; // winning team in m212_ExecWinner; which throwing motion is next in m212_UpdateCannonInput
     /* 0x0D */ s8 loser;
     /* 0x0E */ char unk0E[2];
-    /* 0x10 */ s8 unk10;
+    /* 0x10 */ s8 unk10;  // cleared by m212_ExecTimer, never read
     /* 0x11 */ char unk11[0xB];
     /* 0x1C */ s16 timer;
-    /* 0x1E */ s16 unk1E;
+    /* 0x1E */ s16 unk1E;  // cleared by m212_ExecSfxFadeOut, never read
     /* 0x20 */ char unk20[0xC];
     /* 0x2C */ f32 startRot;
     /* 0x30 */ f32 endRot;
     /* 0x34 */ char unk34[8];
-    /* 0x3C */ unk_80109EBC *anim;
-} BroadsideTurnCtx;
+    /* 0x3C */ BroadsidePlayer *anim;
+} BroadsideFuncState;
 void m212_AlignAngles(f32 *, f32 *);
 extern s16 m212_showResultPose;
 extern u8 D_800CB8B1_main[];
@@ -212,9 +212,9 @@ void m212_UpdateSystem(omObjData *);
 void m212_InitLava(omObjData *);
 void m212_InitPlayer(omObjData *);
 void m212_InitCamera(void);
-void m212_UpdateHitCounts(BroadsideFuncGroup *, BroadsideTurnCtx *);
-void m212_ExecTimer(BroadsideFuncGroup *, BroadsideTurnCtx *);
-void m212_ExecMinigameStart(BroadsideFuncGroup *, BroadsideTurnCtx *);
+void m212_UpdateHitCounts(BroadsideFuncGroup *, BroadsideFuncState *);
+void m212_ExecTimer(BroadsideFuncGroup *, BroadsideFuncState *);
+void m212_ExecMinigameStart(BroadsideFuncGroup *, BroadsideFuncState *);
 void m212_ExitOnWipeOut(omObjData *, BroadsideExitWork *);
 void m212_RestartModelAnim(s16);
 void m212_StartTargetWobble(f32);
@@ -237,20 +237,20 @@ typedef struct BroadsideComCtx {
     /* 0x20 */ char unk20[0xC];
     /* 0x2C */ f32 turnSpeed;
     /* 0x30 */ char unk30[0xC];
-    /* 0x3C */ unk_80109EBC *player;
+    /* 0x3C */ BroadsidePlayer *player;
 } BroadsideComCtx;
 void m212_UpdateComInput(BroadsideFuncGroup *, BroadsideComCtx *);
-void m212_RemoveShot(BroadsideSlot30 *);
-s16 m212_GetFreeShot(unk_80109EBC *);
-void m212_FireShot(omObjData *, BroadsideSlot30 *, f32, s16);
-void m212_ExecLoserPose(BroadsideFuncGroup *, BroadsideTurnCtx *);
-void m212_SetPlayerMotion(unk_80109EBC *, s16, u8);
-void m212_SetPlayerNextMotion(unk_80109EBC *, s16);
+void m212_RemoveShot(BroadsideShotSlot *);
+s16 m212_GetFreeShot(BroadsidePlayer *);
+void m212_FireShot(omObjData *, BroadsideShotSlot *, f32, s16);
+void m212_ExecLoserPose(BroadsideFuncGroup *, BroadsideFuncState *);
+void m212_SetPlayerMotion(BroadsidePlayer *, s16, u8);
+void m212_SetPlayerNextMotion(BroadsidePlayer *, s16);
 BroadsideGroup *m212_InitFuncGroup(omObjData *, s8, s32, s32);
 s16 m212_SetFunc(s8, s32, void *, void *, s32);
 s16 m212_FindBillModel(s32);
 void m212_SetBillModelDispOn(s16, f32, f32, f32, u8 *);
-void m212_MoveAndCollide(BroadsideShot *);
+void m212_MoveAndCollide(BroadsideBall *);
 
 typedef struct BabyBowserBroadsideSprite {
     /* 0x00 */ s8 active;
@@ -263,9 +263,9 @@ extern BabyBowserBroadsideSprite *m212_sprites;
 
 void GMesTimerValueSet(s16);
 void GMesTimerEnd(void);
-void m212_ExecSfxFadeOut(BroadsideFuncGroup *, BroadsideTurnCtx *);
-void m212_ExecWinner(BroadsideFuncGroup *, BroadsideTurnCtx *);
-void m212_ExecDraw(BroadsideFuncGroup *, BroadsideTurnCtx *);
+void m212_ExecSfxFadeOut(BroadsideFuncGroup *, BroadsideFuncState *);
+void m212_ExecWinner(BroadsideFuncGroup *, BroadsideFuncState *);
+void m212_ExecDraw(BroadsideFuncGroup *, BroadsideFuncState *);
 
 // Entry point of the overlay.
 void m212_OverlayMain(void) {
@@ -313,13 +313,13 @@ void m212_InitState(void) {
     s8 j;
     f32 base;
 
-    m212_stage = HuMemAllocTag(sizeof(BroadsideCannon), 0x7918);
-    memset(m212_stage, 0, sizeof(BroadsideCannon));
-    m212_players = HuMemAllocTag(4 * sizeof(unk_80109EBC), 0x7918);
-    memset(m212_players, 0, 4 * sizeof(unk_80109EBC));
+    m212_stage = HuMemAllocTag(sizeof(BroadsideStage), 0x7918);
+    memset(m212_stage, 0, sizeof(BroadsideStage));
+    m212_players = HuMemAllocTag(4 * sizeof(BroadsidePlayer), 0x7918);
+    memset(m212_players, 0, 4 * sizeof(BroadsidePlayer));
     for (i = 0; i < 4; i++) {
-        m212_players[i].slots = HuMemAllocTag(3 * sizeof(BroadsideSlot30), 0x7918);
-        memset(m212_players[i].slots, 0, 3 * sizeof(BroadsideSlot30));
+        m212_players[i].slots = HuMemAllocTag(3 * sizeof(BroadsideShotSlot), 0x7918);
+        memset(m212_players[i].slots, 0, 3 * sizeof(BroadsideShotSlot));
     }
     m212_teams = HuMemAllocTag(2 * sizeof(BroadsideTeam), 0x7918);
     memset(m212_teams, 0, 2 * sizeof(BroadsideTeam));
@@ -427,7 +427,7 @@ void m212_UpdateSystem(omObjData *obj) {
 }
 
 void m212_RotateStage(BroadsideModelGroup *group);
-void m212_MoveTarget(BroadsideModelGroup *group, BroadsideTurnCtx *ctx);
+void m212_MoveTarget(BroadsideModelGroup *group, BroadsideFuncState *ctx);
 void m212_WobbleTarget(void);
 void m212_UpdateStage(s32 obj);
 s16 m212_SetSprite(u16 prio, s32 dir, s32 file, u16 animated, s32 attr);
@@ -454,7 +454,7 @@ void m212_InitStage(omObjData *obj) {
     };
     s32 icons[8] = { 8, 9, 10, 11, 12, 13, 14, 15 };
     BroadsideModelGroup *group;
-    BroadsideSlot30 *slot;
+    BroadsideShotSlot *slot;
     BroadsideFuncCtx *ctx;
     s16 model;
     s16 id;
@@ -616,8 +616,8 @@ typedef struct BroadsidePlayerWork {
 } BroadsidePlayerWork;
 void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
 void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
-void m212_InitMover(BroadsideShot *, s32, f32, s16);
-void m212_UpdateCannonInput(BroadsideFuncGroup *, BroadsideTurnCtx *);
+void m212_InitMover(BroadsideBall *, s32, f32, s16);
+void m212_UpdateCannonInput(BroadsideFuncGroup *, BroadsideFuncState *);
 void m212_UpdateCannonPosition();
 void m212_UpdateShots();
 void m212_UpdatePlayerAnimation();
@@ -625,7 +625,7 @@ void m212_UpdatePlayer(omObjData *);
 
 // Load a player's character and cannonballs and add the player's functions.
 void m212_InitPlayer(omObjData *obj) {
-    unk_80109EBC *player;
+    BroadsidePlayer *player;
     s32 model;
     s32 motion;
     s32 group = 0x2B9;
@@ -642,6 +642,7 @@ void m212_InitPlayer(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(player->chr, 0), 1, 0);
     MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(player->chr, 2), 1, 0);
     MgPlayerMotionRegisterData(obj, 13, HuCharDataIdGet(player->chr, 0x2F), 1, 999);
+    // Donkey Kong has its own version of this motion.
     if (player->chr == 5) {
         MgPlayerMotionRegisterData(obj, 14, HuCharDataIdGet(player->chr, 0x38), 1, 999);
     } else {
@@ -660,7 +661,7 @@ void m212_InitPlayer(omObjData *obj) {
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     D_800EC280_minigame++;
     for (i = 0; i < 3; i++) {
-        player->slots[i].mover = HuMemAllocTag(sizeof(BroadsideShot), 0x7918);
+        player->slots[i].mover = HuMemAllocTag(sizeof(BroadsideBall), 0x7918);
         m212_InitMover(player->slots[i].mover, 6, 40.0f, player->slots[i].model);
         player->slots[i].mover->shapes[1] = m212_stage->arenaCollider;
         player->slots[i].mover->shapes[2] = m212_stage->targetCollider;
@@ -670,7 +671,7 @@ void m212_InitPlayer(omObjData *obj) {
         player->slots[i].mover->shapes[6] = m212_stage->wallColliders[3];
         Hu3DModelAttrChange(player->slots[i].model, 4, 4);
     }
-    player->ball = HuMemAllocTag(sizeof(BroadsideShot), 0x7918);
+    player->ball = HuMemAllocTag(sizeof(BroadsideBall), 0x7918);
     m212_InitMover(player->ball, 4, 50.0f, -1);
     player->ball->shapes[1] = m212_stage->aimColliders[0];
     player->ball->shapes[2] = m212_stage->aimColliders[1];
@@ -703,7 +704,7 @@ void m212_InitCamera(void) {
 }
 
 // Show each team's hit count, up to 99.
-void m212_UpdateHitCounts(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
+void m212_UpdateHitCounts(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
     s16 i;
     s16 tens;
     s16 ones;
@@ -722,7 +723,7 @@ void m212_UpdateHitCounts(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 // Count down 30 seconds, then finish and decide between win and draw.
-void m212_ExecTimer(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
+void m212_ExecTimer(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
     if (ctx->started == 0) {
         ctx->unk10 = 0;
         GMesCreate(0x1A, m212_stage->timer / 30.0f, 0xA0, 0x1C);
@@ -747,7 +748,7 @@ void m212_ExecTimer(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 // Wait 15 frames, then fade out all sound effects.
-void m212_ExecSfxFadeOut(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
+void m212_ExecSfxFadeOut(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
     if (ctx->started == 0) {
         ctx->timer = 0;
         ctx->unk1E = 0;
@@ -761,7 +762,7 @@ void m212_ExecSfxFadeOut(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 // Show START, hand the computer players their controls and start play.
-void m212_ExecMinigameStart(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
+void m212_ExecMinigameStart(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
     s16 i;
 
     if (ctx->started == 0) {
@@ -799,10 +800,10 @@ void m212_ExecMinigameStart(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 extern s16 m212_winnerStep;
-void m212_ExecWinnerPose(BroadsideFuncGroup *, BroadsideTurnCtx *);
+void m212_ExecWinnerPose(BroadsideFuncGroup *, BroadsideFuncState *);
 
 // Show the winning team and give both players 10 coins, then leave.
-void m212_ExecWinner(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
+void m212_ExecWinner(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
     s16 i;
     s16 id;
     s16 first;
@@ -855,7 +856,7 @@ void m212_ExecWinner(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 // Show the finish and draw messages, then leave.
-void m212_ExecDraw(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
+void m212_ExecDraw(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
     s16 i;
 
     if (ctx->started == 0) {
@@ -928,7 +929,7 @@ void m212_RotateStage(BroadsideModelGroup *group) {
 }
 
 // Glide the target between five spots.
-void m212_MoveTarget(BroadsideModelGroup *group, BroadsideTurnCtx *ctx) {
+void m212_MoveTarget(BroadsideModelGroup *group, BroadsideFuncState *ctx) {
     HmfModel *model = &HmfModelData[m212_stage->model];
     f32 fromX;
     f32 fromZ;
@@ -1025,7 +1026,7 @@ s16 m212_CheckShotBlocked();
 
 // Computer input: aim at the target and fire when the way is clear.
 void m212_UpdateComInput(BroadsideFuncGroup *group, BroadsideComCtx *ctx) {
-    unk_80109EBC *player = ctx->player;
+    BroadsidePlayer *player = ctx->player;
     omObjData *obj = group->object;
     HmfModel *model = &HmfModelData[m212_stage->model];
     f32 from;
@@ -1164,7 +1165,7 @@ typedef struct BroadsideAim {
     /* 0x00 */ char unk00[0x4C];
     /* 0x4C */ f32 angle;
     /* 0x50 */ char unk50[0xC];
-    /* 0x5C */ BroadsideShot *ball;
+    /* 0x5C */ BroadsideBall *ball;
 } BroadsideAim;
 
 // Returns TRUE if a shot along the current aim would hit a wall.
@@ -1180,8 +1181,8 @@ s16 m212_CheckShotBlocked(omObjData *obj, BroadsideAim *aim) {
 }
 
 // Fire with A and aim with the stick.
-void m212_UpdateCannonInput(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
-    unk_80109EBC *player = ctx->anim;
+void m212_UpdateCannonInput(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
+    BroadsidePlayer *player = ctx->anim;
     f32 from;
     f32 to;
     f32 stickX;
@@ -1241,8 +1242,8 @@ void m212_UpdateCannonInput(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 // Carry the cannon around the stage and limit its aim to 30 degrees either side.
-void m212_UpdateCannonPosition(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
-    unk_80109EBC *player = ctx->anim;
+void m212_UpdateCannonPosition(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
+    BroadsidePlayer *player = ctx->anim;
     omObjData *obj = group->object;
     f32 from;
     f32 to;
@@ -1297,10 +1298,10 @@ void m212_UpdateCannonPosition(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx)
 }
 
 // Fire a requested shot, move the cannonballs and score hits on the target.
-void m212_UpdateShots(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
-    unk_80109EBC *player = ctx->anim;
+void m212_UpdateShots(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
+    BroadsidePlayer *player = ctx->anim;
     omObjData *obj = group->object;
-    BroadsideSlot30 *slot = player->slots;
+    BroadsideShotSlot *slot = player->slots;
     s16 i;
     s16 id;
 
@@ -1340,7 +1341,7 @@ void m212_UpdateShots(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 // Burst a cannonball and free its slot.
-void m212_RemoveShot(BroadsideSlot30 *slot) {
+void m212_RemoveShot(BroadsideShotSlot *slot) {
     m212_SetAnimModelDispOn(m212_FindAnimModel(slot->team), slot->mover->pos.x,
                                         slot->mover->pos.y, slot->mover->pos.z, 0, 0, 0, 1.0f, 0.0f);
     Hu3DModelAttrChange(slot->model, 4, 4);
@@ -1348,9 +1349,9 @@ void m212_RemoveShot(BroadsideSlot30 *slot) {
 }
 
 // Index of a free cannonball slot, or -1.
-s16 m212_GetFreeShot(unk_80109EBC *player) {
+s16 m212_GetFreeShot(BroadsidePlayer *player) {
     s16 i;
-    BroadsideSlot30 *slots;
+    BroadsideShotSlot *slots;
 
     for (i = 0, slots = player->slots; i < 3; i++) {
         if (slots[i].used == 0) {
@@ -1364,7 +1365,7 @@ s16 m212_GetFreeShot(unk_80109EBC *player) {
 }
 
 // Launch a cannonball from the cannon, with smoke and rumble.
-void m212_FireShot(omObjData *obj, BroadsideSlot30 *slot, f32 angle, s16 team) {
+void m212_FireShot(omObjData *obj, BroadsideShotSlot *slot, f32 angle, s16 team) {
     u8 color[4];
     f32 sinA;
     f32 cosA;
@@ -1407,8 +1408,8 @@ void m212_FireShot(omObjData *obj, BroadsideSlot30 *slot, f32 angle, s16 team) {
 }
 
 // Winner: turn to the front and celebrate.
-void m212_ExecWinnerPose(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
-    unk_80109EBC *anim = ctx->anim;
+void m212_ExecWinnerPose(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
+    BroadsidePlayer *anim = ctx->anim;
     omObjData *obj = group->object;
     f32 t;
 
@@ -1439,8 +1440,8 @@ void m212_ExecWinnerPose(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
 }
 
 // Loser, or both teams on a draw: play the losing motion.
-void m212_ExecLoserPose(BroadsideFuncGroup *group, BroadsideTurnCtx *ctx) {
-    unk_80109EBC *anim = ctx->anim;
+void m212_ExecLoserPose(BroadsideFuncGroup *group, BroadsideFuncState *ctx) {
+    BroadsidePlayer *anim = ctx->anim;
     omObjData *obj = group->object;
 
     if (m212_showResultPose != 0) {
@@ -1473,12 +1474,12 @@ void m212_UpdatePlayerAnimation(BroadsideFuncGroup *groupCtx, BroadsideFuncCtx *
 }
 
 // Request a motion for the player.
-void m212_SetPlayerMotion(unk_80109EBC *player, s16 motion, u8 start) {
+void m212_SetPlayerMotion(BroadsidePlayer *player, s16 motion, u8 start) {
     player->updateAnimation = start;
     player->motion = motion;
 }
 
 // Set the motion to follow the requested one.
-void m212_SetPlayerNextMotion(unk_80109EBC *player, s16 motion) {
+void m212_SetPlayerNextMotion(BroadsidePlayer *player, s16 motion) {
     player->nextMotion = motion;
 }

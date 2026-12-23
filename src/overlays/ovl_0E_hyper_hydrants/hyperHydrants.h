@@ -5,7 +5,7 @@
 //
 // Each team has one half of the screen. One partner pumps by pressing A and B (or Z) in turn,
 // which builds water pressure; the other turns the hose with the Control Stick and, holding A,
-// sprays a wider but shorter fan. Big flames drop in and let out small flames of three sizes,
+// sprays a wider but shorter fan. Big fireballs drop in and let out small flames of three sizes,
 // which roam the team's half and come back after being put out. Each flame a team puts out adds
 // one to its counter. After 30 seconds the team with the higher counter wins; equal is a draw.
 //
@@ -25,11 +25,11 @@ enum {
     FLAME_ENTERING = 2
 };
 
-// The big flame's state.
+// The big fireball's state.
 enum {
-    BIG_FLAME_DROP = 0,
-    BIG_FLAME_BOUNCE = 1,
-    BIG_FLAME_STILL = 2
+    BIG_FIREBALL_DROP = 0,
+    BIG_FIREBALL_BOUNCE = 1,
+    BIG_FIREBALL_STILL = 2
 };
 
 #endif

@@ -34,15 +34,15 @@ typedef struct MgModeTblEntry {
     char unk_08[0xC];
 } MgModeTblEntry;
 extern MgModeTblEntry minigameInfoTbl[];
-extern u8 mgmode_GameList[8][20];
-extern u8 mgmode_GameListCount[8];
-extern u8 mgmode_LockedList[8][20];
-extern u8 mgmode_LockedListCount[8];
-extern u8 mgmode_ExtraGame41No;
-extern u8 mgmode_ExtraGame46No;
-extern u8 mgmode_ExtraGame47No;
-extern u16 mgmode_PlayedCount;
-extern u16 mgmode_ListedCount;
+extern u8 mgmode_FirstList[8][20];
+extern u8 mgmode_FirstListCount[8];
+extern u8 mgmode_SecondList[8][20];
+extern u8 mgmode_SecondListCount[8];
+extern u8 mgmode_StardustBattleNo;
+extern u8 mgmode_DizzyDinghiesNo;
+extern u8 mgmode_PuzzlePartyProNo;
+extern u16 mgmode_GameTotal;
+extern u16 mgmode_UnlockedCount;
 extern s16 mgmode_ExtraGameSlots;
 
 extern s16 mgmode_DebugModel;
@@ -84,7 +84,7 @@ void mgmode_GameListsMake(s32);
 void HmfLightStatSet(s32, s32, s32);
 void mgmode_SceneStart(void);
 extern s16 mgmode_ControllerNo;
-extern u8 mgmode_Flag1DSetF;
+extern u8 mgmode_GameGuyRoomOpenF;
 extern u8 mgmode_TypeHasThreeF;
 extern s16 mgmode_TypeCounts[];
 void mgmode_CameraProc(void);
@@ -184,7 +184,7 @@ void mgmode_SceneSetup(void) {
     m = &HmfModelData[D_800D0468_main];
     m->unk00 = (m->unk00 & 0xF9) | 3;
     Hu3DModelCameraSet(D_800D0468_main, 1);
-    mgmode_Flag1DSetF = 0;
+    mgmode_GameGuyRoomOpenF = 0;
     mgmode_TypeHasThreeF = 0;
     for (i = 0; i < 6; i++) {
         if (mgmode_TypeCounts[i] >= 3) {
@@ -192,8 +192,9 @@ void mgmode_SceneSetup(void) {
             break;
         }
     }
+    // Set at the end of the story by the best overall grade, 4 (storyResult_RecordProcCreate).
     if (_CheckFlag(0x1D) != 0) {
-        mgmode_Flag1DSetF = 1;
+        mgmode_GameGuyRoomOpenF = 1;
     }
     mgmode_DepthClearF = 0;
     Hu3DModelCameraSet(Hu3DHookFuncCreate(0, (void *)mgmode_DepthClear, 0), 2);
@@ -360,7 +361,7 @@ void mgmode_SceneStart(void) {
         mgmode_TypeMenuOpen();
         Hu3DMotionShiftSet(mgmode_Models[15], mgmode_RoomModelMotions[0], 0, 8, 2);
     }
-    if (mgmode_Flag1DSetF != 0) {
+    if (mgmode_GameGuyRoomOpenF != 0) {
         hmf = HmfModelData[mgmode_Models[3]].hmf;
         ((MgModeHmfPart *)hmf->unk60)[Hu3DObjIndexGet(hmf, "harigami_g")].unk24 = 1;
     }
@@ -387,7 +388,7 @@ void mgmode_SceneStart(void) {
                     mgmode_CursorSpeedSet(20);
                     mgmode_CursorPlaceSet(4);
                     mgmode_ViewMove(3, 20, 1, -1);
-                    if (mgmode_Flag1DSetF != 0) {
+                    if (mgmode_GameGuyRoomOpenF != 0) {
                         HuWinMesSet(mgmode_MesWin, 0x5703, -1, -1);
                     } else {
                         HuWinMesSet(mgmode_MesWin, 0x5704, -1, -1);
@@ -410,7 +411,7 @@ void mgmode_SceneStart(void) {
                 break;
             case 3:
                 if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
-                    if (mgmode_Flag1DSetF == 0) {
+                    if (mgmode_GameGuyRoomOpenF == 0) {
                         HuAudFXPlay(2);
                         HuWinMesSet(mgmode_MesWin, 0x5705, -1, -1);
                         while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -550,7 +551,7 @@ void mgmode_SceneStart(void) {
                         mgmode_MenuLevel = 4;
                         mgmode_CursorPlaceSet(4);
                         mgmode_ViewMove(3, 10, 1, -1);
-                        if (mgmode_Flag1DSetF != 0) {
+                        if (mgmode_GameGuyRoomOpenF != 0) {
                             HuWinMesSet(mgmode_MesWin, 0x5703, -1, -1);
                         } else {
                             HuWinMesSet(mgmode_MesWin, 0x5704, -1, -1);
@@ -1469,16 +1470,19 @@ void mgmode_PlayerFramePlace(s32 x, s16 y) {
     mgmode_SprSetPos(mgmode_PlayerIconSprs, 9, (s16)(((u16 *)mgmode_PlayerIconX)[3] + x - 56), y);
 }
 
-// Count and list the unlocked mini-games of each type.
+// Count and list the mini-games of each type; a game that is still locked is listed as 0xFF. Games
+// with the top bit of their table flags set go in the first list, which is shown before the second.
+// Extra games: Stardust Battle once the story has been finished, Dizzy Dinghies once every ordinary
+// game is unlocked, and Mario's Puzzle Party Pro after 1000 coins in Game Guy's room.
 void mgmode_GameListsMake(s32 arg0) {
     s16 i;
     s16 type;
     s16 n;
 
-    mgmode_PlayedCount = 0;
-    mgmode_ListedCount = 0;
+    mgmode_GameTotal = 0;
+    mgmode_UnlockedCount = 0;
     for (i = 0; i < 8; i++) {
-        mgmode_TypeTotals[i] = mgmode_TypeCounts[i] = mgmode_GameListCount[i] = mgmode_LockedListCount[i] = 0;
+        mgmode_TypeTotals[i] = mgmode_TypeCounts[i] = mgmode_FirstListCount[i] = mgmode_SecondListCount[i] = 0;
     }
     for (i = 0; i < 0x47; i++) {
         type = D_800A6D44_main[i].minigameType;
@@ -1490,60 +1494,60 @@ void mgmode_GameListsMake(s32 arg0) {
         }
         if (GWMgUnlockCheck(i) != 0) {
             mgmode_TypeCounts[type]++;
-            mgmode_ListedCount++;
+            mgmode_UnlockedCount++;
             if (minigameInfoTbl[i].flags >> 15) {
-                mgmode_GameList[type][mgmode_GameListCount[type]] = i;
-                mgmode_GameListCount[type]++;
+                mgmode_FirstList[type][mgmode_FirstListCount[type]] = i;
+                mgmode_FirstListCount[type]++;
             } else {
-                mgmode_LockedList[type][mgmode_LockedListCount[type]] = i;
-                mgmode_LockedListCount[type]++;
+                mgmode_SecondList[type][mgmode_SecondListCount[type]] = i;
+                mgmode_SecondListCount[type]++;
             }
             mgmode_MonitorFaceTbl[type][mgmode_TypeTotals[type]] = i;
         } else {
             if (minigameInfoTbl[i].flags >> 15) {
-                mgmode_GameList[type][mgmode_GameListCount[type]] = 0xFF;
-                mgmode_GameListCount[type]++;
+                mgmode_FirstList[type][mgmode_FirstListCount[type]] = 0xFF;
+                mgmode_FirstListCount[type]++;
             } else {
-                mgmode_LockedList[type][mgmode_LockedListCount[type]] = 0xFF;
-                mgmode_LockedListCount[type]++;
+                mgmode_SecondList[type][mgmode_SecondListCount[type]] = 0xFF;
+                mgmode_SecondListCount[type]++;
             }
             mgmode_MonitorFaceTbl[type][mgmode_TypeTotals[type]] = 0xFF;
         }
         mgmode_TypeTotals[type]++;
-        mgmode_PlayedCount++;
+        mgmode_GameTotal++;
     }
     for (type = 0; type < 7; type++) {
         n = 0;
-        for (i = 0; i < mgmode_GameListCount[type]; i++) {
-            mgmode_MonitorFaceTbl[type][n++] = mgmode_GameList[type][i];
+        for (i = 0; i < mgmode_FirstListCount[type]; i++) {
+            mgmode_MonitorFaceTbl[type][n++] = mgmode_FirstList[type][i];
         }
-        for (i = 0; i < mgmode_LockedListCount[type]; i++) {
-            mgmode_MonitorFaceTbl[type][n++] = mgmode_LockedList[type][i];
+        for (i = 0; i < mgmode_SecondListCount[type]; i++) {
+            mgmode_MonitorFaceTbl[type][n++] = mgmode_SecondList[type][i];
         }
     }
     mgmode_ExtraGameSlots = 3;
     mgmode_TypeCounts[7] = 0;
     if (_CheckFlag(0x1E)) {
-        mgmode_ExtraGame41No = 0x41;
+        mgmode_StardustBattleNo = 0x41;
         mgmode_TypeCounts[7]++;
-        mgmode_ListedCount++;
+        mgmode_UnlockedCount++;
     } else {
-        mgmode_ExtraGame41No = 0xFF;
+        mgmode_StardustBattleNo = 0xFF;
     }
     if (mgmode_TypeCounts[0] >= 20 && mgmode_TypeCounts[1] >= 10 && mgmode_TypeCounts[2] >= 10 &&
         mgmode_TypeCounts[3] >= 8 && mgmode_TypeCounts[4] >= 10 && mgmode_TypeCounts[5] >= 6) {
-        mgmode_ExtraGame46No = 0x46;
+        mgmode_DizzyDinghiesNo = 0x46;
         mgmode_TypeCounts[7]++;
-        mgmode_ListedCount++;
+        mgmode_UnlockedCount++;
     } else {
-        mgmode_ExtraGame46No = 0xFF;
+        mgmode_DizzyDinghiesNo = 0xFF;
     }
     if (_CheckFlag(0x1F)) {
-        mgmode_ExtraGame47No = 0x47;
+        mgmode_PuzzlePartyProNo = 0x47;
         mgmode_TypeCounts[7]++;
-        mgmode_ListedCount++;
+        mgmode_UnlockedCount++;
     } else {
-        mgmode_ExtraGame47No = 0xFF;
+        mgmode_PuzzlePartyProNo = 0xFF;
     }
 }
 

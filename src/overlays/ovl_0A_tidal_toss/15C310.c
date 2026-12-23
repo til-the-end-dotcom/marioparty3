@@ -168,24 +168,24 @@ void tidalToss_StageCreate(void) {
 
 typedef struct TidalTossSub {
     /* 0x00 */ char unk00[0xC];
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x0C */ f32 prevX;
+    /* 0x10 */ f32 prevY;
+    /* 0x14 */ f32 prevZ;
+    /* 0x18 */ f32 heldSpeed;   // speed kept while input bit 0x20 is set
     /* 0x1C */ char unk1C[8];
-    /* 0x24 */ u32 unk24;
-    /* 0x28 */ u16 unk28;
-    /* 0x2A */ u8 unk2A;
+    /* 0x24 */ u32 voice;
+    /* 0x28 */ u16 prevInput;
+    /* 0x2A */ u8 knockedOut;
     /* 0x2B */ char unk2B;
-    /* 0x2C */ u8 unk2C;
-    /* 0x2D */ u8 unk2D;
+    /* 0x2C */ u8 chr;
+    /* 0x2D */ u8 group;        // 0 for the middle player
     /* 0x2E */ char unk2E;
-    /* 0x2F */ u8 unk2F;
-    /* 0x30 */ u8 unk30;
+    /* 0x2F */ u8 result;       // 1 in the game or winner, 0 out or loser
+    /* 0x30 */ u8 isCpu;
     /* 0x31 */ char unk31[0x13];
     /* 0x44 */ s32 unk44;
     /* 0x48 */ char unk48[4];
-    /* 0x4C */ f32 unk4C;
+    /* 0x4C */ f32 unk4C;       // set at random, never read
 } TidalTossSub;
 typedef struct TidalTossTrail {
     /* 0x00 */ s16 unk00;
@@ -194,11 +194,11 @@ typedef struct TidalTossTrail {
 } TidalTossTrail; // sizeof 0xC
 typedef struct TidalTossPlayerWork {
     /* 0x000 */ char unk000[0x38];
-    /* 0x038 */ f32 unk038;
+    /* 0x038 */ f32 gravity;    // probably; set when a wave or the edge knocks a player
     /* 0x03C */ f32 angle;
-    /* 0x040 */ f32 unk040;
+    /* 0x040 */ f32 speed;
     /* 0x044 */ char unk044[4];
-    /* 0x048 */ f32 unk048;
+    /* 0x048 */ f32 radius;
     /* 0x04C */ f32 unk04C;
     /* 0x050 */ char unk050[2];
     /* 0x052 */ u8 unk052;
@@ -211,11 +211,11 @@ typedef struct TidalTossPlayerWork {
     /* 0x0A0 */ f32 unk0A0;
     /* 0x0A4 */ f32 unk0A4;
     /* 0x0A8 */ char unk0A8[4];
-    /* 0x0AC */ f32 weight;
+    /* 0x0AC */ f32 scale;      // model scale, by character model
     /* 0x0B0 */ char unk0B0[4];
     /* 0x0B4 */ f32 unk0B4;
     /* 0x0B8 */ char unk0B8[6];
-    /* 0x0BE */ u16 unk0BE;
+    /* 0x0BE */ u16 hitTimer;   // probably
     /* 0x0C0 */ char unk0C0[0xC];
     /* 0x0CC */ f32 unk0CC;
     /* 0x0D0 */ u16 unk0D0;
@@ -230,19 +230,19 @@ typedef struct TidalTossCloud {
     /* 0x02 */ s16 y;
     /* 0x04 */ f32 posX;
     /* 0x08 */ f32 posY;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
+    /* 0x0C */ f32 scaleX;  // also the step of phaseX
+    /* 0x10 */ f32 scaleY;  // also the step of phaseY
+    /* 0x14 */ f32 phaseX;
+    /* 0x18 */ f32 phaseY;
+    /* 0x1C */ f32 unk1C;   // set at random, never read
+    /* 0x20 */ f32 unk20;   // set at random, never read
 } TidalTossCloud; // sizeof 0x24
 typedef struct TidalTossWave {
-    /* 0x00 */ f32 timer;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ u8 type;
+    /* 0x00 */ f32 radius;
+    /* 0x04 */ f32 height;
+    /* 0x08 */ f32 speed;
+    /* 0x0C */ f32 push;    // speed given to a player it hits
+    /* 0x10 */ u8 type;     // 0 free, 1 small, 2 medium, 3 big
 } TidalTossWave; // sizeof 0x14
 extern TidalTossWave tidalToss_Waves[8];
 typedef struct TidalTossPos2 {
@@ -259,7 +259,7 @@ extern s16 tidalToss_SkySprGrp[];
 extern s16 tidalToss_CloudSprGrp[];
 extern s16 tidalToss_WaterModel;
 extern s16 tidalToss_WaterSprFile;
-s16 tidalToss_SprLoad(s32 arg0);
+s16 tidalToss_SprLoad(s32 file);
 s16 tidalToss_SprGrpCreate(s16 sprite, s16 count);
 u32 tidalToss_Rand(void);
 void tidalToss_Main(void);
@@ -291,16 +291,16 @@ void tidalToss_MainCreate(omObjData *obj) {
     tidalToss_WaterSprFile = tidalToss_SprLoad(0x2B0001);
     for (i = 0, wave = tidalToss_Waves; i < 8; i++, wave++) {
         wave->type = 0;
-        wave->timer = wave->unk4 = wave->unk8 = wave->unkC = 0.0f;
+        wave->radius = wave->height = wave->speed = wave->push = 0.0f;
     }
     tidalToss_CloudSprFile = tidalToss_SprLoad(0x2B0002);
     tidalToss_CloudSprGrp[0] = tidalToss_SprGrpCreate(tidalToss_CloudSprFile, 3);
     for (cloud = tidalToss_Clouds, i = 0; i < 3; i++, cloud++) {
         cloud->x = cloud->posX = tidalToss_CloudStartX[i].x;
         cloud->y = cloud->posY = tidalToss_CloudStartY[i].x;
-        cloud->unkC = cloud->unk10 = tidalToss_CloudScale[i];
-        cloud->unk14 = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 360.0;
-        cloud->unk18 = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 360.0;
+        cloud->scaleX = cloud->scaleY = tidalToss_CloudScale[i];
+        cloud->phaseX = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 360.0;
+        cloud->phaseY = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 360.0;
         cloud->unk1C = 2.0 * ((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0)) + 2.0;
         cloud->unk20 = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 1.5 + 1.0;
         HuSprAttrSet(tidalToss_CloudSprGrp[0], i, 0x20005808);
@@ -309,7 +309,7 @@ void tidalToss_MainCreate(omObjData *obj) {
     obj->func = tidalToss_Main;
 }
 
-// Create a collision object.
+// Create an object that only holds size values for the shared collision code (probably).
 void tidalToss_Collision1Create(omObjData *obj) {
     TidalTossWork *work = HuMemAllocTag(sizeof(TidalTossWork), 0x7918);
 
@@ -324,7 +324,7 @@ void tidalToss_Collision1Create(omObjData *obj) {
     obj->func = NULL;
 }
 
-// Create the outer collision object.
+// The same with a much larger radius (probably the outer edge of the pool).
 void tidalToss_Collision2Create(omObjData *obj) {
     TidalTossWork *work = HuMemAllocTag(sizeof(TidalTossWork), 0x7918);
 
@@ -388,7 +388,7 @@ void tidalToss_Main(void) {
             total = 0;
             for (i = 0; i < 4; i++) {
                 if (i != tidalToss_SoloPlayerNo) {
-                    total += ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->unk2F;
+                    total += ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->result;
                 }
             }
             if (total == 0) {
@@ -403,11 +403,11 @@ void tidalToss_Main(void) {
             break;
         case 3:
             if (tidalToss_WinnerNo == tidalToss_SoloPlayerNo) {
-                ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->unk2F = 1;
+                ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->result = 1;
             } else {
                 for (i = 0; i < 4; i++) {
                     if (i != tidalToss_SoloPlayerNo) {
-                        ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->unk2F = 1;
+                        ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->result = 1;
                     }
                 }
             }
@@ -421,12 +421,12 @@ void tidalToss_Main(void) {
             if (GMesStatGet() == 0) {
                 if (--tidalToss_WaitTimer == 0) {
                     if (tidalToss_WinnerNo == tidalToss_SoloPlayerNo) {
-                        GMesCreate(0x16, ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->unk2C);
+                        GMesCreate(0x16, ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->chr);
                         HuAudSeqPlay(0x65);
                     } else {
                         for (i = 0, n = 0; i < 4; i++) {
                             if (i != tidalToss_SoloPlayerNo) {
-                                names[n] = ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->unk2C;
+                                names[n] = ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->chr;
                                 n++;
                             }
                         }
@@ -470,34 +470,34 @@ void tidalToss_Main(void) {
 
     for (wave = tidalToss_Waves, i = 0; i < 8; i++, wave++) {
         if (wave->type != 0) {
-            wave->timer += wave->unk8;
-            if (wave->timer >= 900.0) {
+            wave->radius += wave->speed;
+            if (wave->radius >= 900.0) {
                 wave->type = 0;
-                wave->timer = 0.0f;
+                wave->radius = 0.0f;
             }
-            if (wave->timer >= 160.0) {
-                wave->unk8 = (1.15 - wave->type * 0.15) * 20.0;
+            if (wave->radius >= 160.0) {
+                wave->speed = (1.15 - wave->type * 0.15) * 20.0;
             }
         }
     }
 
     for (cloud = tidalToss_Clouds, i = 0; i < 3; i++, cloud++) {
-        cloud->posX = cloud->x + sindf(cloud->unk14) * 8.0;
-        cloud->posY = cloud->y + sindf(cloud->unk18) * 6.0;
-        cloud->unk14 += cloud->unkC;
-        if (cloud->unk14 >= 360.0) {
-            cloud->unk14 -= 360.0;
+        cloud->posX = cloud->x + sindf(cloud->phaseX) * 8.0;
+        cloud->posY = cloud->y + sindf(cloud->phaseY) * 6.0;
+        cloud->phaseX += cloud->scaleX;
+        if (cloud->phaseX >= 360.0) {
+            cloud->phaseX -= 360.0;
         }
-        cloud->unk18 += cloud->unk10;
-        if (cloud->unk18 >= 360.0) {
-            cloud->unk18 -= 360.0;
+        cloud->phaseY += cloud->scaleY;
+        if (cloud->phaseY >= 360.0) {
+            cloud->phaseY -= 360.0;
         }
         sprGrp = &tidalToss_CloudSprGrp;
         spr = HuSprGet(*sprGrp, i);
         spr->unk_48 = cloud->posX;
         spr->unk_4C = cloud->posY;
-        scaleX = cloud->unkC + sindf(cloud->unk14 * 6.0) * 0.1;
-        HuSprScaleSet(*sprGrp, i, scaleX, cloud->unk10 - sindf(cloud->unk14 * 6.0) * 0.1);
+        scaleX = cloud->scaleX + sindf(cloud->phaseX * 6.0) * 0.1;
+        HuSprScaleSet(*sprGrp, i, scaleX, cloud->scaleY - sindf(cloud->phaseX * 6.0) * 0.1);
     }
 
     if (D_800D530C_main == 1 && WipeStatGet() == 0) {
@@ -887,7 +887,7 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
         for (wave = tidalToss_Waves, j = 0; j < 8; j++, wave++) {
             if (wave->type != 0) {
                 save = *dst;
-                d = wave->timer - dist;
+                d = wave->radius - dist;
                 ad = fabs(d);
                 r = dist;
                 if (ad >= 100.0) {
@@ -895,9 +895,9 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
                 } else if (((d < 34.0) & (d >= 0.0) && dst->ob[2] > 0.0) || ((d > -34.0) & (d <= 0.0) && dst->ob[2] <= 0.0)) {
                     x = src->ob[0] / r;
                     z = src->ob[2] / r;
-                    dst->ob[0] = x * wave->timer;
-                    dst->ob[1] = src->ob[1] + wave->unk4;
-                    dst->ob[2] = z * wave->timer;
+                    dst->ob[0] = x * wave->radius;
+                    dst->ob[1] = src->ob[1] + wave->height;
+                    dst->ob[2] = z * wave->radius;
                     dst->cn[0] = src->cn[0];
                     dst->cn[1] = src->cn[1];
                     dst->cn[2] = src->cn[2];
@@ -905,7 +905,7 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
                 } else {
                     t = 1.0 - ad / 100.0;
                     t = t * t;
-                    dst->ob[1] = src->ob[1] + wave->unk4 * t;
+                    dst->ob[1] = src->ob[1] + wave->height * t;
                     dst->cn[0] = (s32)((f32)src->cn[0] * (t * 0.5 + 0.5));
                     dst->cn[1] = (s32)((f32)src->cn[1] * (t * 0.5 + 0.5));
                     dst->cn[2] = (s32)((f32)src->cn[2] * (t * 0.5 + 0.5));
@@ -932,25 +932,25 @@ void tidalToss_WaveStart(f32 power) {
 
     for (i = 0; i < 8; i++, wave++) {
         if (wave->type == 0) {
-            wave->timer = 0;
+            wave->radius = 0;
             if (power <= 150.0) {
                 HuAudFXPlay(0x343);
                 wave->type = 1;
-                wave->unk8 = 20.0f;
-                wave->unk4 = 60.0f;
-                wave->unkC = 16.0f;
+                wave->speed = 20.0f;
+                wave->height = 60.0f;
+                wave->push = 16.0f;
             } else if (power <= 250.0) {
                 HuAudFXPlay(0x346);
                 wave->type = 2;
-                wave->unk8 = 20.0f;
-                wave->unk4 = 120.0f;
-                wave->unkC = 20.0f;
+                wave->speed = 20.0f;
+                wave->height = 120.0f;
+                wave->push = 20.0f;
             } else {
                 HuAudFXPlay(0x345);
                 wave->type = 3;
-                wave->unk8 = 26.0f;
-                wave->unk4 = 240.0f;
-                wave->unkC = 30.0f;
+                wave->speed = 26.0f;
+                wave->height = 240.0f;
+                wave->push = 30.0f;
             }
             return;
         }
@@ -969,20 +969,20 @@ void tidalToss_PlayerCreateAll(void) {
 }
 
 typedef struct TidalTossSetupSub {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
+    /* 0x00 */ f32 startX;
+    /* 0x04 */ f32 startY;
+    /* 0x08 */ f32 startZ;
     /* 0x0C */ char unkC[0x10];
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ char unk20[4];
-    /* 0x24 */ s32 unk24;
+    /* 0x24 */ s32 voice;
     /* 0x28 */ char unk28[3];
-    /* 0x2B */ u8 unk2B;
-    /* 0x2C */ s8 unk2C;
-    /* 0x2D */ u8 unk2D;
-    /* 0x2E */ u8 unk2E;
-    /* 0x2F */ u8 unk2F;
-    /* 0x30 */ s8 unk30;
+    /* 0x2B */ u8 playerNo;
+    /* 0x2C */ s8 chr;
+    /* 0x2D */ u8 group;
+    /* 0x2E */ u8 level;
+    /* 0x2F */ u8 result;
+    /* 0x30 */ s8 isCpu;
     /* 0x31 */ char unk31[0x33];
 } TidalTossSetupSub; // sizeof 0x64
 typedef struct TidalTossSetupWork {
@@ -1044,17 +1044,17 @@ void tidalToss_PlayerInit(omObjData *obj) {
     work->unk158 = HuMemAllocTag(sizeof(TidalTossSetupSub), 0x7918);
     memset(work->unk158, 0, sizeof(TidalTossSetupSub));
     sub = work->unk158;
-    sub->unk2B = player;
-    sub->unk2D = GwPlayer[tidalToss_InitNo].group;
-    sub->unk2C = chr;
-    sub->unk30 = GwPlayer[player].stat & 1;
-    sub->unk2E = GwPlayer[player].cpu_difficulty;
-    sub->unk2F = 0;
+    sub->playerNo = player;
+    sub->group = GwPlayer[tidalToss_InitNo].group;
+    sub->chr = chr;
+    sub->isCpu = GwPlayer[player].stat & 1;
+    sub->level = GwPlayer[player].cpu_difficulty;
+    sub->result = 0;
     sub->unk1C = 11.0f;
-    sub->unk0 = obj->trans.x;
-    sub->unk4 = obj->trans.y;
-    sub->unk8 = obj->trans.z;
-    if (sub->unk2D != 0) {
+    sub->startX = obj->trans.x;
+    sub->startY = obj->trans.y;
+    sub->startZ = obj->trans.z;
+    if (sub->group != 0) {
         n = tidalToss_RingNo;
         obj->trans.x = tidalToss_StartPos[n + 1].x;
         obj->trans.y = tidalToss_StartPos[n + 1].y;
@@ -1080,7 +1080,7 @@ void tidalToss_PlayerInit(omObjData *obj) {
         obj->func = tidalToss_SoloPlayerMain;
     }
     attr = 0x2DD;
-    if (sub->unk2D != 0) {
+    if (sub->group != 0) {
         for (i = 9; i < 12; i++) {
             obj->model[i] = ModelRead3(0x320003, (u16)attr);
             Hu3DMotionSpeedSet(obj->model[i], 0.5f);
@@ -1090,7 +1090,7 @@ void tidalToss_PlayerInit(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
     MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
     MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0x13);
-    if (sub->unk2D != 0) {
+    if (sub->group != 0) {
         MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
         MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 1), 1, 0);
         MgPlayerMotionRegisterData(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
@@ -1099,7 +1099,7 @@ void tidalToss_PlayerInit(omObjData *obj) {
         MgPlayerMotionRegisterData(obj, 0xA, HuCharDataIdGet(chr, 0x11), 1, 0x27);
         MgPlayerMotionRegister(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
         MgPlayerMotionRegisterData(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
-        sub->unk24 = mdl | 0x2F;
+        sub->voice = mdl | 0x2F;
         MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
         MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
     } else {
@@ -1107,37 +1107,37 @@ void tidalToss_PlayerInit(omObjData *obj) {
         MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
         switch (mdl >> 16) {
             case 2:
-                sub->unk24 = mdl | 0x30;
+                sub->voice = mdl | 0x30;
                 MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
                 MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 3:
-                sub->unk24 = mdl | 0x30;
+                sub->voice = mdl | 0x30;
                 MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
                 MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 7:
-                sub->unk24 = mdl | 0x30;
+                sub->voice = mdl | 0x30;
                 MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
                 MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
                 break;
             case 5:
-                sub->unk24 = mdl | 0x2F;
+                sub->voice = mdl | 0x2F;
                 MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
                 MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 6:
-                sub->unk24 = mdl | 0x2F;
+                sub->voice = mdl | 0x2F;
                 MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
                 MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 9:
-                sub->unk24 = mdl | 0x2F;
+                sub->voice = mdl | 0x2F;
                 MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
                 MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             default:
-                sub->unk24 = mdl | 0x2F;
+                sub->voice = mdl | 0x2F;
                 MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
                 MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
                 break;
@@ -1187,14 +1187,14 @@ void tidalToss_PlayerWorkInit(omObjData *obj, u32 file, s32 index, u16 player, u
     MgPlayerFallSpeedSet(obj, 1000.0f);
     switch (file >> 16) {
         case 6:
-            work->weight = 0.8f;
+            work->scale = 0.8f;
             break;
         case 5:
-            work->weight = 0.9f;
+            work->scale = 0.9f;
             break;
         case 4:
         default:
-            work->weight = 1.0f;
+            work->scale = 1.0f;
             break;
     }
 }
@@ -1206,16 +1206,16 @@ typedef struct TidalTossAi {
     /* 0x20 */ f32 power;
     /* 0x24 */ s32 voice;
     /* 0x28 */ u16 prevInput;
-    /* 0x2A */ u8 thrown;
+    /* 0x2A */ u8 thrown;    // the pound has already made its wave
     /* 0x2B */ char unk2B[3];
     /* 0x2E */ u8 level;
     /* 0x2F */ u8 result;
     /* 0x30 */ u8 isCpu;
     /* 0x31 */ char unk31;
-    /* 0x32 */ u16 state;
-    /* 0x34 */ u16 timer;
-    /* 0x36 */ u16 count;
-    /* 0x38 */ u16 unk38;
+    /* 0x32 */ u16 state;    // computer player's step
+    /* 0x34 */ u16 jumpTarget; // height at which a computer middle player pounds
+    /* 0x36 */ u16 smallJumps; // small jumps left before the next high one
+    /* 0x38 */ u16 unk38;    // set, never read
     /* 0x3A */ char unk3A[0xA];
     /* 0x44 */ f32 bob;
 } TidalTossAi;
@@ -1235,7 +1235,7 @@ void tidalToss_SoloPlayerMain(omObjData *obj) {
     switch (tidalToss_State) {
         case 0:
             ai->bob = 0.0f;
-            ai->count = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 12.0);
+            ai->smallJumps = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 12.0);
             ai->unk38 = 0;
             break;
         case 2:
@@ -1355,36 +1355,36 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
     sub = work->unk158;
     player = work->pad;
     btn = MgPlayerStateGet(obj);
-    sub->unkC = obj->trans.x;
-    sub->unk10 = obj->trans.y;
-    sub->unk14 = obj->trans.z;
+    sub->prevX = obj->trans.x;
+    sub->prevY = obj->trans.y;
+    sub->prevZ = obj->trans.z;
     dist = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
     switch (tidalToss_State) {
         case 0:
-            sub->unk2F = 1;
-            sub->unk2A = 0;
+            sub->result = 1;
+            sub->knockedOut = 0;
             sub->unk44 = 0;
             sub->unk4C = (s32)((f32)(s32)tidalToss_Rand() * 1.52587890625e-05 * 10.0);
             break;
         case 1:
             break;
         case 2:
-            if (sub->unk30 != 0) {
+            if (sub->isCpu != 0) {
                 D_800D20A1_main[player] = 0;
                 D_800CBB6E_main[player] = 0;
                 D_800D5558_main[player] = 0;
                 D_800CDA7C_main[player] = 0;
                 tidalToss_ComRingInput(obj, dist);
             }
-            if (work->unk0BE == 0) {
+            if (work->hitTimer == 0) {
                 for (wave = tidalToss_Waves, i = 0; i < 8; i++, wave++) {
                     if (wave->type == 0) {
                         continue;
                     }
-                    if (!(fabsf(wave->timer - dist) <= wave->unk8 * 0.75)) {
+                    if (!(fabsf(wave->radius - dist) <= wave->speed * 0.75)) {
                         continue;
                     }
-                    if (!(obj->trans.y < wave->unk4)) {
+                    if (!(obj->trans.y < wave->height)) {
                         continue;
                     }
                     angle = tidalToss_AngleGet(obj->trans.x, obj->trans.z);
@@ -1398,16 +1398,16 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
                     if (fabs(rot - angle) < 90.0) {
                         MgPlayerMotionSet(obj, 10);
                         work->angle = angle;
-                        work->unk040 = wave->unkC;
+                        work->speed = wave->push;
                         btn |= 0x800;
                     } else {
                         MgPlayerMotionSet(obj, 9);
                         work->angle = angle + 180.0;
-                        work->unk040 = -wave->unkC;
+                        work->speed = -wave->push;
                         btn |= 0x400;
                     }
-                    work->unk038 = -0.735f;
-                    work->unk0BE = 94;
+                    work->gravity = -0.735f;
+                    work->hitTimer = 94;
                     MgPlayerSePlay(work, 8);
                     switch (wave->type) {
                         case 1:
@@ -1428,8 +1428,8 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
             }
             break;
         case 3:
-            if (work->unk0BE != 0) {
-                work->unk0BE = 1;
+            if (work->hitTimer != 0) {
+                work->hitTimer = 1;
             }
         case 4:
             D_800CBB6E_main[player] = 0;
@@ -1446,15 +1446,15 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
             if ((angle > 8.0 && angle < 352.0) || (angle < -8.0 && angle > -352.0)) {
                 break;
             }
-            if (sub->unk2F == 1) {
-                if (sub->unk2A == 0) {
+            if (sub->result == 1) {
+                if (sub->knockedOut == 0) {
                     MgPlayerMotionForce(obj, 13);
-                    CharVoicePlay(sub->unk24);
+                    CharVoicePlay(sub->voice);
                 }
                 GwPlayer[work->player].bonusCoin += 10;
-                sub->unk2F++;
-            } else if (sub->unk2F == 0) {
-                sub->unk2F--;
+                sub->result++;
+            } else if (sub->result == 0) {
+                sub->result--;
             }
             break;
         case 6:
@@ -1474,45 +1474,45 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
         obj->trans.x = obj->trans.x / dist * 190.0;
         obj->trans.z = obj->trans.z / dist * 190.0;
     }
-    if ((btn & 0xC00) && sub->unk2A == 0) {
-        if (690.0 - work->unk048 <= dist && tidalToss_State == 2) {
+    if ((btn & 0xC00) && sub->knockedOut == 0) {
+        if (690.0 - work->radius <= dist && tidalToss_State == 2) {
             if (btn & 0x400) {
-                work->unk040 = -24.0f;
+                work->speed = -24.0f;
             } else {
-                work->unk040 = 24.0f;
+                work->speed = 24.0f;
             }
             MgPlayerHitFlagSet(obj, 0, 1);
             MgPlayerHitFlagSet(obj, 2, 2);
-            work->unk038 = -1.0289999f;
-            sub->unk2A = 1;
-            sub->unk2F = 0;
+            work->gravity = -1.0289999f;
+            sub->knockedOut = 1;
+            sub->result = 0;
             HuAudFXPlayPlayer(0x344, work->player);
-            HuAudFXPlayPlayer(sub->unk2C + 0x287, work->player);
+            HuAudFXPlayPlayer(sub->chr + 0x287, work->player);
         }
     } else {
-        if (work->unk040 > 4.0) {
-            work->unk040 = 4.0f;
+        if (work->speed > 4.0) {
+            work->speed = 4.0f;
         }
         if (btn & 0x20) {
-            if (!(sub->unk28 & 0x20)) {
-                sub->unk18 = work->unk040;
+            if (!(sub->prevInput & 0x20)) {
+                sub->heldSpeed = work->speed;
             }
-            work->unk040 = sub->unk18;
-        } else if (sub->unk28 & 0x20) {
+            work->speed = sub->heldSpeed;
+        } else if (sub->prevInput & 0x20) {
             if (dist <= 590.0) {
                 tidalToss_EffectStart(obj, obj->trans.x, 60.0f, obj->trans.z + 50.0);
             }
         }
     }
-    if (sub->unk2A != 0) {
-        if (work->unk040 > 0.0f) {
-            work->unk040 = 20.0f;
+    if (sub->knockedOut != 0) {
+        if (work->speed > 0.0f) {
+            work->speed = 20.0f;
         } else {
-            work->unk040 = -20.0f;
+            work->speed = -20.0f;
         }
-    } else if (690.0 - work->unk048 <= dist) {
-        obj->trans.x = (690.0 - work->unk048) * (obj->trans.x / dist);
-        obj->trans.z = (690.0 - work->unk048) * (obj->trans.z / dist);
+    } else if (690.0 - work->radius <= dist) {
+        obj->trans.x = (690.0 - work->radius) * (obj->trans.x / dist);
+        obj->trans.z = (690.0 - work->radius) * (obj->trans.z / dist);
     }
     for (i = 0; i < 4; i++) {
         other = D_800EC598_minigame[i];
@@ -1520,18 +1520,18 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
             continue;
         }
         otherWork = other->data;
-        if (otherWork->unk158->unk2D == 0) {
+        if (otherWork->unk158->group == 0) {
             continue;
         }
         if (fabs(obj->trans.y - other->trans.y) > 30.0) {
             continue;
         }
         dist = tidalToss_DistGet(&obj->trans, &other->trans);
-        r = work->unk048 + otherWork->unk048;
+        r = work->radius + otherWork->radius;
         if (r < dist) {
             continue;
         }
-        if (work->unk040 <= otherWork->unk040) {
+        if (work->speed <= otherWork->speed) {
             angle = tidalToss_AngleGet(other->trans.x - obj->trans.x, other->trans.z - obj->trans.z);
             other->trans.x = obj->trans.x + r * sindf(angle);
             other->trans.z = obj->trans.z + r * cosdf(angle);
@@ -1541,7 +1541,7 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
             obj->trans.z = other->trans.z + r * cosdf(angle);
         }
     }
-    sub->unk28 = btn;
+    sub->prevInput = btn;
     for (i = 9; i < 12; i++) {
         model = obj->model[i];
         if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
@@ -1550,9 +1550,10 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
     }
 }
 
-void tidalToss_PlayerPtrsGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, TidalTossAi **arg2);
+void tidalToss_PlayerPtrsGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, TidalTossAi **aiOut);
 
-// Computer input for the middle player.
+// Computer input for the middle player. The return value is never set and not used.
+// state: 0 choose, 1 and 2 small jump, 3 to 5 high jump and pound.
 u16 tidalToss_ComSoloInput(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work;
     TidalTossAi *ai;
@@ -1590,7 +1591,7 @@ u16 tidalToss_ComSoloInput(omObjData *obj) {
             break;
         case 4:
             D_800CDA7C_main[pad] |= 0x8000;
-            if ((f32)ai->timer <= obj->trans.y - 20.0) {
+            if ((f32)ai->jumpTarget <= obj->trans.y - 20.0) {
                 D_800D5558_main[pad] |= 0x2000;
                 ai->state++;
             }
@@ -1603,20 +1604,21 @@ u16 tidalToss_ComSoloInput(omObjData *obj) {
     }
     if (ai->state == 0 && (s32)tidalToss_Rand() % (6 - ai->level) == 0) {
         ai->unk38 = 5;
-        if ((s32)tidalToss_Rand() % (ai->level + 3) == 0 || ai->count == 0) {
+        if ((s32)tidalToss_Rand() % (ai->level + 3) == 0 || ai->smallJumps == 0) {
             ai->state = 3;
-            ai->timer = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 10.0) * 10 + 170;
-            ai->count = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 8.0) + 8;
+            ai->jumpTarget = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 10.0) * 10 + 170;
+            ai->smallJumps = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 8.0) + 8;
         } else {
             ai->state = 1;
-            ai->timer = 400;
-            ai->count--;
+            ai->jumpTarget = 400;
+            ai->smallJumps--;
         }
     }
     return btn;
 }
 
-// Computer input for a ring player.
+// Computer input for a ring player: jump when a wave gets close (higher difficulty reacts
+// more often) and walk back toward the float. The return value is never set and not used.
 u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
     func_800E1BA8_minigame_ObjData *data;
     TidalTossAi *ai;
@@ -1634,8 +1636,8 @@ u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
         if (wave->type == 0) {
             continue;
         }
-        diff = wave->timer - dist;
-        if (!(fabsf(wave->timer - dist) <= (f32)(wave->unk8 + (7.25 - (f32)wave->type + (f32)ai->level * 0.25) * 20.0))) {
+        diff = wave->radius - dist;
+        if (!(fabsf(wave->radius - dist) <= (f32)(wave->speed + (7.25 - (f32)wave->type + (f32)ai->level * 0.25) * 20.0))) {
             continue;
         }
         if (!(diff <= 0.0)) {
@@ -1681,11 +1683,11 @@ u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
 }
 
 // Return the work pointers of a player.
-void tidalToss_PlayerPtrsGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, TidalTossAi **arg2) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
+void tidalToss_PlayerPtrsGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, TidalTossAi **aiOut) {
+    func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    *arg1 = temp_data;
-    *arg2 = (TidalTossAi *)temp_data->unk158;
+    *workOut = work;
+    *aiOut = (TidalTossAi *)work->unk158;
 }
 
 // Random number.
@@ -1717,14 +1719,14 @@ f32 tidalToss_AngleGet(f32 x, f32 z) {
 }
 
 // Load a sprite file.
-s16 tidalToss_SprLoad(s32 arg0) {
-    s16 temp_s0;
-    void *temp_v0;
+s16 tidalToss_SprLoad(s32 file) {
+    s16 sprite;
+    void *data;
 
-    temp_v0 = DataRead(arg0);
-    temp_s0 = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
-    return temp_s0;
+    data = DataRead(file);
+    sprite = HuSprResRead(data);
+    DataClose(data);
+    return sprite;
 }
 
 // Create a sprite group.

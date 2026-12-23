@@ -21,18 +21,18 @@ void m212_SetSpriteDispOff(s16 id);
 
 extern BabyBowserBroadsideSprite *m212_sprites;
 
-typedef struct BabyBowserBroadsideBuf {
+typedef struct BroadsideFuncList {
     /* 0x00 */ char unk_00[4];
-    /* 0x04 */ void *buf;
-    /* 0x08 */ s16 count;
+    /* 0x04 */ void *funcs;
+    /* 0x08 */ s16 maxFuncs;
     /* 0x0A */ char unk_0A[6];
-    /* 0x10 */ u8 dirty;
+    /* 0x10 */ u8 sort;     // set when the run order must be rebuilt
     /* 0x11 */ char unk_11[3];
-} BabyBowserBroadsideBuf; // sizeof 0x14
+} BroadsideFuncList; // sizeof 0x14
 
-extern BabyBowserBroadsideBuf *m212_funcGroups;
+extern BroadsideFuncList *m212_funcGroups;
 
-typedef struct BroadsideEntry24 {
+typedef struct BroadsideBillModel {
     /* 0x00 */ s8 set;
     /* 0x04 */ s32 attr;
     /* 0x08 */ s16 id;
@@ -44,8 +44,8 @@ typedef struct BroadsideEntry24 {
     /* 0x18 */ f32 *posY;
     /* 0x1C */ f32 *posZ;
     /* 0x20 */ RGBA color;
-} BroadsideEntry24;
-extern BroadsideEntry24 *m212_billModels;
+} BroadsideBillModel;
+extern BroadsideBillModel *m212_billModels;
 
 typedef struct BroadsideTask {
     /* 0x00 */ char unk00[0x40];
@@ -56,7 +56,7 @@ typedef struct BroadsidePlane {
     /* 0x0C */ f32 dist;
     /* 0x10 */ s8 axis;
 } BroadsidePlane; // sizeof 0x14
-typedef struct BroadsideMover {
+typedef struct BroadsideShape {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s8 active;
     /* 0x05 */ char unk05[3];
@@ -76,27 +76,25 @@ typedef struct BroadsideMover {
     /* 0xDC */ f32 radius;
     /* 0xE0 */ s16 parent;
     /* 0xE2 */ char unkE2[2];
-} BroadsideMover; // sizeof 0xE4
-extern BroadsideMover *m212_colliders;
+} BroadsideShape; // sizeof 0xE4
+extern BroadsideShape *m212_colliders;
 void m212_UpdateColliders(void);
 
 void m212_MakeIdentityMtx(HuMtx4F);
 
-typedef struct BroadsideTrail {
+typedef struct BroadsideBallInit {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 *buf;
+    /* 0x04 */ s16 *shapes;  // shape indexes to test, from entry 1; -1 none
     /* 0x08 */ s16 count;
     /* 0x0A */ char unk0A[2];
     /* 0x0C */ Vec pos;
-    /* 0x18 */ Vec rot;
+    /* 0x18 */ Vec vel;
     /* 0x24 */ f32 radius;
     /* 0x28 */ s16 model;
-} BroadsideTrail;
+} BroadsideBallInit;
 
 s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs);
 extern Gfx m212_billSetupGfx[];
-extern Gfx D_801135A0_motor_rooter[];
-s16 func_80110A00_motor_rooter(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
 
 extern s16 D_800CDD6A_main;
 extern u8 D_800D1FF0_main;
@@ -144,7 +142,7 @@ typedef struct {
     /* 0x10 */ s8 sort;
 } FuncGroup; // Size 0x14
 
-typedef struct BroadsideEntry1C {
+typedef struct BroadsideAnimModel {
     /* 0x00 */ s8 set;
     /* 0x01 */ char unk01[3];
     /* 0x04 */ s32 flags;
@@ -156,8 +154,8 @@ typedef struct BroadsideEntry1C {
     /* 0x10 */ f32 speed;
     /* 0x14 */ f32 timer;
     /* 0x18 */ f32 delay;
-} BroadsideEntry1C;
-extern BroadsideEntry1C *m212_animModels;
+} BroadsideAnimModel;
+extern BroadsideAnimModel *m212_animModels;
 
 #define VECMagXZ(a) sqrtf(((a)->x * (a)->x) + ((a)->z * (a)->z))
 
@@ -175,9 +173,9 @@ void m212_CreateSystem(void) {
     memset(m212_sprites, 0, 14 * sizeof(BabyBowserBroadsideSprite));
     m212_animModels = HuMemAllocTag(0x1C0, 0x7918);
     memset(m212_animModels, 0, 0x1C0);
-    m212_billModels = HuMemAllocTag(8 * sizeof(BroadsideEntry24), 0x7918);
-    memset(m212_billModels, 0, 8 * sizeof(BroadsideEntry24));
-    m212_funcGroups = HuMemAllocTag(7 * sizeof(BabyBowserBroadsideBuf), 0x7918);
+    m212_billModels = HuMemAllocTag(8 * sizeof(BroadsideBillModel), 0x7918);
+    memset(m212_billModels, 0, 8 * sizeof(BroadsideBillModel));
+    m212_funcGroups = HuMemAllocTag(7 * sizeof(BroadsideFuncList), 0x7918);
 }
 
 // Set up an empty function group.
@@ -207,12 +205,12 @@ FuncGroup *m212_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 
 
 // Add a function to a group.
 s16 m212_SetFunc(s8 id, s32 prio, void *data, void *func, u8 tag) {
-    BabyBowserBroadsideBuf *b = &m212_funcGroups[id];
-    FuncContext *ctx = b->buf;
+    BroadsideFuncList *list = &m212_funcGroups[id];
+    FuncContext *ctx = list->funcs;
     s16 i;
     s16 count;
 
-    for (i = 0, count = b->count; i < count; i++, ctx++) {
+    for (i = 0, count = list->maxFuncs; i < count; i++, ctx++) {
         if (!ctx->set) {
             ctx->set = 1;
             ctx->prio = prio;
@@ -224,24 +222,24 @@ s16 m212_SetFunc(s8 id, s32 prio, void *data, void *func, u8 tag) {
             break;
         }
     }
-    b->dirty = 1;
+    list->sort = 1;
     return i;
 }
 
 // Remove one function.
-void m212_ResetFunc(s8 id, void *buf) {
-    memset(buf, 0, 0x44);
-    m212_funcGroups[id].dirty = 1;
+void m212_ResetFunc(s8 id, void *func) {
+    memset(func, 0, 0x44);
+    m212_funcGroups[id].sort = 1;
 }
 
 // Remove every function with a given tag.
-void m212_ResetFuncTag(s8 id, s8 type) {
-    BabyBowserBroadsideBuf *b = &m212_funcGroups[id];
-    u8 *p = b->buf;
+void m212_ResetFuncTag(s8 id, s8 tag) {
+    BroadsideFuncList *list = &m212_funcGroups[id];
+    u8 *p = list->funcs;
     s16 i;
 
-    for (i = 0; i < b->count; i++, p += 0x44) {
-        if ((s8)p[5] == type) {
+    for (i = 0; i < list->maxFuncs; i++, p += 0x44) {
+        if ((s8)p[5] == tag) {
             m212_ResetFunc(id, p);
         }
     }
@@ -249,10 +247,10 @@ void m212_ResetFuncTag(s8 id, s8 type) {
 
 // Remove every function in a group.
 void m212_ResetFuncGroup(s8 id) {
-    BabyBowserBroadsideBuf *entry = &m212_funcGroups[id];
+    BroadsideFuncList *list = &m212_funcGroups[id];
 
-    memset(entry->buf, 0, entry->count * 0x44);
-    entry->dirty = 1;
+    memset(list->funcs, 0, list->maxFuncs * 0x44);
+    list->sort = 1;
 }
 
 // Run a group's functions in priority order.
@@ -398,7 +396,7 @@ void m212_UpdateSprites(void) {
 
 // Load an animated model, hidden. Returns its index.
 s16 m212_SetAnimModel(s32 dir, s32 file, f32 speed, s16 number, s32 flags, s32 attr) {
-    BroadsideEntry1C *entry = m212_animModels;
+    BroadsideAnimModel *entry = m212_animModels;
     HmfModel *m;
     s16 i;
 
@@ -425,7 +423,7 @@ s16 m212_SetAnimModel(s32 dir, s32 file, f32 speed, s16 number, s32 flags, s32 a
 
 // Add a linked copy of an animated model, hidden.
 s16 m212_LinkAnimModel(s16 model, f32 speed, s16 number, s32 flags) {
-    BroadsideEntry1C *entry = m212_animModels;
+    BroadsideAnimModel *entry = m212_animModels;
     HmfModel *m;
     s16 i;
 
@@ -451,12 +449,12 @@ s16 m212_LinkAnimModel(s16 model, f32 speed, s16 number, s32 flags) {
 }
 
 // Index of an idle animated model with a given number, or -1.
-s32 m212_FindAnimModel(s16 model) {
-    BroadsideEntry1C *entry = m212_animModels;
+s32 m212_FindAnimModel(s16 number) {
+    BroadsideAnimModel *entry = m212_animModels;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->set != 0 && entry->number == model && (HmfModelData[entry->model].unk18 & 4) && entry->state == -1) {
+        if (entry->set != 0 && entry->number == number && (HmfModelData[entry->model].unk18 & 4) && entry->state == -1) {
             goto found;
         }
     }
@@ -469,7 +467,7 @@ found:
 
 // Show an animated model, starting its animation now or after a delay.
 s32 m212_SetAnimModelDispOn(s16 id, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 rotY, f32 rotZ, f32 scale, f32 delay) {
-    BroadsideEntry1C *entry;
+    BroadsideAnimModel *entry;
     HmfModel *m;
 
     if (id >= 16) {
@@ -502,7 +500,7 @@ s32 m212_SetAnimModelDispOn(s16 id, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 
 
 // Start delayed animations and restart or hide finished ones.
 void m212_UpdateAnimModels(void) {
-    BroadsideEntry1C *entry = m212_animModels;
+    BroadsideAnimModel *entry = m212_animModels;
     HmfModel *m;
     s16 i;
 
@@ -536,7 +534,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color);
 
 // Create a billboard model in a free slot.
 s16 m212_SetBillModel(s32 dir, s32 file, s16 id, s32 attr) {
-    BroadsideEntry24 *entry = m212_billModels;
+    BroadsideBillModel *entry = m212_billModels;
     RGBA color = { 0x7F, 0x7F, 0x7F, 0xFF };
     s16 sprite;
     s16 i;
@@ -568,12 +566,12 @@ s16 m212_SetBillModel(s32 dir, s32 file, s16 id, s32 attr) {
 }
 
 // Index of an idle billboard with a given number, or -1.
-s32 m212_FindBillModel(s16 model) {
-    BroadsideEntry24 *entry = m212_billModels;
+s32 m212_FindBillModel(s16 number) {
+    BroadsideBillModel *entry = m212_billModels;
     s16 i;
 
     for (i = 0; i < 8; i++, entry++) {
-        if (entry->set != 0 && entry->id == model && (HmfModelData[entry->model].unk18 & 4) && (entry->attr & 8)) {
+        if (entry->set != 0 && entry->id == number && (HmfModelData[entry->model].unk18 & 4) && (entry->attr & 8)) {
             goto found;
         }
     }
@@ -629,7 +627,7 @@ void m212_AttachBillModel(s16 billId, f32 *posX, f32 *posY, f32 *posZ) {
 }
 
 // Billboard slot by index, or NULL.
-BroadsideEntry24 *m212_GetBillModel(s16 index) {
+BroadsideBillModel *m212_GetBillModel(s16 index) {
     if (index >= 8) {
         return NULL;
     }
@@ -646,7 +644,7 @@ HmfModel *m212_GetBillModelData(s16 index) {
 
 // Turn the shown billboards to the camera and step their animation.
 void m212_UpdateBillModels(void) {
-    BroadsideEntry24 *bill;
+    BroadsideBillModel *bill;
     HmfModel *model;
     s16 i;
 
@@ -1088,7 +1086,7 @@ void m212_InitColliders(s32 unused, BroadsideTask *task) {
 
 // Add a collision shape, following a model unless it is -1. Returns its index.
 s16 m212_AddCollider(s16 model, Vec *points, s16 count, f32 radius, f32 height, u32 flags) {
-    BroadsideMover *mover = m212_colliders;
+    BroadsideShape *mover = m212_colliders;
     HmfModel *hmf;
     s16 i;
 
@@ -1123,8 +1121,8 @@ s16 m212_AddCollider(s16 model, Vec *points, s16 count, f32 radius, f32 height, 
 
 // Add a shape that shares another one's position, with its own flags.
 s16 m212_AddColliderCopy(s16 parent, u32 flags) {
-    BroadsideMover *mover = m212_colliders;
-    BroadsideMover *src = &m212_colliders[parent];
+    BroadsideShape *mover = m212_colliders;
+    BroadsideShape *src = &m212_colliders[parent];
     s16 i;
 
     for (i = 0; i < 12; i++, mover++) {
@@ -1156,12 +1154,12 @@ s16 m212_AddColliderCopy(s16 parent, u32 flags) {
 
 // Change a shape's points.
 void m212_SetColliderPoints(s16 id, Vec *points, f32 height) {
-    BroadsideMover *movers;
-    BroadsideMover *mover;
+    BroadsideShape *movers;
+    BroadsideShape *mover;
 
     if (id < 12) {
         movers = m212_colliders;
-        mover = (BroadsideMover *)(id * sizeof(BroadsideMover) + (u32)movers);
+        mover = (BroadsideShape *)(id * sizeof(BroadsideShape) + (u32)movers);
         if (mover->active) {
             memcpy(mover->points, points, mover->count * sizeof(Vec));
             mover->height = height;
@@ -1172,7 +1170,7 @@ void m212_SetColliderPoints(s16 id, Vec *points, f32 height) {
 
 // Move the shapes with their models and rebuild their planes.
 void m212_UpdateColliders(void) {
-    BroadsideMover *mover = m212_colliders;
+    BroadsideShape *mover = m212_colliders;
     s16 i;
 
     if (mover == NULL) {
@@ -1203,19 +1201,19 @@ void m212_UpdateColliders(void) {
 }
 
 // Set up a moving ball and its list of shapes to test.
-void m212_InitMover(BroadsideTrail *trail, s32 shapeCount, f32 radius, s16 model) {
-    if (trail != NULL) {
-        trail->count = shapeCount + 1;
-        trail->buf = HuMemAllocTag(trail->count * sizeof(s16), 0x7918);
-        memset(trail->buf, -1, trail->count * sizeof(s16));
-        trail->pos.x = trail->pos.y = trail->pos.z = 0.0f;
-        trail->rot.x = trail->rot.y = trail->rot.z = 0.0f;
-        trail->radius = radius;
-        trail->model = model;
+void m212_InitMover(BroadsideBallInit *ball, s32 shapeCount, f32 radius, s16 model) {
+    if (ball != NULL) {
+        ball->count = shapeCount + 1;
+        ball->shapes = HuMemAllocTag(ball->count * sizeof(s16), 0x7918);
+        memset(ball->shapes, -1, ball->count * sizeof(s16));
+        ball->pos.x = ball->pos.y = ball->pos.z = 0.0f;
+        ball->vel.x = ball->vel.y = ball->vel.z = 0.0f;
+        ball->radius = radius;
+        ball->model = model;
     }
 }
 
-typedef struct PuddleCollider {
+typedef struct BroadsideRoundShape {
     /* 0x00 */ s32 flags;
     /* 0x04 */ char unk04[0x8C];
     /* 0x90 */ Vec pos;
@@ -1224,10 +1222,10 @@ typedef struct PuddleCollider {
     /* 0xC8 */ char unkC8[0x14];
     /* 0xDC */ f32 radius;
     /* 0xE0 */ char unkE0[4];
-} PuddleCollider; // sizeof 0xE4
-typedef struct PuddleMover {
+} BroadsideRoundShape; // sizeof 0xE4
+typedef struct BroadsideBallMove {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ s16 *list;
+    /* 0x04 */ s16 *shapes;
     /* 0x08 */ s16 count;
     /* 0x0A */ char unk0A[2];
     /* 0x0C */ Vec pos;
@@ -1238,19 +1236,19 @@ typedef struct PuddleMover {
     /* 0x2C */ s16 hitPoly;
     /* 0x2E */ s16 hitBox;
     /* 0x30 */ s16 hitCylinder;
-} PuddleMover;
+} BroadsideBallMove;
 
-struct PuddlePlane;
-struct PuddlePoly;
+struct BroadsidePlaneShape;
+struct BroadsidePolyShape;
 
-s16 m212_CollideCylinder(PuddleCollider *col, PuddleMover *m);
-s16 m212_CollideSphere(PuddleCollider *col, PuddleMover *m);
-s16 m212_CollidePlane(struct PuddlePlane *plane, PuddleMover *m);
-s16 m212_CollidePolygonXZ(struct PuddlePoly *p, Object *m);
+s16 m212_CollideCylinder(BroadsideRoundShape *col, BroadsideBallMove *m);
+s16 m212_CollideSphere(BroadsideRoundShape *col, BroadsideBallMove *m);
+s16 m212_CollidePlane(struct BroadsidePlaneShape *plane, BroadsideBallMove *m);
+s16 m212_CollidePolygonXZ(struct BroadsidePolyShape *p, Object *m);
 
 // Test a ball against its shapes, record what it hit and move it.
-void m212_MoveAndCollide(PuddleMover *m) {
-    PuddleCollider *col;
+void m212_MoveAndCollide(BroadsideBallMove *m) {
+    BroadsideRoundShape *col;
     s16 id;
     s16 i;
 
@@ -1268,11 +1266,11 @@ void m212_MoveAndCollide(PuddleMover *m) {
         m->pos.z = HmfModelData[m->model].pos.z;
     }
     for (i = 1; i < m->count; i++) {
-        id = m->list[i];
+        id = m->shapes[i];
         if (id == -1) {
             continue;
         }
-        col = (PuddleCollider *)&m212_colliders[id];
+        col = (BroadsideRoundShape *)&m212_colliders[id];
         if (col->flags & 1) {
             continue;
         }
@@ -1293,11 +1291,11 @@ void m212_MoveAndCollide(PuddleMover *m) {
                 }
             }
         } else if (col->flags & 0x100) {
-            if (m212_CollidePlane((struct PuddlePlane *)col, m)) {
+            if (m212_CollidePlane((struct BroadsidePlaneShape *)col, m)) {
                 m->hitPlane = i;
             }
         } else {
-            if (m212_CollidePolygonXZ((struct PuddlePoly *)col, (Object *)m)) {
+            if (m212_CollidePolygonXZ((struct BroadsidePolyShape *)col, (Object *)m)) {
                 if (col->flags & 0x80) {
                     m->flags |= 1;
                 } else {
@@ -1317,7 +1315,7 @@ void m212_MoveAndCollide(PuddleMover *m) {
 }
 
 // Test a ball against an upright cylinder and push it out.
-s16 m212_CollideCylinder(PuddleCollider *col, PuddleMover *m) {
+s16 m212_CollideCylinder(BroadsideRoundShape *col, BroadsideBallMove *m) {
     f32 range[2];
     Vec pos;
     Vec vel;
@@ -1371,7 +1369,7 @@ s16 m212_CollideCylinder(PuddleCollider *col, PuddleMover *m) {
 }
 
 // Test a ball against a sphere and push it out.
-s16 m212_CollideSphere(PuddleCollider *col, PuddleMover *m) {
+s16 m212_CollideSphere(BroadsideRoundShape *col, BroadsideBallMove *m) {
     Vec pos;
     Vec vel;
     Vec next;
@@ -1418,7 +1416,7 @@ s16 m212_CollideSphere(PuddleCollider *col, PuddleMover *m) {
     return 1;
 }
 
-typedef struct PuddlePlane {
+typedef struct BroadsidePlaneShape {
     /* 0x00 */ u32 flags;
     /* 0x04 */ char unk04[0x8C];
     /* 0x90 */ Vec pts[4];
@@ -1427,13 +1425,13 @@ typedef struct PuddlePlane {
     /* 0xC8 */ Vec normal;
     /* 0xD4 */ f32 dist;
     /* 0xD8 */ s8 axis;
-} PuddlePlane;
+} BroadsidePlaneShape;
 
-f32 m212_PlaneDistance(BroadsideMover *mover, Vec *pos);
-s16 m212_PointInPolygon(PuddlePlane *p, Vec *pos);
+f32 m212_PlaneDistance(BroadsideShape *mover, Vec *pos);
+s16 m212_PointInPolygon(BroadsidePlaneShape *p, Vec *pos);
 
 // Test a ball against a flat four-sided face and push it out.
-s16 m212_CollidePlane(PuddlePlane *plane, PuddleMover *m) {
+s16 m212_CollidePlane(BroadsidePlaneShape *plane, BroadsideBallMove *m) {
     Vec n;
     Vec pos;
     Vec vel;
@@ -1466,7 +1464,7 @@ s16 m212_CollidePlane(PuddlePlane *plane, PuddleMover *m) {
     next.z = pos.z + vel.z;
     if (!(plane->flags & 0x20)) {
         side = n.x * next.x + n.y * next.y + n.z * next.z + d;
-        dist = m212_PlaneDistance((BroadsideMover *)plane, &next);
+        dist = m212_PlaneDistance((BroadsideShape *)plane, &next);
         if (side > 0.0f) {
             radius = m->radius;
             if ((dist > 0.0f) ? (radius <= dist) : (radius <= -dist)) {
@@ -1474,7 +1472,7 @@ s16 m212_CollidePlane(PuddlePlane *plane, PuddleMover *m) {
             }
         }
     } else {
-        dist = m212_PlaneDistance((BroadsideMover *)plane, &next);
+        dist = m212_PlaneDistance((BroadsideShape *)plane, &next);
         radius = m->radius;
         if ((dist > 0.0f) ? (radius <= dist) : (radius <= -dist)) {
             return 0;
@@ -1502,7 +1500,7 @@ s16 m212_CollidePlane(PuddlePlane *plane, PuddleMover *m) {
 }
 
 // Whether a point lies inside a face. The top-down case also runs the front-on test.
-s16 m212_PointInPolygon(PuddlePlane *p, Vec *pos) {
+s16 m212_PointInPolygon(BroadsidePlaneShape *p, Vec *pos) {
     Vec e;
     Vec d;
     s16 i;
@@ -1562,7 +1560,7 @@ s16 m212_PointInPolygon(PuddlePlane *p, Vec *pos) {
 }
 
 // Distance from a point to a face's plane.
-f32 m212_PlaneDistance(BroadsideMover *mover, Vec *pos) {
+f32 m212_PlaneDistance(BroadsideShape *mover, Vec *pos) {
     f32 x = pos->x;
     f32 y = pos->y;
     f32 z = pos->z;
@@ -1576,18 +1574,18 @@ f32 m212_PlaneDistance(BroadsideMover *mover, Vec *pos) {
     return (x * n.x + y * n.y + z * n.z - mover->plane.dist) / len;
 }
 
-typedef struct PuddlePoly {
+typedef struct BroadsidePolyShape {
     /* 0x00 */ u32 flags;
     /* 0x04 */ char unk04[0x8C];
     /* 0x90 */ Vec pts[4];
     /* 0xC0 */ s16 count;
     /* 0xC4 */ f32 height;
-} PuddlePoly;
+} BroadsidePolyShape;
 
 f32 m212_EdgeSide(Object *obj, Vec *a, Vec *b);
 
 // Whether an object is inside a polygon seen from above, and low enough.
-s16 m212_CollidePolygonXZ(PuddlePoly *p, Object *m) {
+s16 m212_CollidePolygonXZ(BroadsidePolyShape *p, Object *m) {
     f32 side;
     f32 d;
     s16 i;

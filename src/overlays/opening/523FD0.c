@@ -17,7 +17,6 @@ extern s32 opRandSeed;
 extern s16 opBackAnim;
 extern u16 opBackSpr;
 extern u16 opContErrorEspId;
-extern omObjData *D_80117374_opening;
 
 typedef struct UnkOpening0C {
     /* 0x00 */ s16 unk_00;

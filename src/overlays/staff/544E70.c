@@ -45,23 +45,23 @@ typedef struct SplinePath {
     f32 (*time)[2];
 } SplinePath;
 f32 HuCurveInterp(f32 *, f32 *, f32);
-typedef struct UnkStaff {
+typedef struct StaffCast {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    s16 unk_18;
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} UnkStaff;
-typedef struct UnkStaff_1 {
+    s16 model;
+    s16 motionModel;
+    s16 faceAnim;
+    s16 shadow;
+} StaffCast;
+typedef struct StaffFlyer {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    /* 0x18 */ Vec unk_18;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ s16 unk_28;
-    /* 0x2A */ s16 unk_2A;
-} UnkStaff_1; // sizeof 0x2C
-typedef struct UnkStaff_2 {
+    /* 0x18 */ Vec circle; // x angle, y radius, z angle of the hop
+    /* 0x24 */ f32 hopHeight;
+    /* 0x28 */ s16 model;
+    /* 0x2A */ s16 step;
+} StaffFlyer; // sizeof 0x2C
+typedef struct StaffFirework {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ s16 unk_06;
@@ -69,7 +69,7 @@ typedef struct UnkStaff_2 {
     /* 0x0A */ s16 unk_0A;
     /* 0x0C */ Vec unk_0C;
     /* 0x18 */ Vec unk_18;
-} UnkStaff_2;
+} StaffFirework;
 typedef struct StaffModelDef {
     /* 0x00 */ s32 dir;
     /* 0x04 */ s32 file;
@@ -78,13 +78,13 @@ typedef struct StaffModelDef {
     /* 0x0C */ char unk0C[0x1C];
 } StaffModelDef; // sizeof 0x28
 void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
-void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
-void staff_DancerMove(UnkStaff_1 *arg0);
-void staff_DancerCreate(UnkStaff_1 *actors);
-void staff_StatueCreate(UnkStaff *arg0);
+void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *statue);
+void staff_FlyerMove(StaffFlyer *arg0);
+void staff_FlyerCreate(StaffFlyer *actors);
+void staff_CastCreate(StaffCast *arg0);
 extern f32 staff_CameraFov;
 extern s8 staff_CameraFixedF;
-extern StaffModelDef staff_StatueSceneModelList[];
+extern StaffModelDef staff_CastSceneModelList[];
 extern Vec staff_CameraFixedTarget;
 extern Vec staff_CameraFixedEye;
 extern f32 staff_CameraFar;
@@ -117,7 +117,7 @@ typedef struct StaffResultWork {
     /* 0x48 */ f32 unk_48;
 } StaffResultWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
-extern Vec staff_DancerPosList[];
+extern Vec staff_FlyerPosList[];
 s32 staff_RandUpdate(void);
 u32 staff_RandMod(u32 arg0);
 void *HuMemAllocTag(s32, s16);
@@ -1603,34 +1603,34 @@ void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y) {
     }
 }
 
-const char D_8011133C_staff[] = "c204n_0_DEF";
+const char staff_ActorFaceNameC204n[] = "c204n_0_DEF";
 
-const char D_80111348_staff[] = "c180n_0_DEF";
+const char staff_ActorFaceNameC180n[] = "c180n_0_DEF";
 
-const char D_80111354_staff[] = "c165n_4_DEF";
+const char staff_ActorFaceNameC165n[] = "c165n_4_DEF";
 
-const char D_80111360_staff[] = "c160n_0_DEF";
+const char staff_ActorFaceNameC160n[] = "c160n_0_DEF";
 
-const char D_8011136C_staff[] = "c164m_0_DEF";
+const char staff_ActorFaceNameC164m[] = "c164m_0_DEF";
 
-const char D_80111378_staff[] = "c103m_0_DEF";
+const char staff_ActorFaceNameC103m[] = "c103m_0_DEF";
 
-const char D_80111384_staff[] = "c162n_0_DEF";
+const char staff_ActorFaceNameC162n[] = "c162n_0_DEF";
 
-const char D_80111390_staff[] = "c161n_0_DEF";
+const char staff_ActorFaceNameC161n[] = "c161n_0_DEF";
 
-const char D_8011139C_staff[] = "c300l_0_DEF";
+const char staff_ActorFaceNameC300l[] = "c300l_0_DEF";
 
-const char D_801113A8_staff[] = "c301l_0_DEF";
+const char staff_ActorFaceNameC301l[] = "c301l_0_DEF";
 
-const char D_801113B4_staff[] = "c005l_0_DEF";
+const char staff_ActorFaceNameC005l[] = "c005l_0_DEF";
 
-const char D_801113C0_staff[] = "c004l_0_DEF";
+const char staff_ActorFaceNameC004l[] = "c004l_0_DEF";
 
-const char D_801113CC_staff[] = "c003l_0_DEF";
+const char staff_ActorFaceNameC003l[] = "c003l_0_DEF";
 
-const char D_801113D8_staff[] = "c002l_0_DEF";
+const char staff_ActorFaceNameC002l[] = "c002l_0_DEF";
 
-const char D_801113E4_staff[] = "c001l_0_DEF";
+const char staff_ActorFaceNameC001l[] = "c001l_0_DEF";
 
-const char D_801113F0_staff[] = "c000l_0_DEF";
+const char staff_ActorFaceNameC000l[] = "c000l_0_DEF";

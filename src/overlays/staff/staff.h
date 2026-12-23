@@ -7,7 +7,7 @@
 // Staff credits (overlay staff).
 //
 // The credits shown after the game: pages of names with pictures, sparkles and falling
-// pictures, characters acting beside them, then a scene with statues and dancers, fireworks,
+// pictures, characters acting beside them, then a scene with the eight characters, fireworks,
 // and the closing screen.
 
 

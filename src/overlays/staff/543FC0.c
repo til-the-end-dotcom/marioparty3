@@ -46,25 +46,25 @@ typedef struct SplinePath {
 } SplinePath;
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
-typedef struct UnkStaff {
+typedef struct StaffCast {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    s16 unk_18;
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} UnkStaff;
+    s16 model;
+    s16 motionModel;
+    s16 faceAnim;
+    s16 shadow;
+} StaffCast;
 
-typedef struct UnkStaff_1 {
+typedef struct StaffFlyer {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    /* 0x18 */ Vec unk_18;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ s16 unk_28;
-    /* 0x2A */ s16 unk_2A;
-} UnkStaff_1; // sizeof 0x2C
+    /* 0x18 */ Vec circle; // x angle, y radius, z angle of the hop
+    /* 0x24 */ f32 hopHeight;
+    /* 0x28 */ s16 model;
+    /* 0x2A */ s16 step;
+} StaffFlyer; // sizeof 0x2C
 
-typedef struct UnkStaff_2 {
+typedef struct StaffFirework {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ s16 unk_06;
@@ -72,7 +72,7 @@ typedef struct UnkStaff_2 {
     /* 0x0A */ s16 unk_0A;
     /* 0x0C */ Vec unk_0C;
     /* 0x18 */ Vec unk_18;
-} UnkStaff_2;
+} StaffFirework;
 
 typedef struct StaffModelDef {
     /* 0x00 */ s32 dir;
@@ -83,13 +83,13 @@ typedef struct StaffModelDef {
 } StaffModelDef; // sizeof 0x28
 
 void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
-void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
-void staff_DancerMove(UnkStaff_1 *arg0);
-void staff_DancerCreate(UnkStaff_1 *actors);
-void staff_StatueCreate(UnkStaff *arg0);
+void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *statue);
+void staff_FlyerMove(StaffFlyer *arg0);
+void staff_FlyerCreate(StaffFlyer *actors);
+void staff_CastCreate(StaffCast *arg0);
 extern f32 staff_CameraFov;
 extern s8 staff_CameraFixedF;
-extern StaffModelDef staff_StatueSceneModelList[];
+extern StaffModelDef staff_CastSceneModelList[];
 extern Vec staff_CameraFixedTarget;
 extern Vec staff_CameraFixedEye;
 extern f32 staff_CameraFar;
@@ -137,7 +137,7 @@ typedef struct StaffResultWork {
 } StaffResultWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 
-extern Vec staff_DancerPosList[];
+extern Vec staff_FlyerPosList[];
 
 s32 staff_RandUpdate(void);
 u32 staff_RandMod(u32 arg0);

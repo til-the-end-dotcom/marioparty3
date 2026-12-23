@@ -713,114 +713,114 @@ void opWinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
 
 // Create a message window.
 s16 opWinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0, 0x40, 0x40);
-    HuWinMesColSet(temp_v0, 7);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0, 0x40, 0x40);
+    HuWinMesColSet(win, 7);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesClear(win);
+    HuWinMesSet(win, arg0, -1, -1);
+    return win;
 }
 
 // Create a message window of the second style.
 s16 opWinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 1);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 1);
+    HuWinMesClear(win);
+    HuWinMesSet(win, arg0, -1, -1);
+    return win;
 }
 
 // Create a message window of the third style.
 s16 opWinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 7, 0xFF, 0xFF, 0xFF);
-    HuWinMesPalSet(temp_v0, 0, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 3, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 6);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 7, 0xFF, 0xFF, 0xFF);
+    HuWinMesPalSet(win, 0, 0, 0, 0);
+    HuWinMesPalSet(win, 3, 0, 0, 0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 6);
+    HuWinMesClear(win);
+    HuWinMesSet(win, arg0, -1, -1);
+    return win;
 }
 
 // Create a help window with colored button icons.
 s16 opWinHelpCreate(s32 arg0, s16 arg1, s16 arg2) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, arg0, -1, -1);
+    return win;
 }
 
 // Create a second style of help window.
 s16 opWinHelpCreateB(s32 arg0, s16 arg1, s16 arg2) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 0);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, arg0, -1, -1);
+    return win;
 }
 
 // Create a window with choices.
 s16 opWinChoiceCreate(s32 arg0, s16 arg1, s16 arg2) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinPadMaskSet(win, 1);
+    HuWinStyledOpen(win, 0);
+    HuWinMesSet(win, arg0, -1, -1);
+    return win;
 }
 
 // Clear the window table.
@@ -882,7 +882,7 @@ void opWinDispOff(s32 arg0) {
 
 // Replace the text of a window.
 void opWinMesSet(s32 arg0, u32 arg1) {
-    u32 temp_v0;
+    u32 win;
 
     HuWinMesClear(opWinSlot[arg0].unk_00);
     if (opWinSlot[arg0].unk_04 != 0) {
@@ -890,12 +890,12 @@ void opWinMesSet(s32 arg0, u32 arg1) {
         opWinSlot[arg0].unk_04 = 0;
     }
 
-    temp_v0 = opMesDup(arg1);
+    win = opMesDup(arg1);
     // pointer check
-    if (temp_v0 > 0x80000000U) {
-        opWinSlot[arg0].unk_04 = temp_v0;
+    if (win > 0x80000000U) {
+        opWinSlot[arg0].unk_04 = win;
     }
-    HuWinMesSet(opWinSlot[arg0].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(opWinSlot[arg0].unk_00, win, -1, -1);
 }
 
 // Set a string to be inserted into a window's text.
@@ -3453,12 +3453,12 @@ void opRandUpdate(void) {
 }
 
 // Random number from 0 to max - 1.
-u32 opRandMod(u32 arg0) {
+u32 opRandMod(u32 max) {
     s32 next;
 
     next = opRandStep(opRandSeed);
     opRandSeed = next;
-    return (u32)(next & 0x7FFFFFFF) % arg0;
+    return (u32)(next & 0x7FFFFFFF) % max;
 }
 
 // Particle update: particles rise and swirl, restarting when done.

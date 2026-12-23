@@ -36,23 +36,23 @@ typedef struct StaffResultParticle {
 } StaffResultParticle; // sizeof 0x30
 void staff_UpdateBurst(s16 model);
 void staff_UpdateTrail(s16 modelId);
-typedef struct UnkStaff {
+typedef struct StaffCast {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    s16 unk_18;
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} UnkStaff;
-typedef struct UnkStaff_1 {
+    s16 model;
+    s16 motionModel;
+    s16 faceAnim;
+    s16 shadow;
+} StaffCast;
+typedef struct StaffFlyer {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    /* 0x18 */ Vec unk_18;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ s16 unk_28;
-    /* 0x2A */ s16 unk_2A;
-} UnkStaff_1; // sizeof 0x2C
-typedef struct UnkStaff_2 {
+    /* 0x18 */ Vec circle; // x angle, y radius, z angle of the hop
+    /* 0x24 */ f32 hopHeight;
+    /* 0x28 */ s16 model;
+    /* 0x2A */ s16 step;
+} StaffFlyer; // sizeof 0x2C
+typedef struct StaffFirework {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ s16 unk_06;
@@ -60,7 +60,7 @@ typedef struct UnkStaff_2 {
     /* 0x0A */ s16 unk_0A;
     /* 0x0C */ Vec unk_0C;
     /* 0x18 */ Vec unk_18;
-} UnkStaff_2;
+} StaffFirework;
 typedef struct StaffModelDef {
     /* 0x00 */ s32 dir;
     /* 0x04 */ s32 file;
@@ -69,13 +69,13 @@ typedef struct StaffModelDef {
     /* 0x0C */ char unk0C[0x1C];
 } StaffModelDef; // sizeof 0x28
 void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
-void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
-void staff_DancerMove(UnkStaff_1 *arg0);
-void staff_DancerCreate(UnkStaff_1 *actors);
-void staff_StatueCreate(UnkStaff *arg0);
+void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *statue);
+void staff_FlyerMove(StaffFlyer *arg0);
+void staff_FlyerCreate(StaffFlyer *actors);
+void staff_CastCreate(StaffCast *arg0);
 extern f32 staff_CameraFov;
 extern s8 staff_CameraFixedF;
-extern StaffModelDef staff_StatueSceneModelList[];
+extern StaffModelDef staff_CastSceneModelList[];
 extern Vec staff_CameraFixedTarget;
 extern Vec staff_CameraFixedEye;
 extern f32 staff_CameraFar;
@@ -104,7 +104,7 @@ typedef struct StaffResultWork {
     /* 0x48 */ f32 unk_48;
 } StaffResultWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
-extern Vec staff_DancerPosList[];
+extern Vec staff_FlyerPosList[];
 s32 staff_RandUpdate(void);
 void *HuMemAllocTag(s32, s16);
 u16 MotionModelRead(s32 file);
@@ -387,14 +387,14 @@ void staff_CreditsPageProc(void) {
     }
 }
 
-// Move one model through the four stages of its route.
-void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue) {
+// Run Yoshi back and forth past the others, turning around at each end.
+void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *yoshi) {
     Vec buf;
     Vec *pos = &buf;
     f32 c;
     f32 rot;
 
-    *pos = statue->pos;
+    *pos = yoshi->pos;
 
     switch (*state) {
         case 0:
@@ -434,16 +434,16 @@ void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue) 
             *rotY = rot;
             break;
     }
-    statue->pos.x = pos->x;
-    Hu3DModelPosSet(statue->unk_18, pos->x, pos->y, pos->z);
-    Hu3DModelPosSet(statue->unk_1E, pos->x, 0.0f, pos->z);
-    Hu3DModelRotSet(statue->unk_18, statue->rot.x, *rotY - 8.0f, statue->rot.z);
+    yoshi->pos.x = pos->x;
+    Hu3DModelPosSet(yoshi->model, pos->x, pos->y, pos->z);
+    Hu3DModelPosSet(yoshi->shadow, pos->x, 0.0f, pos->z);
+    Hu3DModelRotSet(yoshi->model, yoshi->rot.x, *rotY - 8.0f, yoshi->rot.z);
 }
 
-// Move the three dancers through the stages of their routes.
-void staff_DancerMove(UnkStaff_1 *arg0) {
+// Move the three winged models: the first keeps pace with Yoshi, the other two circle, and all bob up and down.
+void staff_FlyerMove(StaffFlyer *arg0) {
     Vec pos[3];
-    UnkStaff_1 *p;
+    StaffFlyer *p;
     Vec *v;
     s32 i;
     f32 ang;
@@ -453,59 +453,59 @@ void staff_DancerMove(UnkStaff_1 *arg0) {
 
     for (p = arg0, v = pos, i = 0; i < 3; i++, p++, v++) {
         *v = p->pos;
-        p->unk_18.z += 25.714285f;
-        if (p->unk_18.z >= 180.0f) {
-            p->unk_18.z -= 180.0f;
+        p->circle.z += 25.714285f;
+        if (p->circle.z >= 180.0f) {
+            p->circle.z -= 180.0f;
             ang = (staff_RandUpdate() & 0x1FU) - 15.0f;
             ang += 20.0f;
-            p->unk_24 = ang;
+            p->hopHeight = ang;
         }
-        ang = sindf(p->unk_18.z) * p->unk_24;
+        ang = sindf(p->circle.z) * p->hopHeight;
         v->y = ang + v->y;
     }
     p = arg0;
     v = pos;
-    switch (p->unk_2A) {
+    switch (p->step) {
         case 0:
             v->x += 6.2666669f;
             if (v->x >= 260.0f) {
-                p->unk_2A++;
-                p->unk_18.x = 0.0f;
+                p->step++;
+                p->circle.x = 0.0f;
             }
             break;
         case 1:
-            p->unk_18.x += 12.0f;
-            if (p->unk_18.x >= 180.0f) {
-                p->unk_18.x = 180.0f;
-                p->unk_2A++;
+            p->circle.x += 12.0f;
+            if (p->circle.x >= 180.0f) {
+                p->circle.x = 180.0f;
+                p->step++;
             }
-            s = cosdf(p->unk_18.x) * 6.2666669f;
+            s = cosdf(p->circle.x) * 6.2666669f;
             v->x = s + v->x;
-            rot = p->unk_18.x + -90.0f;
+            rot = p->circle.x + -90.0f;
             p->rot.y = rot;
             break;
         case 2:
             v->x -= 6.2666669f;
             if (v->x <= -680.0f) {
-                p->unk_2A++;
-                p->unk_18.x = 0.0f;
+                p->step++;
+                p->circle.x = 0.0f;
             }
             break;
         case 3:
-            p->unk_18.x += 12.0f;
-            if (p->unk_18.x >= 180.0f) {
-                p->unk_18.x = 180.0f;
-                p->unk_2A = 0;
+            p->circle.x += 12.0f;
+            if (p->circle.x >= 180.0f) {
+                p->circle.x = 180.0f;
+                p->step = 0;
             }
-            s = cosdf(p->unk_18.x) * -6.2666669f;
+            s = cosdf(p->circle.x) * -6.2666669f;
             v->x = s + v->x;
-            rot = 90.0f - p->unk_18.x;
+            rot = 90.0f - p->circle.x;
             p->rot.y = rot;
             break;
     }
     p->pos.x = v->x;
     for (p = arg0 + 1, v = &pos[1], i = 1; i < 3; i++, p++, v++) {
-        ang = p->unk_18.x;
+        ang = p->circle.x;
         switch (i) {
             case 1:
                 ang += 6.0f;
@@ -521,9 +521,9 @@ void staff_DancerMove(UnkStaff_1 *arg0) {
         } else if (ang >= 360.0f) {
             ang -= 360.0f;
         }
-        p->unk_18.x = ang;
-        s = sindf(ang) * p->unk_18.y;
-        c = cosdf(ang) * p->unk_18.y;
+        p->circle.x = ang;
+        s = sindf(ang) * p->circle.y;
+        c = cosdf(ang) * p->circle.y;
         v->x = s + v->x;
         v->z = c + v->z;
         rot += ang;
@@ -535,15 +535,15 @@ void staff_DancerMove(UnkStaff_1 *arg0) {
         p->rot.y = rot;
     }
     for (p = arg0, v = pos, i = 0; i < 3; i++, p++, v++) {
-        Hu3DModelPosSet(p->unk_28, v->x, v->y, v->z);
-        Hu3DModelRotSet(p->unk_28, p->rot.x, p->rot.y, p->rot.z);
+        Hu3DModelPosSet(p->model, v->x, v->y, v->z);
+        Hu3DModelRotSet(p->model, p->rot.x, p->rot.y, p->rot.z);
     }
 }
 
-// Create the three dancers.
-void staff_DancerCreate(UnkStaff_1 *actors) {
+// Create the three winged models.
+void staff_FlyerCreate(StaffFlyer *actors) {
     s16 base = -1;
-    UnkStaff_1 *actor;
+    StaffFlyer *actor;
     s32 i;
     s16 model;
 
@@ -554,105 +554,105 @@ void staff_DancerCreate(UnkStaff_1 *actors) {
         } else {
             model = Hu3DModelLink(base);
         }
-        actor->unk_28 = model;
+        actor->model = model;
         Hu3DMotionAttrChange(model, -1, 2);
-        actor->pos = staff_DancerPosList[i];
+        actor->pos = staff_FlyerPosList[i];
         Hu3DModelPosSet(model, actor->pos.x, actor->pos.y, actor->pos.z);
         actor->rot.x = actor->rot.y = actor->rot.z = 0.0f;
-        actor->unk_24 = 30.0f;
+        actor->hopHeight = 30.0f;
         switch (i) {
             case 0:
                 Hu3DModelScaleSet(model, 0.8f, 0.8f, 0.8f);
                 actor->rot.y = -90.0f;
                 Hu3DModelRotSet(model, 0.0f, -90.0f, 0.0f);
-                actor->unk_18.z = 0.0f;
-                actor->unk_18.x = 0.0f;
-                actor->unk_18.y = 0.0f;
+                actor->circle.z = 0.0f;
+                actor->circle.x = 0.0f;
+                actor->circle.y = 0.0f;
                 break;
             case 1:
                 Hu3DModelScaleSet(model, 0.4f, 0.4f, 0.4f);
-                actor->unk_18.z = 60.0f;
-                actor->unk_18.x = 0.0f;
-                actor->unk_18.y = 50.0f;
+                actor->circle.z = 60.0f;
+                actor->circle.x = 0.0f;
+                actor->circle.y = 50.0f;
                 break;
             case 2:
                 Hu3DModelScaleSet(model, 0.4f, 0.4f, 0.4f);
-                actor->unk_18.z = 120.0f;
-                actor->unk_18.x = 180.0f;
-                actor->unk_18.y = 80.0f;
+                actor->circle.z = 120.0f;
+                actor->circle.x = 180.0f;
+                actor->circle.y = 80.0f;
                 break;
         }
-        actor->unk_2A = 0;
+        actor->step = 0;
     }
 }
 
-typedef struct StaffStatueDef {
+typedef struct StaffCastDef {
     /* 0x00 */ s32 file;
     /* 0x04 */ s32 motFile;
     /* 0x08 */ s32 animFile;
     /* 0x0C */ char *animName;
     /* 0x10 */ Vec pos;
     /* 0x1C */ Vec rot;
-} StaffStatueDef;
-extern StaffStatueDef staff_StatueDefList[];
+} StaffCastDef;
+extern StaffCastDef staff_CastDefList[];
 
-// Create the eight statues.
-void staff_StatueCreate(UnkStaff *arg0) {
-    StaffStatueDef *def = staff_StatueDefList;
-    UnkStaff *work = arg0;
+// Create the eight playable characters, each with a motion, a face animation and a shadow.
+void staff_CastCreate(StaffCast *arg0) {
+    StaffCastDef *def = staff_CastDefList;
+    StaffCast *work = arg0;
     void *data;
     s16 shadow = -1;
     s16 model;
-    s16 temp;
+    s16 shadowModel;
     s32 i;
 
     for (i = 0; i < 8; i++, work++, def++) {
-        work->unk_18 = model = Hu3DModelCreate(DataReadTemp(def->file), 0x2A9);
+        work->model = model = Hu3DModelCreate(DataReadTemp(def->file), 0x2A9);
         data = DataReadTemp(def->animFile);
-        work->unk_1C = HmfAnimCreate(HmfModelData[model].hmf, data, 0, def->animName);
+        work->faceAnim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, def->animName);
         HuMemMemoryFreePerm(data);
         Hu3DModelRemakeStatic(model);
         Hu3DModelDynamicFree(model);
-        work->unk_1A = Hu3DModelCreate(DataReadTemp(def->motFile), 0x1D);
-        Hu3DMotionCopy(model, work->unk_1A);
+        work->motionModel = Hu3DModelCreate(DataReadTemp(def->motFile), 0x1D);
+        Hu3DMotionCopy(model, work->motionModel);
         Hu3DMotionAttrChange(model, -1, 2);
         Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
         work->pos = def->pos;
         Hu3DModelPosSet(model, work->pos.x, work->pos.y, work->pos.z);
         work->rot = def->rot;
         Hu3DModelRotSet(model, def->rot.x, def->rot.y, def->rot.z);
-        work->unk_1E = -1;
+        work->shadow = -1;
         if (i != 0) {
             if (shadow < 0) {
                 shadow = Hu3DModelCreate(DataReadTemp(9), 0x299);
-                temp = shadow;
+                shadowModel = shadow;
             } else {
-                temp = Hu3DModelLink(shadow);
+                shadowModel = Hu3DModelLink(shadow);
             }
-            work->unk_1E = temp;
-            Hu3DModelPosSet(temp, work->pos.x, 0.0f, work->pos.z);
-            Hu3DModelScaleSet(temp, 1.2f, 1.2f, 1.2f);
+            work->shadow = shadowModel;
+            Hu3DModelPosSet(shadowModel, work->pos.x, 0.0f, work->pos.z);
+            Hu3DModelScaleSet(shadowModel, 1.2f, 1.2f, 1.2f);
         }
     }
 }
 
-// Process: the scene with the statues and dancers.
-void staff_StatueSceneProc(void) {
-    s16 sp10[3][2];
-    UnkStaff sp20[8];
-    UnkStaff_1 sp120[3];
-    s16 sp1A8;
-    f32 sp1AC;
-    f32 sp1B0;
-    s16 var_v0;
-    s16 *temp_s2;
-    s16 var_s0;
+// Process: the scene with the eight characters and the winged models.
+void staff_CastSceneProc(void) {
+    s16 models[3][2];
+    StaffCast cast[8];
+    StaffFlyer flyers[3];
+    s16 yoshiStep;
+    f32 yoshiAngle;
+    f32 yoshiRotY;
+    s16 unused;
+    s16 *state;
+    s16 cur;
     s32 i;
-    UnkStaff_1 *temp;
-    UnkStaff *temp2;
-    s16 *temp3;
+    StaffFlyer *flyer;
+    StaffCast *member;
+    s16 *sceneModel;
 
-    temp_s2 = HuPrcCurrentGet()->user_data;
+    state = HuPrcCurrentGet()->user_data;
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     MBDBackArchiveInit(hvq_data_ROM_START);
     MBDBackLoad(0x20);
@@ -667,50 +667,49 @@ void staff_StatueSceneProc(void) {
     staff_CameraFixedTarget.z = 450.0f;
     staff_CameraFov = 40.0f;
     Hu3DCamSetPerspective(0, 40.0f, staff_CameraNear, staff_CameraFar);
-    staff_ModelListCreate(staff_StatueSceneModelList, &sp10[0][0], 3);
-    staff_StatueCreate(sp20);
-    staff_DancerCreate(sp120);
-    *temp_s2 = 0;
-    sp1A8 = 0;
-    sp1B0 = 90.0f;
-    sp1AC = 0.0f;
-    for (var_s0 = 0; var_s0 >= 0;) {
-        if (var_s0 != *temp_s2) {
-            if (*temp_s2 == -1) {
-                var_s0 = -1;
+    staff_ModelListCreate(staff_CastSceneModelList, &models[0][0], 3);
+    staff_CastCreate(cast);
+    staff_FlyerCreate(flyers);
+    *state = 0;
+    yoshiStep = 0;
+    yoshiRotY = 90.0f;
+    yoshiAngle = 0.0f;
+    for (cur = 0; cur >= 0;) {
+        if (cur != *state) {
+            if (*state == -1) {
+                cur = -1;
             } else {
-                var_s0 = *temp_s2;
-                staff_DancerMove(sp120);
-                staff_CameraModelMove(&sp1A8, &sp1AC, &sp1B0, &sp20[3]);
+                cur = *state;
+                staff_FlyerMove(flyers);
+                staff_YoshiMove(&yoshiStep, &yoshiAngle, &yoshiRotY, &cast[3]);
                 HuPrcVSleep();
             }
         } else {
-            staff_DancerMove(sp120);
-            staff_CameraModelMove(&sp1A8, &sp1AC, &sp1B0, &sp20[3]);
+            staff_FlyerMove(flyers);
+            staff_YoshiMove(&yoshiStep, &yoshiAngle, &yoshiRotY, &cast[3]);
             HuPrcVSleep();
         }
     }
 
-    // TODO: fix typing of temp3 or sp10
-    for (temp3 = sp10[0], i = 0; i < 3; i++, temp3 += 2) {
-        Hu3DModelKill(*temp3); //?
+    for (sceneModel = models[0], i = 0; i < 3; i++, sceneModel += 2) {
+        Hu3DModelKill(*sceneModel);
     }
-    for (temp2 = sp20, i = 0; i < 8; i++, temp2++) {
-        Hu3DModelKill(temp2->unk_18);
-        Hu3DModelKill(temp2->unk_1A);
-        HmfAnimKill(temp2->unk_1C);
-        if (temp2->unk_1E >= 0) {
-            Hu3DModelKill(temp2->unk_1E);
+    for (member = cast, i = 0; i < 8; i++, member++) {
+        Hu3DModelKill(member->model);
+        Hu3DModelKill(member->motionModel);
+        HmfAnimKill(member->faceAnim);
+        if (member->shadow >= 0) {
+            Hu3DModelKill(member->shadow);
         }
     }
 
-    for (temp = sp120, i = 0; i < 3; i++, temp++) {
-        Hu3DModelKill(temp->unk_28);
+    for (flyer = flyers, i = 0; i < 3; i++, flyer++) {
+        Hu3DModelKill(flyer->model);
     }
 
     MBDBackKill();
     MBDBackClose();
-    *temp_s2 = 0;
+    *state = 0;
     while (1) {
         HuPrcVSleep();
     }
@@ -826,7 +825,7 @@ void espAttrSet(u16, s32);
 void staff_ShadowPlace(s16 model, Vec *pos);
 void staff_FallModelMove(s16 model, s16 shadow, Vec *posIn);
 extern Vec staff_CameraStartPos;
-extern s32 staff_StatueSceneSprList[3];
+extern s32 staff_CastSceneSprList[3];
 
 // Process: the closing screen.
 void staff_EndingSceneProc(void) {
@@ -874,7 +873,7 @@ void staff_EndingSceneProc(void) {
     Hu3DModelPosSet(model, pos.x, pos.y + 22.0f, pos.z);
     staff_ShadowPlace(shadow, &pos);
     for (i = 0; i < 3; i++) {
-        sprs[i] = espFileLoad(staff_StatueSceneSprList[i]);
+        sprs[i] = espFileLoad(staff_CastSceneSprList[i]);
     }
     grp = HuSprGrpCreate(3, 0);
     for (x = 268, i = 0; i < 3; i++, x += 12) {
@@ -923,7 +922,7 @@ void staff_EndingSceneProc(void) {
 }
 
 // Create a firework and its process.
-UnkStaff_2 *staff_CreateFirework(s32 arg0) {
+StaffFirework *staff_CreateFirework(s32 arg0) {
     Process *process = omAddPrcObj(staff_FireworkProcess, 0x3F00, 0x2000, 0);
     StaffResultWork *work = HuMemAllocTag(sizeof(StaffResultWork), 0x7918);
 
@@ -938,7 +937,7 @@ UnkStaff_2 *staff_CreateFirework(s32 arg0) {
     work->unk_18.z = 0.0f;
     work->unk_00 = arg0;
     work->unk_04 = 0;
-    return (UnkStaff_2 *)work;
+    return (StaffFirework *)work;
 }
 
 // Sets the picture of the next burst.
@@ -947,36 +946,36 @@ void staff_SetFireworkPicture(s32 *arg0, s32 arg1) {
 }
 
 // Sets where it bursts.
-void staff_SetFireworkTarget(UnkStaff_2 *arg0, f32 x, f32 y, f32 z) {
+void staff_SetFireworkTarget(StaffFirework *arg0, f32 x, f32 y, f32 z) {
     arg0->unk_0C.x = x;
     arg0->unk_0C.y = y;
     arg0->unk_0C.z = z;
 }
 
 // Sets where it launches from.
-void staff_SetFireworkStart(UnkStaff_2 *arg0, f32 x, f32 y, f32 z) {
+void staff_SetFireworkStart(StaffFirework *arg0, f32 x, f32 y, f32 z) {
     arg0->unk_18.x = x;
     arg0->unk_18.y = y;
     arg0->unk_18.z = z;
 }
 
 // Sets how many frames the next flight takes.
-void staff_SetFireworkFlightTime(UnkStaff_2 *arg0, s16 arg1) {
+void staff_SetFireworkFlightTime(StaffFirework *arg0, s16 arg1) {
     arg0->unk_0A = arg1;
 }
 
 // Replaces the flags in the mask (1 done, 2 repeat).
-void staff_SetFireworkFlags(UnkStaff_2 *arg0, s32 mask, s32 value) {
+void staff_SetFireworkFlags(StaffFirework *arg0, s32 mask, s32 value) {
     arg0->unk_04 = value | (arg0->unk_04 & ~mask);
 }
 
 // Returns the flags.
-s16 staff_GetFireworkFlags(UnkStaff_2 *arg0) {
+s16 staff_GetFireworkFlags(StaffFirework *arg0) {
     return arg0->unk_04;
 }
 
 // Sets how long the burst lasts.
-void staff_SetFireworkBurstTime(UnkStaff_2 *arg0, s16 arg1) {
+void staff_SetFireworkBurstTime(StaffFirework *arg0, s16 arg1) {
     arg0->unk_06 = arg1;
 }
 typedef struct StaffResultBC {
@@ -1262,10 +1261,10 @@ typedef struct ParticleOwner {
 Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b) {
     HmfData *hmf = HmfModelData[model].hmf;
     Particle30 *p = ((ParticleOwner *)HmfModelData[model].unkBC)->list;
-    s16 new_var;
+    s16 count;
     s16 i;
-    new_var = hmf->unk1A;
-    for (i = 0; i < new_var; i++, p++) {
+    count = hmf->unk1A;
+    for (i = 0; i < count; i++, p++) {
         if (p->life <= 0.0f) {
             p->pos.x = x;
             p->pos.y = y;
@@ -1575,18 +1574,18 @@ void staff_SpiralSparksProcess(void) {
     }
 }
 
-const char D_80111430_staff[] = "c301l_0_DEF";
+const char staff_CastFaceNameDaisy[] = "c301l_0_DEF";
 
-const char D_8011143C_staff[] = "c300l_0_DEF";
+const char staff_CastFaceNameWaluigi[] = "c300l_0_DEF";
 
-const char D_80111448_staff[] = "c005l_0_DEF";
+const char staff_CastFaceNameDk[] = "c005l_0_DEF";
 
-const char D_80111454_staff[] = "c004l_0_DEF";
+const char staff_CastFaceNameWario[] = "c004l_0_DEF";
 
-const char D_80111460_staff[] = "c003l_0_DEF";
+const char staff_CastFaceNameYoshi[] = "c003l_0_DEF";
 
-const char D_8011146C_staff[] = "c002l_0_DEF";
+const char staff_CastFaceNamePeach[] = "c002l_0_DEF";
 
-const char D_80111478_staff[] = "c001l_0_DEF";
+const char staff_CastFaceNameLuigi[] = "c001l_0_DEF";
 
-const char D_80111484_staff[] = "c000l_0_DEF";
+const char staff_CastFaceNameMario[] = "c000l_0_DEF";

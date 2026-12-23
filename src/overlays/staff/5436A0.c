@@ -19,25 +19,25 @@ typedef struct SplinePath {
 } SplinePath;
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
-typedef struct UnkStaff {
+typedef struct StaffCast {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    s16 unk_18;
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} UnkStaff;
+    s16 model;
+    s16 motionModel;
+    s16 faceAnim;
+    s16 shadow;
+} StaffCast;
 
-typedef struct UnkStaff_1 {
+typedef struct StaffFlyer {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
-    /* 0x18 */ Vec unk_18;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ s16 unk_28;
-    /* 0x2A */ s16 unk_2A;
-} UnkStaff_1; // sizeof 0x2C
+    /* 0x18 */ Vec circle; // x angle, y radius, z angle of the hop
+    /* 0x24 */ f32 hopHeight;
+    /* 0x28 */ s16 model;
+    /* 0x2A */ s16 step;
+} StaffFlyer; // sizeof 0x2C
 
-typedef struct UnkStaff_2 {
+typedef struct StaffFirework {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ s16 unk_06;
@@ -45,7 +45,7 @@ typedef struct UnkStaff_2 {
     /* 0x0A */ s16 unk_0A;
     /* 0x0C */ Vec unk_0C;
     /* 0x18 */ Vec unk_18;
-} UnkStaff_2;
+} StaffFirework;
 
 typedef struct StaffModelDef {
     /* 0x00 */ s32 dir;
@@ -56,13 +56,13 @@ typedef struct StaffModelDef {
 } StaffModelDef; // sizeof 0x28
 
 void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
-void staff_CameraModelMove(s16 *, f32 *, f32 *, UnkStaff *);
-void staff_DancerMove(UnkStaff_1 *);
-void staff_DancerCreate(UnkStaff_1 *);
-void staff_StatueCreate(UnkStaff *);
+void staff_YoshiMove(s16 *, f32 *, f32 *, StaffCast *);
+void staff_FlyerMove(StaffFlyer *);
+void staff_FlyerCreate(StaffFlyer *);
+void staff_CastCreate(StaffCast *);
 extern f32 staff_CameraFov;
 extern s8 staff_CameraFixedF;
-extern StaffModelDef staff_StatueSceneModelList[];
+extern StaffModelDef staff_CastSceneModelList[];
 extern Vec staff_CameraFixedTarget;
 extern Vec staff_CameraFixedEye;
 extern f32 staff_CameraFar;
@@ -109,7 +109,7 @@ typedef struct StaffResultWork {
 } StaffResultWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 
-extern Vec staff_DancerPosList[];
+extern Vec staff_FlyerPosList[];
 
 s32 staff_RandUpdate(void);
 u32 staff_RandMod(u32 arg0);
@@ -129,7 +129,7 @@ void staff_PathModelProc(void);
 void staff_CreditsPageProc(void);
 void staff_CircleModelsProc(void);
 void staff_CreditsFireworkProc(void);
-void staff_StatueSceneProc(void);
+void staff_CastSceneProc(void);
 void staff_EndingSceneProc(void);
 
 // Process: run the whole credits, starting each part in turn.
@@ -221,7 +221,7 @@ void staff_CreditsProc(void) {
     flag[0] = -1;
     HuPrcSleep(2);
     flag[5] = 1;
-    omAddPrcObj(staff_StatueSceneProc, 0x4000, 0x1800, 0)->user_data = &flag[5];
+    omAddPrcObj(staff_CastSceneProc, 0x4000, 0x1800, 0)->user_data = &flag[5];
     while (flag[5] != 0) {
         HuPrcVSleep();
     }
@@ -266,12 +266,12 @@ void staff_CreditsProc(void) {
     }
 }
 
-void staff_SetFireworkTarget(UnkStaff_2 *arg0, f32 x, f32 y, f32 z);
-void staff_SetFireworkStart(UnkStaff_2 *arg0, f32 x, f32 y, f32 z);
-void staff_SetFireworkFlightTime(UnkStaff_2 *arg0, s16 arg1);
+void staff_SetFireworkTarget(StaffFirework *arg0, f32 x, f32 y, f32 z);
+void staff_SetFireworkStart(StaffFirework *arg0, f32 x, f32 y, f32 z);
+void staff_SetFireworkFlightTime(StaffFirework *arg0, s16 arg1);
 
 // Give a firework a random start, target and flight time.
-void staff_FireworkRandomize(UnkStaff_2 *obj, s32 index) {
+void staff_FireworkRandomize(StaffFirework *obj, s32 index) {
     u32 rand;
     s32 x;
     s32 y;
@@ -286,15 +286,15 @@ void staff_FireworkRandomize(UnkStaff_2 *obj, s32 index) {
     staff_SetFireworkFlightTime(obj, staff_RandMod(60) + 30);
 }
 
-UnkStaff_2 *staff_CreateFirework(s32 arg0);
-void staff_SetFireworkFlags(UnkStaff_2 *arg0, s32 mask, s32 value);
-s16 staff_GetFireworkFlags(UnkStaff_2 *arg0);
+StaffFirework *staff_CreateFirework(s32 arg0);
+void staff_SetFireworkFlags(StaffFirework *arg0, s32 mask, s32 value);
+s16 staff_GetFireworkFlags(StaffFirework *arg0);
 extern s32 staff_FireworkFileList[];
 extern u16 staff_FireworkSetNo;
 
 // Process: launch sets of three fireworks during the credits.
 void staff_CreditsFireworkProc(void) {
-    UnkStaff_2 *obj[4];
+    StaffFirework *obj[4];
     s16 timer[3];
     s16 *flag;
     s32 i;

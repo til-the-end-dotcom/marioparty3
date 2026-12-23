@@ -35,22 +35,22 @@ void MBDItemWarpBlockSwapInit(void) {
 }
 
 // Nonzero if the two values differ in their low 16 bits.
-s32 MBDPlayerNoDiffCheck(s16 arg0, s16 arg1) {
-    return arg0 != arg1;
+s32 MBDPlayerNoDiffCheck(s16 a, s16 b) {
+    return a != b;
 }
 
 // Remember the two players to swap, putting the current player first.
-void sMBDItemWarpBlockSwapSet(s16 arg0, s16 arg1) {
-    if (arg1 == MBDGetCurrentPlayerIndex()) {
-        mbdWarpSwapPlayer1 = arg1;
-        mbdWarpSwapPlayer2 = arg0;
+void sMBDItemWarpBlockSwapSet(s16 playerNo, s16 otherNo) {
+    if (otherNo == MBDGetCurrentPlayerIndex()) {
+        mbdWarpSwapPlayer1 = otherNo;
+        mbdWarpSwapPlayer2 = playerNo;
         return;
     }
-    mbdWarpSwapPlayer1 = arg0;
-    mbdWarpSwapPlayer2 = arg1;
+    mbdWarpSwapPlayer1 = playerNo;
+    mbdWarpSwapPlayer2 = otherNo;
 }
 
-// Swap the turn order with the other player, if there is one.
+// Note the current player and the other one as the pair to swap. Returns 0 if there is no other.
 s32 MBDPlayerTurnSwapOther(void) {
     s16 order[2];
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
@@ -82,121 +82,121 @@ s16 MBDMasuLinkMasuIdGet(u16, u16);
 
 // The two players shrink into warp blocks and come out at each other's spaces.
 static void MBDItemWarpBlockSwap(void) {
-    GW_PLAYER *temp_s4;
-    GW_PLAYER *temp_s5;
-    GW_PLAYER *playerCopy;
-    Object *playerObj;
-    Object *playerObjSecond;
-    Object *model;
-    f32 temp_f0;
-    f32 temp_f2;
+    GW_PLAYER *player1;
+    GW_PLAYER *player2;
+    GW_PLAYER *player1Copy;
+    Object *obj1;
+    Object *obj2;
+    Object *effect;
+    f32 height;
+    f32 width;
     s32 i;
 
     MBDCameraFocusModeSet(0);
-    temp_s4 = MBDGetPlayerStruct(mbdWarpSwapPlayer1);
-    temp_s5 = MBDGetPlayerStruct(mbdWarpSwapPlayer2);
-    temp_s4->stat |= 4;
-    temp_s5->stat |= 4;
-    playerObj = temp_s4->player_obj;
-    playerObjSecond = temp_s5->player_obj;
+    player1 = MBDGetPlayerStruct(mbdWarpSwapPlayer1);
+    player2 = MBDGetPlayerStruct(mbdWarpSwapPlayer2);
+    player1->stat |= 4;
+    player2->stat |= 4;
+    obj1 = player1->player_obj;
+    obj2 = player2->player_obj;
     HuAudFXPlay(0x1F5);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
-    HuVecCopy3F(&model->coords, &playerObj->coords);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
+    HuVecCopy3F(&effect->coords, &obj1->coords);
     MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 0; i < 15; i++) {
-        temp_f0 = (f32)i / 15.0f;
-        temp_f2 = 1.0f - temp_f0;
-        temp_f0 += 1.0f;
-        playerObj->scale.x = temp_f2;
-        playerObj->scale.y = temp_f0;
-        playerObj->scale.z = temp_f2;
-        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
+        height = (f32)i / 15.0f;
+        width = 1.0f - height;
+        height += 1.0f;
+        obj1->scale.x = width;
+        obj1->scale.y = height;
+        obj1->scale.z = width;
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &obj1->scale);
         HuPrcVSleep();
     }
 
-    playerObj->scale.x = 0.0f;
-    playerObj->scale.y = 0.0f;
-    playerObj->scale.z = 0.0f;
-    MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
+    obj1->scale.x = 0.0f;
+    obj1->scale.y = 0.0f;
+    obj1->scale.z = 0.0f;
+    MBDPlayerScaleSet(mbdWarpSwapPlayer1, &obj1->scale);
 
     HuPrcVSleep();
-    playerObj->flags &= ~2;
-    MBDModelDispOff(playerObj);
-    MBDModelKill(model);
+    obj1->flags &= ~2;
+    MBDModelDispOff(obj1);
+    MBDModelKill(effect);
     HuAudFXPlay(0x1F5);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
-    HuVecCopy3F(&model->coords, &playerObjSecond->coords);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
+    HuVecCopy3F(&effect->coords, &obj2->coords);
     MBDPlayerVibrate(mbdWarpSwapPlayer2, 1);
 
     for (i = 0; i < 15; i++) {
-        temp_f0 = (f32)i / 15.0f;
-        temp_f2 = 1.0f - temp_f0;
-        temp_f0 += 1.0f;
-        playerObjSecond->scale.x = temp_f2;
-        playerObjSecond->scale.y = temp_f0;
-        playerObjSecond->scale.z = temp_f2;
-        MBDPlayerScaleSet(mbdWarpSwapPlayer2, &playerObjSecond->scale);
+        height = (f32)i / 15.0f;
+        width = 1.0f - height;
+        height += 1.0f;
+        obj2->scale.x = width;
+        obj2->scale.y = height;
+        obj2->scale.z = width;
+        MBDPlayerScaleSet(mbdWarpSwapPlayer2, &obj2->scale);
         HuPrcVSleep();
     }
 
-    playerCopy = temp_s4;
-    MBDModelKill(model);
+    player1Copy = player1;
+    MBDModelKill(effect);
     D_800CE1D0_main = 0;
     MBDPlayerMasuSwap(mbdWarpSwapPlayer1, mbdWarpSwapPlayer2);
-    MBDPlayerPosMasuSet(mbdWarpSwapPlayer1, MBDMasuLinkMasuIdGet(playerCopy->clink, temp_s4->cidx));
-    MBDPlayerPosMasuSet(mbdWarpSwapPlayer2, MBDMasuLinkMasuIdGet(temp_s5->clink, temp_s5->cidx));
+    MBDPlayerPosMasuSet(mbdWarpSwapPlayer1, MBDMasuLinkMasuIdGet(player1Copy->clink, player1->cidx));
+    MBDPlayerPosMasuSet(mbdWarpSwapPlayer2, MBDMasuLinkMasuIdGet(player2->clink, player2->cidx));
     MBDPartnerPosSet(mbdWarpSwapPlayer1);
     MBDPartnerPosSet(mbdWarpSwapPlayer2);
     HuAudFXPlay(0x1F5);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
-    HuVecCopy3F(&model->coords, &playerObjSecond->coords);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
+    HuVecCopy3F(&effect->coords, &obj2->coords);
     MBDPlayerVibrate(mbdWarpSwapPlayer2, 1);
 
     for (i = 14; i >= 0; i--) {
-        temp_f0 = (f32)i / 15.0f;
-        temp_f2 = 1.0f - temp_f0;
-        temp_f0 += 1.0f;
-        playerObjSecond->scale.x = temp_f2;
-        playerObjSecond->scale.y = temp_f0;
-        playerObjSecond->scale.z = temp_f2;
-        MBDPlayerScaleSet(mbdWarpSwapPlayer2, &playerObjSecond->scale);
+        height = (f32)i / 15.0f;
+        width = 1.0f - height;
+        height += 1.0f;
+        obj2->scale.x = width;
+        obj2->scale.y = height;
+        obj2->scale.z = width;
+        MBDPlayerScaleSet(mbdWarpSwapPlayer2, &obj2->scale);
         HuPrcVSleep();
     }
 
-    MBDModelKill(model);
+    MBDModelKill(effect);
     WipeCreateOut(0, 0x10);
     HuPrcSleep(0x10);
-    MBDCameraSnap(&playerObj->coords, 1);
+    MBDCameraSnap(&obj1->coords, 1);
     MBDPlayerMakeWay(0, 1);
     MBDPlayerMakeWay(1, 1);
     WipeCreateIn(0, 0x10);
     HuPrcSleep(0x10);
     HuAudFXPlay(0x1F5);
-    playerObj->flags |= 2;
-    MBDModelDispOn(playerObj);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
-    HuVecCopy3F(&model->coords, &playerObj->coords);
+    obj1->flags |= 2;
+    MBDModelDispOn(obj1);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
+    HuVecCopy3F(&effect->coords, &obj1->coords);
     MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 14; i >= 0; i--) {
-        temp_f0 = (f32)i / 15.0f;
-        temp_f2 = 1.0f - temp_f0;
-        temp_f0 += 1.0f;
-        playerObj->scale.x = temp_f2;
-        playerObj->scale.y = temp_f0;
-        playerObj->scale.z = temp_f2;
-        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
+        height = (f32)i / 15.0f;
+        width = 1.0f - height;
+        height += 1.0f;
+        obj1->scale.x = width;
+        obj1->scale.y = height;
+        obj1->scale.z = width;
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &obj1->scale);
         HuPrcVSleep();
     }
 
-    MBDModelKill(model);
-    playerCopy->stat &= ~4;
-    temp_s5->stat &= ~4;
+    MBDModelKill(effect);
+    player1Copy->stat &= ~4;
+    player2->stat &= ~4;
     if (mbdWarpSwapPlayer1 != MBDGetCurrentPlayerIndex()) {
         HuPrcSleep(15);
         WipeCreateOut(0, 0x10);
@@ -235,17 +235,17 @@ void sMBDWarpCameraProc(void) {
 // Show the warp light effect above the player.
 void sMBDWarpLightProc(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
-    s16 spr = HuParticleEmitterCreate(0x110012, 0x2A9);
+    s16 effect = HuParticleEmitterCreate(0x110012, 0x2A9);
     s32 i;
 
-    Hu3DModelCameraSet(spr, 1);
-    HuParticleEmitterParamSet(spr, 1.0f, 30.0f, 1.0f);
-    HuParticleEmitterWidthSet(spr, 10.0f);
+    Hu3DModelCameraSet(effect, 1);
+    HuParticleEmitterParamSet(effect, 1.0f, 30.0f, 1.0f);
+    HuParticleEmitterWidthSet(effect, 10.0f);
     for (i = 0; i < 30; i++) {
-        HuParticleEmitterPosSet(spr, player->player_obj->coords.x, player->player_obj->coords.y + 30.0f, player->player_obj->coords.z);
+        HuParticleEmitterPosSet(effect, player->player_obj->coords.x, player->player_obj->coords.y + 30.0f, player->player_obj->coords.z);
         HuPrcVSleep();
     }
-    HuParticleEmitterKill(spr);
+    HuParticleEmitterKill(effect);
     omDelPrcObj(NULL);
 }
 
@@ -253,10 +253,10 @@ void sMBDWarpLightProc(void) {
 void sMBDWarpOutProc(void) {
     GW_PLAYER *player;
     Object *playerObj;
-    Object *model;
-    Process *process;
-    f32 temp_f0;
-    f32 temp_f2;
+    Object *effect;
+    Process *cameraProc;
+    f32 height;
+    f32 width;
     s32 i;
     s32 link;
     s32 idx;
@@ -268,21 +268,21 @@ void sMBDWarpOutProc(void) {
     MBDHostCreate(&playerObj->coords);
     MBDHostLowerQuiet(1);
     MBDHostBobStart();
-    process = omAddPrcObj(sMBDWarpCameraProc, 10, 0, 0);
+    cameraProc = omAddPrcObj(sMBDWarpCameraProc, 10, 0, 0);
     HuPrcSleep(10);
     HuAudFXPlay(0x1F7);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
-    HuVecCopy3F(&model->coords, &playerObj->coords);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
+    HuVecCopy3F(&effect->coords, &playerObj->coords);
     MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 0; i < 15; i++) {
-        temp_f0 = (f32)i / 15.0f;
-        temp_f2 = 1.0f - temp_f0;
-        temp_f0 += 1.0f;
-        playerObj->scale.x = temp_f2;
-        playerObj->scale.y = temp_f0;
-        playerObj->scale.z = temp_f2;
+        height = (f32)i / 15.0f;
+        width = 1.0f - height;
+        height += 1.0f;
+        playerObj->scale.x = width;
+        playerObj->scale.y = height;
+        playerObj->scale.z = width;
         MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
@@ -294,7 +294,7 @@ void sMBDWarpOutProc(void) {
     HuPrcVSleep();
     playerObj->flags &= ~2;
     MBDModelDispOff(playerObj);
-    MBDModelKill(model);
+    MBDModelKill(effect);
     player->clink = player->nlink = player->blink = mbdWarpLink;
     player->cidx = mbdWarpLinkIdx;
     player->nidx = mbdWarpLinkIdx + 1;
@@ -321,7 +321,7 @@ void sMBDWarpOutProc(void) {
     }
     WipeCreateOut(0, 0x10);
     HuPrcSleep(0x10);
-    omDelPrcObj(process);
+    omDelPrcObj(cameraProc);
     MBDHostBobStop();
     MBDHostKill();
     MBDCameraSnap(&playerObj->coords, 1);
@@ -334,23 +334,23 @@ void sMBDWarpOutProc(void) {
     HuAudFXPlay(0x1F8);
     playerObj->flags |= 2;
     MBDModelDispOn(playerObj);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
-    HuVecCopy3F(&model->coords, &playerObj->coords);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
+    HuVecCopy3F(&effect->coords, &playerObj->coords);
     MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 14; i >= 0; i--) {
-        temp_f0 = (f32)i / 15.0f;
-        temp_f2 = 1.0f - temp_f0;
-        temp_f0 += 1.0f;
-        playerObj->scale.x = temp_f2;
-        playerObj->scale.y = temp_f0;
-        playerObj->scale.z = temp_f2;
+        height = (f32)i / 15.0f;
+        width = 1.0f - height;
+        height += 1.0f;
+        playerObj->scale.x = width;
+        playerObj->scale.y = height;
+        playerObj->scale.z = width;
         MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
 
-    MBDModelKill(model);
+    MBDModelKill(effect);
     player->stat &= ~4;
     HuPrcSleep(15);
     MBDCameraFocusModeSet(1);
@@ -360,16 +360,16 @@ void sMBDWarpOutProc(void) {
 void sMBDWarpOutProc(void);
 
 // Warp the player out to another space and wait.
-void MBDWarpOutCreate(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    Process *cur;
+void MBDWarpOutCreate(s16 link, s16 index, s16 prevLink, s16 prevIndex) {
+    Process *process;
 
     mbdWarpSwapPlayer1 = MBDGetCurrentPlayerIndex();
-    mbdWarpLink = arg0;
-    mbdWarpLinkIdx = arg1;
-    mbdWarpPrevLink = arg2;
-    mbdWarpPrevIdx = arg3;
-    cur = HuPrcCurrentGet();
-    HuPrcChildLink(cur, omAddPrcObj(sMBDWarpOutProc, 0x1003, 0, 0));
+    mbdWarpLink = link;
+    mbdWarpLinkIdx = index;
+    mbdWarpPrevLink = prevLink;
+    mbdWarpPrevIdx = prevIndex;
+    process = HuPrcCurrentGet();
+    HuPrcChildLink(process, omAddPrcObj(sMBDWarpOutProc, 0x1003, 0, 0));
     HuPrcChildWait();
 }
 
@@ -377,7 +377,7 @@ void MBDWarpOutCreate(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 void sMBDWarpInProc(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(mbdWarpSwapPlayer1);
     Object *playerObj;
-    Object *model;
+    Object *effect;
     Object *partner;
     f32 t;
     f32 width;
@@ -387,10 +387,10 @@ void sMBDWarpInProc(void) {
     player->stat |= 4;
     playerObj = player->player_obj;
     HuAudFXPlay(0x1F7);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
     playerObj->flags &= ~2;
-    HuVecCopy3F(&model->coords, &playerObj->coords);
+    HuVecCopy3F(&effect->coords, &playerObj->coords);
     for (i = 0; i < 15; i++) {
         t = i / 15.0f;
         width = 1.0f - t;
@@ -407,7 +407,7 @@ void sMBDWarpInProc(void) {
     MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
     HuPrcVSleep();
     MBDModelDispOff(playerObj);
-    MBDModelKill(model);
+    MBDModelKill(effect);
     HuVecCopy3F(&playerObj->coords, &mbdWarpPos);
     MBDVecForwardSet(&playerObj->rot);
     partner = MBDGetPlayerPartnerRef(mbdWarpSwapPlayer1, 0);
@@ -424,9 +424,9 @@ void sMBDWarpInProc(void) {
     HuAudFXPlay(0x1F8);
     playerObj->flags |= 2;
     MBDModelDispOn(playerObj);
-    model = MBDModelCreate(0x1F, NULL);
-    MBDMotionSet(model, -1, 0);
-    HuVecCopy3F(&model->coords, &playerObj->coords);
+    effect = MBDModelCreate(0x1F, NULL);
+    MBDMotionSet(effect, -1, 0);
+    HuVecCopy3F(&effect->coords, &playerObj->coords);
     for (i = 14; i >= 0; i--) {
         t = i / 15.0f;
         width = 1.0f - t;
@@ -437,7 +437,7 @@ void sMBDWarpInProc(void) {
         MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
-    MBDModelKill(model);
+    MBDModelKill(effect);
     player->stat &= ~4;
     HuPrcSleep(15);
     MBDItemWarpBlockSwapInit();
@@ -445,13 +445,13 @@ void sMBDWarpInProc(void) {
 }
 
 // Warp the player in and wait.
-void MBDWarpInCreate(s16 mode, Vec *pos, Vec *target, Vec *up) {
+void MBDWarpInCreate(s16 playerNo, Vec *pos, Vec *frontPos, Vec *backPos) {
     Process *current;
 
-    mbdWarpSwapPlayer1 = mode;
+    mbdWarpSwapPlayer1 = playerNo;
     HuVecCopy3F(&mbdWarpPos, pos);
-    HuVecCopy3F(&mbdWarpPartnerFrontPos, target);
-    HuVecCopy3F(&mbdWarpPartnerBackPos, up);
+    HuVecCopy3F(&mbdWarpPartnerFrontPos, frontPos);
+    HuVecCopy3F(&mbdWarpPartnerBackPos, backPos);
     current = HuPrcCurrentGet();
     HuPrcChildLink(current, omAddPrcObj(sMBDWarpInProc, 0x1003, 0, 0));
     HuPrcChildWait();

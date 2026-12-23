@@ -15,105 +15,105 @@ void MBDSprSetKillAll(void) {
 }
 
 // Allocate a set for this many members and link it into the list.
-UnkBoard4 *sMBDSprSetAlloc(s16 arg0) {
-    UnkBoard4 *temp_v0;
+UnkBoard4 *sMBDSprSetAlloc(s16 memberNum) {
+    UnkBoard4 *set;
     s32 i;
 
-    temp_v0 = HuMemMemoryAllocTemp(sizeof(UnkBoard4));
-    if (temp_v0 != NULL) {
+    set = HuMemMemoryAllocTemp(sizeof(UnkBoard4));
+    if (set != NULL) {
         mbdSprSetNum++;
 
-        temp_v0->unk_00 = (void *)mbdSprSetHead;
-        temp_v0->unk_04 = NULL;
+        set->next = (void *)mbdSprSetHead;
+        set->prev = NULL;
 
         if (mbdSprSetHead != NULL) {
-            mbdSprSetHead->unk_04 = temp_v0;
+            mbdSprSetHead->prev = set;
         }
 
-        mbdSprSetHead = temp_v0;
-        temp_v0->unk_08 = arg0;
+        mbdSprSetHead = set;
+        set->num = memberNum;
 
-        temp_v0->unk_0C = HuMemMemoryAllocTemp(arg0 * sizeof(*temp_v0->unk_0C));
-        for (i = 0; i < arg0; i++) {
-            temp_v0->unk_0C[i] = -1;
+        set->sprites = HuMemMemoryAllocTemp(memberNum * sizeof(*set->sprites));
+        for (i = 0; i < memberNum; i++) {
+            set->sprites[i] = -1;
         }
 
-        temp_v0->unk_10 = HuMemMemoryAllocTemp(arg0 * sizeof(*temp_v0->unk_10));
-        for (i = 0; i < arg0; i++) {
-            temp_v0->unk_10[i] = 1.0f;
+        set->scaleX = HuMemMemoryAllocTemp(memberNum * sizeof(*set->scaleX));
+        for (i = 0; i < memberNum; i++) {
+            set->scaleX[i] = 1.0f;
         }
 
-        temp_v0->unk_14 = HuMemMemoryAllocTemp(arg0 * sizeof(*temp_v0->unk_14));
-        for (i = 0; i < arg0; i++) {
-            temp_v0->unk_14[i] = 1.0f;
+        set->scaleY = HuMemMemoryAllocTemp(memberNum * sizeof(*set->scaleY));
+        for (i = 0; i < memberNum; i++) {
+            set->scaleY[i] = 1.0f;
         }
 
-        temp_v0->unk_18 = HuMemMemoryAllocTemp(arg0 * sizeof(*temp_v0->unk_18));
-        for (i = 0; i < arg0; i++) {
-            temp_v0->unk_18[i] = 0;
+        set->posX = HuMemMemoryAllocTemp(memberNum * sizeof(*set->posX));
+        for (i = 0; i < memberNum; i++) {
+            set->posX[i] = 0;
         }
 
-        temp_v0->unk_1C = HuMemMemoryAllocTemp(arg0 * sizeof(*temp_v0->unk_1C));
-        for (i = 0; i < arg0; i++) {
-            temp_v0->unk_1C[i] = 0;
+        set->posY = HuMemMemoryAllocTemp(memberNum * sizeof(*set->posY));
+        for (i = 0; i < memberNum; i++) {
+            set->posY[i] = 0;
         }
     }
-    return temp_v0;
+    return set;
 }
 
 // Create a set of sprites with its own group.
-UnkBoard4 *MBDSprSetCreate(s16 arg0, s16 arg1) {
-    UnkBoard4 *temp_v0;
+UnkBoard4 *MBDSprSetCreate(s16 memberNum, s16 type) {
+    UnkBoard4 *set;
 
-    temp_v0 = sMBDSprSetAlloc(arg0);
-    if (temp_v0 != NULL) {
-        temp_v0->unk_0A = HuSprGrpCreate(arg0, arg1);
+    set = sMBDSprSetAlloc(memberNum);
+    if (set != NULL) {
+        set->group = HuSprGrpCreate(memberNum, type);
     }
-    return temp_v0;
+    return set;
 }
 
 // Remove a sprite set.
-void MBDSprSetKill(UnkBoard4 *arg0) {
+void MBDSprSetKill(UnkBoard4 *set) {
     s32 i;
 
-    if (arg0->unk_00 != NULL) {
-        arg0->unk_00->unk_04 = arg0->unk_04;
+    if (set->next != NULL) {
+        set->next->prev = set->prev;
     }
 
-    if (arg0->unk_04 != NULL) {
-        arg0->unk_04->unk_00 = arg0->unk_00;
+    if (set->prev != NULL) {
+        set->prev->next = set->next;
     } else {
-        mbdSprSetHead = arg0->unk_00;
+        mbdSprSetHead = set->next;
     }
 
-    for (i = 0; i < arg0->unk_08; i++) {
-        if (arg0->unk_0C[i] >= 0) {
-            HuSprKill(arg0->unk_0C[i]);
+    for (i = 0; i < set->num; i++) {
+        if (set->sprites[i] >= 0) {
+            HuSprKill(set->sprites[i]);
         }
     }
 
-    HuSprGrpKill(arg0->unk_0A);
-    HuMemMemoryFreeTemp(arg0->unk_18);
-    HuMemMemoryFreeTemp(arg0->unk_1C);
-    HuMemMemoryFreeTemp(arg0->unk_10);
-    HuMemMemoryFreeTemp(arg0->unk_14);
-    HuMemMemoryFreeTemp(arg0->unk_0C);
-    HuMemMemoryFreeTemp(arg0);
+    HuSprGrpKill(set->group);
+    HuMemMemoryFreeTemp(set->posX);
+    HuMemMemoryFreeTemp(set->posY);
+    HuMemMemoryFreeTemp(set->scaleX);
+    HuMemMemoryFreeTemp(set->scaleY);
+    HuMemMemoryFreeTemp(set->sprites);
+    HuMemMemoryFreeTemp(set);
     mbdSprSetNum -= 1;
 }
 
 //unused
 // Set one member's position. Nothing calls this.
-void MBDSprSetPosSet(UnkBoard4 *arg0, s16 arg1, s16 arg2, s16 arg3) {
-    arg0->unk_18[arg1] = arg2;
-    arg0->unk_1C[arg1] = arg3;
-    HuSprPosSet(arg0->unk_0A, arg1, arg2, arg3);
+void MBDSprSetPosSet(UnkBoard4 *set, s16 member, s16 x, s16 y) {
+    set->posX[member] = x;
+    set->posY[member] = y;
+    HuSprPosSet(set->group, member, x, y);
 }
 
 //unused
 // Set one member's scale.
-void MBDSprSetScaleSet(UnkBoard4 *arg0, s16 arg1, f32 arg2, f32 arg3) {
-    arg0->unk_10[arg1] = arg2;
-    arg0->unk_14[arg1] = arg3;
-    HuSprScaleSet(arg0->unk_0A, arg1, arg2, arg3);
+void MBDSprSetScaleSet(UnkBoard4 *set, s16 member, f32 scaleX, f32 scaleY) {
+    set->scaleX[member] = scaleX;
+    set->scaleY[member] = scaleY;
+    HuSprScaleSet(set->group, member, scaleX, scaleY);
 }

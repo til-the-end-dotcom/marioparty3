@@ -2,20 +2,20 @@
 #include "ovl_81.h"
 
 SpaceData *MBDMasuGet(s16 spaceIdx);
-UnkBoard2 *MBDArrowCreate(s32 arg0);
+UnkBoard2 *MBDArrowCreate(s32 modelType);
 UnkEA790Struct *MBDArrowSelCreate(void);
-void MBDArrowSelAdd(UnkEA790Struct *arg0, UnkBoard2 *arg1, u16 arg2);
+void MBDArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags);
 
-UnkBoard2 *MBDArrowSelArrowGet(UnkEA790Struct *arg0, s16 arg1);
+UnkBoard2 *MBDArrowSelArrowGet(UnkEA790Struct *sel, s16 index);
 
-s16 MBDPadStickTiltCheck(s16 arg0, f32 arg1);
+s16 MBDPadStickTiltCheck(s16 padNo, f32 min);
 f32 MBDVecAngleBetweenGet(Vec *vec_1, Vec *vec_2);
 
 static void sMBDArrowSelProc(void);
 static void sMBDArrowSelPadProc(void);
 GW_PLAYER *MBDGetPlayerStruct(s32 playerNo);
 
-void MBDVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
+void MBDVecDirGet(Vec *from, Vec *to, Vec *dir);
 
 f32 HuVecDot3F(Vec *, Vec *);
 
@@ -107,16 +107,16 @@ void sMBDArrowSelProc(void) {
         }
 
         if (sel >= 0) {
-            f32 temp;
+            f32 fullTurn;
             if (timer >= 0) {
                 speed = 50.0f;
             } else {
                 speed = 25.0f;
             }
             angle += speed;
-            temp = 360.0f;
-            if (angle > temp) {
-                angle -= temp;
+            fullTurn = 360.0f;
+            if (angle > fullTurn) {
+                angle -= fullTurn;
             }
             scaleZ = (cosdf(angle) * 0.3f) + 1.2f;
             scaleX = (cosdf(angle) * 0.2f) + 1.2f;
@@ -138,9 +138,9 @@ void sMBDArrowSelProc(void) {
 }
 
 // Send a message to the arrow selection process.
-s32 MBDArrowSelMesgSend(UnkEA790Struct *arg0, s32 arg1) {
-    if (arg0->proc != NULL) {
-        return osSendMesg(&arg0->unk10, (void *)arg1, 0);
+s32 MBDArrowSelMesgSend(UnkEA790Struct *work, s32 message) {
+    if (work->proc != NULL) {
+        return osSendMesg(&work->unk10, (void *)message, 0);
     }
     return -1;
 }
@@ -195,23 +195,23 @@ void sMBDArrowSelPadProc(void) {
 
 // Start the selector for a player. Returns 1 if that player is computer controlled,
 // in which case the caller has to send the choice itself.
-s32 MBDArrowSelStart(UnkEA790Struct *arg0, s16 playerNo, s32 arg2) {
+s32 MBDArrowSelStart(UnkEA790Struct *work, s16 playerNo, s32 flags) {
     GW_PLAYER *player;
     Process *proc;
 
-    if (arg0->proc == NULL) {
+    if (work->proc == NULL) {
         proc = omAddPrcObj(sMBDArrowSelProc, 0xEFFF, 0x1000, 0);
-        arg0->proc = proc;
-        proc->user_data = arg0;
-        osCreateMesgQueue(&arg0->unk10, &arg0->unk28, 0x10);
-        arg0->unk_00 = arg2 | arg0->unk_00;
+        work->proc = proc;
+        proc->user_data = work;
+        osCreateMesgQueue(&work->unk10, &work->unk28, 0x10);
+        work->unk_00 = flags | work->unk_00;
         player = MBDGetPlayerStruct(playerNo);
         if (player->stat & 1) {
-            arg0->unk_00 |= 1;
-            MBDArrowSelMesgSend(arg0, -1);
+            work->unk_00 |= 1;
+            MBDArrowSelMesgSend(work, -1);
         } else {
-            arg0->unkE = player->pad;
-            omAddPrcObj(sMBDArrowSelPadProc, 0xEFFF, 0x1000, 0)->user_data = arg0;
+            work->unkE = player->pad;
+            omAddPrcObj(sMBDArrowSelPadProc, 0xEFFF, 0x1000, 0)->user_data = work;
         }
         return player->stat & 1;
     }
@@ -219,45 +219,45 @@ s32 MBDArrowSelStart(UnkEA790Struct *arg0, s16 playerNo, s32 arg2) {
 }
 
 // Wait until the choice is made and return the arrow's index (-1 if cancelled).
-s32 MBDArrowSelWait(UnkEA790Struct *arg0) {
-    if (arg0->proc != NULL) {
-        HuPrcChildLink(HuPrcCurrentGet(), arg0->proc);
+s32 MBDArrowSelWait(UnkEA790Struct *work) {
+    if (work->proc != NULL) {
+        HuPrcChildLink(HuPrcCurrentGet(), work->proc);
         HuPrcChildWait();
-        arg0->proc = NULL;
+        work->proc = NULL;
     }
-    return arg0->unk_0C;
+    return work->unk_0C;
 }
 
-// Put the arrow a set distance from one point towards another, facing that way.
-void MBDArrowPlace(UnkBoard2 *arg0, Vec *arg1, Vec *arg2, f32 arg3) {
-    Vec sp10;
+// Put the arrow a set distance from one point toward another, facing that way.
+void MBDArrowPlace(UnkBoard2 *arrow, Vec *origin, Vec *target, f32 distance) {
+    Vec dir;
 
-    MBDVecDirGet(arg1, arg2, &sp10);
-    HuVecCopy3F(&arg0->obj->rot, &sp10);
-    HuVecMulScalar(&sp10, arg3, &sp10);
-    HuVecAdd(&arg0->obj->coords, &sp10, arg1);
+    MBDVecDirGet(origin, target, &dir);
+    HuVecCopy3F(&arrow->obj->rot, &dir);
+    HuVecMulScalar(&dir, distance, &dir);
+    HuVecAdd(&arrow->obj->coords, &dir, origin);
 }
 
 // Make a selector with one arrow around the player for each space in the list
 // (a negative entry ends the list).
-UnkEA790Struct *sMBDArrowSelSpacesCreate(s16 arg0, s16 *arg1, s32 arg2) {
+UnkEA790Struct *sMBDArrowSelSpacesCreate(s16 playerNo, s16 *spaces, s32 modelType) {
     GW_PLAYER *player;
-    UnkBoard2 *temp_s0;
-    UnkEA790Struct *temp_v0;
+    UnkBoard2 *arrow;
+    UnkEA790Struct *sel;
 
-    player = MBDGetPlayerStruct(arg0);
-    temp_v0 = MBDArrowSelCreate();
-    temp_v0->player = player;
-    for (; *arg1 >= 0; arg1++) {
-        temp_s0 = MBDArrowCreate(arg2);
-        MBDArrowPlace(temp_s0, &player->player_obj->coords, &MBDMasuGet(*arg1)->coords, 12.0f);
-        MBDArrowSelAdd(temp_v0, temp_s0, 0);
+    player = MBDGetPlayerStruct(playerNo);
+    sel = MBDArrowSelCreate();
+    sel->player = player;
+    for (; *spaces >= 0; spaces++) {
+        arrow = MBDArrowCreate(modelType);
+        MBDArrowPlace(arrow, &player->player_obj->coords, &MBDMasuGet(*spaces)->coords, 12.0f);
+        MBDArrowSelAdd(sel, arrow, 0);
     }
 
-    return temp_v0;
+    return sel;
 }
 
 // Let the player pick between spaces, using the default mode.
-void MBDArrowSelSpacesExec(s16 arg0, s16 *arg1) {
-    sMBDArrowSelSpacesCreate(arg0, arg1, 0);
+void MBDArrowSelSpacesExec(s16 playerNo, s16 *spaces) {
+    sMBDArrowSelSpacesCreate(playerNo, spaces, 0);
 }

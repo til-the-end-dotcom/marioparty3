@@ -4,9 +4,9 @@
 // this file is a duplicate of 10C230.c in ovl_80_shared_board
 typedef struct UnkE3CD0 {
     char unk_00[0xC];
-    Vec unk_0C;
+    Vec pos;
     char unk_18[0x18];
-    f32 unk_30;
+    f32 yOfs;
 } UnkE3CD0;
 
 void HuAudSeqStop(void);
@@ -117,11 +117,11 @@ s16 MBDOvlReturnCheck(void) {
 }
 
 // Remember an overlay to call.
-void sMBDOvlEventCall(s16 arg0) {
-    s16 temp_v0 = mbovlhisidx;
+void sMBDOvlEventCall(s16 event) {
+    s16 idx = mbovlhisidx;
 
-    mbovlhis[mbovlhisidx].event = arg0;
-    mbovlhisidx = temp_v0 + 1;
+    mbovlhis[mbovlhisidx].event = event;
+    mbovlhisidx = idx + 1;
     if (mbovlhisidx >= 5) {
         mbovlhisidx = 4;
     }
@@ -136,24 +136,24 @@ s32 MBDGameModeGet(void) {
 
 // Let a human player who is not busy play their character's voice with the R button.
 void sMBDPlayerVoiceProc(omObjData *obj) {
-    s32 *temp_s0 = HuPrcCurrentGet()->user_data;
+    s32 *args = HuPrcCurrentGet()->user_data;
 
     while (1) {
         if (
-            (MBDPlayerComCheck(temp_s0[0]) == 0) &&
+            (MBDPlayerComCheck(args[0]) == 0) &&
             (D_800A12D8_main == 0) &&
-            ((GwSystem.current_player_index != temp_s0[0]) || (D_800A12D4_main == 0)) &&
-            (D_800C9520_main[GwPlayer[temp_s0[0]].pad] & 0x20)) {
-            CharFXPlayPlayer(0x2BD, temp_s0[0]);
+            ((GwSystem.current_player_index != args[0]) || (D_800A12D4_main == 0)) &&
+            (D_800C9520_main[GwPlayer[args[0]].pad] & 0x20)) {
+            CharFXPlayPlayer(0x2BD, args[0]);
         }
         HuPrcVSleep();
     }
 }
 
 // Create the board's players, partners and systems.
-void MBDObjectSetup(s32 arg0, s16 arg1) {
-    Process *temp_v0_2;
-    UnkOvl81_1 *temp_v0_3;
+void MBDObjectSetup(s32 backNo, s16 masuFile) {
+    Process *proc;
+    UnkOvl81_1 *args;
     s32 frontPartnerID;
     s32 backPartnerID;
     Object *playerObj;
@@ -162,14 +162,14 @@ void MBDObjectSetup(s32 arg0, s16 arg1) {
     MBDBoardSprInit();
     MBDBackArchiveInit(hvq_data_ROM_START);
 
-    if (arg0 >= 0) {
-        MBDBackLoad(arg0);
+    if (backNo >= 0) {
+        MBDBackLoad(backNo);
     }
 
     MBDMasuInit();
 
-    if (arg1 >= 0) {
-        MBDMasuDataRead(0x13, arg1);
+    if (masuFile >= 0) {
+        MBDMasuDataRead(0x13, masuFile);
     }
 
     MBDModelInit();
@@ -220,11 +220,11 @@ void MBDObjectSetup(s32 arg0, s16 arg1) {
     mbdTurnStartArg = 0;
     mbdMgPickCnt = 0;
     for (i = 0; i < 2; i++) {
-        temp_v0_2 = omAddPrcObj(sMBDPlayerVoiceProc, 0, 0, 0x40);
-        temp_v0_3 = HuMemMemoryAlloc(temp_v0_2->heap, sizeof(UnkOvl81_1));
-        temp_v0_2->user_data = temp_v0_3;
-        temp_v0_3->unk_00 = i;
-        omPrcSetStatBit(temp_v0_2, 0xA0);
+        proc = omAddPrcObj(sMBDPlayerVoiceProc, 0, 0, 0x40);
+        args = HuMemMemoryAlloc(proc->heap, sizeof(UnkOvl81_1));
+        proc->user_data = args;
+        args->unk_00 = i;
+        omPrcSetStatBit(proc, 0xA0);
     }
 }
 
@@ -253,29 +253,31 @@ void MBDExit(void) {
     MBDHelpBarClose();
 }
 
-// file split? many setters here
-void MBDMgPickCntSet(s32 arg0) {
-    mbdMgPickCnt = arg0;
+// Set the function (kept in mbdMgPickCnt) run when a turn resumes in game mode 10, after the
+// minigame that MBDCurPlayerTurnProc starts.
+void MBDMgPickCntSet(s32 func) {
+    mbdMgPickCnt = func;
 }
 
-// Set the turn start argument.
-void MBDTurnStartArgSet(s32 arg0) {
-    mbdTurnStartArg = arg0;
+// Set the function called at each step of a move. It returns -1 to keep walking, or the
+// result of an interruption for MBDPartnerAttackExec.
+void MBDTurnStartArgSet(s32 func) {
+    mbdTurnStartArg = func;
 }
 
-// Set the function run on the ? space.
-void MBDHatenaSpaceFuncSet(process_func arg0) {
-    mbdHatenaFunc = arg0;
+// Set the function run on a Happening space.
+void MBDHatenaSpaceFuncSet(process_func func) {
+    mbdHatenaFunc = func;
 }
 
-// Set the hook run when the mushroom effect ends.
-void MBDKinokoEffKillHookSet(void (*arg0)(void)) {
-    mbdFocusProc = arg0;
+// Set a function to run when the board shuts down.
+void MBDKinokoEffKillHookSet(void (*func)(void)) {
+    mbdFocusProc = func;
 }
 
 // Set the overlay flag.
-void MBDOvlFlagSet(s32 arg0) {
-    D_800CC0B8_main = arg0;
+void MBDOvlFlagSet(s32 flag) {
+    D_800CC0B8_main = flag;
 }
 
 // Get the overlay flag.
@@ -403,9 +405,10 @@ void MBDSaveInit(void) {
     }
 }
 
-// 1 follow the current player, 2 a fixed position, 4 a given vector, 3 stay put.
-void MBDCameraFocusModeSet(s32 arg0) {
-    mbdExitWork = arg0;
+// Set what the camera follows: 1 the current player, 2 a fixed position, 3 stay put,
+// 4 a given vector, 5 the focus object.
+void MBDCameraFocusModeSet(s32 mode) {
+    mbdExitWork = mode;
 }
 
 // Get what the camera follows.
@@ -414,13 +417,13 @@ s16 MBDCameraFocusModeGet(void) {
 }
 
 // Point the camera at a fixed position.
-void MBDCameraFocusStaticPosSet(Vec *arg0) {
-    mbdFocusPosCopy = *arg0;
+void MBDCameraFocusStaticPosSet(Vec *pos) {
+    mbdFocusPosCopy = *pos;
 }
 
 // Make the camera follow a position.
-void MBDCameraFocusVecSet(Vec *arg0) {
-    mbdFocusPos = arg0;
+void MBDCameraFocusVecSet(Vec *pos) {
+    mbdFocusPos = pos;
 }
 
 // Get the camera focus position.
@@ -429,14 +432,14 @@ Vec *MBDFocusPlayerGet(void) {
 }
 
 // Set the object the camera follows.
-void MBDFocusObjSet(UnkE3CD0 *arg0) {
-    mbdFocusObj = arg0;
+void MBDFocusObjSet(UnkE3CD0 *obj) {
+    mbdFocusObj = obj;
 }
 
 // Keep the camera on its target.
 void MBDCameraFocusProc(void) {
-    Vec2f sp10;
-    Vec sp18;
+    Vec2f pos2d;
+    Vec pos;
 
     while (1) {
         switch (mbdExitWork) {
@@ -450,13 +453,13 @@ void MBDCameraFocusProc(void) {
                 MBDCameraPos3DSet(mbdFocusPos);
                 break;
             case 5:
-                HuVecCopy3F(&sp18, &mbdFocusObj->unk_0C);
-                sp18.y += mbdFocusObj->unk_30;
-                MBDCameraPos3DSet(&sp18);
+                HuVecCopy3F(&pos, &mbdFocusObj->pos);
+                pos.y += mbdFocusObj->yOfs;
+                MBDCameraPos3DSet(&pos);
                 break;
             case 3:
-                MBDCameraPos2DGet(&sp10);
-                MBDCameraPos2DSet(&sp10);
+                MBDCameraPos2DGet(&pos2d);
+                MBDCameraPos2DSet(&pos2d);
                 break;
         }
         HuPrcVSleep();
@@ -539,10 +542,10 @@ void sMBDOvlExitProc(void) {
 }
 
 // Play the sound for passing a space.
-void MBDMasuPassSoundPlay(s16 arg0) {
-    arg0 -= 2;
+void MBDMasuPassSoundPlay(s16 spaceType) {
+    spaceType -= 2;
 
-    switch (arg0) {
+    switch (spaceType) {
         case 0:
         case 1:
         case 3:
@@ -563,10 +566,10 @@ void MBDMasuPassSoundPlay(s16 arg0) {
 }
 
 // Play the sound for landing on a space.
-void MBDMasuStopSoundPlay(s16 arg0) {
-    arg0 -= 2;
+void MBDMasuStopSoundPlay(s16 spaceType) {
+    spaceType -= 2;
 
-    switch (arg0) {
+    switch (spaceType) {
         case 3:
             if (GwSystem.current_board_index == 5) {
                 HuAudFXPlay(0x1D4);
@@ -685,49 +688,50 @@ void MBDPlayerMakeWay(s32 playerNo, s32 time) {
 }
 
 SpaceData *MBDMasuGet(s16 spaceIdx);
-f32 MBDVecAngleGet(Vec *arg0);
+f32 MBDVecAngleGet(Vec *vec);
 extern f32 mbdPlayerShareAngleTbl1[][2];
 extern f32 mbdPlayerShareAngleTbl2[][2];
 
-// if player should jump to next space
-s32 MBDPlayerShareOfsGet(s32 arg0) {
-    Vec sp10;
-    GW_PLAYER *curPlayer;
+// 1 if the direction to the next space falls in the angle range for the number of other players
+// standing on this space or the next one.
+s32 MBDPlayerShareOfsGet(s32 playerNo) {
+    Vec dir;
     GW_PLAYER *player;
-    f32 var_f4;
+    GW_PLAYER *other;
+    f32 angle;
     SpaceData *space;
     SpaceData *nextSpace;
-    s32 var_s2;
-    s32 var_s4;
+    s32 nextNum;
+    s32 hereNum;
     s32 i;
     Vec *temp;
 
-    curPlayer = MBDGetPlayerStruct(arg0);
-    var_s2 = 0;
-    var_s4 = 0;
+    player = MBDGetPlayerStruct(playerNo);
+    nextNum = 0;
+    hereNum = 0;
 
     for (i = 0; i < 2; i++) {
-        if (i == arg0) {
+        if (i == playerNo) {
             continue;
         }
-        player = MBDGetPlayerStruct(i);
-        if (curPlayer->clink == player->clink) {
-            var_s4 += curPlayer->cidx == player->cidx;
+        other = MBDGetPlayerStruct(i);
+        if (player->clink == other->clink) {
+            hereNum += player->cidx == other->cidx;
         }
-        if (curPlayer->nlink == player->clink) {
-            var_s2 += curPlayer->nidx == player->cidx;
+        if (player->nlink == other->clink) {
+            nextNum += player->nidx == other->cidx;
         }
     }
 
-    space = MBDMasuGet(MBDMasuLinkMasuIdGet(curPlayer->clink, curPlayer->cidx));
-    HuVecSubtract(&sp10, &MBDMasuGet(MBDMasuLinkMasuIdGet(curPlayer->nlink, curPlayer->nidx))->coords, &space->coords);
-    var_f4 = MBDVecAngleGet(&sp10);
-    if ((var_s4 == 0) || (!(mbdPlayerShareAngleTbl1[var_s4][0] < var_f4)) || (!(var_f4 <= mbdPlayerShareAngleTbl1[var_s4][1]))) {
-        if (var_s2 != 0) {
-            if (mbdPlayerShareAngleTbl2[var_s2][0] < 0.0f) {
-                var_f4 -= 360.0f;
+    space = MBDMasuGet(MBDMasuLinkMasuIdGet(player->clink, player->cidx));
+    HuVecSubtract(&dir, &MBDMasuGet(MBDMasuLinkMasuIdGet(player->nlink, player->nidx))->coords, &space->coords);
+    angle = MBDVecAngleGet(&dir);
+    if ((hereNum == 0) || (!(mbdPlayerShareAngleTbl1[hereNum][0] < angle)) || (!(angle <= mbdPlayerShareAngleTbl1[hereNum][1]))) {
+        if (nextNum != 0) {
+            if (mbdPlayerShareAngleTbl2[nextNum][0] < 0.0f) {
+                angle -= 360.0f;
             }
-            if (!(mbdPlayerShareAngleTbl2[var_s2][0] < var_f4) || (!(var_f4 <= mbdPlayerShareAngleTbl2[var_s2][1]))) {
+            if (!(mbdPlayerShareAngleTbl2[nextNum][0] < angle) || (!(angle <= mbdPlayerShareAngleTbl2[nextNum][1]))) {
                 return 0;
             } else {
                 return 1;
@@ -740,14 +744,14 @@ s32 MBDPlayerShareOfsGet(s32 arg0) {
     }
 }
 
-// Get a value that grows every five turns.
+// Coins paid for landing on the other character's space; goes up every five turns.
 u8 MBDTurnPhaseValueGet(void) {
-    s32 var_a0 = (GwSystem.current_turn - 1) / 5;
+    s32 phase = (GwSystem.current_turn - 1) / 5;
 
-    if (var_a0 > 3) {
-        var_a0 = 3;
+    if (phase > 3) {
+        phase = 3;
     }
-    return mbdTurnPhaseValueTbl[var_a0];
+    return mbdTurnPhaseValueTbl[phase];
 }
 
 // Show the button help.
@@ -792,16 +796,16 @@ void MBDGameModeWarpSet(void) {
 
 // Run the current player's turn.
 void MBDCurPlayerTurnProc(void) {
-    Process *temp_s1;
-    GW_PLAYER *temp_s0;
+    Process *proc;
+    GW_PLAYER *player;
 
-    temp_s0 = MBDGetPlayerStruct(CUR_PLAYER);
-    temp_s1 = HuPrcCurrentGet();
+    player = MBDGetPlayerStruct(CUR_PLAYER);
+    proc = HuPrcCurrentGet();
     mbItemBtnF = 0;
-    Hu3DMotionClear(temp_s0->player_obj->omObj1->model[0]);
+    Hu3DMotionClear(player->player_obj->omObj1->model[0]);
     MBDPartnerMotionReset(GwSystem.current_player_index);
     D_800A12D4_main = 0;
-    HuPrcChildLink(temp_s1, MBDMgCallCreate());
+    HuPrcChildLink(proc, MBDMgCallCreate());
     HuPrcChildWait();
     mbGameMode = 10;
     mbdExitType = 2;
@@ -1247,7 +1251,8 @@ void MBDCurPlayerTurnCreate(void) {
                 }
                 MBDPlayerMotionSet(-1, -1, 2);
                 masu = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
-                // Per player counts of the kinds of space landed on
+                // Count the kind of space landed on, one s16 per player: halfWordBytes[2] is 0x42 Happening,
+    // [4] 0x46 Game Guy, [6] 0x4A Reverse, [8] 0x4E Mini-Game, [10] 0x52 Power Up, [12] 0x56 basic.
                 switch (MBDMasuGet(masu)->space_type) {
                     case 2:
                         MBDPlayerVibrate(-1, 2);
@@ -1657,9 +1662,9 @@ void sMBDOvlReturnProc(void) {
 
 extern u8 D_800CC0BA_main;
 s16 MBDGetCurrentPlayerIndex(void);
-void MBDDiceRollSfxPause(s32 arg0);
-void MBDDiceRollSfxResume(s32 arg0);
-void MBDPauseCreate(s32 arg0);
+void MBDDiceRollSfxPause(s32 playerNo);
+void MBDDiceRollSfxResume(s32 playerNo);
+void MBDPauseCreate(s32 padNo);
 void MBDPartnerChoiceExec(s32 player);
 void MBDMapScrollExec(s32 padIdx);
 
@@ -1721,7 +1726,7 @@ void MBDCurPlayerTurnCreate(void);
 void sMBDPadProc(void);
 
 // Entry point: set the board up and start the loop.
-void MBDStart(u32 arg0) {
+void MBDStart(u32 mode) {
     GW_PLAYER *player;
     s32 i;
 
@@ -1737,7 +1742,7 @@ void MBDStart(u32 arg0) {
     MBDCameraZoomSpeedSet(1.0f);
     MBDCameraSpeedSet(-1.0f);
     D_800CD280_main = 1;
-    switch (arg0) {
+    switch (mode) {
         case 0:
             switch (mbGameMode) {
                 case 0:
@@ -1791,30 +1796,30 @@ void MBDStart(u32 arg0) {
 }
 
 // Leave the board overlay.
-void MBDOvlExit(s16 arg0) {
+void MBDOvlExit(s16 wipeType) {
     D_800CD2A0_main.unk_02 = 1;
     mbdExitType = MBD_EXIT_OVL;
-    D_800D1360.unk_20 = arg0;
+    D_800D1360.unk_20 = wipeType;
     mbdExitArg = 0;
 }
 
-// Set how the next turn starts.
-void MBDTurnStartModeSet(s32 arg0) {
-    D_800A12C8_main = arg0;
+// Set the wipe used when the board comes back (-1 for the usual one).
+void MBDTurnStartModeSet(s32 wipeType) {
+    D_800A12C8_main = wipeType;
 }
 
 // Ask to leave the board for another overlay.
-void MBDOvlExitEvent(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    mbdExitOvl = arg0;
-    mbdExitEvent = arg1;
+void MBDOvlExitEvent(s32 ovl, s16 event, s16 wipeType, s16 fadeMusicF) {
+    mbdExitOvl = ovl;
+    mbdExitEvent = event;
     mbdExitType = MBD_EXIT_EVENT;
-    D_800D1360.unk_20 = arg2;
-    mbdExitArg = arg3;
+    D_800D1360.unk_20 = wipeType;
+    mbdExitArg = fadeMusicF;
 }
 
 // Leave to run an event overlay.
-void MBDExitOvlSet(s32 arg0, s16 arg1, s16 arg2) {
-    MBDOvlExitEvent(arg0, arg1, arg2, 0);
+void MBDExitOvlSet(s32 ovl, s16 event, s16 wipeType) {
+    MBDOvlExitEvent(ovl, event, wipeType, 0);
 }
 
 // Note that practice was quit.
@@ -1823,10 +1828,10 @@ void MBDPracticeQuitSet(void) {
 }
 
 // Leave to run a minigame.
-void MBDOvlExitMinigame(s16 arg0, s16 arg1) {
+void MBDOvlExitMinigame(s16 wipeType, s16 fadeMusicF) {
     mbdExitType = MBD_EXIT_MINIGAME;
-    D_800D1360.unk_20 = arg0;
-    mbdExitArg = arg1;
+    D_800D1360.unk_20 = wipeType;
+    mbdExitArg = fadeMusicF;
     MBDOvlCallClose();
 }
 
@@ -1836,24 +1841,24 @@ s16 MBDExitTypeGet(void) {
 }
 
 // Jump the camera to a position or the current player.
-void MBDCameraSnapPlayer(Vec *arg0) {
-    f32 temp_f20;
-    f32 temp_f22;
-    Vec *var_s0;
+void MBDCameraSnapPlayer(Vec *pos) {
+    f32 zoomSpeed;
+    f32 speed;
+    Vec *target;
 
-    var_s0 = arg0;
+    target = pos;
     MBDBackDecodeStop();
     MBDBackDecodeStart();
-    temp_f22 = MBDCameraSpeedGet();
+    speed = MBDCameraSpeedGet();
     MBDCameraSpeedSet(-1.0f);
-    temp_f20 = MBDCameraScrollDivGet();
+    zoomSpeed = MBDCameraScrollDivGet();
     MBDCameraZoomSpeedSet(1.0f);
     MBDBackTileReqAll();
-    if (var_s0 == NULL) {
-        var_s0 = &MBDGetPlayerStruct(CUR_PLAYER)->player_obj->coords;
+    if (target == NULL) {
+        target = &MBDGetPlayerStruct(CUR_PLAYER)->player_obj->coords;
     }
-    MBDCameraPos3DSet(var_s0);
+    MBDCameraPos3DSet(target);
     HuPrcVSleep();
-    MBDCameraZoomSpeedSet(temp_f20);
-    MBDCameraSpeedSet(temp_f22);
+    MBDCameraZoomSpeedSet(zoomSpeed);
+    MBDCameraSpeedSet(speed);
 }

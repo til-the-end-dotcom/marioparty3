@@ -24,17 +24,17 @@ typedef struct MbdStatusPanel {
     /* 0x18 */ f32 destY;
     /* 0x1c */ f32 velX;
     /* 0x20 */ f32 velY;
-    /* 0x24 */ f32 unk24;
-    f32 unk28;
+    /* 0x24 */ f32 accelX;
+    f32 accelY;
     /* 0x2c */ omObjData *unk2C;
     /* 0x30 */ char unk30[4];
     /* 0x34 */ s16 numSpr;
     /* 0x36 */ char unk36[4];
-    /* 0x3a */ s16 unk3A[11];
-    /* 0x50 */ s16 unk50[11];
+    /* 0x3a */ s16 frontSpr[11];
+    /* 0x50 */ s16 backSpr[11];
     /* 0x66 */ char unk66[4];
-    /* 0x6a */ s8 unk6A;
-    /* 0x6b */ s8 unk6B;
+    /* 0x6a */ s8 frontCost;
+    /* 0x6b */ s8 backCost;
 } MbdStatusPanel; // sizeof 0x6C
 extern MbdStatusPanel mbdStatusData[];
 extern omObjData *mbdStatusMoveObj[];
@@ -44,7 +44,7 @@ extern s32 mbdStatusFlag;
 extern s16 mbdStatusAnimTimer1;
 extern s16 mbdStatusAnimTimer2;
 
-void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2);
+void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 soundF);
 
 void MBDPlayerCoinAdd(s32 playerNo, s32 amount);
 
@@ -127,7 +127,7 @@ void sMBDStatusValueUpdate(s32 playerNo) {
             if (player->stats.partners.frontCost >= 10) {
                 HuSprAnmSet(panel->group, 0xF, (s8)(player->stats.partners.frontCost / 10), 0);
                 HuSprAnmSet(panel->group, 0x10, (s8)(player->stats.partners.frontCost % 10), 0);
-                if (panel->unk6A != player->stats.partners.frontCost && mbdStatusFlag != 0) {
+                if (panel->frontCost != player->stats.partners.frontCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
                         HuSprPosSet(panel->group, i + 0xE, mbdStatusIconPosTbl1[i].x, -mbdStatusIconPosTbl1[i].y);
                     }
@@ -135,13 +135,13 @@ void sMBDStatusValueUpdate(s32 playerNo) {
             } else {
                 HuSprAnmSet(panel->group, 0xF, player->stats.partners.frontCost, 0);
                 HuSprAttrSet(panel->group, 0x10, 0x8000);
-                if (panel->unk6A != player->stats.partners.frontCost && mbdStatusFlag != 0) {
+                if (panel->frontCost != player->stats.partners.frontCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
                         HuSprPosSet(panel->group, i + 0xE, mbdStatusIconPosTbl2[i].x, -mbdStatusIconPosTbl2[i].y);
                     }
                 }
             }
-            panel->unk6A = player->stats.partners.frontCost;
+            panel->frontCost = player->stats.partners.frontCost;
             for (i = 5; i < 10; i++) {
                 HuSprAnmModeSet(panel->group, i + 7, 1);
             }
@@ -153,7 +153,7 @@ void sMBDStatusValueUpdate(s32 playerNo) {
             if (player->stats.partners.backCost >= 10) {
                 HuSprAnmSet(panel->group, 0x1A, (s8)(player->stats.partners.backCost / 10), 0);
                 HuSprAnmSet(panel->group, 0x1B, (s8)(player->stats.partners.backCost % 10), 0);
-                if (panel->unk6B != player->stats.partners.backCost && mbdStatusFlag != 0) {
+                if (panel->backCost != player->stats.partners.backCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
                         HuSprPosSet(panel->group, i + 0x19, mbdStatusIconPosTbl1[i].x, mbdStatusIconPosTbl1[i].y);
                     }
@@ -161,13 +161,13 @@ void sMBDStatusValueUpdate(s32 playerNo) {
             } else {
                 HuSprAnmSet(panel->group, 0x1A, player->stats.partners.backCost, 0);
                 HuSprAttrSet(panel->group, 0x1B, 0x8000);
-                if (panel->unk6B != player->stats.partners.backCost && mbdStatusFlag != 0) {
+                if (panel->backCost != player->stats.partners.backCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
                         HuSprPosSet(panel->group, i + 0x19, mbdStatusIconPosTbl2[i].x, mbdStatusIconPosTbl2[i].y);
                     }
                 }
             }
-            panel->unk6B = player->stats.partners.backCost;
+            panel->backCost = player->stats.partners.backCost;
             for (i = 5; i < 10; i++) {
                 HuSprAnmModeSet(panel->group, i + 0x12, 1);
             }
@@ -249,8 +249,8 @@ void sMBDStatusMain(void) {
                     panel->state--;
                     panel->x += panel->velX;
                     panel->y += panel->velY;
-                    panel->velX += panel->unk24;
-                    panel->velY += panel->unk28;
+                    panel->velX += panel->accelX;
+                    panel->velY += panel->accelY;
                 } else if (panel->state == -1) {
                     panel->state = -2;
                 } else if (panel->state != -2) {
@@ -309,8 +309,8 @@ void MBDStatusIconSprCreate(s32 playerNo) {
 }
 
 // Create the number sprites of a status panel.
-void MBDStatusNumSprCreate(s32 arg0) {
-    MbdStatusPanel *panel = &mbdStatusData[arg0];
+void MBDStatusNumSprCreate(s32 playerNo) {
+    MbdStatusPanel *panel = &mbdStatusData[playerNo];
     s16 group;
     void *data;
     s32 i;
@@ -324,9 +324,9 @@ void MBDStatusNumSprCreate(s32 arg0) {
         HuSprResSet(group, i + 3, panel->numSpr, 0);
         HuSprAnmModeSet(group, i + 3, 1);
         HuSprAnmSet(group, i + 3, 0xA, 0);
-        HuSprPriSet(group, i + 3, (arg0 * 5) + 0x4790);
+        HuSprPriSet(group, i + 3, (playerNo * 5) + 0x4790);
         HuSprAttrSet(group, i + 3, 0);
-        HuSprPosSet(group, i + 3, mbdStatusSprPosTbl[arg0][i + 3].x, mbdStatusSprPosTbl[arg0][i + 3].y);
+        HuSprPosSet(group, i + 3, mbdStatusSprPosTbl[playerNo][i + 3].x, mbdStatusSprPosTbl[playerNo][i + 3].y);
     }
     DataClose(data);
 }
@@ -433,8 +433,8 @@ void MBDStatusPartnerFrontSet(s32 player) {
     if (gp->stats.prize.gamblePrize == -1) {
         return;
     }
-    mbdStatusData[player].unk6A = -1;
-    sMBDStatusPartnerSprSet(player, gp->stats.prize.gamblePrize, mbdStatusData[player].unk3A, 7);
+    mbdStatusData[player].frontCost = -1;
+    sMBDStatusPartnerSprSet(player, gp->stats.prize.gamblePrize, mbdStatusData[player].frontSpr, 7);
     group = mbdStatusData[player].group;
     HuSprAnmSet(group, 0xC, gp->stats.prize.bluePrize, 0);
     HuSprAnmSet(group, 0xD, gp->stats.prize.itemPrize, 0);
@@ -479,8 +479,8 @@ void MBDStatusPartnerBackSet(s32 player) {
     if (gp->stats.partners.backID == -1) {
         return;
     }
-    mbdStatusData[player].unk6B = -1;
-    sMBDStatusPartnerSprSet(player, gp->stats.partners.backID, mbdStatusData[player].unk50, 0x12);
+    mbdStatusData[player].backCost = -1;
+    sMBDStatusPartnerSprSet(player, gp->stats.partners.backID, mbdStatusData[player].backSpr, 0x12);
     group = mbdStatusData[player].group;
     HuSprAnmSet(group, 0x17, gp->stats.partners.backHp, 0);
     HuSprAnmSet(group, 0x18, gp->stats.partners.backPower, 0);
@@ -552,11 +552,11 @@ void MBDStatusSprInit(s32 playerNo) {
     MBDStatusNumSprCreate(playerNo);
     MBDStatusComSprCreate(playerNo);
     for (i = 0; i < 11; i++) {
-        panel->unk3A[i] = -1;
-        panel->unk50[i] = -1;
+        panel->frontSpr[i] = -1;
+        panel->backSpr[i] = -1;
     }
-    panel->unk6A = -1;
-    panel->unk6B = -1;
+    panel->frontCost = -1;
+    panel->backCost = -1;
     MBDStatusPartnerFrontSet(playerNo);
     MBDStatusPartnerBackSet(playerNo);
     sMBDStatusValueUpdate(playerNo);
@@ -585,11 +585,11 @@ void sMBDStatusKill(s32 playerNo) {
     HuSprKill(panel->numSpr);
     HuSprGrpKill(panel->group);
     for (i = 0; i < 11; i++) {
-        if (panel->unk3A[i] != -1) {
-            HuSprKill(panel->unk3A[i]);
+        if (panel->frontSpr[i] != -1) {
+            HuSprKill(panel->frontSpr[i]);
         }
-        if (panel->unk50[i] != -1) {
-            HuSprKill(panel->unk50[i]);
+        if (panel->backSpr[i] != -1) {
+            HuSprKill(panel->backSpr[i]);
         }
     }
     if (panel->unk2C != NULL) {
@@ -636,13 +636,13 @@ void MBDStatusPosGet(s32 index, s16 *x, s16 *y) {
 }
 
 // Put a panel in a row of the position table.
-void MBDStatusRowPosSet(s32 arg0, s32 row) {
-    MBDStatusPosSet(arg0, mbdStatusPosTbl[row * 2 + arg0].x, mbdStatusPosTbl[row * 2 + arg0].y);
+void MBDStatusRowPosSet(s32 panelNo, s32 row) {
+    MBDStatusPosSet(panelNo, mbdStatusPosTbl[row * 2 + panelNo].x, mbdStatusPosTbl[row * 2 + panelNo].y);
 }
 
 // Put a panel in a slot of the position table.
-void MBDStatusSlotPosSet(s32 arg0, s32 index) {
-    MBDStatusPosSet(arg0, mbdStatusPosTbl[index].x, mbdStatusPosTbl[index].y);
+void MBDStatusSlotPosSet(s32 panelNo, s32 index) {
+    MBDStatusPosSet(panelNo, mbdStatusPosTbl[index].x, mbdStatusPosTbl[index].y);
 }
 
 // Slide the status panels into a layout.
@@ -726,8 +726,8 @@ s32 MBDStatusMoveStart(s32 type) {
                 panel->destY = panel->y;
                 break;
         }
-        panel->velX = panel->unk24 = (panel->destX - panel->x) * 2.0f / ((panel->state + 1) * (panel->state + 1));
-        panel->velY = panel->unk28 = (panel->destY - panel->y) * 2.0f / ((panel->state + 1) * (panel->state + 1));
+        panel->velX = panel->accelX = (panel->destX - panel->x) * 2.0f / ((panel->state + 1) * (panel->state + 1));
+        panel->velY = panel->accelY = (panel->destY - panel->y) * 2.0f / ((panel->state + 1) * (panel->state + 1));
         if (type == 5) {
             mbdStatusAnimVel.x = mbdStatusAnimAccel.x = 0.0f;
             mbdStatusAnimVel.y = mbdStatusAnimAccel.y = 2.0f;
@@ -782,14 +782,14 @@ s32 MBDStatusMoveCheck(void) {
 
 // Create the versus sprite.
 void MBDVsSprCreate(void) {
-    void *temp_s0;
+    void *data;
 
     if (mbdStatusAnimTimer1 == -1) {
         mbdStatusAnimTimer1 = HuSprGrpCreate(1, 0);
-        temp_s0 = DataRead(0x130115);
+        data = DataRead(0x130115);
         mbdStatusAnimPos.y = 158.0f;
-        mbdStatusAnimTimer2 = HuSprResRead(temp_s0);
-        DataClose(temp_s0);
+        mbdStatusAnimTimer2 = HuSprResRead(data);
+        DataClose(data);
         HuSprResSet(mbdStatusAnimTimer1, 0, mbdStatusAnimTimer2, 0);
         HuSprPriSet(mbdStatusAnimTimer1, 0, 0x4780);
         HuSprAttrSet(mbdStatusAnimTimer1, 0, 0x1000);
@@ -804,22 +804,22 @@ void MBDVsSprCreate(void) {
 }
 
 // Create the versus sprite at a height.
-void MBDVsSprCreateY(f32 arg0, f32 arg1) {
-    void *temp_s0;
+void MBDVsSprCreateY(f32 x, f32 y) {
+    void *data;
 
     if (mbdStatusAnimTimer1 == -1) {
         mbdStatusAnimTimer1 = HuSprGrpCreate(1, 5);
-        temp_s0 = DataRead(0x130261);
-        mbdStatusAnimPos.y = arg1;
-        mbdStatusAnimTimer2 = HuSprResRead(temp_s0);
-        DataClose(temp_s0);
+        data = DataRead(0x130261);
+        mbdStatusAnimPos.y = y;
+        mbdStatusAnimTimer2 = HuSprResRead(data);
+        DataClose(data);
         HuSprResSet(mbdStatusAnimTimer1, 0, mbdStatusAnimTimer2, 0);
         HuSprPriSet(mbdStatusAnimTimer1, 0, 0x4780);
         HuSprAttrSet(mbdStatusAnimTimer1, 0, 0x1000);
         HuSprPosSet(mbdStatusAnimTimer1, 0, 0xA0, mbdStatusAnimPos.y);
         HuSprScaleSet(mbdStatusAnimTimer1, 0, 0.0f, 0.0f);
         mbdStatusAnimCnt = 0.0f;
-        mbdStatusAnimPos.x = arg0;
+        mbdStatusAnimPos.x = x;
         mbdStatusAnimVel.x = mbdStatusAnimVel.y = 0.0f;
         mbdStatusMoveTime = 0;
     }
@@ -839,14 +839,14 @@ void MBDVsSprKill(void) {
 
 // Move coins to or from the player one at a time, with sounds.
 void sMBDCoinTakeMain(omObjData *obj) {
-    s32 var_s1 = 0;
+    s32 playedF = 0;
 
     while (obj->scale.y <= 0.0f) {
         if (obj->trans.x > 0.0f) {
             MBDPlayerCoinAdd(obj->work[0], 1);
-            if (((obj->work[3] != 0) & (var_s1 == 0)) && (obj->scale.z >= 3.0f)) {
+            if (((obj->work[3] != 0) & (playedF == 0)) && (obj->scale.z >= 3.0f)) {
                 HuAudFXPlay(0x106);
-                var_s1 = 1;
+                playedF = 1;
                 obj->scale.z -= 3.0f;
             }
             obj->trans.x -= 1.0f;
@@ -855,9 +855,9 @@ void sMBDCoinTakeMain(omObjData *obj) {
             MBDPlayerCoinAdd(obj->work[0], -1);
             obj->trans.x += 1.0f;
             if (obj->work[3] != 0) {
-                if ((var_s1 == 0) && (obj->scale.z >= 3.0f)) {
+                if ((playedF == 0) && (obj->scale.z >= 3.0f)) {
                     HuAudFXPlay(0x109);
-                    var_s1 = 1;
+                    playedF = 1;
                     obj->scale.z -= 3.0f;
                 }
                 if ((obj->trans.x == 0.0f) || (GwPlayer[obj->work[0]].coin == 0)) {
@@ -878,8 +878,8 @@ void sMBDCoinTakeMain(omObjData *obj) {
     obj->scale.z += 2.0f;
 }
 
-// Fly coins between players, with a sound.
-void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2) {
+// Give or take a player's coins one at a time (with sounds if soundF).
+void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 soundF) {
     if (coinAmount != 0) {
         if (mbdStatusMoveObj[playerIndex] != NULL) {
             MBDPlayerCoinAdd(playerIndex, coinAmount);
@@ -898,21 +898,21 @@ void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2) {
 
         (mbdStatusMoveObj[playerIndex])->scale.y = 0.0f;
         (mbdStatusMoveObj[playerIndex])->scale.z = 3.0f;
-        (mbdStatusMoveObj[playerIndex])->work[3] = arg2;
+        (mbdStatusMoveObj[playerIndex])->work[3] = soundF;
     }
 }
 
-// Fly coins between players.
-void MBDCoinTakeCreate(s32 arg0, s32 arg1) {
-    MBDCoinTakeCreateSound(arg0, arg1, 1);
+// Give or take a player's coins one at a time, with sounds.
+void MBDCoinTakeCreate(s32 playerIndex, s32 coinAmount) {
+    MBDCoinTakeCreateSound(playerIndex, coinAmount, 1);
 }
 
-// Check a player's status flag.
-s32 MBDStatusFlagCheck(s32 arg0) {
-    return mbdStatusMoveObj[arg0] != 0;
+// Whether a player's coins are still counting up or down.
+s32 MBDStatusFlagCheck(s32 playerNo) {
+    return mbdStatusMoveObj[playerNo] != 0;
 }
 
-// Return 1 if the panels are hidden.
+// Return 1 if the panels are shown, 0 if they are hidden.
 s32 MBDStatusHideCheck(void) {
     if (mbdStatusData[0].flags & 1) {
         return FALSE;
@@ -1029,13 +1029,13 @@ void MBDStatusPartnerPosSet(s32 playerNo, s16 x, s16 y, s32 type) {
 }
 
 // Turn number updating on or off.
-void MBDStatusValueUpdateSet(s32 arg0) {
-    mbdStatusValueUpdateF = arg0;
+void MBDStatusValueUpdateSet(s32 on) {
+    mbdStatusValueUpdateF = on;
 }
 
-// Set the status flag.
-void MBDStatusFlagSet(s32 arg0) {
-    mbdStatusFlag = arg0;
+// While on, a change of partner cost also moves the cost digits into place.
+void MBDStatusFlagSet(s32 on) {
+    mbdStatusFlag = on;
 }
 
 // Bounce status panels into view.

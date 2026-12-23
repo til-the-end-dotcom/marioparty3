@@ -44,16 +44,17 @@ typedef struct PartnerBaseAttributes {
     /* 0x10 */ void (*func4)(void);
 } PartnerBaseAttributes; // sizeof 0x14
 
+// A set of sprites sharing a group; all sets are kept in a list (mbdSprSetHead).
 typedef struct UnkBoard4 {
-    /* 0x00 */ struct UnkBoard4 *unk_00; // TODO: is this correct?
-    /* 0x04 */ struct UnkBoard4 *unk_04; // TODO: is this correct?
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 *unk_0C;
-    /* 0x10 */ f32 *unk_10;
-    /* 0x14 */ f32 *unk_14;
-    /* 0x18 */ s16 *unk_18;
-    /* 0x1C */ s16 *unk_1C;
+    /* 0x00 */ struct UnkBoard4 *next;
+    /* 0x04 */ struct UnkBoard4 *prev;
+    /* 0x08 */ s16 num;
+    /* 0x0A */ s16 group;
+    /* 0x0C */ s16 *sprites;
+    /* 0x10 */ f32 *scaleX;
+    /* 0x14 */ f32 *scaleY;
+    /* 0x18 */ s16 *posX;
+    /* 0x1C */ s16 *posY;
 } UnkBoard4; // sizeof 0x20
 
 typedef struct UnkBoard5 {
@@ -138,7 +139,7 @@ void MBDModelDispOn(Object *);
 void MBDModelKill(Object *);
 void MBDPartnerMotionReset(s32);
 void MBDPlayerSmallModelCreate(void);
-s32 MBDPartnerMotionSet(s32 playerIndex, s32 frontOrBackIndex, s16 arg2, u16 arg3);
+s32 MBDPartnerMotionSet(s32 playerIndex, s32 frontOrBackIndex, s16 motion, u16 attr);
 void MBDPlayerSmallModelRestore(void);
 void MBDBackTileReqAll(void);
 void MBDBackTileReqOne(void);
@@ -161,16 +162,16 @@ s16 MBDOvlReturnCheck(void);
 void sMBDMapScrollEnd(void);
 void MBDMapViewRestore(void);
 UnkBoard4 *sMBDMapScrollArrowCreate(void);
-void sMBDMapScrollArrowDispSet(UnkBoard4 *arg0, u16 arg1);
+void sMBDMapScrollArrowDispSet(UnkBoard4 *set, u16 hideBits);
 void MBDCameraSpeedSet(f32);
 s16 MBDWinCreate(s16, s16 *, s16);
 void MBDWinInputWait(s32, s32);
 void MBDWinAnyInputWait(s32);
-UnkBoard4 *MBDSprSetCreate(s16 arg0, s16 arg1);
+UnkBoard4 *MBDSprSetCreate(s16 memberNum, s16 type);
 s32 MBDHelpWinPosCreate(s32, s32, s32);
 void MBDHelpWinKill(s32);
 void MBDSprSetKill(UnkBoard4 *);
-void MBDPartnerMotionLoad(s32 arg0);
+void MBDPartnerMotionLoad(s32 partnerID);
 void MBDModelDispOff(Object *);
 GW_PLAYER *MBDGetPlayerStruct(s32 playerIndex);
 Object *MBDGetPlayerPartnerRef(s32 playerIndex, s32 frontOrBackIndex);
@@ -260,7 +261,7 @@ void MBDStatusFlipOut(s32);
 void MBDStatusFlipIn(s32);
 void MBDPartnerEmptyCleanUp(s32);
 void MBDPartnerPairGet(s32, s32 *, s32 *);
-void MBDPartnerDamageAdjust(u32 partnerID, s32 arg1, s32 *damageAmount, s32 *arg3, s32 arg4);
+void MBDPartnerDamageAdjust(u32 partnerID, s32 defenderId, s32 *damageAmount, s32 *backfire, s32 unused);
 void MBDCoinScatterInit(void);
 void MBDCoinScatterClose(void);
 void MBDPartnerAttackMotionReset(void);
@@ -269,7 +270,7 @@ void MBDCameraFocusModeSet(s32);
 void MBDCameraFocusVecSet(Vec *);
 Vec *MBDFocusPlayerGet(void);
 void MBDPlayerVibrate(s16, s16);
-void MBDDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void MBDDlgWinInsertCreate(s16 portrait, s32 mesNo, s32 str0, s32 str1, s32 str2, s32 str3, s32 str4);
 void MBDModelScaleBaseSet(f32);
 void MBDModelShadowScaleBaseSet(f32);
 void MBDChoiceDefaultSet(s32);

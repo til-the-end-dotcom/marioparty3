@@ -2,23 +2,23 @@
 #include "ovl_81.h"
 
 typedef struct UnkE78B0 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
+    s16 playerNo;
+    s16 strength;
+    s16 wait;
     Process *proc;
 } UnkE78B0; // sizeof 0xC
 
 void MBDPlayerVibrate(s16, s16);
 
 // Rumble a player's controller with one of six preset patterns.
-void MBDPlayerVibrate(s16 playerNo, s16 arg1) {
+void MBDPlayerVibrate(s16 playerNo, s16 vibrationStrength) {
     if (playerNo == CUR_PLAYER) {
         playerNo = MBDGetCurrentPlayerIndex();
     }
 
     //??
     if (playerNo != 4) {
-        switch (arg1) {
+        switch (vibrationStrength) {
             case 0:
                 omVibrate(playerNo, 5, 0, 5);
                 break;
@@ -43,40 +43,40 @@ void MBDPlayerVibrate(s16 playerNo, s16 arg1) {
 
 // Repeat the pattern with a pause in between.
 void sMBDPlayerVibrateProc(void) {
-    UnkE78B0 *temp_s0 = (UnkE78B0 *)HuPrcCurrentGet()->user_data;
+    UnkE78B0 *work = (UnkE78B0 *)HuPrcCurrentGet()->user_data;
 
     while (1) {
-        MBDPlayerVibrate(temp_s0->unk_00, temp_s0->unk_02);
-        HuPrcSleep(temp_s0->unk_04);
+        MBDPlayerVibrate(work->playerNo, work->strength);
+        HuPrcSleep(work->wait);
     }
 }
 
 // Start repeated controller rumble.
-void *MBDPlayerVibrateObjCreate(s16 arg0, s16 arg1, s32 arg2) {
+void *MBDPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime) {
     Process *process;
-    s16 temp_s1;
-    UnkE78B0 *unk;
+    s16 period;
+    UnkE78B0 *work;
     static s8 mbdVibrateTimeTbl[] = { 5, 10, 10, 20, 20, 30 };
 
-    temp_s1 = mbdVibrateTimeTbl[arg1] + arg2;
-    unk = HuMemMemoryAllocTemp(sizeof(UnkE78B0));
+    period = mbdVibrateTimeTbl[vibrateStrength] + sleepTime;
+    work = HuMemMemoryAllocTemp(sizeof(UnkE78B0));
 
-    if (unk != NULL) {
-        unk->unk_00 = arg0;
-        unk->unk_02 = arg1;
-        unk->unk_04 = temp_s1 - 1;
+    if (work != NULL) {
+        work->playerNo = playerNo;
+        work->strength = vibrateStrength;
+        work->wait = period - 1;
         process = omAddPrcObj(sMBDPlayerVibrateProc, 0x1005, 0, 0);
-        unk->proc = process;
-        process->user_data = unk;
+        work->proc = process;
+        process->user_data = work;
     }
 
-    return unk;
+    return work;
 }
 
 // Stop the rumble.
-void MBDPlayerVibrateObjKill(UnkE78B0 *arg0) {
-    if (arg0 != NULL) {
-        omDelPrcObj(arg0->proc);
-        HuMemMemoryFreeTemp(arg0);
+void MBDPlayerVibrateObjKill(UnkE78B0 *work) {
+    if (work != NULL) {
+        omDelPrcObj(work->proc);
+        HuMemMemoryFreeTemp(work);
     }
 }

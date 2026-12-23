@@ -4,21 +4,21 @@
 #include "mallocblock.h"
 
 typedef struct UnkModelStruct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
+    /* 0x00 */ s32 tileW;
+    /* 0x04 */ s32 tileH;
+    /* 0x08 */ s32 tileCols;
+    /* 0x0C */ s32 tileRows;
+    /* 0x10 */ f32 fov;
+    /* 0x14 */ f32 mdlScale;
+    /* 0x18 */ f32 camPosX;
+    /* 0x1C */ f32 camPosY;
+    /* 0x20 */ f32 camPosZ;
+    /* 0x24 */ f32 camTargetX;
+    /* 0x28 */ f32 camTargetY;
+    /* 0x2C */ f32 camTargetZ;
+    /* 0x30 */ f32 camUpX;
+    /* 0x34 */ f32 camUpY;
+    /* 0x38 */ f32 camUpZ;
 } UnkModelStruct; //sizeof 0x3C
 
 extern f32 mbdBackSubPixel[2];
@@ -74,7 +74,7 @@ extern Process* mbdBackDrawProc;
 extern Object* mbdBoardSprModels[16];
 
 static s32 sMBDBackTileSizeGet(u16);
-void sMBDBackDraw(Gfx** arg0, s32 arg1, u8 arg2);
+void sMBDBackDraw(Gfx** gfx, s32 unused1, u8 skipF);
 static void sMBDBackScaleInit(void);
 static void sMBDCameraProcKill(void);
 void sMBDCameraProc(void);
@@ -82,20 +82,20 @@ static void MBDBoardSprModelClear(void);
 static void sMBDBoardSprModelKillAllWrap(void);
 
 // Read the table of the board background archive.
-void MBDBackArchiveInit(Addr arg0) {
-    HuArchive* temp_v0;
-    s32* temp_v0_2;
-    u32 temp_s0;
+void MBDBackArchiveInit(Addr romAddr) {
+    HuArchive* header;
+    s32* ofsTbl;
+    u32 size;
 
-    mbdBackRomAddr = (u32)arg0;
-    temp_v0 = HuMemMemoryAllocTemp(sizeof(HuArchive));
-    dmaRead((u32)arg0, (u8*)temp_v0, sizeof(HuArchive));
-    mbdBackFileNum = temp_v0->count;
-    HuMemMemoryFreeTemp(temp_v0);
-    temp_s0 = mbdBackFileNum * 4;
-    temp_v0_2 = HuMemMemoryAllocTemp(temp_s0);
-    mbdBackFileOfsTbl = temp_v0_2;
-    dmaRead((u32)(arg0 + 4), (u8*)temp_v0_2, temp_s0);
+    mbdBackRomAddr = (u32)romAddr;
+    header = HuMemMemoryAllocTemp(sizeof(HuArchive));
+    dmaRead((u32)romAddr, (u8*)header, sizeof(HuArchive));
+    mbdBackFileNum = header->count;
+    HuMemMemoryFreeTemp(header);
+    size = mbdBackFileNum * 4;
+    ofsTbl = HuMemMemoryAllocTemp(size);
+    mbdBackFileOfsTbl = ofsTbl;
+    dmaRead((u32)(romAddr + 4), (u8*)ofsTbl, size);
     mbdBackFrameBuf = HuMemMemoryAllocTemp(0x300);
     mbdBackModelWork = NULL;
 }
@@ -115,46 +115,46 @@ void MBDBackClose(void) {
 }
 
 // Load a background's header and set up its tile tables.
-void MBDBackCreate(s32 arg0, s32 arg1) {
-    UnkModelStruct* temp_v0_3;
-    u32 temp_s0;
-    HuArchive* temp_v0;
-    u32* temp_v0_2;
+void MBDBackCreate(s32 backNo, s32 scaleF) {
+    UnkModelStruct* info;
+    u32 size;
+    HuArchive* header;
+    u32* ofsTbl;
 
-    mbdStatusWork = arg0;
-    mbdBackFileAddr = mbdBackRomAddr + mbdBackFileOfsTbl[arg0];
-    temp_v0 = HuMemMemoryAllocTemp(sizeof(HuArchive));
-    dmaRead(mbdBackFileAddr, (u8*)temp_v0, sizeof(HuArchive));
-    arg0 = temp_v0->count;
-    HuMemMemoryFreeTemp(temp_v0);
-    arg0++;
-    temp_s0 = arg0 * 4;
-    temp_v0_2 = HuMemMemoryAllocTemp(temp_s0);
-    mbdBackTileOfsTbl = temp_v0_2;
-    dmaRead(mbdBackFileAddr + 4, (u8*)temp_v0_2, temp_s0);
-    temp_v0_3 = HuMemMemoryAllocTemp(sizeof(UnkModelStruct));
-    mbdBackModelWork = temp_v0_3;
-    dmaRead(mbdBackFileAddr + mbdBackTileOfsTbl[0], (u8*)&temp_v0_3->unk0, sizeof(UnkModelStruct));
-    mbdBackCamBase.x = mbdBackModelWork->unk18;
-    mbdBackCamBase.y = mbdBackModelWork->unk1C;
-    mbdBackCamBase.z = mbdBackModelWork->unk20;
-    mbdBackModelWork->unk18 *= 5.0f;
-    mbdBackModelWork->unk1C *= 5.0f;
-    mbdBackModelWork->unk20 *= 5.0f;
-    mbdBackModelWork->unk24 *= 5.0f;
-    mbdBackModelWork->unk28 *= 5.0f;
-    mbdBackModelWork->unk2C *= 5.0f;
+    mbdStatusWork = backNo;
+    mbdBackFileAddr = mbdBackRomAddr + mbdBackFileOfsTbl[backNo];
+    header = HuMemMemoryAllocTemp(sizeof(HuArchive));
+    dmaRead(mbdBackFileAddr, (u8*)header, sizeof(HuArchive));
+    backNo = header->count;
+    HuMemMemoryFreeTemp(header);
+    backNo++;
+    size = backNo * 4;
+    ofsTbl = HuMemMemoryAllocTemp(size);
+    mbdBackTileOfsTbl = ofsTbl;
+    dmaRead(mbdBackFileAddr + 4, (u8*)ofsTbl, size);
+    info = HuMemMemoryAllocTemp(sizeof(UnkModelStruct));
+    mbdBackModelWork = info;
+    dmaRead(mbdBackFileAddr + mbdBackTileOfsTbl[0], (u8*)&info->tileW, sizeof(UnkModelStruct));
+    mbdBackCamBase.x = mbdBackModelWork->camPosX;
+    mbdBackCamBase.y = mbdBackModelWork->camPosY;
+    mbdBackCamBase.z = mbdBackModelWork->camPosZ;
+    mbdBackModelWork->camPosX *= 5.0f;
+    mbdBackModelWork->camPosY *= 5.0f;
+    mbdBackModelWork->camPosZ *= 5.0f;
+    mbdBackModelWork->camTargetX *= 5.0f;
+    mbdBackModelWork->camTargetY *= 5.0f;
+    mbdBackModelWork->camTargetZ *= 5.0f;
     mbdBackFileHeader = HuMemMemoryAllocTemp(sMBDBackTileSizeGet(0));
     dmaRead(mbdBackFileAddr + mbdBackTileOfsTbl[1], (u8 *)mbdBackFileHeader, sMBDBackTileSizeGet(0));
     mbdBackTileY = 0;
     mbdBackTileX = 0;
-    mbdBackImageHalfW = mbdBackModelWork->unk0 * mbdBackModelWork->unk8 / 2;
-    mbdBackImageHalfH = mbdBackModelWork->unk4 * mbdBackModelWork->unkC / 2;
+    mbdBackImageHalfW = mbdBackModelWork->tileW * mbdBackModelWork->tileCols / 2;
+    mbdBackImageHalfH = mbdBackModelWork->tileH * mbdBackModelWork->tileRows / 2;
     mbdBackDirtyF = 1;
     Hu3DLayerHookSet(0, sMBDBackDraw);
     MBDBackDecodeStart();
     MBDBackTileReqAll();
-    if (arg1 != 0) {
+    if (scaleF != 0) {
         sMBDBackScaleInit();
     }
     MBDCameraZoomSpeedSet(1.0f);
@@ -166,8 +166,8 @@ void MBDBackCreate(s32 arg0, s32 arg1) {
 }
 
 // Load one board background.
-void MBDBackLoad(s32 arg0) {
-    MBDBackCreate(arg0, 1);
+void MBDBackLoad(s32 backNo) {
+    MBDBackCreate(backNo, 1);
 }
 
 // Free the loaded background.
@@ -184,9 +184,9 @@ void MBDBackKill(void) {
 }
 
 // Set the background offset.
-static void MBDBackOffsetSet(s16 arg0, s16 arg1) {
-    mbdBackTileX = arg0;
-    mbdBackTileY = arg1;
+static void MBDBackOffsetSet(s16 x, s16 y) {
+    mbdBackTileX = x;
+    mbdBackTileY = y;
 }
 
 // Get the left edge of the scroll range.
@@ -210,32 +210,32 @@ static f32 MBDBackMaxYGet(void) {
 }
 
 // Keep a view position inside the picture. Returns which edges it hit.
-static u16 MBDBackPosClamp(Vec2f* arg0, f32 arg1) {
-    u16 var_v1;
+static u16 MBDBackPosClamp(Vec2f* pos, f32 scale) {
+    u16 edges;
 
-    var_v1 = 0;
-    if (arg0->x <= (((-mbdBackImageHalfW + 160.0f) / arg1) + 160.0f)) {
-        arg0->x = ((-mbdBackImageHalfW + 160.0f) / arg1) + 160.0f;
-        var_v1 = 1;
+    edges = 0;
+    if (pos->x <= (((-mbdBackImageHalfW + 160.0f) / scale) + 160.0f)) {
+        pos->x = ((-mbdBackImageHalfW + 160.0f) / scale) + 160.0f;
+        edges = 1;
     }
-    if (((mbdBackImageHalfW - 160.0f) / arg1) + 160.0f + ((320.0f / arg1) - (320.0f / (arg1 * mbdCameraZoom))) <= arg0->x) {
-        arg0->x = ((mbdBackImageHalfW - 160.0f) / arg1) + 160.0f + ((320.0f / arg1) - (320.0f / (arg1 * mbdCameraZoom)));
-        var_v1 |= 2;
+    if (((mbdBackImageHalfW - 160.0f) / scale) + 160.0f + ((320.0f / scale) - (320.0f / (scale * mbdCameraZoom))) <= pos->x) {
+        pos->x = ((mbdBackImageHalfW - 160.0f) / scale) + 160.0f + ((320.0f / scale) - (320.0f / (scale * mbdCameraZoom)));
+        edges |= 2;
     }
-    if (arg0->y <= ((-mbdBackImageHalfH + 120.0f) / arg1) + 120.0f) {
-        arg0->y = ((-mbdBackImageHalfH + 120.0f) / arg1) + 120.0f;
-        var_v1 |= 4;
+    if (pos->y <= ((-mbdBackImageHalfH + 120.0f) / scale) + 120.0f) {
+        pos->y = ((-mbdBackImageHalfH + 120.0f) / scale) + 120.0f;
+        edges |= 4;
     }
-    if (((mbdBackImageHalfH - 120.0f) / arg1) + 120.0f + ((240.0f / arg1) - (240.0f / (arg1 * mbdCameraZoom))) <= arg0->y) {
-        arg0->y = ((mbdBackImageHalfH - 120.0f) / arg1) + 120.0f + ((240.0f / arg1) - (240.0f / (arg1 * mbdCameraZoom)));
-        var_v1 |= 8;
+    if (((mbdBackImageHalfH - 120.0f) / scale) + 120.0f + ((240.0f / scale) - (240.0f / (scale * mbdCameraZoom))) <= pos->y) {
+        pos->y = ((mbdBackImageHalfH - 120.0f) / scale) + 120.0f + ((240.0f / scale) - (240.0f / (scale * mbdCameraZoom)));
+        edges |= 8;
     }
-    return var_v1;
+    return edges;
 }
 
 // Turn background drawing on or off.
-void MBDBackDispSet(u16 arg0) {
-    if (arg0) {
+void MBDBackDispSet(u16 on) {
+    if (on) {
         mbdBackDirtyF = mbdBackDirtyF | 1;
     } else {
         mbdBackDirtyF = mbdBackDirtyF & ~1;
@@ -244,15 +244,15 @@ void MBDBackDispSet(u16 arg0) {
 
 // Thread: copy compressed tiles from ROM and pass them to the decoder.
 static void sMBDBackDmaThread(void) {
-    OverlayBgEntry* sp10;
+    OverlayBgEntry* tile;
 
     while (1) {
-        osRecvMesg(&mbdBackDmaQueue, (OSMesg)&sp10, OS_MESG_BLOCK);
-        if (sp10 == NULL) {
+        osRecvMesg(&mbdBackDmaQueue, (OSMesg)&tile, OS_MESG_BLOCK);
+        if (tile == NULL) {
             break;
         }
-        dmaRead(sp10->romAddr, (u8 *)sp10->compressedData, sp10->compressedSize);
-        osSendMesg(&mbdBackDecodeQueue, (OSMesg)sp10, OS_MESG_NOBLOCK);
+        dmaRead(tile->romAddr, (u8 *)tile->compressedData, tile->compressedSize);
+        osSendMesg(&mbdBackDecodeQueue, (OSMesg)tile, OS_MESG_NOBLOCK);
     }
 
     osSendMesg(&mbdBackSyncQueue, (OSMesg)1, OS_MESG_NOBLOCK);
@@ -330,23 +330,23 @@ static void sMBDBackLzDecode(u8 *input, u8 *output, s32 compressedSize) {
 
 // Decode a board image tile into RGBA5551 pixels.
 static void sMBDBackDecodeThread(void) {
-    OverlayBgEntry *sp10;
-    HvqHeader *temp_a0;
+    OverlayBgEntry *tile;
+    HvqHeader *header;
 
     hvqMpsInit1(0xFF);
     hvqMpsDecodeStart1(mbdBackFileHeader); //"HVQ-MPS 1.1"
     while (1) {
-        osRecvMesg(&mbdBackDecodeQueue, (OSMesg)&sp10, OS_MESG_BLOCK);
-        if (sp10 != NULL) {
-            temp_a0 = sp10->compressedData;
-            mbdBackHvqHeader = sp10->compressedData;
-            if (temp_a0->magic == ASCII_HVQS) {
-                hvqMpsDecode1(&temp_a0->data.image, sp10->pixels, 0x40, mbdBackFrameBuf);
+        osRecvMesg(&mbdBackDecodeQueue, (OSMesg)&tile, OS_MESG_BLOCK);
+        if (tile != NULL) {
+            header = tile->compressedData;
+            mbdBackHvqHeader = tile->compressedData;
+            if (header->magic == ASCII_HVQS) {
+                hvqMpsDecode1(&header->data.image, tile->pixels, 0x40, mbdBackFrameBuf);
             } else {
                 // 0x1800 size for decoded tile
-                sMBDBackLzDecode(mbdBackHvqHeader->data.slide, (u8 *)sp10->pixels, 0x1800);
+                sMBDBackLzDecode(mbdBackHvqHeader->data.slide, (u8 *)tile->pixels, 0x1800);
             }
-            osSendMesg(&mbdBackDoneQueue, (OSMesg)sp10, OS_MESG_NOBLOCK);
+            osSendMesg(&mbdBackDoneQueue, (OSMesg)tile, OS_MESG_NOBLOCK);
         } else {
             break;
         }
@@ -388,15 +388,15 @@ static void sMBDBackDecodePriUpdate(void) {
 
 // Free tile data that is no longer used.
 static void sMBDBackTileDataFree(void) {
-    OverlayBgEntry* sp10;
+    OverlayBgEntry* tile;
 
     while (1) {
-        if (osRecvMesg(&mbdBackDoneQueue, (OSMesg)&sp10, 0) != OS_MESG_NOBLOCK) {
+        if (osRecvMesg(&mbdBackDoneQueue, (OSMesg)&tile, 0) != OS_MESG_NOBLOCK) {
             break;
         }
-        if (sp10 != NULL) {
-            HuMemMemoryFreePerm(sp10->compressedData);
-            sp10->compressedData = NULL;
+        if (tile != NULL) {
+            HuMemMemoryFreePerm(tile->compressedData);
+            tile->compressedData = NULL;
         }
     }
 }
@@ -415,24 +415,24 @@ static void sMBDBackThreadKill(void) {
     osRecvMesg(&mbdBackSyncQueue, NULL, OS_MESG_BLOCK);
 
     for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++) {
-        OverlayBgEntry* temp = &mbdBackTiles[i];
-        if (temp->compressedData != NULL) {
-            HuMemMemoryFreePerm(temp->compressedData);
-            temp->compressedData = NULL;
+        OverlayBgEntry* tile = &mbdBackTiles[i];
+        if (tile->compressedData != NULL) {
+            HuMemMemoryFreePerm(tile->compressedData);
+            tile->compressedData = NULL;
         }
     }
 }
 
 // Reset the tile cache.
 static void sMBDBackTileInit(void) {
-    OverlayBgEntry* var_s0 = mbdBackTiles;
+    OverlayBgEntry* tile = mbdBackTiles;
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, var_s0++) {
-        var_s0->unk0 = 0;
-        var_s0->unk2 = -1;
-        var_s0->pixels = HuMemAlloc(0x1800);
-        var_s0->compressedData = NULL;
+    for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, tile++) {
+        tile->unk0 = 0;
+        tile->unk2 = -1;
+        tile->pixels = HuMemAlloc(0x1800);
+        tile->compressedData = NULL;
     }
 
     bzero(mbdBackTileGrid, sizeof(mbdBackTileGrid));
@@ -440,29 +440,29 @@ static void sMBDBackTileInit(void) {
 
 // Mark all cached tiles as unused.
 static void sMBDBackTileUseReset(void) {
-    OverlayBgEntry* var_v1 = mbdBackTiles;
+    OverlayBgEntry* tile = mbdBackTiles;
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, var_v1++) {
-        if ((var_v1->compressedData == NULL) && (var_v1->unk0 == 0)) {
-            var_v1->unk2 = -1;
+    for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, tile++) {
+        if ((tile->compressedData == NULL) && (tile->unk0 == 0)) {
+            tile->unk2 = -1;
         }
-        var_v1->unk0 = 0;
+        tile->unk0 = 0;
     }
 }
 
 // Free the tile cache.
 static void sMBDBackTileClose(void) {
-    OverlayBgEntry* var_s0 = mbdBackTiles;
+    OverlayBgEntry* tile = mbdBackTiles;
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, var_s0++) {
-        var_s0->unk0 = 0;
-        var_s0->unk2 = -1;
+    for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, tile++) {
+        tile->unk0 = 0;
+        tile->unk2 = -1;
 
-        if (var_s0->pixels != NULL) {
-            HuMemFree(var_s0->pixels);
-            var_s0->pixels = NULL;
+        if (tile->pixels != NULL) {
+            HuMemFree(tile->pixels);
+            tile->pixels = NULL;
         }
     }
 }
@@ -491,29 +491,29 @@ f32 MBDBackMdlScaleGet(void) {
     if (mbdBackModelWork == NULL) {
         return 1.0f;
     } else {
-        return mbdBackModelWork->unk14;
+        return mbdBackModelWork->mdlScale;
     }
 }
 
 // Get the number of the tile at a column and row.
-static u16 sMBDBackTileNoGet(s32 arg0, s32 arg1) {
-    return ((((mbdBackModelWork->unkC - arg1) - 1) * mbdBackModelWork->unk8) + arg0 + 1);
+static u16 sMBDBackTileNoGet(s32 col, s32 row) {
+    return ((((mbdBackModelWork->tileRows - row) - 1) * mbdBackModelWork->tileCols) + col + 1);
 }
 
 // Get the size of a tile in the archive.
-static s32 sMBDBackTileSizeGet(u16 arg0) {
-    arg0++;
-    return mbdBackTileOfsTbl[(arg0 + 1)] - mbdBackTileOfsTbl[(arg0 + 0)];
+static s32 sMBDBackTileSizeGet(u16 tileNo) {
+    tileNo++;
+    return mbdBackTileOfsTbl[(tileNo + 1)] - mbdBackTileOfsTbl[(tileNo + 0)];
 }
 
 // Get the ROM address of a tile.
-static s32 sMBDBackTileRomGet(u16 arg0) {
-    arg0++;
-    return mbdBackFileAddr + mbdBackTileOfsTbl[(arg0)];
+static s32 sMBDBackTileRomGet(u16 tileNo) {
+    tileNo++;
+    return mbdBackFileAddr + mbdBackTileOfsTbl[(tileNo)];
 }
 
 // Find a tile in the cache or queue it for loading.
-OverlayBgEntry *sMBDBackTileGet(u16 arg0) {
+OverlayBgEntry *sMBDBackTileGet(u16 tileNo) {
     OverlayBgEntry *entry;
     OverlayBgEntry *slot;
     s32 i;
@@ -525,7 +525,7 @@ OverlayBgEntry *sMBDBackTileGet(u16 arg0) {
     for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, entry++) {
         if (entry->unk2 == -1) {
             slot = entry;
-        } else if (entry->unk2 == arg0) {
+        } else if (entry->unk2 == tileNo) {
             entry->unk0 = 1;
             return entry;
         }
@@ -533,9 +533,9 @@ OverlayBgEntry *sMBDBackTileGet(u16 arg0) {
 
     if (slot != NULL) {
         slot->unk0 = 1;
-        slot->unk2 = arg0;
-        slot->romAddr = sMBDBackTileRomGet(arg0);
-        size = sMBDBackTileSizeGet(arg0);
+        slot->unk2 = tileNo;
+        slot->romAddr = sMBDBackTileRomGet(tileNo);
+        size = sMBDBackTileSizeGet(tileNo);
         slot->compressedSize = size;
         slot->compressedData = HuMemMemoryAllocPerm(size);
         osSendMesg(&mbdBackDmaQueue, slot, OS_MESG_NOBLOCK);
@@ -559,8 +559,8 @@ static void sMBDBackTileUpdate(void) {
 
         for (x = 0; x < 6; x++, tileX++) {
             if ((tileX < 0) || (tileY < 0) ||
-                (tileX >= mbdBackModelWork->unk8) ||
-                (tileY >= mbdBackModelWork->unkC)) {
+                (tileX >= mbdBackModelWork->tileCols) ||
+                (tileY >= mbdBackModelWork->tileRows)) {
                 mbdBackTileGrid[x][y] = NULL;
             } else {
                 mbdBackTileGrid[x][y] =
@@ -585,28 +585,28 @@ static void sMBDBackTileUpdate(void) {
 }
 
 // Draw one decoded tile.
-void sMBDBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
-    f32 temp_f0;
-    f32 temp_f20;
-    f32 temp_f22;
+void sMBDBackTileDraw(Gfx** gfx, u16* pixels, s16 x, s16 y) {
+    f32 unused;
+    f32 drawX;
+    f32 drawY;
 
-    temp_f20 = ((f32) arg2 + (mbdBackSubPixel[0] / 4.0f)) - (f32) (s32) (mbdBackSubPixel[0] / 4.0f);
-    temp_f22 = ((f32) arg3 + (mbdBackSubPixel[1] / 4.0f)) - (f32) (s32) (mbdBackSubPixel[1] / 4.0f);
+    drawX = ((f32) x + (mbdBackSubPixel[0] / 4.0f)) - (f32) (s32) (mbdBackSubPixel[0] / 4.0f);
+    drawY = ((f32) y + (mbdBackSubPixel[1] / 4.0f)) - (f32) (s32) (mbdBackSubPixel[1] / 4.0f);
 
     if (mbdBackFrameCnt == 0) {
-        HuGfxLoadBlock(arg0, arg1, 0, 2, 0x40, 0x20, 0, 0, 0x40, 0x20, 0, 1, 1, 6, 5, 0, 0);
+        HuGfxLoadBlock(gfx, pixels, 0, 2, 0x40, 0x20, 0, 0, 0x40, 0x20, 0, 1, 1, 6, 5, 0, 0);
     } else {
-        gDPLoadTextureBlock((*arg0)++, arg1, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 32, 0, G_TX_MIRROR,
+        gDPLoadTextureBlock((*gfx)++, pixels, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 32, 0, G_TX_MIRROR,
                             G_TX_MIRROR, 6, 5, G_TX_NOLOD, G_TX_NOLOD);
     }
 
     if (!(mbdBackDirtyF & 0x10)) {
         if (mbdBackFrameCnt == 0) {
-            gSPScisTextureRectangle_MP((*arg0)++,
-                /*xl*/(temp_f20 * mbdCameraZoom * 4.0f),
-                /*yl*/((temp_f22 * mbdCameraZoom * 4.0f)),
-                /*xh*/(temp_f20 + 64.0f) * mbdCameraZoom * 4.0f,
-                /*yh*/(temp_f22 + 32.0f) * mbdCameraZoom * 4.0f,
+            gSPScisTextureRectangle_MP((*gfx)++,
+                /*xl*/(drawX * mbdCameraZoom * 4.0f),
+                /*yl*/((drawY * mbdCameraZoom * 4.0f)),
+                /*xh*/(drawX + 64.0f) * mbdCameraZoom * 4.0f,
+                /*yh*/(drawY + 32.0f) * mbdCameraZoom * 4.0f,
                 /*tile*/0,
                 /*s*/0,
                 /*t*/0,
@@ -614,11 +614,11 @@ void sMBDBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
                 /*dtdy*/(1024.0f / mbdCameraZoom)
             );
         } else {
-            gSPScisTextureRectangle_MP((*arg0)++,
-                /*xl*/(temp_f20 * mbdCameraZoom * 4.0f),
-                /*yl*/((temp_f22 * mbdCameraZoom * 4.0f)),
-                /*xh*/(temp_f20 + 64.0f) * mbdCameraZoom * 4.0f,
-                /*yh*/(temp_f22 + 32.0f) * mbdCameraZoom * 4.0f,
+            gSPScisTextureRectangle_MP((*gfx)++,
+                /*xl*/(drawX * mbdCameraZoom * 4.0f),
+                /*yl*/((drawY * mbdCameraZoom * 4.0f)),
+                /*xh*/(drawX + 64.0f) * mbdCameraZoom * 4.0f,
+                /*yh*/(drawY + 32.0f) * mbdCameraZoom * 4.0f,
                 /*tile*/0,
                 /*s*/0,
                 /*t*/0,
@@ -627,11 +627,11 @@ void sMBDBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
             );
         }
     } else {
-        gSPScisTextureRectangle_MP((*arg0)++,
-            /*xl*/((256.0f - temp_f20) * mbdCameraZoom * 4.0f),
-            /*yl*/((temp_f22 * mbdCameraZoom * 4.0f)),
-            /*xh*/((320.0f - temp_f20) * mbdCameraZoom * 4.0f),
-            /*yh*/((temp_f22 + 32.0f) * mbdCameraZoom * 4.0f),
+        gSPScisTextureRectangle_MP((*gfx)++,
+            /*xl*/((256.0f - drawX) * mbdCameraZoom * 4.0f),
+            /*yl*/((drawY * mbdCameraZoom * 4.0f)),
+            /*xh*/((320.0f - drawX) * mbdCameraZoom * 4.0f),
+            /*yh*/((drawY + 32.0f) * mbdCameraZoom * 4.0f),
             /*tile*/0,
             /*s*/0x7e0,
             /*t*/0,
@@ -641,19 +641,19 @@ void sMBDBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
     }
 
     if (mbdBackFrameCnt == 0) {
-        HuGfxLoadBlock(arg0, arg1 + (64 * 32), 0, 2, 0x40, 0x10, 0, 0, 0x40, 0x10, 0, 1, 1, 6, 4, 0, 0);
+        HuGfxLoadBlock(gfx, pixels + (64 * 32), 0, 2, 0x40, 0x10, 0, 0, 0x40, 0x10, 0, 1, 1, 6, 4, 0, 0);
     } else {
-        gDPLoadTextureBlock((*arg0)++, arg1 + (64 * 32), G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 16, 0,
+        gDPLoadTextureBlock((*gfx)++, pixels + (64 * 32), G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 16, 0,
                             G_TX_MIRROR, G_TX_MIRROR, 6, 4, G_TX_NOLOD, G_TX_NOLOD);
     }
 
     if (!(mbdBackDirtyF & 0x10)) {
         if (mbdBackFrameCnt == 0) {
-            gSPScisTextureRectangle_MP((*arg0)++,
-                /*xl*/(temp_f20 * mbdCameraZoom * 4.0f),
-                /*yl*/((temp_f22 + 32.0f) * mbdCameraZoom * 4.0f),
-                /*xh*/((temp_f20 + 64.0f) * mbdCameraZoom * 4.0f),
-                /*yh*/((temp_f22 + 48.0f) * mbdCameraZoom * 4.0f),
+            gSPScisTextureRectangle_MP((*gfx)++,
+                /*xl*/(drawX * mbdCameraZoom * 4.0f),
+                /*yl*/((drawY + 32.0f) * mbdCameraZoom * 4.0f),
+                /*xh*/((drawX + 64.0f) * mbdCameraZoom * 4.0f),
+                /*yh*/((drawY + 48.0f) * mbdCameraZoom * 4.0f),
                 /*tile*/0,
                 /*s*/0,
                 /*t*/0,
@@ -661,11 +661,11 @@ void sMBDBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
                 /*dtdy*/(1024.0f / mbdCameraZoom)
             );
         } else {
-            gSPScisTextureRectangle_MP((*arg0)++,
-                /*xl*/(temp_f20 * mbdCameraZoom * 4.0f),
-                /*yl*/((temp_f22 + 32.0f) * mbdCameraZoom * 4.0f),
-                /*xh*/((temp_f20 + 64.0f) * mbdCameraZoom * 4.0f),
-                /*yh*/((temp_f22 + 48.0f) * mbdCameraZoom * 4.0f),
+            gSPScisTextureRectangle_MP((*gfx)++,
+                /*xl*/(drawX * mbdCameraZoom * 4.0f),
+                /*yl*/((drawY + 32.0f) * mbdCameraZoom * 4.0f),
+                /*xh*/((drawX + 64.0f) * mbdCameraZoom * 4.0f),
+                /*yh*/((drawY + 48.0f) * mbdCameraZoom * 4.0f),
                 /*tile*/0,
                 /*s*/0,
                 /*t*/0,
@@ -674,11 +674,11 @@ void sMBDBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
             );
         }
     } else {
-        gSPScisTextureRectangle_MP((*arg0)++,
-            /*xl*/((256.0f - temp_f20) * mbdCameraZoom * 4.0f),
-            /*yl*/((temp_f22 + 32.0f) * mbdCameraZoom * 4.0f),
-            /*xh*/((320.0f - temp_f20) * mbdCameraZoom * 4.0f),
-            /*yh*/((temp_f22 + 48.0f) * mbdCameraZoom * 4.0f),
+        gSPScisTextureRectangle_MP((*gfx)++,
+            /*xl*/((256.0f - drawX) * mbdCameraZoom * 4.0f),
+            /*yl*/((drawY + 32.0f) * mbdCameraZoom * 4.0f),
+            /*xh*/((320.0f - drawX) * mbdCameraZoom * 4.0f),
+            /*yh*/((drawY + 48.0f) * mbdCameraZoom * 4.0f),
             /*tile*/0,
             /*s*/0x7e0,
             /*t*/0,
@@ -689,17 +689,17 @@ void sMBDBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
 }
 
 // Draw the visible background tiles.
-void sMBDBackDraw(Gfx** arg0, s32 arg1, u8 arg2) {
-    u16 sp1E;
-    u16 sp26;
-    s16 spY;
-    s16 spX;
+void sMBDBackDraw(Gfx** gfx, s32 unused1, u8 skipF) {
+    u16 ofsX;
+    u16 ofsY;
+    s16 firstRow;
+    s16 firstCol;
     s16 row;
     s16 col;
-    s16 temp_s0;
+    s16 prevPri;
     OverlayBgEntry* bgEntry;
 
-    if (arg2 || !(mbdBackDirtyF & 4)) {
+    if (skipF || !(mbdBackDirtyF & 4)) {
         return;
     }
 
@@ -709,32 +709,32 @@ void sMBDBackDraw(Gfx** arg0, s32 arg1, u8 arg2) {
     }
 
     sMBDBackTileUseReset();
-    temp_s0 = HuProfGfxSampleStart(0xC8, 0, 0);
+    prevPri = HuProfGfxSampleStart(0xC8, 0, 0);
     sMBDBackTileUpdate();
-    HuProfGfxSampleEnd(temp_s0);
+    HuProfGfxSampleEnd(prevPri);
 
-    sp26 = ((mbdBackImageHalfH + mbdBackTileY) - 120) % 48;
-    sp1E = ((mbdBackImageHalfW + mbdBackTileX) - 160) % 64;
+    ofsY = ((mbdBackImageHalfH + mbdBackTileY) - 120) % 48;
+    ofsX = ((mbdBackImageHalfW + mbdBackTileX) - 160) % 64;
 
-    spY = (s32)(((f32)(((mbdBackImageHalfH + mbdBackTileY)) - 120) - ((240.0f - (240.0f / mbdCameraZoom)) / 2.0f)) / 48.0f) - ((((mbdBackImageHalfH + mbdBackTileY)) - 120) / 48);
-    spX = (s32)(((f32)(((mbdBackImageHalfW + mbdBackTileX)) - 160) - ((320.0f - (320.0f / mbdCameraZoom)) / 2.0f)) / 64.0f) - ((((mbdBackImageHalfW + mbdBackTileX)) - 160) / 64);
+    firstRow = (s32)(((f32)(((mbdBackImageHalfH + mbdBackTileY)) - 120) - ((240.0f - (240.0f / mbdCameraZoom)) / 2.0f)) / 48.0f) - ((((mbdBackImageHalfH + mbdBackTileY)) - 120) / 48);
+    firstCol = (s32)(((f32)(((mbdBackImageHalfW + mbdBackTileX)) - 160) - ((320.0f - (320.0f / mbdCameraZoom)) / 2.0f)) / 64.0f) - ((((mbdBackImageHalfW + mbdBackTileX)) - 160) / 64);
 
-    gSPDisplayList((*arg0)++, mbdBackSetupDL);
-    gDPSetEnvColor((*arg0)++, 0xFF, 0xFF, 0xFF, mbdBackFadeAlpha);
+    gSPDisplayList((*gfx)++, mbdBackSetupDL);
+    gDPSetEnvColor((*gfx)++, 0xFF, 0xFF, 0xFF, mbdBackFadeAlpha);
 
     if (mbdBackFadeAlpha < 0xFF) {
         if (mbdBackDirtyF & 8) {
-            gDPSetCombineLERP((*arg0)++, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
+            gDPSetCombineLERP((*gfx)++, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
         } else {
-            gDPSetCombineLERP((*arg0)++, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT);
+            gDPSetCombineLERP((*gfx)++, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT);
         }
-        gDPSetRenderMode((*arg0)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+        gDPSetRenderMode((*gfx)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
     } else {
         if (mbdBackDirtyF & 8) {
-            gDPSetCombineLERP((*arg0)++, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, TEXEL0, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, TEXEL0);
+            gDPSetCombineLERP((*gfx)++, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, TEXEL0, ENVIRONMENT, TEXEL0, ENVIRONMENT, 0, 0, 0, 0, TEXEL0);
         }
 
-        gDPSetRenderMode((*arg0)++, G_RM_AA_SUB_SURF, G_RM_AA_SUB_SURF2);
+        gDPSetRenderMode((*gfx)++, G_RM_AA_SUB_SURF, G_RM_AA_SUB_SURF2);
     }
 
     for (row = 0; row < 6; row++) {
@@ -742,10 +742,10 @@ void sMBDBackDraw(Gfx** arg0, s32 arg1, u8 arg2) {
             bgEntry = mbdBackTileGrid[col][row];
             if (bgEntry != NULL) {
                 sMBDBackTileDraw(
-                    arg0,
+                    gfx,
                     bgEntry->pixels,
-                    ((col + spX) * 64) - sp1E,
-                    ((row + spY) * 48) - sp26
+                    ((col + firstCol) * 64) - ofsX,
+                    ((row + firstRow) * 48) - ofsY
                 );
             }
         }
@@ -801,54 +801,54 @@ static void sMBDCameraZoomProc(void) {
 }
 
 // Start a steady camera zoom.
-Process* MBDCameraZoomMotStart(f32 arg0) {
-    Process* temp_v0;
-    f32* temp_v0_2;
+Process* MBDCameraZoomMotStart(f32 zoom) {
+    Process* unused;
+    f32* work;
 
     if (mbdBackScaleProc2 != NULL) {
         omDelPrcObj(mbdBackScaleProc2);
     }
     mbdBackScaleProc2 = omAddPrcObj(sMBDCameraZoomProc, 1U, 0, 0x40);
 
-    temp_v0_2 = HuMemMemoryAlloc(mbdBackScaleProc2->heap, 0x10);
-    mbdBackScaleProc2->user_data = temp_v0_2;
-    *temp_v0_2 = arg0;
+    work = HuMemMemoryAlloc(mbdBackScaleProc2->heap, 0x10);
+    mbdBackScaleProc2->user_data = work;
+    *work = zoom;
     return mbdBackScaleProc2;
 }
 
 // Zoom the camera with easing.
 static void sMBDCameraZoomEaseProc(void) {
-    f32 temp_f22;
-    f32 temp_f2;
-    f32 var_f0;
-    f32 var_f20;
-    s32 var_s0;
+    f32 target;
+    f32 diff;
+    f32 unused1;
+    f32 step;
+    s32 unused2;
     s32 i;
 
-    temp_f22 = *(f32*)HuPrcCurrentGet()->user_data;
-    temp_f2 = mbdCameraZoom - temp_f22;
-    if (temp_f2 > 0.0f) {
-        var_f20 = temp_f2 / 5.0f;
+    target = *(f32*)HuPrcCurrentGet()->user_data;
+    diff = mbdCameraZoom - target;
+    if (diff > 0.0f) {
+        step = diff / 5.0f;
     } else {
-        var_f20 = (0.0f - (mbdCameraZoom - temp_f22)) / 5.0f;
+        step = (0.0f - (mbdCameraZoom - target)) / 5.0f;
     }
     for (i = 0; i < 5; i++, HuPrcVSleep()) {
-        if (temp_f22 < mbdCameraZoom) {
-            mbdCameraZoom = mbdCameraZoom - var_f20;
+        if (target < mbdCameraZoom) {
+            mbdCameraZoom = mbdCameraZoom - step;
         } else {
-            mbdCameraZoom = var_f20 + mbdCameraZoom;
+            mbdCameraZoom = step + mbdCameraZoom;
         }
     }
 
-    mbdCameraZoom = temp_f22;
+    mbdCameraZoom = target;
     mbdBackScaleProc2 = NULL;
     omDelPrcObj(NULL);
 }
 
 // Start an eased camera zoom.
-Process* MBDCameraZoomEaseStart(f32 arg0) {
+Process* MBDCameraZoomEaseStart(f32 zoom) {
     Process* proc;
-    f32* temp_v0_2;
+    f32* work;
 
     if (mbdBackScaleProc2 != NULL) {
         omDelPrcObj(mbdBackScaleProc2);
@@ -856,33 +856,33 @@ Process* MBDCameraZoomEaseStart(f32 arg0) {
 
     proc = omAddPrcObj(sMBDCameraZoomEaseProc, 1, 0, 0x40);
     mbdBackScaleProc2 = proc;
-    temp_v0_2 = HuMemMemoryAlloc(proc->heap, 0x10);
-    mbdBackScaleProc2->user_data = temp_v0_2;
-    *temp_v0_2 = arg0;
+    work = HuMemMemoryAlloc(proc->heap, 0x10);
+    mbdBackScaleProc2->user_data = work;
+    *work = zoom;
     return mbdBackScaleProc2;
 }
 
-// Set up the scale processes.
+// Set the camera up from the background's header and start the camera process.
 static void sMBDBackScaleInit(void) {
-    Process* temp_v0;
-    f32 temp_f2;
-    f32 temp_f4;
+    Process* proc;
+    f32 scaleY;
+    f32 scaleX;
 
-    temp_f2 = (f32) (mbdBackModelWork->unk4 * mbdBackModelWork->unkC) / 240.0f;
-    mbdCameraScale = temp_f2;
-    temp_f4 = (f32) (mbdBackModelWork->unk0 * mbdBackModelWork->unk8) / 320.0f;
-    if (temp_f2 < temp_f4) {
-        mbdCameraScale = temp_f4;
+    scaleY = (f32) (mbdBackModelWork->tileH * mbdBackModelWork->tileRows) / 240.0f;
+    mbdCameraScale = scaleY;
+    scaleX = (f32) (mbdBackModelWork->tileW * mbdBackModelWork->tileCols) / 320.0f;
+    if (scaleY < scaleX) {
+        mbdCameraScale = scaleX;
     }
-    mbdBackCamOfs1.x = mbdBackModelWork->unk18;
-    mbdBackCamOfs1.y = mbdBackModelWork->unk1C;
-    mbdBackCamOfs1.z = mbdBackModelWork->unk20;
-    mbdBackCamOfs2.x = mbdBackModelWork->unk24;
-    mbdBackCamOfs2.y = mbdBackModelWork->unk28;
-    mbdBackCamOfs2.z = mbdBackModelWork->unk2C;
-    mbdBackCamOfs3.x = mbdBackModelWork->unk30;
-    mbdBackCamOfs3.y = mbdBackModelWork->unk34;
-    mbdBackCamOfs3.z = mbdBackModelWork->unk38;
+    mbdBackCamOfs1.x = mbdBackModelWork->camPosX;
+    mbdBackCamOfs1.y = mbdBackModelWork->camPosY;
+    mbdBackCamOfs1.z = mbdBackModelWork->camPosZ;
+    mbdBackCamOfs2.x = mbdBackModelWork->camTargetX;
+    mbdBackCamOfs2.y = mbdBackModelWork->camTargetY;
+    mbdBackCamOfs2.z = mbdBackModelWork->camTargetZ;
+    mbdBackCamOfs3.x = mbdBackModelWork->camUpX;
+    mbdBackCamOfs3.y = mbdBackModelWork->camUpY;
+    mbdBackCamOfs3.z = mbdBackModelWork->camUpZ;
     mbdBackCamRight.x = (mbdCameraScale * 640.0f);
     mbdBackCamRight.y = (mbdCameraScale * 480.0f);
     mbdBackCamRight.z = 511.0f;
@@ -891,16 +891,16 @@ static void sMBDBackScaleInit(void) {
     mbdBackScreenCenter.x = 159.5f;
     mbdBackScreenCenter.y = 119.5f;
     mbdCameraZoomSpeed = 1.0f;
-    temp_v0 = omAddPrcObj(sMBDCameraProc, 0x1001, 0, 0);
-    mbdBackScaleProc1 = temp_v0;
-    omPrcSetStatBit(temp_v0, 0x80);
+    proc = omAddPrcObj(sMBDCameraProc, 0x1001, 0, 0);
+    mbdBackScaleProc1 = proc;
+    omPrcSetStatBit(proc, 0x80);
     mbdBackScaleProc2 = 0;
-    Hu3DCamSetPerspective(0, mbdBackModelWork->unk10, 10.0f, 200.0f);
+    Hu3DCamSetPerspective(0, mbdBackModelWork->fov, 10.0f, 200.0f);
     Hu3DCamSetPositionOrientation(0, &mbdBackCamOfs1, &mbdBackCamOfs2, &mbdBackCamOfs3);
     Hu3DCamUpdateMtx(0);
 }
 
-// Stop both zoom processes.
+// Stop the camera and zoom processes.
 void MBDBackScaleProcKill(void) {
     if (mbdBackScaleProc1 != NULL) {
         omDelPrcObj(mbdBackScaleProc1);
@@ -918,77 +918,77 @@ static void sMBDCameraProcKill(void) {
 }
 
 // Set how far the camera may scroll.
-void MBDCameraRangeSet(f32 arg0, f32 arg1) {
-    mbdCameraRangeX = arg0;
-    mbdCameraRangeZ = arg1;
+void MBDCameraRangeSet(f32 nearZ, f32 farZ) {
+    mbdCameraRangeX = nearZ;
+    mbdCameraRangeZ = farZ;
 }
 
-// Every frame: set up the camera and scroll the view towards its target.
+// Every frame: set up the camera and scroll the view toward its target.
 void sMBDCameraProc(void) {
-    Vec sp10;
-    s16 sp20[2];
-    Vec sp28;
-    Vec sp38;
-    f32 temp_f2;
-    f32 temp_f4;
-    f32 var_f0;
-    f32 var_f0_2;
-    f32 var_f2;
+    Vec viewTrans;
+    s16 ofs[2];
+    Vec viewScale;
+    Vec move;
+    f32 dist;
+    f32 camDist;
+    f32 nearZ;
+    f32 unused;
+    f32 farZ;
 
     while (1) {
-        temp_f4 = HuVecDistance(&mbdBackCamOfs1, &mbdBackCamOfs2);
-        var_f2 = mbdCameraRangeZ;
-        if ((var_f2 == 0.0f) || (var_f0 = mbdCameraRangeX, (var_f0 == 0.0f))) {
-            var_f2 = temp_f4 + 1000.0f;
-            var_f0 = var_f2 - 2000.0f;
+        camDist = HuVecDistance(&mbdBackCamOfs1, &mbdBackCamOfs2);
+        farZ = mbdCameraRangeZ;
+        if ((farZ == 0.0f) || (nearZ = mbdCameraRangeX, (nearZ == 0.0f))) {
+            farZ = camDist + 1000.0f;
+            nearZ = farZ - 2000.0f;
         }
-        if (var_f0 < 10.0f) {
-            var_f0 = 10.0f;
+        if (nearZ < 10.0f) {
+            nearZ = 10.0f;
         }
-        Hu3DCamSetPerspective(0, mbdBackModelWork->unk10, var_f0, var_f2);
+        Hu3DCamSetPerspective(0, mbdBackModelWork->fov, nearZ, farZ);
         Hu3DCamSetPositionOrientation(0, &mbdBackCamOfs1, &mbdBackCamOfs2, &mbdBackCamOfs3);
         Hu3DCamUpdateMtx(0);
 
-        sp38.x = ((((mbdBackScreenCenter.x - 160.0f) * mbdCameraScale * -4.0f) + 640.0f) - mbdBackSubPixel[0]) / mbdCameraZoomSpeed;
-        sp38.y = ((((mbdBackScreenCenter.y - 120.0f) * mbdCameraScale * -4.0f) + 480.0f) - mbdBackSubPixel[1]) / mbdCameraZoomSpeed;
-        sp38.z = 0.0f;
+        move.x = ((((mbdBackScreenCenter.x - 160.0f) * mbdCameraScale * -4.0f) + 640.0f) - mbdBackSubPixel[0]) / mbdCameraZoomSpeed;
+        move.y = ((((mbdBackScreenCenter.y - 120.0f) * mbdCameraScale * -4.0f) + 480.0f) - mbdBackSubPixel[1]) / mbdCameraZoomSpeed;
+        move.z = 0.0f;
 
-        temp_f2 = HuVecGetLength3F(&sp38) / 4.0f;
+        dist = HuVecGetLength3F(&move) / 4.0f;
 
-        if (temp_f2 <= 1.0f) {
+        if (dist <= 1.0f) {
             mbdBackDirtyF &= 0xFFFD;
             mbdBackSubPixel[0] = ((mbdBackScreenCenter.x - 160.0f) * mbdCameraScale * -4.0f) + 640.0f;
             mbdBackSubPixel[1] = ((mbdBackScreenCenter.y - 120.0f) * mbdCameraScale * -4.0f) + 480.0f;
         } else {
             mbdBackDirtyF |= 2;
-            if ((mbdCameraSpeed >= 0.0f) && (mbdCameraSpeed < temp_f2)) {
-                MBDVecNormalize(&sp38);
-                HuVecMulScalar(&sp38, mbdCameraSpeed * 4.0f, &sp38);
+            if ((mbdCameraSpeed >= 0.0f) && (mbdCameraSpeed < dist)) {
+                MBDVecNormalize(&move);
+                HuVecMulScalar(&move, mbdCameraSpeed * 4.0f, &move);
             }
-            mbdBackSubPixel[0] += sp38.x;
-            mbdBackSubPixel[1] = mbdBackSubPixel[1] + sp38.y;
+            mbdBackSubPixel[0] += move.x;
+            mbdBackSubPixel[1] = mbdBackSubPixel[1] + move.y;
         }
 
-        sp20[0] = mbdBackSubPixel[0] / 4.0f;
-        sp20[1] = mbdBackSubPixel[1] / 4.0f;
+        ofs[0] = mbdBackSubPixel[0] / 4.0f;
+        ofs[1] = mbdBackSubPixel[1] / 4.0f;
 
-        sp10.x = mbdBackSubPixel[0] * mbdCameraZoom;
-        sp10.y = mbdBackSubPixel[1] * mbdCameraZoom;
-        sp10.z = 511.5f;
+        viewTrans.x = mbdBackSubPixel[0] * mbdCameraZoom;
+        viewTrans.y = mbdBackSubPixel[1] * mbdCameraZoom;
+        viewTrans.z = 511.5f;
 
-        sp28.x = mbdCameraScale * 640.0f * mbdCameraZoom;
-        sp28.y = mbdCameraScale * 480.0f * mbdCameraZoom;
-        sp28.z = 511.0f;
+        viewScale.x = mbdCameraScale * 640.0f * mbdCameraZoom;
+        viewScale.y = mbdCameraScale * 480.0f * mbdCameraZoom;
+        viewScale.z = 511.0f;
 
-        CameraViewportSet(0, &sp28, &sp10);
-        MBDBackOffsetSet(-sp20[0] + 0xA0, -sp20[1] + 0x78);
+        CameraViewportSet(0, &viewScale, &viewTrans);
+        MBDBackOffsetSet(-ofs[0] + 0xA0, -ofs[1] + 0x78);
         HuPrcVSleep();
     }
 }
 
 // Set how fast the camera follows.
-void MBDCameraZoomSpeedSet(f32 arg0) {
-    mbdCameraZoomSpeed = arg0;
+void MBDCameraZoomSpeedSet(f32 divisor) {
+    mbdCameraZoomSpeed = divisor;
 }
 
 // Get the camera scroll divider.
@@ -997,20 +997,20 @@ f32 MBDCameraScrollDivGet(void) {
 }
 
 // Aim the view at a board position.
-u16 MBDCameraPos3DSet(Vec *arg0) {
-    Vec sp10;
+u16 MBDCameraPos3DSet(Vec *pos) {
+    Vec raised;
     f32 scale;
     f32 halfW;
     f32 halfH;
-    Vec2f* temp;
+    Vec2f* center;
 
-    HuVecCopyXYZ(&sp10, arg0->x, arg0->y + 10.0f, arg0->z);
-    Hu3DCam3DToScreen(0, &sp10, &mbdBackScreenCenter);
+    HuVecCopyXYZ(&raised, pos->x, pos->y + 10.0f, pos->z);
+    Hu3DCam3DToScreen(0, &raised, &mbdBackScreenCenter);
 
-    temp = &mbdBackScreenCenter;
+    center = &mbdBackScreenCenter;
 
     halfW = 320.0f / (2.0f * mbdCameraScale);
-    temp->x += halfW - (halfW / mbdCameraZoom);
+    center->x += halfW - (halfW / mbdCameraZoom);
 
     halfH = 240.0f / (2.0f * mbdCameraScale);
     mbdBackScreenCenter.y += halfH - (halfH / mbdCameraZoom);
@@ -1019,59 +1019,59 @@ u16 MBDCameraPos3DSet(Vec *arg0) {
 }
 
 // Set the camera position in screen units.
-u16 MBDCameraPos2DSet(Vec2f *arg0) {
-    mbdBackScreenCenter.x = arg0->x / mbdCameraScale + 160.0f;
-    mbdBackScreenCenter.y = arg0->y / mbdCameraScale + 120.0f;
+u16 MBDCameraPos2DSet(Vec2f *pos) {
+    mbdBackScreenCenter.x = pos->x / mbdCameraScale + 160.0f;
+    mbdBackScreenCenter.y = pos->y / mbdCameraScale + 120.0f;
     return MBDBackPosClamp(&mbdBackScreenCenter, mbdCameraScale);
 }
 
 // Get the camera position in the world.
-void MBDCameraPos3DGet(Vec2f* arg0) {
-    arg0->x = (mbdBackScreenCenter.x - 160.0f) * mbdCameraScale;
-    arg0->y = (mbdBackScreenCenter.y - 120.0f) * mbdCameraScale;
+void MBDCameraPos3DGet(Vec2f* pos) {
+    pos->x = (mbdBackScreenCenter.x - 160.0f) * mbdCameraScale;
+    pos->y = (mbdBackScreenCenter.y - 120.0f) * mbdCameraScale;
 }
 
 // Get the camera position in screen units.
-void MBDCameraPos2DGet(Vec2f *arg0) {
-    arg0->x = -((mbdBackSubPixel[0] / 4.0f) - 160.0f);
-    arg0->y = -((mbdBackSubPixel[1] / 4.0f) - 120.0f);
+void MBDCameraPos2DGet(Vec2f *pos) {
+    pos->x = -((mbdBackSubPixel[0] / 4.0f) - 160.0f);
+    pos->y = -((mbdBackSubPixel[1] / 4.0f) - 120.0f);
 }
 
 // Screen position of a board position.
-void MBDCamera3Dto2D(Vec *arg0, Vec2f *arg1) {
+void MBDCamera3Dto2D(Vec *pos, Vec2f *screen) {
     typedef struct UnkData {
         Vec2f vec;
         f32 unk_08;
         f32 unk_0C;
     } UnkData;
 
-    UnkData sp10;
-    f32 temp_f0;
-    f32 temp_f2;
-    f32 temp_f6;
+    UnkData work;
+    f32 halfH;
+    f32 halfW;
+    f32 div;
 
-    Hu3DCam3DToScreen(0, arg0, &sp10.vec);
-    temp_f6 = 2.0f * mbdCameraScale;
-    temp_f2 = 320.0f / temp_f6;
-    sp10.vec.x = (temp_f2 - (temp_f2 / mbdCameraZoom)) + sp10.vec.x;
-    temp_f0 = 240.0f / temp_f6;
-    sp10.vec.y = (temp_f0 - (temp_f0 / mbdCameraZoom)) + sp10.vec.y;
-    sp10.vec.x = ((sp10.vec.x - 160.0f) * mbdCameraScale) + 160.0f;
-    sp10.vec.y = ((sp10.vec.y - 120.0f) * mbdCameraScale) + 120.0f;
-    sp10.unk_08 = (mbdBackSubPixel[0] / 4.0f) - 160.0f;
-    sp10.unk_0C = (mbdBackSubPixel[1] / 4.0f) - 120.0f;
-    arg1->x = sp10.vec.x + sp10.unk_08;
-    arg1->y = sp10.vec.y + sp10.unk_0C;
+    Hu3DCam3DToScreen(0, pos, &work.vec);
+    div = 2.0f * mbdCameraScale;
+    halfW = 320.0f / div;
+    work.vec.x = (halfW - (halfW / mbdCameraZoom)) + work.vec.x;
+    halfH = 240.0f / div;
+    work.vec.y = (halfH - (halfH / mbdCameraZoom)) + work.vec.y;
+    work.vec.x = ((work.vec.x - 160.0f) * mbdCameraScale) + 160.0f;
+    work.vec.y = ((work.vec.y - 120.0f) * mbdCameraScale) + 120.0f;
+    work.unk_08 = (mbdBackSubPixel[0] / 4.0f) - 160.0f;
+    work.unk_0C = (mbdBackSubPixel[1] / 4.0f) - 120.0f;
+    screen->x = work.vec.x + work.unk_08;
+    screen->y = work.vec.y + work.unk_0C;
 }
 
 // Set the background transparency.
-void MBDBackTPLvlSet(u8 arg0) {
-    mbdBackFadeAlpha = arg0;
+void MBDBackTPLvlSet(u8 alpha) {
+    mbdBackFadeAlpha = alpha;
 }
 
 // Set the background color inversion.
-void MBDBackInvertSet(s16 arg0) {
-    if (arg0) {
+void MBDBackInvertSet(s16 on) {
+    if (on) {
         mbdBackDirtyF |= 8;
     } else {
         mbdBackDirtyF &= ~8;
@@ -1079,8 +1079,8 @@ void MBDBackInvertSet(s16 arg0) {
 }
 
 // Set the background flip.
-void MBDBackFlipSet(s16 arg0) {
-    if (arg0) {
+void MBDBackFlipSet(s16 on) {
+    if (on) {
         mbdBackDirtyF |= 0x10;
     } else {
         mbdBackDirtyF &= ~0x10;
@@ -1103,29 +1103,29 @@ s32 MBDCameraStopCheck(void) {
 }
 
 // Restart the tile loader and jump straight to a position.
-void MBDCameraSnap(Vec* arg0, s32 arg1) {
-    f32 temp_f20;
-    f32 temp_f22;
+void MBDCameraSnap(Vec* pos, s32 slowF) {
+    f32 zoomSpeed;
+    f32 speed;
 
     MBDBackDecodeStop();
     MBDBackDecodeStart();
-    temp_f22 = MBDCameraSpeedGet();
+    speed = MBDCameraSpeedGet();
     MBDCameraSpeedSet(-1.0f);
-    temp_f20 = MBDCameraScrollDivGet();
+    zoomSpeed = MBDCameraScrollDivGet();
     MBDCameraZoomSpeedSet(1.0f);
     MBDBackTileReqAll();
     
-    if (arg0 != NULL) {
-        MBDCameraPos3DSet(arg0);
+    if (pos != NULL) {
+        MBDCameraPos3DSet(pos);
     }
     HuPrcVSleep();
     
-    if (arg1 != 0) {
+    if (slowF != 0) {
         MBDBackTileReqOne();
     }
     
-    MBDCameraZoomSpeedSet(temp_f20);
-    MBDCameraSpeedSet(temp_f22);
+    MBDCameraZoomSpeedSet(zoomSpeed);
+    MBDCameraSpeedSet(speed);
 }
 
 // Read the header of a background image.
@@ -1134,26 +1134,26 @@ void MBDBackHvqDataInit(void) {
 }
 
 // Switch to another background.
-void MBDBackChange(s32 arg0) {
-    MBDBackCreate(arg0, 1);
+void MBDBackChange(s32 backNo) {
+    MBDBackCreate(backNo, 1);
     omDelPrcObj(mbdBackScaleProc1);
     mbdBackScaleProc1 = NULL;
 }
 
 // Set the camera offset over the background.
-void MBDCameraBackOffsetSet(s16 arg0, s16 arg1) {
-    MBDBackOffsetSet(arg0, arg1);
+void MBDCameraBackOffsetSet(s16 x, s16 y) {
+    MBDBackOffsetSet(x, y);
 }
 
 // Set the camera's screen position.
-void MBDCameraScrPosSet(s16 arg0, s16 arg1) {
-    mbdBackScreenCenter.x = (arg0 / mbdCameraScale) + 160.0f;
-    mbdBackScreenCenter.y = (arg1 / mbdCameraScale) + 120.0f;
+void MBDCameraScrPosSet(s16 x, s16 y) {
+    mbdBackScreenCenter.x = (x / mbdCameraScale) + 160.0f;
+    mbdBackScreenCenter.y = (y / mbdCameraScale) + 120.0f;
 }
 
 // Draw each board sprite at its position, moving it and wrapping at the edges.
 void sMBDBoardSprMain(void) {
-    UnkBoard7 *obj;
+    UnkBoard7 *spr;
     Vec2f pos;
     f32 maxX, maxY;
     f32 x, y;
@@ -1161,52 +1161,52 @@ void sMBDBoardSprMain(void) {
 
     while (TRUE) {
         for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
-            obj = &mbdBackDrawList[i];
+            spr = &mbdBackDrawList[i];
 
-            if (!(obj->unk_00 & 1)) {
+            if (!(spr->unk_00 & 1)) {
                 continue;
             }
 
-            MBDCamera3Dto2D(&obj->pos, &pos);
+            MBDCamera3Dto2D(&spr->pos, &pos);
 
-            if (obj->unk_01 != 0) {
-                HuSprPosSet(obj->unk_02, 0, (mbdBackSubPixel[0] / (f32)obj->unk_01) + pos.x, (mbdBackSubPixel[1] / (f32)obj->unk_01) + pos.y);
+            if (spr->unk_01 != 0) {
+                HuSprPosSet(spr->unk_02, 0, (mbdBackSubPixel[0] / (f32)spr->unk_01) + pos.x, (mbdBackSubPixel[1] / (f32)spr->unk_01) + pos.y);
             } else {
-                HuSprPosSet(obj->unk_02, 0, pos.x, pos.y);
+                HuSprPosSet(spr->unk_02, 0, pos.x, pos.y);
             }
             
-            HuSprAlphaSet(obj->unk_02, 0, obj->unk_06);
+            HuSprAlphaSet(spr->unk_02, 0, spr->unk_06);
 
-            if (obj->vel.x != 0.0f) {
+            if (spr->vel.x != 0.0f) {
                 maxX = MBDBackMaxXGet();
-                obj->pos.x += obj->vel.x;
-                if (obj->pos.x >= maxX) {
-                    obj->pos.x -= 2.0f * maxX;
+                spr->pos.x += spr->vel.x;
+                if (spr->pos.x >= maxX) {
+                    spr->pos.x -= 2.0f * maxX;
                 }
-                if (obj->pos.x <= -maxX) {
-                    obj->pos.x += 2.0f * maxX;
+                if (spr->pos.x <= -maxX) {
+                    spr->pos.x += 2.0f * maxX;
                 }
             }
 
-            if (obj->vel.z != 0.0f) {
+            if (spr->vel.z != 0.0f) {
                 maxY = MBDBackMaxYGet() * 1.5f;
-                obj->pos.z += obj->vel.z;
-                if (obj->pos.z >= maxY) {
-                    obj->pos.z -= 2.0f * maxY;
+                spr->pos.z += spr->vel.z;
+                if (spr->pos.z >= maxY) {
+                    spr->pos.z -= 2.0f * maxY;
                 }
-                if (obj->pos.z <= -maxY) {
-                    obj->pos.z += 2.0f * maxY;
+                if (spr->pos.z <= -maxY) {
+                    spr->pos.z += 2.0f * maxY;
                 }
             }
 
-            if (obj->vel.y != 0.0f) {
-                obj->pos.y += obj->vel.y;
+            if (spr->vel.y != 0.0f) {
+                spr->pos.y += spr->vel.y;
             }
 
             if (mbdBackDrawReq != 0) {
-                HuSprAttrReset(obj->unk_02, 0, 0x8000);
+                HuSprAttrReset(spr->unk_02, 0, 0x8000);
             } else {
-                HuSprAttrSet(obj->unk_02, 0, 0x8000);
+                HuSprAttrSet(spr->unk_02, 0, 0x8000);
             }
         }
         HuPrcVSleep();
@@ -1227,37 +1227,37 @@ void MBDBoardSprInit(void) {
 }
 
 // Make a sprite from a data file at a board position. Returns its index.
-s32 MBDBoardSprCreate(s32 arg0, Vec *arg1) {
-    UnkBoard7 *obj;
+s32 MBDBoardSprCreate(s32 file, Vec *pos) {
+    UnkBoard7 *spr;
     Process *proc;
     void *data;
     s32 count;
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
-        obj = &mbdBackDrawList[i];
-        if (obj->unk_00 & 1) {
+        spr = &mbdBackDrawList[i];
+        if (spr->unk_00 & 1) {
             continue;
         }
     
-        obj->unk_00 = 1;
-        obj->unk_06 = 0x100;
-        obj->unk_01 = 0;
+        spr->unk_00 = 1;
+        spr->unk_06 = 0x100;
+        spr->unk_01 = 0;
     
-        HuVecCopy3F(&obj->pos, arg1);
-        HuVecCopyXYZ(&obj->vel, 0, 0, 0);
+        HuVecCopy3F(&spr->pos, pos);
+        HuVecCopyXYZ(&spr->vel, 0, 0, 0);
     
-        obj->unk_02 = HuSprGrpCreate(1, 0);
+        spr->unk_02 = HuSprGrpCreate(1, 0);
     
-        data = DataRead(arg0);
-        obj->unk_04 = HuSprResRead(data);
+        data = DataRead(file);
+        spr->unk_04 = HuSprResRead(data);
         DataClose(data);
     
-        HuSprResSet(obj->unk_02, 0, obj->unk_04, 0);
-        HuSprAnmModeSet(obj->unk_02, 0, 1);
-        HuSprPriSet(obj->unk_02, 0, 0x8000);
-        HuSprAttrSet(obj->unk_02, 0, 0x9000);
-        HuSprScissorSet(obj->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprResSet(spr->unk_02, 0, spr->unk_04, 0);
+        HuSprAnmModeSet(spr->unk_02, 0, 1);
+        HuSprPriSet(spr->unk_02, 0, 0x8000);
+        HuSprAttrSet(spr->unk_02, 0, 0x9000);
+        HuSprScissorSet(spr->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
     
         if (mbdBackDrawNum == 0) {
             proc = omAddPrcObj(sMBDBoardSprMain, 0x1001, 0, 0);
@@ -1272,31 +1272,31 @@ s32 MBDBoardSprCreate(s32 arg0, Vec *arg1) {
 }
 
 // Add a sprite to the board sprite list.
-s32 MBDBoardSprLinkCreate(s32 arg0, Vec *arg1) {
-    UnkBoard7 *unkBoard7;
+s32 MBDBoardSprLinkCreate(s32 sprNo, Vec *pos) {
+    UnkBoard7 *spr;
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
-        unkBoard7 = &mbdBackDrawList[i];
-        if (unkBoard7->unk_00 & 1) {
+        spr = &mbdBackDrawList[i];
+        if (spr->unk_00 & 1) {
             continue;
         }
 
-        unkBoard7->unk_00 = 3;
-        unkBoard7->unk_06 = 0x100;
-        unkBoard7->unk_01 = 0;
+        spr->unk_00 = 3;
+        spr->unk_06 = 0x100;
+        spr->unk_01 = 0;
 
-        HuVecCopy3F(&unkBoard7->pos, arg1);
-        HuVecCopyXYZ(&unkBoard7->vel, 0, 0, 0);
+        HuVecCopy3F(&spr->pos, pos);
+        HuVecCopyXYZ(&spr->vel, 0, 0, 0);
 
-        unkBoard7->unk_02 = HuSprGrpCreate(1, 0);
+        spr->unk_02 = HuSprGrpCreate(1, 0);
 
-        HuSprResSet(unkBoard7->unk_02, 0,
-                            mbdBackDrawList[arg0].unk_04, 0);
-        HuSprAnmModeSet(unkBoard7->unk_02, 0, 1);
-        HuSprPriSet(unkBoard7->unk_02, 0, 0x8000);
-        HuSprAttrSet(unkBoard7->unk_02, 0, 0x9000);
-        HuSprScissorSet(unkBoard7->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprResSet(spr->unk_02, 0,
+                            mbdBackDrawList[sprNo].unk_04, 0);
+        HuSprAnmModeSet(spr->unk_02, 0, 1);
+        HuSprPriSet(spr->unk_02, 0, 0x8000);
+        HuSprAttrSet(spr->unk_02, 0, 0x9000);
+        HuSprScissorSet(spr->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
 
         mbdBackDrawNum++;
         return i;
@@ -1305,15 +1305,15 @@ s32 MBDBoardSprLinkCreate(s32 arg0, Vec *arg1) {
 }
 
 // Remove one board sprite.
-static void sMBDBoardSprKill(s32 arg0) {
-    UnkBoard7* temp_s0 = &mbdBackDrawList[arg0];
+static void sMBDBoardSprKill(s32 sprNo) {
+    UnkBoard7* spr = &mbdBackDrawList[sprNo];
 
-    if (temp_s0->unk_00 & 1) {
-        if (!(temp_s0->unk_00 & 2)) {
-            HuSprKill(temp_s0->unk_04);
+    if (spr->unk_00 & 1) {
+        if (!(spr->unk_00 & 2)) {
+            HuSprKill(spr->unk_04);
         }
-        HuSprGrpKill(temp_s0->unk_02);
-        temp_s0->unk_00 = 0;
+        HuSprGrpKill(spr->unk_02);
+        spr->unk_00 = 0;
         mbdBackDrawNum--;
         if (mbdBackDrawNum == 0) {
             omDelPrcObj(mbdBackDrawProc);
@@ -1334,23 +1334,23 @@ void MBDBoardSprKillAll(void) {
 }
 
 // Set how much a board sprite moves with the camera.
-void MBDBoardSprParallaxSet(s32 arg0, s8 arg1) {
-    mbdBackDrawList[arg0].unk_01 = arg1;
+void MBDBoardSprParallaxSet(s32 sprNo, s8 divisor) {
+    mbdBackDrawList[sprNo].unk_01 = divisor;
 }
 
 // Set a board sprite's transparency.
-void MBDBoardSprTPLvlSet(s32 arg0, s16 arg1) {
-    mbdBackDrawList[arg0].unk_06 = arg1;
+void MBDBoardSprTPLvlSet(s32 sprNo, s16 level) {
+    mbdBackDrawList[sprNo].unk_06 = level;
 }
 
 // Set a board sprite's color.
-void MBDBoardSprColorSet(s32 arg0, RGB* arg1) {
-    HuSprColorSet(mbdBackDrawList[arg0].unk_02, 0, arg1->r, arg1->g, arg1->b);
+void MBDBoardSprColorSet(s32 sprNo, RGB* color) {
+    HuSprColorSet(mbdBackDrawList[sprNo].unk_02, 0, color->r, color->g, color->b);
 }
 
 // Set a board sprite's drift speed.
-void MBDBoardSprVelSet(s32 arg0, Vec* arg1) {
-    HuVecCopy3F(&mbdBackDrawList[arg0].vel, arg1);
+void MBDBoardSprVelSet(s32 sprNo, Vec* vel) {
+    HuVecCopy3F(&mbdBackDrawList[sprNo].vel, vel);
 }
 
 // Show the space sprites.
@@ -1392,8 +1392,8 @@ static void sMBDBoardSprModelKillAllWrap(void){
 #define BG_TEXEL(entry, off) (*(u16 *)((u8 *)(entry)->pixels + (off)))
 #define BG_TEX_SIZE (64 * 48 * 2)
 
-// 0 reloads the background, 1 turns the loaded tiles grey.
-void MBDBackColorModeSet(s16 arg0) {
+// 0 reloads the background, 1 turns the loaded tiles gray.
+void MBDBackColorModeSet(s16 mode) {
     OverlayBgEntry *entry;
     u16 color;
     u8 r, g, b;
@@ -1402,7 +1402,7 @@ void MBDBackColorModeSet(s16 arg0) {
     s32 i;
     u32 offset;
 
-    switch (arg0) {
+    switch (mode) {
         case 0:
             MBDCameraSnap(NULL, 0);
             break;

@@ -7,33 +7,33 @@ static void sMBDMusicFadeUpProc(void);
 
 // Raise the music volume over time.
 void sMBDMusicFadeUpProc(void) {
-    f32 var_f20 = 96.0f;
+    f32 volume = 96.0f;
 
     HuAudSeqVolSet(0x60);
 
-    while (var_f20 < 127.0f) {
+    while (volume < 127.0f) {
         HuPrcVSleep();
-        var_f20 += 1.9375f;
-        if (var_f20 >= 127.0f) {
-            var_f20 = 127.0f;
+        volume += 1.9375f;
+        if (volume >= 127.0f) {
+            volume = 127.0f;
         }
-        HuAudSeqVolSet(var_f20);
+        HuAudSeqVolSet(volume);
     }
     omDelPrcObj(NULL);
 }
 
 // Lower the music volume over time.
 void sMBDMusicFadeDownProc(void) {
-    f32 var_f20 = 127.0f;
+    f32 volume = 127.0f;
 
     HuAudSeqVolSet(0x7F);
-    while (var_f20 > 96.0f) {
+    while (volume > 96.0f) {
         HuPrcVSleep();
-        var_f20 -= 1.9375f;
-        if (var_f20 <= 96.0f) {
-            var_f20 = 96.0f;
+        volume -= 1.9375f;
+        if (volume <= 96.0f) {
+            volume = 96.0f;
         }
-        HuAudSeqVolSet(var_f20);
+        HuAudSeqVolSet(volume);
     }
     omDelPrcObj(NULL);
 }

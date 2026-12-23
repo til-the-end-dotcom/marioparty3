@@ -45,7 +45,7 @@ void MBDPartnerModelKillAll(void) {
     }
 }
 
-// partnerNo arg goes unused?
+// The argument is not used: this always makes partner 7, the Piranha Plant.
 Object *MBDPartnerModelCreateDefault(s32 partnerNo) {
     return MBDPartnerModelCreate(7);
 }
@@ -319,7 +319,7 @@ s32 MBDPartnerCostTotalGet(s32 playerIndex) {
 }
 
 // Set a partner's motion.
-s32 MBDPartnerMotionSet(s32 playerIndex, s32 frontOrBackIndex, s16 arg2, u16 arg3) {
+s32 MBDPartnerMotionSet(s32 playerIndex, s32 frontOrBackIndex, s16 motion, u16 attr) {
     s32 partnerCount = 0;
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
 
@@ -329,14 +329,14 @@ s32 MBDPartnerMotionSet(s32 playerIndex, s32 frontOrBackIndex, s16 arg2, u16 arg
 
     if (frontOrBackIndex == PARTNER_FRONT) {
         if ((player->stats.partners.frontID != PARTNER_NONE) && (mbdPartnerMotionFileTbl[player->stats.partners.frontID] != NULL)) {
-            MBDMotionSet(Duel_PartnerObjects[playerIndex][PARTNER_FRONT], arg2, arg3);
+            MBDMotionSet(Duel_PartnerObjects[playerIndex][PARTNER_FRONT], motion, attr);
             partnerCount++;
         }
     }
 
     if (frontOrBackIndex == PARTNER_BACK) {
         if ((player->stats.partners.backID != PARTNER_NONE) && (mbdPartnerMotionFileTbl[player->stats.partners.backID] != NULL)) {
-            MBDMotionSet(Duel_PartnerObjects[playerIndex][PARTNER_BACK], arg2, arg3);
+            MBDMotionSet(Duel_PartnerObjects[playerIndex][PARTNER_BACK], motion, attr);
             partnerCount++;
         }
     }
@@ -344,31 +344,31 @@ s32 MBDPartnerMotionSet(s32 playerIndex, s32 frontOrBackIndex, s16 arg2, u16 arg
 }
 
 // Blend a partner to a motion.
-s32 MBDPartnerMotionShiftSet(s32 playerIndex, s32 arg1, s16 arg2, s16 arg3, u16 arg4, u16 flags) {
+s32 MBDPartnerMotionShiftSet(s32 playerIndex, s32 partnerNo, s16 motion, s16 start, u16 blendTime, u16 attr) {
     s32 partnerCount = 0;
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
-    u16 flagsCopy = flags;
+    u16 frontAttr = attr;
 
     if (playerIndex == CUR_PLAYER) {
         playerIndex = MBDGetCurrentPlayerIndex();
     }
 
-    if (arg1 == 0) {
+    if (partnerNo == 0) {
         if ((player->stats.partners.frontID != PARTNER_NONE) && (mbdPartnerMotionFileTbl[player->stats.partners.frontID] != NULL)) {
             if (player->stats.partners.frontID == PARTNER_THWOMP) {
-                flagsCopy &= ~4;
+                frontAttr &= ~4;
             }
-            MBDMotionShiftSet(Duel_PartnerObjects[playerIndex][PARTNER_FRONT], arg2, arg3, arg4, flagsCopy);
+            MBDMotionShiftSet(Duel_PartnerObjects[playerIndex][PARTNER_FRONT], motion, start, blendTime, frontAttr);
             partnerCount++;
         }
     }
 
-    if (arg1 == 1) {
+    if (partnerNo == 1) {
         if ((player->stats.partners.backID != PARTNER_NONE) && (mbdPartnerMotionFileTbl[player->stats.partners.backID] != NULL)) {
             if (player->stats.partners.backID == PARTNER_THWOMP) {
-                flags &= ~4;
+                attr &= ~4;
             }
-            MBDMotionShiftSet(Duel_PartnerObjects[playerIndex][PARTNER_BACK], arg2, arg3, arg4, flags);
+            MBDMotionShiftSet(Duel_PartnerObjects[playerIndex][PARTNER_BACK], motion, start, blendTime, attr);
             partnerCount++;
         }
     }
@@ -377,22 +377,22 @@ s32 MBDPartnerMotionShiftSet(s32 playerIndex, s32 arg1, s16 arg2, s16 arg3, u16 
 }
 
 // Put the partners back to their idle motion.
-void MBDPartnerMotionReset(s32 arg0) {
-    Object *frontPartnerObj = Duel_PartnerObjects[arg0][PARTNER_FRONT];
+void MBDPartnerMotionReset(s32 playerIndex) {
+    Object *frontPartnerObj = Duel_PartnerObjects[playerIndex][PARTNER_FRONT];
     Object *backPartnerObj;
 
     if (frontPartnerObj != NULL) {
         Hu3DMotionClear(frontPartnerObj->omObj1->model[0]);
     }
 
-    backPartnerObj = Duel_PartnerObjects[arg0][1];
+    backPartnerObj = Duel_PartnerObjects[playerIndex][1];
     if (backPartnerObj != NULL) {
         Hu3DMotionClear(backPartnerObj->omObj1->model[0]);
     }
 }
 
 // Set the motion speed of the partners.
-void MBDPartnerMotionSpeedSet(s32 playerIndex, f32 arg1) {
+void MBDPartnerMotionSpeedSet(s32 playerIndex, f32 speed) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
 
     if (playerIndex == PARTNER_NONE) {
@@ -400,16 +400,16 @@ void MBDPartnerMotionSpeedSet(s32 playerIndex, f32 arg1) {
     }
 
     if (player->stats.partners.frontID != PARTNER_NONE) {
-        Hu3DMotionSpeedSet(Duel_PartnerObjects[playerIndex][PARTNER_FRONT]->omObj1->model[0], arg1);
+        Hu3DMotionSpeedSet(Duel_PartnerObjects[playerIndex][PARTNER_FRONT]->omObj1->model[0], speed);
     }
 
     if (player->stats.partners.backID != PARTNER_NONE) {
-        Hu3DMotionSpeedSet(Duel_PartnerObjects[playerIndex][PARTNER_BACK]->omObj1->model[0], arg1);
+        Hu3DMotionSpeedSet(Duel_PartnerObjects[playerIndex][PARTNER_BACK]->omObj1->model[0], speed);
     }
 }
 
 // Get the attacking and defending partners for one lane.
-void MBDPartnerPairGet(s32 arg0, s32 *arg1, s32 *arg2) {
+void MBDPartnerPairGet(s32 lane, s32 *attackerId, s32 *defenderId) {
     GW_PLAYER *curPlayer = NULL;
     GW_PLAYER *opponent = NULL;
     s32 i;
@@ -422,29 +422,31 @@ void MBDPartnerPairGet(s32 arg0, s32 *arg1, s32 *arg2) {
         }
     }
 
-    switch (arg0) {
+    switch (lane) {
         case 0:
-            *arg1 = curPlayer->stats.partners.frontID;
-            *arg2 = opponent->stats.partners.backID;
+            *attackerId = curPlayer->stats.partners.frontID;
+            *defenderId = opponent->stats.partners.backID;
             return;
         case 1:
-            *arg1 = curPlayer->stats.partners.backID;
-            *arg2 = opponent->stats.partners.frontID;
+            *attackerId = curPlayer->stats.partners.backID;
+            *defenderId = opponent->stats.partners.frontID;
             return;
         case 2:
-            *arg1 = curPlayer->stats.partners.backID;
-            *arg2 = opponent->stats.partners.backID;
+            *attackerId = curPlayer->stats.partners.backID;
+            *defenderId = opponent->stats.partners.backID;
             return;
         case 3:
-            *arg1 = curPlayer->stats.partners.frontID;
-            *arg2 = opponent->stats.partners.frontID;
+            *attackerId = curPlayer->stats.partners.frontID;
+            *defenderId = opponent->stats.partners.frontID;
             return;
     }
 }
 
-// what does this do? (arg4 is unused)
-void MBDPartnerDamageAdjust(u32 partnerID, s32 arg1, s32 *damageAmount, s32 *arg3, s32 arg4) {
-    *arg3 = 0;
+// Turn a partner's power into the damage of its attack. Some partners change the number.
+// 0xC8, 0xC9 and 0xCA take 1, 2 or 4 stars and HP; 0x12C (a 10% roll) is probably a miss.
+// The last argument is not used.
+void MBDPartnerDamageAdjust(u32 partnerID, s32 defenderId, s32 *damageAmount, s32 *backfire, s32 unused) {
+    *backfire = 0;
 
     switch (partnerID) {
         case PARTNER_KOOPA:
@@ -460,7 +462,7 @@ void MBDPartnerDamageAdjust(u32 partnerID, s32 arg1, s32 *damageAmount, s32 *arg
             *damageAmount = -*damageAmount;
             break;
         case PARTNER_THWOMP:
-            if (arg1 != -1) {
+            if (defenderId != -1) {
                 *damageAmount = 100;
             } else {
                 *damageAmount = 0;
@@ -487,7 +489,7 @@ void MBDPartnerDamageAdjust(u32 partnerID, s32 arg1, s32 *damageAmount, s32 *arg
     if (*damageAmount > 0) {
         if ((*damageAmount < 0xC8) || (*damageAmount >= 0xCA)) {
             if (*damageAmount != 0xCA) {
-                if (arg1 != -1) {
+                if (defenderId != -1) {
                     // related to miss chance potentially? gets a 10% chance of something...
                     if (MBDRand(10.0f) == 0) {
                         *damageAmount = 0x12C;
@@ -497,18 +499,18 @@ void MBDPartnerDamageAdjust(u32 partnerID, s32 arg1, s32 *damageAmount, s32 *arg
         }
     }
 
-    switch (arg1) {
+    switch (defenderId) {
         case 4:
             if (*damageAmount == 0xC8) {
-                *arg3 = 1;
+                *backfire = 1;
             } else if (*damageAmount == 0xC9) {
-                *arg3 = 2;
+                *backfire = 2;
             } else if (*damageAmount == 0xCA) {
-                *arg3 = 4;
+                *backfire = 4;
             } else {
                 if ((*damageAmount > 0) && (*damageAmount != 0x64)) {
                     if (*damageAmount != 0x12C) {
-                        *arg3 = *damageAmount;
+                        *backfire = *damageAmount;
                     }
                 }
             }
@@ -521,120 +523,120 @@ void MBDPartnerDamageAdjust(u32 partnerID, s32 arg1, s32 *damageAmount, s32 *arg
             break;
     }
 
-    if ((*arg3 > 0) && ((*arg3 < 0xC8) || (*arg3 >= 0xCA)) && (*arg3 != 0xCA) && (MBDRand(10.0f) == 0)) {
-        *arg3 = 0x12C;
+    if ((*backfire > 0) && ((*backfire < 0xC8) || (*backfire >= 0xCA)) && (*backfire != 0xCA) && (MBDRand(10.0f) == 0)) {
+        *backfire = 0x12C;
     }
 }
 
 // Show a message about a partner.
-void MBDPartnerMesShow(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 sp18[128];
-    u8 sp98[32];
-    s16 temp_v0;
-    u8 spB8[32];
-    s16 spD8[2];
+void MBDPartnerMesShow(s32 mesNo, s32 str0, s32 str1, s32 playerNo) {
+    u8 mess[128];
+    u8 name0[32];
+    s16 winId;
+    u8 name1[32];
+    s16 size[2];
 
-    if (arg1 != 0) {
-        HuWinStrConvert(sp98, arg1);
-        HuWinInsertMesSizeSet((u32)sp98, 0);
+    if (str0 != 0) {
+        HuWinStrConvert(name0, str0);
+        HuWinInsertMesSizeSet((u32)name0, 0);
     }
-    if (arg2 != 0) {
-        HuWinStrConvert(spB8, arg2);
-        HuWinInsertMesSizeSet((u32)spB8, 1);
-    }
-
-    HuWinStrConvert(sp18, arg0);
-    HuWinMesMaxSizeGet(1, spD8, (u32)sp18);
-    temp_v0 = HuWinPortraitCreate(-1, 0xA0 - spD8[0] / 2, 0x78 - spD8[1] / 2, spD8[0], spD8[1], 0);
-
-    if (arg1 != 0) {
-        HuWinInsertMesSet(temp_v0, (u32)sp98, 0);
-    }
-    if (arg2 != 0) {
-        HuWinInsertMesSet(temp_v0, (u32)spB8, 1);
+    if (str1 != 0) {
+        HuWinStrConvert(name1, str1);
+        HuWinInsertMesSizeSet((u32)name1, 1);
     }
 
-    HuWinMesSet(temp_v0, (u32)sp18, -1, -1);
-    HuWinPortraitOpen(temp_v0);
+    HuWinStrConvert(mess, mesNo);
+    HuWinMesMaxSizeGet(1, size, (u32)mess);
+    winId = HuWinPortraitCreate(-1, 0xA0 - size[0] / 2, 0x78 - size[1] / 2, size[0], size[1], 0);
 
-    if (arg3 == -1) {
-        MBDWinAnyInputWait(temp_v0);
+    if (str0 != 0) {
+        HuWinInsertMesSet(winId, (u32)name0, 0);
+    }
+    if (str1 != 0) {
+        HuWinInsertMesSet(winId, (u32)name1, 1);
+    }
+
+    HuWinMesSet(winId, (u32)mess, -1, -1);
+    HuWinPortraitOpen(winId);
+
+    if (playerNo == -1) {
+        MBDWinAnyInputWait(winId);
     } else {
-        MBDWinInputWait(temp_v0, arg3);
+        MBDWinInputWait(winId, playerNo);
     }
-    HuWinPortraitClose(temp_v0, 0);
-    HuWinKill(temp_v0);
+    HuWinPortraitClose(winId, 0);
+    HuWinKill(winId);
 }
 
 // Play out one partner attack.
-void MBDPartnerAttackExec(s32 arg0) {
-    s32 sp18;
-    s32 sp1C;
-    s32 sp20;
-    s32 sp24;
-    s32 sp2C;
-    s32 sp34;
-    Object *sp3C;
-    Object *sp44;
-    s32 sp4C;
-    s32 sp54;
-    void (*temp_v0_10)(void);
-    void (*temp_v0_9)(void);
+void MBDPartnerAttackExec(s32 lane) {
+    s32 attackerId;
+    s32 defenderId;
+    s32 damage;
+    s32 backfire;
+    s32 poweredUp;
+    s32 partnerNo;
+    Object *attackerObj;
+    Object *defenderObj;
+    s32 counterFlags;
+    s32 jingle;
+    void (*func4)(void);
+    void (*func3)(void);
     GW_PLAYER *opposingPlayer;
     GW_PLAYER *player;
-    Object *temp_v0_6;
-    Object *temp_v0_8;
-    Process *temp_s6;
+    Object *effect;
+    Object *effect2;
+    Process *proc;
     s32 curPlayerIndex;
     s32 opposingPlayerIndex;
-    s32 var_s0;
-    s32 var_s1;
-    s32 var_s5;
+    s32 volume;
+    s32 hitFlags;
+    s32 enemyNo;
     s32 i;
 
-    sp2C = 0;
+    poweredUp = 0;
     curPlayerIndex = MBDGetCurrentPlayerIndex();
     opposingPlayerIndex = curPlayerIndex ^ 1;
     player = MBDGetPlayerStruct(curPlayerIndex);
     opposingPlayer = MBDGetPlayerStruct(opposingPlayerIndex);
-    temp_s6 = HuPrcCurrentGet();
+    proc = HuPrcCurrentGet();
     MBDBackTileReqOne();
     MBDPartnerAttackMotionReset();
-    MBDPartnerPairGet(arg0, &sp18, &sp1C);
+    MBDPartnerPairGet(lane, &attackerId, &defenderId);
 
-    if (sp18 == 0xA) {
-        switch (arg0) {
+    if (attackerId == 0xA) {
+        switch (lane) {
             case 0:
-                arg0 = 3;
+                lane = 3;
                 break;
             case 3:
-                arg0 = 0;
+                lane = 0;
                 break;
             case 2:
-                arg0 = 1;
+                lane = 1;
                 break;
             case 1:
-                arg0 = 2;
+                lane = 2;
                 break;
         }
     }
 
-    mbdPauseWork = arg0;
-    MBDPartnerPairGet(arg0, &sp18, &sp1C);
+    mbdPauseWork = lane;
+    MBDPartnerPairGet(lane, &attackerId, &defenderId);
 
-    if (sp18 == (-1)) {
-        HuPrcChildLink(temp_s6, MBDCameraZoomMotStart(1.0f));
+    if (attackerId == (-1)) {
+        HuPrcChildLink(proc, MBDCameraZoomMotStart(1.0f));
         HuPrcChildWait();
         MBDDlgWinExecCenter(0x1E00);
-        HuPrcChildLink(temp_s6, MBDCameraZoomMotStart(1.7f));
+        HuPrcChildLink(proc, MBDCameraZoomMotStart(1.7f));
         HuPrcChildWait();
     } else {
-        sp20 = 0;
-        var_s5 = 0;
-        sp34 = 0;
-        sp4C = 0;
-        var_s1 = 0;
-        switch (arg0) {
+        damage = 0;
+        enemyNo = 0;
+        partnerNo = 0;
+        counterFlags = 0;
+        hitFlags = 0;
+        switch (lane) {
             case 0:
                 mbdPartnerDamagePtr = &player->stats.partners.frontHp;
                 mbdPartnerEnemyFrontHpPtr = &opposingPlayer->stats.partners.backHp;
@@ -642,10 +644,10 @@ void MBDPartnerAttackExec(s32 arg0) {
                 mbdPartnerBackIdPtr = &player->stats.partners.frontID;
                 mbdPartnerEnemyFrontIdPtr = &opposingPlayer->stats.partners.backID;
                 mbdPartnerEnemyBackIdPtr = &opposingPlayer->stats.partners.frontID;
-                sp2C = player->stats.partners.frontPoweredUp;
-                sp20 = player->stats.partners.frontPower;
-                sp34 = 0;
-                var_s5 = 1;
+                poweredUp = player->stats.partners.frontPoweredUp;
+                damage = player->stats.partners.frontPower;
+                partnerNo = 0;
+                enemyNo = 1;
                 break;
             case 2:
                 mbdPartnerDamagePtr = &player->stats.partners.backHp;
@@ -654,10 +656,10 @@ void MBDPartnerAttackExec(s32 arg0) {
                 mbdPartnerBackIdPtr = &player->stats.partners.backID;
                 mbdPartnerEnemyFrontIdPtr = &opposingPlayer->stats.partners.backID;
                 mbdPartnerEnemyBackIdPtr = &opposingPlayer->stats.partners.frontID;
-                sp2C = player->stats.partners.backPoweredUp;
-                sp20 = player->stats.partners.backPower;
-                sp34 = 1;
-                var_s5 = 1;
+                poweredUp = player->stats.partners.backPoweredUp;
+                damage = player->stats.partners.backPower;
+                partnerNo = 1;
+                enemyNo = 1;
                 break;
             case 1:
                 mbdPartnerDamagePtr = &player->stats.partners.backHp;
@@ -666,10 +668,10 @@ void MBDPartnerAttackExec(s32 arg0) {
                 mbdPartnerBackIdPtr = &player->stats.partners.backID;
                 mbdPartnerEnemyFrontIdPtr = &opposingPlayer->stats.partners.frontID;
                 mbdPartnerEnemyBackIdPtr = &opposingPlayer->stats.partners.backID;
-                sp2C = player->stats.partners.backPoweredUp;
-                sp20 = player->stats.partners.backPower;
-                sp34 = 1;
-                var_s5 = 0;
+                poweredUp = player->stats.partners.backPoweredUp;
+                damage = player->stats.partners.backPower;
+                partnerNo = 1;
+                enemyNo = 0;
                 break;
             case 3:
                 mbdPartnerDamagePtr = &player->stats.partners.frontHp;
@@ -678,60 +680,60 @@ void MBDPartnerAttackExec(s32 arg0) {
                 mbdPartnerBackIdPtr = &player->stats.partners.frontID;
                 mbdPartnerEnemyFrontIdPtr = &opposingPlayer->stats.partners.frontID;
                 mbdPartnerEnemyBackIdPtr = &opposingPlayer->stats.partners.backID;
-                sp2C = player->stats.partners.frontPoweredUp;
-                sp20 = player->stats.partners.frontPower;
-                sp34 = 0;
-                var_s5 = 0;
+                poweredUp = player->stats.partners.frontPoweredUp;
+                damage = player->stats.partners.frontPower;
+                partnerNo = 0;
+                enemyNo = 0;
                 break;
         }
 
-        sp3C = MBDGetPlayerPartnerRef(curPlayerIndex, sp34);
-        sp44 = MBDGetPlayerPartnerRef(opposingPlayerIndex, var_s5);
+        attackerObj = MBDGetPlayerPartnerRef(curPlayerIndex, partnerNo);
+        defenderObj = MBDGetPlayerPartnerRef(opposingPlayerIndex, enemyNo);
         mbItemBtnF = 0;
-        var_s0 = 0x7F;
-        HuPrcChildLink(temp_s6, MBDCameraZoomMotStart(1.0f));
+        volume = 0x7F;
+        HuPrcChildLink(proc, MBDCameraZoomMotStart(1.0f));
 
-        while (HuPrcChildGet(temp_s6) != 0) {
-            HuSndMusVolSet(D_800CDBC8_main, var_s0);
-            var_s0 = ((var_s0 - 5) > 0) ? (var_s0 - 5) : (0);
+        while (HuPrcChildGet(proc) != 0) {
+            HuSndMusVolSet(D_800CDBC8_main, volume);
+            volume = ((volume - 5) > 0) ? (volume - 5) : (0);
             HuPrcVSleep();
         }
 
         HuSndMusPause(D_800CDBC8_main);
         HuSndMusVolSet(D_800CDBC8_main, 0x7F);
-        sp54 = HuAudSubSeqPlay(0x17);
+        jingle = HuAudSubSeqPlay(0x17);
         MBDPlayerVibrate(0, 2);
         MBDPlayerVibrate(1, 2);
-        HuPrcChildLink(temp_s6, MBDTurnStartLogoCreate());
+        HuPrcChildLink(proc, MBDTurnStartLogoCreate());
         HuPrcChildWait();
-        HuPrcChildLink(temp_s6, MBDCameraZoomMotStart(3.0f));
+        HuPrcChildLink(proc, MBDCameraZoomMotStart(3.0f));
         HuPrcChildWait();
         MBDStatusFlipOut(-1);
         HuVecCopy3F(&mbdSavedPlayerPos, &player->player_obj->coords);
         MBDCameraFocusModeSet(4);
         MBDCameraFocusVecSet(&mbdSavedPlayerPos);
-        HuPrcChildLink(temp_s6, MBDPosMoveCreate(&mbdSavedPlayerPos, &sp3C->coords, &mbdSavedPlayerPos, 4.0f));
+        HuPrcChildLink(proc, MBDPosMoveCreate(&mbdSavedPlayerPos, &attackerObj->coords, &mbdSavedPlayerPos, 4.0f));
         HuPrcChildWait();
-        MBDCameraFocusVecSet(&sp3C->coords);
-        MBDPartnerDamageAdjust(sp18, sp1C, &sp20, &sp24, sp2C);
+        MBDCameraFocusVecSet(&attackerObj->coords);
+        MBDPartnerDamageAdjust(attackerId, defenderId, &damage, &backfire, poweredUp);
         mbdPartnerCoinGain = 0;
         mbdPartnerCoinLoss = 0;
 
     loop_38:
         if (opposingPlayer->star != 0) {
-            if (sp20 == 0x12C) {
-                sp20 = 0;
-                var_s1 |= 8;
-            } else if (sp20 == 0xC8) {
+            if (damage == 0x12C) {
+                damage = 0;
+                hitFlags |= 8;
+            } else if (damage == 0xC8) {
                 opposingPlayer->star--;
                 if (opposingPlayer->star < 0) {
                     opposingPlayer->star = 0;
                 }
                 *mbdPartnerEnemyFrontHpPtr -= 1;
                 *mbdPartnerEnemyBackHpPtr -= 1;
-                sp20 = 0;
-                var_s1 |= 4;
-            } else if (sp20 == 0xC9) {
+                damage = 0;
+                hitFlags |= 4;
+            } else if (damage == 0xC9) {
 
                 opposingPlayer->star -= 2;
                 if (opposingPlayer->star < 0) {
@@ -748,9 +750,9 @@ void MBDPartnerAttackExec(s32 arg0) {
                     *mbdPartnerEnemyBackHpPtr = 0;
                 }
 
-                sp20 = 0;
-                var_s1 |= 0x10;
-            } else if (sp20 == 0xCA) {
+                damage = 0;
+                hitFlags |= 0x10;
+            } else if (damage == 0xCA) {
                 opposingPlayer->star -= 4;
                 if (opposingPlayer->star < 0) {
                     opposingPlayer->star = 0;
@@ -765,32 +767,32 @@ void MBDPartnerAttackExec(s32 arg0) {
                 if ((*mbdPartnerEnemyBackHpPtr) < 0) {
                     *mbdPartnerEnemyBackHpPtr = 0;
                 }
-                sp20 = 0;
-                var_s1 |= 0x20;
-            } else if (sp20 < 0) {
-                opposingPlayer->star += sp20;
+                damage = 0;
+                hitFlags |= 0x20;
+            } else if (damage < 0) {
+                opposingPlayer->star += damage;
                 if (opposingPlayer->star < 0) {
                     opposingPlayer->star = 0;
                 }
 
-                mbdPartnerCoinLoss = -sp20;
-                sp20 = 0;
-                var_s1 |= 2;
-            } else if (sp20 > 0) {
-                *mbdPartnerEnemyFrontHpPtr -= sp20;
+                mbdPartnerCoinLoss = -damage;
+                damage = 0;
+                hitFlags |= 2;
+            } else if (damage > 0) {
+                *mbdPartnerEnemyFrontHpPtr -= damage;
                 if ((*mbdPartnerEnemyFrontHpPtr) < 0) {
-                    mbdPartnerCoinGain = (*mbdPartnerEnemyFrontHpPtr) + sp20;
-                    if (sp20 != 0x64) {
-                        sp20 = *mbdPartnerEnemyFrontHpPtr;
+                    mbdPartnerCoinGain = (*mbdPartnerEnemyFrontHpPtr) + damage;
+                    if (damage != 0x64) {
+                        damage = *mbdPartnerEnemyFrontHpPtr;
                     } else {
-                        sp20 = 0;
+                        damage = 0;
                     }
                     *mbdPartnerEnemyFrontHpPtr = 0;
                 } else {
-                    mbdPartnerCoinGain = sp20;
-                    sp20 = 0;
+                    mbdPartnerCoinGain = damage;
+                    damage = 0;
                 }
-                var_s1 |= 1;
+                hitFlags |= 1;
                 goto loop_38;
             }
 
@@ -801,16 +803,16 @@ void MBDPartnerAttackExec(s32 arg0) {
             }
 
             if ((*mbdPartnerEnemyFrontHpPtr) <= 0) {
-                if (sp24 == 0) {
+                if (backfire == 0) {
                     mbdPartnerResultF |= 8;
-                    mbdPartnerResultF |= 2 << var_s5;
+                    mbdPartnerResultF |= 2 << enemyNo;
                 } else {
                     mbdPartnerResultF |= 0x10;
                 }
             }
 
             if ((*mbdPartnerEnemyBackHpPtr) <= 0) {
-                mbdPartnerResultF |= 2 << (var_s5 ^ 1);
+                mbdPartnerResultF |= 2 << (enemyNo ^ 1);
             }
 
             for (i = 255; i > 64; i -= 16) {
@@ -819,13 +821,13 @@ void MBDPartnerAttackExec(s32 arg0) {
             }
 
             MBDBackTPLvlSet(0x40);
-            HuPrcChildLink(temp_s6, MBDDicePanelCreate(curPlayerIndex, *mbdPartnerBackIdPtr, &player->player_obj->coords, &opposingPlayer->player_obj->coords, 1));
-            temp_v0_6 = MBDModelCreate(0x36, 0);
-            HuVecCopy3F(&temp_v0_6->coords, &sp3C->coords);
-            Hu3DMotionAttrChange(temp_v0_6->omObj1->model[0], 2, 0);
+            HuPrcChildLink(proc, MBDDicePanelCreate(curPlayerIndex, *mbdPartnerBackIdPtr, &player->player_obj->coords, &opposingPlayer->player_obj->coords, 1));
+            effect = MBDModelCreate(0x36, 0);
+            HuVecCopy3F(&effect->coords, &attackerObj->coords);
+            Hu3DMotionAttrChange(effect->omObj1->model[0], 2, 0);
             HuAudFXPlay(0x1CC);
-            MBDModelMotionWait(temp_v0_6);
-            MBDModelKill(temp_v0_6);
+            MBDModelMotionWait(effect);
+            MBDModelKill(effect);
             HuPrcChildWait();
 
             if (curPlayerIndex == 0) {
@@ -841,7 +843,7 @@ void MBDPartnerAttackExec(s32 arg0) {
             if (PartnersBaseStats[*mbdPartnerBackIdPtr].func1 != 0) {
                 mbdPartnerResultId2 = (mbdPartnerEnemyFrontIdPtr == 0) ? (-1) : (*mbdPartnerEnemyFrontIdPtr);
                 mbdPartnerResultId1 = (mbdPartnerEnemyBackIdPtr == 0) ? (-1) : (*mbdPartnerEnemyBackIdPtr);
-                PartnersBaseStats[*mbdPartnerBackIdPtr].func1(curPlayerIndex, opposingPlayerIndex, sp3C, sp44, var_s1, sp2C);
+                PartnersBaseStats[*mbdPartnerBackIdPtr].func1(curPlayerIndex, opposingPlayerIndex, attackerObj, defenderObj, hitFlags, poweredUp);
             }
 
             MBDCoinScatterClose();
@@ -850,28 +852,28 @@ void MBDPartnerAttackExec(s32 arg0) {
 
         loop_99:
             if (player->star != 0) {
-                if (sp24 == 0x12C) {
-                    sp24 = 0;
-                    sp4C |= 8;
-                } else if (sp24 < 0) {
-                    player->star += (u8)sp24;
+                if (backfire == 0x12C) {
+                    backfire = 0;
+                    counterFlags |= 8;
+                } else if (backfire < 0) {
+                    player->star += (u8)backfire;
                     if (player->star < 0) {
                         player->star = 0;
                     }
-                    mbdPartnerCoinLoss = -sp24;
-                    sp24 = 0;
-                    sp4C |= 2;
-                } else if (sp24 > 0) {
-                    *mbdPartnerDamagePtr -= sp24;
+                    mbdPartnerCoinLoss = -backfire;
+                    backfire = 0;
+                    counterFlags |= 2;
+                } else if (backfire > 0) {
+                    *mbdPartnerDamagePtr -= backfire;
                     if ((*mbdPartnerDamagePtr) < 0) {
-                        mbdPartnerCoinGain = (*mbdPartnerDamagePtr) + sp24;
-                        sp24 = *mbdPartnerDamagePtr;
+                        mbdPartnerCoinGain = (*mbdPartnerDamagePtr) + backfire;
+                        backfire = *mbdPartnerDamagePtr;
                         *mbdPartnerDamagePtr = 0;
                     } else {
-                        mbdPartnerCoinGain = sp24;
-                        sp24 = 0;
+                        mbdPartnerCoinGain = backfire;
+                        backfire = 0;
                     }
-                    sp4C |= 1;
+                    counterFlags |= 1;
                     goto loop_99;
                 }
 
@@ -882,62 +884,62 @@ void MBDPartnerAttackExec(s32 arg0) {
 
                 if ((*mbdPartnerDamagePtr) <= 0) {
                     mbdPartnerAttackedF |= 8;
-                    mbdPartnerAttackedF |= 2 << sp34;
+                    mbdPartnerAttackedF |= 2 << partnerNo;
                 }
 
-                if (sp4C != 0) {
+                if (counterFlags != 0) {
                     HuVecCopy3F(&mbdSavedPlayerPos, MBDFocusPlayerGet());
                     MBDCameraFocusVecSet(&mbdSavedPlayerPos);
                     MBDCameraFocusModeSet(4);
-                    HuPrcChildLink(temp_s6, MBDPosMoveCreate(&mbdSavedPlayerPos, &sp44->coords, &mbdSavedPlayerPos, 4.0f));
+                    HuPrcChildLink(proc, MBDPosMoveCreate(&mbdSavedPlayerPos, &defenderObj->coords, &mbdSavedPlayerPos, 4.0f));
                     HuPrcChildWait();
-                    MBDCameraFocusVecSet(&sp44->coords);
-                    HuPrcChildLink(temp_s6, MBDDicePanelCreate(opposingPlayerIndex, *mbdPartnerEnemyFrontIdPtr, &opposingPlayer->player_obj->coords, &player->player_obj->coords, 0));
-                    temp_v0_8 = MBDModelCreate(0x36, 0);
-                    HuVecCopy3F(&temp_v0_8->coords, &sp44->coords);
-                    Hu3DMotionAttrChange(temp_v0_8->omObj1->model[0], 2, 0);
+                    MBDCameraFocusVecSet(&defenderObj->coords);
+                    HuPrcChildLink(proc, MBDDicePanelCreate(opposingPlayerIndex, *mbdPartnerEnemyFrontIdPtr, &opposingPlayer->player_obj->coords, &player->player_obj->coords, 0));
+                    effect2 = MBDModelCreate(0x36, 0);
+                    HuVecCopy3F(&effect2->coords, &defenderObj->coords);
+                    Hu3DMotionAttrChange(effect2->omObj1->model[0], 2, 0);
                     HuAudFXPlay(0x1CC);
-                    MBDModelMotionWait(temp_v0_8);
-                    MBDModelKill(temp_v0_8);
+                    MBDModelMotionWait(effect2);
+                    MBDModelKill(effect2);
                     HuPrcChildWait();
-                    switch (arg0) {
+                    switch (lane) {
                         case 0:
-                            arg0 = 1;
+                            lane = 1;
                             break;
                         case 3:
-                            arg0 = 3;
+                            lane = 3;
                             break;
                         case 2:
-                            arg0 = 2;
+                            lane = 2;
                             break;
                         case 1:
-                            arg0 = 0;
+                            lane = 0;
                             break;
                     }
 
-                    mbdPauseWork = arg0;
+                    mbdPauseWork = lane;
                     MBDCoinScatterInit();
 
                     if (((*mbdPartnerEnemyFrontIdPtr) != (-1)) && (PartnersBaseStats[*mbdPartnerEnemyFrontIdPtr].func2 != 0)) {
                         s8 temp = *mbdPartnerBackIdPtr;
                         mbdPartnerResultId2 = !(temp) == 0 ? temp : -1;
                         mbdPartnerResultId1 = -1;
-                        PartnersBaseStats[*mbdPartnerEnemyFrontIdPtr].func2(opposingPlayerIndex, curPlayerIndex, sp44, sp3C, sp4C, sp2C + 0x10);
+                        PartnersBaseStats[*mbdPartnerEnemyFrontIdPtr].func2(opposingPlayerIndex, curPlayerIndex, defenderObj, attackerObj, counterFlags, poweredUp + 0x10);
                     }
                     MBDCoinScatterClose();
                 }
 
                 if ((*mbdPartnerBackIdPtr) != (-1)) {
-                    temp_v0_9 = PartnersBaseStats[*mbdPartnerBackIdPtr].func3;
-                    if (temp_v0_9 != 0) {
-                        temp_v0_9();
+                    func3 = PartnersBaseStats[*mbdPartnerBackIdPtr].func3;
+                    if (func3 != 0) {
+                        func3();
                     }
                 }
 
                 if ((*mbdPartnerEnemyFrontIdPtr) != (-1)) {
-                    temp_v0_10 = PartnersBaseStats[*mbdPartnerEnemyFrontIdPtr].func4;
-                    if (temp_v0_10 != 0) {
-                        temp_v0_10();
+                    func4 = PartnersBaseStats[*mbdPartnerEnemyFrontIdPtr].func4;
+                    if (func4 != 0) {
+                        func4();
                     }
                 }
 
@@ -975,15 +977,15 @@ void MBDPartnerAttackExec(s32 arg0) {
                 HuVecCopy3F(&mbdSavedPlayerPos, MBDFocusPlayerGet());
                 MBDCameraFocusVecSet(&mbdSavedPlayerPos);
                 MBDCameraFocusModeSet(4);
-                HuPrcChildLink(temp_s6, MBDPosMoveCreate(&mbdSavedPlayerPos, &player->player_obj->coords, &mbdSavedPlayerPos, 4.0f));
+                HuPrcChildLink(proc, MBDPosMoveCreate(&mbdSavedPlayerPos, &player->player_obj->coords, &mbdSavedPlayerPos, 4.0f));
                 HuPrcChildWait();
                 MBDCameraFocusModeSet(1);
                 mbItemBtnF = 1;
             }
         }
 
-        if (sp54 != (-1)) {
-            HuSndMusFadeOut(sp54, 0x1E);
+        if (jingle != (-1)) {
+            HuSndMusFadeOut(jingle, 0x1E);
             HuSndMusResume(D_800CDBC8_main, 0x5A);
         }
     }
@@ -1004,15 +1006,15 @@ void sMBDCoinScatterProc(void) {
     s32 flag = data->flag;
     s32 se = data->se;
     f32 angles[12] = { 45.0f, -45.0f, 135.0f, 225.0f, 90.0f, 270.0f, 180.0f, 0.0f, 60.0f, -30.0f, 150.0f, 240.0f };
-    f32 r = 10.0f;
+    f32 radius = 10.0f;
     Vec2f pos;
     void *win;
     Process *proc;
     s32 i;
     f32 angle;
     f32 x;
-    UnkBoard4 *spr;
-    s32 small;
+    UnkBoard4 *set;
+    s32 oneDigit;
     s32 tens;
     void *file;
     s32 n;
@@ -1074,8 +1076,8 @@ void sMBDCoinScatterProc(void) {
         for (i = 0; i < count; i++) {
             MBDObjJumpStart(objs[i], 5.0f, -1.0f);
             angle = MBDVecAngleGet(&objs[i]->rot);
-            x = objs[i]->coords.x + sindf(angle + angles[i]) * r;
-            HuVecCopyXYZ(&targets[i], x, objs[i]->coords.y, objs[i]->coords.z + cosdf(angle + angles[i]) * r);
+            x = objs[i]->coords.x + sindf(angle + angles[i]) * radius;
+            HuVecCopyXYZ(&targets[i], x, objs[i]->coords.y, objs[i]->coords.z + cosdf(angle + angles[i]) * radius);
             HuPrcChildLink(proc, MBDPlayerPosMoveCreate(&objs[i]->coords, &targets[i], &objs[i]->coords, 30));
         }
         MBDObjJumpWait(objs[0]);
@@ -1108,54 +1110,54 @@ void sMBDCoinScatterProc(void) {
         i = 0;
         HuAudFXPlay(seTbl2[n]);
         MBDCamera3Dto2D(&obj->coords, &pos);
-        spr = MBDSprSetCreate(4, 2);
-        small = count < 10;
+        set = MBDSprSetCreate(4, 2);
+        oneDigit = count < 10;
         for (; i < 4; i++) {
             if (i == 0) {
                 file = DataRead(0x130132);
             } else {
                 file = DataRead(0x1300CF);
             }
-            spr->unk_0C[i] = HuSprResRead(file);
+            set->sprites[i] = HuSprResRead(file);
             DataClose(file);
             switch (i) {
                 case 0:
-                    HuSprResSet(spr->unk_0A, i, spr->unk_0C[i], 0);
+                    HuSprResSet(set->group, i, set->sprites[i], 0);
                     break;
                 case 1:
-                    HuSprResSet(spr->unk_0A, i, spr->unk_0C[i], 12);
+                    HuSprResSet(set->group, i, set->sprites[i], 12);
                     break;
                 case 2:
-                    if (!small) {
-                        HuSprResSet(spr->unk_0A, i, spr->unk_0C[i], count / 10);
+                    if (!oneDigit) {
+                        HuSprResSet(set->group, i, set->sprites[i], count / 10);
                     } else {
-                        HuSprResSet(spr->unk_0A, i, spr->unk_0C[i], count);
+                        HuSprResSet(set->group, i, set->sprites[i], count);
                     }
                     break;
                 case 3:
-                    if (!small) {
-                        HuSprResSet(spr->unk_0A, i, spr->unk_0C[i], count % 10);
+                    if (!oneDigit) {
+                        HuSprResSet(set->group, i, set->sprites[i], count % 10);
                     } else {
-                        HuSprResSet(spr->unk_0A, i, spr->unk_0C[i], 0);
-                        HuSprAttrSet(spr->unk_0A, i, 0x8000);
+                        HuSprResSet(set->group, i, set->sprites[i], 0);
+                        HuSprAttrSet(set->group, i, 0x8000);
                     }
                     break;
             }
-            HuSprPriSet(spr->unk_0A, i, 0x2010 - i);
-            HuSprAttrSet(spr->unk_0A, i, 0);
+            HuSprPriSet(set->group, i, 0x2010 - i);
+            HuSprAttrSet(set->group, i, 0);
             if (i == 0) {
-                HuSprPosSet(spr->unk_0A, 0, pos.x, pos.y);
-            } else if (!small) {
-                HuSprPosSet(spr->unk_0A, i, (i - 1) * 10 - 10, 0);
+                HuSprPosSet(set->group, 0, pos.x, pos.y);
+            } else if (!oneDigit) {
+                HuSprPosSet(set->group, i, (i - 1) * 10 - 10, 0);
             } else {
-                HuSprPosSet(spr->unk_0A, i, (i - 1) * 10 - 5, 0);
+                HuSprPosSet(set->group, i, (i - 1) * 10 - 5, 0);
             }
         }
         for (i = 0; i < 30; i++) {
-            HuSprPosSet(spr->unk_0A, 0, pos.x, pos.y - i);
+            HuSprPosSet(set->group, 0, pos.x, pos.y - i);
             HuPrcVSleep();
         }
-        MBDSprSetKill(spr);
+        MBDSprSetKill(set);
     }
     if (flag != 0 && !(flag & 1)) {
         MBDPartnerAttackMotionSet(obj, 2, 0);
@@ -1182,39 +1184,39 @@ void sMBDCoinScatterProc(void) {
 
 // Set up the flying coins.
 void MBDCoinScatterInit(void) {
-    Object *temp_v0;
+    Object *coin;
 
     mbdCoinScatterNum = 0;
     mbdCoinScatterTurn = 0;
-    temp_v0 = MBDModelCreate(0x3C, 0);
-    mbdCoinScatterModel = temp_v0;
-    MBDModelTempAllocFree(temp_v0);
+    coin = MBDModelCreate(0x3C, 0);
+    mbdCoinScatterModel = coin;
+    MBDModelTempAllocFree(coin);
     MBDModelDispOff(mbdCoinScatterModel);
 }
 
 // Add one flying coin.
-Process *MBDCoinScatterCreate(s32 arg0, s32 arg1, s16 *arg2, f32 *arg3, f32 *arg4) {
-    Process *temp_v0;
-    u8 *temp_a0;
-    UnkBoard5 *temp_v0_2;
+Process *MBDCoinScatterCreate(s32 obj, s32 count, s16 *motion, f32 *flag, f32 *se) {
+    Process *proc;
+    u8 *order;
+    UnkBoard5 *data;
 
-    temp_v0 = omAddPrcObj(sMBDCoinScatterProc, 0, 0, 0x40);
-    temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkBoard5));
-    temp_v0->user_data = temp_v0_2;
-    temp_a0 = mbdCoinScatterNum;
+    proc = omAddPrcObj(sMBDCoinScatterProc, 0, 0, 0x40);
+    data = HuMemMemoryAlloc(proc->heap, sizeof(UnkBoard5));
+    proc->user_data = data;
+    order = mbdCoinScatterNum;
     mbdCoinScatterNum++;
-    temp_v0_2->unk_00 = temp_a0;
-    temp_v0_2->unk_04 = arg0;
-    temp_v0_2->unk_08 = arg1;
-    temp_v0_2->unk_0C = arg2;
-    temp_v0_2->unk_10 = arg3;
-    temp_v0_2->unk_14 = arg4;
-    return temp_v0;
+    data->unk_00 = order;
+    data->unk_04 = obj;
+    data->unk_08 = count;
+    data->unk_0C = motion;
+    data->unk_10 = flag;
+    data->unk_14 = se;
+    return proc;
 }
 
 // Aim the camera for the flying coins.
-void MBDCoinScatterCameraSet(Vec *arg0) {
-    HuVecCopy3F(&mbdCoinScatterCameraPos, arg0);
+void MBDCoinScatterCameraSet(Vec *pos) {
+    HuVecCopy3F(&mbdCoinScatterCameraPos, pos);
     MBDCameraFocusVecSet(&mbdCoinScatterCameraPos);
 }
 
@@ -1227,37 +1229,37 @@ void MBDCoinScatterClose(void) {
 }
 
 // Set the attack functions of every partner.
-void MBDPartnerFuncSet(PartnerFunc *arg0, PartnerFunc *arg1) {
+void MBDPartnerFuncSet(PartnerFunc *attackFuncs, PartnerFunc *counterFuncs) {
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        PartnersBaseStats[i].func1 = arg0[i];
+        PartnersBaseStats[i].func1 = attackFuncs[i];
     }
 
     for (i = 0; i < 12; i++) {
-        PartnersBaseStats[i].func2 = arg1[i];
+        PartnersBaseStats[i].func2 = counterFuncs[i];
     }
 }
 
 // Load a partner's motions.
-void MBDPartnerMotionLoad(s32 arg0) {
-    s32 *var_s1;
+void MBDPartnerMotionLoad(s32 partnerID) {
+    s32 *files;
     s32 i;
 
-    var_s1 = mbdPartnerMotionTbl[arg0];
-    if (var_s1 == NULL) {
+    files = mbdPartnerMotionTbl[partnerID];
+    if (files == NULL) {
         mbdPartnerMotionNum = 0;
         return;
     }
 
-    mbdPartnerMotionNum = *var_s1++;
+    mbdPartnerMotionNum = *files++;
 
     for (i = 0; i < mbdPartnerMotionNum; i++) {
-        mbdPartnerMotions[i] = Hu3DMotionCreate(DataRead(*var_s1++), 8);
+        mbdPartnerMotions[i] = Hu3DMotionCreate(DataRead(*files++), 8);
     }
 }
 
-// Show or hide the item icons.
+// Free the loaded partner motions.
 void MBDStatusItemDispSetAll(void) {
     s32 i;
 
@@ -1267,16 +1269,16 @@ void MBDStatusItemDispSetAll(void) {
 }
 
 // Play a loaded partner motion.
-void MBDPartnerMotionPlay(Object *arg0, s16 arg1, s16 arg2) {
-    if (arg1 <= mbdPartnerMotionNum) {
-        Hu3DMotionSet(arg0->omObj1->model[0], mbdPartnerMotions[arg1]);
-        Hu3DMotionAttrChange(arg0->omObj1->model[0], -1, arg2);
+void MBDPartnerMotionPlay(Object *obj, s16 motionNo, s16 attr) {
+    if (motionNo <= mbdPartnerMotionNum) {
+        Hu3DMotionSet(obj->omObj1->model[0], mbdPartnerMotions[motionNo]);
+        Hu3DMotionAttrChange(obj->omObj1->model[0], -1, attr);
     }
 }
 
 // Blend to a loaded partner motion.
-void MBDPartnerMotionPlayShift(Object *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    Hu3DMotionShiftSet(arg0->omObj1->model[0], mbdPartnerMotions[arg1], arg2, arg3, arg4);
+void MBDPartnerMotionPlayShift(Object *obj, s16 motionNo, s16 start, s16 blendTime, s16 attr) {
+    Hu3DMotionShiftSet(obj->omObj1->model[0], mbdPartnerMotions[motionNo], start, blendTime, attr);
 }
 
 // Clear the attack motion counts.
@@ -1286,20 +1288,20 @@ void MBDPartnerAttackMotionReset(void) {
 }
 
 // Load a partner's attack motions.
-void MBDPartnerAttackMotionLoad(s32 arg0) {
-    s32 *var_s1;
+void MBDPartnerAttackMotionLoad(s32 partnerID) {
+    s32 *files;
     s32 i;
 
-    var_s1 = mbdPartnerAttackMotionTbl[arg0];
-    if (var_s1 == NULL) {
+    files = mbdPartnerAttackMotionTbl[partnerID];
+    if (files == NULL) {
         mbdPartnerAttackMotionNum = 0;
         return;
     }
 
-    mbdPartnerAttackMotionNum = *var_s1++;
+    mbdPartnerAttackMotionNum = *files++;
 
     for (i = 0; i < mbdPartnerAttackMotionNum; i++) {
-        mbdPartnerAttackMotions[i] = Hu3DMotionCreate(DataRead(*var_s1++), 8);
+        mbdPartnerAttackMotions[i] = Hu3DMotionCreate(DataRead(*files++), 8);
     }
 }
 
@@ -1317,26 +1319,26 @@ void MBDPartnerAttackMotionKill(void) {
 }
 
 // Play an attack motion.
-void MBDPartnerAttackMotionPlay(Object *arg0, s16 arg1, u16 arg2) {
-    if (arg1 < mbdPartnerAttackMotionNum) {
-        Hu3DMotionSet(arg0->omObj1->model[0], mbdPartnerAttackMotions[arg1]);
-        Hu3DMotionAttrChange(arg0->omObj1->model[0], -1, arg2);
+void MBDPartnerAttackMotionPlay(Object *obj, s16 motionNo, u16 attr) {
+    if (motionNo < mbdPartnerAttackMotionNum) {
+        Hu3DMotionSet(obj->omObj1->model[0], mbdPartnerAttackMotions[motionNo]);
+        Hu3DMotionAttrChange(obj->omObj1->model[0], -1, attr);
     }
 }
 
 // Set a motion, loading the attack set if needed.
-void MBDPartnerAttackMotionSet(Object *arg0, s32 arg1, s32 arg2) {
-    if (arg0->unk8 == 0x2C) {
+void MBDPartnerAttackMotionSet(Object *obj, s32 motionNo, s32 attr) {
+    if (obj->unk8 == 0x2C) {
         if (mbdPartnerAttackMotionNum == 0) {
             MBDPartnerAttackMotionLoad(7);
         }
-        MBDPartnerAttackMotionPlay(arg0, arg1 - 1, arg2);
+        MBDPartnerAttackMotionPlay(obj, motionNo - 1, attr);
         return;
     }
-    MBDMotionSet(arg0, arg1, arg2);
+    MBDMotionSet(obj, motionNo, attr);
 }
 
-// hide item icons
+// Set the attacking partner's HP to 0.
 void MBDPartnerDamageTargetClear(void) {
     *mbdPartnerDamagePtr = 0;
 }
@@ -1345,147 +1347,148 @@ void MBDPartnerDamageTargetClear(void) {
 void MBDStub4(void) {
 }
 
-// Ask a player to choose between two partners.
+// Page through the descriptions of the 12 partners until B is pressed.
 void sMBDPartnerChoiceProc(void) {
-    s16 sp18[2];
-    u16 sp36;
-    s32 sp3C;
-    UnkBoard4 *temp_s4;
-    u16 *temp_s1;
-    s32 temp_fp;
-    s32 temp_s7;
-    s32 var_s3;
+    s16 size[2];
+    u16 winId;
+    s32 helpWin1;
+    UnkBoard4 *set;
+    u16 *unused;
+    s32 helpWin2;
+    s32 helpWin3;
+    s32 page;
     u8 playerPad;
-    void *temp_v0_2;
+    void *data;
     s32 playerIndex = (s32)HuPrcCurrentGet()->user_data;
-    const s32 sp20[3] = { 0x001300D3, 0x001300D2, 0x001300D4 };
+    const s32 files[3] = { 0x001300D3, 0x001300D2, 0x001300D4 };
     s32 i;
 
     playerPad = GwPlayer[playerIndex].pad;
-    var_s3 = 0;
+    page = 0;
     HuWinSizeTabSet(0x78);
-    HuWinMesRangeSizeGet(sp18, 0x4F00, 0x4F0A);
-    sp36 = HuWinPortraitCreate(mbdPartnerChoiceSpeaker[0], 0xA0 - sp18[0] / 2, 0x3C, sp18[0], sp18[1], 0);
-    HuWinTabSet(sp36, 0x78);
-    HuWinBGColSet(sp36, 1, 0xB9, 0xE7);
-    HuWinMesSet(sp36, mbdPartnerChoiceMes[0], -1, -1);
-    HuWinPortraitOpen(sp36);
-    temp_s4 = MBDSprSetCreate(3, 2);
+    HuWinMesRangeSizeGet(size, 0x4F00, 0x4F0A);
+    winId = HuWinPortraitCreate(mbdPartnerChoiceSpeaker[0], 0xA0 - size[0] / 2, 0x3C, size[0], size[1], 0);
+    HuWinTabSet(winId, 0x78);
+    HuWinBGColSet(winId, 1, 0xB9, 0xE7);
+    HuWinMesSet(winId, mbdPartnerChoiceMes[0], -1, -1);
+    HuWinPortraitOpen(winId);
+    set = MBDSprSetCreate(3, 2);
 
     for (i = 0; i < 3; i++) {
-        temp_v0_2 = DataRead(sp20[i]);
-        temp_s4->unk_0C[i] = HuSprResRead(temp_v0_2);
-        DataClose(temp_v0_2);
-        HuSprResSet(temp_s4->unk_0A, i, temp_s4->unk_0C[i], 0);
-        HuSprPriSet(temp_s4->unk_0A, i, 1U);
-        HuSprAttrSet(temp_s4->unk_0A, i, 0U);
+        data = DataRead(files[i]);
+        set->sprites[i] = HuSprResRead(data);
+        DataClose(data);
+        HuSprResSet(set->group, i, set->sprites[i], 0);
+        HuSprPriSet(set->group, i, 1U);
+        HuSprAttrSet(set->group, i, 0U);
         if (i == 0) {
-            HuSprPosSet(temp_s4->unk_0A, 0, 0xA0, 0x7E);
+            HuSprPosSet(set->group, 0, 0xA0, 0x7E);
         } else {
-            HuSprPosSet(temp_s4->unk_0A, i, 0, i * 0xE);
+            HuSprPosSet(set->group, i, 0, i * 0xE);
         }
     }
 
-    sp3C = MBDHelpWinPosCreate(0x10, 0xA0, 0);
-    temp_fp = MBDHelpWinPosCreate(0x11, 0xAE, 0);
-    temp_s7 = MBDHelpWinPosCreate(4, 0xBC, 0);
+    helpWin1 = MBDHelpWinPosCreate(0x10, 0xA0, 0);
+    helpWin2 = MBDHelpWinPosCreate(0x11, 0xAE, 0);
+    helpWin3 = MBDHelpWinPosCreate(4, 0xBC, 0);
 
     while (1) {
         if (D_800C9520_main[playerPad] & B_BUTTON) {
             break;
         }
         if (D_800D0590_main[playerPad] & 1) {
-            var_s3++;
-            var_s3 %= 12;
-            HuWinMesClear(sp36);
-            HuWinMesSet(sp36, mbdPartnerChoiceMes[var_s3], -1, -1);
-            HuWinPortraitChange(sp36, mbdPartnerChoiceSpeaker[var_s3]);
+            page++;
+            page %= 12;
+            HuWinMesClear(winId);
+            HuWinMesSet(winId, mbdPartnerChoiceMes[page], -1, -1);
+            HuWinPortraitChange(winId, mbdPartnerChoiceSpeaker[page]);
         }
         if (D_800D0590_main[playerPad] & 2) {
-            var_s3--;
-            if (var_s3 < 0) {
-                var_s3 = 0xB;
+            page--;
+            if (page < 0) {
+                page = 0xB;
             }
-            HuWinMesClear(sp36);
-            HuWinMesSet(sp36, mbdPartnerChoiceMes[var_s3], -1, -1);
-            HuWinPortraitChange(sp36, mbdPartnerChoiceSpeaker[var_s3]);
+            HuWinMesClear(winId);
+            HuWinMesSet(winId, mbdPartnerChoiceMes[page], -1, -1);
+            HuWinPortraitChange(winId, mbdPartnerChoiceSpeaker[page]);
         }
         HuPrcVSleep();
     }
 
-    MBDSprSetKill(temp_s4);
-    MBDHelpWinKill(sp3C);
-    MBDHelpWinKill(temp_fp);
-    MBDHelpWinKill(temp_s7);
-    HuWinPortraitClose(sp36, 0);
-    HuWinKill(sp36);
+    MBDSprSetKill(set);
+    MBDHelpWinKill(helpWin1);
+    MBDHelpWinKill(helpWin2);
+    MBDHelpWinKill(helpWin3);
+    HuWinPortraitClose(winId, 0);
+    HuWinKill(winId);
     omDelPrcObj(0);
 }
 
-// Run the partner choice and wait.
-void MBDPartnerChoiceExec(void *arg0) {
-    Process *curProcess;
-    Process *newProcess;
+// Open the partner descriptions and wait.
+void MBDPartnerChoiceExec(void *playerIndex) {
+    Process *parent;
+    Process *proc;
 
-    curProcess = HuPrcCurrentGet();
-    newProcess = omAddPrcObj(sMBDPartnerChoiceProc, 0x1005, 0, 0);
-    newProcess->user_data = arg0;
-    omPrcSetStatBit(newProcess, 0x80);
-    HuPrcChildLink(curProcess, newProcess);
+    parent = HuPrcCurrentGet();
+    proc = omAddPrcObj(sMBDPartnerChoiceProc, 0x1005, 0, 0);
+    proc->user_data = playerIndex;
+    omPrcSetStatBit(proc, 0x80);
+    HuPrcChildLink(parent, proc);
     HuPrcChildWait();
 }
 
-// Ask how many coins to use.
-void MBDDuelCoinChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+// Play a partner attack whose results the caller gives: the stars and HP each side loses.
+// (ownDamage is taken from the HP pointer itself, not from the HP, which looks like a bug.)
+void MBDDuelCoinChoiceExec(s32 playerIndex, s32 partnerNo, s32 enemyNo, s32 stars, s32 damage, s32 ownStars, s32 ownDamage) {
     Object *ref1;
     Object *ref2;
-    s32 prize;
+    s32 poweredUp;
     Process *proc;
     GW_PLAYER *player;
     GW_PLAYER *opp;
     Object *obj;
     Object *obj2;
     s32 oppIndex;
-    s32 flags;
-    s32 flags2;
+    s32 hitFlags;
+    s32 counterFlags;
     s32 i;
 
-    oppIndex = arg0 ^ 1;
-    player = MBDGetPlayerStruct(arg0);
+    oppIndex = playerIndex ^ 1;
+    player = MBDGetPlayerStruct(playerIndex);
     opp = MBDGetPlayerStruct(oppIndex);
-    flags2 = 0;
+    counterFlags = 0;
     proc = HuPrcCurrentGet();
-    mbdPartnerCoinLoss = arg3;
-    mbdPartnerCoinGain = arg4;
-    flags = (arg3 != 0) * 2;
-    if (arg4 != 0) {
-        flags |= 1;
+    mbdPartnerCoinLoss = stars;
+    mbdPartnerCoinGain = damage;
+    hitFlags = (stars != 0) * 2;
+    if (damage != 0) {
+        hitFlags |= 1;
     }
-    if (flags == 0 && arg5 != -1 && arg6 != -1) {
-        flags |= 8;
+    if (hitFlags == 0 && ownStars != -1 && ownDamage != -1) {
+        hitFlags |= 8;
     }
-    if (arg5 > 0) {
-        flags2 |= 2;
+    if (ownStars > 0) {
+        counterFlags |= 2;
     }
-    if (arg6 > 0) {
-        flags2 |= 1;
+    if (ownDamage > 0) {
+        counterFlags |= 1;
     }
     MBDPartnerAttackMotionReset();
-    if (arg1 == 0) {
+    if (partnerNo == 0) {
         mbdPartnerDamagePtr = &player->stats.partners.frontHp;
         mbdPartnerBackIdPtr = &player->stats.partners.frontID;
-        prize = player->stats.partners.frontPoweredUp;
+        poweredUp = player->stats.partners.frontPoweredUp;
     } else {
         mbdPartnerDamagePtr = &player->stats.partners.backHp;
         mbdPartnerBackIdPtr = &player->stats.partners.backID;
-        prize = player->stats.partners.backPoweredUp;
+        poweredUp = player->stats.partners.backPoweredUp;
     }
-    if (arg2 == 0) {
+    if (enemyNo == 0) {
         mbdPartnerEnemyFrontHpPtr = &opp->stats.partners.frontHp;
         mbdPartnerEnemyFrontIdPtr = &opp->stats.partners.frontID;
         mbdPartnerEnemyBackHpPtr = &opp->stats.partners.backHp;
         mbdPartnerEnemyBackIdPtr = &opp->stats.partners.backID;
-    } else if (arg2 == 1) {
+    } else if (enemyNo == 1) {
         mbdPartnerEnemyFrontHpPtr = &opp->stats.partners.backHp;
         mbdPartnerEnemyFrontIdPtr = &opp->stats.partners.backID;
         mbdPartnerEnemyBackHpPtr = &opp->stats.partners.frontHp;
@@ -1496,8 +1499,8 @@ void MBDDuelCoinChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
         mbdPartnerEnemyBackHpPtr = NULL;
         mbdPartnerEnemyBackIdPtr = NULL;
     }
-    ref1 = MBDGetPlayerPartnerRef(arg0, arg1);
-    ref2 = MBDGetPlayerPartnerRef(oppIndex, arg2);
+    ref1 = MBDGetPlayerPartnerRef(playerIndex, partnerNo);
+    ref2 = MBDGetPlayerPartnerRef(oppIndex, enemyNo);
     HuPrcChildLink(proc, MBDCameraZoomMotStart(3.0f));
     HuPrcChildWait();
     MBDStatusFlipOut(-1);
@@ -1507,28 +1510,28 @@ void MBDDuelCoinChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     HuPrcChildLink(proc, MBDPosMoveCreate(&mbdSavedPlayerPos, &ref1->coords, &mbdSavedPlayerPos, 4.0f));
     HuPrcChildWait();
     MBDCameraFocusVecSet(&ref1->coords);
-    if (arg4 == 200) {
+    if (damage == 200) {
         *mbdPartnerEnemyFrontHpPtr -= 1;
         *mbdPartnerEnemyBackHpPtr -= 1;
         opp->star -= 1;
     } else {
         if (mbdPartnerEnemyFrontHpPtr != NULL) {
-            *mbdPartnerEnemyFrontHpPtr -= arg4;
+            *mbdPartnerEnemyFrontHpPtr -= damage;
         }
-        opp->star -= arg3;
+        opp->star -= stars;
     }
-    if (arg6 > 0) {
-        mbdPartnerDamagePtr -= arg6;
+    if (ownDamage > 0) {
+        mbdPartnerDamagePtr -= ownDamage;
     }
-    if (arg5 > 0) {
-        player->star -= arg5;
+    if (ownStars > 0) {
+        player->star -= ownStars;
     }
     for (i = 255; i > 64; i -= 16) {
         MBDBackTPLvlSet(i);
         HuPrcVSleep();
     }
     MBDBackTPLvlSet(0x40);
-    HuPrcChildLink(proc, MBDDicePanelCreate(arg0, *mbdPartnerBackIdPtr, &player->player_obj->coords, &opp->player_obj->coords, 1));
+    HuPrcChildLink(proc, MBDDicePanelCreate(playerIndex, *mbdPartnerBackIdPtr, &player->player_obj->coords, &opp->player_obj->coords, 1));
     obj = MBDModelCreate(0x36, 0);
     HuVecCopy3F(&obj->coords, &ref1->coords);
     Hu3DMotionAttrChange(obj->omObj1->model[0], 2, 0);
@@ -1540,10 +1543,10 @@ void MBDDuelCoinChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     if (PartnersBaseStats[*mbdPartnerBackIdPtr].func1 != 0) {
         mbdPartnerResultId2 = (mbdPartnerEnemyFrontIdPtr == 0) ? (-1) : (*mbdPartnerEnemyFrontIdPtr);
         mbdPartnerResultId1 = (mbdPartnerEnemyBackIdPtr == 0) ? (-1) : (*mbdPartnerEnemyBackIdPtr);
-        PartnersBaseStats[*mbdPartnerBackIdPtr].func1(arg0, oppIndex, ref1, ref2, flags, prize);
+        PartnersBaseStats[*mbdPartnerBackIdPtr].func1(playerIndex, oppIndex, ref1, ref2, hitFlags, poweredUp);
     }
     MBDCoinScatterClose();
-    if (flags2 != 0) {
+    if (counterFlags != 0) {
         HuVecCopy3F(&mbdSavedPlayerPos, MBDFocusPlayerGet());
         MBDCameraFocusVecSet(&mbdSavedPlayerPos);
         MBDCameraFocusModeSet(4);
@@ -1563,7 +1566,7 @@ void MBDDuelCoinChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
             s8 temp = *mbdPartnerBackIdPtr;
             mbdPartnerResultId2 = !(temp) == 0 ? temp : -1;
             mbdPartnerResultId1 = -1;
-            PartnersBaseStats[*mbdPartnerEnemyFrontIdPtr].func2(oppIndex, arg0, ref2, ref1, flags2, prize + 0x10);
+            PartnersBaseStats[*mbdPartnerEnemyFrontIdPtr].func2(oppIndex, playerIndex, ref2, ref1, counterFlags, poweredUp + 0x10);
         }
         MBDCoinScatterClose();
     }
@@ -1580,9 +1583,9 @@ void MBDDuelCoinChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     if ((*mbdPartnerDamagePtr) <= 0) {
         *mbdPartnerBackIdPtr = -1;
         *mbdPartnerDamagePtr = 0;
-        MBDPartnerEmptyCleanUp(arg0);
-        MBDStatusPartnerFrontHide(arg0);
-        MBDStatusPartnerBackHide(arg0);
+        MBDPartnerEmptyCleanUp(playerIndex);
+        MBDStatusPartnerFrontHide(playerIndex);
+        MBDStatusPartnerBackHide(playerIndex);
     }
     if (mbdPartnerEnemyFrontHpPtr != NULL && (*mbdPartnerEnemyFrontHpPtr) <= 0) {
         *mbdPartnerEnemyFrontIdPtr = -1;
@@ -1613,29 +1616,29 @@ void MBDDuelCoinChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     MBDPartnerAttackMotionKill();
 }
 
-// Let the player swap front and back partners.
+// Show the message for the current player's pair of partners, if there is one.
 void MBDPartnerSwapExec(void) {
-    s32 sp20[1][2];
+    s32 ids[1][2];
     GW_PLAYER *player;
     s32 i;
     // TODO: these vars seem rather fake
-    s32 *new_var2;
-    s32(*new_var3)[2];
+    s32 *second;
+    s32(*table)[2];
 
     player = MBDGetPlayerStruct(CUR_PLAYER);
     if ((player->stats.partners.frontID != PARTNER_NONE) && (player->stats.partners.backID != PARTNER_NONE)) {
         if (player->stats.partners.frontID < player->stats.partners.backID) {
-            sp20[0][PARTNER_FRONT] = player->stats.partners.frontID;
-            sp20[0][PARTNER_BACK] = player->stats.partners.backID;
+            ids[0][PARTNER_FRONT] = player->stats.partners.frontID;
+            ids[0][PARTNER_BACK] = player->stats.partners.backID;
         } else {
-            sp20[0][PARTNER_FRONT] = player->stats.partners.backID;
-            sp20[0][PARTNER_BACK] = player->stats.partners.frontID;
+            ids[0][PARTNER_FRONT] = player->stats.partners.backID;
+            ids[0][PARTNER_BACK] = player->stats.partners.frontID;
         }
 
-        for (i = 0, new_var3 = mbdPartnerChoiceMesTbl; i < 5; i++) {
-            if (sp20[0][PARTNER_FRONT] == new_var3[i][PARTNER_FRONT]) {
-                new_var2 = &mbdPartnerChoiceMesTbl[i][PARTNER_BACK];
-                if (sp20[0][PARTNER_BACK] == new_var2[PARTNER_FRONT]) {
+        for (i = 0, table = mbdPartnerChoiceMesTbl; i < 5; i++) {
+            if (ids[0][PARTNER_FRONT] == table[i][PARTNER_FRONT]) {
+                second = &mbdPartnerChoiceMesTbl[i][PARTNER_BACK];
+                if (ids[0][PARTNER_BACK] == second[PARTNER_FRONT]) {
                     MBDDlgWinInsertCreate(0x16, mbdDuelCoinMesTbl[i], mbdPartnerNameMesTbl[player->stats.partners.frontID], mbdPartnerNameMesTbl[player->stats.partners.backID], 0, 0, 0);
                     MBDDlgWinPromptWait();
                     MBDDlgWinPromptWait();

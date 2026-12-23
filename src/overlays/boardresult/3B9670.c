@@ -81,21 +81,21 @@ void boardResult_PlayOpening(void) {
     title[0] = MBDSprSetCreate(4, 2);
     for (i = 0; i < 4; i++) {
         data = DataRead(files.v[i]);
-        title[0]->unk_0C[i] = HuSprResRead(data);
-        HuSprResSet(title[0]->unk_0A, i, title[0]->unk_0C[i], 0);
-        HuSprPriSet(title[0]->unk_0A, i, 1);
-        HuSprAttrSet(title[0]->unk_0A, i, 0);
-        HuSprPosSet(title[0]->unk_0A, i, posA.v[i][0], posA.v[i][1]);
+        title[0]->sprites[i] = HuSprResRead(data);
+        HuSprResSet(title[0]->group, i, title[0]->sprites[i], 0);
+        HuSprPriSet(title[0]->group, i, 1);
+        HuSprAttrSet(title[0]->group, i, 0);
+        HuSprPosSet(title[0]->group, i, posA.v[i][0], posA.v[i][1]);
         DataClose(data);
     }
     title[1] = MBDSprSetCreate(4, 2);
     for (i = 0; i < 4; i++) {
         data = DataRead(files.v[i]);
-        title[1]->unk_0C[i] = HuSprResRead(data);
-        HuSprResSet(title[1]->unk_0A, i, title[0]->unk_0C[i], 0);
-        HuSprPriSet(title[1]->unk_0A, i, 1);
-        HuSprAttrSet(title[1]->unk_0A, i, 1);
-        HuSprPosSet(title[1]->unk_0A, i, posB.v[i][0], posB.v[i][1]);
+        title[1]->sprites[i] = HuSprResRead(data);
+        HuSprResSet(title[1]->group, i, title[0]->sprites[i], 0);
+        HuSprPriSet(title[1]->group, i, 1);
+        HuSprAttrSet(title[1]->group, i, 1);
+        HuSprPosSet(title[1]->group, i, posB.v[i][0], posB.v[i][1]);
         DataClose(data);
     }
     for (i = 0; i < 4; i++) {
@@ -111,8 +111,8 @@ void boardResult_PlayOpening(void) {
     MBDBackTPLvlSet(0);
     HuAudFXPlay(0x173);
     for (i = 0; i < 160; i += 3) {
-        HuSprPosSet(title[0]->unk_0A, 0, i + posA.v[0][0], posA.v[0][1]);
-        HuSprPosSet(title[1]->unk_0A, 0, posB.v[0][0] - i, posB.v[0][1]);
+        HuSprPosSet(title[0]->group, 0, i + posA.v[0][0], posA.v[0][1]);
+        HuSprPosSet(title[1]->group, 0, posB.v[0][0] - i, posB.v[0][1]);
         HuPrcVSleep();
     }
     MBDSprSetKill(title[0]);
@@ -1433,12 +1433,12 @@ void boardResult_RunCeremony(void) {
     MBDMotionSet(boardResult_Players[kakusiMasuItemHis[0]]->player_obj, 5, 2);
     winSprite = MBDSprSetCreate(1, 0);
     data = DataRead(0x1301C6);
-    *winSprite->unk_0C = HuSprResRead(data);
+    *winSprite->sprites = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(winSprite->unk_0A, 0, *winSprite->unk_0C, 0);
-    HuSprPriSet(winSprite->unk_0A, 0, 1);
-    HuSprAttrSet(winSprite->unk_0A, 0, 0);
-    HuSprPosSet(winSprite->unk_0A, 0, 160, 184);
+    HuSprResSet(winSprite->group, 0, *winSprite->sprites, 0);
+    HuSprPriSet(winSprite->group, 0, 1);
+    HuSprAttrSet(winSprite->group, 0, 0);
+    HuSprPosSet(winSprite->group, 0, 160, 184);
     HuPrcSleep(30);
     for (i = 0; i < 4; i++) {
         if (!(GwPlayer[i].stat & 1)) {

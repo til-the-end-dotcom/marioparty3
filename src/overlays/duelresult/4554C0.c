@@ -76,21 +76,21 @@ void duelResult_PlayOpening(void) {
     spr[0] = MBDSprSetCreate(4, 2);
     for (i = 0; i < 4; i++) {
         data = DataRead(files.file[i]);
-        spr[0]->unk_0C[i] = HuSprResRead(data);
-        HuSprResSet(spr[0]->unk_0A, i, spr[0]->unk_0C[i], 0);
-        HuSprPriSet(spr[0]->unk_0A, i, 1);
-        HuSprAttrSet(spr[0]->unk_0A, i, 0);
-        HuSprPosSet(spr[0]->unk_0A, i, posA.pos[i][0], posA.pos[i][1]);
+        spr[0]->sprites[i] = HuSprResRead(data);
+        HuSprResSet(spr[0]->group, i, spr[0]->sprites[i], 0);
+        HuSprPriSet(spr[0]->group, i, 1);
+        HuSprAttrSet(spr[0]->group, i, 0);
+        HuSprPosSet(spr[0]->group, i, posA.pos[i][0], posA.pos[i][1]);
         DataClose(data);
     }
     spr[1] = MBDSprSetCreate(4, 2);
     for (i = 0; i < 4; i++) {
         data = DataRead(files.file[i]);
-        spr[1]->unk_0C[i] = HuSprResRead(data);
-        HuSprResSet(spr[1]->unk_0A, i, spr[0]->unk_0C[i], 0);
-        HuSprPriSet(spr[1]->unk_0A, i, 1);
-        HuSprAttrSet(spr[1]->unk_0A, i, 1);
-        HuSprPosSet(spr[1]->unk_0A, i, posB.pos[i][0], posB.pos[i][1]);
+        spr[1]->sprites[i] = HuSprResRead(data);
+        HuSprResSet(spr[1]->group, i, spr[0]->sprites[i], 0);
+        HuSprPriSet(spr[1]->group, i, 1);
+        HuSprAttrSet(spr[1]->group, i, 1);
+        HuSprPosSet(spr[1]->group, i, posB.pos[i][0], posB.pos[i][1]);
         DataClose(data);
     }
     for (i = 0; i < 2; i++) {
@@ -106,8 +106,8 @@ void duelResult_PlayOpening(void) {
     MBDBackTPLvlSet(0);
     HuAudFXPlay(0x173);
     for (i = 0; i < 160; i += 3) {
-        HuSprPosSet(spr[0]->unk_0A, 0, i + posA.pos[0][0], posA.pos[0][1]);
-        HuSprPosSet(spr[1]->unk_0A, 0, posB.pos[0][0] - i, posB.pos[0][1]);
+        HuSprPosSet(spr[0]->group, 0, i + posA.pos[0][0], posA.pos[0][1]);
+        HuSprPosSet(spr[1]->group, 0, posB.pos[0][0] - i, posB.pos[0][1]);
         HuPrcVSleep();
     }
     MBDSprSetKill(spr[0]);
@@ -849,12 +849,12 @@ void duelResult_PlayResults(void) {
             duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[4]);
             spr = MBDSprSetCreate(1, 0);
             data = DataRead(0x130134);
-            *spr->unk_0C = HuSprResRead(data);
+            *spr->sprites = HuSprResRead(data);
             DataClose(data);
-            HuSprResSet(spr->unk_0A, 0, *spr->unk_0C, 0);
-            HuSprPriSet(spr->unk_0A, 0, 1);
-            HuSprAttrSet(spr->unk_0A, 0, 0);
-            HuSprPosSet(spr->unk_0A, 0, 160, 60);
+            HuSprResSet(spr->group, 0, *spr->sprites, 0);
+            HuSprPriSet(spr->group, 0, 1);
+            HuSprAttrSet(spr->group, 0, 0);
+            HuSprPosSet(spr->group, 0, 160, 60);
             for (i = 0; i < 2; i++) {
                 if (!(GwPlayer[i].stat & 1)) {
                     break;
@@ -1129,12 +1129,12 @@ void duelResult_PlayResults(void) {
     MBDMotionSet(duelResult_Players[kakusiMasuItemHis[0]]->player_obj, 5, 2);
     spr = MBDSprSetCreate(1, 0);
     data = DataRead(0x1301C6);
-    *spr->unk_0C = HuSprResRead(data);
+    *spr->sprites = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(spr->unk_0A, 0, *spr->unk_0C, 0);
-    HuSprPriSet(spr->unk_0A, 0, 1);
-    HuSprAttrSet(spr->unk_0A, 0, 0);
-    HuSprPosSet(spr->unk_0A, 0, 160, 184);
+    HuSprResSet(spr->group, 0, *spr->sprites, 0);
+    HuSprPriSet(spr->group, 0, 1);
+    HuSprAttrSet(spr->group, 0, 0);
+    HuSprPosSet(spr->group, 0, 160, 184);
     HuPrcSleep(30);
     for (i = 0; i < 2; i++) {
         if (!(GwPlayer[i].stat & 1)) {

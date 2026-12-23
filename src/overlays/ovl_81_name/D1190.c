@@ -15,7 +15,7 @@ extern u8 mbdMasuTypeListNum[];
 
 void MBDMoveMasuSet(s16 playerNo, s16 link, s16 idx);
 
-void sMBDMasuDraw(Gfx **gfx, Mtx *mtx, u8 arg2);
+void sMBDMasuDraw(Gfx **gfx, Mtx *mtx, u8 skipF);
 u16 *sMBDDataOfsPtrGet(u16 *base, s32 offset);
 extern void *mbdMasuPtr1;
 extern void *mbdMasuPtr2;
@@ -39,11 +39,11 @@ extern u16 mbdMasuLinkNum;
 extern u8 (*mbdMasuTypeList)[SPACES_MAX];
 
 extern u16 mbdMasuLinkNum;
-static s16 sMBDMasuLinkIdxFind(s16 arg0, s16 arg1);
+static s16 sMBDMasuLinkIdxFind(s16 spaceNo, s16 linkNo);
 
 static void sMBDMasuPopProc(void);
 
-static void MBDMasuEventSet(s16 arg0, void *arg1);
+static void MBDMasuEventSet(s16 spaceNo, void *events);
 
 extern f32 mbdMasuValueStack[8];
 
@@ -69,11 +69,11 @@ void HuMtxL2F(Mtx *, Mtx *);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 
 // Load the space pictures.
-void MBDMasuBmpCreate(s32 arg0) {
+void MBDMasuBmpCreate(s32 drawArg) {
     s32 *files;
     s32 i;
 
-    mbdMasuDrawArg = arg0;
+    mbdMasuDrawArg = drawArg;
     switch (GwSystem.current_board_index) {
         case 5:
             files = mbdMasuImageFiles2;
@@ -133,32 +133,32 @@ void MBDMasuBmpClose(void) {
 }
 
 // Swap one space picture.
-void MBDMasuBmpChange(s16 arg0) {
+void MBDMasuBmpChange(s16 drawArg) {
     MBDMasuBmpKill();
-    MBDMasuBmpCreate(arg0);
+    MBDMasuBmpCreate(drawArg);
 }
 
 // Turn a space into the star space.
-void MBDMasuStarSet(s32 arg0, s16 arg1) {
-    mbdMasuArgTbl[arg0] = arg1;
+void MBDMasuStarSet(s32 spaceNo, s16 value) {
+    mbdMasuArgTbl[spaceNo] = value;
 }
 
 // Draw all the spaces on the map.
-void sMBDMasuDraw(Gfx **gfx, Mtx *mtx, u8 arg2) {
+void sMBDMasuDraw(Gfx **gfx, Mtx *mtx, u8 skipF) {
     f32 mf[4][4];
     Vec2f camPos;
     Vtx *vtx = (Vtx *)OS_K0_TO_PHYSICAL(mbdMasuVtx);
-    s16 light;
+    s16 prevPri;
     SpaceData *space;
     Mtx *buf;
     s32 id;
     s32 i;
     s32 j;
 
-    if (arg2 != 0 || mbdMasuDispF == 0 || mbdMasuTypeList == NULL) {
+    if (skipF != 0 || mbdMasuDispF == 0 || mbdMasuTypeList == NULL) {
         return;
     }
-    light = HuProfGfxSampleStart(200, 200, 200);
+    prevPri = HuProfGfxSampleStart(200, 200, 200);
     gSPDisplayList((*gfx)++, mbdMasuDL);
     Hu3DCamDisplayListSet(0, gfx);
     Hu3DCamScissorApply(0, gfx);
@@ -192,7 +192,7 @@ void sMBDMasuDraw(Gfx **gfx, Mtx *mtx, u8 arg2) {
             gSP1Quadrangle((*gfx)++, 0, 1, 2, 3, 0);
         }
     }
-    HuProfGfxSampleEnd(light);
+    HuProfGfxSampleEnd(prevPri);
 }
 
 //TODO: how is this meant to be written?
@@ -201,57 +201,57 @@ u16 *sMBDDataOfsPtrGet(u16 *base, s32 offset) {
 }
 
 // Load the board's space and path data.
-s32 MBDMasuDataRead(s32 arg0, s32 arg1) {
-    f32 sp10[3];
-    LinkData *var_s1_2;
-    SpaceData *var_s1;
-    s16 *temp_v0_3;
-    u16 *var_s0_2;
-    s32 var_s2;
-    s32 var_v1;
-    u16 *temp_s3;
-    u16 *temp_v0_2;
-    struct var_s0 *var_s0;
+s32 MBDMasuDataRead(s32 dir, s32 file) {
+    f32 pos[3];
+    LinkData *linkData;
+    SpaceData *space;
+    s16 *dst;
+    u16 *data;
+    s32 i;
+    s32 j;
+    u16 *linkTbl;
+    u16 *unused1;
+    struct unused2 *unused2;
 
-    mbdMasuDataPtr = DataRead((arg0 << 0x10) | (arg1 << 0x10 >> 0x10));
+    mbdMasuDataPtr = DataRead((dir << 0x10) | (file << 0x10 >> 0x10));
     if (mbdMasuDataPtr != NULL) {
         mbdMasuPtr1 = 0;
         mbdMasuPtr2 = 0;
         mbdMasuPtr3 = 0;
         mbdMasuPtr4 = 0;
-        var_s0_2 = mbdMasuDataPtr;
-        mbdMasuNum = var_s0_2[0];
-        mbdMasuLinkNum = var_s0_2[1];
+        data = mbdMasuDataPtr;
+        mbdMasuNum = data[0];
+        mbdMasuLinkNum = data[1];
         mbdMasuData = HuMemMemoryAllocTemp(mbdMasuNum * 0x24);
-        var_s0_2 = sMBDDataOfsPtrGet(mbdMasuDataPtr, 4);
-        var_s1 = mbdMasuData;
-        for (var_s2 = 0; var_s2 < mbdMasuNum; var_s2++) {
-            var_s1->unk_00 = 1;
-            var_s1->unk_02 = *var_s0_2++;
-            var_s1->space_type = *var_s0_2++;
-            sp10[0] = var_s1->coords.x = (((f32 *)var_s0_2))[0] * 5.0f * MBDBackMdlScaleGet();
-            sp10[1] = var_s1->coords.y = (((f32 *)var_s0_2))[1] * 5.0f * MBDBackMdlScaleGet();
-            sp10[2] = var_s1->coords.z = (((f32 *)var_s0_2))[2] * 5.0f * MBDBackMdlScaleGet();
-            var_s0_2 += 6;
-            var_s1->rot.x = MBDBackMdlScaleGet();
-            var_s1->rot.y = MBDBackMdlScaleGet();
-            var_s1->rot.z = MBDBackMdlScaleGet();
-            var_s1->event_list = NULL;
-            var_s1 += 1;
+        data = sMBDDataOfsPtrGet(mbdMasuDataPtr, 4);
+        space = mbdMasuData;
+        for (i = 0; i < mbdMasuNum; i++) {
+            space->unk_00 = 1;
+            space->unk_02 = *data++;
+            space->space_type = *data++;
+            pos[0] = space->coords.x = (((f32 *)data))[0] * 5.0f * MBDBackMdlScaleGet();
+            pos[1] = space->coords.y = (((f32 *)data))[1] * 5.0f * MBDBackMdlScaleGet();
+            pos[2] = space->coords.z = (((f32 *)data))[2] * 5.0f * MBDBackMdlScaleGet();
+            data += 6;
+            space->rot.x = MBDBackMdlScaleGet();
+            space->rot.y = MBDBackMdlScaleGet();
+            space->rot.z = MBDBackMdlScaleGet();
+            space->event_list = NULL;
+            space += 1;
         }
-        (void)sp10; // Suppress unused variable warning
+        (void)pos; // Suppress unused variable warning
         mbdMasuLinkData = HuMemMemoryAllocTemp(mbdMasuLinkNum * 8);
-        temp_s3 = sMBDDataOfsPtrGet(mbdMasuDataPtr, 6);
-        var_s1_2 = mbdMasuLinkData;
-        for (var_s2 = 0; var_s2 < mbdMasuLinkNum; var_s2++) {
-            var_s0_2 = sMBDDataOfsPtrGet(temp_s3, var_s2 * 2);
-            var_s1_2->chainIndicies = *var_s0_2++;
-            var_s1_2->spaces = HuMemMemoryAllocTemp(((var_s1_2->chainIndicies << 1)));
-            temp_v0_3 = var_s1_2->spaces;
-            for (var_v1 = 0; var_v1 < var_s1_2->chainIndicies; var_v1++) {
-                *temp_v0_3++ = *var_s0_2++;
+        linkTbl = sMBDDataOfsPtrGet(mbdMasuDataPtr, 6);
+        linkData = mbdMasuLinkData;
+        for (i = 0; i < mbdMasuLinkNum; i++) {
+            data = sMBDDataOfsPtrGet(linkTbl, i * 2);
+            linkData->chainIndicies = *data++;
+            linkData->spaces = HuMemMemoryAllocTemp(((linkData->chainIndicies << 1)));
+            dst = linkData->spaces;
+            for (j = 0; j < linkData->chainIndicies; j++) {
+                *dst++ = *data++;
             }
-            var_s1_2 += 1;
+            linkData += 1;
         }
         DataClose(mbdMasuDataPtr);
         Hu3DLayerHookSet(1, &sMBDMasuDraw);
@@ -265,7 +265,7 @@ s32 MBDMasuDataRead(s32 arg0, s32 arg1) {
 
 // Free the space and path data.
 void MBDMasuDataKill(void) {
-    LinkData *var_s1;
+    LinkData *linkData;
     s32 i;
 
     if (mbdMasuDataPtr != NULL) {
@@ -273,9 +273,9 @@ void MBDMasuDataKill(void) {
         mbdMasuDispF = 0;
         HuMemMemoryFreeTemp(mbdMasuData);
 
-        var_s1 = mbdMasuLinkData;
-        for (i = 0; i < mbdMasuLinkNum; i++, var_s1++) {
-            HuMemMemoryFreeTemp(var_s1->spaces);
+        linkData = mbdMasuLinkData;
+        for (i = 0; i < mbdMasuLinkNum; i++, linkData++) {
+            HuMemMemoryFreeTemp(linkData->spaces);
         }
 
         HuMemMemoryFreeTemp(mbdMasuLinkData);
@@ -303,11 +303,11 @@ s16 MBDMasuLinkNumGet(u16 linkIdx) {
 }
 
 // Find where a space sits inside a chain.
-s16 sMBDMasuLinkIdxFind(s16 arg0, s16 arg1) {
+s16 sMBDMasuLinkIdxFind(s16 spaceNo, s16 linkNo) {
     s32 i;
 
-    for (i = 0; i < MBDMasuLinkNumGet(arg1); i++) {
-        if (MBDMasuLinkMasuIdGet(arg1, i) == arg0) {
+    for (i = 0; i < MBDMasuLinkNumGet(linkNo); i++) {
+        if (MBDMasuLinkMasuIdGet(linkNo, i) == spaceNo) {
             return i;
         }
     }
@@ -315,13 +315,13 @@ s16 sMBDMasuLinkIdxFind(s16 arg0, s16 arg1) {
 }
 
 // Find the chain and index holding a space.
-void MBDMasuLinkFind(s16 arg0, s8 *chainOut, s8 *linkOut) {
+void MBDMasuLinkFind(s16 spaceNo, s8 *chainOut, s8 *linkOut) {
     s32 chain;
     s32 link;
 
     for (chain = 0; chain < mbdMasuLinkNum; chain++) {
         for (link = 0; link < MBDMasuLinkNumGet(chain); link++) {
-            if (MBDMasuLinkMasuIdGet(chain, link) == arg0) {
+            if (MBDMasuLinkMasuIdGet(chain, link) == spaceNo) {
                 *chainOut = chain;
                 *linkOut = link;
                 return;
@@ -330,20 +330,20 @@ void MBDMasuLinkFind(s16 arg0, s8 *chainOut, s8 *linkOut) {
     }
 }
 
-// Like the above, skipping the chain given in arg1.
-s32 MBDMasuLinkFindOther(s16 arg0, s8 *arg1, s8 *arg2) {
-    s16 link;
+// Like the above, skipping the chain given in linkNo.
+s32 MBDMasuLinkFindOther(s16 spaceNo, s8 *linkNo, s8 *linkIdx) {
+    s16 idx;
     s32 i;
 
     for (i = 0; i < mbdMasuLinkNum; i++) {
-        if (*arg1 == i) {
+        if (*linkNo == i) {
             continue;
         }
 
-        link = sMBDMasuLinkIdxFind(arg0, i);
-        if (link != -1) {
-            *arg1 = i;
-            *arg2 = link;
+        idx = sMBDMasuLinkIdxFind(spaceNo, i);
+        if (idx != -1) {
+            *linkNo = i;
+            *linkIdx = idx;
             return 0;
         }
     }
@@ -381,11 +381,11 @@ void MBDPlayerStartMasuSet(void) {
 }
 
 // Set a space's type.
-void MBDMasuTypeSet(s16 arg0, u16 arg1) {
-    MBDMasuGet(arg0)->space_type = arg1;
+void MBDMasuTypeSet(s16 spaceIdx, u16 newSpaceType) {
+    MBDMasuGet(spaceIdx)->space_type = newSpaceType;
 }
 
-// unused, sets all space types in a link to a new type
+// Change every space of one type in a chain to another type. Nothing calls this.
 void MBDMasuLinkTypeReplace(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
     s32 linkSpaceCount;
     SpaceData *space;
@@ -403,26 +403,26 @@ void MBDMasuLinkTypeReplace(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
 
 // Make a space picture pop.
 void sMBDMasuPopProc(void) {
-    SpaceData *temp_v0;
-    f32 temp_f22;
-    f32 var_f20;
+    SpaceData *space;
+    f32 scale;
+    f32 popScale;
     Process *proc = HuPrcCurrentGet();
 
-    temp_v0 = MBDMasuGet((s16)(s32)proc->user_data);
-    temp_f22 = temp_v0->rot.x;
-    var_f20 = temp_f22 + 0.03f;
+    space = MBDMasuGet((s16)(s32)proc->user_data);
+    scale = space->rot.x;
+    popScale = scale + 0.03f;
     if (mbdMasuDataPtr != 0) {
         while (1) {
             HuPrcVSleep();
 
-            var_f20 -= 0.005f;
-            if (var_f20 <= temp_f22) {
-                var_f20 = temp_f22;
+            popScale -= 0.005f;
+            if (popScale <= scale) {
+                popScale = scale;
             }
 
-            temp_v0->rot.x = var_f20;
-            temp_v0->rot.z = var_f20;
-            if ((var_f20 <= temp_f22) || (mbdMasuDataPtr == 0)) {
+            space->rot.x = popScale;
+            space->rot.z = popScale;
+            if ((popScale <= scale) || (mbdMasuDataPtr == 0)) {
                 break;
             }
         }
@@ -431,51 +431,51 @@ void sMBDMasuPopProc(void) {
 }
 
 // Make a space swell briefly.
-void MBDMasuPopCreate(s16 arg0) {
-    omAddPrcObj(sMBDMasuPopProc, 0xEF00, 0, 0)->user_data = (void *)(s32)arg0;
+void MBDMasuPopCreate(s16 spaceNo) {
+    omAddPrcObj(sMBDMasuPopProc, 0xEF00, 0, 0)->user_data = (void *)(s32)spaceNo;
 }
 
 // Attach events to a space.
-void MBDMasuEventSet(s16 arg0, void *arg1) {
-    switch (arg0) {
+void MBDMasuEventSet(s16 spaceNo, void *events) {
+    switch (spaceNo) {
         case -2:
-            mbdMasuPtr1 = arg1;
+            mbdMasuPtr1 = events;
             break;
         case -3:
-            mbdMasuPtr2 = arg1;
+            mbdMasuPtr2 = events;
             break;
         case -4:
-            mbdMasuPtr3 = arg1;
+            mbdMasuPtr3 = events;
             break;
         case -5:
-            mbdMasuPtr4 = arg1;
+            mbdMasuPtr4 = events;
             break;
         default:
-            MBDMasuGet(arg0)->event_list = arg1;
+            MBDMasuGet(spaceNo)->event_list = events;
             break;
     }
 }
 
 // Attach a table of events to spaces.
-void MBDMasuEventTblAdd(event_table_entry *arg0) {
+void MBDMasuEventTblAdd(event_table_entry *table) {
     event_table_entry *entry;
 
-    for (entry = arg0; entry->space_index != -1; entry++) {
+    for (entry = table; entry->space_index != -1; entry++) {
         MBDMasuEventSet(entry->space_index, entry->event_list);
     }
 }
 
-void MBDMasuCurSet(s16 arg0);
+void MBDMasuCurSet(s16 spaceNo);
 s32 MBDMasuCurGet(void);
 
 // Run the events of the given kind attached to a space.
-s32 MBDMasuEventCall(s16 arg0, s16 arg1) {
+s32 MBDMasuEventCall(s16 spaceNo, s16 type) {
     event_list_entry *entry;
     Process *proc;
     s32 prevSpace;
     s32 ret;
 
-    switch (arg0) {
+    switch (spaceNo) {
         case -2:
             entry = mbdMasuPtr1;
             break;
@@ -489,17 +489,17 @@ s32 MBDMasuEventCall(s16 arg0, s16 arg1) {
             entry = mbdMasuPtr4;
             break;
         default:
-            entry = MBDMasuGet(arg0)->event_list;
+            entry = MBDMasuGet(spaceNo)->event_list;
             break;
     }
 
     ret = 0;
     prevSpace = MBDMasuCurGet();
-    MBDMasuCurSet(arg0);
+    MBDMasuCurSet(spaceNo);
 
     if (entry != NULL) {
         while (entry->activation_type != 0) {
-            if (entry->activation_type == arg1) {
+            if (entry->activation_type == type) {
                 mbdMasuEventArg = 0;
                 switch (entry->execution_type) {
                     case 1:
@@ -522,13 +522,13 @@ s32 MBDMasuEventCall(s16 arg0, s16 arg1) {
 }
 
 // Set the argument passed to space events.
-void MBDMasuEventArgSet(s32 arg0) {
-    mbdMasuEventArg = arg0;
+void MBDMasuEventArgSet(s32 value) {
+    mbdMasuEventArg = value;
 }
 
 // Set the current space.
-void MBDMasuCurSet(s16 arg0) {
-    GwSystem.current_space_index = arg0;
+void MBDMasuCurSet(s16 spaceNo) {
+    GwSystem.current_space_index = spaceNo;
 }
 
 // Get the current space.
@@ -566,13 +566,13 @@ void MBDMasuItemClearAll(void) {
 }
 
 // Record an item on a space and its owner.
-void MBDMasuItemAdd(s32 id, s32 value) {
+void MBDMasuItemAdd(s32 spaceNo, s32 owner) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
         if (GwSystem.unk_17[i + 0x13] == 0) {
-            GwSystem.unk_17[i] = id;
-            GwSystem.unk_17[i + 0x13] = value + 1;
+            GwSystem.unk_17[i] = spaceNo;
+            GwSystem.unk_17[i + 0x13] = owner + 1;
             return;
         }
     }
@@ -590,11 +590,11 @@ void MBDMasuItemTypeApply(void) {
 }
 
 // Get the owner of the item on a space, or -1.
-s32 MBDMasuItemOwnerGet(s16 id) {
+s32 MBDMasuItemOwnerGet(s16 spaceNo) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
-        if (GwSystem.unk_17[i + 0x13] != 0 && (u8)GwSystem.unk_17[i] == id) {
+        if (GwSystem.unk_17[i + 0x13] != 0 && (u8)GwSystem.unk_17[i] == spaceNo) {
             return GwSystem.unk_17[i + 0x13] - 1;
         }
     }
@@ -625,19 +625,19 @@ void MBDMasuItemReset(void) {
 }
 
 // Count one player's items.
-s32 MBDMasuItemCountGet(s32 value) {
+s32 MBDMasuItemCountGet(s32 owner) {
     s32 count = 0;
     s32 i;
 
     for (i = 0; i < 19; i++) {
-        count += GwSystem.unk_17[i + 0x13] == value + 1;
+        count += GwSystem.unk_17[i + 0x13] == owner + 1;
     }
     return count;
 }
 
 // Make a list of the spaces of each type.
 void MBDMasuTypeListInit(void) {
-    s32 var_s0;
+    s32 num;
     s32 i, j;
 
     if (mbdMasuTypeList != NULL) {
@@ -647,17 +647,17 @@ void MBDMasuTypeListInit(void) {
     mbdMasuTypeList = HuMemMemoryAllocTemp(19 * SPACES_MAX);
 
     for (i = 0; i < 19; i++) {
-        var_s0 = 0;
+        num = 0;
 
         for (j = 0; j < mbdMasuNum; j++) {
             if (MBDMasuGet(j)->space_type == i) {
-                mbdMasuTypeList[i][var_s0] = j;
-                var_s0++;
+                mbdMasuTypeList[i][num] = j;
+                num++;
             }
         }
 
-        mbdMasuTypeList[i][var_s0] = 0xFF;
-        mbdMasuTypeListNum[i] = var_s0;
+        mbdMasuTypeList[i][num] = 0xFF;
+        mbdMasuTypeListNum[i] = num;
     }
 }
 
@@ -675,6 +675,6 @@ s32 MBDMasuTypeCountGet(s32 type) {
 }
 
 // Get the list of spaces of one type.
-u8 MBDMasuTypeListGet(s32 arg0, s32 arg1) {
-    return mbdMasuTypeList[arg0][arg1];
+u8 MBDMasuTypeListGet(s32 type, s32 index) {
+    return mbdMasuTypeList[type][index];
 }

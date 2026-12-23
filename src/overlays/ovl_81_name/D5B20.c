@@ -10,9 +10,9 @@ typedef struct ObjBobArgs {
 
 typedef struct NameScaleArgs {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ f32 target;
-    /* 0x08 */ f32 speed;
-    /* 0x0C */ f32 start;
+    /* 0x04 */ f32 speed;
+    /* 0x08 */ f32 amplitude;
+    /* 0x0C */ f32 base;
 } NameScaleArgs;
 
 extern Object *mbdHostObj;
@@ -23,11 +23,11 @@ extern s16 mbdHostLightModel;
 void sMBDHostLower(s32);
 Process *MBDObjBobCreate(omObjData *, f32, f32);
 void sMBDHostRaiseProc(void);
-f32 MBDVecAngleGet(Vec *arg0);
+f32 MBDVecAngleGet(Vec *vec);
 f32 MBDVecAngleGet(Vec *);
 
 // The host is the character who comes down to present an event: the Millennium Star (its model
-// has eyebrow and moustache parts) or the guide.
+// has eyebrow and mustache parts) or the guide.
 
 // Creates the Millennium Star (object 0x3B) at a position. It hosts the event that follows.
 s32 MBDHostCreate(Vec *pos) {
@@ -69,16 +69,16 @@ void sMBDObjBobProc(void) {
     }
 }
 
-// Start bobbing an object.
-Process *MBDObjBobCreate(omObjData *obj, f32 target, f32 speed) {
+// Start bobbing an object (callers pass an Object despite the type).
+Process *MBDObjBobCreate(omObjData *obj, f32 speed, f32 amplitude) {
     Process *process = omAddPrcObj(sMBDObjBobProc, 10, 0, 0x40);
     NameScaleArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NameScaleArgs));
 
     process->user_data = args;
     args->obj = obj;
-    args->target = target;
     args->speed = speed;
-    args->start = obj->scale.x;
+    args->amplitude = amplitude;
+    args->base = obj->scale.x;
     return process;
 }
 
@@ -96,11 +96,11 @@ void MBDHostBobStop(void) {
 }
 
 // Lower the host into view.
-void sMBDHostLower(s32 arg0) {
+void sMBDHostLower(s32 mode) {
     if (mbdHostSeF != 0) {
         HuAudFXPlay(0x1EA);
     }
-    switch (arg0) {
+    switch (mode) {
         case 0:
             mbdHostObj->velocity.x = 70.0f;
             do {
@@ -119,15 +119,15 @@ void sMBDHostLower(s32 arg0) {
 }
 
 // Lower the host with its sound.
-void MBDHostLowerSe(s32 arg0) {
+void MBDHostLowerSe(s32 mode) {
     mbdHostSeF = 1;
-    sMBDHostLower(arg0);
+    sMBDHostLower(mode);
 }
 
 // Lower the host without sound.
-void MBDHostLowerQuiet(s32 arg0) {
+void MBDHostLowerQuiet(s32 mode) {
     mbdHostSeF = 0;
-    sMBDHostLower(arg0);
+    sMBDHostLower(mode);
 }
 
 // Raise the host out of view.
@@ -174,14 +174,14 @@ void sMBDHostRaiseProc(void) {
 }
 
 // Start raising the host.
-Process *MBDHostRaiseCreate(s32 arg0) {
+Process *MBDHostRaiseCreate(s32 mode) {
     Process *process;
     s32 *work;
 
     process = omAddPrcObj(sMBDHostRaiseProc, 0xA, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = work;
-    *work = arg0;
+    *work = mode;
     return process;
 }
 
@@ -227,13 +227,13 @@ void MBDHostRaiseExec(s32 mode) {
 }
 
 // Play the light effect around the host.
-void MBDHostLightAnim(s32 arg0) {
+void MBDHostLightAnim(s32 effect) {
     Vec pos;
     f32 base;
     f32 angle;
     s32 i;
 
-    switch (arg0) {
+    switch (effect) {
         case 0:
             mbdHostLightModel = HuParticleEmitterCreate(0xB0004, 0xAA9);
             Hu3DModelCameraSet(mbdHostLightModel, 1);

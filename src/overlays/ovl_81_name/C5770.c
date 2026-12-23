@@ -46,7 +46,7 @@ extern u32 mbdMgCallListTick;
 
 void MBDShopListOpen(s32);
 
-s32 MBDRand(f32 arg0);
+s32 MBDRand(f32 range);
 
 void MBDCoinChangeKill(s32);
 
@@ -117,89 +117,89 @@ void MBDMgCallCursorFXPlay(void) {
 
 // State in work[0]: 0 unfold the list, 4 open it sideways, 1 run the highlight until it
 // stops on the chosen entry, 2 remember the result and close, 3 wait.
-void MBDMgCallListExec(omObjData *arg0) {
+void MBDMgCallListExec(omObjData *obj) {
     NameDF1B0Entry *entry;
     s32 i;
-    s16 new_var;
-    s16 se;
+    s16 offsetY;
+    s16 sound;
 
-    switch (arg0->work[0]) {
+    switch (obj->work[0]) {
         case 3:
             break;
         case 0:
-            if (arg0->work[1] == 0) {
-                arg0->scale.y += 0.1f;
-                if (arg0->scale.y > 1.0f) {
-                    arg0->scale.y = 1.0f;
+            if (obj->work[1] == 0) {
+                obj->scale.y += 0.1f;
+                if (obj->scale.y > 1.0f) {
+                    obj->scale.y = 1.0f;
                 }
                 for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
-                    new_var = 0xE0;
+                    offsetY = 0xE0;
                     entry = &mbdMgCallWinTbl[i];
-                    HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                    HuWinScaleSet(entry->id, 0.0f, arg0->scale.y);
+                    HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - offsetY)));
+                    HuWinScaleSet(entry->id, 0.0f, obj->scale.y);
                 }
-                new_var = 0xE0;
-                HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
-                HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
-                if (arg0->scale.y >= 1.0f) {
-                    arg0->work[0] = 4;
-                    arg0->work[1] = 5;
+                offsetY = 0xE0;
+                HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - offsetY)));
+                HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(obj->scale.x), obj->scale.y);
+                if (obj->scale.y >= 1.0f) {
+                    obj->work[0] = 4;
+                    obj->work[1] = 5;
                 }
             } else {
-                arg0->work[1] -= 1;
+                obj->work[1] -= 1;
             }
             break;
         case 4:
-            if (arg0->work[1] != 0) {
-                arg0->work[1] -= 1;
+            if (obj->work[1] != 0) {
+                obj->work[1] -= 1;
                 break;
             }
-            arg0->scale.x += 10.0f;
-            if (arg0->scale.x > 90.0f) {
-                arg0->scale.x = 90.0f;
+            obj->scale.x += 10.0f;
+            if (obj->scale.x > 90.0f) {
+                obj->scale.x = 90.0f;
             }
             for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
-                new_var = 0xE0;
+                offsetY = 0xE0;
                 entry = &mbdMgCallWinTbl[i];
-                HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                HuWinScaleSet(entry->id, sindf(arg0->scale.x), arg0->scale.y);
+                HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - offsetY)));
+                HuWinScaleSet(entry->id, sindf(obj->scale.x), obj->scale.y);
             }
-            new_var = 0xE0;
-            HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
-            HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
-            if (arg0->scale.x >= 90.0f) {
+            offsetY = 0xE0;
+            HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - offsetY)));
+            HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(obj->scale.x), obj->scale.y);
+            if (obj->scale.x >= 90.0f) {
                 MBDMgCallCursorFXPlay();
-                arg0->work[0] = 1;
-                arg0->scale.x = 1.0f;
-                arg0->scale.z = -1.0f;
-                arg0->scale.y = 0.0f;
-                arg0->work[1] = 0;
-                arg0->work[2] = MBDRand((f32)mbdMgCallListNumTbl[mbdMgCallType]);
-                arg0->work[3] = 0;
+                obj->work[0] = 1;
+                obj->scale.x = 1.0f;
+                obj->scale.z = -1.0f;
+                obj->scale.y = 0.0f;
+                obj->work[1] = 0;
+                obj->work[2] = MBDRand((f32)mbdMgCallListNumTbl[mbdMgCallType]);
+                obj->work[3] = 0;
                 MBDMgCallCursorSprCreate();
             }
             break;
         case 1:
-            arg0->scale.z += arg0->scale.x;
-            if (arg0->scale.z >= 1.0f) {
-                if ((arg0->work[3] != 0) && (arg0->scale.x <= 0.08f)) {
-                    arg0->work[3]--;
+            obj->scale.z += obj->scale.x;
+            if (obj->scale.z >= 1.0f) {
+                if ((obj->work[3] != 0) && (obj->scale.x <= 0.08f)) {
+                    obj->work[3]--;
                 }
-                arg0->scale.z -= 1.0f;
-                if (arg0->scale.y == 0.0f) {
-                    arg0->work[1]++;
-                    arg0->work[1] = arg0->work[1] % mbdMgCallListNumTbl[mbdMgCallType];
+                obj->scale.z -= 1.0f;
+                if (obj->scale.y == 0.0f) {
+                    obj->work[1]++;
+                    obj->work[1] = obj->work[1] % mbdMgCallListNumTbl[mbdMgCallType];
                 } else {
-                    arg0->work[1]--;
-                    if (arg0->work[1] >= 0x80U) {
-                        arg0->work[1] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
+                    obj->work[1]--;
+                    if (obj->work[1] >= 0x80U) {
+                        obj->work[1] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                     }
                 }
                 MBDMgCallCursorFXPlay();
             }
             for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
                 entry = &mbdMgCallWinTbl[i];
-                if (i == arg0->work[1]) {
+                if (i == obj->work[1]) {
                     HuWinBGColSet(entry->id, 0, 0xC8, 0);
                     HuWinBGTPLvlSet(entry->id, 0x100);
                     HuWinPriSet(entry->id, 0x2328);
@@ -209,152 +209,152 @@ void MBDMgCallListExec(omObjData *arg0) {
                     HuWinPriSet(entry->id, 0x2710);
                 }
             }
-            if ((arg0->work[1] == arg0->work[2]) || (arg0->scale.x < 1.0f)) {
-                arg0->scale.x -= 0.02;
+            if ((obj->work[1] == obj->work[2]) || (obj->scale.x < 1.0f)) {
+                obj->scale.x -= 0.02;
             }
-            if (arg0->scale.x <= 0.08f) {
-                arg0->scale.x = 0.08f;
-                if ((arg0->work[1] == arg0->work[2]) && (arg0->work[3] == 0) && ((arg0->scale.z + 0.08f) >= 1.0f)) {
-                    if ((rand8() & 0xF) || (arg0->scale.y == 1.0f) || (arg0->work[1] == 0)) {
+            if (obj->scale.x <= 0.08f) {
+                obj->scale.x = 0.08f;
+                if ((obj->work[1] == obj->work[2]) && (obj->work[3] == 0) && ((obj->scale.z + 0.08f) >= 1.0f)) {
+                    if ((rand8() & 0xF) || (obj->scale.y == 1.0f) || (obj->work[1] == 0)) {
                         if (GwSystem.show_minigame_explanations == 0 || GwSystem.current_board_index == 6) {
-                            se = 0x105;
+                            sound = 0x105;
                         } else {
-                            se = 0x112;
+                            sound = 0x112;
                         }
-                        HuAudFXPlay(se);
-                        arg0->work[0] = 2;
-                        arg0->work[3] = 0x3C;
-                        HuWinNoWaitSet(mbdMgCallWinTbl[arg0->work[1]].id);
-                        HuWinMesClear(mbdMgCallWinTbl[arg0->work[1]].id);
-                        HuWinMesSet(mbdMgCallWinTbl[arg0->work[1]].id,
-                                           mbdMgCallListMgOfs[mbdMgCallType] + mbdMgCallMgTbl[arg0->work[1]] - 1, -2, 4);
-                        HuWinMesColSet(mbdMgCallWinTbl[arg0->work[1]].id, 1);
-                        HuWinMesPalFirstSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
-                        HuWinBGColSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
-                        HuWinMesSpeedSet(mbdMgCallWinTbl[arg0->work[1]].id, 0);
+                        HuAudFXPlay(sound);
+                        obj->work[0] = 2;
+                        obj->work[3] = 0x3C;
+                        HuWinNoWaitSet(mbdMgCallWinTbl[obj->work[1]].id);
+                        HuWinMesClear(mbdMgCallWinTbl[obj->work[1]].id);
+                        HuWinMesSet(mbdMgCallWinTbl[obj->work[1]].id,
+                                           mbdMgCallListMgOfs[mbdMgCallType] + mbdMgCallMgTbl[obj->work[1]] - 1, -2, 4);
+                        HuWinMesColSet(mbdMgCallWinTbl[obj->work[1]].id, 1);
+                        HuWinMesPalFirstSet(mbdMgCallWinTbl[obj->work[1]].id, 0xA0, 0xA0, 0xA0);
+                        HuWinBGColSet(mbdMgCallWinTbl[obj->work[1]].id, 0xFE, 0xFF, 0xD0);
+                        HuWinMesSpeedSet(mbdMgCallWinTbl[obj->work[1]].id, 0);
                     } else {
-                        arg0->scale.y = 1.0f;
-                        arg0->work[2]--;
-                        if (arg0->work[2] >= 0x80U) {
-                            arg0->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
+                        obj->scale.y = 1.0f;
+                        obj->work[2]--;
+                        if (obj->work[2] >= 0x80U) {
+                            obj->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                         }
                     }
                 }
             }
             break;
         case 2:
-            if (arg0->work[3] != 0) {
-                arg0->work[3]--;
+            if (obj->work[3] != 0) {
+                obj->work[3]--;
             } else {
-                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[arg0->work[2]];
+                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[obj->work[2]];
                 D_800CC3E0_main[mbdMgCallType]++;
                 D_800CC3E0_main[mbdMgCallType] = D_800CC3E0_main[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
-                GWMgNoSet(mbdMgCallMgTbl[arg0->work[2]]);
+                GWMgNoSet(mbdMgCallMgTbl[obj->work[2]]);
                 if ((GwSystem.current_board_index != 6) || (mbdMgCallType == 1)) {
                     MBDTelopMgTypeKill();
                     MBDMgCallClose();
                 }
             }
-            arg0->rot.z += 1.0f;
-            if (arg0->rot.z >= 13.0f) {
-                arg0->rot.z -= 13.0f;
+            obj->rot.z += 1.0f;
+            if (obj->rot.z >= 13.0f) {
+                obj->rot.z -= 13.0f;
             }
             break;
     }
     if (mbdMgCallListSpr2 != -1) {
-        for (i = 0; !(arg0->rot.z < (f32)mbdMgCallListSpinTbl[i * 2]); i++) {}
+        for (i = 0; !(obj->rot.z < (f32)mbdMgCallListSpinTbl[i * 2]); i++) {}
         HuSprPosSet(mbdMgCallListSpr2, 0,
                            (mbdMgCallListNameOfsY[mbdMgCallType] + mbdMgCallListSpinTbl[i * 2 + 1]),
-                           (mbdMgCallListRowY[mbdMgCallType] + (mbdMgCallListRowH[mbdMgCallType] * arg0->work[1])));
+                           (mbdMgCallListRowY[mbdMgCallType] + (mbdMgCallListRowH[mbdMgCallType] * obj->work[1])));
     }
 }
 
 // Animate the minigame roulette list.
-void sMBDMgCallListMain(omObjData *arg0) {
+void sMBDMgCallListMain(omObjData *obj) {
     NameDF1B0Entry *entry;
     s32 i;
-    s32 r;
-    s16 new_var;
+    s32 roll;
+    s16 offsetY;
 
-    switch (arg0->work[0]) {
+    switch (obj->work[0]) {
         case 3:
             break;
         case 0:
-            if (arg0->work[1] == 0) {
-                arg0->scale.y += 0.25f;
-                if (arg0->scale.y > 1.0f) {
-                    arg0->scale.y = 1.0f;
+            if (obj->work[1] == 0) {
+                obj->scale.y += 0.25f;
+                if (obj->scale.y > 1.0f) {
+                    obj->scale.y = 1.0f;
                 }
                 for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
-                    new_var = 0xE0;
+                    offsetY = 0xE0;
                     entry = &mbdMgCallWinTbl[i];
-                    HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                    HuWinScaleSet(entry->id, 0.0f, arg0->scale.y);
+                    HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - offsetY)));
+                    HuWinScaleSet(entry->id, 0.0f, obj->scale.y);
                 }
-                new_var = 0xE0;
-                HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
-                HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
-                if (arg0->scale.y >= 1.0f) {
-                    arg0->work[0] = 4;
-                    arg0->work[1] = 0;
+                offsetY = 0xE0;
+                HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - offsetY)));
+                HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(obj->scale.x), obj->scale.y);
+                if (obj->scale.y >= 1.0f) {
+                    obj->work[0] = 4;
+                    obj->work[1] = 0;
                 }
             } else {
-                arg0->work[1] -= 1;
+                obj->work[1] -= 1;
             }
             break;
         case 4:
-            if (arg0->work[1] != 0) {
-                arg0->work[1] -= 1;
+            if (obj->work[1] != 0) {
+                obj->work[1] -= 1;
                 break;
             }
-            arg0->scale.x += 30.0f;
-            if (arg0->scale.x > 90.0f) {
-                arg0->scale.x = 90.0f;
+            obj->scale.x += 30.0f;
+            if (obj->scale.x > 90.0f) {
+                obj->scale.x = 90.0f;
             }
             for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
-                new_var = 0xE0;
+                offsetY = 0xE0;
                 entry = &mbdMgCallWinTbl[i];
-                HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                HuWinScaleSet(entry->id, sindf(arg0->scale.x), arg0->scale.y);
+                HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - offsetY)));
+                HuWinScaleSet(entry->id, sindf(obj->scale.x), obj->scale.y);
             }
-            new_var = 0xE0;
-            HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
-            HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
-            if (arg0->scale.x >= 90.0f) {
+            offsetY = 0xE0;
+            HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - offsetY)));
+            HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(obj->scale.x), obj->scale.y);
+            if (obj->scale.x >= 90.0f) {
                 MBDMgCallCursorFXPlay();
-                arg0->work[0] = 1;
-                arg0->scale.x = 1.0f;
-                arg0->scale.z = -1.0f;
-                arg0->scale.y = 0.0f;
-                arg0->work[1] = 0;
-                arg0->work[2] = MBDRand((f32)mbdMgCallListNumTbl[mbdMgCallType]);
-                arg0->work[3] = 0;
+                obj->work[0] = 1;
+                obj->scale.x = 1.0f;
+                obj->scale.z = -1.0f;
+                obj->scale.y = 0.0f;
+                obj->work[1] = 0;
+                obj->work[2] = MBDRand((f32)mbdMgCallListNumTbl[mbdMgCallType]);
+                obj->work[3] = 0;
                 MBDMgCallCursorSprCreate();
                 mbdMgCallHelpWin2 = MBDHelpWinPosCreate(1, 0xC0, 1);
                 mbdMgCallHelpWin1 = 0;
             }
             break;
         case 1:
-            arg0->scale.z += arg0->scale.x;
-            if (arg0->scale.z >= 1.0f) {
-                if ((arg0->work[3] != 0) && (arg0->scale.x <= 0.08f)) {
-                    arg0->work[3]--;
+            obj->scale.z += obj->scale.x;
+            if (obj->scale.z >= 1.0f) {
+                if ((obj->work[3] != 0) && (obj->scale.x <= 0.08f)) {
+                    obj->work[3]--;
                 }
-                arg0->scale.z -= 1.0f;
-                if (arg0->scale.y >= 0.0f) {
-                    arg0->work[1]++;
-                    arg0->work[1] = arg0->work[1] % mbdMgCallListNumTbl[mbdMgCallType];
+                obj->scale.z -= 1.0f;
+                if (obj->scale.y >= 0.0f) {
+                    obj->work[1]++;
+                    obj->work[1] = obj->work[1] % mbdMgCallListNumTbl[mbdMgCallType];
                 } else {
-                    arg0->work[1]--;
-                    if (arg0->work[1] >= 0x80U) {
-                        arg0->work[1] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
+                    obj->work[1]--;
+                    if (obj->work[1] >= 0x80U) {
+                        obj->work[1] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                     }
                 }
                 MBDMgCallCursorFXPlay();
             }
             for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
                 entry = &mbdMgCallWinTbl[i];
-                if (i == arg0->work[1]) {
+                if (i == obj->work[1]) {
                     HuWinBGColSet(entry->id, 0, 0xC8, 0);
                     HuWinBGTPLvlSet(entry->id, 0x100);
                     HuWinPriSet(entry->id, 0x2328);
@@ -371,16 +371,16 @@ void sMBDMgCallListMain(omObjData *arg0) {
                     mbdMgCallHelpWin1 = 1;
                 }
             } else {
-                if ((arg0->work[1] == arg0->work[2]) || (arg0->scale.x < 1.0f)) {
-                    arg0->scale.x -= 0.02;
+                if ((obj->work[1] == obj->work[2]) || (obj->scale.x < 1.0f)) {
+                    obj->scale.x -= 0.02;
                 }
-                if (arg0->scale.x <= 0.08f) {
-                    arg0->scale.x = 0.08f;
-                    if ((arg0->work[1] == arg0->work[2]) && (arg0->work[3] == 0) && ((arg0->scale.z + 0.08f) >= 1.0f)) {
-                        if (arg0->scale.y != 0.0f) {
+                if (obj->scale.x <= 0.08f) {
+                    obj->scale.x = 0.08f;
+                    if ((obj->work[1] == obj->work[2]) && (obj->work[3] == 0) && ((obj->scale.z + 0.08f) >= 1.0f)) {
+                        if (obj->scale.y != 0.0f) {
                         stop:
                             HuAudFXPlay(0x105);
-                            switch (mbdMgCallMgTbl[arg0->work[2]]) {
+                            switch (mbdMgCallMgTbl[obj->work[2]]) {
                                 case 1:
                                 case 6:
                                     MBDPlayerVibrate(-1, 4);
@@ -398,42 +398,42 @@ void sMBDMgCallListMain(omObjData *arg0) {
                                     MBDPlayerVibrate(-1, 3);
                                     break;
                             }
-                            arg0->work[0] = 2;
-                            arg0->work[3] = 0x3C;
-                            HuWinNoWaitSet(mbdMgCallWinTbl[arg0->work[1]].id);
-                            HuWinMesClear(mbdMgCallWinTbl[arg0->work[1]].id);
-                            HuWinMesSet(mbdMgCallWinTbl[arg0->work[1]].id,
-                                               mbdMgCallListMgOfs[mbdMgCallType] + mbdMgCallMgTbl[arg0->work[1]] - 1, -2, 4);
-                            HuWinMesColSet(mbdMgCallWinTbl[arg0->work[1]].id, 1);
-                            HuWinMesPalFirstSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
-                            HuWinBGColSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
-                            HuWinMesSpeedSet(mbdMgCallWinTbl[arg0->work[1]].id, 0);
+                            obj->work[0] = 2;
+                            obj->work[3] = 0x3C;
+                            HuWinNoWaitSet(mbdMgCallWinTbl[obj->work[1]].id);
+                            HuWinMesClear(mbdMgCallWinTbl[obj->work[1]].id);
+                            HuWinMesSet(mbdMgCallWinTbl[obj->work[1]].id,
+                                               mbdMgCallListMgOfs[mbdMgCallType] + mbdMgCallMgTbl[obj->work[1]] - 1, -2, 4);
+                            HuWinMesColSet(mbdMgCallWinTbl[obj->work[1]].id, 1);
+                            HuWinMesPalFirstSet(mbdMgCallWinTbl[obj->work[1]].id, 0xA0, 0xA0, 0xA0);
+                            HuWinBGColSet(mbdMgCallWinTbl[obj->work[1]].id, 0xFE, 0xFF, 0xD0);
+                            HuWinMesSpeedSet(mbdMgCallWinTbl[obj->work[1]].id, 0);
                         } else {
-                            r = MBDRand(100.0f);
-                            if (r < 15) {
+                            roll = MBDRand(100.0f);
+                            if (roll < 15) {
                                 goto stop;
                             }
-                            if (r < 65) {
-                                arg0->scale.y = 1.0f;
-                                arg0->work[2]++;
-                                arg0->work[2] = arg0->work[2] % mbdMgCallListNumTbl[mbdMgCallType];
-                            } else if (r < 85) {
-                                arg0->scale.y = 1.0f;
-                                arg0->work[2] += 2;
-                                arg0->work[2] = arg0->work[2] % mbdMgCallListNumTbl[mbdMgCallType];
+                            if (roll < 65) {
+                                obj->scale.y = 1.0f;
+                                obj->work[2]++;
+                                obj->work[2] = obj->work[2] % mbdMgCallListNumTbl[mbdMgCallType];
+                            } else if (roll < 85) {
+                                obj->scale.y = 1.0f;
+                                obj->work[2] += 2;
+                                obj->work[2] = obj->work[2] % mbdMgCallListNumTbl[mbdMgCallType];
                             } else {
-                                if (r < 95) {
-                                    arg0->scale.y = -1.0f;
+                                if (roll < 95) {
+                                    obj->scale.y = -1.0f;
                                 } else {
-                                    arg0->scale.y = -1.0f;
-                                    arg0->work[2]--;
-                                    if (arg0->work[2] >= 0x80U) {
-                                        arg0->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
+                                    obj->scale.y = -1.0f;
+                                    obj->work[2]--;
+                                    if (obj->work[2] >= 0x80U) {
+                                        obj->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                                     }
                                 }
-                                arg0->work[2]--;
-                                if (arg0->work[2] >= 0x80U) {
-                                    arg0->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
+                                obj->work[2]--;
+                                if (obj->work[2] >= 0x80U) {
+                                    obj->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                                 }
                             }
                         }
@@ -442,29 +442,29 @@ void sMBDMgCallListMain(omObjData *arg0) {
             }
             break;
         case 2:
-            if (arg0->work[3] != 0) {
-                arg0->work[3]--;
+            if (obj->work[3] != 0) {
+                obj->work[3]--;
             } else {
-                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[arg0->work[2]];
+                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[obj->work[2]];
                 D_800CC3E0_main[mbdMgCallType]++;
                 D_800CC3E0_main[mbdMgCallType] = D_800CC3E0_main[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
-                GWMgNoSet(mbdMgCallMgTbl[arg0->work[2]]);
+                GWMgNoSet(mbdMgCallMgTbl[obj->work[2]]);
                 if ((GwSystem.current_board_index != 6) || (mbdMgCallType == 1)) {
                     MBDHelpWinKill(mbdMgCallHelpWin2);
                     MBDMgCallClose();
                 }
             }
-            arg0->rot.z += 1.0f;
-            if (arg0->rot.z >= 13.0f) {
-                arg0->rot.z -= 13.0f;
+            obj->rot.z += 1.0f;
+            if (obj->rot.z >= 13.0f) {
+                obj->rot.z -= 13.0f;
             }
             break;
     }
     if (mbdMgCallListSpr2 != -1) {
-        for (i = 0; !(arg0->rot.z < (f32)mbdMgCallListSpinTbl[i * 2]); i++) {}
+        for (i = 0; !(obj->rot.z < (f32)mbdMgCallListSpinTbl[i * 2]); i++) {}
         HuSprPosSet(mbdMgCallListSpr2, 0,
                            (mbdMgCallListNameOfsY[mbdMgCallType] + mbdMgCallListSpinTbl[i * 2 + 1]),
-                           (mbdMgCallListRowY[mbdMgCallType] + (mbdMgCallListRowH[mbdMgCallType] * arg0->work[1])));
+                           (mbdMgCallListRowY[mbdMgCallType] + (mbdMgCallListRowH[mbdMgCallType] * obj->work[1])));
     }
 }
 
@@ -577,7 +577,7 @@ void MBDMgCallCursorSprCreate(void) {
 }
 
 // Build the list of minigames for one type.
-void MBDMgCallListShow(s32 arg0) {
+void MBDMgCallListShow(s32 listType) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     NameWinPos *pos[2] = { mbdMgCallListPos1, mbdMgCallListPos2 };
     u8 *lists[4] = { mbdMgCallListTbl1vs1, mbdMgCallListTblDuel, mbdMgCallListTblBattle, mbdMgCallListTblDuel };
@@ -591,7 +591,7 @@ void MBDMgCallListShow(s32 arg0) {
     s32 j;
     s32 k;
 
-    mode = arg0;
+    mode = listType;
     mbdMgCallType = mode;
     ofs = (_CheckFlag(0x20) != 0) * 2;
     mbdMgCallListGroup = ofs;
@@ -866,8 +866,7 @@ void MBDShopListCloseReq(void) {
     mbdShopListObj->work[0] = 0;
 }
 
-// Fisher–Yates shuffle via selection with removal
-// Write the numbers 0..count in random order.
+// Write the numbers 0..count in random order (pick one of those left, then close the gap).
 void MBDArrayShuffle(u8 *output, s32 count) {
     s8 pool[256];
     s32 i;
@@ -1037,66 +1036,66 @@ extern f32 mbdCoinChangePos[][2];
 extern f32 mbdCoinChangePosTbl[][2];
 
 // Bob the number up or down, then squash it flat and remove it after 30 frames.
-void sMBDCoinChangeMain(omObjData *arg0) {
-    Vec sp10;
-    f32 sp20[2];
+void sMBDCoinChangeMain(omObjData *obj) {
+    Vec pos;
+    f32 screen[2];
     s32 i;
 
     switch (mbdCoinChangeMode) {
         case 1:
-            sp10.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-            sp10.y = GwPlayer[arg0->work[3]].player_obj->coords.y + 30.0f;
-            sp10.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
-            MBDCamera3Dto2D(&sp10, sp20);
+            pos.x = GwPlayer[obj->work[3]].player_obj->coords.x;
+            pos.y = GwPlayer[obj->work[3]].player_obj->coords.y + 30.0f;
+            pos.z = GwPlayer[obj->work[3]].player_obj->coords.z;
+            MBDCamera3Dto2D(&pos, screen);
             break;
         case 0:
-            sp20[0] = mbdCoinChangePosTbl[arg0->work[3]][0];
-            sp20[1] = mbdCoinChangePosTbl[arg0->work[3]][1];
+            screen[0] = mbdCoinChangePosTbl[obj->work[3]][0];
+            screen[1] = mbdCoinChangePosTbl[obj->work[3]][1];
             break;
         default:
-            sp20[0] = mbdCoinChangePos[arg0->work[3]][0];
-            sp20[1] = mbdCoinChangePos[arg0->work[3]][1];
+            screen[0] = mbdCoinChangePos[obj->work[3]][0];
+            screen[1] = mbdCoinChangePos[obj->work[3]][1];
             break;
     }
 
-    if (arg0->work[0] < 10) {
-        if (arg0->rot.x > 0.0f) {
-            arg0->trans.y -= 1.5f;
+    if (obj->work[0] < 10) {
+        if (obj->rot.x > 0.0f) {
+            obj->trans.y -= 1.5f;
         } else {
-            arg0->trans.y += 1.5f;
+            obj->trans.y += 1.5f;
         }
-        HuSprPosSet(mbdCoinChangeSpr[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
-    } else if (arg0->work[0] >= 0x18U) {
-        arg0->scale.x += 0.4f;
-        arg0->scale.y -= 0.3f;
+        HuSprPosSet(mbdCoinChangeSpr[obj->work[3]], 0, screen[0], (screen[1] + obj->trans.y));
+    } else if (obj->work[0] >= 0x18U) {
+        obj->scale.x += 0.4f;
+        obj->scale.y -= 0.3f;
 
-        if (arg0->scale.x < 0.0f) {
-            arg0->scale.x = 0.0f;
+        if (obj->scale.x < 0.0f) {
+            obj->scale.x = 0.0f;
         }
-        if (arg0->scale.y < 0.0f) {
-            arg0->scale.y = 0.0f;
-        }
-
-        for (i = 1; i < arg0->work[1]; i++) {
-            HuSprScaleSet(mbdCoinChangeSpr[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
-        }
-    } else if (arg0->work[0] >= 22) {
-        arg0->scale.y -= 0.3f;
-        if (arg0->scale.y < 0.0f) {
-            arg0->scale.y = 0.0f;
+        if (obj->scale.y < 0.0f) {
+            obj->scale.y = 0.0f;
         }
 
-        for (i = 1; i < arg0->work[1]; i++) {
-            HuSprScaleSet(mbdCoinChangeSpr[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
+        for (i = 1; i < obj->work[1]; i++) {
+            HuSprScaleSet(mbdCoinChangeSpr[obj->work[3]], i, obj->scale.x, obj->scale.y);
+        }
+    } else if (obj->work[0] >= 22) {
+        obj->scale.y -= 0.3f;
+        if (obj->scale.y < 0.0f) {
+            obj->scale.y = 0.0f;
+        }
+
+        for (i = 1; i < obj->work[1]; i++) {
+            HuSprScaleSet(mbdCoinChangeSpr[obj->work[3]], i, obj->scale.x, obj->scale.y);
         }
     }
 
-    if (arg0->work[0] >= 30) {
-        MBDCoinChangeKill(arg0->work[3]);
+    if (obj->work[0] >= 30) {
+        MBDCoinChangeKill(obj->work[3]);
         return;
     }
 
-    arg0->work[0]++;
+    obj->work[0]++;
 }
 
 // Reset the coin change pop-ups.
@@ -1114,22 +1113,22 @@ void MBDCoinChangeInit(void) {
 }
 
 // Remove one player's coin change pop-up.
-void MBDCoinChangeKill(s32 arg0) {
+void MBDCoinChangeKill(s32 playerNo) {
     s32 i;
 
-    if (mbdCoinChangeSpr[arg0] != -1) {
-        HuSprGrpKill(mbdCoinChangeSpr[arg0]);
-        mbdCoinChangeSpr[arg0] = -1;
+    if (mbdCoinChangeSpr[playerNo] != -1) {
+        HuSprGrpKill(mbdCoinChangeSpr[playerNo]);
+        mbdCoinChangeSpr[playerNo] = -1;
     }
-    if (mbdCoinChangeState[arg0] != 0) {
-        omDelObj(mbdCoinChangeState[arg0]);
-        mbdCoinChangeState[arg0] = 0;
+    if (mbdCoinChangeState[playerNo] != 0) {
+        omDelObj(mbdCoinChangeState[playerNo]);
+        mbdCoinChangeState[playerNo] = 0;
     }
 
     for (i = 0; i < UNK_SIZE2; i++) {
-        if (mbdCoinChangeDigitSpr[arg0][i] != -1) {
-            HuSprKill(mbdCoinChangeDigitSpr[arg0][i]);
-            mbdCoinChangeDigitSpr[arg0][i] = -1;
+        if (mbdCoinChangeDigitSpr[playerNo][i] != -1) {
+            HuSprKill(mbdCoinChangeDigitSpr[playerNo][i]);
+            mbdCoinChangeDigitSpr[playerNo][i] = -1;
         }
     }
 }
@@ -1147,139 +1146,139 @@ void MBDCoinChangeKillAll(void) {
 extern f32 mbdCoinChangePosTbl[][2];
 void sMBDCoinChangeMain(omObjData *);
 // Build the sprites: coin icon, sign and up to three digits (amount limited to +-999).
-void sMBDCoinChangeExec(s32 arg0, s32 arg1, s32 x, s32 y) {
-    Vec sp18;
-    f32 sp28[2];
-    omObjData *temp_v0;
-    omObjData **temp_v1;
-    s16 temp_v0_2;
-    s32 var_s1;
-    s32 var_s2;
-    void *temp_v0_3;
+void sMBDCoinChangeExec(s32 playerNo, s32 amount, s32 x, s32 y) {
+    Vec pos;
+    f32 screen[2];
+    omObjData *unusedObj;
+    omObjData **unusedObjs;
+    s16 group;
+    s32 offsetX;
+    s32 sprNo;
+    void *data;
     s32 i;
 
-    if (mbdCoinChangeSpr[arg0] == -1) {
-        if (arg1 < -999) {
-            arg1 = -999;
+    if (mbdCoinChangeSpr[playerNo] == -1) {
+        if (amount < -999) {
+            amount = -999;
         }
-        if (arg1 > 999) {
-            arg1 = 999;
+        if (amount > 999) {
+            amount = 999;
         }
-        if (arg1 == 0) {
+        if (amount == 0) {
             HuAudFXPlay(0x203);
         }
-        N81_OBJ[arg0] = omAddObj(-0x8000, 0, 0, -1, sMBDCoinChangeMain);
-        N81_OBJ[arg0]->work[0] = 0;
-        N81_OBJ[arg0]->rot.x = arg1;
-        N81_OBJ[arg0]->trans.y = 0.0f;
-        N81_OBJ[arg0]->scale.x = 1.0f;
-        N81_OBJ[arg0]->scale.y = 2.0f;
-        N81_OBJ[arg0]->work[3] = arg0;
-        N81_OBJ[arg0]->work[1] = 6;
-        mbdCoinChangeSpr[arg0] = temp_v0_2 = HuSprGrpCreate(6, 5);
-        temp_v0_3 = DataRead(0x00130112);
-        mbdCoinChangeDigitSpr[arg0][0] = HuSprResRead(temp_v0_3);
-        DataClose(temp_v0_3);
+        N81_OBJ[playerNo] = omAddObj(-0x8000, 0, 0, -1, sMBDCoinChangeMain);
+        N81_OBJ[playerNo]->work[0] = 0;
+        N81_OBJ[playerNo]->rot.x = amount;
+        N81_OBJ[playerNo]->trans.y = 0.0f;
+        N81_OBJ[playerNo]->scale.x = 1.0f;
+        N81_OBJ[playerNo]->scale.y = 2.0f;
+        N81_OBJ[playerNo]->work[3] = playerNo;
+        N81_OBJ[playerNo]->work[1] = 6;
+        mbdCoinChangeSpr[playerNo] = group = HuSprGrpCreate(6, 5);
+        data = DataRead(0x00130112);
+        mbdCoinChangeDigitSpr[playerNo][0] = HuSprResRead(data);
+        DataClose(data);
 
-        if (arg1 > 0) {
-            temp_v0_3 = DataRead(0x00130213);
+        if (amount > 0) {
+            data = DataRead(0x00130213);
         } else {
-            temp_v0_3 = DataRead(0x00130214);
+            data = DataRead(0x00130214);
         }
 
-        mbdCoinChangeDigitSpr[arg0][1] = HuSprResRead(temp_v0_3);
-        DataClose(temp_v0_3);
-        HuSprResSet(temp_v0_2, 1, mbdCoinChangeDigitSpr[arg0][0], 0);
-        HuSprPriSet(temp_v0_2, 1, 0x2010U);
-        HuSprAttrSet(temp_v0_2, 1, 0x1000);
+        mbdCoinChangeDigitSpr[playerNo][1] = HuSprResRead(data);
+        DataClose(data);
+        HuSprResSet(group, 1, mbdCoinChangeDigitSpr[playerNo][0], 0);
+        HuSprPriSet(group, 1, 0x2010U);
+        HuSprAttrSet(group, 1, 0x1000);
 
-        var_s2 = 2;
-        HuSprResSet(temp_v0_2, 2, mbdCoinChangeDigitSpr[arg0][1], 0);
-        HuSprAnmModeSet(temp_v0_2, 2, 1);
+        sprNo = 2;
+        HuSprResSet(group, 2, mbdCoinChangeDigitSpr[playerNo][1], 0);
+        HuSprAnmModeSet(group, 2, 1);
 
-        if (arg1 > 0) {
-            HuSprAnmSet(temp_v0_2, var_s2, 0xA, 0);
+        if (amount > 0) {
+            HuSprAnmSet(group, sprNo, 0xA, 0);
         } else {
-            HuSprAnmSet(temp_v0_2, var_s2, 0xB, 0);
+            HuSprAnmSet(group, sprNo, 0xB, 0);
         }
 
-        HuSprPriSet(temp_v0_2, var_s2, 0x2010);
-        HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
+        HuSprPriSet(group, sprNo, 0x2010);
+        HuSprAttrSet(group, sprNo, 0x1000);
 
-        var_s2++;
-        arg1 = (arg1 < 0) ? -arg1 : arg1;
+        sprNo++;
+        amount = (amount < 0) ? -amount : amount;
 
-        if (arg1 >= 100) {
-            HuSprResSet(temp_v0_2, var_s2, mbdCoinChangeDigitSpr[arg0][1], 0);
-            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
-            HuSprAnmSet(temp_v0_2, var_s2, (arg1 / 100), 0);
-            HuSprPriSet(temp_v0_2, var_s2, 0x2010);
-            HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
-            var_s2++;
+        if (amount >= 100) {
+            HuSprResSet(group, sprNo, mbdCoinChangeDigitSpr[playerNo][1], 0);
+            HuSprAnmModeSet(group, sprNo, 1);
+            HuSprAnmSet(group, sprNo, (amount / 100), 0);
+            HuSprPriSet(group, sprNo, 0x2010);
+            HuSprAttrSet(group, sprNo, 0x1000);
+            sprNo++;
         }
 
-        if (arg1 >= 10) {
-            HuSprResSet(temp_v0_2, var_s2, mbdCoinChangeDigitSpr[arg0][1], 0);
-            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
-            HuSprAnmSet(temp_v0_2, var_s2, ((arg1 / 10) % 10), 0);
-            HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
-            HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
-            var_s2 += 1;
+        if (amount >= 10) {
+            HuSprResSet(group, sprNo, mbdCoinChangeDigitSpr[playerNo][1], 0);
+            HuSprAnmModeSet(group, sprNo, 1);
+            HuSprAnmSet(group, sprNo, ((amount / 10) % 10), 0);
+            HuSprPriSet(group, sprNo, 0x2010U);
+            HuSprAttrSet(group, sprNo, 0x1000);
+            sprNo += 1;
         }
 
-        arg1 = arg1 % 10;
+        amount = amount % 10;
 
-        HuSprResSet(temp_v0_2, var_s2, mbdCoinChangeDigitSpr[arg0][1], 0);
-        HuSprAnmModeSet(temp_v0_2, var_s2, 1);
-        HuSprAnmSet(temp_v0_2, var_s2, arg1, 0);
-        HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
-        HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
-        var_s2++;
+        HuSprResSet(group, sprNo, mbdCoinChangeDigitSpr[playerNo][1], 0);
+        HuSprAnmModeSet(group, sprNo, 1);
+        HuSprAnmSet(group, sprNo, amount, 0);
+        HuSprPriSet(group, sprNo, 0x2010U);
+        HuSprAttrSet(group, sprNo, 0x1000);
+        sprNo++;
 
         if (x == -1 && y == -1) {
             if (mbdCoinChangeMode != 0) {
-                sp18.x = GwPlayer[arg0].player_obj->coords.x;
-                sp18.y = GwPlayer[arg0].player_obj->coords.y + 30.0f;
-                sp18.z = GwPlayer[arg0].player_obj->coords.z;
-                MBDCamera3Dto2D(&sp18, sp28);
-                HuSprPosSet(temp_v0_2, 0, sp28[0], sp28[1]);
+                pos.x = GwPlayer[playerNo].player_obj->coords.x;
+                pos.y = GwPlayer[playerNo].player_obj->coords.y + 30.0f;
+                pos.z = GwPlayer[playerNo].player_obj->coords.z;
+                MBDCamera3Dto2D(&pos, screen);
+                HuSprPosSet(group, 0, screen[0], screen[1]);
             } else {
-                HuSprPosSet(temp_v0_2, 0, mbdCoinChangePosTbl[arg0][0], mbdCoinChangePosTbl[arg0][1]);
+                HuSprPosSet(group, 0, mbdCoinChangePosTbl[playerNo][0], mbdCoinChangePosTbl[playerNo][1]);
             }
         } else {
-            HuSprPosSet(temp_v0_2, 0, x, y);
+            HuSprPosSet(group, 0, x, y);
         }
 
-        var_s1 = (var_s2 - 2);
-        var_s1 = -(var_s1 * 8);
+        offsetX = (sprNo - 2);
+        offsetX = -(offsetX * 8);
 
-        for (i = 1; i < var_s2; i++) {
-            HuSprPosSet(temp_v0_2, i, var_s1, 0);
-            var_s1 += 16;
+        for (i = 1; i < sprNo; i++) {
+            HuSprPosSet(group, i, offsetX, 0);
+            offsetX += 16;
         }
 
-        for (; var_s2 < 6; var_s2++) {
-            HuSprAttrSet(temp_v0_2, var_s2, 0x8000);
+        for (; sprNo < 6; sprNo++) {
+            HuSprAttrSet(group, sprNo, 0x8000);
         }
     }
 }
 
 // Show it over the player's status box.
-void MBDCoinChangeStatusCreate(s32 arg0, s32 arg1) {
+void MBDCoinChangeStatusCreate(s32 playerNo, s32 amount) {
     mbdCoinChangeMode = 0;
-    sMBDCoinChangeExec(arg0, arg1, -1, -1);
+    sMBDCoinChangeExec(playerNo, amount, -1, -1);
 }
 
 // Show it over the player on the board.
-void MBDCoinChangeCreate(s32 arg0, s32 arg1) {
+void MBDCoinChangeCreate(s32 playerNo, s32 amount) {
     mbdCoinChangeMode = 1;
-    sMBDCoinChangeExec(arg0, arg1, -1, -1);
+    sMBDCoinChangeExec(playerNo, amount, -1, -1);
 }
 
 // Show a coin change at a given screen position.
-void MBDCoinChangePosCreate(s32 arg0, s32 arg1, s32 x, s32 y) {
+void MBDCoinChangePosCreate(s32 playerNo, s32 amount, s32 x, s32 y) {
     mbdCoinChangeMode = 2;
-    mbdCoinChangePos[arg0][0] = x;
-    mbdCoinChangePos[arg0][1] = y;
-    sMBDCoinChangeExec(arg0, arg1, x, y);
+    mbdCoinChangePos[playerNo][0] = x;
+    mbdCoinChangePos[playerNo][1] = y;
+    sMBDCoinChangeExec(playerNo, amount, x, y);
 }

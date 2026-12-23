@@ -42,7 +42,7 @@ void sMBDScissorWipeOutProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start the banner sliding in.
+// Start wiping the board view out.
 void MBDBannerShowStart(void) {
     omAddPrcObj(sMBDScissorWipeOutProc, 4098, 0, 0);
 }
@@ -63,12 +63,12 @@ void sMBDScissorWipeInProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start the banner sliding out.
+// Start wiping the board view back in.
 void MBDBannerHideStart(void) {
     omAddPrcObj(sMBDScissorWipeInProc, 4098, 0, 0);
 }
 
-// Return 1 when the banner is fully in.
+// Return 1 when the view is fully wiped back in (mbdBannerX is mbdScissorRect.x2).
 s32 MBDBannerShownCheck(void) {
     if (mbdBannerX == 304.0f) {
         return 1;

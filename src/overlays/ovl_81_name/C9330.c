@@ -35,28 +35,28 @@ void sMBDHelpWinOpen(NameScrollWork *);
 
 // Open the window, sized to fit its message.
 void sMBDHelpWinOpen(NameScrollWork *work) {
-    NameHelpWinData *arg0 = (NameHelpWinData *)work;
+    NameHelpWinData *win = (NameHelpWinData *)work;
     s16 size[2];
 
-    if (arg0->mem != NULL) {
-        HuWinInsertMesSizeSet((u32)arg0->mem, 0);
+    if (win->mem != NULL) {
+        HuWinInsertMesSizeSet((u32)win->mem, 0);
     }
 
-    HuWinMesMaxSizeGet(1, size, (s32)mbdHelpWinMesTbl[arg0->type]);
-    if (arg0->unk02 == -1) {
-        arg0->winID = HuWinCreate(0xA0 - size[0] / 2, arg0->unk04, size[0], size[1], 0, 0);
+    HuWinMesMaxSizeGet(1, size, (s32)mbdHelpWinMesTbl[win->type]);
+    if (win->unk02 == -1) {
+        win->winID = HuWinCreate(0xA0 - size[0] / 2, win->unk04, size[0], size[1], 0, 0);
     } else {
-        arg0->winID = HuWinCreate(arg0->unk02, arg0->unk04, size[0], size[1], 0, 4);
+        win->winID = HuWinCreate(win->unk02, win->unk04, size[0], size[1], 0, 4);
     }
 
-    if (arg0->mem != NULL) {
-        HuWinInsertMesSet(arg0->winID, (u32)arg0->mem, 0);
+    if (win->mem != NULL) {
+        HuWinInsertMesSet(win->winID, (u32)win->mem, 0);
     }
-    HuWinPriSet(arg0->winID, 5);
-    HuWinBGTPLvlSet(arg0->winID, 0);
-    HuWinMesSpeedSet(arg0->winID, 0);
-    HuWinAttrChange(arg0->winID, 0, 0x20000);
-    HuWinMesSet(arg0->winID, (s32)mbdHelpWinMesTbl[arg0->type], -1, -1);
+    HuWinPriSet(win->winID, 5);
+    HuWinBGTPLvlSet(win->winID, 0);
+    HuWinMesSpeedSet(win->winID, 0);
+    HuWinAttrChange(win->winID, 0, 0x20000);
+    HuWinMesSet(win->winID, (s32)mbdHelpWinMesTbl[win->type], -1, -1);
 }
 
 // Close the help window.
@@ -65,7 +65,8 @@ void sMBDHelpWinClose(NameScrollWork *work) {
     work->offset = -1;
 }
 
-// for windows that ask to be hidden then.
+// Open and close the window as needed: windows that ask for it are hidden while D_800D6A90_main
+// is set.
 void sMBDHelpWinMain(omObjData *obj) {
     NameScrollWork *work = obj->data;
 
@@ -82,23 +83,23 @@ extern char mbdHelpWinNumFmt[];
 extern s16 D_800D41C2_main;
 
 // Create a help window.
-s32 MBDHelpWinCreate(s16 arg0, s16 arg1, s16 arg2, u16 arg3) {
+s32 MBDHelpWinCreate(s16 type, s16 x, s16 y, u16 flags) {
     NameHelpWinData *win;
     char *str;
     omObjData *obj;
 
     win = HuMemMemoryAllocTemp(sizeof(NameHelpWinData));
     if (win != NULL) {
-        win->type = arg0;
-        win->unk02 = arg1;
-        win->unk04 = arg2;
-        win->unk01 = arg3;
+        win->type = type;
+        win->unk02 = x;
+        win->unk04 = y;
+        win->unk01 = flags;
         obj = omAddObj(0x100, 0, 0, -1, sMBDHelpWinMain);
         win->obj = obj;
         obj->data = win;
         omSetStatBit(win->obj, 0x80);
         win->winID = -1;
-        if (arg0 != 6) {
+        if (type != 6) {
             win->mem = NULL;
         } else {
             str = HuMemMemoryAllocTemp(8);
@@ -111,23 +112,23 @@ s32 MBDHelpWinCreate(s16 arg0, s16 arg1, s16 arg2, u16 arg3) {
 }
 
 // Create a help window at a position.
-s32 MBDHelpWinPosCreate(s32 arg0, s32 arg1, s32 arg2) {
-    return MBDHelpWinCreate(arg0, -1, arg1, arg2);
+s32 MBDHelpWinPosCreate(s32 type, s32 y, s32 flags) {
+    return MBDHelpWinCreate(type, -1, y, flags);
 }
 
 // Remove a help window.
-void MBDHelpWinKill(s32 arg) {
-    NameHelpWin *arg0 = (NameHelpWin *)arg;
+void MBDHelpWinKill(s32 handle) {
+    NameHelpWin *win = (NameHelpWin *)handle;
 
-    if (arg0 != NULL) {
-        arg0->obj->data = NULL;
-        omDelObj(arg0->obj);
-        if (arg0->winID >= 0) {
-            HuWinKill(arg0->winID);
-            if (arg0->mem != NULL) {
-                HuMemMemoryFreeTemp(arg0->mem);
+    if (win != NULL) {
+        win->obj->data = NULL;
+        omDelObj(win->obj);
+        if (win->winID >= 0) {
+            HuWinKill(win->winID);
+            if (win->mem != NULL) {
+                HuMemMemoryFreeTemp(win->mem);
             }
         }
-        HuMemMemoryFreeTemp(arg0);
+        HuMemMemoryFreeTemp(win);
     }
 }

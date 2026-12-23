@@ -15,19 +15,19 @@ void HuParticleCountSet(s16, s32);
 
 typedef struct NameModelWork {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
+    /* 0x08 */ f32 riseSpeed;
+    /* 0x0C */ f32 turnSpeed;
 } NameModelWork;
 
 extern Vec mbdPtclRisePos;
 
 typedef struct NameEffectArgs {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
+    /* 0x00 */ s32 modelNo;
+    /* 0x04 */ s32 count;
     /* 0x08 */ Vec *pos;
     /* 0x0C */ f32 scale;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
+    /* 0x10 */ s32 delay;
+    /* 0x14 */ s32 mode;
     /* 0x18 */ char unk18[8];
 } NameEffectArgs; // sizeof 0x20
 
@@ -36,12 +36,12 @@ extern Object *mbdBurstModels[];
 // Creates several copies of a model around a point.
 void sMBDModelBurstProc(void) {
     NameEffectArgs *work = HuPrcCurrentGet()->user_data;
-    s32 modelNo = work->unk00;
-    s32 count = work->unk04;
+    s32 modelNo = work->modelNo;
+    s32 count = work->count;
     Vec *src = work->pos;
     f32 scale = work->scale;
-    s32 delay = work->unk10;
-    s32 mode = work->unk14;
+    s32 delay = work->delay;
+    s32 mode = work->mode;
     Vec pos;
     Vec ofs[6] = {
         { 0.0f, 2.0f, 0.0f },
@@ -79,55 +79,55 @@ void sMBDModelBurstProc(void) {
 void sMBDModelBurstProc(void);
 
 // Start a burst of copies of a model around a point.
-Process *MBDModelBurstCreate(s32 arg0, s32 arg1, Vec *pos, f32 scale, s32 arg4) {
+Process *MBDModelBurstCreate(s32 modelNo, s32 count, Vec *pos, f32 scale, s32 delay) {
     Process *process = omAddPrcObj(sMBDModelBurstProc, 0, 0, 0x40);
     NameEffectArgs *work = HuMemMemoryAlloc(process->heap, sizeof(NameEffectArgs));
 
     process->user_data = work;
-    work->unk00 = arg0;
-    work->unk04 = arg1;
+    work->modelNo = modelNo;
+    work->count = count;
     work->pos = pos;
     work->scale = scale;
-    work->unk10 = arg4;
-    work->unk14 = 0;
+    work->delay = delay;
+    work->mode = 0;
     return process;
 }
 
 // Same burst without the see-through render settings.
-Process *MBDModelBurstPlainCreate(s32 arg0, s32 arg1, Vec *pos, f32 scale, s32 arg4) {
+Process *MBDModelBurstPlainCreate(s32 modelNo, s32 count, Vec *pos, f32 scale, s32 delay) {
     Process *process = omAddPrcObj(sMBDModelBurstProc, 0, 0, 0x40);
     NameEffectArgs *work = HuMemMemoryAlloc(process->heap, sizeof(NameEffectArgs));
 
     process->user_data = work;
-    work->unk00 = arg0;
-    work->unk04 = arg1;
+    work->modelNo = modelNo;
+    work->count = count;
     work->pos = pos;
     work->scale = scale;
-    work->unk10 = arg4;
-    work->unk14 = 1;
+    work->delay = delay;
+    work->mode = 1;
     return process;
 }
 
 typedef struct NameMoveArgs {
     /* 0x00 */ s32 type;
     /* 0x04 */ Vec *start;
-    /* 0x08 */ Vec *end;
+    /* 0x08 */ Vec *vel;
     /* 0x0C */ f32 scale;
     /* 0x10 */ Object *object;
-    /* 0x14 */ s32 flag;
+    /* 0x14 */ s32 delay;
     /* 0x18 */ char unk18[8];
 } NameMoveArgs; // sizeof 0x20
 
 // Move an animated model until its motion ends, then remove it.
 void sMBDModelAnimMoveProc(void) {
     NameMoveArgs *args = HuPrcCurrentGet()->user_data;
-    Vec *src = args->end;
+    Vec *velPtr = args->vel;
     Vec vel = { 0.0f, 0.0f, 0.0f };
     Object *obj = args->object;
-    s32 delay = args->flag;
+    s32 delay = args->delay;
 
-    if (src != NULL) {
-        HuVecCopy3F(&vel, src);
+    if (velPtr != NULL) {
+        HuVecCopy3F(&vel, velPtr);
     }
     if (delay != 0) {
         HuPrcSleep(delay - 1);
@@ -143,7 +143,7 @@ void sMBDModelAnimMoveProc(void) {
 }
 
 // Create a one-shot animated model with a motion speed.
-Process *MBDModelAnimCreateSpeed(s32 type, Vec *start, Vec *end, f32 scale, s32 flag, f32 speed) {
+Process *MBDModelAnimCreateSpeed(s32 type, Vec *start, Vec *vel, f32 scale, s32 delay, f32 speed) {
     Object *object = MBDModelCreate(type, NULL);
     Process *process;
     NameMoveArgs *work;
@@ -153,7 +153,7 @@ Process *MBDModelAnimCreateSpeed(s32 type, Vec *start, Vec *end, f32 scale, s32 
     Hu3DModelRemakeStatic(object->omObj1->model[0]);
     Hu3DMotionSpeedSet(object->omObj1->model[0], speed);
     MBDModelTempAllocFree(object);
-    if (flag) {
+    if (delay) {
         Hu3DMotionAttrChange(object->omObj1->model[0], 2, 1);
         MBDModelDispOff(object);
     } else {
@@ -166,21 +166,21 @@ Process *MBDModelAnimCreateSpeed(s32 type, Vec *start, Vec *end, f32 scale, s32 
     process->user_data = work;
     work->type = type;
     work->start = start;
-    work->end = end;
+    work->vel = vel;
     work->scale = scale;
     work->object = object;
-    work->flag = flag;
+    work->delay = delay;
     return process;
 }
 
 // Create a one-shot animated model that can wait before starting.
-void MBDModelAnimCreateDelay(s32 arg0, Vec *arg1, Vec *arg2, f32 arg3, s32 arg4) {
-    MBDModelAnimCreateSpeed(arg0, arg1, arg2, arg3, arg4, 1.0f);
+void MBDModelAnimCreateDelay(s32 type, Vec *start, Vec *vel, f32 scale, s32 delay) {
+    MBDModelAnimCreateSpeed(type, start, vel, scale, delay, 1.0f);
 }
 
 // Create a one-shot animated model.
-void MBDModelAnimCreate(s32 arg0, Vec *arg1, Vec *arg2, f32 arg3) {
-    MBDModelAnimCreateSpeed(arg0, arg1, arg2, arg3, 0, 1.0f);
+void MBDModelAnimCreate(s32 type, Vec *start, Vec *vel, f32 scale) {
+    MBDModelAnimCreateSpeed(type, start, vel, scale, 0, 1.0f);
 }
 
 // Particle hook: pieces fly out from a ball shape and slow down.
@@ -228,7 +228,7 @@ void sMBDPtclBurstHook(s16 modelId) {
 }
 
 // Create a particle model with a hook.
-s32 MBDPtclModelCreate(s32 file, s32 arg1) {
+s32 MBDPtclModelCreate(s32 file, s32 count) {
     s32 model = (u16)(s16)ModelRead3(file, 0xAA9);
 
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
@@ -240,13 +240,13 @@ s32 MBDPtclModelCreate(s32 file, s32 arg1) {
     Hu3DModelCameraSet(model, 1);
     Hu3DMotionSpeedSet(model, 0.5f);
     Hu3DModelScaleSet(model, 0.1f, 0.1f, 0.1f);
-    HuParticleSetup((s16)model, -1, arg1, sMBDPtclBurstHook);
+    HuParticleSetup((s16)model, -1, count, sMBDPtclBurstHook);
     return model;
 }
 
 // Remove a particle model.
-void MBDPtclModelKill(s16 arg0) {
-    Hu3DModelKill(arg0);
+void MBDPtclModelKill(s16 model) {
+    Hu3DModelKill(model);
 }
 
 // Set the position of a particle model.
@@ -273,7 +273,7 @@ s32 MBDModelMotionDoneCheck(s32 model) {
 
 void HuParticleSetup(s16, s32, s32, void *);
 void sMBDPtclRiseMain(void);
-void MBDPtclRiseParamSet(s16 model, f32 a, f32 b);
+void MBDPtclRiseParamSet(s16 model, f32 riseSpeed, f32 turnSpeed);
 void sMBDPtclRiseHook(s16 modelId);
 
 // Create the rising particle effect.
@@ -320,11 +320,11 @@ void MBDPtclRiseKill(void) {
 }
 
 // Set the rise and turn speeds.
-void MBDPtclRiseParamSet(s16 model, f32 a, f32 b) {
+void MBDPtclRiseParamSet(s16 model, f32 riseSpeed, f32 turnSpeed) {
     NameModelWork *work = (NameModelWork *)HmfModelData[model].unkBC;
 
-    work->unk08 = a;
-    work->unk0C = b;
+    work->riseSpeed = riseSpeed;
+    work->turnSpeed = turnSpeed;
 }
 
 // Start one unused particle at a random place on the ring.

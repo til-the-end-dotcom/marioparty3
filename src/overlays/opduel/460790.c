@@ -292,16 +292,16 @@ void opduel_TitleShow(void) {
     HuPrcSleep(10);
     opduel_LogoSprSet = MBDSprSetCreate(1, 0);
     data = DataRead(logos.file[opduel_BoardNo]);
-    opduel_LogoSprSet->unk_0C[0] = HuSprResRead(data);
+    opduel_LogoSprSet->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(opduel_LogoSprSet->unk_0A, 0, opduel_LogoSprSet->unk_0C[0], 0);
-    HuSprPriSet(opduel_LogoSprSet->unk_0A, 0, 10);
-    HuSprAttrSet(opduel_LogoSprSet->unk_0A, 0, 0);
-    HuSprPosSet(opduel_LogoSprSet->unk_0A, 0, 160, 100);
-    HuSprScaleSet(opduel_LogoSprSet->unk_0A, 0, 0.0f, 0.0f);
+    HuSprResSet(opduel_LogoSprSet->group, 0, opduel_LogoSprSet->sprites[0], 0);
+    HuSprPriSet(opduel_LogoSprSet->group, 0, 10);
+    HuSprAttrSet(opduel_LogoSprSet->group, 0, 0);
+    HuSprPosSet(opduel_LogoSprSet->group, 0, 160, 100);
+    HuSprScaleSet(opduel_LogoSprSet->group, 0, 0.0f, 0.0f);
     scale = 0.5f;
     for (angle = 0.0f; angle <= 720.0f; angle += 45.0f) {
-        HuSprScaleSet(opduel_LogoSprSet->unk_0A, 0, sindf(angle) * scale + 1.0f, sindf(angle) * scale + 1.0f);
+        HuSprScaleSet(opduel_LogoSprSet->group, 0, sindf(angle) * scale + 1.0f, sindf(angle) * scale + 1.0f);
         scale -= 0.03125f;
         if (scale < 0.0f) {
             scale = 0.0f;
@@ -309,15 +309,15 @@ void opduel_TitleShow(void) {
         HuPrcVSleep();
     }
     HuPrcSleep(20);
-    HuSprScaleSet(opduel_LogoSprSet->unk_0A, 0, 1.0f, 1.0f);
+    HuSprScaleSet(opduel_LogoSprSet->group, 0, 1.0f, 1.0f);
     opduel_NameSprSet = MBDSprSetCreate(1, 0);
     data = DataRead(names.file[opduel_BoardNo]);
-    opduel_NameSprSet->unk_0C[0] = HuSprResRead(data);
+    opduel_NameSprSet->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(opduel_NameSprSet->unk_0A, 0, opduel_NameSprSet->unk_0C[0], 0);
-    HuSprPriSet(opduel_NameSprSet->unk_0A, 0, 9);
-    HuSprAttrSet(opduel_NameSprSet->unk_0A, 0, 0);
-    HuSprPosSet(opduel_NameSprSet->unk_0A, 0, 160, 130);
+    HuSprResSet(opduel_NameSprSet->group, 0, opduel_NameSprSet->sprites[0], 0);
+    HuSprPriSet(opduel_NameSprSet->group, 0, 9);
+    HuSprAttrSet(opduel_NameSprSet->group, 0, 0);
+    HuSprPosSet(opduel_NameSprSet->group, 0, 160, 130);
     HuPrcSleep(75);
     MBDSprSetKill(opduel_NameSprSet);
     MBDSprSetKill(opduel_LogoSprSet);

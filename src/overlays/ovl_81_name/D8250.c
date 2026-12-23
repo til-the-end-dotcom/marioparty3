@@ -2,13 +2,13 @@
 #include "ovl_81.h"
 
 typedef struct NameF1340Args {
-    /* 0x00 */ s32 arg0;
-    /* 0x04 */ s16 arg2;
+    /* 0x00 */ s32 mesList;
+    /* 0x04 */ s16 winId;
 } NameF1340Args;
 
 typedef struct NamePauseMesWork {
-    /* 0x00 */ s32 *mes;
-    /* 0x04 */ u16 unk_04;
+    /* 0x00 */ s32 *mesList;
+    /* 0x04 */ u16 winId;
 } NamePauseMesWork;
 
 extern u32 mbdPlayerMotionFileTbl[];
@@ -59,20 +59,20 @@ s32 HuCharDataIdTableGet(s16, s16, s16);
 void Duel_ClearPartnerObjects(void);
 s32 MBDStatusHideCheck(void);
 void sMBDPausePadCursorPosSet(UnkBoard4 *, s16);
-void sMBDPausePadFlashSet(s16 arg0);
+void sMBDPausePadFlashSet(s16 on);
 void sMBDPausePadFlashMain(void);
-void MBDPauseDlgMesSet(s16 arg0, s32 arg1);
-void sMBDPausePadSwap(GW_PLAYER *arg0, s16 arg1);
-s32 sMBDPausePadNextGet(GW_PLAYER *arg0, s16 arg1);
+void MBDPauseDlgMesSet(s16 winId, s32 mesNo);
+void sMBDPausePadSwap(GW_PLAYER *player, s16 padNo);
+s32 sMBDPausePadNextGet(GW_PLAYER *player, s16 dir);
 void MBDPlayerComLevelSet(s32 player, u8 difficulty);
-void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
+void MBDPlayerModelCreate(s16 playerNo, u32 *motionList, s32 type);
 UnkBoard8 *MBDPauseTurnNumCreate(void);
-void MBDGuidePosSet(UnkMBGuideData *arg0, s16 arg1, s16 arg2);
-static s32 sMBDPausePadHumanCheck(s16 arg0);
-static s16 MBDPauseMainScrExec(s32 arg0);
-static s32 MBDPausePadCfgExec(s32 arg0);
-static s32 MBDPauseOptionExec(s32 arg0);
-static s32 MBDPauseQuitWinExec(s32 arg0);
+void MBDGuidePosSet(UnkMBGuideData *guide, s16 y, s16 yOfs);
+static s32 sMBDPausePadHumanCheck(s16 padNo);
+static s16 MBDPauseMainScrExec(s32 padNo);
+static s32 MBDPausePadCfgExec(s32 padNo);
+static s32 MBDPauseOptionExec(s32 padNo);
+static s32 MBDPauseQuitWinExec(s32 padNo);
 GW_PLAYER *MBDGetPlayerStruct(s32);
 void MBDModelChange(Object *, u8);
 void MBDPartnerMotionSpeedSet(s32, f32);
@@ -82,30 +82,31 @@ void HuCharTexAnimAttrChange(s16, s16, s32, s32);
 u8 HuSprAnimDataLoad(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 void MBDPauseMesMain(void);
-UnkMBGuideData *MBDGuideCreate(u32 *arg0, s32 arg1);
-void MBDGuideKill(UnkMBGuideData *arg0);
-void sMBDPauseGuideMove(UnkMBGuideData *arg0, s16 arg1);
-Process *MBDPauseMesCreate(s32 arg0, s32 arg1, s32 arg2);
-void sMBDPauseMesKill(Process *arg0);
+UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs);
+void MBDGuideKill(UnkMBGuideData *guide);
+void sMBDPauseGuideMove(UnkMBGuideData *guide, s16 targetY);
+Process *MBDPauseMesCreate(s32 mesList, s32 helpF, s32 winId);
+void sMBDPauseMesKill(Process *proc);
 s16 sMBDPauseWinInputGet(void);
-void sMBDPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1);
+void sMBDPauseOptionSprSet(UnkBoard8 *set, s32 option);
 
-// is there some kind of macro at play here? the cast to u8 is weird because `work` used to be u8[] in mp1/mp2
-void MBDGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
-    arg0->omObj1->work[0] = (u8)HuCharTexAnimLoad(arg0->omObj1->model[0], arg1, arg2, arg3);
-    arg0->omObj1->work[1] = (u8)arg1;
-    arg0->omObj1->work[2] = (u8)arg2;
+// Set up an object's eye animation and keep its handle, animation and character in the object's
+// work bytes. (The u8 casts are left from when work was a byte array in the earlier games.)
+void MBDGuideFaceCreate(Object *obj, s16 anim, s16 chr, s32 frame) {
+    obj->omObj1->work[0] = (u8)HuCharTexAnimLoad(obj->omObj1->model[0], anim, chr, frame);
+    obj->omObj1->work[1] = (u8)anim;
+    obj->omObj1->work[2] = (u8)chr;
 }
 
 // Create a player's eye animation.
-void MBDPlayerEyeMotionCreate(GW_PLAYER *player, s16 arg1, s16 arg2) {
+void MBDPlayerEyeMotionCreate(GW_PLAYER *player, s16 anim, s16 motion) {
     s16 chr = player->chr;
     Object *obj = player->player_obj;
-    s32 r = HuCharDataIdTableGet(chr, arg1, arg2);
+    s32 eyeAnim = HuCharDataIdTableGet(chr, anim, motion);
 
-    if (r != -1) {
-        obj->omObj1->work[0] = (u8)HuCharTexAnimLoad(obj->omObj1->model[0], arg1, chr, r);
-        obj->omObj1->work[1] = (u8)arg1;
+    if (eyeAnim != -1) {
+        obj->omObj1->work[0] = (u8)HuCharTexAnimLoad(obj->omObj1->model[0], anim, chr, eyeAnim);
+        obj->omObj1->work[1] = (u8)anim;
         obj->omObj1->work[2] = (u8)chr;
     }
 }
@@ -114,21 +115,21 @@ void MBDPlayerEyeMotionCreate(GW_PLAYER *player, s16 arg1, s16 arg2) {
 void MBDStub2(void) {
 }
 
-// Set the guide's face.
-void MBDGuideFaceSet(Object *obj, s32 arg) {
+// Change the picture file of an object's eye animation (used for faces).
+void MBDGuideFaceSet(Object *obj, s32 fileNo) {
     HuAnimDataRelease(obj->omObj1->work[0]);
-    obj->omObj1->work[0] = HuSprAnimDataLoad(arg);
+    obj->omObj1->work[0] = HuSprAnimDataLoad(fileNo);
     HuCharTexAnimStart(obj->omObj1->model[0], obj->omObj1->work[1], obj->omObj1->work[2], obj->omObj1->work[0]);
 }
 
 // Change a player's eye animation.
-void MBDPlayerEyeMotionSet(GW_PLAYER *player, s16 arg1) {
+void MBDPlayerEyeMotionSet(GW_PLAYER *player, s16 motion) {
     Object *obj = player->player_obj;
-    s32 r = HuCharDataIdTableGet((s16)obj->omObj1->work[2], (s16)obj->omObj1->work[1], arg1);
+    s32 eyeAnim = HuCharDataIdTableGet((s16)obj->omObj1->work[2], (s16)obj->omObj1->work[1], motion);
 
-    if (r != -1) {
+    if (eyeAnim != -1) {
         HuAnimDataRelease(obj->omObj1->work[0]);
-        obj->omObj1->work[0] = HuSprAnimDataLoad(r);
+        obj->omObj1->work[0] = HuSprAnimDataLoad(eyeAnim);
         HuCharTexAnimStart(obj->omObj1->model[0], obj->omObj1->work[1], obj->omObj1->work[2], obj->omObj1->work[0]);
     }
 }
@@ -143,42 +144,42 @@ void MBDPlayerEyeOff(Object *obj) {
     HuCharTexAnimAttrChange((s16)obj->omObj1->work[1], (s16)obj->omObj1->work[2], 1, 0);
 }
 
-// Get the text number used by the pause menu.
-s32 MBDPauseMesNumGet(s32 arg0) {
-    return arg0;
+// Returns the message number unchanged.
+s32 MBDPauseMesNumGet(s32 mesNo) {
+    return mesNo;
 }
 
 // Show a number with digit sprites.
-void sMBDPauseNumSprSet(UnkBoard8 *arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
-    u8 temp_s0;
-    void *temp_s5;
+void sMBDPauseNumSprSet(UnkBoard8 *set, s16 member, s16 value, s16 x, u16 y) {
+    u8 digit;
+    void *data;
     s32 i;
 
-    temp_s5 = DataRead(0x13008A);
-    sprintf(D_800D5218_main, "%2d", arg2);
+    data = DataRead(0x13008A);
+    sprintf(D_800D5218_main, "%2d", value);
 
     for (i = 0; i < 2; i++) {
-        temp_s0 = D_800D5218_main[i];
-        arg0->model[arg1] = HuSprResRead(temp_s5);
-        if (temp_s0 != 0x20) {
-            HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], temp_s0 - 0x30);
+        digit = D_800D5218_main[i];
+        set->model[member] = HuSprResRead(data);
+        if (digit != 0x20) {
+            HuSprResSet(set->spriteGroup, member, set->model[member], digit - 0x30);
         } else {
-            HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], 0xA);
+            HuSprResSet(set->spriteGroup, member, set->model[member], 0xA);
         }
 
-        HuSprPriSet(arg0->spriteGroup, arg1, 7);
-        HuSprAttrSet(arg0->spriteGroup, arg1, 0x01001000);
-        HuSprPosSet(arg0->spriteGroup, arg1, arg3, arg4);
-        HuSprColorSet(arg0->spriteGroup, arg1, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
-        arg1 += 1;
-        arg3 += 0xE;
+        HuSprPriSet(set->spriteGroup, member, 7);
+        HuSprAttrSet(set->spriteGroup, member, 0x01001000);
+        HuSprPosSet(set->spriteGroup, member, x, y);
+        HuSprColorSet(set->spriteGroup, member, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
+        member += 1;
+        x += 0xE;
     }
-    DataClose(temp_s5);
+    DataClose(data);
 }
 
 // Create the turn counter of the pause menu.
 UnkBoard8 *MBDPauseTurnNumCreate(void) {
-    UnkBoard8 *board = (UnkBoard8 *)MBDSprSetCreate(0x10, 0);
+    UnkBoard8 *set = (UnkBoard8 *)MBDSprSetCreate(0x10, 0);
     void *data;
 
     if (GwSystem.playMode & 4) {
@@ -191,104 +192,104 @@ UnkBoard8 *MBDPauseTurnNumCreate(void) {
         mbdPauseColorNo = 1;
         data = DataRead(0x130086);
     }
-    board->model[0] = HuSprResRead(data);
-    HuSprResSet(board->spriteGroup, 0, board->model[0], 0);
-    HuSprPriSet(board->spriteGroup, 0, 7);
-    HuSprAttrSet(board->spriteGroup, 0, 0x1000);
-    HuSprPosSet(board->spriteGroup, 0, 0xA0, 0x73);
-    HuSprColorSet(board->spriteGroup, 0, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
+    set->model[0] = HuSprResRead(data);
+    HuSprResSet(set->spriteGroup, 0, set->model[0], 0);
+    HuSprPriSet(set->spriteGroup, 0, 7);
+    HuSprAttrSet(set->spriteGroup, 0, 0x1000);
+    HuSprPosSet(set->spriteGroup, 0, 0xA0, 0x73);
+    HuSprColorSet(set->spriteGroup, 0, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
     DataClose(data);
     if (GwSystem.total_turns == 20) {
         data = DataRead(0x130088);
     } else {
         data = DataRead(0x130089);
     }
-    board->model[1] = HuSprResRead(data);
-    HuSprResSet(board->spriteGroup, 1, board->model[1], 0);
-    HuSprPriSet(board->spriteGroup, 1, 7);
-    HuSprAttrSet(board->spriteGroup, 1, 0x1000);
-    HuSprPosSet(board->spriteGroup, 1, 0xA0, 0x90);
-    HuSprColorSet(board->spriteGroup, 1, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
+    set->model[1] = HuSprResRead(data);
+    HuSprResSet(set->spriteGroup, 1, set->model[1], 0);
+    HuSprPriSet(set->spriteGroup, 1, 7);
+    HuSprAttrSet(set->spriteGroup, 1, 0x1000);
+    HuSprPosSet(set->spriteGroup, 1, 0xA0, 0x90);
+    HuSprColorSet(set->spriteGroup, 1, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
     DataClose(data);
     if (GwSystem.total_turns == 20) {
-        sMBDPauseNumSprSet(board, 2, 20, 0xCB, 0x90);
-        sMBDPauseNumSprSet(board, 4, GwSystem.current_turn, 0xA1, 0x90);
+        sMBDPauseNumSprSet(set, 2, 20, 0xCB, 0x90);
+        sMBDPauseNumSprSet(set, 4, GwSystem.current_turn, 0xA1, 0x90);
     }
     data = DataRead(0x130083);
-    board->model[6] = HuSprResRead(data);
-    HuSprResSet(board->spriteGroup, 6, board->model[6], 0);
-    HuSprPriSet(board->spriteGroup, 6, 7);
-    HuSprAttrSet(board->spriteGroup, 6, 0x1000);
-    HuSprPosSet(board->spriteGroup, 6, 0xA0, 0x3C);
+    set->model[6] = HuSprResRead(data);
+    HuSprResSet(set->spriteGroup, 6, set->model[6], 0);
+    HuSprPriSet(set->spriteGroup, 6, 7);
+    HuSprAttrSet(set->spriteGroup, 6, 0x1000);
+    HuSprPosSet(set->spriteGroup, 6, 0xA0, 0x3C);
     DataClose(data);
     data = DataRead(mbdPauseMapFileTbl[GwSystem.current_board_index]);
-    board->model[7] = HuSprResRead(data);
-    HuSprResSet(board->spriteGroup, 7, board->model[7], 0);
-    HuSprPriSet(board->spriteGroup, 7, 6);
-    HuSprAttrSet(board->spriteGroup, 7, 0x1000);
-    HuSprPosSet(board->spriteGroup, 7, 0xA0, 0x22);
+    set->model[7] = HuSprResRead(data);
+    HuSprResSet(set->spriteGroup, 7, set->model[7], 0);
+    HuSprPriSet(set->spriteGroup, 7, 6);
+    HuSprAttrSet(set->spriteGroup, 7, 0x1000);
+    HuSprPosSet(set->spriteGroup, 7, 0xA0, 0x22);
     DataClose(data);
-    return board;
+    return set;
 }
 
 // Remove the turn counter.
-void sMBDPauseTurnNumKill(UnkBoard4 *arg0) {
-    MBDSprSetKill(arg0);
+void sMBDPauseTurnNumKill(UnkBoard4 *set) {
+    MBDSprSetKill(set);
 }
 
 // First page of the pause menu.
-s16 MBDPauseMainScrExec(s32 arg0) {
-    Unk3 *temp_s2;
-    Unk3 *temp_s3;
-    s16 var_s0;
-    UnkBoard8 *temp_s1;
+s16 MBDPauseMainScrExec(s32 padNo) {
+    Unk3 *scr2;
+    Unk3 *scr1;
+    s16 next;
+    UnkBoard8 *turnSet;
 
-    temp_s3 = MBDHelpWinPosCreate(0xA, 0xAE, 0);
-    temp_s2 = MBDHelpWinPosCreate(5, 0xBC, 0);
-    temp_s1 = MBDPauseTurnNumCreate();
+    scr1 = MBDHelpWinPosCreate(0xA, 0xAE, 0);
+    scr2 = MBDHelpWinPosCreate(5, 0xBC, 0);
+    turnSet = MBDPauseTurnNumCreate();
     HuPrcVSleep();
 
     while (1) {
         HuPrcVSleep();
-        if (D_800D5558_main[arg0] & 0x8000) {
-            var_s0 = 4;
+        if (D_800D5558_main[padNo] & 0x8000) {
+            next = 4;
             break;
-        } else if (D_800D5558_main[arg0] & 0x1000) {
-            var_s0 = 0;
+        } else if (D_800D5558_main[padNo] & 0x1000) {
+            next = 0;
             break;
         }
     }
 
-    sMBDPauseTurnNumKill(temp_s1);
-    MBDHelpWinKill(temp_s3);
-    MBDHelpWinKill(temp_s2);
-    return var_s0;
+    sMBDPauseTurnNumKill(turnSet);
+    MBDHelpWinKill(scr1);
+    MBDHelpWinKill(scr2);
+    return next;
 }
 
 // Move the guide in the pause menu.
-void sMBDPauseGuideMove(UnkMBGuideData *arg0, s16 arg1) {
+void sMBDPauseGuideMove(UnkMBGuideData *guide, s16 targetY) {
     s32 i;
     Object *obj;
-    s16 temp_s2;
-    s16 temp = arg0->spriteGroup;
+    s16 step;
+    s16 y = guide->spriteGroup;
 
-    obj = arg0->obj;
+    obj = guide->obj;
     obj->velocity.y = 4.0f;
     obj->velocity.z = -0.5f;
-    temp_s2 = (arg1 - temp) / 14;
+    step = (targetY - y) / 14;
 
     for (i = 0; i < 14; i++) {
-        temp = arg0->spriteGroup;
-        MBDGuidePosSet(arg0, (temp + temp_s2), 8);
+        y = guide->spriteGroup;
+        MBDGuidePosSet(guide, (y + step), 8);
         HuPrcVSleep();
     }
-    MBDGuidePosSet(arg0, arg1, 8);
+    MBDGuidePosSet(guide, targetY, 8);
 }
 
 // Set the message of the pause window.
-void MBDPauseDlgMesSet(s16 arg0, s32 arg1) {
-    HuWinMesClear(arg0);
-    HuWinMesSet(arg0, MBDPauseMesNumGet(arg1), -1, -1);
+void MBDPauseDlgMesSet(s16 winId, s32 mesNo) {
+    HuWinMesClear(winId);
+    HuWinMesSet(winId, MBDPauseMesNumGet(mesNo), -1, -1);
 }
 
 // Set the help message.
@@ -298,28 +299,28 @@ void MBDPauseHelpMesSet(s32 window, s16 index) {
 }
 
 // Create a help message window.
-s32 MBDPauseHelpMesCreate(s16 arg0, s16 arg1, s16 arg2) {
-    s16 sp18[2];
-    s16 sp20[2];
+s32 MBDPauseHelpMesCreate(s16 index, s16 x, s16 y) {
+    s16 size0[2];
+    s16 size1[2];
     s32 win;
 
-    HuWinMesMaxSizeGet(1, sp18, mbdPauseHelpMesTbl[0]);
-    HuWinMesMaxSizeGet(1, sp20, mbdPauseHelpMesTbl[1]);
+    HuWinMesMaxSizeGet(1, size0, mbdPauseHelpMesTbl[0]);
+    HuWinMesMaxSizeGet(1, size1, mbdPauseHelpMesTbl[1]);
 
-    if (sp20[0] > sp18[0]) {
-        mbdPauseWinSize[0] = sp20[0];
+    if (size1[0] > size0[0]) {
+        mbdPauseWinSize[0] = size1[0];
     } else {
-        mbdPauseWinSize[0] = sp18[0];
+        mbdPauseWinSize[0] = size0[0];
     }
-    mbdPauseWinSize[1] = sp18[1];
-    arg1 += 0xA0;
-    win = HuWinCreate(arg1 - (mbdPauseWinSize[0] / 2), arg2,
+    mbdPauseWinSize[1] = size0[1];
+    x += 0xA0;
+    win = HuWinCreate(x - (mbdPauseWinSize[0] / 2), y,
                              mbdPauseWinSize[0], mbdPauseWinSize[1], 0, 4);
     HuWinPriSet(win, 9);
     HuWinBGTPLvlSet(win, 0);
     HuWinMesSpeedSet(win, 0);
     HuWinAttrChange(win, 0, 0x20000);
-    MBDPauseHelpMesSet(win, arg0);
+    MBDPauseHelpMesSet(win, index);
     return win;
 }
 
@@ -336,8 +337,8 @@ void MBDPauseMesMain(void) {
 
     work = HuPrcCurrentGet()->user_data;
 
-    mes = work->mes;
-    sel = work->unk_04;
+    mes = work->mesList;
+    sel = work->winId;
     system = &GwSystem;
     prev = -1;
 
@@ -455,25 +456,25 @@ void MBDPauseMesMain(void) {
     }
 }
 
-// draws a message?
-Process *MBDPauseMesCreate(s32 arg0, s32 arg1, s32 arg2) {
+// Start the process that keeps the pause menu message window up to date.
+Process *MBDPauseMesCreate(s32 mesList, s32 helpF, s32 winId) {
     Process *process = omAddPrcObj(MBDPauseMesMain, 0x1005, 0, 0x40);
     NameF1340Args *args = HuMemMemoryAlloc(process->heap, sizeof(NameF1340Args));
 
     process->user_data = args;
-    args->arg0 = arg0;
-    args->arg2 = arg2;
-    mbdPauseTurnNumF = arg1;
+    args->mesList = mesList;
+    args->winId = winId;
+    mbdPauseTurnNumF = helpF;
     return process;
 }
 
 // Remove a pause message.
-void sMBDPauseMesKill(Process *arg0) {
+void sMBDPauseMesKill(Process *proc) {
     if (mbdPauseTurnNumF != 0) {
         HuWinKill(mbdPauseWinId1);
         HuWinKill(mbdPauseWinId2);
     }
-    omDelPrcObj(arg0);
+    omDelPrcObj(proc);
 }
 
 // Create the quit question window.
@@ -489,31 +490,31 @@ s16 MBDPauseQuitMesCreate(s32 mess, s16 y) {
 
 // Read the input for a pause window.
 s16 sMBDPauseWinInputGet(void) {
-    s16 var_t0;
-    s16 var_a1;
+    s16 result;
+    s16 winId;
 
-    var_t0 = 0;
-    var_a1 = D_800CC69C_main->unk64;
-    while (D_800CC69C_main[var_a1].unk64 != -1) {
-        if (D_800CC69C_main[var_a1].unk_38 & 0x40) {
-            var_t0 |= (u8)D_800CC69C_main[var_a1].unk20; // TODO: why required cast?
+    result = 0;
+    winId = D_800CC69C_main->unk64;
+    while (D_800CC69C_main[winId].unk64 != -1) {
+        if (D_800CC69C_main[winId].unk_38 & 0x40) {
+            result |= (u8)D_800CC69C_main[winId].unk20; // TODO: why required cast?
         }
-        var_a1 = D_800CC69C_main[var_a1].unk64;
+        winId = D_800CC69C_main[winId].unk64;
     }
 
     if (GwSystem.playMode & 4) {
-        var_t0 = 1;
+        result = 1;
     }
-    return var_t0;
+    return result;
 }
 
 // Show the current value of one option.
-void sMBDPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1) {
+void sMBDPauseOptionSprSet(UnkBoard8 *set, s32 option) {
     void *data;
     s32 dataNum;
     GW_SYSTEM *system = &GwSystem;
 
-    switch (arg1) {
+    switch (option) {
         case 1:
             dataNum = mbdPauseMesExplainTbl[system->show_minigame_explanations];
             break;
@@ -541,20 +542,20 @@ void sMBDPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1) {
     }
 
     data = DataRead(dataNum);
-    HuSprKill(arg0->model[arg1]);
-    arg0->model[arg1] = HuSprResRead(data);
+    HuSprKill(set->model[option]);
+    set->model[option] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], 0);
-    HuSprPriSet(arg0->spriteGroup, arg1, 8);
-    HuSprAttrSet(arg0->spriteGroup, arg1, 0x1000);
-    HuSprPosSet(arg0->spriteGroup, arg1,
-                       ((arg1 % 4) << 6) + 0x46,
-                       ((arg1 / 4) * 0x3C) + 0x3C);
+    HuSprResSet(set->spriteGroup, option, set->model[option], 0);
+    HuSprPriSet(set->spriteGroup, option, 8);
+    HuSprAttrSet(set->spriteGroup, option, 0x1000);
+    HuSprPosSet(set->spriteGroup, option,
+                       ((option % 4) << 6) + 0x46,
+                       ((option / 4) * 0x3C) + 0x3C);
     mbdPauseCursorRedraw = 1;
 }
 
 // Run the options page of the pause menu.
-static s32 MBDPauseOptionExec(s32 arg0) {
+static s32 MBDPauseOptionExec(s32 padNo) {
     void *data;
     Process *mesProc;
     UnkBoard4 *icons;
@@ -620,12 +621,12 @@ static s32 MBDPauseOptionExec(s32 arg0) {
             }
 
             data = DataRead(dataNum);
-            icons->unk_0C[i] = HuSprResRead(data);
+            icons->sprites[i] = HuSprResRead(data);
             DataClose(data);
-            HuSprResSet(icons->unk_0A, i, icons->unk_0C[i], 0);
-            HuSprPriSet(icons->unk_0A, i, 8);
-            HuSprAttrSet(icons->unk_0A, i, 0x1000);
-            HuSprPosSet(icons->unk_0A, i,
+            HuSprResSet(icons->group, i, icons->sprites[i], 0);
+            HuSprPriSet(icons->group, i, 8);
+            HuSprAttrSet(icons->group, i, 0x1000);
+            HuSprPosSet(icons->group, i,
                                ((i % 4) << 6) + 0x46,
                                ((i / 4) * 0x3C) + 0x3C);
         }
@@ -646,12 +647,12 @@ static s32 MBDPauseOptionExec(s32 arg0) {
 
         cursor = MBDSprSetCreate(1, 0);
         data = DataRead(0x13009C);
-        cursor->unk_0C[0] = HuSprResRead(data);
+        cursor->sprites[0] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(cursor->unk_0A, 0, cursor->unk_0C[0], 0);
-        HuSprPriSet(cursor->unk_0A, 0, 7);
-        HuSprAttrSet(cursor->unk_0A, 0, 0x1000);
-        HuSprPosSet(cursor->unk_0A, 0,
+        HuSprResSet(cursor->group, 0, cursor->sprites[0], 0);
+        HuSprPriSet(cursor->group, 0, 7);
+        HuSprAttrSet(cursor->group, 0, 0x1000);
+        HuSprPosSet(cursor->group, 0,
                            ((mbdPauseCursorSel % 4) * 64) + 0x2A,
                            ((mbdPauseCursorSel / 4) * 60) + 0x20);
 
@@ -661,36 +662,36 @@ static s32 MBDPauseOptionExec(s32 arg0) {
         while (1) {
             HuPrcVSleep();
 
-            if (D_800D0590_main[arg0] & 0x200) {
+            if (D_800D0590_main[padNo] & 0x200) {
                 sel--;
                 if ((sel == 3) || (sel == -1)) {
                     sel += 4;
                 }
             }
-            if (D_800D0590_main[arg0] & 0x100) {
+            if (D_800D0590_main[padNo] & 0x100) {
                 sel++;
                 if ((sel == 4) || (sel == 8)) {
                     sel -= 4;
                 }
             }
-            if (D_800D0590_main[arg0] & 0x800) {
+            if (D_800D0590_main[padNo] & 0x800) {
                 sel -= 4;
                 if (sel < 0) {
                     sel += 8;
                 }
             }
-            if (D_800D0590_main[arg0] & 0x400) {
+            if (D_800D0590_main[padNo] & 0x400) {
                 sel += 4;
                 if (sel >= 8) {
                     sel -= 8;
                 }
             }
 
-            if (D_800C9520_main[arg0] & 0x8000) {
+            if (D_800C9520_main[padNo] & 0x8000) {
                 HuAudFXPlay(2);
                 break;
             }
-            if (D_800C9520_main[arg0] & 0x4000) {
+            if (D_800C9520_main[padNo] & 0x4000) {
                 HuAudFXPlay(4);
                 sel = -1;
                 break;
@@ -703,7 +704,7 @@ static s32 MBDPauseOptionExec(s32 arg0) {
                 prevSel = sel;
                 HuAudFXPlay(1);
             }
-            HuSprPosSet(cursor->unk_0A, 0,
+            HuSprPosSet(cursor->group, 0,
                                ((mbdPauseCursorSel % 4) * 64) + 0x2A,
                                ((mbdPauseCursorSel / 4) * 0x3C) + 0x20);
         }
@@ -798,41 +799,41 @@ static s32 MBDPauseOptionExec(s32 arg0) {
 }
 
 // Ask whether to quit.
-s32 MBDPauseQuitWinExec(s32 arg0) {
-    Process *temp_s3;
-    s16 temp_v0;
-    s16 temp;
+s32 MBDPauseQuitWinExec(s32 padNo) {
+    Process *mesProc;
+    s16 winId;
+    s16 choice;
 
-    temp_v0 = MBDPauseQuitMesCreate(MBDPauseMesNumGet(0x511E), 0x36);
-    HuWinPriSet(temp_v0, 5);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinMesSet(temp_v0, MBDPauseMesNumGet(0x511E), -1, -1);
-    HuWinMesSpeedSet(temp_v0, 0);
+    winId = MBDPauseQuitMesCreate(MBDPauseMesNumGet(0x511E), 0x36);
+    HuWinPriSet(winId, 5);
+    HuWinBGTPLvlSet(winId, 0xFF);
+    HuWinMesSet(winId, MBDPauseMesNumGet(0x511E), -1, -1);
+    HuWinMesSpeedSet(winId, 0);
 
-    while ((HuWinStatGet(temp_v0)) != 0) {
+    while ((HuWinStatGet(winId)) != 0) {
         HuPrcVSleep();
     }
 
-    temp_s3 = MBDPauseMesCreate(&mbdPauseMesConfirm, 0, temp_v0);
-    HuWinPadMaskSet(temp_v0, 1 << arg0);
-    temp = HuWinChoiceWait(temp_v0, 0, 0);
-    if (temp == 1) {
+    mesProc = MBDPauseMesCreate(&mbdPauseMesConfirm, 0, winId);
+    HuWinPadMaskSet(winId, 1 << padNo);
+    choice = HuWinChoiceWait(winId, 0, 0);
+    if (choice == 1) {
         mbdGuideShownF = 1;
     }
-    sMBDPauseMesKill(temp_s3);
-    HuWinKill(temp_v0);
+    sMBDPauseMesKill(mesProc);
+    HuWinKill(winId);
     return 4;
 }
 
 // 1 if a human player is on this controller port.
-s32 sMBDPausePadHumanCheck(s16 arg0) {
+s32 sMBDPausePadHumanCheck(s16 padNo) {
     GW_PLAYER *player;
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBDGetPlayerStruct(i);
         if (!(player->stat & 1)) {
-            if (player->pad == arg0) {
+            if (player->pad == padNo) {
                 return 1;
             }
         }
@@ -841,37 +842,37 @@ s32 sMBDPausePadHumanCheck(s16 arg0) {
 }
 
 // Swap the controllers of two players.
-void sMBDPausePadSwap(GW_PLAYER *arg0, s16 arg1) {
-    GW_PLAYER *player;
+void sMBDPausePadSwap(GW_PLAYER *player, s16 padNo) {
+    GW_PLAYER *other;
     s32 i;
-    u8 pad;
+    u8 oldPad;
 
-    pad = arg0->pad;
-    if (arg1 < 4) {
+    oldPad = player->pad;
+    if (padNo < 4) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
-            player = MBDGetPlayerStruct(i);
-            if (player->pad != arg1) {
+            other = MBDGetPlayerStruct(i);
+            if (other->pad != padNo) {
                 continue;
             }
-            player->pad = pad;
-            arg0->pad = arg1;
-            arg0->stat &= ~1;
+            other->pad = oldPad;
+            player->pad = padNo;
+            player->stat &= ~1;
             return;
         }
     } else {
-        arg0->stat |= 1;
+        player->stat |= 1;
     }
 }
 
 // Get the next free controller number.
-s32 sMBDPausePadNextGet(GW_PLAYER *arg0, s16 arg1) {
+s32 sMBDPausePadNextGet(GW_PLAYER *player, s16 dir) {
     s32 count;
     s32 port;
     u32 i;
 
-    if (MBDPlayerComCheck(arg0->turn) != 0) {
+    if (MBDPlayerComCheck(player->turn) != 0) {
         count = 4;
-        if (arg1 > 0) {
+        if (dir > 0) {
             port = 0;
         } else {
             port = 3;
@@ -881,20 +882,20 @@ s32 sMBDPausePadNextGet(GW_PLAYER *arg0, s16 arg1) {
                 (CheckControllerRead(port) != 0)) {
                 return port;
             }
-            port += arg1;
+            port += dir;
         }
         return 4;
     }
 
     // TODO: reg alloc hack
-    port = (arg1 - 1) >= 0;
+    port = (dir - 1) >= 0;
     if (port) {
-        i = arg0->pad + 1;
+        i = player->pad + 1;
     } else {
-        i = arg0->pad - 1;
+        i = player->pad - 1;
     }
 
-    for (; i < 4; i += arg1) {
+    for (; i < 4; i += dir) {
         if ((sMBDPausePadHumanCheck(i) == 0)) {
             if (CheckControllerRead(i) != 0) {
                 return i;
@@ -905,50 +906,50 @@ s32 sMBDPausePadNextGet(GW_PLAYER *arg0, s16 arg1) {
 }
 
 // Start flashing a controller icon.
-void sMBDPausePadFlashSet(s16 arg0) {
-    mbdPauseArg = arg0;
+void sMBDPausePadFlashSet(s16 on) {
+    mbdPauseArg = on;
 }
 
 // Place the cursor arrows on the controller page.
-void sMBDPausePadCursorPosSet(UnkBoard4 *arg0, s16 i) {
-    HuSprPosSet(arg0->unk_0A, 0, mbdPauseCursorXTbl[i] - 50, mbdPauseCursorYTbl[i] - 8);
-    HuSprPosSet(arg0->unk_0A, 1, mbdPauseCursorXTbl[i] + 50, mbdPauseCursorYTbl[i] + 4);
-    HuSprPosSet(arg0->unk_0A, 2, mbdPauseCursorXTbl[i] - 50, mbdPauseCursorYTbl[i] + 4);
+void sMBDPausePadCursorPosSet(UnkBoard4 *set, s16 playerNo) {
+    HuSprPosSet(set->group, 0, mbdPauseCursorXTbl[playerNo] - 50, mbdPauseCursorYTbl[playerNo] - 8);
+    HuSprPosSet(set->group, 1, mbdPauseCursorXTbl[playerNo] + 50, mbdPauseCursorYTbl[playerNo] + 4);
+    HuSprPosSet(set->group, 2, mbdPauseCursorXTbl[playerNo] - 50, mbdPauseCursorYTbl[playerNo] + 4);
 }
 
 // Flash the controller icon.
 void sMBDPausePadFlashMain(void) {
-    f32 var_f20;
-    s32 var_v0;
-    UnkBoard8 *temp_s1;
+    f32 angle;
+    s32 level;
+    UnkBoard8 *cursor;
 
-    temp_s1 = HuPrcCurrentGet()->user_data;
-    var_f20 = 0.0f;
+    cursor = HuPrcCurrentGet()->user_data;
+    angle = 0.0f;
     while (1) {
         HuPrcVSleep();
         if (mbdPauseArg != 0) {
-            var_v0 = (s16)(sindf(var_f20) * 255.0f); // TODO: s16 cast
-            if (var_v0 < 0) {
-                var_v0 = -var_v0;
+            level = (s16)(sindf(angle) * 255.0f); // TODO: s16 cast
+            if (level < 0) {
+                level = -level;
             }
-            var_f20 += 6.0f;
-            if (var_f20 > 360.0f) {
-                var_f20 -= 360.0f;
+            angle += 6.0f;
+            if (angle > 360.0f) {
+                angle -= 360.0f;
             }
-            HuSprColorSet(temp_s1->spriteGroup, 1, 0xFFU, var_v0, 0U);
-            HuSprColorSet(temp_s1->spriteGroup, 2, 0xFFU, var_v0, 0U);
-            HuSprAttrReset(temp_s1->spriteGroup, 1, 0x8000);
-            HuSprAttrReset(temp_s1->spriteGroup, 2, 0x8000);
+            HuSprColorSet(cursor->spriteGroup, 1, 0xFFU, level, 0U);
+            HuSprColorSet(cursor->spriteGroup, 2, 0xFFU, level, 0U);
+            HuSprAttrReset(cursor->spriteGroup, 1, 0x8000);
+            HuSprAttrReset(cursor->spriteGroup, 2, 0x8000);
         } else {
-            var_f20 = 0.0f;
-            HuSprAttrSet(temp_s1->spriteGroup, 1, 0x8000);
-            HuSprAttrSet(temp_s1->spriteGroup, 2, 0x8000);
+            angle = 0.0f;
+            HuSprAttrSet(cursor->spriteGroup, 1, 0x8000);
+            HuSprAttrSet(cursor->spriteGroup, 2, 0x8000);
         }
     }
 }
 
 // Change which controller each player uses and whether it is a computer.
-static s32 MBDPausePadCfgExec(s32 arg0) {
+static s32 MBDPausePadCfgExec(s32 padNo) {
     s16 sel;
     UnkBoard4 *panel;
     UnkBoard4 *chr;
@@ -966,7 +967,7 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
     mess = 0;
     sel = 0;
     for (i = 0; i < 2; i++) {
-        if ((MBDPlayerComCheck(i) == 0) && (GwPlayer[i].pad == arg0)) {
+        if ((MBDPlayerComCheck(i) == 0) && (GwPlayer[i].pad == padNo)) {
             sel = i;
             break;
         }
@@ -974,97 +975,97 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
 
     bg = MBDSprSetCreate(1, 0);
     data = DataRead(0x1300AA);
-    bg->unk_0C[0] = HuSprResRead(data);
+    bg->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(bg->unk_0A, 0, bg->unk_0C[0], 0);
-    HuSprPriSet(bg->unk_0A, 0, 8);
-    HuSprAttrSet(bg->unk_0A, 0, 0x1000);
-    HuSprPosSet(bg->unk_0A, 0, 0xA0, (mbdPauseCursorYTbl[0] + mbdPauseCursorYTbl[1]) / 2);
+    HuSprResSet(bg->group, 0, bg->sprites[0], 0);
+    HuSprPriSet(bg->group, 0, 8);
+    HuSprAttrSet(bg->group, 0, 0x1000);
+    HuSprPosSet(bg->group, 0, 0xA0, (mbdPauseCursorYTbl[0] + mbdPauseCursorYTbl[1]) / 2);
 
     panel = MBDSprSetCreate(4, 0);
     for (i = 0; i < 2; i++) {
         if (i == 0) {
             data = DataRead(0x1300A7);
-            panel->unk_0C[2] = HuSprResRead(data);
+            panel->sprites[2] = HuSprResRead(data);
             DataClose(data);
         }
-        HuSprResSet(panel->unk_0A, i + 2, panel->unk_0C[2], 0);
-        HuSprPriSet(panel->unk_0A, i + 2, 8);
-        HuSprAttrSet(panel->unk_0A, i + 2, 0x1000);
-        HuSprPosSet(panel->unk_0A, i + 2, mbdPauseCursorXTbl[i], mbdPauseCursorYTbl[i]);
+        HuSprResSet(panel->group, i + 2, panel->sprites[2], 0);
+        HuSprPriSet(panel->group, i + 2, 8);
+        HuSprAttrSet(panel->group, i + 2, 0x1000);
+        HuSprPosSet(panel->group, i + 2, mbdPauseCursorXTbl[i], mbdPauseCursorYTbl[i]);
     }
 
     chr = MBDSprSetCreate(2, 0);
     for (i = 0; i < 2; i++) {
         data = DataRead(mbdPauseCharSprTbl[MBDGetPlayerStruct(i)->chr]);
-        chr->unk_0C[i] = HuSprResRead(data);
-        HuSprResSet(chr->unk_0A, i, chr->unk_0C[i], 0);
-        HuSprPriSet(chr->unk_0A, i, 7);
-        HuSprAttrSet(chr->unk_0A, i, 0x1000);
-        HuSprPosSet(chr->unk_0A, i, mbdPauseCursorXTbl[i] - 0x14, mbdPauseCursorYTbl[i] + 4);
+        chr->sprites[i] = HuSprResRead(data);
+        HuSprResSet(chr->group, i, chr->sprites[i], 0);
+        HuSprPriSet(chr->group, i, 7);
+        HuSprAttrSet(chr->group, i, 0x1000);
+        HuSprPosSet(chr->group, i, mbdPauseCursorXTbl[i] - 0x14, mbdPauseCursorYTbl[i] + 4);
         DataClose(data);
         if (i != 0) {
-            HuSprAttrSet(chr->unk_0A, i, 1);
+            HuSprAttrSet(chr->group, i, 1);
         }
     }
 
     icon = MBDSprSetCreate(9, 0);
     for (i = 0; i < 9; i++) {
         data = DataRead(mbdPauseIconSprTbl[i]);
-        icon->unk_0C[i] = HuSprResRead(data);
+        icon->sprites[i] = HuSprResRead(data);
         DataClose(data);
     }
     for (i = 0; i < 2; i++) {
         if (MBDPlayerComCheck(i) != 0) {
-            HuSprResSet(icon->unk_0A, i,
-                               icon->unk_0C[mbdPauseComIconTbl[GwPlayer[i].cpu_difficulty * 2 + 0]], 0);
-            HuSprResSet(icon->unk_0A, i + 2,
-                               icon->unk_0C[mbdPauseComIconTbl[GwPlayer[i].cpu_difficulty * 2 + 1]], 0);
-            HuSprPosSet(icon->unk_0A, i,
+            HuSprResSet(icon->group, i,
+                               icon->sprites[mbdPauseComIconTbl[GwPlayer[i].cpu_difficulty * 2 + 0]], 0);
+            HuSprResSet(icon->group, i + 2,
+                               icon->sprites[mbdPauseComIconTbl[GwPlayer[i].cpu_difficulty * 2 + 1]], 0);
+            HuSprPosSet(icon->group, i,
                                mbdPauseCursorXTbl[i] + 0x10,
                                mbdPauseCursorYTbl[i] - 6);
         } else {
-            HuSprResSet(icon->unk_0A, i,
-                               icon->unk_0C[mbdPausePadIconTbl[GwPlayer[i].pad * 2]], 0);
-            HuSprResSet(icon->unk_0A, i + 2,
-                               icon->unk_0C[mbdPausePadIconTbl[GwPlayer[i].pad * 2]], 0);
-            HuSprPosSet(icon->unk_0A, i,
+            HuSprResSet(icon->group, i,
+                               icon->sprites[mbdPausePadIconTbl[GwPlayer[i].pad * 2]], 0);
+            HuSprResSet(icon->group, i + 2,
+                               icon->sprites[mbdPausePadIconTbl[GwPlayer[i].pad * 2]], 0);
+            HuSprPosSet(icon->group, i,
                                mbdPauseCursorXTbl[i] + 0x10,
                                mbdPauseCursorYTbl[i] + 2);
-            HuSprAttrSet(icon->unk_0A, i + 2, 0x8000);
+            HuSprAttrSet(icon->group, i + 2, 0x8000);
         }
-        HuSprPriSet(icon->unk_0A, i, 7);
-        HuSprAttrSet(icon->unk_0A, i, 0x01001000);
-        HuSprPriSet(icon->unk_0A, i + 2, 7);
-        HuSprAttrSet(icon->unk_0A, i + 2, 0x01001000);
-        HuSprPosSet(icon->unk_0A, i + 2,
+        HuSprPriSet(icon->group, i, 7);
+        HuSprAttrSet(icon->group, i, 0x01001000);
+        HuSprPriSet(icon->group, i + 2, 7);
+        HuSprAttrSet(icon->group, i + 2, 0x01001000);
+        HuSprPosSet(icon->group, i + 2,
                            mbdPauseCursorXTbl[i] + 0x10,
                            mbdPauseCursorYTbl[i] + 0xA);
     }
 
     cursor = MBDSprSetCreate(3, 0);
     data = DataRead(0x13009C);
-    cursor->unk_0C[0] = HuSprResRead(data);
-    HuSprResSet(cursor->unk_0A, 0, cursor->unk_0C[0], 0);
-    HuSprAttrSet(cursor->unk_0A, 0, 0x1808);
-    HuSprPriSet(cursor->unk_0A, 0, 8);
+    cursor->sprites[0] = HuSprResRead(data);
+    HuSprResSet(cursor->group, 0, cursor->sprites[0], 0);
+    HuSprAttrSet(cursor->group, 0, 0x1808);
+    HuSprPriSet(cursor->group, 0, 8);
     DataClose(data);
 
     data = DataRead(0x1300A9);
-    cursor->unk_0C[1] = HuSprResRead(data);
-    HuSprResSet(cursor->unk_0A, 1, cursor->unk_0C[1], 0);
-    HuSprAttrSet(cursor->unk_0A, 1, 0x9808);
-    HuSprPriSet(cursor->unk_0A, 1, 8);
-    HuSprColorSet(cursor->unk_0A, 1, 0xFF, 0, 0);
-    HuSprAttrSet(cursor->unk_0A, 1, 1);
+    cursor->sprites[1] = HuSprResRead(data);
+    HuSprResSet(cursor->group, 1, cursor->sprites[1], 0);
+    HuSprAttrSet(cursor->group, 1, 0x9808);
+    HuSprPriSet(cursor->group, 1, 8);
+    HuSprColorSet(cursor->group, 1, 0xFF, 0, 0);
+    HuSprAttrSet(cursor->group, 1, 1);
     DataClose(data);
 
     data = DataRead(0x1300A9);
-    cursor->unk_0C[2] = HuSprResRead(data);
-    HuSprResSet(cursor->unk_0A, 2, cursor->unk_0C[2], 0);
-    HuSprAttrSet(cursor->unk_0A, 2, 0x9808);
-    HuSprPriSet(cursor->unk_0A, 2, 8);
-    HuSprColorSet(cursor->unk_0A, 2, 0xFF, 0, 0);
+    cursor->sprites[2] = HuSprResRead(data);
+    HuSprResSet(cursor->group, 2, cursor->sprites[2], 0);
+    HuSprAttrSet(cursor->group, 2, 0x9808);
+    HuSprPriSet(cursor->group, 2, 8);
+    HuSprColorSet(cursor->group, 2, 0xFF, 0, 0);
     DataClose(data);
 
     sMBDPausePadCursorPosSet(cursor, sel);
@@ -1080,20 +1081,20 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
         HuPrcVSleep();
 
         dir = -1;
-        if (D_800C9520_main[arg0] & 0x800)
+        if (D_800C9520_main[padNo] & 0x800)
             dir = 0;
-        if (D_800C9520_main[arg0] & 0x400)
+        if (D_800C9520_main[padNo] & 0x400)
             dir = 1;
-        if (D_800C9520_main[arg0] & 0x200)
+        if (D_800C9520_main[padNo] & 0x200)
             dir = 2;
-        if (D_800C9520_main[arg0] & 0x100)
+        if (D_800C9520_main[padNo] & 0x100)
             dir = 3;
 
         if (dir != -1) {
             sel += mbdPauseCursorMoveTbl[sel][dir];
             sMBDPausePadCursorPosSet(cursor, sel);
             HuAudFXPlay(1);
-        } else if (D_800D5558_main[arg0] & 0x8000) {
+        } else if (D_800D5558_main[padNo] & 0x8000) {
             HuAudFXPlay(2);
             player = MBDGetPlayerStruct(sel);
             sMBDPausePadFlashSet(1);
@@ -1107,7 +1108,7 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
                     MBDPauseDlgMesSet(mbdGuideData->amount, 0x5113);
                 }
 
-                if (D_800C9520_main[arg0] & 0x200) {
+                if (D_800C9520_main[padNo] & 0x200) {
                     if ((i != 4) || (diff == 0)) {
                         i = sMBDPausePadNextGet(player, -1);
                         if (i == 4) {
@@ -1118,7 +1119,7 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
                     }
                     MBDPlayerComLevelSet(sel, diff);
                     HuAudFXPlay(1);
-                } else if (D_800C9520_main[arg0] & 0x100) {
+                } else if (D_800C9520_main[padNo] & 0x100) {
                     if (_CheckFlag(0x2D) != 0) {
                         if ((i != 4) || (diff == 3)) {
                             i = sMBDPausePadNextGet(player, 1);
@@ -1140,30 +1141,30 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
                 if (i >= 0) {
                     sMBDPausePadSwap(player, i);
                     if (MBDPlayerComCheck(sel) != 0) {
-                        HuSprResSet(icon->unk_0A, sel,
-                                           icon->unk_0C[mbdPauseComIconTbl[GwPlayer[sel].cpu_difficulty * 2 + 0]], 0);
-                        HuSprResSet(icon->unk_0A, sel + 2,
-                                           icon->unk_0C[mbdPauseComIconTbl[GwPlayer[sel].cpu_difficulty * 2 + 1]], 0);
-                        HuSprPosSet(icon->unk_0A, sel,
+                        HuSprResSet(icon->group, sel,
+                                           icon->sprites[mbdPauseComIconTbl[GwPlayer[sel].cpu_difficulty * 2 + 0]], 0);
+                        HuSprResSet(icon->group, sel + 2,
+                                           icon->sprites[mbdPauseComIconTbl[GwPlayer[sel].cpu_difficulty * 2 + 1]], 0);
+                        HuSprPosSet(icon->group, sel,
                                            mbdPauseCursorXTbl[sel] + 0x10,
                                            mbdPauseCursorYTbl[sel] - 6);
-                        HuSprAttrReset(icon->unk_0A, sel + 2, 0x8000);
+                        HuSprAttrReset(icon->group, sel + 2, 0x8000);
                     } else {
-                        HuSprResSet(icon->unk_0A, sel,
-                                           icon->unk_0C[mbdPausePadIconTbl[GwPlayer[sel].pad * 2]], 0);
-                        HuSprPosSet(icon->unk_0A, sel,
+                        HuSprResSet(icon->group, sel,
+                                           icon->sprites[mbdPausePadIconTbl[GwPlayer[sel].pad * 2]], 0);
+                        HuSprPosSet(icon->group, sel,
                                            mbdPauseCursorXTbl[sel] + 0x10,
                                            mbdPauseCursorYTbl[sel] + 2);
-                        HuSprAttrSet(icon->unk_0A, sel + 2, 0x8000);
+                        HuSprAttrSet(icon->group, sel + 2, 0x8000);
                     }
                 }
 
-                if (D_800C9520_main[arg0] & 0x8000) {
+                if (D_800C9520_main[padNo] & 0x8000) {
                     HuAudFXPlay(2);
                     MBDPlayerComLevelSet(sel, diff);
                     break;
                 }
-                if (D_800C9520_main[arg0] & 0x4000) {
+                if (D_800C9520_main[padNo] & 0x4000) {
                     HuAudFXPlay(4);
                     break;
                 }
@@ -1172,7 +1173,7 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
             sMBDPausePadFlashSet(0);
             HuPrcVSleep();
         }
-    } while (!(D_800D5558_main[arg0] & 0x4000));
+    } while (!(D_800D5558_main[padNo] & 0x4000));
 
     HuAudFXPlay(4);
     omDelPrcObj(proc);
@@ -1185,16 +1186,16 @@ static s32 MBDPausePadCfgExec(s32 arg0) {
 }
 
 // Run one page of the pause menu.
-s16 MBDPauseModeExec(s16 arg0, s32 arg1) {
-    switch (arg0) {
+s16 MBDPauseModeExec(s16 page, s32 padNo) {
+    switch (page) {
         case 1:
-            return MBDPauseMainScrExec(arg1);
+            return MBDPauseMainScrExec(padNo);
         case 2:
-            return MBDPausePadCfgExec(arg1);
+            return MBDPausePadCfgExec(padNo);
         case 4:
-            return MBDPauseOptionExec(arg1);
+            return MBDPauseOptionExec(padNo);
         case 9:
-            return MBDPauseQuitWinExec(arg1);
+            return MBDPauseQuitWinExec(padNo);
         default:
             return 0;
     }
@@ -1202,45 +1203,45 @@ s16 MBDPauseModeExec(s16 arg0, s32 arg1) {
 
 // Run the pause menu.
 void MBDPauseMain(void) {
-    UnkBoard8 *temp_s1;
-    s16 var_s2;
-    s16 temp_v0;
-    s32 temp_s3;
-    void *temp_v0_2;
+    UnkBoard8 *fadeSet;
+    s16 page;
+    s16 statusShownF;
+    s32 padNo;
+    void *data;
 
-    temp_s3 = (s32)HuPrcCurrentGet()->user_data;
-    var_s2 = 1;
-    temp_v0 = MBDStatusHideCheck();
+    padNo = (s32)HuPrcCurrentGet()->user_data;
+    page = 1;
+    statusShownF = MBDStatusHideCheck();
 
-    if (temp_v0 != 0) {
+    if (statusShownF != 0) {
         MBDStatusHideAll();
     }
 
     HuPrcVSleep();
     HmfPauseF = 1;
-    temp_s1 = MBDSprSetCreate(1, 0);
-    temp_v0_2 = DataRead(0x13025D);
-    temp_s1->model[0] = HuSprResRead(temp_v0_2);
-    HuSprResSet(temp_s1->spriteGroup, 0, temp_s1->model[0], 0U);
-    HuSprPriSet(temp_s1->spriteGroup, 0, 9U);
-    HuSprAttrSet(temp_s1->spriteGroup, 0, 0x1000);
-    HuSprPosSet(temp_s1->spriteGroup, 0, 0xA0, 0x78);
-    HuSprScaleSet(temp_s1->spriteGroup, 0, 40.0f, 30.0f);
-    HuSprColorAlphaSet(temp_s1->spriteGroup, 0, 0, 0, 0, 0xC0);
-    DataClose(temp_v0_2);
+    fadeSet = MBDSprSetCreate(1, 0);
+    data = DataRead(0x13025D);
+    fadeSet->model[0] = HuSprResRead(data);
+    HuSprResSet(fadeSet->spriteGroup, 0, fadeSet->model[0], 0U);
+    HuSprPriSet(fadeSet->spriteGroup, 0, 9U);
+    HuSprAttrSet(fadeSet->spriteGroup, 0, 0x1000);
+    HuSprPosSet(fadeSet->spriteGroup, 0, 0xA0, 0x78);
+    HuSprScaleSet(fadeSet->spriteGroup, 0, 40.0f, 30.0f);
+    HuSprColorAlphaSet(fadeSet->spriteGroup, 0, 0, 0, 0, 0xC0);
+    DataClose(data);
 
     do {
         HuPrcVSleep();
-        var_s2 = MBDPauseModeExec(var_s2, temp_s3);
-    } while (var_s2 != 0);
+        page = MBDPauseModeExec(page, padNo);
+    } while (page != 0);
 
     if (mbdGuideShownF == 0) {
         HmfPauseF = 0;
     }
 
-    MBDSprSetKill(temp_s1);
+    MBDSprSetKill(fadeSet);
 
-    if (temp_v0 != 0) {
+    if (statusShownF != 0) {
         MBDStatusShowAll();
     }
 
@@ -1248,19 +1249,19 @@ void MBDPauseMain(void) {
 }
 
 // Open the pause menu.
-void MBDPauseCreate(s32 arg0) {
-    Process *temp_s1_2;
-    Process *temp_v0;
-    s16 var_a0;
-    s32 temp_s1;
-    s32 temp_s2;
-    s32 var_v0;
+void MBDPauseCreate(s32 padNo) {
+    Process *parent;
+    Process *proc;
+    s16 unused1;
+    s32 unused2;
+    s32 quitF;
+    s32 unused3;
     s32 i;
 
     MBDMasuSprDispOff();
     D_800CB99C_main = 1;
     omAllPause();
-    temp_s2 = _CheckFlag(0x20) != 0;
+    quitF = _CheckFlag(0x20) != 0;
 
     for (i = 0; i < 4; i++) {
         if (CheckControllerRead(i) != 0) {
@@ -1278,18 +1279,18 @@ void MBDPauseCreate(s32 arg0) {
     mbdGuideData = 0;
     mbdGuideFlag = 0;
     mbdGuideShownF = 0;
-    temp_s1_2 = HuPrcCurrentGet();
-    temp_v0 = omAddPrcObj(MBDPauseMain, 0xEFFFU, 0x1000, 0);
-    temp_v0->user_data = (void *)arg0;
-    omPrcSetStatBit(temp_v0, 0x80);
-    HuPrcChildLink(temp_s1_2, temp_v0);
+    parent = HuPrcCurrentGet();
+    proc = omAddPrcObj(MBDPauseMain, 0xEFFFU, 0x1000, 0);
+    proc->user_data = (void *)padNo;
+    omPrcSetStatBit(proc, 0x80);
+    HuPrcChildLink(parent, proc);
     HuPrcChildWait();
     Hu3DModelLayerSet(D_800D10F2_main, 6);
     HuAudSeqVolSet(0x7F);
     if (D_800C9930_main != -1) {
         HuSndMusVolSet(D_800C9930_main, 0x7F);
     }
-    if (((_CheckFlag(0x20) != 0) && (temp_s2 == 0)) || ((_CheckFlag(0x20) == 0) && (temp_s2 != 0))) {
+    if (((_CheckFlag(0x20) != 0) && (quitF == 0)) || ((_CheckFlag(0x20) == 0) && (quitF != 0))) {
         MBDMgCallHisInit();
     }
     if (mbdGuideShownF != 0) {
@@ -1332,8 +1333,8 @@ GW_PLAYER *MBDGetPlayerStruct(s32 player) {
 }
 
 // Return 1 if it is this player's turn.
-s32 MBDPlayerCurrentCheck(s16 arg0) {
-    return arg0 == GwSystem.current_player_index;
+s32 MBDPlayerCurrentCheck(s16 playerNo) {
+    return playerNo == GwSystem.current_player_index;
 }
 
 // Nonzero if the player is computer controlled.
@@ -1359,60 +1360,60 @@ void MBDPlayerCoinAdd(s32 playerNo, s32 amount) {
 }
 
 // Return 1 if the player has at least this many coins.
-s32 MBDPlayerCoinEnoughCheck(s32 arg0, s32 arg1) {
-    return (MBDGetPlayerStruct(arg0)->coin < arg1) ^ 1;
+s32 MBDPlayerCoinEnoughCheck(s32 playerNo, s32 coins) {
+    return (MBDGetPlayerStruct(playerNo)->coin < coins) ^ 1;
 }
 
 // Set the motion only if this is the current player.
-void MBDPlayerMotionSetCur(s32 arg0, s16 arg1, s32 arg2) {
-    GW_PLAYER *temp_s0;
+void MBDPlayerMotionSetCur(s32 playerNo, s16 motion, s32 attr) {
+    GW_PLAYER *player;
 
-    temp_s0 = MBDGetPlayerStruct(arg0);
-    if (temp_s0 == MBDGetPlayerStruct(-1)) {
-        MBDMotionSet(temp_s0->player_obj, arg1, arg2 & 0xFFFF);
+    player = MBDGetPlayerStruct(playerNo);
+    if (player == MBDGetPlayerStruct(-1)) {
+        MBDMotionSet(player->player_obj, motion, attr & 0xFFFF);
     }
 }
 
 // Set the motion of the current player and partners.
-void MBDPlayerMotionSet(s32 playerNo, s32 motion, s32 arg2) {
+void MBDPlayerMotionSet(s32 playerNo, s32 motion, s32 attr) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
     if (player == MBDGetPlayerStruct(-1)) {
-        MBDMotionSet(player->player_obj, motion, arg2);
+        MBDMotionSet(player->player_obj, motion, attr);
         if ((s16)motion < 4) {
-            MBDPartnerMotionSet(playerNo, 0, motion, arg2);
-            MBDPartnerMotionSet(playerNo, 1, motion, arg2);
+            MBDPartnerMotionSet(playerNo, 0, motion, attr);
+            MBDPartnerMotionSet(playerNo, 1, motion, attr);
         }
     }
 }
 
 // Blend to a motion only if this is the current player.
-void MBDPlayerMotionShiftCur(s32 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
-    GW_PLAYER *temp_s0;
+void MBDPlayerMotionShiftCur(s32 playerNo, s16 motion, s16 start, s16 blendTime, u16 attr) {
+    GW_PLAYER *player;
 
-    temp_s0 = MBDGetPlayerStruct(arg0);
-    if (temp_s0 == MBDGetPlayerStruct(-1)) {
-        MBDMotionShiftSet(temp_s0->player_obj, arg1, arg2, arg3, arg4 & 0xFFFF);
+    player = MBDGetPlayerStruct(playerNo);
+    if (player == MBDGetPlayerStruct(-1)) {
+        MBDMotionShiftSet(player->player_obj, motion, start, blendTime, attr & 0xFFFF);
     }
 }
 
 // Blend the current player and partners to a motion.
-void MBDPlayerMotionShiftAll(s32 playerNo, s16 motion, s16 arg2, s16 arg3, u16 arg4) {
+void MBDPlayerMotionShiftAll(s32 playerNo, s16 motion, s16 start, s16 blendTime, u16 attr) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
     if (player == MBDGetPlayerStruct(-1)) {
-        MBDMotionShiftSet(player->player_obj, motion, arg2, arg3, arg4);
+        MBDMotionShiftSet(player->player_obj, motion, start, blendTime, attr);
         if (motion < 4) {
-            MBDPartnerMotionShiftSet(playerNo, 0, motion, arg2, arg3, arg4);
-            MBDPartnerMotionShiftSet(playerNo, 1, motion, arg2, arg3, arg4);
+            MBDPartnerMotionShiftSet(playerNo, 0, motion, start, blendTime, attr);
+            MBDPartnerMotionShiftSet(playerNo, 1, motion, start, blendTime, attr);
         }
     }
 }
 
 // Set the motion speed of a player and partners.
-void MBDPlayerMotionSpeedSet(s32 playerIndex, f32 arg1) {
-    Hu3DMotionSpeedSet(MBDGetPlayerStruct(playerIndex)->player_obj->omObj1->model[0], arg1);
-    MBDPartnerMotionSpeedSet(playerIndex, arg1);
+void MBDPlayerMotionSpeedSet(s32 playerIndex, f32 speed) {
+    Hu3DMotionSpeedSet(MBDGetPlayerStruct(playerIndex)->player_obj->omObj1->model[0], speed);
+    MBDPartnerMotionSpeedSet(playerIndex, speed);
 }
 
 // Set a computer player's difficulty.
@@ -1425,15 +1426,15 @@ void MBDStub3(void) {
 }
 
 // Set the size of a player and partners.
-void MBDPlayerScaleSet(s32 player, Vec *pos) {
+void MBDPlayerScaleSet(s32 player, Vec *scale) {
     GW_PLAYER *playerData = MBDGetPlayerStruct(player);
 
-    HuVecCopy3F(&playerData->player_obj->scale, pos);
+    HuVecCopy3F(&playerData->player_obj->scale, scale);
     if (playerData->stats.partners.frontID != -1) {
-        HuVecCopy3F(&MBDGetPlayerPartnerRef(player, 0)->scale, pos);
+        HuVecCopy3F(&MBDGetPlayerPartnerRef(player, 0)->scale, scale);
     }
     if (playerData->stats.partners.backID != -1) {
-        HuVecCopy3F(&MBDGetPlayerPartnerRef(player, 1)->scale, pos);
+        HuVecCopy3F(&MBDGetPlayerPartnerRef(player, 1)->scale, scale);
     }
 }
 
@@ -1450,10 +1451,9 @@ void sMBDPlayerScaleProc(void) {
     }
 }
 
-// create player sprite
-// Make a player's board model and its helper process. arg1 is the motion list,
-// arg2 picks which of the two model tables to use.
-void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
+// Make a player's board model and its helper process. type 0 uses the model table with
+// motions, 1 and 2 the one without.
+void MBDPlayerModelCreate(s16 playerNo, u32 *motionList, s32 type) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
     Process *proc;
     u8 chr;
@@ -1461,13 +1461,13 @@ void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
     player->turn = playerNo;
     chr = player->chr;
 
-    switch (arg2) {
+    switch (type) {
         case 0:
-            player->player_obj = MBDModelCreate(mbdPlayerModelTbl[chr], arg1);
+            player->player_obj = MBDModelCreate(mbdPlayerModelTbl[chr], motionList);
             break;
         case 1:
         case 2:
-            player->player_obj = MBDModelCreate(mbdPlayerModelNoMotTbl[chr], arg1);
+            player->player_obj = MBDModelCreate(mbdPlayerModelNoMotTbl[chr], motionList);
             break;
     }
 
@@ -1477,8 +1477,8 @@ void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
 }
 
 // Create a player's model with motions.
-void MBDPlayerModelMotCreate(s16 arg0, s32 arg1) {
-    MBDPlayerModelCreate((s32)arg0, arg1, 0);
+void MBDPlayerModelMotCreate(s16 playerNo, s32 motionList) {
+    MBDPlayerModelCreate((s32)playerNo, motionList, 0);
 }
 
 // Make the model with the character's usual motion list.
@@ -1489,14 +1489,14 @@ void MBDPlayerModelDefaultCreate(s16 playerNo) {
 }
 
 // Create a player's model without motions.
-void MBDPlayerModelNoMotCreate(s16 arg0) {
-    MBDGetPlayerStruct((s32)arg0);
-    MBDPlayerModelCreate(arg0, 0, 0);
+void MBDPlayerModelNoMotCreate(s16 playerNo) {
+    MBDGetPlayerStruct((s32)playerNo);
+    MBDPlayerModelCreate(playerNo, 0, 0);
 }
 
 // Make a player's model and partners again.
-void MBDPlayerModelRebuild(s32 arg0) {
-    s16 playerNo = arg0;
+void MBDPlayerModelRebuild(s32 playerIndex) {
+    s16 playerNo = playerIndex;
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
     MBDPlayerModelCreate(playerNo, mbdPlayerMotionTbl[player->chr], 0);
@@ -1510,30 +1510,30 @@ u8 MBDPlayerModelIdGet(s16 player) {
 }
 
 // Change a player's model.
-void MBDPlayerModelChange(s16 player, u8 arg1) {
-    MBDModelChange(MBDGetPlayerStruct(player)->player_obj, arg1);
+void MBDPlayerModelChange(s16 player, u8 type) {
+    MBDModelChange(MBDGetPlayerStruct(player)->player_obj, type);
 }
 
 // Remove a player's model.
-void MBDPlayerModelKill(s16 arg0) {
-    GW_PLAYER *temp_v0;
-    void *temp_a0;
+void MBDPlayerModelKill(s16 playerNo) {
+    GW_PLAYER *player;
+    void *proc;
 
-    temp_v0 = MBDGetPlayerStruct((s32)arg0);
-    if (temp_v0->player_obj != NULL) {
-        temp_a0 = temp_v0->unk_20;
-        if (temp_a0 != NULL) {
-            omDelPrcObj((Process *)temp_a0);
+    player = MBDGetPlayerStruct((s32)playerNo);
+    if (player->player_obj != NULL) {
+        proc = player->unk_20;
+        if (proc != NULL) {
+            omDelPrcObj((Process *)proc);
         }
-        MBDModelKill(temp_v0->player_obj);
-        temp_v0->player_obj = NULL;
+        MBDModelKill(player->player_obj);
+        player->player_obj = NULL;
     }
 }
 
 // Remove a player's model and partner models.
-void MBDPlayerPartnerModelKill(s16 arg0) {
-    MBDPlayerModelKill(arg0);
-    MBDPartnerModelKill((s32)arg0);
+void MBDPlayerPartnerModelKill(s16 playerNo) {
+    MBDPlayerModelKill(playerNo);
+    MBDPartnerModelKill((s32)playerNo);
 }
 
 // Clear the player model pointers and fill in each character's motion list

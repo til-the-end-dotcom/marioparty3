@@ -24,7 +24,7 @@ extern s16 D_800CE1D0_main;
 extern s16 D_800CE206;
 extern s16 D_800D124C_main;
 extern s16 mbdTurnStartDoneF;
-extern s32 mbdMgPickCnt;
+extern s32 mbdMgReturnHook;
 extern void (*mbdFocusProc)(void);
 extern s32 mbdBoardOvlTbl[];
 extern s32 mbdBoardNameMesTbl[];
@@ -32,7 +32,7 @@ extern s16 D_800CE204;
 extern s16 D_800CE206;
 extern s32 mbdExitOvl;
 extern s16 mbdExitEvent;
-extern u8 mbdTurnPhaseValueTbl[];
+extern u8 mbdLandingFeeTbl[];
 
 s16 MBDMasuLinkMasuIdGet(u16, u16);
 void MBDMasuPosGet(s16, s16, Vec *);
@@ -217,8 +217,8 @@ void MBDObjectSetup(s32 backNo, s16 masuFile) {
     MBDScissorFullSet();
     mbdFocusProc = NULL;
     mbdHatenaFunc = 0;
-    mbdTurnStartArg = 0;
-    mbdMgPickCnt = 0;
+    mbdMoveStepHook = 0;
+    mbdMgReturnHook = 0;
     for (i = 0; i < 2; i++) {
         proc = omAddPrcObj(sMBDPlayerVoiceProc, 0, 0, 0x40);
         args = HuMemMemoryAlloc(proc->heap, sizeof(UnkOvl81_1));
@@ -238,7 +238,7 @@ void MBDExit(void) {
     MBDSprSetKillAll();
     HuWinAllKill();
     MBDPlayerModelKillAll();
-    MBDWaitModelKill();
+    MBDModelKillAll();
     MBDMasuDataKill();
     MBDMasuBmpClose();
     MBDBackKill();
@@ -253,16 +253,16 @@ void MBDExit(void) {
     MBDHelpBarClose();
 }
 
-// Set the function (kept in mbdMgPickCnt) run when a turn resumes in game mode 10, after the
+// Set the function (kept in mbdMgReturnHook) run when a turn resumes in game mode 10, after the
 // minigame that MBDCurPlayerTurnProc starts.
-void MBDMgPickCntSet(s32 func) {
-    mbdMgPickCnt = func;
+void MBDMgReturnHookSet(s32 func) {
+    mbdMgReturnHook = func;
 }
 
 // Set the function called at each step of a move. It returns -1 to keep walking, or the
 // result of an interruption for MBDPartnerAttackExec.
-void MBDTurnStartArgSet(s32 func) {
-    mbdTurnStartArg = func;
+void MBDMoveStepHookSet(s32 func) {
+    mbdMoveStepHook = func;
 }
 
 // Set the function run on a Happening space.
@@ -694,7 +694,7 @@ extern f32 mbdPlayerShareAngleTbl2[][2];
 
 // 1 if the direction to the next space falls in the angle range for the number of other players
 // standing on this space or the next one.
-s32 MBDPlayerShareOfsGet(s32 playerNo) {
+s32 MBDPlayerHopCheck(s32 playerNo) {
     Vec dir;
     GW_PLAYER *player;
     GW_PLAYER *other;
@@ -745,13 +745,13 @@ s32 MBDPlayerShareOfsGet(s32 playerNo) {
 }
 
 // Coins paid for landing on the other character's space; goes up every five turns.
-u8 MBDTurnPhaseValueGet(void) {
+u8 MBDLandingFeeGet(void) {
     s32 phase = (GwSystem.current_turn - 1) / 5;
 
     if (phase > 3) {
         phase = 3;
     }
-    return mbdTurnPhaseValueTbl[phase];
+    return mbdLandingFeeTbl[phase];
 }
 
 // Show the button help.
@@ -863,7 +863,7 @@ void MBDDlgWinTextWaitCur(s32);
 void MBDDlgWinCloseCur(void);
 void MBDDlgWinExecCenter(s32);
 void MBDDlgWinExec(s16, s32);
-void MBDDlgWinExecQuiet(s16, s32);
+void MBDDlgWinExecAny(s16, s32);
 void MBDVecForwardSet(Vec *);
 void MBDPlayerForwardSet(s16);
 Process *MBDVecTurnCreate(Vec *, Vec *, Vec *, s32);
@@ -888,15 +888,15 @@ void MBDPlayerMotionSet(s32, s32, s32);
 void MBDPlayerMotionShiftCur(s32, s16, s16, s16, u16);
 void MBDPlayerMotionShiftAll(s32, s16, s16, s16, u16);
 void MBDPlayerMotionSpeedSet(s32, f32);
-Process *MBDBannerShowStart(void);
-Process *MBDBannerHideStart(void);
-s32 MBDBannerShownCheck(void);
+Process *MBDScissorWipeOutStart(void);
+Process *MBDScissorWipeInStart(void);
+s32 MBDScissorWipeInCheck(void);
 void MBDCoinTakeCreate(s32, s32);
 void MBDStatusFlipOut(s32);
 void MBDPartnerMotionReset(s32);
 void MBDPartnerAttackExec(s32);
 void MBDPartnerMotionLoad(s32);
-void MBDStatusItemDispSetAll(void);
+void MBDPartnerMotionKillAll(void);
 void MBDPartnerMotionPlay(Object *, s16, s16);
 void MBDPlayerMakeWay(s32, s32);
 void MBDPlayerVibrate(s16, s16);
@@ -1009,11 +1009,11 @@ void MBDCurPlayerTurnCreate(void) {
             if (D_800A12CC_main == 0) {
                 D_800C9938_main = 1.4f;
                 MBDCameraZoomSet(1.4f);
-                HuPrcChildLink(proc, MBDBannerHideStart());
-            } else if (MBDBannerShownCheck() == 0) {
+                HuPrcChildLink(proc, MBDScissorWipeInStart());
+            } else if (MBDScissorWipeInCheck() == 0) {
                 D_800C9938_main = 1.4f;
                 MBDCameraZoomSet(1.4f);
-                HuPrcChildLink(proc, MBDBannerHideStart());
+                HuPrcChildLink(proc, MBDScissorWipeInStart());
             } else {
                 D_800C9938_main = 1.4f;
                 HuPrcChildLink(proc, MBDCameraZoomMotStart(1.4f));
@@ -1060,9 +1060,9 @@ void MBDCurPlayerTurnCreate(void) {
                     s16 idx;
 
                     MBDMasuEventCall(masu, 8);
-                    if (mbdTurnStartArg != 0) {
+                    if (mbdMoveStepHook != 0) {
                         enemy = MBDGetPlayerStruct(OPPONENT);
-                        result = ((s32(*)(void))mbdTurnStartArg)();
+                        result = ((s32(*)(void))mbdMoveStepHook)();
                         if (result != -1) {
                             MBDPlayerMotionSet(-1, -1, 2);
                             MBDDiceNumberKill(player->turn);
@@ -1230,7 +1230,7 @@ void MBDCurPlayerTurnCreate(void) {
                         MBDMotionShiftSet(partner, -1, 0, 5, 2);
                         MBDVecTurnCreate(&partner->rot, &oldRot, &partner->rot, 6);
                         HuPrcSleep(6);
-                        MBDStatusItemDispSetAll();
+                        MBDPartnerMotionKillAll();
                         MBDCameraFocusModeSet(1);
                         D_800D124C_main = 1;
                         goto diceRoll;
@@ -1328,7 +1328,7 @@ void MBDCurPlayerTurnCreate(void) {
                     case 16:
                     case 17:
                     case 18:
-                        amount = ((s32(*)(void))MBDTurnPhaseValueGet)();
+                        amount = ((s32(*)(void))MBDLandingFeeGet)();
                         if (space->space_type - 11 == GwPlayer[system->current_player_index].chr) {
                             MBDPlayerVibrate(-1, 1);
                             MBDCoinChangeCreate(system->current_player_index, amount);
@@ -1360,7 +1360,7 @@ void MBDCurPlayerTurnCreate(void) {
                             MBDPartnerMotionPlay(helper, 1, 0);
                             MBDModelMotionWait(helper);
                             MBDMotionSet(helper, -1, 2);
-                            MBDStatusItemDispSetAll();
+                            MBDPartnerMotionKillAll();
                             MBDDlgWinExecCenter(0x1F1C);
                             MBDCameraFocusModeSet(3);
                             break;
@@ -1599,8 +1599,8 @@ void MBDCurPlayerTurnCreate(void) {
                     boardEvent:
                         MBDPlayerMotionSet(-1, -1, 2);
                         HuPrcSleep(30);
-                        if (mbdMgPickCnt != 0) {
-                            ((void (*)(void))mbdMgPickCnt)();
+                        if (mbdMgReturnHook != 0) {
+                            ((void (*)(void))mbdMgReturnHook)();
                         }
                         mbdEventResult = 0;
                         goto walkStop;
@@ -1628,7 +1628,7 @@ void MBDCurPlayerTurnCreate(void) {
             HuAudFXPlay(0x20C);
             MBDHostGuideAppear(&player->player_obj->coords);
             HuAudFXPlay(0x2A6);
-            MBDDlgWinExecQuiet(21, 0x2000);
+            MBDDlgWinExecAny(21, 0x2000);
             GwSystem.boardData.halfWordBytes[0] = MBDMasuItemCountGet(0);
             GwSystem.boardData.halfWordBytes[1] = MBDMasuItemCountGet(1);
             mbdExitType = 32;
@@ -1637,7 +1637,7 @@ void MBDCurPlayerTurnCreate(void) {
             HuPrcSleep(-1);
         }
         HuPrcSleep(4);
-        HuPrcChildLink(proc, MBDBannerShowStart());
+        HuPrcChildLink(proc, MBDScissorWipeOutStart());
         HuPrcChildWait();
         MBDNextPlayerTurn();
         for (i = 0; i < 2; i++) {
@@ -1665,7 +1665,7 @@ s16 MBDGetCurrentPlayerIndex(void);
 void MBDDiceRollSfxPause(s32 playerNo);
 void MBDDiceRollSfxResume(s32 playerNo);
 void MBDPauseCreate(s32 padNo);
-void MBDPartnerChoiceExec(s32 player);
+void MBDPartnerDescExec(s32 player);
 void MBDMapScrollExec(s32 padIdx);
 
 // Watch the buttons for the pause menu and the other controls usable during a turn.
@@ -1703,7 +1703,7 @@ void sMBDPadProc(void) {
                         MBDDiceRollSfxPause(i);
                         D_800CB99C_main = 1;
                         omAllPause();
-                        MBDPartnerChoiceExec(i);
+                        MBDPartnerDescExec(i);
                         omAllResume();
                         D_800CB99C_main = 0;
                         MBDDiceRollSfxResume(i);
@@ -1804,7 +1804,7 @@ void MBDOvlExit(s16 wipeType) {
 }
 
 // Set the wipe used when the board comes back (-1 for the usual one).
-void MBDTurnStartModeSet(s32 wipeType) {
+void MBDReturnWipeSet(s32 wipeType) {
     D_800A12C8_main = wipeType;
 }
 

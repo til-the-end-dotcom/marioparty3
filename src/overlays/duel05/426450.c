@@ -86,7 +86,7 @@ void MBDPartnerMotionLoad(s32);
 void MBDPartnerMotionPlay(Object *, s32, s32);
 void MBDModelMotionWait(void *);
 void MBDMotionSet(Object *, s16, u16);
-void MBDStatusItemDispSetAll(void);
+void MBDPartnerMotionKillAll(void);
 
 Process *MBDPosMoveCreate(Vec *, Vec *, Vec *, f32);
 
@@ -332,7 +332,7 @@ void duel05_PiranhaPlantAttackExec(s32, s32, Object *, Object *, s32, s32);
 
 void MBDMasuEventTblAdd(event_table_entry *);
 void MBDHatenaSpaceFuncSet(void (*)(void));
-void MBDTurnStartArgSet(void (*)(void));
+void MBDMoveStepHookSet(void (*)(void));
 extern event_table_entry duel05_MasuEventTblA[];
 extern event_table_entry duel05_MasuEventTblB[];
 void duel05_RoulettePanelShow(void);
@@ -902,7 +902,7 @@ void duel05_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             MBDPtclModelKill(effect);
         }
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define MODEL_ROTY(o, ang)                                                                                            \
@@ -1037,7 +1037,7 @@ void duel05_GoombaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     if (arg5 == 2) {
         MBDModelKill(shadow);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 const char duel05_SparkleFile[] = "obj1";
@@ -1138,7 +1138,7 @@ void duel05_ToadAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 a
     MBDModelKill(hook);
     MBDModelKill(spark);
     MBDModelKill(ghost);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 void MBDBackTPLvlSet(s32);
@@ -1258,7 +1258,7 @@ void duel05_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     }
     MBDModelKill(ghost);
     MBDModelKill(spark);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Whomp partner's attack.
@@ -1274,7 +1274,7 @@ void duel05_WhompAttackExec(s32 arg0, s32 arg1, Object *arg2, s32 arg3, s32 arg4
     MBDModelMotionWait(arg2);
     MBDMotionSet(arg2, -1, 2);
     MBDPartnerPosSet(arg0);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define MODEL_ROTX(o, ang)                                                                                            \
@@ -1862,7 +1862,7 @@ void duel05_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     if (arg5 == 2) {
         MBDModelKill(spark2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 extern char duel05_MapModelFiles[];
@@ -2249,7 +2249,7 @@ void duel05_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
         MBDModelMotionWait(arg2);
         MBDMotionSet(arg2, -1, 2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define PARTNER_HIT(o, n, bit)                                                       \
@@ -2499,7 +2499,7 @@ void duel05_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             MBDCoinScatterCreate(back, 1, 1, mbdPartnerResultF & 4, backNo);
         }
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define F06260Q ((Process * (*)(s32, void *, s32, f32)) duel05_PosMoveFaster)
@@ -2648,7 +2648,7 @@ void duel05_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
         MBDModelKill(fx2);
         MBDModelKill(bolt2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Piranha Plant partner's attack.
@@ -2760,7 +2760,7 @@ void duel05_PiranhaPlantAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg
     } else {
         MBDModelKill(spark);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Register the attack animation for each partner.
@@ -2824,7 +2824,7 @@ void duel05_BoardStart(void) {
     MBDMasuEventTblAdd(duel05_MasuEventTblA);
     MBDMasuEventTblAdd(duel05_MasuEventTblB);
     MBDHatenaSpaceFuncSet(duel05_RoulettePanelShow);
-    MBDTurnStartArgSet(duel05_OpponentAheadCheck);
+    MBDMoveStepHookSet(duel05_OpponentAheadCheck);
     MBDStart(0);
 }
 
@@ -3660,7 +3660,7 @@ void duel05_LandEventExec(s32 arg0) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerChoiceExec(arg0);
+            MBDPartnerDescExec(arg0);
             mbItemBtnF = 1;
             goto loop1;
         }
@@ -3691,7 +3691,7 @@ void duel05_LandEventExec(s32 arg0) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerChoiceExec(arg0);
+            MBDPartnerDescExec(arg0);
             mbItemBtnF = 1;
             goto loop2;
         }
@@ -3776,7 +3776,7 @@ void duel05_LandEventExec(s32 arg0) {
             GWBoardFlagSet(0x13);
         }
     }
-    MBDPartnerSwapExec();
+    MBDPartnerPairMesExec();
     MBDDlgWinExec(0x16, 0x1F06);
     MBDHostBobStop();
     MBDHostRaiseExec(0);
@@ -4047,7 +4047,7 @@ void duel05_TurnStartPartnerCheck(void) {
         partner->velocity.x = 0.0f;
         MBDVecTurnCreate(&partner->rot, &saveRot, &partner->rot, 4);
         HuPrcSleep(4);
-        MBDStatusItemDispSetAll();
+        MBDPartnerMotionKillAll();
         sprintf(num, "%d", count);
         MBDWinInsertOpen(0x4F0C, num, 0, 0, 0, 0);
         MBDDlgWinTextWaitCur(cur);

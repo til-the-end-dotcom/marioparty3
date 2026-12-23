@@ -17,8 +17,8 @@ typedef struct Name81Alloc {
 
 extern s32 D_800A12C4_main;
 extern s32 D_800A12C0_main;
-extern s32 mbdChoiceDefault;
-extern UnkBoard mbdFollowObjs[16];
+extern s32 mbdChoicePlayerNum;
+extern UnkBoard mbdMotionEndShiftObjs[16];
 extern u16 D_800D5558_main[];
 extern Name81Slot mbdLandSlots[];
 
@@ -182,8 +182,8 @@ void MBDPlayerChoiceExec(s32 winId) {
 }
 
 // Set how many players, counted from the first, can answer a choice window.
-void MBDChoiceDefaultSet(s32 playerNum) {
-    mbdChoiceDefault = playerNum;
+void MBDChoicePlayerNumSet(s32 playerNum) {
+    mbdChoicePlayerNum = playerNum;
 }
 
 // Wait on a window that any of the human players can answer.
@@ -194,13 +194,13 @@ void sMBDWinAnyInputExec(s32 winId, s32 textF) {
     s32 i;
 
     humanMask = 0;
-    for (i = 0; i < mbdChoiceDefault; i++) {
+    for (i = 0; i < mbdChoicePlayerNum; i++) {
         if (!(GwPlayer[i].stat & 1)) {
             break;
         }
     }
 
-    if (i == mbdChoiceDefault) {
+    if (i == mbdChoicePlayerNum) {
         HuWinAttrChange(winId, 2, 2);
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
@@ -221,7 +221,7 @@ void sMBDWinAnyInputExec(s32 winId, s32 textF) {
             D_800CC69C_main[winId].unk20 = 7;
         }
     } else {
-        for (i = 0; i < mbdChoiceDefault; i++) {
+        for (i = 0; i < mbdChoicePlayerNum; i++) {
             if (GwPlayer[i].stat & 1) {
                 inputs[GwPlayer[i].pad] = 0;
             } else {
@@ -288,12 +288,12 @@ void MBDLandSlotClear(void) {
 }
 
 // Cancel every waiting motion change. Nothing calls this.
-void MBDFollowObjKillAll(void) {
+void MBDMotionEndShiftKillAll(void) {
     UnkBoard *follow;
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(mbdFollowObjs); i++) {
-        follow = &mbdFollowObjs[i];
+    for (i = 0; i < ARRAY_COUNT(mbdMotionEndShiftObjs); i++) {
+        follow = &mbdMotionEndShiftObjs[i];
         if (follow->unk_08 != NULL) {
             omDelObj(follow->unk_08);
             follow->unk_08 = NULL;
@@ -305,7 +305,7 @@ void MBDFollowObjKillAll(void) {
 void sMBDMotionEndShiftMain(omObjData *obj) {
     UnkBoard *follow;
 
-    follow = &mbdFollowObjs[obj->work[0]];
+    follow = &mbdMotionEndShiftObjs[obj->work[0]];
     if (HmfModelData[follow->unk_04->omObj1->model[0]].unk40 ==
         D_800CCF58_main[HmfModelData[follow->unk_04->omObj1->model[0]].unk02].unk02) {
         MBDMotionShiftSet(follow->unk_04, follow->unk_00, 0, 0xA, (u16)follow->unk_02);
@@ -316,20 +316,20 @@ void sMBDMotionEndShiftMain(omObjData *obj) {
 }
 
 // Blend a model to the given motion when its current one ends. Returns the slot, or -1.
-u32 MBDFollowObjCreate(Object *model, s16 motion, s16 attr) {
+u32 MBDMotionEndShiftCreate(Object *model, s16 motion, s16 attr) {
     omObjData *obj;
     UnkBoard *follow;
     s32 i;
     s32 slot;
 
-    for (i = 0; i < ARRAY_COUNT(mbdFollowObjs); i++) {
-        follow = &mbdFollowObjs[i];
+    for (i = 0; i < ARRAY_COUNT(mbdMotionEndShiftObjs); i++) {
+        follow = &mbdMotionEndShiftObjs[i];
         if (follow->unk_08 == NULL) {
             break;
         }
     }
 
-    if (i != ARRAY_COUNT(mbdFollowObjs)) {
+    if (i != ARRAY_COUNT(mbdMotionEndShiftObjs)) {
         obj = omAddObj(0x2000, 0, 0, -1, sMBDMotionEndShiftMain);
         follow->unk_08 = obj;
         obj->work[0] = i;

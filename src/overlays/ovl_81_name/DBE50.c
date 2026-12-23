@@ -43,7 +43,7 @@ void sMBDScissorWipeOutProc(void) {
 }
 
 // Start wiping the board view out.
-void MBDBannerShowStart(void) {
+void MBDScissorWipeOutStart(void) {
     omAddPrcObj(sMBDScissorWipeOutProc, 4098, 0, 0);
 }
 
@@ -64,12 +64,12 @@ void sMBDScissorWipeInProc(void) {
 }
 
 // Start wiping the board view back in.
-void MBDBannerHideStart(void) {
+void MBDScissorWipeInStart(void) {
     omAddPrcObj(sMBDScissorWipeInProc, 4098, 0, 0);
 }
 
 // Return 1 when the view is fully wiped back in (mbdBannerX is mbdScissorRect.x2).
-s32 MBDBannerShownCheck(void) {
+s32 MBDScissorWipeInCheck(void) {
     if (mbdBannerX == 304.0f) {
         return 1;
     }

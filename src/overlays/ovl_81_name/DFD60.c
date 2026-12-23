@@ -443,7 +443,7 @@ void MBDPartnerPairGet(s32 lane, s32 *attackerId, s32 *defenderId) {
 }
 
 // Turn a partner's power into the damage of its attack. Some partners change the number.
-// 0xC8, 0xC9 and 0xCA take 1, 2 or 4 stars and HP; 0x12C (a 10% roll) is probably a miss.
+// 0xC8, 0xC9 and 0xCA take 1, 2 or 4 stars and HP; 0x12C (a 10% roll) is a miss.
 // The last argument is not used.
 void MBDPartnerDamageAdjust(u32 partnerID, s32 defenderId, s32 *damageAmount, s32 *backfire, s32 unused) {
     *backfire = 0;
@@ -490,7 +490,7 @@ void MBDPartnerDamageAdjust(u32 partnerID, s32 defenderId, s32 *damageAmount, s3
         if ((*damageAmount < 0xC8) || (*damageAmount >= 0xCA)) {
             if (*damageAmount != 0xCA) {
                 if (defenderId != -1) {
-                    // related to miss chance potentially? gets a 10% chance of something...
+                    // 10% chance to miss
                     if (MBDRand(10.0f) == 0) {
                         *damageAmount = 0x12C;
                     }
@@ -1260,7 +1260,7 @@ void MBDPartnerMotionLoad(s32 partnerID) {
 }
 
 // Free the loaded partner motions.
-void MBDStatusItemDispSetAll(void) {
+void MBDPartnerMotionKillAll(void) {
     s32 i;
 
     for (i = 0; i < mbdPartnerMotionNum; i++) {
@@ -1339,7 +1339,7 @@ void MBDPartnerAttackMotionSet(Object *obj, s32 motionNo, s32 attr) {
 }
 
 // Set the attacking partner's HP to 0.
-void MBDPartnerDamageTargetClear(void) {
+void MBDPartnerAttackerHpClear(void) {
     *mbdPartnerDamagePtr = 0;
 }
 
@@ -1348,7 +1348,7 @@ void MBDStub4(void) {
 }
 
 // Page through the descriptions of the 12 partners until B is pressed.
-void sMBDPartnerChoiceProc(void) {
+void sMBDPartnerDescProc(void) {
     s16 size[2];
     u16 winId;
     s32 helpWin1;
@@ -1425,12 +1425,12 @@ void sMBDPartnerChoiceProc(void) {
 }
 
 // Open the partner descriptions and wait.
-void MBDPartnerChoiceExec(void *playerIndex) {
+void MBDPartnerDescExec(void *playerIndex) {
     Process *parent;
     Process *proc;
 
     parent = HuPrcCurrentGet();
-    proc = omAddPrcObj(sMBDPartnerChoiceProc, 0x1005, 0, 0);
+    proc = omAddPrcObj(sMBDPartnerDescProc, 0x1005, 0, 0);
     proc->user_data = playerIndex;
     omPrcSetStatBit(proc, 0x80);
     HuPrcChildLink(parent, proc);
@@ -1438,8 +1438,9 @@ void MBDPartnerChoiceExec(void *playerIndex) {
 }
 
 // Play a partner attack whose results the caller gives: the stars and HP each side loses.
-// (ownDamage is taken from the HP pointer itself, not from the HP, which looks like a bug.)
-void MBDDuelCoinChoiceExec(s32 playerIndex, s32 partnerNo, s32 enemyNo, s32 stars, s32 damage, s32 ownStars, s32 ownDamage) {
+// @bug ownDamage is subtracted from the pointer to the HP, not from the HP. The original
+// instructions do the same.
+void MBDPartnerAttackDemoExec(s32 playerIndex, s32 partnerNo, s32 enemyNo, s32 stars, s32 damage, s32 ownStars, s32 ownDamage) {
     Object *ref1;
     Object *ref2;
     s32 poweredUp;
@@ -1617,7 +1618,7 @@ void MBDDuelCoinChoiceExec(s32 playerIndex, s32 partnerNo, s32 enemyNo, s32 star
 }
 
 // Show the message for the current player's pair of partners, if there is one.
-void MBDPartnerSwapExec(void) {
+void MBDPartnerPairMesExec(void) {
     s32 ids[1][2];
     GW_PLAYER *player;
     s32 i;

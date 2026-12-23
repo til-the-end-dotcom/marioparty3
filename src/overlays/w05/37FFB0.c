@@ -1317,7 +1317,7 @@ void MB5Ev_BackSetFrom6C(void) {
     }
 }
 
-// Junction handled when coming from a particular space.
+// Coming from space 0x2A without flag 0x80: go on to chain 3, index 0. Otherwise the junction.
 void MB5Ev_Junction61(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -1367,7 +1367,8 @@ void MB5Ev_Branch5(void) {
     omDelPrcObj(NULL);
 }
 
-// Passing event of a junction: let the player choose the way.
+// Coming from space 0x61 without flag 0x80: go on to chain 15, index 0.
+// Otherwise the player chooses the way.
 void MB5Ev_Branch6(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);

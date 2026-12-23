@@ -1275,7 +1275,8 @@ void MB3Ev_Branch11Rev(void) {
     }
 }
 
-// Reverse-direction junction with three paths. Computer players choose at random.
+// Reverse-direction junction with three paths. Computer players choose at random, except
+// from space 0x46, where they take the third.
 void MB3Ev_Branch12Rev(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s32 win;
@@ -1384,7 +1385,7 @@ void MB3Ev_Branch12Rev(void) {
     }
 }
 
-// Path event: arriving from space 0x3B, sends the player the fixed way.
+// Coming from space 0x3b: set the next space to chain 11, index 11.
 void MB3Ev_BranchMerge2(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1393,7 +1394,7 @@ void MB3Ev_BranchMerge2(void) {
     }
 }
 
-// Path event for arrival from space 0x43.
+// Coming from space 0x43: set the next space to chain 1, index 13.
 void MB3Ev_BranchMerge3(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1402,7 +1403,7 @@ void MB3Ev_BranchMerge3(void) {
     }
 }
 
-// Path event for arrival from space 0x08.
+// Coming from space 8: set the next space to chain 2, index 9.
 void MB3Ev_BranchMerge4(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1411,7 +1412,7 @@ void MB3Ev_BranchMerge4(void) {
     }
 }
 
-// Path event for arrival from space 0x09.
+// Coming from space 9: set the next space to chain 2, index 2.
 void MB3Ev_BranchMerge5(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1420,7 +1421,7 @@ void MB3Ev_BranchMerge5(void) {
     }
 }
 
-// Path event for arrival from space 0x0D.
+// Coming from space 0xd: set the next space to chain 2, index 9.
 void MB3Ev_BranchMerge6(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1429,7 +1430,7 @@ void MB3Ev_BranchMerge6(void) {
     }
 }
 
-// Path event for arrival from space 0x0F.
+// Coming from space 0xf: set the next space to chain 4, index 2.
 void MB3Ev_BranchMerge7(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1438,7 +1439,7 @@ void MB3Ev_BranchMerge7(void) {
     }
 }
 
-// Path event for arrival from space 0x54.
+// Coming from space 0x54: set the next space to chain 4, index 2.
 void MB3Ev_BranchMerge8(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1447,7 +1448,7 @@ void MB3Ev_BranchMerge8(void) {
     }
 }
 
-// Path event for arrival from space 0x5B.
+// Coming from space 0x5b: set the next space to chain 5, index 10.
 void MB3Ev_BranchMerge9(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1456,7 +1457,7 @@ void MB3Ev_BranchMerge9(void) {
     }
 }
 
-// Path event for arrival from space 0x2A.
+// Coming from space 0x2a: set the next space to chain 5, index 25.
 void MB3Ev_BranchMerge10(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1465,7 +1466,7 @@ void MB3Ev_BranchMerge10(void) {
     }
 }
 
-// Path event for arrival from space 0x2F.
+// Coming from space 0x2f: set the next space to chain 5, index 20.
 void MB3Ev_BranchMerge11(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1474,7 +1475,7 @@ void MB3Ev_BranchMerge11(void) {
     }
 }
 
-// Path event for arrival from space 0x8B.
+// Coming from space 0x8b: set the next space to chain 5, index 25.
 void MB3Ev_BranchMerge12(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1483,7 +1484,7 @@ void MB3Ev_BranchMerge12(void) {
     }
 }
 
-// Path event for arrival from space 0x5E.
+// Coming from space 0x5e: set the next space to chain 8, index 1.
 void MB3Ev_BranchMerge13(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1492,7 +1493,7 @@ void MB3Ev_BranchMerge13(void) {
     }
 }
 
-// Path event for arrival from space 0x51.
+// Coming from space 0x51: set the next space to chain 5, index 18.
 void MB3Ev_BranchMerge14(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1501,7 +1502,7 @@ void MB3Ev_BranchMerge14(void) {
     }
 }
 
-// Path event for arrival from space 0x42.
+// Coming from space 0x42: set the next space to chain 1, index 13.
 void MB3Ev_BranchMerge15(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1510,7 +1511,7 @@ void MB3Ev_BranchMerge15(void) {
     }
 }
 
-// Path event for arrival from space 0x44.
+// Coming from space 0x44: set the next space to chain 9, index 6.
 void MB3Ev_BranchMerge16(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1519,7 +1520,7 @@ void MB3Ev_BranchMerge16(void) {
     }
 }
 
-// Path event for arrival from space 0x33.
+// Coming from space 0x33: set the next space to chain 8, index 1.
 void MB3Ev_BranchMerge17(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1528,7 +1529,7 @@ void MB3Ev_BranchMerge17(void) {
     }
 }
 
-// Path event for arrival from space 0x02.
+// Coming from space 2: set the next space to chain 11, index 11.
 void MB3Ev_BranchMerge18(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 

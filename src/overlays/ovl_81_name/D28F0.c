@@ -168,7 +168,7 @@ void MBDDlgWinExec(s16 portrait, s32 mesNo) {
 }
 
 // Same, for a window any player can close.
-void MBDDlgWinExecQuiet(s16 portrait, s32 mesNo) {
+void MBDDlgWinExecAny(s16 portrait, s32 mesNo) {
     mbdWinAnyPlayerF = 1;
     MBDDlgWinExecSpeaker(portrait, mesNo, -1);
     mbdWinAnyPlayerF = 0;
@@ -265,7 +265,7 @@ void MBDDlgWinInsertCreate(s16 portrait, s32 mesNo, s32 str0, s32 str1, s32 str2
 }
 
 // Same, for a window any player can close.
-void MBDDlgWinInsertCreateQuiet(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 str2, u32 str3, u32 str4) {
+void MBDDlgWinInsertCreateAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 str2, u32 str3, u32 str4) {
     mbdWinAnyPlayerF = 1;
     MBDDlgWinInsertCreateSpeaker(portrait, mesNo, str0, str1, str2, str3, str4, (s16)-1);
     mbdWinAnyPlayerF = 0;
@@ -286,7 +286,7 @@ void MBDDlgWinPromptWait(void) {
 }
 
 // Same, for a window any player can close.
-void MBDDlgWinPromptWaitQuiet(void) {
+void MBDDlgWinPromptWaitAny(void) {
     mbdWinAnyPlayerF = 1;
     D_800CC69C_main[mbdDlgWinId].unk20 = 1;
     HuPrcVSleep();

@@ -1353,7 +1353,8 @@ void MB2Ev_Branch1(void) {
     omDelPrcObj(NULL);
 }
 
-// Passing event of a junction: let the player choose the way.
+// Coming from space 0x26 without flag 0x80: go on to chain 0, index 0.
+// Otherwise the player chooses the way.
 void MB2Ev_Branch2(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1371,7 +1372,8 @@ void MB2Ev_Branch3(void) {
     omDelPrcObj(NULL);
 }
 
-// Passing event of a junction: let the player choose the way.
+// Coming from space 0x59 without flag 0x80: go on to chain 10, index 0.
+// Otherwise the player chooses the way.
 void MB2Ev_Branch4(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1388,7 +1390,7 @@ void MB2Ev_Branch5(void) {
     MB2Ev_BranchMain(mb2ev_Branch5Masu, mb2ev_Branch5Link, mb2ev_Branch5Tree);
 }
 
-// The same junction for a player walking backwards.
+// Runs junction 5 for a player walking backwards with steps left.
 void MB2Ev_Branch5Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch5();
@@ -1400,7 +1402,7 @@ void MB2Ev_Branch6(void) {
     MB2Ev_BranchMain(mb2ev_Branch6Masu, mb2ev_Branch6Link, mb2ev_Branch6Tree);
 }
 
-// Passing event of a junction, approached in the other direction.
+// Runs junction 6 for a player walking backwards with steps left.
 void MB2Ev_Branch6Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch6();
@@ -1412,7 +1414,7 @@ void MB2Ev_Branch7(void) {
     MB2Ev_BranchMain(mb2ev_Branch7Masu, mb2ev_Branch7Link, mb2ev_Branch7Tree);
 }
 
-// Passing event of a junction, approached in the other direction.
+// Runs junction 7 for a player walking backwards with steps left.
 void MB2Ev_Branch7Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch7();
@@ -1424,7 +1426,7 @@ void MB2Ev_Branch8(void) {
     MB2Ev_BranchMain(mb2ev_Branch8Masu, mb2ev_Branch8Link, mb2ev_Branch8Tree);
 }
 
-// Passing event of a junction, approached in the other direction.
+// Runs junction 8 for a player walking backwards with steps left.
 void MB2Ev_Branch8Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch8();

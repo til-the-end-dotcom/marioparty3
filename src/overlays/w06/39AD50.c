@@ -3728,7 +3728,7 @@ void MB6Ev_Branch19Rev(void) {
     }
 }
 
-// Path event for arrival from space 0x5D.
+// Coming from space 0x5D: set the next space to chain 3, index 3.
 void MB6Ev_BranchMerge2(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3738,7 +3738,7 @@ void MB6Ev_BranchMerge2(void) {
     }
 }
 
-// Path event for arrival from space 0x21.
+// Coming from space 0x21: set the next space to chain 2, index 8.
 void MB6Ev_BranchMerge3(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3748,7 +3748,7 @@ void MB6Ev_BranchMerge3(void) {
     }
 }
 
-// Path event for arrival from space 0x04.
+// Coming from space 0x04: set the next space to chain 2, index 13.
 void MB6Ev_BranchMerge4(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3758,7 +3758,7 @@ void MB6Ev_BranchMerge4(void) {
     }
 }
 
-// Path event for arrival from space 0x5A.
+// Coming from space 0x5A: set the next space to chain 21, index 0.
 void MB6Ev_BranchMerge5(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3768,7 +3768,7 @@ void MB6Ev_BranchMerge5(void) {
     }
 }
 
-// Path event for arrival from space 0x62.
+// Coming from space 0x62: set the next space to chain 21, index 0.
 void MB6Ev_BranchMerge6(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3778,7 +3778,7 @@ void MB6Ev_BranchMerge6(void) {
     }
 }
 
-// Path event for arrival from space 0x1F.
+// Coming from space 0x1F: set the next space to chain 21, index 0.
 void MB6Ev_BranchMerge7(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3788,7 +3788,7 @@ void MB6Ev_BranchMerge7(void) {
     }
 }
 
-// Path event for arrival from space 0x1A.
+// Coming from space 0x1A: set the next space to chain 5, index 5.
 void MB6Ev_BranchMerge8(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3798,7 +3798,8 @@ void MB6Ev_BranchMerge8(void) {
     }
 }
 
-// Path event for arrival from space 7.
+// Coming from space 7: set the next space to chain 6, index 14,
+// otherwise to chain 2, index 4.
 void MB6Ev_BranchMerge9(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3810,7 +3811,8 @@ void MB6Ev_BranchMerge9(void) {
     }
 }
 
-// Path event for arrival from space 0x97.
+// Coming from space 0x97: set the next space to chain 11, index 11,
+// otherwise to chain 5, index 5.
 void MB6Ev_BranchMerge10(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3822,7 +3824,8 @@ void MB6Ev_BranchMerge10(void) {
     }
 }
 
-// Path event for arrival from space 0x74.
+// Coming from space 0x74: set the next space to chain 11, index 4,
+// otherwise to chain 13, index 4.
 void MB6Ev_BranchMerge11(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3834,7 +3837,7 @@ void MB6Ev_BranchMerge11(void) {
     }
 }
 
-// Path event for arrival from space 0x2A.
+// Coming from space 0x2A: set the next space to chain 11, index 20.
 void MB6Ev_BranchMerge12(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3844,7 +3847,7 @@ void MB6Ev_BranchMerge12(void) {
     }
 }
 
-// Path event for arrival from space 0x3A.
+// Coming from space 0x3A: set the next space to chain 4, index 3.
 void MB6Ev_BranchMerge13(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3854,7 +3857,7 @@ void MB6Ev_BranchMerge13(void) {
     }
 }
 
-// Path event for arrival from space 0x35.
+// Coming from space 0x35: set the next space to chain 13, index 4.
 void MB6Ev_BranchMerge14(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3864,7 +3867,7 @@ void MB6Ev_BranchMerge14(void) {
     }
 }
 
-// Path event for arrival from space 0x3D.
+// Coming from space 0x3D: set the next space to chain 4, index 3.
 void MB6Ev_BranchMerge15(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3874,7 +3877,7 @@ void MB6Ev_BranchMerge15(void) {
     }
 }
 
-// Path event for arrival from space 0x4F.
+// Coming from space 0x4F: set the next space to chain 15, index 4.
 void MB6Ev_BranchMerge16(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3884,7 +3887,7 @@ void MB6Ev_BranchMerge16(void) {
     }
 }
 
-// Path event for arrival from space 0x47.
+// Coming from space 0x47: set the next space to chain 3, index 8.
 void MB6Ev_BranchMerge17(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3894,7 +3897,7 @@ void MB6Ev_BranchMerge17(void) {
     }
 }
 
-// Path event for arrival from space 0x7B.
+// Coming from space 0x7B: set the next space to chain 15, index 4.
 void MB6Ev_BranchMerge18(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -3904,7 +3907,7 @@ void MB6Ev_BranchMerge18(void) {
     }
 }
 
-// Path event for arrival from space 0x45.
+// Coming from space 0x45: set the next space to chain 16, index 8.
 void MB6Ev_BranchMerge19(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);

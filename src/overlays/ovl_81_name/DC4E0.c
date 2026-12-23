@@ -4,9 +4,9 @@
 extern struct Name81Point *mbdStatusSprPosTbl[];
 
 extern s16 mbdStatusMoveTime;
-extern f32 mbdStatusAnimCnt;
-extern Vec2f mbdStatusAnimPos;
-extern Vec2f mbdStatusAnimVel;
+extern f32 mbdStatusSprScale;
+extern Vec2f mbdStatusSprPos;
+extern Vec2f mbdStatusSprVel;
 
 void sMBDCoinTakeMain(omObjData *obj);
 
@@ -41,8 +41,8 @@ extern omObjData *mbdStatusMoveObj[];
 
 extern s32 mbdStatusValueUpdateF;
 extern s32 mbdStatusFlag;
-extern s16 mbdStatusAnimTimer1;
-extern s16 mbdStatusAnimTimer2;
+extern s16 mbdStatusSprGrp;
+extern s16 mbdStatusSprAnim;
 
 void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 soundF);
 
@@ -76,7 +76,7 @@ extern s8 mbdStatusPartSprTbl[][3];
 
 extern s32 mbdStatusPartnerFileTbl[];
 
-extern Vec2f mbdStatusAnimAccel;
+extern Vec2f mbdStatusSprAccel;
 void sMBDStatusValueUpdate(s32 playerNo);
 
 extern Name81Point *mbdStatusOrderPosTbl[];
@@ -260,19 +260,19 @@ void sMBDStatusMain(void) {
                 }
                 HuSprPosSet(panel->group, 0, (s32)(panel->x + 0.5f) + 0x30, (s32)(panel->y + 0.5f) + 0x18);
             }
-            if (mbdStatusAnimTimer1 != -1) {
-                mbdStatusAnimCnt -= 1.0f;
-                if (mbdStatusAnimCnt < 1.0f) {
-                    mbdStatusAnimCnt = 1.0f;
+            if (mbdStatusSprGrp != -1) {
+                mbdStatusSprScale -= 1.0f;
+                if (mbdStatusSprScale < 1.0f) {
+                    mbdStatusSprScale = 1.0f;
                 }
-                HuSprScaleSet(mbdStatusAnimTimer1, 0, mbdStatusAnimCnt, mbdStatusAnimCnt);
+                HuSprScaleSet(mbdStatusSprGrp, 0, mbdStatusSprScale, mbdStatusSprScale);
                 if (mbdStatusMoveTime > 0) {
                     mbdStatusMoveTime--;
-                    mbdStatusAnimPos.x += mbdStatusAnimVel.x;
-                    mbdStatusAnimPos.y += mbdStatusAnimVel.y;
-                    mbdStatusAnimVel.x += mbdStatusAnimAccel.x;
-                    mbdStatusAnimVel.y += mbdStatusAnimAccel.y;
-                    HuSprPosSet(mbdStatusAnimTimer1, 0, mbdStatusAnimPos.x, mbdStatusAnimPos.y);
+                    mbdStatusSprPos.x += mbdStatusSprVel.x;
+                    mbdStatusSprPos.y += mbdStatusSprVel.y;
+                    mbdStatusSprVel.x += mbdStatusSprAccel.x;
+                    mbdStatusSprVel.y += mbdStatusSprAccel.y;
+                    HuSprPosSet(mbdStatusSprGrp, 0, mbdStatusSprPos.x, mbdStatusSprPos.y);
                 }
             }
         }
@@ -574,7 +574,7 @@ void MBDStatusInit(void) {
     }
     mbdStatusProc = omAddPrcObj(sMBDStatusMain, 0, 0x2000, 0);
     omPrcSetStatBit(mbdStatusProc, 0x80);
-    mbdStatusAnimTimer1 = mbdStatusAnimTimer2 = -1;
+    mbdStatusSprGrp = mbdStatusSprAnim = -1;
 }
 
 // Remove one status panel.
@@ -729,8 +729,8 @@ s32 MBDStatusMoveStart(s32 type) {
         panel->velX = panel->accelX = (panel->destX - panel->x) * 2.0f / ((panel->state + 1) * (panel->state + 1));
         panel->velY = panel->accelY = (panel->destY - panel->y) * 2.0f / ((panel->state + 1) * (panel->state + 1));
         if (type == 5) {
-            mbdStatusAnimVel.x = mbdStatusAnimAccel.x = 0.0f;
-            mbdStatusAnimVel.y = mbdStatusAnimAccel.y = 2.0f;
+            mbdStatusSprVel.x = mbdStatusSprAccel.x = 0.0f;
+            mbdStatusSprVel.y = mbdStatusSprAccel.y = 2.0f;
             mbdStatusMoveTime = panel->state;
         }
     }
@@ -784,20 +784,20 @@ s32 MBDStatusMoveCheck(void) {
 void MBDVsSprCreate(void) {
     void *data;
 
-    if (mbdStatusAnimTimer1 == -1) {
-        mbdStatusAnimTimer1 = HuSprGrpCreate(1, 0);
+    if (mbdStatusSprGrp == -1) {
+        mbdStatusSprGrp = HuSprGrpCreate(1, 0);
         data = DataRead(0x130115);
-        mbdStatusAnimPos.y = 158.0f;
-        mbdStatusAnimTimer2 = HuSprResRead(data);
+        mbdStatusSprPos.y = 158.0f;
+        mbdStatusSprAnim = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(mbdStatusAnimTimer1, 0, mbdStatusAnimTimer2, 0);
-        HuSprPriSet(mbdStatusAnimTimer1, 0, 0x4780);
-        HuSprAttrSet(mbdStatusAnimTimer1, 0, 0x1000);
-        HuSprPosSet(mbdStatusAnimTimer1, 0, 0xA0, mbdStatusAnimPos.y);
-        HuSprScaleSet(mbdStatusAnimTimer1, 0, 0.0f, 0.0f);
-        mbdStatusAnimCnt = 10.0f;
-        mbdStatusAnimPos.x = 160.0f;
-        mbdStatusAnimVel.x = mbdStatusAnimVel.y = 0.0f;
+        HuSprResSet(mbdStatusSprGrp, 0, mbdStatusSprAnim, 0);
+        HuSprPriSet(mbdStatusSprGrp, 0, 0x4780);
+        HuSprAttrSet(mbdStatusSprGrp, 0, 0x1000);
+        HuSprPosSet(mbdStatusSprGrp, 0, 0xA0, mbdStatusSprPos.y);
+        HuSprScaleSet(mbdStatusSprGrp, 0, 0.0f, 0.0f);
+        mbdStatusSprScale = 10.0f;
+        mbdStatusSprPos.x = 160.0f;
+        mbdStatusSprVel.x = mbdStatusSprVel.y = 0.0f;
 
         mbdStatusMoveTime = 0;
     }
@@ -807,33 +807,33 @@ void MBDVsSprCreate(void) {
 void MBDVsSprCreateY(f32 x, f32 y) {
     void *data;
 
-    if (mbdStatusAnimTimer1 == -1) {
-        mbdStatusAnimTimer1 = HuSprGrpCreate(1, 5);
+    if (mbdStatusSprGrp == -1) {
+        mbdStatusSprGrp = HuSprGrpCreate(1, 5);
         data = DataRead(0x130261);
-        mbdStatusAnimPos.y = y;
-        mbdStatusAnimTimer2 = HuSprResRead(data);
+        mbdStatusSprPos.y = y;
+        mbdStatusSprAnim = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(mbdStatusAnimTimer1, 0, mbdStatusAnimTimer2, 0);
-        HuSprPriSet(mbdStatusAnimTimer1, 0, 0x4780);
-        HuSprAttrSet(mbdStatusAnimTimer1, 0, 0x1000);
-        HuSprPosSet(mbdStatusAnimTimer1, 0, 0xA0, mbdStatusAnimPos.y);
-        HuSprScaleSet(mbdStatusAnimTimer1, 0, 0.0f, 0.0f);
-        mbdStatusAnimCnt = 0.0f;
-        mbdStatusAnimPos.x = x;
-        mbdStatusAnimVel.x = mbdStatusAnimVel.y = 0.0f;
+        HuSprResSet(mbdStatusSprGrp, 0, mbdStatusSprAnim, 0);
+        HuSprPriSet(mbdStatusSprGrp, 0, 0x4780);
+        HuSprAttrSet(mbdStatusSprGrp, 0, 0x1000);
+        HuSprPosSet(mbdStatusSprGrp, 0, 0xA0, mbdStatusSprPos.y);
+        HuSprScaleSet(mbdStatusSprGrp, 0, 0.0f, 0.0f);
+        mbdStatusSprScale = 0.0f;
+        mbdStatusSprPos.x = x;
+        mbdStatusSprVel.x = mbdStatusSprVel.y = 0.0f;
         mbdStatusMoveTime = 0;
     }
 }
 
 // Remove the versus sprite.
 void MBDVsSprKill(void) {
-    if (mbdStatusAnimTimer1 != -1) {
-        HuSprGrpKill(mbdStatusAnimTimer1);
-        mbdStatusAnimTimer1 = -1;
+    if (mbdStatusSprGrp != -1) {
+        HuSprGrpKill(mbdStatusSprGrp);
+        mbdStatusSprGrp = -1;
     }
-    if (mbdStatusAnimTimer2 != -1) {
-        HuSprKill(mbdStatusAnimTimer2);
-        mbdStatusAnimTimer2 = -1;
+    if (mbdStatusSprAnim != -1) {
+        HuSprKill(mbdStatusSprAnim);
+        mbdStatusSprAnim = -1;
     }
 }
 
@@ -908,12 +908,12 @@ void MBDCoinTakeCreate(s32 playerIndex, s32 coinAmount) {
 }
 
 // Whether a player's coins are still counting up or down.
-s32 MBDStatusFlagCheck(s32 playerNo) {
+s32 MBDStatusCoinMoveCheck(s32 playerNo) {
     return mbdStatusMoveObj[playerNo] != 0;
 }
 
 // Return 1 if the panels are shown, 0 if they are hidden.
-s32 MBDStatusHideCheck(void) {
+s32 MBDStatusDispCheck(void) {
     if (mbdStatusData[0].flags & 1) {
         return FALSE;
     }
@@ -1034,7 +1034,7 @@ void MBDStatusValueUpdateSet(s32 on) {
 }
 
 // While on, a change of partner cost also moves the cost digits into place.
-void MBDStatusFlagSet(s32 on) {
+void MBDStatusCostMoveSet(s32 on) {
     mbdStatusFlag = on;
 }
 

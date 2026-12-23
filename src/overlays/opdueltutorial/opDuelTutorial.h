@@ -96,7 +96,7 @@ void MBDStatusPosSet(s32, s16, s16);
 void MBDCoinTakeCreateSound(s32, s32, s32);
 void MBDStatusScaleSet(s32, f32, f32);
 void MBDStatusPartnerPosSet(s32, s32, s16, s32);
-void MBDStatusFlagSet(s32);
+void MBDStatusCostMoveSet(s32);
 void MBDStatusBounceIn(s32);
 void MBDPartnerSet(s32, s32, s32);
 s32 HuAnimDataRead(void *);

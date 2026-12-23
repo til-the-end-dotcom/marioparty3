@@ -100,12 +100,12 @@ void MBDModelInit(void) {
     mbdModelNum = 0;
     mbdModelDispFlags = 1;
     sMBDMotionUseInit();
-    MBDModelShadowScaleBaseSet(100.0f);
+    MBDModelShadowHeightSet(100.0f);
     MBDModelScaleBaseSet(1.0f);
 }
 
 // Remove every model object.
-void MBDWaitModelKill(void) {
+void MBDModelKillAll(void) {
     if (mbdModelHead != NULL) {
         do {
             MBDModelKill(mbdModelHead);
@@ -328,7 +328,7 @@ void sMBDModelMain(omObjData *omObj) {
 }
 
 // Sets the model height at which its shadow has shrunk to nothing.
-void MBDModelShadowScaleBaseSet(f32 height) {
+void MBDModelShadowHeightSet(f32 height) {
     mbdModelShadowScaleBase = height;
 }
 

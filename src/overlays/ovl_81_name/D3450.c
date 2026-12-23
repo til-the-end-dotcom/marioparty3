@@ -309,7 +309,7 @@ Process *MBDVecTurnCreate(Vec *from, Vec *to, Vec *out, s32 frames) {
 }
 
 // Same, with two extra full turns on the way.
-Process *MBDVecTurnMtxCreate(Vec *from, Vec *to, Vec *out, s32 frames) {
+Process *MBDVecTurnSpinCreate(Vec *from, Vec *to, Vec *out, s32 frames) {
     Process *proc = omAddPrcObj(sMBDVecTurnProc, 0x4002U, 0, 0x80);
     UnkVecStruct *work = HuMemMemoryAlloc(proc->heap, sizeof(UnkVecStruct));
 

@@ -14,7 +14,7 @@ void opDuelTutorial_OverlayMain(void) {
     HmfLightColorSet(2, 0xC8, 0xC8, 0xC8);
     opDuelTutorial_InitView();
     opDuelTutorial_InitBoard();
-    MBDModelShadowScaleBaseSet(700.0f);
+    MBDModelShadowHeightSet(700.0f);
     MBDModelScaleBaseSet(1.6f);
     HuWinInit();
     omAddPrcObj(opDuelTutorial_MainProc, 0x300, 0x2000, 0);
@@ -679,7 +679,7 @@ void opDuelTutorial_ExecExplanation(void) {
         MBDMotionSet(opDuelTutorial_Partners[0], -1, 2);
         MBDMotionSet(opDuelTutorial_Partners[1], -1, 2);
         MBDPartnerSet(0, D_80101960[GwPlayer[0].chr], choice[0] - 1);
-        MBDStatusFlagSet(0);
+        MBDStatusCostMoveSet(0);
         if (choice[0] == 1) {
             MBDStatusPartnerFrontSet(0);
             MBDStatusPartnerPosSet(0, 0, 28, 0);
@@ -709,7 +709,7 @@ void opDuelTutorial_ExecExplanation(void) {
             HuPrcVSleep();
         }
     }
-    MBDStatusFlagSet(1);
+    MBDStatusCostMoveSet(1);
     HuWinMesSet(opDuelTutorial_MessageWindow, 0x250B, -1, -1);
     HuWinStyledOpen(opDuelTutorial_MessageWindow, 1);
     MBDDlgWinChoiceWait(opDuelTutorial_MessageWindow);
@@ -771,7 +771,7 @@ void opDuelTutorial_InitBoard(void) {
 // Frees the shared board systems.
 void opDuelTutorial_CloseBoard(void) {
     MBDPlayerModelKillAll();
-    MBDWaitModelKill();
+    MBDModelKillAll();
     MBDSprSetKillAll();
     if (opDuelTutorial_ExtraProc != NULL) {
         omDelPrcObj(opDuelTutorial_ExtraProc);

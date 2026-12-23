@@ -22,7 +22,7 @@ void duelResult_OverlayMain(void) {
     omInitObjMan(0x32, 0x32);
     duelResult_InitScene();
     duelResult_InitBoardSystems();
-    MBDModelShadowScaleBaseSet(700.0f);
+    MBDModelShadowHeightSet(700.0f);
     MBDModelScaleBaseSet(1.6f);
     HuWinInit();
     omAddPrcObj(duelResult_MainProc, 0x300, 0x2000, 0);
@@ -786,7 +786,7 @@ void duelResult_PlayResults(void) {
     MBDMotionSet(duelResult_Guide, 1, 0);
     HuPrcSleep(22);
     duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[0]);
-    MBDFollowObjCreate(duelResult_Guide, -1, 2);
+    MBDMotionEndShiftCreate(duelResult_Guide, -1, 2);
     HuAudFXPlay(0x2A8);
     HuPrcSleep(10);
     for (i = 0; i < 2; i++) {
@@ -798,7 +798,7 @@ void duelResult_PlayResults(void) {
         HuPrcSleep(10);
     }
     HuPrcChildWait();
-    MBDDlgWinExecQuiet(-1, 0x2001);
+    MBDDlgWinExecAny(-1, 0x2001);
     HuAudFXPlay(0x16B);
     obj = MBDModelCreate(0x1D, NULL);
     HuVecCopy3F(&obj->coords, &duelResult_IconStartPos);
@@ -819,7 +819,7 @@ void duelResult_PlayResults(void) {
     MBDPlayerAcceptWait();
     duelResult_HideStarCounts();
     if (GwPlayer[0].star == GwPlayer[1].star) {
-        MBDDlgWinExecQuiet(-1, 0x2003);
+        MBDDlgWinExecAny(-1, 0x2003);
         HuAudFXPlay(0x16C);
         obj = MBDModelCreate(0x1A, NULL);
         HuVecCopy3F(&obj->coords, &duelResult_IconStartPos);
@@ -840,7 +840,7 @@ void duelResult_PlayResults(void) {
         MBDPlayerAcceptWait();
         duelResult_HideCoinCounts();
         if (GwPlayer[0].coin == GwPlayer[1].coin) {
-            MBDDlgWinExecQuiet(-1, 0x2004);
+            MBDDlgWinExecAny(-1, 0x2004);
             HuPrcVSleep();
             for (i = 0; i < 2; i++) {
                 MBDMotionSet(duelResult_Players[i]->player_obj, 3, 0);
@@ -893,7 +893,7 @@ void duelResult_PlayResults(void) {
         }
     }
     duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[1]);
-    MBDDlgWinExecQuiet(-1, 0x2002);
+    MBDDlgWinExecAny(-1, 0x2002);
     for (j = 0; j < 2; j++) {
         score[j] = GwPlayer[j].star * 1000 + GwPlayer[j].coin;
     }
@@ -929,7 +929,7 @@ void duelResult_PlayResults(void) {
     bob->rot.y = 30.0f;
     bob->rot.z = 10.0f;
     HuAudFXPlay(0x159);
-    MBDDlgWinExecQuiet(-1, 0x2005);
+    MBDDlgWinExecAny(-1, 0x2005);
     col[0] = 0xFF;
     col[1] = 0xBF;
     col[2] = 0x7F;
@@ -1025,7 +1025,7 @@ void duelResult_PlayResults(void) {
         HuPrcVSleep();
     }
     MBDMotionSet(duelResult_Players[kakusiMasuItemHis[0]]->player_obj, 0, 0);
-    MBDFollowObjCreate(duelResult_Players[kakusiMasuItemHis[0]]->player_obj, -1, 2);
+    MBDMotionEndShiftCreate(duelResult_Players[kakusiMasuItemHis[0]]->player_obj, -1, 2);
     for (i = 0; i < 5; i++) {
         duelResult_CloudSpeed -= 3.0f;
         HuPrcVSleep();
@@ -1056,7 +1056,7 @@ void duelResult_PlayResults(void) {
     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&prize->coords, &duelResult_PathPoints[6 + kakusiMasuItemHis[0]], &prize->coords, 60));
     MBDPlayerPosMoveCreate(&duelResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, &duelResult_PathPoints[6 + kakusiMasuItemHis[0]], &duelResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, 60);
     HuPrcChildWait();
-    MBDDlgWinInsertCreateQuiet(-1, 0x2006, D_80101200_shared_board[GwPlayer[kakusiMasuItemHis[0]].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x2006, D_80101200_shared_board[GwPlayer[kakusiMasuItemHis[0]].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     for (i = 0; i < 2; i++) {
@@ -1221,9 +1221,9 @@ void duelResult_InitBoardSystems() {
 // Shuts the shared board systems down.
 void duelResult_CloseBoardSystems() {
     MBDSprSetKillAll();
-    MBDFollowObjKillAll();
+    MBDMotionEndShiftKillAll();
     MBDPlayerModelKillAll();
-    MBDWaitModelKill();
+    MBDModelKillAll();
 }
 
 // Sets up the camera, light and background.

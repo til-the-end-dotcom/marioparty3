@@ -13,9 +13,9 @@ extern u8 D_80101960[];
 void HuParticleFlagSet(s16, s32, s32);
 OpDuelPart *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
-void MBDDlgWinExecQuiet(s16 arg0, s32 arg1);
-void MBDDlgWinInsertCreateQuiet(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
-void MBDDlgWinPromptWaitQuiet(void);
+void MBDDlgWinExecAny(s16 arg0, s32 arg1);
+void MBDDlgWinInsertCreateAny(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
+void MBDDlgWinPromptWaitAny(void);
 void MBDVecDirGet(Vec *, Vec *, Vec *);
 void MBDVecForwardSet(Vec *out);
 Process *MBDVecTurnCreate(Vec *, Vec *, Vec *, s32);
@@ -25,7 +25,7 @@ void MBDStatusPosSet(s32, s16, s16);
 void MBDCoinTakeCreateSound(s32, s32, s32);
 void MBDStatusScaleSet(s32, f32, f32);
 void MBDStatusPartnerPosSet(s32, s32, s16, s32);
-void MBDStatusFlagSet(s32);
+void MBDStatusCostMoveSet(s32);
 void MBDStatusBounceIn(s32);
 void MBDPartnerSet(s32, s32, s32);
 
@@ -70,7 +70,7 @@ void opduel_OvlMain(void) {
     HmfLightColorSet(2, 0xC8, 0xC8, 0xC8);
     opduel_BackInit();
     opduel_ModelInit();
-    MBDModelShadowScaleBaseSet(700.0f);
+    MBDModelShadowHeightSet(700.0f);
     MBDModelScaleBaseSet(1.6f);
     HuWinInit();
     omAddPrcObj(opduel_SceneProc, 0x300, 0x2000, 0);
@@ -535,9 +535,9 @@ void opduel_BoardScene(void) {
     HuAudFXPlay(0x159);
     boardMes = opduel_NameFilesB;
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateQuiet(-1, 0x2700, boardMes.file[opduel_BoardNo], 0, 0, 0, 0);
-    MBDDlgWinPromptWaitQuiet();
-    MBDDlgWinPromptWaitQuiet();
+    MBDDlgWinInsertCreateAny(-1, 0x2700, boardMes.file[opduel_BoardNo], 0, 0, 0, 0);
+    MBDDlgWinPromptWaitAny();
+    MBDDlgWinPromptWaitAny();
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
@@ -551,7 +551,7 @@ void opduel_BoardScene(void) {
     MBDVecForwardSet(&dirs[0]);
     MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &dirs[0], &opduel_Players[0]->player_obj->rot, 10);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateQuiet(-1, 0x2707, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x2707, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
@@ -568,7 +568,7 @@ void opduel_BoardScene(void) {
     MBDVecForwardSet(&dirs[1]);
     MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &dirs[1], &opduel_Players[1]->player_obj->rot, 10);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateQuiet(-1, 0x2708, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x2708, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
@@ -586,7 +586,7 @@ void opduel_BoardScene(void) {
     opduel_HostModel->rot.z = cosdf(0.0f);
     HuParticleFlagSet(opduel_Sparkle, 1, 0);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinExecQuiet(-1, 0x2709);
+    MBDDlgWinExecAny(-1, 0x2709);
     MBDMotionSet(opduel_HostModel, -1, 2);
     picked = MBDRand(2.0f);
 spin:
@@ -635,7 +635,7 @@ spin:
                 HuParticleFlagSet(opduel_Sparkle, 1, 0);
                 HuPrcSleep(30);
                 MBDMotionSet(opduel_HostModel, 0, 2);
-                MBDDlgWinExecQuiet(-1, 0x270A);
+                MBDDlgWinExecAny(-1, 0x270A);
                 MBDMotionSet(opduel_HostModel, -1, 2);
                 goto spin;
             }
@@ -740,17 +740,17 @@ spin:
     MBDPlayerVibrate(picked, 2);
     HuPrcSleep(20);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinExecQuiet(-1, 0x270B);
+    MBDDlgWinExecAny(-1, 0x270B);
     MBDMotionSet(opduel_HostModel, -1, 2);
     if (picked == 0) {
         MBDMotionSet(opduel_HostModel, 0, 2);
-        MBDDlgWinInsertCreateQuiet(-1, 0x270C, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
+        MBDDlgWinInsertCreateAny(-1, 0x270C, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
         MBDDlgWinClose();
         MBDDlgWinKill();
         MBDMotionSet(opduel_HostModel, -1, 2);
     } else {
         MBDMotionSet(opduel_HostModel, 0, 2);
-        MBDDlgWinInsertCreateQuiet(-1, 0x270C, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+        MBDDlgWinInsertCreateAny(-1, 0x270C, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
         MBDDlgWinClose();
         MBDDlgWinKill();
         MBDMotionSet(opduel_HostModel, -1, 2);
@@ -797,7 +797,7 @@ spin:
     HuPrcSleep(10);
     MBDMotionSet(opduel_Players[0]->player_obj, 0, 2);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateQuiet(-1, 0x270D, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x270D, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
@@ -817,7 +817,7 @@ spin:
         HuParticleFlagSet(opduel_Sparkle, 1, 0);
     }
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinExecQuiet(-1, 0x270E);
+    MBDDlgWinExecAny(-1, 0x270E);
     MBDMotionSet(opduel_HostModel, -1, 2);
     model = opduel_HostModel->omObj1->model[0];
     // Move the Millennium Star's left eyebrow, then shake its mustache.
@@ -870,7 +870,7 @@ spin:
     MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &dirs[0], &opduel_Players[0]->player_obj->rot, 5);
     MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &dirs[1], &opduel_Players[1]->player_obj->rot, 5);
     MBDMotionShiftSet(opduel_HostModel, 0, 0, 5, 2);
-    MBDDlgWinExecQuiet(-1, 0x270F);
+    MBDDlgWinExecAny(-1, 0x270F);
     MBDMotionShiftSet(opduel_HostModel, -1, 0, 5, 2);
     {
         s32 choice[2];
@@ -928,7 +928,7 @@ spin:
         MBDMotionSet(opduel_PartnerModels[0], -1, 2);
         MBDMotionSet(opduel_PartnerModels[1], -1, 2);
         MBDPartnerSet(0, D_80101960[GwPlayer[0].chr], choice[0] - 1);
-        MBDStatusFlagSet(0);
+        MBDStatusCostMoveSet(0);
         if (choice[0] == 1) {
             MBDStatusPartnerFrontSet(0);
             MBDStatusPartnerPosSet(0, 0, 28, 0);
@@ -958,9 +958,9 @@ spin:
             HuPrcVSleep();
         }
     }
-    MBDStatusFlagSet(1);
+    MBDStatusCostMoveSet(1);
     MBDMotionShiftSet(opduel_HostModel, 0, 0, 5, 2);
-    MBDDlgWinExecQuiet(-1, 0x2710);
+    MBDDlgWinExecAny(-1, 0x2710);
     MBDMotionShiftSet(opduel_HostModel, -1, 0, 5, 2);
     MBDCoinTakeCreateSound(0, 10, 1);
     MBDCoinTakeCreateSound(1, 10, 0);
@@ -972,7 +972,7 @@ spin:
     MBDMotionShiftSet(opduel_Players[0]->player_obj, 0, 0, 5, 2);
     MBDMotionShiftSet(opduel_Players[1]->player_obj, 0, 0, 5, 2);
     MBDMotionShiftSet(opduel_HostModel, 0, 0, 5, 2);
-    MBDDlgWinExecQuiet(-1, 0x2711);
+    MBDDlgWinExecAny(-1, 0x2711);
     MBDMotionShiftSet(opduel_HostModel, -1, 0, 5, 2);
 }
 
@@ -1019,7 +1019,7 @@ void opduel_ModelInit(void) {
 // Shut the model and player systems down
 void opduel_ModelClose(void) {
     MBDPlayerModelKillAll();
-    MBDWaitModelKill();
+    MBDModelKillAll();
     if (opduel_SubProc != NULL) {
         omDelPrcObj(opduel_SubProc);
     }

@@ -188,7 +188,7 @@ void MBDStatusFlipOut(s32);
 void MBDPartnerEmptyCleanUp(s32);
 void MBDPartnerMotionSet(s32, s32, s32, s32);
 void MBDPartnerMotionReset(s32);
-void MBDDuelCoinChoiceExec(s32, s32, s32, s32, s32, s32, s32);
+void MBDPartnerAttackDemoExec(s32, s32, s32, s32, s32, s32, s32);
 void MBDOvlCallClose(void);
 void MBDExit(void);
 void MBDPlayerMakeWay(s32, s32);
@@ -309,7 +309,7 @@ void MBDPartnerMotionPlay(Object *, s32, s32);
 void MBDModelMotionWait(void *);
 void MBDMotionSet(Object *, s16, u16);
 void MBDPartnerPosSet(s32);
-void MBDStatusItemDispSetAll(void);
+void MBDPartnerMotionKillAll(void);
 
 Process *MBDPosMoveCreate(Vec *, Vec *, Vec *, f32);
 
@@ -378,7 +378,7 @@ s16 MBDMasuLinkMasuIdGet(u16, u16);
 void MgPlayerMotionLoopSet(s8, s32);
 void MBDMasuItemAdd(s16, s8);
 void MBDDlgWinExecCenter(s32);
-s32 MBDTurnPhaseValueGet(void);
+s32 MBDLandingFeeGet(void);
 
 // Open the map view.
 void duel10_MapViewExec(void) {
@@ -924,7 +924,7 @@ void duel10_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             MBDPtclModelKill(effect);
         }
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define MODEL_ROTY(o, ang)                                                                                            \
@@ -1059,7 +1059,7 @@ void duel10_GoombaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     if (arg5 == 2) {
         MBDModelKill(shadow);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 const char duel10_SparkleFile[] = "obj1";
@@ -1160,7 +1160,7 @@ void duel10_ToadAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 a
     MBDModelKill(hook);
     MBDModelKill(spark);
     MBDModelKill(ghost);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 void MBDBackTPLvlSet(s32);
@@ -1280,7 +1280,7 @@ void duel10_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     }
     MBDModelKill(ghost);
     MBDModelKill(spark);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Whomp partner's attack.
@@ -1296,7 +1296,7 @@ void duel10_WhompAttackExec(s32 arg0, s32 arg1, Object *arg2, s32 arg3, s32 arg4
     MBDModelMotionWait(arg2);
     MBDMotionSet(arg2, -1, 2);
     MBDPartnerPosSet(arg0);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define MODEL_ROTX(o, ang)                                                                                            \
@@ -1883,7 +1883,7 @@ void duel10_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     if (arg5 == 2) {
         MBDModelKill(spark2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 extern char duel10_MapModelFiles[];
@@ -2269,7 +2269,7 @@ void duel10_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
         MBDModelMotionWait(arg2);
         MBDMotionSet(arg2, -1, 2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define PARTNER_HIT(o, n, bit)                                                       \
@@ -2519,7 +2519,7 @@ void duel10_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             MBDCoinScatterCreate(back, 1, 1, mbdPartnerResultF & 4, backNo);
         }
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define F06260Q ((Process * (*)(s32, void *, s32, f32)) duel10_PosMoveFaster)
@@ -2668,7 +2668,7 @@ void duel10_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
         MBDModelKill(fx2);
         MBDModelKill(bolt2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Piranha Plant partner's attack.
@@ -2780,7 +2780,7 @@ void duel10_PiranhaPlantAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg
     } else {
         MBDModelKill(spark);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Register the attack animation for each partner.
@@ -2836,7 +2836,7 @@ void duel10_BannerShowWait0(void) {
     Process *temp_s0;
 
     temp_s0 = HuPrcCurrentGet();
-    HuPrcChildLink(temp_s0, MBDBannerShowStart());
+    HuPrcChildLink(temp_s0, MBDScissorWipeOutStart());
     HuPrcChildWait();
 }
 
@@ -2845,7 +2845,7 @@ void duel10_BannerShowWait1(void) {
     Process *temp_s0;
 
     temp_s0 = HuPrcCurrentGet();
-    HuPrcChildLink(temp_s0, MBDBannerHideStart());
+    HuPrcChildLink(temp_s0, MBDScissorWipeInStart());
     HuPrcChildWait();
 }
 
@@ -3235,7 +3235,7 @@ void duel10_SpaceLandExec(void) {
         case 16:
         case 17:
         case 18:
-            coins = MBDTurnPhaseValueGet();
+            coins = MBDLandingFeeGet();
             if (space->space_type - 11 == GwPlayer[system->current_player_index].chr) {
                 MBDCoinChangeCreate(system->current_player_index, coins);
                 MBDCoinTakeCreate(system->current_player_index, coins);
@@ -3262,7 +3262,7 @@ void duel10_SpaceLandExec(void) {
                 MBDPartnerMotionPlay(partner, 1, 0);
                 MBDModelMotionWait(partner);
                 MBDMotionSet(partner, -1, 2);
-                MBDStatusItemDispSetAll();
+                MBDPartnerMotionKillAll();
                 MBDDlgWinExecCenter(0x1F1C);
                 break;
             }
@@ -3975,7 +3975,7 @@ void duel10_TutorialProc(void) {
     mbdCoinScatterFunc = duel10_HelpMesNext;
     mbdPartnerResultF = 0xA;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, 1, 1, 1, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, 1, 1, 1, 0, 0);
     duel10_PauseAllowedF = 1;
     mbdCoinScatterFunc = NULL;
     MBDPartnerSet(1, 2, 1);
@@ -3989,7 +3989,7 @@ void duel10_TutorialProc(void) {
     duel10_PauseAllowedF = 1;
     mbdPartnerResultF = 0xC;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, 1, 0, 0, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, 1, 0, 0, 0, 0);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2525);
     duel10_BannerShowWait0();
@@ -4012,7 +4012,7 @@ void duel10_TutorialProc(void) {
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2526);
     mbdPartnerResultF = 0xA;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(1, 1, 0, 0, 1, 0, 0);
+    MBDPartnerAttackDemoExec(1, 1, 0, 0, 1, 0, 0);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2527);
     duel10_PauseAllowedF = 0;
@@ -4021,7 +4021,7 @@ void duel10_TutorialProc(void) {
     duel10_PauseAllowedF = 1;
     mbdPartnerResultF = 0;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(1, 1, -1, 1, 0, 0, 0);
+    MBDPartnerAttackDemoExec(1, 1, -1, 1, 0, 0, 0);
     duel10_PauseAllowedF = 1;
     MBDDiceNumberDraw(1);
     HuPrcChildLink(process, MBDCameraZoomMotStart(1.7f));
@@ -4070,7 +4070,7 @@ void duel10_TutorialProc(void) {
     duel10_PartnerVanishExec(1, 1, 0);
     mbdPartnerResultF = 0;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(1, 1, -1, 1, 0, 0, 0);
+    MBDPartnerAttackDemoExec(1, 1, -1, 1, 0, 0, 0);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x252B);
     {
@@ -4088,7 +4088,7 @@ void duel10_TutorialProc(void) {
     duel10_PartnerVanishExec(0, 0, 1);
     mbdPartnerResultF = 0xC;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, 1, 0, 2, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, 1, 0, 2, 0, 0);
     duel10_PauseAllowedF = 1;
     MBDCameraFocusModeSet(3);
     sys->current_player_index = 1;
@@ -4121,7 +4121,7 @@ void duel10_TutorialProc(void) {
         MBDPartnerMotionPlay(partner, 1, 0);
         MBDModelMotionWait(partner);
         MBDMotionSet(partner, -1, 2);
-        MBDStatusItemDispSetAll();
+        MBDPartnerMotionKillAll();
         HuPrcChildLink(process, MBDPosMoveCreate(&sp48, &player->player_obj->coords, &sp48, 2.0f));
         HuPrcChildWait();
     }
@@ -4142,7 +4142,7 @@ void duel10_TutorialProc(void) {
     duel10_PartnerVanishExec(0, 0, 3);
     mbdPartnerResultF = 0;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, 1, 1, 0, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, 1, 1, 0, 0, 0);
     duel10_PauseAllowedF = 1;
     MBDCameraFocusModeSet(3);
     sys->current_player_index = 1;
@@ -4173,7 +4173,7 @@ void duel10_TutorialProc(void) {
     mbdPartnerAttackedF = 0xA;
     mbdPartnerResultF = 0x10;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(1, 0, 1, 0, 1, 0, 1);
+    MBDPartnerAttackDemoExec(1, 0, 1, 0, 1, 0, 1);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x252F);
     {
@@ -4213,7 +4213,7 @@ void duel10_TutorialProc(void) {
     MBDCameraFocusModeSet(1);
     mbdPartnerResultF = 0;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(1, 1, -1, 0, 0, 0, 0);
+    MBDPartnerAttackDemoExec(1, 1, -1, 0, 0, 0, 0);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2530);
     {
@@ -4231,7 +4231,7 @@ void duel10_TutorialProc(void) {
     duel10_PartnerVanishExec(0, 0, 8);
     mbdPartnerResultF = 0xA;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, 1, 0, 0xC8, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, 1, 0, 0xC8, 0, 0);
     duel10_PauseAllowedF = 1;
     MBDPartnerMotionReset(1);
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2531);
@@ -4239,7 +4239,7 @@ void duel10_TutorialProc(void) {
     duel10_PartnerVanishExec(0, 0, 9);
     mbdPartnerResultF = 0xC;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, 1, 0, 3, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, 1, 0, 3, 0, 0);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2532);
     duel10_PartnerBurstBoth(0);
@@ -4248,7 +4248,7 @@ void duel10_TutorialProc(void) {
     duel10_PartnerGive(1, 0, 2);
     mbdPartnerResultF = 0xA;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, 0, 0, 1, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, 0, 0, 1, 0, 0);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2533);
     duel10_PartnerBurstBoth(0);
@@ -4257,12 +4257,12 @@ void duel10_TutorialProc(void) {
     duel10_PartnerVanishExec(0, 0, 0xB);
     mbdPartnerResultF = 0;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, -1, 3, 0, 0, 0);
+    MBDPartnerAttackDemoExec(0, 0, -1, 3, 0, 0, 0);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2534);
     mbdPartnerResultF = 0;
     duel10_PauseAllowedF = 0;
-    MBDDuelCoinChoiceExec(0, 0, -1, 0, 0, -1, -1);
+    MBDPartnerAttackDemoExec(0, 0, -1, 0, 0, -1, -1);
     duel10_PauseAllowedF = 1;
     duel10_MesWinMesShow(duel10_TutorialWork, 0x2535);
     duel10_PartnerBurstBoth(0);
@@ -4301,7 +4301,7 @@ void duel10_TutorialProc(void) {
         MBDMotionShiftSet(partner2, -1, 0, 5, 2);
         MBDVecTurnCreate(&partner2->rot, &spD0, &partner2->rot, 6);
         HuPrcSleep(6);
-        MBDStatusItemDispSetAll();
+        MBDPartnerMotionKillAll();
         MBDCameraFocusModeSet(1);
         GWBoardFlagClear(0x11);
         MBDDiceRollSfxPlay(sys->current_player_index);
@@ -4363,7 +4363,7 @@ void duel10_TutorialProc(void) {
 
 s32 duel10_OpponentAheadCheck(void);
 void MBDMasuEventTblAdd(void *);
-void MBDTurnStartArgSet(void *);
+void MBDMoveStepHookSet(void *);
 void MBDHatenaSpaceFuncSet(void *);
 void MBDCameraFocusProc(void);
 extern s32 duel10_TutorialEventTblA;
@@ -4378,7 +4378,7 @@ void duel10_OvlStart(void) {
     MBDMasuEventTblAdd(&duel10_TutorialEventTblA);
     MBDMasuEventTblAdd(&duel10_TutorialEventTblB);
     MBDHatenaSpaceFuncSet(duel10_RoulettePanelShow);
-    MBDTurnStartArgSet(duel10_OpponentAheadCheck);
+    MBDMoveStepHookSet(duel10_OpponentAheadCheck);
     omAddPrcObj(duel10_TutorialProc, 0xEFFF, 0x2000, 0);
     omAddPrcObj(MBDCameraFocusProc, 0x1005, 0, 0);
     omPrcSetStatBit(omAddPrcObj(duel10_PadProc, 0x1005, 0, 0), 0x80);
@@ -4729,7 +4729,7 @@ void MBDDlgWinKill(void);
 void MBDPartnerOfsGet(s32, Vec *, Vec *);
 void MBDPlayerPathDirGet(s32, Vec *, Vec *);
 s32 MBDMesSpeedGet(void);
-void MBDPartnerChoiceExec(s32);
+void MBDPartnerDescExec(s32);
 
 // Offer a partner to a player.
 void duel10_PartnerOfferExec(s32 arg0, s32 arg1) {
@@ -4779,7 +4779,7 @@ void duel10_PartnerOfferExec(s32 arg0, s32 arg1) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerChoiceExec(arg0);
+            MBDPartnerDescExec(arg0);
             mbItemBtnF = 1;
             goto retry1;
         }
@@ -4810,7 +4810,7 @@ void duel10_PartnerOfferExec(s32 arg0, s32 arg1) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerChoiceExec(arg0);
+            MBDPartnerDescExec(arg0);
             mbItemBtnF = 1;
             goto retry2;
         }
@@ -5061,7 +5061,7 @@ void duel10_PartnerMotionSetup(void) {
         partner->velocity.x = 0.0f;
         MBDVecTurnCreate(&partner->rot, &oldRot, &partner->rot, 4);
         HuPrcSleep(4);
-        MBDStatusItemDispSetAll();
+        MBDPartnerMotionKillAll();
         HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&cam, &player->player_obj->coords, &cam, 2.0f));
         HuPrcChildWait();
         MBDCameraFocusModeSet(1);

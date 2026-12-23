@@ -525,7 +525,7 @@ void duel06_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             MBDPtclModelKill(effect);
         }
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define MODEL_ROTY(o, ang)                                                                                            \
@@ -660,7 +660,7 @@ void duel06_GoombaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     if (arg5 == 2) {
         MBDModelKill(shadow);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 const char duel06_SparkleFile[] = "obj1";
@@ -760,7 +760,7 @@ void duel06_ToadAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 a
     MBDModelKill(hook);
     MBDModelKill(spark);
     MBDModelKill(ghost);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Bob-omb partner's attack.
@@ -879,7 +879,7 @@ void duel06_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     }
     MBDModelKill(ghost);
     MBDModelKill(spark);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Whomp partner's attack.
@@ -895,7 +895,7 @@ void duel06_WhompAttackExec(s32 arg0, s32 arg1, Object *arg2, s32 arg3, s32 arg4
     MBDModelMotionWait(arg2);
     MBDMotionSet(arg2, -1, 2);
     MBDPartnerPosSet(arg0);
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define MODEL_ROTX(o, ang)                                                                                            \
@@ -1482,7 +1482,7 @@ void duel06_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     if (arg5 == 2) {
         MBDModelKill(spark2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Smoke effect as something appears.
@@ -1844,7 +1844,7 @@ void duel06_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
         MBDModelMotionWait(arg2);
         MBDMotionSet(arg2, -1, 2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define PARTNER_HIT(o, n, bit)                                                       \
@@ -2094,7 +2094,7 @@ void duel06_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             MBDCoinScatterCreate(back, 1, 1, mbdPartnerResultF & 4, backNo);
         }
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 #define F06260Q ((Process * (*)(s32, void *, s32, f32)) duel06_PosMoveFaster)
@@ -2242,7 +2242,7 @@ void duel06_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
         MBDModelKill(fx2);
         MBDModelKill(bolt2);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Piranha Plant partner's attack.
@@ -2354,7 +2354,7 @@ void duel06_PiranhaPlantAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg
     } else {
         MBDModelKill(spark);
     }
-    MBDStatusItemDispSetAll();
+    MBDPartnerMotionKillAll();
 }
 
 // Register the attack animation for each partner.
@@ -2418,7 +2418,7 @@ void duel06_BoardStart(void) {
     MBDMasuEventTblAdd(duel06_MasuEventTblA);
     MBDMasuEventTblAdd(duel06_MasuEventTblB);
     MBDHatenaSpaceFuncSet(duel06_RoulettePanelShow);
-    MBDTurnStartArgSet(duel06_OpponentAheadCheck);
+    MBDMoveStepHookSet(duel06_OpponentAheadCheck);
     MBDStart(0);
 }
 
@@ -3259,7 +3259,7 @@ void duel06_LandEventExec(s32 arg0) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerChoiceExec(arg0);
+            MBDPartnerDescExec(arg0);
             mbItemBtnF = 1;
             goto loop1;
         }
@@ -3290,7 +3290,7 @@ void duel06_LandEventExec(s32 arg0) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerChoiceExec(arg0);
+            MBDPartnerDescExec(arg0);
             mbItemBtnF = 1;
             goto loop2;
         }
@@ -3375,7 +3375,7 @@ void duel06_LandEventExec(s32 arg0) {
             GWBoardFlagSet(0x13);
         }
     }
-    MBDPartnerSwapExec();
+    MBDPartnerPairMesExec();
     MBDDlgWinExec(0x16, 0x1F06);
     MBDHostBobStop();
     MBDHostRaiseExec(0);
@@ -3646,7 +3646,7 @@ void duel06_TurnStartPartnerCheck(void) {
         partner->velocity.x = 0.0f;
         MBDVecTurnCreate(&partner->rot, &saveRot, &partner->rot, 4);
         HuPrcSleep(4);
-        MBDStatusItemDispSetAll();
+        MBDPartnerMotionKillAll();
         sprintf(num, "%d", count);
         MBDWinInsertOpen(0x4F0C, num, 0, 0, 0, 0);
         MBDDlgWinTextWaitCur(cur);

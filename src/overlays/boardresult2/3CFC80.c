@@ -16,7 +16,7 @@ void MBDPlayerModelInit(void);
 void MBDSprSetInit(void);
 
 void MBDPlayerModelKillAll(void);
-void MBDWaitModelKill(void);
+void MBDModelKillAll(void);
 void MBDSprSetKillAll(void);
 
 s32 HuAnimDataRead(void *);
@@ -974,7 +974,7 @@ void boardResult2_BoardSystemsInit(void) {
 // Close the shared board systems.
 void boardResult2_BoardSystemsClose(void) {
     MBDPlayerModelKillAll();
-    MBDWaitModelKill();
+    MBDModelKillAll();
     MBDSprSetKillAll();
 }
 

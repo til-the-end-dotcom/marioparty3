@@ -21,7 +21,7 @@
 //
 // Unnamed shared functions used (meanings inferred from use):
 //   MBDPlayerPosMoveCreate  moves a point to a destination over a number of frames
-//   MBDDlgWinExecQuiet  shows a message
+//   MBDDlgWinExecAny  shows a message
 //   func_8001Cxxx_main     model flags and motions (flag 4 hides a model)
 //   func_8000CFxx_main     points a camera
 
@@ -290,10 +290,10 @@ s32 duelResult_AreCloudsGone(void);
 void duelResult_UpdateHostBob(omObjData *obj);
 Process *MBDPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
 void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
-void MBDDlgWinExecQuiet(s16 arg0, s32 arg1);
-void MBDDlgWinInsertCreateQuiet(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
+void MBDDlgWinExecAny(s16 arg0, s32 arg1);
+void MBDDlgWinInsertCreateAny(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
 Process *MBDModelMtxSpinCreate(Object *obj, f32 arg1, f32 arg2, s32 arg3);
-u32 MBDFollowObjCreate(Object *arg0, s16 arg1, s16 arg2);
+u32 MBDMotionEndShiftCreate(Object *arg0, s16 arg1, s16 arg2);
 void MBDPlayerAcceptWait(void);
 void MBDVecForwardSet(Vec *out);
 void MBDPlayerModelKill(s16 arg0);

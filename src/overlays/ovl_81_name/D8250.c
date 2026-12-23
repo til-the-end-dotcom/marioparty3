@@ -57,7 +57,7 @@ extern s32 mbdPauseMesQuit3;
 
 s32 HuCharDataIdTableGet(s16, s16, s16);
 void Duel_ClearPartnerObjects(void);
-s32 MBDStatusHideCheck(void);
+s32 MBDStatusDispCheck(void);
 void sMBDPausePadCursorPosSet(UnkBoard4 *, s16);
 void sMBDPausePadFlashSet(s16 on);
 void sMBDPausePadFlashMain(void);
@@ -1211,7 +1211,7 @@ void MBDPauseMain(void) {
 
     padNo = (s32)HuPrcCurrentGet()->user_data;
     page = 1;
-    statusShownF = MBDStatusHideCheck();
+    statusShownF = MBDStatusDispCheck();
 
     if (statusShownF != 0) {
         MBDStatusHideAll();

@@ -378,7 +378,7 @@ void MgPlayerMotionLoopSet(omObjData *obj, u8 index, u8 loop) {
 }
 
 // False if the object with this attribute has flag 0x200, so hitting it does not bounce a player.
-s32 MgPlayerCanActCheck(s8 attr) {
+s32 MgWallBumpCheck(s8 attr) {
     MinigameE1510Work *work;
     s32 i;
 

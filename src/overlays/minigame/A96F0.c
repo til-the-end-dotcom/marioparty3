@@ -19,7 +19,7 @@ typedef struct MinigameItemPhysWork {
     /* 0x4C */ char unk4C[4];
     /* 0x50 */ u16 flags;
     /* 0x52 */ u8 unk52;
-    /* 0x53 */ s8 floorNo;
+    /* 0x53 */ s8 floorBox;
     /* 0x54 */ u8 aliveF;
     /* 0x55 */ char unk55[3];
     /* 0x58 */ f32 rideScale;
@@ -175,8 +175,8 @@ void MgItemRideUpdate(omObjData *obj, Vec *vel) {
     MinigameItemPhysWork *work = obj->data;
     MinigameItemFloorWork *target;
 
-    if (work->floorNo >= 0 && work->velY == 1000.0f) {
-        target = D_800EC1C0_minigame[work->floorNo]->data;
+    if (work->floorBox >= 0 && work->velY == 1000.0f) {
+        target = D_800EC1C0_minigame[work->floorBox]->data;
         work->rideX = vel->x * target->scale;
         work->rideY = vel->y;
         work->rideZ = vel->z * target->scale;
@@ -246,13 +246,13 @@ void MgItemSpeedUpdate(omObjData *obj) {
     MinigameItemPhysWork *work = obj->data;
     MinigameItemFloorWork *target;
 
-    if (work->floorNo == -1) {
+    if (work->floorBox == -1) {
         return;
     }
     if (work->speedFunc != NULL && work->speedFunc(obj) == 1) {
         return;
     }
-    target = D_800EC1C0_minigame[work->floorNo]->data;
+    target = D_800EC1C0_minigame[work->floorBox]->data;
     if (target->speed != 0.0f) {
         work->speed = work->speed - target->speed;
     } else {
@@ -320,7 +320,7 @@ void MgItemShadowUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, Vec *no
             } else {
                 scale = 1.0 - fabs(dy) / 1000.0;
             }
-            work->floorNo = -1;
+            work->floorBox = -1;
         }
         Hu3DModelPosSet(obj->model[1], x, ground + 5.0f, z);
         Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
@@ -367,7 +367,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
 
     work = obj->data;
     top = -65536.0f;
-    work->floorNo = -1;
+    work->floorBox = -1;
     for (i = 0; i < D_800EBE28_minigame; i++) {
         target = D_800EC1C0_minigame[i];
         floor = target->data;
@@ -392,7 +392,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
                 height = local.y;
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    work->floorNo = i;
+                    work->floorBox = i;
                     if (normal != NULL) {
                         v.x = 0.0f;
                         v.y = 1.0f;
@@ -407,7 +407,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
             } else {
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    work->floorNo = i;
+                    work->floorBox = i;
                     if (normal != NULL) {
                         normal->x = 0.0f;
                         normal->y = 1.0f;
@@ -440,7 +440,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
                 }
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    work->floorNo = i;
+                    work->floorBox = i;
                     if (normal != NULL) {
                         HuVecFaceNormal(verts[face[1]], verts[face[2]], verts[face[3]], normal);
                         if (rotated == 1) {

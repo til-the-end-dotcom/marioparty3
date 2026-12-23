@@ -12,7 +12,7 @@ typedef struct MinigameCbWork {
     /* 0x000 */ char unk000[0x140];
     /* 0x140 */ s32 (*callback)(void);
 } MinigameCbWork;
-void MgPlayerUpdateEnd(omObjData *, f32, f32, f32);
+void MgPlayerPunchHitCheck(omObjData *, f32, f32, f32);
 
 typedef struct MinigameCb128Work {
     /* 0x000 */ char unk000[0x128];
@@ -194,12 +194,12 @@ void MgPlayerPunch(omObjData *obj, MinigameCbPairWork *work) {
     }
 }
 
-// Callback, else MgPlayerUpdateEnd.
-void MgPlayerUpdateEndCall(omObjData *obj, f32 x, f32 y, f32 z) {
+// Callback, else MgPlayerPunchHitCheck.
+void MgPlayerPunchHitCall(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameCbWork *work = obj->data;
 
     if (work->callback == NULL || work->callback() != 1) {
-        MgPlayerUpdateEnd(obj, x, y, z);
+        MgPlayerPunchHitCheck(obj, x, y, z);
     }
 }
 
@@ -225,7 +225,7 @@ void MgPlayerDownUpdateCall(omObjData *obj, s32 flags, f32 x, f32 y, f32 z) {
         if (flags & 0x80) {
             MgPlayerHitDownUpdate(obj);
         } else {
-            MgPlayerUpdateEnd(obj, x, y, z);
+            MgPlayerPunchHitCheck(obj, x, y, z);
         }
     }
 }

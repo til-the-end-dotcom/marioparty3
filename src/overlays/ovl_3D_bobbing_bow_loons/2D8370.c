@@ -15,7 +15,7 @@ void bobbingBowLoons_MissProc(void);
 
 void bobbingBowLoons_ShootWaitProc(void);
 
-void bobbingBowLoons_BowserReactProc(void);
+void bobbingBowLoons_BabyBowserReactProc(void);
 
 extern omObjData *bobbingBowLoons_ExclaimObj;
 
@@ -51,7 +51,7 @@ extern omObjData *bobbingBowLoons_PopObj;
 void bobbingBowLoons_StringMain(omObjData *);
 extern omObjData *bobbingBowLoons_StringObj;
 
-extern omObjData *bobbingBowLoons_BowserObj;
+extern omObjData *bobbingBowLoons_BabyBowserObj;
 
 void Hu3DModelObjReplace(s16, s32, s16, s32);
 extern s32 bobbingBowLoons_BoneNames[];
@@ -71,7 +71,7 @@ void bobbingBowLoons_Main(omObjData *);
 void bobbingBowLoons_BalloonCreate(void);
 void bobbingBowLoons_PrizeCreate(void);
 void bobbingBowLoons_BurstCreate(void);
-void bobbingBowLoons_BowserCreate(void);
+void bobbingBowLoons_BabyBowserCreate(void);
 void bobbingBowLoons_StringCreate(void);
 void bobbingBowLoons_ArrowCreate(void);
 void bobbingBowLoons_ExclaimCreate(void);
@@ -129,7 +129,7 @@ void bobbingBowLoons_Init(void) {
     bobbingBowLoons_CloudCreate();
     bobbingBowLoons_BalloonCreate();
     bobbingBowLoons_PrizeCreate();
-    bobbingBowLoons_BowserCreate();
+    bobbingBowLoons_BabyBowserCreate();
     bobbingBowLoons_UnusedB06 = 0;
     D_800EBE24_minigame = 0;
     bobbingBowLoons_ArrowState = 0;
@@ -915,7 +915,7 @@ void bobbingBowLoons_MissStart(void) {
     omAddPrcObj(bobbingBowLoons_MissProc, 80, 0, 0);
 }
 
-void bobbingBowLoons_BowserReactStart(void);
+void bobbingBowLoons_BabyBowserReactStart(void);
 void bobbingBowLoons_ExclaimShow(void);
 
 // After a miss the arrow goes up, comes down on the player's own balloon and bursts it. The
@@ -973,7 +973,7 @@ void bobbingBowLoons_MissProc(void) {
         speed -= 5.0f;
         HuPrcVSleep();
     }
-    bobbingBowLoons_BowserReactStart();
+    bobbingBowLoons_BabyBowserReactStart();
     MgFlowStateSet(3);
     omDelPrcObj(NULL);
 }
@@ -1191,18 +1191,18 @@ void bobbingBowLoons_FallEffectStart(void) {
     Hu3DMotionTimeSet(bobbingBowLoons_BurstObj->model[0], 0);
 }
 
-void bobbingBowLoons_BowserDraw(omObjData *);
+void bobbingBowLoons_BabyBowserDraw(omObjData *);
 typedef struct BblBowserWork {
     /* 0x00 */ f32 height;
     /* 0x04 */ s32 headAngle;
 } BblBowserWork;
 
 // Create Baby Bowser, who watches from the side.
-void bobbingBowLoons_BowserCreate(void) {
-    omObjData *obj = omAddObj(255, 2, 0, -1, bobbingBowLoons_BowserDraw);
+void bobbingBowLoons_BabyBowserCreate(void) {
+    omObjData *obj = omAddObj(255, 2, 0, -1, bobbingBowLoons_BabyBowserDraw);
     BblBowserWork *work;
 
-    bobbingBowLoons_BowserObj = obj;
+    bobbingBowLoons_BabyBowserObj = obj;
     work = obj->data = HuMemAllocTag(sizeof(BblBowserWork), 31000);
     obj->model[0] = ModelRead3(0xA00EE, 0x6D9);
     omSetSca(obj, 0.7f, 0.7f, 0.7f);
@@ -1213,7 +1213,7 @@ void bobbingBowLoons_BowserCreate(void) {
 }
 
 // Place Baby Bowser and turn his head.
-void bobbingBowLoons_BowserDraw(omObjData *obj) {
+void bobbingBowLoons_BabyBowserDraw(omObjData *obj) {
     f32 *work = obj->data;
     s16 model;
     f32 *part;
@@ -1228,13 +1228,13 @@ void bobbingBowLoons_BowserDraw(omObjData *obj) {
 }
 
 // Start Baby Bowser's reaction to a miss.
-void bobbingBowLoons_BowserReactStart(void) {
-    omAddPrcObj(bobbingBowLoons_BowserReactProc, 80, 0, 0);
+void bobbingBowLoons_BabyBowserReactStart(void) {
+    omAddPrcObj(bobbingBowLoons_BabyBowserReactProc, 80, 0, 0);
 }
 
 // Baby Bowser rises into view, then nods.
-void bobbingBowLoons_BowserReactProc(void) {
-    BblBowserPos *pos = bobbingBowLoons_BowserObj->data;
+void bobbingBowLoons_BabyBowserReactProc(void) {
+    BblBowserPos *pos = bobbingBowLoons_BabyBowserObj->data;
     s32 i;
     s32 j;
 

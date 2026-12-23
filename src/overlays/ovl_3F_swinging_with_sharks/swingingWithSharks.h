@@ -5,9 +5,8 @@
 //
 // One player swings on a rope over shark-filled water and presses A to jump off, aiming
 // for one of five floats. Each float shows a coin number. Landing on one puts that many
-// coins in bonusCoin, which stays -1 if the player hits the water. The one jump ends the
-// game. When the time runs out,
-// the player is made to jump at the next forward point of the swing.
+// coins in bonusCoin, which stays -1 if the player hits the water. The one jump ends the game. When
+// the time runs out, the player is made to jump at the next forward point of the swing.
 //
 // A COM player waits a short random time, then either aims for one randomly chosen float
 // or jumps at a fixed part of the swing. Higher difficulties aim more often.

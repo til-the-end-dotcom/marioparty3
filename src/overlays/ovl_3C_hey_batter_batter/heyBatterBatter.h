@@ -3,11 +3,10 @@
 
 // Hey, Batter, Batter! (overlay hey_batter_batter).
 //
-// One player bats against a single pitch from Baby Bowser; the game ends after that pitch.
-// A is pressed once to swing. A swing 5 to 11 frames
-// before the ball arrives hits it. The exact frame gives a hit zone from 0 to 6: zones 1 to
-// 5 hit one of the five coin panels, and zones 0 and 6 hit none. The panel's coins go to
-// bonusCoin, which stays -1 on a miss.
+// One player bats against a single pitch from Baby Bowser; the game ends after that pitch. A is
+// pressed once to swing. A swing 5 to 11 frames before the ball arrives hits it. The exact frame
+// gives a hit zone from 0 to 6: zones 1 to 5 hit one of the five coin panels, and zones 0 and 6 hit
+// none. The panel's coins go to bonusCoin, which stays -1 on a miss.
 //
 // A COM batter picks its swing frame before the pitch, using the chances in D_800A11DC_main.
 //

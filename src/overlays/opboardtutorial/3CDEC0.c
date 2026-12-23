@@ -2,7 +2,7 @@
 #include "../ovl_80_shared_board/FA250.h"
 #include "opBoardTutorial.h"
 
-extern s16 opBoardTutorial_GuideFaceAnim;
+extern s16 opBoardTutorial_TumbleFaceAnim;
 
 s32 HuAnimDataRead(void *);
 
@@ -25,7 +25,7 @@ void MBStatusClose(void);
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void opBoardTutorial_SwirlUpdate(s16);
 
-extern s16 opBoardTutorial_GuideFaceLink;
+extern s16 opBoardTutorial_TumbleFaceLink;
 extern MotionLinkWork *HmfAnimTbl;
 extern HmfModel *HmfModelData;
 
@@ -169,32 +169,32 @@ void opBoardTutorial_SwirlUpdate(s16 model) {
     work->frame++;
 }
 
-// Creates the guide's face animation and returns its motion.
-s16 opBoardTutorial_CreateGuideFaceAnim(s16 model, s32 dataNum, char *name) {
+// Creates Tumble's face animation and returns its motion.
+s16 opBoardTutorial_CreateTumbleFaceAnim(s16 model, s32 dataNum, char *name) {
     void *data = DataRead(dataNum);
     s32 anim;
     s16 motion;
 
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, name);
-    opBoardTutorial_GuideFaceAnim = anim;
+    opBoardTutorial_TumbleFaceAnim = anim;
     HmfAnimFlagSet((s16)anim, 1, 1);
     DataClose(data);
     motion = HmfAnimTbl[(s16)anim].unk_00;
-    opBoardTutorial_GuideFaceLink = HmfAnimLink(HmfModelData[model].hmf, (u16)anim, 0, name);
+    opBoardTutorial_TumbleFaceLink = HmfAnimLink(HmfModelData[model].hmf, (u16)anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
 }
 
-// Changes the guide's face motion, or stops it with -1.
-void opBoardTutorial_SetGuideFace(s16 model, s16 motion) {
+// Changes Tumble's face motion, or stops it with -1.
+void opBoardTutorial_SetTumbleFace(s16 model, s16 motion) {
     MotionLinkWork *work;
 
-    if (opBoardTutorial_GuideFaceLink != 0xFF) {
+    if (opBoardTutorial_TumbleFaceLink != 0xFF) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[opBoardTutorial_GuideFaceLink];
+            work = &HmfAnimTbl[opBoardTutorial_TumbleFaceLink];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -215,17 +215,17 @@ s16 opBoardTutorial_LoadFaceMotion(s32 dirAndFile) {
 
 // Exchange the data of two players.
 void opBoardTutorial_PlayerSwap(s32 arg0, s32 arg1) {
-    GW_PLAYER *temp_s1;
-    GW_PLAYER *temp_s2;
-    void *temp_v0;
+    GW_PLAYER *playerA;
+    GW_PLAYER *playerB;
+    void *buffer;
 
-    temp_s1 = MBPlayerGet(arg0);
-    temp_s2 = MBPlayerGet(arg1);
-    temp_v0 = HuMemMemoryAllocPerm(0x38U);
-    bcopy(temp_s1, temp_v0, 0x38);
-    bcopy(temp_s2, temp_s1, 0x38);
-    bcopy(temp_v0, temp_s2, 0x38);
-    HuMemMemoryFreePerm(temp_v0);
+    playerA = MBPlayerGet(arg0);
+    playerB = MBPlayerGet(arg1);
+    buffer = HuMemMemoryAllocPerm(0x38U);
+    bcopy(playerA, buffer, 0x38);
+    bcopy(playerB, playerA, 0x38);
+    bcopy(buffer, playerB, 0x38);
+    HuMemMemoryFreePerm(buffer);
 }
 
 // Reorders the players so that their index matches their turn.
@@ -243,6 +243,7 @@ void opBoardTutorial_SortPlayersByTurn(void) {
 }
 
 extern GW_PLAYER *opBoardTutorial_Player[4];
+// The platform (0x1301FE) during the arrival, then the Millennium Star.
 extern Object *opBoardTutorial_Prop;
 // Bob the platform with the players on it.
 void opBoardTutorial_PlatformSway(omObjData *obj) {
@@ -358,8 +359,8 @@ typedef struct OpBoardTutWork {
 } OpBoardTutWork;
 extern s16 opBoardTutorial_MessageWindow;
 
-// Raise the guide and reopen the message window.
-void opBoardTutorial_GuideMove(OpBoardTutWork *work) {
+// Raise Tumble and reopen the message window.
+void opBoardTutorial_TumbleMove(OpBoardTutWork *work) {
     HuPrcSleep(5);
     work->unk34 = 20.0f;
     work->unk38 = -2.5f;
@@ -378,8 +379,8 @@ void opBoardTutorial_GuideMove(OpBoardTutWork *work) {
 #include "../ovl_80_shared_board/ECA50.h"
 #include "../ovl_80_shared_board/F5B90.h"
 extern s32 D_80100D90_shared_board;
-extern Object *opBoardTutorial_Guide;
-extern s16 opBoardTutorial_GuideMotion[7];
+extern Object *opBoardTutorial_Tumble;
+extern s16 opBoardTutorial_TumbleMotion[7];
 void *MgPlayerMotionLoad(s32, s32, s32);
 void MBDiceValForceSet(s32, s32);
 void opBoardTutorial_SortPlayersByTurn(void);
@@ -494,7 +495,7 @@ void opBoardTutorial_PlayTurnOrder(void) {
     for (i = 0; i < 4; i++) {
         s32 mes[4] = { 0x1603, 0x1604, 0x1605, 0x1606 };
 
-        opBoardTutorial_SetGuideFace(opBoardTutorial_Guide->omObj1->model[0], opBoardTutorial_GuideMotion[mot[i]]);
+        opBoardTutorial_SetTumbleFace(opBoardTutorial_Tumble->omObj1->model[0], opBoardTutorial_TumbleMotion[mot[i]]);
         HuWinMesSet(opBoardTutorial_MessageWindow, mes[i], -1, -1);
         if (i != 0) {
             HuWinStyledOpen(opBoardTutorial_MessageWindow, 1);
@@ -506,7 +507,7 @@ void opBoardTutorial_PlayTurnOrder(void) {
         MBMotionEndShiftSet(opBoardTutorial_Player[i]->player_obj, -1, 2);
         MBDiceNumberKill(order[i]);
         if (i == 2) {
-            opBoardTutorial_GuideMove((OpBoardTutWork *)opBoardTutorial_Guide);
+            opBoardTutorial_TumbleMove((OpBoardTutWork *)opBoardTutorial_Tumble);
         }
         MBStatusDispMoveSet(i + 10);
         while (MBStatusMoveCheck()) {
@@ -514,11 +515,11 @@ void opBoardTutorial_PlayTurnOrder(void) {
         }
         HuPrcSleep(20);
     }
-    opBoardTutorial_SetGuideFace(opBoardTutorial_Guide->omObj1->model[0], opBoardTutorial_GuideMotion[0]);
+    opBoardTutorial_SetTumbleFace(opBoardTutorial_Tumble->omObj1->model[0], opBoardTutorial_TumbleMotion[0]);
 }
 
 void MBBackLoad(s32);
-extern Vec opBoardTutorial_GuidePos;
+extern Vec opBoardTutorial_TumblePos;
 extern Vec opBoardTutorial_StarPos;
 extern Vec opBoardTutorial_StandPos[4];
 void opBoardTutorial_PlayTurnOrder(void);
@@ -533,22 +534,22 @@ void opBoardTutorial_PlayOpening(void) {
     MBBackKill();
     MBBackLoad(0x16);
     MBCameraNearFarSet(1000.0f, 10000.0f);
-    opBoardTutorial_Guide = MBModelCreate(0x3B, NULL);
-    HuVecCopy3F(&opBoardTutorial_Guide->coords, &opBoardTutorial_GuidePos);
-    HuVecCopyXYZ(&opBoardTutorial_Guide->scale, 0.9f, 0.9f, 0.9f);
-    opBoardTutorial_Guide->rot.x = sindf(10.0f);
-    opBoardTutorial_Guide->rot.z = cosdf(10.0f);
-    opBoardTutorial_Guide->flags |= 1;
+    opBoardTutorial_Tumble = MBModelCreate(0x3B, NULL);
+    HuVecCopy3F(&opBoardTutorial_Tumble->coords, &opBoardTutorial_TumblePos);
+    HuVecCopyXYZ(&opBoardTutorial_Tumble->scale, 0.9f, 0.9f, 0.9f);
+    opBoardTutorial_Tumble->rot.x = sindf(10.0f);
+    opBoardTutorial_Tumble->rot.z = cosdf(10.0f);
+    opBoardTutorial_Tumble->flags |= 1;
     opBoardTutorial_MessageWindow = HuWinStyledCreate(0x4B, 0xC5, 0x10);
     HuWinMesSpeedSet(opBoardTutorial_MessageWindow, 0);
-    opBoardTutorial_GuideMotion[0] = opBoardTutorial_CreateGuideFaceAnim(opBoardTutorial_Guide->omObj1->model[0], 0xA007E, "c204n_0_DEF");
-    opBoardTutorial_GuideMotion[1] = opBoardTutorial_LoadFaceMotion(0xA007F);
-    opBoardTutorial_GuideMotion[2] = opBoardTutorial_LoadFaceMotion(0xA0080);
-    opBoardTutorial_GuideMotion[3] = opBoardTutorial_LoadFaceMotion(0xA0081);
-    opBoardTutorial_GuideMotion[4] = opBoardTutorial_LoadFaceMotion(0xA0082);
-    opBoardTutorial_GuideMotion[5] = opBoardTutorial_LoadFaceMotion(0xA0083);
-    opBoardTutorial_GuideMotion[6] = opBoardTutorial_LoadFaceMotion(0xA0084);
-    opBoardTutorial_SetGuideFace(opBoardTutorial_Guide->omObj1->model[0], opBoardTutorial_GuideMotion[0]);
+    opBoardTutorial_TumbleMotion[0] = opBoardTutorial_CreateTumbleFaceAnim(opBoardTutorial_Tumble->omObj1->model[0], 0xA007E, "c204n_0_DEF");
+    opBoardTutorial_TumbleMotion[1] = opBoardTutorial_LoadFaceMotion(0xA007F);
+    opBoardTutorial_TumbleMotion[2] = opBoardTutorial_LoadFaceMotion(0xA0080);
+    opBoardTutorial_TumbleMotion[3] = opBoardTutorial_LoadFaceMotion(0xA0081);
+    opBoardTutorial_TumbleMotion[4] = opBoardTutorial_LoadFaceMotion(0xA0082);
+    opBoardTutorial_TumbleMotion[5] = opBoardTutorial_LoadFaceMotion(0xA0083);
+    opBoardTutorial_TumbleMotion[6] = opBoardTutorial_LoadFaceMotion(0xA0084);
+    opBoardTutorial_SetTumbleFace(opBoardTutorial_Tumble->omObj1->model[0], opBoardTutorial_TumbleMotion[0]);
     opBoardTutorial_Prop = MBModelCreate(0x3A, NULL);
     HuAuraCreateDefault(opBoardTutorial_Prop->omObj1->model[0]);
     HuVecCopy3F(&opBoardTutorial_Prop->coords, &opBoardTutorial_StarPos);

@@ -77,6 +77,7 @@ Object *MBKSuitCreate(void) {
     return mbKSuitModel;
 }
 
+// Delete the Bowser Suit model and its follow object, if any.
 void MBKSuitKill(void) {
     if (mbKSuitModel != NULL) {
         MBModelKill(mbKSuitModel);
@@ -94,14 +95,17 @@ void MBKSuitInit(void) {
     D_80101200_shared_board = NULL;
 }
 
+// Delete the suit when the board closes.
 void MBKSuitClose(void) {
     MBKSuitKill();
 }
 
+// Set the suit model's motion.
 void MBKSuitMotionSet(s16 motionNo, s32 attr) {
     MBMotionSet(mbKSuitModel, motionNo, attr);
 }
 
+// Blend the suit model into another motion.
 void MBKSuitMotionShiftSet(s16 motionNo, s16 start, s16 blendTime, s32 attr) {
     MBMotionShiftSet(mbKSuitModel, motionNo, start, blendTime, attr);
 }
@@ -115,6 +119,7 @@ void MBKSuitMasuPut(void) {
     GwPlayer[4].nidx = GwPlayer[4].nidx + 1;
 }
 
+// Set the space MBKSuitMasuPut gives the fifth player. Not called by any C code.
 void MBKSuitMasuSet(s16 masuNo) {
     mbKSuitMasuNo = masuNo;
 }

@@ -63,6 +63,7 @@ static void sMBHelpWinOpen(MBHelpWin *work) {
     HuWinMesSet(work->winID, mbHelpWinMesTbl[work->unk_00], -1, -1);
 }
 
+// Close a help window's text window but keep its help object.
 static void sMBHelpWinClose(MBHelpWin *work) {
     HuWinKill(work->winID);
     work->winID = -1;
@@ -112,6 +113,7 @@ MBHelpWin *MBHelpWinCreate(s16 type, s16 y, u8 hideable) {
     return work;
 }
 
+// Delete a help window: its object, its text window and its number text, then the work memory.
 void MBHelpWinKill(MBHelpWin *work) {
     if (work != NULL) {
         work->unk_04->data = NULL;

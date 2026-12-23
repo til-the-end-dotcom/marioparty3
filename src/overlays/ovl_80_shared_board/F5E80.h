@@ -34,7 +34,7 @@ void MBTelopMgTypeKill(void);
 Process* MBTelopCreate(s32 playerNo);
 MBGuide* MBGuideCreate(u32* motionList, s32 ofsY);
 void MBGuideKill(MBGuide* guide);
-void MBGuidePosSet(MBGuide* guide, s16 x, s16 ofsY);
+void MBGuidePosSet(MBGuide* guide, s16 y, s16 ofsY);
 void MBItemKoopaNKinokoExec(void);
 void MBItemKoopaRKinokoExec(void);
 

@@ -137,6 +137,8 @@ static void sMBBackScaleInit(void);
 static void sMBCameraProcKill(void);
 static void sMBCameraProc(void);
 
+// Open the background picture archive at romAddr: read its entry count and offset table and
+// allocate a work buffer.
 void MBBackDataInit(u32 romAddr) {
     HuArchive* archive;
     s32* offsets;
@@ -155,10 +157,12 @@ void MBBackDataInit(u32 romAddr) {
     mbBackHeader = NULL;
 }
 
+// Forget the loaded background header. Run when the board closes.
 void MBBackStateInit(void) {
     mbBackHeader = NULL;
 }
 
+// Free the archive's offset table and work buffer, if open.
 void MBBackClose(void) {
     if (mbBackFileOfsTbl != NULL) {
         HuMemMemoryFreeTemp(mbBackFileOfsTbl);
@@ -218,10 +222,12 @@ void MBBackCreate(s32 backNo, s32 cameraF) {
     MBCameraZoomSet(1.0f);
 }
 
+// Load background backNo and start its camera.
 void MBBackLoad(s32 backNo) {
     MBBackCreate(backNo, 1);
 }
 
+// Free the loaded background: stop its drawing, the tile threads and the camera processes.
 void MBBackKill(void) {
     if (mbBackTileOfsTbl != NULL) {
         HuMemMemoryFreeTemp(mbBackTileOfsTbl);
@@ -234,16 +240,19 @@ void MBBackKill(void) {
     }
 }
 
+// Set the offset added to the view position when tiles are picked and drawn.
 static void MBBackOffsetSet(s16 x, s16 y) {
     mbBackOfsX = x;
     mbBackOfsY = y;
 }
 
 
+// Largest board sprite x before it wraps, from the background's width and scale.
 static f32 MBBackMaxXGet(void) {
     return ((mbBackHalfW - 160.0f) / mbBackScale) + 160.0f;
 }
 
+// The same from the background's height, used for wrapping board sprites along z.
 static f32 MBBackMaxYGet(void) {
     return ((mbBackHalfH - 120.0f) / mbBackScale) + 120.0f;
 }
@@ -272,6 +281,7 @@ static u16 MBBackPosClamp(Vec2f* pos, f32 scale) {
     return edges;
 }
 
+// Show or hide the background. Not called by any C code.
 void MBBackDispSet(u16 onF) {
     if (onF) {
         mbBackStat = mbBackStat | 1;
@@ -395,6 +405,7 @@ static void sMBBackDecodeThread(void) {
     osDestroyThread(NULL);
 }
 
+// Make the message queues and start the tile decode and DMA threads.
 static void sMBBackThreadCreate(void) {
     osCreateMesgQueue(&mbBackDmaMesgQ, &D_80103480_shared_board, 0x24);
     osCreateMesgQueue(&mbBackDecodeQueue, &D_80104898_shared_board, 0x24);
@@ -407,20 +418,24 @@ static void sMBBackThreadCreate(void) {
     osStartThread(&mbBackDmaThread);
 }
 
+// Ask for the decode thread to run at priority 3 (faster tile loading).
 void MBBackDecodeFast(void) {
     mbBackThreadPri = 3;
 }
 
+// Ask for the decode thread to go back to priority 1.
 void MBBackDecodeSlow(void) {
     mbBackThreadPri = 1;
 }
 
+// Apply the requested priority to the decode thread.
 static void sMBBackDecodePriUpdate(void) {
     if (osGetThreadPri(&mbBackDecodeThread) != mbBackThreadPri) {
         osSetThreadPri(&mbBackDecodeThread, mbBackThreadPri);
     }
 }
 
+// Free the compressed data of every tile the decode thread has finished with.
 static void sMBBackTileDataFree(void) {
     OverlayBgEntry* entry;
 
@@ -435,6 +450,7 @@ static void sMBBackTileDataFree(void) {
     }
 }
 
+// Tell both tile threads to stop, wait for them and free leftover compressed data.
 static void sMBBackThreadKill(void) {
     s32 i;
 
@@ -456,6 +472,7 @@ static void sMBBackThreadKill(void) {
     }
 }
 
+// Empty the tile cache and allocate a pixel buffer for each entry.
 static void sMBBackTileInit(void) {
     OverlayBgEntry* entry = mbBackTileTbl;
     s32 i;
@@ -471,6 +488,7 @@ static void sMBBackTileInit(void) {
     bzero(mbBackTileGrid, sizeof(mbBackTileGrid));
 }
 
+// Release cache entries not used last frame and not loading, and clear all used marks.
 static void sMBBackTileUseReset(void) {
     OverlayBgEntry* entry = mbBackTileTbl;
     s32 i;
@@ -483,6 +501,7 @@ static void sMBBackTileUseReset(void) {
     }
 }
 
+// Empty the tile cache and free its pixel buffers.
 static void sMBBackTileClose(void) {
     OverlayBgEntry* entry = mbBackTileTbl;
     s32 i;
@@ -498,22 +517,26 @@ static void sMBBackTileClose(void) {
     }
 }
 
+// Set up the tile cache and threads and turn background drawing on.
 void MBBackDecodeStart(void) {
     sMBBackTileInit();
     sMBBackThreadCreate();
     mbBackStat |= 4;
 }
 
+// Stop the threads, free the tile cache and turn background drawing off.
 void MBBackDecodeStop(void) {
     sMBBackThreadKill();
     sMBBackTileClose();
     mbBackStat &= ~4;
 }
 
+// Turn background drawing off but leave the threads running. Not called by any C code.
 void MBBackDecodeOff(void) {
     mbBackStat &= ~4;
 }
 
+// Model scale stored with the background, or 1 if none is loaded.
 f32 MBBackMdlScaleGet(void) {
     if (mbBackHeader == NULL) {
         return 1.0f;
@@ -522,15 +545,18 @@ f32 MBBackMdlScaleGet(void) {
     }
 }
 
+// Archive number of the tile at column x, row y. Rows are stored bottom up, numbers start at 1.
 static u16 sMBBackTileNoGet(s32 x, s32 y) {
     return ((((mbBackHeader->tilesY - y) - 1) * mbBackHeader->tilesX) + x + 1);
 }
 
+// Size in bytes of one tile's data, from the offset table.
 static s32 sMBBackTileSizeGet(u16 tileNo) {
     tileNo++;
     return mbBackTileOfsTbl[(tileNo + 1)] - mbBackTileOfsTbl[(tileNo + 0)];
 }
 
+// ROM address of one tile's data.
 static s32 sMBBackTileRomGet(u16 tileNo) {
     tileNo++;
     return mbBackFileAddr + mbBackTileOfsTbl[(tileNo)];
@@ -621,6 +647,8 @@ static void sMBBackTileUpdate(void) {
     gImmp1(pkt, G_RDPHALF_2, (_SHIFTL((s16)(dsdx), 16, 16) | _SHIFTL((s16)(dtdy), 0, 16))); \
 }
 
+// Draw one 64 by 48 tile as two rectangles, scaled by the zoom and mirrored if the flip flag is
+// set.
 static void sMBBackTileDraw(Gfx** gfx, u16* pixels, s16 x, s16 y, s16 yOfs) {
     f32 posX;
     f32 posY;
@@ -681,6 +709,8 @@ static void sMBBackTileDraw(Gfx** gfx, u16* pixels, s16 x, s16 y, s16 yOfs) {
     }
 }
 
+// Draw hook run every frame: free finished data, request the tiles in view and draw the 6 by 6
+// grid, with fade, invert and blended tiles.
 static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
     u16 ofsX;
     u16 ofsY;
@@ -787,14 +817,17 @@ static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
     sMBBackDecodePriUpdate();
 }
 
+// The current background zoom.
 f32 MBCameraZoomGet(void) {
     return mbCameraZoom;
 }
 
+// Set the background zoom at once.
 void MBCameraZoomSet(f32 zoom) {
     mbCameraZoom = zoom;
 }
 
+// Ease the zoom to its target, a quarter of the gap per frame (at least 0.005), then end.
 static void sMBCameraZoomProc(void) {
     f32 target;
     f32 diff;
@@ -829,6 +862,7 @@ static void sMBCameraZoomProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start easing the zoom to a value, replacing any zoom in progress.
 Process* MBCameraZoomMotStart(f32 zoom) {
     f32* data;
 
@@ -843,6 +877,7 @@ Process* MBCameraZoomMotStart(f32 zoom) {
     return mbCameraZoomProc;
 }
 
+// Move the zoom to its target in five equal steps, then end.
 static void sMBCameraZoomStepProc(void) {
     f32 target;
     f32 diff;
@@ -869,6 +904,7 @@ static void sMBCameraZoomStepProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Like MBCameraZoomMotStart but in five equal steps. Not called by any C code.
 Process* MBCameraZoomStepStart(f32 zoom) {
     Process* proc;
     f32* data;
@@ -885,6 +921,7 @@ Process* MBCameraZoomStepStart(f32 zoom) {
     return mbCameraZoomProc;
 }
 
+// Take scale and camera settings from the background header and start the camera process.
 static void sMBBackScaleInit(void) {
     Process* proc;
     f32 scaleY;
@@ -922,6 +959,7 @@ static void sMBBackScaleInit(void) {
     Hu3DCamUpdateMtx(0);
 }
 
+// Stop the camera process and any zoom process.
 void MBCameraProcKill(void) {
     if (mbBackScaleProc != NULL) {
         omDelPrcObj(mbBackScaleProc);
@@ -933,10 +971,12 @@ void MBCameraProcKill(void) {
     }
 }
 
+// Stop the camera processes. Called by MBBackKill.
 static void sMBCameraProcKill(void) {
     MBCameraProcKill();
 }
 
+// Override the board camera's near and far planes. Zero for either means automatic.
 void MBCameraNearFarSet(f32 nearZ, f32 farZ) {
     mbCameraNearZ = nearZ;
     mbCameraFarZ = farZ;
@@ -1004,10 +1044,12 @@ static void sMBCameraProc(void) {
     }
 }
 
+// Set the scroll divisor: each frame the view covers 1/div of the way to its target.
 void MBCameraScrollDivSet(f32 div) {
     mbCameraScrollDiv = div;
 }
 
+// The current scroll divisor.
 f32 MBCameraScrollDivGet(void) {
     return mbCameraScrollDiv;
 }
@@ -1037,17 +1079,20 @@ u16 MBCameraPos3DSet(Vec *pos) {
     return MBBackPosClamp(&mbCameraScreenPos, mbBackScale);
 }
 
+// Set the view target from a background position, kept inside the picture. Returns the edges hit.
 u16 MBCameraPos2DSet(Vec2f* pos) {
     mbCameraScreenPos.x = pos->x / mbBackScale + 160.0f;
     mbCameraScreenPos.y = pos->y / mbBackScale + 120.0f;
     return MBBackPosClamp(&mbCameraScreenPos, mbBackScale);
 }
 
+// Read the view target back in the units MBCameraPos2DSet takes.
 void MBCameraPos3DGet(Vec2f* pos) {
     pos->x = (mbCameraScreenPos.x - 160.0f) * mbBackScale;
     pos->y = (mbCameraScreenPos.y - 120.0f) * mbBackScale;
 }
 
+// Read where the view is now (it may still be scrolling), in the same units.
 void MBCameraPos2DGet(Vec2f *pos) {
     pos->x = -((mbBackScroll[0] / 4.0f) - 160.0f);
     pos->y = -((mbBackScroll[1] / 4.0f) - 120.0f);
@@ -1074,10 +1119,12 @@ void MBCamera3Dto2D(Vec* pos, f32* screenPos) {
     screenPos[1] = work.pos.y + work.ofsY;
 }
 
+// Set the background's opacity, 0xFF for solid.
 void MBBackTPLvlSet(u8 tpLvl) {
     mbBackTPLvl = tpLvl;
 }
 
+// Draw the background with inverted colors, or normally. Not called by any C code.
 void MBBackInvertSet(s16 onF) {
     if (onF) {
         mbBackStat |= 8;
@@ -1086,6 +1133,7 @@ void MBBackInvertSet(s16 onF) {
     }
 }
 
+// Draw the background mirrored left to right, or normally. Not called by any C code.
 void MBBackFlipSet(s16 onF) {
     if (onF) {
         mbBackStat |= 0x10;
@@ -1094,14 +1142,17 @@ void MBBackFlipSet(s16 onF) {
     }
 }
 
+// Limit how far the view scrolls per frame; a negative value means no limit.
 void MBCameraSpeedSet(f32 speed) {
     mbCameraSpeed = speed;
 }
 
+// The current scroll speed limit.
 f32 MBCameraSpeedGet(void) {
     return mbCameraSpeed;
 }
 
+// Nonzero while the view is still scrolling, zero once it has stopped.
 s32 MBCameraStopCheck(void) {
     return mbBackStat & 2;
 }
@@ -1133,20 +1184,24 @@ void MBCameraPosWarp(Vec* pos, s32 priF) {
 }
 
 
+// Open the game's background archive (hvq_data). Not called by any C code.
 void MBBackHvqDataInit(void) {
     MBBackDataInit((u32)hvq_data_ROM_START);
 }
 
+// Load another background and stop its camera process. Not called by any C code.
 void MBBackChange(s32 backNo) {
     MBBackCreate(backNo, 1);
     omDelPrcObj(mbBackScaleProc);
     mbBackScaleProc = NULL;
 }
 
+// Public form of MBBackOffsetSet; the opening uses it to shake the view.
 void MBCameraOffsetSet(s16 x, s16 y) {
     MBBackOffsetSet(x, y);
 }
 
+// Set the view target from a background position without clamping. Not called by any C code.
 void MBCameraScrPosSet(s16 x, s16 y) {
     mbCameraScreenPos.x = (x / mbBackScale) + 160.0f;
     mbCameraScreenPos.y = (y / mbBackScale) + 120.0f;
@@ -1215,6 +1270,7 @@ static void sMBBoardSprMain(void) {
     }
 }
 
+// Mark all board sprite slots as free. Run at board setup.
 void MBBoardSprInit(void) {
     s32 i;
 
@@ -1270,6 +1326,8 @@ s32 MBBoardSprCreate(s32 file, Vec *pos) {
     return -1;
 }
 
+// Make another board sprite that shares sprite srcNo's picture. Returns its slot, or -1. Not
+// called by any C code.
 s32 MBBoardSprLinkCreate(s32 srcNo, Vec *pos) {
     MBBoardSpr *spr;
     s32 i;
@@ -1302,6 +1360,7 @@ s32 MBBoardSprLinkCreate(s32 srcNo, Vec *pos) {
     return -1;
 }
 
+// Delete one board sprite (keeping a shared picture); the last one also ends the sprite process.
 static void sMBBoardSprKill(s32 sprNo) {
     MBBoardSpr* spr = &mbBoardSprTbl[sprNo];
 
@@ -1319,6 +1378,7 @@ static void sMBBoardSprKill(s32 sprNo) {
     }
 }
 
+// Delete every board sprite. Run when the board closes.
 void MBBoardSprKillAll(void) {
     s32 i;
 
@@ -1327,26 +1387,33 @@ void MBBoardSprKillAll(void) {
     }
 }
 
+// Make a board sprite also move by the scroll divided by div; 0 turns this off. Not called by any
+// C code.
 void MBBoardSprParallaxSet(s32 sprNo, s8 div) {
     mbBoardSprTbl[sprNo].parallax = div;
 }
 
+// Set a board sprite's opacity, 0x100 for solid. Not called by any C code.
 void MBBoardSprTPLvlSet(s32 sprNo, s16 tpLvl) {
     mbBoardSprTbl[sprNo].tpLvl = tpLvl;
 }
 
+// Set a board sprite's color. Not called by any C code.
 void MBBoardSprColorSet(s32 sprNo, RGB* color) {
     HuSprColorSet(mbBoardSprTbl[sprNo].sprGrp, 0, color->r, color->g, color->b);
 }
 
+// Set how a board sprite moves each frame. Not called by any C code.
 void MBBoardSprVelSet(s32 sprNo, Vec* vel) {
     HuVecCopy3F(&mbBoardSprTbl[sprNo].vel, vel);
 }
 
+// Turn the space sprite flag on. Used by the pause menu and the full map.
 void MBMasuSprDispOn(void) {
     mbBoardSprDispF = 1;
 }
 
+// Turn the space sprite flag off.
 void MBMasuSprDispOff(void) {
     mbBoardSprDispF = 0;
 }
@@ -1392,12 +1459,14 @@ void MBBackColorModeSet(s16 modeNo) {
     }
 }
 
+// Sleep forever. Not called by any C code.
 void func_800EA4CC_shared_board(void) {
     while (1) {
         HuPrcVSleep();
     }
 }
 
+// Load the picture of each space type from set 0 or set 1.
 static void MBMasuBmpCreate(s16 modeNo) {
     s32 *files;
     s32 i;
@@ -1423,6 +1492,7 @@ static void MBMasuBmpCreate(s16 modeNo) {
     }
 }
 
+// Free the space type pictures.
 static void MBMasuBmpKill(void) {
     s32 i;
 
@@ -1434,6 +1504,7 @@ static void MBMasuBmpKill(void) {
     }
 }
 
+// Set up the board spaces: load picture set 0 and clear the path, arrow and other state.
 void MBMasuInit(void) {
     s32 i;
 
@@ -1446,21 +1517,25 @@ void MBMasuInit(void) {
     }
 }
 
+// Add one direction to the list of arrow angles, up to eight.
 void MBMasuArrowAngleAdd(f32 angle) {
     if (mbMasuArrowAngleNum != 8) {
         mbMasuArrowAngleTbl[mbMasuArrowAngleNum++] = angle;
     }
 }
 
+// Free the space type pictures when the board closes.
 void MBMasuClose(void) {
     MBMasuBmpKill();
 }
 
+// Switch to the other set of space pictures.
 void MBMasuBmpChange(s16 modeNo) {
     MBMasuBmpKill();
     MBMasuBmpCreate(modeNo);
 }
 
+// Record the space where star number starNo can appear.
 void MBMasuStarSet(s32 starNo, s16 spaceIdx) {
     D_80105540_shared_board[starNo] = spaceIdx;
 }
@@ -1625,6 +1700,7 @@ s32 MBMasuCreate(s32 dirId, s32 fileId) {
     return 0;
 }
 
+// Free the board's space and path data, remove the space draw hook and free the type lists.
 void MBMasuKill(void) {
     LinkData* link;
     s32 i;
@@ -1654,14 +1730,17 @@ SpaceData *MBMasuGet(s16 spaceIdx) {
     return &mbMasuData[spaceIdx];
 }
 
+// Space number at position spaceIdx of path linkIdx.
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx) {
     return mbMasuLinkData[linkIdx].spaces[spaceIdx];
 }
 
+// Number of spaces in path linkIdx.
 s16 MBMasuLinkNumGet(u16 linkIdx) {
     return mbMasuLinkData[linkIdx].chainIndicies;
 }
 
+// Position of a space within a path, or -1 if it is not on it.
 static s16 sMBMasuLinkIdxFind(s16 spaceIdx, s16 linkIdx) {
     s32 i;
 
@@ -1709,6 +1788,8 @@ s32 MBMasuLinkFindOther(s16 spaceIdx, s8 *linkNo, s8 *idxOut) {
     return -1;
 }
 
+// Put all four players on the first space of type 0, or at the start of path 0 if there is none.
+// Not called by any C code.
 void MBPlayerStartMasuSet(void) {
     LinkData *chain;
     s16 *space;
@@ -1820,6 +1901,7 @@ static s16 MBMasuBlockGet(u16 typeMask, u8 blockType) {
     return i;
 }
 
+// Change a space's type.
 void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType) {
     MBMasuGet(spaceIdx)->space_type = newSpaceType;
 }
@@ -1840,6 +1922,7 @@ void MBMasuLinkTypeReplace(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
     }
 }
 
+// Enlarge a space by 0.03, shrink it back over a few frames, then end.
 static void sMBMasuPopProc(void) {
     SpaceData* space;
     f32 base;
@@ -1874,6 +1957,7 @@ void MBMasuPopStart(s16 spaceIdx) {
     omAddPrcObj(sMBMasuPopProc, 0xEF00, 0, 0)->user_data = (void *)(s32)spaceIdx;
 }
 
+// Attach an event list to a space; numbers -2 to -5 set four board-wide lists instead.
 static void MBMasuEventSet(s16 spaceIdx, void *list) {
     switch (spaceIdx) {
         case -2:
@@ -1894,6 +1978,7 @@ static void MBMasuEventSet(s16 spaceIdx, void *list) {
     }
 }
 
+// Attach every entry of a board's event table, up to the entry with space -1.
 void MBMasuEventTblAdd(event_table_entry *tbl) {
     event_table_entry *entry;
 
@@ -1954,18 +2039,22 @@ void MBMasuEventResultSet(s32 result) {
     mbMasuEventResultCur = result;
 }
 
+// Set the current space.
 void MBMasuCurSet(s16 spaceIdx) {
     GwSystem.current_space_index = spaceIdx;
 }
 
+// The current space.
 s16 MBMasuCurGet(void) {
     return GwSystem.current_space_index;
 }
 
+// Pick a random blue space for a hidden block.
 s16 MBMasuKakusiBlockGet(u8 blockType) {
     return MBMasuBlockGet((1 << SPACE_BLUE), blockType);
 }
 
+// Set the spaces that block types below 5 must also avoid. The list ends with -1.
 void MBMasuBlockTblExtSet(s16 *tbl) {
     s32 i;
 
@@ -1976,6 +2065,7 @@ void MBMasuBlockTblExtSet(s16 *tbl) {
     mbMasuBlockTblExtNum = i;
 }
 
+// Set the spaces that no hidden block may use. The list ends with -1.
 void MBMasuBlockTblSet(s16 *tbl) {
     s32 i;
 
@@ -2012,14 +2102,17 @@ void MBMasuTypeListCreate(void) {
     }
 }
 
+// Entry idx of the list of spaces of one type; 0xFF marks the end. Not called by any C code.
 u8 MBMasuTypeListGet(s32 type, s32 idx) {
     return mbMasuTypeList[type][idx];
 }
 
+// Turn drawing of the spaces on.
 void MBMasuDispOn(void) {
     mbMasuDispF = 1;
 }
 
+// Turn drawing of the spaces off.
 void MBMasuDispOff(void) {
     mbMasuDispF = 0;
 }

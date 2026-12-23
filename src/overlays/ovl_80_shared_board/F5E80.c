@@ -89,6 +89,7 @@ void MBPlayerNameCopy(s32 playerNo, char *text) {
     HuWinStrConvert((u8 *)text, D_80101060_shared_board[GwPlayer[playerNo].chr]);
 }
 
+// Forget the two players of the last Warp Block swap.
 void MBItemWarpBlockSwapInit(void) {
     mbWarpSwapPlayer1 = -1;
     mbWarpSwapPlayer2 = -1;
@@ -110,6 +111,7 @@ static void sMBItemWarpBlockSwapSet(s16 playerNo1, s16 playerNo2) {
     mbWarpSwapPlayer2 = playerNo2;
 }
 
+// Record a Warp Block swap between the current player and playerNo. Always returns 1.
 s32 MBItemWarpBlockSwapPlayerSet(s16 playerNo) {
     sMBItemWarpBlockSwapSet(MBPlayerGet(CUR_PLAYER)->turn, playerNo);
     return 1;
@@ -247,6 +249,7 @@ static void MBItemWarpBlockSwap(void) {
     omDelPrcObj(NULL);
 }
 
+// Run the Warp Block swap as a child process and wait for it to end.
 void MBItemWarpBlockSwapCreate(void) {
     Process *proc;
 
@@ -255,6 +258,7 @@ void MBItemWarpBlockSwapCreate(void) {
     HuPrcChildWait();
 }
 
+// The first player of the recorded Warp Block swap. Not called by any C code.
 s16 MBItemWarpBlockSwapPlayerGet(void) {
     return mbWarpSwapPlayer1;
 }
@@ -264,6 +268,7 @@ void MBItemHookSet(s32 idx, void (*func)()) {
     MBItemSubFunctions[idx] = func;
 }
 
+// MBItemFunctions entry for no item: show message 0x3A00 with the player's name. Returns 0.
 s32 MBItemNullExec(void) {
     MBDlgWinInsertCreate(-1, 0x3A00, mbCharNameMesTbl[GwPlayer[GwSystem.current_player_index].chr], 0, 0, 0, 0);
     MBDlgWinClose();
@@ -301,11 +306,13 @@ s32 MBItemKinokoExec(void) {
     return 1;
 }
 
+// Use entry for the Skeleton Key: run the board's "key thrown away" hook.
 s32 MBItemKeymanExec(void) {
     MBItemSubFunctions[IFUNC_17]();
     return 1;
 }
 
+// Use a Poison Mushroom: run the item use hook, remove the item, then run the board's hook for it.
 s32 MBItemNKinokoExec(void) {
     MBItemSubFunctions[IFUNC_8]();
     GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
@@ -314,6 +321,8 @@ s32 MBItemNKinokoExec(void) {
     return 1;
 }
 
+// Use a Reverse Mushroom: run the item use hook, remove the item, then run the board's hook for
+// it.
 s32 MBItemRKinokoExec(void) {
 
     MBItemSubFunctions[IFUNC_8]();
@@ -323,21 +332,25 @@ s32 MBItemRKinokoExec(void) {
     return 1;
 }
 
+// Use the Cellular Shopper: run the board's hook for it.
 s32 MBItemShopPhoneExec(void) {
     MBItemSubFunctions[IFUNC_14]();
     return 1;
 }
 
+// Use the Bowser Phone: run the board's hook for it.
 s32 MBItemKoopaPhoneExec(void) {
     MBItemSubFunctions[IFUNC_15]();
     return 1;
 }
 
+// Use the Lucky Lamp: run the board's hook for it.
 s32 MBItemStarYokeExec(void) {
     MBItemSubFunctions[IFUNC_16]();
     return 1;
 }
 
+// Use the Plunder Chest: run the board's hook for it.
 s32 MBItemRobBoxExec(void) {
     MBItemSubFunctions[IFUNC_PLUNDER_CHEST]();
     return 1;
@@ -377,6 +390,8 @@ s32 MBItemKettouExec(void) {
     return 1;
 }
 
+// Use a Warp Block: remove it, end a Reverse Mushroom's effect (rev flag 0x80), with a message for
+// that and for slow dice (dice type 3, from a Poison Mushroom), then run the board's warp hook.
 s32 MBItemWarpBlockExec(void) {
     GW_PLAYER *player;
     GW_SYSTEM *system = &GwSystem;
@@ -404,6 +419,8 @@ s32 MBItemWarpBlockExec(void) {
     return 1;
 }
 
+// Use a Golden Mushroom: end a Reverse Mushroom's effect (rev flag 0x80), run the mushroom hook,
+// give three dice and remake the dice block.
 s32 MBItemSKinokoExec(void) {
     GW_PLAYER *player;
     GW_SYSTEM *system = &GwSystem;
@@ -434,6 +451,8 @@ s32 MBItemSKinokoExec(void) {
     return 1;
 }
 
+// Use the Boo Bell: run its opening hook, hide the status item icons and run the board's Boo
+// event.
 s32 MBItemTereBellExec(void) {
     GW_PLAYER *player;
 
@@ -450,6 +469,7 @@ s32 MBItemTereBellExec(void) {
     return 1;
 }
 
+// Use entry for Boo Repellent: show message 0x3A1C and run the board's "thrown away" hook.
 s32 MBItemTereYokeSprayExec(void) {
     MBItemSubFunctions[IFUNC_8]();
     GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
@@ -459,6 +479,7 @@ s32 MBItemTereYokeSprayExec(void) {
     return 1;
 }
 
+// Use the Bowser Suit: run the mushroom and suit-on hooks and mark the turn as a suit turn.
 s32 MBItemKSuitExec(void) {
     MBItemSubFunctions[IFUNC_MUSHROOM]();
     MBItemSubFunctions[IFUNC_BOWSER_SUIT_BEGIN]();
@@ -468,6 +489,9 @@ s32 MBItemKSuitExec(void) {
     return 1;
 }
 
+// Use the Magic Lamp: remove it, end a Reverse Mushroom's effect (rev flag 0x80), with a message
+// for that and for slow dice (dice type 3, from a Poison Mushroom), then run the board's lamp
+// hook.
 s32 MBItemMajinLampExec(void) {
     GW_PLAYER* player;
     GW_SYSTEM* system = &GwSystem;
@@ -498,6 +522,7 @@ s32 MBItemMajinLampExec(void) {
 }
 
 
+// Use entry for the Koopa Kard: show message 0x3A22 and run the board's "thrown away" hook.
 s32 MBItemKoopaCardExec(void) {
     MBItemSubFunctions[IFUNC_8]();
     GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
@@ -507,25 +532,30 @@ s32 MBItemKoopaCardExec(void) {
     return 1;
 }
 
+// Use the Barter Box: run the board's hook for it.
 s32 MBItemExchangeBoxExec(void) {
     MBItemSubFunctions[IFUNC_EXHANGE_BOX]();
     return 1;
 }
 
+// Use the Lucky Charm: run the board's hook for it.
 s32 MBItemGambleCoinExec(void) {
     MBItemSubFunctions[IFUNC_20]();
     return 1;
 }
 
+// Use the Wacky Watch: run the board's hook for it.
 s32 MBItemAfter5Exec(void) {
     MBItemSubFunctions[IFUNC_21]();
     return 1;
 }
 
+// Run the board's hook for Bowser's Poison Mushrooms. Called from MBMain.
 void MBItemKoopaNKinokoExec(void) {
     MBItemSubFunctions[IFUNC_12]();
 }
 
+// Run the board's hook for Bowser's Reverse Mushrooms. Called from MBMain.
 void MBItemKoopaRKinokoExec(void) {
     MBItemSubFunctions[IFUNC_13]();
 }
@@ -539,6 +569,7 @@ extern MBHelpWin* mbItemHelpWinLower;
 extern MBHelpWin* mbItemHelpWin2;
 extern MBHelpWin* mbItemHelpWinTop;
 
+// Make the six button help lines of the item menu.
 static void MBItemHelpCreate(void) {
     mbItemHelpWinTop = MBHelpWinCreate(0, 0x84, 0);
     mbItemHelpWinUpper = MBHelpWinCreate(0xE, 0x92, 0);
@@ -548,6 +579,7 @@ static void MBItemHelpCreate(void) {
     mbItemHelpWin2 = MBHelpWinCreate(0xF, 0xCA, 0);
 }
 
+// Delete the item menu's help lines, if they exist.
 static void sMBItemHelpKill(void) {
     if (mbItemHelpWinUpper != NULL) {
         MBHelpWinKill(mbItemHelpWinTop);
@@ -588,6 +620,8 @@ static void MBItemScaleEff(void) {
     omDelPrcObj(0);
 }
 
+// If the player has an item, show the cursor again and start the pulse effect on the selected
+// item.
 static void MBItemScaleEffCreate(void) {
     if (MBItemFindEmpty(-1) != 0) {
         HuSprAttrReset(mbItemCursorGrpId, 0, 0x8000);
@@ -775,6 +809,7 @@ void MBItemSelExec(s32 playerNo, s32 comSlot) {
     MBHelpBoardCreate();
 }
 
+// Show a player's items until B is pressed. C-up opens the descriptions.
 static void MBItemView(void) {
     s32 playerIdx;
     s32 padNo;
@@ -888,6 +923,7 @@ static void MBItemDesc(void) {
 }
 
 
+// Run the item description screen for a player as a child process and wait for it.
 void MBItemDescExec(s32 playerNo) {
     Process* parent;
     Process* proc;
@@ -994,6 +1030,7 @@ void MBItemKSuitWalkExec(void) {
     }
 }
 
+// If the current player's turn is a suit turn, run the board's suit-off hook and clear the mark.
 void MBItemKSuitEnd(void) {
     s32 curPlayerIndex = GwSystem.current_player_index;
     if (GwPlayer[curPlayerIndex].itemTurn) {
@@ -1002,6 +1039,7 @@ void MBItemKSuitEnd(void) {
     }
 }
 
+// Run the board's Magic Lamp star hook. Called from MBMain.
 void MBItemMajinLampStarExec(void) {
     MBItemSubFunctions[IFUNC_9]();
 }
@@ -1027,6 +1065,7 @@ s32 MBItemFind(s32 playerNo, s32 itemID) {
     }
 }
 
+// First empty item slot of a player (the current one for CUR_PLAYER), or -1 if all are full.
 s32 MBItemFindEmpty(s32 playerNo) {
     if (playerNo == CUR_PLAYER) {
         playerNo = GwSystem.current_player_index;
@@ -1054,14 +1093,17 @@ void MBItemRemoveEmpty(s32 playerNo) {
     }
 }
 
+// Set the selected item slot to none (-1).
 void MBItemSelNoClear(void) {
     mbItemSelNo = -1;
 }
 
+// The selected item slot.
 s32 MBItemSelNoGet(void) {
     return mbItemSelNo;
 }
 
+// Set the selected item slot.
 void MBItemSelNoSet(s32 slotNo) {
     mbItemSelNo = slotNo;
 }
@@ -1093,6 +1135,7 @@ void MBReverseKinokoAllSet(void) {
     }
 }
 
+// Forget all banner sprites and objects. Run at board setup.
 void MBTelopInit(void) {
     mbTelopStrNo = -1;
     mbTelopStat = 0;
@@ -1102,6 +1145,7 @@ void MBTelopInit(void) {
     mbTelopLast5Obj = NULL;
 }
 
+// Free whatever banner sprites and objects still exist. Run when the board closes.
 void MBTelopClose(void) {
     if (mbTelopStat & 0x20) {
         GMesKillAllSpr(mbTelopMgTypeStr);
@@ -1123,6 +1167,7 @@ void MBTelopClose(void) {
 }
 
 
+// Last turns banner: pulse its picture (state 0), hold (1), or delete the sprites and itself (2).
 static void MBTelopLast5Main(omObjData *obj) {
     s32 i;
     f32 scale;
@@ -1227,6 +1272,8 @@ static void MBTelopPlayerMain(omObjData* obj) {
     }
 }
 
+// Minigame type banner: after a delay widen the board model, then fade in and bob the text
+// sprites.
 static void MBTelopMgTypeMain(omObjData *obj) {
     s32 i;
 
@@ -1317,6 +1364,7 @@ static void MBTelopLast5Create(void) {
     obj->work[0] = 0;
 }
 
+// Make the turn banner for a player (index 4 and up share one) and start MBTelopPlayerMain.
 static void MBTelopPlayerCreate(s32 playerNo) {
     omObjData* obj;
     void* data;
@@ -1349,10 +1397,12 @@ static void MBTelopPlayerCreate(s32 playerNo) {
     }
 }
 
+// Nonzero while banner flag 4 is set. Not called by any C code.
 s32 MBTelopPlayerCheck(void) {
     return mbTelopStat & 4;
 }
 
+// Delete the turn banner at once. Not called by any C code.
 void MBTelopPlayerKill(void) {
     HuSprGrpKill(mbTelopPlayerSprGrp);
     HuSprKill(mbTelopPlayerSprRes[0]);
@@ -1411,10 +1461,12 @@ void MBTelopMgTypeCreate(s32 typeNo, u32 delay) {
     }
 }
 
+// Banner flags 8 and 4; nonzero while the minigame type banner is busy. Used by MBMgCallExec.
 s32 MBTelopMgTypeStatGet(void) {
     return mbTelopStat & (8 | 4);
 }
 
+// Delete the minigame type banner and its model. Called when the minigame list runs.
 void MBTelopMgTypeKill(void) {
     MBModelKill(mbTelopMgTypeModel);
     omDelObj(mbTelopPlayerObj);
@@ -1423,6 +1475,8 @@ void MBTelopMgTypeKill(void) {
     mbTelopStat &= ~(0x20 | 0x10 | 0x08 | 0x04);
 }
 
+// Start of turn: play a sound, show the player's banner (and the last turns one for player 0 with
+// 0 to 4 or 9 turns left), then end.
 static void MBTelopMain(void) {
     s32 state;
     TelopData* data;
@@ -1470,6 +1524,7 @@ Process* MBTelopCreate(s32 playerNo) {
     return proc;
 }
 
+// Set up camera 1, which draws the guide character.
 static void MBGuideCameraCreate(void) {
     Hu3DCamSetPerspective(1, 40.0f, 80.0f, 8000.0f);
     Hu3DCamSetPositionOrientation(1, &mbGuideCameraPos, &mbGuideCameraAt, &mbGuideCameraUp);
@@ -1477,6 +1532,7 @@ static void MBGuideCameraCreate(void) {
     CameraViewportSet(1, &mbGuideViewportScale, &mbGuideViewportTrans);
 }
 
+// Set the guide's camera up again every frame.
 static void MBGuideMain(void) {
     while (1) {
         MBGuideCameraCreate();
@@ -1573,6 +1629,7 @@ MBGuide* MBGuideCreate(u32* motionList, s32 ofsY) {
     return guide;
 }
 
+// Delete the guide's model, process and message window.
 void MBGuideKill(MBGuide* guide) {
     if (guide != NULL) {
         MBModelKill(guide->obj);
@@ -1582,12 +1639,13 @@ void MBGuideKill(MBGuide* guide) {
     }
 }
 
-void MBGuidePosSet(MBGuide* guide, s16 x, s16 ofsY) {
+// Move the guide and its window up or down. y is a screen y; ofsY also shifts the window.
+void MBGuidePosSet(MBGuide* guide, s16 y, s16 ofsY) {
     s16 winX;
     s16 winBaseY;
 
-    guide->x = x;
-    D_80102D94_shared_board = (x * 4.0f) + 480.0f;
+    guide->x = y;
+    D_80102D94_shared_board = (y * 4.0f) + 480.0f;
     if ((ofsY) != 0) {
         winX = 0x5B;
         winBaseY = 0x50;

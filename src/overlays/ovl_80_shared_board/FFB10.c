@@ -27,6 +27,8 @@ static void sMBDlgWinTextWait(s16 winId, s32 playerNo) {
     MBWinInputTextWait(winId, playerNo);
 }
 
+// Wait for a window to be dismissed by playerNo, or by anyone if the any-player flag is set or the
+// current player index is 4.
 void MBWinPlayerWait(s16 winId, s32 playerNo) {
     if ((GwSystem.current_player_index == MB_MAX_PLAYERS) || (mbWinAnyPlayerF != 0)) {
         MBWinAnyInputWait(winId);
@@ -61,6 +63,7 @@ s16 MBWinCreate(s16 portrait, s16 *size, s16 y) {
     return winId;
 }
 
+// Open a window sized for a message and show it without waiting.
 void MBWinOpen(s32 mesNo) {
     s16 size[2];
     s16 winId;
@@ -176,16 +179,19 @@ void MBDlgWinExecY(s16 portrait, s32 mesNo, s32 y) {
     HuWinKill(winId);
 }
 
+// Show a message at the default height, wait for it to be dismissed and remove it.
 void MBDlgWinExec(s32 portrait, s32 mesNo) {
     MBDlgWinExecY(portrait, mesNo, -1);
 }
 
+// MBDlgWinExec that any player can dismiss.
 void MBDlgWinExecAny(s16 portrait, s32 mesNo) {
     mbWinAnyPlayerF = 1;
     MBDlgWinExecY(portrait, mesNo, -1);
     mbWinAnyPlayerF = 0;
 }
 
+// MBDlgWinExecY that any player can dismiss.
 void MBDlgWinExecYAny(s16 portrait, s32 mesNo, s16 y) {
     mbWinAnyPlayerF = 1;
     MBDlgWinExecY(portrait, mesNo, y);
@@ -204,14 +210,17 @@ void MBDlgWinCreate(s32 portrait, s32 mesNo) {
     HuWinPortraitOpen(winId);
 }
 
+// Play the opening animation of the dialog window again.
 void MBDlgWinReopen(void) {
     HuWinPortraitOpen(mbDlgWinId);
 }
 
+// Close the dialog window with its animation.
 void MBDlgWinClose(void) {
     HuWinPortraitClose(mbDlgWinId, 0);
 }
 
+// Delete the dialog window.
 void MBDlgWinKill(void) {
     HuWinKill(mbDlgWinId);
 }
@@ -271,28 +280,33 @@ void MBDlgWinInsertCreateY(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 str2
     sMBDlgWinTextWait(winId, GwSystem.current_player_index);
 }
 
+// Open a message with up to five inserted texts at the default height, waiting for the text only.
 void MBDlgWinInsertCreate(s16 portrait, s32 mesNo, s32 str0, s32 str1, s32 str2, s32 str3, s32 str4) {
     MBDlgWinInsertCreateY(portrait, mesNo, str0, str1, str2, str3, str4, -1);
 }
 
+// MBDlgWinInsertCreate that any player can dismiss.
 void MBDlgWinInsertCreateAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 str2, u32 str3, u32 str4) {
     mbWinAnyPlayerF = 1;
     MBDlgWinInsertCreateY(portrait, mesNo, str0, str1, str2, str3, str4, -1);
     mbWinAnyPlayerF = 0;
 }
 
+// MBDlgWinInsertCreateY that any player can dismiss.
 void MBDlgWinInsertCreateYAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 str2, u32 str3, u32 str4, s16 y) {
     mbWinAnyPlayerF = 1;
     MBDlgWinInsertCreateY(portrait, mesNo, str0, str1, str2, str3, str4, y);
     mbWinAnyPlayerF = 0;
 }
 
+// Set the dialog window's stat to 1 and wait for its text to finish, leaving it open.
 void MBDlgWinNextWait(void) {
     HuWinData[mbDlgWinId].stat = 1;
     HuPrcVSleep();
     sMBDlgWinTextWait(mbDlgWinId, GwSystem.current_player_index);
 }
 
+// The same as MBDlgWinNextWait, with any player able to advance it.
 void MBDlgWinNextWaitAny(void) {
     mbWinAnyPlayerF = 1;
     HuWinData[mbDlgWinId].stat = 1;
@@ -306,6 +320,7 @@ void MBDlgWinTabWidthSet(s32 value) {
     mbDlgWinTabSize = value;
 }
 
+// Reset the window tab width and the any-player flag. Run at board setup.
 void MBDlgWinFlagInit(void) {
     mbDlgWinTabSize = 0;
     mbWinAnyPlayerF = 0;

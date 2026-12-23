@@ -70,6 +70,7 @@ static void sMBCoinChangeMain(omObjData *obj) {
     obj->work[0]++;
 }
 
+// Mark every player's coin change display as unused. Run at board setup.
 void MBCoinChangeInit(void) {
     s32 i, j;
 
@@ -82,6 +83,7 @@ void MBCoinChangeInit(void) {
     }
 }
 
+// Delete one player's coin change sprites and object, if any.
 static void MBCoinChangeKill(s32 player) {
     s32 i;
 
@@ -102,6 +104,7 @@ static void MBCoinChangeKill(s32 player) {
     }
 }
 
+// Delete every coin change display. Run when the board closes.
 void MBCoinChangeKillAll(void) {
     s32 i;
 

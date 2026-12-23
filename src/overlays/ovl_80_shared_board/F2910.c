@@ -301,6 +301,7 @@ void MBMgCallHisInit(void) {
     }
 }
 
+// Forget all minigame roulette windows, sprites and the list object. Run at board setup.
 void MBMgCallInit(void) {
     s32 i;
 
@@ -315,6 +316,8 @@ void MBMgCallInit(void) {
     mbMgCallCursorSprGrp = -1;
 }
 
+// Delete the roulette windows, the list object and the list and cursor sprites. Safe to call when
+// some are already gone.
 void MBMgCallClose(void) {
     MgCallWin *win;
     s32 i;
@@ -353,6 +356,8 @@ void MBMgCallClose(void) {
     }
 }
 
+// Make the picture behind the minigame list, at the height for this list type, if not made yet.
+// Called when the list is created.
 static void MBMgCallListBgSprCreate(void) {
     void *data;
 
@@ -368,6 +373,7 @@ static void MBMgCallListBgSprCreate(void) {
     }
 }
 
+// Make the list cursor sprite if it does not exist yet. Called from MBMgCallListExec.
 static void MBMgCallCursorSprCreate(void) {
     void *data;
 
@@ -935,6 +941,8 @@ Process *MBMgCallCreate(void) {
     return proc;
 }
 
+// Battle minigame sequence: show the type banner and VS picture, wait for a human to press A (no
+// wait if all are CPUs), then close the list and end.
 static void MBMgCallBattleExec(void) {
     MgCallData *data;
     s32 i;
@@ -1001,6 +1009,7 @@ static void MBMgCallBattleExec(void) {
     }
 }
 
+// Start the battle minigame sequence as a new process. Called from MBMain.
 Process *MBMgCallBattleCreate(void) {
     Process *proc;
     MgCallData *data;
@@ -1101,6 +1110,7 @@ static void sMBMgCallItemExec(void) {
     }
 }
 
+// Start the item minigame roulette for the current player. Called from MBMain.
 Process *MBMgCallItemCreate(void) {
     Process *proc;
     MgCallData *data;
@@ -1154,6 +1164,7 @@ static void sMBMgCallDuelExec(void) {
     }
 }
 
+// Start the duel roulette between playerNo and rivalNo. Called from MBKettouExec.
 Process *MBMgCallDuelCreate(s32 playerNo, s32 rivalNo) {
     Process *proc;
     MgCallDuelData *data;
@@ -1167,6 +1178,8 @@ Process *MBMgCallDuelCreate(s32 playerNo, s32 rivalNo) {
     return proc;
 }
 
+// Tutorial version of the panel colors: if any panel shows the Happening color, run those panels
+// through colors for 24 frames, then set the final ones.
 static void MBMgCallTutorialExec(void) {
     u8 happeningPlayers[MB_MAX_PLAYERS];
     u8 spaceTypes[MB_MAX_PLAYERS];
@@ -1224,6 +1237,7 @@ static void MBMgCallTutorialExec(void) {
     }
 }
 
+// Start MBMgCallTutorialExec as a new process. Called from the w10 tutorial.
 Process *MBMgCallTutorialCreate(void) {
     Process *proc;
     MgCallDuelData *data;

@@ -2096,12 +2096,12 @@ void MB6Ev_StarShuffle(void) {
                 continue;
             }
             {
-                s32 temp = mb6ev_StarShuffleOrder[idx1];
+                s32 swap = mb6ev_StarShuffleOrder[idx1];
                 mb6ev_StarShuffleOrder[idx1] = mb6ev_StarShuffleOrder[idx2];
-                mb6ev_StarShuffleOrder[idx2] = temp;
-                temp = mb6ev_StarSwapMinIndex[idx1];
+                mb6ev_StarShuffleOrder[idx2] = swap;
+                swap = mb6ev_StarSwapMinIndex[idx1];
                 mb6ev_StarSwapMinIndex[idx1] = mb6ev_StarSwapMinIndex[idx2];
-                mb6ev_StarSwapMinIndex[idx2] = temp;
+                mb6ev_StarSwapMinIndex[idx2] = swap;
             }
         }
     }
@@ -2234,8 +2234,8 @@ void MB6Ev_MillenniumStarIn(void) {
 }
 
 // Makes the guide (Tumble) hop and waits until it has landed.
-void MB6Ev_StarGuideJumpWait(omObjData **arg) {
-    omObjData *s0 = *arg;
+void MB6Ev_StarGuideJumpWait(omObjData **guide) {
+    omObjData *s0 = *guide;
 
     s0->scale.y = 4.0f;
     s0->scale.z = -0.6f;
@@ -2418,12 +2418,12 @@ void MB6Ev_StarGet(void) {
 }
 
 // Runs MB3Ev_StarGet and waits for it. `source` is the object the star comes from.
-void MB6Ev_StarGetStart(Object *arg) {
+void MB6Ev_StarGetStart(Object *source) {
     Process *prc;
 
     mbItemBtnF = 0;
     prc = omAddPrcObj(MB6Ev_StarGet, 0x4800, 0, 0);
-    prc->user_data = arg;
+    prc->user_data = source;
     HuPrcChildLink(HuPrcCurrentGet(), prc);
     HuPrcChildWait();
     mbItemBtnF = 1;
@@ -3070,10 +3070,10 @@ void MB6_GateCloseProc(void) {
 }
 
 // Starts closing gate `gateNo`.
-void MB6_GateClose(s32 arg) {
+void MB6_GateClose(s32 gateNo) {
     Process *process = omAddPrcObj(MB6_GateCloseProc, 0x1000, 0, 0);
 
-    process->user_data = (void *)arg;
+    process->user_data = (void *)gateNo;
 }
 
 // Adds the map icons for the two banks.
@@ -5509,10 +5509,10 @@ void MB6Ev_TeresaCoin(void) {
 }
 
 // Starts one coin effect.
-void MB6Ev_TeresaCoinCreate(s32 arg) {
+void MB6Ev_TeresaCoinCreate(s32 teresa) {
     Process *process = omAddPrcObj(MB6Ev_TeresaCoin, 0x1000, 0, 0);
 
-    process->user_data = (void *)arg;
+    process->user_data = (void *)teresa;
 }
 
 // The Boo event: choose coins (5) or a star (50) and whom to steal from.
@@ -7317,10 +7317,10 @@ void MB6_BankCoinFly(void) {
 }
 
 // Starts one bank coin effect.
-void MB6_BankCoinFlyCreate(Object *arg) {
+void MB6_BankCoinFlyCreate(Object *target) {
     Process *process = omAddPrcObj(MB6_BankCoinFly, 0x1000, 0, 0);
 
-    process->user_data = arg;
+    process->user_data = target;
 }
 
 // Spins the Koopa Kard until told to stop, then shrinks it and uses the card up.
@@ -8346,7 +8346,7 @@ void MB6Ev_ItemAfter5(void) {
     s32 i;
     s32 j;
     GW_SYSTEM *system = &GwSystem;
-    s32 temp;
+    s32 showF;
 
     watchGrp = HuSprGrpCreate(1, 0);
     file = DataRead(D_8010197C_shared_board[18]);
@@ -8417,8 +8417,8 @@ void MB6Ev_ItemAfter5(void) {
         } else {
             passedF = 1;
         }
-        temp = passedF != 0;
-        if (temp && shownF == 0) {
+        showF = passedF != 0;
+        if (showF && shownF == 0) {
             shownF = 1;
             proc = omAddPrcObj(MB6Ev_After5LineShow, 0x4002U, 0, 0);
             proc->user_data = (void *)2;

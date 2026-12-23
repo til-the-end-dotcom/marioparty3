@@ -13,18 +13,9 @@ void MBWinCloseKill(void);
 typedef struct {
     /* 0x00 */ Object *obj1;
     /* 0x04 */ Object *obj2;
-    /* 0x08 */ s32 state;
-    /* 0x0C */ s32 flag;
+    /* 0x08 */ s32 motionNo;
+    /* 0x0C */ s32 stopF;
 } ModelAnimWork;
-
-typedef struct {
-    /* 0x00 */ Vec unk00;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ Object *model;
-    /* 0x1C */ u16 unk1C;
-} ModelFadeWork;
 
 typedef struct {
     u8 unk[4];
@@ -40,15 +31,15 @@ typedef struct UnkStarWork {
     /* 0x0C */ Vec unk_0C;
 } UnkStarWork; /* size >= 0x18 */
 
-typedef struct UnkChillyWaters {
-    Vec coords;
-    f32 unk_0C;
-    f32 unk_10;
-    f32 unk_14;
-    Object *unk_18;
-    u16 unk_1C;
+typedef struct SparkleWork {
+    Vec vel;
+    f32 alpha;
+    f32 grow;
+    f32 fade;
+    Object *model;
+    u16 killF;
     char unk_1E[2];
-} UnkChillyWaters; // sizeof 0x20
+} SparkleWork; // sizeof 0x20
 
 GW_PLAYER *MBPlayerGet(s32 playerIndex);
 
@@ -147,12 +138,12 @@ void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y);
 
 typedef struct W02ModelWork {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
+    /* 0x08 */ f32 range;
+    /* 0x0C */ f32 speed;
     /* 0x10 */ char unk10[0xC];
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
+    /* 0x1C */ f32 x;
+    /* 0x20 */ f32 y;
+    /* 0x24 */ f32 z;
     /* 0x28 */ char unk28[0x30];
     /* 0x58 */ HmfModelData_UnkBC_Unk58_Struct *unk58;
 } W02ModelWork; // sizeof 0x5C
@@ -185,8 +176,8 @@ typedef struct BranchLink {
 typedef BranchLink BranchPair[2];
 typedef s16 SpaceTriple[3];
 
-void Hu3DModelFaceReverse(s16 arg0);
-void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
+void Hu3DModelFaceReverse(s16 modelId);
+void MBDDebugComboKill(Object *obj, Vec *pos, s32 frames);
 
 f32 MBVecAngleGet(Vec *vec);
 
@@ -246,12 +237,12 @@ void MB2Ev_StarShuffle(void) {
                 continue;
             }
             {
-                s32 temp = mb2ev_StarShuffleOrder[idx1];
+                s32 swap = mb2ev_StarShuffleOrder[idx1];
                 mb2ev_StarShuffleOrder[idx1] = mb2ev_StarShuffleOrder[idx2];
-                mb2ev_StarShuffleOrder[idx2] = temp;
-                temp = mb2ev_StarSwapMinIndex[idx1];
+                mb2ev_StarShuffleOrder[idx2] = swap;
+                swap = mb2ev_StarSwapMinIndex[idx1];
                 mb2ev_StarSwapMinIndex[idx1] = mb2ev_StarSwapMinIndex[idx2];
-                mb2ev_StarSwapMinIndex[idx2] = temp;
+                mb2ev_StarSwapMinIndex[idx2] = swap;
             }
         }
     }
@@ -384,13 +375,13 @@ void MB2Ev_MillenniumStarIn(void) {
 }
 
 // Makes the guide (Tumble) hop and waits until it has landed.
-void MB2Ev_StarGuideJumpWait(omObjData **arg) {
-    omObjData *s0 = *arg;
+void MB2Ev_StarGuideJumpWait(omObjData **guide) {
+    omObjData *obj = *guide;
 
-    s0->scale.y = 4.0f;
-    s0->scale.z = -0.6f;
+    obj->scale.y = 4.0f;
+    obj->scale.z = -0.6f;
     HuPrcSleep(3);
-    while (s0->scale.z != 0.0f) {
+    while (obj->scale.z != 0.0f) {
         HuPrcVSleep();
     }
 }
@@ -1350,7 +1341,7 @@ s32 MB2Ev_GuessManyUsed(void) {
     return count >= 3;
 }
 
-// Where paths join: if the player came from the given space, choose the way on.
+// Where paths join: send the player on to chain 0, index 15, from either side.
 void MB2Ev_BranchMerge(void) {
     MBMoveNextMasuSet(-1, 0, 0xF);
     MBMoveBackMasuSet(-1, 0, 0xF);
@@ -1787,7 +1778,8 @@ void MB2Ev_Empty(void) {
 void MB2Ev_TeresaEnd(void) {
 }
 
-// Menu answered by the player or the computer. The first argument says how the computer picks.
+// Menu answered by the player or the computer. comMode says how the computer picks: 0 or 1
+// a random player, 2 the answer in comChoice, else the decision tree at that address.
 s32 MB2Ev_ChoiceGet(s32 comMode, s32 comChoice) {
     s32 comDelay = 0;
     s16 inputs[MB_MAX_PLAYERS];
@@ -1968,7 +1960,7 @@ void MB2Ev_BankMasu(void) {
     SpaceData *spaceA;
     SpaceData *spaceB;
     GW_SYSTEM *sys;
-    Vec *vec;
+    Vec *dir;
     s16 mgId;
     s32 choice;
     s32 flag;
@@ -1978,10 +1970,10 @@ void MB2Ev_BankMasu(void) {
     f32 scaleBase;
     f32 scaleStep;
     f32 scaleLimit;
-    f32 sp38;
-    char sp20[0x10];
-    char sp30[0x10];
-    Vec sp40;
+    f32 scaleTmp;
+    char numStr[0x10];
+    char totalStr[0x10];
+    Vec dirBuf;
 
     flag = 0;
     mgId = MBMasuCurGet();
@@ -2014,10 +2006,10 @@ void MB2Ev_BankMasu(void) {
 
     model = MBModelCreate(0x32, NULL);
     MBModelTempAllocFree(model);
-    vec = &sp40;
-    HuVecSubtract(vec, &spaceB->coords, &spaceA->coords);
-    MBVecNormalize(vec);
-    HuVecCopy3F(&model->rot, vec);
+    dir = &dirBuf;
+    HuVecSubtract(dir, &spaceB->coords, &spaceA->coords);
+    MBVecNormalize(dir);
+    HuVecCopy3F(&model->rot, dir);
     model->scale.y = 0.0f;
     HuVecCopy3F(&model->coords, &spaceA->coords);
     MBMotionSet(model, -1, 1);
@@ -2025,7 +2017,7 @@ void MB2Ev_BankMasu(void) {
 
     effectModel = MBModelCreate(0x35, mb2ev_BankMotionTbl);
     MBModelTempAllocFree(effectModel);
-    HuVecCopy3F(&effectModel->rot, vec);
+    HuVecCopy3F(&effectModel->rot, dir);
     HuVecCopy3F(&effectModel->coords, &spaceA->coords);
     effectModel->scale.y = effectModel->scale.x = effectModel->scale.z = 1.2f;
     MBModelDispOff(effectModel);
@@ -2038,10 +2030,10 @@ void MB2Ev_BankMasu(void) {
     scaleLimit = 90.0f;
     for (; angle < scaleLimit; angle += scaleStep) {
         model->scale.y = sindf(angle) * speed;
-        sp38 = sindf(angle) * speed;
-        model->scale.x = sp38 * scaleK + scaleBase;
-        sp38 = sindf(angle) * speed;
-        model->scale.z = sp38 * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.x = scaleTmp * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.z = scaleTmp * scaleK + scaleBase;
         HuPrcVSleep();
     }
 
@@ -2051,10 +2043,10 @@ void MB2Ev_BankMasu(void) {
         scaleStep = 11.25f;
         do {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.x = scaleTmp * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.z = scaleTmp * scaleK + scaleBase;
             HuPrcVSleep();
             angle -= scaleStep;
         } while (50.0f < angle);
@@ -2092,9 +2084,9 @@ void MB2Ev_BankMasu(void) {
     MBMotionSet(effectModel, -1, 2);
 
     if (flag != 0) {
-        sprintf(sp20, "%d", GwSystem.bank_coins);
+        sprintf(numStr, "%d", GwSystem.bank_coins);
         if (GwSystem.bank_coins != 0) {
-            MBDlgWinInsertCreate(2, 0x3A1E, (s32)sp20, 0, 0, 0, 0);
+            MBDlgWinInsertCreate(2, 0x3A1E, (s32)numStr, 0, 0, 0, 0);
         } else {
             MBDlgWinInsertCreate(2, 0x3A1F, 0, 0, 0, 0, 0);
         }
@@ -2122,9 +2114,9 @@ void MB2Ev_BankMasu(void) {
     } else {
         if (MBDiceValGet(sys->current_player_index) > 0) {
             if ((GwPlayer[sys->current_player_index].coin != 0) && (GwPlayer[sys->current_player_index].coin < 5)) {
-                sprintf(sp20, "%d", GwPlayer[sys->current_player_index].coin);
-                sprintf(sp30, "%d", GwSystem.bank_coins + GwPlayer[sys->current_player_index].coin);
-                MBDlgWinInsertCreate(2, 0x1201, (s32)sp20, (s32)sp30, 0, 0, 0);
+                sprintf(numStr, "%d", GwPlayer[sys->current_player_index].coin);
+                sprintf(totalStr, "%d", GwSystem.bank_coins + GwPlayer[sys->current_player_index].coin);
+                MBDlgWinInsertCreate(2, 0x1201, (s32)numStr, (s32)totalStr, 0, 0, 0);
                 MBDlgWinClose();
                 GwSystem.bank_coins += GwPlayer[sys->current_player_index].coin;
                 MB2_BankCoinUpdate();
@@ -2133,11 +2125,11 @@ void MB2Ev_BankMasu(void) {
                 HuPrcSleep(30);
                 MBDlgWinReopen();
             } else if (GwPlayer[sys->current_player_index].coin == 0) {
-                sprintf(sp20, "%d", GwSystem.bank_coins);
-                MBDlgWinInsertCreate(2, 0x1202, (s32)sp20, 0, 0, 0, 0);
+                sprintf(numStr, "%d", GwSystem.bank_coins);
+                MBDlgWinInsertCreate(2, 0x1202, (s32)numStr, 0, 0, 0, 0);
             } else {
-                sprintf(sp20, "%d", GwSystem.bank_coins + 5);
-                MBDlgWinInsertCreate(2, 0x1200, (s32)sp20, 0, 0, 0, 0);
+                sprintf(numStr, "%d", GwSystem.bank_coins + 5);
+                MBDlgWinInsertCreate(2, 0x1200, (s32)numStr, 0, 0, 0, 0);
                 MBDlgWinClose();
                 GwSystem.bank_coins += 5;
                 MB2_BankCoinUpdate();
@@ -2153,8 +2145,8 @@ void MB2Ev_BankMasu(void) {
             HuPrcSleep(10);
         } else {
             if (GwSystem.bank_coins != 0) {
-                sprintf(sp20, "%d", GwSystem.bank_coins);
-                MBDlgWinInsertCreate(2, 0x1203, (s32)sp20, 0, 0, 0, 0);
+                sprintf(numStr, "%d", GwSystem.bank_coins);
+                MBDlgWinInsertCreate(2, 0x1203, (s32)numStr, 0, 0, 0, 0);
                 MBDlgWinNextWait();
                 MBDlgWinClose();
                 MBCoinChangeCreate(sys->current_player_index, GwSystem.bank_coins);
@@ -2194,10 +2186,10 @@ void MB2Ev_BankMasu(void) {
     scaleLimit = 90.0f;
     for (; angle < scaleLimit; angle += scaleStep) {
         model->scale.y = sindf(angle) * speed;
-        sp38 = sindf(angle) * speed;
-        model->scale.x = sp38 * scaleK + scaleBase;
-        sp38 = sindf(angle) * speed;
-        model->scale.z = sp38 * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.x = scaleTmp * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.z = scaleTmp * scaleK + scaleBase;
         HuPrcVSleep();
     }
 
@@ -2208,10 +2200,10 @@ void MB2Ev_BankMasu(void) {
     scaleLimit = 0.0f;
     for (; scaleLimit < angle; angle -= scaleStep) {
         model->scale.y = sindf(angle) * speed;
-        sp38 = sindf(angle) * speed;
-        model->scale.x = sp38 * scaleK + scaleBase;
-        sp38 = sindf(angle) * speed;
-        model->scale.z = sp38 * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.x = scaleTmp * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.z = scaleTmp * scaleK + scaleBase;
         HuPrcVSleep();
     }
 
@@ -2286,7 +2278,7 @@ void MB2Ev_ShopMasu(void) {
     Process *prc;
     u8 enabled[9];
     u8 itemFlags[6][4];
-    Vec sp48;
+    Vec dir;
     s32 dlgWin;
     s16 shopIdx;
     s32 flag2;
@@ -2320,7 +2312,7 @@ void MB2Ev_ShopMasu(void) {
     f32 scaleBase;
     f32 scaleStep;
     f32 scaleLimit;
-    f32 sp38;
+    f32 scaleTmp;
     f32 scale;
     player = MBPlayerGet(-1);
     spaceA = NULL;
@@ -2377,9 +2369,9 @@ void MB2Ev_ShopMasu(void) {
         HuAudFXPlay(0x114);
         model = MBModelCreate(id, NULL);
         MBModelTempAllocFree(model);
-        HuVecSubtract(&sp48, &spaceB->coords, &spaceA->coords);
-        MBVecNormalize(&sp48);
-        HuVecCopy3F(&model->rot, &sp48);
+        HuVecSubtract(&dir, &spaceB->coords, &spaceA->coords);
+        MBVecNormalize(&dir);
+        HuVecCopy3F(&model->rot, &dir);
         model->scale.y = 0.0f;
         MBMotionSet(model, -1, 1);
         MBModelDispFlagOn(model);
@@ -2391,7 +2383,7 @@ void MB2Ev_ShopMasu(void) {
             effectModel = MBModelCreate(0x1B, mb2ev_ShopMotionTblA);
         }
         MBModelTempAllocFree(effectModel);
-        HuVecCopy3F(&effectModel->rot, &sp48);
+        HuVecCopy3F(&effectModel->rot, &dir);
         HuVecCopy3F(&effectModel->coords, &spaceA->coords);
         effectModel->scale.y = effectModel->scale.x = effectModel->scale.z = 1.2f;
         MBModelDispOff(effectModel);
@@ -2404,10 +2396,10 @@ void MB2Ev_ShopMasu(void) {
         scaleLimit = 90.0f;
         for (; angle < scaleLimit; angle += scaleStep) {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.x = scaleTmp * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.z = scaleTmp * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -2416,10 +2408,10 @@ void MB2Ev_ShopMasu(void) {
             scaleBase = 0.8f;
             scaleStep = 11.25f;
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.x = scaleTmp * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.z = scaleTmp * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -2556,8 +2548,8 @@ itemSelect:
             HuSprAttrSet(grp, 0, 0x180C);
             HuSprPosSet(grp, 0, 0xA0, 0x5A);
             HuSprAlphaSet(grp, 0, 0);
-            MBVecForwardSet(&sp48);
-            MBVecTurnCreate(&player->player_obj->rot, &sp48, &player->player_obj->rot, 0xA);
+            MBVecForwardSet(&dir);
+            MBVecTurnCreate(&player->player_obj->rot, &dir, &player->player_obj->rot, 0xA);
             HuAudFXPlay(0x19);
             for (; i < 10; i++) {
                 HuSprAlphaSet(grp, 0, i * 25);
@@ -2621,8 +2613,8 @@ itemSelect:
                     HuSprAttrSet(grp2, 0, 0x1000);
                     HuSprPosSet(grp2, 0, 0xA0, 0x5A);
                     HuSprAlphaSet(grp2, 0, 0);
-                    MBVecForwardSet(&sp48);
-                    MBVecTurnCreate(&player->player_obj->rot, &sp48, &player->player_obj->rot, 0xA);
+                    MBVecForwardSet(&dir);
+                    MBVecTurnCreate(&player->player_obj->rot, &dir, &player->player_obj->rot, 0xA);
 
                     sprY = 0x5A;
                     scale = 0.0f;
@@ -2692,10 +2684,10 @@ end:
         scaleLimit = 90.0f;
         for (; angle < scaleLimit; angle += scaleStep) {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.x = scaleTmp * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.z = scaleTmp * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -2706,10 +2698,10 @@ end:
         scaleLimit = 0.0f;
         for (; scaleLimit < angle; angle -= scaleStep) {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.x = scaleTmp * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.z = scaleTmp * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -3566,17 +3558,16 @@ void MB2Ev_KeyGate2Close(void) {
 // Creates one sparkle that drifts, grows and fades.
 omObjData *MB2Ev_SparkleCreate(Vec *pos, f32 grow, f32 fade, s16 killWhenDone, Vec *velocity, s32 altColor) {
     Object *model;
-    UnkChillyWaters *work;
+    SparkleWork *work;
     omObjData *obj;
-    s32 var_a0;
 
     obj = omAddObj(0x1F4, 0, 0, -1, MB2Ev_SparkleMain);
-    work = obj->data = HuMemAllocTag(sizeof(UnkChillyWaters), 0x7918);
-    work->unk_0C = 255.0f;
-    work->unk_10 = grow;
-    work->unk_14 = fade;
+    work = obj->data = HuMemAllocTag(sizeof(SparkleWork), 0x7918);
+    work->alpha = 255.0f;
+    work->grow = grow;
+    work->fade = fade;
 
-    HuVecCopy3F(&work->coords, velocity);
+    HuVecCopy3F(&work->vel, velocity);
     if (altColor != 0) {
         model = MBModelFileCreate(0x1301F8, 0, 1.0f, 0.0f, 0);
     } else {
@@ -3589,35 +3580,35 @@ omObjData *MB2Ev_SparkleCreate(Vec *pos, f32 grow, f32 fade, s16 killWhenDone, V
     model->coords.z = pos->z;
     Hu3DModelColorChangeInit(model->omObj1->model[0]);
     Hu3DModelTPLvlSet(model->omObj1->model[0], 0xFF);
-    work->unk_18 = model;
-    work->unk_1C = killWhenDone;
+    work->model = model;
+    work->killF = killWhenDone;
     return obj;
 }
 
 // Update the sparkle effect.
 void MB2Ev_SparkleMain(omObjData *obj) {
-    ModelFadeWork *data = obj->data;
+    SparkleWork *data = obj->data;
     Object *model = data->model;
     f32 scale;
     f32 alpha;
 
-    HuVecAdd(&model->coords, &model->coords, &data->unk00);
-    scale = model->scale.z + data->unk10;
+    HuVecAdd(&model->coords, &model->coords, &data->vel);
+    scale = model->scale.z + data->grow;
     model->scale.z = scale;
     model->scale.y = scale;
     model->scale.x = scale;
-    alpha = data->unk0C - data->unk14;
-    data->unk0C = alpha;
+    alpha = data->alpha - data->fade;
+    data->alpha = alpha;
     if (alpha < 0.0f) {
-        data->unk0C = 0.0f;
-        if (data->unk1C != 0) {
+        data->alpha = 0.0f;
+        if (data->killF != 0) {
             MBModelKill(data->model);
             omDelObj(obj);
             return;
         }
         omSetStatBit(obj, 8);
     }
-    Hu3DModelTPLvlSet(model->omObj1->model[0], (u8)data->unk0C);
+    Hu3DModelTPLvlSet(model->omObj1->model[0], (u8)data->alpha);
 }
 
 const VecTbl8 mb2ev_SparkleDir = {
@@ -5392,11 +5383,11 @@ void MB2Ev_GameGuyPoof(void) {
     Object *obj1 = data->obj1;
     Object *obj2 = data->obj2;
 
-    MBMotionSet(obj1, -1, data->state);
+    MBMotionSet(obj1, -1, data->motionNo);
     HuVecCopy3F(&obj1->coords, &obj2->coords);
     obj1->coords.y += obj2->velocity.x - 10.0f;
     MBModelDispFlagOn(obj1);
-    while (MBMotionCheck(obj1) == 0 && data->flag == 0) {
+    while (MBMotionCheck(obj1) == 0 && data->stopF == 0) {
         HuPrcVSleep();
     }
     MBModelKill(obj1);
@@ -5512,8 +5503,8 @@ void MB2Ev_LuckyCharmMove(void) {
     process->user_data = work;
     work->obj1 = model;
     work->obj2 = luckyCharmModel;
-    work->state = 0;
-    work->flag = 0;
+    work->motionNo = 0;
+    work->stopF = 0;
     HuPrcSleep(3);
     *processFlag = 0;
     HuAudFXPlay(0x24D);
@@ -5891,14 +5882,13 @@ void MB2Ev_ItemAfter5(void) {
     s32 itemSprId;
     void *vibrate;
     s32 lastShown;
-    s32 var_v0;
     s32 pastPoint;
     void *data;
     Object *model;
     s32 i;
     s32 j;
     GW_SYSTEM *system = &GwSystem;
-    s32 temp;
+    s32 showF;
     s16 grp;
 
     itemGrp = HuSprGrpCreate(1, 0);
@@ -5971,8 +5961,8 @@ void MB2Ev_ItemAfter5(void) {
         } else {
             pastPoint = 1;
         }
-        temp = pastPoint != 0;
-        if (temp && lastShown == 0) {
+        showF = pastPoint != 0;
+        if (showF && lastShown == 0) {
             lastShown = 1;
             process = omAddPrcObj(MB2Ev_After5LineShow, 0x4002U, 0, 0);
             process->user_data = (void *)2;
@@ -6057,7 +6047,7 @@ void MB2Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **treeTbl) {
     s32 row;
     s32 col;
     s32 i;
-    s16 *temp;
+    s16 *choiceTbl;
     DecisionTreeNonLeafNode **tree;
 
     link = links[0];
@@ -6079,9 +6069,9 @@ void MB2Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **treeTbl) {
         }
     }
 
-    temp = masu[row];
+    choiceTbl = masu[row];
     link += row * 2;
-    win = MBArrowSelSpacesCreate(GwSystem.current_player_index, temp);
+    win = MBArrowSelSpacesCreate(GwSystem.current_player_index, choiceTbl);
     MBArrowSelStart(win, GwSystem.current_player_index, 0);
 
     if (MBPlayerComCheck(-1)) {
@@ -7163,21 +7153,22 @@ void MB2Ev_WhirlFxKill(void) {
     omDelObj(mb2ev_WhirlFxObj);
 }
 
-// Set how fast the whirl effect turns.
-void MB2Ev_WhirlFxSpeedSet(s16 model, f32 a, f32 b) {
-    W02ModelWork *work = (W02ModelWork *)HmfModelData[model].unkBC;
+// Set the whirl particles' speed toward the center (negative flies outward) and the
+// distance at which they are drawn full size.
+void MB2Ev_WhirlFxSpeedSet(s16 model, f32 speed, f32 range) {
+    W02ModelWork *fx = (W02ModelWork *)HmfModelData[model].unkBC;
 
-    work->unk08 = b;
-    work->unk0C = a;
+    fx->range = range;
+    fx->speed = speed;
 }
 
 // Move the whirl effect.
-void MB2Ev_WhirlFxPosSet(s16 model, f32 a, f32 b, f32 c) {
-    W02ModelWork *work = (W02ModelWork *)HmfModelData[model].unkBC;
+void MB2Ev_WhirlFxPosSet(s16 model, f32 x, f32 y, f32 z) {
+    W02ModelWork *fx = (W02ModelWork *)HmfModelData[model].unkBC;
 
-    work->unk1C = a;
-    work->unk20 = b;
-    work->unk24 = c;
+    fx->x = x;
+    fx->y = y;
+    fx->z = z;
 }
 
 // Starts one free particle on a ring around the center.
@@ -7195,24 +7186,24 @@ void MB2Ev_WhirlFxSpawn(s16 model) {
             f32 radius = (u8)(rand8() / 10) + 300;
             f32 angle = ((rand8() * 50) >> 8) + 15;
 
-            p->unk0C = sindf(angle) * radius + work->unk1C;
+            p->unk0C = sindf(angle) * radius + work->x;
             p->unk10 = 0.0f;
-            p->unk14 = cosdf(angle) * radius + work->unk24;
-            if (work->unk0C > 0.0f) {
+            p->unk14 = cosdf(angle) * radius + work->z;
+            if (work->speed > 0.0f) {
                 p->unk18 = p->unk1C = p->unk20 = 0.0f;
             } else {
-                f32 dx = work->unk1C - p->unk0C;
-                f32 dy = work->unk20 - p->unk10;
-                f32 dz = work->unk24 - p->unk14;
+                f32 dx = work->x - p->unk0C;
+                f32 dy = work->y - p->unk10;
+                f32 dz = work->z - p->unk14;
 
                 radius = HuSqrtf(dx * dx + dy * dy + dz * dz);
 
-                p->unk18 = dx / radius * work->unk0C;
-                p->unk1C = dy / radius * work->unk0C;
-                p->unk20 = dz / radius * work->unk0C;
-                p->unk0C = work->unk1C;
-                p->unk10 = work->unk20;
-                p->unk14 = work->unk24;
+                p->unk18 = dx / radius * work->speed;
+                p->unk1C = dy / radius * work->speed;
+                p->unk20 = dz / radius * work->speed;
+                p->unk0C = work->x;
+                p->unk10 = work->y;
+                p->unk14 = work->z;
             }
             p->unk08 = 1.0f;
             break;
@@ -7962,7 +7953,8 @@ s32 MB2_ComItemUseUrgent() {
     return (itemCount < turnsLeft) ? 0 : 1;
 }
 
-// Random check used when another player holds a Plunder Chest or Barter Box.
+// When another player holds a Plunder Chest or Barter Box, returns 0 with a chance set
+// by that player's difficulty, else 1.
 s32 MB2_ComThiefItemCheck(s32 baseOdds, s32 oddsPerLevel) {
     s32 result = 1;
     s32 i;

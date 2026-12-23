@@ -12,15 +12,15 @@ typedef struct UnkStarWork {
     /* 0x0C */ Vec unk_0C;
 } UnkStarWork; /* size >= 0x18 */
 
-typedef struct UnkChillyWaters {
-    Vec coords;
-    f32 unk_0C;
-    f32 unk_10;
-    f32 unk_14;
-    Object *unk_18;
-    u16 unk_1C;
+typedef struct SparkleWork {
+    Vec vel;
+    f32 alpha;
+    f32 grow;
+    f32 fade;
+    Object *model;
+    u16 killF;
     char unk_1E[2];
-} UnkChillyWaters; // sizeof 0x20
+} SparkleWork; // sizeof 0x20
 
 typedef struct {
     /* 0x00 */ Object *obj1;
@@ -28,15 +28,6 @@ typedef struct {
     /* 0x08 */ s32 state;
     /* 0x0C */ s32 flag;
 } ModelAnimWork;
-
-typedef struct {
-    /* 0x00 */ Vec unk00;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ Object *model;
-    /* 0x1C */ u16 unk1C;
-} ModelFadeWork;
 
 typedef struct {
     u8 unk[4];
@@ -206,8 +197,8 @@ typedef struct BranchLink {
 typedef BranchLink BranchPair[2];
 typedef s16 SpaceTriple[3];
 
-void Hu3DModelFaceReverse(s16 arg0);
-void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
+void Hu3DModelFaceReverse(s16 modelId);
+void MBDDebugComboKill(Object *obj, Vec *pos, s32 frames);
 
 
 extern s16 D_800CDBC8_main;
@@ -252,12 +243,12 @@ void MB5Ev_StarShuffle(void) {
                 continue;
             }
             {
-                s32 temp = mb5ev_StarShuffleOrder[idx1];
+                s32 swap = mb5ev_StarShuffleOrder[idx1];
                 mb5ev_StarShuffleOrder[idx1] = mb5ev_StarShuffleOrder[idx2];
-                mb5ev_StarShuffleOrder[idx2] = temp;
-                temp = mb5ev_StarSwapMinIndex[idx1];
+                mb5ev_StarShuffleOrder[idx2] = swap;
+                swap = mb5ev_StarSwapMinIndex[idx1];
                 mb5ev_StarSwapMinIndex[idx1] = mb5ev_StarSwapMinIndex[idx2];
-                mb5ev_StarSwapMinIndex[idx2] = temp;
+                mb5ev_StarSwapMinIndex[idx2] = swap;
             }
         }
     }
@@ -390,8 +381,8 @@ void MB5Ev_MillenniumStarIn(void) {
 }
 
 // Makes the guide (Tumble) hop and waits until it has landed.
-void MB5Ev_StarGuideJumpWait(omObjData **arg) {
-    omObjData *s0 = *arg;
+void MB5Ev_StarGuideJumpWait(omObjData **guide) {
+    omObjData *s0 = *guide;
 
     s0->scale.y = 4.0f;
     s0->scale.z = -0.6f;
@@ -574,12 +565,12 @@ void MB5Ev_StarGet(void) {
 }
 
 // Runs MB5Ev_StarGet and waits for it.
-void MB5Ev_StarGetStart(Object *arg) {
+void MB5Ev_StarGetStart(Object *source) {
     Process *prc;
 
     mbItemBtnF = 0;
     prc = omAddPrcObj(MB5Ev_StarGet, 0x4800, 0, 0);
-    prc->user_data = arg;
+    prc->user_data = source;
     HuPrcChildLink(HuPrcCurrentGet(), prc);
     HuPrcChildWait();
     mbItemBtnF = 1;
@@ -911,7 +902,7 @@ void MB5_SaveInit(void) {
     GwSystem.forceShopHost = 0;
     GwSystem.wackyWatchUsedState = 0;
     GwSystem.boardData.halfWordBytes[0] = 0;
-    MB5Ev_TollItemRoll();
+    MB5Ev_WhompItemRoll();
     GwSystem.boardData.halfWordBytes[3] = 0;
     GwSystem.boardData.halfWordBytes[4] = 1;
     omOvlReturnEx(1);
@@ -989,7 +980,7 @@ void MB5_ObjectSetup(void) {
     MB5_ShopMapIconCreate();
     MB5Ev_StatusMarkCreateAll();
     MBMasuTypeListCreate();
-    omAddPrcObj(MB5Ev_TollObjProc, 0x4800, 0, 0);
+    omAddPrcObj(MB5Ev_WhompObjProc, 0x4800, 0, 0);
     omAddPrcObj(MB5_CartPlatformProc, 0x4800, 0, 0);
 }
 
@@ -1267,8 +1258,8 @@ void MB5_ShopMapIconCreate(void) {
     }
 }
 
-// Returns 1 if the current player does not hold the item the toll asks for.
-s32 MB5Ev_TollItemLacked(void) {
+// Returns 1 if the current player does not hold the item the Whomp asks for.
+s32 MB5Ev_WhompItemLacked(void) {
     s32 ret = 1;
     s32 i;
     s32 item;
@@ -1312,7 +1303,7 @@ void MB5Ev_BranchRevOnly(s16 (*spaces)[3], s32 *count, void **list) {
     }
 }
 
-// Where paths join: if the player came from the given space, choose the way on.
+// Where paths join: set the next space to chain 1, index 2.
 void MB5Ev_BranchMerge(void) {
     MBMoveNextMasuSet(-1, 1, 2);
 }
@@ -1346,12 +1337,12 @@ void MB5Ev_Branch1(void) {
     omDelPrcObj(NULL);
 }
 
-// Junction 2. The toll comes first unless the player arrived from space 0x8D.
+// Junction 2. The Whomp comes first unless the player arrived from space 0x8D.
 void MB5Ev_Branch2(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) != 0x8d) {
-        MB5Ev_Toll();
+        MB5Ev_Whomp();
     } else {
         MB5Ev_BranchMain(mb5ev_Branch2Masu, mb5ev_Branch2Link, mb5ev_Branch2Tree);
     }
@@ -1390,12 +1381,12 @@ void MB5Ev_Branch6(void) {
     omDelPrcObj(NULL);
 }
 
-// Junction 7. The toll comes first unless the player arrived from space 0x8A.
+// Junction 7. The Whomp comes first unless the player arrived from space 0x8A.
 void MB5Ev_Branch7(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) != 0x8a) {
-        MB5Ev_Toll();
+        MB5Ev_Whomp();
     } else {
         MB5Ev_BranchMain(mb5ev_Branch7Masu, mb5ev_Branch7Link, mb5ev_Branch7Tree);
     }
@@ -1496,12 +1487,12 @@ void MB5Ev_Redirect10(void) {
     MB5Ev_Redirect(0x73, 1, 9);
 }
 
-// Run the toll event unless the player came from space 0x8B.
-void MB5Ev_TollUnlessFrom8B(void) {
+// Run the Whomp's event unless the player came from space 0x8B.
+void MB5Ev_WhompUnlessFrom8B(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) != 0x8b) {
-        MB5Ev_Toll();
+        MB5Ev_Whomp();
     }
 }
 
@@ -1562,12 +1553,12 @@ void MB5Ev_Redirect19(void) {
     MB5Ev_Redirect(0x87, 0xB, 6);
 }
 
-// Run the toll event unless the player came from space 0x8C.
-void MB5Ev_TollUnlessFrom8C(void) {
+// Run the Whomp's event unless the player came from space 0x8C.
+void MB5Ev_WhompUnlessFrom8C(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) != 0x8c) {
-        MB5Ev_Toll();
+        MB5Ev_Whomp();
     }
 }
 
@@ -1711,7 +1702,8 @@ void MB5Ev_Empty(void) {
 void MB5Ev_TeresaEnd(void) {
 }
 
-// Menu answered by the player or the computer. The first argument says how the computer picks.
+// Menu answered by the player or the computer. comMode says how the computer picks: 0 or 1
+// a random player, 2 the answer in comChoice, else the decision tree at that address.
 s32 MB5Ev_ChoiceGet(s32 comMode, s32 comChoice) {
     s32 comDelay = 0;
     s16 inputs[MB_MAX_PLAYERS];
@@ -1902,10 +1894,10 @@ void MB5Ev_BankMasu(void) {
     f32 scaleBase;
     f32 scaleStep;
     f32 scaleLimit;
-    f32 sp38;
-    char sp20[0x10];
-    char sp30[0x10];
-    Vec sp40;
+    f32 scaleTmp;
+    char numStr[0x10];
+    char totalStr[0x10];
+    Vec dirBuf;
 
     flag = 0;
     mgId = MBMasuCurGet();
@@ -1938,7 +1930,7 @@ void MB5Ev_BankMasu(void) {
 
     model = MBModelCreate(0x32, NULL);
     MBModelTempAllocFree(model);
-    vec = &sp40;
+    vec = &dirBuf;
     HuVecSubtract(vec, &spaceB->coords, &spaceA->coords);
     MBVecNormalize(vec);
     HuVecCopy3F(&model->rot, vec);
@@ -1962,10 +1954,10 @@ void MB5Ev_BankMasu(void) {
     scaleLimit = 90.0f;
     for (; angle < scaleLimit; angle += scaleStep) {
         model->scale.y = sindf(angle) * speed;
-        sp38 = sindf(angle) * speed;
-        model->scale.x = sp38 * scaleK + scaleBase;
-        sp38 = sindf(angle) * speed;
-        model->scale.z = sp38 * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.x = scaleTmp * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.z = scaleTmp * scaleK + scaleBase;
         HuPrcVSleep();
     }
 
@@ -1975,10 +1967,10 @@ void MB5Ev_BankMasu(void) {
         scaleStep = 11.25f;
         do {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.x = scaleTmp * scaleK + scaleBase;
+            scaleTmp = sindf(angle) * speed;
+            model->scale.z = scaleTmp * scaleK + scaleBase;
             HuPrcVSleep();
             angle -= scaleStep;
         } while (50.0f < angle);
@@ -2016,9 +2008,9 @@ void MB5Ev_BankMasu(void) {
     MBMotionSet(effectModel, -1, 2);
 
     if (flag != 0) {
-        sprintf(sp20, "%d", GwSystem.bank_coins);
+        sprintf(numStr, "%d", GwSystem.bank_coins);
         if (GwSystem.bank_coins != 0) {
-            MBDlgWinInsertCreate(2, 0x3A1E, (s32)sp20, 0, 0, 0, 0);
+            MBDlgWinInsertCreate(2, 0x3A1E, (s32)numStr, 0, 0, 0, 0);
         } else {
             MBDlgWinInsertCreate(2, 0x3A1F, 0, 0, 0, 0, 0);
         }
@@ -2046,9 +2038,9 @@ void MB5Ev_BankMasu(void) {
     } else {
         if (MBDiceValGet(sys->current_player_index) > 0) {
             if ((GwPlayer[sys->current_player_index].coin != 0) && (GwPlayer[sys->current_player_index].coin < 5)) {
-                sprintf(sp20, "%d", GwPlayer[sys->current_player_index].coin);
-                sprintf(sp30, "%d", GwSystem.bank_coins + GwPlayer[sys->current_player_index].coin);
-                MBDlgWinInsertCreate(2, 0x1201, (s32)sp20, (s32)sp30, 0, 0, 0);
+                sprintf(numStr, "%d", GwPlayer[sys->current_player_index].coin);
+                sprintf(totalStr, "%d", GwSystem.bank_coins + GwPlayer[sys->current_player_index].coin);
+                MBDlgWinInsertCreate(2, 0x1201, (s32)numStr, (s32)totalStr, 0, 0, 0);
                 MBDlgWinClose();
                 GwSystem.bank_coins += GwPlayer[sys->current_player_index].coin;
                 MB5_BankCoinUpdate();
@@ -2057,11 +2049,11 @@ void MB5Ev_BankMasu(void) {
                 HuPrcSleep(30);
                 MBDlgWinReopen();
             } else if (GwPlayer[sys->current_player_index].coin == 0) {
-                sprintf(sp20, "%d", GwSystem.bank_coins);
-                MBDlgWinInsertCreate(2, 0x1202, (s32)sp20, 0, 0, 0, 0);
+                sprintf(numStr, "%d", GwSystem.bank_coins);
+                MBDlgWinInsertCreate(2, 0x1202, (s32)numStr, 0, 0, 0, 0);
             } else {
-                sprintf(sp20, "%d", GwSystem.bank_coins + 5);
-                MBDlgWinInsertCreate(2, 0x1200, (s32)sp20, 0, 0, 0, 0);
+                sprintf(numStr, "%d", GwSystem.bank_coins + 5);
+                MBDlgWinInsertCreate(2, 0x1200, (s32)numStr, 0, 0, 0, 0);
                 MBDlgWinClose();
                 GwSystem.bank_coins += 5;
                 MB5_BankCoinUpdate();
@@ -2077,8 +2069,8 @@ void MB5Ev_BankMasu(void) {
             HuPrcSleep(10);
         } else {
             if (GwSystem.bank_coins != 0) {
-                sprintf(sp20, "%d", GwSystem.bank_coins);
-                MBDlgWinInsertCreate(2, 0x1203, (s32)sp20, 0, 0, 0, 0);
+                sprintf(numStr, "%d", GwSystem.bank_coins);
+                MBDlgWinInsertCreate(2, 0x1203, (s32)numStr, 0, 0, 0, 0);
                 MBDlgWinNextWait();
                 MBDlgWinClose();
                 MBCoinChangeCreate(sys->current_player_index, GwSystem.bank_coins);
@@ -2118,10 +2110,10 @@ void MB5Ev_BankMasu(void) {
     scaleLimit = 90.0f;
     for (; angle < scaleLimit; angle += scaleStep) {
         model->scale.y = sindf(angle) * speed;
-        sp38 = sindf(angle) * speed;
-        model->scale.x = sp38 * scaleK + scaleBase;
-        sp38 = sindf(angle) * speed;
-        model->scale.z = sp38 * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.x = scaleTmp * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.z = scaleTmp * scaleK + scaleBase;
         HuPrcVSleep();
     }
 
@@ -2132,10 +2124,10 @@ void MB5Ev_BankMasu(void) {
     scaleLimit = 0.0f;
     for (; scaleLimit < angle; angle -= scaleStep) {
         model->scale.y = sindf(angle) * speed;
-        sp38 = sindf(angle) * speed;
-        model->scale.x = sp38 * scaleK + scaleBase;
-        sp38 = sindf(angle) * speed;
-        model->scale.z = sp38 * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.x = scaleTmp * scaleK + scaleBase;
+        scaleTmp = sindf(angle) * speed;
+        model->scale.z = scaleTmp * scaleK + scaleBase;
         HuPrcVSleep();
     }
 
@@ -2210,7 +2202,7 @@ void MB5Ev_ShopMasu(void) {
     Process *prc;
     u8 enabled[9];
     u8 itemFlags[6][4];
-    Vec sp48;
+    Vec shopDir;
     s32 dlgWin;
     s16 shopIdx;
     s32 flag2;
@@ -2244,7 +2236,7 @@ void MB5Ev_ShopMasu(void) {
     f32 scaleBase;
     f32 scaleStep;
     f32 scaleLimit;
-    f32 sp38;
+    f32 wave;
     f32 scale;
     player = MBPlayerGet(-1);
     spaceA = NULL;
@@ -2301,9 +2293,9 @@ void MB5Ev_ShopMasu(void) {
         HuAudFXPlay(0x114);
         model = MBModelCreate(id, NULL);
         MBModelTempAllocFree(model);
-        HuVecSubtract(&sp48, &spaceB->coords, &spaceA->coords);
-        MBVecNormalize(&sp48);
-        HuVecCopy3F(&model->rot, &sp48);
+        HuVecSubtract(&shopDir, &spaceB->coords, &spaceA->coords);
+        MBVecNormalize(&shopDir);
+        HuVecCopy3F(&model->rot, &shopDir);
         model->scale.y = 0.0f;
         MBMotionSet(model, -1, 1);
         MBModelDispFlagOn(model);
@@ -2315,7 +2307,7 @@ void MB5Ev_ShopMasu(void) {
             effectModel = MBModelCreate(0x1B, mb5ev_ShopMotionTblA);
         }
         MBModelTempAllocFree(effectModel);
-        HuVecCopy3F(&effectModel->rot, &sp48);
+        HuVecCopy3F(&effectModel->rot, &shopDir);
         HuVecCopy3F(&effectModel->coords, &spaceA->coords);
         effectModel->scale.y = effectModel->scale.x = effectModel->scale.z = 1.2f;
         MBModelDispOff(effectModel);
@@ -2328,10 +2320,10 @@ void MB5Ev_ShopMasu(void) {
         scaleLimit = 90.0f;
         for (; angle < scaleLimit; angle += scaleStep) {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.x = wave * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.z = wave * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -2340,10 +2332,10 @@ void MB5Ev_ShopMasu(void) {
             scaleBase = 0.8f;
             scaleStep = 11.25f;
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.x = wave * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.z = wave * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -2480,8 +2472,8 @@ itemSelect:
             HuSprAttrSet(grp, 0, 0x180C);
             HuSprPosSet(grp, 0, 0xA0, 0x5A);
             HuSprAlphaSet(grp, 0, 0);
-            MBVecForwardSet(&sp48);
-            MBVecTurnCreate(&player->player_obj->rot, &sp48, &player->player_obj->rot, 0xA);
+            MBVecForwardSet(&shopDir);
+            MBVecTurnCreate(&player->player_obj->rot, &shopDir, &player->player_obj->rot, 0xA);
             HuAudFXPlay(0x19);
             for (; i < 10; i++) {
                 HuSprAlphaSet(grp, 0, i * 25);
@@ -2545,8 +2537,8 @@ itemSelect:
                     HuSprAttrSet(grp2, 0, 0x1000);
                     HuSprPosSet(grp2, 0, 0xA0, 0x5A);
                     HuSprAlphaSet(grp2, 0, 0);
-                    MBVecForwardSet(&sp48);
-                    MBVecTurnCreate(&player->player_obj->rot, &sp48, &player->player_obj->rot, 0xA);
+                    MBVecForwardSet(&shopDir);
+                    MBVecTurnCreate(&player->player_obj->rot, &shopDir, &player->player_obj->rot, 0xA);
 
                     sprY = 0x5A;
                     scale = 0.0f;
@@ -2616,10 +2608,10 @@ end:
         scaleLimit = 90.0f;
         for (; angle < scaleLimit; angle += scaleStep) {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.x = wave * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.z = wave * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -2630,10 +2622,10 @@ end:
         scaleLimit = 0.0f;
         for (; scaleLimit < angle; angle -= scaleStep) {
             model->scale.y = sindf(angle) * speed;
-            sp38 = sindf(angle) * speed;
-            model->scale.x = sp38 * scaleK + scaleBase;
-            sp38 = sindf(angle) * speed;
-            model->scale.z = sp38 * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.x = wave * scaleK + scaleBase;
+            wave = sindf(angle) * speed;
+            model->scale.z = wave * scaleK + scaleBase;
             HuPrcVSleep();
         }
 
@@ -3490,17 +3482,16 @@ void MB5Ev_KeyGate2Close(void) {
 // Creates one sparkle that drifts, grows and fades.
 omObjData *MB5Ev_SparkleCreate(Vec *pos, f32 grow, f32 fade, s16 killWhenDone, Vec *velocity, s32 altColor) {
     Object *model;
-    UnkChillyWaters *work;
+    SparkleWork *work;
     omObjData *obj;
-    s32 var_a0;
 
     obj = omAddObj(0x1F4, 0, 0, -1, MB5Ev_SparkleMain);
-    work = obj->data = HuMemAllocTag(sizeof(UnkChillyWaters), 0x7918);
-    work->unk_0C = 255.0f;
-    work->unk_10 = grow;
-    work->unk_14 = fade;
+    work = obj->data = HuMemAllocTag(sizeof(SparkleWork), 0x7918);
+    work->alpha = 255.0f;
+    work->grow = grow;
+    work->fade = fade;
 
-    HuVecCopy3F(&work->coords, velocity);
+    HuVecCopy3F(&work->vel, velocity);
     if (altColor != 0) {
         model = MBModelFileCreate(0x1301F8, 0, 1.0f, 0.0f, 0);
     } else {
@@ -3513,35 +3504,35 @@ omObjData *MB5Ev_SparkleCreate(Vec *pos, f32 grow, f32 fade, s16 killWhenDone, V
     model->coords.z = pos->z;
     Hu3DModelColorChangeInit(model->omObj1->model[0]);
     Hu3DModelTPLvlSet(model->omObj1->model[0], 0xFF);
-    work->unk_18 = model;
-    work->unk_1C = killWhenDone;
+    work->model = model;
+    work->killF = killWhenDone;
     return obj;
 }
 
 // Move, grow and fade one light effect, then remove or stop it.
 void MB5Ev_SparkleMain(omObjData *object) {
     Object *obj;
-    UnkChillyWaters *temp_s0;
-    f32 temp_f0;
+    SparkleWork *data;
+    f32 value;
 
-    temp_s0 = object->data;
-    obj = temp_s0->unk_18;
-    HuVecAdd(&obj->coords, &obj->coords, &temp_s0->coords);
-    temp_f0 = obj->scale.z + temp_s0->unk_10;
-    obj->scale.z = temp_f0;
-    obj->scale.y = temp_f0;
-    obj->scale.x = temp_f0;
-    temp_s0->unk_0C = temp_s0->unk_0C - temp_s0->unk_14;
-    if (temp_s0->unk_0C < 0.0f) {
-        temp_s0->unk_0C = 0.0f;
-        if (temp_s0->unk_1C != 0) {
-            MBModelKill(temp_s0->unk_18);
+    data = object->data;
+    obj = data->model;
+    HuVecAdd(&obj->coords, &obj->coords, &data->vel);
+    value = obj->scale.z + data->grow;
+    obj->scale.z = value;
+    obj->scale.y = value;
+    obj->scale.x = value;
+    data->alpha = data->alpha - data->fade;
+    if (data->alpha < 0.0f) {
+        data->alpha = 0.0f;
+        if (data->killF != 0) {
+            MBModelKill(data->model);
             omDelObj(object);
             return;
         }
         omSetStatBit(object, 8);
     }
-    Hu3DModelTPLvlSet(obj->omObj1->model[0], temp_s0->unk_0C);
+    Hu3DModelTPLvlSet(obj->omObj1->model[0], data->alpha);
 }
 
 const VecTbl8 mb5ev_SparkleDir = {
@@ -5815,14 +5806,13 @@ void MB5Ev_ItemAfter5(void) {
     s32 itemSprId;
     void *vibrate;
     s32 lastShown;
-    s32 var_v0;
     s32 pastPoint;
     void *data;
     Object *model;
     s32 i;
     s32 j;
     GW_SYSTEM *system = &GwSystem;
-    s32 temp;
+    s32 showF;
     s16 grp;
 
     itemGrp = HuSprGrpCreate(1, 0);
@@ -5895,8 +5885,8 @@ void MB5Ev_ItemAfter5(void) {
         } else {
             pastPoint = 1;
         }
-        temp = pastPoint != 0;
-        if (temp && lastShown == 0) {
+        showF = pastPoint != 0;
+        if (showF && lastShown == 0) {
             lastShown = 1;
             process = omAddPrcObj(MB5Ev_After5LineShow, 0x4002U, 0, 0);
             process->user_data = (void *)2;
@@ -5981,7 +5971,7 @@ void MB5Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **treeTbl) {
     s32 row;
     s32 col;
     s32 i;
-    s16 *temp;
+    s16 *choiceTbl;
     DecisionTreeNonLeafNode **tree;
 
     link = links[0];
@@ -6003,9 +5993,9 @@ void MB5Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **treeTbl) {
         }
     }
 
-    temp = masu[row];
+    choiceTbl = masu[row];
     link += row * 2;
-    win = MBArrowSelSpacesCreate(GwSystem.current_player_index, temp);
+    win = MBArrowSelSpacesCreate(GwSystem.current_player_index, choiceTbl);
     MBArrowSelStart(win, GwSystem.current_player_index, 0);
 
     if (MBPlayerComCheck(-1)) {
@@ -6103,13 +6093,13 @@ void MB5Ev_StatusMarkMain(omObjData *obj) {
 }
 
 // The model floating over a player who has a mushroom effect.
-void MB5Ev_StatusMarkModelCreate(s32 arg0, s32 arg1) {
-    GW_PLAYER *player = MBPlayerGet(arg0);
+void MB5Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
+    GW_PLAYER *player = MBPlayerGet(playerNo);
     Object *obj;
     u8 modelId;
 
-    if (mb5ev_StatusMarkModel[arg0] == NULL) {
-        switch (arg1) {
+    if (mb5ev_StatusMarkModel[playerNo] == NULL) {
+        switch (type) {
             case 0:
                 modelId = 0x3F;
                 break;
@@ -6126,13 +6116,13 @@ void MB5Ev_StatusMarkModelCreate(s32 arg0, s32 arg1) {
 
         obj = MBModelCreate(modelId, NULL);
         MBModelTempAllocFree(obj);
-        mb5ev_StatusMarkModel[arg0] = obj;
+        mb5ev_StatusMarkModel[playerNo] = obj;
         obj->flags |= 2;
         HuVecCopy3F(&obj->coords, &player->player_obj->coords);
         obj->velocity.x = 20.0f;
         MBVecForwardSet(&obj->rot);
     } else {
-        MBModelDispFlagOn(mb5ev_StatusMarkModel[arg0]);
+        MBModelDispFlagOn(mb5ev_StatusMarkModel[playerNo]);
     }
 }
 
@@ -6897,14 +6887,14 @@ end:
     omDelPrcObj(NULL);
 }
 
-// Process for ? spaces: the toll demo on spaces 2 and 0x4C, otherwise a cart rolls through.
+// Process for ? spaces: the Whomp demo on spaces 2 and 0x4C, otherwise a cart rolls through.
 void MB5Ev_Hatena(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     switch (MBMasuLinkMasuIdGet(player->clink, player->cidx)) {
         case 0x2:
         case 0x4C:
-            MB5Ev_TollDemo();
+            MB5Ev_WhompDemo();
             break;
         case 0x1A:
         case 0x1E:
@@ -6921,8 +6911,8 @@ void MB5Ev_Hatena(void) {
     omDelPrcObj(NULL);
 }
 
-// Picks which item the toll asks for next.
-void MB5Ev_TollItemRoll(void) {
+// Picks which item the Whomp asks for next.
+void MB5Ev_WhompItemRoll(void) {
     s32 roll = MBRand(10.0f);
     s16 value;
 
@@ -6937,8 +6927,8 @@ void MB5Ev_TollItemRoll(void) {
     GwSystem.boardData.halfWordBytes[2] = -1;
 }
 
-// Toll: asks for a particular item to change which way the path goes.
-void MB5Ev_Toll(void) {
+// The Whomp: asks for a particular item to change which way the path goes.
+void MB5Ev_Whomp(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
     void *data;
@@ -7006,16 +6996,16 @@ void MB5Ev_Toll(void) {
         MBDlgWinInsertCreate(0xC, 0xC02, GwSystem.boardData.halfWordBytes[1] + 0xC03, 0, 0, 0, 0);
         switch (MBMasuLinkMasuIdGet(player->clink, player->cidx)) {
             case 0x8E:
-                tree = mb5ev_TollComTree1;
+                tree = mb5ev_WhompComTree1;
                 break;
             case 3:
-                tree = mb5ev_TollComTree2;
+                tree = mb5ev_WhompComTree2;
                 break;
             case 0x7C:
-                tree = mb5ev_TollComTree3;
+                tree = mb5ev_WhompComTree3;
                 break;
             default:
-                tree = mb5ev_TollComTree4;
+                tree = mb5ev_WhompComTree4;
                 break;
         }
         choice = MB5Ev_ChoiceGet((s32)tree, 0);
@@ -7051,11 +7041,11 @@ void MB5Ev_Toll(void) {
                 HuSprKill(sprite);
                 HuSprGrpKill(grp);
                 MBDlgWinExec(0xC, 0xC06);
-                mb5ev_TollAnimRequest = 1;
+                mb5ev_WhompAnimRequest = 1;
                 do {
                     HuPrcVSleep();
-                } while (mb5ev_TollAnimRequest != 0);
-                MB5Ev_TollItemRoll();
+                } while (mb5ev_WhompAnimRequest != 0);
+                MB5Ev_WhompItemRoll();
                 MBDiceNumberDisp(system->current_player_index);
                 HuPrcSleep(0xA);
                 switch (MBMasuLinkMasuIdGet(player->clink, player->cidx)) {
@@ -7118,8 +7108,8 @@ void MB5Ev_Toll(void) {
     HuPrcSleep(0xA);
 }
 
-// Moves the camera to the toll and shows the path changing.
-void MB5Ev_TollDemo(void) {
+// Moves the camera to the Whomp and shows the path changing.
+void MB5Ev_WhompDemo(void) {
     Vec pos;
     GW_PLAYER *player;
     SpaceData *space;
@@ -7135,8 +7125,8 @@ void MB5Ev_TollDemo(void) {
     HuPrcChildWait();
     MBCameraFocusModeSet(2);
     MBCameraFocusStaticPosSet(&pos);
-    mb5ev_TollAnimRequest = 1;
-    while (mb5ev_TollAnimRequest != 0) {
+    mb5ev_WhompAnimRequest = 1;
+    while (mb5ev_WhompAnimRequest != 0) {
         HuPrcVSleep();
     }
     MBDlgResultWinExec(0xC00);
@@ -7149,7 +7139,7 @@ void MB5Ev_TollDemo(void) {
 }
 
 // Process: one falling piece.
-void MB5Ev_TollDebris(void) {
+void MB5Ev_WhompDebris(void) {
     s32 side = (s32)HuPrcCurrentGet()->user_data;
     Object *model = MBModelCreate(0x4D, NULL);
 
@@ -7180,8 +7170,8 @@ void MB5Ev_TollDebris(void) {
 s16 MBCameraFocusModeGet(void);
 extern Vec D_8010125C_shared_board;
 
-// Process: the toll's model, which flips when the path changes.
-void MB5Ev_TollObjProc(void) {
+// Process: the Whomp's model, which flips when the path changes.
+void MB5Ev_WhompObjProc(void) {
     Vec pos;
     Object *obj;
     GW_PLAYER *player;
@@ -7192,7 +7182,7 @@ void MB5Ev_TollObjProc(void) {
     s32 moved;
     s32 mode;
 
-    obj = MBModelCreate(0xB, mb5ev_TollMotionTbl);
+    obj = MBModelCreate(0xB, mb5ev_WhompMotionTbl);
     MBModelTempAllocFree(obj);
     HuVecCopy3F(&obj->coords, &MBMasuGet(0x62)->coords);
     HuVecCopyXYZ(&obj->scale, 2.5f, 2.5f, 2.5f);
@@ -7203,7 +7193,7 @@ void MB5Ev_TollObjProc(void) {
         MBMotionSet(obj, 2, 2);
     }
     while (TRUE) {
-        if (mb5ev_TollAnimRequest != 0) {
+        if (mb5ev_WhompAnimRequest != 0) {
             player = MBPlayerGet(-1);
             HuAudFXPlay(0x1AC);
             if (GwSystem.boardData.halfWordBytes[0] != 0) {
@@ -7222,7 +7212,7 @@ void MB5Ev_TollObjProc(void) {
             }
             HuAudFXPlay(0x1AD);
             for (i = 0; i < 3; i++) {
-                process = omAddPrcObj(MB5Ev_TollDebris, 0x4800, 0, 0);
+                process = omAddPrcObj(MB5Ev_WhompDebris, 0x4800, 0, 0);
                 process->user_data = (void *)i;
                 HuPrcChildLink(HuPrcCurrentGet(), process);
             }
@@ -7250,7 +7240,7 @@ void MB5Ev_TollObjProc(void) {
             } else {
                 MBMotionSet(obj, 2, 2);
             }
-            mb5ev_TollAnimRequest = 0;
+            mb5ev_WhompAnimRequest = 0;
         }
         HuPrcVSleep();
     }
@@ -7286,7 +7276,7 @@ void MB5_CartPlatformProc(void) {
 
 typedef struct W05MasuEventWork {
     /* 0x00 */ s32 player;
-    /* 0x04 */ s32 arg;
+    /* 0x04 */ s32 ofsBase;
     /* 0x08 */ s32 order;
     /* 0x0C */ s32 kind;
     /* 0x10 */ char unk10[0x10];
@@ -7307,7 +7297,7 @@ void MB5Ev_CartHitPlayer(void) {
     void *vib;
     Vec *dst;
     Vec2f *offset;
-    s32 base;
+    s32 ofsBase;
     s32 order;
     s32 type;
     s32 mess;
@@ -7316,7 +7306,7 @@ void MB5Ev_CartHitPlayer(void) {
     target = mb5ev_CartModel;
     player = MBPlayerGet(work->player);
     obj = player->player_obj;
-    base = work->arg;
+    ofsBase = work->ofsBase;
     order = work->order;
     type = work->kind;
     proc = HuPrcCurrentGet();
@@ -7372,9 +7362,9 @@ void MB5Ev_CartHitPlayer(void) {
     // Both checks on type have identical arms and compile to nothing. They are needed to match
     // (MB5Ev_CartDodgePlayer picks its offset by type at the same step).
     if (type == 2) {
-        offset = &mb5ev_CartStandOfs[base + order];
+        offset = &mb5ev_CartStandOfs[ofsBase + order];
     } else {
-        offset = &mb5ev_CartStandOfs[base + order];
+        offset = &mb5ev_CartStandOfs[ofsBase + order];
     }
     if (type == 2) {
         dst->x += offset->x;
@@ -8007,7 +7997,7 @@ void MB5Ev_CartBranch(void) {
 }
 
 // Starts a process for each player standing on one of the listed spaces.
-void MB5Ev_CartMovePlayers(s16 *spaces, s32 kind, s32 mode, s32 arg) {
+void MB5Ev_CartMovePlayers(s16 *spaces, s32 kind, s32 mode, s32 ofsBase) {
     s32 count = 0;
     GW_PLAYER *player;
     Process *process;
@@ -8030,7 +8020,7 @@ void MB5Ev_CartMovePlayers(s16 *spaces, s32 kind, s32 mode, s32 arg) {
                 work = HuMemMemoryAlloc(process->heap, sizeof(W05MasuEventWork));
                 process->user_data = work;
                 work->player = i;
-                work->arg = arg;
+                work->ofsBase = ofsBase;
                 work->order = count;
                 work->kind = kind;
                 count++;
@@ -8638,7 +8628,8 @@ s32 MB5_ComItemUseUrgent() {
     return (itemCount < turnsLeft) ? 0 : 1;
 }
 
-// Random check used when another player holds a Plunder Chest or Barter Box.
+// When another player holds a Plunder Chest or Barter Box, returns 0 with a chance set
+// by that player's difficulty, else 1.
 s32 MB5_ComThiefItemCheck(s32 baseOdds, s32 oddsPerLevel) {
     s32 result = 1;
     s32 i;

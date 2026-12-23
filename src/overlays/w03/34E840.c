@@ -11,18 +11,18 @@ void MB3Ev_StarShuffle(void) {
     s32 i;
     s32 a;
     s32 b;
-    s32 temp;
+    s32 swap;
 
     for (i = 0; i < 60; i++) {
         a = rand8() & 7;
         b = rand8() & 7;
         if (a != b && a >= mb3ev_StarMinOrder[b] && b >= mb3ev_StarMinOrder[a]) {
-            temp = mb3ev_StarOrder[a];
+            swap = mb3ev_StarOrder[a];
             mb3ev_StarOrder[a] = mb3ev_StarOrder[b];
-            mb3ev_StarOrder[b] = temp;
-            temp = mb3ev_StarMinOrder[a];
+            mb3ev_StarOrder[b] = swap;
+            swap = mb3ev_StarMinOrder[a];
             mb3ev_StarMinOrder[a] = mb3ev_StarMinOrder[b];
-            mb3ev_StarMinOrder[b] = temp;
+            mb3ev_StarMinOrder[b] = swap;
         }
     }
     for (i = 0; i < MB3_STAR_NUM; i++) {
@@ -37,20 +37,20 @@ void MB3Ev_StarShuffle(void) {
 // Moves on to the next star place, reshuffling after the last one, and picks a new decoy.
 void MB3Ev_StarNextPos(void) {
     GW_SYSTEM *loc;
-    s32 sp7;
-    s32 sp0;
+    s32 lastPlace;
+    s32 firstPlace;
 
     loc = &GwSystem;
     loc->current_star_spawn++;
     if (loc->current_star_spawn >= 8) {
-        sp7 = loc->star_spawn_indices[7];
+        lastPlace = loc->star_spawn_indices[7];
         loc->current_star_spawn = 0;
         GWBoardFlagSet(4);
         MB3Ev_StarShuffle();
-        sp0 = loc->star_spawn_indices[0];
-        if ((sp7 ^ sp0) == 0) {
+        firstPlace = loc->star_spawn_indices[0];
+        if ((lastPlace ^ firstPlace) == 0) {
             loc->star_spawn_indices[0] = loc->star_spawn_indices[7];
-            loc->star_spawn_indices[7] = sp0;
+            loc->star_spawn_indices[7] = firstPlace;
         }
     }
     if (loc->current_star_spawn >= 7) {
@@ -188,7 +188,7 @@ void MB3Ev_StarMapView(void) {
     Process *proc;
     SpaceData *first;
     SpaceData *second;
-    SpaceData *temp;
+    SpaceData *target;
     s32 mesNum;
     GW_SYSTEM *system = &GwSystem;
 
@@ -212,9 +212,9 @@ void MB3Ev_StarMapView(void) {
     second = MBMasuGet(mb3ev_StarGuideMasu[GwSystem.boardData.halfWordBytes[0]]);
 
     if (MBRandCheck100(50) != 0) {
-        temp = first;
+        target = first;
         first = second;
-        second = temp;
+        second = target;
     }
 
     if ((system->current_star_spawn == 0) && (GWBoardFlagCheck(4) == 0)) {
@@ -226,13 +226,13 @@ void MB3Ev_StarMapView(void) {
     HuWinMesSet(guide->amount, mesNum, -1, -1);
     HuWinStyledOpen(guide->amount, 1);
     HuAudFXPlay(0x2A7);
-    temp = first;
+    target = first;
     MBWinAnyInputTextWait(guide->amount);
     MBMotionShiftSet(guide->obj, -1, 0, 6, 2);
     HuWinStyledClose(guide->amount, 1);
     Hu3DMotionClear(guide->obj->omObj1->model[0]);
 
-    MBCameraPos3DSet(&temp->coords);
+    MBCameraPos3DSet(&target->coords);
     MBCameraSpeedSet(5.0f);
     HuPrcSleep(5);
     while (MBCameraStopCheck() != 0) {
@@ -243,7 +243,7 @@ void MB3Ev_StarMapView(void) {
     MBMotionSet(guide->obj, -1, 2);
     proc = omAddPrcObj(MB3Ev_MillenniumStarIn, 0x4800, 0, 0);
     mb3ev_MillenniumStarInProc = proc;
-    proc->user_data = temp;
+    proc->user_data = target;
     HuPrcSleep(30);
     D_800CC69C_main[guide->amount].unk20 = 1;
     HuPrcVSleep();
@@ -255,8 +255,8 @@ void MB3Ev_StarMapView(void) {
     while (mb3ev_MillenniumStarInProc != NULL) {
         HuPrcVSleep();
     }
-    temp = second;
-    MBCameraPos3DSet(&temp->coords);
+    target = second;
+    MBCameraPos3DSet(&target->coords);
     MBCameraSpeedSet(5.0f);
     HuPrcSleep(5);
     while (MBCameraStopCheck() != 0) {
@@ -266,7 +266,7 @@ void MB3Ev_StarMapView(void) {
 
     proc = omAddPrcObj(MB3Ev_MillenniumStarIn, 0x4800, 0, 0);
     mb3ev_MillenniumStarInProc = proc;
-    proc->user_data = temp;
+    proc->user_data = target;
     HuPrcSleep(30);
     D_800CC69C_main[guide->amount].unk20 = 1;
     HuPrcVSleep();
@@ -1588,7 +1588,6 @@ void MB3Ev_KeyManMasu(void) {
     s32 masu;
     s32 faceSpace;
     s32 next;
-    s32 arg;
     s32 ret;
     s32 a;
     s32 b;
@@ -1709,7 +1708,8 @@ void MB3Ev_StarMasuRoute(void) {
 void MB3Ev_TeresaEnd(void) {
 }
 
-// Runs a menu. For a computer player, `comRule` is 0 or 1 (random player, weighted by rank), 2 (take `comChoice`) or a decision tree.
+// Runs a menu. For a computer player, `comRule` is 0 or 1 (random player, weighted by rank),
+// 2 (take `comChoice`) or the address of a decision tree.
 s32 MB3Ev_ChoiceGet(s32 comRule, s32 comChoice) {
     s32 presses = 0;
     s16 inputs[MB_MAX_PLAYERS];
@@ -5865,7 +5865,7 @@ void MB3Ev_ItemAfter5(void) {
     s32 i;
     s32 j;
     GW_SYSTEM *system = &GwSystem;
-    s32 temp;
+    s32 showF;
 
     watchGrp = HuSprGrpCreate(1, 0);
     file = DataRead(D_8010197C_shared_board[18]);
@@ -5936,8 +5936,8 @@ void MB3Ev_ItemAfter5(void) {
         } else {
             passedF = 1;
         }
-        temp = passedF != 0;
-        if (temp && shownF == 0) {
+        showF = passedF != 0;
+        if (showF && shownF == 0) {
             shownF = 1;
             proc = omAddPrcObj(MB3Ev_After5LineShow, 0x4002U, 0, 0);
             proc->user_data = (void *)2;
@@ -7468,7 +7468,7 @@ void MB3Ev_SandWarpOut(void) {
 
 // Process that pushes a player toward the sand hole. Add 4 to the player number for the second hole.
 void MB3Ev_SandPull(void) {
-    s32 com = 0;
+    s32 secondHole = 0;
     s32 playerNo = (s32)HuPrcCurrentGet()->user_data;
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player;
@@ -7477,11 +7477,11 @@ void MB3Ev_SandPull(void) {
     f32 speed;
 
     if (playerNo >= 4) {
-        com = 1;
+        secondHole = 1;
         playerNo -= 4;
     }
     player = MBPlayerGet(playerNo);
-    if (com == 0) {
+    if (secondHole == 0) {
         space = MBMasuGet(0x80);
     } else {
         space = MBMasuGet(0x7F);

@@ -8,13 +8,14 @@
 // names with MB5 in place of MB2.
 //
 // The board's own events:
-// - Toll (MB5Ev_Toll): asks for one particular item. Paying flips which way a path goes.
+// - Whomp (MB5Ev_Whomp): blocks the way and asks for one particular item. Giving it flips
+//   which way a path goes.
 // - Cart ride (MB5Ev_CartRide): for 5 coins a platform carries the player onto the track, and the
 //   player presses A to jump onto the cart as it arrives. Players in the way are moved aside.
 // - Cart pass (MB5Ev_CartPass): the cart rolls through with no rider.
-// "Toll", "cart" and "platform" describe what the code does. The original names are not known.
+// "cart" and "platform" describe what the code does. The original names are not known.
 //
-// GwSystem.boardData.halfWordBytes: [0] the toll's path setting, [1] the item the toll asks for,
+// GwSystem.boardData.halfWordBytes: [0] the Whomp's path setting, [1] the item the Whomp asks for,
 // [2] the item last asked for, [3] and [4] the side each of the two platforms is on.
 
 #include "common.h"
@@ -196,11 +197,11 @@ extern s32 mb5ev_StarGuideFaceTbl[7];
 extern s32 mb5ev_StarGuideMesTbl[7];
 extern s32 mb5ev_TeresaComRankOdds[3];
 extern s32 mb5ev_TeresaMirrorByBoard[7];
-extern s32 mb5ev_TollAnimRequest;
-extern s32 mb5ev_TollComTree1[];
-extern s32 mb5ev_TollComTree2[];
-extern s32 mb5ev_TollComTree3[];
-extern s32 mb5ev_TollComTree4[];
+extern s32 mb5ev_WhompAnimRequest;
+extern s32 mb5ev_WhompComTree1[];
+extern s32 mb5ev_WhompComTree2[];
+extern s32 mb5ev_WhompComTree3[];
+extern s32 mb5ev_WhompComTree4[];
 extern s8 *mb5_ComShopItemOdds[8];
 extern s8 mb5ev_ShopGiftOdds[2][5][10];
 extern s8 mb5ev_ShopItemList[2][5][7];
@@ -208,7 +209,7 @@ extern u32 *mb5_KeyGateMotionByBoard[];
 extern u32 mb5ev_BankMotionTbl[2];
 extern u32 mb5ev_ShopMotionTblA[2];
 extern u32 mb5ev_ShopMotionTblB[2];
-extern u32 mb5ev_TollMotionTbl[];
+extern u32 mb5ev_WhompMotionTbl[];
 extern u8 *mb5_ComShopItemPrio[8];
 extern u8 *mb5ev_ShopItemEnabled;
 extern u8 mb5_KeyGateModelByBoard[][2];
@@ -255,7 +256,7 @@ void MB5Ev_KeyGateCloseProc(void);
 void MB5Ev_StarShuffle(void);
 void MB5_ComTeresaTypeCalc(void);
 void MB5_ObjectSetup(void);
-void MB5_KeyGateCreate(s16 arg0);
+void MB5_KeyGateCreate(s16 index);
 void MB5Ev_BooRepellentPuff(void);
 void MB5Ev_StarMapView(void);
 void MB5Ev_BranchMain(s16 (*)[3], s32 *, void **);
@@ -263,9 +264,9 @@ void MB5Ev_ItemMove(void);
 void MB5Ev_BranchRevOnly(s16 (*)[3], s32 *, void **);
 void MB5Ev_CartPass(s32, SpaceData *);
 void MB5_TeresaGuideCreate(s16);
-void MB5Ev_Toll(void);
+void MB5Ev_Whomp(void);
 void MB5Ev_ItemUseStart(void);
-s32 MB5Ev_ItemTargetChoiceGet(u8 *arg0, s32 arg1);
+s32 MB5Ev_ItemTargetChoiceGet(u8 *enabled, s32 barter);
 void MB5Ev_ItemToStatus(void);
 void MB5Ev_StarGet(void);
 void MB5Ev_KeyGateSoundProc(void);
@@ -276,10 +277,10 @@ void MB5Ev_BooRepellent(void);
 void MB5Ev_LuckyCharmMove(void);
 s32 MB5_ComShopEnterCalc(void);
 s32 MB5_ComShopItemCalc(void);
-omObjData *MB5Ev_SparkleCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5);
+omObjData *MB5Ev_SparkleCreate(Vec *pos, f32 grow, f32 fade, s16 killWhenDone, Vec *velocity, s32 altColor);
 void MB5Ev_SparkleMain(omObjData *);
-void MB5Ev_TollDemo();
-void MB5Ev_TollItemRoll(void);
+void MB5Ev_WhompDemo();
+void MB5Ev_WhompItemRoll(void);
 void MB5_MillenniumStarCreateAll(void);
 void MB5_TeresaGuideCreateAll(void);
 void MB5_BankCoinCreateAll(void);
@@ -308,14 +309,14 @@ void MB5Ev_ItemNKinoko(void);
 void MB5Ev_ItemKoopaRKinoko(void);
 void MB5Ev_ItemRKinoko(void);
 void MB5Ev_ItemRobBox(void);
-void MB5Ev_TollObjProc(void);
+void MB5Ev_WhompObjProc(void);
 void MB5_CartPlatformProc(void);
 s32 MB5_ComItemDecide(void);
 void MB5_MillenniumStarEffKill(void);
-void MB5_MillenniumStarCreate(s16 arg0);
+void MB5_MillenniumStarCreate(s16 index);
 s32 MB5Ev_ChoiceGet(s32, s32);
 void MB5Ev_StatusMarkKill(s32);
-void MB5Ev_TollDebris(void);
+void MB5Ev_WhompDebris(void);
 void MB5Ev_CartHitPlayer(void);
 void MB5Ev_CartDodgePlayer(void);
 void MB5Ev_CartJump(void);

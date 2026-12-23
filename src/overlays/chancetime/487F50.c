@@ -859,7 +859,8 @@ void chancetime_Transfer(omObjData *obj) {
         trade.coin[i] = GwPlayer[trade.player[i]].coin;
         trade.star[i] = GwPlayer[trade.player[i]].star;
     }
-    // The first two values of count are never used. They have no visible effect, but are needed to match.
+    // The first two values of count are never used. They have no visible effect, but are needed to
+    // match.
     count = coins = chancetime_prizeAmounts[chancetime_prizeResult].coin;
     count = stars = chancetime_prizeAmounts[chancetime_prizeResult].star;
     if (coins > 0) {

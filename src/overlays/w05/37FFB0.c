@@ -1296,7 +1296,7 @@ void MB5Ev_Redirect(s32 masu, s32 nextLink, s32 nextIdx) {
     }
 }
 
-// Shows the junction only to a player walking backwards.
+// Shows the junction only to a player walking backward.
 void MB5Ev_BranchRevOnly(s16 (*spaces)[3], s32 *count, void **list) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB5Ev_BranchMain(spaces, count, list);
@@ -1444,7 +1444,7 @@ void MB5Ev_Redirect3(void) {
     MB5Ev_Redirect(0x1F, 3, 0);
 }
 
-// Junction for a player walking backwards, otherwise a redirect.
+// Junction for a player walking backward, otherwise a redirect.
 void MB5Ev_BranchRev8(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB5Ev_BranchMain(mb5ev_BranchRev8Masu, &mb5ev_BranchRev8Link, mb5ev_BranchRev8Tree);
@@ -7904,7 +7904,7 @@ void MB5Ev_CartSound(void) {
     omDelPrcObj(NULL);
 }
 
-// Direction choice after a ride, for a player walking backwards.
+// Direction choice after a ride, for a player walking backward.
 void MB5Ev_CartBranch(void) {
     GW_SYSTEM *sys = &GwSystem;
     GW_PLAYER *player;

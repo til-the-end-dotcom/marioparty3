@@ -471,7 +471,8 @@ typedef struct MStory3Cast {
 } MStory3Cast; // sizeof 0x14
 extern MStory3Cast mstory3_ActorsWaluigi[];
 extern u8 mstory3_PlayerChrLowWaluigi;
-// While a character has motion sound on, play its sound each time its motion restarts (player, Waluigi and Daisy).
+// While a character has motion sound on, play its sound each time its motion restarts (player,
+// Waluigi and Daisy).
 void mstory3_VoiceProcWaluigi(void) {
     s16 se;
     f32 z;
@@ -2167,7 +2168,8 @@ void mstory3_BabyBowser2ActAWaluigi(omObjData *obj) {
 void mstory3_StampKillWaluigi(void) {
 }
 
-// Create the Star Stamp of beauty, the Star Stamp of mischief, its cage and the glows, and run their steps.
+// Create the Star Stamp of beauty, the Star Stamp of mischief, its cage and the glows, and run
+// their steps.
 void mstory3_StampProcWaluigi(void) {
     omObjData *obj;
 

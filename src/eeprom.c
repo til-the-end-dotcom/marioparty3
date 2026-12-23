@@ -1,9 +1,9 @@
+// Save data on the 16 kbit EEPROM: an 8 byte "HUDSON" signature, a 0x18 byte common block, then 3
+// save files of 0x2A0 bytes from offset 0x20. HuEepromBuf is the buffer of one save file,
+// HuEepromBoxNo the file it holds. All EEPROM work runs on the controller (SI) thread.
+
 #include "common.h"
 #include "siman.h"
-
-// Save data on the 16 kbit EEPROM: an 8 byte "HUDSON" signature, a 0x18 byte common block, then 3 save files
-// of 0x2A0 bytes from offset 0x20. HuEepromBuf is the buffer of one save file, HuEepromBoxNo the file
-// it holds. All EEPROM work runs on the controller (SI) thread.
 
 #define SAVE_FILE_HEADER_SIZE 0x20
 #define SAVE_FILE_SIZE 0x2A0

@@ -1,7 +1,7 @@
+// The small centered help window that can be shown under board menus.
+
 #include "common.h"
 #include "malloc.h"
-
-// The small centred help window that can be shown under board menus.
 
 extern u8 omAllPauseF;
 extern char D_80102180_shared_board[];

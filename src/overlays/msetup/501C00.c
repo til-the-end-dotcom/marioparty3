@@ -90,7 +90,8 @@ void msetup_ExitWatch(omObjData *);
 void msetup_CameraProc(void);
 void msetup_SelInit(void);
 
-// Overlay entry point: set up the camera, lights and the camera process, then start the process for the setup type given by the overlay event.
+// Overlay entry point: set up the camera, lights and the camera process, then start the process for
+// the setup type given by the overlay event.
 void msetup_OvlEntry(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
@@ -183,7 +184,8 @@ extern u8 msetup_RumbleTimer;
 extern u8 msetup_Pads[];
 void msetup_ExitUpdate(void);
 
-// Rumble the players' controllers while the lift is leaving. When the exit timer runs out (or, at 0, when omSysExitReq is set), start the wipe out.
+// Rumble the players' controllers while the lift is leaving. When the exit timer runs out (or, at
+// 0, when omSysExitReq is set), start the wipe out.
 void msetup_ExitWatch(omObjData *obj) {
     s32 i;
 
@@ -443,7 +445,8 @@ f32 HuCurveInterp(f32 *, f32 *, f32);
 extern Vec msetup_CameraRot;
 extern f32 msetup_CameraFov;
 
-// Move the camera along a spline through the key list, calling cb every frame. The list ends with a zoom of 0.
+// Move the camera along a spline through the key list, calling cb every frame. The list ends with a
+// zoom of 0.
 void msetup_CameraPathPlay(MsetupCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
     f32 out[10];
     f32 val[4];
@@ -1204,7 +1207,8 @@ s16 msetup_DuelCpuLevelStep(s16 sel) {
     return sel;
 }
 
-// Duel setup step: whether to use handicaps, then each player's starting level. Without handicaps both start at 5.
+// Duel setup step: whether to use handicaps, then each player's starting level. Without handicaps
+// both start at 5.
 s16 msetup_DuelHandicapStep(s16 sel) {
     s32 i;
 
@@ -2034,7 +2038,8 @@ extern s32 msetup_DuelRuleMesTbl[];
 s32 msetup_MesKeyGet(void);
 omObjData *msetup_SparkleCreate(void);
 
-// Introduce the party (mode 0) or duel (mode 1) rule explanation with fixed computer players, then start it.
+// Introduce the party (mode 0) or duel (mode 1) rule explanation with fixed computer players, then
+// start it.
 void msetup_RuleMapMain(s16 mode) {
     s16 state[2];
     Process *proc;

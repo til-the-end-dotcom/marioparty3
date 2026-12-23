@@ -1452,7 +1452,7 @@ extern s16 mariosPuzzleParty_BannerSpriteLo;
 extern s16 mariosPuzzleParty_ScoreDigitSpriteLo;
 extern s16 mariosPuzzleParty_ScoreLabelSpriteLo;
 
-// Fly the opening banner towards the screen.
+// Fly the opening banner toward the screen.
 void mariosPuzzleParty_BannerFly(void) {
     f32 xs[5] = { -95.0f, -30.0f, 30.0f, 95.0f, 0.0f };
     s32 player = (s32)HuPrcCurrentGet()->user_data;

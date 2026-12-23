@@ -964,7 +964,8 @@ void allFiredUp_PlayerUpdate(omObjData *obj) {
                                 }
                             }
                             if (i == 3) {
-                                // all lasted the same time: nobody wins, so everyone gets last place
+                                // all lasted the same time: nobody wins, so everyone gets last
+                                // place
                                 for (i = 0; i < 4; i++) {
                                     GwPlayer[i].bonusCoin = 3;
                                 }

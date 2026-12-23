@@ -926,7 +926,8 @@ void iceRinkRisk_ShellCollide(omObjData *obj, f32 x, f32 y, f32 z) {
             dz = target->trans.z - (z + MgPushZ);
             dist = HuSqrtf(dx * dx + dy * dy + dz * dz) - 2.0f * work->radius;
             if (dist < 0.0f) {
-                still = work->velY == 0.0f; // unused, but gcc only hoists the 0.0f above out of the loop with it
+                // unused, but gcc only hoists the 0.0f above out of the loop with it
+                still = work->velY == 0.0f;
                 if (work->velY == 1000.0f) {
                     MgPlayerPushAdd(dx, dz, dist);
                 }

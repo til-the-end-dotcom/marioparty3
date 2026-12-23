@@ -164,7 +164,6 @@ extern s16 D_800B24F4_main;
 
 // Empties the second buffer and stamps the frame time.
 void HuProfIntReset(void) {
-    // HuProfIntSampleBuf.sampleCount = 0;
     D_800B24F4_main = 0;
     HuProfIntSampleBuf.unk0 = HuProfRspTime;
 }

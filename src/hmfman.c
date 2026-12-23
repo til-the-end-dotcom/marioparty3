@@ -1,3 +1,18 @@
+// Hmf model manager: the 3D models that boards and minigames place in the world.
+// A slot in HmfModelData (HmfModel) holds transform and motion state. Its hmf field points to
+// the loaded geometry (HmfData), which several slots can share.
+//
+// HmfModel fields used here:
+//   layer      bit 0: drawn by a hook or display list. Bits 1-2: draw layer. For each camera, layer
+//              0 is drawn before the models, 2 along with them and 1 after them. Layer 3 is drawn
+//              once, last.
+//   attr       4 hidden, 0x8000 animates while paused, 0x4000 hooked to another model's object,
+//              0x40000 ignores the camera view.
+//   motion...  the motion being played: number, attributes, time, speed and start.
+//   next...    the motion being blended to. blendLength and blendTime are the length and timer.
+//   layerMotion...  a second motion played on top of the first.
+//   lodModelNo      the other slot of a level-of-detail pair, used from lodDistance on.
+
 #include "common.h"
 #include "game/hmfman.h"
 #include "game/camera.h"
@@ -5,21 +20,6 @@
 #include "macros.h"
 #include "mallocblock.h"
 #include "include_asm.h"
-
-// Hmf model manager: the 3D models that boards and minigames place in the world.
-// A slot in HmfModelData (HmfModel) holds transform and motion state. Its hmf field points to
-// the loaded geometry (HmfData), which several slots can share.
-//
-// HmfModel fields used here:
-//   layer      bit 0: drawn by a hook or display list. Bits 1-2: draw layer. For each camera, layer 0
-//              is drawn before the models, 2 along with them and 1 after them. Layer 3 is drawn once,
-//              last.
-//   attr       4 hidden, 0x8000 animates while paused, 0x4000 hooked to another model's object,
-//              0x40000 ignores the camera view.
-//   motion...  the motion being played: number, attributes, time, speed and start.
-//   next...    the motion being blended to. blendLength and blendTime are the length and timer.
-//   layerMotion...  a second motion played on top of the first.
-//   lodModelNo      the other slot of a level-of-detail pair, used from lodDistance on.
 
 s32 Hu3DModelRebuild(HmfData *);
 extern s32 D_800A0530_main;
@@ -926,7 +926,8 @@ void Hu3DModelRemakeStatic(s16 modelId) {
     }
 }
 
-// Free the loaded coordinates and face lists, which only a rebuild needs, and mark it (attribute 0x10).
+// Free the loaded coordinates and face lists, which only a rebuild needs, and mark it (attribute
+// 0x10).
 // Probably the "DynamicFree" of the error message in Hu3DModelRemakeStatic.
 s32 Hu3DModelDynamicFree(s16 modelId) {
     if (HmfModelData[modelId].hmf->unk0A != 0) {
@@ -1709,7 +1710,7 @@ void Hu3DModelTexAnimSync(HmfModel *model) {
 }
 
 // Load motion data, from a motion file or from inside a model file.
-// Returns the motion id. Flag 8 frees the data afterwards.
+// Returns the motion id. Flag 8 frees the data afterward.
 s32 Hu3DMotionCreate(void *data, s32 flags) {
     s16 motion;
 

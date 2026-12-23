@@ -1,8 +1,8 @@
+// The audio library's effects unit (reverb and delay lines).
+
 #include "common.h"
 #include "PR/sndp.h"
 #include "PR/synthInternals.h"
-
-// The audio library's effects unit (reverb and delay lines).
 
 Acmd *n_alEnvmixerPull(ALFilter *source, s32 sampleOffset, Acmd *ptr);
 

@@ -1,13 +1,16 @@
+// Loader for Hudson model files ("HMF"). After a short header starting "FO" comes a list of tagged
+// chunks:
+// VTX1 vertices, FAC1 faces, OBJ1 object records, MAT1 materials, COL1 colors, ATR1 texture
+// attributes, BMP1/PAL1 images, MTN1 motions, SKL1 skeletons, DISP shape targets, STRG names, MAP1
+// grid map, MODE settings. HmfModeData to HmfStrgData point at these chunks while a file is
+// loading.
+// OBJ1 record types: 0x3A object (mesh), 0x10 skeleton, 0x3D motion, 0x61 point, 0x5D camera, 0x3B
+// light.
+
 #include "common.h"
 #include "math.h"
 #include "mallocblock.h"
 #include "gcc/string.h"
-
-// Loader for Hudson model files ("HMF"). After a short header starting "FO" comes a list of tagged chunks:
-// VTX1 vertices, FAC1 faces, OBJ1 object records, MAT1 materials, COL1 colors, ATR1 texture attributes,
-// BMP1/PAL1 images, MTN1 motions, SKL1 skeletons, DISP shape targets, STRG names, MAP1 grid map,
-// MODE settings. HmfModeData to HmfStrgData point at these chunks while a file is loading.
-// OBJ1 record types: 0x3A object (mesh), 0x10 skeleton, 0x3D motion, 0x61 point, 0x5D camera, 0x3B light.
 
 typedef struct {
     u8 unk00;
@@ -1086,7 +1089,8 @@ void HmfFaceListLoad(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 faceC
     bounds[2] = maxZ;
 }
 
-// Unpack one face record (line, triangle or quad): vertex numbers, texture coordinates and material.
+// Unpack one face record (line, triangle or quad): vertex numbers, texture coordinates and
+// material.
 void HmfFaceLoad(HmfFaceData *face, u8 *record, HmfLoadData *hmf, u16 *flags) {
     s32 *values1;
     s32 *values2;
@@ -1204,8 +1208,8 @@ void HmfFaceNormalMake(s8 *normal, u16 *v0, u16 *v1, u16 *v2) {
     normal[2] = (crossZ != 0.0f) ? (crossZ * scale) : 0.0f;
 }
 
-// Copy the name with this index from STRG into out, keeping only the part after the last '/' and at most
-// 27 characters. Returns the name's hash.
+// Copy the name with this index from STRG into out, keeping only the part after the last '/' and at
+// most 27 characters. Returns the name's hash.
 s16 HmfStringGet(HmfLoadData *hmf, void *out, s16 index) {
     u8 *data;
     u8 *src;
@@ -1460,7 +1464,8 @@ void HmfPointLoad(HmfLoadData *hmf, void *record, s16 index) {
     entry->unk28 = value + data[11];
 }
 
-// Read the model's camera: the named points used for its position, target and up vector, and one more value.
+// Read the model's camera: the named points used for its position, target and up vector, and one
+// more value.
 s32 HmfCameraLoad(HmfLoadData *hmf, void *camData) {
     char buf[0x20];
     u8 *data;

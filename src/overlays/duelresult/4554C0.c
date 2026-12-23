@@ -694,7 +694,8 @@ void duelResult_PlayResults(void) {
         motB = duelResult_WinMotionFiles;
         {
             duelResult_PlayerMotions[i].standMotion = HuCharTexAnimLoad(duelResult_Players[i]->player_obj->omObj1->model[0], 2, GwPlayer[i].chr, motA.file[GwPlayer[i].chr]);
-            // functions.us.h declares this as returning u8; here the result is used unmasked, as in vine_with_me
+            // functions.us.h declares this as returning u8; here the result is used unmasked, as in
+            // vine_with_me
             duelResult_PlayerMotions[i].winMotion = ((s16(*)(s32))HuSprAnimDataLoad)(motB.file[GwPlayer[i].chr]);
             HuCharTexAnimStart(duelResult_Players[i]->player_obj->omObj1->model[0], 2, GwPlayer[i].chr, duelResult_PlayerMotions[i].standMotion);
             MBDModelTempAllocFree(duelResult_Players[i]->player_obj);

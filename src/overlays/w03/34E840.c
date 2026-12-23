@@ -1110,7 +1110,8 @@ void MB3_ShopMapIconCreate(void) {
     }
 }
 
-// Walks a list of star places and returns 1 if the decoy comes before any place that still has a star.
+// Walks a list of star places and returns 1 if the decoy comes before any place that still has a
+// star.
 s32 MB3_StarAheadCheck(s16 *list) {
     s32 i = 0;
     s32 found = 0;
@@ -2795,7 +2796,8 @@ void MB3Ev_MesWinCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
-// The coin tug of war: the victim taps A to save coins. Returns the coins lost, -1 for all, or -2 if blocked.
+// The coin tug of war: the victim taps A to save coins. Returns the coins lost, -1 for all, or -2
+// if blocked.
 s32 MB3Ev_TeresaSteal(s32 playerIndex) {
     s32 blockedF;
     s16 grp;
@@ -6477,7 +6479,7 @@ void MB3Ev_ItemKoopaRKinoko(void) {
     }
 }
 
-// Reverse Mushroom: makes a chosen player walk backwards.
+// Reverse Mushroom: makes a chosen player walk backward.
 void MB3Ev_ItemRKinoko(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player;
@@ -7467,7 +7469,8 @@ void MB3Ev_SandWarpOut(void) {
     omDelPrcObj(NULL);
 }
 
-// Process that pushes a player toward the sand hole. Add 4 to the player number for the second hole.
+// Process that pushes a player toward the sand hole. Add 4 to the player number for the second
+// hole.
 void MB3Ev_SandPull(void) {
     s32 secondHole = 0;
     s32 playerNo = (s32)HuPrcCurrentGet()->user_data;

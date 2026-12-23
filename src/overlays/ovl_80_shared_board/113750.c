@@ -1,3 +1,5 @@
+// Scrolling around the board with the camera ("view map").
+
 #include "common.h"
 #include "FA250.h"
 #include "106A50.h"
@@ -7,8 +9,6 @@
 #include "105D50.h"
 #include "ECA50.h"
 #include "EE660.h"
-
-// Scrolling around the board with the camera ("view map").
 
 extern omObjData* mbMapArrowObj;
 extern UnkBoard8* mbMapArrowWork;

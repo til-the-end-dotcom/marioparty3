@@ -53,8 +53,8 @@ SpriteData *m257_sprites BSS;
 AnimModelData *m257_animModels BSS;
 QuadCollider *m257_colliders BSS;
 
-// TODO: the following arrays work but trigger multiple warnings: "missing braces around initializer"
-// Ideally we should use these and remove the u32 arrays below.
+// TODO: the following arrays work but trigger multiple warnings: "missing braces around
+// initializer" Ideally we should use these and remove the u32 arrays below.
 /*
 Gfx m257_billModeDL[] = {
     gsSPSegment(0x00, 0x00000000),

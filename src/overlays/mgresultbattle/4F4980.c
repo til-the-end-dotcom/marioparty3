@@ -183,7 +183,8 @@ void mgResultBattle_StartCarrier(void) {
 
 extern s32 mgResultBattle_LeftoverWeight[];
 
-// Flies across dropping each share (at most 10 coin models each), then flies back with the leftover.
+// Flies across dropping each share (at most 10 coin models each), then flies back with the
+// leftover.
 void mgResultBattle_UpdateCarrierDrop(void) {
     s32 weight[4];
     Vec2f pos;

@@ -110,15 +110,6 @@ enum {
 };
 
 
-// typedef struct SomeStruct2 {
-//     /* 0x00 */ char pad0[2];
-//     /* 0x02 */ s16 unk_02;
-//     /* 0x04 */ UnkBoard2** unk_04;
-//     /* 0x08 */ Process* proc;
-//     /* 0x0C */ s16 unk_0C;
-//     /* 0x0E */ char padE[2];
-// } SomeStruct2; //sizeof 0x10
-
 typedef struct BoardStatus {
     /* 0x00 */ s8 uiUpdatePaused;
     /* 0x01 */ s8 rankOverride;

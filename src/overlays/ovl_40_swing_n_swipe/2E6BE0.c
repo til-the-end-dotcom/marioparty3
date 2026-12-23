@@ -1619,7 +1619,8 @@ s16 swingNSwipe_RunnerInFrontCheck(void) {
         runnerZ = HmfModelData[swingNSwipe_Runner[i].model].pos.z;
         dx = x - runnerX;
         dz = z - runnerZ;
-        // Both arms are the same: the target loads an unused 3 before the loop, left over from a test like this one.
+        // Both arms are the same: the target loads an unused 3 before the loop, left over from a
+        // test like this one.
         if (swingNSwipe_Runner[i].model == 3) {
             if (HuSqrtf(dx * dx + dz * dz) < 100.0f) {
                 return 1;

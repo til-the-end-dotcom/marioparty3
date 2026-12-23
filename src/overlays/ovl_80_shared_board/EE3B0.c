@@ -1,7 +1,7 @@
+// Debug helpers: a button-combination watcher and a readout of the hidden block spaces.
+
 #include "common.h"
 #include "ovl_80.h"
-
-// Debug helpers: a button-combination watcher and a readout of the hidden block spaces.
 
 extern s32 fontcolor;
 

@@ -1,3 +1,7 @@
+// The board's pre-rendered background (HVQ-compressed tiles decoded on their own threads),
+// the board camera, sprites placed at board positions, and the board spaces themselves.
+// Spaces are grouped into chains ("links"); a position is a chain number and an index in it.
+
 #include "common.h"
 #include "mallocblock.h"
 #include "1006F0.h"
@@ -6,10 +10,6 @@
 #include "FA250.h"
 #include "EC3B0.h"
 #include "101840.h"
-
-// The board's pre-rendered background (HVQ-compressed tiles decoded on their own threads),
-// the board camera, sprites placed at board positions, and the board spaces themselves.
-// Spaces are grouped into chains ("links"); a position is a chain number and an index in it.
 
 #define BG_TEXEL(entry, off) (*(u16 *)((u8 *)(entry)->pixels + (off)))
 #define BG_TEX_SIZE (64 * 48 * 2)
@@ -942,7 +942,7 @@ void MBCameraNearFarSet(f32 nearZ, f32 farZ) {
     mbCameraFarZ = farZ;
 }
 
-// Every frame: set up the camera and scroll the view towards its target.
+// Every frame: set up the camera and scroll the view toward its target.
 static void sMBCameraProc(void) {
     Vec viewPos;
     s16 ofs[2];

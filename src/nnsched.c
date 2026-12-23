@@ -1,7 +1,7 @@
-#include "common.h"
+// The thread scheduler: one thread handles the video, SP and DP interrupts, one runs audio tasks
+// and one graphics tasks. Clients get a message on each retrace.
 
-// The thread scheduler: one thread handles the video, SP and DP interrupts, one runs audio tasks and one
-// graphics tasks. Clients get a message on each retrace.
+#include "common.h"
 
 extern OSMesgQueue nnResetMesgQ;
 extern OSMesg D_800BBAE0_main[];

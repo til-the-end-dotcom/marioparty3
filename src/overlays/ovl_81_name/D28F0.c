@@ -246,8 +246,8 @@ void MBDDlgWinInsertCreateSpeaker(s16 portrait, s32 mesNo, u32 str0, u32 str1, u
     if (str4 != 0) {
         HuWinInsertMesSet(winId, str4, 4);
     }
-    if (mbdDlgWinSpeakerVoice != 0) {
-        HuWinTabSet(winId, mbdDlgWinSpeakerVoice);
+    if (mbdDlgWinTabSize != 0) {
+        HuWinTabSet(winId, mbdDlgWinTabSize);
     }
     HuWinMesSet(winId, mesNo, -1, -1);
     if (portrait == -1) {
@@ -294,13 +294,13 @@ void MBDDlgWinPromptWaitAny(void) {
     mbdWinAnyPlayerF = 0;
 }
 
-// Set the voice of the speaker for later windows.
-void MBDDlgWinSpeakerSet(s16 voice) {
-    mbdDlgWinSpeakerVoice = voice;
+// Set the tab width given to later windows.
+void MBDDlgWinTabWidthSet(s16 width) {
+    mbdDlgWinTabSize = width;
 }
 
-// Clear the speaker voice and the any-player flag.
+// Clear the tab width and the any-player flag.
 void MBDDlgWinFlagInit(void) {
-    mbdDlgWinSpeakerVoice = 0;
+    mbdDlgWinTabSize = 0;
     mbdWinAnyPlayerF = 0;
 }

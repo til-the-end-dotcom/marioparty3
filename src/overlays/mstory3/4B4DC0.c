@@ -444,7 +444,8 @@ void mstory3_SceneMario(void) {
 void mstory3_IdleStepMario(void) {
 }
 
-// While a character has motion sound on, play its sound each time its motion restarts (player and rival).
+// While a character has motion sound on, play its sound each time its motion restarts (player and
+// rival).
 void mstory3_VoiceProcMario(void) {
     s16 se;
     f32 z;

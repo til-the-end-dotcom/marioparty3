@@ -5,9 +5,9 @@
 //
 // Opening: the Millennium Star gathers the four players and brings them above the clouds,
 // where the guide hosts. Each player's stars and then coins are shown. If board flag 0xF
-// is set (the bonus setting, which also places the hidden blocks), three bonus stars are given: Minigame, Coin and
-// Happening. A bonus star goes to everyone tied for the most, and to nobody if all four
-// tie. Places are by stars, then coins; players still tied roll dice. The places are then
+// is set (the bonus setting, which also places the hidden blocks), three bonus stars are given:
+// Minigame, Coin and Happening. A bonus star goes to everyone tied for the most, and to nobody if
+// all four tie. Places are by stars, then coins; players still tied roll dice. The places are then
 // revealed from last to second, and the winner rises with fireworks.
 //
 // kakusiMasuItemHis (a main segment array) holds the final order here: index is the place,

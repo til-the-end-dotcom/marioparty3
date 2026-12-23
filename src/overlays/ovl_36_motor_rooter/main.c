@@ -1169,7 +1169,8 @@ void m254_AnimateWalls(MotorWallAnimContext *ctx) {
 void m254_SetWallGaps(PlayerView *view, s16 col);
 void m254_PlaceWall(FuncContext *ctx);
 
-// Show nearby walls, take boost from a player who hits one, recycle passed walls and set the wall sound.
+// Show nearby walls, take boost from a player who hits one, recycle passed walls and set the wall
+// sound.
 void m254_UpdateWallHits(FuncContext *ctx) {
     m254_Player *player = &m254_players[ctx->tag];
     PlayerView *view = ctx->data;

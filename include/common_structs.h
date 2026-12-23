@@ -38,7 +38,8 @@ typedef struct DiceInstance {
 
 typedef struct UnkDiceRelated {
     /* 0x00 */ s16        unk_00;
-    /* 0x02 */ s8         predecidedRollValue[DICE_TOTAL];   // forced roll values, indexed by rollValueIdx
+    // forced roll values, indexed by rollValueIdx
+    /* 0x02 */ s8         predecidedRollValue[DICE_TOTAL];
     /* 0x05 */ s8         rollValue[DICE_TOTAL];   // rolled values, indexed by rollValueIdx
     /* 0x08 */ s8         rollValueIdx;      // current roll index (0-2)
     /* 0x09 */ s8         nextType;

@@ -1,3 +1,6 @@
+// Using items on the board, the turn and minigame banners ("telop"), and the guide
+// character shown in the corner during messages.
+
 #include "common.h"
 #include "F2910.h"
 #include "ECA50.h"
@@ -18,9 +21,6 @@
 #include "F5070.h"
 #include "mallocblock.h"
 #include "malloc.h"
-
-// Using items on the board, the turn and minigame banners ("telop"), and the guide
-// character shown in the corner during messages.
 
 typedef struct TelopData {
     s32 state;
@@ -79,12 +79,6 @@ typedef struct TelopPlayerFiles {
 } TelopPlayerFiles;
 
 extern TelopPlayerFiles mbTelopPlayerFileTbl;
-
-// s32 mbItemSelNo = -1;
-// s8 mbShopItemPriceTbl[] = {5, 5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 15, 10, 10, 20, -1, -1, -1, -1, 30};
-// s32 mbComItemPriorityTbl[] = {3, 1, 2, 4, 3, 2, 4, 2, 3, 5, 5, 6, 3, 3, 7, 4, 6, 6, 6};
-// s32 D_80100FF4_shared_board[] = {3, 1, 2, 4, 3, 2, 4, 2, 3, 5, 5, 8, 1, 3, 10, 1, 7, 6, 9};
-// s32 D_80101040_shared_board[] = {0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x70, 0x71};
 
 // TODO: fix (u8*)text hack
 // Passes text to HuWinStrConvert with a value from a per-character table (purpose unknown).
@@ -536,7 +530,8 @@ void MBItemKoopaRKinokoExec(void) {
     MBItemSubFunctions[IFUNC_13]();
 }
 
-//file split starting here? functions kind of change the general idea of what they accomplish at this point
+// file split starting here? functions kind of change the general idea of what they accomplish at
+// this point
 extern Unk3* mbItemHelpWinUpper;
 extern Unk3* mbItemHelpWin;
 extern Unk3* mbItemHelpWinMid;
@@ -1604,5 +1599,4 @@ void MBGuidePosSet(UnkMBGuideData* guide, s16 x, s16 ofsY) {
     }
 }
 
-//this should not be alone; probably belongs with strings like D_801021F0_shared_board " 1 VS 1 GAME";
 const char D_801021EC_shared_board[] = "";

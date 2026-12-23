@@ -1,10 +1,10 @@
-#include "common.h"
-#include "game/board.h"
-#include "101840.h"
-
 // Board message windows: opening them, waiting for input and closing them.
 // The versions that set the "any player" flag first let any human player
 // advance the message instead of only the current one.
+
+#include "common.h"
+#include "game/board.h"
+#include "101840.h"
 
 extern s16 mbDlgWinTabSize;
 extern s16 mbWinAnyPlayerF;
@@ -35,8 +35,8 @@ void MBWinPlayerWait(s16 winId, s32 playerNo) {
     MBWinInputWait(winId, playerNo);
 }
 
-// Make a window of the given size, centred from left to right at height y;
-// with y -1 it is centred on the screen.
+// Make a window of the given size, centered from left to right at height y;
+// with y -1 it is centered on the screen.
 s16 MBWinCreate(s16 portrait, s16 *size, s16 y) {
     s32 winId;
 

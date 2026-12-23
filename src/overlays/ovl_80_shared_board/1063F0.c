@@ -1,6 +1,6 @@
-#include "common.h"
-
 // Board screen wipes, done by moving the edges of camera 0's scissor rectangle.
+
+#include "common.h"
 
 RectF mbScissorRect = {
     16.0f, 12.0f, 304.0f, 228.0f

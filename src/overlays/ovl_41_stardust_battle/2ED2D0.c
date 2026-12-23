@@ -1190,7 +1190,7 @@ void stardustBattle_PlayerCreate(omObjData *obj) {
     omSetStatBit(obj, 0xA0);
 }
 
-// Run the player: controls, stage behaviour, stars and being hit.
+// Run the player: controls, stage behavior, stars and being hit.
 void stardustBattle_PlayerUpdate(omObjData *obj) {
     s16 busy = 0;
     StardustPlayerWork *work = (StardustPlayerWork *)stardustBattle_ObjGetData(obj);
@@ -1378,7 +1378,7 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
     }
 }
 
-// Switch the player's behaviour to a stage's.
+// Switch the player's behavior to a stage's.
 void stardustBattle_PlayerStageSet(omObjData *obj, s16 stage) {
     StardustPlayerView *work;
 

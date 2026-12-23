@@ -1,7 +1,7 @@
+// The floating "+3" / "-3" coin change display above a player or status box.
+
 #include "common.h"
 #include "FA250.h"
-
-// The floating "+3" / "-3" coin change display above a player or status box.
 
 #define UNK_SIZE 4
 #define UNK_SIZE2 2

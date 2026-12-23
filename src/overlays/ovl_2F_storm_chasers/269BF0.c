@@ -867,7 +867,7 @@ void stormChasers_MoleAct(omObjData *obj) {
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
-// Run a Monty Mole while the game is on and hide it afterwards.
+// Run a Monty Mole while the game is on and hide it afterward.
 void stormChasers_MoleUpdate(omObjData *obj) {
     StormChasersMole *mole = &stormChasers_Moles[obj->work[0]];
 

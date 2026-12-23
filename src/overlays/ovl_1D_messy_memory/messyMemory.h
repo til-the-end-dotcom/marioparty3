@@ -7,7 +7,8 @@
 // has the same ten toys in a jumble and puts them back where they were: the Control Stick moves
 // the hand, A picks a toy up and puts it down, and Z draws or opens a curtain that hides your own
 // board. After 30 seconds the toys are checked one at a time. Whoever has the most in the right
-// spot wins, ties included; if nobody has at least four right, there is no winner. Each winner gets 10 coins.
+// spot wins, ties included; if nobody has at least four right, there is no winner. Each winner gets
+// 10 coins.
 //
 // Names and comments come from reading the code. The original names are not known.
 

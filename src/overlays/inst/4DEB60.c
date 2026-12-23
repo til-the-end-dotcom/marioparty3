@@ -65,7 +65,8 @@ void inst_ToadDelay(omObjData *);
 s8 inst_TurnStartCheck(void);
 void inst_SceneStartTurn(omObjData *);
 
-// Entry point of the minigame explanation screen: order the players, then either start the game at once or build the screen.
+// Entry point of the minigame explanation screen: order the players, then either start the game at
+// once or build the screen.
 void inst_Main(void) {
     void (*procFunc)(void) = NULL;
     s16 count = 0;

@@ -1,5 +1,5 @@
-// Sprite system. Sprites live in numbered groups; a loaded resource (images, palette, animations) is
-// given to a group member to show it. Lower priority values are drawn on top.
+// Sprite system. Sprites live in numbered groups; a loaded resource (images, palette, animations)
+// is given to a group member to show it. Lower priority values are drawn on top.
 // Start with HuSprGrpCreate, then HuSprResRead (load) and HuSprResSet (attach).
 // HuSprDraw draws all sprites each frame; HuSprUpdateAll updates them.
 
@@ -89,7 +89,8 @@ extern s16 Hu3DCamBufNo;
 f32 HuSprPos3DSet(s16, s16, s16, f32, f32, f32);
 f64 fmod(f64, f64);
 
-// Sets up the sprite system: clears all groups and resource tables, builds the 2D projection and registers the two draw callbacks.
+// Sets up the sprite system: clears all groups and resource tables, builds the 2D projection and
+// registers the two draw callbacks.
 void HuSprInit(void) {
     s16 i;
     void **p;
@@ -543,7 +544,8 @@ HuSprite *HuSprDrawListBuild(void) {
     return buckets[maxBucket].first;
 }
 
-// Turns each member's parent index into first-child and next-sibling links. Returns the index of the root.
+// Turns each member's parent index into first-child and next-sibling links. Returns the index of
+// the root.
 s16 HuSprGrpTreeBuild(HuSprGrp *group) {
     HuSprite *sprite;
     s16 root = 0;
@@ -594,8 +596,10 @@ void HuSprMtxMul(f32 a[][2], f32 b[][2], f32 out[][2]) {
 
 #define SPRITE_STACK_MAX 256
 
-// Updates every sprite before drawing. A dirty group also recomputes screen positions according to its type:
-// 0 no parents, 1 rotation follows the parent, 2 position follows the parent (scaled offset), 3 both,
+// Updates every sprite before drawing. A dirty group also recomputes screen positions according to
+// its type:
+// 0 no parents, 1 rotation follows the parent, 2 position follows the parent (scaled offset), 3
+//   both,
 // 4 full 2D matrix (parent rotation moves the child), 5 same as 4 and rotation is added too.
 void HuSprUpdateAll(void) {
     f32 mtx[SPRITE_STACK_MAX][3][2];
@@ -841,7 +845,8 @@ void HuSprUpdateAll(void) {
     }
 }
 
-// Replaces this frame buffer's sprite work memory with a block of the size counted during the update.
+// Replaces this frame buffer's sprite work memory with a block of the size counted during the
+// update.
 void HuSprWorkAlloc(void) {
     if (HuSprWorkBuf[Hu3DBufNo] != NULL) {
         HuMemFree(HuSprWorkBuf[Hu3DBufNo]);
@@ -863,8 +868,8 @@ void HuMemFree(void *);
 s16 HuProfGfxSampleStart(u8, u8, u8);
 void HuProfGfxSampleEnd(s16 sampleIdx);
 
-// Draw callback for all sprites. Sprites without attribute 0x4000 are also chained into a display list
-// that HuSprDrawReplay draws again in a later pass.
+// Draw callback for all sprites. Sprites without attribute 0x4000 are also chained into a display
+// list that HuSprDrawReplay draws again in a later pass.
 void HuSprDraw(Gfx **gfx, s32 mtx, s32 cam) {
     HuSprite *sprite;
     s8 inList;
@@ -1594,7 +1599,8 @@ void HuSprPaletteSet(s16 resNo, void *pal) {
     HuSprResTbl[resNo]->palette = pal;
 }
 
-// Fills in the image and offsets for the current frame without advancing time. Returns -1 if there is no resource.
+// Fills in the image and offsets for the current frame without advancing time. Returns -1 if there
+// is no resource.
 s16 HuSprAnmRefresh(HuSprAnm *anm) {
     HuSprite_Unk84_Struct *desc = anm->res;
 
@@ -2030,7 +2036,8 @@ typedef struct SprPalWork {
     /* 0x70 */ u16 *buf[3];
 } SprPalWork;
 
-// Steps each palette color track. If any changed, builds a new palette in the next of three buffers.
+// Steps each palette color track. If any changed, builds a new palette in the next of three
+// buffers.
 void HuSprPalAnmUpdate(HuSprAnmDesc **anmPtr) {
     SprPalWork *work = (SprPalWork *)anmPtr;
     SprPalDesc *desc;

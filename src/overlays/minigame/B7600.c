@@ -1,10 +1,10 @@
+// Shared minigame code: player motion table, motion playback and squash/stretch.
+
 #include "common.h"
 #include "overlays/minigame.h"
 #include "game/data.h"
 #include "game/hmfman.h"
 #include "include_asm.h"
-
-// Shared minigame code: player motion table, motion playback and squash/stretch.
 
 typedef struct MinigameMotionChange {
     /* 0x00 */ s16 attr;

@@ -218,7 +218,7 @@ s32 MBDArrowSelStart(UnkEA790Struct *work, s16 playerNo, s32 flags) {
     return -1;
 }
 
-// Wait until the choice is made and return the arrow's index (-1 if cancelled).
+// Wait until the choice is made and return the arrow's index (-1 if canceled).
 s32 MBDArrowSelWait(UnkEA790Struct *work) {
     if (work->proc != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), work->proc);

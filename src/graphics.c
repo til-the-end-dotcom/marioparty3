@@ -1,9 +1,9 @@
-#include "common.h"
-#include "graphics.h"
-
 // The graphics thread. Game code queues display lists with HuGfxTaskQueue.
 // This thread sends them to the scheduler in order and swaps the frame buffer
 // after the list whose flags have bit 0 set (the last one of a frame).
+
+#include "common.h"
+#include "graphics.h"
 
 extern swapChainTaskQueue swapChainTask;
 extern OSThread swapChainThread;
@@ -158,8 +158,10 @@ void HuGfxThreadProc(void *unused) {
                     pTask->t.output_buff = gThreadOutStack;
                     pTask->t.output_buff_size = gThreadOutStackSize;
                     pTask->t.yield_data_ptr = gThreadYieldStack;
-                    pTask->t.ucode = (u64 *)*((recvdMesg->unk04 * 2) + gUCodeAddresses);            // offset     (data pairs?)
-                    pTask->t.ucode_data = (u64 *)*(((recvdMesg->unk04 * 2) | 1) + gUCodeAddresses); // offset + 1
+                    // offset (data pairs?)
+                    pTask->t.ucode = (u64 *)*((recvdMesg->unk04 * 2) + gUCodeAddresses);
+                    // offset + 1
+                    pTask->t.ucode_data = (u64 *)*(((recvdMesg->unk04 * 2) | 1) + gUCodeAddresses);
 
                     osSendMesg(&HuSchedTaskMesgQ, (OSMesg)pSwapChain, 1);
                     osRecvMesg(&gMesgQueue, NULL, 1);

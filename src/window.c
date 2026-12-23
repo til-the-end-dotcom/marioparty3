@@ -1,9 +1,3 @@
-#include "game/window.h"
-#include "game/sprite.h"
-#include "common.h"
-#include "malloc.h"
-#include "stdarg.h"
-
 // Text windows (message boxes).
 // HuWinData holds 16 TextWindow slots. Slots 0 and 1 are the head and tail of a linked
 // list (prev, next), so callers get ids 2 to 15. listPri == -1 means free.
@@ -15,9 +9,10 @@
 // Text control codes read by HuWinMesProc:
 //   0 end, 1-8 color, 10 new line, 11 new page, 12/13 start and end of a choice, 14 tab,
 //   15/0x16 outline on and off, 0x10/0x1A/0x20 spaces, 0x11-0x15 insert string 0 to 4,
-//   0x17 short line, 0x18 skip the next byte, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a button.
+//   0x17 short line, 0x18 skip the next byte, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a
+//        button.
 //
-// Flag bits (attr): 1 choice cannot be cancelled, 2 input comes from the scripted queue,
+// Flag bits (attr): 1 choice cannot be canceled, 2 input comes from the scripted queue,
 // 4 a new page is printed over the old text instead of clearing it, 8 hidden, 0x10 ignore the
 // button while in state 2 (not when the page is full), 0x20 quiet, 0x40 keep updating while paused,
 // 0x80 bold, 0x100 text buffer already flipped this frame, 0x200 a button was accepted,
@@ -27,6 +22,12 @@
 // Sprite group members (sprSlots): 0 background, 1 text, 2 choice cursor, 3 "next" arrow,
 // 4-11 added images, 12-21 icons in the text. Entries 22 to 27 of the array are cursor
 // animation state, not sprites.
+
+#include "game/window.h"
+#include "game/sprite.h"
+#include "common.h"
+#include "malloc.h"
+#include "stdarg.h"
 
 extern TextWindow *HuWinData;
 extern u8 HuWinInitF;
@@ -1311,8 +1312,8 @@ void HuWinTabSet(s16 winId, s16 width) {
     HuWinData[winId].tabWidth = width;
 }
 
-// Let the player pick a choice and wait. Returns its number, -1 if cancelled or if
-// there are none. noCancel stops B from cancelling.
+// Let the player pick a choice and wait. Returns its number, -1 if canceled or if
+// there are none. noCancel stops B from canceling.
 s32 HuWinChoiceWait(s16 winId, s16 initial, s32 noCancel) {
     TextWindow *window = &HuWinData[winId];
     void *data;

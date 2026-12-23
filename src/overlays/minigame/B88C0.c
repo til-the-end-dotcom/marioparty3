@@ -1,6 +1,6 @@
-#include "common.h"
-
 // Shared minigame code: a small random number generator with its own seed.
+
+#include "common.h"
 
 extern s32 MgRandSeed;
 

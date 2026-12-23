@@ -1029,7 +1029,8 @@ static inline void opDemoSprInit(void) {
 
 // The opening demo, scene by scene. For the Story Mode intro (interactive) it plays every sound
 // and waits for the player at the messages. After the boot logos the messages stay up for a fixed
-// time, most sound effects are left out and it stops before the last scene. Model slots 0 to 5 are Mario, Luigi, Peach, Yoshi, Wario and DK.
+// time, most sound effects are left out and it stops before the last scene. Model slots 0 to 5 are
+// Mario, Luigi, Peach, Yoshi, Wario and DK.
 void opDemoEvent(void) {
     s32 interactive;
     s32 i;

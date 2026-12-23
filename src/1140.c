@@ -170,7 +170,8 @@ typedef struct {
 s32 HuSndSePlayEx(s32, SfxPlayArgs *);
 void HuSndSeChanSetup(s32 soundNo, s32 channel, u8 priority, SfxPlayArgs *params);
 
-// Takes settings from a sound bank header, except those the game has already set itself (flag bits).
+// Takes settings from a sound bank header, except those the game has already set itself (flag
+// bits).
 void HuSndHeaderConfigApply(AudioConfigView *cfg, s32 base) {
     str800D5298 *p = &SndConfig;
 

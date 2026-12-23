@@ -1,7 +1,7 @@
+// The audio library's envelope mixer: volume, pan and effect send of one voice.
+
 #include "common.h"
 #include "PR/synthInternals.h"
-
-// The audio library's envelope mixer: volume, pan and effect send of one voice.
 
 typedef struct UnkEnvMixer {
     /* 0x00 */ ALFilter filter;

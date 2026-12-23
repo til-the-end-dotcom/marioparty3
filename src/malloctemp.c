@@ -1,5 +1,5 @@
-// The temporary heap, which is reset from time to time during play: the functions of malloc.c applied
-// to one heap.
+// The temporary heap, which is reset from time to time during play: the functions of malloc.c
+// applied to one heap.
 
 #include "common.h"
 #include "malloc.h"

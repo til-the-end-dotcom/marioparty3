@@ -1,3 +1,6 @@
+// The main board loop: turn order, movement, what each space does, duels, battle games,
+// and leaving the board for another overlay (minigames, events) and coming back.
+
 #include "common.h"
 #include "game/object.h"
 #include "game/board.h"
@@ -23,9 +26,6 @@
 #include "F5B90.h"
 #include "10AD50.h"
 #include "EDDB0.h"
-
-// The main board loop: turn order, movement, what each space does, duels, battle games,
-// and leaving the board for another overlay (minigames, events) and coming back.
 
 enum DIFFICULTIES {
     EASY = 0,
@@ -312,9 +312,9 @@ u8 mbTurnTierTbl[9][3] = {
 };
 
 // outcomes for how many coins are wagered for battle minigames
-// If it's early game, a 30% chance is rolled. If successful, the battle minigame will be for 0 coins. Otherwise, run the table below
-// each row is a running total of the chances of: 0, 10, 20, 30 and 50 coins
-// richest player has under 20 coins
+// If it's early game, a 30% chance is rolled. If successful, the battle minigame will be for 0
+// coins. Otherwise, run the table below each row is a running total of the chances of: 0, 10, 20,
+// 30 and 50 coins richest player has under 20 coins
 u8 D_80101E04_shared_board[3][5] = {
     { 10, 95, 100, 0, 0 }, // early game
     { 10, 85, 100, 0, 0 }, // mid game
@@ -687,7 +687,8 @@ static void MBSaveInit(void) {
         system->current_player_index = 0;
         system->minigame_index = 0;
 
-        for (i = 0; i < ARRAY_COUNT(GwPlayer); i++) { // clear all 5 "players" (bowser bomb remnants)
+        // clear all 5 "players" (bowser bomb remnants)
+        for (i = 0; i < ARRAY_COUNT(GwPlayer); i++) {
             player = MBPlayerGet(i);
             player->coin = 0;
             player->gamePrize = 0;
@@ -2987,7 +2988,8 @@ static void MBMain(void) {
                             goto spaceDone;
                         }
                         GwSystem.unk_58 = rivalMask;
-                        GwSystem.playerIndexVisitingBowser = (1 << MBPlayerGet(CUR_PLAYER)->turn); //?
+                        // ?
+                        GwSystem.playerIndexVisitingBowser = (1 << MBPlayerGet(CUR_PLAYER)->turn);
                         MBPlayerVibrate(MBPlayerGet(CUR_PLAYER)->turn, 3);
 
                         duelResult = MBKettouExec(player, 1);

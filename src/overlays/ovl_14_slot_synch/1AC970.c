@@ -297,7 +297,8 @@ void slotSynch_ExitOverlay(void);
 void slotSynch_CheckExitRequest(omObjData *);
 void slotSynch_KillPrizes(void);
 
-// The game's sequence: start message, 30 second game, waiting for the last prizes, result and fade out.
+// The game's sequence: start message, 30 second game, waiting for the last prizes, result and fade
+// out.
 void slotSynch_MainUpdate(omObjData *obj) {
     SlotSynchTeam *team1 = &slotSynch_Teams[0];
     SlotSynchTeam *team2 = &slotSynch_Teams[1];
@@ -454,7 +455,8 @@ void slotSynch_CreateScore(s16 id, s16 chrA, s16 chrB, s16 score);
 void slotSynch_PtrSet(omObjData *obj, u32 value);
 void MgPhysicsInit(void);
 
-// Split the players into two pairs (at random if the groups are not two and two), and create their objects and score displays.
+// Split the players into two pairs (at random if the groups are not two and two), and create their
+// objects and score displays.
 void slotSynch_CreateTeams(void) {
     s32 order[2][2];
     SlotSynchTeam *team;
@@ -1025,8 +1027,8 @@ void slotSynch_PanelsInit(omObjData *obj) {
 void slotSynch_PanelsUpdate(void) {
 }
 
-// Allocate the icon list. The icons are small symbols on the panels, three rows of four in mixed order
-// for each team. They bounce when the team matches that symbol.
+// Allocate the icon list. The icons are small symbols on the panels, three rows of four in mixed
+// order for each team. They bounce when the team matches that symbol.
 void slotSynch_InitIcons(void) {
     memset(&slotSynch_Icons, 0, sizeof(SlotSynchBuffer));
     slotSynch_Icons.count = 0;

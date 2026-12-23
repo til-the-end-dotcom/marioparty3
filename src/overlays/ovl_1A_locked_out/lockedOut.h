@@ -7,10 +7,10 @@
 // key. Pick up a key of that color and carry it to a door to get out. Keys can be thrown, and
 // hitting a player makes them drop theirs.
 //
-// A round ends when only one player is still in the room, or after 10 seconds. Anyone still there is
-// then out of the game. The first round has three doors and the later ones two. When only one player
-// got out of a round, that player wins. If nobody got out, there is no winner: the players who were
-// left share first place, or all four share last place if it was the first round.
+// A round ends when only one player is still in the room, or after 10 seconds. Anyone still there
+// is then out of the game. The first round has three doors and the later ones two. When only one
+// player got out of a round, that player wins. If nobody got out, there is no winner: the players
+// who were left share first place, or all four share last place if it was the first round.
 //
 // bonusCoin holds the final place, 0 for first.
 //

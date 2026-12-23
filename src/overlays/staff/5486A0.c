@@ -441,7 +441,8 @@ void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *yoshi) {
     Hu3DModelRotSet(yoshi->model, yoshi->rot.x, *rotY - 8.0f, yoshi->rot.z);
 }
 
-// Move the three winged models: the first keeps pace with Yoshi, the other two circle, and all bob up and down.
+// Move the three winged models: the first keeps pace with Yoshi, the other two circle, and all bob
+// up and down.
 void staff_FlyerMove(StaffFlyer *flyer) {
     Vec pos[3];
     StaffFlyer *p;

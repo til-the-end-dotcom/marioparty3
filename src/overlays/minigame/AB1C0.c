@@ -1,7 +1,7 @@
-#include "common.h"
-
 // Shared minigame code: player physics. Floor and wall collision against level meshes, boxes and
 // cylinders, player-to-player collision, and the per-frame player update (MgPlayerMain).
+
+#include "common.h"
 typedef struct MinigamePhysDebugWork {
     /* 0x00 */ char pad00[0x23];
     /* 0x23 */ u8 splashSprite;

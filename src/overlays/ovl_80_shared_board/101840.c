@@ -1,3 +1,6 @@
+// Message window input, jumping and face animation for models, player ranking, and the
+// pause menu.
+
 #include "common.h"
 #include "F5E80.h"
 #include "105D50.h"
@@ -10,9 +13,6 @@
 #include "1006F0.h"
 #include "FA250.h"
 #include "10C230.h"
-
-// Message window input, jumping and face animation for models, player ranking, and the
-// pause menu.
 
 typedef struct UnkPauseMesWork {
     /* 0x00 */ s32 *mes;
@@ -559,7 +559,8 @@ s32 MBRand(f32 num) { // 800EFE20 in duel mode,
     return scaledRandom;
 }
 
-// is there some kind of macro at play here? the cast to u8 is weird because `work` used to be u8[] in mp1/mp2
+// is there some kind of macro at play here? the cast to u8 is weird because `work` used to be u8[]
+// in mp1/mp2
 void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum) {
     object->omObj1->work[0] = (u8)HuCharTexAnimLoad(object->omObj1->model[0], variant, chr, dataNum);
     object->omObj1->work[1] = (u8)variant;

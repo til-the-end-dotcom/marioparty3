@@ -1,10 +1,10 @@
-#include "common.h"
-#include "../ovl_80_shared_board/105D50.h"
-#include "../ovl_80_shared_board/FA250.h"
-
 // Woody Woods, the fourth board. Its forks have arrow signs that decide the way a player goes, and
 // events that switch them. The rest is the board code every board has: star and Boo, shops, bank,
 // item events, Game Guy, happening spaces and the computer player's decisions.
+
+#include "common.h"
+#include "../ovl_80_shared_board/105D50.h"
+#include "../ovl_80_shared_board/FA250.h"
 
 
 void MB4_HatenaEventA(void);
@@ -1146,7 +1146,8 @@ s32 MB4_BooChoiceExecB(s32 enabled) {
     return MB4_ComTeresaChoice(enabled, 1, 0);
 }
 
-// Entry 0: records that this is board 3 (Woody Woods, counted from 0) and moves on to another overlay.
+// Entry 0: records that this is board 3 (Woody Woods, counted from 0) and moves on to another
+// overlay.
 void MB4_GameStart(void) {
     GwSystem.current_board_index = 3;
     omInitObjMan(0xA, 0);

@@ -6,7 +6,8 @@
 // One player bets on one of six areas of the wheel, then Game Guy rolls the ball. Area k
 // (0 to 5) covers 6 - k of the 21 slots. A win puts gameGuysRoulette_Payouts[k] in bonusCoin
 // and a loss puts 0. The game ends after that one roll. Betting is timed: when the time runs
-// out, the area under the cursor is taken. gameCoin is only read for the coin counter and written back unchanged.
+// out, the area under the cursor is taken. gameCoin is only read for the coin counter and written
+// back unchanged.
 //
 // The winning slot is picked before the player bets. The ball's starting speed and slowing
 // are worked out so that it stops there.

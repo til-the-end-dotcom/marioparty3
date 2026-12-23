@@ -1,3 +1,6 @@
+// The item space: Toad or Baby Bowser comes down, the player answers a question and
+// is given up to three items.
+
 #include "common.h"
 #include "101840.h"
 #include "105D50.h"
@@ -7,9 +10,6 @@
 #include "FA250.h"
 #include "106640.h"
 #include "FFB10.h"
-
-// The item space: Toad or Baby Bowser comes down, the player answers a question and
-// is given up to three items.
 
 extern Object *mbItemMasuModel;
 extern Object *mbItemMasuObj;

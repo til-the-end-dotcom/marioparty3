@@ -1,11 +1,12 @@
+// The 3D cameras. There are 6 slots; each keeps a matrix set per frame buffer, a viewport and a
+// scissor box.
+// A camera can follow a camera that is animated inside a loaded model (modelNo is that model's id).
+
 #include "game/camera.h"
 #include "mallocblock.h"
 #include "include_asm.h"
 #include "macros.h"
 #include "types.h"
-
-// The 3D cameras. There are 6 slots; each keeps a matrix set per frame buffer, a viewport and a scissor box.
-// A camera can follow a camera that is animated inside a loaded model (modelNo is that model's id).
 
 typedef struct Vec2f {
     /* 0x00 */ f32 x;
@@ -270,8 +271,8 @@ typedef struct UnkCamObj {
     /* 0x20 */ Vec up;
 } UnkCamObj;
 
-// If the camera follows a model, take position and target from that model's camera data, work out the
-// up vector and rebuild the matrices.
+// If the camera follows a model, take position and target from that model's camera data, work out
+// the up vector and rebuild the matrices.
 void Hu3DCamMotionApply(s16 cam) {
     HuCamera *camera;
     HmfData *hmf;

@@ -1563,7 +1563,7 @@ void MB1Ev_Branch7(void) {
     MB1Ev_BranchMain(mb1ev_Branch7Masu, mb1ev_Branch7Link, mb1ev_Branch7Tree);
 }
 
-// Runs junction 7 for a player walking backwards with steps left.
+// Runs junction 7 for a player walking backward with steps left.
 void MB1Ev_Branch7Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch7();
@@ -1575,7 +1575,7 @@ void MB1Ev_Branch8(void) {
     MB1Ev_BranchMain(mb1ev_Branch8Masu, mb1ev_Branch8Link, mb1ev_Branch8Tree);
 }
 
-// Runs junction 8 for a player walking backwards with steps left.
+// Runs junction 8 for a player walking backward with steps left.
 void MB1Ev_Branch8Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch8();
@@ -1587,7 +1587,7 @@ void MB1Ev_Branch9(void) {
     MB1Ev_BranchMain(mb1ev_Branch9Masu, mb1ev_Branch9Link, mb1ev_Branch9Tree);
 }
 
-// Runs junction 9 for a player walking backwards with steps left.
+// Runs junction 9 for a player walking backward with steps left.
 void MB1Ev_Branch9Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch9();
@@ -1599,7 +1599,7 @@ void MB1Ev_Branch10(void) {
     MB1Ev_BranchMain(mb1ev_Branch10Masu, mb1ev_Branch10Link, mb1ev_Branch10Tree);
 }
 
-// Runs junction 10 for a player walking backwards with steps left.
+// Runs junction 10 for a player walking backward with steps left.
 void MB1Ev_Branch10Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch10();
@@ -1611,7 +1611,7 @@ void MB1Ev_Branch11(void) {
     MB1Ev_BranchMain(mb1ev_Branch11Masu, mb1ev_Branch11Link, mb1ev_Branch11Tree);
 }
 
-// Runs junction 11 for a player walking backwards with steps left.
+// Runs junction 11 for a player walking backward with steps left.
 void MB1Ev_Branch11Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch11();
@@ -1623,7 +1623,7 @@ void MB1Ev_Branch12(void) {
     MB1Ev_BranchMain(mb1ev_Branch12Masu, mb1ev_Branch12Link, mb1ev_Branch12Tree);
 }
 
-// Runs junction 12 for a player walking backwards with steps left.
+// Runs junction 12 for a player walking backward with steps left.
 void MB1Ev_Branch12Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch12();
@@ -1881,7 +1881,7 @@ void MB1Ev_Branch13(void) {
     MB1Ev_BranchMain(mb1ev_Branch13Masu, mb1ev_Branch13Link, mb1ev_Branch13Tree);
 }
 
-// Runs junction 13 for a player walking backwards with steps left.
+// Runs junction 13 for a player walking backward with steps left.
 void MB1Ev_Branch13Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch13();
@@ -1926,7 +1926,7 @@ void MB1Ev_Branch14(void) {
     MB1Ev_BranchMain(mb1ev_Branch14Masu, mb1ev_Branch14Link, mb1ev_Branch14Tree);
 }
 
-// On space 0x92: the junction when walking backwards, otherwise a redirect.
+// On space 0x92: the junction when walking backward, otherwise a redirect.
 void MB1Ev_Branch14At92(void) {
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
 
@@ -3838,7 +3838,6 @@ void MB1Ev_ItemMajinLamp(void) {
     HuAudFXPlay(0x128);
     omAllResume();
     while (1) {
-        // for (; angle != 0x500; i++, HuPrcVSleep(), angle += 0x14) {
         Vec particleDir2[8] = {
             {
                 1.0f,

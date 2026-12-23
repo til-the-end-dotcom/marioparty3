@@ -725,8 +725,8 @@ void boulderBall_GetSoloComInput(omObjData *obj) {
             case 0:
             case 1:
             case 2:
-                // Turn toward the highest runner now, not the one stored in the plan. Throw once past it,
-                // or past 30 degrees.
+                // Turn toward the highest runner now, not the one stored in the plan. Throw once
+                // past it, or past 30 degrees.
                 angle = atan2df(x, z - obj->trans.z);
                 if (angle > 0.0f) {
                     boulderBall_inputStickX = steer[level] * 60.0f;
@@ -885,7 +885,7 @@ void boulderBall_UpdateSoloResult(omObjData *obj) {
     boulderBall_soloResultFrame++;
 }
 
-// Creates one boulder and plugs its behaviour into the shared object code.
+// Creates one boulder and plugs its behavior into the shared object code.
 void boulderBall_InitBoulder(omObjData *obj) {
     BoulderWork *work;
     s32 i;
@@ -1083,7 +1083,8 @@ s32 boulderBall_UpdateBoulder(omObjData *obj) {
             }
             break;
         case BOULDER_GONE:
-            // The timer has been counting since the throw, so this is already true on the first frame.
+            // The timer has been counting since the throw, so this is already true on the first
+            // frame.
             if (++work->timer > 10) {
                 boulderBall_boulderStates[slot] = BOULDER_WAITING;
                 work->timer = 0;

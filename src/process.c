@@ -1,8 +1,3 @@
-#include "common.h"
-
-#include "process.h"
-#include "malloc.h"
-
 // Cooperative processes. Each has its own stack and heap, and runs until it
 // sleeps or exits. HuPrcCall runs them all once a frame, highest priority first.
 //
@@ -10,6 +5,11 @@
 //   youngest_child      previous process in the run list
 //   parent_oldest_child next sibling
 //   new_process         previous sibling
+
+#include "common.h"
+
+#include "process.h"
+#include "malloc.h"
 
 extern jmp_buf process_jmp_buf;
 extern Process *top_process;

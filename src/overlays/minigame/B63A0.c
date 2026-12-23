@@ -1,7 +1,7 @@
-#include "common.h"
+// Shared minigame code: player actions (jump, attack, land, get hit). Each one first calls an
+// optional per-minigame callback; a callback that returns 1 replaces the default behavior.
 
-// Shared minigame code: player actions (jump, attack, land, get hit). Each one first calls an optional
-// per-minigame callback; a callback that returns 1 replaces the default behaviour.
+#include "common.h"
 
 typedef struct MinigameE4510Work {
     /* 0x000 */ char unk000[0x144];
@@ -219,7 +219,8 @@ void MgPlayerPunch(omObjData *obj, MinigameActionWork *work) {
     }
 }
 
-// During the throwing motion (flags 0x80) lets go of what is held, during the punch checks for hits.
+// During the throwing motion (flags 0x80) lets go of what is held, during the punch checks for
+// hits.
 void MgPlayerActionUpdateCall(omObjData *obj, s32 flags, f32 x, f32 y, f32 z) {
     MinigameCb128Work *work = obj->data;
 

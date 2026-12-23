@@ -2541,7 +2541,8 @@ void mstory5_StarStepMario6(omObjData *arg0) {
     mstory5_StarStepFuncMario = mstory5_IdleStepMario;
 }
 
-// The player's character, Tumble and the Millennium Star move aside together by different distances.
+// The player's character, Tumble and the Millennium Star move aside together by different
+// distances.
 void mstory5_StarStepMario7(void) {
     omObjData *objs[4];
     f32 dist[3];

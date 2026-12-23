@@ -1,5 +1,5 @@
-// Keeps a list of the blocks it hands out, so they can be freed all at once, by tag, or a few frames
-// later. The memory comes from the two functions given to HuMemInit.
+// Keeps a list of the blocks it hands out, so they can be freed all at once, by tag, or a few
+// frames later. The memory comes from the two functions given to HuMemInit.
 
 #include "common.h"
 #include "mallocblock.h"

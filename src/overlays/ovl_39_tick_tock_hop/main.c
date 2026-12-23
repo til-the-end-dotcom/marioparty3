@@ -592,7 +592,8 @@ void m257_ExecClockIntro(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
-// Count the hand passing player 0 and, every few passes, change the speed or direction of the hands.
+// Count the hand passing player 0 and, every few passes, change the speed or direction of the
+// hands.
 // The next speeds wait in work.f32[0] (sweeping hand) and [1] (standing hand) until the hands are
 // more than work.f32[3] degrees apart.
 void m257_UpdateClockSpeed(FuncGroupContext *groupCtx, FuncContext *ctx) {

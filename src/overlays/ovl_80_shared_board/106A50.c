@@ -1,11 +1,11 @@
+// The four player status boxes: character, coins, stars, rank, items and panel color,
+// plus the VS screen and the coin counter that runs coins up and down.
+
 #include "common.h"
 #include "game/board.h"
 #include "101840.h"
 #include "106A50.h"
 #include "105D50.h"
-
-// The four player status boxes: character, coins, stars, rank, items and panel color,
-// plus the VS screen and the coin counter that runs coins up and down.
 
 #define HUNDREDS 0
 #define TENS 1
@@ -1664,5 +1664,6 @@ void MBStatusVsPlayerSet(s32 playerNo1, s32 playerNo2) {
     mbStatusVsPlayerNo2 = playerNo2;
 }
 
-//TODO: subsegment align issues. So many things point to rodata aligned to 16, but then certain places have issues at 8...confusing
+// TODO: subsegment align issues. So many things point to rodata aligned to 16, but then certain
+// places have issues at 8...confusing
 const u8 padRodata[] = "\0\0\0\0\0\0\0";

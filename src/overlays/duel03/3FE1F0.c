@@ -4510,7 +4510,8 @@ s32 duel03_CpuPipe27P2Check(void) {
         }
         return 1;
     }
-    // Both outcomes are 1 in the original too: this check only shows in the size of the stack frame.
+    // Both outcomes are 1 in the original too: this check only shows in the size of the stack
+    // frame.
     if (opponent->stats.partners.frontPower == 0 && walk == 1) {
         return 1;
     }
@@ -4996,7 +4997,8 @@ s32 duel03_CpuPipe33P1Check(void) {
         }
         return 1;
     }
-    // Both outcomes are 1 in the original too: this check only shows in the size of the stack frame.
+    // Both outcomes are 1 in the original too: this check only shows in the size of the stack
+    // frame.
     if (opponent->stats.partners.frontPower == 0 && walk == 1) {
         return 1;
     }

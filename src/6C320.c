@@ -1,6 +1,6 @@
-#include "common.h"
-
 // Audio library start-up and shut-down (the N_AUDIO driver).
+
+#include "common.h"
 
 extern s32 n_alGlobals;
 extern void *n_syn;

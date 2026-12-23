@@ -998,7 +998,8 @@ void fridgedBridges_PieceShrink(omObjData *obj) {
     }
 }
 
-// Make a new piece appear at the start for any player who has none waiting and has taken fewer than three.
+// Make a new piece appear at the start for any player who has none waiting and has taken fewer than
+// three.
 void fridgedBridges_PieceSpawn(omObjData *obj) {
     FridgedPlayerData *data;
     omObjData *child;

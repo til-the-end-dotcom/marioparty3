@@ -24,7 +24,8 @@ void MBKettouResultExec(void);
 void MBKettouComResultSet(void);
 s32 MBKettouPlayerBitGet(s32 vibrateF);
 s32 MBPlayerJumpCheck(s32 playerNo);
-// Parameters unspecified to preserve F5E80.c's original one-argument call to this two-argument function.
+// Parameters unspecified to preserve F5E80.c's original one-argument call to this two-argument
+// function.
 s32 MBKettouExec();
 s32 BoardGetTurnTier(s32 turn);
 void MBHelpBoardCreate(void);

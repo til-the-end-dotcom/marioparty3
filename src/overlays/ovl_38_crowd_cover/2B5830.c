@@ -48,7 +48,8 @@ typedef struct CrowdCoverPerson {
     /* 0x28 */ f32 velX;
     /* 0x2C */ f32 velY;
     /* 0x30 */ f32 velZ;
-    /* 0x34 */ f32 wobble; // variant 1: the model of the puff it leaves in; variant 2: bobbing angle
+    // variant 1: the model of the puff it leaves in; variant 2: bobbing angle
+    /* 0x34 */ f32 wobble;
     /* 0x38 */ f32 leaveAngle;
     /* 0x3C */ f32 turnFrame;
     /* 0x40 */ f32 unused40;
@@ -775,7 +776,8 @@ void crowdCover_PlayerMain(omObjData *obj) {
             if (info->isCom != 0) {
                 info->comWait = comWaits.v[info->level] + (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * comWaits.v[info->level]);
                 if ((s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 100.0) < (info->level + 1) * 20) {
-                    // meant to be right, but A is the right-hand answer, so this is wrong for the left and right ones
+                    // meant to be right, but A is the right-hand answer, so this is wrong for the
+                    // left and right ones
                     info->comButton = comButtons.v[crowdCover_Answer];
                 } else {
                     info->comButton = comButtons.v[(s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0)];

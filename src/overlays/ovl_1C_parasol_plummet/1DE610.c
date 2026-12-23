@@ -232,9 +232,11 @@ void parasolPlummet_Exit(void) {
     }
 }
 
-const ParasolIntTbl8 parasolPlummet_CharUnusedFile = { { 162, 162, 162, 162, 162, 162, 162, 3 } }; // not used
+// not used
+const ParasolIntTbl8 parasolPlummet_CharUnusedFile = { { 162, 162, 162, 162, 162, 162, 162, 3 } };
 
-const ParasolIntTbl8 parasolPlummet_CharModelFile = { { 161, 161, 161, 161, 161, 161, 161, 1 } }; // model file number of each character
+// model file number of each character
+const ParasolIntTbl8 parasolPlummet_CharModelFile = { { 161, 161, 161, 161, 161, 161, 161, 1 } };
 
 typedef struct ParasolAnimTbl {
     s32 v[8][7];
@@ -374,7 +376,8 @@ void parasolPlummet_BlinkUpdate(omObjData *);
 void parasolPlummet_StunStart(omObjData *);
 void parasolPlummet_StunUpdate(omObjData *);
 
-// Per-frame player update: position, rising or falling, screen limits, then the other player updates.
+// Per-frame player update: position, rising or falling, screen limits, then the other player
+// updates.
 void parasolPlummet_PlayerUpdate(omObjData *obj) {
     Vec2f screen;
     Vec world;

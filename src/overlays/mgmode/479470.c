@@ -296,8 +296,8 @@ void mgmode_SeriesSetup(void) {
     }
 }
 
-// The models of Game Guy's room, counted from Game Guy (entry 0). The same list seen from the player
-// is mgmode_PlayerModel.
+// The models of Game Guy's room, counted from Game Guy (entry 0). The same list seen from the
+// player is mgmode_PlayerModel.
 extern s16 mgmode_GameGuyModel[];
 #define ROOM_MODEL_PLAYER 4
 #define ROOM_MODEL_PLAYER_SHADOW 13

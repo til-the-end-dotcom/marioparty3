@@ -1,9 +1,9 @@
+// The Koopa suit (KSuit) model worn over a player, and the extra fifth "player" slot.
+
 #include "common.h"
 #include "105D50.h"
 #include "ECA50.h"
 #include "FA250.h"
-
-// The Koopa suit (KSuit) model worn over a player, and the extra fifth "player" slot.
 
 // TODO: properly split data/rodata in F5E80.c and F9DE0.c
 
@@ -14,12 +14,6 @@ extern u32 D_801011E0_shared_board;
 extern omObjData *D_80101200_shared_board;
 extern s16 mbKSuitMasuNo;
 extern Object *D_80105710_shared_board;
-
-// void MBKSuitKill(void);
-// void Hu3DModelObjReplace(s16, s32, s16, const char*);
-// void MBMasuLinkFind(s16 arg0, s8 *chainOut, s8 *linkOut);
-// void MBMotionKill(s16 arg0);
-// s16 MBMotionFileCreate(s32);
 
 const char D_801021F0_shared_board[] = " 1 VS 1 GAME";
 const char D_80102200_shared_board[] = " BATTLE GAME";
@@ -37,16 +31,6 @@ const char D_80102290_shared_board[] = "c003_000-head_1";
 const char D_801022A0_shared_board[] = "C002_000b-bmerge10_1";
 const char D_801022B8_shared_board[] = "c001_000-atama_2";
 const char D_801022CC_shared_board[] = "atama_2";
-
-// char const D_8010226C_shared_board[] = "c005_000-bmerge1";
-// char const D_80102280_shared_board[] = "Luigi1-atama_1";
-// char const D_80102290_shared_board[] = "c003_000-head_1";
-// char const D_801022A0_shared_board[] = "C002_000b-bmerge10_1";
-// char const D_801022B8_shared_board[] = "c001_000-atama_2";
-// char const D_801022CC_shared_board[] = "atama_3";
-
-
-// const char D_801022CC_shared_board[] = "atama_3";
 
 extern const char D_801022CC_shared_board[];
 

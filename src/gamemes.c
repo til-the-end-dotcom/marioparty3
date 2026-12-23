@@ -1,3 +1,10 @@
+// Game messages: the large animated words on screen (START, FINISH, WINNER, DRAW, the timer and so
+// on). There are 8 message slots (gMesData). GMesCreate fills a slot, GMesExec runs one handler per
+// frame for each, chosen by mesNo (GMES_MES_* in game/gamemes.h). A handler returns 0 when its
+// message is over. In a handler, frame counts frames, step is usually its current step, duration is
+// how long it stays and x/y are its position. stat 4 or gMesCloseF makes it finish at once. Letters
+// are sprites loaded once and reused.
+
 #include "game/gamemes.h"
 #include "game/audio.h"
 #include "game/gamework_data.h"
@@ -6,13 +13,6 @@
 #include "gcc/string.h"
 #include "stdarg.h"
 #include "include_asm.h"
-
-// Game messages: the large animated words on screen (START, FINISH, WINNER, DRAW, the timer and so
-// on). There are 8 message slots (gMesData). GMesCreate fills a slot, GMesExec runs one handler per
-// frame for each, chosen by mesNo (GMES_MES_* in game/gamemes.h). A handler returns 0 when its
-// message is over. In a handler, frame counts frames, step is usually its current step, duration is how
-// long it stays and x/y are its position. stat 4 or gMesCloseF makes it finish at once. Letters are
-// sprites loaded once and reused.
 
 f32 sindf(f32);
 void *HuMemMemoryAllocPerm(u32 size);
@@ -285,7 +285,8 @@ void GMesExec(Gfx **gfx) {
     }
 }
 
-// Start a message of type mesNo; the extra arguments depend on the type. Returns the slot, or GMES_ID_NONE.
+// Start a message of type mesNo; the extra arguments depend on the type. Returns the slot, or
+// GMES_ID_NONE.
 s16 GMesCreate(s16 mesNo, ...) {
     GAMEMES *gMes;
     va_list args;
@@ -443,8 +444,8 @@ void GMesClose(void) {
     gMesSprKeepF = 0;
 }
 
-// Returns 1 while the game should still wait: it is paused, practice mode is being quit, a message is
-// running, or the short delay after it has not passed.
+// Returns 1 while the game should still wait: it is paused, practice mode is being quit, a message
+// is running, or the short delay after it has not passed.
 s32 GMesBusyCheck(void) {
     s32 stat;
 
@@ -792,8 +793,8 @@ s32 GMesStartCExec(GAMEMES *gMes, Gfx **gfx) {
 extern const char GMesStartStr[];
 void GMesStartHook(s32 unused);
 
-// Shared part of the START types 3 to 10: build the word, reset the per-letter effect data, play the sound
-// and clean up at the end.
+// Shared part of the START types 3 to 10: build the word, reset the per-letter effect data, play
+// the sound and clean up at the end.
 s32 GMesStartCommon(GAMEMES *gMes) {
     UnkGMesFx *fx;
     s32 i;
@@ -1509,7 +1510,8 @@ s16 GMesStrCreate(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
 u32 GMesCharSprGet(u8 *, u8);
 s16 HuWinStrLen(u8 *str);
 
-// Add a string as a sprite group, one sprite per letter, spaced by letter kind. Returns the string's number.
+// Add a string as a sprite group, one sprite per letter, spaced by letter kind. Returns the
+// string's number.
 // Flag 1 selects the large font.
 s16 GMesStrCreateScale(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y, f32 sx, f32 sy) {
     s16 group;
@@ -1674,7 +1676,8 @@ u32 GMesCharSprGet(u8 *str, u8 flags) {
 extern u8 D_800A136C_main[];
 extern u8 D_800A1334_main[];
 
-// Classify a character (capital, small, digit, symbol, hiragana, katakana) and give its index in that kind.
+// Classify a character (capital, small, digit, symbol, hiragana, katakana) and give its index in
+// that kind.
 s32 GMesCharKindGet(u8 *str, s32 flag, s32 *out) {
     u16 c;
     u8 next;
@@ -2829,7 +2832,8 @@ s32 GMesFinish21Exec(GAMEMES *gMes, Gfx **gfx) {
     return GMesFinish20Exec(gMes, gfx);
 }
 
-// Make a sprite group from two pictures (dataNum and the one after it), the second drawn as a shine.
+// Make a sprite group from two pictures (dataNum and the one after it), the second drawn as a
+// shine.
 void GMesPictureCreate(GAMEMES *gMes, s32 dataNum) {
     void *data;
     s16 spr0;

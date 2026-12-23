@@ -1,9 +1,9 @@
-#include "common.h"
-#include "game/board.h"
-
 // w10: the rules tutorial board. A guide character walks the four players through dice,
 // spaces, items, hidden blocks and turn order with scripted demonstrations.
 // The script is w10_TutorialProc; most other functions are steps it uses.
+
+#include "common.h"
+#include "game/board.h"
 
 extern s16 w10_GuideMotionReq;
 extern s16 w10_ImageGrpId;

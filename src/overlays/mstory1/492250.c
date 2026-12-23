@@ -842,8 +842,8 @@ const Vec mstory1_RivalGoal1Yoshi = { 200.0f, 0.0f, 1200.0f };
 extern void (*mstory1_RivalStepFuncYoshi)(void);
 void mstory1_TumbleStep1Yoshi();
 
-// The rival makes a sound, lets Tumble start, then walks off and is hidden. Luigi's voice is used when
-// the player is this rival's character.
+// The rival makes a sound, lets Tumble start, then walks off and is hidden. Luigi's voice is used
+// when the player is this rival's character.
 void mstory1_RivalStep1Yoshi(omObjData *obj) {
     HuPrcSleep(10);
     if (mstory1_IsPlayerChr(3) == 0) {

@@ -1,11 +1,13 @@
-#include "common.h"
-
-// Grid maps: a large model cut into cells so that only the cells near the view are drawn and only the
-// faces near an object are tested. (The type is called Hu3DAnim, but what is read here is a grid.)
+// Grid maps: a large model cut into cells so that only the cells near the view are drawn and only
+// the faces near an object are tested. (The type is called Hu3DAnim, but what is read here is a
+// grid.)
 // Grid fields: unk14, unk18 and unk1C are three layers of part numbers per cell (-1 = none), and
 // cellFaces is the face list of each cell (offset, count).
-// A face entry is one u16, whose top two bits are the corner count minus 2, followed by vertex numbers.
+// A face entry is one u16, whose top two bits are the corner count minus 2, followed by vertex
+// numbers.
 // The grid is centered on the model origin in x and z.
+
+#include "common.h"
 
 extern s16 Hu3DAnimGridMax;
 extern s16 Hu3DGridNum;
@@ -155,7 +157,8 @@ typedef struct UnkVec3s_8002048C {
     /* 0x04 */ s16 z;
 } UnkVec3s_8002048C;
 
-// Which side of the edge a-b the point (x, z) is on, seen from above (sign of the 2D cross product).
+// Which side of the edge a-b the point (x, z) is on, seen from above (sign of the 2D cross
+// product).
 f32 HuTriSideXZ(f32 x, f32 z, UnkVec3s_8002048C *a, UnkVec3s_8002048C *b) {
     f32 dx1 = a->x - x;
     f32 dz1 = a->z - z;
@@ -165,7 +168,8 @@ f32 HuTriSideXZ(f32 x, f32 z, UnkVec3s_8002048C *a, UnkVec3s_8002048C *b) {
     return -(dz1 * dx2 - dx1 * dz2);
 }
 
-// Height of a face's plane at (x, z). y is only the starting value; the result does not depend on it.
+// Height of a face's plane at (x, z). y is only the starting value; the result does not depend on
+// it.
 f32 HuFaceHeightGet(f32 x, f32 y, f32 z, s16 verts[][3], s16 *face) {
     Vec n;
     Vec p;
@@ -274,7 +278,8 @@ typedef struct UnkCam20A20 {
 
 void HmfLightLocalExec(HmfModel *);
 
-// Draw the cells within range[0] columns and range[1] rows of a point offset from (x, z) by the angle.
+// Draw the cells within range[0] columns and range[1] rows of a point offset from (x, z) by the
+// angle.
 void Hu3DGridDrawRange(UnkCam20A20 *cam, HmfModel *model) {
     f32 mf[4][4];
     f32 ident[4][4];
@@ -360,8 +365,8 @@ s32 HuPointInTriXZ(f32 x, f32 z, UnkVec3s_8002048C *tri);
         dst = _v;                     \
     }
 
-// Draw the cells that have a corner inside the triangle of the view: its tip is offset from (x, z) by
-// dist along angle rot, and it spreads fov degrees over length len.
+// Draw the cells that have a corner inside the triangle of the view: its tip is offset from (x, z)
+// by dist along angle rot, and it spreads fov degrees over length len.
 void Hu3DGridDrawView(UnkCone20A20 *view, HmfModel *model) {
     UnkVec3s_8002048C tri[3];
     f32 mf[4][4];

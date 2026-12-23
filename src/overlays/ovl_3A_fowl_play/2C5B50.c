@@ -2399,7 +2399,7 @@ void fowlPlay_BillboardSpeedSet(s16 id, f32 value) {
     }
 }
 
-// Set the centre point.
+// Set the center point.
 void fowlPlay_BillboardCenterSet(s16 id, f32 x, f32 y, f32 z) {
     FowlPlayBillboard *work;
 
@@ -2412,7 +2412,7 @@ void fowlPlay_BillboardCenterSet(s16 id, f32 x, f32 y, f32 z) {
     }
 }
 
-// Set the depth of the centre point.
+// Set the depth of the center point.
 void fowlPlay_BillboardCenterZSet(s16 id, f32 value) {
     FowlPlayBillboard *work;
 
@@ -2551,7 +2551,7 @@ s32 fowlPlay_BillboardSizeSet(s16 id, s16 w, s16 h) {
     return 1;
 }
 
-// Set the colour and transparency.
+// Set the color and transparency.
 void fowlPlay_BillboardColorSet(s16 id, s32 r, s32 g, s32 b, u16 a) {
     FowlPlayBillboard *work;
 

@@ -441,7 +441,8 @@ extern s32 duelResult2_StatsTop;
 extern s32 duelResult2_StatsCursor;
 s32 duelResult2_StatBestMaskGet(s32);
 
-// Draw the four statistics shown and the cursor. The higher value is drawn in the second digit sheet.
+// Draw the four statistics shown and the cursor. The higher value is drawn in the second digit
+// sheet.
 void duelResult2_StatsPageDraw(void) {
     u8 buf[8];
     s32 xOffsets[5] = { 0, -30, -25, -20, -15 };

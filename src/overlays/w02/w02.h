@@ -4,7 +4,8 @@
 // Deep Bloober Sea (board 1; board_index is set to 1 by MB2_BoardInit).
 //
 // Contents of 335610.c:
-// - the star: 8 possible places in a shuffled order, the Millennium Star at each, and the 20 coin purchase
+// - the star: 8 possible places in a shuffled order, the Millennium Star at each, and the 20 coin
+//   purchase
 // - Boo, the bank, the item shop and the skeleton key gates
 // - junctions, and spaces that redirect players coming from a given side
 // - every item's effect on this board
@@ -19,7 +20,7 @@
 // GwSystem.boardData.halfWordBytes[0] holds one bit for each crossing answer already used, and
 // halfWordBytes[1] holds the right answer (0 to 3).
 //
-// GW_PLAYER.rev bits used here: 1 walking a path backwards, 2 to 0x40 mushroom effects, 0x80 reverse
+// GW_PLAYER.rev bits used here: 1 walking a path backward, 2 to 0x40 mushroom effects, 0x80 reverse
 // mushroom.
 //
 // Shared functions used here that this board uses a lot:

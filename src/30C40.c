@@ -27,7 +27,8 @@ void HuVtxAnmInit(void) {
     }
 }
 
-// Registers vertex animation data: total frames, key count and frames per key. Returns its id, or -1.
+// Registers vertex animation data: total frames, key count and frames per key. Returns its id, or
+// -1.
 s32 HuVtxAnmCreate(void *file, u8 *data) {
     UnkStruct_800D59F8 *entry;
     s16 i;
@@ -262,7 +263,8 @@ void HuVtxAnmInterp(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     }
 }
 
-// Key frame deltas are packed as nibbles, bytes or shorts; nib is set while stream is halfway through a byte.
+// Key frame deltas are packed as nibbles, bytes or shorts; nib is set while stream is halfway
+// through a byte.
 #define READ_DELTA4(val)               \
     if (!nib) {                        \
         val = *stream >> 4;            \

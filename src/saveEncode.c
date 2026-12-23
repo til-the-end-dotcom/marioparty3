@@ -15,7 +15,6 @@ extern u8 SaveLayoutCommon[];
 extern u8 SaveLayoutStory[];
 void SaveFileDecode(u8 *, u8 *, u8 *);
 s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme);
-// extern char D_800A7B40_main[];
 
 extern u16 SaveSizeSystem2;
 extern u16 SaveSizeSystem;

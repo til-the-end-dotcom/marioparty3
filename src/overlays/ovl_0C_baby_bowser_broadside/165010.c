@@ -171,7 +171,8 @@ typedef struct BroadsideFuncState {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ s8 started;
     /* 0x05 */ char unk05[7];
-    /* 0x0C */ s8 unk0C; // winning team in m212_ExecWinner; which throwing motion is next in m212_UpdateCannonInput
+    // winning team in m212_ExecWinner; which throwing motion is next in m212_UpdateCannonInput
+    /* 0x0C */ s8 unk0C;
     /* 0x0D */ s8 loser;
     /* 0x0E */ char unk0E[2];
     /* 0x10 */ s8 unk10;  // cleared by m212_ExecTimer, never read

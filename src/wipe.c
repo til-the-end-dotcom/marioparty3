@@ -67,7 +67,8 @@ s32 WipeBlocksOut(s32 dl);
 s32 WipeShapeOut(s32 dl);
 s32 WipeBandsOut(Gfx **dl, s32 fileNo);
 
-// Draws the current transition each frame. State 1 is wiping in, 2 wiping out, 3 screen fully covered.
+// Draws the current transition each frame. State 1 is wiping in, 2 wiping out, 3 screen fully
+// covered.
 // Types: 0 and 3-10 bands (3-10 with a picture), 1 iris, 2 spreading blocks, 11 color fade,
 // 12 shape that grows in and shrinks out while fading, 0xFE frozen picture of the screen.
 void WipeExecAlways(Gfx **dl) {
@@ -475,7 +476,8 @@ void *WipeMaskRead(s32 fileNo) {
     return data;
 }
 
-// Draws the mask centered at the size given by progress (1.0 = 320 wide) and fills the area outside it.
+// Draws the mask centered at the size given by progress (1.0 = 320 wide) and fills the area outside
+// it.
 void WipeMaskDraw(s32 dlPtr, f32 progress, f32 alpha) {
     Gfx **dl = (Gfx **)dlPtr;
     s16 x0;
@@ -657,7 +659,8 @@ s32 WipeBandsIn(Gfx **dl) {
         wipeCmd->words.w1 = (u32)(cmd1); \
     } while (0)
 
-// Draws ten horizontal bands that thicken with progress, with the loaded picture showing inside them.
+// Draws ten horizontal bands that thicken with progress, with the loaded picture showing inside
+// them.
 void WipeBandsDraw(Gfx **dl, f32 progress) {
     s16 i;
     s32 center;
@@ -922,7 +925,8 @@ s32 WipeBandsOut(Gfx **dl, s32 fileNo) {
     return 1;
 }
 
-// Uncovers the screen: grows a mask shape to twice the screen size and fades it out over the second half.
+// Uncovers the screen: grows a mask shape to twice the screen size and fades it out over the second
+// half.
 s32 WipeShapeIn(s32 dl) {
     f32 half;
     f32 scale;
@@ -948,7 +952,8 @@ s32 WipeShapeIn(s32 dl) {
     return 1;
 }
 
-// Covers the screen: shrinks a mask shape from twice the screen size, fading it in over the first half.
+// Covers the screen: shrinks a mask shape from twice the screen size, fading it in over the first
+// half.
 s32 WipeShapeOut(s32 dl) {
     f32 half;
     f32 scale;

@@ -1,14 +1,16 @@
-#include "common.h"
-#include "game/hmfman.h"
-
-// Small particle effects drawn with a model whose quads are the particles (set up by HuParticleSetup).
+// Small particle effects drawn with a model whose quads are the particles (set up by
+// HuParticleSetup).
 // Two kinds are built here:
 // - an emitter, which drops flickering particles from a square area until it is told to stop,
 // - a pool of up to 8 sets of one-shot bursts, where each burst is a ring that flies outwards.
 // Per particle (0x30 bytes): 0x04 life, 0x08 size, 0x0C position, 0x18 velocity.
 // Effect settings: 0x02 frame counter, 0x04 flags (1 = emitting, 2 = update function not
 // called, 4 = finishing/idle), 0x08 start size,
-// 0x0C lifetime in frames, 0x10 width of the emit area, 0x14 emit timer (negative = no limit), 0x1C emitter position.
+// 0x0C lifetime in frames, 0x10 width of the emit area, 0x14 emit timer (negative = no limit), 0x1C
+//      emitter position.
+
+#include "common.h"
+#include "game/hmfman.h"
 
 extern void HuParticleEmitterUpdate(omObjData *);
 
@@ -58,8 +60,9 @@ s16 HuParticleModelCreate(s32 dataId, s32 attr) {
     return modelId;
 }
 
-// Load a model to be used for particles: put it at the origin, set object flag 0x20000, rebuild it with
-// that flag, give it its own vertex buffers to animate, then free the data a rebuild would need.
+// Load a model to be used for particles: put it at the origin, set object flag 0x20000, rebuild it
+// with that flag, give it its own vertex buffers to animate, then free the data a rebuild would
+// need.
 s16 HuParticleModelLoad(s32 dataId, s32 attr) {
     s16 modelId;
 
@@ -73,7 +76,8 @@ s16 HuParticleModelLoad(s32 dataId, s32 attr) {
     return modelId;
 }
 
-// Change the particle start size, lifetime in frames and fall speed. Fall speed applies to all particles.
+// Change the particle start size, lifetime in frames and fall speed. Fall speed applies to all
+// particles.
 void HuParticleEmitterParamSet(s16 modelId, f32 size, f32 frames, f32 fallSpeed) {
     s16 i;
     u8 *hmf;
@@ -197,7 +201,8 @@ void HuParticleEmitterWidthSet(s16 modelId, f32 width) {
 
 extern void HuParticleFlagSet(s16 model, s32 clearBits, s32 setBits);
 
-// End the emitter: no new particles, and the model and object are removed once the last one is gone.
+// End the emitter: no new particles, and the model and object are removed once the last one is
+// gone.
 void HuParticleEmitterKill(s16 modelId) {
     HuParticleFlagSet(modelId, 5, 4);
 }
@@ -325,8 +330,8 @@ void HuParticleBurstInit(void) {
 
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
-// Create a pool of count burst models with the given update function. Returns the pool slot, or -1 if all
-// 8 are taken. Each pool entry is 0x10 bytes with the model id at 0x02.
+// Create a pool of count burst models with the given update function. Returns the pool slot, or -1
+// if all 8 are taken. Each pool entry is 0x10 bytes with the model id at 0x02.
 s16 HuParticleBurstPoolCreate(
     s32 dataNum,
     s32 modelAttr,
@@ -392,7 +397,8 @@ s16 HuParticleBurstPoolCreate(
 extern s32 HuParticleFlagGet(s16 modelId);
 extern void HuParticleCountSet(s16 modelId, s32 value);
 
-// Fire one burst at (x, y, z) using an idle model of the pool. Returns its model id, or -1 if all are busy.
+// Fire one burst at (x, y, z) using an idle model of the pool. Returns its model id, or -1 if all
+// are busy.
 s16 HuParticleBurstStart(s16 poolIndex, f32 x, f32 y, f32 z) {
     u8 *pool;
     u8 *entry;
@@ -440,8 +446,9 @@ s16 HuParticleBurstCreate(s32 modelAttr, s16 count) {
         0x85, modelAttr, count, HuParticleBurstUpdate);
 }
 
-// Ring burst: on frame 0 the particles start at the centre, spread evenly around a circle. They then fly
-// out while slowing and dropping, shrink, and after 8 frames the model is marked idle and hidden.
+// Ring burst: on frame 0 the particles start at the center, spread evenly around a circle. They
+// then fly out while slowing and dropping, shrink, and after 8 frames the model is marked idle and
+// hidden.
 void HuParticleBurstUpdate(s16 modelId) {
     u8 *hmf;
     u8 *fx;

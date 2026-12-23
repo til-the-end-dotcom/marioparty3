@@ -1,9 +1,9 @@
-#include "common.h"
-#include "overlays/minigame.h"
-
 // Ridiculous Relay: a 1 vs 3 relay race on a split screen (one camera and half screen per side).
 // RelayTeamEntry holds each runner's player, controller, character and computer level,
 // indexed by the player's group number; ridiculousRelay_Main runs the race state by state.
+
+#include "common.h"
+#include "overlays/minigame.h"
 
 void ridiculousRelay_BackDraw(void);
 
@@ -1514,8 +1514,8 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                                                                                                                          : ridiculousRelay_Distance[1] / 626.5625f;
     ridiculousRelay_Progress[1] = (ridiculousRelay_Progress[1] >= 1.0f) ? 1.0f : ridiculousRelay_Progress[1];
 
-    // The team's second leg: A with the stick up, A with it down, B with it up, B with it down. Each
-    // full set of four pushes the runner forward.
+    // The team's second leg: A with the stick up, A with it down, B with it up, B with it down.
+    // Each full set of four pushes the runner forward.
     o = ridiculousRelay_RunnerObj[2];
     runner = ridiculousRelay_Runner[2];
     if (ridiculousRelay_Leg == 1 || (ridiculousRelay_Leg == 0 && ridiculousRelay_Distance[1] > 375.0) || (ridiculousRelay_Leg == 2 && ridiculousRelay_Distance[3] < 1500.0)) {

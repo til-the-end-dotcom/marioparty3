@@ -11,7 +11,7 @@
 // jump into them from below to smash them. Two blocks hold a Super Mushroom. When one of those is
 // hit, the other blocks vanish, and the mushroom moves over the floor and bounces off its edges.
 // The first player to touch it becomes a giant for 150 frames. The giant charges in a straight line
-// and knocks out the players it touches. Afterwards nine new blocks appear. The giant who leaves
+// and knocks out the players it touches. Afterward nine new blocks appear. The giant who leaves
 // nobody else in the game wins 10 coins. If the time runs out first it is a draw.
 //
 // toadstoolTitan_State is run by toadstoolTitan_Main (intro, start, play, finish, celebrate,

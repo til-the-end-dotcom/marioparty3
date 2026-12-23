@@ -492,7 +492,7 @@ s32 mgResultBoard_PlaceShow(s32 row, s32 place) {
     }
 }
 
-// Turn a row's coin number to an amount won (other digit colour).
+// Turn a row's coin number to an amount won (other digit color).
 s32 mgResultBoard_CoinGainShow(s32 row, s16 coins) {
     return mgResultBoard_CoinGainTurn(mgResultBoard_DigitObj.unk_00, row, coins);
 }

@@ -1,6 +1,6 @@
-#include "common.h"
-
 // Shared minigame code: on-screen gauges made of a row of sprites.
+
+#include "common.h"
 
 typedef struct MgGauge {
     /* 0x00 */ u16 *emptySprs;

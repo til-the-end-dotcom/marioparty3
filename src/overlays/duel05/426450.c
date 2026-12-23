@@ -363,7 +363,8 @@ extern u8 duel05_CpuReachTbl4[];
 extern u8 duel05_CpuReachTbl5[];
 extern u8 duel05_CpuReachTbl6[];
 
-// Front partner effects that finish off the defender at once: instant KO (3) and the 2-HP attack (8).
+// Front partner effects that finish off the defender at once: instant KO (3) and the 2-HP attack
+// (8).
 #define DUEL_INSTANT_KO(att, def, ret)                                                               \
     if ((att)->stats.partners.frontID == 8 && (def)->star < 2) {                                     \
         return ret;                                                                                  \

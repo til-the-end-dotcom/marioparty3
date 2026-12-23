@@ -1342,7 +1342,7 @@ void mgmode_GameCursorMove(s16 mode, s16 slot) {
 }
 
 // Let the player arrange the teams, two against two, or one against three for type 2. Returns 0
-// if they cancel. TeamMenuClose removes the menu afterwards.
+// if they cancel. TeamMenuClose removes the menu afterward.
 s16 mgmode_TeamMenuRun(s16 type) {
     s8 *orders;
     s16 i;

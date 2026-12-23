@@ -1004,7 +1004,8 @@ void sMBDShopListModelProc(void) {
     }
 }
 
-// TODO: this and MBDMgCallBattleCreate might potentially use different structs that happen to be the same size. unsure
+// TODO: this and MBDMgCallBattleCreate might potentially use different structs that happen to be
+// the same size. unsure
 Process *MBDMgCallCreate(void) {
     Process *process;
     s32 *work;

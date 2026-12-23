@@ -892,7 +892,8 @@ void cheepCheepChase_CameraFollow(CheepProc *work) {
     }
 }
 
-// Opening: the players drop in, the fish appears and, after the start message, controls are turned on.
+// Opening: the players drop in, the fish appears and, after the start message, controls are turned
+// on.
 void cheepCheepChase_GameStart(CheepProc *work) {
     omObjData *obj = MgPlayerObjs[0];
     s16 i;

@@ -1,9 +1,9 @@
+// Rumble Pak control. Requests are run on the controller (SI) thread; each retrace the motors are
+// switched according to the mode: 1 stopping, 2 starting, 3 pulsing.
+
 #include "common.h"
 #include "siman.h"
 #include "game/vibrator.h"
-
-// Rumble Pak control. Requests are run on the controller (SI) thread; each retrace the motors are switched
-// according to the mode: 1 stopping, 2 starting, 3 pulsing.
 
 static OSPfs HuVibPfs[4];
 static VibratorState HuVibratorTbl[4];

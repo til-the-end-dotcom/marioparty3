@@ -1,22 +1,14 @@
+// Running the arrow selector: a process that animates the choice, fed by
+// messages from the player's controller or from the computer player's logic.
+// Messages: 0 and up = select that arrow, -2 next, -3 previous, -4 confirm,
+// -5 cancel, -6 clear the selection.
+
 #include "common.h"
 #include "105D50.h"
 #include "EA790.h"
 #include "FA250.h"
 #include "1006F0.h"
 #include "EC3B0.h"
-
-// Running the arrow selector: a process that animates the choice, fed by
-// messages from the player's controller or from the computer player's logic.
-// Messages: 0 and up = select that arrow, -2 next, -3 previous, -4 confirm,
-// -5 cancel, -6 clear the selection.
-
-// UnkBoard2* MBArrowCreate(s32);
-// UnkEA790Struct* MBArrowSelCreate(void);
-// void MBArrowSelAdd(void*, UnkBoard2*, s32);
-// s32 MBArrowSelMesgSend(UnkEA790Struct*, s32);
-// UnkBoard2* MBArrowSelArrowGet(UnkEA790Struct*, s16);
-// f32 MBVecAngleBetweenGet(Vec*, Vec*);
-// s16 MBPadStickTiltCheck(s16, f32);
 
 // Apply selector messages and make the selected arrow pulse. After a confirm,
 // the other arrows shrink away over 30 frames and the process ends.
@@ -218,7 +210,7 @@ s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 flags) {
     return -1;
 }
 
-// Wait until the choice is made and return the arrow's index (-1 if cancelled).
+// Wait until the choice is made and return the arrow's index (-1 if canceled).
 s32 MBArrowSelWait(UnkEA790Struct* sel) {
     if (sel->proc != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), sel->proc);
@@ -228,7 +220,7 @@ s32 MBArrowSelWait(UnkEA790Struct* sel) {
     return sel->selected;
 }
 
-// Put the arrow a set distance from one point towards another, facing that way.
+// Put the arrow a set distance from one point toward another, facing that way.
 void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist) {
     Vec dir;
 

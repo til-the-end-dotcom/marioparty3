@@ -248,7 +248,7 @@ void threeDoorMonty_MotionSet(omObjData *obj, s16 motion, s16 attr, s16 flag, s1
     }
 }
 
-// Get the step that moves from one point towards another.
+// Get the step that moves from one point toward another.
 void threeDoorMonty_MoveStepGet(f32 x0, f32 z0, f32 x1, f32 z1, f32 *outX, f32 *outZ, f32 speed) {
     f32 dx = x1 - x0;
     f32 dz = z1 - z0;
@@ -335,7 +335,7 @@ void threeDoorMonty_TurnStepGet(omObjData *obj, f32 *x, f32 *z, f32 s) {
     }
 }
 
-// Turn an angle towards a target.
+// Turn an angle toward a target.
 f32 threeDoorMonty_AngleApproach(f32 cur, f32 target, f32 step) {
     f32 diff = target - cur;
 

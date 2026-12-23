@@ -3,11 +3,11 @@
 
 #include "overlays/ovl_36.h"
 
-// Motor Rooter (m254): two players race in hover cars through a winding pipe, each on their own half of the
-// screen. The pipe has eight lanes around its inside and the stick turns from lane to lane. Items
-// (arrows) raise the boost level (up to 5), which wears off over time, and hitting a wall away from its
-// opening takes up to three levels. The first to the finish wins 10 coins. After 60 seconds
-// with no winner it is a draw.
+// Motor Rooter (m254): two players race in hover cars through a winding pipe, each on their own
+// half of the screen. The pipe has eight lanes around its inside and the stick turns from lane to
+// lane. Items (arrows) raise the boost level (up to 5), which wears off over time, and hitting a
+// wall away from its opening takes up to three levels. The first to the finish wins 10 coins. After
+// 60 seconds with no winner it is a draw.
 //
 // Player flags: 0x01 control locked, 0x02 hit wobble, 0x04 turning right, 0x08 turning left,
 // 0x10 winner, 0x20 pickup hop, 0x40 race over, 0x80 stopped, 0x100 starting up,
@@ -41,7 +41,8 @@ typedef struct {
 } PlayerView; // Size 0xF4
 
 typedef struct {
-    /* 0x00 */ s8 count[0x10]; // 0 to 6: how many of each object exist; later the burst timers, 4 a side
+    // 0 to 6: how many of each object exist; later the burst timers, 4 a side
+    /* 0x00 */ s8 count[0x10];
     /* 0x10 */ s16 effectTimer[8];
     /* 0x20 */ f32 timerStop;
     /* 0x24 */ char unk24[0xC];

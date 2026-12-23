@@ -553,8 +553,8 @@ void thwompPull_ViewUpdate(void) {
         Hu3DCamSetPerspective(0, 65.0f, 500.0f, 3000.0f);
         Hu3DCamSetPerspective(1, 65.0f, 500.0f, 3000.0f);
     }
-    // Reading thwompPull_WinSide as an offset from thwompPull_ShakeFrames keeps gcc from reusing this
-    // load below.
+    // Reading thwompPull_WinSide as an offset from thwompPull_ShakeFrames keeps gcc from reusing
+    // this load below.
     if (thwompPull_ZoomRate > 0.0f && ((s8 *)&thwompPull_ShakeFrames)[2] < 2) {
         p = thwompPull_ZoomRate;
         inv = 1.0f - p;
@@ -1164,9 +1164,9 @@ void thwompPull_ModelTimeSet(s16 model, s16 frame) {
 void thwompPull_SideUpdate(omObjData *unused) {
     s32 press[4][3];
     s32 buttons[3] = { 0x8000, 0x4000, 0x2000 };
-    // By computer level: frames before a press and the random extra; the number that decides a wrong
-    // press (rand8() % N == 1, and N is above 255, so 1 in 256 at every level); then the same two
-    // delays after a wrong press.
+    // By computer level: frames before a press and the random extra; the number that decides a
+    // wrong press (rand8() % N == 1, and N is above 255, so 1 in 256 at every level); then the same
+    // two delays after a wrong press.
     s16 cpuTbl[5][4] = {
         { 17, 15, 13, 14 },
         { 5, 3, 2, 1 },
@@ -1300,8 +1300,8 @@ void thwompPull_SideUpdate(omObjData *unused) {
                 }
             }
         }
-        // Choose when in each 90 frames the snowman throws. There are no throws near the start or in a
-        // part of every 3000 units of road.
+        // Choose when in each 90 frames the snowman throws. There are no throws near the start or
+        // in a part of every 3000 units of road.
         d = -thwompPull_PullZ[side];
         if (d <= 1500.0f || ((s32)d - 1000) % 3000 < 500) {
             f32 g = thwompPull_PullZ[side];

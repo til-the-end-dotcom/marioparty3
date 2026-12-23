@@ -133,7 +133,8 @@ typedef struct M201PlayerWork {
     /* 0x01 */ char unk01[3];
     /* 0x04 */ f32 dashSpeed;
     /* 0x08 */ f32 castStrength; // How far the stick is pushed, up to 70.
-    /* 0x0C */ u16 timer; // Fisher: frames until the lure is thrown. Computer fish: frames left to rest.
+    // Fisher: frames until the lure is thrown. Computer fish: frames left to rest.
+    /* 0x0C */ u16 timer;
     /* 0x0E */ char unk0E[2];
     /* 0x10 */ u16 unk10; // Only ever set to 0.
     /* 0x12 */ u16 framesSincePress; // Hooked fish: frames since A was last pressed.

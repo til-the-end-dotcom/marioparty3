@@ -187,7 +187,7 @@ void HuDecodeSlide(DecodeStruct *decode) {
                 u16 back3;
                 u8 *ptr;
 
-                // Interpret the next two bytes as a distance to travel backwards and a
+                // Interpret the next two bytes as a distance to travel backward and a
                 // a length to read.
                 if (decode->chunkLen >= 1024) {
                     dmaRead(decode->src, readBuffer, sizeof(readBuffer));
@@ -332,7 +332,7 @@ void HuDecodeFslide(DecodeStruct *decode) {
                 u16 back3;
                 u8 *ptr;
 
-                // Interpret the next two bytes as a distance to travel backwards and a
+                // Interpret the next two bytes as a distance to travel backward and a
                 // a length to read.
                 if (decode->chunkLen >= 1024) {
                     dmaRead(decode->src, readBuffer, sizeof(readBuffer));

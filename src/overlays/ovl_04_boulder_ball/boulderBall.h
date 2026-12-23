@@ -103,7 +103,8 @@ typedef struct MotionSlot {
     /* 0x08 */ s32 unk08;
 } MotionSlot; // size 0xC
 
-// obj->data of a player. The layout belongs to the shared code; only the fields used here are named.
+// obj->data of a player. The layout belongs to the shared code; only the fields used here are
+// named.
 typedef struct PlayerWork {
     /* 0x000 */ char unk00[0x38];
     /* 0x038 */ f32 fallSpeed;  // Negative while rising. 1000 means on the ground.
@@ -232,7 +233,8 @@ extern s32 boulderBall_runnerComStates[]; // By player number.
 extern s32 boulderBall_nextRunnerNo;      // Player number being set up.
 extern u16 boulderBall_nextRunnerNoLow;   // Low half of boulderBall_nextRunnerNo.
 extern s32 boulderBall_soloComPlan;
-extern s32 boulderBall_soloResultFrame;         // Frames the solo player has spent in the result update.
+// Frames the solo player has spent in the result update.
+extern s32 boulderBall_soloResultFrame;
 extern s32 boulderBall_boulderInitCount;  // Boulders set up so far.
 extern f32 boulderBall_rollAngles[];
 extern s32 boulderBall_nextBoulder;       // Index of the next boulder to drop in.

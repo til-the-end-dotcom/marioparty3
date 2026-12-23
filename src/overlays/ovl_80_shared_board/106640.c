@@ -1,10 +1,10 @@
+// Sprite sets: a sprite group together with its members' sprite ids, scales and
+// positions, kept in a list so they can all be removed at once.
+
 #include "common.h"
 #include "106640.h"
 #include "malloc.h"
 #include "mallocblock.h"
-
-// Sprite sets: a sprite group together with its members' sprite ids, scales and
-// positions, kept in a list so they can all be removed at once.
 
 extern UnkBoard8 *mbSprSetHead;
 extern u16 mbSprSetNum;

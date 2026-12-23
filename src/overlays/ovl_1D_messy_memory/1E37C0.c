@@ -16,7 +16,8 @@ void messyMemory_ScoreInit(omObjData *obj);
 
 extern u8 messyMemory_CpuKnows[4][10];
 
-// The same slot as MessyMemoryObjSlot below, which explains how each kind of object uses the fields.
+// The same slot as MessyMemoryObjSlot below, which explains how each kind of object uses the
+// fields.
 typedef struct MessyMemoryActor {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 counter;
@@ -94,7 +95,8 @@ extern omObjData *messyMemory_DividersObj;
 // One object and its sprite. The fields from 0x04 to 0x18 are named for the hands; other
 // objects reuse them:
 //   hand (CPU): counter = how many toys it remembers on top of those it was sure of
-//   character:  counter = walking step, step = frames since the last footstep, piece = frames waited
+//   character:  counter = walking step, step = frames since the last footstep, piece = frames
+//               waited
 //   piece:      counter = 1 once scored, step = drop spot, piece = 1 once pushed sideways,
 //               scale = sideways speed, targetX = falling speed
 //   Toad:       counter = frames waited, step = frames before the music starts

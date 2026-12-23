@@ -1510,7 +1510,8 @@ void m255_LerpPlayerRotation(FuncContext *ctx) {
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
 // Make the player jump down to the next nut or the platform.
-// After the last nut, work.s8[0] of the player counts the jumps: 1 to the goal platform, 2 beyond it.
+// After the last nut, work.s8[0] of the player counts the jumps: 1 to the goal platform, 2 beyond
+// it.
 void m255_ExecPlayerJump(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     Work *ctxWork = &ctx->work;

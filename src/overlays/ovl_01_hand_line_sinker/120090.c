@@ -25,8 +25,9 @@ void m201_InitCamera(void) {
 }
 
 // Prepares a camera move between two poses. It starts when work[1] is set to 1.
-// frames is the length in frames. If it is negative, m201_SetCameraMoveProgress sets the position instead.
-// work[0] = still moving, work[2] = delete the object when done, work[3] = uses a frame count.
+// frames is the length in frames. If it is negative, m201_SetCameraMoveProgress sets the position
+// instead. work[0] = still moving, work[2] = delete the object when done, work[3] = uses a frame
+// count.
 void m201_CreateCameraMove(M201CameraPose *from, M201CameraPose *to, s16 frames) {
     M201CameraMove *work;
 

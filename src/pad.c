@@ -1,11 +1,11 @@
-#include "common.h"
-#include "siman.h"
-#include "pad.h"
-
 // Controller input. The SI thread puts raw reads into an 8 entry ring.
 // Once a frame FlushController folds the waiting reads into the button and
 // stick arrays: HuPadBtn held, HuPadBtnDown newly pressed, HuPadBtnRep pressed
 // with auto repeat, HuPadStkX and HuPadStkY stick x and y.
+
+#include "common.h"
+#include "siman.h"
+#include "pad.h"
 
 // Count the connected controllers, up to *channel, and clear their state.
 s32 _InitController(u16 *channel) {

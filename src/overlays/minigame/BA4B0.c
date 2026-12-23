@@ -1,6 +1,7 @@
-#include "common.h"
+// Shared minigame code: story mode mini-game result window and the return to the board or next
+// stage.
 
-// Shared minigame code: story mode mini-game result window and the return to the board or next stage.
+#include "common.h"
 
 typedef struct MgStoryWinPos {
     /* 0x00 */ s16 x;

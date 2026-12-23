@@ -1,10 +1,10 @@
+// Player helpers for the board: lookups, coins, motions and the player models.
+
 #include "common.h"
 #include "105D50.h"
 #include "101840.h"
 #include "ECA50.h"
 #include "F9DE0.h"
-
-// Player helpers for the board: lookups, coins, motions and the player models.
 
 u8 D_80101630_shared_board[] = { 0, 1, 2, 3 };
 
@@ -271,7 +271,8 @@ void MBPlayerModelDefaultCreate(s16 playerNo) {
 }
 
 void MBPlayerModelNoMotCreate(s16 playerNo) {
-    GW_PLAYER *player = MBPlayerGet(playerNo); // remnants of a debug build or the below function was changed to take a playerNo
+    // remnants of a debug build or the below function was changed to take a playerNo
+    GW_PLAYER *player = MBPlayerGet(playerNo);
 
     MBPlayerModelCreate(playerNo, 0, 0);
 }

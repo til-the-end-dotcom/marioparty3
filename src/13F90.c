@@ -14,8 +14,8 @@ void HuParticleUpdateNone(s16 model);
 void HuParticleUpdateBurst(s16 model);
 void HuParticleUpdateFountain(s16 model);
 
-// Set up a particle effect on a model's quads (or only on those of the named object). mode picks the
-// built-in update function, or -1 to use the caller's own.
+// Set up a particle effect on a model's quads (or only on those of the named object). mode picks
+// the built-in update function, or -1 to use the caller's own.
 void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
     HmfData *hmf;
     HmfModel *m;
@@ -151,7 +151,7 @@ s32 Hu3DMtxInverse(f32 (*src)[4], f32 (*dst)[4]);
 
 // Rebuild the particle quads so that they face the current camera: each corner offset is rotated by
 // the inverse of the view matrix, scaled by the particle size and added to its position.
-// With effect flag 8 the particle colour is written to the vertices too.
+// With effect flag 8 the particle color is written to the vertices too.
 void HuParticleDraw(s16 model, s16 obj) {
     f32 look[4][4];
     f32 rot[4][4];
@@ -246,8 +246,8 @@ void HuParticleDraw(s16 model, s16 obj) {
 void HuParticleUpdateNone(s16 model) {
 }
 
-// Built-in mode 1: particles fly out from the centre along fixed directions, slowing down and shrinking
-// over 50 frames. Repeats while effect flag 1 is set.
+// Built-in mode 1: particles fly out from the center along fixed directions, slowing down and
+// shrinking over 50 frames. Repeats while effect flag 1 is set.
 void HuParticleUpdateBurst(s16 model) {
     HmfData *hmf;
     HmfModelData_UnkBC_Struct *fx;
@@ -297,8 +297,8 @@ void HuParticleUpdateBurst(s16 model) {
     }
 }
 
-// Built-in mode 2: particles are thrown outwards, fall under gravity and bounce on the ground (y = 0),
-// shrinking over 100 frames. Repeats while effect flag 1 is set.
+// Built-in mode 2: particles are thrown outwards, fall under gravity and bounce on the ground
+// (y = 0), shrinking over 100 frames. Repeats while effect flag 1 is set.
 void HuParticleUpdateFountain(s16 model) {
     HmfData *hmf;
     HmfModelData_UnkBC_Struct *fx;

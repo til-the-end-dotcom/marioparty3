@@ -1,6 +1,6 @@
 #include "common.h"
 
-// Small vector maths helpers for the board.
+// Small vector math helpers for the board.
 
 f32 atan2df(f32, f32);
 void HuVecNormalize3F(Vec *);

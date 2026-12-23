@@ -1,10 +1,10 @@
-#include "common.h"
-#include "overlays/minigame.h"
-#include "toadstoolTitan.h"
-
 // Toadstool Titan: brick blocks, a Super Mushroom and a giant player. toadstoolTitan_Main runs the
 // game state by state; toadstoolTitan_PlayMain drives the blocks and the mushroom, and
 // toadstoolTitan_PlayerMain a player.
+
+#include "common.h"
+#include "overlays/minigame.h"
+#include "toadstoolTitan.h"
 u8 HuSprAnimDataLoad(s32);
 
 u8 omCameraViewAdd(void);
@@ -286,7 +286,8 @@ void toadstoolTitan_Main(void) {
                 if (MgFlowStateGet() != 3) {
                     MgFlowStateNext();
                 }
-                // toadstoolTitan_Result is the flow data from offset 0x06: result type, winner, delays
+                // toadstoolTitan_Result is the flow data from offset 0x06: result type, winner,
+                // delays
                 toadstoolTitan_Result.unk00 = 0;
                 toadstoolTitan_Result.unk12 = toadstoolTitan_Player[toadstoolTitan_Winner]->player;
                 GwPlayer[toadstoolTitan_Player[toadstoolTitan_Winner]->player].bonusCoin = 10;

@@ -491,7 +491,8 @@ void m201_UpdateFisher(omObjData *obj) {
                     dist = HuSqrtf((pos.x - data->lure->trans.x) * (pos.x - data->lure->trans.x) + (pos.y - data->lure->trans.y) * (pos.y - data->lure->trans.y) + (pos.z - data->lure->trans.z) * (pos.z - data->lure->trans.z));
                     lureWork->rodTip = pos;
                     Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD_ANIM], 0.0f, obj->rot.y, 0.0f);
-                    // Turning toward the lure shortens the distance, so add the difference as slack.
+                    // Turning toward the lure shortens the distance, so add the difference as
+                    // slack.
                     if (dist < lureWork->distance) {
                         lureWork->lineLength = lureWork->distance - dist + lureWork->lineLength;
                     }
@@ -654,7 +655,8 @@ void m201_UpdateLure(omObjData *obj) {
             y = y * work->time + work->time * work->time * 4.9f;
             y = work->rodTip.y - y;
             work->time += 1.0f;
-            if (obj->trans.y <= WATER_SURFACE_Y && work->splashDone == 0) { // First contact with the water.
+            // First contact with the water.
+            if (obj->trans.y <= WATER_SURFACE_Y && work->splashDone == 0) {
                 work->splashDone = 1;
                 pos.x = obj->trans.x;
                 pos.y = WATER_SURFACE_Y;
@@ -870,7 +872,8 @@ void m201_UpdateFish(omObjData *obj) {
                 lure = ((M201PlayerWork *)m201_fisherObj->data)->lure;
                 lureWork = lure->data;
                 if (lureWork != NULL) {
-                    // Pressing A quickly slows the reel. The fewer frames between presses, the stronger the effect.
+                    // Pressing A quickly slows the reel. The fewer frames between presses, the
+                    // stronger the effect.
                     if (button & A_BUTTON) {
                         if (data->framesSincePress < 2) {
                             lureWork->resistance = 0.5f;

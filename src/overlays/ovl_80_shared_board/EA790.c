@@ -1,10 +1,10 @@
+// Direction arrows the player picks from (for example where paths branch):
+// creating the arrows and the list that holds them.
+
 #include "common.h"
 #include "game/board.h"
 #include "ECA50.h"
 #include "malloc.h"
-
-// Direction arrows the player picks from (for example where paths branch):
-// creating the arrows and the list that holds them.
 
 //this file matches BE940.c in ovl_81
 

@@ -91,7 +91,7 @@ extern s16 mbdPartnerAttackMotionNum;
 extern s32 mbdPartnerChoiceMes[];
 extern s16 mbdPartnerChoiceSpeaker[];
 extern s16 mbdDlgWinId;
-extern s16 mbdDlgWinSpeakerVoice;
+extern s16 mbdDlgWinTabSize;
 
 void MBDBackKill(void);
 void MBDBackClose(void);

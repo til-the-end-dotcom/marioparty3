@@ -16,7 +16,6 @@ typedef struct functionListEntryt {
 
 typedef struct {
     HuSiFunc func;
-    //functionListEntry *pFuncListEntry;
     void* arg;
     s32 ret;
     OSMesgQueue *recvQueue;

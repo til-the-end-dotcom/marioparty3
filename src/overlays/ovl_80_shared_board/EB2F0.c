@@ -1,3 +1,6 @@
+// The full board map screen: the background picture, an icon for each thing registered
+// by the board, a line from each player's box to their position, and the character icons.
+
 #include "common.h"
 #include "game/board.h"
 #include "EC3B0.h"
@@ -7,9 +10,6 @@
 #include "105D50.h"
 #include "EE660.h"
 #include "F5B90.h"
-
-// The full board map screen: the background picture, an icon for each thing registered
-// by the board, a line from each player's box to their position, and the character icons.
 
 typedef struct UnkBoard6 {
     /* 0x00 */ s8 type;

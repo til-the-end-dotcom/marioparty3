@@ -3917,7 +3917,8 @@ void MB6Ev_BranchMerge19(void) {
     }
 }
 
-// Half the time the player falls through and comes out at the warp exit, otherwise the route goes on.
+// Half the time the player falls through and comes out at the warp exit, otherwise the route goes
+// on.
 void MB6Ev_Pitfall(void) {
     Vec forward;
     GW_PLAYER *player;
@@ -4195,7 +4196,8 @@ void MB6Ev_StarMasuEnd(void) {
 void MB6Ev_TeresaEnd(void) {
 }
 
-// Runs a menu. For a computer player, `comRule` is 0 or 1 (random player, weighted by rank), 2 (take `comChoice`) or a decision tree.
+// Runs a menu. For a computer player, `comRule` is 0 or 1 (random player, weighted by rank), 2
+// (take `comChoice`) or a decision tree.
 s32 MB6Ev_ChoiceGet(s32 comRule, s32 comChoice) {
     s32 presses = 0;
     s16 inputs[MB_MAX_PLAYERS];
@@ -5237,7 +5239,8 @@ void MB6Ev_MesWinCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
-// The coin tug of war: the victim taps A to save coins. Returns the coins lost, -1 for all, or -2 if blocked.
+// The coin tug of war: the victim taps A to save coins. Returns the coins lost, -1 for all, or -2
+// if blocked.
 s32 MB6Ev_TeresaSteal(s32 playerIndex) {
     s32 blockedF;
     s16 grp;
@@ -8949,7 +8952,7 @@ void MB6Ev_ItemKoopaRKinoko(void) {
     }
 }
 
-// Reverse Mushroom: makes a chosen player walk backwards.
+// Reverse Mushroom: makes a chosen player walk backward.
 void MB6Ev_ItemRKinoko(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player;

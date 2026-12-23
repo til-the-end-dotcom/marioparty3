@@ -72,7 +72,8 @@ static f32 vineWithMe_PrevGrabY[2];
 static f32 vineWithMe_FallPointX0[2];
 static f32 vineWithMe_FallPointX1[2];
 static f32 vineWithMe_FallPointX2[2];
-static f32 vineWithMe_VineSegX[4][9][14]; // x step of each segment, by vine length, segment and time
+// x step of each segment, by vine length, segment and time
+static f32 vineWithMe_VineSegX[4][9][14];
 static f32 vineWithMe_VineSegY[4][9][14];
 static f32 vineWithMe_VineSegZ[4][9][14];
 static f32 vineWithMe_VineSegAngle[4][9][14];
@@ -124,8 +125,8 @@ u32 vineWithMe_StateLength[] = { 102, 60, -1, -1, -1, -1, 300 };
 
 u32 vineWithMe_IntroTime = 0;
 
-// TODO: the following arrays work but trigger multiple warnings: "missing braces around initializer"
-// Ideally we should use these and remove the u32 arrays below.
+// TODO: the following arrays work but trigger multiple warnings: "missing braces around
+// initializer" Ideally we should use these and remove the u32 arrays below.
 /*
 Gfx vineWithMe_BackInitDl[] = {
     gsDPPipeSync(),
@@ -174,7 +175,8 @@ s8 vineWithMe_VineLengths[][6] = { // length of the 6 vines around each player
 s8 vineWithMe_CurVine[] = { 0, 0, 0, 0 }; // which of the 6 the player is on
 s8 vineWithMe_SwingPhase[] = { 1, 1, 0, 0 }; // see vineWithMe.h
 s8 vineWithMe_VineSideToggle[] = { 0, 0, 0, 0 };
-s8 vineWithMe_CourseVineLengths[] = { 6, 6, 5, 7, 5, 4, 7, 8, 7, 6, 5, 4, 5, 6, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0 }; // vine lengths along the whole course
+// vine lengths along the whole course
+s8 vineWithMe_CourseVineLengths[] = { 6, 6, 5, 7, 5, 4, 7, 8, 7, 6, 5, 4, 5, 6, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0 };
 s8 vineWithMe_VinesPassed[] = { 0, 0, 0, 0 };
 f32 vineWithMe_PlayerX[] = { 0.0f, 0.0f };
 f32 vineWithMe_GrabX[] = { 0.0f, 0.0f };
@@ -874,7 +876,9 @@ void vineWithMe_BackDraw(void) {
                 stripBottom = (stripBottom > layerHeight.v[i]) ? layerHeight.v[i] : stripBottom;
                 for (k = 0; k < 4; k++) {
                     if (i == 0 && k + vineWithMe_BackScrollStep[j] >= 3) {
-                        v = 0; // does nothing: keeps the second i == 0 test from being merged into this one
+                        // does nothing: keeps the second i == 0 test from being merged into this
+                        // one
+                        v = 0;
                         continue;
                     }
                     if (i == 0 && !((k + n + vineWithMe_BackScrollStep[j] + 16) & 1)) {

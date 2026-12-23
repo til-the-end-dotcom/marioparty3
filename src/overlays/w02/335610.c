@@ -1390,7 +1390,7 @@ void MB2Ev_Branch5(void) {
     MB2Ev_BranchMain(mb2ev_Branch5Masu, mb2ev_Branch5Link, mb2ev_Branch5Tree);
 }
 
-// Runs junction 5 for a player walking backwards with steps left.
+// Runs junction 5 for a player walking backward with steps left.
 void MB2Ev_Branch5Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch5();
@@ -1402,7 +1402,7 @@ void MB2Ev_Branch6(void) {
     MB2Ev_BranchMain(mb2ev_Branch6Masu, mb2ev_Branch6Link, mb2ev_Branch6Tree);
 }
 
-// Runs junction 6 for a player walking backwards with steps left.
+// Runs junction 6 for a player walking backward with steps left.
 void MB2Ev_Branch6Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch6();
@@ -1414,7 +1414,7 @@ void MB2Ev_Branch7(void) {
     MB2Ev_BranchMain(mb2ev_Branch7Masu, mb2ev_Branch7Link, mb2ev_Branch7Tree);
 }
 
-// Runs junction 7 for a player walking backwards with steps left.
+// Runs junction 7 for a player walking backward with steps left.
 void MB2Ev_Branch7Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch7();
@@ -1426,7 +1426,7 @@ void MB2Ev_Branch8(void) {
     MB2Ev_BranchMain(mb2ev_Branch8Masu, mb2ev_Branch8Link, mb2ev_Branch8Tree);
 }
 
-// Runs junction 8 for a player walking backwards with steps left.
+// Runs junction 8 for a player walking backward with steps left.
 void MB2Ev_Branch8Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch8();
@@ -1438,7 +1438,7 @@ void MB2Ev_Branch9(void) {
     MB2Ev_BranchMain(mb2ev_Branch9Masu, mb2ev_Branch9Link, mb2ev_Branch9Tree);
 }
 
-// Handles space 0x67 for a player walking backwards.
+// Handles space 0x67 for a player walking backward.
 void MB2Ev_Branch9Rev(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -7213,7 +7213,7 @@ void MB2Ev_WhirlFxSpawn(s16 model) {
     }
 }
 
-// Model hook: moves the particles, towards the center if the speed is positive.
+// Model hook: moves the particles, toward the center if the speed is positive.
 void MB2Ev_WhirlFxUpdate(s16 modelId) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     HmfModelData_UnkBC_Struct *effect = HmfModelData[modelId].unkBC;

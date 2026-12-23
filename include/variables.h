@@ -24,8 +24,6 @@ extern MinigameTable D_800A6D44_main[];
 extern s16 omovlhisidx;
 extern omOvlHisData omovlhis[12];
 
-// extern Unk800D6B48 D_800D6B48_main[2];
-
 extern s16 mbBoardMusicNo;
 extern s16 mbOvlExitF;
 

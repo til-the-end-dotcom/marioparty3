@@ -1,7 +1,7 @@
-#include "common.h"
-
 // Shared minigame code: loose objects (items) that fall, slide, collide and get picked up.
 // Item kinds 3 to 6 are coins worth 1, 3, 2 and 5.
+
+#include "common.h"
 
 typedef struct {
     /* 0x00 */ char unk00[0x84];

@@ -1,11 +1,11 @@
+// Saving and loading. The game's structures are packed into bit-compact form (SaveSystemStruct and
+// related) and copied into the save file buffer, which carries a checksum at the end.
+// The offsets (SaveSizeCommon and so on) lay the file out as: common settings, then separate areas
+// for the kinds of suspended game, each with its own system data and player data.
+
 #include "common.h"
 #include "game/gamework_data.h"
 #include "game/gamework_data.h"
-
-// Saving and loading. The game's structures are packed into bit-compact form (SaveSystemStruct and
-// related) and copied into the save file buffer, which carries a checksum at the end.
-// The offsets (SaveSizeCommon and so on) lay the file out as: common settings, then separate areas for
-// the kinds of suspended game, each with its own system data and player data.
 
 extern u8 SLCurBoxNo;
 extern u8 SLCommonBuf[];
@@ -67,8 +67,9 @@ extern u8 SLErrorStat;
 extern u16 D_800D09BE_main;
 extern u8 HuEepromCommonBuf[];
 
-// Boot check: find the EEPROM, repair a bad common block and clear corrupt save files. Returns bits that
-// say what was reset (bits 0-2 the files, bit 3 the common block, 0x1F or 0xFF for larger problems).
+// Boot check: find the EEPROM, repair a bad common block and clear corrupt save files. Returns bits
+// that say what was reset (bits 0-2 the files, bit 3 the common block, 0x1F or 0xFF for larger
+// problems).
 s32 SLInit(void) {
     u8 eepType;
     s32 i;

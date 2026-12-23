@@ -1,5 +1,3 @@
-#include "common.h"
-
 // Four related things live here:
 //  1. HmfSpr models: flat animated sprites placed in the 3D world (HmfSprData).
 //  2. Baking a motion into a table of matrices and playing it back.
@@ -9,6 +7,8 @@
 // HmfSpr flags (attr): 1 paused, 2 stop on the last frame, 4 hide when finished,
 // 0x18 texture filter, 0x40 color fade, 0x80 hide at the next update, 0x100 no depth compare.
 // An animation loops when its last frame has duration -1 and flag 2 is clear.
+
+#include "common.h"
 
 extern u8 HuTexAnimCharSlot[][3];
 extern s16 D_800A06FC_main[];
@@ -708,8 +708,8 @@ void Hu3DMotionBakeKill(UnkStruct_80017320 *bake) {
 }
 
 // Make an object of the second model use an object of the first, both found by name.
-// The two strcmp calls get the address of the pointer instead of the name (a bug in the original), so in
-// practice only the name hash is compared.
+// The two strcmp calls get the address of the pointer instead of the name (a bug in the original),
+// so in practice only the name hash is compared.
 void Hu3DModelObjReplace(s16 srcModelId, char *name1, s16 dstModelId, char *name2) {
     HmfData *src;
     HmfData *dst;

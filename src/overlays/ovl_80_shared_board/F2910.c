@@ -1,3 +1,6 @@
+// The minigame roulette shown at the end of a turn and for duel, item and battle games:
+// a list of minigame names with a highlight that runs down it and slows to a stop.
+
 #include "common.h"
 #include "F2910.h"
 #include "106A50.h"
@@ -7,9 +10,6 @@
 #include "101840.h"
 #include "10C230.h"
 #include "ECA50.h"
-
-// The minigame roulette shown at the end of a turn and for duel, item and battle games:
-// a list of minigame names with a highlight that runs down it and slows to a stop.
 
 extern u32 nnRetraceCount;
 extern u32 mbMgCallCursorFXTime;
@@ -425,7 +425,8 @@ void MBMgCallListCreate(s32 typeNo) {
         win = &mbMgCallWinTbl[i];
 
 #ifdef BUG_FIX
-        // new way to get xy and width/height. Original code crashes for some reason but this logic works out the same
+        // new way to get xy and width/height. Original code crashes for some reason but this logic
+        // works out the same
         win->x = mbMgCallRectTbl.rects[type]->x;
         win->y = mbMgCallRectTbl.rects[type]->y + (i * 20);
         win->w = mbMgCallRectTbl.rects[type]->w;
@@ -920,7 +921,8 @@ typedef struct MgCallData {
     /* 0x08 */ char unk_08[0x08];
 } MgCallData;
 
-// TODO: this and MBMgCallBattleCreate might potentially use different structs that happen to be the same size. unsure
+// TODO: this and MBMgCallBattleCreate might potentially use different structs that happen to be the
+// same size. unsure
 Process *MBMgCallCreate(void) {
     Process *proc;
     MgCallData *data;

@@ -1,6 +1,3 @@
-#include "common.h"
-#include "mallocblock.h"
-
 // Model engine internals: the code under hmfman.c.
 //   Graphics buffers for each frame, and building each object's display list.
 //   Matrices for a model's hierarchy, either a sibling/child list (hmf->unk80 == -1)
@@ -8,9 +5,12 @@
 //   Sorting objects by microcode and distance, then drawing them for a camera.
 //   Motions: loading them, sampling their curves and blending two.
 //
-// Motion attribute bits: 1 and 8 stop the time, 2 loop, 4 play backwards.
+// Motion attribute bits: 1 and 8 stop the time, 2 loop, 4 play backward.
 // Object flag bits seen here: 0x20000 face groups,
-// 0x70000000 billboard (rotation cancelled), 0x06000000 highlight, 0x08000000 reflection.
+// 0x70000000 billboard (rotation canceled), 0x06000000 highlight, 0x08000000 reflection.
+
+#include "common.h"
+#include "mallocblock.h"
 
 extern Gfx *gMainGfxPos;
 extern u8 Hu3DClipRatioIdx;
@@ -3623,7 +3623,7 @@ void Hu3DMotionColorNext(HmfData *hmf, f32 step) {
     }
 }
 
-// Advance the motion time forwards, wrapping or stopping at the end.
+// Advance the motion time forward, wrapping or stopping at the end.
 void Hu3DMotionTimeForward(HmfData *hmf, f32 step) {
     hmf->unkA0 += step * Hu3DMotSpeed;
     if (hmf->unkA0 >= hmf->unk8C->length) {
@@ -3635,7 +3635,7 @@ void Hu3DMotionTimeForward(HmfData *hmf, f32 step) {
     }
 }
 
-// Advance the motion time backwards.
+// Advance the motion time backward.
 void Hu3DMotionTimeBack(HmfData *hmf, f32 step) {
     hmf->unkA0 -= step * Hu3DMotSpeed;
     if (hmf->unkA0 < 0.0f) {

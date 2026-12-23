@@ -992,7 +992,8 @@ void boardResult_RunCeremony(void) {
         winMotions = boardResult_WinMotionFiles;
         winnerMotions = boardResult_WinnerMotionFiles;
         boardResult_CharMotions[i].winMotion = HuCharTexAnimLoad(boardResult_Players[i]->player_obj->omObj1->model[0], 2, GwPlayer[i].chr, winMotions.v[GwPlayer[i].chr]);
-        // functions.us.h declares this as returning u8; here the result is used unmasked, as in vine_with_me
+        // functions.us.h declares this as returning u8; here the result is used unmasked, as in
+        // vine_with_me
         boardResult_CharMotions[i].winnerMotion = ((s16(*)(s32))HuSprAnimDataLoad)(winnerMotions.v[GwPlayer[i].chr]);
         HuCharTexAnimStart(boardResult_Players[i]->player_obj->omObj1->model[0], 2, GwPlayer[i].chr, boardResult_CharMotions[i].winMotion);
         MBDModelTempAllocFree(boardResult_Players[i]->player_obj);

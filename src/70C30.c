@@ -1,7 +1,7 @@
+// The MIDI sequence player (libaudio's sequence player, N_AUDIO version).
+
 #include "common.h"
 #include "PR/n_libaudio.h"
-
-// The MIDI sequence player (libaudio's sequence player, N_AUDIO version).
 
 char __alSeqNextDelta(ALSeq *seq, s32 *pDeltaTicks);
 void alSeqSetLoc(ALSeq *seq, ALSeqMarker *m);

@@ -58,7 +58,8 @@ typedef struct HideAndSneakSlot {
 
 typedef struct HideSneakEntry84 {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 state; // hider: 0 free, 1 caught, 2 gone. Spot: texture scroll, 0 covered, -0x40 open
+    // hider: 0 free, 1 caught, 2 gone. Spot: texture scroll, 0 covered, -0x40 open
+    /* 0x04 */ s16 state;
     /* 0x06 */ s16 motion;
     /* 0x08 */ s16 spot; // hider: chosen spot, -1 none. Spot: frames since it was fully open
     /* 0x0A */ s16 unk0A;

@@ -2727,7 +2727,8 @@ u16 acesHigh_WinnerScreenGrow(u16 index) {
     if (acesHigh_SplitPos.x == acesHigh_SplitGoalTbl[index].x && acesHigh_SplitPos.y == acesHigh_SplitGoalTbl[index].y) {
         return TRUE;
     }
-    // No visible effect: both outcomes return FALSE. Keeps the viewport pointer in use, needed to match.
+    // No visible effect: both outcomes return FALSE. Keeps the viewport pointer in use, needed to
+    // match.
     if (view->x0 == view->x1 && view->y0 == view->y1) {
         return FALSE;
     }

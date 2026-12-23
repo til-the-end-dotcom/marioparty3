@@ -1,16 +1,17 @@
-#include "common.h"
-#include "mallocblock.h"
-
-// Model textures and texture animation. (The minigame info table in the middle of the file is separate.)
+// Model textures and texture animation. (The minigame info table in the middle of the file is
+// separate.)
 // Four tables:
 // - HuTexTbl: 128 textures, loaded from the "BMP1" chunks of a model file and shared by name,
 // - HuPalTbl: 128 palettes, from the "PAL1" chunks,
 // - HuAnimDataTbl: 32 animation data sets (images plus banks of timed frames),
 // - HmfAnimTbl: 128 animation players. A model texture whose slot number has no 0x80 bit shows
 //   the current frame of that player instead of its own image.
-// Player fields: dataNo is the data set (-1 = free), time and speed are in sixteenths of a frame, and
-// flags are 1 = paused, 2 = no looping, 4 = set from a motion, not ticked.
+// Player fields: dataNo is the data set (-1 = free), time and speed are in sixteenths of a frame,
+// and flags are 1 = paused, 2 = no looping, 4 = set from a motion, not ticked.
 // A frame duration of -1 makes the player loop back to the first frame.
+
+#include "common.h"
+#include "mallocblock.h"
 
 typedef struct UnkStruct_800D1714 {
     /* 0x00 */ s16 dataNo;
@@ -129,8 +130,8 @@ void HuTexSetup(u8 *chunk, UnkTexLoad32160 *load, UnkStruct_800D1FCC *entry);
 void HuTexLoadPal(UnkTexLoad32160 *load);
 void HuMemDelayedFree(void *data);
 
-// Register every "BMP1" chunk of a model file (after its palettes). A texture with the same name and id
-// is shared, and is only converted again if HmfLoadFlags bit 2 is set.
+// Register every "BMP1" chunk of a model file (after its palettes). A texture with the same name
+// and id is shared, and is only converted again if HmfLoadFlags bit 2 is set.
 void HuTexLoadBmp(UnkTexLoad32160 *file) {
     char name[32];
     u8 *chunk;
@@ -254,8 +255,9 @@ UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name) {
 
 UnkStruct_800CD2F8 *HuPalSearch(char *file, s16 nameNum);
 
-// Fill a texture entry from a "BMP1" chunk: size, format and pixel data. 24 bit images are converted to
-// RGBA16 using only their red byte, so they come out gray. Entry flag 1 marks an image too big for the texture memory to load in one go.
+// Fill a texture entry from a "BMP1" chunk: size, format and pixel data. 24 bit images are
+// converted to RGBA16 using only their red byte, so they come out gray. Entry flag 1 marks an image
+// too big for the texture memory to load in one go.
 void HuTexSetup(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *tex) {
     u8 *out;
     s32 size;
@@ -432,7 +434,8 @@ void HuPalFree(UnkStruct_800CD2F8 *pal) {
     HuMemDelayedFree(pal->unk28);
 }
 
-// Convert a "PAL1" chunk of 32 bit colors to an RGBA16 palette. Alpha below 0x80 becomes transparent.
+// Convert a "PAL1" chunk of 32 bit colors to an RGBA16 palette. Alpha below 0x80 becomes
+// transparent.
 void HuPalSetup(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry) {
     s16 count;
     u16 *pal;
@@ -480,8 +483,8 @@ void HuTexAnimInit(void) {
 
 s16 HuAnimDataRead(void *);
 
-// Create an animation player from the animation data and attach it to the named texture of one model,
-// or of every model if hmf is -1. Returns the player number, or -1.
+// Create an animation player from the animation data and attach it to the named texture of one
+// model, or of every model if hmf is -1. Returns the player number, or -1.
 s32 HmfAnimCreate(HmfData *hmf, void *data, s32 bankArg, char *name) {
     s16 bank = bankArg;
 
@@ -539,7 +542,8 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 bankArg, char *name) {
 
 s16 HmfAnimAlloc(void);
 
-// Like HmfAnimCreate, but the new player shares the animation data of the existing player srcPlayer.
+// Like HmfAnimCreate, but the new player shares the animation data of the existing player
+// srcPlayer.
 s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
     s16 i;
     s16 j;
@@ -689,8 +693,9 @@ void HuAnimDataInit(void) {
     }
 }
 
-// Unpack an animation file (palette, images and frame banks) into a free data set. A file without banks
-// gets one bank that shows each image for one frame. Returns the set number, or -1 if all are used.
+// Unpack an animation file (palette, images and frame banks) into a free data set. A file without
+// banks gets one bank that shows each image for one frame. Returns the set number, or -1 if all are
+// used.
 s16 HuAnimDataRead(void *fileData) {
     u8 *data = fileData;
     UnkStruct_800D408C *anim;
@@ -976,8 +981,8 @@ typedef struct UnkStruct_80033694 {
     /* 0x84 */ UnkStruct_80033694_Entry *unk84;
 } UnkStruct_80033694;
 
-// Before drawing a model: point each texture segment (and its palette segment) at the current animation
-// frame, or at the model's own texture if it has no active player.
+// Before drawing a model: point each texture segment (and its palette segment) at the current
+// animation frame, or at the model's own texture if it has no active player.
 void HmfAnimSetSegments(UnkStruct_80033694 *hmf) {
     UnkStruct_800D1714 *p;
     UnkStruct_800D408C *anim;
@@ -1082,8 +1087,8 @@ typedef struct UnkMtnHmf {
 
 s16 HuAnimDataFromTrack(s32 file, u8 *track);
 
-// Create a player for each "VX" (texture swap) track in the file's "MTN1" chunks and attach it to the
-// texture it replaces. Returns 0 if there are none.
+// Create a player for each "VX" (texture swap) track in the file's "MTN1" chunks and attach it to
+// the texture it replaces. Returns 0 if there are none.
 s32 HmfMotionTexSetup(UnkMtnHmf *hmf) {
     u8 players[32];
     u8 *chunk;

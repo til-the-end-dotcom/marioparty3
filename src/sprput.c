@@ -1,11 +1,13 @@
-#include "common.h"
+// 2D sprite drawing: visibility test, then one textured rectangle or a set of quads per sprite
+// cell.
 
-// 2D sprite drawing: visibility test, then one textured rectangle or a set of quads per sprite cell.
+#include "common.h"
 
 extern f32 HuSprCornerTbl[8];
 s32 HuSprQuadOnScreen(f32 *quad);
 
-// Work out the sprite's four screen corners (scale and rotation applied) and test if any of it is visible.
+// Work out the sprite's four screen corners (scale and rotation applied) and test if any of it is
+// visible.
 s32 HuSprOnScreenCheck(HuSprite *sprite) {
     HuSprite_Unk84_Unk00_Struct *cell;
     f32 sinVal;
@@ -39,8 +41,8 @@ s32 HuSprOnScreenCheck(HuSprite *sprite) {
 
 #define INR(x, hi) ((0.0f <= (x)) & ((x) < (hi)))
 
-// True if the four corner quad overlaps the 320x240 screen: a corner on screen, an edge crossing a screen
-// edge, or the quad covering the whole screen.
+// True if the four corner quad overlaps the 320x240 screen: a corner on screen, an edge crossing a
+// screen edge, or the quad covering the whole screen.
 s32 HuSprQuadOnScreen(f32 *quad) {
     s32 i;
     s32 j;
@@ -135,7 +137,8 @@ void Hu3DMtxTransApply(Mtx *, f32, f32, f32);
 void Hu3DMtxScaleApply(Mtx *, f32, f32, f32);
 void HuMtxF2L(Mtx *, Mtx *);
 
-// Add one sprite to the display list: pick the texture format from the sprite's data, then draw its cell.
+// Add one sprite to the display list: pick the texture format from the sprite's data, then draw its
+// cell.
 void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
     HuSprite_Unk84_Unk00_Struct *cel;
     Gfx *gfx;

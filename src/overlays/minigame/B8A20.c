@@ -1,7 +1,7 @@
+// Shared minigame code: the minigame flow (opening, playing, ending states), timer and record.
+
 #include "common.h"
 #include "overlays/minigame.h"
-
-// Shared minigame code: the minigame flow (opening, playing, ending states), timer and record.
 extern u16 MgFlowOpenTime;
 extern u16 MgFlowStartTime;
 extern u16 MgFlowPlayTime;
@@ -137,7 +137,7 @@ void MgTimerAnimLoad(void) {
 extern s16 MgRecordAnim;
 void espFilePaletteScale(s16 id, f32 r, f32 g, f32 b);
 
-// Loads the second digit graphics, recoloured.
+// Loads the second digit graphics, recolored.
 void MgRecordAnimLoad(void) {
     void *data;
 

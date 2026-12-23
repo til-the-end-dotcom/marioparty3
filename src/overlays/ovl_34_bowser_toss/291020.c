@@ -2347,7 +2347,7 @@ void bowserToss_CameraApply(s32 camIndex);
 f32 bowserToss_Lerp(f32 t, f32 from, f32 to);
 f32 bowserToss_AngleLerp(f32 a, f32 b, f32 c);
 
-// Move both cameras towards their targets.
+// Move both cameras toward their targets.
 void bowserToss_CameraUpdate(omObjData *obj) {
     BowserTossCamTrack *track;
     Vec *center;
@@ -2488,7 +2488,7 @@ void bowserToss_CameraMoveSet(s32 cam, f32 cx, f32 cy, f32 cz, f32 rx, f32 ry, f
     }
 }
 
-// Set a camera's position from its centre, angle and zoom.
+// Set a camera's position from its center, angle and zoom.
 void bowserToss_CameraApply(s32 camIndex) {
     HuCamera *camera = &gCameraList[camIndex];
     f32 rx = CRotM[camIndex].x;
@@ -2528,7 +2528,7 @@ f32 bowserToss_AngleDiff(f32 a, f32 b) {
     return diff;
 }
 
-// Turn an angle towards a target.
+// Turn an angle toward a target.
 f32 bowserToss_AngleApproach(f32 target, f32 current, f32 speed) {
     f32 diff;
     f32 delta;

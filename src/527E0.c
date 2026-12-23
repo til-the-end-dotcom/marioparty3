@@ -1,6 +1,6 @@
-#include "common.h"
-
 // The sound effect player (a copy of libaudio's sound player with its own event queue).
+
+#include "common.h"
 
 typedef struct {
     /* 0x00 */ s16 type;

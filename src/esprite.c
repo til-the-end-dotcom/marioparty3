@@ -1,12 +1,12 @@
+// Esprites: numbered screen sprites that the rest of the game uses.
+// Each slot owns a one-member sprite group (see sprman.c). Callers pass the slot number.
+// Free slots are chained through nextFree.
+
 #include "game/esprite.h"
 #include "game/data.h"
 #include "game/sprite.h"
 #include "mallocblock.h"
 #include "include_asm.h"
-
-// Esprites: numbered screen sprites that the rest of the game uses.
-// Each slot owns a one-member sprite group (see sprman.c). Callers pass the slot number.
-// Free slots are chained through nextFree.
 
 // malloc
 void HuMemMemoryFreePerm(void *ptr);

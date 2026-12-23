@@ -1,3 +1,6 @@
+// Board models: creation, per-frame placement, drop shadows and motion (animation) data.
+// Motion data is shared between models and freed when its use count drops to zero.
+
 #include "common.h"
 #include "malloc.h"
 #include "F9DE0.h"
@@ -6,9 +9,6 @@
 #include "ECA50.h"
 #include "EC3B0.h"
 #include "1006F0.h"
-
-// Board models: creation, per-frame placement, drop shadows and motion (animation) data.
-// Motion data is shared between models and freed when its use count drops to zero.
 
 typedef struct UnkObj {
     Object *object;

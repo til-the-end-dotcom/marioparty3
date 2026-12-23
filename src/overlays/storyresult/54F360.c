@@ -95,7 +95,8 @@ s16 storyResult_SavedGradeCount(void) {
 
 void SLSaveStoryNoCopy(s32);
 
-// Save the story in progress: copy the current grades aside and set the flag that such a save exists.
+// Save the story in progress: copy the current grades aside and set the flag that such a save
+// exists.
 void storyResult_StorySaveCopy(void) {
     s32 i;
 
@@ -1415,7 +1416,8 @@ extern u8 storyResult_GradeScoreList[];
 extern u8 storyResult_OverallScoreList[];
 extern u8 storyResult_OverallLimitList[];
 
-// Work out the overall grade from the twelve stage grades and the last battle's, or -1 if not finished.
+// Work out the overall grade from the twelve stage grades and the last battle's, or -1 if not
+// finished.
 s16 storyResult_OverallGradeGet(s16 player) {
     u8 *last;
     u8 *marks;
@@ -1462,8 +1464,8 @@ s16 storyResult_OverallGradeGet(s16 player) {
     return j;
 }
 
-// Start a grade chart process. Mode 0 shows a character's record, 1 the current grades as a finished
-// chart and 2 the chart after a stage.
+// Start a grade chart process. Mode 0 shows a character's record, 1 the current grades as a
+// finished chart and 2 the chart after a stage.
 Process *storyResult_ChartCreate(s16 mode, s16 player) {
     StoryResultArg *arg;
     Process *prc;

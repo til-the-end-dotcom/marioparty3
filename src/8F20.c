@@ -1,11 +1,11 @@
-#include "common.h"
-#include "graphics.h"
-
 // The audio manager: the audio thread, its RSP tasks and the ROM sample cache.
 // Each retrace it builds one command list, sends it to the scheduler and plays
 // the buffer finished the time before.
 // Sample data is read from ROM into a list of buffers, which are reused once
 // they have not been used for bufferLifetime frames.
+
+#include "common.h"
+#include "graphics.h"
 
 typedef struct MP3DmaNode {
     ALLink link;

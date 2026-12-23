@@ -1,7 +1,8 @@
 #include "common.h"
 
-// Fixed-point rotation matrix that points along the direction (x, y, z) (its third row is the reverse of
-// the direction) with a roll of angle around it. Leaves m unchanged if the direction is zero.
+// Fixed-point rotation matrix that points along the direction (x, y, z) (its third row is the
+// reverse of the direction) with a roll of angle around it. Leaves m unchanged if the direction is
+// zero.
 void HuMtxOrient(Mtx *m, f32 angle, f32 x, f32 y, f32 z) {
     s32 e[3][3];
     f32 s, c;

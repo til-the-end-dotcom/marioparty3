@@ -99,7 +99,7 @@ void MBDVecRotateZ(Vec *vec, f32 angle) {
 // Rotate a vector by an angle around an axis (the axis gets normalized).
 void MBDVecRotateAxis(Vec *vec, Vec *axis, f32 angle) {
     Vec origPos;
-    f32 unused1; // the unused locals below were meant to hold values in the maths
+    f32 unused1; // the unused locals below were meant to hold values in the math
     f32 unused2;
     f32 unused3;
     f32 unused4;

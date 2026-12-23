@@ -1251,7 +1251,8 @@ void MBDCurPlayerTurnCreate(void) {
                 }
                 MBDPlayerMotionSet(-1, -1, 2);
                 masu = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
-                // Count the kind of space landed on, one s16 per player: halfWordBytes[2] is 0x42 Happening,
+                // Count the kind of space landed on, one s16 per player: halfWordBytes[2] is 0x42
+                // Happening,
     // [4] 0x46 Game Guy, [6] 0x4A Reverse, [8] 0x4E Mini-Game, [10] 0x52 Power Up, [12] 0x56 basic.
                 switch (MBDMasuGet(masu)->space_type) {
                     case 2:

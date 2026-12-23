@@ -569,7 +569,7 @@ s32 mgResultBoard_CoinTurn(omObjData *obj, s8 row, s16 num) {
     return 1;
 }
 
-// Turn a row's three coin digits in the gain colour.
+// Turn a row's three coin digits in the gain color.
 s32 mgResultBoard_CoinGainTurn(omObjData *obj, s8 row, s16 num) {
     s16 digits[3];
     s8 i;

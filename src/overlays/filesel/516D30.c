@@ -2487,7 +2487,8 @@ void filesel_KeyboardFade(s32 sel) {
 
     count++;
     do {
-        rate = 1.0f; // the do-while (probably a macro) stops gcc from folding the 1.0f into the code below
+        // the do-while (probably a macro) stops gcc from folding the 1.0f into the code below
+        rate = 1.0f;
     } while (0);
     if (fadeIn) {
         alpha = rate * 255.0f;

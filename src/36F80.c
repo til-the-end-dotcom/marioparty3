@@ -1,10 +1,10 @@
+// Game text: the string data is a table of directories in ROM, each a compressed list of strings.
+// A message id is (directory << 8) | string number.
+
 #include "common.h"
 #include "malloc.h"
 #include "rom.h"
 #include "decode.h"
-
-// Game text: the string data is a table of directories in ROM, each a compressed list of strings.
-// A message id is (directory << 8) | string number.
 
 // string table parsing code.
 

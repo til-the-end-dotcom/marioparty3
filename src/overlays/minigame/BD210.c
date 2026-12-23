@@ -1,7 +1,7 @@
-#include "common.h"
-
 // Shared minigame code: a "model object" that plays its motion and then lets out 20 pieces, which
 // fly to a target point. No C code calls MgModelObjCreate.
+
+#include "common.h"
 
 typedef struct {
     /* 0x00 */ char unk00[0x10];

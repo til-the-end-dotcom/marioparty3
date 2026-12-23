@@ -780,7 +780,7 @@ void pickingPanic_SetModelValue(s16 model, s32 value) {
     *(f32 *)&m->hmf->unk98->unk08 = (s16)value;
 }
 
-// Slot 0 also updates team 0 afterwards.
+// Slot 0 also updates team 0 afterward.
 void pickingPanic_InitPlayer0(omObjData *obj) {
     pickingPanic_InitPlayer(obj, 0);
     obj->func = (void *)pickingPanic_UpdateTeam0;
@@ -791,7 +791,7 @@ void pickingPanic_InitPlayer1(omObjData *obj) {
     obj->func = NULL;
 }
 
-// Slot 2 also updates team 1 afterwards.
+// Slot 2 also updates team 1 afterward.
 void pickingPanic_InitPlayer2(omObjData *obj) {
     pickingPanic_InitPlayer(obj, 2);
     obj->func = (void *)pickingPanic_UpdateTeam1;
@@ -889,7 +889,8 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
     u8 secondSlot = team * 2 + 1;
     // Computer players, by level (the last four columns are for a human partner). Rows: chance out
     // of 256 of waiting 2 swings rather than 1 before a grab, spread of the throw frame, catch
-    // chance out of 256 per frame, chance out of 256 of waiting a swing (60 frames) before the drop.
+    // chance out of 256 per frame, chance out of 256 of waiting a swing (60 frames) before the
+    // drop.
     u8 comTable[4][8] = {
         { 0xA0, 0x60, 0x20, 0x08, 0x80, 0x60, 0x40, 0x0A },
         { 0x09, 0x05, 0x03, 0x02, 0x07, 0x05, 0x03, 0x02 },

@@ -1,9 +1,3 @@
-#include "common.h"
-#include "game/object.h"
-#include "game/pause.h"
-#include "malloc.h"
-#include "mallocblock.h"
-
 // Object manager: the per-overlay list of game objects and processes, and overlay switching.
 // Objects run their func once a frame from omMain, and their first model follows
 // trans, rot and scale.
@@ -11,6 +5,12 @@
 // Object stat bits seen here: 1 or 2 skip entirely, 4 set on creation, 0x08/0x10/0x40 do not
 // run func (0x10 debug and minigame pause, 0x40 "all pause"), 0x100 do not move the model,
 // 0x20 is left alone by the debug and minigame pauses, 0x80 by "all pause".
+
+#include "common.h"
+#include "game/object.h"
+#include "game/pause.h"
+#include "malloc.h"
+#include "mallocblock.h"
 
 typedef struct unkProcessStruct {
     u16 stat;

@@ -1,12 +1,12 @@
+// Players on the board: positions on spaces, facing, walking between spaces and
+// other small turn helpers.
+
 #include "common.h"
 #include "105D50.h"
 #include "FA250.h"
 #include "EC3B0.h"
 #include "10C230.h"
 #include "101840.h"
-
-// Players on the board: positions on spaces, facing, walking between spaces and
-// other small turn helpers.
 
 typedef struct UnkProcess {
     /* 0x00 */ Vec from;
@@ -58,7 +58,7 @@ void MBPlayerForwardSet(s16 playerNo) {
     MBVecForwardSet(&MBPlayerGet(playerNo)->player_obj->rot);
 }
 
-// Tilt and turn a model towards the camera.
+// Tilt and turn a model toward the camera.
 void MBModelCameraFace(Object* obj) {
     Vec dir;
     Vec flatDir;
@@ -107,7 +107,7 @@ void MBPlayerMasuSwap(s16 playerNoOne, s16 playerNoTwo) {
     playerTwo->rev = (playerTwo->rev & ~1) | (prevRev & 1);
 }
 
-// Set the colour the player's box shows for the kind of space landed on.
+// Set the color the player's box shows for the kind of space landed on.
 void MBPlayerMasuColorSet(s16 playerNo, s16 spaceType) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
     u8 newColor;
@@ -255,7 +255,7 @@ Process* MBVecSpinCreate(Vec* from, Vec* to, Vec* out, s32 frames) {
     return proc;
 }
 
-// Turn a player towards a space over a number of frames.
+// Turn a player toward a space over a number of frames.
 void MBPlayerTurnMasu(s16 playerNo, s32 frames, s16 masuAbsIndex) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
     Vec dir;
@@ -309,7 +309,7 @@ void MBPlayerPosMoveSet(s16 playerNo, s32 interpolationFrameTotal) {
     HuPrcChildWait();
 }
 
-// Move a position towards a target at a fixed speed, ending exactly on it.
+// Move a position toward a target at a fixed speed, ending exactly on it.
 static void sMBPosStepProc(void) {
     UnkVecStruct2* work = HuPrcCurrentGet()->user_data;
     f32 speed = work->speed;
@@ -328,7 +328,7 @@ static void sMBPosStepProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start a move towards a target at a fixed speed.
+// Start a move toward a target at a fixed speed.
 Process* MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed) {
     Process* proc = omAddPrcObj(sMBPosStepProc, 0x4002, 0, 0x50);
     UnkVecStruct2* work = HuMemMemoryAlloc(proc->heap, sizeof(UnkVecStruct2));

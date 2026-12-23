@@ -159,7 +159,8 @@ void fridgedBridges_ModelMtxSet(HmfModel *model, f32 (*mf)[4]) {
     guMtxF2L(mf, &MTXBuf[MTXBufNum]);
 }
 
-// Draw the model's grid cells that fall inside the camera's view triangle. Nothing in this overlay calls it.
+// Draw the model's grid cells that fall inside the camera's view triangle. Nothing in this overlay
+// calls it.
 void fridgedBridges_GridDraw(FridgedDrawSet *set, HmfModel *model) {
     FridgedVec3s tri[3];
     f32 mf[4][4];

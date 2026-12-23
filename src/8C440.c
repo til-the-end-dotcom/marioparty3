@@ -1,6 +1,7 @@
 #include "common.h"
 
-// Rotate a fixed-point matrix about the X axis: out = RotX(angle) * m (row vectors, so the rotation applies first)
+// Rotate a fixed-point matrix about the X axis: out = RotX(angle) * m (row vectors, so the rotation
+// applies first)
 void HuMtxRotXCat(Mtx *m, f32 angle, Mtx *out) {
     f32 src[4][4];
     f32 dst[4][4];

@@ -35,7 +35,7 @@ extern omObjData *cosmicCoaster_CartObj[];
 
 typedef struct CcDepth {
     char pad0[8];
-    f32 z; // the cart's distance travelled
+    f32 z; // the cart's distance traveled
 } CcDepth;
 extern omObjData *cosmicCoaster_CourseObj;
 
@@ -382,7 +382,7 @@ typedef struct CosmicCoasterRaceData {
     /* 0x00 */ s16 team;
     /* 0x02 */ s16 player[2];
     /* 0x06 */ s16 finished;
-    /* 0x08 */ f32 dist;      // distance travelled
+    /* 0x08 */ f32 dist;      // distance traveled
     /* 0x0C */ f32 prevDist;
     /* 0x10 */ f32 x[2];      // each rider's part of the cart
     /* 0x18 */ f32 tilt[2];

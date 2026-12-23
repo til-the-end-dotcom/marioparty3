@@ -1,3 +1,5 @@
+// Shared minigame code: player object setup, small setters, areas, holding and facing helpers.
+
 #include "overlays/minigame.h"
 #include "gcc/memory.h"
 #include "game/gamework_data.h"
@@ -6,8 +8,6 @@
 #include "mallocblock.h"
 #include "include_asm.h"
 #include "macros.h"
-
-// Shared minigame code: player object setup, small setters, areas, holding and facing helpers.
 
 // EXTERN
 

@@ -152,7 +152,8 @@ void puddlePaddle_MainInit(omObjData *obj);
 void puddlePaddle_CheckExitRequest(omObjData *obj);
 void HmfSprInit(s32);
 
-// Set up the object manager, lights and camera, load the message characters and add the main objects.
+// Set up the object manager, lights and camera, load the message characters and add the main
+// objects.
 void puddlePaddle_Setup(void) {
     u8 camIndex;
 
@@ -986,7 +987,8 @@ extern s16 puddlePaddle_CoinsInARow;
 void puddlePaddle_LaunchItem(s16 index, s16 type, f32 angle, f32 pitch, s16 model);
 s16 puddlePaddle_FindFreeItem(s16 kind);
 
-// When the throwing motion reaches the release frames, throw two to four items in different directions.
+// When the throwing motion reaches the release frames, throw two to four items in different
+// directions.
 void puddlePaddle_ThrowItems(PuddleObjModelRef *ref) {
     omObjData *obj = ref->obj;
     f32 angles[6];

@@ -1,8 +1,8 @@
-#include "common.h"
-#include "pad.h"
-
 // Access to the game work that is kept in the save: minigame unlocks and records,
 // per board play counts and the two sets of flags.
+
+#include "common.h"
+#include "pad.h"
 
 extern s32 GWContConnectedF;
 

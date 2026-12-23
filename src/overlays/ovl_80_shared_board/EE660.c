@@ -1,3 +1,8 @@
+// The dice block and its number, the hidden blocks (star, item, coins) that are hit the
+// same way, and music volume fades.
+// Dice types: 0 normal (1..10), 3 rolls 1..3, 5 rolls nothing. Mode 1 is the turn order
+// roll, where no two players may get the same number.
+
 #include "common.h"
 #include "EE660.h"
 #include "101840.h"
@@ -11,11 +16,6 @@
 #include "106A50.h"
 #include "ECA50.h"
 #include "F5E80.h"
-
-// The dice block and its number, the hidden blocks (star, item, coins) that are hit the
-// same way, and music volume fades.
-// Dice types: 0 normal (1..10), 3 rolls 1..3, 5 rolls nothing. Mode 1 is the turn order
-// roll, where no two players may get the same number.
 
 typedef struct DiceRollWork {
     s32 playerNo;
@@ -156,7 +156,7 @@ static void sMBDiceBlockMain(omObjData *obj) {
     }
 }
 
-// Keep the rolled number above the player and move it towards its place on screen.
+// Keep the rolled number above the player and move it toward its place on screen.
 static void sMBDiceNumberMain(omObjData *obj) {
     UnkDiceRelated *entry;
     Vec pos;

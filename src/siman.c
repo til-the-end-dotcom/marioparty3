@@ -1,11 +1,11 @@
-#include "common.h"
-#include "process.h"
-#include "siman.h"
-
 // The serial interface manager: one thread that owns the SI bus (controllers,
 // rumble, controller pak). Other threads send it functions to run.
 // Clients are functions it calls on its own: type 0 every retrace, type 1 when
 // the reset button is pressed.
+
+#include "common.h"
+#include "process.h"
+#include "siman.h"
 
 // Create the SI queues and start the SI thread.
 // TODO: find the SI thread stack size.
@@ -82,7 +82,8 @@ s32 _RemoveSIClient(functionListEntry *entry) {
     while (cur != NULL) {
         // Check if the node is the one we're looking for
         if (cur == entry) {
-            // If this wasn't at the start of the list (previous node is nonnull), remove it from the list
+            // If this wasn't at the start of the list (previous node is nonnull), remove it from
+            // the list
             if (prev != NULL) {
                 prev->child = entry->child;
             } else {

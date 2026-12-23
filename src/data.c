@@ -1,12 +1,12 @@
+// The file system in ROM: a table of directories, each with a table of files.
+// A file number is (directory << 16) | file. One directory table is cached.
+
 #include "common.h"
 #include "game/data.h"
 #include "rom.h"
 #include "malloc.h"
 #include "mallocblock.h"
 #include "decode.h"
-
-// The file system in ROM: a table of directories, each with a table of files.
-// A file number is (directory << 16) | file. One directory table is cached.
 
 // -----------------------------------------------------------------
 

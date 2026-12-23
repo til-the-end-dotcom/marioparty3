@@ -362,7 +362,8 @@ void duel02_BankObjMain(void);
 extern u8 duel02_CpuReachTbl1[];
 extern u8 duel02_CpuReachTbl2[];
 
-// Front partner effects that finish off the defender at once: instant KO (3) and the 2-HP attack (8).
+// Front partner effects that finish off the defender at once: instant KO (3) and the 2-HP attack
+// (8).
 #define DUEL_INSTANT_KO(att, def, ret)                                                               \
     if ((att)->stats.partners.frontID == 8 && (def)->star < 2) {                                     \
         return ret;                                                                                  \
@@ -412,7 +413,7 @@ void duel02_BranchHelpKill(void) {
     MgPlayerIndexGet(duel02_HelpWin4);
 }
 
-// Set up the board and both players for a new game.
+// Make this the current map and go to overlay 0x5A.
 void duel02_GameStart(void) {
     GwSystem.current_board_index = 1;
     omInitObjMan(0xA, 0);
@@ -421,16 +422,16 @@ void duel02_GameStart(void) {
 
 // Set the starting values of a new game.
 void duel02_GameInit(void) {
-    s8 sp10;
-    s8 sp11;
+    s8 link;
+    s8 idx;
 
     omInitObjMan(0xA, 0);
     MBDMasuInit();
     MBDMasuDataRead(0x13, 0x242);
-    MBDMasuLinkFind(0x1E, &sp10, &sp11);
-    MBDMoveMasuSet(0, sp10, sp11);
-    MBDMasuLinkFind(0x1D, &sp10, &sp11);
-    MBDMoveMasuSet(1, sp10, sp11);
+    MBDMasuLinkFind(0x1E, &link, &idx);
+    MBDMoveMasuSet(0, link, idx);
+    MBDMasuLinkFind(0x1D, &link, &idx);
+    MBDMoveMasuSet(1, link, idx);
     GwPlayer[0].nnlink = -1;
     GwPlayer[0].nnidx = -1;
     GwPlayer[1].nnlink = -1;
@@ -444,17 +445,17 @@ void duel02_GameInit(void) {
 }
 
 // Get the direction sideways from a vector.
-void duel02_VecSideDirGet(s32 arg0, s32 arg1, Vec *arg2) {
+void duel02_VecSideDirGet(s32 from, s32 to, Vec *dir) {
     f32 angle;
 
-    MBDVecDirGet(arg0, arg1, arg2);
-    angle = MBDVecAngleGet(arg2) + 15.0f;
-    arg2->x = sindf(angle);
-    arg2->z = cosdf(angle);
+    MBDVecDirGet(from, to, dir);
+    angle = MBDVecAngleGet(dir) + 15.0f;
+    dir->x = sindf(angle);
+    dir->z = cosdf(angle);
 }
 
 void MBDCamera3Dto2D(Vec *, f32 *);
-// Keep the coin display up to date.
+// Pop up a sprite (file 0x1301EC) at a 3D position, bounce it for 20 frames and remove it.
 void duel02_CoinSprProc(void) {
     Vec *src = HuPrcCurrentGet()->user_data;
     f32 x = src->x;
@@ -492,15 +493,15 @@ void duel02_CoinSprProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Create the coin display in the middle of the map.
-Process *duel02_CoinSprCreate(Object *arg0) {
+// Start that pop-up at an object's position.
+Process *duel02_CoinSprCreate(Object *obj) {
     Process *process = omAddPrcObj(duel02_CoinSprProc, 10, 0, 0x40);
     DuelPrcVec *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcVec));
 
     process->user_data = work;
-    work->pos.x = arg0->coords.x;
-    work->pos.y = arg0->coords.y;
-    work->pos.z = arg0->coords.z;
+    work->pos.x = obj->coords.x;
+    work->pos.y = obj->coords.y;
+    work->pos.z = obj->coords.z;
     return process;
 }
 
@@ -547,15 +548,15 @@ void duel02_PartnerHopProc(void) {
 }
 
 // Start a partner's hop.
-Process *duel02_PartnerHopCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+Process *duel02_PartnerHopCreate(s32 player, s32 obj, s32 delay, s32 wait) {
     Process *process = omAddPrcObj(duel02_PartnerHopProc, 10, 0, 0x40);
     DuelPrcArgs *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcArgs));
 
     process->user_data = work;
-    work->unk_00 = arg0;
-    work->unk_04 = arg1;
-    work->unk_08 = arg2;
-    work->unk_0C = arg3;
+    work->unk_00 = player;
+    work->unk_04 = obj;
+    work->unk_08 = delay;
+    work->unk_0C = wait;
     return process;
 }
 
@@ -579,12 +580,13 @@ void duel02_AttackPosGet(Object *obj, Object *target, GW_PLAYER *player, Vec *po
     HuVecAdd(pos, pos, &offset);
 }
 
-// Stop the camera move.
+// Point the camera at the saved camera point (mbdSavedPlayerPos).
 void duel02_CameraStop(void) {
     MBDCameraFocusVecSet(&mbdSavedPlayerPos);
 }
 
-// Speed up and move the saved position toward the target.
+// Glide the camera point to the defender, or to the player when hitFlags has neither bit 1 nor 8,
+// at speed + 0.5. TODO: defenderObj is a pointer
 void duel02_PosMoveFaster(Object *obj, GW_PLAYER *player, s32 flags, f32 speed) {
     speed += 0.5f;
     if (flags & 9) {
@@ -594,7 +596,8 @@ void duel02_PosMoveFaster(Object *obj, GW_PLAYER *player, s32 flags, f32 speed) 
     }
 }
 
-// Move the saved position toward the target.
+// Move the camera point to the defender, or to the player when hitFlags has neither bit 1 nor
+// 8. TODO: defenderObj is a pointer
 void duel02_PosTurnMove(Object *obj, GW_PLAYER *player, s32 flags) {
     if (flags & 9) {
         MBDPlayerPosMoveCreate(&mbdSavedPlayerPos, &obj->coords, &mbdSavedPlayerPos);
@@ -603,7 +606,8 @@ void duel02_PosTurnMove(Object *obj, GW_PLAYER *player, s32 flags) {
     }
 }
 
-// Move the camera toward its target.
+// Shake the camera: move it by random offsets up to strength, lowering strength by decay every two
+// frames.
 void duel02_CameraMoveProc(void) {
     s32 *args = HuPrcCurrentGet()->user_data;
     s32 strength = args[0];
@@ -628,30 +632,31 @@ void duel02_CameraMoveProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start a camera move.
-Process *duel02_CameraMoveStart(s32 arg0, s32 arg1) {
+// Start a camera shake.
+Process *duel02_CameraMoveStart(s32 strength, s32 decay) {
     Process *process = omAddPrcObj(duel02_CameraMoveProc, 10, 0, 0x40);
     DuelPrcArgs *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcArgs));
 
     process->user_data = work;
-    work->unk_00 = arg0;
-    work->unk_04 = arg1;
+    work->unk_00 = strength;
+    work->unk_04 = decay;
     return process;
 }
 
 extern s32 mbdPauseWork;
 extern Object *duel02_CoinModel;
 extern Object *duel02_CoinDigitModel;
-// Set up a partner's model for an attack.
-void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
-    GW_PLAYER *player = MBDGetPlayerStruct(arg0);
+// Swap a Bob-omb partner (ID 3, read here through the prize fields) for model 0x28 (modes 0 and 2)
+// or put it back (1 and 3). Modes 2 and 3 only handle the partner in the attacked place.
+void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
+    GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
     Object *partner;
     Object *obj;
 
-    switch (arg1) {
+    switch (mode) {
         case 0:
             if (player->stats.prize.gamblePrize == 3) {
-                partner = MBDGetPlayerPartnerRef(arg0, 0);
+                partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                 obj = MBDModelCreate(0x28, 0);
                 duel02_CoinModel = obj;
                 HuVecCopy3F(&obj->coords, &partner->coords);
@@ -659,7 +664,7 @@ void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
                 MBDModelDispOff(partner);
             }
             if (player->stats.prize.duelNo == 3) {
-                partner = MBDGetPlayerPartnerRef(arg0, 1);
+                partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                 obj = MBDModelCreate(0x28, 0);
                 duel02_CoinDigitModel = obj;
                 HuVecCopy3F(&obj->coords, &partner->coords);
@@ -669,12 +674,12 @@ void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
             break;
         case 1:
             if (player->stats.prize.gamblePrize == 3) {
-                partner = MBDGetPlayerPartnerRef(arg0, 0);
+                partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                 MBDModelKill(duel02_CoinModel);
                 MBDModelDispOn(partner);
             }
             if (player->stats.prize.duelNo == 3) {
-                partner = MBDGetPlayerPartnerRef(arg0, 1);
+                partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                 MBDModelKill(duel02_CoinDigitModel);
                 MBDModelDispOn(partner);
             }
@@ -684,7 +689,7 @@ void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
                 case 1:
                 case 3:
                     if (player->stats.prize.gamblePrize == 3) {
-                        partner = MBDGetPlayerPartnerRef(arg0, 0);
+                        partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                         obj = MBDModelCreate(0x28, 0);
                         duel02_CoinModel = obj;
                         HuVecCopy3F(&obj->coords, &partner->coords);
@@ -695,7 +700,7 @@ void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
                 case 0:
                 case 2:
                     if (player->stats.prize.duelNo == 3) {
-                        partner = MBDGetPlayerPartnerRef(arg0, 1);
+                        partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                         obj = MBDModelCreate(0x28, 0);
                         duel02_CoinDigitModel = obj;
                         HuVecCopy3F(&obj->coords, &partner->coords);
@@ -710,7 +715,7 @@ void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
                 case 1:
                 case 3:
                     if (player->stats.prize.gamblePrize == 3) {
-                        partner = MBDGetPlayerPartnerRef(arg0, 0);
+                        partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                         MBDModelKill(duel02_CoinModel);
                         MBDModelDispOn(partner);
                     }
@@ -718,7 +723,7 @@ void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
                 case 0:
                 case 2:
                     if (player->stats.prize.duelNo == 3) {
-                        partner = MBDGetPlayerPartnerRef(arg0, 1);
+                        partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                         MBDModelKill(duel02_CoinDigitModel);
                         MBDModelDispOn(partner);
                     }
@@ -728,9 +733,9 @@ void duel02_PartnerModelSet(s32 arg0, s32 arg1) {
     }
 }
 
-// Create a copy of a partner's model for an attack.
-Object *duel02_PartnerModelCreate(s32 arg0) {
-    Object *obj = MBDModelCreate(arg0 & 0xFF, 0);
+// Create a hidden effect model for an attack.
+Object *duel02_PartnerModelCreate(s32 modelNo) {
+    Object *obj = MBDModelCreate(modelNo & 0xFF, 0);
 
     Hu3DModelAttrChange(obj->omObj1->model[0], 0x180, 0);
     Hu3DModelTaskModeSet(obj->omObj1->model[0], 0x1800);
@@ -741,11 +746,11 @@ Object *duel02_PartnerModelCreate(s32 arg0) {
     return obj;
 }
 
-// Show a model.
-void duel02_ModelShow(Object *arg0, Vec *arg1) {
-    MBDModelDispOn(arg0);
-    Hu3DMotionAttrChange(arg0->omObj1->model[0], 3, 0);
-    HuVecCopy3F(&arg0->coords, arg1);
+// Show an effect model at a position and start its animation.
+void duel02_ModelShow(Object *obj, Vec *pos) {
+    MBDModelDispOn(obj);
+    Hu3DMotionAttrChange(obj->omObj1->model[0], 3, 0);
+    HuVecCopy3F(&obj->coords, pos);
 }
 
 #define MODEL_ROTY(o, ang)                                                                                            \
@@ -759,12 +764,12 @@ void duel02_ModelShow(Object *arg0, Vec *arg1) {
                     HmfModelData[(o)->omObj1->model[0]].mtx[13] = HmfModelData[(o)->omObj1->model[0]].mtx[14] = 0.0f; \
     HmfModelData[(o)->omObj1->model[0]].mtx[5] = HmfModelData[(o)->omObj1->model[0]].mtx[15] = 1.0f
 
-// Koopa partner's attack.
-void duel02_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Koopa attack: Koopa dashes to the defender, hits and goes back. At level 2 it spins up first.
+void duel02_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
     Vec diff;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     Process *spin[2] = { NULL, NULL };
     Vec mid;
@@ -776,76 +781,76 @@ void duel02_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
     f32 spd;
 
     MBDPartnerMotionLoad(0);
-    if (arg5 == 1) {
+    if (level == 1) {
         spark = duel02_PartnerModelCreate(0x45);
     }
-    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[arg5 * 4], 0);
+    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[level * 4], 0);
     Hu3DModelTaskModeSet(ghost->omObj1->model[0], 0);
     Hu3DModelRemakeStatic(ghost->omObj1->model[0]);
     MBDModelTempAllocFree(ghost);
     MBDModelDispOff(ghost);
-    if (arg5 == 2) {
+    if (level == 2) {
         shadow = MBDModelCreate(0x56, 0);
         MBDModelTempAllocFree(shadow);
         MBDModelDispOff(shadow);
     }
     duel02_CameraStop();
     HuAudFXPlay(0x25A);
-    MBDPartnerMotionPlay(arg2, 0, 0);
-    MBDModelMotionWait(arg2);
-    MBDPartnerMotionPlay(arg2, 1, 2);
-    if (arg5 == 2) {
+    MBDPartnerMotionPlay(attackerObj, 0, 0);
+    MBDModelMotionWait(attackerObj);
+    MBDPartnerMotionPlay(attackerObj, 1, 2);
+    if (level == 2) {
         HuAudFXPlay(0x1D6);
         ang = 0.0f;
         for (spd = 0.0f; spd <= 30.0f; spd += 2.0f) {
             HuPrcVSleep();
             ang += spd;
-            MODEL_ROTY(arg2, ang);
+            MODEL_ROTY(attackerObj, ang);
         }
-        spin[0] = MBDModelMtxSpinCreate(arg2, ang, 30.0f, -1);
-        HuVecCopy3F(&shadow->coords, &arg2->coords);
+        spin[0] = MBDModelMtxSpinCreate(attackerObj, ang, 30.0f, -1);
+        HuVecCopy3F(&shadow->coords, &attackerObj->coords);
         MBDModelDispOn(shadow);
         spin[1] = MBDModelMtxSpinCreate(shadow, 0.0f, 30.0f, -1);
         HuPrcSleep(20);
     }
-    duel02_AttackPosGet(arg2, arg3, player, &target, &start, 6.0f);
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &target, &arg2->coords, 3.0f));
-    HuVecSubtract(&diff, &arg2->coords, &target);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &target, &start, 6.0f);
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &target, &attackerObj->coords, 3.0f));
+    HuVecSubtract(&diff, &attackerObj->coords, &target);
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&target, &ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, &target, &ghost->coords, 3.0f));
-    if (arg5 == 2) {
+    if (level == 2) {
         HuPrcChildLink(process, MBDPosMoveCreate(&shadow->coords, &target, &shadow->coords, 3.0f));
     }
-    duel02_PosMoveFaster(arg3, player, arg4, 3.0f);
-    if (arg4 & 8) {
-        duel02_PartnerHopCreate((s32)player, (s32)arg3, HuVecGetLength3F(&diff) / 3.0f, 20);
+    duel02_PosMoveFaster(defenderObj, player, hitFlags, 3.0f);
+    if (hitFlags & 8) {
+        duel02_PartnerHopCreate((s32)player, (s32)defenderObj, HuVecGetLength3F(&diff) / 3.0f, 20);
         HuPrcChildWait();
         MBDModelDispOff(ghost);
     } else {
         HuPrcChildWait();
         MBDModelDispOff(ghost);
-        if (arg5 == 1) {
-            duel02_ModelShow(spark, &arg2->coords);
+        if (level == 1) {
+            duel02_ModelShow(spark, &attackerObj->coords);
         }
-        if (arg4 & 1) {
-            HuVecAdd(&mid, &arg3->coords, &arg2->coords);
+        if (hitFlags & 1) {
+            HuVecAdd(&mid, &defenderObj->coords, &attackerObj->coords);
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
-            if (arg5 == 1) {
-                duel02_VecSideDirGet((s32)&arg3->coords, (s32)&spark->coords, &spark->rot);
-                duel02_ModelShow(spark, &arg3->coords);
+            if (level == 1) {
+                duel02_VecSideDirGet((s32)&defenderObj->coords, (s32)&spark->coords, &spark->rot);
+                duel02_ModelShow(spark, &defenderObj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel02_SparkleFile);
                 MBDPtclModelPosSet(effect, &mid);
             }
         } else {
-            HuVecAdd(&mid, &player->player_obj->coords, &arg2->coords);
+            HuVecAdd(&mid, &player->player_obj->coords, &attackerObj->coords);
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
-            if (arg5 == 1) {
+            if (level == 1) {
                 duel02_VecSideDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, &spark->rot);
                 duel02_ModelShow(spark, &player->player_obj->coords);
             } else {
@@ -854,24 +859,24 @@ void duel02_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             }
         }
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
             HuAudFXPlay((mbdPartnerResultF & 8) ? 0x1CE : 0x1CD);
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
-            if (!(arg4 & 1)) {
+            if (!(hitFlags & 1)) {
                 HuAudFXPlay((mbdPartnerResultF & 1) ? 0x1CE : 0x1CD);
             }
         }
     }
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &start, &arg2->coords, 3.0f));
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &start, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&start, &ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, &start, &ghost->coords, 3.0f));
-    if (arg5 == 2) {
+    if (level == 2) {
         HuPrcChildLink(process, MBDPosMoveCreate(&shadow->coords, &start, &shadow->coords, 3.0f));
     }
     HuPrcChildWait();
@@ -879,21 +884,21 @@ void duel02_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
     if (spin[0] != NULL) {
         omDelPrcObj(spin[0]);
     }
-    if (arg5 == 2) {
+    if (level == 2) {
         if (spin[1] != NULL) {
             omDelPrcObj(spin[1]);
         }
         MBDModelDispOff(shadow);
     }
-    MODEL_ROTY(arg2, 0.0f);
-    MBDPartnerMotionPlay(arg2, 0, 0);
-    Hu3DMotionAttrChange(arg2->omObj1->model[0], 0, 4);
-    Hu3DMotionTimeSet(arg2->omObj1->model[0], 1000.0f);
-    MBDModelMotionStartWait(arg2);
-    MBDMotionSet(arg2, -1, 2);
-    MBDPartnerPosSet(arg0);
+    MODEL_ROTY(attackerObj, 0.0f);
+    MBDPartnerMotionPlay(attackerObj, 0, 0);
+    Hu3DMotionAttrChange(attackerObj->omObj1->model[0], 0, 4);
+    Hu3DMotionTimeSet(attackerObj->omObj1->model[0], 1000.0f);
+    MBDModelMotionStartWait(attackerObj);
+    MBDMotionSet(attackerObj, -1, 2);
+    MBDPartnerPosSet(playerIndex);
     MBDModelKill(ghost);
-    if (arg5 == 1) {
+    if (level == 1) {
         MBDModelKill(spark);
     } else {
         MBDModelKill(shadow);
@@ -918,13 +923,14 @@ void duel02_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
                     HmfModelData[(o)->omObj1->model[0]].mtx[13] = HmfModelData[(o)->omObj1->model[0]].mtx[14] = 0.0f; \
     HmfModelData[(o)->omObj1->model[0]].mtx[5] = HmfModelData[(o)->omObj1->model[0]].mtx[15] = 1.0f
 
-// Goomba partner's attack.
-void duel02_GoombaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Goomba attack: Goomba walks up, jumps onto the defender and goes back. At level 2 it spins in
+// the air.
+void duel02_GoombaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
     s32 ids[2];
     Vec mid;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     Object *shadow = NULL;
     Process *spin;
@@ -938,105 +944,105 @@ void duel02_GoombaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     ids[0] = 0x48;
     ids[1] = 0x49;
     spin = NULL;
-    spark = duel02_PartnerModelCreate(ids[arg5 - 1]);
-    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[arg5 * 4], 0);
+    spark = duel02_PartnerModelCreate(ids[level - 1]);
+    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[level * 4], 0);
     Hu3DModelTaskModeSet(ghost->omObj1->model[0], 0);
     Hu3DModelRemakeStatic(ghost->omObj1->model[0]);
     MBDModelTempAllocFree(ghost);
     MBDModelDispOff(ghost);
-    if (arg5 == 2) {
+    if (level == 2) {
         shadow = MBDModelCreate(0x56, 0);
         MBDModelTempAllocFree(shadow);
         MBDModelDispOff(shadow);
     }
     MBDPartnerMotionLoad(1);
-    MBDMotionSet(arg2, 0, 2);
-    duel02_AttackPosGet(arg2, arg3, player, &target, &start, 7.0f);
+    MBDMotionSet(attackerObj, 0, 2);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &target, &start, 7.0f);
     duel02_CameraStop();
-    duel02_PosMoveFaster(arg3, player, arg4, 3.0f);
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &target, &arg2->coords, 3.0f));
+    duel02_PosMoveFaster(defenderObj, player, hitFlags, 3.0f);
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &target, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&target, &ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, &target, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDModelDispOff(ghost);
-    if (arg5 == 2) {
-        HuVecCopy3F(&shadow->coords, &arg2->coords);
+    if (level == 2) {
+        HuVecCopy3F(&shadow->coords, &attackerObj->coords);
         MBDModelDispOn(shadow);
         spin = MBDModelMtxSpinCreate(shadow, 0.0f, 30.0f, -1);
         MBDObjJumpStart(shadow, vy = 3.0f, grav = -0.375f);
         MBDModelDispOn(ghost);
         MBDObjJumpStart(ghost, vy, grav);
     }
-    MBDPartnerMotionPlay(arg2, 0, 2);
-    MBDObjJumpStart(arg2, arg5 + 1.0f, -(arg5 + 1.0f) / 8.0f);
-    if (arg5 == 2) {
+    MBDPartnerMotionPlay(attackerObj, 0, 2);
+    MBDObjJumpStart(attackerObj, level + 1.0f, -(level + 1.0f) / 8.0f);
+    if (level == 2) {
         for (i = 0; i < 8; i++) {
-            MODEL_ROTY(arg2, i * 45.0f);
+            MODEL_ROTY(attackerObj, i * 45.0f);
             HuPrcVSleep();
         }
-        MODEL_ROTY(arg2, 0.0f);
+        MODEL_ROTY(attackerObj, 0.0f);
     } else {
         HuPrcSleep(8);
     }
-    arg2->velocity.z = 0.0f;
-    MBDPartnerMotionPlay(arg2, 1, 0);
-    if (arg5 == 2) {
+    attackerObj->velocity.z = 0.0f;
+    MBDPartnerMotionPlay(attackerObj, 1, 0);
+    if (level == 2) {
         if (spin != NULL) {
             omDelPrcObj(spin);
         }
         MBDModelDispOff(shadow);
         MBDModelDispOff(ghost);
     }
-    if (arg4 & 8) {
-        duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 20);
+    if (hitFlags & 8) {
+        duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 20);
     } else {
         HuPrcSleep(3);
-        duel02_ModelShow(spark, &arg2->coords);
+        duel02_ModelShow(spark, &attackerObj->coords);
         HuAudFXPlay(0x25B);
         p = &mid;
-        if (arg4 & 1) {
-            HuVecAdd(p, &arg3->coords, &arg2->coords);
+        if (hitFlags & 1) {
+            HuVecAdd(p, &defenderObj->coords, &attackerObj->coords);
         } else {
-            HuVecAdd(p, &player->player_obj->coords, &arg2->coords);
+            HuVecAdd(p, &player->player_obj->coords, &attackerObj->coords);
         }
         HuVecMulScalar(p, 0.5f, p);
-        mid.y += arg2->velocity.x;
+        mid.y += attackerObj->velocity.x;
         duel02_ModelShow(spark, p);
-        if (arg5 == 2) {
+        if (level == 2) {
             MBDModelAnimCreate(0x4B, &mid, NULL, 2.0f);
         }
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
             HuAudFXPlay((mbdPartnerResultF & 8) ? 0x1CE : 0x1CD);
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
-            if (!(arg4 & 1)) {
+            if (!(hitFlags & 1)) {
                 HuAudFXPlay((mbdPartnerResultF & 1) ? 0x1CE : 0x1CD);
             }
         }
     }
-    MBDModelMotionWait(arg2);
-    arg2->velocity.z = -(arg5 + 1.0f) / 8.0f;
-    MBDObjJumpWait(arg2);
-    MBDVecDirGet((s32)&arg2->coords, (s32)&start, &arg2->rot);
-    MBDMotionSet(arg2, 0, 2);
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &start, &arg2->coords, 3.0f));
+    MBDModelMotionWait(attackerObj);
+    attackerObj->velocity.z = -(level + 1.0f) / 8.0f;
+    MBDObjJumpWait(attackerObj);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, &attackerObj->rot);
+    MBDMotionSet(attackerObj, 0, 2);
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &start, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&start, &ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, &start, &ghost->coords, 3.0f));
     HuPrcChildWait();
-    MBDMotionSet(arg2, -1, 2);
-    MBDPartnerPosSet(arg0);
+    MBDMotionSet(attackerObj, -1, 2);
+    MBDPartnerPosSet(playerIndex);
     MBDModelKill(spark);
     MBDModelKill(ghost);
-    if (arg5 == 2) {
+    if (level == 2) {
         MBDModelKill(shadow);
     }
     MBDPartnerMotionKillAll();
@@ -1045,11 +1051,12 @@ void duel02_GoombaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
 const char duel02_SparkleFile[] = "obj1";
 
 void MBDModelHookSet(Object *, char *, s16);
-// Toad partner's attack.
-void duel02_ToadAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Toad attack: Toad walks up, swings a tool (model 0x3F) at the defender (winding up twice more
+// at level 2) and goes back.
+void duel02_ToadAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     s32 hit[2] = { 0x54, 0x55 };
     s32 eff[2] = { 0x4E, 0x4A };
@@ -1060,83 +1067,83 @@ void duel02_ToadAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 a
     Vec *m;
 
     MBDPartnerMotionLoad(2);
-    spark = duel02_PartnerModelCreate(hit[arg5 - 1]);
-    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[arg5 * 4], 0);
+    spark = duel02_PartnerModelCreate(hit[level - 1]);
+    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[level * 4], 0);
     Hu3DModelTaskModeSet(ghost->omObj1->model[0], 0);
     Hu3DModelRemakeStatic(ghost->omObj1->model[0]);
     MBDModelTempAllocFree(ghost);
     MBDModelDispOff(ghost);
     hook = MBDModelCreate(0x3F, 0);
     MBDModelDispOff(hook);
-    MBDModelHookSet(arg2, "item_hook", hook->omObj1->model[0]);
-    MBDMotionSet(arg2, 0, 2);
-    duel02_AttackPosGet(arg2, arg3, player, &target, &start, 6.0f);
+    MBDModelHookSet(attackerObj, "item_hook", hook->omObj1->model[0]);
+    MBDMotionSet(attackerObj, 0, 2);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &target, &start, 6.0f);
     duel02_CameraStop();
-    duel02_PosMoveFaster((s32)arg3, (void *)player, arg4, 3.0f);
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, (s32)&target, &arg2->coords, 3.0f));
+    duel02_PosMoveFaster((s32)defenderObj, (void *)player, hitFlags, 3.0f);
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&target, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&target, (void *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDModelDispOff(ghost);
     MBDModelDispOn(hook);
-    if (arg5 == 2) {
-        MBDPartnerMotionPlay(arg2, 0, 0);
+    if (level == 2) {
+        MBDPartnerMotionPlay(attackerObj, 0, 0);
         HuAudFXPlay(0x1D8);
         HuPrcSleep(6);
-        Hu3DMotionAttrChange(arg2->omObj1->model[0], 0, 4);
-        MBDModelMotionStartWait(arg2);
-        MBDPartnerMotionPlay(arg2, 0, 0);
+        Hu3DMotionAttrChange(attackerObj->omObj1->model[0], 0, 4);
+        MBDModelMotionStartWait(attackerObj);
+        MBDPartnerMotionPlay(attackerObj, 0, 0);
         HuAudFXPlay(0x1D8);
         HuPrcSleep(6);
-        Hu3DMotionAttrChange(arg2->omObj1->model[0], 0, 4);
-        MBDModelMotionStartWait(arg2);
+        Hu3DMotionAttrChange(attackerObj->omObj1->model[0], 0, 4);
+        MBDModelMotionStartWait(attackerObj);
     }
-    MBDPartnerMotionPlay(arg2, 0, 0);
+    MBDPartnerMotionPlay(attackerObj, 0, 0);
     HuAudFXPlay(0x1D8);
-    if (arg4 & 8) {
-        duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 20);
+    if (hitFlags & 8) {
+        duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 20);
     } else {
         HuPrcSleep(9);
         HuAudFXPlay(0x1D7);
-        if (arg5 == 2) {
+        if (level == 2) {
             HuAudFXPlay(0x1F2);
         }
         m = &mid;
         do {
-            if (arg4 & 1) {
-                HuVecAdd(m, &arg3->coords, &arg2->coords);
+            if (hitFlags & 1) {
+                HuVecAdd(m, &defenderObj->coords, &attackerObj->coords);
             } else {
-                HuVecAdd(m, &player->player_obj->coords, &arg2->coords);
+                HuVecAdd(m, &player->player_obj->coords, &attackerObj->coords);
             }
             HuVecMulScalar(m, 0.5f, m);
             MBDModelFaceCamera(spark);
             duel02_ModelShow(spark, m);
         } while (0);
-        MBDModelAnimCreate(eff[arg5 - 1], &mid, NULL, 2.0f);
+        MBDModelAnimCreate(eff[level - 1], &mid, NULL, 2.0f);
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
         }
     }
-    MBDModelMotionWait(arg2);
+    MBDModelMotionWait(attackerObj);
     MBDModelDispOff(hook);
-    MBDVecDirGet((s32)&arg2->coords, (s32)&start, (void *)&arg2->rot);
-    MBDMotionSet(arg2, 0, 2);
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, (s32)&start, &arg2->coords, 3.0f));
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (void *)&attackerObj->rot);
+    MBDMotionSet(attackerObj, 0, 2);
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&start, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&start, (void *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&start, &ghost->coords, 3.0f));
     HuPrcChildWait();
-    MBDMotionSet(arg2, -1, 2);
-    MBDPartnerPosSet(arg0);
+    MBDMotionSet(attackerObj, -1, 2);
+    MBDPartnerPosSet(playerIndex);
     MBDModelKill(hook);
     MBDModelKill(spark);
     MBDModelKill(ghost);
@@ -1144,13 +1151,14 @@ void duel02_ToadAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 a
 }
 
 void MBDBackTPLvlSet(s32);
-// Bob-omb partner's attack.
-void duel02_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Bob-omb attack: Bob-omb flashes, walks over to the player and blows up. Level 2 uses model
+// 0x27 and a second flash.
+void duel02_BobOmbAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec off;
     s32 eff[2];
     Vec mid;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     Object *flash = NULL;
     Object *spark;
@@ -1160,77 +1168,77 @@ void duel02_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
 
     eff[0] = 0x4F;
     eff[1] = 0x52;
-    spark = duel02_PartnerModelCreate(eff[arg5 - 1]);
+    spark = duel02_PartnerModelCreate(eff[level - 1]);
     HuVecCopyXYZ(&spark->scale, 2.0f, 2.0f, 2.0f);
-    if (arg5 == 2) {
+    if (level == 2) {
         HuPrcVSleep();
         flash = duel02_PartnerModelCreate(0x5B);
         HuPrcVSleep();
     }
-    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[arg5 * 4], 0);
+    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[level * 4], 0);
     Hu3DModelTaskModeSet(ghost->omObj1->model[0], 0);
     Hu3DModelRemakeStatic(ghost->omObj1->model[0]);
     MBDModelTempAllocFree(ghost);
     MBDModelDispOff(ghost);
     MBDPartnerMotionLoad(3);
-    if (arg5 == 2) {
-        MBDModelDispOff(arg2);
-        old = arg2;
-        arg2 = MBDModelCreate(0x27, 0);
-        HuVecCopy3F(&arg2->coords, &old->coords);
-        HuVecCopy3F(&arg2->rot, &old->rot);
+    if (level == 2) {
+        MBDModelDispOff(attackerObj);
+        old = attackerObj;
+        attackerObj = MBDModelCreate(0x27, 0);
+        HuVecCopy3F(&attackerObj->coords, &old->coords);
+        HuVecCopy3F(&attackerObj->rot, &old->rot);
     }
-    MBDPartnerMotionPlayShift(arg2, 0, 0, 5, 2);
+    MBDPartnerMotionPlayShift(attackerObj, 0, 0, 5, 2);
     HuAudFXPlay(0x1DC);
     HuPrcSleep(20);
     duel02_CameraStop();
-    duel02_PosMoveFaster((s32)arg3, (void *)player, arg4, 2.0f);
-    if (arg3 != NULL) {
-        HuVecCopy3F(&target, &arg3->coords);
-        MBDVecDirGet((s32)&arg2->coords, (s32)&target, (void *)&arg2->rot);
-        angle = MBDVecAngleGet(&arg2->rot) + 180.0f;
+    duel02_PosMoveFaster((s32)defenderObj, (void *)player, hitFlags, 2.0f);
+    if (defenderObj != NULL) {
+        HuVecCopy3F(&target, &defenderObj->coords);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (void *)&attackerObj->rot);
+        angle = MBDVecAngleGet(&attackerObj->rot) + 180.0f;
         off.x = sindf(angle) * 9.0f;
         off.y = 0.0f;
         off.z = cosdf(angle) * 9.0f;
         HuVecAdd(&target, &target, &off);
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, (s32)&target, &arg2->coords, 2.0f));
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&target, &attackerObj->coords, 2.0f));
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-        HuVecCopy3F(&ghost->coords, &arg2->coords);
+        HuVecCopy3F(&ghost->coords, &attackerObj->coords);
         MBDVecDirGet((s32)&ghost->coords, (s32)&target, (void *)&ghost->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 2.0f));
         HuPrcChildWait();
         MBDModelDispOff(ghost);
         HuAudFXPlay(0x256);
         HuVecCopy3F(&target, &player->player_obj->coords);
-        MBDVecDirGet((s32)&arg2->coords, (s32)&target, (void *)&arg2->rot);
-        MBDObjJumpStart(arg2, 7.5f, -0.825f);
-        HuPrcChildLink(process, ((Process * (*)(Vec *, Vec *, Vec *, s32)) MBDPlayerPosMoveCreate)(&arg2->coords, &target, &arg2->coords, 15));
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (void *)&attackerObj->rot);
+        MBDObjJumpStart(attackerObj, 7.5f, -0.825f);
+        HuPrcChildLink(process, ((Process * (*)(Vec *, Vec *, Vec *, s32)) MBDPlayerPosMoveCreate)(&attackerObj->coords, &target, &attackerObj->coords, 15));
         HuPrcChildWait();
     } else {
         HuVecCopy3F(&target, &player->player_obj->coords);
-        MBDVecDirGet((s32)&arg2->coords, (s32)&target, (void *)&arg2->rot);
-        angle = MBDVecAngleGet(&arg2->rot) + 180.0f;
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (void *)&attackerObj->rot);
+        angle = MBDVecAngleGet(&attackerObj->rot) + 180.0f;
         off.x = sindf(angle) * 6.0f / 2.0f;
         off.y = 0.0f;
         off.z = cosdf(angle) * 6.0f / 2.0f;
         HuVecAdd(&target, &target, &off);
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, (s32)&target, &arg2->coords, 2.0f));
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&target, &attackerObj->coords, 2.0f));
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-        HuVecCopy3F(&ghost->coords, &arg2->coords);
+        HuVecCopy3F(&ghost->coords, &attackerObj->coords);
         MBDVecDirGet((s32)&ghost->coords, (s32)&target, (void *)&ghost->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 2.0f));
         HuAudFXPlay(0x256);
         HuPrcChildWait();
         MBDModelDispOff(ghost);
     }
-    MBDModelDispOff(arg2);
-    arg2->coords.y += arg2->velocity.x;
-    HuVecAdd(&mid, &player->player_obj->coords, &arg2->coords);
+    MBDModelDispOff(attackerObj);
+    attackerObj->coords.y += attackerObj->velocity.x;
+    HuVecAdd(&mid, &player->player_obj->coords, &attackerObj->coords);
     HuVecMulScalar(&mid, 0.5f, &mid);
-    if (arg5 == 2) {
-        duel02_ModelShow(flash, &arg2->coords);
+    if (level == 2) {
+        duel02_ModelShow(flash, &attackerObj->coords);
         Hu3DMotionSpeedSet(flash->omObj1->model[0], 2.0f);
         MBDBackTPLvlSet(0xFF);
         HuPrcVSleep();
@@ -1242,7 +1250,7 @@ void duel02_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
         MBDBackTPLvlSet(0x40);
         HuPrcVSleep();
     }
-    if (arg5 == 1) {
+    if (level == 1) {
         duel02_ModelShow(spark, &mid);
         HuAudFXPlay(0x1DD);
     } else {
@@ -1254,8 +1262,8 @@ void duel02_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
     MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
     HuPrcSleep(30);
-    if (arg5 == 2) {
-        MBDModelKill(arg2);
+    if (level == 2) {
+        MBDModelKill(attackerObj);
         MBDModelKill(flash);
     }
     MBDModelKill(ghost);
@@ -1263,19 +1271,19 @@ void duel02_BobOmbAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     MBDPartnerMotionKillAll();
 }
 
-// Whomp partner's attack.
-void duel02_WhompAttackExec(s32 arg0, s32 arg1, Object *arg2, s32 arg3, s32 arg4, s32 arg5) {
+// Whomp attack: only its own animation (twice at level 2); no damage is shown here.
+void duel02_WhompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, s32 defenderObj, s32 hitFlags, s32 level) {
     MBDPartnerMotionLoad(5);
-    if (arg5 == 2) {
+    if (level == 2) {
         HuAudFXPlay(0x25D);
-        MBDPartnerMotionPlay(arg2, 0, 0);
-        MBDModelMotionWait(arg2);
+        MBDPartnerMotionPlay(attackerObj, 0, 0);
+        MBDModelMotionWait(attackerObj);
     }
     HuAudFXPlay(0x25D);
-    MBDPartnerMotionPlay(arg2, 0, 0);
-    MBDModelMotionWait(arg2);
-    MBDMotionSet(arg2, -1, 2);
-    MBDPartnerPosSet(arg0);
+    MBDPartnerMotionPlay(attackerObj, 0, 0);
+    MBDModelMotionWait(attackerObj);
+    MBDMotionSet(attackerObj, -1, 2);
+    MBDPartnerPosSet(playerIndex);
     MBDPartnerMotionKillAll();
 }
 
@@ -1291,12 +1299,13 @@ void duel02_WhompAttackExec(s32 arg0, s32 arg1, Object *arg2, s32 arg3, s32 arg4
     HmfModelData[(o)->omObj1->model[0]].mtx[0] = HmfModelData[(o)->omObj1->model[0]].mtx[15] = 1.0f
 #define EBF2C4 ((Process * (*)(Vec *, Vec *, Vec *, s32)) MBDPlayerPosMoveCreate)
 
-// Thwomp partner's attack.
-void duel02_ThwompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Thwomp attack: Thwomp rises, slams down next to the defender and flattens it. Does nothing
+// without a defender.
+void duel02_ThwompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
     Vec diff;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     s32 effect = -1;
     Object *obj;
@@ -1306,92 +1315,92 @@ void duel02_ThwompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     f32 scale;
     f32 angle;
 
-    if (arg3 == NULL) {
+    if (defenderObj == NULL) {
         HuPrcSleep(20);
         return;
     }
     obj = duel02_PartnerModelCreate(0x55);
-    duel02_AttackPosGet(arg2, arg3, player, &target, &start, 9.0f);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &target, &start, 9.0f);
     for (vel = 0.0f; vel <= 20.0f; vel += 2.0f) {
-        arg2->velocity.x = vel;
+        attackerObj->velocity.x = vel;
         HuPrcVSleep();
     }
     HuPrcSleep(5);
     duel02_CameraStop();
-    duel02_PosMoveFaster(arg3, player, arg4, 3.0f);
-    MODEL_ROTX(arg2, 20.0f);
-    HuVecSubtract(&diff, &target, &arg2->coords);
-    HuPrcChildLink(process, EBF2C4(&arg2->coords, &target, &arg2->coords, 10));
+    duel02_PosMoveFaster(defenderObj, player, hitFlags, 3.0f);
+    MODEL_ROTX(attackerObj, 20.0f);
+    HuVecSubtract(&diff, &target, &attackerObj->coords);
+    HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &target, &attackerObj->coords, 10));
     for (i = 20; i > 0; i--) {
-        MODEL_ROTX(arg2, i);
+        MODEL_ROTX(attackerObj, i);
         HuPrcVSleep();
     }
-    MODEL_ROTX(arg2, 0.0f);
+    MODEL_ROTX(attackerObj, 0.0f);
     HuPrcSleep(5);
     for (vel = 20.0f; vel >= 0.0f; vel -= 10.0f) {
-        arg2->velocity.x = vel;
+        attackerObj->velocity.x = vel;
         HuPrcVSleep();
     }
-    MBDModelBurstPlainCreate(0x5A, 1, &arg2->coords, 1.0f, 0);
+    MBDModelBurstPlainCreate(0x5A, 1, &attackerObj->coords, 1.0f, 0);
     HuAudFXPlay(0x1E7);
     HuAudFXPlay(0x1E8);
     HuPrcSleep(10);
-    if (arg3 != NULL) {
+    if (defenderObj != NULL) {
         HuPrcSleep(10);
         for (vel = 0.0f; vel <= 24.0f; vel += 2.0f) {
-            arg2->velocity.x = vel;
+            attackerObj->velocity.x = vel;
             HuPrcVSleep();
         }
-        HuVecCopy3F(&target, &arg3->coords);
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &target, &arg2->coords, 3.0f));
+        HuVecCopy3F(&target, &defenderObj->coords);
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &target, &attackerObj->coords, 3.0f));
         HuPrcChildWait();
         HuPrcSleep(10);
-        if (arg4 & 8) {
-            if (arg5 == 1) {
-                duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 0x37);
+        if (hitFlags & 8) {
+            if (level == 1) {
+                duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 0x37);
             } else {
-                duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 0x78);
+                duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 0x78);
             }
             for (vel = 24.0f; vel >= 0.0f; vel -= 8.0f) {
-                arg2->velocity.x = vel;
+                attackerObj->velocity.x = vel;
                 HuPrcVSleep();
             }
-            if (arg5 == 1) {
+            if (level == 1) {
                 HuAudFXPlay(0x1E7);
                 HuAudFXPlay(0x1E8);
             } else {
                 HuAudFXPlay(0x1E9);
             }
-            MBDModelBurstPlainCreate(0x5A, 1, &arg2->coords, 1.0f, 0);
+            MBDModelBurstPlainCreate(0x5A, 1, &attackerObj->coords, 1.0f, 0);
         } else {
             for (vel = 24.0f; vel >= 0.0f; vel -= 8.0f) {
                 scale = vel / 24.0f;
-                arg2->velocity.x = vel;
+                attackerObj->velocity.x = vel;
                 if (scale > 1.0f) {
                     scale = 1.0f;
                 }
                 if (scale < 0.1f) {
                     scale = 0.1f;
                 }
-                HuVecCopyXYZ(&arg3->scale, 1.0f, scale, 1.0f);
+                HuVecCopyXYZ(&defenderObj->scale, 1.0f, scale, 1.0f);
                 HuPrcVSleep();
             }
-            HuAudFXPlay((arg5 == 1) ? 0x1F3 : 0x1E9);
-            HuVecCopyXYZ(&arg3->scale, 1.0f, 0.1f, 1.0f);
-            duel02_PartnerModelSet(arg1, 2);
-            if (arg5 == 1) {
+            HuAudFXPlay((level == 1) ? 0x1F3 : 0x1E9);
+            HuVecCopyXYZ(&defenderObj->scale, 1.0f, 0.1f, 1.0f);
+            duel02_PartnerModelSet(enemyIndex, 2);
+            if (level == 1) {
                 MBDModelFaceCamera(obj);
-                duel02_ModelShow(obj, &arg3->coords);
-                MBDModelAnimCreate(0x47, &arg3->coords, NULL, 1.0f);
+                duel02_ModelShow(obj, &defenderObj->coords);
+                MBDModelAnimCreate(0x47, &defenderObj->coords, NULL, 1.0f);
             } else {
                 dust = MBDModelCreate(0x5A, 0);
                 MBDModelFadeKillCreate(dust);
-                HuVecCopy3F(&dust->coords, &arg2->coords);
+                HuVecCopy3F(&dust->coords, &attackerObj->coords);
                 effect = MBDPtclModelCreate(0xB0023, duel02_SparkleFile);
-                MBDPtclModelPosSet(effect, &arg2->coords);
+                MBDPtclModelPosSet(effect, &attackerObj->coords);
             }
         }
-        if (arg5 == 1) {
+        if (level == 1) {
             duel02_CameraMoveStart(10, 1);
             HuPrcSleep(40);
         } else {
@@ -1399,70 +1408,70 @@ void duel02_ThwompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
             HuPrcChildWait();
             for (i = 0; i < 3; i++) {
                 for (vel = 0.0f; vel < 9.0f; vel += 3.0f) {
-                    arg2->velocity.x = vel;
+                    attackerObj->velocity.x = vel;
                     HuPrcVSleep();
                 }
                 for (; vel >= 0.0f; vel -= 4.5f) {
-                    arg2->velocity.x = vel;
+                    attackerObj->velocity.x = vel;
                     HuPrcVSleep();
                 }
                 if (i == 2) {
                     HuAudFXPlay(0x1F3);
                     MBDModelFaceCamera(obj);
-                    duel02_ModelShow(obj, &arg2->coords);
-                    MBDModelAnimCreate(0x47, &arg2->coords, NULL, 1.0f);
+                    duel02_ModelShow(obj, &attackerObj->coords);
+                    MBDModelAnimCreate(0x47, &attackerObj->coords, NULL, 1.0f);
                 } else {
                     HuAudFXPlay(0x1E9);
                     dust = MBDModelCreate(0x5A, 0);
                     MBDModelFadeKillCreate(dust);
-                    HuVecCopy3F(&dust->coords, &arg2->coords);
+                    HuVecCopy3F(&dust->coords, &attackerObj->coords);
                 }
                 HuPrcChildLink(process, duel02_CameraMoveStart(5, 2));
                 HuPrcChildWait();
             }
-            angle = MBDVecAngleGet(&arg2->rot);
+            angle = MBDVecAngleGet(&attackerObj->rot);
             for (i = 0; i < 30; i++) {
-                arg2->rot.x = sindf(angle + sindf(i * 60) * (30 - i));
-                arg2->rot.z = cosdf(angle + sindf(i * 60) * (30 - i));
+                attackerObj->rot.x = sindf(angle + sindf(i * 60) * (30 - i));
+                attackerObj->rot.z = cosdf(angle + sindf(i * 60) * (30 - i));
                 HuPrcVSleep();
             }
-            arg2->rot.x = sindf(angle);
-            arg2->rot.z = cosdf(angle);
+            attackerObj->rot.x = sindf(angle);
+            attackerObj->rot.z = cosdf(angle);
             HuPrcSleep(10);
         }
     }
     for (vel = 0.0f; vel <= 24.0f; vel += 2.0f) {
-        arg2->velocity.x = vel;
+        attackerObj->velocity.x = vel;
         HuPrcVSleep();
     }
     HuPrcSleep(5);
-    MODEL_ROTX(arg2, 20.0f);
-    HuVecSubtract(&diff, &start, &arg2->coords);
-    HuPrcChildLink(process, EBF2C4(&arg2->coords, &start, &arg2->coords, 20));
+    MODEL_ROTX(attackerObj, 20.0f);
+    HuVecSubtract(&diff, &start, &attackerObj->coords);
+    HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &start, &attackerObj->coords, 20));
     for (i = 20; i > 0; i--) {
-        MODEL_ROTX(arg2, i);
+        MODEL_ROTX(attackerObj, i);
         HuPrcVSleep();
     }
-    MODEL_ROTX(arg2, 0.0f);
+    MODEL_ROTX(attackerObj, 0.0f);
     HuPrcSleep(5);
     for (vel = 24.0f; vel >= 0.0f; vel -= 6.0f) {
-        arg2->velocity.x = vel;
+        attackerObj->velocity.x = vel;
         HuPrcVSleep();
     }
     HuAudFXPlay(0x1E7);
     HuAudFXPlay(0x1E8);
-    MBDModelBurstPlainCreate(0x5A, 1, &arg2->coords, 1.0f, 0);
-    MBDPartnerPosSet(arg0);
-    if (arg3 != NULL && !(arg4 & 8)) {
-        duel02_PartnerModelSet(arg1, 3);
+    MBDModelBurstPlainCreate(0x5A, 1, &attackerObj->coords, 1.0f, 0);
+    MBDPartnerPosSet(playerIndex);
+    if (defenderObj != NULL && !(hitFlags & 8)) {
+        duel02_PartnerModelSet(enemyIndex, 3);
         for (angle = 1.0f, i = 0; i < 1080; i += 54) {
-            HuVecCopyXYZ(&arg3->scale, 1.0f, sindf(i) * angle + 1.0f, 1.0f);
+            HuVecCopyXYZ(&defenderObj->scale, 1.0f, sindf(i) * angle + 1.0f, 1.0f);
             angle -= 0.025f;
             HuPrcVSleep();
         }
-        HuVecCopyXYZ(&arg3->scale, 1.0f, 1.0f, 1.0f);
+        HuVecCopyXYZ(&defenderObj->scale, 1.0f, 1.0f, 1.0f);
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        MBDCoinScatterCreate(arg3, -1, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+        MBDCoinScatterCreate(defenderObj, -1, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
     }
     MBDModelKill(obj);
     if (effect != -1) {
@@ -1474,75 +1483,75 @@ void duel02_ThwompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
 }
 
 extern s32 mbdPartnerAttackedF;
-// Move Boo during its attack.
-void duel02_BooMoveExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Boo fades and grows as it floats into the defender. BooAttackExec uses this for a counterattack.
+void duel02_BooMoveExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
     Vec diff;
     Vec pos;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     s32 n;
     s32 i;
     f32 s;
 
     HuAudFXPlay(0x1F4);
-    MBDMotionSet(arg2, 0, 2);
-    duel02_AttackPosGet(arg2, arg3, player, &target, &start, 0.0f);
-    HuVecSubtract(&diff, &arg2->coords, &target);
+    MBDMotionSet(attackerObj, 0, 2);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &target, &start, 0.0f);
+    HuVecSubtract(&diff, &attackerObj->coords, &target);
     duel02_CameraStop();
-    duel02_PosMoveFaster((s32)arg3, (void *)player, arg4, 3.0f);
+    duel02_PosMoveFaster((s32)defenderObj, (void *)player, hitFlags, 3.0f);
     target.y -= 5.0f;
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, (s32)&target, &arg2->coords, 3.0f));
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&target, &attackerObj->coords, 3.0f));
     n = HuVecGetLength3F(&diff) / 3.0f;
-    arg2->flags |= 1;
-    if (arg4 & 8) {
-        duel02_PartnerHopCreate((s32)player, (s32)arg3, HuVecGetLength3F(&diff) / 3.0f, 20);
+    attackerObj->flags |= 1;
+    if (hitFlags & 8) {
+        duel02_PartnerHopCreate((s32)player, (s32)defenderObj, HuVecGetLength3F(&diff) / 3.0f, 20);
         for (i = 0; i < n; i++) {
-            Hu3DModelTPLvlSet(arg2->omObj1->model[0], 255 - i * 128 / n);
+            Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 255 - i * 128 / n);
             s = 2.0f * i / n + 1.0f;
-            HuVecCopyXYZ(&arg2->scale, s, s, s);
+            HuVecCopyXYZ(&attackerObj->scale, s, s, s);
             HuPrcVSleep();
         }
         for (i = 128; i >= 0; i -= 10) {
-            Hu3DModelTPLvlSet(arg2->omObj1->model[0], i);
+            Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], i);
             HuPrcVSleep();
         }
-        Hu3DModelTPLvlSet(arg2->omObj1->model[0], 0);
+        Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 0);
     } else {
         for (i = 0; i < n; i++) {
-            Hu3DModelTPLvlSet(arg2->omObj1->model[0], 255 - i * 128 / 10);
+            Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 255 - i * 128 / 10);
             s = 2.0f * i / n + 1.0f;
-            HuVecCopyXYZ(&arg2->scale, s, s, s);
+            HuVecCopyXYZ(&attackerObj->scale, s, s, s);
             HuPrcVSleep();
         }
-        HuVecCopy3F(&pos, &arg2->coords);
+        HuVecCopy3F(&pos, &attackerObj->coords);
         pos.y += 10.0f;
         MBDModelAnimCreate(0x44, &pos, NULL, 1.0f);
         HuPrcSleep(10);
         MBDModelAnimCreate(0x44, &pos, NULL, 1.0f);
         HuPrcSleep(12);
         for (i = 128; i >= 0; i -= 10) {
-            Hu3DModelTPLvlSet(arg2->omObj1->model[0], i);
+            Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], i);
             HuPrcVSleep();
         }
-        Hu3DModelTPLvlSet(arg2->omObj1->model[0], 0);
+        Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 0);
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerAttackedF & 8, mbdPartnerResultId2);
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerAttackedF & 8, mbdPartnerResultId2);
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerAttackedF & 1, -1);
         }
     }
     if (!(mbdPartnerResultF & 0x10)) {
-        MBDPartnerPosSet(arg0);
-        HuVecCopyXYZ(&arg2->scale, 1.0f, 1.0f, 1.0f);
+        MBDPartnerPosSet(playerIndex);
+        HuVecCopyXYZ(&attackerObj->scale, 1.0f, 1.0f, 1.0f);
         for (i = 0; i < 256; i += 10) {
-            Hu3DModelTPLvlSet(arg2->omObj1->model[0], i);
+            Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], i);
             HuPrcVSleep();
         }
-        Hu3DModelTPLvlSet(arg2->omObj1->model[0], 255);
+        Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 255);
     }
 }
 
@@ -1553,15 +1562,16 @@ void duel02_BooMoveExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4
 #define EBF2C4 ((Process * (*)(Vec *, Vec *, Vec *, s32)) MBDPlayerPosMoveCreate)
 #define F06260P ((Process * (*)(Object *, GW_PLAYER *, s32, f32)) duel02_PosMoveFaster)
 
-// Boo partner's attack.
-void duel02_BooAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Boo attack: Boo vanishes, reappears beside the defender and lunges. At level 2 it circles first
+// and hits twice.
+void duel02_BooAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec back;
     Vec start;
     Vec target;
     Vec rot;
     Vec mid;
     Vec *p;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     s32 sound = -1;
     s32 i;
@@ -1569,62 +1579,62 @@ void duel02_BooAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 ar
     f32 base;
     s32 angle;
 
-    if (arg5 & 0x10) {
-        duel02_BooMoveExec(arg0, arg1, arg2, arg3, arg4, 1);
+    if (level & 0x10) {
+        duel02_BooMoveExec(playerIndex, enemyIndex, attackerObj, defenderObj, hitFlags, 1);
         return;
     }
-    arg5 &= ~0x10;
-    MBDMotionSet(arg2, 0, 2);
-    duel02_AttackPosGet(arg2, arg3, player, &target, &start, 6.0f);
-    duel02_AttackPosGet(arg2, arg3, player, &back, &start, 8.0f);
+    level &= ~0x10;
+    MBDMotionSet(attackerObj, 0, 2);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &target, &start, 6.0f);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &back, &start, 8.0f);
     duel02_CameraStop();
     for (i = 0; i < 10; i++) {
-        SET_ALPHA(arg2, ~(i * 255 / 10));
+        SET_ALPHA(attackerObj, ~(i * 255 / 10));
         HuPrcVSleep();
     }
-    Hu3DModelTPLvlSet(arg2->omObj1->model[0], 0);
-    Hu3DModelTPLvlSet(arg2->omObj2->model[0], 0);
-    HuPrcChildLink(process, F06260P(arg3, player, arg4, 3.0f));
+    Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 0);
+    Hu3DModelTPLvlSet(attackerObj->omObj2->model[0], 0);
+    HuPrcChildLink(process, F06260P(defenderObj, player, hitFlags, 3.0f));
     HuPrcChildWait();
-    if (arg5 == 2) {
+    if (level == 2) {
         sound = HuAudFXPlay(0x1DF);
-        MBDVecDirGet((s32)&mbdSavedPlayerPos, (s32)&arg2->coords, &rot);
+        MBDVecDirGet((s32)&mbdSavedPlayerPos, (s32)&attackerObj->coords, &rot);
         base = MBDVecAngleGet(&rot);
         angle = base + 90.0f;
-        HuVecCopyXYZ(&arg2->coords, SHARED_POS.x + sindf(angle) * 8.0f, SHARED_POS.y, SHARED_POS.z + cosdf(angle) * 8.0f);
-        MBDVecDirGet((s32)&arg2->coords, (s32)&mbdSavedPlayerPos, &arg2->rot);
+        HuVecCopyXYZ(&attackerObj->coords, SHARED_POS.x + sindf(angle) * 8.0f, SHARED_POS.y, SHARED_POS.z + cosdf(angle) * 8.0f);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, &attackerObj->rot);
         for (i = 0; i <= 128; i += 20) {
-            SET_ALPHA(arg2, i);
+            SET_ALPHA(attackerObj, i);
             HuPrcVSleep();
         }
         HuAudFXPlay(0x257);
         for (i = 128; i >= 0; i -= 20) {
-            SET_ALPHA(arg2, i);
+            SET_ALPHA(attackerObj, i);
             HuPrcVSleep();
         }
-        Hu3DModelTPLvlSet(arg2->omObj1->model[0], 0);
-        Hu3DModelTPLvlSet(arg2->omObj2->model[0], 0);
+        Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 0);
+        Hu3DModelTPLvlSet(attackerObj->omObj2->model[0], 0);
         HuPrcVSleep();
         angle = base + -90.0f;
-        HuVecCopyXYZ(&arg2->coords, SHARED_POS.x + sindf(angle) * 8.0f, SHARED_POS.y, SHARED_POS.z + cosdf(angle) * 8.0f);
-        MBDVecDirGet((s32)&arg2->coords, (s32)&mbdSavedPlayerPos, &arg2->rot);
+        HuVecCopyXYZ(&attackerObj->coords, SHARED_POS.x + sindf(angle) * 8.0f, SHARED_POS.y, SHARED_POS.z + cosdf(angle) * 8.0f);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, &attackerObj->rot);
         for (i = 0; i <= 128; i += 20) {
-            SET_ALPHA(arg2, i);
+            SET_ALPHA(attackerObj, i);
             HuPrcVSleep();
         }
         HuAudFXPlay(0x257);
         for (i = 128; i >= 0; i -= 20) {
-            SET_ALPHA(arg2, i);
+            SET_ALPHA(attackerObj, i);
             HuPrcVSleep();
         }
-        Hu3DModelTPLvlSet(arg2->omObj1->model[0], 0);
-        Hu3DModelTPLvlSet(arg2->omObj2->model[0], 0);
+        Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 0);
+        Hu3DModelTPLvlSet(attackerObj->omObj2->model[0], 0);
         HuPrcVSleep();
     }
-    HuVecCopy3F(&arg2->coords, &back);
-    MBDVecDirGet((s32)&arg2->coords, (s32)&mbdSavedPlayerPos, &arg2->rot);
+    HuVecCopy3F(&attackerObj->coords, &back);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, &attackerObj->rot);
     for (i = 0; i < 255; i += 10) {
-        SET_ALPHA(arg2, i);
+        SET_ALPHA(attackerObj, i);
         HuPrcVSleep();
         if (i == 160) {
             if (sound != -1) {
@@ -1633,86 +1643,86 @@ void duel02_BooAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 ar
             HuAudFXPlay(0x257);
         }
     }
-    Hu3DModelTPLvlSet(arg2->omObj1->model[0], 255);
-    Hu3DModelTPLvlSet(arg2->omObj2->model[0], 255);
-    HuPrcSleep((arg5 == 1) ? 10 : 3);
-    HuPrcChildLink(process, EBF2C4(&arg2->coords, &target, &arg2->coords, 3));
-    if (arg4 & 8) {
-        if (arg5 == 1) {
-            duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 20);
+    Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 255);
+    Hu3DModelTPLvlSet(attackerObj->omObj2->model[0], 255);
+    HuPrcSleep((level == 1) ? 10 : 3);
+    HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &target, &attackerObj->coords, 3));
+    if (hitFlags & 8) {
+        if (level == 1) {
+            duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 20);
         } else {
-            duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 40);
+            duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 40);
         }
         HuPrcChildWait();
-        if (arg5 == 2) {
-            HuPrcChildLink(process, EBF2C4(&arg2->coords, &back, &arg2->coords, 10));
+        if (level == 2) {
+            HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &back, &attackerObj->coords, 10));
             HuPrcChildWait();
             HuPrcSleep(5);
-            HuPrcChildLink(process, EBF2C4(&arg2->coords, &target, &arg2->coords, 3));
+            HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &target, &attackerObj->coords, 3));
             HuPrcChildWait();
         }
     } else {
         HuPrcChildWait();
         p = &mid;
-        if (arg4 & 1) {
-            HuVecAdd(p, &arg3->coords, &arg2->coords);
+        if (hitFlags & 1) {
+            HuVecAdd(p, &defenderObj->coords, &attackerObj->coords);
         } else {
-            HuVecAdd(p, &player->player_obj->coords, &arg2->coords);
+            HuVecAdd(p, &player->player_obj->coords, &attackerObj->coords);
         }
         HuVecMulScalar(p, 0.5f, p);
         mid.y += 3.0f;
         MBDModelAnimCreate(0x59, &mid, NULL, 1.0f);
         HuAudFXPlay(0x1E0);
-        if (arg5 == 2) {
-            HuPrcChildLink(process, EBF2C4(&arg2->coords, &back, &arg2->coords, 10));
+        if (level == 2) {
+            HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &back, &attackerObj->coords, 10));
             HuPrcChildWait();
             HuPrcSleep(5);
-            HuPrcChildLink(process, EBF2C4(&arg2->coords, &target, &arg2->coords, 3));
+            HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &target, &attackerObj->coords, 3));
             HuPrcChildWait();
             MBDModelAnimCreate(0x59, &mid, NULL, 1.0f);
             HuAudFXPlay(0x1E0);
         }
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
             HuAudFXPlay((mbdPartnerResultF & 8) ? 0x1CE : 0x1CD);
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
-            if (!(arg4 & 1)) {
+            if (!(hitFlags & 1)) {
                 HuAudFXPlay((mbdPartnerResultF & 1) ? 0x1CE : 0x1CD);
             }
         }
     }
-    HuPrcChildLink(process, EBF2C4(&arg2->coords, &back, &arg2->coords, 10));
+    HuPrcChildLink(process, EBF2C4(&attackerObj->coords, &back, &attackerObj->coords, 10));
     HuPrcChildWait();
     for (i = 0; i < 10; i++) {
-        SET_ALPHA(arg2, ~(i * 255 / 10));
+        SET_ALPHA(attackerObj, ~(i * 255 / 10));
         HuPrcVSleep();
     }
-    Hu3DModelTPLvlSet(arg2->omObj1->model[0], 0);
-    Hu3DModelTPLvlSet(arg2->omObj2->model[0], 0);
-    MBDPartnerPosSet(arg0);
+    Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 0);
+    Hu3DModelTPLvlSet(attackerObj->omObj2->model[0], 0);
+    MBDPartnerPosSet(playerIndex);
     for (i = 0; i < 256; i += 10) {
-        SET_ALPHA(arg2, i);
+        SET_ALPHA(attackerObj, i);
         HuPrcVSleep();
     }
-    Hu3DModelTPLvlSet(arg2->omObj1->model[0], 255);
-    Hu3DModelTPLvlSet(arg2->omObj2->model[0], 255);
+    Hu3DModelTPLvlSet(attackerObj->omObj1->model[0], 255);
+    Hu3DModelTPLvlSet(attackerObj->omObj2->model[0], 255);
 }
 
 #define EBF2C4 ((Process * (*)(Vec *, Vec *, Vec *, s32)) MBDPlayerPosMoveCreate)
 #define F062C0 ((void (*)(Object *, GW_PLAYER *, s32, s32))duel02_PosTurnMove)
 
-// Mr. Blizzard partner's attack.
-void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Mr. Blizzard attack: throw a snowball. At level 2 a bigger one that bursts into 16 pieces.
+void duel02_MrBlizzardAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec rnd;
     Object *bits[16];
     Vec hit;
     Vec from;
     Vec dir;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     Object *spark2 = NULL;
     Object *spark;
@@ -1722,7 +1732,7 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     Vec *p;
 
     MBDPartnerMotionLoad(10);
-    if (arg5 == 2) {
+    if (level == 2) {
         spark2 = duel02_PartnerModelCreate(0x51);
         HuVecCopyXYZ(&spark2->scale, 2.0f, 2.0f, 2.0f);
         HuPrcVSleep();
@@ -1730,18 +1740,18 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     spark = duel02_PartnerModelCreate(0x4C);
     HuVecCopyXYZ(&spark->scale, 2.0f, 2.0f, 2.0f);
     HuPrcVSleep();
-    if (arg3 != NULL) {
-        HuVecCopy3F(&target, &arg3->coords);
+    if (defenderObj != NULL) {
+        HuVecCopy3F(&target, &defenderObj->coords);
     } else {
         HuVecCopy3F(&target, &player->player_obj->coords);
     }
-    MBDVecDirGet((s32)&arg2->coords, (s32)&target, &arg2->rot);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, &attackerObj->rot);
     ball = MBDModelCreate(0x57, 0);
     MBDModelDispOff(ball);
-    HuVecCopy3F(&ball->coords, &arg2->coords);
+    HuVecCopy3F(&ball->coords, &attackerObj->coords);
     ball->coords.y += 5.0f;
     target.y += 5.0f;
-    if (arg5 == 2) {
+    if (level == 2) {
         HuVecCopyXYZ(&ball->scale, 2.0f, 2.0f, 2.0f);
         for (i = 0; i < 16; i++) {
             bits[i] = MBDModelLinkCreate(ball);
@@ -1750,12 +1760,12 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
             HuVecCopyXYZ(&bits[i]->scale, 0.5f, 0.5f, 0.5f);
         }
     }
-    MBDPartnerMotionPlay(arg2, 0, 0);
+    MBDPartnerMotionPlay(attackerObj, 0, 0);
     HuPrcSleep(20);
     MBDModelDispOn(ball);
     MBDObjJumpStart(ball, 3.0f, -0.18f);
     HuPrcChildLink(process, EBF2C4(&ball->coords, &target, &ball->coords, 30));
-    if (arg5 == 2) {
+    if (level == 2) {
         for (i = 0; i < 16; i++) {
             HuVecCopy3F(&rnd, &target);
             rnd.x += MBDRand(100.0f) / 15.0f - 3.3f;
@@ -1767,19 +1777,19 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     }
     HuAudFXPlay(0x1E1);
     duel02_CameraStop();
-    F062C0(arg3, player, arg4, 30);
-    if (arg4 & 8) {
-        HuVecCopy3F(&hit, &arg3->coords);
+    F062C0(defenderObj, player, hitFlags, 30);
+    if (hitFlags & 8) {
+        HuVecCopy3F(&hit, &defenderObj->coords);
         hit.y += 5.0f;
-        duel02_PartnerHopCreate((s32)player, (s32)arg3, 25, 40);
-        if (arg5 == 1) {
+        duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 25, 40);
+        if (level == 1) {
             HuPrcSleep(32);
         } else {
             HuPrcSleep(20);
             MBDModelDispOff(ball);
             HuVecCopy3F(&from, &ball->coords);
             from.y += ball->velocity.x;
-            HuVecSubtract(&dir, &arg3->coords, &from);
+            HuVecSubtract(&dir, &defenderObj->coords, &from);
             HuVecMulScalar(&dir, 0.05f, &dir);
             MBDModelAnimCreateSpeed(0x4E, &from, &dir, 1.5f, 0, 2.4f);
             for (i = 0; i < 16; i++) {
@@ -1791,18 +1801,18 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
             HuPrcChildWait();
         }
         duel02_ModelShow(spark, &hit);
-        if (arg5 == 2) {
+        if (level == 2) {
             duel02_ModelShow(spark2, &hit);
         }
     } else {
-        if (arg5 != 1) {
+        if (level != 1) {
             HuPrcSleep(20);
             MBDModelDispOff(ball);
             HuVecCopy3F(&hit, &ball->coords);
             hit.y += ball->velocity.x;
-            if (arg4 & 1) {
+            if (hitFlags & 1) {
                 p = &dir;
-                HuVecSubtract(p, &arg3->coords, &hit);
+                HuVecSubtract(p, &defenderObj->coords, &hit);
             } else {
                 p = &dir;
                 HuVecSubtract(p, &player->player_obj->coords, &hit);
@@ -1817,29 +1827,29 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
             HuAudFXPlay(0x1E2);
         }
         HuPrcChildWait();
-        if (arg4 & 1) {
-            HuVecCopy3F(&hit, &arg3->coords);
+        if (hitFlags & 1) {
+            HuVecCopy3F(&hit, &defenderObj->coords);
         } else {
             HuVecCopy3F(&hit, &player->player_obj->coords);
         }
         hit.y += 5.0f;
         duel02_ModelShow(spark, &hit);
-        if (arg5 == 2) {
+        if (level == 2) {
             duel02_ModelShow(spark2, &hit);
         }
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
             HuAudFXPlay((mbdPartnerResultF & 8) ? 0x1CE : 0x1CD);
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
-            if (!(arg4 & 1)) {
+            if (!(hitFlags & 1)) {
                 HuAudFXPlay((mbdPartnerResultF & 1) ? 0x1CE : 0x1CD);
             }
         }
     }
-    if (arg5 == 2) {
+    if (level == 2) {
         while (1) {
             for (n = 0, i = 0; i < 16; i++) {
                 if (MBDObjJumpCheck(bits[i]) == 0) {
@@ -1857,11 +1867,11 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
         }
     }
     MBDModelKill(ball);
-    MBDMotionSet(arg2, -1, 2);
-    MBDPartnerPosSet(arg0);
+    MBDMotionSet(attackerObj, -1, 2);
+    MBDPartnerPosSet(playerIndex);
     HuPrcSleep(30);
     MBDModelKill(spark);
-    if (arg5 == 2) {
+    if (level == 2) {
         MBDModelKill(spark2);
     }
     MBDPartnerMotionKillAll();
@@ -1870,12 +1880,12 @@ void duel02_MrBlizzardAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
 extern char duel02_MapModelFiles[];
 
 // Smoke effect as something appears.
-void duel02_SmokeAppearExec(Object *arg0, s32 arg1) {
+void duel02_SmokeAppearExec(Object *obj, s32 swapF) {
     Object *model;
     f32 scale;
     f32 angle;
 
-    if (arg1 != 0) {
+    if (swapF != 0) {
         duel02_BankModel = MBDModelCreate(8, (s32)duel02_MapModelFiles);
         MBDModelTempAllocFree(duel02_BankModel);
         MBDModelDispOff(duel02_BankModel);
@@ -1886,7 +1896,7 @@ void duel02_SmokeAppearExec(Object *arg0, s32 arg1) {
     Hu3DModelAttrChange(model->omObj1->model[0], 0x180, 0);
     Hu3DModelTaskModeSet(model->omObj1->model[0], 0x800);
     Hu3DModelRemakeStatic(model->omObj1->model[0]);
-    HuVecCopy3F(&model->coords, &arg0->coords);
+    HuVecCopy3F(&model->coords, &obj->coords);
     model->coords.y += 5.0f;
     HuAudFXPlay(0x1E3);
 
@@ -1898,11 +1908,11 @@ void duel02_SmokeAppearExec(Object *arg0, s32 arg1) {
         HuPrcVSleep();
     }
 
-    if (arg1 != 0) {
-        HuVecCopy3F(&duel02_BankModel->coords, &arg0->coords);
-        HuVecCopy3F(&duel02_BankModel->rot, &arg0->rot);
+    if (swapF != 0) {
+        HuVecCopy3F(&duel02_BankModel->coords, &obj->coords);
+        HuVecCopy3F(&duel02_BankModel->rot, &obj->rot);
         MBDModelDispOn(duel02_BankModel);
-        MBDModelDispOff(arg0);
+        MBDModelDispOff(obj);
     }
 
     for (; scale >= 1.0f; scale = (f32)((f64)scale - 1.0)) {
@@ -1916,7 +1926,7 @@ void duel02_SmokeAppearExec(Object *arg0, s32 arg1) {
 }
 
 // Smoke effect as something vanishes.
-void duel02_SmokeVanishExec(Object *arg0) {
+void duel02_SmokeVanishExec(Object *obj) {
     Object *model;
     f32 scale;
     f32 angle;
@@ -1939,11 +1949,11 @@ void duel02_SmokeVanishExec(Object *arg0) {
         HuPrcVSleep();
     }
 
-    HuVecCopy3F(&arg0->coords, &duel02_BankModel->coords);
-    HuVecCopy3F(&arg0->rot, &duel02_BankModel->rot);
+    HuVecCopy3F(&obj->coords, &duel02_BankModel->coords);
+    HuVecCopy3F(&obj->rot, &duel02_BankModel->rot);
     MBDModelKill(duel02_BankModel);
-    MBDModelDispOn(arg0);
-    arg0->flags &= 0xFFFE;
+    MBDModelDispOn(obj);
+    obj->flags &= 0xFFFE;
 
     for (; scale >= 1.0f; scale = (f32)((f64)scale - 1.0)) {
         HuVecCopyXYZ(&model->scale, scale, scale, scale);
@@ -2104,14 +2114,16 @@ void duel02_PieceDispOff(void) {
     duel02_PieceObj->work[0] = 0;
 }
 
-// Baby Bowser partner's attack.
-void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Baby Bowser attack: another figure (model 8) takes his place behind a puff of smoke and
+// attacks. With no
+// hit flags the attack misses.
+void duel02_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec pos;
     Vec off;
     Vec rot;
     Vec mid;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     s32 effect = -1;
     Object *ghost;
@@ -2119,27 +2131,27 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     Vec *p;
 
     MBDPartnerMotionLoad(11);
-    if (arg4 != 0) {
-        ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[arg5 * 4], 0);
+    if (hitFlags != 0) {
+        ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[level * 4], 0);
         Hu3DModelTaskModeSet(ghost->omObj1->model[0], 0);
         Hu3DModelRemakeStatic(ghost->omObj1->model[0]);
         MBDModelTempAllocFree(ghost);
         MBDModelDispOff(ghost);
-        MBDPartnerMotionPlay(arg2, 0, 0);
-        MBDModelMotionWait(arg2);
-        duel02_SmokeAppearExec(arg2, 1);
+        MBDPartnerMotionPlay(attackerObj, 0, 0);
+        MBDModelMotionWait(attackerObj);
+        duel02_SmokeAppearExec(attackerObj, 1);
         HuAudFXPlay(0x29C);
         MBDMotionSet(duel02_BankModel, 0, 2);
         HuVecCopy3F(&pos, &duel02_BankModel->coords);
         HuVecCopy3F(&rot, &duel02_BankModel->rot);
-        if (arg3 != NULL) {
-            HuVecCopy3F(&target, &arg3->coords);
+        if (defenderObj != NULL) {
+            HuVecCopy3F(&target, &defenderObj->coords);
         } else {
             HuVecCopy3F(&target, &player->player_obj->coords);
         }
         MBDVecDirGet((s32)&duel02_BankModel->coords, (s32)&target, &duel02_BankModel->rot);
         ang = MBDVecAngleGet(&duel02_BankModel->rot) + 180.0f;
-        if (arg5 == 1) {
+        if (level == 1) {
             off.x = sindf(ang) * 6.0f * 2.5f;
             off.y = 0.0f;
             off.z = cosdf(ang) * 6.0f * 2.5f;
@@ -2151,7 +2163,7 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
         HuVecAdd(&target, &target, &off);
         HuPrcChildLink(process, MBDPosMoveCreate(&duel02_BankModel->coords, &target, &duel02_BankModel->coords, 0.5f));
         duel02_CameraStop();
-        duel02_PosMoveFaster(arg3, player, arg4, 0.8f);
+        duel02_PosMoveFaster(defenderObj, player, hitFlags, 0.8f);
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
         HuVecCopy3F(&ghost->coords, &duel02_BankModel->coords);
@@ -2159,15 +2171,15 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, &target, &ghost->coords, 0.5f));
         HuPrcChildWait();
         MBDModelDispOff(ghost);
-        if (arg5 == 1) {
+        if (level == 1) {
             MBDMotionSet(duel02_BankModel, 3, 0);
-            if (arg4 & 8) {
-                duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 50);
+            if (hitFlags & 8) {
+                duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 50);
             } else {
                 HuPrcSleep(8);
                 p = &mid;
-                if (arg4 & 1) {
-                    HuVecAdd(p, &arg3->coords, &duel02_BankModel->coords);
+                if (hitFlags & 1) {
+                    HuVecAdd(p, &defenderObj->coords, &duel02_BankModel->coords);
                 } else {
                     HuVecAdd(p, &player->player_obj->coords, &duel02_BankModel->coords);
                 }
@@ -2176,13 +2188,13 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
                 effect = MBDPtclModelCreate(0xB0025, duel02_SparkleFile);
                 MBDPtclModelPosSet(effect, &mid);
                 MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-                if (arg4 & 1) {
-                    MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+                if (hitFlags & 1) {
+                    MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
                     HuAudFXPlay((mbdPartnerResultF & 8) ? 0x1CE : 0x1CD);
                 }
-                if (arg4 & 2) {
+                if (hitFlags & 2) {
                     MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
-                    if (!(arg4 & 1)) {
+                    if (!(hitFlags & 1)) {
                         HuAudFXPlay((mbdPartnerResultF & 1) ? 0x1CE : 0x1CD);
                     }
                 }
@@ -2196,17 +2208,17 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
             duel02_PieceCreate();
             duel02_PieceDispOn();
             HuAudFXPlay(0x1E4);
-            if (arg4 & 8) {
-                duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 50);
+            if (hitFlags & 8) {
+                duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 50);
             }
             MBDModelMotionWait(duel02_BankModel);
             MBDMotionSet(duel02_BankModel, 2, 2);
-            if (!(arg4 & 8)) {
+            if (!(hitFlags & 8)) {
                 MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-                if (arg4 & 1) {
-                    MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+                if (hitFlags & 1) {
+                    MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
                 }
-                if (arg4 & 2) {
+                if (hitFlags & 2) {
                     MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
                 }
             }
@@ -2219,20 +2231,20 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
             HuPrcSleep(10);
             duel02_PieceKill();
         }
-        duel02_SmokeVanishExec(arg2);
-        MBDVecDirGet((s32)&arg2->coords, (s32)&pos, &arg2->rot);
-        MBDMotionSet(arg2, 0, 2);
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &pos, &arg2->coords, 3.0f));
+        duel02_SmokeVanishExec(attackerObj);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&pos, &attackerObj->rot);
+        MBDMotionSet(attackerObj, 0, 2);
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &pos, &attackerObj->coords, 3.0f));
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-        HuVecCopy3F(&ghost->coords, &arg2->coords);
+        HuVecCopy3F(&ghost->coords, &attackerObj->coords);
         MBDVecDirGet((s32)&ghost->coords, (s32)&pos, &ghost->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, &pos, &ghost->coords, 3.0f));
         HuPrcChildWait();
-        MBDMotionSet(arg2, -1, 2);
-        MBDPartnerPosSet(arg0);
+        MBDMotionSet(attackerObj, -1, 2);
+        MBDPartnerPosSet(playerIndex);
         MBDModelKill(ghost);
-        if (arg5 == 1) {
+        if (level == 1) {
             if (effect != -1) {
                 while (MBDModelMotionDoneCheck(effect) == 0) {
                     HuPrcVSleep();
@@ -2241,15 +2253,15 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
             }
         }
     } else {
-        MBDPartnerMotionPlay(arg2, 0, 0);
-        MBDModelMotionWait(arg2);
-        duel02_SmokeAppearExec(arg2, 0);
+        MBDPartnerMotionPlay(attackerObj, 0, 0);
+        MBDModelMotionWait(attackerObj);
+        duel02_SmokeAppearExec(attackerObj, 0);
         HuAudFXPlay(0x2A0);
-        duel02_CoinSprCreate(arg2);
+        duel02_CoinSprCreate(attackerObj);
         HuPrcSleep(10);
-        MBDPartnerMotionPlay(arg2, 1, 0);
-        MBDModelMotionWait(arg2);
-        MBDMotionSet(arg2, -1, 2);
+        MBDPartnerMotionPlay(attackerObj, 1, 0);
+        MBDModelMotionWait(attackerObj);
+        MBDMotionSet(attackerObj, -1, 2);
     }
     MBDPartnerMotionKillAll();
 }
@@ -2281,9 +2293,10 @@ void duel02_BabyBowserAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3,
     omDelPrcObj(spin[n]);                                                                                             \
     spin[n] = NULL
 
-// Chain Chomp partner's attack.
-void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+// Chain Chomp attack: level 1 charges through the player and both partners; level 2 grows huge and
+// stomps them flat.
+void duel02_ChompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     Object *front = NULL;
     Object *back = NULL;
@@ -2302,45 +2315,45 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
     f32 amp;
 
     MBDPartnerMotionLoad(8);
-    obj = MBDModelCreate(duel02_PartnerGhostModelTbl[arg5 * 4], 0);
+    obj = MBDModelCreate(duel02_PartnerGhostModelTbl[level * 4], 0);
     Hu3DModelTaskModeSet(obj->omObj1->model[0], 0);
     Hu3DModelRemakeStatic(obj->omObj1->model[0]);
     MBDModelTempAllocFree(obj);
     MBDModelDispOff(obj);
-    HuVecCopy3F(&start, &arg2->coords);
+    HuVecCopy3F(&start, &attackerObj->coords);
     HuVecCopy3F(&target, &player->player_obj->coords);
-    MBDVecDirGet((s32)&arg2->coords, (s32)&target, &arg2->rot);
-    HuVecSubtract(&diff, &arg2->coords, &player->player_obj->coords);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, &attackerObj->rot);
+    HuVecSubtract(&diff, &attackerObj->coords, &player->player_obj->coords);
     hit[0] = HuVecGetLength3F(&diff) / 7.0f - 1.0f;
     if (hit[0] < 0) {
         hit[0] = 0;
     }
     if (player->stats.partners.frontID != -1) {
-        front = MBDGetPlayerPartnerRef(arg1, 0);
-        frontNo = GwPlayer[arg1].stats.partners.frontID;
-        HuVecSubtract(&diff, &arg2->coords, &front->coords);
+        front = MBDGetPlayerPartnerRef(enemyIndex, 0);
+        frontNo = GwPlayer[enemyIndex].stats.partners.frontID;
+        HuVecSubtract(&diff, &attackerObj->coords, &front->coords);
         hit[1] = HuVecGetLength3F(&diff) / 7.0f - 1.0f;
         if (hit[1] < 0) {
             hit[1] = 0;
         }
     }
     if (player->stats.partners.backID != -1) {
-        back = MBDGetPlayerPartnerRef(arg1, 1);
-        backNo = GwPlayer[arg1].stats.partners.backID;
-        HuVecSubtract(&diff, &arg2->coords, &back->coords);
+        back = MBDGetPlayerPartnerRef(enemyIndex, 1);
+        backNo = GwPlayer[enemyIndex].stats.partners.backID;
+        HuVecSubtract(&diff, &attackerObj->coords, &back->coords);
         hit[2] = HuVecGetLength3F(&diff) / 7.0f - 1.0f;
         if (hit[2] < 0) {
             hit[2] = 0;
         }
     }
     duel02_CameraStop();
-    duel02_PosMoveFaster(arg3, player, 0, 7.0f);
-    if (arg5 == 1) {
-        MBDPartnerMotionPlay(arg2, 0, 2);
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &target, &arg2->coords, 7.0f));
+    duel02_PosMoveFaster(defenderObj, player, 0, 7.0f);
+    if (level == 1) {
+        MBDPartnerMotionPlay(attackerObj, 0, 2);
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &target, &attackerObj->coords, 7.0f));
         MBDModelDispOn(obj);
         Hu3DMotionTimeSet(obj->omObj1->model[0], 0.0f);
-        HuVecCopy3F(&obj->coords, &arg2->coords);
+        HuVecCopy3F(&obj->coords, &attackerObj->coords);
         MBDVecDirGet((s32)&obj->coords, (s32)&target, &obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, &target, &obj->coords, 7.0f));
         for (i = 0;; i++) {
@@ -2367,13 +2380,13 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
         if (hit[2] != -1) {
             PARTNER_HIT2(back, 2);
         }
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &start, &arg2->coords, 3.0f));
-        HuVecCopy3F(&obj->coords, &arg2->coords);
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &start, &attackerObj->coords, 3.0f));
+        HuVecCopy3F(&obj->coords, &attackerObj->coords);
         MBDVecDirGet((s32)&obj->coords, (s32)&start, &obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, &start, &obj->coords, 3.0f));
         HuPrcChildWait();
-        MBDMotionSet(arg2, -1, 2);
-        MBDPartnerPosSet(arg0);
+        MBDMotionSet(attackerObj, -1, 2);
+        MBDPartnerPosSet(playerIndex);
         MBDModelKill(obj);
         while (TRUE) {
             if (spin[0] != NULL && MBDObjJumpCheck(player->player_obj) == 0) {
@@ -2392,21 +2405,21 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
         }
     } else {
         target.y = 20.0f;
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &target, &arg2->coords, 7.0f));
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &target, &attackerObj->coords, 7.0f));
         MBDModelDispOn(obj);
         Hu3DMotionTimeSet(obj->omObj1->model[0], 0.0f);
-        HuVecCopy3F(&obj->coords, &arg2->coords);
+        HuVecCopy3F(&obj->coords, &attackerObj->coords);
         MBDVecDirGet((s32)&obj->coords, (s32)&target, &obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, &target, &obj->coords, 7.0f));
         HuPrcChildWait();
         MBDModelDispOff(obj);
-        arg2->velocity.x = arg2->coords.y;
-        arg2->coords.y = 0.0f;
+        attackerObj->velocity.x = attackerObj->coords.y;
+        attackerObj->coords.y = 0.0f;
         HuPrcSleep(10);
         HuAudFXPlay(0x1E6);
         for (i = 0; i < 20; i++) {
             size = i / 10.0f + 1.0f;
-            HuVecCopyXYZ(&arg2->scale, size, size, size);
+            HuVecCopyXYZ(&attackerObj->scale, size, size, size);
             HuPrcVSleep();
         }
         HuPrcSleep(10);
@@ -2417,7 +2430,7 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             MBDModelAnimCreateDelay(0x4C, &back->coords, NULL, 2.0f, 4);
         }
         MBDModelAnimCreateDelay(0x51, &player->player_obj->coords, NULL, 3.0f, 4);
-        MBDObjJumpStart(arg2, -1.0f, -2.0f);
+        MBDObjJumpStart(attackerObj, -1.0f, -2.0f);
         player->stat |= 4;
         for (i = 0; i < 6; i++) {
             scale = (10 - i) * 0.9f / 10.0f + 0.1f;
@@ -2433,28 +2446,28 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
             }
             HuPrcVSleep();
         }
-        duel02_PartnerModelSet(arg1, 0);
-        MBDObjJumpWait(arg2);
+        duel02_PartnerModelSet(enemyIndex, 0);
+        MBDObjJumpWait(attackerObj);
         HuAudFXPlay(0x1F0);
         HuPrcChildLink(process, duel02_CameraMoveStart(10, 1));
         HuPrcChildWait();
         HuPrcSleep(10);
         for (i = 20; i >= 0; i -= 2) {
             size = i / 10.0f + 1.0f;
-            HuVecCopyXYZ(&arg2->scale, size, size, size);
+            HuVecCopyXYZ(&attackerObj->scale, size, size, size);
             HuPrcVSleep();
         }
-        HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, &start, &arg2->coords, 3.0f));
+        HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, &start, &attackerObj->coords, 3.0f));
         MBDModelDispOn(obj);
         Hu3DMotionTimeSet(obj->omObj1->model[0], 0.0f);
-        HuVecCopy3F(&obj->coords, &arg2->coords);
+        HuVecCopy3F(&obj->coords, &attackerObj->coords);
         MBDVecDirGet((s32)&obj->coords, (s32)&start, &obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, &start, &obj->coords, 3.0f));
         HuPrcChildWait();
-        MBDMotionSet(arg2, -1, 2);
-        MBDPartnerPosSet(arg0);
+        MBDMotionSet(attackerObj, -1, 2);
+        MBDPartnerPosSet(playerIndex);
         MBDModelKill(obj);
-        duel02_PartnerModelSet(arg1, 1);
+        duel02_PartnerModelSet(enemyIndex, 1);
         for (amp = 1.0f, i = 0; i < 1080; i += 54) {
             HuVecCopyXYZ(&player->player_obj->scale, 1.0f, sindf(i) * amp + 1.0f, 1.0f);
             if (front != NULL) {
@@ -2476,7 +2489,7 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
         player->stat &= ~4;
     }
     MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-    if (arg4 & 0x20) {
+    if (hitFlags & 0x20) {
         MBDCoinScatterCreate(player->player_obj, 4, 3, mbdPartnerResultF & 1, -1);
         if (front != NULL) {
             MBDCoinScatterCreate(front, 4, 1, mbdPartnerResultF & 2, frontNo);
@@ -2484,7 +2497,7 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
         if (back != NULL) {
             MBDCoinScatterCreate(back, 4, 1, mbdPartnerResultF & 4, backNo);
         }
-    } else if (arg4 & 0x10) {
+    } else if (hitFlags & 0x10) {
         MBDCoinScatterCreate(player->player_obj, 2, 3, mbdPartnerResultF & 1, -1);
         if (front != NULL) {
             MBDCoinScatterCreate(front, 2, 1, mbdPartnerResultF & 2, frontNo);
@@ -2507,11 +2520,11 @@ void duel02_ChompAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 
 #define F06260Q ((Process * (*)(s32, void *, s32, f32)) duel02_PosMoveFaster)
 Process *MBDPosMoveLineCreate(Vec *, Vec *, Vec *, f32);
 void MBDBackTPLvlSet(s32);
-// Snifit partner's attack.
-void duel02_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Snifit attack: fire a shot at the defender. Level 2 fires two.
+void duel02_SnifitAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec pos;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     s32 se;
     s32 eff[2] = { 0x4D, 0x53 };
@@ -2523,50 +2536,50 @@ void duel02_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     s32 t;
     Vec *p;
     MBDPartnerMotionLoad(6);
-    if (arg5 == 2) {
+    if (level == 2) {
         fx1 = duel02_PartnerModelCreate(0x4C);
         HuPrcVSleep();
         fx2 = duel02_PartnerModelCreate(0x53);
         HuPrcVSleep();
     }
-    if (arg3 != 0) {
-        HuVecCopy3F(&target, &arg3->coords);
+    if (defenderObj != 0) {
+        HuVecCopy3F(&target, &defenderObj->coords);
     } else {
         HuVecCopy3F(&target, &player->player_obj->coords);
     }
-    MBDVecDirGet((s32)(&arg2->coords), (s32)(&target), (void *)(&arg2->rot));
+    MBDVecDirGet((s32)(&attackerObj->coords), (s32)(&target), (void *)(&attackerObj->rot));
     bolt = MBDModelCreate(0x58, 0);
     MBDModelDispOff(bolt);
     HuPrcVSleep();
-    if (arg5 == 2) {
+    if (level == 2) {
         bolt2 = MBDModelCreate(0x53, 0);
         MBDModelDispOff(bolt2);
         HuPrcVSleep();
     }
     HuAudFXPlay(0x2A3);
-    MBDPartnerMotionPlayShift(arg2, arg5 - 1, 0, 5, 2);
+    MBDPartnerMotionPlayShift(attackerObj, level - 1, 0, 5, 2);
     t = 15;
-    if (arg5 == 1) {
+    if (level == 1) {
         i = 0;
         t = 7;
     }
     p = &bolt->coords;
     HuPrcSleep(t);
     MBDModelDispOn(bolt);
-    HuVecCopy3F(p, &arg2->coords);
+    HuVecCopy3F(p, &attackerObj->coords);
     bolt->velocity.x = 5.0f;
     MBDModelDispOff(bolt);
     duel02_CameraStop();
     MBDModelDispOn(bolt);
     HuPrcChildLink(process, MBDPosMoveLineCreate(p, &target, p, 4.0f));
-    HuPrcChildLink(process, F06260Q((s32)arg3, (void *)player, arg4, 4.0f));
-    HuVecCopy3F(&pos, &arg2->rot);
+    HuPrcChildLink(process, F06260Q((s32)defenderObj, (void *)player, hitFlags, 4.0f));
+    HuVecCopy3F(&pos, &attackerObj->rot);
     MBDVecNormalize(&pos);
     HuVecMulScalar(&pos, 6.0f, &pos);
     HuVecAdd(&pos, &pos, p);
     pos.y += 5.0f;
     MBDModelAnimCreate(0x4E, &pos, 0, 0.5f);
-    if (arg5 == 2) {
+    if (level == 2) {
         MBDModelDispOn(bolt2);
         Hu3DModelAttrChange(bolt2->omObj1->model[0], 0x180, 0);
         Hu3DModelTaskModeSet(bolt2->omObj1->model[0], 0x800);
@@ -2577,27 +2590,27 @@ void duel02_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     } else {
         HuAudFXPlay(0x1D9);
     }
-    if (arg4 & 8) {
-        duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 20);
+    if (hitFlags & 8) {
+        duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 20);
         HuPrcChildWait();
         MBDCameraFocusModeSet(3);
         MBDModelDispOff(bolt);
-        if (arg5 == 2) {
+        if (level == 2) {
             MBDModelDispOff(bolt2);
         }
     } else {
         HuPrcChildWait();
         MBDModelDispOff(bolt);
-        if (arg5 == 2) {
+        if (level == 2) {
             MBDModelDispOff(bolt2);
         }
-        if (arg4 & 1) {
-            HuVecCopy3F(&pos, &arg3->coords);
+        if (hitFlags & 1) {
+            HuVecCopy3F(&pos, &defenderObj->coords);
         } else {
             HuVecCopy3F(&pos, &player->player_obj->coords);
         }
         pos.y += bolt->velocity.x;
-        if (arg5 == 1) {
+        if (level == 1) {
             MBDModelAnimCreate(eff[0], &pos, 0, 2.0f);
         } else {
             duel02_ModelShow(fx1, &pos);
@@ -2606,9 +2619,9 @@ void duel02_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
             HuVecCopyXYZ(&fx2->scale, 2.0f, 2.0f, 2.0f);
         }
         MBDCoinScatterCameraSet((s32 *)(&mbdSavedPlayerPos));
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
-            if (arg5 == 2) {
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+            if (level == 2) {
                 if (mbdPartnerResultF & 8) {
                     HuAudFXPlay(0x1EF);
                 } else {
@@ -2618,21 +2631,21 @@ void duel02_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
                 HuAudFXPlay((mbdPartnerResultF & 8) ? (0x1CE) : (0x1CD));
             }
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
-            if (arg5 == 2) {
-                if (!(arg4 & 1)) {
+            if (level == 2) {
+                if (!(hitFlags & 1)) {
                     if (mbdPartnerResultF & 1) {
                         HuAudFXPlay(0x1EF);
                     } else {
                         HuAudFXPlay(0x1EE);
                     }
                 }
-            } else if (!(arg4 & 1)) {
+            } else if (!(hitFlags & 1)) {
                 HuAudFXPlay((mbdPartnerResultF & 1) ? (0x1CE) : (0x1CD));
             }
         }
-        if (arg5 == 2) {
+        if (level == 2) {
             for (i = 0; i < 3; i++) {
                 MBDBackTPLvlSet(0xFF);
                 HuPrcVSleep();
@@ -2642,9 +2655,9 @@ void duel02_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
         }
     }
     MBDModelKill(bolt);
-    MBDMotionSet(arg2, -1, 2);
-    MBDPartnerPosSet(arg0);
-    if (arg5 == 2) {
+    MBDMotionSet(attackerObj, -1, 2);
+    MBDPartnerPosSet(playerIndex);
+    if (level == 2) {
         HuPrcSleep(30);
         MBDModelKill(fx1);
         MBDModelKill(fx2);
@@ -2653,66 +2666,66 @@ void duel02_SnifitAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32
     MBDPartnerMotionKillAll();
 }
 
-// Piranha Plant partner's attack.
-void duel02_PiranhaPlantAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
+// Piranha Plant attack: Piranha Plant moves up to the defender, bites and goes back.
+void duel02_PiranhaPlantAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
     Vec mid;
-    GW_PLAYER *player = MBDGetPlayerStruct(arg1);
+    GW_PLAYER *player = MBDGetPlayerStruct(enemyIndex);
     Process *process = HuPrcCurrentGet();
     s32 effect = -1;
     Object *spark = NULL;
     Object *ghost;
 
-    if (arg5 == 1) {
+    if (level == 1) {
         spark = duel02_PartnerModelCreate(0x45);
     }
-    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[arg5 * 4], 0);
+    ghost = MBDModelCreate(duel02_PartnerGhostModelTbl[level * 4], 0);
     Hu3DModelTaskModeSet(ghost->omObj1->model[0], 0);
     Hu3DModelRemakeStatic(ghost->omObj1->model[0]);
     MBDModelTempAllocFree(ghost);
     MBDModelDispOff(ghost);
     MBDPartnerMotionLoad(7);
-    MBDMotionSet(arg2, 0, 2);
-    duel02_AttackPosGet(arg2, arg3, player, &target, &start, 7.5f);
+    MBDMotionSet(attackerObj, 0, 2);
+    duel02_AttackPosGet(attackerObj, defenderObj, player, &target, &start, 7.5f);
     duel02_CameraStop();
-    duel02_PosMoveFaster((s32)arg3, (void *)player, arg4, 3.0f);
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, (s32)&target, &arg2->coords, 3.0f));
+    duel02_PosMoveFaster((s32)defenderObj, (void *)player, hitFlags, 3.0f);
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&target, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&target, (void *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDModelDispOff(ghost);
-    if (arg5 == 1) {
-        MBDPartnerMotionPlay(arg2, 0, 2);
+    if (level == 1) {
+        MBDPartnerMotionPlay(attackerObj, 0, 2);
     } else {
-        MBDPartnerMotionPlay(arg2, 1, 0);
+        MBDPartnerMotionPlay(attackerObj, 1, 0);
     }
-    if (arg4 & 8) {
-        if (arg5 == 2) {
+    if (hitFlags & 8) {
+        if (level == 2) {
             HuPrcSleep(10);
         }
-        duel02_PartnerHopCreate((s32)player, (s32)arg3, 0, 30);
-        if (arg5 == 1) {
+        duel02_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 30);
+        if (level == 1) {
             HuPrcSleep(30);
         } else {
-            MBDModelMotionWait(arg2);
+            MBDModelMotionWait(attackerObj);
         }
     } else {
-        HuPrcSleep(arg5 == 1 ? 10 : 17);
+        HuPrcSleep(level == 1 ? 10 : 17);
         {
             Vec *m = &mid;
 
-            if (arg4 & 1) {
-                HuVecAdd(&mid, &arg3->coords, &arg2->coords);
+            if (hitFlags & 1) {
+                HuVecAdd(&mid, &defenderObj->coords, &attackerObj->coords);
             } else {
-                HuVecAdd(m, &player->player_obj->coords, &arg2->coords);
+                HuVecAdd(m, &player->player_obj->coords, &attackerObj->coords);
             }
             HuVecMulScalar(m, 0.5f, m);
             mid.y += 5.0f;
-            if (arg5 == 1) {
+            if (level == 1) {
                 MBDModelAnimCreate(0x4B, &mid, NULL, 2.0f);
                 MBDModelFaceCamera(spark);
                 duel02_ModelShow(spark, &mid);
@@ -2724,35 +2737,35 @@ void duel02_PiranhaPlantAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg
             }
         }
         MBDCoinScatterCameraSet((s32 *)&mbdSavedPlayerPos);
-        if (arg4 & 1) {
-            MBDCoinScatterCreate(arg3, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
+        if (hitFlags & 1) {
+            MBDCoinScatterCreate(defenderObj, mbdPartnerCoinGain, 1, mbdPartnerResultF & 8, mbdPartnerResultId2);
             HuAudFXPlay((mbdPartnerResultF & 8) ? 0x1CE : 0x1CD);
         }
-        if (arg4 & 2) {
+        if (hitFlags & 2) {
             MBDCoinScatterCreate(player->player_obj, mbdPartnerCoinLoss, 3, mbdPartnerResultF & 1, -1);
-            if (!(arg4 & 1)) {
+            if (!(hitFlags & 1)) {
                 HuAudFXPlay((mbdPartnerResultF & 1) ? 0x1CE : 0x1CD);
             }
         }
-        if (arg5 == 2) {
-            MBDModelMotionWait(arg2);
+        if (level == 2) {
+            MBDModelMotionWait(attackerObj);
         } else {
             HuPrcSleep(10);
         }
     }
-    MBDVecDirGet((s32)&arg2->coords, (s32)&start, (void *)&arg2->rot);
-    MBDMotionSet(arg2, 0, 2);
-    HuPrcChildLink(process, MBDPosMoveCreate(&arg2->coords, (s32)&start, &arg2->coords, 3.0f));
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (void *)&attackerObj->rot);
+    MBDMotionSet(attackerObj, 0, 2);
+    HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&start, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
-    HuVecCopy3F(&ghost->coords, &arg2->coords);
+    HuVecCopy3F(&ghost->coords, &attackerObj->coords);
     MBDVecDirGet((s32)&ghost->coords, (s32)&start, (void *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&start, &ghost->coords, 3.0f));
     HuPrcChildWait();
-    MBDMotionSet(arg2, -1, 2);
-    MBDPartnerPosSet(arg0);
+    MBDMotionSet(attackerObj, -1, 2);
+    MBDPartnerPosSet(playerIndex);
     MBDModelKill(ghost);
-    if (arg5 == 2) {
+    if (level == 2) {
         if (effect != -1) {
             while (MBDModelMotionDoneCheck(effect) == 0) {
                 HuPrcVSleep();
@@ -2837,7 +2850,8 @@ void duel02_BoardResume(void) {
     MBDStart(1);
 }
 
-// Keeps the coin display object in the middle of the map up to date.
+// Turn the screw part ("neji") of the object in the middle of the map by duel02_SpinSpeed degrees
+// a frame.
 void duel02_BankObjMain(void) {
     f32 angle = 0.0f;
     char *name = "neji";
@@ -2857,7 +2871,7 @@ void duel02_BankObjMain(void) {
     }
 }
 
-// Updates the object's picture from the number of coins in the bank.
+// Set the counter part of that object from the bank's coins (60 motion frames per coin).
 void duel02_BankCoinUpdate(void) {
     Hu3DMotionTrackOff(duel02_BankMapModel->omObj1->model[0], HmfModelData[duel02_BankMapModel->omObj1->model[0]].unk02, duel02_BankTexName, 0x4C, 0x46);
     Hu3DModelObjGroupGet(duel02_BankMapModel->omObj1->model[0], duel02_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
@@ -2922,7 +2936,7 @@ extern Process *duel02_MapCharSpinProcess0;
 extern f32 duel02_MapCharSpinAmount0;
 void duel02_MapCharSpinProc0(void);
 // Start spinning, turning from the side the given point is on.
-void duel02_MapCharSpinCreate0(Vec *arg0) {
+void duel02_MapCharSpinCreate0(Vec *pos) {
     Process *process;
     s32 *angle;
 
@@ -2930,7 +2944,7 @@ void duel02_MapCharSpinCreate0(Vec *arg0) {
     process = duel02_MapCharSpinProcess0 = omAddPrcObj(duel02_MapCharSpinProc0, 10, 0, 0x40);
     angle = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = angle;
-    if (arg0->x <= duel02_MapChar0->coords.x) {
+    if (pos->x <= duel02_MapChar0->coords.x) {
         *angle = 180;
     } else {
         *angle = 0;
@@ -3040,7 +3054,7 @@ extern Process *duel02_MapCharSpinProcess1;
 extern f32 duel02_MapCharSpinAmount1;
 void duel02_MapCharSpinProc1(void);
 // Start spinning, turning from the side the given point is on.
-void duel02_MapCharSpinCreate1(Vec *arg0) {
+void duel02_MapCharSpinCreate1(Vec *pos) {
     Process *process;
     s32 *angle;
 
@@ -3048,7 +3062,7 @@ void duel02_MapCharSpinCreate1(Vec *arg0) {
     process = duel02_MapCharSpinProcess1 = omAddPrcObj(duel02_MapCharSpinProc1, 10, 0, 0x40);
     angle = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = angle;
-    if (arg0->x <= duel02_MapChar1->coords.x) {
+    if (pos->x <= duel02_MapChar1->coords.x) {
         *angle = 180;
     } else {
         *angle = 0;
@@ -3154,12 +3168,12 @@ void duel02_MapCharAppearProc(void) {
 }
 
 // Start that process.
-void duel02_MapCharAppearCreate(s32 arg0) {
+void duel02_MapCharAppearCreate(s32 index) {
     Process *process = omAddPrcObj(duel02_MapCharAppearProc, 0x1000, 0, 0x40);
     DuelPrcArgs *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcArgs));
 
     process->user_data = work;
-    work->unk_00 = arg0;
+    work->unk_00 = index;
 }
 
 // Set a map character's motion back.
@@ -3200,7 +3214,7 @@ s32 duel02_CpuMoveScoreGet(void) {
     return score;
 }
 
-// Computer player: score a partner for the front position.
+// Computer player: the score of the current front partner, or 0 without one.
 s16 duel02_CpuFrontPartnerScoreGet(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s16 table[] = {
@@ -3326,7 +3340,8 @@ void duel02_MesWinFlashProc(void) {
     }
 }
 
-// Run the space roulette.
+// Spin the partner roulette until the player presses A (or the computer stops it) and leave the
+// partner ID in duel02_StartMesPlayer.
 void duel02_RouletteProc(void) {
     DuelSprPos3 pos = duel02_CoinSprPos;
     DuelFile6 files = duel02_CoinSprFiles;
@@ -3470,8 +3485,9 @@ void duel02_RouletteProc(void) {
 
 #define EBF2C4 ((Process * (*)(Vec *, Vec *, Vec *, s32)) MBDPlayerPosMoveCreate)
 
-// Walk a player from the starting space onto the board.
-s32 duel02_StartWalkExec(s32 arg0) {
+// Walk a player to their starting box, run the partner roulette and bring the partner out. Returns
+// the partner ID.
+s32 duel02_StartWalkExec(s32 playerIndex) {
     Vec rot;
     Vec cam;
     Vec pos;
@@ -3479,9 +3495,9 @@ s32 duel02_StartWalkExec(s32 arg0) {
     Vec unused[2];
     DuelVecTbl4 offs;
     Vec2f unused2;
-    SpaceData *from = MBDMasuGet(duel02_StartFromMasuTbl[arg0 * 6]);
-    SpaceData *to = MBDMasuGet(duel02_StartToMasuTbl[arg0 * 6]);
-    GW_PLAYER *player = MBDGetPlayerStruct(arg0);
+    SpaceData *from = MBDMasuGet(duel02_StartFromMasuTbl[playerIndex * 6]);
+    SpaceData *to = MBDMasuGet(duel02_StartToMasuTbl[playerIndex * 6]);
+    GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
     Process *process;
     Object *base;
     Object *partner;
@@ -3490,7 +3506,7 @@ s32 duel02_StartWalkExec(s32 arg0) {
     s32 mode;
     s32 i;
 
-    if (arg0 == 0) {
+    if (playerIndex == 0) {
         mode = GwSystem.playerIndexVisitingBowser & 0xFF;
     } else {
         mode = (GwSystem.playerIndexVisitingBowser / 256) & 0xFF;
@@ -3511,7 +3527,7 @@ s32 duel02_StartWalkExec(s32 arg0) {
     MBDPlayerMotionSetCur(-1, 7, 0);
     HuPrcSleep(8);
     HuAudFXPlay(0x1C9);
-    if (arg0 == 0) {
+    if (playerIndex == 0) {
         duel02_MapCharSpinCreate0(&player->player_obj->coords);
     } else {
         duel02_MapCharSpinCreate1(&player->player_obj->coords);
@@ -3521,8 +3537,8 @@ s32 duel02_StartWalkExec(s32 arg0) {
     duel02_StartMesPlayer = -1;
     process = omAddPrcObj(duel02_RouletteProc, 10, 0, 0x40);
     process->user_data = HuMemMemoryAlloc(process->heap, 0x10);
-    *(s32 *)process->user_data = arg0;
-    space = MBDMasuGet(duel02_HopMasuTbl[arg0 * 6]);
+    *(s32 *)process->user_data = playerIndex;
+    space = MBDMasuGet(duel02_HopMasuTbl[playerIndex * 6]);
     MBDVecDirGet((s32)&player->player_obj->coords, (s32)&space->coords, &player->player_obj->rot);
     MBDPlayerMotionSetCur(-1, 0, 2);
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&player->player_obj->coords, &space->coords, &player->player_obj->coords, 2.0f));
@@ -3538,7 +3554,7 @@ s32 duel02_StartWalkExec(s32 arg0) {
     pos.y += 26.0f;
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&cam, &pos, &cam, 2.0f));
     HuPrcChildWait();
-    if (arg0 == 0) {
+    if (playerIndex == 0) {
         duel02_MapCharSpinStop0();
     } else {
         duel02_MapCharSpinStop1();
@@ -3550,7 +3566,7 @@ s32 duel02_StartWalkExec(s32 arg0) {
     partner->coords.y += 26.0f;
     MBDModelDispOff(partner);
     HuAudFXPlay(0x1CA);
-    if (arg0 == 0) {
+    if (playerIndex == 0) {
         duel02_MapCharAAction();
     } else {
         duel02_MapCharBAction();
@@ -3579,7 +3595,7 @@ s32 duel02_StartWalkExec(s32 arg0) {
     MBDModelKill(base);
     MBDCameraFocusModeSet(5);
     MBDFocusObjSet(partner);
-    back = &MBDMasuGet(duel02_StartFromMasuTbl[arg0 * 6])->coords;
+    back = &MBDMasuGet(duel02_StartFromMasuTbl[playerIndex * 6])->coords;
     MBDVecDirGet((s32)&partner->coords, (s32)back, &partner->rot);
     partner->velocity.x = partner->coords.y;
     partner->coords.y = 0.0f;
@@ -3587,7 +3603,7 @@ s32 duel02_StartWalkExec(s32 arg0) {
     HuPrcChildLink(HuPrcCurrentGet(), EBF2C4(&partner->coords, back, &partner->coords, 20));
     HuPrcChildWait();
     MBDObjJumpWait(partner);
-    if (arg0 == 0) {
+    if (playerIndex == 0) {
         duel02_MapCharAIdle();
     } else {
         duel02_MapCharBIdle();
@@ -3602,8 +3618,10 @@ s32 duel02_StartWalkExec(s32 arg0) {
     return duel02_StartMesPlayer;
 }
 
-// Show the roulette for the space the player landed on and run it.
-void duel02_LandEventExec(s32 arg0) {
+// A player's visit to their own start space: give 10 coins, get a partner from the roulette into
+// the front or back place (letting one go if it is taken) and give a bonus if both partners are
+// the same.
+void duel02_LandEventExec(s32 playerIndex) {
     Vec pos;
     DuelSelB tbl;
     DuelSelH sel;
@@ -3622,7 +3640,7 @@ void duel02_LandEventExec(s32 arg0) {
     player = MBDGetPlayerStruct(-1);
     tbl = duel02_RouletteSelTbl;
     sel = duel02_RouletteSelSprTbl;
-    MBDDiceNumberKill(arg0);
+    MBDDiceNumberKill(playerIndex);
     MBDPlayerMotionSet(-1, -1, 2);
     MBDVecForwardSet(&pos);
     MBDVecTurnCreate(&player->player_obj->rot, &pos, &player->player_obj->rot, 8);
@@ -3631,38 +3649,38 @@ void duel02_LandEventExec(s32 arg0) {
     if ((player->stats.partners.frontID != -1 && player->stats.partners.frontPoweredUp == 2) ||
         (player->stats.partners.backID != -1 && player->stats.partners.backPoweredUp == 2)) {
         MBDDlgWinExecCenter(0x1F00);
-        Duel_PowerDownPartners(arg0);
+        Duel_PowerDownPartners(playerIndex);
     }
-    MBDHostCreate(&MBDMasuGet(duel02_HopMasuTbl[arg0 * 6])->coords);
+    MBDHostCreate(&MBDMasuGet(duel02_HopMasuTbl[playerIndex * 6])->coords);
     MBDHostLowerSe(0);
     MBDHostBobStart();
     HuAudFXPlay(0x159);
     MBDDlgWinExec(0x16, 0x1F01);
     MBDPlayerMotionSetCur(-1, 6, 0);
-    MBDCoinChangeCreate(arg0, 10);
-    MBDCoinTakeCreate(arg0, 10);
+    MBDCoinChangeCreate(playerIndex, 10);
+    MBDCoinTakeCreate(playerIndex, 10);
     HuPrcSleep(30);
     MBDPlayerMotionSetCur(-1, -1, 2);
     if ((*(s32 *)&player->stats.partners.frontID & 0xFFFF0000) == 0xFFFF0000) {
         MBDDlgWinExec(0x16, 0x1F04);
-        result = duel02_StartWalkExec(arg0);
+        result = duel02_StartWalkExec(playerIndex);
     loop1:
         MBDDlgWinSpeakerCreate(0x16, 0x1F05);
-        if (MBDPlayerComCheck((s16)arg0) == 0) {
-            HuWinPadMaskSet(mbdDlgWinId, tbl.v[GwPlayer[arg0].pad]);
-            sel.v[GwPlayer[arg0].pad] = -1;
+        if (MBDPlayerComCheck((s16)playerIndex) == 0) {
+            HuWinPadMaskSet(mbdDlgWinId, tbl.v[GwPlayer[playerIndex].pad]);
+            sel.v[GwPlayer[playerIndex].pad] = -1;
             HuWinComKeyGet(sel.v[0], sel.v[1], sel.v[2], sel.v[3]);
         } else {
             if (duel02_CpuMoveScoreGet() >= MBDRand(100.0f) || ((s32(*)(s16))duel02_CpuPartnerScoreGet)(result) >= MBDRand(100.0f)) {
-                sel.v[GwPlayer[arg0].pad] = 0x400;
+                sel.v[GwPlayer[playerIndex].pad] = 0x400;
                 HuWinComKeyWait(sel.v[0], sel.v[1], sel.v[2], sel.v[3], MBDMesSpeedGet());
             }
-            sel.v[GwPlayer[arg0].pad] = -0x8000;
+            sel.v[GwPlayer[playerIndex].pad] = -0x8000;
             HuWinComKeyWait(sel.v[0], sel.v[1], sel.v[2], sel.v[3], MBDMesSpeedGet());
             HuWinAttrChange(mbdDlgWinId, 2, 2);
         }
         choice = HuWinChoiceWait(mbdDlgWinId, 0, 1);
-        sel.v[GwPlayer[arg0].pad] = 0;
+        sel.v[GwPlayer[playerIndex].pad] = 0;
         MBDDlgWinClose();
         MBDDlgWinKill();
         if (choice == 2) {
@@ -3671,7 +3689,7 @@ void duel02_LandEventExec(s32 arg0) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerDescExec(arg0);
+            MBDPartnerDescExec(playerIndex);
             mbItemBtnF = 1;
             goto loop1;
         }
@@ -3679,21 +3697,21 @@ void duel02_LandEventExec(s32 arg0) {
         MBDDlgWinExec(0x16, 0x1F02);
     loop2:
         MBDDlgWinSpeakerCreate(0x16, 0x1F03);
-        if (MBDPlayerComCheck((s16)arg0) == 0) {
-            HuWinPadMaskSet(mbdDlgWinId, tbl.v[GwPlayer[arg0].pad]);
-            sel.v[GwPlayer[arg0].pad] = -1;
+        if (MBDPlayerComCheck((s16)playerIndex) == 0) {
+            HuWinPadMaskSet(mbdDlgWinId, tbl.v[GwPlayer[playerIndex].pad]);
+            sel.v[GwPlayer[playerIndex].pad] = -1;
             HuWinComKeyGet(sel.v[0], sel.v[1], sel.v[2], sel.v[3]);
         } else {
             if (player->stats.partners.backID == -1 || ((s32(*)(void))duel02_CpuFrontPartnerScoreGet)() >= MBDRand(100.0f)) {
-                sel.v[GwPlayer[arg0].pad] = 0x400;
+                sel.v[GwPlayer[playerIndex].pad] = 0x400;
                 HuWinComKeyWait(sel.v[0], sel.v[1], sel.v[2], sel.v[3], MBDMesSpeedGet());
             }
-            sel.v[GwPlayer[arg0].pad] = -0x8000;
+            sel.v[GwPlayer[playerIndex].pad] = -0x8000;
             HuWinComKeyWait(sel.v[0], sel.v[1], sel.v[2], sel.v[3], MBDMesSpeedGet());
             HuWinAttrChange(mbdDlgWinId, 2, 2);
         }
         choice = HuWinChoiceWait(mbdDlgWinId, 0, 1);
-        sel.v[GwPlayer[arg0].pad] = 0;
+        sel.v[GwPlayer[playerIndex].pad] = 0;
         MBDDlgWinClose();
         MBDDlgWinKill();
         if (choice == 2) {
@@ -3702,11 +3720,11 @@ void duel02_LandEventExec(s32 arg0) {
         }
         if (choice == 3) {
             mbItemBtnF = 0;
-            MBDPartnerDescExec(arg0);
+            MBDPartnerDescExec(playerIndex);
             mbItemBtnF = 1;
             goto loop2;
         }
-        partner = MBDGetPlayerPartnerRef(arg0, choice);
+        partner = MBDGetPlayerPartnerRef(playerIndex, choice);
         if (partner != NULL) {
             HuVecCopy3F(&pos, &partner->coords);
             pos.y += 2.0f;
@@ -3718,15 +3736,15 @@ void duel02_LandEventExec(s32 arg0) {
             HuAudFXPlay(0x1CB);
             MBDModelDispOff(partner);
             HuPrcChildWait();
-            MBDPartnerClear(arg0, choice);
-            MBDPartnerEmptyCleanUp(arg0);
-            MBDStatusPartnerFrontHide(arg0);
-            MBDStatusPartnerBackHide(arg0);
+            MBDPartnerClear(playerIndex, choice);
+            MBDPartnerEmptyCleanUp(playerIndex);
+            MBDStatusPartnerFrontHide(playerIndex);
+            MBDStatusPartnerBackHide(playerIndex);
         }
-        result = duel02_StartWalkExec(arg0);
+        result = duel02_StartWalkExec(playerIndex);
     }
-    MBDPartnerOfsGet(arg0, &a, &b);
-    MBDPlayerPathDirGet(arg0, &c, &d);
+    MBDPartnerOfsGet(playerIndex, &a, &b);
+    MBDPlayerPathDirGet(playerIndex, &c, &d);
     MBDMotionShiftSet(duel02_ActivePartner, 0, 0, 5, 2);
     if (GwSystem.current_board_index == 2) {
         MBDObjJumpStart(duel02_ActivePartner, 2.0f, -0.2f);
@@ -3746,13 +3764,13 @@ void duel02_LandEventExec(s32 arg0) {
     }
     HuPrcChildWait();
     MBDModelKill(duel02_ActivePartner);
-    MBDPartnerSet(arg0, result, choice);
-    MBDPartnerModelChange(arg0, choice);
-    MBDPartnerMotionSet(arg0, 0, -1, 2);
-    MBDPartnerMotionSet(arg0, 1, -1, 2);
-    MBDPartnerPosSet(arg0);
-    MBDStatusPartnerFrontSet(arg0);
-    MBDStatusPartnerBackSet(arg0);
+    MBDPartnerSet(playerIndex, result, choice);
+    MBDPartnerModelChange(playerIndex, choice);
+    MBDPartnerMotionSet(playerIndex, 0, -1, 2);
+    MBDPartnerMotionSet(playerIndex, 1, -1, 2);
+    MBDPartnerPosSet(playerIndex);
+    MBDStatusPartnerFrontSet(playerIndex);
+    MBDStatusPartnerBackSet(playerIndex);
     if (player->stats.partners.frontID == player->stats.partners.backID) {
         switch (player->stats.partners.frontID) {
             case 5:
@@ -3766,8 +3784,8 @@ void duel02_LandEventExec(s32 arg0) {
                 player->stats.partners.frontCost--;
                 player->stats.partners.backCost--;
                 HuAudFXPlay(0x205);
-                MBDStatusPartGrow(arg0, 1);
-                MBDStatusPartShrink(arg0, 1);
+                MBDStatusPartGrow(playerIndex, 1);
+                MBDStatusPartShrink(playerIndex, 1);
                 break;
             default:
                 MBDDlgWinInsertCreate(0x16, 0x1F08, mbdPartnerNameMesTbl[player->stats.partners.frontID], 0, 0, 0, 0);
@@ -3777,11 +3795,11 @@ void duel02_LandEventExec(s32 arg0) {
                 player->stats.partners.frontPower++;
                 player->stats.partners.backPower++;
                 HuAudFXPlay(0x205);
-                MBDStatusPartGrow(arg0, 0);
-                MBDStatusPartShrink(arg0, 0);
+                MBDStatusPartGrow(playerIndex, 0);
+                MBDStatusPartShrink(playerIndex, 0);
                 break;
         }
-        if (arg0 == 0) {
+        if (playerIndex == 0) {
             GWBoardFlagSet(0x12);
         } else {
             GWBoardFlagSet(0x13);
@@ -3792,12 +3810,12 @@ void duel02_LandEventExec(s32 arg0) {
     MBDHostBobStop();
     MBDHostRaiseExec(0);
     MBDHostKill();
-    MBDDiceNumberDraw(arg0);
+    MBDDiceNumberDraw(playerIndex);
     HuPrcChildLink(HuPrcCurrentGet(), MBDCameraZoomMotStart(1.7f));
     HuPrcChildWait();
 }
 
-// Run the first player's pass event if walking forward.
+// Run the first player's start space visit, unless bit 4 of rev is set.
 void duel02_StartPassCheck0(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3807,7 +3825,7 @@ void duel02_StartPassCheck0(void) {
     }
 }
 
-// Run the second player's pass event if walking forward.
+// Run the second player's start space visit, unless bit 4 of rev is set.
 void duel02_StartPassCheck1(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3913,8 +3931,8 @@ const char duel02_MesStrD[] = {
     HuWinPortraitClose(win, 0);                                                                  \
     HuWinKill(win)
 
-// Start of a turn: choose the partners on turn 1, let partner 6 give coins at random, and pay the
-// partners' wages. A player who can't pay loses the partners.
+// Start of a turn: on turn 1 choose both players' partners, let a Snifit partner give a few coins
+// at random, and pay the partners' wages. A player who can't pay loses the partners.
 void duel02_TurnStartPartnerCheck(void) {
     char buf[0x200];
     DuelSelB tbl;
@@ -4105,7 +4123,8 @@ void duel02_TurnStartPartnerCheck(void) {
     }
 }
 
-// Landing on or passing the bank.
+// Passing the middle of the map: lower its counter by one. At 0 it opens, names a prize of 20, 30
+// or 40 (by turn), moves the other player and starts a minigame.
 void duel02_BankEventExec(void) {
     Vec pos;
     char buf[8];
@@ -4251,7 +4270,7 @@ void duel02_CoinGain10EventExec(void) {
     HuPrcSleep(30);
 }
 
-// Warp the player back to their own starting space and run the landing event there.
+// Warp the player back to their own start space and run the visit there.
 void duel02_WarpEventExec(void) {
     s8 link;
     s8 idx;
@@ -4274,7 +4293,7 @@ void MBDDlgWinClose(void);
 void MBDDlgWinKill(void);
 extern s32 D_80101200_shared_board[];
 
-// Take the player off the board with the effect of MBDWarpOutCreate.
+// Host event: every space the other player owns goes to the current player.
 void duel02_WarpAwayExec(void) {
     GW_PLAYER *player;
     Object *model;
@@ -4340,7 +4359,7 @@ void duel02_WarpAwayExec(void) {
     MBDPlayerMotionSetCur(-1, -1, 2);
 }
 
-// Run a space event presented by the host.
+// Host event: power up the current player's partners.
 void duel02_HostVisitExec0(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
@@ -4385,7 +4404,7 @@ void duel02_HostVisitExec0(void) {
     MBDHostKill();
 }
 
-// Run a space event presented by the host.
+// Host event: undo the power-up of the current player's partners.
 void duel02_HostVisitExec1(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
@@ -4430,7 +4449,7 @@ void duel02_HostVisitExec1(void) {
     MBDHostKill();
 }
 
-// Run a host event with a particle effect.
+// Host event: swap the current player's front and back partners.
 void duel02_HostCoinExec(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s32 index = MBDGetCurrentPlayerIndex();
@@ -4496,7 +4515,7 @@ void duel02_HostCoinExec(void) {
 
 void MBDMasuItemReset(void);
 
-// Run a host event that brings out a model.
+// Host event: take every owned space away from both players.
 void duel02_HostModelExec(void) {
     GW_PLAYER *player;
     Object *model;
@@ -4626,7 +4645,8 @@ void duel02_RoulettePanelShow(void) {
     omDelPrcObj(NULL);
 }
 
-// Computer player: decide at a junction from where the opponent stands.
+// Computer player: decide at a junction from where the opponent stands and what both players'
+// partners can do.
 s32 duel02_CpuBranchCheck0(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4828,7 +4848,8 @@ s32 duel02_CpuBranchCheck0(void) {
     return 1;
 }
 
-// Computer player: decide at a junction from where the opponent stands.
+// Computer player: decide at a junction from where the opponent stands and what both players'
+// partners can do.
 s32 duel02_CpuBranchCheck1(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4951,7 +4972,8 @@ s32 duel02_CpuBranchCheck1(void) {
     return 0;
 }
 
-// Computer player: decide at a junction from where the opponent stands.
+// Computer player: decide at a junction from where the opponent stands and what both players'
+// partners can do.
 s32 duel02_CpuBranchCheck2(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -5153,7 +5175,8 @@ s32 duel02_CpuBranchCheck2(void) {
     return 1;
 }
 
-// Computer player: decide at a junction from where the opponent stands.
+// Computer player: decide at a junction from where the opponent stands and what both players'
+// partners can do.
 s32 duel02_CpuBranchCheck3(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);

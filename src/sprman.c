@@ -1436,8 +1436,8 @@ s16 HuSprResRead(void *data) {
     return slot;
 }
 
-// Creates a blank resource with imageNum images of width x height, bits per pixel and palNum palette
-// colors.
+// Creates a blank resource with imageNum images of width x height, `bits` bits per pixel and palNum
+// palette colors.
 s32 HuSprResCreate(u16 width, u16 height, u16 bits, u16 palNum, u16 imageNum) {
     HuSprite_Unk84_Struct *desc;
     HuSprite_Unk84_Unk00_Struct *cel;

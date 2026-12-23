@@ -61,8 +61,8 @@ typedef struct HuSprAnm {
     /* 0x18 */ u8 unk18;
 } HuSprAnm; // Size 0x1C
 
-// Loaded cel-animation descriptor and its group/cel entries (built by the data
-// loader, stored in the D_800D0A50_main table).
+// Loaded palette animation: tracks of timed color changes, and the starting palette (built by
+// HuSprPalAnmRead, stored in the D_800D0A50_main table).
 typedef struct HuSprAnmEntry {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
@@ -71,8 +71,8 @@ typedef struct HuSprAnmEntry {
 
 typedef struct HuSprAnmDesc {
     /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;             // group count
-    /* 0x04 */ HuSprAnmEntry **unk04; // groups
+    /* 0x02 */ u16 unk02;             // track count
+    /* 0x04 */ HuSprAnmEntry **unk04; // tracks
     /* 0x08 */ u16 unk08;
     /* 0x0C */ void *unk0C;
 } HuSprAnmDesc; // Size 0x10

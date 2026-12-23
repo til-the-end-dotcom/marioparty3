@@ -1,3 +1,12 @@
+// Sound: the music driver and the sound effect driver.
+//
+// Music (MusWork, D_800A97B8_main): songs come from the MBF0 file and play in slots, each with its
+// own sequence player. Sound effects (D_800A97BC_main): sounds come from the SBF0 file and play on
+// channels. Each effect is a small script of notes, waits and volume, pan and pitch changes.
+//
+// Both drivers work the same way: the game's calls queue commands, and a per-frame update runs
+// them and then steps the slots or channels. Reverb presets come from the FXD0 data.
+
 #include "common.h"
 
 typedef struct OscNode {
@@ -525,7 +534,7 @@ typedef struct {
     /* 0x14 */ s32 channelNum;
     /* 0x18 */ s32 busyNum;
     /* 0x1C */ s32 startCount;
-    /* 0x20 */ s32 fadeStep; // fade step
+    /* 0x20 */ s32 fadeStep;
     /* 0x24 */ s32 fadeTimer; // fade frames (>0 out, <0 in)
     /* 0x28 */ s16 soundNum;
     /* 0x2A */ s16 defPitch;
@@ -534,12 +543,12 @@ typedef struct {
     /* 0x2E */ s8 defFxMix;
     /* 0x2F */ s8 masterVol;
     /* 0x30 */ s8 fileVol;
-    /* 0x31 */ s8 fadeVol; // fade volume
+    /* 0x31 */ s8 fadeVol;
     /* 0x32 */ s8 pauseVol;
     /* 0x33 */ char unk33[1];
     /* 0x34 */ s16 lockF;
     /* 0x36 */ s16 updatingF;
-    /* 0x38 */ s32 cmdNum;           // write index (wraps at 0x80)
+    /* 0x38 */ s32 cmdNum; // commands queued this frame (wraps at 0x80)
     /* 0x3C */ AudioCmd cmds[0x80]; // ring buffer of commands
     /* 0x43C */ f32 nearDist;
     /* 0x440 */ f32 farDist;
@@ -3788,7 +3797,8 @@ typedef struct {
 
 s32 HuSndSeChanAlloc(s32, s32, s32, s32);
 
-// Plays a sound effect with optional settings. A sound with several parts takes several linked channels.
+// Plays a sound effect with optional settings. A sound with several parts takes several linked
+// channels.
 s32 HuSndSePlayEx(s32 soundNo, UnkAudioPlayParams *params) {
     s32 ids[4];
     SfxWork *audio;

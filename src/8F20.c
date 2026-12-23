@@ -70,7 +70,7 @@ extern u32 mp3DmaLifetime;
 extern OSMesgQueue mp3DmaMesgQ;
 extern OSMesg D_800ABDB8_main[];
 extern MP3SchedulerMessages mp3ThreadMesgQ;
-extern unkSchedStruct mp3SchedClient;
+extern HuSchedClient mp3SchedClient;
 extern void *mp3SchedTaskMesgQ;
 extern u8 nnAudioTaskMesgQ[];
 extern u8 mp3MesgQBuf[];
@@ -94,7 +94,7 @@ void *HuSndAlloc(s32 size);
 void n_alInit(ALGlobals *globals, ALSynConfig *config);
 
 void *HuAudDmaNew(void **state);
-void RemoveSchedulerClient(unkSchedStruct *client);
+void RemoveSchedulerClient(HuSchedClient *client);
 
 // Set up the synthesizer, the sample buffers and the audio frames.
 // Returns 0 on success, or the number of the allocation step that failed.
@@ -208,7 +208,7 @@ s32 HuAudMgrInit(MP3AudioInitConfig *config, ALHeap *heap) {
 void HuAudThreadProc(void *arg);
 
 // Create the queues and start the audio thread.
-void HuAudMgrStart(str800D5298 *config) {
+void HuAudMgrStart(HuAudSettings *config) {
     osCreateMesgQueue((OSMesgQueue *)mp3MesgQBuf, (OSMesg *)(mp3MesgQBuf + 0x18), 8);
     osCreateMesgQueue(&mp3DmaMesgQ, D_800ABDB8_main, 0x20);
     HuAudSchedClientSet((void *)config->unk64, 0);
@@ -217,7 +217,7 @@ void HuAudMgrStart(str800D5298 *config) {
 }
 
 // Stop the audio thread and unregister it.
-void HuAudMgrStop(str800D5298 *config) {
+void HuAudMgrStop(HuAudSettings *config) {
     osDestroyThread(&mp3Thread);
     n_alClose(&mp3AlGlobals);
     HuAudSchedClientSet((void *)config->unk64, 1);

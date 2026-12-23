@@ -14,10 +14,10 @@
 #include "FA250.h"
 #include "10C230.h"
 
-typedef struct UnkPauseMesWork {
+typedef struct MBPauseMesWork {
     /* 0x00 */ s32 *mes;
     /* 0x04 */ u16 winId;
-} UnkPauseMesWork;
+} MBPauseMesWork;
 
 extern s16 mbPausePadFlashF;
 extern s16 mbPausePadCursorX[];
@@ -30,7 +30,7 @@ extern s16 mbPauseOptionRedrawF;
 extern s32 mbPauseMesHelpF;
 extern s16 D_8010555A_shared_board;
 extern s16 D_8010555E_shared_board;
-extern UnkMBGuideData* mbPauseGuide;
+extern MBGuide* mbPauseGuide;
 extern s32 mbPauseHelpWin;
 extern s32 D_8010555C_shared_board;
 extern s32 mbPauseMgExplSprTbl[];
@@ -62,7 +62,7 @@ extern s8 omKeepSoundF;
 extern s16 D_800C9930_main;
 extern s16 D_800D10F2_main;
 extern s16 D_80105554_shared_board;
-extern UnkBoard mbUnusedSlotTbl[16];
+extern MBMotionShift mbUnusedSlotTbl[16];
 extern u8 mbPlayerRandWeightTbl[];
 
 u8 HuSprAnimDataLoad(s32); //TODO: mismatches signature in 276470.c in vine with me
@@ -313,7 +313,7 @@ void MBMotionEndShiftInit(void) {
 
 //unused
 void MBMotionEndShiftClose(void) {
-    UnkBoard* slot;
+    MBMotionShift* slot;
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbUnusedSlotTbl); i++) {
@@ -327,7 +327,7 @@ void MBMotionEndShiftClose(void) {
 
 // When the current motion ends, blend to the stored next motion.
 static void sMBMotionEndShiftMain(omObjData *obj) {
-    UnkBoard *slot;
+    MBMotionShift *slot;
 
     slot = &mbUnusedSlotTbl[obj->work[0]];
     if (HmfModelData[slot->object->omObj1->model[0]].motionTime ==
@@ -342,7 +342,7 @@ static void sMBMotionEndShiftMain(omObjData *obj) {
 // Queue a motion to blend into when the current one ends. Returns the slot, or -1.
 u32 MBMotionEndShiftSet(Object *object, s16 motionNo, s16 attr) {
     omObjData *obj;
-    UnkBoard *slot;
+    MBMotionShift *slot;
     s32 i;
     s32 slotNo;
 
@@ -623,7 +623,7 @@ s32 MBPauseMesNumGet(s32 mesNo) {
     return mesNo;
 }
 
-static void sMBPauseNumSprSet(UnkBoard8* sprite, s16 memberNo, s16 num, s16 x, u16 y) {
+static void sMBPauseNumSprSet(MBSprSet* sprite, s16 memberNo, s16 num, s16 x, u16 y) {
     u8 digit;
     void* data;
     s32 i;
@@ -650,8 +650,8 @@ static void sMBPauseNumSprSet(UnkBoard8* sprite, s16 memberNo, s16 num, s16 x, u
     DataClose(data);
 }
 
-static UnkBoard8* MBPauseTurnNumCreate(void) {
-    UnkBoard8* sprite;
+static MBSprSet* MBPauseTurnNumCreate(void) {
+    MBSprSet* sprite;
     void* data2;
     void* data3;
     void* data;
@@ -691,16 +691,16 @@ static UnkBoard8* MBPauseTurnNumCreate(void) {
     return sprite;
 }
 
-static void sMBPauseTurnNumKill(UnkBoard8* sprite) {
+static void sMBPauseTurnNumKill(MBSprSet* sprite) {
     MBSprSetKill(sprite);
 }
 
 // First page of the pause menu.
 static s16 MBPauseMainScrExec(s32 padNo) {
-    Unk3* help1;
-    Unk3* help0;
+    MBHelpWin* help1;
+    MBHelpWin* help0;
     s16 ret;
-    UnkBoard8* turnNum;
+    MBSprSet* turnNum;
 
     help0 = MBHelpWinCreate(0xA, 0xAE, 0);
     help1 = MBHelpWinCreate(5, 0xBC, 0);
@@ -724,7 +724,7 @@ static s16 MBPauseMainScrExec(s32 padNo) {
     return ret;
 }
 
-static void sMBPauseGuideMove(UnkMBGuideData* guide, s16 x) {
+static void sMBPauseGuideMove(MBGuide* guide, s16 x) {
     s32 i;
     Object* object;
     s16 step;
@@ -779,7 +779,7 @@ static s32 MBPauseHelpMesCreate(s16 helpNo, s16 x, s16 y) {
 }
 
 static void MBPauseMesMain(void) {
-    UnkPauseMesWork *work;
+    MBPauseMesWork *work;
     s32 *mes;
     s16 winId;
     s16 choice;
@@ -911,10 +911,10 @@ static void MBPauseMesMain(void) {
 // Start the process that shows the message for the entry selected in a window.
 static Process* MBPauseMesCreate(s32* mesList, s32 helpF, s16 winId) {
     Process* proc;
-    UnkPauseMesWork* work;
+    MBPauseMesWork* work;
 
     proc = omAddPrcObj(MBPauseMesMain, 0x1005, 0, 0x40);
-    work = HuMemMemoryAlloc(proc->heap, sizeof(UnkPauseMesWork));
+    work = HuMemMemoryAlloc(proc->heap, sizeof(MBPauseMesWork));
     proc->user_data = work;
     work->mes = mesList;
     work->winId = winId;
@@ -960,7 +960,7 @@ static s16 sMBPauseWinStatGet(void) {
 }
 
 // Show the current value of one option.
-static void sMBPauseOptionSprSet(UnkBoard8 *icons, s32 optionNo) {
+static void sMBPauseOptionSprSet(MBSprSet *icons, s32 optionNo) {
     void *data;
     s32 dataNum;
     GW_SYSTEM* system = &GwSystem;
@@ -1009,8 +1009,8 @@ static void sMBPauseOptionSprSet(UnkBoard8 *icons, s32 optionNo) {
 static s32 MBPauseOptionExec(s32 padNo) {
     void *data;
     Process *mesProc;
-    UnkBoard8 *icons;
-    UnkBoard8 *cursor;
+    MBSprSet *icons;
+    MBSprSet *cursor;
     s32 dataNum;
     s8 ret;
     s16 sel;
@@ -1357,7 +1357,7 @@ static void sMBPausePadFlashSet(s16 onF) {
     mbPausePadFlashF = onF;
 }
 
-static void sMBPausePadCursorPosSet(UnkBoard8* cursor, s16 playerNo) {
+static void sMBPausePadCursorPosSet(MBSprSet* cursor, s16 playerNo) {
     HuSprPosSet(cursor->spriteGroup, 0, (mbPausePadCursorX[playerNo] - 55), (mbPausePadCursorY[playerNo] - 8));
     HuSprPosSet(cursor->spriteGroup, 1, (mbPausePadCursorX[playerNo] + 50), mbPausePadCursorY[playerNo]);
     HuSprPosSet(cursor->spriteGroup, 2, (mbPausePadCursorX[playerNo] - 50), mbPausePadCursorY[playerNo]);
@@ -1366,7 +1366,7 @@ static void sMBPausePadCursorPosSet(UnkBoard8* cursor, s16 playerNo) {
 static void sMBPausePadFlashMain(void) {
     f32 angle;
     s32 green;
-    UnkBoard8* cursor;
+    MBSprSet* cursor;
 
     cursor = HuPrcCurrentGet()->user_data;
     angle = 0.0f;
@@ -1396,11 +1396,11 @@ static void sMBPausePadFlashMain(void) {
 // Change which controller each player uses and whether it is a computer.
 static s32 MBPausePadCfgExec(s32 padNo) {
     s16 sel;
-    UnkBoard8* panel;
-    UnkBoard8* chr;
-    UnkBoard8* icon;
-    UnkBoard8* cursor;
-    UnkBoard8* bg;
+    MBSprSet* panel;
+    MBSprSet* chr;
+    MBSprSet* icon;
+    MBSprSet* cursor;
+    MBSprSet* bg;
     Process* flashProc;
     GW_PLAYER* player;
     void* data;
@@ -1644,7 +1644,7 @@ static s16 MBPauseModeExec(s16 pageNo, s32 padNo) {
 }
 
 static void MBPauseMain(void) {
-    UnkBoard8* back;
+    MBSprSet* back;
     s16 pageNo;
     s16 statusF;
     s32 padNo;

@@ -5,7 +5,7 @@
 #include "game/board.h"
 
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength);
-UnkVibrateProcess* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
-void MBPlayerVibrateObjKill(UnkVibrateProcess* work);
+MBVibrateWork* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
+void MBPlayerVibrateObjKill(MBVibrateWork* work);
 
 #endif //_ovl_80_113520

@@ -12,9 +12,9 @@ typedef struct {
 typedef struct {
     u32 ramarray[15];
     u32 pifstatus;
-} UnkPfsPifRam;
+} OSPfsPifRamView;
 
-extern UnkPfsPifRam __osPfsPifRam;
+extern OSPfsPifRamView __osPfsPifRam;
 extern u8 __osContLastCmd;
 extern u8 __osPfsInodeCacheBank;
 void __osPfsRequestOneChannel(int channel, u8 cmd);

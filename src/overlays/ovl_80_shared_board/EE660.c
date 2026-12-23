@@ -28,12 +28,12 @@ typedef struct DiceRollData {
     char unk_08[8];
 } DiceRollData; //sizeof 0x10
 
-typedef struct UnkCoinProc {
+typedef struct MBKakusiWork {
     /* 0x00 */ s32  playerNo;
     /* 0x04 */ s32  state;
     /* 0x08 */ s32  itemId;    // also indexes the D_8010197C texture table
     /* 0x0C */ char unk_0C[4];
-} UnkCoinProc;
+} MBKakusiWork;
 
 typedef struct StarTarget {
     char unk_00[0xC];
@@ -57,7 +57,7 @@ static void sMBDiceNumberPosSet(s32 playerNo, s32 idx, s32 x, s32 y);
 
 // Start the player's block sound once the block is waiting.
 void MBDiceSoundStart(s32 playerNo) {
-    UnkDiceRelated* entry;
+    MBDiceWork* entry;
 
     entry = &MBDiceData[playerNo];
     if ((entry->sfxId == -1) && (entry->blockObj->work[0] == 1)) {
@@ -67,7 +67,7 @@ void MBDiceSoundStart(s32 playerNo) {
 
 // Block states in work[0]: 0 appear and spin, 1 bob while waiting, 2 break apart.
 static void sMBDiceBlockMain(omObjData *obj) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     f32 size;
     f32 scale;
     f32 decay;
@@ -158,7 +158,7 @@ static void sMBDiceBlockMain(omObjData *obj) {
 
 // Keep the rolled number above the player and move it toward its place on screen.
 static void sMBDiceNumberMain(omObjData *obj) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     Vec pos;
     f32 pos2d[2];
     u32 idx;
@@ -205,7 +205,7 @@ static void sMBDiceNumberMain(omObjData *obj) {
 }
 
 static void sMBDiceNumberFollowMain(omObjData *obj) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     Vec pos;
     f32 pos2d[2];
     s8 idx;
@@ -257,7 +257,7 @@ void MBDiceValInit(void) {
 
 // Reset the dice state of every player.
 void MBDiceInit(void) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     s32 i;
     s32 j;
 
@@ -294,7 +294,7 @@ void MBDiceInit(void) {
 
 // Make the sprites for the player's current number.
 void MBDiceNumberSprCreate(s32 playerNo) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     void *data;
     s32 i;
 
@@ -327,7 +327,7 @@ void MBDiceNumberSprCreate(s32 playerNo) {
 
 // Show the player's current rolled number.
 void MBDiceNumberDisp(s32 playerNo) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     omObjData *obj;
     Vec pos;
     f32 pos2d[2];
@@ -389,7 +389,7 @@ void MBDiceNumberDisp(s32 playerNo) {
 
 // Choose the number: a forced value if one was set, otherwise random for the dice type.
 static void sMBDiceValDecide(s32 playerNo) {
-    UnkDiceRelated *entry = &MBDiceData[playerNo];
+    MBDiceWork *entry = &MBDiceData[playerNo];
     s8 forcedRoll;
     s32 i;
 
@@ -448,7 +448,7 @@ static void sMBDiceValDecide(s32 playerNo) {
 }
 
 void MBDiceNumberObjKill(s32 playerNo) {
-    UnkDiceRelated* entry = &MBDiceData[playerNo];
+    MBDiceWork* entry = &MBDiceData[playerNo];
 
     if (entry->numObj != NULL) {
         omDelObj(entry->numObj);
@@ -459,7 +459,7 @@ void MBDiceNumberObjKill(s32 playerNo) {
 // Remove the number sprites. Returns how many things were removed.
 s32 MBDiceNumberKill(s32 playerNo) {
     s32 count = 0;
-    UnkDiceRelated *entry = &MBDiceData[playerNo];
+    MBDiceWork *entry = &MBDiceData[playerNo];
     s32 i;
 
     for (i = 0; i < DICE_TOTAL; i++) {
@@ -492,7 +492,7 @@ s32 MBDiceNumberKill(s32 playerNo) {
 
 // Count the number down by one (one step of movement), removing it at zero.
 void MBDiceNumberDec(s32 playerNo) {
-    UnkDiceRelated* entry = &MBDiceData[playerNo];
+    MBDiceWork* entry = &MBDiceData[playerNo];
 
     entry->rollValue[entry->rollValueIdx]--;
     if (entry->rollValue[entry->rollValueIdx] <= 0) {
@@ -531,7 +531,7 @@ void MBDiceTypeNextSet(s32 playerNo, s8 type) {
 
 // Make the player's dice block with the texture for its type. Returns the sound handle.
 s16 MBDiceBlockCreate(s32 playerNo) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     omObjData *dice;
     f32 range;
     s8 num;
@@ -683,7 +683,7 @@ s16 MBDiceBlockCreate(s32 playerNo) {
 }
 
 static void sMBDiceBlockFileCreate(s32 playerNo, s32 modelDataNum, s32 texDataNum, char *nameTbl[]) {
-    UnkDiceRelated *entry = &MBDiceData[playerNo];
+    MBDiceWork *entry = &MBDiceData[playerNo];
     omObjData *dice;
     s32 i;
 
@@ -761,7 +761,7 @@ static void sMBHitBlockCreate(s32 playerNo) {
 s32 const pad2[2] = {0 , 0};
 
 void MBDiceBlockKill(s32 playerNo) {
-    UnkDiceRelated *entry = &MBDiceData[playerNo];
+    MBDiceWork *entry = &MBDiceData[playerNo];
     s32 i;
 
     if (entry->modelId != -1) {
@@ -810,7 +810,7 @@ void MBDiceKillAll(void) {
 
 // The player hits the block: roll the number and break the block.
 void MBDiceBlockHit(s32 playerNo) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     s32 count;
     s32 i;
 
@@ -896,7 +896,7 @@ static void sMBDiceRollProc(void) {
     s32 rollNum;
     s32 i, j;
     DiceRollWork *work;
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     timer = 0;
     work = HuPrcCurrentGet()->user_data;
     entry = &MBDiceData[work->playerNo];
@@ -1193,7 +1193,7 @@ static void sMBKakusiStarGet(void* playerObj) {
 }
 
 static void sMBKakusiStarProc(void) {
-    UnkCoinProc *work;
+    MBKakusiWork *work;
     s32 timer;
 
     work = HuPrcCurrentGet()->user_data;
@@ -1240,10 +1240,10 @@ static void sMBKakusiStarProc(void) {
 // Hidden star block.
 Process* MBKakusiStarCreate(s32 playerNo) {
     Process* proc;
-    UnkCoinProc* work;
+    MBKakusiWork* work;
 
     proc = omAddPrcObj(sMBKakusiStarProc, 0, 0, 0x40);
-    work = HuMemMemoryAlloc(proc->heap, sizeof(UnkCoinProc));
+    work = HuMemMemoryAlloc(proc->heap, sizeof(MBKakusiWork));
     proc->user_data = work;
     work->playerNo = playerNo;
     work->state = 0;
@@ -1253,7 +1253,7 @@ Process* MBKakusiStarCreate(s32 playerNo) {
 
 // Hidden item block: show the item and give it if there is a free slot.
 static void sMBKakusiItemProc(void) {
-    UnkCoinProc *work;
+    MBKakusiWork *work;
     f32 scale, amp, angle;
     s32 grp, anim;
     s32 gotItem, timer, i;
@@ -1369,10 +1369,10 @@ static void sMBKakusiItemProc(void) {
 
 Process* MBKakusiItemCreate(s32 playerNo, s32 itemId) {
     Process* proc;
-    UnkCoinProc* work;
+    MBKakusiWork* work;
 
     proc = omAddPrcObj(sMBKakusiItemProc, 0, 0, 0x40);
-    work = HuMemMemoryAlloc(proc->heap, sizeof(UnkCoinProc));
+    work = HuMemMemoryAlloc(proc->heap, sizeof(MBKakusiWork));
     proc->user_data = work;
     work->playerNo = playerNo;
     work->state = 0;
@@ -1411,7 +1411,7 @@ static void sMBCoinPopCreate(void* object) {
 
 // Hidden coin block: 20 coins, one at a time.
 static void sMBKakusiCoinProc(void) {
-    UnkCoinProc *work;
+    MBKakusiWork *work;
     s32 i;
 
     work = HuPrcCurrentGet()->user_data;
@@ -1464,10 +1464,10 @@ static void sMBKakusiCoinProc(void) {
 
 Process* MBKakusiCoinCreate(s32 playerNo) {
     Process* proc;
-    UnkCoinProc* work;
+    MBKakusiWork* work;
 
     proc = omAddPrcObj(sMBKakusiCoinProc, 0, 0, 0x40);
-    work = HuMemMemoryAlloc(proc->heap, sizeof(UnkCoinProc));
+    work = HuMemMemoryAlloc(proc->heap, sizeof(MBKakusiWork));
     proc->user_data = work;
     work->playerNo = playerNo;
     work->state = 0;
@@ -1489,7 +1489,7 @@ void MBHitBlockWaitReset(void) {
 
 
 void MBDiceSoundStop(s32 playerNo) {
-    UnkDiceRelated* entry = &MBDiceData[playerNo];
+    MBDiceWork* entry = &MBDiceData[playerNo];
 
     if (entry->sfxId != -1) {
         HuAudFXStop(entry->sfxId);
@@ -1499,7 +1499,7 @@ void MBDiceSoundStop(s32 playerNo) {
 }
 
 void MBDiceSoundResume(s32 playerNo) {
-    UnkDiceRelated* entry;
+    MBDiceWork* entry;
     
     entry = &MBDiceData[playerNo];
     if ((entry->sfxPauseF == 1) && (entry->modelId != -1)) {
@@ -1526,7 +1526,7 @@ void MBDiceNumSet(s32 playerNo, s32 num) {
 
 // Place a number, showing the second digit when it is 10 or more.
 static void sMBDiceNumberPosSet(s32 playerNo, s32 idx, s32 x, s32 y) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
 
     entry = &MBDiceData[playerNo];
 
@@ -1541,7 +1541,7 @@ static void sMBDiceNumberPosSet(s32 playerNo, s32 idx, s32 x, s32 y) {
 }
 
 void MBDiceBlockPosReset(s32 playerNo) {
-    UnkDiceRelated* entry = &MBDiceData[playerNo];
+    MBDiceWork* entry = &MBDiceData[playerNo];
     
     if (entry->blockObj != NULL) {
         entry->blockObj->trans.x = GwPlayer[playerNo].player_obj->coords.x;

@@ -55,7 +55,7 @@ Object *MBModelCreate(u8, u32 *);
 SpaceData *MBMasuGet(s16);
 void MBModelDispOff(Object *);
 
-void MBGuidePosSet(UnkMBGuideData* guide, s16 x, s16 ofsY);
+void MBGuidePosSet(MBGuide* guide, s16 x, s16 ofsY);
 
 void MBMotionSet(Object *, s32, s32);
 u16 MBMotionCheck(Object *);
@@ -86,8 +86,8 @@ void *MBArrowSelSpacesCreate(s16 playerNo, s16* spaces);
 extern s16 w10_BranchArrowData[];
 extern s16 w10_BranchComCountTbl[];
 
-UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type);
-void MBSprSetKill(UnkBoard8* set);
+MBSprSet *MBSprSetCreate(s16 memberNum, s16 type);
+void MBSprSetKill(MBSprSet* set);
 
 // Set the board number and go to the next overlay.
 void w10_GameStart(void) {
@@ -738,7 +738,7 @@ void w10_ModelJump(Object **objp) {
 }
 
 // Hop the guide to a new screen x position.
-void w10_GuideMove(UnkMBGuideData *guide, s16 x) {
+void w10_GuideMove(MBGuide *guide, s16 x) {
     s32 i;
     Object *obj;
     s16 step;
@@ -1120,7 +1120,7 @@ void w10_DemoPanelProc(void) {
     s32 num;
     s32 grp;
     Process *proc;
-    Unk3 *help;
+    MBHelpWin *help;
     void *data;
     s32 cgrp;
     f32 f;
@@ -1465,14 +1465,14 @@ extern s32 w10_GuideFaceId;
 extern u32 w10_KoopaMotionFiles;
 extern s32 w10_PopupType;
 extern s32 w10_PauseOffF;
-extern UnkMBGuideData *w10_Guide;
+extern MBGuide *w10_Guide;
 extern Process *w10_DemoPanelProcess;
 void MBCameraFocusVecSet(Vec *pos);
 void MBExit(void);
-UnkMBGuideData *MBGuideCreate(u32* motionList, s32 ofsY);
+MBGuide *MBGuideCreate(u32* motionList, s32 ofsY);
 void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum);
 void MBGuideFaceSet(Object* object, s32 dataNum);
-void MBGuideKill(UnkMBGuideData* guide);
+void MBGuideKill(MBGuide* guide);
 void MBMgCallClose(void);
 void MBMgCallListCreate(s32 typeNo);
 Process *MBMgCallTutorialCreate(void);
@@ -1509,7 +1509,7 @@ void w10_KakusiExplainExec(W10Window *win);
     w10_PlayerWalk();     \
     HuPrcVSleep()
 
-void MBGuidePosSet(UnkMBGuideData* guide, s16 x, s16 ofsY);
+void MBGuidePosSet(MBGuide* guide, s16 x, s16 ofsY);
 
 // The tutorial script.
 void w10_TutorialProc(void) {
@@ -2041,8 +2041,8 @@ void w10_KakusiExplainExec(W10Window *win) {
 
 // Ask whether to quit the tutorial. Returns 1 for yes.
 s16 w10_QuitConfirmExec(s32 player) {
-    UnkBoard8 *back;
-    UnkBoard8 *frame;
+    MBSprSet *back;
+    MBSprSet *frame;
     void *data;
     s16 size[2];
     s16 win;

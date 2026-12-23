@@ -13,7 +13,7 @@ typedef struct IceWork {
     /* 0x14 */ Process *unk14;
 } IceWork; /* size 0x18 */
 
-typedef struct unkfunc_801059D0 {
+typedef struct MBCrackSprWork {
     f32 unk0;
     f32 unk4;
     s16 unk8;
@@ -21,7 +21,7 @@ typedef struct unkfunc_801059D0 {
     void* imgData; // may or may not include palette data and form header, unsure
     u32 unk10;
     Process *unk14;
-} unkfunc_801059D0;
+} MBCrackSprWork;
 
 typedef struct ESprite3 {
     u8 *rasterData; // is this actually correct?
@@ -53,10 +53,10 @@ void HuSprScissorSet(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16 ar
 // Starts a picture that spreads out from a point on screen (used when the ice breaks).
 void MB1Ev_CrackSprCreate(s16 arg0, s16 arg1) {
     Process *process;
-    unkfunc_801059D0 *temp_v0;
+    MBCrackSprWork *temp_v0;
 
     process = omAddPrcObj(MB1Ev_CrackSprProc, 0x3F00, 0x1000, 0);
-    temp_v0 = HuMemAllocTag(sizeof(unkfunc_801059D0), 0x7918);
+    temp_v0 = HuMemAllocTag(sizeof(MBCrackSprWork), 0x7918);
     process->user_data = temp_v0;
     temp_v0->unk14 = process;
     temp_v0->unk0 = arg0;
@@ -66,7 +66,7 @@ void MB1Ev_CrackSprCreate(s16 arg0, s16 arg1) {
 // Process: copies the sprite in circle by circle, growing outward from its center.
 void MB1Ev_CrackSprProc(void) {
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *img;
+    HuSprBitmap *img;
     u8 *src;
     u8 *dst;
     u8 *srcBase;

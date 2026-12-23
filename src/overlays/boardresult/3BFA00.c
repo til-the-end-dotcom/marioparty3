@@ -75,7 +75,7 @@ void boardResult_FireworkProcess(void) {
     BoardResultEmitter *bc;
     BoardResultFireworkSetup *work;
     HmfData *hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *p;
+    HmfObjFace *p;
     s16 model;
     s16 i;
     s16 j;
@@ -464,7 +464,7 @@ void boardResult_SpiralSparksProcess(void) {
     BoardResultSpiralWork *work;
     BoardResultSpiralEmitter *bc;
     HmfData *hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *p;
+    HmfObjFace *p;
     BoardResultSpiralParticle *part;
     s16 model;
     s16 i;

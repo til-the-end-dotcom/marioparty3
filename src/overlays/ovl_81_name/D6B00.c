@@ -18,7 +18,7 @@ typedef struct Name81Alloc {
 extern s32 mbWinComWaitSetting;
 extern s32 mbWinComWait;
 extern s32 mbdChoicePlayerNum;
-extern UnkBoard mbdMotionEndShiftObjs[16];
+extern MBMotionShift mbdMotionEndShiftObjs[16];
 extern u16 HuPadBtnDown[];
 extern Name81Slot mbdLandSlots[];
 
@@ -289,7 +289,7 @@ void MBDLandSlotClear(void) {
 
 // Cancel every waiting motion change. Nothing calls this.
 void MBDMotionEndShiftKillAll(void) {
-    UnkBoard *follow;
+    MBMotionShift *follow;
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdMotionEndShiftObjs); i++) {
@@ -303,7 +303,7 @@ void MBDMotionEndShiftKillAll(void) {
 
 // When the current motion ends, blend to the stored next motion.
 void sMBDMotionEndShiftMain(omObjData *obj) {
-    UnkBoard *follow;
+    MBMotionShift *follow;
 
     follow = &mbdMotionEndShiftObjs[obj->work[0]];
     if (HmfModelData[follow->object->omObj1->model[0]].motionTime ==
@@ -318,7 +318,7 @@ void sMBDMotionEndShiftMain(omObjData *obj) {
 // Blend a model to the given motion when its current one ends. Returns the slot, or -1.
 u32 MBDMotionEndShiftCreate(Object *model, s16 motion, s16 attr) {
     omObjData *obj;
-    UnkBoard *follow;
+    MBMotionShift *follow;
     s32 i;
     s32 slot;
 

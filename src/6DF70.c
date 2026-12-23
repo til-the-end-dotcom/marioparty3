@@ -1,11 +1,11 @@
 #include "common.h"
 
-typedef struct UnkSyn6DF70 {
+typedef struct N_ALSynthPlayerView {
     /* 0x00 */ char unk00[0xC];
     /* 0x0C */ ALPlayer *unk0C;
-} UnkSyn6DF70;
+} N_ALSynthPlayerView;
 
-extern UnkSyn6DF70 *n_syn;
+extern N_ALSynthPlayerView *n_syn;
 
 // libultra audio: removes the sound player from the synthesizer.
 void n_alSndpDelete(void) {

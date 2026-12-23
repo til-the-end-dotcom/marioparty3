@@ -19,12 +19,12 @@ typedef struct {
     void* arg;
     s32 ret;
     OSMesgQueue *recvQueue;
-} unkMesg;
+} HuSiMessage;
 
 typedef struct {
     s32 unk0[4];
-    unkMesg* unkMsg;
-} unkMesgWrapper;
+    HuSiMessage* unkMsg;
+} HuSiMessageWrapper;
 
 void InitSI(void);
 functionListEntry ** GetSIClientListTable(functionListEntry* entry);
@@ -33,8 +33,8 @@ void AddSIClient(functionListEntry* entry, s16 type, void* func);
 s32 _RemoveSIClient(functionListEntry* arg0);
 void RemoveSIClient(void* entry);
 void CallSIClient(s16 type);
-s32 RequestSIFunction(unkMesg* siMessg, void* func, void* arg, s32 type);
-void AddSchedulerClient(unkMesgWrapper*, OSMesgQueue*, s32);
+s32 RequestSIFunction(HuSiMessage* siMessg, void* func, void* arg, s32 type);
+void AddSchedulerClient(HuSiMessageWrapper*, OSMesgQueue*, s32);
 void SIProc(void* arg0);
 
 extern void *D_800BCD00_main;

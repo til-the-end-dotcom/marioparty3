@@ -114,7 +114,7 @@ s32 _InitVibrator(void) {
 
 // Initialize the motors and register the retrace and reset callbacks.
 void InitVibrator(void) {
-    unkMesg siMesg;
+    HuSiMessage siMesg;
 
     vibratorActiveF = 1;
     RequestSIFunction(&siMesg, &_InitVibrator, NULL, 1);
@@ -140,7 +140,7 @@ s32 _ResetVibrator(s16 *contId) {
 }
 
 void ResetVibrator(s16 contId) {
-    unkMesg siMesg;
+    HuSiMessage siMesg;
     RequestSIFunction(&siMesg, _ResetVibrator, &contId, 1);
 }
 
@@ -154,7 +154,7 @@ void _StartVibrator(s16 *contId) {
 }
 
 void StartVibrator(s16 contId) {
-    unkMesg siMesg;
+    HuSiMessage siMesg;
     RequestSIFunction(&siMesg, _StartVibrator, &contId, 1);
 }
 
@@ -169,7 +169,7 @@ void _StopVibrator(s16 *contId) {
 }
 
 void StopVibrator(s16 contId) {
-    unkMesg siMesg;
+    HuSiMessage siMesg;
     RequestSIFunction(&siMesg, _StopVibrator, &contId, 1);
 }
 
@@ -189,7 +189,7 @@ void _RepeatVibrator(VibratorSetting *setting) {
 }
 
 void RepeatVibrator(s16 contId, s16 onTime, s16 offTime, s16 duration) {
-    unkMesg siMesg;
+    HuSiMessage siMesg;
     VibratorSetting setting;
 
     setting.stateIdx = contId;

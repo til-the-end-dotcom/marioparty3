@@ -17,15 +17,15 @@ GW_PLAYER *MBDGetPlayerStruct(s32 playerNo);
 f32 MBDVecAngleBetweenGet(Vec *vec_1, Vec *vec_2);
 f32 MBDVecAngleGet(Vec *vec);
 
-typedef struct UnkStar {
+typedef struct MBStarPosView {
     /* 0x00 */ char unk_00[8];
     /* 0x08 */ Vec pos;
-} UnkStar; // sizeof?
+} MBStarPosView; // sizeof?
 
-typedef struct UnkStarWork {
+typedef struct MBStarWorkView {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ Vec unk_0C;
-} UnkStarWork; /* size >= 0x18 */
+} MBStarWorkView; /* size >= 0x18 */
 
 typedef struct UnkChillyWaters {
     Vec coords;

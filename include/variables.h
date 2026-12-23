@@ -6,7 +6,7 @@
 
 extern s16 omovlevtno;
 extern s16 HuAudSeqId;
-extern UnkDiceRelated MBDiceData[5];
+extern MBDiceWork MBDiceData[5];
 extern s16 mbItemUseBtnF;
 extern u8 mbDiceRolledF;
 extern s32 D_800A12D4_main;

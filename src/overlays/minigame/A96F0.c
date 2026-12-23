@@ -342,7 +342,7 @@ void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
 void MgMtxRotVec(f32 *, Vec *);
 void MgMtxMultVec(f32 *, Vec *);
 void MgMtxMultVecY(f32 *, Vec *);
-s32 MgAreaCheck(HmfModelData_Unk64_Unk60_Struct *, Vec *);
+s32 MgAreaCheck(HmfObjData *, Vec *);
 s32 MgPlayerAreaCheck(Vec *, MinigameItemFloorWork *);
 
 // Height and normal of the floor under a point.
@@ -517,7 +517,7 @@ void MgCylinderCollide(omObjData *, f32 *, f32);
 void MgBoxWallCollide(omObjData *, f32 *, f32 *, f32);
 void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
 void MgMtxRotVec(f32 *, Vec *);
-s32 MgAreaCheckMargin(HmfModelData_Unk64_Unk60_Struct *, f32 *, f32);
+s32 MgAreaCheckMargin(HmfObjData *, f32 *, f32);
 void MgItemWallBounce(omObjData *);
 
 // Collides with walls, boxes and cylinders.

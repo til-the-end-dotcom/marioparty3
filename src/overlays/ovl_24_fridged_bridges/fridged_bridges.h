@@ -183,12 +183,12 @@ typedef struct FridgedGrid {
     /* 0x20 */ void *unk20;
 } FridgedGrid; // sizeof 0x24
 
-typedef struct UnkHmfXform20A20 {
+typedef struct HmfMapXformView {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ Vec pos;
     /* 0x14 */ Vec rot;
     /* 0x20 */ Vec scale;
-} UnkHmfXform20A20;
+} HmfMapXformView;
 
 extern s32 fridgedBridges_ResultObj;
 extern s32 fridgedBridges_IntroObj;

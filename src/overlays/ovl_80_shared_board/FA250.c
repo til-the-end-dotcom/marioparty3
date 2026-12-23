@@ -118,7 +118,7 @@ extern OSMesgQueue mbBackDecodeQueue;
 extern OSMesgQueue mbBackDecodeMesgQ;
 extern OSMesgQueue mbBackSyncQueue;
 extern HvqHeader* mbBackHvqHeader;
-extern UnkBoard7 mbBoardSprTbl[64];
+extern MBBoardSpr mbBoardSprTbl[64];
 extern s32 mbBoardSprNum;
 extern s16 mbMasuBmpMode;
 extern u8* mbMasuBmpTbl[]; //space form images
@@ -1155,7 +1155,7 @@ void MBCameraScrPosSet(s16 x, s16 y) {
 
 // Draw each board sprite at its position, moving it and wrapping at the edges.
 static void sMBBoardSprMain(void) {
-    UnkBoard7 *spr;
+    MBBoardSpr *spr;
     f32 screenPos[2];
     f32 maxX, maxY;
     f32 x, y;
@@ -1227,7 +1227,7 @@ void MBBoardSprInit(void) {
 
 // Make a sprite from a data file at a board position. Returns its index.
 s32 MBBoardSprCreate(s32 file, Vec *pos) {
-    UnkBoard7 *spr;
+    MBBoardSpr *spr;
     Process *proc;
     void *data;
     s32 count;
@@ -1271,7 +1271,7 @@ s32 MBBoardSprCreate(s32 file, Vec *pos) {
 }
 
 s32 MBBoardSprLinkCreate(s32 srcNo, Vec *pos) {
-    UnkBoard7 *spr;
+    MBBoardSpr *spr;
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbBoardSprTbl); i++) {
@@ -1303,7 +1303,7 @@ s32 MBBoardSprLinkCreate(s32 srcNo, Vec *pos) {
 }
 
 static void sMBBoardSprKill(s32 sprNo) {
-    UnkBoard7* spr = &mbBoardSprTbl[sprNo];
+    MBBoardSpr* spr = &mbBoardSprTbl[sprNo];
 
     if (spr->flags & 1) {
         if (!(spr->flags & 2)) {

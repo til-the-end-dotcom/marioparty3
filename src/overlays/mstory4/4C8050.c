@@ -129,10 +129,10 @@ extern u16 mstory4_EndPictureSprs[];
 void mstory4_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory4_StampCardStamp;
 void mstory4_StampCardProc(void);
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 extern Vec mstory4_PlayerRotWaluigi6;
 extern void (*mstory4_PlayerStepFuncWaluigi)(void);
 void mstory4_IdleStepWaluigi(void);
@@ -301,7 +301,7 @@ typedef struct PathInfo {
 } PathInfo;
 PathInfo *mstory4_PathCreateWaluigi(Vec *pts, s16 flags);
 void mstory4_PathEvalWaluigi(SplinePath *sp, f32 t, Vec *out);
-void mstory4_PathFreeWaluigi(UnkBufferHeader *path);
+void mstory4_PathFreeWaluigi(MgPathView *path);
 void mstory4_SceneWaluigi(void);
 void mstory4_IdleStepWaluigi(void);
 typedef struct MStory4CastA {
@@ -681,8 +681,8 @@ void mstory4_PathEvalEnding(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory4_PathFreeEnding(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory4_PathFreeEnding(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -2034,7 +2034,7 @@ void mstory4_WinnerSpriteCreate(void) {
 s16 mstory4_ParticleCreate(s32 dataNum, s32 attr) {
     omObjData *obj;
     s16 modelId;
-    HmfModelData_UnkBC_Struct *setup;
+    HmfParticle *setup;
     f32 zero;
 
     obj = omAddObj(1000, 0, 0, -1, mstory4_ParticleObjUpdate);
@@ -2323,7 +2323,7 @@ void mstory4_FireworkProc(void) {
     s16 models[3];
     s16 model;
     HmfData *hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *face;
+    HmfObjFace *face;
     PtclEnt *ent;
     s16 num;
     s16 n;

@@ -264,19 +264,19 @@ void Hu3DCamScreenTo3D(s16 camIndex, f32 dist, Vec2f *screen, Vec2f *out) {
     out->y = (y + y) * sy - y;
 }
 
-typedef struct UnkCamObj {
+typedef struct HmfCameraView {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ Vec pos;
     /* 0x14 */ Vec at;
     /* 0x20 */ Vec up;
-} UnkCamObj;
+} HmfCameraView;
 
 // If the camera follows a model, take position and target from that model's camera data, work out
 // the up vector and rebuild the matrices.
 void Hu3DCamMotionApply(s16 cam) {
     HuCamera *camera;
     HmfData *hmf;
-    UnkCamObj *obj;
+    HmfCameraView *obj;
     f32 x, y, z;
     f32 ux, uy, uz;
     f32 len;

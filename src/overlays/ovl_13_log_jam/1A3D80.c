@@ -4,7 +4,7 @@
 extern s16 Hu3DMallocTag;
 extern u8 Hu3DBufNum;
 extern Gfx logJam_SprGfxSetup[];
-s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
+s32 logJam_SprModelGfxBuild(HuSprRes *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 
 extern LogJamTally *logJam_Tally;
 
@@ -1887,16 +1887,16 @@ typedef struct LogJamEffect {
 
 extern LogJamEffect *logJam_Puff;
 extern LogJamEffect *logJam_MissFx;
-void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color);
+void logJam_SprModelFrameSet(u16 modelId, HuSprRes *image, u16 frame, RGBA *color);
 
 extern omObjData *logJam_PuffObj;
-s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color);
-s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color);
+s32 logJam_SprModelCreate(HuSprRes *image, RGBA *color);
+s32 logJam_SprModelCopy(HuSprRes *image, u16 srcModel, RGBA *color);
 void logJam_PuffUpdate(void);
 
 // Create the pool of puff effects.
 void logJam_PuffInit(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     LogJamEffect *fx;
     s32 i;
     HmfModel *model;
@@ -1924,7 +1924,7 @@ void logJam_PuffInit(void) {
 
 // Animate the puff effects.
 void logJam_PuffUpdate(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     LogJamEffect *fx;
     HmfModel *model;
     s32 i = 0;
@@ -1959,7 +1959,7 @@ void logJam_PuffUpdate(void) {
 
 // Start a puff at a position.
 s32 logJam_PuffStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     LogJamEffect *fx;
     HmfModel *model;
     s32 i;
@@ -2014,7 +2014,7 @@ void logJam_MissFxUpdate(void);
 
 // Create the pool of the effect shown over a tosser who pressed the wrong button.
 void logJam_MissFxInit(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     LogJamEffect *fx;
     s32 i;
     HmfModel *model;
@@ -2042,7 +2042,7 @@ void logJam_MissFxInit(void) {
 
 // Animate the wrong button effect.
 void logJam_MissFxUpdate(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     LogJamEffect *fx;
     HmfModel *model;
     s32 i = 0;
@@ -2077,7 +2077,7 @@ void logJam_MissFxUpdate(void) {
 
 // Start the wrong button effect at a position.
 s32 logJam_MissFxStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     LogJamEffect *fx;
     HmfModel *model;
     s32 i;
@@ -2721,7 +2721,7 @@ void logJam_HookWorldMtxGet(omObjData *obj, s32 nodeName, s32 out) {
 }
 
 // Make a model that shows a sprite animation.
-s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
+s32 logJam_SprModelCreate(HuSprRes *image, RGBA *color) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -2828,7 +2828,7 @@ s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
 }
 
 // Make another sprite model that shares the first one's images.
-s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color) {
+s32 logJam_SprModelCopy(HuSprRes *image, u16 srcModel, RGBA *color) {
     HmfModel *model = &HmfModelData[srcModel];
     HmfData *src = model->hmf;
     HmfData *dst;
@@ -2859,10 +2859,10 @@ s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color)
 }
 
 // Show one frame of a sprite model.
-void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color) {
+void logJam_SprModelFrameSet(u16 modelId, HuSprRes *image, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
+    HmfSprDispList *buf = hmf->unk3C;
     Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
@@ -2877,7 +2877,7 @@ void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 fram
 }
 
 // Build the vertices for one sprite model frame. Returns how many strips the picture is cut into.
-s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
+s32 logJam_SprModelGfxBuild(HuSprRes *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxStart;
     Vtx *vtx;
     Vtx_t *dst;

@@ -69,7 +69,7 @@ extern const char threeDoorMonty_FaceMaterial[];
 
 f32 threeDoorMonty_RandomCalc(s16, f32);
 
-extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite3[2];
+extern HuSprRes *threeDoorMonty_BackSprite3[2];
 extern s16 threeDoorMonty_BackStripPos[][2];
 
 // Set up the overlay.
@@ -380,8 +380,8 @@ void threeDoorMonty_PictureSet(omObjData *obj, u8 index) {
     threeDoorMonty_FaceAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, threeDoorMonty_FaceData[index], 0, threeDoorMonty_FaceMaterial);
 }
 
-extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite1;
-extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite2;
+extern HuSprRes *threeDoorMonty_BackSprite1;
+extern HuSprRes *threeDoorMonty_BackSprite2;
 
 // Draw the lower part of the background picture, from line 49 down.
 void threeDoorMonty_BackDraw1(Gfx **gfxp, s32 arg1, s32 arg2) {
@@ -416,7 +416,7 @@ void threeDoorMonty_BackDraw1(Gfx **gfxp, s32 arg1, s32 arg2) {
     *gfxp = gfx;
 }
 
-extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite2;
+extern HuSprRes *threeDoorMonty_BackSprite2;
 
 // Draw the top of the background picture.
 void threeDoorMonty_BackDraw2(Gfx **gfxp, s32 arg1, s32 arg2) {
@@ -483,7 +483,7 @@ void threeDoorMonty_BackUpdate(void) {
 void threeDoorMonty_BackDraw1(Gfx **, s32, s32);
 void threeDoorMonty_BackDraw2(Gfx **, s32, s32);
 void threeDoorMonty_BackDraw3(Gfx **, s32, s32);
-extern HuSprite_Unk84_Struct *threeDoorMonty_BackSprite3[2];
+extern HuSprRes *threeDoorMonty_BackSprite3[2];
 
 // Load the background sprites and model.
 void threeDoorMonty_BackInit(omObjData *obj) {

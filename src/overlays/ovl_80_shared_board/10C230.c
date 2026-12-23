@@ -354,10 +354,10 @@ u8 (*D_80101E50_shared_board[])[3][5] = {
     &D_80101E34_shared_board
 };
 
-Unk3 *D_80101E60_shared_board = NULL;
-Unk3 *mbHelpBoardItemWin = NULL;
-Unk3 *D_80101E68_shared_board = NULL;
-Unk3 *D_80101E6C_shared_board = NULL;
+MBHelpWin *D_80101E60_shared_board = NULL;
+MBHelpWin *mbHelpBoardItemWin = NULL;
+MBHelpWin *D_80101E68_shared_board = NULL;
+MBHelpWin *D_80101E6C_shared_board = NULL;
 
 u8 D_80101E70_shared_board[][2] = {
     { ITEM_SKELETON_KEY, 72 },

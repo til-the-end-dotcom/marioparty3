@@ -532,12 +532,12 @@ void MBItemKoopaRKinokoExec(void) {
 
 // file split starting here? functions kind of change the general idea of what they accomplish at
 // this point
-extern Unk3* mbItemHelpWinUpper;
-extern Unk3* mbItemHelpWin;
-extern Unk3* mbItemHelpWinMid;
-extern Unk3* mbItemHelpWinLower;
-extern Unk3* mbItemHelpWin2;
-extern Unk3* mbItemHelpWinTop;
+extern MBHelpWin* mbItemHelpWinUpper;
+extern MBHelpWin* mbItemHelpWin;
+extern MBHelpWin* mbItemHelpWinMid;
+extern MBHelpWin* mbItemHelpWinLower;
+extern MBHelpWin* mbItemHelpWin2;
+extern MBHelpWin* mbItemHelpWinTop;
 
 static void MBItemHelpCreate(void) {
     mbItemHelpWinTop = MBHelpWinCreate(0, 0x84, 0);
@@ -1485,7 +1485,7 @@ static void MBGuideMain(void) {
 }
 
 // Make the guide model on its own camera, with a message window beside it.
-UnkMBGuideData* MBGuideCreate(u32* motionList, s32 ofsY) {
+MBGuide* MBGuideCreate(u32* motionList, s32 ofsY) {
     s32 winY;
     f32 zero;
     f32 one;
@@ -1493,9 +1493,9 @@ UnkMBGuideData* MBGuideCreate(u32* motionList, s32 ofsY) {
     HmfModel* model2;
     Object* object;
     Process* proc;
-    UnkMBGuideData* guide;
+    MBGuide* guide;
 
-    guide = HuMemMemoryAllocTemp(sizeof(UnkMBGuideData));
+    guide = HuMemMemoryAllocTemp(sizeof(MBGuide));
     if (guide != NULL) {
         object = MBModelCreate(0x3B, motionList);
         guide->obj = object;
@@ -1573,7 +1573,7 @@ UnkMBGuideData* MBGuideCreate(u32* motionList, s32 ofsY) {
     return guide;
 }
 
-void MBGuideKill(UnkMBGuideData* guide) {
+void MBGuideKill(MBGuide* guide) {
     if (guide != NULL) {
         MBModelKill(guide->obj);
         omDelPrcObj(guide->process);
@@ -1582,7 +1582,7 @@ void MBGuideKill(UnkMBGuideData* guide) {
     }
 }
 
-void MBGuidePosSet(UnkMBGuideData* guide, s16 x, s16 ofsY) {
+void MBGuidePosSet(MBGuide* guide, s16 x, s16 ofsY) {
     s16 winX;
     s16 winBaseY;
 

@@ -19,7 +19,7 @@ extern s8 omKeepSoundF;
 extern s16 mbdGuideFlag;
 extern s16 D_800D10F2_main;
 extern s16 mbdGuideShownF;
-extern UnkMBGuideData *mbdGuideData;
+extern MBGuide *mbdGuideData;
 extern s32 mbdPauseCharSprTbl[];
 extern s32 mbdPauseIconSprTbl[];
 extern s8 mbdPausePadIconTbl[];
@@ -58,7 +58,7 @@ extern s32 mbdPauseMesQuit3;
 s32 HuCharDataIdTableGet(s16, s16, s16);
 void Duel_ClearPartnerObjects(void);
 s32 MBDStatusDispCheck(void);
-void sMBDPausePadCursorPosSet(UnkBoard4 *, s16);
+void sMBDPausePadCursorPosSet(MBDSprSet *, s16);
 void sMBDPausePadFlashSet(s16 on);
 void sMBDPausePadFlashMain(void);
 void MBDPauseDlgMesSet(s16 winId, s32 mesNo);
@@ -66,8 +66,8 @@ void sMBDPausePadSwap(GW_PLAYER *player, s16 padNo);
 s32 sMBDPausePadNextGet(GW_PLAYER *player, s16 dir);
 void MBDPlayerComLevelSet(s32 player, u8 difficulty);
 void MBDPlayerModelCreate(s16 playerNo, u32 *motionList, s32 type);
-UnkBoard8 *MBDPauseTurnNumCreate(void);
-void MBDGuidePosSet(UnkMBGuideData *guide, s16 y, s16 yOfs);
+MBSprSet *MBDPauseTurnNumCreate(void);
+void MBDGuidePosSet(MBGuide *guide, s16 y, s16 yOfs);
 static s32 sMBDPausePadHumanCheck(s16 padNo);
 static s16 MBDPauseMainScrExec(s32 padNo);
 static s32 MBDPausePadCfgExec(s32 padNo);
@@ -82,13 +82,13 @@ void HuCharTexAnimAttrChange(s16, s16, s32, s32);
 u8 HuSprAnimDataLoad(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 void MBDPauseMesMain(void);
-UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs);
-void MBDGuideKill(UnkMBGuideData *guide);
-void sMBDPauseGuideMove(UnkMBGuideData *guide, s16 targetY);
+MBGuide *MBDGuideCreate(u32 *unused0, s32 yOfs);
+void MBDGuideKill(MBGuide *guide);
+void sMBDPauseGuideMove(MBGuide *guide, s16 targetY);
 Process *MBDPauseMesCreate(s32 mesList, s32 helpF, s32 winId);
 void sMBDPauseMesKill(Process *proc);
 s16 sMBDPauseWinStatGet(void);
-void sMBDPauseOptionSprSet(UnkBoard8 *set, s32 option);
+void sMBDPauseOptionSprSet(MBSprSet *set, s32 option);
 
 // Set up an object's eye animation and keep its handle, animation and character in the object's
 // work bytes. (The u8 casts are left from when work was a byte array in the earlier games.)
@@ -150,7 +150,7 @@ s32 MBDPauseMesNumGet(s32 mesNo) {
 }
 
 // Show a number with digit sprites.
-void sMBDPauseNumSprSet(UnkBoard8 *set, s16 member, s16 value, s16 x, u16 y) {
+void sMBDPauseNumSprSet(MBSprSet *set, s16 member, s16 value, s16 x, u16 y) {
     u8 digit;
     void *data;
     s32 i;
@@ -178,8 +178,8 @@ void sMBDPauseNumSprSet(UnkBoard8 *set, s16 member, s16 value, s16 x, u16 y) {
 }
 
 // Create the turn counter of the pause menu.
-UnkBoard8 *MBDPauseTurnNumCreate(void) {
-    UnkBoard8 *set = (UnkBoard8 *)MBDSprSetCreate(0x10, 0);
+MBSprSet *MBDPauseTurnNumCreate(void) {
+    MBSprSet *set = (MBSprSet *)MBDSprSetCreate(0x10, 0);
     void *data;
 
     if (GwSystem.playMode & 4) {
@@ -233,16 +233,16 @@ UnkBoard8 *MBDPauseTurnNumCreate(void) {
 }
 
 // Remove the turn counter.
-void sMBDPauseTurnNumKill(UnkBoard4 *set) {
+void sMBDPauseTurnNumKill(MBDSprSet *set) {
     MBDSprSetKill(set);
 }
 
 // First page of the pause menu.
 s16 MBDPauseMainScrExec(s32 padNo) {
-    Unk3 *scr2;
-    Unk3 *scr1;
+    MBHelpWin *scr2;
+    MBHelpWin *scr1;
     s16 next;
-    UnkBoard8 *turnSet;
+    MBSprSet *turnSet;
 
     scr1 = MBDHelpWinPosCreate(0xA, 0xAE, 0);
     scr2 = MBDHelpWinPosCreate(5, 0xBC, 0);
@@ -267,7 +267,7 @@ s16 MBDPauseMainScrExec(s32 padNo) {
 }
 
 // Move the guide in the pause menu.
-void sMBDPauseGuideMove(UnkMBGuideData *guide, s16 targetY) {
+void sMBDPauseGuideMove(MBGuide *guide, s16 targetY) {
     s32 i;
     Object *obj;
     s16 step;
@@ -510,7 +510,7 @@ s16 sMBDPauseWinStatGet(void) {
 }
 
 // Show the current value of one option.
-void sMBDPauseOptionSprSet(UnkBoard8 *set, s32 option) {
+void sMBDPauseOptionSprSet(MBSprSet *set, s32 option) {
     void *data;
     s32 dataNum;
     GW_SYSTEM *system = &GwSystem;
@@ -559,8 +559,8 @@ void sMBDPauseOptionSprSet(UnkBoard8 *set, s32 option) {
 static s32 MBDPauseOptionExec(s32 padNo) {
     void *data;
     Process *mesProc;
-    UnkBoard4 *icons;
-    UnkBoard4 *cursor;
+    MBDSprSet *icons;
+    MBDSprSet *cursor;
     s32 dataNum;
     s8 ret;
     s16 sel;
@@ -718,26 +718,26 @@ static s32 MBDPauseOptionExec(s32 padNo) {
                 break;
             case 1:
                 system->show_minigame_explanations ^= 1;
-                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 1);
+                sMBDPauseOptionSprSet((MBSprSet *)icons, 1);
                 break;
             case 2:
                 system->show_com_minigames ^= 1;
-                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 2);
+                sMBDPauseOptionSprSet((MBSprSet *)icons, 2);
                 break;
             case 5:
                 temp = (system->message_speed + 1);
                 system->message_speed = temp % 3;
-                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 5);
+                sMBDPauseOptionSprSet((MBSprSet *)icons, 5);
                 break;
             case 4:
                 temp = (system->walk_speed + 1);
                 system->walk_speed = temp % 3;
-                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 4);
+                sMBDPauseOptionSprSet((MBSprSet *)icons, 4);
                 break;
             case 6:
                 temp = (system->save_mode + 1);
                 system->save_mode = temp % 3;
-                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 6);
+                sMBDPauseOptionSprSet((MBSprSet *)icons, 6);
                 break;
             case 3:
                 if (_CheckFlag(0x20) != 0) {
@@ -745,7 +745,7 @@ static s32 MBDPauseOptionExec(s32 padNo) {
                 } else {
                     _SetFlag(0x20);
                 }
-                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 3);
+                sMBDPauseOptionSprSet((MBSprSet *)icons, 3);
                 break;
             case 7:
                 ret = 9;
@@ -912,7 +912,7 @@ void sMBDPausePadFlashSet(s16 on) {
 }
 
 // Place the cursor arrows on the controller page.
-void sMBDPausePadCursorPosSet(UnkBoard4 *set, s16 playerNo) {
+void sMBDPausePadCursorPosSet(MBDSprSet *set, s16 playerNo) {
     HuSprPosSet(set->group, 0, mbdPauseCursorXTbl[playerNo] - 50, mbdPauseCursorYTbl[playerNo] - 8);
     HuSprPosSet(set->group, 1, mbdPauseCursorXTbl[playerNo] + 50, mbdPauseCursorYTbl[playerNo] + 4);
     HuSprPosSet(set->group, 2, mbdPauseCursorXTbl[playerNo] - 50, mbdPauseCursorYTbl[playerNo] + 4);
@@ -922,7 +922,7 @@ void sMBDPausePadCursorPosSet(UnkBoard4 *set, s16 playerNo) {
 void sMBDPausePadFlashMain(void) {
     f32 angle;
     s32 level;
-    UnkBoard8 *cursor;
+    MBSprSet *cursor;
 
     cursor = HuPrcCurrentGet()->user_data;
     angle = 0.0f;
@@ -952,11 +952,11 @@ void sMBDPausePadFlashMain(void) {
 // Change which controller each player uses and whether it is a computer.
 static s32 MBDPausePadCfgExec(s32 padNo) {
     s16 sel;
-    UnkBoard4 *panel;
-    UnkBoard4 *chr;
-    UnkBoard4 *icon;
-    UnkBoard4 *cursor;
-    UnkBoard4 *bg;
+    MBDSprSet *panel;
+    MBDSprSet *chr;
+    MBDSprSet *icon;
+    MBDSprSet *cursor;
+    MBDSprSet *bg;
     Process *proc;
     GW_PLAYER *player;
     void *data;
@@ -1204,7 +1204,7 @@ s16 MBDPauseModeExec(s16 page, s32 padNo) {
 
 // Run the pause menu.
 void MBDPauseMain(void) {
-    UnkBoard8 *fadeSet;
+    MBSprSet *fadeSet;
     s16 page;
     s16 statusShownF;
     s32 padNo;

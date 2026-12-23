@@ -35,14 +35,14 @@ typedef struct {
     s32 unk00;
     OSMesgQueue *unk04;
     s32 unk08;
-} unkSchedStruct;
+} HuSchedClient;
 
 typedef struct {
     u8 unk00[0x20];
 } unkGraphicsMessage2; // OSMesg
 
 
-void AddSchedulerClient(unkSchedStruct*, OSMesgQueue*, s32);
+void AddSchedulerClient(HuSchedClient*, OSMesgQueue*, s32);
 void HuProfIntReset();
 void func_8004D878_main();
 

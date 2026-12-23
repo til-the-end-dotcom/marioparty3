@@ -12,7 +12,7 @@
 #define AL_SNDP_END_EVT 7
 #define AL_SNDP_FX_EVT 8
 
-typedef struct UnkSndpEvent6DFD0 {
+typedef struct N_ALSndpEventView {
     /* 0x00 */ s16 type;
     /* 0x02 */ char unk02[2];
     /* 0x04 */ ALSoundState *state;
@@ -23,7 +23,7 @@ typedef struct UnkSndpEvent6DFD0 {
         u8 fxMix;
         char unk08[8];
     } data;
-} UnkSndpEvent6DFD0; // size: 0x10
+} N_ALSndpEventView; // size: 0x10
 
 s32 n_alSynAllocVoice(ALVoice *voice, ALVoiceConfig *vc);
 void n_alSynStartVoice(ALVoice *voice, ALWaveTable *w);
@@ -72,7 +72,7 @@ void n_alSndpNew(ALSndPlayer *sndp, ALSndpConfig *c) {
 
 // libultra _sndpVoiceHandler: handle due events and return the time to the next.
 ALMicroTime n_sndpVoiceHandler(ALSndPlayer *sndp) {
-    UnkSndpEvent6DFD0 evt;
+    N_ALSndpEventView evt;
 
     do {
         switch (sndp->nextEvent.type) {
@@ -93,10 +93,10 @@ ALMicroTime n_sndpVoiceHandler(ALSndPlayer *sndp) {
 
 // libultra _handleEvent: act on one sound player event.
 void n_handleEvent(ALEvent *msg) {
-    UnkSndpEvent6DFD0 *event = (UnkSndpEvent6DFD0 *)msg;
+    N_ALSndpEventView *event = (N_ALSndpEventView *)msg;
     ALSndPlayer *sndp = n_syn->sndp;
     ALVoiceConfig vc;
-    UnkSndpEvent6DFD0 evt;
+    N_ALSndpEventView evt;
     ALSound *snd;
     ALSoundState *state;
     ALMicroTime delta;
@@ -209,7 +209,7 @@ void n_removeEvents(ALEventQueue *evtq, void *state) {
     ALLink *nextNode;
     ALEventListItem *thisItem;
     ALEventListItem *nextItem;
-    UnkSndpEvent6DFD0 *thisEvent;
+    N_ALSndpEventView *thisEvent;
     OSIntMask mask;
 
     mask = osSetIntMask(OS_IM_NONE);
@@ -218,7 +218,7 @@ void n_removeEvents(ALEventQueue *evtq, void *state) {
         nextNode = thisNode->next;
         thisItem = (ALEventListItem *)thisNode;
         nextItem = (ALEventListItem *)nextNode;
-        thisEvent = (UnkSndpEvent6DFD0 *)&thisItem->evt;
+        thisEvent = (N_ALSndpEventView *)&thisItem->evt;
         if (thisEvent->state == state) {
             if (nextItem) {
                 nextItem->delta += thisItem->delta;

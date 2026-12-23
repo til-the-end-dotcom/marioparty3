@@ -55,8 +55,8 @@ extern char mbdMapIconStrBuf[];
 extern s16 mbdTelopSpr1;
 extern s16 mbdTelopSpr2[2];
 
-extern UnkBoard4 *mbdTurnStartSprSet1;
-extern UnkBoard4 *mbdTurnStartSprSet2;
+extern MBDSprSet *mbdTurnStartSprSet1;
+extern MBDSprSet *mbdTurnStartSprSet2;
 extern s16 mbdTurnStartSprXTbl[];
 
 typedef struct Name81Table {
@@ -467,7 +467,7 @@ void sMBDTurnStartSprDropProc(void) {
     s32 i = 0;
     s32 *args = HuPrcCurrentGet()->user_data;
     s32 index = args[0];
-    UnkBoard4 *set;
+    MBDSprSet *set;
     f32 scale;
 
     HuSprAttrReset(mbdTurnStartSprSet1->group, index, 0x8000);
@@ -496,7 +496,7 @@ void sMBDTurnStartSprDropProc(void) {
 void sMBDTurnStartLogoMain(void) {
     u8 frames[11] = { 0, 1, 2, 2, 3, 4, 5, 2, 1, 6, 2 };
     Process *process;
-    UnkBoard4 *window;
+    MBDSprSet *window;
     void *data;
     s32 *work;
     s32 i;
@@ -586,7 +586,7 @@ void sMBDDicePanelProc(void) {
     f32 startEven[4][2] = { { 80.0f, -220.0f }, { -200.0f, 60.0f }, { 240.0f, 440.0f }, { 520.0f, 60.0f } };
     f32 startOdd[4][2] = { { 130.0f, -220.0f }, { -200.0f, 110.0f }, { 190.0f, 440.0f }, { 520.0f, 110.0f } };
     f32 speed[4][2] = { { 0.0f, 32.0f }, { 32.0f, 0.0f }, { 0.0f, -32.0f }, { -32.0f, 0.0f } };
-    UnkBoard4 *set;
+    MBDSprSet *set;
     void *data;
     f32 angle;
     s32 side;
@@ -709,7 +709,7 @@ void sMBDSideBannerProc(void) {
     s32 side = *(s32 *)HuPrcCurrentGet()->user_data;
     s32 files[2];
     s32 yPos[2];
-    UnkBoard4 *window;
+    MBDSprSet *window;
     void *data;
     s32 offset;
     s32 step;
@@ -772,7 +772,7 @@ void MBDGuideMain(void) {
 }
 
 // Make the guide model on its own camera, with a message window beside it.
-UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs) {
+MBGuide *MBDGuideCreate(u32 *unused0, s32 yOfs) {
     s32 unused1;
     s32 unused2;
     s32 y;
@@ -782,10 +782,10 @@ UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs) {
     HmfModel *matModel;
     Object *obj;
     Process *proc;
-    UnkMBGuideData *guide;
+    MBGuide *guide;
     s32 unused3;
 
-    guide = HuMemMemoryAllocTemp(sizeof(UnkMBGuideData));
+    guide = HuMemMemoryAllocTemp(sizeof(MBGuide));
     if (guide != NULL) {
         obj = MBDModelCreate(0x3E, NULL);
         guide->obj = obj;
@@ -863,7 +863,7 @@ UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs) {
 }
 
 // Remove the guide character.
-void MBDGuideKill(UnkMBGuideData *guide) {
+void MBDGuideKill(MBGuide *guide) {
     if (guide != NULL) {
         MBDModelKill(guide->obj);
         omDelPrcObj(guide->process);
@@ -873,7 +873,7 @@ void MBDGuideKill(UnkMBGuideData *guide) {
 }
 
 // Set the guide's position.
-void MBDGuidePosSet(UnkMBGuideData *guide, s16 y, s16 yOfs) {
+void MBDGuidePosSet(MBGuide *guide, s16 y, s16 yOfs) {
     s16 x;
     s16 base;
 

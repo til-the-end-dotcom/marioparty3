@@ -129,10 +129,10 @@ void thwompPull_SideCreate(omObjData *, s32);
 
 void thwompPull_SideUpdate(omObjData *);
 
-typedef struct ThwompPullUnk98 {
+typedef struct MgColorAnimFrameView {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ f32 unk08;
-} ThwompPullUnk98;
+} MgColorAnimFrameView;
 
 typedef struct ThwompFileList {
     /* 0x00 */ s32 file[10];
@@ -739,7 +739,7 @@ typedef struct ThwompWipeView {
 void thwompPull_ViewDraw(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
     ThwompWipeView view;
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *tex;
+    HuSprBitmap *tex;
     s32 row;
     s32 col;
     s32 i;
@@ -812,7 +812,7 @@ void thwompPull_ViewDraw(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
 // Draw callback: the middle bar with a head icon for how far each side has come.
 void thwompPull_ProgressDraw(Gfx **unusedGfx, s32 unused1, s32 unused2) {
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *tex;
+    HuSprBitmap *tex;
     s32 offset = 0;
     s32 i;
     s32 j;
@@ -1152,7 +1152,7 @@ void thwompPull_ModelTimeSet(s16 model, s16 frame) {
     f32 time = frame;
 
     Hu3DMotionTimeSet(model, time);
-    ((ThwompPullUnk98 *)m->hmf->unk98)->unk08 = time;
+    ((MgColorAnimFrameView *)m->hmf->unk98)->unk08 = time;
 }
 
 #define TP_SE(side, base) HuAudFXPlay(((side) == 0) ? (base) : (base) + 1)

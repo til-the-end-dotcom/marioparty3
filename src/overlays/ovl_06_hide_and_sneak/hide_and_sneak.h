@@ -214,7 +214,7 @@ extern s32 hideAndSneak_CharVoiceIds[];
 extern s16 hideAndSneak_SeekerMotion;
 extern s16 hideAndSneak_IconFiles[];
 extern s16 hideAndSneak_IconPos[][2];
-extern HuSprite_Unk84_Struct *hideAndSneak_IconSprites[];
+extern HuSprRes *hideAndSneak_IconSprites[];
 extern s16 hideAndSneak_SpotModelFiles[];
 extern f32 hideAndSneak_SpotPosX[];
 extern f32 hideAndSneak_SpotPosZ[];

@@ -538,7 +538,7 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
     f32 mf[4][4];
     HmfModel *model;
     HmfData *hmf;
-    HmfModelData_UnkBC_Struct *bc;
+    HmfParticle *bc;
     Gfx *gfx;
     Gfx *gfx2;
     s32 extraDl;
@@ -1267,11 +1267,11 @@ typedef struct {
     /* 0x0C */ f32 unk0C;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
-} UnkHmfVtxGroup; // size: 0x18
+} HmfExplodeGroup; // size: 0x18
 
 // Face-group effect, type 0: shrink each group and scale its center.
 void Hu3DExplodeSimple(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 groupNum) {
-    UnkHmfVtxGroup *grp = (UnkHmfVtxGroup *)hmf->unkB0 + (u16)firstGroup;
+    HmfExplodeGroup *grp = (HmfExplodeGroup *)hmf->unkB0 + (u16)firstGroup;
     Vtx_t *src;
     Vtx_t *dst;
     f32 scale = 1.0f - shrink;
@@ -1311,14 +1311,14 @@ void Hu3DExplodeSimple(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16
 
 typedef struct {
     /* 0x00 */ f32 v[8];
-} UnkHmfJitterTbl;
+} HmfExplodeJitterTbl;
 
-extern const UnkHmfJitterTbl Hu3DJitterTbl;
+extern const HmfExplodeJitterTbl Hu3DJitterTbl;
 
 // Face-group effect, type 1: as type 0 with an uneven spread from a fixed table.
 void Hu3DExplodeScatter(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 groupNum) {
-    UnkHmfJitterTbl tbl = Hu3DJitterTbl;
-    UnkHmfVtxGroup *grp = (UnkHmfVtxGroup *)hmf->unkB0 + (u16)firstGroup;
+    HmfExplodeJitterTbl tbl = Hu3DJitterTbl;
+    HmfExplodeGroup *grp = (HmfExplodeGroup *)hmf->unkB0 + (u16)firstGroup;
     Vtx_t *src;
     Vtx_t *dst;
     f32 scale = 1.0f - shrink;
@@ -1363,8 +1363,8 @@ extern f32 D_800A0A7C_main;
 void Hu3DExplodeSpin(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 groupNum) {
     f32 sn[4];
     f32 cs[4];
-    UnkHmfJitterTbl tbl;
-    UnkHmfVtxGroup *grp;
+    HmfExplodeJitterTbl tbl;
+    HmfExplodeGroup *grp;
     Vtx_t *src;
     Vtx_t *dst;
     f32 scale;
@@ -1389,7 +1389,7 @@ void Hu3DExplodeSpin(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 g
     s16 j;
 
     tbl = Hu3DJitterTbl;
-    grp = (UnkHmfVtxGroup *)hmf->unkB0 + (u16)firstGroup;
+    grp = (HmfExplodeGroup *)hmf->unkB0 + (u16)firstGroup;
     scale = 1.0f - shrink;
     sn[0] = sindf(D_800A0A7C_main);
     cs[0] = cosdf(D_800A0A7C_main);
@@ -1466,12 +1466,12 @@ void Hu3DExplodeSpin(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 g
     }
 }
 
-extern HmfData_Unk84_Entry2 *HuTexTbl;
+extern HmfTexEntry *HuTexTbl;
 u16 HmfStringHash(char *name);
 
 // Make every use of one texture in the model point at another, both found by name.
 void Hu3DModelTexReplace(s16 modelId, char *oldName, char *newName) {
-    HmfData_Unk84_Entry2 *found = NULL;
+    HmfTexEntry *found = NULL;
     HmfData *hmf = HmfModelData[modelId].hmf;
     u16 hash;
     s16 i;
@@ -1616,8 +1616,8 @@ void Hu3DModelObjVtxColorSet(s16 modelId, s32 objName, u8 r, u8 g, u8 b, u8 rese
 // Reverse the vertex order of every face.
 void Hu3DModelFaceReverse(s16 modelId) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    HmfModelData_Unk64_Unk60_Struct *obj;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *entry;
+    HmfObjData *obj;
+    HmfObjFace *entry;
     s16 i, j, k;
     s16 n;
     u16 tmp16;
@@ -1946,7 +1946,7 @@ void Hu3DModelLightDirSet(s16 modelId, f32 x, f32 y, f32 z) {
 // Set bit 0x80 on every face of the model.
 void Hu3DModelFaceFlagSet(s16 modelId) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    HmfModelData_Unk64_Unk60_Struct *obj;
+    HmfObjData *obj;
     s16 i;
     s16 j;
 
@@ -1963,4 +1963,4 @@ void Hu3DMotionClear(s16 modelId) {
     HmfModelData[modelId].motionNo = 0xFF;
 }
 
-const UnkHmfJitterTbl Hu3DJitterTbl = { { 0.0f, -0.1f, 0.5f, 0.8f, -0.2f, 0.1f, 0.3f, -0.3f } };
+const HmfExplodeJitterTbl Hu3DJitterTbl = { { 0.0f, -0.1f, 0.5f, 0.8f, -0.2f, 0.1f, 0.3f, -0.3f } };

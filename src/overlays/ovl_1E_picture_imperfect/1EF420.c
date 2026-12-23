@@ -206,7 +206,7 @@ void pictureImperfect_UpdateSystem(void) {
 
 // Creates the next player with their block and face sprites.
 void pictureImperfect_InitPlayer(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     PictureImperfectWork *w;
     s8 chr;
     s32 dir;
@@ -317,7 +317,7 @@ void pictureImperfect_InitPlayer(omObjData *obj) {
 
 // Per-player update: play, totals and winners, then the reactions.
 void pictureImperfect_UpdatePlayer(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *p = obj->data;
+    MgPlayer *p = obj->data;
     PictureImperfectWork *w = (PictureImperfectWork *)p->unk158;
     s32 n;
     s32 m;
@@ -409,7 +409,7 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                     case 2:
                         for (i = 0; i < 4; i++) {
                             if (obj != MgPlayerObjs[i]) {
-                                w2 = (PictureImperfectWork *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[i]->data)->unk158;
+                                w2 = (PictureImperfectWork *)((MgPlayer *)MgPlayerObjs[i]->data)->unk158;
                                 if (w->total < w2->total) {
                                     w->betterNum++;
                                 }
@@ -419,7 +419,7 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                         if (p->playerNo == 3) {
                             pictureImperfect_WinnerNum = 0;
                             for (i = 0; i < 4; i++) {
-                                w2 = (PictureImperfectWork *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[i]->data)->unk158;
+                                w2 = (PictureImperfectWork *)((MgPlayer *)MgPlayerObjs[i]->data)->unk158;
                                 if (w2->betterNum == 0) {
                                     pictureImperfect_WinnerNum++;
                                     pictureImperfect_Winners[k] = i;
@@ -534,7 +534,7 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
 // COM: after a pause, presses A when the piece it rolled for is showing.
 // The branch for piece 1 cannot be reached.
 void pictureImperfect_UpdateComInput(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *p = obj->data;
+    MgPlayer *p = obj->data;
     PictureImperfectWork *w = (PictureImperfectWork *)p->unk158;
     s32 limit2;
     s32 limit3;
@@ -649,7 +649,7 @@ void pictureImperfect_UpdatePieceCycle(s8 mode) {
 
 // Shows the flashing piece and, on A, scores it and moves to the next part.
 void pictureImperfect_UpdatePick(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *p = obj->data;
+    MgPlayer *p = obj->data;
     PictureImperfectWork *w = (PictureImperfectWork *)p->unk158;
     s8 player = p->playerNo;
     s16 flashSpeed;

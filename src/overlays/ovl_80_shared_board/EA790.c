@@ -9,11 +9,11 @@
 //this file matches BE940.c in ovl_81
 
 // Make one arrow model. modelNo picks the model (all three entries are the same one).
-UnkBoard2 *MBArrowCreate(s32 modelNo) {
+MBArrow *MBArrowCreate(s32 modelNo) {
     s32 models[3] = { 0x00000016, 0x00000016, 0x00000016 };
-    UnkBoard2 *arrow;
+    MBArrow *arrow;
 
-    arrow = HuMemMemoryAllocTemp(sizeof(UnkBoard2));
+    arrow = HuMemMemoryAllocTemp(sizeof(MBArrow));
     arrow->unk_00 = 0;
     arrow->obj = MBModelCreate(models[modelNo], NULL);
     Hu3DModelAttrChange(arrow->obj->omObj1->model[0], 0x180, 0);
@@ -23,16 +23,16 @@ UnkBoard2 *MBArrowCreate(s32 modelNo) {
     return arrow;
 }
 
-static void sMBArrowKill(UnkBoard2* arrow) {
+static void sMBArrowKill(MBArrow* arrow) {
     MBModelKill(arrow->obj);
     HuMemMemoryFreeTemp(arrow);
 }
 
 // Make an empty arrow selector.
-UnkEA790Struct* MBArrowSelCreate(void) {
-    UnkEA790Struct* sel;
+MBArrowSel* MBArrowSelCreate(void) {
+    MBArrowSel* sel;
 
-    sel = HuMemMemoryAllocTemp(sizeof(UnkEA790Struct));
+    sel = HuMemMemoryAllocTemp(sizeof(MBArrowSel));
     sel->flags = 0;
     sel->num = 0;
     sel->arrows = 0;
@@ -43,8 +43,8 @@ UnkEA790Struct* MBArrowSelCreate(void) {
 }
 
 // Remove the selector with all of its arrows.
-void MBArrowSelKill(UnkEA790Struct* sel) {
-    UnkBoard2** arrows;
+void MBArrowSelKill(MBArrowSel* sel) {
+    MBArrow** arrows;
     s32 i;
 
     if (sel->num != 0) {
@@ -63,13 +63,13 @@ void MBArrowSelKill(UnkEA790Struct* sel) {
 }
 
 // Add an arrow to the selector. Flag 1 makes it the one selected at the start.
-void MBArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
-    UnkBoard2 **newList;
-    UnkBoard2 **dst;
-    UnkBoard2 **src;
+void MBArrowSelAdd(MBArrowSel *sel, MBArrow *arrow, u16 flags) {
+    MBArrow **newList;
+    MBArrow **dst;
+    MBArrow **src;
     s32 i;
 
-    newList = HuMemMemoryAllocTemp(++sel->num * sizeof(UnkBoard2 *));
+    newList = HuMemMemoryAllocTemp(++sel->num * sizeof(MBArrow *));
     dst = newList;
     if (sel->arrows != NULL) {
         src = sel->arrows;
@@ -98,10 +98,10 @@ void MBArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
 
 //unused
 // Take one arrow out of the selector. Nothing calls this.
-void MBArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
-    UnkBoard2 **newList;
-    UnkBoard2 **dst;
-    UnkBoard2 **src;
+void MBArrowSelRemove(MBArrowSel *sel, MBArrow* arrow) {
+    MBArrow **newList;
+    MBArrow **dst;
+    MBArrow **src;
     s16 count;
     s32 i;
 
@@ -132,6 +132,6 @@ void MBArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
     sel->arrows = newList;
 }
 
-UnkBoard2* MBArrowSelArrowGet(UnkEA790Struct* sel, s16 index) {
+MBArrow* MBArrowSelArrowGet(MBArrowSel* sel, s16 index) {
     return sel->arrows[index];
 }

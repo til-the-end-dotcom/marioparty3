@@ -6,7 +6,7 @@
 #include "malloc.h"
 #include "mallocblock.h"
 
-extern UnkBoard8 *mbSprSetHead;
+extern MBSprSet *mbSprSetHead;
 extern u16 mbSprSetNum;
 
 // Forget all sets.
@@ -23,11 +23,11 @@ void MBSprSetCloseAll(void) {
 }
 
 // Allocate a set for this many members and link it into the list.
-static UnkBoard8 *sMBSprSetAlloc(s16 memberNum) {
-    UnkBoard8 *set;
+static MBSprSet *sMBSprSetAlloc(s16 memberNum) {
+    MBSprSet *set;
     s32 i;
 
-    set = HuMemMemoryAllocTemp(sizeof(UnkBoard8));
+    set = HuMemMemoryAllocTemp(sizeof(MBSprSet));
     if (set != NULL) {
         mbSprSetNum++;
         set->unk_00 = mbSprSetHead;
@@ -45,14 +45,14 @@ static UnkBoard8 *sMBSprSetAlloc(s16 memberNum) {
             set->model[i] = -1;
         }
 
-        set->unk_10 = HuMemMemoryAllocTemp(memberNum * (sizeof *set->unk_10));
+        set->scaleX = HuMemMemoryAllocTemp(memberNum * (sizeof *set->scaleX));
         for (i = 0; i < memberNum; i++) {
-            set->unk_10[i] = 1.0f;
+            set->scaleX[i] = 1.0f;
         }
 
-        set->unk_14 = HuMemMemoryAllocTemp(memberNum * (sizeof *set->unk_14));
+        set->scaleY = HuMemMemoryAllocTemp(memberNum * (sizeof *set->scaleY));
         for (i = 0; i < memberNum; i++) {
-            set->unk_14[i] = 1.0f;
+            set->scaleY[i] = 1.0f;
         }
 
         set->xPositions = HuMemMemoryAllocTemp(memberNum * (sizeof *set->xPositions));
@@ -69,8 +69,8 @@ static UnkBoard8 *sMBSprSetAlloc(s16 memberNum) {
 }
 
 // Make a set with a new sprite group of memberNum members.
-UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type) {
-    UnkBoard8 *set;
+MBSprSet *MBSprSetCreate(s16 memberNum, s16 type) {
+    MBSprSet *set;
 
     set = sMBSprSetAlloc(memberNum);
     if (set != NULL) {
@@ -80,7 +80,7 @@ UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type) {
 }
 
 // Unlink a set and free its sprites, group and memory.
-void MBSprSetKill(UnkBoard8* set) {
+void MBSprSetKill(MBSprSet* set) {
     s16 model;
     s32 i;
 
@@ -104,8 +104,8 @@ void MBSprSetKill(UnkBoard8* set) {
     HuSprGrpKill(set->spriteGroup);
     HuMemMemoryFreeTemp(set->xPositions);
     HuMemMemoryFreeTemp(set->yPositions);
-    HuMemMemoryFreeTemp(set->unk_10);
-    HuMemMemoryFreeTemp(set->unk_14);
+    HuMemMemoryFreeTemp(set->scaleX);
+    HuMemMemoryFreeTemp(set->scaleY);
     HuMemMemoryFreeTemp(set->model);
     HuMemMemoryFreeTemp(set);
     mbSprSetNum--;
@@ -113,7 +113,7 @@ void MBSprSetKill(UnkBoard8* set) {
 
 //unused
 // Set one member's position. Nothing calls this.
-void MBSprSetPosSet(UnkBoard8* set, s16 member, s16 x, s16 y) {
+void MBSprSetPosSet(MBSprSet* set, s16 member, s16 x, s16 y) {
     set->xPositions[member] = x;
     set->yPositions[member] = y;
     HuSprPosSet(set->spriteGroup, member, x, y);
@@ -121,8 +121,8 @@ void MBSprSetPosSet(UnkBoard8* set, s16 member, s16 x, s16 y) {
 
 //unused
 // Set one member's scale.
-void MBSprSetScaleSet(UnkBoard8 *set, s16 member, f32 scaleX, f32 scaleY) {
-    set->unk_10[member] = scaleX; //rot?
-    set->unk_14[member] = scaleY; //scale?
+void MBSprSetScaleSet(MBSprSet *set, s16 member, f32 scaleX, f32 scaleY) {
+    set->scaleX[member] = scaleX; //rot?
+    set->scaleY[member] = scaleY; //scale?
     HuSprScaleSet(set->spriteGroup, member, scaleX, scaleY);
 }

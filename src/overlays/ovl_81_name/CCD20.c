@@ -3,7 +3,7 @@
 #include "ovl_81.h"
 #include "mallocblock.h"
 
-typedef struct UnkModelStruct {
+typedef struct MBDBackWork {
     /* 0x00 */ s32 tileW;
     /* 0x04 */ s32 tileH;
     /* 0x08 */ s32 tileCols;
@@ -19,7 +19,7 @@ typedef struct UnkModelStruct {
     /* 0x30 */ f32 camUpX;
     /* 0x34 */ f32 camUpY;
     /* 0x38 */ f32 camUpZ;
-} UnkModelStruct; //sizeof 0x3C
+} MBDBackWork; //sizeof 0x3C
 
 extern f32 mbdBackSubPixel[2];
 extern u8 mbdBackFadeAlpha;
@@ -31,7 +31,7 @@ extern s32 mbdBackFileNum;
 extern u32 mbdBackFileAddr;
 extern s32* mbdBackFileOfsTbl;
 extern u32* mbdBackTileOfsTbl;
-extern UnkModelStruct* mbdBackModelWork;
+extern MBDBackWork* mbdBackModelWork;
 extern f32 mbdCameraFarZ;
 extern f32 mbdCameraNearZ;
 extern u8* mbdBackFrameBuf;
@@ -67,7 +67,7 @@ extern Vec mbdBackCamRight;
 extern Vec2f mbdBackScreenCenter;
 extern f32 mbdCameraZoomSpeed;
 extern Process* mbdBackScaleProc1;
-extern UnkBoard7 mbdBackDrawList[64];
+extern MBBoardSpr mbdBackDrawList[64];
 extern s32 mbdBackDrawReq;
 extern s32 mbdBackDrawNum;
 extern Process* mbdBackDrawProc;
@@ -116,7 +116,7 @@ void MBDBackClose(void) {
 
 // Load a background's header and set up its tile tables.
 void MBDBackCreate(s32 backNo, s32 scaleF) {
-    UnkModelStruct* info;
+    MBDBackWork* info;
     u32 size;
     HuArchive* header;
     u32* ofsTbl;
@@ -132,9 +132,9 @@ void MBDBackCreate(s32 backNo, s32 scaleF) {
     ofsTbl = HuMemMemoryAllocTemp(size);
     mbdBackTileOfsTbl = ofsTbl;
     dmaRead(mbdBackFileAddr + 4, (u8*)ofsTbl, size);
-    info = HuMemMemoryAllocTemp(sizeof(UnkModelStruct));
+    info = HuMemMemoryAllocTemp(sizeof(MBDBackWork));
     mbdBackModelWork = info;
-    dmaRead(mbdBackFileAddr + mbdBackTileOfsTbl[0], (u8*)&info->tileW, sizeof(UnkModelStruct));
+    dmaRead(mbdBackFileAddr + mbdBackTileOfsTbl[0], (u8*)&info->tileW, sizeof(MBDBackWork));
     mbdBackCamBase.x = mbdBackModelWork->camPosX;
     mbdBackCamBase.y = mbdBackModelWork->camPosY;
     mbdBackCamBase.z = mbdBackModelWork->camPosZ;
@@ -1153,7 +1153,7 @@ void MBDCameraScrPosSet(s16 x, s16 y) {
 
 // Draw each board sprite at its position, moving it and wrapping at the edges.
 void sMBDBoardSprMain(void) {
-    UnkBoard7 *spr;
+    MBBoardSpr *spr;
     Vec2f pos;
     f32 maxX, maxY;
     f32 x, y;
@@ -1228,7 +1228,7 @@ void MBDBoardSprInit(void) {
 
 // Make a sprite from a data file at a board position. Returns its index.
 s32 MBDBoardSprCreate(s32 file, Vec *pos) {
-    UnkBoard7 *spr;
+    MBBoardSpr *spr;
     Process *proc;
     void *data;
     s32 count;
@@ -1273,7 +1273,7 @@ s32 MBDBoardSprCreate(s32 file, Vec *pos) {
 
 // Add a sprite to the board sprite list.
 s32 MBDBoardSprLinkCreate(s32 sprNo, Vec *pos) {
-    UnkBoard7 *spr;
+    MBBoardSpr *spr;
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
@@ -1306,7 +1306,7 @@ s32 MBDBoardSprLinkCreate(s32 sprNo, Vec *pos) {
 
 // Remove one board sprite.
 static void sMBDBoardSprKill(s32 sprNo) {
-    UnkBoard7* spr = &mbdBackDrawList[sprNo];
+    MBBoardSpr* spr = &mbdBackDrawList[sprNo];
 
     if (spr->flags & 1) {
         if (!(spr->flags & 2)) {

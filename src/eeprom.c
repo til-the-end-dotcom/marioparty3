@@ -120,7 +120,7 @@ s32 _InitEeprom(s8 **outIsNew) {
 }
 
 s32 InitEeprom(unkfunc_8001AFD8 *outIsNew) {
-    unkMesg mesg;
+    HuSiMessage mesg;
     unkfunc_8001AFD8 *arg = outIsNew; //?
 
     return RequestSIFunction(&mesg, (void *)&_InitEeprom, &arg, 1);
@@ -137,7 +137,7 @@ s32 _WriteEeprom(EepData *data) {
 
 // Copies data into the file buffer and writes that range of save file box.
 s32 WriteEepromBox2(s8 box, u16 offset, u8 *src, u16 size) {
-    unkMesg mesg;
+    HuSiMessage mesg;
     EepData data;
     s16 i;
     s32 ret;
@@ -164,7 +164,7 @@ s32 WriteEepromBox2(s8 box, u16 offset, u8 *src, u16 size) {
 
 // Writes the whole file buffer as save file saveFileIndex.
 void WriteEepromBox(s8 saveFileIndex) {
-    unkMesg mesg;
+    HuSiMessage mesg;
     EepData data;
 
     HuEepromBoxValidF = 0;
@@ -204,7 +204,7 @@ s32 _ReadEeprom(EepData *data) {
 // Reads save file box into the buffer (unless already held) and copies part of it to dst. With bit
 // 0x80 set in box it only loads the file.
 s32 ReadEepromBox(s8 box, u16 offset, void *dst, u16 size) {
-    unkMesg mesg;
+    HuSiMessage mesg;
     EepData data;
     s32 ret;
 
@@ -227,7 +227,7 @@ s32 ReadEepromBox(s8 box, u16 offset, void *dst, u16 size) {
 
 // Writes the 0x18 byte common block.
 s32 WriteEepromCommonBuf(void *src) {
-    unkMesg mesg;
+    HuSiMessage mesg;
     EepData data;
     s32 ret;
 
@@ -244,7 +244,7 @@ s32 WriteEepromCommonBuf(void *src) {
 
 // Reads the 0x18 byte common block.
 s32 ReadEepromCommonBuf(void *dst) {
-    unkMesg mesg;
+    HuSiMessage mesg;
     EepData data;
     s32 ret;
 
@@ -286,7 +286,7 @@ s32 _DestroyEeprom(void) {
 }
 
 s32 DestroyEeprom(void) {
-    unkMesg mesg;
+    HuSiMessage mesg;
 
     return RequestSIFunction(&mesg, &_DestroyEeprom, NULL, 1);
 }

@@ -62,7 +62,7 @@ void mariosPuzzleParty_BatchDraw(omObjData *obj) {
     Gfx *gfx;
     MariosPuzzlePartyBatch *group;
     MariosPuzzlePartyBatchSprite *entry;
-    HuSprite_Unk84_Struct *anim;
+    HuSprRes *anim;
     void *image;
     s16 w;
     s16 h;

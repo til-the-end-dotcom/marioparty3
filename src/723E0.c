@@ -117,17 +117,17 @@ u32 n_seqReadVarLen(ALSeq *seq) {
     return value;
 }
 
-typedef struct UnkBusFilter723E0 {
+typedef struct ALFilterView {
     /* 0x00 */ void *source;
     /* 0x04 */ Acmd *(*handler)(s32 sampleOffset, Acmd *p);
-} UnkBusFilter723E0;
+} ALFilterView;
 
-typedef struct UnkSynth723E0 {
+typedef struct N_ALSynthMainBusView {
     /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ UnkBusFilter723E0 *mainBus;
-} UnkSynth723E0;
+    /* 0x3C */ ALFilterView *mainBus;
+} N_ALSynthMainBusView;
 
-extern UnkSynth723E0 *n_syn;
+extern N_ALSynthMainBusView *n_syn;
 
 // libultra alMainBusPull: mix the effect buses into the output.
 Acmd *n_alMainBusPull(s32 sampleOffset, Acmd *p) {

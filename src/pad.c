@@ -45,7 +45,7 @@ s32 _InitController(u16 *channel) {
 // Set up controller reading. Bit 0 of flags reads automatically every retrace.
 // Returns the number of controllers.
 s16 InitController(s16 ch, s32 flags) {
-    unkMesg siMesg;
+    HuSiMessage siMesg;
     RequestSIFunction(&siMesg, (void *)&_InitController, &ch, 1);
 
     HuPadAutoReadF = 0;

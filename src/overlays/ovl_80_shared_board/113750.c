@@ -11,7 +11,7 @@
 #include "EE660.h"
 
 extern omObjData* mbMapArrowObj;
-extern UnkBoard8* mbMapArrowWork;
+extern MBSprSet* mbMapArrowWork;
 extern Object* mbMapViewPlayerObj[];
 extern f32 mbMapScrollSaveZoom;
 
@@ -104,8 +104,8 @@ static void sMBMapScrollArrowMain(omObjData* obj) {
     }
 }
 
-static UnkBoard8* sMBMapScrollArrowCreate(void) {
-    UnkBoard8* arrows;
+static MBSprSet* sMBMapScrollArrowCreate(void) {
+    MBSprSet* arrows;
     s32 i;
     void* data;
 
@@ -130,13 +130,13 @@ static UnkBoard8* sMBMapScrollArrowCreate(void) {
     return arrows;
 }
 
-static void sMBMapScrollArrowKill(UnkBoard8* arrows) {
+static void sMBMapScrollArrowKill(MBSprSet* arrows) {
     omDelObj(mbMapArrowObj);
     MBSprSetKill(arrows);
 }
 
 // Hide the arrows whose bit is set (directions the camera cannot move).
-static void sMBMapScrollArrowDispSet(UnkBoard8* arrows, u16 hideMask) {
+static void sMBMapScrollArrowDispSet(MBSprSet* arrows, u16 hideMask) {
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -227,9 +227,9 @@ static void sMBMapScrollEnd(void) {
 // Move the view with the D-pad/stick until the player leaves, then restore the camera.
 static void sMBMapScrollProc(void) {
     Vec2f pos;
-    Unk3* help0;
-    Unk3* help1;
-    UnkBoard8* arrows;
+    MBHelpWin* help0;
+    MBHelpWin* help1;
+    MBSprSet* arrows;
     f32 scrollDiv;
     f32 speed;
     s32 padNo;

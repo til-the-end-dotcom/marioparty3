@@ -456,16 +456,16 @@ s32 MBStarGetExitCheck(void) {
     return ret;
 }
 
-typedef struct UnkUserData {
+typedef struct MBModelFloatWork {
     Object* obj;
     f32 speed;
     f32 range;
     f32 baseY;
-} UnkUserData;
+} MBModelFloatWork;
 
 // Bob a model up and down.
 static void sMBModelFloatProc(void) {
-    UnkUserData* work = HuPrcCurrentGet()->user_data;
+    MBModelFloatWork* work = HuPrcCurrentGet()->user_data;
     Object* model = work->obj;
     f32 speed = work->speed;
     f32 range = work->range;
@@ -486,7 +486,7 @@ static void sMBModelFloatProc(void) {
 // Start bobbing a model: speed is in degrees per frame, range the height.
 Process* MBModelFloatCreate(Object* model, f32 speed, f32 range) {
     Process* proc = omAddPrcObj(sMBModelFloatProc, 0xA, 0, 0x40);
-    UnkUserData* work = HuMemMemoryAlloc(proc->heap, sizeof(UnkUserData));
+    MBModelFloatWork* work = HuMemMemoryAlloc(proc->heap, sizeof(MBModelFloatWork));
 
     proc->user_data = work;
     work->obj = model;

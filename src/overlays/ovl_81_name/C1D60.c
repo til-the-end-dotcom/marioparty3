@@ -31,11 +31,11 @@ typedef struct UnkDice2 {
     s32 unk4;
 } UnkDice2;
 
-typedef struct UnkSharedBoard {
+typedef struct MBDKakusiStarWork {
     s32 playerNo;
     s32 unk_04;
     char unk_08[8];
-} UnkSharedBoard; // sizeof 0x10
+} MBDKakusiStarWork; // sizeof 0x10
 static void sMBDKakusiStarProc(void);
 
 extern s32 mbdDiceBlockModelTbl[];
@@ -43,7 +43,7 @@ extern s32 mbdDiceBlockAnimTbl[];
 
 // Starts the dice rolling sound once.
 void MBDDiceRollSfxPlay(s32 player) {
-    UnkDiceRelated *dice = &MBDiceData[player];
+    MBDiceWork *dice = &MBDiceData[player];
 
     if (dice->sfxId == -1 && dice->blockObj->work[0] == 1) {
         if (dice->type == 1) {
@@ -56,7 +56,7 @@ void MBDDiceRollSfxPlay(s32 player) {
 
 // Block states in work[0]: 0 appear and spin, 1 bob while waiting, 2 break apart.
 void sMBDDiceBlockMain(omObjData *obj) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
     f32 baseScale;
     f32 scale;
     f32 decay;
@@ -145,7 +145,7 @@ void sMBDDiceBlockMain(omObjData *obj) {
 
 // Keep the rolled number above the player and move it toward its place on screen.
 void sMBDDiceNumberMain(omObjData *obj) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
     Vec pos;
     Vec2f screenPos;
     f32 scale;
@@ -194,7 +194,7 @@ void sMBDDiceNumberMain(omObjData *obj) {
 
 // Keep the dice number above the player.
 void sMBDDiceNumberFollowMain(omObjData *obj) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
     Vec pos;
     Vec2f screenPos;
     f32 scale;
@@ -246,7 +246,7 @@ void MBDDiceValueClearAll(void) {
 
 // Reset the dice state of all players.
 void MBDDiceInit(void) {
-    UnkDiceRelated *entry;
+    MBDiceWork *entry;
     s32 i;
     s32 j;
 
@@ -283,7 +283,7 @@ void MBDDiceInit(void) {
 
 // Create the sprites for one digit of the roll.
 void MBDDiceNumberSprCreate(s32 playerNo) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
     void *data;
     s32 i;
 
@@ -316,7 +316,7 @@ void MBDDiceNumberSprCreate(s32 playerNo) {
 
 // Show the player's current rolled number.
 void MBDDiceNumberDraw(s32 playerNo) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
     omObjData *numberObj;
     Vec pos;
     Vec2f screenPos;
@@ -380,7 +380,7 @@ s32 MBDDiceNumberKill(s32);
 
 // Choose the number: a forced value if one was set, otherwise random for the dice type.
 void sMBDDiceValDecide(s32 playerNo) {
-    UnkDiceRelated *dice = &MBDiceData[playerNo];
+    MBDiceWork *dice = &MBDiceData[playerNo];
     s32 i;
 
     if ((dice->keepSprF == 0)) {
@@ -436,7 +436,7 @@ void sMBDDiceValDecide(s32 playerNo) {
 
 // Stop the number following the player.
 void MBDDiceNumberFollowKill(s32 playerNo) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
     omObjData *numberObj;
     dice = &MBDiceData[playerNo];
     numberObj = dice->numObj;
@@ -449,7 +449,7 @@ void MBDDiceNumberFollowKill(s32 playerNo) {
 // Remove the number sprites. Returns how many things were removed.
 s32 MBDDiceNumberKill(s32 playerNo) {
     s32 count = 0;
-    UnkDiceRelated *dice = &MBDiceData[playerNo];
+    MBDiceWork *dice = &MBDiceData[playerNo];
     s32 i;
 
     for (i = 0; i < DICE_TOTAL; i++) {
@@ -482,7 +482,7 @@ s32 MBDDiceNumberKill(s32 playerNo) {
 
 // Count the number down by one (one step of movement), removing it at zero.
 void MBDDiceNumberDecrement(s32 player) {
-    UnkDiceRelated *dice = &MBDiceData[player];
+    MBDiceWork *dice = &MBDiceData[player];
 
     dice->rollValue[dice->rollValueIdx]--;
     if (dice->rollValue[dice->rollValueIdx] <= 0) {
@@ -525,7 +525,7 @@ void MBDDiceTypeNextSet(s32 playerNo, s8 type) {
 
 // Create a player's dice block.
 s16 MBDDiceBlockCreate(s32 player) {
-    UnkDiceRelated *dice = &MBDiceData[player];
+    MBDiceWork *dice = &MBDiceData[player];
     omObjData *obj;
     u8 color;
     s32 number;
@@ -611,7 +611,7 @@ s16 MBDDiceBlockCreate(s32 player) {
 
 // Load the dice block model.
 void sMBDDiceBlockFileCreate(s32 playerNo, s32 modelFile, s32 animFile, char *texNames[]) {
-    UnkDiceRelated *dice = &MBDiceData[playerNo];
+    MBDiceWork *dice = &MBDiceData[playerNo];
     omObjData *obj;
     f32 height;
     s32 i;
@@ -680,7 +680,7 @@ void sMBDDiceBlockFileCreate(s32 playerNo, s32 modelFile, s32 animFile, char *te
 
 // Remove a player's dice block.
 void MBDDiceBlockKill(s32 playerNo) {
-    UnkDiceRelated *dice = &MBDiceData[playerNo];
+    MBDiceWork *dice = &MBDiceData[playerNo];
     s16 id;
     s32 i;
 
@@ -731,7 +731,7 @@ void MBDDiceKillAll(void) {
 
 // The player hits the block: roll the number and break the block.
 void MBDDiceBlockHit(s32 playerNo) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
     s32 rolling;
     s32 i;
 
@@ -858,7 +858,7 @@ void sMBDKakusiStarProc(void) {
 // Start the hidden star process.
 Process *MBDKakusiStarCreate(s32 playerNo) {
     Process *proc = omAddPrcObj(sMBDKakusiStarProc, 0, 0, 0x40);
-    UnkSharedBoard *work = HuMemMemoryAlloc(proc->heap, sizeof(UnkSharedBoard));
+    MBDKakusiStarWork *work = HuMemMemoryAlloc(proc->heap, sizeof(MBDKakusiStarWork));
 
     proc->user_data = work;
     work->playerNo = playerNo;
@@ -883,7 +883,7 @@ void MBDKakusiStarFlagClear(void) {
 
 // Stop the rolling sound and remember to restart it.
 void MBDDiceRollSfxPause(s32 playerNo) {
-    UnkDiceRelated *dice = &MBDiceData[playerNo];
+    MBDiceWork *dice = &MBDiceData[playerNo];
 
     if (dice->sfxId != -1) {
         HuAudFXStop(dice->sfxId);
@@ -894,7 +894,7 @@ void MBDDiceRollSfxPause(s32 playerNo) {
 
 // Restart the rolling sound after a pause.
 void MBDDiceRollSfxResume(s32 playerNo) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
 
     dice = &MBDiceData[playerNo];
     if ((dice->sfxPauseF == 1) && (dice->modelId != -1)) {
@@ -921,7 +921,7 @@ void MBDDiceValIdxSet(s32 playerNo, s8 index) {
 
 // Place a number, showing the second digit when it is 10 or more.
 void sMBDDiceNumberPosSet(s32 playerNo, s32 numberNo, s32 x, s32 y) {
-    UnkDiceRelated *dice;
+    MBDiceWork *dice;
 
     dice = &MBDiceData[playerNo];
 
@@ -937,7 +937,7 @@ void sMBDDiceNumberPosSet(s32 playerNo, s32 numberNo, s32 x, s32 y) {
 
 // Put the dice block back over the player.
 void MBDDiceBlockPosReset(s32 player) {
-    UnkDiceRelated *dice = &MBDiceData[player];
+    MBDiceWork *dice = &MBDiceData[player];
 
     if (dice->blockObj != NULL) {
         dice->blockObj->trans.x = GwPlayer[player].player_obj->coords.x;

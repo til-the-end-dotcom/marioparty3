@@ -89,8 +89,8 @@ void snowballSummit_BackdropDraw(Gfx **, s32, s32);
 extern SnowballSummitBackdrop snowballSummit_Backdrop;
 extern s32 snowballSummit_BackdropSprite;
 extern s16 snowballSummit_BackdropDrawModel;
-extern HuSprite_Unk84_Struct *snowballSummit_BackdropLeft;
-extern HuSprite_Unk84_Struct *snowballSummit_BackdropRight;
+extern HuSprRes *snowballSummit_BackdropLeft;
+extern HuSprRes *snowballSummit_BackdropRight;
 
 void snowballSummit_PlayerCreate(omObjData *);
 

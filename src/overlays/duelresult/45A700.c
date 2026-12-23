@@ -75,7 +75,7 @@ void duelResult_FireworkProc(void) {
     DuelResultBC *bc;
     DuelResultWork *work;
     HmfData *hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *p;
+    HmfObjFace *p;
     s16 model;
     s16 i;
     s16 j;
@@ -464,7 +464,7 @@ void duelResult_SpiralFireworkProc(void) {
     DuelResultSpiralWork *work;
     DuelResultSpiralBC *bc;
     HmfData *hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *p;
+    HmfObjFace *p;
     DuelResultSpiralSpark *part;
     s16 model;
     s16 i;

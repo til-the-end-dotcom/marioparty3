@@ -47,7 +47,7 @@ extern BowserTossCamTrack *bowserToss_CameraTrack;
 extern u8 Hu3DBufNum;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
-s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *billboard, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
+s32 bowserToss_BillboardVtxCreate(HuSprRes *billboard, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 extern Gfx bowserToss_BillboardDL[];
 extern s16 Hu3DMallocTag;
 extern HmfModel *HmfModelData;
@@ -55,16 +55,16 @@ extern HmfModel *HmfModelData;
 void bowserToss_BowserUpdate(omObjData *);
 extern omObjData *bowserToss_BowserObj;
 
-void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *billboard, u16 frame, RGBA *color);
+void bowserToss_BillboardFrameSet(u16 modelId, HuSprRes *billboard, u16 frame, RGBA *color);
 extern BowserTossDust *bowserToss_Dust;
 extern BowserTossSprites *bowserToss_Sprites;
 extern omObjData *bowserToss_DustObj;
 extern RGBA bowserToss_DustColor;
 
 s32 bowserToss_SpriteDataLoad(s32 dataNum);
-s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8 animate);
+s32 bowserToss_BillboardCreate(HuSprRes *billboard, RGBA *color, u8 animate);
 void bowserToss_DustUpdate(omObjData *);
-s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *, u16, RGBA *);
+s32 bowserToss_BillboardLink(HuSprRes *, u16, RGBA *);
 
 extern s16 MgItemNum;
 extern const s16 bowserToss_SoundList[];
@@ -1479,7 +1479,7 @@ s16 bowserToss_FallTimeGet(f32 x, f32 y, f32 z, f32 vy) {
 
 // Create the dust puffs.
 void bowserToss_DustCreate(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     HmfModel *hmf;
     BowserTossDust *dust;
     s16 sprite;
@@ -1509,7 +1509,7 @@ void bowserToss_DustCreate(void) {
 
 // Move and animate the dust puffs.
 void bowserToss_DustUpdate(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     BowserTossDust *dust;
     HmfModel *hmf;
     s32 i;
@@ -1545,7 +1545,7 @@ void bowserToss_DustUpdate(omObjData *obj) {
 
 // Start one dust puff.
 s32 bowserToss_DustSpawn(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer) {
-    HuSprite_Unk84_Struct *spr = HuSprResGet(bowserToss_Sprites->dustSprite);
+    HuSprRes *spr = HuSprResGet(bowserToss_Sprites->dustSprite);
     BowserTossDust *dust;
     HmfModel *model;
     s32 i;
@@ -1603,7 +1603,7 @@ void bowserToss_SceneryCreate(void) {
 
 // Load the models and distance signs for both views.
 void bowserToss_SceneryInit(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     s16 group;
     s32 base;
     s32 n;
@@ -1676,7 +1676,7 @@ static inline void BowserTossTileShow(omObjData *obj, s32 idx, s32 odd, s32 j, s
 }
 // Place the scenery around each camera.
 void bowserToss_SceneryUpdate(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr = HuSprResGet(*bowserToss_Sprites->signSprite);
+    HuSprRes *spr = HuSprResGet(*bowserToss_Sprites->signSprite);
     s16 cell;
     s32 base;
     s32 k;
@@ -1851,7 +1851,7 @@ void bowserToss_MetersUpdate(void);
 
 // Create the distance displays and the record display.
 void bowserToss_MetersCreate(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     BowserTossMeter *entry;
     s32 i;
     s32 j;
@@ -2672,7 +2672,7 @@ void bowserToss_HookAnimFree(BowserTossBuffers *buffers) {
 }
 
 // Create a model that shows a sprite.
-s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8 animate) {
+s32 bowserToss_BillboardCreate(HuSprRes *billboard, RGBA *color, u8 animate) {
     HmfData *hmf;
     Gfx *dlStart;
     Gfx *gfx;
@@ -2783,7 +2783,7 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8
 }
 
 // Create another model sharing a sprite model.
-s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *billboard, u16 modelId, RGBA *color) {
+s32 bowserToss_BillboardLink(HuSprRes *billboard, u16 modelId, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *src = model->hmf;
     s32 id = Hu3DDisplayListModelCreate(model->attr, NULL, 4);
@@ -2812,10 +2812,10 @@ s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *billboard, u16 modelId, RGBA
 }
 
 // Show one frame on a sprite model.
-void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *billboard, u16 frame, RGBA *color) {
+void bowserToss_BillboardFrameSet(u16 modelId, HuSprRes *billboard, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *lists = hmf->unk3C;
+    HmfSprDispList *lists = hmf->unk3C;
     Gfx *gfx = lists->unk00[Hu3DBufNo + 1];
 
     lists->unk00[0] = gfx;
@@ -2830,7 +2830,7 @@ void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *billboard,
 }
 
 // Make the vertices of a sprite model.
-s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *billboard, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
+s32 bowserToss_BillboardVtxCreate(HuSprRes *billboard, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxStart;
     Vtx *vtx;
     Vtx_t *dst;

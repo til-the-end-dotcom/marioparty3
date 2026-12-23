@@ -1,37 +1,37 @@
 #include "common.h"
 
-typedef struct UnkSndState6E {
+typedef struct N_ALSoundStateView {
     /* 0x00 */ char unk00[0x28];
     /* 0x28 */ s32 state;
     /* 0x2C */ char unk2C[4];
-} UnkSndState6E;
+} N_ALSoundStateView;
 
-typedef struct UnkSndp6E {
+typedef struct N_ALSndPlayerView {
     /* 0x00 */ char unk00[0x14];
     /* 0x14 */ ALEventQueue evtq;
     /* 0x28 */ char unk28[0x14];
     /* 0x3C */ s32 target;
-    /* 0x40 */ UnkSndState6E *sndState;
-} UnkSndp6E;
+    /* 0x40 */ N_ALSoundStateView *sndState;
+} N_ALSndPlayerView;
 
-typedef struct UnkSyn6E {
+typedef struct N_ALSynthSndpView {
     /* 0x00 */ char unk00[0xC];
-    /* 0x0C */ UnkSndp6E *sndp;
-} UnkSyn6E;
+    /* 0x0C */ N_ALSndPlayerView *sndp;
+} N_ALSynthSndpView;
 
 typedef struct {
     s16 type;
-    UnkSndState6E *state;
+    N_ALSoundStateView *state;
     u8 val;
 } UnkSndEvt6E;
 
-extern UnkSyn6E *n_syn;
+extern N_ALSynthSndpView *n_syn;
 
 // libultra alSndpSetPan: set the pan of the selected sound.
 void n_alSndpSetPan(u8 val) {
     UnkSndEvt6E evt;
-    UnkSndp6E *sndp = n_syn->sndp;
-    UnkSndState6E *sState = sndp->sndState;
+    N_ALSndPlayerView *sndp = n_syn->sndp;
+    N_ALSoundStateView *sState = sndp->sndState;
 
     evt.type = 2;
     evt.val = val;

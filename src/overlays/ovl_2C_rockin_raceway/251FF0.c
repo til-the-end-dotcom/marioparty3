@@ -135,7 +135,7 @@ extern s32 rockinRaceway_Flag10Set;
 extern u8 Hu3DBufNum;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
-s32 rockinRaceway_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32 scale, u16 x, u16 y);
+s32 rockinRaceway_SprModelGfxBuild(HuSprRes *spr, HmfData *hmf, f32 scale, u16 x, u16 y);
 extern Gfx rockinRaceway_SprModelSetupDl[];
 extern s16 Hu3DMallocTag;
 extern HmfModel *HmfModelData;
@@ -234,12 +234,12 @@ extern s16 rockinRaceway_CamEaseType;
 
 void rockinRaceway_BoostFxUpdate(omObjData *obj);
 
-void rockinRaceway_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u16 frame, RGBA *color);
+void rockinRaceway_SprModelFrameSet(u16 modelId, HuSprRes *spr, u16 frame, RGBA *color);
 extern RGBA rockinRaceway_SparkColor;
 
 s32 rockinRaceway_SpriteLoad(s32 fileNo);
-s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color);
-s32 rockinRaceway_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *color);
+s32 rockinRaceway_SprModelCreate(HuSprRes *spr, RGBA *color);
+s32 rockinRaceway_SprModelCopy(HuSprRes *spr, u16 modelId, RGBA *color);
 void rockinRaceway_SparksUpdate(omObjData *obj);
 extern omObjData *rockinRaceway_SparkObj;
 
@@ -327,7 +327,7 @@ extern RacewayVtxQuad rockinRaceway_OrderBoardQuad;
 extern RacewayVtxQuad rockinRaceway_TimeBoardQuad;
 extern s32 rockinRaceway_BoardNumbers[];
 extern RGBA rockinRaceway_BoardColor;
-s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad *quad);
+s32 rockinRaceway_SprQuadModelCreate(HuSprRes *spr, RacewayVtxQuad *quad);
 void rockinRaceway_CourseUpdate(void);
 
 void rockinRaceway_CameraFocusCalc(void);
@@ -1720,7 +1720,7 @@ void rockinRaceway_BoostFxResume(void) {
 
 // Load the sparks thrown off by a spinning racer.
 void rockinRaceway_SparksCreate(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     HmfModel *hmf;
     RacewaySpark *spark;
     s16 sprite;
@@ -1753,7 +1753,7 @@ void rockinRaceway_SparksCreate(void) {
 
 // Move and animate the sparks.
 void rockinRaceway_SparksUpdate(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     RacewaySpark *spark;
     HmfModel *hmf;
     s32 i;
@@ -1792,7 +1792,7 @@ void rockinRaceway_SparksUpdate(omObjData *obj) {
 
 // Start a free spark.
 s32 rockinRaceway_SparkStart(Vec *pos, Vec *vel, Vec *scale, f32 speed) {
-    HuSprite_Unk84_Struct *spr = HuSprResGet(rockinRaceway_SprFiles->spark);
+    HuSprRes *spr = HuSprResGet(rockinRaceway_SprFiles->spark);
     RacewaySpark *spark;
     HmfModel *model;
     s32 i;
@@ -3478,7 +3478,7 @@ u32 rockinRaceway_ObjGetData(omObjData *obj) {
 }
 
 // Make a model that shows a sprite picture.
-s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
+s32 rockinRaceway_SprModelCreate(HuSprRes *spr, RGBA *color) {
     HmfData *hmf;
     Gfx *buf;
     Gfx *gfx;
@@ -3585,7 +3585,7 @@ s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
 }
 
 // Make another sprite model that shares the first one's images.
-s32 rockinRaceway_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *color) {
+s32 rockinRaceway_SprModelCopy(HuSprRes *spr, u16 modelId, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *src = model->hmf;
     HmfData *dst;
@@ -3616,10 +3616,10 @@ s32 rockinRaceway_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *co
 }
 
 // Show one frame of a sprite model.
-void rockinRaceway_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u16 frame, RGBA *color) {
+void rockinRaceway_SprModelFrameSet(u16 modelId, HuSprRes *spr, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
+    HmfSprDispList *buf = hmf->unk3C;
     Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
@@ -3634,7 +3634,7 @@ void rockinRaceway_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u16
 }
 
 // Build the vertices for one sprite model frame.
-s32 rockinRaceway_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32 scale, u16 x, u16 y) {
+s32 rockinRaceway_SprModelGfxBuild(HuSprRes *spr, HmfData *hmf, f32 scale, u16 x, u16 y) {
     Vtx *vtxStart;
     Vtx *vtx;
     Vtx_t *dst;
@@ -3717,7 +3717,7 @@ s32 rockinRaceway_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32
 }
 
 // Make a sprite model on four given corners.
-s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad *quad) {
+s32 rockinRaceway_SprQuadModelCreate(HuSprRes *spr, RacewayVtxQuad *quad) {
     HmfData *hmf;
     Gfx *buf;
     Gfx *gfx;
@@ -3731,7 +3731,7 @@ s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad 
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01000000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = (HmfModelData_Unk64_Unk3C_Struct *)HuMemAllocTag(0x18, Hu3DMallocTag);
+    hmf->unk3C = (HmfSprDispList *)HuMemAllocTag(0x18, Hu3DMallocTag);
     for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = (Vtx *)HuMemAllocTag(0x40, hmf->unk0E);
         *(RacewayVtxQuad *)hmf->unk44[i] = *quad;

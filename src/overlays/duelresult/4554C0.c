@@ -54,7 +54,7 @@ void duelResult_UpdateHostBob(omObjData *obj) {
 void duelResult_PlayOpening(void) {
     s16 hostMotions[5];
     Vec dst[4];
-    UnkBoard4 *spr[2];
+    MBDSprSet *spr[2];
     DuelResultFiles4 files;
     DuelResultPos4 posA;
     DuelResultPos4 posB;
@@ -677,7 +677,7 @@ void duelResult_PlayResults(void) {
     Object *prize;
     Process *prc;
     Process *cloudProc;
-    UnkBoard4 *spr;
+    MBDSprSet *spr;
     void *data;
     s32 *p;
 

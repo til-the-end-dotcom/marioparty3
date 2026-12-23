@@ -592,7 +592,7 @@ extern s16 eatsaPizza_ToppingSpr[];
 extern s16 eatsaPizza_CellToppings[][5][7];
 u32 eatsaPizza_Rand(void);
 void *eatsaPizza_SprBmpGet(s16, s16);
-void eatsaPizza_PlayerDataGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, s32 *cursorOut);
+void eatsaPizza_PlayerDataGet(omObjData *obj, MgPlayer **workOut, s32 *cursorOut);
 f32 atan2df(f32 y, f32 x);
 int abs(int);
 
@@ -629,7 +629,7 @@ u16 eatsaPizza_CpuPlay(omObjData *obj) {
 
     found = 0;
     best = 65536.0f;
-    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    eatsaPizza_PlayerDataGet(obj, (MgPlayer **)&data, (s32 *)&cur);
     // Press A now and then; higher difficulty presses more often.
     ret = ((s32)eatsaPizza_Rand() % (9 - cur->dif * 2) == 0) << 15;
     // Turn away after being pushed for a few frames.
@@ -758,11 +758,11 @@ void eatsaPizza_PlayerPush(omObjData *obj) {
     s32 j;
 
     hits = 0;
-    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    eatsaPizza_PlayerDataGet(obj, (MgPlayer **)&data, (s32 *)&cur);
     size = cur->radius;
     for (i = 0, j = 0; i < 4; i++, j++) {
         if (data->player != j) {
-            eatsaPizza_PlayerDataGet(MgPlayerObjs[i], (func_800E1BA8_minigame_ObjData **)&otherData, (s32 *)&other);
+            eatsaPizza_PlayerDataGet(MgPlayerObjs[i], (MgPlayer **)&otherData, (s32 *)&other);
             dx = other->x - cur->x;
             dy = other->y - cur->y;
             otherSize = other->radius;
@@ -811,7 +811,7 @@ void eatsaPizza_PlayerBlock(omObjData *obj) {
 
     best = bx = by = 65535.0f;
     hits = 0;
-    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    eatsaPizza_PlayerDataGet(obj, (MgPlayer **)&data, (s32 *)&cur);
     mask = eatsaPizza_SprBmpGet(eatsaPizza_PizzaSpr[cur->side], 0);
     cx = cur->x + 160.0f;
     cy = cur->y + 120.0f;
@@ -897,7 +897,7 @@ s32 eatsaPizza_PlayerBite(omObjData *obj) {
     // always 0 (stat is not used again), but the test is needed to match
     stat = obj->stat;
     ret = (stat & 1) > 1;
-    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    eatsaPizza_PlayerDataGet(obj, (MgPlayer **)&data, (s32 *)&cur);
     img = eatsaPizza_SprBmpGet(eatsaPizza_ToppingSpr[cur->side], 0);
     mask = eatsaPizza_SprBmpGet(eatsaPizza_PizzaSpr[cur->side], 0);
     brush = eatsaPizza_SprBmpGet(eatsaPizza_BiteSpr[0], 0);
@@ -993,8 +993,8 @@ s32 eatsaPizza_PlayerBite(omObjData *obj) {
 }
 
 // Return a player object's data and its cursor.
-void eatsaPizza_PlayerDataGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, s32 *cursorOut) {
-    func_800E1BA8_minigame_ObjData *work = obj->data;
+void eatsaPizza_PlayerDataGet(omObjData *obj, MgPlayer **workOut, s32 *cursorOut) {
+    MgPlayer *work = obj->data;
 
     *workOut = work;
     *cursorOut = work->unk158;
@@ -1301,7 +1301,7 @@ s16 eatsaPizza_SprGrpMake(s16 sprite, s16 count) {
 
 // Pointer to a sprite's picture data.
 void *eatsaPizza_SprBmpGet(s16 sprite, s16 index) {
-    HuSprite_Unk84_Unk00_Struct *entry;
+    HuSprBitmap *entry;
 
     entry = &HuSprResGet(sprite)->images[index];
     return entry->pixels;

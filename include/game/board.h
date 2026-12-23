@@ -48,42 +48,42 @@ typedef struct DecisionTreeNonLeafNode {
     } node_data2;
 } DecisionTreeNonLeafNode;
 
-typedef struct UnkMBGuideData {
+typedef struct MBGuide {
     Object* obj;
     Process* process;
     s16 winId;
     s16 x;
-} UnkMBGuideData; //sizeof 0x0C
+} MBGuide; //sizeof 0x0C
 
-//very closely resembles UnkBoard5, but member at offset 0x08 must be s16 here instead of s32?
-typedef struct UnkBoard8 {
-    struct UnkBoard8* unk_00; //double check this
-    struct UnkBoard8* unk_04; //?
+//very closely resembles MBDSprSetView, but member at offset 0x08 must be s16 here instead of s32?
+typedef struct MBSprSet {
+    struct MBSprSet* unk_00; //double check this
+    struct MBSprSet* unk_04; //?
     s16 amount; //number of entries for model, rot, scale, x/y positions
     s16 spriteGroup;
     s16* model;
-    f32* unk_10; //rot?
-    f32* unk_14; //scale?
+    f32* scaleX; //rot?
+    f32* scaleY; //scale?
     s16* xPositions;
     s16* yPositions;
-} UnkBoard8; //sizeof 0x20
+} MBSprSet; //sizeof 0x20
 
-typedef struct UnkBoard {
+typedef struct MBMotionShift {
 /* 0x00 */ s16 motionNo;
 /* 0x02 */ s16 attr;
 /* 0x04 */ Object* object;
 /* 0x08 */ omObjData* obj;
-} UnkBoard; //sizeof 0x0C
+} MBMotionShift; //sizeof 0x0C
 
-typedef struct UnkBoard2 {
+typedef struct MBArrow {
 /* 0x00 */ s16 unk_00;
 /* 0x04 */ Object* obj;
-} UnkBoard2;
+} MBArrow;
 
-typedef struct UnkEA790Struct {
+typedef struct MBArrowSel {
     /* 0x00 */ s16 flags;
     /* 0x02 */ s16 num;
-    /* 0x04 */ UnkBoard2** arrows;
+    /* 0x04 */ MBArrow** arrows;
     /* 0x08 */ Process* proc;
     /* 0x0C */ s16 selected;
     /* 0x0E */ s16 pad;                            /* inferred */
@@ -91,7 +91,7 @@ typedef struct UnkEA790Struct {
     /* 0x28 */ void* mesgBuf;                         /* inferred */
     /* 0x2C */ char pad2C[0x3C];                    /* maybe part of unk28[0x10]? */
     /* 0x68 */ GW_PLAYER* player;
-} UnkEA790Struct;                                   /* size = 0x6C */
+} MBArrowSel;                                   /* size = 0x6C */
 
 enum BoardIndices {
     CHILLY_WATERS = 0,
@@ -142,18 +142,18 @@ typedef struct BoardStatus {
     /* 0x66 */ s16 counts[3]; //star count, coin count?
 } BoardStatus; //sizeof 0x6C
 
-typedef struct UnkVibrateProcess {
+typedef struct MBVibrateWork {
     s16 playerNo;
     s16 vibrateStrength;
     s16 sleepTime;
     Process* proc;
-} UnkVibrateProcess;
+} MBVibrateWork;
 
-typedef struct UnkCoinThing {
+typedef struct MBStatusDigits {
 /* 0x00 */ u8 digits[3];
 /* 0x03 */ char unk_03[5];
 /* 0x08 */ s16 counts[2];
-} UnkCoinThing;
+} MBStatusDigits;
 
 typedef struct HvqHeader {
     u32 magic;
@@ -175,7 +175,7 @@ typedef struct OverlayBgEntry {
     /* 0x10 */ u32 romAddr;
 } OverlayBgEntry; // sizeof 0x14
 
-typedef struct UnkBoard7 {
+typedef struct MBBoardSpr {
     /* 0x00 */ s8  flags;
     /* 0x01 */ s8  parallax;
     /* 0x02 */ s16 sprGrp;
@@ -183,7 +183,7 @@ typedef struct UnkBoard7 {
     /* 0x06 */ s16 tpLvl;
     /* 0x08 */ Vec pos;
     /* 0x14 */ Vec vel;
-} UnkBoard7; /* size 0x20 */
+} MBBoardSpr; /* size 0x20 */
 
 extern Unk800CD2A0 D_800CD2A0_main;
 extern omOvlHisData D_800D4190_main;

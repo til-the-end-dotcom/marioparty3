@@ -87,7 +87,7 @@ typedef struct {
 } MusWork;
 
 extern MusWork *SndMusWork;
-extern str800D5298 SndConfig;
+extern HuAudSettings SndConfig;
 extern s32 SndHeap;
 extern OSMesgQueue SndDmaQueue;
 extern OSPiHandle *SndPiHandle;
@@ -142,14 +142,14 @@ typedef struct {
 } SfxTblHeader;
 void HuSndSeVoicesStop(void);
 void HuSndMusPlayersKill(void);
-void HuAudMgrStop(str800D5298 *);
-str800D5298 *HuSndConfigGet(void);
+void HuAudMgrStop(HuAudSettings *);
+HuAudSettings *HuSndConfigGet(void);
 void HuSndMusWorkClear(void);
 void HuSndSeWorkClear(void);
 void n_alSeqpDelete(ALSeqPlayer *);
 void n_alSndpDelete(void);
 s32 n_alSndpGetState(void);
-s32 HuSndConfigSet(str800D5298 *);
+s32 HuSndConfigSet(HuAudSettings *);
 s32 HuSndError(s32, s32);
 void HuSndMusCmdPush(s32, s32, s32);
 
@@ -173,7 +173,7 @@ void HuSndSeChanSetup(s32 soundNo, s32 channel, u8 priority, SfxPlayArgs *params
 // Takes settings from a sound bank header, except those the game has already set itself (flag
 // bits).
 void HuSndHeaderConfigApply(AudioConfigView *cfg, s32 base) {
-    str800D5298 *p = &SndConfig;
+    HuAudSettings *p = &SndConfig;
 
     if (!(p->unk0 & 0x10)) {
         D_800A975C_main = cfg->unk14;
@@ -217,7 +217,7 @@ void HuSndRomRead(s32 dstAddr, s32 srcAddr, s32 len, s32 chunk);
 
 // Sets up the reverb settings, from a custom block or a numbered preset in the FXD0 data.
 s32 HuSndFxParamLoad(void) {
-    str800D5298 *p = &SndConfig;
+    HuAudSettings *p = &SndConfig;
     s32 *buf = (s32 *)SndConfig.unk6C;
     s32 src;
     s32 tmp;
@@ -267,7 +267,7 @@ load:
 
 
 // Creates the DMA queue, clears the configuration and initializes the sound system.
-void HuSndSysInit(str800D5298 *config) {
+void HuSndSysInit(HuAudSettings *config) {
     osCreateMesgQueue(&SndDmaQueue, SndDmaMsgs, 0x32);
     bzero(&SndConfig, 0x6C);
     SndConfig.unk40 = 1;
@@ -321,11 +321,11 @@ s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol);
 s32 HuSndSeInit(void *config, void *heap, s32 soundNum, s8 fileVol);
 s32 HuSndFxParamLoad(void);
 s32 HuAudMgrInit(void *config, ALHeap *heap);
-void HuAudMgrStart(str800D5298 *config);
+void HuAudMgrStart(HuAudSettings *config);
 
 // Merges the caller's configuration (only the fields its flags name), reads the MBF0 (music) and
 // SBF0 (sound effect) headers and initializes the drivers. Returns 0 or an error code.
-s32 HuSndConfigSet(str800D5298 *config) {
+s32 HuSndConfigSet(HuAudSettings *config) {
     SoundSetup *in = (SoundSetup *)config;
     s32 mbfCount = 0;
     s32 sbfCount = 0;
@@ -485,7 +485,7 @@ s32 HuSndConfigSet(str800D5298 *config) {
         return ret + 400;
     }
     HuSndError(100, 0);
-    HuAudMgrStart((str800D5298 *)work);
+    HuAudMgrStart((HuAudSettings *)work);
     return 0;
 }
 
@@ -594,12 +594,12 @@ s32 HuSndClose(void) {
 }
 
 // Returns the sound configuration.
-str800D5298 *HuSndConfigGet(void) {
+HuAudSettings *HuSndConfigGet(void) {
     return &SndConfig;
 }
 
 // Copies the sound configuration out.
-void HuSndConfigCopy(str800D5298 *dst) {
+void HuSndConfigCopy(HuAudSettings *dst) {
     bcopy(HuSndConfigGet(), dst, 0x6C);
 }
 

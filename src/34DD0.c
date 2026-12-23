@@ -161,10 +161,10 @@ void HuMtx2DSet(f32 (*m)[4], f64 x, f64 y, f64 angle) {
 typedef struct {
     f32 x;
     f32 y;
-} UnkVec2_34DD0;
+} HuVec2f;
 
 // Offsets the matrix by a point and writes the result as a fixed-point matrix.
-void HuMtx2DApply(UnkVec2_34DD0 *v, f32 (*m)[4], s16 *out) {
+void HuMtx2DApply(HuVec2f *v, f32 (*m)[4], s16 *out) {
     m[3][0] = v->x * m[0][0] + m[3][0] + v->y * m[1][0];
     m[3][1] = v->x * m[0][1] + m[3][1] + v->y * m[1][1];
     out[0] = (s32)(m[0][0] * 65536.0f) >> 16;

@@ -2,12 +2,12 @@
 
 #include "common.h"
 
-typedef struct UnkEnvGroup {
+typedef struct HmfParticleQuad {
     /* 0x00 */ u8 count;
     /* 0x01 */ char unk01[3];
     /* 0x04 */ s16 idx[4];
     /* 0x0C */ Vec center;
-} UnkEnvGroup; // size: 0x18
+} HmfParticleQuad; // size: 0x18
 
 s16 Hu3DObjIndexGet(HmfData *, const char *);
 void HuParticleUpdateNone(s16 model);
@@ -19,9 +19,9 @@ void HuParticleUpdateFountain(s16 model);
 void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
     HmfData *hmf;
     HmfModel *m;
-    HmfModelData_UnkBC_Struct *fx;
-    HmfModelData_UnkBC_Unk58_Struct *e;
-    UnkEnvGroup *grp;
+    HmfParticle *fx;
+    HmfParticleData *e;
+    HmfParticleQuad *grp;
     Vtx *vtx;
     s16 *order;
     s32 start;
@@ -39,9 +39,9 @@ void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
     m = &HmfModelData[model];
     hmf = m->hmf;
     Hu3DModelAttrChange(model, 0x1000000, 0x1000000);
-    fx = HuMemAllocTag(sizeof(HmfModelData_UnkBC_Struct), (s16)(hmf->unk0E + 1));
+    fx = HuMemAllocTag(sizeof(HmfParticle), (s16)(hmf->unk0E + 1));
     m->unkBC = fx;
-    e = HuMemAllocTag(hmf->unk1A * sizeof(HmfModelData_UnkBC_Unk58_Struct), (s16)(hmf->unk0E + 1));
+    e = HuMemAllocTag(hmf->unk1A * sizeof(HmfParticleData), (s16)(hmf->unk0E + 1));
     fx->unk58 = e;
     if (mode == -1) {
         fx->unk18 = func;
@@ -72,7 +72,7 @@ void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
         order[b] = temp;
     }
 
-    grp = &((UnkEnvGroup *)hmf->unkB0)[start];
+    grp = &((HmfParticleQuad *)hmf->unkB0)[start];
     for (temp = 0; temp < grp->count; temp++) {
         vtx = &((Vtx *)hmf->unk40)[grp->idx[temp]];
         fx->unk28[temp].x = vtx->v.ob[0] - grp->center.x;
@@ -137,13 +137,13 @@ s16 HuParticleCountGet(s16 model) {
     return HmfModelData[model].unkBC->unk02;
 }
 
-typedef struct UnkEnvBC {
+typedef struct HmfParticleView {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ u16 flags;
     /* 0x06 */ char unk06[0x22];
     /* 0x28 */ Vec dirs[4];
-    /* 0x58 */ HmfModelData_UnkBC_Unk58_Struct *lights;
-} UnkEnvBC;
+    /* 0x58 */ HmfParticleData *lights;
+} HmfParticleView;
 
 extern u8 Hu3DCameraNo;
 extern u8 Hu3DBufNo;
@@ -158,10 +158,10 @@ void HuParticleDraw(s16 model, s16 obj) {
     Vec out[4];
     HmfData *hmf;
     HmfModel *m;
-    UnkEnvBC *fx;
+    HmfParticleView *fx;
     HuCamera *cam;
-    UnkEnvGroup *grp;
-    HmfModelData_UnkBC_Unk58_Struct *light;
+    HmfParticleQuad *grp;
+    HmfParticleData *light;
     Vtx *vtx;
     Vtx *v;
     Vtx *w;
@@ -179,7 +179,7 @@ void HuParticleDraw(s16 model, s16 obj) {
 
     m = &HmfModelData[model];
     hmf = m->hmf;
-    fx = (UnkEnvBC *)m->unkBC;
+    fx = (HmfParticleView *)m->unkBC;
     cam = &gCameraList[Hu3DCameraNo];
     HuMtxLookAtF(look, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
     Hu3DMtxInverse(look, rot);
@@ -190,7 +190,7 @@ void HuParticleDraw(s16 model, s16 obj) {
         start = 0;
         count = (s16)hmf->unk1A;
     }
-    grp = &((UnkEnvGroup *)hmf->unkB0)[start];
+    grp = &((HmfParticleQuad *)hmf->unkB0)[start];
     o = out;
     for (i = 0; i < grp->count; i++) {
         x = fx->dirs[i].x;
@@ -250,8 +250,8 @@ void HuParticleUpdateNone(s16 model) {
 // shrinking over 50 frames. Repeats while effect flag 1 is set.
 void HuParticleUpdateBurst(s16 model) {
     HmfData *hmf;
-    HmfModelData_UnkBC_Struct *fx;
-    HmfModelData_UnkBC_Unk58_Struct *e;
+    HmfParticle *fx;
+    HmfParticleData *e;
     u16 count;
     s16 i;
     f32 scale;
@@ -301,8 +301,8 @@ void HuParticleUpdateBurst(s16 model) {
 // (y = 0), shrinking over 100 frames. Repeats while effect flag 1 is set.
 void HuParticleUpdateFountain(s16 model) {
     HmfData *hmf;
-    HmfModelData_UnkBC_Struct *fx;
-    HmfModelData_UnkBC_Unk58_Struct *e;
+    HmfParticle *fx;
+    HmfParticleData *e;
     u16 count;
     s16 i;
     f32 scale;

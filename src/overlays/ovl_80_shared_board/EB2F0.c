@@ -11,14 +11,14 @@
 #include "EE660.h"
 #include "F5B90.h"
 
-typedef struct UnkBoard6 {
+typedef struct MBMapIcon {
     /* 0x00 */ s8 type;
     /* 0x04 */ Object* obj;
     /* 0x08 */ Process *process;
     /* 0x0C */ s16 ofsX;
     /* 0x0E */ s16 ofsY;
     /* 0x10 */ Vec pos;
-} UnkBoard6;
+} MBMapIcon;
 
 typedef struct StarGlowData {
     s16 sprGrp;
@@ -30,10 +30,10 @@ extern s16 mbMapFullLineXTbl[];
 extern s16 mbMapFullLineYTbl[];
 extern s32 mbMapFullBackNo;
 extern s16 mbMapFullIconNum;
-extern UnkBoard6 mbMapFullIconTbl[32];
+extern MBMapIcon mbMapFullIconTbl[32];
 extern s16 mbMapFullPlayerX[];
 extern s16 mbMapFullPlayerY[];
-extern UnkBoard8* mbMapFullLineTbl[];
+extern MBSprSet* mbMapFullLineTbl[];
 extern s16 mbMapFullSelPlayer;
 extern s32 D_801007A0_shared_board[];
 extern s16 D_801007D4_shared_board[][4];
@@ -59,7 +59,7 @@ void MBMapFullClose(void) {
 
 // Register a map icon that follows an object, with a screen offset. Returns its index.
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY) {
-    UnkBoard6* entry;
+    MBMapIcon* entry;
 
     entry = &mbMapFullIconTbl[mbMapFullIconNum++];
     entry->type = type;
@@ -76,7 +76,7 @@ void MBMapFullIconKill(s32 iconNo) {
 
 // Register a map icon at a fixed board position.
 void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
-    UnkBoard6* entry;
+    MBMapIcon* entry;
 
     entry = &mbMapFullIconTbl[mbMapFullIconNum++];
     entry->type = type;
@@ -87,7 +87,7 @@ void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
 }
 
 static void MBMapFullStarGlowKill(void) {
-    UnkBoard6 *entry;
+    MBMapIcon *entry;
     s32 i;
     
     for (i = 0; i < ARRAY_COUNT(mbMapFullIconTbl); i++) {
@@ -151,7 +151,7 @@ static Process* MBMapFullStarGlowCreate(s16 sprGrp, s16 memberNo) {
 }
 
 // Stretch and turn a line so it runs from the player's box to their position.
-static void MBMapFullLinePosFix(UnkBoard8* line, s16 playerNo) {
+static void MBMapFullLinePosFix(MBSprSet* line, s16 playerNo) {
     Vec diff;
     f32 vecAngle;
 
@@ -166,7 +166,7 @@ static void MBMapFullLinePosFix(UnkBoard8* line, s16 playerNo) {
 }
 
 void MBMapFullLineCreate(void) {
-    UnkBoard8* line;
+    MBSprSet* line;
     s32 i;
     void* data;
     void* data2;
@@ -202,7 +202,7 @@ void MBMapFullLineKill(void) {
 
 // Flash the selected player's line and draw the others behind it.
 static void MBMapFullLineFlash(void) {
-    UnkBoard8 *line;
+    MBSprSet *line;
     s16 sel;
     s32 i;
     s16 alpha;
@@ -262,10 +262,10 @@ static void MBMapFullMain(void) {
     s16 sel;
     Process *lineFlash;
     GW_PLAYER *player;
-    UnkBoard6 *entry;
-    UnkBoard8 *iconGrp;
-    UnkBoard8 *charGrp;
-    Unk3 *help0, *help1;
+    MBMapIcon *entry;
+    MBSprSet *iconGrp;
+    MBSprSet *charGrp;
+    MBHelpWin *help0, *help1;
     f32 savedZoom;
     s16 x, y;
     s16 dir;

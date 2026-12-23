@@ -10,21 +10,21 @@
 #include "EC3B0.h"
 #include "1006F0.h"
 
-typedef struct UnkObj {
+typedef struct MBModelShadowWork {
     Object *object;
     f32 scale;
-} UnkObj;
+} MBModelShadowWork;
 
-typedef struct UnkTemp {
+typedef struct MBModelTblEntry {
     s32 dataNum;
     s32 shadowDataNum;
     f32 scale;
     f32 shadowScale;
-} UnkTemp; //sizeof 0x10
+} MBModelTblEntry; //sizeof 0x10
 
 // Among the entries: 0x3A Millennium Star, 0x3B Tumble (the guide), 0x3E Game Guy, 0x43 Lucky
 // Charm. The duel boards use another table (mbdModelFileTbl) with different numbers.
-extern UnkTemp mbModelFileTbl[];
+extern MBModelTblEntry mbModelFileTbl[];
 extern Object* mbModelHead;
 extern u16 mbModelNum;
 extern u8 omAllPauseF;
@@ -133,7 +133,7 @@ Object* MBModelCreate(u8 modelNo, u32* motionList) {
 Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList) {
     Object *object;
     omObjData *objData;
-    UnkObj *work;
+    MBModelShadowWork *work;
     HmfModel *model;
     u32 *dataPtr;
     s16 mdlIdx;
@@ -165,7 +165,7 @@ Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowS
             object->unk44 = MBMotionLock(HmfModelData[mdlIdx].motionNo);
         }
 
-        work = HuMemMemoryAllocTemp(sizeof(UnkObj));
+        work = HuMemMemoryAllocTemp(sizeof(MBModelShadowWork));
         objData->data = work;
         work->object = object;
         work->scale = scale;
@@ -183,7 +183,7 @@ Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowS
             Hu3DModelCameraSet(mdlIdx, 1);
             Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
-            work = HuMemMemoryAllocTemp(sizeof(UnkObj));
+            work = HuMemMemoryAllocTemp(sizeof(MBModelShadowWork));
             objData->data = work;
             work->object = object;
             work->scale = shadowScale;
@@ -199,7 +199,7 @@ Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowS
 static void sMBModelMain(omObjData *playerObj) {
     f32 screenPos[2];
     Object *object;
-    UnkObj *work;
+    MBModelShadowWork *work;
 
     work = playerObj->data;
     object = work->object;
@@ -261,9 +261,9 @@ void MBModelShadowHeightSet(f32 height) {
 static void sMBModelShadowMain(omObjData* obj) {
     f32 shrink;
     Object* object;
-    UnkObj* work;
+    MBModelShadowWork* work;
 
-    work = (UnkObj*)obj->data;
+    work = (MBModelShadowWork*)obj->data;
     object = work->object;
     shrink = 1.0f;
     obj->rot.y = MBVecAngleGet(&object->rot);
@@ -301,7 +301,7 @@ void MBModelTempAllocFree(Object* object) {
 Object *MBModelLinkCreate(Object *src) {
     Object *object;
     omObjData *objData;
-    UnkObj *work;
+    MBModelShadowWork *work;
     HmfModel *model;
     s16 mdlIdx;
     s16 i;
@@ -324,7 +324,7 @@ Object *MBModelLinkCreate(Object *src) {
             object->unk44 = sMBMotionLink(HmfModelData[mdlIdx].motionNo);
         }
 
-        work = HuMemMemoryAllocTemp(sizeof(UnkObj));
+        work = HuMemMemoryAllocTemp(sizeof(MBModelShadowWork));
         objData->data = work;
         work->object = object;
         if (object->unk8 != 0xFF) {
@@ -348,7 +348,7 @@ Object *MBModelLinkCreate(Object *src) {
             Hu3DModelCameraSet(mdlIdx, 1);
             Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
-            work = HuMemMemoryAllocTemp(sizeof(UnkObj));
+            work = HuMemMemoryAllocTemp(sizeof(MBModelShadowWork));
             objData->data = work;
             work->object = object;
             work->scale = mbModelFileTbl[object->unk8].shadowScale;

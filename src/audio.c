@@ -13,7 +13,7 @@ typedef struct {
     /* 0x0C */ char unk0C[0x1D];
 } SfxPlayParams; // Size unknown (min: 0x29, max: 0x30)
 
-void HuSndConfigSet(str800D5298 *);
+void HuSndConfigSet(HuAudSettings *);
 s32 HuSndMusStart(s32);
 s32 HuSndSePlay(s32);
 s32 HuSndSePlayEx(s16, SfxPlayParams *);
@@ -22,7 +22,7 @@ void HuSndSePanSet(s16, s16);
 void HuSndSeStop(s16);
 
 extern u8 SLCommonBuf;
-extern str800D5298 HuAudConfig;
+extern HuAudSettings HuAudConfig;
 extern s32 D_800D52C0_main;
 extern s16 HuAudSubSeqId;
 void HuSndMusMasterVolSet(s8);
@@ -475,7 +475,7 @@ s32 func_8004B2C0_main() {
 
 // Sets up the sound system with the music and sound banks, in stereo or mono.
 void HuAudInit(void) {
-    str800D5298 *config;
+    HuAudSettings *config;
 
     HuSndConfigCopy(&HuAudConfig);
     config = &HuAudConfig;

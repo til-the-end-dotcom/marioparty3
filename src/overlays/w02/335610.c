@@ -21,15 +21,15 @@ typedef struct {
     u8 unk[4];
 } Unk4Bytes;
 
-typedef struct UnkStar {
+typedef struct MBStarPosView {
     /* 0x00 */ char unk_00[8];
     /* 0x08 */ Vec pos;
-} UnkStar; // sizeof?
+} MBStarPosView; // sizeof?
 
-typedef struct UnkStarWork {
+typedef struct MBStarWorkView {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ Vec unk_0C;
-} UnkStarWork; /* size >= 0x18 */
+} MBStarWorkView; /* size >= 0x18 */
 
 typedef struct SparkleWork {
     Vec vel;
@@ -73,9 +73,9 @@ s32 MBPlayerRandGet(s32 notCurrentF);
 void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType);
 
 s32 MBCameraStopCheck(void);
-Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
+MBHelpWin *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
 
-void MBHelpWinKill(Unk3 *work);
+void MBHelpWinKill(MBHelpWin *work);
 
 SpaceData *MBMasuGet(s16 spaceIdx);
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
@@ -145,7 +145,7 @@ typedef struct W02ModelWork {
     /* 0x20 */ f32 y;
     /* 0x24 */ f32 z;
     /* 0x28 */ char unk28[0x30];
-    /* 0x58 */ HmfModelData_UnkBC_Unk58_Struct *unk58;
+    /* 0x58 */ HmfParticleData *unk58;
 } W02ModelWork; // sizeof 0x5C
 
 extern u8 HuWinPauseF;
@@ -197,8 +197,8 @@ void MBCameraPosWarp(Vec* pos, s32 priF);
 void HuSndSeFadeOutAll(s32);
 s32 MBPlayerComCheck(s16 playerNo);
 
-UnkBoard8 *MBSprSetCreate(s16, s16);
-void MBSprSetKill(UnkBoard8 *);
+MBSprSet *MBSprSetCreate(s16, s16);
+void MBSprSetKill(MBSprSet *);
 s16 MBPlayerTurnGet(void);
 
 // Sets a model's rotation matrix to a turn of "angle" degrees around the Z axis.
@@ -390,7 +390,7 @@ void MB2Ev_StarGuideJumpWait(omObjData **guide) {
 
 // Process: the guide shows everyone where the next star is, then leaves this overlay.
 void MB2Ev_StarMapView(void) {
-    UnkMBGuideData *guide;
+    MBGuide *guide;
     Process *proc;
     SpaceData *space;
     s32 face;
@@ -2275,7 +2275,7 @@ void MB2Ev_ShopMasu(void) {
     SpaceData *spaceB;
     Object *model;
     Object *playerObj;
-    Unk3 *helpWin;
+    MBHelpWin *helpWin;
     void *data;
     Process *prc;
     u8 enabled[9];
@@ -3635,7 +3635,7 @@ void MB2Ev_ItemMajinLamp(void) {
     s8 index;
     GW_PLAYER *player;
     Object *lamp;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 angle;
     s32 i;
     GW_SYSTEM *system = &GwSystem;
@@ -4905,7 +4905,7 @@ void MB2Ev_KoopaKard(void) {
     s32 flag = 0;
     GW_SYSTEM *system = &GwSystem;
     void *data;
-    UnkVibrateProcess *process;
+    MBVibrateWork *process;
     s32 positionX;
     s32 positionY;
     s32 bankCoins;
@@ -6041,7 +6041,7 @@ void MB2Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **treeTbl) {
     BranchPair *links = (BranchPair *)linkTbl;
     DecisionTreeNonLeafNode **trees = (DecisionTreeNonLeafNode **)treeTbl;
     GW_PLAYER *player;
-    UnkEA790Struct *win;
+    MBArrowSel *win;
     BranchLink *link;
     s32 back;
     s32 sel;
@@ -6340,7 +6340,7 @@ void MB2Ev_ItemNKinoko(void) {
     GW_PLAYER *player;
     s32 choice;
     s16 targetPlayer;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
@@ -6514,7 +6514,7 @@ void MB2Ev_ItemRKinoko(void) {
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
@@ -6736,10 +6736,10 @@ s32 MB2Ev_CrossGuess(void) {
         { 23.0f, -8.0f },
         { 68.0f, -8.0f },
     };
-    UnkBoard8 *window;
-    UnkBoard8 *cursor;
-    Unk3 *helpA;
-    Unk3 *helpB;
+    MBSprSet *window;
+    MBSprSet *cursor;
+    MBHelpWin *helpA;
+    MBHelpWin *helpB;
     void *data;
     s32 timer;
     s32 sel;
@@ -6851,7 +6851,7 @@ void MB2Ev_CrossEvent(void) {
     SpaceData *destSpace;
     Object *model;
     Object *effect;
-    UnkEA790Struct *choice;
+    MBArrowSel *choice;
     u32 *motion;
     f32 scale;
     s32 result;
@@ -7177,7 +7177,7 @@ void MB2Ev_WhirlFxPosSet(s16 model, f32 x, f32 y, f32 z) {
 void MB2Ev_WhirlFxSpawn(s16 model) {
     HmfData *data = HmfModelData[model].hmf;
     W02ModelWork *work = (W02ModelWork *)HmfModelData[model].unkBC;
-    HmfModelData_UnkBC_Unk58_Struct *p = work->unk58;
+    HmfParticleData *p = work->unk58;
     s16 i;
     s16 count;
 
@@ -7216,9 +7216,9 @@ void MB2Ev_WhirlFxSpawn(s16 model) {
 // Model hook: moves the particles, toward the center if the speed is positive.
 void MB2Ev_WhirlFxUpdate(s16 modelId) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    HmfModelData_UnkBC_Struct *effect = HmfModelData[modelId].unkBC;
+    HmfParticle *effect = HmfModelData[modelId].unkBC;
     s16 count = hmf->unk1A;
-    HmfModelData_UnkBC_Unk58_Struct *particle;
+    HmfParticleData *particle;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -7397,7 +7397,7 @@ void MB2Ev_Whirlpool(void) {
     GW_PLAYER *current;
     GW_PLAYER *player;
     Object *model;
-    Unk3 *help;
+    MBHelpWin *help;
     u32 *motion;
     f32 stretch;
     W02MasuEntry *entry;

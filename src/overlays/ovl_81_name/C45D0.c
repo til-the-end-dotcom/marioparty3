@@ -185,9 +185,9 @@ void MBDModelAnimCreate(s32 type, Vec *start, Vec *vel, f32 scale) {
 
 // Particle hook: pieces fly out from a ball shape and slow down.
 void sMBDPtclBurstHook(s16 modelId) {
-    HmfModelData_UnkBC_Struct *st;
+    HmfParticle *st;
     HmfData *hmf;
-    HmfModelData_UnkBC_Unk58_Struct *p;
+    HmfParticleData *p;
     u16 n;
     s16 i;
     s16 side;
@@ -329,10 +329,10 @@ void MBDPtclRiseParamSet(s16 model, f32 riseSpeed, f32 turnSpeed) {
 
 // Start one unused particle at a random place on the ring.
 void sMBDPtclRiseAdd(s16 modelId) {
-    HmfModelData_UnkBC_Struct *st;
+    HmfParticle *st;
     u16 n;
     HmfData *hmf;
-    HmfModelData_UnkBC_Unk58_Struct *p;
+    HmfParticleData *p;
     s16 i;
 
     hmf = HmfModelData[modelId].hmf;
@@ -355,10 +355,10 @@ void sMBDPtclRiseAdd(s16 modelId) {
 
 // Particle hook: particles circle upward and fade.
 void sMBDPtclRiseHook(s16 modelId) {
-    HmfModelData_UnkBC_Struct *st;
+    HmfParticle *st;
     u16 n;
     HmfData *hmf;
-    HmfModelData_UnkBC_Unk58_Struct *p;
+    HmfParticleData *p;
     s16 i;
 
     hmf = HmfModelData[modelId].hmf;

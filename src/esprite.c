@@ -69,17 +69,17 @@ s16 espFileLoad(s32 dataId) {
     return fileId;
 }
 
-typedef struct UnkSprPal {
+typedef struct HuSprResPalView {
     /* 0x00 */ char unk00[0xC];
     /* 0x0C */ u16 *pal;
     /* 0x10 */ char unk10[0xA];
     /* 0x1A */ u16 count;
-} UnkSprPal;
-extern UnkSprPal *HuSprResTbl[];
+} HuSprResPalView;
+extern HuSprResPalView *HuSprResTbl[];
 
 // Multiply every color in a sprite file's palette by r, g, b.
 void espFilePaletteScale(s16 id, f32 r, f32 g, f32 b) {
-    UnkSprPal *spr = HuSprResTbl[id];
+    HuSprResPalView *spr = HuSprResTbl[id];
     u16 *pal = spr->pal;
     s32 i;
     u16 cr;

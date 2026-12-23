@@ -15,7 +15,7 @@
 static void sMBArrowSelProc(void) {
     s32 mesg;
     s32 ret;
-    UnkEA790Struct *work;
+    MBArrowSel *work;
     Vec *scale;
     f32 scaleX;
     f32 scaleZ;
@@ -129,7 +129,7 @@ static void sMBArrowSelProc(void) {
 }
 
 // Send a message to the selector. Returns -1 if it is not running.
-s32 MBArrowSelMesgSend(UnkEA790Struct* sel, s32 mesg) {
+s32 MBArrowSelMesgSend(MBArrowSel* sel, s32 mesg) {
     if (sel->proc != NULL) {
         return osSendMesg(&sel->mesgQueue, (void* ) mesg, 0);
     }
@@ -140,7 +140,7 @@ s32 MBArrowSelMesgSend(UnkEA790Struct* sel, s32 mesg) {
 static void sMBArrowSelPadProc(void) {
     Vec stick;
     Vec diff;
-    UnkEA790Struct *work;
+    MBArrowSel *work;
     GW_PLAYER *player;
     s32 sel;
     s32 i;
@@ -187,7 +187,7 @@ static void sMBArrowSelPadProc(void) {
 
 // Start the selector for a player. Returns 1 if that player is computer controlled,
 // in which case the caller has to send the choice itself.
-s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 flags) {
+s32 MBArrowSelStart(MBArrowSel* sel, s16 playerNo, s32 flags) {
     GW_PLAYER* player;
     Process* proc;
 
@@ -211,7 +211,7 @@ s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 flags) {
 }
 
 // Wait until the choice is made and return the arrow's index (-1 if canceled).
-s32 MBArrowSelWait(UnkEA790Struct* sel) {
+s32 MBArrowSelWait(MBArrowSel* sel) {
     if (sel->proc != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), sel->proc);
         HuPrcChildWait();
@@ -221,7 +221,7 @@ s32 MBArrowSelWait(UnkEA790Struct* sel) {
 }
 
 // Put the arrow a set distance from one point toward another, facing that way.
-void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist) {
+void MBArrowPlace(MBArrow* arrow, Vec* from, Vec* to, f32 dist) {
     Vec dir;
 
     MBVecDirGet(from, to, &dir);
@@ -232,10 +232,10 @@ void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist) {
 
 // Make a selector with one arrow around the player for each space in the list
 // (a negative entry ends the list).
-static UnkEA790Struct* sMBArrowSelSpacesCreate(s16 playerNo, s16* spaces, s32 modelNo) {
+static MBArrowSel* sMBArrowSelSpacesCreate(s16 playerNo, s16* spaces, s32 modelNo) {
     GW_PLAYER* player;
-    UnkBoard2* arrow;
-    UnkEA790Struct* sel;
+    MBArrow* arrow;
+    MBArrowSel* sel;
 
     player = MBPlayerGet(playerNo);
     sel = MBArrowSelCreate();
@@ -250,6 +250,6 @@ static UnkEA790Struct* sMBArrowSelSpacesCreate(s16 playerNo, s16* spaces, s32 mo
 }
 
 // A selector over the listed spaces, with the default arrow model.
-UnkEA790Struct* MBArrowSelSpacesCreate(s16 playerNo, s16* spaces) {
+MBArrowSel* MBArrowSelSpacesCreate(s16 playerNo, s16* spaces) {
     return sMBArrowSelSpacesCreate(playerNo, spaces, 0);
 }

@@ -19,38 +19,38 @@ typedef struct strline_data {
 } strline_data;
 
 // filled rect behind debug text
-typedef struct Unk_D_800CC440 {
-    u16 unk_00; // active
-    s32 unk_04; // left
-    s32 unk_08; // top
-    s32 unk_0C; // right
-    s32 unk_10; // bottom
-    u32 unk_14; // color
-} Unk_D_800CC440;
+typedef struct HuDebugBox {
+    u16 active; // active
+    s32 left; // left
+    s32 top; // top
+    s32 right; // right
+    s32 bottom; // bottom
+    u32 color; // color
+} HuDebugBox;
 
-typedef struct Unk_D_800CE1DC {
-    u8 unk_00; // red
-    u8 unk_01; // green
-    u8 unk_02; // blue
-    s8 unk_03; // red speed
-    s8 unk_04; // green speed
-    s8 unk_05; // blue speed
-    u8 unk_06; // red max
-    u8 unk_07; // green max
-    u8 unk_08; // blue max
-    u8 unk_09; // red min
-    u8 unk_0A; // green min
-    u8 unk_0B; // blue min
-} Unk_D_800CE1DC;
+typedef struct HuDebugBorder {
+    u8 red; // red
+    u8 green; // green
+    u8 blue; // blue
+    s8 redSpeed; // red speed
+    s8 greenSpeed; // green speed
+    s8 blueSpeed; // blue speed
+    u8 redMax; // red max
+    u8 greenMax; // green max
+    u8 blueMax; // blue max
+    u8 redMin; // red min
+    u8 greenMin; // green min
+    u8 blueMin; // blue min
+} HuDebugBorder;
 
 extern strline_data strline[MAX_STRINGS];
 extern u16 strlinecnt;
 extern u16 empstrline;
 extern s32 fontcolor;
 extern u16 pfWinNum;
-extern Unk_D_800CC440 pfWinData[4];
+extern HuDebugBox pfWinData[4];
 extern u16 pfBorderF; // screen border enabled
-extern Unk_D_800CE1DC pfBorderColor;
+extern HuDebugBorder pfBorderColor;
 extern u16 pfFontColorCur;         // palette currently loaded for the font texture
 extern u8 D_8009F730_main[];        // 64x64 CI4 font texture, 8x8 glyphs starting at ' '
 extern u16 D_800A0330_main[16][16]; // font palettes
@@ -70,7 +70,7 @@ void pfInit(void) {
 
     pfWinNum = 0;
     for (i = 0; i < 4; i++) {
-        pfWinData[i].unk_00 = 0;
+        pfWinData[i].active = 0;
     }
     pfBorderF = 0;
 }
@@ -128,24 +128,24 @@ s32 print8(u16 x, u16 y, char *src) {
 // printWin?
 // Open one of the 4 debug boxes (filled rectangle with an RGBA32 color). Returns its number, or -1.
 s16 pfWinOpen(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
-    Unk_D_800CC440 *win;
+    HuDebugBox *win;
     s32 i;
 
     if (pfWinNum >= 4) {
         return -1;
     }
     for (i = 0; i < 4; i++) {
-        if (pfWinData[i].unk_00 == 0) {
+        if (pfWinData[i].active == 0) {
             break;
         }
     }
     win = &pfWinData[i];
-    win->unk_00 = 1;
-    win->unk_04 = left;
-    win->unk_08 = top;
-    win->unk_0C = right;
-    win->unk_10 = bottom;
-    win->unk_14 = color;
+    win->active = 1;
+    win->left = left;
+    win->top = top;
+    win->right = right;
+    win->bottom = bottom;
+    win->color = color;
     pfWinNum++;
     return i;
 }
@@ -153,7 +153,7 @@ s16 pfWinOpen(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
 // Close one debug box.
 void pfWinClose(s16 winNum) {
     if (pfWinNum != 0) {
-        pfWinData[winNum].unk_00 = 0;
+        pfWinData[winNum].active = 0;
         pfWinNum -= 1;
     }
 }
@@ -164,35 +164,35 @@ void pfWinCloseAll(void) {
 
     pfWinNum = 0;
     for (i = 0; i < 4; i++) {
-        pfWinData[i].unk_00 = 0;
+        pfWinData[i].active = 0;
     }
 }
 
 // Show a border around the screen in a steady color.
 void pfBorderOn(s8 r, s8 g, s8 b) {
-    pfBorderColor.unk_00 = r;
-    pfBorderColor.unk_01 = g;
-    pfBorderColor.unk_02 = b;
-    pfBorderColor.unk_03 = pfBorderColor.unk_04 = pfBorderColor.unk_05 = 0;
+    pfBorderColor.red = r;
+    pfBorderColor.green = g;
+    pfBorderColor.blue = b;
+    pfBorderColor.redSpeed = pfBorderColor.greenSpeed = pfBorderColor.blueSpeed = 0;
     pfBorderF = 1;
 }
 
 // Make the border color pulse: speed, upper and lower limit for each of red, green and blue.
 void pfBorderBlinkSet(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bMax, u8 rMin, u8 gMin, u8 bMin) {
-    pfBorderColor.unk_03 = rSpeed;
-    pfBorderColor.unk_04 = gSpeed;
-    pfBorderColor.unk_05 = bSpeed;
-    pfBorderColor.unk_06 = rMax;
-    pfBorderColor.unk_07 = gMax;
-    pfBorderColor.unk_08 = bMax;
-    pfBorderColor.unk_09 = rMin;
-    pfBorderColor.unk_0A = gMin;
-    pfBorderColor.unk_0B = bMin;
+    pfBorderColor.redSpeed = rSpeed;
+    pfBorderColor.greenSpeed = gSpeed;
+    pfBorderColor.blueSpeed = bSpeed;
+    pfBorderColor.redMax = rMax;
+    pfBorderColor.greenMax = gMax;
+    pfBorderColor.blueMax = bMax;
+    pfBorderColor.redMin = rMin;
+    pfBorderColor.greenMin = gMin;
+    pfBorderColor.blueMin = bMin;
 }
 
 // Stop the border color pulsing.
 void pfBorderBlinkOff(void) {
-    pfBorderColor.unk_03 = pfBorderColor.unk_04 = pfBorderColor.unk_05 = 0;
+    pfBorderColor.redSpeed = pfBorderColor.greenSpeed = pfBorderColor.blueSpeed = 0;
 }
 
 // Hide the border.
@@ -234,90 +234,90 @@ Gfx *pfDrawFonts(Gfx *gfx) {
         gDPSetTexturePersp(gfx++, G_TP_NONE);
         gDPSetAlphaCompare(gfx++, G_AC_THRESHOLD);
         for (i = 0; i < 4; i++) {
-            if (pfWinData[i].unk_00 != 0) {
-                if (RGBA32_A(pfWinData[i].unk_14) == 0xFF) {
+            if (pfWinData[i].active != 0) {
+                if (RGBA32_A(pfWinData[i].color) == 0xFF) {
                     gDPPipeSync(gfx++);
                     gDPSetCycleType(gfx++, G_CYC_FILL);
                     gDPSetRenderMode(gfx++, G_RM_NOOP, G_RM_NOOP2);
-                    gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(RGBA32_R(pfWinData[i].unk_14),
-                                                               RGBA32_G(pfWinData[i].unk_14),
-                                                               RGBA32_B(pfWinData[i].unk_14),
-                                                               RGBA32_A(pfWinData[i].unk_14)));
+                    gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(RGBA32_R(pfWinData[i].color),
+                                                               RGBA32_G(pfWinData[i].color),
+                                                               RGBA32_B(pfWinData[i].color),
+                                                               RGBA32_A(pfWinData[i].color)));
                 } else {
                     gDPPipeSync(gfx++);
                     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
                     gDPSetCombineMode(gfx++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
                     gDPSetRenderMode(gfx++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
-                    gDPSetPrimColor(gfx++, 0, 0, RGBA32_R(pfWinData[i].unk_14),
-                                    RGBA32_G(pfWinData[i].unk_14), RGBA32_B(pfWinData[i].unk_14),
-                                    RGBA32_A(pfWinData[i].unk_14));
+                    gDPSetPrimColor(gfx++, 0, 0, RGBA32_R(pfWinData[i].color),
+                                    RGBA32_G(pfWinData[i].color), RGBA32_B(pfWinData[i].color),
+                                    RGBA32_A(pfWinData[i].color));
                 }
-                gDPFillRectangle(gfx++, pfWinData[i].unk_04, pfWinData[i].unk_08,
-                                 pfWinData[i].unk_0C, pfWinData[i].unk_10);
+                gDPFillRectangle(gfx++, pfWinData[i].left, pfWinData[i].top,
+                                 pfWinData[i].right, pfWinData[i].bottom);
             }
         }
     }
 
     if (pfBorderF != 0) {
-        if (pfBorderColor.unk_03 != 0) {
-            speed = pfBorderColor.unk_03;
+        if (pfBorderColor.redSpeed != 0) {
+            speed = pfBorderColor.redSpeed;
             if (speed < 0) {
-                if (pfBorderColor.unk_00 + speed >= pfBorderColor.unk_09) {
-                    pfBorderColor.unk_00 += speed;
+                if (pfBorderColor.red + speed >= pfBorderColor.redMin) {
+                    pfBorderColor.red += speed;
                 } else {
-                    pfBorderColor.unk_00 = pfBorderColor.unk_09;
-                    pfBorderColor.unk_03 = -pfBorderColor.unk_03;
+                    pfBorderColor.red = pfBorderColor.redMin;
+                    pfBorderColor.redSpeed = -pfBorderColor.redSpeed;
                 }
             } else {
-                if (pfBorderColor.unk_00 + speed <= pfBorderColor.unk_06) {
-                    pfBorderColor.unk_00 += speed;
+                if (pfBorderColor.red + speed <= pfBorderColor.redMax) {
+                    pfBorderColor.red += speed;
                 } else {
-                    pfBorderColor.unk_00 = pfBorderColor.unk_06;
-                    pfBorderColor.unk_03 = -pfBorderColor.unk_03;
+                    pfBorderColor.red = pfBorderColor.redMax;
+                    pfBorderColor.redSpeed = -pfBorderColor.redSpeed;
                 }
             }
         }
-        if (pfBorderColor.unk_04 != 0) {
-            speed = pfBorderColor.unk_04;
+        if (pfBorderColor.greenSpeed != 0) {
+            speed = pfBorderColor.greenSpeed;
             if (speed < 0) {
-                if (pfBorderColor.unk_01 + speed >= pfBorderColor.unk_0A) {
-                    pfBorderColor.unk_01 += speed;
+                if (pfBorderColor.green + speed >= pfBorderColor.greenMin) {
+                    pfBorderColor.green += speed;
                 } else {
-                    pfBorderColor.unk_01 = pfBorderColor.unk_0A;
-                    pfBorderColor.unk_04 = -pfBorderColor.unk_04;
+                    pfBorderColor.green = pfBorderColor.greenMin;
+                    pfBorderColor.greenSpeed = -pfBorderColor.greenSpeed;
                 }
             } else {
-                if (pfBorderColor.unk_01 + speed <= pfBorderColor.unk_07) {
-                    pfBorderColor.unk_01 += speed;
+                if (pfBorderColor.green + speed <= pfBorderColor.greenMax) {
+                    pfBorderColor.green += speed;
                 } else {
-                    pfBorderColor.unk_01 = pfBorderColor.unk_07;
-                    pfBorderColor.unk_04 = -pfBorderColor.unk_04;
+                    pfBorderColor.green = pfBorderColor.greenMax;
+                    pfBorderColor.greenSpeed = -pfBorderColor.greenSpeed;
                 }
             }
         }
-        if (pfBorderColor.unk_05 != 0) {
-            speed = pfBorderColor.unk_05;
+        if (pfBorderColor.blueSpeed != 0) {
+            speed = pfBorderColor.blueSpeed;
             if (speed < 0) {
-                if (pfBorderColor.unk_02 + speed >= pfBorderColor.unk_0B) {
-                    pfBorderColor.unk_02 += speed;
+                if (pfBorderColor.blue + speed >= pfBorderColor.blueMin) {
+                    pfBorderColor.blue += speed;
                 } else {
-                    pfBorderColor.unk_02 = pfBorderColor.unk_0B;
-                    pfBorderColor.unk_05 = -pfBorderColor.unk_05;
+                    pfBorderColor.blue = pfBorderColor.blueMin;
+                    pfBorderColor.blueSpeed = -pfBorderColor.blueSpeed;
                 }
             } else {
-                if (pfBorderColor.unk_02 + speed <= pfBorderColor.unk_08) {
-                    pfBorderColor.unk_02 += speed;
+                if (pfBorderColor.blue + speed <= pfBorderColor.blueMax) {
+                    pfBorderColor.blue += speed;
                 } else {
-                    pfBorderColor.unk_02 = pfBorderColor.unk_08;
-                    pfBorderColor.unk_05 = -pfBorderColor.unk_05;
+                    pfBorderColor.blue = pfBorderColor.blueMax;
+                    pfBorderColor.blueSpeed = -pfBorderColor.blueSpeed;
                 }
             }
         }
         gDPPipeSync(gfx++);
         gDPSetCycleType(gfx++, G_CYC_FILL);
         gDPSetRenderMode(gfx++, G_RM_NOOP, G_RM_NOOP2);
-        gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(pfBorderColor.unk_00, pfBorderColor.unk_01,
-                                                   pfBorderColor.unk_02, 1));
+        gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(pfBorderColor.red, pfBorderColor.green,
+                                                   pfBorderColor.blue, 1));
         gDPFillRectangle(gfx++, 24, 16, 296, 16);
         gDPFillRectangle(gfx++, 24, 224, 296, 224);
         gDPFillRectangle(gfx++, 24, 16, 24, 224);

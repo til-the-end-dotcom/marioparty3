@@ -482,7 +482,7 @@ void pickingPanic_UpdateViews(void) {
 void pickingPanic_DrawBackground(void) {
     f32 dispenserAnim[2];
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *tex;
+    HuSprBitmap *tex;
     f32 top;
     f32 bot;
     f32 cx;
@@ -640,7 +640,7 @@ const PPRects pickingPanic_HudRects = { { { { 23, 39, 25, 36, 20, 42, 1024 } }, 
 void pickingPanic_DrawHud(void) {
     PPRects rects;
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *tex;
+    HuSprBitmap *tex;
     f32 top;
     f32 bot;
     f32 mid;

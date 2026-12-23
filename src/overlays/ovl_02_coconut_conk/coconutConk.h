@@ -161,7 +161,7 @@ extern s16 coconutConk_FrameSprite;
 extern f32 coconutConk_FrameX;
 extern f32 coconutConk_FrameY;
 extern s32 coconutConk_FacePartNames[];
-extern HuSprite_Unk84_Struct *coconutConk_PanelImage;
+extern HuSprRes *coconutConk_PanelImage;
 extern s16 coconutConk_PanelSpriteData;
 extern s16 coconutConk_PanelSprite;
 extern f32 coconutConk_PanelX;

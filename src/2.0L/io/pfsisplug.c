@@ -14,9 +14,9 @@ typedef struct {
 typedef struct {
     u32 ramarray[15];
     u32 pifstatus;
-} UnkPfsPifRam;
+} OSPfsPifRamView;
 
-extern UnkPfsPifRam __osPfsPifRam;
+extern OSPfsPifRamView __osPfsPifRam;
 extern s32 __osPfsPifStatus;
 extern u8 D_800CE204;
 extern u8 __osContLastCmd;

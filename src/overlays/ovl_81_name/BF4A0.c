@@ -1,11 +1,11 @@
 #include "common.h"
 #include "ovl_81.h"
 SpaceData *MBDMasuGet(s16 spaceIdx);
-UnkBoard2 *MBDArrowCreate(s32 modelType);
-UnkEA790Struct *MBDArrowSelCreate(void);
-void MBDArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags);
+MBArrow *MBDArrowCreate(s32 modelType);
+MBArrowSel *MBDArrowSelCreate(void);
+void MBDArrowSelAdd(MBArrowSel *sel, MBArrow *arrow, u16 flags);
 
-UnkBoard2 *MBDArrowSelArrowGet(UnkEA790Struct *sel, s16 index);
+MBArrow *MBDArrowSelArrowGet(MBArrowSel *sel, s16 index);
 
 s16 MBDPadStickTiltCheck(s16 padNo, f32 min);
 f32 MBDVecAngleBetweenGet(Vec *vec_1, Vec *vec_2);

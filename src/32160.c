@@ -13,7 +13,7 @@
 #include "common.h"
 #include "mallocblock.h"
 
-typedef struct UnkStruct_800D1714 {
+typedef struct HmfAnimPlayer {
     /* 0x00 */ s16 dataNo;
     /* 0x02 */ s16 frame;
     /* 0x04 */ s16 bank;
@@ -21,22 +21,22 @@ typedef struct UnkStruct_800D1714 {
     /* 0x08 */ char unk8[2];
     /* 0x0A */ u8 flags;
     /* 0x0B */ u8 speed;
-} UnkStruct_800D1714; // size: 0xC
+} HmfAnimPlayer; // size: 0xC
 
-typedef struct UnkStruct_800D408C_Frame {
+typedef struct HmfAnimFrame {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ u8 unk4;
     /* 0x05 */ u8 unk5;
     /* 0x06 */ u8 unk6;
     /* 0x07 */ char unk7;
-} UnkStruct_800D408C_Frame; // size: 0x8
+} HmfAnimFrame; // size: 0x8
 
-typedef struct UnkStruct_800D408C_Entry {
+typedef struct HmfAnimBank {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
-    /* 0x04 */ UnkStruct_800D408C_Frame *unk4;
-} UnkStruct_800D408C_Entry; // size: 0x8
+    /* 0x04 */ HmfAnimFrame *unk4;
+} HmfAnimBank; // size: 0x8
 
 typedef struct UnkStruct_800D408C_Tex {
     /* 0x00 */ u16 unk0;
@@ -48,7 +48,7 @@ typedef struct UnkStruct_800D408C_Tex {
     /* 0x10 */ void *unk10;
 } UnkStruct_800D408C_Tex; // size: 0x14
 
-typedef struct UnkStruct_800D408C {
+typedef struct HmfAnimData {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ s16 unk02;
     /* 0x04 */ u16 unk04;
@@ -56,12 +56,12 @@ typedef struct UnkStruct_800D408C {
     /* 0x08 */ s16 unk08;
     /* 0x0A */ char unk0A[2];
     /* 0x0C */ UnkStruct_800D408C_Tex *unk0C;
-    /* 0x10 */ UnkStruct_800D408C_Entry *unk10;
+    /* 0x10 */ HmfAnimBank *unk10;
     /* 0x14 */ void *unk14;
-} UnkStruct_800D408C; // size: 0x18
+} HmfAnimData; // size: 0x18
 
-extern UnkStruct_800D1714 *HmfAnimTbl;
-extern UnkStruct_800D408C *HuAnimDataTbl;
+extern HmfAnimPlayer *HmfAnimTbl;
+extern HmfAnimData *HuAnimDataTbl;
 
 typedef struct {
     /* 0x00 */ char unk00[0x1C];
@@ -72,9 +72,9 @@ typedef struct {
     /* 0x22 */ char unk22[2];
     /* 0x24 */ s32 unk24;
     /* 0x28 */ u16 *unk28;
-} UnkStruct_800CD2F8;
+} HmfPalette;
 
-extern UnkStruct_800CD2F8 *HuPalTbl;
+extern HmfPalette *HuPalTbl;
 
 typedef struct {
     /* 0x00 */ char unk00[0x1C];
@@ -88,19 +88,19 @@ typedef struct {
     /* 0x26 */ u16 unk26;
     /* 0x28 */ void *unk28;
     /* 0x2C */ void *unk2C;
-    /* 0x30 */ UnkStruct_800CD2F8 *unk30;
-} UnkStruct_800D1FCC;
+    /* 0x30 */ HmfPalette *unk30;
+} HmfBitmap;
 
-extern UnkStruct_800D1FCC *HuTexTbl;
+extern HmfBitmap *HuTexTbl;
 
-extern HmfData_Unk84_Entry2 HuTexDefault;
+extern HmfTexEntry HuTexDefault;
 extern u8 HmfLoadFlags;
 s32 HmfStringHash(char *name);
 void HuTexAnimInit(void);
 s32 HmfStringGet(char *hmf, char *buf, s16 offset);
 void HuAnimDataInit(void);
 
-UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name);
+HmfBitmap *HuTexSearch(s32 file, char *name);
 
 // Allocate the texture and palette tables and set up the animation tables.
 void HuTexInit(void) {
@@ -122,22 +122,22 @@ typedef struct {
     /* 0x00 */ char unk00[0x30];
     /* 0x30 */ u8 *unk30;
     /* 0x34 */ u8 *unk34;
-} UnkTexLoad32160;
+} HmfBmpChunkView;
 
 u8 *HmfChunkFind(s32, void *, void *);
 u8 *HmfChunkNext(void *);
-void HuTexSetup(u8 *chunk, UnkTexLoad32160 *load, UnkStruct_800D1FCC *entry);
-void HuTexLoadPal(UnkTexLoad32160 *load);
+void HuTexSetup(u8 *chunk, HmfBmpChunkView *load, HmfBitmap *entry);
+void HuTexLoadPal(HmfBmpChunkView *load);
 void HuMemDelayedFree(void *data);
 
 // Register every "BMP1" chunk of a model file (after its palettes). A texture with the same name
 // and id is shared, and is only converted again if HmfLoadFlags bit 2 is set.
-void HuTexLoadBmp(UnkTexLoad32160 *file) {
+void HuTexLoadBmp(HmfBmpChunkView *file) {
     char name[32];
     u8 *chunk;
     s16 id;
     s16 i;
-    UnkStruct_800D1FCC *tex;
+    HmfBitmap *tex;
 
     HuTexLoadPal(file);
     for (chunk = file->unk34; chunk < file->unk30; chunk = HmfChunkNext(chunk + 4)) {
@@ -179,7 +179,7 @@ void HuTexLoadBmp(UnkTexLoad32160 *file) {
 
 // Free the textures (and their palettes) of a model that no other loaded model refers to.
 void HuTexRelease(HmfData *hmf) {
-    HmfData_Unk84_Entry2 *texEntry;
+    HmfTexEntry *texEntry;
     HmfData *other;
     s16 i;
     s16 j;
@@ -214,17 +214,17 @@ void HuTexRelease(HmfData *hmf) {
             texEntry->unk_22 = 0;
             texEntry->unk_2C = 0;
             if (texEntry->unk_1C == 2) {
-                HuPalFree((UnkStruct_800CD2F8 *)texEntry->unk_30);
+                HuPalFree((HmfPalette *)texEntry->unk_30);
             }
             HuMemDelayedFree(texEntry->unk_28);
         }
     }
 }
 
-UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name);
+HmfBitmap *HuTexSearch(s32 file, char *name);
 
 // Find the texture with name number nameNum of a file.
-UnkStruct_800D1FCC *HuTexSearchByNum(s32 file, s16 nameNum) {
+HmfBitmap *HuTexSearchByNum(s32 file, s16 nameNum) {
     char name[0x20];
 
     HmfStringGet((char *)file, name, nameNum);
@@ -237,7 +237,7 @@ void HuTexSearchByName(s32 file, char *name) {
 }
 
 // Return the loaded texture with this name, or NULL.
-UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name) {
+HmfBitmap *HuTexSearch(s32 file, char *name) {
     u16 id;
     u16 i;
 
@@ -253,12 +253,12 @@ UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name) {
     return &HuTexTbl[i];
 }
 
-UnkStruct_800CD2F8 *HuPalSearch(char *file, s16 nameNum);
+HmfPalette *HuPalSearch(char *file, s16 nameNum);
 
 // Fill a texture entry from a "BMP1" chunk: size, format and pixel data. 24 bit images are
 // converted to RGBA16 using only their red byte, so they come out gray. Entry flag 1 marks an image
 // too big for the texture memory to load in one go.
-void HuTexSetup(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *tex) {
+void HuTexSetup(u8 *chunk, HmfBmpChunkView *file, HmfBitmap *tex) {
     u8 *out;
     s32 size;
     u16 nibblesPerTexel;
@@ -347,16 +347,16 @@ void HuTexSetup(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *tex) {
 
 u8 *HmfChunkFind(s32, void *, void *);
 u8 *HmfChunkNext(void *);
-void HuPalSetup(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry);
+void HuPalSetup(u8 *chunk, s32 file, HmfPalette *palEntry);
 void HuMemDelayedFree(void *data);
 
 // Register every "PAL1" chunk of a model file, counting how often each palette is used.
-void HuTexLoadPal(UnkTexLoad32160 *file) {
+void HuTexLoadPal(HmfBmpChunkView *file) {
     char name[32];
     u8 *chunk;
     s16 id;
     s16 i;
-    UnkStruct_800CD2F8 *pal;
+    HmfPalette *pal;
 
     for (chunk = file->unk34; chunk < file->unk30; chunk = HmfChunkNext(chunk + 4)) {
         chunk = HmfChunkFind(0x50414C31, chunk, file->unk30);
@@ -397,7 +397,7 @@ void HuTexLoadPal(UnkTexLoad32160 *file) {
 }
 
 // Return the palette with name number nameNum of a file, or NULL.
-UnkStruct_800CD2F8 *HuPalSearch(char *file, s16 nameNum) {
+HmfPalette *HuPalSearch(char *file, s16 nameNum) {
     char name[0x20];
     u16 id;
     u16 i;
@@ -414,7 +414,7 @@ UnkStruct_800CD2F8 *HuPalSearch(char *file, s16 nameNum) {
     return &HuPalTbl[i];
 }
 
-void HuPalFree(UnkStruct_800CD2F8 *);
+void HuPalFree(HmfPalette *);
 
 // Free all palettes that belong to a file.
 void HuPalFreeFile(s32 file) {
@@ -428,7 +428,7 @@ void HuPalFreeFile(s32 file) {
 }
 
 // Free one palette entry.
-void HuPalFree(UnkStruct_800CD2F8 *pal) {
+void HuPalFree(HmfPalette *pal) {
     pal->unk20 = 0;
     pal->unk24 = 0;
     HuMemDelayedFree(pal->unk28);
@@ -436,7 +436,7 @@ void HuPalFree(UnkStruct_800CD2F8 *pal) {
 
 // Convert a "PAL1" chunk of 32 bit colors to an RGBA16 palette. Alpha below 0x80 becomes
 // transparent.
-void HuPalSetup(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry) {
+void HuPalSetup(u8 *chunk, s32 file, HmfPalette *palEntry) {
     s16 count;
     u16 *pal;
     s16 i;
@@ -453,7 +453,7 @@ void HuPalSetup(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry) {
 }
 
 // Make every model that uses the given texture use the default entry HuTexDefault instead.
-void HuTexReplaceDefault(HmfData_Unk84_Entry2 *tex) {
+void HuTexReplaceDefault(HmfTexEntry *tex) {
     HmfData *hmf;
     s16 i;
     s16 j;
@@ -492,7 +492,7 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 bankArg, char *name) {
     s16 i;
     s16 j;
     s16 k;
-    UnkStruct_800D1FCC *tex;
+    HmfBitmap *tex;
 
     id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
@@ -549,8 +549,8 @@ s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
     s16 j;
     s16 id;
     s16 idx;
-    UnkStruct_800D1FCC *entry;
-    UnkStruct_800D1714 *p;
+    HmfBitmap *entry;
+    HmfAnimPlayer *p;
 
     id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
@@ -577,7 +577,7 @@ s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
     entry = &HuTexTbl[i];
     if (hmf != (HmfData *)-1) {
         for (i = 0; i < hmf->unk12; i++) {
-            if (hmf->unk84[i].unkC == (HmfData_Unk84_Entry2 *)entry) {
+            if (hmf->unk84[i].unkC == (HmfTexEntry *)entry) {
                 hmf->unk84[i].unk9 = idx;
             }
         }
@@ -586,7 +586,7 @@ s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
             if (HmfModelData[j].hmf != NULL && (u8)HmfModelData[j].layer == 0) {
                 hmf = HmfModelData[j].hmf;
                 for (i = 0; i < hmf->unk12; i++) {
-                    if (hmf->unk84[i].unkC == (HmfData_Unk84_Entry2 *)entry) {
+                    if (hmf->unk84[i].unkC == (HmfTexEntry *)entry) {
                         hmf->unk84[i].unk9 = idx;
                     }
                 }
@@ -698,9 +698,9 @@ void HuAnimDataInit(void) {
 // used.
 s16 HuAnimDataRead(void *fileData) {
     u8 *data = fileData;
-    UnkStruct_800D408C *anim;
+    HmfAnimData *anim;
     UnkStruct_800D408C_Tex *tex;
-    UnkStruct_800D408C_Frame *frame;
+    HmfAnimFrame *frame;
     u8 *p;
     u8 *src;
     u8 *img;
@@ -760,12 +760,12 @@ s16 HuAnimDataRead(void *fileData) {
     }
     anim->unk02 = n = (data[0x12] << 8) + data[0x13];
     if (n != 0) {
-        anim->unk10 = HuMemAllocTag(n * sizeof(UnkStruct_800D408C_Entry), id + 20000);
+        anim->unk10 = HuMemAllocTag(n * sizeof(HmfAnimBank), id + 20000);
         p = data + (data[5] << 16) + (data[6] << 8) + data[7];
         for (i = 0; i < n; i++) {
             src = data + (p[i * 4 + 1] << 16) + (p[i * 4 + 2] << 8) + p[i * 4 + 3];
             anim->unk10[i].unk0 = v = (src[0] << 8) + src[1];
-            anim->unk10[i].unk4 = HuMemAllocTag(v * sizeof(UnkStruct_800D408C_Frame), id + 20000);
+            anim->unk10[i].unk4 = HuMemAllocTag(v * sizeof(HmfAnimFrame), id + 20000);
             src += 2;
             total = 0;
             for (j = 0; j < v; j++, src += 7) {
@@ -783,9 +783,9 @@ s16 HuAnimDataRead(void *fileData) {
         }
     } else {
         anim->unk02 = 1;
-        anim->unk10 = HuMemAllocTag(sizeof(UnkStruct_800D408C_Entry), id + 20000);
+        anim->unk10 = HuMemAllocTag(sizeof(HmfAnimBank), id + 20000);
         anim->unk10->unk0 = v = count;
-        anim->unk10->unk4 = HuMemAllocTag(v * sizeof(UnkStruct_800D408C_Frame), id + 20000);
+        anim->unk10->unk4 = HuMemAllocTag(v * sizeof(HmfAnimFrame), id + 20000);
         for (j = 0; j < v; j++) {
             frame = &anim->unk10->unk4[j];
             frame->unk0 = j;
@@ -803,14 +803,14 @@ s16 HuAnimDataRead(void *fileData) {
 
 // Clear the player flags in clearBits, then set those in setBits.
 void HmfAnimFlagSet(s16 player, s32 clearBits, s32 setBits) {
-    UnkStruct_800D1714 *p = &HmfAnimTbl[player];
+    HmfAnimPlayer *p = &HmfAnimTbl[player];
 
     p->flags = setBits | (p->flags & ~clearBits);
 }
 
 // Switch the player to another frame bank, from its first frame.
 void HmfAnimBankSet(s32 player, u8 bank) {
-    UnkStruct_800D1714 *p = &HmfAnimTbl[(s16)player];
+    HmfAnimPlayer *p = &HmfAnimTbl[(s16)player];
 
     p->bank = bank;
     p->frame = 0;
@@ -819,8 +819,8 @@ void HmfAnimBankSet(s32 player, u8 bank) {
 
 // Jump to a frame of the current bank and reset the speed to normal.
 void HmfAnimFrameSet(s32 player, u8 frame) {
-    UnkStruct_800D1714 *p = &HmfAnimTbl[(s16)player];
-    UnkStruct_800D408C_Entry *e;
+    HmfAnimPlayer *p = &HmfAnimTbl[(s16)player];
+    HmfAnimBank *e;
 
     p->frame = frame;
     e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
@@ -833,8 +833,8 @@ void HmfAnimFrameSet(s32 player, u8 frame) {
 
 // Return the number of frames in the player's current bank.
 u8 HmfAnimFrameCountGet(s16 player) {
-    UnkStruct_800D1714 *p = &HmfAnimTbl[player];
-    UnkStruct_800D408C_Entry *e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
+    HmfAnimPlayer *p = &HmfAnimTbl[player];
+    HmfAnimBank *e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
 
     return e->unk0;
 }
@@ -843,9 +843,9 @@ u8 HmfAnimFrameCountGet(s16 player) {
 void HmfAnimExec(u16 ticks) {
     s16 i;
     s16 j;
-    UnkStruct_800D1714 *p;
-    UnkStruct_800D1714 *q;
-    UnkStruct_800D408C_Entry *e;
+    HmfAnimPlayer *p;
+    HmfAnimPlayer *q;
+    HmfAnimBank *e;
 
     for (i = 0; i < 0x80; i++) {
         if (HmfAnimTbl[i].dataNo == -1 || (HmfAnimTbl[i].flags & 4)) {
@@ -881,7 +881,7 @@ void HmfAnimSpeedSet(s16 player, f32 speed) {
 
 // Free a player and release its animation data.
 void HmfAnimKill(s16 player) {
-    UnkStruct_800D1714 *p = &HmfAnimTbl[player];
+    HmfAnimPlayer *p = &HmfAnimTbl[player];
 
     if (p->dataNo != -1) {
         HuAnimDataRelease(p->dataNo);
@@ -941,7 +941,7 @@ void HuTexKillAll(void) {
 void HuTexSizeGet(char *name, u16 *out) {
     u16 id = HmfStringHash(name);
     u16 i;
-    UnkStruct_800D1FCC *entry;
+    HmfBitmap *entry;
 
     for (i = 0; i < 128; i++) {
         if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
@@ -957,40 +957,40 @@ void HuTexSizeGet(char *name, u16 *out) {
 
 extern Gfx *gMainGfxPos;
 
-typedef struct UnkStruct_80033694_Tex {
+typedef struct HmfTexAnimRefView {
     /* 0x00 */ char unk00[0x28];
     /* 0x28 */ void *unk28;
     /* 0x2C */ char unk2C[4];
-    /* 0x30 */ struct UnkStruct_80033694_Tex *unk30;
-} UnkStruct_80033694_Tex;
+    /* 0x30 */ struct HmfTexAnimRefView *unk30;
+} HmfTexAnimRefView;
 
-typedef struct UnkStruct_80033694_Entry {
+typedef struct HmfTexAnimSlotView {
     /* 0x00 */ char unk0[3];
     /* 0x03 */ s8 unk3;
     /* 0x04 */ s8 unk4;
     /* 0x05 */ char unk5[4];
     /* 0x09 */ u8 unk9;
     /* 0x0A */ char unkA[2];
-    /* 0x0C */ UnkStruct_80033694_Tex *unkC;
-} UnkStruct_80033694_Entry; // size: 0x10
+    /* 0x0C */ HmfTexAnimRefView *unkC;
+} HmfTexAnimSlotView; // size: 0x10
 
-typedef struct UnkStruct_80033694 {
+typedef struct HmfTexAnimModelView {
     /* 0x00 */ char unk00[0x12];
     /* 0x12 */ s16 unk12;
     /* 0x14 */ char unk14[0x70];
-    /* 0x84 */ UnkStruct_80033694_Entry *unk84;
-} UnkStruct_80033694;
+    /* 0x84 */ HmfTexAnimSlotView *unk84;
+} HmfTexAnimModelView;
 
 // Before drawing a model: point each texture segment (and its palette segment) at the current
 // animation frame, or at the model's own texture if it has no active player.
-void HmfAnimSetSegments(UnkStruct_80033694 *hmf) {
-    UnkStruct_800D1714 *p;
-    UnkStruct_800D408C *anim;
-    UnkStruct_80033694_Tex *tex;
+void HmfAnimSetSegments(HmfTexAnimModelView *hmf) {
+    HmfAnimPlayer *p;
+    HmfAnimData *anim;
+    HmfTexAnimRefView *tex;
     s16 i;
     s32 set;
     s32 frame;
-    UnkStruct_800D408C_Entry *e;
+    HmfAnimBank *e;
     s32 no;
 
     for (i = 0; i < hmf->unk12; i++) {
@@ -1025,23 +1025,23 @@ void HmfAnimSetSegments(UnkStruct_80033694 *hmf) {
     }
 }
 
-typedef struct UnkStruct_80033910_Entry {
+typedef struct HmfTexAnimToggleSlotView {
     /* 0x00 */ char unk0[3];
     /* 0x03 */ s8 unk3;
     /* 0x04 */ char unk4[5];
     /* 0x09 */ u8 unk9;
     /* 0x0A */ char unkA[6];
-} UnkStruct_80033910_Entry; // size: 0x10
+} HmfTexAnimToggleSlotView; // size: 0x10
 
-typedef struct UnkStruct_80033910 {
+typedef struct HmfTexAnimToggleModelView {
     /* 0x00 */ char unk00[0x12];
     /* 0x12 */ s16 unk12;
     /* 0x14 */ char unk14[0x70];
-    /* 0x84 */ UnkStruct_80033910_Entry *unk84;
-} UnkStruct_80033910;
+    /* 0x84 */ HmfTexAnimToggleSlotView *unk84;
+} HmfTexAnimToggleModelView;
 
 // Show the model's own textures instead of its animations.
-void HmfAnimHide(UnkStruct_80033910 *hmf) {
+void HmfAnimHide(HmfTexAnimToggleModelView *hmf) {
     s16 i;
 
     for (i = 0; i < hmf->unk12; i++) {
@@ -1052,7 +1052,7 @@ void HmfAnimHide(UnkStruct_80033910 *hmf) {
 }
 
 // Turn the model's texture animations back on.
-void HmfAnimShow(UnkStruct_80033910 *hmf) {
+void HmfAnimShow(HmfTexAnimToggleModelView *hmf) {
     s16 i;
 
     for (i = 0; i < hmf->unk12; i++) {
@@ -1062,12 +1062,12 @@ void HmfAnimShow(UnkStruct_80033910 *hmf) {
     }
 }
 
-typedef struct UnkMtnTexRef {
+typedef struct HmfTexSwapRef {
     /* 0x00 */ char unk0[9];
     /* 0x09 */ u8 unk9;
     /* 0x0A */ char unkA[2];
-    /* 0x0C */ UnkStruct_800D1FCC *unkC;
-} UnkMtnTexRef; // size: 0x10
+    /* 0x0C */ HmfBitmap *unkC;
+} HmfTexSwapRef; // size: 0x10
 
 typedef struct UnkMtnHmf {
     /* 0x00 */ char unk00[0xE];
@@ -1080,7 +1080,7 @@ typedef struct UnkMtnHmf {
     /* 0x30 */ u8 *unk30;
     /* 0x34 */ u8 *unk34;
     /* 0x38 */ char unk38[0x4C];
-    /* 0x84 */ UnkMtnTexRef *unk84;
+    /* 0x84 */ HmfTexSwapRef *unk84;
     /* 0x88 */ char unk88[0x40];
     /* 0xC8 */ u8 *unkC8;
 } UnkMtnHmf;
@@ -1100,8 +1100,8 @@ s32 HmfMotionTexSetup(UnkMtnHmf *hmf) {
     s16 player;
     s16 id;
     s16 k;
-    UnkMtnTexRef *ref;
-    UnkStruct_800D1FCC *tex;
+    HmfTexSwapRef *ref;
+    HmfBitmap *tex;
 
     count = 0;
     chunk = hmf->unk34;
@@ -1163,10 +1163,10 @@ s16 HuAnimDataAlloc(void);
 
 // Build a data set from a motion's list of textures and durations, ending with a loop-back frame.
 s16 HuAnimDataFromTrack(s32 file, u8 *track) {
-    UnkStruct_800D408C *anim;
-    UnkStruct_800D408C_Frame *f = NULL;
+    HmfAnimData *anim;
+    HmfAnimFrame *f = NULL;
     UnkStruct_800D408C_Tex *t;
-    UnkStruct_800D1FCC *tex;
+    HmfBitmap *tex;
     u8 *p;
     s16 id;
     s16 count;
@@ -1184,9 +1184,9 @@ s16 HuAnimDataFromTrack(s32 file, u8 *track) {
     p = track + 6;
     anim->unk06 = (track[0x18] << 8) + track[0x19];
     anim->unk02 = 1;
-    anim->unk10 = HuMemAllocTag(sizeof(UnkStruct_800D408C_Entry), tag);
+    anim->unk10 = HuMemAllocTag(sizeof(HmfAnimBank), tag);
     anim->unk10->unk0 = count + 1;
-    anim->unk10->unk4 = HuMemAllocTag((count + 1) * sizeof(UnkStruct_800D408C_Frame), tag);
+    anim->unk10->unk4 = HuMemAllocTag((count + 1) * sizeof(HmfAnimFrame), tag);
     total = 0;
     for (i = 0; i < count; i++, p += 4) {
         t = &anim->unk0C[i];
@@ -1246,8 +1246,8 @@ s16 HuAnimDataAlloc(void) {
 
 // Restart the player's bank and step it forward by count frames.
 void HmfAnimTimeSet(s16 player, s16 count) {
-    UnkStruct_800D1714 *p;
-    UnkStruct_800D408C_Entry *e;
+    HmfAnimPlayer *p;
+    HmfAnimBank *e;
     s16 j;
 
     if (HmfAnimTbl[player].dataNo == -1) {

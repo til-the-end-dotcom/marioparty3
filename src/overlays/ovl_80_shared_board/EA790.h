@@ -4,11 +4,11 @@
 #include "common.h"
 #include "game/board.h"
 
-UnkBoard2 *MBArrowCreate(s32 modelNo);
-UnkEA790Struct* MBArrowSelCreate(void);
-void MBArrowSelKill(UnkEA790Struct* sel);
-void MBArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags);
-void MBArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow); //unused
-UnkBoard2* MBArrowSelArrowGet(UnkEA790Struct* sel, s16 index);
+MBArrow *MBArrowCreate(s32 modelNo);
+MBArrowSel* MBArrowSelCreate(void);
+void MBArrowSelKill(MBArrowSel* sel);
+void MBArrowSelAdd(MBArrowSel *sel, MBArrow *arrow, u16 flags);
+void MBArrowSelRemove(MBArrowSel *sel, MBArrow* arrow); //unused
+MBArrow* MBArrowSelArrowGet(MBArrowSel* sel, s16 index);
 
 #endif //_ovl_80_EA790

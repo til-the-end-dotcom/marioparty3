@@ -48,10 +48,10 @@ s32 Hu3DGridIsSquare(s16 grid) {
     return Hu3DGridTbl[grid].cols == Hu3DGridTbl[grid].rows;
 }
 
-typedef struct UnkAnimKey {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s16 unk04;
-} UnkAnimKey; // size: 0x8
+typedef struct HmfGridCell {
+    /* 0x00 */ s32 offset;
+    /* 0x04 */ s16 count;
+} HmfGridCell; // size: 0x8
 
 // Load the grid data stored with a model. Returns the grid number, or -1 if all slots are in use.
 s16 Hu3DGridCreate(s16 model) {
@@ -59,7 +59,7 @@ s16 Hu3DGridCreate(s16 model) {
     u8 *p;
     u32 size;
     Hu3DAnim *grid;
-    UnkAnimKey *cell;
+    HmfGridCell *cell;
     s16 *dst;
     u16 i;
     u16 j;
@@ -93,8 +93,8 @@ s16 Hu3DGridCreate(s16 model) {
             grid->unk14[i * grid->cols + j] = (p[0] << 8) | p[1];
             grid->unk18[i * grid->cols + j] = (p[2] << 8) | p[3];
             grid->unk1C[i * grid->cols + j] = (p[4] << 8) | p[5];
-            cell->unk00 = (p[6] << 24) | (p[7] << 16) | (p[8] << 8) | p[9];
-            cell->unk04 = (p[10] << 8) | p[11];
+            cell->offset = (p[6] << 24) | (p[7] << 16) | (p[8] << 8) | p[9];
+            cell->count = (p[10] << 8) | p[11];
             p += 12;
             cell++;
             size -= 12;
@@ -151,15 +151,15 @@ void HuVecFaceNormal(s16 *a, s16 *b, s16 *c, Vec *out) {
     HuVecNormalizeCheck(out);
 }
 
-typedef struct UnkVec3s_8002048C {
+typedef struct HmfMapVtx {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
     /* 0x04 */ s16 z;
-} UnkVec3s_8002048C;
+} HmfMapVtx;
 
 // Which side of the edge a-b the point (x, z) is on, seen from above (sign of the 2D cross
 // product).
-f32 HuTriSideXZ(f32 x, f32 z, UnkVec3s_8002048C *a, UnkVec3s_8002048C *b) {
+f32 HuTriSideXZ(f32 x, f32 z, HmfMapVtx *a, HmfMapVtx *b) {
     f32 dx1 = a->x - x;
     f32 dz1 = a->z - z;
     f32 dx2 = b->x - x;
@@ -189,7 +189,7 @@ f32 HuFaceHeightGet(f32 x, f32 y, f32 z, s16 verts[][3], s16 *face) {
 }
 
 // True if (x, z) lies inside the face seen from above. False for vertical faces.
-s32 HuFaceContainsXZ(f32 x, f32 z, s16 *face, UnkVec3s_8002048C *verts) {
+s32 HuFaceContainsXZ(f32 x, f32 z, s16 *face, HmfMapVtx *verts) {
     Vec n;
     s32 count;
     s32 i;
@@ -219,12 +219,12 @@ s32 HuFaceContainsXZ(f32 x, f32 z, s16 *face, UnkVec3s_8002048C *verts) {
     return 1;
 }
 
-typedef struct UnkHmfXform20A20 {
+typedef struct HmfMapXformView {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ Vec pos;
     /* 0x14 */ Vec rot;
     /* 0x20 */ Vec scale;
-} UnkHmfXform20A20;
+} HmfMapXformView;
 
 extern s32 Hu3DModelAttrCur;
 extern HuCamera *Hu3DCameraCur;
@@ -240,7 +240,7 @@ void Hu3DObjQueue(HmfData *, s16, Mtx *, Mtx *);
 // transform, and write it to the next matrix buffer slot.
 void Hu3DGridMtxMake(HmfModel *model, f32 (*mf)[4]) {
     f32 tmp[4][4];
-    UnkHmfXform20A20 *xf;
+    HmfMapXformView *xf;
 
     Hu3DModelAttrCur = model->attr;
     guMtxL2F(mf, &Hu3DCameraCur->mtxs[Hu3DCamBufNo].lookAtMtx);
@@ -254,7 +254,7 @@ void Hu3DGridMtxMake(HmfModel *model, f32 (*mf)[4]) {
         Hu3DMtxScaleApply(mf, model->scale.x, model->scale.y, model->scale.z);
     }
     Hu3DMtxCat((f32(*)[4])model->mtx, mf, mf);
-    xf = (UnkHmfXform20A20 *)model->hmf->unk68;
+    xf = (HmfMapXformView *)model->hmf->unk68;
     guMtxIdentF(tmp);
     if (xf->pos.x == 0.0f || xf->pos.y == 0.0f || xf->pos.z == 0.0f) {
         Hu3DMtxTransApply((Mtx *)tmp, xf->pos.x, xf->pos.y, xf->pos.z);
@@ -269,18 +269,18 @@ void Hu3DGridMtxMake(HmfModel *model, f32 (*mf)[4]) {
     guMtxF2L(mf, &MTXBuf[MTXBufNum]);
 }
 
-typedef struct UnkCam20A20 {
+typedef struct HmfGridRect {
     /* 0x00 */ f32 rot;
     /* 0x04 */ f32 x;
     /* 0x08 */ f32 z;
     /* 0x0C */ s32 range[2];
-} UnkCam20A20;
+} HmfGridRect;
 
 void HmfLightLocalExec(HmfModel *);
 
 // Draw the cells within range[0] columns and range[1] rows of a point offset from (x, z) by the
 // angle.
-void Hu3DGridDrawRange(UnkCam20A20 *cam, HmfModel *model) {
+void Hu3DGridDrawRange(HmfGridRect *cam, HmfModel *model) {
     f32 mf[4][4];
     f32 ident[4][4];
     s32 *range;
@@ -342,16 +342,16 @@ void Hu3DGridDrawRange(UnkCam20A20 *cam, HmfModel *model) {
     MTXBufNum++;
 }
 
-typedef struct UnkCone20A20 {
+typedef struct HmfGridCone {
     /* 0x00 */ f32 rot;
     /* 0x04 */ f32 x;
     /* 0x08 */ f32 z;
     /* 0x0C */ f32 fov;
     /* 0x10 */ f32 len;
     /* 0x14 */ f32 dist;
-} UnkCone20A20; // size: 0x18
+} HmfGridCone; // size: 0x18
 
-s32 HuPointInTriXZ(f32 x, f32 z, UnkVec3s_8002048C *tri);
+s32 HuPointInTriXZ(f32 x, f32 z, HmfMapVtx *tri);
 
 #define CLAMP_S16(dst, expr)          \
     {                                 \
@@ -367,8 +367,8 @@ s32 HuPointInTriXZ(f32 x, f32 z, UnkVec3s_8002048C *tri);
 
 // Draw the cells that have a corner inside the triangle of the view: its tip is offset from (x, z)
 // by dist along angle rot, and it spreads fov degrees over length len.
-void Hu3DGridDrawView(UnkCone20A20 *view, HmfModel *model) {
-    UnkVec3s_8002048C tri[3];
+void Hu3DGridDrawView(HmfGridCone *view, HmfModel *model) {
+    HmfMapVtx tri[3];
     f32 mf[4][4];
     f32 ident[4][4];
     f32 *cone;
@@ -450,7 +450,7 @@ void Hu3DGridDrawView(UnkCone20A20 *view, HmfModel *model) {
 #undef CLAMP_S16
 
 // True if (x, z) is inside or on the triangle, seen from above.
-s32 HuPointInTriXZ(f32 x, f32 z, UnkVec3s_8002048C *tri) {
+s32 HuPointInTriXZ(f32 x, f32 z, HmfMapVtx *tri) {
     s32 i;
     s32 j;
     f32 r;
@@ -482,15 +482,15 @@ s32 HuPointInTriXZ(f32 x, f32 z, UnkVec3s_8002048C *tri) {
     }
 }
 
-typedef struct UnkSphere20A20 {
+typedef struct HmfGridCircle {
     /* 0x00 */ f32 unk00;
     /* 0x04 */ f32 x;
     /* 0x08 */ f32 z;
     /* 0x0C */ f32 r;
-} UnkSphere20A20;
+} HmfGridCircle;
 
 // Draw the cells whose center is within radius r of (x, z).
-void Hu3DGridDrawCircle(UnkSphere20A20 *area, HmfModel *model) {
+void Hu3DGridDrawCircle(HmfGridCircle *area, HmfModel *model) {
     f32 mf[4][4];
     f32 ident[4][4];
     f32 *r;
@@ -578,21 +578,21 @@ void Hu3DGridKill(s16 grid) {
     }
 }
 
-typedef struct UnkList_800221CC {
+typedef struct HmfHitList {
     /* 0x00 */ void **unk00;
     /* 0x04 */ u16 unk04;
     /* 0x06 */ u16 unk06;
-} UnkList_800221CC;
+} HmfHitList;
 
 // Allocate room for max faces in a hit list.
-void Hu3DGridHitListInit(UnkList_800221CC *list, u16 max) {
+void Hu3DGridHitListInit(HmfHitList *list, u16 max) {
     list->unk00 = HuMemAllocTag(max * 4, 0x55F0);
 }
 
-typedef struct UnkStruct_80021E64 {
+typedef struct HmfHitCircle {
     /* 0x00 */ Vec pos;
     /* 0x0C */ f32 radius;
-} UnkStruct_80021E64;
+} HmfHitCircle;
 
 typedef struct Hu3DAnimCell {
     /* 0x00 */ s32 offset;
@@ -602,7 +602,7 @@ typedef struct Hu3DAnimCell {
 typedef s32 (*Hu3DAnimHitFunc)();
 
 // Put into the list every face of the 3x3 cells around the position for which func returns true.
-void Hu3DGridHitCheck(s16 model, UnkList_800221CC *list, Hu3DAnimHitFunc func, UnkStruct_80021E64 *target) {
+void Hu3DGridHitCheck(s16 model, HmfHitList *list, Hu3DAnimHitFunc func, HmfHitCircle *target) {
     s32 x0;
     s32 x1;
     s32 z0;
@@ -653,17 +653,17 @@ void Hu3DGridHitCheck(s16 model, UnkList_800221CC *list, Hu3DAnimHitFunc func, U
     }
 }
 
-typedef struct UnkVtx20A20 {
+typedef struct HmfMapTriVtx {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
     /* 0x04 */ s16 z;
-} UnkVtx20A20;
+} HmfMapTriVtx;
 
-f32 HuTriBoundCircle(UnkVtx20A20 *v, s16 a, s16 b, s16 c, f32 *outX, f32 *outZ);
+f32 HuTriBoundCircle(HmfMapTriVtx *v, s16 a, s16 b, s16 c, f32 *outX, f32 *outZ);
 
 // Face test for Hu3DGridHitCheck: true if the face's bounding circle overlaps the target circle.
 // A quad is tested as two triangles.
-s32 Hu3DGridHitCircle(u16 cornerNum, s16 *indices, void *verts, UnkStruct_80021E64 *target) {
+s32 Hu3DGridHitCircle(u16 cornerNum, s16 *indices, void *verts, HmfHitCircle *target) {
     f32 x;
     f32 z;
     f32 r;
@@ -683,7 +683,7 @@ s32 Hu3DGridHitCircle(u16 cornerNum, s16 *indices, void *verts, UnkStruct_80021E
 }
 
 // Center of a triangle (x, z) and the distance to its farthest corner.
-f32 HuTriBoundCircle(UnkVtx20A20 *v, s16 a, s16 b, s16 c, f32 *outX, f32 *outZ) {
+f32 HuTriBoundCircle(HmfMapTriVtx *v, s16 a, s16 b, s16 c, f32 *outX, f32 *outZ) {
     f32 dx;
     f32 dz;
     f32 dx2;
@@ -709,7 +709,7 @@ f32 HuTriBoundCircle(UnkVtx20A20 *v, s16 a, s16 b, s16 c, f32 *outX, f32 *outZ) 
 }
 
 // Return the next face of a hit list, or NULL at the end.
-void *Hu3DGridHitListNext(UnkList_800221CC *list) {
+void *Hu3DGridHitListNext(HmfHitList *list) {
     if (list->unk06 == list->unk04) {
         return NULL;
     }
@@ -717,7 +717,7 @@ void *Hu3DGridHitListNext(UnkList_800221CC *list) {
 }
 
 // Move the read position of a hit list. mode: 0 from the start, 1 from here, 2 from the end.
-void Hu3DGridHitListSeek(UnkList_800221CC *list, s32 offset, u16 mode) {
+void Hu3DGridHitListSeek(HmfHitList *list, s32 offset, u16 mode) {
     s32 pos;
 
     switch (mode) {

@@ -595,7 +595,7 @@ extern s8 HmfPauseF;
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxCat(f32 *, f32 (*)[4], f32 (*)[4]);
-HuSprite_Unk84_Unk00_Struct *tidalToss_SprImageGet(s16 sprite, s16 index);
+HuSprBitmap *tidalToss_SprImageGet(s16 sprite, s16 index);
 
 // Build the water mesh once, then draw it with the waves.
 void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
@@ -614,8 +614,8 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
     TidalVtx *vtx;
     TidalTri *tri;
     TidalTossWave *wave;
-    HuSprite_Unk84_Unk00_Struct *tex;
-    HuSprite_Unk84_Struct *tlut;
+    HuSprBitmap *tex;
+    HuSprRes *tlut;
     Vtx_t *src;
     Vtx_t *dst;
     Gfx *gfx;
@@ -1224,7 +1224,7 @@ u16 tidalToss_ComSoloInput(omObjData *obj);
 
 // Per-frame update of the middle player.
 void tidalToss_SoloPlayerMain(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *work = obj->data;
+    MgPlayer *work = obj->data;
     TidalTossAi *ai = (TidalTossAi *)work->unk158;
     u8 pad = work->padNo;
     u16 input;
@@ -1548,12 +1548,12 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
     }
 }
 
-void tidalToss_PlayerPtrsGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, TidalTossAi **aiOut);
+void tidalToss_PlayerPtrsGet(omObjData *obj, MgPlayer **workOut, TidalTossAi **aiOut);
 
 // Computer input for the middle player. The return value is never set and not used.
 // state: 0 choose, 1 and 2 small jump, 3 to 5 high jump and pound.
 u16 tidalToss_ComSoloInput(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *work;
+    MgPlayer *work;
     TidalTossAi *ai;
     s16 pad;
     s32 input;
@@ -1618,7 +1618,7 @@ u16 tidalToss_ComSoloInput(omObjData *obj) {
 // Computer input for a ring player: jump when a wave gets close (higher difficulty reacts
 // more often) and walk back toward the float. The return value is never set and not used.
 u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     TidalTossAi *ai;
     TidalTossWave *wave;
     s32 input;
@@ -1681,8 +1681,8 @@ u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
 }
 
 // Return the work pointers of a player.
-void tidalToss_PlayerPtrsGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, TidalTossAi **aiOut) {
-    func_800E1BA8_minigame_ObjData *work = obj->data;
+void tidalToss_PlayerPtrsGet(omObjData *obj, MgPlayer **workOut, TidalTossAi **aiOut) {
+    MgPlayer *work = obj->data;
 
     *workOut = work;
     *aiOut = (TidalTossAi *)work->unk158;
@@ -1746,6 +1746,6 @@ s16 tidalToss_SprGrpCreate(s16 sprite, s16 count) {
 }
 
 // Get an image of a sprite.
-HuSprite_Unk84_Unk00_Struct *tidalToss_SprImageGet(s16 sprite, s16 index) {
+HuSprBitmap *tidalToss_SprImageGet(s16 sprite, s16 index) {
     return &HuSprResGet(sprite)->images[index];
 }

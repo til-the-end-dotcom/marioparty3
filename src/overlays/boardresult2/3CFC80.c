@@ -464,15 +464,15 @@ typedef struct BoardResult2Arr13 {
 typedef struct BoardResult2Ani {
     s16 v[7];
 } BoardResult2Ani;
-extern UnkMBGuideData *boardResult2_Tumble;
+extern MBGuide *boardResult2_Tumble;
 extern BoardResultSprites *boardResult2_BoardNameSprite;
 extern BoardResultSprites *boardResult2_LengthSprite;
 extern BoardResultSprites *boardResult2_HeaderSprite;
 extern BoardResultSprites *boardResult2_StatsRow[4];
 extern BoardResultSprites *boardResult2_ArrowSprite;
 extern BoardResult2Ani boardResult2_TumbleMotion;
-UnkMBGuideData *MBDGuideCreate(u32 *, s32);
-void MBDGuidePosSet(UnkMBGuideData *, s16, s16);
+MBGuide *MBDGuideCreate(u32 *, s32);
+void MBDGuidePosSet(MBGuide *, s16, s16);
 s16 boardResult2_LoadFaceMotion(s32);
 
 // Create the sprites and Tumble of the statistics pages.

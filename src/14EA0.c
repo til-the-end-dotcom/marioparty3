@@ -20,7 +20,7 @@ void HmfAnimFlagSet(s16, u8, u8);
 void Hu3DMtxSubMatrix(f32 (*)[4], s32, s32, f32 (*)[3]);
 f32 Hu3DMtxDeterminant33(f32 *);
 
-typedef struct UnkStruct_800CBB60 {
+typedef struct HmfSprModel {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ u16 unk02;
     /* 0x04 */ s16 unk04;
@@ -44,14 +44,14 @@ typedef struct UnkStruct_800CBB60 {
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ char unk1E[2];
     /* 0x20 */ s32 unk20;
-} UnkStruct_800CBB60; // size: 0x24
+} HmfSprModel; // size: 0x24
 
-extern UnkStruct_800CBB60 *HmfSprData;
+extern HmfSprModel *HmfSprData;
 extern u8 HmfSprInitF;
 extern u16 HmfSprMax;
 void HmfSprAttrChange(s16, s32, s32);
 
-typedef struct UnkStruct_800D1714 {
+typedef struct HmfAnimPlayer {
     /* 0x00 */ s16 dataNo;
     /* 0x02 */ s16 frame;
     /* 0x04 */ s16 bank;
@@ -59,18 +59,18 @@ typedef struct UnkStruct_800D1714 {
     /* 0x08 */ char unk8[2];
     /* 0x0A */ u8 flags;
     /* 0x0B */ u8 speed;
-} UnkStruct_800D1714; // size: 0xC
+} HmfAnimPlayer; // size: 0xC
 
-extern UnkStruct_800D1714 *HmfAnimTbl;
+extern HmfAnimPlayer *HmfAnimTbl;
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
 
-typedef struct UnkStruct_80016784 {
+typedef struct HmfBakedMotion {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ s16 unk02;
     /* 0x04 */ void *unk04;
     /* 0x08 */ void *unk08;
-} UnkStruct_80016784; // size: 0xC
+} HmfBakedMotion; // size: 0xC
 
 extern void *Hu3DMtxBakeBuf;
 extern void *Hu3DMtxBakeIdx;
@@ -79,7 +79,7 @@ extern f32 Hu3DMtxStack[][4][4];
 extern s16 Hu3DMtxStackNo;
 void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
 void Hu3DNodeMtxWalk(HmfData *, s16, s16);
-void Hu3DMotionBakeMain(s16, s16, UnkStruct_80016784 *, s16);
+void Hu3DMotionBakeMain(s16, s16, HmfBakedMotion *, s16);
 s32 Hu3DObjIndexGet(HmfData *, s32);
 
 extern u8 Hu3DBufNum;
@@ -96,7 +96,7 @@ void HmfSprInit(s32 max) {
         HmfSprBufTbl[i] = HuMemAllocTag(count * 128, 30000);
         ((void **)&D_800D1360)[i] = HuMemAllocTag(count * 256, 30000);
     }
-    HmfSprData = HuMemAllocTag(count * sizeof(UnkStruct_800CBB60), 30000);
+    HmfSprData = HuMemAllocTag(count * sizeof(HmfSprModel), 30000);
     for (i = 0; i < count; i++) {
         HmfSprData[i].unk00 = -1;
     }
@@ -117,20 +117,20 @@ void HmfSprBufferSet(void) {
     }
 }
 
-typedef struct UnkStruct_800D408C_Frame {
+typedef struct HmfAnimFrame {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
     /* 0x04 */ u8 unk4;
     /* 0x05 */ u8 unk5;
     /* 0x06 */ u8 unk6;
     /* 0x07 */ char unk7;
-} UnkStruct_800D408C_Frame; // size: 0x8
+} HmfAnimFrame; // size: 0x8
 
-typedef struct UnkStruct_800D408C_Entry {
+typedef struct HmfAnimBank {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
-    /* 0x04 */ UnkStruct_800D408C_Frame *unk4;
-} UnkStruct_800D408C_Entry; // size: 0x8
+    /* 0x04 */ HmfAnimFrame *unk4;
+} HmfAnimBank; // size: 0x8
 
 typedef struct UnkStruct_800D408C_Tex {
     /* 0x00 */ u16 unk0;
@@ -142,7 +142,7 @@ typedef struct UnkStruct_800D408C_Tex {
     /* 0x10 */ void *unk10;
 } UnkStruct_800D408C_Tex; // size: 0x14
 
-typedef struct UnkStruct_800D408C {
+typedef struct HmfAnimData {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ s16 unk02;
     /* 0x04 */ s16 unk04;
@@ -150,11 +150,11 @@ typedef struct UnkStruct_800D408C {
     /* 0x08 */ u16 unk08;
     /* 0x0A */ char unk0A[2];
     /* 0x0C */ UnkStruct_800D408C_Tex *unk0C;
-    /* 0x10 */ UnkStruct_800D408C_Entry *unk10;
+    /* 0x10 */ HmfAnimBank *unk10;
     /* 0x14 */ void *unk14;
-} UnkStruct_800D408C; // size: 0x18
+} HmfAnimData; // size: 0x18
 
-extern UnkStruct_800D408C *HuAnimDataTbl;
+extern HmfAnimData *HuAnimDataTbl;
 
 s16 HuAnimDataRead(void *);
 
@@ -206,7 +206,7 @@ u16 HmfSprModelLink(s16 spr, u16 flags) {
 
 // Clear then set flags of an HmfSpr model.
 void HmfSprAttrChange(s16 spr, s32 clearBits, s32 setBits) {
-    UnkStruct_800CBB60 *p = &HmfSprData[spr];
+    HmfSprModel *p = &HmfSprData[spr];
 
     p->attr = setBits | (p->attr & ~clearBits);
 }
@@ -250,7 +250,7 @@ void HmfSprColorSet(s16 spr, s32 r, s32 g, s32 b) {
 
 // Restart the animation and show the model.
 void HmfSprRestart(s16 spr) {
-    UnkStruct_800CBB60 *p = &HmfSprData[spr];
+    HmfSprModel *p = &HmfSprData[spr];
 
     p->unk0A = 0;
     p->unk04 = 0;
@@ -291,10 +291,10 @@ extern s8 HmfPauseF;
 void HmfSprExec(s32 steps) {
     s16 i;
     s16 j;
-    UnkStruct_800CBB60 *p;
+    HmfSprModel *p;
     HmfData *hmf;
-    UnkStruct_800D408C *anim;
-    UnkStruct_800D408C_Entry *entry;
+    HmfAnimData *anim;
+    HmfAnimBank *entry;
     UnkStruct_800D408C_Tex *tex;
     u8 *key;
     u16 end;
@@ -519,10 +519,10 @@ void HmfSprClose(void) {
 }
 
 // Bake the model's current motion into matrices, one set every step frames.
-UnkStruct_80016784 *Hu3DMotionBake(s16 modelId, s16 step) {
+HmfBakedMotion *Hu3DMotionBake(s16 modelId, s16 step) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].motionNo];
-    UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
+    HmfBakedMotion *bake = HuMemMemoryAllocPerm(sizeof(HmfBakedMotion));
 
     bake->unk08 = HuMemMemoryAllocPerm(((motion->unk02 + step) / step) * (s32)sizeof(Mtx) * hmf->unk16);
     bake->unk04 = HuMemMemoryAllocPerm(hmf->unk16 * sizeof(s16));
@@ -533,11 +533,11 @@ UnkStruct_80016784 *Hu3DMotionBake(s16 modelId, s16 step) {
 }
 
 // Bake the motion for one named object only.
-UnkStruct_80016784 *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
+HmfBakedMotion *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].motionNo];
     s32 objIdx = Hu3DObjIndexGet(hmf, objName);
-    UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
+    HmfBakedMotion *bake = HuMemMemoryAllocPerm(sizeof(HmfBakedMotion));
 
     bake->unk08 = HuMemMemoryAllocPerm((motion->unk02 + step) / step * sizeof(Mtx));
     bake->unk04 = HuMemMemoryAllocPerm(hmf->unk16 * sizeof(s16));
@@ -548,7 +548,7 @@ UnkStruct_80016784 *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
 }
 
 // Fill a baked table by stepping through the motion.
-void Hu3DMotionBakeMain(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 objIdx) {
+void Hu3DMotionBakeMain(s16 modelId, s16 step, HmfBakedMotion *bake, s16 objIdx) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].motionNo];
     s16 i;
@@ -591,7 +591,7 @@ void Hu3DMtxCat(const f32 a[4][4], const f32 b[4][4], f32 dst[4][4]);
 
 // Walk the model's node tree and write the matrix of each object, or only of objIdx.
 void Hu3DNodeMtxWalk(HmfData *hmf, s16 nodeIdx, s16 objIdx) {
-    HmfData_Unk80_Entry *node = &hmf->unk80[nodeIdx];
+    HmfNodeData *node = &hmf->unk80[nodeIdx];
     f32 mtx[4][4];
     s8 changed;
     s16 i;
@@ -639,7 +639,7 @@ void Hu3DNodeMtxWalk(HmfData *hmf, s16 nodeIdx, s16 objIdx) {
 void Hu3DMtxCopy(f32 (*dst)[4], f32 (*src)[4]);
 
 // Pose a model from a baked table at the given frame, and stop its own motion.
-void Hu3DMotionBakeSet(s16 modelId, UnkStruct_80016784 *bake, s16 frame) {
+void Hu3DMotionBakeSet(s16 modelId, HmfBakedMotion *bake, s16 frame) {
     HmfData *hmf;
     s16 i;
     s16 idx;
@@ -660,19 +660,19 @@ void Hu3DMotionBakeSet(s16 modelId, UnkStruct_80016784 *bake, s16 frame) {
     }
 }
 
-typedef struct UnkMtxAnim {
+typedef struct HmfBakedMtx {
     /* 0x00 */ s16 count;
     /* 0x02 */ s16 step;
     /* 0x04 */ char unk04[4];
     /* 0x08 */ f32 (*mtx)[4][4];
-} UnkMtxAnim;
+} HmfBakedMtx;
 
 void HuMtxIdentF(Mtx *);
 void Hu3DMtxRotApply(f32 mf[4][4], f32 x, f32 y, f32 z);
 void Hu3DMtxScaleApply(f32 mf[4][4], f32 x, f32 y, f32 z);
 
 // Build a world matrix from the model's transform and one baked matrix.
-void Hu3DMotionBakeMtxGet(s16 model, UnkMtxAnim *anim, Mtx *mtx, s16 frame) {
+void Hu3DMotionBakeMtxGet(s16 model, HmfBakedMtx *anim, Mtx *mtx, s16 frame) {
     HmfModel *m = &HmfModelData[model];
 
     if (frame >= anim->count) {
@@ -694,14 +694,14 @@ void Hu3DMotionBakeMtxGet(s16 model, UnkMtxAnim *anim, Mtx *mtx, s16 frame) {
     guMtxCatF(anim->mtx[frame / anim->step], (f32(*)[4])mtx, (f32(*)[4])mtx);
 }
 
-typedef struct UnkStruct_80017320 {
+typedef struct HmfBakedMotionView {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ void *unk04;
     /* 0x08 */ void *unk08;
-} UnkStruct_80017320;
+} HmfBakedMotionView;
 
 // Free a baked table.
-void Hu3DMotionBakeKill(UnkStruct_80017320 *bake) {
+void Hu3DMotionBakeKill(HmfBakedMotionView *bake) {
     HuMemMemoryFreePerm(bake->unk08);
     HuMemMemoryFreePerm(bake->unk04);
     HuMemMemoryFreePerm(bake);
@@ -719,8 +719,8 @@ void Hu3DModelObjReplace(s16 srcModelId, char *name1, s16 dstModelId, char *name
     s16 j;
     s16 k;
     s16 m;
-    HmfData_Unk68_Entry *entry;
-    HmfData_Unk80_Entry *node;
+    HmfHierNode *entry;
+    HmfNodeData *node;
 
     src = HmfModelData[srcModelId].hmf;
     dst = HmfModelData[dstModelId].hmf;
@@ -744,7 +744,7 @@ void Hu3DModelObjReplace(s16 srcModelId, char *name1, s16 dstModelId, char *name
         osSyncPrintf("Can't find ObjName %s\n", name2);
         return;
     }
-    if (dst->unk80 == (HmfData_Unk80_Entry *)-1) {
+    if (dst->unk80 == (HmfNodeData *)-1) {
         for (k = 0; k < dst->unk64; k++) {
             entry = &dst->unk68[k];
             if (entry->unk00 == j) {
@@ -813,7 +813,7 @@ s16 HuCharTexAnimLoad(s16 model, s16 variant, s16 chr, s32 dataNum) {
 
 // Start a character's texture animation at entry anim, or turn it off with -1.
 void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
-    UnkStruct_800D1714 *p;
+    HmfAnimPlayer *p;
 
     if (HuTexAnimCharSlot[chr][variant] != 0xFF) {
         if (anim == -1) {
@@ -832,7 +832,7 @@ void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
 
 // Set the position inside a character's texture animation.
 void HuCharTexAnimTimeSet(s32 unused, s16 variant, s16 chr, s16 key, s16 time) {
-    UnkStruct_800D1714 *p = &HmfAnimTbl[HuTexAnimCharSlot[chr][variant]];
+    HmfAnimPlayer *p = &HmfAnimTbl[HuTexAnimCharSlot[chr][variant]];
 
     p->frame = key;
     p->time = time;

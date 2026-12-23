@@ -142,9 +142,9 @@ typedef struct SnowballSummitPlayerEdge {
 typedef struct SnowballSummitBackdrop {
     /* 0x00 */ s32 state;
     /* 0x04 */ char unk04[8];
-    /* 0x0C */ HuSprite_Unk84_Struct *left;
+    /* 0x0C */ HuSprRes *left;
     /* 0x10 */ char unk10[4];
-    /* 0x14 */ HuSprite_Unk84_Struct *right;
+    /* 0x14 */ HuSprRes *right;
 } SnowballSummitBackdrop;
 
 typedef struct SnowballSummitPlayerMotion {

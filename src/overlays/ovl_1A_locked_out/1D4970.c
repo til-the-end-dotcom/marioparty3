@@ -310,7 +310,7 @@ void lockedOut_FloorCreate(omObjData *obj) {
     obj->func = NULL;
 }
 
-#define LO_PLAYER(i) ((LockedOutPlayer *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[i]->data)->unk158)
+#define LO_PLAYER(i) ((LockedOutPlayer *)((MgPlayer *)MgPlayerObjs[i]->data)->unk158)
 
 // Messages, timer, the next round after each elimination, and the result.
 void lockedOut_GameUpdate(omObjData *obj) {
@@ -801,7 +801,7 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
     LockedOutTbl chrIndex = lockedOut_ChrIndexTbl;
     Vec pos;
     s32 flags;
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     LockedOutPlayer *player;
     LockedOutBlock *door;
     omObjData *keyObj;
@@ -1108,7 +1108,7 @@ void lockedOut_EffectSpawn(omObjData *obj, f32 x, f32 y, f32 z) {
     }
 }
 
-void lockedOut_PlayerDataGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2);
+void lockedOut_PlayerDataGet(omObjData *arg0, MgPlayer **arg1, s32 *arg2);
 typedef struct LockedOutCpuKeyView {
     /* 0x00 */ u8 state;
     /* 0x01 */ u8 grabbableF;
@@ -1125,7 +1125,7 @@ typedef struct LockedOutCpuKeyView {
 
 // CPU: fetch a key, usually of the right color, and take it to a door.
 u16 lockedOut_CpuPlay(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     LockedOutPlayer *player;
     f32 unused[4][4];
     omObjData *holder;
@@ -1226,8 +1226,8 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
 }
 
 // Return a player object's data and its Locked Out data.
-void lockedOut_PlayerDataGet(omObjData *obj, func_800E1BA8_minigame_ObjData **outData, s32 *outPlayer) {
-    func_800E1BA8_minigame_ObjData *data = obj->data;
+void lockedOut_PlayerDataGet(omObjData *obj, MgPlayer **outData, s32 *outPlayer) {
+    MgPlayer *data = obj->data;
 
     *outData = data;
     *outPlayer = data->unk158;
@@ -1394,7 +1394,7 @@ void Hu3DModelHookSet(s16, s16, char *);
 
 // Push keys out of an object, and let a player grab or throw one.
 void lockedOut_KeyCollide(omObjData *obj, u8 isPlayer, u8 grab) {
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     LockedSetupEnt *extra;
     Vec pos;
     omObjData *keyObj;
@@ -1570,6 +1570,6 @@ s16 lockedOut_SprGrpMake(s16 sprite, s16 count) {
 }
 
 // A sprite's picture entry.
-HuSprite_Unk84_Unk00_Struct *lockedOut_SprBmpGet(s16 sprite, s16 index) {
+HuSprBitmap *lockedOut_SprBmpGet(s16 sprite, s16 index) {
     return &HuSprResGet(sprite)->images[index];
 }

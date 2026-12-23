@@ -1,12 +1,12 @@
 #include "common.h"
 #include "ovl_81.h"
 
-typedef struct UnkE78B0 {
+typedef struct MBDVibrateWork {
     s16 playerNo;
     s16 strength;
     s16 wait;
     Process *proc;
-} UnkE78B0; // sizeof 0xC
+} MBDVibrateWork; // sizeof 0xC
 
 void MBDPlayerVibrate(s16, s16);
 
@@ -43,7 +43,7 @@ void MBDPlayerVibrate(s16 playerNo, s16 vibrationStrength) {
 
 // Repeat the pattern with a pause in between.
 void sMBDPlayerVibrateProc(void) {
-    UnkE78B0 *work = (UnkE78B0 *)HuPrcCurrentGet()->user_data;
+    MBDVibrateWork *work = (MBDVibrateWork *)HuPrcCurrentGet()->user_data;
 
     while (1) {
         MBDPlayerVibrate(work->playerNo, work->strength);
@@ -55,11 +55,11 @@ void sMBDPlayerVibrateProc(void) {
 void *MBDPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime) {
     Process *process;
     s16 period;
-    UnkE78B0 *work;
+    MBDVibrateWork *work;
     static s8 mbdVibrateTimeTbl[] = { 5, 10, 10, 20, 20, 30 };
 
     period = mbdVibrateTimeTbl[vibrateStrength] + sleepTime;
-    work = HuMemMemoryAllocTemp(sizeof(UnkE78B0));
+    work = HuMemMemoryAllocTemp(sizeof(MBDVibrateWork));
 
     if (work != NULL) {
         work->playerNo = playerNo;
@@ -74,7 +74,7 @@ void *MBDPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime
 }
 
 // Stop the rumble.
-void MBDPlayerVibrateObjKill(UnkE78B0 *work) {
+void MBDPlayerVibrateObjKill(MBDVibrateWork *work) {
     if (work != NULL) {
         omDelPrcObj(work->proc);
         HuMemMemoryFreeTemp(work);

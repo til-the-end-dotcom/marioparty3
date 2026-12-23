@@ -1430,7 +1430,7 @@ extern Gfx toadstoolTitan_BackDl[];
 // Draw the background.
 void toadstoolTitan_BackDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *img;
+    HuSprBitmap *img;
     f32 sx;
     f32 sy;
     f32 ox;

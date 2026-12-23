@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-typedef struct UnkStruct_800D59F8 {
+typedef struct HmfVtxAnim {
     /* 0x00 */ void *file;
     /* 0x04 */ u8 *data;
     /* 0x08 */ u8 *keys;
@@ -11,9 +11,9 @@ typedef struct UnkStruct_800D59F8 {
     /* 0x0E */ s16 keyNum;
     /* 0x10 */ s16 keyStep;
     /* 0x12 */ char unk12[2];
-} UnkStruct_800D59F8; // size: 0x14
+} HmfVtxAnim; // size: 0x14
 
-extern UnkStruct_800D59F8 *HuVtxAnmTbl;
+extern HmfVtxAnim *HuVtxAnmTbl;
 void HuVtxAnmKill(s32 id);
 void *HuMemAlloc(s32 size);
 
@@ -30,7 +30,7 @@ void HuVtxAnmInit(void) {
 // Registers vertex animation data: total frames, key count and frames per key. Returns its id, or
 // -1.
 s32 HuVtxAnmCreate(void *file, u8 *data) {
-    UnkStruct_800D59F8 *entry;
+    HmfVtxAnim *entry;
     s16 i;
 
     for (i = 0; i < 16; i++) {
@@ -67,7 +67,7 @@ void HuVtxAnmKillAll(void) {
     }
 }
 
-typedef struct UnkStruct_80030208_Unk58 {
+typedef struct HmfVtxAnimWork {
     /* 0x00 */ s16 count;
     /* 0x02 */ s16 bufKey0;
     /* 0x04 */ s16 bufKey1;
@@ -77,22 +77,22 @@ typedef struct UnkStruct_80030208_Unk58 {
     /* 0x10 */ u8 *color;
     /* 0x14 */ u8 *color1;
     /* 0x18 */ u8 *flags;
-} UnkStruct_80030208_Unk58; // size: 0x1C
+} HmfVtxAnimWork; // size: 0x1C
 
-typedef struct UnkStruct_80030208 {
+typedef struct HmfVtxAnimModelView {
     /* 0x00 */ char unk00[0x18];
     /* 0x18 */ u16 vtxNum;
     /* 0x1A */ char unk1A[0x26];
     /* 0x40 */ Vtx *vtx;
     /* 0x44 */ char unk44[0x14];
-    /* 0x58 */ UnkStruct_80030208_Unk58 *unk58;
-} UnkStruct_80030208;
+    /* 0x58 */ HmfVtxAnimWork *unk58;
+} HmfVtxAnimModelView;
 
 extern s16 Hu3DMallocTag;
 
 // Gives a model work buffers holding two decoded key frames, starting from its current vertices.
-void HuVtxAnmWorkCreate(UnkStruct_80030208 *hmf) {
-    UnkStruct_80030208_Unk58 *work;
+void HuVtxAnmWorkCreate(HmfVtxAnimModelView *hmf) {
+    HmfVtxAnimWork *work;
     Vtx *vtx;
     s16 *pos;
     u8 *color;
@@ -109,7 +109,7 @@ void HuVtxAnmWorkCreate(UnkStruct_80030208 *hmf) {
         HuMemFree(work);
     }
     count = hmf->vtxNum;
-    work = HuMemAllocTag(sizeof(UnkStruct_80030208_Unk58), Hu3DMallocTag);
+    work = HuMemAllocTag(sizeof(HmfVtxAnimWork), Hu3DMallocTag);
     hmf->unk58 = work;
     work->count = count;
     work->pos = pos = HuMemAllocTag(count * 6, Hu3DMallocTag);
@@ -134,22 +134,22 @@ void HuVtxAnmWorkCreate(UnkStruct_80030208 *hmf) {
     }
 }
 
-typedef struct UnkStruct_80031324_Shape {
+typedef struct HmfShape {
     /* 0x00 */ char unk00[0x1C];
     /* 0x1C */ u16 count;
     /* 0x1E */ char unk1E[0xA];
     /* 0x28 */ s16 *idx;
     /* 0x2C */ s16 *pos;
     /* 0x30 */ s8 *color;
-} UnkStruct_80031324_Shape; // size: 0x34
+} HmfShape; // size: 0x34
 
-typedef struct UnkStruct_80031324_Key {
+typedef struct HmfShapeKey {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 frameNum;
     /* 0x04 */ s16 *shape;
-} UnkStruct_80031324_Key; // size: 0x8
+} HmfShapeKey; // size: 0x8
 
-typedef struct UnkStruct_80031324 {
+typedef struct HmfShapeAnimModelView {
     /* 0x00 */ char unk00[0x18];
     /* 0x18 */ u16 vtxNum;
     /* 0x1A */ char unk1A[0xA];
@@ -158,25 +158,25 @@ typedef struct UnkStruct_80031324 {
     /* 0x40 */ Vtx_t *vtx;
     /* 0x44 */ Vtx_t *vtxBuf[3];
     /* 0x50 */ char unk50[8];
-    /* 0x58 */ UnkStruct_80030208_Unk58 *work;
+    /* 0x58 */ HmfVtxAnimWork *work;
     /* 0x5C */ s16 *vtxIdx;
     /* 0x60 */ char unk60[0x54];
-    /* 0xB4 */ UnkStruct_80031324_Shape *shape;
-    /* 0xB8 */ UnkStruct_80031324_Key *key;
-} UnkStruct_80031324;
+    /* 0xB4 */ HmfShape *shape;
+    /* 0xB8 */ HmfShapeKey *key;
+} HmfShapeAnimModelView;
 
-typedef struct UnkStruct_800303C8 {
+typedef struct HmfVtxAnimRefView {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ u8 animId;
     /* 0x09 */ char unk09[0x5B];
-    /* 0x64 */ UnkStruct_80031324 *hmf;
-} UnkStruct_800303C8;
+    /* 0x64 */ HmfShapeAnimModelView *hmf;
+} HmfVtxAnimRefView;
 
-void HuVtxAnmInterp(UnkStruct_80031324 *, s16, f32);
-void HuVtxAnmShapeExec(UnkStruct_80031324 *hmf, f32 frame);
+void HuVtxAnmInterp(HmfShapeAnimModelView *, s16, f32);
+void HuVtxAnmShapeExec(HmfShapeAnimModelView *hmf, f32 frame);
 
 // Applies a model's vertex animation at `frame`, using whichever of the two formats it has.
-void HuVtxAnmExec(UnkStruct_800303C8 *model, f32 frame) {
+void HuVtxAnmExec(HmfVtxAnimRefView *model, f32 frame) {
     if (model->hmf->shape != NULL) {
         HuVtxAnmShapeExec(model->hmf, frame);
     } else {
@@ -185,12 +185,12 @@ void HuVtxAnmExec(UnkStruct_800303C8 *model, f32 frame) {
 }
 
 extern u8 Hu3DBufNo;
-void HuVtxAnmKeyDecode(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame);
+void HuVtxAnmKeyDecode(HmfVtxAnim *entry, HmfShapeAnimModelView *hmf, HmfVtxAnimWork *work, s16 frame);
 
 // Decodes the key frames around `frame` if needed and blends positions and colors between them.
-void HuVtxAnmInterp(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
-    UnkStruct_800D59F8 *entry;
-    UnkStruct_80030208_Unk58 *work;
+void HuVtxAnmInterp(HmfShapeAnimModelView *hmf, s16 id, f32 frame) {
+    HmfVtxAnim *entry;
+    HmfVtxAnimWork *work;
     s16 k0;
     s16 k1;
     s16 j;
@@ -339,7 +339,7 @@ void HuVtxAnmInterp(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     col[n] = val + col[n];
 
 // Builds key `frame` from the other buffer plus packed per-vertex differences (4, 8 or 16 bits).
-void HuVtxAnmKeyDecode(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame) {
+void HuVtxAnmKeyDecode(HmfVtxAnim *entry, HmfShapeAnimModelView *hmf, HmfVtxAnimWork *work, s16 frame) {
     u8 *p;
     u8 *stream;
     u8 *idx;
@@ -480,8 +480,8 @@ void HuVtxAnmKeyDecode(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkSt
 extern u8 Hu3DBufNo;
 
 // The other format: copies the listed vertices of the shape chosen for this frame over the model's.
-void HuVtxAnmShapeExec(UnkStruct_80031324 *hmf, f32 frame) {
-    UnkStruct_80031324_Shape *shape;
+void HuVtxAnmShapeExec(HmfShapeAnimModelView *hmf, f32 frame) {
+    HmfShape *shape;
     Vtx_t *src;
     Vtx_t *dst;
     s16 *idx;

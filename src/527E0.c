@@ -13,7 +13,7 @@ typedef struct {
         u8 fxMix;
         char unk08[8];
     } data;
-} UnkSndpEvent;
+} HuSndpEvent;
 
 typedef struct {
     /* 0x00 */ ALVoice voice;
@@ -24,7 +24,7 @@ typedef struct {
     /* 0x2C */ s16 vol;
     /* 0x2E */ ALPan pan;
     /* 0x2F */ u8 fxMix;
-} UnkSndState; // size 0x30
+} HuSndpState; // size 0x30
 
 #define AL_SNDP_PLAY_EVT 0
 #define AL_SNDP_STOP_EVT 1
@@ -39,28 +39,28 @@ typedef struct {
     /* 0x00 */ s32 maxSounds;
     /* 0x04 */ s32 maxEvents;
     /* 0x08 */ ALHeap *heap;
-} UnkSndpConfig;
+} HuSndpConfig;
 
 typedef struct {
     /* 0x00 */ ALPlayer node;
     /* 0x14 */ ALEventQueue evtq;
-    /* 0x28 */ UnkSndpEvent nextEvent;
+    /* 0x28 */ HuSndpEvent nextEvent;
     /* 0x38 */ ALSynth *drvr;
     /* 0x3C */ s32 target;
-    /* 0x40 */ UnkSndState *sndState;
+    /* 0x40 */ HuSndpState *sndState;
     /* 0x44 */ s32 maxSounds;
     /* 0x48 */ s32 frameTime;
     /* 0x4C */ s32 nextDelta;
     /* 0x50 */ s32 curTime;
-} UnkSndPlayer;
+} HuSndpPlayer;
 
 typedef struct {
     /* 0x00 */ ALLink node;
     /* 0x08 */ s32 delta;
-    /* 0x0C */ UnkSndpEvent evt;
-} UnkSndpEventListItem;
+    /* 0x0C */ HuSndpEvent evt;
+} HuSndpEventItem;
 
-void HuSndpHandleEvent(UnkSndPlayer *, UnkSndpEvent *);
+void HuSndpHandleEvent(HuSndpPlayer *, HuSndpEvent *);
 void HuSndpRemoveEvents(ALEventQueue *evtq, void *state);
 s32 HuSndpDivTime(s32 a, f32 b);
 s32 alSynAllocVoice(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc);
@@ -72,25 +72,25 @@ void alSynSetVol(ALSynth *synth, ALVoice *v, s16 volume, ALMicroTime t);
 void alSynSetFXMix(ALSynth *synth, ALVoice *v, u8 fxmix);
 void alSynSetPan(ALSynth *synth, ALVoice *v, u8 pan);
 
-s32 HuSndpVoiceHandler(UnkSndPlayer *sndp);
+s32 HuSndpVoiceHandler(HuSndpPlayer *sndp);
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 
 // Allocate the sound states and event queue, and add the player to the synthesizer.
-void HuSndpNew(UnkSndPlayer *sndp, UnkSndpConfig *c) {
+void HuSndpNew(HuSndpPlayer *sndp, HuSndpConfig *c) {
     u8 *ptr;
-    UnkSndpEvent evt;
+    HuSndpEvent evt;
     u32 i;
 
     sndp->maxSounds = c->maxSounds;
     sndp->target = -1;
     sndp->frameTime = 16000;
-    ptr = alHeapDBAlloc(0, 0, c->heap, 1, c->maxSounds * sizeof(UnkSndState));
-    sndp->sndState = (UnkSndState *)ptr;
+    ptr = alHeapDBAlloc(0, 0, c->heap, 1, c->maxSounds * sizeof(HuSndpState));
+    sndp->sndState = (HuSndpState *)ptr;
     for (i = 0; i < c->maxSounds; i++) {
-        ((UnkSndState *)ptr)[i].sound = 0;
+        ((HuSndpState *)ptr)[i].sound = 0;
     }
 
-    ptr = alHeapDBAlloc(0, 0, c->heap, 1, c->maxEvents * sizeof(UnkSndpEventListItem));
+    ptr = alHeapDBAlloc(0, 0, c->heap, 1, c->maxEvents * sizeof(HuSndpEventItem));
     alEvtqNew(&sndp->evtq, (ALEventListItem *)ptr, c->maxEvents);
 
     sndp->drvr = &alGlobals->drvr;
@@ -105,8 +105,8 @@ void HuSndpNew(UnkSndPlayer *sndp, UnkSndpConfig *c) {
 }
 
 // Player callback: handle all events that are due and return the time until the next one.
-s32 HuSndpVoiceHandler(UnkSndPlayer *sndp) {
-    UnkSndpEvent evt;
+s32 HuSndpVoiceHandler(HuSndpPlayer *sndp) {
+    HuSndpEvent evt;
 
     do {
         switch (sndp->nextEvent.type) {
@@ -126,10 +126,10 @@ s32 HuSndpVoiceHandler(UnkSndPlayer *sndp) {
 }
 
 // Carry out one sound event (play, stop, pan, volume, pitch, effect mix, decay, end).
-void HuSndpHandleEvent(UnkSndPlayer *sndp, UnkSndpEvent *event) {
+void HuSndpHandleEvent(HuSndpPlayer *sndp, HuSndpEvent *event) {
     ALVoiceConfig vc;
-    UnkSndpEvent evt;
-    UnkSndState *state;
+    HuSndpEvent evt;
+    HuSndpState *state;
     ALSound *sound;
     ALVoice *voice;
     s16 vol;
@@ -240,16 +240,16 @@ void HuSndpHandleEvent(UnkSndPlayer *sndp, UnkSndpEvent *event) {
 void HuSndpRemoveEvents(ALEventQueue *evtq, void *state) {
     ALLink *thisNode;
     ALLink *nextNode;
-    UnkSndpEventListItem *thisItem;
-    UnkSndpEventListItem *nextItem;
+    HuSndpEventItem *thisItem;
+    HuSndpEventItem *nextItem;
     OSIntMask mask;
 
     mask = osSetIntMask(OS_IM_NONE);
     thisNode = evtq->allocList.next;
     while (thisNode != NULL) {
         nextNode = thisNode->next;
-        thisItem = (UnkSndpEventListItem *)thisNode;
-        nextItem = (UnkSndpEventListItem *)nextNode;
+        thisItem = (HuSndpEventItem *)thisNode;
+        nextItem = (HuSndpEventItem *)nextNode;
         if (thisItem->evt.state == state) {
             if (nextItem != NULL) {
                 nextItem->delta += thisItem->delta;

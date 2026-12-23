@@ -567,15 +567,15 @@ typedef struct DuelResult2Arr11 {
 typedef struct DuelResult2Ani {
     s16 v[7];
 } DuelResult2Ani;
-extern UnkMBGuideData *duelResult2_Tumble;
+extern MBGuide *duelResult2_Tumble;
 extern BoardResultSprites *duelResult2_BoardNameSprite;
 extern BoardResultSprites *duelResult2_LengthSprite;
 extern BoardResultSprites *duelResult2_HeaderSprite;
 extern BoardResultSprites *duelResult2_StatsRow[2];
 extern BoardResultSprites *duelResult2_ArrowSprite;
 extern DuelResult2Ani duelResult2_TumbleMotion;
-UnkMBGuideData *MBDGuideCreate(u32 *, s32);
-void MBDGuidePosSet(UnkMBGuideData *, s16, s16);
+MBGuide *MBDGuideCreate(u32 *, s32);
+void MBDGuidePosSet(MBGuide *, s16, s16);
 
 // Create the sprites and Tumble of the statistics pages.
 void duelResult2_StatsSpritesCreate(void) {

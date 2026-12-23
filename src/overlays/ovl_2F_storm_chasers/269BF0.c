@@ -453,7 +453,7 @@ typedef struct StormChasersBackdrop {
     /* 0x00 */ s32 state;
     /* 0x04 */ s32 sprite;
     /* 0x08 */ s32 model;
-    /* 0x0C */ HuSprite_Unk84_Struct *image;
+    /* 0x0C */ HuSprRes *image;
 } StormChasersBackdrop; // sizeof 0x10
 extern StormChasersBackdrop stormChasers_Backdrop;
 
@@ -483,7 +483,7 @@ void stormChasers_BackdropUpdate(void) {
 
 extern s32 stormChasers_BackdropFile;
 extern s32 stormChasers_BackdropModel;
-extern HuSprite_Unk84_Struct *stormChasers_BackdropImage;
+extern HuSprRes *stormChasers_BackdropImage;
 
 void stormChasers_BackdropDraw();
 void stormChasers_BackdropUpdate();

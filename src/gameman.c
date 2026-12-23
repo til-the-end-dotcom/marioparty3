@@ -10,7 +10,7 @@
 #include "game/object.h"
 #include "game/util.h"
 
-extern str800D5298 HuAudConfig;
+extern HuAudSettings HuAudConfig;
 extern void *HuGameThreadMesgQ;
 extern u8 GWComForceF[];
 extern f32 CZoomM[];

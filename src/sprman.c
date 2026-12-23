@@ -74,7 +74,7 @@ extern HuSprAnmDesc *HuSprPalAnmTbl[0x100];
 extern u16 HuSprPalAnimNum;
 extern u16 HuSprResNum;
 extern u16 D_800CB8A0_main;
-extern HuSprite_Unk84_Struct *HuSprResTbl[];
+extern HuSprRes *HuSprResTbl[];
 extern void *HuSprWorkBuf[3];
 extern u8 Hu3DBufNo;
 extern s32 HuSprGfxBufSize;
@@ -1099,7 +1099,7 @@ void HuSprAnmSet(s16 group, s16 member, u16 animNo, s32 frame) {
 }
 
 // Returns the loaded sprite resource in slot resNo.
-HuSprite_Unk84_Struct *HuSprResGet(s16 resNo) {
+HuSprRes *HuSprResGet(s16 resNo) {
     return HuSprResTbl[resNo];
 }
 
@@ -1264,7 +1264,7 @@ void HuSprResInit(void) {
 
 // Frees a loaded sprite resource (not a sprite in a group).
 void HuSprKill(s16 resNo) {
-    HuSprite_Unk84_Struct *desc = HuSprResTbl[resNo];
+    HuSprRes *desc = HuSprResTbl[resNo];
     s16 i;
 
     if (desc->anims != NULL) {
@@ -1280,7 +1280,7 @@ void HuSprKill(s16 resNo) {
     }
     HuMemDelayedFree(desc->palette);
     {
-        HuSprite_Unk84_Unk00_Struct *cel = desc->images;
+        HuSprBitmap *cel = desc->images;
         for (i = 0; i < desc->imageNum; i++) {
             HuMemDelayedFree(cel->pixels);
             cel++;
@@ -1306,8 +1306,8 @@ void HuSprResKillAll(void) {
 // Loads a sprite resource from file data (images, palette, animations). Returns its slot, or -1.
 s16 HuSprResRead(void *data) {
     HuSprCelFrame *frames[0x100];
-    HuSprite_Unk84_Struct *desc;
-    HuSprite_Unk84_Unk00_Struct *image;
+    HuSprRes *desc;
+    HuSprBitmap *image;
     HuSprCelAnm **animations;
     HuSprCelAnm *animation;
     HuSprCelFrame *frame;
@@ -1443,8 +1443,8 @@ s16 HuSprResRead(void *data) {
 // Creates a blank resource with imageNum images of width x height, `bits` bits per pixel and palNum
 // palette colors.
 s32 HuSprResCreate(u16 width, u16 height, u16 bits, u16 palNum, u16 imageNum) {
-    HuSprite_Unk84_Struct *desc;
-    HuSprite_Unk84_Unk00_Struct *cel;
+    HuSprRes *desc;
+    HuSprBitmap *cel;
     s16 i;
     s16 slot;
 
@@ -1526,37 +1526,37 @@ s16 HuSprAnmRead(void *data, HuSprAnm *anm, u16 animNo, u16 mode) {
 }
 
 // Returns image entry imageNo of a resource.
-HuSprite_Unk84_Unk00_Struct *HuSprResImageGet(HuSprite_Unk84_Struct **desc, u16 imageNo) {
+HuSprBitmap *HuSprResImageGet(HuSprRes **desc, u16 imageNo) {
     return &(*desc)->images[imageNo];
 }
 
 // Returns image entry imageNo of the resource in slot resNo.
-HuSprite_Unk84_Unk00_Struct *HuSprImageGet(s16 resNo, u16 imageNo) {
+HuSprBitmap *HuSprImageGet(s16 resNo, u16 imageNo) {
     return &HuSprResTbl[resNo]->images[imageNo];
 }
 
 // Returns the image entry the animation is showing.
-HuSprite_Unk84_Unk00_Struct *HuSprAnmImageGet(HuSprAnm *anm) {
+HuSprBitmap *HuSprAnmImageGet(HuSprAnm *anm) {
     return &anm->res->images[anm->imageNo];
 }
 
 // Returns the pixel data of image imageNo.
-void *HuSprResPixelsGet(HuSprite_Unk84_Struct **desc, u16 imageNo) {
-    HuSprite_Unk84_Unk00_Struct *entry = &(*desc)->images[imageNo];
+void *HuSprResPixelsGet(HuSprRes **desc, u16 imageNo) {
+    HuSprBitmap *entry = &(*desc)->images[imageNo];
 
     return entry->pixels;
 }
 
 // Returns the pixel data of image imageNo in slot resNo.
 void *HuSprPixelsGet(s16 resNo, u16 imageNo) {
-    HuSprite_Unk84_Unk00_Struct *entry = &HuSprResTbl[resNo]->images[imageNo];
+    HuSprBitmap *entry = &HuSprResTbl[resNo]->images[imageNo];
 
     return entry->pixels;
 }
 
 // Frees image imageNo's pixel data and replaces it with pixels.
-void HuSprResPixelsSet(HuSprite_Unk84_Struct **desc, u16 imageNo, void *pixels) {
-    HuSprite_Unk84_Unk00_Struct *entry = &(*desc)->images[imageNo];
+void HuSprResPixelsSet(HuSprRes **desc, u16 imageNo, void *pixels) {
+    HuSprBitmap *entry = &(*desc)->images[imageNo];
 
     HuMemDelayedFree(entry->pixels);
     entry->pixels = pixels;
@@ -1564,7 +1564,7 @@ void HuSprResPixelsSet(HuSprite_Unk84_Struct **desc, u16 imageNo, void *pixels) 
 
 // Same as HuSprResPixelsSet, by resource slot.
 void HuSprPixelsSet(s16 resNo, u16 imageNo, void *pixels) {
-    HuSprite_Unk84_Unk00_Struct *entry = &HuSprResTbl[resNo]->images[imageNo];
+    HuSprBitmap *entry = &HuSprResTbl[resNo]->images[imageNo];
 
     HuMemDelayedFree(entry->pixels);
     entry->pixels = pixels;
@@ -1572,13 +1572,13 @@ void HuSprPixelsSet(s16 resNo, u16 imageNo, void *pixels) {
 
 // Returns the pixel data of the image the animation is showing.
 void *HuSprAnmPixelsGet(HuSprAnm *anm) {
-    HuSprite_Unk84_Unk00_Struct *entry = &anm->res->images[anm->imageNo];
+    HuSprBitmap *entry = &anm->res->images[anm->imageNo];
 
     return entry->pixels;
 }
 
 // Returns a resource's palette.
-void *HuSprResPaletteGet(HuSprite_Unk84_Struct **desc) {
+void *HuSprResPaletteGet(HuSprRes **desc) {
     return (*desc)->palette;
 }
 
@@ -1588,7 +1588,7 @@ void *HuSprPaletteGet(s16 resNo) {
 }
 
 // Frees a resource's palette and replaces it.
-void HuSprResPaletteSet(HuSprite_Unk84_Struct **desc, void *pal) {
+void HuSprResPaletteSet(HuSprRes **desc, void *pal) {
     HuMemDelayedFree((*desc)->palette);
     (*desc)->palette = pal;
 }
@@ -1602,7 +1602,7 @@ void HuSprPaletteSet(s16 resNo, void *pal) {
 // Fills in the image and offsets for the current frame without advancing time. Returns -1 if there
 // is no resource.
 s16 HuSprAnmRefresh(HuSprAnm *anm) {
-    HuSprite_Unk84_Struct *desc = anm->res;
+    HuSprRes *desc = anm->res;
 
     if (desc == NULL) {
         return -1;
@@ -1630,7 +1630,7 @@ s16 HuSprAnmRefresh(HuSprAnm *anm) {
 
 // Advances an animation by one update according to its playback mode.
 void HuSprAnmUpdate(HuSprAnm *anm) {
-    HuSprite_Unk84_Struct *desc = anm->res;
+    HuSprRes *desc = anm->res;
     HuSprCelAnm *cel;
     HuSprCelFrame *frame;
     s16 old;
@@ -1735,7 +1735,7 @@ void HuSprMemberUpdate(HuSprite *sprite) {
 // Works out the draw attributes. A rotated sprite, or one with certain attributes, is drawn in
 // strips that fit in texture memory, and the work memory those need is counted or allocated.
 void HuSprDrawPrepare(HuSprite *sprite) {
-    HuSprite_Unk84_Unk00_Struct *tex;
+    HuSprBitmap *tex;
     s32 shift;
     s32 siz;
     s32 w;

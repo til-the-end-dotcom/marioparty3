@@ -210,7 +210,7 @@ void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
 void MgMtxRotVec(f32 *, Vec *);
 void MgMtxMultVec(f32 *, Vec *);
 void MgMtxMultVecY(f32 *, Vec *);
-s32 MgAreaCheck(HmfModelData_Unk64_Unk60_Struct *, f32 *);
+s32 MgAreaCheck(HmfObjData *, f32 *);
 s32 MgPlayerAreaCheck(f32 *, MinigameFloorWork *);
 void MgPlayerFallStart(omObjData *, f32);
 void MgPlayerShadowUpdate(omObjData *, f32, f32, f32, f32, Vec *);
@@ -1650,7 +1650,7 @@ void MgCylinderCollide(omObjData *, f32 *, f32);
 s32 MgMeshWallCollide(omObjData *, s16 *, MinigameVtx16 *, MinigameSphere *);
 s32 MgMeshWallCollideMtx(omObjData *, s16 *, MinigameVtx16 *, MinigameSphere *);
 s32 MgWallBumpCheck(s32);
-s32 MgAreaCheckMargin(HmfModelData_Unk64_Unk60_Struct *, f32 *, f32);
+s32 MgAreaCheckMargin(HmfObjData *, f32 *, f32);
 
 // Runs all wall, box and cylinder collision for a player.
 s8 MgPlayerWallCheck(omObjData *obj, f32 *pos, f32 speed) {

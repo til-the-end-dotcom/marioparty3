@@ -10,7 +10,7 @@ double fabs(double);
 extern s8 HuPadStkX[];
 extern s8 HuPadStkY[];
 extern u16 HuPadBtnDown[4];
-void fowlPlay_PlayerWorkGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2);
+void fowlPlay_PlayerWorkGet(omObjData *arg0, MgPlayer **arg1, s32 *arg2);
 
 void HuGfxLoadBlock4b(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void HuGfxLoadTile(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -180,7 +180,7 @@ void fowlPlay_CamerasCreate(omObjData *obj) {
 // Turn a camera to follow its player.
 void fowlPlay_CameraUpdate(omObjData *obj) {
     s32 unused[20];
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     s32 view;
     FowlPlayCamera *work;
     HuCamera *camera;
@@ -367,7 +367,7 @@ void fowlPlay_MainInit(omObjData *obj) {
         { 400.0f, 0.0f, -2150.0f },
         { 1150.0f, 0.0f, -1200.0f },
     };
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
 
     data = obj->data = HuMemAllocTag(0xB4, 0x7918);
     memset(data, 0, 0xB4);
@@ -444,7 +444,7 @@ void fowlPlay_MainUpdate(void) {
             break;
         case 2:
             for (i = 0; i < 2; i++) {
-                if (((FowlPlayResultView *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[i]->data)->unk158)->result != 0) {
+                if (((FowlPlayResultView *)((MgPlayer *)MgPlayerObjs[i]->data)->unk158)->result != 0) {
                     fowlPlay_Winner = i;
                     fowlPlay_Step = 3;
                 }
@@ -469,12 +469,12 @@ void fowlPlay_MainUpdate(void) {
             }
             if (GMesStatGet() == 0 && --fowlPlay_WaitTime == 0) {
                 for (i = 0; i < 2; i++) {
-                    if (((FowlPlayResultView *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[i]->data)->unk158)->result != 0) {
+                    if (((FowlPlayResultView *)((MgPlayer *)MgPlayerObjs[i]->data)->unk158)->result != 0) {
                         fowlPlay_Winner = i;
                     }
                 }
                 if (fowlPlay_Winner != -1) {
-                    GMesCreate(0x16, ((FowlPlayResultView *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[fowlPlay_Winner]->data)->unk158)->chr);
+                    GMesCreate(0x16, ((FowlPlayResultView *)((MgPlayer *)MgPlayerObjs[fowlPlay_Winner]->data)->unk158)->chr);
                     HuAudSeqPlay(0x67);
                 } else {
                     GMesCreate(0x20);
@@ -1165,7 +1165,7 @@ void fowlPlay_PlayerEffectSpawn(omObjData *obj, f32 x, f32 y, f32 z) {
 u16 fowlPlay_ComInput(omObjData *obj) {
     Vec corners[4] = { { 1000.0f, 0.0f, 0.0f }, { -1000.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1000.0f }, { 0.0f, 0.0f, -1000.0f } };
     Vec aim;
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     FowlPlayComView *com;
     omObjData *chick;
     FowlPlayChicken *chickWork;
@@ -1183,7 +1183,7 @@ u16 fowlPlay_ComInput(omObjData *obj) {
     pad = data->padNo;
     MgPlayerStateGet(obj);
     chick = fowlPlay_Obj[0];
-    chickWork = (FowlPlayChicken *)((func_800E1BA8_minigame_ObjData *)chick->data)->unk158;
+    chickWork = (FowlPlayChicken *)((MgPlayer *)chick->data)->unk158;
     if (fowlPlay_Timer > 1500) {
         aim.x = chick->trans.x + sindf(chickWork->target) * 60.0;
         aim.z = chick->trans.z + cosdf(chickWork->target) * 60.0;
@@ -1273,8 +1273,8 @@ u16 fowlPlay_ComInput(omObjData *obj) {
 }
 
 // Get a player's two work areas.
-void fowlPlay_PlayerWorkGet(omObjData *obj, func_800E1BA8_minigame_ObjData **dataOut, s32 *workOut) {
-    func_800E1BA8_minigame_ObjData *data = obj->data;
+void fowlPlay_PlayerWorkGet(omObjData *obj, MgPlayer **dataOut, s32 *workOut) {
+    MgPlayer *data = obj->data;
 
     *dataOut = data;
     *workOut = data->unk158;
@@ -1300,7 +1300,7 @@ void fowlPlay_ChickenUpdate(omObjData *obj);
 
 // Load the chicken, its footprints and feathers.
 void fowlPlay_ChickenInit(omObjData *obj) {
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     FowlPlayChicken *w;
     FowlPlayFootprint *e;
     s32 id;
@@ -1358,7 +1358,7 @@ void fowlPlay_ChickenUpdate(omObjData *obj) {
     f32 dist[2];
     f32 ang[2];
     f32 unused2[16];
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     FowlPlayChicken *w;
     omObjData *chaser;
     FowlPlayFootprint *footprint;
@@ -1626,7 +1626,7 @@ u8 fowlPlay_ChickenGrabCheck(omObjData *obj, u8 grab) {
     omObjData *chick;
     Vec unused;
     FowlPlayChicken *w;
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     f32 radius;
     f32 dist;
     f32 angle;
@@ -1635,7 +1635,7 @@ u8 fowlPlay_ChickenGrabCheck(omObjData *obj, u8 grab) {
         return 0;
     }
     chick = fowlPlay_Obj[0];
-    w = (FowlPlayChicken *)((func_800E1BA8_minigame_ObjData *)chick->data)->unk158;
+    w = (FowlPlayChicken *)((MgPlayer *)chick->data)->unk158;
     data = obj->data;
     radius = w->radius + data->radius;
     dist = fowlPlay_DistanceXZ(&obj->trans, &chick->trans);
@@ -1905,7 +1905,7 @@ s16 fowlPlay_SpriteGroupMake(s16 sprite, s16 count) {
 }
 
 // Get one image of a sprite.
-HuSprite_Unk84_Unk00_Struct *fowlPlay_SpriteImageGet(s16 sprite, s16 index) {
+HuSprBitmap *fowlPlay_SpriteImageGet(s16 sprite, s16 index) {
     return &HuSprResGet(sprite)->images[index];
 }
 

@@ -169,7 +169,7 @@ void MB3Ev_MillenniumStarIn(void) {
 }
 
 // Makes the guide (Tumble) hop and waits until it has landed.
-void MB3Ev_StarGuideJumpWait(UnkMBGuideData *guide) {
+void MB3Ev_StarGuideJumpWait(MBGuide *guide) {
     Object *obj;
 
     obj = guide->obj;
@@ -184,7 +184,7 @@ void MB3Ev_StarGuideJumpWait(UnkMBGuideData *guide) {
 
 // The star tour: the guide shows both star places, in random order.
 void MB3Ev_StarMapView(void) {
-    UnkMBGuideData *guide;
+    MBGuide *guide;
     Process *proc;
     SpaceData *first;
     SpaceData *second;
@@ -1586,7 +1586,7 @@ s32 MB3Ev_YesNoChoiceGet(s32 comChoice) {
 void MB3Ev_KeyManMasu(void) {
     GW_PLAYER *player;
     Process *proc;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 masu;
     s32 faceSpace;
     s32 next;
@@ -2249,7 +2249,7 @@ void MB3Ev_ShopMasu(void) {
     SpaceData *spaceB;
     Object *model;
     Object *playerObj;
-    Unk3 *helpWin;
+    MBHelpWin *helpWin;
     void *data;
     Process *prc;
     u8 enabled[9];
@@ -3595,7 +3595,7 @@ void MB3Ev_ItemMajinLamp(void) {
     s8 index;
     GW_PLAYER *player;
     Object *lamp;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 angle;
     s32 i;
     GW_SYSTEM *system = &GwSystem;
@@ -4878,7 +4878,7 @@ void MB3Ev_KoopaKardSpin(void) {
 // Koopa Kard: moves all the bank's coins to the player.
 void MB3Ev_KoopaKard(void) {
     s32 pos[2];
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     Object *coin;
     void *file;
     s32 sprId;
@@ -6017,7 +6017,7 @@ void MB3Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **comTrees) {
     BranchPair *links = (BranchPair *)linkTbl;
     DecisionTreeNonLeafNode **trees = (DecisionTreeNonLeafNode **)comTrees;
     GW_PLAYER *player;
-    UnkEA790Struct *win;
+    MBArrowSel *win;
     BranchLink *link;
     s32 fromMasu;
     s32 sel;
@@ -6314,7 +6314,7 @@ void MB3Ev_ItemNKinoko(void) {
     GW_PLAYER *player;
     s32 choice;
     s16 targetPlayer;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
@@ -6488,7 +6488,7 @@ void MB3Ev_ItemRKinoko(void) {
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
@@ -6708,7 +6708,7 @@ void MB3Ev_ActionTimeSpr(void) {
     s32 num;
     s32 grp;
     Process *proc;
-    Unk3 *help;
+    MBHelpWin *help;
     void *data;
     s32 cgrp;
     f32 f;

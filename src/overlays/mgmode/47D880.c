@@ -1,9 +1,9 @@
 #include "common.h"
 
-typedef struct UnkMgMode4 {
+typedef struct MgModeSprPart {
     /* 0x00 */ s16 data;
     /* 0x02 */ u16 spr;
-} UnkMgMode4;
+} MgModeSprPart;
 
 typedef struct MgmodeSprEntry {
     /* 0x00 */ s16 data;
@@ -106,22 +106,22 @@ void mgmode_SprSetPos(MgmodeSprEntry *entries, s16 index, s16 x, s16 y) {
 }
 
 // Show one sprite of a set.
-void mgmode_SprSetDispOn(UnkMgMode4 *sprs, s16 index) {
+void mgmode_SprSetDispOn(MgModeSprPart *sprs, s16 index) {
     espDispOn(sprs[index].spr);
 }
 
 // Hide one sprite of a set.
-void mgmode_SprSetDispOff(UnkMgMode4 *sprs, s16 index) {
+void mgmode_SprSetDispOff(MgModeSprPart *sprs, s16 index) {
     espDispOff(sprs[index].spr);
 }
 
 // Set an attribute of one sprite of a set.
-void mgmode_SprSetAttrSet(UnkMgMode4 *sprs, s16 index, u16 attr) {
+void mgmode_SprSetAttrSet(MgModeSprPart *sprs, s16 index, u16 attr) {
     espAttrSet(sprs[index].spr, attr);
 }
 
 // Clear an attribute of one sprite of a set.
-void mgmode_SprSetAttrReset(UnkMgMode4 *sprs, s16 index, u16 attr) {
+void mgmode_SprSetAttrReset(MgModeSprPart *sprs, s16 index, u16 attr) {
     espAttrReset(sprs[index].spr, attr);
 }
 
@@ -142,6 +142,6 @@ void mgmode_SprSetBank(MgmodeSprEntry *entries, s16 index, s16 bank) {
 }
 
 // Set the drawing priority of one sprite of a set.
-void mgmode_SprSetPri(UnkMgMode4 *sprs, s16 index, u16 prio) {
+void mgmode_SprSetPri(MgModeSprPart *sprs, s16 index, u16 prio) {
     espPriSet(sprs[index].spr, prio);
 }

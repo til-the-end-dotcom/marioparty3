@@ -418,13 +418,13 @@ void duel01_GameInit(void) {
 }
 
 // Get the direction from one point to another, turned by 15 degrees.
-void duel01_VecTurnedDirGet(s32 from, s32 to, unkStruct01 *dir) {
+void duel01_VecTurnedDirGet(s32 from, s32 to, MBDVecView *dir) {
     f32 angle;
 
     MBDVecDirGet(from, to, dir);
     angle = MBDVecAngleGet(dir) + 15.0f;
-    dir->unk_00 = sindf(angle);
-    dir->unk_08 = cosdf(angle);
+    dir->x = sindf(angle);
+    dir->z = cosdf(angle);
 }
 
 void MBDCamera3Dto2D(Vec *, f32 *);
@@ -467,16 +467,16 @@ void duel01_MissSprProc(void) {
 }
 
 // Start the "MISS!" pop-up at an object's position.
-void *duel01_MissSprCreate(unkStruct04 *obj) {
+void *duel01_MissSprCreate(MBDObjPosView *obj) {
     Process *process;
-    unkStruct02 *work;
+    MBDMissSprPosView *work;
 
     process = omAddPrcObj(&duel01_MissSprProc, 0xA, 0, 0x40);
-    work = HuMemMemoryAlloc(process->heap, sizeof(unkStruct02));
+    work = HuMemMemoryAlloc(process->heap, sizeof(MBDMissSprPosView));
     process->user_data = work;
-    work->unk_00.x = obj->unk_0C.x;
-    work->unk_00.y = obj->unk_0C.y;
-    work->unk_00.z = obj->unk_0C.z;
+    work->pos.x = obj->pos.x;
+    work->pos.y = obj->pos.y;
+    work->pos.z = obj->pos.z;
     return process;
 }
 
@@ -498,7 +498,7 @@ void duel01_PartnerHopProc(void) {
     if (delay - 5 > 0) {
         HuPrcSleep(delay - 5);
     }
-    duel01_MissSprCreate((unkStruct04 *)obj);
+    duel01_MissSprCreate((MBDObjPosView *)obj);
     HuVecSubtract(&dest, &obj->coords, &player->player_obj->coords);
     if (mbdPauseWork == 3 || mbdPauseWork == 1) {
         MBDVecRotateY(&dest, -90.0f);
@@ -547,7 +547,7 @@ void duel01_AttackPosGet(Object *obj, Object *target, GW_PLAYER *player, Vec *po
     } else {
         HuVecCopy3F(pos, &player->player_obj->coords);
     }
-    MBDVecDirGet((s32)&obj->coords, (s32)pos, (unkStruct01 *)&obj->rot);
+    MBDVecDirGet((s32)&obj->coords, (s32)pos, (MBDVecView *)&obj->rot);
     angle = MBDVecAngleGet(&obj->rot) + 180.0f;
     offset.x = sindf(angle) * dist;
     offset.y = 0.0f;
@@ -798,7 +798,7 @@ void duel01_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 3.0f));
     if (level == 2) {
         HuPrcChildLink(process, MBDPosMoveCreate(&shadow->coords, (s32)&target, &shadow->coords, 3.0f));
@@ -819,7 +819,7 @@ void duel01_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel01_VecTurnedDirGet((s32)&defenderObj->coords, (s32)&spark->coords, (unkStruct01 *)&spark->rot);
+                duel01_VecTurnedDirGet((s32)&defenderObj->coords, (s32)&spark->coords, (MBDVecView *)&spark->rot);
                 duel01_ModelShow(spark, &defenderObj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel01_SparkleFile);
@@ -830,7 +830,7 @@ void duel01_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel01_VecTurnedDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, (unkStruct01 *)&spark->rot);
+                duel01_VecTurnedDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, (MBDVecView *)&spark->rot);
                 duel01_ModelShow(spark, &player->player_obj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel01_SparkleFile);
@@ -853,7 +853,7 @@ void duel01_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&start, &ghost->coords, 3.0f));
     if (level == 2) {
         HuPrcChildLink(process, MBDPosMoveCreate(&shadow->coords, (s32)&start, &shadow->coords, 3.0f));
@@ -943,7 +943,7 @@ void duel01_GoombaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDModelDispOff(ghost);
@@ -1008,13 +1008,13 @@ void duel01_GoombaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
     MBDModelMotionWait(attackerObj);
     attackerObj->velocity.z = -(level + 1.0f) / 8.0f;
     MBDObjJumpWait(attackerObj);
-    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (unkStruct01 *)&attackerObj->rot);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (MBDVecView *)&attackerObj->rot);
     MBDMotionSet(attackerObj, 0, 2);
     HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&start, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&start, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDMotionSet(attackerObj, -1, 2);
@@ -1063,7 +1063,7 @@ void duel01_ToadAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj,
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDModelDispOff(ghost);
@@ -1112,13 +1112,13 @@ void duel01_ToadAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj,
     }
     MBDModelMotionWait(attackerObj);
     MBDModelDispOff(hook);
-    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (unkStruct01 *)&attackerObj->rot);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (MBDVecView *)&attackerObj->rot);
     MBDMotionSet(attackerObj, 0, 2);
     HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&start, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&start, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDMotionSet(attackerObj, -1, 2);
@@ -1174,7 +1174,7 @@ void duel01_BobOmbAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
     duel01_PosMoveFaster((s32)defenderObj, (unkStruct05 *)player, hitFlags, 2.0f);
     if (defenderObj != NULL) {
         HuVecCopy3F(&target, &defenderObj->coords);
-        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (unkStruct01 *)&attackerObj->rot);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (MBDVecView *)&attackerObj->rot);
         angle = MBDVecAngleGet(&attackerObj->rot) + 180.0f;
         off.x = sindf(angle) * 9.0f;
         off.y = 0.0f;
@@ -1184,19 +1184,19 @@ void duel01_BobOmbAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
         HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-        MBDVecDirGet((s32)&ghost->coords, (s32)&target, (unkStruct01 *)&ghost->rot);
+        MBDVecDirGet((s32)&ghost->coords, (s32)&target, (MBDVecView *)&ghost->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 2.0f));
         HuPrcChildWait();
         MBDModelDispOff(ghost);
         HuAudFXPlay(0x256);
         HuVecCopy3F(&target, &player->player_obj->coords);
-        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (unkStruct01 *)&attackerObj->rot);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (MBDVecView *)&attackerObj->rot);
         MBDObjJumpStart(attackerObj, 7.5f, -0.825f);
         HuPrcChildLink(process, ((Process * (*)(Vec *, Vec *, Vec *, s32)) MBDPlayerPosMoveCreate)(&attackerObj->coords, &target, &attackerObj->coords, 15));
         HuPrcChildWait();
     } else {
         HuVecCopy3F(&target, &player->player_obj->coords);
-        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (unkStruct01 *)&attackerObj->rot);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (MBDVecView *)&attackerObj->rot);
         angle = MBDVecAngleGet(&attackerObj->rot) + 180.0f;
         off.x = sindf(angle) * 6.0f / 2.0f;
         off.y = 0.0f;
@@ -1206,7 +1206,7 @@ void duel01_BobOmbAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
         HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-        MBDVecDirGet((s32)&ghost->coords, (s32)&target, (unkStruct01 *)&ghost->rot);
+        MBDVecDirGet((s32)&ghost->coords, (s32)&target, (MBDVecView *)&ghost->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 2.0f));
         HuAudFXPlay(0x256);
         HuPrcChildWait();
@@ -1576,11 +1576,11 @@ void duel01_BooAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, 
     HuPrcChildWait();
     if (level == 2) {
         sound = HuAudFXPlay(0x1DF);
-        MBDVecDirGet((s32)&mbdSavedPlayerPos, (s32)&attackerObj->coords, (unkStruct01 *)&rot);
+        MBDVecDirGet((s32)&mbdSavedPlayerPos, (s32)&attackerObj->coords, (MBDVecView *)&rot);
         base = MBDVecAngleGet(&rot);
         angle = base + 90.0f;
         HuVecCopyXYZ(&attackerObj->coords, SHARED_POS.x + sindf(angle) * 8.0f, SHARED_POS.y, SHARED_POS.z + cosdf(angle) * 8.0f);
-        MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, (unkStruct01 *)&attackerObj->rot);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, (MBDVecView *)&attackerObj->rot);
         for (i = 0; i <= 128; i += 20) {
             SET_ALPHA(attackerObj, i);
             HuPrcVSleep();
@@ -1595,7 +1595,7 @@ void duel01_BooAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, 
         HuPrcVSleep();
         angle = base + -90.0f;
         HuVecCopyXYZ(&attackerObj->coords, SHARED_POS.x + sindf(angle) * 8.0f, SHARED_POS.y, SHARED_POS.z + cosdf(angle) * 8.0f);
-        MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, (unkStruct01 *)&attackerObj->rot);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, (MBDVecView *)&attackerObj->rot);
         for (i = 0; i <= 128; i += 20) {
             SET_ALPHA(attackerObj, i);
             HuPrcVSleep();
@@ -1610,7 +1610,7 @@ void duel01_BooAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, 
         HuPrcVSleep();
     }
     HuVecCopy3F(&attackerObj->coords, &back);
-    MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, (unkStruct01 *)&attackerObj->rot);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&mbdSavedPlayerPos, (MBDVecView *)&attackerObj->rot);
     for (i = 0; i < 255; i += 10) {
         SET_ALPHA(attackerObj, i);
         HuPrcVSleep();
@@ -1723,7 +1723,7 @@ void duel01_MrBlizzardAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
     } else {
         HuVecCopy3F(&target, &player->player_obj->coords);
     }
-    MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (unkStruct01 *)&attackerObj->rot);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (MBDVecView *)&attackerObj->rot);
     ball = MBDModelCreate(0x57, 0);
     MBDModelDispOff(ball);
     HuVecCopy3F(&ball->coords, &attackerObj->coords);
@@ -2126,7 +2126,7 @@ void duel01_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
         } else {
             HuVecCopy3F(&target, &player->player_obj->coords);
         }
-        MBDVecDirGet((s32)&duel01_BankModel->coords, (s32)&target, (unkStruct01 *)&duel01_BankModel->rot);
+        MBDVecDirGet((s32)&duel01_BankModel->coords, (s32)&target, (MBDVecView *)&duel01_BankModel->rot);
         ang = MBDVecAngleGet(&duel01_BankModel->rot) + 180.0f;
         if (level == 1) {
             off.x = sindf(ang) * 6.0f * 2.5f;
@@ -2144,7 +2144,7 @@ void duel01_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
         HuVecCopy3F(&ghost->coords, &duel01_BankModel->coords);
-        MBDVecDirGet((s32)&ghost->coords, (s32)&target, (unkStruct01 *)&ghost->rot);
+        MBDVecDirGet((s32)&ghost->coords, (s32)&target, (MBDVecView *)&ghost->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 0.5f));
         HuPrcChildWait();
         MBDModelDispOff(ghost);
@@ -2209,13 +2209,13 @@ void duel01_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
             duel01_PieceKill();
         }
         duel01_SmokeVanishExec(attackerObj);
-        MBDVecDirGet((s32)&attackerObj->coords, (s32)&pos, (unkStruct01 *)&attackerObj->rot);
+        MBDVecDirGet((s32)&attackerObj->coords, (s32)&pos, (MBDVecView *)&attackerObj->rot);
         MBDMotionSet(attackerObj, 0, 2);
         HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&pos, &attackerObj->coords, 3.0f));
         MBDModelDispOn(ghost);
         Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
         HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-        MBDVecDirGet((s32)&ghost->coords, (s32)&pos, (unkStruct01 *)&ghost->rot);
+        MBDVecDirGet((s32)&ghost->coords, (s32)&pos, (MBDVecView *)&ghost->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&pos, &ghost->coords, 3.0f));
         HuPrcChildWait();
         MBDMotionSet(attackerObj, -1, 2);
@@ -2234,7 +2234,7 @@ void duel01_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
         MBDModelMotionWait(attackerObj);
         duel01_SmokeAppearExec(attackerObj, 0);
         HuAudFXPlay(0x2A0);
-        duel01_MissSprCreate((unkStruct04 *)attackerObj);
+        duel01_MissSprCreate((MBDObjPosView *)attackerObj);
         HuPrcSleep(10);
         MBDPartnerMotionPlay(attackerObj, 1, 0);
         MBDModelMotionWait(attackerObj);
@@ -2299,7 +2299,7 @@ void duel01_ChompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
     MBDModelDispOff(obj);
     HuVecCopy3F(&start, &attackerObj->coords);
     HuVecCopy3F(&target, &player->player_obj->coords);
-    MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (unkStruct01 *)&attackerObj->rot);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&target, (MBDVecView *)&attackerObj->rot);
     HuVecSubtract(&diff, &attackerObj->coords, &player->player_obj->coords);
     hit[0] = HuVecGetLength3F(&diff) / 7.0f - 1.0f;
     if (hit[0] < 0) {
@@ -2331,7 +2331,7 @@ void duel01_ChompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
         MBDModelDispOn(obj);
         Hu3DMotionTimeSet(obj->omObj1->model[0], 0.0f);
         HuVecCopy3F(&obj->coords, &attackerObj->coords);
-        MBDVecDirGet((s32)&obj->coords, (s32)&target, (unkStruct01 *)&obj->rot);
+        MBDVecDirGet((s32)&obj->coords, (s32)&target, (MBDVecView *)&obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, (s32)&target, &obj->coords, 7.0f));
         for (i = 0;; i++) {
             if (i == hit[0]) {
@@ -2359,7 +2359,7 @@ void duel01_ChompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
         }
         HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&start, &attackerObj->coords, 3.0f));
         HuVecCopy3F(&obj->coords, &attackerObj->coords);
-        MBDVecDirGet((s32)&obj->coords, (s32)&start, (unkStruct01 *)&obj->rot);
+        MBDVecDirGet((s32)&obj->coords, (s32)&start, (MBDVecView *)&obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, (s32)&start, &obj->coords, 3.0f));
         HuPrcChildWait();
         MBDMotionSet(attackerObj, -1, 2);
@@ -2386,7 +2386,7 @@ void duel01_ChompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
         MBDModelDispOn(obj);
         Hu3DMotionTimeSet(obj->omObj1->model[0], 0.0f);
         HuVecCopy3F(&obj->coords, &attackerObj->coords);
-        MBDVecDirGet((s32)&obj->coords, (s32)&target, (unkStruct01 *)&obj->rot);
+        MBDVecDirGet((s32)&obj->coords, (s32)&target, (MBDVecView *)&obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, (s32)&target, &obj->coords, 7.0f));
         HuPrcChildWait();
         MBDModelDispOff(obj);
@@ -2438,7 +2438,7 @@ void duel01_ChompAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
         MBDModelDispOn(obj);
         Hu3DMotionTimeSet(obj->omObj1->model[0], 0.0f);
         HuVecCopy3F(&obj->coords, &attackerObj->coords);
-        MBDVecDirGet((s32)&obj->coords, (s32)&start, (unkStruct01 *)&obj->rot);
+        MBDVecDirGet((s32)&obj->coords, (s32)&start, (MBDVecView *)&obj->rot);
         HuPrcChildLink(process, MBDPosMoveCreate(&obj->coords, (s32)&start, &obj->coords, 3.0f));
         HuPrcChildWait();
         MBDMotionSet(attackerObj, -1, 2);
@@ -2523,7 +2523,7 @@ void duel01_SnifitAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
     } else {
         HuVecCopy3F(&target, &player->player_obj->coords);
     }
-    MBDVecDirGet((s32)(&attackerObj->coords), (s32)(&target), (unkStruct01 *)(&attackerObj->rot));
+    MBDVecDirGet((s32)(&attackerObj->coords), (s32)(&target), (MBDVecView *)(&attackerObj->rot));
     bolt = MBDModelCreate(0x58, 0);
     MBDModelDispOff(bolt);
     HuPrcVSleep();
@@ -2670,7 +2670,7 @@ void duel01_PiranhaPlantAttackExec(s32 playerIndex, s32 enemyIndex, Object *atta
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&target, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&target, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDModelDispOff(ghost);
@@ -2729,13 +2729,13 @@ void duel01_PiranhaPlantAttackExec(s32 playerIndex, s32 enemyIndex, Object *atta
             HuPrcSleep(10);
         }
     }
-    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (unkStruct01 *)&attackerObj->rot);
+    MBDVecDirGet((s32)&attackerObj->coords, (s32)&start, (MBDVecView *)&attackerObj->rot);
     MBDMotionSet(attackerObj, 0, 2);
     HuPrcChildLink(process, MBDPosMoveCreate(&attackerObj->coords, (s32)&start, &attackerObj->coords, 3.0f));
     MBDModelDispOn(ghost);
     Hu3DMotionTimeSet(ghost->omObj1->model[0], 0.0f);
     HuVecCopy3F(&ghost->coords, &attackerObj->coords);
-    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (unkStruct01 *)&ghost->rot);
+    MBDVecDirGet((s32)&ghost->coords, (s32)&start, (MBDVecView *)&ghost->rot);
     HuPrcChildLink(process, MBDPosMoveCreate(&ghost->coords, (s32)&start, &ghost->coords, 3.0f));
     HuPrcChildWait();
     MBDMotionSet(attackerObj, -1, 2);
@@ -2882,7 +2882,7 @@ void duel01_MapCharACreate(void) {
     endSpace = MBDMasuGet(duel01_GateMasuB0);
     startPos = startSpace + 8;
     HuVecCopy3F(&obj->coords, startPos);
-    MBDVecDirGet((s32)startPos, endSpace + 8, (unkStruct01 *)&obj->rot);
+    MBDVecDirGet((s32)startPos, endSpace + 8, (MBDVecView *)&obj->rot);
 }
 
 extern f32 duel01_MapCharSpinAmount0;
@@ -3002,7 +3002,7 @@ void duel01_MapCharBCreate(void) {
     endSpace = MBDMasuGet(duel01_GateMasuB1);
     startPos = startSpace + 8;
     HuVecCopy3F(&obj->coords, startPos);
-    MBDVecDirGet((s32)startPos, endSpace + 8, (unkStruct01 *)&obj->rot);
+    MBDVecDirGet((s32)startPos, endSpace + 8, (MBDVecView *)&obj->rot);
 }
 
 extern f32 duel01_MapCharSpinAmount1;
@@ -3133,7 +3133,7 @@ void duel01_GateCreate(s16 gateNo) {
     Hu3DMotionAttrChange(obj->omObj1->model[0], 2, 1);
     HuVecCopy3F(&obj->coords, &MBDMasuGet(duel01_MapCharPosMasuTbl[gateNo])->coords);
     from = MBDMasuGet(duel01_MasuPairTbl[gateNo].from);
-    MBDVecDirGet((s32)&from->coords, (s32)&MBDMasuGet(duel01_MasuPairTbl[gateNo].to)->coords, (unkStruct01 *)&obj->rot);
+    MBDVecDirGet((s32)&from->coords, (s32)&MBDMasuGet(duel01_MasuPairTbl[gateNo].to)->coords, (MBDVecView *)&obj->rot);
 }
 
 // Set up the gates.
@@ -3503,10 +3503,10 @@ s32 duel01_StartWalkExec(s32 playerIndex) {
     HuVecCopy3F(&pos, &from->coords);
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&cam, (s32)&pos, &cam, 3.0f));
     MBDPlayerMotionSetCur(-1, 0, 2);
-    MBDVecDirGet((s32)&player->player_obj->coords, (s32)&from->coords, (unkStruct01 *)&player->player_obj->rot);
+    MBDVecDirGet((s32)&player->player_obj->coords, (s32)&from->coords, (MBDVecView *)&player->player_obj->rot);
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&player->player_obj->coords, (s32)&from->coords, &player->player_obj->coords, 3.0f));
     HuPrcChildWait();
-    MBDVecDirGet((s32)&player->player_obj->coords, (s32)&to->coords, (unkStruct01 *)&player->player_obj->rot);
+    MBDVecDirGet((s32)&player->player_obj->coords, (s32)&to->coords, (MBDVecView *)&player->player_obj->rot);
     MBDPlayerMotionSetCur(-1, 7, 0);
     HuPrcSleep(8);
     HuAudFXPlay(0x1C9);
@@ -3522,7 +3522,7 @@ s32 duel01_StartWalkExec(s32 playerIndex) {
     process->user_data = HuMemMemoryAlloc(process->heap, 0x10);
     *(s32 *)process->user_data = playerIndex;
     space = MBDMasuGet(duel01_HopMasuTbl[playerIndex * 6]);
-    MBDVecDirGet((s32)&player->player_obj->coords, (s32)&space->coords, (unkStruct01 *)&player->player_obj->rot);
+    MBDVecDirGet((s32)&player->player_obj->coords, (s32)&space->coords, (MBDVecView *)&player->player_obj->rot);
     MBDPlayerMotionSetCur(-1, 0, 2);
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&player->player_obj->coords, (s32)&space->coords, &player->player_obj->coords, 2.0f));
     HuPrcChildWait();
@@ -3579,7 +3579,7 @@ s32 duel01_StartWalkExec(s32 playerIndex) {
     MBDCameraFocusModeSet(5);
     MBDFocusObjSet(partner);
     back = &MBDMasuGet(duel01_StartFromMasuTbl[playerIndex * 6])->coords;
-    MBDVecDirGet((s32)&partner->coords, (s32)back, (unkStruct01 *)&partner->rot);
+    MBDVecDirGet((s32)&partner->coords, (s32)back, (MBDVecView *)&partner->rot);
     partner->velocity.x = partner->coords.y;
     partner->coords.y = 0.0f;
     MBDObjJumpStart(partner, 2.0f, -0.255f);
@@ -3734,13 +3734,13 @@ void duel01_LandEventExec(s32 playerIndex) {
     }
     if (choice == 0) {
         HuVecAdd(&a, &player->player_obj->coords, &a);
-        MBDVecDirGet((s32)&duel01_ActivePartner->coords, (s32)&a, (unkStruct01 *)&duel01_ActivePartner->rot);
+        MBDVecDirGet((s32)&duel01_ActivePartner->coords, (s32)&a, (MBDVecView *)&duel01_ActivePartner->rot);
         HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&duel01_ActivePartner->coords, (s32)&a, &duel01_ActivePartner->coords, 3.0f));
         HuPrcChildWait();
         HuPrcChildLink(HuPrcCurrentGet(), MBDVecTurnCreate(&duel01_ActivePartner->rot, &c, &duel01_ActivePartner->rot, 7));
     } else {
         HuVecAdd(&b, &player->player_obj->coords, &b);
-        MBDVecDirGet((s32)&duel01_ActivePartner->coords, (s32)&b, (unkStruct01 *)&duel01_ActivePartner->rot);
+        MBDVecDirGet((s32)&duel01_ActivePartner->coords, (s32)&b, (MBDVecView *)&duel01_ActivePartner->rot);
         HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&duel01_ActivePartner->coords, (s32)&b, &duel01_ActivePartner->coords, 3.0f));
         HuPrcChildWait();
         HuPrcChildLink(HuPrcCurrentGet(), MBDVecTurnCreate(&duel01_ActivePartner->rot, &d, &duel01_ActivePartner->rot, 7));
@@ -3990,7 +3990,7 @@ void duel01_TurnStartPartnerCheck(void) {
         MBDCameraFocusVecSet(&camPos);
         HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&camPos, (s32)&partner->coords, &camPos, 2.0f));
         HuPrcChildWait();
-        MBDVecDirGet((s32)&partner->coords, (s32)&player->player_obj->coords, (unkStruct01 *)&rot);
+        MBDVecDirGet((s32)&partner->coords, (s32)&player->player_obj->coords, (MBDVecView *)&rot);
         HuVecCopy3F(&saveRot, &partner->rot);
         MBDVecTurnCreate(&partner->rot, &rot, &partner->rot, 8);
         HuPrcSleep(8);

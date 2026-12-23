@@ -1,11 +1,11 @@
 #include "common.h"
 
-typedef struct UnkSynth70420 {
+typedef struct N_ALSynthDramOutView {
     /* 0x00 */ char unk00[0x54];
     /* 0x54 */ s32 sv_dramout;
-} UnkSynth70420;
+} N_ALSynthDramOutView;
 
-extern UnkSynth70420 *n_syn;
+extern N_ALSynthDramOutView *n_syn;
 Acmd *n_alMainBusPull(s32 sampleOffset, Acmd *p);
 
 // libultra alSavePull: interleave the mix and save it to RDRAM.

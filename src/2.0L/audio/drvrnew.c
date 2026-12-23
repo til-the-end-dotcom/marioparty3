@@ -261,12 +261,12 @@ typedef struct {
     /* 0x28 */ void *ctrlList;
     /* 0x2C */ void *ctrlTail;
     /* 0x30 */ s32 motion;
-} UnkResampler;
+} ALResamplerView;
 
 void alResamplePull(void);
 void alResampleParam(void);
 
-void alResampleNew(UnkResampler *r, void *hp) {
+void alResampleNew(ALResamplerView *r, void *hp) {
     alFilterNew(r, alResamplePull, alResampleParam, 1);
     r->state = alHeapDBAlloc(0, 0, hp, 1, 32);
     r->delta = 0.0f;
@@ -278,26 +278,26 @@ void alResampleNew(UnkResampler *r, void *hp) {
     r->ctrlTail = NULL;
 }
 
-typedef struct UnkAudioBus {
+typedef struct ALBusView {
     /* 0x00 */ char filter[0x14]; // ALFilter
     /* 0x14 */ s32 sourceCount;
     /* 0x18 */ s32 maxSources;
     /* 0x1C */ void **sources;
-} UnkAudioBus;
+} ALBusView;
 
 void alAuxBusPull(void);
 void alAuxBusParam(void);
 void alMainBusPull(void);
 void alMainBusParam(void);
 
-void alAuxBusNew(UnkAudioBus *m, void *sources, s32 maxSources) {
+void alAuxBusNew(ALBusView *m, void *sources, s32 maxSources) {
     alFilterNew(m, alAuxBusPull, alAuxBusParam, 6);
     m->sourceCount = 0;
     m->maxSources = maxSources;
     m->sources = sources;
 }
 
-void alMainBusNew(UnkAudioBus *m, void *sources, s32 maxSources) {
+void alMainBusNew(ALBusView *m, void *sources, s32 maxSources) {
     alFilterNew(m, alMainBusPull, alMainBusParam, 7);
     m->sourceCount = 0;
     m->maxSources = maxSources;

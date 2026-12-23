@@ -373,7 +373,7 @@ omObjData *CharVoicePlayEx(u32 code, s16 pan, s16 vol, s16 channel) {
 // Starts a color animation on a model's "aura" part; speed is how fast the bands move.
 void HuAuraCreate(s16 modelNo, s16 speed) {
     HmfData *hmf = HmfModelData[modelNo].hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *part;
+    HmfObjFace *part;
     Process *process;
     PauseAuraWork *work;
     s16 objNo;

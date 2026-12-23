@@ -197,7 +197,7 @@ void duel10_NextTurnStart(void);
 void duel10_DiceEventExec(s16 value);
 void duel10_DiceHeldRollStart(s16 value);
 void duel10_SpaceLandExec(void);
-void duel10_GuideMove(UnkMBGuideData *, s16);
+void duel10_GuideMove(MBGuide *, s16);
 void duel10_ActorMotionProc(void);
 void duel10_PartnerOfferExec(s32, s32);
 void duel10_PartnerGive(s32, s32, s32);
@@ -3414,7 +3414,7 @@ void duel10_ActorJump(Duel10Actor *actor) {
 }
 
 // Make the guide hop while its window slides to the height targetY.
-void duel10_GuideMove(UnkMBGuideData *guide, s16 targetY) {
+void duel10_GuideMove(MBGuide *guide, s16 targetY) {
     s32 i;
     Object *obj;
     s16 step;

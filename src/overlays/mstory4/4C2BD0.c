@@ -154,10 +154,10 @@ void mstory4_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory4_StampCardStamp;
 void mstory4_StampCardProc(void);
 
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 
 extern Vec mstory4_PlayerRotWaluigi6;
 extern void (*mstory4_PlayerStepFuncWaluigi)(void);

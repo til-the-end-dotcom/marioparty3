@@ -280,7 +280,7 @@ void sMBItemMasuKoopaPick(void) {
 void sMBItemMasuItemGive(s32 rareF) {
     f32 screenPos[2];
     GW_PLAYER *player;
-    UnkBoard8 *sprite;
+    MBSprSet *sprite;
     f32 scale;
     f32 maxScale;
     omObjData *obj;

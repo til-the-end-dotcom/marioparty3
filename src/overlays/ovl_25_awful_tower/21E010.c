@@ -707,7 +707,7 @@ void awfulTower_BackDraw(void) {
     AwfulTowerI4 curL = awfulTower_ViewLeft;
     AwfulTowerI4 curR = awfulTower_ViewRight;
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *img;
+    HuSprBitmap *img;
     f32 rate;
     f32 w0;
     f32 w1;

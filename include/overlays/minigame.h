@@ -9,7 +9,7 @@ typedef struct {
     /* 0x02 */ s16 unk02;
     /* 0x04 */ s16 unk04;
     /* 0x08 */ s32 unk08;
-} func_800E1BA8_minigame_UnkE8_ObjData; // Size 0xC
+} MgPlayerMotion; // Size 0xC
 
 typedef struct {
     /* 0x000 */ s8 unk00[6];
@@ -67,12 +67,12 @@ typedef struct {
     /* 0x0D8 */ u16 unkD8;
     /* 0x0DA */ u16 unkDA;
     /* 0x0DC */ char unkDC[0xC];
-    /* 0x0E8 */ func_800E1BA8_minigame_UnkE8_ObjData *unkE8;
+    /* 0x0E8 */ MgPlayerMotion *unkE8;
     /* 0x0EC */ char unkEC[6];
     /* 0x0F2 */ u8 unkF2[0x12];
     /* 0x104 */ s32 unk104[21];
     /* 0x158 */ s32 unk158;
-} func_800E1BA8_minigame_ObjData; // Size 0x15C
+} MgPlayer; // Size 0x15C
 
 // Settings and results of a minigame, passed to MgFlowInit. Times are in frames, and -1 turns one off.
 // timerMode: 0 counts up to timeLimit, 1 counts down to 0, 2 stands still. timeDisplay: 0 nothing, 1 clock, 2 seconds.

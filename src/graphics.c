@@ -96,10 +96,10 @@ void *HuGfxFreeFrameBufferGet(void) {
 // Graphics thread: wait for enough retraces, run the queued tasks, swap buffers.
 // A message on the second queue is the reset button: the thread then stops for good.
 void HuGfxThreadProc(void *unused) {
-    unkSchedStruct client;
+    HuSchedClient client;
     OSMesgQueue mesgQueue;
     unkGraphicsMessage2 mesgBuf;
-    unkSchedStruct resetClient;
+    HuSchedClient resetClient;
     OSMesgQueue resetQueue;
     unkGraphicsMessage2 resetMesgBuf;
     graphicsMessage *recvdMesg;

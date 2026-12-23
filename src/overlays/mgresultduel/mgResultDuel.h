@@ -25,15 +25,15 @@ typedef struct MgResultDuelMotion {
     f32 unk_14;
 } MgResultDuelMotion;
 
-typedef struct UnkOmData {
-    omObjData *unk_00;
+typedef struct MgResultDuelActor {
+    omObjData *obj;
     void (*objFunc)(omObjData *); // func pointer
-} UnkOmData;
+} MgResultDuelActor;
 
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;
@@ -75,7 +75,7 @@ typedef struct MrdSprModelEntry {
     /* 0x0A */ u8 pad[0x1A];
 } MrdSprModelEntry;
 
-extern UnkOmData mgResultDuel_Bank;
+extern MgResultDuelActor mgResultDuel_Bank;
 extern s8 mgResultDuel_ExitFadeF;
 extern void (*mgResultDuel_BankState)(void);
 extern void (*mgResultDuel_CoinState)(void);
@@ -92,12 +92,12 @@ extern u8 D_128CC60[];
 extern s8 mgResultDuel_State;
 extern s32 mgResultDuel_Timer;
 extern s32 CharModelFileTbl[][6];
-extern UnkOmData mgResultDuel_Left;
+extern MgResultDuelActor mgResultDuel_Left;
 extern MrdAnimBank *HuAnimDataTbl;
 extern s32 mgResultDuel_VibratedF;
 extern s8 mgResultDuel_BankSettleF;
 extern s8 mgResultDuel_RightPlayerNo;
-extern UnkOmData mgResultDuel_Right;
+extern MgResultDuelActor mgResultDuel_Right;
 extern MrdSprModelEntry *HmfSprData;
 extern u16 mgResultDuel_CoinSprModel;
 extern u16 mgResultDuel_SparkSprModel;
@@ -110,7 +110,7 @@ extern s32 mgResultDuel_CoinsLaunched;
 extern s32 mgResultDuel_CoinsLanded;
 extern s32 mgResultDuel_CoinLaunchNum;
 extern s32 mgResultDuel_CoinInterval;
-extern UnkOmData mgResultDuel_Host;
+extern MgResultDuelActor mgResultDuel_Host;
 extern s32 mgResultDuel_HostMotions[3];
 extern s16 mgResultDuel_HostAnimSlot;
 extern s16 mgResultDuel_HostMotion0Low;

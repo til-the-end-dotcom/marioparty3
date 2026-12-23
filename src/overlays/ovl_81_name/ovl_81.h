@@ -45,9 +45,9 @@ typedef struct PartnerBaseAttributes {
 } PartnerBaseAttributes; // sizeof 0x14
 
 // A set of sprites sharing a group; all sets are kept in a list (mbdSprSetHead).
-typedef struct UnkBoard4 {
-    /* 0x00 */ struct UnkBoard4 *next;
-    /* 0x04 */ struct UnkBoard4 *prev;
+typedef struct MBDSprSet {
+    /* 0x00 */ struct MBDSprSet *next;
+    /* 0x04 */ struct MBDSprSet *prev;
     /* 0x08 */ s16 num;
     /* 0x0A */ s16 group;
     /* 0x0C */ s16 *sprites;
@@ -55,20 +55,20 @@ typedef struct UnkBoard4 {
     /* 0x14 */ f32 *scaleY;
     /* 0x18 */ s16 *posX;
     /* 0x1C */ s16 *posY;
-} UnkBoard4; // sizeof 0x20
+} MBDSprSet; // sizeof 0x20
 
-typedef struct UnkBoard5 {
+typedef struct MBDSprSetView {
     /* 0x00 */ u8 *unk_00;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s16 *unk_0C;
-    /* 0x10 */ f32 *unk_10;
-    /* 0x14 */ f32 *unk_14;
-    /* 0x18 */ s16 *unk_18;
-    /* 0x1C */ s16 *unk_1C;
-} UnkBoard5; // sizeof 0x20
+    /* 0x0C */ s16 *sprites;
+    /* 0x10 */ f32 *scaleX;
+    /* 0x14 */ f32 *scaleY;
+    /* 0x18 */ s16 *posX;
+    /* 0x1C */ s16 *posY;
+} MBDSprSetView; // sizeof 0x20
 
-extern UnkBoard4 *mbdSprSetHead;
+extern MBDSprSet *mbdSprSetHead;
 extern u16 mbdSprSetNum;
 extern PartnerBaseAttributes PartnersBaseStats[];
 extern Object *Duel_PartnerObjects[][PARTNEROBJINDEX_MAX];
@@ -132,7 +132,7 @@ u16 MBDCameraPos3DSet(Vec *);
 u16 MBDCameraPos2DSet(Vec2f *);
 void MBDCameraPos2DGet(Vec2f *);
 f32 MBDCameraSpeedGet(void);
-void sMBDBackLayerScroll(UnkBoard4 *, s32);
+void sMBDBackLayerScroll(MBDSprSet *, s32);
 Object *MBDModelFileCreate(s32, s32, f32, f32, u32 *);
 void MBDPlayerMakeWay(s32, s32);
 void MBDModelDispOn(Object *);
@@ -161,16 +161,16 @@ void MBDStatusShowAll(void);
 s16 MBDOvlReturnCheck(void);
 void sMBDMapScrollEnd(void);
 void MBDMapViewRestore(void);
-UnkBoard4 *sMBDMapScrollArrowCreate(void);
-void sMBDMapScrollArrowDispSet(UnkBoard4 *set, u16 hideBits);
+MBDSprSet *sMBDMapScrollArrowCreate(void);
+void sMBDMapScrollArrowDispSet(MBDSprSet *set, u16 hideBits);
 void MBDCameraSpeedSet(f32);
 s16 MBDWinCreate(s16, s16 *, s16);
 void MBDWinInputWait(s32, s32);
 void MBDWinAnyInputWait(s32);
-UnkBoard4 *MBDSprSetCreate(s16 memberNum, s16 type);
+MBDSprSet *MBDSprSetCreate(s16 memberNum, s16 type);
 s32 MBDHelpWinPosCreate(s32, s32, s32);
 void MBDHelpWinKill(s32);
-void MBDSprSetKill(UnkBoard4 *);
+void MBDSprSetKill(MBDSprSet *);
 void MBDPartnerMotionLoad(s32 partnerID);
 void MBDModelDispOff(Object *);
 GW_PLAYER *MBDGetPlayerStruct(s32 playerIndex);

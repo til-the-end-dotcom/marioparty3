@@ -221,7 +221,7 @@ extern s16 D_80105608_shared_board[SHARED_BOARD_UNK_SIZE_0][3];
 
 // Redraw coin and star digits when they changed.
 static void MBStatusNumUpdate(s32 playerIndex) {
-    UnkCoinThing coinDigits;
+    MBStatusDigits coinDigits;
     BoardStatus *status;
     s32 digitNum;
     s32 i;

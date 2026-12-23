@@ -350,8 +350,8 @@ void mstory1_PathEvalWario(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory1_PathFreeWario(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory1_PathFreeWario(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -1483,8 +1483,8 @@ void mstory1_StampStep1Wario(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(mstory1_SparkleModelWario, 4, 4);
     HuAudFXPlay(0x21A);
-    mstory1_PathFreeWario((UnkBufferHeader *)path[0]);
-    mstory1_PathFreeWario((UnkBufferHeader *)path[1]);
+    mstory1_PathFreeWario((MgPathView *)path[0]);
+    mstory1_PathFreeWario((MgPathView *)path[1]);
     mstory1_StampScriptWario.flags = 1;
     mstory1_StampScriptWario.func = mstory1_IdleStepWario;
 }

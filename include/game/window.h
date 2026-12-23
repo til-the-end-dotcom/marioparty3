@@ -8,7 +8,7 @@
 #define MAKE_MESSID(bank, mess) (((bank) << 16)+(mess))
 #define MAKE_MESSID_PTR(ptr) ((u32)(ptr))
 
-typedef struct TextWindowUnkF4 {
+typedef struct HuWinChoice {
     /* 0x00 */ u8 stat;
     /* 0x01 */ char unk01[1];
     /* 0x02 */ s16 x;
@@ -16,7 +16,7 @@ typedef struct TextWindowUnkF4 {
     /* 0x06 */ s16 w;
     /* 0x08 */ s16 h;
     /* 0x0A */ char unk0A[6];
-} TextWindowUnkF4; // size: 0x10
+} HuWinChoice; // size: 0x10
 
 typedef struct TextWindow {
     /* 0x000 */ u16 palette[16]; /* palette */
@@ -86,7 +86,7 @@ typedef struct TextWindow {
     /* 0x0E0 */ void *textPixels[3];
     /* 0x0EC */ f32 scaleX;
     /* 0x0F0 */ f32 scaleY;
-    /* 0x0F4 */ TextWindowUnkF4 choices[0x18];
+    /* 0x0F4 */ HuWinChoice choices[0x18];
     /* 0x274 */ s16 imageSlot;
     /* 0x276 */ s16 imageSlot2;
     /* 0x278 */ char pad278[4];                     /* maybe part of unk276[3]? */

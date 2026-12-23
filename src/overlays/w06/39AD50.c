@@ -2017,11 +2017,11 @@ static Object *mb6_MillenniumStarModel[8];
 static Process *mb6_MillenniumStarEffProc[8];
 static s32 mb6ev_MillenniumStarInProc;
 static Object *mb6ev_MillenniumStarInModel;
-static Unk3 *mb6_BranchStickHelp;
-static Unk3 *mb6_BranchBtnHelp;
-static Unk3 *mb6_BranchMapScrollHelp;
-static Unk3 *mb6_BranchMapOverheadHelp;
-static Unk3 *mb6_BranchItemHelp;
+static MBHelpWin *mb6_BranchStickHelp;
+static MBHelpWin *mb6_BranchBtnHelp;
+static MBHelpWin *mb6_BranchMapScrollHelp;
+static MBHelpWin *mb6_BranchMapOverheadHelp;
+static MBHelpWin *mb6_BranchItemHelp;
 static s32 mb6_ComTeresaType;
 static s32 mb6_ComTeresaTarget;
 static Object *mb6_TeresaModelBase;
@@ -2247,7 +2247,7 @@ void MB6Ev_StarGuideJumpWait(omObjData **guide) {
 
 // The opening star tour: a guide shows the first star place.
 void MB6Ev_StarMapView(void) {
-    struct UnkMBGuideData *data;
+    struct MBGuide *data;
     GW_SYSTEM *loc = &GwSystem;
     SpaceData *space;
     s32 idx;
@@ -3362,7 +3362,7 @@ void MB6Ev_RouletteArrow(void) {
 // Roulette: the player presses A to stop the arrow, which decides where they go.
 void MB6Ev_Roulette(void) {
     RouletteWork work;
-    Unk3 *helpWin;
+    MBHelpWin *helpWin;
     s16 msgWin;
     SpaceData *destMasu = MBMasuGet(0x99);
     GW_PLAYER *player = MBPlayerGet(-1);
@@ -4692,7 +4692,7 @@ void MB6Ev_ShopMasu(void) {
     SpaceData *spaceB;
     Object *model;
     Object *playerObj;
-    Unk3 *helpWin;
+    MBHelpWin *helpWin;
     void *data;
     Process *prc;
     u8 enabled[9];
@@ -6046,7 +6046,7 @@ void MB6Ev_ItemMajinLamp(void) {
     s8 index;
     GW_PLAYER *player;
     Object *lamp;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 angle;
     s32 i;
     GW_SYSTEM *system = &GwSystem;
@@ -7367,7 +7367,7 @@ void MB6Ev_KoopaKard(void) {
     s32 flag = 0;
     GW_SYSTEM *system = &GwSystem;
     void *data;
-    UnkVibrateProcess *process;
+    MBVibrateWork *process;
     s32 positionX;
     s32 positionY;
     s32 bankCoins;
@@ -8499,7 +8499,7 @@ void MB6Ev_ItemAfter5(void) {
 // Shared junction logic: shows the choices for the space arrived from and moves the player.
 void MB6Ev_BranchMain(SpaceTriple *masu, BranchPair *links, DecisionTreeNonLeafNode **trees) {
     GW_PLAYER *player;
-    UnkEA790Struct *win;
+    MBArrowSel *win;
     BranchLink *link;
     s32 fromMasu;
     s32 sel;
@@ -8787,7 +8787,7 @@ void MB6Ev_ItemNKinoko(void) {
     GW_PLAYER *player;
     s32 choice;
     s16 targetPlayer;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
@@ -8961,7 +8961,7 @@ void MB6Ev_ItemRKinoko(void) {
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);

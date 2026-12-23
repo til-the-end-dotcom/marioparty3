@@ -15,11 +15,11 @@ void MBDSprSetKillAll(void) {
 }
 
 // Allocate a set for this many members and link it into the list.
-UnkBoard4 *sMBDSprSetAlloc(s16 memberNum) {
-    UnkBoard4 *set;
+MBDSprSet *sMBDSprSetAlloc(s16 memberNum) {
+    MBDSprSet *set;
     s32 i;
 
-    set = HuMemMemoryAllocTemp(sizeof(UnkBoard4));
+    set = HuMemMemoryAllocTemp(sizeof(MBDSprSet));
     if (set != NULL) {
         mbdSprSetNum++;
 
@@ -62,8 +62,8 @@ UnkBoard4 *sMBDSprSetAlloc(s16 memberNum) {
 }
 
 // Create a set of sprites with its own group.
-UnkBoard4 *MBDSprSetCreate(s16 memberNum, s16 type) {
-    UnkBoard4 *set;
+MBDSprSet *MBDSprSetCreate(s16 memberNum, s16 type) {
+    MBDSprSet *set;
 
     set = sMBDSprSetAlloc(memberNum);
     if (set != NULL) {
@@ -73,7 +73,7 @@ UnkBoard4 *MBDSprSetCreate(s16 memberNum, s16 type) {
 }
 
 // Remove a sprite set.
-void MBDSprSetKill(UnkBoard4 *set) {
+void MBDSprSetKill(MBDSprSet *set) {
     s32 i;
 
     if (set->next != NULL) {
@@ -104,7 +104,7 @@ void MBDSprSetKill(UnkBoard4 *set) {
 
 //unused
 // Set one member's position. Nothing calls this.
-void MBDSprSetPosSet(UnkBoard4 *set, s16 member, s16 x, s16 y) {
+void MBDSprSetPosSet(MBDSprSet *set, s16 member, s16 x, s16 y) {
     set->posX[member] = x;
     set->posY[member] = y;
     HuSprPosSet(set->group, member, x, y);
@@ -112,7 +112,7 @@ void MBDSprSetPosSet(UnkBoard4 *set, s16 member, s16 x, s16 y) {
 
 //unused
 // Set one member's scale.
-void MBDSprSetScaleSet(UnkBoard4 *set, s16 member, f32 scaleX, f32 scaleY) {
+void MBDSprSetScaleSet(MBDSprSet *set, s16 member, f32 scaleX, f32 scaleY) {
     set->scaleX[member] = scaleX;
     set->scaleY[member] = scaleY;
     HuSprScaleSet(set->group, member, scaleX, scaleY);

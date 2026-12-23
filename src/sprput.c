@@ -9,7 +9,7 @@ s32 HuSprQuadOnScreen(f32 *quad);
 // Work out the sprite's four screen corners (scale and rotation applied) and test if any of it is
 // visible.
 s32 HuSprOnScreenCheck(HuSprite *sprite) {
-    HuSprite_Unk84_Unk00_Struct *cell;
+    HuSprBitmap *cell;
     f32 sinVal;
     f32 cosVal;
     f32 x0, y0, x1, y1;
@@ -140,7 +140,7 @@ void HuMtxF2L(Mtx *, Mtx *);
 // Add one sprite to the display list: pick the texture format from the sprite's data, then draw its
 // cell.
 void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
-    HuSprite_Unk84_Unk00_Struct *cel;
+    HuSprBitmap *cel;
     Gfx *gfx;
     Gfx *dl;
     f32 scaleX;
@@ -405,7 +405,7 @@ void HuSprTexLoad(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16
 
 // Draw a sprite's cell in strips, building vertices or rectangles for each texture load.
 Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) {
-    HuSprite_Unk84_Unk00_Struct *cel;
+    HuSprBitmap *cel;
     f32 texS;
     f32 tStep;
     f32 sx;
@@ -622,7 +622,7 @@ void HuSprTexLoad2(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u1
 // Load one piece of the cell's image, with the load command that fits its texel size.
 void HuSprTexLoad(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 cms,
                         u16 cmt, u16 masks, u16 maskt) {
-    HuSprite_Unk84_Unk00_Struct *cell = &sprite->res->images[sprite->imageNo];
+    HuSprBitmap *cell = &sprite->res->images[sprite->imageNo];
     Gfx *gfx = *gdl;
 
     switch (HuSprTexLoadType) {
@@ -661,7 +661,7 @@ void HuGfxLoadBlock4bEx(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height, s32
 // Like HuSprTexLoad, for the second tile used by two-cycle sprites (sprite flag 0x2000).
 void HuSprTexLoad2(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 cms,
                         u16 cmt, u16 masks, u16 maskt) {
-    HuSprite_Unk84_Unk00_Struct *cell = &sprite->res->images[sprite->imageNo];
+    HuSprBitmap *cell = &sprite->res->images[sprite->imageNo];
     Gfx *gfx = *gdl;
 
     switch (HuSprTexLoadType) {

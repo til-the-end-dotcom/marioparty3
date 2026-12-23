@@ -149,7 +149,7 @@ void HmfLightDirSet(s16 lightNo, f32 x, f32 y, f32 z) {
 }
 
 // The same direction and color setup for one light that belongs to a model.
-void HmfLightLocalExec(HmfData_UnkD0 *modelLight) {
+void HmfLightLocalExec(HmfLightData *modelLight) {
     Light *light = &modelLight->light[Hu3DBufNo];
 
     light->l.col[0] = light->l.colc[0] = modelLight->r;

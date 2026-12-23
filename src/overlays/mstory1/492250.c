@@ -284,8 +284,8 @@ void mstory1_PathEvalYoshi(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory1_PathFreeYoshi(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory1_PathFreeYoshi(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -1405,8 +1405,8 @@ void mstory1_StampStep1Yoshi(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(mstory1_SparkleModelYoshi, 4, 4);
     HuAudFXPlay(0x21A);
-    mstory1_PathFreeYoshi((UnkBufferHeader *)path[0]);
-    mstory1_PathFreeYoshi((UnkBufferHeader *)path[1]);
+    mstory1_PathFreeYoshi((MgPathView *)path[0]);
+    mstory1_PathFreeYoshi((MgPathView *)path[1]);
     mstory1_StampScriptYoshi.flags = 1;
     mstory1_StampScriptYoshi.func = mstory1_IdleStepYoshi;
 }

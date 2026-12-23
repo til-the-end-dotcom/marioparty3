@@ -528,7 +528,7 @@ void GMesSprKill(GAMEMES *gMes) {
     }
 }
 
-typedef struct UnkGMesFx {
+typedef struct HuGMesFx {
     /* 0x00 */ f32 unk00;
     /* 0x04 */ f32 unk04;
     /* 0x08 */ f32 unk08;
@@ -544,9 +544,9 @@ typedef struct UnkGMesFx {
     /* 0x30 */ u8 unk30;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ u32 unk38;
-} UnkGMesFx; // size 0x3C
+} HuGMesFx; // size 0x3C
 
-extern UnkGMesFx gMesFxData[];
+extern HuGMesFx gMesFxData[];
 extern u16 omPauseEnableF;
 extern u8 omPauseDisableF;
 
@@ -796,7 +796,7 @@ void GMesStartHook(s32 unused);
 // Shared part of the START types 3 to 10: build the word, reset the per-letter effect data, play
 // the sound and clean up at the end.
 s32 GMesStartCommon(GAMEMES *gMes) {
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
     s32 i;
     s32 ret;
     s32 n = 5;
@@ -860,7 +860,7 @@ s32 GMesStart3Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n = 5;
     f32 scale;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesStartCommon(gMes);
     switch (gMes->step) {
@@ -955,7 +955,7 @@ s32 GMesStart4Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 n;
     f32 scale;
     f32 t;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesStartCommon(gMes);
     n = 5;
@@ -1035,7 +1035,7 @@ s32 GMesStart5Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n;
     f32 scale;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesStartCommon(gMes);
     n = 5;
@@ -1134,7 +1134,7 @@ s32 GMesMgStartExec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n;
     f32 scale;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesStartCommon(gMes);
     n = 5;
@@ -1207,7 +1207,7 @@ s32 GMesStart7Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n;
     f32 scale;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesStartCommon(gMes);
     n = 5;
@@ -1285,7 +1285,7 @@ s32 GMesStart8Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n;
     f32 scale;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesStartCommon(gMes);
     n = 5;
@@ -1374,7 +1374,7 @@ s32 GMesStart9Exec(GAMEMES *gMes, Gfx **gfx) {
     f32 right;
     f32 top;
     f32 bottom;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesStartCommon(gMes);
     rate = 1.0f;
@@ -2239,7 +2239,7 @@ s32 GMesTimeUpExec(GAMEMES *gMes, Gfx **gfx) {
 
 // Shared part of the FINISH types 14 to 21: build the word, play the sound and clean up at the end.
 s32 GMesFinishCommon(GAMEMES *gMes) {
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
     s32 i;
     s32 ret;
     s32 n = 6;
@@ -2299,7 +2299,7 @@ s32 GMesFinish14Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n;
     f32 s;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesFinishCommon(gMes);
     n = 6;
@@ -2378,7 +2378,7 @@ s32 GMesFinish15Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n;
     f32 t;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesFinishCommon(gMes);
     n = 6;
@@ -2449,7 +2449,7 @@ s32 GMesFinish16Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 n;
     f32 s;
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
 
     ret = GMesFinishCommon(gMes);
     n = 6;
@@ -2594,7 +2594,7 @@ s32 GMesMgFinishExec(GAMEMES *gMes, Gfx **gfx) {
 
 // Type 18, a "FINISH" animation.
 s32 GMesFinish18Exec(GAMEMES *gMes, Gfx **gfx) {
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
     s32 i;
     s32 ret;
     s32 n;
@@ -2671,7 +2671,7 @@ s32 GMesFinish18Exec(GAMEMES *gMes, Gfx **gfx) {
 
 // Type 19, a "FINISH" animation.
 s32 GMesFinish19Exec(GAMEMES *gMes, Gfx **gfx) {
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
     s32 i;
     s32 ret;
     s32 n;
@@ -2747,7 +2747,7 @@ s32 GMesFinish19Exec(GAMEMES *gMes, Gfx **gfx) {
 
 // Type 20, a "FINISH" animation.
 s32 GMesFinish20Exec(GAMEMES *gMes, Gfx **gfx) {
-    UnkGMesFx *fx;
+    HuGMesFx *fx;
     s32 i;
     s32 ret;
     s32 n;

@@ -88,8 +88,8 @@ void messyMemory_VeilInit(omObjData *obj);
 
 void messyMemory_DividersDraw(Gfx **);
 
-extern HuSprite_Unk84_Struct *messyMemory_LineSprH;
-extern HuSprite_Unk84_Struct *messyMemory_LineSprV;
+extern HuSprRes *messyMemory_LineSprH;
+extern HuSprRes *messyMemory_LineSprV;
 extern omObjData *messyMemory_DividersObj;
 
 // One object and its sprite. The fields from 0x04 to 0x18 are named for the hands; other
@@ -182,12 +182,12 @@ extern f32 messyMemory_ToadRots[][4];
 void HuMtxTransF(f32 *, f32, f32, f32);
 void messyMemory_ToadUpdate(omObjData *obj);
 
-extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern HuSprRes *messyMemory_CursorSprs[];
 extern u8 messyMemory_CursorAlpha[];
 extern u8 messyMemory_CursorShownF[];
 extern s32 messyMemory_CursorFrame[];
 
-extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern HuSprRes *messyMemory_CursorSprs[];
 extern u8 messyMemory_CursorAlpha[];
 extern u8 messyMemory_CursorShownF[];
 extern s32 messyMemory_CursorFrame[];
@@ -195,12 +195,12 @@ extern s32 messyMemory_CursorFrame[];
 extern f32 messyMemory_ToadPaths[][4];
 extern u8 messyMemory_VeilStep;
 
-extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern HuSprRes *messyMemory_CursorSprs[];
 extern u8 messyMemory_CursorShownF[];
 void messyMemory_CpuUpdate(omObjData *);
 void messyMemory_CursorControl(omObjData *);
 
-extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern HuSprRes *messyMemory_CursorSprs[];
 extern u8 messyMemory_CursorAlpha[];
 extern u8 messyMemory_CursorShownF[];
 extern s32 messyMemory_CursorFrame[];
@@ -491,7 +491,7 @@ void messyMemory_CursorsDraw(Gfx **gfxp, s32 unused1, s32 unused2) {
     Gfx *gfx;
     MessyMemoryObjSlot *slot;
     omObjData *obj;
-    HuSprite_Unk84_Unk00_Struct *frame;
+    HuSprBitmap *frame;
     s32 cut;
     s32 i;
 
@@ -1462,7 +1462,7 @@ void messyMemory_CursorUpdate(omObjData *obj) {
 }
 
 extern s32 messyMemory_CursorFiles[][2];
-extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern HuSprRes *messyMemory_CursorSprs[];
 extern u8 messyMemory_CursorAlpha[];
 extern u8 messyMemory_CursorShownF[];
 void messyMemory_CursorsDraw(Gfx **, s32, s32);

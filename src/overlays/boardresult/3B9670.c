@@ -59,7 +59,7 @@ void boardResult_UpdateStarBob(omObjData *obj) {
 void boardResult_PlayOpening(void) {
     s16 motions[5];
     Vec dst[4];
-    UnkBoard4 *title[2];
+    MBDSprSet *title[2];
     BoardResultSpriteFiles files;
     BoardResultSpritePos posA;
     BoardResultSpritePos posB;
@@ -976,7 +976,7 @@ void boardResult_RunCeremony(void) {
     Process *dropProc;
     Process *cloudProc;
     s32 voice;
-    UnkBoard4 *winSprite;
+    MBDSprSet *winSprite;
     void *data;
     s32 *dropArg;
 

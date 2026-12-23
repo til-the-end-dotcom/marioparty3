@@ -506,7 +506,7 @@ void HuWinSprKill(s16 winId, s16 slot) {
 s16 HuWinChoiceSprAdd(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
     TextWindow *window = &HuWinData[winId];
     s16 slot = HuWinSprAdd(winId, dataId, x, y, bank);
-    TextWindowUnkF4 *choice = &window->choices[window->choiceNum];
+    HuWinChoice *choice = &window->choices[window->choiceNum];
 
     choice->x = x;
     choice->y = y;
@@ -672,7 +672,7 @@ void HuWinMesPalFirstSet(s16 winId, s32 r, s32 g, s32 b) {
 // Returns 0 once the message has ended.
 s32 HuWinMesProc(s16 winId) {
     TextWindow *window = &HuWinData[winId];
-    TextWindowUnkF4 *choice;
+    HuWinChoice *choice;
     u8 *p;
     s16 skipColor = 0;
     s16 x;
@@ -971,15 +971,15 @@ void HuWinArrowDispOff(s16 winId) {
     HuSprAttrSet(window->sprGrp, 3, 0x8000);
 }
 
-typedef struct UnkWinIconTbl {
+typedef struct HuWinIcon {
     /* 0x00 */ u32 file;
     /* 0x04 */ u32 fileAlt;
     /* 0x08 */ u8 unk8;
     /* 0x09 */ u8 unk9;
     /* 0x0A */ char unkA[2];
-} UnkWinIconTbl;
+} HuWinIcon;
 
-extern UnkWinIconTbl HuWinIconTbl[];
+extern HuWinIcon HuWinIconTbl[];
 
 // Place an icon in the text at the cursor. Returns its width.
 s32 HuWinIconAdd(s16 winId, s16 icon) {
@@ -1232,7 +1232,7 @@ void HuWinBufferCopy(TextWindow *window) {
 extern u8 omAllPauseF;
 s32 HuWinMesProc(s16);
 s32 HuWinChoiceProc(s16);
-void HuWinCursorProc(TextWindow *, TextWindowUnkF4 *);
+void HuWinCursorProc(TextWindow *, HuWinChoice *);
 s16 HuWinPadButtonGet(TextWindow *);
 
 // Window process: every frame, print, take input and animate each open window.
@@ -1541,11 +1541,11 @@ s32 HuWinChoiceProc(s16 winId) {
         temp = (s32)&window->choices[window->choiceNo];
         SET_CHOICE(window, sel);
         window->sprSlots[22] = 3;
-        window->sprSlots[23] = ((TextWindowUnkF4 *)temp)->x - 12;
-        window->sprSlots[24] = ((TextWindowUnkF4 *)temp)->y + 8;
+        window->sprSlots[23] = ((HuWinChoice *)temp)->x - 12;
+        window->sprSlots[24] = ((HuWinChoice *)temp)->y + 8;
         temp = (s32)&window->choices[sel];
-        window->sprSlots[25] = ((TextWindowUnkF4 *)temp)->x - 12;
-        window->sprSlots[26] = ((TextWindowUnkF4 *)temp)->y + 8;
+        window->sprSlots[25] = ((HuWinChoice *)temp)->x - 12;
+        window->sprSlots[26] = ((HuWinChoice *)temp)->y + 8;
         window->sprSlots[27] = 0;
         if (window->attr & 0x20) {
             HuAudFXPlay(0);
@@ -1600,7 +1600,7 @@ s32 HuWinChoiceProc(s16 winId) {
 }
 
 // Animate the choice cursor.
-void HuWinCursorProc(TextWindow *window, TextWindowUnkF4 *choice) {
+void HuWinCursorProc(TextWindow *window, HuWinChoice *choice) {
     f32 dx;
     f32 dy;
     f32 len;
@@ -1757,12 +1757,12 @@ void HuWinComKeyGet(s16 pad0, s16 pad1, s16 pad2, s16 pad3) {
     HuWinComKeyAdd(pad0, pad1, pad2, pad3, 1);
 }
 
-typedef struct UnkStruct_800CDA88 {
+typedef struct HuWinScriptInput {
     /* 0x00 */ s16 unk0[4];
     /* 0x08 */ s16 unk8;
-} UnkStruct_800CDA88; // size: 0xA
+} HuWinScriptInput; // size: 0xA
 
-extern UnkStruct_800CDA88 HuWinComKeyQueue[];
+extern HuWinScriptInput HuWinComKeyQueue[];
 
 // Add one entry to the scripted input queue.
 void HuWinComKeyAdd(s16 pad0, s16 pad1, s16 pad2, s16 pad3, s16 frames) {
@@ -1776,8 +1776,8 @@ void HuWinComKeyAdd(s16 pad0, s16 pad1, s16 pad2, s16 pad3, s16 frames) {
 
 // Read the buttons at the front of the scripted input queue.
 void HuWinComKeyRead(u16 *buf) {
-    UnkStruct_800CDA88 *queue;
-    UnkStruct_800CDA88 *entry;
+    HuWinScriptInput *queue;
+    HuWinScriptInput *entry;
     s32 head;
     s16 i;
 
@@ -2303,7 +2303,7 @@ void HuWinAdvanceButtonSet(s32 winId, s16 buttons) {
     window->advanceBtn = buttons;
 }
 
-typedef struct UnkWinStyle {
+typedef struct HuWinStyle {
     /* 0x00 */ u32 img0;
     /* 0x04 */ u32 img1;
     /* 0x08 */ s16 w;
@@ -2316,13 +2316,13 @@ typedef struct UnkWinStyle {
     /* 0x16 */ s16 centerY;
     /* 0x18 */ u8 color;
     /* 0x19 */ u8 sprAttr;
-} UnkWinStyle; // size: 0x1C
+} HuWinStyle; // size: 0x1C
 
-extern UnkWinStyle D_800A2384_main[];
+extern HuWinStyle D_800A2384_main[];
 
 // Create a hidden window in one of the preset styles (background image and layout).
 s32 HuWinStyledCreate(s32 x, s32 y, s32 type) {
-    UnkWinStyle *style;
+    HuWinStyle *style;
     TextWindow *window;
     HuSprite *sprite;
     s32 winId;

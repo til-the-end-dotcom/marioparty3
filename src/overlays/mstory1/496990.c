@@ -280,8 +280,8 @@ void mstory1_PathEvalDk(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory1_PathFreeDk(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory1_PathFreeDk(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -1385,8 +1385,8 @@ void mstory1_StampStep1Dk(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(mstory1_SparkleModelDk, 4, 4);
     HuAudFXPlay(0x21A);
-    mstory1_PathFreeDk((UnkBufferHeader *)path[0]);
-    mstory1_PathFreeDk((UnkBufferHeader *)path[1]);
+    mstory1_PathFreeDk((MgPathView *)path[0]);
+    mstory1_PathFreeDk((MgPathView *)path[1]);
     mstory1_StampScriptDk.flags = 1;
     mstory1_StampScriptDk.func = mstory1_IdleStepDk;
 }

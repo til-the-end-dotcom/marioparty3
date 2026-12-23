@@ -2,19 +2,19 @@
 #include "ovl_81.h"
 
 // this file is a duplicate of 10C230.c in ovl_80_shared_board
-typedef struct UnkE3CD0 {
+typedef struct MBDFocusObjView {
     char unk_00[0xC];
     Vec pos;
     char unk_18[0x18];
     f32 yOfs;
-} UnkE3CD0;
+} MBDFocusObjView;
 
 void HuAudSeqStop(void);
 extern s32 mbdHelpBarWin1;
 extern s32 mbdHelpBarWin2;
 extern s32 mbdHelpBarWin3;
 extern s32 mbdHelpBarWin4;
-extern UnkE3CD0 *mbdFocusObj;
+extern MBDFocusObjView *mbdFocusObj;
 extern Vec *mbdFocusPos;
 extern Vec mbdFocusPosCopy;
 extern s16 mbdExitWork;
@@ -432,7 +432,7 @@ Vec *MBDFocusPlayerGet(void) {
 }
 
 // Set the object the camera follows.
-void MBDFocusObjSet(UnkE3CD0 *obj) {
+void MBDFocusObjSet(MBDFocusObjView *obj) {
     mbdFocusObj = obj;
 }
 

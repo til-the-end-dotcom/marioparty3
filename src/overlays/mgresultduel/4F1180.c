@@ -38,7 +38,7 @@ void mgResultDuel_LeftProc(void) {
     s32 chr;
 
     obj = omAddObj(0x14, 5, 8, -1, NULL);
-    mgResultDuel_Left.unk_00 = obj;
+    mgResultDuel_Left.obj = obj;
     chr = GwPlayer[mgResultDuel_PlayerNo[0]].chr;
     obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2B9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
@@ -138,7 +138,7 @@ void mgResultDuel_RightProc(void) {
     s32 chr;
 
     obj = omAddObj(0x14, 5, 8, -1, NULL);
-    mgResultDuel_Right.unk_00 = obj;
+    mgResultDuel_Right.obj = obj;
     chr = GwPlayer[mgResultDuel_RightPlayerNo].chr;
     obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2B9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
@@ -479,9 +479,9 @@ void mgResultDuel_UpdatePayout(void) {
     MBDStatusBounceIn(-1);
     if (mgResultDuel_WinSide != 2) {
         if (mgResultDuel_WinSide == -1) {
-            obj = mgResultDuel_Left.unk_00;
+            obj = mgResultDuel_Left.obj;
         } else {
-            obj = mgResultDuel_Right.unk_00;
+            obj = mgResultDuel_Right.obj;
         }
         pos.x = HmfModelData[obj->model[1]].pos.x;
         pos.y = HmfModelData[obj->model[1]].pos.y + 120.0f;
@@ -520,7 +520,7 @@ void mgResultDuel_HostProc(void) {
     void *data;
 
     obj = omAddObj(20, 5, 6, -1, NULL);
-    mgResultDuel_Host.unk_00 = obj;
+    mgResultDuel_Host.obj = obj;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     data = DataRead(0xA007E);
@@ -584,7 +584,7 @@ void mgResultDuel_UpdateHostFlight(omObjData *obj) {
     s8 i;
     s8 j;
 
-    bank = mgResultDuel_Bank.unk_00;
+    bank = mgResultDuel_Bank.obj;
     burstF = 0;
     x = 700.0f;
     z = 1600.0f;

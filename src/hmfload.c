@@ -136,7 +136,7 @@ typedef struct {
     f32 unk24;
     f32 unk28;
     f32 unk2C;
-} HmfData_UnkBC;
+} HmfCameraData;
 
 typedef struct {
     s16 unk00;
@@ -190,7 +190,7 @@ typedef struct {
     u8 *unk30;
     u8 *unk34;
     u8 *unk38;
-    HmfModelData_Unk64_Unk3C_Struct *unk3C;
+    HmfSprDispList *unk3C;
     void *unk40;
     Vtx *unk44[3];
     void *unk50;
@@ -203,8 +203,8 @@ typedef struct {
     HmfSkeletonData *unk68;
     char unk6C[0x14];
     HmfMotionData *unk80;
-    HmfData_Unk84_Entry *unk84;
-    HmfData_Unk88_Entry *unk88;
+    HmfTexAttr *unk84;
+    HmfMaterial *unk88;
     HmfModelData_Unk64_Unk8C_Struct *unk8C;
     HmfModelData_Unk64_Unk8C_Struct *unk90;
     HmfModelData_Unk64_Unk8C_Struct *unk94;
@@ -217,12 +217,12 @@ typedef struct {
     void *unkB0;
     HmfDispData *unkB4;
     HmfMtnData *unkB8;
-    HmfData_UnkBC *unkBC;
+    HmfCameraData *unkBC;
     void *unkC0;
     HmfMapData *unkC4;
     s32 unkC8;
     void *unkCC;
-    HmfData_UnkD0 *unkD0;
+    HmfLightData *unkD0;
     void (*unkD4)(f32 *, f32, f32, f32);
     void (*unkD8)(f32 *, f32, f32, f32);
 } HmfLoadData;
@@ -278,7 +278,7 @@ void *HmfChunkNext(void *);
 void HmfFaceListLoad(HmfLoadData *, s16, s16, s16);
 void HmfFaceLoad(HmfFaceData *, u8 *, HmfLoadData *, u16 *);
 void HmfFaceNormalMake(s8 *, u16 *, u16 *, u16 *);
-HmfData_Unk84_Entry2 *HuTexSearchByNum(HmfLoadData *, s16);
+HmfTexEntry *HuTexSearchByNum(HmfLoadData *, s16);
 s16 HmfStringGet(HmfLoadData *, void *, s16);
 s32 HmfShapeLoad(HmfLoadData *);
 s32 HmfShapeMotionLoad(HmfLoadData *);
@@ -412,7 +412,7 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
             hmf->unk26 = mapCount;
         }
         if (extraCount != 0) {
-            hmf->unkBC = HuMemAllocTag(sizeof(HmfData_UnkBC), Hu3DMallocTag);
+            hmf->unkBC = HuMemAllocTag(sizeof(HmfCameraData), Hu3DMallocTag);
         } else {
             hmf->unkBC = NULL;
         }
@@ -742,7 +742,7 @@ void HmfVtxLoad(HmfLoadData *hmf) {
 s16 HmfMaterialLoad(HmfLoadData *hmf) {
     u8 *records;
     u8 *src;
-    HmfData_Unk88_Entry *entry;
+    HmfMaterial *entry;
     s16 count;
     s16 i;
 
@@ -752,7 +752,7 @@ s16 HmfMaterialLoad(HmfLoadData *hmf) {
         return 0;
     }
     hmf->unk1E = count;
-    hmf->unk88 = HuMemAllocTag(count * sizeof(HmfData_Unk88_Entry), Hu3DMallocTag);
+    hmf->unk88 = HuMemAllocTag(count * sizeof(HmfMaterial), Hu3DMallocTag);
     records = HmfMaterialChunkP + 0xA;
     for (i = 0; i < count; ++i) {
         entry = &hmf->unk88[i];
@@ -783,14 +783,14 @@ s16 HmfMaterialLoad(HmfLoadData *hmf) {
 s16 HmfAttributeLoad(HmfLoadData *hmf) {
     u8 *data;
     u8 *colorData;
-    HmfData_Unk84_Entry *entry;
+    HmfTexAttr *entry;
     void *temp;
     s16 count;
     s16 i;
     s8 type;
 
     count = (HmfAttrChunkP[8] << 8) + HmfAttrChunkP[9];
-    hmf->unk84 = HuMemAllocTag(count * sizeof(HmfData_Unk84_Entry), Hu3DMallocTag);
+    hmf->unk84 = HuMemAllocTag(count * sizeof(HmfTexAttr), Hu3DMallocTag);
     temp = HuMemAlloc(count * sizeof(s16));
     data = HmfAttrChunkP + 0xA;
     hmf->unk12 = count;
@@ -1469,7 +1469,7 @@ void HmfPointLoad(HmfLoadData *hmf, void *record, s16 index) {
 s32 HmfCameraLoad(HmfLoadData *hmf, void *camData) {
     char buf[0x20];
     u8 *data;
-    HmfData_UnkBC *cam;
+    HmfCameraData *cam;
     s16 id;
     s16 m;
     s32 temp1, temp2, temp3, temp4;

@@ -3,7 +3,7 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
-typedef struct UnkEnvMixer {
+typedef struct N_ALEnvMixerView {
     /* 0x00 */ ALFilter filter;
     /* 0x14 */ char unk14[0x34];
     /* 0x48 */ s32 unk48;
@@ -28,10 +28,10 @@ typedef struct UnkEnvMixer {
     /* 0x7C */ ALParam *ctrlList;
     /* 0x80 */ ALParam *ctrlTail;
     /* 0x84 */ s32 motion;
-} UnkEnvMixer;
+} N_ALEnvMixerView;
 
 void n_alLoadParam(void *filter, s32 paramID, void *param);
-Acmd *n_alResamplePull(UnkEnvMixer *e, s16 *outp, Acmd *p);
+Acmd *n_alResamplePull(N_ALEnvMixerView *e, s16 *outp, Acmd *p);
 s16 n_getRate(f64 vol, f64 tgt, s32 count, u16 *ratel);
 
 extern s16 n_eqpower[];
@@ -52,14 +52,14 @@ extern s16 n_eqpower[];
 
 Acmd *n_pullSubFrame(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
 s16 n_getVol(s16 ivol, s32 samples, s16 ratem, u16 ratel);
-s32 n_alEnvmixerParam(UnkEnvMixer *e, s32 paramID, void *param);
+s32 n_alEnvmixerParam(N_ALEnvMixerView *e, s32 paramID, void *param);
 void n_freePVoice(void *pvoice);
 void n_freeParam(ALLink *p);
 
 // Build this frame's commands, applying queued parameter changes at their sample times.
 Acmd *n_alEnvmixerPull(void *filter, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
-    UnkEnvMixer *e = filter;
+    N_ALEnvMixerView *e = filter;
     s16 inp;
     s32 lastOffset;
     s32 thisOffset = sampleOffset;
@@ -199,7 +199,7 @@ Acmd *n_alEnvmixerPull(void *filter, s32 sampleOffset, Acmd *p) {
 }
 
 // Queue an update, reset the mixer, start it, or pass the parameter on to its source.
-s32 n_alEnvmixerParam(UnkEnvMixer *e, s32 paramID, void *param) {
+s32 n_alEnvmixerParam(N_ALEnvMixerView *e, s32 paramID, void *param) {
     switch (paramID) {
         case 3:
             if (e->ctrlTail != NULL) {
@@ -231,7 +231,7 @@ s32 n_alEnvmixerParam(UnkEnvMixer *e, s32 paramID, void *param) {
 
 // Mix one stretch of samples with the current volume ramp.
 Acmd *n_pullSubFrame(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
-    UnkEnvMixer *e = filter;
+    N_ALEnvMixerView *e = filter;
     Acmd *ptr = p;
 
     if (e->motion != 1 || sampleOffset == 0) {

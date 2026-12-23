@@ -22,9 +22,9 @@ typedef struct {
 typedef struct {
     u32 ramarray[15];
     u32 pifstatus;
-} UnkEepPifRam;
+} OSEepPifRamView;
 
-extern UnkEepPifRam __osEepPifRam;
+extern OSEepPifRamView __osEepPifRam;
 extern u8 __osContLastCmd;
 extern s32 D_800D2004_main;
 void __osSiGetAccess(void);

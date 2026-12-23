@@ -3587,8 +3587,8 @@ void opSwirlHook(s16 model) {
 // Update hook of a cloud: move each live particle, shrink it and drop it at size 0.
 void opSwirlFadeHook(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
-    HmfModelData_UnkBC_Struct *bc = HmfModelData[model].unkBC;
-    HmfModelData_UnkBC_Unk58_Struct *particle = bc->unk58;
+    HmfParticle *bc = HmfModelData[model].unkBC;
+    HmfParticleData *particle = bc->unk58;
     s16 count = hmf->unk1A;
     f32 alpha;
     s16 i;

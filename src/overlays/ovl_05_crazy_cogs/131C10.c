@@ -1225,7 +1225,7 @@ void crazyCogs_CpuStick(omObjData *obj) {
 // Carry a player around with the center gear and move them.
 void crazyCogs_PlayerUpdate(omObjData *obj) {
     CrazyCogsObj *slot = &crazyCogs_PlayerSlots[obj->work[1]];
-    func_800E1BA8_minigame_ObjData *data = obj->data;
+    MgPlayer *data = obj->data;
 
     if (slot->vars[PLAYER_BLOWN_AWAY] != 0) {
         crazyCogs_PlayerBlownAway(obj);
@@ -1536,7 +1536,7 @@ void crazyCogs_BillReset(omObjData *obj) {
 void crazyCogs_BillHitCheck(omObjData *obj) {
     s16 hits[4];
     CrazyCogsObj *slot;
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     f32 dx;
     f32 dz;
     s16 count;

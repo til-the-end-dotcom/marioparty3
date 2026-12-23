@@ -33,7 +33,7 @@ typedef struct SplinePath {
     f32 (*time)[2];
 } SplinePath;
 f32 HuCurveInterp(f32 *, f32 *, f32);
-struct UnkBufferHeader;
+struct MgPathView;
 void HuParticleFlagSet(s16, s32, s32);
 void mstory3_ObjMoveArc(omObjData *, Vec *, s32, s32);
 void mstory3_ModelFaceSet(s16, s16, s16);
@@ -42,7 +42,7 @@ void mstory3_MotionEndWait(s16);
 void mstory3_MesSay(s32);
 void mstory3_DoorOpen(void);
 void mstory3_ExitRequest(void);
-struct UnkBufferHeader;
+struct MgPathView;
 typedef struct MStory2Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)();
@@ -63,9 +63,9 @@ extern s16 mstory3_TumbleFaceAnimMario[];
 extern s16 mstory3_TumbleFaceAnimCMario;
 extern s16 mstory3_TumbleFaceSlotMario;
 extern u8 mstory3_RivalChrLowMario;
-struct UnkBufferHeader *mstory3_PathCreate(Vec *, s16);
-void mstory3_PathEval(struct UnkBufferHeader *, f32, Vec *);
-void mstory3_PathFree(struct UnkBufferHeader *);
+struct MgPathView *mstory3_PathCreate(Vec *, s16);
+void mstory3_PathEval(struct MgPathView *, f32, Vec *);
+void mstory3_PathFree(struct MgPathView *);
 void mstory3_PlayerHoldCardMario();
 void mstory3_PlayerPutCardAwayMario();
 void mstory3_TumbleHopMario();
@@ -97,10 +97,10 @@ void mstory3_ExitStart(omObjData *);
 void mstory3_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory3_StampCardStamp;
 void mstory3_StampCardProc(void);
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 extern const Vec mstory3_FrontRotMario;
 extern void (*mstory3_StarFuncMario)(void);
 void mstory3_IdleStepMario(void);
@@ -173,7 +173,7 @@ typedef struct PathInfo {
     PathSeg *segs;
 } PathInfo;
 // Build a smooth path through a list of points. A point of (9999, 9999, 9999) ends the list.
-struct UnkBufferHeader *mstory3_PathCreate(Vec *pts, s16 flags) {
+struct MgPathView *mstory3_PathCreate(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -239,11 +239,11 @@ struct UnkBufferHeader *mstory3_PathCreate(Vec *pts, s16 flags) {
         b++;
         seg++;
     }
-    return (struct UnkBufferHeader *)info;
+    return (struct MgPathView *)info;
 }
 
 // Get the position at a point along a path.
-void mstory3_PathEval(struct UnkBufferHeader *sp, f32 t, Vec *out) {
+void mstory3_PathEval(struct MgPathView *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -412,8 +412,8 @@ void mstory3_PathEval(struct UnkBufferHeader *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory3_PathFree(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory3_PathFree(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -544,7 +544,7 @@ void mstory3_ScriptOpenMario(omObjData *obj) {
 void mstory3_ScriptMainMario(void) {
     s16 frames = 0;
     Vec pos;
-    struct UnkBufferHeader *path[2];
+    struct MgPathView *path[2];
     Vec spots[6] = {
         { 150.0f, 0.0f, 384.0f },
         { 0.0f, 200.0f, 300.0f },

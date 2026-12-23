@@ -56,15 +56,15 @@ void Hu3DModelFaceReverse(s16);
     }                                                            \
     motId = tmp[1];
 
-typedef struct UnkStar {
+typedef struct MBStarPosView {
     /* 0x00 */ char unk_00[8];
     /* 0x08 */ Vec pos;
-} UnkStar; // sizeof?
+} MBStarPosView; // sizeof?
 
-typedef struct UnkStarWork {
+typedef struct MBStarWorkView {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ Vec unk_0C;
-} UnkStarWork; /* size >= 0x18 */
+} MBStarWorkView; /* size >= 0x18 */
 
 typedef struct SparkleWork {
     Vec vel;
@@ -341,7 +341,7 @@ s16 MB1Ev_StarCheck(s16 space) {
 
 // Show the Millennium Star arriving at its new position.
 void MB1Ev_MillenniumStarIn(void) {
-    UnkStar *unkStar;
+    MBStarPosView *unkStar;
     Object *star;
     s32 light;
     f32 scale;
@@ -417,7 +417,7 @@ void MB1Ev_MillenniumStarIn(void) {
 }
 
 // Makes the guide (Tumble) hop and waits until it has landed.
-void MB1Ev_StarGuideJumpWait(UnkMBGuideData *guide) {
+void MB1Ev_StarGuideJumpWait(MBGuide *guide) {
     Object *obj;
 
     obj = guide->obj;
@@ -432,7 +432,7 @@ void MB1Ev_StarGuideJumpWait(UnkMBGuideData *guide) {
 
 // Look at the new Star position on the map with the guide.
 void MB1Ev_StarMapView(void) {
-    UnkMBGuideData *guide;
+    MBGuide *guide;
     Process *proc;
     SpaceData *space;
     s32 face;
@@ -530,7 +530,7 @@ void MB1Ev_StarGet(void) {
     Object *star;
     Object *playerObj;
     Vec *coords;
-    UnkStarWork *work;
+    MBStarWorkView *work;
     s32 light;
     f32 scale;
     f32 angle;
@@ -1380,7 +1380,7 @@ void MB1Ev_Branch3Rev(void) {
 void MB1Ev_Branch4(void) {
     GW_PLAYER *player;
     DecisionTreeNonLeafNode *tree;
-    UnkEA790Struct *win;
+    MBArrowSel *win;
     s32 sel;
     s32 sel2;
     s32 i;
@@ -1769,7 +1769,7 @@ void MB1Ev_Merge18(void) {
 void MB1Ev_KeyManMasu(void) {
     GW_PLAYER *player;
     Process *proc;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 masu;
     s32 faceSpace;
     s32 next;
@@ -2404,7 +2404,7 @@ void MB1Ev_ShopMasu(void) {
     SpaceData *spaceB;
     Object *model;
     Object *playerObj;
-    Unk3 *helpWin;
+    MBHelpWin *helpWin;
     void *data;
     Process *prc;
     u8 enabled[9];
@@ -2958,7 +2958,7 @@ s32 MB1Ev_TeresaSteal(s32 playerIndex) {
     s16 booSpr;
     s16 chrGrp;
     s16 chrSpr;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     void *file;
     s16 sfxTimer;
     s32 count;
@@ -3769,7 +3769,7 @@ void MB1Ev_ItemMajinLamp(void) {
     s8 idx;
     GW_PLAYER *player;
     Object *lamp;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     f32 y;
     s32 angle;
     s32 i;
@@ -4264,7 +4264,7 @@ void MB1Ev_KSuitEnd(void) {
 // Process: one wave coming out of the phone.
 void MB1Ev_ItemPhoneWave(void) {
     f32 pos[2];
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     f32 angle;
     s32 grp;
     s32 waveNo;
@@ -4474,7 +4474,7 @@ void MB1Ev_ItemStarYoke(void) {
     Vec dir;
     Vec pos;
     Vec starPos;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     GW_PLAYER *player;
     Object *star;
     Object *lamp;
@@ -5048,7 +5048,7 @@ void MB1Ev_KoopaKardCoinCreate(Object *);
 // Koopa Kard: moves all the bank's coins to the player.
 void MB1Ev_KoopaKard(void) {
     s32 pos[2];
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     Object *coin;
     void *file;
     s32 sprId;
@@ -6165,7 +6165,7 @@ void MB1Ev_ItemAfter5(void) {
 // Run a junction: find which way the player came from and let them choose the way on.
 void MB1Ev_BranchMain(s16 (*masu)[3], BranchLink (*links)[2], DecisionTreeNonLeafNode **trees) {
     GW_PLAYER *player;
-    UnkEA790Struct *win;
+    MBArrowSel *win;
     BranchLink *link;
     s32 back;
     s32 sel;
@@ -6482,7 +6482,7 @@ extern s32 mb1_ComNKinokoTarget;
 // Item use: give a chosen player the Poison Mushroom.
 void MB1Ev_ItemNKinoko(void) {
     GW_PLAYER *player;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     f32 scaleX;
     f32 scaleY;
     f32 scale;
@@ -6674,7 +6674,7 @@ void MB1Ev_ItemKoopaRKinoko(void) {
 // Item use: give a chosen player the Reverse Mushroom.
 void MB1Ev_ItemRKinoko(void) {
     GW_PLAYER *player;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     f32 scaleX;
     f32 scaleY;
     f32 scale;
@@ -7234,7 +7234,7 @@ void MB1Ev_SnowmanRoll(void) {
     s32 path = work->path;
     s16 *list = mb1ev_SnowmanPathTbl[path];
     Process *proc = HuPrcCurrentGet();
-    UnkVibrateProcess *vibrate;
+    MBVibrateWork *vibrate;
     SpaceData *space;
     s32 state;
     s32 frames;
@@ -7559,7 +7559,7 @@ void MB1Ev_ActionTimeSpr(void) {
     s32 num;
     s32 grp;
     Process *proc;
-    Unk3 *help;
+    MBHelpWin *help;
     void *data;
     s32 cgrp;
     f32 f;

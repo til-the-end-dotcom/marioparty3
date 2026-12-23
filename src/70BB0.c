@@ -3,21 +3,21 @@
 #include "PR/sndp.h"
 #include "PR/synthInternals.h"
 
-typedef struct UnkPVoice70BB0 {
+typedef struct N_ALPVoiceOffsetView {
     /* 0x00 */ char unk00[0x88];
     /* 0x88 */ s32 offset;
-} UnkPVoice70BB0;
+} N_ALPVoiceOffsetView;
 
-typedef struct UnkVoice70BB0 {
+typedef struct N_ALVoiceView {
     /* 0x00 */ ALLink node;
-    /* 0x08 */ UnkPVoice70BB0 *pvoice;
-} UnkVoice70BB0;
+    /* 0x08 */ N_ALPVoiceOffsetView *pvoice;
+} N_ALVoiceView;
 
 ALParam *n_allocParam(void);
 s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 
 // libultra audio: queues a stop for a voice.
-void n_alSynStopVoice(UnkVoice70BB0 *v) {
+void n_alSynStopVoice(N_ALVoiceView *v) {
     ALParam *update;
 
     if (v->pvoice) {

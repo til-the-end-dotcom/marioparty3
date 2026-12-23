@@ -93,7 +93,7 @@ typedef struct BroadsideBallInit {
     /* 0x28 */ s16 model;
 } BroadsideBallInit;
 
-s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs);
+s16 m212_BillModelVtxSet(HuSprRes *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs);
 extern Gfx m212_billSetupGfx[];
 
 extern s16 Hu3DMallocTag;
@@ -529,8 +529,8 @@ void m212_UpdateAnimModels(void) {
     }
 }
 
-s16 m212_CreateStripBillModel(HuSprite_Unk84_Struct *anim, f32 alpha);
-s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color);
+s16 m212_CreateStripBillModel(HuSprRes *anim, f32 alpha);
+s16 m212_CreateTintBillModel(HuSprRes *anim, RGBA *color);
 
 // Create a billboard model in a free slot.
 s16 m212_SetBillModel(s32 dir, s32 file, s16 id, s32 attr) {
@@ -682,7 +682,7 @@ void m212_UpdateBillModels(void) {
 }
 
 // Make a still billboard model, drawing the image as a stack of strips.
-s16 m212_CreateStripBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
+s16 m212_CreateStripBillModel(HuSprRes *anim, f32 alpha) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -753,7 +753,7 @@ s16 m212_CreateStripBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
 }
 
 // Make a billboard model drawn as one quad, whose image can be changed.
-s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
+s16 m212_CreateFrameBillModel(HuSprRes *anim, f32 alpha) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -856,7 +856,7 @@ s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
 }
 
 // Make a billboard model whose image and color can be changed.
-s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
+s16 m212_CreateTintBillModel(HuSprRes *anim, RGBA *color) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -963,7 +963,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
 }
 
 // Show a given frame on a billboard model.
-void m212_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 frame) {
+void m212_BillModelFrameSet(u16 modelId, HuSprRes *anim, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     Gfx *gfx = hmf->unk3C->unk00[Hu3DBufNo + 1];
@@ -977,10 +977,10 @@ void m212_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 frame)
 }
 
 // Show a given frame on a billboard model in a given color.
-void m212_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 frame, RGBA *color) {
+void m212_BillModelFrameColorSet(u16 modelId, HuSprRes *anim, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
+    HmfSprDispList *buf = hmf->unk3C;
     Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
@@ -995,7 +995,7 @@ void m212_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 f
 }
 
 // Build the vertices for a billboard model. Returns the number of strips the image needs.
-s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs) {
+s16 m212_BillModelVtxSet(HuSprRes *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs) {
     Vtx *vtxBuf;
     Vtx *vtx;
     Vtx_t *dst;

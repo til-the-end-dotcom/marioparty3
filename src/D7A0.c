@@ -149,7 +149,7 @@ s32 HuParticleEmit(s16 modelId, f32 x, f32 y, f32 z) {
 s16 HuParticleEmitterCreate(s32 dataId, s32 attr) {
     omObjData *obj;
     s16 modelId;
-    HmfModelData_UnkBC_Struct *fx;
+    HmfParticle *fx;
     f32 zero;
 
     obj = omAddObj(1000, 0, 0, -1, HuParticleEmitterUpdate);
@@ -174,7 +174,7 @@ s16 HuParticleEmitterCreate(s32 dataId, s32 attr) {
 
 // Move the emitter.
 void HuParticleEmitterPosSet(s16 modelId, f32 x, f32 y, f32 z) {
-    HmfModelData_UnkBC_Struct *fx;
+    HmfParticle *fx;
 
     fx = HmfModelData[modelId].unkBC;
 
@@ -185,7 +185,7 @@ void HuParticleEmitterPosSet(s16 modelId, f32 x, f32 y, f32 z) {
 
 // Stop emitting after the given number of frames.
 void HuParticleEmitterTimerSet(s16 modelId, s16 timer) {
-    HmfModelData_UnkBC_Struct *fx;
+    HmfParticle *fx;
 
     fx = HmfModelData[modelId].unkBC;
     *(f32 *)((u8 *)fx + 0x14) = (f32)timer;
@@ -193,7 +193,7 @@ void HuParticleEmitterTimerSet(s16 modelId, s16 timer) {
 
 // Set the width of the square area that particles start in.
 void HuParticleEmitterWidthSet(s16 modelId, f32 width) {
-    HmfModelData_UnkBC_Struct *fx;
+    HmfParticle *fx;
 
     fx = HmfModelData[modelId].unkBC;
     *(f32 *)((u8 *)fx + 0x10) = width;
@@ -212,8 +212,8 @@ void HuParticleEmitterUpdate(omObjData *obj) {
     s16 modelId;
     s16 i;
     HmfData *hmf;
-    HmfModelData_UnkBC_Struct *fx;
-    HmfModelData_UnkBC_Unk58_Struct *particle;
+    HmfParticle *fx;
+    HmfParticleData *particle;
     f32 x;
     f32 z;
 

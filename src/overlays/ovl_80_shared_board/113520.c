@@ -38,7 +38,7 @@ void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength) {
 
 // Repeat the pattern with a pause in between.
 static void sMBPlayerVibrateProc(void) {
-    UnkVibrateProcess* work;
+    MBVibrateWork* work;
 
     work = HuPrcCurrentGet()->user_data;
     while (1) {
@@ -48,13 +48,13 @@ static void sMBPlayerVibrateProc(void) {
 }
 
 // Start a repeating rumble. sleepTime is the pause after each pattern.
-UnkVibrateProcess* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime) {
+MBVibrateWork* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime) {
     Process* proc;
     s16 period;
-    UnkVibrateProcess* work;
+    MBVibrateWork* work;
 
     period = mbVibrateTimeTbl[vibrateStrength] + sleepTime;
-    work = HuMemMemoryAllocTemp(sizeof(UnkVibrateProcess));
+    work = HuMemMemoryAllocTemp(sizeof(MBVibrateWork));
     if (work != NULL) {
         work->playerNo = playerNo;
         work->vibrateStrength = vibrateStrength;
@@ -66,7 +66,7 @@ UnkVibrateProcess* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s
     return work;
 }
 
-void MBPlayerVibrateObjKill(UnkVibrateProcess* work) {
+void MBPlayerVibrateObjKill(MBVibrateWork* work) {
     if (work != NULL) {
         omDelPrcObj(work->proc);
         HuMemMemoryFreeTemp(work);

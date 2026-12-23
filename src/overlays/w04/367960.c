@@ -139,15 +139,15 @@ typedef struct {
 extern const u8 mb4ev_ChoicePadBit[];
 s32 MB4_ComShopItemCalc(void);
 
-typedef struct UnkStar {
+typedef struct MBStarPosView {
     /* 0x00 */ char unk_00[8];
     /* 0x08 */ Vec pos;
-} UnkStar; // sizeof?
+} MBStarPosView; // sizeof?
 
-typedef struct UnkStarWork {
+typedef struct MBStarWorkView {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ Vec unk_0C;
-} UnkStarWork; /* size >= 0x18 */
+} MBStarWorkView; /* size >= 0x18 */
 
 typedef struct SparkleWork {
     Vec vel;
@@ -210,20 +210,20 @@ extern s16 mb4ev_StarFlag[];
 extern s16 mb4ev_StarMasu[];
 void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType);
 
-extern Unk3 *mb4_BranchStickHelp;
-extern Unk3 *mb4_BranchBtnHelp;
-extern Unk3 *mb4_BranchItemHelp;
-extern Unk3 *mb4_BranchMapScrollHelp;
-extern Unk3 *mb4_BranchMapOverheadHelp;
+extern MBHelpWin *mb4_BranchStickHelp;
+extern MBHelpWin *mb4_BranchBtnHelp;
+extern MBHelpWin *mb4_BranchItemHelp;
+extern MBHelpWin *mb4_BranchMapScrollHelp;
+extern MBHelpWin *mb4_BranchMapOverheadHelp;
 s32 MBCameraStopCheck(void);
-Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
+MBHelpWin *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
 
-extern Unk3 *mb4_BranchStickHelp;
-extern Unk3 *mb4_BranchBtnHelp;
-extern Unk3 *mb4_BranchItemHelp;
-extern Unk3 *mb4_BranchMapScrollHelp;
-extern Unk3 *mb4_BranchMapOverheadHelp;
-void MBHelpWinKill(Unk3 *work);
+extern MBHelpWin *mb4_BranchStickHelp;
+extern MBHelpWin *mb4_BranchBtnHelp;
+extern MBHelpWin *mb4_BranchItemHelp;
+extern MBHelpWin *mb4_BranchMapScrollHelp;
+extern MBHelpWin *mb4_BranchMapOverheadHelp;
+void MBHelpWinKill(MBHelpWin *work);
 
 extern Object *mb4_MillenniumStarModel[8];
 extern Object *mb4_MillenniumStarModelBase;
@@ -644,7 +644,7 @@ void MB4Ev_MillenniumStarIn(void) {
 }
 
 // Makes the guide (Tumble) hop and waits until it has landed.
-void MB4Ev_StarGuideJumpWait(UnkMBGuideData *guide) {
+void MB4Ev_StarGuideJumpWait(MBGuide *guide) {
     Object *obj;
 
     obj = guide->obj;
@@ -659,7 +659,7 @@ void MB4Ev_StarGuideJumpWait(UnkMBGuideData *guide) {
 
 // Board introduction before the first turn.
 void MB4Ev_StarMapView(void) {
-    struct UnkMBGuideData *data;
+    struct MBGuide *data;
     GW_SYSTEM *loc = &GwSystem;
     SpaceData *space;
     s32 idx;
@@ -2578,7 +2578,7 @@ void MB4_ShopExec(void) {
     SpaceData *spaceB;
     Object *model;
     Object *playerObj;
-    Unk3 *helpWin;
+    MBHelpWin *helpWin;
     void *data;
     Process *prc;
     u8 enabled[9];
@@ -3936,7 +3936,7 @@ void MB4Ev_ItemMajinLamp(void) {
     s8 index;
     GW_PLAYER *player;
     Object *lamp;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 angle;
     s32 i;
     GW_SYSTEM *system = &GwSystem;
@@ -5206,7 +5206,7 @@ void MB4Ev_KoopaKardSpin(void) {
 // Koopa Kard: moves all the bank's coins to the player.
 void MB4Ev_KoopaKard(void) {
     s32 pos[2];
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     Object *coin;
     void *file;
     s32 sprId;
@@ -6347,7 +6347,7 @@ void MB4Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **comTrees) {
     BranchPair *links = (BranchPair *)linkTbl;
     DecisionTreeNonLeafNode **trees = (DecisionTreeNonLeafNode **)comTrees;
     GW_PLAYER *player;
-    UnkEA790Struct *win;
+    MBArrowSel *win;
     BranchLink *link;
     s32 back;
     s32 sel;
@@ -6643,7 +6643,7 @@ void MB4Ev_ItemNKinoko(void) {
     GW_PLAYER *player;
     s32 choice;
     s16 targetPlayer;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
@@ -6817,7 +6817,7 @@ void MB4Ev_ItemRKinoko(void) {
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
@@ -7159,8 +7159,8 @@ void MB4_HatenaEventA(void) {
     s32 itemFiles[2] = { 0x13017B, 0x13017C };
     u8 order[2];
     omObjData *shakeObj;
-    Unk3 *helpWinL;
-    Unk3 *helpWinR;
+    MBHelpWin *helpWinL;
+    MBHelpWin *helpWinR;
     s16 win;
     void *vib;
     s32 sel = -1;
@@ -7403,8 +7403,8 @@ void MB4_HatenaEventB(void) {
     s32 itemFiles[2] = { 0x13017D, 0x13017E };
     u8 order[2];
     omObjData *shakeObj;
-    Unk3 *helpWinL;
-    Unk3 *helpWinR;
+    MBHelpWin *helpWinL;
+    MBHelpWin *helpWinR;
     s16 win;
     void *vib;
     s32 sel = -1;

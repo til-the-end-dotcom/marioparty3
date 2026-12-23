@@ -56,7 +56,7 @@ s32 _AddSIClient(functionListEntry *node) {
 void AddSIClient(functionListEntry *entry, s16 type, void *func) {
     OSMesg msgBuffer;
     OSMesgQueue mq;
-    unkMesg msgOut;
+    HuSiMessage msgOut;
 
     msgOut.func = (HuSiFunc)&_AddSIClient;
     msgOut.arg = entry;
@@ -102,7 +102,7 @@ s32 _RemoveSIClient(functionListEntry *entry) {
 void RemoveSIClient(void *entry) {
     OSMesg msgBuffer;
     OSMesgQueue mq;
-    unkMesg msgOut;
+    HuSiMessage msgOut;
 
     msgOut.func = (HuSiFunc)&_RemoveSIClient;
     msgOut.arg = entry;
@@ -136,7 +136,7 @@ void CallSIClient(s16 type) {
 
 // SI thread. Message 1 is a retrace, 2 the reset button, anything else a request.
 void SIProc(void *unused) {
-    unkMesgWrapper client;
+    HuSiMessageWrapper client;
 
     AddSchedulerClient(&client, &HuSiMesgQ, 3);
 
@@ -150,7 +150,7 @@ void SIProc(void *unused) {
                 CallSIClient((s16)1);
                 break;
             default: {
-                unkMesg *recvdMsg;
+                HuSiMessage *recvdMsg;
                 recvdMsg = client.unkMsg;
                 recvdMsg->ret = recvdMsg->func(recvdMsg->arg);
                 if (recvdMsg->recvQueue != NULL) {
@@ -163,7 +163,7 @@ void SIProc(void *unused) {
 
 // Run a function on the SI thread and return its result.
 // type 0: do not wait, returns 0. 1: block until done. 2: sleep the process until done.
-s32 RequestSIFunction(unkMesg *siMessg, void *func, void *arg, s32 type) {
+s32 RequestSIFunction(HuSiMessage *siMessg, void *func, void *arg, s32 type) {
     OSMesgQueue msgQueue;
     OSMesg tmpMsg;
 

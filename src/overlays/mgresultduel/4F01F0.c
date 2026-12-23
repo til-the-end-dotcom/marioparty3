@@ -216,7 +216,7 @@ void mgResultDuel_BankProc(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 5, 8, -1, NULL);
-    mgResultDuel_Bank.unk_00 = obj;
+    mgResultDuel_Bank.obj = obj;
     obj->model[1] = ModelRead3(0xA011B, 0x2B9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelScaleSet(obj->model[1], 0.9f, 0.9f, 0.9f);

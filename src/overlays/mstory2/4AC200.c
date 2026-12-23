@@ -59,7 +59,7 @@ typedef struct SplinePath {
 } SplinePath;
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
-struct UnkBufferHeader;
+struct MgPathView;
 extern Vec mstory2_ScriptMainDKPathPoints[];
 extern Vec mstory2_ScriptMainDKPathPoints2[];
 extern Vec mstory2_Rot1;
@@ -77,9 +77,9 @@ extern u16 mstory2_RivalChrDK;
 extern u8 mstory2_RivalVoiceChrDK;
 void HuParticleFlagSet(s16, s32, s32);
 void mstory2_ObjMoveArc(omObjData *, Vec *, s32, s32);
-struct UnkBufferHeader *mstory2_PathCreateDK(Vec *, s32);
-void mstory2_PathEvalDK(struct UnkBufferHeader *, f32, Vec *);
-void mstory2_PathFreeDK(struct UnkBufferHeader *);
+struct MgPathView *mstory2_PathCreateDK(Vec *, s32);
+void mstory2_PathEvalDK(struct MgPathView *, f32, Vec *);
+void mstory2_PathFreeDK(struct MgPathView *);
 void mstory2_ModelFaceSet(s16, s16, s16);
 void mstory2_ObjMoveTo(omObjData *, Vec *, s32);
 void mstory2_MotionEndWait(s16);
@@ -104,7 +104,7 @@ void mstory2_PlayerMoveBDK();
 void mstory2_RivalMoveBDK();
 void mstory2_RivalActDK();
 
-struct UnkBufferHeader;
+struct MgPathView;
 typedef struct MStory2Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)();
@@ -129,9 +129,9 @@ extern u16 mstory2_RivalChrPeach;
 extern u8 mstory2_RivalVoiceChrPeach;
 void HuParticleFlagSet(s16, s32, s32);
 void mstory2_ObjMoveArc(omObjData *, Vec *, s32, s32);
-struct UnkBufferHeader *mstory2_PathCreatePeach(Vec *, s16);
-void mstory2_PathEvalPeach(struct UnkBufferHeader *, f32, Vec *);
-void mstory2_PathFreePeach(struct UnkBufferHeader *);
+struct MgPathView *mstory2_PathCreatePeach(Vec *, s16);
+void mstory2_PathEvalPeach(struct MgPathView *, f32, Vec *);
+void mstory2_PathFreePeach(struct MgPathView *);
 void mstory2_ModelFaceSet(s16, s16, s16);
 void mstory2_ObjMoveTo(omObjData *, Vec *, s32);
 void mstory2_MotionEndWait(s16);
@@ -177,10 +177,10 @@ void mstory2_ExitStart(omObjData *);
 void mstory2_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory2_StampCardStamp;
 void mstory2_StampCardProc(void);
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 extern Vec mstory2_PlayerMoveBWarioDest;
 extern void (*mstory2_StarStepFuncWario)(void);
 void mstory2_IdleStepWario(void);
@@ -286,7 +286,7 @@ typedef struct PathInfo {
     PathSeg *segs;
 } PathInfo;
 // Build the data for a smooth path through a list of points.
-struct UnkBufferHeader *mstory2_PathCreatePeach(Vec *pts, s16 flags) {
+struct MgPathView *mstory2_PathCreatePeach(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -352,11 +352,11 @@ struct UnkBufferHeader *mstory2_PathCreatePeach(Vec *pts, s16 flags) {
         b++;
         seg++;
     }
-    return (struct UnkBufferHeader *)info;
+    return (struct MgPathView *)info;
 }
 
 // Get the position at a point along a path.
-void mstory2_PathEvalPeach(struct UnkBufferHeader *sp, f32 t, Vec *out) {
+void mstory2_PathEvalPeach(struct MgPathView *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -525,8 +525,8 @@ void mstory2_PathEvalPeach(struct UnkBufferHeader *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory2_PathFreePeach(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory2_PathFreePeach(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -644,7 +644,7 @@ void mstory2_ScriptOpenPeach(omObjData *obj) {
 void mstory2_ScriptMainPeach(void) {
     s16 frames = 0;
     Vec pos;
-    struct UnkBufferHeader *path[2];
+    struct MgPathView *path[2];
     Vec spots[6] = {
         { 150.0f, 0.0f, 384.0f },
         { 0.0f, 200.0f, 300.0f },

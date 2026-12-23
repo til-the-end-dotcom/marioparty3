@@ -86,7 +86,7 @@ typedef struct PuddleTrail {
     /* 0x24 */ f32 unk24;
     /* 0x28 */ s16 unk28;
 } PuddleTrail;
-s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
+s16 puddlePaddle_BillModelVtxSet(HuSprRes *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 extern Gfx puddlePaddle_BillModelInitGfx[];
 extern s16 Hu3DMallocTag;
 extern u8 Hu3DBufNum;
@@ -536,8 +536,8 @@ void puddlePaddle_UpdateAnimModels(void) {
     }
 }
 
-s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha);
-s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha);
+s16 puddlePaddle_CreateStripBillModel(HuSprRes *image, f32 alpha);
+s16 puddlePaddle_CreateFrameBillModel(HuSprRes *image, f32 alpha);
 
 // Create a billboard model in a free slot.
 s16 puddlePaddle_SetBillModel(s32 dir, s32 file, s16 delay, s16 id, s32 flags) {
@@ -644,7 +644,7 @@ HmfModel *puddlePaddle_GetBillModelData(s16 index) {
     return &HmfModelData[puddlePaddle_BillModels[index].model];
 }
 
-void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame);
+void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprRes *image, u16 frame);
 
 // Turn the shown billboards to the camera and step their animation.
 void puddlePaddle_UpdateBillModels(void) {
@@ -692,7 +692,7 @@ void puddlePaddle_UpdateBillModels(void) {
 }
 
 // Make a still billboard model, drawing the image as a stack of strips.
-s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
+s16 puddlePaddle_CreateStripBillModel(HuSprRes *image, f32 alpha) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -763,7 +763,7 @@ s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
 }
 
 // Make a billboard model drawn as one quad, whose image can be changed.
-s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
+s16 puddlePaddle_CreateFrameBillModel(HuSprRes *image, f32 alpha) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -866,7 +866,7 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
 }
 
 // Make a billboard model whose image and color can be changed.
-s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) {
+s16 puddlePaddle_CreateTintBillModel(HuSprRes *image, RGBA *color) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -973,7 +973,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
 }
 
 // Show a given frame on a billboard model.
-void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame) {
+void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprRes *image, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     Gfx *gfx = hmf->unk3C->unk00[Hu3DBufNo + 1];
@@ -987,10 +987,10 @@ void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u
 }
 
 // Show a given frame on a billboard model in a given color.
-void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color) {
+void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprRes *image, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
+    HmfSprDispList *buf = hmf->unk3C;
     Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
@@ -1005,7 +1005,7 @@ void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *ima
 }
 
 // Build the vertices for a billboard model. Returns the number of strips the image needs.
-s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
+s16 puddlePaddle_BillModelVtxSet(HuSprRes *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxBuf;
     Vtx *vtx;
     Vtx_t *dst;

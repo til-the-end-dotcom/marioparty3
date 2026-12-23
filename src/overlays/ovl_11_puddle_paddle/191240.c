@@ -124,7 +124,7 @@ typedef struct PuddleTrail {
     /* 0x28 */ s16 unk28;
 } PuddleTrail;
 
-s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
+s16 puddlePaddle_BillModelVtxSet(HuSprRes *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 extern Gfx puddlePaddle_BillModelInitGfx[];
 
 extern s16 Hu3DMallocTag;
@@ -534,13 +534,13 @@ void puddlePaddle_WaterUpdate(omObjData *obj) {
 void puddlePaddle_AttachHandModel(s16 src, s16 dst, u16 id) {
     HmfData *hmf = HmfModelData[dst].hmf;
     HmfData *srcHmf = HmfModelData[src].hmf;
-    HmfData_Unk68_Entry *entry68;
-    HmfData_Unk80_Entry *entry;
+    HmfHierNode *entry68;
+    HmfNodeData *entry;
     s16 none = 0;
     s16 i;
     s16 j;
 
-    if (hmf->unk80 == (HmfData_Unk80_Entry *)-1) {
+    if (hmf->unk80 == (HmfNodeData *)-1) {
         for (i = 0; i < hmf->unk64; i++) {
             entry68 = &hmf->unk68[i];
             if (entry68->unk00 == id) {

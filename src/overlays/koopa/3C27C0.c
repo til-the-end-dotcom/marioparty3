@@ -859,14 +859,14 @@ s32 koopaEvent_CoinTakeAll(void) {
     return 0;
 }
 
-UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type);
-void MBSprSetKill(UnkBoard8* set);
+MBSprSet *MBSprSetCreate(s16 memberNum, s16 type);
+void MBSprSetKill(MBSprSet* set);
 s32 MBItemFindEmpty(s32 playerNo);
 void koopaEvent_StatusShowNoWait(void);
 
 // Outcome: a Bowser Suit. Returns 1 if the player has no room.
 s32 koopaEvent_SuitGive(void) {
-    UnkBoard8 *spr;
+    MBSprSet *spr;
     void *data;
     s32 i;
     f32 scale;
@@ -920,7 +920,7 @@ s32 koopaEvent_SuitGive(void) {
 
 // Outcome: a Bowser Phone, sometimes two. Returns 1 if the player has no room.
 s32 koopaEvent_PhoneGive(void) {
-    UnkBoard8 *spr;
+    MBSprSet *spr;
     void *data;
     s32 i;
     f32 scale;

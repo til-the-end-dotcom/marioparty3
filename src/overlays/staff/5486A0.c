@@ -1011,7 +1011,7 @@ void staff_FireworkProcess(void) {
     StaffBurstBC *bc;
     StaffFireworkWork *work;
     HmfData *hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *p;
+    HmfObjFace *p;
     s16 i;
     s16 j;
     s16 n;
@@ -1469,7 +1469,7 @@ void staff_SpiralSparksProcess(void) {
     StaffFireworkWork *work;
     StaffBurstBC *bc;
     HmfData *hmf;
-    HmfModelData_Unk64_Unk60_Unk54_Struct *p;
+    HmfObjFace *p;
     Particle30 *part;
     s16 model;
     s16 i;

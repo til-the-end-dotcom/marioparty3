@@ -144,7 +144,7 @@ extern s16 MgFloorObjNum;
 extern s16 MgItemNum;
 extern s16 MgPlayerNum;
 extern const s16 merryGoChomp_SharedFileList[];
-extern HuSprite_Unk84_Struct *merryGoChomp_BackImage;
+extern HuSprRes *merryGoChomp_BackImage;
 extern s16 merryGoChomp_BackSpriteFile;
 extern u16 merryGoChomp_BackSprite;
 extern f32 merryGoChomp_BackX;

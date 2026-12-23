@@ -75,9 +75,9 @@ typedef struct {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
-} UnkStruct_800D6A78;
+} HuScrollBgVec;
 
-extern UnkStruct_800D6A78 HuScrollBgWork;
+extern HuScrollBgVec HuScrollBgWork;
 void HuScrollBgCreateOnPlane(s32, s16, s32, f32, Vec *, Vec *);
 
 // HuScrollBgCreateOnPlane with the reference plane set to the ground (normal pointing up).
@@ -88,7 +88,7 @@ void HuScrollBgCreate(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Vec *eye,
     HuScrollBgCreateOnPlane(priority, sprite, drawFunc, fov, eye, target);
 }
 
-typedef struct UnkStruct_8004B7B0 {
+typedef struct HuScrollBg {
     /* 0x00 */ s16 sprite;
     /* 0x04 */ f32 scaleX;
     /* 0x08 */ f32 scaleY;
@@ -97,26 +97,26 @@ typedef struct UnkStruct_8004B7B0 {
     /* 0x14 */ f32 baseZoom;
     /* 0x18 */ f32 offsetX;
     /* 0x1C */ f32 offsetY;
-    /* 0x20 */ UnkStruct_800D6A78 anchor;
+    /* 0x20 */ HuScrollBgVec anchor;
     /* 0x2C */ s32 drawFunc;
     /* 0x30 */ HuCamera *cam;
-} UnkStruct_8004B7B0; // size: 0x34
+} HuScrollBg; // size: 0x34
 
 void HuScrollBgUpdate(omObjData *);
 void HuCamOrbitFromEye(Vec *, Vec *, f32 *, Vec *, Vec *);
-void HuViewPlaneHit(UnkStruct_800D6A78 *, UnkStruct_800D6A78 *);
+void HuViewPlaneHit(HuScrollBgVec *, HuScrollBgVec *);
 
 // Creates a background object for one camera, showing the given sprite group. drawFunc draws it;
 // fov, eye and target set up the camera.
 void HuScrollBgCreateOnPlane(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Vec *eye, Vec *target) {
     omObjData *obj;
-    UnkStruct_8004B7B0 *w;
+    HuScrollBg *w;
     HuCamera *cam;
     Mtx unused;
 
     obj = omAddObj(priority, 0, 0, -1, HuScrollBgUpdate);
     omSetStatBit(obj, 0xA0);
-    w = HuMemAllocTag(sizeof(UnkStruct_8004B7B0), 0x7918);
+    w = HuMemAllocTag(sizeof(HuScrollBg), 0x7918);
     obj->data = w;
     w->drawFunc = drawFunc;
     w->sprite = sprite;
@@ -132,7 +132,7 @@ void HuScrollBgCreateOnPlane(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Ve
     w->cam = cam;
 }
 
-extern UnkStruct_800D6A78 HuScrollBgMultiWork[4];
+extern HuScrollBgVec HuScrollBgMultiWork[4];
 void HuScrollBgCreateMultiOnPlane(u8, s32, s32, s32, f32, s32, s32);
 
 // HuScrollBgCreateMultiOnPlane with every camera's reference plane set to the ground.
@@ -152,7 +152,7 @@ void HuScrollBgUpdateMulti(omObjData *);
 // Same as HuScrollBgCreateOnPlane for several cameras.
 void HuScrollBgCreateMultiOnPlane(u8 count, s32 priority, s32 sprites, s32 drawFunc, f32 fov, s32 eye, s32 target) {
     omObjData *obj;
-    UnkStruct_8004B7B0 *w;
+    HuScrollBg *w;
     HuCamera *cam;
     s32 i;
     Mtx unused;
@@ -161,7 +161,7 @@ void HuScrollBgCreateMultiOnPlane(u8 count, s32 priority, s32 sprites, s32 drawF
 
     obj = omAddObj((s16)priority, 0, 0, -1, HuScrollBgUpdateMulti);
     omSetStatBit(obj, 0xA0);
-    w = obj->data = HuMemAllocTag(count * sizeof(UnkStruct_8004B7B0), 0x7918);
+    w = obj->data = HuMemAllocTag(count * sizeof(HuScrollBg), 0x7918);
     HuCamOrbitFromEye((Vec *)eye, (Vec *)target, &CZoom, &CRot, &Center);
     near = 80.0f;
     far = 8000.0f;
@@ -195,7 +195,7 @@ void HuScrollBgSetupGfx(void) {
     gDPSetTexturePersp(gMainGfxPos++, G_TP_NONE);
 }
 
-typedef struct UnkStripDraw {
+typedef struct HuScrollBgDrawView {
     /* 0x00 */ s16 sprite;
     /* 0x04 */ f32 scaleX;
     /* 0x08 */ f32 scaleY;
@@ -204,10 +204,10 @@ typedef struct UnkStripDraw {
     /* 0x1C */ f32 y;
     /* 0x20 */ char unk20[0x10];
     /* 0x30 */ HuCamera *cam;
-} UnkStripDraw;
+} HuScrollBgDrawView;
 
 // Draws the background image in strips, scaled and offset to follow the camera.
-void HuScrollBgDraw(UnkStripDraw *bg) {
+void HuScrollBgDraw(HuScrollBgDrawView *bg) {
     HuSprite *spr;
     u16 width;
     u16 height;
@@ -269,14 +269,14 @@ void HuScrollBgDraw(UnkStripDraw *bg) {
 }
 
 
-void Hu3DCam3DToViewport(s16, UnkStruct_800D6A78 *, f32 *);
+void Hu3DCam3DToViewport(s16, HuScrollBgVec *, f32 *);
 
 // Updates the camera, works out the image scale and offset from how far the view has moved,
 // and calls the draw function.
 void HuScrollBgUpdate(omObjData *object) {
-    UnkStruct_8004B7B0 *w = object->data;
+    HuScrollBg *w = object->data;
     Vec pos, at, up;
-    UnkStruct_800D6A78 hit;
+    HuScrollBgVec hit;
     f32 a[2];
     f32 b[2];
     f32 dist;
@@ -310,20 +310,20 @@ void HuScrollBgUpdate(omObjData *object) {
     w->offsetY = (a[1] - b[1]) * w->baseScaleY;
     if (w->drawFunc != 0) {
         HuScrollBgSetupGfx();
-        ((void (*)(UnkStruct_8004B7B0 *))w->drawFunc)(w);
+        ((void (*)(HuScrollBg *))w->drawFunc)(w);
         gSPEndDisplayList(gMainGfxPos++);
     }
 }
 
 // HuScrollBgUpdate for each camera.
 void HuScrollBgUpdateMulti(omObjData *object) {
-    UnkStruct_8004B7B0 *w = object->data;
+    HuScrollBg *w = object->data;
     u32 i;
 
     HuScrollBgSetupGfx();
     for (i = 0; i < object->work[0]; i++, w++) {
         Vec pos, at, up;
-        UnkStruct_800D6A78 hit;
+        HuScrollBgVec hit;
         f32 a[2];
         f32 b[2];
         f32 dist;
@@ -356,7 +356,7 @@ void HuScrollBgUpdateMulti(omObjData *object) {
         w->offsetX = (a[0] - b[0]) * w->baseScaleX;
         w->offsetY = (a[1] - b[1]) * w->baseScaleY;
         if (w->drawFunc != 0) {
-            ((void (*)(UnkStruct_8004B7B0 *))w->drawFunc)(w);
+            ((void (*)(HuScrollBg *))w->drawFunc)(w);
             if (i != object->work[0] - 1) {
                 gDPPipeSync(gMainGfxPos++);
             }
@@ -366,7 +366,7 @@ void HuScrollBgUpdateMulti(omObjData *object) {
 }
 
 // Finds where the camera's view line meets the plane through the origin with the given normal.
-void HuViewPlaneHit(UnkStruct_800D6A78 *out, UnkStruct_800D6A78 *normal) {
+void HuViewPlaneHit(HuScrollBgVec *out, HuScrollBgVec *normal) {
     Vec eye;
     f32 rotX;
     f32 rotY;
@@ -441,7 +441,7 @@ void omPracticeQuitUpdate(omObjData *object) {
     *count -= 1;
 }
 
-typedef struct UnkStruct_8004CF30 {
+typedef struct HuSndFadeWork {
     /* 0x00 */ void *fadeVol;
     /* 0x04 */ void *fadeStep;
     /* 0x08 */ void *holdVol;
@@ -458,20 +458,20 @@ typedef struct UnkStruct_8004CF30 {
     /* 0x2C */ f32 musVol0;
     /* 0x30 */ f32 musVol1;
     /* 0x34 */ s16 resumeMusic;
-} UnkStruct_8004CF30; // size: 0x38
+} HuSndFadeWork; // size: 0x38
 
 extern omObjData *HuAudFadeObj;
-extern str800D5298 HuAudSndConfig;
+extern HuAudSettings HuAudSndConfig;
 extern s16 HuAudFXChanNum;
 void HuAudFadeProc(omObjData *);
 
 // Creates the object that runs sound and music fades, with per-channel work arrays.
 void HuAudFadeCreate(void) {
-    UnkStruct_8004CF30 *w;
+    HuSndFadeWork *w;
     s32 i;
 
     HuAudFadeObj = omAddObj(0x7FD8, 0, 0, -1, HuAudFadeProc);
-    HuAudFadeObj->data = HuMemAllocTag(sizeof(UnkStruct_8004CF30), 0x7918);
+    HuAudFadeObj->data = HuMemAllocTag(sizeof(HuSndFadeWork), 0x7918);
     w = HuAudFadeObj->data;
     HuSndConfigCopy(&HuAudSndConfig);
     HuAudFXChanNum = HuAudSndConfig.unk56;
@@ -504,7 +504,7 @@ void HuSndSeStop(s16);
 // Each update: steps channel fades and music volume fades, and fades the main music back in
 // when the second sequence has ended.
 void HuAudFadeProc(omObjData *obj) {
-    UnkStruct_8004CF30 *w;
+    HuSndFadeWork *w;
     s16 i;
     u8 flags;
     s32 playing;

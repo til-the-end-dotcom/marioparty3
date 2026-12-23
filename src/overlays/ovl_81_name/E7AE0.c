@@ -7,9 +7,9 @@ extern s32 D_800D41B0_main[];
 extern u16 ContBtn[];
 
 extern omObjData *mbdBackLayerObj;
-extern UnkBoard4 *mbdBackLayerSprSet;
+extern MBDSprSet *mbdBackLayerSprSet;
 extern s16 mbdBackLayerPos[UNK_ARR_SIZE][2];
-extern UnkBoard4 *mbdBackLayerSpr;
+extern MBDSprSet *mbdBackLayerSpr;
 extern Process *mbdBackLayerProc;
 extern Object *mbdSmallModels[MBD_MAX_PLAYERS];
 extern f32 mbdSavedCameraZoom;
@@ -103,8 +103,8 @@ void sMBDMapScrollArrowMain(omObjData *obj) {
 }
 
 // Create the map view arrows.
-UnkBoard4 *sMBDMapScrollArrowCreate(void) {
-    UnkBoard4 *set;
+MBDSprSet *sMBDMapScrollArrowCreate(void) {
+    MBDSprSet *set;
     omObjData *obj;
     void *data;
     s32 i;
@@ -132,13 +132,13 @@ UnkBoard4 *sMBDMapScrollArrowCreate(void) {
 }
 
 // Remove the map view arrows.
-void sMBDMapScrollArrowKill(UnkBoard4 *set) {
+void sMBDMapScrollArrowKill(MBDSprSet *set) {
     omDelObj(mbdBackLayerObj);
     MBDSprSetKill(set);
 }
 
 // Hide the arrows whose bit is set (directions the camera cannot move).
-void sMBDMapScrollArrowDispSet(UnkBoard4 *set, u16 hideBits) {
+void sMBDMapScrollArrowDispSet(MBDSprSet *set, u16 hideBits) {
     s32 bits;
     s32 i;
 
@@ -153,7 +153,7 @@ void sMBDMapScrollArrowDispSet(UnkBoard4 *set, u16 hideBits) {
 }
 
 // Scroll the map view layers with the camera.
-void sMBDBackLayerScroll(UnkBoard4 *set, s32 marker) {
+void sMBDBackLayerScroll(MBDSprSet *set, s32 marker) {
     Vec2f camPos;
     Vec2f screenPos;
 
@@ -179,7 +179,7 @@ void sMBDBackLayerProc(void) {
     s32 counter = 32;
 
     while (1) {
-        UnkBoard4 *data = mbdBackLayerSpr;
+        MBDSprSet *data = mbdBackLayerSpr;
         s32 adjusted = (counter < 0) ? (counter + 0x1F) : counter;
         sMBDBackLayerScroll(data, adjusted >> 5);
 
@@ -194,7 +194,7 @@ void sMBDBackLayerProc(void) {
 
 // Create the map view layers.
 void *MBDBackLayerCreate(void) {
-    UnkBoard4 *set;
+    MBDSprSet *set;
     void *data;
     s32 i;
 
@@ -226,7 +226,7 @@ void *MBDBackLayerCreate(void) {
 }
 
 // Remove the map view layers.
-void MBDBackLayerKill(UnkBoard4 *set) {
+void MBDBackLayerKill(MBDSprSet *set) {
     MBDSprSetKill(set);
     omDelPrcObj(mbdBackLayerProc);
 }
@@ -307,7 +307,7 @@ void sMBDMapScrollProc(void) {
     f32 speed;
     s16 *unused;
     s32 padNo;
-    UnkBoard4 *arrows;
+    MBDSprSet *arrows;
     s32 helpWin1;
     s16 hideTime;
     s32 helpWin2;

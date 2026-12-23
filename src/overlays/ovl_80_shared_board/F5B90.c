@@ -37,7 +37,7 @@ s32 mbHelpWinMesTbl[] = {
 };
 
 // Open the window, sized to fit its message.
-static void sMBHelpWinOpen(Unk3 *work) {
+static void sMBHelpWinOpen(MBHelpWin *work) {
     s16 size[2];
 
     if (work->unk_0C != NULL) {
@@ -63,7 +63,7 @@ static void sMBHelpWinOpen(Unk3 *work) {
     HuWinMesSet(work->winID, mbHelpWinMesTbl[work->unk_00], -1, -1);
 }
 
-static void sMBHelpWinClose(Unk3 *work) {
+static void sMBHelpWinClose(MBHelpWin *work) {
     HuWinKill(work->winID);
     work->winID = -1;
 }
@@ -71,9 +71,9 @@ static void sMBHelpWinClose(Unk3 *work) {
 // Object update: keep the window open, but close it while omAllPauseF is set
 // for windows that ask to be hidden then.
 static void sMBHelpWinMain(omObjData *obj) {
-    Unk3 *work;
+    MBHelpWin *work;
 
-    work = (Unk3 *)obj->data;
+    work = (MBHelpWin *)obj->data;
     if ((work->unk_01 == 1) && (omAllPauseF != 0)) {
         if (work->winID >= 0) {
             sMBHelpWinClose(work);
@@ -85,12 +85,12 @@ static void sMBHelpWinMain(omObjData *obj) {
 
 // Make a help window. Type picks the message, y its height on screen.
 // Type 6 also shows the number in mbHelpWinNum.
-Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable) {
-    Unk3 *work;
+MBHelpWin *MBHelpWinCreate(s16 type, s16 y, u8 hideable) {
+    MBHelpWin *work;
     char *text;
     omObjData *obj;
 
-    work = HuMemMemoryAllocTemp(sizeof(Unk3));
+    work = HuMemMemoryAllocTemp(sizeof(MBHelpWin));
     if (work != NULL) {
         work->unk_00 = type;
         work->unk_02 = y;
@@ -112,7 +112,7 @@ Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable) {
     return work;
 }
 
-void MBHelpWinKill(Unk3 *work) {
+void MBHelpWinKill(MBHelpWin *work) {
     if (work != NULL) {
         work->unk_04->data = NULL;
         omDelObj(work->unk_04);

@@ -106,10 +106,10 @@ extern s32 mstory3_RivalObjWaluigi;
 
 void mstory3_ObjFace(s32, s32);
 
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 
 extern const Vec mstory3_PlayerToRivalRotWaluigi;
 extern void (*mstory3_PlayerFuncWaluigi)(s32);
@@ -412,8 +412,8 @@ void mstory3_PathEvalB(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Second copy of PathFree.
-void mstory3_PathFreeB(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory3_PathFreeB(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -2255,8 +2255,8 @@ void mstory3_StampFlyAWaluigi(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     HuParticleFlagSet(obj->model[3], 1, 0);
-    mstory3_PathFreeB((UnkBufferHeader *)path[0]);
-    mstory3_PathFreeB((UnkBufferHeader *)path[1]);
+    mstory3_PathFreeB((MgPathView *)path[0]);
+    mstory3_PathFreeB((MgPathView *)path[1]);
     CAST(8).signal = 2;
     CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
@@ -2291,7 +2291,7 @@ void mstory3_StampFlyBWaluigi(omObjData *obj) {
         HuParticleEmitterPosSet(CAST(8).obj->model[5], pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
-    mstory3_PathFreeB((UnkBufferHeader *)path);
+    mstory3_PathFreeB((MgPathView *)path);
     CAST(8).signal = 1;
     CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
@@ -2320,7 +2320,7 @@ void mstory3_StampFlyCWaluigi(omObjData *obj) {
         }
         HuPrcVSleep();
     }
-    mstory3_PathFreeB((UnkBufferHeader *)path);
+    mstory3_PathFreeB((MgPathView *)path);
     Hu3DModelAttrChange(obj->model[5], 4, 4);
     HuParticleFlagSet(obj->model[3], 1, 0);
     HmfModelData[obj->model[2]].pos.x = HmfModelData[obj->model[4]].pos.x;

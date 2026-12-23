@@ -130,7 +130,7 @@ void fridgedBridges_CameraUpdate(omObjData *obj) {
 // Build a model's matrix for drawing.
 void fridgedBridges_ModelMtxSet(HmfModel *model, f32 (*mf)[4]) {
     f32 tmp[4][4];
-    UnkHmfXform20A20 *xf;
+    HmfMapXformView *xf;
 
     Hu3DModelAttrCur = model->attr;
     guMtxL2F(mf, &Hu3DCameraCur->mtxs[Hu3DCamBufNo].lookAtMtx);
@@ -144,7 +144,7 @@ void fridgedBridges_ModelMtxSet(HmfModel *model, f32 (*mf)[4]) {
         Hu3DMtxScaleApply(mf, model->scale.x, model->scale.y, model->scale.z);
     }
     Hu3DMtxCat((f32(*)[4])model->mtx, mf, mf);
-    xf = (UnkHmfXform20A20 *)model->hmf->unk68;
+    xf = (HmfMapXformView *)model->hmf->unk68;
     guMtxIdentF(tmp);
     if (xf->pos.x == 0.0f || xf->pos.y == 0.0f || xf->pos.z == 0.0f) {
         Hu3DMtxTransApply((Mtx *)tmp, xf->pos.x, xf->pos.y, xf->pos.z);

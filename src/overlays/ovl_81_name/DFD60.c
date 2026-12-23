@@ -1013,7 +1013,7 @@ void sMBDCoinScatterProc(void) {
     s32 i;
     f32 angle;
     f32 x;
-    UnkBoard4 *set;
+    MBDSprSet *set;
     s32 oneDigit;
     s32 tens;
     void *file;
@@ -1198,19 +1198,19 @@ void MBDCoinScatterInit(void) {
 Process *MBDCoinScatterCreate(s32 obj, s32 count, s16 *motion, f32 *flag, f32 *se) {
     Process *proc;
     u8 *order;
-    UnkBoard5 *data;
+    MBDSprSetView *data;
 
     proc = omAddPrcObj(sMBDCoinScatterProc, 0, 0, 0x40);
-    data = HuMemMemoryAlloc(proc->heap, sizeof(UnkBoard5));
+    data = HuMemMemoryAlloc(proc->heap, sizeof(MBDSprSetView));
     proc->user_data = data;
     order = mbdCoinScatterNum;
     mbdCoinScatterNum++;
     data->unk_00 = order;
     data->unk_04 = obj;
     data->unk_08 = count;
-    data->unk_0C = motion;
-    data->unk_10 = flag;
-    data->unk_14 = se;
+    data->sprites = motion;
+    data->scaleX = flag;
+    data->scaleY = se;
     return proc;
 }
 
@@ -1352,7 +1352,7 @@ void sMBDPartnerDescProc(void) {
     s16 size[2];
     u16 winId;
     s32 helpWin1;
-    UnkBoard4 *set;
+    MBDSprSet *set;
     u16 *unused;
     s32 helpWin2;
     s32 helpWin3;

@@ -13,7 +13,7 @@ typedef struct {
     /* 0x06 */ u16 height;
     /* 0x08 */ u16 centerX;
     /* 0x0A */ u16 centerY;
-} HuSprite_Unk84_Unk00_Struct; // Size 0xC
+} HuSprBitmap; // Size 0xC
 
 // One frame of a cel animation (built by the cel-anm loader).
 typedef struct HuSprCelFrame {
@@ -33,7 +33,7 @@ typedef struct HuSprCelAnm {
 } HuSprCelAnm; // Size 0x8
 
 typedef struct {
-    /* 0x00 */ HuSprite_Unk84_Unk00_Struct *images;
+    /* 0x00 */ HuSprBitmap *images;
     /* 0x04 */ HuSprCelAnm **anims;
     /* 0x08 */ void *firstPixels;
     /* 0x0C */ void *palette; // pal data?
@@ -43,12 +43,12 @@ typedef struct {
     /* 0x16 */ s16 height;
     /* 0x18 */ u16 pixelBits;
     /* 0x1A */ u16 palColorNum;
-} HuSprite_Unk84_Struct; // Size 0x1C
+} HuSprRes; // Size 0x1C
 
 // Cel-animation playback state. Embedded in HuSprite at offset 0x68 (anm);
 // the animation functions receive a pointer to this region.
 typedef struct HuSprAnm {
-    /* 0x00 */ HuSprite_Unk84_Struct *res; // texture descriptor
+    /* 0x00 */ HuSprRes *res; // texture descriptor
     /* 0x04 */ u8 flags;                     // flags
     /* 0x06 */ s16 mode;                    // playback mode
     /* 0x08 */ s16 animNo;                    // cel index
@@ -117,7 +117,7 @@ typedef struct HuSprite {
     /* 0x60 */ f32 depthScaleX;
     /* 0x64 */ f32 depthScaleY;
     /* 0x68 */ HuSprAnm anm;
-    /* 0x84 */ HuSprite_Unk84_Struct *res;
+    /* 0x84 */ HuSprRes *res;
     /* 0x88 */ s8 animFlags;
     /* 0x8A */ s16 animFrame;
     /* 0x8C */ f32 animTime;
@@ -175,7 +175,7 @@ void HuSprAnmSpeedSet(s16 group, s16 member, f32 arg2);
 void HuSprAnmModeSet(s16, s16, s32);
 void HuSprAnmSet(s16, s16, u16, s32);
 u8 HuSprAnmFlagsGet(s16 group, s16 member);
-HuSprite_Unk84_Struct *HuSprResGet(s16 arg0);
+HuSprRes *HuSprResGet(s16 arg0);
 void HuSprScaleSet(s16 group, s16 member, f32 x, f32 y);
 void HuSprPriSet(s16 group, s16 member, u16 prio);
 void HuSprZRotSet(s16, s16, f32);

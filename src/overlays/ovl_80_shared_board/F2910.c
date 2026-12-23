@@ -78,11 +78,11 @@ extern MgCallRect D_80100E5C_shared_board;
 
 #define PREV_MINIGAME_LIST_LENGTH 10
 
-typedef struct UnkData_CD0A0 {
+typedef struct MBMgCallHis {
     s16 unk_00;
     char unk_02[6];
     s8 recentMinigames[MINIGAME_TYPE_END][PREV_MINIGAME_LIST_LENGTH]; /* recent minigames per player, up to 2 */
-} UnkData_CD0A0;
+} MBMgCallHis;
 
 typedef struct Unk800CC3DC {
     char unk_00[4];
@@ -90,7 +90,7 @@ typedef struct Unk800CC3DC {
 } Unk800CC3DC;
 
 extern Unk800CC3DC mbMgCallListSel;
-extern UnkData_CD0A0 mbdMgCallHis;
+extern MBMgCallHis mbdMgCallHis;
 extern omObjData *mbMgCallListObj;
 extern s16 mbMgCallListBgSprGrp;
 extern s16 mbMgCallListBgSpr;

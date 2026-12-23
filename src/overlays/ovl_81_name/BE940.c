@@ -7,7 +7,7 @@ typedef struct MbdArrow {
     /* 0x04 */ Object *obj;
 } MbdArrow; // sizeof 0x08
 
-typedef struct UnkBE940_2 {
+typedef struct MBDArrowSel {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
     /* 0x04 */ s32 unk_04;
@@ -15,7 +15,7 @@ typedef struct UnkBE940_2 {
     /* 0x0C */ s16 unk_0C;
     /* 0x0E */ char unk_0E[0x5A];
     /* 0x68 */ s32 unk_68;
-} UnkBE940_2; // sizeof 0x6C
+} MBDArrowSel; // sizeof 0x6C
 
 typedef struct MbdArrowList {
     /* 0x00 */ s16 flags;
@@ -48,10 +48,10 @@ void sMBDArrowKill(MbdArrow *arrow) {
 }
 
 // Make an empty arrow selector.
-UnkBE940_2 *MBDArrowSelCreate(void) {
-    UnkBE940_2 *sel;
+MBDArrowSel *MBDArrowSelCreate(void) {
+    MBDArrowSel *sel;
 
-    sel = HuMemMemoryAllocTemp(sizeof(UnkBE940_2));
+    sel = HuMemMemoryAllocTemp(sizeof(MBDArrowSel));
     sel->unk_00 = 0;
     sel->unk_02 = 0;
     sel->unk_04 = 0;
@@ -81,13 +81,13 @@ void MBDArrowSelKill(MbdArrowList *list) {
 }
 
 // Add an arrow to the selector. Flag 1 makes it the one selected at the start.
-void MBDArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
-    UnkBoard2 **newList;
-    UnkBoard2 **dst;
-    UnkBoard2 **src;
+void MBDArrowSelAdd(MBArrowSel *sel, MBArrow *arrow, u16 flags) {
+    MBArrow **newList;
+    MBArrow **dst;
+    MBArrow **src;
     s32 i;
 
-    newList = HuMemMemoryAllocTemp(++sel->num * sizeof(UnkBoard2 *));
+    newList = HuMemMemoryAllocTemp(++sel->num * sizeof(MBArrow *));
     dst = newList;
     if (sel->arrows != NULL) {
         src = sel->arrows;
@@ -115,10 +115,10 @@ void MBDArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
 }
 
 // Take one arrow out of the selector. Nothing calls this.
-void MBDArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
-    UnkBoard2 **newList;
-    UnkBoard2 **dst;
-    UnkBoard2 **src;
+void MBDArrowSelRemove(MBArrowSel *sel, MBArrow* arrow) {
+    MBArrow **newList;
+    MBArrow **dst;
+    MBArrow **src;
     s16 count;
     s32 i;
 

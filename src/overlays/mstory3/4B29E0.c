@@ -10,7 +10,7 @@ typedef struct SplinePath {
 } SplinePath;
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
-struct UnkBufferHeader;
+struct MgPathView;
 void HuParticleFlagSet(s16, s32, s32);
 void mstory3_ObjMoveArc(omObjData *, Vec *, s32, s32);
 void mstory3_ModelFaceSet(s16, s16, s16);
@@ -22,7 +22,7 @@ void mstory3_MesSay(s32);
 void mstory3_DoorOpen(void);
 void mstory3_ExitRequest(void);
 
-struct UnkBufferHeader;
+struct MgPathView;
 typedef struct MStory2Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)();
@@ -45,9 +45,9 @@ extern s16 mstory3_TumbleFaceSlotMario;
 extern s16 mstory3_PlayerChrMario;
 extern u16 mstory3_RivalChrMario;
 extern u8 mstory3_RivalChrLowMario;
-struct UnkBufferHeader *mstory3_PathCreate(Vec *, s32);
-void mstory3_PathEval(struct UnkBufferHeader *, f32, Vec *);
-void mstory3_PathFree(struct UnkBufferHeader *);
+struct MgPathView *mstory3_PathCreate(Vec *, s32);
+void mstory3_PathEval(struct MgPathView *, f32, Vec *);
+void mstory3_PathFree(struct MgPathView *);
 void mstory3_PlayerHoldCardMario();
 void mstory3_PlayerPutCardAwayMario();
 void mstory3_TumbleHopMario();
@@ -90,10 +90,10 @@ void mstory3_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory3_StampCardStamp;
 void mstory3_StampCardProc(void);
 
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 
 extern Vec mstory3_FrontRotMario;
 extern void (*mstory3_StarFuncMario)(void);

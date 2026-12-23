@@ -112,7 +112,7 @@ void inst_SceneProc(void) {
     s32 j;
     s32 k;
     s16 id;
-    HmfModelData_Unk64_Unk60_Struct *mat;
+    HmfObjData *mat;
 
     obj = omAddObj(20, 10, 5, -1, NULL);
     inst_scene.obj = obj;

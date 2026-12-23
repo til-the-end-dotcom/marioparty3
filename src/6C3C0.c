@@ -3,31 +3,31 @@
 #include "common.h"
 #include "PR/sndp.h"
 
-typedef struct UnkAuxBus6C3C0 {
+typedef struct N_ALAuxBusInitView {
     /* 0x00 */ char unk00[0x14];
     /* 0x14 */ s32 sourceCount;
     /* 0x18 */ s32 maxSources;
     /* 0x1C */ void **sources;
     /* 0x20 */ void *fx;
-} UnkAuxBus6C3C0; // size 0x44
+} N_ALAuxBusInitView; // size 0x44
 
-typedef struct UnkMainBus6C3C0 {
+typedef struct N_ALMainBusView {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ void *handler;
-} UnkMainBus6C3C0; // size 0x14
+} N_ALMainBusView; // size 0x14
 
-typedef struct UnkPVoice6C3C0 {
+typedef struct N_ALPVoiceInitView {
     /* 0x00 */ ALLink node;
     /* 0x08 */ void *vvoice;
     /* 0x0C */ char unk0C[0x80];
-} UnkPVoice6C3C0; // size 0x8C
+} N_ALPVoiceInitView; // size 0x8C
 
-typedef struct UnkParam6C3C0 {
-    /* 0x00 */ struct UnkParam6C3C0 *next;
+typedef struct N_ALParamNodeView {
+    /* 0x00 */ struct N_ALParamNodeView *next;
     /* 0x04 */ char unk04[0x18];
-} UnkParam6C3C0; // size 0x1C
+} N_ALParamNodeView; // size 0x1C
 
-typedef struct UnkSynth6C3C0 {
+typedef struct N_ALSynthView {
     /* 0x00 */ ALPlayer *head;
     /* 0x04 */ ALPlayer *seqp1;
     /* 0x08 */ ALPlayer *seqp2;
@@ -39,18 +39,18 @@ typedef struct UnkSynth6C3C0 {
     /* 0x2C */ s32 curSamples;
     /* 0x30 */ void *dma;
     /* 0x34 */ ALHeap *heap;
-    /* 0x38 */ UnkParam6C3C0 *paramList;
-    /* 0x3C */ UnkMainBus6C3C0 *mainBus;
-    /* 0x40 */ UnkAuxBus6C3C0 *auxBus;
+    /* 0x38 */ N_ALParamNodeView *paramList;
+    /* 0x3C */ N_ALMainBusView *mainBus;
+    /* 0x40 */ N_ALAuxBusInitView *auxBus;
     /* 0x44 */ s32 numPVoices;
     /* 0x48 */ s32 maxAuxBusses;
     /* 0x4C */ s32 outputRate;
     /* 0x50 */ s32 maxOutSamples;
     /* 0x54 */ s32 sv_dramout;
     /* 0x58 */ s32 sv_first;
-} UnkSynth6C3C0;
+} N_ALSynthView;
 
-#define synth ((UnkSynth6C3C0 *)n_syn)
+#define synth ((N_ALSynthView *)n_syn)
 
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 void *n_alSynAllocFX(s16 bus, ALSynConfig *c, ALHeap *hp);
@@ -61,11 +61,11 @@ Acmd *n_alFxPull(s32 sampleOffset, Acmd *p);
 // libultra audio: initializes the synthesizer, its buses, voices and parameter list.
 void n_alSynNew(ALSynConfig *c) {
     s32 i;
-    UnkPVoice6C3C0 *pv;
-    UnkPVoice6C3C0 *pvoices;
+    N_ALPVoiceInitView *pv;
+    N_ALPVoiceInitView *pvoices;
     ALHeap *hp = c->heap;
-    UnkParam6C3C0 *params;
-    UnkParam6C3C0 *paramPtr;
+    N_ALParamNodeView *params;
+    N_ALParamNodeView *paramPtr;
 
     synth->head = NULL;
     synth->seqp1 = NULL;
@@ -110,7 +110,7 @@ void n_alSynNew(ALSynConfig *c) {
         synth->auxBus->sources[synth->auxBus->sourceCount++] = pv;
     }
 
-    params = alHeapDBAlloc(0, 0, hp, c->maxUpdates, sizeof(UnkParam6C3C0));
+    params = alHeapDBAlloc(0, 0, hp, c->maxUpdates, sizeof(N_ALParamNodeView));
     synth->paramList = 0;
     for (i = 0; i < c->maxUpdates; i++) {
         paramPtr = &params[i];

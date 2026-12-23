@@ -69,9 +69,9 @@ extern s16 mstory2_TumbleFaceSlotDK;
 extern u8 mstory2_RivalVoiceChrDK;
 void HuParticleFlagSet(s16, s32, s32);
 void mstory2_ObjMoveArc(omObjData *, Vec *, s32, s32);
-struct UnkBufferHeader *mstory2_PathCreateDK(Vec *, s16);
-void mstory2_PathEvalDK(struct UnkBufferHeader *, f32, Vec *);
-void mstory2_PathFreeDK(struct UnkBufferHeader *);
+struct MgPathView *mstory2_PathCreateDK(Vec *, s16);
+void mstory2_PathEvalDK(struct MgPathView *, f32, Vec *);
+void mstory2_PathFreeDK(struct MgPathView *);
 void mstory2_ModelFaceSet(s16, s16, s16);
 void mstory2_ObjMoveTo(omObjData *, Vec *, s32);
 void mstory2_MotionEndWait(s16);
@@ -112,9 +112,9 @@ extern s16 mstory2_TumbleFaceAnimYoshi[];
 extern s16 mstory2_TumbleFaceAnimIdYoshi;
 extern s16 mstory2_TumbleFaceSlotYoshi;
 extern u8 mstory2_RivalVoiceChrYoshi;
-struct UnkBufferHeader *mstory2_PathCreateYoshi(Vec *, s16);
-void mstory2_PathEvalYoshi(struct UnkBufferHeader *, f32, Vec *);
-void mstory2_PathFreeYoshi(struct UnkBufferHeader *);
+struct MgPathView *mstory2_PathCreateYoshi(Vec *, s16);
+void mstory2_PathEvalYoshi(struct MgPathView *, f32, Vec *);
+void mstory2_PathFreeYoshi(struct MgPathView *);
 void mstory2_PlayerHoldCardYoshi();
 void mstory2_PlayerActAYoshi();
 void mstory2_TumbleMoveToYoshi();
@@ -151,10 +151,10 @@ void mstory2_ExitStart(omObjData *);
 void mstory2_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory2_StampCardStamp;
 void mstory2_StampCardProc(void);
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 extern Vec mstory2_PlayerMoveBWarioDest;
 extern void (*mstory2_StarStepFuncWario)(void);
 void mstory2_IdleStepWario(void);
@@ -445,7 +445,7 @@ extern Vec mstory2_StampStartPosYoshi;
 void mstory2_StampKillYoshi();
 
 // Build the data for a smooth path through a list of points.
-struct UnkBufferHeader *mstory2_PathCreateDK(Vec *pts, s16 flags) {
+struct MgPathView *mstory2_PathCreateDK(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -511,11 +511,11 @@ struct UnkBufferHeader *mstory2_PathCreateDK(Vec *pts, s16 flags) {
         b++;
         seg++;
     }
-    return (struct UnkBufferHeader *)info;
+    return (struct MgPathView *)info;
 }
 
 // Get the position at a point along a path.
-void mstory2_PathEvalDK(struct UnkBufferHeader *sp, f32 t, Vec *out) {
+void mstory2_PathEvalDK(struct MgPathView *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -684,8 +684,8 @@ void mstory2_PathEvalDK(struct UnkBufferHeader *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory2_PathFreeDK(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory2_PathFreeDK(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -795,7 +795,7 @@ void mstory2_ScriptOpenDK(omObjData *obj) {
 void mstory2_ScriptMainDK(void) {
     s16 frames = 0;
     Vec pos;
-    struct UnkBufferHeader *path[2];
+    struct MgPathView *path[2];
     f32 spots[6][3] = {
         { 150.0f, 0.0f, 384.0f },
         { 0.0f, 200.0f, 300.0f },

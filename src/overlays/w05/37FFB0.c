@@ -2,15 +2,15 @@
 
 void MBWinCloseKill(void);
 
-typedef struct UnkStar {
+typedef struct MBStarPosView {
     /* 0x00 */ char unk_00[8];
     /* 0x08 */ Vec pos;
-} UnkStar; // sizeof?
+} MBStarPosView; // sizeof?
 
-typedef struct UnkStarWork {
+typedef struct MBStarWorkView {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ Vec unk_0C;
-} UnkStarWork; /* size >= 0x18 */
+} MBStarWorkView; /* size >= 0x18 */
 
 typedef struct SparkleWork {
     Vec vel;
@@ -131,10 +131,10 @@ extern GW_SYSTEM GwSystem;
 extern s16 mbCameraBtnF;
 
 s32 MBCameraStopCheck(void);
-Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
+MBHelpWin *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
 extern s16 mbCameraBtnF;
 
-void MBHelpWinKill(Unk3 *work);
+void MBHelpWinKill(MBHelpWin *work);
 extern s16 mbCameraBtnF;
 
 s32 MBWinComWaitGet(void);
@@ -394,7 +394,7 @@ void MB5Ev_StarGuideJumpWait(omObjData **guide) {
 
 // Process: the guide shows everyone where the next star is, then leaves this overlay.
 void MB5Ev_StarMapView(void) {
-    struct UnkMBGuideData *data;
+    struct MBGuide *data;
     GW_SYSTEM *loc = &GwSystem;
     SpaceData *space;
     s32 idx;
@@ -1567,7 +1567,7 @@ void MB5Ev_WhompUnlessFrom8C(void) {
 void MB5Ev_KeyGate(void) {
     GW_PLAYER *player;
     Process *proc;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 masu;
     s32 ret;
     s32 blocked = 1;
@@ -2198,7 +2198,7 @@ void MB5Ev_ShopMasu(void) {
     SpaceData *spaceB;
     Object *model;
     Object *playerObj;
-    Unk3 *helpWin;
+    MBHelpWin *helpWin;
     void *data;
     Process *prc;
     u8 enabled[9];
@@ -3556,7 +3556,7 @@ void MB5Ev_ItemMajinLamp(void) {
     s8 index;
     GW_PLAYER *player;
     Object *lamp;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s32 angle;
     s32 i;
     GW_SYSTEM *system = &GwSystem;
@@ -4828,7 +4828,7 @@ void MB5Ev_KoopaKard(void) {
     s32 flag = 0;
     GW_SYSTEM *system = &GwSystem;
     void *data;
-    UnkVibrateProcess *process;
+    MBVibrateWork *process;
     s32 positionX;
     s32 positionY;
     s32 bankCoins;
@@ -5964,7 +5964,7 @@ void MB5Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **treeTbl) {
     BranchPair *links = (BranchPair *)linkTbl;
     DecisionTreeNonLeafNode **trees = (DecisionTreeNonLeafNode **)treeTbl;
     GW_PLAYER *player;
-    UnkEA790Struct *win;
+    MBArrowSel *win;
     BranchLink *link;
     s32 back;
     s32 sel;
@@ -6259,7 +6259,7 @@ void MB5Ev_ItemNKinoko(void) {
     GW_PLAYER *player;
     s32 choice;
     s16 targetPlayer;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
@@ -6433,7 +6433,7 @@ void MB5Ev_ItemRKinoko(void) {
     s16 previousPlayer;
     f32 scale;
     f32 hudScale;
-    UnkVibrateProcess *vib;
+    MBVibrateWork *vib;
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
@@ -6667,7 +6667,7 @@ void MB5Ev_ActionTimeSpr(void) {
     s32 num;
     s32 grp;
     Process *proc;
-    Unk3 *help;
+    MBHelpWin *help;
     void *data;
     s32 cgrp;
     f32 f;

@@ -4,7 +4,7 @@
 
 #include "PR/synthInternals.h"
 
-typedef struct UnkLoadFilter6BA20 {
+typedef struct N_ALLoadFilterView {
     /* 0x00 */ char unk00[0x10];
     /* 0x10 */ ADPCM_STATE *lstate;
     /* 0x14 */ ALRawLoop loop;
@@ -15,13 +15,13 @@ typedef struct UnkLoadFilter6BA20 {
     /* 0x34 */ s32 lastsam;
     /* 0x38 */ s32 first;
     /* 0x3C */ s32 memin;
-} UnkLoadFilter6BA20;
+} N_ALLoadFilterView;
 
-struct UnkDecoder6BA20;
-Acmd *n_decodeChunk(Acmd *ptr, struct UnkDecoder6BA20 *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags);
+struct N_ALLoadFilterDecodeView;
+Acmd *n_decodeChunk(Acmd *ptr, struct N_ALLoadFilterDecodeView *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags);
 
 // libultra alAdpcmPull: commands that decode the next samples of a voice, following its loop.
-Acmd *n_alAdpcmPull(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p) {
+Acmd *n_alAdpcmPull(N_ALLoadFilterView *filter, s16 *outp, s32 outCount, Acmd *p) {
     Acmd *ptr = p;
     s32 tsam;
     s32 nframes;
@@ -35,7 +35,7 @@ Acmd *n_alAdpcmPull(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p
     s32 bEnd;
     s32 decoded = 0;
     s32 looped = 0;
-    UnkLoadFilter6BA20 *f = filter;
+    N_ALLoadFilterView *f = filter;
     s16 inp;
 
     if (outCount == 0) {
@@ -71,7 +71,7 @@ Acmd *n_alAdpcmPull(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p
     nbytes = nframes * 9;
 
     if (looped) {
-        ptr = n_decodeChunk(ptr, (struct UnkDecoder6BA20 *)f, tsam, nbytes, *outp, inp, f->first);
+        ptr = n_decodeChunk(ptr, (struct N_ALLoadFilterDecodeView *)f, tsam, nbytes, *outp, inp, f->first);
 
         if (f->lastsam) {
             *outp += (f->lastsam << 1);
@@ -101,7 +101,7 @@ Acmd *n_alAdpcmPull(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p
             }
             nframes = (tsam + 15) >> 4;
             nbytes = nframes * 9;
-            ptr = n_decodeChunk(ptr, (struct UnkDecoder6BA20 *)f, tsam, nbytes, op, inp, f->first | A_LOOP);
+            ptr = n_decodeChunk(ptr, (struct N_ALLoadFilterDecodeView *)f, tsam, nbytes, op, inp, f->first | A_LOOP);
 
             {
                 Acmd *_a = ptr++;
@@ -132,7 +132,7 @@ Acmd *n_alAdpcmPull(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p
 
     if ((nOver - (nOver & 0xF)) < outCount) {
         decoded = 1;
-        ptr = n_decodeChunk(ptr, (struct UnkDecoder6BA20 *)f, nSam - nOver, nbytes, *outp, inp, f->first);
+        ptr = n_decodeChunk(ptr, (struct N_ALLoadFilterDecodeView *)f, nSam - nOver, nbytes, *outp, inp, f->first);
 
         if (f->lastsam) {
             *outp += (f->lastsam << 1);
@@ -167,7 +167,7 @@ Acmd *n_alAdpcmPull(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p
 
 // libultra alLoadParam: set the wave table or reset the sample loader.
 void n_alLoadParam(void *filter, s32 paramID, void *param) {
-    UnkLoadFilter6BA20 *a = (UnkLoadFilter6BA20 *)filter;
+    N_ALLoadFilterView *a = (N_ALLoadFilterView *)filter;
 
     switch (paramID) {
         case AL_FILTER_SET_WAVETABLE:
@@ -224,7 +224,7 @@ void n_alLoadParam(void *filter, s32 paramID, void *param) {
 
 #include "PR/synthInternals.h"
 
-typedef struct UnkDecoder6BA20 {
+typedef struct N_ALLoadFilterDecodeView {
     /* 0x00 */ char unk00[0xC];
     /* 0x0C */ void *dc_state;
     /* 0x10 */ void *dc_lstate;
@@ -234,10 +234,10 @@ typedef struct UnkDecoder6BA20 {
     /* 0x30 */ char unk30[8];
     /* 0x38 */ s32 dc_first;
     /* 0x3C */ s32 dc_memin;
-} UnkDecoder6BA20;
+} N_ALLoadFilterDecodeView;
 
 // libultra _decodeChunk: commands that load and decode one run of ADPCM frames.
-Acmd *n_decodeChunk(Acmd *ptr, UnkDecoder6BA20 *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags) {
+Acmd *n_decodeChunk(Acmd *ptr, N_ALLoadFilterDecodeView *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags) {
     s32 dramAlign;
     s32 dramLoc;
 

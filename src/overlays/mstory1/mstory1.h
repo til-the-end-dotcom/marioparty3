@@ -19,10 +19,10 @@ typedef struct SplinePath {
     f32 (*time)[2];
 } SplinePath;
 
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;

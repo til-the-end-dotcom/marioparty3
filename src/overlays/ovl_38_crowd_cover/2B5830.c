@@ -1313,7 +1313,7 @@ s16 crowdCover_SpriteGroupMake(s16 sprite, s16 count) {
 }
 
 // Get one image of a sprite.
-HuSprite_Unk84_Unk00_Struct *crowdCover_SpriteImageGet(s16 sprite, s16 index) {
+HuSprBitmap *crowdCover_SpriteImageGet(s16 sprite, s16 index) {
     return &HuSprResGet(sprite)->images[index];
 }
 

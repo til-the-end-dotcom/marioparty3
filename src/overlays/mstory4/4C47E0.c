@@ -127,10 +127,10 @@ extern u16 mstory4_EndPictureSprs[];
 void mstory4_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory4_StampCardStamp;
 void mstory4_StampCardProc(void);
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 extern const Vec mstory4_PlayerRotWaluigi6;
 extern void (*mstory4_PlayerStepFuncWaluigi)(void);
 void mstory4_IdleStepWaluigi(void);
@@ -532,8 +532,8 @@ void mstory4_PathEvalWaluigi(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory4_PathFreeWaluigi(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void mstory4_PathFreeWaluigi(MgPathView *path) {
+    HuMemFree(path->points);
     HuMemFree(path);
 }
 
@@ -1327,8 +1327,8 @@ void mstory4_StampStep1Waluigi(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(mstory4_SparkleModelWaluigi, 4, 4);
     HuAudFXPlay(0x21A);
-    mstory4_PathFreeWaluigi((UnkBufferHeader *)path[0]);
-    mstory4_PathFreeWaluigi((UnkBufferHeader *)path[1]);
+    mstory4_PathFreeWaluigi((MgPathView *)path[0]);
+    mstory4_PathFreeWaluigi((MgPathView *)path[1]);
     mstory4_StampScriptWaluigi.flags = 1;
     mstory4_StampScriptWaluigi.func = mstory4_IdleStepWaluigi;
 }

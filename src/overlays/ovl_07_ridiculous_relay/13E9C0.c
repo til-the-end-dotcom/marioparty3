@@ -516,7 +516,7 @@ void ridiculousRelay_BackDraw(void) {
     s32 frontPics[15] = { 3, 2, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 2, 3 };
     u8 pal256[6] = { 1, 1, 1, 1, 1, 1 };
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *tex;
+    HuSprBitmap *tex;
     f32 x0;
     f32 x1;
     f32 y0;
@@ -727,7 +727,7 @@ void ridiculousRelay_BackDraw(void) {
 // each runner's face moves along by ridiculousRelay_Progress.
 void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
     HuSprite *spr;
-    HuSprite_Unk84_Unk00_Struct *tex;
+    HuSprBitmap *tex;
     f32 x1;
     f32 x0;
     f32 scroll;

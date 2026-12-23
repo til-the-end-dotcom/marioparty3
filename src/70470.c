@@ -41,51 +41,51 @@ void n_alSynAddSeqPlayer(ALPlayer *client) {
     osSetIntMask(mask);
 }
 
-typedef struct UnkFxBus70470 {
+typedef struct N_ALAuxBusFxView {
     /* 0x00 */ char unk00[0x24];
     /* 0x24 */ void *fx[1];
-} UnkFxBus70470;
+} N_ALAuxBusFxView;
 
 void n_alFxNew(void **fx_ar, ALSynConfig *c, ALHeap *hp);
 
 // libultra audio: creates an effect on a bus.
 void *n_alSynAllocFX(s16 bus, ALSynConfig *c, ALHeap *hp) {
-    n_alFxNew(&((UnkFxBus70470 *)n_syn->mainBus)->fx[bus], c, hp);
-    return ((UnkFxBus70470 *)n_syn->mainBus)->fx[bus];
+    n_alFxNew(&((N_ALAuxBusFxView *)n_syn->mainBus)->fx[bus], c, hp);
+    return ((N_ALAuxBusFxView *)n_syn->mainBus)->fx[bus];
 }
 
-typedef struct UnkPVoice70470 {
+typedef struct N_ALPVoiceView {
     /* 0x00 */ ALLink node;
     /* 0x08 */ ALVoice *vvoice;
     /* 0x0C */ char unk0C[0x7C];
     /* 0x88 */ s32 offset;
-} UnkPVoice70470;
+} N_ALPVoiceView;
 
-typedef struct UnkSynthLists70470 {
+typedef struct N_ALSynthListsView {
     /* 0x00 */ char unk00[0x10];
     /* 0x10 */ ALLink pFreeList;
     /* 0x18 */ ALLink pAllocList;
     /* 0x20 */ ALLink pLameList;
-} UnkSynthLists70470;
+} N_ALSynthListsView;
 
-s32 n_allocatePVoice(UnkPVoice70470 **pvoice, s16 priority);
+s32 n_allocatePVoice(N_ALPVoiceView **pvoice, s16 priority);
 
-typedef struct UnkParam70470 {
-    /* 0x00 */ struct UnkParam70470 *next;
+typedef struct ALParamView {
+    /* 0x00 */ struct ALParamView *next;
     /* 0x04 */ s32 delta;
     /* 0x08 */ s16 type;
     /* 0x0A */ s16 unity;
     /* 0x0C */ s32 data;
     /* 0x10 */ s32 moredata;
-} UnkParam70470;
+} ALParamView;
 
-UnkParam70470 *n_allocParam(void);
+ALParamView *n_allocParam(void);
 s32 n_alEnvmixerParam(void *e, s32 paramID, void *param);
 
 // libultra audio: allocates a voice, taking one over if none is free.
 s32 n_alSynAllocVoice(ALVoice *voice, ALVoiceConfig *vc) {
-    UnkPVoice70470 *pvoice = NULL;
-    UnkParam70470 *update;
+    N_ALPVoiceView *pvoice = NULL;
+    ALParamView *update;
     s32 stolen;
 
     voice->priority = vc->priority;
@@ -127,23 +127,23 @@ s32 n_alSynAllocVoice(ALVoice *voice, ALVoiceConfig *vc) {
 }
 
 // libultra audio: picks a physical voice. Returns 1 if it was taken from a lower priority sound.
-s32 n_allocatePVoice(UnkPVoice70470 **pvoice, s16 priority) {
-    UnkSynthLists70470 *drvr = (UnkSynthLists70470 *)n_syn;
+s32 n_allocatePVoice(N_ALPVoiceView **pvoice, s16 priority) {
+    N_ALSynthListsView *drvr = (N_ALSynthListsView *)n_syn;
     ALLink *dl;
-    UnkPVoice70470 *pv;
+    N_ALPVoiceView *pv;
     s32 stolen = 0;
 
     if ((dl = drvr->pLameList.next) != 0) {
-        *pvoice = (UnkPVoice70470 *)dl;
+        *pvoice = (N_ALPVoiceView *)dl;
         alUnlink(dl);
-        alLink(dl, &((UnkSynthLists70470 *)n_syn)->pAllocList);
+        alLink(dl, &((N_ALSynthListsView *)n_syn)->pAllocList);
     } else if ((dl = drvr->pFreeList.next) != 0) {
-        *pvoice = (UnkPVoice70470 *)dl;
+        *pvoice = (N_ALPVoiceView *)dl;
         alUnlink(dl);
-        alLink(dl, &((UnkSynthLists70470 *)n_syn)->pAllocList);
+        alLink(dl, &((N_ALSynthListsView *)n_syn)->pAllocList);
     } else {
         for (dl = drvr->pAllocList.next; dl != 0; dl = dl->next) {
-            pv = (UnkPVoice70470 *)dl;
+            pv = (N_ALPVoiceView *)dl;
             if ((pv->vvoice->priority <= priority) && (pv->offset == 0)) {
                 *pvoice = pv;
                 priority = pv->vvoice->priority;

@@ -12,17 +12,17 @@
 #include "malloc.h"
 #include "mallocblock.h"
 
-typedef struct unkProcessStruct {
+typedef struct HuOmPrcEntry {
     u16 stat;
     s16 unk2;
     Process *processInstance;
     void (*destructor)();
-} unkProcessStruct;
+} HuOmPrcEntry;
 
 extern s16 omPrcNum;
 extern s16 omPrcUsedNum;
 extern s16 omPrcNextIdx;
-extern unkProcessStruct *omPrcStatTbl;
+extern HuOmPrcEntry *omPrcStatTbl;
 extern s16 omVideoModeChangeF;
 extern s8 omVideoModeReq;
 
@@ -57,12 +57,12 @@ extern s16 omPracticeMarkAlpha;
 extern s16 omPracticeMarkPosNo;
 extern u16 omPauseEnableF;
 
-typedef struct UnkomOvl {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
+typedef struct HuOmOvlBufSize {
+    u16 vtxBufNum;
+    u16 gfxBufNum;
+    u16 mtxBufNum;
     char unk_06[2]; // unused pad?
-} UnkomOvl;
+} HuOmOvlBufSize;
 
 typedef struct {
     u16 next_idx;
@@ -72,7 +72,7 @@ typedef struct {
     omObjData **objs;
 } omObjGroup;
 
-extern UnkomOvl omOvlBufSizeTbl[];
+extern HuOmOvlBufSize omOvlBufSizeTbl[];
 
 extern f32 D_800CB890_main;
 extern s16 omobjlast;
@@ -117,7 +117,7 @@ void omInitObjMan(s16 numOfObjs, s32 numOfPrcs) {
     s16 prcCount;
     s32 i;
     omObjData *obj;
-    unkProcessStruct *prcInfo;
+    HuOmPrcEntry *prcInfo;
 
     ommaxobjs = numOfObjs + 1;
     omnumobjs = 0;
@@ -171,7 +171,7 @@ void omInitObjMan(s16 numOfObjs, s32 numOfPrcs) {
     omPrcNum = prcCount;
     omPrcUsedNum = 0;
     omPrcNextIdx = 0;
-    omPrcStatTbl = (unkProcessStruct *)HuMemMemoryAllocTemp(prcCount * sizeof(unkProcessStruct));
+    omPrcStatTbl = (HuOmPrcEntry *)HuMemMemoryAllocTemp(prcCount * sizeof(HuOmPrcEntry));
 
     for (i = 0; i < omPrcNum; ++i) {
         prcInfo = &omPrcStatTbl[i];
@@ -197,7 +197,7 @@ void omInitObjMan(s16 numOfObjs, s32 numOfPrcs) {
 void omDestroyObjMan(void) {
     omObjData *obj;
     omObjGroup *group;
-    unkProcessStruct *prcInfo;
+    HuOmPrcEntry *prcInfo;
     s32 i;
 
     omobjlast = -1;
@@ -551,7 +551,7 @@ void omSetObjFlagBit(omObjData *obj, s32 bits) {
 Process *omAddPrcObj(process_func func, u16 priority, s32 stackSize, s32 extDataSize) {
     s16 prevIdx;
     Process *newPrc;
-    unkProcessStruct *info;
+    HuOmPrcEntry *info;
 
     if (omPrcUsedNum == omPrcNum) {
         return NULL;
@@ -576,7 +576,7 @@ Process *omAddPrcObj(process_func func, u16 priority, s32 stackSize, s32 extData
 
 // As omAddPrcObj, but the new process is a child of parent.
 Process *omAddChildPrcObj(process_func func, s32 priority, s32 stack_size, s32 extra_data_size, Process *parent) {
-    unkProcessStruct *prcInfo;
+    HuOmPrcEntry *prcInfo;
     Process *process;
     s16 prevIdx;
 
@@ -610,7 +610,7 @@ s32 omDelPrcObj(Process *prc) {
 // Destructor of managed processes: run the user's destructor and free the entry.
 void omDestroyPrcObj(void) {
     Process *prc;
-    unkProcessStruct *info;
+    HuOmPrcEntry *info;
 
     prc = HuPrcCurrentGet();
     info = &omPrcStatTbl[prc->dtor_idx];
@@ -625,7 +625,7 @@ void omDestroyPrcObj(void) {
 
 // Set the destructor of the current process.
 void omPrcSetDestructor(s32 unused, void *destructorFunc) {
-    unkProcessStruct *info = &omPrcStatTbl[HuPrcCurrentGet()->dtor_idx];
+    HuOmPrcEntry *info = &omPrcStatTbl[HuPrcCurrentGet()->dtor_idx];
     info->destructor = destructorFunc;
 }
 
@@ -683,8 +683,8 @@ void omOvlGotoEx(s32 ovlID, s16 event, u16 stat) {
         omVideoModeRequest(3);
     }
 
-    if ((HuGfxVtxBufNum != omOvlBufSizeTbl[ovlID].unk_00) || (HuGfxBufNum != omOvlBufSizeTbl[ovlID].unk_02) || (HuGfxMtxBufNum != omOvlBufSizeTbl[ovlID].unk_04)) {
-        omBufferSizeRequest(omOvlBufSizeTbl[ovlID].unk_00, omOvlBufSizeTbl[ovlID].unk_02, omOvlBufSizeTbl[ovlID].unk_04);
+    if ((HuGfxVtxBufNum != omOvlBufSizeTbl[ovlID].vtxBufNum) || (HuGfxBufNum != omOvlBufSizeTbl[ovlID].gfxBufNum) || (HuGfxMtxBufNum != omOvlBufSizeTbl[ovlID].mtxBufNum)) {
+        omBufferSizeRequest(omOvlBufSizeTbl[ovlID].vtxBufNum, omOvlBufSizeTbl[ovlID].gfxBufNum, omOvlBufSizeTbl[ovlID].mtxBufNum);
     }
 
     if (!(stat & 0x2000)) {

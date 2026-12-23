@@ -567,7 +567,7 @@ extern s32 slotSynch_WinMotionTbl[];
 // Create a player's model, motions and work.
 void slotSynch_PlayerInit(omObjData *obj) {
     SlotPlayerWork *work;
-    func_800E1BA8_minigame_ObjData *data;
+    MgPlayer *data;
     s32 *p;
     s32 *q;
     s32 r;
@@ -2098,13 +2098,13 @@ void slotSynch_ScoreSet(s16 teamNo, s16 score) {
 
 extern SlotSynchSpark *slotSynch_Fx;
 extern omObjData *slotSynch_FxObj;
-s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color);
-s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color);
+s32 slotSynch_SprModelCreate(HuSprRes *image, RGBA *color);
+s32 slotSynch_SprModelCopy(HuSprRes *image, u16 srcModel, RGBA *color);
 void slotSynch_UpdateFx(omObjData *obj);
 
 // Create the eight effect sprite models.
 void slotSynch_InitFx(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     HmfModel *hmf;
     SlotSynchSpark *spark;
     s16 sprite;
@@ -2133,11 +2133,11 @@ void slotSynch_InitFx(void) {
     }
 }
 
-void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color);
+void slotSynch_SprModelFrameSet(u16 modelId, HuSprRes *image, u16 frame, RGBA *color);
 
 // Move and animate the effects.
 void slotSynch_UpdateFx(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     SlotSynchSpark *spark;
     HmfModel *hmf;
     s32 i;
@@ -2193,7 +2193,7 @@ typedef struct SlotSynchFx {
 
 // Start an effect at a position. Returns its index, or -1.
 s32 slotSynch_CreateFx(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     SlotSynchFx *fx;
     HmfModel *model;
     s32 i;
@@ -2664,10 +2664,10 @@ s16 slotSynch_MotionLoad(s32 id) {
     return -1;
 }
 
-s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
+s32 slotSynch_SprModelGfxBuild(HuSprRes *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 
 // Make a model that shows a sprite animation.
-s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
+s32 slotSynch_SprModelCreate(HuSprRes *image, RGBA *color) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -2774,7 +2774,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
 }
 
 // Make another sprite model that shares the first one's images.
-s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color) {
+s32 slotSynch_SprModelCopy(HuSprRes *image, u16 srcModel, RGBA *color) {
     HmfModel *model = &HmfModelData[srcModel];
     HmfData *src = model->hmf;
     HmfData *dst;
@@ -2805,10 +2805,10 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *col
 }
 
 // Show one frame of a sprite model in a color.
-void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color) {
+void slotSynch_SprModelFrameSet(u16 modelId, HuSprRes *image, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
+    HmfSprDispList *buf = hmf->unk3C;
     Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
@@ -2823,7 +2823,7 @@ void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 f
 }
 
 // Build the vertices for a sprite model. Returns the number of strips the image needs.
-s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
+s32 slotSynch_SprModelGfxBuild(HuSprRes *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxStart;
     Vtx *vtx;
     Vtx_t *dst;

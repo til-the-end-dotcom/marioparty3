@@ -9,28 +9,28 @@ typedef struct unkStruct {
 /* 0x02 */ s16 unk_02;
 /* 0x04 */ s16 unk_04;
 } unkStruct;
-typedef struct unkStruct01 {
-/* 0x00 */ f32 unk_00;
+typedef struct MBDVecView {
+/* 0x00 */ f32 x;
 /* 0x04 */ char unk_04[4];
-/* 0x08 */ f32 unk_08;
-} unkStruct01;
+/* 0x08 */ f32 z;
+} MBDVecView;
 
-typedef struct unkStruct02 {
-/* 0x00 */ Vec unk_00;
+typedef struct MBDMissSprPosView {
+/* 0x00 */ Vec pos;
 /* 0x0C */ char unk_0C[4];
-} unkStruct02;
+} MBDMissSprPosView;
 
-typedef struct unkStruct03 {
+typedef struct MBDProcessView {
 /* 0x00 */ char unk_00[0x18];
-/* 0x18 */ HeapNode* unk_18;
+/* 0x18 */ HeapNode* heap;
 /* 0x1C */ char unk_1C[0x70];
-/* 0x8C */ unkStruct02* unk_8C;
-} unkStruct03;
+/* 0x8C */ MBDMissSprPosView* userData;
+} MBDProcessView;
 
-typedef struct unkStruct04 {
+typedef struct MBDObjPosView {
 /* 0x00 */ char unk_00[0x0C];
-/* 0x0C */ Vec unk_0C;
-} unkStruct04;
+/* 0x0C */ Vec pos;
+} MBDObjPosView;
 
 typedef struct unkStruct05 {
 /* 0x00 */ char unk_00[0x24];
@@ -61,8 +61,8 @@ void MBDMasuDataKill(void);
 void MBDMasuLinkFind(s32, s8*, s8*);
 void MBDMasuItemClearAll(void);
 void MBDMoveMasuSet(s32, s8, s8);
-void MBDVecDirGet(s32, s32, unkStruct01*);
-unkStruct03* func_80047EA0_main(void*, s32, s32, s32);
+void MBDVecDirGet(s32, s32, MBDVecView*);
+MBDProcessView* func_80047EA0_main(void*, s32, s32, s32);
 void duel01_MissSprProc(void); //probably takes object as arg
 void MBDCameraFocusVecSet(void*);
 extern Vec mbdSavedPlayerPos;

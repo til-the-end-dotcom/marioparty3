@@ -95,11 +95,11 @@ extern s16 mb1ev_StarFlag[STAR_POSITIONS_TOTAL];
 extern s16 mb1ev_StarMasu[STAR_POSITIONS_TOTAL];
 extern s16 mb1ev_StarShuffleTbl1[STAR_POSITIONS_TOTAL];
 extern s16 mb1ev_StarShuffleTbl2[STAR_POSITIONS_TOTAL];
-extern Unk3* mb1_BranchStickHelp;
-extern Unk3* mb1_BranchBtnHelp;
-extern Unk3* mb1_BranchMapScrollHelp;
-extern Unk3* mb1_BranchMapOverheadHelp;
-extern Unk3* mb1_BranchItemHelp;
+extern MBHelpWin* mb1_BranchStickHelp;
+extern MBHelpWin* mb1_BranchBtnHelp;
+extern MBHelpWin* mb1_BranchMapScrollHelp;
+extern MBHelpWin* mb1_BranchMapOverheadHelp;
+extern MBHelpWin* mb1_BranchItemHelp;
 extern Object *mb1ev_SnowmanPuffModel;
 
 

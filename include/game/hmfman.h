@@ -11,7 +11,7 @@ typedef struct {
     void* unk10;
     void* unk14;
     void* unk18;
-} HmfModelData_Unk64_Unk3C_Struct;
+} HmfSprDispList;
 
 typedef struct {
     /* 0x00 */ u8 unk00;
@@ -24,7 +24,7 @@ typedef struct {
     /* 0x2C */ u8 unk2C[4];
     /* 0x30 */ s16 unk30;
     /* 0x32 */ s16 unk32;
-} HmfModelData_Unk64_Unk60_Unk54_Struct; // size: 0x34
+} HmfObjFace; // size: 0x34
 
 typedef struct {
     char unk00[0x1C];
@@ -48,12 +48,12 @@ typedef struct {
     s16 unk4C;
     char unk4E[2];
     s32 unk50;
-    HmfModelData_Unk64_Unk60_Unk54_Struct* unk54;
+    HmfObjFace* unk54;
     void *unk58;
     s32 unk5C;
     s32 unk60;
     char unk64[4];
-} HmfModelData_Unk64_Unk60_Struct;
+} HmfObjData;
 
 typedef struct {
     /* 0x00 */ char unk00[2];
@@ -82,7 +82,7 @@ typedef struct {
     /* 0x28 */ void *unk_28;
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ s32 unk_30;
-} HmfData_Unk84_Entry2; // size: 0x34
+} HmfTexEntry; // size: 0x34
 
 typedef struct {
     /* 0x00 */ s16 unk00;
@@ -94,14 +94,14 @@ typedef struct {
     /* 0x50 */ s16 *unk50;
     /* 0x54 */ void *unk54;
     /* 0x58 */ f32 unk58[4][4];
-} HmfData_Unk80_Entry; // size: 0x98
+} HmfNodeData; // size: 0x98
 
 typedef struct {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ char unk02[0x46];
     /* 0x48 */ void *unk48;
     /* 0x4C */ char unk4C[0x40];
-} HmfData_Unk68_Entry; // size: 0x8C
+} HmfHierNode; // size: 0x8C
 
 // New struct for the array at unk84 (0x10 bytes per entry)
 typedef struct {
@@ -111,8 +111,8 @@ typedef struct {
     u8 unk5[4];
     u8 unk9;
     u8 unkA[2];
-    HmfData_Unk84_Entry2* unkC;  // Pointer to something with unk30 field
-} HmfData_Unk84_Entry;
+    HmfTexEntry* unkC;  // Pointer to something with unk30 field
+} HmfTexAttr;
 
 typedef struct {
     /* 0x00 */ u8 unk00;
@@ -126,7 +126,7 @@ typedef struct {
     /* 0x08 */ u8 unk08;
     /* 0x09 */ u8 unk09;
     /* 0x0A */ u8 unk0A;
-} HmfData_Unk88_Entry; // size: 0xB
+} HmfMaterial; // size: 0xB
 
 typedef struct {
     /* 0x00 */ s8 r; // UnkLightData_unk02?
@@ -138,7 +138,7 @@ typedef struct {
     /* 0x06 */ s8 dirZ;
     /* 0x07 */ char unk07[1];
     /* 0x08 */ Light light[1]; // length unknown
-} HmfData_UnkD0; // Size unknown
+} HmfLightData; // Size unknown
 
 typedef struct {
     /* 0x00 */ u8 unk00;
@@ -162,21 +162,21 @@ typedef struct {
     /* 0x2A */ s16 unk2A;
     /* 0x2C */ char unk2C[0xC];
     /* 0x38 */ s32 unk38;
-    /* 0x3C */ HmfModelData_Unk64_Unk3C_Struct* unk3C;
+    /* 0x3C */ HmfSprDispList* unk3C;
     /* 0x40 */ void* unk40;
     /* 0x44 */ Vtx* unk44[3];
     /* 0x50 */ void* unk50;
     /* 0x54 */ void *unk54;
     /* 0x58 */ char unk58[4];
     /* 0x5C */ u16 *unk5C;
-    /* 0x60 */ HmfModelData_Unk64_Unk60_Struct* unk60;
+    /* 0x60 */ HmfObjData* unk60;
     /* 0x64 */ s16 unk64;
     /* 0x66 */ char unk66[2];
-    /* 0x68 */ HmfData_Unk68_Entry* unk68;
+    /* 0x68 */ HmfHierNode* unk68;
     /* 0x6C */ char unk6C[0x14];
-    /* 0x80 */ HmfData_Unk80_Entry* unk80;
-    /* 0x84 */ HmfData_Unk84_Entry* unk84;  // Array of entries
-    /* 0x88 */ HmfData_Unk88_Entry* unk88;
+    /* 0x80 */ HmfNodeData* unk80;
+    /* 0x84 */ HmfTexAttr* unk84;  // Array of entries
+    /* 0x88 */ HmfMaterial* unk88;
     /* 0x8C */ HmfModelData_Unk64_Unk8C_Struct* unk8C;
     /* 0x90 */ HmfModelData_Unk64_Unk8C_Struct* unk90;
     /* 0x94 */ HmfModelData_Unk64_Unk8C_Struct* unk94;
@@ -212,7 +212,7 @@ typedef struct {
     /* 0x24 */ f32 unk24;
     /* 0x28 */ f32 unk28;
     /* 0x2C */ f32 unk2C;
-} HmfModelData_UnkBC_Unk58_Struct; // size: 0x30
+} HmfParticleData; // size: 0x30
 
 typedef struct {
     /* 0x00 */ s16 unk00;
@@ -225,8 +225,8 @@ typedef struct {
     /* 0x18 */ void (*unk18)(s16);
     /* 0x1C */ Vec unk1C;
     /* 0x28 */ Vec unk28[4];
-    /* 0x58 */ HmfModelData_UnkBC_Unk58_Struct *unk58;
-} HmfModelData_UnkBC_Struct; // size: 0x5C
+    /* 0x58 */ HmfParticleData *unk58;
+} HmfParticle; // size: 0x5C
 
 typedef struct HmfModel {
     /* 0x00 */ s8 layer;
@@ -265,7 +265,7 @@ typedef struct HmfModel {
     /* 0x74 */ f32 mtx[16];
     /* 0xB4 */ struct HmfModel* light;
     /* 0xB8 */ char unkB8[4];
-    /* 0xBC */ HmfModelData_UnkBC_Struct* unkBC;
+    /* 0xBC */ HmfParticle* unkBC;
 } HmfModel; // Size 0xC0
 
 void Hu3DInit(void* arg0, void* arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5);

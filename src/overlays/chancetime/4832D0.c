@@ -21,10 +21,10 @@ void chancetime_PairBlowAgainStart(omObjData *obj);
 
 void chancetime_RotateOverTime(omObjData *, Vec *, s32);
 
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 
 
 

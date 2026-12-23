@@ -810,7 +810,7 @@ void vineWithMe_BackDraw(void) {
     VwTblI layerSprite = { { 2, 4, 1, 0 } };
     HuSprite *sp;
     s16 *spriteId;
-    HuSprite_Unk84_Unk00_Struct *img;
+    HuSprBitmap *img;
     s16 i;
     s16 n;
     s16 r;
@@ -989,8 +989,8 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     s32 stripEnd;
     s32 halfNo;
     s32 texRight;
-    HuSprite_Unk84_Unk00_Struct *tex;
-    HuSprite_Unk84_Unk00_Struct *faceTex;
+    HuSprBitmap *tex;
+    HuSprBitmap *faceTex;
     HuSprite *spr;
     s32 texX;
 

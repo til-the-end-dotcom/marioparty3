@@ -332,7 +332,7 @@ extern f32 popgunPickoff_FirstTargetZ;
 void popgunPickoff_ScreenPosGet(Vec *, Vec *);
 void popgunPickoff_Main(omObjData *);
 s16 popgunPickoff_SpriteGroupMake(s16 sprite, s16 count);
-HuSprite_Unk84_Unk00_Struct *popgunPickoff_SpriteImageGet(s16 sprite, s16 index);
+HuSprBitmap *popgunPickoff_SpriteImageGet(s16 sprite, s16 index);
 void popgunPickoff_BillboardCenterSet(s16 id, f32 x, f32 y, f32 z);
 void popgunPickoff_BillboardModeSet(s16 id, s32 value);
 
@@ -354,7 +354,7 @@ void popgunPickoff_StageInit(omObjData *obj) {
     PopgunPickoffFileTable faceFiles = { { 8, 9, 10, 11, 12, 13, 14, 15 } };
     Vec in;
     Vec out;
-    HuSprite_Unk84_Unk00_Struct *backImage;
+    HuSprBitmap *backImage;
     PopgunPickoffTarget *tgt;
     PopgunPickoffShot *shot;
     s32 i;
@@ -1313,7 +1313,7 @@ s16 popgunPickoff_SpriteGroupMake(s16 sprite, s16 count) {
 }
 
 // Get one image of a sprite.
-HuSprite_Unk84_Unk00_Struct *popgunPickoff_SpriteImageGet(s16 sprite, s16 index) {
+HuSprBitmap *popgunPickoff_SpriteImageGet(s16 sprite, s16 index) {
     return &HuSprResGet(sprite)->images[index];
 }
 

@@ -21,7 +21,7 @@ void inst_CreatePreviewPicture(s16 model, void *decodeData, void *imageData, u8 
     u8 *work;
     u8 *tex;
     u8 *alpha;
-    HmfModelData_Unk64_Unk60_Struct *obj;
+    HmfObjData *obj;
     Vtx *vtx;
     Vtx *vtxStart;
     Gfx *gfx;

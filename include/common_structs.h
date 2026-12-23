@@ -36,7 +36,7 @@ typedef struct DiceInstance {
     /* 0x4C */ s32  unk_4C;     // state; 2 = settled
 } DiceInstance;                 /* size = 0x50 */
 
-typedef struct UnkDiceRelated {
+typedef struct MBDiceWork {
     /* 0x00 */ s16        unk_00;
     // forced roll values, indexed by rollValueIdx
     /* 0x02 */ s8         predecidedRollValue[DICE_TOTAL];
@@ -63,7 +63,7 @@ typedef struct UnkDiceRelated {
     /* 0x40 */ f32 explodeTime;                           /* inferred */
     /* 0x44 */ f32 explodeScale;                           /* inferred */
     /* 0x48 */ f32 unk48;                           /* inferred */
-} UnkDiceRelated;               /* size = 0x4C */
+} MBDiceWork;               /* size = 0x4C */
 
 typedef struct SpaceData {
 /* 0x00 */ s8 unk_00;
@@ -108,7 +108,7 @@ typedef struct RGB {
 /* 0x02 */ u8 b;
 } RGB; //sizeof 0x3
 
-typedef struct str800D5298 {
+typedef struct HuAudSettings {
     s32 unk0;
     s32 unk4;
     void *unk8; // mbf0 rom
@@ -134,7 +134,7 @@ typedef struct str800D5298 {
     s16 fxPresetNum;
     s16 unk72;
     s16 unk74;
-} str800D5298;
+} HuAudSettings;
 
 typedef struct HeapNode {
 /* 0x00 */ s32 size;
@@ -168,7 +168,7 @@ typedef struct Unk800D6B48 {
     s16 unk_18;
 } Unk800D6B48; //sizeof 0x18
 
-typedef struct Unk3 {
+typedef struct MBHelpWin {
     u8 unk_00;
     u8 unk_01;
     s16 unk_02;
@@ -176,7 +176,7 @@ typedef struct Unk3 {
     s16 winID;
     char unk_0A[2];
     char* unk_0C; //messageID / pointer to message?
-} Unk3; //sizeof 0x10
+} MBHelpWin; //sizeof 0x10
 
 typedef struct {
     /* 0x00 */ u8 unk00;

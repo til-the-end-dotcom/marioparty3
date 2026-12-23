@@ -254,7 +254,7 @@ extern s32 stardustBattle_Flag10Set;
 extern u8 Hu3DBufNum;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
-s32 stardustBattle_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32 scale, u16 x, u16 y);
+s32 stardustBattle_SprModelGfxBuild(HuSprRes *spr, HmfData *hmf, f32 scale, u16 x, u16 y);
 extern Gfx stardustBattle_SprModelSetupDl[];
 extern s16 Hu3DMallocTag;
 extern HmfModel *HmfModelData;
@@ -327,7 +327,7 @@ typedef struct StardustMirrorCharaView {
     /* 0x3C */ f32 rotY;
 } StardustMirrorCharaView;
 
-void stardustBattle_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u16 frame, RGBA *color);
+void stardustBattle_SprModelFrameSet(u16 modelId, HuSprRes *spr, u16 frame, RGBA *color);
 typedef struct StardustSpark {
     /* 0x00 */ u16 active;
     /* 0x02 */ s16 model;
@@ -348,8 +348,8 @@ extern StardustSpark *stardustBattle_Sparks;
 extern StardustSprFiles *stardustBattle_SprFiles;
 
 s32 stardustBattle_SpriteLoad(s32 fileNo);
-s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color);
-s32 stardustBattle_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *color);
+s32 stardustBattle_SprModelCreate(HuSprRes *spr, RGBA *color);
+s32 stardustBattle_SprModelCopy(HuSprRes *spr, u16 modelId, RGBA *color);
 void stardustBattle_SparksUpdate(omObjData *obj);
 extern omObjData *stardustBattle_SparkObj;
 extern RGBA stardustBattle_SparkColor;
@@ -3890,7 +3890,7 @@ void stardustBattle_TimerSlideOut(s16 index) {
 
 // Load the landing effect's sprites.
 void stardustBattle_SparksCreate(void) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     HmfModel *model;
     StardustSpark *spark;
     s16 sprite;
@@ -3921,7 +3921,7 @@ void stardustBattle_SparksCreate(void) {
 
 // Move and animate the landing effects.
 void stardustBattle_SparksUpdate(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     StardustSpark *spark;
     HmfModel *model;
     s32 i;
@@ -3957,7 +3957,7 @@ void stardustBattle_SparksUpdate(omObjData *obj) {
 
 // Start a free landing effect.
 s32 stardustBattle_SparkStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
-    HuSprite_Unk84_Struct *spr;
+    HuSprRes *spr;
     StardustSpark *spark;
     HmfModel *model;
     s32 i;
@@ -4915,7 +4915,7 @@ void stardustBattle_RayModelDlBuild(s16 modelId, s16 count, s16 bufNo) {
 }
 
 // Make a model that shows a sprite picture.
-s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
+s32 stardustBattle_SprModelCreate(HuSprRes *spr, RGBA *color) {
     HmfData *hmf;
     Gfx *buf;
     Gfx *gfx;
@@ -5022,7 +5022,7 @@ s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
 }
 
 // Make another sprite model that shares the first one's images.
-s32 stardustBattle_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *color) {
+s32 stardustBattle_SprModelCopy(HuSprRes *spr, u16 modelId, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *src = model->hmf;
     HmfData *dst;
@@ -5053,10 +5053,10 @@ s32 stardustBattle_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *c
 }
 
 // Show one frame of a sprite model.
-void stardustBattle_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u16 frame, RGBA *color) {
+void stardustBattle_SprModelFrameSet(u16 modelId, HuSprRes *spr, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
+    HmfSprDispList *buf = hmf->unk3C;
     Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
@@ -5071,7 +5071,7 @@ void stardustBattle_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u1
 }
 
 // Build the vertices for one sprite model frame.
-s32 stardustBattle_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32 scale, u16 x, u16 y) {
+s32 stardustBattle_SprModelGfxBuild(HuSprRes *spr, HmfData *hmf, f32 scale, u16 x, u16 y) {
     Vtx *vtxStart;
     Vtx *vtx;
     Vtx_t *dst;

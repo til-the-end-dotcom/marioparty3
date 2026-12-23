@@ -66,7 +66,7 @@ typedef struct SplinePath {
     f32 (*time)[2];
 } SplinePath;
 
-struct UnkBufferHeader;
+struct MgPathView;
 extern Vec mstory2_ScriptMainDKPathPoints[];
 extern Vec mstory2_ScriptMainDKPathPoints2[];
 extern Vec mstory2_Rot1;
@@ -82,9 +82,9 @@ extern s16 mstory2_TumbleFaceSlotDK;
 extern u8 mstory2_RivalVoiceChrDK;
 void HuParticleFlagSet(s16, s32, s32);
 void mstory2_ObjMoveArc(omObjData *, Vec *, s32, s32);
-struct UnkBufferHeader *mstory2_PathCreateDK(Vec *, s16);
-void mstory2_PathEvalDK(struct UnkBufferHeader *, f32, Vec *);
-void mstory2_PathFreeDK(struct UnkBufferHeader *);
+struct MgPathView *mstory2_PathCreateDK(Vec *, s16);
+void mstory2_PathEvalDK(struct MgPathView *, f32, Vec *);
+void mstory2_PathFreeDK(struct MgPathView *);
 void mstory2_ModelFaceSet(s16, s16, s16);
 void mstory2_ObjMoveTo(omObjData *, Vec *, s32);
 void mstory2_MotionEndWait(s16);
@@ -106,7 +106,7 @@ void mstory2_PlayerMoveBDK();
 void mstory2_RivalMoveBDK();
 void mstory2_RivalActDK();
 
-struct UnkBufferHeader;
+struct MgPathView;
 typedef struct MStory2Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)();
@@ -127,9 +127,9 @@ extern s16 mstory2_TumbleFaceAnimYoshi[];
 extern s16 mstory2_TumbleFaceAnimIdYoshi;
 extern s16 mstory2_TumbleFaceSlotYoshi;
 extern u8 mstory2_RivalVoiceChrYoshi;
-struct UnkBufferHeader *mstory2_PathCreateYoshi(Vec *, s16);
-void mstory2_PathEvalYoshi(struct UnkBufferHeader *, f32, Vec *);
-void mstory2_PathFreeYoshi(struct UnkBufferHeader *);
+struct MgPathView *mstory2_PathCreateYoshi(Vec *, s16);
+void mstory2_PathEvalYoshi(struct MgPathView *, f32, Vec *);
+void mstory2_PathFreeYoshi(struct MgPathView *);
 void mstory2_PlayerHoldCardYoshi();
 void mstory2_PlayerActAYoshi();
 void mstory2_TumbleMoveToYoshi();
@@ -175,10 +175,10 @@ void mstory2_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory2_StampCardStamp;
 void mstory2_StampCardProc(void);
 
-typedef struct UnkBufferHeader {
+typedef struct MgPathView {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *points;
+} MgPathView;
 
 extern Vec mstory2_PlayerMoveBWarioDest;
 extern void (*mstory2_StarStepFuncWario)(void);

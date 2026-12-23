@@ -13,6 +13,9 @@
 // wins; if both get there in the same frame the one further along wins (chance breaks an exact
 // tie). Each winner gets 10 coins.
 //
+// Course object kinds (the id in the spawn tables): 0 rock, 1 wide rock, 4 coin, 5 spinning
+// decoration, 6 goal.
+//
 // cosmicCoaster_Winner is -1 until a team has reached the end, then 0 or 1.
 //
 // The winners' cart goes through cosmicCoaster_CartGoalUpdate: the riders jump out and pose.

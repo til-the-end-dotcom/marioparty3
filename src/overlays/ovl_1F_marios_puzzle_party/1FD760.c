@@ -151,6 +151,6 @@ void mariosPuzzleParty_BatchKill(void) {
 }
 
 // Set the vertical offset of a well's sprites.
-void mariosPuzzleParty_BatchOffsetSet(s32 arg0, s32 arg1) {
-    mariosPuzzleParty_BatchOffsetY[arg0] = arg1;
+void mariosPuzzleParty_BatchOffsetSet(s32 board, s32 y) {
+    mariosPuzzleParty_BatchOffsetY[board] = y;
 }

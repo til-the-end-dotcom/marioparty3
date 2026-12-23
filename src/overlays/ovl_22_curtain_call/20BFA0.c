@@ -158,16 +158,16 @@ void curtainCall_EntryInit(void) {
 }
 
 // Clear a player's pad input.
-void curtainCall_PadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void curtainCall_PadClear(s32 player) {
+    D_800CDA7C_main[GwPlayer[player].pad] = 0;
+    D_800D5558_main[GwPlayer[player].pad] = 0;
+    D_800CBB6E_main[GwPlayer[player].pad] = 0;
+    D_800D20A1_main[GwPlayer[player].pad] = 0;
 }
 
 // Random number from 0 to the limit minus 1.
-s32 curtainCall_Random(s32 arg0) {
-    return (s32)(rand8() & 0xFF) % arg0;
+s32 curtainCall_Random(s32 max) {
+    return (s32)(rand8() & 0xFF) % max;
 }
 
 // Start a motion.
@@ -195,11 +195,11 @@ s8 curtainCall_TurnStep(omObjData *obj, f32 target) {
 }
 
 // Move the camera with a controller and print its values (debug).
-void curtainCall_CameraDebug(s32 arg0) {
-    s16 conNo = arg0;
+void curtainCall_CameraDebug(s32 padNo) {
+    s16 conNo = padNo;
     s16 i;
 
-    if ((u16)arg0 >= 4) {
+    if ((u16)padNo >= 4) {
         osSyncPrintf("\n ConNo False! \n");
         return;
     }

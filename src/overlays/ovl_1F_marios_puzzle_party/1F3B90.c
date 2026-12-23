@@ -669,7 +669,7 @@ void mariosPuzzleParty_BlockRemove(s32 board, s32 row, s32 col) {
     cell->state = 0;
 }
 
-// List a block and the same coloured blocks connected to it.
+// List a block and the same colored blocks connected to it.
 void mariosPuzzleParty_MatchCollect(s32 board, s32 x, s32 y, s32 color, s32 type) {
     MariosPuzzlePartyCell *cell;
 
@@ -951,7 +951,7 @@ void mariosPuzzleParty_MatchCollect(s32, s32, s32, s32, s32);
 void mariosPuzzleParty_ChainDisplay();
 
 // Break matches and let blocks fall until none are left.
-void mariosPuzzleParty_MatchResolve(s32 board, s32 arg1) {
+void mariosPuzzleParty_MatchResolve(s32 board, s32 showChain) {
     MariosPuzzlePartyCellView *cell;
     MariosPuzzlePartyFallArgs *args;
     Process *process;
@@ -974,7 +974,7 @@ void mariosPuzzleParty_MatchResolve(s32 board, s32 arg1) {
                     if (mariosPuzzleParty_BreakCount >= 2) {
                         mariosPuzzleParty_MatchRemove(board);
                         found = 1;
-                        if (first && arg1) {
+                        if (first && showChain) {
                             first = 0;
                             process = omAddPrcObj(mariosPuzzleParty_ChainDisplay, 0x4001, 0x800, 0);
                             process->user_data = (void *)board;
@@ -1023,7 +1023,7 @@ void mariosPuzzleParty_MatchResolve(s32 board, s32 arg1) {
     }
 }
 
-void mariosPuzzleParty_MatchResolve(s32 board, s32 arg1);
+void mariosPuzzleParty_MatchResolve(s32 board, s32 showChain);
 
 // Put a landed piece into the well.
 void mariosPuzzleParty_PieceLand(s32 board, MariosPuzzlePartyPieceView *pair) {
@@ -1049,7 +1049,7 @@ void mariosPuzzleParty_PieceLand(s32 board, MariosPuzzlePartyPieceView *pair) {
     mariosPuzzleParty_MatchResolve(board, 1);
 }
 
-// Count the neighbours of a cell that have a colour.
+// Count the neighbors of a cell that have a color.
 s32 mariosPuzzleParty_MatchCount(s32 board, s32 vertical, s32 type, s32 row, s32 col) {
     s32 count = 0;
     MariosPuzzlePartyCell *cell;
@@ -1370,12 +1370,12 @@ void mariosPuzzleParty_ScoreDisplay(void) {
 }
 
 // Put a block into a well and let it fall.
-void mariosPuzzleParty_BlockDrop(s32 board, s32 arg1, s32 arg2, s32 row, s32 col, s32 arg5) {
+void mariosPuzzleParty_BlockDrop(s32 board, s32 type, s32 kind, s32 row, s32 col, s32 playSound) {
     MariosPuzzlePartyCellView *cell;
     Process *process;
     MariosPuzzlePartyFallArgs *args;
 
-    mariosPuzzleParty_BlockPlace(board, arg1, arg2, row, col);
+    mariosPuzzleParty_BlockPlace(board, type, kind, row, col);
     cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][row][col];
     if ((cell->state == 1) | (cell->state == 3)) {
         process = omAddPrcObj(mariosPuzzleParty_BlockFall, 0x4001, 0x800, 0);
@@ -1388,7 +1388,7 @@ void mariosPuzzleParty_BlockDrop(s32 board, s32 arg1, s32 arg2, s32 row, s32 col
         args->y = cell->y;
         args->color = cell->color;
         args->state = cell->state;
-        args->playSound = arg5;
+        args->playSound = playSound;
     }
 }
 

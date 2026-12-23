@@ -6,7 +6,7 @@
 // A drummer plays a pattern on three drums (A, B and Z). Then the players take turns at the front:
 // copy the pattern in time with the cursor that runs along the note bar, then add one new note to
 // the end. A wrong button or a late one and the bamboo dancers throw their torches, knocking the
-// player off their raft. The last player left wins. If the pattern reaches 16 notes, it is a draw.
+// player off their lily pad. The last player left wins and gets 10 coins. If the pattern reaches 16 notes, it is a draw.
 //
 // Names and comments come from reading the code. The original names are not known.
 

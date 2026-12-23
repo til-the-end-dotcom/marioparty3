@@ -7,8 +7,8 @@
 // Mario's Puzzle Party (overlay marios_puzzle_party).
 //
 // A falling block puzzle. Each player has a well four columns wide. A piece is two blocks, one
-// above the other; A swaps them. Touching blocks of the same colour break, which can start a
-// chain. A chain of two or more sends blocks onto the other wells. After every 10 coloured
+// above the other; A swaps them. Touching blocks of the same color break, which can start a
+// chain. A chain of two or more sends blocks onto the other wells. After every 10 colored
 // blocks broken the next piece is a Thwomp, two columns wide, which flattens the blocks under it.
 // A player is out when the pile reaches the top. In the four player game the first to reach the
 // target score (100), or the last one left, wins and gets 10 coins (bonusCoin). With
@@ -16,7 +16,7 @@
 // target comes from the story.
 //
 // Well cells are counted in half blocks from the bottom. Cell state: -1 wall, 0 empty,
-// 1 lower half of a block, 2 upper half, 3 flattened block. Colour 6 is a hard block, broken
+// 1 lower half of a block, 2 upper half, 3 flattened block. Color 6 is a hard block, broken
 // by breaking blocks next to it. Piece state 7 is the Thwomp.
 
 typedef struct MariosPuzzlePartyBreakCell {

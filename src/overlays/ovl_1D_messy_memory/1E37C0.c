@@ -261,16 +261,16 @@ void messyMemory_SlotsClear(void) {
 }
 
 // Unused: clear a player's pad input.
-void messyMemory_PadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void messyMemory_PadClear(s32 player) {
+    D_800CDA7C_main[GwPlayer[player].pad] = 0;
+    D_800D5558_main[GwPlayer[player].pad] = 0;
+    D_800CBB6E_main[GwPlayer[player].pad] = 0;
+    D_800D20A1_main[GwPlayer[player].pad] = 0;
 }
 
 // Change the minigame state.
-void messyMemory_StateSet(u8 arg0) {
-    messyMemory_State = arg0;
+void messyMemory_StateSet(u8 state) {
+    messyMemory_State = state;
 }
 
 // Draw the lines between the four boards.
@@ -485,7 +485,7 @@ Gfx **messyMemory_GfxAlphaSet(Gfx **gfx, u8 alpha) {
 }
 
 // Draw the four hand cursors.
-void messyMemory_CursorsDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
+void messyMemory_CursorsDraw(Gfx **gfxp, s32 unused1, s32 unused2) {
     Gfx *gfx;
     MessyMemoryObjSlot *slot;
     omObjData *obj;
@@ -2804,7 +2804,7 @@ void messyMemory_QuitCheck(omObjData *obj) {
 }
 
 // Run the states from the countdown to the result.
-void messyMemory_GameUpdate(omObjData *arg0) {
+void messyMemory_GameUpdate(omObjData *obj) {
     u8 chr[4];
     u8 i;
     u8 j;
@@ -3028,7 +3028,7 @@ void messyMemory_GameUpdate(omObjData *arg0) {
                 messyMemory_StateTimer--;
             } else {
                 WipeCreateOut(0, 20);
-                arg0->func = messyMemory_ExitWait;
+                obj->func = messyMemory_ExitWait;
             }
             break;
     }

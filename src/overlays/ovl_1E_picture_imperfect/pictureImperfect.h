@@ -7,6 +7,7 @@
 // time. The candidate pieces for the current part flash in turn, and pressing A stops them
 // and jumps into the block. Piece 0 to 4 is worth 10, 7, 5, 3 or 1 points. The highest total
 // wins 10 coins (ties share; nobody wins if every total is 0).
+// The game ends once every player has finished all the parts.
 //
 // pictureImperfect_Level is 0, 1 or 2 and gives 5, 4 or 3 parts.
 //

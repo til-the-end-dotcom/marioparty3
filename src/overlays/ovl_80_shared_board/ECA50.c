@@ -364,7 +364,7 @@ void MBModelDispFlagOn(Object* object) {
     object->flags |= 8;
 }
 
-// Show or hide the drawn model and shadow without changing the shown flag.
+// Show the drawn model and shadow without changing the shown flag.
 void MBModelAttrSetDispOn(Object* object) {
     Hu3DModelAttrChange(object->omObj1->model[0], 4, 0);
     if (object->omObj2 != NULL) {

@@ -35,7 +35,8 @@ void MBWinPlayerWait(s16 winId, s32 playerNo) {
     MBWinInputWait(winId, playerNo);
 }
 
-// Make a window of the given size. With a y position it is centred; y -1 places it at the corner.
+// Make a window of the given size, centred from left to right at height y;
+// with y -1 it is centred on the screen.
 s16 MBWinCreate(s16 portrait, s16 *size, s16 y) {
     s32 winId;
 

@@ -7267,8 +7267,8 @@ awfulTower_ExitTime = 0x8010D3FD; //segment:awful_tower
 awfulTower_Player = 0x8010D308; //segment:awful_tower
 awfulTower_PlayerObj = 0x8010D3A8; //segment:awful_tower
 awfulTower_Result = 0x8010CB76; //segment:awful_tower
-awfulTower_BackInitDl = 0x8010CCC0; //segment:awful_tower
-awfulTower_GfxInitDl = 0x8010CCD0; //segment:awful_tower
+awfulTower_ViewLeft = 0x8010CCC0; //segment:awful_tower
+awfulTower_ViewRight = 0x8010CCD0; //segment:awful_tower
 
 // dizzyDinghies data (share 3)
 dizzyDinghies_FlowData = 0x80109D3C; //segment:dizzy_dinghies
@@ -10149,11 +10149,11 @@ iceRinkRisk_StickYSaved = 0x801086F7; //segment:ice_rink_risk
 toadstoolTitan_Empty = 0x80105E48; //type:func segment:toadstool_titan
 
 // Awful_Tower_data
-awfulTower_CoinModelFlag = 0x8010CB60; //segment:awful_tower
-awfulTower_CoinMotion = 0x8010CB62; //segment:awful_tower
-awfulTower_CoinModelFlag1 = 0x8010CB64; //segment:awful_tower
-awfulTower_CoinModelFlag2 = 0x8010CB68; //segment:awful_tower
-awfulTower_CoinModelFlag3 = 0x8010CB6C; //segment:awful_tower
+awfulTower_ViewMask = 0x8010CB60; //segment:awful_tower
+awfulTower_ViewMaskLow = 0x8010CB62; //segment:awful_tower
+awfulTower_ViewMask1 = 0x8010CB64; //segment:awful_tower
+awfulTower_ViewMask2 = 0x8010CB68; //segment:awful_tower
+awfulTower_ViewMask3 = 0x8010CB6C; //segment:awful_tower
 awfulTower_ResultTime = 0x8010CB92; //segment:awful_tower
 awfulTower_CoinSprId = 0x8010CB98; //segment:awful_tower
 awfulTower_CoinSprFile = 0x8010CB9A; //segment:awful_tower

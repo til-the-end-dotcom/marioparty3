@@ -19,13 +19,6 @@ typedef struct {
 
 extern AnimModelData *cheepCheepChase_AnimModels;
 
-typedef struct CheepMotionView {
-    /* 0x00 */ char unk_00[0x10];
-    /* 0x10 */ u8 motionNow;
-    /* 0x11 */ char unk_11[1];
-    /* 0x12 */ s16 motion;
-} CheepMotionView;
-
 typedef struct CheepChrFloatTbl {
     f32 v[8];
 } CheepChrFloatTbl;
@@ -68,12 +61,12 @@ typedef struct CheepProc {
     /* 0x2C */ f32 params[4];
     /* 0x3C */ void (*func)(struct CheepProc *);
 } CheepProc; // sizeof 0x40
-typedef struct CheepChaseSlot10 {
+typedef struct CheepProcListDirtyView {
     /* 0x00 */ char unk00[5];
-    /* 0x05 */ u8 active;
+    /* 0x05 */ u8 dirty;
     /* 0x06 */ char unk06[0xA];
-} CheepChaseSlot10; // sizeof 0x10
-extern CheepChaseSlot10 *cheepCheepChase_ProcLists;
+} CheepProcListDirtyView; // sizeof 0x10
+extern CheepProcListDirtyView *cheepCheepChase_ProcLists;
 
 extern s16 cheepCheepChase_FishSfxNo;
 void cheepCheepChase_ProcKill(s8 index, CheepProc *work);
@@ -81,7 +74,7 @@ void cheepCheepChase_ProcKill(s8 index, CheepProc *work);
 typedef struct CheepProcList {
     /* 0x00 */ CheepProc *nodes;
     /* 0x04 */ s8 count;
-    /* 0x05 */ u8 unk05;
+    /* 0x05 */ u8 dirty; // the priority chains need rebuilding
     /* 0x06 */ s8 heads[10];
 } CheepProcList;
 
@@ -152,7 +145,7 @@ extern omObjData *D_800EC598_minigame[];
 void MgPlayerMotionSet(omObjData *, u16);
 void cheepCheepChase_WaterPlace(s16 model);
 void cheepCheepChase_SidePlace(s16 model);
-void cheepCheepChase_MotionRequest(CheepMotionView *anim, s16 motion, u8 now);
+void cheepCheepChase_MotionRequest(CheepPlayer *anim, s16 motion, u8 now);
 u8 cheepCheepChase_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration);
 
 void *HuMemAllocTag(s32 size, s16 tag);
@@ -654,7 +647,7 @@ void cheepCheepChase_PlayerUpdate(omObjData *obj) {
     s8 i;
     s8 j;
 
-    if (list->unk05) {
+    if (list->dirty) {
         cheepCheepChase_ProcListSort(list);
     }
     for (i = 0; i < 10; i++) {
@@ -838,15 +831,15 @@ void cheepCheepChase_CameraOpeningTurn(CheepProc *work) {
 // Move the camera to the winner.
 void cheepCheepChase_CameraToWinner(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[0];
-    CheepPlayer *anim = cheepCheepChase_Players;
+    CheepPlayer *data = cheepCheepChase_Players;
     f32 t;
     s16 i;
 
     switch (work->step) {
         case 0:
             work->counters[0] = 0;
-            for (i = 0; i < 4; i++, obj++, anim++) {
-                if (anim->mode == 6) {
+            for (i = 0; i < 4; i++, obj++, data++) {
+                if (data->mode == 6) {
                     work->params[0] = obj->trans.x - 450.0;
                     work->params[1] = obj->trans.z - 80.0;
                 }
@@ -972,9 +965,9 @@ void cheepCheepChase_GameStart(CheepProc *work) {
 // End the game when a player reaches the goal, picking one at random if several do at once.
 void cheepCheepChase_GoalCheck(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[0];
-    CheepPlayer *anim = cheepCheepChase_Players;
+    CheepPlayer *data = cheepCheepChase_Players;
     s16 count = 0;
-    s16 list[4] = { -1, -1, -1, -1 };
+    s16 arrived[4] = { -1, -1, -1, -1 };
     s16 pick;
     s16 i;
 
@@ -993,19 +986,19 @@ void cheepCheepChase_GoalCheck(CheepProc *work) {
             if (cheepCheepChase_Work->goalZ != 0.0f) {
                 for (i = 0; i < 4; i++, obj++) {
                     if (obj->trans.z < cheepCheepChase_Work->goalZ - 350.0) {
-                        list[count++] = i;
+                        arrived[count++] = i;
                     }
                 }
             }
             if (count != 0) {
                 pick = ((rand8() << 8) | rand8()) % count;
-                for (i = 0; i < 4; i++, anim++) {
-                    if (anim->mode != 4) {
-                        if (i == list[pick]) {
+                for (i = 0; i < 4; i++, data++) {
+                    if (data->mode != 4) {
+                        if (i == arrived[pick]) {
                             cheepCheepChase_Work->winnerNo = i;
-                            anim->mode = 6;
+                            data->mode = 6;
                         } else {
-                            anim->mode = 7;
+                            data->mode = 7;
                         }
                         cheepCheepChase_ProcListClear(i + 4);
                         cheepCheepChase_ProcAdd(i + 4, 0, obj->model[0], 0, 0, cheepCheepChase_PlayerGoal, 0, 0);
@@ -1176,24 +1169,24 @@ void cheepCheepChase_CoursePiecePlace(u8);
 
 // Hide pieces behind the camera and place the next ones.
 void cheepCheepChase_CourseExtend(CheepProc *work) {
-    CheepCoursePiece *slot;
+    CheepCoursePiece *piece;
     HmfModel *model;
     s16 i;
 
-    slot = cheepCheepChase_Work->pieces + 1;
+    piece = cheepCheepChase_Work->pieces + 1;
     switch (work->step) {
         case 0:
             work->counters[0] = 5;
             work->step = 1;
             break;
         case 1:
-            for (i = 1; i < 6; i++, slot++) {
-                model = &HmfModelData[slot->model];
+            for (i = 1; i < 6; i++, piece++) {
+                model = &HmfModelData[piece->model];
                 if (Center.z - 700.0f <= model->pos.z) {
-                    Hu3DModelAttrChange(slot->model, 4, 0);
+                    Hu3DModelAttrChange(piece->model, 4, 0);
                 }
                 if (Center.z + 1700.0f <= model->pos.z) {
-                    Hu3DModelAttrChange(slot->model, 4, 4);
+                    Hu3DModelAttrChange(piece->model, 4, 4);
                     if (i >= 2 && work->counters[0] < 7) {
                         cheepCheepChase_CoursePiecePlace(work->counters[0]++);
                     }
@@ -1207,18 +1200,18 @@ void cheepCheepChase_CourseExtend(CheepProc *work) {
 
 // Show the Bowser model at the start only while the camera is near it.
 void cheepCheepChase_BowserHide(CheepProc *work) {
-    CheepCoursePiece *slot = cheepCheepChase_Work->pieces;
-    HmfModel *model = &HmfModelData[slot->model];
+    CheepCoursePiece *piece = cheepCheepChase_Work->pieces;
+    HmfModel *model = &HmfModelData[piece->model];
 
     switch (work->step) {
         case 0:
             break;
         case 1:
             if (model->pos.z >= Center.z - 700.0f) {
-                Hu3DModelAttrChange(slot->model, 4, 0);
+                Hu3DModelAttrChange(piece->model, 4, 0);
             }
             if (model->pos.z >= Center.z + 1700.0f + 400.0) {
-                Hu3DModelAttrChange(slot->model, 4, 4);
+                Hu3DModelAttrChange(piece->model, 4, 4);
                 cheepCheepChase_ProcKill(2, work);
                 Hu3DModelAttrChange(cheepCheepChase_Work->bowserModel, 4, 4);
             }
@@ -1230,21 +1223,21 @@ void cheepCheepChase_BowserHide(CheepProc *work) {
 
 // Put the piece for one step of the course after the ones before it.
 void cheepCheepChase_CoursePiecePlace(u8 count) {
-    CheepCoursePiece *slot;
+    CheepCoursePiece *piece;
     f32 z = 0.0f;
     s16 i;
 
     if (count != 0) {
         for (i = 0; i < count; i++) {
-            slot = &cheepCheepChase_Work->pieces[cheepCheepChase_Work->courseOrder[i]];
-            z -= slot->length;
+            piece = &cheepCheepChase_Work->pieces[cheepCheepChase_Work->courseOrder[i]];
+            z -= piece->length;
         }
     }
-    slot = &cheepCheepChase_Work->pieces[cheepCheepChase_Work->courseOrder[count]];
+    piece = &cheepCheepChase_Work->pieces[cheepCheepChase_Work->courseOrder[count]];
     if (cheepCheepChase_Work->courseOrder[count] == 1) {
         cheepCheepChase_Work->goalZ = z;
     }
-    Hu3DModelPosSet(slot->model, 0.0f, 0.0f, z);
+    Hu3DModelPosSet(piece->model, 0.0f, 0.0f, z);
 }
 
 // Play the Bowser model's animation.
@@ -1421,7 +1414,7 @@ void cheepCheepChase_PlayerSurprised(CheepProc *work) {
                 work->counters[0] = 2;
             }
             if (work->counters[0] == 2) {
-                cheepCheepChase_MotionRequest((CheepMotionView *)&cheepCheepChase_Players[obj->work[0]], 0x26, 1);
+                cheepCheepChase_MotionRequest(&cheepCheepChase_Players[obj->work[0]], 0x26, 1);
                 HmfModelData[obj->model[0]].unk44 = 1.0f;
                 HmfModelData[obj->model[9]].rot.y = 0.0f;
                 cheepCheepChase_ProcKill(work->timer + 4, work);
@@ -1434,7 +1427,7 @@ void cheepCheepChase_PlayerSurprised(CheepProc *work) {
 // Ending: the winner swims on and poses; the others keep drifting.
 void cheepCheepChase_PlayerGoal(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
     s32 player;
     s32 motion;
 
@@ -1451,7 +1444,7 @@ void cheepCheepChase_PlayerGoal(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            switch (anim->mode) {
+            switch (data->mode) {
                 case 7:
                     MgPlayerMotionSet(obj, 0x2A);
                     obj->trans.z += 5.0;
@@ -1467,7 +1460,7 @@ void cheepCheepChase_PlayerGoal(CheepProc *work) {
                         if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
                             CharFXPlay(0x1F, GwPlayer[obj->work[0]].chr);
                         }
-                        if (work->counters[2] == 0 && cheepCheepChase_CalcLerp(&obj->trans.y, (u8 *)&work->counters[0], anim->baseY + 60.0, 210.0f, 20.0f)) {
+                        if (work->counters[2] == 0 && cheepCheepChase_CalcLerp(&obj->trans.y, (u8 *)&work->counters[0], data->baseY + 60.0, 210.0f, 20.0f)) {
                             work->counters[2] = 1;
                         }
                         if (cheepCheepChase_CalcLerp(&obj->trans.z, (u8 *)&work->counters[1], work->params[0], cheepCheepChase_Work->goalZ - 700.0, 70.0f)) {
@@ -1508,9 +1501,9 @@ void cheepCheepChase_PlayerGoal(CheepProc *work) {
 // Computer player: press A to swim and B to dive under an obstacle.
 void cheepCheepChase_CpuInput(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
-    CheepObstacle *slot;
-    s32 found = 0;
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
+    CheepObstacle *obstacle;
+    s32 dive = 0;
     s16 i;
 
     switch (work->step) {
@@ -1538,34 +1531,34 @@ void cheepCheepChase_CpuInput(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (anim->mode == 3) {
+            if (data->mode == 3) {
                 break;
             }
-            cheepCheepChase_ComPadClear(anim->padNo);
+            cheepCheepChase_ComPadClear(data->padNo);
             for (i = 0; i < 2; i++) {
-                slot = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
-                if (slot->cpuSeen == 0 && !(HmfModelData[slot->model].unk18 & 4)) {
+                obstacle = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
+                if (obstacle->cpuSeen == 0 && !(HmfModelData[obstacle->model].unk18 & 4)) {
                     if (work->counters[0] == 0) {
-                        if (-(cheepCheepChase_Work->obstacleRows[slot->row] * 100) + slot->sway + 140.0 > obj->trans.z) {
-                            found = 1;
-                            slot->cpuSeen = 1;
+                        if (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + obstacle->sway + 140.0 > obj->trans.z) {
+                            dive = 1;
+                            obstacle->cpuSeen = 1;
                         }
                     } else {
-                        if (-(cheepCheepChase_Work->obstacleRows[slot->row] * 100) + 140.0 > obj->trans.z) {
-                            found = 1;
-                            slot->cpuSeen = 1;
+                        if (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + 140.0 > obj->trans.z) {
+                            dive = 1;
+                            obstacle->cpuSeen = 1;
                         }
                     }
                 }
             }
-            if ((s8)found) {
-                D_800CDA7C_main[anim->padNo] = 0x4000;
+            if ((s8)dive) {
+                D_800CDA7C_main[data->padNo] = 0x4000;
             } else if (work->counters[1]++ > work->counters[0] + work->counters[3]) {
                 work->counters[1] = 0;
                 work->counters[3] = ((rand8() << 8) | rand8()) % (work->counters[2] + 1);
-                ((u16 *)D_800CDA7C_main)[anim->padNo] = 0x8000;
+                ((u16 *)D_800CDA7C_main)[data->padNo] = 0x8000;
             } else {
-                D_800CDA7C_main[anim->padNo] = 0;
+                D_800CDA7C_main[data->padNo] = 0;
             }
             break;
         case 2:
@@ -1576,9 +1569,9 @@ void cheepCheepChase_CpuInput(CheepProc *work) {
 // Computer player for the second control type, which is never used.
 void cheepCheepChase_CpuInputAlt(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
-    CheepObstacle *slot;
-    s32 found = 0;
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
+    CheepObstacle *obstacle;
+    s32 dive = 0;
     s16 i;
 
     switch (work->step) {
@@ -1606,34 +1599,34 @@ void cheepCheepChase_CpuInputAlt(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (anim->mode == 3) {
+            if (data->mode == 3) {
                 break;
             }
-            cheepCheepChase_ComPadClear(anim->padNo);
+            cheepCheepChase_ComPadClear(data->padNo);
             for (i = 0; i < 2; i++) {
-                slot = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
-                if (slot->cpuSeen == 0 && !(HmfModelData[slot->model].unk18 & 4)) {
+                obstacle = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
+                if (obstacle->cpuSeen == 0 && !(HmfModelData[obstacle->model].unk18 & 4)) {
                     if (work->counters[0] == 0) {
-                        if (-(cheepCheepChase_Work->obstacleRows[slot->row] * 100) + slot->sway + 100.0f > obj->trans.z) {
-                            found = 1;
-                            slot->cpuSeen = 1;
+                        if (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + obstacle->sway + 100.0f > obj->trans.z) {
+                            dive = 1;
+                            obstacle->cpuSeen = 1;
                         }
                     } else {
-                        if (-(cheepCheepChase_Work->obstacleRows[slot->row] * 100) + 100 > obj->trans.z) {
-                            found = 1;
-                            slot->cpuSeen = 1;
+                        if (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + 100 > obj->trans.z) {
+                            dive = 1;
+                            obstacle->cpuSeen = 1;
                         }
                     }
                 }
             }
-            if ((s8)found) {
-                D_800D5558_main[anim->padNo] = 0x2000;
+            if ((s8)dive) {
+                D_800D5558_main[data->padNo] = 0x2000;
             } else if (work->counters[1]++ > work->counters[0] + work->counters[3]) {
                 work->counters[1] = 0;
                 work->counters[3] = ((rand8() << 8) | rand8()) % (work->counters[2] + 1);
-                ((u16 *)D_800CDA7C_main)[anim->padNo] = 0x8000;
+                ((u16 *)D_800CDA7C_main)[data->padNo] = 0x8000;
             } else {
-                D_800CDA7C_main[anim->padNo] = 0x4000;
+                D_800CDA7C_main[data->padNo] = 0x4000;
             }
             break;
         case 2:
@@ -1654,7 +1647,7 @@ void cheepCheepChase_ComPadClear(s32 port) {
 
 // A swims a stroke; B or Z dives.
 void cheepCheepChase_PlayerInput(CheepProc *work) {
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
     omObjData *obj = D_800EC598_minigame[work->timer];
     s32 presses;
 
@@ -1667,43 +1660,43 @@ void cheepCheepChase_PlayerInput(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (anim->mode == 3) {
+            if (data->mode == 3) {
                 break;
             }
             if (work->counters[0] == 0) {
-                if ((u16)D_800CDA7C_main[anim->padNo] & 0x8000) {
-                    if (anim->mode == 0) {
-                        anim->strokeAngle = 7.0f;
-                        anim->mode = 1;
-                    } else if (anim->strokeAngle < 90.0f) {
-                        anim->strokeAngle += 4.0f;
+                if ((u16)D_800CDA7C_main[data->padNo] & 0x8000) {
+                    if (data->mode == 0) {
+                        data->strokeAngle = 7.0f;
+                        data->mode = 1;
+                    } else if (data->strokeAngle < 90.0f) {
+                        data->strokeAngle += 4.0f;
                     } else {
-                        anim->strokeNum++;
-                        anim->strokeAngle = 90.0f;
-                        presses = anim->strokeNum - 4;
+                        data->strokeNum++;
+                        data->strokeAngle = 90.0f;
+                        presses = data->strokeNum - 4;
                         if (presses > 0) {
-                            anim->strokeBoost = presses * 0.5f;
-                            if (anim->strokeBoost >= 4.0f) {
-                                anim->strokeBoost = 4.0f;
+                            data->strokeBoost = presses * 0.5f;
+                            if (data->strokeBoost >= 4.0f) {
+                                data->strokeBoost = 4.0f;
                             }
                         }
                     }
                     work->counters[0] = 1;
                 }
-            } else if (!((u16)D_800CDA7C_main[anim->padNo] & 0x8000)) {
+            } else if (!((u16)D_800CDA7C_main[data->padNo] & 0x8000)) {
                 work->counters[0] = 0;
             }
-            if (anim->mode == 1 && -(cheepCheepChase_Work->obstacleRows[6] + 2) * 100 < obj->trans.z) {
-                if (D_800CDA7C_main[anim->padNo] & 0x4000) {
-                    anim->diving[0] = 1;
+            if (data->mode == 1 && -(cheepCheepChase_Work->obstacleRows[6] + 2) * 100 < obj->trans.z) {
+                if (D_800CDA7C_main[data->padNo] & 0x4000) {
+                    data->diving[0] = 1;
                 }
-                if (D_800CDA7C_main[anim->padNo] & 0x2000) {
-                    anim->diving[0] = 1;
+                if (D_800CDA7C_main[data->padNo] & 0x2000) {
+                    data->diving[0] = 1;
                 }
             }
             if (++work->counters[1] >= 30) {
                 work->counters[1] = 0;
-                anim->strokeNum = 0;
+                data->strokeNum = 0;
             }
             break;
         case 2:
@@ -1713,7 +1706,7 @@ void cheepCheepChase_PlayerInput(CheepProc *work) {
 
 // Input for the second control type: A swims, Z dives. Never used.
 void cheepCheepChase_PlayerInputAlt(CheepProc *work) {
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
     s32 presses;
 
     switch (work->step) {
@@ -1725,38 +1718,38 @@ void cheepCheepChase_PlayerInputAlt(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (anim->mode == 3) {
+            if (data->mode == 3) {
                 break;
             }
             if (work->counters[0] == 0) {
-                if ((u16)D_800CDA7C_main[anim->padNo] & 0x8000) {
-                    if (anim->mode == 0) {
-                        anim->strokeAngle = 7.0f;
-                        anim->mode = 1;
-                    } else if (anim->strokeAngle < 90.0f) {
-                        anim->strokeAngle += 4.0f;
+                if ((u16)D_800CDA7C_main[data->padNo] & 0x8000) {
+                    if (data->mode == 0) {
+                        data->strokeAngle = 7.0f;
+                        data->mode = 1;
+                    } else if (data->strokeAngle < 90.0f) {
+                        data->strokeAngle += 4.0f;
                     } else {
-                        anim->strokeNum++;
-                        anim->strokeAngle = 90.0f;
-                        presses = anim->strokeNum - 1;
+                        data->strokeNum++;
+                        data->strokeAngle = 90.0f;
+                        presses = data->strokeNum - 1;
                         if (presses > 0) {
-                            anim->strokeBoost = presses * 0.5f;
-                            if (anim->strokeBoost >= 4.0f) {
-                                anim->strokeBoost = 4.0f;
+                            data->strokeBoost = presses * 0.5f;
+                            if (data->strokeBoost >= 4.0f) {
+                                data->strokeBoost = 4.0f;
                             }
                         }
                     }
                     work->counters[0] = 1;
                 }
-            } else if (D_800CDA7C_main[anim->padNo] & 0x4000) {
+            } else if (D_800CDA7C_main[data->padNo] & 0x4000) {
                 work->counters[0] = 0;
             }
-            if (anim->mode == 1 && (D_800D5558_main[anim->padNo] & 0x2000)) {
-                anim->diving[0] = 1;
+            if (data->mode == 1 && (D_800D5558_main[data->padNo] & 0x2000)) {
+                data->diving[0] = 1;
             }
             if (++work->counters[1] >= 30) {
                 work->counters[1] = 0;
-                anim->strokeNum = 0;
+                data->strokeNum = 0;
             }
             break;
         case 2:
@@ -1767,9 +1760,9 @@ void cheepCheepChase_PlayerInputAlt(CheepProc *work) {
 // Move a player forward during a stroke.
 void cheepCheepChase_PlayerSwim(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
 
-    if (anim->mode == 4) {
+    if (data->mode == 4) {
         return;
     }
     switch (work->step) {
@@ -1780,24 +1773,24 @@ void cheepCheepChase_PlayerSwim(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (anim->mode == 1) {
-                if (anim->diving[0] == 0) {
+            if (data->mode == 1) {
+                if (data->diving[0] == 0) {
                     work->counters[2] = 0;
-                    obj->trans.z -= sindf(anim->strokeAngle) * (anim->strokeBoost + 6.0f);
+                    obj->trans.z -= sindf(data->strokeAngle) * (data->strokeBoost + 6.0f);
                     if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
                         HuAudFXPlayPlayerChecked(GwPlayer[obj->work[0]].chr + 0x7A, obj->work[0] + 4);
                     }
                 } else {
-                    obj->trans.z -= sindf(anim->strokeAngle) * (anim->strokeBoost + 6.0f) - 1.0f;
+                    obj->trans.z -= sindf(data->strokeAngle) * (data->strokeBoost + 6.0f) - 1.0f;
                 }
-                anim->strokeAngle += 4.0f;
-                if (anim->strokeAngle >= 180.0f) {
-                    anim->strokeAngle = 0.0f;
-                    anim->mode = 0;
-                    cheepCheepChase_MotionRequest((CheepMotionView *)anim, 0x26, 0);
+                data->strokeAngle += 4.0f;
+                if (data->strokeAngle >= 180.0f) {
+                    data->strokeAngle = 0.0f;
+                    data->mode = 0;
+                    cheepCheepChase_MotionRequest(data, 0x26, 0);
                 } else {
-                    anim->mode = 1;
-                    cheepCheepChase_MotionRequest((CheepMotionView *)anim, 0x27, 1);
+                    data->mode = 1;
+                    cheepCheepChase_MotionRequest(data, 0x27, 1);
                 }
             }
             break;
@@ -1809,7 +1802,7 @@ void cheepCheepChase_PlayerSwim(CheepProc *work) {
 // Take a player under the water and back.
 void cheepCheepChase_PlayerDive(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
 
     switch (work->step) {
         case 0:
@@ -1820,15 +1813,15 @@ void cheepCheepChase_PlayerDive(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (anim->diving[0] != 0) {
+            if (data->diving[0] != 0) {
                 work->params[0] += 3.6f;
                 if (work->params[0] >= 180.0f) {
                     work->counters[0] = 0;
                     work->counters[1] = 0;
                     work->params[0] = 0.0f;
-                    anim->diving[0] = 0;
+                    data->diving[0] = 0;
                 }
-                obj->trans.y = anim->baseY + 60.0 - sindf(work->params[0]) * 150.0;
+                obj->trans.y = data->baseY + 60.0 - sindf(work->params[0]) * 150.0;
                 switch (work->counters[1]) {
                     case 0:
                         if (cheepCheepChase_CalcLerp(&obj->rot.x, (u8 *)&work->counters[0], 0.0f, 45.0f, 8.0f)) {
@@ -1857,20 +1850,20 @@ void cheepCheepChase_PlayerDive(CheepProc *work) {
 void cheepCheepChase_PlayerMotionApply(CheepProc *work) {
     HmfModel *model = &HmfModelData[work->model];
     omObjData *object = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
 
     switch (work->step) {
         case 0:
-            anim->motionPending = FALSE;
+            data->motionPending = FALSE;
             work->step = 1;
             break;
         case 1:
             if (D_800CCF58_main[HmfModelData[work->model].unk02].unk02 - 1 <= model->unk40) {
-                anim->motionPending = TRUE;
+                data->motionPending = TRUE;
             }
-            if (anim->motionPending) {
-                MgPlayerMotionSet(object, anim->motion);
-                anim->motionPending = FALSE;
+            if (data->motionPending) {
+                MgPlayerMotionSet(object, data->motion);
+                data->motionPending = FALSE;
             }
             break;
         case 2:
@@ -1879,9 +1872,9 @@ void cheepCheepChase_PlayerMotionApply(CheepProc *work) {
 }
 
 // Ask for a player motion.
-void cheepCheepChase_MotionRequest(CheepMotionView *anim, s16 motion, u8 now) {
-    anim->motionNow = now;
-    anim->motion = motion;
+void cheepCheepChase_MotionRequest(CheepPlayer *data, s16 motion, u8 now) {
+    data->motionPending = now;
+    data->motion = motion;
 }
 
 const CheepChrFloatTbl cheepCheepChase_WakeOffsetTbl = { { 0.3f, 0.2f, 0.2f, 0.2f, 0.2f, 0.0f, 0.2f, 0.2f } };
@@ -1889,7 +1882,7 @@ const CheepChrFloatTbl cheepCheepChase_WakeOffsetTbl = { { 0.3f, 0.2f, 0.2f, 0.2
 // Show splashes behind a swimmer and a surprise mark when the fish is close.
 void cheepCheepChase_PlayerEffects(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
     CheepChrFloatTbl tbl;
     f32 scale = 0.0f;
     f32 ofs;
@@ -1904,9 +1897,9 @@ void cheepCheepChase_PlayerEffects(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (anim->mode == 1) {
+            if (data->mode == 1) {
                 ofs = tbl.v[GwPlayer[obj->work[0]].chr];
-                if (anim->diving[0] == 0 && work->counters[0]++ > 10) {
+                if (data->diving[0] == 0 && work->counters[0]++ > 10) {
                     work->counters[0] = 0;
                     for (i = 0; i < 18; i++) {
                         if ((s16)cheepCheepChase_AnimModelStart(i, obj->trans.x - 0.0, 160.0f, obj->trans.z + (0.7 - ofs) * 100.0, 0.0f, 90.0f, 0.0f, 1.0f, 0.0f)) {
@@ -1920,7 +1913,7 @@ void cheepCheepChase_PlayerEffects(CheepProc *work) {
                     }
                 }
             }
-            if (anim->mode != 4) {
+            if (data->mode != 4) {
                 if (HmfModelData[cheepCheepChase_BigFish->model].pos.z - obj->trans.z <= 350.0f) {
                     switch (work->counters[1]) {
                         case 0:
@@ -1939,7 +1932,7 @@ void cheepCheepChase_PlayerEffects(CheepProc *work) {
                             break;
                         case 2:
                             scale = 1.2f;
-                            if (HmfModelData[obj->model[9]].unk40 >= anim->surpriseMotionEnd) {
+                            if (HmfModelData[obj->model[9]].unk40 >= data->surpriseMotionEnd) {
                                 HmfModelData[obj->model[9]].unk40 = 0.0f;
                             }
                             break;
@@ -1960,32 +1953,32 @@ void cheepCheepChase_PlayerEffects(CheepProc *work) {
 // Stun a player who swims into an obstacle.
 void cheepCheepChase_ObstacleHitCheck(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
-    CheepObstacle *slot;
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
+    CheepObstacle *obstacle;
     s16 i;
     s16 j;
 
     if (work->step != 1) {
         return;
     }
-    if (anim->diving[0] != 0) {
+    if (data->diving[0] != 0) {
         return;
     }
-    if (anim->mode == 4) {
+    if (data->mode == 4) {
         return;
     }
     for (i = 0; i < 2; i++) {
-        slot = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
-        if (slot->swept == 0 && !(HmfModelData[slot->model].unk18 & 4)) {
-            if (abs((s32)(obj->trans.z - (-(cheepCheepChase_Work->obstacleRows[slot->row] * 100) + slot->sway))) < 90.0) {
+        obstacle = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
+        if (obstacle->swept == 0 && !(HmfModelData[obstacle->model].unk18 & 4)) {
+            if (abs((s32)(obj->trans.z - (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + obstacle->sway))) < 90.0) {
                 CharFXPlay(0x9D, GwPlayer[obj->work[0]].chr);
-                anim->mode = 3;
+                data->mode = 3;
                 for (j = 18; j < 22; j++) {
-                    if ((s16)cheepCheepChase_AnimModelStart(j, obj->trans.x, 110.0f, -(cheepCheepChase_Work->obstacleRows[slot->row] * 100) + slot->sway, 0.0f, 90.0f, 0.0f, 1.0f, 0.0f) != 0) {
+                    if ((s16)cheepCheepChase_AnimModelStart(j, obj->trans.x, 110.0f, -(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + obstacle->sway, 0.0f, 90.0f, 0.0f, 1.0f, 0.0f) != 0) {
                         break;
                     }
                 }
-                slot->hit = 1;
+                obstacle->hit = 1;
                 omVibrate(work->timer, 2, 2, 20);
                 CharFXPlayPlayer(0x286, work->timer);
                 HuAudFXPlayPlayer(0x434, work->timer);
@@ -1998,26 +1991,26 @@ void cheepCheepChase_ObstacleHitCheck(CheepProc *work) {
 // Shake a stunned player for 30 frames.
 void cheepCheepChase_PlayerStunned(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[work->timer];
-    CheepPlayer *anim = &cheepCheepChase_Players[work->timer];
+    CheepPlayer *data = &cheepCheepChase_Players[work->timer];
 
     switch (work->step) {
         case 0:
             work->counters[0] = 30;
             work->counters[1] = 0;
-            cheepCheepChase_MotionRequest((CheepMotionView *)anim, 0x28, 1);
+            cheepCheepChase_MotionRequest(data, 0x28, 1);
             work->step = 1;
             break;
         case 1:
             if (!(work->counters[0] & 1)) {
-                obj->trans.y = anim->baseY + 60.0 - 10.0;
+                obj->trans.y = data->baseY + 60.0 - 10.0;
             } else {
-                obj->trans.y = anim->baseY + 60.0 + 10.0;
+                obj->trans.y = data->baseY + 60.0 + 10.0;
             }
             if (--work->counters[0] == 0) {
-                if (anim->mode != 4) {
-                    anim->mode = 0;
-                    cheepCheepChase_MotionRequest((CheepMotionView *)anim, 0x26, 1);
-                    obj->trans.y = anim->baseY + 60.0;
+                if (data->mode != 4) {
+                    data->mode = 0;
+                    cheepCheepChase_MotionRequest(data, 0x26, 1);
+                    obj->trans.y = data->baseY + 60.0;
                 }
                 cheepCheepChase_ProcKill(obj->work[0] + 4, work);
             }
@@ -2092,7 +2085,7 @@ void cheepCheepChase_PlayerEaten(CheepProc *work) {
 // Swim the fish after the players and catch those it reaches.
 void cheepCheepChase_BigFishMove(CheepProc *work) {
     omObjData *obj = D_800EC598_minigame[0];
-    CheepPlayer *anim = cheepCheepChase_Players;
+    CheepPlayer *data = cheepCheepChase_Players;
     HmfModel *model = &HmfModelData[work->model];
     f32 speed = 0.0f;
     f32 scale = 1.4f;
@@ -2110,8 +2103,8 @@ void cheepCheepChase_BigFishMove(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            for (i = 0; i < 4; i++, obj++, anim++) {
-                switch (anim->mode) {
+            for (i = 0; i < 4; i++, obj++, data++) {
+                switch (data->mode) {
                     case 4:
                     case 6:
                         break;
@@ -2119,12 +2112,12 @@ void cheepCheepChase_BigFishMove(CheepProc *work) {
                         if (model->pos.z - obj->trans.z <= 300.0f) {
                             omVibrate(i, 20, 0, 20);
                             cheepCheepChase_Work->caughtNum++;
-                            anim->mode = 4;
-                            cheepCheepChase_MotionRequest((CheepMotionView *)anim, 0x2A, 1);
+                            data->mode = 4;
+                            cheepCheepChase_MotionRequest(data, 0x2A, 1);
                             cheepCheepChase_ProcAdd(i + 4, 0, -1, 0, 0, cheepCheepChase_PlayerEaten, 0, 0);
                             Hu3DModelAttrChange(obj->model[9], 4, 4);
                         }
-                        speed += anim->strokeBoost + 6.0f;
+                        speed += data->strokeBoost + 6.0f;
                         count++;
                         break;
                 }
@@ -2284,7 +2277,7 @@ void cheepCheepChase_ObstaclesSwallowed(CheepProc *);
 // Sweep up a row of obstacles when the fish reaches it.
 void cheepCheepChase_BigFishRowCheck(CheepProc *work) {
     HmfModel *self = &HmfModelData[work->model];
-    CheepObstacle *slot;
+    CheepObstacle *obstacle;
     s16 i;
 
     if ((u16)omPauseChk() + D_800D6A90_main != 0) {
@@ -2294,26 +2287,26 @@ void cheepCheepChase_BigFishRowCheck(CheepProc *work) {
         return;
     }
     for (i = 0; i < 2; i++) {
-        slot = &cheepCheepChase_Work->obstacles[i * 4];
-        if (slot->swept) {
+        obstacle = &cheepCheepChase_Work->obstacles[i * 4];
+        if (obstacle->swept) {
             continue;
         }
-        if (self->pos.z - (HmfModelData[slot->model].pos.z - slot->sway) <= 200.0f) {
+        if (self->pos.z - (HmfModelData[obstacle->model].pos.z - obstacle->sway) <= 200.0f) {
             cheepCheepChase_ProcAdd(3, 2, work->model, 0, i * 4, cheepCheepChase_ObstaclesSwallowed, 0, 0);
-            slot->swept = 1;
-            slot++;
-            slot->swept = 1;
-            slot++;
-            slot->swept = 1;
-            slot++;
-            slot->swept = 1;
+            obstacle->swept = 1;
+            obstacle++;
+            obstacle->swept = 1;
+            obstacle++;
+            obstacle->swept = 1;
+            obstacle++;
+            obstacle->swept = 1;
         }
     }
 }
 
 // Pull a row of obstacles into the fish's mouth.
 void cheepCheepChase_ObstaclesSwallowed(CheepProc *work) {
-    CheepObstacle *slot = &cheepCheepChase_Work->obstacles[work->arg];
+    CheepObstacle *obstacle = &cheepCheepChase_Work->obstacles[work->arg];
     HmfModel *model;
     s32 active = 0;
     s16 i;
@@ -2339,8 +2332,8 @@ void cheepCheepChase_ObstaclesSwallowed(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            for (i = 0; i < 4; i++, slot++) {
-                model = &HmfModelData[slot->model];
+            for (i = 0; i < 4; i++, obstacle++) {
+                model = &HmfModelData[obstacle->model];
                 if (!(model->unk18 & 4)) {
                     active = 1;
                     if (i + work->arg == 0) {
@@ -2373,9 +2366,9 @@ void cheepCheepChase_ObstaclesSwallowed(CheepProc *work) {
                             HuAudFXPlay(0x432);
                         }
                     } else if (HmfModelData[cheepCheepChase_BigFish->model].pos.z <= model->pos.z) {
-                        Hu3DModelAttrChange(slot->model, 4, 4);
-                        slot->hit = 1;
-                        slot->swept = 1;
+                        Hu3DModelAttrChange(obstacle->model, 4, 4);
+                        obstacle->hit = 1;
+                        obstacle->swept = 1;
                     }
                 }
             }
@@ -2395,7 +2388,7 @@ void cheepCheepChase_ProcListInit(CheepProcList *group, s16 maxFuncs);
 // Allocate the animated model table and the eight function lists.
 void cheepCheepChase_ProcInit(void) {
     CheepByteTbl sizes = cheepCheepChase_ProcListSizeTbl;
-    CheepChaseSlot10 *slots;
+    CheepProcListDirtyView *slots;
     s16 i;
 
     slots = HuMemAllocTag(0x3C0, 0x7918);
@@ -2417,7 +2410,7 @@ void cheepCheepChase_ProcListInit(CheepProcList *group, s16 maxFuncs) {
     for (i = 0; i < maxFuncs; i++) {
         group->nodes[i].next = -1;
     }
-    group->unk05 = FALSE;
+    group->dirty = FALSE;
     group->count = maxFuncs;
 }
 
@@ -2450,9 +2443,9 @@ s16 cheepCheepChase_ProcAdd(s8 index, s8 bucket, s16 model, s8 unk01, s32 unk04,
     }
     if (keep) {
         cheepCheepChase_ProcListSort(list);
-        list->unk05 = 0;
+        list->dirty = 0;
     } else {
-        list->unk05 = 1;
+        list->dirty = 1;
     }
     return i;
 }
@@ -2463,7 +2456,7 @@ void cheepCheepChase_ProcKill(s8 index, CheepProc *work) {
 
     memset(work, 0, sizeof(CheepProc));
     work->next = saved;
-    cheepCheepChase_ProcLists[index].active = 1;
+    cheepCheepChase_ProcLists[index].dirty = 1;
 }
 
 // Remove every function from a list.
@@ -2484,7 +2477,7 @@ void cheepCheepChase_ProcListRun(s8 groupId) {
     CheepProc *ctx = group->nodes;
     s8 i;
 
-    if (group->unk05) {
+    if (group->dirty) {
         cheepCheepChase_ProcListSort(group);
     }
     for (i = 0; i < 10; i++) {
@@ -2513,7 +2506,7 @@ void cheepCheepChase_ProcListSort(CheepProcList *list) {
             list->heads[bucket] = i;
         }
     }
-    list->unk05 = 0;
+    list->dirty = 0;
 }
 
 // Returns 0.

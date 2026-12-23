@@ -44,7 +44,7 @@ typedef struct FridgedPlayerData {
     /* 0x38 */ f32 fallVelY;
     /* 0x3c */ f32 fallVelZ;
     /* 0x40 */ f32 bobAngle;
-    /* 0x44 */ f32 unk44;
+    /* 0x44 */ f32 pieceScale; // size of the carried piece as a loser drops it
     /* 0x48 */ u16 stepTimer;
     /* 0x4a */ u16 slideTimer;
     /* 0x4c */ f32 cpuSpeedRate;
@@ -60,48 +60,24 @@ typedef struct FridgedPlayerData {
     /* 0x6a */ u16 cpuReverseTimer;
 } FridgedPlayerData;
 
-typedef struct FridgedIceWork {
+typedef struct FridgedRescueWork {
     /* 0x00 */ u16 state;
     /* 0x02 */ u16 timer;
     /* 0x04 */ omObjData *player;
     /* 0x08 */ u16 blinked;
     /* 0x0A */ s16 se;
-} FridgedIceWork;
+} FridgedRescueWork;
 
 typedef struct FridgedChildWork {
-    /* 0x00 */ omObjData *parent;
+    /* 0x00 */ omObjData *player;
     /* 0x04 */ s32 timer;
     /* 0x08 */ f32 speed;
 } FridgedChildWork;
-
-typedef struct FridgedBridgesStateWork {
-    /* 0x00 */ u16 state;
-} FridgedBridgesStateWork;
 
 typedef struct FridgedCamPos {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 z;
 } FridgedCamPos;
-
-typedef struct FridgedBobWork {
-    /* 0x00 */ char unk00[0x40];
-    /* 0x40 */ f32 angle;
-} FridgedBobWork;
-
-typedef struct FridgeData {
-    s16 unk0;
-    s16 player;
-    u16 state;
-} FridgeData;
-
-typedef struct FbIce {
-    char pad0[2];
-    s16 player;
-    char pad4[0x24];
-    u16 state;
-    char pad2A[0x1A];
-    f32 scale;
-} FbIce;
 
 typedef struct FbNode {
     char pad0[0x40];
@@ -188,13 +164,6 @@ typedef struct FridgedCenterWork {
     /* 0x00 */ u16 index;
     /* 0x04 */ omObjData *target;
 } FridgedCenterWork;
-
-typedef struct FridgedOwnerWork {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 index;
-    /* 0x04 */ char unk04[0x28];
-    /* 0x2C */ omObjData *center;
-} FridgedOwnerWork;
 
 typedef struct FridgedVec3s {
     /* 0x00 */ s16 x;

@@ -285,166 +285,166 @@ void fridgedBridges_PlayerInit(omObjData *obj, s16 player) {
 // Move from the stick (or the computer), pick up and place pieces, fall off and reach the goal.
 void fridgedBridges_PlayerMove(omObjData *obj) {
     FridgedHit hit;
-    s8 x;
-    s8 y;
-    FridgedPlayerData *d;
-    u16 port;
-    f32 mag;
-    f32 ang;
-    s32 r;
+    s8 stickX;
+    s8 stickY;
+    FridgedPlayerData *data;
+    u16 pad;
+    f32 length;
+    f32 angle;
+    s32 misses;
 
-    d = obj->data;
-    port = GwPlayer[d->player].pad;
+    data = obj->data;
+    pad = GwPlayer[data->player].pad;
     if ((u8)MgFlowStateGet() == 2) {
-        if (!(GwPlayer[d->player].stat & 1)) {
-            x = D_800CBB6E_main[port];
-            y = D_800D20A1_main[port];
+        if (!(GwPlayer[data->player].stat & 1)) {
+            stickX = D_800CBB6E_main[pad];
+            stickY = D_800D20A1_main[pad];
         } else {
-            fridgedBridges_CpuStickGet(obj, &x, &y);
+            fridgedBridges_CpuStickGet(obj, &stickX, &stickY);
         }
     } else {
-        x = y = 0;
+        stickX = stickY = 0;
     }
-    if (d->bumpTimer != 0) {
-        if (--d->bumpTimer == 0) {
-            d->bumped = 0;
+    if (data->bumpTimer != 0) {
+        if (--data->bumpTimer == 0) {
+            data->bumped = 0;
         }
     }
-    if (d->state == 0) {
-        x = y = 0;
+    if (data->state == 0) {
+        stickX = stickY = 0;
     }
-    mag = HuSqrtf(x * x + y * y) * 0.08f;
-    ang = atan2df(x, -y);
-    if (x != 0 || y != 0) {
-        d->accelX = sindf(ang) * mag;
-        d->accelZ = cosdf(ang) * mag;
-        omSetRot(obj, 0.0f, ang, 0.0f);
-        if (mag > 2.5f) {
-            if (d->motion != 2) {
-                if (GwPlayer[d->player].chr == 5 && d->carrying == 1) {
+    length = HuSqrtf(stickX * stickX + stickY * stickY) * 0.08f;
+    angle = atan2df(stickX, -stickY);
+    if (stickX != 0 || stickY != 0) {
+        data->accelX = sindf(angle) * length;
+        data->accelZ = cosdf(angle) * length;
+        omSetRot(obj, 0.0f, angle, 0.0f);
+        if (length > 2.5f) {
+            if (data->motion != 2) {
+                if (GwPlayer[data->player].chr == 5 && data->carrying == 1) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[8]].unk02, 0, 6, 2);
                 } else {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 6, 2);
                 }
-                d->motion = 2;
-                d->stepTimer = 0;
+                data->motion = 2;
+                data->stepTimer = 0;
             }
-            if (d->stepTimer == 0) {
-                CharFXPlayPlayer(0x28, d->player);
-                d->stepTimer = 12;
+            if (data->stepTimer == 0) {
+                CharFXPlayPlayer(0x28, data->player);
+                data->stepTimer = 12;
             } else {
-                d->stepTimer--;
+                data->stepTimer--;
             }
         } else {
-            if (d->motion != 1) {
-                if (GwPlayer[d->player].chr == 5 && d->carrying == 1) {
+            if (data->motion != 1) {
+                if (GwPlayer[data->player].chr == 5 && data->carrying == 1) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 6, 2);
                 } else {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
                 }
-                d->motion = 1;
-                d->stepTimer = 0;
+                data->motion = 1;
+                data->stepTimer = 0;
             }
-            if (d->stepTimer == 0) {
-                CharFXPlayPlayer(0x1F, d->player);
-                d->stepTimer = 22;
+            if (data->stepTimer == 0) {
+                CharFXPlayPlayer(0x1F, data->player);
+                data->stepTimer = 22;
             } else {
-                d->stepTimer--;
+                data->stepTimer--;
             }
         }
-        d->slideTimer = 0;
+        data->slideTimer = 0;
     } else {
-        d->accelX = d->accelZ = 0.0f;
-        if (d->motion != 0) {
-            if (GwPlayer[d->player].chr == 5 && d->carrying == 1) {
+        data->accelX = data->accelZ = 0.0f;
+        if (data->motion != 0) {
+            if (GwPlayer[data->player].chr == 5 && data->carrying == 1) {
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[7]].unk02, 0, 6, 2);
             } else {
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
             }
-            d->motion = 0;
+            data->motion = 0;
         }
-        if (d->velX != 0.0f || d->velZ != 0.0f) {
-            if (d->slideTimer == 0) {
-                CharFXPlayPlayer(0xD3, d->player);
-                d->slideTimer = 11;
+        if (data->velX != 0.0f || data->velZ != 0.0f) {
+            if (data->slideTimer == 0) {
+                CharFXPlayPlayer(0xD3, data->player);
+                data->slideTimer = 11;
             } else {
-                d->slideTimer--;
+                data->slideTimer--;
             }
         }
     }
-    if (fabs(d->velX) < 0.1f) {
-        d->velX = 0.0f;
+    if (fabs(data->velX) < 0.1f) {
+        data->velX = 0.0f;
     }
-    if (fabs(d->velZ) < 0.1f) {
-        d->velZ = 0.0f;
+    if (fabs(data->velZ) < 0.1f) {
+        data->velZ = 0.0f;
     }
-    if (d->carrying != 0) {
-        d->accelX *= 0.85f;
-        d->accelZ *= 0.85f;
+    if (data->carrying != 0) {
+        data->accelX *= 0.85f;
+        data->accelZ *= 0.85f;
     }
-    d->velX += d->accelX;
-    d->velZ += d->accelZ;
-    mag = HuSqrtf(d->velX * d->velX + d->velZ * d->velZ);
-    if (mag != 0.0f) {
-        d->velX /= mag;
-        d->velZ /= mag;
-        if (mag > 16.0f) {
-            mag = 16.0f;
+    data->velX += data->accelX;
+    data->velZ += data->accelZ;
+    length = HuSqrtf(data->velX * data->velX + data->velZ * data->velZ);
+    if (length != 0.0f) {
+        data->velX /= length;
+        data->velZ /= length;
+        if (length > 16.0f) {
+            length = 16.0f;
         }
     }
-    d->velX = mag * d->velX;
-    d->velZ = mag * d->velZ;
-    if (d->state == 0 || fridgedBridges_Winner != -1) {
-        d->velX = d->velZ = 0.0f;
+    data->velX = length * data->velX;
+    data->velZ = length * data->velZ;
+    if (data->state == 0 || fridgedBridges_Winner != -1) {
+        data->velX = data->velZ = 0.0f;
     }
-    if (fridgedBridges_PieceTouchCheck(obj, obj->trans.x + d->velX, obj->trans.y, obj->trans.z + d->velZ) == 1) {
-        if (d->carrying == 0) {
+    if (fridgedBridges_PieceTouchCheck(obj, obj->trans.x + data->velX, obj->trans.y, obj->trans.z + data->velZ) == 1) {
+        if (data->carrying == 0) {
             fridgedBridges_PiecePickup(obj);
-            HuAudFXPlayPlayerChecked(0x42D, d->player);
-            d->cpuPath = fridgedBridges_CpuPathSelect(obj);
-            d->cpuPoint = 1;
-            d->cpuDir = 1;
+            HuAudFXPlayPlayerChecked(0x42D, data->player);
+            data->cpuPath = fridgedBridges_CpuPathSelect(obj);
+            data->cpuPoint = 1;
+            data->cpuDir = 1;
         }
-        d->velX = d->velZ = 0.0f;
+        data->velX = data->velZ = 0.0f;
     }
     fridgedBridges_FishPush(obj);
-    omSetTra(obj, obj->trans.x + d->velX, obj->trans.y, obj->trans.z + d->velZ);
+    omSetTra(obj, obj->trans.x + data->velX, obj->trans.y, obj->trans.z + data->velZ);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    d->velX *= 0.8f;
-    d->velZ *= 0.8f;
+    data->velX *= 0.8f;
+    data->velZ *= 0.8f;
     hit.pos.x = obj->trans.x;
     hit.pos.y = obj->trans.y;
     hit.pos.z = obj->trans.z;
-    r = fridgedBridges_GroundCheck(obj, &hit);
+    misses = fridgedBridges_GroundCheck(obj, &hit);
     if (hit.dist[8] != -10000.0f) {
-        r = 0;
+        misses = 0;
     }
-    if ((u16)r >= 6) {
-        d->state = 2;
-        d->fallVelX = sindf(ang) * 10.0f;
-        d->fallVelZ = cosdf(ang) * 10.0f;
-        d->fallVelY = -1.2f;
-        d->motion = 0;
-        d->stepTimer = 0;
+    if ((u16)misses >= 6) {
+        data->state = 2;
+        data->fallVelX = sindf(angle) * 10.0f;
+        data->fallVelZ = cosdf(angle) * 10.0f;
+        data->fallVelY = -1.2f;
+        data->motion = 0;
+        data->stepTimer = 0;
         obj->func = fridgedBridges_PlayerFall;
-        d->cameraObj->work[0] = 0;
+        data->cameraObj->work[0] = 0;
         Hu3DMotionAttrChange(obj->model[0], 1, 1);
     }
-    if (d->groundType == fridgedBridges_GapGroundTypes[d->piecesPlaced] && d->carrying == 1) {
+    if (data->groundType == fridgedBridges_GapGroundTypes[data->piecesPlaced] && data->carrying == 1) {
         fridgedBridges_PiecePlace(obj);
-        if (d->piecesPlaced != 2) {
-            d->cpuDir = -1;
-            d->cpuPoint--;
+        if (data->piecesPlaced != 2) {
+            data->cpuDir = -1;
+            data->cpuPoint--;
         }
-    } else if (d->groundType == 0x600) {
+    } else if (data->groundType == 0x600) {
         fridgedBridges_RaceOver = 1;
-        d->reachedGoal = 1;
+        data->reachedGoal = 1;
     }
-    if (d->state != 2) {
-        d->safeGround = d->groundType;
-        d->safeX = obj->trans.x;
-        d->safeY = obj->trans.y;
-        d->safeZ = obj->trans.z;
+    if (data->state != 2) {
+        data->safeGround = data->groundType;
+        data->safeX = obj->trans.x;
+        data->safeY = obj->trans.y;
+        data->safeZ = obj->trans.z;
     }
 }
 
@@ -515,13 +515,13 @@ void fridgedBridges_PlayerFreeze(omObjData *obj) {
 
 // Bob the frozen player up and down in the water.
 void fridgedBridges_PlayerBob(omObjData *obj) {
-    FridgedBobWork *work = obj->data;
+    FridgedPlayerData *data = obj->data;
 
-    obj->trans.y += sindf(work->angle);
+    obj->trans.y += sindf(data->bobAngle);
     Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
-    work->angle += 5.0f;
-    if (work->angle >= 360.0f) {
-        work->angle -= 360.0f;
+    data->bobAngle += 5.0f;
+    if (data->bobAngle >= 360.0f) {
+        data->bobAngle -= 360.0f;
     }
 }
 
@@ -565,19 +565,19 @@ void fridgedBridges_WinnerTurn(omObjData *obj) {
 
 // Shrink away a carried piece, then play the losing motion.
 void fridgedBridges_LoserPose(omObjData *obj) {
-    FbIce *work = obj->data;
+    FridgedPlayerData *data = obj->data;
     FbNode *node;
 
-    if (work->state == 1) {
+    if (data->carrying == 1) {
         node = Hu3DModelObjGroupGet(obj->model[0], fridgedBridges_ItemHookName);
-        work->scale -= 0.1f;
-        node->scale.x = work->scale;
-        node->scale.y = work->scale;
-        node->scale.z = work->scale;
-        if (!(work->scale <= 0.0f)) {
+        data->pieceScale -= 0.1f;
+        node->scale.x = data->pieceScale;
+        node->scale.y = data->pieceScale;
+        node->scale.z = data->pieceScale;
+        if (!(data->pieceScale <= 0.0f)) {
             return;
         }
-        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[work->player * 5], 0x4004, 4);
+        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[data->player * 5], 0x4004, 4);
         fridgedBridges_PlayerMotionRestore(obj);
     }
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[6]].unk02, 0, 6, 0);
@@ -616,7 +616,7 @@ const char fridgedBridges_ItemHookName[] = "item_hook";
 // Computer player: steer along its path, speeding up or slowing down to avoid its fish.
 void fridgedBridges_CpuStickGet(omObjData *obj, s8 *stickX, s8 *stickY) {
     FridgedPlayerData *data;
-    FridgedPlayerData *target;
+    FridgedFishWork *fish;
     u16 player;
     u16 path;
     u16 point;
@@ -691,8 +691,8 @@ void fridgedBridges_CpuStickGet(omObjData *obj, s8 *stickX, s8 *stickY) {
     dz2 = obj->trans.z - fridgedBridges_FishObjs[data->player]->trans.z;
     dz2 *= dz2;
     dist = HuSqrtf(dx2 + dz2);
-    target = fridgedBridges_FishObjs[data->player]->data;
-    if (target->state == 1) {
+    fish = fridgedBridges_FishObjs[data->player]->data;
+    if (fish->state == 1) {
         if (dist < 170.0f) {
             if (fabs(diff) > 80.0) {
                 speed = 65.0f;
@@ -714,15 +714,15 @@ void fridgedBridges_CpuStickGet(omObjData *obj, s8 *stickX, s8 *stickY) {
                 speed = 15.0f;
             }
         }
-    } else if (target->state == 0) {
-        if (dist < 150.0f && (u16)target->reachedGoal < 5) {
+    } else if (fish->state == 0) {
+        if (dist < 150.0f && fish->waitTimer < 5) {
             if (data->cpuDir == 1 && (data->cpuPoint == 7 || data->cpuPoint == 8)) {
                 speed = 65.0f;
             }
             if (data->cpuDir == -1 && data->cpuPoint >= 6 && data->cpuPoint <= 8) {
                 speed = 65.0f;
             }
-        } else if (dist < 400.0f && (u16)target->reachedGoal < 5) {
+        } else if (dist < 400.0f && fish->waitTimer < 5) {
             if (data->cpuDir == 1 && (data->cpuPoint == 7 || data->cpuPoint == 8)) {
                 speed = 15.0f;
             }
@@ -815,7 +815,7 @@ void fridgedBridges_PiecePlace(omObjData *obj) {
     data->state = 0;
     child = omAddObj(10, 0, 0, -1, fridgedBridges_PieceDrop);
     work = OM_GET_WORK_PTR(child, FridgedChildWork);
-    work->parent = obj;
+    work->player = obj;
     work->timer = 0;
     work->speed = 3.0f;
     child->trans.x = sindf(obj->rot.y) * 80.0f + obj->trans.x;
@@ -829,11 +829,11 @@ void fridgedBridges_PiecePlace(omObjData *obj) {
 
 // Restore the player's motion after carrying.
 void fridgedBridges_PlayerMotionRestore(omObjData *obj) {
-    FridgeData *data = obj->data;
+    FridgedPlayerData *data = obj->data;
     s16 motion;
 
     if (GwPlayer[data->player].chr == 5) {
-        switch (data->state) {
+        switch (data->motion) {
             case 0:
                 motion = obj->motion[0];
                 break;
@@ -947,7 +947,7 @@ void fridgedBridges_BridgeSinkWait(omObjData *obj) {
 // Drop the piece into the water, then raise the bridge section in its place.
 void fridgedBridges_PieceDrop(omObjData *obj) {
     FridgedChildWork *work = OM_GET_WORK_PTR(obj, FridgedChildWork);
-    FridgedPlayerData *data = work->parent->data;
+    FridgedPlayerData *data = work->player->data;
     u16 model;
 
     if (work->timer == 0) {
@@ -1166,7 +1166,7 @@ void fridgedBridges_Result(omObjData *obj) {
                     if (data->state != 3 && data->player != fridgedBridges_Winner) {
                         winner->func = fridgedBridges_LoserPose;
                     }
-                    data->unk44 = 1.0f;
+                    data->pieceScale = 1.0f;
                     if (data->player == fridgedBridges_Winner) {
                         GwPlayer[data->player].bonusCoin = 10;
                     }
@@ -1183,7 +1183,7 @@ void fridgedBridges_Result(omObjData *obj) {
                     if (data->state != 3) {
                         winner->func = fridgedBridges_LoserPose;
                     }
-                    data->unk44 = 1.0f;
+                    data->pieceScale = 1.0f;
                 }
                 fridgedBridges_ResultState = 5;
             }
@@ -1365,43 +1365,43 @@ u16 fridgedBridges_PieceTouchCheck(omObjData *obj, f32 x, f32 y, f32 z) {
 // Send the rescuer for a player who fell.
 void fridgedBridges_RescueCreate(omObjData *obj) {
     FridgedPlayerData *data = obj->data;
-    FridgedIceWork *work;
-    omObjData *ice;
+    FridgedRescueWork *work;
+    omObjData *rescuer;
     f32 angle;
     f32 x;
     f32 z;
 
-    data->rescueObj = ice = omAddObj(40, 1, 0, -1, fridgedBridges_RescueUpdate);
-    ice->data = work = HuMemAllocTag(sizeof(FridgedIceWork), 0x7918);
+    data->rescueObj = rescuer = omAddObj(40, 1, 0, -1, fridgedBridges_RescueUpdate);
+    rescuer->data = work = HuMemAllocTag(sizeof(FridgedRescueWork), 0x7918);
     work->player = obj;
-    ice->model[0] = obj->model[2];
-    Hu3DModelAttrChange(ice->model[0], 4, 0);
+    rescuer->model[0] = obj->model[2];
+    Hu3DModelAttrChange(rescuer->model[0], 4, 0);
     angle = (rand8() * rand8()) % 3600 / 10.0f;
     x = sindf(angle) * 600.0f + obj->trans.x;
     z = cosdf(angle) * 600.0f + obj->trans.z;
-    omSetTra(ice, x, 500.0f, z);
-    omSetRot(ice, 0.0f, 0.0f, 0.0f);
-    omSetSca(ice, 1.0f, 1.0f, 1.0f);
+    omSetTra(rescuer, x, 500.0f, z);
+    omSetRot(rescuer, 0.0f, 0.0f, 0.0f);
+    omSetSca(rescuer, 1.0f, 1.0f, 1.0f);
     work->state = 0;
     work->blinked = 0;
     work->se = -1;
-    ice->func = fridgedBridges_RescueUpdate;
+    rescuer->func = fridgedBridges_RescueUpdate;
 }
 
 // Fly the rescuer in, lift the player, move the camera back, set them down and blink them back in.
 void fridgedBridges_RescueUpdate(omObjData *obj) {
-    FridgedIceWork *work;
-    FridgedPlayerData *pd;
+    FridgedRescueWork *work;
+    FridgedPlayerData *data;
     Vec pos;
-    f32 out[2];
+    f32 screen[2];
     f32 dx;
     f32 dz;
     f32 dist;
     u16 player;
 
     work = obj->data;
-    pd = work->player->data;
-    player = pd->player;
+    data = work->player->data;
+    player = data->player;
     switch (work->state) {
         case 0:
             if (fridgedBridges_RaceOver == 1) {
@@ -1412,11 +1412,11 @@ void fridgedBridges_RescueUpdate(omObjData *obj) {
             pos.x = obj->trans.x;
             pos.y = obj->trans.y;
             pos.z = obj->trans.z;
-            Hu3DCam3DToViewport(pd->player, &pos, out);
-            out[0] -= fridgedBridges_ScreenOrigins[pd->player][0];
-            out[1] -= fridgedBridges_ScreenOrigins[pd->player][1];
-            if (out[0] >= 0.0f && out[0] < 160.0 && out[1] >= 0.0f && out[1] < 120.0f && work->se == -1) {
-                work->se = HuAudFXPlayPlayerChecked(0x431, pd->player);
+            Hu3DCam3DToViewport(data->player, &pos, screen);
+            screen[0] -= fridgedBridges_ScreenOrigins[data->player][0];
+            screen[1] -= fridgedBridges_ScreenOrigins[data->player][1];
+            if (screen[0] >= 0.0f && screen[0] < 160.0 && screen[1] >= 0.0f && screen[1] < 120.0f && work->se == -1) {
+                work->se = HuAudFXPlayPlayerChecked(0x431, data->player);
             }
             if (dist > 18.0f) {
                 obj->trans.x = (work->player->trans.x - obj->trans.x) / dist * 18.0f + obj->trans.x;
@@ -1459,16 +1459,16 @@ void fridgedBridges_RescueUpdate(omObjData *obj) {
                 work->state = 6;
                 break;
             }
-            dist = HuSqrtf((CenterM[player].x - pd->safeX) * (CenterM[player].x - pd->safeX) + (CenterM[player].z - pd->safeZ) * (CenterM[player].z - pd->safeZ));
+            dist = HuSqrtf((CenterM[player].x - data->safeX) * (CenterM[player].x - data->safeX) + (CenterM[player].z - data->safeZ) * (CenterM[player].z - data->safeZ));
             if (dist > 18.0f) {
-                CenterM[player].x = (pd->safeX - CenterM[player].x) / dist * 18.0f + CenterM[player].x;
-                CenterM[player].z = (pd->safeZ - CenterM[player].z) / dist * 18.0f + CenterM[player].z;
+                CenterM[player].x = (data->safeX - CenterM[player].x) / dist * 18.0f + CenterM[player].x;
+                CenterM[player].z = (data->safeZ - CenterM[player].z) / dist * 18.0f + CenterM[player].z;
             } else {
-                CenterM[player].x = pd->safeX;
-                CenterM[player].z = pd->safeZ;
+                CenterM[player].x = data->safeX;
+                CenterM[player].z = data->safeZ;
                 work->state = 4;
-                omSetTra(obj, pd->safeX, 900.0f, pd->safeZ - 30.0f);
-                omSetTra(work->player, pd->safeX, 740.0f, pd->safeZ);
+                omSetTra(obj, data->safeX, 900.0f, data->safeZ - 30.0f);
+                omSetTra(work->player, data->safeX, 740.0f, data->safeZ);
                 Hu3DModelPosSet(work->player->model[0], work->player->trans.x, work->player->trans.y, work->player->trans.z);
                 Hu3DModelPosSet(work->player->model[3], work->player->trans.x, work->player->trans.y, work->player->trans.z);
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
@@ -1481,8 +1481,8 @@ void fridgedBridges_RescueUpdate(omObjData *obj) {
                 break;
             }
             obj->trans.y -= 24.0f;
-            omSetTra(work->player, pd->safeX, obj->trans.y - 160.0f, pd->safeZ);
-            Hu3DModelPosSet(work->player->model[3], pd->safeX, obj->trans.y - 160.0f, pd->safeZ);
+            omSetTra(work->player, data->safeX, obj->trans.y - 160.0f, data->safeZ);
+            Hu3DModelPosSet(work->player->model[3], data->safeX, obj->trans.y - 160.0f, data->safeZ);
             if (obj->trans.y < 160.0f) {
                 obj->trans.y = 160.0f;
                 work->state = 5;
@@ -1491,15 +1491,15 @@ void fridgedBridges_RescueUpdate(omObjData *obj) {
                 Hu3DModelPosSet(work->player->model[1], work->player->trans.x, 0.0f, work->player->trans.z);
                 Hu3DModelAttrChange(work->player->model[1], 4, 0);
                 work->timer = 0;
-                pd->iceScale = 1.0f;
-                HuAudFXPlayPlayerChecked(0x430, pd->player);
+                data->iceScale = 1.0f;
+                HuAudFXPlayPlayerChecked(0x430, data->player);
             }
             break;
         case 5:
             if (fridgedBridges_RaceOver == 1 && work->blinked == fridgedBridges_RaceOver) {
                 work->state = 6;
                 Hu3DModelAttrChange(work->player->model[0], 4, 0);
-                pd->state = 1;
+                data->state = 1;
                 break;
             }
             obj->trans.y += 40.0f;
@@ -1511,42 +1511,42 @@ void fridgedBridges_RescueUpdate(omObjData *obj) {
                 if (work->blinked == 0) {
                     work->blinked = 1;
                     Hu3DModelAttrChange(work->player->model[0], 4, 0);
-                    if (pd->carrying == 1) {
-                        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[pd->player * 5], 4, 0);
+                    if (data->carrying == 1) {
+                        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[data->player * 5], 4, 0);
                     }
                     Hu3DModelAttrChange(work->player->model[3], 4, 4);
-                    pd->state = 1;
-                    pd->velX = pd->velZ = 0.0f;
-                    pd->cameraObj->work[0] = 1;
+                    data->state = 1;
+                    data->velX = data->velZ = 0.0f;
+                    data->cameraObj->work[0] = 1;
                     work->player->func = fridgedBridges_PlayerMove;
-                    if (pd->piecesPlaced == 3) {
-                        pd->cpuPath = 0;
-                        pd->cpuDir = 1;
+                    if (data->piecesPlaced == 3) {
+                        data->cpuPath = 0;
+                        data->cpuDir = 1;
                     } else {
-                        pd->cpuPath = 0;
-                        if (pd->carrying == 0) {
-                            pd->cpuDir = -1;
+                        data->cpuPath = 0;
+                        if (data->carrying == 0) {
+                            data->cpuDir = -1;
                         } else {
-                            pd->cpuDir = 1;
+                            data->cpuDir = 1;
                         }
                     }
                 }
             } else {
                 if (work->timer & 1) {
                     Hu3DModelAttrChange(work->player->model[0], 4, 4);
-                    if (pd->carrying == 1) {
-                        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[pd->player * 5], 4, 4);
+                    if (data->carrying == 1) {
+                        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[data->player * 5], 4, 4);
                     }
                     Hu3DModelAttrChange(work->player->model[3], 4, 0);
                 } else {
                     Hu3DModelAttrChange(work->player->model[0], 4, 0);
-                    if (pd->carrying == 1) {
-                        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[pd->player * 5], 4, 0);
+                    if (data->carrying == 1) {
+                        Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[data->player * 5], 4, 0);
                     }
                     Hu3DModelAttrChange(work->player->model[3], 4, 4);
                 }
-                pd->iceScale -= 0.03f;
-                Hu3DModelScaleSet(work->player->model[3], pd->iceScale, pd->iceScale, pd->iceScale);
+                data->iceScale -= 0.03f;
+                Hu3DModelScaleSet(work->player->model[3], data->iceScale, data->iceScale, data->iceScale);
             }
             break;
         case 6:
@@ -1582,9 +1582,9 @@ s32 fridgedBridges_NoneFallingCheck(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        FridgedBridgesStateWork *work = fridgedBridges_PlayerObjs[i]->data;
+        FridgedPlayerData *data = fridgedBridges_PlayerObjs[i]->data;
 
-        if (work->state != 2) {
+        if (data->state != 2) {
             count++;
         }
     }

@@ -22,14 +22,14 @@ void fridgedBridges_Exit(void) {
 
 // Create the object that keeps a player's camera on them.
 void fridgedBridges_CameraFollowCreate(omObjData *obj) {
-    FridgedOwnerWork *owner = obj->data;
+    FridgedPlayerData *data = obj->data;
     omObjData *center = omAddObj(0x32, 0, 0, -1, fridgedBridges_CameraFollow);
     FridgedCenterWork *work;
 
-    owner->center = center;
+    data->cameraObj = center;
     work = HuMemAllocTag(sizeof(FridgedCenterWork), 31000);
     center->data = work;
-    work->index = owner->index;
+    work->index = data->player;
     work->target = obj;
     center->work[0] = 0;
 }
@@ -59,7 +59,7 @@ void fridgedBridges_SplashPoolCreate(void) {
 }
 
 // Start a splash from a free model. Returns NULL if all are in use.
-omObjData *fridgedBridges_SplashCreate(u16 kind, u16 fog, f32 x, f32 y, f32 z) {
+omObjData *fridgedBridges_SplashCreate(u16 kind, u16 player, f32 x, f32 y, f32 z) {
     omObjData *obj;
     u16 model;
     s32 i;
@@ -77,7 +77,7 @@ omObjData *fridgedBridges_SplashCreate(u16 kind, u16 fog, f32 x, f32 y, f32 z) {
     obj = omAddObj(60, 1, 0, -1, fridgedBridges_SplashFuncs[kind]);
     obj->model[0] = model;
     Hu3DModelAttrChange(obj->model[0], 4, 0);
-    Hu3DModelCameraSet(obj->model[0], fridgedBridges_CameraMasks[fog]);
+    Hu3DModelCameraSet(obj->model[0], fridgedBridges_CameraMasks[player]);
     Hu3DMotionTimeSet(obj->model[0], 0.0f);
     omSetTra(obj, x, y, z);
     omSetSca(obj, 2.0f, 1.0f, 2.0f);

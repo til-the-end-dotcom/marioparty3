@@ -860,7 +860,8 @@ void waterWhirled_FacingUpdate(omObjData *);
 void waterWhirled_CpuControl(omObjData *obj);
 void waterWhirled_LapUpdate(omObjData *);
 
-// Per frame: A speeds up, the stick steers, and the water moves the boat.
+// Per frame: A speeds the boat up, the stick steers, and the water moves it. Outside state 2 (the
+// race) the computer code drives every boat.
 void waterWhirled_BoatUpdate(omObjData *obj) {
     Vec move;
     Vec drift;
@@ -874,10 +875,10 @@ void waterWhirled_BoatUpdate(omObjData *obj) {
     f32 x;
     f32 z;
     f32 y;
-    f32 d;
-    f32 tf;
-    f32 d2;
-    s32 playerNum;
+    f32 driftLen;
+    f32 stickAvg;
+    f32 driftScale;
+    s32 state;
 
     work = obj->data;
     D_800EBE2C_minigame = D_800EC5D8_minigame = 0.0f;
@@ -891,8 +892,8 @@ void waterWhirled_BoatUpdate(omObjData *obj) {
     waterWhirled_Stick = D_800CBB6E_main[pad];
     D_800CBB6E_main[pad] = 0;
     D_800CDA7C_main[pad] = 0;
-    playerNum = MgFlowStateGet();
-    if (playerNum >= 2) {
+    state = MgFlowStateGet();
+    if (state >= 2) {
         waterWhirled_CpuControl(obj);
         stickX = waterWhirled_StickLow;
         stickY = 0;
@@ -924,8 +925,8 @@ void waterWhirled_BoatUpdate(omObjData *obj) {
         speed *= 0.98f;
         waterWhirled_Throttle[player] *= 0.9f;
     }
-    tf = waterWhirled_StickAverage(player, stickX);
-    turn = tf / 15.0f;
+    stickAvg = waterWhirled_StickAverage(player, stickX);
+    turn = stickAvg / 15.0f;
     if (speed < 1.0f) {
         speed = 0.0f;
     }
@@ -951,11 +952,11 @@ void waterWhirled_BoatUpdate(omObjData *obj) {
     waterWhirled_VelocityAverage(player, speed, &drift);
     drift.x += move.x;
     drift.z += move.z;
-    d = HuSqrtf(drift.x * drift.x + drift.z * drift.z);
-    if (speed < d) {
-        d2 = speed / d;
-        drift.x = d2 * drift.x;
-        drift.z = d2 * drift.z;
+    driftLen = HuSqrtf(drift.x * drift.x + drift.z * drift.z);
+    if (speed < driftLen) {
+        driftScale = speed / driftLen;
+        drift.x = driftScale * drift.x;
+        drift.z = driftScale * drift.z;
     }
     x += waterWhirled_BumpDir[player].x * waterWhirled_BumpSpeed[player] + drift.x;
     z += waterWhirled_BumpDir[player].z * waterWhirled_BumpSpeed[player] + drift.z;
@@ -1096,14 +1097,14 @@ void waterWhirled_BoatBump(omObjData *obj, f32 x, f32 z) {
 // Apply collisions with boats and the course, and knock back.
 f32 waterWhirled_BoatMove(omObjData *obj, f32 x, f32 y, f32 z) {
     WaterWhirledBoatData *work = obj->data;
-    f32 radius = work->speed;
+    f32 speed = work->speed;
     s32 player = work->player;
     WaterWhirledHitSphere sphere;
     f32 dist;
 
-    sphere.pos.x = x + sindf(work->angle) * radius + D_800EBE2C_minigame;
+    sphere.pos.x = x + sindf(work->angle) * speed + D_800EBE2C_minigame;
     sphere.pos.y = y;
-    sphere.pos.z = z + cosdf(work->angle) * radius + D_800EC5D8_minigame;
+    sphere.pos.z = z + cosdf(work->angle) * speed + D_800EC5D8_minigame;
     sphere.radius = work->radius;
     work->unk53 = work->hitBoat = -1;
     waterWhirled_BoatCollide(obj, &sphere);
@@ -1139,12 +1140,12 @@ void MgGaugePosSet(s16, s16, s16, s32);
 void waterWhirled_HudCreate(omObjData *obj) {
     s32 boxPos[4][2] = { { 56, 31 }, { 265, 31 }, { 56, 209 }, { 265, 209 } };
     s32 iconPos[4][2] = { { 43, 32 }, { 253, 32 }, { 43, 210 }, { 253, 210 } };
-    s16 offSpr;
-    s16 lampSpr;
-    s16 onSpr;
-    s16 boxSpr;
-    s16 grpSpr;
-    s16 grp;
+    s16 goalFile;
+    s16 lapFile;
+    s16 wrongWayFile;
+    s16 boxFile;
+    s16 digitFile;
+    s16 group;
     s32 x;
     s32 y;
     s32 i;
@@ -1159,16 +1160,16 @@ void waterWhirled_HudCreate(omObjData *obj) {
     espScaleSet(id, 2.0f, 2.0f);
     // The do-while is needed to match (register allocation).
     do {
-        boxSpr = espFileLoad(0x440012);
+        boxFile = espFileLoad(0x440012);
     } while (0);
-    lampSpr = espFileLoad(0x440014);
-    onSpr = espFileLoad(0x440015);
-    offSpr = espFileLoad(0x440016);
+    lapFile = espFileLoad(0x440014);
+    wrongWayFile = espFileLoad(0x440015);
+    goalFile = espFileLoad(0x440016);
     data = DataRead(0x440013);
-    grpSpr = HuSprResRead(data);
+    digitFile = HuSprResRead(data);
     DataClose(data);
     for (i = 0; i < 4; i++) {
-        id = InitEspriteSlot(boxSpr, 0, 1);
+        id = InitEspriteSlot(boxFile, 0, 1);
         espDispOn(id);
         espPosSet(id, boxPos[i][0], boxPos[i][1]);
         espPriSet(id, 0xFFFF);
@@ -1177,42 +1178,42 @@ void waterWhirled_HudCreate(omObjData *obj) {
         espDispOn(id);
         espPosSet(id, iconPos[i][0] - 10, iconPos[i][1] + 4);
         espPriSet(id, 100);
-        waterWhirled_LapSprites[i] = InitEspriteSlot(lampSpr, 0, 1);
+        waterWhirled_LapSprites[i] = InitEspriteSlot(lapFile, 0, 1);
         espDispOn(waterWhirled_LapSprites[i]);
         espPosSet(waterWhirled_LapSprites[i], iconPos[i][0] + 28, iconPos[i][1] - 9);
         espPriSet(waterWhirled_LapSprites[i], 100);
-        waterWhirled_WrongWaySprites[i] = InitEspriteSlot(onSpr, 0, 1);
+        waterWhirled_WrongWaySprites[i] = InitEspriteSlot(wrongWayFile, 0, 1);
         espDispOff(waterWhirled_WrongWaySprites[i]);
         espPosSet(waterWhirled_WrongWaySprites[i], iconPos[i][0] + 13, iconPos[i][1] - 9);
         espPriSet(waterWhirled_WrongWaySprites[i], 100);
-        waterWhirled_GoalSprites[i] = InitEspriteSlot(offSpr, 0, 1);
+        waterWhirled_GoalSprites[i] = InitEspriteSlot(goalFile, 0, 1);
         espDispOff(waterWhirled_GoalSprites[i]);
         espPosSet(waterWhirled_GoalSprites[i], iconPos[i][0] + 13, iconPos[i][1] - 9);
         espPriSet(waterWhirled_GoalSprites[i], 100);
         x = iconPos[i][0] - 8;
         y = iconPos[i][1] - 9;
-        grp = waterWhirled_LapGrps[i] = HuSprGrpCreate(3, 5);
-        HuSprResSet(grp, 0, grpSpr, 0);
-        HuSprAttrReset(grp, 0, 0xFFFF);
-        HuSprAttrSet(grp, 0, 0x8000);
-        HuSprPosSet(grp, 0, x, y);
-        HuSprPriSet(grp, 0, 100);
+        group = waterWhirled_LapGrps[i] = HuSprGrpCreate(3, 5);
+        HuSprResSet(group, 0, digitFile, 0);
+        HuSprAttrReset(group, 0, 0xFFFF);
+        HuSprAttrSet(group, 0, 0x8000);
+        HuSprPosSet(group, 0, x, y);
+        HuSprPriSet(group, 0, 100);
         for (x = 8, j = 1; j < 3; j++) {
-            HuSprPriSet(grp, j, 100);
-            HuSprResSet(grp, j, grpSpr, 0);
-            HuSprPosSet(grp, j, x, 0);
-            HuSprAttrReset(grp, j, 0xFFFF);
-            HuSprAttrSet(grp, j, 0x8000);
+            HuSprPriSet(group, j, 100);
+            HuSprResSet(group, j, digitFile, 0);
+            HuSprPosSet(group, j, x, 0);
+            HuSprAttrReset(group, j, 0xFFFF);
+            HuSprAttrSet(group, j, 0x8000);
             x += 8;
-            HuSprParentSet(grp, j, 0);
+            HuSprParentSet(group, j, 0);
         }
-        HuSprAttrReset(grp, 2, 0x8000);
+        HuSprAttrReset(group, 2, 0x8000);
         MgGaugePosSet(i, iconPos[i][0], iconPos[i][1], 0);
     }
     obj->func = 0;
 }
 
-// Show a player's lap number.
+// Show a player's lap as "lap / 5".
 void waterWhirled_LapShow(s16 index, s16 digit) {
     u16 spr = waterWhirled_LapGrps[index];
 
@@ -1325,12 +1326,13 @@ extern f32 waterWhirled_CpuLaneRadius[];
 extern f32 waterWhirled_CpuLaneSpread[];
 extern f32 waterWhirled_CpuTarget[2];
 
-// Read the pad, or make the CPU's buttons and stick.
+// For computer players, and for every player outside the race, make the buttons and stick from the
+// course quarter and a random lane. A human player keeps the pad values during the race.
 void waterWhirled_CpuControl(omObjData *obj) {
     WaterWhirledBoat *work;
     s32 player;
-    s32 go;
-    s32 sel;
+    s32 accelerate;
+    s32 zone;
     f32 rot;
     f32 a;
     f32 dx;
@@ -1343,9 +1345,9 @@ void waterWhirled_CpuControl(omObjData *obj) {
     if ((u8)MgFlowStateGet() != 2 || (GwPlayer[player].stat & 1)) {
         waterWhirled_Buttons = 0;
         waterWhirled_Stick = 0;
-        sel = waterWhirled_ZoneGet(obj);
-        go = 1;
-        switch (sel) {
+        zone = waterWhirled_ZoneGet(obj);
+        accelerate = 1;
+        switch (zone) {
             case ZONE_NEAR:
                 waterWhirled_CpuTarget[0] = obj->trans.x + 100.0f;
                 waterWhirled_CpuTarget[1] = obj->trans.z - 50.0f;
@@ -1362,7 +1364,7 @@ void waterWhirled_CpuControl(omObjData *obj) {
                 waterWhirled_CpuTarget[0] = sindf(angle + 15.0f) * dist + 700.0f;
                 waterWhirled_CpuTarget[1] = cosdf(angle + 15.0f) * dist;
                 if (obj->trans.x < 800.0f && obj->trans.z > 0.0f && work->speed > 20.0f) {
-                    go = 0;
+                    accelerate = 0;
                 }
                 waterWhirled_CpuLaneZ[player] = (rand8() & 0xFF) * waterWhirled_CpuLaneSpread[GwPlayer[player].cpu_difficulty];
                 break;
@@ -1382,7 +1384,7 @@ void waterWhirled_CpuControl(omObjData *obj) {
                 waterWhirled_CpuTarget[0] = sindf(angle + 15.0f) * dist + -700.0f;
                 waterWhirled_CpuTarget[1] = cosdf(angle + 15.0f) * dist;
                 if (obj->trans.x > -800.0f && obj->trans.z < 0.0f && work->speed > 20.0f) {
-                    go = 0;
+                    accelerate = 0;
                 }
                 waterWhirled_CpuLaneZ[player] = (rand8() & 0xFF) * waterWhirled_CpuLaneSpread[GwPlayer[player].cpu_difficulty];
                 break;
@@ -1400,7 +1402,7 @@ void waterWhirled_CpuControl(omObjData *obj) {
         rot = cosdf(rot);
         if (MgDirDot(dx, dz, a, rot) < 0.0f) {
             waterWhirled_Stick = 60;
-        } else if (go == 1) {
+        } else if (accelerate == 1) {
             waterWhirled_Buttons |= 0x8000;
         } else if (waterWhirled_Stick > 0) {
             waterWhirled_Stick = 60;

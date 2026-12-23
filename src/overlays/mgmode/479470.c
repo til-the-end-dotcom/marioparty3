@@ -38,11 +38,11 @@ extern s16 mgmode_SeriesChr;
 extern s16 mgmode_SeriesSparkle;
 extern s16 mgmode_GameGuyMotionA;
 extern s16 mgmode_GameGuyMotionB;
-extern s16 D_8011B884_mgmode;
+extern s16 mgmode_DepthClearF;
 extern u8 mgmode_ViewNo;
 extern s8 mgmode_ExitRequestF;
 extern s16 mgmode_ExitType;
-extern s32 D_801194CC_mgmode;
+extern s32 mgmode_SeriesMusicStoppedF;
 extern s16 mgmode_MesWin;
 extern s16 mgmode_SeriesPlayerNo;
 extern s16 mgmode_ControllerNo;
@@ -147,18 +147,18 @@ void mgmode_SeriesSetup(void) {
         mgmode_ViewMove(2, 20, 1, -1);
         HuAudFXPlay(0x2A1);
     } else {
-        D_8011B884_mgmode = 1;
+        mgmode_DepthClearF = 1;
         if (mgmode_SeriesNextShow() != 0) {
             mgmode_SeriesStart();
             mgmode_PlayerWalkOut();
         }
         mgmode_SeriesGameGuyOut();
-        if (D_801194CC_mgmode != 0) {
+        if (mgmode_SeriesMusicStoppedF != 0) {
             HuAudSeqPlay(0x4D);
         }
         Hu3DMotionSet(mgmode_Models[4], mgmode_GameGuyMotionB);
         Hu3DMotionAttrChange(mgmode_Models[4], 2, 2);
-        D_8011B884_mgmode = 0;
+        mgmode_DepthClearF = 0;
     }
     mgmode_CursorPlacesSet(mgmode_SeriesCursorPlaces);
     mgmode_CursorJump(0);
@@ -342,8 +342,8 @@ extern s16 D_800D1FE0_main;
 extern s16 D_800CB894_main;
 void mgmode_SeriesListMake(void);
 void mgmode_CoinBoxCreate(s32);
-extern s16 D_8011B95A_mgmode;
-extern s16 D_8011B950_mgmode;
+extern s16 mgmode_ExitOvlNo;
+extern s16 mgmode_ExitEventNo;
 s16 mgmode_GameRoll(void);
 s16 mgmode_BetInput(void);
 
@@ -390,8 +390,8 @@ void mgmode_SeriesStart(void) {
     GwSystem.minigame_index = ((u8 *)&D_800CE298_main)[5] + 1;
     omOvlHisChg(0, 0x69, 5, 0x84);
     mgmode_ExitRequestF = 1;
-    D_8011B95A_mgmode = 0x70;
-    D_8011B950_mgmode = 0;
+    mgmode_ExitOvlNo = 0x70;
+    mgmode_ExitEventNo = 0;
     mgmode_ExitType = 2;
     while (TRUE) {
         HuPrcVSleep();
@@ -491,7 +491,7 @@ extern s32 D_800D1FDC_main;
 #define MGQ_MG D_800CE29C_main
 #define MGQ_COIN D_800D1FE0_main
 extern u16 D_800A6D46_main[];
-extern s32 D_801194C8_mgmode;
+extern s32 mgmode_SpotlightState;
 extern s16 mgmode_PlayerStandMotion;
 extern s16 mgmode_PlayerLoseMotion;
 void espAttrSet(u16, s32);
@@ -577,10 +577,10 @@ s32 mgmode_SeriesNextShow(void) {
         while (HuWinStatGet(mgmode_MesWin) != 0) {
             HuPrcVSleep();
         }
-        while (D_801194C8_mgmode == 0) {
+        while (mgmode_SpotlightState == 0) {
             HuPrcVSleep();
         }
-        D_801194C8_mgmode = 0;
+        mgmode_SpotlightState = 0;
         if (_CheckFlag(0x1F) != 0) {
             HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_SeriesPlayerNo].chr + 0x1C00, 0);
             HuWinMesSet(mgmode_MesWin, 0x5810, -1, -1);
@@ -609,7 +609,7 @@ s32 mgmode_SeriesNextShow(void) {
         mgmode_BoardDigitsHide();
         mgmode_PlayerWalkOut();
         HuAudSeqFadeOut(60);
-        D_801194CC_mgmode = 1;
+        mgmode_SeriesMusicStoppedF = 1;
         if (first != 0) {
             mgmode_FlagsRestore();
             return 0;
@@ -663,8 +663,8 @@ s32 mgmode_SeriesNextShow(void) {
                 GwSystem.minigame_index = ((u8 *)&D_800CE298_main)[5] + 1;
                 omOvlHisChg(0, 0x69, 5, 0x84);
                 mgmode_ExitRequestF = 1;
-                D_8011B95A_mgmode = 0x70;
-                D_8011B950_mgmode = 0;
+                mgmode_ExitOvlNo = 0x70;
+                mgmode_ExitEventNo = 0;
                 mgmode_ExitType = 2;
                 while (TRUE) {
                     HuPrcVSleep();
@@ -1049,7 +1049,7 @@ void mgmode_SparklesOff(s16);
 void mgmode_SpotlightShow(void) {
     s16 i;
 
-    D_801194C8_mgmode = 0;
+    mgmode_SpotlightState = 0;
     HuAudFXPlay(0x248);
     mgmode_SpotlightClear();
     HuSprAttrReset(mgmode_SpotlightSpr, 0, 0x8000);
@@ -1066,8 +1066,8 @@ void mgmode_SpotlightShow(void) {
         HuPrcVSleep();
     }
     mgmode_MotionEndWait(8);
-    D_801194C8_mgmode = 1;
-    while (D_801194C8_mgmode != 0) {
+    mgmode_SpotlightState = 1;
+    while (mgmode_SpotlightState != 0) {
         HuPrcVSleep();
     }
     for (i = 0; i < 11; i++) {

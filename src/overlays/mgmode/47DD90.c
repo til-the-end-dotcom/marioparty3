@@ -139,14 +139,14 @@ void mgmode_ViewSet(s16 arg0) {
 
 // Move the camera to a stored view.
 void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)(s16 *)) {
-    Vec rotDelta;      /* sp10 */
-    Vec centerDelta;   /* sp20 */
-    Vec rotStart;      /* sp30 */
-    Vec centerStart;   /* sp40 */
-    Vec rot;           /* sp50 */
-    Vec center;        /* sp60 */
-    s16 cbArg[24];     /* sp70..sp9F (0x30 bytes) */
-    Vec eye;           /* spA0 */
+    Vec rotDelta;
+    Vec centerDelta;
+    Vec rotStart;
+    Vec centerStart;
+    Vec rot;
+    Vec center;
+    s16 cbArg[24];
+    Vec eye;
     void (*cb)(s16 *); /* s8 */
     f32 zoom;          /* f22 */
     f32 zoomDelta;     /* f24 */
@@ -235,20 +235,20 @@ void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)
 f32 atan2df(f32, f32);
 // Work out the view values from an eye and a target point.
 void mgmode_CameraFromPoints(Vec *eye, Vec *target) {
-    f32 temp_f0;
-    f32 temp_f22;
-    f32 temp_f24;
-    f32 temp_f26;
-    f32 temp_f28;
+    f32 yaw;
+    f32 dx;
+    f32 dz;
+    f32 cosYaw;
+    f32 dy;
 
-    temp_f22 = eye->x - target->x;
-    temp_f28 = eye->y - target->y;
-    temp_f24 = eye->z - target->z;
-    CZoom = HuSqrtf((temp_f22 * temp_f22) + (temp_f28 * temp_f28) + (temp_f24 * temp_f24));
-    temp_f0 = atan2df(temp_f24, temp_f22);
-    CRot.y = -(temp_f0 - 90.0f);
-    temp_f26 = cosdf(-temp_f0);
-    CRot.x = -atan2df(temp_f28, (temp_f22 * temp_f26) + (temp_f24 * -sindf(-temp_f0)));
+    dx = eye->x - target->x;
+    dy = eye->y - target->y;
+    dz = eye->z - target->z;
+    CZoom = HuSqrtf((dx * dx) + (dy * dy) + (dz * dz));
+    yaw = atan2df(dz, dx);
+    CRot.y = -(yaw - 90.0f);
+    cosYaw = cosdf(-yaw);
+    CRot.x = -atan2df(dy, (dx * cosYaw) + (dz * -sindf(-yaw)));
     CRot.z = 0.0f;
     Center = *target;
 }

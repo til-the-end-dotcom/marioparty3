@@ -18,7 +18,7 @@ extern u8 storyDebug_MemDumpBuf[512];
 void storyDebug_Init(void);
 void storyDebug_CheckExit(omObjData *);
 void storyDebug_StoryViewProc(void);
-void storyDebug_DrawPlayer(s16 arg0);
+void storyDebug_DrawPlayer(s16 playerIndex);
 void storyDebug_DrawStory(void);
 void storyDebug_OverlayMain(void);
 void storyDebug_DrawMemDump(void);

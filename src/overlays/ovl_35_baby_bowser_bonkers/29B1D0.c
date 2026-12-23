@@ -1859,7 +1859,7 @@ extern BonkersCamKey babyBowserBonkers_CamViews[2];
 extern s32 babyBowserBonkers_CamMoveTimer;
 extern s32 babyBowserBonkers_CamMoveFrames;
 extern s32 babyBowserBonkers_CamMovingF;
-f32 babyBowserBonkers_Lerp(f32 arg0, f32 arg1, f32 arg2);
+f32 babyBowserBonkers_Lerp(f32 t, f32 from, f32 to);
 void babyBowserBonkers_CameraApply(s32 camIndex);
 
 // Move the camera between its two saved views.

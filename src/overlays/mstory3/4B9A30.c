@@ -637,10 +637,10 @@ void mstory3_RivalTurnAWaluigi();
 void mstory3_ScriptEndWaluigi();
 void mstory3_PlayerTurnBWaluigi(omObjData *obj);
 void mstory3_TumbleTurnAWaluigi(omObjData *obj);
-void mstory3_PlayerTurnToRivalWaluigi(omObjData *arg0);
-void mstory3_TumbleTurnToRivalWaluigi(omObjData *arg0);
-void mstory3_StarTurnToRivalWaluigi(omObjData *arg0);
-void mstory3_KoopaTurnToRivalWaluigi(omObjData *arg0);
+void mstory3_PlayerTurnToRivalWaluigi(omObjData *obj);
+void mstory3_TumbleTurnToRivalWaluigi(omObjData *obj);
+void mstory3_StarTurnToRivalWaluigi(omObjData *obj);
+void mstory3_KoopaTurnToRivalWaluigi(omObjData *obj);
 
 #define CAST(i) mstory3_ActorsWaluigi[i]
 #define MOT(i, m, t, l) Hu3DMotionShiftSet(CAST(i).obj->model[1], HmfModelData[CAST(i).obj->motion[m]].unk02, 0, t, l)
@@ -1067,9 +1067,9 @@ MStory3Motion *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DModelHookSet(s16, s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void Hu3DMotionTrackOn(s16, s32, char *, s32, s32);
-void mstory3_MapShowStart(s32 arg0);
+void mstory3_MapShowStart(s32 place);
 s32 mstory3_MapShowDoneGet(void);
-void mstory3_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory3_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames);
 extern omObjData *mstory3_StampObjWaluigi;
 extern s32 mstory3_StampSignalWaluigi;
 

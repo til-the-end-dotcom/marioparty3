@@ -104,8 +104,8 @@ typedef struct ParticleHmf {
 } ParticleHmf;
 s32 mstory4_ParticleEmit(s16 modelId, f32 x, f32 y, f32 z);
 void mstory4_ParticleObjUpdate(omObjData *obj);
-s16 mstory4_ParticleModelCreate(s32 arg0, s32 arg1);
-s16 mstory4_ParticleHmfCreate(s32 arg0, s32 arg1);
+s16 mstory4_ParticleModelCreate(s32 dataNum, s32 attr);
+s16 mstory4_ParticleHmfCreate(s32 dataNum, s32 attr);
 void mstory4_ParticleHook(s16);
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;
@@ -254,7 +254,7 @@ void mstory4_TransitionHide(void);
 void mstory4_TransitionShow(void);
 void mstory4_CameraApply(void);
 void mstory4_ExitSetA(void);
-void mstory4_MapShowStart(s32 arg0);
+void mstory4_MapShowStart(s32 place);
 extern s32 mstory4_PlacePictureList[];
 extern s16 mstory4_PlacePosList[][2];
 extern s16 mstory4_MapShowSpr[];
@@ -274,19 +274,19 @@ void mstory4_MesWinCreate(void);
 void mstory4_MesWinShow(void);
 void mstory4_MesWinHide(void);
 void mstory4_MesSay(s32 mesNo);
-void mstory4_MesStart(s32 arg0);
+void mstory4_MesStart(s32 mesNum);
 void mstory4_MesWait(void);
-s32 mstory4_IsPlayerChr(s32 arg0);
-void mstory4_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2);
+s32 mstory4_IsPlayerChr(s32 chr);
+void mstory4_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames);
 void mstory4_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn);
-void mstory4_ObjMoveToB(omObjData *arg0, Vec *arg1, s32 arg2);
+void mstory4_ObjMoveToB(omObjData *obj, Vec *goal, s32 frames);
 void mstory4_ObjMoveToBEx(omObjData *obj, Vec *dest, s32 frames, s32 turn);
-void mstory4_ObjMoveToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
-void mstory4_ObjMoveToXYZEx(void *arg0, f32 x, f32 y, f32 z, s32 arg4, s32 arg5);
-void mstory4_ObjMoveToBXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
-void mstory4_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5);
+void mstory4_ObjMoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames);
+void mstory4_ObjMoveToXYZEx(void *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn);
+void mstory4_ObjMoveToBXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames);
+void mstory4_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn);
 void mstory4_ObjRotTo(omObjData *obj, Vec *rot, s32 frames);
-void mstory4_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory4_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames);
 void mstory4_MotionEndWait(s16 model);
 typedef struct PathSeg {
     f32 start;
@@ -301,7 +301,7 @@ typedef struct PathInfo {
 } PathInfo;
 PathInfo *mstory4_PathCreateWaluigi(Vec *pts, s16 flags);
 void mstory4_PathEvalWaluigi(SplinePath *sp, f32 t, Vec *out);
-void mstory4_PathFreeWaluigi(UnkBufferHeader *arg0);
+void mstory4_PathFreeWaluigi(UnkBufferHeader *path);
 void mstory4_SceneWaluigi(void);
 void mstory4_IdleStepWaluigi(void);
 typedef struct MStory4CastA {
@@ -338,11 +338,11 @@ void Hu3DModelHookSet(s16, s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void Hu3DMotionTrackOn(s16, s32, char *, s32, s32);
 void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion);
-void mstory4_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2);
-void mstory4_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory4_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames);
+void mstory4_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames);
 void mstory4_MotionEndWait(s16 model);
 void mstory4_ExitSetA(void);
-void mstory4_MapShowStart(s32 arg0);
+void mstory4_MapShowStart(s32 place);
 s32 mstory4_MapShowDoneGet(void);
 void mstory4_MesWinShow(void);
 void mstory4_MesWinHide(void);
@@ -364,8 +364,8 @@ extern s16 mstory4_PlayerMotionWaluigi[];
 extern s16 mstory4_TumbleFaceAnimWaluigi;
 void mstory4_PlayerStep1Waluigi(omObjData *obj);
 void mstory4_PlayerStep2Waluigi(omObjData *obj);
-void mstory4_PlayerStep3Waluigi(omObjData *arg0);
-void mstory4_PlayerStep4Waluigi(omObjData *arg0);
+void mstory4_PlayerStep3Waluigi(omObjData *obj);
+void mstory4_PlayerStep4Waluigi(omObjData *obj);
 extern Vec mstory4_TumblePosWaluigi4;
 extern Vec mstory4_TumbleStartPosWaluigi;
 extern s32 mstory4_TumbleMotionWaluigi[4];
@@ -382,7 +382,7 @@ void mstory4_StarStep2Waluigi();
 void mstory4_StampStep1Waluigi();
 void mstory4_PlayerStep1Waluigi(omObjData *obj);
 void mstory4_TumbleStep1Waluigi(omObjData *obj);
-void mstory4_TumbleStep2Waluigi(omObjData *arg0);
+void mstory4_TumbleStep2Waluigi(omObjData *obj);
 void mstory4_TumbleStep3Waluigi(omObjData *obj);
 void mstory4_TumbleStep4Waluigi(omObjData *obj);
 void mstory4_TumbleStep5Waluigi(void);
@@ -408,7 +408,7 @@ void mstory4_StarProcWaluigi(void);
 void mstory4_StarIdleWaluigi(void);
 extern Vec mstory4_StarRotWaluigi1;
 void mstory4_StarStep1Waluigi(omObjData *obj);
-void mstory4_StarStep2Waluigi(omObjData *arg0);
+void mstory4_StarStep2Waluigi(omObjData *obj);
 void mstory4_StarFloatWaluigi(void);
 extern struct {
     omObjData *obj;
@@ -433,8 +433,8 @@ typedef struct MsObjSlot {
 extern Vec mstory4_StampPathDataWaluigi1[];
 extern Vec mstory4_StampPathDataWaluigi2[];
 void mstory4_StampStep1Waluigi(omObjData *obj);
-void mstory4_ObjFaceWaluigi(omObjData *arg0, omObjData *arg1);
-void mstory4_VoiceStartWaluigi(s32 arg0, s32 arg1);
+void mstory4_ObjFaceWaluigi(omObjData *obj, omObjData *target);
+void mstory4_VoiceStartWaluigi(s32 voiceNo, s32 seId);
 void mstory4_VoiceStopWaluigi(s32 index);
 
 extern s16 mstory4_SparkSide;
@@ -1774,7 +1774,7 @@ void mstory4_ScriptLightRise(void) {
     mstory4_LightFlyTo(obj, 0.0f, 3000.0f, 0.0f, 100, 0);
 }
 
-s16 mstory4_ParticleCreate(s32 arg0, s32 arg1);
+s16 mstory4_ParticleCreate(s32 dataNum, s32 attr);
 void mstory4_ParticleSpeedSet(s16 modelId, f32 x, f32 y, f32 z);
 void mstory4_ParticleRangeSet(s16 model, f32 value);
 

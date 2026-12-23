@@ -47,7 +47,7 @@ extern BowserTossCamTrack *bowserToss_CameraTrack;
 extern u8 D_800D1FF0_main;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
-s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *billboard, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 extern Gfx bowserToss_BillboardDL[];
 extern s16 D_800CDD6A_main;
 extern HmfModel *HmfModelData;
@@ -55,14 +55,14 @@ extern HmfModel *HmfModelData;
 void bowserToss_BowserUpdate(omObjData *);
 extern omObjData *bowserToss_BowserObj;
 
-void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3);
+void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *billboard, u16 frame, RGBA *color);
 extern BowserTossSplash *bowserToss_Splash;
 extern BowserTossSprites *bowserToss_Sprites;
 extern omObjData *bowserToss_SplashObj;
 extern RGBA bowserToss_SplashColor;
 
-s32 bowserToss_SpriteDataLoad(s32 arg0);
-s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2);
+s32 bowserToss_SpriteDataLoad(s32 dataNum);
+s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8 animate);
 void bowserToss_SplashUpdate(omObjData *);
 s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *, u16, RGBA *);
 
@@ -421,7 +421,7 @@ extern omObjData *D_800EC598_minigame[];
 void MgPhysicsInit(void);
 void MgShadowTypeSet(s8);
 void bowserToss_ThrowerInit(omObjData *);
-void bowserToss_WorkPtrSet(omObjData *arg0, u32 color);
+void bowserToss_WorkPtrSet(omObjData *obj, u32 color);
 
 // Choose the two players and create their objects.
 void bowserToss_ThrowersCreate(void) {
@@ -485,7 +485,7 @@ void MgPlayerMotionRegisterData(omObjData *, s32, s32, s32, s32);
 s32 MgPlayerMotionSet(omObjData *, s32);
 void Hu3DMotionOverlaySet(s16, s16, s32);
 void bowserToss_BowserInit(s16 index);
-s32 bowserToss_BowserGet(s16 arg0);
+s32 bowserToss_BowserGet(s16 index);
 u32 bowserToss_WorkPtrGet(omObjData *obj);
 void bowserToss_ThrowerUpdate(omObjData *obj);
 
@@ -934,7 +934,7 @@ extern s8 D_800D20A1_main[];
 extern u16 D_800D5558_main[4];
 extern s16 D_800CDA7C_main[];
 f32 bowserToss_ComSpeedFind(f32, f32, f32);
-s32 bowserToss_BowserGet(s16 arg0);
+s32 bowserToss_BowserGet(s16 index);
 u32 bowserToss_WorkPtrGet(omObjData *obj);
 
 // Computer player: make its controller input.
@@ -1066,7 +1066,7 @@ void bowserToss_BowsersCreate(void) {
     bowserToss_BowserObj = omAddObj(0x14, 0, 0, -1, bowserToss_BowserUpdate);
 }
 
-BowserTossAnimBuf *bowserToss_HookAnimCreate(s16 model, s16 step, void *motion, s16 alt, s16 arg4);
+BowserTossAnimBuf *bowserToss_HookAnimCreate(s16 model, s16 step, void *motion, s16 alt, s16 keepModel);
 void bowserToss_HookAnimFree(BowserTossBuffers *buffers);
 void Hu3DModelHookSet(s16, s16, char *);
 
@@ -2344,7 +2344,7 @@ void bowserToss_CameraDebug(void) {
 }
 
 void bowserToss_CameraApply(s32 camIndex);
-f32 bowserToss_Lerp(f32 arg0, f32 arg1, f32 arg2);
+f32 bowserToss_Lerp(f32 t, f32 from, f32 to);
 f32 bowserToss_AngleLerp(f32 a, f32 b, f32 c);
 
 // Move both cameras towards their targets.

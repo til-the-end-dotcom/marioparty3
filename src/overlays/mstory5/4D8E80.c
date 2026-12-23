@@ -722,15 +722,15 @@ const s32 mstory5_PlayerMotionFiles7Peach[] = { 0x1D0041, 0x1D004C, 0x1D0055, 0x
 const s32 mstory5_PlayerMotionFiles9Peach[] = { 0x1D0043, 0x1D004E, 0x1D0057, 0x1D0060, 0x1D006A, 0x1D0073, 0x1D0043, 0x1D0043 };
 
 
-void mstory5_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2);
-void mstory5_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+void mstory5_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames);
+void mstory5_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames);
 void mstory5_MotionEndWait(s16 model);
-void mstory5_MapShowStart(s32 arg0);
+void mstory5_MapShowStart(s32 place);
 s32 mstory5_MapShowDoneGet(void);
 void mstory5_MesWinShow(void);
 void mstory5_MesWinHide(void);
 void mstory5_MesSay(s32 mesNo);
-s32 mstory5_IsPlayerChr(s32 arg0);
+s32 mstory5_IsPlayerChr(s32 chr);
 void mstory5_TumbleStepPeach2(omObjData *obj);
 void mstory5_TumbleStepPeach3(omObjData *obj);
 void mstory5_BowserStepPeach1(omObjData *obj);
@@ -1562,16 +1562,16 @@ void mstory5_BabyBowserCopyIdlePeach1();
 // Create the copy of Baby Bowser and run its steps.
 void mstory5_BabyBowserCopyProcPeach(void) {
     omObjData *obj;
-    omObjData *temp_s0;
+    omObjData *source;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory5_BabyBowserCopyActorPeach.obj = obj;
     mstory5_BabyBowserCopyActorPeach.unk8 = 0;
     mstory5_BabyBowserCopyActorPeach.unkC = 0;
-    temp_s0 = (&mstory5_BabyBowserCopyActorPeach)[-1].obj;
-    obj->model[1] = Hu3DModelLink(temp_s0->model[1]);
+    source = (&mstory5_BabyBowserCopyActorPeach)[-1].obj;
+    obj->model[1] = Hu3DModelLink(source->model[1]);
     obj->model[2] = Hu3DModelLink(mstory5_ModelRootPeach);
-    Hu3DMotionCopy(obj->model[1], temp_s0->motion[1]);
+    Hu3DMotionCopy(obj->model[1], source->motion[1]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);

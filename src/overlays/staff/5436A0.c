@@ -38,13 +38,13 @@ typedef struct StaffFlyer {
 } StaffFlyer; // sizeof 0x2C
 
 typedef struct StaffFirework {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ Vec unk_0C;
-    /* 0x18 */ Vec unk_18;
+    /* 0x00 */ s32 picture;
+    /* 0x04 */ s16 flags;
+    /* 0x06 */ s16 burstTime;
+    /* 0x08 */ s16 flightTime;
+    /* 0x0A */ s16 nextFlightTime;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ Vec start;
 } StaffFirework;
 
 typedef struct StaffModelDef {
@@ -93,26 +93,26 @@ typedef struct StaffSprEntry {
 } StaffSprEntry; // sizeof 0x14
 
 typedef struct StaffResultWork {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ Vec unk_0C;
-    /* 0x18 */ Vec unk_18;
-    /* 0x24 */ Vec unk_24;
-    /* 0x30 */ Vec unk_30;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
+    /* 0x00 */ u32 picture;
+    /* 0x04 */ s16 flags;
+    /* 0x06 */ s16 burstTime;
+    /* 0x08 */ s16 flightTime;
+    /* 0x0A */ s16 nextFlightTime;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ Vec start;
+    /* 0x24 */ Vec flyTarget;
+    /* 0x30 */ Vec flyStart;
+    /* 0x3C */ f32 swayX;
+    /* 0x40 */ f32 swayY;
+    /* 0x44 */ f32 swayZ;
+    /* 0x48 */ f32 swayPhase;
 } StaffResultWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 
 extern Vec staff_FlyerPosList[];
 
 s32 staff_RandUpdate(void);
-u32 staff_RandMod(u32 arg0);
+u32 staff_RandMod(u32 max);
 typedef struct StaffMes {
     /* 0x00 */ char unk00[0x20];
     /* 0x20 */ s16 group[0x2C];
@@ -266,9 +266,9 @@ void staff_CreditsProc(void) {
     }
 }
 
-void staff_SetFireworkTarget(StaffFirework *arg0, f32 x, f32 y, f32 z);
-void staff_SetFireworkStart(StaffFirework *arg0, f32 x, f32 y, f32 z);
-void staff_SetFireworkFlightTime(StaffFirework *arg0, s16 arg1);
+void staff_SetFireworkTarget(StaffFirework *firework, f32 x, f32 y, f32 z);
+void staff_SetFireworkStart(StaffFirework *firework, f32 x, f32 y, f32 z);
+void staff_SetFireworkFlightTime(StaffFirework *firework, s16 frames);
 
 // Give a firework a random start, target and flight time.
 void staff_FireworkRandomize(StaffFirework *obj, s32 index) {
@@ -286,9 +286,9 @@ void staff_FireworkRandomize(StaffFirework *obj, s32 index) {
     staff_SetFireworkFlightTime(obj, staff_RandMod(60) + 30);
 }
 
-StaffFirework *staff_CreateFirework(s32 arg0);
-void staff_SetFireworkFlags(StaffFirework *arg0, s32 mask, s32 value);
-s16 staff_GetFireworkFlags(StaffFirework *arg0);
+StaffFirework *staff_CreateFirework(s32 picture);
+void staff_SetFireworkFlags(StaffFirework *firework, s32 mask, s32 value);
+s16 staff_GetFireworkFlags(StaffFirework *firework);
 extern s32 staff_FireworkFileList[];
 extern u16 staff_FireworkSetNo;
 

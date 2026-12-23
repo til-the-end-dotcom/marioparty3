@@ -119,9 +119,9 @@ typedef struct ParticleHmf {
 s32 mstory4_ParticleEmit(s16 modelId, f32 x, f32 y, f32 z);
 
 void mstory4_ParticleObjUpdate(omObjData *obj);
-s16 mstory4_ParticleModelCreate(s32 arg0, s32 arg1);
+s16 mstory4_ParticleModelCreate(s32 dataNum, s32 attr);
 
-s16 mstory4_ParticleHmfCreate(s32 arg0, s32 arg1);
+s16 mstory4_ParticleHmfCreate(s32 dataNum, s32 attr);
 void mstory4_ParticleHook(s16);
 
 typedef struct MotionLinkWork {

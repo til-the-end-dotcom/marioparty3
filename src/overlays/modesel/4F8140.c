@@ -449,12 +449,12 @@ void *modesel_MesDup(void *data) {
     return data;
 }
 
-s16 modesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 modesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 modesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 modesel_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2);
-s16 modesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
-s16 modesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
+s16 modesel_WinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 modesel_WinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 modesel_WinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 modesel_WinHelpCreate(s32 mesNum, s16 x, s16 y);
+s16 modesel_WinHelpCreateB(s32 mesNum, s16 x, s16 y);
+s16 modesel_WinChoiceCreate(s32 mesNum, s16 x, s16 y);
 typedef s16 (*ModeselDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*ModeselDraw4)(u32, s16, s16, s16);
 // Create a window of one of several types with its text.
@@ -499,114 +499,114 @@ void modesel_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) 
 
 // Create a message window.
 s16 modesel_WinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0, 0x40, 0x40);
-    HuWinMesColSet(temp_v0, 7);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0, 0x40, 0x40);
+    HuWinMesColSet(win, 7);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a message window of the second style.
 s16 modesel_WinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)4);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 1);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)4);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 1);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a message window of the third style.
 s16 modesel_WinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 7, 0xFF, 0xFF, 0xFF);
-    HuWinMesPalSet(temp_v0, 0, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 3, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 6);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 7, 0xFF, 0xFF, 0xFF);
+    HuWinMesPalSet(win, 0, 0, 0, 0);
+    HuWinMesPalSet(win, 3, 0, 0, 0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 6);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a help window with colored button icons.
 s16 modesel_WinHelpCreate(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a second style of help window.
 s16 modesel_WinHelpCreateB(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x14);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x14);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 0);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a window with choices.
 s16 modesel_WinChoiceCreate(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinPadMaskSet(win, 1);
+    HuWinStyledOpen(win, 0);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Clear the window table.
@@ -668,7 +668,7 @@ void modesel_WinDispOff(s32 slot) {
 
 // Replace the text of a window.
 void modesel_WinMesSet(s32 slot, u32 mesNum) {
-    u32 temp_v0;
+    u32 mes;
 
     HuWinMesClear(modesel_WinTbl[slot].unk_00);
     if (modesel_WinTbl[slot].unk_04 != 0) {
@@ -676,12 +676,12 @@ void modesel_WinMesSet(s32 slot, u32 mesNum) {
         modesel_WinTbl[slot].unk_04 = 0;
     }
 
-    temp_v0 = modesel_MesDup(mesNum);
+    mes = modesel_MesDup(mesNum);
     // pointer check
-    if (temp_v0 > 0x80000000U) {
-        modesel_WinTbl[slot].unk_04 = temp_v0;
+    if (mes > 0x80000000U) {
+        modesel_WinTbl[slot].unk_04 = mes;
     }
-    HuWinMesSet(modesel_WinTbl[slot].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(modesel_WinTbl[slot].unk_00, mes, -1, -1);
 }
 
 // Set text that is inserted into a window's message.
@@ -1241,8 +1241,8 @@ s32 modesel_CameraModelGet(Vec *pos, Vec *at, Vec *up) {
 }
 
 // Apply a position, target and up direction to the game camera.
-void modesel_CameraApply(Vec *arg0, Vec *arg1, Vec *arg2) {
-    Hu3DCamSetPositionOrientation(0, arg0, arg1, arg2);
+void modesel_CameraApply(Vec *pos, Vec *target, Vec *up) {
+    Hu3DCamSetPositionOrientation(0, pos, target, up);
     Hu3DCamUpdateMtx(0);
 }
 
@@ -1294,7 +1294,7 @@ void modesel_CameraMoveStop(void) {
 }
 
 // Start moving the camera to look at a menu choice
-omObjData *modesel_CameraMoveStart(s32 arg0, s32 arg1) {
+omObjData *modesel_CameraMoveStart(s32 choice, s32 frames) {
     Vec pos;
     Vec target;
     Vec up;
@@ -1309,14 +1309,14 @@ omObjData *modesel_CameraMoveStart(s32 arg0, s32 arg1) {
     obj->work[1] = 0;
     modesel_CameraMove.obj = obj;
     modesel_CameraMove.unk4 = 0;
-    modesel_CameraMove.unk8 = arg1;
-    modesel_CameraMove.unkC = arg0;
+    modesel_CameraMove.unk8 = frames;
+    modesel_CameraMove.unkC = choice;
     modesel_CameraPosSet(&pos, &target, &up);
     HuVecCopyXYZ(&modesel_CameraMove.from, target.x, target.y, target.z);
-    if (arg0 < 0) {
+    if (choice < 0) {
         dest.x = 0.0f;
     } else {
-        modesel_ChoiceModelPosGet(arg0, &dest.x, &dest.y, &dest.z);
+        modesel_ChoiceModelPosGet(choice, &dest.x, &dest.y, &dest.z);
     }
     dest.y = target.y;
     dest.z = target.z;
@@ -1374,8 +1374,8 @@ void modesel_CameraShakeStart(void) {
 }
 
 // Get the angle of the line between two points
-f32 modesel_AngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    return -(atan2df(arg3 - arg1, arg2 - arg0) - 90.0f);
+f32 modesel_AngleGet(f32 fromX, f32 fromZ, f32 toX, f32 toZ) {
+    return -(atan2df(toZ - fromZ, toX - fromX) - 90.0f);
 }
 
 // Blend between the angles of two directions, the short way round
@@ -1466,7 +1466,7 @@ void modesel_CameraTurnUpdate(omObjData *obj) {
 }
 
 // Start turning the camera to look at a menu choice
-omObjData *modesel_CameraTurnStart(s32 arg0, s32 arg1) {
+omObjData *modesel_CameraTurnStart(s32 choice, s32 frames) {
     Vec pos;
     Vec target;
     Vec up;
@@ -1480,14 +1480,14 @@ omObjData *modesel_CameraTurnStart(s32 arg0, s32 arg1) {
     obj->work[1] = 0;
     modesel_CameraMove.obj = obj;
     modesel_CameraMove.unk4 = 0;
-    modesel_CameraMove.unk8 = arg1;
-    modesel_CameraMove.unkC = arg0;
+    modesel_CameraMove.unk8 = frames;
+    modesel_CameraMove.unkC = choice;
     modesel_CameraPosSet(&pos, &target, &up);
     HuVecCopy3F(&modesel_CameraMove.from, &target);
-    if (arg0 < 0) {
+    if (choice < 0) {
         target.x = 0.0f;
     } else {
-        modesel_ChoiceModelPosGet(arg0, &target.x, &target.y, &target.z);
+        modesel_ChoiceModelPosGet(choice, &target.x, &target.y, &target.z);
     }
     HuVecCopyXYZ(&modesel_CameraMoveTarget, target.x, target.y, target.z);
     return obj;
@@ -1633,10 +1633,10 @@ void modesel_ModelBlinkUpdate(omObjData *obj) {
 }
 
 // Start making a model blink
-void modesel_ModelBlinkStart(s32 arg0) {
+void modesel_ModelBlinkStart(s32 slot) {
     omObjData *obj = omAddObj(6, 0, 0, -1, modesel_ModelBlinkUpdate);
 
-    obj->work[0] = arg0;
+    obj->work[0] = slot;
     obj->work[1] = 0;
 }
 
@@ -1769,10 +1769,10 @@ void modesel_StarFlyUpdate(omObjData *obj) {
 }
 
 // Start flying a star to the front
-void modesel_StarFlyStart(s32 arg0) {
+void modesel_StarFlyStart(s32 star) {
     omObjData *obj = omAddObj(6, 0, 0, -1, modesel_StarFlyUpdate);
 
-    obj->work[0] = arg0;
+    obj->work[0] = star;
     obj->work[1] = 0;
 }
 
@@ -2126,9 +2126,9 @@ void modesel_ModelsKill(void) {
 }
 
 // Store a star's position and move its models there
-void modesel_StarPosApply(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    modesel_StarPosSet(arg0, arg1, arg2, arg3, arg4);
-    modesel_StarMtxUpdate(arg0);
+void modesel_StarPosApply(s32 star, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    modesel_StarPosSet(star, arg1, arg2, arg3, arg4);
+    modesel_StarMtxUpdate(star);
 }
 
 // Store a star's position and shadow height
@@ -2142,8 +2142,8 @@ void modesel_StarPosSet(s32 idx, f32 x, f32 y, f32 z, f32 h) {
 }
 
 // Set the spin angle of a star
-void modesel_StarRotSet(s32 arg0, s32 arg1) {
-    modesel_StarRot[arg0 - 7].unk_00.i = arg1;
+void modesel_StarRotSet(s32 star, s32 value) {
+    modesel_StarRot[star - 7].unk_00.i = value;
 }
 
 // Move the star and shadow models to the stored position
@@ -3279,11 +3279,11 @@ void modesel_CursorKill(void) {
 }
 
 // Put the cursor on a choice
-void modesel_CursorPosSet(s32 arg0) {
+void modesel_CursorPosSet(s32 slot) {
     s32 x;
     s32 y;
 
-    modesel_CursorPosGet(arg0, &x, &y);
+    modesel_CursorPosGet(slot, &x, &y);
     modesel_SprPosSet(1, x, y);
 }
 
@@ -3530,8 +3530,8 @@ void modesel_PulseStart(s32 idx) {
 }
 
 // Stop following the camera animation
-void modesel_CameraModelStop(Process *arg0) {
-    omDelPrcObj(arg0);
+void modesel_CameraModelStop(Process *process) {
+    omDelPrcObj(process);
     Hu3DCamDetach(0);
 }
 
@@ -3644,8 +3644,8 @@ void modesel_PanelSprDispOff(void) {
 }
 
 // Get the angle of a flat direction
-f32 modesel_AngleOfVec(f32 arg0, f32 arg1) {
-    return -(atan2df(arg1, arg0) - 90.0f);
+f32 modesel_AngleOfVec(f32 x, f32 z) {
+    return -(atan2df(z, x) - 90.0f);
 }
 
 // Rumble the first controller in short bursts
@@ -3765,26 +3765,26 @@ s32 modesel_TrueGet(void) {
 }
 
 // Get a value from the first byte table
-s32 modesel_DataTblGet(s32 arg0) {
-    return modesel_ByteTbl[arg0];
+s32 modesel_DataTblGet(s32 index) {
+    return modesel_ByteTbl[index];
 }
 
 // Get a table value reduced to the range 0 to 5
-s32 modesel_DataTblIdxGet(s32 arg0) {
-    s32 var_v1 = modesel_ByteTbl[arg0];
+s32 modesel_DataTblIdxGet(s32 index) {
+    s32 value = modesel_ByteTbl[index];
 
-    if (var_v1 >= 6) {
-        var_v1 -= 6;
+    if (value >= 6) {
+        value -= 6;
     }
-    return var_v1;
+    return value;
 }
 
 // Return 1 or 2 depending on which half of the range a table value is in
-s32 modesel_DataTblSideGet(s32 arg0) {
-    s32 var_v1 = modesel_ByteTbl[arg0];
+s32 modesel_DataTblSideGet(s32 index) {
+    s32 value = modesel_ByteTbl[index];
     s32 ret;
 
-    if (var_v1 < 6) {
+    if (value < 6) {
         ret = 1;
     } else {
         ret = 2;
@@ -3793,6 +3793,6 @@ s32 modesel_DataTblSideGet(s32 arg0) {
 }
 
 // Get a value from the second byte table
-u8 modesel_DataTbl2Get(s32 arg0) {
-    return modesel_ByteTbl2[arg0];
+u8 modesel_DataTbl2Get(s32 index) {
+    return modesel_ByteTbl2[index];
 }

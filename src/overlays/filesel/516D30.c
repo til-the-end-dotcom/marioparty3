@@ -509,12 +509,12 @@ u32 filesel_MesDup(u32 data) {
     return data;
 }
 
-s16 filesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 filesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 filesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 filesel_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2);
-s16 filesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
-s16 filesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
+s16 filesel_WinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 filesel_WinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 filesel_WinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 filesel_WinHelpCreate(s32 mesNum, s16 x, s16 y);
+s16 filesel_WinHelpCreateB(s32 mesNum, s16 x, s16 y);
+s16 filesel_WinChoiceCreate(s32 mesNum, s16 x, s16 y);
 typedef s16 (*FileselDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*FileselDraw4)(u32, s16, s16, s16);
 
@@ -560,114 +560,114 @@ void filesel_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) 
 
 // Create a message window.
 s16 filesel_WinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0, 0x40, 0x40);
-    HuWinMesColSet(temp_v0, 7);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0, 0x40, 0x40);
+    HuWinMesColSet(win, 7);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a message window of the second style.
 s16 filesel_WinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)4);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 1);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)4);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 1);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a message window of the third style.
 s16 filesel_WinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 7, 0xFF, 0xFF, 0xFF);
-    HuWinMesPalSet(temp_v0, 0, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 3, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 6);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 7, 0xFF, 0xFF, 0xFF);
+    HuWinMesPalSet(win, 0, 0, 0, 0);
+    HuWinMesPalSet(win, 3, 0, 0, 0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 6);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a help window with colored button icons.
 s16 filesel_WinHelpCreate(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a second style of help window.
 s16 filesel_WinHelpCreateB(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x14);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x14);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 0);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a window with choices.
 s16 filesel_WinChoiceCreate(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinPadMaskSet(win, 1);
+    HuWinStyledOpen(win, 0);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Clear the window table.
@@ -729,7 +729,7 @@ void filesel_WinDispOff(s32 slot) {
 
 // Replace the text of a window.
 void filesel_WinMesSet(s32 slot, u32 mesNum) {
-    u32 temp_v0;
+    u32 mes;
 
     HuWinMesClear(filesel_WinTbl[slot].unk_00);
     if (filesel_WinTbl[slot].unk_04 != 0) {
@@ -737,12 +737,12 @@ void filesel_WinMesSet(s32 slot, u32 mesNum) {
         filesel_WinTbl[slot].unk_04 = 0;
     }
 
-    temp_v0 = filesel_MesDup(mesNum);
+    mes = filesel_MesDup(mesNum);
     // pointer check
-    if (temp_v0 > 0x80000000U) {
-        filesel_WinTbl[slot].unk_04 = temp_v0;
+    if (mes > 0x80000000U) {
+        filesel_WinTbl[slot].unk_04 = mes;
     }
-    HuWinMesSet(filesel_WinTbl[slot].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(filesel_WinTbl[slot].unk_00, mes, -1, -1);
 }
 
 // Set text that is inserted into a window's message.
@@ -1520,9 +1520,9 @@ enum OptionsFileSelect {
 // TODO: can the gotos be removed?
 // main function for handling input when an option hasn't been select yet
 // Let the player move between the files and return the choice
-u32 filesel_FileSelectLoop(s32 arg0) {
-    s32 temp_v0;
-    u32 temp_v1;
+u32 filesel_FileSelectLoop(s32 option) {
+    s32 stickButtons;
+    u32 emptyCount;
     s32 animTimerAdjusted;
     s32 animTimer;
     u16 pressedInput;
@@ -1532,19 +1532,19 @@ u32 filesel_FileSelectLoop(s32 arg0) {
 
     animTimer = 0;
 
-    if (arg0 < 0) {
-        arg0 = 0;
+    if (option < 0) {
+        option = 0;
     }
 
-    selectedOption = arg0;
+    selectedOption = option;
     cursorIndex = selectedOption;
     unkValue = UNK_VALUE;
 
     while (1) {
         pressedInput = D_800D1244_main;
-        temp_v0 = filesel_StickButtonsGet(0);
-        if (temp_v0 != -1) {
-            pressedInput |= temp_v0;
+        stickButtons = filesel_StickButtonsGet(0);
+        if (stickButtons != -1) {
+            pressedInput |= stickButtons;
         }
         if (D_800D5558_main[0] & A_BUTTON) {
             switch (selectedOption) {
@@ -1580,7 +1580,7 @@ u32 filesel_FileSelectLoop(s32 arg0) {
             case OPTION_FILE0:
             case OPTION_FILE1:
             case OPTION_FILE2:
-                temp_v1 = filesel_EmptyFileCount();
+                emptyCount = filesel_EmptyFileCount();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
                     filesel_WinMesSet(4, 0x2A00);
                     filesel_AnimReset(selectedOption);
@@ -1597,7 +1597,7 @@ u32 filesel_FileSelectLoop(s32 arg0) {
                 } else if (pressedInput & (U_JPAD | D_JPAD)) {
                     if (pressedInput & U_JPAD) {
                         cursorIndex = OPTION_COPY;
-                        if ((temp_v1 - 1) < (OPTION_FILES_END - 1)) {
+                        if ((emptyCount - 1) < (OPTION_FILES_END - 1)) {
                             filesel_WinMesSet(4, 0x2A01);
                         } else {
                             filesel_WinMesSet(4, 0x2A03);
@@ -1612,9 +1612,9 @@ u32 filesel_FileSelectLoop(s32 arg0) {
                 }
                 break;
             case OPTION_COPY:
-                temp_v1 = filesel_EmptyFileCount();
+                emptyCount = filesel_EmptyFileCount();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
-                    if (temp_v1 == 0) {
+                    if (emptyCount == 0) {
                         filesel_WinMesSet(4, 0x2A13);
                     } else {
                         filesel_WinMesSet(4, 0x2A07);
@@ -1627,10 +1627,10 @@ u32 filesel_FileSelectLoop(s32 arg0) {
                 }
                 break;
             case OPTION_ERASE:
-                temp_v1 = filesel_EmptyFileCount();
+                emptyCount = filesel_EmptyFileCount();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
                     cursorIndex = OPTION_FILES_END;
-                    if ((temp_v1 - 1) < 2) {
+                    if ((emptyCount - 1) < 2) {
                         filesel_WinMesSet(4, 0x2A01);
                     } else {
                         filesel_WinMesSet(4, 0x2A03);
@@ -1695,27 +1695,27 @@ u32 filesel_FileSelectLoop(s32 arg0) {
 }
 
 // Ask for and store the name of a new file
-s32 filesel_NameAsk(s32 arg0) {
+s32 filesel_NameAsk(s32 fileNo) {
     u8 buf[32]; // TODO: figure out correct type of this
-    s32 temp_s0;
+    s32 result;
 
     bzero(&buf, sizeof(buf));
-    filesel_FileNameSet(arg0, buf);
+    filesel_FileNameSet(fileNo, buf);
     HuPrcSleep(3);
     filesel_WinMesSet(4, 0x2A11);
-    temp_s0 = filesel_NameEntryRun(arg0);
+    result = filesel_NameEntryRun(fileNo);
     HuPrcSleep(3);
-    return temp_s0;
+    return result;
 }
 
 // Ask the player to confirm the name
-s32 filesel_NameConfirm(s32 arg0) {
-    s32 temp_s0;
+s32 filesel_NameConfirm(s32 fileNo) {
+    s32 result;
 
     HuPrcSleep(3);
-    temp_s0 = filesel_NameEntryRun(arg0);
+    result = filesel_NameEntryRun(fileNo);
     HuPrcSleep(3);
-    return temp_s0;
+    return result;
 }
 
 // Move a pointer over the options of a small menu
@@ -2182,16 +2182,16 @@ void filesel_CursorPosGet(s32 unused, u32 idx, s32 *outX, s32 *outY) {
 }
 
 // Put a cursor on a menu entry
-void filesel_CursorPosSet(s32 arg0, u32 arg1) {
+void filesel_CursorPosSet(s32 slot, u32 item) {
     s32 x;
     s32 y;
 
-    filesel_CursorPosGet(arg0, arg1, &x, &y);
-    filesel_SprPosSet(arg0, x, y);
+    filesel_CursorPosGet(slot, item, &x, &y);
+    filesel_SprPosSet(slot, x, y);
 }
 
 // Does nothing
-void filesel_CursorStub(s32 arg0, u32 arg1) {
+void filesel_CursorStub(s32 slot, u32 item) {
 }
 
 // Slide a cursor to a menu entry
@@ -2214,7 +2214,7 @@ void filesel_CursorMove(s32 obj, u32 idx) {
 }
 
 // Run the name entry screen
-s32 filesel_NameEntryRun(s32 arg0) {
+s32 filesel_NameEntryRun(s32 fileNo) {
     Vec2f pos = { 39.0f, 95.0f };
     u8 buf[0x20];
     s16 win;
@@ -2283,7 +2283,7 @@ s32 filesel_NameEntryRun(s32 arg0) {
     filesel_SprDispOffExec(0x34);
     filesel_NameChangedF = 0;
     bzero(buf, 0x20);
-    filesel_FileNameGet(arg0, buf);
+    filesel_FileNameGet(fileNo, buf);
     filesel_WinCreate(10, (u32)buf, 0x68, 0x2E, 0x3E, 0x14, 2);
     win = filesel_WinIdGet(10);
     HuWinAttrChange(win, 0x80000, 0x80000);
@@ -2296,14 +2296,14 @@ s32 filesel_NameEntryRun(s32 arg0) {
     filesel_WinMesSet(10, (u32)buf);
     filesel_WinScaleSet(10, 1.0f, 1.0f);
     filesel_NameSave(buf);
-    ret = filesel_NameDone(arg0);
+    ret = filesel_NameDone(fileNo);
     if (ret != 0) {
         filesel_NameRestore(buf);
         if (buf[0] == 0 && buf[1] == 0) {
             ret = 0;
         } else {
-            filesel_FileNameSet(arg0, buf);
-            filesel_WinMesSet(arg0 + 1, (u32)buf);
+            filesel_FileNameSet(fileNo, buf);
+            filesel_WinMesSet(fileNo + 1, (u32)buf);
         }
     }
     filesel_SprDispOffExecB(0x13);
@@ -3329,7 +3329,7 @@ s32 filesel_NameDoneConfirm(s32 file) {
 
 
 // Create the sprites of the story progress panel
-void filesel_StoryRecordSprCreate(s32 arg0) {
+void filesel_StoryRecordSprCreate(s32 fileNo) {
     u8 ab[2];
     FileselBytes6 tbl;
     s32 x;
@@ -3337,7 +3337,7 @@ void filesel_StoryRecordSprCreate(s32 arg0) {
     s32 v;
     s16 m;
 
-    filesel_StoryProgressGet(filesel_Files[arg0].story.unk_1C, &ab[0], &ab[1]);
+    filesel_StoryProgressGet(filesel_Files[fileNo].story.unk_1C, &ab[0], &ab[1]);
     x = 0x50;
     y = 0x68;
     filesel_SprLoadCreate(0x14, 0x1F0001);
@@ -3347,13 +3347,13 @@ void filesel_StoryRecordSprCreate(s32 arg0) {
     filesel_SprLoadCreate(0x15, 0x1F0004);
     filesel_SprPriSet(0x15, 5);
     filesel_SprPosSet(0x15, x, y - 16);
-    filesel_SprBankSet(0x15, filesel_Files[arg0].story.chapter, 0);
+    filesel_SprBankSet(0x15, filesel_Files[fileNo].story.chapter, 0);
     filesel_SprDispOffExec(0x15);
     tbl = filesel_NumberOrder;
     filesel_SprLoadCreate(0x16, 0x1F0003);
     filesel_SprPosSet(0x16, x, y + 3);
     filesel_SprPriSet(0x16, 6);
-    filesel_SprBankSet(0x16, tbl.v[filesel_Files[arg0].story.unk_18], 0);
+    filesel_SprBankSet(0x16, tbl.v[filesel_Files[fileNo].story.unk_18], 0);
     filesel_SprDispOffExec(0x16);
     filesel_SprLoadCreate(0x17, 0x1F000C);
     filesel_SprPriSet(0x17, 5);
@@ -3394,25 +3394,25 @@ void filesel_StoryRecordSprCreate(s32 arg0) {
     filesel_SprPriSet(0x1A, 5);
     filesel_SprPosSet(0x1A, x + 8, y + 44);
     filesel_SprBankSet(0x1A, 1, 0);
-    v = filesel_Files[arg0].story.turn % 10;
+    v = filesel_Files[fileNo].story.turn % 10;
     filesel_SprBankSet(0x1A, v, 0);
     filesel_SprDispOffExec(0x1A);
     filesel_SprCreate(0x1B, 0x1A);
     filesel_SprPriSet(0x1B, 5);
     filesel_SprPosSet(0x1B, x, y + 44);
-    v = filesel_Files[arg0].story.turn / 10;
+    v = filesel_Files[fileNo].story.turn / 10;
     filesel_SprBankSet(0x1B, v, 0);
     filesel_SprDispOffExec(0x1B);
     filesel_SprCreate(0x1C, 0x1A);
     filesel_SprPriSet(0x1C, 5);
     filesel_SprPosSet(0x1C, x + 32, y + 44);
-    v = filesel_Files[arg0].story.total % 10;
+    v = filesel_Files[fileNo].story.total % 10;
     filesel_SprBankSet(0x1C, v, 0);
     filesel_SprDispOffExec(0x1C);
     filesel_SprCreate(0x1D, 0x1A);
     filesel_SprPriSet(0x1D, 5);
     filesel_SprPosSet(0x1D, x + 24, y + 44);
-    v = filesel_Files[arg0].story.total / 10;
+    v = filesel_Files[fileNo].story.total / 10;
     filesel_SprBankSet(0x1D, v, 0);
     filesel_SprDispOffExec(0x1D);
     filesel_SprLoadCreate(0x1E, 0x1F0028);
@@ -3423,7 +3423,7 @@ void filesel_StoryRecordSprCreate(s32 arg0) {
 }
 
 // Create the sprites of the party progress panel
-void filesel_PartyRecordSprCreate(s32 arg0) {
+void filesel_PartyRecordSprCreate(s32 fileNo) {
     s32 x;
     s32 y;
     s32 v;
@@ -3448,12 +3448,12 @@ void filesel_PartyRecordSprCreate(s32 arg0) {
     filesel_SprLoadCreate(0x21, 0x1F000B);
     filesel_SprPriSet(0x21, 5);
     filesel_SprPosSet(0x21, x, y - 11);
-    filesel_SprBankSet(0x21, filesel_Files[arg0].summary[1].board, 0);
+    filesel_SprBankSet(0x21, filesel_Files[fileNo].summary[1].board, 0);
     filesel_SprDispOffExec(0x21);
     filesel_SprLoadCreate(0x29, 0x1F000A);
     filesel_SprPriSet(0x29, 5);
     filesel_SprPosSet(0x29, x, y + 32);
-    filesel_SprBankSet(0x29, filesel_Files[arg0].summary[0].board, 0);
+    filesel_SprBankSet(0x29, filesel_Files[fileNo].summary[0].board, 0);
     filesel_SprDispOffExec(0x29);
     if (_CheckFlag(0x16) == 0) {
         filesel_SprLoadCreate(0x22, 0x1F0009);
@@ -3468,25 +3468,25 @@ void filesel_PartyRecordSprCreate(s32 arg0) {
     filesel_SprLoadCreate(0x23, 0x1F0007);
     filesel_SprPriSet(0x23, 5);
     filesel_SprPosSet(0x23, x + 8, y + 5);
-    v = filesel_Files[arg0].summary[1].turn % 10;
+    v = filesel_Files[fileNo].summary[1].turn % 10;
     filesel_SprBankSet(0x23, v, 0);
     filesel_SprDispOffExec(0x23);
     filesel_SprCreate(0x24, 0x23);
     filesel_SprPriSet(0x24, 5);
     filesel_SprPosSet(0x24, x, y + 5);
-    v = filesel_Files[arg0].summary[1].turn / 10;
+    v = filesel_Files[fileNo].summary[1].turn / 10;
     filesel_SprBankSet(0x24, v, 0);
     filesel_SprDispOffExec(0x24);
     filesel_SprCreate(0x25, 0x23);
     filesel_SprPriSet(0x25, 5);
     filesel_SprPosSet(0x25, x + 32, y + 5);
-    v = filesel_Files[arg0].summary[1].total % 10;
+    v = filesel_Files[fileNo].summary[1].total % 10;
     filesel_SprBankSet(0x25, v, 0);
     filesel_SprDispOffExec(0x25);
     filesel_SprCreate(0x26, 0x23);
     filesel_SprPriSet(0x26, 5);
     filesel_SprPosSet(0x26, x + 24, y + 5);
-    v = filesel_Files[arg0].summary[1].total / 10;
+    v = filesel_Files[fileNo].summary[1].total / 10;
     filesel_SprBankSet(0x26, v, 0);
     filesel_SprDispOffExec(0x26);
     filesel_SprLoadCreate(0x27, 0x1F0028);
@@ -3507,28 +3507,28 @@ void filesel_PartyRecordSprCreate(s32 arg0) {
     filesel_SprLoadCreate(0x2B, 0x1F0007);
     filesel_SprPriSet(0x2B, 5);
     filesel_SprPosSet(0x2B, x + 8, y + 48);
-    v = filesel_Files[arg0].summary[0].turn % 10;
+    v = filesel_Files[fileNo].summary[0].turn % 10;
     filesel_SprBankSet(0x2B, v, 0);
     filesel_SprDispOffExec(0x2B);
     filesel_SprCreate(0x2C, 0x2B);
     filesel_SprPriSet(0x2C, 5);
     filesel_SprPosSet(0x2C, x, y + 48);
-    v = filesel_Files[arg0].summary[0].turn / 10;
+    v = filesel_Files[fileNo].summary[0].turn / 10;
     filesel_SprBankSet(0x2C, v, 0);
     filesel_SprDispOffExec(0x2C);
     filesel_SprCreate(0x2D, 0x2B);
     filesel_SprPriSet(0x2D, 5);
     filesel_SprPosSet(0x2D, x + 32, y + 48);
-    v = filesel_Files[arg0].summary[0].total % 10;
+    v = filesel_Files[fileNo].summary[0].total % 10;
     filesel_SprBankSet(0x2D, v, 0);
     filesel_SprDispOffExec(0x2D);
     filesel_SprCreate(0x2E, 0x2B);
     filesel_SprPriSet(0x2E, 5);
     filesel_SprPosSet(0x2E, x + 24, y + 48);
-    v = filesel_Files[arg0].summary[0].total / 10;
+    v = filesel_Files[fileNo].summary[0].total / 10;
     filesel_SprBankSet(0x2E, v, 0);
     filesel_SprDispOffExec(0x2E);
-    if (filesel_Files[arg0].summary[0].total != 20) {
+    if (filesel_Files[fileNo].summary[0].total != 20) {
         filesel_SprLoadCreate(0x2F, 0x1F0027);
         filesel_SprPosSet(0x2F, x, y + 44);
     } else {
@@ -4024,15 +4024,15 @@ void filesel_FileMarkPosSet(u32 idx, s32 on) {
 }
 
 // Show the label of a file
-void filesel_FileLabelDispOn(s32 arg0) {
-    filesel_SprDispOn(arg0 + 0xD);
-    filesel_WinDispOn(arg0 + 1);
+void filesel_FileLabelDispOn(s32 fileNo) {
+    filesel_SprDispOn(fileNo + 0xD);
+    filesel_WinDispOn(fileNo + 1);
 }
 
 // Hide the label of a file
-void filesel_FileLabelDispOff(s32 arg0) {
-    filesel_SprDispOffExecB(arg0 + 0xD);
-    filesel_WinDispOff(arg0 + 1);
+void filesel_FileLabelDispOff(s32 fileNo) {
+    filesel_SprDispOffExecB(fileNo + 0xD);
+    filesel_WinDispOff(fileNo + 1);
 }
 
 // Bring a model into view along a path
@@ -4091,11 +4091,11 @@ void filesel_ModelEnterUpdate(omObjData *obj) {
 }
 
 // Start bringing a model into view
-omObjData *filesel_ModelEnterStart(s32 index, s32 arg1) {
+omObjData *filesel_ModelEnterStart(s32 index, s32 modelNo) {
     omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelEnterUpdate);
 
     obj->work[0] = index;
-    obj->work[1] = arg1;
+    obj->work[1] = modelNo;
     obj->work[2] = 0;
     filesel_ModelDispOff(index);
     filesel_ModelDispOff(index + 3);
@@ -4155,11 +4155,11 @@ void filesel_ModelLeaveUpdate(omObjData *obj) {
 }
 
 // Start taking a model out of view
-void filesel_ModelLeaveStart(s32 arg0, s32 arg1) {
+void filesel_ModelLeaveStart(s32 index, s32 modelNo) {
     omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelLeaveUpdate);
 
-    obj->work[0] = arg0;
-    obj->work[1] = arg1;
+    obj->work[0] = index;
+    obj->work[1] = modelNo;
     obj->work[2] = 0;
 }
 
@@ -4228,12 +4228,12 @@ void filesel_ModelFlyStop(s32 index) {
 }
 
 // Start flying a model toward the corner
-void filesel_ModelFlyStart(s32 index, s32 arg1) {
+void filesel_ModelFlyStart(s32 index, s32 modelNo) {
     omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelFlyUpdate);
 
     obj->work[0] = index;
     filesel_ModelMove[index].obj = obj;
-    filesel_ModelMove[index].unk_08 = arg1;
+    filesel_ModelMove[index].unk_08 = modelNo;
     filesel_ModelMove[index].unk_04 = 0;
 }
 
@@ -4302,13 +4302,13 @@ void filesel_ModelFlyBackStop(s32 index) {
 }
 
 // Start that flight
-void filesel_ModelFlyBackStart(s32 index, s32 arg1) {
+void filesel_ModelFlyBackStart(s32 index, s32 modelNo) {
     omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelFlyBackUpdate);
 
     obj->work[0] = index;
     filesel_ModelMove[index].obj = obj;
     filesel_ModelMove[index].unk_04 = 0;
-    filesel_ModelMove[index].unk_08 = arg1;
+    filesel_ModelMove[index].unk_08 = modelNo;
 }
 
 // Move a model between two points
@@ -4717,78 +4717,78 @@ void filesel_FilesRead(void) {
 }
 
 // Clear the story summary of a file, then fill it in if a story game is saved (flag 0x18).
-void filesel_StorySummaryRead(s32 arg0) {
+void filesel_StorySummaryRead(s32 fileNo) {
     u8 a;
     u8 b;
     s8 n;
 
-    filesel_Files[arg0].story.chapter = 0;
-    filesel_Files[arg0].story.unk_04 = 0;
-    filesel_Files[arg0].story.unk_08 = 0;
-    filesel_Files[arg0].story.length = 0;
-    filesel_Files[arg0].story.turn = 99;
-    filesel_Files[arg0].story.total = 99;
-    filesel_Files[arg0].story.unk_18 = 0;
-    filesel_Files[arg0].story.unk_1C = 0;
+    filesel_Files[fileNo].story.chapter = 0;
+    filesel_Files[fileNo].story.unk_04 = 0;
+    filesel_Files[fileNo].story.unk_08 = 0;
+    filesel_Files[fileNo].story.length = 0;
+    filesel_Files[fileNo].story.turn = 99;
+    filesel_Files[fileNo].story.total = 99;
+    filesel_Files[fileNo].story.unk_18 = 0;
+    filesel_Files[fileNo].story.unk_1C = 0;
     if (_CheckFlag(0x18) != 0) {
         filesel_StoryFlagCheck();
-        filesel_Files[arg0].story.chapter = GwStory.unk1;
-        filesel_Files[arg0].story.unk_1C = GwStory.unk0;
+        filesel_Files[fileNo].story.chapter = GwStory.unk1;
+        filesel_Files[fileNo].story.unk_1C = GwStory.unk0;
         filesel_StoryProgressGet(GwStory.unk0, &a, &b);
-        filesel_Files[arg0].story.unk_04 = b;
-        filesel_Files[arg0].story.unk_08 = a;
-        filesel_Files[arg0].story.length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
-        filesel_Files[arg0].story.turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
-        filesel_Files[arg0].story.total = ((n = GwSystem.total_turns) < 100) ? n : 99;
-        filesel_Files[arg0].story.unk_18 = GwStory.unk2;
+        filesel_Files[fileNo].story.unk_04 = b;
+        filesel_Files[fileNo].story.unk_08 = a;
+        filesel_Files[fileNo].story.length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
+        filesel_Files[fileNo].story.turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
+        filesel_Files[fileNo].story.total = ((n = GwSystem.total_turns) < 100) ? n : 99;
+        filesel_Files[fileNo].story.unk_18 = GwStory.unk2;
     }
 }
 
 void SLLoadBoard(void);
 
 // Clear the board game summary of a file, then fill it in if a board game is saved (flag 0x16).
-void filesel_BoardSummaryRead(s32 arg0) {
+void filesel_BoardSummaryRead(s32 fileNo) {
     s8 n;
 
-    filesel_Files[arg0].summary[1].mode = 0;
-    filesel_Files[arg0].summary[1].board = 0;
-    filesel_Files[arg0].summary[1].length = 0;
-    filesel_Files[arg0].summary[1].turn = 0;
-    filesel_Files[arg0].summary[1].total = 99;
+    filesel_Files[fileNo].summary[1].mode = 0;
+    filesel_Files[fileNo].summary[1].board = 0;
+    filesel_Files[fileNo].summary[1].length = 0;
+    filesel_Files[fileNo].summary[1].turn = 0;
+    filesel_Files[fileNo].summary[1].total = 99;
     if (_CheckFlag(0x16) != 0) {
         SLLoadBoard();
-        filesel_Files[arg0].summary[1].unk_00[0] = 0;
-        filesel_Files[arg0].summary[1].unk_00[1] = 1;
-        filesel_Files[arg0].summary[1].unk_00[2] = 2;
-        filesel_Files[arg0].summary[1].unk_00[3] = 3;
-        filesel_Files[arg0].summary[1].mode = (GwSystem.playMode ^ 1) & 1;
-        filesel_Files[arg0].summary[1].board = GwSystem.current_board_index;
-        filesel_Files[arg0].summary[1].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
-        filesel_Files[arg0].summary[1].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
-        filesel_Files[arg0].summary[1].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
+        filesel_Files[fileNo].summary[1].unk_00[0] = 0;
+        filesel_Files[fileNo].summary[1].unk_00[1] = 1;
+        filesel_Files[fileNo].summary[1].unk_00[2] = 2;
+        filesel_Files[fileNo].summary[1].unk_00[3] = 3;
+        filesel_Files[fileNo].summary[1].mode = (GwSystem.playMode ^ 1) & 1;
+        filesel_Files[fileNo].summary[1].board = GwSystem.current_board_index;
+        filesel_Files[fileNo].summary[1].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
+        filesel_Files[fileNo].summary[1].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
+        filesel_Files[fileNo].summary[1].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
     }
 }
 
 // Clear the duel summary of a file, then fill it in if a duel is saved (flag 0x17).
-void filesel_DuelSummaryRead(s32 arg0) {
+void filesel_DuelSummaryRead(s32 fileNo) {
     s8 n;
 
-    filesel_Files[arg0].summary[0].mode = 0;
-    filesel_Files[arg0].summary[0].board = 0;
-    filesel_Files[arg0].summary[0].length = 0;
-    filesel_Files[arg0].summary[0].turn = 0;
-    filesel_Files[arg0].summary[0].total = 99;
+    filesel_Files[fileNo].summary[0].mode = 0;
+    filesel_Files[fileNo].summary[0].board = 0;
+    filesel_Files[fileNo].summary[0].length = 0;
+    filesel_Files[fileNo].summary[0].turn = 0;
+    filesel_Files[fileNo].summary[0].total = 99;
     if (_CheckFlag(0x17) != 0) {
         SLLoadDuel();
-        filesel_Files[arg0].summary[0].unk_00[0] = 0;
-        filesel_Files[arg0].summary[0].unk_00[1] = 1;
-        filesel_Files[arg0].summary[0].unk_00[2] = 2;
-        filesel_Files[arg0].summary[0].unk_00[3] = 3;
-        filesel_Files[arg0].summary[0].mode = (((u8)GwSystem.playMode >> 1) ^ 1) & 1;
-        filesel_Files[arg0].summary[0].board = GwSystem.current_board_index;
-        filesel_Files[arg0].summary[0].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
-        filesel_Files[arg0].summary[0].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
-        filesel_Files[arg0].summary[0].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
+        filesel_Files[fileNo].summary[0].unk_00[0] = 0;
+        filesel_Files[fileNo].summary[0].unk_00[1] = 1;
+        filesel_Files[fileNo].summary[0].unk_00[2] = 2;
+        filesel_Files[fileNo].summary[0].unk_00[3] = 3;
+        filesel_Files[fileNo].summary[0].mode = (((u8)GwSystem.playMode >> 1) ^ 1) & 1;
+        filesel_Files[fileNo].summary[0].board = GwSystem.current_board_index;
+        filesel_Files[fileNo].summary[0].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
+        filesel_Files[fileNo].summary[0].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
+        filesel_Files[fileNo].summary[0].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
     }
 }
 
@@ -4858,16 +4858,16 @@ void filesel_FileInfoClear(s32 file) {
 }
 
 // Set the name of a file
-s32 filesel_FileNameSet(s32 arg0, u8 *arg1) {
+s32 filesel_FileNameSet(s32 fileNo, u8 *name) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        filesel_Files[arg0].unk_01[i] = arg1[i];
+        filesel_Files[fileNo].unk_01[i] = name[i];
     }
 
     // terminate string
-    filesel_Files[arg0].unk_01[i] = '\0';
-    filesel_Files[arg0].unk_01[i + 1] = '\0';
+    filesel_Files[fileNo].unk_01[i] = '\0';
+    filesel_Files[fileNo].unk_01[i + 1] = '\0';
     return i;
 }
 

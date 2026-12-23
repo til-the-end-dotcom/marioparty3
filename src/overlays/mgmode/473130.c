@@ -32,8 +32,8 @@ extern struct MgModeSpr mgmode_RuleSignSprDefs;
 extern s16 mgmode_RuleSignRandomSpr;
 extern s16 D_800D03FC[];
 extern u8 D_800D1720_main[];
-extern s16 D_8011B950_mgmode;
-extern s16 D_8011B95A_mgmode;
+extern s16 mgmode_ExitEventNo;
+extern s16 mgmode_ExitOvlNo;
 extern u8 mgmode_ExitRequestF;
 extern u16 mgmode_ExitType;
 s32 mgmode_SprSetCreate(struct MgModeSpr *);
@@ -102,7 +102,7 @@ extern s16 mgmode_MesWin;
 extern s16 mgmode_GameGuyMotionA;
 extern s16 mgmode_GameGuyMotionB;
 extern s16 mgmode_ControllerNo;
-extern s16 D_8011B884_mgmode;
+extern s16 mgmode_DepthClearF;
 extern f32 mgmode_CameraFar;
 extern u16 mgmode_Models[];
 extern u16 mgmode_GameGuyModel;
@@ -201,7 +201,7 @@ void mgmode_BattleSetup(void) {
         HuWinMesSet(mgmode_MesWin, 0x5600, -1, -1);
         HuWinPortraitOpen(mgmode_MesWin);
     } else {
-        D_8011B884_mgmode = 1;
+        mgmode_DepthClearF = 1;
         if (mgmode_RouletteNext() == 0) {
             mgmode_ViewMove(5, 10, 1, -1);
             HuAudSeqPlay(0x4C);
@@ -497,8 +497,8 @@ void mgmode_RuleSignShow(void) {
                 D_800CB890_main[2] = 100;
                 omOvlHisChg(0, 0x69, 4, 0x84);
                 mgmode_ExitRequestF = 1;
-                D_8011B95A_mgmode = 0x70;
-                D_8011B950_mgmode = 0;
+                mgmode_ExitOvlNo = 0x70;
+                mgmode_ExitEventNo = 0;
                 mgmode_ExitType = 2;
                 if (D_800D4194_main == 0 || D_800D4194_main == 3) {
                     for (i = 0; i < 4; i++) {
@@ -1023,8 +1023,8 @@ extern s16 D_800D03FC[];
 extern u8 D_800D1720_main[];
 extern omOvlHisData D_800D4190_main;
 extern s16 mgmode_MesWin;
-extern s16 D_8011B950_mgmode;
-extern s16 D_8011B95A_mgmode;
+extern s16 mgmode_ExitEventNo;
+extern s16 mgmode_ExitOvlNo;
 extern u8 mgmode_ExitRequestF;
 extern u16 mgmode_ExitType;
 void mgmode_ViewSet(s32);
@@ -1261,8 +1261,8 @@ s32 mgmode_RouletteNext(void) {
     GwSystem.minigame_index = ((s8 *)&D_800CE29C_main)[1] + 1;
     omOvlHisChg(0, 0x69, 4, 0x84);
     mgmode_ExitRequestF = 1;
-    D_8011B95A_mgmode = 0x70;
-    D_8011B950_mgmode = 0;
+    mgmode_ExitOvlNo = 0x70;
+    mgmode_ExitEventNo = 0;
     mgmode_ExitType = 2;
     if (D_800D4194_main == 0 || D_800D4194_main == 3) {
         for (i = 0; i < 4; i++) {

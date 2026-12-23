@@ -38,12 +38,12 @@ extern u8 mgmode_GameList[8][20];
 extern u8 mgmode_GameListCount[8];
 extern u8 mgmode_LockedList[8][20];
 extern u8 mgmode_LockedListCount[8];
-extern u8 D_8011B75F_mgmode;
-extern u8 D_8011B760_mgmode;
-extern u8 D_8011B761_mgmode;
-extern u16 D_8011B77A_mgmode;
-extern u16 D_8011B80A_mgmode;
-extern s16 D_8011B94E_mgmode;
+extern u8 mgmode_ExtraGame41No;
+extern u8 mgmode_ExtraGame46No;
+extern u8 mgmode_ExtraGame47No;
+extern u16 mgmode_PlayedCount;
+extern u16 mgmode_ListedCount;
+extern s16 mgmode_ExtraGameSlots;
 
 extern s16 mgmode_DebugModel;
 extern u8 mgmode_DebugOn;
@@ -63,7 +63,7 @@ void mgmode_ExitUpdate(omObjData *);
 extern u8 mgmode_ExitRequestF;
 extern s16 mgmode_ExitType;
 
-extern s16 D_8011B884_mgmode;
+extern s16 mgmode_DepthClearF;
 extern Gfx mgmode_DepthClearDl[];
 
 extern s16 D_800CB890_main[];
@@ -84,8 +84,8 @@ void mgmode_GameListsMake(s32);
 void HmfLightStatSet(s32, s32, s32);
 void mgmode_SceneStart(void);
 extern s16 mgmode_ControllerNo;
-extern u8 D_8011B8A4_mgmode;
-extern u8 D_8011B778_mgmode;
+extern u8 mgmode_Flag1DSetF;
+extern u8 mgmode_TypeHasThreeF;
 extern s16 mgmode_TypeCounts[];
 void mgmode_CameraProc(void);
 void mgmode_BattleSetup(void);
@@ -184,18 +184,18 @@ void mgmode_SceneSetup(void) {
     m = &HmfModelData[D_800D0468_main];
     m->unk00 = (m->unk00 & 0xF9) | 3;
     Hu3DModelCameraSet(D_800D0468_main, 1);
-    D_8011B8A4_mgmode = 0;
-    D_8011B778_mgmode = 0;
+    mgmode_Flag1DSetF = 0;
+    mgmode_TypeHasThreeF = 0;
     for (i = 0; i < 6; i++) {
         if (mgmode_TypeCounts[i] >= 3) {
-            D_8011B778_mgmode = 1;
+            mgmode_TypeHasThreeF = 1;
             break;
         }
     }
     if (_CheckFlag(0x1D) != 0) {
-        D_8011B8A4_mgmode = 1;
+        mgmode_Flag1DSetF = 1;
     }
-    D_8011B884_mgmode = 0;
+    mgmode_DepthClearF = 0;
     Hu3DModelCameraSet(Hu3DHookFuncCreate(0, (void *)mgmode_DepthClear, 0), 2);
     for (i = 0; i < 4; i++) {
         D_800CB8B1_main[i] = 0;
@@ -206,7 +206,7 @@ void mgmode_SceneSetup(void) {
     }
 }
 
-const u8 D_8011A400_mgmode[] = "00";
+const u8 mgmode_BlankNumStr[] = "00";
 
 const u8 mgmode_DoorPartNameB[] = "door_b";
 
@@ -221,22 +221,22 @@ typedef struct MgModeHmfPart {
 extern u8 mgmode_RoomViews[];
 extern void *mgmode_Views;
 extern u8 mgmode_RoomModelPoses[];
-extern const u8 D_8011A400_mgmode[];
+extern const u8 mgmode_BlankNumStr[];
 extern const u8 mgmode_DoorPartNameB[];
 extern const u8 mgmode_DoorPartNameG[];
 extern u8 mgmode_DoorTexB[];
 extern u8 mgmode_DoorTexG[];
 extern u8 mgmode_RoomCursorPlaces[];
 extern s8 D_800D2120_main[];
-extern s16 D_8011A700_mgmode;
+extern s16 mgmode_MenuLevel;
 extern s16 mgmode_InfoWin;
 extern s16 mgmode_MesWin;
 extern s16 mgmode_RoomModelMotions[];
 extern s16 mgmode_Models[];
-extern s16 D_8011B950_mgmode;
+extern s16 mgmode_ExitEventNo;
 extern u8 mgmode_ViewNo;
-extern s16 D_8011B95A_mgmode;
-extern u8 D_80118EB2_mgmode;
+extern s16 mgmode_ExitOvlNo;
+extern u8 mgmode_FlagsSavedF;
 void mgmode_ModelsCreate(void *);
 void mgmode_ModelsAttach(void);
 void mgmode_FloatModelProc(void);
@@ -271,12 +271,12 @@ void mgmode_SceneStart(void) {
     HuWinMesRangeSizeGet(size, 0x5700, 0x570A);
     mgmode_MesWin = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 224 - size[1], size[0], size[1], 0);
     HuWinPadMaskSet(mgmode_MesWin, 1 << mgmode_ControllerNo);
-    HuWinInsertMesSizeSet((u32)D_8011A400_mgmode, 0);
+    HuWinInsertMesSizeSet((u32)mgmode_BlankNumStr, 0);
     HuWinMesRangeSizeGet(size, 0x570B, 0x5728);
     mgmode_InfoWin = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 224 - size[1], size[0], size[1], 0);
     HuWinPadMaskSet(mgmode_InfoWin, 1 << mgmode_ControllerNo);
     if (omovlevtno == 0 || omovlevtno == 6 || omovlevtno == 7) {
-        D_8011A700_mgmode = 0;
+        mgmode_MenuLevel = 0;
         for (i = 0; i < 10; i++) {
             D_800D2120_main[i + 4] = -1;
         }
@@ -330,7 +330,7 @@ void mgmode_SceneStart(void) {
         mgmode_UnlockNewsShow();
         if (omovlevtno == 0 && _CheckFlag(0x11) == 0) {
             _SetFlag(0x11);
-            D_80118EB2_mgmode = 1;
+            mgmode_FlagsSavedF = 1;
             if (mgmode_TypeCounts[0] + mgmode_TypeCounts[1] + mgmode_TypeCounts[2] + mgmode_TypeCounts[3] +
                     mgmode_TypeCounts[4] + mgmode_TypeCounts[5] + mgmode_TypeCounts[7] <
                 0x43) {
@@ -353,18 +353,18 @@ void mgmode_SceneStart(void) {
     } else if (omovlevtno == 1) {
         hmf = HmfModelData[mgmode_Models[0]].hmf;
         ((MgModeHmfPart *)hmf->unk60)[Hu3DObjIndexGet(hmf, "fog")].unk24 = 1;
-        D_8011A700_mgmode = 0;
+        mgmode_MenuLevel = 0;
         mgmode_ViewSet(2);
         Hu3DMotionSet(mgmode_Models[15], mgmode_RoomModelMotions[1]);
         Hu3DMotionAttrChange(mgmode_Models[15], 2, 2);
         mgmode_TypeMenuOpen();
         Hu3DMotionShiftSet(mgmode_Models[15], mgmode_RoomModelMotions[0], 0, 8, 2);
     }
-    if (D_8011B8A4_mgmode != 0) {
+    if (mgmode_Flag1DSetF != 0) {
         hmf = HmfModelData[mgmode_Models[3]].hmf;
         ((MgModeHmfPart *)hmf->unk60)[Hu3DObjIndexGet(hmf, "harigami_g")].unk24 = 1;
     }
-    if (D_8011B778_mgmode != 0) {
+    if (mgmode_TypeHasThreeF != 0) {
         hmf = HmfModelData[mgmode_Models[3]].hmf;
         ((MgModeHmfPart *)hmf->unk60)[Hu3DObjIndexGet(hmf, "harigami_b")].unk24 = 1;
     }
@@ -383,11 +383,11 @@ void mgmode_SceneStart(void) {
                 } else if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
-                    D_8011A700_mgmode = 4;
+                    mgmode_MenuLevel = 4;
                     mgmode_CursorSpeedSet(20);
                     mgmode_CursorPlaceSet(4);
                     mgmode_ViewMove(3, 20, 1, -1);
-                    if (D_8011B8A4_mgmode != 0) {
+                    if (mgmode_Flag1DSetF != 0) {
                         HuWinMesSet(mgmode_MesWin, 0x5703, -1, -1);
                     } else {
                         HuWinMesSet(mgmode_MesWin, 0x5704, -1, -1);
@@ -396,11 +396,11 @@ void mgmode_SceneStart(void) {
                 } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
-                    D_8011A700_mgmode = 2;
+                    mgmode_MenuLevel = 2;
                     mgmode_CursorSpeedSet(20);
                     mgmode_CursorPlaceSet(2);
                     mgmode_ViewMove(4, 20, 1, -1);
-                    if (D_8011B778_mgmode != 0) {
+                    if (mgmode_TypeHasThreeF != 0) {
                         HuWinMesSet(mgmode_MesWin, 0x5706, -1, -1);
                     } else {
                         HuWinMesSet(mgmode_MesWin, 0x5707, -1, -1);
@@ -410,7 +410,7 @@ void mgmode_SceneStart(void) {
                 break;
             case 3:
                 if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
-                    if (D_8011B8A4_mgmode == 0) {
+                    if (mgmode_Flag1DSetF == 0) {
                         HuAudFXPlay(2);
                         HuWinMesSet(mgmode_MesWin, 0x5705, -1, -1);
                         while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -431,8 +431,8 @@ void mgmode_SceneStart(void) {
                         mgmode_ViewMove(0xF, 20, 1, -1);
                         omOvlHisChg(0, 0x69, 7, 0x84);
                         mgmode_ExitRequestF = 1;
-                        D_8011B95A_mgmode = 0x69;
-                        D_8011B950_mgmode = 3;
+                        mgmode_ExitOvlNo = 0x69;
+                        mgmode_ExitEventNo = 3;
                         mgmode_ExitType = 0x82;
                         HuAudSeqFadeOut(60);
                         while (1) {
@@ -443,7 +443,7 @@ void mgmode_SceneStart(void) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(20);
-                    D_8011A700_mgmode = 0;
+                    mgmode_MenuLevel = 0;
                     mgmode_CursorPlaceSet(0);
                     mgmode_ViewMove(1, 20, 1, -1);
                     HuWinMesSet(mgmode_MesWin, 0x5702, -1, -1);
@@ -452,7 +452,7 @@ void mgmode_SceneStart(void) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(10);
-                    D_8011A700_mgmode = 3;
+                    mgmode_MenuLevel = 3;
                     mgmode_CursorPlaceSet(3);
                     mgmode_ViewMove(5, 10, 1, -1);
                     HuWinMesSet(mgmode_MesWin, 0x5709, -1, -1);
@@ -461,7 +461,7 @@ void mgmode_SceneStart(void) {
                 break;
             case 4:
                 if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
-                    if (D_8011B778_mgmode == 0) {
+                    if (mgmode_TypeHasThreeF == 0) {
                         HuAudFXPlay(2);
                         HuWinMesSet(mgmode_MesWin, 0x5708, -1, -1);
                         while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -482,8 +482,8 @@ void mgmode_SceneStart(void) {
                         mgmode_ViewMove(0xE, 20, 1, -1);
                         omOvlHisChg(0, 0x69, 6, 0x84);
                         mgmode_ExitRequestF = 1;
-                        D_8011B95A_mgmode = 0x69;
-                        D_8011B950_mgmode = 2;
+                        mgmode_ExitOvlNo = 0x69;
+                        mgmode_ExitEventNo = 2;
                         mgmode_ExitType = 0x82;
                         HuAudSeqFadeOut(60);
                         while (1) {
@@ -494,7 +494,7 @@ void mgmode_SceneStart(void) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(20);
-                    D_8011A700_mgmode = 0;
+                    mgmode_MenuLevel = 0;
                     mgmode_CursorPlaceSet(0);
                     mgmode_ViewMove(1, 20, 1, -1);
                     HuWinMesSet(mgmode_MesWin, 0x5702, -1, -1);
@@ -503,7 +503,7 @@ void mgmode_SceneStart(void) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(10);
-                    D_8011A700_mgmode = 3;
+                    mgmode_MenuLevel = 3;
                     mgmode_CursorPlaceSet(3);
                     mgmode_ViewMove(5, 10, 1, -1);
                     HuWinMesSet(mgmode_MesWin, 0x5709, -1, -1);
@@ -524,7 +524,7 @@ void mgmode_SceneStart(void) {
                         mgmode_ViewMove(0x10, 20, 1, -1);
                         mgmode_ExitType = 0x80;
                         mgmode_ExitRequestF = 1;
-                        D_80118EB2_mgmode = 1;
+                        mgmode_FlagsSavedF = 1;
                         while (1) {
                             HuPrcVSleep();
                         }
@@ -535,10 +535,10 @@ void mgmode_SceneStart(void) {
                     if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
-                        D_8011A700_mgmode = 2;
+                        mgmode_MenuLevel = 2;
                         mgmode_CursorPlaceSet(2);
                         mgmode_ViewMove(4, 10, 1, -1);
-                        if (D_8011B778_mgmode != 0) {
+                        if (mgmode_TypeHasThreeF != 0) {
                             HuWinMesSet(mgmode_MesWin, 0x5706, -1, -1);
                         } else {
                             HuWinMesSet(mgmode_MesWin, 0x5707, -1, -1);
@@ -547,10 +547,10 @@ void mgmode_SceneStart(void) {
                     } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
-                        D_8011A700_mgmode = 4;
+                        mgmode_MenuLevel = 4;
                         mgmode_CursorPlaceSet(4);
                         mgmode_ViewMove(3, 10, 1, -1);
-                        if (D_8011B8A4_mgmode != 0) {
+                        if (mgmode_Flag1DSetF != 0) {
                             HuWinMesSet(mgmode_MesWin, 0x5703, -1, -1);
                         } else {
                             HuWinMesSet(mgmode_MesWin, 0x5704, -1, -1);
@@ -564,7 +564,7 @@ void mgmode_SceneStart(void) {
             HuAudFXPlay(1);
             HuWinPortraitClose(mgmode_MesWin, 0);
             mgmode_CursorSpeedSet(20);
-            D_8011A700_mgmode = 3;
+            mgmode_MenuLevel = 3;
             mgmode_CursorPlaceSet(3);
             mgmode_ViewMove(5, 20, 1, -1);
             HuWinMesSet(mgmode_MesWin, 0x5709, -1, -1);
@@ -598,8 +598,8 @@ s16 mgmode_UnlockNewsShow(void) {
     if (count == 0) {
         return 0;
     }
-    HuWinInsertMesSizeSet((u32)D_8011A400_mgmode, 0);
-    HuWinInsertMesSizeSet((u32)D_8011A400_mgmode, 1);
+    HuWinInsertMesSizeSet((u32)mgmode_BlankNumStr, 0);
+    HuWinInsertMesSizeSet((u32)mgmode_BlankNumStr, 1);
     HuWinMesRangeSizeGet(size, 0x570D, 0x5710);
     win = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 224 - size[1], size[0], size[1], 0);
     HuWinPadMaskSet(win, 1 << mgmode_ControllerNo);
@@ -655,19 +655,19 @@ void mgmode_FloatModelProc(void) {
 
 const char mgmode_NumberFormat[] = "%d";
 
-const char D_8011A434_mgmode[] = "book_7";
+const char mgmode_BookName7[] = "book_7";
 
-const char D_8011A43C_mgmode[] = "book_6";
+const char mgmode_BookName6[] = "book_6";
 
-const char D_8011A444_mgmode[] = "book_5";
+const char mgmode_BookName5[] = "book_5";
 
-const char D_8011A44C_mgmode[] = "book_4";
+const char mgmode_BookName4[] = "book_4";
 
-const char D_8011A454_mgmode[] = "book_3";
+const char mgmode_BookName3[] = "book_3";
 
-const char D_8011A45C_mgmode[] = "book_2";
+const char mgmode_BookName2[] = "book_2";
 
-const char D_8011A464_mgmode[] = "book_1";
+const char mgmode_BookName1[] = "book_1";
 
 const u8 mgmode_MonitorPartName[] = "moniter_R";
 
@@ -1234,12 +1234,12 @@ void mgmode_GameSelect(s16 mode) {
                 ((u8 *)&D_800D20AC_main)[4] = mode;
                 omOvlHisChg(0, 0x69, 1, 0x84);
                 mgmode_ExitRequestF = 1;
-                D_8011B95A_mgmode = 0x68;
+                mgmode_ExitOvlNo = 0x68;
                 if (GwSystem.minigame_index == 0x47 || GwSystem.minigame_index == 0x1F) {
-                    D_8011B950_mgmode = 0;
+                    mgmode_ExitEventNo = 0;
                 } else {
                     HuAudSeqFadeOut(60);
-                    D_8011B950_mgmode = 1;
+                    mgmode_ExitEventNo = 1;
                 }
                 mgmode_ExitType = 0x82;
                 ((s16 *)&D_800D1FDC_main)[2] = 0;
@@ -1475,8 +1475,8 @@ void mgmode_GameListsMake(s32 arg0) {
     s16 type;
     s16 n;
 
-    D_8011B77A_mgmode = 0;
-    D_8011B80A_mgmode = 0;
+    mgmode_PlayedCount = 0;
+    mgmode_ListedCount = 0;
     for (i = 0; i < 8; i++) {
         mgmode_TypeTotals[i] = mgmode_TypeCounts[i] = mgmode_GameListCount[i] = mgmode_LockedListCount[i] = 0;
     }
@@ -1490,7 +1490,7 @@ void mgmode_GameListsMake(s32 arg0) {
         }
         if (GWMgUnlockCheck(i) != 0) {
             mgmode_TypeCounts[type]++;
-            D_8011B80A_mgmode++;
+            mgmode_ListedCount++;
             if (minigameInfoTbl[i].flags >> 15) {
                 mgmode_GameList[type][mgmode_GameListCount[type]] = i;
                 mgmode_GameListCount[type]++;
@@ -1510,7 +1510,7 @@ void mgmode_GameListsMake(s32 arg0) {
             mgmode_MonitorFaceTbl[type][mgmode_TypeTotals[type]] = 0xFF;
         }
         mgmode_TypeTotals[type]++;
-        D_8011B77A_mgmode++;
+        mgmode_PlayedCount++;
     }
     for (type = 0; type < 7; type++) {
         n = 0;
@@ -1521,35 +1521,35 @@ void mgmode_GameListsMake(s32 arg0) {
             mgmode_MonitorFaceTbl[type][n++] = mgmode_LockedList[type][i];
         }
     }
-    D_8011B94E_mgmode = 3;
+    mgmode_ExtraGameSlots = 3;
     mgmode_TypeCounts[7] = 0;
     if (_CheckFlag(0x1E)) {
-        D_8011B75F_mgmode = 0x41;
+        mgmode_ExtraGame41No = 0x41;
         mgmode_TypeCounts[7]++;
-        D_8011B80A_mgmode++;
+        mgmode_ListedCount++;
     } else {
-        D_8011B75F_mgmode = 0xFF;
+        mgmode_ExtraGame41No = 0xFF;
     }
     if (mgmode_TypeCounts[0] >= 20 && mgmode_TypeCounts[1] >= 10 && mgmode_TypeCounts[2] >= 10 &&
         mgmode_TypeCounts[3] >= 8 && mgmode_TypeCounts[4] >= 10 && mgmode_TypeCounts[5] >= 6) {
-        D_8011B760_mgmode = 0x46;
+        mgmode_ExtraGame46No = 0x46;
         mgmode_TypeCounts[7]++;
-        D_8011B80A_mgmode++;
+        mgmode_ListedCount++;
     } else {
-        D_8011B760_mgmode = 0xFF;
+        mgmode_ExtraGame46No = 0xFF;
     }
     if (_CheckFlag(0x1F)) {
-        D_8011B761_mgmode = 0x47;
+        mgmode_ExtraGame47No = 0x47;
         mgmode_TypeCounts[7]++;
-        D_8011B80A_mgmode++;
+        mgmode_ListedCount++;
     } else {
-        D_8011B761_mgmode = 0xFF;
+        mgmode_ExtraGame47No = 0xFF;
     }
 }
 
 // Draw callback: clear the depth buffer.
 void mgmode_DepthClear(Gfx **gfx) {
-    if (D_8011B884_mgmode != 0) {
+    if (mgmode_DepthClearF != 0) {
         gDPSetDepthImage((*gfx)++, 0x3D0800);
         gDPSetColorImage((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0x3D0800);
         gSPDisplayList((*gfx)++, mgmode_DepthClearDl);
@@ -1721,7 +1721,7 @@ void mgmode_ExitUpdate(omObjData *obj) {
         return;
     }
     HuWinAllKill();
-    if (D_80118EB2_mgmode != 0) {
+    if (mgmode_FlagsSavedF != 0) {
         mgmode_FlagsRestore();
     }
     mgmode_PictureKill();
@@ -1730,16 +1730,16 @@ void mgmode_ExitUpdate(omObjData *obj) {
     if (mgmode_ExitType == 0) {
         omOvlReturnEx(1);
     } else if (mgmode_ExitType == 2) {
-        if (D_8011B95A_mgmode == 0x68) {
+        if (mgmode_ExitOvlNo == 0x68) {
             _SetFlag(0x1C);
         }
-        if (D_8011B95A_mgmode == 0x70) {
+        if (mgmode_ExitOvlNo == 0x70) {
             _SetFlag(0x1C);
-            omOvlCallEx(D_8011B95A_mgmode, D_8011B950_mgmode, 0x82);
+            omOvlCallEx(mgmode_ExitOvlNo, mgmode_ExitEventNo, 0x82);
         } else {
-            omOvlCallEx(D_8011B95A_mgmode, D_8011B950_mgmode, 0x84);
+            omOvlCallEx(mgmode_ExitOvlNo, mgmode_ExitEventNo, 0x84);
         }
     } else {
-        omOvlGotoEx(D_8011B95A_mgmode, D_8011B950_mgmode, 0x82);
+        omOvlGotoEx(mgmode_ExitOvlNo, mgmode_ExitEventNo, 0x82);
     }
 }

@@ -53,13 +53,13 @@ typedef struct StaffFlyer {
     /* 0x2A */ s16 step;
 } StaffFlyer; // sizeof 0x2C
 typedef struct StaffFirework {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ Vec unk_0C;
-    /* 0x18 */ Vec unk_18;
+    /* 0x00 */ s32 picture;
+    /* 0x04 */ s16 flags;
+    /* 0x06 */ s16 burstTime;
+    /* 0x08 */ s16 flightTime;
+    /* 0x0A */ s16 nextFlightTime;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ Vec start;
 } StaffFirework;
 typedef struct StaffModelDef {
     /* 0x00 */ s32 dir;
@@ -70,9 +70,9 @@ typedef struct StaffModelDef {
 } StaffModelDef; // sizeof 0x28
 void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
 void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *statue);
-void staff_FlyerMove(StaffFlyer *arg0);
+void staff_FlyerMove(StaffFlyer *flyer);
 void staff_FlyerCreate(StaffFlyer *actors);
-void staff_CastCreate(StaffCast *arg0);
+void staff_CastCreate(StaffCast *cast);
 extern f32 staff_CameraFov;
 extern s8 staff_CameraFixedF;
 extern StaffModelDef staff_CastSceneModelList[];
@@ -89,19 +89,19 @@ typedef struct ResultFadeWork {
 } ResultFadeWork;
 void staff_SpiralSparksProcess(void);
 typedef struct StaffResultWork {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ Vec unk_0C;
-    /* 0x18 */ Vec unk_18;
-    /* 0x24 */ Vec unk_24;
-    /* 0x30 */ Vec unk_30;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
+    /* 0x00 */ u32 picture;
+    /* 0x04 */ s16 flags;
+    /* 0x06 */ s16 burstTime;
+    /* 0x08 */ s16 flightTime;
+    /* 0x0A */ s16 nextFlightTime;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ Vec start;
+    /* 0x24 */ Vec flyTarget;
+    /* 0x30 */ Vec flyStart;
+    /* 0x3C */ f32 swayX;
+    /* 0x40 */ f32 swayY;
+    /* 0x44 */ f32 swayZ;
+    /* 0x48 */ f32 swayPhase;
 } StaffResultWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 extern Vec staff_FlyerPosList[];
@@ -441,7 +441,7 @@ void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *yoshi) {
 }
 
 // Move the three winged models: the first keeps pace with Yoshi, the other two circle, and all bob up and down.
-void staff_FlyerMove(StaffFlyer *arg0) {
+void staff_FlyerMove(StaffFlyer *flyer) {
     Vec pos[3];
     StaffFlyer *p;
     Vec *v;
@@ -451,7 +451,7 @@ void staff_FlyerMove(StaffFlyer *arg0) {
     f32 s;
     f32 c;
 
-    for (p = arg0, v = pos, i = 0; i < 3; i++, p++, v++) {
+    for (p = flyer, v = pos, i = 0; i < 3; i++, p++, v++) {
         *v = p->pos;
         p->circle.z += 25.714285f;
         if (p->circle.z >= 180.0f) {
@@ -463,7 +463,7 @@ void staff_FlyerMove(StaffFlyer *arg0) {
         ang = sindf(p->circle.z) * p->hopHeight;
         v->y = ang + v->y;
     }
-    p = arg0;
+    p = flyer;
     v = pos;
     switch (p->step) {
         case 0:
@@ -504,7 +504,7 @@ void staff_FlyerMove(StaffFlyer *arg0) {
             break;
     }
     p->pos.x = v->x;
-    for (p = arg0 + 1, v = &pos[1], i = 1; i < 3; i++, p++, v++) {
+    for (p = flyer + 1, v = &pos[1], i = 1; i < 3; i++, p++, v++) {
         ang = p->circle.x;
         switch (i) {
             case 1:
@@ -534,7 +534,7 @@ void staff_FlyerMove(StaffFlyer *arg0) {
         }
         p->rot.y = rot;
     }
-    for (p = arg0, v = pos, i = 0; i < 3; i++, p++, v++) {
+    for (p = flyer, v = pos, i = 0; i < 3; i++, p++, v++) {
         Hu3DModelPosSet(p->model, v->x, v->y, v->z);
         Hu3DModelRotSet(p->model, p->rot.x, p->rot.y, p->rot.z);
     }
@@ -597,9 +597,9 @@ typedef struct StaffCastDef {
 extern StaffCastDef staff_CastDefList[];
 
 // Create the eight playable characters, each with a motion, a face animation and a shadow.
-void staff_CastCreate(StaffCast *arg0) {
+void staff_CastCreate(StaffCast *cast) {
     StaffCastDef *def = staff_CastDefList;
-    StaffCast *work = arg0;
+    StaffCast *work = cast;
     void *data;
     s16 shadow = -1;
     s16 model;
@@ -922,61 +922,61 @@ void staff_EndingSceneProc(void) {
 }
 
 // Create a firework and its process.
-StaffFirework *staff_CreateFirework(s32 arg0) {
+StaffFirework *staff_CreateFirework(s32 picture) {
     Process *process = omAddPrcObj(staff_FireworkProcess, 0x3F00, 0x2000, 0);
     StaffResultWork *work = HuMemAllocTag(sizeof(StaffResultWork), 0x7918);
 
     process->user_data = work;
-    work->unk_06 = 60;
-    work->unk_0A = 60;
-    work->unk_0C.x = 0.0f;
-    work->unk_0C.y = 500.0f;
-    work->unk_0C.z = 0.0f;
-    work->unk_18.x = 0.0f;
-    work->unk_18.y = 0.0f;
-    work->unk_18.z = 0.0f;
-    work->unk_00 = arg0;
-    work->unk_04 = 0;
+    work->burstTime = 60;
+    work->nextFlightTime = 60;
+    work->target.x = 0.0f;
+    work->target.y = 500.0f;
+    work->target.z = 0.0f;
+    work->start.x = 0.0f;
+    work->start.y = 0.0f;
+    work->start.z = 0.0f;
+    work->picture = picture;
+    work->flags = 0;
     return (StaffFirework *)work;
 }
 
 // Sets the picture of the next burst.
-void staff_SetFireworkPicture(s32 *arg0, s32 arg1) {
-    *arg0 = arg1;
+void staff_SetFireworkPicture(s32 *firework, s32 picture) {
+    *firework = picture;
 }
 
 // Sets where it bursts.
-void staff_SetFireworkTarget(StaffFirework *arg0, f32 x, f32 y, f32 z) {
-    arg0->unk_0C.x = x;
-    arg0->unk_0C.y = y;
-    arg0->unk_0C.z = z;
+void staff_SetFireworkTarget(StaffFirework *firework, f32 x, f32 y, f32 z) {
+    firework->target.x = x;
+    firework->target.y = y;
+    firework->target.z = z;
 }
 
 // Sets where it launches from.
-void staff_SetFireworkStart(StaffFirework *arg0, f32 x, f32 y, f32 z) {
-    arg0->unk_18.x = x;
-    arg0->unk_18.y = y;
-    arg0->unk_18.z = z;
+void staff_SetFireworkStart(StaffFirework *firework, f32 x, f32 y, f32 z) {
+    firework->start.x = x;
+    firework->start.y = y;
+    firework->start.z = z;
 }
 
 // Sets how many frames the next flight takes.
-void staff_SetFireworkFlightTime(StaffFirework *arg0, s16 arg1) {
-    arg0->unk_0A = arg1;
+void staff_SetFireworkFlightTime(StaffFirework *firework, s16 frames) {
+    firework->nextFlightTime = frames;
 }
 
 // Replaces the flags in the mask (1 done, 2 repeat).
-void staff_SetFireworkFlags(StaffFirework *arg0, s32 mask, s32 value) {
-    arg0->unk_04 = value | (arg0->unk_04 & ~mask);
+void staff_SetFireworkFlags(StaffFirework *firework, s32 mask, s32 value) {
+    firework->flags = value | (firework->flags & ~mask);
 }
 
 // Returns the flags.
-s16 staff_GetFireworkFlags(StaffFirework *arg0) {
-    return arg0->unk_04;
+s16 staff_GetFireworkFlags(StaffFirework *firework) {
+    return firework->flags;
 }
 
 // Sets how long the burst lasts.
-void staff_SetFireworkBurstTime(StaffFirework *arg0, s16 arg1) {
-    arg0->unk_06 = arg1;
+void staff_SetFireworkBurstTime(StaffFirework *firework, s16 frames) {
+    firework->burstTime = frames;
 }
 typedef struct StaffResultBC {
     /* 0x00 */ s16 unk00;
@@ -1049,43 +1049,43 @@ void staff_FireworkProcess(void) {
     Hu3DModelScaleSet(model2, 2.0f, 2.0f, 2.0f);
     Hu3DMotionSpeedSet(model2, 2.0f);
     while (TRUE) {
-        if (work->unk_04 & 4) {
+        if (work->flags & 4) {
             break;
         }
-        if (work->unk_04 & 1) {
+        if (work->flags & 1) {
             HuPrcVSleep();
             continue;
         }
-        work->unk_04 &= ~1;
-        work->unk_30 = work->unk_18;
-        work->unk_24 = work->unk_0C;
-        work->unk_08 = work->unk_0A;
+        work->flags &= ~1;
+        work->flyStart = work->start;
+        work->flyTarget = work->target;
+        work->flightTime = work->nextFlightTime;
         ri = (rand8() * 2) + 400;
-        work->unk_3C = ri - ri / 2.0f;
+        work->swayX = ri - ri / 2.0f;
         ri = (rand8() * 2) + 200;
-        work->unk_40 = ri - ri / 2.0f;
+        work->swayY = ri - ri / 2.0f;
         ri = (rand8() * 2) + 200;
-        work->unk_44 = ri - ri / 2.0f;
-        work->unk_48 = (rand8() & 1) ? 180.0f : 0.0f;
-        bc->unk8 = work->unk_06;
-        pos = work->unk_30;
+        work->swayZ = ri - ri / 2.0f;
+        work->swayPhase = (rand8() & 1) ? 180.0f : 0.0f;
+        bc->unk8 = work->burstTime;
+        pos = work->flyStart;
         prev = pos;
         HuAudFXPlay(0x16F);
         Hu3DModelAttrChange(model, 4, 0);
         HuParticleCountSet(model, 0);
         bc->unk18 = staff_UpdateTrail;
         HuParticleFlagSet(model, 2, 0);
-        for (frame = 0; frame <= work->unk_08; frame++) {
+        for (frame = 0; frame <= work->flightTime; frame++) {
             HuPrcVSleep();
             prev = pos;
-            dx = work->unk_24.x - work->unk_30.x;
-            dy = work->unk_24.y - work->unk_30.y;
-            dz = work->unk_24.z - work->unk_30.z;
-            s = sindf(90.0f / work->unk_08 * frame);
-            t = sindf(180.0f / work->unk_08 * frame + work->unk_48);
-            pos.x = s * dx + work->unk_30.x + t * work->unk_3C;
-            pos.y = s * dy + work->unk_30.y + t * work->unk_40;
-            pos.z = s * dz + work->unk_30.z + t * work->unk_44;
+            dx = work->flyTarget.x - work->flyStart.x;
+            dy = work->flyTarget.y - work->flyStart.y;
+            dz = work->flyTarget.z - work->flyStart.z;
+            s = sindf(90.0f / work->flightTime * frame);
+            t = sindf(180.0f / work->flightTime * frame + work->swayPhase);
+            pos.x = s * dx + work->flyStart.x + t * work->swayX;
+            pos.y = s * dy + work->flyStart.y + t * work->swayY;
+            pos.z = s * dz + work->flyStart.z + t * work->swayZ;
             rot += 5;
             if (rot > 360) {
                 rot -= 360;
@@ -1135,7 +1135,7 @@ void staff_FireworkProcess(void) {
         Hu3DModelPosSet(model2, pos.x, pos.y, pos.z);
         HuPrcVSleep();
         HuAudFXPlay(0x170);
-        staff_SetBurstPicture(model, work->unk_00);
+        staff_SetBurstPicture(model, work->picture);
         bc->unk18 = staff_UpdateBurst;
         HuParticleCountSet(model, 0);
         Hu3DModelAttrChange(model, 4, 0);
@@ -1147,8 +1147,8 @@ void staff_FireworkProcess(void) {
         Hu3DModelAttrChange(model2, 4, 4);
         Hu3DModelAttrChange(model, 4, 4);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-        if (!(work->unk_04 & 2)) {
-            work->unk_04 |= 1;
+        if (!(work->flags & 2)) {
+            work->flags |= 1;
         }
         HuPrcVSleep();
     }
@@ -1506,16 +1506,16 @@ void staff_SpiralSparksProcess(void) {
     HuParticleCountSet(model, 0);
     bc->unk18 = staff_UpdateTrail;
     HuParticleFlagSet(model, 2, 0);
-    work->unk_30 = work->unk_18;
-    pos[0].x = sindf(0.0f) * 150.0f + work->unk_30.x;
-    pos[0].y = work->unk_30.y;
-    pos[0].z = cosdf(0.0f) * 150.0f + work->unk_30.z;
+    work->flyStart = work->start;
+    pos[0].x = sindf(0.0f) * 150.0f + work->flyStart.x;
+    pos[0].y = work->flyStart.y;
+    pos[0].z = cosdf(0.0f) * 150.0f + work->flyStart.z;
     prev[0] = pos[0];
     tilt[0] = angle[0] = 0.0f;
     rot[0] = 0;
-    pos[1].x = sindf(180.0f) * 150.0f + work->unk_30.x;
-    pos[1].y = work->unk_30.y;
-    pos[1].z = cosdf(180.0f) * 150.0f + work->unk_30.z;
+    pos[1].x = sindf(180.0f) * 150.0f + work->flyStart.x;
+    pos[1].y = work->flyStart.y;
+    pos[1].z = cosdf(180.0f) * 150.0f + work->flyStart.z;
     prev[1] = pos[1];
     tilt[1] = angle[1] = 180.0f;
     rot[1] = 180;
@@ -1526,9 +1526,9 @@ void staff_SpiralSparksProcess(void) {
             dx = sindf(rot[j]) * 150.0f;
             dz = cosdf(rot[j]) * 150.0f;
             t = sindf(tilt[j]) * 10.0f;
-            pos[j].x = dx * cosdf(t) + work->unk_30.x;
-            pos[j].y = dx * -sindf(t) + work->unk_30.y;
-            pos[j].z = dz + work->unk_30.z;
+            pos[j].x = dx * cosdf(t) + work->flyStart.x;
+            pos[j].y = dx * -sindf(t) + work->flyStart.y;
+            pos[j].z = dz + work->flyStart.z;
             rot[j] += 5;
             if (rot[j] > 360) {
                 rot[j] -= 360;

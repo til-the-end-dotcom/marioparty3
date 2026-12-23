@@ -152,7 +152,7 @@ extern omObjData *D_800EC598_minigame[];
 void MgPlayerMotionSet(omObjData *, u16);
 void cheepCheepChase_WaterPlace(s16 model);
 void cheepCheepChase_SidePlace(s16 model);
-void cheepCheepChase_MotionRequest(CheepMotionView *arg0, s16 arg1, u8 arg2);
+void cheepCheepChase_MotionRequest(CheepMotionView *anim, s16 motion, u8 now);
 u8 cheepCheepChase_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration);
 
 void *HuMemAllocTag(s32 size, s16 tag);
@@ -190,7 +190,7 @@ void cheepCheepChase_PlayerCreate(omObjData *);
 void cheepCheepChase_BigFishCreate(omObjData *);
 void cheepCheepChase_GameStart(CheepProc *);
 void cheepCheepChase_MainUpdate(void);
-s32 cheepCheepChase_AnimModelCreate(s32 dir, s32 file, f32 freq, s32 arg4);
+s32 cheepCheepChase_AnimModelCreate(s32 dir, s32 file, f32 freq, s32 attr);
 
 void cheepCheepChase_DrawResult(CheepProc *);
 void cheepCheepChase_FishSfxFade(CheepProc *);
@@ -237,9 +237,9 @@ s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
 void cheepCheepChase_CameraToWinner(CheepProc *);
 void cheepCheepChase_WinnerResult(CheepProc *);
 
-void cheepCheepChase_ComPadClear(s32 arg0);
+void cheepCheepChase_ComPadClear(s32 port);
 
-void cheepCheepChase_ComPadClear(s32 arg0);
+void cheepCheepChase_ComPadClear(s32 port);
 
 extern const CheepChrFloatTbl cheepCheepChase_WakeOffsetTbl;
 

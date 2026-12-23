@@ -62,13 +62,13 @@ typedef struct StaffFlyer {
     /* 0x2A */ s16 step;
 } StaffFlyer; // sizeof 0x2C
 typedef struct StaffFirework {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ Vec unk_0C;
-    /* 0x18 */ Vec unk_18;
+    /* 0x00 */ s32 picture;
+    /* 0x04 */ s16 flags;
+    /* 0x06 */ s16 burstTime;
+    /* 0x08 */ s16 flightTime;
+    /* 0x0A */ s16 nextFlightTime;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ Vec start;
 } StaffFirework;
 typedef struct StaffModelDef {
     /* 0x00 */ s32 dir;
@@ -79,9 +79,9 @@ typedef struct StaffModelDef {
 } StaffModelDef; // sizeof 0x28
 void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
 void staff_YoshiMove(s16 *state, f32 *angle, f32 *rotY, StaffCast *statue);
-void staff_FlyerMove(StaffFlyer *arg0);
+void staff_FlyerMove(StaffFlyer *flyer);
 void staff_FlyerCreate(StaffFlyer *actors);
-void staff_CastCreate(StaffCast *arg0);
+void staff_CastCreate(StaffCast *cast);
 extern f32 staff_CameraFov;
 extern s8 staff_CameraFixedF;
 extern StaffModelDef staff_CastSceneModelList[];
@@ -102,24 +102,24 @@ typedef struct ResultFadeWork {
 } ResultFadeWork;
 void staff_SpiralSparksProcess(void);
 typedef struct StaffResultWork {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ Vec unk_0C;
-    /* 0x18 */ Vec unk_18;
-    /* 0x24 */ Vec unk_24;
-    /* 0x30 */ Vec unk_30;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
+    /* 0x00 */ u32 picture;
+    /* 0x04 */ s16 flags;
+    /* 0x06 */ s16 burstTime;
+    /* 0x08 */ s16 flightTime;
+    /* 0x0A */ s16 nextFlightTime;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ Vec start;
+    /* 0x24 */ Vec flyTarget;
+    /* 0x30 */ Vec flyStart;
+    /* 0x3C */ f32 swayX;
+    /* 0x40 */ f32 swayY;
+    /* 0x44 */ f32 swayZ;
+    /* 0x48 */ f32 swayPhase;
 } StaffResultWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 extern Vec staff_FlyerPosList[];
 s32 staff_RandUpdate(void);
-u32 staff_RandMod(u32 arg0);
+u32 staff_RandMod(u32 max);
 void *HuMemAllocTag(s32, s16);
 typedef struct PathSeg {
     f32 start;
@@ -373,9 +373,9 @@ void staff_PathEval(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void staff_PathFree(UnkBufferHeader *arg0) {
-    HuMemFree(arg0->unk_0C);
-    HuMemFree(arg0);
+void staff_PathFree(UnkBufferHeader *path) {
+    HuMemFree(path->unk_0C);
+    HuMemFree(path);
 }
 
 // Get a point on a circle from an angle.

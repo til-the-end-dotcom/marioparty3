@@ -1849,7 +1849,7 @@ extern const char msetup_PanelTexName[];
 
 // A spinning panel with two choices. Writes the choice, or -1, to the step result.
 s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
-    Array2D sp20;
+    Array2D panels;
     s16 btnPrev;
     f32 rot;
     f32 step;
@@ -1863,12 +1863,12 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
 
     ((UnkStarLift *)work)->result = sel;
     msetup_MesClear();
-    msetup_PanelPairCreate(&sp20, 2, 0);
-    panelMdl = sp20[0][12];
+    msetup_PanelPairCreate(&panels, 2, 0);
+    panelMdl = panels[0][12];
     anim = HmfAnimRead(HmfModelData[panelMdl].hmf, file, msetup_PanelTexName);
     Hu3DModelRemakeStatic(panelMdl);
     HmfAnimFlagSet(anim, 1, 1);
-    msetup_PanelsDynamicFree(sp20, 2);
+    msetup_PanelsDynamicFree(panels, 2);
     HmfAnimBankSet(anim, sel & 0xFF);
     gauge = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
     if (msgs != NULL) {
@@ -1876,10 +1876,10 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
         msetup_MesWait();
     }
     HuAudFXPlay(0x2D9);
-    msetup_PanelsSpin(&sp20, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.52f, 1);
+    msetup_PanelsSpin(&panels, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.52f, 1);
     gauge->work[0] = 1;
     gauge->work[1] = 36;
-    Hu3DModelAttrChange(sp20[1][12], 4, 4);
+    Hu3DModelAttrChange(panels[1][12], 4, 4);
     for (rot = 0.0f; rot < 180.0f; rot += (180.0f / 7.0f)) {
         Hu3DModelRotSet(panelMdl, 0, rot, 0);
         HuPrcVSleep();
@@ -1946,15 +1946,15 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
         HuPrcVSleep();
     }
     Hu3DModelRotSet(panelMdl, 0, 0.0f, 0);
-    Hu3DModelAttrChange(sp20[1][12], 4, 0);
+    Hu3DModelAttrChange(panels[1][12], 4, 0);
     HuAudFXPlay(0x2DA);
-    msetup_PanelsSpin(&sp20, 2, 7, 360.0f, 400.0f, 1.52f, 0.1f, 1);
+    msetup_PanelsSpin(&panels, 2, 7, 360.0f, 400.0f, 1.52f, 0.1f, 1);
     msetup_ArrowsKill(gauge);
     if (anim >= 0) {
         HmfAnimKill2(anim);
     }
     for (i = 0; i < 2; i++) {
-        Hu3DModelKill(sp20[i][12]);
+        Hu3DModelKill(panels[i][12]);
     }
     return 0;
 }
@@ -1990,7 +1990,7 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
 #define MODE_DUEL 1
 #define FLAG_WALUIGIS_ISLAND 0x31
 #define FLAG_BACKTRACK 0x30
-    Array2D sp20;
+    Array2D panels;
     s16 unk_68;
     s32 *mainFSArray;
     s32 boardCountMaxCopy;
@@ -2042,15 +2042,15 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
     }
 
     msetup_MesClear();
-    msetup_PanelPairCreate(&sp20, 2, 0);
-    msetup_PanelsDynamicFree(sp20, 2);
-    panelMdl = sp20[0][12];
+    msetup_PanelPairCreate(&panels, 2, 0);
+    msetup_PanelsDynamicFree(panels, 2);
+    panelMdl = panels[0][12];
     arrows = msetup_ArrowsCreate(0x40, 0x100, 0x48);
     msetup_MesSet(boardDescriptionId[6]);
     msetup_MesWait();
     HuAudFXPlay(0x2D9);
-    msetup_PanelsSpin(&sp20, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
-    Hu3DModelAttrChange(sp20[1][12], 4, 4);
+    msetup_PanelsSpin(&panels, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
+    Hu3DModelAttrChange(panels[1][12], 4, 4);
 
     for (amount = 0.0f; amount < 180.0f; amount += (180.0f / 7.0f)) {
         Hu3DModelRotSet(panelMdl, 0, amount, 0);
@@ -2152,17 +2152,17 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
     }
 
     Hu3DModelRotSet(panelMdl, 0, 0.0f, 0);
-    Hu3DModelAttrChange(sp20[1][12], 4, 0);
+    Hu3DModelAttrChange(panels[1][12], 4, 0);
     HuAudFXPlay(0x2DA);
-    msetup_PanelsSpin(&sp20, 2, 7, 360.0f, 400.0f, 1.0f, 0.1f, 1);
+    msetup_PanelsSpin(&panels, 2, 7, 360.0f, 400.0f, 1.0f, 0.1f, 1);
 
     if (curBoardIndex >= 0) {
-        msetup_SummarySet(msetup_SummaryProcess, 0, sp20[0][12], -1);
+        msetup_SummarySet(msetup_SummaryProcess, 0, panels[0][12], -1);
         msetup_SummarySet(msetup_SummaryProcess, 2, backgroundEspriteSlot, pictureSpr);
-        Hu3DModelKill(sp20[1][12]);
+        Hu3DModelKill(panels[1][12]);
     } else {
         for (i = 0; i < 2; i++) {
-            Hu3DModelKill(sp20[i][12]);
+            Hu3DModelKill(panels[i][12]);
         }
         espKill(backgroundEspriteSlot);
         HuSprKill(pictureSpr);
@@ -2176,7 +2176,7 @@ extern s32 msetup_StoryDuelBoardMesTbl[];
 
 // Step 12: show the board of the story mode stage.
 s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
-    Array2D sp20;
+    Array2D panels;
     s32 *mainFSArray;
     f32 amount;
     void *pictureData;
@@ -2210,12 +2210,12 @@ s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
             break;
     }
     msetup_MesClear();
-    msetup_PanelPairCreate(&sp20, 2, 0);
-    msetup_PanelsDynamicFree(sp20, 2);
-    panelMdl = sp20[0][12];
+    msetup_PanelPairCreate(&panels, 2, 0);
+    msetup_PanelsDynamicFree(panels, 2);
+    panelMdl = panels[0][12];
     HuAudFXPlay(0x2D9);
-    msetup_PanelsSpin(&sp20, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
-    Hu3DModelAttrChange(sp20[1][12], 4, 4);
+    msetup_PanelsSpin(&panels, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
+    Hu3DModelAttrChange(panels[1][12], 4, 4);
     for (amount = 0.0f; amount < 180.0f; amount += (180.0f / 7.0f)) {
         Hu3DModelRotSet(panelMdl, 0, amount, 0);
         HuPrcVSleep();
@@ -2255,11 +2255,11 @@ s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
         HuPrcVSleep();
     }
     Hu3DModelRotSet(panelMdl, 0, 0.0f, 0);
-    Hu3DModelAttrChange(sp20[1][12], 4, 0);
+    Hu3DModelAttrChange(panels[1][12], 4, 0);
     HuAudFXPlay(0x2DA);
-    msetup_PanelsSpin(&sp20, 2, 7, 360.0f, 400.0f, 1.0f, 0.1f, 1);
+    msetup_PanelsSpin(&panels, 2, 7, 360.0f, 400.0f, 1.0f, 0.1f, 1);
     for (i = 0; i < 2; i++) {
-        Hu3DModelKill(sp20[i][12]);
+        Hu3DModelKill(panels[i][12]);
     }
     espKill(backgroundEspriteSlot);
     HuSprKill(pictureSpr);

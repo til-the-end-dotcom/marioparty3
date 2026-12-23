@@ -536,23 +536,24 @@ void stackedDeck_UpdateComStick(omObjData *obj) {
     }
 }
 
-typedef struct StackedDeckPadWork {
+// Part of the player data. unk5C == 0x200 with unk50 == 0x80 is taken to be a ground pound.
+typedef struct StackedDeckPlayerDataView {
     /* 0x00 */ char unk00[0x50];
-    /* 0x50 */ u16 btnDown;
+    /* 0x50 */ u16 unk50;
     /* 0x52 */ char unk52[0xA];
-    /* 0x5C */ u32 btn;
-} StackedDeckPadWork;
+    /* 0x5C */ u32 unk5C;
+} StackedDeckPlayerDataView;
 extern u8 stackedDeck_pickerAirborne;
 
 // Flip the card the picker ground pounds, and keep the picker on the table.
 void stackedDeck_CheckCardPound(omObjData *obj) {
     StackedDeckPlayer *cpu = &stackedDeck_players[obj->work[0]];
-    StackedDeckPadWork *pad = obj->data;
+    StackedDeckPlayerDataView *data = obj->data;
     StackedDeckCard *slot;
     omObjData *card;
     s16 i;
 
-    if (cpu->pounded == 0 && pad->btn == 0x200 && pad->btnDown == 0x80) {
+    if (cpu->pounded == 0 && data->unk5C == 0x200 && data->unk50 == 0x80) {
         cpu->pounded = 1;
         for (i = 0; i < 12; i++) {
             slot = &stackedDeck_cards[i];
@@ -570,7 +571,7 @@ void stackedDeck_CheckCardPound(omObjData *obj) {
             }
         }
     }
-    if (pad->btn != 0x200 && pad->btnDown != 0x80 && obj->trans.y <= 1.0f) {
+    if (data->unk5C != 0x200 && data->unk50 != 0x80 && obj->trans.y <= 1.0f) {
         cpu->pounded = 0;
         stackedDeck_pickerAirborne = 0;
     }

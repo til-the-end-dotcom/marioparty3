@@ -2328,16 +2328,16 @@ void mstory5_BabyBowserCopyIdleMario1();
 // Create the copy of Baby Bowser and run its steps.
 void mstory5_BabyBowserCopyProcMario(void) {
     omObjData *obj;
-    omObjData *temp_s0;
+    omObjData *source;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory5_BabyBowserCopyActorMario.obj = obj;
     mstory5_BabyBowserCopyActorMario.unk8 = 0;
     mstory5_BabyBowserCopyActorMario.unkC = 0;
-    temp_s0 = (&mstory5_BabyBowserCopyActorMario)[-1].obj;
-    obj->model[1] = Hu3DModelLink(temp_s0->model[1]);
+    source = (&mstory5_BabyBowserCopyActorMario)[-1].obj;
+    obj->model[1] = Hu3DModelLink(source->model[1]);
     obj->model[2] = Hu3DModelLink(mstory5_ModelRoot);
-    Hu3DMotionCopy(obj->model[1], temp_s0->motion[1]);
+    Hu3DMotionCopy(obj->model[1], source->motion[1]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);

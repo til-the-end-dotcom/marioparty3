@@ -90,7 +90,7 @@ void mstory3_SceneSetup(void);
 void mstory3_ObjMoveToEx(omObjData *, Vec *, s32, s32);
 extern MStory2Cast mstory3_ActorsMario[];
 extern omObjData *mstory3_RivalObjMario;
-void mstory3_ObjFace(omObjData *arg0, omObjData *arg1);
+void mstory3_ObjFace(omObjData *obj, omObjData *arg1);
 void SLSaveCommon(s32);
 extern u16 D_800D530C_main;
 void mstory3_ExitStart(omObjData *);

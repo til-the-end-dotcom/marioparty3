@@ -1025,18 +1025,18 @@ void stormChasers_MolesAdd(void) {
 // Start a Piranha Plant's jump from the player to its spot.
 void stormChasers_PlantThrowStart(omObjData *obj) {
     s32 index = obj->work[0];
-    StormChasersThrowView *cloud = (StormChasersThrowView *)&stormChasers_Plants[index];
+    StormChasersThrowView *plant = (StormChasersThrowView *)&stormChasers_Plants[index];
     StormChasersThrowerView *player = (StormChasersThrowerView *)&stormChasers_Players[index];
 
     obj->trans.x = player->obj->trans.x;
     obj->trans.y = 100.0f;
     obj->trans.z = player->obj->trans.z + 50.0f;
     obj->rot.y = stormChasers_PlantRotTbl[player->startNo][0];
-    cloud->speed = 14.0f;
-    cloud->accel = 2.0f;
-    cloud->x = obj->trans.x;
-    cloud->z = obj->trans.z;
-    cloud->state = 2;
+    plant->speed = 14.0f;
+    plant->accel = 2.0f;
+    plant->x = obj->trans.x;
+    plant->z = obj->trans.z;
+    plant->state = 2;
 }
 
 // Fly a Piranha Plant along its arc until it lands.

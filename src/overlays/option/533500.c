@@ -15,7 +15,7 @@ typedef struct OptRecPageMsgs {
 extern s32 option_RecordsBChrs[8];
 extern OptWinRect option_RecordsBWinRects[6];
 extern const OptRecPageMsgs option_RecordsBMesIds;
-s32 option_StickButtonsGet(s32 arg0);
+s32 option_StickButtonsGet(s32 pad);
 
 extern u8 D_800D09A8_main;
 
@@ -304,7 +304,7 @@ extern Vec option_StartCameraUp;
 extern s8 D_800D2132_main;
 void Hu3DFrameStepSet(f32);
 
-s32 option_HelpWinChoiceWait(s32 arg0);
+s32 option_HelpWinChoiceWait(s32 slot);
 
 // Set up the camera, lights and object manager.
 void option_SceneSetup(void) {
@@ -915,8 +915,8 @@ void option_CameraSwingStartB(Vec *pos, Vec *target, s32 time) {
 }
 
 // Get the angle of the line between two points.
-f32 option_AngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    return -(atan2df(arg3 - arg1, arg2 - arg0) - 90.0f);
+f32 option_AngleGet(f32 fromX, f32 fromZ, f32 toX, f32 toZ) {
+    return -(atan2df(toZ - fromZ, toX - fromX) - 90.0f);
 }
 
 // Blend between the angles of two directions.

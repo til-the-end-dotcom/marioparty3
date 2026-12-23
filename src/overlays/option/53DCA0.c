@@ -264,14 +264,14 @@ extern Vec option_Screen2ViewPos2;
 extern Vec option_Screen2ViewTarget2;
 extern Vec option_RoomViews[];
 void option_SprMove(s32, s32, s32, s32, s32, s32);
-void option_CursorPosGet(s32 arg0, s32 *arg1, s32 *arg2);
-void option_HelpWinMesSet(s32 arg0, u32 arg1);
-void option_SceneModelDispOff(s32 arg0);
-void option_SceneModelDispOn(s32 arg0);
-void option_CursorDispOff(s32 arg0);
-void option_HelpWinDispOff(s32 arg0);
-void option_CursorDispOn(s32 arg0);
-void option_HelpWinDispOn(s32 arg0);
+void option_CursorPosGet(s32 slot, s32 *x, s32 *y);
+void option_HelpWinMesSet(s32 slot, u32 mesNum);
+void option_SceneModelDispOff(s32 slot);
+void option_SceneModelDispOn(s32 slot);
+void option_CursorDispOff(s32 slot);
+void option_HelpWinDispOff(s32 slot);
+void option_CursorDispOn(s32 slot);
+void option_HelpWinDispOn(s32 slot);
 extern Vec option_StateCamera1[];
 extern Vec option_StateCamera2[];
 extern Vec option_StateTarget;
@@ -305,8 +305,8 @@ extern const MusicTestTable option_MusicTestList;
 extern u16 D_800D1244_main;
 void option_CursorSlide(s32, s32, s32, s32, s32);
 s32 option_MinigameCount(void);
-s32 option_ButtonsGet(s32 arg0);
-s16 option_SceneModelIdGet(s32 arg0);
+s32 option_ButtonsGet(s32 pad);
+s16 option_SceneModelIdGet(s32 slot);
 typedef struct SoundTestTable {
     SoundTestPage page[15];
 } SoundTestTable;
@@ -453,8 +453,8 @@ void option_SprScaleSet(s32 slot, f32 x, f32 y) {
 }
 
 // Set how solid a sprite is.
-void option_SprTPLvlSetB(s32 arg0, u16 arg1) {
-    espTPLvlSet(option_SprTbl[arg0].unk_00, (s16)arg1);
+void option_SprTPLvlSetB(s32 slot, u16 level) {
+    espTPLvlSet(option_SprTbl[slot].unk_00, (s16)level);
 }
 
 // Set attribute bits of a sprite.
@@ -676,12 +676,12 @@ void *option_MesDup(void *data) {
     return data;
 }
 
-s16 option_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 option_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 option_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 option_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2);
-s16 option_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
-s16 option_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
+s16 option_WinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 option_WinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 option_WinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height);
+s16 option_WinHelpCreate(s32 mesNum, s16 x, s16 y);
+s16 option_WinHelpCreateB(s32 mesNum, s16 x, s16 y);
+s16 option_WinChoiceCreate(s32 mesNum, s16 x, s16 y);
 typedef s16 (*OptionDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*OptionDraw4)(u32, s16, s16, s16);
 // Create a window of one of several types with its text.
@@ -726,114 +726,114 @@ void option_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
 
 // Create a message window.
 s16 option_WinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0, 0x40, 0x40);
-    HuWinMesColSet(temp_v0, 7);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0, 0x40, 0x40);
+    HuWinMesColSet(win, 7);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a message window of the second style.
 s16 option_WinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)4);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0xC0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 1);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)4);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0xFF);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0xC0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 1);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a message window of the third style.
 s16 option_WinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
-    HuWinAttrChange(temp_v0, -1, 0x11);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinStub(temp_v0);
-    HuWinPriSet(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesPalSet(temp_v0, 5, 0, 0xB0, 0xC0);
-    HuWinMesPalSet(temp_v0, 7, 0xFF, 0xFF, 0xFF);
-    HuWinMesPalSet(temp_v0, 0, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 3, 0, 0, 0);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinMesPalFirstSet(temp_v0, 0xC0, 0xC0, 0);
-    HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
-    HuWinMesColSet(temp_v0, 6);
-    HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
+    HuWinAttrChange(win, -1, 0x11);
+    HuWinMesSpeedSet(win, 0);
+    HuWinStub(win);
+    HuWinPriSet(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 7, 0xFF, 0xFF, 0xFF);
+    HuWinMesPalSet(win, 0, 0, 0, 0);
+    HuWinMesPalSet(win, 3, 0, 0, 0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinMesPalFirstSet(win, 0xC0, 0xC0, 0);
+    HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
+    HuWinMesColSet(win, 6);
+    HuWinMesClear(win);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a help window with colored button icons.
 s16 option_WinHelpCreate(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 1);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 1);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a second style of help window.
 s16 option_WinHelpCreateB(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x14);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x14);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(win, 0);
+    HuWinPadMaskSet(win, 1);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Create a window with choices.
 s16 option_WinChoiceCreate(s32 mesNum, s16 x, s16 y) {
-    s16 temp_v0;
+    s16 win;
 
-    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
-    HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
-    HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
-    HuWinPadMaskSet(temp_v0, 1);
-    HuWinStyledOpen(temp_v0, 0);
-    HuWinMesSet(temp_v0, mesNum, -1, -1);
-    return temp_v0;
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
+    HuWinPadMaskSet(win, 1);
+    HuWinStyledOpen(win, 0);
+    HuWinMesSet(win, mesNum, -1, -1);
+    return win;
 }
 
 // Clear the window table.
@@ -895,7 +895,7 @@ void option_WinDispOff(s32 slot) {
 
 // Replace the text of a window.
 void option_WinMesSet(s32 slot, u32 mesNum) {
-    u32 temp_v0;
+    u32 mes;
 
     HuWinMesClear(option_WinTbl[slot].unk_00);
     if (option_WinTbl[slot].unk_04 != 0) {
@@ -903,12 +903,12 @@ void option_WinMesSet(s32 slot, u32 mesNum) {
         option_WinTbl[slot].unk_04 = 0;
     }
 
-    temp_v0 = (u32)option_MesDup((void *)mesNum);
+    mes = (u32)option_MesDup((void *)mesNum);
     // pointer check
-    if (temp_v0 > 0x80000000U) {
-        option_WinTbl[slot].unk_04 = temp_v0;
+    if (mes > 0x80000000U) {
+        option_WinTbl[slot].unk_04 = mes;
     }
-    HuWinMesSet(option_WinTbl[slot].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(option_WinTbl[slot].unk_00, mes, -1, -1);
 }
 
 // Set text that is inserted into a window's message.
@@ -981,13 +981,13 @@ u16 option_DebugAdjust(s32 value) {
 }
 
 // Move a sprite.
-void option_SprPosSetB(s32 arg0, s32 arg1, s32 arg2) {
-    option_SprPosSet(arg0, arg1, arg2);
+void option_SprPosSetB(s32 slot, s32 x, s32 y) {
+    option_SprPosSet(slot, x, y);
 }
 
 // Set how solid a sprite is.
-void option_SprTPLvlSetC(s32 arg0, s32 arg1) {
-    option_SprTPLvlSetB(arg0, arg1);
+void option_SprTPLvlSetC(s32 slot, s32 level) {
+    option_SprTPLvlSetB(slot, level);
 }
 
 // Clear the menu tables and the camera state.
@@ -1001,7 +1001,7 @@ void option_CameraModelStart(s16, f32);
 void option_CameraPointSet(f32, f32, f32);
 void option_CameraFovSet(f32);
 void option_ModelLoadA(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void option_MotionLoad(s32 arg0, s32 arg1, s32 arg2);
+void option_MotionLoad(s32 slot, s32 dataNum, s32 motion);
 void option_ModelLoadC(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
 void option_CursorCreate(void);
 extern const Vec option_Scene1CameraPos;
@@ -1068,13 +1068,13 @@ void option_CameraFovSet(f32);
 void HmfAnimFlagSet(s16, s32, s32);
 void option_ModelLoadA(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
 void option_ModelLoadB(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void option_MotionLoad(s32 arg0, s32 arg1, s32 arg2);
+void option_MotionLoad(s32 slot, s32 dataNum, s32 motion);
 void option_ModelLoadC(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
 void option_CursorCreate(void);
-void option_SceneModelAttrSet(s32 arg0, s32 arg1);
-void option_SceneModelMotionSet(s32 arg0, s32 arg1);
-void option_SceneModelFrameSet(s32 arg0, s32 arg1);
-void option_SceneModelMotionChange(s32 arg0, s32 arg1, s32 arg2);
+void option_SceneModelAttrSet(s32 slot, s32 attr);
+void option_SceneModelMotionSet(s32 slot, s32 motion);
+void option_SceneModelFrameSet(s32 slot, s32 frame);
+void option_SceneModelMotionChange(s32 slot, s32 motion, s32 attr);
 extern const Vec option_Scene2CameraPos;
 extern const Vec option_Scene2CameraTarget;
 
@@ -1282,8 +1282,8 @@ void option_ModelLoadB(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
 }
 
 // Load a motion.
-void option_MotionLoad(s32 arg0, s32 arg1, s32 arg2) {
-    option_MotionCreate(arg0, arg1, arg2);
+void option_MotionLoad(s32 slot, s32 dataNum, s32 motion) {
+    option_MotionCreate(slot, dataNum, motion);
 }
 
 // Load a model of the third kind and set its place.
@@ -1337,114 +1337,114 @@ s32 option_StickButtonsGet(s32 pad) {
 }
 
 // Get the buttons pressed on a controller.
-s32 option_ButtonsGet(s32 arg0) {
-    return (u16)D_800D0590_main[arg0];
+s32 option_ButtonsGet(s32 pad) {
+    return (u16)D_800D0590_main[pad];
 }
 
 // Get the model of a slot.
-s16 option_SceneModelIdGet(s32 arg0) {
-    return option_ModelIdGet(arg0);
+s16 option_SceneModelIdGet(s32 slot) {
+    return option_ModelIdGet(slot);
 }
 
 // Hide a model.
-void option_SceneModelDispOff(s32 arg0) {
-    option_ModelDispOff(arg0);
+void option_SceneModelDispOff(s32 slot) {
+    option_ModelDispOff(slot);
 }
 
 // Show a model.
-void option_SceneModelDispOn(s32 arg0) {
-    option_ModelDispOn(arg0);
+void option_SceneModelDispOn(s32 slot) {
+    option_ModelDispOn(slot);
 }
 
 // Get the position of a model.
-void option_SceneModelPosGet(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    option_ModelPosGet(arg0, arg1, arg2, arg3);
+void option_SceneModelPosGet(s32 slot, f32 *x, f32 *y, f32 *z) {
+    option_ModelPosGet(slot, x, y, z);
 }
 
 // Turn a model.
-void option_SceneModelRotSet(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    option_ModelRotSet(arg0, arg1, arg2, arg3);
+void option_SceneModelRotSet(s32 slot, f32 x, f32 y, f32 z) {
+    option_ModelRotSet(slot, x, y, z);
 }
 
 // Set the playback attribute of a model.
-void option_SceneModelAttrSet(s32 arg0, s32 arg1) {
-    option_ModelAttrSet(arg0, arg1);
+void option_SceneModelAttrSet(s32 slot, s32 attr) {
+    option_ModelAttrSet(slot, attr);
 }
 
 // Start a motion on a model.
-void option_SceneModelMotionSet(s32 arg0, s32 arg1) {
-    option_ModelMotionSet(arg0, arg1);
+void option_SceneModelMotionSet(s32 slot, s32 motion) {
+    option_ModelMotionSet(slot, motion);
 }
 
 // Jump to a frame of a model's motion.
-void option_SceneModelFrameSet(s32 arg0, s32 arg1) {
-    option_ModelMotionTimeSet(arg0, arg1);
+void option_SceneModelFrameSet(s32 slot, s32 frame) {
+    option_ModelMotionTimeSet(slot, frame);
 }
 
 // Wait for a model's motion to end.
-void option_SceneModelMotionWait(s32 arg0) {
-    option_ModelMotionWait(arg0);
+void option_SceneModelMotionWait(s32 slot) {
+    option_ModelMotionWait(slot);
 }
 
 // Change the motion of a model.
-void option_SceneModelMotionChange(s32 arg0, s32 arg1, s32 arg2) {
-    option_ModelMotionChange(arg0, arg1, arg2);
+void option_SceneModelMotionChange(s32 slot, s32 motion, s32 attr) {
+    option_ModelMotionChange(slot, motion, attr);
 }
 
 // Blend a model into another motion.
-void option_SceneModelMotionShift(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4) {
-    ((void (*)(s32, s32, s16, s16, s32))option_ModelMotionShift)(arg0, arg1, arg2, arg3, arg4);
+void option_SceneModelMotionShift(s32 slot, s32 motion, s32 start, s32 end, u16 attr) {
+    ((void (*)(s32, s32, s16, s16, s32))option_ModelMotionShift)(slot, motion, start, end, attr);
 }
 
 // Get the position of a cursor.
-void option_CursorPosGet(s32 arg0, s32 *arg1, s32 *arg2) {
-    option_SprPosGet(arg0, arg1, arg2);
+void option_CursorPosGet(s32 slot, s32 *x, s32 *y) {
+    option_SprPosGet(slot, x, y);
 }
 
 // Show a cursor.
-void option_CursorDispOn(s32 arg0) {
-    option_SprDispOn(arg0);
+void option_CursorDispOn(s32 slot) {
+    option_SprDispOn(slot);
 }
 
 // Hide a cursor.
-void option_CursorDispOff(s32 arg0) {
-    option_SprDispOffExecB(arg0);
+void option_CursorDispOff(s32 slot) {
+    option_SprDispOffExecB(slot);
 }
 
 // Create the help window.
-void option_HelpWinCreate(s32 arg0, s32 arg1) {
-    option_WinCreate(arg0, arg1, 0xA0, 0xC2, 0, 0, 4);
+void option_HelpWinCreate(s32 slot, s32 mesNum) {
+    option_WinCreate(slot, mesNum, 0xA0, 0xC2, 0, 0, 4);
 }
 
 // Delete the help window.
-void option_HelpWinKill(s32 arg0) {
-    option_WinKill(arg0);
+void option_HelpWinKill(s32 slot) {
+    option_WinKill(slot);
 }
 
 // Change the help window text.
-void option_HelpWinMesSet(s32 arg0, u32 arg1) {
-    option_WinMesSet(arg0, arg1);
+void option_HelpWinMesSet(s32 slot, u32 mesNum) {
+    option_WinMesSet(slot, mesNum);
 }
 
 // Show the help window.
-void option_HelpWinDispOn(s32 arg0) {
-    option_WinDispOn(arg0);
+void option_HelpWinDispOn(s32 slot) {
+    option_WinDispOn(slot);
 }
 
 // Hide the help window.
-void option_HelpWinDispOff(s32 arg0) {
-    option_WinDispOff(arg0);
+void option_HelpWinDispOff(s32 slot) {
+    option_WinDispOff(slot);
 }
 
 // Wait for the text, then for a choice.
-void option_HelpWinChoiceWait(s32 arg0) {
-    option_WinMesWait(arg0);
-    option_WinChoiceGet(arg0, 0, 0);
+void option_HelpWinChoiceWait(s32 slot) {
+    option_WinMesWait(slot);
+    option_WinChoiceGet(slot, 0, 0);
 }
 
 // Wait until the help window has printed its text.
-void option_HelpWinMesWait(s32 arg0) {
-    option_WinMesWait(arg0);
+void option_HelpWinMesWait(s32 slot) {
+    option_WinMesWait(slot);
 }
 
 const Vec option_Scene2CameraPos = { 0.0f, 264.9f, 364.27f };

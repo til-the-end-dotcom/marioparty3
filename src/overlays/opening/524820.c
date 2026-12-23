@@ -80,9 +80,9 @@ void opModelKillAll(void);
 
 void opSprKillAll(void);
 
-void opSprDispOff(s32 arg0);
+void opSprDispOff(s32 slot);
 
-void opSprDispOn(s32 arg0);
+void opSprDispOn(s32 slot);
 
 void opDemoCreate(void);
 void opObjectInit(void);
@@ -152,7 +152,7 @@ void opDemoObjKill(s32 index);
 
 void opModelKill(s32 index);
 
-void opSprKill(s32 arg0);
+void opSprKill(s32 slot);
 
 extern Process *opMainProc;
 void opEventInit(void);
@@ -276,16 +276,16 @@ extern Vec opViewScene2[];
 extern Vec opDemoBasePos;
 extern Vec opDemoCameraTarget;
 OpMtxObj *Hu3DModelObjGroupGet(s16 model, s32 arg1);
-void opShakeStart(s32 arg0, f32 arg1);
+void opShakeStart(s32 frames, f32 strength);
 void opCameraStart(Vec *pos, Vec *target);
 void opCameraGet(f32 *posX, f32 *posY, f32 *posZ, f32 *targetX, f32 *targetY, f32 *targetZ);
 void opCameraSet(f32 posX, f32 posY, f32 posZ, f32 targetX, f32 targetY, f32 targetZ);
-f32 opAngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+f32 opAngleGet(f32 fromX, f32 fromZ, f32 toX, f32 toZ);
 f32 opAngleStep(f32 current, f32 target, f32 step);
 f32 opAngleBlend(f32 current, f32 x, f32 z, f32 rate);
 void opDemoLightShow(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
 void opRandUpdate(void);
-u32 opRandMod(u32 arg0);
+u32 opRandMod(u32 max);
 void opDemoMotionCycleCreate(s32 index, s32 model, s32 motion, s32 altMotion, s32 time, s32 maxTime);
 void opDemoMotionReplayCreate(s32 index, s32 model, s32 time, s32 maxTime);
 void opDemoFlyInCreate(s32 index, s32 model, Vec *from, Vec *pos, s32 arg4, s32 arg5);
@@ -293,22 +293,22 @@ void opDemoFlyOutStart(s32 index, f32 x, f32 y, f32 z, s32 maxTime);
 void opDemoWanderCreate(s32 index, s32 model, f32 x, f32 y, f32 z);
 void opContErrorDispOn(void);
 void opDemoCharCreate(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void opDemoEndSet(s32 arg0);
+void opDemoEndSet(s32 value);
 void opDemoGuideInEffCreate(s32 index, s32 model);
 void opDemoOutEffCreate(s32 index, s32 model);
 void opDemoShadowCreate(s32 index, f32 x, f32 y, f32 z);
 void opDemoStarWaitCreate(s32 index, s32 model, f32 x, f32 y, f32 z, f32 speed, s32 maxTime);
-void opSleep(s32 arg0);
+void opSleep(s32 frames);
 void opWipeInCreate(s32 index, s32 maxTime);
 void opWipeOutCreate(s32 index, s32 maxTime);
-void opWipeWhiteInCreate(s32 arg0, s32 arg1);
-void opWipeWhiteOutCreate(s32 arg0, s32 arg1);
+void opWipeWhiteInCreate(s32 slot, s32 maxTime);
+void opWipeWhiteOutCreate(s32 slot, s32 maxTime);
 f32 sindf(f32 angle);
 f32 cosdf(f32 angle);
-f32 opCameraOrbitStep(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+f32 opCameraOrbitStep(f32 fromX, f32 fromZ, f32 toX, f32 toZ, f32 rate);
 void Hu3DMtxCopy(Mtx *, Mtx *);
 void espColorSet(u16, s32, s32, s32);
-void opSprPosSet(s32 arg0, s32 x, s32 y);
+void opSprPosSet(s32 slot, s32 x, s32 y);
 void HuMtxScaleF(Mtx *, f32, f32, f32);
 void HuMtxTransF(Mtx *, f32, f32, f32);
 
@@ -3323,7 +3323,7 @@ f32 opAngleBlend(f32 current, f32 x, f32 z, f32 rate) {
     return diff * rate + current;
 }
 
-s16 opSwirlCreate(s32 arg0, s32 arg1);
+s16 opSwirlCreate(s32 dataNum, s32 attr);
 s32 opSwirlPlace(s16 model, f32 x, f32 y, f32 z, f32 height);
 
 // Effect: two clouds of particles around a point while the window closes.

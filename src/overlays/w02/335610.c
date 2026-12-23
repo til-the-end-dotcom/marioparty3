@@ -2822,7 +2822,8 @@ void MB2Ev_MesWinCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Takes coins from a player, who presses A to lower the loss. Returns the coins taken.
+// The coin tug of war: the victim taps A to save coins. Returns the coins lost, -1 for all, or -2
+// if blocked.
 s32 MB2Ev_TeresaSteal(s32 playerIndex) {
     s32 hasRareItem;
     s16 grp;
@@ -7155,8 +7156,8 @@ void MB2Ev_WhirlFxKill(void) {
     omDelObj(mb2ev_WhirlFxObj);
 }
 
-// Set the whirl particles' speed toward the center (negative flies outward) and the
-// distance at which they are drawn full size.
+// Set the whirl particles' speed toward the center (negative flies outward). The further inside
+// range a particle is, the faster it moves.
 void MB2Ev_WhirlFxSpeedSet(s16 model, f32 speed, f32 range) {
     W02ModelWork *fx = (W02ModelWork *)HmfModelData[model].unkBC;
 

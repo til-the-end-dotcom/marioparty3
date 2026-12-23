@@ -215,8 +215,9 @@ s32 MgPlayerAreaCheck(f32 *, MinigameFloorWork *);
 void MgPlayerFallStart(omObjData *, f32);
 void MgPlayerShadowUpdate(omObjData *, f32, f32, f32, f32, Vec *);
 
-// Handles falling onto the top of another object (best guess).
-f32 MgTopBounce(omObjData *obj, MinigamePhysWork *work, f32 y, f32 floor, Vec *vel) {
+// Handles hitting the underside of an object from below: records it as the ceiling and returns no
+// floor. Otherwise returns y.
+f32 MgUndersideCheck(omObjData *obj, MinigamePhysWork *work, f32 y, f32 floor, Vec *vel) {
     MinigameD8778Obj *data = obj->data;
     Vec pos; // set but never read; needed to match
 
@@ -267,7 +268,8 @@ f32 MgTriHeightGet(f32 x, f32 y, f32 z, MinigameVtx16 *verts, s16 *indices, Vec 
 f32 MgTopCollide(omObjData *, MinigamePhysWork *, f32);
 f32 MgTriHeightGet(f32, f32, f32, MinigameVtx16 *, s16 *, Vec *, f32 *);
 
-// Highest floor under a point, over all floor objects.
+// Highest floor under a point, over all floor objects but the stage. Floors 150 or more above the
+// point do not count.
 f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
     f32 local[4];
     Vec v;
@@ -349,7 +351,7 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
                     MgMtxMultVecY(MgObjMtx, (Vec *)local);
                     HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], &dir);
                     MgMtxRotVec(MgObjMtx, &dir);
-                    height = MgTopBounce(target, work, local[1], y, &dir);
+                    height = MgUndersideCheck(target, work, local[1], y, &dir);
                     rotated = 1;
                 } else {
                     height = HuFaceHeightGet(local[0], local[1], local[2], verts, face);
@@ -382,7 +384,7 @@ extern f32 mgAirSpeedScaleDef;
 f32 MgFloorHeightGet(omObjData *, f32, f32, f32, Vec *);
 f32 MgFloorHeightSelect(omObjData *, f32);
 
-// Floor test for a falling player, using the previous height (best guess).
+// Floor test for a falling player (best guess). oldY is not used.
 f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
     f32 pos[4];
     Vec faceNormal;
@@ -713,8 +715,8 @@ f32 MgFloorHeightSelect(omObjData *obj, f32 value) {
     return result;
 }
 
-// Tests whether a point is over a mesh triangle.
-s32 MgTriInsideCheck(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
+// Tests which side of a triangle's plane a point is on: -1 or 1.
+s32 MgTriSideCheck(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
     Vec normal;
     f32 x, y, z;
     MinigameVtx16 *v;
@@ -1149,7 +1151,7 @@ void MgFaceCallInsideCheck(s32 unused, s32 indices, s32 verts, s32 pos) {
 s32 ColTriangleNearest(Vec *, Vec *, f32, Vec *);
 s32 ColQuadNearest(Vec *, Vec *, f32, Vec *);
 void HuVecFaceNormal(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
-s32 MgTriInsideCheck(Vec *, s16 *, MinigameVtx16 *);
+s32 MgTriSideCheck(Vec *, s16 *, MinigameVtx16 *);
 void MgPlayerPushAdd(f32 x, f32 z, f32 speed);
 void MgWallPosSet(f32 x, f32 y, f32 z);
 
@@ -1211,7 +1213,7 @@ s32 MgMeshWallCollide(omObjData *obj, s16 *indices, MinigameVtx16 *verts, Miniga
         dz = hit.z - center.pos.z;
         speed = start.radius - HuSqrtf(dx * dx + dz * dz);
         if (side > 0) {
-            if (MgTriInsideCheck(&MgPlayerPrevPos, indices - 1, verts) < 0) {
+            if (MgTriSideCheck(&MgPlayerPrevPos, indices - 1, verts) < 0) {
                 dir.x = MgPlayerPrevPos.x - center.pos.x;
                 dir.y = MgPlayerPrevPos.y - center.pos.y;
                 dir.z = MgPlayerPrevPos.z - center.pos.z;
@@ -1231,7 +1233,7 @@ s32 MgMeshWallCollide(omObjData *obj, s16 *indices, MinigameVtx16 *verts, Miniga
 s32 ColTriangleNearest(Vec *, Vec *, f32, Vec *);
 s32 ColQuadNearest(Vec *, Vec *, f32, Vec *);
 void HuVecFaceNormal(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
-s32 MgTriInsideCheck(Vec *, s16 *, MinigameVtx16 *);
+s32 MgTriSideCheck(Vec *, s16 *, MinigameVtx16 *);
 void MgPlayerPushAdd(f32 x, f32 z, f32 speed);
 void MgWallPosSet(f32 x, f32 y, f32 z);
 
@@ -1305,7 +1307,7 @@ s32 MgMeshWallCollideMtx(omObjData *obj, s16 *indices, MinigameVtx16 *verts, Min
             start.pos.y = MgPlayerPrevPos.y;
             start.pos.z = MgPlayerPrevPos.z;
             MgMtxMultVec(MgObjMtxInv, &start.pos);
-            if (MgTriInsideCheck(&start.pos, indices - 1, verts) < 0) {
+            if (MgTriSideCheck(&start.pos, indices - 1, verts) < 0) {
                 dir.x = start.pos.x - center.pos.x;
                 dir.y = start.pos.y - center.pos.y;
                 dir.z = start.pos.z - center.pos.z;
@@ -1448,8 +1450,9 @@ void MgCylinderCollide(omObjData *obj, f32 *pos, f32 half) {
     }
 }
 
-// Tests whether a sphere touches a box.
-s32 MgBoxTouchCheck(f32 *pos, MinigameBoxWork *work) {
+// Tests a sphere against the four corners of a box, seen from above. Returns 0 and records a wall
+// hit if it touches one, 1 if not. The sides are not tested.
+s32 MgBoxCornerCheck(f32 *pos, MinigameBoxWork *work) {
     f32 x = pos[0];
     f32 y = pos[1];
     f32 z = pos[2];
@@ -1503,7 +1506,7 @@ void MgWallPosSet(f32 x, f32 y, f32 z);
 void MgWallNormalSet(f32 x, f32 y, f32 z);
 void MgPlayerPushAdd(f32 x, f32 z, f32 speed);
 void MgMtxMultVec(f32 *, MinigameE048CEntry *);
-s32 MgBoxTouchCheck(f32 *, MinigameBoxWork *);
+s32 MgBoxCornerCheck(f32 *, MinigameBoxWork *);
 
 // Pushes a player out of a box's sides.
 void MgBoxWallCollide(omObjData *obj, f32 *pos, f32 *world, f32 height) {
@@ -1524,7 +1527,7 @@ void MgBoxWallCollide(omObjData *obj, f32 *pos, f32 *world, f32 height) {
         maxX = work->x1 + pos[3];
         maxZ = work->z1 + pos[3];
         if ((minX <= x && x < maxX) && (minZ < z && z < maxZ)) {
-            if (MgBoxTouchCheck(pos, work) == 1) {
+            if (MgBoxCornerCheck(pos, work) == 1) {
                 if (minX <= x && x <= work->x0) {
                     if (work->z0 <= pos[2] && pos[2] <= work->z1) {
                         edgeX = work->x0;
@@ -1813,7 +1816,7 @@ void MgPlayerSePlay2(MinigamePhysWork *, s32);
 s32 MgStickSmooth(omObjData *, s16, s16);
 void MgStickClamp(s16 *, s16 *);
 void MgStickSmoothReset(omObjData *);
-s16 MgStickRepeatGet(s16, s16, s8, s8);
+s16 MgStickRotateGet(s16, s16, s8, s8);
 f32 MgDirDot(f32, f32, f32, f32);
 void MgPlayerButtonA(omObjData *, MinigamePhysWork *);
 void MgPlayerButtonB(omObjData *, MinigamePhysWork *);
@@ -2300,7 +2303,7 @@ void MgPlayerMain(omObjData *obj) {
                         s16 turn;
 
                         state = 2;
-                        turn = MgStickRepeatGet(work->player, 12, stickX, stickY);
+                        turn = MgStickRotateGet(work->player, 12, stickX, stickY);
                         if (turn > 0) {
                             work->spinCount++;
                             if (work->spinCount >= 0) {

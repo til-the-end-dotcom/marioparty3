@@ -163,7 +163,7 @@ typedef struct MinigameE1510Work {
     /* 0x06 */ u16 flags;
 } MinigameE1510Work;
 
-// Loads a character model with its first motion.
+// Loads a character model and starts its first texture animation.
 void MgPlayerModelCreate(omObjData *obj, u16 index, u16 playerNo, s32 dataNum, s32 attr, f32 speed) {
     s32 base = D_800EB800_minigame[GwPlayer[playerNo].chr];
     s16 motion;
@@ -367,9 +367,9 @@ void MgPlayerHitFlagSet(omObjData *obj, u8 objNo, s8 flags) {
     work->unk00[objNo] = flags;
 }
 
-// Restarts a model's motion, once or looping.
-void MgPlayerMotionLoopSet(omObjData *obj, u8 index, u8 loop) {
-    if (loop == 0) {
+// Hides a player's model if show is 0, or shows it.
+void MgPlayerModelDispSet(omObjData *obj, u8 index, u8 show) {
+    if (show == 0) {
         Hu3DModelAttrChange(obj->model[index], 4, 4);
     } else {
         Hu3DModelAttrChange(obj->model[index], 4, 0);
@@ -672,14 +672,14 @@ extern s32 CharModelFileTbl[][6];
 s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
 s32 HuCharDataIdTableGet(s16, s16, s16);
 
-// Loads the character's voice for one motion.
-void MgPlayerMotionLoad(omObjData *obj, s32 modelNo, s32 motionNo) {
+// Loads the character's texture animation (the face) for one motion.
+void MgPlayerTexAnimLoad(omObjData *obj, s32 modelNo, s32 motionNo) {
     MgPlayer *work = obj->data;
     s32 chr;
     s32 base;
 
-    work->voiceModelNo = modelNo;
-    work->voiceMotionNo = motionNo;
+    work->texAnimModelNo = modelNo;
+    work->texAnimMotionNo = motionNo;
     chr = GwPlayer[work->playerNo].chr;
     base = CharModelFileTbl[chr][0];
     HuCharTexAnimLoad(modelNo, motionNo, chr, base | HuCharDataIdTableGet(chr, motionNo, 0));
@@ -746,15 +746,16 @@ void MgStickSmoothReset(omObjData *obj) {
     }
 }
 
-extern s16 MgStickRepeatTimer[];
-extern u8 MgStickRepeatPrevDir[];
-extern s8 MgStickRepeatOut[];
-extern s8 MgStickRepeatIdleCnt[];
+extern s16 MgStickRotateTimer[];
+extern u8 MgStickRotatePrevDir[];
+extern s8 MgStickRotateOut[];
+extern s8 MgStickRotateIdleCnt[];
 extern s16 D_800EC28A_minigame[];
-extern u8 mgStickRepDir[];
+extern u8 mgStickRotateStartDir[];
 
-// Turns a held direction into repeated direction codes.
-s16 MgStickRepeatGet(s16 index, s16 limit, s8 x, s8 y) {
+// Detects the stick being turned around. Returns the direction of the turn, 1 or -1, doubled at
+// times, or 0 if the stick is not turning.
+s16 MgStickRotateGet(s16 index, s16 limit, s8 x, s8 y) {
     s16 scale = 1;
     s16 dir;
     s16 diff;
@@ -768,46 +769,46 @@ s16 MgStickRepeatGet(s16 index, s16 limit, s8 x, s8 y) {
         dir += 360;
     }
     dir /= 90;
-    if (dir == MgStickRepeatPrevDir[index]) {
-        if (++MgStickRepeatIdleCnt[index] > limit) {
-            MgStickRepeatIdleCnt[index] = limit;
-            MgStickRepeatOut[index] = 0;
-            mgStickRepDir[index] = dir;
-            MgStickRepeatTimer[index] = 0;
+    if (dir == MgStickRotatePrevDir[index]) {
+        if (++MgStickRotateIdleCnt[index] > limit) {
+            MgStickRotateIdleCnt[index] = limit;
+            MgStickRotateOut[index] = 0;
+            mgStickRotateStartDir[index] = dir;
+            MgStickRotateTimer[index] = 0;
             return 0;
         }
-        MgStickRepeatTimer[index]++;
-        return MgStickRepeatOut[index];
+        MgStickRotateTimer[index]++;
+        return MgStickRotateOut[index];
     }
-    MgStickRepeatTimer[index]++;
-    MgStickRepeatIdleCnt[index] = 0;
-    if (mgStickRepDir[index] == dir) {
+    MgStickRotateTimer[index]++;
+    MgStickRotateIdleCnt[index] = 0;
+    if (mgStickRotateStartDir[index] == dir) {
         scale = 2;
-        D_800EC28A_minigame[index] = MgStickRepeatTimer[index];
-        MgStickRepeatTimer[index] = 0;
+        D_800EC28A_minigame[index] = MgStickRotateTimer[index];
+        MgStickRotateTimer[index] = 0;
     }
-    diff = dir - MgStickRepeatPrevDir[index];
+    diff = dir - MgStickRotatePrevDir[index];
     if ((diff < 0 ? -diff : diff) == 3) {
         diff = -diff;
     }
     sign = diff < 0 ? -1 : 1;
-    if (sign != 0 && sign != MgStickRepeatOut[index]) {
-        MgStickRepeatOut[index] = sign;
-        MgStickRepeatPrevDir[index] = dir;
-        MgStickRepeatIdleCnt[index] = 0;
-        mgStickRepDir[index] = dir;
-        MgStickRepeatTimer[index] = 0;
+    if (sign != 0 && sign != MgStickRotateOut[index]) {
+        MgStickRotateOut[index] = sign;
+        MgStickRotatePrevDir[index] = dir;
+        MgStickRotateIdleCnt[index] = 0;
+        mgStickRotateStartDir[index] = dir;
+        MgStickRotateTimer[index] = 0;
         return 0;
     }
-    MgStickRepeatTimer[index]++;
-    if (((MgStickRepeatPrevDir[index] + MgStickRepeatOut[index]) & 3) == dir) {
-        MgStickRepeatPrevDir[index] = dir;
-        return MgStickRepeatOut[index] * scale;
+    MgStickRotateTimer[index]++;
+    if (((MgStickRotatePrevDir[index] + MgStickRotateOut[index]) & 3) == dir) {
+        MgStickRotatePrevDir[index] = dir;
+        return MgStickRotateOut[index] * scale;
     }
-    MgStickRepeatOut[index] = sign;
-    MgStickRepeatPrevDir[index] = dir;
-    MgStickRepeatIdleCnt[index] = 0;
-    MgStickRepeatTimer[index] = 0;
+    MgStickRotateOut[index] = sign;
+    MgStickRotatePrevDir[index] = dir;
+    MgStickRotateIdleCnt[index] = 0;
+    MgStickRotateTimer[index] = 0;
     return 0;
 }
 
@@ -923,7 +924,7 @@ void MgPlayerThrow(omObjData *obj, f32 unused) {
 
 void Hu3DModelHookSet(s16, s16, char *);
 
-// Picks up another player if allowed.
+// Picks up an object that can be carried, if the player's hands are free.
 s32 MgPlayerGrab(omObjData *obj, omObjData *other) {
     MinigameE2E98Work *work = obj->data;
     MinigameE2E98Work *otherWork = other->data;

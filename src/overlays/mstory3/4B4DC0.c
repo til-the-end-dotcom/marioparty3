@@ -866,7 +866,7 @@ const char mstory3_FaceNameLuigiMario[] = "c001l_0_DEF";
 
 const char mstory3_FaceNameMarioMario[] = "c000l_0_DEF";
 
-// Take out the card item, show Stamp Card stamp 5 (Beauty), and put the card away.
+// Take out the card item and give the signal that it is out.
 void mstory3_PlayerHoldCardMario(omObjData *obj) {
     s16 model = obj->model[1];
 
@@ -1357,7 +1357,7 @@ void mstory3_StarTurnAMario(omObjData *obj) {
     mstory3_StarFuncMario = mstory3_IdleStepMario;
 }
 
-// Turn Tumble's model, then stop the Star's step.
+// Turn Tumble's model, then end Tumble's step.
 void mstory3_StarTurnBMario(void) {
     Vec pos = mstory3_StarTurnBRotMario;
 

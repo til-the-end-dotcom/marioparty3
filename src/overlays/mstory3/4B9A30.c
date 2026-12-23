@@ -2003,7 +2003,7 @@ void mstory3_KoopaActAWaluigi(omObjData *obj) {
 
 extern const Vec mstory3_KoopaMoveBPosWaluigi;
 
-// Walk the Koopa to a new point while Waluigi plays a motion.
+// Walk the Koopa to a new point, then change its motion.
 void mstory3_KoopaMoveBWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory3_ObjMoveTo(obj, &mstory3_KoopaMoveBPosWaluigi, 30);

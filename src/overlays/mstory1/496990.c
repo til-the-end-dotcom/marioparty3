@@ -956,8 +956,8 @@ extern const Vec mstory1_BowserTurn2Dk;
 void mstory1_BabyBowserStep1Dk(omObjData *obj);
 void mstory1_BabyBowserCopyStep1Dk(omObjData *obj);
 
-// Bowser appears and speaks, comes forward, calls in Baby Bowser and the copy of Baby Bowser, and
-// talks with them.
+// Bowser appears and speaks, comes forward, speaks again, walks off, and then starts the steps of
+// Baby Bowser and the copy of Baby Bowser.
 void mstory1_BowserStep1Dk(omObjData *obj) {
     u16 model;
 
@@ -1063,7 +1063,8 @@ extern const Vec mstory1_BabyBowserTurn3Dk;
 extern const Vec mstory1_BabyBowserTurn1Dk;
 void mstory1_ExitRequest(void);
 
-// Baby Bowser appears, hops, looks from side to side and speaks his part of the talk with Bowser.
+// Once Bowser gives the signal, Baby Bowser moves in, looks from side to side, moves on and asks
+// the scene to end.
 void mstory1_BabyBowserStep1Dk(omObjData *obj) {
     static const Vec mstory1_BabyBowserGoal2Dk = { 900.0f, 0.0f, 300.0f };
     s16 model;
@@ -1144,8 +1145,7 @@ const Vec mstory1_BabyBowserTurn1Dk = { 0.0f, -90.0f, 0.0f };
 extern const Vec mstory1_BabyBowserCopyTurn2Dk;
 extern const Vec mstory1_BabyBowserCopyTurn1Dk;
 
-// The copy of Baby Bowser appears and makes the same moves as Baby Bowser, then speaks its own
-// lines.
+// The copy of Baby Bowser appears and makes the same moves as Baby Bowser.
 void mstory1_BabyBowserCopyStep1Dk(omObjData *obj) {
     static const Vec mstory1_BabyBowserCopyGoal1Dk = { -100.0f, 0.0f, 300.0f };
     static const Vec mstory1_BabyBowserCopyGoal2Dk = { 700.0f, 0.0f, 300.0f };

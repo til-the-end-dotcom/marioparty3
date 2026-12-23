@@ -61,7 +61,7 @@ void HmfLightInit(void) {
 void HmfLightClose(void) {
 }
 
-// Fills a camera's light list. Lights with stat bit 1 have their direction turned into view space.
+// Fills a camera's light list. Lights with stat & 1 have their direction turned into view space.
 void HmfLightExec(s16 camNo) {
     s16 i;
 

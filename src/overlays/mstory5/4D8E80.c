@@ -219,7 +219,7 @@ void mstory5_BabyBowserCopyStepMario1(omObjData *obj);
 void mstory5_TumbleStepMario6(omObjData *obj);
 void mstory5_VoiceStartMario(s32, s32);
 void mstory5_VoiceStopMario(s32);
-void mstory5_StampFaceMario1(s32 arg0);
+void mstory5_FaceDaisyMario1(s32 arg0);
 extern s16 mstory5_PlayerFaceAnimsMarioFrom2[];
 extern struct {
     omObjData *obj;

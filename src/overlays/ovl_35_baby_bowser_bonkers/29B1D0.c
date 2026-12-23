@@ -1450,8 +1450,8 @@ void babyBowserBonkers_DollsSortByDist(f32 x, f32 z, BonkersDoll **list) {
     }
 }
 
-// Test if a doll will stay up for some frames.
-s32 babyBowserBonkers_DollIsUpFor(BonkersDoll *entry, s32 time) {
+// Test if a doll is rising, or is up with fewer than this many frames left.
+s32 babyBowserBonkers_DollIsUpWithin(BonkersDoll *entry, s32 time) {
     if (entry->bonkedBy != 0) {
         switch (entry->state) {
             case DOLL_RISING:
@@ -1482,7 +1482,7 @@ s32 babyBowserBonkers_DollTimeLeft(s32 index) {
     return 0;
 }
 
-// Pick a random near doll that stays up, away from the other player.
+// Pick a random doll that is rising or about to go down, away from the other player.
 s32 babyBowserBonkers_DollPickUp(BonkersDoll **entries, s32 max, s32 otherIndex) {
     s32 ids[16];
     s32 zone;
@@ -1493,7 +1493,7 @@ s32 babyBowserBonkers_DollPickUp(BonkersDoll **entries, s32 max, s32 otherIndex)
     zone = babyBowserBonkers_ZoneGet(MgPlayerObjs[otherIndex]->trans.x, MgPlayerObjs[otherIndex]->trans.z);
     for (i = 0, count = 0; i < 14; i++) {
         model = &HmfModelData[entries[i]->model];
-        if (babyBowserBonkers_DollIsUpFor(entries[i], 9) == 0) {
+        if (babyBowserBonkers_DollIsUpWithin(entries[i], 9) == 0) {
             continue;
         }
         if (babyBowserBonkers_ZoneGet(model->pos.x, model->pos.z) == zone) {

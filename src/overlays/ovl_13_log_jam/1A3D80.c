@@ -10,7 +10,7 @@ extern LogJamTally *logJam_Tally;
 
 extern u8 Hu3DBufNo;
 
-void MgModelMotionRewind(u8);
+void MgModelMotionEndHide(u8);
 
 f32 logJam_AngleApproach(f32 goal, f32 value, f32 maxStep);
 
@@ -2650,7 +2650,7 @@ void logJam_MotionShiftCheck(omObjData *obj) {
 // Update the player's seventh model through the shared minigame code.
 void logJam_ShadowUpdate(omObjData *obj) {
     if (obj->model[6] != -1) {
-        MgModelMotionRewind(obj->model[6]);
+        MgModelMotionEndHide(obj->model[6]);
     }
 }
 

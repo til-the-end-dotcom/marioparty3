@@ -58,7 +58,7 @@ s32 GMesStart9Exec(GAMEMES *gMes, Gfx **);
 s32 GMesStart10Exec(GAMEMES *gMes, Gfx **);
 s32 GMesFinishAExec(GAMEMES *gMes, Gfx **);
 s32 GMesFinishBExec(GAMEMES *gMes, Gfx **);
-s32 GMesTimeUpExec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish13Exec(GAMEMES *gMes, Gfx **);
 s32 GMesFinish14Exec(GAMEMES *gMes, Gfx **);
 s32 GMesFinish15Exec(GAMEMES *gMes, Gfx **);
 s32 GMesFinish16Exec(GAMEMES *gMes, Gfx **);
@@ -189,7 +189,7 @@ void GMesExec(Gfx **gfx) {
                     result = GMesFinishBExec(gMes, gfx);
                     break;
                 case GMES_MES_13:
-                    result = GMesTimeUpExec(gMes, gfx);
+                    result = GMesFinish13Exec(gMes, gfx);
                     break;
                 case GMES_MES_14:
                     result = GMesFinish14Exec(gMes, gfx);
@@ -1978,7 +1978,8 @@ s32 GMesFinishAExec(GAMEMES *gMes, Gfx **gfx) {
     return GMesPictureExec(gMes, 0xC0090, 0x253);
 }
 
-// Show a given string with a sound, then enlarge the fade out as it leaves.
+// Show a given string with a sound. Over the last 10 frames it shrinks and fades while it hops up
+// and falls.
 s32 GMesStrExec(GAMEMES *gMes, char *str, s32 seNo) {
     f32 len;
     f32 i;
@@ -2147,8 +2148,8 @@ s32 GMesFinishBExec(GAMEMES *gMes, Gfx **gfx) {
     return ret;
 }
 
-// Type 13, "TIME UP".
-s32 GMesTimeUpExec(GAMEMES *gMes, Gfx **gfx) {
+// Type 13, the "FINISH" picture (data 0xC0090), which bounces twice and then shrinks away.
+s32 GMesFinish13Exec(GAMEMES *gMes, Gfx **gfx) {
     s32 i;
     s32 ret;
 
@@ -3173,7 +3174,6 @@ s32 GMesTimerExec(GAMEMES *gMes, Gfx **gfx) {
     return TRUE;
 }
 
-// GMesUpdate? GMesTimerUpdate? GMesTimerSet?
 // Set the value of the timer message.
 void GMesTimerValueSet(s16 value) {
     if (gMesTimerId < 0 || value < 0) {
@@ -3182,7 +3182,6 @@ void GMesTimerValueSet(s16 value) {
     gMesData[gMesTimerId].step = value;
 }
 
-// GMesKill? GMesTimerKill?
 // Put the timer into its closing step.
 void GMesTimerEnd(void) {
     if (gMesTimerId < 0) {

@@ -581,7 +581,7 @@ extern s16 MgWallHitNum;
 extern Vec MgWallNormals[];
 f32 HuVecDot3F(Vec *, Vec *);
 
-// Reflects the movement off the last wall hit.
+// Reflects the movement off the first wall hit.
 void MgItemWallBounce(omObjData *obj) {
     MinigameItemPhysWork *work;
     Vec normal;

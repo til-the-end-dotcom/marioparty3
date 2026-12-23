@@ -2951,6 +2951,8 @@ void MB1Ev_MesWinCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
+// The coin tug of war: the victim taps A to save coins. Returns the coins lost, -1 for all, or -2
+// if blocked.
 // TODO: gotos and why is "i" compared against unsigned values in the loop at the end?
 s32 MB1Ev_TeresaSteal(s32 playerIndex) {
     s32 hasCharm;

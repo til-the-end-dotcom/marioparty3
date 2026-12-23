@@ -20,9 +20,9 @@
 #define GMES_MES_8 8
 #define GMES_MES_9 9
 #define GMES_MES_10 10
-#define GMES_MES_11 11 // FINISH (ALT?)
-#define GMES_MES_12 12 // FINISH (ALT?)
-#define GMES_MES_13 13 // TIME UP
+#define GMES_MES_11 11 // FINISH picture
+#define GMES_MES_12 12 // FINISH picture
+#define GMES_MES_13 13 // FINISH picture
 #define GMES_MES_14 14
 #define GMES_MES_15 15
 #define GMES_MES_16 16

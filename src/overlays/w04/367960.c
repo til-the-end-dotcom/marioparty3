@@ -3125,7 +3125,8 @@ void MB4Ev_MesWinCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Takes coins from a player, who presses A to lower the loss. Returns the coins taken.
+// The coin tug of war: the victim taps A to save coins. Returns the coins lost, -1 for all, or -2
+// if blocked.
 s32 MB4Ev_TeresaSteal(s32 playerIndex) {
     s32 hasRareItem;
     s16 grp;

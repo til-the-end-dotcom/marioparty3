@@ -10,7 +10,7 @@ typedef struct MinigameMotionChange {
     /* 0x00 */ s16 attr;
     /* 0x02 */ u16 motionNo;
     /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 voiceNo;
+    /* 0x06 */ s16 texAnimNo;
     /* 0x08 */ s32 unk08;
     /* 0x0C */ f32 unk0C;
 } MinigameMotionChange;
@@ -23,8 +23,8 @@ typedef struct MinigameMotionWork {
     /* 0x52 */ u8 motionLockF;
     /* 0x53 */ char unk53[6];
     /* 0x59 */ s8 player;
-    /* 0x5A */ u8 voiceModelNo;
-    /* 0x5B */ u8 voiceMotionNo;
+    /* 0x5A */ u8 texAnimModelNo;
+    /* 0x5B */ u8 texAnimMotionNo;
     /* 0x5C */ s32 stateBits;
     /* 0x60 */ char unk60[0x2C];
     /* 0x8C */ f32 ceilingY;
@@ -161,8 +161,8 @@ s32 MgPlayerStateGet(omObjData *obj) {
     return ret;
 }
 
-// Restarts a model's motion once it has finished.
-void MgModelMotionRewind(u8 mdl) {
+// Hides a model once its motion has finished.
+void MgModelMotionEndHide(u8 mdl) {
     f32 frame;
 
     if (mdl != 0) {
@@ -181,7 +181,7 @@ void MgPlayerEffectRewind(omObjData *obj) {
         if (i >= obj->mdlcnt) {
             break;
         }
-        MgModelMotionRewind((u8)obj->model[i]);
+        MgModelMotionEndHide((u8)obj->model[i]);
     }
 }
 
@@ -255,8 +255,8 @@ void MgPlayerMotionUpdate(omObjData *obj) {
             if (change->attr & 1) {
                 attr = 2;
             }
-            if (change->voiceNo >= 0) {
-                HuCharTexAnimStart(work->voiceModelNo, work->voiceMotionNo, chr, change->voiceNo);
+            if (change->texAnimNo >= 0) {
+                HuCharTexAnimStart(work->texAnimModelNo, work->texAnimMotionNo, chr, change->texAnimNo);
             }
             Hu3DMotionShiftSet(model, motion, 0, blend, attr);
             HmfModelData[model].nextMotionStart = change->unk0C;
@@ -387,12 +387,12 @@ void MgPlayerSquashStart(omObjData *obj, u8 bits) {
 }
 
 // Fills in the request for the next motion.
-void MgMotionTimerSet(MinigameMotionChange *change, u16 attr, u16 motionNo, u16 param, s16 voiceNo) {
+void MgMotionTimerSet(MinigameMotionChange *change, u16 attr, u16 motionNo, u16 param, s16 texAnimNo) {
     change->attr = attr;
     change->motionNo = motionNo;
     change->unk08 = 0;
     change->unk0C = param;
-    change->voiceNo = voiceNo;
+    change->texAnimNo = texAnimNo;
 }
 
 // True if the player is in this motion.

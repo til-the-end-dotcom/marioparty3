@@ -131,7 +131,7 @@ void HuTexLoadPal(HmfBmpChunkView *load);
 void HuMemDelayedFree(void *data);
 
 // Register every "BMP1" chunk of a model file (after its palettes). A texture with the same name
-// and id is shared, and is only converted again if HmfLoadFlags bit 2 is set.
+// and id is shared, and is only converted again if HmfLoadFlags & 2 is set.
 void HuTexLoadBmp(HmfBmpChunkView *file) {
     char name[32];
     u8 *chunk;

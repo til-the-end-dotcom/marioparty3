@@ -1279,7 +1279,7 @@ void mstory5_BabyBowserCopyStepMario1(omObjData *obj);
 void mstory5_TumbleStepMario6(omObjData *obj);
 void mstory5_VoiceStartMario(s32, s32);
 void mstory5_VoiceStopMario(s32);
-void mstory5_StampFaceMario1(s32 arg0);
+void mstory5_FaceDaisyMario1(s32 arg0);
 extern s16 mstory5_PlayerFaceAnimsMarioFrom2[];
 
 // The long middle of the Mario scene, led by the player's character: it moves between set spots,
@@ -1403,7 +1403,7 @@ void mstory5_PlayerStepMario1(omObjData *obj) {
     mstory5_ActorsMario[3].func = (void (*)(void))mstory5_DaisyStepMario1;
     mstory5_ObjRotToXYZ(mstory5_ActorsMario[7].obj, 0.0f, 158.46f, 0.0f, 5);
     mstory5_ActorsMario[1].func = (void (*)(void))mstory5_TumbleStepMario6;
-    mstory5_ActorsMario[7].func = (void (*)(void))mstory5_StampFaceMario1;
+    mstory5_ActorsMario[7].func = (void (*)(void))mstory5_FaceDaisyMario1;
     mstory5_ScriptBActorMario.func = (void (*)(void))mstory5_PlayerFaceMario1;
     mstory5_ObjMoveToXYZEx(obj1, 238.0f, 100.0f, 214.0f, 10, 0);
     while (!(mstory5_ActorsMario[3].flags & 8)) {
@@ -1674,7 +1674,7 @@ void mstory5_StarEyesASwapAgainMario(void);
 extern void (*mstory5_ScriptBStepFuncMario)(void);
 extern void (*mstory5_ScriptAStepFuncMario)(void);
 
-// Tumble leads the later part of the talk: it waits for Bowser's signal, moves the others into
+// Tumble leads the later part of the talk: it waits for Daisy's signal, moves the others into
 // place and speaks in turn with them.
 void mstory5_TumbleStepMario4(omObjData *obj) {
     omObjData *obj1 = mstory5_ActorsMario[1].obj;
@@ -2817,8 +2817,8 @@ void mstory5_ObjFaceMario(omObjData *arg0, omObjData *arg1) {
     Hu3DModelRotSet(models[0], rot.x, rot.y, rot.z);
 }
 
-// Keep the stamp models turned to another character.
-void mstory5_StampFaceMario1(s32 arg0) {
+// Keep one character of the cast turned to Daisy.
+void mstory5_FaceDaisyMario1(s32 arg0) {
     mstory5_ObjFaceMario(arg0, mstory5_DaisyActorMario.obj);
 }
 
@@ -2943,7 +2943,7 @@ void mstory5_TumbleStepMario6(omObjData *obj) {
     mstory5_ObjRotTo(obj, &rot, 5);
     mstory5_ModelFaceSet(model, mstory5_TumbleFaceSlotMario, mstory5_TumbleFaceAnimIdMario_1);
     mstory5_ActorsMario[1].flags |= 2;
-    mstory5_ActorsMario[1].func = (void (*)(void))mstory5_StampFaceMario1;
+    mstory5_ActorsMario[1].func = (void (*)(void))mstory5_FaceDaisyMario1;
 }
 
 extern const Vec mstory5_PlayerStepMario5Rot;

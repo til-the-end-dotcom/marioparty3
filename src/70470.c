@@ -126,7 +126,8 @@ s32 n_alSynAllocVoice(ALVoice *voice, ALVoiceConfig *vc) {
     return (pvoice != NULL);
 }
 
-// libultra audio: picks a physical voice. Returns 1 if it was taken from a lower priority sound.
+// libultra audio: picks a physical voice. Returns 1 if it was taken from a sound whose priority is
+// not higher.
 s32 n_allocatePVoice(N_ALPVoiceView **pvoice, s16 priority) {
     N_ALSynthListsView *drvr = (N_ALSynthListsView *)n_syn;
     ALLink *dl;

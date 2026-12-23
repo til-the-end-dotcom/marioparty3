@@ -348,7 +348,7 @@ void mstory2_CameraInit(void) {
     ((void (*)(omObjData *))mstory2_CameraApply)(obj);
 }
 
-// Start the camera object.
+// Start the message window system.
 void mstory2_ObjectsInit(void) {
     HuWinInit();
 }

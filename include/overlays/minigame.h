@@ -35,8 +35,8 @@ typedef struct {
     /* 0x057 */ s8 padNo;
     /* 0x058 */ char unk58[1];
     /* 0x059 */ s8 playerNo;
-    /* 0x05A */ s8 voiceModelNo;
-    /* 0x05B */ s8 voiceMotionNo;
+    /* 0x05A */ s8 texAnimModelNo;
+    /* 0x05B */ s8 texAnimMotionNo;
     /* 0x05C */ char unk5C[4];
     /* 0x060 */ s32 cameraYaw;
     /* 0x064 */ f32 punchReach;

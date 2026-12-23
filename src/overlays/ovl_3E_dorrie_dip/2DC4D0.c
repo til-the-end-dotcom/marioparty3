@@ -1475,7 +1475,7 @@ void dorrieDip_SpraysCreate(void) {
     }
 }
 
-// Keep the sprays with their rafts and shrink them as the rafts slow.
+// Keep the sprays with their rafts and shrink them as the rafts speed up.
 void dorrieDip_SpraysUpdate(omObjData *obj) {
     DorrieDipSpraysWork *work = obj->data;
     DorrieDipRaftsWork *rafts = dorrieDip_RaftsObj->data;

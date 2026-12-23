@@ -5,8 +5,8 @@
 //
 // Two players stand in front of a stall with nine windows. Holding the stick picks a window and A
 // shoots a pellet at it. Targets come out of the windows: each pellet that hits an ordinary target
-// is a point (at most ten from one target), and hitting the other kind loses ten points. After
-// 30 seconds the higher score wins and gets 10 coins; equal scores are a draw.
+// is a point (at most ten from one target), and hitting the other kind loses ten points, but never
+// goes below zero. After 30 seconds the higher score wins and gets 10 coins; equal scores are a draw.
 //
 // The "Billboard" functions are a small system for flat sprites in the 3D view. The same code is
 // also in the fowl_play and crowd_cover overlays.

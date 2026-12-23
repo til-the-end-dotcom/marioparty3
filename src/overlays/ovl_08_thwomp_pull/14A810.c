@@ -1164,8 +1164,9 @@ void thwompPull_ModelTimeSet(s16 model, s16 frame) {
 void thwompPull_SideUpdate(omObjData *unused) {
     s32 press[4][3];
     s32 buttons[3] = { 0x8000, 0x4000, 0x2000 };
-    // By computer level: frames before a press and the random extra, the 1 in N chance of a wrong
-    // button (N is the third row), then the same two delays after a wrong button.
+    // By computer level: frames before a press and the random extra; the number that decides a wrong
+    // press (rand8() % N == 1, and N is above 255, so 1 in 256 at every level); then the same two
+    // delays after a wrong press.
     s16 cpuTbl[5][4] = {
         { 17, 15, 13, 14 },
         { 5, 3, 2, 1 },

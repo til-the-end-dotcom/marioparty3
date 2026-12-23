@@ -887,8 +887,8 @@ u16 crowdCover_ComInput(omObjData *obj) {
 
 extern s16 crowdCover_SpriteSlotUsed[16];
 
-// Show a sprite in a free slot of 16; not called.
-s16 crowdCover_SpriteSlotAdd(s16 id, s16 x, s16 y, f32 scale) {
+// Show a sprite in a free slot of 16, turned to the given angle; not called.
+s16 crowdCover_SpriteSlotAdd(s16 id, s16 x, s16 y, f32 angle) {
     s16 grp;
     s32 i;
 
@@ -907,7 +907,7 @@ s16 crowdCover_SpriteSlotAdd(s16 id, s16 x, s16 y, f32 scale) {
     HuSprResSet(grp, i, id, 0);
     HuSprAnmModeSet(grp, i, 2);
     HuSprPosSet(grp, i, x, y);
-    HuSprZRotSet(grp, i, scale);
+    HuSprZRotSet(grp, i, angle);
     HuSprAttrReset(grp, i, 0x8000);
     return i;
 }

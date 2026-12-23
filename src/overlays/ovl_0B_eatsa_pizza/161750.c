@@ -34,7 +34,7 @@ extern s16 eatsaPizza_PizzaPixels[2];
 void eatsaPizza_CrumbUpdate(void);
 
 struct EatsaPizzaCrumbSrc;
-s16 eatsaPizza_CrumbSpawn(u16 color, struct EatsaPizzaCrumbSrc *topping);
+s16 eatsaPizza_CrumbSpawn(u16 color, struct EatsaPizzaCrumbSrc *cursor);
 
 // Entry point: set up a top-down screen, the players and the pizza.
 void eatsaPizza_OvlEntry(void) {

@@ -49,7 +49,7 @@ typedef struct SnowballSummitPlayer {
     /* 0x90 */ s32 comWait;
     /* 0x94 */ s16 comStickX;
     /* 0x96 */ s16 comStickY;
-    /* 0x98 */ f32 unused98;
+    /* 0x98 */ f32 comThrowSize; // throws at others once its snowball is bigger than this
 } SnowballSummitPlayer; // sizeof 0x9C
 
 typedef struct SnowballSummitPuff {

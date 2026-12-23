@@ -263,9 +263,9 @@ f32 snowballSummit_Atan(f32 x) {
 #define SN_WRAP360(x) ((x) >= 360.0f ? (x) - 360.0f : ((x) < 0.0f ? (x) + 360.0f : (x)))
 
 // Distance, pitch and yaw from one point to another.
-void snowballSummit_VecToPolar(s32 *arg0, Vec *to, s32 arg2) {
-    Vec *from = (Vec *)arg0;
-    Vec *out = (Vec *)arg2;
+void snowballSummit_VecToPolar(s32 *fromPos, Vec *to, s32 outAddr) {
+    Vec *from = (Vec *)fromPos;
+    Vec *out = (Vec *)outAddr;
     Vec d;
     Vec a;
     Vec b;
@@ -496,7 +496,7 @@ void snowballSummit_FlybyUpdate(omObjData *obj) {
 
 // Create one of the three flying objects.
 void snowballSummit_FlybyCreate(omObjData *obj) {
-    SnowballSummitFlyby *slot;
+    SnowballSummitFlyby *flyby;
     void *data;
 
     if (obj->work[0] == 0) {
@@ -521,10 +521,10 @@ void snowballSummit_FlybyCreate(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
-    slot = &snowballSummit_Flyby[obj->work[0]];
-    slot->state = 0;
-    slot->timer = (u8)(rand8() % 60) + 150;
-    slot->offset.x = slot->offset.y = slot->offset.z = 0.0f;
+    flyby = &snowballSummit_Flyby[obj->work[0]];
+    flyby->state = 0;
+    flyby->timer = (u8)(rand8() % 60) + 150;
+    flyby->offset.x = flyby->offset.y = flyby->offset.z = 0.0f;
     obj->func = snowballSummit_FlybyUpdate;
 }
 
@@ -538,20 +538,20 @@ void snowballSummit_FlybysAdd(void) {
 }
 
 // Start a puff of snow beside an object.
-void snowballSummit_PuffStart(omObjData *obj, s32 type, f32 speed, f32 angle, f32 x, f32 y, f32 z) {
+void snowballSummit_PuffStart(omObjData *obj, s32 fadeRate, f32 growth, f32 unused, f32 x, f32 y, f32 z) {
     s32 i;
-    SnowballSummitPuff *slot;
+    SnowballSummitPuff *puff;
 
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Puff[i];
-        if (slot->state == 0) {
-            slot->state = 1;
-            slot->obj->trans.x = x + obj->trans.x;
-            slot->obj->trans.y = y + obj->trans.y;
-            slot->obj->trans.z = z + obj->trans.z;
-            slot->fadeRate = type;
-            slot->growth = speed;
-            slot->unused0C = angle;
+        puff = &snowballSummit_Puff[i];
+        if (puff->state == 0) {
+            puff->state = 1;
+            puff->obj->trans.x = x + obj->trans.x;
+            puff->obj->trans.y = y + obj->trans.y;
+            puff->obj->trans.z = z + obj->trans.z;
+            puff->fadeRate = fadeRate;
+            puff->growth = growth;
+            puff->unused0C = unused;
             return;
         }
     }
@@ -559,31 +559,31 @@ void snowballSummit_PuffStart(omObjData *obj, s32 type, f32 speed, f32 angle, f3
 
 // Grow and fade one puff of snow.
 void snowballSummit_PuffUpdate(omObjData *obj) {
-    SnowballSummitPuff *slot = &snowballSummit_Puff[obj->work[0]];
+    SnowballSummitPuff *puff = &snowballSummit_Puff[obj->work[0]];
 
-    if (slot->state == -1) {
+    if (puff->state == -1) {
         return;
     }
-    switch (slot->state) {
+    switch (puff->state) {
         case 0:
             break;
         case 1:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            slot->state = 2;
+            puff->state = 2;
             break;
         case 2:
-            slot->alpha -= slot->fadeRate;
-            if (slot->alpha > 0) {
-                Hu3DModelTPLvlSet(obj->model[0], slot->alpha);
-                obj->scale.x += slot->growth;
-                obj->scale.y += slot->growth;
-                obj->scale.z += slot->growth;
+            puff->alpha -= puff->fadeRate;
+            if (puff->alpha > 0) {
+                Hu3DModelTPLvlSet(obj->model[0], puff->alpha);
+                obj->scale.x += puff->growth;
+                obj->scale.y += puff->growth;
+                obj->scale.z += puff->growth;
             } else {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                slot->state = 0;
-                slot->alpha = 255;
-                slot->fadeRate = 0;
-                slot->growth = 0.0f;
+                puff->state = 0;
+                puff->alpha = 255;
+                puff->fadeRate = 0;
+                puff->growth = 0.0f;
                 obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
                 Hu3DModelTPLvlSet(obj->model[0], 255);
             }
@@ -622,21 +622,21 @@ void snowballSummit_PuffsAdd(void) {
 }
 
 // Start a breaking snowball effect.
-void snowballSummit_BreakStart(omObjData *obj, s32 type, f32 speed, f32 angle, f32 maxScale, f32 x, f32 y, f32 z) {
+void snowballSummit_BreakStart(omObjData *obj, s32 fadeRate, f32 growth, f32 startScale, f32 maxScale, f32 x, f32 y, f32 z) {
     s32 i;
-    SnowballSummitBreak *slot;
+    SnowballSummitBreak *fx;
 
     for (i = 0; i < 8; i++) {
-        slot = &snowballSummit_Break[i];
-        if (slot->state == 0) {
-            slot->state = 1;
-            slot->obj->trans.x = x + obj->trans.x;
-            slot->obj->trans.y = y + obj->trans.y;
-            slot->obj->trans.z = z + obj->trans.z;
-            slot->fadeRate = type;
-            slot->growth = speed;
-            slot->maxScale = maxScale;
-            slot->startScale = angle;
+        fx = &snowballSummit_Break[i];
+        if (fx->state == 0) {
+            fx->state = 1;
+            fx->obj->trans.x = x + obj->trans.x;
+            fx->obj->trans.y = y + obj->trans.y;
+            fx->obj->trans.z = z + obj->trans.z;
+            fx->fadeRate = fadeRate;
+            fx->growth = growth;
+            fx->maxScale = maxScale;
+            fx->startScale = startScale;
             return;
         }
     }
@@ -644,41 +644,41 @@ void snowballSummit_BreakStart(omObjData *obj, s32 type, f32 speed, f32 angle, f
 
 // Play and fade one breaking effect.
 void snowballSummit_BreakUpdate(omObjData *obj) {
-    SnowballSummitBreak *slot = &snowballSummit_Break[obj->work[0]];
+    SnowballSummitBreak *fx = &snowballSummit_Break[obj->work[0]];
 
-    if (slot->state == -1) {
+    if (fx->state == -1) {
         return;
     }
-    switch (slot->state) {
+    switch (fx->state) {
         case 0:
             break;
         case 1:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
-            obj->scale.x = obj->scale.y = obj->scale.z = slot->startScale;
-            slot->state = 2;
+            obj->scale.x = obj->scale.y = obj->scale.z = fx->startScale;
+            fx->state = 2;
             break;
         case 2:
-            slot->alpha -= slot->fadeRate;
-            if (slot->alpha > 0) {
-                if (slot->alpha < 255) {
-                    Hu3DModelTPLvlSet(obj->model[0], slot->alpha);
+            fx->alpha -= fx->fadeRate;
+            if (fx->alpha > 0) {
+                if (fx->alpha < 255) {
+                    Hu3DModelTPLvlSet(obj->model[0], fx->alpha);
                 } else {
                     Hu3DModelTPLvlSet(obj->model[0], 255);
                 }
-                if (obj->scale.x < slot->maxScale) {
-                    obj->scale.x += slot->growth;
-                    obj->scale.y += slot->growth;
-                    obj->scale.z += slot->growth;
+                if (obj->scale.x < fx->maxScale) {
+                    obj->scale.x += fx->growth;
+                    obj->scale.y += fx->growth;
+                    obj->scale.z += fx->growth;
                 }
             } else {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionAttrChange(obj->model[0], 1, 1);
-                slot->state = 0;
-                slot->alpha = 450;
-                slot->fadeRate = 0;
-                slot->growth = 0.0f;
+                fx->state = 0;
+                fx->alpha = 450;
+                fx->fadeRate = 0;
+                fx->growth = 0.0f;
                 obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
                 Hu3DModelTPLvlSet(obj->model[0], 255);
             }
@@ -688,7 +688,7 @@ void snowballSummit_BreakUpdate(omObjData *obj) {
 
 // Create one breaking effect, hidden.
 void snowballSummit_BreakCreate(omObjData *obj) {
-    SnowballSummitBreakView *slot;
+    SnowballSummitBreakView *fx;
 
     obj->model[0] = ModelRead3(0x49000A, 0x1689);
     Hu3DModelColorChangeInit(obj->model[0]);
@@ -700,13 +700,13 @@ void snowballSummit_BreakCreate(omObjData *obj) {
     obj->scale.x = obj->scale.y = obj->scale.z = 0.7f;
     Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = snowballSummit_BreakUpdate;
-    slot = (SnowballSummitBreakView *)&snowballSummit_Break[obj->work[0]];
-    slot->state = 0;
-    slot->alpha = 450;
-    slot->fadeRate = 0;
-    slot->maxScale = 0.7f;
-    slot->growth = 0.0f;
-    slot->obj = obj;
+    fx = (SnowballSummitBreakView *)&snowballSummit_Break[obj->work[0]];
+    fx->state = 0;
+    fx->alpha = 450;
+    fx->fadeRate = 0;
+    fx->maxScale = 0.7f;
+    fx->growth = 0.0f;
+    fx->obj = obj;
 }
 
 // Add the eight breaking effect objects.
@@ -795,11 +795,11 @@ s32 snowballSummit_TurnDirGet(f32 from, f32 to, f32 range) {
 
 // Turn a player toward the stick direction.
 void snowballSummit_PlayerTurn(omObjData *obj, SnowballTurn turn, f32 step) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
     s32 dir = snowballSummit_TurnDirGet(obj->rot.y, turn.angle, step);
     f32 angle;
 
-    switch (slot->motion) {
+    switch (player->motion) {
         case 0:
         case 1:
         case 3:
@@ -819,12 +819,12 @@ void snowballSummit_PlayerTurn(omObjData *obj, SnowballTurn turn, f32 step) {
             }
             break;
     }
-    slot->facing = obj->rot.y;
+    player->facing = obj->rot.y;
 }
 
 // Move a player by the stick, slower with a big snowball.
 void snowballSummit_PlayerWalk(omObjData *obj, SnowballTurn turn) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
     f32 speed;
 
     if (turn.strength > 70.0f) {
@@ -832,57 +832,57 @@ void snowballSummit_PlayerWalk(omObjData *obj, SnowballTurn turn) {
     } else {
         speed = turn.strength * 0.1;
     }
-    slot->speed = speed;
-    if (slot->ball != -1) {
-        SnowballSummitSnowball *ball = &snowballSummit_Ball[slot->ball];
+    player->speed = speed;
+    if (player->ball != -1) {
+        SnowballSummitSnowball *ball = &snowballSummit_Ball[player->ball];
         f32 part = speed * 0.6;
 
-        slot->speed = speed * 0.4 + part * (1.0f / ball->size);
+        player->speed = speed * 0.4 + part * (1.0f / ball->size);
     }
-    slot->velX = sindf(obj->rot.y) * slot->speed;
-    slot->velZ = cosdf(obj->rot.y) * slot->speed;
-    slot->pos.x = obj->trans.x + slot->velX;
-    slot->pos.z = obj->trans.z + slot->velZ;
+    player->velX = sindf(obj->rot.y) * player->speed;
+    player->velZ = cosdf(obj->rot.y) * player->speed;
+    player->pos.x = obj->trans.x + player->velX;
+    player->pos.z = obj->trans.z + player->velZ;
 }
 
 // Start a looping motion.
 void snowballSummit_MotionSet(omObjData *obj, s32 motion) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
     Hu3DMotionCopy(obj->model[0], obj->motion[motion]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    slot->motion = motion;
+    player->motion = motion;
 }
 
 // Play part of a motion.
 void snowballSummit_MotionSetRange(omObjData *obj, s32 motion, s32 start, s32 end) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, 2);
-    slot->motion = motion;
+    player->motion = motion;
 }
 
 // Set a computer player's next wait, by difficulty.
-void snowballSummit_ComWaitSet(SnowballSummitPlayer *slot) {
-    switch (slot->difficulty) {
+void snowballSummit_ComWaitSet(SnowballSummitPlayer *player) {
+    switch (player->difficulty) {
         case 0:
-            slot->comWait = (rand8() & 0xFF) % 31 + 60;
+            player->comWait = (rand8() & 0xFF) % 31 + 60;
             break;
         case 1:
-            slot->comWait = (rand8() & 0xFF) % 31 + 48.0;
+            player->comWait = (rand8() & 0xFF) % 31 + 48.0;
             break;
         case 2:
-            slot->comWait = (rand8() & 0xFF) % 31 + 36.0;
+            player->comWait = (rand8() & 0xFF) % 31 + 36.0;
             break;
         default:
-            slot->comWait = (rand8() & 0xFF) % 31 + 24.0;
+            player->comWait = (rand8() & 0xFF) % 31 + 24.0;
             break;
     }
 }
 
 // Random number whose range depends on the difficulty.
-s32 snowballSummit_ComRandomGet(SnowballSummitPlayer *slot) {
-    switch (slot->difficulty) {
+s32 snowballSummit_ComRandomGet(SnowballSummitPlayer *player) {
+    switch (player->difficulty) {
         case 0:
             return (rand8() & 0xFF) % 31 + 60;
         case 1:
@@ -899,7 +899,7 @@ s32 snowballSummit_ComRandomGet(SnowballSummitPlayer *slot) {
 
 // Computer player: work out stick and buttons.
 void snowballSummit_ComInput(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
     omObjData *target;
     SnowballSummitSnowball *ball;
     SnowballSummitPlayer *other;
@@ -910,91 +910,91 @@ void snowballSummit_ComInput(omObjData *obj) {
     s32 i;
 
     snowballSummit_PadClear(obj->work[0]);
-    if (slot->ball != -1 && slot->comScooping == 1) {
-        slot->comScooping = 0;
-        slot->comStickX = sindf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f;
-        slot->comStickY = -(s32)(cosdf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f);
-        D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-        D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
-        snowballSummit_ComWaitSet(slot);
+    if (player->ball != -1 && player->comScooping == 1) {
+        player->comScooping = 0;
+        player->comStickX = sindf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f;
+        player->comStickY = -(s32)(cosdf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f);
+        D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+        D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+        snowballSummit_ComWaitSet(player);
         return;
     }
-    if (slot->comScooping != 0) {
-        if ((rand8() & 0xFF) < slot->comPressChance && (rand8() & 0xFF) < slot->comPressChance) {
+    if (player->comScooping != 0) {
+        if ((rand8() & 0xFF) < player->comPressChance && (rand8() & 0xFF) < player->comPressChance) {
             D_800D5558_main[SN_PAD(obj)] |= 0x4000;
         }
     }
-    if (slot->comScooping == 0) {
+    if (player->comScooping == 0) {
         range = 590.0f;
         if (range * range < obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z) {
-            snowballSummit_ComWaitSet(slot);
+            snowballSummit_ComWaitSet(player);
             angle = snowballSummit_AngleGet(obj->trans.x, obj->trans.z);
-            turn = 180.0 - snowballSummit_ComRandomGet(slot) * 0.5;
-            slot->comStickX = sindf(SN_WRAP360(angle + turn + snowballSummit_ComRandomGet(slot))) * 70.0f;
-            slot->comStickY = -(s32)(cosdf(SN_WRAP360(angle + turn + snowballSummit_ComRandomGet(slot))) * 70.0f);
-            D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-            D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
+            turn = 180.0 - snowballSummit_ComRandomGet(player) * 0.5;
+            player->comStickX = sindf(SN_WRAP360(angle + turn + snowballSummit_ComRandomGet(player))) * 70.0f;
+            player->comStickY = -(s32)(cosdf(SN_WRAP360(angle + turn + snowballSummit_ComRandomGet(player))) * 70.0f);
+            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
             return;
         }
     }
-    if (slot->ball == -1) {
-        if (slot->comWait < 30) {
+    if (player->ball == -1) {
+        if (player->comWait < 30) {
             for (i = 0; i < 16; i++) {
                 ball = &snowballSummit_Ball[i];
                 if (ball->state > 0) {
                     target = ball->obj;
                     snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, target->trans.x, target->trans.z, &dir);
-                    if (SN_ABS(dir.x) < slot->comAimRange && (rand8() & 0xFF) % slot->comDodgeOdds != 0) {
-                        slot->comStickX = sindf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f;
-                        slot->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f);
-                        D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-                        D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
-                        slot->comScooping = 0;
-                        snowballSummit_ComWaitSet(slot);
+                    if (SN_ABS(dir.x) < player->comAimRange && (rand8() & 0xFF) % player->comDodgeOdds != 0) {
+                        player->comStickX = sindf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f;
+                        player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f);
+                        D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+                        D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                        player->comScooping = 0;
+                        snowballSummit_ComWaitSet(player);
                         return;
                     }
                 }
             }
         }
-        if (slot->comScooping == 0 && slot->ball == -1 && slot->comWait == 0 && (rand8() & 0xFF) % slot->comPressChance != 0) {
-            slot->comScooping = 1;
-            slot->comStickX = slot->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
+        if (player->comScooping == 0 && player->ball == -1 && player->comWait == 0 && (rand8() & 0xFF) % player->comPressChance != 0) {
+            player->comScooping = 1;
+            player->comStickX = player->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
             D_800D5558_main[SN_PAD(obj)] |= 0x4000;
             return;
         }
     } else {
-        if (slot->comWait < 30) {
+        if (player->comWait < 30) {
             for (i = 0; i < 16; i++) {
                 ball = &snowballSummit_Ball[i];
-                if (ball->state > 0 && i != slot->ball) {
+                if (ball->state > 0 && i != player->ball) {
                     target = ball->obj;
                     snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, target->trans.x, target->trans.z, &dir);
-                    if (SN_ABS(dir.x) < slot->comAimRange) {
-                        if ((rand8() & 0xFF) % slot->comDodgeOdds != 0) {
-                            if ((rand8() & 0xFF) % slot->comDodgeOdds != 0) {
-                                slot->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
-                                slot->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
+                    if (SN_ABS(dir.x) < player->comAimRange) {
+                        if ((rand8() & 0xFF) % player->comDodgeOdds != 0) {
+                            if ((rand8() & 0xFF) % player->comDodgeOdds != 0) {
+                                player->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
+                                player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
                             } else {
-                                slot->comStickX = sindf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f;
-                                slot->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f);
+                                player->comStickX = sindf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f;
+                                player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f);
                             }
-                            D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-                            D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
-                            snowballSummit_ComWaitSet(slot);
+                            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+                            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                            snowballSummit_ComWaitSet(player);
                             return;
                         }
-                        slot->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
-                        slot->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
-                        D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-                        D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
-                        snowballSummit_ComWaitSet(slot);
+                        player->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
+                        player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
+                        D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+                        D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                        snowballSummit_ComWaitSet(player);
                         if (snowballSummit_TurnDirGet(obj->rot.y, SN_WRAP360(dir.z + 180.0f), 20.0f) == 0) {
                             D_800D5558_main[SN_PAD(obj)] |= 0x8000;
-                            if ((rand8() & 0xFF) % slot->comDodgeOdds != 0) {
-                                slot->comScooping = 1;
-                                slot->comStickX = slot->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
+                            if ((rand8() & 0xFF) % player->comDodgeOdds != 0) {
+                                player->comScooping = 1;
+                                player->comStickX = player->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
                                 D_800D5558_main[SN_PAD(obj)] |= 0x4000;
-                                slot->comWait = 0;
+                                player->comWait = 0;
                                 return;
                             }
                         }
@@ -1008,33 +1008,33 @@ void snowballSummit_ComInput(omObjData *obj) {
                 if (other->state >= 0 && other->state < 90) {
                     target = other->obj;
                     snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, target->trans.x, target->trans.z, &dir);
-                    if (snowballSummit_TurnDirGet(obj->rot.y, SN_WRAP360(dir.z + 180.0f), 15.0f) == 0 && slot->unused98 < snowballSummit_Ball[slot->ball].size && (rand8() & 0xFF) % slot->comDodgeOdds != 0) {
+                    if (snowballSummit_TurnDirGet(obj->rot.y, SN_WRAP360(dir.z + 180.0f), 15.0f) == 0 && player->comThrowSize < snowballSummit_Ball[player->ball].size && (rand8() & 0xFF) % player->comDodgeOdds != 0) {
                         D_800D5558_main[SN_PAD(obj)] |= 0x8000;
-                        if ((rand8() & 0xFF) % slot->comDodgeOdds != 0) {
-                            slot->comScooping = 1;
-                            slot->comStickX = slot->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
+                        if ((rand8() & 0xFF) % player->comDodgeOdds != 0) {
+                            player->comScooping = 1;
+                            player->comStickX = player->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
                             D_800D5558_main[SN_PAD(obj)] |= 0x4000;
-                            slot->comWait = 0;
+                            player->comWait = 0;
                             return;
                         }
                     }
                 }
             }
         }
-        if (slot->comWait < 30) {
+        if (player->comWait < 30) {
             for (i = 0; i < 4; i++) {
                 if (i != obj->work[0]) {
                     other = &snowballSummit_Player[i];
                     if (other->state >= 0 && other->state < 90 && other->isCom == 0) {
                         target = other->obj;
-                        if ((rand8() & 0xFF) % slot->comAttackOdds == 0) {
+                        if ((rand8() & 0xFF) % player->comAttackOdds == 0) {
                             snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, target->trans.x, target->trans.z, &dir);
-                            if (SN_ABS(dir.x) < slot->comAimRange * 2 && (rand8() & 0xFF) % slot->comDodgeOdds == 0) {
-                                slot->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
-                                slot->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
-                                D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-                                D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
-                                snowballSummit_ComWaitSet(slot);
+                            if (SN_ABS(dir.x) < player->comAimRange * 2 && (rand8() & 0xFF) % player->comDodgeOdds == 0) {
+                                player->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
+                                player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
+                                D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+                                D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                                snowballSummit_ComWaitSet(player);
                                 return;
                             }
                         }
@@ -1047,12 +1047,12 @@ void snowballSummit_ComInput(omObjData *obj) {
                     if (other->state >= 0 && other->state < 90) {
                         target = other->obj;
                         snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, target->trans.x, target->trans.z, &dir);
-                        if (SN_ABS(dir.x) < slot->comAimRange * 2) {
-                            slot->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
-                            slot->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
-                            D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-                            D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
-                            snowballSummit_ComWaitSet(slot);
+                        if (SN_ABS(dir.x) < player->comAimRange * 2) {
+                            player->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
+                            player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
+                            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+                            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                            snowballSummit_ComWaitSet(player);
                             return;
                         }
                     }
@@ -1060,34 +1060,34 @@ void snowballSummit_ComInput(omObjData *obj) {
             }
         }
     }
-    if (slot->comScooping == 0) {
-        if (slot->comWait > 0) {
-            slot->comWait--;
-            D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-            D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
+    if (player->comScooping == 0) {
+        if (player->comWait > 0) {
+            player->comWait--;
+            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
         } else {
-            slot->comStickX = sindf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f;
-            slot->comStickY = -(s32)(cosdf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f);
-            D_800CBB6E_main[SN_PAD(obj)] = slot->comStickX;
-            D_800D20A1_main[SN_PAD(obj)] = slot->comStickY;
-            snowballSummit_ComWaitSet(slot);
+            player->comStickX = sindf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f;
+            player->comStickY = -(s32)(cosdf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f);
+            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
+            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+            snowballSummit_ComWaitSet(player);
         }
     }
 }
 
 // Walk while the stick is held.
 void snowballSummit_PlayerMoveUpdate(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
     SnowballTurn turn;
     s32 pad;
 
-    switch (slot->motion) {
+    switch (player->motion) {
         case 1:
             break;
         case 0:
         case 2:
-            if (slot->ball != -1) {
+            if (player->ball != -1) {
                 snowballSummit_MotionSet(obj, 3);
             } else {
                 snowballSummit_MotionSet(obj, 1);
@@ -1098,16 +1098,16 @@ void snowballSummit_PlayerMoveUpdate(omObjData *obj) {
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 snowballSummit_MotionSet(obj, 1);
             } else {
-                slot->speed = 0.0f;
-                slot->velX = slot->velZ = slot->speed;
+                player->speed = 0.0f;
+                player->velX = player->velZ = player->speed;
             }
             break;
         case 3:
         case 4:
-            if (slot->ball == -1) {
+            if (player->ball == -1) {
                 snowballSummit_MotionSetRange(obj, 1, 0, 10);
             } else {
-                if (slot->motion == 3 && snowballSummit_Ball[slot->ball].size >= 1.7) {
+                if (player->motion == 3 && snowballSummit_Ball[player->ball].size >= 1.7) {
                     snowballSummit_MotionSetRange(obj, 4, 12, 6);
                 }
                 Hu3DMotionAttrChange(obj->model[0], 2, 2);
@@ -1117,29 +1117,29 @@ void snowballSummit_PlayerMoveUpdate(omObjData *obj) {
     }
     pad = GwPlayer[obj->work[0]].pad;
     snowballSummit_FlatVecToPolar(D_800CBB6E_main[pad], -D_800D20A1_main[pad], 0.0f, 0.0f, (Vec *)&turn);
-    if (slot->ball == -1) {
+    if (player->ball == -1) {
         snowballSummit_PlayerTurn(obj, turn, 30.0f);
     } else {
-        snowballSummit_PlayerTurn(obj, turn, 1.0f / (snowballSummit_Ball[slot->ball].size * snowballSummit_Ball[slot->ball].size) * 30.0f);
+        snowballSummit_PlayerTurn(obj, turn, 1.0f / (snowballSummit_Ball[player->ball].size * snowballSummit_Ball[player->ball].size) * 30.0f);
     }
-    if (slot->motion != 5 && slot->motion != 6) {
+    if (player->motion != 5 && player->motion != 6) {
         snowballSummit_PlayerWalk(obj, turn);
     }
-    if (slot->hasBall == 0) {
-        slot->scoopTime = 0;
-        slot->scoopCount = 0;
+    if (player->hasBall == 0) {
+        player->scoopTime = 0;
+        player->scoopCount = 0;
     }
 }
 
 // Stand still, turning if the stick is tilted a little.
 void snowballSummit_PlayerStopUpdate(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
     SnowballTurn turn;
 
-    switch (slot->motion) {
+    switch (player->motion) {
         case 2:
-            if (slot->scoopTime <= 0) {
-                if (slot->hasBall != 0) {
+            if (player->scoopTime <= 0) {
+                if (player->hasBall != 0) {
                     snowballSummit_MotionSetRange(obj, 3, 12, 10);
                     Hu3DMotionTimeSet(obj->model[0], 12.0f);
                     Hu3DMotionAttrChange(obj->model[0], 2, 0);
@@ -1151,10 +1151,10 @@ void snowballSummit_PlayerStopUpdate(omObjData *obj) {
             break;
         case 3:
         case 4:
-            if (slot->ball == -1) {
+            if (player->ball == -1) {
                 snowballSummit_MotionSetRange(obj, 0, 0, 10);
             } else {
-                if (slot->motion == 3 && snowballSummit_Ball[slot->ball].size >= 1.7) {
+                if (player->motion == 3 && snowballSummit_Ball[player->ball].size >= 1.7) {
                     snowballSummit_MotionSetRange(obj, 4, 12, 3);
                 }
                 Hu3DMotionTimeSet(obj->model[0], 12.0f);
@@ -1172,46 +1172,46 @@ void snowballSummit_PlayerStopUpdate(omObjData *obj) {
             snowballSummit_MotionSet(obj, 0);
             break;
     }
-    slot->speed = 0.0f;
-    slot->velX = slot->velZ = slot->speed;
+    player->speed = 0.0f;
+    player->velX = player->velZ = player->speed;
     if ((D_800CBB6E_main[GwPlayer[obj->work[0]].pad] < 0 ? -D_800CBB6E_main[GwPlayer[obj->work[0]].pad] : D_800CBB6E_main[GwPlayer[obj->work[0]].pad]) > 10 || (D_800D20A1_main[GwPlayer[obj->work[0]].pad] < 0 ? -D_800D20A1_main[GwPlayer[obj->work[0]].pad] : D_800D20A1_main[GwPlayer[obj->work[0]].pad]) > 10) {
         snowballSummit_FlatVecToPolar(D_800CBB6E_main[GwPlayer[obj->work[0]].pad], -D_800D20A1_main[GwPlayer[obj->work[0]].pad], 0.0f, 0.0f, (Vec *)&turn);
-        if (slot->ball == -1) {
+        if (player->ball == -1) {
             snowballSummit_PlayerTurn(obj, turn, 30.0f);
         } else {
-            snowballSummit_PlayerTurn(obj, turn, 1.0f / (snowballSummit_Ball[slot->ball].size * snowballSummit_Ball[slot->ball].size) * 30.0f);
+            snowballSummit_PlayerTurn(obj, turn, 1.0f / (snowballSummit_Ball[player->ball].size * snowballSummit_Ball[player->ball].size) * 30.0f);
         }
     }
 }
 
 // Count B presses; ten in a row make a snowball.
 void snowballSummit_PlayerScoop(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
-    if (SN_ABS(D_800CBB6E_main[GwPlayer[obj->work[0]].pad]) >= 11 || SN_ABS(D_800D20A1_main[GwPlayer[obj->work[0]].pad]) >= 11 || slot->motion == 5 || slot->motion == 6) {
+    if (SN_ABS(D_800CBB6E_main[GwPlayer[obj->work[0]].pad]) >= 11 || SN_ABS(D_800D20A1_main[GwPlayer[obj->work[0]].pad]) >= 11 || player->motion == 5 || player->motion == 6) {
         return;
     }
     {
         {
-            if (slot->motion != 1 && slot->motion != 2) {
+            if (player->motion != 1 && player->motion != 2) {
                 snowballSummit_MotionSet(obj, 2);
-                slot->speed = 0.0f;
-                slot->velX = slot->velZ = slot->speed;
-            } else if (slot->motion != 2 && slot->speed == 0.0f) {
+                player->speed = 0.0f;
+                player->velX = player->velZ = player->speed;
+            } else if (player->motion != 2 && player->speed == 0.0f) {
                 snowballSummit_MotionSet(obj, 2);
-                slot->speed = 0.0f;
-                slot->velX = slot->velZ = slot->speed;
+                player->speed = 0.0f;
+                player->velX = player->velZ = player->speed;
             }
-            slot->scoopTime = 30;
-            slot->scoopCount++;
-            if (slot->scoopCount >= 10) {
-                slot->ball = snowballSummit_BallTake(obj);
-                slot->hasBall = 1;
-                slot->scoopTime = 0;
-                slot->scoopCount = 0;
+            player->scoopTime = 30;
+            player->scoopCount++;
+            if (player->scoopCount >= 10) {
+                player->ball = snowballSummit_BallTake(obj);
+                player->hasBall = 1;
+                player->scoopTime = 0;
+                player->scoopCount = 0;
                 snowballSummit_MotionSet(obj, 3);
                 Hu3DMotionTimeSet(obj->model[0], 12.0f);
-                if (slot->isCom == 0) {
+                if (player->isCom == 0) {
                     omVibrate(obj->work[0], 2, 3, 10);
                 }
             } else {
@@ -1223,24 +1223,24 @@ void snowballSummit_PlayerScoop(omObjData *obj) {
 
 // Roll the snowball away.
 void snowballSummit_PlayerThrow(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
     SnowballSummitSnowball *ball;
     f32 dist;
 
-    switch (slot->motion) {
+    switch (player->motion) {
         case 3:
             snowballSummit_MotionSet(obj, 5);
-            ball = &snowballSummit_Ball[slot->ball];
-            dist = ball->size * 37.5 + slot->radius;
-            ball->obj->trans.x = sindf(slot->facing) * dist + obj->trans.x;
-            ball->obj->trans.z = cosdf(slot->facing) * dist + obj->trans.z;
+            ball = &snowballSummit_Ball[player->ball];
+            dist = ball->size * 37.5 + player->radius;
+            ball->obj->trans.x = sindf(player->facing) * dist + obj->trans.x;
+            ball->obj->trans.z = cosdf(player->facing) * dist + obj->trans.z;
             break;
         case 4:
             snowballSummit_MotionSet(obj, 6);
-            ball = &snowballSummit_Ball[slot->ball];
-            dist = ball->size * 37.5 + slot->radius;
-            ball->obj->trans.x = sindf(slot->facing) * dist + obj->trans.x;
-            ball->obj->trans.z = cosdf(slot->facing) * dist + obj->trans.z;
+            ball = &snowballSummit_Ball[player->ball];
+            dist = ball->size * 37.5 + player->radius;
+            ball->obj->trans.x = sindf(player->facing) * dist + obj->trans.x;
+            ball->obj->trans.z = cosdf(player->facing) * dist + obj->trans.z;
             break;
         default:
             return;
@@ -1249,96 +1249,96 @@ void snowballSummit_PlayerThrow(omObjData *obj) {
         ball->state = 10;
     }
     ball->owner = -1;
-    slot->speed = 0.0f;
-    slot->velX = slot->velZ = slot->speed;
-    slot->hasBall = 0;
-    slot->ball = -1;
+    player->speed = 0.0f;
+    player->velX = player->velZ = player->speed;
+    player->hasBall = 0;
+    player->ball = -1;
 }
 
 // Handle a player's input during play.
 void snowballSummit_PlayerControl(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
-    if (slot->motion == 5 || slot->motion == 6) {
+    if (player->motion == 5 || player->motion == 6) {
         snowballSummit_PlayerStopUpdate(obj);
-    } else if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000) && slot->hasBall == 1) {
+    } else if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000) && player->hasBall == 1) {
         snowballSummit_PlayerThrow(obj);
     } else if (SN_ABS(D_800CBB6E_main[GwPlayer[obj->work[0]].pad]) >= 31 || SN_ABS(D_800D20A1_main[GwPlayer[obj->work[0]].pad]) >= 31) {
         snowballSummit_PlayerMoveUpdate(obj);
     } else {
         snowballSummit_PlayerStopUpdate(obj);
     }
-    if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000) && slot->hasBall == 0) {
+    if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000) && player->hasBall == 0) {
         snowballSummit_PlayerScoop(obj);
     }
-    if (slot->hasBall == 0) {
-        if (slot->scoopTime > 0) {
-            slot->scoopTime--;
+    if (player->hasBall == 0) {
+        if (player->scoopTime > 0) {
+            player->scoopTime--;
         } else {
-            slot->scoopCount = 0;
+            player->scoopCount = 0;
         }
     }
 }
 
 // Slide a player who was hit.
 void snowballSummit_PlayerKnockMove(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
     f32 angle;
 
-    if (slot->facing + 180.0f >= 360.0f) {
-        angle = slot->facing + 180.0f - 360.0f;
+    if (player->facing + 180.0f >= 360.0f) {
+        angle = player->facing + 180.0f - 360.0f;
     } else {
-        angle = slot->facing + 180.0f;
+        angle = player->facing + 180.0f;
         if (angle < 0.0f) {
             angle += 360.0f;
         }
     }
-    slot->velX = sindf(angle) * slot->speed;
-    slot->velY -= slot->gravity;
-    if (slot->facing + 180.0f >= 360.0f) {
-        angle = slot->facing + 180.0f - 360.0f;
+    player->velX = sindf(angle) * player->speed;
+    player->velY -= player->gravity;
+    if (player->facing + 180.0f >= 360.0f) {
+        angle = player->facing + 180.0f - 360.0f;
     } else {
-        angle = slot->facing + 180.0f;
+        angle = player->facing + 180.0f;
         if (angle < 0.0f) {
             angle += 360.0f;
         }
     }
-    slot->velZ = cosdf(angle) * slot->speed;
-    slot->pos.x = obj->trans.x + slot->velX;
-    slot->pos.y = obj->trans.y + slot->velY;
-    slot->pos.z = obj->trans.z + slot->velZ;
-    if (slot->pos.y < 0.0f && slot->fallen == 0) {
-        slot->hitStep = 2;
-        slot->speed = slot->gravity = slot->velX = slot->velY = slot->velZ = slot->pos.y = 0.0f;
+    player->velZ = cosdf(angle) * player->speed;
+    player->pos.x = obj->trans.x + player->velX;
+    player->pos.y = obj->trans.y + player->velY;
+    player->pos.z = obj->trans.z + player->velZ;
+    if (player->pos.y < 0.0f && player->fallen == 0) {
+        player->hitStep = 2;
+        player->speed = player->gravity = player->velX = player->velY = player->velZ = player->pos.y = 0.0f;
     }
 }
 
 // Run the hit and falling motions.
 void snowballSummit_PlayerKnockUpdate(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
-    if (slot->fallen != 0) {
-        if (slot->motion != 8) {
+    if (player->fallen != 0) {
+        if (player->motion != 8) {
             snowballSummit_MotionSet(obj, 8);
         }
-    } else if (slot->hitStep == 1) {
-        if (slot->motion != 7) {
+    } else if (player->hitStep == 1) {
+        if (player->motion != 7) {
             snowballSummit_MotionSet(obj, 7);
             Hu3DMotionAttrChange(obj->model[0], 2, 0);
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
         }
-    } else if (slot->hitStep == 2) {
+    } else if (player->hitStep == 2) {
         snowballSummit_MotionSet(obj, 7);
         Hu3DMotionAttrChange(obj->model[0], 1, 0);
-        slot->hitStep = 3;
-    } else if (slot->hitStep == 3) {
+        player->hitStep = 3;
+    } else if (player->hitStep == 3) {
         if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
             snowballSummit_MotionSet(obj, 0);
-            slot->hitStep = 0;
-            slot->knockStep = 0;
+            player->hitStep = 0;
+            player->knockStep = 0;
         }
     }
-    if (slot->hitStep == 1 && slot->knockStep != 0) {
+    if (player->hitStep == 1 && player->knockStep != 0) {
         snowballSummit_PlayerKnockMove(obj);
     }
 }
@@ -1347,24 +1347,24 @@ void snowballSummit_MotionSetRange(omObjData *, s32, s32, s32);
 
 // Let a player settle after the game ends.
 void snowballSummit_PlayerFinishUpdate(omObjData *obj) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
     SnowballSummitSnowball *ball;
 
-    switch (slot->knockStep) {
+    switch (player->knockStep) {
         case 0:
-            if (slot->motion != 0) {
+            if (player->motion != 0) {
                 snowballSummit_MotionSetRange(obj, 0, 0, 10);
-                if (slot->ball != -1) {
-                    ball = &snowballSummit_Ball[slot->ball];
+                if (player->ball != -1) {
+                    ball = &snowballSummit_Ball[player->ball];
                     ball->state = 20;
                     ball->owner = -1;
-                    slot->hasBall = 0;
-                    slot->ball = -1;
+                    player->hasBall = 0;
+                    player->ball = -1;
                 }
             }
             break;
         case 1:
-            if (obj->trans.y == 0.0f && slot->motion != 0) {
+            if (obj->trans.y == 0.0f && player->motion != 0) {
                 snowballSummit_MotionSetRange(obj, 0, 0, 10);
                 obj->rot.y = 0.0f;
             } else {
@@ -1378,7 +1378,7 @@ void snowballSummit_PlayerFinishUpdate(omObjData *obj) {
             snowballSummit_PlayerKnockUpdate(obj);
             break;
     }
-    if (slot->motion == 0) {
+    if (player->motion == 0) {
         obj->rot.y = 0.0f;
     }
 }
@@ -1386,16 +1386,16 @@ void snowballSummit_PlayerFinishUpdate(omObjData *obj) {
 // Play the winning or standing motion.
 void snowballSummit_PlayerResultUpdate(omObjData *obj) {
     u32 idx = obj->work[0];
-    SnowballSummitPlayerMotion *slot = (SnowballSummitPlayerMotion *)&snowballSummit_Player[idx];
+    SnowballSummitPlayerMotion *player = (SnowballSummitPlayerMotion *)&snowballSummit_Player[idx];
     s32 voice = D_800A178C_main[GwPlayer[idx].chr][0];
 
     if (snowballSummit_GameOver != 0) {
-        if (slot->knockStep == 0 && slot->motion != 9) {
+        if (player->knockStep == 0 && player->motion != 9) {
             snowballSummit_MotionSet(obj, 9);
             Hu3DMotionAttrChange(obj->model[0], 2, 0);
             CharVoicePlay(voice | 0x2F);
         }
-    } else if (slot->motion != 10) {
+    } else if (player->motion != 10) {
         snowballSummit_MotionSet(obj, 10);
         Hu3DMotionAttrChange(obj->model[0], 2, 0);
     }
@@ -1403,15 +1403,15 @@ void snowballSummit_PlayerResultUpdate(omObjData *obj) {
 
 // Per-frame player update by state.
 void snowballSummit_PlayerUpdate(omObjData *obj) {
-    SnowballSummitPlayerHead *slot = (SnowballSummitPlayerHead *)&snowballSummit_Player[obj->work[0]];
+    SnowballSummitPlayerHead *player = (SnowballSummitPlayerHead *)&snowballSummit_Player[obj->work[0]];
 
-    if (slot->id != -1) {
+    if (player->id != -1) {
         switch (snowballSummit_State) {
             case 2:
-                if (slot->isCom != 0) {
+                if (player->isCom != 0) {
                     snowballSummit_ComInput(obj);
                 }
-                if (slot->knockStep == 0) {
+                if (player->knockStep == 0) {
                     snowballSummit_PlayerControl(obj);
                 } else {
                     snowballSummit_PlayerKnockUpdate(obj);
@@ -1446,7 +1446,7 @@ extern s32 D_800A1790_main[][6];
 // Load one player's character and set up their values.
 void snowballSummit_PlayerCreate(omObjData *obj) {
     s32 chr;
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
 
     chr = GwPlayer[obj->work[0]].chr;
     obj->model[0] = ModelRead3(D_800A178C_main[(u16)chr][0] | D_800A1790_main[(u16)chr][0], 0x2B9);
@@ -1488,73 +1488,73 @@ void snowballSummit_PlayerCreate(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = snowballSummit_PlayerUpdate;
-    slot = &snowballSummit_Player[obj->work[0]];
-    slot->state = 0;
-    slot->motion = 0;
-    slot->isCom = GwPlayer[obj->work[0]].stat & 1;
-    slot->difficulty = GwPlayer[obj->work[0]].cpu_difficulty;
-    slot->speed = 0.0f;
-    slot->facing = 0.0f;
-    slot->fallAngle = 0.0f;
-    slot->scoopTime = 30;
-    slot->scoopCount = 0;
-    slot->hasBall = 0;
-    slot->velX = 0.0f;
-    slot->velY = 0.0f;
-    slot->velZ = 0.0f;
-    slot->gravity = 0.0f;
-    slot->pos.x = obj->trans.x;
-    slot->pos.y = obj->trans.y;
-    slot->pos.z = obj->trans.z;
-    slot->knockStep = 0;
-    slot->fallen = 0;
-    slot->radius = 50.0f;
-    slot->height = 150.0f;
-    slot->sprayWait = 0;
-    slot->ball = -1;
-    slot->hitStep = 0;
-    slot->obj = obj;
-    slot->comScooping = 0;
-    switch (slot->difficulty) {
+    player = &snowballSummit_Player[obj->work[0]];
+    player->state = 0;
+    player->motion = 0;
+    player->isCom = GwPlayer[obj->work[0]].stat & 1;
+    player->difficulty = GwPlayer[obj->work[0]].cpu_difficulty;
+    player->speed = 0.0f;
+    player->facing = 0.0f;
+    player->fallAngle = 0.0f;
+    player->scoopTime = 30;
+    player->scoopCount = 0;
+    player->hasBall = 0;
+    player->velX = 0.0f;
+    player->velY = 0.0f;
+    player->velZ = 0.0f;
+    player->gravity = 0.0f;
+    player->pos.x = obj->trans.x;
+    player->pos.y = obj->trans.y;
+    player->pos.z = obj->trans.z;
+    player->knockStep = 0;
+    player->fallen = 0;
+    player->radius = 50.0f;
+    player->height = 150.0f;
+    player->sprayWait = 0;
+    player->ball = -1;
+    player->hitStep = 0;
+    player->obj = obj;
+    player->comScooping = 0;
+    switch (player->difficulty) {
         case 0:
-            slot->comPressChance = 90;
-            slot->comAimRange = 200;
-            slot->comAttackOdds = 6;
-            slot->comDodgeOdds = 4;
-            slot->comWait = 0;
-            slot->comStickY = 0;
-            slot->comStickX = 0;
-            slot->unused98 = 1.7f;
+            player->comPressChance = 90;
+            player->comAimRange = 200;
+            player->comAttackOdds = 6;
+            player->comDodgeOdds = 4;
+            player->comWait = 0;
+            player->comStickY = 0;
+            player->comStickX = 0;
+            player->comThrowSize = 1.7f;
             break;
         case 1:
-            slot->comPressChance = 100;
-            slot->comAimRange = 250;
-            slot->comAttackOdds = 5;
-            slot->comDodgeOdds = 5;
-            slot->comWait = 0;
-            slot->comStickY = 0;
-            slot->comStickX = 0;
-            slot->unused98 = 2.0f;
+            player->comPressChance = 100;
+            player->comAimRange = 250;
+            player->comAttackOdds = 5;
+            player->comDodgeOdds = 5;
+            player->comWait = 0;
+            player->comStickY = 0;
+            player->comStickX = 0;
+            player->comThrowSize = 2.0f;
             break;
         case 2:
-            slot->comPressChance = 120;
-            slot->comAimRange = 300;
-            slot->comAttackOdds = 4;
-            slot->comDodgeOdds = 10;
-            slot->comWait = 0;
-            slot->comStickY = 0;
-            slot->comStickX = 0;
-            slot->unused98 = 1.7f;
+            player->comPressChance = 120;
+            player->comAimRange = 300;
+            player->comAttackOdds = 4;
+            player->comDodgeOdds = 10;
+            player->comWait = 0;
+            player->comStickY = 0;
+            player->comStickX = 0;
+            player->comThrowSize = 1.7f;
             break;
         default:
-            slot->comPressChance = 140;
-            slot->comAimRange = 400;
-            slot->comAttackOdds = 10;
-            slot->comDodgeOdds = 12;
-            slot->comWait = 0;
-            slot->comStickY = 0;
-            slot->comStickX = 0;
-            slot->unused98 = 2.0f;
+            player->comPressChance = 140;
+            player->comAimRange = 400;
+            player->comAttackOdds = 10;
+            player->comDodgeOdds = 12;
+            player->comWait = 0;
+            player->comStickY = 0;
+            player->comStickX = 0;
+            player->comThrowSize = 2.0f;
             break;
     }
 }
@@ -1590,14 +1590,14 @@ void snowballSummit_PlayersAdd(void) {
 
 // Claim a free snowball for a player.
 s32 snowballSummit_BallTake(omObjData *obj) {
-    SnowballSummitSnowball *slot;
+    SnowballSummitSnowball *ball;
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Ball[i];
-        if (slot->state == 0) {
-            slot->state = 1;
-            slot->owner = obj->work[0];
+        ball = &snowballSummit_Ball[i];
+        if (ball->state == 0) {
+            ball->state = 1;
+            ball->owner = obj->work[0];
             return i;
         }
     }
@@ -1607,7 +1607,7 @@ s32 snowballSummit_BallTake(omObjData *obj) {
 // Per-frame snowball update: appear, roll or break.
 void snowballSummit_BallUpdate(omObjData *obj) {
     SnowballSummitSnowball *ball = &snowballSummit_Ball[obj->work[0]];
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
 
     if (ball->state == -1) {
         return;
@@ -1643,11 +1643,11 @@ void snowballSummit_BallUpdate(omObjData *obj) {
             snowballSummit_BreakStart(obj, 30, 0.1f, ball->size * 0.5, ball->size * 0.5 + 0.2, 0.0f, 0.0f, 0.0f);
             snowballSummit_PuffStart(obj, 40, ball->size * 0.1 * 0.5, ball->size * 1.2 * 0.5, 0.0f, 0.0f, 0.0f);
             if (ball->owner != -1) {
-                slot = &snowballSummit_Player[ball->owner];
-                slot->ball = -1;
-                slot->hasBall = 0;
-                slot->scoopTime = 0;
-                slot->scoopCount = 0;
+                player = &snowballSummit_Player[ball->owner];
+                player->ball = -1;
+                player->hasBall = 0;
+                player->scoopTime = 0;
+                player->scoopCount = 0;
             }
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -1716,37 +1716,37 @@ void snowballSummit_BallsAdd(void) {
 void snowballSummit_ScoopFxUpdate(omObjData *obj) {
     s32 idx = obj->work[0];
     SnowballSummitScoopFx *entry = &snowballSummit_ScoopFx[idx];
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
 
     if (entry->state != -1) {
-        slot = &snowballSummit_Player[idx];
-        if (slot->state == -1) {
+        player = &snowballSummit_Player[idx];
+        if (player->state == -1) {
             entry->state = 0;
         }
         switch (entry->state) {
             case 0:
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                if (slot->motion == 2) {
+                if (player->motion == 2) {
                     entry->state = 1;
                 }
                 break;
             case 1:
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
-                if (slot->motion != 2) {
+                if (player->motion != 2) {
                     entry->state = 0;
                 }
                 break;
         }
-        obj->trans.x = slot->pos.x;
-        obj->trans.y = slot->pos.y + 50.0f;
-        obj->trans.z = slot->pos.z;
-        obj->rot.y = slot->obj->rot.y;
+        obj->trans.x = player->pos.x;
+        obj->trans.y = player->pos.y + 50.0f;
+        obj->trans.z = player->pos.z;
+        obj->rot.y = player->obj->rot.y;
     }
 }
 
 // Create one player's scooping effect.
 void snowballSummit_ScoopFxCreate(omObjData *obj) {
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     SnowballSummitScoopFx *entry;
 
     if (obj->work[0] == 0) {
@@ -1756,10 +1756,10 @@ void snowballSummit_ScoopFxCreate(omObjData *obj) {
     }
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    slot = &snowballSummit_Player[obj->work[0]];
-    obj->trans.x = slot->pos.x;
-    obj->trans.y = slot->pos.y + 40.0f;
-    obj->trans.z = slot->pos.z;
+    player = &snowballSummit_Player[obj->work[0]];
+    obj->trans.x = player->pos.x;
+    obj->trans.y = player->pos.y + 40.0f;
+    obj->trans.z = player->pos.z;
     Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = snowballSummit_ScoopFxUpdate;
     entry = &snowballSummit_ScoopFx[obj->work[0]];
@@ -1782,7 +1782,7 @@ void snowballSummit_RollFxUpdate(void) {
 
 // Create one player's rolling effect.
 void snowballSummit_RollFxCreate(omObjData *obj) {
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     SnowballSummitRollFx *entry;
 
     if (obj->work[0] == 0) {
@@ -1792,10 +1792,10 @@ void snowballSummit_RollFxCreate(omObjData *obj) {
     }
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    slot = &snowballSummit_Player[obj->work[0]];
-    obj->trans.x = slot->pos.x;
-    obj->trans.y = slot->pos.y + 20.0f;
-    obj->trans.z = slot->pos.z;
+    player = &snowballSummit_Player[obj->work[0]];
+    obj->trans.x = player->pos.x;
+    obj->trans.y = player->pos.y + 20.0f;
+    obj->trans.z = player->pos.z;
     Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = (void (*)(omObjData *))snowballSummit_RollFxUpdate;
     entry = &snowballSummit_RollFx[obj->work[0]];
@@ -1841,10 +1841,10 @@ s32 snowballSummit_WinnerGet(void) {
     s32 i;
     s32 count;
     s32 last;
-    SnowballSummitPlayer *slots;
+    SnowballSummitPlayer *players;
 
-    for (i = 0, count = 0, last = -1, slots = snowballSummit_Player; i < 4; i++) {
-        if ((u32)slots[i].state < 90) {
+    for (i = 0, count = 0, last = -1, players = snowballSummit_Player; i < 4; i++) {
+        if ((u32)players[i].state < 90) {
             count++;
             last = i;
         }
@@ -1858,10 +1858,10 @@ s32 snowballSummit_WinnerGet(void) {
 
 // Give the winner 10 coins and show their name.
 void snowballSummit_WinnerSet(s32 index) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[index];
+    SnowballSummitPlayer *player = &snowballSummit_Player[index];
 
-    GwPlayer[slot->obj->work[0]].bonusCoin = 10;
-    GMesCreate(0x16, GwPlayer[slot->obj->work[0]].chr);
+    GwPlayer[player->obj->work[0]].bonusCoin = 10;
+    GMesCreate(0x16, GwPlayer[player->obj->work[0]].chr);
     HuAudSeqPlay(0x65);
 }
 
@@ -1886,7 +1886,7 @@ void snowballSummit_MainResult(omObjData *obj) {
 
 // Wait until the players left have settled.
 void snowballSummit_MainSettleWait(omObjData *obj) {
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     s32 i;
 
     if (snowballSummit_WaitTime > 0) {
@@ -1894,15 +1894,15 @@ void snowballSummit_MainSettleWait(omObjData *obj) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        slot = &snowballSummit_Player[i];
-        if (slot->state < 0 || slot->fallen != 0) {
+        player = &snowballSummit_Player[i];
+        if (player->state < 0 || player->fallen != 0) {
             continue;
         }
         if (obj->trans.y != 0.0f) {
-            if (slot->knockStep == 1) {
+            if (player->knockStep == 1) {
                 break;
             }
-        } else if (slot->motion != 0) {
+        } else if (player->motion != 0) {
             break;
         }
     }
@@ -1932,10 +1932,10 @@ void snowballSummit_MainFinish(omObjData *obj) {
 s32 snowballSummit_AliveCheck(void) {
     s32 i;
     s32 count;
-    SnowballSummitPlayer *slots;
+    SnowballSummitPlayer *players;
 
-    for (i = 0, count = 0, slots = snowballSummit_Player; i < 4; i++) {
-        count += (u32)slots[i].state < 90;
+    for (i = 0, count = 0, players = snowballSummit_Player; i < 4; i++) {
+        count += (u32)players[i].state < 90;
     }
     if (count == 1) {
         return 1;
@@ -2091,160 +2091,160 @@ s32 snowballSummit_PlayersHitCheck(SnowballSummitPlayer *self) {
 }
 
 // Make a player who is past the edge fall off.
-s32 snowballSummit_EdgeCheck(SnowballSummitPlayerEdge *ball) {
-    SnowballSummitObjView *target = ball->target;
-    f32 dx = target->x + ball->velX;
-    f32 dz = target->z + ball->velZ;
+s32 snowballSummit_EdgeCheck(SnowballSummitPlayerEdge *player) {
+    SnowballSummitObjView *object = player->target;
+    f32 dx = object->x + player->velX;
+    f32 dz = object->z + player->velZ;
     f32 angle;
     s32 state;
 
     if (476100.0f < dx * dx + dz * dz) {
-        if (ball->knockStep == 0 || ball->hitStep >= 2) {
-            ball->posY = 20.0f;
-            angle = snowballSummit_AngleGet(ball->posX, ball->posZ);
-            ball->posX = sindf(angle) * 30.0f + ball->posX;
-            ball->posZ = cosdf(angle) * 30.0f + ball->posZ;
+        if (player->knockStep == 0 || player->hitStep >= 2) {
+            player->posY = 20.0f;
+            angle = snowballSummit_AngleGet(player->posX, player->posZ);
+            player->posX = sindf(angle) * 30.0f + player->posX;
+            player->posZ = cosdf(angle) * 30.0f + player->posZ;
             state = 3;
         } else {
             state = 2;
         }
-        ball->knockStep = state;
-        CharFXPlayPlayer(0x286, ball->target->player);
+        player->knockStep = state;
+        CharFXPlayPlayer(0x286, player->target->player);
         HuAudFXPlay(0x43B);
-        ball->fallen = 1;
-        ball->fallAngle = 306.38437f;
-        ball->fallSpeed = 7.0f;
-        ball->speed = 2.0f;
+        player->fallen = 1;
+        player->fallAngle = 306.38437f;
+        player->fallSpeed = 7.0f;
+        player->speed = 2.0f;
     } else {
-        ball->fallen = 0;
+        player->fallen = 0;
     }
-    return ball->fallen;
+    return player->fallen;
 }
 
 // Push touching players apart.
-void snowballSummit_PlayersPush(SnowballSummitPlayer *slot) {
+void snowballSummit_PlayersPush(SnowballSummitPlayer *player) {
     SnowballSummitPlayer *other;
     Vec dir;
     f32 push;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (slot->obj->work[0] == i || slot->hits[i] != 1) {
+        if (player->obj->work[0] == i || player->hits[i] != 1) {
             continue;
         }
         other = &snowballSummit_Player[i];
         if (other->state == -1) {
             continue;
         }
-        snowballSummit_FlatVecToPolar(slot->pos.x, slot->pos.z, other->pos.x, other->pos.z, &dir);
-        if (slot->knockStep != 0) {
-            slot->pos.x = other->obj->trans.x + sindf(dir.z) * (other->radius + slot->radius + 1.0f);
-            slot->pos.z = other->obj->trans.z + cosdf(dir.z) * (other->radius + slot->radius + 1.0f);
-            slot->velX = -slot->velX;
-            slot->velZ = -slot->velZ;
-            slot->hits[i] = 0;
-            other->hits[slot->obj->work[0]] = 0;
+        snowballSummit_FlatVecToPolar(player->pos.x, player->pos.z, other->pos.x, other->pos.z, &dir);
+        if (player->knockStep != 0) {
+            player->pos.x = other->obj->trans.x + sindf(dir.z) * (other->radius + player->radius + 1.0f);
+            player->pos.z = other->obj->trans.z + cosdf(dir.z) * (other->radius + player->radius + 1.0f);
+            player->velX = -player->velX;
+            player->velZ = -player->velZ;
+            player->hits[i] = 0;
+            other->hits[player->obj->work[0]] = 0;
         } else if (other->speed == 0.0f) {
-            slot->pos.x = other->obj->trans.x + sindf(dir.z) * (other->radius + slot->radius + 1.0f);
-            slot->pos.z = other->obj->trans.z + cosdf(dir.z) * (other->radius + slot->radius + 1.0f);
-            slot->velX = slot->pos.x - slot->obj->trans.x;
-            slot->velZ = slot->pos.z - slot->obj->trans.z;
-            slot->hits[i] = 0;
-            other->hits[slot->obj->work[0]] = 0;
-        } else if (slot->speed != 0.0f) {
-            push = (other->radius + slot->radius - dir.x) * 0.5;
-            slot->pos.x = sindf(dir.z) * (push + 1.0f) + slot->pos.x;
-            slot->pos.z = cosdf(dir.z) * (push + 1.0f) + slot->pos.z;
-            slot->velX = slot->pos.x - slot->obj->trans.x;
-            slot->velZ = slot->pos.z - slot->obj->trans.z;
+            player->pos.x = other->obj->trans.x + sindf(dir.z) * (other->radius + player->radius + 1.0f);
+            player->pos.z = other->obj->trans.z + cosdf(dir.z) * (other->radius + player->radius + 1.0f);
+            player->velX = player->pos.x - player->obj->trans.x;
+            player->velZ = player->pos.z - player->obj->trans.z;
+            player->hits[i] = 0;
+            other->hits[player->obj->work[0]] = 0;
+        } else if (player->speed != 0.0f) {
+            push = (other->radius + player->radius - dir.x) * 0.5;
+            player->pos.x = sindf(dir.z) * (push + 1.0f) + player->pos.x;
+            player->pos.z = cosdf(dir.z) * (push + 1.0f) + player->pos.z;
+            player->velX = player->pos.x - player->obj->trans.x;
+            player->velZ = player->pos.z - player->obj->trans.z;
             other->pos.x = sindf(SN_WRAP360(dir.z + 180.0f)) * (push + 1.0f) + other->pos.x;
             other->pos.z = cosdf(SN_WRAP360(dir.z + 180.0f)) * (push + 1.0f) + other->pos.z;
             other->velX = other->pos.x - other->obj->trans.x;
             other->velZ = other->pos.z - other->obj->trans.z;
-            slot->hits[i] = 0;
-            other->hits[slot->obj->work[0]] = 0;
+            player->hits[i] = 0;
+            other->hits[player->obj->work[0]] = 0;
         }
     }
 }
 
 // Move a player who is falling off the summit.
-void snowballSummit_PlayerFall(SnowballSummitPlayer *slot) {
+void snowballSummit_PlayerFall(SnowballSummitPlayer *player) {
     f32 angle;
     f32 rise;
 
-    if (slot->speed >= 7.0f) {
-        slot->speed = 7.0f;
+    if (player->speed >= 7.0f) {
+        player->speed = 7.0f;
     } else {
-        slot->speed += 1.0f;
+        player->speed += 1.0f;
     }
-    if (slot->pos.y < -2000.0f) {
-        slot->pos.y = -2000.0f;
-        slot->speed = slot->gravity = slot->fallAngle = slot->velX = slot->velY = slot->velZ = 0.0f;
-        Hu3DModelAttrChange(slot->obj->model[0], 4, 4);
-        slot->state = 90;
+    if (player->pos.y < -2000.0f) {
+        player->pos.y = -2000.0f;
+        player->speed = player->gravity = player->fallAngle = player->velX = player->velY = player->velZ = 0.0f;
+        Hu3DModelAttrChange(player->obj->model[0], 4, 4);
+        player->state = 90;
         return;
     }
-    if (slot->pos.x * slot->pos.x + slot->pos.z * slot->pos.z > 9000000.0f) {
-        Hu3DModelAttrChange(slot->obj->model[0], 4, 4);
-        slot->state = 90;
+    if (player->pos.x * player->pos.x + player->pos.z * player->pos.z > 9000000.0f) {
+        Hu3DModelAttrChange(player->obj->model[0], 4, 4);
+        player->state = 90;
         return;
     }
-    angle = snowballSummit_AngleGet(slot->pos.x, slot->pos.z);
-    slot->pos.x = slot->speed * slot->speed * cosdf(slot->fallAngle) * sindf(angle) + slot->pos.x;
-    slot->pos.z = slot->speed * slot->speed * cosdf(slot->fallAngle) * cosdf(angle) + slot->pos.z;
-    rise = slot->fallSpeed * slot->fallSpeed * sindf(slot->fallAngle);
-    if (slot->knockStep == 3) {
-        slot->pos.y = rise + slot->pos.y;
-    } else if (slot->knockStep == 2) {
-        slot->velY -= slot->gravity;
-        if (slot->pos.y < rise) {
-            slot->pos.y = rise + slot->pos.y;
-            slot->knockStep = 3;
+    angle = snowballSummit_AngleGet(player->pos.x, player->pos.z);
+    player->pos.x = player->speed * player->speed * cosdf(player->fallAngle) * sindf(angle) + player->pos.x;
+    player->pos.z = player->speed * player->speed * cosdf(player->fallAngle) * cosdf(angle) + player->pos.z;
+    rise = player->fallSpeed * player->fallSpeed * sindf(player->fallAngle);
+    if (player->knockStep == 3) {
+        player->pos.y = rise + player->pos.y;
+    } else if (player->knockStep == 2) {
+        player->velY -= player->gravity;
+        if (player->pos.y < rise) {
+            player->pos.y = rise + player->pos.y;
+            player->knockStep = 3;
         }
     }
 }
 
 // Place a player's model and shadow and add snow spray.
-void snowballSummit_PlayerModelSet(SnowballSummitPlayer *slot) {
-    omObjData *obj = slot->obj;
+void snowballSummit_PlayerModelSet(SnowballSummitPlayer *player) {
+    omObjData *obj = player->obj;
     f32 angle;
 
-    if (slot->knockStep == 2 || slot->knockStep == 3) {
-        obj->trans.x = slot->pos.x;
-        obj->trans.y = slot->pos.y;
-        obj->trans.z = slot->pos.z;
+    if (player->knockStep == 2 || player->knockStep == 3) {
+        obj->trans.x = player->pos.x;
+        obj->trans.y = player->pos.y;
+        obj->trans.z = player->pos.z;
         Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y + 5.0f, obj->trans.z);
         Hu3DModelAttrChange(obj->model[1], 4, 4);
     } else {
-        if (slot->knockStep == 1) {
-            obj->trans.x = slot->pos.x;
-            obj->trans.y = slot->pos.y;
-            obj->trans.z = slot->pos.z;
+        if (player->knockStep == 1) {
+            obj->trans.x = player->pos.x;
+            obj->trans.y = player->pos.y;
+            obj->trans.z = player->pos.z;
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
             Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y + 20.0f + 5.0f, obj->trans.z);
         } else {
-            obj->trans.x = slot->pos.x;
-            obj->trans.z = slot->pos.z;
-            slot->facing = obj->rot.y;
+            obj->trans.x = player->pos.x;
+            obj->trans.z = player->pos.z;
+            player->facing = obj->rot.y;
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
             Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y + 20.0f + 5.0f, obj->trans.z);
         }
     }
-    if (((slot->fallen != 0 && obj->trans.y > -2000.0f) || slot->hitStep == 1) && slot->pos.y > -1900.0f) {
-        if (slot->sprayWait > 0) {
-            slot->sprayWait--;
+    if (((player->fallen != 0 && obj->trans.y > -2000.0f) || player->hitStep == 1) && player->pos.y > -1900.0f) {
+        if (player->sprayWait > 0) {
+            player->sprayWait--;
         } else {
-            angle = snowballSummit_AngleGet(slot->pos.x, slot->pos.z);
-            snowballSummit_PuffStart(slot->obj, 40, 0.1f, 1.6f, sindf(angle) * 50.0f, 60.0f, cosdf(angle) * 50.0f);
-            slot->sprayWait = 1;
+            angle = snowballSummit_AngleGet(player->pos.x, player->pos.z);
+            snowballSummit_PuffStart(player->obj, 40, 0.1f, 1.6f, sindf(angle) * 50.0f, 60.0f, cosdf(angle) * 50.0f);
+            player->sprayWait = 1;
         }
     }
 }
 
 // A sliding player knocks over others they touch.
-void snowballSummit_KnockHitCheck(SnowballSummitPlayer *slot) {
-    omObjData *obj = slot->obj;
+void snowballSummit_KnockHitCheck(SnowballSummitPlayer *player) {
+    omObjData *obj = player->obj;
     omObjData *otherObj;
     SnowballSummitPlayer *other;
     Vec dist;
@@ -2262,25 +2262,25 @@ void snowballSummit_KnockHitCheck(SnowballSummitPlayer *slot) {
         }
         otherObj = other->obj;
         snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, otherObj->trans.x, otherObj->trans.z, &dist);
-        range = slot->radius + other->radius;
+        range = player->radius + other->radius;
         d = dist.x;
         if (d < 0.0f) {
             d = -d;
         }
         if (d < range && obj->trans.y < otherObj->trans.y + other->height) {
-            slot->hitStep = 1;
-            slot->knockStep = 1;
-            slot->speed = 10.0f;
-            slot->velY = 20.0f;
-            slot->gravity = 4.0f;
-            slot->facing = SN_WRAP360(dist.z + 180.0f + (u8)(rand8() % 20));
+            player->hitStep = 1;
+            player->knockStep = 1;
+            player->speed = 10.0f;
+            player->velY = 20.0f;
+            player->gravity = 4.0f;
+            player->facing = SN_WRAP360(dist.z + 180.0f + (u8)(rand8() % 20));
         }
     }
 }
 
 // Run all player collisions.
 void snowballSummit_PlayersCollide(void) {
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     s32 i;
     s32 j;
     s32 done;
@@ -2290,49 +2290,49 @@ void snowballSummit_PlayersCollide(void) {
         done = 1;
         count++;
         for (i = 0; i < 4; i++) {
-            slot = &snowballSummit_Player[i];
+            player = &snowballSummit_Player[i];
             for (j = 0; j < 4; j++) {
-                slot->hits[j] = 0;
+                player->hits[j] = 0;
             }
-            slot->hit = 0;
+            player->hit = 0;
         }
         for (i = 0; i < 4; i++) {
-            slot = &snowballSummit_Player[i];
-            if (slot->state != -1 && slot->knockStep == 0) {
-                if (snowballSummit_PlayersHitCheck(slot)) {
+            player = &snowballSummit_Player[i];
+            if (player->state != -1 && player->knockStep == 0) {
+                if (snowballSummit_PlayersHitCheck(player)) {
                     done = 0;
                 }
             }
         }
         for (i = 0; i < 4; i++) {
-            slot = &snowballSummit_Player[i];
-            if (slot->state != -1 && slot->fallen == 0) {
-                snowballSummit_EdgeCheck((SnowballSummitPlayerEdge *)slot);
+            player = &snowballSummit_Player[i];
+            if (player->state != -1 && player->fallen == 0) {
+                snowballSummit_EdgeCheck((SnowballSummitPlayerEdge *)player);
             }
         }
         for (i = 0; i < 4; i++) {
-            slot = &snowballSummit_Player[i];
-            if (slot->state != -1 && slot->hit == 1 && slot->knockStep == 0) {
-                snowballSummit_PlayersPush(slot);
+            player = &snowballSummit_Player[i];
+            if (player->state != -1 && player->hit == 1 && player->knockStep == 0) {
+                snowballSummit_PlayersPush(player);
             }
         }
     } while (done == 0 && count < 10);
     for (i = 0; i < 4; i++) {
-        slot = &snowballSummit_Player[i];
-        if (slot->state != -1 && slot->fallen == 1) {
-            snowballSummit_PlayerFall(slot);
+        player = &snowballSummit_Player[i];
+        if (player->state != -1 && player->fallen == 1) {
+            snowballSummit_PlayerFall(player);
         }
     }
     for (i = 0; i < 4; i++) {
-        slot = &snowballSummit_Player[i];
-        if (slot->state != -1) {
-            snowballSummit_PlayerModelSet(slot);
+        player = &snowballSummit_Player[i];
+        if (player->state != -1) {
+            snowballSummit_PlayerModelSet(player);
         }
     }
     for (i = 0; i < 4; i++) {
-        slot = &snowballSummit_Player[i];
-        if (slot->state != -1 && slot->knockStep == 1) {
-            snowballSummit_KnockHitCheck(slot);
+        player = &snowballSummit_Player[i];
+        if (player->state != -1 && player->knockStep == 1) {
+            snowballSummit_KnockHitCheck(player);
         }
     }
 }
@@ -2342,17 +2342,17 @@ void snowballSummit_BallEdgeCheck(SnowballSummitSnowball *ball) {
     f32 x = ball->obj->trans.x;
     f32 z = ball->obj->trans.z;
     f32 angle;
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     SnowballSummitRollFx *entry;
 
     if (x * x + z * z > 476100.0f) {
         if (ball->owner != -1) {
-            slot = &snowballSummit_Player[ball->owner];
+            player = &snowballSummit_Player[ball->owner];
             entry = &snowballSummit_RollFx[ball->owner];
-            slot->ball = -1;
-            slot->hasBall = 0;
-            slot->scoopTime = 0;
-            slot->scoopCount = 0;
+            player->ball = -1;
+            player->hasBall = 0;
+            player->scoopTime = 0;
+            player->scoopCount = 0;
             if (entry->soundOn == 1 && entry->sound != -1) {
                 HuAudFXStop((s16)entry->sound);
                 entry->soundOn = 0;
@@ -2376,12 +2376,12 @@ void snowballSummit_BallEdgeCheck(SnowballSummitSnowball *ball) {
 
 // Grow and move a snowball that is being pushed.
 void snowballSummit_BallCarryMove(SnowballSummitSnowball *ball) {
-    SnowballSummitPlayer *slot = &snowballSummit_Player[ball->owner];
+    SnowballSummitPlayer *player = &snowballSummit_Player[ball->owner];
     omObjData *obj = ball->obj;
     f32 dist;
 
     if (ball->size < 4.0f) {
-        ball->size = ball->size + slot->speed * 0.003;
+        ball->size = ball->size + player->speed * 0.003;
     } else {
         ball->size = 4.0f;
     }
@@ -2389,17 +2389,17 @@ void snowballSummit_BallCarryMove(SnowballSummitSnowball *ball) {
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
     if (ball->size < 1.7) {
-        dist = ball->size * 37.5 + slot->radius;
+        dist = ball->size * 37.5 + player->radius;
     } else {
-        dist = ball->size * 37.5 + slot->radius * 0.6;
+        dist = ball->size * 37.5 + player->radius * 0.6;
     }
-    obj->trans.x = sindf(slot->facing) * dist + slot->pos.x;
+    obj->trans.x = sindf(player->facing) * dist + player->pos.x;
     obj->trans.y = ball->size * 37.5 + 20.0;
-    obj->trans.z = cosdf(slot->facing) * dist + slot->pos.z;
+    obj->trans.z = cosdf(player->facing) * dist + player->pos.z;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 30.0f, obj->trans.z);
-    obj->rot.x = SN_WRAP360D(obj->rot.x + (slot->speed * 0.3) * (slot->speed * 0.3));
-    obj->rot.y = slot->facing;
+    obj->rot.x = SN_WRAP360D(obj->rot.x + (player->speed * 0.3) * (player->speed * 0.3));
+    obj->rot.y = player->facing;
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     if (ball->state == 2) {
         snowballSummit_PuffStart(obj, 40, 0.1f, 1.6f, 0.0f, 0.0f, 0.0f);
@@ -2480,7 +2480,7 @@ void snowballSummit_BallFall(SnowballSummitSnowball *ball) {
 void snowballSummit_BallPlayerHitCheck(SnowballSummitSnowball *ball) {
     omObjData *obj = ball->obj;
     omObjData *other;
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     SnowballSummitRollFx *entry;
     Vec dist;
     f64 range;
@@ -2491,13 +2491,13 @@ void snowballSummit_BallPlayerHitCheck(SnowballSummitSnowball *ball) {
         if (i == ball->owner) {
             continue;
         }
-        slot = &snowballSummit_Player[i];
-        if (slot->state == 90 || slot->fallen != 0) {
+        player = &snowballSummit_Player[i];
+        if (player->state == 90 || player->fallen != 0) {
             continue;
         }
-        other = slot->obj;
+        other = player->obj;
         snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, other->trans.x, other->trans.z, &dist);
-        range = ball->size * 37.5 + slot->radius;
+        range = ball->size * 37.5 + player->radius;
         d = dist.x;
         if (d < 0.0f) {
             d = -d;
@@ -2517,25 +2517,25 @@ void snowballSummit_BallPlayerHitCheck(SnowballSummitSnowball *ball) {
                     entry->sound = -1;
                 }
             }
-            HuAudFXPlayPlayerChecked(0x43C, slot->obj->work[0]);
+            HuAudFXPlayPlayerChecked(0x43C, player->obj->work[0]);
             snowballSummit_HitTime[other->work[0]] = 30;
             ball->state = 20;
-            slot->hitStep = 1;
-            slot->knockStep = 1;
+            player->hitStep = 1;
+            player->knockStep = 1;
             if (ball->size < 2.0f) {
-                slot->speed = ball->size * 10.0f;
-                slot->velY = ball->size * 16.0f;
+                player->speed = ball->size * 10.0f;
+                player->velY = ball->size * 16.0f;
             } else {
-                slot->speed = ball->size * 15.0f;
-                slot->velY = ball->size * 20.0f;
-                HuAudFXPlayPlayerChecked(0x43E, slot->obj->work[0]);
+                player->speed = ball->size * 15.0f;
+                player->velY = ball->size * 20.0f;
+                HuAudFXPlayPlayerChecked(0x43E, player->obj->work[0]);
             }
-            slot->gravity = 4.0f;
-            slot->facing = dist.z;
-            if (slot->ball != -1) {
-                snowballSummit_Ball[slot->ball].state = 20;
+            player->gravity = 4.0f;
+            player->facing = dist.z;
+            if (player->ball != -1) {
+                snowballSummit_Ball[player->ball].state = 20;
             }
-            if (slot->isCom == 0) {
+            if (player->isCom == 0) {
                 omVibrate(other->work[0], 20, 0, 20);
             }
         }
@@ -2610,35 +2610,35 @@ void snowballSummit_BallHitCheck(SnowballSummitSnowball *ball) {
 
 // Move all snowballs and check their collisions.
 void snowballSummit_BallsUpdate(void) {
-    SnowballSummitSnowball *slot;
+    SnowballSummitSnowball *ball;
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Ball[i];
-        if (slot->state > 0 && slot->falling == 0) {
-            if (slot->owner != -1) {
-                snowballSummit_BallCarryMove(slot);
+        ball = &snowballSummit_Ball[i];
+        if (ball->state > 0 && ball->falling == 0) {
+            if (ball->owner != -1) {
+                snowballSummit_BallCarryMove(ball);
             } else {
-                snowballSummit_BallRollMove(slot);
+                snowballSummit_BallRollMove(ball);
             }
         }
     }
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Ball[i];
-        if (slot->state > 0 && slot->falling == 0) {
-            snowballSummit_BallEdgeCheck(slot);
+        ball = &snowballSummit_Ball[i];
+        if (ball->state > 0 && ball->falling == 0) {
+            snowballSummit_BallEdgeCheck(ball);
         }
     }
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Ball[i];
-        if (slot->state > 0 && slot->falling == 0) {
-            snowballSummit_BallHitCheck(slot);
+        ball = &snowballSummit_Ball[i];
+        if (ball->state > 0 && ball->falling == 0) {
+            snowballSummit_BallHitCheck(ball);
         }
     }
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Ball[i];
-        if (slot->state > 0 && slot->state < 20 && slot->falling == 1) {
-            snowballSummit_BallFall(slot);
+        ball = &snowballSummit_Ball[i];
+        if (ball->state > 0 && ball->state < 20 && ball->falling == 1) {
+            snowballSummit_BallFall(ball);
         }
     }
 }
@@ -2646,7 +2646,7 @@ void snowballSummit_BallsUpdate(void) {
 // Show the rolling effect and sound under pushed snowballs.
 void snowballSummit_RollFxsUpdate(void) {
     SnowballSummitRollFx *entry;
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     SnowballSummitSnowball *ball;
     s32 i;
 
@@ -2655,8 +2655,8 @@ void snowballSummit_RollFxsUpdate(void) {
         if (entry->state == -1) {
             return;
         }
-        slot = &snowballSummit_Player[i];
-        if (slot->state == -1 || slot->ball == -1 || slot->knockStep != 0 || slot->speed <= 0.0f) {
+        player = &snowballSummit_Player[i];
+        if (player->state == -1 || player->ball == -1 || player->knockStep != 0 || player->speed <= 0.0f) {
             entry->state = 0;
         }
         switch (entry->state) {
@@ -2667,19 +2667,19 @@ void snowballSummit_RollFxsUpdate(void) {
                     entry->sound = -1;
                 }
                 Hu3DModelAttrChange(entry->obj->model[0], 4, 4);
-                if ((slot->motion == 3 || slot->motion == 4) && slot->speed > 0.0f) {
+                if ((player->motion == 3 || player->motion == 4) && player->speed > 0.0f) {
                     entry->state = 1;
                 }
                 break;
             case 1:
                 Hu3DModelAttrChange(entry->obj->model[0], 4, 0);
                 if (entry->soundOn != 1 && entry->sound == -1) {
-                    entry->sound = HuAudFXPlayPlayerChecked(0x439, slot->obj->work[0]);
+                    entry->sound = HuAudFXPlayPlayerChecked(0x439, player->obj->work[0]);
                     if (entry->sound != -1) {
                         entry->soundOn = 1;
                     }
                 }
-                if ((slot->motion != 3 && slot->motion != 4) || slot->speed <= 0.0f) {
+                if ((player->motion != 3 && player->motion != 4) || player->speed <= 0.0f) {
                     entry->state = 0;
                     if (entry->soundOn == 1 && entry->sound != -1) {
                         HuAudFXStop((s16)entry->sound);
@@ -2689,16 +2689,16 @@ void snowballSummit_RollFxsUpdate(void) {
                 }
                 break;
         }
-        if (slot->ball != -1) {
-            ball = &snowballSummit_Ball[slot->ball];
+        if (player->ball != -1) {
+            ball = &snowballSummit_Ball[player->ball];
             entry->obj->trans.x = ball->obj->trans.x;
             entry->obj->trans.y = ball->obj->trans.y;
             entry->obj->trans.z = ball->obj->trans.z;
             entry->obj->scale.x = entry->obj->scale.y = entry->obj->scale.z = ball->size;
         } else {
-            entry->obj->trans.x = slot->pos.x;
-            entry->obj->trans.y = slot->pos.y + 20.0f;
-            entry->obj->trans.z = slot->pos.z;
+            entry->obj->trans.x = player->pos.x;
+            entry->obj->trans.y = player->pos.y + 20.0f;
+            entry->obj->trans.z = player->pos.z;
             if (entry->soundOn == 1 && entry->sound != -1) {
                 HuAudFXStop((s16)entry->sound);
                 entry->soundOn = 0;
@@ -2741,56 +2741,56 @@ void snowballSummit_StateUpdate(omObjData *obj) {
 
 // Clear the player values.
 void snowballSummit_PlayerInit(void) {
-    SnowballSummitPlayer *slot;
+    SnowballSummitPlayer *player;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        slot = &snowballSummit_Player[i];
-        slot->state = -1;
+        player = &snowballSummit_Player[i];
+        player->state = -1;
     }
 }
 
 // Clear the flying object values.
 void snowballSummit_FlybyInit(void) {
-    SnowballSummitFlyby *slot;
+    SnowballSummitFlyby *flyby;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        slot = &snowballSummit_Flyby[i];
-        slot->state = -1;
+        flyby = &snowballSummit_Flyby[i];
+        flyby->state = -1;
     }
 }
 
 // Clear the puff values.
 void snowballSummit_PuffInit(void) {
-    SnowballSummitPuff *slot;
+    SnowballSummitPuff *puff;
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Puff[i];
-        slot->state = -1;
+        puff = &snowballSummit_Puff[i];
+        puff->state = -1;
     }
 }
 
 // Clear the snowball values.
 void snowballSummit_BallInit(void) {
-    SnowballSummitSnowball *slot;
+    SnowballSummitSnowball *ball;
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        slot = &snowballSummit_Ball[i];
-        slot->state = -1;
+        ball = &snowballSummit_Ball[i];
+        ball->state = -1;
     }
 }
 
 // Clear the breaking effect values.
 void snowballSummit_BreakInit(void) {
-    SnowballSummitBreak *slot;
+    SnowballSummitBreak *fx;
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        slot = &snowballSummit_Break[i];
-        slot->state = -1;
+        fx = &snowballSummit_Break[i];
+        fx->state = -1;
     }
 }
 

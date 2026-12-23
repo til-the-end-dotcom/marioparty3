@@ -243,7 +243,7 @@ void pipeCleaners_ComPress(omObjData *obj, s32 dir) {
 // Picks an opening with a target, or -1. The mode sets which states count.
 s32 pipeCleaners_ComFindTarget(omObjData *obj, u32 mode) {
     s32 times[4];
-    PipeCleanersTarget *slot;
+    PipeCleanersTarget *target;
     s32 index;
     u32 i;
 
@@ -252,10 +252,10 @@ s32 pipeCleaners_ComFindTarget(omObjData *obj, u32 mode) {
     }
     for (i = 0; i < 4; i++) {
         index = obj->work[0] * 4 + i;
-        slot = &pipeCleaners_Targets[index];
+        target = &pipeCleaners_Targets[index];
         switch (mode) {
             case 0:
-                switch (slot->state) {
+                switch (target->state) {
                     case 2:
                         return index;
                     case 0:
@@ -266,7 +266,7 @@ s32 pipeCleaners_ComFindTarget(omObjData *obj, u32 mode) {
                 }
                 break;
             case 1:
-                switch (slot->state) {
+                switch (target->state) {
                     case 1:
                     case 2:
                         return index;
@@ -277,7 +277,7 @@ s32 pipeCleaners_ComFindTarget(omObjData *obj, u32 mode) {
                 }
                 break;
             case 2:
-                switch (slot->state) {
+                switch (target->state) {
                     case 1:
                         times[i] = -1;
                         break;
@@ -285,7 +285,7 @@ s32 pipeCleaners_ComFindTarget(omObjData *obj, u32 mode) {
                         times[i] = -1;
                         break;
                     case 3:
-                        times[i] = slot->frame;
+                        times[i] = target->frame;
                         break;
                     case 0:
                     case 4:
@@ -311,35 +311,35 @@ s32 pipeCleaners_ComFindTarget(omObjData *obj, u32 mode) {
 
 // Makes a COM player's input after a random wait.
 void pipeCleaners_UpdateCom(omObjData *obj) {
-    PipeCleanersPlayer *actor;
+    PipeCleanersPlayer *player;
     s32 pipe;
 
     pipeCleaners_ClearInput(obj->work[0]);
-    actor = &pipeCleaners_Players[obj->work[0]];
-    if (actor->state == 0) {
-        if (actor->comWait == 0) {
-            if ((rand8() & 0xFF) % actor->comActDivisor == 0) {
+    player = &pipeCleaners_Players[obj->work[0]];
+    if (player->state == 0) {
+        if (player->comWait == 0) {
+            if ((rand8() & 0xFF) % player->comActDivisor == 0) {
                 pipe = pipeCleaners_ComFindTarget(obj, (u8)((rand8() & 0xFF) % 3));
                 if (pipe != -1) {
-                    if ((rand8() & 0xFF) % actor->comAimDivisor == 0) {
+                    if ((rand8() & 0xFF) % player->comAimDivisor == 0) {
                         pipeCleaners_ComPress(obj, pipe);
                     } else {
                         pipe = (rand8() & 3) + obj->work[0] * 4;
-                        if ((rand8() & 0xFF) % actor->comAimDivisor != 0) {
+                        if ((rand8() & 0xFF) % player->comAimDivisor != 0) {
                             pipeCleaners_ComPress(obj, pipe);
                         }
                     }
-                    actor->comWait = (rand8() & 0xFF) % actor->comWaitRange * 5;
+                    player->comWait = (rand8() & 0xFF) % player->comWaitRange * 5;
                 }
             } else {
                 pipe = (rand8() & 3) + obj->work[0] * 4;
-                if ((rand8() & 0xFF) % actor->comAimDivisor != 0) {
+                if ((rand8() & 0xFF) % player->comAimDivisor != 0) {
                     pipeCleaners_ComPress(obj, pipe);
                 }
-                actor->comWait = (rand8() & 0xFF) % actor->comWaitRange * 5;
+                player->comWait = (rand8() & 0xFF) % player->comWaitRange * 5;
             }
         } else {
-            actor->comWait--;
+            player->comWait--;
         }
     }
 }
@@ -409,48 +409,48 @@ void pipeCleaners_UpdateBucketThrow(omObjData *obj, PipeCleanersPlayer *p) {
 }
 
 // Hides the thrown item.
-void pipeCleaners_HideBucket(omObjData *obj, PipeCleanersPlayer *actor) {
-    Hu3DModelAttrChange(actor->obj->model[2], 4, 4);
-    actor->bucketState = 3;
+void pipeCleaners_HideBucket(omObjData *obj, PipeCleanersPlayer *player) {
+    Hu3DModelAttrChange(player->obj->model[2], 4, 4);
+    player->bucketState = 3;
 }
 
 // Win motion, voice and face.
-void pipeCleaners_PlayWin(PipeCleanersPlayer *actor) {
-    s32 voice = D_800A178C_main[GwPlayer[actor->obj->work[0]].chr][0];
+void pipeCleaners_PlayWin(PipeCleanersPlayer *player) {
+    s32 voice = D_800A178C_main[GwPlayer[player->obj->work[0]].chr][0];
 
-    pipeCleaners_SetMotion(actor->obj, 5);
-    Hu3DMotionAttrChange(actor->obj->model[0], 2, 2);
-    Hu3DMotionTimeSet(actor->obj->model[0], 0.0f);
-    actor->state = 5;
+    pipeCleaners_SetMotion(player->obj, 5);
+    Hu3DMotionAttrChange(player->obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(player->obj->model[0], 0.0f);
+    player->state = 5;
     CharVoicePlay(voice | 0x2F);
-    pipeCleaners_SetFace(actor->obj, 1);
+    pipeCleaners_SetFace(player->obj, 1);
 }
 
 // Lose motion and face.
-void pipeCleaners_PlayLose(PipeCleanersPlayer *actor) {
-    pipeCleaners_SetMotion(actor->obj, 6);
-    Hu3DMotionAttrChange(actor->obj->model[0], 2, 2);
-    Hu3DMotionTimeSet(actor->obj->model[0], 0.0f);
-    actor->state = 6;
-    pipeCleaners_SetFace(actor->obj, 2);
+void pipeCleaners_PlayLose(PipeCleanersPlayer *player) {
+    pipeCleaners_SetMotion(player->obj, 6);
+    Hu3DMotionAttrChange(player->obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(player->obj->model[0], 0.0f);
+    player->state = 6;
+    pipeCleaners_SetFace(player->obj, 2);
 }
 
 // Starts a swing from the stick and button.
 void pipeCleaners_CheckSwing(omObjData *obj) {
-    PipeCleanersPlayer *actor = &pipeCleaners_Players[obj->work[0]];
+    PipeCleanersPlayer *player = &pipeCleaners_Players[obj->work[0]];
 
     if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] > 50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000)) {
         pipeCleaners_SetMotion(obj, 1);
-        actor->state = 2;
+        player->state = 2;
     } else if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] < -50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000)) {
         pipeCleaners_SetMotion(obj, 3);
-        actor->state = 4;
+        player->state = 4;
     } else if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] > 50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000)) {
         pipeCleaners_SetMotion(obj, 2);
-        actor->state = 1;
+        player->state = 1;
     } else if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] < -50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000)) {
         pipeCleaners_SetMotion(obj, 4);
-        actor->state = 3;
+        player->state = 3;
     }
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -498,22 +498,22 @@ void pipeCleaners_UpdateShadow(omObjData *obj, u16 kind, f32 dist, s32 level) {
 
 // Scores a hit at frame 16 and ends the swing.
 void pipeCleaners_UpdateSwing(omObjData *obj) {
-    PipeCleanersPlayer *actor = &pipeCleaners_Players[obj->work[0]];
-    PipeCleanersTarget *slot;
+    PipeCleanersPlayer *player = &pipeCleaners_Players[obj->work[0]];
+    PipeCleanersTarget *target;
     s32 pipe;
     f32 time;
 
-    slot = &pipeCleaners_Targets[obj->work[0] * 4 + (actor->state - 1)];
+    target = &pipeCleaners_Targets[obj->work[0] * 4 + (player->state - 1)];
     time = HmfModelData[obj->model[0]].unk40;
     if (time == 16.0f) {
-        if (slot->state != 0 && slot->state != 4) {
-            slot->nextState = 4;
-            slot->startedF = 0;
-            pipeCleaners_StartHitEffect(obj->work[0] * 4 + (actor->state - 1));
+        if (target->state != 0 && target->state != 4) {
+            target->nextState = 4;
+            target->startedF = 0;
+            pipeCleaners_StartHitEffect(obj->work[0] * 4 + (player->state - 1));
             HuAudFXPlay(0x436);
             HuAudFXPlayPlayerChecked(0x437, obj->work[0]);
             Hu3DMotionAttrChange(obj->model[0], 4, 4);
-            actor->score++;
+            player->score++;
             if (!(GwPlayer[obj->work[0]].stat & 1)) {
                 omVibrate(obj->work[0], 10, 0, 10);
             }
@@ -522,9 +522,9 @@ void pipeCleaners_UpdateSwing(omObjData *obj) {
         pipeCleaners_SetMotion(obj, 0);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
-        actor->state = 0;
+        player->state = 0;
     }
-    pipeCleaners_UpdateShadow(obj, GwPlayer[obj->work[0]].chr, time, actor->state);
+    pipeCleaners_UpdateShadow(obj, GwPlayer[obj->work[0]].chr, time, player->state);
 }
 
 // Holds the win motion near its end.
@@ -547,7 +547,7 @@ void pipeCleaners_UpdateLosePose(omObjData *obj) {
 
 // Runs one player's current state and the item throw.
 void pipeCleaners_UpdatePlayer(omObjData *obj) {
-    PipeCleanersPlayer *actor;
+    PipeCleanersPlayer *player;
 
     if (GwPlayer[obj->work[0]].stat & 1) {
         pipeCleaners_UpdateCom(obj);
@@ -555,8 +555,8 @@ void pipeCleaners_UpdatePlayer(omObjData *obj) {
     if (pipeCleaners_GamePhase != 2) {
         pipeCleaners_ClearInput(obj->work[0]);
     }
-    actor = &pipeCleaners_Players[obj->work[0]];
-    switch (actor->state) {
+    player = &pipeCleaners_Players[obj->work[0]];
+    switch (player->state) {
         case 0:
             pipeCleaners_CheckSwing(obj);
             break;
@@ -574,15 +574,15 @@ void pipeCleaners_UpdatePlayer(omObjData *obj) {
             break;
     }
     if (pipeCleaners_GamePhase == 4) {
-        switch (actor->bucketState) {
+        switch (player->bucketState) {
             case 0:
-                pipeCleaners_StartBucketThrow(obj, actor);
+                pipeCleaners_StartBucketThrow(obj, player);
                 break;
             case 1:
-                pipeCleaners_UpdateBucketThrow(obj, actor);
+                pipeCleaners_UpdateBucketThrow(obj, player);
                 break;
             case 2:
-                pipeCleaners_HideBucket(obj, actor);
+                pipeCleaners_HideBucket(obj, player);
                 pipeCleaners_ShowBurst(obj->work[0]);
                 break;
         }
@@ -675,10 +675,10 @@ void pipeCleaners_CreatePlayers(void) {
 void pipeCleaners_HideTarget(omObjData *obj) {
     s32 index = obj->work[0];
     PipeCleanersPipe *pos = &pipeCleaners_PipePos[index & 3];
-    PipeCleanersTarget *slot = &pipeCleaners_Targets[index];
+    PipeCleanersTarget *target = &pipeCleaners_Targets[index];
 
-    if (slot->startedF == 0) {
-        slot->startedF = 1;
+    if (target->startedF == 0) {
+        target->startedF = 1;
         obj->trans.x = pos->x;
         obj->trans.y = pos->y;
         obj->trans.z = pos->z;
@@ -692,11 +692,11 @@ void pipeCleaners_HideTarget(omObjData *obj) {
 
 // Moves a target out of its opening.
 void pipeCleaners_TargetComeOut(omObjData *obj) {
-    PipeCleanersTarget *slot = &pipeCleaners_Targets[obj->work[0]];
+    PipeCleanersTarget *target = &pipeCleaners_Targets[obj->work[0]];
 
-    if (slot->startedF == 0) {
-        slot->startedF = 1;
-        slot->frame = 0;
+    if (target->startedF == 0) {
+        target->startedF = 1;
+        target->frame = 0;
         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -704,54 +704,54 @@ void pipeCleaners_TargetComeOut(omObjData *obj) {
         HmfAnimTimeSet(((s16 *)obj->work)[3], 0);
         HmfAnimFlagSet(((s16 *)obj->work)[3], 1, 0);
     }
-    obj->trans.y += pipeCleaners_TargetSteps[slot->frame] * pipeCleaners_PipePos[obj->work[0] & 3].dir;
-    if (slot->frame == 14) {
+    obj->trans.y += pipeCleaners_TargetSteps[target->frame] * pipeCleaners_PipePos[obj->work[0] & 3].dir;
+    if (target->frame == 14) {
         Hu3DMotionAttrChange(obj->model[0], 1, 1);
-        switch (slot->type) {
+        switch (target->type) {
             case 0:
             case 2:
-                slot->nextState = 2;
+                target->nextState = 2;
                 break;
             case 1:
-                slot->nextState = 3;
+                target->nextState = 3;
                 break;
         }
-        slot->startedF = 0;
+        target->startedF = 0;
     }
-    slot->frame++;
+    target->frame++;
 }
 
 // Keeps a target out for a while.
 void pipeCleaners_TargetWait(omObjData *obj) {
-    PipeCleanersTarget *slot = &pipeCleaners_Targets[obj->work[0]];
+    PipeCleanersTarget *target = &pipeCleaners_Targets[obj->work[0]];
     s32 end;
 
-    if (slot->startedF == 0) {
-        slot->startedF = 1;
-        slot->frame = 0;
+    if (target->startedF == 0) {
+        target->startedF = 1;
+        target->frame = 0;
         Hu3DMotionAttrChange(obj->model[0], 1, 1);
         Hu3DModelScaleSet(obj->model[0], 1.0f, 1.0f, 1.0f);
     }
     end = 0x77;
-    if (slot->type == 0) {
+    if (target->type == 0) {
         end = 0x1D;
     }
-    if (slot->frame == end) {
-        slot->nextState = 3;
-        slot->startedF = 0;
+    if (target->frame == end) {
+        target->nextState = 3;
+        target->startedF = 0;
     }
-    slot->frame++;
+    target->frame++;
 }
 
 // Pulls a target back in.
 void pipeCleaners_TargetGoBack(omObjData *obj) {
-    PipeCleanersTarget *slot = &pipeCleaners_Targets[obj->work[0]];
+    PipeCleanersTarget *target = &pipeCleaners_Targets[obj->work[0]];
     s32 done;
 
-    if (slot->startedF == 0) {
-        slot->startedF = 1;
-        slot->frame = 0;
-        if (slot->hitF == 0) {
+    if (target->startedF == 0) {
+        target->startedF = 1;
+        target->frame = 0;
+        if (target->hitF == 0) {
             Hu3DMotionCopy(obj->model[0], obj->motion[0]);
             Hu3DMotionAttrChange(obj->model[0], 4, 4);
             Hu3DMotionTimeSet(obj->model[0], 30.0f);
@@ -759,7 +759,7 @@ void pipeCleaners_TargetGoBack(omObjData *obj) {
             HmfAnimBankSet(((s16 *)obj->work)[3], 1);
         }
     }
-    obj->trans.y -= pipeCleaners_TargetSteps[slot->frame] * pipeCleaners_PipePos[obj->work[0] & 3].dir;
+    obj->trans.y -= pipeCleaners_TargetSteps[target->frame] * pipeCleaners_PipePos[obj->work[0] & 3].dir;
     done = 0;
     if (pipeCleaners_PipePos[obj->work[0] & 3].dir == -1) {
         if (obj->trans.y >= pipeCleaners_PipePos[obj->work[0] & 3].y) {
@@ -770,40 +770,40 @@ void pipeCleaners_TargetGoBack(omObjData *obj) {
             done = 1;
         }
     }
-    if (slot->frame >= 14 || done) {
+    if (target->frame >= 14 || done) {
         Hu3DMotionAttrChange(obj->model[0], 1, 1);
         Hu3DModelScaleSet(obj->model[0], 0.1f, 0.1f, 0.1f);
-        slot->nextState = 0;
-        slot->startedF = 0;
-        slot->hitF = 0;
+        target->nextState = 0;
+        target->startedF = 0;
+        target->hitF = 0;
     }
-    slot->frame++;
+    target->frame++;
 }
 
 // Plays the hit motion, then sends the target back.
 void pipeCleaners_TargetHit(omObjData *obj) {
-    PipeCleanersTarget *slot = &pipeCleaners_Targets[obj->work[0]];
+    PipeCleanersTarget *target = &pipeCleaners_Targets[obj->work[0]];
 
-    if (slot->startedF == 0) {
-        slot->startedF = 1;
-        slot->frame = 0;
+    if (target->startedF == 0) {
+        target->startedF = 1;
+        target->frame = 0;
         Hu3DMotionCopy(obj->model[0], obj->motion[1]);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
         Hu3DModelScaleSet(obj->model[0], 1.0f, 1.0f, 1.0f);
         HmfAnimBankSet(((s16 *)obj->work)[3], 2);
-        slot->nextState = 3;
-        slot->startedF = 0;
-        slot->hitF = 1;
+        target->nextState = 3;
+        target->startedF = 0;
+        target->hitF = 1;
     }
-    slot->frame++;
+    target->frame++;
 }
 
 // Takes up the next state and runs it.
 void pipeCleaners_UpdateTarget(omObjData *obj) {
-    PipeCleanersTarget *slot = &pipeCleaners_Targets[obj->work[0]];
+    PipeCleanersTarget *target = &pipeCleaners_Targets[obj->work[0]];
 
-    switch (slot->state = slot->nextState) {
+    switch (target->state = target->nextState) {
         case 0:
             pipeCleaners_HideTarget(obj);
             break;
@@ -824,7 +824,7 @@ void pipeCleaners_UpdateTarget(omObjData *obj) {
 
 // Creates one target.
 void pipeCleaners_InitTarget(omObjData *obj) {
-    PipeCleanersTarget *slot = &pipeCleaners_Targets[obj->work[0]];
+    PipeCleanersTarget *target = &pipeCleaners_Targets[obj->work[0]];
     void *data;
     s16 anim;
 
@@ -846,13 +846,13 @@ void pipeCleaners_InitTarget(omObjData *obj) {
     HmfAnimFlagSet(((s16 *)obj->work)[3], 1, 1);
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
-    slot->obj = (s32)obj;
-    slot->state = 0;
-    slot->nextState = 0;
-    slot->frame = 0;
-    slot->startedF = 0;
-    slot->type = 0;
-    slot->hitF = 0;
+    target->obj = (s32)obj;
+    target->state = 0;
+    target->nextState = 0;
+    target->frame = 0;
+    target->startedF = 0;
+    target->type = 0;
+    target->hitF = 0;
     obj->trans.x = pipeCleaners_PipePos[obj->work[0] & 3].x;
     obj->trans.y = pipeCleaners_PipePos[obj->work[0] & 3].y;
     obj->trans.z = pipeCleaners_PipePos[obj->work[0] & 3].z;
@@ -924,7 +924,7 @@ void pipeCleaners_MakePatterns(void) {
 
 // Brings out targets from the patterns as time passes.
 void pipeCleaners_SpawnTargets(void) {
-    PipeCleanersTarget *slot;
+    PipeCleanersTarget *target;
     s32 i;
     s32 j;
     s32 row;
@@ -941,10 +941,10 @@ void pipeCleaners_SpawnTargets(void) {
     if (pipeCleaners_Timer == 89) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                slot = &pipeCleaners_Targets[i * 4 + j];
-                slot->type = 2;
-                slot->nextState = 1;
-                slot->startedF = 0;
+                target = &pipeCleaners_Targets[i * 4 + j];
+                target->type = 2;
+                target->nextState = 1;
+                target->startedF = 0;
             }
         }
     } else {
@@ -959,23 +959,23 @@ void pipeCleaners_SpawnTargets(void) {
                 }
                 j = kind & 3;
                 kind /= 4;
-                slot = &pipeCleaners_Targets[i * 4 + j];
-                if (slot->state != 0) {
+                target = &pipeCleaners_Targets[i * 4 + j];
+                if (target->state != 0) {
                     for (j = 0; j < 4; j++) {
-                        slot = &pipeCleaners_Targets[i * 4 + j];
-                        if (slot->state == 0) {
+                        target = &pipeCleaners_Targets[i * 4 + j];
+                        if (target->state == 0) {
                             break;
                         }
                     }
                 }
-                if (slot->state == 0) {
+                if (target->state == 0) {
                     if (kind == 0) {
-                        slot->type = 0;
+                        target->type = 0;
                     } else {
-                        slot->type = 1;
+                        target->type = 1;
                     }
-                    slot->nextState = 1;
-                    slot->startedF = 0;
+                    target->nextState = 1;
+                    target->startedF = 0;
                 }
             }
         }
@@ -1026,27 +1026,27 @@ void pipeCleaners_ShrinkSprite(PipeCleanersSprite *p, s32 mode) {
 
 // Shows the scores after a spinning number roll.
 void pipeCleaners_UpdateScores(omObjData *obj) {
-    PipeCleanersPlayer *actor;
-    PipeCleanersSprite *fade;
+    PipeCleanersPlayer *player;
+    PipeCleanersSprite *sprite;
     s32 i;
 
     if (pipeCleaners_GamePhase != 5) {
         for (i = 0; i < 16; i++) {
-            fade = &pipeCleaners_ScoreSprites[0][i];
-            espDispOff(fade->sprite.half.id);
-            fade->activeF = 0;
+            sprite = &pipeCleaners_ScoreSprites[0][i];
+            espDispOff(sprite->sprite.half.id);
+            sprite->activeF = 0;
         }
         pipeCleaners_ScoreTimer = 16;
         pipeCleaners_ScorePhase = 0;
         return;
     }
     for (i = 0; i < 16; i++) {
-        fade = &pipeCleaners_ScoreSprites[0][i];
-        if (fade->activeF == 0) {
-            fade->activeF = 1;
-            fade->scale = 0.0f;
-            fade->alpha = 255.0f;
-            fade->number = 0;
+        sprite = &pipeCleaners_ScoreSprites[0][i];
+        if (sprite->activeF == 0) {
+            sprite->activeF = 1;
+            sprite->scale = 0.0f;
+            sprite->alpha = 255.0f;
+            sprite->number = 0;
         }
     }
     if (pipeCleaners_ScoreTimer > 0) {
@@ -1076,71 +1076,71 @@ void pipeCleaners_UpdateScores(omObjData *obj) {
         }
     }
     for (i = 0; i < 4; i++) {
-        actor = &pipeCleaners_Players[i];
-        fade = &pipeCleaners_ScoreSprites[i][0];
-        espDispOn(fade->sprite.half.id);
+        player = &pipeCleaners_Players[i];
+        sprite = &pipeCleaners_ScoreSprites[i][0];
+        espDispOn(sprite->sprite.half.id);
         switch (pipeCleaners_ScorePhase) {
             case 0:
-                pipeCleaners_GrowSprite(fade, 1);
+                pipeCleaners_GrowSprite(sprite, 1);
                 break;
             case 1:
             case 2:
             case 3:
                 break;
             case 4:
-                pipeCleaners_ShrinkSprite(fade, 1);
+                pipeCleaners_ShrinkSprite(sprite, 1);
                 break;
         }
-        fade = &pipeCleaners_ScoreSprites[i][1];
-        espDispOn(fade->sprite.half.id);
+        sprite = &pipeCleaners_ScoreSprites[i][1];
+        espDispOn(sprite->sprite.half.id);
         switch (pipeCleaners_ScorePhase) {
             case 0:
-                pipeCleaners_GrowSprite(fade, 0);
+                pipeCleaners_GrowSprite(sprite, 0);
                 break;
             case 1:
             case 2:
             case 3:
                 break;
             case 4:
-                pipeCleaners_ShrinkSprite(fade, 0);
+                pipeCleaners_ShrinkSprite(sprite, 0);
                 break;
         }
-        fade = &pipeCleaners_ScoreSprites[i][2];
-        espImageSet(fade->sprite.half.id, fade->number / 10);
-        espDispOn(fade->sprite.half.id);
+        sprite = &pipeCleaners_ScoreSprites[i][2];
+        espImageSet(sprite->sprite.half.id, sprite->number / 10);
+        espDispOn(sprite->sprite.half.id);
         switch (pipeCleaners_ScorePhase) {
             case 0:
-                pipeCleaners_GrowSprite(fade, 0);
+                pipeCleaners_GrowSprite(sprite, 0);
                 break;
             case 1:
                 break;
             case 2:
-                fade->number = (u8)(rand8() % 100);
+                sprite->number = (u8)(rand8() % 100);
                 break;
             case 3:
-                fade->number = actor->score;
+                sprite->number = player->score;
                 break;
             case 4:
-                pipeCleaners_ShrinkSprite(fade, 0);
+                pipeCleaners_ShrinkSprite(sprite, 0);
                 break;
         }
-        fade = &pipeCleaners_ScoreSprites[i][3];
-        espImageSet(fade->sprite.half.id, fade->number % 10);
-        espDispOn(fade->sprite.half.id);
+        sprite = &pipeCleaners_ScoreSprites[i][3];
+        espImageSet(sprite->sprite.half.id, sprite->number % 10);
+        espDispOn(sprite->sprite.half.id);
         switch (pipeCleaners_ScorePhase) {
             case 0:
-                pipeCleaners_GrowSprite(fade, 0);
+                pipeCleaners_GrowSprite(sprite, 0);
                 break;
             case 1:
                 break;
             case 2:
-                fade->number = (u8)(rand8() % 100);
+                sprite->number = (u8)(rand8() % 100);
                 break;
             case 3:
-                fade->number = actor->score;
+                sprite->number = player->score;
                 break;
             case 4:
-                pipeCleaners_ShrinkSprite(fade, 0);
+                pipeCleaners_ShrinkSprite(sprite, 0);
                 break;
         }
     }
@@ -1148,7 +1148,7 @@ void pipeCleaners_UpdateScores(omObjData *obj) {
 
 // Creates the score sprites.
 void pipeCleaners_InitScores(omObjData *obj) {
-    PipeCleanersSprite *fade;
+    PipeCleanersSprite *sprite;
     s32 icon;
     s32 cross;
     s32 digit;
@@ -1158,30 +1158,30 @@ void pipeCleaners_InitScores(omObjData *obj) {
     cross = espFileLoad(0x21001B);
     digit = espFileLoad(0x2E);
     for (i = 0; i < 4; i++) {
-        fade = &pipeCleaners_ScoreSprites[i][0];
-        fade->sprite.word = InitEspriteSlot(icon, 0, 0);
-        espAttrSet(fade->sprite.half.id, 0x1000);
-        espScaleSet(fade->sprite.half.id, 1.0f, 1.0f);
-        espPosSet(fade->sprite.half.id, pipeCleaners_ScorePos[i][0] - 30, pipeCleaners_ScorePos[i][1]);
-        espDispOff(fade->sprite.half.id);
-        fade = &pipeCleaners_ScoreSprites[i][1];
-        fade->sprite.word = InitEspriteSlot(cross, 0, 0);
-        espAttrSet(fade->sprite.half.id, 0x1000);
-        espScaleSet(fade->sprite.half.id, 2.0f, 2.0f);
-        espPosSet(fade->sprite.half.id, pipeCleaners_ScorePos[i][0], pipeCleaners_ScorePos[i][1]);
-        espDispOff(fade->sprite.half.id);
-        fade = &pipeCleaners_ScoreSprites[i][2];
-        fade->sprite.word = InitEspriteSlot(digit, 0, 0);
-        espAttrSet(fade->sprite.half.id, 0x1000);
-        espScaleSet(fade->sprite.half.id, 1.0f, 1.0f);
-        espPosSet(fade->sprite.half.id, pipeCleaners_ScorePos[i][0] + 20, pipeCleaners_ScorePos[i][1]);
-        espDispOff(fade->sprite.half.id);
-        fade = &pipeCleaners_ScoreSprites[i][3];
-        fade->sprite.word = InitEspriteSlot(digit, 0, 0);
-        espAttrSet(fade->sprite.half.id, 0x1000);
-        espScaleSet(fade->sprite.half.id, 1.0f, 1.0f);
-        espPosSet(fade->sprite.half.id, pipeCleaners_ScorePos[i][0] + 40, pipeCleaners_ScorePos[i][1]);
-        espDispOff(fade->sprite.half.id);
+        sprite = &pipeCleaners_ScoreSprites[i][0];
+        sprite->sprite.word = InitEspriteSlot(icon, 0, 0);
+        espAttrSet(sprite->sprite.half.id, 0x1000);
+        espScaleSet(sprite->sprite.half.id, 1.0f, 1.0f);
+        espPosSet(sprite->sprite.half.id, pipeCleaners_ScorePos[i][0] - 30, pipeCleaners_ScorePos[i][1]);
+        espDispOff(sprite->sprite.half.id);
+        sprite = &pipeCleaners_ScoreSprites[i][1];
+        sprite->sprite.word = InitEspriteSlot(cross, 0, 0);
+        espAttrSet(sprite->sprite.half.id, 0x1000);
+        espScaleSet(sprite->sprite.half.id, 2.0f, 2.0f);
+        espPosSet(sprite->sprite.half.id, pipeCleaners_ScorePos[i][0], pipeCleaners_ScorePos[i][1]);
+        espDispOff(sprite->sprite.half.id);
+        sprite = &pipeCleaners_ScoreSprites[i][2];
+        sprite->sprite.word = InitEspriteSlot(digit, 0, 0);
+        espAttrSet(sprite->sprite.half.id, 0x1000);
+        espScaleSet(sprite->sprite.half.id, 1.0f, 1.0f);
+        espPosSet(sprite->sprite.half.id, pipeCleaners_ScorePos[i][0] + 20, pipeCleaners_ScorePos[i][1]);
+        espDispOff(sprite->sprite.half.id);
+        sprite = &pipeCleaners_ScoreSprites[i][3];
+        sprite->sprite.word = InitEspriteSlot(digit, 0, 0);
+        espAttrSet(sprite->sprite.half.id, 0x1000);
+        espScaleSet(sprite->sprite.half.id, 1.0f, 1.0f);
+        espPosSet(sprite->sprite.half.id, pipeCleaners_ScorePos[i][0] + 40, pipeCleaners_ScorePos[i][1]);
+        espDispOff(sprite->sprite.half.id);
     }
     obj->func = pipeCleaners_UpdateScores;
 }
@@ -1214,10 +1214,10 @@ void pipeCleaners_RankPlayers(void) {
     used = 0;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            PipeCleanersPlayer *actor = &pipeCleaners_Players[j];
+            PipeCleanersPlayer *player = &pipeCleaners_Players[j];
 
-            if (!((used >> j) & 1) && actor->score == scores[i]) {
-                actor->rank = i;
+            if (!((used >> j) & 1) && player->score == scores[i]) {
+                player->rank = i;
                 used |= 1 << j;
             }
         }
@@ -1227,7 +1227,7 @@ void pipeCleaners_RankPlayers(void) {
 // Pays the winners and shows the finish message.
 void pipeCleaners_ShowResults(void) {
     s32 winners[4];
-    PipeCleanersPlayer *actor;
+    PipeCleanersPlayer *player;
     s32 i;
     u32 count;
 
@@ -1245,28 +1245,28 @@ void pipeCleaners_ShowResults(void) {
         if (pipeCleaners_Players[0].score == 0) {
             count = 0;
             for (i = 0; i < 4; i++) {
-                actor = &pipeCleaners_Players[i];
-                pipeCleaners_PlayLose(actor);
-                GwPlayer[actor->obj->work[0]].bonusCoin = 0;
+                player = &pipeCleaners_Players[i];
+                pipeCleaners_PlayLose(player);
+                GwPlayer[player->obj->work[0]].bonusCoin = 0;
             }
         } else {
             for (i = 0; i < 4; i++) {
-                actor = &pipeCleaners_Players[i];
-                winners[i] = GwPlayer[actor->obj->work[0]].chr;
-                pipeCleaners_PlayWin(actor);
-                GwPlayer[actor->obj->work[0]].bonusCoin = 10;
+                player = &pipeCleaners_Players[i];
+                winners[i] = GwPlayer[player->obj->work[0]].chr;
+                pipeCleaners_PlayWin(player);
+                GwPlayer[player->obj->work[0]].bonusCoin = 10;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
-            actor = &pipeCleaners_Players[i];
+            player = &pipeCleaners_Players[i];
             if (pipeCleaners_Players[i].rank == 0) {
-                winners[count++] = GwPlayer[actor->obj->work[0]].chr;
-                pipeCleaners_PlayWin(actor);
-                GwPlayer[actor->obj->work[0]].bonusCoin = 10;
+                winners[count++] = GwPlayer[player->obj->work[0]].chr;
+                pipeCleaners_PlayWin(player);
+                GwPlayer[player->obj->work[0]].bonusCoin = 10;
             } else {
-                pipeCleaners_PlayLose(actor);
-                GwPlayer[actor->obj->work[0]].bonusCoin = 0;
+                pipeCleaners_PlayLose(player);
+                GwPlayer[player->obj->work[0]].bonusCoin = 0;
             }
         }
     }

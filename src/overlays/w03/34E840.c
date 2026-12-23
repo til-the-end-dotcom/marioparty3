@@ -734,10 +734,10 @@ void MB3_SaveInit(void) {
     omOvlReturnEx(1);
 }
 
-void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused);
-void MBMasuBlockTblExtSet(s16 *arg0);
-void MBMasuBlockTblSet(s16 *arg0);
-void MBMasuStarSet(s32 arg0, s16 arg1);
+void MBObjectSetup(s32 backNo, s16 masuFileNo, s32 mapArg, s32 unused);
+void MBMasuBlockTblExtSet(s16 *tbl);
+void MBMasuBlockTblSet(s16 *tbl);
+void MBMasuStarSet(s32 starNo, s16 spaceIdx);
 void MBMasuTypeListCreate(void);
 extern s16 mb3_MasuBlockTblExt[];
 extern s16 mb3_MasuBlockTbl[];

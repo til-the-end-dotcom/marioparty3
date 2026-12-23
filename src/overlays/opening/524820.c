@@ -3129,7 +3129,7 @@ void opShakeKill(void) {
     opShake.obj = NULL;
 }
 
-void MBCameraOffsetSet(s16 arg0, s16 arg1);
+void MBCameraOffsetSet(s16 x, s16 y);
 
 // Shake the view a little less each frame.
 void opShakeMain(omObjData *obj) {

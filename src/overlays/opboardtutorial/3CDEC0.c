@@ -267,7 +267,7 @@ Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowS
 void MBModelTempAllocFree(Object* object);
 void MBModelDispOff(Object* object);
 void MBModelKill(Object* object);
-void MBBackTPLvlSet(u8 arg0);
+void MBBackTPLvlSet(u8 tpLvl);
 void HuParticleFlagSet(s16, s32, s32);
 void opBoardTutorial_UpdatePlatformBob(omObjData *bob);
 

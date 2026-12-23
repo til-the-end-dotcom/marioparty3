@@ -239,13 +239,13 @@ extern Object *mb4_MillenniumStarModelBase;
 extern Process *mb4_MillenniumStarEffProc[8];
 extern s16 mb4_MillenniumStarModelMasu[];
 extern s16 mb4_MillenniumStarMapIconOfs[][2];
-SpaceData *MBMasuGet(s16 arg0);
+SpaceData *MBMasuGet(s16 spaceIdx);
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
 Process *MBModelFloatCreate(Object* model, f32 speed, f32 range);
 
 extern s16 mb4_TeresaMasu[];
 extern s16 mb4_TeresaMapIconOfs[][2];
-SpaceData *MBMasuGet(s16 arg0);
+SpaceData *MBMasuGet(s16 spaceIdx);
 void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
@@ -254,7 +254,7 @@ extern Object *mb4_BankCoinBaseMdl;
 extern s16 mb4_BankCoinMasu[];
 extern Vec mb4_BankCoinOfs[];
 extern Vec mb4_BankCoinRot[];
-SpaceData *MBMasuGet(s16 arg0);
+SpaceData *MBMasuGet(s16 spaceIdx);
 void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
 void MBModelTempAllocFree(Object* object);
@@ -268,7 +268,7 @@ void MB4Ev_KeyGateSoundProc(void);
 void MBMotionSet(Object *object, s16 motionNo, u16 attr);
 
 extern s16 mb4ev_StarMasu[];
-s32 MBMasuEventCall(s16 arg0, s16 arg1);
+s32 MBMasuEventCall(s16 spaceIdx, s16 type);
 s16 func_800FF834_shared_board(void);
 
 extern Vec2f mb4ev_TeresaSprDir[];
@@ -407,7 +407,7 @@ extern D_800CCF58_main_Struct *D_800CCF58_main;
 extern u8 D_80100F94_shared_board[];
 extern HmfModel *HmfModelData;
 
-Process *MBCameraZoomMotStart(f32 arg0);
+Process *MBCameraZoomMotStart(f32 zoom);
 
 typedef struct {
     /* 0x00 */ u16 multiplier;
@@ -480,7 +480,7 @@ extern s32 mb4ev_Branch6Link;
 extern s16 mb4ev_ArrowSignMasu[];
 
 s32 MBRand(f32);
-SpaceData *MBMasuGet(s16 arg0);
+SpaceData *MBMasuGet(s16 spaceIdx);
 extern Object *mb4ev_HatenaModel[];
 extern s16 mb4ev_HatenaMasuA[];
 extern s16 mb4ev_HatenaMasuB[];
@@ -1183,7 +1183,7 @@ void MB4_GameInit(void) {
     omOvlReturnEx(1);
 }
 
-void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused);
+void MBObjectSetup(s32 backNo, s16 masuFileNo, s32 mapArg, s32 unused);
 f32 MBVecAngleGet(Vec *vec);
 void MB4_BooExec(void);
 void MB4Ev_ItemMajinLamp(void);

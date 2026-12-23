@@ -86,21 +86,21 @@ Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
 
 void MBHelpWinKill(Unk3 *work);
 
-SpaceData *MBMasuGet(s16 arg0);
+SpaceData *MBMasuGet(s16 spaceIdx);
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
 Process *MBModelFloatCreate(Object* model, f32 speed, f32 range);
 
-SpaceData *MBMasuGet(s16 arg0);
+SpaceData *MBMasuGet(s16 spaceIdx);
 void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
 
-SpaceData *MBMasuGet(s16 arg0);
+SpaceData *MBMasuGet(s16 spaceIdx);
 void MBModelDispOff(Object* object);
 Object *MBModelLinkCreate(Object *src);
 void MBModelTempAllocFree(Object* object);
 
-s32 MBMasuEventCall(s16 arg0, s16 arg1);
+s32 MBMasuEventCall(s16 spaceIdx, s16 type);
 s16 func_800FF834_shared_board(void);
 
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
@@ -201,8 +201,8 @@ void HuParticleSetup(s16, s32, s32, void *);
 
 Process *MBPlayerPosMoveCreate(Vec *from, Vec *to, Vec *outVec, s32 interpolationTime);
 Process *MBPosStepCreate(Vec *, Vec *, Vec *, f32);
-void MBMasuLinkFind(s16 arg0, s8 *chainOut, s8 *linkOut);
-void MBCameraPosWarp(Vec *arg0, s32 arg1);
+void MBMasuLinkFind(s16 spaceIdx, s8 *chainOut, s8 *linkOut);
+void MBCameraPosWarp(Vec* pos, s32 priF);
 void HuSndSeFadeOutAll(s32);
 s32 MBPlayerComCheck(s16 playerNo);
 

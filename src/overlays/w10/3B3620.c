@@ -435,7 +435,7 @@ void w10_StatusColorUpdate(void) {
 }
 
 void MBPlayerForwardSet(s16 playerNo);
-void MBPlayerPosFixSet(s32 playerNo, s32 arg1);
+void MBPlayerPosFixSet(s32 playerNo, s32 frames);
 void MBCameraZoomSet(f32 zoom);
 
 // Pass the turn to the next player.
@@ -502,9 +502,9 @@ void w10_DiceExec(s16 number) {
 
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx);
 s32 MBDiceValGet(s32 playerNo);
-s32 MBPlayerJumpCheck(s32 arg0);
+s32 MBPlayerJumpCheck(s32 playerNo);
 void MBDiceNumberDec(s32 playerNo);
-void MBMasuPopStart(s16 arg0);
+void MBMasuPopStart(s16 spaceIdx);
 Process *MBVecSpinCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 void MBStatusPulseStop(s32 playerNo);
 
@@ -1465,7 +1465,7 @@ extern s32 w10_PopupType;
 extern s32 w10_PauseOffF;
 extern UnkMBGuideData *w10_Guide;
 extern Process *w10_DemoPanelProcess;
-void MBCameraFocusVecSet(Vec *arg0);
+void MBCameraFocusVecSet(Vec *pos);
 void MBExit(void);
 UnkMBGuideData *MBGuideCreate(u32* motionList, s32 ofsY);
 void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum);
@@ -2142,18 +2142,18 @@ void w10_PauseProc(void) {
     }
 }
 
-void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused);
+void MBObjectSetup(s32 backNo, s16 masuFileNo, s32 mapArg, s32 unused);
 void MBVecDirGet(Vec *from, Vec *to, Vec *dir);
 f32 MBVecAngleGet(Vec *vec);
-void MBMasuArrowAngleAdd(f32 arg0);
+void MBMasuArrowAngleAdd(f32 angle);
 void MBMasuEventTblAdd(void *arg0);
 void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx);
 void MBPlayerForwardSet(s16 playerNo);
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx);
 void MBMasuTypeListCreate(void);
 void MBBackDecodeFast(void);
-void MBCameraScrollDivSet(f32 arg0);
-void MBCameraSpeedSet(f32 arg0);
+void MBCameraScrollDivSet(f32 div);
+void MBCameraSpeedSet(f32 speed);
 void w10_TutorialProc(void);
 void w10_PauseProc(void);
 extern s32 w10_MasuEvtTbl[];

@@ -116,7 +116,7 @@ UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type);
 Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList);
 void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo);
 void MBModelTempAllocFree(Object* object);
-void MBBackTPLvlSet(u8 arg0);
+void MBBackTPLvlSet(u8 tpLvl);
 void HuParticleFlagSet(s16, s32, s32);
 void *MgPlayerMotionLoad(s32, s32, s32);
 s32 opBoard_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z);

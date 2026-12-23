@@ -118,7 +118,7 @@ void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY);
 
 void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY);
 
-s32 MBMasuEventCall(s16 arg0, s16 arg1);
+s32 MBMasuEventCall(s16 spaceIdx, s16 type);
 s16 func_800FF834_shared_board(void);
 
 void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y);
@@ -187,7 +187,7 @@ void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime)
 extern u16 D_800C9520_main[];
 extern s32 D_80101040_shared_board[];
 
-Process *MBCameraZoomMotStart(f32 arg0);
+Process *MBCameraZoomMotStart(f32 zoom);
 extern s8 D_800A12D0_main;
 extern s16 D_800C9930_main;
 extern s16 D_800CE198_main;
@@ -212,8 +212,8 @@ void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
 
 extern s16 D_800CDBC8_main;
 
-void MBCameraSpeedSet(f32 arg0);
-void MBCameraScrollDivSet(f32 arg0);
+void MBCameraSpeedSet(f32 speed);
+void MBCameraScrollDivSet(f32 div);
 extern s32 D_800A12D4_main;
 
 void Hu3DModelScaleSet(s16, f32, f32, f32);
@@ -917,12 +917,12 @@ void MB5_SaveInit(void) {
     omOvlReturnEx(1);
 }
 
-void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused);
-void MBMasuBlockTblExtSet(s16 *arg0);
-void MBMasuBlockTblSet(s16 *arg0);
-void MBMasuStarSet(s32 arg0, s16 arg1);
+void MBObjectSetup(s32 backNo, s16 masuFileNo, s32 mapArg, s32 unused);
+void MBMasuBlockTblExtSet(s16 *tbl);
+void MBMasuBlockTblSet(s16 *tbl);
+void MBMasuStarSet(s32 starNo, s16 spaceIdx);
 void MBMasuTypeListCreate(void);
-void MBMasuArrowAngleAdd(f32 arg0);
+void MBMasuArrowAngleAdd(f32 angle);
 f32 MBVecAngleGet(Vec *vec);
 
 // Sets up lights, item hooks, star places and the board's models.

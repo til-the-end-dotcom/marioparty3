@@ -82,7 +82,7 @@ extern f32 lucky7_StepSpriteLast[];
 extern f32 lucky7_StepScale[];
 
 extern u16 lucky7_TurnStep;
-extern u16 lucky7_TurnUnused;
+extern u16 lucky7_DecideWait;
 extern u16 lucky7_ResultStep;
 extern u16 lucky7_GuyBustStep;
 extern f32 lucky7_GuyBustSpeed;
@@ -108,8 +108,8 @@ void lucky7_RollUpdate(omObjData *);
 extern Lucky7Game lucky7_Game;
 void lucky7_ExitWait(void);
 
-extern s16 lucky7_WindowId[];
-extern s16 lucky7_ComRank;
+extern s16 lucky7_TextSpeeds[];
+extern s16 lucky7_ComTextSpeed;
 
 extern const Lucky7SpriteTable lucky7_CoinSpriteDefs;
 extern u16 lucky7_CoinSprite[];
@@ -118,8 +118,8 @@ extern const Lucky7BannerTable lucky7_BannerDefs;
 extern u16 lucky7_BannerSprite[];
 void espAttrSet(u16, s32);
 
-extern const Lucky7Win4 lucky7_ChoiceColors;
-extern const Lucky7Win4 lucky7_ChoiceButtons;
+extern const Lucky7Win4 lucky7_ChoiceInputs;
+extern const Lucky7Win4 lucky7_ChoicePadBits;
 
 void lucky7_GuyDecide(void);
 void lucky7_PlayerDecide(void);
@@ -167,14 +167,14 @@ void lucky7_OverlayMain(void) {
 }
 
 // Random number from 0 to one less than the limit.
-s32 lucky7_RandomGet(f32 arg0) { // 800EEF80 in party mode
+s32 lucky7_RandomGet(f32 limit) { // 800EEF80 in party mode
     // rand8 returns an unsigned byte
     u8 randomByte1 = rand8();
     u8 randomByte2 = rand8();
     s32 shiftedByte1 = (randomByte1 << 8);
 
-    // Normalize the 16-bit number to the range [0, 1), then multiply by arg0
-    s32 scaledRandom = ((randomByte2 | shiftedByte1) / 65536.0f) * arg0;
+    // Normalize the 16-bit number to the range [0, 1), then multiply by limit
+    s32 scaledRandom = ((randomByte2 | shiftedByte1) / 65536.0f) * limit;
 
     return scaledRandom;
 }
@@ -252,11 +252,11 @@ void lucky7_PlayerInfoSet(void) {
     if (GwPlayer[lucky7_Game.player].stat & 1) {
         lucky7_Game.com = 1;
         lucky7_Game.level = GwPlayer[lucky7_Game.player].cpu_difficulty;
-        lucky7_ComRank = (s8)GwCommon.unkA0;
-        if (lucky7_ComRank <= 0) {
-            lucky7_ComRank = 0;
-        } else if (lucky7_ComRank >= 2) {
-            lucky7_ComRank = 2;
+        lucky7_ComTextSpeed = (s8)GwCommon.unkA0;
+        if (lucky7_ComTextSpeed <= 0) {
+            lucky7_ComTextSpeed = 0;
+        } else if (lucky7_ComTextSpeed >= 2) {
+            lucky7_ComTextSpeed = 2;
         }
     } else {
         lucky7_Game.com = 0;
@@ -448,7 +448,7 @@ void lucky7_IntroUpdate(omObjData *);
 extern u16 lucky7_EnterStep;
 extern u16 lucky7_IntroDone;
 extern f32 lucky7_EnterSpeed;
-extern u16 lucky7_IntroUnused;
+extern u16 lucky7_GuyDropWait;
 extern s16 lucky7_GuyFrame;
 extern u16 lucky7_PlayerAnim;
 extern f32 lucky7_PlayerAngle;
@@ -482,7 +482,7 @@ void lucky7_GuyEnter(omObjData *obj) {
                     lucky7_EnterSpeed = 1.7f;
                 }
                 lucky7_GuyY += lucky7_EnterSpeed * lucky7_EnterSpeed * (lucky7_EnterSpeed >= 0.0f ? -17.5f : 26.0f);
-            } else if (lucky7_GuyAnimSpeed == 0.0f && lucky7_IntroUnused++ >= 30) {
+            } else if (lucky7_GuyAnimSpeed == 0.0f && lucky7_GuyDropWait++ >= 30) {
                 lucky7_GuyAnimSpeed = 1;
             }
             if (lucky7_GuyFrame == 30) {
@@ -537,7 +537,7 @@ void lucky7_TurnUpdate(omObjData *obj) {
             lucky7_TurnStep++;
             break;
         case 4:
-            if (lucky7_ChoiceResult != 0 && lucky7_TurnUnused++ >= 15) {
+            if (lucky7_ChoiceResult != 0 && lucky7_DecideWait++ >= 15) {
                 HuPrcKill(lucky7_TurnProcess);
                 if (lucky7_ChoiceResult == 1) {
                     if (lucky7_GuySteps >= 8) {
@@ -701,38 +701,39 @@ void lucky7_MoveUpdate(omObjData *obj) {
     }
 }
 
-// Game Guy chooses to roll again or stay.
+// Game Guy chooses to roll again or stay. He rolls again if the player has at least as many
+// steps. When ahead he always does on 3 or less, 30% of the time on 4, 10% on 5, never on 6.
 void lucky7_GuyDecide(void) {
-    s16 win = 0;
+    s16 rollAgain = 0;
     s16 window;
 
     if (lucky7_PlayerSteps >= lucky7_GuySteps) {
-        win = 1;
+        rollAgain = 1;
     } else {
         switch (lucky7_GuySteps) {
             case 1:
                 if (lucky7_RandomGet(100.0f) < 100) {
-                    win = 1;
+                    rollAgain = 1;
                 }
                 break;
             case 2:
                 if (lucky7_RandomGet(100.0f) < 100) {
-                    win = 1;
+                    rollAgain = 1;
                 }
                 break;
             case 3:
                 if (lucky7_RandomGet(100.0f) < 100) {
-                    win = 1;
+                    rollAgain = 1;
                 }
                 break;
             case 4:
                 if (lucky7_RandomGet(100.0f) < 30) {
-                    win = 1;
+                    rollAgain = 1;
                 }
                 break;
             case 5:
                 if (lucky7_RandomGet(100.0f) < 10) {
-                    win = 1;
+                    rollAgain = 1;
                 }
                 break;
         }
@@ -740,16 +741,16 @@ void lucky7_GuyDecide(void) {
     window = lucky7_WindowOpen(lucky7_WindowPos[lucky7_GuySteps].x, lucky7_WindowPos[lucky7_GuySteps].y, lucky7_WindowPos[lucky7_GuySteps].w);
     HuAudFXPlay(0x11D);
     HuWinStyledOpen(window, 1);
-    if (win == 1) {
+    if (rollAgain == 1) {
         HuWinMesSet(window, 0x2B04, -1, -1);
     } else {
         HuWinMesSet(window, 0x2B05, -1, -1);
     }
     lucky7_WindowWait(window, lucky7_Game.pad, lucky7_Game.com);
     lucky7_WindowClose(window);
-    if (win == 0) {
+    if (rollAgain == 0) {
         lucky7_ChoiceResult = 1;
-    } else if (win == 1) {
+    } else if (rollAgain == 1) {
         lucky7_ChoiceResult = 2;
     }
     while (TRUE) {
@@ -761,88 +762,88 @@ s16 lucky7_WindowOpen(s16, s16, s16);
 void lucky7_WindowClose(s16);
 void lucky7_WindowWait(s16, s16, s16);
 s16 lucky7_ChoiceAsk(s16, s16, s16, s16);
-s16 lucky7_ChoiceAskBehind(s16, s16, s16, s16);
+s16 lucky7_ChoiceAskAhead(s16, s16, s16, s16);
 extern u16 lucky7_ChoiceResult;
 
 // Ask the player to roll again or stop.
 void lucky7_PlayerDecide(void) {
-    s16 choice = 1;
-    s16 rate[4] = { 30, 20, 10, 0 };
-    s16 last = 0;
-    s16 win;
+    s16 presses = 1;
+    s16 levelBonus[4] = { 30, 20, 10, 0 };
+    s16 ahead = 0;
+    s16 window;
     s16 result;
 
     if (lucky7_Game.com == 1) {
         if (lucky7_PlayerSteps < lucky7_GuySteps && lucky7_GuySteps < 8) {
-            choice = 0;
+            presses = 0;
         } else {
             switch (lucky7_PlayerSteps) {
                 case 1:
-                    if (lucky7_RandomGet(100.0f) < rate[lucky7_Game.level] + 100) {
-                        choice = 0;
+                    if (lucky7_RandomGet(100.0f) < levelBonus[lucky7_Game.level] + 100) {
+                        presses = 0;
                     }
                     break;
                 case 2:
-                    if (lucky7_RandomGet(100.0f) < rate[lucky7_Game.level] + 100) {
-                        choice = 0;
+                    if (lucky7_RandomGet(100.0f) < levelBonus[lucky7_Game.level] + 100) {
+                        presses = 0;
                     }
                     break;
                 case 3:
-                    if (lucky7_RandomGet(100.0f) < rate[lucky7_Game.level] + 100) {
-                        choice = 0;
+                    if (lucky7_RandomGet(100.0f) < levelBonus[lucky7_Game.level] + 100) {
+                        presses = 0;
                     }
                     break;
                 case 4:
-                    if (lucky7_RandomGet(100.0f) < rate[lucky7_Game.level] + 30) {
-                        choice = 0;
+                    if (lucky7_RandomGet(100.0f) < levelBonus[lucky7_Game.level] + 30) {
+                        presses = 0;
                     }
                     break;
                 case 5:
-                    if (lucky7_RandomGet(100.0f) < rate[lucky7_Game.level] + 10) {
-                        choice = 0;
+                    if (lucky7_RandomGet(100.0f) < levelBonus[lucky7_Game.level] + 10) {
+                        presses = 0;
                     }
                     break;
                 case 6:
-                    if (lucky7_RandomGet(100.0f) < rate[lucky7_Game.level]) {
-                        choice = 0;
+                    if (lucky7_RandomGet(100.0f) < levelBonus[lucky7_Game.level]) {
+                        presses = 0;
                     }
                     break;
             }
         }
     }
-    win = lucky7_WindowOpen(lucky7_WindowPos[lucky7_GuySteps].x, lucky7_WindowPos[lucky7_GuySteps].y, lucky7_WindowPos[lucky7_GuySteps].w);
+    window = lucky7_WindowOpen(lucky7_WindowPos[lucky7_GuySteps].x, lucky7_WindowPos[lucky7_GuySteps].y, lucky7_WindowPos[lucky7_GuySteps].w);
     HuAudFXPlay(0x11D);
-    HuWinStyledOpen(win, 1);
+    HuWinStyledOpen(window, 1);
     if (lucky7_GuySteps <= lucky7_PlayerSteps || lucky7_GuySteps >= 8) {
         if (lucky7_PlayerSteps == 1) {
-            HuWinMesSet(win, 0x2B09, -1, -1);
-            lucky7_WindowWait(win, lucky7_Game.pad, lucky7_Game.com);
-            HuWinMesSet(win, 0x2B0A, -1, -1);
+            HuWinMesSet(window, 0x2B09, -1, -1);
+            lucky7_WindowWait(window, lucky7_Game.pad, lucky7_Game.com);
+            HuWinMesSet(window, 0x2B0A, -1, -1);
         } else {
-            HuWinMesSet(win, 0x2B07, -1, -1);
-            HuWinInsertMesSet(win, lucky7_PlayerSteps + 0x2B09, 0);
-            lucky7_WindowWait(win, lucky7_Game.pad, lucky7_Game.com);
-            HuWinMesSet(win, 0x2B08, -1, -1);
+            HuWinMesSet(window, 0x2B07, -1, -1);
+            HuWinInsertMesSet(window, lucky7_PlayerSteps + 0x2B09, 0);
+            lucky7_WindowWait(window, lucky7_Game.pad, lucky7_Game.com);
+            HuWinMesSet(window, 0x2B08, -1, -1);
         }
-        last = 1;
-        choice = choice == 1 ? 0 : 1;
+        ahead = 1;
+        presses = presses == 1 ? 0 : 1;
     } else {
-        HuWinMesSet(win, 0x2B06, -1, -1);
+        HuWinMesSet(window, 0x2B06, -1, -1);
     }
     while (lucky7_ChoiceResult == 0) {
-        if (last == 0) {
-            result = lucky7_ChoiceAsk(win, lucky7_Game.pad, lucky7_Game.com, choice);
+        if (ahead == 0) {
+            result = lucky7_ChoiceAsk(window, lucky7_Game.pad, lucky7_Game.com, presses);
         } else {
-            result = lucky7_ChoiceAskBehind(win, lucky7_Game.pad, lucky7_Game.com, choice);
+            result = lucky7_ChoiceAskAhead(window, lucky7_Game.pad, lucky7_Game.com, presses);
         }
         switch (result) {
             case 0:
                 lucky7_ChoiceResult = 1;
-                lucky7_WindowClose(win);
+                lucky7_WindowClose(window);
                 break;
             case 1:
                 lucky7_ChoiceResult = 2;
-                lucky7_WindowClose(win);
+                lucky7_WindowClose(window);
                 break;
         }
         HuPrcVSleep();
@@ -1037,9 +1038,9 @@ void lucky7_ExitWait(void) {
 }
 
 // Leave when a reset is requested.
-void lucky7_ResetCheck(omObjData *arg0) {
+void lucky7_ResetCheck(omObjData *obj) {
     if (D_800D530C_main == 1) {
-        arg0->func = lucky7_Exit;
+        obj->func = lucky7_Exit;
     }
 }
 
@@ -1208,15 +1209,15 @@ extern f32 lucky7_PlayerY;
 
 // Load the player's model and motions.
 void lucky7_PlayerCreate(omObjData *obj) {
-    s32 model[4];
+    s32 files[4];
     s32 attr = 0x2A9;
     s32 chr = lucky7_Game.chr;
     u16 i;
 
-    model[0] = D_800A178C_main[chr][0] | D_800A178C_main[chr][1];
-    model[1] = 9;
-    model[2] = 0x82;
-    model[3] = 0x83;
+    files[0] = D_800A178C_main[chr][0] | D_800A178C_main[chr][1];
+    files[1] = 9;
+    files[2] = 0x82;
+    files[3] = 0x83;
     {
         s32 motion[10] = {
             HuCharDataIdGet(chr, 0),
@@ -1231,7 +1232,7 @@ void lucky7_PlayerCreate(omObjData *obj) {
             HuCharDataIdGet(chr, 21),
         };
 
-        obj->model[0] = ModelRead3(model[0], attr);
+        obj->model[0] = ModelRead3(files[0], attr);
         omSetTra(obj, 0.0f, 0.0f, 0.0f);
         omSetRot(obj, 0.0f, 0.0f, 0.0f);
         omSetSca(obj, 1.0f, 1.0f, 1.0f);
@@ -1240,7 +1241,7 @@ void lucky7_PlayerCreate(omObjData *obj) {
         }
         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 4, 2);
         for (i = 1; i < 4; i++) {
-            obj->model[i] = ModelRead3(model[i], attr);
+            obj->model[i] = ModelRead3(files[i], attr);
         }
         Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 0.0f);
         Hu3DModelRotSet(obj->model[1], 15.0f, 0.0f, 0.0f);
@@ -1631,12 +1632,12 @@ void lucky7_HitEffectCreate(omObjData *obj) {
 }
 
 // Play that effect on request.
-void lucky7_HitEffectUpdate(omObjData *arg0) {
+void lucky7_HitEffectUpdate(omObjData *obj) {
     if (lucky7_HitEffectStart == 1) {
-        Hu3DMotionCopy(*arg0->model, *arg0->motion);
+        Hu3DMotionCopy(*obj->model, *obj->motion);
         lucky7_HitEffectStart = 0;
     }
-    omSetTra(arg0, lucky7_DieX, lucky7_DieY - 50.0f, lucky7_DieZ + 120.0f);
+    omSetTra(obj, lucky7_DieX, lucky7_DieY - 50.0f, lucky7_DieZ + 120.0f);
 }
 
 // Create the landing smoke effect.
@@ -1679,12 +1680,12 @@ void lucky7_StarEffectCreate(omObjData *obj) {
 }
 
 // Play that effect on request.
-void lucky7_StarEffectUpdate(omObjData *arg0) {
+void lucky7_StarEffectUpdate(omObjData *obj) {
     if (lucky7_StarEffectStart == 1) {
-        Hu3DMotionCopy(*arg0->model, *arg0->motion);
+        Hu3DMotionCopy(*obj->model, *obj->motion);
         lucky7_StarEffectStart = 0;
     }
-    omSetTra(arg0, lucky7_DieX, lucky7_DieY - 50.0f, lucky7_DieZ + 120.0f);
+    omSetTra(obj, lucky7_DieX, lucky7_DieY - 50.0f, lucky7_DieZ + 120.0f);
 }
 
 // Create the die.
@@ -1845,10 +1846,10 @@ void lucky7_NumberUpdate(omObjData *obj) {
 }
 
 // Open a text window.
-s16 lucky7_WindowOpen(s16 arg0, s16 arg1, s16 arg2) {
+s16 lucky7_WindowOpen(s16 x, s16 y, s16 w) {
     s16 window;
 
-    window = HuWinStyledCreate((s32)arg0, (s32)arg1, (s32)arg2);
+    window = HuWinStyledCreate((s32)x, (s32)y, (s32)w);
     HuWinAttrChange(window, 2, 2);
     HuWinStyledPriSet(window, 1);
     HuWinMesSpeedSet(window, 0);
@@ -1857,14 +1858,14 @@ s16 lucky7_WindowOpen(s16 arg0, s16 arg1, s16 arg2) {
 }
 
 // Close a text window.
-void lucky7_WindowClose(s16 arg0) {
-    HuWinMesClear(arg0);
-    HuWinStyledClose(arg0, 1);
-    HuWinStyledKill(arg0);
+void lucky7_WindowClose(s16 window) {
+    HuWinMesClear(window);
+    HuWinStyledClose(window, 1);
+    HuWinStyledKill(window);
 }
 
 // Wait until the message is read.
-void lucky7_WindowWait(s16 win, s16 pad, s16 mode) {
+void lucky7_WindowWait(s16 win, s16 pad, s16 com) {
     s16 i;
 
     HuWinComKeyReset();
@@ -1872,7 +1873,7 @@ void lucky7_WindowWait(s16 win, s16 pad, s16 mode) {
         if (HuWinStatGet(win) == 0) {
             break;
         }
-        switch (mode) {
+        switch (com) {
             case 0:
                 if (D_800D5558_main[pad] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
@@ -1880,7 +1881,7 @@ void lucky7_WindowWait(s16 win, s16 pad, s16 mode) {
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
-                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, lucky7_WindowId[lucky7_ComRank]);
+                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, lucky7_TextSpeeds[lucky7_ComTextSpeed]);
                 }
                 while (TRUE) {
                     if (HuWinStatGet(win) == 0) {
@@ -1896,50 +1897,51 @@ void lucky7_WindowWait(s16 win, s16 pad, s16 mode) {
 }
 
 // Ask a two way question.
-s16 lucky7_ChoiceAsk(s16 window, s16 choice, s16 mode, s16 count) {
-    Lucky7Win4 keys = lucky7_ChoiceColors;
-    Lucky7Win4 dirs = lucky7_ChoiceButtons;
+s16 lucky7_ChoiceAsk(s16 window, s16 pad, s16 com, s16 presses) {
+    Lucky7Win4 inputs = lucky7_ChoiceInputs;
+    Lucky7Win4 padBits = lucky7_ChoicePadBits;
     s16 i;
 
-    switch (mode) {
+    switch (com) {
         case 0:
-            keys.v[choice] = -1;
+            inputs.v[pad] = -1;
             HuWinAttrChange(window, 2, 0);
-            HuWinPadMaskSet(window, dirs.v[choice]);
-            HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
+            HuWinPadMaskSet(window, padBits.v[pad]);
+            HuWinComKeyGet(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3]);
             break;
         case 1:
-            for (i = 0; i < count; i++) {
-                keys.v[choice] = 0x400;
-                HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], lucky7_WindowId[lucky7_ComRank]);
+            for (i = 0; i < presses; i++) {
+                inputs.v[pad] = 0x400;
+                HuWinComKeyWait(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3], lucky7_TextSpeeds[lucky7_ComTextSpeed]);
             }
-            keys.v[choice] = -0x8000;
-            HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], lucky7_WindowId[lucky7_ComRank]);
+            inputs.v[pad] = -0x8000;
+            HuWinComKeyWait(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3], lucky7_TextSpeeds[lucky7_ComTextSpeed]);
             break;
     }
     return HuWinChoiceWait(window, 0, 1);
 }
 
-// The same with the other cancel setting, used when behind.
-s16 lucky7_ChoiceAskBehind(s16 window, s16 choice, s16 mode, s16 count) {
-    Lucky7Win4 keys = lucky7_ChoiceColors;
-    Lucky7Win4 dirs = lucky7_ChoiceButtons;
+// The same, used when the player is not behind: passes 1 instead of 0 to HuWinChoiceWait
+// (meaning unknown). The computer's cursor presses are flipped for it.
+s16 lucky7_ChoiceAskAhead(s16 window, s16 pad, s16 com, s16 presses) {
+    Lucky7Win4 inputs = lucky7_ChoiceInputs;
+    Lucky7Win4 padBits = lucky7_ChoicePadBits;
     s16 i;
 
-    switch (mode) {
+    switch (com) {
         case 0:
-            keys.v[choice] = -1;
+            inputs.v[pad] = -1;
             HuWinAttrChange(window, 2, 0);
-            HuWinPadMaskSet(window, dirs.v[choice]);
-            HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
+            HuWinPadMaskSet(window, padBits.v[pad]);
+            HuWinComKeyGet(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3]);
             break;
         case 1:
-            for (i = 0; i < count; i++) {
-                keys.v[choice] = 0x400;
-                HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], lucky7_WindowId[lucky7_ComRank]);
+            for (i = 0; i < presses; i++) {
+                inputs.v[pad] = 0x400;
+                HuWinComKeyWait(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3], lucky7_TextSpeeds[lucky7_ComTextSpeed]);
             }
-            keys.v[choice] = -0x8000;
-            HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], lucky7_WindowId[lucky7_ComRank]);
+            inputs.v[pad] = -0x8000;
+            HuWinComKeyWait(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3], lucky7_TextSpeeds[lucky7_ComTextSpeed]);
             break;
     }
     return HuWinChoiceWait(window, 1, 1);
@@ -1947,9 +1949,9 @@ s16 lucky7_ChoiceAskBehind(s16 window, s16 choice, s16 mode, s16 count) {
 
 const Lucky7Files lucky7_NumberFile = { { 0x64000C, 0x64000D, 0x64000E, 0x64000F, 0x640010, 0x640011 } };
 
-const Lucky7Win4 lucky7_ChoiceColors = { { 0, 0, 0, 0 } };
+const Lucky7Win4 lucky7_ChoiceInputs = { { 0, 0, 0, 0 } };
 
-const Lucky7Win4 lucky7_ChoiceButtons = { { 1, 2, 4, 8 } };
+const Lucky7Win4 lucky7_ChoicePadBits = { { 1, 2, 4, 8 } };
 
 void lucky7_CoinRainUpdate(void);
 void lucky7_CoinMove(s16 model);
@@ -1990,27 +1992,27 @@ void lucky7_CoinRainUpdate(void) {
 
 // Start one coin at the top of the screen.
 void lucky7_CoinSpawn(s16 model) {
-    FallParticle *p;
+    FallParticle *coin;
     HmfData *hmf;
-    s16 n;
+    s16 count;
     s16 i;
     f32 x;
 
     hmf = HmfModelData[model].hmf;
-    p = ((FallParticleOwner *)HmfModelData[model].unkBC)->list;
-    n = hmf->unk1A;
-    for (i = 0; i < n; i++, p++) {
-        x = p->pos.y;
+    coin = ((FallParticleOwner *)HmfModelData[model].unkBC)->list;
+    count = hmf->unk1A;
+    for (i = 0; i < count; i++, coin++) {
+        x = coin->pos.y;
         if (x <= 0.0f) {
             x = (u8)(rand8() % 200) + -450.0f;
-            p->pos.x = x;
-            p->pos.y = 1000.0f;
-            p->pos.z = (rand8() * 125 >> 5) - 500;
+            coin->pos.x = x;
+            coin->pos.y = 1000.0f;
+            coin->pos.z = (rand8() * 125 >> 5) - 500;
             x = ((s32)((u32)(rand8() * 5) >> 7) - 5);
-            p->vel.x = x / 2.0f;
-            p->vel.y = 0.0f;
-            p->vel.z = ((s32)((u32)(rand8() * 5) >> 7) - 5) / 2.0f;
-            p->life = 5.0f;
+            coin->vel.x = x / 2.0f;
+            coin->vel.y = 0.0f;
+            coin->vel.z = ((s32)((u32)(rand8() * 5) >> 7) - 5) / 2.0f;
+            coin->life = 5.0f;
             return;
         }
     }

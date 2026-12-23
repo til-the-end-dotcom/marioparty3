@@ -15,8 +15,8 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo);
 void dizzyDinghies_TriNormalGet(Vec *a, Vec *b, Vec *c, Vec *out);
 void HuVecNormalizeCheck(Vec *);
 
-extern s32 dizzyDinghies_SpeedHistoryNo;
-extern s16 dizzyDinghies_SpeedHistory[];
+extern s32 dizzyDinghies_StickHistoryNo;
+extern s16 dizzyDinghies_StickHistory[];
 
 extern omObjData *D_800EC598_minigame[];
 extern f32 dizzyDinghies_RowPower;
@@ -63,18 +63,18 @@ extern u8 dizzyDinghies_FlowData[];
 extern s16 D_800CB894_main;
 extern s32 dizzyDinghies_Level;
 extern f32 dizzyDinghies_MaxSpeed;
-extern f32 dizzyDinghies_SpeedDecay;
-extern f32 dizzyDinghies_WaveHeight;
-extern f32 dizzyDinghies_WallBounceFast;
-extern f32 dizzyDinghies_WallBounceSlow;
-extern f32 dizzyDinghies_OarAnimSpeed;
+extern f32 dizzyDinghies_RowPowerGain;
+extern f32 dizzyDinghies_CoastFactor;
+extern f32 dizzyDinghies_LightHitFactor;
+extern f32 dizzyDinghies_HardHitFactor;
+extern f32 dizzyDinghies_HeadScale;
 extern f32 dizzyDinghies_StartRot;
 extern s8 dizzyDinghies_CharModelTbl[];
-extern s16 dizzyDinghies_SceneryModelA;
-extern s16 dizzyDinghies_SceneryModelB;
-extern s16 dizzyDinghies_SceneryModelC;
-extern char *dizzyDinghies_OarBoneNames[];
-extern const u8 dizzyDinghies_HeadBoneName[];
+extern s16 dizzyDinghies_WakeModelA;
+extern s16 dizzyDinghies_WakeModelB;
+extern s16 dizzyDinghies_WakeModelC;
+extern char *dizzyDinghies_CharHeadBoneNames[];
+extern const u8 dizzyDinghies_BoatHeadBoneName[];
 extern s32 D_800A178C_main[][6];
 void Hu3DModelObjReplace(s16, char *, s16, char *);
 void MgPlayerFallSpeedSet(omObjData *, f32);
@@ -146,15 +146,15 @@ void dizzyDinghies_ExitMain(void) {
 }
 
 // Height of the water at a point.
-f32 dizzyDinghies_WaveHeightGet(f32 arg0, f32 arg1) {
-    f32 z2;
-    f32 x2;
+f32 dizzyDinghies_WaveHeightGet(f32 x, f32 z) {
+    f32 farZ;
+    f32 farX;
     f32 wave1;
 
-    wave1 = sindf((f32)((f64)((dizzyDinghies_Wave1Time / dizzyDinghies_Wave1Period) - (HuSqrtf((arg0 * arg0) + (arg1 * arg1)) / dizzyDinghies_Wave1Length)) * 6.283185307179586)) * dizzyDinghies_Wave1Height;
-    x2 = arg0 + 8000.0f;
-    z2 = arg1 + 5000.0f;
-    return (wave1 + (sindf((f32)((f64)((dizzyDinghies_Wave2Time / dizzyDinghies_Wave2Period) - (HuSqrtf((x2 * x2) + (z2 * z2)) / dizzyDinghies_Wave2Length)) * 6.283185307179586)) * dizzyDinghies_Wave2Height)) / 2.0f;
+    wave1 = sindf((f32)((f64)((dizzyDinghies_Wave1Time / dizzyDinghies_Wave1Period) - (HuSqrtf((x * x) + (z * z)) / dizzyDinghies_Wave1Length)) * 6.283185307179586)) * dizzyDinghies_Wave1Height;
+    farX = x + 8000.0f;
+    farZ = z + 5000.0f;
+    return (wave1 + (sindf((f32)((f64)((dizzyDinghies_Wave2Time / dizzyDinghies_Wave2Period) - (HuSqrtf((farX * farX) + (farZ * farZ)) / dizzyDinghies_Wave2Length)) * 6.283185307179586)) * dizzyDinghies_Wave2Height)) / 2.0f;
 }
 
 extern u8 D_800D6A90_main;
@@ -163,7 +163,8 @@ extern f32 dizzyDinghies_WaterScrollU;
 extern f32 dizzyDinghies_WaterScrollV;
 void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
 
-// Move the water surface.
+// Move the water surface. Controller 2 can still change the waves (C buttons, L and R),
+// probably left over from development.
 void dizzyDinghies_WaveUpdate(omObjData *obj) {
     HmfData *hmf;
     Vtx *dst;
@@ -417,7 +418,7 @@ typedef struct DinghyCamWork {
 } DinghyCamWork;
 extern s16 D_800EB934_minigame;
 extern u16 D_800EC280_minigame;
-extern f32 dizzyDinghies_WaveHeight;
+extern f32 dizzyDinghies_CoastFactor;
 extern s32 dizzyDinghies_SeId;
 extern u8 dizzyDinghies_ResultMesId;
 extern s8 dizzyDinghies_ResultWait;
@@ -459,7 +460,7 @@ void dizzyDinghies_Main(omObjData *obj) {
                 dizzyDinghies_SeId = -1;
             }
             if (time == 1) {
-                dizzyDinghies_WaveHeight -= 0.025f;
+                dizzyDinghies_CoastFactor -= 0.025f;
             }
             dizzyDinghies_CamDistBase *= 0.95f;
             dizzyDinghies_ResultWait = 9;
@@ -595,10 +596,10 @@ void dizzyDinghies_StageCreate(omObjData *obj) {
 void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
     BoatMoveWork *work;
     s32 motFile = 0x6D9;
-    s32 model;
+    s32 headModel;
     s32 level;
-    s32 high;
-    s32 low;
+    s32 headFile;
+    s32 dirFile;
     s32 i;
 
     for (i = 0; i < obj->mdlcnt; i++) {
@@ -607,35 +608,35 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
     obj->data = HuMemAllocTag(sizeof(BoatMoveWork), 0x7918);
     memset(obj->data, 0, sizeof(BoatMoveWork));
     work = obj->data;
-    high = D_800A178C_main[GwPlayer[playerNo].chr][2];
-    low = D_800A178C_main[GwPlayer[playerNo].chr][0];
-    model = (u16)ModelRead3(low | high, motFile | 4);
+    headFile = D_800A178C_main[GwPlayer[playerNo].chr][2];
+    dirFile = D_800A178C_main[GwPlayer[playerNo].chr][0];
+    headModel = (u16)ModelRead3(dirFile | headFile, motFile | 4);
     level = D_800CB894_main;
     dizzyDinghies_Level = level;
     obj->model[0] = ModelRead3(level | 0x670000, motFile);
-    Hu3DModelObjReplace(model, dizzyDinghies_OarBoneNames[GwPlayer[playerNo].chr], obj->model[0], (char *)dizzyDinghies_HeadBoneName);
+    Hu3DModelObjReplace(headModel, dizzyDinghies_CharHeadBoneNames[GwPlayer[playerNo].chr], obj->model[0], (char *)dizzyDinghies_BoatHeadBoneName);
     switch (level) {
         case 0:
             dizzyDinghies_MaxSpeed = 80.0f;
-            dizzyDinghies_SpeedDecay = 1.1f;
-            dizzyDinghies_WaveHeight = 0.975f;
-            dizzyDinghies_WallBounceFast = 0.925f;
-            dizzyDinghies_WallBounceSlow = 0.775f;
+            dizzyDinghies_RowPowerGain = 1.1f;
+            dizzyDinghies_CoastFactor = 0.975f;
+            dizzyDinghies_LightHitFactor = 0.925f;
+            dizzyDinghies_HardHitFactor = 0.775f;
             break;
         case 1:
             dizzyDinghies_MaxSpeed = 85.0f;
-            dizzyDinghies_SpeedDecay = 1.025f;
-            dizzyDinghies_WaveHeight = 0.97f;
-            dizzyDinghies_WallBounceFast = 0.92f;
-            dizzyDinghies_WallBounceSlow = 0.76f;
+            dizzyDinghies_RowPowerGain = 1.025f;
+            dizzyDinghies_CoastFactor = 0.97f;
+            dizzyDinghies_LightHitFactor = 0.92f;
+            dizzyDinghies_HardHitFactor = 0.76f;
             break;
         case 2:
         default:
             dizzyDinghies_MaxSpeed = 90.0f;
-            dizzyDinghies_SpeedDecay = 1.0125f;
-            dizzyDinghies_WaveHeight = 0.96f;
-            dizzyDinghies_WallBounceFast = 0.9125f;
-            dizzyDinghies_WallBounceSlow = 0.75f;
+            dizzyDinghies_RowPowerGain = 1.0125f;
+            dizzyDinghies_CoastFactor = 0.96f;
+            dizzyDinghies_LightHitFactor = 0.9125f;
+            dizzyDinghies_HardHitFactor = 0.75f;
             break;
     }
     work->pad = GwPlayer[playerNo].pad;
@@ -660,22 +661,22 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     for (i = 0; i < 6; i++) {
         if (i == 3 || i == 0) {
-            if (dizzyDinghies_SceneryModelA < 0) {
-                obj->model[i + 1] = dizzyDinghies_SceneryModelA = ModelRead3(0x440006, 0x889);
+            if (dizzyDinghies_WakeModelA < 0) {
+                obj->model[i + 1] = dizzyDinghies_WakeModelA = ModelRead3(0x440006, 0x889);
             } else {
-                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_SceneryModelA);
+                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_WakeModelA);
             }
         } else if (i == 4 || i == 1) {
-            if (dizzyDinghies_SceneryModelB < 0) {
-                obj->model[i + 1] = dizzyDinghies_SceneryModelB = ModelRead3(0x440007, 0x889);
+            if (dizzyDinghies_WakeModelB < 0) {
+                obj->model[i + 1] = dizzyDinghies_WakeModelB = ModelRead3(0x440007, 0x889);
             } else {
-                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_SceneryModelB);
+                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_WakeModelB);
             }
         } else {
-            if (dizzyDinghies_SceneryModelC < 0) {
-                obj->model[i + 1] = dizzyDinghies_SceneryModelC = ModelRead3(0x440008, 0x889);
+            if (dizzyDinghies_WakeModelC < 0) {
+                obj->model[i + 1] = dizzyDinghies_WakeModelC = ModelRead3(0x440008, 0x889);
             } else {
-                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_SceneryModelC);
+                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_WakeModelC);
             }
         }
         Hu3DModelObjAllAttrChange(obj->model[i + 1], 0x70000000, 0x70000000);
@@ -683,11 +684,11 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
     if (level == 2) {
         for (i = 0; i < 6; i++) {
             if (i == 3 || i == 0) {
-                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_SceneryModelA);
+                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_WakeModelA);
             } else if (i == 4 || i == 1) {
-                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_SceneryModelB);
+                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_WakeModelB);
             } else {
-                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_SceneryModelC);
+                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_WakeModelC);
             }
             Hu3DModelObjAllAttrChange(obj->model[i + 7], 0x70000000, 0x70000000);
         }
@@ -710,10 +711,10 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
         case 2:
         case 6:
         case 7:
-            dizzyDinghies_OarAnimSpeed = 3.0f;
+            dizzyDinghies_HeadScale = 3.0f;
             break;
         case 4:
-            dizzyDinghies_OarAnimSpeed = 1.8f;
+            dizzyDinghies_HeadScale = 1.8f;
             break;
     }
 }
@@ -742,41 +743,41 @@ extern s32 dizzyDinghies_Level;
 // Spawn and move the wake behind the boat.
 void dizzyDinghies_WakeUpdate(omObjData *obj, f32 speed) {
     f32 rot;
-    f32 r;
+    f32 jitter;
     f32 angle;
-    f32 a;
+    f32 sideAngle;
     f32 scale;
     f32 x1;
     f32 z1;
     f32 x2;
     f32 z2;
-    s32 n;
+    s32 slot;
     s32 i;
 
     rot = ((BoatRotData *)obj->data)->rot;
-    n = dizzyDinghies_WakeNo + 1;
-    if (n == 6) {
-        n = 0;
+    slot = dizzyDinghies_WakeNo + 1;
+    if (slot == 6) {
+        slot = 0;
     }
-    dizzyDinghies_WakeNo = n;
-    dizzyDinghies_WakeAlpha[n] = 1.0f;
-    dizzyDinghies_WakeSize[n] = speed * 10.0f;
-    r = ((rand8() & 0xFF) - 128) / 4;
-    dizzyDinghies_WakePos[n].x = sindf(rot + 180.0f) * 150.0f + obj->trans.x + sindf(rot + 90.0f) + r;
-    dizzyDinghies_WakePos[n].y = obj->trans.y;
-    dizzyDinghies_WakePos[n].z = cosdf(rot + 180.0f) * 150.0f + obj->trans.z + sindf(rot + 90.0f) + r;
-    r = ((rand8() & 0xFF) - 128) / 4;
-    angle = rot + 180.0f + r;
-    dizzyDinghies_WakeDir[n].x = sindf(angle);
-    dizzyDinghies_WakeDir[n].z = cosdf(angle);
+    dizzyDinghies_WakeNo = slot;
+    dizzyDinghies_WakeAlpha[slot] = 1.0f;
+    dizzyDinghies_WakeSize[slot] = speed * 10.0f;
+    jitter = ((rand8() & 0xFF) - 128) / 4;
+    dizzyDinghies_WakePos[slot].x = sindf(rot + 180.0f) * 150.0f + obj->trans.x + sindf(rot + 90.0f) + jitter;
+    dizzyDinghies_WakePos[slot].y = obj->trans.y;
+    dizzyDinghies_WakePos[slot].z = cosdf(rot + 180.0f) * 150.0f + obj->trans.z + sindf(rot + 90.0f) + jitter;
+    jitter = ((rand8() & 0xFF) - 128) / 4;
+    angle = rot + 180.0f + jitter;
+    dizzyDinghies_WakeDir[slot].x = sindf(angle);
+    dizzyDinghies_WakeDir[slot].z = cosdf(angle);
     if (dizzyDinghies_Level == 2) {
         for (i = 0; i < 6; i++) {
             if (dizzyDinghies_WakeSize[i] > 0.0f) {
-                a = rot + 90.0f;
-                x1 = sindf(a) * 60.0f;
-                z1 = cosdf(a) * 60.0f;
-                x2 = sindf(a) * -60.0f;
-                z2 = cosdf(a) * -60.0f;
+                sideAngle = rot + 90.0f;
+                x1 = sindf(sideAngle) * 60.0f;
+                z1 = cosdf(sideAngle) * 60.0f;
+                x2 = sindf(sideAngle) * -60.0f;
+                z2 = cosdf(sideAngle) * -60.0f;
                 dizzyDinghies_WakePos[i].x = dizzyDinghies_WakeDir[i].x * dizzyDinghies_WakeSize[i] * speed + dizzyDinghies_WakePos[i].x;
                 dizzyDinghies_WakePos[i].y -= 20.0f;
                 dizzyDinghies_WakePos[i].z = dizzyDinghies_WakeDir[i].z * dizzyDinghies_WakeSize[i] * speed + dizzyDinghies_WakePos[i].z;
@@ -811,24 +812,24 @@ void dizzyDinghies_WakeUpdate(omObjData *obj, f32 speed) {
     }
 }
 
-// Average of the last 20 values.
-s32 dizzyDinghies_SpeedAverage(s32 unused, s16 value) {
+// Average of the last 20 stick positions, so that turning lags behind the stick.
+s32 dizzyDinghies_StickAverage(s32 unused, s16 value) {
     s32 sum = 0;
     u8 i;
 
-    dizzyDinghies_SpeedHistory[dizzyDinghies_SpeedHistoryNo] = value;
-    dizzyDinghies_SpeedHistoryNo++;
-    if (dizzyDinghies_SpeedHistoryNo >= 20) {
-        dizzyDinghies_SpeedHistoryNo = 0;
+    dizzyDinghies_StickHistory[dizzyDinghies_StickHistoryNo] = value;
+    dizzyDinghies_StickHistoryNo++;
+    if (dizzyDinghies_StickHistoryNo >= 20) {
+        dizzyDinghies_StickHistoryNo = 0;
     }
     for (i = 0; i < 20; i++) {
-        sum += dizzyDinghies_SpeedHistory[i];
+        sum += dizzyDinghies_StickHistory[i];
     }
     return sum / 20;
 }
 
 // Average movement over the last 20 frames.
-void dizzyDinghies_VelocityAverage(s8 arg0, f32 arg1, Vec *out) {
+void dizzyDinghies_VelocityAverage(s8 player, f32 speed, Vec *out) {
     s32 i;
 
     out->x = out->y = out->z = 0.0f;
@@ -859,12 +860,12 @@ extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
 extern Vec dizzyDinghies_PrevPos;
 extern f32 dizzyDinghies_MaxSpeed;
-extern Vec dizzyDinghies_BoatDir;
-extern f32 dizzyDinghies_BoatSpeed;
-extern f32 dizzyDinghies_SpeedDecay;
-extern f32 dizzyDinghies_OarAnimSpeed;
+extern Vec dizzyDinghies_BounceDir;
+extern f32 dizzyDinghies_BounceSpeed;
+extern f32 dizzyDinghies_RowPowerGain;
+extern f32 dizzyDinghies_HeadScale;
 extern s16 dizzyDinghies_RowSeId;
-extern const u8 dizzyDinghies_HeadBoneName[];
+extern const u8 dizzyDinghies_BoatHeadBoneName[];
 extern s32 dizzyDinghies_ButtonHeld;
 extern u16 dizzyDinghies_ButtonHeldSaved;
 extern s32 dizzyDinghies_StickX;
@@ -887,7 +888,7 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
     s16 stickX;
     s16 stickY;
     BoatMoveWork *work;
-    BoatHmfScale *hs;
+    BoatHmfScale *head;
     s32 player;
     s32 pad;
     s32 mode;
@@ -897,10 +898,10 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
     f32 z;
     f32 y;
     f32 d;
-    f32 d2;
-    f32 scale;
-    f32 tf;
-    s32 a;
+    f32 ratio;
+    f32 frame;
+    f32 stickAvg;
+    s32 absStick;
 
     work = obj->data;
     D_800EBE2C_minigame = D_800EC5D8_minigame = 0.0f;
@@ -954,13 +955,13 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
             speed = 1.0f;
         }
         speed *= 1.08f;
-        dizzyDinghies_RowPower *= dizzyDinghies_SpeedDecay;
+        dizzyDinghies_RowPower *= dizzyDinghies_RowPowerGain;
     } else {
-        speed *= dizzyDinghies_WaveHeight;
+        speed *= dizzyDinghies_CoastFactor;
         dizzyDinghies_RowPower *= 0.9f;
     }
-    tf = dizzyDinghies_SpeedAverage(player, stickX);
-    turn = tf / 15.0f;
+    stickAvg = dizzyDinghies_StickAverage(player, stickX);
+    turn = stickAvg / 15.0f;
     if (speed < 1.0f) {
         speed = 0.0f;
     }
@@ -986,12 +987,12 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
     drift.z += move.z;
     d = HuSqrtf(drift.x * drift.x + drift.z * drift.z);
     if (speed < d) {
-        d2 = speed / d;
-        drift.x = d2 * drift.x;
-        drift.z = d2 * drift.z;
+        ratio = speed / d;
+        drift.x = ratio * drift.x;
+        drift.z = ratio * drift.z;
     }
-    x += dizzyDinghies_BoatDir.x * dizzyDinghies_BoatSpeed + drift.x;
-    z += dizzyDinghies_BoatDir.z * dizzyDinghies_BoatSpeed + drift.z;
+    x += dizzyDinghies_BounceDir.x * dizzyDinghies_BounceSpeed + drift.x;
+    z += dizzyDinghies_BounceDir.z * dizzyDinghies_BounceSpeed + drift.z;
     y = dizzyDinghies_BoatCollide(obj, x, 0.0f, z);
     dizzyDinghies_AvgInput.x = x - dizzyDinghies_PrevPos.x;
     dizzyDinghies_AvgInput.y = 0.0f;
@@ -1005,48 +1006,48 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
     HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, work->rot, 0.0f);
     MgObjTransSet(obj, x, y - 40.0f, z);
     dizzyDinghies_WakeUpdate(obj, dizzyDinghies_RowPower);
-    if (dizzyDinghies_BoatSpeed != 0.0f) {
-        dizzyDinghies_BoatSpeed *= 0.9f;
-        if (dizzyDinghies_BoatSpeed < 1.0f) {
-            dizzyDinghies_BoatSpeed = 0.0f;
+    if (dizzyDinghies_BounceSpeed != 0.0f) {
+        dizzyDinghies_BounceSpeed *= 0.9f;
+        if (dizzyDinghies_BounceSpeed < 1.0f) {
+            dizzyDinghies_BounceSpeed = 0.0f;
         }
     }
-    scale = HmfModelData[obj->model[0]].unk40;
-    a = stickX;
-    if (a < 0) {
-        a = -a;
+    frame = HmfModelData[obj->model[0]].unk40;
+    absStick = stickX;
+    if (absStick < 0) {
+        absStick = -absStick;
     }
-    if (a < 10) {
-        if (scale > 5.0f) {
-            scale *= 0.9f;
-            if (scale < 5.0f) {
-                scale = 5.0f;
+    if (absStick < 10) {
+        if (frame > 5.0f) {
+            frame *= 0.9f;
+            if (frame < 5.0f) {
+                frame = 5.0f;
             }
         } else {
-            scale *= 1.1f;
-            if (scale > 5.0f) {
-                scale = 5.0f;
+            frame *= 1.1f;
+            if (frame > 5.0f) {
+                frame = 5.0f;
             }
-            if (scale < 1.0f) {
-                scale = 1.0f;
+            if (frame < 1.0f) {
+                frame = 1.0f;
             }
         }
     } else {
-        scale -= stickX / 100.0f;
+        frame -= stickX / 100.0f;
     }
-    if (scale < 0.0f) {
-        scale = 0.0f;
+    if (frame < 0.0f) {
+        frame = 0.0f;
     }
-    if (scale > 10.0f) {
-        scale = 10.0f;
+    if (frame > 10.0f) {
+        frame = 10.0f;
     }
-    Hu3DMotionTimeSet(obj->model[0], scale);
+    Hu3DMotionTimeSet(obj->model[0], frame);
     dizzyDinghies_FinishCheck(obj);
     D_800CDA7C_main[pad] = dizzyDinghies_ButtonHeldSaved;
     D_800CBB6E_main[pad] = dizzyDinghies_StickXSaved;
-    hs = Hu3DModelObjGroupGet(obj->model[0], dizzyDinghies_HeadBoneName);
-    if (hs != (BoatHmfScale *)-1) {
-        hs->unk40 = hs->unk44 = hs->unk48 = hs->unk1C = hs->unk20 = hs->unk24 = dizzyDinghies_OarAnimSpeed;
+    head = Hu3DModelObjGroupGet(obj->model[0], dizzyDinghies_BoatHeadBoneName);
+    if (head != (BoatHmfScale *)-1) {
+        head->unk40 = head->unk44 = head->unk48 = head->unk1C = head->unk20 = head->unk24 = dizzyDinghies_HeadScale;
     }
     MgGaugeValueSet(0, speed);
 }
@@ -1105,8 +1106,8 @@ void dizzyDinghies_WaveNormalGet(omObjData *obj, f32 x, f32 z) {
 
 typedef struct DinghyBoatWork {
     /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ f32 angle;
-    /* 0x40 */ f32 offset;
+    /* 0x3C */ f32 rot;
+    /* 0x40 */ f32 speed;
     /* 0x44 */ char unk44[4];
     /* 0x48 */ f32 radius;
     /* 0x4C */ char unk4C[7];
@@ -1149,19 +1150,19 @@ typedef struct DinghyHitSphere {
     /* 0x0C */ f32 radius;
 } DinghyHitSphere;
 void MgPlayerWallCheck(omObjData *, DinghyHitSphere *, s32);
-extern f32 dizzyDinghies_WallBounceFast;
-extern f32 dizzyDinghies_WallBounceSlow;
+extern f32 dizzyDinghies_LightHitFactor;
+extern f32 dizzyDinghies_HardHitFactor;
 
-// Collide one end of the boat and return the water height there.
+// Collide the point ahead of the boat with the walls. A hit slows the boat and pushes it back.
 f32 dizzyDinghies_BoatCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     DinghyBoatWork *work = obj->data;
-    f32 offset = work->offset;
+    f32 speed = work->speed;
     DinghyHitSphere sphere;
     f32 dist;
 
-    sphere.pos.x = x + sindf(work->angle) * offset + D_800EBE2C_minigame;
+    sphere.pos.x = x + sindf(work->rot) * speed + D_800EBE2C_minigame;
     sphere.pos.y = y;
-    sphere.pos.z = z + cosdf(work->angle) * offset + D_800EC5D8_minigame;
+    sphere.pos.z = z + cosdf(work->rot) * speed + D_800EC5D8_minigame;
     sphere.radius = work->radius;
     work->unk53 = work->unk54 = -1;
     sphere.pos.x += D_800EBE2C_minigame;
@@ -1170,16 +1171,16 @@ f32 dizzyDinghies_BoatCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     dist = HuSqrtf(D_800EBE2C_minigame * D_800EBE2C_minigame + D_800EC5D8_minigame * D_800EC5D8_minigame);
     if (dist != 0.0f) {
         if (dizzyDinghies_MaxSpeed * 0.5f < dist) {
-            work->offset *= dizzyDinghies_WallBounceSlow;
+            work->speed *= dizzyDinghies_HardHitFactor;
         } else {
-            work->offset *= dizzyDinghies_WallBounceFast;
+            work->speed *= dizzyDinghies_LightHitFactor;
         }
-        if (dizzyDinghies_BoatSpeed < dist) {
-            dizzyDinghies_BoatDir.x = D_800EBE2C_minigame;
-            dizzyDinghies_BoatDir.y = 0.0f;
-            dizzyDinghies_BoatDir.z = D_800EC5D8_minigame;
-            HuVecNormalizeCheck(&dizzyDinghies_BoatDir);
-            dizzyDinghies_BoatSpeed = 16.0f;
+        if (dizzyDinghies_BounceSpeed < dist) {
+            dizzyDinghies_BounceDir.x = D_800EBE2C_minigame;
+            dizzyDinghies_BounceDir.y = 0.0f;
+            dizzyDinghies_BounceDir.z = D_800EC5D8_minigame;
+            HuVecNormalizeCheck(&dizzyDinghies_BounceDir);
+            dizzyDinghies_BounceSpeed = 16.0f;
         }
     }
     dizzyDinghies_HitVibrate(obj, x, z);
@@ -1263,4 +1264,4 @@ const char dizzyDinghies_BoneName2[] = "C002_000b-bmerge10_1";
 
 const char dizzyDinghies_BoneName1[] = "c001_000-atama_2";
 
-const u8 dizzyDinghies_HeadBoneName[] = "atama_2";
+const u8 dizzyDinghies_BoatHeadBoneName[] = "atama_2";

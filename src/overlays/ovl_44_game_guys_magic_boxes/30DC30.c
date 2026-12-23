@@ -63,24 +63,24 @@ extern const MagicBoxesSpotFreqs magicBoxes_SpotFreqTbl;
 extern s16 magicBoxes_SpotEndX;
 void magicBoxes_InitMasks(void);
 // Set up the three spots of the opening effect, ending at x, y.
-void magicBoxes_InitSpots(s16 arg0, s16 arg1) {
-    MagicBoxesSpotFreqs speeds = magicBoxes_SpotFreqTbl;
+void magicBoxes_InitSpots(s16 endX, s16 endY) {
+    MagicBoxesSpotFreqs freqs = magicBoxes_SpotFreqTbl;
     s16 i;
-    s32 sel;
+    s32 pattern;
 
     magicBoxes_SpotCenterX = 160;
     magicBoxes_SpotCenterY = 120;
     magicBoxes_SpotRadius = 95;
-    magicBoxes_SpotEndX = arg0;
-    magicBoxes_SpotEndY = arg1;
+    magicBoxes_SpotEndX = endX;
+    magicBoxes_SpotEndY = endY;
     i = 0;
-    sel = (u8)(rand8() % 3);
+    pattern = (u8)(rand8() % 3);
     for (; i < 3; i++) {
         magicBoxes_Spots[i].active = 0;
-        magicBoxes_Spots[i].freqX = speeds.v[sel][0];
-        magicBoxes_Spots[i].freqY = speeds.v[sel][1];
+        magicBoxes_Spots[i].freqX = freqs.v[pattern][0];
+        magicBoxes_Spots[i].freqY = freqs.v[pattern][1];
         magicBoxes_Spots[i].speed = 1.5f;
-        if (sel == 0) {
+        if (pattern == 0) {
             magicBoxes_Spots[i].speed = 1.75f;
         }
         magicBoxes_Spots[i].angle = i * 120;
@@ -113,7 +113,7 @@ void magicBoxes_DrawSpotFixed(s16, s16, s16, s16);
 // Run the opening spotlight effect; returns 1 when it is over.
 s32 magicBoxes_UpdateSpots(void) {
     s16 i;
-    s16 idx;
+    s16 bufNo;
 
     if (WipeStatGet() == 1) {
         return 0;
@@ -222,11 +222,11 @@ s32 magicBoxes_UpdateSpots(void) {
                                             magicBoxes_Spots[0].y, magicBoxes_Spots[0].radius,
                                             magicBoxes_Spots[0].color);
     }
-    idx = magicBoxes_MaskBufNo;
-    *magicBoxes_ColorMask.win->unk_84[0] = magicBoxes_ColorMask.bufs[idx];
-    *magicBoxes_CoverMask.win->unk_84[0] = magicBoxes_CoverMask.bufs[idx];
-    idx++;
-    magicBoxes_MaskBufNo = idx % 3;
+    bufNo = magicBoxes_MaskBufNo;
+    *magicBoxes_ColorMask.win->unk_84[0] = magicBoxes_ColorMask.bufs[bufNo];
+    *magicBoxes_CoverMask.win->unk_84[0] = magicBoxes_CoverMask.bufs[bufNo];
+    bufNo++;
+    magicBoxes_MaskBufNo = bufNo % 3;
     magicBoxes_SpotTimer++;
     return 0;
 }
@@ -266,18 +266,18 @@ void magicBoxes_HideMasks(void) {
 }
 
 // Create a sprite in the middle of the screen.
-s16 magicBoxes_CreateScreenSprite(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s16 magicBoxes_CreateScreenSprite(s32 file, s32 attr, s32 priority, s32 alpha) {
     s16 sprId;
     s16 group;
 
-    sprId = espFileLoad(arg0);
+    sprId = espFileLoad(file);
     group = HuSprGrpCreate(1U, 0U);
     HuSprResSet(group, 0, sprId, 0U);
     HuSprAttrReset(group, 0, 0xFFFF);
-    HuSprAttrSet(group, 0, arg1 | 0x1000);
-    HuSprPriSet(group, 0, arg2 & 0xFFFF);
+    HuSprAttrSet(group, 0, attr | 0x1000);
+    HuSprPriSet(group, 0, priority & 0xFFFF);
     HuSprPosSet(group, 0, 0xA0, 0x78);
-    HuSprAlphaSet(group, 0, arg3 & 0xFFFF);
+    HuSprAlphaSet(group, 0, alpha & 0xFFFF);
     return group;
 }
 
@@ -330,70 +330,70 @@ void magicBoxes_ClearMasks(void) {
 }
 
 // Clear the area around a spot.
-void magicBoxes_EraseSquare(s16 active, s16 cx, s16 cy, s16 r) {
+void magicBoxes_EraseSquare(s16 active, s16 cx, s16 cy, s16 radius) {
     s32 y;
     s32 x;
-    u8 *p;
-    u8 *q;
+    u8 *front;
+    u8 *cover;
 
-    if ((active == 0) | (r < 1)) {
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    q = &magicBoxes_CoverMask.bufs[magicBoxes_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    for (y = cy - r; y < cy + r; y++) {
-        p += 159 - r;
-        q += 159 - r;
-        for (x = cx - r; x < cx + (1 + r); x += 2) {
+    front = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    cover = &magicBoxes_CoverMask.bufs[magicBoxes_MaskBufNo][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    for (y = cy - radius; y < cy + radius; y++) {
+        front += 159 - radius;
+        cover += 159 - radius;
+        for (x = cx - radius; x < cx + (1 + radius); x += 2) {
             if (((u32)x < 320) & (y >= 0) && y < 240) {
-                *p = 0;
-                *q = 0;
+                *front = 0;
+                *cover = 0;
             }
-            p++;
-            q++;
+            front++;
+            cover++;
         }
     }
 }
 
 // Draw a spot of radius 45.
-void magicBoxes_DrawSpotFixed(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    magicBoxes_DrawSpot(arg0, arg1, arg2, 0x2D, (s32)arg3);
+void magicBoxes_DrawSpotFixed(s16 active, s16 cx, s16 cy, s16 color) {
+    magicBoxes_DrawSpot(active, cx, cy, 0x2D, (s32)color);
 }
 
 // Draw a filled circle into the masks.
-void magicBoxes_DrawSpot(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
-    s32 r2;
+void magicBoxes_DrawSpot(s16 active, s16 cx, s16 cy, s16 radius, s16 color) {
+    s32 radiusSq;
     s32 y;
     s32 x;
     s32 x0;
     s32 half;
     s32 dy;
     s32 dx;
-    u8 *p;
-    u8 *q;
+    u8 *front;
+    u8 *cover;
 
-    r2 = r * r;
-    if ((active == 0) | (r < 1)) {
+    radiusSq = radius * radius;
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    for (y = cy - r; y < cy + r; y++) {
-        p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][(cx - r) / 2] + y * 160;
-        q = &magicBoxes_CoverMask.bufs[magicBoxes_MaskBufNo][(cx - r) / 2] + y * 160;
+    for (y = cy - radius; y < cy + radius; y++) {
+        front = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][(cx - radius) / 2] + y * 160;
+        cover = &magicBoxes_CoverMask.bufs[magicBoxes_MaskBufNo][(cx - radius) / 2] + y * 160;
         dy = (y - cy) * (y - cy);
-        for (x = cx - r; x < cx + r; x++) {
+        for (x = cx - radius; x < cx + radius; x++) {
             dx = (x - cx) * (x - cx);
-            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < r2) {
+            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < radiusSq) {
                 if (x & 1) {
-                    *p |= color;
-                    *q |= 1;
+                    *front |= color;
+                    *cover |= 1;
                 } else {
-                    *p |= color << 4;
-                    *q |= 0x10;
+                    *front |= color << 4;
+                    *cover |= 0x10;
                 }
             }
             if (x & 1) {
-                p++;
-                q++;
+                front++;
+                cover++;
             }
         }
     }
@@ -404,7 +404,7 @@ void magicBoxes_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
     s16 dx;
     s16 dy;
     s16 err;
-    u8 *p;
+    u8 *front;
 
     if (x0 > x1) {
         dx = x0 - x1;
@@ -425,11 +425,11 @@ void magicBoxes_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0++;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][x0 / 2] + y0 * 160;
+                front = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *front |= 7;
                 } else {
-                    *p |= 0x70;
+                    *front |= 0x70;
                 }
             }
         }
@@ -441,11 +441,11 @@ void magicBoxes_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0--;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][x0 / 2] + y0 * 160;
+                front = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *front |= 7;
                 } else {
-                    *p |= 0x70;
+                    *front |= 0x70;
                 }
             }
         }
@@ -454,8 +454,8 @@ void magicBoxes_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
 
 const u32 magicBoxes_MultiplierTbl[] = { 0x00020004, 0x00080000 };
 
-const u32 magicBoxes_ChoiceKeyTbl[] = { 0, 0 };
+const u32 magicBoxes_ChoiceInputTbl[] = { 0, 0 };
 
-const u32 magicBoxes_ChoiceBitTbl[] = { 0x00010002, 0x00040008, 0, 0 };
+const u32 magicBoxes_ChoicePadBitTbl[] = { 0x00010002, 0x00040008, 0, 0 };
 
 const MagicBoxesSpotFreqs magicBoxes_SpotFreqTbl = { { { 10, 7 }, { 10, 8 }, { 10, 10 } } };

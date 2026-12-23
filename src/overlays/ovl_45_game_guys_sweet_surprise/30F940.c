@@ -81,11 +81,11 @@ void sweetSurprise_InitPlayerData(void) {
     if (GwPlayer[sweetSurprise_Game.player].stat & 1) {
         sweetSurprise_Game.comF = 1;
         sweetSurprise_Game.level = GwPlayer[sweetSurprise_Game.player].cpu_difficulty;
-        sweetSurprise_ComSpeed = (s8)GwCommon.unkA0;
-        if (sweetSurprise_ComSpeed <= 0) {
-            sweetSurprise_ComSpeed = 0;
-        } else if (sweetSurprise_ComSpeed >= 2) {
-            sweetSurprise_ComSpeed = 2;
+        sweetSurprise_ComTextSpeed = (s8)GwCommon.unkA0;
+        if (sweetSurprise_ComTextSpeed <= 0) {
+            sweetSurprise_ComTextSpeed = 0;
+        } else if (sweetSurprise_ComTextSpeed >= 2) {
+            sweetSurprise_ComTextSpeed = 2;
         }
     } else {
         sweetSurprise_Game.comF = 0;
@@ -108,10 +108,12 @@ void sweetSurprise_InitGame(omObjData *obj) {
     obj->func = sweetSurprise_UpdateFlow;
 }
 
-// Picks the payout, the matching odds and the names.
+// Picks the payout, the matching odds and the names. The right side pays 4, 8, 16, 32 or 64,
+// and the left one then gets each turn 5, 6, 7, 8 or 9 times in 10. The computer takes the
+// right side 1 time in 2, 4, 8 or 16, by level.
 void sweetSurprise_InitBet(void) {
-    SweetSurpriseShorts6 kinds = sweetSurprise_Payouts;
-    SweetSurpriseShorts6 counts = sweetSurprise_LeftChances;
+    SweetSurpriseShorts6 payouts = sweetSurprise_Payouts;
+    SweetSurpriseShorts6 chances = sweetSurprise_LeftChances;
     s16 row;
 
     sweetSurprise_WonF = 0;
@@ -136,7 +138,7 @@ void sweetSurprise_InitBet(void) {
     }
     row = sweetSurprise_Random(5.0f) + 1;
     sweetSurprise_Odds[0] = 2;
-    sweetSurprise_Odds[1] = kinds.v[row];
+    sweetSurprise_Odds[1] = payouts.v[row];
     if (sweetSurprise_ChompNames[0] == sweetSurprise_ChompNames[1]) {
         do {
             sweetSurprise_ChompNames[0] = sweetSurprise_Random(10.0f);
@@ -144,7 +146,7 @@ void sweetSurprise_InitBet(void) {
         } while (sweetSurprise_ChompNames[0] == sweetSurprise_ChompNames[1]);
     }
     sweetSurprise_ChanceTotal = 10;
-    sweetSurprise_LeftChance = counts.v[row];
+    sweetSurprise_LeftChance = chances.v[row];
 }
 
 const u32 sweetSurprise_NameDaisy[] = { 0x82638260, 0x82688272, 0x82780000 };
@@ -366,7 +368,7 @@ void sweetSurprise_NameWindowsProc(void) {
     }
 }
 
-// The player picks a side within 10 seconds.
+// The player picks a side within 10 seconds. When the time runs out the marked side is taken.
 void sweetSurprise_UpdateChoice(omObjData *obj) {
     s16 input = 0;
 
@@ -655,26 +657,26 @@ void sweetSurprise_InitOddsPanel(void) {
 // Creates both payout numbers.
 void sweetSurprise_InitOddsNumbers(void) {
     s16 i;
-    s16 k = 10;
+    s16 base = 10;
     s16 x = 280;
     s16 y;
 
     for (i = 0, y = 33; i < 2; i++) {
         switch (sweetSurprise_Odds[i]) {
             case 4:
-                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x66000A, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[base + i] = sweetSurprise_CreateSprite(0x66000A, 0, 800, x, y + i * 22);
                 break;
             case 8:
-                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660006, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[base + i] = sweetSurprise_CreateSprite(0x660006, 0, 800, x, y + i * 22);
                 break;
             case 16:
-                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660007, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[base + i] = sweetSurprise_CreateSprite(0x660007, 0, 800, x, y + i * 22);
                 break;
             case 32:
-                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660008, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[base + i] = sweetSurprise_CreateSprite(0x660008, 0, 800, x, y + i * 22);
                 break;
             case 64:
-                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660009, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[base + i] = sweetSurprise_CreateSprite(0x660009, 0, 800, x, y + i * 22);
                 break;
         }
     }
@@ -682,23 +684,23 @@ void sweetSurprise_InitOddsNumbers(void) {
 
 // Creates the hidden marks on the two payouts.
 void sweetSurprise_InitOddsMarks(void) {
-    s32 i = 15;
+    s32 spr = 15;
 
-    sweetSurprise_Sprites[i] = sweetSurprise_CreateSprite(0x660004, 0, 800, 257, 33);
-    sweetSurprise_Sprites[i + 1] = sweetSurprise_CreateSprite(0x660005, 0, 800, 257, 55);
-    espDispOff(sweetSurprise_Sprites[i]);
-    espDispOff(sweetSurprise_Sprites[i + 1]);
+    sweetSurprise_Sprites[spr] = sweetSurprise_CreateSprite(0x660004, 0, 800, 257, 33);
+    sweetSurprise_Sprites[spr + 1] = sweetSurprise_CreateSprite(0x660005, 0, 800, 257, 55);
+    espDispOff(sweetSurprise_Sprites[spr]);
+    espDispOff(sweetSurprise_Sprites[spr + 1]);
     sweetSurprise_CursorShownF = 0;
 }
 
 // Creates the player's face used as the cursor.
 void sweetSurprise_InitFaceCursor(void) {
     s32 chr = GwPlayer[sweetSurprise_Game.player].chr;
-    s32 sprites[] = { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17 };
-    s32 i = 20;
+    s32 faces[] = { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17 };
+    s32 spr = 20;
 
-    sweetSurprise_Sprites[i] = sweetSurprise_CreateSprite(sprites[chr] | 0x210000, 0, 700, 0, 0);
-    espDispOff(sweetSurprise_Sprites[i]);
+    sweetSurprise_Sprites[spr] = sweetSurprise_CreateSprite(faces[chr] | 0x210000, 0, 700, 0, 0);
+    espDispOff(sweetSurprise_Sprites[spr]);
     sweetSurprise_ChoosingF = 0;
 }
 
@@ -708,25 +710,25 @@ void sweetSurprise_InitCakes(void) {
     void *data;
     s16 anim;
     s16 i;
-    s16 k = 25;
+    s16 base = 25;
 
     for (i = 0; i < 2; i++) {
         data = DataRead(0x66000B);
         anim = HuSprResRead(data);
         DataClose(data);
-        sweetSurprise_Sprites[k + i] = HuSprGrpCreate(1, 0);
-        HuSprResSet(sweetSurprise_Sprites[k + i], 0, anim, 0);
-        HuSprPriSet(sweetSurprise_Sprites[k + i], 0, 100);
+        sweetSurprise_Sprites[base + i] = HuSprGrpCreate(1, 0);
+        HuSprResSet(sweetSurprise_Sprites[base + i], 0, anim, 0);
+        HuSprPriSet(sweetSurprise_Sprites[base + i], 0, 100);
         if (i == 0) {
-            HuSprAttrReset(sweetSurprise_Sprites[k + i], 0, 0xFFFF);
-            HuSprAttrSet(sweetSurprise_Sprites[k + i], 0, 0);
+            HuSprAttrReset(sweetSurprise_Sprites[base + i], 0, 0xFFFF);
+            HuSprAttrSet(sweetSurprise_Sprites[base + i], 0, 0);
             pos = sweetSurprise_GetScreenPos(-80.0f, 600.0f, -400.0f);
-            HuSprPosSet(sweetSurprise_Sprites[k + i], 0, pos.x, pos.y);
+            HuSprPosSet(sweetSurprise_Sprites[base + i], 0, pos.x, pos.y);
         } else if (i == 1) {
-            HuSprAttrReset(sweetSurprise_Sprites[k + i], 0, 0xFFFF);
-            HuSprAttrSet(sweetSurprise_Sprites[k + i], 0, 1);
+            HuSprAttrReset(sweetSurprise_Sprites[base + i], 0, 0xFFFF);
+            HuSprAttrSet(sweetSurprise_Sprites[base + i], 0, 1);
             pos = sweetSurprise_GetScreenPos(80.0f, 600.0f, -400.0f);
-            HuSprPosSet(sweetSurprise_Sprites[k + i], 0, pos.x, pos.y);
+            HuSprPosSet(sweetSurprise_Sprites[base + i], 0, pos.x, pos.y);
         }
         sweetSurprise_BiteCounts[i] = 0;
     }
@@ -1139,8 +1141,8 @@ void sweetSurprise_InitLeftChomp(omObjData *obj) {
 
 // The left Chomp: eating, chain, lunge and turning.
 void sweetSurprise_UpdateLeftChomp(omObjData *obj) {
-    f32 step;
-    f32 ang;
+    f32 spacing;
+    f32 angle;
     f32 amp;
 
     if (sweetSurprise_LeftShownMotion != sweetSurprise_LeftMotion) {
@@ -1181,10 +1183,10 @@ void sweetSurprise_UpdateLeftChomp(omObjData *obj) {
     sweetSurprise_LeftShadowScale = 2.0f - obj->trans.y * 0.002f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], sweetSurprise_LeftShadowScale, sweetSurprise_LeftShadowScale, sweetSurprise_LeftShadowScale);
-    step = ((obj->trans.x - 90.0f) - HmfModelData[obj->model[2]].pos.x) / 3.0f;
-    HmfModelData[obj->model[3]].pos.x = step + HmfModelData[obj->model[2]].pos.x;
-    HmfModelData[obj->model[4]].pos.x = step + HmfModelData[obj->model[3]].pos.x;
-    HmfModelData[obj->model[5]].pos.x = step + HmfModelData[obj->model[4]].pos.x;
+    spacing = ((obj->trans.x - 90.0f) - HmfModelData[obj->model[2]].pos.x) / 3.0f;
+    HmfModelData[obj->model[3]].pos.x = spacing + HmfModelData[obj->model[2]].pos.x;
+    HmfModelData[obj->model[4]].pos.x = spacing + HmfModelData[obj->model[3]].pos.x;
+    HmfModelData[obj->model[5]].pos.x = spacing + HmfModelData[obj->model[4]].pos.x;
     if (sweetSurprise_LeftChainBob >= 4) {
         sweetSurprise_LeftChainBobStep = -1;
     } else if (sweetSurprise_LeftChainBob < -3) {
@@ -1192,10 +1194,10 @@ void sweetSurprise_UpdateLeftChomp(omObjData *obj) {
     }
     sweetSurprise_LeftChainBob += sweetSurprise_LeftChainBobStep;
     amp = 10.0f;
-    ang = step * 3.0f * 0.45f;
-    HmfModelData[obj->model[3]].pos.y = sindf(sindf(ang) * 30.0f) * amp + sweetSurprise_LeftChainBob;
-    HmfModelData[obj->model[4]].pos.y = sindf(sindf(ang) * 60.0f) * 20.0f - sweetSurprise_LeftChainBob;
-    HmfModelData[obj->model[5]].pos.y = sindf(sindf(ang) * 90.0f) * 30.0f + sweetSurprise_LeftChainBob;
+    angle = spacing * 3.0f * 0.45f;
+    HmfModelData[obj->model[3]].pos.y = sindf(sindf(angle) * 30.0f) * amp + sweetSurprise_LeftChainBob;
+    HmfModelData[obj->model[4]].pos.y = sindf(sindf(angle) * 60.0f) * 20.0f - sweetSurprise_LeftChainBob;
+    HmfModelData[obj->model[5]].pos.y = sindf(sindf(angle) * 90.0f) * 30.0f + sweetSurprise_LeftChainBob;
     if (sweetSurprise_LeftMove == 1) {
         switch (sweetSurprise_LeftLungeStep) {
             case 0:
@@ -1569,7 +1571,7 @@ void sweetSurprise_WaitWindow(s16 window, s16 port, s16 comF) {
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
-                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, sweetSurprise_ComPressDelays[sweetSurprise_ComSpeed]);
+                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, sweetSurprise_TextSpeeds[sweetSurprise_ComTextSpeed]);
                 }
                 while (TRUE) {
                     if (HuWinStatGet(window) == 0) {
@@ -1585,23 +1587,23 @@ void sweetSurprise_WaitWindow(s16 window, s16 port, s16 comF) {
 }
 
 // Lets the player or COM answer a window's choice.
-s16 sweetSurprise_AskChoice(s16 window, s16 port, s16 comF, s16 comCursor) {
-    SweetSurpriseShorts4 keys = sweetSurprise_ChoiceKeys;
-    SweetSurpriseShorts4 dirs = sweetSurprise_ChoiceButtons;
+s16 sweetSurprise_AskChoice(s16 window, s16 port, s16 comF, s16 comMoves) {
+    SweetSurpriseShorts4 inputs = sweetSurprise_ChoiceInputs;
+    SweetSurpriseShorts4 padBits = sweetSurprise_ChoicePadBits;
     s16 i;
 
     switch (comF) {
         case 0:
-            keys.v[port] = -1;
+            inputs.v[port] = -1;
             HuWinAttrChange(window, 2, 0);
-            HuWinPadMaskSet(window, dirs.v[port]);
-            HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
+            HuWinPadMaskSet(window, padBits.v[port]);
+            HuWinComKeyGet(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3]);
             break;
         case 1:
-            for (i = 0; i < comCursor; i++) {
-                HuWinComKeyWait(0x400, 0x400, 0x400, 0x400, sweetSurprise_ComPressDelays[sweetSurprise_ComSpeed]);
+            for (i = 0; i < comMoves; i++) {
+                HuWinComKeyWait(0x400, 0x400, 0x400, 0x400, sweetSurprise_TextSpeeds[sweetSurprise_ComTextSpeed]);
             }
-            HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, sweetSurprise_ComPressDelays[sweetSurprise_ComSpeed]);
+            HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, sweetSurprise_TextSpeeds[sweetSurprise_ComTextSpeed]);
             break;
     }
     return HuWinChoiceWait(window, 0, 1);
@@ -1632,8 +1634,8 @@ const char sweetSurprise_ChompTextureName[] = "c165n_4_DEF";
 
 const SweetSurpriseFiles4 sweetSurprise_RightChompFiles = { { 0xA00D9, 9, 0xA00E4, 0 } };
 
-const SweetSurpriseShorts4 sweetSurprise_ChoiceKeys = { { 0, 0, 0, 0 } };
+const SweetSurpriseShorts4 sweetSurprise_ChoiceInputs = { { 0, 0, 0, 0 } };
 
-const SweetSurpriseShorts4 sweetSurprise_ChoiceButtons = { { 1, 2, 4, 8 } };
+const SweetSurpriseShorts4 sweetSurprise_ChoicePadBits = { { 1, 2, 4, 8 } };
 const SweetSurpriseShorts4 sweetSurprise_UnusedShorts = { { 0, 0, 0, 0 } };
 const u32 sweetSurprise_UnusedWord[] = { 0 };

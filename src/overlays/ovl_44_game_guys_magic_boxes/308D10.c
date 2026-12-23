@@ -28,7 +28,7 @@ typedef struct MagicBoxesCamera {
 } MagicBoxesCamera;
 
 typedef struct MagicBoxesSprParam {
-    /* 0x00 */ s16 unk00;
+    /* 0x00 */ s16 id;
     /* 0x02 */ s16 priority;
     /* 0x04 */ s16 alpha;
     /* 0x06 */ s16 x;
@@ -50,7 +50,7 @@ void espAttrSet(u16, u16);
 void magicBoxes_Nothing(void);
 void magicBoxes_CameraCreate(void);
 void magicBoxes_PlayerInfoInit(void);
-void magicBoxes_LightInit(void);
+void magicBoxes_WindowInit(void);
 void magicBoxes_MainCreate(omObjData *);
 void magicBoxes_ExitWatch(omObjData *);
 
@@ -107,8 +107,8 @@ extern u8 magicBoxes_LightsHold;
 extern u8 magicBoxes_Choice;
 extern s16 magicBoxes_SpotSprGrp;
 
-extern s16 magicBoxes_ComDelayTbl[];
-extern s16 magicBoxes_ComDelayLevel;
+extern s16 magicBoxes_TextSpeeds[];
+extern s16 magicBoxes_ComTextSpeed;
 
 extern u8 magicBoxes_SpotBufNo;
 
@@ -129,8 +129,8 @@ extern s32 magicBoxes_StartCoins;
 typedef struct MagicBoxesKeys {
     s16 v[4];
 } MagicBoxesKeys;
-extern MagicBoxesKeys magicBoxes_ChoiceKeyTbl;
-extern MagicBoxesKeys magicBoxes_ChoiceBitTbl;
+extern MagicBoxesKeys magicBoxes_ChoiceInputTbl;
+extern MagicBoxesKeys magicBoxes_ChoicePadBitTbl;
 
 s16 magicBoxes_WindowOpen(s16, s16, s16);
 void magicBoxes_WindowWait(s16, s16, s16);
@@ -219,7 +219,7 @@ typedef struct MagicBoxesFaceTbl {
 extern MagicBoxesFaceTbl magicBoxes_FaceFileTbl;
 extern MagicBoxesSpr magicBoxes_BgSpr;
 extern MagicBoxesSpr magicBoxes_StageSpr;
-extern MagicBoxesSpr magicBoxes_CornerSpr;
+extern MagicBoxesSpr magicBoxes_KeySpr;
 extern MagicBoxesSpr magicBoxes_CoinIconSpr;
 extern MagicBoxesSpr magicBoxes_TimesSpr;
 void magicBoxes_HudUpdate(omObjData *);
@@ -267,7 +267,7 @@ void magicBoxes_Setup(void) {
     magicBoxes_Nothing();
     magicBoxes_CameraCreate();
     magicBoxes_PlayerInfoInit();
-    magicBoxes_LightInit();
+    magicBoxes_WindowInit();
     omAddObj(1000, 0, 0, -1, magicBoxes_MainCreate);
     omAddObj(10000, 0, 0, -1, magicBoxes_ExitWatch);
 }
@@ -289,8 +289,8 @@ void magicBoxes_CameraCreate(void) {
     magicBoxes_CameraApply(&magicBoxes_Camera);
 }
 
-// Call HuWinInit during setup.
-void magicBoxes_LightInit(void) {
+// Set up text windows.
+void magicBoxes_WindowInit(void) {
     HuWinInit();
 }
 
@@ -329,7 +329,8 @@ void magicBoxes_MainCreate(omObjData *obj) {
     obj->func = magicBoxes_MainUpdate;
 }
 
-// Place the chests and draw at random which side Toad is on in each round, and the computer's picks.
+// Place the chests and draw at random which side Toad is on in each round. The computer also
+// gets the round it will stop after and a random pick for each round: it knows nothing.
 void magicBoxes_RoundsInit(void) {
     u8 i;
 
@@ -386,7 +387,8 @@ void magicBoxes_RoundsInit(void) {
     magicBoxes_State = 0;
 }
 
-// Load the background, lights, round marks, coin count and cursor sprites.
+// Load the background, lights, round marks, coin count and cursor sprites, and the key in the
+// corner: Toad x2, Baby Bowser x0.
 void magicBoxes_SpritesCreate(omObjData *obj) {
     u8 chr = GwPlayer[magicBoxes_PlayerInfo[0]].chr;
     MagicBoxesFaceTbl faces = magicBoxes_FaceFileTbl;
@@ -401,7 +403,7 @@ void magicBoxes_SpritesCreate(omObjData *obj) {
     SPR_INIT(&magicBoxes_StageSpr, 0x650001, 0, 0, 800, 0, 0, 320, 186, 1);
     SPR_INIT(&magicBoxes_LightASpr, 0x650002, 0, 0, 800, 0, 0, 320, 186, 0);
     SPR_INIT(&magicBoxes_LightBSpr, 0x650003, 0, 0, 800, 0, 0, 320, 186, 0);
-    SPR_INIT(&magicBoxes_CornerSpr, 0x650004, 0, 0, 800, 242, 16, 54, 54, 1);
+    SPR_INIT(&magicBoxes_KeySpr, 0x650004, 0, 0, 800, 242, 16, 54, 54, 1);
     for (i = 0; i < 3; i++) {
         SPR_INIT(&magicBoxes_RoundMarkSpr[i][0], 0x21002A, 0, 0, 99, i * 16 + 24, 32, 16, 16, 0);
         SPR_INIT(&magicBoxes_RoundMarkSpr[i][1], 0x21002B, 0, 0, 100, i * 16 + 24, 32, 16, 16, 1);
@@ -855,7 +857,8 @@ void magicBoxes_StartMessage(void) {
     }
 }
 
-// The player or computer picks a chest within 10 seconds.
+// The player or computer picks a chest within 10 seconds. When the time runs out the chest
+// under the cursor is taken.
 void magicBoxes_ChooseUpdate(void) {
     u8 move = 0;
     s32 decided = 0;
@@ -1263,7 +1266,7 @@ void magicBoxes_SpriteApply(MagicBoxesSpr *spr, u8 show);
 
 // Flash the stage lights and draw the coin count and round marks.
 void magicBoxes_HudUpdate(omObjData *obj) {
-    s16 *score;
+    s16 *coins;
     s32 x = 0;
     s16 digit;
     u8 i;
@@ -1292,11 +1295,11 @@ void magicBoxes_HudUpdate(omObjData *obj) {
     if (magicBoxes_LightsHold != 1 || magicBoxes_LightFrame != 0) {
         magicBoxes_LightTimer++;
     }
-    score = magicBoxes_Coins;
-    if (*score >= 999) {
-        *score = 999;
-    } else if (*score <= 0) {
-        *score = 0;
+    coins = magicBoxes_Coins;
+    if (*coins >= 999) {
+        *coins = 999;
+    } else if (*coins <= 0) {
+        *coins = 0;
     }
     digit = magicBoxes_Coins[0] / 100;
     if (digit == 0) {
@@ -1418,11 +1421,11 @@ void magicBoxes_BowserChestUpdate(omObjData *obj) {
 
 // Store the player's coins and multiplier and fade out.
 void magicBoxes_ExitStart(omObjData *obj) {
-    MagicBoxesMultipliers coins = magicBoxes_MultiplierTbl;
+    MagicBoxesMultipliers multipliers = magicBoxes_MultiplierTbl;
 
     GwPlayer[magicBoxes_PlayerInfo[0]].gameCoin = magicBoxes_StartCoinsLow;
     if (magicBoxes_Won == 1) {
-        GwPlayer[magicBoxes_PlayerInfo[0]].bonusCoin = coins.v[magicBoxes_Round];
+        GwPlayer[magicBoxes_PlayerInfo[0]].bonusCoin = multipliers.v[magicBoxes_Round];
     } else {
         GwPlayer[magicBoxes_PlayerInfo[0]].bonusCoin = 0;
     }
@@ -1446,9 +1449,9 @@ void magicBoxes_ExitWait(void) {
 }
 
 // Start the exit when D_800D530C_main is 1.
-void magicBoxes_ExitWatch(omObjData *arg0) {
+void magicBoxes_ExitWatch(omObjData *obj) {
     if (D_800D530C_main == 1) {
-        arg0->func = magicBoxes_ExitStart;
+        obj->func = magicBoxes_ExitStart;
     }
 }
 
@@ -1565,11 +1568,11 @@ void magicBoxes_PlayerInfoInit(void) {
     if (GwPlayer[i].stat & 1) {
         magicBoxes_PlayerInfo[3] = 1;
         magicBoxes_PlayerInfo[4] = GwPlayer[i].cpu_difficulty;
-        magicBoxes_ComDelayLevel = GwCommon.unkA0;
-        if (magicBoxes_ComDelayLevel <= 0) {
-            magicBoxes_ComDelayLevel = 0;
-        } else if (magicBoxes_ComDelayLevel >= 2) {
-            magicBoxes_ComDelayLevel = 2;
+        magicBoxes_ComTextSpeed = GwCommon.unkA0;
+        if (magicBoxes_ComTextSpeed <= 0) {
+            magicBoxes_ComTextSpeed = 0;
+        } else if (magicBoxes_ComTextSpeed >= 2) {
+            magicBoxes_ComTextSpeed = 2;
         }
     } else {
         magicBoxes_ComInfo[0] = 0;
@@ -1632,14 +1635,14 @@ void magicBoxes_SpotDraw(s16 x, s16 y, s16 r) {
     s16 j;
     s16 dy;
     u8 *p;
-    s32 rr = r * r;
+    s32 radiusSq = r * r;
 
     for (j = y - r; j < y + r; j++) {
         p = (x - r) / 2 + (u8 *)magicBoxes_SpotBufTbl[magicBoxes_SpotBufNo] + j * 160;
         dy = (j - y) * (j - y);
         for (i = x - r; i < x + r; i++) {
             if (i >= 0 && i < 320 && j >= 0 && j < 240) {
-                if ((i - x) * (i - x) + dy < rr) {
+                if ((i - x) * (i - x) + dy < radiusSq) {
                     if (i & 1) {
                         *p |= 7;
                     } else {
@@ -1675,10 +1678,10 @@ void magicBoxes_SpotSpriteRestore(void) {
 }
 
 // Open a text window.
-s16 magicBoxes_WindowOpen(s16 arg0, s16 arg1, s16 arg2) {
+s16 magicBoxes_WindowOpen(s16 x, s16 y, s16 w) {
     s16 window;
 
-    window = HuWinStyledCreate((s32)arg0, (s32)arg1, (s32)arg2);
+    window = HuWinStyledCreate((s32)x, (s32)y, (s32)w);
     HuWinAttrChange(window, 2, 2);
     HuWinStyledPriSet(window, 1);
     HuWinMesSpeedSet(window, 0);
@@ -1687,7 +1690,7 @@ s16 magicBoxes_WindowOpen(s16 arg0, s16 arg1, s16 arg2) {
 }
 
 // Wait until the message is read.
-void magicBoxes_WindowWait(s16 win, s16 pad, s16 mode) {
+void magicBoxes_WindowWait(s16 win, s16 pad, s16 com) {
     s16 i;
 
     HuWinComKeyReset();
@@ -1695,7 +1698,7 @@ void magicBoxes_WindowWait(s16 win, s16 pad, s16 mode) {
         if (HuWinStatGet(win) == 0) {
             break;
         }
-        switch (mode) {
+        switch (com) {
             case 0:
                 if (D_800D5558_main[pad] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
@@ -1703,7 +1706,7 @@ void magicBoxes_WindowWait(s16 win, s16 pad, s16 mode) {
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
-                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, magicBoxes_ComDelayTbl[magicBoxes_ComDelayLevel]);
+                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, magicBoxes_TextSpeeds[magicBoxes_ComTextSpeed]);
                 }
                 while (TRUE) {
                     if (HuWinStatGet(win) == 0) {
@@ -1719,26 +1722,26 @@ void magicBoxes_WindowWait(s16 win, s16 pad, s16 mode) {
 }
 
 // Let the player, or the computer, choose an answer.
-s16 magicBoxes_WindowChoice(s16 win, s16 choice, s16 mode, s16 count, u16 flag) {
-    MagicBoxesKeys keys = magicBoxes_ChoiceKeyTbl;
-    MagicBoxesKeys cancelKeys = magicBoxes_ChoiceBitTbl;
+s16 magicBoxes_WindowChoice(s16 win, s16 pad, s16 com, s16 presses, u16 arg) {
+    MagicBoxesKeys inputs = magicBoxes_ChoiceInputTbl;
+    MagicBoxesKeys padBits = magicBoxes_ChoicePadBitTbl;
     s16 i;
 
-    switch (mode) {
+    switch (com) {
         case 0:
-            keys.v[choice] = -1;
+            inputs.v[pad] = -1;
             HuWinAttrChange(win, 2, 0);
-            HuWinPadMaskSet(win, cancelKeys.v[choice]);
-            HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
+            HuWinPadMaskSet(win, padBits.v[pad]);
+            HuWinComKeyGet(inputs.v[0], inputs.v[1], inputs.v[2], inputs.v[3]);
             break;
         case 1:
-            for (i = 0; i < count; i++) {
-                HuWinComKeyWait(0x400, 0x400, 0x400, 0x400, magicBoxes_ComDelayTbl[magicBoxes_ComDelayLevel]);
+            for (i = 0; i < presses; i++) {
+                HuWinComKeyWait(0x400, 0x400, 0x400, 0x400, magicBoxes_TextSpeeds[magicBoxes_ComTextSpeed]);
             }
-            HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, magicBoxes_ComDelayTbl[magicBoxes_ComDelayLevel]);
+            HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, magicBoxes_TextSpeeds[magicBoxes_ComTextSpeed]);
             break;
     }
-    if (flag == 0) {
+    if (arg == 0) {
         return HuWinChoiceWait(win, 0, 1);
     } else {
         return HuWinChoiceWait(win, 1, 1);
@@ -1746,8 +1749,8 @@ s16 magicBoxes_WindowChoice(s16 win, s16 choice, s16 mode, s16 count, u16 flag) 
 }
 
 // Close a text window.
-void magicBoxes_WindowClose(s16 arg0) {
-    HuWinMesClear(arg0);
-    HuWinStyledClose(arg0, 1);
-    HuWinStyledKill(arg0);
+void magicBoxes_WindowClose(s16 window) {
+    HuWinMesClear(window);
+    HuWinStyledClose(window, 1);
+    HuWinStyledKill(window);
 }

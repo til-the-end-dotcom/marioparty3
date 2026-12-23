@@ -11,7 +11,8 @@
 // then Game Guy decides whether to roll again and the player is asked the same. A player who has
 // not bust wins with at least as many steps as Game Guy, or if Game Guy busts.
 // bonusCoin is set to 2 for a win, 10 for a win on exactly seven and 0 for a loss. Turning that
-// into coins is done outside this overlay.
+// into coins is done outside this overlay. The die is hit with A, or by itself after 10 seconds.
+// The game ends when the player busts or stops rolling.
 //
 // 3010E0.c is the game. 306F70.c draws the spotlights of the opening and the last lights for a
 // win on seven, into two images that darken the screen.

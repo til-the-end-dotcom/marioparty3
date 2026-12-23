@@ -23,24 +23,24 @@ extern const Lucky7SpotlightSpeeds lucky7_SpotlightSpeeds;
 extern s16 lucky7_SpotlightEndX;
 void lucky7_ShadeInit(void);
 // Set up the three spotlights and the dark images.
-void lucky7_SpotlightInit(s16 arg0, s16 arg1) {
+void lucky7_SpotlightInit(s16 endX, s16 endY) {
     Lucky7SpotlightSpeeds speeds = lucky7_SpotlightSpeeds;
     s16 i;
-    s32 sel;
+    s32 pattern;
 
     lucky7_SpotlightCenterX = 160;
     lucky7_SpotlightCenterY = 120;
     lucky7_SpotlightOrbit = 95;
-    lucky7_SpotlightEndX = arg0;
-    lucky7_SpotlightEndY = arg1;
+    lucky7_SpotlightEndX = endX;
+    lucky7_SpotlightEndY = endY;
     i = 0;
-    sel = (u8)(rand8() % 3);
+    pattern = (u8)(rand8() % 3);
     for (; i < 3; i++) {
         lucky7_Spotlight[i].active = 0;
-        lucky7_Spotlight[i].xRate = speeds.v[sel][0];
-        lucky7_Spotlight[i].yRate = speeds.v[sel][1];
+        lucky7_Spotlight[i].xRate = speeds.v[pattern][0];
+        lucky7_Spotlight[i].yRate = speeds.v[pattern][1];
         lucky7_Spotlight[i].speed = 1.5f;
-        if (sel == 0) {
+        if (pattern == 0) {
             lucky7_Spotlight[i].speed = 1.75f;
         }
         lucky7_Spotlight[i].angle = i * 120;
@@ -73,7 +73,7 @@ void lucky7_CircleDraw(s16, s16, s16, s16);
 // Move the opening spotlights; true when done.
 s32 lucky7_SpotlightIntroUpdate(void) {
     s16 i;
-    s16 idx;
+    s16 bufNo;
 
     if (WipeStatGet() == 1) {
         return 0;
@@ -182,11 +182,11 @@ s32 lucky7_SpotlightIntroUpdate(void) {
                                         lucky7_Spotlight[0].y, lucky7_Spotlight[0].radius,
                                         lucky7_Spotlight[0].color);
     }
-    idx = lucky7_ShadeBuffer;
-    *lucky7_ShadeFront.win->frames[0] = lucky7_ShadeFront.pixels[idx];
-    *lucky7_ShadeBack.win->frames[0] = lucky7_ShadeBack.pixels[idx];
-    idx++;
-    lucky7_ShadeBuffer = idx % 3;
+    bufNo = lucky7_ShadeBuffer;
+    *lucky7_ShadeFront.win->frames[0] = lucky7_ShadeFront.pixels[bufNo];
+    *lucky7_ShadeBack.win->frames[0] = lucky7_ShadeBack.pixels[bufNo];
+    bufNo++;
+    lucky7_ShadeBuffer = bufNo % 3;
     lucky7_SpotlightTime++;
     return 0;
 }
@@ -226,18 +226,18 @@ void lucky7_ShadeHide(void) {
 }
 
 // Make the sprite for one dark image.
-s16 lucky7_ShadeSpriteCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s16 lucky7_ShadeSpriteCreate(s32 file, s32 attr, s32 priority, s32 alpha) {
     s16 sprite;
     s16 group;
 
-    sprite = espFileLoad(arg0);
+    sprite = espFileLoad(file);
     group = HuSprGrpCreate(1U, 0U);
     HuSprResSet(group, 0, sprite, 0U);
     HuSprAttrReset(group, 0, 0xFFFF);
-    HuSprAttrSet(group, 0, arg1 | 0x1000);
-    HuSprPriSet(group, 0, arg2 & 0xFFFF);
+    HuSprAttrSet(group, 0, attr | 0x1000);
+    HuSprPriSet(group, 0, priority & 0xFFFF);
     HuSprPosSet(group, 0, 0xA0, 0x78);
-    HuSprAlphaSet(group, 0, arg3 & 0xFFFF);
+    HuSprAlphaSet(group, 0, alpha & 0xFFFF);
     return group;
 }
 
@@ -290,70 +290,70 @@ void lucky7_ShadeClear(void) {
 }
 
 // Erase a circle drawn earlier.
-void lucky7_CircleErase(s16 active, s16 cx, s16 cy, s16 r) {
+void lucky7_CircleErase(s16 active, s16 cx, s16 cy, s16 radius) {
     s32 y;
     s32 x;
-    u8 *p;
-    u8 *q;
+    u8 *front;
+    u8 *back;
 
-    if ((active == 0) | (r < 1)) {
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    p = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    q = &lucky7_ShadeBack.pixels[lucky7_ShadeBuffer][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    for (y = cy - r; y < cy + r; y++) {
-        p += 159 - r;
-        q += 159 - r;
-        for (x = cx - r; x < cx + (1 + r); x += 2) {
+    front = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    back = &lucky7_ShadeBack.pixels[lucky7_ShadeBuffer][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    for (y = cy - radius; y < cy + radius; y++) {
+        front += 159 - radius;
+        back += 159 - radius;
+        for (x = cx - radius; x < cx + (1 + radius); x += 2) {
             if (((u32)x < 320) & (y >= 0) && y < 240) {
-                *p = 0;
-                *q = 0;
+                *front = 0;
+                *back = 0;
             }
-            p++;
-            q++;
+            front++;
+            back++;
         }
     }
 }
 
-// Draw a circle in the default colour.
-void lucky7_CircleDraw(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    lucky7_CircleDrawColor(arg0, arg1, arg2, 0x2D, (s32)arg3);
+// Draw a circle of radius 45.
+void lucky7_CircleDraw(s16 active, s16 cx, s16 cy, s16 color) {
+    lucky7_CircleDrawColor(active, cx, cy, 0x2D, (s32)color);
 }
 
-// Draw a circle in a colour.
-void lucky7_CircleDrawColor(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
-    s32 r2;
+// Draw a filled circle of one color into the two images.
+void lucky7_CircleDrawColor(s16 active, s16 cx, s16 cy, s16 radius, s16 color) {
+    s32 radiusSq;
     s32 y;
     s32 x;
     s32 x0;
     s32 half;
     s32 dy;
     s32 dx;
-    u8 *p;
-    u8 *q;
+    u8 *front;
+    u8 *back;
 
-    r2 = r * r;
-    if ((active == 0) | (r < 1)) {
+    radiusSq = radius * radius;
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    for (y = cy - r; y < cy + r; y++) {
-        p = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][(cx - r) / 2] + y * 160;
-        q = &lucky7_ShadeBack.pixels[lucky7_ShadeBuffer][(cx - r) / 2] + y * 160;
+    for (y = cy - radius; y < cy + radius; y++) {
+        front = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][(cx - radius) / 2] + y * 160;
+        back = &lucky7_ShadeBack.pixels[lucky7_ShadeBuffer][(cx - radius) / 2] + y * 160;
         dy = (y - cy) * (y - cy);
-        for (x = cx - r; x < cx + r; x++) {
+        for (x = cx - radius; x < cx + radius; x++) {
             dx = (x - cx) * (x - cx);
-            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < r2) {
+            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < radiusSq) {
                 if (x & 1) {
-                    *p |= color;
-                    *q |= 1;
+                    *front |= color;
+                    *back |= 1;
                 } else {
-                    *p |= color << 4;
-                    *q |= 0x10;
+                    *front |= color << 4;
+                    *back |= 0x10;
                 }
             }
             if (x & 1) {
-                p++;
-                q++;
+                front++;
+                back++;
             }
         }
     }
@@ -364,7 +364,7 @@ void lucky7_LineDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
     s16 dx;
     s16 dy;
     s16 err;
-    u8 *p;
+    u8 *front;
 
     if (x0 > x1) {
         dx = x0 - x1;
@@ -385,11 +385,11 @@ void lucky7_LineDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0++;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][x0 / 2] + y0 * 160;
+                front = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *front |= 7;
                 } else {
-                    *p |= 0x70;
+                    *front |= 0x70;
                 }
             }
         }
@@ -401,11 +401,11 @@ void lucky7_LineDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0--;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][x0 / 2] + y0 * 160;
+                front = &lucky7_ShadeFront.pixels[lucky7_ShadeBuffer][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *front |= 7;
                 } else {
-                    *p |= 0x70;
+                    *front |= 0x70;
                 }
             }
         }

@@ -6,12 +6,15 @@
 
 // Dizzy Dinghies (overlay dizzy_dinghies).
 //
-// A rowing race: one player rows a dinghy along one of three water courses. The water is a
-// moving surface made of two circular waves, and the boat follows its height and slope,
-// bounces off the walls and leaves a wake. Crossing the finish line ends the race.
+// A one-player rowing race along one of three water courses. Holding A builds up speed, letting go
+// loses it, and the stick turns the boat. The water is a moving surface made of two circular waves;
+// the boat tilts with its slope, bounces off the walls and leaves a wake. The race ends when the
+// boat crosses the finish line, or when the shared mini-game flow ends it first (a different tune
+// plays). This overlay gives no coins or items itself.
 //
-// dizzyDinghies_Course (0 to 2) picks the course. dizzyDinghies_Level is the computer or
-// boat setting that changes the hit box and the wake.
+// dizzyDinghies_Course (0 to 2) picks the course. dizzyDinghies_Level (from D_800CB894_main, 0 to
+// 2) picks one of three boats: a higher one has a higher top speed but builds up and keeps speed
+// less well, loses more on hitting a wall, and boat 2 leaves a double wake.
 
 typedef struct BoatMoveWork {
     /* 0x000 */ char unk00[0x3C];

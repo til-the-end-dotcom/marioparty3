@@ -3,9 +3,9 @@
 
 // Sets up the three spotlights and the images.
 void sweetSurprise_InitSpotlights(s16 endX, s16 endY) {
-    SweetSurpriseSpotSpeeds speeds = sweetSurprise_SpotSpeeds;
+    SweetSurpriseSpotSpeeds freqs = sweetSurprise_SpotSpeeds;
     s16 i;
-    s32 sel;
+    s32 pattern;
 
     sweetSurprise_SpotCenterX = 160;
     sweetSurprise_SpotCenterY = 120;
@@ -13,13 +13,13 @@ void sweetSurprise_InitSpotlights(s16 endX, s16 endY) {
     sweetSurprise_SpotEndX = endX;
     sweetSurprise_SpotEndY = endY;
     i = 0;
-    sel = (u8)(rand8() % 3);
+    pattern = (u8)(rand8() % 3);
     for (; i < 3; i++) {
         sweetSurprise_Spots[i].activeF = 0;
-        sweetSurprise_Spots[i].freqX = speeds.v[sel][0];
-        sweetSurprise_Spots[i].freqY = speeds.v[sel][1];
+        sweetSurprise_Spots[i].freqX = freqs.v[pattern][0];
+        sweetSurprise_Spots[i].freqY = freqs.v[pattern][1];
         sweetSurprise_Spots[i].angleStep = 1.5f;
-        if (sel == 0) {
+        if (pattern == 0) {
             sweetSurprise_Spots[i].angleStep = 1.75f;
         }
         sweetSurprise_Spots[i].angle = i * 120;
@@ -51,7 +51,7 @@ void sweetSurprise_ResetSpotlights(void) {
 // Runs the spotlight intro. Returns 1 when done.
 s32 sweetSurprise_UpdateSpotlights(void) {
     s16 i;
-    s16 idx;
+    s16 bufNo;
 
     if (WipeStatGet() == 1) {
         return 0;
@@ -160,11 +160,11 @@ s32 sweetSurprise_UpdateSpotlights(void) {
                                                sweetSurprise_Spots[0].y, sweetSurprise_Spots[0].radius,
                                                sweetSurprise_Spots[0].color);
     }
-    idx = sweetSurprise_CanvasNo;
-    *sweetSurprise_ColorCanvas.sprData->unk_84[0] = sweetSurprise_ColorCanvas.buffers[idx];
-    *sweetSurprise_MaskCanvas.sprData->unk_84[0] = sweetSurprise_MaskCanvas.buffers[idx];
-    idx++;
-    sweetSurprise_CanvasNo = idx % 3;
+    bufNo = sweetSurprise_CanvasNo;
+    *sweetSurprise_ColorCanvas.sprData->unk_84[0] = sweetSurprise_ColorCanvas.buffers[bufNo];
+    *sweetSurprise_MaskCanvas.sprData->unk_84[0] = sweetSurprise_MaskCanvas.buffers[bufNo];
+    bufNo++;
+    sweetSurprise_CanvasNo = bufNo % 3;
     sweetSurprise_SpotTimer++;
     return 0;
 }
@@ -266,27 +266,27 @@ void sweetSurprise_ClearCanvases(void) {
 }
 
 // Clears a square around a spotlight in both images.
-void sweetSurprise_EraseSquare(s16 active, s16 cx, s16 cy, s16 r) {
+void sweetSurprise_EraseSquare(s16 active, s16 cx, s16 cy, s16 radius) {
     s32 y;
     s32 x;
-    u8 *p;
-    u8 *q;
+    u8 *front;
+    u8 *back;
 
-    if ((active == 0) | (r < 1)) {
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    p = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    q = &sweetSurprise_MaskCanvas.buffers[sweetSurprise_CanvasNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    for (y = cy - r; y < cy + r; y++) {
-        p += 159 - r;
-        q += 159 - r;
-        for (x = cx - r; x < cx + (1 + r); x += 2) {
+    front = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    back = &sweetSurprise_MaskCanvas.buffers[sweetSurprise_CanvasNo][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    for (y = cy - radius; y < cy + radius; y++) {
+        front += 159 - radius;
+        back += 159 - radius;
+        for (x = cx - radius; x < cx + (1 + radius); x += 2) {
             if (((u32)x < 320) & (y >= 0) && y < 240) {
-                *p = 0;
-                *q = 0;
+                *front = 0;
+                *back = 0;
             }
-            p++;
-            q++;
+            front++;
+            back++;
         }
     }
 }
@@ -297,39 +297,39 @@ void sweetSurprise_DrawSpot(s16 active, s16 cx, s16 cy, s16 color) {
 }
 
 // Draws a filled circle into both images.
-void sweetSurprise_DrawCircle(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
-    s32 r2;
+void sweetSurprise_DrawCircle(s16 active, s16 cx, s16 cy, s16 radius, s16 color) {
+    s32 radiusSq;
     s32 y;
     s32 x;
     s32 x0;
     s32 half;
     s32 dy;
     s32 dx;
-    u8 *p;
-    u8 *q;
+    u8 *front;
+    u8 *back;
 
-    r2 = r * r;
-    if ((active == 0) | (r < 1)) {
+    radiusSq = radius * radius;
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    for (y = cy - r; y < cy + r; y++) {
-        p = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][(cx - r) / 2] + y * 160;
-        q = &sweetSurprise_MaskCanvas.buffers[sweetSurprise_CanvasNo][(cx - r) / 2] + y * 160;
+    for (y = cy - radius; y < cy + radius; y++) {
+        front = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][(cx - radius) / 2] + y * 160;
+        back = &sweetSurprise_MaskCanvas.buffers[sweetSurprise_CanvasNo][(cx - radius) / 2] + y * 160;
         dy = (y - cy) * (y - cy);
-        for (x = cx - r; x < cx + r; x++) {
+        for (x = cx - radius; x < cx + radius; x++) {
             dx = (x - cx) * (x - cx);
-            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < r2) {
+            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < radiusSq) {
                 if (x & 1) {
-                    *p |= color;
-                    *q |= 1;
+                    *front |= color;
+                    *back |= 1;
                 } else {
-                    *p |= color << 4;
-                    *q |= 0x10;
+                    *front |= color << 4;
+                    *back |= 0x10;
                 }
             }
             if (x & 1) {
-                p++;
-                q++;
+                front++;
+                back++;
             }
         }
     }
@@ -340,7 +340,7 @@ void sweetSurprise_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
     s16 dx;
     s16 dy;
     s16 err;
-    u8 *p;
+    u8 *pixel;
 
     if (x0 > x1) {
         dx = x0 - x1;
@@ -361,11 +361,11 @@ void sweetSurprise_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0++;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][x0 / 2] + y0 * 160;
+                pixel = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *pixel |= 7;
                 } else {
-                    *p |= 0x70;
+                    *pixel |= 0x70;
                 }
             }
         }
@@ -377,11 +377,11 @@ void sweetSurprise_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0--;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][x0 / 2] + y0 * 160;
+                pixel = &sweetSurprise_ColorCanvas.buffers[sweetSurprise_CanvasNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *pixel |= 7;
                 } else {
-                    *p |= 0x70;
+                    *pixel |= 0x70;
                 }
             }
         }

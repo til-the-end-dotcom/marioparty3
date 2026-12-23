@@ -65,7 +65,7 @@ s32 koopaEvent_ResultMesList[] = {
     0x00004209,
 };
 
-UnkBowser koopaEvent_WindowRectList[] = {
+KoopaEventRect koopaEvent_WindowRectList[] = {
     { 64, -206, 200, 20 },
     { 64, -186, 200, 20 },
     { 64, -166, 200, 20 },
@@ -112,7 +112,8 @@ u16 koopaEvent_CoinCostList[2][3][4] = {
       { 30, 30, 30, 30 } }
 };
 
-// unused
+// Coins given to a player who has none, by stage of the game and rank. koopaEvent_CoinGiftGet
+// reads it as row 2 of koopaEvent_CoinCostList, just past the end of that table.
 s16 koopaEvent_CoinGiftList[][2] = {
     { 20, 20 },
     { 30, 30 },
@@ -172,19 +173,23 @@ void koopaEvent_CursorFXPlay(void) {
 extern u8 koopaEvent_KindList[];
 void *MgPlayerMotionLoad(s32, s32, s32);
 
-// Slide the roulette in, spin it, stop it and slide it out.
+// Slide the roulette in, spin it, stop it and slide it out. work[0] is the state, work[1] the lit
+// window, work[2] the window it stops on and work[3] a countdown. scale.x is the speed in windows
+// per frame and scale.z the progress to the next window. After slowing down it moves one more
+// step at a time until rot.y, koopaEvent_StopOffset, reaches 0. With koopaEvent_NothingF set the
+// target is the "nothing" window, and otherwise it is never that window.
 void koopaEvent_RouletteUpdate(omObjData *obj) {
-    s16 *p;
+    s16 *window;
     s32 i;
-    s32 idx = 0;
+    s32 slot = 0;
     u16 speed;
 
     switch (obj->work[0]) {
         case 0:
             obj->trans.y += 16.0f;
             for (i = 0; i < 5; i++) {
-                p = koopaEvent_Window[i];
-                HuWinPosSet(p[0], p[1] + p[3] / 2, p[2] + p[4] / 2 + (s16)obj->trans.y);
+                window = koopaEvent_Window[i];
+                HuWinPosSet(window[0], window[1] + window[3] / 2, window[2] + window[4] / 2 + (s16)obj->trans.y);
             }
             if (koopaEvent_TitleSpr != -1) {
                 HuSprPosSet(koopaEvent_TitleSpr, 0, koopaEvent_WindowX[0] + 0x64, (s32)obj->trans.y + koopaEvent_WindowX[1] + 0x32);
@@ -211,16 +216,16 @@ void koopaEvent_RouletteUpdate(omObjData *obj) {
                 if (koopaEvent_NothingF != 0) {
                     for (i = 0; i < 5; i++) {
                         if (koopaEvent_KindList[i] >= 8) {
-                            idx = i - (s32)obj->rot.y;
+                            slot = i - (s32)obj->rot.y;
                             break;
                         }
                     }
-                    if (idx < 0) {
-                        idx += 5;
+                    if (slot < 0) {
+                        slot += 5;
                     } else {
-                        idx %= 5;
+                        slot %= 5;
                     }
-                    obj->work[2] = idx;
+                    obj->work[2] = slot;
                 } else {
                     obj->work[2] = 0;
                 }
@@ -244,23 +249,23 @@ void koopaEvent_RouletteUpdate(omObjData *obj) {
                 }
                 if (koopaEvent_NothingF == 0) {
                     for (i = 0;; i++) {
-                        idx = i + obj->work[1];
-                        if (idx < 0) {
-                            idx += 5;
+                        slot = i + obj->work[1];
+                        if (slot < 0) {
+                            slot += 5;
                         } else {
-                            idx %= 5;
+                            slot %= 5;
                         }
-                        if (koopaEvent_KindList[idx] < 8) {
-                            idx -= (s32)obj->rot.y;
-                            if (idx < 0) {
-                                idx += 5;
+                        if (koopaEvent_KindList[slot] < 8) {
+                            slot -= (s32)obj->rot.y;
+                            if (slot < 0) {
+                                slot += 5;
                             } else {
-                                idx %= 5;
+                                slot %= 5;
                             }
                             break;
                         }
                     }
-                    obj->work[2] = idx;
+                    obj->work[2] = slot;
                 }
             }
             if (obj->mtncnt != 0) {
@@ -283,15 +288,15 @@ void koopaEvent_RouletteUpdate(omObjData *obj) {
                 koopaEvent_CursorFXPlay();
             }
             for (i = 0; i < 5; i++) {
-                p = koopaEvent_Window[i];
+                window = koopaEvent_Window[i];
                 if (i == obj->work[1]) {
-                    HuWinBGColSet(p[0], 0, 0xC8, 0);
-                    HuWinBGTPLvlSet(p[0], 0x100);
-                    HuWinPriSet(p[0], 0x2328);
+                    HuWinBGColSet(window[0], 0, 0xC8, 0);
+                    HuWinBGTPLvlSet(window[0], 0x100);
+                    HuWinPriSet(window[0], 0x2328);
                 } else {
-                    HuWinBGColSet(p[0], 0x40, 0x40, 0x80);
-                    HuWinBGTPLvlSet(p[0], 0);
-                    HuWinPriSet(p[0], 0x2710);
+                    HuWinBGColSet(window[0], 0x40, 0x40, 0x80);
+                    HuWinBGTPLvlSet(window[0], 0);
+                    HuWinPriSet(window[0], 0x2710);
                 }
             }
             if (obj->trans.z != 0.0f) {
@@ -388,8 +393,8 @@ void koopaEvent_RouletteUpdate(omObjData *obj) {
         case 4:
             obj->trans.y -= 32.0f;
             for (i = 0; i < 5; i++) {
-                p = koopaEvent_Window[i];
-                HuWinPosSet(p[0], p[1] + p[3] / 2, p[2] + p[4] / 2 + (s16)obj->trans.y);
+                window = koopaEvent_Window[i];
+                HuWinPosSet(window[0], window[1] + window[3] / 2, window[2] + window[4] / 2 + (s16)obj->trans.y);
             }
             if (koopaEvent_TitleSpr != -1) {
                 HuSprPosSet(koopaEvent_TitleSpr, 0, koopaEvent_WindowX[0] + 0x64, (s32)obj->trans.y + koopaEvent_WindowX[1] + 0x32);
@@ -527,7 +532,8 @@ void koopaEvent_RouletteKill(void) {
     koopaEvent_PointerKill();
 }
 
-// Create the frame and lamp sprites.
+// Create the title, frame and lamp sprites. The lamps are red, except on 1 in 5 visits with a
+// result, where they hint at koopaEvent_StopOffset: blue for 0, yellow for 1 or -1, else red.
 void koopaEvent_SpritesCreate(void) {
     s32 randVal;
     s32 offset;
@@ -629,15 +635,16 @@ const char koopaEvent_EmptyStr[] = "";
 
 void MBArrayShuffle(u8 *arr, s32 count);
 void koopaEvent_RouletteUpdate(omObjData *obj);
-s32 koopaEvent_CoinCostGet(s32 arg0, s32 arg1);
+s32 koopaEvent_CoinCostGet(s32 kind, s32 playerNo);
 
-// Choose the five outcomes and create the roulette.
+// Choose the five outcomes, how far the roulette slips and whether it lands on "nothing", then
+// create it. Outcomes are indexes into koopaEvent_ResultFuncList.
 void koopaEvent_RouletteCreate(void) {
     u8 order[8];
     u8 kind[5];
-    UnkBowser *src = koopaEvent_WindowRectList;
-    s16 *box;
-    s32 r;
+    KoopaEventRect *rect = koopaEvent_WindowRectList;
+    s16 *window;
+    s32 roll;
     s32 i;
 
     i = MBRand(256.0f);
@@ -664,15 +671,15 @@ void koopaEvent_RouletteCreate(void) {
         koopaEvent_NothingF = 0;
     }
     for (i = 0; i < 5; i++) {
-        box = koopaEvent_Window[i];
-        box[1] = src[i].unk_00;
-        box[2] = src[i].unk_02;
-        box[3] = src[i].unk_04;
-        box[4] = src[i].unk_06;
-        box[0] = HuWinCreate(box[1] + box[3] / 2, box[2] + box[4] / 2, box[3], box[4], 0, 4);
-        HuWinStub(box[0]);
-        HuWinCenterPointSet(box[0], box[3] / 2, box[4] / 2);
-        HuWinBGTPLvlSet(box[0], 0);
+        window = koopaEvent_Window[i];
+        window[1] = rect[i].x;
+        window[2] = rect[i].y;
+        window[3] = rect[i].w;
+        window[4] = rect[i].h;
+        window[0] = HuWinCreate(window[1] + window[3] / 2, window[2] + window[4] / 2, window[3], window[4], 0, 4);
+        HuWinStub(window[0]);
+        HuWinCenterPointSet(window[0], window[3] / 2, window[4] / 2);
+        HuWinBGTPLvlSet(window[0], 0);
         switch (i) {
             case 0:
             case 1:
@@ -684,18 +691,18 @@ void koopaEvent_RouletteCreate(void) {
             case 3:
             case 4:
             retry:
-                r = MBRand(100.0f);
-                if (r < 20) {
+                roll = MBRand(100.0f);
+                if (roll < 20) {
                     if (i == 4 && kind[3] == 1) {
                         goto retry;
                     }
                     kind[i] = 1;
-                } else if (r < 60) {
+                } else if (roll < 60) {
                     if (i == 4 && kind[3] >= 2 && kind[3] < 4) {
                         goto retry;
                     }
                     kind[i] = MBRand(2.0f) + 2;
-                } else if (r < 90) {
+                } else if (roll < 90) {
                     if (i == 4 && kind[3] >= 4 && kind[3] < 6) {
                         goto retry;
                     }
@@ -717,14 +724,14 @@ void koopaEvent_RouletteCreate(void) {
         koopaEvent_KindList[i] = kind[order[i]];
     }
     for (i = 0; i < 5; i++) {
-        box = koopaEvent_Window[i];
+        window = koopaEvent_Window[i];
         if (koopaEvent_KindList[i] == 0) {
             sprintf(koopaEvent_NumStr, koopaEvent_NumFormat, koopaEvent_CoinCostGet(0, koopaEvent_PlayerNo));
-            HuWinInsertMesSet(box[0], (u32)koopaEvent_NumStr, 0);
+            HuWinInsertMesSet(window[0], (u32)koopaEvent_NumStr, 0);
             HuWinInsertMesSizeSet((u32)koopaEvent_NumStr, 0);
         }
-        HuWinMesSet(box[0], koopaEvent_ResultMesList[koopaEvent_KindList[i]], -2, 4);
-        HuWinMesSpeedSet(box[0], 0);
+        HuWinMesSet(window[0], koopaEvent_ResultMesList[koopaEvent_KindList[i]], -2, 4);
+        HuWinMesSpeedSet(window[0], 0);
     }
     koopaEvent_RouletteObj = omAddObj(0x8000, 0, 0, -1, koopaEvent_RouletteUpdate);
     koopaEvent_RouletteObj->work[0] = 3;
@@ -738,7 +745,8 @@ void koopaEvent_RouletteStart(void) {
     koopaEvent_RouletteObj->work[0] = 0;
 }
 
-// Coins for an outcome, by stage of the game and the player's rank.
+// Coins the player pays (kind 0) or every player pays (kind 1), by stage of the game and the
+// visiting player's rank.
 s32 koopaEvent_CoinCostGet(s32 kind, s32 playerNo) {
     s32 turnTier;
     s32 playerRank;
@@ -1214,7 +1222,7 @@ extern s32 koopaEvent_LaughF;
 
 // Process: Bowser's visit from arrival to leaving.
 void koopaEvent_Main(void) {
-    s32 ret = 0;
+    s32 leftF = 0;
 
     Hu3DFogSet(0x3CA, 1000, 0, 0, 0);
     koopaEvent_Model = MBModelFileCreate(0xA002F, 9, 0.7f, 1.4f, (u32 *)&koopaEvent_MotionList);
@@ -1277,9 +1285,9 @@ void koopaEvent_Main(void) {
         while (koopaEvent_RouletteObj != NULL) {
             HuPrcVSleep();
         }
-        ret = ((s32(*)(void))koopaEvent_ResultFuncList[koopaEvent_Result])();
+        leftF = ((s32(*)(void))koopaEvent_ResultFuncList[koopaEvent_Result])();
     }
-    if (ret == 0) {
+    if (leftF == 0) {
         HuAudFXPlay(0x29C);
         MBMotionShiftSet(koopaEvent_Model, 3, 0, 5, 2);
     }

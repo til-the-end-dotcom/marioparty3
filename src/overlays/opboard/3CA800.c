@@ -32,8 +32,8 @@ void opBoard_OverlayMain(void) {
 }
 
 // Creates a swirling particle model.
-s16 opBoard_CreateSwirl(s32 dir, s32 file) {
-    s16 model = ModelRead3(dir, file);
+s16 opBoard_CreateSwirl(s32 file, s32 flags) {
+    s16 model = ModelRead3(file, flags);
     HmfData *hmf;
     OpSwirlWork *work;
     OpSwirlParticle *particle;
@@ -70,11 +70,12 @@ s16 opBoard_CreateSwirl(s32 dir, s32 file) {
 }
 
 // Restarts one finished particle around a point. Returns 0 if all are in use.
+// A particle is alive while riseAngle, which runs from 0 to 180, is below 180.
 s32 opBoard_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
-    f32 a;
+    f32 pitch;
     s16 i;
 
     work->center.x = x;
@@ -84,13 +85,13 @@ s32 opBoard_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z) {
         if (particle->riseAngle >= 180.0f) {
             particle->angle = MBRand(360.0f);
             particle->radius = work->maxRadius / 10.0f;
-            a = MBRand(150.0f);
-            a -= 75.0f;
-            if (a < 0.0f) {
-                a += 360.0f;
+            pitch = MBRand(150.0f);
+            pitch -= 75.0f;
+            if (pitch < 0.0f) {
+                pitch += 360.0f;
             }
-            particle->yScale = sindf(a);
-            particle->xzScale = cosdf(a);
+            particle->yScale = sindf(pitch);
+            particle->xzScale = cosdf(pitch);
             particle->height = 0;
             particle->riseAngle = 0.0f;
             return 1;
@@ -373,7 +374,9 @@ void opBoard_ExecIntro(void) {
     omDelPrcObj(NULL);
 }
 
-// Dice blocks for the turn order, then tells each player their place.
+// Dice blocks for the turn order, then tells each player their place. While the blocks are up,
+// diceValue is 1 for a player yet to jump, 2 while jumping and 0 once done. Then it holds the
+// numbers rolled.
 void opBoard_ExecTurnOrder(void) {
     s32 diceValue[4];
     s32 hitTimer[4];
@@ -476,8 +479,8 @@ void opBoard_ExecTurnOrder(void) {
     }
 }
 
-// Makes the scene model float up and down.
-void opBoard_UpdateHeadHeight(omObjData *bob) {
+// Makes the Millennium Star float up and down around the height in rot.y.
+void opBoard_UpdateStarFloat(omObjData *bob) {
     opBoard_SceneModel->velocity.x = sindf(bob->rot.x) * 20.0f + bob->rot.y;
     bob->rot.x += 5.0f;
     if (bob->rot.x >= 360.0f) {
@@ -725,17 +728,19 @@ void opBoard_GetSplinePoint(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Frees a path.
-void opBoard_FreeSplinePath(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void opBoard_FreeSplinePath(SplinePath *path) {
+    HuMemFree(path->time);
     HuMemFree(path);
 }
 
-// The players arrive on the board, the host explains it and hands out the coins.
+// The players arrive on the board, the Millennium Star explains it, the turn order is decided
+// and everyone gets 10 coins. In story mode the explanation differs, and on every board but the
+// last a model also flies in along opBoard_StampPath.
 void opBoard_ExecExplanation(void) {
     s32 bg[6] = { 4, 7, 10, 13, 16, 19 };
     Vec dir[4];
-    s16 models[4];
-    omObjData *obj;
+    s16 swirls[4];
+    omObjData *starObj;
     s32 i;
     s32 j;
     f32 f;
@@ -754,7 +759,7 @@ void opBoard_ExecExplanation(void) {
     HuParticleFlagSet(opBoard_Sparkle, 1, 0);
     for (i = 0; i < 4; i++) {
         HuVecCopy3F(&opBoard_Players[i]->player_obj->coords, &opBoard_PlayerFrontPos[i]);
-        models[i] = opBoard_CreateSwirl(0xB0004, 0x689);
+        swirls[i] = opBoard_CreateSwirl(0xB0004, 0x689);
     }
     WipeColorSet(0xFF, 0xFF, 0xFF);
     WipeCreateIn(0xB, 0x10);
@@ -764,7 +769,7 @@ void opBoard_ExecExplanation(void) {
     HuAudFXPlay(0x2DB);
     for (j = 0; j < 20; j++) {
         for (i = 0; i < 4; i++) {
-            opBoard_SpawnSwirlParticle(models[i], opBoard_Players[i]->player_obj->coords.x, opBoard_Players[i]->player_obj->coords.y + 50.0f, opBoard_Players[i]->player_obj->coords.z);
+            opBoard_SpawnSwirlParticle(swirls[i], opBoard_Players[i]->player_obj->coords.x, opBoard_Players[i]->player_obj->coords.y + 50.0f, opBoard_Players[i]->player_obj->coords.z);
             if (j == 0) {
                 MBPlayerVibrate((s16)i, 1);
             }
@@ -808,9 +813,9 @@ void opBoard_ExecExplanation(void) {
         }
         HuPrcVSleep();
     }
-    obj = omAddObj(0x1000, 0, 0, -1, opBoard_UpdateHeadHeight);
-    obj->rot.y = opBoard_SceneModel->velocity.x;
-    obj->rot.x = 180.0f;
+    starObj = omAddObj(0x1000, 0, 0, -1, opBoard_UpdateStarFloat);
+    starObj->rot.y = opBoard_SceneModel->velocity.x;
+    starObj->rot.x = 180.0f;
     HuAudSeqPlay(0xD);
     HuAudFXPlay(0x159);
     if (GwSystem.playMode & 4) {
@@ -831,26 +836,26 @@ void opBoard_ExecExplanation(void) {
 
             if (GwSystem.current_board_index != 5) {
                 SplinePath *path;
-                s16 cam;
+                s16 trail;
                 Vec pos;
                 s32 k;
 
                 opBoard_StampModel = MBModelFileCreate(mdl[GwSystem.current_board_index], -1, 1.0f, 0, 0);
                 path = opBoard_CreateSplinePath(opBoard_StampPath, 0);
-                cam = HuParticleEmitterCreate(0xB0004, 0x6A9);
-                HuParticleEmitterParamSet(cam, 4.0f, 20.0f, 4.0f);
-                HuParticleEmitterWidthSet(cam, 60.0f);
-                HuParticleFlagSet(cam, 1, 1);
-                Hu3DModelAttrChange(cam, 4, 0);
+                trail = HuParticleEmitterCreate(0xB0004, 0x6A9);
+                HuParticleEmitterParamSet(trail, 4.0f, 20.0f, 4.0f);
+                HuParticleEmitterWidthSet(trail, 60.0f);
+                HuParticleFlagSet(trail, 1, 1);
+                Hu3DModelAttrChange(trail, 4, 0);
                 HuAudFXPlay(0x215);
                 for (k = 0; k < 50; k++) {
                     t = k * 0.02f;
                     opBoard_GetSplinePoint(path, t * t, &pos);
                     HuVecCopy3F(&opBoard_StampModel->coords, &pos);
-                    HuParticleEmitterPosSet(cam, pos.x, pos.y - 50.0f, pos.z);
+                    HuParticleEmitterPosSet(trail, pos.x, pos.y - 50.0f, pos.z);
                     HuPrcVSleep();
                 }
-                opBoard_FreeSplinePath((UnkBufferHeader *)path);
+                opBoard_FreeSplinePath(path);
             }
             {
                 s32 msg2[6] = { 0x1801, 0x1803, 0x1805, 0x1807, 0x1809, 0x180B };

@@ -4,6 +4,7 @@
 // Message check debug screen (overlay meschk).
 //
 // Shows each named group of game messages in a window, one message at a time.
+//   A                next message
 //   B                previous message
 //   C-up / C-down    previous / next group
 //   C-left / C-right five groups back / forward

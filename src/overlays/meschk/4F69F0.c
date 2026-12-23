@@ -57,7 +57,7 @@ void mesChk_ViewMessages(void) {
     s16 i;
     s16 group;
     s16 mesNum;
-    s32 bigF;
+    s32 style7F;
     s16 noWaitF;
 
     for (groupNum = 0; mesChk_EntryTbl[groupNum].start != 0xFFFF; groupNum++) {
@@ -85,6 +85,8 @@ void mesChk_ViewMessages(void) {
             entry->end = entry->start;
         }
         HuWinMesRangeSizeGet(size, entry->start, entry->end);
+        // Use window style 7 when the message has three bytes in a row from 0x10, 0x20 and 0x1A
+        // among its first few, else style 0. The same test is made for each message below.
         mes = HuStrRead((void *)entry->start);
         for (i = 0, chr = mes; i < 5; i++, chr++) {
             if ((chr[0] == 0x10 || chr[0] == 0x20 || chr[0] == 0x1A) &&
@@ -96,10 +98,10 @@ void mesChk_ViewMessages(void) {
         HuStrFree(mes);
         if (i == 5) {
             mesWin = HuWinPortraitCreate(0, 50, 44, size[0], size[1], 0);
-            bigF = 0;
+            style7F = 0;
         } else {
             mesWin = HuWinPortraitCreate(7, 50, 44, size[0], size[1], 0);
-            bigF = 1;
+            style7F = 1;
         }
         HuWinAdvanceButtonSet(mesWin, 0x3F);
         HuWinBGColSet(mesWin, 0xC0, 0x20, 0xC0);
@@ -109,6 +111,7 @@ void mesChk_ViewMessages(void) {
             HuWinMesClear(mesWin);
             mes = HuStrRead((void *)mesNum);
             chr = mes;
+            // A 0xFF byte in the message means: do not wait for a button after it.
             noWaitF = 0;
             while (*chr != 0) {
                 if (*chr == 0xFF) {
@@ -126,12 +129,12 @@ void mesChk_ViewMessages(void) {
                     break;
                 }
             }
-            if ((bigF == 1) & (i == 5)) {
+            if ((style7F == 1) & (i == 5)) {
                 HuWinPortraitChange(mesWin, 0);
-                bigF = 0;
-            } else if ((i != 5) & (bigF != 1)) {
+                style7F = 0;
+            } else if ((i != 5) & (style7F != 1)) {
                 HuWinPortraitChange(mesWin, 7);
-                bigF = 1;
+                style7F = 1;
             }
             HuStrFree(mes);
             HuWinMesSet(mesWin, mesNum, -1, -1);

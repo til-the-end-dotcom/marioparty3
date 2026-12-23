@@ -111,9 +111,9 @@ s16 Last5_MesCreate(s32 mess, u32 ins0, u32 ins1, u32 ins2, u32 ins3, u32 ins4, 
 }
 
 // Close and remove a window.
-void Last5_WinClose(s16 arg0) {
-    HuWinPortraitClose(arg0, 0);
-    HuWinKill(arg0);
+void Last5_WinClose(s16 window) {
+    HuWinPortraitClose(window, 0);
+    HuWinKill(window);
 }
 
 // Pulses the title picture, then fades both pictures out.
@@ -166,33 +166,34 @@ void Last5_TitleShow(void) {
 // Process: slides one player's status panel up into its place.
 void Last5_StatusSlideProc(void) {
     s32 angle = 0;
-    s32 player = *(s32 *)HuPrcCurrentGet()->user_data;
+    s32 place = *(s32 *)HuPrcCurrentGet()->user_data;
 
     do {
-        MBStatusPosSet(last5_RankPlayer[player], 30, sindf(angle) * 250.0f - (241 - last5_StatusPosY[player]));
+        MBStatusPosSet(last5_RankPlayer[place], 30, sindf(angle) * 250.0f - (241 - last5_StatusPosY[place]));
         angle += 5;
         HuPrcVSleep();
     } while (angle < 110);
-    MBStatusPosSet(last5_RankPlayer[player], 30, last5_StatusPosY[player]);
+    MBStatusPosSet(last5_RankPlayer[place], 30, last5_StatusPosY[place]);
     omDelPrcObj(NULL);
 }
 
 // Start the process that slides the status panels.
-Process *Last5_StatusSlideCreate(s32 arg0) {
+Process *Last5_StatusSlideCreate(s32 place) {
     Process *process;
     s32 *work;
 
     process = omAddPrcObj(Last5_StatusSlideProc, 0xA, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = work;
-    *work = arg0;
+    *work = place;
     return process;
 }
 
-// Announces the standings, then a randomly chosen player loses 10 coins.
+// Announces the standings, then one player loses 10 coins. The player is picked at random,
+// with the odds of each place in last5_LossOddsTbl.
 void Last5_CoinLossEvent(void) {
-    Object *obj;
-    Object *face;
+    Object *host;
+    Object *guide;
     s16 win;
     s32 winner;
     s32 i;
@@ -200,12 +201,12 @@ void Last5_CoinLossEvent(void) {
     s32 k;
     Vec dir;
 
-    obj = MBModelFileCreate(0xA002F, 9, 0.7f, 1.4f, last5_LossHostMotionTbl);
-    HuVecCopy3F(&obj->coords, &last5_HostStartPos);
-    MBVecDirGet(&obj->coords, &last5_HostPos, &obj->rot);
-    HuVecCopyXYZ(&obj->scale, 2.0f, 2.0f, 2.0f);
-    face = MBModelCreate(0x39, last5_LossGuideMotionTbl);
-    HuVecCopy3F(&face->coords, &last5_GuidePos);
+    host = MBModelFileCreate(0xA002F, 9, 0.7f, 1.4f, last5_LossHostMotionTbl);
+    HuVecCopy3F(&host->coords, &last5_HostStartPos);
+    MBVecDirGet(&host->coords, &last5_HostPos, &host->rot);
+    HuVecCopyXYZ(&host->scale, 2.0f, 2.0f, 2.0f);
+    guide = MBModelCreate(0x39, last5_LossGuideMotionTbl);
+    HuVecCopy3F(&guide->coords, &last5_GuidePos);
     HuAudSeqPlay(0x13);
     WipeColorSet(255, 255, 255);
     WipeCreateIn(2, 16);
@@ -226,13 +227,13 @@ void Last5_CoinLossEvent(void) {
         HuPrcChildWait();
     }
     MBDlgWinExecAny(-1, 0x430F);
-    MBMotionSet(obj, 0, 2);
-    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostPos, &obj->coords, 60));
+    MBMotionSet(host, 0, 2);
+    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&host->coords, &last5_HostPos, &host->coords, 60));
     HuPrcChildWait();
     MBVecForwardSet(&dir);
-    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&obj->rot, &dir, &obj->rot, 10));
+    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&host->rot, &dir, &host->rot, 10));
     HuPrcChildWait();
-    MBMotionShiftSet(obj, -1, 0, 5, 2);
+    MBMotionShiftSet(host, -1, 0, 5, 2);
     i = MBRand(100.0f);
     winner = 0;
     for (j = 0; j < 4; j++) {
@@ -268,10 +269,10 @@ void Last5_CoinLossEvent(void) {
     Last5_WinClose(Last5_MesCreate(0x4311, mbCharNameMesTbl[GwPlayer[last5_RankPlayer[winner]].chr], 0, 0, 0, 0, 0x50, 0x64));
     MBCoinTakeCreate(last5_RankPlayer[winner], -10);
     HuPrcSleep(30);
-    MBMotionSet(obj, 1, 2);
-    MBVecDirGet(&obj->coords, &last5_HostStartPos, &obj->rot);
+    MBMotionSet(host, 1, 2);
+    MBVecDirGet(&host->coords, &last5_HostStartPos, &host->rot);
     i = 30;
-    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostStartPos, &obj->coords, 30));
+    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&host->coords, &last5_HostStartPos, &host->coords, 30));
     j = 10;
     do {
         MBStatusPosSet(last5_RankPlayer[winner], i, last5_StatusPosY[0]);
@@ -281,12 +282,12 @@ void Last5_CoinLossEvent(void) {
     } while (i >= -160);
     HuPrcChildWait();
     MBDlgWinExecAny(-1, 0x4312);
-    MBMotionShiftSet(face, 0, 0, 5, 2);
+    MBMotionShiftSet(guide, 0, 0, 5, 2);
     HuPrcSleep(20);
 }
 
-// Bobs the Millennium Star up and down.
-void Last5_GuideHover(omObjData *obj) {
+// Bobs the Millennium Star up and down around the height in rot.y.
+void Last5_MillenniumStarHover(omObjData *obj) {
     last5_MillenniumStar->scale.x = sindf(obj->rot.x) * 20.0f + obj->rot.y;
     obj->rot.x += 5.0f;
     if (obj->rot.x >= 360.0f) {
@@ -300,12 +301,14 @@ void HuParticleFlagSet(s16, s32, s32);
 void MBDlgWinExecAny(s32, s32);
 #define L5_MILLENNIUM_STAR ((Object *)last5_MillenniumStar)
 
-// Announces the standings, then the Millennium Star comes down and one player is given 10 coins.
+// Announces the standings, then one player is given 10 coins. Usually the Millennium Star comes
+// down and picks a player at random, with the odds of each place in last5_GiftOddsTbl. When Mario
+// is in the game there is a 1 in 6 chance that a character walks in instead and Mario gets them.
 void Last5_CoinGiftEvent(void) {
-    Object *face;
-    s32 flag = 0;
-    omObjData *spin = NULL;
-    Object *obj;
+    Object *guide;
+    s32 marioF = 0;
+    omObjData *hover = NULL;
+    Object *host;
     s16 sfx;
     s16 win;
     s32 winner;
@@ -314,10 +317,10 @@ void Last5_CoinGiftEvent(void) {
     s32 k;
     Vec dir;
 
-    obj = MBModelCreate(0xB, last5_GiftHostMotionTbl);
-    HuVecCopy3F(&obj->coords, &last5_HostStartPos);
-    MBVecDirGet(&obj->coords, &last5_HostPos, &obj->rot);
-    HuVecCopyXYZ(&obj->scale, 1.5f, 1.5f, 1.5f);
+    host = MBModelCreate(0xB, last5_GiftHostMotionTbl);
+    HuVecCopy3F(&host->coords, &last5_HostStartPos);
+    MBVecDirGet(&host->coords, &last5_HostPos, &host->rot);
+    HuVecCopyXYZ(&host->scale, 1.5f, 1.5f, 1.5f);
     last5_MillenniumStar = (omObjData *)MBModelCreate(0x3A, last5_MillenniumStarMotionTbl);
     HuAuraCreateDefault(L5_MILLENNIUM_STAR->omObj1->model[0]);
     HuVecCopy3F(&L5_MILLENNIUM_STAR->coords, &last5_MillenniumStarStartPos);
@@ -326,9 +329,9 @@ void Last5_CoinGiftEvent(void) {
     HuParticleEmitterParamSet(sfx, 10.0f, 20.0f, 10.0f);
     HuParticleFlagSet(sfx, 1, 0);
     HuParticleEmitterWidthSet(sfx, 300.0f);
-    face = MBModelCreate(9, last5_GuideMotionTbl);
-    HuVecCopy3F(&face->coords, &last5_GuidePos);
-    MBGuideFaceCreate(face, 2, 10, last5_GuideFace1);
+    guide = MBModelCreate(9, last5_GuideMotionTbl);
+    HuVecCopy3F(&guide->coords, &last5_GuidePos);
+    MBGuideFaceCreate(guide, 2, 10, last5_GuideFace1);
     HuAudSeqPlay(0x13);
     WipeColorSet(255, 255, 255);
     WipeCreateIn(2, 16);
@@ -357,18 +360,18 @@ void Last5_CoinGiftEvent(void) {
         }
     }
     if (i != 4 && MBRand(6.0f) == 0) {
-        flag = 1;
+        marioF = 1;
     }
-    if (flag == 1) {
-        MBMotionSet(obj, 0, 2);
+    if (marioF == 1) {
+        MBMotionSet(host, 0, 2);
         i = 30;
-        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostPos, &obj->coords, 30));
+        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&host->coords, &last5_HostPos, &host->coords, 30));
         j = 10;
         HuPrcChildWait();
         MBVecForwardSet(&dir);
-        HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&obj->rot, &dir, &obj->rot, 10));
+        HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&host->rot, &dir, &host->rot, 10));
         HuPrcChildWait();
-        MBMotionSet(obj, -1, 2);
+        MBMotionSet(host, -1, 2);
         HuAudFXPlay(0x25D);
         win = Last5_MesCreate(0x4307, 0, 0, 0, 0, 0, 0xA0, 0x50);
         Last5_WinPromptWait(win);
@@ -381,9 +384,9 @@ void Last5_CoinGiftEvent(void) {
             HuParticleEmitterPosSet(sfx, L5_MILLENNIUM_STAR->coords.x, last5_MillenniumStar->scale.x - 100.0f, L5_MILLENNIUM_STAR->coords.z);
             HuPrcVSleep();
         }
-        spin = omAddObj(0x1000, 0, 0, -1, Last5_GuideHover);
-        spin->rot.y = last5_MillenniumStar->scale.x;
-        spin->rot.x = 180.0f;
+        hover = omAddObj(0x1000, 0, 0, -1, Last5_MillenniumStarHover);
+        hover->rot.y = last5_MillenniumStar->scale.x;
+        hover->rot.x = 180.0f;
         winner = 3;
         i = MBRand(100.0f);
         for (j = 0; j < 4; j++) {
@@ -423,11 +426,11 @@ void Last5_CoinGiftEvent(void) {
     Last5_WinClose(Last5_MesCreate(0x4308, mbCharNameMesTbl[GwPlayer[last5_RankPlayer[winner]].chr], 0, 0, 0, 0, 0x50, 0x64));
     MBCoinTakeCreate(last5_RankPlayer[winner], 10);
     HuPrcSleep(30);
-    if (flag != 0) {
-        MBMotionSet(obj, 0, 2);
-        MBVecDirGet(&obj->coords, &last5_HostStartPos, &obj->rot);
+    if (marioF != 0) {
+        MBMotionSet(host, 0, 2);
+        MBVecDirGet(&host->coords, &last5_HostStartPos, &host->rot);
         j = 10;
-        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostStartPos, &obj->coords, 30));
+        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&host->coords, &last5_HostStartPos, &host->coords, 30));
         i = 30;
         do {
             MBStatusPosSet(last5_RankPlayer[winner], i, last5_StatusPosY[0]);
@@ -438,7 +441,7 @@ void Last5_CoinGiftEvent(void) {
         HuPrcChildWait();
     } else {
         i = 30;
-        omDelObj(spin);
+        omDelObj(hover);
         j = 10;
         do {
             MBStatusPosSet(last5_RankPlayer[winner], i, last5_StatusPosY[0]);
@@ -457,12 +460,13 @@ void Last5_CoinGiftEvent(void) {
     }
     HuParticleEmitterKill(sfx);
     MBDlgWinExecAny(-1, 0x4309);
-    MBGuideFaceSet(face, last5_GuideFace2);
-    MBMotionShiftSet(face, 0, 0, 5, 2);
+    MBGuideFaceSet(guide, last5_GuideFace2);
+    MBMotionShiftSet(guide, 0, 0, 5, 2);
     HuPrcSleep(20);
 }
 
-// Process: ranks the players, then runs one of the two events (the coin loss one time in three).
+// Process: ranks the players, giving tied players consecutive places, then runs one of the two
+// events (the coin loss one time in three).
 void Last5_MainProc(void) {
     s32 i;
     s32 rank;
@@ -506,7 +510,7 @@ void Last5_ExitWait(void) {
     }
 }
 
-// Start the fade to white when practice is quit.
+// Once the event is over, starts the fade to white and then the exit.
 void Last5_ExitCheck(omObjData *obj) {
     if (D_800D530C_main != 0) {
         WipeColorSet(255, 255, 255);

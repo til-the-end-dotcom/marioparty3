@@ -12,7 +12,7 @@ void majinLamp_OverlayMain(void) {
     omAddObj(0x1000, 0, 0, -1, majinLamp_CheckExit);
 }
 
-// Empties the list of tween objects.
+// Empties the list of tween objects. Nothing calls it.
 void majinLamp_ClearTweens(void) {
     s32 i;
 
@@ -21,7 +21,7 @@ void majinLamp_ClearTweens(void) {
     }
 }
 
-// Deletes the tween objects that have status bit 4 set.
+// Deletes the listed tween objects that have status bit 4 set. Nothing calls it.
 void majinLamp_KillStoppedTweens(void) {
     s32 i;
 
@@ -41,6 +41,7 @@ void majinLamp_KillStoppedTweens(void) {
 }
 
 // Moves a model, or a player when there is no model, one step toward the target.
+// work[0] is the player, work[1] the frames left, trans the target and scale the step per frame.
 void majinLamp_UpdateMoveTween(omObjData *tween) {
     Object *model = tween->data;
 
@@ -71,7 +72,7 @@ void majinLamp_UpdateMoveTween(omObjData *tween) {
     model->coords.z += tween->scale.z;
 }
 
-// Starts a straight move to pos over time frames.
+// Starts a straight move to dest that takes the given number of frames.
 omObjData *majinLamp_CreateMoveTween(s32 player, Vec *dest, s32 frames, Object *model) {
     omObjData *tween = omAddObj(0x1000, 0, 0, -1, majinLamp_UpdateMoveTween);
     s32 i;
@@ -102,7 +103,8 @@ omObjData *majinLamp_CreateMoveTween(s32 player, Vec *dest, s32 frames, Object *
 
 #define MJL_ARC(o, f) (sinf((f32)(o)->work[1] * 180.0f / (f32)(o)->work[2] * M_DTOR) * (o)->rot.f - sinf((f32)((o)->work[1] + 1) * 180.0f / (f32)(o)->work[2] * M_DTOR) * (o)->rot.f)
 
-// Like the move tween, with a half sine wave added to the path.
+// Like the move tween, with a half sine wave added to the path. rot holds how far the curve
+// bulges on each axis, and work[2] the total frames.
 void majinLamp_UpdateArcTween(omObjData *tween) {
     Object *model = tween->data;
 
@@ -139,7 +141,8 @@ void majinLamp_UpdateArcTween(omObjData *tween) {
     }
 }
 
-// Starts a curved move. The first argument is a player number, or else a model pointer.
+// Starts a curved move. The first argument is a player number when it is 0 or more; a model
+// pointer reads as a negative number and moves that model.
 omObjData *majinLamp_CreateArcTween(s32 playerOrModel, Vec *dest, s32 frames, Vec *rot) {
     s32 player = -1;
     omObjData *tween = omAddObj(0x1000, 0, 0, -1, majinLamp_UpdateArcTween);
@@ -177,7 +180,8 @@ omObjData *majinLamp_CreateArcTween(s32 playerOrModel, Vec *dest, s32 frames, Ve
     return tween;
 }
 
-// Turns a model or a player one step toward the final direction.
+// Turns a model or a player one step toward the final direction. scale.y is the current angle
+// in degrees and scale.x the step per frame.
 void majinLamp_UpdateTurnTween(omObjData *tween) {
     Object *model = tween->data;
 
@@ -284,7 +288,8 @@ void majinLamp_ScrollBackground(omObjData *scroll) {
     }
 }
 
-// Sways the genie and keeps the player on top of it.
+// While SwayF is set, sways the genie from side to side. While FollowPosF is set, keeps the
+// player on top of it, and while FollowRotF is set, turns the player the same way.
 void majinLamp_UpdateRide(MajinLampBob *ride) {
     if (majinLamp_SwayF != 0) {
         majinLamp_Genie->velocity.x = sindf(ride->angle) * 30.0f;

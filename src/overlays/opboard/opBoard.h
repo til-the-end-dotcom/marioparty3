@@ -20,11 +20,6 @@ typedef struct SplinePath {
     f32 (*time)[2];
 } SplinePath;
 
-typedef struct UnkBufferHeader {
-    /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
-
 typedef struct OpSwirlParticle {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ f32 riseAngle;
@@ -52,6 +47,8 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
+// The times of one segment, and a path as opBoard_CreateSplinePath builds it. PathInfo has the
+// same layout as SplinePath.
 typedef struct PathSeg {
     f32 start;
     f32 end;
@@ -125,11 +122,11 @@ void *MgPlayerMotionLoad(s32, s32, s32);
 s32 opBoard_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z);
 void opBoard_ExecTurnOrder(void);
 SplinePath *opBoard_CreateSplinePath(Vec *pts, s16 flags);
-void opBoard_UpdateHeadHeight(omObjData *bob);
+void opBoard_UpdateStarFloat(omObjData *bob);
 void opBoard_GetSplinePoint(SplinePath *sp, f32 t, Vec *out);
-void opBoard_FreeSplinePath(UnkBufferHeader *path);
+void opBoard_FreeSplinePath(SplinePath *path);
 void opBoard_OverlayMain(void);
-s16 opBoard_CreateSwirl(s32 dir, s32 file);
+s16 opBoard_CreateSwirl(s32 file, s32 flags);
 void opBoard_SwapPlayers(s32 playerA, s32 playerB);
 void opBoard_SortPlayersByTurn(void);
 void opBoard_SkipCleanup(omObjData *obj);

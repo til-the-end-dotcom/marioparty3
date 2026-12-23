@@ -1,27 +1,29 @@
 #include "common.h"
+#include "mChar.h"
 
-extern u16 D_80106E80_mchar;
-void func_80106E54_mchar(void);
+extern u16 mChar_ExitF;
+void mChar_ExitWait(void);
 
-extern Vec D_80107A50_mchar;
+extern Vec mChar_CameraRot;
 
-extern s32 D_80107A60_mchar[][2];
-extern s32 D_80107AA0_mchar[][2];
-void func_8010654C_mchar(s16);
-void func_80105C4C_mchar(void);
-extern s16 D_8010711A_mchar;
-extern s16 D_80107118_mchar;
-extern s16 D_80107114_mchar;
+extern s32 mChar_ModelId[][2];
+extern s32 mChar_MotionId[][2];
+void mChar_ModelLoad(s16);
+void mChar_Control(void);
+extern s16 mChar_LoadSet;
+extern s16 mChar_ModelPart;
+extern s16 mChar_ModelIndex;
 
-void func_80105B38_mchar(omObjData *);
-void func_80106898_mchar(omObjData *);
-void func_80106D7C_mchar(void);
-void func_80106DF8_mchar(omObjData *);
+void mChar_ModelSetup(omObjData *);
+void mChar_CameraControl(omObjData *);
+void mChar_CameraReset(void);
+void mChar_ExitCheck(omObjData *);
 void CharVoiceInit(void);
 extern u16 omdispinfo;
 extern s16 D_800A1786_main;
 
-void func_801059A0_mchar(void) {
+// Set up the viewer: camera, lights, models and objects.
+void mChar_OverlayMain(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
     HmfSprInit(0x19);
@@ -32,410 +34,412 @@ void func_801059A0_mchar(void) {
         pfWinClose(D_800A1786_main);
         D_800A1786_main = -1;
     }
-    omAddObj(0x2710, 0, 0, -1, func_80106DF8_mchar);
+    omAddObj(0x2710, 0, 0, -1, mChar_ExitCheck);
     HmfLightMaxSet(3);
     HmfLightColorSet(0, 0x78, 0x78, 0x78);
     HmfLightColorSet(1, 0x40, 0x40, 0x60);
     HmfLightDirSet(1, -100.0f, 100.0f, 100.0f);
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightColorSet(3, 0, 0, 0);
-    func_80106D7C_mchar();
-    omAddObj(0x7D0, 10, 10, -1, func_80105B38_mchar);
-    omAddObj(0x7D0, 0, 0, -1, func_80106898_mchar);
+    mChar_CameraReset();
+    omAddObj(0x7D0, 10, 10, -1, mChar_ModelSetup);
+    omAddObj(0x7D0, 0, 0, -1, mChar_CameraControl);
     WipeCreateIn(0, 0x10);
     D_800CD280_main = 1;
     Hu3DBGColorSet(0xC0, 0xE0, 0xFF);
     CharVoiceInit();
 }
 
-void func_80105B38_mchar(omObjData *obj) {
+// Load the models on the first frame.
+void mChar_ModelSetup(omObjData *obj) {
     s16 i;
     s32(*b)[2];
     obj->model[0] = -1;
     for (i = 0, b; i < 8; i++) {
-        D_80107A60_mchar[i][0] = (D_80107A60_mchar[i][1] = (D_80107AA0_mchar[i][0] = (D_80107AA0_mchar[i][1] = -1)));
+        mChar_ModelId[i][0] = (mChar_ModelId[i][1] = (mChar_MotionId[i][0] = (mChar_MotionId[i][1] = -1)));
     }
 
-    D_8010711A_mchar = 0;
-    func_8010654C_mchar(0);
-    Hu3DModelAttrChange((s16)D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 0);
-    Hu3DMotionAttrChange((s16)D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 2, 2);
-    obj->func = func_80105C4C_mchar;
+    mChar_LoadSet = 0;
+    mChar_ModelLoad(0);
+    Hu3DModelAttrChange((s16)mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 0);
+    Hu3DMotionAttrChange((s16)mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 2, 2);
+    obj->func = mChar_Control;
 }
 
-const char D_80107160_mchar[] = "C000_100";
+const char mChar_MotionName100[] = "C000_100";
 
-const char D_8010716C_mchar[] = "C000_524";
+const char mChar_MotionName524[] = "C000_524";
 
-const char D_80107178_mchar[] = "C000_523";
+const char mChar_MotionName523[] = "C000_523";
 
-const char D_80107184_mchar[] = "C000_522";
+const char mChar_MotionName522[] = "C000_522";
 
-const char D_80107190_mchar[] = "C000_521";
+const char mChar_MotionName521[] = "C000_521";
 
-const char D_8010719C_mchar[] = "C000_520";
+const char mChar_MotionName520[] = "C000_520";
 
-const char D_801071A8_mchar[] = "C000_519";
+const char mChar_MotionName519[] = "C000_519";
 
-const char D_801071B4_mchar[] = "C000_518";
+const char mChar_MotionName518[] = "C000_518";
 
-const char D_801071C0_mchar[] = "C000_517";
+const char mChar_MotionName517[] = "C000_517";
 
-const char D_801071CC_mchar[] = "C000_516";
+const char mChar_MotionName516[] = "C000_516";
 
-const char D_801071D8_mchar[] = "C000_515";
+const char mChar_MotionName515[] = "C000_515";
 
-const char D_801071E4_mchar[] = "C000_514";
+const char mChar_MotionName514[] = "C000_514";
 
-const char D_801071F0_mchar[] = "C000_513";
+const char mChar_MotionName513[] = "C000_513";
 
-const char D_801071FC_mchar[] = "C000_512";
+const char mChar_MotionName512[] = "C000_512";
 
-const char D_80107208_mchar[] = "C000_511";
+const char mChar_MotionName511[] = "C000_511";
 
-const char D_80107214_mchar[] = "C000_510";
+const char mChar_MotionName510[] = "C000_510";
 
-const char D_80107220_mchar[] = "C000_509";
+const char mChar_MotionName509[] = "C000_509";
 
-const char D_8010722C_mchar[] = "C000_508";
+const char mChar_MotionName508[] = "C000_508";
 
-const char D_80107238_mchar[] = "C000_507";
+const char mChar_MotionName507[] = "C000_507";
 
-const char D_80107244_mchar[] = "C000_506";
+const char mChar_MotionName506[] = "C000_506";
 
-const char D_80107250_mchar[] = "C000_505";
+const char mChar_MotionName505[] = "C000_505";
 
-const char D_8010725C_mchar[] = "C000_504";
+const char mChar_MotionName504[] = "C000_504";
 
-const char D_80107268_mchar[] = "C000_502";
+const char mChar_MotionName502[] = "C000_502";
 
-const char D_80107274_mchar[] = "C000_501";
+const char mChar_MotionName501[] = "C000_501";
 
-const char D_80107280_mchar[] = "C000_500";
+const char mChar_MotionName500[] = "C000_500";
 
-const char D_8010728C_mchar[] = "C000_499";
+const char mChar_MotionName499[] = "C000_499";
 
-const char D_80107298_mchar[] = "C000_498";
+const char mChar_MotionName498[] = "C000_498";
 
-const char D_801072A4_mchar[] = "C000_497";
+const char mChar_MotionName497[] = "C000_497";
 
-const char D_801072B0_mchar[] = "C000_496";
+const char mChar_MotionName496[] = "C000_496";
 
-const char D_801072BC_mchar[] = "C000_495";
+const char mChar_MotionName495[] = "C000_495";
 
-const char D_801072C8_mchar[] = "C000_494";
+const char mChar_MotionName494[] = "C000_494";
 
-const char D_801072D4_mchar[] = "C000_493";
+const char mChar_MotionName493[] = "C000_493";
 
-const char D_801072E0_mchar[] = "C000_492";
+const char mChar_MotionName492[] = "C000_492";
 
-const char D_801072EC_mchar[] = "C000_491";
+const char mChar_MotionName491[] = "C000_491";
 
-const char D_801072F8_mchar[] = "C000_490";
+const char mChar_MotionName490[] = "C000_490";
 
-const char D_80107304_mchar[] = "C000_489";
+const char mChar_MotionName489[] = "C000_489";
 
-const char D_80107310_mchar[] = "C000_488";
+const char mChar_MotionName488[] = "C000_488";
 
-const char D_8010731C_mchar[] = "C000_487";
+const char mChar_MotionName487[] = "C000_487";
 
-const char D_80107328_mchar[] = "C000_486";
+const char mChar_MotionName486[] = "C000_486";
 
-const char D_80107334_mchar[] = "C000_485";
+const char mChar_MotionName485[] = "C000_485";
 
-const char D_80107340_mchar[] = "C000_484";
+const char mChar_MotionName484[] = "C000_484";
 
-const char D_8010734C_mchar[] = "C000_483";
+const char mChar_MotionName483[] = "C000_483";
 
-const char D_80107358_mchar[] = "C000_482";
+const char mChar_MotionName482[] = "C000_482";
 
-const char D_80107364_mchar[] = "C000_481";
+const char mChar_MotionName481[] = "C000_481";
 
-const char D_80107370_mchar[] = "C000_480";
+const char mChar_MotionName480[] = "C000_480";
 
-const char D_8010737C_mchar[] = "C000_479";
+const char mChar_MotionName479[] = "C000_479";
 
-const char D_80107388_mchar[] = "C000_478";
+const char mChar_MotionName478[] = "C000_478";
 
-const char D_80107394_mchar[] = "C000_477";
+const char mChar_MotionName477[] = "C000_477";
 
-const char D_801073A0_mchar[] = "C000_476";
+const char mChar_MotionName476[] = "C000_476";
 
-const char D_801073AC_mchar[] = "C000_474";
+const char mChar_MotionName474[] = "C000_474";
 
-const char D_801073B8_mchar[] = "C000_473";
+const char mChar_MotionName473[] = "C000_473";
 
-const char D_801073C4_mchar[] = "C000_472";
+const char mChar_MotionName472[] = "C000_472";
 
-const char D_801073D0_mchar[] = "C000_471";
+const char mChar_MotionName471[] = "C000_471";
 
-const char D_801073DC_mchar[] = "C000_470";
+const char mChar_MotionName470[] = "C000_470";
 
-const char D_801073E8_mchar[] = "C000_469";
+const char mChar_MotionName469[] = "C000_469";
 
-const char D_801073F4_mchar[] = "C000_468";
+const char mChar_MotionName468[] = "C000_468";
 
-const char D_80107400_mchar[] = "C000_467";
+const char mChar_MotionName467[] = "C000_467";
 
-const char D_8010740C_mchar[] = "C000_466";
+const char mChar_MotionName466[] = "C000_466";
 
-const char D_80107418_mchar[] = "C000_465";
+const char mChar_MotionName465[] = "C000_465";
 
-const char D_80107424_mchar[] = "C000_464";
+const char mChar_MotionName464[] = "C000_464";
 
-const char D_80107430_mchar[] = "C000_463";
+const char mChar_MotionName463[] = "C000_463";
 
-const char D_8010743C_mchar[] = "C000_462";
+const char mChar_MotionName462[] = "C000_462";
 
-const char D_80107448_mchar[] = "C000_461";
+const char mChar_MotionName461[] = "C000_461";
 
-const char D_80107454_mchar[] = "C000_460";
+const char mChar_MotionName460[] = "C000_460";
 
-const char D_80107460_mchar[] = "C000_459";
+const char mChar_MotionName459[] = "C000_459";
 
-const char D_8010746C_mchar[] = "C000_458";
+const char mChar_MotionName458[] = "C000_458";
 
-const char D_80107478_mchar[] = "C000_456";
+const char mChar_MotionName456[] = "C000_456";
 
-const char D_80107484_mchar[] = "C000_455";
+const char mChar_MotionName455[] = "C000_455";
 
-const char D_80107490_mchar[] = "C000_453";
+const char mChar_MotionName453[] = "C000_453";
 
-const char D_8010749C_mchar[] = "C000_451";
+const char mChar_MotionName451[] = "C000_451";
 
-const char D_801074A8_mchar[] = "C000_450";
+const char mChar_MotionName450[] = "C000_450";
 
-const char D_801074B4_mchar[] = "C000_449";
+const char mChar_MotionName449[] = "C000_449";
 
-const char D_801074C0_mchar[] = "C000_448";
+const char mChar_MotionName448[] = "C000_448";
 
-const char D_801074CC_mchar[] = "C000_447";
+const char mChar_MotionName447[] = "C000_447";
 
-const char D_801074D8_mchar[] = "C000_446";
+const char mChar_MotionName446[] = "C000_446";
 
-const char D_801074E4_mchar[] = "C000_445";
+const char mChar_MotionName445[] = "C000_445";
 
-const char D_801074F0_mchar[] = "C000_442";
+const char mChar_MotionName442[] = "C000_442";
 
-const char D_801074FC_mchar[] = "C000_441";
+const char mChar_MotionName441[] = "C000_441";
 
-const char D_80107508_mchar[] = "C000_440";
+const char mChar_MotionName440[] = "C000_440";
 
-const char D_80107514_mchar[] = "C000_439";
+const char mChar_MotionName439[] = "C000_439";
 
-const char D_80107520_mchar[] = "C000_438";
+const char mChar_MotionName438[] = "C000_438";
 
-const char D_8010752C_mchar[] = "C000_437";
+const char mChar_MotionName437[] = "C000_437";
 
-const char D_80107538_mchar[] = "C000_432";
+const char mChar_MotionName432[] = "C000_432";
 
-const char D_80107544_mchar[] = "C000_431";
+const char mChar_MotionName431[] = "C000_431";
 
-const char D_80107550_mchar[] = "C000_430";
+const char mChar_MotionName430[] = "C000_430";
 
-const char D_8010755C_mchar[] = "C000_429";
+const char mChar_MotionName429[] = "C000_429";
 
-const char D_80107568_mchar[] = "C000_428";
+const char mChar_MotionName428[] = "C000_428";
 
-const char D_80107574_mchar[] = "C000_427";
+const char mChar_MotionName427[] = "C000_427";
 
-const char D_80107580_mchar[] = "C000_426";
+const char mChar_MotionName426[] = "C000_426";
 
-const char D_8010758C_mchar[] = "C000_424";
+const char mChar_MotionName424[] = "C000_424";
 
-const char D_80107598_mchar[] = "C000_423";
+const char mChar_MotionName423[] = "C000_423";
 
-const char D_801075A4_mchar[] = "C000_422";
+const char mChar_MotionName422[] = "C000_422";
 
-const char D_801075B0_mchar[] = "C000_421";
+const char mChar_MotionName421[] = "C000_421";
 
-const char D_801075BC_mchar[] = "C000_420";
+const char mChar_MotionName420[] = "C000_420";
 
-const char D_801075C8_mchar[] = "C000_419";
+const char mChar_MotionName419[] = "C000_419";
 
-const char D_801075D4_mchar[] = "C000_418";
+const char mChar_MotionName418[] = "C000_418";
 
-const char D_801075E0_mchar[] = "C000_417";
+const char mChar_MotionName417[] = "C000_417";
 
-const char D_801075EC_mchar[] = "C000_416";
+const char mChar_MotionName416[] = "C000_416";
 
-const char D_801075F8_mchar[] = "C000_415";
+const char mChar_MotionName415[] = "C000_415";
 
-const char D_80107604_mchar[] = "C000_414";
+const char mChar_MotionName414[] = "C000_414";
 
-const char D_80107610_mchar[] = "C000_413";
+const char mChar_MotionName413[] = "C000_413";
 
-const char D_8010761C_mchar[] = "C000_411";
+const char mChar_MotionName411[] = "C000_411";
 
-const char D_80107628_mchar[] = "C000_410";
+const char mChar_MotionName410[] = "C000_410";
 
-const char D_80107634_mchar[] = "C000_409";
+const char mChar_MotionName409[] = "C000_409";
 
-const char D_80107640_mchar[] = "C000_408";
+const char mChar_MotionName408[] = "C000_408";
 
-const char D_8010764C_mchar[] = "C000_407";
+const char mChar_MotionName407[] = "C000_407";
 
-const char D_80107658_mchar[] = "C000_406";
+const char mChar_MotionName406[] = "C000_406";
 
-const char D_80107664_mchar[] = "C000_405";
+const char mChar_MotionName405[] = "C000_405";
 
-const char D_80107670_mchar[] = "C000_404";
+const char mChar_MotionName404[] = "C000_404";
 
-const char D_8010767C_mchar[] = "C000_403";
+const char mChar_MotionName403[] = "C000_403";
 
-const char D_80107688_mchar[] = "C000_402";
+const char mChar_MotionName402[] = "C000_402";
 
-const char D_80107694_mchar[] = "C000_401";
+const char mChar_MotionName401[] = "C000_401";
 
-const char D_801076A0_mchar[] = "C000_400";
+const char mChar_MotionName400[] = "C000_400";
 
-const char D_801076AC_mchar[] = "C000_323";
+const char mChar_MotionName323[] = "C000_323";
 
-const char D_801076B8_mchar[] = "C000_322";
+const char mChar_MotionName322[] = "C000_322";
 
-const char D_801076C4_mchar[] = "C000_308";
+const char mChar_MotionName308[] = "C000_308";
 
-const char D_801076D0_mchar[] = "C000_288";
+const char mChar_MotionName288[] = "C000_288";
 
-const char D_801076DC_mchar[] = "C000_277";
+const char mChar_MotionName277[] = "C000_277";
 
-const char D_801076E8_mchar[] = "C000_243";
+const char mChar_MotionName243[] = "C000_243";
 
-const char D_801076F4_mchar[] = "C000_228";
+const char mChar_MotionName228[] = "C000_228";
 
-const char D_80107700_mchar[] = "C000_227";
+const char mChar_MotionName227[] = "C000_227";
 
-const char D_8010770C_mchar[] = "C000_178";
+const char mChar_MotionName178[] = "C000_178";
 
-const char D_80107718_mchar[] = "C000_172";
+const char mChar_MotionName172[] = "C000_172";
 
-const char D_80107724_mchar[] = "C000_123";
+const char mChar_MotionName123[] = "C000_123";
 
-const char D_80107730_mchar[] = "C000_122";
+const char mChar_MotionName122[] = "C000_122";
 
-const char D_8010773C_mchar[] = "C000_121";
+const char mChar_MotionName121[] = "C000_121";
 
-const char D_80107748_mchar[] = "C000_118";
+const char mChar_MotionName118[] = "C000_118";
 
-const char D_80107754_mchar[] = "C000_117";
+const char mChar_MotionName117[] = "C000_117";
 
-const char D_80107760_mchar[] = "C000_116";
+const char mChar_MotionName116[] = "C000_116";
 
-const char D_8010776C_mchar[] = "C000_115";
+const char mChar_MotionName115[] = "C000_115";
 
-const char D_80107778_mchar[] = "C000_114";
+const char mChar_MotionName114[] = "C000_114";
 
-const char D_80107784_mchar[] = "C000_113";
+const char mChar_MotionName113[] = "C000_113";
 
-const char D_80107790_mchar[] = "C000_101";
+const char mChar_MotionName101[] = "C000_101";
 
-const char D_8010779C_mchar[] = "C000_078";
+const char mChar_MotionName078[] = "C000_078";
 
-const char D_801077A8_mchar[] = "C000_072";
+const char mChar_MotionName072[] = "C000_072";
 
-const char D_801077B4_mchar[] = "C000_068";
+const char mChar_MotionName068[] = "C000_068";
 
-const char D_801077C0_mchar[] = "C000_050";
+const char mChar_MotionName050[] = "C000_050";
 
-const char D_801077CC_mchar[] = "C000_049";
+const char mChar_MotionName049[] = "C000_049";
 
-const char D_801077D8_mchar[] = "C000_048";
+const char mChar_MotionName048[] = "C000_048";
 
-const char D_801077E4_mchar[] = "C000_047";
+const char mChar_MotionName047[] = "C000_047";
 
-const char D_801077F0_mchar[] = "C000_039";
+const char mChar_MotionName039[] = "C000_039";
 
-const char D_801077FC_mchar[] = "C000_036";
+const char mChar_MotionName036[] = "C000_036";
 
-const char D_80107808_mchar[] = "C000_030";
+const char mChar_MotionName030[] = "C000_030";
 
-const char D_80107814_mchar[] = "C000_029";
+const char mChar_MotionName029[] = "C000_029";
 
-const char D_80107820_mchar[] = "C000_028";
+const char mChar_MotionName028[] = "C000_028";
 
-const char D_8010782C_mchar[] = "C000_024";
+const char mChar_MotionName024[] = "C000_024";
 
-const char D_80107838_mchar[] = "C000_023";
+const char mChar_MotionName023[] = "C000_023";
 
-const char D_80107844_mchar[] = "C000_022";
+const char mChar_MotionName022[] = "C000_022";
 
-const char D_80107850_mchar[] = "C000_020";
+const char mChar_MotionName020[] = "C000_020";
 
-const char D_8010785C_mchar[] = "C000_013";
+const char mChar_MotionName013[] = "C000_013";
 
-const char D_80107868_mchar[] = "C000_012";
+const char mChar_MotionName012[] = "C000_012";
 
-const char D_80107874_mchar[] = "C000_011";
+const char mChar_MotionName011[] = "C000_011";
 
-const char D_80107880_mchar[] = "C000_010";
+const char mChar_MotionName010[] = "C000_010";
 
-const char D_8010788C_mchar[] = "C000_009";
+const char mChar_MotionName009[] = "C000_009";
 
-const char D_80107898_mchar[] = "C000_006";
+const char mChar_MotionName006[] = "C000_006";
 
-const char D_801078A4_mchar[] = "C000_005";
+const char mChar_MotionName005[] = "C000_005";
 
-const char D_801078B0_mchar[] = "C000_004";
+const char mChar_MotionName004[] = "C000_004";
 
-const char D_801078BC_mchar[] = "C000_003";
+const char mChar_MotionName003[] = "C000_003";
 
-const char D_801078C8_mchar[] = "C000_001";
+const char mChar_MotionName001[] = "C000_001";
 
-const char D_801078D4_mchar[] = "C000_000";
+const char mChar_MotionName000[] = "C000_000";
 
-extern u8 D_80106E82_mchar;
-extern s16 D_80106E84_mchar[];
-extern char *D_80106E94_mchar[];
-extern s16 D_80107116_mchar;
-extern u8 D_8010711C_mchar;
-extern u8 D_8010711D_mchar;
-extern s16 D_80107AA2_mchar[][4];
-extern char D_80107950_mchar[];
+extern u8 mChar_DebugPrintF;
+extern s16 mChar_CharIdTbl[];
+extern char *mChar_MotionNameTbl[];
+extern s16 mChar_MotionIndex;
+extern u8 mChar_StartPressCount;
+extern u8 mChar_ReloadTimer;
+extern s16 mChar_MotionIdSlot[][4];
+extern char mChar_PrintBuf[];
 extern s32 fontcolor;
-void func_80106764_mchar(s16);
+void mChar_MotionChange(s16);
 f32 Hu3DMotionTimeNext(D_800CCF58_main_Struct *, u8, f32, f32, f32);
 void CharVoicePlay(s32);
 
-void func_80105C4C_mchar(void) {
+// Every frame: pick characters and motions and print the debug readout.
+void mChar_Control(void) {
     HmfModel *m;
     HmfModel *dst;
 
-    if (D_8010711D_mchar != 0) {
-        D_8010711D_mchar--;
-        if (D_8010711D_mchar == 0) {
-            func_8010654C_mchar(D_8010711A_mchar);
-            Hu3DModelAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 0);
-            Hu3DMotionAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 2, 2);
+    if (mChar_ReloadTimer != 0) {
+        mChar_ReloadTimer--;
+        if (mChar_ReloadTimer == 0) {
+            mChar_ModelLoad(mChar_LoadSet);
+            Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 0);
+            Hu3DMotionAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 2, 2);
         }
     }
     if ((u16)D_800D0590_main[0] & 0x8000) {
-        D_80107116_mchar++;
-        if (D_80107116_mchar >= 160) {
-            D_80107116_mchar = 0;
+        mChar_MotionIndex++;
+        if (mChar_MotionIndex >= 160) {
+            mChar_MotionIndex = 0;
         }
-        func_80106764_mchar(D_80107116_mchar);
-        CharVoicePlay((D_80106E84_mchar[D_80107114_mchar] << 16) | D_80107116_mchar);
+        mChar_MotionChange(mChar_MotionIndex);
+        CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
     if ((u16)D_800D0590_main[0] & 0x4000) {
-        D_80107116_mchar--;
-        if (D_80107116_mchar < 0) {
-            D_80107116_mchar = 159;
+        mChar_MotionIndex--;
+        if (mChar_MotionIndex < 0) {
+            mChar_MotionIndex = 159;
         }
-        func_80106764_mchar(D_80107116_mchar);
-        CharVoicePlay((D_80106E84_mchar[D_80107114_mchar] << 16) | D_80107116_mchar);
+        mChar_MotionChange(mChar_MotionIndex);
+        CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
     if (D_800D5558_main[0] & 0x1000) {
-        D_8010711C_mchar++;
+        mChar_StartPressCount++;
     }
     if (D_800D5558_main[0] & 4) {
-        Hu3DModelAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 4);
-        m = &HmfModelData[D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar]];
-        D_80107118_mchar++;
-        if (D_80107118_mchar >= 2) {
-            D_80107118_mchar = 0;
+        Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
+        m = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
+        mChar_ModelPart++;
+        if (mChar_ModelPart >= 2) {
+            mChar_ModelPart = 0;
         }
-        Hu3DModelAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 0);
-        dst = &HmfModelData[D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar]];
+        Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 0);
+        dst = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         dst->unk02 = m->unk02;
         dst->unk40 = m->unk40;
         dst->unk03 = m->unk03;
@@ -444,29 +448,29 @@ void func_80105C4C_mchar(void) {
         dst->unk04 = m->unk04;
     }
     if (D_800D5558_main[0] & 2) {
-        Hu3DModelAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 4);
-        D_80107114_mchar++;
-        if (D_80107114_mchar >= 8) {
-            D_80107114_mchar = 0;
+        Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
+        mChar_ModelIndex++;
+        if (mChar_ModelIndex >= 8) {
+            mChar_ModelIndex = 0;
         }
-        Hu3DModelAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 0);
-        Hu3DMotionSet(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], D_80107AA2_mchar[D_80107114_mchar][0]);
-        Hu3DMotionAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 2, 2);
-        CharVoicePlay((D_80106E84_mchar[D_80107114_mchar] << 16) | D_80107116_mchar);
+        Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 0);
+        Hu3DMotionSet(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], mChar_MotionIdSlot[mChar_ModelIndex][0]);
+        Hu3DMotionAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 2, 2);
+        CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
     if (D_800D5558_main[0] & 1) {
-        Hu3DModelAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 4);
-        D_80107114_mchar--;
-        if (D_80107114_mchar < 0) {
-            D_80107114_mchar = 7;
+        Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
+        mChar_ModelIndex--;
+        if (mChar_ModelIndex < 0) {
+            mChar_ModelIndex = 7;
         }
-        Hu3DModelAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 4, 0);
-        Hu3DMotionSet(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], D_80107AA2_mchar[D_80107114_mchar][0]);
-        Hu3DMotionAttrChange(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], 2, 2);
-        CharVoicePlay((D_80106E84_mchar[D_80107114_mchar] << 16) | D_80107116_mchar);
+        Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 0);
+        Hu3DMotionSet(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], mChar_MotionIdSlot[mChar_ModelIndex][0]);
+        Hu3DMotionAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 2, 2);
+        CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
     if ((u16)D_800D0590_main[1] & 0xC000) {
-        m = &HmfModelData[D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar]];
+        m = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         if ((u16)D_800D0590_main[1] & 0x4000) {
             m->unk03 |= 4;
         }
@@ -476,77 +480,80 @@ void func_80105C4C_mchar(void) {
         m->unk03 = (m->unk03 & ~4) | 1;
     }
     if (((u16)D_800CDA7C_main[0] & 0x30) == 0x30) {
-        D_80106E80_mchar = 1;
+        mChar_ExitF = 1;
     }
     if (D_800D5558_main[1] & 0x1000) {
-        D_80106E82_mchar = !D_80106E82_mchar;
+        mChar_DebugPrintF = !mChar_DebugPrintF;
     }
-    if (D_80106E82_mchar != 0) {
-        m = &HmfModelData[D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar]];
+    if (mChar_DebugPrintF != 0) {
+        m = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         fontcolor = 9;
-        sprintf(D_80107950_mchar, "MOTIONNO.%3d <%s>", D_80107116_mchar, D_80106E94_mchar[D_80107116_mchar]);
-        print8(24, 182, D_80107950_mchar);
-        sprintf(D_80107950_mchar, "CENTER:%3.3f,%3.3f,%3.3f", Center.x, Center.y, Center.z);
-        print8(24, 190, D_80107950_mchar);
-        sprintf(D_80107950_mchar, "ROTATE:%3.3f,%3.3f,%3.3f", CRot.x, CRot.y, CRot.z);
-        print8(24, 198, D_80107950_mchar);
-        sprintf(D_80107950_mchar, "ZOOM:  %3.3f", CZoom);
-        print8(24, 206, D_80107950_mchar);
-        sprintf(D_80107950_mchar, "M_TIME:%d", (u16)(u32)m->unk40);
-        print8(24, 214, D_80107950_mchar);
+        sprintf(mChar_PrintBuf, "MOTIONNO.%3d <%s>", mChar_MotionIndex, mChar_MotionNameTbl[mChar_MotionIndex]);
+        print8(24, 182, mChar_PrintBuf);
+        sprintf(mChar_PrintBuf, "CENTER:%3.3f,%3.3f,%3.3f", Center.x, Center.y, Center.z);
+        print8(24, 190, mChar_PrintBuf);
+        sprintf(mChar_PrintBuf, "ROTATE:%3.3f,%3.3f,%3.3f", CRot.x, CRot.y, CRot.z);
+        print8(24, 198, mChar_PrintBuf);
+        sprintf(mChar_PrintBuf, "ZOOM:  %3.3f", CZoom);
+        print8(24, 206, mChar_PrintBuf);
+        sprintf(mChar_PrintBuf, "M_TIME:%d", (u16)(u32)m->unk40);
+        print8(24, 214, mChar_PrintBuf);
     }
 }
 
-extern s32 D_80107120_mchar[];
+extern s32 mChar_ModelFileTbl[];
 // DECLS_END
-void func_8010654C_mchar(s16 page) {
+// Load both models of every character.
+void mChar_ModelLoad(s16 page) {
     s16 i;
     void *data;
     s16 tag = 0x2AC;
 
     for (i = 0; i < 8; i++) {
-        D_80107A60_mchar[i][0] = ModelRead3(D_80107120_mchar[(i + page) * 2], tag);
-        HuCharTexAnimLoad(D_80107A60_mchar[i][0], 0, i, HuCharDataIdGet(i, 0xA3));
-        Hu3DModelDynamicFree(D_80107A60_mchar[i][0]);
-        D_80107A60_mchar[i][1] = ModelRead3(D_80107120_mchar[(i + page) * 2 + 1], tag);
-        HuCharTexAnimLoad(D_80107A60_mchar[i][1], 1, i, HuCharDataIdGet(i, 0xA4));
-        Hu3DModelDynamicFree(D_80107A60_mchar[i][1]);
-        if (D_80107AA0_mchar[i][0] != -1) {
-            Hu3DMotionKill(D_80107AA0_mchar[i][0]);
+        mChar_ModelId[i][0] = ModelRead3(mChar_ModelFileTbl[(i + page) * 2], tag);
+        HuCharTexAnimLoad(mChar_ModelId[i][0], 0, i, HuCharDataIdGet(i, 0xA3));
+        Hu3DModelDynamicFree(mChar_ModelId[i][0]);
+        mChar_ModelId[i][1] = ModelRead3(mChar_ModelFileTbl[(i + page) * 2 + 1], tag);
+        HuCharTexAnimLoad(mChar_ModelId[i][1], 1, i, HuCharDataIdGet(i, 0xA4));
+        Hu3DModelDynamicFree(mChar_ModelId[i][1]);
+        if (mChar_MotionId[i][0] != -1) {
+            Hu3DMotionKill(mChar_MotionId[i][0]);
         }
-        if (D_80107AA0_mchar[i][1] != -1) {
-            Hu3DMotionKill(D_80107AA0_mchar[i][1]);
+        if (mChar_MotionId[i][1] != -1) {
+            Hu3DMotionKill(mChar_MotionId[i][1]);
         }
         data = DataReadTemp(HuCharDataIdGet(i, 0));
-        D_80107AA0_mchar[i][0] = Hu3DMotionCreate(data, 0);
+        mChar_MotionId[i][0] = Hu3DMotionCreate(data, 0);
         DataCloseTemp(data);
-        D_80107AA0_mchar[i][1] = -1;
-        Hu3DMotionSet(D_80107A60_mchar[i][0], D_80107AA0_mchar[i][0]);
+        mChar_MotionId[i][1] = -1;
+        Hu3DMotionSet(mChar_ModelId[i][0], mChar_MotionId[i][0]);
     }
 }
 
-extern s32 D_80107A60_mchar[8][2];
-extern s32 D_80107AA0_mchar[8][2];
-extern s16 D_80107114_mchar;
-extern s16 D_80107118_mchar;
+extern s32 mChar_ModelId[8][2];
+extern s32 mChar_MotionId[8][2];
+extern s16 mChar_ModelIndex;
+extern s16 mChar_ModelPart;
 
-void func_80106764_mchar(s16 arg0) {
+// Load another motion and blend the shown model into it.
+void mChar_MotionChange(s16 arg0) {
     void *data;
     s16 i;
 
     for (i = 0; i < 8; i++) {
-        if (D_80107AA0_mchar[i][1] != -1) {
-            Hu3DMotionKill(D_80107AA0_mchar[i][1]);
+        if (mChar_MotionId[i][1] != -1) {
+            Hu3DMotionKill(mChar_MotionId[i][1]);
         }
-        D_80107AA0_mchar[i][1] = D_80107AA0_mchar[i][0];
+        mChar_MotionId[i][1] = mChar_MotionId[i][0];
         data = DataReadTemp(HuCharDataIdGet(i, arg0));
-        D_80107AA0_mchar[i][0] = Hu3DMotionCreate(data, 0);
+        mChar_MotionId[i][0] = Hu3DMotionCreate(data, 0);
         DataCloseTemp(data);
     }
-    Hu3DMotionShiftSet(D_80107A60_mchar[D_80107114_mchar][D_80107118_mchar], D_80107AA0_mchar[D_80107114_mchar][0], 0, 10, 2);
+    Hu3DMotionShiftSet(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], mChar_MotionId[mChar_ModelIndex][0], 0, 10, 2);
 }
 
-void func_80106898_mchar(omObjData *obj) {
+// Move, turn and zoom the camera from the first controller.
+void mChar_CameraControl(omObjData *obj) {
     f32 rx;
     f32 ry;
     f32 spd;
@@ -554,7 +561,7 @@ void func_80106898_mchar(omObjData *obj) {
     f32 s;
 
     if (D_800CDA7C_main[0] & 0x1000) {
-        func_80106D7C_mchar();
+        mChar_CameraReset();
     }
     if (D_800CDA7C_main[0] & 0x20) {
         CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
@@ -562,8 +569,8 @@ void func_80106898_mchar(omObjData *obj) {
     if ((D_800CDA7C_main[0] & 0x10) && CZoom - 10.0f != 0.0f) {
         CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
-    rx = D_80107A50_mchar.x;
-    ry = D_80107A50_mchar.y;
+    rx = mChar_CameraRot.x;
+    ry = mChar_CameraRot.y;
     spd = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
     ry += (-D_800CBB6E_main[0] / 30) * spd;
     if (ry >= 360.0f) {
@@ -571,16 +578,16 @@ void func_80106898_mchar(omObjData *obj) {
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
-    D_80107A50_mchar.y = ry;
+    mChar_CameraRot.y = ry;
     rx += (s8)(D_800D20A1_main[0] / 30) * spd;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
         rx += 360.0f;
     }
-    D_80107A50_mchar.x = rx;
-    CRot.x = (s16)D_80107A50_mchar.x;
-    CRot.y = (s16)D_80107A50_mchar.y;
+    mChar_CameraRot.x = rx;
+    CRot.x = (s16)mChar_CameraRot.x;
+    CRot.y = (s16)mChar_CameraRot.y;
     spd = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
     if (D_800CDA7C_main[0] & 0x800) {
         Center.x += sindf(ry) * sindf(rx) * -spd;
@@ -607,8 +614,9 @@ void func_80106898_mchar(omObjData *obj) {
     }
 }
 
-void func_80106D7C_mchar(void) {
-    D_80107A50_mchar.x = D_80107A50_mchar.y = D_80107A50_mchar.z = 0.0f;
+// Put the camera back to its starting position.
+void mChar_CameraReset(void) {
+    mChar_CameraRot.x = mChar_CameraRot.y = mChar_CameraRot.z = 0.0f;
     CRot.x = CRot.y = CRot.z = 0.0f;
     CZoom = 400.0f;
     Center.x = Center.z = 0.0f;
@@ -616,15 +624,17 @@ void func_80106D7C_mchar(void) {
     gCameraList->fov[0] = 45.0f;
 }
 
-void func_80106DF8_mchar(omObjData *obj) {
-    if (D_80106E80_mchar != 0 || D_800D530C_main != 0) {
+// Start fading out when exit was asked for.
+void mChar_ExitCheck(omObjData *obj) {
+    if (mChar_ExitF != 0 || D_800D530C_main != 0) {
         WipeCreateOut(0, 8);
-        obj->func = (void *)func_80106E54_mchar;
+        obj->func = (void *)mChar_ExitWait;
         HuAudSeqFadeOut(60);
     }
 }
 
-void func_80106E54_mchar(void) {
+// Leave once the wipe is done.
+void mChar_ExitWait(void) {
     if (WipeStatGet() == 0) {
         omOvlReturnEx(1);
     }

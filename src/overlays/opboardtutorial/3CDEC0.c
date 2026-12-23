@@ -1,7 +1,8 @@
 #include "common.h"
 #include "../ovl_80_shared_board/FA250.h"
+#include "opBoardTutorial.h"
 
-extern s16 D_80107784_opboardtutorial;
+extern s16 opBoardTutorial_GuideFaceAnim;
 
 s32 HuAnimDataRead(void *);
 
@@ -17,82 +18,47 @@ void MBModelClose(void);
 
 GW_PLAYER *MBPlayerGet(s32 playerIndex);
 
-void func_8010751C_opboardtutorial(void);
-extern s32 D_801075C0_opboardtutorial;
+void opBoardTutorial_CloseBoard(void);
+extern s32 opBoardTutorial_Finished;
 void MBStatusClose(void);
 
-typedef struct OpSwirlParticle {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ f32 riseAngle;
-    /* 0x08 */ f32 height;
-    /* 0x0C */ Vec pos;
-    /* 0x18 */ f32 angle;
-    /* 0x1C */ f32 radiusSpeed;
-    /* 0x20 */ f32 radius;
-    /* 0x24 */ f32 angleSpeed;
-    /* 0x28 */ f32 yScale;
-    /* 0x2C */ f32 xzScale;
-} OpSwirlParticle; // size 0x30
-
-typedef struct OpSwirlWork {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 frame;
-    /* 0x04 */ char unk04[4];
-    /* 0x08 */ f32 duration;
-    /* 0x0C */ f32 totalAngle;
-    /* 0x10 */ f32 maxRadius;
-    /* 0x14 */ f32 riseSpeed;
-    /* 0x18 */ char unk18[4];
-    /* 0x1C */ Vec center;
-    /* 0x28 */ char unk28[0x30];
-    /* 0x58 */ OpSwirlParticle *particles;
-} OpSwirlWork;
-
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
-void func_80105DE0_opboardtutorial(s16);
+void opBoardTutorial_SwirlUpdate(s16);
 
-typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ char unk_0B;
-} MotionLinkWork; // sizeof 0xC
-extern s16 D_80107786_opboardtutorial;
+extern s16 opBoardTutorial_GuideFaceLink;
 extern MotionLinkWork *HmfAnimTbl;
 extern HmfModel *HmfModelData;
 
-void func_801063A4_opboardtutorial(void);
-void func_80106F40_opboardtutorial(void);
+void opBoardTutorial_PlayArrival(void);
+void opBoardTutorial_PlayOpening(void);
 extern u16 D_800D530C_main;
 
-extern u32 D_80107660_opboardtutorial[];
-extern s32 *D_80107720_opboardtutorial[];
-extern u8 D_80107760_opboardtutorial;
+extern u32 opBoardTutorial_MotionList[];
+extern s32 *opBoardTutorial_PlayerMotions[];
+extern u8 opBoardTutorial_BoardNo;
 void MBModelShadowHeightSet(f32);
-void func_80107408_opboardtutorial(void);
-void func_801074A4_opboardtutorial(omObjData *obj);
-void func_801074E8_opboardtutorial(void);
-void func_80107550_opboardtutorial(void);
+void opBoardTutorial_Main(void);
+void opBoardTutorial_WatchEnd(omObjData *obj);
+void opBoardTutorial_InitBoard(void);
+void opBoardTutorial_InitView(void);
 
-void func_801059A0_opboardtutorial(void) {
+// Set up the objects, load the players' motions and start the script.
+void opBoardTutorial_OverlayMain(void) {
     s32 i;
     s32 j;
 
-    D_80107760_opboardtutorial = GwSystem.current_board_index;
+    opBoardTutorial_BoardNo = GwSystem.current_board_index;
     omInitObjMan(0x32, 0x32);
-    func_80107550_opboardtutorial();
-    func_801074E8_opboardtutorial();
+    opBoardTutorial_InitView();
+    opBoardTutorial_InitBoard();
     MBModelShadowHeightSet(1000.0f);
     HuWinInit();
-    omAddPrcObj(func_80107408_opboardtutorial, 0x300, 0x2000, 0);
-    omAddObj(0x1000, 0, 0, -1, func_801074A4_opboardtutorial);
+    omAddPrcObj(opBoardTutorial_Main, 0x300, 0x2000, 0);
+    omAddObj(0x1000, 0, 0, -1, opBoardTutorial_WatchEnd);
 
     for (i = 1; i < 8; i++) {
-        for (j = 0; j < D_80107660_opboardtutorial[0]; j++) {
-            D_80107720_opboardtutorial[i][j + 1] = HuCharDataIdGet(i, D_80107660_opboardtutorial[j + 1]);
+        for (j = 0; j < opBoardTutorial_MotionList[0]; j++) {
+            opBoardTutorial_PlayerMotions[i][j + 1] = HuCharDataIdGet(i, opBoardTutorial_MotionList[j + 1]);
         }
     }
     GwPlayer[0].chr = 3;
@@ -102,7 +68,8 @@ void func_801059A0_opboardtutorial(void) {
     omSysObjInit();
 }
 
-s16 func_80105AFC_opboardtutorial(s32 arg0, s32 arg1) {
+// Create one swirl of particles.
+s16 opBoardTutorial_SwirlCreate(s32 arg0, s32 arg1) {
     s16 model = ModelRead3(arg0, arg1);
     HmfData *hmf;
     OpSwirlWork *work;
@@ -117,7 +84,7 @@ s16 func_80105AFC_opboardtutorial(s32 arg0, s32 arg1) {
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_80105DE0_opboardtutorial);
+    HuParticleSetup(model, -1, 0, opBoardTutorial_SwirlUpdate);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -140,7 +107,8 @@ s16 func_80105AFC_opboardtutorial(s32 arg0, s32 arg1) {
 }
 
 s32 MBRand(f32);
-s32 func_80105C7C_opboardtutorial(s16 model, f32 x, f32 y, f32 z) {
+// Restarts one finished particle around a point. Returns 0 if all are in use.
+s32 opBoardTutorial_SwirlParticleSpawn(s16 model, f32 x, f32 y, f32 z) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
@@ -169,7 +137,8 @@ s32 func_80105C7C_opboardtutorial(s16 model, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-void func_80105DE0_opboardtutorial(s16 model) {
+// Moves the live particles outward along their circles.
+void opBoardTutorial_SwirlUpdate(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
@@ -200,30 +169,32 @@ void func_80105DE0_opboardtutorial(s16 model) {
     work->frame++;
 }
 
-s16 func_80105FA8_opboardtutorial(s16 model, s32 dataNum, char *name) {
+// Creates the guide's face animation and returns its motion.
+s16 opBoardTutorial_CreateGuideFaceAnim(s16 model, s32 dataNum, char *name) {
     void *data = DataRead(dataNum);
     s32 anim;
     s16 motion;
 
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, name);
-    D_80107784_opboardtutorial = anim;
+    opBoardTutorial_GuideFaceAnim = anim;
     HmfAnimFlagSet((s16)anim, 1, 1);
     DataClose(data);
     motion = HmfAnimTbl[(s16)anim].unk_00;
-    D_80107786_opboardtutorial = HmfAnimLink(HmfModelData[model].hmf, (u16)anim, 0, name);
+    opBoardTutorial_GuideFaceLink = HmfAnimLink(HmfModelData[model].hmf, (u16)anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
 }
 
-void func_801060B4_opboardtutorial(s16 model, s16 motion) {
+// Changes the guide's face motion, or stops it with -1.
+void opBoardTutorial_SetGuideFace(s16 model, s16 motion) {
     MotionLinkWork *work;
 
-    if (D_80107786_opboardtutorial != 0xFF) {
+    if (opBoardTutorial_GuideFaceLink != 0xFF) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[D_80107786_opboardtutorial];
+            work = &HmfAnimTbl[opBoardTutorial_GuideFaceLink];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -233,7 +204,8 @@ void func_801060B4_opboardtutorial(s16 model, s16 motion) {
     }
 }
 
-s16 func_80106184_opboardtutorial(s32 dirAndFile) {
+// Loads a face motion file.
+s16 opBoardTutorial_LoadFaceMotion(s32 dirAndFile) {
     void *data = DataRead(dirAndFile);
     s16 result = HuAnimDataRead(data);
 
@@ -241,7 +213,8 @@ s16 func_80106184_opboardtutorial(s32 dirAndFile) {
     return result;
 }
 
-void func_801061CC_opboardtutorial(s32 arg0, s32 arg1) {
+// Exchange the data of two players.
+void opBoardTutorial_PlayerSwap(s32 arg0, s32 arg1) {
     GW_PLAYER *temp_s1;
     GW_PLAYER *temp_s2;
     void *temp_v0;
@@ -255,27 +228,29 @@ void func_801061CC_opboardtutorial(s32 arg0, s32 arg1) {
     HuMemMemoryFreePerm(temp_v0);
 }
 
-void func_80106254_opboardtutorial(void) {
+// Reorders the players so that their index matches their turn.
+void opBoardTutorial_SortPlayersByTurn(void) {
     s32 i;
     s32 j;
 
     for (i = 3; i > 0; i--) {
         for (j = 0; j < i; j++) {
             if (GwPlayer[j].turn > GwPlayer[j + 1].turn) {
-                func_801061CC_opboardtutorial(j, j + 1);
+                opBoardTutorial_PlayerSwap(j, j + 1);
             }
         }
     }
 }
 
-extern GW_PLAYER *D_80107788_opboardtutorial[4];
-extern Object *D_80107798_opboardtutorial;
-void func_801062E8_opboardtutorial(omObjData *obj) {
+extern GW_PLAYER *opBoardTutorial_Player[4];
+extern Object *opBoardTutorial_Prop;
+// Bob the platform with the players on it.
+void opBoardTutorial_PlatformSway(omObjData *obj) {
     s32 i;
 
-    D_80107798_opboardtutorial->coords.y = sindf(obj->rot.x) * 5.0f + obj->rot.z;
+    opBoardTutorial_Prop->coords.y = sindf(obj->rot.x) * 5.0f + obj->rot.z;
     for (i = 0; i < 4; i++) {
-        D_80107788_opboardtutorial[i]->player_obj->coords.y = D_80107798_opboardtutorial->coords.y;
+        opBoardTutorial_Player[i]->player_obj->coords.y = opBoardTutorial_Prop->coords.y;
     }
     obj->rot.x += obj->rot.y;
     if (obj->rot.x >= 360.0f) {
@@ -283,8 +258,8 @@ void func_801062E8_opboardtutorial(omObjData *obj) {
     }
 }
 
-extern Vec D_80107600_opboardtutorial[4];
-extern Vec D_801075D0_opboardtutorial;
+extern Vec opBoardTutorial_ArrivalPos[4];
+extern Vec opBoardTutorial_PlatformPos;
 void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
 Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4);
 void MBModelTempAllocFree(Object *arg0);
@@ -292,9 +267,10 @@ void MBModelDispOff(Object *arg0);
 void MBModelKill(Object *arg0);
 void MBBackTPLvlSet(u8 arg0);
 void HuParticleFlagSet(s16, s32, s32);
-void func_801062E8_opboardtutorial(omObjData *obj);
+void opBoardTutorial_PlatformSway(omObjData *obj);
 
-void func_801063A4_opboardtutorial(void) {
+// Process part: the players descend and are pulled into the board.
+void opBoardTutorial_PlayArrival(void) {
     Object *ring;
     omObjData *obj;
     s16 cam;
@@ -303,16 +279,16 @@ void func_801063A4_opboardtutorial(void) {
     f32 scale;
 
     for (i = 0; i < 4; i++) {
-        D_80107788_opboardtutorial[i] = MBPlayerGet(i);
-        MBPlayerModelCreate(i, D_80107720_opboardtutorial[GwPlayer[i].chr], 2);
-        HuVecCopy3F(&D_80107788_opboardtutorial[i]->player_obj->coords, &D_80107600_opboardtutorial[i]);
-        MBModelTempAllocFree(D_80107788_opboardtutorial[i]->player_obj);
-        D_80107788_opboardtutorial[i]->stat |= 4;
+        opBoardTutorial_Player[i] = MBPlayerGet(i);
+        MBPlayerModelCreate(i, opBoardTutorial_PlayerMotions[GwPlayer[i].chr], 2);
+        HuVecCopy3F(&opBoardTutorial_Player[i]->player_obj->coords, &opBoardTutorial_ArrivalPos[i]);
+        MBModelTempAllocFree(opBoardTutorial_Player[i]->player_obj);
+        opBoardTutorial_Player[i]->stat |= 4;
     }
-    D_80107798_opboardtutorial = MBModelFileCreate(0x1301FE, -1, 1.0f, 0.0f, NULL);
+    opBoardTutorial_Prop = MBModelFileCreate(0x1301FE, -1, 1.0f, 0.0f, NULL);
     ring = MBModelFileCreate(0x1301FD, -1, 1.0f, 0.0f, NULL);
-    HuVecCopy3F(&D_80107798_opboardtutorial->coords, &D_801075D0_opboardtutorial);
-    HuVecCopy3F(&ring->coords, &D_801075D0_opboardtutorial);
+    HuVecCopy3F(&opBoardTutorial_Prop->coords, &opBoardTutorial_PlatformPos);
+    HuVecCopy3F(&ring->coords, &opBoardTutorial_PlatformPos);
     ring->coords.y = 0.0f;
     HuVecCopyXYZ(&ring->scale, ring->coords.y, ring->coords.y, ring->coords.y);
     cam = HuParticleEmitterCreate(0xB0004, 0x6A9);
@@ -328,37 +304,37 @@ void func_801063A4_opboardtutorial(void) {
     }
     MBBackTPLvlSet(0xFF);
     HuAudFXPlay(0x2ED);
-    while (D_80107798_opboardtutorial->coords.y >= 10.0f) {
-        D_80107798_opboardtutorial->coords.y -= 3.0f;
+    while (opBoardTutorial_Prop->coords.y >= 10.0f) {
+        opBoardTutorial_Prop->coords.y -= 3.0f;
         for (i = 0; i < 4; i++) {
-            D_80107788_opboardtutorial[i]->player_obj->coords.y -= 3.0f;
+            opBoardTutorial_Player[i]->player_obj->coords.y -= 3.0f;
         }
-        s = 1.0f - D_80107798_opboardtutorial->coords.y / 250.0f;
+        s = 1.0f - opBoardTutorial_Prop->coords.y / 250.0f;
         HuVecCopyXYZ(&ring->scale, s, s, s);
         HuPrcVSleep();
     }
-    obj = omAddObj(0x1000, 0, 0, -1, func_801062E8_opboardtutorial);
+    obj = omAddObj(0x1000, 0, 0, -1, opBoardTutorial_PlatformSway);
     obj->rot.x = 180.0f;
     obj->rot.y = 5.0f;
-    obj->rot.z = D_80107798_opboardtutorial->coords.y;
+    obj->rot.z = opBoardTutorial_Prop->coords.y;
     HuPrcSleep(30);
-    HuParticleEmitterPosSet(cam, D_80107798_opboardtutorial->coords.x, D_80107798_opboardtutorial->coords.y + 40.0f, D_80107798_opboardtutorial->coords.z);
+    HuParticleEmitterPosSet(cam, opBoardTutorial_Prop->coords.x, opBoardTutorial_Prop->coords.y + 40.0f, opBoardTutorial_Prop->coords.z);
     HuParticleFlagSet(cam, 0, 1);
     HuAudFXPlay(0x2E4);
     HuPrcSleep(30);
     for (scale = 1.0f; scale >= 0.0f; scale -= 0.1f) {
         for (i = 0; i < 4; i++) {
-            HuVecCopyXYZ(&D_80107788_opboardtutorial[i]->player_obj->scale, scale, 1.0f, scale);
+            HuVecCopyXYZ(&opBoardTutorial_Player[i]->player_obj->scale, scale, 1.0f, scale);
         }
         HuPrcVSleep();
     }
     for (i = 0; i < 4; i++) {
-        MBModelDispOff(D_80107788_opboardtutorial[i]->player_obj);
+        MBModelDispOff(opBoardTutorial_Player[i]->player_obj);
     }
     HuParticleFlagSet(cam, 1, 0);
     HuPrcSleep(20);
     for (i = 0, scale = 1.0f; scale < 10.0f; i++) {
-        HuVecCopyXYZ(&D_80107798_opboardtutorial->scale, scale, scale, scale);
+        HuVecCopyXYZ(&opBoardTutorial_Prop->scale, scale, scale, scale);
         HuPrcVSleep();
         if (i == 5) {
             WipeColorSet(0xFF, 0xFF, 0xFF);
@@ -370,7 +346,7 @@ void func_801063A4_opboardtutorial(void) {
         HuPrcVSleep();
     }
     HuParticleEmitterKill(cam);
-    MBModelKill(D_80107798_opboardtutorial);
+    MBModelKill(opBoardTutorial_Prop);
     MBModelKill(ring);
     omDelObj(obj);
 }
@@ -380,19 +356,20 @@ typedef struct OpBoardTutWork {
     /* 0x34 */ f32 unk34;
     /* 0x38 */ f32 unk38;
 } OpBoardTutWork;
-extern s16 D_80107768_opboardtutorial;
+extern s16 opBoardTutorial_MessageWindow;
 
-void func_801068E4_opboardtutorial(OpBoardTutWork *work) {
+// Raise the guide and reopen the message window.
+void opBoardTutorial_GuideMove(OpBoardTutWork *work) {
     HuPrcSleep(5);
     work->unk34 = 20.0f;
     work->unk38 = -2.5f;
     HuPrcSleep(10);
     work->unk34 = 0.0f;
     work->unk38 = 0.0f;
-    HuWinStyledKill(D_80107768_opboardtutorial);
-    D_80107768_opboardtutorial = HuWinStyledCreate(0x4B, 0x9F, 0x10);
-    HuWinMesPalSet(D_80107768_opboardtutorial, 4, 0, 0xE0, 0xE0);
-    HuWinMesSpeedSet(D_80107768_opboardtutorial, 0);
+    HuWinStyledKill(opBoardTutorial_MessageWindow);
+    opBoardTutorial_MessageWindow = HuWinStyledCreate(0x4B, 0x9F, 0x10);
+    HuWinMesPalSet(opBoardTutorial_MessageWindow, 4, 0, 0xE0, 0xE0);
+    HuWinMesSpeedSet(opBoardTutorial_MessageWindow, 0);
 }
 
 #include "../ovl_80_shared_board/EE660.h"
@@ -401,13 +378,14 @@ void func_801068E4_opboardtutorial(OpBoardTutWork *work) {
 #include "../ovl_80_shared_board/ECA50.h"
 #include "../ovl_80_shared_board/F5B90.h"
 extern s32 D_80100D90_shared_board;
-extern Object *D_80107764_opboardtutorial;
-extern s16 D_80107770_opboardtutorial[7];
+extern Object *opBoardTutorial_Guide;
+extern s16 opBoardTutorial_GuideMotion[7];
 void *MgPlayerMotionLoad(s32, s32, s32);
 void MBDiceValForceSet(s32, s32);
-void func_80106254_opboardtutorial(void);
+void opBoardTutorial_SortPlayersByTurn(void);
 
-void func_80106990_opboardtutorial(void) {
+// Everyone hits the die and Tumble announces the order.
+void opBoardTutorial_PlayTurnOrder(void) {
     s32 val[4];
     s32 cnt[4];
     s32 order[4];
@@ -427,10 +405,10 @@ void func_80106990_opboardtutorial(void) {
     }
     MBDiceTurnOrderSet();
     HuPrcSleep(20);
-    HuWinMesSet(D_80107768_opboardtutorial, 0x1601, -1, -1);
-    HuWinStyledOpen(D_80107768_opboardtutorial, 1);
-    MBWinAllPadInputWait(D_80107768_opboardtutorial);
-    HuWinStyledClose(D_80107768_opboardtutorial, 1);
+    HuWinMesSet(opBoardTutorial_MessageWindow, 0x1601, -1, -1);
+    HuWinStyledOpen(opBoardTutorial_MessageWindow, 1);
+    MBWinAllPadInputWait(opBoardTutorial_MessageWindow);
+    HuWinStyledClose(opBoardTutorial_MessageWindow, 1);
     win = MgPlayerMotionLoad(2, 0xBE, 1);
     for (i = 0; i < 4; i++) {
         switch (i) {
@@ -461,8 +439,8 @@ void func_80106990_opboardtutorial(void) {
         for (i = 0; i < 4; i++) {
             if (val[i] == 1) {
                 val[i] = 2;
-                MBMotionSet(D_80107788_opboardtutorial[i]->player_obj, 2, 0);
-                MBMotionEndShiftSet(D_80107788_opboardtutorial[i]->player_obj, -1, 2);
+                MBMotionSet(opBoardTutorial_Player[i]->player_obj, 2, 0);
+                MBMotionEndShiftSet(opBoardTutorial_Player[i]->player_obj, -1, 2);
             } else if (val[i] == 2) {
                 if (++cnt[i] == 5) {
                     MBDiceBlockHit(i);
@@ -502,33 +480,33 @@ void func_80106990_opboardtutorial(void) {
         GwPlayer[order[i]].turn = i;
         MBDiceNumberObjKill(i);
     }
-    func_80106254_opboardtutorial();
+    opBoardTutorial_SortPlayersByTurn();
     MBStatusInit();
-    D_801075C0_opboardtutorial = 1;
+    opBoardTutorial_Finished = 1;
     for (i = 0; i < 4; i++) {
         MBStatusDispSideSet(i, 1);
     }
     HuPrcSleep(5);
-    HuWinMesPalSet(D_80107768_opboardtutorial, 4, 0, 0xFF, 0xFF);
-    HuWinMesSet(D_80107768_opboardtutorial, 0x1602, -1, -1);
-    HuWinStyledOpen(D_80107768_opboardtutorial, 1);
-    MBWinAllPadInputWait(D_80107768_opboardtutorial);
+    HuWinMesPalSet(opBoardTutorial_MessageWindow, 4, 0, 0xFF, 0xFF);
+    HuWinMesSet(opBoardTutorial_MessageWindow, 0x1602, -1, -1);
+    HuWinStyledOpen(opBoardTutorial_MessageWindow, 1);
+    MBWinAllPadInputWait(opBoardTutorial_MessageWindow);
     for (i = 0; i < 4; i++) {
         s32 mes[4] = { 0x1603, 0x1604, 0x1605, 0x1606 };
 
-        func_801060B4_opboardtutorial(D_80107764_opboardtutorial->omObj1->model[0], D_80107770_opboardtutorial[mot[i]]);
-        HuWinMesSet(D_80107768_opboardtutorial, mes[i], -1, -1);
+        opBoardTutorial_SetGuideFace(opBoardTutorial_Guide->omObj1->model[0], opBoardTutorial_GuideMotion[mot[i]]);
+        HuWinMesSet(opBoardTutorial_MessageWindow, mes[i], -1, -1);
         if (i != 0) {
-            HuWinStyledOpen(D_80107768_opboardtutorial, 1);
+            HuWinStyledOpen(opBoardTutorial_MessageWindow, 1);
         }
-        MBWinAllPadInputWait(D_80107768_opboardtutorial);
-        HuWinStyledClose(D_80107768_opboardtutorial, 1);
+        MBWinAllPadInputWait(opBoardTutorial_MessageWindow);
+        HuWinStyledClose(opBoardTutorial_MessageWindow, 1);
         CharFXPlayPlayer(0x274, i);
-        MBMotionShiftSetQuick(D_80107788_opboardtutorial[i]->player_obj, 3, 0);
-        MBMotionEndShiftSet(D_80107788_opboardtutorial[i]->player_obj, -1, 2);
+        MBMotionShiftSetQuick(opBoardTutorial_Player[i]->player_obj, 3, 0);
+        MBMotionEndShiftSet(opBoardTutorial_Player[i]->player_obj, -1, 2);
         MBDiceNumberKill(order[i]);
         if (i == 2) {
-            func_801068E4_opboardtutorial((OpBoardTutWork *)D_80107764_opboardtutorial);
+            opBoardTutorial_GuideMove((OpBoardTutWork *)opBoardTutorial_Guide);
         }
         MBStatusDispMoveSet(i + 10);
         while (MBStatusMoveCheck()) {
@@ -536,16 +514,17 @@ void func_80106990_opboardtutorial(void) {
         }
         HuPrcSleep(20);
     }
-    func_801060B4_opboardtutorial(D_80107764_opboardtutorial->omObj1->model[0], D_80107770_opboardtutorial[0]);
+    opBoardTutorial_SetGuideFace(opBoardTutorial_Guide->omObj1->model[0], opBoardTutorial_GuideMotion[0]);
 }
 
 void MBBackLoad(s32);
-extern Vec D_801075C4_opboardtutorial;
-extern Vec D_801075F4_opboardtutorial;
-extern Vec D_80107630_opboardtutorial[4];
-void func_80106990_opboardtutorial(void);
+extern Vec opBoardTutorial_GuidePos;
+extern Vec opBoardTutorial_StarPos;
+extern Vec opBoardTutorial_StandPos[4];
+void opBoardTutorial_PlayTurnOrder(void);
 
-void func_80106F40_opboardtutorial(void) {
+// Show the players appearing, Tumble's speech and the turn order.
+void opBoardTutorial_PlayOpening(void) {
     s16 swirl[4];
     s32 i;
     s32 j;
@@ -554,29 +533,29 @@ void func_80106F40_opboardtutorial(void) {
     MBBackKill();
     MBBackLoad(0x16);
     MBCameraNearFarSet(1000.0f, 10000.0f);
-    D_80107764_opboardtutorial = MBModelCreate(0x3B, NULL);
-    HuVecCopy3F(&D_80107764_opboardtutorial->coords, &D_801075C4_opboardtutorial);
-    HuVecCopyXYZ(&D_80107764_opboardtutorial->scale, 0.9f, 0.9f, 0.9f);
-    D_80107764_opboardtutorial->rot.x = sindf(10.0f);
-    D_80107764_opboardtutorial->rot.z = cosdf(10.0f);
-    D_80107764_opboardtutorial->flags |= 1;
-    D_80107768_opboardtutorial = HuWinStyledCreate(0x4B, 0xC5, 0x10);
-    HuWinMesSpeedSet(D_80107768_opboardtutorial, 0);
-    D_80107770_opboardtutorial[0] = func_80105FA8_opboardtutorial(D_80107764_opboardtutorial->omObj1->model[0], 0xA007E, "c204n_0_DEF");
-    D_80107770_opboardtutorial[1] = func_80106184_opboardtutorial(0xA007F);
-    D_80107770_opboardtutorial[2] = func_80106184_opboardtutorial(0xA0080);
-    D_80107770_opboardtutorial[3] = func_80106184_opboardtutorial(0xA0081);
-    D_80107770_opboardtutorial[4] = func_80106184_opboardtutorial(0xA0082);
-    D_80107770_opboardtutorial[5] = func_80106184_opboardtutorial(0xA0083);
-    D_80107770_opboardtutorial[6] = func_80106184_opboardtutorial(0xA0084);
-    func_801060B4_opboardtutorial(D_80107764_opboardtutorial->omObj1->model[0], D_80107770_opboardtutorial[0]);
-    D_80107798_opboardtutorial = MBModelCreate(0x3A, NULL);
-    HuAuraCreateDefault(D_80107798_opboardtutorial->omObj1->model[0]);
-    HuVecCopy3F(&D_80107798_opboardtutorial->coords, &D_801075F4_opboardtutorial);
-    D_80107798_opboardtutorial->velocity.x = 1000.0f;
+    opBoardTutorial_Guide = MBModelCreate(0x3B, NULL);
+    HuVecCopy3F(&opBoardTutorial_Guide->coords, &opBoardTutorial_GuidePos);
+    HuVecCopyXYZ(&opBoardTutorial_Guide->scale, 0.9f, 0.9f, 0.9f);
+    opBoardTutorial_Guide->rot.x = sindf(10.0f);
+    opBoardTutorial_Guide->rot.z = cosdf(10.0f);
+    opBoardTutorial_Guide->flags |= 1;
+    opBoardTutorial_MessageWindow = HuWinStyledCreate(0x4B, 0xC5, 0x10);
+    HuWinMesSpeedSet(opBoardTutorial_MessageWindow, 0);
+    opBoardTutorial_GuideMotion[0] = opBoardTutorial_CreateGuideFaceAnim(opBoardTutorial_Guide->omObj1->model[0], 0xA007E, "c204n_0_DEF");
+    opBoardTutorial_GuideMotion[1] = opBoardTutorial_LoadFaceMotion(0xA007F);
+    opBoardTutorial_GuideMotion[2] = opBoardTutorial_LoadFaceMotion(0xA0080);
+    opBoardTutorial_GuideMotion[3] = opBoardTutorial_LoadFaceMotion(0xA0081);
+    opBoardTutorial_GuideMotion[4] = opBoardTutorial_LoadFaceMotion(0xA0082);
+    opBoardTutorial_GuideMotion[5] = opBoardTutorial_LoadFaceMotion(0xA0083);
+    opBoardTutorial_GuideMotion[6] = opBoardTutorial_LoadFaceMotion(0xA0084);
+    opBoardTutorial_SetGuideFace(opBoardTutorial_Guide->omObj1->model[0], opBoardTutorial_GuideMotion[0]);
+    opBoardTutorial_Prop = MBModelCreate(0x3A, NULL);
+    HuAuraCreateDefault(opBoardTutorial_Prop->omObj1->model[0]);
+    HuVecCopy3F(&opBoardTutorial_Prop->coords, &opBoardTutorial_StarPos);
+    opBoardTutorial_Prop->velocity.x = 1000.0f;
     for (j = 0; j < 4; j++) {
-        HuVecCopy3F(&D_80107788_opboardtutorial[j]->player_obj->coords, &D_80107630_opboardtutorial[j]);
-        swirl[j] = func_80105AFC_opboardtutorial(0xB0004, 0x689);
+        HuVecCopy3F(&opBoardTutorial_Player[j]->player_obj->coords, &opBoardTutorial_StandPos[j]);
+        swirl[j] = opBoardTutorial_SwirlCreate(0xB0004, 0x689);
     }
     WipeColorSet(0xFF, 0xFF, 0xFF);
     WipeCreateIn(0xB, 0x10);
@@ -586,86 +565,93 @@ void func_80106F40_opboardtutorial(void) {
     HuAudFXPlay(0x2DB);
     for (i = 0; i < 20; i++) {
         for (j = 0; j < 4; j++) {
-            func_80105C7C_opboardtutorial(swirl[j], D_80107788_opboardtutorial[j]->player_obj->coords.x,
-                                          D_80107788_opboardtutorial[j]->player_obj->coords.y + 50.0f,
-                                          D_80107788_opboardtutorial[j]->player_obj->coords.z);
+            opBoardTutorial_SwirlParticleSpawn(swirl[j], opBoardTutorial_Player[j]->player_obj->coords.x,
+                                          opBoardTutorial_Player[j]->player_obj->coords.y + 50.0f,
+                                          opBoardTutorial_Player[j]->player_obj->coords.z);
         }
         HuPrcVSleep();
     }
     for (scale = 0.0f; scale <= 1.0f; scale += 0.1f) {
         for (j = 0; j < 4; j++) {
-            MBModelDispOn(D_80107788_opboardtutorial[j]->player_obj);
-            HuVecCopyXYZ(&D_80107788_opboardtutorial[j]->player_obj->scale, scale, 1.0f, scale);
+            MBModelDispOn(opBoardTutorial_Player[j]->player_obj);
+            HuVecCopyXYZ(&opBoardTutorial_Player[j]->player_obj->scale, scale, 1.0f, scale);
         }
         HuPrcVSleep();
     }
     for (j = 0; j < 4; j++) {
-        HuVecCopyXYZ(&D_80107788_opboardtutorial[j]->player_obj->scale, 1.0f, 1.0f, 1.0f);
+        HuVecCopyXYZ(&opBoardTutorial_Player[j]->player_obj->scale, 1.0f, 1.0f, 1.0f);
     }
     HuPrcSleep(20);
     HuAudSeqPlay(0xB);
-    HuWinMesSet(D_80107768_opboardtutorial, 0x1600, -1, -1);
-    HuWinStyledOpen(D_80107768_opboardtutorial, 1);
-    MBWinAllPadInputWait(D_80107768_opboardtutorial);
-    HuWinStyledClose(D_80107768_opboardtutorial, 1);
-    func_80106990_opboardtutorial();
-    HuWinMesSet(D_80107768_opboardtutorial, 0x1607, -1, -1);
-    HuWinStyledOpen(D_80107768_opboardtutorial, 1);
-    MBWinAllPadInputWait(D_80107768_opboardtutorial);
-    HuWinStyledClose(D_80107768_opboardtutorial, 1);
-    HuWinStyledKill(D_80107768_opboardtutorial);
+    HuWinMesSet(opBoardTutorial_MessageWindow, 0x1600, -1, -1);
+    HuWinStyledOpen(opBoardTutorial_MessageWindow, 1);
+    MBWinAllPadInputWait(opBoardTutorial_MessageWindow);
+    HuWinStyledClose(opBoardTutorial_MessageWindow, 1);
+    opBoardTutorial_PlayTurnOrder();
+    HuWinMesSet(opBoardTutorial_MessageWindow, 0x1607, -1, -1);
+    HuWinStyledOpen(opBoardTutorial_MessageWindow, 1);
+    MBWinAllPadInputWait(opBoardTutorial_MessageWindow);
+    HuWinStyledClose(opBoardTutorial_MessageWindow, 1);
+    HuWinStyledKill(opBoardTutorial_MessageWindow);
 }
 
-void func_80107408_opboardtutorial(void) {
-    func_801063A4_opboardtutorial();
-    func_80106F40_opboardtutorial();
+// Process: runs the arrival and the opening, then asks to leave.
+void opBoardTutorial_Main(void) {
+    opBoardTutorial_PlayArrival();
+    opBoardTutorial_PlayOpening();
     D_800D530C_main = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_80107448_opboardtutorial(void) {
+// Frees everything and leaves once the fade has finished.
+void opBoardTutorial_ExitAfterFade(void) {
     if (WipeStatGet() == 0) {
-        func_80107594_opboardtutorial();
-        func_8010751C_opboardtutorial();
+        opBoardTutorial_BackClose();
+        opBoardTutorial_CloseBoard();
         HuWinAllKill();
-        if (D_801075C0_opboardtutorial != 0) {
+        if (opBoardTutorial_Finished != 0) {
             MBStatusClose();
         }
         omOvlReturnEx(1);
     }
 }
 
-void func_801074A4_opboardtutorial(omObjData *obj) {
+// Start the fade out when the script asks for it.
+void opBoardTutorial_WatchEnd(omObjData *obj) {
     if (D_800D530C_main != 0) {
         WipeCreateOut(2, 20);
-        obj->func = (void *)func_80107448_opboardtutorial;
+        obj->func = (void *)opBoardTutorial_ExitAfterFade;
     }
 }
 
-void func_801074E8_opboardtutorial(void) {
+// Sets up the shared board systems.
+void opBoardTutorial_InitBoard(void) {
     MBModelInit();
     MBPlayerModelInit();
     MBMotionEndShiftInit();
     MBSprSetInit();
 }
 
-void func_8010751C_opboardtutorial(void) {
+// Frees the shared board systems.
+void opBoardTutorial_CloseBoard(void) {
     MBSprSetCloseAll();
     MBMotionEndShiftClose();
     func_800F27C4_shared_board();
     MBModelClose();
 }
 
-void func_80107550_opboardtutorial(void) {
+// Set up the camera, light and background.
+void opBoardTutorial_InitView(void) {
     Hu3DCamInit(1);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     MBBackDataInit((u32)hvq_data_ROM_START);
     MBBackLoad(0x15);
 }
 
-void func_80107594_opboardtutorial() {
+// Free the background.
+void opBoardTutorial_BackClose() {
     MBBackKill();
     MBBackClose();
 }

@@ -32,15 +32,15 @@ extern s16 msetup_Type;
 extern s16 msetup_FirstPad;
 extern u8 msetup_BoardNo; // board index chosen
 extern s32 msetup_RandSeed;
-typedef struct UnkStarLift {
-    char unk_00[0x04];
+typedef struct MsetupStepData {
+    char step[0x04];
     s16 result;
-} UnkStarLift;
+} MsetupStepData;
 
 s32 _CheckFlag(s32);            /* extern */
 s16 HuSprResRead(void *); /* extern */
 
-s32 msetup_BoardSelect(UnkStarLift *arg0);
+s32 msetup_BoardSelect(MsetupStepData *stepData);
 
 void msetup_RuleMapMain(s16);
 
@@ -61,12 +61,12 @@ extern MsetupBoardSel msetup_Chrs;
 void msetup_MesInsert(u32, s8);
 extern s16 msetup_PlayerNum;
 void msetup_PlayersRemoveAll(s16);
-typedef struct MsetupEntry14 {
-    /* 0x00 */ s16 unk00;
+typedef struct MsetupPlayerCmd {
+    /* 0x00 */ s16 player;
     /* 0x02 */ s16 cmd;
     /* 0x04 */ char unk04[0x10];
-} MsetupEntry14; // sizeof 0x14
-extern MsetupEntry14 msetup_PlayerCmdTbl[];
+} MsetupPlayerCmd; // sizeof 0x14
+extern MsetupPlayerCmd msetup_PlayerCmdTbl[];
 extern u8 msetup_ComNum;
 extern s16 msetup_MesWinType;
 void msetup_PlayersCreateAll(s16);
@@ -330,12 +330,12 @@ void msetup_RandNext(void) {
 }
 
 // Random number from 0 to max - 1.
-u32 msetup_RandMod(u32 arg0) {
+u32 msetup_RandMod(u32 max) {
     s32 next;
 
     next = msetup_RandStep(msetup_RandSeed);
     msetup_RandSeed = next;
-    return (u32)(next & 0x7FFFFFFF) % arg0;
+    return (u32)(next & 0x7FFFFFFF) % max;
 }
 
 typedef struct MsetupCamSet {
@@ -446,8 +446,8 @@ extern f32 msetup_CameraFov;
 // Move the camera along a spline through the key list, calling cb every frame. The list ends with a zoom of 0.
 void msetup_CameraPathPlay(MsetupCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
     f32 out[10];
-    f32 p[4];
-    f32 k[4];
+    f32 val[4];
+    f32 time[4];
     f32 *a;
     f32 *b;
     f32 *c;
@@ -501,21 +501,21 @@ void msetup_CameraPathPlay(MsetupCamKey *keys, f32 speed, void (*cb)(s16, s16, s
         if (i > keys[seg + 1].t) {
             seg++;
         }
-        k[0] = keys[seg - 1].t;
-        k[1] = keys[seg].t;
-        k[2] = keys[seg + 1].t;
-        k[3] = keys[seg + 2].t;
+        time[0] = keys[seg - 1].t;
+        time[1] = keys[seg].t;
+        time[2] = keys[seg + 1].t;
+        time[3] = keys[seg + 2].t;
         a = (f32 *)&keys[seg - 1];
         b = (f32 *)&keys[seg];
         c = (f32 *)&keys[seg + 1];
         d = (f32 *)&keys[seg + 2];
         o = out;
         for (j = 0; j < 8; j++) {
-            p[0] = *a++;
-            p[1] = *b++;
-            p[2] = *c++;
-            p[3] = *d++;
-            *o++ = HuCurveInterp(p, k, i);
+            val[0] = *a++;
+            val[1] = *b++;
+            val[2] = *c++;
+            val[3] = *d++;
+            *o++ = HuCurveInterp(val, time, i);
         }
         Center.x = out[3];
         Center.y = out[4];
@@ -626,14 +626,15 @@ f32 msetup_StarPlace(Vec *v, u32 mask, f32 radius) {
 }
 
 typedef struct MsetupScrollWork {
-    /* 0x00 */ f32 a[3];
-    /* 0x0C */ f32 b[3];
-    /* 0x18 */ f32 rot;
-    /* 0x1C */ Vec c[3];
-    /* 0x40 */ Vec d[6];
+    /* 0x00 */ f32 cloudY[3];
+    /* 0x0C */ f32 skyY[3];
+    /* 0x18 */ f32 cloudRot;
+    /* 0x1C */ Vec starPos[3];
+    /* 0x40 */ Vec cometPos[6];
 } MsetupScrollWork;
 
-// Move the background layers and stars upward and wrap them around.
+// Move the sky and cloud walls and the stars upward and wrap them around, so that the lift seems
+// to be going down.
 void msetup_BackgroundUpdate(omObjData *obj) {
     MsetupScrollWork *w;
     Vec *v;
@@ -644,29 +645,29 @@ void msetup_BackgroundUpdate(omObjData *obj) {
     w = obj->data;
     for (i = 0; i < 3; i++) {
         mdl = obj->model[4 + i];
-        y = w->a[i];
+        y = w->cloudY[i];
         y += 100.0f;
         if (y >= 4000.0f) {
             y -= 12000.0f;
         }
         Hu3DModelPosSet(mdl, 0.0f, y, 0.0f);
-        Hu3DModelRotSet(mdl, 0.0f, w->rot, 0.0f);
-        w->a[i] = y;
+        Hu3DModelRotSet(mdl, 0.0f, w->cloudRot, 0.0f);
+        w->cloudY[i] = y;
     }
-    w->rot += 2.0f;
+    w->cloudRot += 2.0f;
     for (i = 0; i < 3; i++) {
         mdl = obj->model[1 + i];
-        y = w->b[i];
+        y = w->skyY[i];
         y += 60.0f;
         if (y >= 4000.0f) {
             y -= 12000.0f;
         }
         Hu3DModelPosSet(mdl, 0.0f, y, 0.0f);
-        w->b[i] = y;
+        w->skyY[i] = y;
     }
     for (i = 0; i < 3; i++) {
         mdl = obj->model[7 + i];
-        v = &w->c[i];
+        v = &w->starPos[i];
         v->y += 40.0f;
         if (v->y > 1000.0f) {
             v->y -= 12000.0f;
@@ -676,7 +677,7 @@ void msetup_BackgroundUpdate(omObjData *obj) {
     }
     for (i = 0; i < 6; i++) {
         mdl = obj->model[10 + i];
-        v = &w->d[i];
+        v = &w->cometPos[i];
         v->y += 75.0f;
         if (v->y > 1000.0f) {
             v->y -= 12000.0f;
@@ -690,7 +691,8 @@ void msetup_BackgroundUpdate(omObjData *obj) {
 extern omObjData *msetup_BackgroundObj;
 void *HuMemAllocTag(s32, s32);
 
-// Create the scrolling background behind the lift.
+// Create the background behind the lift: three cloud walls, three starry sky walls, three big
+// stars and six shooting stars.
 omObjData *msetup_BackgroundCreate(void) {
     omObjData *obj;
     MsetupScrollWork *w;
@@ -720,11 +722,11 @@ omObjData *msetup_BackgroundCreate(void) {
         obj->model[4 + i] = mdl;
         Hu3DModelPosSet(mdl, 0.0f, y, 0.0f);
         Hu3DModelScaleSet(mdl, 1.2f, 2.0f, 1.2f);
-        w->a[i] = y;
+        w->cloudY[i] = y;
         y -= 4000.0f;
     }
-    w->rot = 0.0f;
-    y = w->rot;
+    w->cloudRot = 0.0f;
+    y = w->cloudRot;
     base = -1;
     for (i = 0; i < 3; i++) {
         if (base < 0) {
@@ -735,7 +737,7 @@ omObjData *msetup_BackgroundCreate(void) {
         obj->model[1 + i] = mdl;
         Hu3DModelPosSet(mdl, 0.0f, y, 0.0f);
         Hu3DModelScaleSet(mdl, 1.2f, 2.0f, 1.2f);
-        w->b[i] = y;
+        w->skyY[i] = y;
         y -= 4000.0f;
     }
     base = -1;
@@ -746,7 +748,7 @@ omObjData *msetup_BackgroundCreate(void) {
             mdl = Hu3DModelLink(base);
         }
         obj->model[7 + i] = mdl;
-        v = &w->c[i];
+        v = &w->starPos[i];
         v->y = 0.0f;
         msetup_StarPlace(v, 0x1FFF, 900.00006f);
         Hu3DModelPosSet(mdl, v->x, v->y, v->z);
@@ -759,7 +761,7 @@ omObjData *msetup_BackgroundCreate(void) {
             mdl = Hu3DModelLink(base);
         }
         obj->model[10 + i] = mdl;
-        v = &w->d[i];
+        v = &w->cometPos[i];
         v->y = 0.0f;
         y = msetup_StarPlace(v, 0x1FFF, 906.00006f);
         Hu3DModelPosSet(mdl, v->x, v->y, v->z);
@@ -1430,9 +1432,9 @@ extern u8 msetup_StoryRivalTbl[];
 
 // Set the board, turns and players of the current story mode stage.
 void msetup_StoryPlayersSet(void) {
-    u8 order[4];
-    s16 type;
-    u8 partner;
+    u8 others[4];
+    s16 isDuel;
+    u8 rival;
     s8 star;
     s32 n;
     s32 i;
@@ -1442,9 +1444,9 @@ void msetup_StoryPlayersSet(void) {
     u32 b;
     GwSystem.current_board_index = msetup_StoryBoardTbl[GwStory.unk0];
     GwSystem.current_game_length = 0;
-    type = msetup_StoryDuelFlagTbl[GwStory.unk0];
+    isDuel = msetup_StoryDuelFlagTbl[GwStory.unk0];
     star = 0;
-    if (type == 1) {
+    if (isDuel == 1) {
         GwSystem.total_turns = 20;
         star = 5;
     } else {
@@ -1456,13 +1458,13 @@ void msetup_StoryPlayersSet(void) {
     GwPlayer[0].cpu_difficulty = 1;
     GwPlayer[0].stat = 0;
     GwPlayer[0].coin = 0;
-    partner = msetup_StoryRivalTbl[GwStory.unk0];
-    if (partner == GwStory.unk1) {
-        partner = 1;
+    rival = msetup_StoryRivalTbl[GwStory.unk0];
+    if (rival == GwStory.unk1) {
+        rival = 1;
     }
     n = 0;
-    if (type == 1) {
-        GwPlayer[1].chr = partner;
+    if (isDuel == 1) {
+        GwPlayer[1].chr = rival;
         GwPlayer[1].star = star;
         GwPlayer[1].pad = msetup_Pads[1];
         GwPlayer[1].cpu_difficulty = GwStory.unk2;
@@ -1473,8 +1475,8 @@ void msetup_StoryPlayersSet(void) {
     c = 0;
     do {
         if (c != GwStory.unk1) {
-            if (c != partner) {
-                order[n++] = c;
+            if (c != rival) {
+                others[n++] = c;
             }
         }
         c++;
@@ -1483,14 +1485,14 @@ void msetup_StoryPlayersSet(void) {
         r = ((u32(*)(void))msetup_RandNext)();
         a = r & 3;
         b = (r >> 2) & 3;
-        c = order[a];
-        order[a] = order[b];
-        order[b] = c;
+        c = others[a];
+        others[a] = others[b];
+        others[b] = c;
     }
 
     i = 1;
     if (GwStory.unk0 >= 11) {
-        GwPlayer[i].chr = partner;
+        GwPlayer[i].chr = rival;
         GwPlayer[i].star = star;
         GwPlayer[i].pad = msetup_Pads[i];
         GwPlayer[i].cpu_difficulty = GwStory.unk2;
@@ -1499,7 +1501,7 @@ void msetup_StoryPlayersSet(void) {
         i++;
     }
     for (n = 0; i < 4; i++, n++) {
-        GwPlayer[i].chr = order[n];
+        GwPlayer[i].chr = others[n];
         GwPlayer[i].star = star;
         GwPlayer[i].pad = msetup_Pads[i];
         GwPlayer[i].cpu_difficulty = GwStory.unk2;

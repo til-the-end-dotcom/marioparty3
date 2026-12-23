@@ -46,19 +46,19 @@ typedef struct MsetupSlideWork {
     /* 0x12 */ s16 attr;
 } MsetupSlideWork;
 
-typedef struct MsStoryIcon {
+typedef struct MsSignPiece {
     /* 0x00 */ s32 file;
     /* 0x04 */ Vec ofs;
-} MsStoryIcon;
+} MsSignPiece;
 
 extern Vec *msetup_StoryPathTbl[];
-extern MsStoryIcon msetup_CharSignSparkleTbl[];
-extern MsStoryIcon msetup_LevelSignSparkleTbl[];
-extern MsStoryIcon msetup_MinigameSignSparkleTbl[];
-extern MsStoryIcon msetup_CharSignSprTbl[];
-extern MsStoryIcon msetup_LevelSign4SprTbl[];
-extern MsStoryIcon msetup_LevelSign3SprTbl[];
-extern MsStoryIcon msetup_MinigameSignSprTbl[];
+extern MsSignPiece msetup_CharSignSparkleTbl[];
+extern MsSignPiece msetup_LevelSignSparkleTbl[];
+extern MsSignPiece msetup_MinigameSignSparkleTbl[];
+extern MsSignPiece msetup_CharSignSprTbl[];
+extern MsSignPiece msetup_LevelSign4SprTbl[];
+extern MsSignPiece msetup_LevelSign3SprTbl[];
+extern MsSignPiece msetup_MinigameSignSprTbl[];
 extern Vec msetup_CloudOfsTbl[];
 extern Vec msetup_CloudRotTbl[];
 extern MsCurPos *msetup_SignCursorPosTbl[];
@@ -74,7 +74,9 @@ void Hu3DModelScaleSet(s16, f32, f32, f32);
 void Hu3DModelAttrChange(s16, s32, s32);
 void RepeatVibrator(s16, s16, s16, s16);
 
-// One sign of the story mode setup, carried by Lakitu (model 0xA0089): characters, level or Mini-Games.
+// One sign of the story mode setup, carried by Lakitu (model 0xA0089): characters, level or
+// Mini-Games. Commands: 1, 3, 4 and 7 fly to a point of its path, 2 does the same as 1 and dims
+// the choices, 5 takes input (result is the choice, -1 for back), 6 leaves upward.
 void msetup_StorySignProc(void) {
     MsetupSlideWork slide;
     Vec ofs[16];
@@ -89,8 +91,8 @@ void msetup_StorySignProc(void) {
     s16 padbuf;
     MsetupStoryWork *w;
     Vec *wp;
-    MsStoryIcon *icons;
-    MsStoryIcon *items;
+    MsSignPiece *icons;
+    MsSignPiece *items;
     Vec *mofs;
     Vec *path;
     Vec *dst;
@@ -491,9 +493,9 @@ void msetup_StorySignProc(void);
 
 // Setup before story mode: character, level and Mini-Game setting.
 void msetup_StoryMain(void) {
-    MsetupStoryWork w0;
-    MsetupStoryWork w1;
-    MsetupStoryWork w2;
+    MsetupStoryWork charSign;
+    MsetupStoryWork levelSign;
+    MsetupStoryWork miniSign;
     s16 a[8];
     s16 b[8];
     s32 i;
@@ -501,7 +503,7 @@ void msetup_StoryMain(void) {
     s16 win;
     s32 state;
     s16 last;
-    u16 r;
+    u16 chr;
 
     D_800CD280_main = 1;
     msetup_CameraSet(msetup_StoryCamera);
@@ -509,24 +511,24 @@ void msetup_StoryMain(void) {
         b[6] = -1;
         a[6] = -1;
     }
-    memset(&w0, 0, sizeof(w0));
-    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &w0;
-    w0.kind = 0;
-    w0.pos.x = 0;
-    w0.pos.y = 0;
-    w0.pos.z = 0;
-    memset(&w1, 0, sizeof(w1));
-    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &w1;
-    w1.kind = 1;
-    w1.pos.x = 0;
-    w1.pos.y = 0;
-    w1.pos.z = 0;
-    memset(&w2, 0, sizeof(w2));
-    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &w2;
-    w2.kind = 2;
-    w2.pos.x = 0;
-    w2.pos.y = 0;
-    w2.pos.z = 0;
+    memset(&charSign, 0, sizeof(charSign));
+    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &charSign;
+    charSign.kind = 0;
+    charSign.pos.x = 0;
+    charSign.pos.y = 0;
+    charSign.pos.z = 0;
+    memset(&levelSign, 0, sizeof(levelSign));
+    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &levelSign;
+    levelSign.kind = 1;
+    levelSign.pos.x = 0;
+    levelSign.pos.y = 0;
+    levelSign.pos.z = 0;
+    memset(&miniSign, 0, sizeof(miniSign));
+    omAddPrcObj(msetup_StorySignProc, 0x3F00, 0x800, 0)->user_data = &miniSign;
+    miniSign.kind = 2;
+    miniSign.pos.x = 0;
+    miniSign.pos.y = 0;
+    miniSign.pos.z = 0;
     spr = InitEspriteSlot(espFileLoad(0x140067), 0, 0);
     espAttrSet(spr, 0x4000);
     espPosSet(spr, 0xA0, 0x78);
@@ -557,103 +559,103 @@ void msetup_StoryMain(void) {
                 break;
             case 1:
                 HuAudFXPlay(0x213);
-                w0.cmd = 2;
+                charSign.cmd = 2;
                 do {
                     HuPrcVSleep();
-                } while (w0.cmd != 0);
+                } while (charSign.cmd != 0);
                 HuWinMesSet(msetup_StoryMesWin, 0x6001, -1, -1);
-                w0.cmd = 5;
+                charSign.cmd = 5;
                 do {
                     HuPrcVSleep();
-                } while (w0.cmd != 0);
+                } while (charSign.cmd != 0);
                 HuWinMesClear(msetup_StoryMesWin);
-                if (w0.result >= 0) {
-                    w0.cmd = 3;
+                if (charSign.result >= 0) {
+                    charSign.cmd = 3;
                     state++;
                 }
                 break;
             case 2:
                 HuAudFXPlay(0x213);
-                w1.cmd = 2;
+                levelSign.cmd = 2;
                 do {
                     HuPrcVSleep();
-                } while (w1.cmd != 0);
+                } while (levelSign.cmd != 0);
                 HuWinMesSet(msetup_StoryMesWin, 0x6002, -1, -1);
-                w1.cmd = 5;
+                levelSign.cmd = 5;
                 do {
                     HuPrcVSleep();
-                } while (w1.cmd != 0);
+                } while (levelSign.cmd != 0);
                 HuWinMesClear(msetup_StoryMesWin);
-                if (w1.result < 0) {
-                    w1.cmd = 3;
+                if (levelSign.result < 0) {
+                    levelSign.cmd = 3;
                     state--;
                 } else {
-                    w0.cmd = 4;
-                    w1.cmd = 4;
+                    charSign.cmd = 4;
+                    levelSign.cmd = 4;
                     state++;
                 }
                 break;
             case 3:
                 HuAudFXPlay(0x213);
-                w2.cmd = 2;
+                miniSign.cmd = 2;
                 do {
                     HuPrcVSleep();
-                } while (w2.cmd != 0);
+                } while (miniSign.cmd != 0);
                 HuWinMesSet(msetup_StoryMesWin, 0x6004, -1, -1);
                 while (HuWinStatGet(msetup_StoryMesWin) != 0) {
                     HuPrcVSleep();
                 }
                 last = -1;
-                w2.cmd = 5;
+                miniSign.cmd = 5;
                 do {
-                    if (last != w2.result) {
-                        last = w2.result;
-                        if (w2.result != 0) {
+                    if (last != miniSign.result) {
+                        last = miniSign.result;
+                        if (miniSign.result != 0) {
                             HuWinMesSet(msetup_StoryMesWin, 0x6006, -1, -1);
                         } else {
                             HuWinMesSet(msetup_StoryMesWin, 0x6005, -1, -1);
                         }
                     }
                     HuPrcVSleep();
-                } while (w2.cmd != 0);
+                } while (miniSign.cmd != 0);
                 HuWinMesClear(msetup_StoryMesWin);
-                if (w2.result < 0) {
-                    w2.cmd = 3;
-                    w0.cmd = 3;
+                if (miniSign.result < 0) {
+                    miniSign.cmd = 3;
+                    charSign.cmd = 3;
                     state--;
                 } else {
-                    w2.cmd = 7;
+                    miniSign.cmd = 7;
                     state++;
                 }
                 break;
             case 4:
                 HuAudFXPlay(0x213);
-                w0.cmd = 7;
-                w1.cmd = 7;
+                charSign.cmd = 7;
+                levelSign.cmd = 7;
                 do {
                     HuPrcVSleep();
-                } while (w1.cmd != 0);
+                } while (levelSign.cmd != 0);
                 HuWinMesSet(msetup_StoryMesWin, 0x6003, -1, -1);
                 while (HuWinStatGet(msetup_StoryMesWin) != 0) {
                     HuPrcVSleep();
                 }
                 if (HuWinChoiceWait(msetup_StoryMesWin, 0, 0) != 0) {
-                    w0.cmd = 4;
-                    w1.cmd = 4;
+                    charSign.cmd = 4;
+                    levelSign.cmd = 4;
                     state--;
                 } else {
                     state = -2;
-                    r = w0.result;
-                    if (r < 6) {
-                        GwStory.unk1 = msetup_StoryCharTbl[(s16)r];
-                        GwStory.unk2 = w1.result;
+                    chr = charSign.result;
+                    if (chr < 6) {
+                        GwStory.unk1 = msetup_StoryCharTbl[(s16)chr];
+                        GwStory.unk2 = levelSign.result;
                         GwStory.unk0 = 0;
                         GwStory.unkF = 0;
                         for (i = 0; i < 12; i++) {
                             GwStory.unk3[i] = 0;
                         }
                         GwSystem.playMode = 5;
-                        if (w2.result == 1) {
+                        if (miniSign.result == 1) {
                             _SetFlag(0x29);
                         } else {
                             _ClearFlag(0x29);
@@ -671,9 +673,9 @@ void msetup_StoryMain(void) {
                         SLSaveStory(1);
                     }
                     HuAudFXPlay(0x214);
-                    w0.cmd = 6;
-                    w1.cmd = 6;
-                    w2.cmd = 6;
+                    charSign.cmd = 6;
+                    levelSign.cmd = 6;
+                    miniSign.cmd = 6;
                 }
                 HuWinMesClear(msetup_StoryMesWin);
                 break;

@@ -48,8 +48,8 @@ typedef struct StaffFirework {
 } StaffFirework;
 
 typedef struct StaffModelDef {
-    /* 0x00 */ s32 dir;
-    /* 0x04 */ s32 file;
+    /* 0x00 */ s32 dataNum;
+    /* 0x04 */ s32 attr;
     /* 0x08 */ char unk08[2];
     /* 0x0A */ s16 motion;
     /* 0x0C */ char unk0C[0x1C];
@@ -69,30 +69,30 @@ extern f32 staff_CameraFar;
 extern f32 staff_CameraNear;
 extern s32 staff_RandSeed;
 
-typedef struct UnkBufferHeader {
+typedef struct StaffPathHeader {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *segs;
+} StaffPathHeader;
 
-typedef struct ResultFadeWork {
+typedef struct StaffSpiralWork {
     char unk_00[0x18];
-    s32 unk_18;
-    f32 unk_1C;
-    s32 unk_20;
+    s32 startX;
+    f32 startY;
+    s32 startZ;
     char unk_24[0x28];
-} ResultFadeWork;
+} StaffSpiralWork;
 void staff_SpiralSparksProcess(void);
 
 typedef struct StaffSprEntry {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ void *unk04;
-    /* 0x08 */ void *unk08;
+    /* 0x00 */ void *pos;
+    /* 0x04 */ void *speed;
+    /* 0x08 */ void *baseSpeed;
     /* 0x0C */ s16 group;
     /* 0x0E */ s16 sprite;
     /* 0x10 */ char unk10[4];
 } StaffSprEntry; // sizeof 0x14
 
-typedef struct StaffResultWork {
+typedef struct StaffFireworkWork {
     /* 0x00 */ u32 picture;
     /* 0x04 */ s16 flags;
     /* 0x06 */ s16 burstTime;
@@ -106,7 +106,7 @@ typedef struct StaffResultWork {
     /* 0x40 */ f32 swayY;
     /* 0x44 */ f32 swayZ;
     /* 0x48 */ f32 swayPhase;
-} StaffResultWork; // sizeof 0x4C
+} StaffFireworkWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 
 extern Vec staff_FlyerPosList[];
@@ -132,11 +132,13 @@ void staff_CreditsFireworkProc(void);
 void staff_CastSceneProc(void);
 void staff_EndingSceneProc(void);
 
-// Process: run the whole credits, starting each part in turn.
+// Process: run the whole credits. part[] tells each process what to do: 0 the background,
+// 1 the model on a path, 2 the pages of names, 3 Tumble and the Star, 4 fireworks, 5 the scene
+// with the characters, 6 the closing screen.
 void staff_CreditsProc(void) {
     StaffMes mes;
-    s16 flag[7];
-    s16 grp;
+    s16 part[7];
+    s16 title;
     s16 t;
     s32 i;
 
@@ -144,67 +146,67 @@ void staff_CreditsProc(void) {
     staff_CameraSet(staff_CameraDefStart);
     staff_PageSprCreate(0, 6);
     staff_PageSprCreate(1, 12);
-    flag[0] = 0;
-    omAddPrcObj(staff_DecorProc, 0x4200, 0x800, 0)->user_data = &flag[0];
-    flag[1] = 0;
-    omAddPrcObj(staff_PathModelProc, 0x4000, 0, 0)->user_data = &flag[1];
-    flag[2] = 0;
-    omAddPrcObj(staff_CreditsPageProc, 0x4000, 0, 0)->user_data = &flag[2];
-    flag[3] = 0;
-    omAddPrcObj(staff_CircleModelsProc, 0x4000, 0, 0)->user_data = &flag[3];
-    flag[4] = 0;
-    omAddPrcObj(staff_CreditsFireworkProc, 0x1000, 0, 0)->user_data = &flag[4];
-    grp = mes.group[GMesStrCreateFirst((char *)&mes, "MARIO PARTY 3 STAFF", 0, -1, -1)];
-    HuSprPosSet(grp, 0, 160, 120);
+    part[0] = 0;
+    omAddPrcObj(staff_DecorProc, 0x4200, 0x800, 0)->user_data = &part[0];
+    part[1] = 0;
+    omAddPrcObj(staff_PathModelProc, 0x4000, 0, 0)->user_data = &part[1];
+    part[2] = 0;
+    omAddPrcObj(staff_CreditsPageProc, 0x4000, 0, 0)->user_data = &part[2];
+    part[3] = 0;
+    omAddPrcObj(staff_CircleModelsProc, 0x4000, 0, 0)->user_data = &part[3];
+    part[4] = 0;
+    omAddPrcObj(staff_CreditsFireworkProc, 0x1000, 0, 0)->user_data = &part[4];
+    title = mes.group[GMesStrCreateFirst((char *)&mes, "MARIO PARTY 3 STAFF", 0, -1, -1)];
+    HuSprPosSet(title, 0, 160, 120);
     for (i = 1; i < 20; i++) {
-        HuSprAlphaSet(grp, i, 0);
-        HuSprAttrSet(grp, i, 0x8000);
+        HuSprAlphaSet(title, i, 0);
+        HuSprAttrSet(title, i, 0x8000);
     }
     WipeCreateIn(staff_ExitWipeType, 16);
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
     HuAudSeqPlay(6);
-    flag[4] = 1;
+    part[4] = 1;
     for (t = 30; t != 0; t--) {
         HuPrcVSleep();
     }
     for (i = 1; i < 20; i++) {
-        HuSprAttrReset(grp, i, 0x8000);
+        HuSprAttrReset(title, i, 0x8000);
     }
     for (t = 0x40; t <= 0x100; t += 0x40) {
         for (i = 1; i < 20; i++) {
-            HuSprAlphaSet(grp, i, t);
+            HuSprAlphaSet(title, i, t);
         }
         HuPrcVSleep();
     }
-    flag[4] = 2;
+    part[4] = 2;
     for (t = 180; t != 0; t--) {
         HuPrcVSleep();
     }
     for (t = 0xF0; t >= 0; t -= 0x10) {
         for (i = 1; i < 20; i++) {
-            HuSprAlphaSet(grp, i, t);
+            HuSprAlphaSet(title, i, t);
         }
         HuPrcVSleep();
     }
     GMesKillAllSpr((char *)&mes);
-    flag[0] = 2;
+    part[0] = 2;
     HuPrcVSleep();
-    flag[3] = 1;
-    while (flag[3] >= 0) {
+    part[3] = 1;
+    while (part[3] >= 0) {
         HuPrcVSleep();
     }
-    flag[1] = 1;
-    flag[0] = 1;
+    part[1] = 1;
+    part[0] = 1;
     for (t = 120; t != 0; t--) {
         HuPrcVSleep();
     }
-    flag[2] = 1;
-    while (flag[2] != 0) {
+    part[2] = 1;
+    while (part[2] != 0) {
         HuPrcVSleep();
     }
-    flag[1] = 2;
+    part[1] = 2;
     HuAudFXPlay(0x229);
     HuAudSeqFadeOut(240);
     for (t = 75; t != 0; t--) {
@@ -217,12 +219,12 @@ void staff_CreditsProc(void) {
     }
     staff_PageSprKill(0);
     staff_PageSprKill(1);
-    flag[1] = -1;
-    flag[0] = -1;
+    part[1] = -1;
+    part[0] = -1;
     HuPrcSleep(2);
-    flag[5] = 1;
-    omAddPrcObj(staff_CastSceneProc, 0x4000, 0x1800, 0)->user_data = &flag[5];
-    while (flag[5] != 0) {
+    part[5] = 1;
+    omAddPrcObj(staff_CastSceneProc, 0x4000, 0x1800, 0)->user_data = &part[5];
+    while (part[5] != 0) {
         HuPrcVSleep();
     }
     HuAudSeqPlay(0x4E);
@@ -238,19 +240,19 @@ void staff_CreditsProc(void) {
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    flag[5] = -1;
-    flag[6] = 1;
-    omAddPrcObj(staff_EndingSceneProc, 0x4000, 0x1000, 0)->user_data = &flag[6];
-    while (flag[6] != 0) {
+    part[5] = -1;
+    part[6] = 1;
+    omAddPrcObj(staff_EndingSceneProc, 0x4000, 0x1000, 0)->user_data = &part[6];
+    while (part[6] != 0) {
         HuPrcVSleep();
     }
     WipeCreateIn(11, 0x18);
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    flag[6] = 1;
+    part[6] = 1;
     HuAudFXPlay(0x22A);
-    while (flag[6] != 0) {
+    while (part[6] != 0) {
         HuPrcVSleep();
     }
     while (1) {

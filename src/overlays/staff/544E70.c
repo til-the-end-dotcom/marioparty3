@@ -18,23 +18,23 @@ typedef struct Particle30 {
     /* 0x24 */ Vec vel;
 } Particle30; // sizeof 0x30
 Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
-typedef struct StaffResultParticle {
+typedef struct StaffBurstParticle {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
     /* 0x02 */ u8 b;
     /* 0x03 */ u8 a;
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x04 */ f32 speed;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 x;
+    /* 0x10 */ f32 y;
+    /* 0x14 */ f32 z;
+    /* 0x18 */ f32 delay;
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-} StaffResultParticle; // sizeof 0x30
+    /* 0x24 */ f32 targetX;
+    /* 0x28 */ f32 targetY;
+    /* 0x2C */ f32 used;
+} StaffBurstParticle; // sizeof 0x30
 void staff_UpdateBurst(s16 model);
 void staff_UpdateTrail(s16 modelId);
 typedef struct SplinePath {
@@ -71,8 +71,8 @@ typedef struct StaffFirework {
     /* 0x18 */ Vec start;
 } StaffFirework;
 typedef struct StaffModelDef {
-    /* 0x00 */ s32 dir;
-    /* 0x04 */ s32 file;
+    /* 0x00 */ s32 dataNum;
+    /* 0x04 */ s32 attr;
     /* 0x08 */ char unk08[2];
     /* 0x0A */ s16 motion;
     /* 0x0C */ char unk0C[0x1C];
@@ -89,19 +89,19 @@ extern Vec staff_CameraFixedTarget;
 extern Vec staff_CameraFixedEye;
 extern f32 staff_CameraFar;
 extern f32 staff_CameraNear;
-typedef struct UnkBufferHeader {
+typedef struct StaffPathHeader {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
-typedef struct ResultFadeWork {
+    /* 0x0C */ void *segs;
+} StaffPathHeader;
+typedef struct StaffSpiralWork {
     char unk_00[0x18];
-    s32 unk_18;
-    f32 unk_1C;
-    s32 unk_20;
+    s32 startX;
+    f32 startY;
+    s32 startZ;
     char unk_24[0x28];
-} ResultFadeWork;
+} StaffSpiralWork;
 void staff_SpiralSparksProcess(void);
-typedef struct StaffResultWork {
+typedef struct StaffFireworkWork {
     /* 0x00 */ u32 picture;
     /* 0x04 */ s16 flags;
     /* 0x06 */ s16 burstTime;
@@ -115,7 +115,7 @@ typedef struct StaffResultWork {
     /* 0x40 */ f32 swayY;
     /* 0x44 */ f32 swayZ;
     /* 0x48 */ f32 swayPhase;
-} StaffResultWork; // sizeof 0x4C
+} StaffFireworkWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 extern Vec staff_FlyerPosList[];
 s32 staff_RandUpdate(void);
@@ -373,8 +373,8 @@ void staff_PathEval(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void staff_PathFree(UnkBufferHeader *path) {
-    HuMemFree(path->unk_0C);
+void staff_PathFree(StaffPathHeader *path) {
+    HuMemFree(path->segs);
     HuMemFree(path);
 }
 
@@ -394,7 +394,7 @@ extern s32 staff_CircleModelList[2];
 extern Vec staff_CircleCenterList[2];
 extern f32 staff_CircleLimitList[2];
 
-// Process: move two models around circles.
+// Process: bring Tumble and the Millennium Star round on two arcs.
 void staff_CircleModelsProc(void) {
     f32 rot = 0.0f;
     s16 *state = HuPrcCurrentGet()->user_data;
@@ -481,7 +481,7 @@ extern s32 staff_PathPointList[];
 extern s32 staff_PathPointList2[];
 PathInfo *staff_PathCreate(Vec *pts, s16 flags);
 
-// Process: fly a model along two paths.
+// Process: fly the model 0xA015F in along one path and out along another.
 void staff_PathModelProc(void) {
     f32 t;
     s16 *state = HuPrcCurrentGet()->user_data;
@@ -553,7 +553,7 @@ void staff_PathModelProc(void) {
             staff_PathEval(path, t * 0.5f, &pos);
             Hu3DModelPosSet(model, pos.x, pos.y, pos.z);
             if (done) {
-                staff_PathFree((UnkBufferHeader *)path);
+                staff_PathFree((StaffPathHeader *)path);
                 path = NULL;
                 *state = 0;
             }
@@ -584,25 +584,26 @@ void staff_PathModelProc(void) {
     }
 }
 
-typedef struct StaffEntry3C {
+typedef struct StaffActorSlot {
     /* 0x00 */ char unk00[0x1C];
-    /* 0x1C */ s16 unk1C;
+    /* 0x1C */ s16 model;
     /* 0x1E */ char unk1E[0x1C];
-    /* 0x3A */ s16 unk3A;
-} StaffEntry3C; // sizeof 0x3C
+    /* 0x3A */ s16 flags;
+} StaffActorSlot; // sizeof 0x3C
 
-// Find the actor that owns a model and hide its extra models.
-void staff_ActorPartHide(void *arg0, s16 id) {
-    StaffEntry3C *entry = **(StaffEntry3C ***)((u8 *)arg0 + 0x8C);
+// Mark the actor that owns a model for replacement, once it has been shown; the actor process
+// then loads the next one from the table into its place.
+void staff_ActorRetire(void *proc, s16 model) {
+    StaffActorSlot *entry = **(StaffActorSlot ***)((u8 *)proc + 0x8C);
     s32 i;
 
     for (i = 0; i < 3; i++, entry++) {
-        if (entry->unk3A == 3 && entry->unk1C == id) {
+        if (entry->flags == 3 && entry->model == model) {
             break;
         }
     }
     if (i < 3) {
-        entry->unk3A |= 4;
+        entry->flags |= 4;
     }
 }
 
@@ -616,27 +617,27 @@ typedef struct StaffActorDef {
     /* 0x04 */ s32 file;
     /* 0x08 */ s32 motFile;
     /* 0x0C */ StaffVec16 pos;
-    /* 0x12 */ u16 unk12;
-    /* 0x14 */ s16 unk14;
+    /* 0x12 */ u16 kind;
+    /* 0x14 */ s16 param;
     /* 0x16 */ s16 anim;
 } StaffActorDef; // sizeof 0x18
 typedef struct StaffActor {
-    /* 0x00 */ Vec unk00;
-    /* 0x0c */ f32 unkC;
-    /* 0x10 */ f32 unk10;
+    /* 0x00 */ Vec base;
+    /* 0x0c */ f32 angle;
+    /* 0x10 */ f32 offsetY;
     /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x18 */ f32 phase;
     /* 0x1c */ s16 model;
     /* 0x1e */ s16 mot;
-    /* 0x20 */ s16 unk20;
+    /* 0x20 */ s16 faceAnim;
     /* 0x22 */ StaffVec16 pos;
-    /* 0x28 */ s16 unk28[4];
-    /* 0x30 */ s16 unk30;
+    /* 0x28 */ s16 parts[4];
+    /* 0x30 */ s16 partAnim;
     /* 0x32 */ s16 anim;
-    /* 0x34 */ u16 unk34;
-    /* 0x36 */ s16 unk36;
+    /* 0x34 */ u16 kind;
+    /* 0x36 */ s16 step;
     /* 0x38 */ s16 timer;
-    /* 0x3a */ s16 unk3A;
+    /* 0x3a */ s16 flags;
 } StaffActor; // sizeof 0x3C
 typedef struct StaffActorWork {
     /* 0x00 */ StaffActor *actors;
@@ -647,8 +648,9 @@ typedef struct StaffActorWork {
 } StaffActorWork; // sizeof 0xC
 extern s16 staff_PartOffsetList[];
 
-// Move an actor's models according to its kind.
-s16 staff_ActorPosSet(Process *proc, s16 *model, s16 *mot, Vec *pos) {
+// Give the next of the three actors to a page entry: show its models at pos plus the actor's own
+// offset, and return its number (-1 if it is not ready).
+s16 staff_ActorAttach(Process *proc, s16 *model, s16 *mot, Vec *pos) {
     StaffActorWork *work = proc->user_data;
     s16 index = work->next;
     StaffActor *actor = &work->actors[index];
@@ -658,45 +660,45 @@ s16 staff_ActorPosSet(Process *proc, s16 *model, s16 *mot, Vec *pos) {
     s16 part;
     s32 i;
 
-    if (actor->unk3A == 0) {
+    if (actor->flags == 0) {
         *model = -1;
         *mot = -1;
         return -1;
     }
-    actor->unk3A |= 2;
+    actor->flags |= 2;
     *model = actor->model;
     *mot = actor->mot;
-    actor->unk00 = *pos;
+    actor->base = *pos;
     x = pos->x + actor->pos.x;
     y = pos->y + actor->pos.y;
     z = pos->z + actor->pos.z;
-    switch ((s16)actor->unk34) {
+    switch ((s16)actor->kind) {
         case 4:
-            Hu3DModelPosSet(actor->model, x - actor->unk36, y, z);
+            Hu3DModelPosSet(actor->model, x - actor->step, y, z);
             Hu3DModelAttrChange(actor->model, 4, 0);
-            Hu3DModelPosSet(actor->unk28[0], x + actor->unk36, y, z);
-            Hu3DModelAttrChange(actor->unk28[0], 4, 0);
+            Hu3DModelPosSet(actor->parts[0], x + actor->step, y, z);
+            Hu3DModelAttrChange(actor->parts[0], 4, 0);
             break;
         case 7:
             Hu3DModelPosSet(actor->model, x, y, z);
             Hu3DModelAttrChange(actor->model, 4, 0);
             for (i = 0; i < 4; i++) {
-                part = actor->unk28[i];
+                part = actor->parts[i];
                 Hu3DModelPosSet(part, x + staff_PartOffsetList[i], y, z);
                 Hu3DModelAttrChange(part, 4, 0);
             }
             break;
         case 8:
-            Hu3DModelPosSet(actor->model, x - actor->unk36, y, z);
+            Hu3DModelPosSet(actor->model, x - actor->step, y, z);
             Hu3DModelAttrChange(actor->model, 4, 0);
-            Hu3DModelPosSet(actor->unk28[0], x + actor->unk36, y, z);
-            Hu3DModelAttrChange(actor->unk28[0], 4, 0);
+            Hu3DModelPosSet(actor->parts[0], x + actor->step, y, z);
+            Hu3DModelAttrChange(actor->parts[0], 4, 0);
             break;
         case 10:
-            Hu3DModelPosSet(actor->model, x - actor->unk36, y, z);
+            Hu3DModelPosSet(actor->model, x - actor->step, y, z);
             Hu3DModelAttrChange(actor->model, 4, 0);
-            Hu3DModelPosSet(actor->unk28[0], x + actor->unk36, y, z);
-            Hu3DModelAttrChange(actor->unk28[0], 4, 0);
+            Hu3DModelPosSet(actor->parts[0], x + actor->step, y, z);
+            Hu3DModelAttrChange(actor->parts[0], 4, 0);
             break;
         case 0:
         default:
@@ -710,13 +712,13 @@ s16 staff_ActorPosSet(Process *proc, s16 *model, s16 *mot, Vec *pos) {
     return index;
 }
 
-// Find the actor that owns a model and show its extra models.
-void staff_ActorPartShow(void *arg0, s16 id, Vec *pos) {
-    StaffEntry3C *entry = **(StaffEntry3C ***)((u8 *)arg0 + 0x8C);
+// Move the base position of the actor that owns a model.
+void staff_ActorFollow(void *proc, s16 model, Vec *pos) {
+    StaffActorSlot *entry = **(StaffActorSlot ***)((u8 *)proc + 0x8C);
     s32 i;
 
     for (i = 0; i < 3; i++, entry++) {
-        if (entry->unk3A == 3 && entry->unk1C == id) {
+        if (entry->flags == 3 && entry->model == model) {
             break;
         }
     }
@@ -742,8 +744,8 @@ StaffActorDef *staff_ActorListCreate(StaffActor *actor, StaffActorDef *def) {
 
     for (i = 0; i < 3; i++, actor++, def++) {
         hasAnim = FALSE;
-        actor->unk3A = 1;
-        actor->unk34 = def->unk12;
+        actor->flags = 1;
+        actor->kind = def->kind;
         actor->pos = def->pos;
         model = ModelRead3(def->file, 0x2AD);
         Hu3DMotionAttrChange(model, -1, 2);
@@ -774,7 +776,8 @@ StaffActorDef *staff_ActorListCreate(StaffActor *actor, StaffActorDef *def) {
 }
 
 StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def);
-// Set up one actor from its table entry.
+// Delete what an actor was showing and load the next table entry (a scale of 0 ends the table).
+// The loading is spread over several frames.
 StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
     void *data;
     s16 model;
@@ -786,19 +789,19 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
     s16 hasAnim;
     s32 i;
 
-    actor->unk3A = 0;
-    switch ((s16)actor->unk34) {
+    actor->flags = 0;
+    switch ((s16)actor->kind) {
         case 7:
             for (i = 0; i < 4; i++) {
-                Hu3DModelKill(actor->unk28[i]);
+                Hu3DModelKill(actor->parts[i]);
             }
-            HmfAnimKill(actor->unk20);
-            HmfAnimKill(actor->unk30);
+            HmfAnimKill(actor->faceAnim);
+            HmfAnimKill(actor->partAnim);
             break;
         case 4:
         case 8:
         case 10:
-            Hu3DModelKill(actor->unk28[0]);
+            Hu3DModelKill(actor->parts[0]);
             break;
         case 12:
             HuAuraKill(actor->model);
@@ -818,7 +821,7 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
     if (def->scale == 0.0f) {
         return def;
     }
-    actor->unk34 = def->unk12;
+    actor->kind = def->kind;
     hasAnim = FALSE;
     data = DataRead(def->file);
     HuPrcVSleep();
@@ -852,33 +855,33 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
         Hu3DMotionAttrChange(model, -1, 2);
         actor->mot = mot;
     }
-    switch ((s16)actor->unk34) {
+    switch ((s16)actor->kind) {
         case 1:
-            actor->unk36 = 0;
-            actor->unkC = actor->unk10 = actor->unk14 = 0.0f;
-            actor->unk18 = 90.0f;
+            actor->step = 0;
+            actor->angle = actor->offsetY = actor->unk14 = 0.0f;
+            actor->phase = 90.0f;
             Hu3DModelRotSet(model, 0.0f, 90.0f, 0.0f);
             break;
         case 2:
-            actor->unk36 = 0;
-            actor->timer = def->unk14;
-            actor->unk18 = 0.0f;
-            actor->unkC = actor->unk10 = actor->unk14 = actor->unk18;
+            actor->step = 0;
+            actor->timer = def->param;
+            actor->phase = 0.0f;
+            actor->angle = actor->offsetY = actor->unk14 = actor->phase;
             break;
         case 3:
-            actor->unk18 = 0.0f;
-            actor->unk36 = 30;
-            actor->unkC = 0.0f;
+            actor->phase = 0.0f;
+            actor->step = 30;
+            actor->angle = 0.0f;
             Hu3DModelColorChangeInit(model);
             Hu3DModelTPLvlSet(model, 255);
             break;
         case 4:
-            actor->unk36 = def->unk14;
+            actor->step = def->param;
             data = DataRead(0xA00C3);
             HuPrcVSleep();
             HuPrcVSleep();
             part = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0x2AD);
-            actor->unk28[0] = part;
+            actor->parts[0] = part;
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
             Hu3DMotionCopy(part, mot);
             Hu3DMotionAttrChange(part, -1, 2);
@@ -888,20 +891,20 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             break;
         case 5:
         case 11:
-            actor->unk18 = 0.0f;
+            actor->phase = 0.0f;
             break;
         case 6:
-            actor->unk18 = actor->unkC = actor->unk10 = actor->unk14 = 0.0f;
+            actor->phase = actor->angle = actor->offsetY = actor->unk14 = 0.0f;
             actor->timer = 0;
-            actor->unk36 = 0;
+            actor->step = 0;
             break;
         case 7:
             data = DataRead(0xA008C);
             HuPrcVSleep();
             HuPrcVSleep();
             hasAnim = TRUE;
-            actor->unk20 = HmfAnimCreate(HmfModelData[model].hmf, data, 0, "c201n_00_DEF");
-            HmfAnimTimeSet(actor->unk20, 5);
+            actor->faceAnim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, "c201n_00_DEF");
+            HmfAnimTimeSet(actor->faceAnim, 5);
             HuMemMemoryFreePerm(data);
             HuPrcVSleep();
             for (i = 0; i < 4; i++) {
@@ -915,10 +918,10 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
                         data = DataRead(0xA008D);
                         HuPrcVSleep();
                         HuPrcVSleep();
-                        actor->unk30 = HmfAnimCreate(HmfModelData[(s16)child].hmf, data, 0, "c201n_00_DEF");
+                        actor->partAnim = HmfAnimCreate(HmfModelData[(s16)child].hmf, data, 0, "c201n_00_DEF");
                         HuMemMemoryFreePerm(data);
                         HuPrcVSleep();
-                        HmfAnimTimeSet(actor->unk30, 8);
+                        HmfAnimTimeSet(actor->partAnim, 8);
                         Hu3DModelRemakeStatic(child);
                         Hu3DModelDynamicFree(child);
                         break;
@@ -938,15 +941,15 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
                         Hu3DModelDynamicFree(child);
                         break;
                     case 2:
-                        link = actor->unk28[1];
+                        link = actor->parts[1];
                         link = Hu3DModelLink(link);
                         break;
                     case 3:
-                        link = actor->unk28[0];
+                        link = actor->parts[0];
                         link = Hu3DModelLink(link);
                         break;
                 }
-                actor->unk28[i] = link;
+                actor->parts[i] = link;
                 Hu3DMotionAttrChange(link, -1, 2);
                 Hu3DModelScaleSet(link, def->scale, def->scale, def->scale);
                 HuPrcVSleep();
@@ -956,8 +959,8 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             break;
         case 8:
             part = Hu3DModelLink(model);
-            actor->unk28[0] = part;
-            actor->unk36 = def->unk14;
+            actor->parts[0] = part;
+            actor->step = def->param;
             Hu3DMotionAttrChange(part, -1, 2);
             Hu3DMotionTimeSet(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
@@ -966,8 +969,8 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             break;
         case 10:
             part = Hu3DModelLink(model);
-            actor->unk28[0] = part;
-            actor->unk36 = def->unk14;
+            actor->parts[0] = part;
+            actor->step = def->param;
             Hu3DMotionAttrChange(part, -1, 2);
             Hu3DMotionTimeSet(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
@@ -978,12 +981,12 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             HuAuraCreateDefault(model);
             break;
         case 9:
-            Hu3DModelRotSet(model, -30.0f, def->unk14, 0.0f);
+            Hu3DModelRotSet(model, -30.0f, def->param, 0.0f);
             break;
         case 0:
         default:
-            if (def->unk14 != 0) {
-                Hu3DModelRotSet(model, 0.0f, def->unk14, 0.0f);
+            if (def->param != 0) {
+                Hu3DModelRotSet(model, 0.0f, def->param, 0.0f);
             }
             break;
     }
@@ -991,7 +994,7 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
         Hu3DModelRemakeStatic(model);
     }
     Hu3DModelDynamicFree(model);
-    actor->unk3A = 1;
+    actor->flags = 1;
     def++;
     HuPrcVSleep();
     return def;
@@ -1015,53 +1018,53 @@ void staff_ActorMoveProc(void) {
     base = HuPrcCurrentGet()->user_data;
     while (TRUE) {
         for (a = base, i = 0; i < 3; i++, a++) {
-            if (a->unk3A != 3) {
+            if (a->flags != 3) {
                 continue;
             }
-            x = a->pos.x + a->unk00.x;
-            y = a->pos.y + a->unk00.y;
-            z = a->pos.z + a->unk00.z;
+            x = a->pos.x + a->base.x;
+            y = a->pos.y + a->base.y;
+            z = a->pos.z + a->base.z;
             model = a->model;
-            switch ((s16)a->unk34) {
+            switch ((s16)a->kind) {
                 case 1:
-                    ang = a->unk10;
+                    ang = a->offsetY;
                     ang += 2.0f;
                     if (ang >= 360.0f) {
                         ang -= 360.0f;
-                        a->unk36 = 0;
+                        a->step = 0;
                     }
-                    a->unk10 = ang;
+                    a->offsetY = ang;
                     dx = sindf(ang) * 120.0f;
-                    rot = a->unk18;
-                    switch (a->unk36) {
+                    rot = a->phase;
+                    switch (a->step) {
                         case 0:
                             if (ang > 60.0f) {
-                                a->unk36++;
+                                a->step++;
                             }
                             break;
                         case 1:
                             rot -= 6.0f;
                             if (rot <= -90.0f) {
                                 rot = -90.0f;
-                                a->unk36++;
+                                a->step++;
                             }
                             break;
                         case 2:
                             if (ang > 240.0f) {
-                                a->unk36++;
+                                a->step++;
                             }
                             break;
                         case 3:
                             rot += 6.0f;
                             if (rot >= 90.0f) {
                                 rot = 90.0f;
-                                a->unk36++;
+                                a->step++;
                             }
                             break;
                         case 4:
                             break;
                     }
-                    a->unk18 = rot;
+                    a->phase = rot;
                     if (rot >= 360.0f) {
                         rot -= 360.0f;
                     } else if (rot < 0.0f) {
@@ -1071,129 +1074,129 @@ void staff_ActorMoveProc(void) {
                     Hu3DModelRotSet(model, 0.0f, rot, 0.0f);
                     break;
                 case 2:
-                    switch (a->unk36) {
+                    switch (a->step) {
                         case 0:
                             ang = a->timer / 15.0f;
-                            a->unk10 += ang;
-                            if (a->timer <= a->unk10) {
-                                a->unk18 = 8.0f;
-                                a->unk36++;
+                            a->offsetY += ang;
+                            if (a->timer <= a->offsetY) {
+                                a->phase = 8.0f;
+                                a->step++;
                             }
                             break;
                         case 1:
-                            a->unk18 += 8.0f;
-                            a->unk10 -= a->unk18;
-                            if (a->unk10 <= 0.0f) {
-                                a->unk10 = 0.0f;
-                                a->unk18 = 0.0f;
-                                a->unk36++;
+                            a->phase += 8.0f;
+                            a->offsetY -= a->phase;
+                            if (a->offsetY <= 0.0f) {
+                                a->offsetY = 0.0f;
+                                a->phase = 0.0f;
+                                a->step++;
                             }
                             break;
                         case 2:
-                            a->unk18 += 60.0f;
-                            if (a->unk18 >= 180.0f) {
-                                a->unk18 = 0.0f;
-                                a->unk36++;
+                            a->phase += 60.0f;
+                            if (a->phase >= 180.0f) {
+                                a->phase = 0.0f;
+                                a->step++;
                             }
-                            ang = sindf(a->unk18) * 10.0f;
-                            a->unk10 = ang;
+                            ang = sindf(a->phase) * 10.0f;
+                            a->offsetY = ang;
                             break;
                         case 3:
-                            a->unk18 += 1.0f;
-                            if (a->unk18 > 15.0f) {
-                                a->unk18 = 0.0f;
-                                a->unk36 = 0;
+                            a->phase += 1.0f;
+                            if (a->phase > 15.0f) {
+                                a->phase = 0.0f;
+                                a->step = 0;
                             }
                             break;
                     }
-                    Hu3DModelPosSet(model, x, y + a->unk10, z);
+                    Hu3DModelPosSet(model, x, y + a->offsetY, z);
                     break;
                 case 4:
-                    Hu3DModelPosSet(model, x - a->unk36, y, z);
-                    Hu3DModelPosSet(a->unk28[0], x + a->unk36, y, z);
+                    Hu3DModelPosSet(model, x - a->step, y, z);
+                    Hu3DModelPosSet(a->parts[0], x + a->step, y, z);
                     break;
                 case 11:
-                    dx = a->unk18;
+                    dx = a->phase;
                     dx += 4.0f;
                     if (dx >= 360.0f) {
                         dx -= 360.0f;
                     }
-                    a->unk18 = dx;
+                    a->phase = dx;
                     ang = sindf(dx) * 15.0f;
                     Hu3DModelPosSet(model, x, ang + y, z);
                     break;
                 case 5:
-                    ang = a->unk18;
+                    ang = a->phase;
                     ang += 2.4f;
                     if (ang >= 360.0f) {
                         ang -= 360.0f;
                     }
-                    a->unk18 = ang;
+                    a->phase = ang;
                     dx = sindf(ang) * 50.0f;
                     Hu3DModelPosSet(model, dx + x, y, z);
                     break;
                 case 6:
-                    switch (a->unk36) {
+                    switch (a->step) {
                         case 0:
                             if (a->timer == 0) {
                                 j = staff_RandMod(380) - 190;
-                                a->unkC = j;
+                                a->angle = j;
                                 Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
                                 f = 6.0f;
-                                a->unk36++;
+                                a->step++;
                             } else {
                                 a->timer--;
                             }
                             break;
                         case 1:
-                            a->unk10 += f;
+                            a->offsetY += f;
                             f -= 0.2f;
-                            if (a->unk10 <= 0.0f) {
-                                a->unk10 = 0.0f;
+                            if (a->offsetY <= 0.0f) {
+                                a->offsetY = 0.0f;
                                 Hu3DModelScaleSet(model, 1.0f, 0.75f, 1.0f);
-                                a->unk36++;
+                                a->step++;
                             }
                             break;
                         case 2:
                             a->timer = (u8)(rand8() & 0xF) + 15;
-                            a->unk36 = 0;
+                            a->step = 0;
                             Hu3DModelScaleSet(model, 1.0f, 0.5f, 1.0f);
                             break;
                     }
-                    Hu3DModelPosSet(model, x + a->unkC, y + a->unk10, z);
+                    Hu3DModelPosSet(model, x + a->angle, y + a->offsetY, z);
                     break;
                 case 7:
                     Hu3DModelPosSet(model, x, y, z);
                     for (j = 0; j < 4; j++) {
-                        Hu3DModelPosSet(a->unk28[j], x + staff_PartOffsetList[j], y, z);
+                        Hu3DModelPosSet(a->parts[j], x + staff_PartOffsetList[j], y, z);
                     }
                     break;
                 case 8:
-                    Hu3DModelPosSet(model, x - a->unk36, y, z);
-                    Hu3DModelPosSet(a->unk28[0], x + a->unk36, y, z);
+                    Hu3DModelPosSet(model, x - a->step, y, z);
+                    Hu3DModelPosSet(a->parts[0], x + a->step, y, z);
                     break;
                 case 10:
-                    Hu3DModelPosSet(model, x - a->unk36, y, z);
-                    Hu3DModelPosSet(a->unk28[0], x + a->unk36, y, z);
+                    Hu3DModelPosSet(model, x - a->step, y, z);
+                    Hu3DModelPosSet(a->parts[0], x + a->step, y, z);
                     break;
                 case 3:
-                    if (a->unk36 == 0) {
-                        a->unkC += 12.0f;
-                        if (a->unkC >= 360.0f) {
-                            a->unkC = 0.0f;
-                            a->unk36 = 30;
+                    if (a->step == 0) {
+                        a->angle += 12.0f;
+                        if (a->angle >= 360.0f) {
+                            a->angle = 0.0f;
+                            a->step = 30;
                         }
-                        f = (cosdf(a->unkC) + 1.0f) * 127.0f;
+                        f = (cosdf(a->angle) + 1.0f) * 127.0f;
                         Hu3DModelTPLvlSet(model, f);
                     } else {
                         Hu3DModelTPLvlSet(model, 0xFF);
-                        a->unk36--;
+                        a->step--;
                     }
-                    a->unk18 += 3.0f;
-                    if (a->unk18 > 360.0f) {
-                        a->unk18 -= 360.0f;
+                    a->phase += 3.0f;
+                    if (a->phase > 360.0f) {
+                        a->phase -= 360.0f;
                     }
-                    f = cosdf(a->unk18) * 60.0f;
+                    f = cosdf(a->phase) * 60.0f;
                     Hu3DModelRotSet(model, 0.0f, f, 0.0f);
                 case 0:
                 default:
@@ -1241,7 +1244,7 @@ void staff_ActorProc(void) {
             }
         }
         for (actor = actors, i = 0; i < 3; i++, actor++) {
-            if (actor->unk3A != 0 && (actor->unk3A & 4)) {
+            if (actor->flags != 0 && (actor->flags & 4)) {
                 def = staff_ActorDefApply(actor, def);
             }
         }
@@ -1249,22 +1252,22 @@ void staff_ActorProc(void) {
     }
     omDelPrcObj(proc);
     for (actor = actors, i = 0; i < 3; i++, actor++) {
-        if (actor->unk3A == 0) {
+        if (actor->flags == 0) {
             continue;
         }
-        actor->unk3A = 0;
-        switch ((s16)actor->unk34) {
+        actor->flags = 0;
+        switch ((s16)actor->kind) {
             case 7:
                 for (i = 0; i < 4; i++) {
-                    Hu3DModelKill(actor->unk28[i]);
+                    Hu3DModelKill(actor->parts[i]);
                 }
-                HmfAnimKill(actor->unk20);
-                HmfAnimKill(actor->unk30);
+                HmfAnimKill(actor->faceAnim);
+                HmfAnimKill(actor->partAnim);
                 break;
             case 4:
             case 8:
             case 10:
-                Hu3DModelKill(actor->unk28[0]);
+                Hu3DModelKill(actor->parts[0]);
                 break;
             case 12:
                 HuAuraKill(actor->model);
@@ -1289,8 +1292,8 @@ void staff_ActorProc(void) {
     }
 }
 
-// Move every sprite of a group.
-void staff_SprGrpMove(s16 group, s16 member, s16 dx, s16 dy) {
+// Move one sprite of a group by (dx, dy).
+void staff_SprMemberMove(s16 group, s16 member, s16 dx, s16 dy) {
     HuSprGrp *grp = HuSprGrpData[group];
     HuSprite *sprite = grp->members[member];
 
@@ -1301,8 +1304,8 @@ void staff_SprGrpMove(s16 group, s16 member, s16 dx, s16 dy) {
     }
 }
 
-// Set one value of a sprite in a group, marking the group changed.
-void staff_SprMemberValueSet(s16 group, s16 member, s16 value) {
+// Set the Y position of one sprite of a group.
+void staff_SprMemberYSet(s16 group, s16 member, s16 value) {
     f32 fvalue = value;
     HuSprGrp *grp = HuSprGrpData[group];
     HuSprite *sprite = grp->members[member];
@@ -1329,7 +1332,7 @@ extern u16 staff_PageSprNum2;
 extern s32 staff_PageSprFileList[];
 extern s32 staff_PageSprFileList2[];
 
-// Create one set of the page sprite groups.
+// Load the letter pictures of one font and create its lines of sprites.
 void staff_PageSprCreate(s16 type, s16 count) {
     StaffSprSlot *slots;
     StaffSprSlot *slot;
@@ -1395,7 +1398,7 @@ void staff_PageSprCreate(s16 type, s16 count) {
     }
 }
 
-// Free one set of the page sprite groups.
+// Free one font and its lines of text.
 void staff_PageSprKill(s16 type) {
     StaffSprSlot *slots;
     StaffSprSlot *slot;
@@ -1440,7 +1443,7 @@ void staff_PageSprKill(s16 type) {
     }
 }
 
-// Show or hide one page sprite group.
+// Show or hide one line of text.
 void staff_PageSprShow(s16 type, s16 index, s16 show) {
     StaffSprSlot *entry;
     s16 group;
@@ -1471,7 +1474,7 @@ void staff_PageSprShow(s16 type, s16 index, s16 show) {
     }
 }
 
-// Move one page sprite group.
+// Move one line of text.
 void staff_PageSprPosSet(s16 type, s16 index, s16 x, s16 y) {
     StaffSprSlot *entry;
 
@@ -1489,7 +1492,8 @@ void staff_PageSprPosSet(s16 type, s16 index, s16 x, s16 y) {
     }
 }
 
-// Set which pictures a page sprite group shows.
+// Write a line of text with letter sprites, centered on (x, y). id is a message number or a
+// pointer to the text; only capital letters, spaces and a few symbols are drawn.
 void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y) {
     s16 pos[24];
     StaffSprSlot *entry;
@@ -1497,14 +1501,14 @@ void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y) {
     u8 *text;
     s16 max;
     u8 *str;
-    u8 *mess;
+    u8 *mesBuf;
     s16 group;
-    s16 adjust;
+    s16 iAdjust;
     s16 width;
-    s16 member;
+    s16 count;
     s32 i;
     u8 c;
-    s16 space;
+    s16 charWidth;
     s16 dx;
     s16 dy;
     s16 px;
@@ -1515,36 +1519,36 @@ void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y) {
             entry = &staff_PageSprSlots[index];
             sprites = staff_PageSprDefList;
             max = 24;
-            adjust = -2;
-            space = 10;
+            iAdjust = -2;
+            charWidth = 10;
             break;
         case 1:
             entry = &staff_PageSprSlots2[index];
             sprites = staff_PageSprDefList2;
             max = 28;
-            adjust = 0;
-            space = 10;
+            iAdjust = 0;
+            charWidth = 10;
             break;
     }
     group = entry->group;
-    member = entry->count;
-    if (member != 0) {
-        for (i = 0; i < member; i++) {
+    count = entry->count;
+    if (count != 0) {
+        for (i = 0; i < count; i++) {
             HuSprAttrSet(group, i, 0x8000);
         }
     }
     entry->x = x;
     entry->y = y;
-    mess = NULL;
+    mesBuf = NULL;
     if ((u32)id > 0x80000000) {
         text = (u8 *)id;
     } else {
-        mess = text = HuStrRead(id);
+        mesBuf = text = HuStrRead(id);
     }
     str = text;
     width = 0;
-    member = 1;
-    while (member < max) {
+    count = 1;
+    while (count < max) {
         c = *str;
         if (c == 0) {
             break;
@@ -1553,53 +1557,53 @@ void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y) {
             c -= 0x20;
         }
         if (c == 0x10 || c == 0x20 || c == 0x1A) {
-            width += space;
+            width += charWidth;
         } else if ((u8)(c - 'A') < 26) {
             c -= 'A';
-            HuSprResSet(group, member, sprites[c], 0);
-            if (member != 0) {
-                HuSprParentSet(group, member, 0);
+            HuSprResSet(group, count, sprites[c], 0);
+            if (count != 0) {
+                HuSprParentSet(group, count, 0);
             }
-            pos[member] = width;
-            width += space;
+            pos[count] = width;
+            width += charWidth;
             if (c == 8) {
-                width += adjust;
+                width += iAdjust;
             }
-            member++;
+            count++;
         } else if (c == 0x33) {
-            HuSprResSet(group, member, sprites[26], 0);
-            if (member != 0) {
-                HuSprParentSet(group, member, 0);
+            HuSprResSet(group, count, sprites[26], 0);
+            if (count != 0) {
+                HuSprParentSet(group, count, 0);
             }
-            pos[member] = width;
-            width += space;
-            member++;
+            pos[count] = width;
+            width += charWidth;
+            count++;
         } else if ((u8)(c - 0x5B) < 2) {
             c -= 'A';
-            HuSprResSet(group, member, sprites[c], 0);
-            if (member != 0) {
-                HuSprParentSet(group, member, 0);
+            HuSprResSet(group, count, sprites[c], 0);
+            if (count != 0) {
+                HuSprParentSet(group, count, 0);
             }
-            pos[member] = width;
-            width += space;
-            member++;
+            pos[count] = width;
+            width += charWidth;
+            count++;
         }
         str++;
     }
-    if (width > space) {
-        width -= space;
+    if (width > charWidth) {
+        width -= charWidth;
     }
     dx = -(width >> 1);
     dy = 0;
     HuSprPosSet(group, 0, entry->x, entry->y);
-    for (i = 1; i < member; i++) {
+    for (i = 1; i < count; i++) {
         px = dx + pos[i];
         HuSprPosSet(group, i, px, dy);
         HuSprAttrReset(group, i, 0x8000);
     }
-    entry->count = member;
-    if (mess != NULL) {
-        HuStrFree(mess);
+    entry->count = count;
+    if (mesBuf != NULL) {
+        HuStrFree(mesBuf);
     }
 }
 

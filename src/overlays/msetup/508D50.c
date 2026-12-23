@@ -84,15 +84,15 @@ extern s16 msetup_Type;
 extern s16 msetup_FirstPad;
 extern u8 msetup_BoardNo; // board index chosen
 extern s16 msetup_MesWin;
-typedef struct UnkStarLift {
-    char unk_00[0x04];
+typedef struct MsetupStepData {
+    char step[0x04];
     s16 result;
-} UnkStarLift;
+} MsetupStepData;
 
 s32 _CheckFlag(s32);            /* extern */
 s16 HuSprResRead(void *); /* extern */
 
-s32 msetup_BoardSelect(UnkStarLift *arg0);
+s32 msetup_BoardSelect(MsetupStepData *stepData);
 
 void msetup_PlayersCreate(s32, s32);
 
@@ -103,7 +103,7 @@ s32 HuAnimDataRead(void *);
 extern s32 msetup_SummaryWork[];
 void msetup_SummaryProc(void);
 
-typedef struct OpSwirlParticle {
+typedef struct MsetupSwirlInitPart {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ f32 riseAngle;
     /* 0x08 */ f32 height;
@@ -114,9 +114,9 @@ typedef struct OpSwirlParticle {
     /* 0x24 */ f32 angleSpeed;
     /* 0x28 */ f32 yScale;
     /* 0x2C */ f32 xzScale;
-} OpSwirlParticle; // size 0x30
+} MsetupSwirlInitPart; // size 0x30
 
-typedef struct OpSwirlWork {
+typedef struct MsetupSwirlInitWork {
     /* 0x00 */ char unk00[2];
     /* 0x02 */ u16 frame;
     /* 0x04 */ char unk04[4];
@@ -127,17 +127,17 @@ typedef struct OpSwirlWork {
     /* 0x18 */ char unk18[4];
     /* 0x1C */ Vec center;
     /* 0x28 */ char unk28[0x30];
-    /* 0x58 */ OpSwirlParticle *particles;
-} OpSwirlWork;
+    /* 0x58 */ MsetupSwirlInitPart *particles;
+} MsetupSwirlInitWork;
 
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void msetup_SwirlUpdate(s16);
 
-typedef struct MsetupSlotWork {
-    /* 0x00 */ s16 unk00[2];
-    /* 0x04 */ s16 unk04[8];
-    /* 0x14 */ s16 unk14[8];
-} MsetupSlotWork;
+typedef struct MsetupSummarySlots {
+    /* 0x00 */ s16 cmd[2];
+    /* 0x04 */ s16 mdl[8];
+    /* 0x14 */ s16 spr[8];
+} MsetupSummarySlots;
 
 s16 msetup_TwoChoiceSelect(s32, s32, s32 *, s32);
 extern s32 msetup_HandicapMesTbl[];
@@ -146,39 +146,39 @@ extern s32 msetup_BonusMesTbl[];
 
 extern s32 msetup_DuelHandicapMesTbl[];
 
-typedef struct MsetupEntry14 {
-    /* 0x00 */ s16 unk00;
+typedef struct MsetupPlayerCmd {
+    /* 0x00 */ s16 player;
     /* 0x02 */ s16 cmd;
     /* 0x04 */ char unk04[0x10];
-} MsetupEntry14; // sizeof 0x14
-extern MsetupEntry14 msetup_PlayerCmdTbl[];
+} MsetupPlayerCmd; // sizeof 0x14
+extern MsetupPlayerCmd msetup_PlayerCmdTbl[];
 
 extern s32 msetup_DuelMinigameMesTbl[];
 extern s32 msetup_MinigameMesTbl[];
 
-typedef struct MsetupPosWork {
+typedef struct MsetupSparkleWork {
     /* 0x00 */ Vec pos[4];
-    /* 0x30 */ s16 value[5];
-    /* 0x3A */ s16 count;
-} MsetupPosWork;
+    /* 0x30 */ s16 spread[5];
+    /* 0x3A */ s16 num;
+} MsetupSparkleWork;
 
 s32 HuWinAttrGet(s16);
 
-typedef struct MSetupE00CWork {
+typedef struct MsetupSparkleCount {
     /* 0x00 */ char unk00[0x3A];
-    /* 0x3A */ s16 value;
-} MSetupE00CWork;
+    /* 0x3A */ s16 num;
+} MsetupSparkleCount;
 
 extern TextWindow *D_800CC69C_main;
 
 extern s8 D_800CBB6E_main[];
 
 // Create a model whose parts circle and rise, updated by msetup_SwirlUpdate.
-s16 msetup_SwirlCreate(s32 arg0, s32 arg1) {
-    s16 model = ModelRead3(arg0, arg1);
+s16 msetup_SwirlCreate(s32 dataNum, s32 attr) {
+    s16 model = ModelRead3(dataNum, attr);
     HmfData *hmf;
-    OpSwirlWork *work;
-    OpSwirlParticle *particle;
+    MsetupSwirlInitWork *work;
+    MsetupSwirlInitPart *particle;
     f32 radius;
     f32 radiusSpeed;
     f32 angleSpeed;
@@ -191,7 +191,7 @@ s16 msetup_SwirlCreate(s32 arg0, s32 arg1) {
     Hu3DModelDynamicFree(model);
     HuParticleSetup(model, -1, 0, msetup_SwirlUpdate);
     hmf = HmfModelData[model].hmf;
-    work = (OpSwirlWork *)HmfModelData[model].unkBC;
+    work = (MsetupSwirlInitWork *)HmfModelData[model].unkBC;
     particle = work->particles;
     work->duration = 30.0f;
     work->totalAngle = 720.0f;
@@ -211,55 +211,55 @@ s16 msetup_SwirlCreate(s32 arg0, s32 arg1) {
     return model;
 }
 
-typedef struct MsetupBCPart {
+typedef struct MsetupSwirlPart {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ s32 unk08;
+    /* 0x04 */ f32 riseAngle;
+    /* 0x08 */ s32 height;
     /* 0x0C */ char unk0C[0xC];
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-} MsetupBCPart; // sizeof 0x30
+    /* 0x18 */ f32 angle;
+    /* 0x1C */ f32 radiusSpeed;
+    /* 0x20 */ f32 radius;
+    /* 0x24 */ f32 angleSpeed;
+    /* 0x28 */ f32 yScale;
+    /* 0x2C */ f32 xzScale;
+} MsetupSwirlPart; // sizeof 0x30
 
-typedef struct MsetupBC {
+typedef struct MsetupSwirlState {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x08 */ f32 duration;
+    /* 0x0C */ f32 totalAngle;
+    /* 0x10 */ f32 maxRadius;
+    /* 0x14 */ f32 riseSpeed;
     /* 0x18 */ char unk18[4];
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
+    /* 0x1C */ f32 centerX;
+    /* 0x20 */ f32 centerY;
+    /* 0x24 */ f32 centerZ;
     /* 0x28 */ char unk28[0x30];
-    /* 0x58 */ MsetupBCPart *parts;
-} MsetupBC;
+    /* 0x58 */ MsetupSwirlPart *parts;
+} MsetupSwirlState;
 
 // Set the size and speed values of a swirl.
-void msetup_SwirlParamSet(s16 mdl, f32 a, f32 b, f32 c, f32 d) {
+void msetup_SwirlParamSet(s16 mdl, f32 duration, f32 totalAngle, f32 maxRadius, f32 riseSpeed) {
     HmfData *hmf;
-    MsetupBC *bc;
-    MsetupBCPart *p;
+    MsetupSwirlState *bc;
+    MsetupSwirlPart *p;
     s16 i;
-    f32 sz;
-    f32 sy;
+    f32 radiusSpeed;
+    f32 angleSpeed;
 
     hmf = HmfModelData[mdl].hmf;
-    bc = (MsetupBC *)HmfModelData[mdl].unkBC;
+    bc = (MsetupSwirlState *)HmfModelData[mdl].unkBC;
     p = bc->parts;
 
-    bc->unk08 = a;
-    bc->unk0C = b;
-    bc->unk10 = c;
-    bc->unk14 = d;
-    sz = (c - c / 10.0f) / a;
-    sy = b / a;
+    bc->duration = duration;
+    bc->totalAngle = totalAngle;
+    bc->maxRadius = maxRadius;
+    bc->riseSpeed = riseSpeed;
+    radiusSpeed = (maxRadius - maxRadius / 10.0f) / duration;
+    angleSpeed = totalAngle / duration;
     for (i = 0; i < hmf->unk1A; i++, p++) {
-        p->unk1C = sz;
-        p->unk24 = sy;
+        p->radiusSpeed = radiusSpeed;
+        p->angleSpeed = angleSpeed;
     }
 }
 
@@ -268,30 +268,30 @@ u32 msetup_RandMod(u32);
 // Restart one finished part of a swirl at a position. Returns 0 if none is free.
 s32 msetup_SwirlEmit(s16 mdl, f32 x, f32 y, f32 z) {
     HmfData *hmf;
-    MsetupBC *bc;
-    MsetupBCPart *p;
+    MsetupSwirlState *bc;
+    MsetupSwirlPart *p;
     s16 i;
     f32 ang;
 
     hmf = HmfModelData[mdl].hmf;
-    bc = (MsetupBC *)HmfModelData[mdl].unkBC;
+    bc = (MsetupSwirlState *)HmfModelData[mdl].unkBC;
     p = bc->parts;
-    bc->unk1C = x;
-    bc->unk20 = y;
-    bc->unk24 = z;
+    bc->centerX = x;
+    bc->centerY = y;
+    bc->centerZ = z;
     for (i = 0; i < hmf->unk1A; i++, p++) {
-        if (p->unk04 >= 180.0f) {
-            p->unk18 = msetup_RandMod(360);
-            p->unk20 = bc->unk10 / 10.0f;
+        if (p->riseAngle >= 180.0f) {
+            p->angle = msetup_RandMod(360);
+            p->radius = bc->maxRadius / 10.0f;
             ang = msetup_RandMod(150);
             ang -= 75.0f;
             if (ang < 0.0f) {
                 ang += 360.0f;
             }
-            p->unk28 = sindf(ang);
-            p->unk2C = cosdf(ang);
-            p->unk08 = 0;
-            p->unk04 = 0.0f;
+            p->yScale = sindf(ang);
+            p->xzScale = cosdf(ang);
+            p->height = 0;
+            p->riseAngle = 0.0f;
             return 1;
         }
     }

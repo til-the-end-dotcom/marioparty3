@@ -47,8 +47,8 @@ typedef struct StaffFirework {
 } StaffFirework;
 
 typedef struct StaffModelDef {
-    /* 0x00 */ s32 dir;
-    /* 0x04 */ s32 file;
+    /* 0x00 */ s32 dataNum;
+    /* 0x04 */ s32 attr;
     /* 0x08 */ char unk08[2];
     /* 0x0A */ s16 motion;
     /* 0x0C */ char unk0C[0x1C];
@@ -68,32 +68,32 @@ extern f32 staff_CameraFar;
 extern f32 staff_CameraNear;
 extern s32 staff_RandSeed;
 
-typedef struct UnkBufferHeader {
+typedef struct StaffPathHeader {
     /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
+    /* 0x0C */ void *segs;
+} StaffPathHeader;
 
 static void staff_CameraApply(void);
 
-typedef struct ResultFadeWork {
+typedef struct StaffSpiralWork {
     char unk_00[0x18];
-    s32 unk_18;
-    f32 unk_1C;
-    s32 unk_20;
+    s32 startX;
+    f32 startY;
+    s32 startZ;
     char unk_24[0x28];
-} ResultFadeWork;
+} StaffSpiralWork;
 void staff_SpiralSparksProcess(void);
 
 typedef struct StaffSprEntry {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ void *unk04;
-    /* 0x08 */ void *unk08;
+    /* 0x00 */ void *pos;
+    /* 0x04 */ void *speed;
+    /* 0x08 */ void *baseSpeed;
     /* 0x0C */ s16 group;
     /* 0x0E */ s16 sprite;
     /* 0x10 */ char unk10[4];
 } StaffSprEntry; // sizeof 0x14
 
-typedef struct StaffResultWork {
+typedef struct StaffFireworkWork {
     /* 0x00 */ u32 picture;
     /* 0x04 */ s16 flags;
     /* 0x06 */ s16 burstTime;
@@ -107,23 +107,25 @@ typedef struct StaffResultWork {
     /* 0x40 */ f32 swayY;
     /* 0x44 */ f32 swayZ;
     /* 0x48 */ f32 swayPhase;
-} StaffResultWork; // sizeof 0x4C
+} StaffFireworkWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 
 extern Vec staff_FlyerPosList[];
 
-extern s16 staff_ExitType;
+extern s16 staff_AfterStoryF;
 extern u16 staff_FireworkSetNo;
 extern s16 staff_ExitWipeType;
 extern s16 staff_ExitWipeTime;
-extern s16 staff_BackBoardF;
+extern s16 staff_ExitMode;
 extern Vec staff_CameraRot;
 void staff_ExitWatch(omObjData *);
 void staff_CameraProc(void);
-void staff_MgSetupInit(void);
+void staff_PadSetupInit(void);
 void staff_CreditsProc(void);
 
-// Set up the camera and lights, then start the credits.
+// Set up the camera and lights, then start the credits. Events 0 to 5 choose the firework
+// picture; 6 and up use the picture for GwStory.unk1 and are the credits after Story Mode, which
+// cannot be skipped.
 void staff_OvlEntry(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
@@ -152,15 +154,15 @@ void staff_OvlEntry(void) {
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     Hu3DBGColorSet(0, 0, 0);
     omPrcSetStatBit(omAddPrcObj(staff_CameraProc, 0x1100, 0x400, 0), 0xA0);
-    staff_BackBoardF = 0;
-    staff_MgSetupInit();
+    staff_ExitMode = 0;
+    staff_PadSetupInit();
     staff_FireworkSetNo = 0;
-    staff_ExitType = 0;
+    staff_AfterStoryF = 0;
     if (omovlevtno >= 0 && omovlevtno < 6) {
         staff_FireworkSetNo = omovlevtno;
     } else if (omovlevtno >= 6) {
         staff_FireworkSetNo = GwStory.unk1;
-        staff_ExitType = 1;
+        staff_AfterStoryF = 1;
     }
     omAddPrcObj(staff_CreditsProc, 0x3F00, 0x1000, 0);
     WipeColorSet(0, 0, 0);
@@ -172,10 +174,10 @@ extern s16 staff_PadNo;
 extern u16 staff_ExitRequestF;
 void staff_ExitUpdate(omObjData *);
 
-// Wait for an exit request, then fade the screen and music out.
+// Wait for an exit request (Start, unless the credits follow Story Mode), then fade out.
 void staff_ExitWatch(omObjData *obj) {
-    if (staff_ExitType == 0 && (D_800D5558_main[staff_PadNo] & 0x1000)) {
-        staff_BackBoardF = 0;
+    if (staff_AfterStoryF == 0 && (D_800D5558_main[staff_PadNo] & 0x1000)) {
+        staff_ExitMode = 0;
         staff_ExitRequestF = 1;
     }
     if (staff_ExitRequestF == 0) {
@@ -199,7 +201,8 @@ end:
 extern s16 staff_NextOvl;
 extern s16 staff_NextEvent;
 
-// When the fade is over, clean up and go to the next overlay.
+// When the fade is over, clean up: restart at the boot overlay after Story Mode, otherwise return
+// to the caller. The other exit modes are never set here.
 void staff_ExitUpdate(omObjData *obj) {
     s32 stat;
 
@@ -208,10 +211,10 @@ void staff_ExitUpdate(omObjData *obj) {
     }
     HuWinAllKill();
     stat = 0x14;
-    switch (staff_BackBoardF) {
+    switch (staff_ExitMode) {
         case 0:
         default:
-            if (staff_ExitType != 0) {
+            if (staff_AfterStoryF != 0) {
                 omovlhisidx = -1;
                 omOvlCallEx(0x58, 0, 0x84);
             } else {
@@ -240,7 +243,8 @@ typedef struct StaffPoseWork {
     /* 0x1C */ Vec rot;
 } StaffPoseWork;
 
-// Set a model's position and angles from its table entry.
+// Set the position and angles of a model from a model table entry (mode 2 scales the position
+// by 5).
 void staff_ModelPlace(StaffPoseWork *work, s16 model) {
     switch (work->mode) {
         case 1:
@@ -265,7 +269,7 @@ void staff_ModelListCreate(StaffModelDef *def, s16 *slot, s32 count) {
         return;
     }
     for (i = 0; i < count; def++, i++, slot += 2) {
-        model = slot[0] = ModelRead3(def->dir, def->file);
+        model = slot[0] = ModelRead3(def->dataNum, def->attr);
         staff_ModelPlace(def, model);
         slot[1] = HmfModelData[model].unk02;
         if (slot[1] >= 0) {
@@ -515,32 +519,32 @@ typedef struct StaffPadSetup {
     /* 0x15 */ u8 unk15;
     /* 0x16 */ u8 unk16;
 } StaffPadSetup;
-extern StaffPadSetup staff_MgSetup;
+extern StaffPadSetup staff_PadSetup;
 
-// Put the players in controller order.
-void staff_MgSetupInit(void) {
+// List the connected controller ports first and fill in the rest; staff_PadNo is the first one.
+void staff_PadSetupInit(void) {
     s16 i;
     s16 j;
     s16 k;
     s16 n;
 
     for (i = 0; i < 4; i++) {
-        staff_MgSetup.pad[i] = 0xFF;
-        staff_MgSetup.player[i] = i;
-        staff_MgSetup.unk08[i] = 0xFF;
-        staff_MgSetup.unk0C[i] = 0;
+        staff_PadSetup.pad[i] = 0xFF;
+        staff_PadSetup.player[i] = i;
+        staff_PadSetup.unk08[i] = 0xFF;
+        staff_PadSetup.unk0C[i] = 0;
     }
     for (i = 0, n = 0; i < 4; i++) {
         if (CheckControllerRead(i)) {
-            staff_MgSetup.pad[n] = i;
+            staff_PadSetup.pad[n] = i;
             n++;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (staff_MgSetup.pad[i] == 0xFF) {
+        if (staff_PadSetup.pad[i] == 0xFF) {
             for (j = 0; j < 4; j++) {
                 for (k = 0; k < 4; k++) {
-                    if (staff_MgSetup.pad[k] == j) {
+                    if (staff_PadSetup.pad[k] == j) {
                         break;
                     }
                 }
@@ -548,15 +552,15 @@ void staff_MgSetupInit(void) {
                     break;
                 }
             }
-            staff_MgSetup.pad[i] = j;
+            staff_PadSetup.pad[i] = j;
         }
     }
-    staff_MgSetup.unk12 = 0;
-    staff_MgSetup.unk16 = 0;
-    staff_MgSetup.unk13 = 0;
-    staff_MgSetup.padCount = n;
-    staff_MgSetup.unk10 = 0;
-    staff_MgSetup.unk11 = 4;
-    staff_MgSetup.unk15 = 0;
-    staff_PadNo = staff_MgSetup.pad[0];
+    staff_PadSetup.unk12 = 0;
+    staff_PadSetup.unk16 = 0;
+    staff_PadSetup.unk13 = 0;
+    staff_PadSetup.padCount = n;
+    staff_PadSetup.unk10 = 0;
+    staff_PadSetup.unk11 = 4;
+    staff_PadSetup.unk15 = 0;
+    staff_PadNo = staff_PadSetup.pad[0];
 }

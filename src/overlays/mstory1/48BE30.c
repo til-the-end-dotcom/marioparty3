@@ -7,26 +7,29 @@ extern s32 mstory1_PadNo;
 void mstory1_CameraApply();
 void mstory1_MainUpdate(omObjData *);
 void mstory1_ExitWatch();
-void mstory1_TransitionCreate();
+void mstory1_SceneryCreate();
 void mstory1_SceneWario(void);
 void mstory1_SceneYoshi(void);
 void mstory1_SceneDk(void);
 
 // Set up the screen, pick the scene by how many rivals are behind, and start it.
+//
+// Cast slots: 0 the player, 1 Tumble, 2 the rival, 3 Bowser, 4 Baby Bowser, 5 his copy, 6 the
+// Millennium Star, 7 the stamp. Characters signal each other with the flags of their slot.
 void mstory1_OvlEntry(void) {
-    static void (*const funcs[])(void) = { mstory1_SceneWario, mstory1_SceneYoshi, mstory1_SceneDk };
+    static void (*const scenes[])(void) = { mstory1_SceneWario, mstory1_SceneYoshi, mstory1_SceneDk };
     static const s32 flags[] = { 0x34, 0x36, 0x38 };
     omObjData *obj;
     s16 cnt;
-    s16 g;
-    s16 p;
-    s16 n;
+    s16 order;
+    s16 player;
+    s16 scene;
 
     cnt = 0;
-    for (g = 0; g < 4; g++) {
-        for (p = 0; p < 4; p++) {
-            if (g == GwPlayer[p].group) {
-                mstory1_PlayerOrder[cnt] = p;
+    for (order = 0; order < 4; order++) {
+        for (player = 0; player < 4; player++) {
+            if (order == GwPlayer[player].group) {
+                mstory1_PlayerOrder[cnt] = player;
                 cnt++;
                 if (cnt >= 4) {
                     break;
@@ -50,7 +53,7 @@ void mstory1_OvlEntry(void) {
     mstory1_CameraApply(obj);
     omAddObj(0, 0, 0, -1, mstory1_MainUpdate);
     omAddObj(0, 0, 0, -1, (void (*)(omObjData *))mstory1_ExitWatch);
-    mstory1_TransitionCreate();
+    mstory1_SceneryCreate();
     for (mstory1_PadNo = 0; mstory1_PadNo < 4; mstory1_PadNo++) {
         if (CheckControllerRead((s16)mstory1_PadNo) != 0) {
             break;
@@ -59,15 +62,15 @@ void mstory1_OvlEntry(void) {
     if (mstory1_PadNo >= 4) {
         mstory1_PadNo = 0;
     }
-    n = GwPlayer[0].coin;
+    scene = GwPlayer[0].coin;
     if (GwPlayer[0].coin >= 3) {
-        n = 2;
+        scene = 2;
     }
-    funcs[n]();
-    if (_CheckFlag(flags[n]) != 0) {
+    scenes[scene]();
+    if (_CheckFlag(flags[scene]) != 0) {
         mstory1_SeenF = 1;
     } else {
-        _SetFlag(flags[n]);
+        _SetFlag(flags[scene]);
     }
     WipeCreateIn(2, 0x10);
 }
@@ -91,11 +94,11 @@ void mstory1_TumbleStep1Wario();
 
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
-extern s32 mstory1_MapShowDoneF;
+extern s32 mstory1_StampCardDoneF;
 extern s32 mstory1_SceneState;
 extern s16 mstory1_MesWin;
-extern s16 mstory1_TransitionModel;
-extern u16 mstory1_TransitionSpr;
+extern s16 mstory1_DoorModel;
+extern u16 mstory1_CourtyardSpr;
 
 void mstory1_ObjMoveToEx(omObjData *, Vec *, s32, s32);
 
@@ -103,8 +106,8 @@ void mstory1_ObjMoveToBEx(omObjData *, Vec *, s32, s32);
 
 void mstory1_ObjRotTo(omObjData *, Vec *, s32);
 
-extern s32 mstory1_MapShowPlace;
-void mstory1_MapShowProc(void);
+extern s32 mstory1_StampCardStamp;
+void mstory1_StampCardProc(void);
 
 
 extern Vec mstory1_PlayerTurn7Wario;
@@ -134,25 +137,26 @@ void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
 void espAttrSet(u16, u16);
 
-extern s32 mstory1_StarFloatAngleWario;
+extern s32 mstory1_StarFloatFWario;
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory1_StarScriptWario;
 
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
-extern Vec mstory1_CameraCenter;
-extern Vec mstory1_CameraRot;
-extern Vec mstory1_CameraZoom;
+extern Vec mstory1_CameraPos;
+extern Vec mstory1_CameraTarget;
+extern Vec mstory1_CameraUp;
 
 extern s8 mstory1_ExitStartedF;
 void SLSaveCommon(s32);
 
-// Count the scene through its fade and start states.
+// Run the scene: start the music, wait for the fade in, let Start skip a scene already seen,
+// then fade out and leave.
 void mstory1_MainUpdate(omObjData *obj) {
     s32 next = mstory1_SceneState;
 
@@ -202,60 +206,60 @@ void mstory1_ExitWatch(omObjData *obj) {
     }
 }
 
-// Create the transition model and sprite.
-void mstory1_TransitionCreate(void) {
-    mstory1_TransitionSpr = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
-    espPosSet(mstory1_TransitionSpr, 160, 120);
-    espAttrSet(mstory1_TransitionSpr, 0x4000);
-    mstory1_TransitionModel = ModelRead3(0x1D0014, 0x2B9);
-    Hu3DModelPosSet(mstory1_TransitionModel, 591.7f, -81.0f, -1305.7f);
-    Hu3DMotionAttrChange(mstory1_TransitionModel, 2, 0);
-    Hu3DMotionAttrChange(mstory1_TransitionModel, 1, 1);
+// Create the backdrop: a picture of Peach's castle courtyard and a door model.
+void mstory1_SceneryCreate(void) {
+    mstory1_CourtyardSpr = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
+    espPosSet(mstory1_CourtyardSpr, 160, 120);
+    espAttrSet(mstory1_CourtyardSpr, 0x4000);
+    mstory1_DoorModel = ModelRead3(0x1D0014, 0x2B9);
+    Hu3DModelPosSet(mstory1_DoorModel, 591.7f, -81.0f, -1305.7f);
+    Hu3DMotionAttrChange(mstory1_DoorModel, 2, 0);
+    Hu3DMotionAttrChange(mstory1_DoorModel, 1, 1);
 }
 
-// Show the model and hide the sprite.
-void mstory1_TransitionHide(void) {
-    Hu3DModelAttrChange(mstory1_TransitionModel, 4, 4);
-    espDispOff(mstory1_TransitionSpr);
+// Hide the courtyard picture and the door.
+void mstory1_SceneryHide(void) {
+    Hu3DModelAttrChange(mstory1_DoorModel, 4, 4);
+    espDispOff(mstory1_CourtyardSpr);
 }
 
-// Hide the model and show the sprite.
-void mstory1_TransitionShow(void) {
-    Hu3DModelAttrChange(mstory1_TransitionModel, 4, 0);
-    espDispOn(mstory1_TransitionSpr);
+// Show the courtyard picture and the door.
+void mstory1_SceneryShow(void) {
+    Hu3DModelAttrChange(mstory1_DoorModel, 4, 0);
+    espDispOn(mstory1_CourtyardSpr);
 }
 
-// Copy the view values to the camera.
+// Set the camera from its position, target and up vectors.
 void mstory1_CameraApply(void) {
-    D_800CE17C_main[0] = mstory1_CameraCenter.x;
-    D_800CE17C_main[1] = mstory1_CameraCenter.z;
+    D_800CE17C_main[0] = mstory1_CameraPos.x;
+    D_800CE17C_main[1] = mstory1_CameraPos.z;
     D_800CE17C_main[-1] = 0.0f;
     D_800CE17C_main[2] = 35.0f;
     D_800CE17C_main[3] = D_800D5210_main;
     D_800CE17C_main[4] = D_800CB890_main;
-    Hu3DCamSetPositionOrientation(0, &mstory1_CameraCenter, &mstory1_CameraRot, &mstory1_CameraZoom);
+    Hu3DCamSetPositionOrientation(0, &mstory1_CameraPos, &mstory1_CameraTarget, &mstory1_CameraUp);
     Hu3DCamUpdateMtx(0);
 }
 
 // Ask for the scene to fade out and end.
-void mstory1_ExitSetA(void) {
+void mstory1_ExitRequest(void) {
     mstory1_SceneState = 3;
 }
 
-// Start the picture that points out one of the places.
-void mstory1_MapShowStart(s32 place) {
-    mstory1_MapShowPlace = place;
-    mstory1_MapShowDoneF = 0;
-    omAddPrcObj(mstory1_MapShowProc, 0x1000, 0x800, 0);
+// Start showing the Stamp Card with a new stamp (0 to 6).
+void mstory1_StampCardStart(s32 place) {
+    mstory1_StampCardStamp = place;
+    mstory1_StampCardDoneF = 0;
+    omAddPrcObj(mstory1_StampCardProc, 0x1000, 0x800, 0);
 }
 
-void mstory1_TransitionHide(void);
-void mstory1_TransitionShow(void);
-extern const s32 mstory1_PlacePictureFiles[];
-extern const s16 mstory1_PlacePicturePos[][2];
-extern s16 mstory1_MapShowSpr[];
-extern s16 mstory1_MapShowMarkSpr[];
-extern s16 mstory1_MapShowFadeSpr;
+void mstory1_SceneryHide(void);
+void mstory1_SceneryShow(void);
+extern const s32 mstory1_StampPictureFiles[];
+extern const s16 mstory1_StampPicturePos[][2];
+extern s16 mstory1_StampCardSpr[];
+extern s16 mstory1_StampCardMarkSpr[];
+extern s16 mstory1_StampCardFadeSpr;
 void mstory1_EmptyProcA(void);
 void espTPLvlSet(u16, s16);
 void espScaleSet(u16, f32, f32);
@@ -263,8 +267,9 @@ void espColorSet(u16, s32, s32, s32);
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
 
-// Process: show the places and highlight the chosen one.
-void mstory1_MapShowProc(void) {
+// Process: show the Stamp Card with the stamps already owned, fade in the new one and ring it
+// with sparkles. The seventh stamp also gets a white flash.
+void mstory1_StampCardProc(void) {
     void *data;
     s32 j;
     s32 k;
@@ -273,122 +278,122 @@ void mstory1_MapShowProc(void) {
     f32 angle;
     f32 alpha;
 
-    mstory1_MapShowSpr[0] = InitEspriteSlot(espFileLoad(0x1D0001), 0, 0);
-    espPosSet(mstory1_MapShowSpr[0], 0xA0, 0x78);
-    espDispOff(mstory1_MapShowSpr[0]);
+    mstory1_StampCardSpr[0] = InitEspriteSlot(espFileLoad(0x1D0001), 0, 0);
+    espPosSet(mstory1_StampCardSpr[0], 0xA0, 0x78);
+    espDispOff(mstory1_StampCardSpr[0]);
     for (j = 0; j < 7; j++) {
-        mstory1_MapShowSpr[j + 1] = InitEspriteSlot(espFileLoad(mstory1_PlacePictureFiles[j]), 0, 0);
-        espPosSet(mstory1_MapShowSpr[j + 1], mstory1_PlacePicturePos[j][0] + 0x30, mstory1_PlacePicturePos[j][1] + 0x30);
-        espAttrSet(mstory1_MapShowSpr[j + 1], 8);
-        espDispOff(mstory1_MapShowSpr[j + 1]);
+        mstory1_StampCardSpr[j + 1] = InitEspriteSlot(espFileLoad(mstory1_StampPictureFiles[j]), 0, 0);
+        espPosSet(mstory1_StampCardSpr[j + 1], mstory1_StampPicturePos[j][0] + 0x30, mstory1_StampPicturePos[j][1] + 0x30);
+        espAttrSet(mstory1_StampCardSpr[j + 1], 8);
+        espDispOff(mstory1_StampCardSpr[j + 1]);
     }
     data = DataRead(0x1D0002);
     for (j = 0; j < 8; j++) {
-        mstory1_MapShowMarkSpr[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
-        x = mstory1_PlacePicturePos[mstory1_MapShowPlace][0] + 0x30;
-        y = mstory1_PlacePicturePos[mstory1_MapShowPlace][1] + 0x30;
+        mstory1_StampCardMarkSpr[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
+        x = mstory1_StampPicturePos[mstory1_StampCardStamp][0] + 0x30;
+        y = mstory1_StampPicturePos[mstory1_StampCardStamp][1] + 0x30;
         angle = j * 45.0f;
         x = x + cosdf(angle) * 32.0f;
         y = y - sindf(angle) * 32.0f;
-        espPosSet(mstory1_MapShowMarkSpr[j], x, y);
-        espAttrSet(mstory1_MapShowMarkSpr[j], 0x1000);
-        espColorSet(mstory1_MapShowMarkSpr[j], 0xFF, 0xFF, 0xC0);
-        espAttrSet(mstory1_MapShowMarkSpr[j], 8);
-        espScaleSet(mstory1_MapShowMarkSpr[j], 1.5f, 1.5f);
-        espTPLvlSet(mstory1_MapShowMarkSpr[j], 0xFF);
-        espDispOff(mstory1_MapShowMarkSpr[j]);
+        espPosSet(mstory1_StampCardMarkSpr[j], x, y);
+        espAttrSet(mstory1_StampCardMarkSpr[j], 0x1000);
+        espColorSet(mstory1_StampCardMarkSpr[j], 0xFF, 0xFF, 0xC0);
+        espAttrSet(mstory1_StampCardMarkSpr[j], 8);
+        espScaleSet(mstory1_StampCardMarkSpr[j], 1.5f, 1.5f);
+        espTPLvlSet(mstory1_StampCardMarkSpr[j], 0xFF);
+        espDispOff(mstory1_StampCardMarkSpr[j]);
     }
     HuMemMemoryFreePerm(data);
-    mstory1_MapShowFadeSpr = InitEspriteSlot(espFileLoad(0x1D0000), 0, 0);
-    espPosSet(mstory1_MapShowFadeSpr, 0xA0, 0x78);
-    espScaleSet(mstory1_MapShowFadeSpr, 40.0f, 30.0f);
-    espAttrSet(mstory1_MapShowFadeSpr, 0);
-    espDispOff(mstory1_MapShowFadeSpr);
+    mstory1_StampCardFadeSpr = InitEspriteSlot(espFileLoad(0x1D0000), 0, 0);
+    espPosSet(mstory1_StampCardFadeSpr, 0xA0, 0x78);
+    espScaleSet(mstory1_StampCardFadeSpr, 40.0f, 30.0f);
+    espAttrSet(mstory1_StampCardFadeSpr, 0);
+    espDispOff(mstory1_StampCardFadeSpr);
     omPrcSetDestructor(0, mstory1_EmptyProcA);
-    espDispOn(mstory1_MapShowFadeSpr);
-    espTPLvlSet(mstory1_MapShowFadeSpr, 0);
+    espDispOn(mstory1_StampCardFadeSpr);
+    espTPLvlSet(mstory1_StampCardFadeSpr, 0);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory1_MapShowFadeSpr, j * 0.05f * 255.0f);
+        espTPLvlSet(mstory1_StampCardFadeSpr, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espTPLvlSet(mstory1_MapShowFadeSpr, 0x100);
-    for (j = 0; j < mstory1_MapShowPlace; j++) {
-        espDispOn(mstory1_MapShowSpr[j + 1]);
+    espTPLvlSet(mstory1_StampCardFadeSpr, 0x100);
+    for (j = 0; j < mstory1_StampCardStamp; j++) {
+        espDispOn(mstory1_StampCardSpr[j + 1]);
     }
-    mstory1_TransitionHide();
-    espDispOn(mstory1_MapShowSpr[0]);
+    mstory1_SceneryHide();
+    espDispOn(mstory1_StampCardSpr[0]);
     HuPrcSleep(30);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory1_MapShowFadeSpr, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(mstory1_StampCardFadeSpr, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espDispOff(mstory1_MapShowFadeSpr);
-    espTPLvlSet(mstory1_MapShowSpr[mstory1_MapShowPlace + 1], 0);
-    espDispOn(mstory1_MapShowSpr[mstory1_MapShowPlace + 1]);
+    espDispOff(mstory1_StampCardFadeSpr);
+    espTPLvlSet(mstory1_StampCardSpr[mstory1_StampCardStamp + 1], 0);
+    espDispOn(mstory1_StampCardSpr[mstory1_StampCardStamp + 1]);
     for (k = 0, alpha = 0.0f; k < 20; k++) {
         alpha += 12.75f;
-        espTPLvlSet(mstory1_MapShowSpr[mstory1_MapShowPlace + 1], alpha);
+        espTPLvlSet(mstory1_StampCardSpr[mstory1_StampCardStamp + 1], alpha);
         HuPrcVSleep();
     }
-    espTPLvlSet(mstory1_MapShowSpr[mstory1_MapShowPlace + 1], 0xFF);
-    espScaleSet(mstory1_MapShowSpr[mstory1_MapShowPlace + 1], 1.0f, 1.0f);
+    espTPLvlSet(mstory1_StampCardSpr[mstory1_StampCardStamp + 1], 0xFF);
+    espScaleSet(mstory1_StampCardSpr[mstory1_StampCardStamp + 1], 1.0f, 1.0f);
     HuAudFXPlay(0x131);
     for (j = 0; j < 8; j++) {
-        espAnimFrameSet(mstory1_MapShowMarkSpr[j], 0, 0);
-        espAnimTypeSet(mstory1_MapShowMarkSpr[j], 1);
-        espDispOn(mstory1_MapShowMarkSpr[j]);
+        espAnimFrameSet(mstory1_StampCardMarkSpr[j], 0, 0);
+        espAnimTypeSet(mstory1_StampCardMarkSpr[j], 1);
+        espDispOn(mstory1_StampCardMarkSpr[j]);
     }
     HuPrcSleep(20);
     for (j = 0; j < 8; j++) {
-        espDispOff(mstory1_MapShowMarkSpr[j]);
+        espDispOff(mstory1_StampCardMarkSpr[j]);
     }
-    if (mstory1_MapShowPlace != 6) {
+    if (mstory1_StampCardStamp != 6) {
         HuPrcSleep(60);
     } else {
         HuPrcSleep(40);
-        espDispOn(mstory1_MapShowFadeSpr);
-        espTPLvlSet(mstory1_MapShowFadeSpr, 0);
+        espDispOn(mstory1_StampCardFadeSpr);
+        espTPLvlSet(mstory1_StampCardFadeSpr, 0);
         for (j = 0; j < 5; j++) {
-            espTPLvlSet(mstory1_MapShowFadeSpr, j * 0.125f * 255.0f);
+            espTPLvlSet(mstory1_StampCardFadeSpr, j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        espTPLvlSet(mstory1_MapShowFadeSpr, 0x100);
+        espTPLvlSet(mstory1_StampCardFadeSpr, 0x100);
         HuPrcSleep(3);
         for (j = 0; j < 5; j++) {
-            espTPLvlSet(mstory1_MapShowFadeSpr, 255.0f - j * 0.125f * 255.0f);
+            espTPLvlSet(mstory1_StampCardFadeSpr, 255.0f - j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        espDispOff(mstory1_MapShowFadeSpr);
+        espDispOff(mstory1_StampCardFadeSpr);
         HuPrcSleep(80);
     }
-    espDispOn(mstory1_MapShowFadeSpr);
-    espTPLvlSet(mstory1_MapShowFadeSpr, 0);
+    espDispOn(mstory1_StampCardFadeSpr);
+    espTPLvlSet(mstory1_StampCardFadeSpr, 0);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory1_MapShowFadeSpr, j * 0.05f * 255.0f);
+        espTPLvlSet(mstory1_StampCardFadeSpr, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espTPLvlSet(mstory1_MapShowFadeSpr, 0x100);
-    espDispOff(mstory1_MapShowSpr[mstory1_MapShowPlace + 1]);
-    espDispOff(mstory1_MapShowSpr[0]);
-    mstory1_TransitionShow();
+    espTPLvlSet(mstory1_StampCardFadeSpr, 0x100);
+    espDispOff(mstory1_StampCardSpr[mstory1_StampCardStamp + 1]);
+    espDispOff(mstory1_StampCardSpr[0]);
+    mstory1_SceneryShow();
     HuPrcSleep(30);
-    for (j = 0; j < mstory1_MapShowPlace; j++) {
-        espDispOff(mstory1_MapShowSpr[j + 1]);
+    for (j = 0; j < mstory1_StampCardStamp; j++) {
+        espDispOff(mstory1_StampCardSpr[j + 1]);
     }
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory1_MapShowFadeSpr, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(mstory1_StampCardFadeSpr, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espDispOff(mstory1_MapShowFadeSpr);
-    mstory1_MapShowDoneF = 1;
+    espDispOff(mstory1_StampCardFadeSpr);
+    mstory1_StampCardDoneF = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-// Returns whether the picture of the places has finished.
-s32 mstory1_MapShowDoneGet(void) {
-    return mstory1_MapShowDoneF;
+// Returns whether the Stamp Card has finished.
+s32 mstory1_StampCardDoneGet(void) {
+    return mstory1_StampCardDoneF;
 }
 
 // Unused.
@@ -400,15 +405,15 @@ void mstory1_EmptyProcB(void) {
 }
 
 // Restart a face animation on a model, or remove it with -1.
-void mstory1_ModelFaceSet(s16 model, s16 index, s16 motion) {
+void mstory1_ModelFaceSet(s16 model, s16 faceLink, s16 motion) {
     MotionLinkWork *work;
 
-    if (index >= 0) {
+    if (faceLink >= 0) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[index];
+            work = &HmfAnimTbl[faceLink];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -461,12 +466,13 @@ s32 mstory1_IsPlayerChr(s32 chr) {
     return -(chr == GwStory.unk1);
 }
 
-// Move a character to a point.
+// Move a character to a point, turned the way it goes, with its shadow on the ground.
 void mstory1_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames) {
     mstory1_ObjMoveToEx(obj, goal, frames, 1);
 }
 
-// Move a character to a point, with a flag.
+// Move a character to a point over some frames; if turn is set, turn it that way first. Its
+// shadow stays on the ground.
 void mstory1_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
@@ -506,12 +512,12 @@ void mstory1_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     HuPrcVSleep();
 }
 
-// Move a character to a point, second way.
+// As ObjMoveTo, but the shadow follows the height too. Unused.
 void mstory1_ObjMoveToB(omObjData *obj, Vec *goal, s32 frames) {
     mstory1_ObjMoveToBEx(obj, goal, frames, 1);
 }
 
-// Move a character to a point, second way with a flag.
+// As ObjMoveToEx, but the shadow follows the height too. Unused.
 void mstory1_ObjMoveToBEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
@@ -548,7 +554,7 @@ void mstory1_ObjMoveToBEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     HuPrcVSleep();
 }
 
-// Move a character to a point.
+// ObjMoveTo with the point given as three numbers.
 void mstory1_ObjMoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
@@ -558,7 +564,7 @@ void mstory1_ObjMoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     mstory1_ObjMoveTo(obj, &pos, frames);
 }
 
-// Move a character to a point, with a flag.
+// ObjMoveToEx with the point given as three numbers.
 void mstory1_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec pos;
 
@@ -568,7 +574,7 @@ void mstory1_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32
     mstory1_ObjMoveToEx(obj, &pos, frames, turn);
 }
 
-// Move a character to a point, second way.
+// ObjMoveToB with the point given as three numbers. Unused.
 void mstory1_ObjMoveToBXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
@@ -578,7 +584,7 @@ void mstory1_ObjMoveToBXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     mstory1_ObjMoveToB(obj, &pos, frames);
 }
 
-// Move a character to a point, second way with a flag.
+// ObjMoveToBEx with the point given as three numbers. Unused.
 void mstory1_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec pos;
 
@@ -588,7 +594,7 @@ void mstory1_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s3
     mstory1_ObjMoveToBEx(obj, &pos, frames, turn);
 }
 
-// Turn a character to a rotation over some frames.
+// Turn a character to a rotation over some frames, slowing down at the end.
 void mstory1_ObjRotTo(omObjData *obj, Vec *rot, s32 frames) {
     s16 model = obj->model[1];
     Vec start;
@@ -660,9 +666,9 @@ void mstory1_ObjMoveForward(omObjData *obj, f32 speed, s16 frames) {
 }
 
 
-const s32 mstory1_PlacePictureFiles[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
+const s32 mstory1_StampPictureFiles[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
 
-const s16 mstory1_PlacePicturePos[][2] = {
+const s16 mstory1_StampPicturePos[][2] = {
     { 57, 20 },
     { 129, 36 },
     { 200, 22 },

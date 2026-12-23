@@ -47,7 +47,7 @@ typedef struct PtclWork {
 } PtclWork;
 extern u8 mstory4_SparkScaleList[];
 extern s32 mstory4_VoiceHandle;
-extern const s32 mstory4_LetterSprList[];
+extern const s32 mstory4_EndPictureFiles[];
 extern const Vec mstory4_TumblePosEnding1;
 extern const s32 mstory4_WinnerSprList[];
 extern const s16 mstory4_WinnerPosList[][2];
@@ -65,7 +65,7 @@ extern s16 mstory4_StageModelEnding;
 void mstory4_PlayerProcEnding(void);
 void mstory4_TumbleProcEnding(void);
 void mstory4_StarProcEnding(void);
-void mstory4_ModelFloatEnding(void);
+void mstory4_LightFloatEnding(void);
 void mstory4_StarFloatEnding(void);
 void mstory4_ScriptProc(void);
 void mstory4_VoiceProcEnding(void);
@@ -117,18 +117,18 @@ typedef struct MotionLinkWork {
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
-extern s32 mstory4_MapShowDoneF;
+extern s32 mstory4_StampCardDoneF;
 extern s32 mstory4_SceneState;
 extern s16 mstory4_MesWin;
-extern s16 mstory4_TransitionModel;
-extern u16 mstory4_TransitionSpr;
+extern s16 mstory4_DoorModel;
+extern u16 mstory4_CourtyardSpr;
 void mstory4_ObjMoveToEx(omObjData *, Vec *, s32, s32);
 void mstory4_ObjMoveToBEx(omObjData *, Vec *, s32, s32);
 void HuParticleFlagSet(s32, s32, s32);
-extern u16 mstory4_LetterSpr[];
+extern u16 mstory4_EndPictureSprs[];
 void mstory4_ObjRotTo(omObjData *, Vec *, s32);
-extern s32 mstory4_MapShowPlace;
-void mstory4_MapShowProc(void);
+extern s32 mstory4_StampCardStamp;
+void mstory4_StampCardProc(void);
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
@@ -148,8 +148,8 @@ extern void (*mstory4_TumbleStepFuncWaluigi)();
 void espTPLvlSet(u16, s16);
 extern void (*mstory4_PlayerStepFuncEnding)(void);
 extern void (*mstory4_TumbleStepFuncEnding)(void);
-extern u16 mstory4_LetterSprLast;
-extern s16 mstory4_LetterSprIdLast;
+extern u16 mstory4_EndPictureSprLast;
+extern s16 mstory4_EndPictureSprIdLast;
 s32 mstory4_MotionEndCheck(s16 model);
 typedef struct UnkModel {
     /* 0x00 */ omObjData *obj;
@@ -159,30 +159,30 @@ typedef struct UnkModel {
 typedef struct MStory4SeCast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 active;
-    /* 0x10 */ s32 seNo;
-    /* 0x14 */ s32 fxId;
+    /* 0x08 */ s32 flags;
+    /* 0x0C */ s32 voiceOn;
+    /* 0x10 */ s32 voiceSe;
+    /* 0x14 */ s32 voiceHandle;
 } MStory4SeCast; // sizeof 0x18
 extern MStory4SeCast mstory4_CastEnding[];
-extern s16 mstory4_TumbleFaceLinkWaluigi;
+extern s16 mstory4_TumbleFaceSlotWaluigi;
 extern s16 mstory4_TumbleFaceAnim3Waluigi;
-extern s16 mstory4_TumbleFaceLinkWaluigi;
+extern s16 mstory4_TumbleFaceSlotWaluigi;
 extern s16 mstory4_TumbleFaceAnim4Waluigi;
 void espAttrSet(u16, u16);
 extern s32 mstory4_StarFloatFWaluigi;
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_StarScriptWaluigi;
 extern s32 mstory4_StarFloatF;
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_StarScriptEnding;
 extern s32 mstory4_StarFloatStopF;
 extern f32 D_800CE17C_main[];
@@ -230,15 +230,15 @@ typedef struct MStory4PosWork {
     /* 0x04 */ Vec pos;
 } MStory4PosWork;
 void mstory4_FireworkProc(void);
-extern s16 mstory4_LetterSprId[];
-extern u16 mstory4_QuadSpr[2][2];
-extern s16 mstory4_QuadSprId;
+extern s16 mstory4_EndPictureSprIds[];
+extern u16 mstory4_RayBurstSprs[2][2];
+extern s16 mstory4_RayBurstSprId;
 extern s32 mstory4_PlayerOrder[];
 extern s32 mstory4_SeenF;
 void mstory4_CameraApply();
 void mstory4_MainUpdate(omObjData *);
 void mstory4_ExitWatch();
-void mstory4_TransitionCreate();
+void mstory4_SceneryCreate();
 void mstory4_SceneWaluigi(void);
 void mstory4_SceneEnding(void);
 void mstory4_OvlEntry(void);
@@ -247,26 +247,26 @@ void mstory4_MainUpdate(omObjData *obj);
 extern s8 mstory4_ExitStartedF;
 extern s32 mstory4_CameraMode;
 void mstory4_ExitWatch(void);
-void mstory4_TransitionStart(void);
-void mstory4_TransitionEnd(void);
-void mstory4_TransitionCreate(void);
-void mstory4_TransitionHide(void);
-void mstory4_TransitionShow(void);
+void mstory4_DoorOpen(void);
+void mstory4_DoorHoldOpen(void);
+void mstory4_SceneryCreate(void);
+void mstory4_SceneryHide(void);
+void mstory4_SceneryShow(void);
 void mstory4_CameraApply(void);
-void mstory4_ExitSetA(void);
-void mstory4_MapShowStart(s32 place);
-extern s32 mstory4_PlacePictureList[];
-extern s16 mstory4_PlacePosList[][2];
-extern s16 mstory4_MapShowSpr[];
-extern s16 mstory4_MapShowMarkSpr[][8];
-extern s16 mstory4_MapShowFadeSpr;
+void mstory4_ExitRequest(void);
+void mstory4_StampCardStart(s32 place);
+extern s32 mstory4_StampPictureFiles[];
+extern s16 mstory4_StampPicturePos[][2];
+extern s16 mstory4_StampCardSprs[];
+extern s16 mstory4_StampCardSparkleSprs[][8];
+extern s16 mstory4_StampCardFadeSpr;
 void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
 void mstory4_EmptyProcA(void);
-void mstory4_MapShowProc(void);
-s32 mstory4_MapShowDoneGet(void);
+void mstory4_StampCardProc(void);
+s32 mstory4_StampCardDoneGet(void);
 void mstory4_EmptyProcA(void);
 void mstory4_EmptyProcB(void);
 void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion);
@@ -308,9 +308,9 @@ typedef struct MStory4CastA {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
     /* 0x08 */ s32 flags;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
+    /* 0x0C */ s32 voiceOn;
+    /* 0x10 */ s32 voiceSe;
+    /* 0x14 */ s32 voiceHandle;
 } MStory4CastA; // sizeof 0x18
 extern MStory4CastA mstory4_CastWaluigi[];
 extern s32 D_800A178C_main[][6];
@@ -318,7 +318,7 @@ extern s32 mstory4_PlayerMotionListWaluigi1[];
 extern s32 mstory4_PlayerMotionListWaluigi2[];
 extern s32 mstory4_PlayerMotionListWaluigi3[];
 extern s32 mstory4_PlayerMotionListWaluigi4[];
-extern s16 mstory4_PlayerMotionListWaluigi5[4];
+extern s16 mstory4_PlayerFaceAnimsWaluigi[4];
 extern Vec mstory4_PlayerPosWaluigi3;
 extern Vec mstory4_PlayerStartPosWaluigi;
 void mstory4_PlayerIdleWaluigi(void);
@@ -341,9 +341,9 @@ void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion);
 void mstory4_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames);
 void mstory4_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames);
 void mstory4_MotionEndWait(s16 model);
-void mstory4_ExitSetA(void);
-void mstory4_MapShowStart(s32 place);
-s32 mstory4_MapShowDoneGet(void);
+void mstory4_ExitRequest(void);
+void mstory4_StampCardStart(s32 place);
+s32 mstory4_StampCardDoneGet(void);
 void mstory4_MesWinShow(void);
 void mstory4_MesWinHide(void);
 void mstory4_MesSay(s32 mesNo);
@@ -355,12 +355,12 @@ typedef struct MStory4Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
     /* 0x08 */ s32 flags;
-    /* 0x0C */ s32 unk0C;
+    /* 0x0C */ s32 voiceOn;
     /* 0x10 */ char unk10[0x8];
 } MStory4Cast; // sizeof 0x18
 extern MStory4Cast mstory4_TumbleCastWaluigi[];
-extern s16 mstory4_CameraModelWaluigi;
-extern s16 mstory4_PlayerMotionWaluigi[];
+extern s16 mstory4_SparkleModelWaluigi;
+extern s16 mstory4_PlayerFaceAnimsWaluigiFrom2[];
 extern s16 mstory4_TumbleFaceAnimWaluigi;
 void mstory4_PlayerStep1Waluigi(omObjData *obj);
 void mstory4_PlayerStep2Waluigi(omObjData *obj);
@@ -368,9 +368,9 @@ void mstory4_PlayerStep3Waluigi(omObjData *obj);
 void mstory4_PlayerStep4Waluigi(omObjData *obj);
 extern Vec mstory4_TumblePosWaluigi4;
 extern Vec mstory4_TumbleStartPosWaluigi;
-extern s32 mstory4_TumbleMotionWaluigi[4];
+extern s32 mstory4_TumbleFaceAnimsWaluigi[4];
 extern s16 mstory4_TumbleFaceAnimWaluigi;
-extern s16 mstory4_TumbleFaceLinkWaluigi;
+extern s16 mstory4_TumbleFaceSlotWaluigi;
 extern s16 mstory4_StageModelWaluigi;
 s16 HuAnimDataRead(void *);
 void HmfAnimFlagSet(s16, s32, s32);
@@ -390,8 +390,8 @@ void mstory4_TumbleStep6Waluigi(omObjData *obj);
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_RivalScriptWaluigi;
 extern Vec mstory4_RivalPosWaluigi;
 extern Vec mstory4_RivalStartPosWaluigi;
@@ -413,8 +413,8 @@ void mstory4_StarFloatWaluigi(void);
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_StampScriptWaluigi;
 extern Vec mstory4_StampPosWaluigi;
 extern Vec mstory4_StampStartPosWaluigi;
@@ -425,10 +425,10 @@ void mstory4_StampIdleWaluigi(void);
 typedef struct MsObjSlot {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
+    s32 flags;
+    s32 voiceOn;
+    s32 voiceSe;
+    s32 voiceHandle;
 } MsObjSlot;
 extern Vec mstory4_StampPathDataWaluigi1[];
 extern Vec mstory4_StampPathDataWaluigi2[];
@@ -693,7 +693,7 @@ void mstory4_SceneEnding(void) {
     omAddPrcObj(mstory4_PlayerProcEnding, 0x1001, 0x800, 0);
     omAddPrcObj(mstory4_TumbleProcEnding, 0x1001, 0x800, 0);
     omAddPrcObj(mstory4_StarProcEnding, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory4_ModelFloatEnding, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory4_LightFloatEnding, 0x1001, 0x800, 0);
     omAddPrcObj(mstory4_StarFloatEnding, 0x1001, 0x800, 0);
     omAddPrcObj(mstory4_ScriptProc, 0x1002, 0x800, 0);
     omAddPrcObj(mstory4_VoiceProcEnding, 0x1002, 0x800, 0);
@@ -708,7 +708,7 @@ void mstory4_IdleStepEnding(void) {
 extern s32 D_800A178C_main[][6];
 extern const s32 mstory4_PlayerMotionListEnding1[];
 extern const s32 mstory4_PlayerMotionListEnding2[];
-extern s16 mstory4_PlayerMotionEnding[5];
+extern s16 mstory4_PlayerFaceAnimsEnding[5];
 extern Vec mstory4_PlayerPosEnding;
 extern const Vec mstory4_PlayerStartPosEnding;
 void mstory4_PlayerIdleEnding(void);
@@ -721,8 +721,8 @@ void mstory4_PlayerProcEnding(void) {
 
     obj = omAddObj(0x14, 6, 0x10, -1, NULL);
     mstory4_CastEnding[0].obj = obj;
-    mstory4_CastEnding[0].unk08 = 0;
-    mstory4_CastEnding[0].active = 0;
+    mstory4_CastEnding[0].flags = 0;
+    mstory4_CastEnding[0].voiceOn = 0;
     chr = GwStory.unk1;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory4_StageModelEnding);
@@ -745,13 +745,13 @@ void mstory4_PlayerProcEnding(void) {
     MotionRead(obj, 11, HuCharDataIdGet(chr, 2));
     MotionRead(obj, 12, HuCharDataIdGet(chr, 0x72));
     MotionRead(obj, 13, HuCharDataIdGet(chr, 0x6C));
-    mstory4_PlayerMotionEnding[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
-    mstory4_PlayerMotionEnding[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
-    mstory4_PlayerMotionEnding[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
-    mstory4_PlayerMotionEnding[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
-    mstory4_PlayerMotionEnding[4] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAB));
+    mstory4_PlayerFaceAnimsEnding[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    mstory4_PlayerFaceAnimsEnding[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
+    mstory4_PlayerFaceAnimsEnding[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
+    mstory4_PlayerFaceAnimsEnding[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
+    mstory4_PlayerFaceAnimsEnding[4] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAB));
     Hu3DModelDynamicFree(obj->model[1]);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionEnding[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsEnding[0]);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -808,9 +808,9 @@ const s32 mstory4_PlayerMotionListEnding1[] = { 0x1D0042, 0x1D004D, 0x1D0056, 0x
 const s32 mstory4_PlayerMotionListEnding2[] = { 0x1D007D, 0x1D007E, 0x1D007F, 0x1D0080, 0x1D0081, 0x1D0082, 0x1D007D, 0x1D007D };
 
 extern Vec mstory4_TumblePosEnding2;
-extern s32 mstory4_TumbleMotionEnding[4];
-extern s16 mstory4_TumbleFaceLinkEnding;
-extern s32 mstory4_ModelFloatF;
+extern s32 mstory4_TumbleFaceAnimsEnding[4];
+extern s16 mstory4_TumbleFaceSlotEnding;
+extern s32 mstory4_LightFloatF;
 void mstory4_TumbleIdleEnding(void);
 
 const char mstory4_TumbleAnimNameEnding[] = "c204n_0_DEF";
@@ -822,8 +822,8 @@ void mstory4_TumbleProcEnding(void) {
 
     obj = omAddObj(0x14, 8, 8, -1, NULL);
     mstory4_CastEnding[1].obj = obj;
-    mstory4_CastEnding[1].unk08 = 0;
-    mstory4_CastEnding[1].active = 0;
+    mstory4_CastEnding[1].flags = 0;
+    mstory4_CastEnding[1].voiceOn = 0;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory4_StageModelEnding);
     obj->model[3] = ModelRead3(0x1D002B, 0x2B9);
@@ -838,7 +838,7 @@ void mstory4_TumbleProcEnding(void) {
     obj->model[6] = ModelRead3(0xA015F, 0x2A9);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
     Hu3DMotionAttrChange(obj->model[6], 2, 2);
-    mstory4_ModelFloatF = 1;
+    mstory4_LightFloatF = 1;
     MotionRead(obj, 0, 0xA0076);
     MotionRead(obj, 1, 0x1D0029);
     MotionRead(obj, 2, 0x1D0083);
@@ -854,24 +854,24 @@ void mstory4_TumbleProcEnding(void) {
     Hu3DModelPosSet(obj->model[1], mstory4_TumblePosEnding2.x, mstory4_TumblePosEnding2.y, mstory4_TumblePosEnding2.z);
     Hu3DModelPosSet(obj->model[2], mstory4_TumblePosEnding2.x, -5.0f, mstory4_TumblePosEnding2.z);
     data = DataRead(0xA007E);
-    mstory4_TumbleMotionEnding[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory4_TumbleAnimNameEnding);
+    mstory4_TumbleFaceAnimsEnding[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory4_TumbleAnimNameEnding);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet((s16)mstory4_TumbleMotionEnding[0], 1, 0);
-    HmfAnimBankSet((s16)mstory4_TumbleMotionEnding[0], 0);
-    mstory4_TumbleFaceLinkEnding = HmfAnimLink(HmfModelData[obj->model[1]].hmf, (s16)mstory4_TumbleMotionEnding[0], 0, mstory4_TumbleAnimNameEnding);
-    mstory4_TumbleMotionEnding[0] = HmfAnimTbl[mstory4_TumbleMotionEnding[0]].unk_00;
+    HmfAnimFlagSet((s16)mstory4_TumbleFaceAnimsEnding[0], 1, 0);
+    HmfAnimBankSet((s16)mstory4_TumbleFaceAnimsEnding[0], 0);
+    mstory4_TumbleFaceSlotEnding = HmfAnimLink(HmfModelData[obj->model[1]].hmf, (s16)mstory4_TumbleFaceAnimsEnding[0], 0, mstory4_TumbleAnimNameEnding);
+    mstory4_TumbleFaceAnimsEnding[0] = HmfAnimTbl[mstory4_TumbleFaceAnimsEnding[0]].unk_00;
     data = DataRead(0xA0080);
-    mstory4_TumbleMotionEnding[1] = HuAnimDataRead(data);
+    mstory4_TumbleFaceAnimsEnding[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0083);
-    mstory4_TumbleMotionEnding[2] = HuAnimDataRead(data);
+    mstory4_TumbleFaceAnimsEnding[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0081);
-    mstory4_TumbleMotionEnding[3] = HuAnimDataRead(data);
+    mstory4_TumbleFaceAnimsEnding[3] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceLinkEnding, (s16)mstory4_TumbleMotionEnding[0]);
+    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceSlotEnding, (s16)mstory4_TumbleFaceAnimsEnding[0]);
     omPrcSetDestructor(0, mstory4_TumbleIdleEnding);
     mstory4_CastEnding[1].func = mstory4_IdleStepEnding;
     while (TRUE) {
@@ -890,7 +890,7 @@ void mstory4_TumbleStep1Ending(omObjData *obj) {
     mstory4_TumbleStepFuncEnding = mstory4_IdleStepEnding;
 }
 
-// Tumble turns around, drops a little and lights up: a glow appears above him and grows.
+// Tumble turns around, drops a little and lights up: a glow appears above Tumble and grows.
 void mstory4_TumbleStep2Ending(omObjData *obj) {
     Vec pos;
     s32 i;
@@ -940,8 +940,8 @@ void mstory4_StarProcEnding(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory4_StarScriptEnding.obj = obj;
-    mstory4_StarScriptEnding.unk8 = 0;
-    mstory4_StarScriptEnding.unkC = 0;
+    mstory4_StarScriptEnding.flags = 0;
+    mstory4_StarScriptEnding.voiceOn = 0;
     obj->model[1] = ModelRead3(0xA0122, 0x2A9);
     Hu3DModelScaleSet(obj->model[1], 2.0f, 2.0f, 2.0f);
     HuAuraCreateDefault(obj->model[1]);
@@ -1050,21 +1050,21 @@ void mstory4_StarFloatEnding(void) {
     }
 }
 
-extern s32 mstory4_ModelFloatF;
-extern s32 mstory4_ModelFloatStopF;
+extern s32 mstory4_LightFloatF;
+extern s32 mstory4_LightFloatStopF;
 
-// Make one of Tumble's extra models float up and down.
-void mstory4_ModelFloatEnding(void) {
+// Process: make the light (Tumble's model 6) float up and down.
+void mstory4_LightFloatEnding(void) {
     f32 angle = 0.0f;
     s16 model;
     Vec pos;
     f32 y;
 
-    if (mstory4_ModelFloatF != 0) {
+    if (mstory4_LightFloatF != 0) {
         model = mstory4_TumbleObj->model[6];
         pos.y = HmfModelData[model].pos.y;
         while (TRUE) {
-            if (mstory4_ModelFloatStopF == 0) {
+            if (mstory4_LightFloatStopF == 0) {
                 pos.x = HmfModelData[model].pos.x;
                 pos.z = HmfModelData[model].pos.z;
                 y = sindf(angle) * 40.0f;
@@ -1147,18 +1147,18 @@ void Hu3DModelObjReplace(s16, char *, s16, char *);
 extern char *mstory4_LightHookNameList[];
 extern const Vec mstory4_TumblePosEnding1;
 extern const char mstory4_LightHookName[];
-extern s16 mstory4_PlayerMotionEnding[];
+extern s16 mstory4_PlayerFaceAnimsEnding[];
 extern s16 mstory4_TumbleFaceAnimEnding;
-extern s16 mstory4_TumbleFaceLinkEnding;
-extern s32 mstory4_ModelFloatStopF;
+extern s16 mstory4_TumbleFaceSlotEnding;
+extern s32 mstory4_LightFloatStopF;
 void mstory4_MesWinShow(void);
 void mstory4_MesWinHide(void);
 void mstory4_VoiceStartEnding(s32, s32);
 void mstory4_VoiceStopEnding(s32);
 void mstory4_LightMoveTo(void *, f32, f32, f32, s32, s32);
-void mstory4_QuadSpriteCreate();
-void mstory4_QuadSpriteKill(void);
-void mstory4_LetterSpriteCreate();
+void mstory4_RayBurstCreate();
+void mstory4_RayBurstKill(void);
+void mstory4_EndPictureCreate();
 void mstory4_PlayerHide(void);
 void mstory4_PlayerShow(void);
 void mstory4_TumbleHide(void);
@@ -1171,67 +1171,68 @@ void mstory4_TumbleStep2Ending();
 void mstory4_StarStep1Ending();
 void mstory4_TumbleStep4Ending();
 void mstory4_TumbleStep5Ending(omObjData *);
-// The whole ending in order: the character, Tumble and the Millennium Star talk; the Star flies
-// away; Tumble opens up and a light comes out, with the camera following it up; Tumble closes again,
-// speaks and flies off; the light rises into the sky and bursts; the letters and the board are shown;
-// then it waits for a button and asks to leave.
-void mstory4_ScriptStep1(omObjData *arg0) {
+// The whole ending in order: the character, Tumble and the Millennium Star talk and the
+// Star flies away; Tumble, who is a die, opens and a light comes out, which the camera
+// follows up; Tumble closes again, speaks and flies off; the light rises into the sky and
+// bursts; the castle pictures and the board are shown; then it waits for a button and asks
+// to leave.
+void mstory4_ScriptStep1(omObjData *self) {
     Vec pos;
-    MStory4Anim *anim[4];
-    omObjData *obj;
-    omObjData *obj2;
-    omObjData *obj3;
+    MStory4Anim *parts[4];
+    omObjData *player;
+    omObjData *tumble;
+    omObjData *star;
     u16 model;
     s32 i;
     // These two are always 0. Passing them instead of literal zeros is needed for
     // the stack frame size (gcc leaves one unused slot for each use).
     s16 zero;
     s16 off;
-    f32 h;
+    f32 rise;
     f32 y;
     f32 t;
 
     zero = 0;
     off = 0;
     HuPrcVSleep();
-    obj = mstory4_CastEnding[0].obj;
-    obj2 = mstory4_CastEnding[1].obj;
-    obj3 = mstory4_CastEnding[2].obj;
-    model = obj->model[1];
+    player = mstory4_CastEnding[0].obj;
+    tumble = mstory4_CastEnding[1].obj;
+    star = mstory4_CastEnding[2].obj;
+    model = player->model[1];
     HuPrcSleep(10);
     CharFXPlay(0x262, GwStory.unk1);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionEnding[2]);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 20, 0);
+    HuCharTexAnimStart(player->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsEnding[2]);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[1]].unk02, 0, 20, 0);
     mstory4_MotionEndWait(model);
     HuPrcSleep(30);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(20);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionEnding[0]);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[10]].unk02, 0, 10, 2);
-    mstory4_ObjRotToXYZ(obj, 0.0f, 180.0f, 0.0f, 20);
+    HuCharTexAnimStart(player->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsEnding[0]);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[10]].unk02, 0, 10, 2);
+    mstory4_ObjRotToXYZ(player, 0.0f, 180.0f, 0.0f, 20);
     HuPrcSleep(30);
-    mstory4_ObjRotToXYZ(obj2, 0.0f, 210.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(tumble, 0.0f, 210.0f, 0.0f, 10);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A79);
     mstory4_MesWinHide();
     HuPrcSleep(40);
-    mstory4_ObjMoveToXYZEx(obj3, 0.0f, 200.0f, -150.0f, 40, 0);
+    mstory4_ObjMoveToXYZEx(star, 0.0f, 200.0f, -150.0f, 40, 0);
     HuPrcSleep(50);
     HuAudFXPlay(0x15C);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
     Hu3DMotionShiftSet(mstory4_CastEnding[2].obj->model[1], HmfModelData[mstory4_CastEnding[2].obj->motion[2]].unk02, 0, 10, 2);
     mstory4_CastEnding[0].func = mstory4_PlayerStep1Ending;
-    mstory4_ObjRotToXYZ(obj3, 0.0f, -10.0f, 0.0f, 10);
-    mstory4_ObjMoveToXYZEx(obj3, -120.0f, 200.0f, 400.0f, 20, 0);
-    mstory4_ObjRotToXYZ(obj3, 0.0f, 0.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(star, 0.0f, -10.0f, 0.0f, 10);
+    mstory4_ObjMoveToXYZEx(star, -120.0f, 200.0f, 400.0f, 20, 0);
+    mstory4_ObjRotToXYZ(star, 0.0f, 0.0f, 0.0f, 10);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A7A);
     mstory4_MesWinHide();
     Hu3DMotionShiftSet(mstory4_CastEnding[2].obj->model[1], HmfModelData[mstory4_CastEnding[2].obj->motion[2]].unk02, 0, 10, 0);
     HuPrcSleep(30);
-    mstory4_ObjMoveToXYZEx(obj3, 0.0f, 200.0f, -150.0f, 5, 0);
-    mstory4_ObjRotToXYZ(obj3, 0.0f, 0.0f, 0.0f, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    mstory4_ObjMoveToXYZEx(star, 0.0f, 200.0f, -150.0f, 5, 0);
+    mstory4_ObjRotToXYZ(star, 0.0f, 0.0f, 0.0f, 5);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(mstory4_CastEnding[2].obj->model[1], HmfModelData[mstory4_CastEnding[2].obj->motion[4]].unk02, 0, 10, 2);
     mstory4_MesWinShow();
@@ -1245,79 +1246,79 @@ void mstory4_ScriptStep1(omObjData *arg0) {
     pos.x = HmfModelData[(s16)model].pos.x;
     pos.y = HmfModelData[(s16)model].pos.y;
     pos.z = HmfModelData[(s16)model].pos.z;
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[6]].unk02, 0, 10, 2);
     mstory4_VoiceStartEnding(0, 0x1F);
-    mstory4_ObjMoveToXYZ(obj, pos.x - 80.0f, pos.y, pos.z - 200.0f, 20);
+    mstory4_ObjMoveToXYZ(player, pos.x - 80.0f, pos.y, pos.z - 200.0f, 20);
     mstory4_VoiceStopEnding(0);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(50);
-    mstory4_ObjRotToXYZ(obj, 0.0f, 0.0f, 0.0f, 10);
+    mstory4_ObjRotToXYZ(player, 0.0f, 0.0f, 0.0f, 10);
     CharFXPlay(0x286, GwStory.unk1);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[5]].unk02, 0, 10, 0);
     mstory4_MotionEndWait(model);
     HuPrcSleep(40);
     mstory4_CastEnding[1].func = mstory4_TumbleStep2Ending;
     HuPrcSleep(40);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 30, 0);
     HuPrcSleep(20);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[9]].unk02, 0, 10, 0);
-    mstory4_ObjRotToXYZ(obj, 0.0f, 110.0f, 0.0f, 20);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[9]].unk02, 0, 10, 0);
+    mstory4_ObjRotToXYZ(player, 0.0f, 110.0f, 0.0f, 20);
     mstory4_MotionEndWait(model);
     HuPrcSleep(25);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[6]].unk02, 0, 10, 2);
     Hu3DMotionSpeedSet(model, 1.0f);
     mstory4_VoiceStartEnding(0, 0x1F);
-    mstory4_ObjMoveToXYZ(obj, -100.0f, 0.0f, 300.0f, 35);
+    mstory4_ObjMoveToXYZ(player, -100.0f, 0.0f, 300.0f, 35);
     mstory4_VoiceStopEnding(0);
     Hu3DMotionSpeedSet(model, 1.0f);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(20);
     i = 0;
-    mstory4_TransitionHide();
-    mstory4_QuadSpriteCreate();
-    mstory4_CameraTarget.x = HmfModelData[obj2->model[1]].pos.x;
-    mstory4_CameraTarget.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
-    mstory4_CameraTarget.z = HmfModelData[obj2->model[1]].pos.z;
-    mstory4_CameraEye.x = HmfModelData[obj2->model[1]].pos.x;
-    mstory4_CameraEye.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
-    mstory4_CameraEye.z = HmfModelData[obj2->model[1]].pos.z + 400.0f;
+    mstory4_SceneryHide();
+    mstory4_RayBurstCreate();
+    mstory4_CameraTarget.x = HmfModelData[tumble->model[1]].pos.x;
+    mstory4_CameraTarget.y = HmfModelData[tumble->model[1]].pos.y + 90.0f;
+    mstory4_CameraTarget.z = HmfModelData[tumble->model[1]].pos.z;
+    mstory4_CameraEye.x = HmfModelData[tumble->model[1]].pos.x;
+    mstory4_CameraEye.y = HmfModelData[tumble->model[1]].pos.y + 90.0f;
+    mstory4_CameraEye.z = HmfModelData[tumble->model[1]].pos.z + 400.0f;
     mstory4_PlayerHide();
-    pos.x = HmfModelData[obj2->model[1]].pos.x;
-    pos.y = HmfModelData[obj2->model[1]].pos.y + 90.0f;
-    pos.z = HmfModelData[obj2->model[1]].pos.z - 5.0f;
-    Hu3DModelPosSet(obj2->model[6], pos.x, pos.y, pos.z);
-    Hu3DModelPosSet(obj2->model[5], pos.x, pos.y, pos.z - 80.0f);
-    Hu3DMotionCopy(obj2->model[1], obj2->motion[2]);
-    Hu3DMotionAttrChange(obj2->model[1], 2, 0);
-    Hu3DMotionAttrChange(obj2->model[1], 1, 1);
-    Hu3DModelObjReplace(obj2->model[3], "saikoro", obj2->model[1], "saikoro");
-    Hu3DModelObjReplace(obj2->model[4], "c204nj1-futa", obj2->model[1], "futa");
+    pos.x = HmfModelData[tumble->model[1]].pos.x;
+    pos.y = HmfModelData[tumble->model[1]].pos.y + 90.0f;
+    pos.z = HmfModelData[tumble->model[1]].pos.z - 5.0f;
+    Hu3DModelPosSet(tumble->model[6], pos.x, pos.y, pos.z);
+    Hu3DModelPosSet(tumble->model[5], pos.x, pos.y, pos.z - 80.0f);
+    Hu3DMotionCopy(tumble->model[1], tumble->motion[2]);
+    Hu3DMotionAttrChange(tumble->model[1], 2, 0);
+    Hu3DMotionAttrChange(tumble->model[1], 1, 1);
+    Hu3DModelObjReplace(tumble->model[3], "saikoro", tumble->model[1], "saikoro");
+    Hu3DModelObjReplace(tumble->model[4], "c204nj1-futa", tumble->model[1], "futa");
     y = 0.0f;
     for (; i < 4; i++) {
-        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x45);
-        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x46);
-        Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x47);
-        anim[i] = (MStory4Anim *)Hu3DModelObjGroupGet(obj2->model[6], mstory4_LightHookNameList[i]);
-        anim[i]->unk24 = anim[i]->unk20 = anim[i]->unk1C = y;
-        anim[i]->unk48 = anim[i]->unk44 = anim[i]->unk40 = y;
+        Hu3DMotionTrackOff(tumble->model[6], HmfModelData[tumble->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x45);
+        Hu3DMotionTrackOff(tumble->model[6], HmfModelData[tumble->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x46);
+        Hu3DMotionTrackOff(tumble->model[6], HmfModelData[tumble->model[6]].unk02, mstory4_LightHookNameList[i], 0x1B, 0x47);
+        parts[i] = (MStory4Anim *)Hu3DModelObjGroupGet(tumble->model[6], mstory4_LightHookNameList[i]);
+        parts[i]->unk24 = parts[i]->unk20 = parts[i]->unk1C = y;
+        parts[i]->unk48 = parts[i]->unk44 = parts[i]->unk40 = y;
     }
     HuPrcVSleep();
     HuPrcSleep(10);
-    Hu3DMotionAttrChange(obj2->model[1], 1, off);
+    Hu3DMotionAttrChange(tumble->model[1], 1, off);
     HuPrcSleep(30);
-    Hu3DModelAttrChange(obj2->model[6], 4, zero);
+    Hu3DModelAttrChange(tumble->model[6], 4, zero);
     HuAudFXPlay(0x223);
     HuPrcSleep(60);
     t = 60.0f;
-    h = 250.0f;
+    rise = 250.0f;
     y = 0.0f;
     for (i = 0; i <= t; i++) {
-        mstory4_CameraTarget.y += h / t;
-        mstory4_CameraEye.y += h / t;
-        y += h / t;
+        mstory4_CameraTarget.y += rise / t;
+        mstory4_CameraEye.y += rise / t;
+        y += rise / t;
         HuPrcVSleep();
-        Hu3DModelPosSet(obj2->model[6], pos.x, pos.y + y, pos.z);
-        Hu3DModelPosSet(obj2->model[5], pos.x, pos.y + y, pos.z - 80.0f);
+        Hu3DModelPosSet(tumble->model[6], pos.x, pos.y + y, pos.z);
+        Hu3DModelPosSet(tumble->model[5], pos.x, pos.y + y, pos.z - 80.0f);
     }
     HuPrcSleep(50);
     mstory4_CameraTarget.x = -25.0f;
@@ -1327,92 +1328,92 @@ void mstory4_ScriptStep1(omObjData *arg0) {
     mstory4_CameraEye.y = 193.0f;
     mstory4_CameraEye.z = 1400.0f;
     HuPrcVSleep();
-    Hu3DModelPosSet(obj2->model[6], mstory4_TumblePosEnding1.x, mstory4_TumblePosEnding1.y + 150.0f, mstory4_TumblePosEnding1.z);
-    Hu3DModelAttrChange(obj2->model[5], 4, 4);
+    Hu3DModelPosSet(tumble->model[6], mstory4_TumblePosEnding1.x, mstory4_TumblePosEnding1.y + 150.0f, mstory4_TumblePosEnding1.z);
+    Hu3DModelAttrChange(tumble->model[5], 4, 4);
     for (i = 0; i < 4; i++) {
         {
-            s32 m = obj2->model[6];
+            s32 m = tumble->model[6];
 
             Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookNameList[i], 0x1B, 0x45);
         }
         {
-            s32 m = obj2->model[6];
+            s32 m = tumble->model[6];
 
             Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookNameList[i], 0x1B, 0x46);
         }
         {
-            s32 m = obj2->model[6];
+            s32 m = tumble->model[6];
 
             Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookNameList[i], 0x1B, 0x47);
         }
     }
-    mstory4_QuadSpriteKill();
-    mstory4_TransitionShow();
+    mstory4_RayBurstKill();
+    mstory4_SceneryShow();
     mstory4_PlayerShow();
-    Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 300.0f);
-    Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, 300.0f);
+    Hu3DModelPosSet(player->model[1], 0.0f, 0.0f, 300.0f);
+    Hu3DModelPosSet(player->model[2], 0.0f, 0.0f, 300.0f);
     HuPrcVSleep();
-    mstory4_ModelFloatStopF = zero;
-    Hu3DMotionCopy(obj2->model[1], obj2->motion[2]);
-    Hu3DMotionAttrChange(obj2->model[1], 2, off);
-    Hu3DMotionAttrChange(obj2->model[1], 4, 4);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[9]].unk02, 0, 10, 0);
-    Hu3DMotionTimeSet(obj2->model[1], D_800CCF58_main[HmfModelData[obj2->model[1]].unk02].unk02);
+    mstory4_LightFloatStopF = zero;
+    Hu3DMotionCopy(tumble->model[1], tumble->motion[2]);
+    Hu3DMotionAttrChange(tumble->model[1], 2, off);
+    Hu3DMotionAttrChange(tumble->model[1], 4, 4);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[9]].unk02, 0, 10, 0);
+    Hu3DMotionTimeSet(tumble->model[1], D_800CCF58_main[HmfModelData[tumble->model[1]].unk02].unk02);
     y = 0.0f;
     do {
-        t = HmfModelData[obj2->model[1]].unk40;
+        t = HmfModelData[tumble->model[1]].unk40;
         HuPrcVSleep();
     } while (t > y);
-    Hu3DMotionAttrChange(obj2->model[1], 4, off);
-    Hu3DMotionCopy(obj2->model[1], obj2->motion[0]);
-    Hu3DMotionAttrChange(obj2->model[1], 2, 2);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[8]].unk02, 0, 30, 2);
-    mstory4_ModelFloatStopF = 1;
+    Hu3DMotionAttrChange(tumble->model[1], 4, off);
+    Hu3DMotionCopy(tumble->model[1], tumble->motion[0]);
+    Hu3DMotionAttrChange(tumble->model[1], 2, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[8]].unk02, 0, 30, 2);
+    mstory4_LightFloatStopF = 1;
     mstory4_CastEnding[0].func = mstory4_PlayerStep2Ending;
-    mstory4_LightMoveTo(obj2, 0.0f, 300.0f, 300.0f, 40, 0);
-    mstory4_ModelFloatStopF = zero;
-    pos.x = HmfModelData[obj2->model[1]].pos.x;
-    pos.y = HmfModelData[obj2->model[1]].pos.y + 100.0f;
-    pos.z = HmfModelData[obj2->model[1]].pos.z;
-    mstory4_ObjMoveToXYZEx(obj2, pos.x, pos.y, pos.z, 15, 0);
+    mstory4_LightMoveTo(tumble, 0.0f, 300.0f, 300.0f, 40, 0);
+    mstory4_LightFloatStopF = zero;
+    pos.x = HmfModelData[tumble->model[1]].pos.x;
+    pos.y = HmfModelData[tumble->model[1]].pos.y + 100.0f;
+    pos.z = HmfModelData[tumble->model[1]].pos.z;
+    mstory4_ObjMoveToXYZEx(tumble, pos.x, pos.y, pos.z, 15, 0);
     HuPrcSleep(20);
     HuAudSeqPlay(0x2A);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A7C);
     mstory4_MesWinHide();
-    Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookName, 0x4C, 0x45);
-    Hu3DMotionTrackOff(obj2->model[6], HmfModelData[obj2->model[6]].unk02, mstory4_LightHookName, 0x4C, 0x46);
-    anim[0] = (MStory4Anim *)Hu3DModelObjGroupGet(obj2->model[6], mstory4_LightHookName);
+    Hu3DMotionTrackOff(tumble->model[6], HmfModelData[tumble->model[6]].unk02, mstory4_LightHookName, 0x4C, 0x45);
+    Hu3DMotionTrackOff(tumble->model[6], HmfModelData[tumble->model[6]].unk02, mstory4_LightHookName, 0x4C, 0x46);
+    parts[0] = (MStory4Anim *)Hu3DModelObjGroupGet(tumble->model[6], mstory4_LightHookName);
     y = 0.0f;
-    anim[0]->unk14 = y;
-    anim[0]->unk3C = y;
+    parts[0]->unk14 = y;
+    parts[0]->unk3C = y;
     for (i = 0; i < 10; i++) {
-        anim[0]->unk14 += 4.5f;
-        anim[0]->unk3C += 4.5f;
-        anim[0]->unk10 += 0.5f;
-        anim[0]->unk34 += 0.5f;
+        parts[0]->unk14 += 4.5f;
+        parts[0]->unk3C += 4.5f;
+        parts[0]->unk10 += 0.5f;
+        parts[0]->unk34 += 0.5f;
         HuPrcVSleep();
     }
-    mstory4_ObjRotToXYZ(obj2, 0.0f, -45.0f, 0.0f, 10);
-    Hu3DMotionShiftSet(obj2->model[1], HmfModelData[obj2->motion[3]].unk02, 0, 10, 2);
-    mstory4_ModelFaceSet(obj2->model[1], mstory4_TumbleFaceLinkEnding, mstory4_TumbleFaceAnimEnding);
+    mstory4_ObjRotToXYZ(tumble, 0.0f, -45.0f, 0.0f, 10);
+    Hu3DMotionShiftSet(tumble->model[1], HmfModelData[tumble->motion[3]].unk02, 0, 10, 2);
+    mstory4_ModelFaceSet(tumble->model[1], mstory4_TumbleFaceSlotEnding, mstory4_TumbleFaceAnimEnding);
     HuPrcSleep(40);
-    Hu3DMotionShiftSet(obj2->model[1], HmfModelData[obj2->motion[0]].unk02, 0, 10, 2);
-    mstory4_ObjRotToXYZ(obj2, 10.0f, -20.0f, 0.0f, 10);
+    Hu3DMotionShiftSet(tumble->model[1], HmfModelData[tumble->motion[0]].unk02, 0, 10, 2);
+    mstory4_ObjRotToXYZ(tumble, 10.0f, -20.0f, 0.0f, 10);
     for (i = 0; i < 10; i++) {
-        anim[0]->unk14 -= 4.5f;
-        anim[0]->unk3C -= 4.5f;
-        anim[0]->unk10 -= 0.5f;
-        anim[0]->unk34 -= 0.5f;
+        parts[0]->unk14 -= 4.5f;
+        parts[0]->unk3C -= 4.5f;
+        parts[0]->unk10 -= 0.5f;
+        parts[0]->unk34 -= 0.5f;
         HuPrcVSleep();
     }
     {
-        s32 m = obj2->model[6];
+        s32 m = tumble->model[6];
 
         Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookName, 0x4C, 0x45);
     }
     {
-        s32 m = obj2->model[6];
+        s32 m = tumble->model[6];
 
         Hu3DMotionTrackOn(m, HmfModelData[m].unk02, mstory4_LightHookName, 0x4C, 0x46);
     }
@@ -1421,19 +1422,19 @@ void mstory4_ScriptStep1(omObjData *arg0) {
     mstory4_MesSay(0x5A7D);
     mstory4_MesWinHide();
     HuPrcSleep(30);
-    mstory4_ModelFloatStopF = 1;
+    mstory4_LightFloatStopF = 1;
     mstory4_CastEnding[1].func = mstory4_TumbleStep5Ending;
-    mstory4_LightMoveTo(obj2, 0.0f, 230.0f, 300.0f, 30, 0);
+    mstory4_LightMoveTo(tumble, 0.0f, 230.0f, 300.0f, 30, 0);
     HuAudFXPlay(0x225);
-    mstory4_LightMoveTo(obj2, 0.0f, 700.0f, 300.0f, 30, 0);
+    mstory4_LightMoveTo(tumble, 0.0f, 700.0f, 300.0f, 30, 0);
     HuPrcSleep(30);
     mstory4_PlayerHide();
     mstory4_TumbleHide();
     HuAuraKill(mstory4_CastEnding[2].obj->model[1]);
     Hu3DModelKill(mstory4_CastEnding[2].obj->model[1]);
-    mstory4_TransitionHide();
-    mstory4_LetterSpriteCreate();
-    mstory4_ModelFloatStopF = 1;
+    mstory4_SceneryHide();
+    mstory4_EndPictureCreate();
+    mstory4_LightFloatStopF = 1;
     mstory4_ScriptLightRise();
     mstory4_ScriptLightBurst();
     mstory4_ScriptDotsCreate();
@@ -1442,12 +1443,12 @@ void mstory4_ScriptStep1(omObjData *arg0) {
     while (D_800D5558_main[zero] == 0) {
         HuPrcVSleep();
     }
-    mstory4_ExitSetA();
+    mstory4_ExitRequest();
     mstory4_CastEnding[3].func = mstory4_IdleStepEnding;
 }
 
-// Move Tumble's sixth model to a point in a straight line.
-void mstory4_LightMoveTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
+// Move the light in a straight line to a point.
+void mstory4_LightMoveTo(void *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -1455,7 +1456,7 @@ void mstory4_LightMoveTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) 
     s16 model;
     f32 t;
 
-    model = ((omObjData *)arg0)->model[6];
+    model = ((omObjData *)obj)->model[6];
     start.x = HmfModelData[model].pos.x;
     start.y = HmfModelData[model].pos.y;
     start.z = HmfModelData[model].pos.z;
@@ -1480,8 +1481,8 @@ void mstory4_LightMoveTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) 
     HuPrcVSleep();
 }
 
-// Move that model to a point, rising along a curve and growing.
-void mstory4_LightFlyTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
+// Move the light to a point, rising along a curve and growing.
+void mstory4_LightFlyTo(void *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -1491,7 +1492,7 @@ void mstory4_LightFlyTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     f32 angle;
     f32 scale;
 
-    model = ((omObjData *)arg0)->model[6];
+    model = ((omObjData *)obj)->model[6];
     start.x = HmfModelData[model].pos.x;
     start.y = HmfModelData[model].pos.y;
     start.z = HmfModelData[model].pos.z;
@@ -1522,8 +1523,8 @@ void mstory4_LightFlyTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
 
 extern f32 mstory4_LightSpinAngle;
 
-// Move that model to a point while turning it.
-f32 mstory4_LightSpinTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
+// Move the light to a point, resetting its spin angle.
+f32 mstory4_LightSpinTo(void *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -1531,7 +1532,7 @@ f32 mstory4_LightSpinTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     s16 model;
     f32 t;
 
-    model = ((omObjData *)arg0)->model[6];
+    model = ((omObjData *)obj)->model[6];
     start.x = HmfModelData[model].pos.x;
     start.y = HmfModelData[model].pos.y;
     start.z = HmfModelData[model].pos.z;
@@ -1557,103 +1558,104 @@ f32 mstory4_LightSpinTo(void *arg0, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     return 20.0f;
 }
 
-// Create four quarter-screen sprites.
-void mstory4_QuadSpriteCreate(void) {
+// Show a burst of rays made of one picture mirrored into four quarters.
+void mstory4_RayBurstCreate(void) {
     s32 i;
     s32 j;
 
-    mstory4_QuadSprId = espFileLoad(0x1D0028);
+    mstory4_RayBurstSprId = espFileLoad(0x1D0028);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            mstory4_QuadSpr[i][j] = InitEspriteSlot(mstory4_QuadSprId, 0, 0);
-            espPosSet(mstory4_QuadSpr[i][j], j * 160 + 80, i * 120 + 60);
-            espAttrSet(mstory4_QuadSpr[i][j], 0x4000);
+            mstory4_RayBurstSprs[i][j] = InitEspriteSlot(mstory4_RayBurstSprId, 0, 0);
+            espPosSet(mstory4_RayBurstSprs[i][j], j * 160 + 80, i * 120 + 60);
+            espAttrSet(mstory4_RayBurstSprs[i][j], 0x4000);
         }
     }
-    espAttrSet(mstory4_QuadSpr[0][1], 1);
-    espAttrSet(mstory4_QuadSpr[1][0], 2);
-    espAttrSet(mstory4_QuadSpr[1][1], 3);
+    espAttrSet(mstory4_RayBurstSprs[0][1], 1);
+    espAttrSet(mstory4_RayBurstSprs[1][0], 2);
+    espAttrSet(mstory4_RayBurstSprs[1][1], 3);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            espDispOn(mstory4_QuadSpr[i][j]);
+            espDispOn(mstory4_RayBurstSprs[i][j]);
         }
     }
 }
 
-// Free the quarter-screen sprites.
-void mstory4_QuadSpriteKill(void) {
+// Free the burst of rays.
+void mstory4_RayBurstKill(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            espDispOff(mstory4_QuadSpr[i][j]);
-            espKill(mstory4_QuadSpr[i][j]);
+            espDispOff(mstory4_RayBurstSprs[i][j]);
+            espKill(mstory4_RayBurstSprs[i][j]);
         }
     }
-    HuSprKill(mstory4_QuadSprId);
+    HuSprKill(mstory4_RayBurstSprId);
 }
 
-// Create the eight full-screen picture sprites, hidden.
-void mstory4_LetterSpriteCreate(void) {
+// Create the ending's eight full-screen pictures, hidden: sky, a toy-like castle, the fade
+// through white and the painted castle.
+void mstory4_EndPictureCreate(void) {
     s32 i;
     s16 spr;
 
     for (i = 0; i < 8; i++) {
-        mstory4_LetterSprId[i] = spr = espFileLoad(mstory4_LetterSprList[i]);
-        mstory4_LetterSpr[i] = InitEspriteSlot(spr, 0, 0);
-        espPosSet(mstory4_LetterSpr[i], 160, 120);
-        espAttrSet(mstory4_LetterSpr[i], 0x4000);
-        espDispOff(mstory4_LetterSpr[i]);
+        mstory4_EndPictureSprIds[i] = spr = espFileLoad(mstory4_EndPictureFiles[i]);
+        mstory4_EndPictureSprs[i] = InitEspriteSlot(spr, 0, 0);
+        espPosSet(mstory4_EndPictureSprs[i], 160, 120);
+        espAttrSet(mstory4_EndPictureSprs[i], 0x4000);
+        espDispOff(mstory4_EndPictureSprs[i]);
     }
 }
 
-// Show quarter-screen sprites.
-void mstory4_QuadSpriteShow(s32 index) {
-    espDispOn(mstory4_LetterSpr[index]);
+// Show one of the ending pictures.
+void mstory4_EndPictureShow(s32 index) {
+    espDispOn(mstory4_EndPictureSprs[index]);
 }
 
-// Hide quarter-screen sprites.
-void mstory4_QuadSpriteHide(s32 index) {
-    espDispOff(mstory4_LetterSpr[index]);
+// Hide one of the ending pictures.
+void mstory4_EndPictureHide(s32 index) {
+    espDispOff(mstory4_EndPictureSprs[index]);
 }
 
-// Set the transparency of the quarter-screen sprites.
-void mstory4_QuadSpriteAlphaSet(s32 index, s16 level) {
-    espTPLvlSet(mstory4_LetterSpr[index], level);
+// Set the opacity of one of the ending pictures.
+void mstory4_EndPictureAlphaSet(s32 index, s16 level) {
+    espTPLvlSet(mstory4_EndPictureSprs[index], level);
 }
 
-// Free all the picture sprites.
-void mstory4_LetterSpriteKill(void) {
+// Free all the ending pictures.
+void mstory4_EndPictureKill(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        espDispOff(mstory4_LetterSpr[i]);
-        espKill(mstory4_LetterSpr[i]);
-        HuSprKill(mstory4_LetterSprId[i]);
+        espDispOff(mstory4_EndPictureSprs[i]);
+        espKill(mstory4_EndPictureSprs[i]);
+        HuSprKill(mstory4_EndPictureSprIds[i]);
     }
     HuPrcSleep(3);
 }
 
-// Free the first seven picture sprites one after another.
-void mstory4_LetterSpriteKillEach(void) {
+// Free the first seven ending pictures one after another.
+void mstory4_EndPictureKillEach(void) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        espDispOff(mstory4_LetterSpr[i]);
-        espKill(mstory4_LetterSpr[i]);
-        HuSprKill(mstory4_LetterSprId[i]);
+        espDispOff(mstory4_EndPictureSprs[i]);
+        espKill(mstory4_EndPictureSprs[i]);
+        HuSprKill(mstory4_EndPictureSprIds[i]);
         HuPrcSleep(3);
     }
 }
 
-// Free the eighth picture sprite.
-void mstory4_LetterSpriteKillLast(void) {
-    u16 *sprId = &mstory4_LetterSprLast;
+// Free the last ending picture.
+void mstory4_EndPictureKillLast(void) {
+    u16 *sprId = &mstory4_EndPictureSprLast;
 
     espDispOff(*sprId);
     espKill(*sprId);
-    HuSprKill(mstory4_LetterSprIdLast);
+    HuSprKill(mstory4_EndPictureSprIdLast);
 }
 
 // Hide the player's character.
@@ -1672,7 +1674,7 @@ void mstory4_PlayerShow(void) {
     Hu3DModelAttrChange(obj->model[2], 4, 0);
 }
 
-// Hide Tumble and the extra models.
+// Hide Tumble and remove the extra models.
 void mstory4_TumbleHide(void) {
     omObjData *obj = mstory4_TumbleObj;
 
@@ -1686,7 +1688,7 @@ void mstory4_TumbleHide(void) {
 
 const char mstory4_LightHookName[] = "c221_000-body";
 
-const s32 mstory4_LetterSprList[] = { 0x1D0017, 0x1D0015, 0x1D0018, 0x1D0019, 0x1D001A, 0x1D001B, 0x1D001C, 0x1D0016 };
+const s32 mstory4_EndPictureFiles[] = { 0x1D0017, 0x1D0015, 0x1D0018, 0x1D0019, 0x1D001A, 0x1D001B, 0x1D001C, 0x1D0016 };
 
 const char mstory4_EyeXFormat[16] = "POSX   :[%f]";
 const char mstory4_EyeYFormat[16] = "POSY   :[%f]";
@@ -1761,7 +1763,7 @@ void mstory4_ScriptLightRise(void) {
     omObjData *obj;
 
     obj = mstory4_TumbleObj;
-    mstory4_QuadSpriteShow(1);
+    mstory4_EndPictureShow(1);
     mstory4_CameraEye.x = 1720.0f;
     mstory4_CameraEye.y = 4000.0f;
     mstory4_CameraEye.z = 4000.0f;
@@ -1791,8 +1793,8 @@ void mstory4_ScriptLightBurst(void) {
     mstory4_ParticleRangeSet(mstory4_ParticleModel, 120.0f);
     HuParticleFlagSet(mstory4_ParticleModel, 1, 0);
     Hu3DModelAttrChange(mstory4_ParticleModel, 4, 4);
-    mstory4_QuadSpriteHide(1);
-    mstory4_QuadSpriteShow(0);
+    mstory4_EndPictureHide(1);
+    mstory4_EndPictureShow(0);
     mstory4_CameraEye.x = 0.0f;
     mstory4_CameraEye.y = 0.0f;
     mstory4_CameraEye.z = 500.0f;
@@ -1828,7 +1830,8 @@ void mstory4_ScriptLightBurst(void) {
     mstory4_LightSpinAngle = 0.0f;
 }
 
-// Part of the closing script: create groups of small sprites.
+// Part of the closing script: create groups of sparkle sprites, fade through the ending
+// pictures to the painted castle, then show the sparkles one by one.
 void mstory4_ScriptDotsCreate(void) {
     omObjData *obj;
     void *data;
@@ -1854,8 +1857,8 @@ void mstory4_ScriptDotsCreate(void) {
     }
     HuMemMemoryFreePerm(data);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
-    mstory4_QuadSpriteHide(0);
-    mstory4_QuadSpriteShow(1);
+    mstory4_EndPictureHide(0);
+    mstory4_EndPictureShow(1);
     mstory4_CameraEye.x = 0.0f;
     mstory4_CameraEye.y = 40.0f;
     mstory4_CameraEye.z = 310.0f;
@@ -1868,14 +1871,14 @@ void mstory4_ScriptDotsCreate(void) {
     HuPrcSleep(10);
     HuAudFXPlay(0x24E);
     for (j = 1; j < 7; j++) {
-        mstory4_QuadSpriteShow(j + 1);
-        mstory4_QuadSpriteAlphaSet(j + 1, 0);
+        mstory4_EndPictureShow(j + 1);
+        mstory4_EndPictureAlphaSet(j + 1, 0);
         for (i = 0; i < mstory4_DotGroupSizeList[j]; i++) {
-            mstory4_QuadSpriteAlphaSet(j + 1, 256.0f / mstory4_DotGroupSizeList[j] * i);
+            mstory4_EndPictureAlphaSet(j + 1, 256.0f / mstory4_DotGroupSizeList[j] * i);
             HuPrcVSleep();
         }
-        mstory4_QuadSpriteHide(j);
-        mstory4_QuadSpriteAlphaSet(j + 1, 0x100);
+        mstory4_EndPictureHide(j);
+        mstory4_EndPictureAlphaSet(j + 1, 0x100);
     }
     HuAudFXPlay(0x227);
     k = 0;
@@ -1888,7 +1891,7 @@ void mstory4_ScriptDotsCreate(void) {
             k++;
         }
     }
-    mstory4_LetterSpriteKillEach();
+    mstory4_EndPictureKillEach();
     HuPrcSleep(129);
 }
 
@@ -1908,8 +1911,8 @@ void mstory4_ObjMoveToXYZEx(void *, f32, f32, f32, s32, s32); /* extern */
 void mstory4_ObjRotToXYZ(omObjData *, f32, f32, f32, s32);
 void mstory4_MotionEndWait(s16);                             /* extern */
 void mstory4_LightMoveTo(void *, f32, f32, f32, s32, s32); /* extern */
-void mstory4_QuadSpriteHide(s32);                             /* extern */
-void mstory4_LetterSpriteKillLast(void);                            /* extern */
+void mstory4_EndPictureHide(s32);                             /* extern */
+void mstory4_EndPictureKillLast(void);                            /* extern */
 void mstory4_PlayerShow(void);                            /* extern */
 void mstory4_WinnerSpriteCreate(void);                            /* extern */
 void mstory4_FireworkCreate(f32, f32, f32, s16);              /* extern */
@@ -1920,29 +1923,29 @@ extern Addr D_128CC60;
 extern s32 mstory4_CameraMode;
 extern Vec mstory4_CameraEye;
 extern Vec mstory4_CameraTarget;
-extern s32 mstory4_ModelFloatStopF;
+extern s32 mstory4_LightFloatStopF;
 
 // Unk is defined near the top of the file
 
 extern const Unk mstory4_DotList[6];
 
-extern s16 mstory4_PlayerFaceMotionEnding;
+extern s16 mstory4_PlayerFaceAnim4Ending;
 extern s16 mstory4_DotSpr[];
 extern s16 mstory4_DotSprId;
 
 // Part of the closing script: show a board with the sprites over it.
 void mstory4_ScriptBoardShow(void) {
-    omObjData *obj;
-    omObjData *obj2;
+    omObjData *player;
+    omObjData *tumble;
     u16 model;
     s32 i;
     s32 j;
     s32 n;
     s32 k;
 
-    obj = mstory4_CastEnding[0].obj;
-    obj2 = mstory4_CastEnding[1].obj;
-    model = obj->model[1];
+    player = mstory4_CastEnding[0].obj;
+    tumble = mstory4_CastEnding[1].obj;
+    model = player->model[1];
     Hu3DCamSetPerspective(0, 40.0f, 80.0f, 8000.0f);
     mstory4_CameraEye.x = 0.0f;
     mstory4_CameraEye.y = 190.0f;
@@ -1954,7 +1957,7 @@ void mstory4_ScriptBoardShow(void) {
     k = 0;
     MBDBackArchiveInit(&D_128CC60);
     MBDBackCreate(0x20, 0);
-    mstory4_QuadSpriteHide(7);
+    mstory4_EndPictureHide(7);
     for (i = 0; i < 6; i++) {
         for (j = 0; j < mstory4_DotList[i].unk_00; j++) {
             espAnimFrameSet(mstory4_DotSpr[k], 0, 0);
@@ -1966,45 +1969,45 @@ void mstory4_ScriptBoardShow(void) {
     }
     HuSprKill(mstory4_DotSprId);
     mstory4_PlayerShow();
-    Hu3DMotionCopy(obj->model[1], obj->motion[13]);
-    Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 2220.0f);
-    Hu3DModelPosSet(obj->model[2], 0.0f, -5.0f, 2220.0f);
-    Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    Hu3DModelScaleSet(obj->model[1], 1.5f, 1.5f, 1.5f);
-    Hu3DModelScaleSet(obj->model[2], 1.5f, 1.5f, 1.5f);
+    Hu3DMotionCopy(player->model[1], player->motion[13]);
+    Hu3DMotionAttrChange(player->model[1], 2, 2);
+    Hu3DModelPosSet(player->model[1], 0.0f, 0.0f, 2220.0f);
+    Hu3DModelPosSet(player->model[2], 0.0f, -5.0f, 2220.0f);
+    Hu3DModelRotSet(player->model[1], 0.0f, 0.0f, 0.0f);
+    Hu3DModelScaleSet(player->model[1], 1.5f, 1.5f, 1.5f);
+    Hu3DModelScaleSet(player->model[2], 1.5f, 1.5f, 1.5f);
     HuPrcVSleep();
-    mstory4_LetterSpriteKillLast();
+    mstory4_EndPictureKillLast();
     HuPrcSleep(30);
-    Hu3DModelAttrChange(obj2->model[6], 4, 0);
-    Hu3DModelPosSet(obj2->model[6], 0.0f, 1000.0f, 2120.0f);
-    Hu3DModelRotSet(obj2->model[6], 0.0f, 0.0f, 0.0f);
-    Hu3DModelScaleSet(obj2->model[6], 1.5f, 1.5f, 1.5f);
-    mstory4_LightMoveTo(obj2, 0.0f, 400.0f, 2120.0f, 60, 0);
-    mstory4_ModelFloatStopF = 0;
+    Hu3DModelAttrChange(tumble->model[6], 4, 0);
+    Hu3DModelPosSet(tumble->model[6], 0.0f, 1000.0f, 2120.0f);
+    Hu3DModelRotSet(tumble->model[6], 0.0f, 0.0f, 0.0f);
+    Hu3DModelScaleSet(tumble->model[6], 1.5f, 1.5f, 1.5f);
+    mstory4_LightMoveTo(tumble, 0.0f, 400.0f, 2120.0f, 60, 0);
+    mstory4_LightFloatStopF = 0;
     HuPrcSleep(20);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    mstory4_ObjRotToXYZ(obj, 0.0f, 180.0f, 0.0f, 8);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
+    mstory4_ObjRotToXYZ(player, 0.0f, 180.0f, 0.0f, 8);
     HuPrcSleep(20);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A7E);
     mstory4_MesWinHide();
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[4]].unk02, 0, 10, 0);
     mstory4_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    mstory4_ObjRotToXYZ(obj, 0.0f, 0.0f, 0.0f, 10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[11]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
+    mstory4_ObjRotToXYZ(player, 0.0f, 0.0f, 0.0f, 10);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[11]].unk02, 0, 10, 2);
     mstory4_VoiceStartEnding(0, 0x1F);
-    mstory4_ObjMoveToXYZEx(obj, 0.0f, 0.0f, 2930.0f, 40, 0);
+    mstory4_ObjMoveToXYZEx(player, 0.0f, 0.0f, 2930.0f, 40, 0);
     mstory4_VoiceStopEnding(0);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(20);
     CharFXPlay(0x2C6, GwStory.unk1);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(model, 2, GwStory.unk1, mstory4_PlayerFaceMotionEnding);
-    mstory4_LightMoveTo(obj2, 0.0f, 400.0f, 2500.0f, 20, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[2]].unk02, 0, 10, 0);
+    HuCharTexAnimStart(model, 2, GwStory.unk1, mstory4_PlayerFaceAnim4Ending);
+    mstory4_LightMoveTo(tumble, 0.0f, 400.0f, 2500.0f, 20, 0);
     mstory4_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[player->motion[3]].unk02, 0, 10, 2);
     mstory4_WinnerSpriteCreate();
     HuPrcVSleep();
     for (i = 0; i < 4; i++) {
@@ -2054,12 +2057,12 @@ s16 mstory4_ParticleCreate(s32 dataNum, s32 attr) {
 }
 
 // Set an emitter's position.
-void mstory4_ParticlePosSet(s16 model, s32 a, s32 b, s32 c) {
+void mstory4_ParticlePosSet(s16 model, s32 x, s32 y, s32 z) {
     MStory4ModelWork *work = (MStory4ModelWork *)HmfModelData[model].unkBC;
 
-    work->unk1C = a;
-    work->unk20 = b;
-    work->unk24 = c;
+    work->unk1C = x;
+    work->unk20 = y;
+    work->unk24 = z;
 }
 
 // Set how long an emitter keeps emitting.
@@ -2406,7 +2409,7 @@ void mstory4_FireworkProc(void) {
 }
 
 // Send out a ring of sparks.
-void mstory4_FireworkEmit(s16 model, f32 x, f32 y, f32 z, s16 count, s32 random) {
+void mstory4_FireworkEmit(s16 model, f32 x, f32 y, f32 z, s16 count, s32 tilted) {
     f32 step = 360.0f / count;
     HmfData *hmf = HmfModelData[model].hmf;
     PtclEnt *ent = ((PtclWork *)HmfModelData[model].unkBC)->entries;
@@ -2420,7 +2423,7 @@ void mstory4_FireworkEmit(s16 model, f32 x, f32 y, f32 z, s16 count, s32 random)
     s16 i;
     s16 j;
 
-    if (random) {
+    if (tilted) {
         while (TRUE) {
             ax = (rand8() & 0xFF) - 0x80;
             ay = (rand8() & 0xFF) - 0x80;
@@ -2461,7 +2464,7 @@ void mstory4_FireworkEmit(s16 model, f32 x, f32 y, f32 z, s16 count, s32 random)
     }
 }
 
-// Colour and move the sparks each frame.
+// Color and move the sparks each frame.
 void mstory4_FireworkHook(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     PtclWork *work = (PtclWork *)HmfModelData[model].unkBC;
@@ -2502,7 +2505,7 @@ void mstory4_FireworkHook(s16 model) {
     }
 }
 
-// Start a character voice.
+// Start a repeating voice for the player's character (cast slot 0).
 void mstory4_VoiceStartEnding(s32 voiceNo, s32 seId) {
     if (mstory4_VoiceEnding[voiceNo].active == 0) {
         mstory4_VoiceEnding[voiceNo].active = 1;
@@ -2513,7 +2516,7 @@ void mstory4_VoiceStartEnding(s32 voiceNo, s32 seId) {
     }
 }
 
-// Stop a character voice.
+// Stop the repeating voice of a cast slot.
 void mstory4_VoiceStopEnding(s32 index) {
     if (mstory4_VoiceEnding[index].active == 1) {
         mstory4_VoiceEnding[index].active = 0;
@@ -2523,15 +2526,15 @@ void mstory4_VoiceStopEnding(s32 index) {
     }
 }
 
-// Process: play a character voice.
+// Process: play the player's voice again each time its motion restarts.
 void mstory4_VoiceProcEnding(void) {
     s32 i;
     s32 se;
 
     while (TRUE) {
         for (i = 0; i < 3; i++) {
-            if (mstory4_CastEnding[i].active == 1 && HmfModelData[mstory4_CastEnding[i].obj->model[1]].unk40 == 0.0f) {
-                se = mstory4_CastEnding[i].seNo;
+            if (mstory4_CastEnding[i].voiceOn == 1 && HmfModelData[mstory4_CastEnding[i].obj->model[1]].unk40 == 0.0f) {
+                se = mstory4_CastEnding[i].voiceSe;
                 if (i == 0) {
                     mstory4_VoiceHandle = CharFXPlay(se, GwStory.unk1);
                 }

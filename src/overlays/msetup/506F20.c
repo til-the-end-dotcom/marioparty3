@@ -112,15 +112,15 @@ extern s16 msetup_Type;
 extern s16 msetup_FirstPad;
 extern u8 msetup_BoardNo; // board index chosen
 extern s16 msetup_MesWin;
-typedef struct UnkStarLift {
-    char unk_00[0x04];
+typedef struct MsetupStepData {
+    char step[0x04];
     s16 result;
-} UnkStarLift;
+} MsetupStepData;
 
 s32 _CheckFlag(s32);            /* extern */
 s16 HuSprResRead(void *); /* extern */
 
-s32 msetup_BoardSelect(UnkStarLift *arg0);
+s32 msetup_BoardSelect(MsetupStepData *stepData);
 
 void msetup_PlayersCreate(s16, s16);
 
@@ -131,7 +131,7 @@ s32 HuAnimDataRead(void *);
 extern s32 msetup_SummaryWork[];
 void msetup_SummaryProc(void);
 
-typedef struct OpSwirlParticle {
+typedef struct MsetupSwirlInitPart {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ f32 riseAngle;
     /* 0x08 */ f32 height;
@@ -142,9 +142,9 @@ typedef struct OpSwirlParticle {
     /* 0x24 */ f32 angleSpeed;
     /* 0x28 */ f32 yScale;
     /* 0x2C */ f32 xzScale;
-} OpSwirlParticle; // size 0x30
+} MsetupSwirlInitPart; // size 0x30
 
-typedef struct OpSwirlWork {
+typedef struct MsetupSwirlInitWork {
     /* 0x00 */ char unk00[2];
     /* 0x02 */ u16 frame;
     /* 0x04 */ char unk04[4];
@@ -155,17 +155,17 @@ typedef struct OpSwirlWork {
     /* 0x18 */ char unk18[4];
     /* 0x1C */ Vec center;
     /* 0x28 */ char unk28[0x30];
-    /* 0x58 */ OpSwirlParticle *particles;
-} OpSwirlWork;
+    /* 0x58 */ MsetupSwirlInitPart *particles;
+} MsetupSwirlInitWork;
 
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void msetup_SwirlUpdate(s16);
 
-typedef struct MsetupSlotWork {
-    /* 0x00 */ s16 unk00[2];
-    /* 0x04 */ s16 unk04[8];
-    /* 0x14 */ s16 unk14[8];
-} MsetupSlotWork;
+typedef struct MsetupSummarySlots {
+    /* 0x00 */ s16 cmd[2];
+    /* 0x04 */ s16 mdl[8];
+    /* 0x14 */ s16 spr[8];
+} MsetupSummarySlots;
 
 s16 msetup_TwoChoiceSelect(s32, s32, s32 *, s32);
 extern s32 msetup_HandicapMesTbl[];
@@ -174,28 +174,28 @@ extern s32 msetup_BonusMesTbl[];
 
 extern s32 msetup_DuelHandicapMesTbl[];
 
-typedef struct MsetupEntry14 {
-    /* 0x00 */ s16 unk00;
+typedef struct MsetupPlayerCmd {
+    /* 0x00 */ s16 player;
     /* 0x02 */ s16 cmd;
     /* 0x04 */ char unk04[0x10];
-} MsetupEntry14; // sizeof 0x14
-extern MsetupEntry14 msetup_PlayerCmdTbl[];
+} MsetupPlayerCmd; // sizeof 0x14
+extern MsetupPlayerCmd msetup_PlayerCmdTbl[];
 
 extern s32 msetup_DuelMinigameMesTbl[];
 extern s32 msetup_MinigameMesTbl[];
 
-typedef struct MsetupPosWork {
+typedef struct MsetupSparkleWork {
     /* 0x00 */ Vec pos[4];
-    /* 0x30 */ s16 value[5];
-    /* 0x3A */ s16 count;
-} MsetupPosWork;
+    /* 0x30 */ s16 spread[5];
+    /* 0x3A */ s16 num;
+} MsetupSparkleWork;
 
 s32 HuWinAttrGet(s16);
 
-typedef struct MSetupE00CWork {
+typedef struct MsetupSparkleCount {
     /* 0x00 */ char unk00[0x3A];
-    /* 0x3A */ s16 value;
-} MSetupE00CWork;
+    /* 0x3A */ s16 num;
+} MsetupSparkleCount;
 
 extern TextWindow *D_800CC69C_main;
 
@@ -454,8 +454,8 @@ loop: {
 }
 
 // Show a message in the current window.
-void msetup_MesSet(s32 arg0) {
-    HuWinMesSet(msetup_MesWin, arg0, -1, -1);
+void msetup_MesSet(s32 mesId) {
+    HuWinMesSet(msetup_MesWin, mesId, -1, -1);
 }
 
 // Wait for the message and return the choice.
@@ -481,8 +481,8 @@ s32 msetup_MesWaitChoice1(void) {
 }
 
 // Set the text inserted into messages.
-void msetup_MesInsert(u32 arg0, s8 arg1) {
-    HuWinInsertMesSet(msetup_MesWin, arg0, arg1);
+void msetup_MesInsert(u32 mesId, s8 slot) {
+    HuWinInsertMesSet(msetup_MesWin, mesId, slot);
 }
 
 // Clear the message window.
@@ -498,8 +498,8 @@ void msetup_MesAttrWait(s32 mask, s32 value) {
 }
 
 // Call HuWinAttrChange on the current window.
-void msetup_MesAttrChange(s32 arg0, s32 arg1) {
-    HuWinAttrChange(msetup_MesWin, arg0, arg1);
+void msetup_MesAttrChange(s32 set, s32 reset) {
+    HuWinAttrChange(msetup_MesWin, set, reset);
 }
 
 // Read the button value of the current window.
@@ -507,13 +507,13 @@ s16 msetup_MesKeyGet(void) {
     return D_800CC69C_main[msetup_MesWin].unkA8;
 }
 
-typedef struct MsetupDrop {
+typedef struct MsetupPlayer {
     /* 0x00 */ Vec pos;
     /* 0x0C */ f32 rotY;
     /* 0x10 */ s16 player;
     /* 0x12 */ s16 cmd;
-} MsetupDrop; // sizeof 0x14
-extern MsetupDrop msetup_Players[];
+} MsetupPlayer; // sizeof 0x14
+extern MsetupPlayer msetup_Players[];
 extern Vec msetup_CharPosTbl[];
 extern Vec msetup_DuelCharPosTbl[];
 extern f32 msetup_CharRotTbl[];
@@ -525,7 +525,7 @@ void msetup_PlayerProc(void);
 // Start a process for each character standing on the lift, from start up to end.
 void msetup_PlayersCreate(s16 start, s16 end) {
     Vec *pos;
-    f32 *val;
+    f32 *rot;
     s32 i;
     s16 wait;
     Vec *v;
@@ -533,10 +533,10 @@ void msetup_PlayersCreate(s16 start, s16 end) {
 
     if (end != 2) {
         pos = msetup_CharPosTbl;
-        val = msetup_CharRotTbl;
+        rot = msetup_CharRotTbl;
     } else {
         pos = msetup_DuelCharPosTbl;
-        val = msetup_DuelCharRotTbl;
+        rot = msetup_DuelCharRotTbl;
     }
     wait = msetup_CharDelayTbl[msetup_Type];
     for (i = start; i < end; i++) {
@@ -544,7 +544,7 @@ void msetup_PlayersCreate(s16 start, s16 end) {
         msetup_Players[i].player = i;
         msetup_Players[i].pos = pos[i];
         v = &msetup_Players[i].pos;
-        msetup_Players[i].rotY = val[i];
+        msetup_Players[i].rotY = rot[i];
         proc = omAddPrcObj(msetup_PlayerProc, 0x4000, 0xC00, 0);
         msetup_PlayerProcTbl[i] = proc;
         proc->user_data = v;
@@ -555,8 +555,8 @@ void msetup_PlayersCreate(s16 start, s16 end) {
 }
 
 // Start the characters from 0 up to num.
-void msetup_PlayersCreateAll(s16 arg0) {
-    msetup_PlayersCreate(0, arg0);
+void msetup_PlayersCreateAll(s16 num) {
+    msetup_PlayersCreate(0, num);
 }
 
 // Remove the characters from start up to end.
@@ -597,8 +597,8 @@ void msetup_PlayersRemove(s16 start, s16 end) {
 }
 
 // Remove the characters from 0 up to num.
-void msetup_PlayersRemoveAll(s16 arg0) {
-    msetup_PlayersRemove(0, arg0);
+void msetup_PlayersRemoveAll(s16 num) {
+    msetup_PlayersRemove(0, num);
 }
 
 // Return a character's command and, if value is not negative, replace it.

@@ -32,12 +32,12 @@ extern s16 mstory1_TumbleFaceLinkDk;
 extern s16 mstory1_TumbleFaceAnim4Dk;
 extern void (*mstory1_TumbleStepFuncDk)(void);
 
-extern s32 mstory1_StarFloatAngleDk;
+extern s32 mstory1_StarFloatFDk;
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory1_StarScriptDk;
 
 // Build the spline path used by the Donkey Kong scene.
@@ -112,8 +112,8 @@ PathInfo *mstory1_PathCreateDk(Vec *pts, s16 flags) {
 
 // Get the position at a point along a path.
 void mstory1_PathEvalDk(SplinePath *sp, f32 t, Vec *out) {
-    f32 p[4];
-    f32 k[4];
+    f32 val[4];
+    f32 time[4];
     f32(*tm)[2];
     Vec *pos;
     f32 *tp;
@@ -141,142 +141,142 @@ void mstory1_PathEvalDk(SplinePath *sp, f32 t, Vec *out) {
     tm = sp->time;
     if (sp->flags & 1) {
         if (i == 0) {
-            k[0] = -(1.0f - tm[sp->n - 1][0]);
+            time[0] = -(1.0f - tm[sp->n - 1][0]);
         } else {
-            k[0] = tm[i - 1][0];
+            time[0] = tm[i - 1][0];
         }
-        k[1] = tm[i][0];
+        time[1] = tm[i][0];
         if (i >= sp->n - 1) {
-            k[2] = tm[sp->n - 1][1];
+            time[2] = tm[sp->n - 1][1];
         } else {
-            k[2] = tm[i + 1][0];
+            time[2] = tm[i + 1][0];
         }
         if (i + 1 >= sp->n - 1) {
-            k[3] = tm[sp->n - 1][1];
+            time[3] = tm[sp->n - 1][1];
         } else {
-            k[3] = tm[i + 2][0];
+            time[3] = tm[i + 2][0];
         }
         pos = sp->pos;
         if (i == 0) {
-            p[0] = pos[sp->n - 1].x;
+            val[0] = pos[sp->n - 1].x;
         } else {
-            p[0] = pos[i - 1].x;
+            val[0] = pos[i - 1].x;
         }
-        p[1] = pos[i].x;
+        val[1] = pos[i].x;
         if (i >= sp->n - 1) {
-            p[2] = pos[0].x;
+            val[2] = pos[0].x;
         } else {
-            p[2] = pos[i + 1].x;
+            val[2] = pos[i + 1].x;
         }
         if (i + 1 >= sp->n - 1) {
-            p[3] = pos[0].x;
+            val[3] = pos[0].x;
         } else {
-            p[3] = pos[i + 2].x;
+            val[3] = pos[i + 2].x;
         }
-        out->x = HuCurveInterp(p, k, t);
+        out->x = HuCurveInterp(val, time, t);
         if (i == 0) {
-            p[0] = pos[sp->n - 1].y;
+            val[0] = pos[sp->n - 1].y;
         } else {
-            p[0] = pos[i - 1].y;
+            val[0] = pos[i - 1].y;
         }
-        p[1] = pos[i].y;
+        val[1] = pos[i].y;
         if (i >= sp->n - 1) {
-            p[2] = pos[0].y;
+            val[2] = pos[0].y;
         } else {
-            p[2] = pos[i + 1].y;
+            val[2] = pos[i + 1].y;
         }
         if (i + 1 >= sp->n - 1) {
-            p[3] = pos[0].y;
+            val[3] = pos[0].y;
         } else {
-            p[3] = pos[i + 2].y;
+            val[3] = pos[i + 2].y;
         }
-        out->y = HuCurveInterp(p, k, t);
+        out->y = HuCurveInterp(val, time, t);
         if (i == 0) {
-            p[0] = pos[sp->n - 1].z;
+            val[0] = pos[sp->n - 1].z;
         } else {
-            p[0] = pos[i - 1].z;
+            val[0] = pos[i - 1].z;
         }
-        p[1] = pos[i].z;
+        val[1] = pos[i].z;
         if (i >= sp->n - 1) {
-            p[2] = pos[0].z;
+            val[2] = pos[0].z;
         } else {
-            p[2] = pos[i + 1].z;
+            val[2] = pos[i + 1].z;
         }
         if (i + 1 >= sp->n - 1) {
-            p[3] = pos[0].z;
+            val[3] = pos[0].z;
         } else {
-            p[3] = pos[i + 2].z;
+            val[3] = pos[i + 2].z;
         }
     } else {
         if (i == 0) {
-            k[0] = -1.0f;
+            time[0] = -1.0f;
         } else {
-            k[0] = tm[i - 1][0];
+            time[0] = tm[i - 1][0];
         }
-        k[1] = tm[i][0];
+        time[1] = tm[i][0];
         if (i >= sp->n - 1) {
-            k[2] = tm[sp->n - 1][1];
+            time[2] = tm[sp->n - 1][1];
         } else {
-            k[2] = tm[i + 1][0];
+            time[2] = tm[i + 1][0];
         }
         if (i + 1 >= sp->n - 1) {
-            k[3] = tm[sp->n - 1][1];
+            time[3] = tm[sp->n - 1][1];
         } else {
-            k[3] = tm[i + 2][0];
+            time[3] = tm[i + 2][0];
         }
         pos = sp->pos;
         if (i == 0) {
-            p[0] = pos[0].x;
+            val[0] = pos[0].x;
         } else {
-            p[0] = pos[i - 1].x;
+            val[0] = pos[i - 1].x;
         }
-        p[1] = pos[i].x;
+        val[1] = pos[i].x;
         if (i >= sp->n - 1) {
-            p[2] = pos[sp->n - 1].x;
+            val[2] = pos[sp->n - 1].x;
         } else {
-            p[2] = pos[i + 1].x;
+            val[2] = pos[i + 1].x;
         }
         if (i + 1 >= sp->n - 1) {
-            p[3] = pos[sp->n - 1].x;
+            val[3] = pos[sp->n - 1].x;
         } else {
-            p[3] = pos[i + 2].x;
+            val[3] = pos[i + 2].x;
         }
-        out->x = HuCurveInterp(p, k, t);
+        out->x = HuCurveInterp(val, time, t);
         if (i == 0) {
-            p[0] = pos[0].y;
+            val[0] = pos[0].y;
         } else {
-            p[0] = pos[i - 1].y;
+            val[0] = pos[i - 1].y;
         }
-        p[1] = pos[i].y;
+        val[1] = pos[i].y;
         if (i >= sp->n - 1) {
-            p[2] = pos[sp->n - 1].y;
+            val[2] = pos[sp->n - 1].y;
         } else {
-            p[2] = pos[i + 1].y;
+            val[2] = pos[i + 1].y;
         }
         if (i + 1 >= sp->n - 1) {
-            p[3] = pos[sp->n - 1].y;
+            val[3] = pos[sp->n - 1].y;
         } else {
-            p[3] = pos[i + 2].y;
+            val[3] = pos[i + 2].y;
         }
-        out->y = HuCurveInterp(p, k, t);
+        out->y = HuCurveInterp(val, time, t);
         if (i == 0) {
-            p[0] = pos[0].z;
+            val[0] = pos[0].z;
         } else {
-            p[0] = pos[i - 1].z;
+            val[0] = pos[i - 1].z;
         }
-        p[1] = pos[i].z;
+        val[1] = pos[i].z;
         if (i >= sp->n - 1) {
-            p[2] = pos[sp->n - 1].z;
+            val[2] = pos[sp->n - 1].z;
         } else {
-            p[2] = pos[i + 1].z;
+            val[2] = pos[i + 1].z;
         }
         if (i + 1 >= sp->n - 1) {
-            p[3] = pos[sp->n - 1].z;
+            val[3] = pos[sp->n - 1].z;
         } else {
-            p[3] = pos[i + 2].z;
+            val[3] = pos[i + 2].z;
         }
     }
-    out->z = HuCurveInterp(p, k, t);
+    out->z = HuCurveInterp(val, time, t);
 }
 
 // Free a path.
@@ -311,9 +311,9 @@ typedef struct MStory1Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
     /* 0x08 */ s32 flags;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
+    /* 0x0C */ s32 voiceOn;
+    /* 0x10 */ s32 voiceSe;
+    /* 0x14 */ s32 voiceHandle;
 } MStory1Cast; // sizeof 0x18
 extern MStory1Cast mstory1_CastDk[];
 
@@ -409,21 +409,21 @@ const s32 mstory1_PlayerMotion7FilesDk[] = { 0x1D0041, 0x1D004C, 0x1D0055, 0x1D0
 
 const s32 mstory1_PlayerMotion9FilesDk[] = { 0x1D0043, 0x1D004E, 0x1D0057, 0x1D0060, 0x1D006A, 0x1D0073, 0x1D0043, 0x1D0043 };
 
-typedef struct MStory1Motion {
+typedef struct MStory1Part {
     /* 0x00 */ char unk00[0x1C];
     /* 0x1C */ Vec scale;
     /* 0x28 */ char unk28[0x18];
     /* 0x40 */ Vec scale2;
-} MStory1Motion;
+} MStory1Part;
 
 /* MStory1Cast moved above mstory1_PlayerProcDk */
 
-MStory1Motion *Hu3DModelObjGroupGet(s16, char *);
+MStory1Part *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DModelHookSet(s16, s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void Hu3DMotionTrackOn(s16, s32, char *, s32, s32);
-void mstory1_MapShowStart(s32 place);
-s32 mstory1_MapShowDoneGet(void);
+void mstory1_StampCardStart(s32 place);
+s32 mstory1_StampCardDoneGet(void);
 void mstory1_MesWinShow(void);
 void mstory1_MesWinHide(void);
 void mstory1_MesSay(s32 mesNo);
@@ -438,7 +438,7 @@ void mstory1_BowserStep1Dk(omObjData *obj);
 void mstory1_StarStep1Dk(omObjData *obj);
 void mstory1_VoiceStartDk(s32, s32);
 void mstory1_VoiceStopDk(s32);
-extern s16 mstory1_CameraModelDk;
+extern s16 mstory1_SparkleModelDk;
 // mstory1_PlayerFaceDk from its third entry on.
 extern s16 mstory1_PlayerFaceFrom2Dk[];
 
@@ -457,10 +457,10 @@ void mstory1_PlayerStep1Dk(omObjData *obj) {
     static const Vec mstory1_PlayerTurn3Dk = { 0.0f, 20.0f, 0.0f };
     static const Vec mstory1_PlayerTurn4Dk = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory1_PlayerTurn2Dk = { 0.0f, -26.565f, 0.0f };
-    omObjData *obj1;
+    omObjData *star;
     s16 model;
-    s32 se;
-    MStory1Motion *motion;
+    s32 voice;
+    MStory1Part *part;
     s32 i;
     f32 scale;
     f32 frame;
@@ -482,26 +482,26 @@ void mstory1_PlayerStep1Dk(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(mstory1_CastDk[7].obj->model[1], 4, 4);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 4);
+    Hu3DModelAttrChange(mstory1_SparkleModelDk, 4, 4);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
-    motion = Hu3DModelObjGroupGet(model, "item_hook");
+    part = Hu3DModelObjGroupGet(model, "item_hook");
     for (i = 0; i < 10; i++) {
         scale = sindf(i * 18.0f) * 0.8 + 1.0;
-        motion->scale.x = scale;
-        motion->scale.y = scale;
-        motion->scale.z = scale;
-        motion->scale2.x = scale;
-        motion->scale2.y = scale;
-        motion->scale2.z = scale;
+        part->scale.x = scale;
+        part->scale.y = scale;
+        part->scale.z = scale;
+        part->scale2.x = scale;
+        part->scale2.y = scale;
+        part->scale2.z = scale;
         HuPrcVSleep();
     }
     Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
     Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
     Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
-    mstory1_MapShowStart(2);
-    while (mstory1_MapShowDoneGet() == 0) {
+    mstory1_StampCardStart(2);
+    while (mstory1_StampCardDoneGet() == 0) {
         HuPrcVSleep();
     }
     HuPrcSleep(20);
@@ -533,20 +533,20 @@ void mstory1_PlayerStep1Dk(omObjData *obj) {
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
     HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Dk[0]);
     mstory1_MotionEndWait(model);
-    se = CharFXPlay(0x262, GwStory.unk1);
+    voice = CharFXPlay(0x262, GwStory.unk1);
     HuPrcSleep(30);
-    obj1 = mstory1_CastDk[6].obj;
-    mstory1_ObjRotTo(obj1, (Vec *)&mstory1_PlayerTurn2Dk, 3);
-    mstory1_ObjMoveTo(obj1, (Vec *)&mstory1_PlayerGoal1Dk, 5);
-    mstory1_ObjRotTo(obj1, (Vec *)&mstory1_PlayerTurn3Dk, 3);
+    star = mstory1_CastDk[6].obj;
+    mstory1_ObjRotTo(star, (Vec *)&mstory1_PlayerTurn2Dk, 3);
+    mstory1_ObjMoveTo(star, (Vec *)&mstory1_PlayerGoal1Dk, 5);
+    mstory1_ObjRotTo(star, (Vec *)&mstory1_PlayerTurn3Dk, 3);
     mstory1_CastDk[1].func = (void (*)(void))mstory1_TumbleStep3Dk;
     HuAudFXPlay(0x219);
-    HuAudFXStop(se);
+    HuAudFXStop(voice);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
     HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Dk[1]);
-    mstory1_ObjRotTo(obj1, (Vec *)&mstory1_PlayerTurn4Dk, 3);
-    mstory1_ObjMoveToEx(obj1, (Vec *)&mstory1_PlayerGoal2Dk, 10, 0);
+    mstory1_ObjRotTo(star, (Vec *)&mstory1_PlayerTurn4Dk, 3);
+    mstory1_ObjMoveToEx(star, (Vec *)&mstory1_PlayerGoal2Dk, 10, 0);
     mstory1_MotionEndWait(model);
     HuAudSeqPlay(0x26);
     mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn5Dk, 10);
@@ -623,8 +623,8 @@ const Vec mstory1_PlayerTurn9Dk = { 0.0f, 162.4f, 0.0f };
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory1_TumbleScriptDk;
 extern Vec mstory1_TumblePosDk;
 extern const Vec mstory1_TumbleStartPosDk;
@@ -641,7 +641,7 @@ void mstory1_TumbleProcDk(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_TumbleScriptDk.obj = obj;
-    mstory1_TumbleScriptDk.unk8 = 0;
+    mstory1_TumbleScriptDk.flags = 0;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
     MotionRead(obj, 0, 0xA0076);
@@ -697,7 +697,7 @@ extern const Vec mstory1_TumbleGoal1Dk;
 extern const Vec mstory1_TumbleTurn4Dk;
 extern const Vec mstory1_TumbleTurn6Dk;
 extern s16 mstory1_TumbleFaceAnim2Dk;
-void mstory1_ModelFaceSet(s16 model, s16 index, s16 motion);
+void mstory1_ModelFaceSet(s16 model, s16 faceLink, s16 motion);
 void mstory1_PlayerStep2Dk();
 void mstory1_PlayerStep3Dk();
 void mstory1_PlayerStep1Dk();
@@ -794,8 +794,8 @@ void mstory1_TumbleStep3Dk(omObjData *obj) {
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory1_RivalScriptDk;
 extern Vec mstory1_RivalPosDk;
 extern const Vec mstory1_RivalStartPosDk;
@@ -808,7 +808,7 @@ void mstory1_RivalProcDk(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_RivalScriptDk.obj = obj;
-    mstory1_RivalScriptDk.unk8 = 0;
+    mstory1_RivalScriptDk.flags = 0;
     if (mstory1_IsPlayerChr(5) == 0) {
         obj->model[1] = ModelRead3(0x600A0, 0x2B9);
         obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
@@ -905,8 +905,8 @@ void mstory1_RivalStep1Dk(omObjData *obj) {
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory1_BowserScriptDk;
 extern Vec mstory1_BowserPosDk;
 extern const Vec mstory1_BowserStartPosDk;
@@ -918,7 +918,7 @@ void mstory1_BowserProcDk(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_BowserScriptDk.obj = obj;
-    mstory1_BowserScriptDk.unk8 = 0;
+    mstory1_BowserScriptDk.flags = 0;
     obj->model[1] = ModelRead3(0xA002F, 0x2B9);
     obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
     Hu3DModelScaleSet(obj->model[2], 3.0f, 1.0f, 3.0f);
@@ -1003,8 +1003,8 @@ void mstory1_BowserStep1Dk(omObjData *obj) {
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory1_BabyBowserScriptDk;
 extern Vec mstory1_BabyBowserPosDk;
 extern const Vec mstory1_BabyBowserStartPosDk;
@@ -1016,7 +1016,7 @@ void mstory1_BabyBowserProcDk(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_BabyBowserScriptDk.obj = obj;
-    mstory1_BabyBowserScriptDk.unk8 = 0;
+    mstory1_BabyBowserScriptDk.flags = 0;
     obj->model[1] = ModelRead3(0xA00EE, 0x2B9);
     obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
     MotionRead(obj, 0, 0xA00EF);
@@ -1061,7 +1061,7 @@ extern const Vec mstory1_BabyBowserGoal1Dk;
 extern const Vec mstory1_BabyBowserTurn2Dk;
 extern const Vec mstory1_BabyBowserTurn3Dk;
 extern const Vec mstory1_BabyBowserTurn1Dk;
-void mstory1_ExitSetA(void);
+void mstory1_ExitRequest(void);
 
 // Baby Bowser appears, hops, looks from side to side and speaks his part of the talk with Bowser.
 void mstory1_BabyBowserStep1Dk(omObjData *obj) {
@@ -1088,17 +1088,17 @@ void mstory1_BabyBowserStep1Dk(omObjData *obj) {
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn3Dk, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
     mstory1_ObjMoveTo(obj, (Vec *)&mstory1_BabyBowserGoal2Dk, 20);
-    mstory1_ExitSetA();
+    mstory1_ExitRequest();
     mstory1_CastDk[4].func = mstory1_IdleStepDk;
 }
 
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
+    s32 flags;
+    s32 voiceOn;
+    s32 voiceSe;
+    s32 voiceHandle;
 } mstory1_BabyBowserCopyScriptDk;
 extern Vec mstory1_BabyBowserCopyPosDk;
 extern const Vec mstory1_BabyBowserCopyStartPosDk;
@@ -1111,7 +1111,7 @@ void mstory1_BabyBowserCopyProcDk(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_BabyBowserCopyScriptDk.obj = obj;
-    mstory1_BabyBowserCopyScriptDk.unk8 = 0;
+    mstory1_BabyBowserCopyScriptDk.flags = 0;
     original = (&mstory1_BabyBowserCopyScriptDk)[-1].obj;
     obj->model[1] = Hu3DModelLink(original->model[1]);
     obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
@@ -1190,7 +1190,7 @@ void mstory1_StarProcDk(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_StarScriptDk.obj = obj;
-    mstory1_StarScriptDk.unk8 = 0;
+    mstory1_StarScriptDk.flags = 0;
     obj->model[1] = ModelRead3(0xA0122, 0x2A9);
     Hu3DModelScaleSet(obj->model[1], 2.0f, 2.0f, 2.0f);
     HuAuraCreateDefault(obj->model[1]);
@@ -1210,7 +1210,7 @@ void mstory1_StarProcDk(void) {
     Hu3DModelPosSet(obj->model[2], mstory1_StarPosDk.x, -5.0f, mstory1_StarPosDk.z);
     omPrcSetDestructor(0, mstory1_StarIdleDk);
     mstory1_StarScriptDk.func = mstory1_IdleStepDk;
-    mstory1_StarFloatAngleDk = 1;
+    mstory1_StarFloatFDk = 1;
     while (1) {
         mstory1_StarScriptDk.func(obj);
         HuPrcVSleep();
@@ -1270,7 +1270,7 @@ void mstory1_StarFloatDk(void) {
     Vec pos;
     f32 y;
 
-    if (mstory1_StarFloatAngleDk != 0) {
+    if (mstory1_StarFloatFDk != 0) {
         model = mstory1_StarScriptDk.obj->model[1];
         pos.y = HmfModelData[model].pos.y;
         while (TRUE) {
@@ -1288,8 +1288,8 @@ void mstory1_StarFloatDk(void) {
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory1_StampScriptDk;
 extern Vec mstory1_StampPosDk;
 extern const Vec mstory1_StampStartPosDk;
@@ -1299,11 +1299,11 @@ void mstory1_StampIdleDk();
 // Process: create the Star Stamp and run its steps.
 void mstory1_StampProcDk(void) {
     omObjData *obj;
-    s16 obj_2;
+    s16 sparkle;
 
     obj = omAddObj(0x14, 8, 0, -1, NULL);
     mstory1_StampScriptDk.obj = obj;
-    mstory1_StampScriptDk.unk8 = 0;
+    mstory1_StampScriptDk.flags = 0;
     obj->model[1] = ModelRead3(mstory1_StampFilesDk[0], 0x20299);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -1314,12 +1314,12 @@ void mstory1_StampProcDk(void) {
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     mstory1_StampPosDk = mstory1_StampStartPosDk;
     Hu3DModelPosSet(obj->model[1], mstory1_StampPosDk.x, mstory1_StampPosDk.y, mstory1_StampPosDk.z);
-    obj_2 = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    mstory1_CameraModelDk = obj_2;
-    HuParticleEmitterParamSet(obj_2, 4.0f, 20.0f, 4.0f);
-    HuParticleEmitterWidthSet(mstory1_CameraModelDk, 60.0f);
-    HuParticleFlagSet(mstory1_CameraModelDk, 1, 0);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 4);
+    sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    mstory1_SparkleModelDk = sparkle;
+    HuParticleEmitterParamSet(sparkle, 4.0f, 20.0f, 4.0f);
+    HuParticleEmitterWidthSet(mstory1_SparkleModelDk, 60.0f);
+    HuParticleFlagSet(mstory1_SparkleModelDk, 1, 0);
+    Hu3DModelAttrChange(mstory1_SparkleModelDk, 4, 4);
     omPrcSetDestructor(0, mstory1_StampIdleDk);
     mstory1_StampScriptDk.func = mstory1_IdleStepDk;
     while (1) {
@@ -1335,43 +1335,43 @@ void mstory1_StampIdleDk(void) {
 typedef struct MsObjSlot {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
+    s32 flags;
+    s32 voiceOn;
+    s32 voiceSe;
+    s32 voiceHandle;
 } MsObjSlot;
-extern Vec mstory1_StampPathPosDk[];
-extern Vec mstory1_StampPathTimeDk[];
-// The Star Stamp appears and flies along a first path with the camera following, then spins along a
-// second path and vanishes.
+extern Vec mstory1_StampPathInDk[];
+extern Vec mstory1_StampPathSpinDk[];
+// The new stamp appears and flies along a first path with sparkles following it, then spins
+// along a second path and vanishes.
 void mstory1_StampStep1Dk(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];
     f32 t;
     f32 rot;
-    omObjData *bank;
+    omObjData *star;
     s32 i;
 
-    path[0] = (SplinePath *)mstory1_PathCreateDk(mstory1_StampPathPosDk, 0);
-    path[1] = (SplinePath *)mstory1_PathCreateDk(mstory1_StampPathTimeDk, 0);
+    path[0] = (SplinePath *)mstory1_PathCreateDk(mstory1_StampPathInDk, 0);
+    path[1] = (SplinePath *)mstory1_PathCreateDk(mstory1_StampPathSpinDk, 0);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 0);
-    HuParticleFlagSet(mstory1_CameraModelDk, 1, 1);
+    Hu3DModelAttrChange(mstory1_SparkleModelDk, 4, 0);
+    HuParticleFlagSet(mstory1_SparkleModelDk, 1, 1);
     HuAudFXPlay(0x215);
     for (i = 0; i < 50; i++) {
         t = i * 0.02f;
         mstory1_PathEvalDk(path[0], t * t, &pos);
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
-        HuParticleEmitterPosSet(mstory1_CameraModelDk, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory1_SparkleModelDk, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     HuPrcSleep(40);
-    bank = mstory1_StarScriptDk.obj;
-    Hu3DMotionShiftSet(bank->model[1], HmfModelData[bank->motion[2]].unk02, 0, 10, 0);
+    star = mstory1_StarScriptDk.obj;
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[2]].unk02, 0, 10, 0);
     HuPrcSleep(20);
-    ((MsObjSlot *)&mstory1_StarScriptDk)[1].unk8 |= 2;
+    ((MsObjSlot *)&mstory1_StarScriptDk)[1].flags |= 2;
     HuAudFXPlay(0x218);
-    Hu3DMotionShiftSet(bank->model[1], HmfModelData[bank->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[0]].unk02, 0, 10, 2);
     rot = 0.0f;
     for (i = 0; i < 120; i++) {
         t = i * (1.0f / 120.0f);
@@ -1379,19 +1379,19 @@ void mstory1_StampStep1Dk(omObjData *obj) {
         rot -= 24.0f;
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
         Hu3DModelRotSet(obj->model[1], 0.0f, rot, 0.0f);
-        HuParticleEmitterPosSet(mstory1_CameraModelDk, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory1_SparkleModelDk, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
-    Hu3DModelAttrChange(mstory1_CameraModelDk, 4, 4);
+    Hu3DModelAttrChange(mstory1_SparkleModelDk, 4, 4);
     HuAudFXPlay(0x21A);
     mstory1_PathFreeDk((UnkBufferHeader *)path[0]);
     mstory1_PathFreeDk((UnkBufferHeader *)path[1]);
-    mstory1_StampScriptDk.unk8 = 1;
+    mstory1_StampScriptDk.flags = 1;
     mstory1_StampScriptDk.func = mstory1_IdleStepDk;
 }
 
-// Turn one character toward another.
+// Turn one character toward another. Unused.
 void mstory1_ObjFaceDk(omObjData *obj, omObjData *target) {
     s16 models[2];
     Vec pos[2];
@@ -1427,20 +1427,20 @@ const u32 mstory1_EarlierStampFilesDk[] = { 0x1d0003, 0x1d0004 };
 
 const s32 mstory1_StampFilesDk[] = { 0x1D0005, 0x1D0006, 0x1D0007, 0x1D0008, 0x1D0009 };
 
-// Start a character voice.
+// Start the repeated voice of a character (cast 0 is the player, 2 the rival).
 void mstory1_VoiceStartDk(s32 idx, s32 se) {
-    if (mstory1_CastDk[idx].unk0C == 0) {
-        mstory1_CastDk[idx].unk0C = 1;
-        mstory1_CastDk[idx].unk10 = se;
+    if (mstory1_CastDk[idx].voiceOn == 0) {
+        mstory1_CastDk[idx].voiceOn = 1;
+        mstory1_CastDk[idx].voiceSe = se;
         switch (idx) {
             case 0:
-                mstory1_CastDk[idx].unk14 = CharFXPlay(se, GwStory.unk1);
+                mstory1_CastDk[idx].voiceHandle = CharFXPlay(se, GwStory.unk1);
                 break;
             case 2:
                 if (mstory1_IsPlayerChr(5) == 0) {
-                    mstory1_CastDk[idx].unk14 = CharFXPlay(se, 5);
+                    mstory1_CastDk[idx].voiceHandle = CharFXPlay(se, 5);
                 } else {
-                    mstory1_CastDk[idx].unk14 = CharFXPlay(se, 1);
+                    mstory1_CastDk[idx].voiceHandle = CharFXPlay(se, 1);
                 }
                 break;
             case 1:
@@ -1453,21 +1453,21 @@ void mstory1_VoiceStartDk(s32 idx, s32 se) {
 }
 
 typedef struct StorySound {
-    /* 0x00 */ s32 active;
+    /* 0x00 */ s32 voiceOn;
     /* 0x04 */ char unk04[6];
-    /* 0x0A */ s16 seNo;
+    /* 0x0A */ s16 voiceHandle;
     /* 0x0C */ char unk0C[0xC];
 } StorySound; // sizeof 0x18
 extern StorySound mstory1_VoiceDk[];
 
 // Stop a character voice.
 void mstory1_VoiceStopDk(s32 index) {
-    if (mstory1_VoiceDk[index].active == 1) {
-        mstory1_VoiceDk[index].active = 0;
+    if (mstory1_VoiceDk[index].voiceOn == 1) {
+        mstory1_VoiceDk[index].voiceOn = 0;
         switch (index) {
             case 0:
             case 2:
-                HuAudFXStop(mstory1_VoiceDk[index].seNo);
+                HuAudFXStop(mstory1_VoiceDk[index].voiceHandle);
                 break;
             case 1:
             case 3:
@@ -1478,24 +1478,24 @@ void mstory1_VoiceStopDk(s32 index) {
     }
 }
 
-// Process: play a character voice.
+// Process: play each repeated voice again whenever its character's motion starts over.
 void mstory1_VoiceProcDk(void) {
     s32 i;
     s32 se;
 
     while (TRUE) {
         for (i = 0; i < 8; i++) {
-            if (mstory1_CastDk[i].unk0C == 1 && HmfModelData[mstory1_CastDk[i].obj->model[1]].unk40 == 0.0f) {
-                se = mstory1_CastDk[i].unk10;
+            if (mstory1_CastDk[i].voiceOn == 1 && HmfModelData[mstory1_CastDk[i].obj->model[1]].unk40 == 0.0f) {
+                se = mstory1_CastDk[i].voiceSe;
                 switch (i) {
                     case 0:
-                        mstory1_CastDk[i].unk14 = CharFXPlay(se, GwStory.unk1);
+                        mstory1_CastDk[i].voiceHandle = CharFXPlay(se, GwStory.unk1);
                         break;
                     case 2:
                         if (mstory1_IsPlayerChr(5) == 0) {
-                            mstory1_CastDk[i].unk14 = CharFXPlay(se, 5);
+                            mstory1_CastDk[i].voiceHandle = CharFXPlay(se, 5);
                         } else {
-                            mstory1_CastDk[i].unk14 = CharFXPlay(se, 1);
+                            mstory1_CastDk[i].voiceHandle = CharFXPlay(se, 1);
                         }
                         break;
                     case 1:

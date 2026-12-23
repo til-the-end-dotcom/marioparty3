@@ -17,23 +17,23 @@ typedef struct Particle30 {
     /* 0x24 */ Vec vel;
 } Particle30; // sizeof 0x30
 Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
-typedef struct StaffResultParticle {
+typedef struct StaffBurstParticle {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
     /* 0x02 */ u8 b;
     /* 0x03 */ u8 a;
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x04 */ f32 speed;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 x;
+    /* 0x10 */ f32 y;
+    /* 0x14 */ f32 z;
+    /* 0x18 */ f32 delay;
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-} StaffResultParticle; // sizeof 0x30
+    /* 0x24 */ f32 targetX;
+    /* 0x28 */ f32 targetY;
+    /* 0x2C */ f32 used;
+} StaffBurstParticle; // sizeof 0x30
 void staff_UpdateBurst(s16 model);
 void staff_UpdateTrail(s16 modelId);
 typedef struct StaffCast {
@@ -62,8 +62,8 @@ typedef struct StaffFirework {
     /* 0x18 */ Vec start;
 } StaffFirework;
 typedef struct StaffModelDef {
-    /* 0x00 */ s32 dir;
-    /* 0x04 */ s32 file;
+    /* 0x00 */ s32 dataNum;
+    /* 0x04 */ s32 attr;
     /* 0x08 */ char unk08[2];
     /* 0x0A */ s16 motion;
     /* 0x0C */ char unk0C[0x1C];
@@ -80,15 +80,15 @@ extern Vec staff_CameraFixedTarget;
 extern Vec staff_CameraFixedEye;
 extern f32 staff_CameraFar;
 extern f32 staff_CameraNear;
-typedef struct ResultFadeWork {
+typedef struct StaffSpiralWork {
     char unk_00[0x18];
-    s32 unk_18;
-    f32 unk_1C;
-    s32 unk_20;
+    s32 startX;
+    f32 startY;
+    s32 startZ;
     char unk_24[0x28];
-} ResultFadeWork;
+} StaffSpiralWork;
 void staff_SpiralSparksProcess(void);
-typedef struct StaffResultWork {
+typedef struct StaffFireworkWork {
     /* 0x00 */ u32 picture;
     /* 0x04 */ s16 flags;
     /* 0x06 */ s16 burstTime;
@@ -102,16 +102,16 @@ typedef struct StaffResultWork {
     /* 0x40 */ f32 swayY;
     /* 0x44 */ f32 swayZ;
     /* 0x48 */ f32 swayPhase;
-} StaffResultWork; // sizeof 0x4C
+} StaffFireworkWork; // sizeof 0x4C
 void staff_FireworkProcess(void);
 extern Vec staff_FlyerPosList[];
 s32 staff_RandUpdate(void);
 void *HuMemAllocTag(s32, s16);
 u16 MotionModelRead(s32 file);
 void HuWinMesTPLvlSet(s16, s32);
-void staff_ActorPartHide(void *arg0, s16 id);
-s16 staff_ActorPosSet(Process *proc, s16 *model, s16 *mot, Vec *pos);
-void staff_ActorPartShow(void *arg0, s16 id, Vec *pos);
+void staff_ActorRetire(void *proc, s16 model);
+s16 staff_ActorAttach(Process *proc, s16 *model, s16 *mot, Vec *pos);
+void staff_ActorFollow(void *proc, s16 model, Vec *pos);
 void staff_ActorProc(void);
 void staff_PageSprShow(s16 type, s16 index, s16 show);
 void staff_PageSprPosSet(s16 type, s16 index, s16 x, s16 y);
@@ -144,6 +144,7 @@ void staff_TextWinCreate(s16 *windows, s16 count) {
     }
 }
 
+// type: 1 a title line, 2 a picture, 3 a name, 4 a name with an actor on a plate, -1 end of page.
 typedef struct StaffCredit {
     /* 0x00 */ s8 type;
     /* 0x01 */ s8 delay;
@@ -159,7 +160,7 @@ typedef struct StaffScroll {
     /* 0x14 */ s16 espr;
     /* 0x16 */ s16 model;
     /* 0x18 */ s16 mot;
-    /* 0x1A */ s16 link;
+    /* 0x1A */ s16 plate;
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ s16 type;
 } StaffScroll; // sizeof 0x20
@@ -167,13 +168,13 @@ typedef struct StaffScroll {
 extern StaffCredit *staff_PageDefList[];
 extern s32 staff_PageFrameSprList[];
 void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y);
-void staff_ActorPartHide(void *arg0, s16 id);
-void staff_ActorPartShow(void *arg0, s16 id, Vec *pos);
+void staff_ActorRetire(void *proc, s16 model);
+void staff_ActorFollow(void *proc, s16 model, Vec *pos);
 
-// Process: show the pages of names with their actors.
+// Process: scroll the pages of names up the screen, with name plates, actors and pictures.
 void staff_CreditsPageProc(void) {
     StaffScroll work[12];
-    s16 links[16];
+    s16 plates[16];
     s16 sprs[1];
     s16 esprs[1];
     StaffScroll *w;
@@ -185,7 +186,7 @@ void staff_CreditsPageProc(void) {
     s16 wait;
     s16 group;
     s16 count;
-    s16 linkIdx;
+    s16 plateIdx;
     s16 nameIdx;
     s16 titleIdx;
     s16 m;
@@ -204,7 +205,7 @@ void staff_CreditsPageProc(void) {
         w->name = -1;
         w->title = -1;
         w->espr = -1;
-        w->link = -1;
+        w->plate = -1;
         w->unk1C = -1;
     }
     m = -1;
@@ -215,7 +216,7 @@ void staff_CreditsPageProc(void) {
         } else {
             mdl = Hu3DModelLink(m);
         }
-        links[i] = mdl;
+        plates[i] = mdl;
         Hu3DModelAttrChange(mdl, 4, 4);
     }
     for (i = 0; i < 1; i++) {
@@ -223,7 +224,7 @@ void staff_CreditsPageProc(void) {
         esprs[i] = InitEspriteSlot(sprs[i], 0, 0);
         espDispOff(esprs[i]);
     }
-    linkIdx = 0;
+    plateIdx = 0;
     nameIdx = 0;
     titleIdx = 0;
     cur = 0;
@@ -273,13 +274,13 @@ void staff_CreditsPageProc(void) {
                                     }
                                     break;
                                 case 4:
-                                    w->link = links[linkIdx];
-                                    Hu3DModelAttrChange(w->link, 4, 0);
-                                    Hu3DModelPosSet(w->link, w->pos.x, w->pos.y, w->pos.z);
-                                    staff_ActorPosSet(proc, &w->model, &w->mot, &w->pos);
-                                    linkIdx++;
-                                    if (linkIdx >= 3) {
-                                        linkIdx = 0;
+                                    w->plate = plates[plateIdx];
+                                    Hu3DModelAttrChange(w->plate, 4, 0);
+                                    Hu3DModelPosSet(w->plate, w->pos.x, w->pos.y, w->pos.z);
+                                    staff_ActorAttach(proc, &w->model, &w->mot, &w->pos);
+                                    plateIdx++;
+                                    if (plateIdx >= 3) {
+                                        plateIdx = 0;
                                     }
                                 case 3:
                                     staff_PageSprSet(0, nameIdx, entry->id, w->x, w->y);
@@ -323,7 +324,7 @@ void staff_CreditsPageProc(void) {
                     w->type = 0;
                     if (w->model >= 0) {
                         Hu3DModelAttrChange(w->model, 4, 4);
-                        staff_ActorPartHide(proc, w->model);
+                        staff_ActorRetire(proc, w->model);
                     }
                     w->model = -1;
                     w->mot = -1;
@@ -339,9 +340,9 @@ void staff_CreditsPageProc(void) {
                         staff_PageSprShow(0, w->name, 0);
                         w->name = -1;
                     }
-                    if (w->link >= 0) {
-                        Hu3DModelAttrChange(w->link, 4, 4);
-                        w->link = -1;
+                    if (w->plate >= 0) {
+                        Hu3DModelAttrChange(w->plate, 4, 4);
+                        w->plate = -1;
                     }
                 } else {
                     switch (w->type) {
@@ -352,9 +353,9 @@ void staff_CreditsPageProc(void) {
                             break;
                         case 4:
                             w->pos.y = 288.0 - w->y * 2.4;
-                            Hu3DModelPosSet(w->link, w->pos.x, w->pos.y, w->pos.z);
+                            Hu3DModelPosSet(w->plate, w->pos.x, w->pos.y, w->pos.z);
                             if (w->model >= 0) {
-                                staff_ActorPartShow(proc, w->model, &w->pos);
+                                staff_ActorFollow(proc, w->model, &w->pos);
                             }
                         case 3:
                             staff_PageSprPosSet(0, w->name, w->x, w->y);
@@ -373,7 +374,7 @@ void staff_CreditsPageProc(void) {
     } while (cur >= 0);
     procData[2] = 1;
     for (i = 0; i < 3; i++) {
-        Hu3DModelKill(links[i]);
+        Hu3DModelKill(plates[i]);
     }
     for (i = 0; i < 1; i++) {
         espKill(esprs[i]);
@@ -742,8 +743,9 @@ void staff_ShadowPlace(s16 model, Vec *pos) {
 
 extern s16 staff_PadNo;
 
-// Drop a model with a bounce, shaking the controller when it lands.
-void staff_FallModelMove(s16 model, s16 shadow, Vec *posIn) {
+// Drop Tumble: it rolls as it falls and bounces twice, rumbling the controller, then settles on a
+// face with a small wobble.
+void staff_TumbleDrop(s16 model, s16 shadow, Vec *posIn) {
     Vec pos;
     f32 rx;
     f32 ry;
@@ -823,11 +825,12 @@ void staff_FallModelMove(s16 model, s16 shadow, Vec *posIn) {
 
 void espAttrSet(u16, s32);
 void staff_ShadowPlace(s16 model, Vec *pos);
-void staff_FallModelMove(s16 model, s16 shadow, Vec *posIn);
-extern Vec staff_CameraStartPos;
-extern s32 staff_CastSceneSprList[3];
+void staff_TumbleDrop(s16 model, s16 shadow, Vec *posIn);
+extern Vec staff_TumbleStartPos;
+extern s32 staff_EndSprList[3];
 
-// Process: the closing screen.
+// Process: the closing screen, a picture of the Mario Party box on a table. At state 1 Tumble
+// drops onto it and END fades in.
 void staff_EndingSceneProc(void) {
     Vec pos;
     Vec pos2;
@@ -869,11 +872,11 @@ void staff_EndingSceneProc(void) {
     shadow = ModelRead3(9, 0x299);
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(shadow, 4, 0);
-    pos = staff_CameraStartPos;
+    pos = staff_TumbleStartPos;
     Hu3DModelPosSet(model, pos.x, pos.y + 22.0f, pos.z);
     staff_ShadowPlace(shadow, &pos);
     for (i = 0; i < 3; i++) {
-        sprs[i] = espFileLoad(staff_CastSceneSprList[i]);
+        sprs[i] = espFileLoad(staff_EndSprList[i]);
     }
     grp = HuSprGrpCreate(3, 0);
     for (x = 268, i = 0; i < 3; i++, x += 12) {
@@ -897,7 +900,7 @@ void staff_EndingSceneProc(void) {
             cur = *state;
         }
         if (cur == 1) {
-            staff_FallModelMove(model, shadow, &pos);
+            staff_TumbleDrop(model, shadow, &pos);
             for (i = 0; i < 3; i++) {
                 HuSprAttrReset(grp, i, 0x8000);
                 HuSprAlphaSet(grp, i, 0);
@@ -924,7 +927,7 @@ void staff_EndingSceneProc(void) {
 // Create a firework and its process.
 StaffFirework *staff_CreateFirework(s32 picture) {
     Process *process = omAddPrcObj(staff_FireworkProcess, 0x3F00, 0x2000, 0);
-    StaffResultWork *work = HuMemAllocTag(sizeof(StaffResultWork), 0x7918);
+    StaffFireworkWork *work = HuMemAllocTag(sizeof(StaffFireworkWork), 0x7918);
 
     process->user_data = work;
     work->burstTime = 60;
@@ -964,7 +967,7 @@ void staff_SetFireworkFlightTime(StaffFirework *firework, s16 frames) {
     firework->nextFlightTime = frames;
 }
 
-// Replaces the flags in the mask (1 done, 2 repeat).
+// Replace the flags in the mask: 1 waiting to launch, 2 launch again without waiting, 4 end.
 void staff_SetFireworkFlags(StaffFirework *firework, s32 mask, s32 value) {
     firework->flags = value | (firework->flags & ~mask);
 }
@@ -978,17 +981,17 @@ s16 staff_GetFireworkFlags(StaffFirework *firework) {
 void staff_SetFireworkBurstTime(StaffFirework *firework, s16 frames) {
     firework->burstTime = frames;
 }
-typedef struct StaffResultBC {
+typedef struct StaffBurstBC {
     /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ u16 unk04;
+    /* 0x02 */ s16 time;
+    /* 0x04 */ u16 flags;
     /* 0x06 */ char unk06[2];
-    /* 0x08 */ f32 unk8;
+    /* 0x08 */ f32 lifeTime;
     /* 0x0C */ char unk0C[0xC];
-    /* 0x18 */ void (*unk18)(s16);
+    /* 0x18 */ void (*hook)(s16);
     /* 0x1C */ char unk1C[0x3C];
-    /* 0x58 */ StaffResultParticle *unk58;
-} StaffResultBC;
+    /* 0x58 */ StaffBurstParticle *particles;
+} StaffBurstBC;
 #define ST_ROT_X(x, y, z, a, vx, vy, vz) \
     (((x) * (x) + (1.0f - (x) * (x)) * cosdf(a)) * (vx) + ((x) * (y) * (1.0f - cosdf(a)) - (z) * sindf(a)) * (vy) + ((x) * (z) * (1.0f - cosdf(a)) + (y) * sindf(a)) * (vz))
 #define ST_ROT_Y(x, y, z, a, vx, vy, vz) \
@@ -1004,8 +1007,8 @@ void staff_FireworkProcess(void) {
     s16 model2;
     s16 frame;
     s16 rot;
-    StaffResultBC *bc;
-    StaffResultWork *work;
+    StaffBurstBC *bc;
+    StaffFireworkWork *work;
     HmfData *hmf;
     HmfModelData_Unk64_Unk60_Unk54_Struct *p;
     s16 i;
@@ -1042,7 +1045,7 @@ void staff_FireworkProcess(void) {
     Hu3DModelDynamicFree(model);
     HuParticleSetup(model, -1, 0, staff_UpdateBurst);
     HuParticleFlagSet(model, 8, 8);
-    bc = (StaffResultBC *)HmfModelData[model].unkBC;
+    bc = (StaffBurstBC *)HmfModelData[model].unkBC;
     Hu3DModelAttrChange(model, 4, 4);
     model2 = ModelRead3(0xB0035, 0x2B9);
     Hu3DModelAttrChange(model2, 4, 4);
@@ -1067,13 +1070,13 @@ void staff_FireworkProcess(void) {
         ri = (rand8() * 2) + 200;
         work->swayZ = ri - ri / 2.0f;
         work->swayPhase = (rand8() & 1) ? 180.0f : 0.0f;
-        bc->unk8 = work->burstTime;
+        bc->lifeTime = work->burstTime;
         pos = work->flyStart;
         prev = pos;
         HuAudFXPlay(0x16F);
         Hu3DModelAttrChange(model, 4, 0);
         HuParticleCountSet(model, 0);
-        bc->unk18 = staff_UpdateTrail;
+        bc->hook = staff_UpdateTrail;
         HuParticleFlagSet(model, 2, 0);
         for (frame = 0; frame <= work->flightTime; frame++) {
             HuPrcVSleep();
@@ -1136,7 +1139,7 @@ void staff_FireworkProcess(void) {
         HuPrcVSleep();
         HuAudFXPlay(0x170);
         staff_SetBurstPicture(model, work->picture);
-        bc->unk18 = staff_UpdateBurst;
+        bc->hook = staff_UpdateBurst;
         HuParticleCountSet(model, 0);
         Hu3DModelAttrChange(model, 4, 0);
         Hu3DModelPosSet(model, pos.x, pos.y, pos.z);
@@ -1161,45 +1164,45 @@ void staff_FireworkProcess(void) {
     }
 }
 
-typedef struct BoardResultParticle {
+typedef struct StaffAimParticle {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
     /* 0x02 */ u8 b;
     /* 0x03 */ u8 a;
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x04 */ f32 speed;
+    /* 0x08 */ f32 size;
+    /* 0x0C */ f32 x;
+    /* 0x10 */ f32 y;
+    /* 0x14 */ f32 z;
+    /* 0x18 */ f32 delay;
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-} BoardResultParticle; // sizeof 0x30
-typedef struct BoardResultBC {
+    /* 0x24 */ f32 targetX;
+    /* 0x28 */ f32 targetY;
+    /* 0x2C */ f32 used;
+} StaffAimParticle; // sizeof 0x30
+typedef struct StaffAimBC {
     /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ u16 unk04;
+    /* 0x02 */ s16 time;
+    /* 0x04 */ u16 flags;
     /* 0x06 */ char unk06[2];
-    /* 0x08 */ f32 unk8;
+    /* 0x08 */ f32 lifeTime;
     /* 0x0C */ char unk0C[0xC];
-    /* 0x18 */ void (*unk18)(s16);
+    /* 0x18 */ void (*hook)(s16);
     /* 0x1C */ char unk1C[0x3C];
-    /* 0x58 */ BoardResultParticle *unk58;
-} BoardResultBC;
-typedef struct BoardResultTex {
+    /* 0x58 */ StaffAimParticle *particles;
+} StaffAimBC;
+typedef struct StaffSprTex {
     /* 0x00 */ u16 *data;
     /* 0x04 */ s16 w;
     /* 0x06 */ s16 h;
-} BoardResultTex;
+} StaffSprTex;
 
 // Aims the burst particles at a picture's white pixels.
 void staff_SetBurstPicture(s16 model, u32 file) {
     HuSprite *sp;
     u16 *pix;
-    BoardResultParticle *p;
+    StaffAimParticle *p;
     s16 spr;
     s16 grp;
     s16 w;
@@ -1210,42 +1213,42 @@ void staff_SetBurstPicture(s16 model, u32 file) {
     s16 n;
     s16 cnt;
     f32 spd;
-    BoardResultBC *bc;
+    StaffAimBC *bc;
 
     spr = espFileLoad(file);
     grp = HuSprGrpCreate(1, 0);
     HuSprResSet(grp, 0, spr, 0);
     sp = HuSprGet(grp, 0);
-    pix = ((BoardResultTex *)sp->unk_84->unk00)->data;
-    w = ((BoardResultTex *)sp->unk_84->unk00)->w;
-    h = ((BoardResultTex *)sp->unk_84->unk00)->h;
+    pix = ((StaffSprTex *)sp->unk_84->unk00)->data;
+    w = ((StaffSprTex *)sp->unk_84->unk00)->w;
+    h = ((StaffSprTex *)sp->unk_84->unk00)->h;
     for (i = 0, n = 0; i < w * h; i++) {
         if (*pix++ == 0xFFFF) {
             n++;
         }
     }
-    pix = ((BoardResultTex *)sp->unk_84->unk00)->data;
-    bc = (BoardResultBC *)HmfModelData[model].unkBC;
+    pix = ((StaffSprTex *)sp->unk_84->unk00)->data;
+    bc = (StaffAimBC *)HmfModelData[model].unkBC;
     cnt = HmfModelData[model].hmf->unk1A;
-    p = bc->unk58;
+    p = bc->particles;
     for (y = 0, n = 0; y < h; y++) {
         for (x = 0; x < w; x++) {
             if (*pix++ == 0xFFFF && n < cnt) {
-                p = &bc->unk58[n];
-                p->unk18 = rand8() & 0xF;
-                p->unk24 = (x - w / 2) * 12;
-                p->unk28 = (h / 2 - y) * 12;
+                p = &bc->particles[n];
+                p->delay = rand8() & 0xF;
+                p->targetX = (x - w / 2) * 12;
+                p->targetY = (h / 2 - y) * 12;
                 spd = 3.0f;
-                p->unk2C = 1.0f;
-                p->unk08 = spd;
-                p->unk04 = (s32)((u32)(rand8() * 5) >> 7) * 0.1f + spd;
+                p->used = 1.0f;
+                p->size = spd;
+                p->speed = (s32)((u32)(rand8() * 5) >> 7) * 0.1f + spd;
                 n++;
                 p++;
             }
         }
     }
     for (i = 0; i < cnt - n; i++) {
-        p->unk08 = p->unk2C = p->unk0C = p->unk10 = p->unk14 = 0.0f;
+        p->size = p->used = p->x = p->y = p->z = 0.0f;
         p++;
     }
     HuSprGrpKill(grp);
@@ -1286,10 +1289,10 @@ Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 
 // Particle update: the picture opens, then falls and fades.
 void staff_UpdateBurst(s16 model) {
     HmfData *h;
-    StaffResultBC *bc;
-    StaffResultParticle *p;
-    StaffResultParticle *src;
-    StaffResultParticle *dst;
+    StaffBurstBC *bc;
+    StaffBurstParticle *p;
+    StaffBurstParticle *src;
+    StaffBurstParticle *dst;
     f32 a;
     s16 cnt;
     s16 i;
@@ -1300,119 +1303,119 @@ void staff_UpdateBurst(s16 model) {
     u8 b;
 
     h = HmfModelData[model].hmf;
-    bc = (StaffResultBC *)HmfModelData[model].unkBC;
+    bc = (StaffBurstBC *)HmfModelData[model].unkBC;
     cnt = h->unk1A;
-    if (bc->unk02 == 0) {
-        bc->unk04 &= ~4;
-        p = bc->unk58;
+    if (bc->time == 0) {
+        bc->flags &= ~4;
+        p = bc->particles;
         for (i = 0; i < cnt; i++, p++) {
-            if (p->unk2C > 0.0f) {
-                p->unk08 = 1.0f;
+            if (p->used > 0.0f) {
+                p->size = 1.0f;
             }
         }
     }
-    p = bc->unk58;
+    p = bc->particles;
     r = rand8() | 0x80;
     g = rand8() | 0x80;
     b = rand8() | 0x80;
-    if (bc->unk02 <= bc->unk8) {
-        if (bc->unk02 > 20) {
+    if (bc->time <= bc->lifeTime) {
+        if (bc->time > 20) {
             for (k = 0; k < 2; k++) {
-                src = &bc->unk58[(rand8() * cnt) >> 8];
-                if (src->unk2C > 0.0f) {
-                    dst = &bc->unk58[(rand8() * cnt) >> 8];
-                    if (dst->unk2C <= 0.0f) {
-                        dst->unk0C = src->unk0C;
-                        dst->unk10 = src->unk10;
-                        dst->unk14 = src->unk14;
-                        dst->unk08 = 1.0f;
+                src = &bc->particles[(rand8() * cnt) >> 8];
+                if (src->used > 0.0f) {
+                    dst = &bc->particles[(rand8() * cnt) >> 8];
+                    if (dst->used <= 0.0f) {
+                        dst->x = src->x;
+                        dst->y = src->y;
+                        dst->z = src->z;
+                        dst->size = 1.0f;
                     }
                 }
             }
         }
         for (i = 0; i < cnt; i++, p++) {
-            if (p->unk08 > 0.0f) {
+            if (p->size > 0.0f) {
                 p->r = r;
                 p->g = g;
                 p->b = b;
-                if (p->unk2C > 0.0f) {
-                    a = bc->unk02 * p->unk04;
+                if (p->used > 0.0f) {
+                    a = bc->time * p->speed;
                     if (a > 90.0f) {
                         a = 90.0f;
                     }
-                    p->unk0C = sindf(a) * p->unk24;
-                    p->unk10 = sindf(a) * p->unk28;
-                    p->unk14 = 0.0f;
-                    p->unk08 = ((bc->unk02 + i) & 1) * 0.5f + 1.0f;
+                    p->x = sindf(a) * p->targetX;
+                    p->y = sindf(a) * p->targetY;
+                    p->z = 0.0f;
+                    p->size = ((bc->time + i) & 1) * 0.5f + 1.0f;
                 } else {
-                    p->unk10 -= 10.0f;
-                    p->unk08 -= 0.04f;
+                    p->y -= 10.0f;
+                    p->size -= 0.04f;
                 }
             } else {
-                p->unk08 = 0.0f;
+                p->size = 0.0f;
             }
         }
     } else {
         i = 0;
         n = 0;
         for (; i < cnt; i++, p++) {
-            if (p->unk08 > 0.0f) {
+            if (p->size > 0.0f) {
                 p->r = r;
                 p->g = g;
                 p->b = b;
-                if (p->unk2C > 0.0f) {
-                    if (p->unk18 <= 0.0f) {
-                        p->unk10 -= p->unk04 * 5.0f;
-                        p->unk08 -= 0.02f;
-                        if (p->unk08 < 0.0f) {
-                            p->unk08 = 0.0f;
+                if (p->used > 0.0f) {
+                    if (p->delay <= 0.0f) {
+                        p->y -= p->speed * 5.0f;
+                        p->size -= 0.02f;
+                        if (p->size < 0.0f) {
+                            p->size = 0.0f;
                         }
                     } else {
-                        p->unk18 -= 1.0f;
-                        p->unk08 = ((bc->unk02 + i) & 1) * 0.5f + 1.0f;
+                        p->delay -= 1.0f;
+                        p->size = ((bc->time + i) & 1) * 0.5f + 1.0f;
                     }
                 } else {
-                    p->unk10 -= 10.0f;
-                    p->unk08 -= 0.04f;
+                    p->y -= 10.0f;
+                    p->size -= 0.04f;
                 }
             } else {
-                p->unk08 = 0.0f;
+                p->size = 0.0f;
                 n++;
             }
         }
         if (n >= i) {
-            bc->unk04 |= 2;
+            bc->flags |= 2;
             return;
         }
     }
-    bc->unk02++;
+    bc->time++;
 }
 
-typedef struct ResultSparkstaff {
+typedef struct StaffTrailSpark {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ f32 life;
     /* 0x0C */ Vec pos;
     /* 0x18 */ char unk18[0xC];
     /* 0x24 */ Vec vel;
-} ResultSparkstaff; // sizeof 0x30
-typedef struct ResultSparkstaffState {
+} StaffTrailSpark; // sizeof 0x30
+typedef struct StaffTrailState {
     /* 0x00 */ s16 unk00;
     /* 0x02 */ s16 time;
     /* 0x04 */ u16 flags;
     /* 0x06 */ char unk06[0x52];
-    /* 0x58 */ ResultSparkstaff *sparks;
-} ResultSparkstaffState;
+    /* 0x58 */ StaffTrailSpark *sparks;
+} StaffTrailState;
 
 // Particle update: trail sparks fall and fade.
 void staff_UpdateTrail(s16 modelId) {
-    ResultSparkstaffState *st;
+    StaffTrailState *st;
     u16 n;
     HmfData *hmf;
-    ResultSparkstaff *p;
+    StaffTrailSpark *p;
     s16 i;
 
     hmf = HmfModelData[modelId].hmf;
-    st = (ResultSparkstaffState *)HmfModelData[modelId].unkBC;
+    st = (StaffTrailState *)HmfModelData[modelId].unkBC;
     n = hmf->unk1A;
     if (st->time == 0) {
         st->flags &= ~4;
@@ -1436,15 +1439,15 @@ void staff_UpdateTrail(s16 modelId) {
     }
 }
 
-// Creates the spiral spark process.
+// Create the spiral spark process. The three values set here are the point it circles.
 void staff_CreateSpiralSparks(void) {
     Process *process = omAddPrcObj(staff_SpiralSparksProcess, 0x3F00, 0x2000, 0);
-    ResultFadeWork *work = HuMemAllocTag(sizeof(ResultFadeWork), 0x7918);
+    StaffSpiralWork *work = HuMemAllocTag(sizeof(StaffSpiralWork), 0x7918);
 
     process->user_data = work;
-    work->unk_18 = 0;
-    work->unk_1C = 100.0f;
-    work->unk_20 = 0;
+    work->startX = 0;
+    work->startY = 100.0f;
+    work->startZ = 0;
 }
 
 typedef struct StaffColor {
@@ -1462,8 +1465,8 @@ void staff_SpiralSparksProcess(void) {
     Vec prev[2];
     f32 angle[2];
     f32 tilt[2];
-    StaffResultWork *work;
-    StaffResultBC *bc;
+    StaffFireworkWork *work;
+    StaffBurstBC *bc;
     HmfData *hmf;
     HmfModelData_Unk64_Unk60_Unk54_Struct *p;
     Particle30 *part;
@@ -1500,11 +1503,11 @@ void staff_SpiralSparksProcess(void) {
     Hu3DModelDynamicFree(model);
     HuParticleSetup(model, -1, 0, staff_UpdateBurst);
     HuParticleFlagSet(model, 8, 8);
-    bc = (StaffResultBC *)HmfModelData[model].unkBC;
+    bc = (StaffBurstBC *)HmfModelData[model].unkBC;
     Hu3DModelAttrChange(model, 4, 4);
     Hu3DModelAttrChange(model, 4, 0);
     HuParticleCountSet(model, 0);
-    bc->unk18 = staff_UpdateTrail;
+    bc->hook = staff_UpdateTrail;
     HuParticleFlagSet(model, 2, 0);
     work->flyStart = work->start;
     pos[0].x = sindf(0.0f) * 150.0f + work->flyStart.x;

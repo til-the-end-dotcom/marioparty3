@@ -46,7 +46,7 @@ typedef struct PtclWork {
 } PtclWork;
 extern u8 mstory4_SparkScaleList[];
 extern s32 mstory4_VoiceHandle;
-extern s32 mstory4_LetterSprList[];
+extern s32 mstory4_EndPictureFiles[];
 extern Vec mstory4_TumblePosEnding1;
 extern s32 mstory4_WinnerSprList[];
 extern s16 mstory4_WinnerPosList[][2];
@@ -64,7 +64,7 @@ extern s16 mstory4_StageModelEnding;
 void mstory4_PlayerProcEnding(void);
 void mstory4_TumbleProcEnding(void);
 void mstory4_StarProcEnding(void);
-void mstory4_ModelFloatEnding(void);
+void mstory4_LightFloatEnding(void);
 void mstory4_StarFloatEnding(void);
 void mstory4_ScriptProc(void);
 void mstory4_VoiceProcEnding(void);
@@ -115,18 +115,18 @@ typedef struct MotionLinkWork {
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
-extern s32 mstory4_MapShowDoneF;
+extern s32 mstory4_StampCardDoneF;
 extern s32 mstory4_SceneState;
 extern s16 mstory4_MesWin;
-extern s16 mstory4_TransitionModel;
-extern u16 mstory4_TransitionSpr;
+extern s16 mstory4_DoorModel;
+extern u16 mstory4_CourtyardSpr;
 void mstory4_ObjMoveToEx(omObjData *, Vec *, s32, s32);
 void mstory4_ObjMoveToBEx(omObjData *, Vec *, s32, s32);
 void HuParticleFlagSet(s32, s32, s32);
-extern u16 mstory4_LetterSpr[];
+extern u16 mstory4_EndPictureSprs[];
 void mstory4_ObjRotTo(omObjData *, Vec *, s32);
-extern s32 mstory4_MapShowPlace;
-void mstory4_MapShowProc(void);
+extern s32 mstory4_StampCardStamp;
+void mstory4_StampCardProc(void);
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
@@ -144,8 +144,8 @@ extern void (*mstory4_TumbleStepFuncWaluigi)();
 void espTPLvlSet(u16, s16);
 extern void (*mstory4_PlayerStepFuncEnding)(void);
 extern void (*mstory4_TumbleStepFuncEnding)(void);
-extern u16 mstory4_LetterSprLast;
-extern s16 mstory4_LetterSprIdLast;
+extern u16 mstory4_EndPictureSprLast;
+extern s16 mstory4_EndPictureSprIdLast;
 s32 mstory4_MotionEndCheck(s16 model);
 typedef struct UnkModel {
     /* 0x00 */ omObjData *obj;
@@ -155,13 +155,13 @@ typedef struct UnkModel {
 typedef struct MStory4SeCast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 active;
-    /* 0x10 */ s32 seNo;
-    /* 0x14 */ s32 fxId;
+    /* 0x08 */ s32 flags;
+    /* 0x0C */ s32 voiceOn;
+    /* 0x10 */ s32 voiceSe;
+    /* 0x14 */ s32 voiceHandle;
 } MStory4SeCast; // sizeof 0x18
 extern MStory4SeCast mstory4_CastEnding[];
-extern s16 mstory4_TumbleFaceLinkWaluigi;
+extern s16 mstory4_TumbleFaceSlotWaluigi;
 extern s16 mstory4_TumbleFaceAnim3Waluigi;
 extern s16 mstory4_TumbleFaceAnim4Waluigi;
 void espAttrSet(u16, u16);
@@ -169,15 +169,15 @@ extern s32 mstory4_StarFloatFWaluigi;
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_StarScriptWaluigi;
 extern s32 mstory4_StarFloatF;
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_StarScriptEnding;
 extern s32 mstory4_StarFloatStopF;
 extern f32 D_800CE17C_main[];
@@ -225,15 +225,15 @@ typedef struct MStory4PosWork {
     /* 0x04 */ Vec pos;
 } MStory4PosWork;
 void mstory4_FireworkProc(void);
-extern s16 mstory4_LetterSprId[];
-extern u16 mstory4_QuadSpr[2][2];
-extern s16 mstory4_QuadSprId;
+extern s16 mstory4_EndPictureSprIds[];
+extern u16 mstory4_RayBurstSprs[2][2];
+extern s16 mstory4_RayBurstSprId;
 extern s32 mstory4_PlayerOrder[];
 extern s32 mstory4_SeenF;
 void mstory4_CameraApply();
 void mstory4_MainUpdate(omObjData *);
 void mstory4_ExitWatch();
-void mstory4_TransitionCreate();
+void mstory4_SceneryCreate();
 void mstory4_SceneWaluigi(void);
 void mstory4_SceneEnding(void);
 void mstory4_OvlEntry(void);
@@ -241,25 +241,25 @@ extern s32 mstory4_CameraMode;
 void mstory4_MainUpdate(omObjData *obj);
 extern s8 mstory4_ExitStartedF;
 void mstory4_ExitWatch(void);
-void mstory4_TransitionStart(void);
-void mstory4_TransitionEnd(void);
-void mstory4_TransitionCreate(void);
-void mstory4_TransitionHide(void);
-void mstory4_TransitionShow(void);
+void mstory4_DoorOpen(void);
+void mstory4_DoorHoldOpen(void);
+void mstory4_SceneryCreate(void);
+void mstory4_SceneryHide(void);
+void mstory4_SceneryShow(void);
 void mstory4_CameraApply(void);
-void mstory4_ExitSetA(void);
-void mstory4_MapShowStart(s32 place);
-extern s32 mstory4_PlacePictureList[];
-extern s16 mstory4_PlacePosList[][2];
-extern s16 mstory4_MapShowSpr[];
-extern s16 mstory4_MapShowMarkSpr[][8];
-extern s16 mstory4_MapShowFadeSpr;
+void mstory4_ExitRequest(void);
+void mstory4_StampCardStart(s32 place);
+extern s32 mstory4_StampPictureFiles[];
+extern s16 mstory4_StampPicturePos[][2];
+extern s16 mstory4_StampCardSprs[];
+extern s16 mstory4_StampCardSparkleSprs[][8];
+extern s16 mstory4_StampCardFadeSpr;
 void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
 void mstory4_EmptyProcA(void);
-s32 mstory4_MapShowDoneGet(void);
+s32 mstory4_StampCardDoneGet(void);
 void mstory4_EmptyProcB(void);
 void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion);
 void mstory4_MesWinCreate(void);
@@ -560,9 +560,9 @@ typedef struct MStory4CastA {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
     /* 0x08 */ s32 flags;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
+    /* 0x0C */ s32 voiceOn;
+    /* 0x10 */ s32 voiceSe;
+    /* 0x14 */ s32 voiceHandle;
 } MStory4CastA; // sizeof 0x18
 
 extern MStory4CastA mstory4_CastWaluigi[];
@@ -571,7 +571,7 @@ extern const s32 mstory4_PlayerMotionListWaluigi1[];
 extern const s32 mstory4_PlayerMotionListWaluigi2[];
 extern const s32 mstory4_PlayerMotionListWaluigi3[];
 extern const s32 mstory4_PlayerMotionListWaluigi4[];
-extern s16 mstory4_PlayerMotionListWaluigi5[4];
+extern s16 mstory4_PlayerFaceAnimsWaluigi[4];
 extern Vec mstory4_PlayerPosWaluigi3;
 extern const Vec mstory4_PlayerStartPosWaluigi;
 void mstory4_PlayerIdleWaluigi(void);
@@ -584,7 +584,7 @@ void mstory4_PlayerProcWaluigi(void) {
     obj = omAddObj(0x14, 6, 0x10, -1, NULL);
     mstory4_CastWaluigi[0].obj = obj;
     mstory4_CastWaluigi[0].flags = 0;
-    mstory4_CastWaluigi[0].unkC = 0;
+    mstory4_CastWaluigi[0].voiceOn = 0;
     chr = GwStory.unk1;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory4_StageModelWaluigi);
@@ -609,12 +609,12 @@ void mstory4_PlayerProcWaluigi(void) {
     MotionRead(obj, 11, HuCharDataIdGet(chr, 0x2C));
     MotionRead(obj, 12, HuCharDataIdGet(chr, 0x7A));
     MotionRead(obj, 13, HuCharDataIdGet(chr, 0x9B));
-    mstory4_PlayerMotionListWaluigi5[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
-    mstory4_PlayerMotionListWaluigi5[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
-    mstory4_PlayerMotionListWaluigi5[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
-    mstory4_PlayerMotionListWaluigi5[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
+    mstory4_PlayerFaceAnimsWaluigi[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    mstory4_PlayerFaceAnimsWaluigi[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
+    mstory4_PlayerFaceAnimsWaluigi[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
+    mstory4_PlayerFaceAnimsWaluigi[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
     Hu3DModelDynamicFree(obj->model[1]);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionListWaluigi5[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigi[0]);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -675,17 +675,18 @@ typedef struct MStory4Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
     /* 0x08 */ s32 flags;
-    /* 0x0C */ s32 unk0C;
+    /* 0x0C */ s32 voiceOn;
     /* 0x10 */ char unk10[0x8];
 } MStory4Cast; // sizeof 0x18
 extern MStory4Cast mstory4_TumbleCastWaluigi[];
-extern s16 mstory4_CameraModelWaluigi;
-extern s16 mstory4_PlayerMotionWaluigi[];
+extern s16 mstory4_SparkleModelWaluigi;
+extern s16 mstory4_PlayerFaceAnimsWaluigiFrom2[];
 extern s16 mstory4_TumbleFaceAnimWaluigi;
 
-// The long middle of the Waluigi scene, led by the player's character: it takes out the item in its
-// hand, which pulses; the map of places comes up; it talks with Tumble while the Millennium Star
-// moves about and speaks; it then returns to face front and asks for the scene to end.
+// The long middle of the Waluigi scene, led by the player's character: it takes out the item
+// in its hand, which pulses; the Stamp Card comes up with the seventh stamp; it talks with
+// Tumble while the Millennium Star moves about and speaks; it then returns to face front
+// and asks for the scene to end.
 void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     static const Vec mstory4_PlayerRotWaluigi1 = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory4_PlayerRotWaluigi2 = { 0.0f, 180.0f, 0.0f };
@@ -723,7 +724,7 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(mstory4_TumbleCastWaluigi[3].obj->model[1], 4, 4);
-    Hu3DModelAttrChange(mstory4_CameraModelWaluigi, 4, 4);
+    Hu3DModelAttrChange(mstory4_SparkleModelWaluigi, 4, 4);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
@@ -741,15 +742,15 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
     Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
     Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
-    mstory4_MapShowStart(6);
-    while (mstory4_MapShowDoneGet() == 0) {
+    mstory4_StampCardStart(6);
+    while (mstory4_StampCardDoneGet() == 0) {
         HuPrcVSleep();
     }
     HuPrcSleep(20);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A72);
     mstory4_MesWinHide();
-    mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnim4Waluigi);
+    mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnim4Waluigi);
     mstory4_TumbleCastWaluigi[0].func = (void (*)(void))mstory4_TumbleStep4Waluigi;
     HuPrcSleep(12);
     mstory4_MesWinShow();
@@ -778,7 +779,7 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     mstory4_ObjRotTo(obj, (Vec *)&mstory4_PlayerRotWaluigi1, 10);
     HuAudSeqPlay(0x72);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionWaluigi[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigiFrom2[0]);
     mstory4_MotionEndWait(model);
     CharFXPlay(0x262, GwStory.unk1);
     HuPrcSleep(30);
@@ -790,7 +791,7 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     HuAudFXPlay(0x219);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionWaluigi[1]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigiFrom2[1]);
     mstory4_ObjRotTo(obj1, (Vec *)&mstory4_PlayerRotWaluigi4, 3);
     mstory4_ObjMoveToEx(obj1, (Vec *)&mstory4_PlayerPosWaluigi2, 10, 0);
     mstory4_ObjRotToXYZ(obj0, 0.0f, 225.0f, 0.0f, 10);
@@ -806,7 +807,7 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(50);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[11]].unk02, 0, 10, 2);
-    mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnimWaluigi);
+    mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnimWaluigi);
     mstory4_ObjRotToXYZ(obj0, 0.0f, 225.0f, 0.0f, 10);
     HuPrcSleep(50);
     mstory4_ObjRotToXYZ(obj1, 30.0f, -20.0f, 0.0f, 10);
@@ -834,14 +835,14 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     mstory4_MesWinHide();
     Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[3]].unk02, 0, 10, 0);
     mstory4_ObjRotToXYZ(obj1, 0.0f, 0.0f, 0.0f, 10);
-    mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnim4Waluigi);
+    mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnim4Waluigi);
     mstory4_TumbleCastWaluigi[0].func = (void (*)(void))mstory4_TumbleStep6Waluigi;
     mstory4_ObjRotToXYZ(obj, 0.0f, 0.0f, 0.0f, 10);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerMotionWaluigi[-1]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigiFrom2[-1]);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
     mstory4_MotionEndWait(model);
     HuPrcSleep(30);
-    mstory4_ExitSetA();
+    mstory4_ExitRequest();
     mstory4_TumbleCastWaluigi[-1].func = mstory4_IdleStepWaluigi;
 }
 
@@ -874,7 +875,7 @@ const Vec mstory4_PlayerRotWaluigi7 = { 0.0f, 162.4744f, 0.0f };
 
 extern Vec mstory4_TumblePosWaluigi4;
 extern const Vec mstory4_TumbleStartPosWaluigi;
-extern s32 mstory4_TumbleMotionWaluigi[4];
+extern s32 mstory4_TumbleFaceAnimsWaluigi[4];
 s16 HuAnimDataRead(void *);
 void HmfAnimFlagSet(s16, s32, s32);
 void mstory4_TumbleIdleWaluigi(void);
@@ -889,7 +890,7 @@ void mstory4_TumbleProcWaluigi(void) {
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory4_TumbleCastWaluigi[0].obj = obj;
     mstory4_TumbleCastWaluigi[0].flags = 0;
-    mstory4_TumbleCastWaluigi[0].unk0C = 0;
+    mstory4_TumbleCastWaluigi[0].voiceOn = 0;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory4_StageModelWaluigi);
     MotionRead(obj, 0, 0xA0076);
@@ -905,24 +906,24 @@ void mstory4_TumbleProcWaluigi(void) {
     Hu3DModelPosSet(obj->model[1], mstory4_TumblePosWaluigi4.x, mstory4_TumblePosWaluigi4.y, mstory4_TumblePosWaluigi4.z);
     Hu3DModelPosSet(obj->model[2], mstory4_TumblePosWaluigi4.x, -5.0f, mstory4_TumblePosWaluigi4.z);
     data = DataRead(0xA007E);
-    mstory4_TumbleMotionWaluigi[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory4_TumbleAnimNameWaluigi);
+    mstory4_TumbleFaceAnimsWaluigi[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory4_TumbleAnimNameWaluigi);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
     HmfAnimFlagSet(mstory4_TumbleFaceAnimWaluigi, 1, 0);
     HmfAnimBankSet(mstory4_TumbleFaceAnimWaluigi, 0);
-    mstory4_TumbleFaceLinkWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory4_TumbleFaceAnimWaluigi, 0, mstory4_TumbleAnimNameWaluigi);
-    mstory4_TumbleMotionWaluigi[0] = HmfAnimTbl[mstory4_TumbleMotionWaluigi[0]].unk_00;
+    mstory4_TumbleFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory4_TumbleFaceAnimWaluigi, 0, mstory4_TumbleAnimNameWaluigi);
+    mstory4_TumbleFaceAnimsWaluigi[0] = HmfAnimTbl[mstory4_TumbleFaceAnimsWaluigi[0]].unk_00;
     data = DataRead(0xA0080);
-    mstory4_TumbleMotionWaluigi[1] = HuAnimDataRead(data);
+    mstory4_TumbleFaceAnimsWaluigi[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0083);
-    mstory4_TumbleMotionWaluigi[2] = HuAnimDataRead(data);
+    mstory4_TumbleFaceAnimsWaluigi[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0084);
-    mstory4_TumbleMotionWaluigi[3] = HuAnimDataRead(data);
+    mstory4_TumbleFaceAnimsWaluigi[3] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnimWaluigi);
+    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnimWaluigi);
     omPrcSetDestructor(0, mstory4_TumbleIdleWaluigi);
     mstory4_TumbleCastWaluigi[0].func = mstory4_IdleStepWaluigi;
     while (TRUE) {
@@ -943,8 +944,8 @@ void mstory4_StarStep2Waluigi();
 void mstory4_StampStep1Waluigi();
 void mstory4_PlayerStep1Waluigi(omObjData *obj);
 
-// Tumble leads the scene: he moves about, speaks one message with the Millennium Star, and starts
-// the steps of the player's character, the Star and the Star Stamp in turn.
+// Tumble leads the scene: moves about, speaks one message with the Millennium Star, and
+// starts the steps of the player's character, the Star and the Star Stamp in turn.
 void mstory4_TumbleStep1Waluigi(omObjData *obj) {
     mstory4_CastWaluigi[0].func = (void (*)(void))mstory4_PlayerStep2Waluigi;
     mstory4_CastWaluigi[3].func = (void (*)(void))mstory4_StarStep2Waluigi;
@@ -1006,7 +1007,7 @@ void mstory4_TumbleStep3Waluigi(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelPosSet(model, base.x, y + base.y, base.z);
-    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnim3Waluigi);
+    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnim3Waluigi);
     mstory4_TumbleStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
@@ -1030,7 +1031,7 @@ void mstory4_TumbleStep4Waluigi(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelPosSet(model, base.x, y + base.y, base.z);
-    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnim4Waluigi);
+    mstory4_ModelFaceSet(obj->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnim4Waluigi);
     mstory4_TumbleStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
@@ -1049,8 +1050,8 @@ void mstory4_TumbleStep6Waluigi(omObjData *obj) {
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_RivalScriptWaluigi;
 extern Vec mstory4_RivalPosWaluigi;
 extern const Vec mstory4_RivalStartPosWaluigi;
@@ -1063,8 +1064,8 @@ void mstory4_RivalProcWaluigi(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory4_RivalScriptWaluigi.obj = obj;
-    mstory4_RivalScriptWaluigi.unk8 = 0;
-    mstory4_RivalScriptWaluigi.unkC = 0;
+    mstory4_RivalScriptWaluigi.flags = 0;
+    mstory4_RivalScriptWaluigi.voiceOn = 0;
     obj->model[1] = ModelRead3(0x800A0, 0x2B9);
     obj->model[2] = Hu3DModelLink(mstory4_StageModelWaluigi);
     MotionRead(obj, 0, 0x80000);
@@ -1125,11 +1126,11 @@ void mstory4_RivalStep1Waluigi(omObjData *obj) {
     HuPrcSleep(10);
     CharFXPlay(0x26B, 6);
     HuPrcSleep(30);
-    mstory4_ModelFaceSet(mstory4_TumbleCastWaluigi[0].obj->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnim2Waluigi);
+    mstory4_ModelFaceSet(mstory4_TumbleCastWaluigi[0].obj->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnim2Waluigi);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A70);
     mstory4_MesWinHide();
-    mstory4_ModelFaceSet(mstory4_TumbleCastWaluigi[0].obj->model[1], mstory4_TumbleFaceLinkWaluigi, mstory4_TumbleFaceAnimWaluigi);
+    mstory4_ModelFaceSet(mstory4_TumbleCastWaluigi[0].obj->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnimWaluigi);
     mstory4_TumbleCastWaluigi[0].func = mstory4_TumbleStep1Waluigi;
     CharFXPlay(0x286, 6);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
@@ -1151,8 +1152,8 @@ void mstory4_StarProcWaluigi(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory4_StarScriptWaluigi.obj = obj;
-    mstory4_StarScriptWaluigi.unk8 = 0;
-    mstory4_StarScriptWaluigi.unkC = 0;
+    mstory4_StarScriptWaluigi.flags = 0;
+    mstory4_StarScriptWaluigi.voiceOn = 0;
     obj->model[1] = ModelRead3(0xA0122, 0x2A9);
     Hu3DModelScaleSet(obj->model[1], 2.0f, 2.0f, 2.0f);
     HuAuraCreateDefault(obj->model[1]);
@@ -1228,8 +1229,8 @@ void mstory4_StarFloatWaluigi(void) {
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
+    s32 flags;
+    s32 voiceOn;
 } mstory4_StampScriptWaluigi;
 extern Vec mstory4_StampPosWaluigi;
 extern const Vec mstory4_StampStartPosWaluigi;
@@ -1239,12 +1240,12 @@ void mstory4_StampIdleWaluigi();
 // Process: create the Star Stamp and run its steps.
 void mstory4_StampProcWaluigi(void) {
     omObjData *obj;
-    s16 obj_2;
+    s16 sparkle;
 
     obj = omAddObj(0x14, 8, 0, -1, NULL);
     mstory4_StampScriptWaluigi.obj = obj;
-    mstory4_StampScriptWaluigi.unk8 = 0;
-    mstory4_StampScriptWaluigi.unkC = 0;
+    mstory4_StampScriptWaluigi.flags = 0;
+    mstory4_StampScriptWaluigi.voiceOn = 0;
     obj->model[1] = ModelRead3(mstory4_StampModelList[0], 0x20299);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -1255,12 +1256,12 @@ void mstory4_StampProcWaluigi(void) {
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     mstory4_StampPosWaluigi = mstory4_StampStartPosWaluigi;
     Hu3DModelPosSet(obj->model[1], mstory4_StampPosWaluigi.x, mstory4_StampPosWaluigi.y, mstory4_StampPosWaluigi.z);
-    obj_2 = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    mstory4_CameraModelWaluigi = obj_2;
-    HuParticleEmitterParamSet(obj_2, 4.0f, 20.0f, 4.0f);
-    HuParticleEmitterWidthSet(mstory4_CameraModelWaluigi, 60.0f);
-    HuParticleFlagSet((s32)mstory4_CameraModelWaluigi, 1, 0);
-    Hu3DModelAttrChange(mstory4_CameraModelWaluigi, 4, 4);
+    sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    mstory4_SparkleModelWaluigi = sparkle;
+    HuParticleEmitterParamSet(sparkle, 4.0f, 20.0f, 4.0f);
+    HuParticleEmitterWidthSet(mstory4_SparkleModelWaluigi, 60.0f);
+    HuParticleFlagSet((s32)mstory4_SparkleModelWaluigi, 1, 0);
+    Hu3DModelAttrChange(mstory4_SparkleModelWaluigi, 4, 4);
     omPrcSetDestructor(0, mstory4_StampIdleWaluigi);
     mstory4_StampScriptWaluigi.func = mstory4_IdleStepWaluigi;
     while (1) {
@@ -1276,43 +1277,43 @@ void mstory4_StampIdleWaluigi(void) {
 typedef struct MsObjSlot {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
+    s32 flags;
+    s32 voiceOn;
+    s32 voiceSe;
+    s32 voiceHandle;
 } MsObjSlot;
 extern Vec mstory4_StampPathDataWaluigi1[];
 extern Vec mstory4_StampPathDataWaluigi2[];
-// The Star Stamp appears and flies along a first path with the camera following, then spins along a
-// second path and vanishes.
+// The last Star Stamp appears and flies along a first path with a sparkle under it, then
+// spins along a second path and vanishes.
 void mstory4_StampStep1Waluigi(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];
     f32 t;
     f32 rot;
-    omObjData *bank;
+    omObjData *star;
     s32 i;
 
     path[0] = (SplinePath *)mstory4_PathCreateWaluigi(mstory4_StampPathDataWaluigi1, 0);
     path[1] = (SplinePath *)mstory4_PathCreateWaluigi(mstory4_StampPathDataWaluigi2, 0);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
-    Hu3DModelAttrChange(mstory4_CameraModelWaluigi, 4, 0);
-    HuParticleFlagSet(mstory4_CameraModelWaluigi, 1, 1);
+    Hu3DModelAttrChange(mstory4_SparkleModelWaluigi, 4, 0);
+    HuParticleFlagSet(mstory4_SparkleModelWaluigi, 1, 1);
     HuAudFXPlay(0x215);
     for (i = 0; i < 50; i++) {
         t = i * 0.02f;
         mstory4_PathEvalWaluigi(path[0], t * t, &pos);
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
-        HuParticleEmitterPosSet(mstory4_CameraModelWaluigi, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory4_SparkleModelWaluigi, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     HuPrcSleep(40);
-    bank = mstory4_StarScriptWaluigi.obj;
-    Hu3DMotionShiftSet(bank->model[1], HmfModelData[bank->motion[3]].unk02, 0, 10, 0);
+    star = mstory4_StarScriptWaluigi.obj;
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[3]].unk02, 0, 10, 0);
     HuPrcSleep(20);
-    ((MsObjSlot *)&mstory4_StarScriptWaluigi)[1].unk8 |= 2;
+    ((MsObjSlot *)&mstory4_StarScriptWaluigi)[1].flags |= 2;
     HuAudFXPlay(0x218);
-    Hu3DMotionShiftSet(bank->model[1], HmfModelData[bank->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[0]].unk02, 0, 10, 2);
     rot = 0.0f;
     for (i = 0; i < 120; i++) {
         t = i * (1.0f / 120.0f);
@@ -1320,15 +1321,15 @@ void mstory4_StampStep1Waluigi(omObjData *obj) {
         rot -= 24.0f;
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
         Hu3DModelRotSet(obj->model[1], 0.0f, rot, 0.0f);
-        HuParticleEmitterPosSet(mstory4_CameraModelWaluigi, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory4_SparkleModelWaluigi, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
-    Hu3DModelAttrChange(mstory4_CameraModelWaluigi, 4, 4);
+    Hu3DModelAttrChange(mstory4_SparkleModelWaluigi, 4, 4);
     HuAudFXPlay(0x21A);
     mstory4_PathFreeWaluigi((UnkBufferHeader *)path[0]);
     mstory4_PathFreeWaluigi((UnkBufferHeader *)path[1]);
-    mstory4_StampScriptWaluigi.unk8 = 1;
+    mstory4_StampScriptWaluigi.flags = 1;
     mstory4_StampScriptWaluigi.func = mstory4_IdleStepWaluigi;
 }
 
@@ -1357,7 +1358,8 @@ void mstory4_ObjFaceWaluigi(omObjData *obj, omObjData *target) {
     Hu3DModelRotSet(models[0], rot.x, rot.y, rot.z);
 }
 
-// Start a character voice.
+// Start a repeating voice for cast slot 0 (player) or 2 (Waluigi). It works on the voice
+// fields of that cast slot.
 void mstory4_VoiceStartWaluigi(s32 voiceNo, s32 seId) {
     if (mstory4_VoiceWaluigi[voiceNo].active == 0) {
         mstory4_VoiceWaluigi[voiceNo].active = 1;
@@ -1373,7 +1375,7 @@ void mstory4_VoiceStartWaluigi(s32 voiceNo, s32 seId) {
     }
 }
 
-// Stop a character voice.
+// Stop the repeating voice of a cast slot.
 void mstory4_VoiceStopWaluigi(s32 index) {
     if (mstory4_VoiceWaluigi[index].active == 1) {
         mstory4_VoiceWaluigi[index].active = 0;
@@ -1386,21 +1388,21 @@ void mstory4_VoiceStopWaluigi(s32 index) {
     }
 }
 
-// Process: play a character voice.
+// Process: play a cast slot's voice again each time its motion restarts.
 void mstory4_VoiceProcWaluigi(void) {
     s32 i;
     s32 se;
 
     while (TRUE) {
         for (i = 0; i < 5; i++) {
-            if (mstory4_CastWaluigi[i].unkC == 1 && HmfModelData[mstory4_CastWaluigi[i].obj->model[1]].unk40 == 0.0f) {
-                se = mstory4_CastWaluigi[i].unk10;
+            if (mstory4_CastWaluigi[i].voiceOn == 1 && HmfModelData[mstory4_CastWaluigi[i].obj->model[1]].unk40 == 0.0f) {
+                se = mstory4_CastWaluigi[i].voiceSe;
                 switch (i) {
                     case 0:
-                        mstory4_CastWaluigi[i].unk14 = CharFXPlay(se, GwStory.unk1);
+                        mstory4_CastWaluigi[i].voiceHandle = CharFXPlay(se, GwStory.unk1);
                         break;
                     case 2:
-                        mstory4_CastWaluigi[i].unk14 = CharFXPlay(se, 6);
+                        mstory4_CastWaluigi[i].voiceHandle = CharFXPlay(se, 6);
                         break;
                 }
             }

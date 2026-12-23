@@ -81,24 +81,24 @@ typedef struct MsetupSel5 {
     /* 0x17 */ u8 easyOnly;
 } MsetupSel5;
 extern MsetupSel5 msetup_Sel;
-typedef struct UnkStarLift {
-    char unk_00[0x04];
+typedef struct MsetupStepData {
+    char step[0x04];
     s16 result;
-} UnkStarLift;
+} MsetupStepData;
 s32 _CheckFlag(s32);            /* extern */
 s16 HuSprResRead(void *); /* extern */
 
-s32 msetup_BoardSelect(UnkStarLift *arg0);
+s32 msetup_BoardSelect(MsetupStepData *stepData);
 s16 msetup_TwoChoiceSelect(s32, s32, s32 *, s32);
 extern s32 msetup_HandicapMesTbl[];
 extern s32 msetup_BonusMesTbl[];
 extern s32 msetup_DuelHandicapMesTbl[];
-typedef struct MsetupEntry14 {
-    /* 0x00 */ s16 unk00;
+typedef struct MsetupPlayerCmd {
+    /* 0x00 */ s16 player;
     /* 0x02 */ s16 cmd;
     /* 0x04 */ char unk04[0x10];
-} MsetupEntry14; // sizeof 0x14
-extern MsetupEntry14 msetup_PlayerCmdTbl[];
+} MsetupPlayerCmd; // sizeof 0x14
+extern MsetupPlayerCmd msetup_PlayerCmdTbl[];
 extern s32 msetup_DuelMinigameMesTbl[];
 extern s32 msetup_MinigameMesTbl[];
 extern s8 D_800CBB6E_main[];
@@ -124,7 +124,7 @@ typedef struct MsetupSlideWork {
     /* 0x12 */ s16 attr;
 } MsetupSlideWork;
 void msetup_SlideSprProc(void);
-void msetup_ArrowsKill(void *arg0);
+void msetup_ArrowsKill(void *arrows);
 omObjData *msetup_ArrowsCreate(s32 x0, s32 x1, s32 y);
 omObjData *msetup_SparkleCreate(void);
 typedef struct MsetupRing {
@@ -138,17 +138,17 @@ typedef struct MsetupRing {
     /* 0x22 */ char pad22[2];
 } MsetupRing; // sizeof 0x24
 extern Vec msetup_PanelStartPos;
-void msetup_PanelsCreate(void *arg, s32 n, f32 rotY, s32 link);
+void msetup_PanelsCreate(void *panels, s32 n, f32 rotY, s32 link);
 void msetup_PanelsCreate(void *, s32, f32, s32);
-void msetup_PanelPairCreate(Array2D *arg0, s32 arg1, f32 arg2);
-void msetup_PanelsDynamicFree(s16 (*row)[18], s32 n);
+void msetup_PanelPairCreate(Array2D *panels, s32 num, f32 rotY);
+void msetup_PanelsDynamicFree(s16 (*panel)[18], s32 n);
 typedef struct MsetupRingGoal {
     /* 0x00 */ Vec pos;
     /* 0x0C */ f32 rotY;
 } MsetupRingGoal;
 void msetup_PanelsMove(MsetupRing *ring, MsetupRingGoal *goal, s16 n, s16 steps, s16 *mdls, s16 cnt, f32 scale0, f32 scale1);
-void msetup_PanelsSpin(void *arg, s16 n, s16 steps, f32 rotY, f32 posY, f32 scale0, f32 scale1, s16 cnt);
-void msetup_SummarySet(Process *process, s32 slot, s16 arg2, s16 arg3);
+void msetup_PanelsSpin(void *panels, s16 n, s16 steps, f32 rotY, f32 posY, f32 scale0, f32 scale1, s16 cnt);
+void msetup_SummarySet(Process *process, s32 slot, s16 mdl, s16 spr);
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 
@@ -230,12 +230,12 @@ void msetup_PlayerNumPanelsRotate(MsetupRing *ring, s16 n, s16 row) {
 }
 
 // Step 1: choose how many people play a party game.
-s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
+s16 msetup_PartyPlayerNumSelect(MsetupStepData *stepData) {
     MsetupRing ring[4];
     Vec p;
     s16 *slots[4];
     s16 prev;
-    omObjData *gauge;
+    omObjData *arrows;
     MsetupRing *r;
     Vec *goal;
     Vec *rot;
@@ -252,9 +252,9 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
     f32 t;
     f32 rotY;
 
-    gauge = NULL;
+    arrows = NULL;
     total = msetup_Sel.padNum;
-    if (arg0->result < 0) {
+    if (stepData->result < 0) {
         i = msetup_Sel.humanNum;
         for (row = 0; row < 4; row++) {
             if (i == msetup_HumanNumTbl[row]) {
@@ -262,12 +262,12 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
             }
         }
         row = row < 4 ? row : 0;
-        arg0->result = row;
+        stepData->result = row;
     } else {
-        if (arg0->result >= 4) {
-            arg0->result = 0;
+        if (stepData->result >= 4) {
+            stepData->result = 0;
         }
-        row = arg0->result;
+        row = stepData->result;
     }
     num = total;
     if (num < msetup_HumanNumTbl[row]) {
@@ -277,7 +277,7 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
             }
         }
         row = row < 4 ? row : 0;
-        arg0->result = row;
+        stepData->result = row;
     }
     msetup_MesClear();
     n = total;
@@ -314,15 +314,15 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
         }
     }
     if (total >= 2) {
-        gauge = msetup_ArrowsCreate(0x40, 0x100, 0x40);
+        arrows = msetup_ArrowsCreate(0x40, 0x100, 0x40);
     }
     msetup_MesSet(0x1503);
     msetup_MesWait();
     HuAudFXPlay(0x2D9);
     msetup_PanelsSpin(ring, n, 15, 720.0f, 565.0f, 0.1f, 1.0f, 1);
     if (total >= 2) {
-        gauge->work[0] = 1;
-        gauge->work[1] = 0x24;
+        arrows->work[0] = 1;
+        arrows->work[1] = 0x24;
         for (j = 0; j < 7; j++) {
             t = j / 7.0f;
             for (i = 0; i < n; i++) {
@@ -374,7 +374,7 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
     msetup_PadTrigGet(msetup_FirstPad, &prev);
     while (1) {
         if (redraw != 0) {
-            msetup_MesSet(msetup_PlayerNumMesTbl[arg0->result]);
+            msetup_MesSet(msetup_PlayerNumMesTbl[stepData->result]);
             redraw = 0;
         }
         btn = msetup_PadTrigGet(msetup_FirstPad, &prev);
@@ -382,7 +382,7 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
             HuAudFXPlay(4);
             msetup_MesSet(0x1501);
             if (msetup_MesWait() == 0) {
-                arg0->result = -1;
+                stepData->result = -1;
                 break;
             }
             msetup_MesSet(0x1503);
@@ -391,7 +391,7 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
             btn = msetup_PadTrigGet(msetup_FirstPad, &prev);
         } else if (btn & 0x8000) {
             HuAudFXPlay(2);
-            i = msetup_HumanNumTbl[arg0->result];
+            i = msetup_HumanNumTbl[stepData->result];
             msetup_Sel.humanNum = i;
             msetup_Sel.comNum = 4 - i;
             for (i = 0; i < msetup_Sel.humanNum; i++) {
@@ -401,30 +401,30 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
         }
         if (total >= 2) {
             if (btn & 0x900) {
-                arg0->result++;
-                if (arg0->result >= total) {
-                    arg0->result = 0;
+                stepData->result++;
+                if (stepData->result >= total) {
+                    stepData->result = 0;
                 }
-                gauge->work[0] = 4;
+                arrows->work[0] = 4;
             } else if (btn & 0x600) {
-                arg0->result--;
-                if (arg0->result < 0) {
-                    arg0->result = total - 1;
+                stepData->result--;
+                if (stepData->result < 0) {
+                    stepData->result = total - 1;
                 }
-                gauge->work[0] = 3;
+                arrows->work[0] = 3;
             }
         }
-        if (row != arg0->result) {
+        if (row != stepData->result) {
             HuAudFXPlay(1);
-            msetup_PlayerNumPanelsRotate(ring, n, arg0->result);
+            msetup_PlayerNumPanelsRotate(ring, n, stepData->result);
             redraw = 1;
-            row = arg0->result;
+            row = stepData->result;
         }
         HuPrcVSleep();
     }
     if (total >= 2) {
-        gauge->work[0] = 2;
-        gauge->work[1] = 0x11;
+        arrows->work[0] = 2;
+        arrows->work[1] = 0x11;
     } else {
         rotY = ring[0].rot.y;
         t = 180.0f / 7.0f;
@@ -444,7 +444,7 @@ s16 msetup_PartyPlayerNumSelect(UnkStarLift *arg0) {
     HuAudFXPlay(0x2DA);
     msetup_PanelsSpin(ring, n, 7, 360.0f, 400.0f, 1.0f, 0.1f, 4);
     if (total >= 2) {
-        msetup_ArrowsKill(gauge);
+        msetup_ArrowsKill(arrows);
     }
     for (i = 0; i < n; i++) {
         HmfAnimKill2(ring[i].anim);
@@ -589,7 +589,9 @@ void msetup_PartnerInfoProc(void) {
     }
 }
 
-// One character selection cursor, for a human player or for picking the computer characters.
+// One character selection cursor: kinds 0 to 3 are human players, kind 4 picks the computer
+// characters. An item state is 0 when free, 0x10 under a cursor, -1 when locked and kind + n
+// once chosen. result is 1 when done, -1 when backed out.
 void msetup_CursorProc(void) {
     MsCurIcons ic;
     u8 buf[8];
@@ -916,7 +918,7 @@ void msetup_PartnerInfoProc(void);
 void msetup_HookScreenPosGet(s16, s32, f32 *);
 
 // Step 2: choose the characters.
-s16 msetup_CharSelect(UnkStarLift *arg0) {
+s16 msetup_CharSelect(MsetupStepData *stepData) {
     MsetupRing ring[2];
     MsCurItem items[8];
     MsCurWork work[4];
@@ -948,7 +950,7 @@ s16 msetup_CharSelect(UnkStarLift *arg0) {
     s16 cnt;
 
     msetup_MesClear();
-    arg0->result = 0;
+    stepData->result = 0;
     msetup_PartnerProcess = NULL;
     cspr = -1;
     espr = -1;
@@ -1149,7 +1151,7 @@ s16 msetup_CharSelect(UnkStarLift *arg0) {
                 state = com ? 1 : -1;
                 if (!ok) {
                     state = -1;
-                    arg0->result = state;
+                    stepData->result = state;
                 }
                 break;
             case 1:
@@ -1222,7 +1224,7 @@ s16 msetup_CharSelect(UnkStarLift *arg0) {
                     if (w->result < 0) {
                         if (--j < 0) {
                             state = -1;
-                            arg0->result = state;
+                            stepData->result = state;
                             break;
                         }
                         j--;
@@ -1264,7 +1266,7 @@ s16 msetup_CharSelect(UnkStarLift *arg0) {
                     if (msetup_MesWait() != 0) {
                         state = 3;
                     } else {
-                        arg0->result = -1;
+                        stepData->result = -1;
                         espDispOff(espr);
                         state = -1;
                     }
@@ -1380,7 +1382,7 @@ const char msetup_PointNameFutuu[] = "futuu";
 
 const char msetup_PointNameYowai[] = "yowai";
 
-typedef struct MsetupHelpLocal {
+typedef struct MsetupLabelLocal {
     /* 0x00 */ s16 files[6];
     /* 0x0C */ s16 pad[2];
     /* 0x10 */ f32 pos[2];
@@ -1388,13 +1390,13 @@ typedef struct MsetupHelpLocal {
     /* 0x20 */ s16 speed[4];
     /* 0x28 */ s16 on[4];
     /* 0x30 */ s16 delay[4];
-} MsetupHelpLocal;
+} MsetupLabelLocal;
 
-typedef struct MsetupHelpWork {
+typedef struct MsetupLabelWork {
     /* 0x00 */ s16 cmd;
-    /* 0x02 */ s16 sel;
+    /* 0x02 */ s16 mdl;
     /* 0x04 */ s16 mode;
-} MsetupHelpWork;
+} MsetupLabelWork;
 
 void msetup_HookScreenPosGet(s16, s32, f32 *);
 extern s32 msetup_SkillPointNameTbl[];
@@ -1404,10 +1406,10 @@ extern s16 msetup_SkillLabelLastTbl[];
 
 // Fade the labels on the skill board in and out.
 void msetup_SkillLabelProc(void) {
-    MsetupHelpLocal l;
-    MsetupHelpWork *w;
+    MsetupLabelLocal l;
+    MsetupLabelWork *w;
     s16 grp;
-    s16 sel;
+    s16 mdl;
     s32 i;
     s16 j;
     s32 k;
@@ -1416,7 +1418,7 @@ void msetup_SkillLabelProc(void) {
     u16 end;
 
     w = HuPrcCurrentGet()->user_data;
-    sel = w->sel;
+    mdl = w->mdl;
     grp = HuSprGrpCreate(6, 0);
     for (k = 0; k < 6; k++) {
         j = espFileLoad(msetup_SkillSprTbl[k]);
@@ -1518,7 +1520,7 @@ void msetup_SkillLabelProc(void) {
                 end--;
             }
             for (k = (s16)first; k <= (s16)end; k++) {
-                msetup_HookScreenPosGet(sel, msetup_SkillPointNameTbl[k], l.pos);
+                msetup_HookScreenPosGet(mdl, msetup_SkillPointNameTbl[k], l.pos);
                 HuSprPosSet(grp, k, l.pos[0], l.pos[1]);
             }
             if (l.speed[i] != 0) {
@@ -1609,9 +1611,9 @@ s16 msetup_SkillSameSelect(s16 sel, s16 *btnPrev, MsCurWork *w) {
 void msetup_MesInsert(u32, s8);
 
 // Choose the computer skill level or levels. Returns -1 when backed out.
-s16 msetup_SkillLevelSelect(mode, max, btnPrev, w)
-s16 mode;
-u16 max;
+s16 msetup_SkillLevelSelect(separate, levels, btnPrev, w)
+s16 separate;
+u16 levels;
 s16 *btnPrev;
 MsCurWork *w;
 {
@@ -1643,7 +1645,7 @@ MsCurWork *w;
     msetup_PadTrigGet(msetup_FirstPad, btnPrev);
     while (TRUE) {
         if (last != i) {
-            if (mode) {
+            if (separate) {
                 msetup_MesInsert(msetup_Sel.chr[order[i]] + 0x1C00, 0);
                 msg = 0x1518;
             } else {
@@ -1656,8 +1658,8 @@ MsCurWork *w;
         btn = msetup_PadTrigGet(msetup_FirstPad, btnPrev);
         if (btn & 0x900) {
             sel++;
-            if (sel >= (s16)max) {
-                sel = max - 1;
+            if (sel >= (s16)levels) {
+                sel = levels - 1;
             }
         } else if (btn & 0x600) {
             sel--;
@@ -1671,7 +1673,7 @@ MsCurWork *w;
         }
         if (btn & 0x4000) {
             HuAudFXPlay(4);
-            if (mode == 0 || --i < 0) {
+            if (separate == 0 || --i < 0) {
                 sel = -1;
                 break;
             }
@@ -1679,7 +1681,7 @@ MsCurWork *w;
         }
         if (btn & 0x8000) {
             HuAudFXPlay(2);
-            if (mode) {
+            if (separate) {
                 k = order[i];
                 msetup_Sel.cpuLevel[k] = sel;
                 msetup_PlayerCmdTbl[k].cmd = 5;
@@ -1711,10 +1713,10 @@ extern s16 msetup_MesWinType;
 extern u8 msetup_ComNum;
 
 // Step 3: choose computer skill levels.
-s16 msetup_CpuLevelSelect(s32 work) {
+s16 msetup_CpuLevelSelect(s32 data) {
     Process *procs[2];
     MsetupSlideWork slides[2];
-    MsetupHelpWork help;
+    MsetupLabelWork help;
     Array2D rings;
     s16 mdl;
     s16 btnPrev;
@@ -1728,7 +1730,7 @@ s16 msetup_CpuLevelSelect(s32 work) {
     s32 i;
     s32 mode;
 
-    ((UnkStarLift *)work)->result = 0;
+    ((MsetupStepData *)data)->result = 0;
     msetup_MesClear();
     msetup_PanelPairCreate(&rings, 2, 90.0f);
     msetup_PanelsDynamicFree(rings, 2);
@@ -1749,7 +1751,7 @@ s16 msetup_CpuLevelSelect(s32 work) {
         Hu3DModelRotSet(mdl, 180.0f, 0.0f, 0.0f);
     }
     help.cmd = 0;
-    help.sel = mdl;
+    help.mdl = mdl;
     help.mode = mode;
     helpPrc = omAddPrcObj(msetup_SkillLabelProc, 0x3F00, 0x800, 0);
     helpPrc->user_data = &help;
@@ -1790,7 +1792,7 @@ s16 msetup_CpuLevelSelect(s32 work) {
             case 1:
                 r = msetup_SkillSameSelect(sel, &btnPrev, (MsCurWork *)&slides[0]);
                 if (r < 0) {
-                    ((UnkStarLift *)work)->result = -1;
+                    ((MsetupStepData *)data)->result = -1;
                     state = -1;
                 } else {
                     sel = r;
@@ -1807,7 +1809,7 @@ s16 msetup_CpuLevelSelect(s32 work) {
             case 2:
                 if (msetup_SkillLevelSelect(sel, mode, &btnPrev, (MsCurWork *)&slides[1]) < 0) {
                     if (msetup_ComNum == 1) {
-                        ((UnkStarLift *)work)->result = -1;
+                        ((MsetupStepData *)data)->result = -1;
                         state = -1;
                     } else {
                         state = 1;
@@ -1848,12 +1850,12 @@ void HmfAnimFlagSet(s16, s32, s32);
 extern const char msetup_PanelTexName[];
 
 // A spinning panel with two choices. Writes the choice, or -1, to the step result.
-s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
+s16 msetup_TwoChoiceSelect(s32 data, s32 animData, s32 *msgs, s32 sel) {
     Array2D panels;
     s16 btnPrev;
     f32 rot;
     f32 step;
-    omObjData *gauge;
+    omObjData *arrows;
     s16 anim;
     s16 panelMdl;
     s16 last;
@@ -1861,24 +1863,24 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
     s32 btn;
     s32 i;
 
-    ((UnkStarLift *)work)->result = sel;
+    ((MsetupStepData *)data)->result = sel;
     msetup_MesClear();
     msetup_PanelPairCreate(&panels, 2, 0);
     panelMdl = panels[0][12];
-    anim = HmfAnimRead(HmfModelData[panelMdl].hmf, file, msetup_PanelTexName);
+    anim = HmfAnimRead(HmfModelData[panelMdl].hmf, animData, msetup_PanelTexName);
     Hu3DModelRemakeStatic(panelMdl);
     HmfAnimFlagSet(anim, 1, 1);
     msetup_PanelsDynamicFree(panels, 2);
     HmfAnimBankSet(anim, sel & 0xFF);
-    gauge = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
+    arrows = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
     if (msgs != NULL) {
         msetup_MesSet(msgs[0]);
         msetup_MesWait();
     }
     HuAudFXPlay(0x2D9);
     msetup_PanelsSpin(&panels, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.52f, 1);
-    gauge->work[0] = 1;
-    gauge->work[1] = 36;
+    arrows->work[0] = 1;
+    arrows->work[1] = 36;
     Hu3DModelAttrChange(panels[1][12], 4, 4);
     for (rot = 0.0f; rot < 180.0f; rot += (180.0f / 7.0f)) {
         Hu3DModelRotSet(panelMdl, 0, rot, 0);
@@ -1912,10 +1914,10 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
             HuAudFXPlay(1);
             sel ^= 1;
             if (dir > 0) {
-                gauge->work[0] = 4;
+                arrows->work[0] = 4;
                 step = 45.0f;
             } else {
-                gauge->work[0] = 3;
+                arrows->work[0] = 3;
                 step = -45.0f;
             }
             i = 4;
@@ -1938,9 +1940,9 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
         }
         HuPrcVSleep();
     }
-    ((UnkStarLift *)work)->result = sel;
-    gauge->work[0] = 2;
-    gauge->work[1] = 17;
+    ((MsetupStepData *)data)->result = sel;
+    arrows->work[0] = 2;
+    arrows->work[1] = 17;
     for (rot = 180.0f; rot < 360.0f; rot += (180.0f / 7.0f)) {
         Hu3DModelRotSet(panelMdl, 0, rot, 0);
         HuPrcVSleep();
@@ -1949,7 +1951,7 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
     Hu3DModelAttrChange(panels[1][12], 4, 0);
     HuAudFXPlay(0x2DA);
     msetup_PanelsSpin(&panels, 2, 7, 360.0f, 400.0f, 1.52f, 0.1f, 1);
-    msetup_ArrowsKill(gauge);
+    msetup_ArrowsKill(arrows);
     if (anim >= 0) {
         HmfAnimKill2(anim);
     }
@@ -1960,39 +1962,39 @@ s16 msetup_TwoChoiceSelect(s32 work, s32 file, s32 *msgs, s32 sel) {
 }
 
 // Step 6: use a handicap or not.
-s16 msetup_HandicapUseSelect(s32 arg0) {
-    return msetup_TwoChoiceSelect(arg0, 0x140021, msetup_HandicapMesTbl, 1);
+s16 msetup_HandicapUseSelect(s32 data) {
+    return msetup_TwoChoiceSelect(data, 0x140021, msetup_HandicapMesTbl, 1);
 }
 
 // Step 7: bonus stars on or off.
-s16 msetup_BonusSelect(s32 arg0) {
-    return msetup_TwoChoiceSelect(arg0, 0x140022, msetup_BonusMesTbl, 0);
+s16 msetup_BonusSelect(s32 data) {
+    return msetup_TwoChoiceSelect(data, 0x140022, msetup_BonusMesTbl, 0);
 }
 
 // Step 11: use a duel handicap or not.
-s16 msetup_DuelHandicapUseSelect(s32 arg0) {
-    return msetup_TwoChoiceSelect(arg0, 0x140021, msetup_DuelHandicapMesTbl, 1);
+s16 msetup_DuelHandicapUseSelect(s32 data) {
+    return msetup_TwoChoiceSelect(data, 0x140021, msetup_DuelHandicapMesTbl, 1);
 }
 
 // Step 13: all Mini-Games or easy ones only.
-s16 msetup_MinigameSetSelect(s32 arg0) {
+s16 msetup_MinigameSetSelect(s32 data) {
     s32 *table = msetup_MinigameMesTbl;
 
     if (msetup_Type == 1) {
         table = msetup_DuelMinigameMesTbl;
     }
-    return msetup_TwoChoiceSelect(arg0, 0x140050, table, 0);
+    return msetup_TwoChoiceSelect(data, 0x140050, table, 0);
 }
 
 // Step 8: choose the board.
-s32 msetup_BoardSelect(UnkStarLift *arg0) {
+s32 msetup_BoardSelect(MsetupStepData *stepData) {
 #define MODE_PARTY 0
 #define MODE_DUEL 1
 #define FLAG_WALUIGIS_ISLAND 0x31
 #define FLAG_BACKTRACK 0x30
     Array2D panels;
-    s16 unk_68;
-    s32 *mainFSArray;
+    s16 btnPrev;
+    s32 *sprTbl;
     s32 boardCountMaxCopy;
     f32 amount;
     void *pictureData;
@@ -2000,19 +2002,19 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
     s16 prevBoardIndex;
     s16 backgroundEspriteSlot;
     s16 pictureSpr;
-    s32 pad;
+    s32 btn;
     s32 pictureY;
     s32 boardCountMax;
-    s32 *boardDescriptionId;
+    s32 *mesTbl;
     s16 curBoardIndex;
     s16 panelMdl;
     s32 i;
     f32 pictureScale;
 
-    boardDescriptionId = NULL;
-    mainFSArray = NULL;
+    mesTbl = NULL;
+    sprTbl = NULL;
     curBoardIndex = msetup_BoardNo;
-    arg0->result = 0;
+    stepData->result = 0;
     backgroundEspriteSlot = -1;
     pictureSpr = -1;
     boardCountMax = 6;
@@ -2021,8 +2023,8 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
 
     switch (msetup_Type) { // current mode
         case MODE_PARTY:
-            boardDescriptionId = msetup_BoardMesTbl;
-            mainFSArray = msetup_BoardSprTbl; // party mode board backgrounds
+            mesTbl = msetup_BoardMesTbl;
+            sprTbl = msetup_BoardSprTbl; // party mode board backgrounds
             pictureScale = 1.0f;
             pictureY = 74;
             boardCountMax = 5;
@@ -2031,8 +2033,8 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
             }
             break;
         case MODE_DUEL:
-            boardDescriptionId = msetup_DuelBoardMesTbl;
-            mainFSArray = msetup_DuelBoardSprTbl; // duel mode board backgrounds
+            mesTbl = msetup_DuelBoardMesTbl;
+            sprTbl = msetup_DuelBoardSprTbl; // duel mode board backgrounds
             pictureY = 74;
             boardCountMax = 5;
             if (_CheckFlag(FLAG_BACKTRACK) != 0) {
@@ -2046,7 +2048,7 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
     msetup_PanelsDynamicFree(panels, 2);
     panelMdl = panels[0][12];
     arrows = msetup_ArrowsCreate(0x40, 0x100, 0x48);
-    msetup_MesSet(boardDescriptionId[6]);
+    msetup_MesSet(mesTbl[6]);
     msetup_MesWait();
     HuAudFXPlay(0x2D9);
     msetup_PanelsSpin(&panels, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
@@ -2068,26 +2070,26 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
 
     Hu3DModelScaleSet(panelMdl, 2.5f, 2.5f, 2.5f);
     prevBoardIndex = -1;
-    pad = msetup_PadTrigGet(msetup_FirstPad, &unk_68);
+    btn = msetup_PadTrigGet(msetup_FirstPad, &btnPrev);
     boardCountMaxCopy = boardCountMax;
     while (1) {
-        pad = msetup_PadTrigGet(msetup_FirstPad, &unk_68);
-        if (pad & A_BUTTON) {
+        btn = msetup_PadTrigGet(msetup_FirstPad, &btnPrev);
+        if (btn & A_BUTTON) {
             HuAudFXPlay(2);
             break;
         }
-        if (pad & B_BUTTON) {
+        if (btn & B_BUTTON) {
             HuAudFXPlay(4);
             curBoardIndex = -1;
             break;
         }
-        if (pad & (U_JPAD | R_JPAD)) {
+        if (btn & (U_JPAD | R_JPAD)) {
             curBoardIndex++;
             curBoardIndex = (boardCountMaxCopy <= curBoardIndex) ? 0 : curBoardIndex;
             HuAudFXPlay(1);
             arrows->work[0] = 4;
         } else {
-            if (pad & (D_JPAD | L_JPAD)) {
+            if (btn & (D_JPAD | L_JPAD)) {
                 if (--curBoardIndex < 0) {
                     curBoardIndex = boardCountMax - 1;
                 }
@@ -2105,7 +2107,7 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
                 espKill(backgroundEspriteSlot);
                 HuSprKill(pictureSpr);
             }
-            pictureData = DataReadTemp(mainFSArray[curBoardIndex]);
+            pictureData = DataReadTemp(sprTbl[curBoardIndex]);
             pictureSpr = HuSprResRead(pictureData);
             DataCloseTemp(pictureData);
             backgroundEspriteSlot = InitEspriteSlot(pictureSpr, 0, 1);
@@ -2119,12 +2121,12 @@ s32 msetup_BoardSelect(UnkStarLift *arg0) {
             }
             espTPLvlSet(backgroundEspriteSlot, 0xFF);
             prevBoardIndex = curBoardIndex;
-            msetup_MesSet(boardDescriptionId[curBoardIndex]);
+            msetup_MesSet(mesTbl[curBoardIndex]);
         }
         HuPrcVSleep();
     }
 
-    arg0->result = curBoardIndex;
+    stepData->result = curBoardIndex;
     if (curBoardIndex >= 0) {
         msetup_BoardNo = curBoardIndex;
     }
@@ -2175,36 +2177,36 @@ extern s32 msetup_StoryBoardMesTbl[];
 extern s32 msetup_StoryDuelBoardMesTbl[];
 
 // Step 12: show the board of the story mode stage.
-s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
+s32 msetup_StoryBoardShow(MsetupStepData *stepData) {
     Array2D panels;
-    s32 *mainFSArray;
+    s32 *sprTbl;
     f32 amount;
     void *pictureData;
     s16 backgroundEspriteSlot;
     s16 pictureSpr;
     s32 pictureY;
-    s32 *boardDescriptionId;
+    s32 *mesTbl;
     u8 curBoardIndex;
     s16 panelMdl;
     s32 i;
     f32 pictureScale;
 
-    boardDescriptionId = NULL;
-    mainFSArray = NULL;
+    mesTbl = NULL;
+    sprTbl = NULL;
     curBoardIndex = msetup_BoardNo;
-    arg0->result = 0;
+    stepData->result = 0;
     pictureY = 70;
     pictureScale = 1.0f;
     switch (msetup_Type) {
         case 2:
-            boardDescriptionId = msetup_StoryBoardMesTbl;
-            mainFSArray = msetup_BoardSprTbl;
+            mesTbl = msetup_StoryBoardMesTbl;
+            sprTbl = msetup_BoardSprTbl;
             pictureScale = 1.0f;
             pictureY = 74;
             break;
         case 3:
-            boardDescriptionId = msetup_StoryDuelBoardMesTbl;
-            mainFSArray = msetup_DuelBoardSprTbl;
+            mesTbl = msetup_StoryDuelBoardMesTbl;
+            sprTbl = msetup_DuelBoardSprTbl;
             pictureScale = 1.0f;
             pictureY = 74;
             break;
@@ -2226,7 +2228,7 @@ s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
         HuPrcVSleep();
     }
     Hu3DModelScaleSet(panelMdl, 2.5f, 2.5f, 2.5f);
-    pictureData = DataReadTemp(mainFSArray[curBoardIndex]);
+    pictureData = DataReadTemp(sprTbl[curBoardIndex]);
     pictureSpr = HuSprResRead(pictureData);
     DataCloseTemp(pictureData);
     backgroundEspriteSlot = InitEspriteSlot(pictureSpr, 0, 1);
@@ -2239,7 +2241,7 @@ s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
         HuPrcVSleep();
     }
     espTPLvlSet(backgroundEspriteSlot, 0xFF);
-    msetup_MesSet(boardDescriptionId[curBoardIndex]);
+    msetup_MesSet(mesTbl[curBoardIndex]);
     msetup_MesWait();
     for (i = 255; i > 0; i -= (255 / 7)) {
         espTPLvlSet(backgroundEspriteSlot, i);
@@ -2271,8 +2273,8 @@ void HmfAnimFlagSet(s16, s32, s32);
 u16 HmfAnimRead(void *, s32, char *);
 
 // Step 4: each player's number of handicap stars, 0 to 9.
-s16 msetup_HandicapStarSelect(s32 work) {
-    UnkStarLift *arg0 = (UnkStarLift *)work;
+s16 msetup_HandicapStarSelect(s32 data) {
+    MsetupStepData *stepData = (MsetupStepData *)data;
     MsetupRing ring[2];
     s16 btnPrev;
     s16 mdl;
@@ -2287,9 +2289,9 @@ s16 msetup_HandicapStarSelect(s32 work) {
     s32 btn;
     f32 r;
     f32 step;
-    omObjData *gauge;
+    omObjData *arrows;
 
-    arg0->result = 0;
+    stepData->result = 0;
     sel = msetup_Sel.handicap[0];
     pl = 0;
     msetup_MesClear();
@@ -2300,11 +2302,11 @@ s16 msetup_HandicapStarSelect(s32 work) {
     HmfAnimFlagSet(anim, 1, 1);
     msetup_PanelsDynamicFree((s16(*)[18])ring, 2);
     HmfAnimBankSet((s16)anim, sel);
-    gauge = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
+    arrows = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
     HuAudFXPlay(0x2D9);
     msetup_PanelsSpin(ring, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.4f, 1);
-    gauge->work[0] = 1;
-    gauge->work[1] = 0x24;
+    arrows->work[0] = 1;
+    arrows->work[1] = 0x24;
     Hu3DModelAttrChange(ring[1].mdl, 4, 4);
     for (r = 0.0f; r < 180.0f; r += 180.0f / 7.0f) {
         Hu3DModelRotSet(mdl, 0.0f, r, 0.0f);
@@ -2331,7 +2333,7 @@ s16 msetup_HandicapStarSelect(s32 work) {
             }
             pl++;
             if (pl >= 4) {
-                arg0->result = 0;
+                stepData->result = 0;
                 break;
             }
             sel = msetup_Sel.handicap[pl];
@@ -2339,7 +2341,7 @@ s16 msetup_HandicapStarSelect(s32 work) {
             HuAudFXPlay(4);
             pl--;
             if (pl < 0) {
-                arg0->result = -1;
+                stepData->result = -1;
                 break;
             }
             msetup_PlayerCmdTbl[pl].cmd = 9;
@@ -2351,13 +2353,13 @@ s16 msetup_HandicapStarSelect(s32 work) {
             if (sel >= 10) {
                 sel = 0;
             }
-            gauge->work[0] = 4;
+            arrows->work[0] = 4;
         } else if (btn & 0x600) {
             sel--;
             if (sel < 0) {
                 sel = 9;
             }
-            gauge->work[0] = 3;
+            arrows->work[0] = 3;
             dir = 1;
         }
         if (old != sel) {
@@ -2386,8 +2388,8 @@ s16 msetup_HandicapStarSelect(s32 work) {
         }
         HuPrcVSleep();
     }
-    gauge->work[0] = 2;
-    gauge->work[1] = 0x11;
+    arrows->work[0] = 2;
+    arrows->work[1] = 0x11;
     for (r = 180.0f; r < 360.0f; r += 180.0f / 7.0f) {
         Hu3DModelRotSet(mdl, 0.0f, r, 0.0f);
         HuPrcVSleep();
@@ -2396,7 +2398,7 @@ s16 msetup_HandicapStarSelect(s32 work) {
     Hu3DModelAttrChange(ring[1].mdl, 4, 0);
     HuAudFXPlay(0x2DA);
     msetup_PanelsSpin(ring, 2, 7, 360.0f, 400.0f, 1.4f, 0.1f, 1);
-    msetup_ArrowsKill(gauge);
+    msetup_ArrowsKill(arrows);
     if ((s16)anim >= 0) {
         HmfAnimKill2(anim);
     }
@@ -2445,8 +2447,8 @@ extern f32 msetup_TurnModeRotTbl[];
 extern s32 msetup_TurnModeMesTbl[];
 
 // Choose Lite, Standard, Full or Custom on the dial.
-s16 msetup_TurnModeSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 arg4) {
-    s32 obj[4];
+s16 msetup_TurnModeSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 start) {
+    s32 hooks[4];
     s8 unused[4];
     f32 base[4][4][4];
     f32(*m)[4];
@@ -2463,15 +2465,15 @@ s16 msetup_TurnModeSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 ar
     s32 pad;
     s32 part;
 
-    cur = arg4;
-    obj[0] = Hu3DModelObjGroupGet(mdl, msetup_PointName20Turn);
-    Hu3DMtxCopy(base[0], obj[0] + 0x58);
-    obj[1] = Hu3DModelObjGroupGet(mdl, msetup_PointName35Turn);
-    Hu3DMtxCopy(base[1], obj[1] + 0x58);
-    obj[2] = Hu3DModelObjGroupGet(mdl, msetup_PointName50Turn);
-    Hu3DMtxCopy(base[2], obj[2] + 0x58);
-    obj[3] = Hu3DModelObjGroupGet(mdl, msetup_PointNameQTurn);
-    Hu3DMtxCopy(base[3], obj[3] + 0x58);
+    cur = start;
+    hooks[0] = Hu3DModelObjGroupGet(mdl, msetup_PointName20Turn);
+    Hu3DMtxCopy(base[0], hooks[0] + 0x58);
+    hooks[1] = Hu3DModelObjGroupGet(mdl, msetup_PointName35Turn);
+    Hu3DMtxCopy(base[1], hooks[1] + 0x58);
+    hooks[2] = Hu3DModelObjGroupGet(mdl, msetup_PointName50Turn);
+    Hu3DMtxCopy(base[2], hooks[2] + 0x58);
+    hooks[3] = Hu3DModelObjGroupGet(mdl, msetup_PointNameQTurn);
+    Hu3DMtxCopy(base[3], hooks[3] + 0x58);
     t = 0.0f;
     for (i = 0; i < 4; i++) {
         unused[i] = 0;
@@ -2521,7 +2523,7 @@ s16 msetup_TurnModeSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 ar
             msetup_MesSet(msetup_TurnModeMesTbl[cur]);
             msetup_DialAngle = target = msetup_TurnModeRotTbl[cur];
             if (prev >= 0) {
-                m = (f32(*)[4])(obj[prev] + 0x58);
+                m = (f32(*)[4])(hooks[prev] + 0x58);
                 Hu3DMtxCopy(m, base[prev]);
                 Hu3DMtxScaleApply(m, 1.0f, 1.0f, 1.0f);
             }
@@ -2553,19 +2555,19 @@ s16 msetup_TurnModeSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 ar
             t -= 180.0f;
         }
         s = sindf(t) * 0.5f + 1.0f;
-        m = (f32(*)[4])(obj[cur] + 0x58);
+        m = (f32(*)[4])(hooks[cur] + 0x58);
         Hu3DMtxCopy(m, base[cur]);
         Hu3DMtxScaleApply(m, s, s, s);
         HuPrcVSleep();
     }
-    m = (f32(*)[4])(obj[prev] + 0x58);
+    m = (f32(*)[4])(hooks[prev] + 0x58);
     Hu3DMtxCopy(m, base[prev]);
     Hu3DMtxScaleApply(m, 1.0f, 1.0f, 1.0f);
     return cur;
 }
 
 // Choose the number of turns of a custom game.
-s16 msetup_TurnCustomSelect(s16 mdl, s16 anim, s16 *buf, s16 sel, MsetupRing *ring, omObjData *obj) {
+s16 msetup_TurnCustomSelect(s16 mdl, s16 anim, s16 *btnPrev, s16 sel, MsetupRing *ring, omObjData *arrows) {
     f32 rot;
     s16 prev;
     s16 m;
@@ -2583,7 +2585,7 @@ s16 msetup_TurnCustomSelect(s16 mdl, s16 anim, s16 *buf, s16 sel, MsetupRing *ri
     prev = -1;
     while (1) {
         pad = msetup_FirstPad;
-        btn = msetup_PadTrigGet(pad, buf);
+        btn = msetup_PadTrigGet(pad, btnPrev);
         if (btn & 0x4000) {
             HuAudFXPlay(4);
             sel = -1;
@@ -2601,14 +2603,14 @@ s16 msetup_TurnCustomSelect(s16 mdl, s16 anim, s16 *buf, s16 sel, MsetupRing *ri
             }
             sel = next;
             HuAudFXPlay(1);
-            obj->work[0] = 4;
+            arrows->work[0] = 4;
         } else if (btn & 0x600) {
             sel--;
             if (sel < 0) {
                 sel = 8;
             }
             HuAudFXPlay(1);
-            obj->work[0] = 3;
+            arrows->work[0] = 3;
         }
         if (prev != sel) {
             frame = sel;
@@ -2643,8 +2645,8 @@ extern f32 msetup_DuelTurnRotTbl[];
 extern s32 msetup_DuelTurnMesTbl[];
 
 // Choose Lite or Full mode for a duel on the dial.
-s16 msetup_DuelTurnSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 arg4) {
-    s32 obj[2];
+s16 msetup_DuelTurnSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 start) {
+    s32 hooks[2];
     f32 base[2][4][4];
     f32(*m)[4];
     f32 t;
@@ -2655,14 +2657,14 @@ s16 msetup_DuelTurnSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 ar
     s16 cur;
     s16 prev;
 
-    cur = arg4;
-    obj[0] = Hu3DModelObjGroupGet(mdl, msetup_PointName20Turn);
-    Hu3DMtxCopy(base[0], obj[0] + 0x58);
-    obj[1] = Hu3DModelObjGroupGet(mdl, msetup_PointNameMugen);
-    Hu3DMtxCopy(base[1], obj[1] + 0x58);
+    cur = start;
+    hooks[0] = Hu3DModelObjGroupGet(mdl, msetup_PointName20Turn);
+    Hu3DMtxCopy(base[0], hooks[0] + 0x58);
+    hooks[1] = Hu3DModelObjGroupGet(mdl, msetup_PointNameMugen);
+    Hu3DMtxCopy(base[1], hooks[1] + 0x58);
     t = 0.0f;
     rot = msetup_DialAngle;
-    target = msetup_DuelTurnRotTbl[(s16)arg4];
+    target = msetup_DuelTurnRotTbl[(s16)start];
     prev = -1;
     while (TRUE) {
         u32 btn;
@@ -2694,7 +2696,7 @@ s16 msetup_DuelTurnSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 ar
             }
             msetup_DialAngle = target = msetup_DuelTurnRotTbl[(s16)cur];
             if ((s16)prev >= 0) {
-                m = (f32(*)[4])(obj[(s16)prev] + 0x58);
+                m = (f32(*)[4])(hooks[(s16)prev] + 0x58);
                 Hu3DMtxCopy(m, base[(s16)prev]);
                 Hu3DMtxScaleApply(m, 1.0f, 1.0f, 1.0f);
             }
@@ -2721,12 +2723,12 @@ s16 msetup_DuelTurnSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 ar
             t -= 180.0f;
         }
         s = sindf(t) * 0.5f + 1.0f;
-        m = (f32(*)[4])(obj[(s16)cur] + 0x58);
+        m = (f32(*)[4])(hooks[(s16)cur] + 0x58);
         Hu3DMtxCopy(m, base[(s16)cur]);
         Hu3DMtxScaleApply(m, s, s, s);
         HuPrcVSleep();
     }
-    m = (f32(*)[4])(obj[(s16)prev] + 0x58);
+    m = (f32(*)[4])(hooks[(s16)prev] + 0x58);
     Hu3DMtxCopy(m, base[(s16)prev]);
     Hu3DMtxScaleApply(m, 1.0f, 1.0f, 1.0f);
     return (s16)cur;
@@ -2753,13 +2755,13 @@ const char msetup_PointNameHari[] = "hari";
 
 const char msetup_PointNameMugen[] = "mugen";
 
-typedef struct MsetupBoardPick {
-    /* 0x00 */ u8 board;
+typedef struct MsetupLength {
+    /* 0x00 */ u8 turns;
     /* 0x01 */ u8 pad[3];
-    /* 0x04 */ s8 mode;
-} MsetupBoardPick;
+    /* 0x04 */ s8 gameLength;
+} MsetupLength;
 
-extern MsetupBoardPick msetup_LengthSet;
+extern MsetupLength msetup_LengthSet;
 extern u8 msetup_TurnModeTurnTbl[][2];
 extern s16 msetup_CustomTurnTbl[];
 extern const char msetup_PointName35Turn[];
@@ -2773,8 +2775,8 @@ s16 msetup_TurnCustomSelect(s16, s16, s16 *, s16, MsetupRing *, omObjData *);
 s16 msetup_DuelTurnSelect(s16, s16, f32 (*)[4], s16 *, s32);
 
 // Step 5: choose the number of turns.
-s16 msetup_TurnSelect(s32 work) {
-    UnkStarLift *arg0 = (UnkStarLift *)work;
+s16 msetup_TurnSelect(s32 data) {
+    MsetupStepData *stepData = (MsetupStepData *)data;
     MsetupRing ring[2];
     Vec pos;
     Vec rot;
@@ -2782,7 +2784,7 @@ s16 msetup_TurnSelect(s32 work) {
     s16 btnPrev;
     s16 mdl;
     u16 anim;
-    omObjData *gauge;
+    omObjData *arrows;
     s32 msg;
     s32 i;
     s16 state;
@@ -2790,14 +2792,14 @@ s16 msetup_TurnSelect(s32 work) {
     s16 ret;
     f32 r;
     s16 m0;
-    MsetupBoardPick *p;
+    MsetupLength *p;
     s16 m1;
     s16 m2;
     s16 a;
     f32 step;
     Vec *rp;
 
-    arg0->result = 0;
+    stepData->result = 0;
     msetup_MesClear();
     msetup_PanelPairCreate((Array2D *)ring, 2, 0.0f);
     msetup_PanelsDynamicFree((s16(*)[18])ring, 2);
@@ -2824,7 +2826,7 @@ s16 msetup_TurnSelect(s32 work) {
             msg = 0x242E;
             break;
     }
-    gauge = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
+    arrows = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
     msetup_MesSet(msg);
     i = 0;
     msetup_MesWait();
@@ -2877,10 +2879,10 @@ s16 msetup_TurnSelect(s32 work) {
             case 0:
                 sel = msetup_TurnModeSelect(mdl, anim, mtx, &btnPrev, sel);
                 if (sel < 0) {
-                    arg0->result = -1;
+                    stepData->result = -1;
                 } else if (sel < 3) {
-                    msetup_LengthSet.board = msetup_TurnModeTurnTbl[sel][0];
-                    msetup_LengthSet.mode = sel;
+                    msetup_LengthSet.turns = msetup_TurnModeTurnTbl[sel][0];
+                    msetup_LengthSet.gameLength = sel;
                     sel = -1;
                 } else {
                     sel = 0;
@@ -2888,29 +2890,29 @@ s16 msetup_TurnSelect(s32 work) {
                 }
                 break;
             case 1:
-                gauge->work[0] = 1;
-                gauge->work[1] = 0x24;
-                sel = msetup_TurnCustomSelect(mdl, anim, &btnPrev, sel, ring, gauge);
+                arrows->work[0] = 1;
+                arrows->work[1] = 0x24;
+                sel = msetup_TurnCustomSelect(mdl, anim, &btnPrev, sel, ring, arrows);
                 if (sel < 0) {
                     sel = 3;
                     state--;
                 } else {
-                    msetup_LengthSet.board = ((u8 *)msetup_CustomTurnTbl)[sel * 2 + 1];
-                    msetup_LengthSet.mode = 3;
+                    msetup_LengthSet.turns = ((u8 *)msetup_CustomTurnTbl)[sel * 2 + 1];
+                    msetup_LengthSet.gameLength = 3;
                     sel = -1;
                 }
-                gauge->work[0] = 2;
-                gauge->work[1] = 0x24;
+                arrows->work[0] = 2;
+                arrows->work[1] = 0x24;
                 break;
             case 2:
                 sel = msetup_DuelTurnSelect(mdl, anim, mtx, &btnPrev, sel);
                 if (sel < 0) {
-                    arg0->result = -1;
+                    stepData->result = -1;
                 } else if (sel < 2) {
                     msetup_Sel.turns = (sel == 0) ? 0x14 : 0xFF;
                     sel = -1;
                 } else {
-                    arg0->result = -1;
+                    stepData->result = -1;
                     sel = -1;
                 }
                 break;
@@ -2935,15 +2937,15 @@ s16 msetup_TurnSelect(s32 work) {
     ring[1].pos.z += 1.5f;
     HuAudFXPlay(0x2DA);
     msetup_PanelsSpin(ring, 2, 7, 360.0f, 400.0f, 1.5f, 0.1f, 2);
-    msetup_ArrowsKill(gauge);
+    msetup_ArrowsKill(arrows);
     for (i = 0; i < 2; i++) {
         Hu3DModelKill(ring[i].mdl);
     }
-    if (arg0->result >= 0) {
+    if (stepData->result >= 0) {
         switch (msetup_Type) {
             case 0:
                 for (i = 0; i < 9; i++) {
-                    if (msetup_LengthSet.board == msetup_CustomTurnTbl[i]) {
+                    if (msetup_LengthSet.turns == msetup_CustomTurnTbl[i]) {
                         break;
                     }
                 }
@@ -2953,7 +2955,7 @@ s16 msetup_TurnSelect(s32 work) {
                 break;
             case 1:
                 i = 2;
-                if (msetup_LengthSet.board == 0xFF) {
+                if (msetup_LengthSet.turns == 0xFF) {
                     i = 9;
                 }
                 break;
@@ -2979,8 +2981,8 @@ extern MsetupRingGoal msetup_DuelNumEndGoalTbl;
 void HmfAnimSpeedSet(s16, f32);
 
 // Step 9: one or two players for a duel.
-s16 msetup_DuelPlayerNumSelect(s32 work) {
-    UnkStarLift *arg0 = (UnkStarLift *)work;
+s16 msetup_DuelPlayerNumSelect(s32 data) {
+    MsetupStepData *stepData = (MsetupStepData *)data;
     MsetupRing ring[2];
     s16 btnPrev;
     s32 n;
@@ -2994,14 +2996,14 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
     s32 i;
     s16 mdl;
     s32 btn;
-    omObjData *gauge;
+    omObjData *arrows;
     f32 s;
     f32 s2;
     f32 r;
 
     cnt = msetup_Sel.padNum;
-    gauge = NULL;
-    if (arg0->result < 0) {
+    arrows = NULL;
+    if (stepData->result < 0) {
         i = msetup_Sel.humanNum;
         for (sel = 0; sel < 2; sel++) {
             if (i == msetup_HumanNumTbl[sel]) {
@@ -3011,12 +3013,12 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
         if (sel >= 2) {
             sel = 0;
         }
-        arg0->result = sel;
+        stepData->result = sel;
     } else {
-        if (arg0->result >= 2) {
-            arg0->result = 0;
+        if (stepData->result >= 2) {
+            stepData->result = 0;
         }
-        sel = arg0->result;
+        sel = stepData->result;
     }
     n = cnt;
     if (n < msetup_HumanNumTbl[sel]) {
@@ -3028,7 +3030,7 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
         if (sel >= 2) {
             sel = 0;
         }
-        arg0->result = sel;
+        stepData->result = sel;
     }
     msetup_MesClear();
     if (cnt >= 2) {
@@ -3045,15 +3047,15 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
     }
     msetup_PanelsDynamicFree((s16(*)[18])ring, 2);
     if (cnt >= 2) {
-        gauge = msetup_ArrowsCreate(0x40, 0x100, 0x48);
+        arrows = msetup_ArrowsCreate(0x40, 0x100, 0x48);
     }
     msetup_MesSet(0x2403);
     msetup_MesWait();
     HuAudFXPlay(0x2D9);
     msetup_PanelsSpin(ring, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
     if (cnt >= 2) {
-        gauge->work[0] = 1;
-        gauge->work[1] = 0x24;
+        arrows->work[0] = 1;
+        arrows->work[1] = 0x24;
         msetup_PanelsMove(ring, &msetup_DuelNumGoalTbl, 2, 7, NULL, 0, 0.0f, 1.0f);
         s = 1.0f;
         for (i = 4; i != 0; i--) {
@@ -3089,14 +3091,14 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
         btn = msetup_PadTrigGet(msetup_FirstPad, &btnPrev);
         if (btn & 0x8000) {
             HuAudFXPlay(2);
-            arg0->result = sel;
+            stepData->result = sel;
             break;
         }
         if (btn & 0x4000) {
             HuAudFXPlay(4);
             msetup_MesSet(0x2401);
             if (msetup_MesWait() == 0) {
-                arg0->result = -1;
+                stepData->result = -1;
                 break;
             }
             redraw = 1;
@@ -3110,13 +3112,13 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
                 if (sel >= 2) {
                     sel = 0;
                 }
-                gauge->work[0] = 4;
+                arrows->work[0] = 4;
             } else if (btn & 0x600) {
                 sel--;
                 if (sel < 0) {
                     sel = 1;
                 }
-                gauge->work[0] = 3;
+                arrows->work[0] = 3;
             }
         }
         if (old != sel) {
@@ -3135,8 +3137,8 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
         }
         HuPrcVSleep();
     }
-    if (arg0->result >= 0) {
-        i = msetup_HumanNumTbl[arg0->result];
+    if (stepData->result >= 0) {
+        i = msetup_HumanNumTbl[stepData->result];
         msetup_Sel.humanNum = i;
         msetup_Sel.comNum = 2 - i;
         for (i = 0; i < msetup_Sel.humanNum; i++) {
@@ -3144,8 +3146,8 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
         }
     }
     if (cnt >= 2) {
-        gauge->work[0] = 2;
-        gauge->work[1] = 0x11;
+        arrows->work[0] = 2;
+        arrows->work[1] = 0x11;
         msetup_PanelsMove(ring, &msetup_DuelNumEndGoalTbl, 2, 7, NULL, 0, 0.0f, 1.0f);
     } else {
         r = ring[0].rot.y;
@@ -3165,7 +3167,7 @@ s16 msetup_DuelPlayerNumSelect(s32 work) {
     HuAudFXPlay(0x2DA);
     msetup_PanelsSpin(ring, 2, 7, 360.0f, 400.0f, 1.0f, 0.1f, 2);
     if (cnt >= 2) {
-        msetup_ArrowsKill(gauge);
+        msetup_ArrowsKill(arrows);
     }
     for (i = 0; i < 2; i++) {
         HmfAnimKill2(ring[i].anim);
@@ -3179,8 +3181,8 @@ u16 HmfAnimRead(void *, s32, char *);
 extern s16 msetup_DuelLevelTbl[];
 
 // Step 10: each duel player's starting level, 1 to 5.
-s16 msetup_DuelLevelSelect(s32 work) {
-    UnkStarLift *arg0 = (UnkStarLift *)work;
+s16 msetup_DuelLevelSelect(s32 data) {
+    MsetupStepData *stepData = (MsetupStepData *)data;
     MsetupRing ring[2];
     s16 btnPrev;
     s16 mdl;
@@ -3195,9 +3197,9 @@ s16 msetup_DuelLevelSelect(s32 work) {
     s32 btn;
     f32 r;
     f32 step;
-    omObjData *gauge;
+    omObjData *arrows;
 
-    arg0->result = 0;
+    stepData->result = 0;
     for (sel = 0; sel < 5; sel++) {
         if ((s16)msetup_Sel.handicap[0] == msetup_DuelLevelTbl[sel]) {
             break;
@@ -3218,11 +3220,11 @@ s16 msetup_DuelLevelSelect(s32 work) {
     HmfAnimFlagSet(a, 1, 1);
     HmfAnimBankSet(a, sel);
     Hu3DModelAttrChange(mdl, 4, 4);
-    gauge = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
+    arrows = msetup_ArrowsCreate(0x60, 0xE0, 0x48);
     HuAudFXPlay(0x2D9);
     msetup_PanelsSpin(ring, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
-    gauge->work[0] = 1;
-    gauge->work[1] = 0x24;
+    arrows->work[0] = 1;
+    arrows->work[1] = 0x24;
     Hu3DModelAttrChange(ring[1].mdl, 4, 4);
     Hu3DModelPosSet(mdl, msetup_PanelStartPos.x, msetup_PanelStartPos.y + 565.0f, msetup_PanelStartPos.z + 0.5f);
     Hu3DModelRotSet(mdl, 0.0f, 180.0f, 0.0f);
@@ -3250,7 +3252,7 @@ s16 msetup_DuelLevelSelect(s32 work) {
             msetup_PlayerCmdTbl[pl].cmd = 0xD;
             pl++;
             if (pl >= 2) {
-                arg0->result = 0;
+                stepData->result = 0;
                 break;
             }
             i = msetup_Sel.handicap[pl];
@@ -3266,7 +3268,7 @@ s16 msetup_DuelLevelSelect(s32 work) {
             HuAudFXPlay(4);
             pl--;
             if (pl < 0) {
-                arg0->result = -1;
+                stepData->result = -1;
                 break;
             }
             msetup_PlayerCmdTbl[pl].cmd = 0xE;
@@ -3286,13 +3288,13 @@ s16 msetup_DuelLevelSelect(s32 work) {
             if (sel >= 5) {
                 sel = 0;
             }
-            gauge->work[0] = 4;
+            arrows->work[0] = 4;
         } else if (btn & 0x600) {
             sel--;
             if (sel < 0) {
                 sel = 4;
             }
-            gauge->work[0] = 3;
+            arrows->work[0] = 3;
             i = 1;
         }
         if (old != sel) {
@@ -3329,8 +3331,8 @@ s16 msetup_DuelLevelSelect(s32 work) {
         }
         HuPrcVSleep();
     }
-    gauge->work[0] = 2;
-    gauge->work[1] = 0x11;
+    arrows->work[0] = 2;
+    arrows->work[1] = 0x11;
     for (r = 0.0f; r < 180.0f; r += 180.0f / 7.0f) {
         Hu3DModelRotSet(mdl, 0.0f, r, 0.0f);
         Hu3DModelRotSet(ring[0].mdl, 0.0f, r + 180.0f, 0.0f);
@@ -3341,7 +3343,7 @@ s16 msetup_DuelLevelSelect(s32 work) {
     Hu3DModelAttrChange(mdl, 4, 4);
     HuAudFXPlay(0x2DA);
     msetup_PanelsSpin(ring, 2, 7, 360.0f, 400.0f, 1.0f, 0.1f, 2);
-    msetup_ArrowsKill(gauge);
+    msetup_ArrowsKill(arrows);
     if ((s16)anim >= 0) {
         HmfAnimKill2(anim);
     }

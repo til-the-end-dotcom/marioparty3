@@ -1,3 +1,9 @@
+// Decoder for still pictures in the "HVQ-MPS 1.1" format, used for background and minigame
+// pictures. Call hvqMpsInit1 to build the tables, hvqMpsDecodeStart1 on the file that holds the
+// trees and pattern table, then hvqMpsDecode1 for each picture. A picture is coded in 4x4 blocks of
+// luma and chroma: each block is a blend of neighboring means, a sum of patterns taken from a
+// shared table, or raw samples. The result is converted to RGBA5551.
+
 #include "common.h"
 #include "gcc/string.h"
 
@@ -84,6 +90,8 @@ static s32 sHvqSampleRoundingBias;
 void sHvqOutputTileHalfChroma(u16 *, s16 *, s16 *, s16 *);
 void sHvqOutputTileFullChroma(u16 *, s16 *, s16 *, s16 *);
 
+// Return the next bit of a stream (nonzero if set), loading a new 32-bit word when the current one
+// is used up.
 static inline u32 HvqReadBit(HvqBitStream *stream) {
     u32 bit;
 
@@ -97,6 +105,7 @@ static inline u32 HvqReadBit(HvqBitStream *stream) {
     return bit;
 }
 
+// Walk a Huffman tree with bits from the stream and return the leaf's value.
 static inline s16 HvqReadSymbol(HvqBitStream *stream, HvqHuffmanTree *tree) {
     s16 node = tree->root;
 
@@ -110,6 +119,8 @@ static inline s16 HvqReadSymbol(HvqBitStream *stream, HvqHuffmanTree *tree) {
     return tree->left[node];
 }
 
+// Read a Huffman tree from the stream recursively and return the root node or the leaf symbol.
+// Called by HvqReadTree.
 s16 sHvqReadTree(HvqBitStream *stream, HvqHuffmanTree *tree) {
     s32 node;
     u32 bit7, bit6, bit5, bit4, bit3, bit2, bit1, bit0;
@@ -134,6 +145,8 @@ s16 sHvqReadTree(HvqBitStream *stream, HvqHuffmanTree *tree) {
     return (bit7 << 7) | (bit6 << 6) | (bit5 << 5) | (bit4 << 4) | (bit3 << 3) | (bit2 << 2) | (bit1 << 1) | bit0;
 }
 
+// Read one block mean difference, adding further symbols while the values are at the ends of the
+// range.
 s32 sHvqReadMean(HvqBitStream *stream) {
     s16 value;
     s16 symbol;
@@ -150,10 +163,13 @@ s32 sHvqReadMean(HvqBitStream *stream) {
     return value;
 }
 
+// Read a mean difference from the stream of one color component.
 static inline s32 HvqReadMean(s32 component) {
     return sHvqReadMean(&sHvqMeanStreams[component]);
 }
 
+// Update the running amplitude and return the factor that scales a pattern, using the two
+// amplitude bits and the sign bit of its code.
 static inline s32 HvqPatternScale(s32 *amplitude, u16 code, s16 maximum, s32 component) {
     s32 value;
 
@@ -164,10 +180,13 @@ static inline s32 HvqPatternScale(s32 *amplitude, u16 code, s16 maximum, s32 com
     return ((code & 0x8000) ? -sHvqReciprocalTable[maximum] : sHvqReciprocalTable[maximum]) * value;
 }
 
+// Return the absolute value of a sample.
 static inline s32 HvqAbsSample(s16 value) {
     return value < 0 ? -value : value;
 }
 
+// Take the 4x4 pattern named by a code from the pattern table, remove its average and return the
+// factor to multiply it by.
 static inline s32 HvqDecodePattern(s16 *sample, u16 code, s32 *amplitude, s32 component) {
     u8 *row, *entry;
     s32 xStep, yStep;
@@ -301,6 +320,8 @@ static inline s32 HvqDecodePattern(s16 *sample, u16 code, s32 *amplitude, s32 co
     return HvqPatternScale(amplitude, code, maximum, component);
 }
 
+// Produce the 16 samples of a block: copy raw values for mode 8, otherwise add that many scaled
+// patterns to the block mean.
 static inline void HvqExpandBlock(s16 *output, s32 mode, u8 mean, s32 component) {
     s16 pattern[16];
     s32 pixels[16];
@@ -386,6 +407,8 @@ static inline void HvqExpandBlock(s16 *output, s32 mode, u8 mean, s32 component)
     }
 }
 
+// Decode one block into 16 samples. Mode 0 blends the block mean with its neighbors' means; other
+// modes use HvqExpandBlock.
 void sHvqBlockDecode(s16 *output, HvqBlockState *state, s32 component) {
     s32 mode = state->mode;
     u8 mean = state->mean;
@@ -471,10 +494,13 @@ void sHvqBlockDecode(s16 *output, HvqBlockState *state, s32 component) {
     state->belowMean++;
 }
 
+// Clamp the color sums and pack them into one RGBA5551 pixel.
 static inline u16 HvqPackPixel(s16 y, s16 red, s16 green, s16 blue) {
     return (sHvqColorClampTable[(y + red) >> 6] << 10) | (sHvqColorClampTable[(y + green) >> 6] << 5) | sHvqColorAlphaClampTable[(y + blue) >> 6];
 }
 
+// Convert two luma blocks and one block of each chroma to an 8x4 RGBA5551 tile. Used when the
+// vertical sampling is 1.
 void sHvqOutputTileHalfChroma(u16 *output, s16 *luma, s16 *cb, s16 *cr) {
     s16 *left = luma;
     s16 *right = left + 16;
@@ -540,6 +566,8 @@ void sHvqOutputTileHalfChroma(u16 *output, s16 *luma, s16 *cb, s16 *cr) {
     }
 }
 
+// Convert four luma blocks and one block of each chroma to an 8x8 RGBA5551 tile. Used when the
+// vertical sampling is not 1.
 void sHvqOutputTileFullChroma(u16 *output, s16 *luma, s16 *cb, s16 *cr) {
     s16 *left = luma;
     s16 *right = (luma += 16);
@@ -703,6 +731,7 @@ void sHvqOutputTileFullChroma(u16 *output, s16 *luma, s16 *cb, s16 *cr) {
     }
 }
 
+// Decode and convert one row of tiles across the image.
 void sHvqDecodeRow(u16 *output) {
     s32 count;
 
@@ -790,6 +819,8 @@ void sHvqDecodeRow(u16 *output) {
     sHvqConvertToRgba(output, sHvqLumaSamples, sHvqCbSamples, sHvqCrSamples);
 }
 
+// Decode every row of tiles, repeating the edge blocks above and below the image. Called by
+// hvqMpsDecode1.
 void sHvqDecodeImage(u16 *output) {
     s32 count;
 
@@ -871,6 +902,7 @@ void sHvqDecodeImage(u16 *output) {
     sHvqDecodeRow(output);
 }
 
+// Set up a bit stream on a section of the file, or an empty one if its size is 0.
 static inline void HvqInitStream(u32 *data, HvqBitStream *stream) {
     if (*data != 0) {
         stream->nextWord = data + 1;
@@ -881,6 +913,7 @@ static inline void HvqInitStream(u32 *data, HvqBitStream *stream) {
     }
 }
 
+// Read the mode of every block. One chroma symbol holds the modes of both chroma blocks.
 static inline void HvqReadModes(void) {
     s32 i;
     u8 *first, *second;
@@ -900,6 +933,8 @@ static inline void HvqReadModes(void) {
     }
 }
 
+// Decode an image into an RGBA5551 buffer with the given line stride, using workBuffer for the
+// block modes and means. hvqMpsDecodeStart1 must have run on its file.
 void hvqMpsDecode1(void *data, u16 *output, s32 stride, u8 *workBuffer) {
     HvqImageHeader *header = data;
     u8 *file = data;
@@ -973,6 +1008,7 @@ void hvqMpsDecode1(void *data, u16 *output, s32 stride, u8 *workBuffer) {
     sHvqDecodeImage(output);
 }
 
+// Start a bit stream on a section of the file and, if a tree is given, read it.
 static inline void HvqReadTree(u32 *data, HvqBitStream *stream, HvqHuffmanTree *tree) {
     if (*data != 0) {
         stream->nextWord = data + 1;
@@ -987,6 +1023,7 @@ static inline void HvqReadTree(u32 *data, HvqBitStream *stream, HvqHuffmanTree *
     }
 }
 
+// Decode the 2660-byte pattern table.
 static inline void HvqReadTable(HvqBitStream *stream) {
     /* Table entries are stored as Huffman-coded deltas. */
     s32 value = 0;
@@ -999,6 +1036,8 @@ static inline void HvqReadTable(HvqBitStream *stream) {
     }
 }
 
+// Check the file signature, take the image size and sampling from the header, and read the Huffman
+// trees and the pattern table.
 void hvqMpsDecodeStart1(void *data) {
     HvqFileHeader *header = data;
     u8 *file = data;
@@ -1062,6 +1101,8 @@ void hvqMpsDecodeStart1(void *data) {
     HvqReadTable(&sHvqTreeStream);
 }
 
+// Build the reciprocal and color clamp tables. The top bit of alpha becomes the alpha bit of the
+// output pixels.
 void hvqMpsInit1(u8 alpha) {
     s32 index;
     s32 i;

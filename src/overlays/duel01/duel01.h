@@ -63,7 +63,7 @@ void MBDMasuItemClearAll(void);
 void MBDMoveMasuSet(s32, s8, s8);
 void MBDVecDirGet(s32, s32, unkStruct01*);
 unkStruct03* func_80047EA0_main(void*, s32, s32, s32);
-void duel01_CoinSprProc(void); //probably takes object as arg
+void duel01_MissSprProc(void); //probably takes object as arg
 void MBDCameraFocusVecSet(void*);
 extern Vec mbdSavedPlayerPos;
 Process *MBDPosMoveCreate(void*, s32, void*, f32);

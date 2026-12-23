@@ -25,7 +25,7 @@ typedef struct DuelPrcVec {
     /* 0x0C */ char unk_0C[4];
 } DuelPrcVec; // sizeof 0x10
 
-void duel02_CoinSprProc(void);
+void duel02_MissSprProc(void);
 
 typedef struct DuelPrcArgs {
     /* 0x00 */ s32 unk_00;
@@ -206,10 +206,10 @@ typedef struct DuelFile6 {
 typedef struct DuelSfx12 {
     s32 s[12];
 } DuelSfx12;
-extern const DuelSprPos3 duel02_CoinSprPos;
-extern const DuelFile6 duel02_CoinSprFiles;
+extern const DuelSprPos3 duel02_RouletteSprPos;
+extern const DuelFile6 duel02_RouletteSprFiles;
 extern const DuelSfx12 duel02_RouletteSfxTbl;
-extern s32 duel02_StartMesPlayer;
+extern s32 duel02_StartPartnerId;
 extern s32 duel02_MesWinFlashF;
 void MBDArrayShuffle(u8 *, s32);
 void MgPlayerIndexGet(s32);
@@ -223,7 +223,7 @@ typedef struct DuelVecTbl4 {
 extern s16 duel02_HopMasuTbl[];
 extern s16 duel02_StartFromMasuTbl[];
 extern s16 duel02_StartToMasuTbl[];
-extern s32 duel02_StartMesPlayer;
+extern s32 duel02_StartPartnerId;
 extern Object *duel02_ActivePartner;
 extern const DuelVecTbl4 duel02_PartnerOfsTbl;
 void MBDDlgWinExec(s32, s32);
@@ -455,8 +455,8 @@ void duel02_VecSideDirGet(s32 from, s32 to, Vec *dir) {
 }
 
 void MBDCamera3Dto2D(Vec *, f32 *);
-// Pop up a sprite (file 0x1301EC) at a 3D position, bounce it for 20 frames and remove it.
-void duel02_CoinSprProc(void) {
+// Pop up the "MISS!" sprite at a 3D position, bounce it for 20 frames and remove it.
+void duel02_MissSprProc(void) {
     Vec *src = HuPrcCurrentGet()->user_data;
     f32 x = src->x;
     f32 y = src->y;
@@ -493,9 +493,9 @@ void duel02_CoinSprProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start that pop-up at an object's position.
-Process *duel02_CoinSprCreate(Object *obj) {
-    Process *process = omAddPrcObj(duel02_CoinSprProc, 10, 0, 0x40);
+// Start the "MISS!" pop-up at an object's position.
+Process *duel02_MissSprCreate(Object *obj) {
+    Process *process = omAddPrcObj(duel02_MissSprProc, 10, 0, 0x40);
     DuelPrcVec *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcVec));
 
     process->user_data = work;
@@ -509,7 +509,7 @@ extern s32 mbdPauseWork;
 extern u16 mbdPartnerAttackMotionBusy;
 void MBDVecRotateY(Vec *, f32);
 void MBDPartnerAttackMotionSet(Object *, s32, s32);
-// Make a partner hop over to a space after a short delay.
+// An attack that misses: after a delay, show "MISS!" and have the target hop aside and back.
 void duel02_PartnerHopProc(void) {
     Process *process = HuPrcCurrentGet();
     DuelPrcArgs *args = HuPrcCurrentGet()->user_data;
@@ -523,7 +523,7 @@ void duel02_PartnerHopProc(void) {
     if (delay - 5 > 0) {
         HuPrcSleep(delay - 5);
     }
-    duel02_CoinSprCreate((void *)obj);
+    duel02_MissSprCreate((void *)obj);
     HuVecSubtract(&dest, &obj->coords, &player->player_obj->coords);
     if (mbdPauseWork == 3 || mbdPauseWork == 1) {
         MBDVecRotateY(&dest, -90.0f);
@@ -547,7 +547,7 @@ void duel02_PartnerHopProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start a partner's hop.
+// Start the hop of a target that the attack misses.
 Process *duel02_PartnerHopCreate(s32 player, s32 obj, s32 delay, s32 wait) {
     Process *process = omAddPrcObj(duel02_PartnerHopProc, 10, 0, 0x40);
     DuelPrcArgs *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcArgs));
@@ -644,10 +644,11 @@ Process *duel02_CameraMoveStart(s32 strength, s32 decay) {
 }
 
 extern s32 mbdPauseWork;
-extern Object *duel02_CoinModel;
-extern Object *duel02_CoinDigitModel;
-// Swap a Bob-omb partner (ID 3, read here through the prize fields) for model 0x28 (modes 0 and 2)
-// or put it back (1 and 3). Modes 2 and 3 only handle the partner in the attacked place.
+extern Object *duel02_FlatBombFrontModel;
+extern Object *duel02_FlatBombBackModel;
+// Swap a Bob-omb partner (ID 3, read here through the prize fields) for the flattened Bob-omb
+// model 0x28 (modes 0 and 2) or put it back (1 and 3). Modes 2 and 3 only handle the partner in
+// the attacked place.
 void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
     Object *partner;
@@ -658,7 +659,7 @@ void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
             if (player->stats.prize.gamblePrize == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                 obj = MBDModelCreate(0x28, 0);
-                duel02_CoinModel = obj;
+                duel02_FlatBombFrontModel = obj;
                 HuVecCopy3F(&obj->coords, &partner->coords);
                 HuVecCopy3F(&obj->rot, &partner->rot);
                 MBDModelDispOff(partner);
@@ -666,7 +667,7 @@ void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
             if (player->stats.prize.duelNo == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                 obj = MBDModelCreate(0x28, 0);
-                duel02_CoinDigitModel = obj;
+                duel02_FlatBombBackModel = obj;
                 HuVecCopy3F(&obj->coords, &partner->coords);
                 HuVecCopy3F(&obj->rot, &partner->rot);
                 MBDModelDispOff(partner);
@@ -675,12 +676,12 @@ void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
         case 1:
             if (player->stats.prize.gamblePrize == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 0);
-                MBDModelKill(duel02_CoinModel);
+                MBDModelKill(duel02_FlatBombFrontModel);
                 MBDModelDispOn(partner);
             }
             if (player->stats.prize.duelNo == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 1);
-                MBDModelKill(duel02_CoinDigitModel);
+                MBDModelKill(duel02_FlatBombBackModel);
                 MBDModelDispOn(partner);
             }
             break;
@@ -691,7 +692,7 @@ void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
                     if (player->stats.prize.gamblePrize == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                         obj = MBDModelCreate(0x28, 0);
-                        duel02_CoinModel = obj;
+                        duel02_FlatBombFrontModel = obj;
                         HuVecCopy3F(&obj->coords, &partner->coords);
                         HuVecCopy3F(&obj->rot, &partner->rot);
                         MBDModelDispOff(partner);
@@ -702,7 +703,7 @@ void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
                     if (player->stats.prize.duelNo == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                         obj = MBDModelCreate(0x28, 0);
-                        duel02_CoinDigitModel = obj;
+                        duel02_FlatBombBackModel = obj;
                         HuVecCopy3F(&obj->coords, &partner->coords);
                         HuVecCopy3F(&obj->rot, &partner->rot);
                         MBDModelDispOff(partner);
@@ -716,7 +717,7 @@ void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
                 case 3:
                     if (player->stats.prize.gamblePrize == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 0);
-                        MBDModelKill(duel02_CoinModel);
+                        MBDModelKill(duel02_FlatBombFrontModel);
                         MBDModelDispOn(partner);
                     }
                     break;
@@ -724,7 +725,7 @@ void duel02_PartnerModelSet(s32 playerIndex, s32 mode) {
                 case 2:
                     if (player->stats.prize.duelNo == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 1);
-                        MBDModelKill(duel02_CoinDigitModel);
+                        MBDModelKill(duel02_FlatBombBackModel);
                         MBDModelDispOn(partner);
                     }
                     break;
@@ -1051,8 +1052,8 @@ void duel02_GoombaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
 const char duel02_SparkleFile[] = "obj1";
 
 void MBDModelHookSet(Object *, char *, s16);
-// Toad attack: Toad walks up, swings a tool (model 0x3F) at the defender (winding up twice more
-// at level 2) and goes back.
+// Toad attack: Toad walks up, swings his hammer at the defender (winding up twice more at level 2)
+// and goes back.
 void duel02_ToadAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
@@ -1151,8 +1152,8 @@ void duel02_ToadAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj,
 }
 
 void MBDBackTPLvlSet(s32);
-// Bob-omb attack: Bob-omb flashes, walks over to the player and blows up. Level 2 uses model
-// 0x27 and a second flash.
+// Bob-omb attack: Bob-omb flashes, walks over to the player and blows up. Level 2 swaps in the
+// bomb model 0x27 and adds a second flash.
 void duel02_BobOmbAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec off;
@@ -2114,9 +2115,8 @@ void duel02_PieceDispOff(void) {
     duel02_PieceObj->work[0] = 0;
 }
 
-// Baby Bowser attack: another figure (model 8) takes his place behind a puff of smoke and
-// attacks. With no
-// hit flags the attack misses.
+// Baby Bowser attack: a Bowser figure (model 8) takes his place behind a puff of smoke and
+// attacks. With no hit flags the attack misses.
 void duel02_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec pos;
@@ -2257,7 +2257,7 @@ void duel02_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
         MBDModelMotionWait(attackerObj);
         duel02_SmokeAppearExec(attackerObj, 0);
         HuAudFXPlay(0x2A0);
-        duel02_CoinSprCreate(attackerObj);
+        duel02_MissSprCreate(attackerObj);
         HuPrcSleep(10);
         MBDPartnerMotionPlay(attackerObj, 1, 0);
         MBDModelMotionWait(attackerObj);
@@ -2850,8 +2850,8 @@ void duel02_BoardResume(void) {
     MBDStart(1);
 }
 
-// Turn the screw part ("neji") of the object in the middle of the map by duel02_SpinSpeed degrees
-// a frame.
+// Turn the screw part ("neji") of the bank in the middle of the map by duel02_SpinSpeed degrees a
+// frame.
 void duel02_BankObjMain(void) {
     f32 angle = 0.0f;
     char *name = "neji";
@@ -2871,7 +2871,7 @@ void duel02_BankObjMain(void) {
     }
 }
 
-// Set the counter part of that object from the bank's coins (60 motion frames per coin).
+// Set the number on the bank from its coins (60 motion frames per coin).
 void duel02_BankCoinUpdate(void) {
     Hu3DMotionTrackOff(duel02_BankMapModel->omObj1->model[0], HmfModelData[duel02_BankMapModel->omObj1->model[0]].unk02, duel02_BankTexName, 0x4C, 0x46);
     Hu3DModelObjGroupGet(duel02_BankMapModel->omObj1->model[0], duel02_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
@@ -3341,10 +3341,10 @@ void duel02_MesWinFlashProc(void) {
 }
 
 // Spin the partner roulette until the player presses A (or the computer stops it) and leave the
-// partner ID in duel02_StartMesPlayer.
+// partner ID in duel02_StartPartnerId.
 void duel02_RouletteProc(void) {
-    DuelSprPos3 pos = duel02_CoinSprPos;
-    DuelFile6 files = duel02_CoinSprFiles;
+    DuelSprPos3 pos = duel02_RouletteSprPos;
+    DuelFile6 files = duel02_RouletteSprFiles;
     u8 order[32];
     DuelSfx12 sfx;
     s32 player = *(s32 *)HuPrcCurrentGet()->user_data;
@@ -3472,7 +3472,7 @@ void duel02_RouletteProc(void) {
         }
     }
     HuPrcSleep(30);
-    duel02_StartMesPlayer = order[i];
+    duel02_StartPartnerId = order[i];
     MgPlayerIndexGet(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
@@ -3534,7 +3534,7 @@ s32 duel02_StartWalkExec(s32 playerIndex) {
     }
     MBDModelMotionWait(player->player_obj);
     MBDPlayerMotionSetCur(-1, -1, 2);
-    duel02_StartMesPlayer = -1;
+    duel02_StartPartnerId = -1;
     process = omAddPrcObj(duel02_RouletteProc, 10, 0, 0x40);
     process->user_data = HuMemMemoryAlloc(process->heap, 0x10);
     *(s32 *)process->user_data = playerIndex;
@@ -3547,7 +3547,7 @@ s32 duel02_StartWalkExec(s32 playerIndex) {
     MBDVecForwardSet(&rot);
     MBDVecTurnCreate(&player->player_obj->rot, &rot, &player->player_obj->rot, 8);
     HuPrcSleep(8);
-    while (duel02_StartMesPlayer == -1) {
+    while (duel02_StartPartnerId == -1) {
         HuPrcVSleep();
     }
     HuVecCopy3F(&pos, &to->coords);
@@ -3561,7 +3561,7 @@ s32 duel02_StartWalkExec(s32 playerIndex) {
     }
     base = MBDModelCreate(0x35, 0);
     MBDModelDispOff(base);
-    partner = MBDPartnerModelCreate(duel02_StartMesPlayer);
+    partner = MBDPartnerModelCreate(duel02_StartPartnerId);
     HuVecCopy3F(&partner->coords, &to->coords);
     partner->coords.y += 26.0f;
     MBDModelDispOff(partner);
@@ -3615,7 +3615,7 @@ s32 duel02_StartWalkExec(s32 playerIndex) {
     HuPrcChildWait();
     MBDCameraFocusModeSet(1);
     duel02_ActivePartner = partner;
-    return duel02_StartMesPlayer;
+    return duel02_StartPartnerId;
 }
 
 // A player's visit to their own start space: give 10 coins, get a partner from the roulette into
@@ -3815,7 +3815,8 @@ void duel02_LandEventExec(s32 playerIndex) {
     HuPrcChildWait();
 }
 
-// Run the first player's start space visit, unless bit 4 of rev is set.
+// Run the first player's start space visit, unless they are walking backward from a Reverse space
+// (bit 4 of rev: the Reverse space sets rev to 7).
 void duel02_StartPassCheck0(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3825,7 +3826,8 @@ void duel02_StartPassCheck0(void) {
     }
 }
 
-// Run the second player's start space visit, unless bit 4 of rev is set.
+// Run the second player's start space visit, unless they are walking backward from a Reverse space
+// (bit 4 of rev: the Reverse space sets rev to 7).
 void duel02_StartPassCheck1(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3835,9 +3837,9 @@ void duel02_StartPassCheck1(void) {
     }
 }
 
-const DuelSprPos3 duel02_CoinSprPos = { { { 160, -80 }, { 160, -160 }, { 160, -80 } } };
+const DuelSprPos3 duel02_RouletteSprPos = { { { 160, -80 }, { 160, -160 }, { 160, -80 } } };
 
-const DuelFile6 duel02_CoinSprFiles = { { 0x13011C, 0x13011F, 0x13011E, 0x13011D, 0x130120, 0x13011E } };
+const DuelFile6 duel02_RouletteSprFiles = { { 0x13011C, 0x13011F, 0x13011E, 0x13011D, 0x130120, 0x13011E } };
 
 const DuelSfx12 duel02_RouletteSfxTbl = { { 602, 603, 664, 598, 599, 605, 675, 676, 674, 487, 677, 672 } };
 
@@ -4294,7 +4296,7 @@ void MBDDlgWinKill(void);
 extern s32 D_80101200_shared_board[];
 
 // Host event: every space the other player owns goes to the current player.
-void duel02_WarpAwayExec(void) {
+void duel02_HostSpaceTakeExec(void) {
     GW_PLAYER *player;
     Object *model;
     void *vib[2];
@@ -4360,7 +4362,7 @@ void duel02_WarpAwayExec(void) {
 }
 
 // Host event: power up the current player's partners.
-void duel02_HostVisitExec0(void) {
+void duel02_HostPowerUpExec(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
@@ -4405,7 +4407,7 @@ void duel02_HostVisitExec0(void) {
 }
 
 // Host event: undo the power-up of the current player's partners.
-void duel02_HostVisitExec1(void) {
+void duel02_HostPowerDownExec(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
@@ -4450,7 +4452,7 @@ void duel02_HostVisitExec1(void) {
 }
 
 // Host event: swap the current player's front and back partners.
-void duel02_HostCoinExec(void) {
+void duel02_HostPartnerSwapExec(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s32 index = MBDGetCurrentPlayerIndex();
     Object *obj;
@@ -4516,7 +4518,7 @@ void duel02_HostCoinExec(void) {
 void MBDMasuItemReset(void);
 
 // Host event: take every owned space away from both players.
-void duel02_HostModelExec(void) {
+void duel02_HostSpaceClearExec(void) {
     GW_PLAYER *player;
     Object *model;
     void *vib[2];

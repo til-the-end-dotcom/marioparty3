@@ -93,8 +93,8 @@ void duel03_VecSideDirGet(s32 from, s32 to, Vec *dir) {
     dir->z = cosdf(angle);
 }
 
-// Pop up a sprite (file 0x1301EC) at a 3D position, bounce it for 20 frames and remove it.
-void duel03_CoinSprProc(void) {
+// Pop up the "MISS!" sprite at a 3D position, bounce it for 20 frames and remove it.
+void duel03_MissSprProc(void) {
     Vec *src = HuPrcCurrentGet()->user_data;
     f32 x = src->x;
     f32 y = src->y;
@@ -131,9 +131,9 @@ void duel03_CoinSprProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start that pop-up at an object's position.
-Process *duel03_CoinSprCreate(Object *obj) {
-    Process *process = omAddPrcObj(duel03_CoinSprProc, 10, 0, 0x40);
+// Start the "MISS!" pop-up at an object's position.
+Process *duel03_MissSprCreate(Object *obj) {
+    Process *process = omAddPrcObj(duel03_MissSprProc, 10, 0, 0x40);
     DuelPrcVec *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcVec));
 
     process->user_data = work;
@@ -143,7 +143,7 @@ Process *duel03_CoinSprCreate(Object *obj) {
     return process;
 }
 
-// Make a partner hop over to a space after a short delay.
+// An attack that misses: after a delay, show "MISS!" and have the target hop aside and back.
 void duel03_PartnerHopProc(void) {
     Process *process = HuPrcCurrentGet();
     DuelPrcArgs *args = HuPrcCurrentGet()->user_data;
@@ -157,7 +157,7 @@ void duel03_PartnerHopProc(void) {
     if (delay - 5 > 0) {
         HuPrcSleep(delay - 5);
     }
-    duel03_CoinSprCreate((void *)obj);
+    duel03_MissSprCreate((void *)obj);
     HuVecSubtract(&dest, &obj->coords, &player->player_obj->coords);
     if (mbdPauseWork == 3 || mbdPauseWork == 1) {
         MBDVecRotateY(&dest, -90.0f);
@@ -181,7 +181,7 @@ void duel03_PartnerHopProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start a partner's hop.
+// Start the hop of a target that the attack misses.
 Process *duel03_PartnerHopCreate(s32 player, s32 obj, s32 delay, s32 wait) {
     Process *process = omAddPrcObj(duel03_PartnerHopProc, 10, 0, 0x40);
     DuelPrcArgs *work = HuMemMemoryAlloc(process->heap, sizeof(DuelPrcArgs));
@@ -277,8 +277,9 @@ Process *duel03_CameraMoveStart(s32 strength, s32 decay) {
     return process;
 }
 
-// Swap a Bob-omb partner (ID 3, read here through the prize fields) for model 0x28 (modes 0 and 2)
-// or put it back (1 and 3). Modes 2 and 3 only handle the partner in the attacked place.
+// Swap a Bob-omb partner (ID 3, read here through the prize fields) for the flattened Bob-omb
+// model 0x28 (modes 0 and 2) or put it back (1 and 3). Modes 2 and 3 only handle the partner in
+// the attacked place.
 void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
     Object *partner;
@@ -289,7 +290,7 @@ void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
             if (player->stats.prize.gamblePrize == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                 obj = MBDModelCreate(0x28, 0);
-                duel03_CoinModel = obj;
+                duel03_FlatBombFrontModel = obj;
                 HuVecCopy3F(&obj->coords, &partner->coords);
                 HuVecCopy3F(&obj->rot, &partner->rot);
                 MBDModelDispOff(partner);
@@ -297,7 +298,7 @@ void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
             if (player->stats.prize.duelNo == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                 obj = MBDModelCreate(0x28, 0);
-                duel03_CoinDigitModel = obj;
+                duel03_FlatBombBackModel = obj;
                 HuVecCopy3F(&obj->coords, &partner->coords);
                 HuVecCopy3F(&obj->rot, &partner->rot);
                 MBDModelDispOff(partner);
@@ -306,12 +307,12 @@ void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
         case 1:
             if (player->stats.prize.gamblePrize == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 0);
-                MBDModelKill(duel03_CoinModel);
+                MBDModelKill(duel03_FlatBombFrontModel);
                 MBDModelDispOn(partner);
             }
             if (player->stats.prize.duelNo == 3) {
                 partner = MBDGetPlayerPartnerRef(playerIndex, 1);
-                MBDModelKill(duel03_CoinDigitModel);
+                MBDModelKill(duel03_FlatBombBackModel);
                 MBDModelDispOn(partner);
             }
             break;
@@ -322,7 +323,7 @@ void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
                     if (player->stats.prize.gamblePrize == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 0);
                         obj = MBDModelCreate(0x28, 0);
-                        duel03_CoinModel = obj;
+                        duel03_FlatBombFrontModel = obj;
                         HuVecCopy3F(&obj->coords, &partner->coords);
                         HuVecCopy3F(&obj->rot, &partner->rot);
                         MBDModelDispOff(partner);
@@ -333,7 +334,7 @@ void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
                     if (player->stats.prize.duelNo == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 1);
                         obj = MBDModelCreate(0x28, 0);
-                        duel03_CoinDigitModel = obj;
+                        duel03_FlatBombBackModel = obj;
                         HuVecCopy3F(&obj->coords, &partner->coords);
                         HuVecCopy3F(&obj->rot, &partner->rot);
                         MBDModelDispOff(partner);
@@ -347,7 +348,7 @@ void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
                 case 3:
                     if (player->stats.prize.gamblePrize == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 0);
-                        MBDModelKill(duel03_CoinModel);
+                        MBDModelKill(duel03_FlatBombFrontModel);
                         MBDModelDispOn(partner);
                     }
                     break;
@@ -355,7 +356,7 @@ void duel03_PartnerModelSet(s32 playerIndex, s32 mode) {
                 case 2:
                     if (player->stats.prize.duelNo == 3) {
                         partner = MBDGetPlayerPartnerRef(playerIndex, 1);
-                        MBDModelKill(duel03_CoinDigitModel);
+                        MBDModelKill(duel03_FlatBombBackModel);
                         MBDModelDispOn(partner);
                     }
                     break;
@@ -681,8 +682,8 @@ void duel03_GoombaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerOb
 
 const char duel03_SparkleFile[] = "obj1";
 
-// Toad attack: Toad walks up, swings a tool (model 0x3F) at the defender (winding up twice more
-// at level 2) and goes back.
+// Toad attack: Toad walks up, swings his hammer at the defender (winding up twice more at level 2)
+// and goes back.
 void duel03_ToadAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec start;
@@ -780,8 +781,8 @@ void duel03_ToadAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj,
     MBDPartnerMotionKillAll();
 }
 
-// Bob-omb attack: Bob-omb flashes, walks over to the player and blows up. Level 2 uses model
-// 0x27 and a second flash.
+// Bob-omb attack: Bob-omb flashes, walks over to the player and blows up. Level 2 swaps in the
+// bomb model 0x27 and adds a second flash.
 void duel03_BobOmbAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec off;
@@ -1717,9 +1718,8 @@ void duel03_PieceDispOff(void) {
     duel03_PieceObj->work[0] = 0;
 }
 
-// Baby Bowser attack: another figure (model 8) takes his place behind a puff of smoke and
-// attacks. With no
-// hit flags the attack misses.
+// Baby Bowser attack: a Bowser figure (model 8) takes his place behind a puff of smoke and
+// attacks. With no hit flags the attack misses.
 void duel03_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj, Object *defenderObj, s32 hitFlags, s32 level) {
     Vec target;
     Vec pos;
@@ -1860,7 +1860,7 @@ void duel03_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
         MBDModelMotionWait(attackerObj);
         duel03_SmokeAppearExec(attackerObj, 0);
         HuAudFXPlay(0x2A0);
-        duel03_CoinSprCreate(attackerObj);
+        duel03_MissSprCreate(attackerObj);
         HuPrcSleep(10);
         MBDPartnerMotionPlay(attackerObj, 1, 0);
         MBDModelMotionWait(attackerObj);
@@ -2452,8 +2452,8 @@ void duel03_BoardResume(void) {
     MBDStart(1);
 }
 
-// Turn the screw part ("neji") of the object in the middle of the map by duel03_SpinSpeed degrees
-// a frame.
+// Turn the screw part ("neji") of the bank in the middle of the map by duel03_SpinSpeed degrees a
+// frame.
 void duel03_BankObjMain(void) {
     f32 angle = 0.0f;
     char *name = "neji";
@@ -2473,7 +2473,7 @@ void duel03_BankObjMain(void) {
     }
 }
 
-// Set the counter part of that object from the bank's coins (60 motion frames per coin).
+// Set the number on the bank from its coins (60 motion frames per coin).
 void duel03_BankCoinUpdate(void) {
     Hu3DMotionTrackOff(duel03_BankMapModel->omObj1->model[0], HmfModelData[duel03_BankMapModel->omObj1->model[0]].unk02, duel03_BankTexName, 0x4C, 0x46);
     Hu3DModelObjGroupGet(duel03_BankMapModel->omObj1->model[0], duel03_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
@@ -2865,10 +2865,10 @@ void duel03_MesWinFlashProc(void) {
 }
 
 // Spin the partner roulette until the player presses A (or the computer stops it) and leave the
-// partner ID in duel03_StartMesPlayer.
+// partner ID in duel03_StartPartnerId.
 void duel03_RouletteProc(void) {
-    DuelSprPos3 pos = duel03_CoinSprPos;
-    DuelFile6 files = duel03_CoinSprFiles;
+    DuelSprPos3 pos = duel03_RouletteSprPos;
+    DuelFile6 files = duel03_RouletteSprFiles;
     u8 order[32];
     DuelSfx12 sfx;
     s32 player = *(s32 *)HuPrcCurrentGet()->user_data;
@@ -2996,7 +2996,7 @@ void duel03_RouletteProc(void) {
         }
     }
     HuPrcSleep(30);
-    duel03_StartMesPlayer = order[i];
+    duel03_StartPartnerId = order[i];
     MgPlayerIndexGet(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
@@ -3058,7 +3058,7 @@ s32 duel03_StartWalkExec(s32 playerIndex) {
     }
     MBDModelMotionWait(player->player_obj);
     MBDPlayerMotionSetCur(-1, -1, 2);
-    duel03_StartMesPlayer = -1;
+    duel03_StartPartnerId = -1;
     process = omAddPrcObj(duel03_RouletteProc, 10, 0, 0x40);
     process->user_data = HuMemMemoryAlloc(process->heap, 0x10);
     *(s32 *)process->user_data = playerIndex;
@@ -3071,7 +3071,7 @@ s32 duel03_StartWalkExec(s32 playerIndex) {
     MBDVecForwardSet(&rot);
     MBDVecTurnCreate(&player->player_obj->rot, &rot, &player->player_obj->rot, 8);
     HuPrcSleep(8);
-    while (duel03_StartMesPlayer == -1) {
+    while (duel03_StartPartnerId == -1) {
         HuPrcVSleep();
     }
     HuVecCopy3F(&pos, &to->coords);
@@ -3085,7 +3085,7 @@ s32 duel03_StartWalkExec(s32 playerIndex) {
     }
     base = MBDModelCreate(0x35, 0);
     MBDModelDispOff(base);
-    partner = MBDPartnerModelCreate(duel03_StartMesPlayer);
+    partner = MBDPartnerModelCreate(duel03_StartPartnerId);
     HuVecCopy3F(&partner->coords, &to->coords);
     partner->coords.y += 26.0f;
     MBDModelDispOff(partner);
@@ -3139,7 +3139,7 @@ s32 duel03_StartWalkExec(s32 playerIndex) {
     HuPrcChildWait();
     MBDCameraFocusModeSet(1);
     duel03_ActivePartner = partner;
-    return duel03_StartMesPlayer;
+    return duel03_StartPartnerId;
 }
 
 // A player's visit to their own start space: give 10 coins, get a partner from the roulette into
@@ -3339,7 +3339,8 @@ void duel03_LandEventExec(s32 playerIndex) {
     HuPrcChildWait();
 }
 
-// Run the first player's start space visit, unless bit 4 of rev is set.
+// Run the first player's start space visit, unless they are walking backward from a Reverse space
+// (bit 4 of rev: the Reverse space sets rev to 7).
 void duel03_StartPassCheck0(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3349,7 +3350,8 @@ void duel03_StartPassCheck0(void) {
     }
 }
 
-// Run the second player's start space visit, unless bit 4 of rev is set.
+// Run the second player's start space visit, unless they are walking backward from a Reverse space
+// (bit 4 of rev: the Reverse space sets rev to 7).
 void duel03_StartPassCheck1(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3359,9 +3361,9 @@ void duel03_StartPassCheck1(void) {
     }
 }
 
-const DuelSprPos3 duel03_CoinSprPos = { { { 160, -80 }, { 160, -160 }, { 160, -80 } } };
+const DuelSprPos3 duel03_RouletteSprPos = { { { 160, -80 }, { 160, -160 }, { 160, -80 } } };
 
-const DuelFile6 duel03_CoinSprFiles = { { 0x13011C, 0x13011F, 0x13011E, 0x13011D, 0x130120, 0x13011E } };
+const DuelFile6 duel03_RouletteSprFiles = { { 0x13011C, 0x13011F, 0x13011E, 0x13011D, 0x130120, 0x13011E } };
 
 const DuelSfx12 duel03_RouletteSfxTbl = { { 602, 603, 664, 598, 599, 605, 675, 676, 674, 487, 677, 672 } };
 
@@ -3813,7 +3815,7 @@ void duel03_WarpEventExec(void) {
 }
 
 // Host event: every space the other player owns goes to the current player.
-void duel03_WarpAwayExec(void) {
+void duel03_HostSpaceTakeExec(void) {
     GW_PLAYER *player;
     Object *model;
     void *vib[2];
@@ -3879,7 +3881,7 @@ void duel03_WarpAwayExec(void) {
 }
 
 // Host event: power up the current player's partners.
-void duel03_HostVisitExec0(void) {
+void duel03_HostPowerUpExec(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
@@ -3924,7 +3926,7 @@ void duel03_HostVisitExec0(void) {
 }
 
 // Host event: undo the power-up of the current player's partners.
-void duel03_HostVisitExec1(void) {
+void duel03_HostPowerDownExec(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
@@ -3969,7 +3971,7 @@ void duel03_HostVisitExec1(void) {
 }
 
 // Host event: swap the current player's front and back partners.
-void duel03_HostCoinExec(void) {
+void duel03_HostPartnerSwapExec(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s32 index = MBDGetCurrentPlayerIndex();
     Object *obj;
@@ -4033,7 +4035,7 @@ void duel03_HostCoinExec(void) {
 }
 
 // Host event: take every owned space away from both players.
-void duel03_HostModelExec(void) {
+void duel03_HostSpaceClearExec(void) {
     GW_PLAYER *player;
     Object *model;
     void *vib[2];
@@ -4163,7 +4165,8 @@ void duel03_RoulettePanelShow(void) {
 }
 
 // Computer player on the highest difficulty, playing as the second player: decide about the pipe
-// at space 25 from where the opponent stands, the roll left and both players' partners.
+// at space 25 from where the opponent stands, the roll left and both players' partners. Returns 0
+// to take the pipe and 1 to walk on.
 s32 duel03_CpuPipe25P2Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4306,7 +4309,8 @@ s32 duel03_CpuPipe25P2Check(void) {
 }
 
 // Computer player on the highest difficulty, playing as the first player: decide about the pipe at
-// space 25 from where the opponent stands, the roll left and both players' partners.
+// space 25 from where the opponent stands, the roll left and both players' partners. Returns 0 to
+// take the pipe and 1 to walk on.
 s32 duel03_CpuPipe25P1Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4440,7 +4444,8 @@ s32 duel03_CpuPipe25P1Check(void) {
 }
 
 // Computer player on the highest difficulty, playing as the second player: decide about the pipe
-// at space 27 from where the opponent stands, the roll left and both players' partners.
+// at space 27 from where the opponent stands, the roll left and both players' partners. Returns 0
+// to take the pipe and 1 to walk on.
 s32 duel03_CpuPipe27P2Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4513,7 +4518,8 @@ s32 duel03_CpuPipe27P2Check(void) {
 }
 
 // Computer player on the highest difficulty, playing as the first player: decide about the pipe at
-// space 27 from where the opponent stands, the roll left and both players' partners.
+// space 27 from where the opponent stands, the roll left and both players' partners. Returns 0 to
+// take the pipe and 1 to walk on.
 s32 duel03_CpuPipe27P1Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4645,7 +4651,8 @@ s32 duel03_CpuPipe27P1Check(void) {
 }
 
 // Computer player on the highest difficulty, playing as the first player: decide about the pipe at
-// space 32 from where the opponent stands, the roll left and both players' partners.
+// space 32 from where the opponent stands, the roll left and both players' partners. Returns 0 to
+// take the pipe and 1 to walk on.
 s32 duel03_CpuPipe32P1Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4788,7 +4795,8 @@ s32 duel03_CpuPipe32P1Check(void) {
 }
 
 // Computer player on the highest difficulty, playing as the second player: decide about the pipe
-// at space 32 from where the opponent stands, the roll left and both players' partners.
+// at space 32 from where the opponent stands, the roll left and both players' partners. Returns 0
+// to take the pipe and 1 to walk on.
 s32 duel03_CpuPipe32P2Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4922,7 +4930,8 @@ s32 duel03_CpuPipe32P2Check(void) {
 }
 
 // Computer player on the highest difficulty, playing as the first player: decide about the pipe at
-// space 33 from where the opponent stands, the roll left and both players' partners.
+// space 33 from where the opponent stands, the roll left and both players' partners. Returns 0 to
+// take the pipe and 1 to walk on.
 s32 duel03_CpuPipe33P1Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -4995,7 +5004,8 @@ s32 duel03_CpuPipe33P1Check(void) {
 }
 
 // Computer player on the highest difficulty, playing as the second player: decide about the pipe
-// at space 33 from where the opponent stands, the roll left and both players' partners.
+// at space 33 from where the opponent stands, the roll left and both players' partners. Returns 0
+// to take the pipe and 1 to walk on.
 s32 duel03_CpuPipe33P2Check(void) {
     s32 playerNo = (s16)MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);

@@ -4,10 +4,10 @@
 // Aces High (4 player minigame).
 //
 // Airplane dogfight with a quarter of the screen each and a map in the middle. The Control Stick
-// steers, A speeds up and B slows down. Pressing Z fires a shot; holding Z and letting go launches
-// a homing missile. A plane takes two hits before it is shot down. A plane that flies too far out
-// is turned around. The last plane flying wins. If the time runs out, the flying plane with the
-// most hits left wins, and a tie for the most is a draw.
+// steers, A speeds up and B slows down. Pressing Z fires a shot; holding Z for a second and
+// letting go launches a homing missile. A plane takes two hits before it is shot down. A plane that flies too far out
+// is turned around. The last plane flying wins. After 60 seconds the flying plane with the most
+// hits left wins, and a tie for the most is a draw.
 //
 // Names and comments come from reading the code. The original names are not known.
 

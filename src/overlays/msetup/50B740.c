@@ -2185,47 +2185,47 @@ s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
     s32 pictureY;
     s32 *boardDescriptionId;
     u8 curBoardIndex;
-    s16 temp;
+    s16 panelMdl;
     s32 i;
-    f32 tempFloat;
+    f32 pictureScale;
 
     boardDescriptionId = NULL;
     mainFSArray = NULL;
     curBoardIndex = msetup_BoardNo;
     arg0->result = 0;
     pictureY = 70;
-    tempFloat = 1.0f;
+    pictureScale = 1.0f;
     switch (msetup_Type) {
         case 2:
             boardDescriptionId = msetup_StoryBoardMesTbl;
             mainFSArray = msetup_BoardSprTbl;
-            tempFloat = 1.0f;
+            pictureScale = 1.0f;
             pictureY = 74;
             break;
         case 3:
             boardDescriptionId = msetup_StoryDuelBoardMesTbl;
             mainFSArray = msetup_DuelBoardSprTbl;
-            tempFloat = 1.0f;
+            pictureScale = 1.0f;
             pictureY = 74;
             break;
     }
     msetup_MesClear();
     msetup_PanelPairCreate(&sp20, 2, 0);
     msetup_PanelsDynamicFree(sp20, 2);
-    temp = sp20[0][12];
+    panelMdl = sp20[0][12];
     HuAudFXPlay(0x2D9);
     msetup_PanelsSpin(&sp20, 2, 0xF, 720.0f, 565.0f, 0.1f, 1.0f, 1);
     Hu3DModelAttrChange(sp20[1][12], 4, 4);
     for (amount = 0.0f; amount < 180.0f; amount += (180.0f / 7.0f)) {
-        Hu3DModelRotSet(temp, 0, amount, 0);
+        Hu3DModelRotSet(panelMdl, 0, amount, 0);
         HuPrcVSleep();
     }
-    Hu3DModelRotSet(temp, 0, 180.0f, 0);
+    Hu3DModelRotSet(panelMdl, 0, 180.0f, 0);
     for (amount = 1.0f; amount < 2.5f; amount += (3.0f / 14.0f)) {
-        Hu3DModelScaleSet(temp, amount, amount, amount);
+        Hu3DModelScaleSet(panelMdl, amount, amount, amount);
         HuPrcVSleep();
     }
-    Hu3DModelScaleSet(temp, 2.5f, 2.5f, 2.5f);
+    Hu3DModelScaleSet(panelMdl, 2.5f, 2.5f, 2.5f);
     pictureData = DataReadTemp(mainFSArray[curBoardIndex]);
     pictureSpr = HuSprResRead(pictureData);
     DataCloseTemp(pictureData);
@@ -2233,7 +2233,7 @@ s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
     espAttrSet(backgroundEspriteSlot, 0x1000);
     espPriSet(backgroundEspriteSlot, 1);
     espPosSet(backgroundEspriteSlot, 0xA0, pictureY);
-    espScaleSet(backgroundEspriteSlot, tempFloat, tempFloat);
+    espScaleSet(backgroundEspriteSlot, pictureScale, pictureScale);
     for (i = 0; i < 255; i += (255 / 7)) {
         espTPLvlSet(backgroundEspriteSlot, i);
         HuPrcVSleep();
@@ -2246,15 +2246,15 @@ s32 msetup_StoryBoardShow(UnkStarLift *arg0) {
         HuPrcVSleep();
     }
     for (amount = 2.5f; amount > 1.0f; amount += -(3.0f / 14.0f)) {
-        Hu3DModelScaleSet(temp, amount, amount, amount);
+        Hu3DModelScaleSet(panelMdl, amount, amount, amount);
         HuPrcVSleep();
     }
-    Hu3DModelScaleSet(temp, 1.0f, 1.0f, 1.0f);
+    Hu3DModelScaleSet(panelMdl, 1.0f, 1.0f, 1.0f);
     for (amount = 180.0f; amount < 360.0f; amount += (180.0f / 7.0f)) {
-        Hu3DModelRotSet(temp, 0, amount, 0);
+        Hu3DModelRotSet(panelMdl, 0, amount, 0);
         HuPrcVSleep();
     }
-    Hu3DModelRotSet(temp, 0, 0.0f, 0);
+    Hu3DModelRotSet(panelMdl, 0, 0.0f, 0);
     Hu3DModelAttrChange(sp20[1][12], 4, 0);
     HuAudFXPlay(0x2DA);
     msetup_PanelsSpin(&sp20, 2, 7, 360.0f, 400.0f, 1.0f, 0.1f, 1);

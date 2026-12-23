@@ -97,7 +97,8 @@ extern omObjData *messyMemory_DividersObj;
 //   character:  counter = walking step, step = frames since the last footstep, piece = frames waited
 //   piece:      counter = 1 once scored, step = drop spot, piece = 1 once pushed sideways,
 //               scale = sideways speed, targetX = falling speed
-//   Toad, curtain: counter = frames waited, step = frames before the music starts
+//   Toad:       counter = frames waited, step = frames before the music starts
+//   curtain:    counter = frames waited
 //   score:      counter = digit shown, step = sounds played
 typedef struct MessyMemoryObjSlot {
     /* 0x00 */ omObjData *obj;

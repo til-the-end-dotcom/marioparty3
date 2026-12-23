@@ -25,7 +25,7 @@ extern s16 mgEnter_PictureCount;
 s16 MgOverlayNumGet(s32);
 void mgEnter_ChoiceSequence(void);
 void mgEnter_Sequence(void);
-void mgEnter_BetSequence(void);
+void mgEnter_TargetSequence(void);
 void mgEnter_ExitCheck(omObjData *obj);
 void mgEnter_CameraUpdate(void);
 extern u16 D_800D1F36_main;
@@ -73,7 +73,7 @@ void mgEnter_ScreenInit(void) {
     if (mgEnter_MgNo == 70) {
         omAddPrcObj(mgEnter_ChoiceSequence, 0x3F00, 0x2000, 0);
     } else if (mgEnter_MgNo == 30) {
-        omAddPrcObj(mgEnter_BetSequence, 0x3F00, 0x2000, 0);
+        omAddPrcObj(mgEnter_TargetSequence, 0x3F00, 0x2000, 0);
     } else {
         omAddPrcObj(mgEnter_Sequence, 0x3F00, 0x2000, 0);
     }
@@ -583,8 +583,8 @@ void mgEnter_ChoiceModelsShow(void) {
     }
 }
 
-// Process: the screen that asks for a number of coins.
-void mgEnter_BetSequence(void) {
+// Process: the screen that asks for the target score of Mario's Puzzle Party.
+void mgEnter_TargetSequence(void) {
     s16 size[2];
     u8 buf[16];
     u16 spr;
@@ -622,7 +622,7 @@ void mgEnter_BetSequence(void) {
     HuWinPortraitOpen(win1);
     HuWinMesSet(win1, 0x4601, -1, -1);
     num = 100;
-    mgEnter_BetNumberShow(win2, 100, buf);
+    mgEnter_TargetNumberShow(win2, 100, buf);
     HuWinMesSet(win2, 0x4602, -1, -1);
     while (HuWinStatGet(win2)) {
         HuPrcVSleep();
@@ -646,7 +646,7 @@ void mgEnter_BetSequence(void) {
             num += d;
         }
         if (d != 0) {
-            mgEnter_BetNumberShow(win2, num, buf);
+            mgEnter_TargetNumberShow(win2, num, buf);
             HuWinMesSet(win2, 0x4602, -1, -1);
         }
         btn = D_800D5558_main[mgEnter_PadNo];
@@ -679,7 +679,7 @@ void mgEnter_BetSequence(void) {
 }
 
 // Put the number into a window.
-void mgEnter_BetNumberShow(s16 win, s16 num, u8 *buf) {
+void mgEnter_TargetNumberShow(s16 win, s16 num, u8 *buf) {
     s16 i;
 
     sprintf((char *)buf, "%04d", num);

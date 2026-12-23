@@ -8,8 +8,8 @@
 //
 // Shown before a mini-game starts: its picture and description, with A to play and B to go
 // back. Some mini-games have more than one picture, chosen with left and right. Two have their
-// own screen: mini-game index 70 has a choice of three, shown as three models going round, and
-// index 30 asks for a number of coins from 100 to 1000.
+// own screen: Dizzy Dinghies (index 70) has a choice of three, shown as three models going round,
+// and Mario's Puzzle Party (index 30) asks for the target score, from 100 to 1000.
 //
 // The second controller can move the camera (a developer aid).
 

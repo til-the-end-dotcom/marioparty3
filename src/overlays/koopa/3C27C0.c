@@ -475,10 +475,10 @@ void koopaEvent_RouletteKill(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(koopaEvent_Window); i++) {
-        s16 *temp = koopaEvent_Window[i];
-        if (temp[0] != -1) {
-            HuWinKill(temp[0]);
-            temp[0] = -1;
+        s16 *window = koopaEvent_Window[i];
+        if (window[0] != -1) {
+            HuWinKill(window[0]);
+            window[0] = -1;
         }
     }
 
@@ -530,31 +530,31 @@ void koopaEvent_RouletteKill(void) {
 // Create the frame and lamp sprites.
 void koopaEvent_SpritesCreate(void) {
     s32 randVal;
-    s32 var_v0_2;
-    void *temp_v0;
+    s32 offset;
+    void *data;
     s32 i;
 
     if (koopaEvent_TitleSpr == -1) {
         koopaEvent_TitleSpr = HuSprGrpCreate(1, 5);
-        temp_v0 = DataRead(0x1301EB);
-        koopaEvent_TitleBmp = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
+        data = DataRead(0x1301EB);
+        koopaEvent_TitleBmp = HuSprResRead(data);
+        DataClose(data);
         HuSprResSet(koopaEvent_TitleSpr, 0, koopaEvent_TitleBmp, 0);
         HuSprPriSet(koopaEvent_TitleSpr, 0, 0x4770);
         HuSprAttrSet(koopaEvent_TitleSpr, 0, 0x1000);
         HuSprPosSet(koopaEvent_TitleSpr, 0, koopaEvent_WindowX[0] + 0x64, koopaEvent_WindowX[1] + 0x32);
         HuSprColorSet(koopaEvent_TitleSpr, 0, 0, 0, 0);
         koopaEvent_FrameSpr = HuSprGrpCreate(1, 5);
-        temp_v0 = DataRead(0x1301E9);
-        koopaEvent_FrameBmp = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
+        data = DataRead(0x1301E9);
+        koopaEvent_FrameBmp = HuSprResRead(data);
+        DataClose(data);
         HuSprResSet(koopaEvent_FrameSpr, 0, koopaEvent_FrameBmp, 0);
         HuSprPriSet(koopaEvent_FrameSpr, 0, 0x4770);
         HuSprAttrSet(koopaEvent_FrameSpr, 0, 0x1000);
         HuSprPosSet(koopaEvent_FrameSpr, 0, koopaEvent_WindowX[0] + 0x64, koopaEvent_WindowX[1] - 0x1E);
-        temp_v0 = DataRead(0x130260);
-        koopaEvent_LampBmp = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
+        data = DataRead(0x130260);
+        koopaEvent_LampBmp = HuSprResRead(data);
+        DataClose(data);
         randVal = MBRand(5.0f);
         for (i = 0; i < ARRAY_COUNT(koopaEvent_LampSpr); i++) {
             koopaEvent_LampSpr[i] = HuSprGrpCreate(1, 5);
@@ -563,14 +563,14 @@ void koopaEvent_SpritesCreate(void) {
             HuSprAttrSet(koopaEvent_LampSpr[i], 0, 0x1000);
             HuSprPosSet(koopaEvent_LampSpr[i], 0, koopaEvent_WindowX[0] + (i * 0xC8), (koopaEvent_WindowX[1] - 0x28));
             if ((randVal == 0) && (koopaEvent_NothingF == 0)) {
-                var_v0_2 = koopaEvent_StopOffset;
-                if (var_v0_2 == 0) {
+                offset = koopaEvent_StopOffset;
+                if (offset == 0) {
                     HuSprColorSet(koopaEvent_LampSpr[i], 0, 0, 0, 0xFF);
                 } else {
-                    if (var_v0_2 < 0) {
-                        var_v0_2 = -var_v0_2;
+                    if (offset < 0) {
+                        offset = -offset;
                     }
-                    if (var_v0_2 < 2) {
+                    if (offset < 2) {
                         HuSprColorSet(koopaEvent_LampSpr[i], 0, 0xFF, 0xFF, 0);
                     } else {
                         HuSprColorSet(koopaEvent_LampSpr[i], 0, 0xFF, 0, 0);
@@ -585,13 +585,13 @@ void koopaEvent_SpritesCreate(void) {
 
 // Create the pointer sprite.
 void koopaEvent_PointerCreate(void) {
-    void *temp_v0;
+    void *data;
 
     if (koopaEvent_PointerSpr == -1) {
         koopaEvent_PointerSpr = HuSprGrpCreate(1, 5);
-        temp_v0 = DataRead(0x1301EA);
-        koopaEvent_PointerBmp = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
+        data = DataRead(0x1301EA);
+        koopaEvent_PointerBmp = HuSprResRead(data);
+        DataClose(data);
         HuSprResSet(koopaEvent_PointerSpr, 0, koopaEvent_PointerBmp, 0);
         HuSprPriSet(koopaEvent_PointerSpr, 0, 0x100);
         HuSprAttrSet(koopaEvent_PointerSpr, 0, 0x1000);
@@ -601,21 +601,21 @@ void koopaEvent_PointerCreate(void) {
 
 // Returns 1 on Chilly Waters when two or more players stand on the listed spaces.
 s32 koopaEvent_SwapBlocked(void) {
-    s32 var_s3;
-    GW_PLAYER *temp_s1;
+    s32 count;
+    GW_PLAYER *player;
     s32 i, j;
 
     if (GwSystem.current_board_index == CHILLY_WATERS) {
-        for (var_s3 = 0, i = 0; i < MB_MAX_PLAYERS; i++) {
-            temp_s1 = MBPlayerGet(i);
+        for (count = 0, i = 0; i < MB_MAX_PLAYERS; i++) {
+            player = MBPlayerGet(i);
             for (j = 0; koopaEvent_SwapBlockSpaceList[j] != -1; j++) {
-                if (MBMasuLinkMasuIdGet(temp_s1->clink, temp_s1->cidx) == koopaEvent_SwapBlockSpaceList[j]) {
-                    var_s3++;
+                if (MBMasuLinkMasuIdGet(player->clink, player->cidx) == koopaEvent_SwapBlockSpaceList[j]) {
+                    count++;
                     break;
                 }
             }
         }
-        if (var_s3 < 2) {
+        if (count < 2) {
             return 0;
         } else {
             return 1;
@@ -739,23 +739,23 @@ void koopaEvent_RouletteStart(void) {
 }
 
 // Coins for an outcome, by stage of the game and the player's rank.
-s32 koopaEvent_CoinCostGet(s32 arg0, s32 arg1) {
-    s32 temp_s0;
+s32 koopaEvent_CoinCostGet(s32 kind, s32 playerNo) {
+    s32 turnTier;
     s32 playerRank;
 
-    temp_s0 = BoardGetTurnTier(CUR_TURN);
-    playerRank = BoardPlayerRankCalc(arg1);
-    return koopaEvent_CoinCostList[arg0][temp_s0][playerRank];
+    turnTier = BoardGetTurnTier(CUR_TURN);
+    playerRank = BoardPlayerRankCalc(playerNo);
+    return koopaEvent_CoinCostList[kind][turnTier][playerRank];
 }
 
 // Coins given to a player who has none.
 s32 koopaEvent_CoinGiftGet(s32 playerIndex) {
-    s32 temp_s0;
+    s32 turnTier;
     s32 playerRank;
 
-    temp_s0 = BoardGetTurnTier(CUR_TURN);
+    turnTier = BoardGetTurnTier(CUR_TURN);
     playerRank = BoardPlayerRankCalc(playerIndex);
-    return koopaEvent_CoinCostList[2][temp_s0][playerRank];
+    return koopaEvent_CoinCostList[2][turnTier][playerRank];
 }
 
 // Bring up the visiting player's status, then wait.
@@ -775,11 +775,11 @@ void koopaEvent_StatusShowNoWait(void) {
 
 // Outcome: the player pays coins.
 s32 koopaEvent_CoinTake(void) {
-    s32 temp_v0;
+    s32 cost;
 
-    temp_v0 = koopaEvent_CoinCostGet(0, koopaEvent_PlayerNo);
-    sprintf(koopaEvent_NumStr, koopaEvent_NumFormat, temp_v0);
-    if (GwPlayer[koopaEvent_PlayerNo].coin >= temp_v0) {
+    cost = koopaEvent_CoinCostGet(0, koopaEvent_PlayerNo);
+    sprintf(koopaEvent_NumStr, koopaEvent_NumFormat, cost);
+    if (GwPlayer[koopaEvent_PlayerNo].coin >= cost) {
         MBWinInsertOpen(0x420D, koopaEvent_NumStr, 0, 0, 0, 0);
     } else {
         MBWinInsertOpen(0x420E, koopaEvent_NumStr, 0, 0, 0, 0);
@@ -792,7 +792,7 @@ s32 koopaEvent_CoinTake(void) {
     MBMotionEndShiftSet(koopaEvent_Model, -1, 2);
     HuPrcSleep(14);
     HuAudFXPlay(0x29F);
-    MBCoinTakeCreate(koopaEvent_PlayerNo, -temp_v0);
+    MBCoinTakeCreate(koopaEvent_PlayerNo, -cost);
     MBPlayerVibrate(koopaEvent_PlayerNoLow, 3);
     HuPrcSleep(30);
     MBWinOpen(0x420F);
@@ -803,18 +803,16 @@ s32 koopaEvent_CoinTake(void) {
 
 // Outcome: every player pays coins.
 s32 koopaEvent_CoinTakeAll(void) {
-    s32 temp_v0;
-    s32 temp_v1;
-    s32 var_a0_2;
-    s32 var_s1;
-    s32 var_v0;
-    s32 var_v0_2;
+    s32 cost;
+    s32 coinsLeft;
+    s32 mostLeft;
+    s32 soundPlayer;
     s32 i;
 
-    temp_v0 = koopaEvent_CoinCostGet(1, koopaEvent_PlayerNo);
-    sprintf(koopaEvent_NumStr, koopaEvent_NumFormat, temp_v0);
+    cost = koopaEvent_CoinCostGet(1, koopaEvent_PlayerNo);
+    sprintf(koopaEvent_NumStr, koopaEvent_NumFormat, cost);
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        if (GwPlayer[i].coin < temp_v0) {
+        if (GwPlayer[i].coin < cost) {
             break;
         }
     }
@@ -833,17 +831,17 @@ s32 koopaEvent_CoinTakeAll(void) {
     MBMotionEndShiftSet(koopaEvent_Model, -1, 2);
     HuPrcSleep(14);
     HuAudFXPlay(0x29F);
-    var_a0_2 = -10000;
-    var_s1 = 0;
+    mostLeft = -10000;
+    soundPlayer = 0;
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_v1 = GwPlayer[i].coin - temp_v0;
-        if (var_a0_2 < temp_v1) {
-            var_a0_2 = temp_v1;
-            var_s1 = i;
+        coinsLeft = GwPlayer[i].coin - cost;
+        if (mostLeft < coinsLeft) {
+            mostLeft = coinsLeft;
+            soundPlayer = i;
         }
     }
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        MBCoinTakeCreateSound(i, -temp_v0, i == var_s1);
+        MBCoinTakeCreateSound(i, -cost, i == soundPlayer);
         MBPlayerVibrate(i, 3);
     }
 

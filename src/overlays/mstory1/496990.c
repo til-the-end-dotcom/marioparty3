@@ -1102,15 +1102,15 @@ void mstory1_BabyBowserCopyIdleWaluigi();
 // Process: create the copy of Baby Bowser and run its steps.
 void mstory1_BabyBowserCopyProcWaluigi(void) {
     omObjData *obj;
-    omObjData *temp_s0;
+    omObjData *original;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_BabyBowserCopyScriptWaluigi.obj = obj;
     mstory1_BabyBowserCopyScriptWaluigi.unk8 = 0;
-    temp_s0 = (&mstory1_BabyBowserCopyScriptWaluigi)[-1].obj;
-    obj->model[1] = Hu3DModelLink(temp_s0->model[1]);
+    original = (&mstory1_BabyBowserCopyScriptWaluigi)[-1].obj;
+    obj->model[1] = Hu3DModelLink(original->model[1]);
     obj->model[2] = Hu3DModelLink(mstory1_StageModelWaluigi);
-    Hu3DMotionCopy(obj->model[1], temp_s0->motion[1]);
+    Hu3DMotionCopy(obj->model[1], original->motion[1]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);

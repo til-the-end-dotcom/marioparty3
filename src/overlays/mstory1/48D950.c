@@ -1168,16 +1168,16 @@ void mstory1_BabyBowserCopyIdleDk();
 // Process: create the copy of Baby Bowser and run its steps.
 void mstory1_BabyBowserCopyProcDk(void) {
     omObjData *obj;
-    omObjData *temp_s0;
+    omObjData *original;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     mstory1_BabyBowserCopyScriptDk.obj = obj;
     mstory1_BabyBowserCopyScriptDk.unk8 = 0;
     mstory1_BabyBowserCopyScriptDk.unkC = 0;
-    temp_s0 = (&mstory1_BabyBowserCopyScriptDk)[-1].obj;
-    obj->model[1] = Hu3DModelLink(temp_s0->model[1]);
+    original = (&mstory1_BabyBowserCopyScriptDk)[-1].obj;
+    obj->model[1] = Hu3DModelLink(original->model[1]);
     obj->model[2] = Hu3DModelLink(mstory1_StageModelDk);
-    Hu3DMotionCopy(obj->model[1], temp_s0->motion[1]);
+    Hu3DMotionCopy(obj->model[1], original->motion[1]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);

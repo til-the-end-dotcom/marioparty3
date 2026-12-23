@@ -170,45 +170,45 @@ void spotlightSwim_EntryInit(void) {
 
     for (i = 0, work = spotlightSwim_Entry; i < 50; i++, work++) {
         work->obj = NULL;
-        work->unk_04 = 0;
-        work->unk_06 = 0;
-        work->unk_08 = 0;
-        work->unk_0A = 0;
-        work->unk_0C = 0;
-        work->unk_0E = 0;
-        work->unk_10 = 0;
-        work->unk_12 = 0;
-        work->unk_14 = 0;
-        work->unk_16 = 0;
-        work->unk_18 = 0;
-        work->unk_1C = 0;
-        work->unk_20 = 0;
-        work->unk_24 = 0;
-        work->unk_28 = 0;
-        work->unk_2C = 0;
-        work->unk_30 = 0;
-        work->unk_34 = 0;
-        work->unk_38 = 0;
-        work->unk_3C = 0;
-        work->unk_40 = -1;
-        work->unk_42 = -1;
-        work->unk_44.x = work->unk_44.y = work->unk_44.z = 0.0f;
-        work->unk_50.x = work->unk_50.y = work->unk_50.z = 0.0f;
-        work->unk_5C.x = work->unk_5C.y = work->unk_5C.z = 0.0f;
-        work->unk_68 = 0.0f;
-        work->unk_6C = 0.0f;
-        work->unk_70 = 0.0f;
-        work->unk_74 = 0.0f;
-        work->unk_78.x = work->unk_78.y = work->unk_78.z = 0.0f;
+        work->unused_04 = 0;
+        work->unused_06 = 0;
+        work->unused_08 = 0;
+        work->unused_0A = 0;
+        work->unused_0C = 0;
+        work->unused_0E = 0;
+        work->unused_10 = 0;
+        work->unused_12 = 0;
+        work->unused_14 = 0;
+        work->unused_16 = 0;
+        work->unused_18 = 0;
+        work->unused_1C = 0;
+        work->unused_20 = 0;
+        work->unused_24 = 0;
+        work->unused_28 = 0;
+        work->unused_2C = 0;
+        work->unused_30 = 0;
+        work->unused_34 = 0;
+        work->unused_38 = 0;
+        work->unused_3C = 0;
+        work->unused_40 = -1;
+        work->unused_42 = -1;
+        work->lampPos.x = work->lampPos.y = work->lampPos.z = 0.0f;
+        work->beamRot.x = work->beamRot.y = work->beamRot.z = 0.0f;
+        work->unused_5C.x = work->unused_5C.y = work->unused_5C.z = 0.0f;
+        work->unused_68 = 0.0f;
+        work->unused_6C = 0.0f;
+        work->unused_70 = 0.0f;
+        work->unused_74 = 0.0f;
+        work->unused_78.x = work->unused_78.y = work->unused_78.z = 0.0f;
     }
 }
 
 // Clear a player's pad input.
-void spotlightSwim_PadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void spotlightSwim_PadClear(s32 playerNo) {
+    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
+    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
+    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
+    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
 }
 
 // Play a sound on a channel, stopping the one already there.
@@ -228,8 +228,8 @@ void spotlightSwim_CharSoundPlay(s32 sound, s16 channel) {
 }
 
 // Random number from 0 to the limit minus 1.
-s32 spotlightSwim_Random(s32 arg0) {
-    return (s32)(rand8() & 0xFF) % arg0;
+s32 spotlightSwim_Random(s32 limit) {
+    return (s32)(rand8() & 0xFF) % limit;
 }
 
 // Start a motion.
@@ -311,7 +311,7 @@ void spotlightSwim_StageAdd(void) {
     spotlightSwim_Entry[0].obj = omAddObj(500, 1, 0, -1, spotlightSwim_StageCreate);
 }
 
-// Scroll the floating model across and bob it and the swimmer with the water.
+// Bob the floating model and the swimmer with the water, and drift the model across the pool.
 void spotlightSwim_FloatUpdate(omObjData *obj) {
     SpotlightSwimTimer *timer = (SpotlightSwimTimer *)&spotlightSwim_FloatObj;
 
@@ -431,21 +431,21 @@ void spotlightSwim_ShadowUpdate(omObjData *obj) {
         spotlightSwim_ShadowZ = obj->trans.z + 35.0f;
     } else {
         angle = spotlightSwim_AngleAdd(obj->rot.y, -90.0f);
-        slot->unk44.x = obj->trans.x - cosdf(angle) * 50.0f;
-        slot->unk44.z = sindf(angle) * 50.0f + obj->trans.z + 60.0f;
+        slot->pos.x = obj->trans.x - cosdf(angle) * 50.0f;
+        slot->pos.z = sindf(angle) * 50.0f + obj->trans.z + 60.0f;
     }
-    slot->unk44.y = obj->trans.y - spotlightSwim_ShadowDepth[obj->work[1]][spotlightSwim_SwimmerMotion] - 25.0f;
+    slot->pos.y = obj->trans.y - spotlightSwim_ShadowDepth[obj->work[1]][spotlightSwim_SwimmerMotion] - 25.0f;
     if (spotlightSwim_SwimmerDive == 2 || spotlightSwim_State == 5) {
         Hu3DModelScaleSet(obj->model[5], 0.6f, 0.5f, 1.0f);
     } else {
         Hu3DModelScaleSet(obj->model[5], 0.8f, 0.6f, 1.0f);
     }
-    Hu3DModelPosSet(obj->model[5], slot->unk44.x, -200.0f, slot->unk44.z);
+    Hu3DModelPosSet(obj->model[5], slot->pos.x, -200.0f, slot->pos.z);
 }
 
 // Pick the swimmer's motion from the dive state and the stick.
 void spotlightSwim_SwimMotionUpdate(omObjData *obj) {
-    if (spotlightSwim_Swimmer.unk4 == 2) {
+    if (spotlightSwim_Swimmer.dive == 2) {
         if (spotlightSwim_SwimmerMotion != 2 && spotlightSwim_SwimmerMotion != 3) {
             Hu3DMotionSpeedSet(obj->model[0], -1.0f);
             spotlightSwim_SwimmerMotion = 2;
@@ -460,7 +460,7 @@ void spotlightSwim_SwimMotionUpdate(omObjData *obj) {
                 spotlightSwim_SwimmerMotion = 3;
             }
         }
-    } else if (spotlightSwim_Swimmer.unk4 == 1) {
+    } else if (spotlightSwim_Swimmer.dive == 1) {
         if (spotlightSwim_SwimmerMotion != 1) {
             spotlightSwim_MotionSetRange(obj, 1, 0, 5, 0);
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
@@ -513,7 +513,7 @@ void spotlightSwim_SwimEndUpdate(omObjData *obj) {
             if (obj->trans.z <= -440.0f) {
                 obj->trans.z += 50.0f;
             }
-            if (spotlightSwim_Swimmer.unk4 == 1) {
+            if (spotlightSwim_Swimmer.dive == 1) {
                 spotlightSwim_RippleStart = 1;
                 spotlightSwim_ShadowUpdate(obj);
             }
@@ -530,76 +530,77 @@ void spotlightSwim_SwimEndUpdate(omObjData *obj) {
     }
 }
 
-typedef struct SpotSwimTarget {
-    /* 0x00 */ s8 unk0;
-    /* 0x01 */ s8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-} SpotSwimTarget;
-extern SpotSwimTarget spotlightSwim_Ripple;
+typedef struct SpotSwimRipple {
+    /* 0x00 */ s8 state;
+    /* 0x01 */ s8 timer;
+    /* 0x02 */ u8 alpha1;
+    /* 0x03 */ u8 alpha2;
+    /* 0x04 */ f32 x1;
+    /* 0x08 */ f32 x2;
+    /* 0x0C */ f32 z1;
+    /* 0x10 */ f32 z2;
+} SpotSwimRipple;
+extern SpotSwimRipple spotlightSwim_Ripple;
 extern s8 spotlightSwim_SwimmerDive;
 
 // Show the two fading rings after a dive or surfacing.
 void spotlightSwim_RippleUpdate(omObjData *obj) {
     f32 y;
 
-    switch (spotlightSwim_Ripple.unk0) {
+    switch (spotlightSwim_Ripple.state) {
         case 0:
             if (spotlightSwim_RippleStart != 0) {
-                spotlightSwim_Ripple.unk1 = 0;
-                spotlightSwim_Ripple.unk0 = 1;
+                spotlightSwim_Ripple.timer = 0;
+                spotlightSwim_Ripple.state = 1;
                 spotlightSwim_RippleStart = 0;
             }
             break;
         case 1:
-            if (spotlightSwim_Ripple.unk1 == 0) {
+            if (spotlightSwim_Ripple.timer == 0) {
                 Hu3DMotionTimeSet(obj->model[6], 0.0f);
                 Hu3DModelAttrChange(obj->model[6], 4, 0);
                 if (obj->work[1] != 5) {
-                    spotlightSwim_Ripple.unk4 = obj->trans.x;
-                    spotlightSwim_Ripple.unkC = obj->trans.z;
+                    spotlightSwim_Ripple.x1 = obj->trans.x;
+                    spotlightSwim_Ripple.z1 = obj->trans.z;
                 } else {
-                    spotlightSwim_Ripple.unk4 = obj->trans.x - sindf(obj->rot.y) * 50.0f;
-                    spotlightSwim_Ripple.unkC = obj->trans.z - cosdf(obj->rot.y) * 50.0f;
+                    spotlightSwim_Ripple.x1 = obj->trans.x - sindf(obj->rot.y) * 50.0f;
+                    spotlightSwim_Ripple.z1 = obj->trans.z - cosdf(obj->rot.y) * 50.0f;
                 }
-                spotlightSwim_Ripple.unk2 = 0xFF;
-                Hu3DModelTPLvlSet(obj->model[6], spotlightSwim_Ripple.unk2);
-            } else if (spotlightSwim_Ripple.unk1 >= 5) {
-                if (spotlightSwim_Ripple.unk2 > 35) {
-                    spotlightSwim_Ripple.unk2 -= 20;
+                spotlightSwim_Ripple.alpha1 = 0xFF;
+                Hu3DModelTPLvlSet(obj->model[6], spotlightSwim_Ripple.alpha1);
+            } else if (spotlightSwim_Ripple.timer >= 5) {
+                if (spotlightSwim_Ripple.alpha1 > 35) {
+                    spotlightSwim_Ripple.alpha1 -= 20;
                 } else {
                     Hu3DModelAttrChange(obj->model[6], 4, 4);
-                    spotlightSwim_Ripple.unk2 = 0;
+                    spotlightSwim_Ripple.alpha1 = 0;
                 }
-                Hu3DModelTPLvlSet(obj->model[6], spotlightSwim_Ripple.unk2);
+                Hu3DModelTPLvlSet(obj->model[6], spotlightSwim_Ripple.alpha1);
             }
-            if (spotlightSwim_Ripple.unk1 == 8) {
+            // The second ring. For character 5 this moves the first ring again instead.
+            if (spotlightSwim_Ripple.timer == 8) {
                 Hu3DMotionTimeSet(obj->model[7], 0.0f);
                 Hu3DModelAttrChange(obj->model[7], 4, 0);
                 if (obj->work[1] != 5) {
-                    spotlightSwim_Ripple.unk8 = obj->trans.x;
-                    spotlightSwim_Ripple.unk10 = obj->trans.z;
+                    spotlightSwim_Ripple.x2 = obj->trans.x;
+                    spotlightSwim_Ripple.z2 = obj->trans.z;
                 } else {
-                    spotlightSwim_Ripple.unk4 = obj->trans.x - sindf(obj->rot.y) * 50.0f;
-                    spotlightSwim_Ripple.unkC = obj->trans.z - cosdf(obj->rot.y) * 50.0f;
+                    spotlightSwim_Ripple.x1 = obj->trans.x - sindf(obj->rot.y) * 50.0f;
+                    spotlightSwim_Ripple.z1 = obj->trans.z - cosdf(obj->rot.y) * 50.0f;
                 }
-                spotlightSwim_Ripple.unk3 = 0xFF;
-                Hu3DModelTPLvlSet(obj->model[7], spotlightSwim_Ripple.unk3);
-            } else if (spotlightSwim_Ripple.unk1 >= 10) {
-                if (spotlightSwim_Ripple.unk3 > 35) {
-                    spotlightSwim_Ripple.unk3 -= 20;
+                spotlightSwim_Ripple.alpha2 = 0xFF;
+                Hu3DModelTPLvlSet(obj->model[7], spotlightSwim_Ripple.alpha2);
+            } else if (spotlightSwim_Ripple.timer >= 10) {
+                if (spotlightSwim_Ripple.alpha2 > 35) {
+                    spotlightSwim_Ripple.alpha2 -= 20;
                 } else {
                     Hu3DModelAttrChange(obj->model[7], 4, 4);
-                    spotlightSwim_Ripple.unk3 = 0;
-                    spotlightSwim_Ripple.unk0 = 0;
+                    spotlightSwim_Ripple.alpha2 = 0;
+                    spotlightSwim_Ripple.state = 0;
                 }
-                Hu3DModelTPLvlSet(obj->model[7], spotlightSwim_Ripple.unk3);
+                Hu3DModelTPLvlSet(obj->model[7], spotlightSwim_Ripple.alpha2);
             }
-            spotlightSwim_Ripple.unk1++;
+            spotlightSwim_Ripple.timer++;
             break;
     }
     if (spotlightSwim_State == 3 && spotlightSwim_SwimmerDive != 1) {
@@ -613,8 +614,8 @@ void spotlightSwim_RippleUpdate(omObjData *obj) {
         Hu3DModelScaleSet(obj->model[7], 1.7f, 1.7f, 1.7f);
     }
     y = spotlightSwim_WaterY[0] + -200.0f + 3.0f;
-    Hu3DModelPosSet(obj->model[6], spotlightSwim_Ripple.unk4, y, spotlightSwim_Ripple.unkC);
-    Hu3DModelPosSet(obj->model[7], spotlightSwim_Ripple.unk8, y, spotlightSwim_Ripple.unk10);
+    Hu3DModelPosSet(obj->model[6], spotlightSwim_Ripple.x1, y, spotlightSwim_Ripple.z1);
+    Hu3DModelPosSet(obj->model[7], spotlightSwim_Ripple.x2, y, spotlightSwim_Ripple.z2);
 }
 
 // Leave a wake behind a moving swimmer.
@@ -627,12 +628,12 @@ void spotlightSwim_WakeUpdate(omObjData *obj) {
     s8 side;
     s8 i;
 
-    if (spotlightSwim_Swimmer.unk4 <= 0) {
+    if (spotlightSwim_Swimmer.dive <= 0) {
         index = obj->work[1];
         if (spotlightSwim_SwimmerMotion == 0) {
             if (spotlightSwim_WakeTime == 0) {
                 spotlightSwim_WakeNo = (spotlightSwim_WakeNo + 1) & 3;
-                side = spotlightSwim_Swimmer.unk1 != 0;
+                side = spotlightSwim_Swimmer.edgeHit != 0;
                 angle = spotlightSwim_AngleAdd(obj->rot.y, -90.0f);
                 spotlightSwim_WakePos[spotlightSwim_WakeNo + 1].x = obj->trans.x - spotlightSwim_WakeOffset[index][side] * cosdf(angle);
                 angle = sindf(angle);
@@ -672,7 +673,8 @@ void spotlightSwim_BubbleStart(omObjData *obj) {
     }
 }
 
-// FALSE when the stick pushes past the side of the pool.
+// FALSE when the stick pushes past the side of the pool, and set bit 0 of the swimmer's edgeHit
+// (SpotPlayer[9] is that byte).
 s8 spotlightSwim_CanMoveX(omObjData *obj) {
     if ((D_800CBB6E_main[obj->work[3]] < 3 && obj->trans.x <= -450.0f) || (D_800CBB6E_main[obj->work[3]] >= 4 && 450.0f <= obj->trans.x)) {
         spotlightSwim_SpotPlayer[9] |= 1;
@@ -707,23 +709,23 @@ void spotlightSwim_ComStickFromAngle(omObjData *obj) {
     }
     switch (quadrant) {
         case 0:
-            D_800CBB6E_main[pad] = angle * spotlightSwim_Swimmer.unkC;
-            D_800D20A1_main[pad] = 0.0f - (90.0f - angle) * spotlightSwim_Swimmer.unkC;
+            D_800CBB6E_main[pad] = angle * spotlightSwim_Swimmer.stickScale;
+            D_800D20A1_main[pad] = 0.0f - (90.0f - angle) * spotlightSwim_Swimmer.stickScale;
             break;
         case 1:
             angle -= 90.0f;
-            D_800CBB6E_main[pad] = (90.0f - angle) * spotlightSwim_Swimmer.unkC;
-            D_800D20A1_main[pad] = angle * spotlightSwim_Swimmer.unkC;
+            D_800CBB6E_main[pad] = (90.0f - angle) * spotlightSwim_Swimmer.stickScale;
+            D_800D20A1_main[pad] = angle * spotlightSwim_Swimmer.stickScale;
             break;
         case 2:
             angle -= 180.0f;
-            D_800CBB6E_main[pad] = 0.0f - angle * spotlightSwim_Swimmer.unkC;
-            D_800D20A1_main[pad] = (90.0f - angle) * spotlightSwim_Swimmer.unkC;
+            D_800CBB6E_main[pad] = 0.0f - angle * spotlightSwim_Swimmer.stickScale;
+            D_800D20A1_main[pad] = (90.0f - angle) * spotlightSwim_Swimmer.stickScale;
             break;
         case 3:
             angle -= 270.0f;
-            D_800CBB6E_main[pad] = 0.0f - (90.0f - angle) * spotlightSwim_Swimmer.unkC;
-            D_800D20A1_main[pad] = 0.0f - angle * spotlightSwim_Swimmer.unkC;
+            D_800CBB6E_main[pad] = 0.0f - (90.0f - angle) * spotlightSwim_Swimmer.stickScale;
+            D_800D20A1_main[pad] = 0.0f - angle * spotlightSwim_Swimmer.stickScale;
             break;
     }
 }
@@ -745,7 +747,7 @@ void spotlightSwim_SwimMove(omObjData *obj) {
     } else if (stickY < -63) {
         stickY = -63;
     }
-    spotlightSwim_Swimmer.unk1 = 0;
+    spotlightSwim_Swimmer.edgeHit = 0;
     if (spotlightSwim_CanMoveX(obj)) {
         obj->trans.x += stickX / spotlightSwim_SwimSpeedDiv;
     }
@@ -771,7 +773,9 @@ extern s16 spotlightSwim_SpotDist[];
 extern s8 spotlightSwim_ComCornerFlag;
 extern f32 spotlightSwim_SpotAngle[];
 
-// Computer swimmer: decide where to go and when to dive.
+// Computer swimmer: pick the movement mode and heading, and decide when to dive and surface. It
+// dives (more likely at a higher level) when all three lights are close, and surfaces early at
+// levels 2 and 3 once a light has moved far off.
 void spotlightSwim_ComSwimmerThink(omObjData *obj) {
     s8 edge;
     s8 hi;
@@ -837,41 +841,41 @@ void spotlightSwim_ComSwimmerThink(omObjData *obj) {
                 break;
         }
         spotlightSwim_ComDirNo = spotlightSwim_ComCornerTbl[r][0];
-        spotlightSwim_Swimmer.unk3 = spotlightSwim_ComCornerTbl[r][1];
+        spotlightSwim_Swimmer.comTurnSide = spotlightSwim_ComCornerTbl[r][1];
     }
     if (obj->trans.x >= -150.0f && obj->trans.x <= 150.0f) {
         if (obj->trans.z >= -200.0f && obj->trans.z <= 10.0f) {
-            if (mid >= 2 && spotlightSwim_Swimmer.unk5 != 0) {
+            if (mid >= 2 && spotlightSwim_Swimmer.comMode != 0) {
                 spotlightSwim_ComCornerFlag = 0;
-                spotlightSwim_Swimmer.unk5 = 2;
+                spotlightSwim_Swimmer.comMode = 2;
             }
         }
     }
-    if (spotlightSwim_Swimmer.unk4 == 0) {
-        if ((mid == 3 && lo == 2) || (mid == 3 && spotlightSwim_Swimmer.unk1 == mid)) {
+    if (spotlightSwim_Swimmer.dive == 0) {
+        if ((mid == 3 && lo == 2) || (mid == 3 && spotlightSwim_Swimmer.edgeHit == mid)) {
             r = spotlightSwim_Random(250);
             r += spotlightSwim_Random(250);
             if (spotlightSwim_TimeLeft >= 451) {
                 r >>= 1;
             }
-            if (r < spotlightSwim_ComDiveChance[spotlightSwim_Swimmer.unk0]) {
-                spotlightSwim_Swimmer.unk4 = 1;
+            if (r < spotlightSwim_ComDiveChance[spotlightSwim_Swimmer.level]) {
+                spotlightSwim_Swimmer.dive = 1;
                 spotlightSwim_ShadowUpdate(obj);
                 spotlightSwim_CharSoundPlay(0, obj->work[0]);
             }
         }
-    } else if (spotlightSwim_Swimmer.unk4 == 1) {
-        if (hi > 0 && spotlightSwim_Swimmer.unk0 >= 2) {
-            spotlightSwim_Swimmer.unk4 = 2;
+    } else if (spotlightSwim_Swimmer.dive == 1) {
+        if (hi > 0 && spotlightSwim_Swimmer.level >= 2) {
+            spotlightSwim_Swimmer.dive = 2;
             spotlightSwim_ShadowUpdate(obj);
             spotlightSwim_RippleStart = 1;
             spotlightSwim_CharSoundPlay(2, obj->work[0]);
         }
     }
-    switch (spotlightSwim_Swimmer.unk5) {
+    switch (spotlightSwim_Swimmer.comMode) {
         case 0:
-            if ((s16)spotlightSwim_Random(100) < 10 || spotlightSwim_Swimmer.unk1 != 0) {
-                spotlightSwim_Swimmer.unk5 = 1;
+            if ((s16)spotlightSwim_Random(100) < 10 || spotlightSwim_Swimmer.edgeHit != 0) {
+                spotlightSwim_Swimmer.comMode = 1;
             }
             break;
         case 1:
@@ -881,37 +885,37 @@ void spotlightSwim_ComSwimmerThink(omObjData *obj) {
                 }
             } else {
                 r = spotlightSwim_Random(100);
-                if (r < 5 || spotlightSwim_Swimmer.unk1 == 1 || spotlightSwim_Swimmer.unk1 == 2) {
+                if (r < 5 || spotlightSwim_Swimmer.edgeHit == 1 || spotlightSwim_Swimmer.edgeHit == 2) {
                     spotlightSwim_ComDirNo = spotlightSwim_Random(15);
-                    spotlightSwim_Swimmer.unk3 = spotlightSwim_Random(2);
+                    spotlightSwim_Swimmer.comTurnSide = spotlightSwim_Random(2);
                 } else if (r >= 85) {
-                    spotlightSwim_Swimmer.unk5 = 0;
+                    spotlightSwim_Swimmer.comMode = 0;
                 }
                 if (obj->trans.x <= -420.0f || obj->trans.x >= 420.0f) {
-                    spotlightSwim_Swimmer.unk8 = spotlightSwim_Random(2) == 0 ? 180.0f : 0.0f;
-                    spotlightSwim_Swimmer.unk5 = 0;
+                    spotlightSwim_Swimmer.heading = spotlightSwim_Random(2) == 0 ? 180.0f : 0.0f;
+                    spotlightSwim_Swimmer.comMode = 0;
                 }
                 if (obj->trans.z <= -420.0f || obj->trans.z >= 230.0f) {
-                    spotlightSwim_Swimmer.unk8 = spotlightSwim_Random(2) != 0 ? 90.0f : 270.0f;
-                    spotlightSwim_Swimmer.unk5 = 0;
+                    spotlightSwim_Swimmer.heading = spotlightSwim_Random(2) != 0 ? 90.0f : 270.0f;
+                    spotlightSwim_Swimmer.comMode = 0;
                 }
             }
             a = spotlightSwim_AngleAdd(atan2df(spotlightSwim_ComDirX[spotlightSwim_ComDirNo] - obj->trans.x, spotlightSwim_ComDirY[spotlightSwim_ComDirNo] - obj->trans.z), 0.0f);
-            if (spotlightSwim_Swimmer.unk3 != 0) {
-                spotlightSwim_Swimmer.unk8 = spotlightSwim_AngleAdd(a, 90.0f);
+            if (spotlightSwim_Swimmer.comTurnSide != 0) {
+                spotlightSwim_Swimmer.heading = spotlightSwim_AngleAdd(a, 90.0f);
             } else {
-                spotlightSwim_Swimmer.unk8 = spotlightSwim_AngleAdd(a, 270.0f);
+                spotlightSwim_Swimmer.heading = spotlightSwim_AngleAdd(a, 270.0f);
             }
             break;
         case 2:
-            spotlightSwim_Swimmer.unk8 = ((minA + maxA + 360) >> 1) % 360;
+            spotlightSwim_Swimmer.heading = ((minA + maxA + 360) >> 1) % 360;
             if (obj->trans.x <= -420.0f || obj->trans.x >= 420.0f) {
-                spotlightSwim_Swimmer.unk8 = spotlightSwim_Random(2) == 0 ? 180.0f : 0.0f;
-                spotlightSwim_Swimmer.unk5 = 0;
+                spotlightSwim_Swimmer.heading = spotlightSwim_Random(2) == 0 ? 180.0f : 0.0f;
+                spotlightSwim_Swimmer.comMode = 0;
             }
             if (obj->trans.z <= -420.0f || obj->trans.z >= 230.0f) {
-                spotlightSwim_Swimmer.unk8 = spotlightSwim_Random(2) != 0 ? 90.0f : 270.0f;
-                spotlightSwim_Swimmer.unk5 = 0;
+                spotlightSwim_Swimmer.heading = spotlightSwim_Random(2) != 0 ? 90.0f : 270.0f;
+                spotlightSwim_Swimmer.comMode = 0;
             }
             break;
     }
@@ -927,23 +931,23 @@ void spotlightSwim_ComSwimmerUpdate(omObjData *obj) {
         spotlightSwim_SwimEndUpdate(obj);
         return;
     }
-    spotlightSwim_Swimmer.unkC = 1.2f;
-    switch (spotlightSwim_Swimmer.unk4) {
+    spotlightSwim_Swimmer.stickScale = 1.2f;
+    switch (spotlightSwim_Swimmer.dive) {
         case 0:
-            spotlightSwim_Swimmer.unk2 = 0;
+            spotlightSwim_Swimmer.comReachedPoint = 0;
             spotlightSwim_ComSwimmerThink(obj);
             break;
         case 1:
             spotlightSwim_DiveTime++;
-            if (spotlightSwim_Swimmer.unk2 != 0) {
+            if (spotlightSwim_Swimmer.comReachedPoint != 0) {
                 spotlightSwim_ComSwimmerThink(obj);
             } else {
-                spotlightSwim_Swimmer.unk8 = spotlightSwim_AngleAdd(atan2df(spotlightSwim_ComDirX[14] - obj->trans.x, spotlightSwim_ComDirY[14] - obj->trans.z), 0.0f);
+                spotlightSwim_Swimmer.heading = spotlightSwim_AngleAdd(atan2df(spotlightSwim_ComDirX[14] - obj->trans.x, spotlightSwim_ComDirY[14] - obj->trans.z), 0.0f);
                 if (spotlightSwim_ComDirX[14] - 10 <= obj->trans.x && obj->trans.x <= spotlightSwim_ComDirX[14] + 10 && spotlightSwim_ComDirY[14] - 10 <= obj->trans.z && obj->trans.z <= spotlightSwim_ComDirY[14] + 10) {
-                    spotlightSwim_Swimmer.unk2 = 1;
+                    spotlightSwim_Swimmer.comReachedPoint = 1;
                 }
-                if (spotlightSwim_DiveTime >= 30 || spotlightSwim_Swimmer.unk0 < 2) {
-                    spotlightSwim_Swimmer.unk2 = 1;
+                if (spotlightSwim_DiveTime >= 30 || spotlightSwim_Swimmer.level < 2) {
+                    spotlightSwim_Swimmer.comReachedPoint = 1;
                 }
             }
             if (spotlightSwim_DiveTime < 11) {
@@ -958,22 +962,22 @@ void spotlightSwim_ComSwimmerUpdate(omObjData *obj) {
                 spotlightSwim_BubbleStart(obj);
             }
             if (spotlightSwim_DiveTime >= 90) {
-                spotlightSwim_Swimmer.unk4 = 2;
+                spotlightSwim_Swimmer.dive = 2;
                 spotlightSwim_ShadowUpdate(obj);
                 spotlightSwim_RippleStart = 1;
                 spotlightSwim_CharSoundPlay(2, obj->work[0]);
             }
             break;
         case 2:
-            spotlightSwim_Swimmer.unkC = 0.0f;
+            spotlightSwim_Swimmer.stickScale = 0.0f;
             if (++spotlightSwim_DiveRestTime >= 40) {
                 spotlightSwim_DiveTime = 0;
                 spotlightSwim_DiveRestTime = 0;
-                spotlightSwim_Swimmer.unk4 = 0;
+                spotlightSwim_Swimmer.dive = 0;
             }
             break;
     }
-    obj->rot.y = spotlightSwim_Swimmer.unk8;
+    obj->rot.y = spotlightSwim_Swimmer.heading;
     spotlightSwim_ComStickFromAngle(obj);
     if (abs(D_800CBB6E_main[obj->work[3]]) >= 6 || abs(D_800D20A1_main[obj->work[3]]) >= 6) {
         spotlightSwim_SwimSoundPlay(obj);
@@ -989,11 +993,11 @@ void spotlightSwim_SwimmerUpdate(omObjData *obj) {
         spotlightSwim_SwimEndUpdate(obj);
         return;
     }
-    switch (spotlightSwim_Swimmer.unk4) {
+    switch (spotlightSwim_Swimmer.dive) {
         case 0:
             if (D_800D5558_main[obj->work[3]] & 0x8000) {
                 spotlightSwim_ShadowUpdate(obj);
-                spotlightSwim_Swimmer.unk4 = 1;
+                spotlightSwim_Swimmer.dive = 1;
                 spotlightSwim_CharSoundPlay(0, obj->work[0]);
             }
             break;
@@ -1008,13 +1012,13 @@ void spotlightSwim_SwimmerUpdate(omObjData *obj) {
                 spotlightSwim_BubbleStart(obj);
             }
             if (!((u16)D_800CDA7C_main[obj->work[3]] & 0x8000) && spotlightSwim_DiveTime >= 15) {
-                spotlightSwim_Swimmer.unk4 = 2;
+                spotlightSwim_Swimmer.dive = 2;
                 spotlightSwim_ShadowUpdate(obj);
                 spotlightSwim_RippleStart = 1;
                 spotlightSwim_CharSoundPlay(2, obj->work[0]);
             }
             if (spotlightSwim_DiveTime >= 90) {
-                spotlightSwim_Swimmer.unk4 = 2;
+                spotlightSwim_Swimmer.dive = 2;
                 spotlightSwim_ShadowUpdate(obj);
                 spotlightSwim_RippleStart = 1;
                 spotlightSwim_CharSoundPlay(2, obj->work[0]);
@@ -1024,7 +1028,7 @@ void spotlightSwim_SwimmerUpdate(omObjData *obj) {
             D_800CBB6E_main[obj->work[3]] = 0;
             D_800D20A1_main[obj->work[3]] = 0;
             if (++spotlightSwim_DiveRestTime >= 40) {
-                spotlightSwim_Swimmer.unk4 = 0;
+                spotlightSwim_Swimmer.dive = 0;
                 spotlightSwim_DiveTime = 0;
                 spotlightSwim_DiveRestTime = 0;
             }
@@ -1119,24 +1123,24 @@ void spotlightSwim_SwimmerCreate(omObjData *obj) {
     spotlightSwim_SwimSpeedDiv = 7.0f;
     spotlightSwim_ComCornerFlag = 0;
     spotlightSwim_ComDirNo = 0;
-    spotlightSwim_Swimmer.unk1 = 0;
-    spotlightSwim_Swimmer.unk2 = 0;
-    spotlightSwim_Swimmer.unk3 = 0;
-    spotlightSwim_Swimmer.unk4 = 0;
-    spotlightSwim_Swimmer.unk5 = 0;
-    spotlightSwim_Swimmer.unk8 = 0.0f;
-    spotlightSwim_Swimmer.unkC = 0.0f;
-    spotlightSwim_Swimmer.unk10 = 0.0f;
-    spotlightSwim_Swimmer.unk0 = GwPlayer[obj->work[0]].cpu_difficulty;
+    spotlightSwim_Swimmer.edgeHit = 0;
+    spotlightSwim_Swimmer.comReachedPoint = 0;
+    spotlightSwim_Swimmer.comTurnSide = 0;
+    spotlightSwim_Swimmer.dive = 0;
+    spotlightSwim_Swimmer.comMode = 0;
+    spotlightSwim_Swimmer.heading = 0.0f;
+    spotlightSwim_Swimmer.stickScale = 0.0f;
+    spotlightSwim_Swimmer.unused10 = 0.0f;
+    spotlightSwim_Swimmer.level = GwPlayer[obj->work[0]].cpu_difficulty;
     spotlightSwim_RippleStart = 0;
-    spotlightSwim_Ripple.unk1 = 0;
-    spotlightSwim_Ripple.unk0 = 0;
-    spotlightSwim_Ripple.unk2 = 0xFF;
-    spotlightSwim_Ripple.unk3 = 0xFF;
-    spotlightSwim_Ripple.unk4 = 1000.0f;
-    spotlightSwim_Ripple.unk8 = 1000.0f;
-    spotlightSwim_Ripple.unkC = 0.0f;
-    spotlightSwim_Ripple.unk10 = 0.0f;
+    spotlightSwim_Ripple.timer = 0;
+    spotlightSwim_Ripple.state = 0;
+    spotlightSwim_Ripple.alpha1 = 0xFF;
+    spotlightSwim_Ripple.alpha2 = 0xFF;
+    spotlightSwim_Ripple.x1 = 1000.0f;
+    spotlightSwim_Ripple.x2 = 1000.0f;
+    spotlightSwim_Ripple.z1 = 0.0f;
+    spotlightSwim_Ripple.z2 = 0.0f;
     obj->work[3] = GwPlayer[obj->work[0]].pad;
     if (GwPlayer[obj->work[0]].stat & 1) {
         spotlightSwim_SwimmerIsHuman = 0;
@@ -1263,7 +1267,8 @@ void spotlightSwim_ComSpotAimOne(omObjData *obj, f32 x, f32 y) {
     }
 }
 
-// Computer spotlight: wander or close in on the swimmer.
+// Computer spotlight: wander until its reaction time passes, then steer at the swimmer, either on
+// both axes at once or along the longer axis only (a random pick).
 void spotlightSwim_ComSpotThink(omObjData *obj) {
     s32 index = obj->work[1];
     SpotlightSwimObjSlot84 *slot = &spotlightSwim_SpotSlot[index];
@@ -1281,22 +1286,22 @@ void spotlightSwim_ComSpotThink(omObjData *obj) {
 
         mask = flags;
         mask |= 1 << (spotlightSwim_HumanSpotNo - 1);
-        if (flags == mask && spotlightSwim_Swimmer.unk4 <= 0) {
+        if (flags == mask && spotlightSwim_Swimmer.dive <= 0) {
             if (obj->work[0] & 1) {
-                goto chase;
+                goto aimBoth;
             }
-            goto flee;
+            goto aimOne;
         }
-    } else if (spotlightSwim_CaughtMask != 0 && spotlightSwim_Swimmer.unk4 <= 0) {
+    } else if (spotlightSwim_CaughtMask != 0 && spotlightSwim_Swimmer.dive <= 0) {
         if (wander->level == 3) {
             if (obj->work[0] & 1) {
-                goto chase;
+                goto aimBoth;
             }
-            goto flee;
+            goto aimOne;
         }
         row = 1;
     }
-    if (spotlightSwim_Swimmer.unk4 == 1) {
+    if (spotlightSwim_Swimmer.dive == 1) {
         row = 0;
     } else {
         s8 flags = spotlightSwim_CaughtMask;
@@ -1304,31 +1309,31 @@ void spotlightSwim_ComSpotThink(omObjData *obj) {
         mask = flags;
         mask |= 1 << index;
         if (flags == mask) {
-            goto chase;
+            goto aimBoth;
         }
     }
-    if (spotlightSwim_Swimmer.unk4 != 2) {
+    if (spotlightSwim_Swimmer.dive != 2) {
         wander->timer++;
         if (wander->timer >= spotlightSwim_ComReactTbl[wander->level].frames[row]) {
             if (wander->timer == spotlightSwim_ComReactTbl[wander->level].frames[row]) {
-                slot->unk06 = spotlightSwim_Random(2);
+                slot->comAimMode = spotlightSwim_Random(2);
             }
             if (wander->timer >= 60) {
                 wander->timer = spotlightSwim_Random(5);
                 return;
             }
-            if (slot->unk06 == 0) {
-                goto flee;
+            if (slot->comAimMode == 0) {
+                goto aimOne;
             }
-            goto chase;
+            goto aimBoth;
         }
         spotlightSwim_ComSpotWander(obj);
         return;
     }
-chase:
+aimBoth:
     spotlightSwim_ComSpotAimBoth(obj, spotlightSwim_SwimmerScreenPos[0], spotlightSwim_SwimmerScreenPos[1]);
     return;
-flee:
+aimOne:
     spotlightSwim_ComSpotAimOne(obj, spotlightSwim_SwimmerScreenPos[0], spotlightSwim_SwimmerScreenPos[1]);
 }
 
@@ -1344,7 +1349,7 @@ void spotlightSwim_SpotCheck(omObjData *obj) {
     dist = sqrtf(dx * dx + dy * dy);
     spotlightSwim_SpotDist[index] = dist;
     spotlightSwim_SpotAngle[index] = spotlightSwim_AngleAdd(atan2df(obj->trans.x - spotlightSwim_SwimmerScreenPos[0], obj->trans.y - spotlightSwim_SwimmerScreenPos[1]), 0.0f);
-    if (spotlightSwim_Swimmer.unk4 != 1) {
+    if (spotlightSwim_Swimmer.dive != 1) {
         if (dist < 24) {
             spotlightSwim_CaughtMask |= 1 << index;
         } else {
@@ -1372,8 +1377,8 @@ void spotlightSwim_SpotUpdate(omObjData *obj) {
         return;
     }
     spotlightSwim_ComSpotThink(obj);
-    slot->unk14 = spotlightSwim_SpotDirGet(obj);
-    switch (slot->unk14) {
+    slot->dirBits = spotlightSwim_SpotDirGet(obj);
+    switch (slot->dirBits) {
         case 1:
             obj->trans.y -= 1.0f;
             break;
@@ -1485,7 +1490,7 @@ typedef struct SpotlightSwimPlayerSlot {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 index;
     /* 0x06 */ char pad06[0x10];
-    /* 0x16 */ s16 unk16;
+    /* 0x16 */ s16 poseDone;
     /* 0x18 */ char pad18[0x2C];
     /* 0x44 */ Vec headPos;
     /* 0x50 */ char pad50[0x34];
@@ -1533,9 +1538,9 @@ void spotlightSwim_LamperUpdate(omObjData *obj) {
             if (obj->trans.z < 690.0f) {
                 obj->trans.z += 4.0f;
             }
-            if (spotlightSwim_TurnFront(obj) == 0 && slot->unk16 == 0) {
+            if (spotlightSwim_TurnFront(obj) == 0 && slot->poseDone == 0) {
                 spotlightSwim_MotionSet(obj, 6, 2);
-                slot->unk16 = 1;
+                slot->poseDone = 1;
             }
             break;
         case 6:
@@ -1664,7 +1669,7 @@ void spotlightSwim_LampUpdate(omObjData *obj) {
     s8 motion;
 
     if (spotlightSwim_State < 3) {
-        dx = work->unk_44.x - target->trans.x;
+        dx = work->lampPos.x - target->trans.x;
         dy = 200.0f - target->trans.y;
         dist = sqrtf(dx * dx + dy * dy);
         if (dist < 100) {
@@ -1674,9 +1679,9 @@ void spotlightSwim_LampUpdate(omObjData *obj) {
         } else {
             motion = 2;
         }
-        lamp->rot.y = obj->rot.y = spotlightSwim_AngleAdd(atan2df(player->obj->trans.x - work->unk_44.x, player->obj->trans.y - 200.0f), 0.0f);
-        work->unk_50.x = spotlightSwim_AngleAdd(atan2df(dist, 60.0f), 0.0f);
-        work->unk_50.x = spotlightSwim_AngleAdd(80.0f, -work->unk_50.x);
+        lamp->rot.y = obj->rot.y = spotlightSwim_AngleAdd(atan2df(player->obj->trans.x - work->lampPos.x, player->obj->trans.y - 200.0f), 0.0f);
+        work->beamRot.x = spotlightSwim_AngleAdd(atan2df(dist, 60.0f), 0.0f);
+        work->beamRot.x = spotlightSwim_AngleAdd(80.0f, -work->beamRot.x);
         if (spotlightSwim_LampMotion[index].motion != motion) {
             spotlightSwim_LampMotion[index].motion = motion;
             spotlightSwim_MotionSetRange(lamp, motion, 0, 5, 2);
@@ -1690,7 +1695,7 @@ void spotlightSwim_LampUpdate(omObjData *obj) {
             spotlightSwim_MotionSetRange(lamp, spotlightSwim_LampMotion[index].motion, 0, 10, 2);
         }
         Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
-        Hu3DModelRotSet(obj->model[1], work->unk_50.x, obj->rot.y, obj->rot.z);
+        Hu3DModelRotSet(obj->model[1], work->beamRot.x, obj->rot.y, obj->rot.z);
         Hu3DModelRotSet(lamp->model[0], lamp->rot.x, lamp->rot.y, lamp->rot.z);
     }
 }
@@ -1714,24 +1719,24 @@ void spotlightSwim_LampCreate(omObjData *obj) {
     switch (spotlightSwim_LaneOrderTbl[spotlightSwim_LaneOrderNo][slot]) {
         case 0:
             obj->trans.x = -360.0f;
-            work->unk_44.x = 80.0f;
+            work->lampPos.x = 80.0f;
             break;
         case 1:
             obj->trans.x = 0.0f;
-            work->unk_44.x = 160.0f;
+            work->lampPos.x = 160.0f;
             break;
         case 2:
             obj->trans.x = 360.0f;
-            work->unk_44.x = 240.0f;
+            work->lampPos.x = 240.0f;
             break;
     }
     obj->trans.y = 0.0f;
-    work->unk_44.y = 87.5f;
+    work->lampPos.y = 87.5f;
     obj->trans.z = 580.0f;
-    work->unk_50.x = 35.0f;
+    work->beamRot.x = 35.0f;
     obj->rot.x = obj->rot.z = 0.0f;
     obj->rot.y = 180.0f;
-    work->unk_50.y = 180.0f;
+    work->beamRot.y = 180.0f;
     obj->model[0] = ModelRead3(0x240002, 0xA9);
     data = DataRead(spotlightSwim_LampAnimFile[index] | 0x240000);
     HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m203_001_DEF");
@@ -1746,8 +1751,8 @@ void spotlightSwim_LampCreate(omObjData *obj) {
     DataClose(data2);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
-    Hu3DModelPosSet(obj->model[1], obj->trans.x, work->unk_44.y, obj->trans.z);
-    Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, work->unk_50.z);
+    Hu3DModelPosSet(obj->model[1], obj->trans.x, work->lampPos.y, obj->trans.z);
+    Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, work->beamRot.z);
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
     spotlightSwim_LampMotion[index].rot = 0.0f;
@@ -1787,7 +1792,9 @@ typedef struct SpotSwimWork {
 extern s16 spotlightSwim_EndingMode;
 void spotlightSwim_RippleUpdate(omObjData *);
 
-// Show the ending: one for a caught swimmer, one for an escaped swimmer.
+// The ending. When the swimmer escaped, Lakitu comes down, lifts them out of the pool and flies
+// off. When the swimmer was caught, model 2 drops on them from above and splashes. What that model
+// is was not checked.
 void spotlightSwim_EndingUpdate(omObjData *obj) {
     SpotSwimWork *w = &spotlightSwim_EndingObj;
 
@@ -1986,7 +1993,7 @@ void spotlightSwim_EndingAdd(void) {
 }
 
 // Draw the light picture over the screen.
-void spotlightSwim_LightDraw(Gfx **gfx, s32 arg1, s32 arg2) {
+void spotlightSwim_LightDraw(Gfx **gfx, s32 unused1, s32 unused2) {
     Gfx *g;
     s32 i;
     s32 step = 4;
@@ -2011,7 +2018,7 @@ void spotlightSwim_LightDraw(Gfx **gfx, s32 arg1, s32 arg2) {
     *gfx = g;
 }
 
-// Fill the light picture with darkness.
+// Fill the top 86 rows of the light picture with darkness.
 void spotlightSwim_LightClear(void) {
     u32 *dst = spotlightSwim_LightBuf[spotlightSwim_LightBufNo];
     u32 i;
@@ -2091,7 +2098,7 @@ void spotlightSwim_LightDrawSpot(s32 x, s32 y, u32 r, u32 g, u32 b) {
     }
 }
 
-// Write one spotlight shape into the picture while fading.
+// Write the shape of one spotlight into a picture as a hole in the darkness.
 void spotlightSwim_LightDrawHole(u32 *buf, s32 w, s32 h) {
     s32 x;
     s32 y;

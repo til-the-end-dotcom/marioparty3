@@ -28,9 +28,9 @@ extern MgFlowData ridiculousRelay_FlowData;
 
 // Set up the two half-screen views, lights, objects and the minigame intro.
 void ridiculousRelay_Init(void) {
-    omObjData *temp_v0;
-    omObjData *temp_v0_2;
-    s16 n;
+    omObjData *stageObj;
+    omObjData *camObj;
+    s16 noLimit;
 
     HmfSprInit(0x30);
     omInitObjMan(50, 0);
@@ -64,20 +64,22 @@ void ridiculousRelay_Init(void) {
     CRotM[1].z = 0.0f;
     CZoomM[1] = 468.75f;
     omAddObj(0, 0, 0, -1, ridiculousRelay_Setup);
-    temp_v0 = omAddObj(8, 35, 35, -1, ridiculousRelay_ModelCreate);
-    ridiculousRelay_StageObj = temp_v0;
-    omSetStatBit(temp_v0, 0xA0);
+    stageObj = omAddObj(8, 35, 35, -1, ridiculousRelay_ModelCreate);
+    ridiculousRelay_StageObj = stageObj;
+    omSetStatBit(stageObj, 0xA0);
     ridiculousRelay_RunnerObj[0] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner0Init);
     ridiculousRelay_RunnerObj[1] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner1Init);
     ridiculousRelay_RunnerObj[2] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner2Init);
     ridiculousRelay_RunnerObj[3] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner3Init);
-    temp_v0_2 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
-    temp_v0_2->work[0] = 2;
-    omSetStatBit(temp_v0_2, 0xA0);
+    camObj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
+    camObj->work[0] = 2;
+    omSetStatBit(camObj, 0xA0);
     GMesPreload(ridiculousRelay_PreloadChars, 1);
     WipeCreateIn(0xFF, 0x10);
+    // Messages and timing of the shared minigame flow: type, open delay, time limit (30 per
+    // second), time display, timer mode, finish and close delays, gauges, winner.
     ridiculousRelay_FlowData.type = 2;
-    n = -1;
+    noLimit = -1;
     ridiculousRelay_FlowData.openDelay = 45;
     ridiculousRelay_FlowData.timer = 9000;
     ridiculousRelay_FlowData.timeDisplay = 0;
@@ -86,7 +88,7 @@ void ridiculousRelay_Init(void) {
     ridiculousRelay_FlowData.closeDelay = 165;
     ridiculousRelay_FlowData.unk04 = 0;
     ridiculousRelay_FlowData.unk05 = 0;
-    ridiculousRelay_FlowData.timeLimit = n;
+    ridiculousRelay_FlowData.timeLimit = noLimit;
     MgFlowInit(&ridiculousRelay_FlowData);
 }
 
@@ -160,8 +162,6 @@ const s16 ridiculousRelay_PreloadChars[] = {
     -32148, -32147, -32146, -32145, -32144, -32143, -32142, -32141, -32140, -32139, -32138, -32137,
     -32136, -32135, 0, 0,
 };
-
-/* RelayTeamEntry is defined above ridiculousRelay_Setup */
 
 // States of ridiculousRelay_Main.
 enum {
@@ -513,8 +513,8 @@ extern u8 ridiculousRelay_BackFrameToggle;
 // Each layer moves at its own speed. The front layer also draws the distance numbers.
 void ridiculousRelay_BackDraw(void) {
     f32 scales[3] = { 0.25f, 0.5f, 0.8f };
-    s32 tbl[15] = { 3, 2, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 2, 3 };
-    u8 flags[6] = { 1, 1, 1, 1, 1, 1 };
+    s32 frontPics[15] = { 3, 2, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 2, 3 };
+    u8 pal256[6] = { 1, 1, 1, 1, 1, 1 };
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
     f32 x0;
@@ -531,25 +531,25 @@ void ridiculousRelay_BackDraw(void) {
     s32 i;
     s32 m;
     s32 n;
-    s32 sel;
+    s32 pic;
     s16 *slots = ridiculousRelay_SprIds;
     s32 num;
-    s32 ofs;
+    s32 screenOfs;
 
     gSPDisplayList(gMainGfxPos++, ridiculousRelay_BackInitDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     gDPSetRenderMode(gMainGfxPos++, 0x553048, 0);
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
-    sel = 0;
+    pic = 0;
     spr = HuSprGet(D_800CD1DC_main[slots[0]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     for (k = 0; k < 3; k++) {
         if (k == 0) {
-            sel = 0;
+            pic = 0;
             spr = HuSprGet(D_800CD1DC_main[slots[0]].unk04, 0);
             tex = &spr->unk_84->unk00[spr->unk_90];
-            if (flags[0] != 0) {
+            if (pal256[0] != 0) {
                 gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
             } else {
                 gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
@@ -558,8 +558,8 @@ void ridiculousRelay_BackDraw(void) {
         if (k == 1) {
             for (j = 0; j < 2; j++) {
                 for (i = 0; i < 15; i++) {
-                    ofs = -ridiculousRelay_BackScroll[j] * scales[k] + (i - 1) * 320;
-                    if (ofs <= -320 || ofs > 320) {
+                    screenOfs = -ridiculousRelay_BackScroll[j] * scales[k] + (i - 1) * 320;
+                    if (screenOfs <= -320 || screenOfs > 320) {
                         continue;
                     }
                     for (m = 0; m < 6; m++) {
@@ -580,15 +580,15 @@ void ridiculousRelay_BackDraw(void) {
                             } else {
                                 x1 = x0 + 41.0f;
                             }
-                            xl = ((m < 3 ? y0 + 13.0f : y0 + 197.0f) + ofs) * 4.0f;
+                            xl = ((m < 3 ? y0 + 13.0f : y0 + 197.0f) + screenOfs) * 4.0f;
                             yl = x0 * 4.0f;
-                            xh = ((m < 3 ? y1 + 13.0f : y1 + 197.0f) + ofs) * 4.0f;
+                            xh = ((m < 3 ? y1 + 13.0f : y1 + 197.0f) + screenOfs) * 4.0f;
                             yh = (s32)(x1 * 4.0f) - (j == 1 && n == 2) * 3;
                             if (xl >= 0x500 || yl >= 0x3C0 || xh < 0 || yh < 0) {
                                 continue;
                             }
-                            sel = (m < 3) ? 1 : 5;
-                            spr = HuSprGet(D_800CD1DC_main[slots[sel]].unk04, 0);
+                            pic = (m < 3) ? 1 : 5;
+                            spr = HuSprGet(D_800CD1DC_main[slots[pic]].unk04, 0);
                             tex = &spr->unk_84->unk00[spr->unk_90];
                             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
                             gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 112, 0, (s32)y0, (s32)(x0 - 31.0f), (s32)y1, (s32)(x1 - 31.0f), 0,
@@ -601,19 +601,19 @@ void ridiculousRelay_BackDraw(void) {
         } else {
             for (j = 0; j < 2; j++) {
                 for (i = 0; i < 15; i++) {
-                    ofs = -ridiculousRelay_BackScroll[j] * scales[k] + (i - 1) * 320;
-                    if (ofs <= -320 || ofs > 320) {
+                    screenOfs = -ridiculousRelay_BackScroll[j] * scales[k] + (i - 1) * 320;
+                    if (screenOfs <= -320 || screenOfs > 320) {
                         continue;
                     }
                     if (k != 0 && k != 1) {
                         if (k == 2) {
-                            sel = tbl[i];
+                            pic = frontPics[i];
                         } else {
-                            sel = 0;
+                            pic = 0;
                         }
-                        spr = HuSprGet(D_800CD1DC_main[slots[sel]].unk04, 0);
+                        spr = HuSprGet(D_800CD1DC_main[slots[pic]].unk04, 0);
                         tex = &spr->unk_84->unk00[spr->unk_90];
-                        if (flags[sel] != 0) {
+                        if (pal256[pic] != 0) {
                             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
                         } else {
                             gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
@@ -625,9 +625,9 @@ void ridiculousRelay_BackDraw(void) {
                         for (n = 0; n < 3; n++) {
                             x0 = (n + j * 3) * 40 + (k == 2 && n == 0 && j == 0) * 34;
                             x1 = x0 + 40.0f + (n == 2 ? (j == 0 ? 0.0 : -0.75) : 1.0);
-                            xl = (y0 + ofs) * 4.0f;
+                            xl = (y0 + screenOfs) * 4.0f;
                             yl = x0 * 4.0f;
-                            xh = (y1 + ofs) * 4.0f;
+                            xh = (y1 + screenOfs) * 4.0f;
                             yh = x1 * 4.0f;
                             if (xl >= 0x500 || yl >= 0x3C0 || xh < 0 || yh < 0) {
                                 continue;
@@ -637,7 +637,7 @@ void ridiculousRelay_BackDraw(void) {
                                 x1 -= 34.0f;
                                 gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
                                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-                            } else if (flags[sel] != 0) {
+                            } else if (pal256[pic] != 0) {
                                 gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
                                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                             } else {
@@ -669,9 +669,9 @@ void ridiculousRelay_BackDraw(void) {
                                                       G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                                 x = xs[(num / 100 * 100 == num - 50) ? j + 2 : j];
                                 y = ys[(num / 100 * 100 == num - 50) ? j + 2 : j];
-                                xl = (x + ofs + m * 8 - ((num == 50) ? 4 : 0)) * 4;
+                                xl = (x + screenOfs + m * 8 - ((num == 50) ? 4 : 0)) * 4;
                                 yl = y * 4;
-                                xh = (x + 10 + ofs + m * 8 - ((num == 50) ? 4 : 0)) * 4;
+                                xh = (x + 10 + screenOfs + m * 8 - ((num == 50) ? 4 : 0)) * 4;
                                 yh = (y + 14) * 4;
                                 gSPScisTextureRectangle(gMainGfxPos++, xl, yl, xh, yh, 0, 0, 0, 1024, 1024);
                             }
@@ -699,7 +699,7 @@ void ridiculousRelay_BackDraw(void) {
         gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
         for (i = 0; i < 2; i++) {
             scroll = ridiculousRelay_BackScroll[j] + ridiculousRelay_SkyScroll + 640.0f;
-            ofs = -(scroll - (s32)(scroll / 320.0f) * 320) + i * 320;
+            screenOfs = -(scroll - (s32)(scroll / 320.0f) * 320) + i * 320;
             for (m = 0; m < 8; m++) {
                 f32 v;
 
@@ -707,9 +707,9 @@ void ridiculousRelay_BackDraw(void) {
                 y1 = y0 + 40.0f + (m < 7 ? 1.0f : 0.0f);
                 x1 = j * 10 + 26;
                 v = 0.0f;
-                xl = (y0 + ofs) * 4.0f;
+                xl = (y0 + screenOfs) * 4.0f;
                 yl = (j * 125 + 115 - (j * 10 + 26)) * 4;
-                xh = (y1 + ofs) * 4.0f - 1.0f;
+                xh = (y1 + screenOfs) * 4.0f - 1.0f;
                 yh = (j * 125 + 115) * 4;
                 if (xl >= 0x500 || xh < 0) {
                     continue;
@@ -725,7 +725,7 @@ void ridiculousRelay_BackDraw(void) {
 // Draws what lies on top of the models, once per frame: a see-through strip of ground, the
 // markers of the lower half, the strip between the two halves, and the progress bar, where
 // each runner's face moves along by ridiculousRelay_Progress.
-void ridiculousRelay_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
+void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
     f32 x1;
@@ -914,44 +914,44 @@ void ridiculousRelay_Runner0Init(omObjData *obj) {
 }
 
 // Create the team's first runner.
-void ridiculousRelay_Runner1Init(omObjData *arg0) {
-    ridiculousRelay_RunnerCreate(arg0, 1);
-    arg0->func = NULL;
+void ridiculousRelay_Runner1Init(omObjData *obj) {
+    ridiculousRelay_RunnerCreate(obj, 1);
+    obj->func = NULL;
 }
 
 // Create the team's second runner.
-void ridiculousRelay_Runner2Init(omObjData *arg0) {
-    ridiculousRelay_RunnerCreate(arg0, 2);
-    arg0->func = NULL;
+void ridiculousRelay_Runner2Init(omObjData *obj) {
+    ridiculousRelay_RunnerCreate(obj, 2);
+    obj->func = NULL;
 }
 
 // Create the team's third runner.
-void ridiculousRelay_Runner3Init(omObjData *arg0) {
-    ridiculousRelay_RunnerCreate(arg0, 3);
-    arg0->func = NULL;
+void ridiculousRelay_Runner3Init(omObjData *obj) {
+    ridiculousRelay_RunnerCreate(obj, 3);
+    obj->func = NULL;
 }
 
 void Hu3DModelHookSet(s16, s16, char *);
 
 // Load a runner's character model and motions.
-void ridiculousRelay_RunnerCreate(omObjData *obj, s8 type) {
-    s32 hi[8] = { 2, 3, 7, 4, 5, 6, 8, 9 };
-    s32 lo[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 3 };
-    s32 item[4] = { 0, 1, 3, 5 };
-    u16 chr = (s8)ridiculousRelay_Runner[type]->chr;
+void ridiculousRelay_RunnerCreate(omObjData *obj, s8 runnerNo) {
+    s32 modelDirs[8] = { 2, 3, 7, 4, 5, 6, 8, 9 };
+    s32 modelFiles[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 3 };
+    s32 itemFiles[4] = { 0, 1, 3, 5 };
+    u16 chr = (s8)ridiculousRelay_Runner[runnerNo]->chr;
 
-    ridiculousRelay_Runner[type]->winMotion = (rand8() & 1) ? 0x2F : 0x30;
-    obj->model[0] = ModelRead3((hi[chr] << 16) | lo[chr], 0x4B9);
-    switch (type) {
+    ridiculousRelay_Runner[runnerNo]->winMotion = (rand8() & 1) ? 0x2F : 0x30;
+    obj->model[0] = ModelRead3((modelDirs[chr] << 16) | modelFiles[chr], 0x4B9);
+    switch (runnerNo) {
         case 0:
         case 3:
             MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
-            MotionRead(obj, 1, HuCharDataIdGet(chr, (type != 0) ? 0x7D : 0x7C));
-            MotionRead(obj, 3, HuCharDataIdGet(chr, ridiculousRelay_Runner[type]->winMotion));
+            MotionRead(obj, 1, HuCharDataIdGet(chr, (runnerNo != 0) ? 0x7D : 0x7C));
+            MotionRead(obj, 3, HuCharDataIdGet(chr, ridiculousRelay_Runner[runnerNo]->winMotion));
             MotionRead(obj, 4, HuCharDataIdGet(chr, 0x3A));
             MotionRead(obj, 5, HuCharDataIdGet(chr, 4));
             MotionRead(obj, 6, HuCharDataIdGet(chr, 0x1F));
-            if (type == 3) {
+            if (runnerNo == 3) {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
@@ -960,7 +960,7 @@ void ridiculousRelay_RunnerCreate(omObjData *obj, s8 type) {
             MotionRead(obj, 1, HuCharDataIdGet(chr, 0x7E));
             obj->model[2] = ModelRead3(0x280002, 0x4B9);
             Hu3DModelScaleSet(obj->model[2], 0.15625f, 0.15625f, 0.15625f);
-            Hu3DModelCameraSet(obj->model[2], (type == 0) ? 1 : 2);
+            Hu3DModelCameraSet(obj->model[2], (runnerNo == 0) ? 1 : 2);
             Hu3DModelHookSet(obj->model[2], obj->model[0], "item_hook");
             Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
             break;
@@ -971,18 +971,18 @@ void ridiculousRelay_RunnerCreate(omObjData *obj, s8 type) {
             obj->model[2] = ModelRead3(0x280004, 0x4B9);
             Hu3DModelScaleSet(obj->model[2], 0.15625f, 0.15625f, 0.15625f);
             Hu3DMotionAttrChange(obj->model[2], 1, 1);
-            Hu3DModelCameraSet(obj->model[2], (type == 0) ? 1 : 2);
+            Hu3DModelCameraSet(obj->model[2], (runnerNo == 0) ? 1 : 2);
             break;
     }
-    ridiculousRelay_Runner[type]->winMotion |= hi[chr] << 16;
+    ridiculousRelay_Runner[runnerNo]->winMotion |= modelDirs[chr] << 16;
     omSetSca(obj, 0.15625f, 0.15625f, 0.15625f);
     Hu3DMotionCopy(obj->model[0], obj->motion[1]);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x600, 0x400);
-    Hu3DModelCameraSet(obj->model[0], (type != 0) ? 2 : 1);
-    obj->model[1] = ModelRead3(item[type] | 0x280000, 0x4B9);
+    Hu3DModelCameraSet(obj->model[0], (runnerNo != 0) ? 2 : 1);
+    obj->model[1] = ModelRead3(itemFiles[runnerNo] | 0x280000, 0x4B9);
     Hu3DModelScaleSet(obj->model[1], 0.15625f, 0.15625f, 0.15625f);
-    Hu3DModelCameraSet(obj->model[1], (type == 0) ? 1 : 2);
-    if (type == 2) {
+    Hu3DModelCameraSet(obj->model[1], (runnerNo == 0) ? 1 : 2);
+    if (runnerNo == 2) {
         MotionRead(obj, 7, 0x280007);
         MotionRead(obj, 8, 0x280008);
         MotionRead(obj, 9, 0x280009);
@@ -1016,6 +1016,8 @@ extern f32 ridiculousRelay_SoloClimbSpeed[4];
 extern s16 ridiculousRelay_PedalSide[];
 extern s16 ridiculousRelay_ThrowStep[];
 extern s16 ridiculousRelay_BoostTilt[];
+// HitTime: [0] the solo racer's hit animation, [1] the first leg's pedaling animation.
+// AnimTime: [0] the second leg's push animation, [1] the last leg's animation frame (x100).
 extern s16 ridiculousRelay_HitTime[2];
 extern s16 ridiculousRelay_AnimTime[2];
 extern u32 ridiculousRelay_HandOffTime[2];
@@ -1057,17 +1059,17 @@ void HuAudFXPanSet(s16, s16);
 s16 ridiculousRelay_SePlay(s16 seNo);
 s16 ridiculousRelay_CharSePlay(s16 seNo, s16 player);
 #define RR_DAMP(r) ((r) < -10.0f ? (r) + 9.0f - (r) * 0.1 : ((r) > 10.0f ? (r) - 9.0f - (r) * 0.1 : 0.0f))
-#define RR_SC 0.0289351851851851853
+#define RR_SC 0.0289351851851851853 // speed to distance per frame
 // The race itself; attached to the first runner's object.
 void ridiculousRelay_RaceMain(omObjData *obj) {
-    f32 hx[18] = { 0.0f, 32.0f, 64.0f, 96.0f, 128.0f, 128.0f, 160.0f, 192.0f, 224.0f, 256.0f, 288.0f, 320.0f, 352.0f, 384.0f, 384.0f, 416.0f, 448.0f, 480.0f };
-    f32 hy[18] = { 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 1.0f, 0.0f, -1.0f, 1.0f, -1.0f, 1.0f, 0.0f, 1.0f, -1.0f, -1.0f, 0.0f, 1.0f };
-    f32 hpx[5];
-    f32 hpy[5];
-    u8 hidx[5];
-    f32 cam[2] = { CenterM[0].x, CenterM[1].x };
-    int n = 0;
-    s16 tbl[9][4] = {
+    f32 obstacleX[18] = { 0.0f, 32.0f, 64.0f, 96.0f, 128.0f, 128.0f, 160.0f, 192.0f, 224.0f, 256.0f, 288.0f, 320.0f, 352.0f, 384.0f, 384.0f, 416.0f, 448.0f, 480.0f };
+    f32 obstacleLane[18] = { 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 1.0f, 0.0f, -1.0f, 1.0f, -1.0f, 1.0f, 0.0f, 1.0f, -1.0f, -1.0f, 0.0f, 1.0f };
+    f32 shownX[5];
+    f32 shownY[5];
+    u8 shownNo[5];
+    f32 prevCam[2] = { CenterM[0].x, CenterM[1].x };
+    int shownNum = 0;
+    s16 cpuDelays[9][4] = {
         { 4, 3, 3, 2 },
         { 12, 10, 9, 8 },
         { 3, 2, 2, 2 },
@@ -1078,18 +1080,19 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         { 10, 15, 30, 40 },
         { 0, 0, 0, 0 },
     };
-    f32 ofs[5] = { 0.0f, 27.0f, 54.0f, 81.0f, 54.0f };
-    f32 wave[3];
+    f32 poseOfs[5] = { 0.0f, 27.0f, 54.0f, 81.0f, 54.0f };
+    f32 bob[3];
     u8 mode;
 
     int i;
     int j;
     int k;
     omObjData *o;
-    RelayTeamEntry *e;
-    f32 sx;
-    f32 sy;
+    RelayTeamEntry *runner;
+    f32 stickX;
+    f32 stickY;
 
+    // mode: 1 racing, 2 before the start (the runners idle), 0 otherwise.
     mode = ((ridiculousRelay_State == RR_STATE_START && ridiculousRelay_StateTime >= 63) || ridiculousRelay_State == RR_STATE_RACE) ? 1 : ((ridiculousRelay_State == RR_STATE_START && ridiculousRelay_StateTime < 63) || ridiculousRelay_State == RR_STATE_INTRO) ? 2
                                                                                                                                                                                                                                             : 0;
     for (i = 0; i < 7; i++) {
@@ -1097,30 +1100,34 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
     }
     ridiculousRelay_CloudPhase = ridiculousRelay_RaceTime % 1200 / 1200.0 * 20.0;
     ridiculousRelay_WaveBob = sindf(ridiculousRelay_RaceTime * 4) * 0.2;
-    wave[0] = sindf(ridiculousRelay_RaceTime % 60 * 6) * 20.0f;
-    wave[1] = sindf(ridiculousRelay_RaceTime % 60 * 6 + 120) * 20.0f;
-    wave[2] = sindf(ridiculousRelay_RaceTime % 60 * 6 + 240) * 20.0f;
+    bob[0] = sindf(ridiculousRelay_RaceTime % 60 * 6) * 20.0f;
+    bob[1] = sindf(ridiculousRelay_RaceTime % 60 * 6 + 120) * 20.0f;
+    bob[2] = sindf(ridiculousRelay_RaceTime % 60 * 6 + 240) * 20.0f;
 
+    // Show the obstacles that are on screen in the upper view, with up to five sprites.
     for (i = 0; i < 18; i++) {
-        f32 x = 2.0 * (hx[i] + 60.0f) * 100.0 / 4.0 * 0.125;
+        f32 x = 2.0 * (obstacleX[i] + 60.0f) * 100.0 / 4.0 * 0.125;
 
         if (CenterM[0].x - 137.5 < x && x < CenterM[0].x + 137.5) {
-            if (n >= 5) {
+            if (shownNum >= 5) {
                 break;
             }
-            hidx[n] = i;
-            hpx[n] = x;
-            hpy[n] = (hy[i] * 200.0 + wave[i % 3] + ridiculousRelay_ObstacleHitTime[i] * 10.5) * 0.125;
-            Hu3DModelPosSet(ridiculousRelay_StageObj->model[n + 12], hpx[n], hpy[n], -250.0f);
-            Hu3DModelPosSet(ridiculousRelay_StageObj->model[n + 12], hpx[n], hpy[n], 0.0f);
-            Hu3DModelAttrChange(ridiculousRelay_StageObj->model[n + 12], 4, 0);
-            n++;
+            shownNo[shownNum] = i;
+            shownX[shownNum] = x;
+            shownY[shownNum] = (obstacleLane[i] * 200.0 + bob[i % 3] + ridiculousRelay_ObstacleHitTime[i] * 10.5) * 0.125;
+            Hu3DModelPosSet(ridiculousRelay_StageObj->model[shownNum + 12], shownX[shownNum], shownY[shownNum], -250.0f);
+            Hu3DModelPosSet(ridiculousRelay_StageObj->model[shownNum + 12], shownX[shownNum], shownY[shownNum], 0.0f);
+            Hu3DModelAttrChange(ridiculousRelay_StageObj->model[shownNum + 12], 4, 0);
+            shownNum++;
         }
     }
-    for (i = n; i < 5; i++) {
+    for (i = shownNum; i < 5; i++) {
         Hu3DModelAttrChange(ridiculousRelay_StageObj->model[i + 12], 4, 4);
     }
 
+    // The two flying enemies. Each comes back after a delay, at a random height. While the solo
+    // racer is ahead of the team, it is aimed instead at the lane with the most room before an
+    // obstacle, favoring the racer's own lane.
     for (j = 0; j < 2; j++) {
         int y;
         if (ridiculousRelay_EnemyX[j] <= -1000.0f) {
@@ -1142,11 +1149,11 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 y = (*ridiculousRelay_RunnerObj)->trans.y / 0.125 + 125.0;
 
                 y = (y >= 100) ? 2 : (y > -100);
-                for (i = 0; i < n; i++) {
-                    k = (s32)hy[hidx[i]] + 1;
+                for (i = 0; i < shownNum; i++) {
+                    k = (s32)obstacleLane[shownNo[i]] + 1;
 
-                    if (ridiculousRelay_ObstacleHitTime[hidx[i]] == 0 && ridiculousRelay_RunnerObj[0]->trans.x < hpx[i] + 12.5) {
-                        near[k] = (near[k] > hpx[i] + 100.0f - ridiculousRelay_RunnerObj[0]->trans.x) ? hpx[i] + 100.0f - ridiculousRelay_RunnerObj[0]->trans.x : near[k];
+                    if (ridiculousRelay_ObstacleHitTime[shownNo[i]] == 0 && ridiculousRelay_RunnerObj[0]->trans.x < shownX[i] + 12.5) {
+                        near[k] = (near[k] > shownX[i] + 100.0f - ridiculousRelay_RunnerObj[0]->trans.x) ? shownX[i] + 100.0f - ridiculousRelay_RunnerObj[0]->trans.x : near[k];
                     }
                 }
                 for (i = 0, k = 0; i < 3; i++) {
@@ -1177,8 +1184,9 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         }
     }
 
+    // The solo racer: the stick sets speed (X) and height (Y).
     o = ridiculousRelay_RunnerObj[0];
-    e = ridiculousRelay_Runner[0];
+    runner = ridiculousRelay_Runner[0];
     ridiculousRelay_FinishStep[0] += (ridiculousRelay_FinishStep[0] != 0 && ridiculousRelay_FinishStep[0] != 99 && ridiculousRelay_FinishStep[0] != 199 && ridiculousRelay_FinishStep[0] != 299);
     if (ridiculousRelay_FinishStep[0] != 0 && ridiculousRelay_FinishStep[0] < 100 && ridiculousRelay_Distance[0] > 1900.0) {
         ridiculousRelay_FinishStep[0] = 100;
@@ -1225,31 +1233,31 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         omSetTra(o, ridiculousRelay_SoloEndX, ridiculousRelay_SoloEndY, 0.0f);
         omSetRot(o, 0.0f, ridiculousRelay_SoloEndRot, 0.0f);
     } else {
-        sx = (mode == 1 && e->cpuLevel == -1) ? D_800CBB6E_main[e->pad] : 0.0f;
-        sy = (mode == 1 && e->cpuLevel == -1) ? D_800D20A1_main[e->pad] : 0.0f;
+        stickX = (mode == 1 && runner->cpuLevel == -1) ? D_800CBB6E_main[runner->pad] : 0.0f;
+        stickY = (mode == 1 && runner->cpuLevel == -1) ? D_800D20A1_main[runner->pad] : 0.0f;
         if (ridiculousRelay_FinishStep[0] != 0) {
-            sx = 0.0f;
-            sy = (ridiculousRelay_SoloHeight[0] < -135.0f) ? 60.0f : 0.0f;
+            stickX = 0.0f;
+            stickY = (ridiculousRelay_SoloHeight[0] < -135.0f) ? 60.0f : 0.0f;
         } else {
-            if (mode == 1 && e->cpuLevel != -1) {
+            if (mode == 1 && runner->cpuLevel != -1) {
                 f32 spd[4] = { 35.0f, 39.0f, 42.0f, 46.0f };
                 f32 near[3] = { ridiculousRelay_CpuLaneRoom, ridiculousRelay_CpuLaneRoom, ridiculousRelay_CpuLaneRoom };
                 float best = 0.0f;
 
-                i = spd[e->cpuLevel];
+                i = spd[runner->cpuLevel];
                 if (ridiculousRelay_Speed[0] < i - 1) {
-                    sx = 50.0f;
+                    stickX = 50.0f;
                 } else if (i + 1 < ridiculousRelay_Speed[0]) {
-                    sx = -50.0f;
+                    stickX = -50.0f;
                 } else {
-                    sx = (ridiculousRelay_Speed[0] - i) * -50.0f;
+                    stickX = (ridiculousRelay_Speed[0] - i) * -50.0f;
                 }
-                sx = (sx < 0.0f) ? 0.0f : sx;
-                for (i = 0; i < n; i++) {
-                    k = (s32)hy[hidx[i]] + 1;
+                stickX = (stickX < 0.0f) ? 0.0f : stickX;
+                for (i = 0; i < shownNum; i++) {
+                    k = (s32)obstacleLane[shownNo[i]] + 1;
 
-                    if (ridiculousRelay_ObstacleHitTime[hidx[i]] == 0 && o->trans.x < hpx[i] + 12.5) {
-                        near[k] = (near[k] > hpx[i] + 100.0f - o->trans.x) ? hpx[i] + 100.0f - o->trans.x : near[k];
+                    if (ridiculousRelay_ObstacleHitTime[shownNo[i]] == 0 && o->trans.x < shownX[i] + 12.5) {
+                        near[k] = (near[k] > shownX[i] + 100.0f - o->trans.x) ? shownX[i] + 100.0f - o->trans.x : near[k];
                     }
                 }
                 for (j = 0; j < 2; j++) {
@@ -1271,7 +1279,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                     dx = ex - px;
                     tt = dx / ((ridiculousRelay_Speed[0] + ridiculousRelay_EnemySpeed[j]) * RR_SC);
                     tt = tt * -ridiculousRelay_EnemySpeed[j] * RR_SC;
-                    if (!(tt < 0.0f && px < tt + ex + 12.5 && dx < rng[e->cpuLevel])) {
+                    if (!(tt < 0.0f && px < tt + ex + 12.5 && dx < rng[runner->cpuLevel])) {
                         continue;
                     }
                     near[k] = (tt + ex + 100.0f - px < near[k]) ? tt + ex + 100.0f - px : near[k];
@@ -1288,28 +1296,28 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                     f32 dy[4] = { 30.0f, 37.0f, 44.0f, 50.0f };
 
                     if (ridiculousRelay_CpuLane != k) {
-                        ridiculousRelay_CpuLaneRoom = far[e->cpuLevel];
+                        ridiculousRelay_CpuLaneRoom = far[runner->cpuLevel];
                     }
                     ridiculousRelay_CpuLane = k;
-                    i = dy[e->cpuLevel];
+                    i = dy[runner->cpuLevel];
                     if (((ridiculousRelay_CpuLane - 1) * 200.0 - i) * 0.125 > o->trans.y + 15.625) {
-                        sy = i;
+                        stickY = i;
                     } else if (((ridiculousRelay_CpuLane - 1) * 200.0 + i) * 0.125 < o->trans.y + 15.625) {
-                        sy = -i;
+                        stickY = -i;
                     }
                 }
             }
-            sx = (ridiculousRelay_HitTime[0] != 0) ? -50.0f : (sx < -50.0f) ? -50.0f
-                                                              : (sx > 50.0f)    ? 50.0f
-                                                                                : sx;
-            sy = (ridiculousRelay_HitTime[0] != 0) ? 0.0f : (sy < -50.0f) ? -50.0f
-                                                            : (sy > 50.0f)    ? 50.0f
-                                                                              : sy;
-            sy = (ridiculousRelay_SoloHeight[0] >= 46.0f && sy > 0.0f) ? 0.0f : (ridiculousRelay_SoloHeight[0] <= -330.0f && sy < 0.0f) ? 0.0f
-                                                                                                                                          : sy;
+            stickX = (ridiculousRelay_HitTime[0] != 0) ? -50.0f : (stickX < -50.0f) ? -50.0f
+                                                              : (stickX > 50.0f)    ? 50.0f
+                                                                                : stickX;
+            stickY = (ridiculousRelay_HitTime[0] != 0) ? 0.0f : (stickY < -50.0f) ? -50.0f
+                                                            : (stickY > 50.0f)    ? 50.0f
+                                                                              : stickY;
+            stickY = (ridiculousRelay_SoloHeight[0] >= 46.0f && stickY > 0.0f) ? 0.0f : (ridiculousRelay_SoloHeight[0] <= -330.0f && stickY < 0.0f) ? 0.0f
+                                                                                                                                          : stickY;
         }
         if (ridiculousRelay_StunTime < 31) {
-            ridiculousRelay_Speed[0] += sx / 50.0 * 5.0 / 30.0;
+            ridiculousRelay_Speed[0] += stickX / 50.0 * 5.0 / 30.0;
             ridiculousRelay_Speed[0] = (mode != 2) ? ((ridiculousRelay_Speed[0] < 34.8333333333333357) ? ridiculousRelay_Speed[0] + 0.166666666666666657 : (ridiculousRelay_Speed[0] < 35.0f) ? 35.0f
                                                                                                                                                                          : (ridiculousRelay_Speed[0] > 46.0f)   ? 46.0f
                                                                                                                                                                                                                       : ridiculousRelay_Speed[0])
@@ -1328,8 +1336,8 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         ridiculousRelay_CamLead = (ridiculousRelay_Speed[0] + -40.0f) * 3.0f;
         ridiculousRelay_Distance[0] += ridiculousRelay_CamLead;
         i = (ridiculousRelay_FinishStep[0] != 0) ? 6 : 3;
-        ridiculousRelay_SoloClimbSpeed[0] = (ridiculousRelay_SoloClimbSpeed[0] < sy - i) ? i + ridiculousRelay_SoloClimbSpeed[0] : (sy + i < ridiculousRelay_SoloClimbSpeed[0]) ? ridiculousRelay_SoloClimbSpeed[0] - i
-                                                                                                                                                                    : sy;
+        ridiculousRelay_SoloClimbSpeed[0] = (ridiculousRelay_SoloClimbSpeed[0] < stickY - i) ? i + ridiculousRelay_SoloClimbSpeed[0] : (stickY + i < ridiculousRelay_SoloClimbSpeed[0]) ? ridiculousRelay_SoloClimbSpeed[0] - i
+                                                                                                                                                                    : stickY;
         ridiculousRelay_SoloHeight[0] += ridiculousRelay_SoloClimbSpeed[0] / 5.0;
         ridiculousRelay_SoloHeight[0] = (ridiculousRelay_SoloHeight[0] > 30.0f) ? 30.0f : (ridiculousRelay_SoloHeight[0] < -330.0f) ? -330.0f
                                                                                                                                        : ridiculousRelay_SoloHeight[0];
@@ -1339,11 +1347,11 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         Hu3DModelRotSet(o->model[1], o->rot.x, o->rot.y, o->rot.z);
     }
     if (ridiculousRelay_FinishStep[0] < 100) {
-        for (i = 0; i < n + 2; i++) {
-            f32 ox = (i < n) ? hpx[i] : ridiculousRelay_EnemyX[i - n];
-            f32 oy = (i < n) ? hpy[i] : ridiculousRelay_EnemyY[i - n];
+        for (i = 0; i < shownNum + 2; i++) {
+            f32 ox = (i < shownNum) ? shownX[i] : ridiculousRelay_EnemyX[i - shownNum];
+            f32 oy = (i < shownNum) ? shownY[i] : ridiculousRelay_EnemyY[i - shownNum];
 
-            if ((i < n || !(ridiculousRelay_EnemyX[j = i - n] <= -1000.0f)) && mode == 1 && ridiculousRelay_HitTime[0] == 0 && (i >= n || ridiculousRelay_ObstacleHitTime[hidx[i]] == 0) && ridiculousRelay_StunTime == 0) {
+            if ((i < shownNum || !(ridiculousRelay_EnemyX[j = i - shownNum] <= -1000.0f)) && mode == 1 && ridiculousRelay_HitTime[0] == 0 && (i >= shownNum || ridiculousRelay_ObstacleHitTime[shownNo[i]] == 0) && ridiculousRelay_StunTime == 0) {
                 f32 dx = ox - o->trans.x;
 
                 if (dx < 15.625 && dx > -15.625) {
@@ -1354,18 +1362,18 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                     if (!(ay > 0.0)) {
                         ay = -ay;
                     }
-                    if (i >= n) {
+                    if (i >= shownNum) {
                         ay *= 0.875;
                     }
                     ay2 = ay;
                     if (HuSqrtf(ax * ax + ay2 * ay2) < 11.25) {
-                        if (i < n) {
-                            ridiculousRelay_ObstacleHitTime[hidx[i]] = 1;
+                        if (i < shownNum) {
+                            ridiculousRelay_ObstacleHitTime[shownNo[i]] = 1;
                         }
                         ridiculousRelay_SpeedAtHit = ridiculousRelay_Speed[0];
                         ridiculousRelay_HitTime[0] = 60;
                         ridiculousRelay_StunTime = 60;
-                        ridiculousRelay_HitByEnemy = !(i < n);
+                        ridiculousRelay_HitByEnemy = !(i < shownNum);
                         Hu3DModelPosSet(ridiculousRelay_StageObj->model[5], ox * 0.5 + o->trans.x * 0.5, oy * 0.5 + o->trans.y * 0.5 + 5.0, 0.0f);
                         Hu3DModelRotSet(ridiculousRelay_StageObj->model[5], 0.0f, 0.0f, rand8() / 256.0 * 360.0);
                         Hu3DModelScaleSet(ridiculousRelay_StageObj->model[5], 0.1875f, 0.1875f, 0.1875f);
@@ -1432,19 +1440,20 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
     ridiculousRelay_Progress[0] = (ridiculousRelay_Distance[0] < 0.0f) ? 0.0f : ridiculousRelay_Distance[0] / 1868.75f;
     ridiculousRelay_Progress[0] = (ridiculousRelay_Progress[0] >= 1.0f) ? 1.0f : ridiculousRelay_Progress[0];
 
+    // The team's first leg: press A, then B or Z, in turn.
     o = ridiculousRelay_RunnerObj[1];
-    e = ridiculousRelay_Runner[1];
+    runner = ridiculousRelay_Runner[1];
     if (ridiculousRelay_Leg == 0 || (ridiculousRelay_Leg == 1 && ridiculousRelay_Distance[2] < 875.0)) {
         ridiculousRelay_CpuPressDelay[0] -= (ridiculousRelay_Leg == 0 && ridiculousRelay_CpuPressDelay[0] != 0);
         if (ridiculousRelay_Leg == 0 && mode == 1) {
-            u16 btn = D_800D5558_main[e->pad];
+            u16 btn = D_800D5558_main[runner->pad];
 
-            if (((ridiculousRelay_PedalSide[0] != 0) ? (btn & 0x6000) : (btn & 0x8000)) || (e->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[0] == 0)) {
+            if (((ridiculousRelay_PedalSide[0] != 0) ? (btn & 0x6000) : (btn & 0x8000)) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[0] == 0)) {
                 ridiculousRelay_PedalSide[0] = 1 - ridiculousRelay_PedalSide[0];
                 ridiculousRelay_HitTime[1] = (ridiculousRelay_HitTime[1] != 0) ? ridiculousRelay_HitTime[1] : 60;
                 ridiculousRelay_Speed[1] += 4.44444444444444464;
-                if (e->cpuLevel != -1) {
-                    ridiculousRelay_CpuPressDelay[0] = tbl[0][e->cpuLevel] + rand8() % tbl[3][e->cpuLevel];
+                if (runner->cpuLevel != -1) {
+                    ridiculousRelay_CpuPressDelay[0] = cpuDelays[0][runner->cpuLevel] + rand8() % cpuDelays[3][runner->cpuLevel];
                 }
             }
         }
@@ -1471,7 +1480,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         if (ridiculousRelay_Leg == 0) {
             f32 cx = 2.0 * ridiculousRelay_Distance[1] + 56.25;
 
-            ridiculousRelay_CamSpeed = cam[1] - ridiculousRelay_PrevCamX[1];
+            ridiculousRelay_CamSpeed = prevCam[1] - ridiculousRelay_PrevCamX[1];
             CenterM[1].x = cx;
         }
         Hu3DModelAttrChange(o->model[0], 4, 0);
@@ -1505,16 +1514,18 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                                                                                                                          : ridiculousRelay_Distance[1] / 626.5625f;
     ridiculousRelay_Progress[1] = (ridiculousRelay_Progress[1] >= 1.0f) ? 1.0f : ridiculousRelay_Progress[1];
 
+    // The team's second leg: A with the stick up, A with it down, B with it up, B with it down. Each
+    // full set of four pushes the runner forward.
     o = ridiculousRelay_RunnerObj[2];
-    e = ridiculousRelay_Runner[2];
+    runner = ridiculousRelay_Runner[2];
     if (ridiculousRelay_Leg == 1 || (ridiculousRelay_Leg == 0 && ridiculousRelay_Distance[1] > 375.0) || (ridiculousRelay_Leg == 2 && ridiculousRelay_Distance[3] < 1500.0)) {
         f32 v;
 
         ridiculousRelay_CpuPressDelay[1] -= (ridiculousRelay_Leg == 1 && ridiculousRelay_CpuPressDelay[1] != 0);
         if (ridiculousRelay_Leg == 1 && mode == 1) {
-            u16 btn = D_800D5558_main[e->pad];
+            u16 btn = D_800D5558_main[runner->pad];
 
-            if ((((ridiculousRelay_ThrowStep[0] / 2 != 0) ? (btn & 0x4000) : (btn & 0x8000)) && D_800D20A1_main[e->pad] * ((ridiculousRelay_ThrowStep[0] & 1) ? -1 : 1) > 32) || (e->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[1] == 0)) {
+            if ((((ridiculousRelay_ThrowStep[0] / 2 != 0) ? (btn & 0x4000) : (btn & 0x8000)) && D_800D20A1_main[runner->pad] * ((ridiculousRelay_ThrowStep[0] & 1) ? -1 : 1) > 32) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[1] == 0)) {
                 ridiculousRelay_PrevPose = ridiculousRelay_Pose;
                 ridiculousRelay_Pose = ridiculousRelay_ThrowStep[0];
                 ridiculousRelay_PoseTime = 0;
@@ -1540,10 +1551,10 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 }
                 Hu3DModelPosSet(ridiculousRelay_StageObj->model[8], o->trans.x - 31.25, o->trans.y - 3.90625, o->trans.z);
                 Hu3DModelPosSet(ridiculousRelay_StageObj->model[9], o->trans.x + 23.4375, o->trans.y - 1.953125, o->trans.z);
-                if (e->cpuLevel != -1) {
-                    ridiculousRelay_CpuPressDelay[1] = tbl[1][e->cpuLevel] + rand8() % tbl[4][e->cpuLevel];
+                if (runner->cpuLevel != -1) {
+                    ridiculousRelay_CpuPressDelay[1] = cpuDelays[1][runner->cpuLevel] + rand8() % cpuDelays[4][runner->cpuLevel];
                 }
-            } else if (ridiculousRelay_Leg == 1 && mode == 1 && ridiculousRelay_Pose != 4 && e->cpuLevel == -1 && (D_800D5558_main[e->pad] & 0xC000)) {
+            } else if (ridiculousRelay_Leg == 1 && mode == 1 && ridiculousRelay_Pose != 4 && runner->cpuLevel == -1 && (D_800D5558_main[runner->pad] & 0xC000)) {
                 ridiculousRelay_PrevPose = ridiculousRelay_Pose;
                 ridiculousRelay_Pose = 4;
                 ridiculousRelay_PoseTime = 0;
@@ -1580,7 +1591,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 ridiculousRelay_CamSpeed = (ridiculousRelay_CamSpeed < 2.0 * v) ? 2.0 * v : ridiculousRelay_CamSpeed;
                 CenterM[1].x += ridiculousRelay_CamSpeed;
             } else {
-                ridiculousRelay_CamSpeed = cam[1] - ridiculousRelay_PrevCamX[1];
+                ridiculousRelay_CamSpeed = prevCam[1] - ridiculousRelay_PrevCamX[1];
                 CenterM[1].x = cx;
             }
         }
@@ -1605,8 +1616,8 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         Hu3DModelAttrChange(o->model[1], 4, 0);
         Hu3DModelPosSet(o->model[1], o->trans.x, o->trans.y, o->trans.z);
         Hu3DModelRotSet(o->model[1], o->rot.x, o->rot.y, o->rot.z);
-        o->trans.x -= ((ridiculousRelay_PoseLength == 0) ? ofs[ridiculousRelay_Pose] : ofs[ridiculousRelay_PrevPose] * (1.0f - (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength) + (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength * ofs[ridiculousRelay_Pose]) * 0.125 * 1.25;
-        o->trans.y -= ((ridiculousRelay_PoseLength == 0) ? ofs[ridiculousRelay_Pose] : ofs[ridiculousRelay_PrevPose] * (1.0f - (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength) + (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength * ofs[ridiculousRelay_Pose]) * 0.125 * 1.25;
+        o->trans.x -= ((ridiculousRelay_PoseLength == 0) ? poseOfs[ridiculousRelay_Pose] : poseOfs[ridiculousRelay_PrevPose] * (1.0f - (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength) + (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength * poseOfs[ridiculousRelay_Pose]) * 0.125 * 1.25;
+        o->trans.y -= ((ridiculousRelay_PoseLength == 0) ? poseOfs[ridiculousRelay_Pose] : poseOfs[ridiculousRelay_PrevPose] * (1.0f - (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength) + (f32)ridiculousRelay_PoseTime / (f32)ridiculousRelay_PoseLength * poseOfs[ridiculousRelay_Pose]) * 0.125 * 1.25;
         o->trans.y += 1.875;
         Hu3DModelPosSet(o->model[2], o->trans.x, o->trans.y, o->trans.z);
         Hu3DModelRotSet(o->model[2], o->rot.x, o->rot.y, o->rot.z);
@@ -1674,17 +1685,18 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         }
     }
 
+    // The team's last leg: tap A.
     o = ridiculousRelay_RunnerObj[3];
-    e = ridiculousRelay_Runner[3];
+    runner = ridiculousRelay_Runner[3];
     if ((ridiculousRelay_Leg >= 2 && ridiculousRelay_Leg < 4) || (ridiculousRelay_Leg == 1 && ridiculousRelay_Distance[2] > 1000.0)) {
         f32 v;
 
         ridiculousRelay_CpuPressDelay[2] -= (ridiculousRelay_Leg == 2 && ridiculousRelay_CpuPressDelay[2] != 0);
         if (ridiculousRelay_Leg >= 2 && mode == 1) {
-            if ((D_800D5558_main[e->pad] & 0x8000) || (e->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[2] == 0)) {
+            if ((D_800D5558_main[runner->pad] & 0x8000) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[2] == 0)) {
                 ridiculousRelay_Speed[3] += 5.0f;
-                if (e->cpuLevel != -1) {
-                    ridiculousRelay_CpuPressDelay[2] = tbl[2][e->cpuLevel] + rand8() % tbl[5][e->cpuLevel];
+                if (runner->cpuLevel != -1) {
+                    ridiculousRelay_CpuPressDelay[2] = cpuDelays[2][runner->cpuLevel] + rand8() % cpuDelays[5][runner->cpuLevel];
                 }
             }
         }
@@ -1715,7 +1727,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 ridiculousRelay_CamSpeed = (ridiculousRelay_CamSpeed < 2.0 * v) ? 2.0 * v : ridiculousRelay_CamSpeed;
                 CenterM[1].x += ridiculousRelay_CamSpeed;
             } else {
-                ridiculousRelay_CamSpeed = cam[1] - ridiculousRelay_PrevCamX[1];
+                ridiculousRelay_CamSpeed = prevCam[1] - ridiculousRelay_PrevCamX[1];
                 CenterM[1].x = cx;
             }
         }
@@ -1838,8 +1850,8 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         }
     }
     ridiculousRelay_RaceTime++;
-    ridiculousRelay_PrevCamX[0] = cam[0];
-    ridiculousRelay_PrevCamX[1] = cam[1];
+    ridiculousRelay_PrevCamX[0] = prevCam[0];
+    ridiculousRelay_PrevCamX[1] = prevCam[1];
 }
 
 // Play a sound if sound effects are on.

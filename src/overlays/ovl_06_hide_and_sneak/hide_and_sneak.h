@@ -12,11 +12,12 @@
 // Round states (roundState): 0 reset, 1 hiders choose, 2 the curtain closes, 3 the seeker
 // chooses, 4 the spot opens, 5 check the result, 6 set up the next round, 7 end.
 //
-// HideSneakEntry84 is used both for the three hiders and for the four hiding spots, so
-// unk04 is the hider's caught state (0 free, 1 caught, 2 gone) or the spot's texture scroll
-// (0 covered, -0x40 open), and unk08 is the hider's chosen spot or the spot's open timer.
+// HideSneakEntry84 is used both for the three hiders and for the four hiding spots.
+// gamePhase: 0 start message, 2 playing, 3 finished, 5 winner message, 6 ending.
+// spotCoverMode: 1 open the chosen spot, 2 open all, 3 cover the spots still in play.
+// doneFlags: bit 0 the seeker has finished its step, bit 1 the hiders have.
 
-typedef struct CoconutConkWork {
+typedef struct HideSneakStageWork {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ s16 unk_06;
@@ -48,7 +49,7 @@ typedef struct CoconutConkWork {
     /* 0x70 */ f32 unk_70;
     /* 0x74 */ f32 unk_74;
     /* 0x78 */ Vec unk_78;
-} CoconutConkWork; // sizeof 0x84
+} HideSneakStageWork; // sizeof 0x84
 
 typedef struct HideAndSneakSlot {
     /* 0x00 */ s8 active;
@@ -57,14 +58,14 @@ typedef struct HideAndSneakSlot {
 
 typedef struct HideSneakEntry84 {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk04;
+    /* 0x04 */ s16 state; // hider: 0 free, 1 caught, 2 gone. Spot: texture scroll, 0 covered, -0x40 open
     /* 0x06 */ s16 motion;
-    /* 0x08 */ s16 unk08;
+    /* 0x08 */ s16 spot; // hider: chosen spot, -1 none. Spot: frames since it was fully open
     /* 0x0A */ s16 unk0A;
     /* 0x0C */ s16 timer;
     /* 0x0E */ s16 returnOrder;
     /* 0x10 */ s16 returning;
-    /* 0x12 */ s16 unk12;
+    /* 0x12 */ s16 paceCount;
     /* 0x14 */ s16 sfx;
     /* 0x16 */ s16 sePlayed;
     /* 0x18 */ char unk18[0x6C];
@@ -79,6 +80,7 @@ typedef struct HideSneakPlayerState {
     /* 0x05 */ u8 targetSpot;
 } HideSneakPlayerState;
 
+// One of the four switches. Only obj is used.
 typedef struct HideAndSneakObjSlot84 {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 unk_04;
@@ -143,11 +145,10 @@ typedef struct HideSneakCpu {
     /* 0x07 */ s8 target;
 } HideSneakCpu; // sizeof 0x8
 
+// The seeker's variables, seen as one block starting at hideAndSneak_SeekerObj.
 typedef struct HnsPlayerState {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
+    /* 0x00 */ char unk0[6];
+    /* 0x06 */ s16 motion;
     /* 0x08 */ s16 walkDir;
     /* 0x0A */ s16 timer;
     /* 0x0C */ s16 cpuPress;
@@ -162,6 +163,7 @@ typedef struct HnsAiState {
     /* 0x05 */ s8 targetSpot;
 } HnsAiState;
 
+// A hider's entry, as far as pacing needs it.
 typedef struct HnsAiWork {
     /* 0x00 */ char unk00[0x12];
     /* 0x12 */ s16 paceCount;
@@ -178,7 +180,7 @@ extern s16 D_800CDA7C_main[];
 extern u16 D_800D5558_main[];
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
-extern CoconutConkWork hideAndSneak_StageWork[50];
+extern HideSneakStageWork hideAndSneak_StageWork[50];
 extern omObjData *hideAndSneak_IconObj;
 extern HideAndSneakSlot hideAndSneak_SpotMembers[];
 extern HideSneakEntry84 hideAndSneak_Hiders[];
@@ -265,7 +267,7 @@ void hideAndSneak_GameMain(omObjData *obj);
 void Hu3DModelObjTexScrollSet(s16, s32, f32, s32, s32, s32, s32);
 void hideAndSneak_SeekerInit(omObjData *obj);
 void CharVoicePlay(s32);
-void hideAndSneak_IconDraw(Gfx **gfxp, s32 arg1, s32 arg2);
+void hideAndSneak_IconDraw(Gfx **gfxp, s32 unused1, s32 unused2);
 void hideAndSneak_SpotUpdate(omObjData *obj);
 void espAttrSet(u16, s32);
 void hideAndSneak_SeekerUpdate(omObjData *obj);

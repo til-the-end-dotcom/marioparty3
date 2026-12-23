@@ -78,7 +78,7 @@ void m201_OverlayMain(void) {
     }
     m201_fishObjs = omGetGroupMemberList(0);
     GMesPreload(m201_fontText, 1);
-    MgFlowInit(&m201_minigameWork);
+    MgFlowInit(&m201_FlowData);
     D_800EB930_minigame = 45;
     HuCharTexAnimInit();
 }
@@ -1452,7 +1452,7 @@ void m201_ExecFishWin(omObjData *obj) {
                 m201_CreateCameraMove(&m201_cameraMain, &m201_cameraTemp, 16);
                 m201_cameraObj->work[1] = 1;
                 m201_cameraObj->work[2] = 1;
-                D_8010BF06_hand_line_sinker = 2;
+                m201_FlowResultType = 2;
                 obj->work[0] = 1;
             }
             break;

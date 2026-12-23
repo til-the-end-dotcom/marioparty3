@@ -25,7 +25,7 @@ s32 hideAndSneak_RandScale(s32 limit) {
 
 // Clear the work array.
 void hideAndSneak_StageWorkClear(void) {
-    CoconutConkWork *work;
+    HideSneakStageWork *work;
     u32 i;
 
     for (i = 0, work = hideAndSneak_StageWork; i < 50; i++, work++) {
@@ -319,7 +319,8 @@ void hideAndSneak_SeekerMotionSet(omObjData *obj, s8 motion) {
     }
 }
 
-// Computer seeker: walk back and forth, then to a chosen switch. Returns 1 on arriving.
+// Computer seeker: walk back and forth a random number of times, then go to a switch chosen at
+// random. Returns 1 on arriving, to press it.
 s8 hideAndSneak_CpuSeekerStick(omObjData *obj) {
     HideSneakCpu *cpu = &hideAndSneak_CpuSeeker;
 
@@ -456,7 +457,7 @@ void hideAndSneak_SeekerUpdate(omObjData *obj) {
                         hideAndSneak_SeekerMotionSet(obj, 1);
                     } else if (st->timer == 15) {
                         hideAndSneak_MotionSet(obj, 2, 0);
-                        st->unk6 = 2;
+                        st->motion = 2;
                         Hu3DMotionSpeedSet(obj->model[0], 0.5f);
                         Hu3DMotionSpeedSet(hideAndSneak_Switches[hideAndSneak_ChosenSpot].obj->model[0], 1.0f);
                     } else if (st->timer == 20) {
@@ -1109,7 +1110,8 @@ s32 hideAndSneak_HiderRunStay(void) {
     return 0;
 }
 
-// Run the hider around between the spots so its choice does not show.
+// Run the hider around between the spots so that its choice does not show: first to a spot, then
+// from spot to spot with some pacing from side to side.
 void hideAndSneak_HiderWander(omObjData *obj) {
     s8 p;
     HnsAiWork *w;
@@ -1386,9 +1388,10 @@ void hideAndSneak_SpotMembersSet(void) {
 
     for (i = 0; i < 3; i++) {
         entry = &hideAndSneak_Hiders[i];
-        if (entry->unk04 == 0 && entry->unk08 != -1) {
-            slot = entry->unk08;
+        if (entry->state == 0 && entry->spot != -1) {
+            slot = entry->spot;
             members = hideAndSneak_SpotMembers[slot].members;
+            // The hider's position among those in this spot, used to space them out.
             members[i] = hideAndSneak_SpotMembers[slot].active;
             hideAndSneak_SpotMembers[slot].active++;
         }
@@ -1406,14 +1409,14 @@ void hideAndSneak_HiderSpotChoose(omObjData *obj) {
     s8 count;
 
     if (GwPlayer[obj->work[0]].stat & 1) {
-        if (entry->unk08 == -1) {
+        if (entry->spot == -1) {
             for (i = 0, count = 0; i < 4; i++) {
                 if (hideAndSneak_SpotInPlay[i] != 0) {
                     list[count] = i;
                     count++;
                 }
             }
-            entry->unk08 = list[hideAndSneak_Rand(count)];
+            entry->spot = list[hideAndSneak_Rand(count)];
         }
     } else {
         x = D_800CBB6E_main[pad];
@@ -1421,17 +1424,17 @@ void hideAndSneak_HiderSpotChoose(omObjData *obj) {
         if (abs(x) > 10 || abs(y) > 10) {
             if (abs(x) > abs(y)) {
                 if (x < 0 && hideAndSneak_SpotInPlay[0] != 0) {
-                    entry->unk08 = 0;
+                    entry->spot = 0;
                 }
                 if (x > 0 && hideAndSneak_SpotInPlay[3] != 0) {
-                    entry->unk08 = 3;
+                    entry->spot = 3;
                 }
             } else {
                 if (y > 0 && hideAndSneak_SpotInPlay[1] != 0) {
-                    entry->unk08 = 1;
+                    entry->spot = 1;
                 }
                 if (y < 0 && hideAndSneak_SpotInPlay[2] != 0) {
-                    entry->unk08 = 2;
+                    entry->spot = 2;
                 }
             }
         }
@@ -1442,7 +1445,7 @@ void hideAndSneak_HiderSpotChoose(omObjData *obj) {
 void hideAndSneak_HiderReturn(omObjData *obj) {
     HideSneakEntry84 *entry = &hideAndSneak_Hiders[obj->work[1]];
 
-    if (entry->unk08 == -1) {
+    if (entry->spot == -1) {
         return;
     }
     hideAndSneak_StepSe(obj);
@@ -1505,7 +1508,7 @@ void hideAndSneak_HiderReturn(omObjData *obj) {
                 obj->trans.x = hideAndSneak_ReturnPosX[2 - hideAndSneak_CaughtCount][entry->returnOrder];
                 obj->rot.y = 0.0f;
                 hideAndSneak_HiderMotionSet(obj, 0);
-                entry->unk08 = -1;
+                entry->spot = -1;
                 hideAndSneak_ReturnedCount++;
             }
         }
@@ -1516,10 +1519,10 @@ void hideAndSneak_HiderReturn(omObjData *obj) {
 s8 hideAndSneak_HiderCaughtRun(omObjData *obj) {
     HideSneakEntry84 *entry = &hideAndSneak_Hiders[obj->work[1]];
 
-    if (entry->unk04 == 0) {
+    if (entry->state == 0) {
         return 0;
     }
-    if (entry->unk04 == 2) {
+    if (entry->state == 2) {
         return 1;
     }
     hideAndSneak_StepSe(obj);
@@ -1531,7 +1534,7 @@ s8 hideAndSneak_HiderCaughtRun(omObjData *obj) {
             CharFXPlayPlayer(0x286, (s16)obj->work[0]);
         }
         if (abs((s32)obj->trans.x) > 1000) {
-            entry->unk04 = 2;
+            entry->state = 2;
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[1], 4, 4);
             hideAndSneak_CaughtOnScreen[obj->work[1]] = 0;
@@ -1549,7 +1552,8 @@ s8 hideAndSneak_HiderCaughtRun(omObjData *obj) {
     return 1;
 }
 
-// Run a hider through the round: wander, hide, be found or stay hidden.
+// One hider's part of the round: run around while choosing, take its place behind the chosen
+// spot (or be caught in the open if it chose none), and be caught if that spot is opened.
 void hideAndSneak_HiderUpdate(omObjData *obj) {
     s8 idx = obj->work[1];
     HideSneakEntry84 *entry = &hideAndSneak_Hiders[idx];
@@ -1567,12 +1571,12 @@ void hideAndSneak_HiderUpdate(omObjData *obj) {
     }
     switch (hideAndSneak_RoundState) {
         case 0:
-            entry->unk08 = -1;
+            entry->spot = -1;
             entry->unk0A = 0;
             entry->timer = 0;
             entry->returnOrder = -1;
             entry->returning = 0;
-            entry->unk12 = 0;
+            entry->paceCount = 0;
             hideAndSneak_CaughtOrderNo = hideAndSneak_Rand(6);
             hideAndSneak_ReturnOrderCount = 0;
             hideAndSneak_ReturnedCount = 0;
@@ -1590,18 +1594,18 @@ void hideAndSneak_HiderUpdate(omObjData *obj) {
             hideAndSneak_HiderWander(obj);
             break;
         case 3:
-            if (entry->unk08 == -1) {
+            if (entry->spot == -1) {
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
                 hideAndSneak_HiderMotionSet(obj, 2);
                 obj->trans.x = hideAndSneak_CaughtPosX[hideAndSneak_CaughtOrderTbl[hideAndSneak_CaughtOrderNo][idx]];
                 obj->trans.z = hideAndSneak_CaughtPosZ[hideAndSneak_CaughtOrderTbl[hideAndSneak_CaughtOrderNo][idx]];
                 obj->rot.y = 0.0f;
                 entry->timer = 45;
-                entry->unk04 = 1;
+                entry->state = 1;
                 hideAndSneak_CaughtOnScreen[idx] = 1;
                 hideAndSneak_CaughtCount++;
             } else {
-                slot = entry->unk08;
+                slot = entry->spot;
                 state->spot = slot;
                 obj->trans.x = hideAndSneak_SpotMemberOffsets[hideAndSneak_SpotMembers[slot].active - 1]
                                                         [hideAndSneak_SpotMembers[slot].members[idx]] +
@@ -1615,7 +1619,7 @@ void hideAndSneak_HiderUpdate(omObjData *obj) {
             break;
         case 4:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            if (entry->unk08 == hideAndSneak_ChosenSpot) {
+            if (entry->spot == hideAndSneak_ChosenSpot) {
                 if (entry->timer == 40) {
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 }
@@ -1629,7 +1633,7 @@ void hideAndSneak_HiderUpdate(omObjData *obj) {
                 if (entry->timer == 80) {
                     hideAndSneak_HiderMotionSet(obj, 2);
                     entry->timer = 0;
-                    entry->unk04 = 1;
+                    entry->state = 1;
                     hideAndSneak_CaughtOnScreen[idx] = 1;
                     hideAndSneak_CaughtCount++;
                 } else {
@@ -1750,8 +1754,8 @@ void hideAndSneak_HidersCreate(void) {
 void hideAndSneak_SpotScrollApply(omObjData *obj) {
     HideSneakEntry84 *entry = &hideAndSneak_Spots[obj->work[0]];
 
-    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->unk04, 0x60, 0x40, hideAndSneak_SpotScrollArg0[obj->work[0]], 0);
-    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->unk04, 0x60, 0x40, hideAndSneak_SpotScrollArg1[obj->work[0]], 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->state, 0x60, 0x40, hideAndSneak_SpotScrollArg0[obj->work[0]], 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->state, 0x60, 0x40, hideAndSneak_SpotScrollArg1[obj->work[0]], 0);
 }
 
 // Returns 1 when every spot still in play is covered.
@@ -1762,7 +1766,7 @@ s8 hideAndSneak_SpotsCoveredCheck(void) {
     HideSneakEntry84 *entries = hideAndSneak_Spots;
 
     for (; i < 4; i++) {
-        if (entries[i].unk04 == 0) {
+        if (entries[i].state == 0) {
             empty++;
         }
         if (hideAndSneak_SpotInPlay[i] != 0) {
@@ -1779,14 +1783,15 @@ s8 hideAndSneak_SpotsOpenCheck(void) {
     HideSneakEntry84 *entries;
 
     for (i = 0, count = 0, entries = hideAndSneak_Spots; i < 4; i++) {
-        if (entries[i].unk04 == -0x40) {
+        if (entries[i].state == -0x40) {
             count++;
         }
     }
     return count == 4;
 }
 
-// Open the chosen spot, open all of them, or cover the remaining ones again.
+// Scroll a spot's texture to open the chosen spot, open all of them, or cover those still in
+// play again.
 void hideAndSneak_SpotUpdate(omObjData *obj) {
     s8 i = obj->work[0];
     HideSneakEntry84 *entry = &hideAndSneak_Spots[i];
@@ -1798,15 +1803,15 @@ void hideAndSneak_SpotUpdate(omObjData *obj) {
                     HuAudFXPlay(0x32C);
                     entry->sePlayed++;
                 }
-                if (entry->unk04 <= -0x40) {
-                    entry->unk04 = -0x40;
+                if (entry->state <= -0x40) {
+                    entry->state = -0x40;
                     hideAndSneak_SpotInPlay[i] = 0;
                     hideAndSneak_Icons[i].hidden = 1;
-                    if (++entry->unk08 > 20) {
+                    if (++entry->spot > 20) {
                         hideAndSneak_SpotCoverMode = 2;
                     }
                 } else if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
-                    entry->unk04 -= 4;
+                    entry->state -= 4;
                 }
             }
             break;
@@ -1815,12 +1820,12 @@ void hideAndSneak_SpotUpdate(omObjData *obj) {
                 HuAudFXPlay(0x327);
                 hideAndSneak_CoverSeState = 1;
             }
-            if (entry->unk04 > -0x40) {
+            if (entry->state > -0x40) {
                 if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
-                    entry->unk04 -= 4;
+                    entry->state -= 4;
                 }
             } else {
-                entry->unk04 = -0x40;
+                entry->state = -0x40;
             }
             break;
         case 3:
@@ -1829,12 +1834,12 @@ void hideAndSneak_SpotUpdate(omObjData *obj) {
                 hideAndSneak_CoverSeState = 0;
             }
             if (hideAndSneak_SpotInPlay[i] != 0) {
-                if (entry->unk04 < 0) {
+                if (entry->state < 0) {
                     if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
-                        entry->unk04 += 4;
+                        entry->state += 4;
                     }
                 } else {
-                    entry->unk04 = 0;
+                    entry->state = 0;
                 }
             }
             break;
@@ -1863,7 +1868,7 @@ void hideAndSneak_SpotInit(omObjData *obj) {
     }
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelVtxBufferCopy(obj->model[0]);
-    entry->unk04 = -0x40;
+    entry->state = -0x40;
     hideAndSneak_SpotScrollApply(obj);
     hideAndSneak_SpotInPlay[i] = 1;
     Hu3DModelCameraSet(obj->model[0], 1);
@@ -1902,7 +1907,7 @@ void hideAndSneak_IconFadeReset(void) {
 }
 
 // Draw an icon for each spot still in play.
-void hideAndSneak_IconDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
+void hideAndSneak_IconDraw(Gfx **gfxp, s32 unused1, s32 unused2) {
     Gfx *gfx;
     s8 i;
 

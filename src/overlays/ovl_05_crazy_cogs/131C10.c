@@ -60,8 +60,8 @@ extern CrazyCogsObjView crazyCogs_BillSlots[];
 
 typedef struct CrazyCogsObj {
     omObjData *obj;
-    s16 unk4[10];
-    f32 unk18[10];
+    s16 vars[10];  // meaning depends on the kind of object, see crazyCogs.h
+    f32 fvars[10];
     s16 unk40;
     s16 unk42;
     Vec startPos;
@@ -109,12 +109,12 @@ extern CrazyCogsObj *crazyCogs_IntroBill;
 
 void HuMtxTransF(f32 *mtx, f32 x, f32 y, f32 z);
 
-typedef struct CrazyCogsPlayerWork {
+typedef struct CrazyCogsBgWork {
     /* 0x00 */ char unk00[3];
     /* 0x03 */ u8 unk03;
     /* 0x04 */ u8 unk04;
     /* 0x05 */ char unk05[0xAF];
-} CrazyCogsPlayerWork; // sizeof 0xB4
+} CrazyCogsBgWork; // sizeof 0xB4
 extern s16 crazyCogs_BgSprFile;
 extern s16 crazyCogs_BgSprSlot;
 extern f32 crazyCogs_BgX;
@@ -244,26 +244,26 @@ void crazyCogs_ObjSlotsInit(void) {
 
     for (i = 0, p = crazyCogs_ObjSlots; i < 70; i++, p++) {
         p->obj = NULL;
-        p->unk4[0] = 0;
-        p->unk4[1] = 0;
-        p->unk4[2] = 0;
-        p->unk4[3] = 0;
-        p->unk4[4] = 0;
-        p->unk4[5] = 0;
-        p->unk4[6] = 0;
-        p->unk4[7] = 0;
-        p->unk4[8] = 0;
-        p->unk4[9] = 0;
-        p->unk18[0] = 0;
-        p->unk18[1] = 0;
-        p->unk18[2] = 0;
-        p->unk18[3] = 0;
-        p->unk18[4] = 0;
-        p->unk18[5] = 0;
-        p->unk18[6] = 0;
-        p->unk18[7] = 0;
-        p->unk18[8] = 0;
-        p->unk18[9] = 0;
+        p->vars[0] = 0;
+        p->vars[1] = 0;
+        p->vars[2] = 0;
+        p->vars[3] = 0;
+        p->vars[4] = 0;
+        p->vars[5] = 0;
+        p->vars[6] = 0;
+        p->vars[7] = 0;
+        p->vars[8] = 0;
+        p->vars[9] = 0;
+        p->fvars[0] = 0;
+        p->fvars[1] = 0;
+        p->fvars[2] = 0;
+        p->fvars[3] = 0;
+        p->fvars[4] = 0;
+        p->fvars[5] = 0;
+        p->fvars[6] = 0;
+        p->fvars[7] = 0;
+        p->fvars[8] = 0;
+        p->fvars[9] = 0;
         p->unk40 = -1;
         p->unk42 = -1;
         p->startPos.x = p->startPos.y = p->startPos.z = 0.0f;
@@ -278,16 +278,16 @@ void crazyCogs_ObjSlotsInit(void) {
 }
 
 // Clear a player's controller input.
-void crazyCogs_ComPadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void crazyCogs_ComPadClear(s32 playerNo) {
+    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
+    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
+    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
+    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
 }
 
 // Random number from 0 to n - 1.
-s32 crazyCogs_RandMod(s32 arg0) {
-    return (s32)(rand8() & 0xFF) % arg0;
+s32 crazyCogs_RandMod(s32 n) {
+    return (s32)(rand8() & 0xFF) % n;
 }
 
 // Height of the floor under an object, from which gear it is over.
@@ -295,26 +295,26 @@ f32 crazyCogs_FloorHeightGet(omObjData *obj) {
     f32 dx;
     f32 dz;
     f32 dist;
-    f32 rate;
+    f32 height;
 
     dx = (s32)COGS_ABS(obj->trans.x);
     dz = (s32)COGS_ABS(obj->trans.z);
     dist = sqrtf(dx * dx + dz * dz);
     if (dist > 480.0f) {
-        rate = 1.0f;
+        height = 1.0f;
         dx = (s32)COGS_ABS(obj->trans.x - 580.0f);
         dz = (s32)COGS_ABS(obj->trans.z + 450.0f);
         if (sqrtf(dx * dx + dz * dz) <= 380.0f) {
-            rate = 55.0f;
+            height = 55.0f;
         }
     } else {
         if ((dist <= 480.0f) & (dist > 350.0f)) {
-            rate = 55.0f;
+            height = 55.0f;
         } else {
-            rate = 28.0f;
+            height = 28.0f;
         }
     }
-    return rate;
+    return height;
 }
 
 // Approximate angle of a point around the origin, 0 to 360.
@@ -447,7 +447,7 @@ void crazyCogs_BackgroundUpdate(void) {
 
 // Create the background picture and the player camera settings.
 void crazyCogs_BackgroundCreate(omObjData *obj) {
-    CrazyCogsPlayerWork *work;
+    CrazyCogsBgWork *work;
 
     crazyCogs_BgX = 160.0f;
     crazyCogs_BgY = 120.0f;
@@ -456,9 +456,9 @@ void crazyCogs_BackgroundCreate(omObjData *obj) {
     espAttrSet(crazyCogs_BgSprSlot, 0x5000);
     espPosSet(crazyCogs_BgSprSlot, crazyCogs_BgX, crazyCogs_BgY);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
-    work = HuMemAllocTag(sizeof(CrazyCogsPlayerWork), 31000);
+    work = HuMemAllocTag(sizeof(CrazyCogsBgWork), 31000);
     obj->data = work;
-    memset(work, 0, sizeof(CrazyCogsPlayerWork));
+    memset(work, 0, sizeof(CrazyCogsBgWork));
     work->unk03 = 1;
     work->unk04 = 0;
     MgFloorTiltScaleSet(obj, 20.0f);
@@ -623,8 +623,8 @@ void crazyCogs_BackGearAdd(void) {
 }
 
 // Computer solo player: set the switch and pick the next delay.
-void crazyCogs_CpuSwitchSet(s8 arg0) {
-    crazyCogs_GearDir = arg0;
+void crazyCogs_CpuSwitchSet(s8 dir) {
+    crazyCogs_GearDir = dir;
     crazyCogs_CpuSwitchTimer = 0;
     crazyCogs_CpuSwitchDelay = crazyCogs_RandMod(5) + 10;
 }
@@ -638,17 +638,17 @@ void crazyCogs_CpuTrackTarget(omObjData *obj) {
     f32 cogAngle;
     f32 playerAngle;
 
-    if (cog->unk4[0] == 0) {
-        ai->unk4[1] = 0;
-        ai->unk4[2] = 0;
-        ai->unk4[3] = 0;
-        ai->unk4[4] = 0;
+    if (cog->vars[BILL_FLYING] == 0) {
+        ai->vars[SOLO_COM_TIMER] = 0;
+        ai->vars[SOLO_COM_LIMIT] = 0;
+        ai->vars[SOLO_COM_DIR] = 0;
+        ai->vars[SOLO_COM_CHOICE] = 0;
         crazyCogs_CpuMode = 0;
         crazyCogs_CpuQueueReadNo++;
         return;
     }
     player = &crazyCogs_ObjSlots[crazyCogs_CpuTargetSlot];
-    if (player->unk4[5] != 0) {
+    if (player->vars[PLAYER_BLOWN_AWAY] != 0) {
         crazyCogs_CpuMode = 1;
         return;
     }
@@ -678,7 +678,8 @@ void crazyCogs_CpuTrackTarget(omObjData *obj) {
     }
 }
 
-// Computer solo player: look for a player who is under the next Bullet Bill's path.
+// Computer solo player: look for a player who is about in line with the next noted Bullet Bill, to
+// carry them into it. Until there is one, sometimes keep the gear turning.
 void crazyCogs_CpuFindTarget(omObjData *obj) {
     CrazyCogsObj *cog = &crazyCogs_ObjSlots[crazyCogs_CpuBillQueueTbl[crazyCogs_CpuQueueReadNo] + 8];
     CrazyCogsObj *ai = &crazyCogs_ObjSlots[4];
@@ -688,11 +689,11 @@ void crazyCogs_CpuFindTarget(omObjData *obj) {
     f32 cogAngle;
     f32 angle;
 
-    if (cog->unk4[0] == 0) {
-        ai->unk4[1] = 0;
-        ai->unk4[2] = 0;
-        ai->unk4[3] = 0;
-        ai->unk4[4] = 0;
+    if (cog->vars[BILL_FLYING] == 0) {
+        ai->vars[SOLO_COM_TIMER] = 0;
+        ai->vars[SOLO_COM_LIMIT] = 0;
+        ai->vars[SOLO_COM_DIR] = 0;
+        ai->vars[SOLO_COM_CHOICE] = 0;
         crazyCogs_CpuMode = 0;
         crazyCogs_CpuQueueReadNo++;
         return;
@@ -700,11 +701,11 @@ void crazyCogs_CpuFindTarget(omObjData *obj) {
     cogAngle = crazyCogs_PosAngleGet(cog->obj->trans.x, cog->obj->trans.z);
     for (i = 0; i < 3; i++) {
         player = &crazyCogs_ObjSlots[i + 5];
-        if (player->unk4[5] == 0) {
+        if (player->vars[PLAYER_BLOWN_AWAY] == 0) {
             angle = crazyCogs_PosAngleGet(player->obj->trans.x, player->obj->trans.z);
             diff = COGS_ABS(cogAngle - angle);
             if (diff < 20 || diff > 340) {
-                ai->unk4[4] = 0;
+                ai->vars[SOLO_COM_CHOICE] = 0;
                 crazyCogs_CpuTargetSlot = i + 5;
                 crazyCogs_CpuMode = 2;
                 return;
@@ -712,9 +713,9 @@ void crazyCogs_CpuFindTarget(omObjData *obj) {
         }
     }
     if (crazyCogs_CpuSwitchTimer > crazyCogs_CpuSwitchDelay) {
-        switch (ai->unk4[4]) {
+        switch (ai->vars[SOLO_COM_CHOICE]) {
             case 0:
-                ai->unk4[4] = crazyCogs_RandMod(2);
+                ai->vars[SOLO_COM_CHOICE] = crazyCogs_RandMod(2);
                 break;
             case 1:
                 crazyCogs_CpuSwitchSet(1);
@@ -728,7 +729,8 @@ void crazyCogs_CpuFindTarget(omObjData *obj) {
     }
 }
 
-// Computer solo player: change the switch at random.
+// Computer solo player: turn the gear one way or the other at random. Once a Bill from above or
+// from a side launcher has been noted, start looking for a target instead.
 void crazyCogs_CpuRandomSwitch(omObjData *obj) {
     CrazyCogsObj *ai = &crazyCogs_SoloSlot;
     s8 cog = crazyCogs_CpuBillQueueTbl[crazyCogs_CpuQueueReadNo];
@@ -742,13 +744,13 @@ void crazyCogs_CpuRandomSwitch(omObjData *obj) {
             crazyCogs_CpuMode = 1;
             return;
     }
-    if (++ai->unk4[1] >= ai->unk4[2]) {
-        ai->unk4[1] = 0;
-        ai->unk4[2] = crazyCogs_CpuSwitchTimeTbl[crazyCogs_RandMod(5)];
-        ai->unk4[3] = crazyCogs_RandMod(2);
+    if (++ai->vars[SOLO_COM_TIMER] >= ai->vars[SOLO_COM_LIMIT]) {
+        ai->vars[SOLO_COM_TIMER] = 0;
+        ai->vars[SOLO_COM_LIMIT] = crazyCogs_CpuSwitchTimeTbl[crazyCogs_RandMod(5)];
+        ai->vars[SOLO_COM_DIR] = crazyCogs_RandMod(2);
     }
     if (crazyCogs_CpuSwitchTimer > crazyCogs_CpuSwitchDelay) {
-        switch (ai->unk4[3]) {
+        switch (ai->vars[SOLO_COM_DIR]) {
             case 0:
                 crazyCogs_CpuSwitchSet(1);
                 break;
@@ -774,31 +776,31 @@ void crazyCogs_SwitchUpdate(omObjData *obj) {
             if (crazyCogs_SwitchTilt > 0) {
                 crazyCogs_SwitchTilt -= 5;
             }
-            if (ai->unk4[5] != 0 || ai->unk4[6] != 0) {
+            if (ai->vars[SOLO_SOUND_DIR1] != 0 || ai->vars[SOLO_SOUND_DIR2] != 0) {
                 HuAudFXStopId(0x323);
-                ai->unk4[5] = ai->unk4[6] = 0;
+                ai->vars[SOLO_SOUND_DIR1] = ai->vars[SOLO_SOUND_DIR2] = 0;
             }
             break;
         case 1:
             if (crazyCogs_SwitchTilt < 30) {
                 crazyCogs_SwitchTilt += 5;
             }
-            if (ai->unk4[5] == 0) {
+            if (ai->vars[SOLO_SOUND_DIR1] == 0) {
                 HuAudFXPlay(0x322);
                 HuAudFXPlayPlayerChecked(0x323, obj->work[0]);
-                ai->unk4[5] = 1;
-                ai->unk4[6] = 0;
+                ai->vars[SOLO_SOUND_DIR1] = 1;
+                ai->vars[SOLO_SOUND_DIR2] = 0;
             }
             break;
         case 2:
             if (crazyCogs_SwitchTilt > -30) {
                 crazyCogs_SwitchTilt -= 5;
             }
-            if (ai->unk4[6] == 0) {
+            if (ai->vars[SOLO_SOUND_DIR2] == 0) {
                 HuAudFXPlay(0x322);
                 HuAudFXPlayPlayerChecked(0x323, obj->work[0]);
-                ai->unk4[5] = 0;
-                ai->unk4[6] = 1;
+                ai->vars[SOLO_SOUND_DIR1] = 0;
+                ai->vars[SOLO_SOUND_DIR2] = 1;
             }
             break;
     }
@@ -943,7 +945,7 @@ void crazyCogs_IntroRiderCreate(omObjData *obj) {
     HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 0.0f, 0.0f);
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
-    angle = crazyCogs_AngleAdd(0.0f, slot->unk4[0] * 120);
+    angle = crazyCogs_AngleAdd(0.0f, slot->vars[RIDER_PLACE] * 120);
     obj->trans.x = sindf(angle) * 90.0f;
     obj->trans.y = 28.0f;
     obj->trans.z = cosdf(angle) * 90.0f;
@@ -993,7 +995,7 @@ void crazyCogs_IntroRidersAdd(void) {
             slot->obj = obj;
             obj->work[1] = j;
             pick = &order[(s8)crazyCogs_RandMod(3 - j)];
-            slot->unk4[0] = *pick;
+            slot->vars[RIDER_PLACE] = *pick;
             unused[*pick] = 0;
             for (k = 0, count = 0; k < 3; k++) {
                 if (unused[k]) {
@@ -1020,61 +1022,62 @@ void crazyCogs_FootstepSfx(omObjData *obj) {
     CrazyCogsObj *slot = &crazyCogs_RiderSlots[obj->work[1]];
 
     if (obj->work[2] == 0) {
-        if (slot->unk4[9] != 0) {
-            HuAudFXStop(slot->unk4[9]);
+        if (slot->vars[RIDER_STEP_SOUND] != 0) {
+            HuAudFXStop(slot->vars[RIDER_STEP_SOUND]);
         }
-        slot->unk4[9] = CharFXPlayPlayer(0x28, (s16)obj->work[0]);
+        slot->vars[RIDER_STEP_SOUND] = CharFXPlayPlayer(0x28, (s16)obj->work[0]);
     }
     obj->work[2] = (obj->work[2] + 1) % 11;
 }
 
-// Opening: the stand-ins ride the gear, then the real players take their places and jump off.
+// Opening: the stand-ins walk on the turning gear, then the real players take their places and
+// jump off. Steps 2, 3 and 6 are never reached.
 void crazyCogs_IntroUpdate(omObjData *obj) {
     CrazyCogsObj *slot = &crazyCogs_ObjSlots[obj->work[1] + 5];
     CrazyCogsObj *rider = &crazyCogs_ObjSlots[obj->work[1] + 25];
 
-    switch (slot->unk4[7]) {
+    switch (slot->vars[PLAYER_STEP]) {
         case 0:
-            if (++slot->unk4[9] == 20) {
-                slot->unk4[7] = 1;
-                slot->unk4[9] = 0;
+            if (++slot->vars[PLAYER_STEP_TIMER] == 20) {
+                slot->vars[PLAYER_STEP] = 1;
+                slot->vars[PLAYER_STEP_TIMER] = 0;
                 crazyCogs_GearDir = 1;
                 crazyCogs_MotionSet(rider->obj, 2, 2);
             }
             break;
         case 1:
-            rider->obj->rot.y = crazyCogs_RiderRotTbl[rider->unk4[0]];
+            rider->obj->rot.y = crazyCogs_RiderRotTbl[rider->vars[RIDER_PLACE]];
             crazyCogs_FootstepSfx(obj);
-            if (++slot->unk4[9] == 40) {
-                slot->unk4[7] = 4;
-                slot->unk4[9] = 0;
+            if (++slot->vars[PLAYER_STEP_TIMER] == 40) {
+                slot->vars[PLAYER_STEP] = 4;
+                slot->vars[PLAYER_STEP_TIMER] = 0;
                 crazyCogs_GearDir = 2;
             }
             break;
         case 2:
-            rider->obj->rot.y = crazyCogs_AngleAdd(crazyCogs_RiderRotTbl[rider->unk4[0]], -180.0f);
+            rider->obj->rot.y = crazyCogs_AngleAdd(crazyCogs_RiderRotTbl[rider->vars[RIDER_PLACE]], -180.0f);
             crazyCogs_FootstepSfx(obj);
-            if (++slot->unk4[9] == 40) {
-                slot->unk4[7]++;
-                slot->unk4[9] = 0;
+            if (++slot->vars[PLAYER_STEP_TIMER] == 40) {
+                slot->vars[PLAYER_STEP]++;
+                slot->vars[PLAYER_STEP_TIMER] = 0;
                 crazyCogs_GearDir = 1;
             }
             break;
         case 3:
-            rider->obj->rot.y = crazyCogs_RiderRotTbl[rider->unk4[0]];
+            rider->obj->rot.y = crazyCogs_RiderRotTbl[rider->vars[RIDER_PLACE]];
             crazyCogs_FootstepSfx(obj);
-            if (++slot->unk4[9] == 30) {
-                slot->unk4[7]++;
-                slot->unk4[9] = 0;
+            if (++slot->vars[PLAYER_STEP_TIMER] == 30) {
+                slot->vars[PLAYER_STEP]++;
+                slot->vars[PLAYER_STEP_TIMER] = 0;
                 crazyCogs_GearDir = 2;
             }
             break;
         case 4:
-            rider->obj->rot.y = crazyCogs_AngleAdd(crazyCogs_RiderRotTbl[rider->unk4[0]], -180.0f);
+            rider->obj->rot.y = crazyCogs_AngleAdd(crazyCogs_RiderRotTbl[rider->vars[RIDER_PLACE]], -180.0f);
             crazyCogs_FootstepSfx(obj);
-            if (++slot->unk4[9] == 30) {
-                slot->unk4[7]++;
-                slot->unk4[9] = 0;
+            if (++slot->vars[PLAYER_STEP_TIMER] == 30) {
+                slot->vars[PLAYER_STEP]++;
+                slot->vars[PLAYER_STEP_TIMER] = 0;
                 crazyCogs_GearDir = 0;
                 obj->trans.x = rider->obj->trans.x;
                 obj->trans.y = rider->obj->trans.y;
@@ -1086,7 +1089,7 @@ void crazyCogs_IntroUpdate(omObjData *obj) {
             }
             break;
         case 5:
-            switch (rider->unk4[0]) {
+            switch (rider->vars[RIDER_PLACE]) {
                 case 0:
                     D_800D20A1_main[obj->work[3]] = -67;
                     break;
@@ -1099,14 +1102,14 @@ void crazyCogs_IntroUpdate(omObjData *obj) {
                     D_800D20A1_main[obj->work[3]] = 30;
                     break;
             }
-            if (++slot->unk4[9] == 18) {
-                slot->unk4[7] = 0;
+            if (++slot->vars[PLAYER_STEP_TIMER] == 18) {
+                slot->vars[PLAYER_STEP] = 0;
                 crazyCogs_IntroDone = 1;
             }
             break;
         case 6:
-            if (++slot->unk4[9] == 30) {
-                slot->unk4[7] = 0;
+            if (++slot->vars[PLAYER_STEP_TIMER] == 30) {
+                slot->vars[PLAYER_STEP] = 0;
                 crazyCogs_IntroDone = 1;
             }
             break;
@@ -1117,19 +1120,19 @@ void crazyCogs_IntroUpdate(omObjData *obj) {
 void crazyCogs_PlayerBlownAway(omObjData *obj) {
     CrazyCogsObj *slot = &crazyCogs_PlayerSlots[obj->work[1]];
 
-    switch (slot->unk4[7]) {
+    switch (slot->vars[PLAYER_STEP]) {
         case 0:
-            if (slot->unk4[6] != 0) {
+            if (slot->vars[PLAYER_BLOWN_SIDE] != 0) {
                 slot->startPos.x = obj->trans.x + 650.0f;
-                slot->unk18[1] = -5.0f;
-                slot->unk18[2] = 180.0f;
+                slot->fvars[PLAYER_ARC_SPEED] = -5.0f;
+                slot->fvars[PLAYER_ARC_ANGLE] = 180.0f;
             } else {
                 slot->startPos.x = obj->trans.x - 650.0f;
-                slot->unk18[1] = 5.0f;
-                slot->unk18[2] = 0.0f;
+                slot->fvars[PLAYER_ARC_SPEED] = 5.0f;
+                slot->fvars[PLAYER_ARC_ANGLE] = 0.0f;
             }
             slot->startPos.y = obj->trans.y;
-            slot->unk4[7]++;
+            slot->vars[PLAYER_STEP]++;
             MgPlayerMotionSet(obj, 0x12);
             HmfModelData[obj->model[0]].unk40 = 0.0f;
             HmfModelData[obj->model[0]].unk44 = 0.0f;
@@ -1140,14 +1143,14 @@ void crazyCogs_PlayerBlownAway(omObjData *obj) {
             CharFXPlayPlayer(0x286, obj->work[0]);
             crazyCogs_BlownAwayTimers[obj->work[1]] = 0;
         case 1:
-            slot->unk18[2] = crazyCogs_AngleAdd(slot->unk18[2], slot->unk18[1]);
-            obj->trans.x = cosdf(slot->unk18[2]) * 650.0f + slot->startPos.x;
-            obj->trans.y = sindf(slot->unk18[2]) * 590.0f + slot->startPos.y;
+            slot->fvars[PLAYER_ARC_ANGLE] = crazyCogs_AngleAdd(slot->fvars[PLAYER_ARC_ANGLE], slot->fvars[PLAYER_ARC_SPEED]);
+            obj->trans.x = cosdf(slot->fvars[PLAYER_ARC_ANGLE]) * 650.0f + slot->startPos.x;
+            obj->trans.y = sindf(slot->fvars[PLAYER_ARC_ANGLE]) * 590.0f + slot->startPos.y;
             obj->rot.y = crazyCogs_AngleAdd(obj->rot.y, 33.0f);
             obj->rot.x = crazyCogs_AngleAdd(obj->rot.x, 33.0f);
             crazyCogs_BlownAwayTimers[obj->work[1]]++;
             if (obj->trans.y < 0.0f) {
-                slot->unk4[7]++;
+                slot->vars[PLAYER_STEP]++;
             }
             break;
         case 2:
@@ -1158,7 +1161,8 @@ void crazyCogs_PlayerBlownAway(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, crazyCogs_FloorHeightGet(obj), obj->trans.z);
 }
 
-// Computer player on the gears: walk at random and move away from Bullet Bills.
+// Computer player on the gears: walk in a random direction that changes now and then, and head
+// for the middle when a Bullet Bill comes within the dodge distance (0 at the lowest level).
 void crazyCogs_CpuStick(omObjData *obj) {
     s8 *stick = crazyCogs_CpuStickWork[obj->work[1]];
     CrazyCogsObj *slot = &crazyCogs_PlayerSlots[obj->work[1]];
@@ -1175,7 +1179,7 @@ void crazyCogs_CpuStick(omObjData *obj) {
         } else {
             stick[2] = -stick[2];
         }
-        slot->unk4[4] = 0;
+        slot->vars[PLAYER_DODGING] = 0;
     }
     if (++stick[3] >= stick[4]) {
         stick[3] = 0;
@@ -1186,14 +1190,14 @@ void crazyCogs_CpuStick(omObjData *obj) {
         } else {
             stick[5] = -stick[5];
         }
-        slot->unk4[4] = 0;
+        slot->vars[PLAYER_DODGING] = 0;
     }
-    if (slot->unk4[4] == 0 && slot->unk4[8] != 0) {
+    if (slot->vars[PLAYER_DODGING] == 0 && slot->vars[PLAYER_DODGE_DIST] != 0) {
         for (i = 0; i < 7; i++) {
             cog = &crazyCogs_BillSlots[i];
             if (cog->active != 0) {
                 other = cog->obj;
-                if (slot->unk4[8] + other->trans.x > obj->trans.x && other->trans.x - slot->unk4[8] < obj->trans.x && slot->unk4[8] + other->trans.z > obj->trans.z && other->trans.z - slot->unk4[8] < obj->trans.z) {
+                if (slot->vars[PLAYER_DODGE_DIST] + other->trans.x > obj->trans.x && other->trans.x - slot->vars[PLAYER_DODGE_DIST] < obj->trans.x && slot->vars[PLAYER_DODGE_DIST] + other->trans.z > obj->trans.z && other->trans.z - slot->vars[PLAYER_DODGE_DIST] < obj->trans.z) {
                     if (obj->trans.x >= 0.0f && obj->trans.z < 0.0f) {
                         stick[2] = -40;
                         stick[5] = -40;
@@ -1209,7 +1213,7 @@ void crazyCogs_CpuStick(omObjData *obj) {
                     }
                     stick[0] = stick[3] = 0;
                     stick[1] = stick[4] = 17;
-                    slot->unk4[4] = 1;
+                    slot->vars[PLAYER_DODGING] = 1;
                 }
             }
         }
@@ -1223,7 +1227,7 @@ void crazyCogs_PlayerUpdate(omObjData *obj) {
     CrazyCogsObj *slot = &crazyCogs_PlayerSlots[obj->work[1]];
     func_800E1BA8_minigame_ObjData *data = obj->data;
 
-    if (slot->unk4[5] != 0) {
+    if (slot->vars[PLAYER_BLOWN_AWAY] != 0) {
         crazyCogs_PlayerBlownAway(obj);
         return;
     }
@@ -1326,16 +1330,16 @@ void crazyCogs_PlayerCreate(omObjData *obj) {
     flags[3] = flags[4] = flags[5] = 0;
     switch (GwPlayer[obj->work[0]].cpu_difficulty) {
         case 0:
-            slot->unk4[8] = 0;
+            slot->vars[PLAYER_DODGE_DIST] = 0;
             break;
         case 1:
-            slot->unk4[8] = 0x21;
+            slot->vars[PLAYER_DODGE_DIST] = 0x21;
             break;
         case 2:
-            slot->unk4[8] = 0x42;
+            slot->vars[PLAYER_DODGE_DIST] = 0x42;
             break;
         case 3:
-            slot->unk4[8] = 0x64;
+            slot->vars[PLAYER_DODGE_DIST] = 0x64;
             break;
     }
     obj->work[3] = GwPlayer[obj->work[0]].pad;
@@ -1437,7 +1441,7 @@ void crazyCogs_ExplosionStart(omObjData *src) {
     crazyCogs_ExplosionNo = (crazyCogs_ExplosionNo + 1) % 5;
 }
 
-// Hide a Bullet Bill, shake the floor near it and give it a new starting point.
+// Hide a Bullet Bill, shake the floor where it came down and give it a new random starting point.
 void crazyCogs_BillReset(omObjData *obj) {
     CrazyCogsObj *slot = &crazyCogs_ObjSlots[obj->work[0] + 8];
     s32 ofs;
@@ -1460,9 +1464,9 @@ void crazyCogs_BillReset(omObjData *obj) {
     obj->trans.x = slot->startPos.x;
     obj->trans.y = slot->startPos.y;
     if (obj->work[0] == 9) {
-        slot->unk18[0] = crazyCogs_RandMod(5);
+        slot->fvars[BILL_SPEED_X] = crazyCogs_RandMod(5);
         if (crazyCogs_RandMod(2)) {
-            slot->unk18[0] = 0.0f - slot->unk18[0];
+            slot->fvars[BILL_SPEED_X] = 0.0f - slot->fvars[BILL_SPEED_X];
         }
         obj->trans.z = -1300.0f;
     } else {
@@ -1470,9 +1474,11 @@ void crazyCogs_BillReset(omObjData *obj) {
         obj->trans.z = 0.0f;
     }
     crazyCogs_ShadowScales[obj->work[0]] = 0.1f;
-    slot->unk4[0] = 0;
+    slot->vars[BILL_FLYING] = 0;
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
+    // Only the first and last branches can run: the second test is covered by the first, and a
+    // number cannot be both 7 and 8. So Bills 4 to 8 get no random offset.
     if (obj->work[0] < 4) {
         ofs = crazyCogs_RandMod(54);
         ofs = ofs * 10 + crazyCogs_RandMod(100);
@@ -1541,7 +1547,7 @@ void crazyCogs_BillHitCheck(omObjData *obj) {
         for (i = 0; i < 3; i++) {
             slot = &crazyCogs_PlayerSlots[i];
             data = slot->obj->data;
-            if (slot->unk4[5] == 0 && obj->trans.y <= data->unk34) {
+            if (slot->vars[PLAYER_BLOWN_AWAY] == 0 && obj->trans.y <= data->unk34) {
                 dx = obj->trans.x - slot->obj->trans.x;
                 dz = obj->trans.z - slot->obj->trans.z;
                 if (sqrtf(dx * dx + dz * dz) < data->unk48 + 40.0f) {
@@ -1557,22 +1563,22 @@ void crazyCogs_BillHitCheck(omObjData *obj) {
                 omVibrate(slot->obj->work[0], 20, 0, 20);
             }
             crazyCogs_BillReset(obj);
-            slot->unk4[5] = 1;
+            slot->vars[PLAYER_BLOWN_AWAY] = 1;
             crazyCogs_BlownAwayNum++;
             switch (obj->work[0]) {
                 case 0:
                 case 1:
-                    slot->unk4[6] = 1;
+                    slot->vars[PLAYER_BLOWN_SIDE] = 1;
                     break;
                 case 2:
                 case 3:
-                    slot->unk4[6] = 0;
+                    slot->vars[PLAYER_BLOWN_SIDE] = 0;
                     break;
                 default:
                     if (obj->trans.x > slot->obj->trans.x) {
-                        slot->unk4[6] = 0;
+                        slot->vars[PLAYER_BLOWN_SIDE] = 0;
                     } else {
-                        slot->unk4[6] = 1;
+                        slot->vars[PLAYER_BLOWN_SIDE] = 1;
                     }
                     break;
             }
@@ -1606,7 +1612,7 @@ s8 crazyCogs_BillOutOfArea(omObjData *obj) {
 }
 
 // Drift a falling Bullet Bill sideways at random.
-void crazyCogs_BillWander(omObjData *obj, s32 arg1) {
+void crazyCogs_BillWander(omObjData *obj, s32 unused) {
     CrazyCogsDrift *wobble;
 
     if (obj->work[0] >= 7) {
@@ -1659,16 +1665,16 @@ void crazyCogs_BillUpdate(omObjData *obj) {
     CrazyCogsObj *slot = &crazyCogs_ObjSlots[obj->work[0] + 8];
 
     crazyCogs_BillHitCheck(obj);
-    if (slot->unk4[0] != 0) {
+    if (slot->vars[BILL_FLYING] != 0) {
         switch (crazyCogs_State) {
             case 0:
             case 1:
                 break;
             case 2:
                 if (obj->trans.y > 25.0f) {
-                    obj->trans.x -= slot->unk18[0];
-                    obj->trans.y -= slot->unk18[1];
-                    crazyCogs_ShadowScales[obj->work[0]] += slot->unk18[2];
+                    obj->trans.x -= slot->fvars[BILL_SPEED_X];
+                    obj->trans.y -= slot->fvars[BILL_SPEED_Y];
+                    crazyCogs_ShadowScales[obj->work[0]] += slot->fvars[BILL_SHADOW_GROWTH];
                 } else {
                     crazyCogs_ExplosionStart(obj);
                     crazyCogs_BillReset(obj);
@@ -1685,11 +1691,11 @@ void crazyCogs_BillUpdate(omObjData *obj) {
                 crazyCogs_BillWander(obj, 0);
                 break;
             default:
-                if (slot->unk4[0] != 0) {
+                if (slot->vars[BILL_FLYING] != 0) {
                     crazyCogs_ExplosionStart(obj);
                     Hu3DModelAttrChange(obj->model[0], 4, 4);
                     Hu3DModelAttrChange(obj->model[1], 4, 4);
-                    slot->unk4[0] = 0;
+                    slot->vars[BILL_FLYING] = 0;
                 }
                 break;
         }
@@ -1725,18 +1731,18 @@ void crazyCogs_BillCreate(omObjData *obj) {
     if (obj->work[0] < 4) {
         angle = 60.0f;
         speed = cosdf(0.0f) * cosdf(angle) * 36.0f;
-        slot->unk18[1] = sindf(angle) * 36.0f;
+        slot->fvars[BILL_SPEED_Y] = sindf(angle) * 36.0f;
         switch (obj->work[0]) {
             case 0:
             case 1:
-                slot->unk18[0] = 0.0f - speed;
+                slot->fvars[BILL_SPEED_X] = 0.0f - speed;
                 slot->startPos.x = 0.0f - cosdf(0.0f) * cosdf(angle) * 2900.0f;
                 slot->startRot.y = 90.0f;
                 slot->startRot.z = 300.0f;
                 break;
             case 2:
             case 3:
-                slot->unk18[0] = speed;
+                slot->fvars[BILL_SPEED_X] = speed;
                 slot->startPos.x = cosdf(0.0f) * cosdf(angle) * 2900.0f;
                 slot->startRot.y = 270.0f;
                 slot->startRot.z = angle;
@@ -1744,15 +1750,15 @@ void crazyCogs_BillCreate(omObjData *obj) {
         }
         slot->startPos.y = sindf(angle) * 2900.0f;
     } else if (obj->work[0] < 7) {
-        slot->unk18[0] = 0.0f;
-        slot->unk18[1] = 36.0f;
+        slot->fvars[BILL_SPEED_X] = 0.0f;
+        slot->fvars[BILL_SPEED_Y] = 36.0f;
         slot->startPos.x = 0.0f;
         slot->startPos.y = 2900.0f;
         slot->startRot.x = 90.0f;
     }
     if (obj->work[0] == 7) {
-        slot->unk18[0] = 45.0f;
-        slot->unk18[1] = 45.0f;
+        slot->fvars[BILL_SPEED_X] = 45.0f;
+        slot->fvars[BILL_SPEED_Y] = 45.0f;
         slot->startPos.x = 1400.0f;
         slot->startPos.y = 2000.0f;
         slot->startPos.z = 0.0f;
@@ -1760,8 +1766,8 @@ void crazyCogs_BillCreate(omObjData *obj) {
         slot->startRot.z = 45.0f;
     }
     if (obj->work[0] == 8) {
-        slot->unk18[0] = -45.0f;
-        slot->unk18[1] = 45.0f;
+        slot->fvars[BILL_SPEED_X] = -45.0f;
+        slot->fvars[BILL_SPEED_Y] = 45.0f;
         slot->startPos.x = -1400.0f;
         slot->startPos.y = 2000.0f;
         slot->startPos.z = 0.0f;
@@ -1769,8 +1775,8 @@ void crazyCogs_BillCreate(omObjData *obj) {
         slot->startRot.z = 315.0f;
     }
     if (obj->work[0] == 9) {
-        slot->unk18[0] = 5.0f;
-        slot->unk18[1] = 30.0f;
+        slot->fvars[BILL_SPEED_X] = 5.0f;
+        slot->fvars[BILL_SPEED_Y] = 30.0f;
         slot->startPos.x = 0.0f;
         slot->startPos.y = 1800.0f;
         slot->startPos.z = 0.0f;
@@ -1787,7 +1793,7 @@ void crazyCogs_BillCreate(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    slot->unk18[2] = 0.0112499995f;
+    slot->fvars[BILL_SHADOW_GROWTH] = 0.0112499995f;
     Hu3DModelScaleSet(obj->model[1], 0.1f, 1.0f, 0.1f);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -1812,7 +1818,8 @@ void crazyCogs_BillsAdd(void) {
     }
 }
 
-// Note a launched Bullet Bill for the computer solo player. The skill level sets how many it notices.
+// Note a launched Bullet Bill (number 4 and up) for the computer solo player. The level sets how
+// many it notices: none, one in three, two in three, or all.
 void crazyCogs_CpuBillQueue(CrazyCogsObj *slot) {
     if (slot->obj->work[0] >= 4) {
         crazyCogs_LaunchedNum++;
@@ -1934,7 +1941,7 @@ void crazyCogs_IntroBillDone(void) {
 void crazyCogs_IntroBillRiseDone(void) {
 }
 
-// Raise the opening's Bullet Bill out of view and reset it.
+// Raise the opening's Bullet Bill out of view and reset it. Never used.
 void crazyCogs_IntroBillRise(omObjData *obj) {
     if (crazyCogs_IntroBill->obj->trans.y >= 1500.0f) {
         crazyCogs_IntroBill->obj->trans.x = 0.0f;
@@ -1974,9 +1981,9 @@ void crazyCogs_IntroBillUpdate(omObjData *obj) {
     }
     if (crazyCogs_IntroBillTimer >= 100) {
         if (cog->trans.y > 25.0f) {
-            cog->trans.x -= crazyCogs_IntroBill->unk18[0];
-            cog->trans.y -= crazyCogs_IntroBill->unk18[1] + 10.0f;
-            crazyCogs_ShadowScales[cog->work[0]] += crazyCogs_IntroBill->unk18[2];
+            cog->trans.x -= crazyCogs_IntroBill->fvars[BILL_SPEED_X];
+            cog->trans.y -= crazyCogs_IntroBill->fvars[BILL_SPEED_Y] + 10.0f;
+            crazyCogs_ShadowScales[cog->work[0]] += crazyCogs_IntroBill->fvars[BILL_SHADOW_GROWTH];
         } else {
             crazyCogs_ExplosionStart(cog);
             crazyCogs_BillReset(cog);

@@ -201,8 +201,8 @@ typedef struct M201EffectWork {
 //   MgFlowStateGet, MgFlowStateSet   get and set the minigame stage
 
 // Data
-extern s32 m201_minigameWork;
-extern s8 D_8010BF06_hand_line_sinker; // Part of m201_minigameWork. Set to 2 when the fish win.
+extern s32 m201_FlowData; // MgFlowData, passed to MgFlowInit.
+extern s8 m201_FlowResultType; // Byte 6 of m201_FlowData (resultType). Set to 2 when the fish win.
 extern u8 m201_winners[]; // Player numbers of the winners.
 extern M201CameraPose m201_cameraMain; // View used during play.
 extern M201CameraPose m201_cameraFisher; // Close view of the fisher.

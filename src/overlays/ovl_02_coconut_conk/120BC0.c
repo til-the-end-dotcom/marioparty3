@@ -392,6 +392,7 @@ void coconutConk_UpdateCoconut(omObjData *obj) {
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
             }
             break;
+        // The coconut that hit. The pan is worked out as in case 3 but not used.
         case 4:
             if (coconut->timer == 0) {
                 Hu3DMotionSpeedSet(obj->model[0], 2.0f);
@@ -462,7 +463,9 @@ void coconutConk_CreateCoconuts(void) {
     }
 }
 
-// Chooses a COM solo player's direction.
+// Chooses a COM solo player's direction. A higher level reacts on more frames. It heads for the
+// middle of the widest gap when a team player is overhead, keeps moving under a coconut (only the
+// first three are checked), and otherwise brakes.
 void coconutConk_ComSolo(omObjData *obj) {
     f32 gap[4];
     f32 xs[3];
@@ -719,7 +722,8 @@ void coconutConk_MoveSolo(omObjData *obj) {
     obj->trans.x += solo->velocity;
 }
 
-// Checks the coconuts and runs the hit effects.
+// Checks the falling coconuts against the solo player. On a hit, plays the effects and sound, and
+// squashes model 3 for a moment.
 void coconutConk_CheckSoloHit(omObjData *obj) {
     CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
     CoconutConkObjState *slot;
@@ -1082,7 +1086,9 @@ void coconutConk_CreateSolo(void) {
     }
 }
 
-// Makes a COM team player's stick and buttons.
+// Makes a COM team player's stick and buttons (A to jump, Z to pound). It sometimes walks toward
+// the solo player, otherwise wanders, and presses buttons at random. When all three are COM and
+// the solo player has been slow for long enough, only the nearest one goes for a drop.
 void coconutConk_ComTeam(omObjData *obj) {
     CoconutConkSlot *works[3];
     omObjData *objs[3];
@@ -1255,7 +1261,8 @@ void coconutConk_CheckDrop(omObjData *obj) {
     }
 }
 
-// Runs one team player by game phase.
+// Runs one team player by game phase. After the finish, players still up high pace about, and the
+// ones on the ground stand still until all three are ready for the result.
 void coconutConk_UpdateTeamPlayer(omObjData *obj) {
     CoconutConkPlayerWork *datas[3];
     CoconutConkObjState *slots[3];

@@ -34,8 +34,8 @@ void etchNCatch_OverlayMain(void) {
         memset(etchNCatch_PointPools[i], 0, 0x3800);
     }
     for (i = 0; i < 2; i++) {
-        etchNCatch_Droppers[i] = omAddObj(2, 3, 0, -1, etchNCatch_InitDropper);
-        etchNCatch_Critters[i] = omAddObj(2, 7, 2, -1, etchNCatch_InitCritter);
+        etchNCatch_Stamps[i] = omAddObj(2, 3, 0, -1, etchNCatch_InitStamp);
+        etchNCatch_Toads[i] = omAddObj(2, 7, 2, -1, etchNCatch_InitToad);
     }
     omAddObj(3, 0, 0, -1, etchNCatch_InitScoreDisplay);
     WipeCreateIn(0xFF, 16);
@@ -360,7 +360,7 @@ void etchNCatch_UpdatePlayer(omObjData *obj) {
     work = obj->data;
     etchNCatch_CurPen = etchNCatch_Pens[work->player];
     if (MgFlowStateGet() == 0) {
-        if (etchNCatch_Droppers[0]->work[0] != 3) {
+        if (etchNCatch_Stamps[0]->work[0] != 3) {
             Hu3DModelScaleSet(obj->model[1], 0.0f, 0.0f, 0.0f);
         } else {
             obj->trans.y -= etchNCatch_FallSpeed + 5.0f;
@@ -389,7 +389,7 @@ void etchNCatch_UpdatePlayer(omObjData *obj) {
     if (obj->trans.x < 0.0f) {
         side = 0;
     }
-    if (etchNCatch_Critters[side]->work[0] >= 6 || etchNCatch_Droppers[side]->work[0] != 3) {
+    if (etchNCatch_Toads[side]->work[0] >= 6 || etchNCatch_Stamps[side]->work[0] != 3) {
         D_800CBB6E_main[work->pad] = 0;
         D_800D20A1_main[work->pad] = 0;
     }
@@ -577,10 +577,10 @@ void etchNCatch_UpdatePlayer(omObjData *obj) {
         } while (etchNCatch_CurPen->prevX != etchNCatch_CurPen->x || etchNCatch_CurPen->prevY != etchNCatch_CurPen->y);
     }
     if (work->player == 3) {
-        if (etchNCatch_CheckSide == 0 && etchNCatch_LeftCheckF != 0 && etchNCatch_Droppers[0]->work[0] == 3 && etchNCatch_Critters[0]->work[0] < 5) {
-            etchNCatch_Critters[0]->work[1] = etchNCatch_IsCritterCaught(etchNCatch_CritterPixels[0].x, etchNCatch_CritterPixels[0].y);
-            if (etchNCatch_Critters[0]->work[1] != 0) {
-                etchNCatch_Critters[0]->work[0] = 5;
+        if (etchNCatch_CheckSide == 0 && etchNCatch_LeftCheckF != 0 && etchNCatch_Stamps[0]->work[0] == 3 && etchNCatch_Toads[0]->work[0] < 5) {
+            etchNCatch_Toads[0]->work[1] = etchNCatch_IsToadCaught(etchNCatch_ToadPixels[0].x, etchNCatch_ToadPixels[0].y);
+            if (etchNCatch_Toads[0]->work[1] != 0) {
+                etchNCatch_Toads[0]->work[0] = 5;
                 for (i = 0; i < 4; i++) {
                     if (etchNCatch_Pens[i]->teamBits == 3) {
                         other = D_800EC598_minigame[i]->data;
@@ -589,10 +589,10 @@ void etchNCatch_UpdatePlayer(omObjData *obj) {
                 }
             }
             etchNCatch_LeftCheckF = 0;
-        } else if (etchNCatch_CheckSide != 0 && etchNCatch_RightCheckF != 0 && etchNCatch_Droppers[1]->work[0] == 3 && etchNCatch_Critters[1]->work[0] < 5) {
-            etchNCatch_Critters[1]->work[1] = etchNCatch_IsCritterCaught(etchNCatch_CritterPixels[1].x, etchNCatch_CritterPixels[1].y);
-            if (etchNCatch_Critters[1]->work[1] != 0) {
-                etchNCatch_Critters[1]->work[0] = 5;
+        } else if (etchNCatch_CheckSide != 0 && etchNCatch_RightCheckF != 0 && etchNCatch_Stamps[1]->work[0] == 3 && etchNCatch_Toads[1]->work[0] < 5) {
+            etchNCatch_Toads[1]->work[1] = etchNCatch_IsToadCaught(etchNCatch_ToadPixels[1].x, etchNCatch_ToadPixels[1].y);
+            if (etchNCatch_Toads[1]->work[1] != 0) {
+                etchNCatch_Toads[1]->work[0] = 5;
                 for (i = 0; i < 4; i++) {
                     if (etchNCatch_Pens[i]->teamBits == 12) {
                         other = D_800EC598_minigame[i]->data;
@@ -605,8 +605,8 @@ void etchNCatch_UpdatePlayer(omObjData *obj) {
         etchNCatch_CheckSide ^= 1;
     }
     etchNCatch_SetPlayerScale(obj, 0.75f);
-    toadX = etchNCatch_CritterPixels[side].x * 2;
-    toadY = etchNCatch_CritterPixels[side].y * 2;
+    toadX = etchNCatch_ToadPixels[side].x * 2;
+    toadY = etchNCatch_ToadPixels[side].y * 2;
     if (etchNCatch_IsLineAt(toadX, toadY) != 0) {
         for (i = 0; i < 32; i++) {
             nodes[i] = NULL;
@@ -672,7 +672,7 @@ s32 etchNCatch_IsOutsideArea(f32 x, f32 z, u8 *penBytes) {
 }
 #define ENC_FABS(x) ((x) > 0.0f ? (x) : 0.0f - (x))
 
-// Steers a computer player next to the critter and around it.
+// Steers a computer player next to the Toad and around it.
 void etchNCatch_UpdateCom(omObjData *obj) {
     EtchNCatchPlayerData *work = obj->data;
     EtchNCatchPen *pen = etchNCatch_Pens[work->player];
@@ -710,15 +710,15 @@ void etchNCatch_UpdateCom(omObjData *obj) {
             break;
     }
     side = obj->trans.x < 0.0f ? 0 : 1;
-    if (etchNCatch_Critters[side]->work[0] >= 6 || etchNCatch_Droppers[side]->work[0] != 3) {
+    if (etchNCatch_Toads[side]->work[0] >= 6 || etchNCatch_Stamps[side]->work[0] != 3) {
         D_800CBB6E_main[work->pad] = 0;
         D_800D20A1_main[work->pad] = 0;
         return;
     }
     if (obj->trans.x < 0.0f) {
-        target = etchNCatch_Critters[0];
+        target = etchNCatch_Toads[0];
     } else {
-        target = etchNCatch_RightCritter;
+        target = etchNCatch_RightToad;
     }
     dx = ENC_FABS(target->trans.x - obj->trans.x);
     dz = ENC_FABS(target->trans.z - obj->trans.z);
@@ -930,8 +930,8 @@ void etchNCatch_ClearFillMarks(u8 **end, u8 *cell, u8 **cur, s32 count) {
     }
 }
 
-// Fills from the critter. 1 if closed in by both partners.
-s32 etchNCatch_IsCritterCaught(s16 x, s16 y) {
+// Fills from the Toad. 1 if closed in by both partners.
+s32 etchNCatch_IsToadCaught(s16 x, s16 y) {
     u8 *cell;
     u8 **end;
     u8 **src;
@@ -1250,26 +1250,26 @@ void etchNCatch_UpdateInkPuff(EtchNCatchPoint *node) {
     }
 }
 
-// Loads a critter, its ground marker and burst models.
-void etchNCatch_InitCritter(omObjData *obj) {
-    EtchNCatchCritterData *work;
+// Loads a Toad, its ground marker and burst models.
+void etchNCatch_InitToad(omObjData *obj) {
+    EtchNCatchToadData *work;
     // 0xA0000 is Toad
     s32 file = 0xA0000;
     s32 i;
 
-    if (etchNCatch_CritterCount == 0) {
-        etchNCatch_CritterModel = obj->model[0] = ModelRead3(file, 0x8BD);
+    if (etchNCatch_ToadCount == 0) {
+        etchNCatch_ToadModel = obj->model[0] = ModelRead3(file, 0x8BD);
     } else {
-        obj->model[0] = Hu3DModelLink(etchNCatch_CritterModel);
+        obj->model[0] = Hu3DModelLink(etchNCatch_ToadModel);
     }
     Hu3DModelAttrChange(obj->model[0], 4, 0);
-    obj->data = HuMemAllocTag(sizeof(EtchNCatchCritterData), 0x7918);
-    memset(obj->data, 0, sizeof(EtchNCatchCritterData));
+    obj->data = HuMemAllocTag(sizeof(EtchNCatchToadData), 0x7918);
+    memset(obj->data, 0, sizeof(EtchNCatchToadData));
     work = obj->data;
     work->unkE8 = HuMemAllocTag(obj->mtncnt * 12, 0x7918);
     work->unk5A = obj->model[0];
     work->unk5B = 0;
-    work->side = etchNCatch_CritterCount % 2;
+    work->side = etchNCatch_ToadCount % 2;
     work->riseSpeed = 0.0f;
     MotionRead(obj, 2, file | 8);
     MotionRead(obj, 3, file);
@@ -1292,7 +1292,7 @@ void etchNCatch_InitCritter(omObjData *obj) {
     work->scale = 0.5f;
     work->angle = work->baseAngle = 0.0f;
     work->swingDir = 0;
-    if (etchNCatch_CritterCount == 0) {
+    if (etchNCatch_ToadCount == 0) {
         etchNCatch_ShadowModel = obj->model[6] = ModelRead3(9, 0x8BD);
     } else {
         obj->model[6] = Hu3DModelLink(etchNCatch_ShadowModel);
@@ -1325,136 +1325,136 @@ void etchNCatch_InitCritter(omObjData *obj) {
     espScaleSet(etchNCatch_MarkerSprites[work->side], 0.5f, 0.5f);
     espTPLvlSet(etchNCatch_MarkerSprites[work->side], 0xCC);
     espDispOff(etchNCatch_MarkerSprites[work->side]);
-    obj->func = etchNCatch_UpdateCritter;
-    etchNCatch_CritterCount++;
+    obj->func = etchNCatch_UpdateToad;
+    etchNCatch_ToadCount++;
 }
 
-// The critter: looks around, walks, and flies off when caught.
-void etchNCatch_UpdateCritter(omObjData *obj) {
+// The Toad: looks around, walks, and flies off when caught.
+void etchNCatch_UpdateToad(omObjData *obj) {
     f32 screen[2];
     Vec pos;
     f32 angles[8] = { 1.0f, 46.0f, 91.0f, 136.0f, 181.0f, 226.0f, 271.0f, 316.0f };
-    EtchNCatchCritterData *critter;
+    EtchNCatchToadData *toad;
     f32 x;
     f32 z;
     s32 i;
 
-    critter = obj->data;
+    toad = obj->data;
     pos.x = obj->trans.x;
     pos.y = 0.0f;
     pos.z = obj->trans.z;
     Hu3DCam3DToViewport(0, &pos, screen);
-    etchNCatch_CritterPixels[critter->side].x = screen[0] / 2.0f;
-    etchNCatch_CritterPixels[critter->side].y = screen[1] / 2.0f;
+    etchNCatch_ToadPixels[toad->side].x = screen[0] / 2.0f;
+    etchNCatch_ToadPixels[toad->side].y = screen[1] / 2.0f;
     switch (obj->work[0]) {
         case 0:
-            obj->trans.x = etchNCatch_Droppers[critter->side]->trans.x;
+            obj->trans.x = etchNCatch_Stamps[toad->side]->trans.x;
             obj->trans.y = 0.0f;
-            obj->trans.z = etchNCatch_Droppers[critter->side]->trans.z;
+            obj->trans.z = etchNCatch_Stamps[toad->side]->trans.z;
             pos.x = obj->trans.x;
             pos.y = 0.0f;
             pos.z = obj->trans.z;
             Hu3DCam3DToViewport(0, &pos, screen);
-            espPosSet(etchNCatch_MarkerSprites[critter->side], screen[0], screen[1]);
-            critter->scale = 0.5f;
-            espScaleSet(etchNCatch_MarkerSprites[critter->side], 0.5f, 0.5f);
-            critter->angle = critter->baseAngle = 0.0f;
-            espZRotSet(etchNCatch_MarkerSprites[critter->side], 0.0f);
-            espDispOn(etchNCatch_MarkerSprites[critter->side]);
+            espPosSet(etchNCatch_MarkerSprites[toad->side], screen[0], screen[1]);
+            toad->scale = 0.5f;
+            espScaleSet(etchNCatch_MarkerSprites[toad->side], 0.5f, 0.5f);
+            toad->angle = toad->baseAngle = 0.0f;
+            espZRotSet(etchNCatch_MarkerSprites[toad->side], 0.0f);
+            espDispOn(etchNCatch_MarkerSprites[toad->side]);
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[6], 4, 4);
             for (i = 0; i < 5; i++) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
-            critter->timer = 0;
+            toad->timer = 0;
             obj->work[0] = 1;
             break;
         case 5:
-            critter->riseSpeed += 2.0f;
-            obj->trans.y += critter->riseSpeed + 5.0f;
+            toad->riseSpeed += 2.0f;
+            obj->trans.y += toad->riseSpeed + 5.0f;
             Hu3DModelPosSet(obj->model[0], obj->trans.x, 0.0f, obj->trans.z);
             Hu3DModelPosSet(obj->model[6], obj->trans.x, 0.0f, obj->trans.z);
-            if (etchNCatch_CaughtStep[critter->side] == 0) {
-                if (critter->side == 0) {
+            if (etchNCatch_CaughtStep[toad->side] == 0) {
+                if (toad->side == 0) {
                     HuAudFXPanSet(HuAudFXPlay(0x37D), 0x20);
                 } else {
                     HuAudFXPanSet(HuAudFXPlay(0x37E), 0x5F);
                 }
-                critter->scale = 1.0f;
+                toad->scale = 1.0f;
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
-                critter->timer = 0;
-                critter->burstDist = 0;
-                etchNCatch_CaughtStep[critter->side] = 1;
+                toad->timer = 0;
+                toad->burstDist = 0;
+                etchNCatch_CaughtStep[toad->side] = 1;
             } else {
-                espDispOff(etchNCatch_MarkerSprites[critter->side]);
+                espDispOff(etchNCatch_MarkerSprites[toad->side]);
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
                 Hu3DModelAttrChange(obj->model[6], 4, 0);
                 for (i = 0; i < 5; i++) {
                     Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
                 }
                 etchNCatch_UpdateBurst(obj);
-                if (critter->side == 0) {
+                if (toad->side == 0) {
                     etchNCatch_LeftScore++;
                 } else {
                     etchNCatch_RightScore++;
                 }
-                etchNCatch_CaughtStep[critter->side] = 0;
-                critter->timer = 0;
+                etchNCatch_CaughtStep[toad->side] = 0;
+                toad->timer = 0;
                 obj->work[0] = 6;
             }
             break;
         case 6:
-            if (critter->timer < 10) {
+            if (toad->timer < 10) {
                 etchNCatch_UpdateBurst(obj);
             } else {
                 for (i = 0; i < 5; i++) {
                     Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
                 }
             }
-            if (critter->timer >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f - 2.0f) {
+            if (toad->timer >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f - 2.0f) {
                 Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 obj->work[0] = 8;
-                critter->timer = 0;
+                toad->timer = 0;
             } else {
-                critter->riseSpeed += 2.0f;
-                obj->trans.y += critter->riseSpeed + 5.0f;
-                critter->timer++;
+                toad->riseSpeed += 2.0f;
+                obj->trans.y += toad->riseSpeed + 5.0f;
+                toad->timer++;
             }
             break;
         case 8:
-            critter->riseSpeed += 2.0f;
-            obj->trans.y += critter->riseSpeed + 5.0f;
+            toad->riseSpeed += 2.0f;
+            obj->trans.y += toad->riseSpeed + 5.0f;
             for (i = 0; i < 5; i++) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
             obj->work[0] = 9;
-            etchNCatch_Droppers[critter->side]->work[0] = 0;
+            etchNCatch_Stamps[toad->side]->work[0] = 0;
             break;
         case 9:
             for (i = 0; i < 5; i++) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
-            critter->timer++;
-            obj->trans.y += critter->riseSpeed + 5.0f;
-            if (obj->trans.y > 800.0f && critter->scale == 0.0f) {
-                critter->riseSpeed = 0.0f;
-                critter->timer = 0;
+            toad->timer++;
+            obj->trans.y += toad->riseSpeed + 5.0f;
+            if (obj->trans.y > 800.0f && toad->scale == 0.0f) {
+                toad->riseSpeed = 0.0f;
+                toad->timer = 0;
                 obj->work[0] = 10;
             } else {
-                critter->riseSpeed += 2.0f;
-                critter->scale -= 0.05f;
-                if (critter->scale < 0.0f) {
-                    critter->scale = 0.0f;
+                toad->riseSpeed += 2.0f;
+                toad->scale -= 0.05f;
+                if (toad->scale < 0.0f) {
+                    toad->scale = 0.0f;
                 }
             }
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-            Hu3DModelScaleSet(obj->model[6], critter->scale, critter->scale, critter->scale);
+            Hu3DModelScaleSet(obj->model[6], toad->scale, toad->scale, toad->scale);
             break;
         case 10:
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[6], 4, 4);
-            critter->scale = 1.0f;
+            toad->scale = 1.0f;
             Hu3DModelScaleSet(obj->model[6], 1.0f, 1.0f, 1.0f);
             break;
         default:
@@ -1463,36 +1463,36 @@ void etchNCatch_UpdateCritter(omObjData *obj) {
             }
             switch (obj->work[0]) {
                 case 1:
-                    if (critter->timer > 120) {
-                        critter->timer = 0;
+                    if (toad->timer > 120) {
+                        toad->timer = 0;
                         obj->work[0] = 2;
                         break;
                     }
-                    if (critter->timer == 0) {
-                        critter->baseAngle = critter->angle;
+                    if (toad->timer == 0) {
+                        toad->baseAngle = toad->angle;
                     }
-                    etchNCatch_SwingMarker(critter);
-                    critter->timer++;
+                    etchNCatch_SwingMarker(toad);
+                    toad->timer++;
                     break;
                 case 2:
-                    if (critter->timer > 16) {
-                        critter->timer = 0;
-                        critter->scale = 0.5f;
-                        espScaleSet(etchNCatch_MarkerSprites[critter->side], 0.5f, 0.5f);
+                    if (toad->timer > 16) {
+                        toad->timer = 0;
+                        toad->scale = 0.5f;
+                        espScaleSet(etchNCatch_MarkerSprites[toad->side], 0.5f, 0.5f);
                         obj->work[0] = 3;
                     } else {
-                        critter->timer++;
-                        etchNCatch_PulseMarker(critter);
+                        toad->timer++;
+                        etchNCatch_PulseMarker(toad);
                     }
                     break;
                 case 3:
-                    if (critter->timer == 0) {
+                    if (toad->timer == 0) {
                         while (1) {
-                            critter->targetAngle = angles[(rand8() >> 5) & 7];
-                            x = obj->trans.x - sindf(critter->targetAngle) * 100.0f;
-                            z = obj->trans.z - cosdf(critter->targetAngle) * 100.0f;
+                            toad->targetAngle = angles[(rand8() >> 5) & 7];
+                            x = obj->trans.x - sindf(toad->targetAngle) * 100.0f;
+                            z = obj->trans.z - cosdf(toad->targetAngle) * 100.0f;
                             if ((z > -300.0f) & (z < 200.0f)) {
-                                if (critter->side == 0) {
+                                if (toad->side == 0) {
                                     if ((x < -180.0f) & (x > -350.0f)) {
                                         break;
                                     }
@@ -1504,50 +1504,50 @@ void etchNCatch_UpdateCritter(omObjData *obj) {
                             }
                         }
                     }
-                    critter->timer++;
-                    if (critter->targetAngle == critter->angle) {
-                        critter->timer = 0;
+                    toad->timer++;
+                    if (toad->targetAngle == toad->angle) {
+                        toad->timer = 0;
                         obj->work[0] = 4;
                     } else {
-                        etchNCatch_TurnMarker(critter);
+                        etchNCatch_TurnMarker(toad);
                     }
                     break;
                 case 4:
-                    obj->trans.x -= sindf(critter->angle) * 3.0f;
-                    obj->trans.z -= cosdf(critter->angle) * 3.0f;
+                    obj->trans.x -= sindf(toad->angle) * 3.0f;
+                    obj->trans.z -= cosdf(toad->angle) * 3.0f;
                     pos.x = obj->trans.x;
                     pos.y = 0.0f;
                     pos.z = obj->trans.z;
                     Hu3DCam3DToViewport(0, &pos, screen);
-                    espPosSet(etchNCatch_MarkerSprites[critter->side], screen[0], screen[1]);
-                    etchNCatch_CritterPixels[critter->side].x = screen[0] / 2.0f;
-                    etchNCatch_CritterPixels[critter->side].y = screen[1] / 2.0f;
-                    if (critter->timer % 10 == 0) {
-                        sindf(critter->angle);
-                        cosdf(critter->angle);
+                    espPosSet(etchNCatch_MarkerSprites[toad->side], screen[0], screen[1]);
+                    etchNCatch_ToadPixels[toad->side].x = screen[0] / 2.0f;
+                    etchNCatch_ToadPixels[toad->side].y = screen[1] / 2.0f;
+                    if (toad->timer % 10 == 0) {
+                        sindf(toad->angle);
+                        cosdf(toad->angle);
                     }
                     if (obj->trans.z < -300.0f || obj->trans.z > 200.0f) {
-                        critter->timer = 0;
+                        toad->timer = 0;
                         obj->work[0] = 1;
-                    } else if (critter->side == 0) {
+                    } else if (toad->side == 0) {
                         if (obj->trans.x > -180.0f || obj->trans.x < -350.0f) {
-                            critter->timer = 0;
+                            toad->timer = 0;
                             obj->work[0] = 1;
                         }
                     } else if (obj->trans.x < 180.0f || obj->trans.x > 350.0f) {
-                        critter->timer = 0;
+                        toad->timer = 0;
                         obj->work[0] = 1;
                     }
-                    if (critter->timer > 60) {
-                        critter->timer = 0;
+                    if (toad->timer > 60) {
+                        toad->timer = 0;
                         obj->work[0] = 1;
                         break;
                     }
-                    if (critter->timer == 0) {
-                        critter->baseAngle = critter->angle;
+                    if (toad->timer == 0) {
+                        toad->baseAngle = toad->angle;
                     }
-                    etchNCatch_SwingMarker(critter);
-                    critter->timer++;
+                    etchNCatch_SwingMarker(toad);
+                    toad->timer++;
                     break;
             }
             break;
@@ -1556,7 +1556,7 @@ void etchNCatch_UpdateCritter(omObjData *obj) {
 
 // Spreads out the five burst models.
 void etchNCatch_UpdateBurst(omObjData *obj) {
-    EtchNCatchCritterData *work = obj->data;
+    EtchNCatchToadData *work = obj->data;
     s32 i;
 
     work->burstDist += 7.0f;
@@ -1570,7 +1570,7 @@ void etchNCatch_UpdateBurst(omObjData *obj) {
 }
 
 // Swings the marker 30 degrees to each side.
-void etchNCatch_SwingMarker(EtchNCatchCritterData *work) {
+void etchNCatch_SwingMarker(EtchNCatchToadData *work) {
     f32 diff;
 
     if (work->swingDir == 0) {
@@ -1590,7 +1590,7 @@ void etchNCatch_SwingMarker(EtchNCatchCritterData *work) {
 }
 
 // Changes the marker's size before a turn.
-void etchNCatch_PulseMarker(EtchNCatchCritterData *work) {
+void etchNCatch_PulseMarker(EtchNCatchToadData *work) {
     if (work->timer < 16) {
         work->scale -= 0.01f;
     } else if (work->timer < 8) {
@@ -1604,7 +1604,7 @@ void etchNCatch_PulseMarker(EtchNCatchCritterData *work) {
 }
 
 // Turns the marker 5 degrees a frame to the new direction.
-void etchNCatch_TurnMarker(EtchNCatchCritterData *work) {
+void etchNCatch_TurnMarker(EtchNCatchToadData *work) {
     f32 diff;
 
     work->angle = etchNCatch_WrapAngle(work->angle);
@@ -1647,15 +1647,15 @@ s32 etchNCatch_IsLineAt(s16 x, s16 y) {
     return 0;
 }
 
-// Loads a dropper above the field.
-void etchNCatch_InitDropper(omObjData *obj) {
-    EtchNCatchDropperInit *work;
+// Loads a stamp above the field.
+void etchNCatch_InitStamp(omObjData *obj) {
+    EtchNCatchStampInit *work;
 
-    obj->data = HuMemAllocTag(sizeof(EtchNCatchDropperInit), 0x7918);
-    memset(obj->data, 0, sizeof(EtchNCatchDropperInit));
+    obj->data = HuMemAllocTag(sizeof(EtchNCatchStampInit), 0x7918);
+    memset(obj->data, 0, sizeof(EtchNCatchStampInit));
     work = obj->data;
     work->startedF = 0;
-    work->side = etchNCatch_DropperCount;
+    work->side = etchNCatch_StampCount;
     work->scale = 0;
     work->speed = 0;
     work->shakeCount = 0;
@@ -1677,15 +1677,15 @@ void etchNCatch_InitDropper(omObjData *obj) {
     obj->model[2] = ModelRead3(9, 0x8B9);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[2], 0.0f, 0.0f, 0.0f);
-    obj->func = etchNCatch_UpdateDropper;
-    etchNCatch_DropperCount++;
+    obj->func = etchNCatch_UpdateStamp;
+    etchNCatch_StampCount++;
 }
 
-// Drops onto a free spot, releases the critter and rises.
-void etchNCatch_UpdateDropper(omObjData *obj) {
+// Drops onto a free spot, releases the Toad and rises.
+void etchNCatch_UpdateStamp(omObjData *obj) {
     omObjData *partner0 = NULL;
     omObjData *partner1 = NULL;
-    EtchNCatchDropperData *data = obj->data;
+    EtchNCatchStampData *data = obj->data;
     s32 i;
     u8 spotNo;
     s16 handle;
@@ -1761,10 +1761,10 @@ void etchNCatch_UpdateDropper(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[2], 4, 0);
             break;
         case 1:
-            if (etchNCatch_Critters[data->side]->work[0] == 10) {
+            if (etchNCatch_Toads[data->side]->work[0] == 10) {
                 if (data->shakeCount >= 5) {
                     data->shakeCount = 0;
-                    etchNCatch_Critters[data->side]->work[0] = 0;
+                    etchNCatch_Toads[data->side]->work[0] = 0;
                     obj->work[0] = 2;
                 } else {
                     if (data->shakeCount == 0) {

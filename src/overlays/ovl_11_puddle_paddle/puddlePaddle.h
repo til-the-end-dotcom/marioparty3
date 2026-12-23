@@ -7,7 +7,7 @@
 //   coin item (type 0): 1 coin for each partner
 //   five-coin item (type 1): 5 coins for each partner. After 11 coin items in a row the next item is
 //     one of these.
-//   hazard (type 2): the raft stops and shakes and both players blink for a moment
+//   hammer (type 2, the hazard): the raft stops and shakes and both players blink for a moment
 // The coins go to the players' game coins, so there is no winner check in this overlay.
 //
 // The model texture names call the raft "ikada" (raft).

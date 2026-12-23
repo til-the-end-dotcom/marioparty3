@@ -3,12 +3,12 @@
 
 // Etch 'n' Catch (overlay etch_n_catch). Two teams of two.
 //
-// A giant stamp (the "dropper" in the names; its model is called "stump") lands on each half of the
-// field and leaves a Toad behind (the "critter"). The players then draw lines on the ground with
-// their team's color by moving around. A catch counts when the line around the Toad is made by both
-// partners, one bit each in the line mask. A line that runs over the Toad is erased there. Lines
-// also fade out after a while. The first team to 5 catches wins, or else the team with more when
-// the game ends. Each winner gets 10 coins.
+// A giant stamp (its model is called "stump") lands on each half of the field and leaves a Toad
+// behind. The players then draw lines on the ground with their team's color by moving around. A
+// catch counts when the line around the Toad is made by both partners, one bit each in the line
+// mask. A line that runs over the Toad is erased there. Lines also fade out after a while. The
+// first team to 5 catches wins, or else the team with more when the game ends. Each winner gets 10
+// coins.
 //
 // The drawing is a paletted image laid over the field (etchNCatch_Canvas). A palette index of 8 is
 // the left team's blue line, 1 the right team's red one, 0x22 the field border and 0x21 a temporary
@@ -82,13 +82,13 @@ typedef struct EtchNCatchBoundsData {
     u8 unk0C[0xA8];
 } EtchNCatchBoundsData;
 
-typedef struct EtchNCatchDropperInit {
+typedef struct EtchNCatchStampInit {
     /* 0x00 */ u8 side;
     /* 0x01 */ u8 startedF;
     /* 0x02 */ u8 shakeCount;
     /* 0x04 */ s32 scale;
     /* 0x08 */ s32 speed;
-} EtchNCatchDropperInit; // sizeof 0xC
+} EtchNCatchStampInit; // sizeof 0xC
 
 typedef struct EtchNCatchPen {
     /* 0x00 */ u8 playerBit;
@@ -151,7 +151,7 @@ typedef struct EtchNCatchPixel {
     /* 0x02 */ s16 y;
 } EtchNCatchPixel;
 
-typedef struct EtchNCatchCritterData {
+typedef struct EtchNCatchToadData {
     /* 0x00 */ char unk000[0x5A];
     /* 0x5a */ u8 unk5A;
     /* 0x5b */ u8 unk5B;
@@ -169,16 +169,16 @@ typedef struct EtchNCatchCritterData {
     /* 0x174 */ f32 baseAngle;
     /* 0x178 */ Vec burstDirs[5];
     /* 0x1b4 */ f32 burstDist;
-} EtchNCatchCritterData;
+} EtchNCatchToadData;
 
-typedef struct EtchNCatchDropperData {
+typedef struct EtchNCatchStampData {
     /* 0x00 */ u8 side;
     /* 0x01 */ u8 startedF;
     /* 0x02 */ u8 shakeCount;
     /* 0x03 */ char unk03;
     /* 0x04 */ f32 scale;
     /* 0x08 */ f32 speed;
-} EtchNCatchDropperData;
+} EtchNCatchStampData;
 
 extern s16 etchNCatch_CanvasWidth;
 extern s32 etchNCatch_Canvas;
@@ -187,9 +187,9 @@ extern s16 D_800EB932_minigame;
 extern void *etchNCatch_FillList;
 extern void *etchNCatch_FillFronts[];
 extern Vec etchNCatch_DropSpots[];
-extern u8 etchNCatch_DropperCount;
-extern omObjData *etchNCatch_Critters[];
-extern omObjData *etchNCatch_Droppers[];
+extern u8 etchNCatch_StampCount;
+extern omObjData *etchNCatch_Toads[];
+extern omObjData *etchNCatch_Stamps[];
 extern f32 D_800EB740_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern EtchNCatchFlowData etchNCatch_FlowData;
@@ -217,7 +217,7 @@ extern const EtchNCatchSpots etchNCatch_RightSpots;
 extern const EtchNCatchSpots etchNCatch_RightSpotsSwapped;
 extern u8 etchNCatch_SpotSwapRand;
 extern s16 etchNCatch_PuffModels[][3];
-extern EtchNCatchPixel etchNCatch_CritterPixels[];
+extern EtchNCatchPixel etchNCatch_ToadPixels[];
 extern f32 D_800EB770_minigame;
 extern f32 etchNCatch_ShadowScale;
 extern u8 etchNCatch_LeftCheckF;
@@ -227,9 +227,9 @@ extern f32 etchNCatch_FallSpeed;
 extern EtchNCatchPen *etchNCatch_CurPen;
 extern u8 etchNCatch_LineMasks[][0xA0];
 extern u8 etchNCatch_ComStep[];
-extern omObjData *etchNCatch_RightCritter;
-extern s8 etchNCatch_CritterCount;
-extern s16 etchNCatch_CritterModel;
+extern omObjData *etchNCatch_RightToad;
+extern s8 etchNCatch_ToadCount;
+extern s16 etchNCatch_ToadModel;
 extern s16 etchNCatch_ShadowModel;
 extern u16 etchNCatch_MarkerSprites[];
 extern u8 etchNCatch_CaughtStep[];
@@ -241,15 +241,15 @@ extern s16 etchNCatch_CanvasHeight;
 f32 etchNCatch_WrapAngle(f32 angle);
 void MgObjBoxSet(omObjData *, s32, f32, f32, f32, f32);
 void func_800E1468_minigame(omObjData *);
-void etchNCatch_UpdateDropper(omObjData *obj);
+void etchNCatch_UpdateStamp(omObjData *obj);
 void Hu3DGridHitListInit(void *, s32);
 void MgStageObjSet(u16);
 void func_800E1804_minigame(void);
 void etchNCatch_CreateCamera(void);
 void etchNCatch_UpdateRules(omObjData *obj);
 void etchNCatch_InitPlayer(omObjData *obj);
-void etchNCatch_InitCritter(omObjData *obj);
-void etchNCatch_InitDropper(omObjData *obj);
+void etchNCatch_InitToad(omObjData *obj);
+void etchNCatch_InitStamp(omObjData *obj);
 void etchNCatch_InitScoreDisplay(omObjData *obj);
 void etchNCatch_UpdateScoreDisplay(void);
 void etchNCatch_InitCanvas(omObjData *obj);
@@ -273,7 +273,7 @@ void etchNCatch_RemovePoint(EtchNCatchPoint **head, EtchNCatchPoint *node);
 void etchNCatch_UpdateCom(omObjData *obj);
 void etchNCatch_LimitTurn(EtchNCatchPlayerData *work);
 s32 etchNCatch_TouchesLine(EtchNCatchPen *pen);
-s32 etchNCatch_IsCritterCaught(s16 x, s16 y);
+s32 etchNCatch_IsToadCaught(s16 x, s16 y);
 u8 etchNCatch_ReadPixel(s16 x, s16 y);
 void etchNCatch_PaintPixel(s16 x, s16 y, u8 color);
 void etchNCatch_ErasePoint(struct EtchNCatchPoint *node, u8 color);
@@ -283,15 +283,15 @@ Vec2f *etchNCatch_GetDirection(Vec2f *out, s32 x0, s32 y0, s32 x1, s32 y1);
 void etchNCatch_SetPlayerScale(omObjData *obj, f32 scale);
 void Hu3DCam3DToViewport(s32, Vec *, f32 *);
 void HuAudFXPanSet(s16, s16);
-void etchNCatch_UpdateCritter(omObjData *obj);
+void etchNCatch_UpdateToad(omObjData *obj);
 void espTPLvlSet(u16, s32);
 void espAttrSet(u16, s32);
 void espScaleSet(u16, f32, f32);
 void espZRotSet(u16, f32);
 void etchNCatch_UpdateBurst(omObjData *obj);
-void etchNCatch_SwingMarker(EtchNCatchCritterData *work);
-void etchNCatch_PulseMarker(EtchNCatchCritterData *work);
-void etchNCatch_TurnMarker(EtchNCatchCritterData *work);
+void etchNCatch_SwingMarker(EtchNCatchToadData *work);
+void etchNCatch_PulseMarker(EtchNCatchToadData *work);
+void etchNCatch_TurnMarker(EtchNCatchToadData *work);
 void Hu3DModelTPLvlSet(s16, u8);
 void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
 void espImageSet(u16, s8);

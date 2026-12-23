@@ -91,7 +91,7 @@ extern SlotSynchPipe *slotSynch_Pipes;
 
 typedef struct SlotSynchPrize {
     /* 0x00 */ u8 active;
-    /* 0x01 */ u8 player;
+    /* 0x01 */ u8 teamNo;
     /* 0x02 */ u8 scored;
     /* 0x03 */ u8 noBurst;
     /* 0x04 */ s16 model[4];
@@ -203,7 +203,7 @@ f32 fabsf(f32);
 
 void slotSynch_SprPosSet(s16, s16, f32, f32);
 void slotSynch_UpdateIcons(void);
-void slotSynch_TeamVibrate(s32, s32);
+void slotSynch_TeamVibrate(s32 teamNo, s32 kind);
 extern f32 slotSynch_HeadHeightTbl[];
 typedef struct SlotBodyData {
     /* 0x00 */ char unk00[0x38];
@@ -222,7 +222,7 @@ void MgFloorTiltScaleSet(omObjData *, f32);
 void MgObjBoxSet(omObjData *, s32, f32, f32, f32, f32);
 void slotSynch_PanelsUpdate(void);
 extern s16 slotSynch_PanelPrioTbl[];
-s32 slotSynch_SprFileLoad(s32);
+s32 slotSynch_SprFileLoad(s32 file);
 
 extern s32 slotSynch_PrizeModelTbl[];
 extern s32 slotSynch_PrizeLandMotionTbl[];
@@ -281,6 +281,7 @@ void slotSynch_MainInit(omObjData *obj) {
     slotSynch_InitFx();
     slotSynch_CreateTeams();
     slotSynch_InitCamera();
+    // slotSynch_Flag10Set is never read
     if (_CheckFlag(10)) {
         slotSynch_Flag10Set = 1;
     }
@@ -449,8 +450,8 @@ extern s16 slotSynch_RandomTeamTbl[][2][2];
 extern s16 slotSynch_PlayerPrioTbl[];
 void slotSynch_PlayerInit(omObjData *);
 void slotSynch_TeamUpdate(omObjData *);
-void slotSynch_CreateScore(s16, s16, s16, s16);
-void slotSynch_PtrSet(omObjData *, u32);
+void slotSynch_CreateScore(s16 id, s16 chrA, s16 chrB, s16 score);
+void slotSynch_PtrSet(omObjData *obj, u32 value);
 void MgPhysicsInit(void);
 
 // Split the players into two pairs (at random if the groups are not two and two), and create their objects and score displays.
@@ -619,10 +620,10 @@ void slotSynch_PlayerInit(omObjData *obj) {
 s16 slotSynch_ReelSymbolGet(s16);
 void slotSynch_StartReel(s16);
 void slotSynch_HideReel(s16);
-void slotSynch_BounceIcons(u8, u8);
-s16 slotSynch_CreatePrize(s16, s16);
+void slotSynch_BounceIcons(u8 symbol, u8 team);
+s16 slotSynch_CreatePrize(s16 teamNo, s16 kind);
 s32 slotSynch_PrizeIsDone(s16);
-void slotSynch_ScoreSet(s16, s16);
+void slotSynch_ScoreSet(s16 teamNo, s16 score);
 
 // One team's turn: spin both reels, wait for both to stop, compare them and send out a prize.
 void slotSynch_TeamUpdate(omObjData *obj) {
@@ -750,42 +751,42 @@ s16 slotSynch_TeamStateGet(s16 teamNo) {
 }
 
 // Rumble both partners' controllers with one of six patterns.
-void slotSynch_TeamVibrate(s32 index, s32 kind) {
-    SlotSynchTeam *pair = &slotSynch_Teams[(s16)index];
+void slotSynch_TeamVibrate(s32 teamNo, s32 kind) {
+    SlotSynchTeam *team = &slotSynch_Teams[(s16)teamNo];
 
     switch ((s16)kind) {
         case 1:
-            omVibrate(pair->a->player, 5, 0, 5);
-            omVibrate(pair->b->player, 5, 0, 5);
+            omVibrate(team->a->player, 5, 0, 5);
+            omVibrate(team->b->player, 5, 0, 5);
             break;
         case 2:
-            omVibrate(pair->a->player, 2, 3, 10);
-            omVibrate(pair->b->player, 2, 3, 10);
+            omVibrate(team->a->player, 2, 3, 10);
+            omVibrate(team->b->player, 2, 3, 10);
             break;
         case 3:
-            omVibrate(pair->a->player, 10, 0, 10);
-            omVibrate(pair->b->player, 10, 0, 10);
+            omVibrate(team->a->player, 10, 0, 10);
+            omVibrate(team->b->player, 10, 0, 10);
             break;
         case 4:
-            omVibrate(pair->a->player, 2, 2, 20);
-            omVibrate(pair->b->player, 2, 2, 20);
+            omVibrate(team->a->player, 2, 2, 20);
+            omVibrate(team->b->player, 2, 2, 20);
             break;
         case 5:
-            omVibrate(pair->a->player, 20, 0, 20);
-            omVibrate(pair->b->player, 20, 0, 20);
+            omVibrate(team->a->player, 20, 0, 20);
+            omVibrate(team->b->player, 20, 0, 20);
             break;
         default:
-            omVibrate(pair->a->player, 30, 0, 30);
-            omVibrate(pair->b->player, 30, 0, 30);
+            omVibrate(team->a->player, 30, 0, 30);
+            omVibrate(team->b->player, 30, 0, 30);
             break;
     }
 }
 
 // Move a player. Only jumping is read, and only while the player's own reel is spinning.
 void slotSynch_PlayerUpdate(omObjData *obj) {
-    s16 idle = 1;
+    s16 spinning = 1;
     SlotPlayerWork *work = (SlotPlayerWork *)slotSynch_PtrGet(obj);
-    SlotSynchTeam *player = &slotSynch_Teams[work->teamNo];
+    SlotSynchTeam *team = &slotSynch_Teams[work->teamNo];
     u16 held;
     u16 pressed;
     s16 stickX;
@@ -812,9 +813,9 @@ void slotSynch_PlayerUpdate(omObjData *obj) {
     work->prevY = obj->trans.y;
     work->prevZ = obj->trans.z;
     if ((s16)slotSynch_ReelIsStopped(work->reelNo) != 0) {
-        idle = 0;
+        spinning = 0;
     }
-    if (player->canJump == 0 || idle == 0) {
+    if (team->canJump == 0 || spinning == 0) {
         held = D_800CDA7C_main[work->pad];
         pressed = D_800D5558_main[work->pad];
         D_800CDA7C_main[work->pad] = 0;
@@ -830,7 +831,7 @@ void slotSynch_PlayerUpdate(omObjData *obj) {
     MgPlayerMain(obj);
     D_800CBB6E_main[work->pad] = stickX;
     D_800D20A1_main[work->pad] = stickY;
-    if (player->canJump == 0) {
+    if (team->canJump == 0) {
         D_800CDA7C_main[work->pad] = held;
         D_800D5558_main[work->pad] = pressed;
     }
@@ -941,7 +942,7 @@ typedef struct SlotSynchPoint {
 extern SlotSynchPoint slotSynch_LeftIconTbl[];
 extern SlotSynchPoint slotSynch_RightIconTbl[];
 void slotSynch_InitPipes(void);
-s16 slotSynch_AddIcon(f32 x, f32 y, u8 arg2, u8 arg3, u16 arg4);
+s16 slotSynch_AddIcon(f32 x, f32 y, u8 symbol, u8 team, u16 prio);
 void slotSynch_PanelsInit(omObjData *obj);
 
 // Create the icons, the reels, the pipes, the panels and the camera object.
@@ -1056,7 +1057,7 @@ typedef struct SlotSynchEntry {
 } SlotSynchEntry; // sizeof 0x2C
 
 // Add a symbol icon at a position. Returns its index, or -1.
-s16 slotSynch_AddIcon(f32 x, f32 y, u8 arg2, u8 arg3, u16 arg4) {
+s16 slotSynch_AddIcon(f32 x, f32 y, u8 symbol, u8 team, u16 prio) {
     SlotSynchEntry *entry;
     s16 index;
 
@@ -1066,9 +1067,9 @@ s16 slotSynch_AddIcon(f32 x, f32 y, u8 arg2, u8 arg3, u16 arg4) {
     index = slotSynch_Icons.count;
     entry = &((SlotSynchEntry *)slotSynch_Icons.data)[index];
     entry->index = index;
-    entry->symbol = arg2;
-    entry->team = arg3;
-    entry->prio = arg4;
+    entry->symbol = symbol;
+    entry->team = team;
+    entry->prio = prio;
     entry->startX = entry->x = entry->targetX = x;
     entry->startY = entry->y = entry->targetY = y;
     entry->state = 0;
@@ -1108,87 +1109,87 @@ void slotSynch_CreateIconSprites(void) {
 
 // Make the bouncing icons hop and flip, then settle back.
 void slotSynch_UpdateIcons(void) {
-    SlotSynchLamp *lamp = slotSynch_Icons.data;
+    SlotSynchLamp *icon = slotSynch_Icons.data;
     s16 i;
     f32 wave;
 
-    for (i = 0; i < slotSynch_Icons.count; i++, lamp++) {
-        lamp->prevPos.x = lamp->pos.x;
-        lamp->prevPos.y = lamp->pos.y;
-        switch (lamp->state) {
+    for (i = 0; i < slotSynch_Icons.count; i++, icon++) {
+        icon->prevPos.x = icon->pos.x;
+        icon->prevPos.y = icon->pos.y;
+        switch (icon->state) {
 
             case 1:
-                if (lamp->delay != 0) {
-                    lamp->delay--;
-                    lamp->timer = 0;
+                if (icon->delay != 0) {
+                    icon->delay--;
+                    icon->timer = 0;
                 } else {
-                    if (lamp->frame & 0x80) {
-                        lamp->frame++;
-                        if ((lamp->frame & 0x7F) >= 2) {
-                            lamp->frame = 2;
+                    if (icon->frame & 0x80) {
+                        icon->frame++;
+                        if ((icon->frame & 0x7F) >= 2) {
+                            icon->frame = 2;
                         }
                     } else {
-                        lamp->frame--;
-                        if ((lamp->frame & 0x7F) == 0) {
-                            lamp->frame = 0x80;
+                        icon->frame--;
+                        if ((icon->frame & 0x7F) == 0) {
+                            icon->frame = 0x80;
                         }
                     }
-                    HuSprImageSet(slotSynch_Icons.group, lamp->sprite, (s16)(lamp->frame & 2));
-                    wave = sindf(lamp->timer * 25);
-                    lamp->pos.x = lamp->basePos.x;
-                    lamp->pos.y = lamp->basePos.y - fabs(wave) * lamp->height;
-                    lamp->moved = 1;
-                    if (lamp->timer >= lamp->duration) {
-                        lamp->timer = 0;
-                        lamp->state++;
+                    HuSprImageSet(slotSynch_Icons.group, icon->sprite, (s16)(icon->frame & 2));
+                    wave = sindf(icon->timer * 25);
+                    icon->pos.x = icon->basePos.x;
+                    icon->pos.y = icon->basePos.y - fabs(wave) * icon->height;
+                    icon->moved = 1;
+                    if (icon->timer >= icon->duration) {
+                        icon->timer = 0;
+                        icon->state++;
                     }
                 }
                 break;
             case 2:
-                if (lamp->pos.y < lamp->basePos.y - 1.0f) {
-                    if (lamp->frame & 0x80) {
-                        lamp->frame++;
-                        if ((lamp->frame & 0x7F) >= 2) {
-                            lamp->frame = 2;
+                if (icon->pos.y < icon->basePos.y - 1.0f) {
+                    if (icon->frame & 0x80) {
+                        icon->frame++;
+                        if ((icon->frame & 0x7F) >= 2) {
+                            icon->frame = 2;
                         }
                     } else {
-                        lamp->frame--;
-                        if ((lamp->frame & 0x7F) == 0) {
-                            lamp->frame = 0x80;
+                        icon->frame--;
+                        if ((icon->frame & 0x7F) == 0) {
+                            icon->frame = 0x80;
                         }
                     }
-                    HuSprImageSet(slotSynch_Icons.group, lamp->sprite, (s16)(lamp->frame & 2));
-                    lamp->pos.y += 1.0f;
+                    HuSprImageSet(slotSynch_Icons.group, icon->sprite, (s16)(icon->frame & 2));
+                    icon->pos.y += 1.0f;
                 } else {
-                    HuSprImageSet(slotSynch_Icons.group, lamp->sprite, 0);
-                    lamp->pos.y = lamp->basePos.y;
-                    lamp->timer = 0;
-                    lamp->state = 0;
+                    HuSprImageSet(slotSynch_Icons.group, icon->sprite, 0);
+                    icon->pos.y = icon->basePos.y;
+                    icon->timer = 0;
+                    icon->state = 0;
                 }
-                lamp->moved = 1;
+                icon->moved = 1;
                 break;
         }
-        if (lamp->moved != 0) {
-            slotSynch_SprPosSet(slotSynch_Icons.group, lamp->sprite, lamp->pos.x, lamp->pos.y);
-            lamp->moved = 0;
+        if (icon->moved != 0) {
+            slotSynch_SprPosSet(slotSynch_Icons.group, icon->sprite, icon->pos.x, icon->pos.y);
+            icon->moved = 0;
         }
-        lamp->timer++;
+        icon->timer++;
     }
 }
 
 // Start a team's icons of one symbol bouncing.
-void slotSynch_BounceIcons(u8 arg0, u8 arg1) {
-    SlotSynchLamp *lamp = slotSynch_Icons.data;
+void slotSynch_BounceIcons(u8 symbol, u8 team) {
+    SlotSynchLamp *icon = slotSynch_Icons.data;
     s16 i;
 
-    for (i = 0; i < slotSynch_Icons.count; i++, lamp++) {
-        if (lamp->symbol == arg0 && lamp->team == arg1 && lamp->state == 0) {
-            lamp->state = 1;
-            lamp->timer = 0;
-            lamp->frame = 0x80;
-            lamp->duration = (f32)(u8)(rand8() % 100) * 0.01 * 30.0 + 30.0;
-            lamp->delay = rand8() % 22;
-            lamp->height = (f32)(u8)(rand8() % 100) * 0.01 * 5.0 + 5.0;
+    for (i = 0; i < slotSynch_Icons.count; i++, icon++) {
+        if (icon->symbol == symbol && icon->team == team && icon->state == 0) {
+            icon->state = 1;
+            icon->timer = 0;
+            icon->frame = 0x80;
+            icon->duration = (f32)(u8)(rand8() % 100) * 0.01 * 30.0 + 30.0;
+            icon->delay = rand8() % 22;
+            icon->height = (f32)(u8)(rand8() % 100) * 0.01 * 5.0 + 5.0;
         }
     }
 }
@@ -1197,43 +1198,43 @@ void slotSynch_BounceIcons(u8 arg0, u8 arg1) {
 void slotSynch_InitReels(void) {
     s16 modelB = -1;
     s16 modelA = -1;
-    SlotSynchReel *slot;
+    SlotSynchReel *reel;
     s16 i;
 
-    slot = slotSynch_Reels = HuMemAllocTag(sizeof(SlotSynchReel) * 4, 31000);
-    memset(slot, 0, sizeof(SlotSynchReel) * 4);
-    for (i = 0; i < 4; i++, slot++) {
-        slot->type = slotSynch_ReelTypeTbl[i];
-        if (slot->type == 0) {
+    reel = slotSynch_Reels = HuMemAllocTag(sizeof(SlotSynchReel) * 4, 31000);
+    memset(reel, 0, sizeof(SlotSynchReel) * 4);
+    for (i = 0; i < 4; i++, reel++) {
+        reel->type = slotSynch_ReelTypeTbl[i];
+        if (reel->type == 0) {
             if (modelA != -1) {
-                slot->model = Hu3DModelLink(modelA);
+                reel->model = Hu3DModelLink(modelA);
             } else {
-                modelA = slot->model = ModelRead3(0x350000, 0xB9);
+                modelA = reel->model = ModelRead3(0x350000, 0xB9);
             }
         } else {
             if (modelB != -1) {
-                slot->model = Hu3DModelLink(modelB);
+                reel->model = Hu3DModelLink(modelB);
             } else {
-                modelB = slot->model = ModelRead3(0x350001, 0xB9);
+                modelB = reel->model = ModelRead3(0x350001, 0xB9);
             }
         }
-        slot->reelNo = i;
-        slot->side = i % 2;
-        slot->stateTimer = 0;
-        slot->face = 0;
-        slot->symbol = 0;
-        slot->state = 0;
-        slot->velY = 0;
-        slot->forcedSymbol = -1;
-        slot->spinSpeed = 0.0f;
-        slot->spinAccel = 0.5f;
-        slot->maxSpin = 14.0f;
-        slot->soundId = -1;
-        slot->pos.x = slotSynch_PlayerPosTbl[i].x;
-        slot->pos.z = slotSynch_PlayerPosTbl[i].z;
-        slot->pos.y = 280.0f;
-        slot->rot.x = 0.0f;
-        slot->rot.y = slot->rot.z = 0.0f;
+        reel->reelNo = i;
+        reel->side = i % 2;
+        reel->stateTimer = 0;
+        reel->face = 0;
+        reel->symbol = 0;
+        reel->state = 0;
+        reel->velY = 0;
+        reel->forcedSymbol = -1;
+        reel->spinSpeed = 0.0f;
+        reel->spinAccel = 0.5f;
+        reel->maxSpin = 14.0f;
+        reel->soundId = -1;
+        reel->pos.x = slotSynch_PlayerPosTbl[i].x;
+        reel->pos.z = slotSynch_PlayerPosTbl[i].z;
+        reel->pos.y = 280.0f;
+        reel->rot.x = 0.0f;
+        reel->rot.y = reel->rot.z = 0.0f;
     }
     omAddObj(26, 0, 0, -1, slotSynch_UpdateReels);
 }
@@ -1251,7 +1252,7 @@ void slotSynch_UpdateReels(omObjData *obj) {
     f32 angle;
     s32 i;
     s32 j;
-    s32 face;
+    s32 forced;
 
     for (i = 0; i < 4; i++, reel++) {
         switch (reel->state) {
@@ -1304,9 +1305,9 @@ void slotSynch_UpdateReels(omObjData *obj) {
         }
         if (slotSynch_CheckReelHit(reel->reelNo) != -1 && (reel->state == 1 || reel->state == 2)) {
             HuAudFXPlayPlayerChecked(0x38E, i);
-            face = reel->forcedSymbol;
+            forced = reel->forcedSymbol;
             reel->spinSpeed = 0.0f;
-            if (face == -1) {
+            if (forced == -1) {
                 reel->rot.x = slotSynch_FaceAngleTbl[reel->face];
             } else {
                 for (j = 0; j < 4; j++) {
@@ -1341,7 +1342,7 @@ void slotSynch_UpdateReels(omObjData *obj) {
 
 // Whether a player's head hit a spinning reel. If so, stop it. Returns the player or -1.
 s16 slotSynch_CheckReelHit(s16 index) {
-    SlotSynchReel *coin = &slotSynch_Reels[index];
+    SlotSynchReel *reel = &slotSynch_Reels[index];
     omObjData *obj;
     SlotBodyData *body;
     SlotPlayerWork *work;
@@ -1352,19 +1353,19 @@ s16 slotSynch_CheckReelHit(s16 index) {
         obj = D_800EC598_minigame[i];
         body = obj->data;
         work = (SlotPlayerWork *)slotSynch_PtrGet(obj);
-        if (fabs(obj->trans.x - coin->pos.x) > 50.0) {
+        if (fabs(obj->trans.x - reel->pos.x) > 50.0) {
             continue;
         }
-        if (fabs(obj->trans.x - coin->pos.x) > 50.0) {
+        if (fabs(obj->trans.x - reel->pos.x) > 50.0) {
             continue;
         }
-        if (coin->state == 1 || coin->state == 2) {
+        if (reel->state == 1 || reel->state == 2) {
             height = slotSynch_HeadHeightTbl[work->chr];
         } else {
             height = slotSynch_HeadHeightTbl[work->chr] + 50.0;
         }
-        if (height + obj->trans.y >= coin->pos.y && height + work->prevY <= coin->pos.y) {
-            obj->trans.y = coin->pos.y - slotSynch_HeadHeightTbl[work->chr] * 1.1;
+        if (height + obj->trans.y >= reel->pos.y && height + work->prevY <= reel->pos.y) {
+            obj->trans.y = reel->pos.y - slotSynch_HeadHeightTbl[work->chr] * 1.1;
             body->velY = 0.0f;
             return i;
         }
@@ -1379,26 +1380,26 @@ typedef struct SlotSynchReelStart {
     /* 0x0E */ char unk_0E[0xE];
     /* 0x1C */ f32 maxSpin;
 } SlotSynchReelStart;
-f32 slotSynch_Lerp(f32, f32, f32);
+f32 slotSynch_Lerp(f32 t, f32 from, f32 to);
 s32 slotSynch_ReelIsStopped(s16);
 
 // Start a stopped reel spinning. The top speed rises as time runs out.
 void slotSynch_StartReel(s16 index) {
     float timeFraction;
-    SlotSynchReelStart *slot = (SlotSynchReelStart *)(&slotSynch_Reels[index]);
+    SlotSynchReelStart *reel = (SlotSynchReelStart *)(&slotSynch_Reels[index]);
     if (((s16)slotSynch_ReelIsStopped(index)) != 0) {
         timeFraction = ((f32)slotSynch_TimeLeft) / 900;
-        slot->maxSpin = slotSynch_Lerp(timeFraction, 30.0f, 14.0f);
-        slot->state = 1;
-        slot->stateTimer = 0;
+        reel->maxSpin = slotSynch_Lerp(timeFraction, 30.0f, 14.0f);
+        reel->state = 1;
+        reel->stateTimer = 0;
     }
 }
 
 // Whether a reel is stopped.
 s32 slotSynch_ReelIsStopped(s16 index) {
-    SlotSynchReel *slot = &slotSynch_Reels[index];
+    SlotSynchReel *reel = &slotSynch_Reels[index];
 
-    return slot->state == 0;
+    return reel->state == 0;
 }
 
 // Symbol on the reel's current face.
@@ -1450,18 +1451,18 @@ extern u8 slotSynch_ReelSymbolTbl[][4];
 
 // Symbol on one face of a reel.
 s16 slotSynch_FaceSymbolGet(s16 index, s16 face) {
-    SlotSynchReel *slot = &slotSynch_Reels[index];
+    SlotSynchReel *reel = &slotSynch_Reels[index];
 
-    return slotSynch_ReelSymbolTbl[slot->type][face];
+    return slotSynch_ReelSymbolTbl[reel->type][face];
 }
 
 // Make a reel disappear.
 void slotSynch_HideReel(s16 index) {
-    SlotSynchReel *slot = &slotSynch_Reels[index];
+    SlotSynchReel *reel = &slotSynch_Reels[index];
 
-    if (slot->state != 4 && slot->state != 5) {
-        slot->state = 4;
-        slot->stateTimer = 0;
+    if (reel->state != 4 && reel->state != 5) {
+        reel->state = 4;
+        reel->stateTimer = 0;
     }
 }
 
@@ -1629,42 +1630,42 @@ void slotSynch_PipeBulgeStart(s16 teamNo, f32 y, f32 speed) {
 
 // Allocate the prizes and load their models.
 void slotSynch_InitPrizes(void) {
-    SlotSynchPrize *coin;
+    SlotSynchPrize *prize;
     s32 i;
     s32 j;
 
-    coin = slotSynch_Prizes = HuMemAllocTag(sizeof(SlotSynchPrize) * 5, 31000);
-    memset(coin, 0, sizeof(SlotSynchPrize) * 5);
-    for (i = 0; i < 5; i++, coin++) {
-        coin->active = 0;
-        coin->player = 0;
-        coin->scored = 0;
-        coin->noBurst = 0;
-        coin->kind = 0;
-        coin->timer = 0;
-        coin->state = 0;
-        coin->vy = 0.0f;
-        coin->speed = 0.0f;
+    prize = slotSynch_Prizes = HuMemAllocTag(sizeof(SlotSynchPrize) * 5, 31000);
+    memset(prize, 0, sizeof(SlotSynchPrize) * 5);
+    for (i = 0; i < 5; i++, prize++) {
+        prize->active = 0;
+        prize->teamNo = 0;
+        prize->scored = 0;
+        prize->noBurst = 0;
+        prize->kind = 0;
+        prize->timer = 0;
+        prize->state = 0;
+        prize->vy = 0.0f;
+        prize->speed = 0.0f;
         if (i == 0) {
             for (j = 0; j < 4; j++) {
-                coin->model[j] = ModelRead3(slotSynch_PrizeModelTbl[j], 0x299);
-                Hu3DModelAttrChange(coin->model[j], 4, 4);
-                coin->anim[j][0] = HmfModelData[coin->model[j]].unk02;
-                coin->anim[j][1] = slotSynch_MotionLoad(slotSynch_PrizeLandMotionTbl[j]);
-                coin->anim[j][2] = slotSynch_MotionLoad(slotSynch_PrizeRunMotionTbl[j]);
+                prize->model[j] = ModelRead3(slotSynch_PrizeModelTbl[j], 0x299);
+                Hu3DModelAttrChange(prize->model[j], 4, 4);
+                prize->anim[j][0] = HmfModelData[prize->model[j]].unk02;
+                prize->anim[j][1] = slotSynch_MotionLoad(slotSynch_PrizeLandMotionTbl[j]);
+                prize->anim[j][2] = slotSynch_MotionLoad(slotSynch_PrizeRunMotionTbl[j]);
             }
-            coin->shadow = ModelRead3(9, 0x99);
-            Hu3DModelAttrChange(coin->shadow, 4, 4);
+            prize->shadow = ModelRead3(9, 0x99);
+            Hu3DModelAttrChange(prize->shadow, 4, 4);
         } else {
             for (j = 0; j < 4; j++) {
-                coin->model[j] = Hu3DModelLink(slotSynch_Prizes->model[j]);
-                Hu3DModelAttrChange(coin->model[j], 4, 4);
-                coin->anim[j][0] = slotSynch_Prizes->anim[j][0];
-                coin->anim[j][1] = slotSynch_Prizes->anim[j][1];
-                coin->anim[j][2] = slotSynch_Prizes->anim[j][2];
+                prize->model[j] = Hu3DModelLink(slotSynch_Prizes->model[j]);
+                Hu3DModelAttrChange(prize->model[j], 4, 4);
+                prize->anim[j][0] = slotSynch_Prizes->anim[j][0];
+                prize->anim[j][1] = slotSynch_Prizes->anim[j][1];
+                prize->anim[j][2] = slotSynch_Prizes->anim[j][2];
             }
-            coin->shadow = Hu3DModelLink(slotSynch_Prizes->shadow);
-            Hu3DModelAttrChange(coin->shadow, 4, 4);
+            prize->shadow = Hu3DModelLink(slotSynch_Prizes->shadow);
+            Hu3DModelAttrChange(prize->shadow, 4, 4);
         }
     }
     slotSynch_PrizeObj = (SlotSynchPrizeObj *)omAddObj(25, 0, 6, -1, (void (*)(omObjData *))slotSynch_UpdatePrizes);
@@ -1682,15 +1683,15 @@ s32 slotSynch_CreateFx(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
 void slotSynch_UpdatePrizes(void) {
     Vec pos;
     Vec vel;
-    Vec col;
+    Vec fxScale;
     SlotSynchPrize *p;
     f32 sy;
     HmfModel *hmf;
-    s32 m;
-    f32 a;
+    s32 model;
+    f32 angle;
     s32 i;
     s32 j;
-    f32 base;
+    f32 startAngle;
     f32 t;
 
     if (slotSynch_Prizes == NULL) {
@@ -1703,42 +1704,42 @@ void slotSynch_UpdatePrizes(void) {
             continue;
         }
         if (p->kind != 4) {
-            m = p->model[p->kind];
+            model = p->model[p->kind];
         } else {
-            m = p->model[0];
+            model = p->model[0];
         }
-        hmf = &HmfModelData[m];
+        hmf = &HmfModelData[model];
         switch (p->state) {
             case 0:
                 p->pos.y += 20.000000298023224;
                 p->scale.x = p->scale.y = p->scale.z = p->pos.y / 255.00000715255737;
                 if (p->pos.y >= 0.0f) {
-                    Hu3DModelAttrChange(m, 4, 0);
+                    Hu3DModelAttrChange(model, 4, 0);
                     Hu3DModelAttrChange(p->shadow, 4, 0);
                 }
                 if (p->noBurst == 0 && p->pos.y > 204.00000876188287) {
                     j = 0;
-                    base = (f32)(u8)(rand8() % 100) * 0.01 * 360.0;
+                    startAngle = (f32)(u8)(rand8() % 100) * 0.01 * 360.0;
                     for (; j < 4; j++) {
                         pos.x = p->pos.x;
                         pos.y = p->pos.y;
                         pos.z = p->pos.z;
                         t = j;
-                        t = base + (t = t * 90.0f);
+                        t = startAngle + (t = t * 90.0f);
                         vel.x = sindf(t) * 100.0 * 0.10000000149011612;
                         vel.z = cosdf(t) * 100.0 * 0.10000000149011612;
                         vel.y = 10.0f;
-                        col.x = col.y = col.z = 0.5f;
-                        slotSynch_CreateFx(&pos, &vel, &col, 1.0f, slotSynch_FxColor);
+                        fxScale.x = fxScale.y = fxScale.z = 0.5f;
+                        slotSynch_CreateFx(&pos, &vel, &fxScale, 1.0f, slotSynch_FxColor);
                     }
                     HuAudFXPlay(0x390);
                 }
                 if (p->pos.y >= 255.00000715255737) {
-                    HuAudFXPlayPlayerChecked(slotSynch_PrizeVoiceTbl[p->kind][0], p->player);
+                    HuAudFXPlayPlayerChecked(slotSynch_PrizeVoiceTbl[p->kind][0], p->teamNo);
                     if (p->kind == 3) {
-                        slotSynch_TeamVibrate(p->player, 4);
+                        slotSynch_TeamVibrate(p->teamNo, 4);
                     } else {
-                        slotSynch_TeamVibrate(p->player, 3);
+                        slotSynch_TeamVibrate(p->teamNo, 3);
                     }
                     p->pos.y = 255.0f;
                     p->vy = 20.0f;
@@ -1750,7 +1751,7 @@ void slotSynch_UpdatePrizes(void) {
                 if (hmf->unk44 == 0.0f && p->vy < 0.0f) {
                     hmf->unk44 = 1.0f;
                 }
-                if (p->player == 0) {
+                if (p->teamNo == 0) {
                     p->pos.x += 1.4999999664723873;
                 } else {
                     p->pos.x -= 1.4999999664723873;
@@ -1763,8 +1764,8 @@ void slotSynch_UpdatePrizes(void) {
                     pos.y = p->pos.y;
                     pos.z = p->pos.z;
                     slotSynch_CreateFx(&pos, NULL, NULL, 1.0f, slotSynch_LandFxColor);
-                    Hu3DMotionShiftSet(m, p->anim[p->kind][0], 0, 5, 2);
-                    slotSynch_ScoreAdd(p->player, slotSynch_PrizePointTbl[p->kind]);
+                    Hu3DMotionShiftSet(model, p->anim[p->kind][0], 0, 5, 2);
+                    slotSynch_ScoreAdd(p->teamNo, slotSynch_PrizePointTbl[p->kind]);
                     p->scored = 1;
                     p->pos.y = 0.0f;
                     p->timer = 0;
@@ -1773,7 +1774,7 @@ void slotSynch_UpdatePrizes(void) {
                 break;
             case 2:
                 if (p->timer >= 7.5f) {
-                    Hu3DMotionShiftSet(m, p->anim[p->kind][2], 0, 5, 2);
+                    Hu3DMotionShiftSet(model, p->anim[p->kind][2], 0, 5, 2);
                     hmf->unk44 = slotSynch_PrizeRunAnimSpeedTbl[p->kind];
                     p->speed = 0.0f;
                     p->timer = 0;
@@ -1785,14 +1786,14 @@ void slotSynch_UpdatePrizes(void) {
                 if (p->speed > 15.000000596046448) {
                     p->speed = 15.000001f;
                 }
-                if (!(p->player & 1)) {
+                if (!(p->teamNo & 1)) {
                     p->pos.x -= p->speed;
-                    a = -90.0f;
+                    angle = -90.0f;
                 } else {
                     p->pos.x += p->speed;
-                    a = 90.0f;
+                    angle = 90.0f;
                 }
-                p->rot.y = slotSynch_AngleApproach(a, p->rot.y, 15.0f);
+                p->rot.y = slotSynch_AngleApproach(angle, p->rot.y, 15.0f);
                 if (fabs(p->pos.x) >= 600.0) {
                     p->timer = 0;
                     goto set40;
@@ -1809,8 +1810,8 @@ void slotSynch_UpdatePrizes(void) {
                     slotSynch_CreateFx(&pos, &vel, NULL, 1.0f, slotSynch_WhiteFxColor);
                     p->pos.y = 255.0f;
                     p->vy = 20.0f;
-                    slotSynch_TeamVibrate(p->player, 2);
-                    slotSynch_ScoreAdd(p->player, 0);
+                    slotSynch_TeamVibrate(p->teamNo, 2);
+                    slotSynch_ScoreAdd(p->teamNo, 0);
                     p->scored = 1;
                     p->timer = 0;
                 set40:
@@ -1821,13 +1822,13 @@ void slotSynch_UpdatePrizes(void) {
                 p->active = 0;
                 p->state = 0;
                 p->timer = 0;
-                Hu3DModelAttrChange(m, 4, 4);
+                Hu3DModelAttrChange(model, 4, 4);
                 break;
         }
-        Hu3DModelPosSet(m, p->pos.x, p->pos.y, p->pos.z);
-        Hu3DModelRotSet(m, p->rot.x, p->rot.y, p->rot.z);
+        Hu3DModelPosSet(model, p->pos.x, p->pos.y, p->pos.z);
+        Hu3DModelRotSet(model, p->rot.x, p->rot.y, p->rot.z);
         sy = p->scale.y;
-        Hu3DModelScaleSet(m, p->scale.x, sy, p->scale.z);
+        Hu3DModelScaleSet(model, p->scale.x, sy, p->scale.z);
         t = 1.0 - p->pos.y / 765.0000214576721;
         if (t < 0.5f) {
             t = 0.5f;
@@ -1839,8 +1840,8 @@ void slotSynch_UpdatePrizes(void) {
 }
 
 // Send out a team's prize. Returns its index, or -1.
-s16 slotSynch_CreatePrize(s16 player, s16 kind) {
-    SlotSynchPrize *coin;
+s16 slotSynch_CreatePrize(s16 teamNo, s16 kind) {
+    SlotSynchPrize *prize;
     HmfModel *hmf;
     s16 model;
     s32 i;
@@ -1848,33 +1849,33 @@ s16 slotSynch_CreatePrize(s16 player, s16 kind) {
     if (slotSynch_Prizes == NULL) {
         return -1;
     }
-    for (coin = slotSynch_Prizes, i = 0; i < 5; i++, coin++) {
-        if (coin->active == 0) {
-            coin->active = 1;
-            coin->player = player;
-            coin->scored = 0;
-            coin->noBurst = 0;
-            coin->kind = kind;
-            coin->timer = 0;
-            coin->vy = 0.0f;
-            coin->pos.x = slotSynch_PipePosTbl[coin->player].x;
-            coin->pos.z = slotSynch_PipePosTbl[coin->player].z;
-            coin->pos.y = slotSynch_PipePosTbl[coin->player].y - 200.0 * 0.1f;
-            coin->rot.x = coin->rot.y = coin->rot.z = 0.0f;
-            coin->scale.x = coin->scale.y = coin->scale.z = 0.1f;
-            if (coin->kind != 4) {
-                coin->state = 0;
-                model = coin->model[coin->kind];
+    for (prize = slotSynch_Prizes, i = 0; i < 5; i++, prize++) {
+        if (prize->active == 0) {
+            prize->active = 1;
+            prize->teamNo = teamNo;
+            prize->scored = 0;
+            prize->noBurst = 0;
+            prize->kind = kind;
+            prize->timer = 0;
+            prize->vy = 0.0f;
+            prize->pos.x = slotSynch_PipePosTbl[prize->teamNo].x;
+            prize->pos.z = slotSynch_PipePosTbl[prize->teamNo].z;
+            prize->pos.y = slotSynch_PipePosTbl[prize->teamNo].y - 200.0 * 0.1f;
+            prize->rot.x = prize->rot.y = prize->rot.z = 0.0f;
+            prize->scale.x = prize->scale.y = prize->scale.z = 0.1f;
+            if (prize->kind != 4) {
+                prize->state = 0;
+                model = prize->model[prize->kind];
                 Hu3DModelAttrChange(model, 4, 4);
-                HmfModelData[model].unk02 = coin->anim[coin->kind][1];
+                HmfModelData[model].unk02 = prize->anim[prize->kind][1];
                 hmf = &HmfModelData[model];
                 hmf->unk40 = 0.0f;
                 hmf->unk44 = 0.0f;
                 hmf->unk03 &= ~2;
             } else {
-                coin->state = 16;
+                prize->state = 16;
             }
-            slotSynch_PipeBulgeStart(coin->player, coin->pos.y, 20.0f);
+            slotSynch_PipeBulgeStart(prize->teamNo, prize->pos.y, 20.0f);
             return i;
         }
     }
@@ -1883,7 +1884,7 @@ s16 slotSynch_CreatePrize(s16 player, s16 kind) {
 
 typedef struct SlotSynchPrizeView {
     u8 active;
-    u8 unk01;
+    u8 teamNo;
     u8 scored;
     char pad3;
     s16 model[4];
@@ -1898,13 +1899,13 @@ typedef struct SlotSynchPrizeView {
 
 // Whether a prize is finished with, as far as its team is concerned.
 s32 slotSynch_PrizeIsDone(s16 id) {
-    SlotSynchPrizeView *reel;
+    SlotSynchPrizeView *prize;
 
     if (slotSynch_Prizes == NULL) {
         return 1;
     }
-    reel = &slotSynch_Prizes[id];
-    if (reel->active == 0 || reel->scored != 0) {
+    prize = &slotSynch_Prizes[id];
+    if (prize->active == 0 || prize->scored != 0) {
         return 1;
     }
     return 0;
@@ -1915,20 +1916,20 @@ void HuMemFree(void *);
 
 // Delete the prize models and free the list.
 void slotSynch_KillPrizes(void) {
-    SlotSynchPrizeView *reel = slotSynch_Prizes;
+    SlotSynchPrizeView *prize = slotSynch_Prizes;
     s32 i;
     s32 j;
 
-    if (reel != NULL) {
-        for (i = 0; i < 5; i++, reel++) {
+    if (prize != NULL) {
+        for (i = 0; i < 5; i++, prize++) {
             for (j = 0; j < 4; j++) {
-                HmfModelData[reel->model[j]].unk02 = 0xFF;
-                Hu3DModelKill(reel->model[j]);
-                Hu3DMotionKill(reel->anim[j].a);
-                Hu3DMotionKill(reel->anim[j].b);
-                Hu3DMotionKill(reel->anim[j].c);
+                HmfModelData[prize->model[j]].unk02 = 0xFF;
+                Hu3DModelKill(prize->model[j]);
+                Hu3DMotionKill(prize->anim[j].a);
+                Hu3DMotionKill(prize->anim[j].b);
+                Hu3DMotionKill(prize->anim[j].c);
             }
-            Hu3DModelKill(reel->shadow);
+            Hu3DModelKill(prize->shadow);
         }
         HuMemFree(slotSynch_Prizes);
         slotSynch_Prizes = NULL;
@@ -1937,11 +1938,11 @@ void slotSynch_KillPrizes(void) {
 }
 
 // Load a sprite image from the data.
-s32 slotSynch_SprFileLoad(s32 arg0) {
+s32 slotSynch_SprFileLoad(s32 file) {
     s16 sprData;
     void *data;
 
-    data = DataRead(arg0);
+    data = DataRead(file);
     sprData = HuSprResRead(data);
     DataClose(data);
     return sprData & 0xFFFF;
@@ -1966,28 +1967,28 @@ void slotSynch_UpdateScores(void);
 
 // Load the score images and set up both score displays.
 void slotSynch_InitScores(void) {
-    SlotSynchScore *spr;
+    SlotSynchScore *display;
     s32 i;
 
     slotSynch_SprIds[10] = slotSynch_SprFileLoad(0x35000C);
     slotSynch_SprIds[11] = slotSynch_SprFileLoad(0x35000B);
     slotSynch_SprIds[12] = slotSynch_SprFileLoad(0x2D);
-    spr = slotSynch_Scores = HuMemAllocTag(2 * sizeof(SlotSynchScore), 31000);
-    for (i = 0; i < 2; i++, spr++) {
-        spr->group = -1;
-        spr->x = slotSynch_ScorePosTbl[i][0];
-        spr->y = slotSynch_ScorePosTbl[i][1];
-        spr->offsets[0] = 0;
-        spr->offsets[1] = 0;
-        spr->value = 0;
-        spr->target = 0;
-        spr->timer = 0;
+    display = slotSynch_Scores = HuMemAllocTag(2 * sizeof(SlotSynchScore), 31000);
+    for (i = 0; i < 2; i++, display++) {
+        display->group = -1;
+        display->x = slotSynch_ScorePosTbl[i][0];
+        display->y = slotSynch_ScorePosTbl[i][1];
+        display->offsets[0] = 0;
+        display->offsets[1] = 0;
+        display->value = 0;
+        display->target = 0;
+        display->timer = 0;
     }
     omAddObj(30, 0, 0, -1, slotSynch_UpdateScores);
 }
 
 extern s32 slotSynch_FaceSprFileTbl[];
-void slotSynch_ScoreSet(s16 arg0, s16 arg1);
+void slotSynch_ScoreSet(s16 teamNo, s16 score);
 void HuSprPosSet(s16 group, s16 member, s16 arg2, s16 arg3);
 void HuSprImageSet(s16 group, s16 member, s32 arg2);
 void HuSprResSet(s16 group, s16 member, s16 arg2, u16 arg3);
@@ -1995,40 +1996,40 @@ void HuSprAnmModeSet(s16, s16, s32);
 void HuSprColorAlphaSet(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
 
 // Create a team's score display with the partners' faces.
-void slotSynch_CreateScore(s16 id, s16 upper, s16 lower, s16 arg3) {
-    SlotSynchScore *spr = &slotSynch_Scores[id];
+void slotSynch_CreateScore(s16 id, s16 chrA, s16 chrB, s16 score) {
+    SlotSynchScore *display = &slotSynch_Scores[id];
     s32 group;
     s32 i;
 
-    slotSynch_SprIds[id * 2 + 13] = slotSynch_SprFileLoad(slotSynch_FaceSprFileTbl[upper]);
-    slotSynch_SprIds[id * 2 + 14] = slotSynch_SprFileLoad(slotSynch_FaceSprFileTbl[lower]);
-    spr->group = group = HuSprGrpCreate(6, 0);
-    spr->offsets[0] = -8;
-    spr->offsets[1] = 8;
-    spr->value = spr->target = spr->timer = 0;
-    slotSynch_ScoreSet(id, arg3);
+    slotSynch_SprIds[id * 2 + 13] = slotSynch_SprFileLoad(slotSynch_FaceSprFileTbl[chrA]);
+    slotSynch_SprIds[id * 2 + 14] = slotSynch_SprFileLoad(slotSynch_FaceSprFileTbl[chrB]);
+    display->group = group = HuSprGrpCreate(6, 0);
+    display->offsets[0] = -8;
+    display->offsets[1] = 8;
+    display->value = display->target = display->timer = 0;
+    slotSynch_ScoreSet(id, score);
     for (i = 0; i < 6; i++) {
         switch (i) {
             case 0:
                 HuSprAttrSet(group, i, 0x8000);
             case 1:
                 HuSprResSet(group, i, slotSynch_SprIds[12], 0);
-                HuSprPosSet(group, i, spr->x + spr->offsets[i], spr->y);
+                HuSprPosSet(group, i, display->x + display->offsets[i], display->y);
                 break;
             case 2:
-                HuSprPosSet(group, i, spr->x - 26, spr->y - 9);
+                HuSprPosSet(group, i, display->x - 26, display->y - 9);
                 HuSprResSet(group, i, slotSynch_SprIds[id * 2 + 13], 0);
                 break;
             case 3:
-                HuSprPosSet(group, i, spr->x - 26, spr->y + 8);
+                HuSprPosSet(group, i, display->x - 26, display->y + 8);
                 HuSprResSet(group, i, slotSynch_SprIds[id * 2 + 14], 0);
                 break;
             case 4:
-                HuSprPosSet(group, i, spr->x + 27, spr->y);
+                HuSprPosSet(group, i, display->x + 27, display->y);
                 HuSprResSet(group, i, slotSynch_SprIds[11], 0);
                 break;
             case 5:
-                HuSprPosSet(group, i, spr->x, spr->y);
+                HuSprPosSet(group, i, display->x, display->y);
                 HuSprScaleSet(group, i, 1.0f, 1.0f);
                 HuSprColorAlphaSet(group, i, 0, 0, 0xFF, 0xA0);
                 HuSprResSet(group, i, slotSynch_SprIds[10], 0);
@@ -2044,42 +2045,42 @@ void slotSynch_CreateScore(s16 id, s16 upper, s16 lower, s16 arg3) {
 // Count the shown scores toward the real ones, one point at a time.
 void slotSynch_UpdateScores(void) {
     u16 digits[2];
-    SlotSynchScore *counter = slotSynch_Scores;
+    SlotSynchScore *display = slotSynch_Scores;
     s32 i;
     f32 scale;
 
-    for (i = 0; i < 2; i++, counter++) {
-        digits[0] = counter->value / 10;
-        digits[1] = counter->value - digits[0] * 10;
+    for (i = 0; i < 2; i++, display++) {
+        digits[0] = display->value / 10;
+        digits[1] = display->value - digits[0] * 10;
         if (digits[0] >= 10) {
             digits[0] = 9;
         }
         if (digits[1] >= 10) {
             digits[1] = 9;
         }
-        HuSprImageSet(counter->group, 0, (s16)digits[0]);
-        HuSprImageSet(counter->group, 1, (s16)digits[1]);
-        if (counter->value != counter->target && counter->timer == 0) {
-            counter->timer = 15;
-            counter->value = (counter->value < counter->target) ? counter->value + 1 : counter->value - 1;
-            HuSprAttrSet(counter->group, 0, 0x838);
-            HuSprAttrSet(counter->group, 1, 0x838);
-            if (counter->value >= 10) {
-                HuSprAttrReset(counter->group, 0, 0x8000);
+        HuSprImageSet(display->group, 0, (s16)digits[0]);
+        HuSprImageSet(display->group, 1, (s16)digits[1]);
+        if (display->value != display->target && display->timer == 0) {
+            display->timer = 15;
+            display->value = (display->value < display->target) ? display->value + 1 : display->value - 1;
+            HuSprAttrSet(display->group, 0, 0x838);
+            HuSprAttrSet(display->group, 1, 0x838);
+            if (display->value >= 10) {
+                HuSprAttrReset(display->group, 0, 0x8000);
             } else {
-                HuSprAttrSet(counter->group, 0, 0x8000);
+                HuSprAttrSet(display->group, 0, 0x8000);
             }
         }
-        scale = sindf(counter->timer / 15.0f * 180.0f) * 0.5f + 1.0f;
-        HuSprPosSet(counter->group, 0, counter->x + counter->offsets[0] * scale, counter->y);
-        HuSprPosSet(counter->group, 1, counter->x + counter->offsets[1] * scale, counter->y);
-        HuSprScaleSet(counter->group, 0, scale, scale);
-        HuSprScaleSet(counter->group, 1, scale, scale);
-        if (counter->timer != 0) {
-            counter->timer--;
-            if (counter->timer == 0) {
-                HuSprAttrReset(counter->group, 0, 0x838);
-                HuSprAttrReset(counter->group, 1, 0x838);
+        scale = sindf(display->timer / 15.0f * 180.0f) * 0.5f + 1.0f;
+        HuSprPosSet(display->group, 0, display->x + display->offsets[0] * scale, display->y);
+        HuSprPosSet(display->group, 1, display->x + display->offsets[1] * scale, display->y);
+        HuSprScaleSet(display->group, 0, scale, scale);
+        HuSprScaleSet(display->group, 1, scale, scale);
+        if (display->timer != 0) {
+            display->timer--;
+            if (display->timer == 0) {
+                HuSprAttrReset(display->group, 0, 0x838);
+                HuSprAttrReset(display->group, 1, 0x838);
             }
         }
     }
@@ -2094,8 +2095,8 @@ void slotSynch_ScoreSet(s16 teamNo, s16 score) {
 
 extern SlotSynchSpark *slotSynch_Fx;
 extern omObjData *slotSynch_FxObj;
-s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1);
-s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2);
+s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color);
+s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color);
 void slotSynch_UpdateFx(omObjData *obj);
 
 // Create the eight effect sprite models.
@@ -2129,7 +2130,7 @@ void slotSynch_InitFx(void) {
     }
 }
 
-void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3);
+void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color);
 
 // Move and animate the effects.
 void slotSynch_UpdateFx(omObjData *obj) {
@@ -2398,7 +2399,7 @@ extern SlotSynchCamKey slotSynch_CameraSaved[2];
 extern s32 slotSynch_CameraTimeLeft;
 extern s32 slotSynch_CameraTime;
 extern s32 slotSynch_CameraMoving;
-f32 slotSynch_Lerp(f32 arg0, f32 arg1, f32 arg2);
+f32 slotSynch_Lerp(f32 t, f32 from, f32 to);
 void slotSynch_CameraApply(s32 camIndex);
 
 // Move the camera toward its target.
@@ -2622,8 +2623,8 @@ f32 slotSynch_AngleApproach(f32 a, f32 b, f32 step) {
 }
 
 // Interpolate between two values.
-f32 slotSynch_Lerp(f32 arg0, f32 arg1, f32 arg2) {
-    return arg1 + (arg0 * (arg2 - arg1));
+f32 slotSynch_Lerp(f32 t, f32 from, f32 to) {
+    return from + (t * (to - from));
 }
 
 // Interpolate between two angles.
@@ -2632,11 +2633,11 @@ f32 slotSynch_AngleLerp(f32 a, f32 b, f32 c) {
 }
 
 // Store a 32 bit value in an object's work bytes.
-void slotSynch_PtrSet(omObjData *arg0, u32 color) {
-    arg0->work[0] = color >> 24;
-    arg0->work[1] = (color >> 16) & 0xFF;
-    arg0->work[2] = (color >> 8) & 0xFF;
-    arg0->work[3] = color & 0xFF;
+void slotSynch_PtrSet(omObjData *obj, u32 value) {
+    obj->work[0] = value >> 24;
+    obj->work[1] = (value >> 16) & 0xFF;
+    obj->work[2] = (value >> 8) & 0xFF;
+    obj->work[3] = value & 0xFF;
 }
 
 // Read the value stored by slotSynch_PtrSet.
@@ -2660,10 +2661,10 @@ s16 slotSynch_MotionLoad(s32 id) {
     return -1;
 }
 
-s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 
 // Make a model that shows a sprite animation.
-s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
+s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -2678,7 +2679,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
     hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    slotSynch_SprModelGfxBuild(arg0, hmf, 1.0f, 0, 0);
+    slotSynch_SprModelGfxBuild(image, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(slotSynch_SprGfxSetup));
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
@@ -2694,7 +2695,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_CLD_SURF, G_RM_NOOP2);
-    if (arg0->unk18 & 0x8000) {
+    if (image->unk18 & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -2708,36 +2709,36 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     start = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
+    if (image->unk1A >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, arg0->unk0C);
+        if (image->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
         } else {
-            gDPLoadTLUT_pal256(gfx++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->unk0C);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (arg0->unk18 & 0x8000) ? 4 : 0;
+        fmt = (image->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (image->unk18 & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                   image->unk00->unk04, image->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -2757,9 +2758,9 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     for (i = 0; i < D_800D1FF0_main; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
-        gDPSetPrimColor(gfx++, 0, 0, arg1->r, arg1->g, arg1->b, arg1->a);
+        gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk14));
         gDPPipeSync(gfx++);
@@ -2770,8 +2771,8 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
 }
 
 // Make another sprite model that shares the first one's images.
-s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2) {
-    HmfModel *model = &HmfModelData[modelId];
+s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color) {
+    HmfModel *model = &HmfModelData[srcModel];
     HmfData *src = model->hmf;
     HmfData *dst;
     Gfx *gfx;
@@ -2788,9 +2789,9 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2)
     for (i = 0; i < D_800D1FF0_main; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk10));
-        gDPSetPrimColor(gfx++, 0, 0, arg2->r, arg2->g, arg2->b, arg2->a);
+        gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk14));
         gDPPipeSync(gfx++);
@@ -2801,7 +2802,7 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg2)
 }
 
 // Show one frame of a sprite model in a color.
-void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
@@ -2809,9 +2810,9 @@ void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 ar
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
-    gDPSetPrimColor(&gfx[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
+    gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
     gSPDisplayList(&gfx[5], osVirtualToPhysical(hmf->unk3C->unk14));
     gDPPipeSync(&gfx[6]);
@@ -2819,7 +2820,7 @@ void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 ar
 }
 
 // Build the vertices for a sprite model. Returns the number of strips the image needs.
-s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
+s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxStart;
     Vtx *vtx;
     Vtx_t *dst;
@@ -2837,19 +2838,19 @@ s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 a
     s32 i;
     s32 j;
 
-    if (arg0->unk1A >= 2) {
+    if (image->unk1A >= 2) {
         tmemSize = 0x800;
     } else {
         tmemSize = 0x1000;
     }
-    width = arg0->unk00->unk04;
-    height = arg0->unk00->unk06;
-    sp24 = width * 100.0 * arg2 / 32.0;
-    quadH = height * 100.0 * arg2 / 32.0;
-    if ((arg0->unk18 & 0xFFF) == 4) {
+    width = image->unk00->unk04;
+    height = image->unk00->unk06;
+    sp24 = width * 100.0 * scale / 32.0;
+    quadH = height * 100.0 * scale / 32.0;
+    if ((image->unk18 & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * arg0->unk18;
+        bytes = width * height * image->unk18;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;
@@ -2860,7 +2861,7 @@ s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 a
     sp2C = height / strips;
     stripH = quadH / strips;
     vtxCount = strips * 4;
-    vtxStart = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
+    vtxStart = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
     memset(vtxStart, 0, vtxCount * sizeof(Vtx));
     for (i = 0; i < strips; i++, vtx += 4) {
         vtx[0].v.ob[0] = (s32)(sp24 * 0.5);
@@ -2880,8 +2881,8 @@ s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 a
         vtx[3].v.tc[0] = 0;
         vtx[3].v.tc[1] = (sp2C - 1) * 64;
         for (j = 0; j < 4; j++) {
-            vtx[j].v.ob[0] += arg3;
-            vtx[j].v.ob[1] += arg4;
+            vtx[j].v.ob[0] += offsetX;
+            vtx[j].v.ob[1] += offsetY;
             vtx[j].v.ob[2] = 0;
             vtx[j].v.flag = 0;
             vtx[j].v.cn[3] = 0xFF;
@@ -2890,8 +2891,8 @@ s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 a
     }
     vtx = vtxStart;
     for (i = 0; i < D_800D1FF0_main; i++) {
-        arg1->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
-        dst = &arg1->unk44[i]->v;
+        hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
+        dst = &hmf->unk44[i]->v;
         src = &vtx->v;
         for (j = 0; j < vtxCount; j++) {
             *(dst++) = *(src++);

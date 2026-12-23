@@ -52,7 +52,7 @@ typedef struct {
     /* 0x2C */ Work work;
 } MinigameData; // Size 0x5C
 
-#define PLAYER_STAT_01 1
+#define PLAYER_STAT_01 1 // set at the start and on landing; never tested
 #define PLAYER_STAT_JUMPING 2
 #define PLAYER_STAT_LOST 8
 #define PLAYER_STAT_WON 0x10

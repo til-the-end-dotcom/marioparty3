@@ -6,6 +6,7 @@
 // A wheel holds five items and Baby Bowser. The wheel turns one way while a light runs round its
 // rim, and the player presses A to stop them. The player wins the item in the lit slot; Baby
 // Bowser gives nothing. After 10 seconds without a press the light stops on Baby Bowser.
+// The result goes back in the player's bonusCoin: the item number, or -1 for Baby Bowser.
 //
 // Names and comments come from reading the code. The original names are not known.
 

@@ -48,7 +48,7 @@ typedef struct CrowdCoverPerson {
     /* 0x28 */ f32 velX;
     /* 0x2C */ f32 velY;
     /* 0x30 */ f32 velZ;
-    /* 0x34 */ f32 wobble;
+    /* 0x34 */ f32 wobble; // variant 1: the model of the puff it leaves in; variant 2: bobbing angle
     /* 0x38 */ f32 leaveAngle;
     /* 0x3C */ f32 turnFrame;
     /* 0x40 */ f32 unused40;
@@ -355,7 +355,7 @@ typedef struct CrowdCoverPlayer {
     /* 0x2F */ u8 winAnim;
     /* 0x30 */ u8 loseAnim;
     /* 0x31 */ u8 faceAnim;
-    /* 0x32 */ s16 choice;
+    /* 0x32 */ s16 choice; // 0 none, 1 left, 2 middle, 3 right
     /* 0x34 */ s16 comWait;
     /* 0x36 */ s16 comButton;
 } CrowdCoverPlayer;
@@ -687,7 +687,7 @@ void MgPlayerPunchReachSet(omObjData *, f32);
 void MgModelVtxBufCopy(s16);
 
 // Allocate and fill a player's work area.
-void crowdCover_PlayerWorkInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr) {
+void crowdCover_PlayerWorkInit(omObjData *obj, u32 charDir, u32 modelFile, u16 player, u16 attr) {
     CrowdCoverInitWork *work;
     s32 i;
 
@@ -701,7 +701,7 @@ void crowdCover_PlayerWorkInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pl
     memset(work->unkE8, 0, obj->mtncnt * sizeof(CrowdCoverInitMot));
     work->player = HuMemAllocTag(0x54, 0x7918);
     memset(work->player, 0, 0x54);
-    obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
+    obj->model[0] = ModelRead3(charDir | modelFile, attr);
     obj->model[1] = ModelRead2(9, attr);
     MgModelVtxBufCopy(obj->model[1]);
     for (i = 0; i < obj->mtncnt; i++) {
@@ -723,7 +723,7 @@ void crowdCover_PlayerWorkInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pl
     MgPlayerHeightSet(obj, 150.0f);
     MgPlayerPunchReachSet(obj, 20.0f);
     MgPlayerFallSpeedSet(obj, 1000.0f);
-    switch (dataNum >> 16) {
+    switch (charDir >> 16) {
         case 6:
             work->scale = 0.8f;
             break;
@@ -759,51 +759,51 @@ void crowdCover_PlayerMain(omObjData *obj) {
     s32 pad[3];
     Vec pos;
     CrowdCoverInitWork *work;
-    CrowdCoverPlayer *e;
+    CrowdCoverPlayer *info;
     f32(*mtx)[4];
     f32 rot;
-    s8 port;
-    u16 btn;
+    s8 padNo;
+    u16 buttons;
     s32 puff;
 
     work = obj->data;
-    e = work->player;
-    port = work->pad;
+    info = work->player;
+    padNo = work->pad;
     rot = work->angle;
     MgPlayerStateGet(obj);
     switch (crowdCover_Step) {
         case CROWD_STEP_INIT:
-            if (e->isCom != 0) {
-                e->comWait = comWaits.v[e->level] + (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * comWaits.v[e->level]);
-                if ((s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 100.0) < (e->level + 1) * 20) {
+            if (info->isCom != 0) {
+                info->comWait = comWaits.v[info->level] + (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * comWaits.v[info->level]);
+                if ((s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 100.0) < (info->level + 1) * 20) {
                     // meant to be right, but A is the right-hand answer, so this is wrong for the left and right ones
-                    e->comButton = comButtons.v[crowdCover_Answer];
+                    info->comButton = comButtons.v[crowdCover_Answer];
                 } else {
-                    e->comButton = comButtons.v[(s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0)];
+                    info->comButton = comButtons.v[(s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0)];
                 }
             }
             break;
         case CROWD_STEP_PLAY:
-            if (e->isCom == 0) {
-                btn = D_800D5558_main[port];
+            if (info->isCom == 0) {
+                buttons = D_800D5558_main[padNo];
             } else {
-                btn = crowdCover_ComInput(obj);
+                buttons = crowdCover_ComInput(obj);
             }
-            if (btn & 0xE000) {
-                if (btn & 0x8000) {
-                    e->choice = 3;
-                } else if (btn & 0x4000) {
-                    e->choice = 2;
-                } else if (btn & 0x2000) {
-                    e->choice = 1;
+            if (buttons & 0xE000) {
+                if (buttons & 0x8000) {
+                    info->choice = 3;
+                } else if (buttons & 0x4000) {
+                    info->choice = 2;
+                } else if (buttons & 0x2000) {
+                    info->choice = 1;
                 }
             }
             break;
         case CROWD_STEP_ANSWERED:
-            if (e->choice != 0) {
+            if (info->choice != 0) {
                 HuAudFXPlay(0x4B4);
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
-                Hu3DModelAttrChange(obj->model[e->choice + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[info->choice + 1], 4, 0);
             } else {
                 MgPlayerMotionSet(obj, 0);
                 puff = obj->model[9];
@@ -819,7 +819,7 @@ void crowdCover_PlayerMain(omObjData *obj) {
         case CROWD_STEP_REVEAL:
             if (rot > 0.0) {
                 rot -= 30.0;
-            } else if (e->choice != 0) {
+            } else if (info->choice != 0) {
                 rot = 0.0f;
                 MgPlayerMotionSet(obj, 0x27);
                 if (HmfModelData[obj->model[0]].unk40 == D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0) {
@@ -828,8 +828,8 @@ void crowdCover_PlayerMain(omObjData *obj) {
             }
             break;
         case CROWD_STEP_RESULT_WAIT:
-            if (e->resultStep == 0) {
-                if (e->choice != 0) {
+            if (info->resultStep == 0) {
+                if (info->choice != 0) {
                     puff = obj->model[9];
                     crowdCover_HookPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
                     Hu3DModelAttrChange(puff, 4, 0);
@@ -838,18 +838,18 @@ void crowdCover_PlayerMain(omObjData *obj) {
                     Hu3DMotionTimeSet(puff, 0.0f);
                     Hu3DMotionSpeedSet(puff, 2.0f);
                     Hu3DMotionAttrChange(puff, 1, 0);
-                    Hu3DModelAttrChange(obj->model[e->choice + 1], 4, 4);
+                    Hu3DModelAttrChange(obj->model[info->choice + 1], 4, 4);
                 }
-                if (e->won != 0) {
+                if (info->won != 0) {
                     GwPlayer[(s8)work->playerNo].bonusCoin += 10;
-                    HuCharTexAnimStart(obj->model[0], 2, materials.v[e->chr], e->winAnim);
+                    HuCharTexAnimStart(obj->model[0], 2, materials.v[info->chr], info->winAnim);
                     MgPlayerMotionSet(obj, 0xD);
-                    CharVoicePlayPanPlayer(e->winVoice, -1, e->side);
+                    CharVoicePlayPanPlayer(info->winVoice, -1, info->side);
                 } else {
-                    HuCharTexAnimStart(obj->model[0], 2, materials.v[e->chr], e->loseAnim);
+                    HuCharTexAnimStart(obj->model[0], 2, materials.v[info->chr], info->loseAnim);
                     MgPlayerMotionSet(obj, 0xE);
                 }
-                e->resultStep++;
+                info->resultStep++;
             }
             break;
         case CROWD_STEP_FADE:
@@ -874,15 +874,15 @@ void crowdCover_PlayerMain(omObjData *obj) {
 
 // Return the computer's button once its wait is over.
 u16 crowdCover_ComInput(omObjData *obj) {
-    CrowdCoverPlayer *e;
+    CrowdCoverPlayer *info;
     s16 unused[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
-    u16 ret = 0;
+    u16 buttons = 0;
 
-    e = ((CrowdCoverPlayerObj *)obj->data)->player;
-    if (--e->comWait == 0) {
-        ret = e->comButton;
+    info = ((CrowdCoverPlayerObj *)obj->data)->player;
+    if (--info->comWait == 0) {
+        buttons = info->comButton;
     }
-    return ret;
+    return buttons;
 }
 
 extern s16 crowdCover_SpriteSlotUsed[16];
@@ -969,7 +969,7 @@ void crowdCover_CrowdInit(omObjData *obj) {
     };
     s16 order[30];
     CrowdCoverCrowdFiles crowdFiles = { { 1, 2, 3 } };
-    CrowdCoverPerson *e;
+    CrowdCoverPerson *person;
     s32 i;
     s16 j;
     s16 tmp;
@@ -987,235 +987,235 @@ void crowdCover_CrowdInit(omObjData *obj) {
         order[i - 1] = order[j];
         order[j] = tmp;
     }
-    e = crowdCover_Crowd;
-    for (i = 0; i < crowdCover_CrowdCount; i++, e++) {
-        e->billboard = crowdCover_BillboardCreate(crowdCover_CrowdSprite, 0x401808);
-        e->shadow = ModelRead2(9, 0x2C9);
-        Hu3DModelColorChangeInit(e->shadow);
-        Hu3DModelTPLvlSet(e->shadow, 0xFF);
-        e->pos.x = places.v[order[i]].x;
-        e->pos.y = places.v[order[i]].y;
-        e->pos.z = places.v[order[i]].z;
-        e->state = CROWD_STATE_STAND;
-        e->dir = 0;
-        e->timer = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 30.0) + 1;
-        e->velX = e->velY = e->velZ = 0.0f;
-        e->animDir = e->animStep = 0;
-        e->animTime = 0.0f;
-        e->wobble = (f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 360.0;
-        e->leaveAngle = e->turnFrame = e->unused40 = 0.0f;
+    person = crowdCover_Crowd;
+    for (i = 0; i < crowdCover_CrowdCount; i++, person++) {
+        person->billboard = crowdCover_BillboardCreate(crowdCover_CrowdSprite, 0x401808);
+        person->shadow = ModelRead2(9, 0x2C9);
+        Hu3DModelColorChangeInit(person->shadow);
+        Hu3DModelTPLvlSet(person->shadow, 0xFF);
+        person->pos.x = places.v[order[i]].x;
+        person->pos.y = places.v[order[i]].y;
+        person->pos.z = places.v[order[i]].z;
+        person->state = CROWD_STATE_STAND;
+        person->dir = 0;
+        person->timer = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 30.0) + 1;
+        person->velX = person->velY = person->velZ = 0.0f;
+        person->animDir = person->animStep = 0;
+        person->animTime = 0.0f;
+        person->wobble = (f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 360.0;
+        person->leaveAngle = person->turnFrame = person->unused40 = 0.0f;
         if (crowdCover_Variant == 1) {
-            e->wobble = (u16)ModelRead(0x10013, 0x2DD);
+            person->wobble = (u16)ModelRead(0x10013, 0x2DD);
         } else if (crowdCover_Variant == 2) {
-            e->turnFrame = e->dir * 4;
+            person->turnFrame = person->dir * 4;
         }
-        crowdCover_BillboardCenterSet(e->billboard, 16.0f, 32.0f, 0.0f);
-        crowdCover_BillboardPosSet(e->billboard, e->pos.x, e->pos.y, e->pos.z);
-        crowdCover_BillboardScaleSet(e->billboard, 2.5f, 2.5f, 1.0f);
-        Hu3DModelScaleSet(e->shadow, 0.45f, 0.45f, 0.45f);
+        crowdCover_BillboardCenterSet(person->billboard, 16.0f, 32.0f, 0.0f);
+        crowdCover_BillboardPosSet(person->billboard, person->pos.x, person->pos.y, person->pos.z);
+        crowdCover_BillboardScaleSet(person->billboard, 2.5f, 2.5f, 1.0f);
+        Hu3DModelScaleSet(person->shadow, 0.45f, 0.45f, 0.45f);
     }
     obj->func = crowdCover_CrowdUpdate;
 }
 
 // Move the crowd, keep it apart and send members away as time passes.
 void crowdCover_CrowdUpdate(omObjData *obj) {
-    CrowdCoverPerson *e;
-    CrowdCoverPerson *o;
+    CrowdCoverPerson *person;
+    CrowdCoverPerson *other;
     f32 angle;
-    s16 mdl;
+    s16 puff;
     s32 frame;
     s32 i;
     s32 j;
 
-    e = crowdCover_Crowd;
-    for (i = 0; i < crowdCover_CrowdCount; i++, e++) {
-        e->timer--;
-        switch (e->state) {
+    person = crowdCover_Crowd;
+    for (i = 0; i < crowdCover_CrowdCount; i++, person++) {
+        person->timer--;
+        switch (person->state) {
             case CROWD_STATE_DECIDE:
-                e->timer = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 10.0) + 15;
-                e->state = CROWD_STATE_STAND;
-                e->velX = e->velZ = 0.0f;
+                person->timer = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 10.0) + 15;
+                person->state = CROWD_STATE_STAND;
+                person->velX = person->velZ = 0.0f;
                 if (crowdCover_RandomGet() & 1) {
                     break;
                 }
-                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 8.0);
+                person->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 8.0);
                 if (crowdCover_RandomGet() & 1) {
                     break;
                 }
             case CROWD_STATE_SET_OFF:
-                e->velX = sindf(e->dir * 45.0) * 4.0;
-                e->velZ = cosdf(e->dir * 45.0) * 4.0;
-                e->timer = 20;
-                e->state = CROWD_STATE_WALK;
+                person->velX = sindf(person->dir * 45.0) * 4.0;
+                person->velZ = cosdf(person->dir * 45.0) * 4.0;
+                person->timer = 20;
+                person->state = CROWD_STATE_WALK;
                 break;
             case CROWD_STATE_STAND:
-                e->animDir = e->dir & 7;
-                if (e->timer == 0) {
-                    e->state = CROWD_STATE_DECIDE;
+                person->animDir = person->dir & 7;
+                if (person->timer == 0) {
+                    person->state = CROWD_STATE_DECIDE;
                 }
                 break;
             case CROWD_STATE_WALK:
-                e->animTime += 0.5;
-                if (e->timer == 0) {
-                    e->state = CROWD_STATE_DECIDE;
+                person->animTime += 0.5;
+                if (person->timer == 0) {
+                    person->state = CROWD_STATE_DECIDE;
                 }
                 break;
             case CROWD_STATE_LEAVE:
                 switch (crowdCover_Variant) {
                     case 0:
-                        if (e->pos.x >= 0.0) {
-                            e->velX = 8.0f;
-                            e->dir = 2;
-                            if (e->pos.x >= 500.0) {
-                                e->state = CROWD_STATE_GONE;
+                        if (person->pos.x >= 0.0) {
+                            person->velX = 8.0f;
+                            person->dir = 2;
+                            if (person->pos.x >= 500.0) {
+                                person->state = CROWD_STATE_GONE;
                             }
                         } else {
-                            e->velX = -8.0f;
-                            e->dir = 6;
-                            if (e->pos.x <= -500.0) {
-                                e->state = CROWD_STATE_GONE;
+                            person->velX = -8.0f;
+                            person->dir = 6;
+                            if (person->pos.x <= -500.0) {
+                                person->state = CROWD_STATE_GONE;
                             }
                         }
-                        e->animTime += 1.0;
+                        person->animTime += 1.0;
                         break;
                     case 1:
-                        e->dir = 8;
-                        e->animTime += 0.5;
-                        e->animStep = e->animTime;
-                        crowdCover_BillboardScaleSet(e->billboard, e->animTime * 0.1 + 2.5, e->animTime * 0.1 + 2.5, 1.0f);
-                        if (e->animStep >= 8) {
-                            crowdCover_BillboardAttrSet(e->billboard, 0x8000);
-                            Hu3DModelAttrChange(e->shadow, 4, 4);
-                            mdl = e->wobble;
+                        person->dir = 8;
+                        person->animTime += 0.5;
+                        person->animStep = person->animTime;
+                        crowdCover_BillboardScaleSet(person->billboard, person->animTime * 0.1 + 2.5, person->animTime * 0.1 + 2.5, 1.0f);
+                        if (person->animStep >= 8) {
+                            crowdCover_BillboardAttrSet(person->billboard, 0x8000);
+                            Hu3DModelAttrChange(person->shadow, 4, 4);
+                            puff = person->wobble;
                             HuAudFXPlay(0x4B7);
-                            Hu3DModelAttrChange(mdl, 4, 0);
-                            Hu3DModelPosSet(mdl, e->pos.x, e->pos.y + 40.0, e->pos.z);
-                            Hu3DModelScaleSet(mdl, obj->scale.x, obj->scale.y, obj->scale.z);
-                            Hu3DMotionTimeSet(mdl, 0.0f);
-                            Hu3DMotionSpeedSet(mdl, 1.5f);
-                            Hu3DMotionAttrChange(mdl, 1, 0);
-                            e->state = CROWD_STATE_BURST;
+                            Hu3DModelAttrChange(puff, 4, 0);
+                            Hu3DModelPosSet(puff, person->pos.x, person->pos.y + 40.0, person->pos.z);
+                            Hu3DModelScaleSet(puff, obj->scale.x, obj->scale.y, obj->scale.z);
+                            Hu3DMotionTimeSet(puff, 0.0f);
+                            Hu3DMotionSpeedSet(puff, 1.5f);
+                            Hu3DMotionAttrChange(puff, 1, 0);
+                            person->state = CROWD_STATE_BURST;
                         }
                         break;
                     case 2:
-                        e->dir = 0;
-                        e->pos.y += 8.0;
-                        e->wobble = 0.0f;
-                        e->leaveAngle += 20.0;
-                        if (e->leaveAngle >= 360.0) {
-                            e->leaveAngle -= 360.0;
+                        person->dir = 0;
+                        person->pos.y += 8.0;
+                        person->wobble = 0.0f;
+                        person->leaveAngle += 20.0;
+                        if (person->leaveAngle >= 360.0) {
+                            person->leaveAngle -= 360.0;
                         }
-                        e->swayX = sindf(e->leaveAngle) * 6.0;
-                        e->timer -= 9;
-                        crowdCover_BillboardColorSet(e->billboard, 0, 0, 0, e->timer);
-                        Hu3DModelTPLvlSet(e->shadow, e->timer);
-                        if (e->timer == 0) {
-                            e->state = CROWD_STATE_GONE;
+                        person->swayX = sindf(person->leaveAngle) * 6.0;
+                        person->timer -= 9;
+                        crowdCover_BillboardColorSet(person->billboard, 0, 0, 0, person->timer);
+                        Hu3DModelTPLvlSet(person->shadow, person->timer);
+                        if (person->timer == 0) {
+                            person->state = CROWD_STATE_GONE;
                         }
                         break;
                 }
                 break;
             case CROWD_STATE_BURST:
-                frame = e->wobble;
+                frame = person->wobble;
                 if (HmfModelData[frame].unk40 >= D_800CCF58_main[HmfModelData[frame].unk02].unk02) {
                     Hu3DModelKill(frame);
-                    e->state = CROWD_STATE_GONE;
+                    person->state = CROWD_STATE_GONE;
                 }
                 continue;
             case CROWD_STATE_GONE:
-                crowdCover_BillboardAttrSet(e->billboard, 0x8000);
-                Hu3DModelAttrChange(e->shadow, 4, 4);
+                crowdCover_BillboardAttrSet(person->billboard, 0x8000);
+                Hu3DModelAttrChange(person->shadow, 4, 4);
                 continue;
         }
-        e->pos.x += e->velX;
-        e->pos.z += e->velZ;
-        if (e->state < CROWD_STATE_LEAVE) {
+        person->pos.x += person->velX;
+        person->pos.z += person->velZ;
+        if (person->state < CROWD_STATE_LEAVE) {
             if (i >= (s16)(crowdCover_TimeLeft / 30)) {
-                e->velX = e->velZ = 0.0f;
-                e->state = CROWD_STATE_LEAVE;
-                e->leaveAngle = e->animTime = 0.0f;
-                e->timer = 250;
+                person->velX = person->velZ = 0.0f;
+                person->state = CROWD_STATE_LEAVE;
+                person->leaveAngle = person->animTime = 0.0f;
+                person->timer = 250;
             }
             for (j = 0; j < crowdCover_CrowdCount; j++) {
                 if (i == j) {
                     continue;
                 }
-                o = &crowdCover_Crowd[j];
-                if (o->state >= CROWD_STATE_LEAVE) {
+                other = &crowdCover_Crowd[j];
+                if (other->state >= CROWD_STATE_LEAVE) {
                     continue;
                 }
-                if (crowdCover_DistGet(&e->pos, &o->pos) >= 40.0) {
+                if (crowdCover_DistGet(&person->pos, &other->pos) >= 40.0) {
                     continue;
                 }
-                angle = crowdCover_Atan2Deg(o->pos.x - e->pos.x, o->pos.z - e->pos.z) + 180.0;
-                e->state = CROWD_STATE_DECIDE;
+                angle = crowdCover_Atan2Deg(other->pos.x - person->pos.x, other->pos.z - person->pos.z) + 180.0;
+                person->state = CROWD_STATE_DECIDE;
                 if (angle >= 360.0) {
                     angle -= 360.0;
                 }
-                e->pos.x = o->pos.x + sindf(angle) * 42.0;
-                e->pos.z = o->pos.z + cosdf(angle) * 42.0;
+                person->pos.x = other->pos.x + sindf(angle) * 42.0;
+                person->pos.z = other->pos.z + cosdf(angle) * 42.0;
             }
-            if (e->pos.x > 200.0) {
-                e->state = crowdCover_RandomGet() & 1;
-                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 5;
-                e->pos.x = 200.0f;
-            } else if (e->pos.x < -200.0) {
-                e->state = crowdCover_RandomGet() & 1;
-                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 1;
-                e->pos.x = -200.0f;
+            if (person->pos.x > 200.0) {
+                person->state = crowdCover_RandomGet() & 1;
+                person->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 5;
+                person->pos.x = 200.0f;
+            } else if (person->pos.x < -200.0) {
+                person->state = crowdCover_RandomGet() & 1;
+                person->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 1;
+                person->pos.x = -200.0f;
             }
-            if (e->pos.z > -60.0) {
-                e->state = crowdCover_RandomGet() & 1;
-                e->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 3;
-                e->pos.z = -60.0f;
-            } else if (e->pos.z < -500.0) {
-                e->state = crowdCover_RandomGet() & 1;
-                e->dir = ((s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 7) & 7;
-                e->pos.z = -500.0f;
+            if (person->pos.z > -60.0) {
+                person->state = crowdCover_RandomGet() & 1;
+                person->dir = (s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 3;
+                person->pos.z = -60.0f;
+            } else if (person->pos.z < -500.0) {
+                person->state = crowdCover_RandomGet() & 1;
+                person->dir = ((s32)((f32)(s32)crowdCover_RandomGet() * (1.0 / 65536) * 3.0) + 7) & 7;
+                person->pos.z = -500.0f;
             }
         }
-        e->animDir = e->dir;
-        e->animStep = e->animTime;
-        frame = crowdCover_WalkFrames[e->animDir][e->animStep];
+        person->animDir = person->dir;
+        person->animStep = person->animTime;
+        frame = crowdCover_WalkFrames[person->animDir][person->animStep];
         if (frame == -1) {
-            e->animStep = 0;
-            e->animTime = 0.0f;
-            frame = crowdCover_WalkFrames[e->animDir][e->animStep];
+            person->animStep = 0;
+            person->animTime = 0.0f;
+            frame = crowdCover_WalkFrames[person->animDir][person->animStep];
         }
         if (crowdCover_Variant == 2) {
-            e->wobble += 10.0;
-            if (e->wobble >= 360.0) {
-                e->wobble -= 360.0;
+            person->wobble += 10.0;
+            if (person->wobble >= 360.0) {
+                person->wobble -= 360.0;
             }
-            e->liftY = sindf(e->wobble) * 8.0 + 20.0;
-            e->pos.x -= e->velX * 0.5;
-            e->pos.z -= e->velZ * 0.5;
-            frame = e->dir * 4;
-            if (frame != (s32)e->turnFrame) {
-                if ((s32)e->turnFrame < frame) {
-                    if (frame - (s32)e->turnFrame < 16) {
-                        e->turnFrame += 1.0;
+            person->liftY = sindf(person->wobble) * 8.0 + 20.0;
+            person->pos.x -= person->velX * 0.5;
+            person->pos.z -= person->velZ * 0.5;
+            frame = person->dir * 4;
+            if (frame != (s32)person->turnFrame) {
+                if ((s32)person->turnFrame < frame) {
+                    if (frame - (s32)person->turnFrame < 16) {
+                        person->turnFrame += 1.0;
                     } else {
-                        e->turnFrame -= 1.0;
+                        person->turnFrame -= 1.0;
                     }
-                } else if (frame < (s32)e->turnFrame) {
-                    if (frame - (s32)e->turnFrame >= -15) {
-                        e->turnFrame -= 1.0;
+                } else if (frame < (s32)person->turnFrame) {
+                    if (frame - (s32)person->turnFrame >= -15) {
+                        person->turnFrame -= 1.0;
                     } else {
-                        e->turnFrame += 1.0;
+                        person->turnFrame += 1.0;
                     }
                 }
-                if (e->turnFrame >= 30.0) {
-                    e->turnFrame -= 30.0;
-                } else if (e->turnFrame < 0.0) {
-                    e->turnFrame += 30.0;
+                if (person->turnFrame >= 30.0) {
+                    person->turnFrame -= 30.0;
+                } else if (person->turnFrame < 0.0) {
+                    person->turnFrame += 30.0;
                 }
-                frame = e->turnFrame;
+                frame = person->turnFrame;
             }
         }
-        crowdCover_BillboardPosSet(e->billboard, e->pos.x + e->swayX, e->pos.y + e->liftY, e->pos.z);
-        crowdCover_BillboardFrameSet(e->billboard, frame);
-        Hu3DModelPosSet(e->shadow, e->pos.x, 0.0f, e->pos.z - 5.0);
+        crowdCover_BillboardPosSet(person->billboard, person->pos.x + person->swayX, person->pos.y + person->liftY, person->pos.z);
+        crowdCover_BillboardFrameSet(person->billboard, frame);
+        Hu3DModelPosSet(person->shadow, person->pos.x, 0.0f, person->pos.z - 5.0);
     }
 }
 
@@ -1283,11 +1283,11 @@ void crowdCover_HookPosGet(s16 model, char *name, s16 part, Vec *out) {
 }
 
 // Load a sprite from a file.
-s16 crowdCover_SpriteDataLoad(s32 arg0) {
+s16 crowdCover_SpriteDataLoad(s32 fileNum) {
     s16 sprite;
     void *data;
 
-    data = DataRead(arg0);
+    data = DataRead(fileNum);
     sprite = HuSprResRead(data);
     DataClose(data);
     return sprite;
@@ -1367,7 +1367,7 @@ void crowdCover_BillboardTileLoad(Gfx **gdl, CrowdCoverImage *img, u8 fmt, u8 si
 }
 
 // Build a billboard's display list.
-s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *arg0) {
+s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *billboard) {
     CrowdCoverImage info;
     Gfx *gfx;
     Gfx *buf;
@@ -1386,40 +1386,40 @@ s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *arg0) {
     s32 shiftt;
     s32 maskt;
 
-    img = ((CrowdCoverSprite *)arg0->sprite)->image;
+    img = ((CrowdCoverSprite *)billboard->sprite)->image;
     gfx = buf = HuMemAlloc(0x1000);
     gSPSegment(gfx++, 0x0C, img->data);
-    gSPSegment(gfx++, 0x0E, arg0->vtx);
+    gSPSegment(gfx++, 0x0E, billboard->vtx);
     start = gfx;
     gDPPipeSync(gfx++);
-    switch (((CrowdCoverSprite *)arg0->sprite)->bits) {
+    switch (((CrowdCoverSprite *)billboard->sprite)->bits) {
         case 4:
             siz = 0;
-            if (((CrowdCoverSprite *)arg0->sprite)->type == 1) {
+            if (((CrowdCoverSprite *)billboard->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal16(gfx++, 0, ((CrowdCoverSprite *)arg0->sprite)->palette);
+                gDPLoadTLUT_pal16(gfx++, 0, ((CrowdCoverSprite *)billboard->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 0;
             break;
         case 8:
             siz = 1;
-            if (((CrowdCoverSprite *)arg0->sprite)->type == 1) {
+            if (((CrowdCoverSprite *)billboard->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal256(gfx++, ((CrowdCoverSprite *)arg0->sprite)->palette);
+                gDPLoadTLUT_pal256(gfx++, ((CrowdCoverSprite *)billboard->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 2;
             break;
         case 0x10:
             siz = 2;
-            fmt = (((CrowdCoverSprite *)arg0->sprite)->type == 1) ? 3 : 0;
+            fmt = (((CrowdCoverSprite *)billboard->sprite)->type == 1) ? 3 : 0;
             gDPSetTextureLUT(gfx++, G_TT_NONE);
             mode = 2;
             break;
@@ -1474,16 +1474,16 @@ s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *arg0) {
     if (img->width % (16 >> siz) == 0 && (u32)((lines * img->width) << siz) <= 0x1000 && (crowdCover_TexLineMax[img->width >> crowdCover_TexelShift[siz]] >= lines || lines == crowdCover_TexLineExact[img->width >> crowdCover_TexelShift[siz]])) {
         mode++;
     }
-    if (arg0->attr & 0xC0000) {
-        masks = arg0->maskS;
-        shifts = (arg0->attr >> 18) - 1;
+    if (billboard->attr & 0xC0000) {
+        masks = billboard->maskS;
+        shifts = (billboard->attr >> 18) - 1;
     } else {
         masks = 0;
         shifts = 0;
     }
-    if (arg0->attr & 0x300000) {
-        maskt = arg0->maskT;
-        shiftt = (arg0->attr >> 20) - 1;
+    if (billboard->attr & 0x300000) {
+        maskt = billboard->maskT;
+        shiftt = (billboard->attr >> 20) - 1;
     } else {
         maskt = 0;
         shiftt = 0;
@@ -1491,7 +1491,7 @@ s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *arg0) {
     gDPPipeSync(gfx++);
     info = *img;
     info.data = (void *)0x0C000000;
-    if ((((arg0->attr >> 31) == -1) & (n == 1)) && rem == 0) {
+    if ((((billboard->attr >> 31) == -1) & (n == 1)) && rem == 0) {
         crowdCover_BillboardTileLoad(&gfx, &info, fmt, siz, lines, 0, 0, img->width - 1, img->height - 1, shifts, shiftt, masks, maskt, mode);
         gSPVertex(gfx++, 0x0E000000, 5, 0);
         gSP2Triangles(gfx++, 0, 2, 4, 0, 2, 3, 4, 0);
@@ -1510,15 +1510,15 @@ s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *arg0) {
     }
     gDPPipeSync(gfx++);
     gSPEndDisplayList(gfx++);
-    arg0->gfxCount = (gfx - start);
-    arg0->dl = HuMemAlloc(arg0->gfxCount * 8);
-    memcpy(arg0->dl, start, arg0->gfxCount * 8);
+    billboard->gfxCount = (gfx - start);
+    billboard->dl = HuMemAlloc(billboard->gfxCount * 8);
+    memcpy(billboard->dl, start, billboard->gfxCount * 8);
     HuMemFree(buf);
     return 1;
 }
 
 // Create a billboard for a sprite.
-s16 crowdCover_BillboardCreate(s16 index, s32 flags) {
+s16 crowdCover_BillboardCreate(s16 sprite, s32 flags) {
     CrowdCoverBillboard *work;
     CrowdCoverImage *img;
     s32 fmt;
@@ -1540,7 +1540,7 @@ s16 crowdCover_BillboardCreate(s16 index, s32 flags) {
         return -1;
     }
     work = &crowdCover_Billboard[id];
-    work->sprite = D_800C9530_main[index];
+    work->sprite = D_800C9530_main[sprite];
     work->attr = flags;
     work->mode = 7;
     img = ((CrowdCoverSprite *)work->sprite)->image;
@@ -1651,7 +1651,7 @@ s16 crowdCover_BillboardCreate(s16 index, s32 flags) {
 }
 
 // Give a billboard another sprite and rebuild it.
-void crowdCover_BillboardSpriteChange(s16 id, s16 index) {
+void crowdCover_BillboardSpriteChange(s16 id, s16 sprite) {
     CrowdCoverBillboard *work;
     CrowdCoverImage *img;
     s32 fmt;
@@ -1664,7 +1664,7 @@ void crowdCover_BillboardSpriteChange(s16 id, s16 index) {
     s32 j;
 
     work = &crowdCover_Billboard[id];
-    work->sprite = D_800C9530_main[index];
+    work->sprite = D_800C9530_main[sprite];
     img = ((CrowdCoverSprite *)work->sprite)->image;
     HuMemFree(work->vtx);
     HuMemFree(work->dl);
@@ -1771,12 +1771,12 @@ void crowdCover_BillboardSpriteChange(s16 id, s16 index) {
 }
 
 // Give a billboard another sprite of the same size.
-void crowdCover_BillboardSpriteSet(s16 id, s16 index) {
+void crowdCover_BillboardSpriteSet(s16 id, s16 sprite) {
     CrowdCoverBillboard *work;
 
     if (id != -1) {
         work = &crowdCover_Billboard[id];
-        work->sprite = D_800C9530_main[index];
+        work->sprite = D_800C9530_main[sprite];
         work->alpha = 0x100;
         work->r = work->g = work->b = 0xFF;
         work->time = 0;
@@ -2080,13 +2080,13 @@ void crowdCover_BillboardFuncSet(s16 id, s32 value) {
 }
 
 // Set texture wrapping and rebuild.
-void crowdCover_BillboardWrapSet(s16 id, u8 a, u8 b, s32 flags) {
+void crowdCover_BillboardWrapSet(s16 id, u8 maskS, u8 maskT, s32 flags) {
     CrowdCoverBillboard *work;
 
     if (id != -1) {
         work = &crowdCover_Billboard[id];
-        work->maskS = a;
-        work->maskT = b;
+        work->maskS = maskS;
+        work->maskT = maskT;
         work->attr |= flags;
         HuMemFree(work->dl);
         crowdCover_BillboardDLBuild(work);
@@ -2297,10 +2297,10 @@ void crowdCover_BillboardAnimUpdate(void);
 extern s8 HmfPauseF;
 
 // Draw all billboards for one camera.
-void crowdCover_BillboardDraw(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
+void crowdCover_BillboardDraw(Gfx **gfxp, s32 cameraNo, CrowdCoverDrawCam *cam) {
     u8 pad0[0x80];
     u8 mtx[0x140];
-    f32 dirn[4];
+    f32 camAngles[4];
     Vec dir;
     u8 pad[0x800];
     Gfx *gfx;
@@ -2311,7 +2311,7 @@ void crowdCover_BillboardDraw(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
     dir.x = cam->pos.x - cam->at.x;
     dir.y = cam->pos.y - cam->at.y;
     dir.z = cam->pos.z - cam->at.z;
-    crowdCover_DirToAngles(&dir, dirn);
+    crowdCover_DirToAngles(&dir, camAngles);
     crowdCover_BillboardBufferSwap();
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_2CYCLE);
@@ -2322,10 +2322,10 @@ void crowdCover_BillboardDraw(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
     gDPSetAlphaDither(gfx++, G_AD_PATTERN);
     crowdCover_BillboardSort(cam, mtx);
     for (node = crowdCover_SortListNext; node != NULL; node = node->next) {
-        gfx = crowdCover_BillboardDLAdd(gfx, node, mtx, dirn);
+        gfx = crowdCover_BillboardDLAdd(gfx, node, mtx, camAngles);
     }
     for (node = crowdCover_XluSortListNext; node != NULL; node = node->next) {
-        gfx = crowdCover_BillboardDLAdd(gfx, node, mtx, dirn);
+        gfx = crowdCover_BillboardDLAdd(gfx, node, mtx, camAngles);
     }
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
     *gfxp = gfx;
@@ -2351,7 +2351,7 @@ void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
     }
 
 // Add one billboard to the display list.
-Gfx *crowdCover_BillboardDLAdd(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f32 *dirn) {
+Gfx *crowdCover_BillboardDLAdd(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f32 *camAngles) {
     f32 s[4][4];
     f32 m[4][4];
     f32 mf[4][4];
@@ -2455,10 +2455,10 @@ Gfx *crowdCover_BillboardDLAdd(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f
     Hu3DMtxScaleApply(m, node->scale.x, node->scale.y, node->scale.z);
     switch (node->mode) {
         case 1:
-            HuMtxRotXF(m, dirn[0]);
+            HuMtxRotXF(m, camAngles[0]);
             break;
         case 2:
-            HuMtxRotYF((f32 *)m, dirn[1]);
+            HuMtxRotYF((f32 *)m, camAngles[1]);
             break;
         case 7:
             s[0][0] = node->scale.x;

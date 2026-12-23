@@ -181,7 +181,7 @@ void fowlPlay_CamerasCreate(omObjData *obj) {
 void fowlPlay_CameraUpdate(omObjData *obj) {
     s32 unused[20];
     func_800E1BA8_minigame_ObjData *data;
-    s32 player;
+    s32 view;
     FowlPlayCamera *work;
     HuCamera *camera;
     f32 angle;
@@ -199,11 +199,11 @@ void fowlPlay_CameraUpdate(omObjData *obj) {
     if (work->obj == NULL) {
         return;
     }
-    fowlPlay_PlayerWorkGet(work->obj, &data, &player);
+    fowlPlay_PlayerWorkGet(work->obj, &data, &view);
     angle = data->unk3C;
     no = work->index;
     camera = &gCameraList[no];
-    if (((FowlPlayComView *)player)->result != 0) {
+    if (((FowlPlayComView *)view)->result != 0) {
         work->speed = 0.25f;
         work->rot.y = angle;
     } else if (*(f32 *)&data->unk40 >= 0.1) {
@@ -231,7 +231,7 @@ void fowlPlay_CameraUpdate(omObjData *obj) {
     while (diff > 180.0) {
         diff -= 360.0;
     }
-    if (((FowlPlayComView *)player)->result != 0) {
+    if (((FowlPlayComView *)view)->result != 0) {
         if (fabs(diff) < 5.0) {
             work->speed = 0.5f;
         } else {
@@ -713,14 +713,14 @@ typedef struct FowlPlayPlayerInit {
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
     /* 0x0C */ char unk0C[0x10];
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ u8 unk20;
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ s8 unk22;
-    /* 0x23 */ u8 unk23;
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ u8 unk25;
-    /* 0x26 */ u8 unk26;
+    /* 0x1C */ s32 voice;
+    /* 0x20 */ u8 player;
+    /* 0x21 */ u8 side;
+    /* 0x22 */ s8 chr;
+    /* 0x23 */ u8 level;
+    /* 0x24 */ u8 result;
+    /* 0x25 */ u8 isCpu;
+    /* 0x26 */ u8 unused26;
 } FowlPlayPlayerInit;
 
 typedef struct FowlPlaySetupView {
@@ -757,12 +757,12 @@ void fowlPlay_PlayerInit(omObjData *obj) {
         },
     };
     FowlPlaySetupView *data;
-    FowlPlayPlayerInit *e;
+    FowlPlayPlayerInit *info;
     s32 i;
     u8 player;
     s8 chr;
-    u32 m0;
-    u32 m1;
+    u32 charData;
+    u32 modelFile;
 
     for (i = 0; i < 4; i++) {
         player = i;
@@ -772,9 +772,9 @@ void fowlPlay_PlayerInit(omObjData *obj) {
     }
     player = i;
     chr = GwPlayer[player].chr;
-    m0 = D_800A178C_main[chr][0];
-    m1 = D_800A178C_main[chr][1];
-    MgPlayerCreate(obj, m0, m1, player, 0x2D9, 0x2D9);
+    charData = D_800A178C_main[chr][0];
+    modelFile = D_800A178C_main[chr][1];
+    MgPlayerCreate(obj, charData, modelFile, player, 0x2D9, 0x2D9);
     data = obj->data;
     data->flags &= ~1;
     data->unkEC = 0;
@@ -782,7 +782,7 @@ void fowlPlay_PlayerInit(omObjData *obj) {
     obj->trans.y = fowlPlay_StartPos[fowlPlay_PlayerCount].y;
     obj->trans.z = fowlPlay_StartPos[fowlPlay_PlayerCount].z;
     data->angle = fowlPlay_StartAngle[fowlPlay_PlayerCount];
-    switch (m0 >> 16) {
+    switch (charData >> 16) {
         case 6:
             data->radius *= 1.25f;
             break;
@@ -802,18 +802,18 @@ void fowlPlay_PlayerInit(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     data->work = HuMemAllocTag(0x4C, 0x7918);
     memset(data->work, 0, 0x4C);
-    e = data->work;
-    e->unk20 = player;
-    e->unk21 = fowlPlay_PlayerCount;
-    e->unk22 = chr;
-    e->unk25 = GwPlayer[player].stat & 1;
-    e->unk23 = GwPlayer[player].cpu_difficulty;
-    e->unk1C = m0 | 0x9A;
-    e->unk24 = 0;
-    e->x = obj->trans.x;
-    e->y = obj->trans.y;
-    e->z = obj->trans.z;
-    e->unk26 = 0;
+    info = data->work;
+    info->player = player;
+    info->side = fowlPlay_PlayerCount;
+    info->chr = chr;
+    info->isCpu = GwPlayer[player].stat & 1;
+    info->level = GwPlayer[player].cpu_difficulty;
+    info->voice = charData | 0x9A;
+    info->result = 0;
+    info->x = obj->trans.x;
+    info->y = obj->trans.y;
+    info->z = obj->trans.z;
+    info->unused26 = 0;
     ((FowlPlaySetupView *)fowlPlay_CameraObj[fowlPlay_PlayerCount]->data)->model = obj;
     MgPlayerHitFlagSet(obj, 0, 2);
     data->flags |= 0x8200;
@@ -830,7 +830,7 @@ void fowlPlay_PlayerInit(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 5, HuCharDataIdGet(chr, 0x99), 0, 0);
     MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x96), 1, 0);
     MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x9A), 1, 0x3C);
-    switch (m0 >> 16) {
+    switch (charData >> 16) {
         case 3:
         case 4:
         case 5:
@@ -887,7 +887,7 @@ void MgPlayerHeightSet(omObjData *, f32);
 void MgPlayerPunchReachSet(omObjData *, f32);
 
 // Load a player's model and work.
-void fowlPlay_PlayerModelInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr) {
+void fowlPlay_PlayerModelInit(omObjData *obj, u32 charDir, u32 modelFile, u16 player, u16 attr) {
     FowlPlayModelView *work;
     s32 i;
 
@@ -899,7 +899,7 @@ void fowlPlay_PlayerModelInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pla
     work = obj->data;
     work->motion = HuMemAllocTag(obj->mtncnt * sizeof(FowlPlayMotion), 0x7918);
     memset(work->motion, 0, obj->mtncnt * sizeof(FowlPlayMotion));
-    obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
+    obj->model[0] = ModelRead3(charDir | modelFile, attr);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
     }
@@ -919,7 +919,7 @@ void fowlPlay_PlayerModelInit(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pla
     MgPlayerHeightSet(obj, 150.0f);
     MgPlayerPunchReachSet(obj, 20.0f);
     MgPlayerFallSpeedSet(obj, 1000.0f);
-    switch (dataNum >> 16) {
+    switch (charDir >> 16) {
         case 6:
             work->unkAC = 0.8f;
             break;
@@ -956,7 +956,7 @@ typedef struct FowlPlayPlayer {
     /* 0x38 */ s16 unk38;
     /* 0x3A */ s16 unk3A;
     /* 0x3C */ s16 caught;
-    /* 0x3E */ s16 unk3E;
+    /* 0x3E */ s16 unused3E;
 } FowlPlayPlayer;
 
 typedef struct FowlPlayObjData {
@@ -984,9 +984,9 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
     FowlSetupIdx idx = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
     Vec tmp;
     FowlPlayObjData *data;
-    FowlPlayPlayer *ent;
-    FowlPlayObjData *odata;
-    FowlPlayPlayer *oent;
+    FowlPlayPlayer *work;
+    FowlPlayObjData *otherData;
+    FowlPlayPlayer *otherWork;
     omObjData *other;
     u16 *btn;
     u16 *base;
@@ -996,11 +996,11 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
     s16 flags;
     f32 mag;
     f32 ang;
-    f32 r;
+    f32 touchDist;
     f32 dist;
 
     data = obj->data;
-    ent = data->work;
+    work = data->work;
     player = data->pad;
     hit = 0;
     if (fowlPlay_Step != 2) {
@@ -1011,22 +1011,22 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
     }
     switch (fowlPlay_Step) {
         case 0:
-            ent->unk3E = 0;
-            ent->caught = 0;
-            ent->grabDelay = 0;
-            ent->corner = 0;
-            ent->wobble = 0;
-            ent->wobbleWait = 0;
-            ent->comState = 0;
-            ent->comTime = 450;
-            ent->unused26 = 0;
-            ent->unused27 = 0;
+            work->unused3E = 0;
+            work->caught = 0;
+            work->grabDelay = 0;
+            work->corner = 0;
+            work->wobble = 0;
+            work->wobbleWait = 0;
+            work->comState = 0;
+            work->comTime = 450;
+            work->unused26 = 0;
+            work->unused27 = 0;
             break;
         case 1:
             break;
         case 2:
-            if (ent->isCpu == 0) {
-                ang = fowlPlay_Atan2Deg(D_800CBB6E_main[player], -D_800D20A1_main[player]) + D_800D6AE4_main[ent->side].x;
+            if (work->isCpu == 0) {
+                ang = fowlPlay_Atan2Deg(D_800CBB6E_main[player], -D_800D20A1_main[player]) + D_800D6AE4_main[work->side].x;
                 mag = sqrtf(D_800CBB6E_main[player] * D_800CBB6E_main[player] + D_800D20A1_main[player] * D_800D20A1_main[player]);
                 D_800CBB6E_main[player] = mag * sindf(ang);
                 D_800D20A1_main[player] = -mag * cosdf(ang);
@@ -1043,7 +1043,7 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
         case 5:
             break;
         case 6:
-            if (ent->result != 0) {
+            if (work->result != 0) {
                 ang = fowlPlay_Atan2Deg(-obj->trans.x, -obj->trans.z);
                 D_800CBB6E_main[player] = sindf(ang) * 18.0;
                 D_800D20A1_main[player] = -cosdf(ang) * 18.0;
@@ -1051,15 +1051,15 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
             }
             break;
         case 7:
-            ent->caught = 0;
-            if (ent->result == 1) {
+            work->caught = 0;
+            if (work->result == 1) {
                 GwPlayer[data->player].bonusCoin += 10;
                 MgPlayerMotionSet(obj, 13);
-                CharVoicePlayPanPlayer(ent->voice, -1, ent->side);
-                ent->result++;
-            } else if (ent->result == 0) {
+                CharVoicePlayPanPlayer(work->voice, -1, work->side);
+                work->result++;
+            } else if (work->result == 0) {
                 MgPlayerMotionSet(obj, 14);
-                ent->result--;
+                work->result--;
             }
             break;
         case 8:
@@ -1075,10 +1075,10 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
     base = D_800D5558_main;
     btn = base + player;
     flags = MgPlayerStateGet(obj);
-    ent->pos.x = obj->trans.x;
-    ent->pos.y = obj->trans.y;
-    ent->pos.z = obj->trans.z;
-    if (ent->caught != 0) {
+    work->pos.x = obj->trans.x;
+    work->pos.y = obj->trans.y;
+    work->pos.z = obj->trans.z;
+    if (work->caught != 0) {
         *btn &= 0xBFFF;
     } else {
         HmfModelData[obj->model[0]].unk06 = 0xFF;
@@ -1090,8 +1090,8 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
         }
     }
     if (fowlPlay_ChickenGrabCheck(obj, hit)) {
-        ent->caught = 1;
-        ent->result = 1;
+        work->caught = 1;
+        work->result = 1;
         HuAudFXPlayPlayer(0x4C0, 2);
         HuAudFXPlayPlayer(0x4C2, 3);
         omVibrate(data->player, 10, 0, 10);
@@ -1102,37 +1102,37 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
         if (obj == other) {
             continue;
         }
-        odata = other->data;
-        oent = odata->work;
+        otherData = other->data;
+        otherWork = otherData->work;
         if (fabs(obj->trans.y - other->trans.y) > 30.0) {
             continue;
         }
         dist = fowlPlay_DistanceXZ(&obj->trans, &other->trans);
-        r = data->radius + odata->radius;
-        if (r < dist) {
+        touchDist = data->radius + otherData->radius;
+        if (touchDist < dist) {
             continue;
         }
-        if (data->speed <= odata->speed) {
+        if (data->speed <= otherData->speed) {
             ang = fowlPlay_Atan2Deg(other->trans.x - obj->trans.x, other->trans.z - obj->trans.z);
-            other->trans.x = r * sindf(ang) + obj->trans.x;
-            other->trans.z = r * cosdf(ang) + obj->trans.z;
+            other->trans.x = touchDist * sindf(ang) + obj->trans.x;
+            other->trans.z = touchDist * cosdf(ang) + obj->trans.z;
             if (other->trans.y < 30.0) {
-                tmp.x = oent->pos.x;
+                tmp.x = otherWork->pos.x;
                 tmp.y = 0.0f;
-                tmp.z = oent->pos.z;
-                if (fowlPlay_WallCrossCheck(&tmp, &other->trans, odata->radius)) {
+                tmp.z = otherWork->pos.z;
+                if (fowlPlay_WallCrossCheck(&tmp, &other->trans, otherData->radius)) {
                     other->trans.x = tmp.x;
                     other->trans.z = tmp.z;
                 }
             }
         } else {
             ang = fowlPlay_Atan2Deg(obj->trans.x - other->trans.x, obj->trans.z - other->trans.z);
-            obj->trans.x = r * sindf(ang) + other->trans.x;
-            obj->trans.z = r * cosdf(ang) + other->trans.z;
+            obj->trans.x = touchDist * sindf(ang) + other->trans.x;
+            obj->trans.z = touchDist * cosdf(ang) + other->trans.z;
             if (obj->trans.y < 30.0) {
-                tmp.x = ent->pos.x;
+                tmp.x = work->pos.x;
                 tmp.y = 0.0f;
-                tmp.z = ent->pos.z;
+                tmp.z = work->pos.z;
                 if (fowlPlay_WallCrossCheck(&tmp, &obj->trans, data->radius)) {
                     obj->trans.x = tmp.x;
                     obj->trans.z = tmp.z;
@@ -1141,14 +1141,14 @@ void fowlPlay_PlayerUpdate(omObjData *obj) {
         }
     }
     dist = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
-    r = 1200.0 - data->radius - 10.0;
-    if (r < dist) {
+    touchDist = 1200.0 - data->radius - 10.0;
+    if (touchDist < dist) {
         ang = fowlPlay_Atan2Deg(obj->trans.x, obj->trans.z);
-        obj->trans.x = r * sindf(ang);
-        obj->trans.z = r * cosdf(ang);
+        obj->trans.x = touchDist * sindf(ang);
+        obj->trans.z = touchDist * cosdf(ang);
     }
     fowlPlay_WallPush(obj, data->radius);
-    ent->buttons = flags;
+    work->buttons = flags;
 }
 
 // Start one of a player's effects.
@@ -1165,102 +1165,102 @@ void fowlPlay_PlayerEffectSpawn(omObjData *obj, f32 x, f32 y, f32 z) {
 
 // Computer player: make its controller input.
 u16 fowlPlay_ComInput(omObjData *obj) {
-    Vec pts[4] = { { 1000.0f, 0.0f, 0.0f }, { -1000.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1000.0f }, { 0.0f, 0.0f, -1000.0f } };
-    Vec v;
+    Vec corners[4] = { { 1000.0f, 0.0f, 0.0f }, { -1000.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1000.0f }, { 0.0f, 0.0f, -1000.0f } };
+    Vec aim;
     func_800E1BA8_minigame_ObjData *data;
-    FowlPlayComView *w;
+    FowlPlayComView *com;
     omObjData *chick;
-    FowlPlayChicken *cw;
+    FowlPlayChicken *chickWork;
     f32 angle;
     f32 dist;
-    f32 d;
-    f32 res;
+    f32 cornerDist;
+    f32 slide;
     f32 diff;
     s16 pad;
     u8 press;
     u16 ret;
 
     press = 0;
-    fowlPlay_PlayerWorkGet(obj, &data, (s32 *)&w);
+    fowlPlay_PlayerWorkGet(obj, &data, (s32 *)&com);
     pad = data->unk57;
     MgPlayerStateGet(obj);
     chick = fowlPlay_Obj[0];
-    cw = (FowlPlayChicken *)((func_800E1BA8_minigame_ObjData *)chick->data)->unk158;
+    chickWork = (FowlPlayChicken *)((func_800E1BA8_minigame_ObjData *)chick->data)->unk158;
     if (fowlPlay_Timer > 1500) {
-        v.x = chick->trans.x + sindf(cw->target) * 60.0;
-        v.z = chick->trans.z + cosdf(cw->target) * 60.0;
+        aim.x = chick->trans.x + sindf(chickWork->target) * 60.0;
+        aim.z = chick->trans.z + cosdf(chickWork->target) * 60.0;
     } else {
-        v.x = chick->trans.x + (w->level * 0.5 + 1.0) * 20.0 * sindf(cw->target);
-        v.z = chick->trans.z + (w->level * 0.5 + 1.0) * 20.0 * cosdf(cw->target);
+        aim.x = chick->trans.x + (com->level * 0.5 + 1.0) * 20.0 * sindf(chickWork->target);
+        aim.z = chick->trans.z + (com->level * 0.5 + 1.0) * 20.0 * cosdf(chickWork->target);
     }
-    angle = fowlPlay_Atan2Deg(v.x - obj->trans.x, v.z - obj->trans.z);
+    angle = fowlPlay_Atan2Deg(aim.x - obj->trans.x, aim.z - obj->trans.z);
     dist = fowlPlay_DistanceXZ(&obj->trans, &chick->trans);
-    w->comTime--;
-    switch (w->comState) {
+    com->comTime--;
+    switch (com->comState) {
         case 0:
-            if (dist < (w->level * 5.0 + 20.0) * 20.0) {
-                w->comState = 1;
+            if (dist < (com->level * 5.0 + 20.0) * 20.0) {
+                com->comState = 1;
             }
-            if (w->corner != 0) {
-                d = fowlPlay_DistanceXZ(&obj->trans, &pts[w->corner - 1]);
-                angle = fowlPlay_Atan2Deg(pts[w->corner - 1].x - obj->trans.x, pts[w->corner - 1].z - obj->trans.z);
-                if (d < 200.0) {
-                    w->corner = 0;
+            if (com->corner != 0) {
+                cornerDist = fowlPlay_DistanceXZ(&obj->trans, &corners[com->corner - 1]);
+                angle = fowlPlay_Atan2Deg(corners[com->corner - 1].x - obj->trans.x, corners[com->corner - 1].z - obj->trans.z);
+                if (cornerDist < 200.0) {
+                    com->corner = 0;
                 }
             } else {
-                w->corner = (s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 4.0) + 1;
+                com->corner = (s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 4.0) + 1;
             }
-            if (w->comTime == 0) {
-                w->comState = 2;
-                w->comTime = w->level * 20 + (u32)((s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 40.0) + 30);
+            if (com->comTime == 0) {
+                com->comState = 2;
+                com->comTime = com->level * 20 + (u32)((s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 40.0) + 30);
             }
             break;
         case 1:
-            if (dist >= (w->level * 5.0 + 25.0) * 20.0) {
-                w->comState = 0;
+            if (dist >= (com->level * 5.0 + 25.0) * 20.0) {
+                com->comState = 0;
             }
-            if (w->wobbleWait == 0) {
-                w->wobbleWait = (s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 60.0) + 10;
-                w->wobble = (f32)(s32)(fowlPlay_RandomGet() - 0x8000) * (1.0 / 32768) * (55 - w->level * 5);
+            if (com->wobbleWait == 0) {
+                com->wobbleWait = (s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 60.0) + 10;
+                com->wobble = (f32)(s32)(fowlPlay_RandomGet() - 0x8000) * (1.0 / 32768) * (55 - com->level * 5);
             }
-            w->wobbleWait--;
-            if (dist < data->unk48 + cw->radius + 26.0) {
+            com->wobbleWait--;
+            if (dist < data->unk48 + chickWork->radius + 26.0) {
                 if (fowlPlay_Timer > 1260) {
-                    w->grabDelay = 3;
-                } else if ((s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * (6 - w->level)) == 0) {
+                    com->grabDelay = 3;
+                } else if ((s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * (6 - com->level)) == 0) {
                     press = 1;
                 }
-            } else if (w->grabDelay != 0) {
-                if (--w->grabDelay == 0) {
+            } else if (com->grabDelay != 0) {
+                if (--com->grabDelay == 0) {
                     press = 1;
                 }
             }
-            if (w->comTime == 0) {
-                w->comState = 2;
-                w->comTime = w->level * 15 + (u32)((s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 30.0) + 30);
+            if (com->comTime == 0) {
+                com->comState = 2;
+                com->comTime = com->level * 15 + (u32)((s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 30.0) + 30);
             }
             break;
         case 2:
-            w->wobble = 0;
-            if (dist < data->unk48 + cw->radius + 20.0) {
+            com->wobble = 0;
+            if (dist < data->unk48 + chickWork->radius + 20.0) {
                 press = 1;
             }
-            if (w->comTime == 0) {
-                w->comState = 0;
-                w->comTime = 135.0 - w->level * 20 + (s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 60.0);
+            if (com->comTime == 0) {
+                com->comState = 0;
+                com->comTime = 135.0 - com->level * 20 + (s32)((f32)(s32)fowlPlay_RandomGet() * (1.0 / 65536) * 60.0);
             }
             break;
     }
-    angle += w->wobble;
-    D_800CBB6E_main[pad] = (2.0 * w->level + 56.0) * sindf(angle);
-    D_800D20A1_main[pad] = (2.0 * w->level + 56.0) * -cosdf(angle);
+    angle += com->wobble;
+    D_800CBB6E_main[pad] = (2.0 * com->level + 56.0) * sindf(angle);
+    D_800D20A1_main[pad] = (2.0 * com->level + 56.0) * -cosdf(angle);
     if (press) {
         D_800D5558_main[pad] |= 0x4000;
     }
-    v.x = obj->trans.x;
-    v.y = 0.0f;
-    v.z = obj->trans.z;
-    res = fowlPlay_WallSlide(&v, 120.0f, angle);
+    aim.x = obj->trans.x;
+    aim.y = 0.0f;
+    aim.z = obj->trans.z;
+    slide = fowlPlay_WallSlide(&aim, 120.0f, angle);
     diff = angle - data->unk3C;
     while (diff < -180.0) {
         diff += 360.0;
@@ -1268,18 +1268,18 @@ u16 fowlPlay_ComInput(omObjData *obj) {
     while (diff > 180.0) {
         diff -= 360.0;
     }
-    if (res != angle && fabs(diff) < 30.0) {
+    if (slide != angle && fabs(diff) < 30.0) {
         D_800D5558_main[pad] |= 0x8000;
     }
     return ret;
 }
 
 // Get a player's two work areas.
-void fowlPlay_PlayerWorkGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2) {
-    func_800E1BA8_minigame_ObjData *data = arg0->data;
+void fowlPlay_PlayerWorkGet(omObjData *obj, func_800E1BA8_minigame_ObjData **dataOut, s32 *workOut) {
+    func_800E1BA8_minigame_ObjData *data = obj->data;
 
-    *arg1 = data;
-    *arg2 = data->unk158;
+    *dataOut = data;
+    *workOut = data->unk158;
 }
 
 // Create the chicken object.
@@ -1362,14 +1362,14 @@ void fowlPlay_ChickenUpdate(omObjData *obj) {
     f32 unused2[16];
     func_800E1BA8_minigame_ObjData *data;
     FowlPlayChicken *w;
-    omObjData *o;
-    FowlPlayFootprint *e;
-    f32 len;
+    omObjData *chaser;
+    FowlPlayFootprint *footprint;
+    f32 fromCenter;
     f32 angle;
     f32 d;
-    f32 sum;
+    f32 distSum;
     s32 i;
-    s32 near;
+    s32 nearest;
     s16 se;
     s16 vol;
     u8 id;
@@ -1401,7 +1401,7 @@ void fowlPlay_ChickenUpdate(omObjData *obj) {
         case 9:
             return;
     }
-    len = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
+    fromCenter = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
     angle = fowlPlay_Atan2Deg(obj->trans.x, obj->trans.z);
     switch (w->state) {
         case 0:
@@ -1414,18 +1414,18 @@ void fowlPlay_ChickenUpdate(omObjData *obj) {
         case 1:
         case 2:
             for (i = 0; i < 2; i++) {
-                o = D_800EC598_minigame[i];
-                dist[i] = fowlPlay_DistanceXZ(&obj->trans, &o->trans);
-                ang[i] = fowlPlay_Atan2Deg(o->trans.x - obj->trans.x, o->trans.z - obj->trans.z);
+                chaser = D_800EC598_minigame[i];
+                dist[i] = fowlPlay_DistanceXZ(&obj->trans, &chaser->trans);
+                ang[i] = fowlPlay_Atan2Deg(chaser->trans.x - obj->trans.x, chaser->trans.z - obj->trans.z);
             }
             if (w->turnWait == 0) {
-                if (len >= 960.0) {
+                if (fromCenter >= 960.0) {
                     if (dist[0] < dist[1]) {
-                        near = 0;
+                        nearest = 0;
                     } else {
-                        near = 1;
+                        nearest = 1;
                     }
-                    d = angle - ang[near];
+                    d = angle - ang[nearest];
                     while (d < -180.0) {
                         d += 360.0;
                     }
@@ -1519,8 +1519,8 @@ void fowlPlay_ChickenUpdate(omObjData *obj) {
                     fowlPlay_CluckWait = 15;
                 }
                 if (dist[0] < 800.0 || dist[1] < 800.0) {
-                    sum = dist[0] + dist[1];
-                    vol = dist[0] * 128.0 / sum;
+                    distSum = dist[0] + dist[1];
+                    vol = dist[0] * 128.0 / distSum;
                     if (vol < 32) {
                         vol = 32;
                     }
@@ -1577,9 +1577,9 @@ void fowlPlay_ChickenUpdate(omObjData *obj) {
         fowlPlay_WallPush(obj, w->radius);
     }
     w->pushed = 0;
-    if (len > 1200.0 - w->radius) {
-        obj->trans.x = (1200.0 - w->radius) * (obj->trans.x / len);
-        obj->trans.z = (1200.0 - w->radius) * (obj->trans.z / len);
+    if (fromCenter > 1200.0 - w->radius) {
+        obj->trans.x = (1200.0 - w->radius) * (obj->trans.x / fromCenter);
+        obj->trans.z = (1200.0 - w->radius) * (obj->trans.z / fromCenter);
     }
     for (i = 0; i < 4; i++) {
         id = w->feather[i];
@@ -1591,19 +1591,19 @@ void fowlPlay_ChickenUpdate(omObjData *obj) {
         }
     }
     for (i = 0; i < 32;) {
-        e = (FowlPlayFootprint *)((u8 *)w + i * sizeof(FowlPlayFootprint) + 0x38);
-        if (e->timer == 0) {
+        footprint = (FowlPlayFootprint *)((u8 *)w + i * sizeof(FowlPlayFootprint) + 0x38);
+        if (footprint->timer == 0) {
             if (w->footprintWait <= 0) {
-                fowlPlay_BillboardAttrReset(e->id, 0x8000);
-                e->x = obj->trans.x;
-                e->y = 1.0f;
-                e->z = obj->trans.z;
-                e->rot = w->angle;
-                e->timer = 0x80;
+                fowlPlay_BillboardAttrReset(footprint->id, 0x8000);
+                footprint->x = obj->trans.x;
+                footprint->y = 1.0f;
+                footprint->z = obj->trans.z;
+                footprint->rot = w->angle;
+                footprint->timer = 0x80;
                 i++;
-                fowlPlay_BillboardPosSet(e->id, e->x, e->y, e->z);
-                fowlPlay_BillboardRotSet(e->id, 90.0f, e->rot, 0.0f);
-                fowlPlay_BillboardColorSet(e->id, 0, 0, 0, 0xFF);
+                fowlPlay_BillboardPosSet(footprint->id, footprint->x, footprint->y, footprint->z);
+                fowlPlay_BillboardRotSet(footprint->id, 90.0f, footprint->rot, 0.0f);
+                fowlPlay_BillboardColorSet(footprint->id, 0, 0, 0, 0xFF);
                 w->footprintWait = 10;
             } else {
                 fowlPlay_BillboardAttrSet(w->trail[i].id, 0x8000);
@@ -1878,11 +1878,11 @@ void fowlPlay_HookPosGet(s16 model, char *name, s32 arg2, Vec *out) {
 }
 
 // Load sprite data.
-s16 fowlPlay_SpriteDataLoad(s32 arg0) {
+s16 fowlPlay_SpriteDataLoad(s32 fileNum) {
     s16 sprite;
     void *data;
 
-    data = DataRead(arg0);
+    data = DataRead(fileNum);
     sprite = HuSprResRead(data);
     DataClose(data);
     return sprite;
@@ -1962,7 +1962,7 @@ void fowlPlay_BillboardTileLoad(Gfx **gdl, FowlPlayImage *img, u8 fmt, u8 siz, u
 }
 
 // Build a billboard's display list.
-s32 fowlPlay_BillboardDLBuild(FowlPlayBillboard *arg0) {
+s32 fowlPlay_BillboardDLBuild(FowlPlayBillboard *billboard) {
     FowlPlayImage info;
     Gfx *gfx;
     Gfx *buf;
@@ -1981,40 +1981,40 @@ s32 fowlPlay_BillboardDLBuild(FowlPlayBillboard *arg0) {
     s32 shiftt;
     s32 maskt;
 
-    img = ((FowlPlaySprite *)arg0->sprite)->image;
+    img = ((FowlPlaySprite *)billboard->sprite)->image;
     gfx = buf = HuMemAlloc(0x1000);
     gSPSegment(gfx++, 0x0C, img->data);
-    gSPSegment(gfx++, 0x0E, arg0->vtx);
+    gSPSegment(gfx++, 0x0E, billboard->vtx);
     start = gfx;
     gDPPipeSync(gfx++);
-    switch (((FowlPlaySprite *)arg0->sprite)->bits) {
+    switch (((FowlPlaySprite *)billboard->sprite)->bits) {
         case 4:
             siz = 0;
-            if (((FowlPlaySprite *)arg0->sprite)->type == 1) {
+            if (((FowlPlaySprite *)billboard->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal16(gfx++, 0, ((FowlPlaySprite *)arg0->sprite)->unk0C);
+                gDPLoadTLUT_pal16(gfx++, 0, ((FowlPlaySprite *)billboard->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 0;
             break;
         case 8:
             siz = 1;
-            if (((FowlPlaySprite *)arg0->sprite)->type == 1) {
+            if (((FowlPlaySprite *)billboard->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal256(gfx++, ((FowlPlaySprite *)arg0->sprite)->unk0C);
+                gDPLoadTLUT_pal256(gfx++, ((FowlPlaySprite *)billboard->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 2;
             break;
         case 0x10:
             siz = 2;
-            fmt = (((FowlPlaySprite *)arg0->sprite)->type == 1) ? 3 : 0;
+            fmt = (((FowlPlaySprite *)billboard->sprite)->type == 1) ? 3 : 0;
             gDPSetTextureLUT(gfx++, G_TT_NONE);
             mode = 2;
             break;
@@ -2069,16 +2069,16 @@ s32 fowlPlay_BillboardDLBuild(FowlPlayBillboard *arg0) {
     if (img->width % (16 >> siz) == 0 && (u32)((lines * img->width) << siz) <= 0x1000 && (fowlPlay_TexLineMax[img->width >> fowlPlay_TexelShift[siz]] >= lines || lines == fowlPlay_TexLineExact[img->width >> fowlPlay_TexelShift[siz]])) {
         mode++;
     }
-    if (arg0->attr & 0xC0000) {
-        masks = arg0->maskS;
-        shifts = (arg0->attr >> 18) - 1;
+    if (billboard->attr & 0xC0000) {
+        masks = billboard->maskS;
+        shifts = (billboard->attr >> 18) - 1;
     } else {
         masks = 0;
         shifts = 0;
     }
-    if (arg0->attr & 0x300000) {
-        maskt = arg0->maskT;
-        shiftt = (arg0->attr >> 20) - 1;
+    if (billboard->attr & 0x300000) {
+        maskt = billboard->maskT;
+        shiftt = (billboard->attr >> 20) - 1;
     } else {
         maskt = 0;
         shiftt = 0;
@@ -2086,7 +2086,7 @@ s32 fowlPlay_BillboardDLBuild(FowlPlayBillboard *arg0) {
     gDPPipeSync(gfx++);
     info = *img;
     info.data = (void *)0x0C000000;
-    if ((((arg0->attr >> 31) == -1) & (n == 1)) && rem == 0) {
+    if ((((billboard->attr >> 31) == -1) & (n == 1)) && rem == 0) {
         fowlPlay_BillboardTileLoad(&gfx, &info, fmt, siz, lines, 0, 0, img->width - 1, img->height - 1, shifts, shiftt, masks, maskt, mode);
         gSPVertex(gfx++, 0x0E000000, 5, 0);
         gSP2Triangles(gfx++, 0, 2, 4, 0, 2, 3, 4, 0);
@@ -2105,15 +2105,15 @@ s32 fowlPlay_BillboardDLBuild(FowlPlayBillboard *arg0) {
     }
     gDPPipeSync(gfx++);
     gSPEndDisplayList(gfx++);
-    arg0->gfxCount = (gfx - start);
-    arg0->dl = HuMemAlloc(arg0->gfxCount * 8);
-    memcpy(arg0->dl, start, arg0->gfxCount * 8);
+    billboard->gfxCount = (gfx - start);
+    billboard->dl = HuMemAlloc(billboard->gfxCount * 8);
+    memcpy(billboard->dl, start, billboard->gfxCount * 8);
     HuMemFree(buf);
     return 1;
 }
 
 // Create a billboard for a sprite.
-s16 fowlPlay_BillboardCreate(s16 index, s32 flags) {
+s16 fowlPlay_BillboardCreate(s16 sprite, s32 flags) {
     FowlPlayBillboard *work;
     FowlPlayImage *img;
     s32 fmt;
@@ -2135,7 +2135,7 @@ s16 fowlPlay_BillboardCreate(s16 index, s32 flags) {
         return -1;
     }
     work = &fowlPlay_Billboard[id];
-    work->sprite = D_800C9530_main[index];
+    work->sprite = D_800C9530_main[sprite];
     work->attr = flags;
     work->mode = 7;
     img = ((FowlPlaySprite *)work->sprite)->image;
@@ -2246,7 +2246,7 @@ s16 fowlPlay_BillboardCreate(s16 index, s32 flags) {
 }
 
 // Give a billboard another sprite and rebuild it.
-void fowlPlay_BillboardSpriteChange(s16 id, s16 index) {
+void fowlPlay_BillboardSpriteChange(s16 id, s16 sprite) {
     FowlPlayBillboard *work;
     FowlPlayImage *img;
     s32 fmt;
@@ -2259,7 +2259,7 @@ void fowlPlay_BillboardSpriteChange(s16 id, s16 index) {
     s32 j;
 
     work = &fowlPlay_Billboard[id];
-    work->sprite = D_800C9530_main[index];
+    work->sprite = D_800C9530_main[sprite];
     img = ((FowlPlaySprite *)work->sprite)->image;
     HuMemFree(work->vtx);
     HuMemFree(work->dl);
@@ -2366,12 +2366,12 @@ void fowlPlay_BillboardSpriteChange(s16 id, s16 index) {
 }
 
 // Give a billboard another sprite of the same size.
-void fowlPlay_BillboardSpriteSet(s16 id, s16 index) {
+void fowlPlay_BillboardSpriteSet(s16 id, s16 sprite) {
     FowlPlayBillboard *work;
 
     if (id != -1) {
         work = &fowlPlay_Billboard[id];
-        work->sprite = D_800C9530_main[index];
+        work->sprite = D_800C9530_main[sprite];
         work->alpha = 0x100;
         work->r = work->g = work->b = 0xFF;
         work->time = 0;
@@ -2671,13 +2671,13 @@ void fowlPlay_BillboardFuncSet(s16 id, s32 value) {
 }
 
 // Set texture wrapping and rebuild.
-void fowlPlay_BillboardWrapSet(s16 id, u8 a, u8 b, s32 flags) {
+void fowlPlay_BillboardWrapSet(s16 id, u8 maskS, u8 maskT, s32 flags) {
     FowlPlayBillboard *work;
 
     if (id != -1) {
         work = &fowlPlay_Billboard[id];
-        work->maskS = a;
-        work->maskT = b;
+        work->maskS = maskS;
+        work->maskT = maskT;
         work->attr |= flags;
         HuMemFree(work->dl);
         fowlPlay_BillboardDLBuild(work);
@@ -2745,13 +2745,13 @@ typedef struct FowlPlayDrawCam {
 } FowlPlayDrawCam; // sizeof 0x34
 typedef struct FowlPlaySortNode {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ void *unk08;
+    /* 0x08 */ void *sprite;
     /* 0x0C */ struct FowlPlaySortNode *prev;
     /* 0x10 */ struct FowlPlaySortNode *next;
     /* 0x14 */ char unk14[0xC];
-    /* 0x20 */ u16 unk20;
+    /* 0x20 */ u16 alpha;
     /* 0x22 */ char unk22[6];
-    /* 0x28 */ s32 unk28;
+    /* 0x28 */ s32 attr;
     /* 0x2C */ char unk2C[0x14];
     /* 0x40 */ Vec pos;
     /* 0x4C */ char unk4C[0x18];
@@ -2793,7 +2793,7 @@ void fowlPlay_BillboardSort(FowlPlayDrawCam *cam, void *view) {
     tail1.next = NULL;
     for (i = 0; i < fowlPlay_BillboardMax; i++) {
         node = (FowlPlaySortNode *)&fowlPlay_Billboard[i];
-        if (node->unk08 == NULL || (node->unk28 & 0x8000)) {
+        if (node->sprite == NULL || (node->attr & 0x8000)) {
             continue;
         }
         if (node->pos.x < xmin || xmax < node->pos.x) {
@@ -2809,7 +2809,7 @@ void fowlPlay_BillboardSort(FowlPlayDrawCam *cam, void *view) {
         if (z > 0.0) {
             continue;
         }
-        if ((node->unk28 & 0x1000) && node->unk20 < 0x100) {
+        if ((node->attr & 0x1000) && node->alpha < 0x100) {
             node->depth = -z;
             p = &fowlPlay_XluSortList;
         } else {
@@ -2858,7 +2858,7 @@ typedef struct FowlPlayDrawNode {
             u8 hi;
             u8 a;
         } c;
-    } unk20;
+    } alpha;
     /* 0x22 */ u16 ngfx;
     /* 0x24 */ s16 entry;
     /* 0x26 */ char unk26[2];
@@ -2882,7 +2882,7 @@ void fowlPlay_BillboardAnimUpdate(void);
 extern s8 HmfPauseF;
 
 // Draw all billboards for one camera.
-void fowlPlay_BillboardDraw(Gfx **gfxp, s32 arg1, FowlPlayDrawCam *cam) {
+void fowlPlay_BillboardDraw(Gfx **gfxp, s32 unused, FowlPlayDrawCam *cam) {
     u8 pad0[0x80];
     u8 mtx[0x140];
     f32 dirn[4];
@@ -2968,12 +2968,12 @@ Gfx *fowlPlay_BillboardDLAdd(Gfx *gfx, FowlPlayDrawNode *node, void *view, f32 *
         if (mflags & 0x8000) {
             cc = 0x4850;
             rm = 0x100000;
-            if (node->unk20.h == 0x100) {
+            if (node->alpha.h == 0x100) {
                 PGD_W(0xFCFFFE04, 0xFFFDF3F8);
             } else {
                 PGD_W(0xFCFF9604, 0xFF11FFFF);
             }
-        } else if (node->unk20.h == 0x100) {
+        } else if (node->alpha.h == 0x100) {
             cc = 0x3038;
             if (node->flags & 0x2000000) {
                 PGD_W(0xFC60FE04, 0x3FFDF3F8);
@@ -3020,7 +3020,7 @@ Gfx *fowlPlay_BillboardDLAdd(Gfx *gfx, FowlPlayDrawNode *node, void *view, f32 *
         PGD_W(0xD9FEFFFF, 0);
         PGD_W(0xE200001C, cc | rm | 0x0C080000);
     }
-    PGD_W(0xFA000000, (node->r << 24) | (node->g << 16) | (node->b << 8) | node->unk20.c.a);
+    PGD_W(0xFA000000, (node->r << 24) | (node->g << 16) | (node->b << 8) | node->alpha.c.a);
     vtx = fowlPlay_DrawBufferPos;
     mtx = (Mtx *)(vtx + node->nvtx * 32);
     dl = (Gfx *)(mtx + 1);

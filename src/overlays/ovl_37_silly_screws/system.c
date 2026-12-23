@@ -40,8 +40,8 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s8 state;
     /* 0x01 */ u8 groupId;
-    /* 0x02 */ u8 unk02;
-    /* 0x04 */ u16 unk04;
+    /* 0x02 */ u8 image;
+    /* 0x04 */ u16 frameCount;
 } SpriteData; // Size 6
 
 #define ANIMMDL_ATTR_DISPON 1
@@ -192,7 +192,7 @@ void m255_SortFuncGroup(FuncGroup *group) {
 }
 
 // Load a sprite into a free slot.
-s16 m255_SetSprite(s32 dir, s32 file, u16 arg2, s32 attr) {
+s16 m255_SetSprite(s32 dir, s32 file, u16 animFlag, s32 attr) {
     SpriteData *sprite;
     HuSprite *hudSprite;
     s16 i;
@@ -200,22 +200,22 @@ s16 m255_SetSprite(s32 dir, s32 file, u16 arg2, s32 attr) {
     sprite = m255_sprites;
     for (i = 0; i < SPRITES_MAX; i++, sprite++) {
         if (sprite->state == SPRITE_STATE_NOTSET) {
-            sprite->unk02 = espFileLoad((dir << 16) | file);
+            sprite->image = espFileLoad((dir << 16) | file);
             sprite->groupId = HuSprGrpCreate(1, 0);
             HuSprAttrReset(sprite->groupId, 0, -1);
-            HuSprResSet(sprite->groupId, 0, sprite->unk02, 0);
+            HuSprResSet(sprite->groupId, 0, sprite->image, 0);
             HuSprAttrSet(sprite->groupId, 0, attr);
-            HuSprAnmModeSet(sprite->groupId, 0, arg2);
+            HuSprAnmModeSet(sprite->groupId, 0, animFlag);
             HuSprPriSet(sprite->groupId, 0, 0xFFF0);
             HuSprImageSet(sprite->groupId, 0, 0);
             HuSprAnmSpeedSet(sprite->groupId, 0, 1.0f);
             HuSprScaleSet(sprite->groupId, 0, 1.0f, 1.0f);
             HuSprPosSet(sprite->groupId, 0, 100, 100);
             hudSprite = HuSprGet(sprite->groupId, 0);
-            if (arg2 == 0) {
-                sprite->unk04 = 99;
+            if (animFlag == 0) {
+                sprite->frameCount = 99;
             } else {
-                sprite->unk04 = hudSprite->unk_84->unk10;
+                sprite->frameCount = hudSprite->unk_84->unk10;
             }
             sprite->state = SPRITE_STATE_INVISIBLE;
             break;
@@ -255,7 +255,7 @@ void m255_UpdateSprites(void) {
     for (i = 0; i < SPRITES_MAX; i++, sprite++) {
         switch (sprite->state) {
             case SPRITE_STATE_VISIBLE:
-                if (HuSprGet(sprite->groupId, 0)->unk_90 + 1 >= sprite->unk04) {
+                if (HuSprGet(sprite->groupId, 0)->unk_90 + 1 >= sprite->frameCount) {
                     HuSprAttrSet(sprite->groupId, 0, 0x8000);
                     HuSprImageSet(sprite->groupId, 0, 0);
                 }
@@ -265,7 +265,7 @@ void m255_UpdateSprites(void) {
 }
 
 // Load an animated flat model into a free slot.
-s32 m255_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
+s32 m255_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 modelAttr) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
     s16 i;
@@ -273,7 +273,7 @@ s32 m255_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     animModel = m255_animModels;
     for (i = 0; i < ANIMMDL_MAX; i++, animModel++) {
         if (!animModel->set) {
-            animModel->modelId = ModelRead3((dir << 16) | file, arg4);
+            animModel->modelId = ModelRead3((dir << 16) | file, modelAttr);
             Hu3DModelAttrChange(animModel->modelId, 4, 4);
             hmfModel = &HmfModelData[animModel->modelId];
             hmfModel->unk40 = 0.0f;
@@ -386,7 +386,7 @@ f32 m255_CalcQuadraticBezier(f32 t, f32 p0, f32 p1, f32 p2) {
     return ret;
 }
 
-// Copy an object's position, rotation and scale to its model.
+// Copy the model's position and rotation to the object.
 void m255_SyncWithModel(omObjData *object) {
     object->trans.x = HmfModelData[object->model[0]].pos.x;
     object->trans.y = HmfModelData[object->model[0]].pos.y;

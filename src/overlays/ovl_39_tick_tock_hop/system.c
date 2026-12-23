@@ -346,7 +346,7 @@ void m257_UpdateSprites(void) {
 }
 
 // Load an animated model, hidden. Returns its index.
-s32 m257_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
+s32 m257_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 modelAttr) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
     s16 i;
@@ -354,7 +354,7 @@ s32 m257_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     animModel = m257_animModels;
     for (i = 0; i < ANIMMDL_MAX; i++, animModel++) {
         if (!animModel->set) {
-            animModel->modelId = ModelRead3((dir << 16) | file, arg4);
+            animModel->modelId = ModelRead3((dir << 16) | file, modelAttr);
             Hu3DModelAttrChange(animModel->modelId, 4, 4);
             hmfModel = &HmfModelData[animModel->modelId];
             hmfModel->unk40 = 0.0f;

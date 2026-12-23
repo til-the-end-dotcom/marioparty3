@@ -100,19 +100,19 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ PlayerWorld *worlds;
-    /* 0x04 */ s8 unk04;
+    /* 0x04 */ s8 hideScenery; // set for one frame when the camera sweep ends
     /* 0x08 */ f32 timer; // counted in frames
     /* 0x0C */ Work work;
 } MinigameData; // Size 0x3C
 
 #define PLAYER_STATE_ON_PLATFORM 0
-#define PLAYER_STATE_1 1
+#define PLAYER_STATE_WALK 1 // never set
 #define PLAYER_STATE_ROTATE 2
 #define PLAYER_STATE_TRANSITION 3
 #define PLAYER_STATE_JUMP 4
 #define PLAYER_STATE_FINISHED 5
 #define PLAYER_STATE_WON 6
-#define PLAYER_STATE_7 7
+#define PLAYER_STATE_UNUSED7 7 // never set
 #define PLAYER_STATE_WAIT_CAM 8
 
 #define PLAYER_ANIM_IDLE 0
@@ -134,7 +134,7 @@ typedef struct {
     /* 0x08 */ f32 startPosX;
     /* 0x0C */ s16 state;
     /* 0x0E */ s16 direction;
-    /* 0x10 */ s8 unk10;
+    /* 0x10 */ s8 cueShown; // 0 A balloon, 1 B balloon, 2 arrow; written only
     /* 0x11 */ s8 inputIdleTimer;
     /* 0x12 */ s8 inputEnabled;
     /* 0x13 */ s8 cuesEnabled;
@@ -351,6 +351,7 @@ void m255_UpdateSystem(omObjData *object) {
 }
 
 // Create one half's wall and background pieces.
+// work.s8[0] to [3] of the minigame count the halves done: walls, nuts, screws, signs.
 void m255_CreateWall(omObjData *object) {
     s16 view;
     s16 i;
@@ -389,7 +390,7 @@ void m255_CreateWall(omObjData *object) {
 void m255_UpdateWall(omObjData *object) {
     s16 i;
 
-    if (m255_minigame->unk04 != 0) {
+    if (m255_minigame->hideScenery != 0) {
         for (i = 0; i < 8; i++) {
             Hu3DModelAttrChange(object->model[i], 4, 4);
         }
@@ -511,14 +512,14 @@ void m255_UpdateScrews(omObjData *object) {
 // Create one half's nuts and their spin func.
 void m255_CreateNuts(omObjData *object) {
     PlayerWorld *world = &m255_minigame->worlds[m255_minigame->work.s8[1]];
-    s32 file[] = { 3, 4, 5, 6, 7, 8 };
+    s32 files[] = { 3, 4, 5, 6, 7, 8 };
     s16 view;
     s16 i;
 
     object->work[0] = m255_minigame->work.s8[1];
     view = (object->work[0] == 0) ? 1 : 2;
     for (i = 0; i < NUTS_TOTAL; i++) {
-        object->model[i] = world->nuts[i].modelId = ModelRead3(0x580000 | file[i], 0x9D);
+        object->model[i] = world->nuts[i].modelId = ModelRead3(0x580000 | files[i], 0x9D);
         Hu3DModelPosSet(object->model[i], m255_minigame->worlds[object->work[0]].nuts[i].startPosX, 1800.0f, 0.0f - i * 450.0f);
         Hu3DModelCameraSet(object->model[i], view);
     }
@@ -532,7 +533,7 @@ void m255_CreateNuts(omObjData *object) {
 void m255_UpdateNuts(omObjData *object) {
     s16 i;
 
-    if (m255_minigame->unk04 != 0) {
+    if (m255_minigame->hideScenery != 0) {
         for (i = 0; i < NUTS_TOTAL; i++) {
             Hu3DModelAttrChange(object->model[i], 4, 4);
         }
@@ -662,7 +663,7 @@ void m255_ExecCameraIntro(FuncContext *ctx) {
                 CRotM[camId].x = 323.0f;
                 CRotM[camId].y = 77.0f;
                 m255_ResetFunc(FGRP_CAMERA, ctx);
-                m255_minigame->unk04 = 1;
+                m255_minigame->hideScenery = 1;
                 m255_SetFunc(FGRP_CAMERA, 0, camId, &m255_minigame->worlds[camId], m255_FollowPlayerWithCamera, FALSE, FALSE);
             }
             break;
@@ -726,9 +727,9 @@ void m255_FollowPlayerWithCamera(FuncContext *ctx) {
             ctx->state = 1;
             break;
         case 1:
-            m255_minigame->unk04 = 0;
+            m255_minigame->hideScenery = 0;
             player = &m255_players[ctx->work.s8[0]];
-            if (player->state == PLAYER_STATE_FINISHED || player->state == PLAYER_STATE_7 || player->state == PLAYER_STATE_WAIT_CAM) {
+            if (player->state == PLAYER_STATE_FINISHED || player->state == PLAYER_STATE_UNUSED7 || player->state == PLAYER_STATE_WAIT_CAM) {
                 m255_ResetFunc(FGRP_CAMERA, ctx);
                 break;
             }
@@ -1074,12 +1075,12 @@ void m255_ChooseNutsPositions(void) {
         },
         { 4.5f, 2.5f, 6.5f, 2.5f, 4.5f, 6.5f }
     };
-    s16 rand = rand16() & 1;
+    s16 layout = rand16() & 1;
     s16 i, j;
 
     for (i = 0; i < PLAYERS_TOTAL; i++, world++) {
         for (j = 0; j < NUTS_TOTAL; j++) {
-            world->nuts[j].startPosX = nutBasePosX[rand][j] * 20.0f * 5.0f;
+            world->nuts[j].startPosX = nutBasePosX[layout][j] * 20.0f * 5.0f;
         }
     }
     m255_players[0].startPosX = m255_players[1].startPosX = m255_minigame->worlds->nuts[0].startPosX;
@@ -1227,7 +1228,7 @@ void m255_UpdatePlayerCue(FuncContext *ctx) {
             }
             switch (ctx->work.s8[0]) {
                 case CUE_ARROW:
-                    player->unk10 = 2;
+                    player->cueShown = 2;
                     ctx->work.f32[0] += 0.1f;
                     if (ctx->work.f32[0] > 1.0f) {
                         ctx->work.f32[0] = 0.0f;
@@ -1238,7 +1239,7 @@ void m255_UpdatePlayerCue(FuncContext *ctx) {
                     Hu3DModelAttrChange(player->object->model[MDL_ARROW], 4, 0);
                     break;
                 case CUE_BALLOON_B:
-                    player->unk10 = 1;
+                    player->cueShown = 1;
                     ctx->work.f32[0] += 0.05f;
                     if (ctx->work.f32[0] > 1.0f) {
                         ctx->work.f32[0] = 0.0f;
@@ -1249,7 +1250,7 @@ void m255_UpdatePlayerCue(FuncContext *ctx) {
                     Hu3DModelAttrChange(player->object->model[MDL_BALLOON_B], 4, 0);
                     break;
                 case CUE_BALLOON_A:
-                    player->unk10 = 0;
+                    player->cueShown = 0;
                     ctx->work.f32[0] += 0.05f;
                     if (ctx->work.f32[0] > 1.0f) {
                         ctx->work.f32[0] = 0.0f;
@@ -1451,7 +1452,7 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                 case PLAYER_STATE_WAIT_CAM:
                     MgPlayerMotionSet(player->object, PLAYER_ANIM_IDLE);
                     break;
-                case PLAYER_STATE_1:
+                case PLAYER_STATE_WALK:
                     if (HmfModelData[player->object->model[0]].unk40 == 0.0f) {
                         CharFXPlay(0x1F, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                     }
@@ -1509,6 +1510,7 @@ void m255_LerpPlayerRotation(FuncContext *ctx) {
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
 // Make the player jump down to the next nut or the platform.
+// After the last nut, work.s8[0] of the player counts the jumps: 1 to the goal platform, 2 beyond it.
 void m255_ExecPlayerJump(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     Work *ctxWork = &ctx->work;

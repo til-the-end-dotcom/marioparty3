@@ -73,11 +73,11 @@ typedef struct WwShadowView {
 } WwShadowView;
 
 typedef struct WwPrizeView {
-    s32 unk0;
+    s32 flags;
     f32 x;
     f32 y;
     f32 z;
-    char unk10[4];
+    f32 angle;
     f32 rotX;
 } WwPrizeView;
 
@@ -529,7 +529,7 @@ void winnersWheel_FlipProc(void) {
     WwWheelWork *wheel = winnersWheel_WheelObj->data;
     WwItemWork *items = winnersWheel_ItemsObj->data;
     WwShadeWork *plate = winnersWheel_ShadesObj->data;
-    WwPrizeView *pos;
+    WwPrizeView *prize;
     s32 i;
     s32 j;
 
@@ -544,10 +544,10 @@ void winnersWheel_FlipProc(void) {
             plate->rotX[j] += 6.0f;
         }
         if (winnersWheel_SlotItems[winnersWheel_LitSlot] != WHEEL_BOWSER) {
-            pos = winnersWheel_PrizeObj->data;
-            pos->rotX += 6.0f;
-            pos->y = sindf(pos->rotX - 180.0f) * 2.0f;
-            pos->z = cosdf(pos->rotX) * 2.0f;
+            prize = winnersWheel_PrizeObj->data;
+            prize->rotX += 6.0f;
+            prize->y = sindf(prize->rotX - 180.0f) * 2.0f;
+            prize->z = cosdf(prize->rotX) * 2.0f;
         }
         HuPrcVSleep();
     }
@@ -574,9 +574,9 @@ void winnersWheel_CharaCreate(void) {
         { 0, 0x8C, 0x2F, 0x36 },
         { 0, 0x8C, 0x2F, 0x36 },
     };
-    s32 faceFile0[8] = { 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0x1B };
-    s32 faceFile2[8] = { 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0x1D };
-    s32 faceFile1[8] = { 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0x1C };
+    s32 faceFile[8] = { 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0x1B };
+    s32 sadFaceFile[8] = { 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0x1D };
+    s32 happyFaceFile[8] = { 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0x1C };
     omObjData *obj;
     WwCharaWork *work;
     s32 dir;
@@ -611,9 +611,9 @@ void winnersWheel_CharaCreate(void) {
     }
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    winnersWheel_ChrFaces[0] = HuCharTexAnimLoad(obj->model[0], 1, winnersWheel_ChrFaceIds[chr * 2], dir | faceFile0[chr]);
-    winnersWheel_ChrFaces[1] = HuSprAnimDataLoad(dir | faceFile1[chr]);
-    winnersWheel_ChrFaces[2] = HuSprAnimDataLoad(dir | faceFile2[chr]);
+    winnersWheel_ChrFaces[0] = HuCharTexAnimLoad(obj->model[0], 1, winnersWheel_ChrFaceIds[chr * 2], dir | faceFile[chr]);
+    winnersWheel_ChrFaces[1] = HuSprAnimDataLoad(dir | happyFaceFile[chr]);
+    winnersWheel_ChrFaces[2] = HuSprAnimDataLoad(dir | sadFaceFile[chr]);
     Hu3DModelDynamicFree(obj->model[0]);
 }
 
@@ -679,11 +679,11 @@ void winnersWheel_ItemsUpdate(omObjData *);
 
 // Deal five items and Baby Bowser to the six slots; time a CPU's press.
 void winnersWheel_ItemsCreate(void) {
-    s32 count[16];
-    s32 stop[6] = { 30, 45, 60, 73, 85, 98 };
+    s32 itemCounts[16];
+    s32 stopTimes[6] = { 30, 45, 60, 73, 85, 98 };
     omObjData *obj;
     WwItemWork *work;
-    s32 special;
+    s32 bowserSlot;
     s32 item;
     s32 next;
     s32 total;
@@ -697,26 +697,26 @@ void winnersWheel_ItemsCreate(void) {
     obj->data = HuMemAllocTag(sizeof(WwItemWork), 0x7918);
     winnersWheel_ItemsObj = obj;
     work = obj->data;
-    special = (u8)(rand8() % 6);
-    winnersWheel_SlotItems[special] = WHEEL_BOWSER;
+    bowserSlot = (u8)(rand8() % 6);
+    winnersWheel_SlotItems[bowserSlot] = WHEEL_BOWSER;
     data = DataRead(0x5C0007);
     j = HmfSprModelCreate(data, 0x699, 8);
     DataClose(data);
-    obj->model[special] = D_800CBB60_main[(s16)j].model;
-    work->angle[special] = special * 60.0f + 30.0f;
-    work->rotX[special] = 0.0f;
-    work->x[special] = sindf(work->angle[special]) * 70.0f;
-    work->y[special] = cosdf(work->angle[special]) * 70.0f;
-    work->z[special] = 5.0f;
-    work->scale[special] = 1.395f;
+    obj->model[bowserSlot] = D_800CBB60_main[(s16)j].model;
+    work->angle[bowserSlot] = bowserSlot * 60.0f + 30.0f;
+    work->rotX[bowserSlot] = 0.0f;
+    work->x[bowserSlot] = sindf(work->angle[bowserSlot]) * 70.0f;
+    work->y[bowserSlot] = cosdf(work->angle[bowserSlot]) * 70.0f;
+    work->z[bowserSlot] = 5.0f;
+    work->scale[bowserSlot] = 1.395f;
     for (i = 0; i < 16; i++) {
-        count[i] = 0;
+        itemCounts[i] = 0;
     }
     next = 0;
     for (i = 0; i < 6; i++) {
-        if (i != special) {
+        if (i != bowserSlot) {
             item = D_800A11D0_main[next++];
-            count[item]++;
+            itemCounts[item]++;
             winnersWheel_SlotItems[i] = item;
             data = DataRead(0x21002C);
             spr = HmfSprModelCreate(data, 0x699, 8);
@@ -748,11 +748,11 @@ void winnersWheel_ItemsCreate(void) {
         if (j == 5) {
             j = 4;
         }
-        if (j >= special) {
+        if (j >= bowserSlot) {
             j++;
         }
         range = (4 - GwPlayer[winnersWheel_PlayerNo].cpu_difficulty) * 5;
-        winnersWheel_CpuPressTimer = stop[j] + rand8() % (range * 2) - range;
+        winnersWheel_CpuPressTimer = stopTimes[j] + rand8() % (range * 2) - range;
     }
 }
 
@@ -901,7 +901,7 @@ extern s16 winnersWheel_SlowPitch;
 void winnersWheel_LightsUpdate(omObjData *obj) {
     WwLightsWork *work = obj->data;
     WwWheelWork *wheel = winnersWheel_WheelObj->data;
-    f32 limit;
+    f32 minSpeed;
     f32 angle;
     s32 i;
 
@@ -937,8 +937,8 @@ void winnersWheel_LightsUpdate(omObjData *obj) {
         if (work->rotY[1] != work->rotY[0]) {
             HuAudFXPlay(0x4C8);
         }
-        limit = work->pressKind != WHEEL_PRESS_TIME_UP ? 1.0f : 2.0f;
-        if (work->speed >= limit) {
+        minSpeed = work->pressKind != WHEEL_PRESS_TIME_UP ? 1.0f : 2.0f;
+        if (work->speed >= minSpeed) {
             work->speed -= 0.02f;
             winnersWheel_SlowPitch -= 9;
             if (winnersWheel_SlowPitch < -900) {
@@ -963,7 +963,7 @@ void winnersWheel_LightsUpdate(omObjData *obj) {
                 }
                 MgFlowStateSet(3);
             }
-        } else if (work->speed <= limit && winnersWheel_SlotItems[winnersWheel_LitSlot] == WHEEL_BOWSER) {
+        } else if (work->speed <= minSpeed && winnersWheel_SlotItems[winnersWheel_LitSlot] == WHEEL_BOWSER) {
             work->speed = 0.0f;
             work->flags &= ~WHEEL_LIGHT_SLOWING;
             work->flags &= ~WHEEL_LIGHT_RUNNING;
@@ -1140,25 +1140,25 @@ void winnersWheel_LightStart(void) {
 }
 
 // Slow the light; 2 means time ran out.
-void winnersWheel_LightStop(s32 result) {
+void winnersWheel_LightStop(s32 press) {
     WwLightsWork *work = winnersWheel_LightsObj->data;
-    s32 r;
-    f32 extra;
+    s32 roll;
+    f32 offset;
 
     work->flags |= WHEEL_LIGHT_SLOWING;
-    work->pressKind = result;
-    r = (u8)(rand8() % 20);
-    if (r < 3) {
-        extra = 4.0f;
-    } else if (r < 6) {
-        extra = 8.0f;
+    work->pressKind = press;
+    roll = (u8)(rand8() % 20);
+    if (roll < 3) {
+        offset = 4.0f;
+    } else if (roll < 6) {
+        offset = 8.0f;
     } else {
-        extra = 6.0f;
+        offset = 6.0f;
     }
-    extra -= 4.0f;
-    work->target = work->rotY[0] - extra * 20.0f;
+    offset -= 4.0f;
+    work->target = work->rotY[0] - offset * 20.0f;
     work->laps = 2;
-    if (extra == 0.0f) {
+    if (offset == 0.0f) {
         work->laps = 1;
     }
     if (work->target < 0.0f) {
@@ -1197,7 +1197,7 @@ void winnersWheel_ZoomStart(void) {
 void winnersWheel_ZoomProc(void) {
     WwWheelWork *wheel = winnersWheel_WheelObj->data;
     WwItemWork *items = winnersWheel_ItemsObj->data;
-    WwCharaWork *player = winnersWheel_CharaObj->data;
+    WwCharaWork *chara = winnersWheel_CharaObj->data;
     f32 step = 0.002333333f;
     f32 t;
     s32 i;
@@ -1209,25 +1209,25 @@ void winnersWheel_ZoomProc(void) {
             CZoomM[j] = CZoom;
         }
         wheel->scale += step;
-        player->scale += step;
+        chara->scale += step;
         t = 30 - i;
-        player->pos.x = t * 5.0f / 30.0f + -175.0f;
-        player->pos.y = t * 0.0f / 30.0f + -125.0f;
-        player->pos.z = t * -95.0f / 30.0f + 325.0f;
+        chara->pos.x = t * 5.0f / 30.0f + -175.0f;
+        chara->pos.y = t * 0.0f / 30.0f + -125.0f;
+        chara->pos.z = t * -95.0f / 30.0f + 325.0f;
         for (j = 0; j < 6; j++) {
             items->scale[j] = wheel->scale * 1.5f;
         }
         HuPrcVSleep();
     }
     wheel->scale = 1.0f;
-    player->scale = 1.0f;
+    chara->scale = 1.0f;
     for (j = 0; j < 6; j++) {
         items->scale[j] = 1.5f;
     }
     CZoom = 2887.1f;
-    player->pos.x = -175.0f;
-    player->pos.y = -125.0f;
-    player->pos.z = 325.0f;
+    chara->pos.x = -175.0f;
+    chara->pos.y = -125.0f;
+    chara->pos.z = 325.0f;
     omDelPrcObj(NULL);
 }
 
@@ -1296,7 +1296,7 @@ void winnersWheel_ShadesCreate(void) {
 void winnersWheel_ShadesUpdate(omObjData *obj) {
     WwShadeWork *work = obj->data;
     WwWheelWork *wheel = winnersWheel_WheelObj->data;
-    WwLightsWork *spin = winnersWheel_LightsObj->data;
+    WwLightsWork *lights = winnersWheel_LightsObj->data;
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -1315,13 +1315,13 @@ void winnersWheel_ShadesUpdate(omObjData *obj) {
     for (i = 0; i < 6; i++) {
         Hu3DModelAttrChange(obj->model[i], 4, 0);
     }
-    if (spin->flags & WHEEL_LIGHT_OFF) {
+    if (lights->flags & WHEEL_LIGHT_OFF) {
         winnersWheel_LitSlot2 = -1;
         winnersWheel_LitSlot = -1;
     }
     for (i = 0; i < 6; i++) {
         work->angle[i] = i * 60.0f + wheel->angle;
-        if (i == winnersWheel_LitSlot || i == winnersWheel_LitSlot2 || (spin->flags & WHEEL_LIGHT_FLASH)) {
+        if (i == winnersWheel_LitSlot || i == winnersWheel_LitSlot2 || (lights->flags & WHEEL_LIGHT_FLASH)) {
             Hu3DModelAttrChange(obj->model[i], 4, 4);
         }
     }
@@ -1409,15 +1409,15 @@ void winnersWheel_PrizeFlyProc(void) {
     WwPrizeView *work = winnersWheel_PrizeObj->data;
     s32 i;
     f32 t;
-    omObjData *target;
+    omObjData *chara;
 
     Hu3DModelAttrChange(winnersWheel_PrizeObj->model[0], 4, 0);
     HuPrcSleep(30);
     HuAudFXPlay(0x19);
     for (i = 0; i < 31; i++) {
-        target = winnersWheel_CharaObj;
+        chara = winnersWheel_CharaObj;
         t = i;
-        work->x = t * target->trans.x / 30.0f;
+        work->x = t * chara->trans.x / 30.0f;
         work->y = t * 90.0f / 30.0f + sindf(t * 6.0f) * 100.0f;
         work->z = t * winnersWheel_CharaObj->trans.z / 30.0f;
         HuPrcVSleep();

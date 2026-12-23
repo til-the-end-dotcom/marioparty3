@@ -42,7 +42,7 @@ typedef struct FowlPlaySprite {
     /* 0x00 */ FowlPlayImage *image;
     /* 0x04 */ void *unk04;
     /* 0x08 */ void *unk08;
-    /* 0x0C */ void *unk0C;
+    /* 0x0C */ void *palette;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 unk12;
     /* 0x14 */ s16 unk14;

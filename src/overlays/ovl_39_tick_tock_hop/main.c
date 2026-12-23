@@ -262,14 +262,14 @@ void m257_InitPlayer(omObjData *object) {
     PlayerData *player;
     s32 modelAttr = 0x2B9;
     s32 charFile;
-    s32 shadowFile;
+    s32 modelFile;
 
     object->work[0] = D_800EC280_minigame;
     player = &m257_players[object->work[0]];
     player->chr = GwPlayer[m257_playerId[object->work[0]]].chr;
     charFile = D_800A178C_main[player->chr][0];
-    shadowFile = D_800A178C_main[player->chr][1];
-    MgPlayerCreate(object, charFile, shadowFile, m257_playerId[object->work[0]], modelAttr, modelAttr);
+    modelFile = D_800A178C_main[player->chr][1];
+    MgPlayerCreate(object, charFile, modelFile, m257_playerId[object->work[0]], modelAttr, modelAttr);
     object->model[7] = ModelRead3(8, modelAttr);
     Hu3DModelAttrChange(object->model[7], 4, 4);
     player->dustBillId = m257_SetBill(0x57, 0x10, BILL_ATTR_01 | BILL_ATTR_ANIM | BILL_ATTR_DISPOFF);
@@ -593,6 +593,8 @@ void m257_ExecClockIntro(FuncGroupContext *groupCtx, FuncContext *ctx) {
 }
 
 // Count the hand passing player 0 and, every few passes, change the speed or direction of the hands.
+// The next speeds wait in work.f32[0] (sweeping hand) and [1] (standing hand) until the hands are
+// more than work.f32[3] degrees apart.
 void m257_UpdateClockSpeed(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player1 = &m257_players[0];
     f32 clockObstacleRot;

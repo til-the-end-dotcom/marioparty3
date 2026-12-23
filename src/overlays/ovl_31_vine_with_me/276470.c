@@ -94,9 +94,9 @@ static f32 vineWithMe_ViewScaleInv;
 static u8 vineWithMe_Unused0[4]; // unused?
 static s16 vineWithMe_AnimIds[17];
 static omObjData *vineWithMe_SwingerObj[2];
-static s8 vineWithMe_Turn;
-static u8 vineWithMe_VineAnimOfs[8];
-static u8 vineWithMe_VineKind[8];
+static s8 vineWithMe_Winner;
+static u8 vineWithMe_PlantAnimOfs[8];
+static u8 vineWithMe_PlantKind[8];
 static omObjData *vineWithMe_StageObj;
 static s32 vineWithMe_BackTileNo[2];
 static f32 vineWithMe_ViewCenterY;
@@ -111,19 +111,19 @@ static s32 vineWithMe_StateTime;
 static u8 vineWithMe_Unused3[4]; // unused?
 static f32 vineWithMe_BackScrollPos[2][4]; // scroll position of each background layer, per player
 static s8 vineWithMe_LandedF[2];
-static s16 vineWithMe_VineSoundF;
+static s16 vineWithMe_FallSoundF;
 static f32 vineWithMe_ProgressNextX[2];
 static f32 vineWithMe_ViewScale;
 static f32 vineWithMe_ViewOfsX;
 static f32 vineWithMe_CameraDropY;
-static f32 vineWithMe_VineX[8];
-static s32 vineWithMe_VineAnim[2];
+static f32 vineWithMe_PlantX[8];
+static s32 vineWithMe_PlantAnim[2];
 static f32 vineWithMe_ViewOfsY;
 static s16 vineWithMe_State;
 static VineWithMeSprites vineWithMe_SprData;
 static s32 vineWithMe_PrevStateTime;
 static u8 vineWithMe_PlayerNo[8];
-static u32 vineWithMe_VineTime[8];
+static u32 vineWithMe_PlantTime[8];
 
 MgFlowData vineWithMe_FlowData = { 0 };
 
@@ -192,7 +192,7 @@ u8 vineWithMe_AimAssistF = 0;
 f32 vineWithMe_ScrollSpeed[] = { 0.0f, 0.0f };
 u8 vineWithMe_ButtonDelay[] = { 0, 0, 0, 0 };
 u8 vineWithMe_HoldTime[] = { 0, 0, 0, 0 }; // frames on the current vine
-s8 vineWithMe_VineSwayF[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+s8 vineWithMe_VineHiddenF[] = { 0, 0, 0, 0, 0, 0, 0, 0 }; // by vine length minus 4, set after a win
 u32 vineWithMe_SwingClock = 0; // shared frame counter for the vine swing
 
 const s16 vineWithMe_PreloadChars[] = {
@@ -270,7 +270,7 @@ void vineWithMe_Setup(omObjData *obj) {
     vineWithMe_State = 0;
     vineWithMe_PrevStateTime = 0;
     vineWithMe_StateTime = 0;
-    vineWithMe_Turn = 0;
+    vineWithMe_Winner = 0;
     vineWithMe_ExitTime = 0;
     vineWithMe_BackScrollPos[0][0] = vineWithMe_BackScrollPos[1][0] = 1000.0f;
     vineWithMe_BackScrollPos[0][1] = vineWithMe_BackScrollPos[1][1] = 700.0f;
@@ -320,7 +320,7 @@ void vineWithMe_Main(omObjData *obj) {
 
     vineWithMe_PrevStateTime = vineWithMe_StateTime;
     vineWithMe_StateTime++;
-    vineWithMe_VineSoundF = 0;
+    vineWithMe_FallSoundF = 0;
     CenterM[0].x = 0.0f;
     CenterM[0].y = -300.0f;
     CenterM[0].z = 0.0f;
@@ -351,7 +351,7 @@ void vineWithMe_Main(omObjData *obj) {
                 GMesCreate(GMES_MES_TIMER, 0x1F, 0xA0, 0x18);
                 vineWithMe_FlowData.timeDisplay = 2;
             }
-            if (vineWithMe_Turn == 0) {
+            if (vineWithMe_Winner == 0) {
                 break;
             }
             vineWithMe_State = 3;
@@ -360,11 +360,11 @@ void vineWithMe_Main(omObjData *obj) {
         case 3:
             if (vineWithMe_StateTime < vineWithMe_PrevStateTime) {
                 MgFlowStateNext();
-                vineWithMe_Turn--;
+                vineWithMe_Winner--;
                 vineWithMe_FlowData.resultType = 0;
-                vineWithMe_FlowData.winner = vineWithMe_PlayerNo[vineWithMe_Turn];
+                vineWithMe_FlowData.winner = vineWithMe_PlayerNo[vineWithMe_Winner];
             }
-            if (vineWithMe_StateTime == 2 && vineWithMe_StateTime != vineWithMe_Turn) {
+            if (vineWithMe_StateTime == 2 && vineWithMe_StateTime != vineWithMe_Winner) {
                 MgFlowResultDelaySet(0x1E);
             }
             if (vineWithMe_StateTime == 15 && vineWithMe_SeId != -1) {
@@ -375,44 +375,44 @@ void vineWithMe_Main(omObjData *obj) {
         case 4:
             stateTime = vineWithMe_StateTime;
             if (stateTime == 1) {
-                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Turn]->model[1]].pos.x = vineWithMe_SwingerObj[vineWithMe_Turn]->trans.x;
-                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Turn]->model[1]].pos.y = vineWithMe_SwingerObj[vineWithMe_Turn]->trans.y;
-                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Turn]->model[1]].pos.z = vineWithMe_SwingerObj[vineWithMe_Turn]->trans.z;
-                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Turn]->model[1]].rot.x = vineWithMe_SwingerObj[vineWithMe_Turn]->rot.x;
-                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Turn]->model[1]].rot.y = vineWithMe_SwingerObj[vineWithMe_Turn]->rot.y;
-                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Turn]->model[1]].rot.z = vineWithMe_SwingerObj[vineWithMe_Turn]->rot.z;
-                Hu3DModelAttrChange(vineWithMe_SwingerObj[vineWithMe_Turn]->model[1], 4, 0);
-                Hu3DModelAttrChange(vineWithMe_SwingerObj[vineWithMe_Turn]->model[0], 4, 4);
-                GwPlayer[vineWithMe_PlayerNo[vineWithMe_Turn]].bonusCoin = 10;
-                if (vineWithMe_LandedF[1 - vineWithMe_Turn] != 0) {
-                    Hu3DMotionCopy(vineWithMe_SwingerObj[stateTime - vineWithMe_Turn]->model[0], vineWithMe_SwingerObj[stateTime - vineWithMe_Turn]->motion[6]);
+                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Winner]->model[1]].pos.x = vineWithMe_SwingerObj[vineWithMe_Winner]->trans.x;
+                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Winner]->model[1]].pos.y = vineWithMe_SwingerObj[vineWithMe_Winner]->trans.y;
+                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Winner]->model[1]].pos.z = vineWithMe_SwingerObj[vineWithMe_Winner]->trans.z;
+                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Winner]->model[1]].rot.x = vineWithMe_SwingerObj[vineWithMe_Winner]->rot.x;
+                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Winner]->model[1]].rot.y = vineWithMe_SwingerObj[vineWithMe_Winner]->rot.y;
+                HmfModelData[vineWithMe_SwingerObj[vineWithMe_Winner]->model[1]].rot.z = vineWithMe_SwingerObj[vineWithMe_Winner]->rot.z;
+                Hu3DModelAttrChange(vineWithMe_SwingerObj[vineWithMe_Winner]->model[1], 4, 0);
+                Hu3DModelAttrChange(vineWithMe_SwingerObj[vineWithMe_Winner]->model[0], 4, 4);
+                GwPlayer[vineWithMe_PlayerNo[vineWithMe_Winner]].bonusCoin = 10;
+                if (vineWithMe_LandedF[1 - vineWithMe_Winner] != 0) {
+                    Hu3DMotionCopy(vineWithMe_SwingerObj[stateTime - vineWithMe_Winner]->model[0], vineWithMe_SwingerObj[stateTime - vineWithMe_Winner]->motion[6]);
                 }
             }
             if (vineWithMe_StateTime == 30) {
                 s32 chrMotionNos[] = { 0, 1, 2, 3, 4, 5, 6, 7 };
 
-                HuCharTexAnimStart(vineWithMe_SwingerObj[vineWithMe_Turn]->model[1], 1, chrMotionNos[vineWithMe_Swinger[vineWithMe_Turn]->chr], vineWithMe_Swinger[vineWithMe_Turn]->unk08);
-                Hu3DMotionCopy(vineWithMe_SwingerObj[vineWithMe_Turn]->model[1], vineWithMe_SwingerObj[vineWithMe_Turn]->motion[5]);
-                CharVoicePlay(vineWithMe_Swinger[vineWithMe_Turn]->winMotion);
+                HuCharTexAnimStart(vineWithMe_SwingerObj[vineWithMe_Winner]->model[1], 1, chrMotionNos[vineWithMe_Swinger[vineWithMe_Winner]->chr], vineWithMe_Swinger[vineWithMe_Winner]->unk08);
+                Hu3DMotionCopy(vineWithMe_SwingerObj[vineWithMe_Winner]->model[1], vineWithMe_SwingerObj[vineWithMe_Winner]->motion[5]);
+                CharVoicePlay(vineWithMe_Swinger[vineWithMe_Winner]->winMotion);
             }
             break;
     }
     MgFlowUpdate();
     switch (vineWithMe_State) {
         case 2:
-            if (vineWithMe_Turn != 0 || MgFlowStateGet() != 3) {
+            if (vineWithMe_Winner != 0 || MgFlowStateGet() != 3) {
                 break;
             }
             vineWithMe_State = 3;
             vineWithMe_StateTime = 0;
-            vineWithMe_Turn = 2;
+            vineWithMe_Winner = 2;
             vineWithMe_FlowData.resultType = 4;
             vineWithMe_FlowData.finishDelay = 90;
             vineWithMe_FlowData.closeDelay = 144;
             /* fallthrough */
         case 3:
             if (MgFlowStateGet() == 4) {
-                vineWithMe_State = (vineWithMe_Turn == 2) ? 5 : 4;
+                vineWithMe_State = (vineWithMe_Winner == 2) ? 5 : 4;
                 vineWithMe_StateTime = 0;
             }
             break;
@@ -458,8 +458,8 @@ void vineWithMe_Main(omObjData *obj) {
         }
     }
     HuAudSeqFadeOut(0x1E);
-    Hu3DMotionBakeKill(vineWithMe_VineAnim[0]);
-    Hu3DMotionBakeKill(vineWithMe_VineAnim[1]);
+    Hu3DMotionBakeKill(vineWithMe_PlantAnim[0]);
+    Hu3DMotionBakeKill(vineWithMe_PlantAnim[1]);
     omOvlReturnEx(1);
 }
 
@@ -538,8 +538,8 @@ void vineWithMe_ModelCreate(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[5], 3, 0);
     Hu3DModelCameraSet(obj->model[5], 2);
     for (i = 0; i < 8; i++) {
-        vineWithMe_VineTime[i] = 90;
-        vineWithMe_SprData.unk22[i] = 0;
+        vineWithMe_PlantTime[i] = 90;
+        vineWithMe_SprData.plantSide[i] = 0;
         obj->model[12 + i] = ModelRead3(0x520003, 0x6BD);
         Hu3DModelRotSet(obj->model[12 + i], 0.0f, 0.0f, 0.0f);
         Hu3DMotionAttrChange(obj->model[12 + i], 2, 2);
@@ -551,7 +551,7 @@ void vineWithMe_ModelCreate(omObjData *obj) {
 
         MotionRead(obj, i, modelFiles[i] | 0x520000);
         Hu3DMotionCopy(obj->model[12 + i], obj->motion[i]);
-        vineWithMe_VineAnim[i] = Hu3DMotionBake(obj->model[12 + i], 2);
+        vineWithMe_PlantAnim[i] = Hu3DMotionBake(obj->model[12 + i], 2);
         Hu3DModelKill(obj->motion[i]);
     }
     for (i = 0; i < 8; i++) {
@@ -561,7 +561,8 @@ void vineWithMe_ModelCreate(omObjData *obj) {
 }
 
 // Stage object update: after a win, zoom the two half views toward the winner; draw the background;
-// play the drop of the jungle models in the intro; and animate the falling vines. (TODO from the
+// play the drop of the platform the swingers land on in the
+// intro (models 8 to 11); and animate the Piranha Plants that come up where a swinger fell. (TODO from the
 // matching work: it does not match with -Wa,--vr4300mul-off.)
 void vineWithMe_DrawMain(omObjData *obj) {
     f32 bottom;
@@ -578,13 +579,13 @@ void vineWithMe_DrawMain(omObjData *obj) {
     f32 model10Y;
     s32 animFrame;
     s32 animTime;
-    s32 vineTime;
+    s32 plantTime;
     s32 i;
 
     if (vineWithMe_State == VW_STATE_WIN && vineWithMe_StateTime < 0x1F) {
         vineWithMe_ViewScale = (1.0f - vineWithMe_StateTime / 30.0f) * 1.0 + (vineWithMe_StateTime / 30.0f) * 2.375;
         vineWithMe_ViewCenterX = (1.0f - vineWithMe_StateTime / 30.0f) * 0.5 + (vineWithMe_StateTime / 30.0f) * 0.77200000000000002;
-        vineWithMe_ViewCenterY = (1.0f - vineWithMe_StateTime / 30.0f) * 0.5 + (vineWithMe_StateTime / 30.0f) * (vineWithMe_Turn != 0 ? 0.780000000000000027 : 0.220000000000000001);
+        vineWithMe_ViewCenterY = (1.0f - vineWithMe_StateTime / 30.0f) * 0.5 + (vineWithMe_StateTime / 30.0f) * (vineWithMe_Winner != 0 ? 0.780000000000000027 : 0.220000000000000001);
         viewportW = vineWithMe_ViewScale * 320.0f * 2.0f;
         viewportH = vineWithMe_ViewScale * 240.0f * 2.0f;
         left = -vineWithMe_ViewCenterX * vineWithMe_ViewScale + 0.5;
@@ -742,41 +743,41 @@ void vineWithMe_DrawMain(omObjData *obj) {
         HmfModelData[obj->model[5]].pos.x -= vineWithMe_ProgressBlend[3] * 450.0;
     }
     for (i = 0; i < 8; i++) {
-        vineTime = vineWithMe_VineTime[i];
-        if (vineTime == 30) {
-            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_VineX[i], -840.0 - vineWithMe_SprData.unk22[i] * 30.0, 0.0f);
-            Hu3DModelRotSet(obj->model[12 + i], 0.0f, ((rand8() & 0xFF) / 256.0) * 96.0 - 48.0 + ((vineWithMe_VineKind[i] + 1) % 3 - 1) * 0.0, 0.0f);
-            Hu3DMotionBakeSet(obj->model[12 + i], vineWithMe_VineAnim[vineWithMe_VineKind[i] == 3], 0);
+        plantTime = vineWithMe_PlantTime[i];
+        if (plantTime == 30) {
+            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_PlantX[i], -840.0 - vineWithMe_SprData.plantSide[i] * 30.0, 0.0f);
+            Hu3DModelRotSet(obj->model[12 + i], 0.0f, ((rand8() & 0xFF) / 256.0) * 96.0 - 48.0 + ((vineWithMe_PlantKind[i] + 1) % 3 - 1) * 0.0, 0.0f);
+            Hu3DMotionBakeSet(obj->model[12 + i], vineWithMe_PlantAnim[vineWithMe_PlantKind[i] == 3], 0);
             Hu3DMotionAttrChange(obj->model[12 + i], 2, 2);
             Hu3DModelAttrChange(obj->model[12 + i], 4, 0);
-            Hu3DModelCameraSet(obj->model[12 + i], vineWithMe_SprData.unk22[i] != 0 ? 2 : 1);
-        } else if (vineTime == 89) {
+            Hu3DModelCameraSet(obj->model[12 + i], vineWithMe_SprData.plantSide[i] != 0 ? 2 : 1);
+        } else if (plantTime == 89) {
             Hu3DModelAttrChange(obj->model[12 + i], 4, 4);
-        } else if (vineTime >= 31 && vineTime < 36) {
-            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_VineX[i], -840.0 - vineWithMe_SprData.unk22[i] * 30.0 + (vineTime - 0x1E) * 40.0, 0.0f);
-        } else if (vineTime >= 79) {
-            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_VineX[i], -640.0 - vineWithMe_SprData.unk22[i] * 30.0 - (vineTime - 79.0) * (vineTime - 79.0) - (vineTime - 0x4F) * 10.0, 0.0f);
+        } else if (plantTime >= 31 && plantTime < 36) {
+            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_PlantX[i], -840.0 - vineWithMe_SprData.plantSide[i] * 30.0 + (plantTime - 0x1E) * 40.0, 0.0f);
+        } else if (plantTime >= 79) {
+            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_PlantX[i], -640.0 - vineWithMe_SprData.plantSide[i] * 30.0 - (plantTime - 79.0) * (plantTime - 79.0) - (plantTime - 0x4F) * 10.0, 0.0f);
         } else {
-            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_VineX[i], -640.0 - vineWithMe_SprData.unk22[i] * 30.0, 0.0f);
-            Hu3DMotionTimeSet(obj->model[12 + i], vineTime - 30.0);
+            Hu3DModelPosSet(obj->model[12 + i], vineWithMe_PlantX[i], -640.0 - vineWithMe_SprData.plantSide[i] * 30.0, 0.0f);
+            Hu3DMotionTimeSet(obj->model[12 + i], plantTime - 30.0);
         }
-        if (vineTime >= 31 && vineTime < 89) {
-            animTime = (vineTime - 30 + vineWithMe_VineAnimOfs[i] / 2) * 2;
-            if (vineWithMe_VineKind[i] == 3) {
+        if (plantTime >= 31 && plantTime < 89) {
+            animTime = (plantTime - 30 + vineWithMe_PlantAnimOfs[i] / 2) * 2;
+            if (vineWithMe_PlantKind[i] == 3) {
                 animFrame = animTime / 60;
                 animFrame = animTime - animFrame * 60;
             } else {
                 animFrame = animTime / 74;
                 animFrame = animTime - animFrame * 74;
             }
-            Hu3DMotionBakeSet(obj->model[12 + i], vineWithMe_VineAnim[vineWithMe_VineKind[i] == 3], animFrame);
-            if (vineWithMe_VineKind[i] != 3 && vineWithMe_VineSoundF == 0) {
+            Hu3DMotionBakeSet(obj->model[12 + i], vineWithMe_PlantAnim[vineWithMe_PlantKind[i] == 3], animFrame);
+            if (vineWithMe_PlantKind[i] != 3 && vineWithMe_FallSoundF == 0) {
                 if (animFrame == 18 || animFrame == 38 || animFrame == 58) {
                     HuAudFXPlay(0x494);
                 }
             }
         }
-        vineWithMe_VineTime[i] += (vineWithMe_VineTime[i] < 90);
+        vineWithMe_PlantTime[i] += (vineWithMe_PlantTime[i] < 90);
     }
     vineWithMe_ProgressBlend[0] -= (vineWithMe_ProgressBlend[0] > 0);
     vineWithMe_ProgressBlend[1] -= (vineWithMe_ProgressBlend[1] > 0);
@@ -948,7 +949,7 @@ void vineWithMe_BackDraw(void) {
             }
         }
     }
-    if (vineWithMe_State < 3 || vineWithMe_Turn >= 2) {
+    if (vineWithMe_State < 3 || vineWithMe_Winner >= 2) {
         sp = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.unk00[15]].unk04, 0);
         img = &sp->unk_84->unk00[sp->unk_90];
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
@@ -1096,7 +1097,7 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
         }
     }
     gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
-    if (vineWithMe_State >= VW_STATE_FINISH && vineWithMe_Turn < 2) {
+    if (vineWithMe_State >= VW_STATE_FINISH && vineWithMe_Winner < 2) {
         spr = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.unk00[15]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
@@ -1203,7 +1204,9 @@ void vineWithMe_Player1Main(omObjData *arg0) {
     vineWithMe_PlayerMain(arg0, 1, 1);
 }
 
-// One swinger: swing, let go and catch the next vine.
+// One swinger: swing, let go and catch the next vine. A swinger who misses every vine falls among
+// Piranha Plants and is brought back to the vine they let go of, with a short wait before the button
+// works again. The first to land on the goal wins.
 void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
     f32 tipX[6];
     f32 tipY[6];
@@ -1244,7 +1247,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
     s32 dirSign;
     s32 nextVine;
     s32 aimFrame;
-    s32 vineNo;
+    s32 plantNo;
     s32 count;
     s32 j;
     s32 i;
@@ -1352,8 +1355,8 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
             vineWithMe_FallPointX2[side] -= 450.0;
         }
         for (i = 0; i < 8; i++) {
-            if (vineWithMe_SprData.unk22[i] == side) {
-                vineWithMe_VineX[i] -= 450.0;
+            if (vineWithMe_SprData.plantSide[i] == side) {
+                vineWithMe_PlantX[i] -= 450.0;
             }
         }
         vineWithMe_CurVine[side]--;
@@ -1375,8 +1378,8 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
             vineWithMe_FallPointX2[side] += 450.0;
         }
         for (i = 0; i < 8; i++) {
-            if (vineWithMe_SprData.unk22[i] == side) {
-                vineWithMe_VineX[i] += 450.0;
+            if (vineWithMe_SprData.plantSide[i] == side) {
+                vineWithMe_PlantX[i] += 450.0;
             }
         }
         vineWithMe_CurVine[side]++;
@@ -1392,8 +1395,8 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
         }
     }
     for (j = 0; j < 5; j++) {
-        if (vineWithMe_State >= 4 && vineWithMe_Turn != 2 && vineWithMe_StateTime >= 30 && (s32)(-vineWithMe_VineSegRot[j][0][swingFrame] + 540.0f) % 360 < 271) {
-            vineWithMe_VineSwayF[j] = 1;
+        if (vineWithMe_State >= 4 && vineWithMe_Winner != 2 && vineWithMe_StateTime >= 30 && (s32)(-vineWithMe_VineSegRot[j][0][swingFrame] + 540.0f) % 360 < 271) {
+            vineWithMe_VineHiddenF[j] = 1;
         }
     }
     for (i = 0; i < 6; i++) {
@@ -1425,6 +1428,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                 Hu3DModelPosSet(obj->model[2 + i * 4 + (j >> 1)], nodeX[i][j] - (nearStartF && i == 5) * 450.0 * 6.0, nodeY[i][j], 0.0f);
                 Hu3DModelRotSet(obj->model[2 + i * 4 + (j >> 1)], 0.0f, 0.0f, (nodeAngle[i][j + 1] + nodeAngle[i][j + span]) / 2.0 + 90.0);
                 Hu3DModelScaleSet(obj->model[2 + i * 4 + (j >> 1)], 1.0f, length / 50.0, 1.0f);
+                // HoldTime has 4 entries, so from index 4 on this reads vineWithMe_VineHiddenF.
                 if (vineWithMe_VineLengths[side][i] >= 4 && vineWithMe_HoldTime[vineWithMe_VineLengths[side][i]] == 0) {
                     Hu3DModelAttrChange(obj->model[2 + i * 4 + (j >> 1)], 4, 0);
                 }
@@ -1586,14 +1590,14 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                 Hu3DMotionAttrChange(obj->model[0], 1, 1);
             }
             if (vineWithMe_FallTime[side] == 20.0f) {
-                for (vineNo = 0, count = 0; vineNo < 8; vineNo++) {
-                    if (vineWithMe_VineTime[vineNo] == 90) {
-                        vineWithMe_VineTime[vineNo] = (rand8() & 0xF) + 15;
-                        vineWithMe_SprData.unk22[vineNo] = side;
-                        vineWithMe_VineX[vineNo] = vineWithMe_FallPointX2[side] + (count - 1.5) * 440.0 + (rand8() - 0x80);
+                for (plantNo = 0, count = 0; plantNo < 8; plantNo++) {
+                    if (vineWithMe_PlantTime[plantNo] == 90) {
+                        vineWithMe_PlantTime[plantNo] = (rand8() & 0xF) + 15;
+                        vineWithMe_SprData.plantSide[plantNo] = side;
+                        vineWithMe_PlantX[plantNo] = vineWithMe_FallPointX2[side] + (count - 1.5) * 440.0 + (rand8() - 0x80);
                         count++;
-                        vineWithMe_VineKind[vineNo] = rand8() & 3;
-                        vineWithMe_VineAnimOfs[vineNo] = rand8() % 74;
+                        vineWithMe_PlantKind[plantNo] = rand8() & 3;
+                        vineWithMe_PlantAnimOfs[plantNo] = rand8() % 74;
                         if (count >= 4) {
                             break;
                         }
@@ -1619,7 +1623,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                     CharFXPlayPlayer(0x286, vineWithMe_PlayerNo[side]);
                     HuAudFXPlayPlayerChecked(0x493, side);
                     omVibrate(vineWithMe_PlayerNo[side], 0xA, 0, 0xA);
-                    vineWithMe_VineSoundF = 1;
+                    vineWithMe_FallSoundF = 1;
                 }
                 if (vineWithMe_FallTime[side] < 10.0f) {
                     vineWithMe_GrabY[side] = -812.5f;
@@ -1655,11 +1659,11 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                     vineWithMe_FlySpeedX[side] = 0.0f;
                     vineWithMe_FlySpeedY[side] = 0;
                     if (vineWithMe_VinesPassed[side] >= 8) {
-                        if (vineWithMe_Turn == 4) {
-                            vineWithMe_Turn = (rand8() & 1) + 1;
+                        if (vineWithMe_Winner == 4) {
+                            vineWithMe_Winner = (rand8() & 1) + 1;
                         }
-                        if (vineWithMe_VinesPassed[side] >= 8 && vineWithMe_State == VW_STATE_PLAY && vineWithMe_Turn == 0) {
-                            vineWithMe_Turn = (playerNo != 0) ? (side + 1) : 4;
+                        if (vineWithMe_VinesPassed[side] >= 8 && vineWithMe_State == VW_STATE_PLAY && vineWithMe_Winner == 0) {
+                            vineWithMe_Winner = (playerNo != 0) ? (side + 1) : 4;
                         }
                     }
                     Hu3DMotionCopy(obj->model[0], obj->motion[4]);
@@ -1718,8 +1722,8 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
             }
         }
     }
-    if (vineWithMe_Turn == 4 && playerNo == 1) {
-        vineWithMe_Turn = 2 - side;
+    if (vineWithMe_Winner == 4 && playerNo == 1) {
+        vineWithMe_Winner = 2 - side;
     }
     if (vineWithMe_SwingPhase[side] == 1) {
         endLen = vineWithMe_GrabLength[side];
@@ -1748,7 +1752,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
         }
         omSetRot(obj, 0, rotY, vineWithMe_GrabAngle[side] + 90.0);
         vineWithMe_LandedF[side] += (vineWithMe_LandedF[side] < 60);
-        if (vineWithMe_State == VW_STATE_FINISH && vineWithMe_Turn != side) {
+        if (vineWithMe_State == VW_STATE_FINISH && vineWithMe_Winner != side) {
             vineWithMe_LandedF[side] = 0;
         }
     } else {
@@ -1757,7 +1761,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                  vineWithMe_GrabAngle[side] + 90.0);
     }
     vineWithMe_ButtonDelay[side] -= (vineWithMe_ButtonDelay[side] != 0 && vineWithMe_ButtonDelay[side] < 0xFF);
-    if (vineWithMe_State < 4 || vineWithMe_State == VW_STATE_DRAW || vineWithMe_Turn != side) {
+    if (vineWithMe_State < 4 || vineWithMe_State == VW_STATE_DRAW || vineWithMe_Winner != side) {
         Hu3DModelAttrChange(obj->model[0], 4, (vineWithMe_ButtonDelay[side] != 0 && ((side + vineWithMe_SwingClock) & 1)) ? 4 : 0);
     }
     vineWithMe_PrevGrabX[side] = vineWithMe_GrabX[side];
@@ -1801,7 +1805,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
         vineWithMe_ProgressX[side] = 16.0f;
         vineWithMe_ProgressBlend[side] = 0x14;
     }
-    if (vineWithMe_Turn == 2 && vineWithMe_ProgressX[side] > 15.0f && (vineWithMe_State == VW_STATE_FINISH || vineWithMe_State == VW_STATE_DRAW || vineWithMe_State == VW_STATE_EXIT)) {
+    if (vineWithMe_Winner == 2 && vineWithMe_ProgressX[side] > 15.0f && (vineWithMe_State == VW_STATE_FINISH || vineWithMe_State == VW_STATE_DRAW || vineWithMe_State == VW_STATE_EXIT)) {
         vineWithMe_ProgressX[side] = vineWithMe_ProgressX[side] * (1.0 - vineWithMe_ProgressBlend[side] / 20.0) + vineWithMe_ProgressNextX[side] * (vineWithMe_ProgressBlend[side] / 20.0);
         vineWithMe_ProgressNextX[side] = vineWithMe_ProgressX[side];
         vineWithMe_ProgressBlend[side] = 0;

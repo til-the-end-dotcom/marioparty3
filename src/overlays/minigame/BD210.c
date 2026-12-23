@@ -131,7 +131,7 @@ void MgModelObjFloorSet(omObjData *obj, s32 floorY) {
 }
 
 // Sets the point the pieces fly to.
-void MgModelObjVelSet(omObjData *obj, f32 x, f32 y, f32 z) {
+void MgModelObjTargetSet(omObjData *obj, f32 x, f32 y, f32 z) {
     MgModelObjData *work = obj->data;
 
     work->target.x = x;

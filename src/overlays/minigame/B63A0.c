@@ -72,7 +72,7 @@ typedef struct MinigameActionWork {
     /* 0x14C */ s32 (*shadowFunc)(omObjData *, f32 *, f32 *, f32 *, f32 *, Vec *);
 } MinigameActionWork;
 void MgPlayerJump(omObjData *, MinigameActionWork *);
-void MgPlayerAirAttack(omObjData *, MinigameActionWork *);
+void MgPlayerPunch(omObjData *, MinigameActionWork *);
 void MgPlayerSePlay(MinigameActionWork *, s32);
 void MgPlayerGrabEnd(omObjData *);
 extern f32 D_800EB744_minigame;
@@ -110,7 +110,7 @@ void MgPlayerButtonB(omObjData *obj, MinigameActionWork *work) {
             MgPlayerMotionSet(obj, 0x24);
         }
     } else {
-        MgPlayerAirAttack(obj, work);
+        MgPlayerPunch(obj, work);
     }
 }
 
@@ -181,7 +181,7 @@ void MgPlayerLand(omObjData *obj, MinigameActorWork *work, s32 floor, f32 x, f32
 }
 
 // B button in the air: the jumping attack (motion 7), or a throw when holding.
-void MgPlayerPunch(omObjData *obj, MinigameActionWork *work) {
+void MgPlayerAirAttack(omObjData *obj, MinigameActionWork *work) {
     if (work->airAttackFunc == NULL || ((s32(*)(omObjData *))work->airAttackFunc)(obj) != 1) {
         if (work->flags & 0x10) {
             if (MgPlayerMotionSet(obj, 20) == 1) {
@@ -206,7 +206,7 @@ void MgPlayerPunchHitCall(omObjData *obj, f32 x, f32 y, f32 z) {
 }
 
 // The punch on the ground (motion 5), or a throw when holding.
-void MgPlayerAirAttack(omObjData *obj, MinigameActionWork *work) {
+void MgPlayerPunch(omObjData *obj, MinigameActionWork *work) {
     if (work->punchFunc == NULL || work->punchFunc() != 1) {
         if (work->flags & 0x10) {
             if (MgPlayerMotionSet(obj, 20) == 1) {
@@ -220,7 +220,7 @@ void MgPlayerAirAttack(omObjData *obj, MinigameActionWork *work) {
 }
 
 // During the throwing motion (flags 0x80) lets go of what is held, during the punch checks for hits.
-void MgPlayerDownUpdateCall(omObjData *obj, s32 flags, f32 x, f32 y, f32 z) {
+void MgPlayerActionUpdateCall(omObjData *obj, s32 flags, f32 x, f32 y, f32 z) {
     MinigameCb128Work *work = obj->data;
 
     if (work->actionFunc == NULL || work->actionFunc() != 1) {
@@ -233,7 +233,7 @@ void MgPlayerDownUpdateCall(omObjData *obj, s32 flags, f32 x, f32 y, f32 z) {
 }
 
 // Swinging the item down (motion 35): from frames 30 to 50, squashes players in front.
-void MgPlayerHoldUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
+void MgPlayerSwingDownUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameActionWork *work = obj->data;
     MinigameActionWork *otherWork;
     omObjData *other;
@@ -272,7 +272,7 @@ void MgPlayerHoldUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
 
 // Swinging the item round (motion 36): from frames 10 to 25 it sweeps from one side to the other
 // and leaves players it reaches dizzy.
-void MgPlayerHeldUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
+void MgPlayerSwingRoundUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameActionWork *work = obj->data;
     MinigameActionWork *otherWork;
     omObjData *other;
@@ -313,7 +313,7 @@ void MgPlayerHeldUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
 }
 
 // Whether obj's punch may hit; the minigame's function can say no.
-s32 MgPlayerCallbackCheck(omObjData *obj) {
+s32 MgPlayerCanHitCheck(omObjData *obj) {
     MinigameE4510Work *work = obj->data;
 
     if (work->canHitFunc != NULL && work->canHitFunc() == 1) {

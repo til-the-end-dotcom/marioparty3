@@ -142,7 +142,7 @@ extern u16 D_800EC1B8_minigame;
 extern u16 D_800EC288_minigame;
 f32 Hu3DMotionShiftTimeGet(s16);
 void MgPlayerGrab(omObjData *, omObjData *);
-s32 MgPlayerCallbackCheck(omObjData *, omObjData *);
+s32 MgPlayerCanHitCheck(omObjData *, omObjData *);
 void MgPlayerHit(omObjData *, omObjData *, f32, f32, u16);
 
 // Stops a player moving up into an object's underside (best guess).
@@ -1821,11 +1821,11 @@ void MgPlayerStickAction(omObjData *, MinigamePhysWork *, MinigameSurfaceWork *,
 void MgPlayerHipDrop(omObjData *, MinigamePhysWork *);
 void MgPlayerStomped(omObjData *, MinigamePhysWork *, MinigameSurfaceWork *, f32, f32, f32);
 void MgPlayerLand(omObjData *, MinigamePhysWork *, MinigameSurfaceWork *, f32, f32, f32);
-void MgPlayerPunch(omObjData *, MinigamePhysWork *);
+void MgPlayerAirAttack(omObjData *, MinigamePhysWork *);
 void MgPlayerPunchHitCall(omObjData *, f32, f32, f32);
-void MgPlayerDownUpdateCall(omObjData *, s32, f32, f32, f32);
-void MgPlayerHoldUpdate(omObjData *, f32, f32, f32);
-void MgPlayerHeldUpdate(omObjData *, f32, f32, f32);
+void MgPlayerActionUpdateCall(omObjData *, s32, f32, f32, f32);
+void MgPlayerSwingDownUpdate(omObjData *, f32, f32, f32);
+void MgPlayerSwingRoundUpdate(omObjData *, f32, f32, f32);
 s32 MgPlayerStateGet(omObjData *);
 void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, f32, f32);
 void MgPlayerMotionUpdate(omObjData *);
@@ -2122,7 +2122,7 @@ void MgPlayerMain(omObjData *obj) {
                 }
             }
             if (buttons & 0x4000) {
-                MgPlayerPunch(obj, work);
+                MgPlayerAirAttack(obj, work);
             }
             if ((buttons & 0x2000) && !(work->flags & 8)) {
                 MgPlayerHipDrop(obj, work);
@@ -2167,7 +2167,7 @@ void MgPlayerMain(omObjData *obj) {
         }
         work->spinCount = 0;
     } else if (flags & 0xC0) {
-        MgPlayerDownUpdateCall(obj, flags, x, y, z);
+        MgPlayerActionUpdateCall(obj, flags, x, y, z);
         if (work->velY == 1000.0f) {
             if (work->speed < D_800EB770_minigame) {
                 work->speed += D_800EB740_minigame * 2.0f;
@@ -2387,9 +2387,9 @@ void MgPlayerMain(omObjData *obj) {
         }
     } else if (flags & 0xC0000) {
         if (flags & 0x40000) {
-            MgPlayerHoldUpdate(obj, x, y, z);
+            MgPlayerSwingDownUpdate(obj, x, y, z);
         } else {
-            MgPlayerHeldUpdate(obj, x, y, z);
+            MgPlayerSwingRoundUpdate(obj, x, y, z);
         }
         if (work->speed < D_800EB770_minigame) {
             work->speed += D_800EB740_minigame * 2.0f;
@@ -2552,7 +2552,7 @@ void MgPlayerPunchHitCheck(omObjData *obj, f32 x, f32 y, f32 z) {
         if (work == otherWork) {
             continue;
         }
-        if (MgPlayerCallbackCheck(obj, other) != 1) {
+        if (MgPlayerCanHitCheck(obj, other) != 1) {
             continue;
         }
         dx = other->trans.x - px;

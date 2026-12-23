@@ -1,3 +1,5 @@
+// libultra audio: the sound player, which plays sound effects.
+
 #include "common.h"
 #include "PR/sndp.h"
 
@@ -90,8 +92,8 @@ ALMicroTime n_sndpVoiceHandler(ALSndPlayer *sndp) {
 }
 
 // libultra _handleEvent: act on one sound player event.
-void n_handleEvent(ALEvent *arg0) {
-    UnkSndpEvent6DFD0 *event = (UnkSndpEvent6DFD0 *)arg0;
+void n_handleEvent(ALEvent *msg) {
+    UnkSndpEvent6DFD0 *event = (UnkSndpEvent6DFD0 *)msg;
     ALSndPlayer *sndp = D_800A2884_main->sndp;
     ALVoiceConfig vc;
     UnkSndpEvent6DFD0 evt;

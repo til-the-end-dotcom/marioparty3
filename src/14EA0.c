@@ -832,7 +832,7 @@ void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
 }
 
 // Set the position inside a character's texture animation.
-void HuCharTexAnimTimeSet(s32 arg0, s16 variant, s16 chr, s16 key, s16 time) {
+void HuCharTexAnimTimeSet(s32 unused, s16 variant, s16 chr, s16 key, s16 time) {
     UnkStruct_800D1714 *p = &HmfAnimTbl[D_800D20B8_main[chr][variant]];
 
     p->unk2 = key;
@@ -858,15 +858,15 @@ void HuCharDataIdTableGet(s16 chr, s16 column, s16 row) {
     HuCharDataIdGet(chr, D_800A06FC_main[row * 3 + column]);
 }
 
-// Data id of file number arg1 for a character. Character 7 uses its own table.
-s32 HuCharDataIdGet(s16 chr, s16 arg1) {
+// Data id of file number fileNum for a character. Character 7 uses its own table.
+s32 HuCharDataIdGet(s16 chr, s16 fileNum) {
     u16 value;
 
     if (chr == 7) {
-        value = D_800A0748_main[arg1];
+        value = D_800A0748_main[fileNum];
         return ((value & 0xFF00) << 8) | (value & 0xFF);
     }
-    return D_800A0728_main[chr] | arg1;
+    return D_800A0728_main[chr] | fileNum;
 }
 
 // Translate a matrix in its local space.

@@ -1,3 +1,5 @@
+// libultra audio: adding players (clients) to the synthesizer.
+
 #include "common.h"
 #include "PR/sndp.h"
 

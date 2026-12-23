@@ -27,7 +27,7 @@ u16 CalcChecksumEeprom(u8 *data, u16 startIndex, u16 size);
 void WriteEepromBoxBuf(s8, u16, void *, u16);
 s32 ReadEepromCommonBuf(u8 *buf);
 
-s32 SLSaveCommon(s32 arg0);
+s32 SLSaveCommon(s32 flush);
 s32 SaveSystemStruct(u8 *sourceData);
 s32 SavePlayerStruct(u8 *sourceData);
 void ClearBoxBuf(s8 saveFileIndex);
@@ -58,7 +58,7 @@ void SLInitData(void) {
 s32 SLReadCommonBlock(void);
 s32 SLBoxChecksumOk(void);
 void SLWriteCommonBlock(void);
-void SLCurBoxNoSet(u32 arg0);
+void SLCurBoxNoSet(u32 box);
 s32 InitEeprom(u8 *type);
 s32 ClearEepromBox(s8);
 extern s8 D_800A1E80_main;

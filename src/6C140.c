@@ -1,3 +1,5 @@
+// libultra audio: resampling.
+
 #include "common.h"
 
 void n_alLoadParam(void);

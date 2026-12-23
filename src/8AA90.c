@@ -1,3 +1,5 @@
+// Small vector helpers: comparing with a tolerance and building a view matrix.
+
 #include "common.h"
 
 extern f32 D_800A12A4_main;

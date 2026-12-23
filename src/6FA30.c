@@ -4,7 +4,7 @@
 
 // The audio library's effects unit (reverb and delay lines).
 
-Acmd *n_alEnvmixerPull(ALFilter *source, s32 arg1, Acmd *ptr);
+Acmd *n_alEnvmixerPull(ALFilter *source, s32 sampleOffset, Acmd *ptr);
 
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 

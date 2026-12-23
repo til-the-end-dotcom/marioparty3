@@ -1,8 +1,8 @@
 #include "common.h"
 
 // Converts a fixed-point matrix to float.
-void HuMtxL2F(Mtx *arg0, Mtx *m) {
-    f32(*mf)[4] = (f32(*)[4])arg0;
+void HuMtxL2F(Mtx *mtxF, Mtx *m) {
+    f32(*mf)[4] = (f32(*)[4])mtxF;
     s32 i, j;
     u16 *ai = (u16 *)m;
     u16 *af = (u16 *)m + 16;

@@ -1,3 +1,5 @@
+// Decompression of data read from the ROM, one function per compression type.
+
 #include "common.h"
 #include "decode.h"
 #include "rom.h"

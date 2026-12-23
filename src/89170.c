@@ -1,3 +1,5 @@
+// Float and fixed-point rotation and scale matrices.
+
 #include "common.h"
 
 // Rotation matrix of angle degrees about the axis (x, y, z); mf[3][3] is left unset.

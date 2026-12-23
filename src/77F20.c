@@ -1,3 +1,5 @@
+// libultra audio: reading events from a compressed MIDI sequence.
+
 #include "common.h"
 
 u32 __alCSeqReadVarLen(ALCSeq *seq, u32 track);

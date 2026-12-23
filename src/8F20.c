@@ -93,7 +93,7 @@ void n_alClose(ALGlobals *);
 void *HuSndAlloc(s32 size);
 void n_alInit(ALGlobals *globals, ALSynConfig *config);
 
-void *HuAudDmaNew(void **arg0);
+void *HuAudDmaNew(void **state);
 void RemoveSchedulerClient(unkSchedStruct *client);
 
 // Set up the synthesizer, the sample buffers and the audio frames.

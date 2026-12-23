@@ -1,3 +1,6 @@
+// Game start-up: starts the engine systems and main processes, then the first overlay.
+// Start with the boot process function.
+
 #include "common.h"
 #include "common_structs.h"
 #include "gameman.h"
@@ -82,13 +85,13 @@ void GameBootProc(void) {
     D_800D170C_main = HuPrcCreate(&GameAnimProc, 0x1000, 0x3000, 0);
 
     {
-        s32 temp_s0 = SLInit();
+        s32 status = SLInit();
         GWInit();
         GWInitSaveData();
         HuSndConfigCopy(&D_800D5298_main);
         SLCurBoxNoSet(0);
         SLLoadCommon();
-        if (temp_s0 != 0) {
+        if (status != 0) {
             omOvlCallEx(slerror, 0, 0x82);
         } else {
             omOvlCallEx(ovl_boot, 0, 0x84);

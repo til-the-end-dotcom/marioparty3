@@ -1,6 +1,9 @@
+// Packs save structures into bit strings and unpacks them, using tables that give the bits per
+// field, the field count and the offset. Start with SaveFileEncode and SaveFileDecode.
+
 #include "common.h"
 
-void SaveBitWrite(s32);
+void SaveBitWrite(s32 bit);
 
 extern u8 gEncodedSaveBuffer[220];
 extern s32 D_800BBAA0_main;
@@ -108,8 +111,8 @@ s32 SaveStoryStruct(u8 *sourceData) {
 
 // Bit-packs a structure. Each table entry gives bits per field, field count and offset.
 s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
-    s32 phi_s0;
-    s16 phi_v1_2;
+    s32 value;
+    s16 bitCount;
     u8 *currentDataPtr;
     s16 fieldIndex, byteIndex, bitIndex, schemeIndex;
 
@@ -125,28 +128,28 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
         for (fieldIndex = 0; fieldIndex < encodingScheme[1]; fieldIndex++) {
             if (encodingScheme[0] > 16) {
                 for (byteIndex = 0; byteIndex < (encodingScheme[0] >> 3); byteIndex++, currentDataPtr++) {
-                    phi_s0 = *currentDataPtr;
-                    for (bitIndex = 0; bitIndex < 8; bitIndex++, phi_s0 *= 2) {
-                        SaveBitWrite(phi_s0 & 0x80);
+                    value = *currentDataPtr;
+                    for (bitIndex = 0; bitIndex < 8; bitIndex++, value *= 2) {
+                        SaveBitWrite(value & 0x80);
                     }
                 }
                 continue;
             } else {
                 if (encodingScheme[0] > 8) {
-                    phi_s0 = *currentDataPtr << (16 - encodingScheme[0]);
-                    phi_v1_2 = encodingScheme[0] - 8;
-                    for (bitIndex = 0; bitIndex < phi_v1_2; bitIndex++, phi_s0 *= 2) {
-                        SaveBitWrite(phi_s0 & 0x80);
+                    value = *currentDataPtr << (16 - encodingScheme[0]);
+                    bitCount = encodingScheme[0] - 8;
+                    for (bitIndex = 0; bitIndex < bitCount; bitIndex++, value *= 2) {
+                        SaveBitWrite(value & 0x80);
                     }
                     currentDataPtr++;
-                    phi_s0 = *currentDataPtr;
-                    phi_v1_2 = 8;
+                    value = *currentDataPtr;
+                    bitCount = 8;
                 } else {
-                    phi_s0 = *currentDataPtr << (8 - encodingScheme[0]);
-                    phi_v1_2 = encodingScheme[0];
+                    value = *currentDataPtr << (8 - encodingScheme[0]);
+                    bitCount = encodingScheme[0];
                 }
-                for (bitIndex = 0; bitIndex < phi_v1_2; bitIndex++, phi_s0 *= 2) {
-                    SaveBitWrite(phi_s0 & 0x80);
+                for (bitIndex = 0; bitIndex < bitCount; bitIndex++, value *= 2) {
+                    SaveBitWrite(value & 0x80);
                 }
             }
             currentDataPtr++;
@@ -165,9 +168,9 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
 }
 
 // Appends one bit to the packed buffer.
-void SaveBitWrite(s32 arg0) {
+void SaveBitWrite(s32 bit) {
     gEncodedSaveBuffer[D_800BBAA0_main] *= 2;
-    gEncodedSaveBuffer[D_800BBAA0_main] |= arg0 ? 1 : 0;
+    gEncodedSaveBuffer[D_800BBAA0_main] |= bit ? 1 : 0;
 
     if (++D_800BBAA4_main >= 8) {
         D_800BBAA0_main++;

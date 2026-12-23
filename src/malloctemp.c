@@ -1,3 +1,5 @@
+// The temporary heap, which is reset from time to time during play.
+
 #include "common.h"
 #include "malloc.h"
 

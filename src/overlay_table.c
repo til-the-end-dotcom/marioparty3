@@ -1,3 +1,5 @@
+// The table of overlays that can be loaded.
+
 #include "common.h"
 
 u8 D_800962F0_main[] = { 0, 0, 0, 0 };

@@ -291,7 +291,7 @@ s16 CharVoiceDecode(u32 code, CharVoicePending *out) {
 
 // https://decomp.me/scratch/TTLIZ
 void CharVoiceUpdate(omObjData *);
-void HuAudFXPanSet(s16 arg0, s16 arg1);
+void HuAudFXPanSet(s16 channel, s16 pan);
 
 // Object function: counts down each character's delay, then plays the line with its pan and volume.
 void CharVoiceUpdate(omObjData *obj) {
@@ -452,7 +452,7 @@ void HuAuraKill(s16 modelNo) {
 }
 
 // Scales the aura's red, green and blue (shared by every aura; the first argument is unused).
-void HuAuraColorScaleSet(s32 arg0, f32 r, f32 g, f32 b) {
+void HuAuraColorScaleSet(s32 unused, f32 r, f32 g, f32 b) {
     D_800B23A0_main = r;
     D_800B23A4_main = g;
     D_800B23A8_main = b;

@@ -1,3 +1,5 @@
+// libultra audio: the synthesizer driver, which builds each audio frame.
+
 #include "common.h"
 #include "PR/sndp.h"
 
@@ -53,7 +55,7 @@ typedef struct UnkSynth6C3C0 {
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 void *n_alSynAllocFX(s16 bus, ALSynConfig *c, ALHeap *hp);
 void n_alN_PVoiceNew(void *pv, void *dma, ALHeap *hp);
-Acmd *n_alAuxBusPull(s32 arg0, Acmd *cmdList);
+Acmd *n_alAuxBusPull(s32 sampleOffset, Acmd *cmdList);
 Acmd *n_alFxPull(s32 sampleOffset, Acmd *p);
 
 // libultra audio: initializes the synthesizer, its buses, voices and parameter list.

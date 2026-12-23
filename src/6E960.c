@@ -1,3 +1,5 @@
+// libultra audio: the event queue used by the sequence and sound players.
+
 #include "common.h"
 #include "PR/n_libaudio.h"
 

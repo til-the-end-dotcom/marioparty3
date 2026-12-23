@@ -2,11 +2,11 @@
 
 void HuMtxLookAtCamAxesF(Mtx *, void *, f32 *);
 
-// Make a float matrix with HuMtxLookAtCamAxesF (arg1) and convert it to fixed point.
-void HuMtxLookAtCam(Mtx *arg0, void *arg1) {
-    Mtx sp10;
-    f32 sp50[10];
+// Make a float matrix with HuMtxLookAtCamAxesF (params) and convert it to fixed point.
+void HuMtxLookAtCam(Mtx *mtx, void *params) {
+    Mtx mf;
+    f32 work[10];
 
-    HuMtxLookAtCamAxesF(&sp10, arg1, sp50);
-    HuMtxF2L(&sp10, arg0);
+    HuMtxLookAtCamAxesF(&mf, params, work);
+    HuMtxF2L(&mf, mtx);
 }

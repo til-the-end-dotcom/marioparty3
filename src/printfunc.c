@@ -1,3 +1,5 @@
+// On-screen debug text. Start with print8.
+
 #include "common.h"
 
 #define MAX_STRINGS 512

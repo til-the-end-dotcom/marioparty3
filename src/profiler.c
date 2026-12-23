@@ -1,3 +1,6 @@
+// A frame profiler that records colored timing samples for graphics and interrupt work. The code
+// that draws the bars is stubbed out. Start with HuProfInit and HuProfRecordSample.
+
 #include "common.h"
 #include "PR/os.h"
 
@@ -44,12 +47,13 @@ extern Gfx D_800B25F0_main[];
 extern s32 *gUCodeAddresses;
 extern long long int rspbootTextStart[];
 
-// Sets up the profiler's graphics task and message queue.
-void HuProfInit(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
-    D_800B246E_main.unk0 = arg1;
-    D_800B246E_main.unk2 = arg2;
-    D_800B24F6_main.unk0 = arg3;
-    D_800B24F6_main.unk2 = arg4;
+// Sets up the profiler's graphics task and message queue. The x/y pairs are stored for the two
+// sample buffers (probably bar positions).
+void HuProfInit(s16 ucodeNo, s16 gfxX, s16 gfxY, s16 intX, u16 intY) {
+    D_800B246E_main.unk0 = gfxX;
+    D_800B246E_main.unk2 = gfxY;
+    D_800B24F6_main.unk0 = intX;
+    D_800B24F6_main.unk2 = intY;
     D_800B25E0_main = &D_800B2578_main;
     D_800B25E4_main = 0;
     D_800B25A0_main = (OSMesg)1;
@@ -62,8 +66,8 @@ void HuProfInit(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
     D_800B25D0_main = (u8 *)&D_800B25F0_main;
     D_800B25D4_main = 0;
     D_800B25DC_main = 0xC00;
-    D_800B25B0_main = gUCodeAddresses[arg0 * 2];
-    D_800B25B8_main = gUCodeAddresses[(arg0 * 2) | 1];
+    D_800B25B0_main = gUCodeAddresses[ucodeNo * 2];
+    D_800B25B8_main = gUCodeAddresses[(ucodeNo * 2) | 1];
     osCreateMesgQueue(&D_800B2578_main, &D_800B2590_main, 3);
 }
 
@@ -114,46 +118,46 @@ void HuProfGfxSampleEnd(s16 sampleIdx) {
 extern ProfSampleBuff D_800B24F0_main;
 
 // Starts a sample in the second buffer with interrupts off.
-s16 HuProfIntSampleStart(u8 arg0, u8 arg1, u8 arg2) {
-    s16 temp_s0;
-    u32 temp_s3;
+s16 HuProfIntSampleStart(u8 red, u8 green, u8 blue) {
+    s16 sampleIdx;
+    u32 mask;
 
-    temp_s3 = osSetIntMask(1U);
-    temp_s0 = HuProfRecordSample(&D_800B24F0_main, arg0, arg1, arg2);
-    osSetIntMask(temp_s3);
-    return temp_s0;
+    mask = osSetIntMask(1U);
+    sampleIdx = HuProfRecordSample(&D_800B24F0_main, red, green, blue);
+    osSetIntMask(mask);
+    return sampleIdx;
 }
 
 // Ends a sample in the second buffer with interrupts off.
 void HuProfIntSampleEnd(s16 sampleIdx) {
-    u32 temp_s1;
+    u32 mask;
 
-    temp_s1 = osSetIntMask(1U);
+    mask = osSetIntMask(1U);
     HuProfSampleEnd(&D_800B24F0_main, sampleIdx);
-    osSetIntMask(temp_s1);
+    osSetIntMask(mask);
 }
 
 extern s16 D_800B246C_main;
 
 // Empties the first buffer and stamps the frame time.
 void HuProfGfxReset(void) {
-    u32 temp_v0;
+    u32 mask;
 
     D_800B246C_main = 0;
-    temp_v0 = osSetIntMask(1U);
+    mask = osSetIntMask(1U);
     D_800B2468_main.unk0 = D_800B2574_main;
-    osSetIntMask(temp_v0);
+    osSetIntMask(mask);
 }
 
 extern ProfSampleBuff D_800B23E0_main;
 
 // Copies the first buffer for display.
 void HuProfGfxCopy(void) {
-    u32 temp_s0;
+    u32 mask;
 
-    temp_s0 = osSetIntMask(1);
+    mask = osSetIntMask(1);
     bcopy(&D_800B2468_main, &D_800B23E0_main, sizeof(ProfSampleBuff));
-    osSetIntMask(temp_s0);
+    osSetIntMask(mask);
 }
 
 extern s16 D_800B24F4_main;
@@ -170,8 +174,8 @@ void func_8004D878_main(void) {
 }
 
 // Stubbed out: the bar drawing code is not in the game.
-Gfx *HuProfBarsDraw(ProfSampleBuff *arg1, Gfx *arg2, s32 arg3) {
-    return arg2;
+Gfx *HuProfBarsDraw(ProfSampleBuff *samples, Gfx *gfx, s32 row) {
+    return gfx;
 }
 
 extern u64 *D_800B25C0_main;

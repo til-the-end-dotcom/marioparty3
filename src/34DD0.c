@@ -1,3 +1,5 @@
+// Builds display list commands that load textures for 2D drawing.
+
 #include "common.h"
 
 extern u32 D_800A11F0_main[4]; // = { 0, 1, 2, 4 }; //sSizBytes

@@ -1,3 +1,5 @@
+// Matrix multiplication in float and fixed point.
+
 #include "common.h"
 
 void HuMtxL2F(Mtx *, Mtx *);

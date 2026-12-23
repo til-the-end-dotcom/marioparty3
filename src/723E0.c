@@ -1,3 +1,5 @@
+// libultra audio: reading events from a MIDI sequence.
+
 #include "common.h"
 
 u8 n_getByte(ALSeq *seq);

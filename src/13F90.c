@@ -1,3 +1,5 @@
+// Particle effects drawn on the quads of a model. Start with HuParticleSetup.
+
 #include "common.h"
 
 typedef struct UnkEnvGroup {
@@ -8,9 +10,9 @@ typedef struct UnkEnvGroup {
 } UnkEnvGroup; // size: 0x18
 
 s16 Hu3DObjIndexGet(HmfData *, const char *);
-void HuParticleUpdateNone(s16 arg0);
-void HuParticleUpdateBurst(s16 arg0);
-void HuParticleUpdateFountain(s16 arg0);
+void HuParticleUpdateNone(s16 model);
+void HuParticleUpdateBurst(s16 model);
+void HuParticleUpdateFountain(s16 model);
 
 // Set up a particle effect on a model's quads (or only on those of the named object). mode picks the
 // built-in update function, or -1 to use the caller's own.
@@ -115,7 +117,7 @@ void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
     HuMemFree(order);
 }
 
-// Clear the effect flag bits in arg1, then set those in arg2.
+// Clear the effect flag bits in clearBits, then set those in setBits.
 void HuParticleFlagSet(s16 model, s32 clearBits, s32 setBits) {
     HmfModelData[model].unkBC->unk04 = setBits | (HmfModelData[model].unkBC->unk04 & ~clearBits);
 }

@@ -134,7 +134,7 @@ void CallSIClient(s16 type) {
 }
 
 // SI thread. Message 1 is a retrace, 2 the reset button, anything else a request.
-void SIProc(void *arg0) {
+void SIProc(void *unused) {
     unkMesgWrapper client;
 
     AddSchedulerClient(&client, &D_800D1220_main, 3);

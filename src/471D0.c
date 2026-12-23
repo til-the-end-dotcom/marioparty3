@@ -1,3 +1,5 @@
+// A debug menu that edits the scene lights, and two mode select bytes.
+
 #include "common.h"
 
 // A debug menu that edits the scene lights, plus two unrelated bytes used by the
@@ -35,7 +37,7 @@ extern DbgRect D_800CC440_main[];
 extern LightDbgData *D_800CE1D4_main;
 extern u16 D_800D1244_main[];
 extern s32 fontcolor;
-void HmfLightStatSet(s16 arg0, u8 arg1, u8 arg2);
+void HmfLightStatSet(s16 lightNo, u8 clear, u8 set);
 
 extern s8 D_800B23B0_main;
 extern s8 D_800B23B1_main;
@@ -57,8 +59,8 @@ s32 func_800465D0_main(void) {
 }
 
 // Set the first mode select byte.
-void func_800465DC_main(u8 arg0) {
-    D_800B23B0_main = arg0;
+void func_800465DC_main(u8 value) {
+    D_800B23B0_main = value;
 }
 
 // Read the second mode select byte.
@@ -67,8 +69,8 @@ s8 func_800465E8_main(void) {
 }
 
 // Set the second mode select byte.
-void func_800465F4_main(u8 arg0) {
-    D_800B23B1_main = arg0;
+void func_800465F4_main(u8 value) {
+    D_800B23B1_main = value;
 }
 
 // Open the light menu.

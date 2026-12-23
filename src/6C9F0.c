@@ -1,3 +1,5 @@
+// libultra audio: the sequence player, which plays MIDI music.
+
 #include "common.h"
 #include "PR/n_libaudio.h"
 

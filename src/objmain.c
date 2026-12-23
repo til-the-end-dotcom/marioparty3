@@ -624,7 +624,7 @@ void omDestroyPrcObj(void) {
 }
 
 // Set the destructor of the current process.
-void omPrcSetDestructor(s32 arg0, void *destructorFunc) {
+void omPrcSetDestructor(s32 unused, void *destructorFunc) {
     unkProcessStruct *info = &D_800A177C_main[HuPrcCurrentGet()->dtor_idx];
     info->destructor = destructorFunc;
 }
@@ -787,7 +787,7 @@ void HuCharTexAnimInit(void);
 void omSharedOvlLoad(void);
 void OvlLoad(s32 overlayIndex);
 void HmfLightInit(void);
-void HmfLightStatSet(s16 arg0, u8 arg1, u8 arg2);
+void HmfLightStatSet(s16 lightNo, u8 clear, u8 set);
 void Hu3DClipRatioSet(s32);
 void CharVoiceInit(void);
 void HuAudFXVolSetAll(s32);
@@ -803,18 +803,13 @@ void omMain(void) {
     omObjData *obj;
     void (*func)(omObjData *);
     s16 perfId;
-    s16 var_v1;
     s16 *model;
     s16 model_id;
     s32 i;
-    s32 var_s0;
-    s32 var_a0;
     s16 objIdx;
     u32 permSize;
     u32 permUsed;
     u32 tempSize;
-    u8 temp_v0;
-    u8 temp_v0_2;
 
     fontcolor = 0xE;
     permSize = HuMemHeapAllocPermSizeGet();
@@ -1072,7 +1067,7 @@ void LightDebugClose(void);
 void pfWinClose(s16);
 void pfBorderOn(s32, s32, s32);
 s32 HuSndMusStateGet(s16);
-void HuAudFXPauseAll(s16 arg0);
+void HuAudFXPauseAll(s16 frames);
 void HuAudFXResumeAll(void);
 void HuWinAllKill(void);
 
@@ -1511,10 +1506,10 @@ void omVideoModeRequest(s32 videoMode) {
 }
 
 // Request new graphics buffer sizes before the next overlay starts.
-void omBufferSizeRequest(u16 arg0, u16 arg1, u16 arg2) {
-    D_800D4082_main = arg0;
-    D_800CD2F4_main = arg1;
-    D_800D6A56_main = arg2;
+void omBufferSizeRequest(u16 vtxBufNum, u16 gfxBufNum, u16 mtxBufNum) {
+    D_800D4082_main = vtxBufNum;
+    D_800CD2F4_main = gfxBufNum;
+    D_800D6A56_main = mtxBufNum;
     D_800A1780_main = 1;
     D_800D0A3A_main = 4;
 }

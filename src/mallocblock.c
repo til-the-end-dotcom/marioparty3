@@ -1,3 +1,5 @@
+// The block allocator behind the heaps, with tags and delayed freeing.
+
 #include "common.h"
 #include "mallocblock.h"
 
@@ -207,7 +209,7 @@ s32 HuMemDebugCheck(void) {
     HuMallocHeader *block;
     s16 i;
     s16 count;
-    s16 var_v1;
+    s16 j;
     s32 size;
 
     block = gFirstMallocBlock->next;
@@ -222,11 +224,11 @@ s32 HuMemDebugCheck(void) {
 
     if ((D_800A08A2_main != 0) && (D_800A08A2_main != count)) {
         for (i = 0; i < count; i++) {
-            for (var_v1 = 0; var_v1 < D_800A08A2_main; var_v1++) {
-                if (D_800D2140_main[var_v1] == D_800C9950_main[i])
+            for (j = 0; j < D_800A08A2_main; j++) {
+                if (D_800D2140_main[j] == D_800C9950_main[i])
                     break;
             }
-            if (var_v1 == D_800A08A2_main) {
+            if (j == D_800A08A2_main) {
                 osSyncPrintf(D_800A6BB8_main, D_800C9950_main[i]);
             }
         }

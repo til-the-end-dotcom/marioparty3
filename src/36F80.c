@@ -50,13 +50,13 @@ struct string_dir_header {
 
 // Get the ROM address, size and compression type of one string directory.
 void HuStrDirInfoGet(s32 dir, struct str80036448 *info) {
-    u32 temp_a0;
+    u32 romAddr;
     struct string_dir_header *dirHeader;
 
     dirHeader = HuMemMemoryAllocPerm(16);
-    temp_a0 = D_800B1A40_main + D_800B1A48_main[dir];
-    info->unk0 = temp_a0;
-    dmaRead(temp_a0, (u8 *)dirHeader, 16);
+    romAddr = D_800B1A40_main + D_800B1A48_main[dir];
+    info->unk0 = romAddr;
+    dmaRead(romAddr, (u8 *)dirHeader, 16);
     info->unk0 = info->unk0 + 8;
     info->unk4 = dirHeader->decompressedSize;
     info->unk8 = dirHeader->compressionType;

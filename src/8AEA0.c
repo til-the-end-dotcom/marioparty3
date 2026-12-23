@@ -1,8 +1,8 @@
 #include "common.h"
 
 // Float matrix for a rotation about Y, in degrees.
-void HuMtxRotYF(f32 *arg0, f32 angle) {
-    f32(*m)[4] = (f32(*)[4])arg0;
+void HuMtxRotYF(f32 *mtx, f32 angle) {
+    f32(*m)[4] = (f32(*)[4])mtx;
 
     sincosdf(angle, &m[2][0], &m[2][2]);
     m[0][2] = -m[2][0];

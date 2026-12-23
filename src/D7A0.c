@@ -12,14 +12,14 @@
 
 extern void HuParticleEmitterUpdate(omObjData *);
 
-extern s16 HuParticleModelLoad(s32 arg0, s32 arg1);
+extern s16 HuParticleModelLoad(s32 dataId, s32 attr);
 extern void HuParticleSetup(
-    s16 arg0, s32 arg1, s32 arg2, void (*arg3)(void));
+    s16 model, s32 mode, s32 name, void (*func)(void));
 extern void HuParticleFallUpdate(s16);
 
 // Load a particle model for an emitter: start size 5, lifetime 20 frames, all particles at rest
 // with a downward speed of 10.
-s16 HuParticleModelCreate(s32 arg0, s32 arg1) {
+s16 HuParticleModelCreate(s32 dataId, s32 attr) {
     s16 modelId;
     s16 i;
     f32 zero;
@@ -28,7 +28,7 @@ s16 HuParticleModelCreate(s32 arg0, s32 arg1) {
     u8 *hmf;
     u8 *particle;
 
-    modelId = HuParticleModelLoad(arg0, arg1 & ~0x60);
+    modelId = HuParticleModelLoad(dataId, attr & ~0x60);
     HuParticleSetup(modelId, -1, 0, HuParticleFallUpdate);
 
     hmf = (u8 *)HmfModelData[modelId].hmf;
@@ -60,10 +60,10 @@ s16 HuParticleModelCreate(s32 arg0, s32 arg1) {
 
 // Load a model to be used for particles: put it at the origin, set object flag 0x20000, rebuild it with
 // that flag, give it its own vertex buffers to animate, then free the data a rebuild would need.
-s16 HuParticleModelLoad(s32 arg0, s32 arg1) {
+s16 HuParticleModelLoad(s32 dataId, s32 attr) {
     s16 modelId;
 
-    modelId = ModelRead3(arg0, arg1);
+    modelId = ModelRead3(dataId, attr);
     Hu3DModelPosSet(modelId, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(modelId, 0x20000, 0x20000);
     Hu3DModelRemakeStatic(modelId);
@@ -142,7 +142,7 @@ s32 HuParticleEmit(s16 modelId, f32 x, f32 y, f32 z) {
 
 // Create a particle emitter at the origin with a 100 wide emit area and no time limit.
 // Returns the model id, which the other emitter functions take.
-s16 HuParticleEmitterCreate(s32 arg0, s32 arg1) {
+s16 HuParticleEmitterCreate(s32 dataId, s32 attr) {
     omObjData *obj;
     s16 modelId;
     HmfModelData_UnkBC_Struct *fx;
@@ -150,7 +150,7 @@ s16 HuParticleEmitterCreate(s32 arg0, s32 arg1) {
 
     obj = omAddObj(1000, 0, 0, -1, HuParticleEmitterUpdate);
 
-    modelId = HuParticleModelCreate(arg0, arg1);
+    modelId = HuParticleModelCreate(dataId, attr);
     obj->work[0] = modelId;
 
     fx = HmfModelData[modelId].unkBC;
@@ -195,7 +195,7 @@ void HuParticleEmitterWidthSet(s16 modelId, f32 width) {
     *(f32 *)((u8 *)fx + 0x10) = width;
 }
 
-extern void HuParticleFlagSet(s16 arg0, s32 arg1, s32 arg2);
+extern void HuParticleFlagSet(s16 model, s32 clearBits, s32 setBits);
 
 // End the emitter: no new particles, and the model and object are removed once the last one is gone.
 void HuParticleEmitterKill(s16 modelId) {
@@ -431,7 +431,7 @@ s16 HuParticleBurstStart(s16 poolIndex, f32 x, f32 y, f32 z) {
 }
 
 extern s16 HuParticleBurstPoolCreate(
-    s32 arg0, s32 arg1, s16 arg2, void (*arg3)(void));
+    s32 dataId, s32 attr, s16 count, void (*func)(void));
 extern void HuParticleBurstUpdate(s16);
 
 // Create a pool of ring bursts using model data 0x85.

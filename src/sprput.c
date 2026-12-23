@@ -129,14 +129,14 @@ extern s32 D_800BD850_main;
 extern Gfx *D_800CCF30_main;
 extern u8 D_800D2008_main;
 extern Vtx *D_800D59F4_main;
-Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 arg4);
+Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused);
 void HuMtx2DSet(f32 (*m)[4], f64 x, f64 y, f64 angle);
 void Hu3DMtxTransApply(Mtx *, f32, f32, f32);
 void Hu3DMtxScaleApply(Mtx *, f32, f32, f32);
 void HuMtxF2L(Mtx *, Mtx *);
 
 // Add one sprite to the display list: pick the texture format from the sprite's data, then draw its cell.
-void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 arg2) {
+void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
     HuSprite_Unk84_Unk00_Struct *cel;
     Gfx *gfx;
     Gfx *dl;
@@ -364,9 +364,9 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 arg2) {
         if (sprite->unk_24 & 0x10000000) {
             if (D_800BD850_main != 0) {
                 dl = HuSprDispTiled(D_800CCF30_main, sprite, sprite->unk_134[sprite->unk_120],
-                                        &sprite->unk_140[D_800D2008_main], arg2);
+                                        &sprite->unk_140[D_800D2008_main], unused);
             } else {
-                dl = HuSprDispTiled(D_800CCF30_main, sprite, NULL, NULL, arg2);
+                dl = HuSprDispTiled(D_800CCF30_main, sprite, NULL, NULL, unused);
             }
             gSPEndDisplayList(dl++);
             size = (u32)dl - (u32)D_800CCF30_main;
@@ -381,7 +381,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 arg2) {
         gSPDisplayList(gfx++, sprite->unk_124);
     } else if (D_800BD850_main != 0) {
         vtx = D_800D59F4_main;
-        gfx = HuSprDispTiled(gfx, sprite, vtx, &sprite->unk_140[D_800D2008_main], arg2);
+        gfx = HuSprDispTiled(gfx, sprite, vtx, &sprite->unk_140[D_800D2008_main], unused);
         if (!(sprite->unk_24 & 0x2000)) {
             D_800D59F4_main = vtx + (D_800BD840_main + 2) * 2;
         } else {
@@ -390,7 +390,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 arg2) {
         *gdl = gfx;
         return;
     } else {
-        gfx = HuSprDispTiled(gfx, sprite, NULL, NULL, arg2);
+        gfx = HuSprDispTiled(gfx, sprite, NULL, NULL, unused);
     }
     *gdl = gfx;
 }
@@ -401,7 +401,7 @@ void HuSprTexLoad(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16
                         u16 cmt, u16 masks, u16 maskt);
 
 // Draw a sprite's cell in strips, building vertices or rectangles for each texture load.
-Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 arg4) {
+Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) {
     HuSprite_Unk84_Unk00_Struct *cel;
     f32 texS;
     f32 tStep;

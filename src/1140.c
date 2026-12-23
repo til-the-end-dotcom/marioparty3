@@ -316,11 +316,11 @@ typedef struct {
 } SoundFileHeader;
 
 extern SoundFileHeader *D_800A97AC_main;
-s32 HuSndMusInit(void *arg0, ALHeap *heap, s32 count, s32 arg3);
-s32 HuSndSeInit(void *arg0, void *heap, s32 count, s8 arg3);
+s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol);
+s32 HuSndSeInit(void *config, void *heap, s32 soundNum, s8 fileVol);
 s32 HuSndFxParamLoad(void);
 s32 HuAudMgrInit(void *config, ALHeap *heap);
-void HuAudMgrStart(str800D5298 *arg0);
+void HuAudMgrStart(str800D5298 *config);
 
 // Merges the caller's configuration (only the fields its flags name), reads the MBF0 (music) and
 // SBF0 (sound effect) headers and initializes the drivers. Returns 0 or an error code.
@@ -613,7 +613,7 @@ s32 HuSndVersionGet(void) {
 }
 
 // Always returns 0.
-s32 func_80000F08_main(s32 arg0) {
+s32 func_80000F08_main(s32 unused) {
     return 0;
 }
 
@@ -692,7 +692,7 @@ void func_8000110C_main(s16 value) {
 }
 
 // Error report hook. Does nothing and returns 0.
-s32 HuSndError(s32 arg0, s32 arg1) {
+s32 HuSndError(s32 unused0, s32 unused1) {
     return 0;
 }
 
@@ -1373,7 +1373,7 @@ typedef struct MusOsc {
     } b;
 } MusOsc;
 
-f32 HuSndOscDepthCents(u8 arg0);
+f32 HuSndOscDepthCents(u8 depth);
 
 // Starts a vibrato or tremolo oscillator for the sequence player.
 ALMicroTime HuSndOscInit(void **oscState, f32 *initVal, u8 type, u8 rate, u8 depth, u8 delay) {
@@ -2191,7 +2191,7 @@ typedef struct UnkSfxCmd3FB4 {
 } UnkSfxCmd3FB4; // size: 0x8
 
 struct SfxStopChannel;
-void HuSndSeChanStop(struct SfxStopChannel *arg0);
+void HuSndSeChanStop(struct SfxStopChannel *ch);
 
 #define SFX(i) ((SfxCmdChannel *)&D_800A97BC_main->channels[i])
 

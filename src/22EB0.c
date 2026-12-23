@@ -18,7 +18,7 @@ extern s32 D_800A0AE8_main[];
 extern u32 D_800D1F74_main;
 extern Gfx D_800A0A80_main[];
 extern u8 D_800CE1C6_main;
-void Hu3DHiliteSet(s32 arg0, s16 arg1);
+void Hu3DHiliteSet(s32 hmfAddr, s16 index);
 void Hu3DReflectSet(HmfData *, s16);
 
 void Hu3DMtxRotCancel(s32, s32);
@@ -50,15 +50,15 @@ typedef struct {
     /* 0x10 */ f32 y;
     /* 0x14 */ f32 z;
 } HmfFace;
-s32 HmfStringHash(const char *arg0);
-void Hu3DFrameStepSet(f32 arg0);
+s32 HmfStringHash(const char *name);
+void Hu3DFrameStepSet(f32 step);
 void HuMtxL2F(Mtx *, Mtx *);
 void Hu3DObjQueue(HmfData *, s16, Mtx *, Mtx *);
 s16 Hu3DObjIndexGet(HmfData *, const char *);
 void Hu3DObjReplace(HmfData *, s16, HmfData *);
 void Hu3DMotionTrackSet(s16, s16, s32, s16, s16, s16);
 s32 Hu3DMotionEntry(void *, HmfData *);
-s32 Hu3DMotionLoad(s32 arg0, u8 *data, s16 slot);
+s32 Hu3DMotionLoad(s32 hmfAddr, u8 *data, s16 slot);
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -519,7 +519,7 @@ void Hu3DNodeDrawCached(HmfData *, s32);
 void Hu3DNodeDrawSingle(HmfData *, s32);
 void Hu3DMotionExec(HmfData *, f32, HmfModelData_Unk64_Unk8C_Struct *, s32);
 void Hu3DMotionBlendExec(HmfData *, f32, f32);
-s32 Hu3DBillboardMtxGet(HmfData *arg0, s16 arg1, s32 arg2, s32 arg3);
+s32 Hu3DBillboardMtxGet(HmfData *hmf, s16 objIdx, s32 mtx, s32 out);
 
 // Compute the matrices of one model and queue its objects for drawing.
 void Hu3DModelDraw(HmfData *hmf, f32 (*viewMtx)[4], f32 (*scaleMtx)[4]) {
@@ -937,7 +937,7 @@ typedef struct {
 
 extern s32 D_800C9940_main;
 extern s32 D_800D0440_main;
-void Hu3DObjStateSet(s32 arg0, u32 flags, s16 arg2);
+void Hu3DObjStateSet(s32 hmfAddr, u32 flags, s16 objIdx);
 void HmfAnimSetSegments(HmfData *hmf);
 void Hu3DObjBuild(HmfData *hmf, s16 idx);
 
@@ -1010,11 +1010,11 @@ void Hu3DObjDraw(HmfData *hmf, s16 idx, UnkHmfDrawArg *entry) {
 }
 
 // Queue an object using a fixed point matrix only.
-void Hu3DObjQueueMtx(s32 arg0, s16 arg1, Mtx *arg2) {
-    Mtx sp10;
+void Hu3DObjQueueMtx(s32 hmfAddr, s16 objIdx, Mtx *mtx) {
+    Mtx mtxCopy;
 
-    HuMtxL2F(&sp10, arg2);
-    Hu3DObjQueue((HmfData *)arg0, arg1, arg2, &sp10);
+    HuMtxL2F(&mtxCopy, mtx);
+    Hu3DObjQueue((HmfData *)hmfAddr, objIdx, mtx, &mtxCopy);
 }
 
 typedef struct {
@@ -2149,7 +2149,7 @@ void Hu3DClipRatioApply(void) {
 }
 
 // Set the render state for an object's flags, if they changed.
-void Hu3DObjStateSet(s32 arg0, u32 flags, s16 arg2) {
+void Hu3DObjStateSet(s32 hmfAddr, u32 flags, s16 objIdx) {
     if (D_800D1F74_main != flags || (flags & 0x0E000000)) {
         D_800D1F74_main = flags;
         gSPDisplayList(gMainGfxPos++, D_800A0A80_main);
@@ -2161,9 +2161,9 @@ void Hu3DObjStateSet(s32 arg0, u32 flags, s16 arg2) {
             gSPSetGeometryMode(gMainGfxPos++, G_FOG);
         }
         if (flags & 0x06000000) {
-            Hu3DHiliteSet(arg0, arg2);
+            Hu3DHiliteSet(hmfAddr, objIdx);
         } else if (flags & 0x08000000) {
-            Hu3DReflectSet((HmfData *)arg0, arg2);
+            Hu3DReflectSet((HmfData *)hmfAddr, objIdx);
         }
     }
 }

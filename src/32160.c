@@ -94,12 +94,12 @@ extern UnkStruct_800D1FCC *HuTexTbl;
 
 extern HmfData_Unk84_Entry2 HuTexDefault;
 extern u8 D_800CCF85_main;
-s32 HmfStringHash(char *arg0);
+s32 HmfStringHash(char *name);
 void HuTexAnimInit(void);
 s32 HmfStringGet(char *arg0, char *arg1, s16 arg2);
 void HuAnimDataInit(void);
 
-UnkStruct_800D1FCC *HuTexSearch(s32 arg0, char *name);
+UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name);
 
 // Allocate the texture and palette tables and set up the animation tables.
 void HuTexInit(void) {
@@ -220,7 +220,7 @@ void HuTexRelease(HmfData *hmf) {
     }
 }
 
-UnkStruct_800D1FCC *HuTexSearch(s32 arg0, char *name);
+UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name);
 
 // Find the texture with name number nameNum of a file.
 UnkStruct_800D1FCC *HuTexSearchByNum(s32 file, s16 nameNum) {
@@ -252,7 +252,7 @@ UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name) {
     return &HuTexTbl[i];
 }
 
-UnkStruct_800CD2F8 *HuPalSearch(char *arg0, s16 arg1);
+UnkStruct_800CD2F8 *HuPalSearch(char *file, s16 nameNum);
 
 // Fill a texture entry from a "BMP1" chunk: size, format and pixel data. 24 bit images are converted to
 // RGBA16 using only their red byte, so they come out gray. Entry flag 1 marks an image too big for the texture memory to load in one go.
@@ -345,7 +345,7 @@ void HuTexSetup(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *tex) {
 
 u8 *HmfChunkFind(s32, void *, void *);
 u8 *HmfChunkNext(void *);
-void HuPalSetup(u8 *p, s32 arg1, UnkStruct_800CD2F8 *out);
+void HuPalSetup(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry);
 void HuMemDelayedFree(void *data);
 
 // Register every "PAL1" chunk of a model file, counting how often each palette is used.
@@ -482,8 +482,8 @@ s16 HuAnimDataRead(void *);
 
 // Create an animation player from the animation data and attach it to the named texture of one model,
 // or of every model if hmf is -1. Returns the player number, or -1.
-s32 HmfAnimCreate(HmfData *hmf, void *data, s32 arg2, char *name) {
-    s16 bank = arg2;
+s32 HmfAnimCreate(HmfData *hmf, void *data, s32 bankArg, char *name) {
+    s16 bank = bankArg;
 
     s16 id;
     s16 i;
@@ -900,7 +900,7 @@ void HmfAnimKill2(s16 player) {
     HmfAnimKill(player);
 }
 
-void HuMemDelayedFreeAllWithTag(s16 arg0);
+void HuMemDelayedFreeAllWithTag(s16 tag);
 
 // Free all animation data and mark all players free.
 void HmfAnimKillAll(void) {
@@ -917,7 +917,7 @@ void HmfAnimKillAll(void) {
     }
 }
 
-void HuMemDelayedFreeAllWithTag(s16 arg0);
+void HuMemDelayedFreeAllWithTag(s16 tag);
 
 // Forget all textures and palettes and free their memory.
 void HuTexKillAll(void) {
@@ -1080,7 +1080,7 @@ typedef struct UnkMtnHmf {
     /* 0xC8 */ u8 *unkC8;
 } UnkMtnHmf;
 
-s16 HuAnimDataFromTrack(s32 arg0, u8 *data);
+s16 HuAnimDataFromTrack(s32 file, u8 *track);
 
 // Create a player for each "VX" (texture swap) track in the file's "MTN1" chunks and attach it to the
 // texture it replaces. Returns 0 if there are none.

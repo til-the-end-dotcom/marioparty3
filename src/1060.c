@@ -1,3 +1,5 @@
+// The entry point and first threads of the game. Start with ultraMain.
+
 #include "common.h"
 #include "PR/os.h"
 

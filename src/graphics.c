@@ -28,7 +28,7 @@ extern void *nextFrameBuffer;
 extern void *currFrameBuffer;
 
 extern s32 *gUCodeAddresses;
-extern u32 D_800B19A0_main; // message count?
+extern u32 D_800B19A0_main; // minimum retraces per frame
 
 extern OSMesgQueue gSwapChainMesgQueue;
 extern void *gSwapChainInitMesg;
@@ -37,8 +37,8 @@ extern s16 gSwapChainMesgTotal;
 extern OSMesgQueue gMesgQueue;
 extern void *gMesgQueueInitMesg;
 
-extern u32 D_800D2094_main;         // Unk
-extern OSMesgQueue D_800CC3C0_main; // Another system's message queue
+extern u32 D_800D2094_main;         // retrace count
+extern OSMesgQueue D_800CC3C0_main; // the scheduler's task queue
 
 /* Initialize Graphics SwapChain */
 
@@ -95,16 +95,16 @@ void *HuGfxFreeFrameBufferGet(void) {
 
 // Graphics thread: wait for enough retraces, run the queued tasks, swap buffers.
 // A message on the second queue is the reset button: the thread then stops for good.
-void HuGfxThreadProc(void *arg0) {
-    unkSchedStruct sp10;
+void HuGfxThreadProc(void *unused) {
+    unkSchedStruct client;
     OSMesgQueue mesgQueue;
-    unkGraphicsMessage2 sp38;
-    unkSchedStruct sp58;
-    OSMesgQueue mesgQueue2;
-    unkGraphicsMessage2 sp68;
+    unkGraphicsMessage2 mesgBuf;
+    unkSchedStruct resetClient;
+    OSMesgQueue resetQueue;
+    unkGraphicsMessage2 resetMesgBuf;
     graphicsMessage *recvdMesg;
     void *pAvailableFrameBuffer;
-    s32 var_s4;
+    s32 lastRetrace;
     u32 i;
 
     swapChainTaskQueue *pSwapChain;
@@ -113,26 +113,26 @@ void HuGfxThreadProc(void *arg0) {
     recvdMesg = NULL;
     pSwapChain = &swapChainTask;
     pTask = &swapChainTask.task;
-    var_s4 = 0;
+    lastRetrace = 0;
 
-    osCreateMesgQueue(&mesgQueue, (OSMesg *)&sp38, 8);
-    AddSchedulerClient(&sp10, &mesgQueue, 1);
-    osCreateMesgQueue(&mesgQueue2, (OSMesg *)&sp68, 8);
-    AddSchedulerClient(&sp58, &mesgQueue2, 2);
+    osCreateMesgQueue(&mesgQueue, (OSMesg *)&mesgBuf, 8);
+    AddSchedulerClient(&client, &mesgQueue, 1);
+    osCreateMesgQueue(&resetQueue, (OSMesg *)&resetMesgBuf, 8);
+    AddSchedulerClient(&resetClient, &resetQueue, 2);
 
     while (TRUE) {
         do {
         recvmesg:
             osRecvMesg(&mesgQueue, NULL, 1);
-            if (osRecvMesg(&mesgQueue2, NULL, 0) == 0) {
+            if (osRecvMesg(&resetQueue, NULL, 0) == 0) {
                 while (TRUE)
                     ;
-            } // Infinite loop?
-            if ((D_800D2094_main - var_s4) < D_800B19A0_main) {
+            } // reset was pressed: stop here
+            if ((D_800D2094_main - lastRetrace) < D_800B19A0_main) {
                 goto recvmesg;
             }
 
-            var_s4 = D_800D2094_main;
+            lastRetrace = D_800D2094_main;
             HuProfIntReset();
             pAvailableFrameBuffer = HuGfxFreeFrameBufferGet();
         } while (pAvailableFrameBuffer == NULL);
@@ -145,7 +145,7 @@ void HuGfxThreadProc(void *arg0) {
             do {
 
                 osRecvMesg(&gSwapChainMesgQueue, (OSMesg)&recvdMesg, 1);
-                if (osRecvMesg(&mesgQueue2, NULL, 0) == 0) {
+                if (osRecvMesg(&resetQueue, NULL, 0) == 0) {
                     while (TRUE)
                         ;
                 } else {
@@ -182,7 +182,7 @@ void HuGfxThreadProc(void *arg0) {
 
         osViSwapBuffer(pAvailableFrameBuffer);
         if (D_800CC0A4_main == 0) {
-            if (osRecvMesg(&mesgQueue2, NULL, 0) == 0) {
+            if (osRecvMesg(&resetQueue, NULL, 0) == 0) {
                 while (TRUE)
                     ;
             }

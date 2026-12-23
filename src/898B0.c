@@ -1,3 +1,5 @@
+// Matrices that combine rotation, scale and translation, and one that aims the Z axis.
+
 #include "common.h"
 
 // Float matrix from rotation (degrees), one scale for all axes and translation.

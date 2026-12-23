@@ -1,3 +1,5 @@
+// Matrix inversion and nearest point on a triangle, used for collision.
+
 #include "common.h"
 #include "math.h"
 

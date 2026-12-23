@@ -8,12 +8,12 @@ void n_alSynNew(s32);
 void n_alSynDelete(void);
 
 // Set up the global audio driver, once.
-void n_alInit(s32 arg0, s32 arg1) {
+void n_alInit(s32 driver, s32 config) {
     if (D_800A2880_main == 0) {
-        D_800A2880_main = arg0;
+        D_800A2880_main = driver;
         if (D_800A2884_main == NULL) {
-            D_800A2884_main = (void *)arg0;
-            n_alSynNew(arg1);
+            D_800A2884_main = (void *)driver;
+            n_alSynNew(config);
         }
     }
 }

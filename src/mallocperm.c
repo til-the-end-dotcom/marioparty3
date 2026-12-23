@@ -1,3 +1,5 @@
+// The permanent heap: allocate, free and size queries over the block allocator.
+
 #include "common.h"
 #include "malloc.h"
 

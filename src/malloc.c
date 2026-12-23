@@ -1,3 +1,5 @@
+// The permanent heap: wrappers over the block allocator in mallocblock.c.
+
 #include "common.h"
 #include "malloc.h"
 

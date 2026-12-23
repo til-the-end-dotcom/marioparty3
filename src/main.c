@@ -1,3 +1,5 @@
+// The game thread and its main loop. Start with HuMainThread.
+
 #include "common.h"
 #include "malloc.h"
 #include "siman.h"
@@ -37,10 +39,10 @@ extern u32 D_800D2094_main;
 
 extern void GameBootProc(void);
 void InitScheduler(s32, s32);
-void HuGfxInit(void **arg1, s32 arg2, s32 arg3, u64 **arg4, s32 *arg5);
-void HuProfInit(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
+void HuGfxInit(void **frameBuffers, s32 bufferCount, s32 segment, u64 **stacks, s32 *ucodeTable);
+void HuProfInit(s16 ucodeNo, s16 gfxX, s16 gfxY, s16 intX, u16 intY);
 void InitSI(void);
-s16 InitController(s16 ch, s32 arg1);
+s16 InitController(s16 ch, s32 flags);
 void InitVibrator(void);
 void dmaInit(void);
 void FlushController(void);

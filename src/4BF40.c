@@ -1,3 +1,7 @@
+// Camera objects that build the view from the orbit values (CZoom, CRot, Center), the background
+// images that scroll with the camera, and the object that runs sound and music fades. Start with
+// omOutView, HuScrollBgCreate (background) and HuAudFadeCreate (fades).
+
 #include "common.h"
 #include "game/camera.h"
 
@@ -68,85 +72,85 @@ void omOutViewMulti(omObjData *object) {
 }
 
 typedef struct {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
 } UnkStruct_800D6A78;
 
 extern UnkStruct_800D6A78 D_800D6A78_main;
 void HuScrollBgCreateOnPlane(s32, s16, s32, f32, Vec *, Vec *);
 
 // HuScrollBgCreateOnPlane with the reference plane set to the ground (normal pointing up).
-void HuScrollBgCreate(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
-    D_800D6A78_main.unk0 = 0;
-    D_800D6A78_main.unk4 = 1.0f;
-    D_800D6A78_main.unk8 = 0;
-    HuScrollBgCreateOnPlane(arg0, arg1, arg2, arg3, arg4, arg5);
+void HuScrollBgCreate(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Vec *eye, Vec *target) {
+    D_800D6A78_main.x = 0;
+    D_800D6A78_main.y = 1.0f;
+    D_800D6A78_main.z = 0;
+    HuScrollBgCreateOnPlane(priority, sprite, drawFunc, fov, eye, target);
 }
 
 typedef struct UnkStruct_8004B7B0 {
-    /* 0x00 */ s16 unk00;
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ UnkStruct_800D6A78 unk20;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ HuCamera *unk30;
+    /* 0x00 */ s16 sprite;
+    /* 0x04 */ f32 scaleX;
+    /* 0x08 */ f32 scaleY;
+    /* 0x0C */ f32 baseScaleX;
+    /* 0x10 */ f32 baseScaleY;
+    /* 0x14 */ f32 baseZoom;
+    /* 0x18 */ f32 offsetX;
+    /* 0x1C */ f32 offsetY;
+    /* 0x20 */ UnkStruct_800D6A78 anchor;
+    /* 0x2C */ s32 drawFunc;
+    /* 0x30 */ HuCamera *cam;
 } UnkStruct_8004B7B0; // size: 0x34
 
 void HuScrollBgUpdate(omObjData *);
 void HuCamOrbitFromEye(Vec *, Vec *, f32 *, Vec *, Vec *);
 void HuViewPlaneHit(UnkStruct_800D6A78 *, UnkStruct_800D6A78 *);
 
-// Creates a background object for one camera. arg1 is its sprite group, arg2 the draw function,
-// arg3 the field of view, and arg4/arg5 the camera position and target.
-void HuScrollBgCreateOnPlane(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
+// Creates a background object for one camera, showing the given sprite group. drawFunc draws it;
+// fov, eye and target set up the camera.
+void HuScrollBgCreateOnPlane(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Vec *eye, Vec *target) {
     omObjData *obj;
     UnkStruct_8004B7B0 *w;
     HuCamera *cam;
     Mtx unused;
 
-    obj = omAddObj(arg0, 0, 0, -1, HuScrollBgUpdate);
+    obj = omAddObj(priority, 0, 0, -1, HuScrollBgUpdate);
     omSetStatBit(obj, 0xA0);
     w = HuMemAllocTag(sizeof(UnkStruct_8004B7B0), 0x7918);
     obj->data = w;
-    w->unk2C = arg2;
-    w->unk00 = arg1;
-    HuCamOrbitFromEye(arg4, arg5, &CZoom, &CRot, &Center);
-    Hu3DCamSetPerspective(0, arg3, 80.0f, 8000.0f);
+    w->drawFunc = drawFunc;
+    w->sprite = sprite;
+    HuCamOrbitFromEye(eye, target, &CZoom, &CRot, &Center);
+    Hu3DCamSetPerspective(0, fov, 80.0f, 8000.0f);
     cam = gCameraList;
-    HuViewPlaneHit(&w->unk20, &D_800D6A78_main);
-    w->unk14 = CZoom;
-    w->unk0C = cam->screenScale.x / 640.0f;
-    w->unk10 = cam->screenScale.y / 480.0f;
-    w->unk04 = w->unk0C;
-    w->unk08 = w->unk10;
-    w->unk30 = cam;
+    HuViewPlaneHit(&w->anchor, &D_800D6A78_main);
+    w->baseZoom = CZoom;
+    w->baseScaleX = cam->screenScale.x / 640.0f;
+    w->baseScaleY = cam->screenScale.y / 480.0f;
+    w->scaleX = w->baseScaleX;
+    w->scaleY = w->baseScaleY;
+    w->cam = cam;
 }
 
 extern UnkStruct_800D6A78 D_800CD2A8_main[4];
 void HuScrollBgCreateMultiOnPlane(u8, s32, s32, s32, f32, s32, s32);
 
 // HuScrollBgCreateMultiOnPlane with every camera's reference plane set to the ground.
-void HuScrollBgCreateMulti(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6) {
+void HuScrollBgCreateMulti(u8 count, s32 priority, s32 sprites, s32 drawFunc, f32 fov, s32 eye, s32 target) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800CD2A8_main[i].unk0 = 0;
-        D_800CD2A8_main[i].unk4 = 1.0f;
-        D_800CD2A8_main[i].unk8 = 0;
+        D_800CD2A8_main[i].x = 0;
+        D_800CD2A8_main[i].y = 1.0f;
+        D_800CD2A8_main[i].z = 0;
     }
-    HuScrollBgCreateMultiOnPlane(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+    HuScrollBgCreateMultiOnPlane(count, priority, sprites, drawFunc, fov, eye, target);
 }
 
 void HuScrollBgUpdateMulti(omObjData *);
 
 // Same as HuScrollBgCreateOnPlane for several cameras.
-void HuScrollBgCreateMultiOnPlane(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg5, s32 arg6) {
+void HuScrollBgCreateMultiOnPlane(u8 count, s32 priority, s32 sprites, s32 drawFunc, f32 fov, s32 eye, s32 target) {
     omObjData *obj;
     UnkStruct_8004B7B0 *w;
     HuCamera *cam;
@@ -155,28 +159,28 @@ void HuScrollBgCreateMultiOnPlane(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fo
     f32 near;
     f32 far;
 
-    obj = omAddObj((s16)arg1, 0, 0, -1, HuScrollBgUpdateMulti);
+    obj = omAddObj((s16)priority, 0, 0, -1, HuScrollBgUpdateMulti);
     omSetStatBit(obj, 0xA0);
     w = obj->data = HuMemAllocTag(count * sizeof(UnkStruct_8004B7B0), 0x7918);
-    HuCamOrbitFromEye((Vec *)arg5, (Vec *)arg6, &CZoom, &CRot, &Center);
+    HuCamOrbitFromEye((Vec *)eye, (Vec *)target, &CZoom, &CRot, &Center);
     near = 80.0f;
     far = 8000.0f;
     obj->work[0] = count;
     for (i = 0; i < count; i++, w++) {
         Hu3DCamSetPerspective(i, fov, near, far);
-        w->unk2C = arg3;
-        w->unk00 = ((s16 *)arg2)[i];
+        w->drawFunc = drawFunc;
+        w->sprite = ((s16 *)sprites)[i];
         CZoomM[i] = CZoom;
         CRotM[i] = CRot;
         CenterM[i] = Center;
         cam = &gCameraList[i];
-        HuViewPlaneHit(&w->unk20, &D_800CD2A8_main[i]);
-        w->unk14 = CZoom;
-        w->unk0C = cam->screenScale.x / 640.0f;
-        w->unk10 = cam->screenScale.y / 480.0f;
-        w->unk04 = w->unk0C;
-        w->unk08 = w->unk10;
-        w->unk30 = cam;
+        HuViewPlaneHit(&w->anchor, &D_800CD2A8_main[i]);
+        w->baseZoom = CZoom;
+        w->baseScaleX = cam->screenScale.x / 640.0f;
+        w->baseScaleY = cam->screenScale.y / 480.0f;
+        w->scaleX = w->baseScaleX;
+        w->scaleY = w->baseScaleY;
+        w->cam = cam;
     }
 }
 
@@ -203,7 +207,7 @@ typedef struct UnkStripDraw {
 } UnkStripDraw;
 
 // Draws the background image in strips, scaled and offset to follow the camera.
-void HuScrollBgDraw(UnkStripDraw *arg0) {
+void HuScrollBgDraw(UnkStripDraw *bg) {
     HuSprite *spr;
     u16 width;
     u16 height;
@@ -222,22 +226,22 @@ void HuScrollBgDraw(UnkStripDraw *arg0) {
     f32 step;
     f32 yEnd;
 
-    spr = HuSprGet(arg0->sprite, 0);
+    spr = HuSprGet(bg->sprite, 0);
     width = spr->unk_84->unk14;
     height = spr->unk_84->unk16;
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
-    ulx = arg0->cam->screenLeft;
-    uly = arg0->cam->screenTop;
-    lrx = arg0->cam->screenRight;
-    lry = arg0->cam->screenBottom;
+    ulx = bg->cam->screenLeft;
+    uly = bg->cam->screenTop;
+    lrx = bg->cam->screenRight;
+    lry = bg->cam->screenBottom;
     gDPSetScissorFrac(gMainGfxPos++, G_SC_NON_INTERLACE, ulx * 4.0f, uly * 4.0f, lrx * 4.0f, lry * 4.0f);
-    hw = width / 2.0f * arg0->scaleX;
-    hh = height / 2.0f * arg0->scaleY;
-    x0 = (lrx - ulx) / 2.0f - hw - arg0->x + ulx;
-    y = (lry - uly) / 2.0f - hh - arg0->y + uly;
-    x1 = (lrx - ulx) / 2.0f + hw - arg0->x + ulx;
-    y1 = (lry - uly) / 2.0f + hh - arg0->y + uly;
+    hw = width / 2.0f * bg->scaleX;
+    hh = height / 2.0f * bg->scaleY;
+    x0 = (lrx - ulx) / 2.0f - hw - bg->x + ulx;
+    y = (lry - uly) / 2.0f - hh - bg->y + uly;
+    x1 = (lrx - ulx) / 2.0f + hw - bg->x + ulx;
+    y1 = (lry - uly) / 2.0f + hh - bg->y + uly;
     rows = 0x800 / width - 1;
     x1 -= 1.0f;
     y1 -= 1.0f;
@@ -255,7 +259,7 @@ void HuScrollBgDraw(UnkStripDraw *arg0) {
                                t + rows, 0, G_TX_WRAP, G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gSPScisTextureRectangle(gMainGfxPos++, (s32)(x0 * 4.0f), (s32)(y * 4.0f), (s32)(x1 * 4.0f),
                                     (s32)((y + step) * 4.0f), G_TX_RENDERTILE, 0, t << 5,
-                                    (s32)(1024.0f / arg0->scaleX), (s32)(1024.0f / arg0->scaleY));
+                                    (s32)(1024.0f / bg->scaleX), (s32)(1024.0f / bg->scaleY));
         }
         y += step;
         if (lry <= y) {
@@ -297,16 +301,16 @@ void HuScrollBgUpdate(omObjData *object) {
     Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
     Hu3DCamUpdateMtx(0);
     dist = HuSqrtf((Center.x - pos.x) * (Center.x - pos.x) + (Center.y - pos.y) * (Center.y - pos.y) + (Center.z - pos.z) * (Center.z - pos.z));
-    w->unk04 = w->unk14 / dist * w->unk0C;
-    w->unk08 = w->unk14 / dist * w->unk10;
+    w->scaleX = w->baseZoom / dist * w->baseScaleX;
+    w->scaleY = w->baseZoom / dist * w->baseScaleY;
     HuViewPlaneHit(&hit, &D_800D6A78_main);
     Hu3DCam3DToViewport(0, &hit, a);
-    Hu3DCam3DToViewport(0, &w->unk20, b);
-    w->unk18 = (a[0] - b[0]) * w->unk0C;
-    w->unk1C = (a[1] - b[1]) * w->unk10;
-    if (w->unk2C != 0) {
+    Hu3DCam3DToViewport(0, &w->anchor, b);
+    w->offsetX = (a[0] - b[0]) * w->baseScaleX;
+    w->offsetY = (a[1] - b[1]) * w->baseScaleY;
+    if (w->drawFunc != 0) {
         HuScrollBgSetupGfx();
-        ((void (*)(UnkStruct_8004B7B0 *))w->unk2C)(w);
+        ((void (*)(UnkStruct_8004B7B0 *))w->drawFunc)(w);
         gSPEndDisplayList(gMainGfxPos++);
     }
 }
@@ -344,15 +348,15 @@ void HuScrollBgUpdateMulti(omObjData *object) {
         Hu3DCamSetPositionOrientation(i, &pos, &at, &up);
         Hu3DCamUpdateMtx(i);
         dist = HuSqrtf((CenterM[i].x - pos.x) * (CenterM[i].x - pos.x) + (CenterM[i].y - pos.y) * (CenterM[i].y - pos.y) + (CenterM[i].z - pos.z) * (CenterM[i].z - pos.z));
-        w->unk04 = w->unk14 / dist * w->unk0C;
-        w->unk08 = w->unk14 / dist * w->unk10;
+        w->scaleX = w->baseZoom / dist * w->baseScaleX;
+        w->scaleY = w->baseZoom / dist * w->baseScaleY;
         HuViewPlaneHit(&hit, &D_800CD2A8_main[i]);
         Hu3DCam3DToViewport(0, &hit, a);
-        Hu3DCam3DToViewport(0, &w->unk20, b);
-        w->unk18 = (a[0] - b[0]) * w->unk0C;
-        w->unk1C = (a[1] - b[1]) * w->unk10;
-        if (w->unk2C != 0) {
-            ((void (*)(UnkStruct_8004B7B0 *))w->unk2C)(w);
+        Hu3DCam3DToViewport(0, &w->anchor, b);
+        w->offsetX = (a[0] - b[0]) * w->baseScaleX;
+        w->offsetY = (a[1] - b[1]) * w->baseScaleY;
+        if (w->drawFunc != 0) {
+            ((void (*)(UnkStruct_8004B7B0 *))w->drawFunc)(w);
             if (i != object->work[0] - 1) {
                 gDPPipeSync(gMainGfxPos++);
             }
@@ -379,11 +383,11 @@ void HuViewPlaneHit(UnkStruct_800D6A78 *out, UnkStruct_800D6A78 *normal) {
     dx = (eye.x - Center.x) / dist;
     dy = (eye.y - Center.y) / dist;
     dz = (eye.z - Center.z) / dist;
-    dist = dx * normal->unk0 + dy * normal->unk4 + dz * normal->unk8;
-    t = (-eye.x * normal->unk0 + -eye.y * normal->unk4 + -eye.z * normal->unk8) / dist;
-    out->unk0 = dx * t + eye.x;
-    out->unk4 = dy * t + eye.y;
-    out->unk8 = dz * t + eye.z;
+    dist = dx * normal->x + dy * normal->y + dz * normal->z;
+    t = (-eye.x * normal->x + -eye.y * normal->y + -eye.z * normal->z) / dist;
+    out->x = dx * t + eye.x;
+    out->y = dy * t + eye.y;
+    out->z = dz * t + eye.z;
 }
 
 // Converts a camera position and target into zoom, rotation and center.
@@ -426,34 +430,34 @@ void omPracticeQuitCreate() {
 }
 
 // Counts down, then sets D_800D530C_main every update.
-void omPracticeQuitUpdate(omObjData *arg0) {
-    u32 *temp_v1;
+void omPracticeQuitUpdate(omObjData *object) {
+    u32 *count;
 
-    temp_v1 = arg0->work;
-    if (arg0->work[0] == 0) {
+    count = object->work;
+    if (object->work[0] == 0) {
         D_800D530C_main = 1;
         return;
     }
-    *temp_v1 -= 1;
+    *count -= 1;
 }
 
 typedef struct UnkStruct_8004CF30 {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ void *unk04;
-    /* 0x08 */ void *unk08;
-    /* 0x0C */ void *unk0C;
-    /* 0x10 */ u8 *unk10;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
+    /* 0x00 */ void *fadeVol;
+    /* 0x04 */ void *fadeStep;
+    /* 0x08 */ void *holdVol;
+    /* 0x0C */ void *holdStep;
+    /* 0x10 */ u8 *flags;
+    /* 0x14 */ s16 musFadeF0;
+    /* 0x16 */ s16 musFadeF1;
     /* 0x18 */ s16 unk18;
     /* 0x1A */ s16 unk1A;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ s16 unk34;
+    /* 0x1C */ f32 musStep0;
+    /* 0x20 */ f32 musStep1;
+    /* 0x24 */ f32 musLimit0;
+    /* 0x28 */ f32 musLimit1;
+    /* 0x2C */ f32 musVol0;
+    /* 0x30 */ f32 musVol1;
+    /* 0x34 */ s16 resumeMusic;
 } UnkStruct_8004CF30; // size: 0x38
 
 extern omObjData *D_800D6A40_main;
@@ -471,24 +475,24 @@ void HuAudFadeCreate(void) {
     w = D_800D6A40_main->data;
     HuSndConfigCopy(&D_800D1398_main);
     D_800A1910_main = D_800D1398_main.unk56;
-    w->unk00 = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->unk04 = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->unk08 = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->unk0C = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->unk10 = HuMemAllocTag(D_800A1910_main, 0x7918);
+    w->fadeVol = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
+    w->fadeStep = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
+    w->holdVol = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
+    w->holdStep = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
+    w->flags = HuMemAllocTag(D_800A1910_main, 0x7918);
     omSetStatBit(D_800D6A40_main, 0xA0);
     for (i = 0; i < D_800A1910_main; i++) {
-        w->unk10[i] = 0;
+        w->flags[i] = 0;
     }
-    w->unk14 = 0;
-    w->unk24 = -1.0f;
-    w->unk1C = 0;
+    w->musFadeF0 = 0;
+    w->musLimit0 = -1.0f;
+    w->musStep0 = 0;
     w->unk18 = 0;
-    w->unk16 = 0;
-    w->unk28 = -1.0f;
-    w->unk20 = 0;
+    w->musFadeF1 = 0;
+    w->musLimit1 = -1.0f;
+    w->musStep1 = 0;
     w->unk1A = 0;
-    w->unk34 = -1;
+    w->resumeMusic = -1;
 }
 
 extern u16 D_800A1906_main;
@@ -508,65 +512,65 @@ void HuAudFadeProc(omObjData *obj) {
 
     w = D_800D6A40_main->data;
     for (i = 0; i < D_800A1910_main; i++) {
-        flags = w->unk10[i];
+        flags = w->flags[i];
         playing = HuSndSeStateGet(i);
         if (flags & 2) {
             if (playing == 0) {
-                w->unk10[i] &= ~1;
-                w->unk10[i] &= ~4;
+                w->flags[i] &= ~1;
+                w->flags[i] &= ~4;
             } else if (flags & 4) {
-                ((f32 *)w->unk08)[i] -= ((f32 *)w->unk0C)[i];
-                if (((f32 *)w->unk08)[i] <= 0.0f) {
-                    ((f32 *)w->unk08)[i] = 0.0f;
+                ((f32 *)w->holdVol)[i] -= ((f32 *)w->holdStep)[i];
+                if (((f32 *)w->holdVol)[i] <= 0.0f) {
+                    ((f32 *)w->holdVol)[i] = 0.0f;
                     HuSndSeVolSet(i, 0);
-                    w->unk10[i] &= ~4;
+                    w->flags[i] &= ~4;
                 } else {
-                    HuSndSeVolSet(i, ((f32 *)w->unk08)[i]);
+                    HuSndSeVolSet(i, ((f32 *)w->holdVol)[i]);
                 }
             }
-        } else if (w->unk10[i] & 1) {
+        } else if (w->flags[i] & 1) {
             if (playing == 0) {
-                w->unk10[i] &= ~1;
+                w->flags[i] &= ~1;
             } else {
-                ((f32 *)w->unk00)[i] -= ((f32 *)w->unk04)[i];
-                if (((f32 *)w->unk00)[i] <= 0.0f) {
-                    ((f32 *)w->unk00)[i] = 0.0f;
+                ((f32 *)w->fadeVol)[i] -= ((f32 *)w->fadeStep)[i];
+                if (((f32 *)w->fadeVol)[i] <= 0.0f) {
+                    ((f32 *)w->fadeVol)[i] = 0.0f;
                     HuSndSeVolSet(i, 0);
                     HuSndSeStop(i);
-                    w->unk10[i] &= ~1;
+                    w->flags[i] &= ~1;
                 } else {
-                    HuSndSeVolSet(i, ((f32 *)w->unk00)[i]);
+                    HuSndSeVolSet(i, ((f32 *)w->fadeVol)[i]);
                 }
             }
         }
     }
-    if ((D_800A1906_main & 0x10) && w->unk34 >= 0) {
-        HuAudSeqVolFadeIn(w->unk34);
-        w->unk34 = -1;
+    if ((D_800A1906_main & 0x10) && w->resumeMusic >= 0) {
+        HuAudSeqVolFadeIn(w->resumeMusic);
+        w->resumeMusic = -1;
     }
-    if (w->unk14 == 1) {
-        v = w->unk2C += w->unk1C;
-        if (w->unk1C < 0.0f) {
+    if (w->musFadeF0 == 1) {
+        v = w->musVol0 += w->musStep0;
+        if (w->musStep0 < 0.0f) {
             if (v < 0.0f) {
-                v = w->unk2C = 0.0f;
-                w->unk14 = 0;
+                v = w->musVol0 = 0.0f;
+                w->musFadeF0 = 0;
             }
-        } else if (w->unk24 < v) {
-            v = w->unk2C = w->unk24;
-            w->unk14 = 0;
+        } else if (w->musLimit0 < v) {
+            v = w->musVol0 = w->musLimit0;
+            w->musFadeF0 = 0;
         }
         HuSndMusVolSet(D_800CDBC8_main, v);
     }
-    if (w->unk16 == 1) {
-        v = w->unk30 += w->unk20;
-        if (w->unk20 < 0.0f) {
+    if (w->musFadeF1 == 1) {
+        v = w->musVol1 += w->musStep1;
+        if (w->musStep1 < 0.0f) {
             if (v < 0.0f) {
-                v = w->unk30 = 0.0f;
-                w->unk16 = 0;
+                v = w->musVol1 = 0.0f;
+                w->musFadeF1 = 0;
             }
-        } else if (w->unk28 < v) {
-            v = w->unk30 = w->unk28;
-            w->unk16 = 0;
+        } else if (w->musLimit1 < v) {
+            v = w->musVol1 = w->musLimit1;
+            w->musFadeF1 = 0;
         }
         HuSndMusVolSet(D_800D037E_main, v);
     }

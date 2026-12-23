@@ -533,8 +533,8 @@ void HmfFree(HmfLoadData *hmf) {
     HuMemFree(hmf->unk60);
 }
 
-// Load the skeleton with the number at arg1 from the SKL1 chunks.
-s16 HmfSkeletonLoad(HmfLoadData *hmf, void *arg1) {
+// Load the skeleton with the number at idPtr from the SKL1 chunks.
+s16 HmfSkeletonLoad(HmfLoadData *hmf, void *idPtr) {
     u8 *data;
     u8 *argData;
     HmfSkeletonData *entry;
@@ -545,7 +545,7 @@ s16 HmfSkeletonLoad(HmfLoadData *hmf, void *arg1) {
     s32 value2;
     s32 value3;
 
-    argData = arg1;
+    argData = idPtr;
     target = (argData[0] << 8) + argData[1];
     data = hmf->unk34;
     while (data < hmf->unk30) {
@@ -638,7 +638,7 @@ s16 HmfSkeletonLoad(HmfLoadData *hmf, void *arg1) {
 }
 
 // Find the OBJ1 record with id recordId and return its index among records of its own kind.
-s16 HmfRecordIndexFind(void *arg0, s16 recordId) {
+s16 HmfRecordIndexFind(void *unused, s16 recordId) {
     u8 *base;
     u8 *data;
     s16 recordCount;
@@ -847,7 +847,7 @@ s16 HmfAttributeLoad(HmfLoadData *hmf) {
 }
 
 // Load one motion record: its list of targets and its key data.
-s16 HmfMotionLoad(HmfLoadData *hmf, u16 motion, void *arg2) {
+s16 HmfMotionLoad(HmfLoadData *hmf, u16 motion, void *motData) {
     u8 *data;
     HmfMotionData *entry;
     s16 count;
@@ -857,7 +857,7 @@ s16 HmfMotionLoad(HmfLoadData *hmf, u16 motion, void *arg2) {
     s32 value3;
     s16 i;
 
-    data = arg2;
+    data = motData;
     entry = &hmf->unk80[motion];
     entry->unk00 = count2 = (data[0] << 8) + data[1];
     count = count2;
@@ -971,12 +971,12 @@ u8 *HmfChunkFind(s32 tag, void *start, void *end) {
     return NULL;
 }
 
-// Return the address after the chunk whose size field starts at arg0.
-void *HmfChunkNext(void *arg0) {
+// Return the address after the chunk whose size field starts at sizePtr.
+void *HmfChunkNext(void *sizePtr) {
     u8 *data;
     s32 value;
 
-    data = arg0;
+    data = sizePtr;
     value = data[1] << 0x10;
     value += data[2] << 8;
     value += data[3];
@@ -1461,7 +1461,7 @@ void HmfPointLoad(HmfLoadData *hmf, void *record, s16 index) {
 }
 
 // Read the model's camera: the named points used for its position, target and up vector, and one more value.
-s32 HmfCameraLoad(HmfLoadData *hmf, void *arg1) {
+s32 HmfCameraLoad(HmfLoadData *hmf, void *camData) {
     char buf[0x20];
     u8 *data;
     HmfData_UnkBC *cam;
@@ -1469,7 +1469,7 @@ s32 HmfCameraLoad(HmfLoadData *hmf, void *arg1) {
     s16 m;
     s32 temp1, temp2, temp3, temp4;
 
-    data = arg1;
+    data = camData;
     cam = hmf->unkBC;
     id = HmfStringGet(hmf, buf, (data[0] << 8) + data[1]);
     for (m = 0; m < hmf->unk26; m++) {

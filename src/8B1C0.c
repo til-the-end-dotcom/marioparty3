@@ -1,3 +1,5 @@
+// Scale and translation matrices, float and fixed point.
+
 #include "common.h"
 
 // Float scale matrix.

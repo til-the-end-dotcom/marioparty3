@@ -42,15 +42,15 @@ s32 _InitController(u16 *channel) {
     return 0;
 }
 
-// Set up controller reading. Bit 0 of arg1 reads automatically every retrace.
+// Set up controller reading. Bit 0 of flags reads automatically every retrace.
 // Returns the number of controllers.
-s16 InitController(s16 ch, s32 arg1) {
+s16 InitController(s16 ch, s32 flags) {
     unkMesg siMesg;
     RequestSIFunction(&siMesg, (void *)&_InitController, &ch, 1);
 
     D_800ABF9C_main = 0;
 
-    if (arg1 & 1) {
+    if (flags & 1) {
         SetAutoReadController();
     }
 
@@ -62,7 +62,7 @@ s16 InitController(s16 ch, s32 arg1) {
 }
 
 // Read the pads into the ring. Runs on the SI thread. Skipped if the ring is full.
-s32 _ReadController(s32 arg0) {
+s32 _ReadController(s32 unused) {
     osRecvMesg(&D_800ABFA0_main, 0, 1);
 
     if (D_800ABF80_main < 8) {

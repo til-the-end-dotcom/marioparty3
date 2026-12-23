@@ -1,3 +1,5 @@
+// libultra audio: ADPCM sample loading and decoding.
+
 #include "common.h"
 
 #include "PR/synthInternals.h"

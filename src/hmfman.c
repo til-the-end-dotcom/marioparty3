@@ -99,10 +99,10 @@ extern u8 D_800D0599_main;
 extern u8 D_800D41C4_main;
 extern u8 D_800CDA84_main;
 void *HuTexSearchByName(HmfData *, char *);
-void Hu3DObjVtxBlend(HmfData *arg0, HmfData *arg1, f32 arg2, s16 arg3, s16 arg4, s32 arg5);
-void Hu3DExplodeSimple(HmfData *hmf, f32 arg1, f32 arg2, s32 arg3, u16 arg4);
-void Hu3DExplodeScatter(HmfData *hmf, f32 arg1, f32 arg2, s32 arg3, u16 arg4);
-void Hu3DExplodeSpin(HmfData *hmf, f32 arg1, f32 arg2, s32 arg3, u16 arg4);
+void Hu3DObjVtxBlend(HmfData *hmf, HmfData *other, f32 t, s16 objIdx, s16 otherObjIdx, s32 all);
+void Hu3DExplodeSimple(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 groupNum);
+void Hu3DExplodeScatter(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 groupNum);
+void Hu3DExplodeSpin(HmfData *hmf, f32 shrink, f32 spread, s32 firstGroup, u16 groupNum);
 void HmfAnimFlagSet(s16, u8, u8);
 void HmfAnimTimeSet(s16, s16);
 
@@ -110,10 +110,10 @@ const char D_800A6BB8_main[] = "%x\n";
 const char D_800A6BBC_main[] = "Model Entry Over!\n";
 
 // Start the model manager: graphics setup, then an empty model table.
-void Hu3DInit(void *arg0, void *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5) {
+void Hu3DInit(void *allocFunc, void *freeFunc, u16 vtxBufNum, u16 gfxBufNum, u16 mtxBufNum, u8 frameNum) {
     s16 modelId;
 
-    Hu3DGfxInit(arg0, arg1, arg2, arg3, arg4, arg5);
+    Hu3DGfxInit(allocFunc, freeFunc, vtxBufNum, gfxBufNum, mtxBufNum, frameNum);
     Hu3DMotionInit();
     HmfModelData = HuMemAlloc(HU3D_MODEL_MAX * sizeof(HmfModel));
     for (modelId = 0; modelId < HU3D_MODEL_MAX; modelId++) {
@@ -132,7 +132,7 @@ void Hu3DInit(void *arg0, void *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5) {
 
 // Load model data into a free slot. Returns the model id, or -1 if the table is full.
 // Data starting "MT" is motion data rather than geometry.
-s16 Hu3DModelCreate(u8 *data, u32 arg1) {
+s16 Hu3DModelCreate(u8 *data, u32 attr) {
     HmfModel *modelP;
     HmfData *hmf;
     void *motData;
@@ -162,13 +162,13 @@ s16 Hu3DModelCreate(u8 *data, u32 arg1) {
         hmf->unk98 = NULL;
         if (data[2] == 'N' && data[3] == 'X') {
             modelP->unk02 = Hu3DMotionFileEntry(data);
-            arg1 &= ~(0x10 | 0x1);
+            attr &= ~(0x10 | 0x1);
         } else {
             motData = data + 8;
             if (data[8] == 'M') {
                 if (data[9] == 'T' && data[10] == 'N' && data[11] == 'X') {
                     modelP->unk02 = Hu3DMotionFileEntry(motData);
-                    arg1 &= ~0x11;
+                    attr &= ~0x11;
                     motData = HmfChunkNext(data + 12);
                 } else {
                     modelP->unk02 = 0xFF;
@@ -179,15 +179,15 @@ s16 Hu3DModelCreate(u8 *data, u32 arg1) {
             modelP->unk08 = HuVtxAnmCreate(data, motData);
         }
     } else {
-        Hmfload(hmf, data, arg1);
+        Hmfload(hmf, data, attr);
         if (hmf->unk38 != 0) {
             HuMemSetTag(hmf->unk50, D_800CDD6A_main);
             modelP->unk10 = Hu3DGridCreate(modelId);
         } else {
             modelP->unk10 = -1;
         }
-        hmf->unk00 = (arg1 >> 10) & 7;
-        modelP->unk18 = arg1;
+        hmf->unk00 = (attr >> 10) & 7;
+        modelP->unk18 = attr;
         modelP->unk02 = Hu3DMotionEntry(data, hmf);
         if (modelP->unk02 != 0xFF) {
             if (hmf->unk14 == 0) {
@@ -198,19 +198,19 @@ s16 Hu3DModelCreate(u8 *data, u32 arg1) {
         }
     }
     if (hmf->unk14 == 0) {
-        arg1 |= 4;
+        attr |= 4;
     }
 skip:
-    modelP->unk18 = arg1;
-    if (arg1 & 8) {
+    modelP->unk18 = attr;
+    if (attr & 8) {
         gFreeFunc(data);
     }
-    if (arg1 & 1) {
+    if (attr & 1) {
         D_800C9940_main = modelP->unk18;
         Hu3DModelBuild(hmf);
     }
     hmf->unk0B = 1;
-    if (arg1 & 0x10) {
+    if (attr & 0x10) {
         for (objIdx = 0; objIdx < hmf->unk10; objIdx++) {
             if (hmf->unk60[objIdx].unk50 & 0x06000000) {
                 break;
@@ -406,8 +406,8 @@ s16 Hu3DHookFuncCreate(s32 attr, void (*hook)(Gfx **, s32, s32), u8 mode) {
     return modelId;
 }
 
-void Hu3DGridKill(s16 arg0);
-void HuVtxAnmKill(s32 arg0);
+void Hu3DGridKill(s16 grid);
+void HuVtxAnmKill(s32 id);
 void HuTexRelease(HmfData *hmf);
 
 // Delete a model. Shared data is freed only when its last user goes.
@@ -510,7 +510,7 @@ extern Gfx D_800A09C8_main[];
 extern s32 D_800D1FF8_main;
 extern s16 D_800D418E_main;
 extern u8 D_800CD6A6_main;
-Gfx *Hu3DLayerDraw(Gfx *arg0, s16 arg1, u16 arg2);
+Gfx *Hu3DLayerDraw(Gfx *taskStart, s16 layer, u16 cameraMask);
 void Hu3DCamMotionApply(s16);
 void Hu3DSortListInit(void);
 void Hu3DModelLodUpdate(s16);
@@ -532,7 +532,7 @@ Gfx *Hu3DSortListDraw(s16 camera, Gfx *setup, Gfx *init);
 
 // Draw one frame: for each camera, place and animate every visible model and build
 // its display list. Then advance motion times and add the wipe and debug text.
-void Hu3DExec(void **arg0, u16 frames) {
+void Hu3DExec(void **frameBuffers, u16 frames) {
     Mtx mtx;
     f32 scaleMtx[4][4];
     f32 mf[4][4];
@@ -766,7 +766,7 @@ void Hu3DExec(void **arg0, u16 frames) {
         gMainGfxPos = pfDrawFonts(gMainGfxPos);
         gDPFullSync(gMainGfxPos++);
         gSPEndDisplayList(gMainGfxPos++);
-        HuGfxTaskQueue(gfx, D_800CE19A_main, 1, arg0, 0x309);
+        HuGfxTaskQueue(gfx, D_800CE19A_main, 1, frameBuffers, 0x309);
         D_800A08B0_main++;
     }
 }
@@ -1683,7 +1683,7 @@ void Hu3DModelExtraTexSet(s16 modelId, char *texName) {
     hmf->unk9C = HuTexSearchByName(hmf, texName);
 }
 
-f32 Hu3DMotionTimeNext(HmfModelData_Unk64_Unk8C_Struct *arg0, u16 flags, f32 cur, f32 start, f32 speed);
+f32 Hu3DMotionTimeNext(HmfModelData_Unk64_Unk8C_Struct *motion, u16 flags, f32 cur, f32 start, f32 speed);
 
 // Advance the motion, blend target and overlay motion times.
 void Hu3DMotionNext(HmfModel *model, u16 frames) {

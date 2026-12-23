@@ -1,8 +1,10 @@
+// libultra audio: the effects bus, reverb and chorus, and voice set-up.
+
 #include "common.h"
 #include "PR/sndp.h"
 #include "PR/synthInternals.h"
 
-Acmd *n_alEnvmixerPull(ALFilter *source, s32 arg1, Acmd *ptr);
+Acmd *n_alEnvmixerPull(ALFilter *source, s32 sampleOffset, Acmd *ptr);
 
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 
@@ -130,7 +132,7 @@ Acmd *n_loadBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *
 
 // libultra audio: clears the auxiliary bus buffers and mixes every voice into them.
 // The field is called mainBus in this struct, but it is the auxiliary bus (see 6C3C0.c).
-Acmd *n_alAuxBusPull(s32 arg0, Acmd *cmdList) {
+Acmd *n_alAuxBusPull(s32 sampleOffset, Acmd *cmdList) {
     Acmd *ptr = cmdList;
     ALMainBus *m = D_800A2884_main->mainBus;
     ALFilter **sources = m->sources;
@@ -138,7 +140,7 @@ Acmd *n_alAuxBusPull(s32 arg0, Acmd *cmdList) {
 
     aClearBuffer(ptr++, 0x7C0, 0x2E0);
     for (i = 0; i < m->sourceCount; i++) {
-        ptr = n_alEnvmixerPull(sources[i], arg0, ptr);
+        ptr = n_alEnvmixerPull(sources[i], sampleOffset, ptr);
     }
     return ptr;
 }

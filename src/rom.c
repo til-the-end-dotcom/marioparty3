@@ -59,7 +59,7 @@ s32 dmaRead(u32 src, u8 *dest, s32 size) {
 s32 dmaReadOvl(u32 src, u8 *dest, s32 size) {
     OSIoMesg msg;
     s32 curBlockOffset;
-    u32 var_v1;
+    u32 chunkSize;
     s32 err;
 
     osInvalICache(dest, OS_DCACHE_ROUNDUP_SIZE(size));
@@ -67,11 +67,11 @@ s32 dmaReadOvl(u32 src, u8 *dest, s32 size) {
 
     curBlockOffset = 0;
     while (size > 0) {
-        var_v1 = size;
+        chunkSize = size;
         if (size > 0x4000) {
-            var_v1 = 0x4000;
+            chunkSize = 0x4000;
         }
-        err = dmaStart(&msg, 0, 0, &((u8*)src)[curBlockOffset], &dest[curBlockOffset], var_v1, &D_800B29F0_main);
+        err = dmaStart(&msg, 0, 0, &((u8*)src)[curBlockOffset], &dest[curBlockOffset], chunkSize, &D_800B29F0_main);
 
         if (err != 0) {
             return err;

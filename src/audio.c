@@ -65,7 +65,7 @@ extern u16 D_800D5558_main[4];
 extern s16 D_800D1244_main[];
 extern s16 D_800B23D0_main[];
 s32 HuSndMusStateGet(s16);
-s32 HuSndSeStateGet(s16 arg0);
+s32 HuSndSeStateGet(s16 channel);
 s32 HuSndSeChanFind(s16);
 void HuSndSeVolSet(s32, s16);
 void HuSndMusTempoSet(s16, s16);

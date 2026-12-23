@@ -157,7 +157,7 @@ void HuWinFrameDraw(u8 *buf, s16 w, s16 h);
 // Open a window and return its id, or -1 if all slots are in use.
 // flags: 1 no border, 2 center on screen, 4 do not clamp to the screen, 8 no background,
 // 0x10 rounded corners.
-s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
+s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
     TextWindow *window;
     HuSprite *sprite;
     s16 winId;
@@ -371,7 +371,7 @@ void HuWinFrameRound(u8 *buf, s32 width, s32 height) {
     }
 }
 
-s16 HuWinMesWidthGet(s32 arg0);
+s16 HuWinMesWidthGet(s32 mess);
 void HuWinArrowDispOff(s16 win);
 
 // Start printing a message (an id or a pointer) in a window.
@@ -2495,8 +2495,6 @@ void HuWinStyledPriSet(s16 winId, s32 priority) {
 s32 HuWinPortraitCreate(s16 portrait, s32 x, s32 y, s32 width, s32 height, u16 flags) {
     TextWindow *window;
     s32 winId;
-    s32 temp_s0_2;
-    s32 temp_s1;
     s32 fullWidth = width + 2;
 
     if ((portrait != -1) & (height < 0x30)) {

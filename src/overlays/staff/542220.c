@@ -1,13 +1,14 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "staff.h"
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void HuParticleFlagSet(s16, s32, s32);
 s32 HuParticleFlagGet(s16);
 void HuParticleCountSet(s16, s32);
-void func_8010F04C_staff(s16, u32);
-void func_8010F3E4_staff(s16, f32, f32, f32, f32, f32, f32, s32, s32, s32);
-void func_8010F4C4_staff(s16);
-void func_8010F9D4_staff(s16);
+void staff_SetBurstPicture(s16, u32);
+void staff_EmitSpark(s16, f32, f32, f32, f32, f32, f32, s32, s32, s32);
+void staff_UpdateBurst(s16);
+void staff_UpdateTrail(s16);
 
 typedef struct SplinePath {
     s16 n;
@@ -53,26 +54,26 @@ typedef struct StaffModelDef {
     /* 0x0C */ char unk0C[0x1C];
 } StaffModelDef; // sizeof 0x28
 
-void func_80105E6C_staff(StaffModelDef *, s16 *, s32);
-void func_8010C680_staff(s16 *, s32 *, f32 *, void *);
-void func_8010C8F4_staff(UnkStaff_1 *);
-void func_8010CD74_staff(UnkStaff_1 *);
-void func_8010CFD4_staff(UnkStaff *);
-extern f32 D_80110534_staff;
-extern s8 D_80110538_staff;
-extern StaffModelDef D_80110FF4_staff[];
-extern Vec D_80111534_staff;
-extern Vec D_80111540_staff;
-extern f32 D_80111560_staff;
-extern f32 D_80111564_staff;
-extern s32 D_8011053C_staff;
+void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
+void staff_CameraModelMove(s16 *, s32 *, f32 *, void *);
+void staff_DancerMove(UnkStaff_1 *);
+void staff_DancerCreate(UnkStaff_1 *);
+void staff_StatueCreate(UnkStaff *);
+extern f32 staff_CameraFov;
+extern s8 staff_CameraFixedF;
+extern StaffModelDef staff_StatueSceneModelList[];
+extern Vec staff_CameraFixedTarget;
+extern Vec staff_CameraFixedEye;
+extern f32 staff_CameraFar;
+extern f32 staff_CameraNear;
+extern s32 staff_RandSeed;
 
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
 } UnkBufferHeader;
 
-static void func_8010615C_staff(void);
+static void staff_CameraApply(void);
 
 typedef struct ResultFadeWork {
     char unk_00[0x18];
@@ -81,7 +82,7 @@ typedef struct ResultFadeWork {
     s32 unk_20;
     char unk_24[0x28];
 } ResultFadeWork;
-void func_8010FB88_staff(void);
+void staff_SpiralSparksProcess(void);
 
 typedef struct StaffSprEntry {
     /* 0x00 */ void *unk00;
@@ -107,22 +108,23 @@ typedef struct StaffResultWork {
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ f32 unk_48;
 } StaffResultWork; // sizeof 0x4C
-void func_8010DF34_staff(void);
+void staff_FireworkProcess(void);
 
-extern Vec D_80110FA0_staff[];
+extern Vec staff_DancerPosList[];
 
-extern s16 D_80111512_staff;
-extern u16 D_80111514_staff;
-extern s16 D_80111530_staff;
-extern s16 D_8011154C_staff;
-extern s16 D_8011155C_staff;
-extern Vec D_80111550_staff;
-void func_80105BD4_staff(omObjData *);
-void func_80106720_staff(void);
-void func_80106C50_staff(void);
-void func_80106E20_staff(void);
+extern s16 staff_ExitType;
+extern u16 staff_FireworkSetNo;
+extern s16 staff_ExitWipeType;
+extern s16 staff_ExitWipeTime;
+extern s16 staff_BackBoardF;
+extern Vec staff_CameraRot;
+void staff_ExitWatch(omObjData *);
+void staff_CameraProc(void);
+void staff_MgSetupInit(void);
+void staff_CreditsProc(void);
 
-void func_801059A0_staff(void) {
+// Set up the camera and lights, then start the credits.
+void staff_OvlEntry(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
     HmfSprInit(25);
@@ -130,18 +132,18 @@ void func_801059A0_staff(void) {
     HuWinInit();
     omSysObjInit();
     D_800CD280_main = 0;
-    D_80111564_staff = 80.0f;
-    D_80111560_staff = 6000.0f;
-    D_80110534_staff = 58.0f;
+    staff_CameraNear = 80.0f;
+    staff_CameraFar = 6000.0f;
+    staff_CameraFov = 58.0f;
     Hu3DCamSetPerspective(0, 58.0f, 80.0f, 6000.0f);
-    D_80111550_staff.x = 0.0f;
-    D_80111550_staff.y = 0.0f;
-    D_80111550_staff.z = 0.0f;
+    staff_CameraRot.x = 0.0f;
+    staff_CameraRot.y = 0.0f;
+    staff_CameraRot.z = 0.0f;
     CRot.x = 0.0f;
     CRot.y = 0.0f;
     CRot.z = 0.0f;
-    func_8010615C_staff();
-    omAddObj(10000, 0, 0, -1, func_80105BD4_staff);
+    staff_CameraApply();
+    omAddObj(10000, 0, 0, -1, staff_ExitWatch);
     HmfLightMaxSet(3);
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightDirSet(2, 0.0f, 0.0f, 100.0f);
@@ -149,54 +151,56 @@ void func_801059A0_staff(void) {
     HmfLightDirSet(3, 0.0f, 100.0f, 0.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     Hu3DBGColorSet(0, 0, 0);
-    omPrcSetStatBit(omAddPrcObj(func_80106720_staff, 0x1100, 0x400, 0), 0xA0);
-    D_8011155C_staff = 0;
-    func_80106C50_staff();
-    D_80111514_staff = 0;
-    D_80111512_staff = 0;
+    omPrcSetStatBit(omAddPrcObj(staff_CameraProc, 0x1100, 0x400, 0), 0xA0);
+    staff_BackBoardF = 0;
+    staff_MgSetupInit();
+    staff_FireworkSetNo = 0;
+    staff_ExitType = 0;
     if (omovlevtno >= 0 && omovlevtno < 6) {
-        D_80111514_staff = omovlevtno;
+        staff_FireworkSetNo = omovlevtno;
     } else if (omovlevtno >= 6) {
-        D_80111514_staff = GwStory.unk1;
-        D_80111512_staff = 1;
+        staff_FireworkSetNo = GwStory.unk1;
+        staff_ExitType = 1;
     }
-    omAddPrcObj(func_80106E20_staff, 0x3F00, 0x1000, 0);
+    omAddPrcObj(staff_CreditsProc, 0x3F00, 0x1000, 0);
     WipeColorSet(0, 0, 0);
-    D_80111530_staff = 11;
-    D_8011154C_staff = 20;
+    staff_ExitWipeType = 11;
+    staff_ExitWipeTime = 20;
 }
 
-extern s16 D_80111510_staff;
-extern u16 D_80110530_staff;
-void func_80105CB4_staff(omObjData *);
+extern s16 staff_PadNo;
+extern u16 staff_ExitRequestF;
+void staff_ExitUpdate(omObjData *);
 
-void func_80105BD4_staff(omObjData *obj) {
-    if (D_80111512_staff == 0 && (D_800D5558_main[D_80111510_staff] & 0x1000)) {
-        D_8011155C_staff = 0;
-        D_80110530_staff = 1;
+// Wait for an exit request, then fade the screen and music out.
+void staff_ExitWatch(omObjData *obj) {
+    if (staff_ExitType == 0 && (D_800D5558_main[staff_PadNo] & 0x1000)) {
+        staff_BackBoardF = 0;
+        staff_ExitRequestF = 1;
     }
-    if (D_80110530_staff == 0) {
+    if (staff_ExitRequestF == 0) {
         if (D_800D530C_main != 0) {
             goto end;
         }
         return;
     }
-    if (D_80110530_staff != 1) {
-        D_80110530_staff--;
+    if (staff_ExitRequestF != 1) {
+        staff_ExitRequestF--;
         return;
     }
 end:
-    if (D_80111530_staff >= 0) {
-        WipeCreateOut(D_80111530_staff, D_8011154C_staff);
+    if (staff_ExitWipeType >= 0) {
+        WipeCreateOut(staff_ExitWipeType, staff_ExitWipeTime);
     }
     HuAudSeqFadeOut(15);
-    obj->func = func_80105CB4_staff;
+    obj->func = staff_ExitUpdate;
 }
 
-extern s16 D_80111516_staff;
-extern s16 D_80111532_staff;
+extern s16 staff_NextOvl;
+extern s16 staff_NextEvent;
 
-void func_80105CB4_staff(omObjData *obj) {
+// When the fade is over, clean up and go to the next overlay.
+void staff_ExitUpdate(omObjData *obj) {
     s32 stat;
 
     if (WipeStatGet() != 0) {
@@ -204,10 +208,10 @@ void func_80105CB4_staff(omObjData *obj) {
     }
     HuWinAllKill();
     stat = 0x14;
-    switch (D_8011155C_staff) {
+    switch (staff_BackBoardF) {
         case 0:
         default:
-            if (D_80111512_staff != 0) {
+            if (staff_ExitType != 0) {
                 omovlhisidx = -1;
                 omOvlCallEx(0x58, 0, 0x84);
             } else {
@@ -215,16 +219,16 @@ void func_80105CB4_staff(omObjData *obj) {
             }
             break;
         case 2:
-            omOvlCallEx(D_80111516_staff, D_80111532_staff, stat);
+            omOvlCallEx(staff_NextOvl, staff_NextEvent, stat);
             break;
         case 1:
-            omOvlGotoEx(D_80111516_staff, D_80111532_staff, stat);
+            omOvlGotoEx(staff_NextOvl, staff_NextEvent, stat);
             break;
         case 3:
-            omOvlGotoEx(D_80111516_staff, D_80111532_staff, 0x4090);
+            omOvlGotoEx(staff_NextOvl, staff_NextEvent, 0x4090);
             break;
         case 4:
-            omOvlGotoEx(D_80111516_staff, D_80111532_staff, 0x92);
+            omOvlGotoEx(staff_NextOvl, staff_NextEvent, 0x92);
             break;
     }
 }
@@ -236,7 +240,8 @@ typedef struct StaffPoseWork {
     /* 0x1C */ Vec rot;
 } StaffPoseWork;
 
-void func_80105DB8_staff(StaffPoseWork *work, s16 model) {
+// Set a model's position and angles from its table entry.
+void staff_ModelPlace(StaffPoseWork *work, s16 model) {
     switch (work->mode) {
         case 1:
             Hu3DModelPosSet(model, work->pos.x, work->pos.y, work->pos.z);
@@ -249,9 +254,10 @@ void func_80105DB8_staff(StaffPoseWork *work, s16 model) {
             Hu3DModelRotSet(model, work->rot.x, work->rot.y, work->rot.z);
             break;
     }
-}void func_80105DB8_staff(StaffPoseWork *work, s16 model);
+}void staff_ModelPlace(StaffPoseWork *work, s16 model);
 
-void func_80105E6C_staff(StaffModelDef *def, s16 *slot, s32 count) {
+// Create the models listed in a table.
+void staff_ModelListCreate(StaffModelDef *def, s16 *slot, s32 count) {
     s16 model;
     s16 i;
 
@@ -260,7 +266,7 @@ void func_80105E6C_staff(StaffModelDef *def, s16 *slot, s32 count) {
     }
     for (i = 0; i < count; def++, i++, slot += 2) {
         model = slot[0] = ModelRead3(def->dir, def->file);
-        func_80105DB8_staff(def, model);
+        staff_ModelPlace(def, model);
         slot[1] = HmfModelData[model].unk02;
         if (slot[1] >= 0) {
             Hu3DMotionAttrChange(model, -1, def->motion);
@@ -268,7 +274,8 @@ void func_80105E6C_staff(StaffModelDef *def, s16 *slot, s32 count) {
     }
 }
 
-s32 func_80105F48_staff(u32 seed) {
+// Step the overlay's own random number generator. A seed of 0 is replaced with a new one.
+s32 staff_RandStep(u32 seed) {
     u32 hi;
     u32 lo;
 
@@ -283,16 +290,18 @@ s32 func_80105F48_staff(u32 seed) {
     return seed - lo * 16807;
 }
 
-s32 func_8010601C_staff(void) {
-    return D_8011053C_staff = func_80105F48_staff(D_8011053C_staff);
+// Step the random number generator once.
+s32 staff_RandUpdate(void) {
+    return staff_RandSeed = staff_RandStep(staff_RandSeed);
 }
 
-u32 func_80106044_staff(u32 arg0) {
-    s32 temp_v0;
+// Random number from 0 to max - 1.
+u32 staff_RandMod(u32 arg0) {
+    s32 next;
 
-    temp_v0 = func_80105F48_staff(D_8011053C_staff);
-    D_8011053C_staff = temp_v0;
-    return (u32)(temp_v0 & 0x7FFFFFFF) % arg0;
+    next = staff_RandStep(staff_RandSeed);
+    staff_RandSeed = next;
+    return (u32)(next & 0x7FFFFFFF) % arg0;
 }
 
 typedef struct StaffCamKey {
@@ -303,17 +312,18 @@ typedef struct StaffCamKey {
     /* 0x20 */ f32 t;
 } StaffCamKey; // sizeof 0x24
 
-void func_8010609C_staff(StaffCamKey *key) {
+// Set the camera from a table entry.
+void staff_CameraSet(StaffCamKey *key) {
     f32 fov;
 
     CRot = key->rot;
-    D_80111550_staff = CRot;
+    staff_CameraRot = CRot;
     Center = key->center;
     CZoom = key->zoom;
     fov = key->fov;
-    if (fov != D_80110534_staff) {
-        D_80110534_staff = fov;
-        Hu3DCamSetPerspective(0, fov, D_80111564_staff, D_80111560_staff);
+    if (fov != staff_CameraFov) {
+        staff_CameraFov = fov;
+        Hu3DCamSetPerspective(0, fov, staff_CameraNear, staff_CameraFar);
     }
 }
 
@@ -328,7 +338,8 @@ extern f32 D_800CB890_main;
 #define ST2_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-void func_8010615C_staff(void) {
+// Point the game camera using the current angles, center and zoom.
+void staff_CameraApply(void) {
     Vec pos;
     Vec at;
     Vec up;
@@ -343,7 +354,7 @@ void func_8010615C_staff(void) {
     f32 dz;
     f32 len;
 
-    if (D_80110538_staff == 0) {
+    if (staff_CameraFixedF == 0) {
         rx = CRot.x;
         ry = CRot.y;
         rz = CRot.z;
@@ -368,8 +379,8 @@ void func_8010615C_staff(void) {
         up.y = ST2_ROT_Y(dx, dy, dz, rz, ux, uy, uz);
         up.z = ST2_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
     } else {
-        pos = D_80111540_staff;
-        at = D_80111534_staff;
+        pos = staff_CameraFixedEye;
+        at = staff_CameraFixedTarget;
         up.x = 0.0f;
         up.y = 1.0f;
         up.z = 0.0f;
@@ -384,14 +395,16 @@ void func_8010615C_staff(void) {
     Hu3DCamUpdateMtx(0);
 }
 
-void func_80106720_staff(void) {
+// Process: apply the camera every frame.
+void staff_CameraProc(void) {
     while (1) {
-        func_8010615C_staff();
+        staff_CameraApply();
         HuPrcVSleep();
     }
 }
 
-void func_8010674C_staff(StaffCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
+// Move the camera smoothly through a list of camera positions.
+void staff_CameraPathRun(StaffCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
     f32 out[10];
     f32 p[4];
     f32 k[4];
@@ -467,25 +480,25 @@ void func_8010674C_staff(StaffCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)
         Center.x = out[3];
         Center.y = out[4];
         Center.z = out[5];
-        D_80111550_staff.x = CRot.x = out[0];
-        D_80111550_staff.y = CRot.y = out[1];
-        D_80111550_staff.z = CRot.z = out[2];
+        staff_CameraRot.x = CRot.x = out[0];
+        staff_CameraRot.y = CRot.y = out[1];
+        staff_CameraRot.z = CRot.z = out[2];
         CZoom = out[6];
-        gCameraList->fov[0] = D_80110534_staff = out[7];
+        gCameraList->fov[0] = staff_CameraFov = out[7];
         if (cb != NULL) {
             f((s32)total, seg, i);
         }
         HuPrcVSleep();
     }
     seg++;
-    D_80111550_staff.x = CRot.x = keys[seg].rot.x;
-    D_80111550_staff.y = CRot.y = keys[seg].rot.y;
-    D_80111550_staff.z = CRot.z = keys[seg].rot.z;
+    staff_CameraRot.x = CRot.x = keys[seg].rot.x;
+    staff_CameraRot.y = CRot.y = keys[seg].rot.y;
+    staff_CameraRot.z = CRot.z = keys[seg].rot.z;
     CZoom = keys[seg].zoom;
     Center.x = keys[seg].center.x;
     Center.y = keys[seg].center.y;
     Center.z = keys[seg].center.z;
-    gCameraList->fov[0] = D_80110534_staff = keys[seg].fov;
+    gCameraList->fov[0] = staff_CameraFov = keys[seg].fov;
     D_800CB99C_main = 0;
 }
 
@@ -502,31 +515,32 @@ typedef struct StaffPadSetup {
     /* 0x15 */ u8 unk15;
     /* 0x16 */ u8 unk16;
 } StaffPadSetup;
-extern StaffPadSetup D_80111518_staff;
+extern StaffPadSetup staff_MgSetup;
 
-void func_80106C50_staff(void) {
+// Put the players in controller order.
+void staff_MgSetupInit(void) {
     s16 i;
     s16 j;
     s16 k;
     s16 n;
 
     for (i = 0; i < 4; i++) {
-        D_80111518_staff.pad[i] = 0xFF;
-        D_80111518_staff.player[i] = i;
-        D_80111518_staff.unk08[i] = 0xFF;
-        D_80111518_staff.unk0C[i] = 0;
+        staff_MgSetup.pad[i] = 0xFF;
+        staff_MgSetup.player[i] = i;
+        staff_MgSetup.unk08[i] = 0xFF;
+        staff_MgSetup.unk0C[i] = 0;
     }
     for (i = 0, n = 0; i < 4; i++) {
         if (CheckControllerRead(i)) {
-            D_80111518_staff.pad[n] = i;
+            staff_MgSetup.pad[n] = i;
             n++;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (D_80111518_staff.pad[i] == 0xFF) {
+        if (staff_MgSetup.pad[i] == 0xFF) {
             for (j = 0; j < 4; j++) {
                 for (k = 0; k < 4; k++) {
-                    if (D_80111518_staff.pad[k] == j) {
+                    if (staff_MgSetup.pad[k] == j) {
                         break;
                     }
                 }
@@ -534,15 +548,15 @@ void func_80106C50_staff(void) {
                     break;
                 }
             }
-            D_80111518_staff.pad[i] = j;
+            staff_MgSetup.pad[i] = j;
         }
     }
-    D_80111518_staff.unk12 = 0;
-    D_80111518_staff.unk16 = 0;
-    D_80111518_staff.unk13 = 0;
-    D_80111518_staff.padCount = n;
-    D_80111518_staff.unk10 = 0;
-    D_80111518_staff.unk11 = 4;
-    D_80111518_staff.unk15 = 0;
-    D_80111510_staff = D_80111518_staff.pad[0];
+    staff_MgSetup.unk12 = 0;
+    staff_MgSetup.unk16 = 0;
+    staff_MgSetup.unk13 = 0;
+    staff_MgSetup.padCount = n;
+    staff_MgSetup.unk10 = 0;
+    staff_MgSetup.unk11 = 4;
+    staff_MgSetup.unk15 = 0;
+    staff_PadNo = staff_MgSetup.pad[0];
 }

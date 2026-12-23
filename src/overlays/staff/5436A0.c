@@ -1,13 +1,14 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "staff.h"
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void HuParticleFlagSet(s16, s32, s32);
 s32 HuParticleFlagGet(s16);
 void HuParticleCountSet(s16, s32);
-void func_8010F04C_staff(s16, u32);
-void func_8010F3E4_staff(s16, f32, f32, f32, f32, f32, f32, s32, s32, s32);
-void func_8010F4C4_staff(s16);
-void func_8010F9D4_staff(s16);
+void staff_SetBurstPicture(s16, u32);
+void staff_EmitSpark(s16, f32, f32, f32, f32, f32, f32, s32, s32, s32);
+void staff_UpdateBurst(s16);
+void staff_UpdateTrail(s16);
 
 typedef struct SplinePath {
     s16 n;
@@ -54,19 +55,19 @@ typedef struct StaffModelDef {
     /* 0x0C */ char unk0C[0x1C];
 } StaffModelDef; // sizeof 0x28
 
-void func_80105E6C_staff(StaffModelDef *, s16 *, s32);
-void func_8010C680_staff(s16 *, f32 *, f32 *, UnkStaff *);
-void func_8010C8F4_staff(UnkStaff_1 *);
-void func_8010CD74_staff(UnkStaff_1 *);
-void func_8010CFD4_staff(UnkStaff *);
-extern f32 D_80110534_staff;
-extern s8 D_80110538_staff;
-extern StaffModelDef D_80110FF4_staff[];
-extern Vec D_80111534_staff;
-extern Vec D_80111540_staff;
-extern f32 D_80111560_staff;
-extern f32 D_80111564_staff;
-extern s32 D_8011053C_staff;
+void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
+void staff_CameraModelMove(s16 *, f32 *, f32 *, UnkStaff *);
+void staff_DancerMove(UnkStaff_1 *);
+void staff_DancerCreate(UnkStaff_1 *);
+void staff_StatueCreate(UnkStaff *);
+extern f32 staff_CameraFov;
+extern s8 staff_CameraFixedF;
+extern StaffModelDef staff_StatueSceneModelList[];
+extern Vec staff_CameraFixedTarget;
+extern Vec staff_CameraFixedEye;
+extern f32 staff_CameraFar;
+extern f32 staff_CameraNear;
+extern s32 staff_RandSeed;
 
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
@@ -80,7 +81,7 @@ typedef struct ResultFadeWork {
     s32 unk_20;
     char unk_24[0x28];
 } ResultFadeWork;
-void func_8010FB88_staff(void);
+void staff_SpiralSparksProcess(void);
 
 typedef struct StaffSprEntry {
     /* 0x00 */ void *unk00;
@@ -106,32 +107,33 @@ typedef struct StaffResultWork {
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ f32 unk_48;
 } StaffResultWork; // sizeof 0x4C
-void func_8010DF34_staff(void);
+void staff_FireworkProcess(void);
 
-extern Vec D_80110FA0_staff[];
+extern Vec staff_DancerPosList[];
 
-s32 func_8010601C_staff(void);
-u32 func_80106044_staff(u32 arg0);
+s32 staff_RandUpdate(void);
+u32 staff_RandMod(u32 arg0);
 typedef struct StaffMes {
     /* 0x00 */ char unk00[0x20];
     /* 0x20 */ s16 group[0x2C];
 } StaffMes; // sizeof 0x78
 
-extern s32 D_80110560_staff[];
-extern s16 D_80111530_staff;
-extern s16 D_80110530_staff;
-void func_8010609C_staff(s32 *);
-void func_8010B514_staff(s32, s32);
-void func_8010B794_staff(s16 type);
-void func_80107EB8_staff(void);
-void func_801095E4_staff(void);
-void func_8010BF84_staff(void);
-void func_80109264_staff(void);
-void func_80107508_staff(void);
-void func_8010D1E8_staff(void);
-void func_8010D998_staff(void);
+extern s32 staff_CameraDefStart[];
+extern s16 staff_ExitWipeType;
+extern s16 staff_ExitRequestF;
+void staff_CameraSet(s32 *);
+void staff_PageSprCreate(s32, s32);
+void staff_PageSprKill(s16 type);
+void staff_DecorProc(void);
+void staff_PathModelProc(void);
+void staff_CreditsPageProc(void);
+void staff_CircleModelsProc(void);
+void staff_CreditsFireworkProc(void);
+void staff_StatueSceneProc(void);
+void staff_EndingSceneProc(void);
 
-void func_80106E20_staff(void) {
+// Process: run the whole credits, starting each part in turn.
+void staff_CreditsProc(void) {
     StaffMes mes;
     s16 flag[7];
     s16 grp;
@@ -139,26 +141,26 @@ void func_80106E20_staff(void) {
     s32 i;
 
     D_800CD280_main = 1;
-    func_8010609C_staff(D_80110560_staff);
-    func_8010B514_staff(0, 6);
-    func_8010B514_staff(1, 12);
+    staff_CameraSet(staff_CameraDefStart);
+    staff_PageSprCreate(0, 6);
+    staff_PageSprCreate(1, 12);
     flag[0] = 0;
-    omAddPrcObj(func_80107EB8_staff, 0x4200, 0x800, 0)->user_data = &flag[0];
+    omAddPrcObj(staff_DecorProc, 0x4200, 0x800, 0)->user_data = &flag[0];
     flag[1] = 0;
-    omAddPrcObj(func_801095E4_staff, 0x4000, 0, 0)->user_data = &flag[1];
+    omAddPrcObj(staff_PathModelProc, 0x4000, 0, 0)->user_data = &flag[1];
     flag[2] = 0;
-    omAddPrcObj(func_8010BF84_staff, 0x4000, 0, 0)->user_data = &flag[2];
+    omAddPrcObj(staff_CreditsPageProc, 0x4000, 0, 0)->user_data = &flag[2];
     flag[3] = 0;
-    omAddPrcObj(func_80109264_staff, 0x4000, 0, 0)->user_data = &flag[3];
+    omAddPrcObj(staff_CircleModelsProc, 0x4000, 0, 0)->user_data = &flag[3];
     flag[4] = 0;
-    omAddPrcObj(func_80107508_staff, 0x1000, 0, 0)->user_data = &flag[4];
+    omAddPrcObj(staff_CreditsFireworkProc, 0x1000, 0, 0)->user_data = &flag[4];
     grp = mes.group[GMesStrCreateFirst((char *)&mes, "MARIO PARTY 3 STAFF", 0, -1, -1)];
     HuSprPosSet(grp, 0, 160, 120);
     for (i = 1; i < 20; i++) {
         HuSprAlphaSet(grp, i, 0);
         HuSprAttrSet(grp, i, 0x8000);
     }
-    WipeCreateIn(D_80111530_staff, 16);
+    WipeCreateIn(staff_ExitWipeType, 16);
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
@@ -213,13 +215,13 @@ void func_80106E20_staff(void) {
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    func_8010B794_staff(0);
-    func_8010B794_staff(1);
+    staff_PageSprKill(0);
+    staff_PageSprKill(1);
     flag[1] = -1;
     flag[0] = -1;
     HuPrcSleep(2);
     flag[5] = 1;
-    omAddPrcObj(func_8010D1E8_staff, 0x4000, 0x1800, 0)->user_data = &flag[5];
+    omAddPrcObj(staff_StatueSceneProc, 0x4000, 0x1800, 0)->user_data = &flag[5];
     while (flag[5] != 0) {
         HuPrcVSleep();
     }
@@ -238,7 +240,7 @@ void func_80106E20_staff(void) {
     }
     flag[5] = -1;
     flag[6] = 1;
-    omAddPrcObj(func_8010D998_staff, 0x4000, 0x1000, 0)->user_data = &flag[6];
+    omAddPrcObj(staff_EndingSceneProc, 0x4000, 0x1000, 0)->user_data = &flag[6];
     while (flag[6] != 0) {
         HuPrcVSleep();
     }
@@ -258,38 +260,40 @@ void func_80106E20_staff(void) {
         }
         HuPrcVSleep();
     }
-    D_80110530_staff = 1;
+    staff_ExitRequestF = 1;
     while (1) {
         HuPrcVSleep();
     }
 }
 
-void func_8010DEE4_staff(UnkStaff_2 *arg0, f32 x, f32 y, f32 z);
-void func_8010DEF4_staff(UnkStaff_2 *arg0, f32 x, f32 y, f32 z);
-void func_8010DF04_staff(UnkStaff_2 *arg0, s16 arg1);
+void staff_SetFireworkTarget(UnkStaff_2 *arg0, f32 x, f32 y, f32 z);
+void staff_SetFireworkStart(UnkStaff_2 *arg0, f32 x, f32 y, f32 z);
+void staff_SetFireworkFlightTime(UnkStaff_2 *arg0, s16 arg1);
 
-void func_801073EC_staff(UnkStaff_2 *obj, s32 index) {
+// Give a firework a random start, target and flight time.
+void staff_FireworkRandomize(UnkStaff_2 *obj, s32 index) {
     u32 rand;
     s32 x;
     s32 y;
 
-    rand = func_8010601C_staff();
+    rand = staff_RandUpdate();
     x = (rand & 0xFF) - 0x80;
     y = -500 - ((rand >> 8) & 0xFF);
-    func_8010DEF4_staff(obj, x, y, 0.0f);
-    x = func_80106044_staff(100) + index * 500 - 550;
-    y = (func_8010601C_staff() & 0x3F) + 218;
-    func_8010DEE4_staff(obj, x, y, (s32)func_80106044_staff(500) - 800);
-    func_8010DF04_staff(obj, func_80106044_staff(60) + 30);
+    staff_SetFireworkStart(obj, x, y, 0.0f);
+    x = staff_RandMod(100) + index * 500 - 550;
+    y = (staff_RandUpdate() & 0x3F) + 218;
+    staff_SetFireworkTarget(obj, x, y, (s32)staff_RandMod(500) - 800);
+    staff_SetFireworkFlightTime(obj, staff_RandMod(60) + 30);
 }
 
-UnkStaff_2 *func_8010DE50_staff(s32 arg0);
-void func_8010DF0C_staff(UnkStaff_2 *arg0, s32 mask, s32 value);
-s16 func_8010DF24_staff(UnkStaff_2 *arg0);
-extern s32 D_80110540_staff[];
-extern u16 D_80111514_staff;
+UnkStaff_2 *staff_CreateFirework(s32 arg0);
+void staff_SetFireworkFlags(UnkStaff_2 *arg0, s32 mask, s32 value);
+s16 staff_GetFireworkFlags(UnkStaff_2 *arg0);
+extern s32 staff_FireworkFileList[];
+extern u16 staff_FireworkSetNo;
 
-void func_80107508_staff(void) {
+// Process: launch sets of three fireworks during the credits.
+void staff_CreditsFireworkProc(void) {
     UnkStaff_2 *obj[4];
     s16 timer[3];
     s16 *flag;
@@ -298,15 +302,15 @@ void func_80107508_staff(void) {
     s32 setNo;
 
     flag = HuPrcCurrentGet()->user_data;
-    setNo = D_80111514_staff;
+    setNo = staff_FireworkSetNo;
     idx = setNo;
     if (idx >= 6) {
         idx = 0;
     }
     for (i = 0; i < 3; i++) {
-        obj[i] = func_8010DE50_staff(D_80110540_staff[(s16)idx]);
-        func_801073EC_staff(obj[i], i);
-        func_8010DF0C_staff(obj[i], 1, 1);
+        obj[i] = staff_CreateFirework(staff_FireworkFileList[(s16)idx]);
+        staff_FireworkRandomize(obj[i], i);
+        staff_SetFireworkFlags(obj[i], 1, 1);
         timer[i] = 0;
     } while (*flag >= 0) {
         switch (*flag) {
@@ -320,7 +324,7 @@ void func_80107508_staff(void) {
             break;
             case 2:
             for (i = 0; i < 3; i++) {
-                func_8010DF0C_staff(obj[i], 4, 4);
+                staff_SetFireworkFlags(obj[i], 4, 4);
             }
             *flag = -1;
             break;
@@ -329,9 +333,9 @@ void func_80107508_staff(void) {
             for (i = 0; i < 3; i++) {
                 if (timer[i] != 0) {
                     if (--timer[i] == 0) {
-                        func_8010DF0C_staff(obj[i], 1, 0);
+                        staff_SetFireworkFlags(obj[i], 1, 0);
                     }
-                } else if (func_8010DF24_staff(obj[i]) & 1) {
+                } else if (staff_GetFireworkFlags(obj[i]) & 1) {
                     timer[i] = (rand8() & 0xF) + 1;
                 }
             }

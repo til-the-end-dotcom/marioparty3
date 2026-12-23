@@ -1,11 +1,12 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "staff.h"
 
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void HuParticleFlagSet(s16, s32, s32);
 s32 HuParticleFlagGet(s16);
 void HuParticleCountSet(s16, s32);
-void func_8010F04C_staff(s16, u32);
+void staff_SetBurstPicture(s16, u32);
 typedef struct Particle30 {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -16,7 +17,7 @@ typedef struct Particle30 {
     /* 0x18 */ char unk18[0xC];
     /* 0x24 */ Vec vel;
 } Particle30; // sizeof 0x30
-Particle30 *func_8010F3E4_staff(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
+Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
 typedef struct StaffResultParticle {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -34,8 +35,8 @@ typedef struct StaffResultParticle {
     /* 0x28 */ f32 unk28;
     /* 0x2C */ f32 unk2C;
 } StaffResultParticle; // sizeof 0x30
-void func_8010F4C4_staff(s16 model);
-void func_8010F9D4_staff(s16 modelId);
+void staff_UpdateBurst(s16 model);
+void staff_UpdateTrail(s16 modelId);
 typedef struct SplinePath {
     s16 n;
     s16 flags;
@@ -76,18 +77,18 @@ typedef struct StaffModelDef {
     /* 0x0A */ s16 motion;
     /* 0x0C */ char unk0C[0x1C];
 } StaffModelDef; // sizeof 0x28
-void func_80105E6C_staff(StaffModelDef *, s16 *, s32);
-void func_8010C680_staff(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
-void func_8010C8F4_staff(UnkStaff_1 *arg0);
-void func_8010CD74_staff(UnkStaff_1 *actors);
-void func_8010CFD4_staff(UnkStaff *arg0);
-extern f32 D_80110534_staff;
-extern s8 D_80110538_staff;
-extern StaffModelDef D_80110FF4_staff[];
-extern Vec D_80111534_staff;
-extern Vec D_80111540_staff;
-extern f32 D_80111560_staff;
-extern f32 D_80111564_staff;
+void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
+void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
+void staff_DancerMove(UnkStaff_1 *arg0);
+void staff_DancerCreate(UnkStaff_1 *actors);
+void staff_StatueCreate(UnkStaff *arg0);
+extern f32 staff_CameraFov;
+extern s8 staff_CameraFixedF;
+extern StaffModelDef staff_StatueSceneModelList[];
+extern Vec staff_CameraFixedTarget;
+extern Vec staff_CameraFixedEye;
+extern f32 staff_CameraFar;
+extern f32 staff_CameraNear;
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
@@ -99,7 +100,7 @@ typedef struct ResultFadeWork {
     s32 unk_20;
     char unk_24[0x28];
 } ResultFadeWork;
-void func_8010FB88_staff(void);
+void staff_SpiralSparksProcess(void);
 typedef struct StaffResultWork {
     /* 0x00 */ u32 unk_00;
     /* 0x04 */ s16 unk_04;
@@ -115,10 +116,10 @@ typedef struct StaffResultWork {
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ f32 unk_48;
 } StaffResultWork; // sizeof 0x4C
-void func_8010DF34_staff(void);
-extern Vec D_80110FA0_staff[];
-s32 func_8010601C_staff(void);
-u32 func_80106044_staff(u32 arg0);
+void staff_FireworkProcess(void);
+extern Vec staff_DancerPosList[];
+s32 staff_RandUpdate(void);
+u32 staff_RandMod(u32 arg0);
 void *HuMemAllocTag(s32, s16);
 typedef struct PathSeg {
     f32 start;
@@ -132,7 +133,8 @@ typedef struct PathInfo {
     PathSeg *segs;
 } PathInfo;
 
-PathInfo *func_801085F0_staff(Vec *pts, s16 flags) {
+// Build a spline path through a list of points.
+PathInfo *staff_PathCreate(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -201,7 +203,8 @@ PathInfo *func_801085F0_staff(Vec *pts, s16 flags) {
     return info;
 }
 
-void func_801088F4_staff(SplinePath *sp, f32 t, Vec *out) {
+// Get the position at a point along a path.
+void staff_PathEval(SplinePath *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -369,12 +372,14 @@ void func_801088F4_staff(SplinePath *sp, f32 t, Vec *out) {
     out->z = HuCurveInterp(p, k, t);
 }
 
-void func_8010919C_staff(UnkBufferHeader *arg0) {
+// Free a path.
+void staff_PathFree(UnkBufferHeader *arg0) {
     HuMemFree(arg0->unk_0C);
     HuMemFree(arg0);
 }
 
-void func_801091CC_staff(Vec *out, Vec *center, f32 angle) {
+// Get a point on a circle from an angle.
+void staff_CirclePosGet(Vec *out, Vec *center, f32 angle) {
     f32 x = cosdf(angle) * 1235.0f;
     f32 y = sindf(angle) * 880.0f;
 
@@ -385,11 +390,12 @@ void func_801091CC_staff(Vec *out, Vec *center, f32 angle) {
     out->z = center->z;
 }
 
-extern s32 D_801105F0_staff[2];
-extern Vec D_801105F8_staff[2];
-extern f32 D_80110610_staff[2];
+extern s32 staff_CircleModelList[2];
+extern Vec staff_CircleCenterList[2];
+extern f32 staff_CircleLimitList[2];
 
-void func_80109264_staff(void) {
+// Process: move two models around circles.
+void staff_CircleModelsProc(void) {
     f32 rot = 0.0f;
     s16 *state = HuPrcCurrentGet()->user_data;
     f32 angle[2];
@@ -401,11 +407,11 @@ void func_80109264_staff(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        m = ModelRead3(D_801105F0_staff[i], 0x2A9);
+        m = ModelRead3(staff_CircleModelList[i], 0x2A9);
         model[i] = m;
         Hu3DMotionAttrChange(m, -1, 2);
         angle[i] = 270.0f;
-        func_801091CC_staff(&pos, &D_801105F8_staff[i], angle[i]);
+        staff_CirclePosGet(&pos, &staff_CircleCenterList[i], angle[i]);
         Hu3DModelPosSet(m, pos.x, pos.y, pos.z);
     }
     HuAuraCreateDefault(m);
@@ -435,18 +441,18 @@ void func_80109264_staff(void) {
             angle[i] += speed[i];
             m = 0;
             if (speed[i] < 0.0f) {
-                if (angle[i] <= D_80110610_staff[i]) {
+                if (angle[i] <= staff_CircleLimitList[i]) {
                     m = 1;
                 }
-            } else if (angle[i] >= D_80110610_staff[i]) {
+            } else if (angle[i] >= staff_CircleLimitList[i]) {
                 m++;
             }
             if (m) {
-                angle[i] = D_80110610_staff[i];
+                angle[i] = staff_CircleLimitList[i];
                 speed[i] = 0.0f;
                 (*state)++;
             }
-            func_801091CC_staff(&pos, &D_801105F8_staff[i], angle[i]);
+            staff_CirclePosGet(&pos, &staff_CircleCenterList[i], angle[i]);
             Hu3DModelPosSet(model[i], pos.x, pos.y, pos.z);
             switch (i) {
                 case 0:
@@ -471,11 +477,12 @@ void func_80109264_staff(void) {
     }
 }
 
-extern s32 D_80110618_staff[];
-extern s32 D_80110648_staff[];
-PathInfo *func_801085F0_staff(Vec *pts, s16 flags);
+extern s32 staff_PathPointList[];
+extern s32 staff_PathPointList2[];
+PathInfo *staff_PathCreate(Vec *pts, s16 flags);
 
-void func_801095E4_staff(void) {
+// Process: fly a model along two paths.
+void staff_PathModelProc(void) {
     f32 t;
     s16 *state = HuPrcCurrentGet()->user_data;
     s16 cur;
@@ -492,9 +499,9 @@ void func_801095E4_staff(void) {
 
     model = ModelRead3(0xA015F, 0x2A9);
     Hu3DMotionAttrChange(model, -1, 2);
-    path = func_801085F0_staff(D_80110618_staff, 0);
-    path2 = func_801085F0_staff(D_80110648_staff, 0);
-    func_801088F4_staff(path, 0.0f, &pos);
+    path = staff_PathCreate(staff_PathPointList, 0);
+    path2 = staff_PathCreate(staff_PathPointList2, 0);
+    staff_PathEval(path, 0.0f, &pos);
     Hu3DModelPosSet(model, pos.x, pos.y, pos.z);
     cur = 0;
     angle = 0.0f;
@@ -543,10 +550,10 @@ void func_801095E4_staff(void) {
             }
             t = cosdf(angle);
             t += 1.0f;
-            func_801088F4_staff(path, t * 0.5f, &pos);
+            staff_PathEval(path, t * 0.5f, &pos);
             Hu3DModelPosSet(model, pos.x, pos.y, pos.z);
             if (done) {
-                func_8010919C_staff((UnkBufferHeader *)path);
+                staff_PathFree((UnkBufferHeader *)path);
                 path = NULL;
                 *state = 0;
             }
@@ -584,7 +591,8 @@ typedef struct StaffEntry3C {
     /* 0x3A */ s16 unk3A;
 } StaffEntry3C; // sizeof 0x3C
 
-void func_8010992C_staff(void *arg0, s16 id) {
+// Find the actor that owns a model and hide its extra models.
+void staff_ActorPartHide(void *arg0, s16 id) {
     StaffEntry3C *entry = **(StaffEntry3C ***)((u8 *)arg0 + 0x8C);
     s32 i;
 
@@ -637,9 +645,10 @@ typedef struct StaffActorWork {
     /* 0x08 */ s16 next;
     /* 0x0A */ char unk0A[2];
 } StaffActorWork; // sizeof 0xC
-extern s16 D_8011066C_staff[];
+extern s16 staff_PartOffsetList[];
 
-s16 func_8010998C_staff(Process *proc, s16 *model, s16 *mot, Vec *pos) {
+// Move an actor's models according to its kind.
+s16 staff_ActorPosSet(Process *proc, s16 *model, s16 *mot, Vec *pos) {
     StaffActorWork *work = proc->user_data;
     s16 index = work->next;
     StaffActor *actor = &work->actors[index];
@@ -673,7 +682,7 @@ s16 func_8010998C_staff(Process *proc, s16 *model, s16 *mot, Vec *pos) {
             Hu3DModelAttrChange(actor->model, 4, 0);
             for (i = 0; i < 4; i++) {
                 part = actor->unk28[i];
-                Hu3DModelPosSet(part, x + D_8011066C_staff[i], y, z);
+                Hu3DModelPosSet(part, x + staff_PartOffsetList[i], y, z);
                 Hu3DModelAttrChange(part, 4, 0);
             }
             break;
@@ -701,7 +710,8 @@ s16 func_8010998C_staff(Process *proc, s16 *model, s16 *mot, Vec *pos) {
     return index;
 }
 
-void func_80109D08_staff(void *arg0, s16 id, Vec *pos) {
+// Find the actor that owns a model and show its extra models.
+void staff_ActorPartShow(void *arg0, s16 id, Vec *pos) {
     StaffEntry3C *entry = **(StaffEntry3C ***)((u8 *)arg0 + 0x8C);
     s32 i;
 
@@ -719,10 +729,11 @@ typedef struct StaffAnimDef {
     /* 0x00 */ s32 file;
     /* 0x04 */ char *name;
 } StaffAnimDef;
-extern StaffAnimDef D_80110674_staff[];
+extern StaffAnimDef staff_ActorAnimList[];
 u16 MotionModelRead(s32 file);
 
-StaffActorDef *func_80109D74_staff(StaffActor *actor, StaffActorDef *def) {
+// Create the actors listed in a table.
+StaffActorDef *staff_ActorListCreate(StaffActor *actor, StaffActorDef *def) {
     void *data;
     s16 model;
     s16 mot;
@@ -741,8 +752,8 @@ StaffActorDef *func_80109D74_staff(StaffActor *actor, StaffActorDef *def) {
         if (def->anim != 0) {
             i = def->anim - 1;
             hasAnim = TRUE;
-            data = DataRead(D_80110674_staff[i].file);
-            actor->anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, D_80110674_staff[i].name);
+            data = DataRead(staff_ActorAnimList[i].file);
+            actor->anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, staff_ActorAnimList[i].name);
             HuMemMemoryFreePerm(data);
         }
         if (def->motFile != 0) {
@@ -762,8 +773,9 @@ StaffActorDef *func_80109D74_staff(StaffActor *actor, StaffActorDef *def) {
     return def;
 }
 
-StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def);
-StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
+StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def);
+// Set up one actor from its table entry.
+StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
     void *data;
     s16 model;
     s16 mot;
@@ -822,10 +834,10 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
     if (def->anim != 0) {
         i = def->anim - 1;
         hasAnim = TRUE;
-        data = DataRead(D_80110674_staff[i].file);
+        data = DataRead(staff_ActorAnimList[i].file);
         HuPrcVSleep();
         HuPrcVSleep();
-        actor->anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, D_80110674_staff[i].name);
+        actor->anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, staff_ActorAnimList[i].name);
         HuMemMemoryFreePerm(data);
         HuPrcVSleep();
     }
@@ -985,7 +997,8 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
     return def;
 }
 
-void func_8010A848_staff(void) {
+// Process: move the actors according to their kinds.
+void staff_ActorMoveProc(void) {
     StaffActor *base;
     StaffActor *a;
     s32 i;
@@ -1123,7 +1136,7 @@ void func_8010A848_staff(void) {
                     switch (a->unk36) {
                         case 0:
                             if (a->timer == 0) {
-                                j = func_80106044_staff(380) - 190;
+                                j = staff_RandMod(380) - 190;
                                 a->unkC = j;
                                 Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
                                 f = 6.0f;
@@ -1152,7 +1165,7 @@ void func_8010A848_staff(void) {
                 case 7:
                     Hu3DModelPosSet(model, x, y, z);
                     for (j = 0; j < 4; j++) {
-                        Hu3DModelPosSet(a->unk28[j], x + D_8011066C_staff[j], y, z);
+                        Hu3DModelPosSet(a->unk28[j], x + staff_PartOffsetList[j], y, z);
                     }
                     break;
                 case 8:
@@ -1192,10 +1205,11 @@ void func_8010A848_staff(void) {
     }
 }
 
-void func_8010A848_staff(void);
-extern StaffActorDef D_80110704_staff[];
+void staff_ActorMoveProc(void);
+extern StaffActorDef staff_ActorDefList[];
 
-void func_8010B1E0_staff(void) {
+// Process: create a page's actors and follow the page's state.
+void staff_ActorProc(void) {
     StaffActor actors[3];
     StaffActorWork *work;
     Process *proc;
@@ -1208,10 +1222,10 @@ void func_8010B1E0_staff(void) {
     memset(work, 0, sizeof(StaffActorWork));
     state = 0;
     HuPrcCurrentGet()->user_data = work;
-    proc = omAddPrcObj(func_8010A848_staff, 0x4000, 0x800, 0);
+    proc = omAddPrcObj(staff_ActorMoveProc, 0x4000, 0x800, 0);
     proc->user_data = actors;
     work->actors = actors;
-    def = func_80109D74_staff(actors, D_80110704_staff);
+    def = staff_ActorListCreate(actors, staff_ActorDefList);
     while (state >= 0) {
         if (state != work->state) {
             switch (work->state) {
@@ -1228,7 +1242,7 @@ void func_8010B1E0_staff(void) {
         }
         for (actor = actors, i = 0; i < 3; i++, actor++) {
             if (actor->unk3A != 0 && (actor->unk3A & 4)) {
-                def = func_80109F34_staff(actor, def);
+                def = staff_ActorDefApply(actor, def);
             }
         }
         HuPrcVSleep();
@@ -1275,7 +1289,8 @@ void func_8010B1E0_staff(void) {
     }
 }
 
-void func_8010B430_staff(s16 group, s16 member, s16 dx, s16 dy) {
+// Move every sprite of a group.
+void staff_SprGrpMove(s16 group, s16 member, s16 dx, s16 dy) {
     HuSprGrp *grp = HuSprGrpData[group];
     HuSprite *sprite = grp->members[member];
 
@@ -1286,7 +1301,8 @@ void func_8010B430_staff(s16 group, s16 member, s16 dx, s16 dy) {
     }
 }
 
-void func_8010B4B4_staff(s16 group, s16 member, s16 value) {
+// Set one value of a sprite in a group, marking the group changed.
+void staff_SprMemberValueSet(s16 group, s16 member, s16 value) {
     f32 fvalue = value;
     HuSprGrp *grp = HuSprGrpData[group];
     HuSprite *sprite = grp->members[member];
@@ -1303,17 +1319,18 @@ typedef struct StaffSprSlot {
     /* 0x04 */ s16 y;
     /* 0x06 */ s16 count;
 } StaffSprSlot;
-extern StaffSprSlot *D_801114C8_staff;
-extern StaffSprSlot *D_80111508_staff;
+extern StaffSprSlot *staff_PageSprSlots;
+extern StaffSprSlot *staff_PageSprSlots2;
 
-extern s16 D_80111490_staff[27];
-extern s16 D_801114D0_staff[28];
-extern u16 D_8011150C_staff;
-extern u16 D_8011150E_staff;
-extern s32 D_80110AA0_staff[];
-extern s32 D_80110B0C_staff[];
+extern s16 staff_PageSprDefList[27];
+extern s16 staff_PageSprDefList2[28];
+extern u16 staff_PageSprNum;
+extern u16 staff_PageSprNum2;
+extern s32 staff_PageSprFileList[];
+extern s32 staff_PageSprFileList2[];
 
-void func_8010B514_staff(s16 type, s16 count) {
+// Create one set of the page sprite groups.
+void staff_PageSprCreate(s16 type, s16 count) {
     StaffSprSlot *slots;
     StaffSprSlot *slot;
     s16 members;
@@ -1328,15 +1345,15 @@ void func_8010B514_staff(s16 type, s16 count) {
     switch (type) {
         case 0:
         default:
-            sprites = D_80111490_staff;
+            sprites = staff_PageSprDefList;
             members = 24;
-            files = D_80110AA0_staff;
+            files = staff_PageSprFileList;
             num = 27;
             break;
         case 1:
-            sprites = D_801114D0_staff;
+            sprites = staff_PageSprDefList2;
             members = 28;
-            files = D_80110B0C_staff;
+            files = staff_PageSprFileList2;
             num = 28;
             break;
     }
@@ -1368,17 +1385,18 @@ void func_8010B514_staff(s16 type, s16 count) {
     switch (type) {
         case 0:
         default:
-            D_801114C8_staff = slots;
-            D_8011150C_staff = count;
+            staff_PageSprSlots = slots;
+            staff_PageSprNum = count;
             break;
         case 1:
-            D_80111508_staff = slots;
-            D_8011150E_staff = count;
+            staff_PageSprSlots2 = slots;
+            staff_PageSprNum2 = count;
             break;
     }
 }
 
-void func_8010B794_staff(s16 type) {
+// Free one set of the page sprite groups.
+void staff_PageSprKill(s16 type) {
     StaffSprSlot *slots;
     StaffSprSlot *slot;
     s16 *sprites;
@@ -1389,15 +1407,15 @@ void func_8010B794_staff(s16 type) {
     switch (type) {
         case 0:
         default:
-            slots = D_801114C8_staff;
-            sprites = D_80111490_staff;
-            count = D_8011150C_staff;
+            slots = staff_PageSprSlots;
+            sprites = staff_PageSprDefList;
+            count = staff_PageSprNum;
             num = 27;
             break;
         case 1:
-            slots = D_80111508_staff;
-            sprites = D_801114D0_staff;
-            count = D_8011150E_staff;
+            slots = staff_PageSprSlots2;
+            sprites = staff_PageSprDefList2;
+            count = staff_PageSprNum2;
             num = 28;
             break;
     }
@@ -1414,15 +1432,16 @@ void func_8010B794_staff(s16 type) {
     switch (type) {
         case 0:
         default:
-            D_801114C8_staff = NULL;
+            staff_PageSprSlots = NULL;
             break;
         case 1:
-            D_80111508_staff = NULL;
+            staff_PageSprSlots2 = NULL;
             break;
     }
 }
 
-void func_8010B8C0_staff(s16 type, s16 index, s16 show) {
+// Show or hide one page sprite group.
+void staff_PageSprShow(s16 type, s16 index, s16 show) {
     StaffSprSlot *entry;
     s16 group;
     s16 count;
@@ -1431,10 +1450,10 @@ void func_8010B8C0_staff(s16 type, s16 index, s16 show) {
     switch (type) {
         case 0:
         default:
-            entry = &D_801114C8_staff[index];
+            entry = &staff_PageSprSlots[index];
             break;
         case 1:
-            entry = &D_80111508_staff[index];
+            entry = &staff_PageSprSlots2[index];
             break;
     }
     count = entry->count;
@@ -1452,16 +1471,17 @@ void func_8010B8C0_staff(s16 type, s16 index, s16 show) {
     }
 }
 
-void func_8010B9BC_staff(s16 type, s16 index, s16 x, s16 y) {
+// Move one page sprite group.
+void staff_PageSprPosSet(s16 type, s16 index, s16 x, s16 y) {
     StaffSprSlot *entry;
 
     switch (type) {
         case 0:
         default:
-            entry = &D_801114C8_staff[index];
+            entry = &staff_PageSprSlots[index];
             break;
         case 1:
-            entry = &D_80111508_staff[index];
+            entry = &staff_PageSprSlots2[index];
             break;
     }
     if (entry->count != 0) {
@@ -1469,7 +1489,8 @@ void func_8010B9BC_staff(s16 type, s16 index, s16 x, s16 y) {
     }
 }
 
-void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y) {
+// Set which pictures a page sprite group shows.
+void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y) {
     s16 pos[24];
     StaffSprSlot *entry;
     s16 *sprites;
@@ -1491,15 +1512,15 @@ void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y) {
     switch (type) {
         case 0:
         default:
-            entry = &D_801114C8_staff[index];
-            sprites = D_80111490_staff;
+            entry = &staff_PageSprSlots[index];
+            sprites = staff_PageSprDefList;
             max = 24;
             adjust = -2;
             space = 10;
             break;
         case 1:
-            entry = &D_80111508_staff[index];
-            sprites = D_801114D0_staff;
+            entry = &staff_PageSprSlots2[index];
+            sprites = staff_PageSprDefList2;
             max = 28;
             adjust = 0;
             space = 10;

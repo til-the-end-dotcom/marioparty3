@@ -1,10 +1,11 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "staff.h"
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void HuParticleFlagSet(s16, s32, s32);
 s32 HuParticleFlagGet(s16);
 void HuParticleCountSet(s16, s32);
-void func_8010F04C_staff(s16, u32);
+void staff_SetBurstPicture(s16, u32);
 typedef struct Particle30 {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -15,7 +16,7 @@ typedef struct Particle30 {
     /* 0x18 */ char unk18[0xC];
     /* 0x24 */ Vec vel;
 } Particle30; // sizeof 0x30
-Particle30 *func_8010F3E4_staff(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
+Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
 typedef struct StaffResultParticle {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -33,8 +34,8 @@ typedef struct StaffResultParticle {
     /* 0x28 */ f32 unk28;
     /* 0x2C */ f32 unk2C;
 } StaffResultParticle; // sizeof 0x30
-void func_8010F4C4_staff(s16 model);
-void func_8010F9D4_staff(s16 modelId);
+void staff_UpdateBurst(s16 model);
+void staff_UpdateTrail(s16 modelId);
 typedef struct UnkStaff {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
@@ -67,18 +68,18 @@ typedef struct StaffModelDef {
     /* 0x0A */ s16 motion;
     /* 0x0C */ char unk0C[0x1C];
 } StaffModelDef; // sizeof 0x28
-void func_80105E6C_staff(StaffModelDef *, s16 *, s32);
-void func_8010C680_staff(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
-void func_8010C8F4_staff(UnkStaff_1 *arg0);
-void func_8010CD74_staff(UnkStaff_1 *actors);
-void func_8010CFD4_staff(UnkStaff *arg0);
-extern f32 D_80110534_staff;
-extern s8 D_80110538_staff;
-extern StaffModelDef D_80110FF4_staff[];
-extern Vec D_80111534_staff;
-extern Vec D_80111540_staff;
-extern f32 D_80111560_staff;
-extern f32 D_80111564_staff;
+void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
+void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
+void staff_DancerMove(UnkStaff_1 *arg0);
+void staff_DancerCreate(UnkStaff_1 *actors);
+void staff_StatueCreate(UnkStaff *arg0);
+extern f32 staff_CameraFov;
+extern s8 staff_CameraFixedF;
+extern StaffModelDef staff_StatueSceneModelList[];
+extern Vec staff_CameraFixedTarget;
+extern Vec staff_CameraFixedEye;
+extern f32 staff_CameraFar;
+extern f32 staff_CameraNear;
 typedef struct ResultFadeWork {
     char unk_00[0x18];
     s32 unk_18;
@@ -86,7 +87,7 @@ typedef struct ResultFadeWork {
     s32 unk_20;
     char unk_24[0x28];
 } ResultFadeWork;
-void func_8010FB88_staff(void);
+void staff_SpiralSparksProcess(void);
 typedef struct StaffResultWork {
     /* 0x00 */ u32 unk_00;
     /* 0x04 */ s16 unk_04;
@@ -102,21 +103,22 @@ typedef struct StaffResultWork {
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ f32 unk_48;
 } StaffResultWork; // sizeof 0x4C
-void func_8010DF34_staff(void);
-extern Vec D_80110FA0_staff[];
-s32 func_8010601C_staff(void);
+void staff_FireworkProcess(void);
+extern Vec staff_DancerPosList[];
+s32 staff_RandUpdate(void);
 void *HuMemAllocTag(s32, s16);
 u16 MotionModelRead(s32 file);
 void HuWinMesTPLvlSet(s16, s32);
-void func_8010992C_staff(void *arg0, s16 id);
-s16 func_8010998C_staff(Process *proc, s16 *model, s16 *mot, Vec *pos);
-void func_80109D08_staff(void *arg0, s16 id, Vec *pos);
-void func_8010B1E0_staff(void);
-void func_8010B8C0_staff(s16 type, s16 index, s16 show);
-void func_8010B9BC_staff(s16 type, s16 index, s16 x, s16 y);
-void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y);
+void staff_ActorPartHide(void *arg0, s16 id);
+s16 staff_ActorPosSet(Process *proc, s16 *model, s16 *mot, Vec *pos);
+void staff_ActorPartShow(void *arg0, s16 id, Vec *pos);
+void staff_ActorProc(void);
+void staff_PageSprShow(s16 type, s16 index, s16 show);
+void staff_PageSprPosSet(s16 type, s16 index, s16 x, s16 y);
+void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y);
 
-void func_8010BE20_staff(s16 *windows, s16 count) {
+// Create the text window.
+void staff_TextWinCreate(s16 *windows, s16 count) {
     s16 *win = windows;
     s32 i;
     s16 id;
@@ -162,13 +164,14 @@ typedef struct StaffScroll {
     /* 0x1E */ s16 type;
 } StaffScroll; // sizeof 0x20
 
-extern StaffCredit *D_80110F04_staff[];
-extern s32 D_80110B80_staff[];
-void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y);
-void func_8010992C_staff(void *arg0, s16 id);
-void func_80109D08_staff(void *arg0, s16 id, Vec *pos);
+extern StaffCredit *staff_PageDefList[];
+extern s32 staff_PageFrameSprList[];
+void staff_PageSprSet(s16 type, s16 index, s32 id, s16 x, s16 y);
+void staff_ActorPartHide(void *arg0, s16 id);
+void staff_ActorPartShow(void *arg0, s16 id, Vec *pos);
 
-void func_8010BF84_staff(void) {
+// Process: show the pages of names with their actors.
+void staff_CreditsPageProc(void) {
     StaffScroll work[12];
     s16 links[16];
     s16 sprs[1];
@@ -191,7 +194,7 @@ void func_8010BF84_staff(void) {
     s32 i;
 
     state = HuPrcCurrentGet()->user_data;
-    proc = omAddPrcObj(func_8010B1E0_staff, 0x4000, 0x1000, 0);
+    proc = omAddPrcObj(staff_ActorProc, 0x4000, 0x1000, 0);
     HuPrcVSleep();
     procData = proc->user_data;
     for (w = work, i = 0; i < 12; i++, w++) {
@@ -216,7 +219,7 @@ void func_8010BF84_staff(void) {
         Hu3DModelAttrChange(mdl, 4, 4);
     }
     for (i = 0; i < 1; i++) {
-        sprs[i] = espFileLoad(D_80110B80_staff[i]);
+        sprs[i] = espFileLoad(staff_PageFrameSprList[i]);
         esprs[i] = InitEspriteSlot(sprs[i], 0, 0);
         espDispOff(esprs[i]);
     }
@@ -231,7 +234,7 @@ void func_8010BF84_staff(void) {
                     break;
                 case 1:
                     wait = 1;
-                    entry = D_80110F04_staff[0];
+                    entry = staff_PageDefList[0];
                     group = 1;
                     break;
             }
@@ -241,7 +244,7 @@ void func_8010BF84_staff(void) {
             if (group >= 0) {
                 if (--wait == 0) {
                     if (entry->type == -1) {
-                        entry = D_80110F04_staff[group];
+                        entry = staff_PageDefList[group];
                         group++;
                         if (entry == NULL) {
                             group = -1;
@@ -262,7 +265,7 @@ void func_8010BF84_staff(void) {
                             w->type = entry->type;
                             switch (w->type) {
                                 case 1:
-                                    func_8010BA30_staff(1, titleIdx, entry->id, w->x, w->y);
+                                    staff_PageSprSet(1, titleIdx, entry->id, w->x, w->y);
                                     w->title = titleIdx;
                                     titleIdx++;
                                     if (titleIdx >= 12) {
@@ -273,13 +276,13 @@ void func_8010BF84_staff(void) {
                                     w->link = links[linkIdx];
                                     Hu3DModelAttrChange(w->link, 4, 0);
                                     Hu3DModelPosSet(w->link, w->pos.x, w->pos.y, w->pos.z);
-                                    func_8010998C_staff(proc, &w->model, &w->mot, &w->pos);
+                                    staff_ActorPosSet(proc, &w->model, &w->mot, &w->pos);
                                     linkIdx++;
                                     if (linkIdx >= 3) {
                                         linkIdx = 0;
                                     }
                                 case 3:
-                                    func_8010BA30_staff(0, nameIdx, entry->id, w->x, w->y);
+                                    staff_PageSprSet(0, nameIdx, entry->id, w->x, w->y);
                                     w->name = nameIdx;
                                     nameIdx++;
                                     if (nameIdx >= 6) {
@@ -320,12 +323,12 @@ void func_8010BF84_staff(void) {
                     w->type = 0;
                     if (w->model >= 0) {
                         Hu3DModelAttrChange(w->model, 4, 4);
-                        func_8010992C_staff(proc, w->model);
+                        staff_ActorPartHide(proc, w->model);
                     }
                     w->model = -1;
                     w->mot = -1;
                     if (w->title >= 0) {
-                        func_8010B8C0_staff(1, w->title, 0);
+                        staff_PageSprShow(1, w->title, 0);
                         w->title = -1;
                     }
                     if (w->espr >= 0) {
@@ -333,7 +336,7 @@ void func_8010BF84_staff(void) {
                         w->espr = -1;
                     }
                     if (w->name >= 0) {
-                        func_8010B8C0_staff(0, w->name, 0);
+                        staff_PageSprShow(0, w->name, 0);
                         w->name = -1;
                     }
                     if (w->link >= 0) {
@@ -344,17 +347,17 @@ void func_8010BF84_staff(void) {
                     switch (w->type) {
                         case 1:
                             if (w->title >= 0) {
-                                func_8010B9BC_staff(1, w->title, w->x, w->y);
+                                staff_PageSprPosSet(1, w->title, w->x, w->y);
                             }
                             break;
                         case 4:
                             w->pos.y = 288.0 - w->y * 2.4;
                             Hu3DModelPosSet(w->link, w->pos.x, w->pos.y, w->pos.z);
                             if (w->model >= 0) {
-                                func_80109D08_staff(proc, w->model, &w->pos);
+                                staff_ActorPartShow(proc, w->model, &w->pos);
                             }
                         case 3:
-                            func_8010B9BC_staff(0, w->name, w->x, w->y);
+                            staff_PageSprPosSet(0, w->name, w->x, w->y);
                             break;
                         case 2:
                             espPosSet(w->espr, w->x, w->y);
@@ -384,7 +387,8 @@ void func_8010BF84_staff(void) {
     }
 }
 
-void func_8010C680_staff(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue) {
+// Move one model through the four stages of its route.
+void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue) {
     Vec buf;
     Vec *pos = &buf;
     f32 c;
@@ -436,7 +440,8 @@ void func_8010C680_staff(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue) {
     Hu3DModelRotSet(statue->unk_18, statue->rot.x, *rotY - 8.0f, statue->rot.z);
 }
 
-void func_8010C8F4_staff(UnkStaff_1 *arg0) {
+// Move the three dancers through the stages of their routes.
+void staff_DancerMove(UnkStaff_1 *arg0) {
     Vec pos[3];
     UnkStaff_1 *p;
     Vec *v;
@@ -451,7 +456,7 @@ void func_8010C8F4_staff(UnkStaff_1 *arg0) {
         p->unk_18.z += 25.714285f;
         if (p->unk_18.z >= 180.0f) {
             p->unk_18.z -= 180.0f;
-            ang = (func_8010601C_staff() & 0x1FU) - 15.0f;
+            ang = (staff_RandUpdate() & 0x1FU) - 15.0f;
             ang += 20.0f;
             p->unk_24 = ang;
         }
@@ -535,7 +540,8 @@ void func_8010C8F4_staff(UnkStaff_1 *arg0) {
     }
 }
 
-void func_8010CD74_staff(UnkStaff_1 *actors) {
+// Create the three dancers.
+void staff_DancerCreate(UnkStaff_1 *actors) {
     s16 base = -1;
     UnkStaff_1 *actor;
     s32 i;
@@ -550,7 +556,7 @@ void func_8010CD74_staff(UnkStaff_1 *actors) {
         }
         actor->unk_28 = model;
         Hu3DMotionAttrChange(model, -1, 2);
-        actor->pos = D_80110FA0_staff[i];
+        actor->pos = staff_DancerPosList[i];
         Hu3DModelPosSet(model, actor->pos.x, actor->pos.y, actor->pos.z);
         actor->rot.x = actor->rot.y = actor->rot.z = 0.0f;
         actor->unk_24 = 30.0f;
@@ -588,10 +594,11 @@ typedef struct StaffStatueDef {
     /* 0x10 */ Vec pos;
     /* 0x1C */ Vec rot;
 } StaffStatueDef;
-extern StaffStatueDef D_80111094_staff[];
+extern StaffStatueDef staff_StatueDefList[];
 
-void func_8010CFD4_staff(UnkStaff *arg0) {
-    StaffStatueDef *def = D_80111094_staff;
+// Create the eight statues.
+void staff_StatueCreate(UnkStaff *arg0) {
+    StaffStatueDef *def = staff_StatueDefList;
     UnkStaff *work = arg0;
     void *data;
     s16 shadow = -1;
@@ -629,7 +636,8 @@ void func_8010CFD4_staff(UnkStaff *arg0) {
     }
 }
 
-void func_8010D1E8_staff(void) {
+// Process: the scene with the statues and dancers.
+void staff_StatueSceneProc(void) {
     s16 sp10[3][2];
     UnkStaff sp20[8];
     UnkStaff_1 sp120[3];
@@ -650,18 +658,18 @@ void func_8010D1E8_staff(void) {
     MBDBackLoad(0x20);
     MBDCameraRangeSet(1000.0f, 10000.0f);
     MBDBackScaleProcKill();
-    D_80110538_staff = 1;
-    D_80111540_staff.x = 350.0f;
-    D_80111540_staff.y = 190.0f;
-    D_80111540_staff.z = 3770.0f;
-    D_80111534_staff.x = -1000.0f;
-    D_80111534_staff.y = 130.0f;
-    D_80111534_staff.z = 450.0f;
-    D_80110534_staff = 40.0f;
-    Hu3DCamSetPerspective(0, 40.0f, D_80111564_staff, D_80111560_staff);
-    func_80105E6C_staff(D_80110FF4_staff, &sp10[0][0], 3);
-    func_8010CFD4_staff(sp20);
-    func_8010CD74_staff(sp120);
+    staff_CameraFixedF = 1;
+    staff_CameraFixedEye.x = 350.0f;
+    staff_CameraFixedEye.y = 190.0f;
+    staff_CameraFixedEye.z = 3770.0f;
+    staff_CameraFixedTarget.x = -1000.0f;
+    staff_CameraFixedTarget.y = 130.0f;
+    staff_CameraFixedTarget.z = 450.0f;
+    staff_CameraFov = 40.0f;
+    Hu3DCamSetPerspective(0, 40.0f, staff_CameraNear, staff_CameraFar);
+    staff_ModelListCreate(staff_StatueSceneModelList, &sp10[0][0], 3);
+    staff_StatueCreate(sp20);
+    staff_DancerCreate(sp120);
     *temp_s2 = 0;
     sp1A8 = 0;
     sp1B0 = 90.0f;
@@ -672,13 +680,13 @@ void func_8010D1E8_staff(void) {
                 var_s0 = -1;
             } else {
                 var_s0 = *temp_s2;
-                func_8010C8F4_staff(sp120);
-                func_8010C680_staff(&sp1A8, &sp1AC, &sp1B0, &sp20[3]);
+                staff_DancerMove(sp120);
+                staff_CameraModelMove(&sp1A8, &sp1AC, &sp1B0, &sp20[3]);
                 HuPrcVSleep();
             }
         } else {
-            func_8010C8F4_staff(sp120);
-            func_8010C680_staff(&sp1A8, &sp1AC, &sp1B0, &sp20[3]);
+            staff_DancerMove(sp120);
+            staff_CameraModelMove(&sp1A8, &sp1AC, &sp1B0, &sp20[3]);
             HuPrcVSleep();
         }
     }
@@ -708,7 +716,8 @@ void func_8010D1E8_staff(void) {
     }
 }
 
-void func_8010D450_staff(s16 model, Vec *pos) {
+// Put a shadow under a falling model.
+void staff_ShadowPlace(s16 model, Vec *pos) {
     f32 y = pos->y;
     f32 scale;
     f32 dx;
@@ -732,9 +741,10 @@ void func_8010D450_staff(s16 model, Vec *pos) {
     }
 }
 
-extern s16 D_80111510_staff;
+extern s16 staff_PadNo;
 
-void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn) {
+// Drop a model with a bounce, shaking the controller when it lands.
+void staff_FallModelMove(s16 model, s16 shadow, Vec *posIn) {
     Vec pos;
     f32 rx;
     f32 ry;
@@ -749,7 +759,7 @@ void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn) {
     rz = 0.0f;
     ry = 0.0f;
     rx = 0.0f;
-    r = func_8010601C_staff();
+    r = staff_RandUpdate();
     i = r & 0xF;
     if (i >= 10) {
         rz = -90.0f;
@@ -773,14 +783,14 @@ void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn) {
         if (pos.y <= 0.0f) {
             pos.y = 0.0f;
             vel *= -0.5;
-            RepeatVibrator(D_80111510_staff, 5, 0, 5);
+            RepeatVibrator(staff_PadNo, 5, 0, 5);
             i++;
         }
         pos.z -= 8.0f;
         Hu3DModelPosSet(model, pos.x, pos.y + 22.0f, pos.z);
         *rp = angle;
         Hu3DModelRotSet(model, rx, ry, rz);
-        func_8010D450_staff(shadow, &pos);
+        staff_ShadowPlace(shadow, &pos);
         HuPrcVSleep();
     } while (i < 2);
     i = angle;
@@ -795,7 +805,7 @@ void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn) {
             Hu3DModelPosSet(model, pos.x, pos.y + 22.0f, pos.z);
             *rp = angle;
             Hu3DModelRotSet(model, rx, ry, rz);
-            func_8010D450_staff(shadow, &pos);
+            staff_ShadowPlace(shadow, &pos);
             HuPrcVSleep();
         }
     }
@@ -813,12 +823,13 @@ void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn) {
 }
 
 void espAttrSet(u16, s32);
-void func_8010D450_staff(s16 model, Vec *pos);
-void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn);
-extern Vec D_80110FDC_staff;
-extern s32 D_80110FE8_staff[3];
+void staff_ShadowPlace(s16 model, Vec *pos);
+void staff_FallModelMove(s16 model, s16 shadow, Vec *posIn);
+extern Vec staff_CameraStartPos;
+extern s32 staff_StatueSceneSprList[3];
 
-void func_8010D998_staff(void) {
+// Process: the closing screen.
+void staff_EndingSceneProc(void) {
     Vec pos;
     Vec pos2;
     s16 sprs[3];
@@ -840,15 +851,15 @@ void func_8010D998_staff(void) {
     espAttrSet(spr, 0x4000);
     espPosSet(spr, 160, 120);
     espPriSet(spr, 0xFFF0);
-    D_80110538_staff = 1;
-    D_80111540_staff.x = -300.578f;
-    D_80111540_staff.y = 542.5f;
-    D_80111540_staff.z = 595.0f;
-    D_80111534_staff.x = 10.3905f;
-    D_80111534_staff.y = 0.0f;
-    D_80111534_staff.z = 48.0235f;
-    D_80110534_staff = 32.0f;
-    Hu3DCamSetPerspective(0, D_80110534_staff, D_80111564_staff, D_80111560_staff);
+    staff_CameraFixedF = 1;
+    staff_CameraFixedEye.x = -300.578f;
+    staff_CameraFixedEye.y = 542.5f;
+    staff_CameraFixedEye.z = 595.0f;
+    staff_CameraFixedTarget.x = 10.3905f;
+    staff_CameraFixedTarget.y = 0.0f;
+    staff_CameraFixedTarget.z = 48.0235f;
+    staff_CameraFov = 32.0f;
+    Hu3DCamSetPerspective(0, staff_CameraFov, staff_CameraNear, staff_CameraFar);
     mot = MotionModelRead(0xA007D);
     model = ModelRead3(0xA0075, 0x2A9);
     Hu3DModelDynamicFree(model);
@@ -859,11 +870,11 @@ void func_8010D998_staff(void) {
     shadow = ModelRead3(9, 0x299);
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(shadow, 4, 0);
-    pos = D_80110FDC_staff;
+    pos = staff_CameraStartPos;
     Hu3DModelPosSet(model, pos.x, pos.y + 22.0f, pos.z);
-    func_8010D450_staff(shadow, &pos);
+    staff_ShadowPlace(shadow, &pos);
     for (i = 0; i < 3; i++) {
-        sprs[i] = espFileLoad(D_80110FE8_staff[i]);
+        sprs[i] = espFileLoad(staff_StatueSceneSprList[i]);
     }
     grp = HuSprGrpCreate(3, 0);
     for (x = 268, i = 0; i < 3; i++, x += 12) {
@@ -887,7 +898,7 @@ void func_8010D998_staff(void) {
             cur = *state;
         }
         if (cur == 1) {
-            func_8010D580_staff(model, shadow, &pos);
+            staff_FallModelMove(model, shadow, &pos);
             for (i = 0; i < 3; i++) {
                 HuSprAttrReset(grp, i, 0x8000);
                 HuSprAlphaSet(grp, i, 0);
@@ -911,8 +922,9 @@ void func_8010D998_staff(void) {
     }
 }
 
-UnkStaff_2 *func_8010DE50_staff(s32 arg0) {
-    Process *process = omAddPrcObj(func_8010DF34_staff, 0x3F00, 0x2000, 0);
+// Create a firework and its process.
+UnkStaff_2 *staff_CreateFirework(s32 arg0) {
+    Process *process = omAddPrcObj(staff_FireworkProcess, 0x3F00, 0x2000, 0);
     StaffResultWork *work = HuMemAllocTag(sizeof(StaffResultWork), 0x7918);
 
     process->user_data = work;
@@ -929,35 +941,42 @@ UnkStaff_2 *func_8010DE50_staff(s32 arg0) {
     return (UnkStaff_2 *)work;
 }
 
-void func_8010DEDC_staff(s32 *arg0, s32 arg1) {
+// Sets the picture of the next burst.
+void staff_SetFireworkPicture(s32 *arg0, s32 arg1) {
     *arg0 = arg1;
 }
 
-void func_8010DEE4_staff(UnkStaff_2 *arg0, f32 x, f32 y, f32 z) {
+// Sets where it bursts.
+void staff_SetFireworkTarget(UnkStaff_2 *arg0, f32 x, f32 y, f32 z) {
     arg0->unk_0C.x = x;
     arg0->unk_0C.y = y;
     arg0->unk_0C.z = z;
 }
 
-void func_8010DEF4_staff(UnkStaff_2 *arg0, f32 x, f32 y, f32 z) {
+// Sets where it launches from.
+void staff_SetFireworkStart(UnkStaff_2 *arg0, f32 x, f32 y, f32 z) {
     arg0->unk_18.x = x;
     arg0->unk_18.y = y;
     arg0->unk_18.z = z;
 }
 
-void func_8010DF04_staff(UnkStaff_2 *arg0, s16 arg1) {
+// Sets how many frames the next flight takes.
+void staff_SetFireworkFlightTime(UnkStaff_2 *arg0, s16 arg1) {
     arg0->unk_0A = arg1;
 }
 
-void func_8010DF0C_staff(UnkStaff_2 *arg0, s32 mask, s32 value) {
+// Replaces the flags in the mask (1 done, 2 repeat).
+void staff_SetFireworkFlags(UnkStaff_2 *arg0, s32 mask, s32 value) {
     arg0->unk_04 = value | (arg0->unk_04 & ~mask);
 }
 
-s16 func_8010DF24_staff(UnkStaff_2 *arg0) {
+// Returns the flags.
+s16 staff_GetFireworkFlags(UnkStaff_2 *arg0) {
     return arg0->unk_04;
 }
 
-void func_8010DF2C_staff(UnkStaff_2 *arg0, s16 arg1) {
+// Sets how long the burst lasts.
+void staff_SetFireworkBurstTime(UnkStaff_2 *arg0, s16 arg1) {
     arg0->unk_06 = arg1;
 }
 typedef struct StaffResultBC {
@@ -978,7 +997,8 @@ typedef struct StaffResultBC {
 #define ST_ROT_Z(x, y, z, a, vx, vy, vz) \
     (((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) * (vx) + ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) * (vy) + ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)) * (vz))
 
-void func_8010DF34_staff(void) {
+// Flies with sparks, bursts, then waits or repeats.
+void staff_FireworkProcess(void) {
     Vec pos;
     Vec prev;
     s16 model;
@@ -1021,7 +1041,7 @@ void func_8010DF34_staff(void) {
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_8010F4C4_staff);
+    HuParticleSetup(model, -1, 0, staff_UpdateBurst);
     HuParticleFlagSet(model, 8, 8);
     bc = (StaffResultBC *)HmfModelData[model].unkBC;
     Hu3DModelAttrChange(model, 4, 4);
@@ -1054,7 +1074,7 @@ void func_8010DF34_staff(void) {
         HuAudFXPlay(0x16F);
         Hu3DModelAttrChange(model, 4, 0);
         HuParticleCountSet(model, 0);
-        bc->unk18 = func_8010F9D4_staff;
+        bc->unk18 = staff_UpdateTrail;
         HuParticleFlagSet(model, 2, 0);
         for (frame = 0; frame <= work->unk_08; frame++) {
             HuPrcVSleep();
@@ -1091,7 +1111,7 @@ void func_8010DF34_staff(void) {
                     ox *= m;
                     oy *= m;
                     oz *= m;
-                    func_8010F3E4_staff(model, ox + pos.x, oy + pos.y, oz + pos.z, ox, oy, oz, 0xFF, 0xFF, 0xC0);
+                    staff_EmitSpark(model, ox + pos.x, oy + pos.y, oz + pos.z, ox, oy, oz, 0xFF, 0xFF, 0xC0);
                 }
                 ox = ST_ROT_X(dx, dy, dz, angle, 0.0f, 1.0f, 0.0f);
                 oy = ST_ROT_Y(dx, dy, dz, angle, 0.0f, 1.0f, 0.0f);
@@ -1099,14 +1119,14 @@ void func_8010DF34_staff(void) {
                 ox = (dx * 0.5f + ox * 0.5f) * len / 2.0f;
                 oy = (dy * 0.5f + oy * 0.5f) * len / 2.0f;
                 oz = (dz * 0.5f + oz * 0.5f) * len / 2.0f;
-                func_8010F3E4_staff(model, pos.x, pos.y, pos.z, ox, oy, oz, 0xFF, 0x20, 0x20);
+                staff_EmitSpark(model, pos.x, pos.y, pos.z, ox, oy, oz, 0xFF, 0x20, 0x20);
                 ox = ST_ROT_X(dx, dy, dz, angle, 0.0f, -1.0f, 0.0f);
                 oy = ST_ROT_Y(dx, dy, dz, angle, 0.0f, -1.0f, 0.0f);
                 oz = ST_ROT_Z(dx, dy, dz, angle, 0.0f, -1.0f, 0.0f);
                 ox = (dx * 0.5f + ox * 0.5f) * len / 2.0f;
                 oy = (dy * 0.5f + oy * 0.5f) * len / 2.0f;
                 oz = (dz * 0.5f + oz * 0.5f) * len / 2.0f;
-                func_8010F3E4_staff(model, pos.x, pos.y, pos.z, ox, oy, oz, 0xFF, 0x40, 0);
+                staff_EmitSpark(model, pos.x, pos.y, pos.z, ox, oy, oz, 0xFF, 0x40, 0);
             }
         }
         HuPrcSleep(15);
@@ -1116,8 +1136,8 @@ void func_8010DF34_staff(void) {
         Hu3DModelPosSet(model2, pos.x, pos.y, pos.z);
         HuPrcVSleep();
         HuAudFXPlay(0x170);
-        func_8010F04C_staff(model, work->unk_00);
-        bc->unk18 = func_8010F4C4_staff;
+        staff_SetBurstPicture(model, work->unk_00);
+        bc->unk18 = staff_UpdateBurst;
         HuParticleCountSet(model, 0);
         Hu3DModelAttrChange(model, 4, 0);
         Hu3DModelPosSet(model, pos.x, pos.y, pos.z);
@@ -1176,7 +1196,8 @@ typedef struct BoardResultTex {
     /* 0x06 */ s16 h;
 } BoardResultTex;
 
-void func_8010F04C_staff(s16 model, u32 file) {
+// Aims the burst particles at a picture's white pixels.
+void staff_SetBurstPicture(s16 model, u32 file) {
     HuSprite *sp;
     u16 *pix;
     BoardResultParticle *p;
@@ -1237,7 +1258,8 @@ typedef struct ParticleOwner {
     /* 0x58 */ Particle30 *list;
 } ParticleOwner;
 
-Particle30 *func_8010F3E4_staff(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b) {
+// Starts one spark in a free particle and returns it.
+Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b) {
     HmfData *hmf = HmfModelData[model].hmf;
     Particle30 *p = ((ParticleOwner *)HmfModelData[model].unkBC)->list;
     s16 new_var;
@@ -1262,7 +1284,8 @@ Particle30 *func_8010F3E4_staff(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, 
     return p;
 }
 
-void func_8010F4C4_staff(s16 model) {
+// Particle update: the picture opens, then falls and fades.
+void staff_UpdateBurst(s16 model) {
     HmfData *h;
     StaffResultBC *bc;
     StaffResultParticle *p;
@@ -1381,7 +1404,8 @@ typedef struct ResultSparkstaffState {
     /* 0x58 */ ResultSparkstaff *sparks;
 } ResultSparkstaffState;
 
-void func_8010F9D4_staff(s16 modelId) {
+// Particle update: trail sparks fall and fade.
+void staff_UpdateTrail(s16 modelId) {
     ResultSparkstaffState *st;
     u16 n;
     HmfData *hmf;
@@ -1413,8 +1437,9 @@ void func_8010F9D4_staff(s16 modelId) {
     }
 }
 
-void func_8010FB28_staff(void) {
-    Process *process = omAddPrcObj(func_8010FB88_staff, 0x3F00, 0x2000, 0);
+// Creates the spiral spark process.
+void staff_CreateSpiralSparks(void) {
+    Process *process = omAddPrcObj(staff_SpiralSparksProcess, 0x3F00, 0x2000, 0);
     ResultFadeWork *work = HuMemAllocTag(sizeof(ResultFadeWork), 0x7918);
 
     process->user_data = work;
@@ -1429,9 +1454,10 @@ typedef struct StaffColor {
     u8 b;
     u8 a;
 } StaffColor;
-extern StaffColor D_801111E0_staff[];
+extern StaffColor staff_FireworkColorList[];
 
-void func_8010FB88_staff(void) {
+// Process: two spark trails circling a point.
+void staff_SpiralSparksProcess(void) {
     s16 rot[2];
     Vec pos[2];
     Vec prev[2];
@@ -1473,13 +1499,13 @@ void func_8010FB88_staff(void) {
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_8010F4C4_staff);
+    HuParticleSetup(model, -1, 0, staff_UpdateBurst);
     HuParticleFlagSet(model, 8, 8);
     bc = (StaffResultBC *)HmfModelData[model].unkBC;
     Hu3DModelAttrChange(model, 4, 4);
     Hu3DModelAttrChange(model, 4, 0);
     HuParticleCountSet(model, 0);
-    bc->unk18 = func_8010F9D4_staff;
+    bc->unk18 = staff_UpdateTrail;
     HuParticleFlagSet(model, 2, 0);
     work->unk_30 = work->unk_18;
     pos[0].x = sindf(0.0f) * 150.0f + work->unk_30.x;
@@ -1534,7 +1560,7 @@ void func_8010FB88_staff(void) {
             oy = (dy * 0.7f + oy * 0.3f) * len * 0.7f;
             oz = (dz * 0.7f + oz * 0.3f) * len * 0.7f;
             c = rand8() & 3;
-            part = func_8010F3E4_staff(model, pos[j].x, pos[j].y, pos[j].z, ox, oy, oz, D_801111E0_staff[c].r, D_801111E0_staff[c].g, D_801111E0_staff[c].b);
+            part = staff_EmitSpark(model, pos[j].x, pos[j].y, pos[j].z, ox, oy, oz, staff_FireworkColorList[c].r, staff_FireworkColorList[c].g, staff_FireworkColorList[c].b);
             part->life = 1.0f;
             ox = -(dx * dy * (1.0f - cosdf(t)) - dz * sindf(t));
             oy = -(dy * dy + (1.0f - dy * dy) * cosdf(t));
@@ -1543,7 +1569,7 @@ void func_8010FB88_staff(void) {
             oy = (dy * 0.7f + oy * 0.3f) * len * 0.7f;
             oz = (dz * 0.7f + oz * 0.3f) * len * 0.7f;
             c = rand8() & 3;
-            part = func_8010F3E4_staff(model, pos[j].x, pos[j].y, pos[j].z, ox, oy, oz, D_801111E0_staff[c].r, D_801111E0_staff[c].g, D_801111E0_staff[c].b);
+            part = staff_EmitSpark(model, pos[j].x, pos[j].y, pos[j].z, ox, oy, oz, staff_FireworkColorList[c].r, staff_FireworkColorList[c].g, staff_FireworkColorList[c].b);
             part->life = 1.0f;
         }
     }

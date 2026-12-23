@@ -1,10 +1,11 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "staff.h"
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void HuParticleFlagSet(s16, s32, s32);
 s32 HuParticleFlagGet(s16);
 void HuParticleCountSet(s16, s32);
-void func_8010F04C_staff(s16, u32);
+void staff_SetBurstPicture(s16, u32);
 typedef struct Particle30 {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -15,7 +16,7 @@ typedef struct Particle30 {
     /* 0x18 */ char unk18[0xC];
     /* 0x24 */ Vec vel;
 } Particle30; // sizeof 0x30
-Particle30 *func_8010F3E4_staff(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
+Particle30 *staff_EmitSpark(s16 model, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, u8 r, u8 g, u8 b);
 typedef struct StaffResultParticle {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -33,8 +34,8 @@ typedef struct StaffResultParticle {
     /* 0x28 */ f32 unk28;
     /* 0x2C */ f32 unk2C;
 } StaffResultParticle; // sizeof 0x30
-void func_8010F4C4_staff(s16 model);
-void func_8010F9D4_staff(s16 modelId);
+void staff_UpdateBurst(s16 model);
+void staff_UpdateTrail(s16 modelId);
 
 typedef struct SplinePath {
     s16 n;
@@ -81,19 +82,19 @@ typedef struct StaffModelDef {
     /* 0x0C */ char unk0C[0x1C];
 } StaffModelDef; // sizeof 0x28
 
-void func_80105E6C_staff(StaffModelDef *, s16 *, s32);
-void func_8010C680_staff(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
-void func_8010C8F4_staff(UnkStaff_1 *arg0);
-void func_8010CD74_staff(UnkStaff_1 *actors);
-void func_8010CFD4_staff(UnkStaff *arg0);
-extern f32 D_80110534_staff;
-extern s8 D_80110538_staff;
-extern StaffModelDef D_80110FF4_staff[];
-extern Vec D_80111534_staff;
-extern Vec D_80111540_staff;
-extern f32 D_80111560_staff;
-extern f32 D_80111564_staff;
-extern s32 D_8011053C_staff;
+void staff_ModelListCreate(StaffModelDef *, s16 *, s32);
+void staff_CameraModelMove(s16 *state, f32 *angle, f32 *rotY, UnkStaff *statue);
+void staff_DancerMove(UnkStaff_1 *arg0);
+void staff_DancerCreate(UnkStaff_1 *actors);
+void staff_StatueCreate(UnkStaff *arg0);
+extern f32 staff_CameraFov;
+extern s8 staff_CameraFixedF;
+extern StaffModelDef staff_StatueSceneModelList[];
+extern Vec staff_CameraFixedTarget;
+extern Vec staff_CameraFixedEye;
+extern f32 staff_CameraFar;
+extern f32 staff_CameraNear;
+extern s32 staff_RandSeed;
 
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
@@ -107,7 +108,7 @@ typedef struct ResultFadeWork {
     s32 unk_20;
     char unk_24[0x28];
 } ResultFadeWork;
-void func_8010FB88_staff(void);
+void staff_SpiralSparksProcess(void);
 
 typedef struct StaffSprEntry {
     /* 0x00 */ void *unk00;
@@ -134,24 +135,25 @@ typedef struct StaffResultWork {
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ f32 unk_48;
 } StaffResultWork; // sizeof 0x4C
-void func_8010DF34_staff(void);
+void staff_FireworkProcess(void);
 
-extern Vec D_80110FA0_staff[];
+extern Vec staff_DancerPosList[];
 
-s32 func_8010601C_staff(void);
-u32 func_80106044_staff(u32 arg0);
+s32 staff_RandUpdate(void);
+u32 staff_RandMod(u32 arg0);
 
 typedef struct StaffSparkPos {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
 } StaffSparkPos;
 void *HuMemAllocTag(s32, s16);
-extern s32 D_8011058C_staff[];
-extern u8 D_8011059C_staff[];
-extern u16 D_801105A0_staff[];
-extern f32 D_801105A8_staff[];
+extern s32 staff_SparkleSprList[];
+extern u8 staff_SparkleNumList[];
+extern u16 staff_SparklePrioList[];
+extern f32 staff_SparkleSpeedList[];
 
-StaffSprEntry *func_80107740_staff(void) {
+// Create the four rows of sparkle sprites.
+StaffSprEntry *staff_SparkleCreate(void) {
     StaffSprEntry *entries;
     StaffSprEntry *entry;
     StaffSparkPos *pos;
@@ -175,20 +177,20 @@ StaffSprEntry *func_80107740_staff(void) {
     entries = HuMemAllocTag(sizeof(StaffSprEntry) * 4, 0x7918);
     memset(entries, 0, sizeof(StaffSprEntry) * 4);
     for (i = 0, entry = entries; i < 4; i++, entry++) {
-        count = D_8011059C_staff[i];
+        count = staff_SparkleNumList[i];
         pos = HuMemAllocTag(count * sizeof(StaffSparkPos), 0x7918);
         speed = HuMemAllocTag(count * sizeof(f32), 0x7918);
         baseSpeed = HuMemAllocTag(count * sizeof(f32), 0x7918);
         group = HuSprGrpCreate(count, 0);
-        sprite = espFileLoad(D_8011058C_staff[i]);
-        prio = D_801105A0_staff[i];
+        sprite = espFileLoad(staff_SparkleSprList[i]);
+        prio = staff_SparklePrioList[i];
         entry->unk00 = pos;
         entry->group = group;
         entry->sprite = sprite;
         entry->unk04 = speed;
         entry->unk08 = baseSpeed;
         entry->count = count;
-        fall = D_801105A8_staff[i];
+        fall = staff_SparkleSpeedList[i];
         for (j = 0; j < count; j++, pos++, speed++, baseSpeed++) {
             HuSprAlphaSet(group, j, 0x100);
             HuSprAttrReset(group, j, 0xFFFF);
@@ -197,14 +199,14 @@ StaffSprEntry *func_80107740_staff(void) {
             HuSprAnmModeSet(group, j, 0);
             HuSprResSet(group, j, sprite, 0);
             HuSprPriSet(group, j, prio);
-            rand = func_8010601C_staff();
+            rand = staff_RandUpdate();
             r = rand | 0xC0;
             rand >>= 7;
             g = rand | 0xC0;
             rand >>= 7;
             b = rand | 0xC0;
             HuSprColorSet(group, j, r, g, b);
-            rand = func_8010601C_staff() & 0x7FFFFFFF;
+            rand = staff_RandUpdate() & 0x7FFFFFFF;
             x = rand % 320;
             rand >>= 6;
             y = rand % 304 - 64;
@@ -221,7 +223,8 @@ StaffSprEntry *func_80107740_staff(void) {
     return entries;
 }
 
-void func_80107A9C_staff(StaffSprEntry *entries) {
+// Free the sparkle sprites.
+void staff_SparkleKill(StaffSprEntry *entries) {
     StaffSprEntry *entry;
     s32 i;
 
@@ -243,7 +246,8 @@ typedef struct StaffScale14 {
     /* 0x10 */ u16 count;
 } StaffScale14;
 
-void func_80107B1C_staff(StaffScale14 *entry, f32 scale) {
+// Set every sparkle's value from its base value times a factor.
+void staff_SparkleScaleSet(StaffScale14 *entry, f32 scale) {
     s16 i;
     s16 j;
     u16 count;
@@ -270,7 +274,8 @@ typedef struct StaffSprRow {
     /* 0x12 */ char unk12[2];
 } StaffSprRow; // sizeof 0x14
 
-void func_80107BA0_staff(StaffSprRow *rows) {
+// Move the sparkles down and restart the ones that leave the screen.
+void staff_SparkleMove(StaffSprRow *rows) {
     StaffSprRow *row;
     s16 i;
     s16 j;
@@ -288,7 +293,7 @@ void func_80107BA0_staff(StaffSprRow *rows) {
         for (j = 0, count = row->count; j < count; j++, pos++, speed++) {
             pos->y += *speed;
             if (pos->y >= 240.0f) {
-                rand = func_8010601C_staff() & 0x7FFFFFFF;
+                rand = staff_RandUpdate() & 0x7FFFFFFF;
                 if (i == 0) {
                     x = rand % 160;
                     rand >>= 5;
@@ -307,7 +312,8 @@ void func_80107BA0_staff(StaffSprRow *rows) {
 
 const s32 pad_80111228_staff[2] = { 0, 0 };
 
-void func_80107DBC_staff(StaffSprRow *rows) {
+// Change the sparkle pictures at random.
+void staff_SparkleTwinkle(StaffSprRow *rows) {
     StaffSprRow *row;
     u32 bits = 0;
     s16 left = 0;
@@ -324,7 +330,7 @@ void func_80107DBC_staff(StaffSprRow *rows) {
         for (j = 0; j < count; j++) {
             if ((left -= 4) < 0) {
                 left = 31;
-                bits = func_8010601C_staff();
+                bits = staff_RandUpdate();
             }
             nibble = bits & 0xF;
             bits >>= 4;
@@ -344,13 +350,14 @@ typedef struct StaffSprPos {
 void espTPLvlSet(u16, s16);
 void espAttrSet(u16, s32);
 void espColorSet(u16, s32, s32, s32);
-extern s16 D_801105B8_staff[];
-extern u16 D_801105C0_staff[];
-extern StaffSprPos D_801105C8_staff[];
-extern s32 D_801105D4_staff[];
-extern s32 D_801105E0_staff[];
+extern s16 staff_TextSpeedList[];
+extern u16 staff_TextPrioList[];
+extern StaffSprPos staff_TextPosList[];
+extern s32 staff_TextSprList[];
+extern s32 staff_DropSprList[];
 
-void func_80107EB8_staff(void) {
+// Process: the sparkles, the logo, the falling pictures and the large text.
+void staff_DecorProc(void) {
     s16 textSpr[3];
     s16 textFile[3];
     s16 unused[3]; /* never used, but needed for the stack layout to match */
@@ -380,9 +387,9 @@ void func_80107EB8_staff(void) {
     s32 i;
 
     state = HuPrcCurrentGet()->user_data;
-    rows = func_80107740_staff();
+    rows = staff_SparkleCreate();
     for (i = 0; i < 2; i++) {
-        dropFile[i] = espFileLoad(D_801105E0_staff[i]);
+        dropFile[i] = espFileLoad(staff_DropSprList[i]);
         dropSpr[i] = InitEspriteSlot(dropFile[i], 0, 0);
         espColorSet(dropSpr[i], 255, 255, 255);
         espAttrSet(dropSpr[i], 0x4000);
@@ -397,11 +404,11 @@ void func_80107EB8_staff(void) {
     espPriSet(logo, 0xFFF0);
     logoOn = TRUE;
     for (i = 0; i < 3; i++) {
-        textFile[i] = espFileLoad(D_801105D4_staff[i]);
+        textFile[i] = espFileLoad(staff_TextSprList[i]);
         textSpr[i] = count = InitEspriteSlot(textFile[i], 0, 0);
-        espPriSet(count, D_801105C0_staff[i]);
-        textX[i] = D_801105C8_staff[i].x;
-        textY[i] = D_801105C8_staff[i].y;
+        espPriSet(count, staff_TextPrioList[i]);
+        textX[i] = staff_TextPosList[i].x;
+        textY[i] = staff_TextPosList[i].y;
         espPosSet(count, textX[i], textY[i]);
     }
     textOn = TRUE;
@@ -449,15 +456,15 @@ void func_80107EB8_staff(void) {
                 rowSpeed = 0.0f;
                 active = FALSE;
             }
-            func_80107B1C_staff((StaffScale14 *)rows, rowScale);
+            staff_SparkleScaleSet((StaffScale14 *)rows, rowScale);
         }
         if (active) {
-            func_80107BA0_staff((StaffSprRow *)rows);
+            staff_SparkleMove((StaffSprRow *)rows);
             for (i = 0; i < 2; i++) {
                 if (--dropWait[i] == 0) {
                     espDispOn(dropSpr[i]);
-                    cur = func_80106044_staff(160);
-                    cur += func_80106044_staff(160);
+                    cur = staff_RandMod(160);
+                    cur += staff_RandMod(160);
                     drop[i].x = cur;
                     drop[i].y = -128;
                     espPosSet(dropSpr[i], drop[i].x, drop[i].y);
@@ -471,7 +478,7 @@ void func_80107EB8_staff(void) {
                 }
             }
         }
-        func_80107DBC_staff((StaffSprRow *)rows);
+        staff_SparkleTwinkle((StaffSprRow *)rows);
         if (logoOn) {
             if (logoSpeed != 0.0f) {
                 logoAlpha += logoSpeed;
@@ -497,7 +504,7 @@ void func_80107EB8_staff(void) {
                 count = 3;
                 for (i = 0; i < 3; i++) {
                     if (textY[i] < 304.0f) {
-                        textY[i] += fall * D_801105B8_staff[i];
+                        textY[i] += fall * staff_TextSpeedList[i];
                         espPosSet(textSpr[i], textX[i], textY[i]);
                     } else {
                         count--;
@@ -515,7 +522,7 @@ void func_80107EB8_staff(void) {
         }
         HuPrcVSleep();
     }
-    func_80107A9C_staff(rows);
+    staff_SparkleKill(rows);
     for (i = 0; i < 2; i++) {
         espKill(dropSpr[i]);
         HuSprKill(dropFile[i]);

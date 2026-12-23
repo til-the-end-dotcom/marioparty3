@@ -502,7 +502,7 @@ void mChar_Control(void) {
 }
 
 extern s32 mChar_ModelFileTbl[];
-// DECLS_END
+
 // Load both models of every character.
 void mChar_ModelLoad(s16 loadSet) {
     s16 i;

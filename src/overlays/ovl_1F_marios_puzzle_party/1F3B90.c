@@ -1510,7 +1510,7 @@ void mariosPuzzleParty_BannerFly(void) {
     }
 }
 
-// 1 when a column has no room for a new piece.
+// 1 when a column has room for a new piece, 0 when it is blocked.
 s32 mariosPuzzleParty_ColumnRoomCheck(s32 board, s32 x, s32 y) {
     s32 row = (x - mariosPuzzleParty_BoardOrigin[board][0]) / 14;
     s32 col = (mariosPuzzleParty_BoardOrigin[board][1] - y) / 7;

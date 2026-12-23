@@ -159,7 +159,6 @@ void MChar2_Control(void) {
     }
 }
 
-// DECLS_END
 // Loads both character models and their first motion.
 void MChar2_ModelLoad(s32 loadSet) {
     s16 i = 0;

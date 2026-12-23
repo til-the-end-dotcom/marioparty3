@@ -1232,7 +1232,8 @@ u32 popgunPickoff_RandomGet(void) {
     return value >> 0x10;
 }
 
-// Angle of a direction in degrees, from 0 to 360.
+// Angle of a direction. atan2df already returns degrees and this converts to degrees once more, so
+// the result is not a real angle.
 f32 popgunPickoff_Atan2Deg(f32 x, f32 y) {
     f32 range = 360.0f;
     f32 angle = atan2df(y, x) * 57.29577951308232;

@@ -275,12 +275,12 @@ void mgresultdealer_SparkHook(s16 modelId) {
     }
 }
 
-// Give the player the winning motion
-void mgresultdealer_WinMotionSet(void) {
-    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_PlayerNo[0]].chr, mgresultdealer_WinMotionNo);
+// Give the player the winning face.
+void mgresultdealer_WinFaceSet(void) {
+    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_PlayerNo[0]].chr, mgresultdealer_WinFaceNo);
 }
 
-// Give the player the losing motion
-void mgresultdealer_LoseMotionSet(void) {
-    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_PlayerNo[0]].chr, mgresultdealer_LoseMotionNo);
+// Give the player the losing face.
+void mgresultdealer_LoseFaceSet(void) {
+    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_PlayerNo[0]].chr, mgresultdealer_LoseFaceNo);
 }

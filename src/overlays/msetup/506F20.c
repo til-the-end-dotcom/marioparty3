@@ -469,7 +469,7 @@ s32 msetup_MesWait(void) {
     return 0;
 }
 
-// Like msetup_MesWait, passing 1 as the second argument of HuWinChoiceGet.
+// Like msetup_MesWait, passing 1 as the second argument of HuWinChoiceWait.
 s32 msetup_MesWaitChoice1(void) {
     while (HuWinStatGet(msetup_MesWin) != 0) {
         HuPrcVSleep();

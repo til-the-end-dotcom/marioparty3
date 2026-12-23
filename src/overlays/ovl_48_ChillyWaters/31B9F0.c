@@ -653,7 +653,7 @@ void MB1_MapScroll(void) {
     mbItemBtnF = 1;
 }
 
-// Exit the board map?
+// Open the map scroll view. Like MB1_MapScroll, but mbCameraBtnF is left as it is.
 void MB1_MapScrollCancel(void) {
     mbItemBtnF = 0;
     omPrcSetStatBit(HuPrcCurrentGet(), 0x80);

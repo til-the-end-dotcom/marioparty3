@@ -359,13 +359,13 @@ void modesel_ModelScaleGet(s32 slot, f32 *x, f32 *y, f32 *z) {
     *z = modesel_ModelTbl[slot].scale.z;
 }
 
-// Show a model.
-void modesel_ModelDispOn(s32 slot) {
+// Hide a model.
+void modesel_ModelDispOff(s32 slot) {
     Hu3DModelAttrChange(modesel_ModelTbl[slot].model, 4, 4);
 }
 
-// Hide a model.
-void modesel_ModelDispOff(s32 slot) {
+// Show a model.
+void modesel_ModelDispOn(s32 slot) {
     Hu3DModelAttrChange(modesel_ModelTbl[slot].model, 4, 0);
 }
 
@@ -379,9 +379,9 @@ void modesel_ModelMotionShift(s32 slot, s32 motion, s16 start, s16 end, s16 attr
     Hu3DMotionShiftSet(modesel_ModelTbl[slot].model, modesel_ModelTbl[motion].motion, start, end, attr);
 }
 
-// Start a motion on a model.
-void modesel_ModelMotionSet(s32 slot, s16 motionSlot) {
-    Hu3DMotionAttrChange(modesel_ModelTbl[slot].model, motionSlot, 0);
+// Clear attribute bits of a model's motion.
+void modesel_ModelMotionAttrReset(s32 slot, s16 attr) {
+    Hu3DMotionAttrChange(modesel_ModelTbl[slot].model, attr, 0);
 }
 
 // Set the motion speed of a model.
@@ -713,9 +713,9 @@ void modesel_PadWait(s32 buttons) {
     } while (!(buttons & *HuPadBtnDown));
 }
 
-// Set the attribute of a window.
-void modesel_WinAttrSet(s32 slot, s16 attr) {
-    HuWinPriSet(modesel_WinTbl[slot].win, attr);
+// Set the draw priority of a window.
+void modesel_WinPriSet(s32 slot, s16 prio) {
+    HuWinPriSet(modesel_WinTbl[slot].win, prio);
 }
 
 typedef struct ModeselDebugCam {
@@ -872,7 +872,7 @@ void modesel_MainProc(void) {
         modesel_PanelSprDispOff();
         HuPrcSleep(1);
         modesel_ModelMotionTimeSet(13, 0);
-        modesel_ModelMotionSet(13, 1);
+        modesel_ModelMotionAttrReset(13, 1);
         HuPrcSleep(15);
         modesel_ModelMotionWait(13);
         model = modesel_ModelIdGet(11);
@@ -891,7 +891,7 @@ void modesel_MainProc(void) {
     if (_CheckFlag(clearFlag) != 0) {
     show:
         modesel_ModelMotionTimeSet(5, 0);
-        modesel_ModelMotionSet(5, 1);
+        modesel_ModelMotionAttrReset(5, 1);
         modesel_ModelMotionWait(5);
     }
     if (GwStory.stage == 12 && func_800465D0_main() == 0) {
@@ -901,7 +901,7 @@ void modesel_MainProc(void) {
     } else {
         modesel_MillenniumStarObj = modesel_MillenniumStarArriveStart(10);
     }
-    modesel_ModelDispOff(10);
+    modesel_ModelDispOn(10);
     HuPrcSleep(40);
     modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
     HuAudFXPlay(0x159);
@@ -1618,8 +1618,8 @@ omObjData *modesel_StarSettleStart(s32 idx) {
     return obj;
 }
 
-// Hide a model, then show it again, over and over
-void modesel_ModelBlinkUpdate(omObjData *obj) {
+// Set motion attribute 1 of a model, and clear it 50 frames later.
+void modesel_ModelMotionAttrPulseUpdate(omObjData *obj) {
     s32 index = obj->work[0];
     s32 time = obj->work[1];
 
@@ -1632,15 +1632,15 @@ void modesel_ModelBlinkUpdate(omObjData *obj) {
     obj->work[1] = time;
 }
 
-// Start making a model blink
-void modesel_ModelBlinkStart(s32 slot) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_ModelBlinkUpdate);
+// Start setting a model's motion attribute 1 for 50 frames.
+void modesel_ModelMotionAttrPulseStart(s32 slot) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_ModelMotionAttrPulseUpdate);
 
     obj->work[0] = slot;
     obj->work[1] = 0;
 }
 
-// Drop a star from its place and fade its spin
+// Drop a star from its place without any spin, then hide it.
 void modesel_StarFallUpdate(omObjData *obj) {
     Vec pos;
     s32 idx;
@@ -1668,7 +1668,7 @@ void modesel_StarFallUpdate(omObjData *obj) {
     if (cnt != 100) {
         if (cnt >= 256) {
             omDelObj(obj);
-            modesel_ModelDispOn(idx);
+            modesel_ModelDispOff(idx);
         }
     }
     obj->work[1] = cnt;
@@ -1916,7 +1916,7 @@ void modesel_MillenniumStarFaceCamera(void) {
     modesel_ModelRotSet(10, 0.0f, modesel_AngleOfVec(pos.x - p.x, pos.z - p.z), 0.0f);
 }
 
-// Lower the Millennium Star out of view, then show it again
+// Lower the Millennium Star out of view, then hide it.
 void modesel_MillenniumStarDropUpdate(omObjData *obj) {
     Vec pos;
     s32 idx = 10;
@@ -1938,7 +1938,7 @@ void modesel_MillenniumStarDropUpdate(omObjData *obj) {
     modesel_MillenniumStarFaceCamera();
     if (cnt >= 256) {
         omDelObj(obj);
-        modesel_ModelDispOn(idx);
+        modesel_ModelDispOff(idx);
     }
     obj->work[0] = cnt;
 }
@@ -2050,7 +2050,7 @@ void modesel_ModelsCreate(void) {
     modesel_ModelScaleSet(0x12, 1.0f, 1.0f, 1.0f);
     modesel_ModelMotionTimeSet(0x12, 0);
     modesel_ModelAttrSet(0x12, 2);
-    modesel_ModelDispOn(0x12);
+    modesel_ModelDispOff(0x12);
     modesel_ModelCreate(7, 0xD0007, 0xAA9);
     modesel_ModelPosSet(7, 250.0f, 25.0f, 355.0f);
     modesel_ModelScaleSet(7, 1.0f, 1.0f, 1.0f);
@@ -2083,10 +2083,10 @@ void modesel_ModelsCreate(void) {
     modesel_ModelCreate(0xA, 0xA0122, 0xAA9);
     if (GwStory.stage == 0xC && func_800465D0_main() == 0) {
         modesel_ModelPosSet(0xA, -300.0f, 225.0f, 300.0f);
-        modesel_ModelDispOff(0xA);
+        modesel_ModelDispOn(0xA);
     } else {
         modesel_ModelPosSet(0xA, 0.0f, -75.0f, 300.0f);
-        modesel_ModelDispOn(0xA);
+        modesel_ModelDispOff(0xA);
     }
     modesel_ModelScaleSet(0xA, 1.0f, 1.0f, 1.0f);
     modesel_ModelMotionTimeSet(0xA, 0);
@@ -2293,7 +2293,7 @@ u32 modesel_ChoiceRun(void) {
             Hu3DMotionAttrChange(camModel, 3, 0);
             HuPrcSleep(20);
             HuAudFXPlay(0x2E1);
-            modesel_ModelMotionSet(3, 3);
+            modesel_ModelMotionAttrReset(3, 3);
             HuPrcSleep(30);
             break;
         case 4:
@@ -2333,7 +2333,7 @@ u32 modesel_ChoiceRun(void) {
             modesel_ModelMotionChange(5, 17, 0);
             modesel_ModelMotionTimeSet(18, 0);
             modesel_ModelAttrSet(18, 0);
-            modesel_ModelDispOff(18);
+            modesel_ModelDispOn(18);
             modesel_CameraMoveStop();
             HuPrcSleep(4);
             HuAudFXPlay(0x2FA);

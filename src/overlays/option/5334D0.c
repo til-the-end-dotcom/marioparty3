@@ -103,9 +103,9 @@ void option_MotionCreate(s32, s32, s32);
 
 void option_SprFree(s32);
 
-void option_ModelDispOff(s32);
-
 void option_ModelDispOn(s32);
+
+void option_ModelDispOff(s32);
 
 void option_ModelPosGet(s32, f32 *, f32 *, f32 *);
 
@@ -113,7 +113,7 @@ void option_ModelRotSet(s32, f32, f32, f32);
 
 void option_ModelAttrSet(s32, s32);
 
-void option_ModelMotionSet(s32, s32);
+void option_ModelMotionAttrReset(s32, s32);
 
 void option_ModelMotionTimeSet(s32, s32);
 

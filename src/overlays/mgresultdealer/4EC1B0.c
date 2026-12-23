@@ -118,7 +118,7 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             step += mgresultdealer_CoinsDoneCheck() == 1;
             break;
         case 9:
-            mgresultdealer_WinMotionSet();
+            mgresultdealer_WinFaceSet();
             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 30, 0);
             CharFXPlayPlayer(0x274, mgresultdealer_PlayerNo);
             HuAudFXPlay(0x516);
@@ -158,7 +158,7 @@ void mgresultdealer_MainUpdate(omObjData *object) {
                     omVibrate(mgresultdealer_PlayerNo, 20, 0, 20);
                 }
                 step++;
-                mgresultdealer_LoseMotionSet();
+                mgresultdealer_LoseFaceSet();
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 30, 0);
                 CharFXPlayPlayer(0x26B, mgresultdealer_PlayerNo);
             }

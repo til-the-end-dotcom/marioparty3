@@ -40,7 +40,7 @@
 #define GMES_MES_28 28
 #define GMES_MES_29 29 // GAME_OVER
 #define GMES_MES_MG_WINNERS_2 30
-#define GMES_MES_31 31 // TIME UP (ALT?)
+#define GMES_MES_31 31 // TIME UP picture
 #define GMES_MES_MG_DRAW 32
 #define GMES_MES_33 33 // GOAL
 #define GMES_MES_MG_WINNERS_3 34

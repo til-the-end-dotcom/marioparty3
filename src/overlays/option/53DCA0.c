@@ -101,12 +101,12 @@ void option_SprPosSet(s32, s32, s32);
 void option_SprTPLvlSetB(s32, u16);
 void option_MotionCreate(s32, s32, s32);
 void option_SprFree(s32);
-void option_ModelDispOff(s32);
 void option_ModelDispOn(s32);
+void option_ModelDispOff(s32);
 void option_ModelPosGet(s32, f32 *, f32 *, f32 *);
 void option_ModelRotSet(s32, f32, f32, f32);
 void option_ModelAttrSet(s32, s32);
-void option_ModelMotionSet(s32, s32);
+void option_ModelMotionAttrReset(s32, s32);
 void option_ModelMotionTimeSet(s32, s32);
 void option_ModelMotionWait(s32);
 void option_ModelMotionChange(s32, s32, u16);
@@ -266,8 +266,8 @@ extern Vec option_RoomViews[];
 void option_SprMove(s32, s32, s32, s32, s32, s32);
 void option_CursorPosGet(s32 slot, s32 *x, s32 *y);
 void option_HelpWinMesSet(s32 slot, u32 mesNum);
-void option_SceneModelDispOff(s32 slot);
 void option_SceneModelDispOn(s32 slot);
+void option_SceneModelDispOff(s32 slot);
 void option_CursorDispOff(s32 slot);
 void option_HelpWinDispOff(s32 slot);
 void option_CursorDispOn(s32 slot);
@@ -586,13 +586,13 @@ void option_ModelScaleGet(s32 slot, f32 *x, f32 *y, f32 *z) {
     *z = option_ModelTbl[slot].scale.z;
 }
 
-// Show a model.
-void option_ModelDispOn(s32 slot) {
+// Hide a model.
+void option_ModelDispOff(s32 slot) {
     Hu3DModelAttrChange(option_ModelTbl[slot].model, 4, 4);
 }
 
-// Hide a model.
-void option_ModelDispOff(s32 slot) {
+// Show a model.
+void option_ModelDispOn(s32 slot) {
     Hu3DModelAttrChange(option_ModelTbl[slot].model, 4, 0);
 }
 
@@ -606,9 +606,9 @@ void option_ModelMotionShift(s32 slot, s32 motion, s16 start, s16 end, s16 attr)
     Hu3DMotionShiftSet(option_ModelTbl[slot].model, option_ModelTbl[motion].motion, start, end, attr);
 }
 
-// Start a motion on a model.
-void option_ModelMotionSet(s32 slot, s32 motionSlot) {
-    Hu3DMotionAttrChange(option_ModelTbl[slot].model, motionSlot, 0);
+// Clear attribute bits of a model's motion.
+void option_ModelMotionAttrReset(s32 slot, s32 attr) {
+    Hu3DMotionAttrChange(option_ModelTbl[slot].model, attr, 0);
 }
 
 // Set the motion speed of a model.
@@ -940,9 +940,9 @@ void option_PadWait(s32 buttons) {
     } while (!(buttons & *HuPadBtnDown));
 }
 
-// Set the attribute of a window.
-void option_WinAttrSet(s32 slot, s16 attr) {
-    HuWinPriSet(option_WinTbl[slot].win, attr);
+// Set the draw priority of a window.
+void option_WinPriSet(s32 slot, s16 prio) {
+    HuWinPriSet(option_WinTbl[slot].win, prio);
 }
 
 typedef struct Option2DebugCam {
@@ -1072,7 +1072,7 @@ void option_MotionLoad(s32 slot, s32 dataNum, s32 motion);
 void option_ModelLoadC(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
 void option_CursorCreate(void);
 void option_SceneModelAttrSet(s32 slot, s32 attr);
-void option_SceneModelMotionSet(s32 slot, s32 motion);
+void option_SceneModelMotionAttrReset(s32 slot, s32 motion);
 void option_SceneModelFrameSet(s32 slot, s32 frame);
 void option_SceneModelMotionChange(s32 slot, s32 motion, s32 attr);
 extern const Vec option_Scene2CameraPos;
@@ -1120,17 +1120,17 @@ void option_SoundRoomSceneCreate(void) {
     option_MotionLoad(0x14, 0xE001B, 0);
     if (!(SLCommonBuf & 1)) {
         option_SceneModelMotionChange(4, 0x12, 0);
-        option_SceneModelMotionSet(4, 7);
+        option_SceneModelMotionAttrReset(4, 7);
         option_SceneModelAttrSet(4, 2);
         option_SceneModelFrameSet(5, 1);
-        option_SceneModelMotionSet(5, 7);
+        option_SceneModelMotionAttrReset(5, 7);
         option_SceneModelAttrSet(5, 4);
     } else {
         option_SceneModelMotionChange(5, 0x14, 0);
-        option_SceneModelMotionSet(5, 7);
+        option_SceneModelMotionAttrReset(5, 7);
         option_SceneModelAttrSet(5, 2);
         option_SceneModelFrameSet(4, 1);
-        option_SceneModelMotionSet(4, 7);
+        option_SceneModelMotionAttrReset(4, 7);
         option_SceneModelAttrSet(4, 4);
     }
     option_ModelLoadB(6, 0xE001C, 90.0f, 108.2f, -300.0f);
@@ -1213,9 +1213,9 @@ void option_RecordRoomSceneCreate(void) {
     option_ModelLoadA(4, 0xE0029, 0.0f, 0.0f, 0.0f);
     option_ModelLoadA(5, 0xE002A, 0.0f, 0.0f, 0.0f);
     option_ModelLoadC(6, 0xE002B, 0.0f, 0.0f, 0.0f);
-    option_ModelDispOn(6);
+    option_ModelDispOff(6);
     option_ModelLoadC(7, 0xE002C, 0.0f, 0.0f, 0.0f);
-    option_ModelDispOn(7);
+    option_ModelDispOff(7);
     option_ModelLoadA(8, 0xA008E, -74.9735f, 56.406998f, -735.0f);
     option_ModelAttrSet(8, 2);
     HuCharTexAnimLoad(option_SceneModelIdGet(8), 0, 9, 0xA00A3);
@@ -1346,14 +1346,14 @@ s16 option_SceneModelIdGet(s32 slot) {
     return option_ModelIdGet(slot);
 }
 
-// Hide a model.
-void option_SceneModelDispOff(s32 slot) {
-    option_ModelDispOff(slot);
-}
-
 // Show a model.
 void option_SceneModelDispOn(s32 slot) {
     option_ModelDispOn(slot);
+}
+
+// Hide a model.
+void option_SceneModelDispOff(s32 slot) {
+    option_ModelDispOff(slot);
 }
 
 // Get the position of a model.
@@ -1371,9 +1371,9 @@ void option_SceneModelAttrSet(s32 slot, s32 attr) {
     option_ModelAttrSet(slot, attr);
 }
 
-// Start a motion on a model.
-void option_SceneModelMotionSet(s32 slot, s32 motion) {
-    option_ModelMotionSet(slot, motion);
+// Clear attribute bits of a model's motion.
+void option_SceneModelMotionAttrReset(s32 slot, s32 motion) {
+    option_ModelMotionAttrReset(slot, motion);
 }
 
 // Jump to a frame of a model's motion.

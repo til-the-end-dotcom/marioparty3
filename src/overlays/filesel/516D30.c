@@ -419,13 +419,13 @@ void filesel_ModelScaleGet(s32 slot, f32 *x, f32 *y, f32 *z) {
     *z = filesel_ModelTbl[slot].scale.z;
 }
 
-// Show a model.
-void filesel_ModelDispOn(s32 slot) {
+// Hide a model.
+void filesel_ModelDispOff(s32 slot) {
     Hu3DModelAttrChange(filesel_ModelTbl[slot].model, 4, 4);
 }
 
-// Hide a model.
-void filesel_ModelDispOff(s32 slot) {
+// Show a model.
+void filesel_ModelDispOn(s32 slot) {
     Hu3DModelAttrChange(filesel_ModelTbl[slot].model, 4, 0);
 }
 
@@ -439,9 +439,9 @@ void filesel_ModelMotionShift(s32 slot, s32 motion, s16 start, s16 end, s16 attr
     Hu3DMotionShiftSet(filesel_ModelTbl[slot].model, filesel_ModelTbl[motion].motion, start, end, attr);
 }
 
-// Start a motion on a model.
-void filesel_ModelMotionSet(s32 slot, s16 motionSlot) {
-    Hu3DMotionAttrChange(filesel_ModelTbl[slot].model, motionSlot, 0);
+// Clear attribute bits of a model's motion.
+void filesel_ModelMotionAttrReset(s32 slot, s16 attr) {
+    Hu3DMotionAttrChange(filesel_ModelTbl[slot].model, attr, 0);
 }
 
 // Set the motion speed of a model.
@@ -774,9 +774,9 @@ void filesel_PadWait(s32 buttons) {
     } while (!(buttons & *HuPadBtnDown));
 }
 
-// Set the attribute of a window
-void filesel_WinAttrSet(s32 slot, s16 attr) {
-    HuWinPriSet(filesel_WinTbl[slot].win, (s32)attr);
+// Set the draw priority of a window.
+void filesel_WinPriSet(s32 slot, s16 prio) {
+    HuWinPriSet(filesel_WinTbl[slot].win, (s32)prio);
 }
 
 typedef struct FileselDebugCam {
@@ -847,8 +847,8 @@ void filesel_PadAssign(void) {
     }
 }
 
-// Stop the sound when B is pressed
-void filesel_MusicStopCheck(void) {
+// Turn the background red when B is pressed.
+void filesel_BgRedCheck(void) {
     if (*HuPadBtnDown & 0x4000) {
         Hu3DBGColorSet(0xFF, 0, 0);
     }
@@ -860,7 +860,7 @@ void filesel_Start(void) {
     filesel_StickClear();
     filesel_FilesRead();
     filesel_MainProcess = omAddPrcObj(filesel_MainProc, 0x5000, 0x2000, 0);
-    filesel_StopCheckObj = omAddObj(6, 0, 0, -1, filesel_MusicStopCheck);
+    filesel_StopCheckObj = omAddObj(6, 0, 0, -1, filesel_BgRedCheck);
 }
 
 // Run the file select screen
@@ -943,8 +943,8 @@ void filesel_MainProc(void) {
         Hu3DCam3DToScreen(0, &pos, &screen);
         HuWinPosSet(filesel_WinIdGet(file + 1), screen.x - ofs, screen.y);
         filesel_SprPosSet(file + 0xD, screen.x, screen.y + 9.0f);
-        filesel_ModelDispOff(file);
-        filesel_ModelDispOff(file + 3);
+        filesel_ModelDispOn(file);
+        filesel_ModelDispOn(file + 3);
         filesel_FileLabelDispOn(file);
         filesel_WinMesSet(4, (u32)filesel_EmptyMes);
         filesel_HelpSlideIn();
@@ -972,12 +972,12 @@ void filesel_MainProc(void) {
         filesel_ModelPathStart(file, -1000.0f, 1000.0f, 0.0f, 0x1E);
         HuAudFXPlay(0x2F0);
         HuPrcSleep(0x1E);
-        filesel_ModelDispOn(0);
-        filesel_ModelDispOn(3);
-        filesel_ModelDispOn(1);
-        filesel_ModelDispOn(4);
-        filesel_ModelDispOn(2);
-        filesel_ModelDispOn(5);
+        filesel_ModelDispOff(0);
+        filesel_ModelDispOff(3);
+        filesel_ModelDispOff(1);
+        filesel_ModelDispOff(4);
+        filesel_ModelDispOff(2);
+        filesel_ModelDispOff(5);
         filesel_FileLabelDispOff(0);
         filesel_FileLabelDispOff(1);
         filesel_FileLabelDispOff(2);
@@ -996,7 +996,7 @@ void filesel_MainProc(void) {
     filesel_CameraBlendStart(0x28);
     filesel_SprDispOffExec(0xC);
     filesel_ModelMotionTimeSet(sel, 0);
-    filesel_ModelMotionSet(sel, 7);
+    filesel_ModelMotionAttrReset(sel, 7);
     HuPrcSleep(0x14);
     WipeColorSet(0xFF, 0xFF, 0xFF);
     filesel_RumbleStart();
@@ -1152,8 +1152,8 @@ u32 filesel_FileChoose(void) {
                 HuPrcSleep(0x10);
                 for (i = 0; i < 3; i++) {
                     if (file != i) {
-                        filesel_ModelDispOn(i);
-                        filesel_ModelDispOn(i + 3);
+                        filesel_ModelDispOff(i);
+                        filesel_ModelDispOff(i + 3);
                     }
                 }
                 HuPrcSleep(0x10);
@@ -1183,8 +1183,8 @@ u32 filesel_FileChoose(void) {
                 }
                 for (i = 0; i < 3; i++) {
                     if (file != i) {
-                        filesel_ModelDispOff(i);
-                        filesel_ModelDispOff(i + 3);
+                        filesel_ModelDispOn(i);
+                        filesel_ModelDispOn(i + 3);
                     }
                 }
                 HuPrcSleep(0x10);
@@ -1394,8 +1394,8 @@ s32 filesel_FileSelect(void) {
         HuPrcSleep(0x10);
         for (i = 0; i < 3; i++) {
             if (idx != i) {
-                filesel_ModelDispOn(i);
-                filesel_ModelDispOn(i + 3);
+                filesel_ModelDispOff(i);
+                filesel_ModelDispOff(i + 3);
             }
         }
         HuPrcSleep(0x10);
@@ -1422,36 +1422,36 @@ s32 filesel_FileSelect(void) {
             filesel_ModelScaleSet(6, 0.48f, 0.48f, 0.48f);
             filesel_ModelPosSet(7, p.x, p.y, p.z);
             filesel_ModelScaleSet(7, 0.48f, 0.48f, 0.48f);
-            filesel_ModelDispOn(idx);
-            filesel_ModelDispOn(idx + 3);
+            filesel_ModelDispOff(idx);
+            filesel_ModelDispOff(idx + 3);
             filesel_ModelKill(idx);
             filesel_ModelCreate(k, 0x1F002A, 0x6A9);
             filesel_ModelPosSet(idx, p.x, p.y, p.z);
             filesel_ModelScaleSet(idx, 0.48f, 0.48f, 0.48f);
             filesel_ModelMotionTimeSet(idx, 0);
             filesel_ModelAttrSet(idx, 1);
-            filesel_ModelDispOn(idx);
+            filesel_ModelDispOff(idx);
             spr[0] = filesel_ModelIdGet(6);
             spr[1] = filesel_ModelIdGet(7);
             Hu3DModelColorChangeInit(spr[0]);
             Hu3DModelColorChangeInit(spr[1]);
-            filesel_ModelDispOff(6);
-            filesel_ModelDispOn(7);
+            filesel_ModelDispOn(6);
+            filesel_ModelDispOff(7);
             for (i = 0, alpha = 0xFF; i < 16; i++) {
                 Hu3DModelTPLvlSet(spr[0], alpha);
                 alpha -= 16;
                 HuPrcVSleep();
             }
-            filesel_ModelDispOn(6);
-            filesel_ModelDispOff(7);
+            filesel_ModelDispOff(6);
+            filesel_ModelDispOn(7);
             for (i = 0, alpha = 0xFF; i < 16; i++) {
                 Hu3DModelTPLvlSet(spr[1], 0xFF - alpha);
                 alpha -= 16;
                 HuPrcVSleep();
             }
             Hu3DModelTPLvlSet(spr[1], 0xFF);
-            filesel_ModelDispOff(idx);
-            filesel_ModelDispOff(idx + 3);
+            filesel_ModelDispOn(idx);
+            filesel_ModelDispOn(idx + 3);
             filesel_ModelKill(6);
             filesel_ModelKill(7);
             filesel_SprFree(idx + 13);
@@ -1471,8 +1471,8 @@ s32 filesel_FileSelect(void) {
             }
             for (i = 0; i < 3; i++) {
                 if (idx != i) {
-                    filesel_ModelDispOff(i);
-                    filesel_ModelDispOff(i + 3);
+                    filesel_ModelDispOn(i);
+                    filesel_ModelDispOn(i + 3);
                 }
             }
             HuPrcSleep(0x10);
@@ -1851,15 +1851,15 @@ void filesel_CopyRun(void) {
             filesel_ModelCreate(6, 0x1F002B, 0x6A9);
             filesel_ModelPosSet(6, dstPos[0], dstPos[1], dstPos[2]);
             filesel_ModelScaleSet(6, 0.8f, 0.8f, 0.8f);
-            filesel_ModelDispOff(6);
+            filesel_ModelDispOn(6);
             filesel_ModelKill(dst);
-            filesel_ModelDispOn(dst + 3);
+            filesel_ModelDispOff(dst + 3);
             filesel_ModelCreate(dst, 0x1F002A, 0x6A9);
             filesel_ModelPosSet(dst, srcPos[0], srcPos[1], srcPos[2]);
             filesel_ModelScaleSet(dst, 0.8f, 0.8f, 0.8f);
             filesel_ModelMotionTimeSet(dst, 0);
             filesel_ModelAttrSet(dst, 1);
-            filesel_ModelDispOn(dst);
+            filesel_ModelDispOff(dst);
             model = filesel_ModelIdGet(6);
             Hu3DModelColorChangeInit(model);
             for (i = 0, alpha = 0xFF; i < 16; i++) {
@@ -1867,10 +1867,10 @@ void filesel_CopyRun(void) {
                 alpha -= 16;
                 HuPrcVSleep();
             }
-            filesel_ModelDispOn(6);
+            filesel_ModelDispOff(6);
             filesel_ModelKill(6);
-            filesel_ModelDispOff(dst);
-            filesel_ModelDispOff(dst + 3);
+            filesel_ModelDispOn(dst);
+            filesel_ModelDispOn(dst + 3);
             filesel_AnimHopStart(src, dst, 16);
             HuPrcSleep(16);
             filesel_ModelAttrSet(src, 4);
@@ -1986,7 +1986,7 @@ void filesel_EraseRun(void) {
                         box = filesel_ModelIdGet(cur);
                         filesel_WinDispOff(4);
                         filesel_FileLabelDispOff(cur);
-                        filesel_ModelDispOn(cur + 3);
+                        filesel_ModelDispOff(cur + 3);
                         filesel_ModelCreate(cur, 0x1F0029, 0x6A9);
                         switch (cur) {
                             case 0:
@@ -2003,8 +2003,8 @@ void filesel_EraseRun(void) {
                         filesel_ModelScaleSet(cur + 3, 0.6f, 0.6f, 0.6f);
                         filesel_ModelMotionTimeSet(cur, 0);
                         filesel_ModelAttrSet(cur, 1);
-                        filesel_ModelDispOff(cur);
-                        filesel_ModelDispOff(cur + 3);
+                        filesel_ModelDispOn(cur);
+                        filesel_ModelDispOn(cur + 3);
                         RepeatVibrator(0, 30, 0, 30);
                         filesel_AnimWobbleStart(cur);
                         HuAudFXPlay(0x2F8);
@@ -2014,8 +2014,8 @@ void filesel_EraseRun(void) {
                         filesel_FileNameSet(cur, filesel_EmptyName);
                         filesel_WinMesSet(cur + 1, filesel_EmptyName);
                         HuPrcSleep(3);
-                        filesel_ModelDispOff(cur);
-                        filesel_ModelDispOff(cur + 3);
+                        filesel_ModelDispOn(cur);
+                        filesel_ModelDispOn(cur + 3);
                         filesel_ModelScaleSet(cur, 0.8f, 0.8f, 0.8f);
                         filesel_ModelScaleSet(cur + 3, 0.8f, 0.8f, 0.8f);
                         HuPrcSleep(16);
@@ -2083,13 +2083,13 @@ void filesel_FileModelCreate(s32 index, f32 x, f32 y, f32 z) {
     filesel_ModelScaleSet(obj, 0.8f, 0.8f, 0.8f);
     filesel_ModelMotionTimeSet(obj, 0);
     filesel_ModelAttrSet(obj, 1);
-    filesel_ModelDispOn(obj);
+    filesel_ModelDispOff(obj);
     filesel_ModelCreate(name, filesel_FileModelFiles[index], 0x6A9);
     filesel_ModelPosSet(name, x, y, z);
     filesel_ModelScaleSet(name, 0.8f, 0.8f, 0.8f);
     filesel_ModelMotionTimeSet(name, 0);
     filesel_ModelAttrSet(name, 1);
-    filesel_ModelDispOn(name);
+    filesel_ModelDispOff(name);
 }
 
 extern f32 D_800A0A7C_main;
@@ -3879,7 +3879,7 @@ void filesel_SceneCreate(void) {
     win = filesel_WinIdGet(0);
     HuWinBGColSet(win, 0x80, 0x80, 0x80);
     HuWinMesColSet(win, 7);
-    filesel_WinAttrSet(0, 0x78);
+    filesel_WinPriSet(0, 0x78);
     filesel_WinDispOff(0);
     filesel_TitleSprCreate(0);
     filesel_WinCreate(4, 0x2A00, 0xA0, 0xAF, 0, 0, 5);
@@ -4105,8 +4105,8 @@ omObjData *filesel_ModelEnterStart(s32 index, s32 modelNo) {
     obj->work[0] = index;
     obj->work[1] = modelNo;
     obj->work[2] = 0;
-    filesel_ModelDispOff(index);
-    filesel_ModelDispOff(index + 3);
+    filesel_ModelDispOn(index);
+    filesel_ModelDispOn(index + 3);
     return obj;
 }
 
@@ -4154,8 +4154,8 @@ void filesel_ModelLeaveUpdate(omObjData *obj) {
     filesel_ModelRotSet(idx, rot.x, rot.y, rot.z);
     if (cur == max) {
         omDelObj(obj);
-        filesel_ModelDispOn(idx);
-        filesel_ModelDispOn(idx2);
+        filesel_ModelDispOff(idx);
+        filesel_ModelDispOff(idx2);
         return;
     }
     cur += 1.0f;

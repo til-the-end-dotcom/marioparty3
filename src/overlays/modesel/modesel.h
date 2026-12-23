@@ -131,7 +131,7 @@ void modesel_Start(void);
 void modesel_CursorPosGet(s32, s32 *, s32 *);
 void modesel_PulseStop(s32);
 void modesel_RumbleUpdate(omObjData *);
-void modesel_ModelBlinkUpdate(omObjData *);
+void modesel_ModelMotionAttrPulseUpdate(omObjData *);
 void modesel_StarFlyUpdate(omObjData *);
 void modesel_StarMtxUpdate(s32);
 void modesel_MainProc(void);

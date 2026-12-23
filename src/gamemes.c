@@ -73,7 +73,7 @@ s32 GMesTextZoomExec(GAMEMES *gMes, Gfx **);
 s32 GMesTextExec(GAMEMES *gMes, Gfx **);
 s32 GMesTimerExec(GAMEMES *gMes, Gfx **);
 s32 GMesRecordExec(GAMEMES *gMes, Gfx **);
-s32 GMesType31Exec(GAMEMES *gMes, Gfx **);
+s32 GMesTimeUpExec(GAMEMES *gMes, Gfx **);
 s32 GMesGoalExec(GAMEMES *gMes, Gfx **);
 s32 GMesGameOverExec(GAMEMES *gMes, Gfx **);
 s32 GMesReadyGoExec(GAMEMES *gMes, Gfx **);
@@ -231,7 +231,7 @@ void GMesExec(Gfx **gfx) {
                     result = GMesRecordExec(gMes, gfx);
                     break;
                 case GMES_MES_31:
-                    result = GMesType31Exec(gMes, gfx);
+                    result = GMesTimeUpExec(gMes, gfx);
                     break;
                 case GMES_MES_33:
                     result = GMesGoalExec(gMes, gfx);
@@ -3299,8 +3299,8 @@ s32 GMesRecordExec(GAMEMES *gMes, Gfx **gfx) {
     return ret;
 }
 
-// Type 31, a picture message (data 0xC0092).
-s32 GMesType31Exec(GAMEMES *gMes, Gfx **gfx) {
+// Type 31, the "TIME UP" picture (data 0xC0092).
+s32 GMesTimeUpExec(GAMEMES *gMes, Gfx **gfx) {
     s32 ret;
     s32 i;
     f32 s;

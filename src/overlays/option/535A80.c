@@ -836,7 +836,7 @@ s32 option_HallMove(s32 state, s32 btn) {
                 HuPrcSleep(0x14);
                 option_ScreenPosGet(option_ViewItemPos4.x, option_ViewItemPos4.y, option_ViewItemPos4.z, &x, &y);
                 option_SprPosSetB(0, x, y);
-                option_SceneModelDispOn(0);
+                option_SceneModelDispOff(0);
                 option_CursorDispOn(0);
                 option_HelpWinDispOn(0);
                 option_HelpWinMesSet(0, 0x4E03);
@@ -865,7 +865,7 @@ s32 option_HallMove(s32 state, s32 btn) {
                 HuPrcSleep(0x14);
                 option_ScreenPosGet(option_ViewItemPos4.x, option_ViewItemPos4.y, option_ViewItemPos4.z, &x, &y);
                 option_SprPosSetB(0, x, y);
-                option_SceneModelDispOn(0);
+                option_SceneModelDispOff(0);
                 option_CursorDispOn(0);
                 option_HelpWinDispOn(0);
                 option_HelpWinMesSet(0, 0x4E03);
@@ -877,7 +877,7 @@ s32 option_HallMove(s32 state, s32 btn) {
                 option_CameraArcStartA(&option_ViewCamera4[0], &option_ViewCamera4[1], 0x14);
                 option_CursorDispOff(0);
                 option_HelpWinDispOff(0);
-                option_SceneModelDispOff(0);
+                option_SceneModelDispOn(0);
                 HuPrcSleep(0x14);
                 option_ScreenPosGet(option_ViewItemPos3.x, option_ViewItemPos3.y, option_ViewItemPos3.z, &x, &y);
                 option_SprPosSetB(0, x, y);
@@ -889,7 +889,7 @@ s32 option_HallMove(s32 state, s32 btn) {
                 option_CameraArcStartA(&option_ViewCamera3[0], &option_ViewCamera3[1], 0x14);
                 option_CursorDispOff(0);
                 option_HelpWinDispOff(0);
-                option_SceneModelDispOff(0);
+                option_SceneModelDispOn(0);
                 HuPrcSleep(0x14);
                 option_ScreenPosGet(option_ViewItemPos2.x, option_ViewItemPos2.y, option_ViewItemPos2.z, &x, &y);
                 option_SprPosSetB(0, x, y);
@@ -1140,8 +1140,8 @@ extern Vec option_RoomViews[];
 void option_SprMove(s32, s32, s32, s32, s32, s32);
 void option_CursorPosGet(s32 slot, s32 *x, s32 *y);
 void option_HelpWinMesSet(s32 slot, u32 mesNum);
-void option_SceneModelDispOff(s32 slot);
 void option_SceneModelDispOn(s32 slot);
+void option_SceneModelDispOff(s32 slot);
 void option_CursorDispOff(s32 slot);
 void option_HelpWinDispOff(s32 slot);
 void option_CursorDispOn(s32 slot);
@@ -1165,8 +1165,8 @@ s32 option_SoundRoomMove(s32 mode, s32 btn) {
                 HuVecCopy3F(&pos, &p[4]);
                 HuVecCopy3F(&at, &p[5]);
                 option_CameraArcStartA(&pos, &at, 8);
-                option_SceneModelDispOn(6);
-                option_SceneModelDispOn(7);
+                option_SceneModelDispOff(6);
+                option_SceneModelDispOff(7);
                 option_CursorPosGet(0, &x, &y);
                 option_SoundRoomCursorPosGet(2, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
@@ -1177,8 +1177,8 @@ s32 option_SoundRoomMove(s32 mode, s32 btn) {
                 HuVecCopy3F(&pos, &p[6]);
                 HuVecCopy3F(&at, &p[7]);
                 option_CameraArcStartA(&pos, &at, 8);
-                option_SceneModelDispOn(6);
-                option_SceneModelDispOn(7);
+                option_SceneModelDispOff(6);
+                option_SceneModelDispOff(7);
                 option_CursorPosGet(0, &x, &y);
                 option_SoundRoomCursorPosGet(3, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
@@ -1211,8 +1211,8 @@ s32 option_SoundRoomMove(s32 mode, s32 btn) {
                 option_SoundRoomCursorPosGet(0, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E06);
-                option_SceneModelDispOff(6);
-                option_SceneModelDispOff(7);
+                option_SceneModelDispOn(6);
+                option_SceneModelDispOn(7);
             }
             break;
         case 3:
@@ -1226,8 +1226,8 @@ s32 option_SoundRoomMove(s32 mode, s32 btn) {
                 option_SoundRoomCursorPosGet(0, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E06);
-                option_SceneModelDispOff(6);
-                option_SceneModelDispOff(7);
+                option_SceneModelDispOn(6);
+                option_SceneModelDispOn(7);
             } else if (btn & 0x100) {
                 mode = 5;
                 p = option_RoomViews;
@@ -1326,8 +1326,8 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
     switch ((u32)item) {
         case 0: {
             Vec cam[2] = { { 0.0f, 264.899994f, 164.269989f }, { 0.0f, 184.599991f, -138.699997f } };
-            option_SceneModelDispOn(6);
-            option_SceneModelDispOn(7);
+            option_SceneModelDispOff(6);
+            option_SceneModelDispOff(7);
             option_CursorDispOff(0);
             option_HelpWinDispOff(0);
             option_CameraPanStart(&cam[0], &cam[1], 8);
@@ -1349,18 +1349,18 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
                         option_HelpWinDispOff(0);
                         option_HelpWinKill(0);
                         option_SceneModelMotionShift(8, 0xB, 0, 8, 0);
-                        option_SceneModelMotionSet(0x15, 1);
+                        option_SceneModelMotionAttrReset(0x15, 1);
                         option_SceneModelFrameSet(0x15, 0);
                         option_SceneModelMotionWait(8);
                         option_SceneModelMotionShift(8, 0xA, 0, 8, 2);
-                        option_SceneModelMotionSet(4, 7);
+                        option_SceneModelMotionAttrReset(4, 7);
                         option_SceneModelMotionWait(4);
                         option_SceneModelMotionChange(4, 0x11, 0);
                         option_SceneModelFrameSet(4, 0x28);
                         option_SceneModelAttrSet(4, 4);
                         HuAudFXPlay(0x2F5);
                         option_SceneModelMotionChange(5, 0x13, 0);
-                        option_SceneModelMotionSet(5, 7);
+                        option_SceneModelMotionAttrReset(5, 7);
                         option_SceneModelFrameSet(5, 0);
                         option_SceneModelMotionWait(5);
                         option_SceneModelMotionChange(5, 0x14, 2);
@@ -1379,18 +1379,18 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
                         SLWriteCommonBlock();
                         option_HelpWinKill(0);
                         option_SceneModelMotionShift(8, 0xB, 0, 2, 0);
-                        option_SceneModelMotionSet(0x15, 1);
+                        option_SceneModelMotionAttrReset(0x15, 1);
                         option_SceneModelFrameSet(0x15, 0);
                         option_SceneModelMotionWait(8);
                         option_SceneModelMotionShift(8, 0xA, 0, 8, 2);
-                        option_SceneModelMotionSet(5, 7);
+                        option_SceneModelMotionAttrReset(5, 7);
                         option_SceneModelMotionWait(5);
                         option_SceneModelMotionChange(5, 0x13, 0);
                         option_SceneModelFrameSet(5, 0x28);
                         option_SceneModelAttrSet(5, 4);
                         HuAudFXPlay(0x2F5);
                         option_SceneModelMotionChange(4, 0x11, 0);
-                        option_SceneModelMotionSet(4, 7);
+                        option_SceneModelMotionAttrReset(4, 7);
                         option_SceneModelFrameSet(4, 0);
                         option_SceneModelMotionWait(4);
                         option_SceneModelMotionChange(4, 0x12, 2);
@@ -1408,15 +1408,15 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
             HuPrcSleep(8);
             option_CursorDispOn(0);
             option_HelpWinDispOn(0);
-            option_SceneModelDispOff(6);
-            option_SceneModelDispOff(7);
+            option_SceneModelDispOn(6);
+            option_SceneModelDispOn(7);
         } break;
         case 2:
             option_CursorDispOff(0);
             option_CameraPanStart(&option_RoomItemView1[0], &option_RoomItemView1[1], 8);
             HuAudFXPlay(0x2EA);
             option_SceneModelFrameSet(2, 0);
-            option_SceneModelMotionSet(2, 7);
+            option_SceneModelMotionAttrReset(2, 7);
             option_SceneModelAttrSet(2, 0);
             option_SceneModelMotionWait(2);
             option_HelpWinDispOff(0);
@@ -1425,7 +1425,7 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
             HuAudSeqVolSet(0x7F);
             option_CameraPanStart(&option_RoomItemView2[0], &option_RoomItemView2[1], 8);
             option_SceneModelFrameSet(2, 0x28);
-            option_SceneModelMotionSet(2, 7);
+            option_SceneModelMotionAttrReset(2, 7);
             option_SceneModelAttrSet(2, 4);
             model = option_SceneModelIdGet(2);
             while (HmfModelData[model].motionTime != 0.0f) {
@@ -1440,14 +1440,14 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
             option_CameraPanStart(&option_RoomItemView3[0], &option_RoomItemView3[1], 8);
             HuAudFXPlay(0x2EA);
             option_SceneModelFrameSet(3, 0);
-            option_SceneModelMotionSet(3, 7);
+            option_SceneModelMotionAttrReset(3, 7);
             option_SceneModelAttrSet(3, 0);
             option_SceneModelMotionWait(3);
             option_MusicTestRun();
             HuAudSeqPlay(0x4A);
             option_CameraPanStart(&option_RoomItemView4[0], &option_RoomItemView4[1], 8);
             option_SceneModelFrameSet(3, 0x28);
-            option_SceneModelMotionSet(3, 7);
+            option_SceneModelMotionAttrReset(3, 7);
             option_SceneModelAttrSet(3, 4);
             // The next two lines are needed to match (register allocation).
             ret++;
@@ -1612,7 +1612,7 @@ s32 option_RecordRoomExec(s32 sel, s32 btn) {
             HuAudFXPlay(0x2E6);
             option_SceneModelMotionShift(8, 0xC, 0, 8, 2);
             option_SceneModelFrameSet(4, 0);
-            option_SceneModelMotionSet(4, 7);
+            option_SceneModelMotionAttrReset(4, 7);
             option_SceneModelMotionWait(4);
             option_HelpWinMesSet(0, 0x4E11);
             res = option_HelpWinChoiceWait(0);
@@ -1634,7 +1634,7 @@ s32 option_RecordRoomExec(s32 sel, s32 btn) {
             option_HelpWinMesSet(0, 0x4E10);
             option_CameraPanStart(&option_StateCamera1[0], &option_StateCamera1[1], 0x1E);
             option_SceneModelMotionShift(8, 0xA, 0, 8, 2);
-            option_SceneModelMotionSet(4, 7);
+            option_SceneModelMotionAttrReset(4, 7);
             option_SceneModelAttrSet(4, 4);
             HuPrcSleep(0x1E);
             model = option_SceneModelIdGet(4);
@@ -1649,7 +1649,7 @@ s32 option_RecordRoomExec(s32 sel, s32 btn) {
             HuAudFXPlay(0x2E6);
             option_SceneModelMotionShift(9, 0xC, 0, 8, 2);
             option_SceneModelFrameSet(5, 0);
-            option_SceneModelMotionSet(5, 7);
+            option_SceneModelMotionAttrReset(5, 7);
             option_SceneModelMotionWait(5);
             option_HelpWinMesSet(0, 0x4E0F);
             if (option_HelpWinChoiceWait(0) == 0) {
@@ -1663,7 +1663,7 @@ s32 option_RecordRoomExec(s32 sel, s32 btn) {
             option_HelpWinMesSet(0, 0x4E0E);
             option_CameraPanStart(&option_StateCamera2[0], &option_StateCamera2[1], 0x1E);
             option_SceneModelMotionShift(9, 0xB, 0, 8, 2);
-            option_SceneModelMotionSet(5, 7);
+            option_SceneModelMotionAttrReset(5, 7);
             option_SceneModelAttrSet(5, 4);
             HuPrcSleep(0x1E);
             model = option_SceneModelIdGet(5);
@@ -1825,7 +1825,7 @@ void option_RecordRoomProc(void) {
             at.y -= 40.0f;
             HuAudFXPlay(0x2EB);
             option_SceneModelFrameSet(1, 0);
-            option_SceneModelMotionSet(1, 7);
+            option_SceneModelMotionAttrReset(1, 7);
             option_SceneModelMotionWait(1);
             pos.z += 200.0f;
             option_CameraPanStart(&pos, &at, 20);
@@ -2394,7 +2394,7 @@ void option_VoiceTestRun(void) {
     tbl = option_SoundTestList;
     option_SceneModelFrameSet(2, 0);
     option_SceneModelMotionChange(2, 13, 0);
-    option_SceneModelMotionSet(2, 7);
+    option_SceneModelMotionAttrReset(2, 7);
     row = 0;
     page = 0;
     option_SprPosSetB(2, 90, 116);
@@ -2577,7 +2577,7 @@ void option_MusicTestRun(void) {
     tbl = option_MusicTestList;
     option_SceneModelFrameSet(3, 0);
     option_SceneModelMotionChange(3, 14, 0);
-    option_SceneModelMotionSet(3, 7);
+    option_SceneModelMotionAttrReset(3, 7);
     row = 0;
     page = 0;
     option_SprPosSetB(2, 230, 116);

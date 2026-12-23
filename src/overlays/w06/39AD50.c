@@ -2417,7 +2417,7 @@ void MB6Ev_StarGet(void) {
     omDelPrcObj(NULL);
 }
 
-// Runs MB3Ev_StarGet and waits for it. `source` is the object the star comes from.
+// Runs MB6Ev_StarGet and waits for it. `source` is the object the star comes from.
 void MB6Ev_StarGetStart(Object *source) {
     Process *prc;
 

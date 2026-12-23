@@ -860,8 +860,8 @@ void waterWhirled_FacingUpdate(omObjData *);
 void waterWhirled_CpuControl(omObjData *obj);
 void waterWhirled_LapUpdate(omObjData *);
 
-// Per frame: A speeds the boat up, the stick steers, and the water moves it. Outside state 2 (the
-// race) the computer code drives every boat.
+// Per frame: A speeds the boat up, the stick steers, and the water moves it. Before
+// the race no boat is driven, and after it the computer drives every boat.
 void waterWhirled_BoatUpdate(omObjData *obj) {
     Vec move;
     Vec drift;

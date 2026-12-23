@@ -2258,7 +2258,8 @@ void MB4Ev_StarMasu(void) {
     MB4_Empty2();
 }
 
-// Koopa Bank: pay 5 coins in, or take everything with a Koopa Kard.
+// Koopa Bank: pay 5 coins when passing, or collect everything when landing on it or using a Koopa
+// Kard.
 void MB4_BankEvent(void) {
     Object *model;
     Object *koopa;
@@ -7742,7 +7743,7 @@ void MB4_ArrowHatenaExec(s32 index) {
     MBCameraFocusModeSet(1);
 }
 
-// Pay 5 coins to turn an arrow sign.
+// Pay 5 coins to turn all three arrow signs.
 void MB4_ArrowPayEvent(void) {
     SpaceData *masu = MBMasuGet(mb4ev_ArrowSignMasu[0]);
     s32 cur = MBMasuCurGet();
@@ -7845,7 +7846,7 @@ void MB4_HatenaEvent(void) {
 
 void MB4_ArrowChangeExec(s32, s32);
 
-// Switch the direction of an arrow.
+// Switch the direction of all three arrows.
 void MB4_ArrowChangeEvent(void) {
     Vec pos;
     SpaceData *space = MBMasuGet(mb4ev_ArrowSignMasu[0]);

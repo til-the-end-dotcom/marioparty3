@@ -163,7 +163,7 @@ void allFiredUp_OvlEntry(void) {
     WipeCreateIn(0xFF, 16);
 }
 
-// Fill the game flow data: type 0, a clock counting down 30 seconds.
+// Fill the game flow data: type 0, a clock counting down 60 seconds.
 void allFiredUp_FlowDataInit(MinigameSetupInfo *info) {
     s32 i;
 
@@ -1291,7 +1291,8 @@ void allFiredUp_CpuPlay(omObjData *obj) {
     }
 }
 
-// CPU: pick a direction that goes around the ring of fireballs.
+// CPU: pick a direction that goes around the middle of the arena. Used for the cross and arch
+// formations.
 void allFiredUp_CpuAimAroundRing(omObjData *obj, f32 dist, s8 near) {
     AllFiredUpExtra *extra = ((AllFiredUpPlayer *)obj->data)->extra;
 

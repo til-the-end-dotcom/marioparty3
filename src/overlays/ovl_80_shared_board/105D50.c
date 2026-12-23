@@ -168,16 +168,17 @@ s32 MBPlayerCoinCheck(s32 playerNo, s32 requiredCoins) {
 }
 
 // Set the animation speed of the player's model (or of the Koopa suit).
-void MBPlayerSpeedSet(s32 playerNo, f32 arg1) {
+void MBPlayerSpeedSet(s32 playerNo, f32 speed) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     if (player->itemTurn != 0) {
-        Hu3DMotionSpeedSet(D_801011FC_shared_board->omObj1->model[0], arg1);
+        Hu3DMotionSpeedSet(D_801011FC_shared_board->omObj1->model[0], speed);
     } else {
-        Hu3DMotionSpeedSet(player->player_obj->omObj1->model[0], arg1);
+        Hu3DMotionSpeedSet(player->player_obj->omObj1->model[0], speed);
     }
 }
 
+// Wait for the player's (or the Koopa suit's) motion to end.
 void MBPlayerMotionWait(s32 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
@@ -188,30 +189,32 @@ void MBPlayerMotionWait(s32 playerNo) {
     }
 }
 
-void MBPlayerMotionSet(s32 playerNo, s16 arg1, u16 arg2) {
+// Set the motion of the current player's model; the Koopa suit follows for motions 0 to 6.
+void MBPlayerMotionSet(s32 playerNo, s16 motionNo, u16 attr) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     if (player == MBPlayerGet(CUR_PLAYER)) {
-        MBMotionSet(player->player_obj, arg1, arg2);
-        if ((player->itemTurn != 0) & (arg1 < 7)) {
-            MBKSuitMotionSet(arg1, arg2);
+        MBMotionSet(player->player_obj, motionNo, attr);
+        if ((player->itemTurn != 0) & (motionNo < 7)) {
+            MBKSuitMotionSet(motionNo, attr);
         }
     }
 }
 
-void MBPlayerMotionShiftSet(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
+// The same as MBPlayerMotionSet, with a blend into the new motion.
+void MBPlayerMotionShiftSet(s32 playerNo, s16 motionNo, s16 start, s16 blendTime, u16 attr) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     if (player == MBPlayerGet(CUR_PLAYER)) {
-        MBMotionShiftSet(player->player_obj, arg1, arg2, arg3, arg4);
-        if ((player->itemTurn != 0) & (arg1 < 7)) {
-            MBKSuitMotionShiftSet(arg1, arg2, arg3, arg4);
+        MBMotionShiftSet(player->player_obj, motionNo, start, blendTime, attr);
+        if ((player->itemTurn != 0) & (motionNo < 7)) {
+            MBKSuitMotionShiftSet(motionNo, start, blendTime, attr);
         }
     }
 }
 
-void MBPlayerComLevelSet(s32 playerNo, u8 arg1) {
-    MBPlayerGet(playerNo)->cpu_difficulty = D_80101630_shared_board[arg1];
+void MBPlayerComLevelSet(s32 playerNo, u8 level) {
+    MBPlayerGet(playerNo)->cpu_difficulty = D_80101630_shared_board[level];
 }
 
 // Empty.
@@ -231,10 +234,9 @@ static void sMBPlayerScaleProc(void) {
     }
 }
 
-// create player sprite
-// Make a player's board model and its helper process. arg1 is the motion list,
-// arg2 picks which of the two model tables to use.
-void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
+// Make a player's board model and its helper process. tableNo picks which of the two
+// model tables to use.
+void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
     Process *proc;
     u8 chr;
@@ -242,13 +244,13 @@ void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
     player->turn = playerNo;
     chr = player->chr;
 
-    switch (arg2) {
+    switch (tableNo) {
         case 0:
-            player->player_obj = MBModelCreate(D_80101754_shared_board[chr], arg1);
+            player->player_obj = MBModelCreate(D_80101754_shared_board[chr], motionList);
             break;
         case 1:
         case 2:
-            player->player_obj = MBModelCreate(D_8010175C_shared_board[chr], arg1);
+            player->player_obj = MBModelCreate(D_8010175C_shared_board[chr], motionList);
             break;
     }
 
@@ -257,8 +259,8 @@ void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
     proc->user_data = player;
 }
 
-void MBPlayerModelMotCreate(s16 arg0, u32 *arg1) {
-    MBPlayerModelCreate(arg0, arg1, 0);
+void MBPlayerModelMotCreate(s16 playerNo, u32 *motionList) {
+    MBPlayerModelCreate(playerNo, motionList, 0);
 }
 
 // Make the model with the character's usual motion list.
@@ -278,6 +280,7 @@ u8 MBPlayerModelIdGet(s16 playerNo) {
     return D_8010175C_shared_board[MBPlayerGet(playerNo)->chr];
 }
 
+// Remove a player's board model and its helper process.
 void MBPlayerModelKill(s16 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 

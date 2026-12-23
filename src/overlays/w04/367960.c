@@ -202,15 +202,15 @@ Object *MBModelCreate(u8 modelNo, u32* motionList);
 void MBModelKill(Object* object);
 void MBPlayerMotionLoad(s32 playerNo, s32 motionNo, s32 fileNum);
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength);
-s32 MBRand(f32 arg0);
-void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3);
-void MBStatusItemPriSet(s32 playerNo, s32 arg1, u16 arg2);
+s32 MBRand(f32 num);
+void MBStatusItemPosSet(s32 playerNo, s32 itemNo, s16 x, s16 y);
+void MBStatusItemPriSet(s32 playerNo, s32 itemNo, u16 priority);
 void MBStatusItemSprKill(s32 playerIndex);
-void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2);
+void MBStatusItemTPLvlSet(s32 playerNo, s32 itemNo, s16 tpLvl);
 void MBWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 str4);
 void func_800E2260_shared_board(s32 arg0, char *arg1);
 void MBWinWaitForPlayer(s32 playerNo);
-s32 func_800EF0D8_shared_board(s32 arg0);
+s32 func_800EF0D8_shared_board(s32 notCurrentF);
 
 extern s16 mb4ev_StarSwapMinIndex[];
 extern s16 mb4ev_StarShuffleOrder[];
@@ -281,7 +281,7 @@ extern s32 mb4_ComPlunderTarget;
 s32 MBWinComWaitGet(void);
 
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
-void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
+void MBStatusItemScaleSet(s32 playerNo, s32 itemNo, f32 xScale, f32 yScale);
 
 u16 MBMotionCheck(Object* object);
 void MBMotionSet(Object *object, s16 motionNo, u16 attr);
@@ -329,7 +329,7 @@ typedef struct WarpBlockSwapWork {
     /* 0x08 */ s16 duration;
     /* 0x0A */ s16 spriteGroup;
 } WarpBlockSwapWork;
-void MBStatusItemSprPosGet(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3);
+void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y);
 
 extern omObjData *mb4_ArrowSignModel[];
 void MB4_ArrowSignCreate(s32);
@@ -380,9 +380,9 @@ extern DecisionTreeNonLeafNode mb4ev_KeyDropComTree[1];
 extern u8 D_800CB99C_main;
 extern s32 D_8010197C_shared_board[];
 
-void MBStatusItemRotSet(s32 playerNo, s32 arg1, f32 arg2);
+void MBStatusItemRotSet(s32 playerNo, s32 itemNo, f32 angle);
 
-void MBModelJumpSet(Object *arg0, f32 arg1, f32 arg2);
+void MBModelJumpSet(Object* object, f32 speed, f32 gravity);
 
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
@@ -458,7 +458,7 @@ extern DecisionTreeNonLeafNode mb4ev_BankComTree[2];
 
 extern const f64 mb4ev_ItemScaleOfs;
 
-void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
+void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY);
 
 extern u8 mb4_KeyGateModelByBoard[][2];
 extern u32 *mb4_KeyGateMotionByBoard[];

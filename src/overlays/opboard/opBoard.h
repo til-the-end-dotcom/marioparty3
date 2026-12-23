@@ -114,7 +114,7 @@ void MBSprSetKill(UnkBoard8* set);
 void HuSndSeFadeOutAll(s32);
 UnkBoard8 *MBSprSetCreate(s16 memberNum, s16 type);
 Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList);
-void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
+void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo);
 void MBModelTempAllocFree(Object* object);
 void MBBackTPLvlSet(u8 arg0);
 void HuParticleFlagSet(s16, s32, s32);

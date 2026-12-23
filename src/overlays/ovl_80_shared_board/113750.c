@@ -71,7 +71,7 @@ extern s16 D_801056C8_shared_board[][2];
 extern Vec2f D_801056EC_shared_board;
 
 // Slide the four arrows out to their places near the screen edges.
-static void sMBMapScrollArrowMain(omObjData* arg0) {
+static void sMBMapScrollArrowMain(omObjData* obj) {
     s32 i;
     for (i = 0; i < 4; i++) {
         D_801056C8_shared_board[i][0] += D_80101ED0_shared_board[i][0];
@@ -105,61 +105,61 @@ static void sMBMapScrollArrowMain(omObjData* arg0) {
 }
 
 static UnkBoard8* sMBMapScrollArrowCreate(void) {
-    UnkBoard8* temp_v0;
+    UnkBoard8* arrows;
     s32 i;
-    void* temp_s4;
+    void* data;
 
-    temp_v0 = MBSprSetCreate(5, 0);
-    D_801056C4_shared_board = temp_v0;
-    temp_s4 = DataRead(0x1301D4);
+    arrows = MBSprSetCreate(5, 0);
+    D_801056C4_shared_board = arrows;
+    data = DataRead(0x1301D4);
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_v0->model[i] = HuSprResRead(temp_s4);
-        HuSprResSet(temp_v0->spriteGroup, i, temp_v0->model[i], 0);
-        HuSprPriSet(temp_v0->spriteGroup, i, 0U);
-        HuSprAttrSet(temp_v0->spriteGroup, i, 0x8000);
-        HuSprPosSet(temp_v0->spriteGroup, i, D_80101EC0_shared_board[i][0], D_80101EC0_shared_board[i][1]);
+        arrows->model[i] = HuSprResRead(data);
+        HuSprResSet(arrows->spriteGroup, i, arrows->model[i], 0);
+        HuSprPriSet(arrows->spriteGroup, i, 0U);
+        HuSprAttrSet(arrows->spriteGroup, i, 0x8000);
+        HuSprPosSet(arrows->spriteGroup, i, D_80101EC0_shared_board[i][0], D_80101EC0_shared_board[i][1]);
         D_801056C8_shared_board[i][0] = D_80101EC0_shared_board[i][0];
         D_801056C8_shared_board[i][1] = D_80101EC0_shared_board[i][1];
-        HuSprZRotSet(temp_v0->spriteGroup, i, D_80101EE0_shared_board[i]);
+        HuSprZRotSet(arrows->spriteGroup, i, D_80101EE0_shared_board[i]);
     }
 
-    DataClose(temp_s4);
+    DataClose(data);
     D_801056C0_shared_board = omAddObj(0x1000, 0U, 0U, -1, sMBMapScrollArrowMain);
     omSetStatBit(D_801056C0_shared_board, 0x20);
-    return temp_v0;
+    return arrows;
 }
 
-static void sMBMapScrollArrowKill(UnkBoard8* arg0) {
+static void sMBMapScrollArrowKill(UnkBoard8* arrows) {
     omDelObj(D_801056C0_shared_board);
-    MBSprSetKill(arg0);
+    MBSprSetKill(arrows);
 }
 
 // Hide the arrows whose bit is set (directions the camera cannot move).
-static void sMBMapScrollArrowDispSet(UnkBoard8* arg0, u16 arg1) {
+static void sMBMapScrollArrowDispSet(UnkBoard8* arrows, u16 hideMask) {
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        if ((arg1 >> i) & 1) {
-            HuSprAttrSet(arg0->spriteGroup, i, 0x8000);
+        if ((hideMask >> i) & 1) {
+            HuSprAttrSet(arrows->spriteGroup, i, 0x8000);
         } else {
-            HuSprAttrReset(arg0->spriteGroup, i, 0x8000);
+            HuSprAttrReset(arrows->spriteGroup, i, 0x8000);
         }
     }
 }
 
 // Swap each player's model for the one used while viewing the map.
 void MBPlayerMapModelSet(void) {
-    GW_PLAYER* temp_a1;
+    GW_PLAYER* player;
     s32 i;
-    Object* temp_a0_2;
+    Object* model;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_a1 = MBPlayerGet(i);
+        player = MBPlayerGet(i);
         if (GwPlayer[i].itemTurn != 0) {
-            D_801056D8_shared_board[i] = MBModelFileCreate(D_80101F10_shared_board[temp_a1->chr], 9, 1.0f, D_80101E90_shared_board[temp_a1->chr], NULL);
+            D_801056D8_shared_board[i] = MBModelFileCreate(D_80101F10_shared_board[player->chr], 9, 1.0f, D_80101E90_shared_board[player->chr], NULL);
         } else {
-            D_801056D8_shared_board[i] = MBModelFileCreate(D_80101EF0_shared_board[temp_a1->chr], 9, 1.0f, D_80101E90_shared_board[temp_a1->chr], NULL);
+            D_801056D8_shared_board[i] = MBModelFileCreate(D_80101EF0_shared_board[player->chr], 9, 1.0f, D_80101E90_shared_board[player->chr], NULL);
         }
 
         Hu3DModelScaleSet(D_801056D8_shared_board[i]->omObj1->model[0], 0.0f, 0.0f, 0.0f);
@@ -167,10 +167,10 @@ void MBPlayerMapModelSet(void) {
     }
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_a1 = MBPlayerGet(i);
-        temp_a0_2 = temp_a1->player_obj;
-        temp_a1->player_obj = D_801056D8_shared_board[i];
-        D_801056D8_shared_board[i] = temp_a0_2;
+        player = MBPlayerGet(i);
+        model = player->player_obj;
+        player->player_obj = D_801056D8_shared_board[i];
+        D_801056D8_shared_board[i] = model;
     }
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -192,14 +192,14 @@ void MBPlayerMapModelSet(void) {
 // Swap the normal player models back.
 void MBPlayerMapModelReset(void) {
     GW_PLAYER* player;
-    Object* temp_a0;
+    Object* model;
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBPlayerGet(i);
-        temp_a0 = player->player_obj;
+        model = player->player_obj;
         player->player_obj = D_801056D8_shared_board[i];
-        D_801056D8_shared_board[i] = temp_a0;
+        D_801056D8_shared_board[i] = model;
     }
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -226,27 +226,26 @@ static void sMBMapScrollEnd(void) {
 
 // Move the view with the D-pad/stick until the player leaves, then restore the camera.
 static void sMBMapScrollProc(void) {
-    Vec2f sp10;
-    Unk3* temp_s6;
-    Unk3* var_s4;
-    UnkBoard8* temp_s3;
-    f32 temp_f20;
-    f32 temp_f22;
-    s32 temp_s2;
-    s16 var_s1;
-    s32 var_s7;
-    u16* temp_s0;
-    s32 temp;
+    Vec2f pos;
+    Unk3* help0;
+    Unk3* help1;
+    UnkBoard8* arrows;
+    f32 scrollDiv;
+    f32 speed;
+    s32 padNo;
+    s16 moveTimer;
+    s32 restoreF;
+    s32 hideMask;
 
-    var_s4 = NULL;
-    temp_s2 = (s32)HuPrcCurrentGet()->user_data;
-    var_s7 = 0;
-    var_s1 = 0;
+    help1 = NULL;
+    padNo = (s32)HuPrcCurrentGet()->user_data;
+    restoreF = 0;
+    moveTimer = 0;
     
-    temp_f22 = MBCameraSpeedGet();
+    speed = MBCameraSpeedGet();
     
     if (MBOvlReturnCheck() == 0) {
-        var_s7 = MBDiceNumberKill(GwSystem.current_player_index);
+        restoreF = MBDiceNumberKill(GwSystem.current_player_index);
         MBDiceBlockDispOff(GwSystem.current_player_index);
         if (D_800C9930_main != -1) {
             HuSndMusVolSet(D_800C9930_main, 0x60);
@@ -256,38 +255,38 @@ static void sMBMapScrollProc(void) {
     }
     
     sMBMapScrollStart();
-    temp_s3 = sMBMapScrollArrowCreate();
-    temp_s6 = MBHelpWinCreate(4, 0xA0, 0);
+    arrows = sMBMapScrollArrowCreate();
+    help0 = MBHelpWinCreate(4, 0xA0, 0);
     
     if (mbWalkNum != 0) {
-        var_s4 = MBHelpWinCreate(6, 0x3C, 0);
+        help1 = MBHelpWinCreate(6, 0x3C, 0);
     }
     MBCameraSpeedSet(4.0f);
     while (1) {
-        s16 temp2 = 16;
+        s16 step = 16;
         HuPrcVSleep();
-        MBCameraPos2DGet(&sp10);
-        temp = MBCameraPos2DSet(&sp10);
-        sMBMapScrollArrowDispSet(temp_s3, temp);
-        if (D_800D5546_main[temp_s2] & 0x200) {
-            sp10.x -= 16.0f;
-            var_s1 = 0xF;
+        MBCameraPos2DGet(&pos);
+        hideMask = MBCameraPos2DSet(&pos);
+        sMBMapScrollArrowDispSet(arrows, hideMask);
+        if (D_800D5546_main[padNo] & 0x200) {
+            pos.x -= 16.0f;
+            moveTimer = 0xF;
         }
-        if (D_800D5546_main[temp_s2] & 0x100) {
-            sp10.x += temp2;
-            var_s1 = 0xF;
+        if (D_800D5546_main[padNo] & 0x100) {
+            pos.x += step;
+            moveTimer = 0xF;
         }
-        if (D_800D5546_main[temp_s2] & 0x800) {
-            sp10.y -= temp2;
-            var_s1 = 0xF;
+        if (D_800D5546_main[padNo] & 0x800) {
+            pos.y -= step;
+            moveTimer = 0xF;
         }
-        if (D_800D5546_main[temp_s2] & 0x400) {
-            sp10.y += temp2;
-            var_s1 = 0xF;
+        if (D_800D5546_main[padNo] & 0x400) {
+            pos.y += step;
+            moveTimer = 0xF;
         }
-        MBCameraPos2DSet(&sp10);
-        if (var_s1 != 0) {
-            var_s1 -= 1;
+        MBCameraPos2DSet(&pos);
+        if (moveTimer != 0) {
+            moveTimer -= 1;
             MBStatusHideAll();
         } else {
             MBStatusShowAll();
@@ -300,31 +299,31 @@ static void sMBMapScrollProc(void) {
         if (mbCameraBtnF == 0) {
             break;
         }
-        if (D_800C9520_main[temp_s2] & 0xE010) {
+        if (D_800C9520_main[padNo] & 0xE010) {
             break;
         }
     }       
     
-    MBHelpWinKill(temp_s6);
-    if (var_s4 != NULL) {
-        MBHelpWinKill(var_s4);
+    MBHelpWinKill(help0);
+    if (help1 != NULL) {
+        MBHelpWinKill(help1);
     }
-    sMBMapScrollArrowKill(temp_s3);
+    sMBMapScrollArrowKill(arrows);
     WipeCreateOut(0, 4);
     HuPrcSleep(4);
     if ((MBOvlReturnCheck()) == 0) {
         MBBackDecodeStop();
         MBBackDecodeStart();
         MBCameraSpeedSet(-1.0f);
-        temp_f20 = MBCameraScrollDivGet();
+        scrollDiv = MBCameraScrollDivGet();
         MBCameraScrollDivSet(1.0f);
         MBBackDecodeFast();
         MBCameraZoomSet(D_801056E8_shared_board);
         MBCameraPos2DSet(&D_801056EC_shared_board);
         HuPrcVSleep();
-        MBCameraScrollDivSet(temp_f20);
+        MBCameraScrollDivSet(scrollDiv);
         
-        if (var_s7 != 0) {
+        if (restoreF != 0) {
             MBDiceNumberDisp(GwSystem.current_player_index);
         }
         
@@ -342,7 +341,7 @@ static void sMBMapScrollProc(void) {
     } else {
         sMBMapScrollEnd();
     }
-    MBCameraSpeedSet(temp_f22);
+    MBCameraSpeedSet(speed);
     omDelPrcObj(NULL);
 }
 
@@ -355,25 +354,26 @@ static void sMBMapScrollFollowProc(void) {
     }
 }
 
-void MBMapScrollExec(s32 arg0) {
-    Process* temp_s0;
-    Process* temp_v0;
+// Zoom out, let the player on padNo scroll the board, and wait until they leave.
+void MBMapScrollExec(s32 padNo) {
+    Process* parent;
+    Process* proc;
 
     D_801056E8_shared_board = MBCameraZoomGet();
     MBCameraPos2DGet(&D_801056EC_shared_board);
     D_800CB99C_main = 1;
     omAllPause();
     MBBackDecodeSlow();
-    temp_v0 = omAddPrcObj(sMBMapScrollFollowProc, 0x1005, 0, 0);
-    omPrcSetStatBit(temp_v0, 0x20);
+    proc = omAddPrcObj(sMBMapScrollFollowProc, 0x1005, 0, 0);
+    omPrcSetStatBit(proc, 0x20);
     HuPrcChildLink(HuPrcCurrentGet(), MBCameraZoomMotStart(1.0f));
     HuPrcChildWait();
-    omDelPrcObj(temp_v0);
-    temp_s0 = HuPrcCurrentGet();
-    temp_v0 = omAddPrcObj(sMBMapScrollProc, 0x1005, 0, 0);
-    temp_v0->user_data = (void*)arg0;
-    omPrcSetStatBit(temp_v0, 0x80);
-    HuPrcChildLink(temp_s0, temp_v0);
+    omDelPrcObj(proc);
+    parent = HuPrcCurrentGet();
+    proc = omAddPrcObj(sMBMapScrollProc, 0x1005, 0, 0);
+    proc->user_data = (void*)padNo;
+    omPrcSetStatBit(proc, 0x80);
+    HuPrcChildLink(parent, proc);
     HuPrcChildWait();
     omAllResume();
     D_800CB99C_main = 0;

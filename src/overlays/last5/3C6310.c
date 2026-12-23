@@ -295,8 +295,8 @@ void Last5_MillenniumStarHover(omObjData *obj) {
     }
 }
 
-void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3);
-void MBGuideFaceSet(Object *arg0, s32 arg1);
+void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum);
+void MBGuideFaceSet(Object* object, s32 dataNum);
 void HuParticleFlagSet(s16, s32, s32);
 void MBDlgWinExecAny(s32, s32);
 #define L5_MILLENNIUM_STAR ((Object *)last5_MillenniumStar)

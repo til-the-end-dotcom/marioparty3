@@ -262,7 +262,7 @@ void opBoardTutorial_UpdatePlatformBob(omObjData *bob) {
 
 extern Vec opBoardTutorial_ArrivalPos[4];
 extern Vec opBoardTutorial_PlatformPos;
-void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
+void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo);
 Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowScale, u32 *motionList);
 void MBModelTempAllocFree(Object* object);
 void MBModelDispOff(Object* object);

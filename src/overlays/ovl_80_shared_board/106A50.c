@@ -4,7 +4,7 @@
 #include "106A50.h"
 #include "105D50.h"
 
-// The four player status boxes: character, coins, stars, rank, items and panel colour,
+// The four player status boxes: character, coins, stars, rank, items and panel color,
 // plus the VS screen and the coin counter that runs coins up and down.
 
 #define HUNDREDS 0
@@ -222,90 +222,90 @@ extern s16 D_80105608_shared_board[SHARED_BOARD_UNK_SIZE_0][3];
 // Redraw coin and star digits when they changed.
 static void MBStatusNumUpdate(s32 playerIndex) {
     UnkCoinThing coinDigits;
-    BoardStatus *playerBoardStatus;
-    s32 var_v1;
+    BoardStatus *status;
+    s32 digitNum;
     s32 i;
 
-    playerBoardStatus = &mbStatusData[playerIndex];
-    if (playerBoardStatus->prevCoins != GwPlayer[playerIndex].coin) {
+    status = &mbStatusData[playerIndex];
+    if (status->prevCoins != GwPlayer[playerIndex].coin) {
         coinDigits.digits[HUNDREDS] = GwPlayer[playerIndex].coin / 100;
         coinDigits.digits[TENS] = GwPlayer[playerIndex].coin / 10 % 10;
         coinDigits.digits[ONES] = GwPlayer[playerIndex].coin % 10;
         if (coinDigits.digits[HUNDREDS] != 0) {
-            var_v1 = ((coinDigits.digits[HUNDREDS] != 0) ? 3 : 2);
+            digitNum = ((coinDigits.digits[HUNDREDS] != 0) ? 3 : 2);
         } else if (coinDigits.digits[TENS] != 0) {
-            var_v1 = ((coinDigits.digits[HUNDREDS] != 0) ? 3 : 2);
+            digitNum = ((coinDigits.digits[HUNDREDS] != 0) ? 3 : 2);
         } else {
-            var_v1 = 1;
+            digitNum = 1;
         }
 
-        if (var_v1 == 1) {
-            HuSprAttrSet(playerBoardStatus->playerIndex, COINS_ONES_DIGIT, 0x8000);
+        if (digitNum == 1) {
+            HuSprAttrSet(status->playerIndex, COINS_ONES_DIGIT, 0x8000);
             coinDigits.digits[TENS] = coinDigits.digits[ONES];
         } else {
-            HuSprAttrReset(playerBoardStatus->playerIndex, COINS_ONES_DIGIT, 0x8000);
+            HuSprAttrReset(status->playerIndex, COINS_ONES_DIGIT, 0x8000);
         }
 
         if (coinDigits.digits[HUNDREDS] == 0) {
             coinDigits.digits[HUNDREDS] = DIGIT_X;
         }
         for (i = 0; i < ARRAY_COUNT(coinDigits.digits); i++) {
-            HuSprAnmSet(playerBoardStatus->playerIndex, i + COINS_HUNDREDS_DIGIT, coinDigits.digits[i], 0);
-            HuSprAnmModeSet(playerBoardStatus->playerIndex, i + COINS_HUNDREDS_DIGIT, 1);
+            HuSprAnmSet(status->playerIndex, i + COINS_HUNDREDS_DIGIT, coinDigits.digits[i], 0);
+            HuSprAnmModeSet(status->playerIndex, i + COINS_HUNDREDS_DIGIT, 1);
         }
 
-        playerBoardStatus->prevCoins = GwPlayer[playerIndex].coin;
+        status->prevCoins = GwPlayer[playerIndex].coin;
     }
 
-    if (playerBoardStatus->prevStars != GwPlayer[playerIndex].star) {
+    if (status->prevStars != GwPlayer[playerIndex].star) {
         if (GwPlayer[playerIndex].star > STARS_MAX) {
-            HuSprAnmSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, 9, 0);
-            HuSprAnmSet(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, 9, 0);
+            HuSprAnmSet(status->playerIndex, STARS_TENS_DIGIT, 9, 0);
+            HuSprAnmSet(status->playerIndex, STARS_ONES_DIGIT, 9, 0);
         } else {
             if (GwPlayer[playerIndex].star > (STARS_MAX % 10)) {
-                HuSprAnmSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, (GwPlayer[playerIndex].star / 10), 0);
+                HuSprAnmSet(status->playerIndex, STARS_TENS_DIGIT, (GwPlayer[playerIndex].star / 10), 0);
             } else {
-                HuSprAnmSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, DIGIT_X, 0);
+                HuSprAnmSet(status->playerIndex, STARS_TENS_DIGIT, DIGIT_X, 0);
             }
-            HuSprAnmSet(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, GwPlayer[playerIndex].star % 10, 0);
+            HuSprAnmSet(status->playerIndex, STARS_ONES_DIGIT, GwPlayer[playerIndex].star % 10, 0);
         }
-        HuSprAnmModeSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, 1);
-        HuSprAnmModeSet(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, 1);
+        HuSprAnmModeSet(status->playerIndex, STARS_TENS_DIGIT, 1);
+        HuSprAnmModeSet(status->playerIndex, STARS_ONES_DIGIT, 1);
 
-        playerBoardStatus->prevStars = GwPlayer[playerIndex].star;
+        status->prevStars = GwPlayer[playerIndex].star;
     }
     coinDigits.unk_08[0] = GwPlayer[playerIndex].coin;
     coinDigits.unk_08[1] = GwPlayer[playerIndex].star;
 
     for (i = 0; i < ARRAY_COUNT(coinDigits.unk_08); i++) {
-        if ((i != 0 && playerBoardStatus->counts[i] != coinDigits.unk_08[i]) || (i == 0 && D_801055E8_shared_board[playerIndex] != NULL)) {
-            if (playerBoardStatus->unk2[i] == 0) {
-                HuSprAnmSpeedSet(playerBoardStatus->playerIndex, i + 2, 1.0f);
-                playerBoardStatus->unk2[i] = 0xF;
+        if ((i != 0 && status->counts[i] != coinDigits.unk_08[i]) || (i == 0 && D_801055E8_shared_board[playerIndex] != NULL)) {
+            if (status->unk2[i] == 0) {
+                HuSprAnmSpeedSet(status->playerIndex, i + 2, 1.0f);
+                status->unk2[i] = 0xF;
             }
         }
 
-        if (playerBoardStatus->unk2[i] != 0) {
-            playerBoardStatus->unk2[i]--;
-            if (playerBoardStatus->unk2[i] == 0) {
+        if (status->unk2[i] != 0) {
+            status->unk2[i]--;
+            if (status->unk2[i] == 0) {
                 if (i != 0 || D_801055E8_shared_board[playerIndex] == NULL) {
-                    HuSprAnmSet(playerBoardStatus->playerIndex, i + 2, 0, 0);
-                    HuSprAnmSpeedSet(playerBoardStatus->playerIndex, i + 2, 0.0f);
-                    HuSprAnmModeSet(playerBoardStatus->playerIndex, i + 2, 1);
+                    HuSprAnmSet(status->playerIndex, i + 2, 0, 0);
+                    HuSprAnmSpeedSet(status->playerIndex, i + 2, 0.0f);
+                    HuSprAnmModeSet(status->playerIndex, i + 2, 1);
                 }
             }
         }
-        playerBoardStatus->counts[i] = coinDigits.unk_08[i];
+        status->counts[i] = coinDigits.unk_08[i];
     }
-    if (playerBoardStatus->unk1 != -1) {
-        HuSprAnmSet(playerBoardStatus->playerIndex, DIGIT_X, playerBoardStatus->unk1, 0);
-        HuSprAnmModeSet(playerBoardStatus->playerIndex, DIGIT_X, 1);
+    if (status->unk1 != -1) {
+        HuSprAnmSet(status->playerIndex, DIGIT_X, status->unk1, 0);
+        HuSprAnmModeSet(status->playerIndex, DIGIT_X, 1);
         return;
     }
-    if (playerBoardStatus->prevRank != BoardPlayerRankCalc(playerIndex)) {
-        HuSprAnmSet(playerBoardStatus->playerIndex, DIGIT_X, BoardPlayerRankCalc(playerIndex), 0);
-        HuSprAnmModeSet(playerBoardStatus->playerIndex, DIGIT_X, 1);
-        playerBoardStatus->prevRank = BoardPlayerRankCalc(playerIndex);
+    if (status->prevRank != BoardPlayerRankCalc(playerIndex)) {
+        HuSprAnmSet(status->playerIndex, DIGIT_X, BoardPlayerRankCalc(playerIndex), 0);
+        HuSprAnmModeSet(status->playerIndex, DIGIT_X, 1);
+        status->prevRank = BoardPlayerRankCalc(playerIndex);
     }
 }
 
@@ -322,8 +322,8 @@ void MBStatusAllSprHide(void) {
 
 // Per-frame update of the boxes: visibility, numbers and rank.
 static void MBStatusMain(omObjData *obj) {
-    BoardStatus *temp_s2;
-    s32 var_v1;
+    BoardStatus *status;
+    s32 posNo;
     s32 i, j;
 
     while (1) {
@@ -336,12 +336,12 @@ static void MBStatusMain(omObjData *obj) {
                     continue;
                 }
 
-                temp_s2 = &mbStatusData[i];
+                status = &mbStatusData[i];
 
-                if (temp_s2->uiUpdatePaused == FALSE) {
-                    if (temp_s2->uiVisible & 1) {
+                if (status->uiUpdatePaused == FALSE) {
+                    if (status->uiVisible & 1) {
                         for (j = 0; j < 14; j++) {
-                            HuSprAttrSet(temp_s2->playerIndex, j, 0x8000);
+                            HuSprAttrSet(status->playerIndex, j, 0x8000);
                         }
                         continue;
                     }
@@ -360,16 +360,16 @@ static void MBStatusMain(omObjData *obj) {
                                     continue;
                                 }
 
-                                HuSprResSet(temp_s2->playerIndex, j, D_80105588_shared_board[GwPlayer[i].itemNo[j - 11] + 10], 0);
-                                HuSprAnmModeSet(temp_s2->playerIndex, j, 0);
-                                HuSprPriSet(temp_s2->playerIndex, j, (i * 5) + 0x478E);
-                                HuSprAttrSet(temp_s2->playerIndex, j, 0);
-                                var_v1 = j;
+                                HuSprResSet(status->playerIndex, j, D_80105588_shared_board[GwPlayer[i].itemNo[j - 11] + 10], 0);
+                                HuSprAnmModeSet(status->playerIndex, j, 0);
+                                HuSprPriSet(status->playerIndex, j, (i * 5) + 0x478E);
+                                HuSprAttrSet(status->playerIndex, j, 0);
+                                posNo = j;
                                 if (i >= 2) {
-                                    var_v1 = j + 3;
+                                    posNo = j + 3;
                                 }
-                                HuSprPosSet(temp_s2->playerIndex, j, D_801018E4_shared_board[var_v1][0], D_801018E4_shared_board[var_v1][1]);
-                                HuSprAttrSet(temp_s2->playerIndex, j, 0x8000);
+                                HuSprPosSet(status->playerIndex, j, D_801018E4_shared_board[posNo][0], D_801018E4_shared_board[posNo][1]);
+                                HuSprAttrSet(status->playerIndex, j, 0x8000);
                                 if (D_80101790_shared_board != 0) {
                                     break;
                                 }
@@ -380,50 +380,50 @@ static void MBStatusMain(omObjData *obj) {
                                 }
                                 break;
                         }
-                        HuSprAttrReset(temp_s2->playerIndex, j, 0x8000);
+                        HuSprAttrReset(status->playerIndex, j, 0x8000);
                     }
                     MBStatusNumUpdate(i);
                 } else {
-                    if (temp_s2->uiVisible & 1) {
+                    if (status->uiVisible & 1) {
                         for (j = 0; j < 5; j++) {
-                            HuSprAttrSet(temp_s2->playerIndex, j, 0x8000);
+                            HuSprAttrSet(status->playerIndex, j, 0x8000);
                         }
-                        HuSprAttrSet(temp_s2->playerIndex, 9, 0x8000);
+                        HuSprAttrSet(status->playerIndex, 9, 0x8000);
                         continue;
                     }
 
                     for (j = 0; j < 2; j++) {
-                        HuSprAttrReset(temp_s2->playerIndex, j, 0x8000);
+                        HuSprAttrReset(status->playerIndex, j, 0x8000);
                     }
 
                     for (j = 0; j < 3; j++) {
-                        if (temp_s2->unk_40[j] != -1) {
-                            HuSprAttrReset(temp_s2->playerIndex, (j + 2), 0x8000);
+                        if (status->unk_40[j] != -1) {
+                            HuSprAttrReset(status->playerIndex, (j + 2), 0x8000);
                         }
                     }
 
-                    if ((GwPlayer[i].stat & 1) && !(temp_s2->uiVisible & 1)) {
-                        HuSprAttrReset(temp_s2->playerIndex, 9, 0x8000);
+                    if ((GwPlayer[i].stat & 1) && !(status->uiVisible & 1)) {
+                        HuSprAttrReset(status->playerIndex, 9, 0x8000);
                     } else {
-                        HuSprAttrSet(temp_s2->playerIndex, 9, 0x8000);
+                        HuSprAttrSet(status->playerIndex, 9, 0x8000);
                     }
                 }
-                if (temp_s2->unkE > 0) {
-                    temp_s2->unkE--;
-                    temp_s2->xPos += temp_s2->unk_20;
-                    temp_s2->yPos += temp_s2->unk_24;
-                    temp_s2->unk_20 += temp_s2->unk_28;
-                    temp_s2->unk_24 += temp_s2->unk_2C;
-                } else if (temp_s2->unkE == -1) {
-                    temp_s2->unkE = -2;
-                } else if (temp_s2->unkE != -2) {
-                    temp_s2->xPos = temp_s2->unk_18;
-                    temp_s2->yPos = temp_s2->unk_1C;
-                    temp_s2->unkE = -1;
+                if (status->unkE > 0) {
+                    status->unkE--;
+                    status->xPos += status->unk_20;
+                    status->yPos += status->unk_24;
+                    status->unk_20 += status->unk_28;
+                    status->unk_24 += status->unk_2C;
+                } else if (status->unkE == -1) {
+                    status->unkE = -2;
+                } else if (status->unkE != -2) {
+                    status->xPos = status->unk_18;
+                    status->yPos = status->unk_1C;
+                    status->unkE = -1;
                 }
-                HuSprPosSet(temp_s2->playerIndex, 0,
-                                    (s16)((s32)(temp_s2->xPos + 0.5f) + ITEMS_POS_OFFSET_X),
-                                    (s16)((s32)(temp_s2->yPos + 0.5f) + ITEMS_POS_OFFSET_Y));
+                HuSprPosSet(status->playerIndex, 0,
+                                    (s16)((s32)(status->xPos + 0.5f) + ITEMS_POS_OFFSET_X),
+                                    (s16)((s32)(status->yPos + 0.5f) + ITEMS_POS_OFFSET_Y));
             }
 
             if (D_801055C2_shared_board != -1) {
@@ -449,203 +449,203 @@ static void MBStatusMain(omObjData *obj) {
 }
 
 static void MBStatusCharSprCreate(s32 playerIndex) {
-    s16 temp_s1;
+    s16 sprGrp;
 
-    temp_s1 = mbStatusData[playerIndex].playerIndex;
-    HuSprResSet(temp_s1, 1, D_80105588_shared_board[playerIndex + 1], 0);
-    HuSprAnmModeSet(temp_s1, 1, 0);
-    HuSprPriSet(temp_s1, 1, ((playerIndex * 5) + 0x4790));
-    HuSprAttrSet(temp_s1, 1, 0);
-    HuSprPosSet(temp_s1, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
+    sprGrp = mbStatusData[playerIndex].playerIndex;
+    HuSprResSet(sprGrp, 1, D_80105588_shared_board[playerIndex + 1], 0);
+    HuSprAnmModeSet(sprGrp, 1, 0);
+    HuSprPriSet(sprGrp, 1, ((playerIndex * 5) + 0x4790));
+    HuSprAttrSet(sprGrp, 1, 0);
+    HuSprPosSet(sprGrp, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
 }
 
-static void MBStatusIconSprCreate(s32 arg0) {
+static void MBStatusIconSprCreate(s32 playerNo) {
     s32 i;
-    s16 temp_s2 = mbStatusData[arg0].playerIndex;
+    s16 sprGrp = mbStatusData[playerNo].playerIndex;
 
     for (i = 0; i < 2; i++) {
-        HuSprResSet(temp_s2, i + 2, D_80105588_shared_board[i + 5], 0);
-        HuSprPriSet(temp_s2, i + 2, ((arg0 * 5) + 0x4790));
-        HuSprAttrReset(temp_s2, i + 2, 0xFFFF);
-        HuSprAttrSet(temp_s2, i + 2, 0x1000);
-        HuSprZRotSet(temp_s2, i + 2, 0.0f);
-        HuSprPosSet(temp_s2, i + 2, D_801018E4_shared_board[i + 2][0], D_801018E4_shared_board[i + 2][1]);
-        HuSprAnmSpeedSet(temp_s2, i + 2, 0.0f);
-        HuSprAlphaSet(temp_s2, i + 2, 0x100);
+        HuSprResSet(sprGrp, i + 2, D_80105588_shared_board[i + 5], 0);
+        HuSprPriSet(sprGrp, i + 2, ((playerNo * 5) + 0x4790));
+        HuSprAttrReset(sprGrp, i + 2, 0xFFFF);
+        HuSprAttrSet(sprGrp, i + 2, 0x1000);
+        HuSprZRotSet(sprGrp, i + 2, 0.0f);
+        HuSprPosSet(sprGrp, i + 2, D_801018E4_shared_board[i + 2][0], D_801018E4_shared_board[i + 2][1]);
+        HuSprAnmSpeedSet(sprGrp, i + 2, 0.0f);
+        HuSprAlphaSet(sprGrp, i + 2, 0x100);
     }
 }
 
-static void MBStatusNumSprCreate(s32 arg0) {
-    BoardStatus *temp_s4 = &mbStatusData[arg0];
-    s16 temp_s2;
-    void *temp_v0;
+static void MBStatusNumSprCreate(s32 playerNo) {
+    BoardStatus *status = &mbStatusData[playerNo];
+    s16 sprGrp;
+    void *data;
     s32 i;
 
-    temp_s4->prevCoins = -1;
-    temp_s4->prevStars = -1;
-    temp_v0 = DataRead(0x1300CF);
-    temp_s4->unk_3A = HuSprResRead(temp_v0);
-    temp_s2 = temp_s4->playerIndex;
+    status->prevCoins = -1;
+    status->prevStars = -1;
+    data = DataRead(0x1300CF);
+    status->unk_3A = HuSprResRead(data);
+    sprGrp = status->playerIndex;
     for (i = 0; i < 5; i++) {
-        HuSprResSet(temp_s2, i + 4, temp_s4->unk_3A, 0);
-        HuSprAnmModeSet(temp_s2, i + 4, 1);
-        HuSprAnmSet(temp_s2, i + 4, 0xA, 0);
-        HuSprPriSet(temp_s2, i + 4, ((arg0 * 5) + 0x4790));
-        HuSprAttrReset(temp_s2, i + 4, 0xFFFF);
-        HuSprAttrSet(temp_s2, i + 4, 0);
-        HuSprPosSet(temp_s2, i + 4, D_801018E4_shared_board[i + 4][0], D_801018E4_shared_board[i + 4][1]);
-        HuSprColorSet(temp_s2, i + 4, 0xFF, 0xFF, 0xFF);
-        HuSprAlphaSet(temp_s2, i + 4, 0x100);
-        HuSprZRotSet(temp_s2, i + 4, 0.0f);
+        HuSprResSet(sprGrp, i + 4, status->unk_3A, 0);
+        HuSprAnmModeSet(sprGrp, i + 4, 1);
+        HuSprAnmSet(sprGrp, i + 4, 0xA, 0);
+        HuSprPriSet(sprGrp, i + 4, ((playerNo * 5) + 0x4790));
+        HuSprAttrReset(sprGrp, i + 4, 0xFFFF);
+        HuSprAttrSet(sprGrp, i + 4, 0);
+        HuSprPosSet(sprGrp, i + 4, D_801018E4_shared_board[i + 4][0], D_801018E4_shared_board[i + 4][1]);
+        HuSprColorSet(sprGrp, i + 4, 0xFF, 0xFF, 0xFF);
+        HuSprAlphaSet(sprGrp, i + 4, 0x100);
+        HuSprZRotSet(sprGrp, i + 4, 0.0f);
     }
-    DataClose(temp_v0);
+    DataClose(data);
 }
 
 static void MBStatusBackSprCreate(s32 playerNo) {
-    BoardStatus *temp_s0 = &mbStatusData[playerNo];
-    s16 temp_v0 = HuSprGrpCreate(0xE, 2);
+    BoardStatus *status = &mbStatusData[playerNo];
+    s16 sprGrp = HuSprGrpCreate(0xE, 2);
 
-    temp_s0->playerIndex = temp_v0;
-    HuSprResSet(temp_v0, 0, D_80105588_shared_board[0], 0);
-    HuSprPriSet(temp_v0, 0, ((playerNo * 5) + 0x4790));
-    HuSprAttrSet(temp_v0, 0, 0x1000);
-    HuSprPosSet(temp_v0, 0, 0, 0);
+    status->playerIndex = sprGrp;
+    HuSprResSet(sprGrp, 0, D_80105588_shared_board[0], 0);
+    HuSprPriSet(sprGrp, 0, ((playerNo * 5) + 0x4790));
+    HuSprAttrSet(sprGrp, 0, 0x1000);
+    HuSprPosSet(sprGrp, 0, 0, 0);
 }
 
 static void MBStatusRankSprCreate(s32 playerNo) {
-    BoardStatus *temp_v0 = &mbStatusData[playerNo];
-    s16 temp_s0;
+    BoardStatus *status = &mbStatusData[playerNo];
+    s16 sprGrp;
 
-    temp_v0->prevRank = -1;
-    temp_s0 = temp_v0->playerIndex;
-    HuSprResSet(temp_s0, 0xA, D_80105588_shared_board[8], 0);
-    HuSprAnmModeSet(temp_s0, 0xA, 1);
-    HuSprAnmSet(temp_s0, 0xA, 0, 0);
-    HuSprPriSet(temp_s0, 0xA, ((playerNo * 5) + 0x478F));
-    HuSprAttrSet(temp_s0, 0xA, 0);
-    HuSprPosSet(temp_s0, 0xA, D_801018E4_shared_board[10][0], D_801018E4_shared_board[10][1]);
+    status->prevRank = -1;
+    sprGrp = status->playerIndex;
+    HuSprResSet(sprGrp, 0xA, D_80105588_shared_board[8], 0);
+    HuSprAnmModeSet(sprGrp, 0xA, 1);
+    HuSprAnmSet(sprGrp, 0xA, 0, 0);
+    HuSprPriSet(sprGrp, 0xA, ((playerNo * 5) + 0x478F));
+    HuSprAttrSet(sprGrp, 0xA, 0);
+    HuSprPosSet(sprGrp, 0xA, D_801018E4_shared_board[10][0], D_801018E4_shared_board[10][1]);
 }
 
 static void MBStatusComSprCreate(s32 playerNo) {
-    s16 temp_s2;
+    s16 sprGrp;
 
-    temp_s2 = mbStatusData[playerNo].playerIndex;
-    HuSprResSet(temp_s2, 9, D_80105588_shared_board[9], 0);
-    HuSprAnmModeSet(temp_s2, 9, 0);
-    HuSprPriSet(temp_s2, 9, ((playerNo * 5) + 0x478E));
-    HuSprAttrSet(temp_s2, 9, 0);
-    HuSprPosSet(temp_s2, 9, D_801018E4_shared_board[9][0], D_801018E4_shared_board[9][1]);
+    sprGrp = mbStatusData[playerNo].playerIndex;
+    HuSprResSet(sprGrp, 9, D_80105588_shared_board[9], 0);
+    HuSprAnmModeSet(sprGrp, 9, 0);
+    HuSprPriSet(sprGrp, 9, ((playerNo * 5) + 0x478E));
+    HuSprAttrSet(sprGrp, 9, 0);
+    HuSprPosSet(sprGrp, 9, D_801018E4_shared_board[9][0], D_801018E4_shared_board[9][1]);
     if (!(GwPlayer[playerNo].stat & 1)) {
-        HuSprAttrSet(temp_s2, 9, 0x8000);
+        HuSprAttrSet(sprGrp, 9, 0x8000);
     }
 }
 
 static void MBStatusItemIconSprCreate(s32 playerNo) {
-    s32 temp_s3 = mbStatusData[playerNo].playerIndex;
-    s16 var_s1;
+    s32 sprGrp = mbStatusData[playerNo].playerIndex;
+    s16 posNo;
     s32 i;
     s32 curItem;
 
     for (i = 0; i < ARRAY_COUNT(GwPlayer->itemNo); i++) {
         curItem = GwPlayer[playerNo].itemNo[i];
         curItem = (curItem == -1) ? 0 : curItem;
-        HuSprResSet(temp_s3, i + 0xB, D_80105588_shared_board[curItem + 10], 0);
-        HuSprAnmModeSet(temp_s3, i + 0xB, 0);
-        HuSprPriSet(temp_s3, i + 0xB, ((playerNo * 5) + 0x478E));
-        HuSprAttrSet(temp_s3, i + 0xB, 0);
-        var_s1 = i + 0xB;
+        HuSprResSet(sprGrp, i + 0xB, D_80105588_shared_board[curItem + 10], 0);
+        HuSprAnmModeSet(sprGrp, i + 0xB, 0);
+        HuSprPriSet(sprGrp, i + 0xB, ((playerNo * 5) + 0x478E));
+        HuSprAttrSet(sprGrp, i + 0xB, 0);
+        posNo = i + 0xB;
         if (playerNo >= 2) {
-            var_s1 = i + 0xE;
+            posNo = i + 0xE;
         }
-        HuSprPosSet(temp_s3, i + 0xB, D_801018E4_shared_board[var_s1][0], D_801018E4_shared_board[var_s1][1]);
+        HuSprPosSet(sprGrp, i + 0xB, D_801018E4_shared_board[posNo][0], D_801018E4_shared_board[posNo][1]);
         if (GwPlayer[playerNo].itemNo[i] == -1) {
-            HuSprAttrSet(temp_s3, i + 0xB, 0x8000);
+            HuSprAttrSet(sprGrp, i + 0xB, 0x8000);
         }
     }
 }
 
 // create sprite IDs for hud elements
 static void MBStatusAnimCreate(void) {
-    void *temp_v0;
+    void *data;
     s32 i;
-    s16 *spriteIDs;
-    s32 sp10[2] = { 0x130112, 0x130111 };
+    s16 *anims;
+    s32 coinStarData[2] = { 0x130112, 0x130111 };
 
-    spriteIDs = D_80105588_shared_board;
+    anims = D_80105588_shared_board;
     // unk sprite id
-    temp_v0 = DataRead(0x13010F);
-    spriteIDs[0] = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
+    data = DataRead(0x13010F);
+    anims[0] = HuSprResRead(data);
+    DataClose(data);
 
     // create player sprite ids
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_v0 = DataRead(D_80101944_shared_board[GwPlayer[i].chr]);
-        spriteIDs[i + 1] = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
+        data = DataRead(D_80101944_shared_board[GwPlayer[i].chr]);
+        anims[i + 1] = HuSprResRead(data);
+        DataClose(data);
     }
 
     // create coin and star sprite ids
-    for (i = 0; i < ARRAY_COUNT(sp10); i++) {
-        temp_v0 = DataRead(sp10[i]);
-        spriteIDs[i + 5] = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
+    for (i = 0; i < ARRAY_COUNT(coinStarData); i++) {
+        data = DataRead(coinStarData[i]);
+        anims[i + 5] = HuSprResRead(data);
+        DataClose(data);
     }
 
     // create placement sprite id
-    temp_v0 = DataRead(0x130110);
-    spriteIDs[8] = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
+    data = DataRead(0x130110);
+    anims[8] = HuSprResRead(data);
+    DataClose(data);
 
     // create COM text sprite id
-    temp_v0 = DataRead(0x1300D1);
-    spriteIDs[9] = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
+    data = DataRead(0x1300D1);
+    anims[9] = HuSprResRead(data);
+    DataClose(data);
 
     // create item sprite ids
     for (i = 0; i < ITEMS_END; i++) {
-        temp_v0 = DataRead(D_801019D0_shared_board[i]);
-        spriteIDs[i + 10] = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
+        data = DataRead(D_801019D0_shared_board[i]);
+        anims[i + 10] = HuSprResRead(data);
+        DataClose(data);
     }
 }
 
 static void MBStatusAnimKill(void) {
     s32 i;
-    s16 *spriteIDs = D_80105588_shared_board;
+    s16 *anims = D_80105588_shared_board;
 
-    HuSprKill(spriteIDs[0]);
+    HuSprKill(anims[0]);
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        HuSprKill(spriteIDs[i + 1]);
+        HuSprKill(anims[i + 1]);
     }
 
     for (i = 0; i < 2; i++) {
-        HuSprKill(spriteIDs[i + 5]);
+        HuSprKill(anims[i + 5]);
     }
 
-    HuSprKill(spriteIDs[8]);
-    HuSprKill(spriteIDs[9]);
+    HuSprKill(anims[8]);
+    HuSprKill(anims[9]);
 
     for (i = 0; i < ITEMS_END; i++) {
-        HuSprKill(spriteIDs[i + 10]);
+        HuSprKill(anims[i + 10]);
     }
 }
 
 static void sMBStatusCreate(s32 playerNo) {
-    BoardStatus *temp_s2 = &mbStatusData[playerNo];
+    BoardStatus *status = &mbStatusData[playerNo];
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(temp_s2->unk2); i++) {
-        temp_s2->unk2[i] = 0;
+    for (i = 0; i < ARRAY_COUNT(status->unk2); i++) {
+        status->unk2[i] = 0;
     }
 
-    temp_s2->counts[0] = GwPlayer[playerNo].coin;
-    temp_s2->counts[1] = GwPlayer[playerNo].star;
-    temp_s2->uiVisible = 0;
-    temp_s2->unk1 = -1;
-    temp_s2->prevCoins = -1;
-    temp_s2->prevStars = -1;
-    temp_s2->prevRank = -1;
-    temp_s2->uiUpdatePaused = FALSE;
+    status->counts[0] = GwPlayer[playerNo].coin;
+    status->counts[1] = GwPlayer[playerNo].star;
+    status->uiVisible = 0;
+    status->unk1 = -1;
+    status->prevCoins = -1;
+    status->prevStars = -1;
+    status->prevRank = -1;
+    status->uiUpdatePaused = FALSE;
     MBStatusBackSprCreate(playerNo);
     MBStatusColorSet(playerNo, 0);
     MBStatusPosSet(playerNo, PlayerBoardStatusRootPosition[playerNo][0], PlayerBoardStatusRootPosition[playerNo][1]);
@@ -657,7 +657,7 @@ static void sMBStatusCreate(s32 playerNo) {
     MBStatusItemIconSprCreate(playerNo);
     MBStatusNumUpdate(playerNo);
     D_801055E8_shared_board[playerNo] = NULL;
-    temp_s2->unk30 = 0;
+    status->unk30 = 0;
 }
 
 // Create the boxes for all four players.
@@ -687,27 +687,27 @@ void MBStatusInit(void) {
 }
 
 static void sMBStatusKill(s32 playerNo) {
-    BoardStatus *temp_s2 = &mbStatusData[playerNo];
+    BoardStatus *status = &mbStatusData[playerNo];
     s32 i;
 
-    HuSprGrpKill(temp_s2->playerIndex);
+    HuSprGrpKill(status->playerIndex);
 
-    switch (temp_s2->uiUpdatePaused) {
+    switch (status->uiUpdatePaused) {
         case 0:
-            HuSprKill(temp_s2->unk_3A);
+            HuSprKill(status->unk_3A);
             break;
         case 1:
             for (i = 0; i < 3; i++) {
-                if (temp_s2->unk_40[i] != -1) {
-                    HuSprKill(temp_s2->unk_40[i]);
-                    temp_s2->unk_40[i] = -1;
+                if (status->unk_40[i] != -1) {
+                    HuSprKill(status->unk_40[i]);
+                    status->unk_40[i] = -1;
                 }
             }
     }
 
-    if (temp_s2->unk30 != 0) {
-        omDelObj(temp_s2->unk30);
-        temp_s2->unk30 = 0;
+    if (status->unk30 != 0) {
+        omDelObj(status->unk30);
+        status->unk30 = 0;
     }
 
     if (D_801055E8_shared_board[playerNo] != NULL) {
@@ -730,11 +730,11 @@ void MBStatusClose(void) {
     D_80101784_shared_board = -1;
 }
 
-// Tint a box and remember the colour as the player's space type.
-void MBStatusColorSet(u32 playerNo, s32 turnStatus) {
+// Tint a box and remember the color as the player's space type.
+void MBStatusColorSet(u32 playerNo, s32 color) {
     if (playerNo < MB_MAX_PLAYERS) {
-        HuSprColorSet(mbStatusData[playerNo].playerIndex, 0, D_8010188C_shared_board[turnStatus].r, D_8010188C_shared_board[turnStatus].g, D_8010188C_shared_board[turnStatus].b);
-        mbStatusData[playerNo].spaceType = turnStatus;
+        HuSprColorSet(mbStatusData[playerNo].playerIndex, 0, D_8010188C_shared_board[color].r, D_8010188C_shared_board[color].g, D_8010188C_shared_board[color].b);
+        mbStatusData[playerNo].spaceType = color;
     }
 }
 
@@ -742,40 +742,38 @@ s32 MBStatusColorGet(s32 playerNo) {
     return mbStatusData[playerNo].spaceType;
 }
 
-void MBStatusRankSet(s32 playerNo, s32 arg1) {
-    mbStatusData[playerNo].unk1 = arg1;
+void MBStatusRankSet(s32 playerNo, s32 rank) {
+    mbStatusData[playerNo].unk1 = rank;
 }
 
-void MBStatusPosSet(s32 playerIndex, s16 arg1, s16 arg2) {
-    BoardStatus *boardStatus;
-    f32 temp_f0;
-    f32 temp_f0_2;
+void MBStatusPosSet(s32 playerIndex, s16 x, s16 y) {
+    BoardStatus *status;
 
-    boardStatus = &mbStatusData[playerIndex];
-    boardStatus->unk_18 = arg1;
-    boardStatus->xPos = arg1;
-    boardStatus->unk_1C = arg2;
-    boardStatus->yPos = arg2;
-    boardStatus->unk_20 = boardStatus->unk_24 = 0;
-    boardStatus->unkE = -2;
-    HuSprPosSet(boardStatus->playerIndex, 0, arg1 + ITEMS_POS_OFFSET_X, arg2 + ITEMS_POS_OFFSET_Y);
+    status = &mbStatusData[playerIndex];
+    status->unk_18 = x;
+    status->xPos = x;
+    status->unk_1C = y;
+    status->yPos = y;
+    status->unk_20 = status->unk_24 = 0;
+    status->unkE = -2;
+    HuSprPosSet(status->playerIndex, 0, x + ITEMS_POS_OFFSET_X, y + ITEMS_POS_OFFSET_Y);
 }
 
-void MBStatusDispSideSet(s32 playerNo, s32 arg1) {
-    s32 index = (arg1 * 4) + playerNo;
+void MBStatusDispSideSet(s32 playerNo, s32 layout) {
+    s32 index = (layout * 4) + playerNo;
     MBStatusPosSet(playerNo, PlayerBoardStatusRootPosition[index][0], PlayerBoardStatusRootPosition[index][1]);
 }
 
-void MBStatusSideSet(s32 playerNo, s32 arg1) {
-    MBStatusPosSet(playerNo, PlayerBoardStatusRootPosition[arg1][0], PlayerBoardStatusRootPosition[arg1][1]);
+void MBStatusSideSet(s32 playerNo, s32 posNo) {
+    MBStatusPosSet(playerNo, PlayerBoardStatusRootPosition[posNo][0], PlayerBoardStatusRootPosition[posNo][1]);
 }
 
 // Start a sliding move of the boxes between layouts.
-s32 MBStatusDispMoveSet(s32 arg0) {
+s32 MBStatusDispMoveSet(s32 mode) {
     u8 slot[8];
     u8 group1[8];
     u8 group2[8];
-    BoardStatus *sp;
+    BoardStatus *status;
     s32 i;
     u8 group1Count;
     u8 group2Count;
@@ -784,7 +782,7 @@ s32 MBStatusDispMoveSet(s32 arg0) {
     group1Count = 0;
     group2Count = 0;
 
-    if (arg0 == 2) {
+    if (mode == 2) {
         otherCount = 0;
         group1Count = 0;
         for (i = 0; i < 4; i++) {
@@ -818,17 +816,17 @@ s32 MBStatusDispMoveSet(s32 arg0) {
     }
 
     for (i = 0; i < 4; i++) {
-        sp = &mbStatusData[i];
+        status = &mbStatusData[i];
 
         /* Modes 10-13, 14-17 and 18-21 target one specific player only. */
-        if ((arg0 >= 10) && (arg0 <= 13) && (i != arg0 - 10)) continue;
-        if ((arg0 >= 14) && (arg0 <= 17) && (i != arg0 - 14)) continue;
-        if ((arg0 >= 18) && (arg0 <= 21) && (i != arg0 - 18)) continue;
-        if ((arg0 == 22) && (i != D_80101780_shared_board)) continue;
-        if ((arg0 == 23) && (i != D_80101784_shared_board)) continue;
-        if ((arg0 == 24) && (i != D_80101784_shared_board)) continue;
+        if ((mode >= 10) && (mode <= 13) && (i != mode - 10)) continue;
+        if ((mode >= 14) && (mode <= 17) && (i != mode - 14)) continue;
+        if ((mode >= 18) && (mode <= 21) && (i != mode - 18)) continue;
+        if ((mode == 22) && (i != D_80101780_shared_board)) continue;
+        if ((mode == 23) && (i != D_80101784_shared_board)) continue;
+        if ((mode == 24) && (i != D_80101784_shared_board)) continue;
 
-        switch (arg0) {
+        switch (mode) {
         case 0:
         case 10:
         case 11:
@@ -854,17 +852,17 @@ s32 MBStatusDispMoveSet(s32 arg0) {
             break;
         }
 
-        sp->unkE = 19;
-        switch (arg0) {
+        status->unkE = 19;
+        switch (mode) {
         case 25: // 0xCC
         case 26: // 0xD0
-            sp->unkE = 5;
+            status->unkE = 5;
             goto dummy;
         case 6: // 0x80
         case 7:
         case 8:
         case 9: // 0x8C
-            sp->unkE = 15;
+            status->unkE = 15;
             goto dummy;
         case 0: // 0x68
         case 1: // 0x6C
@@ -875,23 +873,23 @@ s32 MBStatusDispMoveSet(s32 arg0) {
         case 12:
         case 13: // 0x9C
             dummy:
-            sp->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0] + i][0];
-            sp->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0] + i][1];
+            status->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode] + i][0];
+            status->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode] + i][1];
             break;
         case 2: // 0x70
-            sp->unk_18 = D_80101964_shared_board[group1Count][slot[i]][0];
-            sp->unk_1C = D_80101964_shared_board[group1Count][slot[i]][1];
-            sp->unkE = 9;
+            status->unk_18 = D_80101964_shared_board[group1Count][slot[i]][0];
+            status->unk_1C = D_80101964_shared_board[group1Count][slot[i]][1];
+            status->unkE = 9;
             break;
         case 5:
             /* Slide off whichever side of the screen it is already on. */
-            if (sp->xPos >= 160.0f) {
-                sp->unk_18 = sp->xPos + 1920.0f;
+            if (status->xPos >= 160.0f) {
+                status->unk_18 = status->xPos + 1920.0f;
             } else {
-                sp->unk_18 = sp->xPos - 1920.0f;
+                status->unk_18 = status->xPos - 1920.0f;
             }
-            sp->unk_1C = sp->yPos;
-            sp->unkE = 19;
+            status->unk_1C = status->yPos;
+            status->unkE = 19;
             break;
         case 14:
         case 15:
@@ -901,46 +899,46 @@ s32 MBStatusDispMoveSet(s32 arg0) {
         case 19:
         case 20:
         case 21:
-            sp->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0] + i][0];
-            sp->unk_1C = sp->yPos;
+            status->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode] + i][0];
+            status->unk_1C = status->yPos;
             break;
         case 22:
-            sp->unk_18 = PlayerBoardStatusRootPosition[0][0];
-            sp->unk_1C = PlayerBoardStatusRootPosition[0][1] + 0x20;
+            status->unk_18 = PlayerBoardStatusRootPosition[0][0];
+            status->unk_1C = PlayerBoardStatusRootPosition[0][1] + 0x20;
             break;
         case 23:
-            sp->unk_18 = PlayerBoardStatusRootPosition[1][0];
-            sp->unk_1C = PlayerBoardStatusRootPosition[1][1] + 0x20;
+            status->unk_18 = PlayerBoardStatusRootPosition[1][0];
+            status->unk_1C = PlayerBoardStatusRootPosition[1][1] + 0x20;
             break;
         case 24:
-            sp->unk_18 = PlayerBoardStatusRootPosition[1][0];
-            sp->unk_1C = PlayerBoardStatusRootPosition[1][1];
+            status->unk_18 = PlayerBoardStatusRootPosition[1][0];
+            status->unk_1C = PlayerBoardStatusRootPosition[1][1];
             break;
         case 27:
             if (i == D_80101788_shared_board) {
-                sp->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0]][0];
-                sp->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0]][1];
+                status->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode]][0];
+                status->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode]][1];
             } else if (i == D_8010178C_shared_board) {
-                sp->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0] + 1][0];
-                sp->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0] + 1][1];
+                status->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode] + 1][0];
+                status->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode] + 1][1];
             } else {
-                sp->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0] + 2 + i][0];
-                sp->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[arg0] + 2 + i][1];
+                status->unk_18 = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode] + 2 + i][0];
+                status->unk_1C = PlayerBoardStatusRootPosition[D_80101928_shared_board[mode] + 2 + i][1];
             }
             break;
         }
 
-        sp->unk_20 = sp->unk_28 = (2.0f * (sp->unk_18 - sp->xPos)) / (f32) ((sp->unkE + 1) * (sp->unkE + 1));
-        sp->unk_24 = sp->unk_2C = (2.0f * (sp->unk_1C - sp->yPos)) / (f32) ((sp->unkE + 1) * (sp->unkE + 1));
+        status->unk_20 = status->unk_28 = (2.0f * (status->unk_18 - status->xPos)) / (f32) ((status->unkE + 1) * (status->unkE + 1));
+        status->unk_24 = status->unk_2C = (2.0f * (status->unk_1C - status->yPos)) / (f32) ((status->unkE + 1) * (status->unkE + 1));
 
-        if (arg0 == 5) {
+        if (mode == 5) {
             D_801055D4_shared_board.x = D_801055DC_shared_board.x = 0.0f;
             D_801055D4_shared_board.y = D_801055DC_shared_board.y = 2.0f;
-            D_801055E4_shared_board = sp->unkE;
+            D_801055E4_shared_board = status->unkE;
         }
     }
 
-    if ((arg0 == 2) && (group1Count != 5)) {
+    if ((mode == 2) && (group1Count != 5)) {
         if ((group1Count == 4) || (group1Count == 0)) {
             /* Free-for-all: everyone in their own group. */
             for (i = 0; i < 4; i++) {
@@ -963,9 +961,9 @@ s32 MBStatusDispMoveSet(s32 arg0) {
         }
     }
 
-    if ((arg0 == 6) || (arg0 == 7) || (arg0 == 8) || (arg0 == 9)) {
+    if ((mode == 6) || (mode == 7) || (mode == 8) || (mode == 9)) {
         for (i = 0; i < 4; i++) {
-            if (i == arg0 - 6) {
+            if (i == mode - 6) {
                 GwPlayer[i].group = 0;
             } else {
                 GwPlayer[i].group = 1;
@@ -979,22 +977,21 @@ s32 MBStatusDispMoveSet(s32 arg0) {
 
 // TRUE while any box is still moving.
 s32 MBStatusMoveCheck(void) {
-    s32 var_a0 = FALSE;
+    s32 moving = FALSE;
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (mbStatusData[i].unkE != -2) {
-            var_a0 = TRUE;
+            moving = TRUE;
         }
     }
-    return var_a0;
+    return moving;
 }
 
-// decide what type of minigame will be played
-// Work out the minigame type from the box colours, or -1 if a box is neither blue nor red.
+// Work out the minigame type from the box colors, or -1 if a box is neither blue nor red.
 s32 MBStatusMgTypeGet(void) {
-    u8 type1Indices[4];
-    u8 type2Indices[4];
+    u8 bluePlayers[4];
+    u8 redPlayers[4];
     u8 otherCount = 0;
     u8 redCount = 0;
     u8 blueCount = 0;
@@ -1003,10 +1000,10 @@ s32 MBStatusMgTypeGet(void) {
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         switch (mbStatusData[i].spaceType) {
             case SPACE_BLUE:
-                type1Indices[blueCount++] = i;
+                bluePlayers[blueCount++] = i;
                 break;
             case SPACE_RED:
-                type2Indices[redCount++] = i;
+                redPlayers[redCount++] = i;
                 break;
             default:
                 otherCount++;
@@ -1023,12 +1020,12 @@ s32 MBStatusMgTypeGet(void) {
     }
 
     if (blueCount == 1) {
-        D_801055F8_shared_board = type1Indices[0];
+        D_801055F8_shared_board = bluePlayers[0];
         return 1;
     }
 
     if (blueCount == 3) {
-        D_801055F8_shared_board = type2Indices[0];
+        D_801055F8_shared_board = redPlayers[0];
         return 1;
     }
 
@@ -1036,14 +1033,14 @@ s32 MBStatusMgTypeGet(void) {
 }
 
 void MBVsSprCreate(void) {
-    void *temp_s0;
+    void *data;
 
     if (D_801055C2_shared_board == -1) {
         D_801055C2_shared_board = HuSprGrpCreate(1, 0);
-        temp_s0 = DataRead(0x130115);
+        data = DataRead(0x130115);
         D_801055CC_shared_board.y = 158.0f;
-        D_801055C4_shared_board = HuSprResRead(temp_s0);
-        DataClose(temp_s0);
+        D_801055C4_shared_board = HuSprResRead(data);
+        DataClose(data);
         HuSprResSet(D_801055C2_shared_board, 0, D_801055C4_shared_board, 0);
         HuSprPriSet(D_801055C2_shared_board, 0, 0x4780);
         HuSprAttrSet(D_801055C2_shared_board, 0, 0x1000);
@@ -1057,22 +1054,22 @@ void MBVsSprCreate(void) {
     }
 }
 
-void MBVsSprCreateY(f32 arg0, f32 arg1) {
-    void *temp_s0;
+void MBVsSprCreateY(f32 x, f32 y) {
+    void *data;
 
     if (D_801055C2_shared_board == -1) {
         D_801055C2_shared_board = HuSprGrpCreate(1, 5);
-        temp_s0 = DataRead(0x130115);
-        D_801055CC_shared_board.y = arg1;
-        D_801055C4_shared_board = HuSprResRead(temp_s0);
-        DataClose(temp_s0);
+        data = DataRead(0x130115);
+        D_801055CC_shared_board.y = y;
+        D_801055C4_shared_board = HuSprResRead(data);
+        DataClose(data);
         HuSprResSet(D_801055C2_shared_board, 0, D_801055C4_shared_board, 0);
         HuSprPriSet(D_801055C2_shared_board, 0, 0x4780);
         HuSprAttrSet(D_801055C2_shared_board, 0, 0x1000);
         HuSprPosSet(D_801055C2_shared_board, 0, 0xA0, D_801055CC_shared_board.y);
         HuSprScaleSet(D_801055C2_shared_board, 0, 0.0f, 0.0f);
         D_801055C8_shared_board = 0.0f;
-        D_801055CC_shared_board.x = arg0;
+        D_801055CC_shared_board.x = x;
         D_801055D4_shared_board.x = D_801055D4_shared_board.y = 0.0f;
         D_801055E4_shared_board = 0;
     }
@@ -1089,43 +1086,45 @@ void MBVsSprKill(void) {
     }
 }
 
-static void sMBStatusPulseMain(omObjData *arg0) {
-    BoardStatus *temp_s2 = &mbStatusData[arg0->work[0]];
-    f32 var_f0;
-    f32 var_f0_2;
+// Grow and shrink a box in a loop.
+static void sMBStatusPulseMain(omObjData *obj) {
+    BoardStatus *status = &mbStatusData[obj->work[0]];
+    f32 scaleX;
+    f32 scaleY;
     s32 i;
 
     for (i = 0; i < 0xE; i++) {
-        if ((sindf(arg0->rot.x) * 0.15f) > 0.0f) {
-            var_f0 = (sindf(arg0->rot.x) * 0.15f) + 1.0f;
+        if ((sindf(obj->rot.x) * 0.15f) > 0.0f) {
+            scaleX = (sindf(obj->rot.x) * 0.15f) + 1.0f;
         } else {
-            var_f0 = (0.0f - (sindf(arg0->rot.x) * 0.15f)) + 1.0f;
+            scaleX = (0.0f - (sindf(obj->rot.x) * 0.15f)) + 1.0f;
         }
 
-        if ((sindf(arg0->rot.x) * 0.15f) > 0.0f) {
-            var_f0_2 = (sindf(arg0->rot.x) * 0.15f) + 1.0f;
+        if ((sindf(obj->rot.x) * 0.15f) > 0.0f) {
+            scaleY = (sindf(obj->rot.x) * 0.15f) + 1.0f;
         } else {
-            var_f0_2 = (0.0f - (sindf(arg0->rot.x) * 0.15f)) + 1.0f;
+            scaleY = (0.0f - (sindf(obj->rot.x) * 0.15f)) + 1.0f;
         }
-        HuSprScaleSet(temp_s2->playerIndex, i, var_f0, var_f0_2);
+        HuSprScaleSet(status->playerIndex, i, scaleX, scaleY);
     }
 
-    arg0->rot.x += 10.0f;
-    if (arg0->rot.x >= 360.0f) {
-        arg0->rot.x -= 360.0f;
+    obj->rot.x += 10.0f;
+    if (obj->rot.x >= 360.0f) {
+        obj->rot.x -= 360.0f;
     }
 }
 
-void MBStatusPulseStart(s32 arg0) {
-    BoardStatus *temp_s1 = &mbStatusData[arg0];
-    omObjData *temp_v0;
+// Start a box pulsing (and reset the size of all boxes).
+void MBStatusPulseStart(s32 playerNo) {
+    BoardStatus *status = &mbStatusData[playerNo];
+    omObjData *obj;
     s32 i, j;
 
-    if (temp_s1->unk30 == NULL) {
-        temp_v0 = omAddObj(-0x8000, 0, 0, -1, sMBStatusPulseMain);
-        temp_s1->unk30 = temp_v0;
-        temp_v0->rot.x = 0;
-        temp_v0->work[0] = arg0;
+    if (status->unk30 == NULL) {
+        obj = omAddObj(-0x8000, 0, 0, -1, sMBStatusPulseMain);
+        status->unk30 = obj;
+        obj->rot.x = 0;
+        obj->work[0] = playerNo;
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             for (j = 0; j < 0xE; j++) {
                 HuSprScaleSet(mbStatusData[i].playerIndex, j, 1.0f, 1.0f);
@@ -1134,29 +1133,30 @@ void MBStatusPulseStart(s32 arg0) {
     }
 }
 
-void MBStatusPulseStop(s32 arg0) {
-    BoardStatus *temp_s1 = &mbStatusData[arg0];
+// Stop a box pulsing.
+void MBStatusPulseStop(s32 playerNo) {
+    BoardStatus *status = &mbStatusData[playerNo];
     s32 i;
 
-    if (temp_s1->unk30 != NULL) {
-        omDelObj(temp_s1->unk30);
-        temp_s1->unk30 = 0;
+    if (status->unk30 != NULL) {
+        omDelObj(status->unk30);
+        status->unk30 = 0;
         for (i = 0; i < 0xE; i++) {
-            HuSprScaleSet(temp_s1->playerIndex, i, 1.0f, 1.0f);
+            HuSprScaleSet(status->playerIndex, i, 1.0f, 1.0f);
         }
     }
 }
 
 // Move coins to or from the player one at a time, with sounds.
 static void sMBCoinTakeMain(omObjData *obj) {
-    s32 var_s1 = 0;
+    s32 playedF = 0;
 
     while (obj->scale.y <= 0.0f) {
         if (obj->trans.x > 0.0f) {
             MBPlayerCoinAdd(obj->work[0], 1);
-            if (((obj->work[3] != 0) & (var_s1 == 0)) && (obj->scale.z >= 3.0f)) {
+            if (((obj->work[3] != 0) & (playedF == 0)) && (obj->scale.z >= 3.0f)) {
                 HuAudFXPlay(0x106);
-                var_s1 = 1;
+                playedF = 1;
                 obj->scale.z -= 3.0f;
             }
             obj->trans.x -= 1.0f;
@@ -1165,9 +1165,9 @@ static void sMBCoinTakeMain(omObjData *obj) {
             MBPlayerCoinAdd(obj->work[0], -1);
             obj->trans.x += 1.0f;
             if (obj->work[3] != 0) {
-                if ((var_s1 == 0) && (obj->scale.z >= 3.0f)) {
+                if ((playedF == 0) && (obj->scale.z >= 3.0f)) {
                     HuAudFXPlay(0x109);
-                    var_s1 = 1;
+                    playedF = 1;
                     obj->scale.z -= 3.0f;
                 }
                 if ((obj->trans.x == 0.0f) || (GwPlayer[obj->work[0]].coin == 0)) {
@@ -1188,7 +1188,7 @@ static void sMBCoinTakeMain(omObjData *obj) {
     obj->scale.z += 2.0f;
 }
 
-void MBCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2) {
+void MBCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 soundF) {
     if (coinAmount != 0) {
         if (D_801055E8_shared_board[playerIndex] != NULL) {
             MBPlayerCoinAdd(playerIndex, coinAmount);
@@ -1207,12 +1207,12 @@ void MBCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2) {
 
         (D_801055E8_shared_board[playerIndex])->scale.y = 0.0f;
         (D_801055E8_shared_board[playerIndex])->scale.z = 3.0f;
-        (D_801055E8_shared_board[playerIndex])->work[3] = arg2;
+        (D_801055E8_shared_board[playerIndex])->work[3] = soundF;
     }
 }
 
-void MBCoinTakeCreate(s32 playerNo, s32 arg1) {
-    MBCoinTakeCreateSound(playerNo, arg1, 1);
+void MBCoinTakeCreate(s32 playerNo, s32 coinAmount) {
+    MBCoinTakeCreateSound(playerNo, coinAmount, 1);
 }
 
 s32 MBCoinTakeCheck(s32 playerNo) {
@@ -1249,11 +1249,11 @@ void MBStatusShowAll(void) {
     }
 }
 
-void MBStatusDuelRivalSet(s32 arg0) {
-    D_80101784_shared_board = arg0;
+void MBStatusDuelRivalSet(s32 playerNo) {
+    D_80101784_shared_board = playerNo;
 }
 
-// Create the boxes in the second layout, keeping each player's colour.
+// Create the boxes in the second layout, keeping each player's color.
 void MBStatusDuelMapInit(void) {
     s32 i;
 
@@ -1281,9 +1281,9 @@ void MBStatusDuelClose(void) {
     D_80101784_shared_board = -1;
 }
 
-void MBStatusDuelPlayerSet(s32 arg0, s32 arg1) {
-    D_80101780_shared_board = arg0;
-    D_80101784_shared_board = arg1;
+void MBStatusDuelPlayerSet(s32 playerNo1, s32 playerNo2) {
+    D_80101780_shared_board = playerNo1;
+    D_80101784_shared_board = playerNo2;
 }
 
 void func_800F5F60_shared_board(void) {
@@ -1294,102 +1294,102 @@ void func_800F5F7C_shared_board(void) {
     MBStatusDispMoveSet(0x17);
 }
 
-static void MBStatusItemSprCreate(s32 playerNo, s32 arg1) {
-    BoardStatus *temp_s7 = &mbStatusData[playerNo];
-    s16 temp_s5 = temp_s7->playerIndex;
-    void *var_s2 = NULL;
-    s32 sp10;
-    s32 sp14;
+static void MBStatusItemSprCreate(s32 playerNo, s32 screenPosF) {
+    BoardStatus *status = &mbStatusData[playerNo];
+    s16 sprGrp = status->playerIndex;
+    void *data = NULL;
+    s32 x;
+    s32 y;
     s16 i;
     
     for (i = 0; i < ARRAY_COUNT(GwPlayer->itemNo); i++) {
-        var_s2 = NULL;
+        data = NULL;
         if (GwPlayer[playerNo].itemNo[i] != ITEM_NONE) {
-            var_s2 = DataRead(D_8010197C_shared_board[GwPlayer[playerNo].itemNo[i]]);
+            data = DataRead(D_8010197C_shared_board[GwPlayer[playerNo].itemNo[i]]);
         } else {
             if (i == 0) {
-                var_s2 = DataRead(0x13025E);
+                data = DataRead(0x13025E);
             }
         }
 
-        if (var_s2 != NULL) {
-            temp_s7->unk_40[i] = HuSprResRead(var_s2);
-            DataClose(var_s2);
-            HuSprResSet(temp_s5, i + 2, temp_s7->unk_40[i], 0);
+        if (data != NULL) {
+            status->unk_40[i] = HuSprResRead(data);
+            DataClose(data);
+            HuSprResSet(sprGrp, i + 2, status->unk_40[i], 0);
             if (i != 0) {
-                HuSprPriSet(temp_s5, i + 2, (playerNo * 5) + 0x4790);
+                HuSprPriSet(sprGrp, i + 2, (playerNo * 5) + 0x4790);
             } else {
-                HuSprPriSet(temp_s5, i + 2, ((playerNo * 5) + 0x478F) & 0xFFFF);
+                HuSprPriSet(sprGrp, i + 2, ((playerNo * 5) + 0x478F) & 0xFFFF);
             }
-            HuSprAttrSet(temp_s5, i + 2, 0x180C);
-            HuSprAttrReset(temp_s5, i + 2, 0x8000);
-            HuSprZRotSet(temp_s5, i + 2, 0.0f);
+            HuSprAttrSet(sprGrp, i + 2, 0x180C);
+            HuSprAttrReset(sprGrp, i + 2, 0x8000);
+            HuSprZRotSet(sprGrp, i + 2, 0.0f);
             if (GwPlayer[playerNo].itemNo[0] != ITEM_NONE) {
-                if (arg1 != 0) {
-                    MBStatusItemPosGet(playerNo, i, &sp10, &sp14);
-                    HuSprPosSet(temp_s7->playerIndex, i + 2, sp10, sp14);
+                if (screenPosF != 0) {
+                    MBStatusItemPosGet(playerNo, i, &x, &y);
+                    HuSprPosSet(status->playerIndex, i + 2, x, y);
                 } else {
                     switch (i) {
                         case 0:
-                            HuSprPosSet(temp_s5, i + 2, (i * 0x12) + 3, 5);
+                            HuSprPosSet(sprGrp, i + 2, (i * 0x12) + 3, 5);
                             break;
                         case 1:
-                            HuSprPosSet(temp_s5, i + 2, (i * 0x12) + 3, -5);
+                            HuSprPosSet(sprGrp, i + 2, (i * 0x12) + 3, -5);
                             break;
                         case 2:
-                            HuSprPosSet(temp_s5, i + 2, (i * 0x12) + 3, 5);
+                            HuSprPosSet(sprGrp, i + 2, (i * 0x12) + 3, 5);
                             break;
                     }
                 }
             } else {
-                if (arg1 != 0) {
+                if (screenPosF != 0) {
                     f32 xPos, yPos;
                     xPos = (PlayerBoardStatusRootPosition[playerNo][0] + 0x38);
                     yPos = (PlayerBoardStatusRootPosition[playerNo][1] + 0x13);
                     xPos = xPos + 22.0f;
                     xPos = xPos - 4.0f;
 
-                    HuSprPosSet(temp_s7->playerIndex, 2, xPos, yPos);
+                    HuSprPosSet(status->playerIndex, 2, xPos, yPos);
                 } else {
-                    HuSprPosSet(temp_s5, 2, 0x12, 0);
+                    HuSprPosSet(sprGrp, 2, 0x12, 0);
                 }
             }
-            HuSprScaleSet(temp_s5, i + 2, 1.0f, 1.0f);
-            HuSprAnmSpeedSet(temp_s5, i + 2, 0.0f);
+            HuSprScaleSet(sprGrp, i + 2, 1.0f, 1.0f);
+            HuSprAnmSpeedSet(sprGrp, i + 2, 0.0f);
             if (playerNo == GwSystem.current_player_index) {
-                HuSprAlphaSet(temp_s5, i + 2, 0x100);
+                HuSprAlphaSet(sprGrp, i + 2, 0x100);
             } else {
-                HuSprAlphaSet(temp_s5, i + 2, 0x80);
+                HuSprAlphaSet(sprGrp, i + 2, 0x80);
             }
 
         } else {
-            temp_s7->unk_40[i] = -1;
+            status->unk_40[i] = -1;
         }
     }
 }
 
-void MBStatusItemIconSprReinit(s32 arg0) {
-    if (arg0 == CUR_PLAYER) {
-        arg0 = GwSystem.current_player_index;
+void MBStatusItemIconSprReinit(s32 playerNo) {
+    if (playerNo == CUR_PLAYER) {
+        playerNo = GwSystem.current_player_index;
     }
-    MBStatusItemIconSprCreate(arg0);
+    MBStatusItemIconSprCreate(playerNo);
 }
 
 void MBStatusItemSprKill(s32 playerIndex) {
-    BoardStatus *temp_s2;
+    BoardStatus *status;
     s32 i;
 
     if (playerIndex == CUR_PLAYER) {
         playerIndex = GwSystem.current_player_index;
     }
 
-    temp_s2 = &mbStatusData[playerIndex];
+    status = &mbStatusData[playerIndex];
 
-    for (i = 0; i < ARRAY_COUNT(temp_s2->unk_40); i++) {
-        if (temp_s2->unk_40[i] != -1) {
-            MBStatusSprBmpClear(temp_s2->playerIndex, i + 2);
-            HuSprKill(temp_s2->unk_40[i]);
-            temp_s2->unk_40[i] = -1;
+    for (i = 0; i < ARRAY_COUNT(status->unk_40); i++) {
+        if (status->unk_40[i] != -1) {
+            MBStatusSprBmpClear(status->playerIndex, i + 2);
+            HuSprKill(status->unk_40[i]);
+            status->unk_40[i] = -1;
         }
     }
 
@@ -1397,20 +1397,20 @@ void MBStatusItemSprKill(s32 playerIndex) {
 }
 
 // Switch a box between its normal face and its item list.
-void MBStatusItemDispSet(s32 playerNo, s32 arg1) {
-    BoardStatus *temp_s2;
+void MBStatusItemDispSet(s32 playerNo, s32 dispF) {
+    BoardStatus *status;
     s32 i;
 
-    temp_s2 = &mbStatusData[playerNo];
-    if (temp_s2->uiUpdatePaused != arg1) {
-        temp_s2->uiUpdatePaused = arg1;
-        switch (arg1) {
+    status = &mbStatusData[playerNo];
+    if (status->uiUpdatePaused != dispF) {
+        status->uiUpdatePaused = dispF;
+        switch (dispF) {
             case FALSE:
-                for (i = 0; i < ARRAY_COUNT(temp_s2->unk_40); i++) {
-                    if (temp_s2->unk_40[i] != -1) {
-                        HuSprAttrSet(temp_s2->playerIndex, i + 2, 0x8000);
-                        HuSprKill(temp_s2->unk_40[i]);
-                        temp_s2->unk_40[i] = -1;
+                for (i = 0; i < ARRAY_COUNT(status->unk_40); i++) {
+                    if (status->unk_40[i] != -1) {
+                        HuSprAttrSet(status->playerIndex, i + 2, 0x8000);
+                        HuSprKill(status->unk_40[i]);
+                        status->unk_40[i] = -1;
                     }
                 }
 
@@ -1422,24 +1422,24 @@ void MBStatusItemDispSet(s32 playerNo, s32 arg1) {
 
             case TRUE:
                 for (i = 0; i < 2; i++) {
-                    HuSprAttrSet(temp_s2->playerIndex, i + 2, 0x8000);
-                    HuSprAnmModeSet(temp_s2->playerIndex, i + 2, 0);
+                    HuSprAttrSet(status->playerIndex, i + 2, 0x8000);
+                    HuSprAnmModeSet(status->playerIndex, i + 2, 0);
                 }
 
-                HuSprKill(temp_s2->unk_3A);
+                HuSprKill(status->unk_3A);
 
                 for (i = 0; i < 5; i++) {
-                    HuSprAttrSet(temp_s2->playerIndex, i + 4, 0x8000);
-                    HuSprAnmModeSet(temp_s2->playerIndex, i + 4, 0);
+                    HuSprAttrSet(status->playerIndex, i + 4, 0x8000);
+                    HuSprAnmModeSet(status->playerIndex, i + 4, 0);
                 }
 
-                temp_s2->unk_3A = -1;
-                HuSprAttrSet(temp_s2->playerIndex, 0xA, 0x8000);
-                HuSprAnmModeSet(temp_s2->playerIndex, 0xA, 0);
+                status->unk_3A = -1;
+                HuSprAttrSet(status->playerIndex, 0xA, 0x8000);
+                HuSprAnmModeSet(status->playerIndex, 0xA, 0);
 
                 for (i = 0; i < ARRAY_COUNT(GwPlayer->itemNo); i++) {
-                    HuSprAttrSet(temp_s2->playerIndex, i + 0x0B, 0x8000);
-                    HuSprAnmModeSet(temp_s2->playerIndex, i + 0x0B, 0);
+                    HuSprAttrSet(status->playerIndex, i + 0x0B, 0x8000);
+                    HuSprAnmModeSet(status->playerIndex, i + 0x0B, 0);
                 }
                 MBStatusItemSprCreate(playerNo, 0);
                 break;
@@ -1447,11 +1447,11 @@ void MBStatusItemDispSet(s32 playerNo, s32 arg1) {
     }
 }
 
-void MBStatusItemDispSetAll(s32 arg0) {
+void MBStatusItemDispSetAll(s32 dispF) {
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        MBStatusItemDispSet(i, arg0);
+        MBStatusItemDispSet(i, dispF);
     }
 }
 
@@ -1459,121 +1459,122 @@ s32 MBStatusItemDispGet(s32 playerNo) {
     return mbStatusData[playerNo].uiUpdatePaused;
 }
 
-void MBStatusSprPosGet(s16 arg0, s16 arg1, f32 *arg2, f32 *arg3) {
-    HuSprite *sprite = HuSprGrpData[arg0]->members[arg1];
+void MBStatusSprPosGet(s16 sprGrp, s16 memberNo, f32 *x, f32 *y) {
+    HuSprite *sprite = HuSprGrpData[sprGrp]->members[memberNo];
 
-    *arg2 = sprite->unk_48;
-    *arg3 = sprite->unk_4C;
+    *x = sprite->unk_48;
+    *y = sprite->unk_4C;
 }
 
-void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3) {
-    f32 temp_f20;
-    f32 temp_f22;
-    s32 temp_s1;
+void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY) {
+    f32 x;
+    f32 y;
+    s32 sprGrp;
 
-    temp_s1 = mbStatusData[playerNo].playerIndex;
-    MBStatusSprPosGet(temp_s1, arg1 + 2, &temp_f20, &temp_f22);
-    temp_f20 += arg2;
-    temp_f22 += arg3;
-    HuSprPosSet(temp_s1, arg1 + 2, temp_f20, temp_f22);
+    sprGrp = mbStatusData[playerNo].playerIndex;
+    MBStatusSprPosGet(sprGrp, itemNo + 2, &x, &y);
+    x += ofsX;
+    y += ofsY;
+    HuSprPosSet(sprGrp, itemNo + 2, x, y);
 }
 
-void MBStatusItemSprPosGet(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3) {
-    MBStatusSprPosGet(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2, arg3);
+void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y) {
+    MBStatusSprPosGet(mbStatusData[playerNo].playerIndex, (itemNo + 2), x, y);
 }
 
-void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3) {
-    HuSprPosSet(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2, arg3);
+void MBStatusItemPosSet(s32 playerNo, s32 itemNo, s16 x, s16 y) {
+    HuSprPosSet(mbStatusData[playerNo].playerIndex, (itemNo + 2), x, y);
 }
 
-void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2) {
-    HuSprAlphaSet(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2);
+void MBStatusItemTPLvlSet(s32 playerNo, s32 itemNo, s16 tpLvl) {
+    HuSprAlphaSet(mbStatusData[playerNo].playerIndex, (itemNo + 2), tpLvl);
 }
 
-void MBStatusItemRotSet(s32 playerNo, s32 arg1, f32 arg2) {
-    HuSprZRotSet(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2);
+void MBStatusItemRotSet(s32 playerNo, s32 itemNo, f32 angle) {
+    HuSprZRotSet(mbStatusData[playerNo].playerIndex, (itemNo + 2), angle);
 }
 
-void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3) {
-    HuSprScaleSet(mbStatusData[playerNo].playerIndex, arg1 + 2, arg2, arg3);
+void MBStatusItemScaleSet(s32 playerNo, s32 itemNo, f32 xScale, f32 yScale) {
+    HuSprScaleSet(mbStatusData[playerNo].playerIndex, itemNo + 2, xScale, yScale);
 }
 
-void MBStatusItemPriSet(s32 playerNo, s32 arg1, u16 arg2) {
-    HuSprPriSet(mbStatusData[playerNo].playerIndex, arg1 + 2, arg2);
+void MBStatusItemPriSet(s32 playerNo, s32 itemNo, u16 priority) {
+    HuSprPriSet(mbStatusData[playerNo].playerIndex, itemNo + 2, priority);
 }
 
-void MBStatusItemAttrSet(s32 playerNo, s32 arg1, u16 arg2) {
-    HuSprAttrSet(mbStatusData[playerNo].playerIndex, arg1 + 2, arg2);
+void MBStatusItemAttrSet(s32 playerNo, s32 itemNo, u16 attr) {
+    HuSprAttrSet(mbStatusData[playerNo].playerIndex, itemNo + 2, attr);
 }
 
-void MBStatusItemAttrReset(s32 playerNo, s32 arg1, u16 arg2) {
-    HuSprAttrReset(mbStatusData[playerNo].playerIndex, arg1 + 2, arg2);
+void MBStatusItemAttrReset(s32 playerNo, s32 itemNo, u16 attr) {
+    HuSprAttrReset(mbStatusData[playerNo].playerIndex, itemNo + 2, attr);
 }
 
-void func_800F6A88_shared_board(s16 arg0, u16 arg1) {
-    HuSprGrpData[arg0]->unk_08 = arg1;
+void func_800F6A88_shared_board(s16 sprGrp, u16 value) {
+    HuSprGrpData[sprGrp]->unk_08 = value;
 }
 
-void MBStatusSprBmpClear(s16 arg0, s16 arg1) {
-    HuSprGrpData[arg0]->members[arg1]->unk_84 = NULL;
+void MBStatusSprBmpClear(s16 sprGrp, s16 memberNo) {
+    HuSprGrpData[sprGrp]->members[memberNo]->unk_84 = NULL;
 }
 
-void MBStatusScaleSet(s32 arg0, f32 xScale, f32 yScale) {
-    BoardStatus *temp_s1 = &mbStatusData[arg0];
+void MBStatusScaleSet(s32 playerNo, f32 xScale, f32 yScale) {
+    BoardStatus *status = &mbStatusData[playerNo];
     s32 i;
 
-    switch (temp_s1->uiUpdatePaused) {
+    switch (status->uiUpdatePaused) {
         case FALSE:
             for (i = 0; i < 14; i++) {
-                HuSprScaleSet(temp_s1->playerIndex, i, xScale, yScale);
+                HuSprScaleSet(status->playerIndex, i, xScale, yScale);
             }
             break;
         case TRUE:
             for (i = 0; i < 5; i++) {
-                HuSprScaleSet(temp_s1->playerIndex, i, xScale, yScale);
+                HuSprScaleSet(status->playerIndex, i, xScale, yScale);
             }
-            HuSprScaleSet(temp_s1->playerIndex, 9, xScale, yScale);
+            HuSprScaleSet(status->playerIndex, 9, xScale, yScale);
             break;
     }
 }
 
+// Squash the boxes away sideways, before their contents change.
 void MBStatusShrink(s32 playerNo) {
-    BoardStatus *temp_s2;
-    f32 var_f20;
+    BoardStatus *status;
+    f32 angle;
     s32 i, j;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (playerNo == CUR_PLAYER || playerNo == i) {
-            temp_s2 = &mbStatusData[i];
-            if (temp_s2->uiUpdatePaused == TRUE) {
-                func_800F6A88_shared_board(temp_s2->playerIndex, 2);
-                HuSprPosSet(temp_s2->playerIndex, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
+            status = &mbStatusData[i];
+            if (status->uiUpdatePaused == TRUE) {
+                func_800F6A88_shared_board(status->playerIndex, 2);
+                HuSprPosSet(status->playerIndex, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
                 if (GwPlayer[i].itemNo[0] != ITEM_NONE) {
                     // used for item positions when closing items screen
                     for (j = 0; j < ARRAY_COUNT(GwPlayer->itemNo); j++) {
                         switch (j) {
                             case 0:
-                                HuSprPosSet(temp_s2->playerIndex, j + 2, j * 0x12 + 3, 5);
+                                HuSprPosSet(status->playerIndex, j + 2, j * 0x12 + 3, 5);
                                 break;
                             case 1:
-                                HuSprPosSet(temp_s2->playerIndex, j + 2, j * 0x12 + 3, -5);
+                                HuSprPosSet(status->playerIndex, j + 2, j * 0x12 + 3, -5);
                                 break;
                             case 2:
-                                HuSprPosSet(temp_s2->playerIndex, j + 2, j * 0x12 + 3, 5);
+                                HuSprPosSet(status->playerIndex, j + 2, j * 0x12 + 3, 5);
                                 break;
                         }
                     }
                 } else {
-                    HuSprPosSet(temp_s2->playerIndex, 2, 0x12, 0);
+                    HuSprPosSet(status->playerIndex, 2, 0x12, 0);
                 }
             }
         }
     }
 
-    for (var_f20 = 0.0f; var_f20 <= 90.0f; var_f20 += 15.0f) {
+    for (angle = 0.0f; angle <= 90.0f; angle += 15.0f) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             if (playerNo == CUR_PLAYER || playerNo == i) {
-                MBStatusScaleSet(i, cosdf(var_f20), 1.0f);
+                MBStatusScaleSet(i, cosdf(angle), 1.0f);
             }
         }
         HuPrcVSleep();
@@ -1608,17 +1609,18 @@ void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos) {
     }
 }
 
+// Bring squashed boxes back to full width.
 void MBStatusGrow(s32 playerNo) {
-    s32 sp10;
-    s32 sp14;
-    BoardStatus *temp_s2;
-    f32 var_f20;
+    s32 x;
+    s32 y;
+    BoardStatus *status;
+    f32 angle;
     s32 i, j;
 
-    for (var_f20 = 90.0f; var_f20 >= 0.0f; var_f20 -= 15.0f) {
+    for (angle = 90.0f; angle >= 0.0f; angle -= 15.0f) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             if (playerNo == CUR_PLAYER || playerNo == i) {
-                MBStatusScaleSet(i, cosdf(var_f20), 1.0f);
+                MBStatusScaleSet(i, cosdf(angle), 1.0f);
             }
         }
         HuPrcVSleep();
@@ -1627,19 +1629,19 @@ void MBStatusGrow(s32 playerNo) {
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (playerNo == CUR_PLAYER || playerNo == i) {
             MBStatusScaleSet(i, 1.0f, 1.0f);
-            temp_s2 = &mbStatusData[i];
-            if (temp_s2->uiUpdatePaused == TRUE) {
-                func_800F6A88_shared_board(temp_s2->playerIndex, 0);
-                sp10 = PlayerBoardStatusRootPosition[i][0] + ITEMS_POS_OFFSET_X;
-                sp14 = PlayerBoardStatusRootPosition[i][1] + ITEMS_POS_OFFSET_Y;
-                HuSprPosSet(temp_s2->playerIndex, 1, sp10, sp14);
+            status = &mbStatusData[i];
+            if (status->uiUpdatePaused == TRUE) {
+                func_800F6A88_shared_board(status->playerIndex, 0);
+                x = PlayerBoardStatusRootPosition[i][0] + ITEMS_POS_OFFSET_X;
+                y = PlayerBoardStatusRootPosition[i][1] + ITEMS_POS_OFFSET_Y;
+                HuSprPosSet(status->playerIndex, 1, x, y);
                 if (GwPlayer[i].itemNo[0] != ITEM_NONE) {
                     for (j = 0; j < ARRAY_COUNT(GwPlayer->itemNo); j++) {
-                        MBStatusItemPosGet(i, j, &sp10, &sp14);
-                        HuSprPosSet(temp_s2->playerIndex, j + 2, sp10, sp14);
+                        MBStatusItemPosGet(i, j, &x, &y);
+                        HuSprPosSet(status->playerIndex, j + 2, x, y);
                     }
                 } else {
-                    HuSprPosSet(temp_s2->playerIndex, 2, (sp10 + 0x12), sp14);
+                    HuSprPosSet(status->playerIndex, 2, (x + 0x12), y);
                 }
             }
         }
@@ -1657,9 +1659,9 @@ void func_800F7108_shared_board(void) {
     D_80101790_shared_board = 0;
 }
 
-void MBStatusVsPlayerSet(s32 arg0, s32 arg1) {
-    D_80101788_shared_board = arg0;
-    D_8010178C_shared_board = arg1;
+void MBStatusVsPlayerSet(s32 playerNo1, s32 playerNo2) {
+    D_80101788_shared_board = playerNo1;
+    D_8010178C_shared_board = playerNo2;
 }
 
 //TODO: subsegment align issues. So many things point to rodata aligned to 16, but then certain places have issues at 8...confusing

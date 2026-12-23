@@ -90,14 +90,14 @@ Object *MBModelCreate(u8 modelNo, u32* motionList);
 void MBModelKill(Object* object);
 void MBPlayerMotionLoad(s32 playerNo, s32 motionNo, s32 fileNum);
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength);
-void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3);
-void MBStatusItemPriSet(s32 playerNo, s32 arg1, u16 arg2);
+void MBStatusItemPosSet(s32 playerNo, s32 itemNo, s16 x, s16 y);
+void MBStatusItemPriSet(s32 playerNo, s32 itemNo, u16 priority);
 void MBStatusItemSprKill(s32 playerIndex);
-void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2);
+void MBStatusItemTPLvlSet(s32 playerNo, s32 itemNo, s16 tpLvl);
 void MBWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 str4);
 void func_800E2260_shared_board(s32 arg0, char *arg1);
 void MBWinWaitForPlayer(s32 playerNo);
-s32 func_800EF0D8_shared_board(s32 arg0);
+s32 func_800EF0D8_shared_board(s32 notCurrentF);
 
 void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType);
 
@@ -121,12 +121,12 @@ void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY);
 s32 MBMasuEventCall(s16 arg0, s16 arg1);
 s16 func_800FF834_shared_board(void);
 
-void MBStatusItemSprPosGet(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3);
+void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y);
 
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
-void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
+void MBStatusItemScaleSet(s32 playerNo, s32 itemNo, f32 xScale, f32 yScale);
 
 u16 MBMotionCheck(Object* object);
 void MBMotionSet(Object *object, s16 motionNo, u16 attr);
@@ -134,7 +134,7 @@ void MBModelDispFlagOn(Object* object);
 
 s16 MBRandCheck100(s8 percent);
 
-void MBMapScrollExec(s32 arg0);
+void MBMapScrollExec(s32 padNo);
 extern GW_PLAYER GwPlayer[5]; // 5 players due to remnants of mp2's bowser bomb
 extern GW_SYSTEM GwSystem;
 extern s16 mbCameraBtnF;
@@ -176,11 +176,11 @@ void MBPlayerTurnMasu(s32, s32, s32);
 extern u8 D_800CB99C_main;
 extern s32 D_8010197C_shared_board[];
 
-void MBStatusItemRotSet(s32 playerNo, s32 arg1, f32 arg2);
+void MBStatusItemRotSet(s32 playerNo, s32 itemNo, f32 angle);
 
-void MBModelJumpSet(Object *arg0, f32 arg1, f32 arg2);
+void MBModelJumpSet(Object* object, f32 speed, f32 gravity);
 
-void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
+void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY);
 
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);

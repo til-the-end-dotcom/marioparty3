@@ -12,17 +12,17 @@
 // by the board, a line from each player's box to their position, and the character icons.
 
 typedef struct UnkBoard6 {
-    /* 0x00 */ s8 unk_00;
-    /* 0x04 */ Object* unk4;
+    /* 0x00 */ s8 type;
+    /* 0x04 */ Object* obj;
     /* 0x08 */ Process *process;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ Vec unk10;
+    /* 0x0C */ s16 ofsX;
+    /* 0x0E */ s16 ofsY;
+    /* 0x10 */ Vec pos;
 } UnkBoard6;
 
 typedef struct StarGlowData {
-    s16 x;
-    s16 y;
+    s16 sprGrp;
+    s16 memberNo;
 } StarGlowData; //sizeof 0x4
 
 
@@ -42,12 +42,12 @@ extern s32 D_80100824_shared_board[];
 extern s32 D_80105990_shared_board;
 
 // Set the board's map picture and empty the icon list.
-void MBMapFullInit(s32 arg0) {
+void MBMapFullInit(s32 backNo) {
     s32 i;
 
-    mbMapFullBackNo = arg0;
+    mbMapFullBackNo = backNo;
     for (i = 0; i < ARRAY_COUNT(mbMapFullIconTbl); i++) {
-        mbMapFullIconTbl[i].unk_00 = -1;
+        mbMapFullIconTbl[i].type = -1;
     }
 
     mbMapFullIconNum = 0;
@@ -59,30 +59,31 @@ void MBMapFullClose(void) {
 
 // Register a map icon that follows an object, with a screen offset. Returns its index.
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY) {
-    UnkBoard6* temp_v0;
+    UnkBoard6* entry;
 
-    temp_v0 = &mbMapFullIconTbl[mbMapFullIconNum++];
-    temp_v0->unk_00 = type;
-    temp_v0->unk4 = obj;
-    temp_v0->unkC = ofsX;
-    temp_v0->unkE = ofsY;
+    entry = &mbMapFullIconTbl[mbMapFullIconNum++];
+    entry->type = type;
+    entry->obj = obj;
+    entry->ofsX = ofsX;
+    entry->ofsY = ofsY;
     return mbMapFullIconNum - 1;
 }
 
-void MBMapFullIconKill(s32 arg0) {
-    mbMapFullIconTbl[arg0].unk_00 = -1;
+// Remove a map icon.
+void MBMapFullIconKill(s32 iconNo) {
+    mbMapFullIconTbl[iconNo].type = -1;
 }
 
 // Register a map icon at a fixed board position.
 void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
-    UnkBoard6* temp_v1;
+    UnkBoard6* entry;
 
-    temp_v1 = &mbMapFullIconTbl[mbMapFullIconNum++];
-    temp_v1->unk_00 = type;
-    temp_v1->unk4 = 0;
-    temp_v1->unkC = ofsX;
-    temp_v1->unkE = ofsY;
-    HuVecCopy3F(&temp_v1->unk10, pos);
+    entry = &mbMapFullIconTbl[mbMapFullIconNum++];
+    entry->type = type;
+    entry->obj = 0;
+    entry->ofsX = ofsX;
+    entry->ofsY = ofsY;
+    HuVecCopy3F(&entry->pos, pos);
 }
 
 static void MBMapFullStarGlowKill(void) {
@@ -91,7 +92,7 @@ static void MBMapFullStarGlowKill(void) {
     
     for (i = 0; i < ARRAY_COUNT(mbMapFullIconTbl); i++) {
         entry = &mbMapFullIconTbl[i];
-        if (entry->unk_00 >= 0) {
+        if (entry->type >= 0) {
             if (entry->process != NULL) {
                 omDelPrcObj(entry->process);
             }
@@ -102,92 +103,92 @@ static void MBMapFullStarGlowKill(void) {
 
 // Flash and pulse the star icon's glow.
 static void MBMapFullStarGrow(void) {
-    f32 temp_f0;
-    f32 var_f20;
-    f32 var_f22;
-    StarGlowData* temp_s0;
-    s32 temp;
+    f32 wave;
+    f32 scaleAngle;
+    f32 flashAngle;
+    StarGlowData* work;
+    s32 green;
 
-    temp_s0 = HuPrcCurrentGet()->user_data;
-    var_f20 = 0.0f;
-    var_f22 = 0.0f;
+    work = HuPrcCurrentGet()->user_data;
+    scaleAngle = 0.0f;
+    flashAngle = 0.0f;
     while (1) {
-        temp_f0 = sindf(var_f22);
-        temp_f0 = ((temp_f0 < 0.0f)) ? -temp_f0 : temp_f0;
+        wave = sindf(flashAngle);
+        wave = ((wave < 0.0f)) ? -wave : wave;
 
-        temp = (s32) (temp_f0 * 255.0f);
-        var_f22 += 6.0f;
+        green = (s32) (wave * 255.0f);
+        flashAngle += 6.0f;
         
-        if (var_f22 > 360.0f) {
-            var_f22 -= 360.0f;
+        if (flashAngle > 360.0f) {
+            flashAngle -= 360.0f;
         }
         
-        HuSprColorAlphaSet(temp_s0->x, temp_s0->y, 0xFF, temp, 0, 0xC0);
+        HuSprColorAlphaSet(work->sprGrp, work->memberNo, 0xFF, green, 0, 0xC0);
 
-        temp_f0 = sindf(var_f20);
-        temp_f0 = (temp_f0 < 0.0f) ? 0.0f : 0.2f;
+        wave = sindf(scaleAngle);
+        wave = (wave < 0.0f) ? 0.0f : 0.2f;
         
-        var_f20 += 15.0f;
-        if (var_f20 > 360.0f) {
-            var_f20 -= 360.0f;
+        scaleAngle += 15.0f;
+        if (scaleAngle > 360.0f) {
+            scaleAngle -= 360.0f;
         }
 
-        HuSprScaleSet(temp_s0->x, temp_s0->y, temp_f0 + 1.0f, temp_f0 + 1.0f);
+        HuSprScaleSet(work->sprGrp, work->memberNo, wave + 1.0f, wave + 1.0f);
         HuPrcVSleep();        
     }
 }
 
-static Process* MBMapFullStarGlowCreate(s16 xPos, s16 yPos) {
-    StarGlowData* starGlowData;
-    Process* starGlowProc;
+static Process* MBMapFullStarGlowCreate(s16 sprGrp, s16 memberNo) {
+    StarGlowData* work;
+    Process* proc;
 
-    starGlowProc = omAddPrcObj(MBMapFullStarGrow, 0x1005, 0, 0x40);
-    starGlowData = HuMemMemoryAlloc(starGlowProc->heap, sizeof(StarGlowData));
-    starGlowProc->user_data = starGlowData;
-    starGlowData->x = xPos;
-    starGlowData->y = yPos;
-    return starGlowProc;
+    proc = omAddPrcObj(MBMapFullStarGrow, 0x1005, 0, 0x40);
+    work = HuMemMemoryAlloc(proc->heap, sizeof(StarGlowData));
+    proc->user_data = work;
+    work->sprGrp = sprGrp;
+    work->memberNo = memberNo;
+    return proc;
 }
 
 // Stretch and turn a line so it runs from the player's box to their position.
-static void MBMapFullLinePosFix(UnkBoard8* arg0, s16 arg1) {
-    Vec sp10;
+static void MBMapFullLinePosFix(UnkBoard8* line, s16 playerNo) {
+    Vec diff;
     f32 vecAngle;
 
-    HuSprPosSet(arg0->spriteGroup, 0, D_801007F4_shared_board[arg1], D_801007FC_shared_board[arg1]);
-    HuSprPosSet(arg0->spriteGroup, 1, D_801007F4_shared_board[arg1], D_801007FC_shared_board[arg1]);
-    sp10.x = D_80102A88_shared_board[arg1] - D_801007F4_shared_board[arg1];
-    sp10.y = 0;
-    sp10.z = D_80102A90_shared_board[arg1] - D_801007FC_shared_board[arg1];
-    vecAngle = MBVecAngleGet(&sp10);
-    HuSprScaleSet(arg0->spriteGroup, 0, 0.25f, HuSqrtf((sp10.x * sp10.x) + (sp10.z * sp10.z)) / 32.0f);
-    HuSprZRotSet(arg0->spriteGroup, 0, vecAngle);
+    HuSprPosSet(line->spriteGroup, 0, D_801007F4_shared_board[playerNo], D_801007FC_shared_board[playerNo]);
+    HuSprPosSet(line->spriteGroup, 1, D_801007F4_shared_board[playerNo], D_801007FC_shared_board[playerNo]);
+    diff.x = D_80102A88_shared_board[playerNo] - D_801007F4_shared_board[playerNo];
+    diff.y = 0;
+    diff.z = D_80102A90_shared_board[playerNo] - D_801007FC_shared_board[playerNo];
+    vecAngle = MBVecAngleGet(&diff);
+    HuSprScaleSet(line->spriteGroup, 0, 0.25f, HuSqrtf((diff.x * diff.x) + (diff.z * diff.z)) / 32.0f);
+    HuSprZRotSet(line->spriteGroup, 0, vecAngle);
 }
 
 void MBMapFullLineCreate(void) {
-    UnkBoard8* temp_s0;
+    UnkBoard8* line;
     s32 i;
-    void* temp_v0;
-    void* temp_v0_2;
+    void* data;
+    void* data2;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_s0 = MBSprSetCreate(2, 0);
-        temp_v0 = DataRead(0x1301CE);
-        temp_s0->model[0] = HuSprResRead(temp_v0);
-        HuSprResSet(temp_s0->spriteGroup, 0, temp_s0->model[0], 0);
-        HuSprAttrSet(temp_s0->spriteGroup, 0, 0x01001808);
-        HuSprPriSet(temp_s0->spriteGroup, 0, 2);
-        HuSprColorAlphaSet(temp_s0->spriteGroup, 0, 0, 0, 0xFF, 0x80);
-        DataClose(temp_v0);
-        temp_v0_2 = DataRead(0x1301CD);
-        temp_s0->model[1] = HuSprResRead(temp_v0_2);
-        HuSprResSet(temp_s0->spriteGroup, 1, temp_s0->model[1], 0);
-        HuSprAttrSet(temp_s0->spriteGroup, 1, 0x01001808);
-        HuSprPriSet(temp_s0->spriteGroup, 1, 2);
-        HuSprColorAlphaSet(temp_s0->spriteGroup, 1, 0, 0, 0xFF, 0x80);
-        DataClose(temp_v0_2);
-        MBMapFullLinePosFix(temp_s0, i);
-        mbMapFullLineTbl[i] = temp_s0;
+        line = MBSprSetCreate(2, 0);
+        data = DataRead(0x1301CE);
+        line->model[0] = HuSprResRead(data);
+        HuSprResSet(line->spriteGroup, 0, line->model[0], 0);
+        HuSprAttrSet(line->spriteGroup, 0, 0x01001808);
+        HuSprPriSet(line->spriteGroup, 0, 2);
+        HuSprColorAlphaSet(line->spriteGroup, 0, 0, 0, 0xFF, 0x80);
+        DataClose(data);
+        data2 = DataRead(0x1301CD);
+        line->model[1] = HuSprResRead(data2);
+        HuSprResSet(line->spriteGroup, 1, line->model[1], 0);
+        HuSprAttrSet(line->spriteGroup, 1, 0x01001808);
+        HuSprPriSet(line->spriteGroup, 1, 2);
+        HuSprColorAlphaSet(line->spriteGroup, 1, 0, 0, 0xFF, 0x80);
+        DataClose(data2);
+        MBMapFullLinePosFix(line, i);
+        mbMapFullLineTbl[i] = line;
     }
 }
 
@@ -201,7 +202,7 @@ void MBMapFullLineKill(void) {
 
 // Flash the selected player's line and draw the others behind it.
 static void MBMapFullLineFlash(void) {
-    UnkBoard8 *entry;
+    UnkBoard8 *line;
     s16 sel;
     s32 i;
     s16 alpha;
@@ -212,7 +213,7 @@ static void MBMapFullLineFlash(void) {
 
     while (1) {
         //TODO: matching hack
-        if (entry->spriteGroup) {
+        if (line->spriteGroup) {
             HuPrcVSleep();
         } else {
             HuPrcVSleep();
@@ -221,23 +222,23 @@ static void MBMapFullLineFlash(void) {
         if (sel != mbMapFullSelPlayer) {
             sel = mbMapFullSelPlayer;
             for (i = 0; i < 4; i++) {
-                entry = mbMapFullLineTbl[i];
+                line = mbMapFullLineTbl[i];
                 if (i == sel) {
-                    HuSprPriSet(entry->spriteGroup, 0, 2);
-                    HuSprPriSet(entry->spriteGroup, 1, 2);
+                    HuSprPriSet(line->spriteGroup, 0, 2);
+                    HuSprPriSet(line->spriteGroup, 1, 2);
                 } else {
-                    HuSprColorAlphaSet(entry->spriteGroup, 0, 0, 0, 0xFF, 0xA0);
-                    HuSprColorAlphaSet(entry->spriteGroup, 1, 0, 0, 0xFF, 0xFF);
-                    HuSprPriSet(entry->spriteGroup, 0, 3);
-                    HuSprPriSet(entry->spriteGroup, 1, 3);
+                    HuSprColorAlphaSet(line->spriteGroup, 0, 0, 0, 0xFF, 0xA0);
+                    HuSprColorAlphaSet(line->spriteGroup, 1, 0, 0, 0xFF, 0xFF);
+                    HuSprPriSet(line->spriteGroup, 0, 3);
+                    HuSprPriSet(line->spriteGroup, 1, 3);
                 }
                 
-                HuSprAttrReset(entry->spriteGroup, 0, 0x8000);
-                HuSprAttrReset(entry->spriteGroup, 1, 0x8000);
+                HuSprAttrReset(line->spriteGroup, 0, 0x8000);
+                HuSprAttrReset(line->spriteGroup, 1, 0x8000);
             }
         }
 
-        entry = mbMapFullLineTbl[sel];
+        line = mbMapFullLineTbl[sel];
         alpha = (sindf(angle) * 255.0f);
         alpha = (alpha < 0) ? -alpha : alpha;
         
@@ -246,33 +247,32 @@ static void MBMapFullLineFlash(void) {
             angle -= 360.0f;
         }
  
-        HuSprColorAlphaSet(entry->spriteGroup, 0, 0xFF, alpha, 0, 0xA0);
-        HuSprColorAlphaSet(entry->spriteGroup, 1, 0xFF, alpha, 0, 0xFF);
+        HuSprColorAlphaSet(line->spriteGroup, 0, 0xFF, alpha, 0, 0xA0);
+        HuSprColorAlphaSet(line->spriteGroup, 1, 0xFF, alpha, 0, 0xFF);
     }
 }
 
 // Show the map until a button is pressed, letting the stick pick a player, then
 // restore the board view.
 static void MBMapFullMain(void) {
-    Vec2f sp10;
-    f32 sp18[2];            /* MBCamera3Dto2D target (sp18/sp1C) */
-    s32 userData;        /* sp24 */
-    s32 savedBack;       /* sp2C */
-    s16 sel;             /* sp36 */
-    Process *lineFlash;  /* sp3C */
+    Vec2f camPos;
+    f32 screenPos[2];
+    s32 padNo;
+    s32 savedBack;
+    s16 sel;
+    Process *lineFlash;
     GW_PLAYER *player;
     UnkBoard6 *entry;
-    UnkBoard8 *iconGrp;  /* temp_fp */
-    UnkBoard8 *charGrp;  /* temp_s6 */
+    UnkBoard8 *iconGrp;
+    UnkBoard8 *charGrp;
     Unk3 *help0, *help1;
-    Vec *pos;
     f32 savedZoom;
-    s16 mid, y;
+    s16 x, y;
     s16 dir;
-    s32 i, j, k;
+    s32 i, j;
     void *data;
 
-    userData = (s32)HuPrcCurrentGet()->user_data; //this is correct, usage is strange here
+    padNo = (s32)HuPrcCurrentGet()->user_data; //this is correct, usage is strange here
     savedBack = D_80105990_shared_board;
     sel = 0;
 
@@ -280,7 +280,7 @@ static void MBMapFullMain(void) {
         if (MBPlayerComCheck(i) != 0) {
             continue;
         }
-        if (GwPlayer[i].pad == userData) {
+        if (GwPlayer[i].pad == padNo) {
             sel = i;
             break;
         }
@@ -288,12 +288,12 @@ static void MBMapFullMain(void) {
 
     mbMapFullSelPlayer = sel;
     savedZoom = MBCameraZoomGet();
-    MBCameraPos2DGet(&sp10);
+    MBCameraPos2DGet(&camPos);
     WipeCreateOut(0, 8);
     HuPrcSleep(8);
     MBMasuSprDispOff();
     MBStatusHideAll();
-    MBDiceBlockDispOff(userData);
+    MBDiceBlockDispOff(padNo);
     HuPrcVSleep();
     HmfPauseF = 1;
     D_80105706_shared_board &= ~1;
@@ -306,37 +306,37 @@ static void MBMapFullMain(void) {
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBPlayerGet(i);
-        MBCamera3Dto2D(&MBMasuGet(MBMasuLinkMasuIdGet(player->clink, player->cidx))->coords, sp18);
-        D_80102A88_shared_board[i] = sp18[0];
-        D_80102A90_shared_board[i] = sp18[1];
+        MBCamera3Dto2D(&MBMasuGet(MBMasuLinkMasuIdGet(player->clink, player->cidx))->coords, screenPos);
+        D_80102A88_shared_board[i] = screenPos[0];
+        D_80102A90_shared_board[i] = screenPos[1];
     }
 
     
     for (i = 0, j = 0; j < ARRAY_COUNT(mbMapFullIconTbl); i++, j++) {
         entry = &mbMapFullIconTbl[j];
-        if (entry->unk_00 >= 0) {
-            data = DataRead(D_801007A0_shared_board[entry->unk_00]);
+        if (entry->type >= 0) {
+            data = DataRead(D_801007A0_shared_board[entry->type]);
             iconGrp->model[i] = HuSprResRead(data);
             HuSprResSet(iconGrp->spriteGroup, i, iconGrp->model[i], 0);
             HuSprAttrSet(iconGrp->spriteGroup, i, 0x01001000);
-            if (entry->unk4 != NULL) {
-                MBCamera3Dto2D(&entry->unk4->coords, sp18);
+            if (entry->obj != NULL) {
+                MBCamera3Dto2D(&entry->obj->coords, screenPos);
             } else {
-                MBCamera3Dto2D(&entry->unk10, sp18);
+                MBCamera3Dto2D(&entry->pos, screenPos);
             }
             
-            mid = (s32)sp18[0] + entry->unkC;
-            y   = (s32)sp18[1] + entry->unkE;
-            HuSprPosSet(iconGrp->spriteGroup, i, mid, y);
+            x = (s32)screenPos[0] + entry->ofsX;
+            y   = (s32)screenPos[1] + entry->ofsY;
+            HuSprPosSet(iconGrp->spriteGroup, i, x, y);
             HuSprPriSet(iconGrp->spriteGroup, i, ~y);
             DataClose(data);
-            if (entry->unk_00 == 0xB) {
+            if (entry->type == 0xB) {
                 i++;
                 data = DataRead(0x1301D3);
                 iconGrp->model[i] = HuSprResRead(data);
                 HuSprResSet(iconGrp->spriteGroup, i, iconGrp->model[i], 0);
                 HuSprAttrSet(iconGrp->spriteGroup, i, 0x01001808);
-                HuSprPosSet(iconGrp->spriteGroup, i, mid, y - 1);
+                HuSprPosSet(iconGrp->spriteGroup, i, x, y - 1);
                 HuSprPriSet(iconGrp->spriteGroup, i, 0xFFFF);
                 DataClose(data);
                 entry->process = MBMapFullStarGlowCreate(iconGrp->spriteGroup, i);
@@ -380,22 +380,22 @@ static void MBMapFullMain(void) {
     do {
         u16 pad;
         HuPrcVSleep();
-        pad = D_800C9520_main[userData];
+        pad = D_800C9520_main[padNo];
         dir = -((pad & 0x800) == 0);
         if (pad & 0x400) {
             dir = 1;
         }
-        if (D_800C9520_main[userData] & 0x200) {
+        if (D_800C9520_main[padNo] & 0x200) {
             dir = 2;
         }
-        if (D_800C9520_main[userData] & 0x100) {
+        if (D_800C9520_main[padNo] & 0x100) {
             dir = 3;
         }
         if (dir != -1) {
             sel += D_801007D4_shared_board[sel][dir];
         }
         mbMapFullSelPlayer = sel;
-    } while (!(D_800D5558_main[userData] & 0xE010));
+    } while (!(D_800D5558_main[padNo] & 0xE010));
 
     WipeCreateOut(0, 8);
     HuPrcSleep(8);
@@ -403,7 +403,7 @@ static void MBMapFullMain(void) {
     MBBackKill();
     MBBackLoad(savedBack);
     MBCameraZoomSet(savedZoom);
-    MBCameraPos2DSet(&sp10);
+    MBCameraPos2DSet(&camPos);
     HuPrcVSleep();
     D_80105706_shared_board |= 1;
     MBDiceNumberDisp(GwSystem.current_player_index);
@@ -416,7 +416,7 @@ static void MBMapFullMain(void) {
     MBMapFullLineKill();
     MBMapFullStarGlowKill();
     MBMasuSprDispOn();
-    MBDiceBlockDispOn(userData);
+    MBDiceBlockDispOn(padNo);
     MBStatusShowAll();
     MBMasuBmpChange(0);
     HuAudSeqVolSet(0x7F);
@@ -427,16 +427,16 @@ static void MBMapFullMain(void) {
 
 // Open the map for the given controller and wait until it is closed.
 void MBMapFullExec(s32 playerPadNo) {
-    Process* temp_s1;
-    Process* temp_v0;
+    Process* parent;
+    Process* proc;
 
     D_800CB99C_main = 1;
     omAllPause();
-    temp_s1 = HuPrcCurrentGet();
-    temp_v0 = omAddPrcObj(MBMapFullMain, 0x1005, 0, 0);
-    temp_v0->user_data = (void*)playerPadNo;
-    omPrcSetStatBit(temp_v0, 0x80);
-    HuPrcChildLink(temp_s1, temp_v0);
+    parent = HuPrcCurrentGet();
+    proc = omAddPrcObj(MBMapFullMain, 0x1005, 0, 0);
+    proc->user_data = (void*)playerPadNo;
+    omPrcSetStatBit(proc, 0x80);
+    HuPrcChildLink(parent, proc);
     HuPrcChildWait();
     omAllResume();
     D_800CB99C_main = 0;

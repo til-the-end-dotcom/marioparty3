@@ -109,10 +109,10 @@ s32 D_80101B24_shared_board[] = {
     0x00003C18, 0x00003C19, 0x00003C1A
 };
 
-static void sMBItemMasuFloatMain(omObjData *arg0) {
-    D_80105620_shared_board->coords.y = -sindf(arg0->rot.x) * 3.0f;
-    D_80105624_shared_board->coords.y = -sindf(arg0->rot.x) * 3.0f;
-    arg0->rot.x += 3.0f;
+static void sMBItemMasuFloatMain(omObjData *obj) {
+    D_80105620_shared_board->coords.y = -sindf(obj->rot.x) * 3.0f;
+    D_80105624_shared_board->coords.y = -sindf(obj->rot.x) * 3.0f;
+    obj->rot.x += 3.0f;
 }
 
 static void sMBItemMasuSpinMain(omObjData *obj) {
@@ -124,45 +124,46 @@ static void sMBItemMasuSpinMain(omObjData *obj) {
     HuMtxRotZF(&HmfModelData[D_80105628_shared_board->omObj1->model[0]].mtx, D_80105650_shared_board);
 }
 
-// Let the player (or the computer) pick an entry of the open choice window.
-static s32 sMBItemMasuChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s16 sp18[MB_MAX_PLAYERS];
-    u8 sp20[MB_MAX_PLAYERS] = { 1, 2, 4, 8 };
-    s32 var_v0;
+// Let the player (or the computer) pick an entry of the open choice window. enableTbl
+// has one byte for each entry (NULL allows all); the computer moves comSteps - 1 entries
+// down and then presses A.
+static s32 sMBItemMasuChoiceExec(s32 enableTbl, s32 noCancelF, s32 comSteps, s32 choiceNum) {
+    s16 comInput[MB_MAX_PLAYERS];
+    u8 padBit[MB_MAX_PLAYERS] = { 1, 2, 4, 8 };
     s32 i;
     s32 j;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
             if (GwPlayer[i].stat & 1) {
-                sp18[GwPlayer[i].pad] = 0x400;
+                comInput[GwPlayer[i].pad] = 0x400;
             } else {
-                HuWinPadMaskSet(mbDlgWinId, sp20[GwPlayer[i].pad]);
-                sp18[GwPlayer[i].pad] = -1;
+                HuWinPadMaskSet(mbDlgWinId, padBit[GwPlayer[i].pad]);
+                comInput[GwPlayer[i].pad] = -1;
             }
 
         } else {
-            sp18[GwPlayer[i].pad] = 0;
+            comInput[GwPlayer[i].pad] = 0;
         }
     }
 
-    if (arg2 != 0) {
+    if (comSteps != 0) {
         HuWinAttrChange(mbDlgWinId, 2, 2);
-        for (j = 0; arg2 != 0; j++) {
-            if (--arg2 == 0) {
-                sp18[GwPlayer[GwSystem.current_player_index].pad] = -0x8000;
+        for (j = 0; comSteps != 0; j++) {
+            if (--comSteps == 0) {
+                comInput[GwPlayer[GwSystem.current_player_index].pad] = -0x8000;
             }
             if (j == 0) {
-                HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], MBWinComWaitGet());
+                HuWinComKeyWait(comInput[0], comInput[1], comInput[2], comInput[3], MBWinComWaitGet());
             } else {
-                HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], 0x10);
+                HuWinComKeyWait(comInput[0], comInput[1], comInput[2], comInput[3], 0x10);
             }
         }
     } else {
-        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinComKeyGet(comInput[0], comInput[1], comInput[2], comInput[3]);
     }
-    for (i = 0; i < arg3; i++) {
-        if ((arg0 != 0) && ((u8 *)arg0)[i] == 0) {
+    for (i = 0; i < choiceNum; i++) {
+        if ((enableTbl != 0) && ((u8 *)enableTbl)[i] == 0) {
             HuWinChoiceDisable(mbDlgWinId, i);
         }
     }
@@ -170,35 +171,34 @@ static s32 sMBItemMasuChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     i = 0;
 
     while (1) {
-        i = HuWinChoiceWait(mbDlgWinId, i, arg1);
-        if (arg1 != 0) {
-            if ((arg0 == 0) || ((((u8 *)arg0)[i] != 0))) {
+        i = HuWinChoiceWait(mbDlgWinId, i, noCancelF);
+        if (noCancelF != 0) {
+            if ((enableTbl == 0) || ((((u8 *)enableTbl)[i] != 0))) {
                 return i;
             }
         } else if (i == -1) {
             return -1;
         } else {
-            if ((arg0 == 0) || ((((u8 *)arg0)[i] != 0))) {
+            if ((enableTbl == 0) || ((((u8 *)enableTbl)[i] != 0))) {
                 return i;
             }
         }
     }
 }
 
-// All items you can carry from item space
 // Fill the give list with random items, no two the same in a row.
 void sMBItemMasuItemPick(void) {
     s32 prev;
     s32 i;
-    s32 *boardItemIds;
+    s32 *slot;
 
     prev = -1;
     for (i = 0; i < ARRAY_COUNT(GwPlayer->itemNo); i++) {
-        boardItemIds = &mbItemMasuGiveTbl[i];
+        slot = &mbItemMasuGiveTbl[i];
         while (1) {
-            *boardItemIds = mbItemMasuItemTbl[MBRand(ARRAY_COUNT(mbItemMasuItemTbl))];
-            if (*boardItemIds != prev) {
-                prev = *boardItemIds;
+            *slot = mbItemMasuItemTbl[MBRand(ARRAY_COUNT(mbItemMasuItemTbl))];
+            if (*slot != prev) {
+                prev = *slot;
                 break;
             }
         }
@@ -257,20 +257,19 @@ void sMBItemMasuRarePick(void) {
 }
 #endif
 
-// All items you can carry from item space
 // Fill the give list from Baby Bowser's items.
 void sMBItemMasuKoopaPick(void) {
     s32 prev;
     s32 i;
-    s32 *boardItemIds;
+    s32 *slot;
 
     prev = -1;
     for (i = 0; i < ARRAY_COUNT(GwPlayer->itemNo); i++) {
-        boardItemIds = &mbItemMasuGiveTbl[i];
+        slot = &mbItemMasuGiveTbl[i];
         while (1) {
-            *boardItemIds = mbItemMasuKoopaTbl[MBRand(ARRAY_COUNT(mbItemMasuKoopaTbl))];
-            if (*boardItemIds != prev) {
-                prev = *boardItemIds;
+            *slot = mbItemMasuKoopaTbl[MBRand(ARRAY_COUNT(mbItemMasuKoopaTbl))];
+            if (*slot != prev) {
+                prev = *slot;
                 break;
             }
         }
@@ -279,16 +278,16 @@ void sMBItemMasuKoopaPick(void) {
 
 // Show each item in the give list flying to the player's box and put it in an empty slot.
 void sMBItemMasuItemGive(s32 rareF) {
-    f32 sp20[2];
+    f32 screenPos[2];
     GW_PLAYER *player;
-    UnkBoard8 *temp_s2;
-    f32 var_f20;
-    f32 var_f28;
+    UnkBoard8 *sprite;
+    f32 scale;
+    f32 maxScale;
     omObjData *obj;
     s32 playerNo;
-    s32 temp_s6;
-    s32 var_s4;
-    void *temp_v0;
+    s32 itemId;
+    s32 giveNo;
+    void *data;
     s32 i;
 
     player = MBPlayerGet(CUR_PLAYER);
@@ -297,14 +296,14 @@ void sMBItemMasuItemGive(s32 rareF) {
     MBStatusItemDispSetAll(1);
     MBStatusGrow(-1);
 
-    var_s4 = 0;
+    giveNo = 0;
     if (rareF == 0) {
-        var_f28 = 5.0f;
+        maxScale = 5.0f;
     } else {
-        var_f28 = 10.0f;
+        maxScale = 10.0f;
     }
 
-    while ((MBItemFindEmpty(playerNo) != ITEM_NONE) && (mbItemMasuGiveTbl[var_s4] != -1)) {
+    while ((MBItemFindEmpty(playerNo) != ITEM_NONE) && (mbItemMasuGiveTbl[giveNo] != -1)) {
         if (mbItemMasuToadF != 0) {
             D_80105628_shared_board = MBModelCreate(0x22, NULL);
         } else {
@@ -315,36 +314,36 @@ void sMBItemMasuItemGive(s32 rareF) {
         Hu3DModelRemakeStatic(D_80105628_shared_board->omObj1->model[0]);
         HuVecCopy3F(&D_80105628_shared_board->coords, &player->player_obj->coords);
         D_80105628_shared_board->coords.y += 25.0f;
-        MBCamera3Dto2D(&D_80105628_shared_board->coords, sp20);
+        MBCamera3Dto2D(&D_80105628_shared_board->coords, screenPos);
         HuAudFXPlay(0x143);
         D_80105650_shared_board = 0;
 
         obj = omAddObj(0x1F4, 0, 0, -1, sMBItemMasuSpinMain);
-        for (var_f20 = 1.0f; var_f20 < var_f28; var_f20 += 0.5) {
-            HuVecCopyXYZ(&D_80105628_shared_board->scale, var_f20, var_f20, var_f20);
+        for (scale = 1.0f; scale < maxScale; scale += 0.5) {
+            HuVecCopyXYZ(&D_80105628_shared_board->scale, scale, scale, scale);
             HuPrcVSleep();
         }
 
-        var_f20 = var_f20 - 0.5f;
+        scale = scale - 0.5f;
 
         HuAudFXPlay(0x11C);
-        temp_s6 = mbItemMasuGiveTbl[var_s4++];
-        temp_s2 = MBSprSetCreate(1, 0);
-        temp_v0 = DataRead(D_8010197C_shared_board[temp_s6]);
-        temp_s2->model[0] = HuSprResRead(temp_v0);
-        DataClose(temp_v0);
-        HuSprResSet(temp_s2->spriteGroup, 0, temp_s2->model[0], 0);
-        HuSprAttrReset(temp_s2->spriteGroup, 0, 0xFFFF);
-        HuSprAttrSet(temp_s2->spriteGroup, 0, 0x1000);
-        HuSprPriSet(temp_s2->spriteGroup, 0, 0x1000U);
-        HuSprPosSet(temp_s2->spriteGroup, 0, sp20[0], sp20[1]);
+        itemId = mbItemMasuGiveTbl[giveNo++];
+        sprite = MBSprSetCreate(1, 0);
+        data = DataRead(D_8010197C_shared_board[itemId]);
+        sprite->model[0] = HuSprResRead(data);
+        DataClose(data);
+        HuSprResSet(sprite->spriteGroup, 0, sprite->model[0], 0);
+        HuSprAttrReset(sprite->spriteGroup, 0, 0xFFFF);
+        HuSprAttrSet(sprite->spriteGroup, 0, 0x1000);
+        HuSprPriSet(sprite->spriteGroup, 0, 0x1000U);
+        HuSprPosSet(sprite->spriteGroup, 0, screenPos[0], screenPos[1]);
 
         for (i = 0; i < 15; i++) {
-            HuSprAlphaSet(temp_s2->spriteGroup, 0, ((i * 16) + i));
+            HuSprAlphaSet(sprite->spriteGroup, 0, ((i * 16) + i));
             HuPrcVSleep();
         }
 
-        HuSprAlphaSet(temp_s2->spriteGroup, 0, 0xFF);
+        HuSprAlphaSet(sprite->spriteGroup, 0, 0xFF);
 
         if (rareF == 1) {
             MBDlgWinInsertCreateY(-1, 0x3C0D, D_80101A94_shared_board[D_8010565C_shared_board], 0, 0, 0, 0, 0x8C);
@@ -353,18 +352,18 @@ void sMBItemMasuItemGive(s32 rareF) {
         }
         for (i = 0; i < 70; i += 5) {
             // this sure is a line of code
-            HuSprPosSet(temp_s2->spriteGroup, 0, (((sindf(i) * (mbItemMasuPosTbl[playerNo][0] - sp20[0])) + sp20[0])), ((sp20[1] - (sindf((i + 0x5A)) * (mbItemMasuPosTbl[playerNo][1] - sp20[1]))) + (mbItemMasuPosTbl[playerNo][1] - sp20[1])));
-            HuSprAlphaSet(temp_s2->spriteGroup, 0, (256.0 - (i * 1.5)));
-            HuSprScaleSet(temp_s2->spriteGroup, 0, (1.0f - (i / 200.0f)), (1.0f - (i / 200.0f)));
+            HuSprPosSet(sprite->spriteGroup, 0, (((sindf(i) * (mbItemMasuPosTbl[playerNo][0] - screenPos[0])) + screenPos[0])), ((screenPos[1] - (sindf((i + 0x5A)) * (mbItemMasuPosTbl[playerNo][1] - screenPos[1]))) + (mbItemMasuPosTbl[playerNo][1] - screenPos[1])));
+            HuSprAlphaSet(sprite->spriteGroup, 0, (256.0 - (i * 1.5)));
+            HuSprScaleSet(sprite->spriteGroup, 0, (1.0f - (i / 200.0f)), (1.0f - (i / 200.0f)));
             HuPrcVSleep();
         }
 
-        MBSprSetKill(temp_s2);
-        GwPlayer[playerNo].itemNo[MBItemFindEmpty(playerNo)] = temp_s6;
+        MBSprSetKill(sprite);
+        GwPlayer[playerNo].itemNo[MBItemFindEmpty(playerNo)] = itemId;
         MBStatusItemSprKill(playerNo);
 
-        for (; var_f20 >= 1.0f; var_f20 -= 0.5) {
-            HuVecCopyXYZ(&D_80105628_shared_board->scale, var_f20, var_f20, var_f20);
+        for (; scale >= 1.0f; scale -= 0.5) {
+            HuVecCopyXYZ(&D_80105628_shared_board->scale, scale, scale, scale);
             HuPrcVSleep();
         }
 
@@ -473,20 +472,16 @@ static void sMBItemMasuKoopaNone(void) {
 // Run the whole visit: fly in, ask the question, pick a result by chance according
 // to the answer, hand it out and fly away.
 static void sMBItemMasuProc(void) {
-    GW_PLAYER *temp_s1;
-    Object *temp_a0;
-    f32 var_f12;
-    omObjData *temp_v0;
-    s16 var_a0;
-    s32 temp_s0;
-    s32 temp_v0_2;
-    s32 temp_v1;
-    s32 var_a0_2;
-    s32 var_s0;
-    s32 var_v0_2;
+    GW_PLAYER *player;
+    f32 range;
+    omObjData *floatObj;
+    s32 choice;
+    s32 roll;
+    s32 result;
+    s32 comSteps;
     void (*dispatch_func)();
 
-    temp_s1 = MBPlayerGet(CUR_PLAYER);
+    player = MBPlayerGet(CUR_PLAYER);
 
     if (mbItemMasuToadF != 0) {
         D_80105620_shared_board = MBModelCreate(9, NULL);
@@ -506,8 +501,8 @@ static void sMBItemMasuProc(void) {
     MBModelTempAllocFree(D_80105620_shared_board);
     D_80105620_shared_board->flags |= 1;
     MBModelTempAllocFree(D_80105624_shared_board);
-    HuVecCopy3F(&D_80105620_shared_board->coords, &temp_s1->player_obj->coords);
-    HuVecCopy3F(&D_80105624_shared_board->coords, &temp_s1->player_obj->coords);
+    HuVecCopy3F(&D_80105620_shared_board->coords, &player->player_obj->coords);
+    HuVecCopy3F(&D_80105624_shared_board->coords, &player->player_obj->coords);
 
     D_80105620_shared_board->velocity.x = 120.0f;
     D_80105624_shared_board->velocity.x = 120.0f;
@@ -519,107 +514,107 @@ static void sMBItemMasuProc(void) {
         D_80105624_shared_board->velocity.x -= 2.0f;
     }
 
-    temp_v0 = omAddObj(0x1F4, 0, 0, -1, sMBItemMasuFloatMain);
-    temp_v0->rot.x = 180.0f;
-    var_s0 = 0;
+    floatObj = omAddObj(0x1F4, 0, 0, -1, sMBItemMasuFloatMain);
+    floatObj->rot.x = 180.0f;
+    comSteps = 0;
 
     if (mbItemMasuToadF != 0) {
         HuAudFXPlay(0x298);
         MBDlgWinExec(CHAR_TOAD, 0x3C02);
         MBDlgWinCreate(CHAR_TOAD, D_80101B10_shared_board[MBRand(ARRAY_COUNT(D_80101B10_shared_board))]);
-        if (temp_s1->stat & PLAYER_IS_CPU) {
-            var_f12 = 3.0f;
-            var_s0 = MBRand(var_f12) + 1;
+        if (player->stat & PLAYER_IS_CPU) {
+            range = 3.0f;
+            comSteps = MBRand(range) + 1;
         }
     } else {
         HuAudFXPlay(0x2A0);
         MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C14);
         MBDlgWinCreate(CHAR_BABY_BOWSER, D_80101B24_shared_board[MBRand(ARRAY_COUNT(D_80101B24_shared_board))]);
-        if (temp_s1->stat & PLAYER_IS_CPU) {
-            var_f12 = 2.0f;
-            var_s0 = MBRand(var_f12) + 1;
+        if (player->stat & PLAYER_IS_CPU) {
+            range = 2.0f;
+            comSteps = MBRand(range) + 1;
         }
     }
 
-    temp_s0 = sMBItemMasuChoiceExec(0, 1, var_s0, -1);
+    choice = sMBItemMasuChoiceExec(0, 1, comSteps, -1);
     MBDlgWinClose();
     MBDlgWinKill();
-    temp_v1 = MBRand(10.0f);
+    roll = MBRand(10.0f);
     if (mbItemMasuToadF != 0) {
-        switch (temp_s0) {
+        switch (choice) {
             case 0:
-                if (temp_v1 < 4) {
-                    var_a0_2 = 0;
-                } else if (temp_v1 < 8) {
-                    var_a0_2 = 1;
+                if (roll < 4) {
+                    result = 0;
+                } else if (roll < 8) {
+                    result = 1;
                 } else {
-                    var_a0_2 = 2;
+                    result = 2;
                 }
                 break;
 
             case 1:
-                if (temp_v1 < 2) {
-                    var_a0_2 = 3;
-                } else if (temp_v1 >= 8) {
-                    var_a0_2 = 1;
+                if (roll < 2) {
+                    result = 3;
+                } else if (roll >= 8) {
+                    result = 1;
                 } else {
                     if (MBItemFindEmpty(MBPlayerTurnGet()) == 2) {
-                        var_a0_2 = 1;
+                        result = 1;
                     } else {
-                        var_a0_2 = 4;
+                        result = 4;
                     }
                 }
                 break;
 
             case 2:
             default:
-                if (temp_v1 < 3) {
-                    var_a0_2 = 3;
-                } else if (temp_v1 < 7) {
-                    var_a0_2 = 1;
-                } else if (temp_v1 < 9) {
-                    var_a0_2 = 5;
+                if (roll < 3) {
+                    result = 3;
+                } else if (roll < 7) {
+                    result = 1;
+                } else if (roll < 9) {
+                    result = 5;
                 } else {
-                    var_a0_2 = 2;
+                    result = 2;
                 }
                 break;
         }
 
-        dispatch_func = D_80101AE0_shared_board[var_a0_2];
+        dispatch_func = D_80101AE0_shared_board[result];
     } else {
-        if (temp_s0 == 0) {
-            if (temp_v1 < 2) {
-                var_a0_2 = 0;
-            } else if (temp_v1 < 6) {
+        if (choice == 0) {
+            if (roll < 2) {
+                result = 0;
+            } else if (roll < 6) {
                 if (MBItemFindEmpty(MBPlayerTurnGet()) == 2) {
-                    var_a0_2 = 2;
+                    result = 2;
                 } else {
-                    var_a0_2 = 1;
+                    result = 1;
                 }
-            } else if (temp_v1 < 8) {
-                var_a0_2 = 2;
-            } else if (temp_v1 < 9) {
-                var_a0_2 = 3;
+            } else if (roll < 8) {
+                result = 2;
+            } else if (roll < 9) {
+                result = 3;
             } else {
-                var_a0_2 = 4;
+                result = 4;
             }
         } else {
-            if (temp_v1 < 2) {
-                var_a0_2 = 5;
-            } else if (temp_v1 < 6) {
-                var_a0_2 = 2;
-            } else if (temp_v1 < 8) {
-                var_a0_2 = 3;
+            if (roll < 2) {
+                result = 5;
+            } else if (roll < 6) {
+                result = 2;
+            } else if (roll < 8) {
+                result = 3;
             } else {
-                var_a0_2 = 4;
+                result = 4;
             }
         }
 
-        dispatch_func = D_80101AF8_shared_board[var_a0_2];
+        dispatch_func = D_80101AF8_shared_board[result];
     }
 
     dispatch_func();
-    omDelObj(temp_v0);
+    omDelObj(floatObj);
 
     while (D_80105620_shared_board->velocity.x < 120.0f) {
         HuParticleEmitterPosSet(D_80105658_shared_board, D_80105620_shared_board->coords.x, D_80105620_shared_board->velocity.x - 10.0f, D_80105620_shared_board->coords.z);

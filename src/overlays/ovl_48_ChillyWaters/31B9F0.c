@@ -3928,7 +3928,7 @@ void MB1Ev_ItemWarpBlock(void) {
     MBDiceSoundStart(temp_s2);
 }
 
-void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3);
+void MBStatusItemPosSet(s32 playerNo, s32 itemNo, s16 x, s16 y);
 
 typedef struct ItemMoveWork {
     /* 0x00 */ s16 startX;

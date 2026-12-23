@@ -69,15 +69,15 @@ Object *MBModelCreate(u8 modelNo, u32* motionList);
 void MBModelKill(Object* object);
 void MBPlayerMotionLoad(s32 playerNo, s32 motionNo, s32 fileNum);
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength);
-s32 MBRand(f32 arg0);
-void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3);
-void MBStatusItemPriSet(s32 playerNo, s32 arg1, u16 arg2);
+s32 MBRand(f32 num);
+void MBStatusItemPosSet(s32 playerNo, s32 itemNo, s16 x, s16 y);
+void MBStatusItemPriSet(s32 playerNo, s32 itemNo, u16 priority);
 void MBStatusItemSprKill(s32 playerIndex);
-void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2);
+void MBStatusItemTPLvlSet(s32 playerNo, s32 itemNo, s16 tpLvl);
 void MBWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 str4);
 void func_800E2260_shared_board(s32 arg0, char *arg1);
 void MBWinWaitForPlayer(s32 playerNo);
-s32 func_800EF0D8_shared_board(s32 arg0);
+s32 func_800EF0D8_shared_board(s32 notCurrentF);
 
 void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType);
 
@@ -108,7 +108,7 @@ void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 s32 MBWinComWaitGet(void);
 
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
-void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
+void MBStatusItemScaleSet(s32 playerNo, s32 itemNo, f32 xScale, f32 yScale);
 
 void MBComTargetPlayerSet(s32 playerNo);
 
@@ -143,7 +143,7 @@ typedef struct WarpBlockSwapWork {
     /* 0x08 */ s16 duration;
     /* 0x0A */ s16 spriteGroup;
 } WarpBlockSwapWork;
-void MBStatusItemSprPosGet(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3);
+void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y);
 
 typedef struct W02ModelWork {
     /* 0x00 */ char unk00[8];
@@ -165,7 +165,7 @@ extern HmfModel *HmfModelData;
 
 extern HmfModel *HmfModelData;
 
-void MBStatusItemRotSet(s32 playerNo, s32 arg1, f32 arg2);
+void MBStatusItemRotSet(s32 playerNo, s32 itemNo, f32 angle);
 
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
@@ -193,7 +193,7 @@ f32 MBVecAngleGet(Vec *vec);
 
 extern s16 D_800CDBC8_main;
 
-void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
+void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY);
 
 void MBModelDispOn(Object *);
 

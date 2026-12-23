@@ -4,7 +4,7 @@
 #include "common.h"
 #include "game/board.h"
 
-void MBMapFullInit(s32 arg0);
+void MBMapFullInit(s32 backNo);
 void MBMapFullClose(void);
 s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
 void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY);

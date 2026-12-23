@@ -77,7 +77,7 @@ extern s32 w10_SpinF;
 
 void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx);
 s32 MBPlayerComCheck(s16 playerNo);
-void MBPlayerMotionSet(s32 playerNo, s16 arg1, u16 arg2);
+void MBPlayerMotionSet(s32 playerNo, s16 motionNo, u16 attr);
 void MBArrowSelKill(void *arg0);
 s32 MBArrowSelMesgSend(void *arg0, s32 arg1);
 s32 MBArrowSelStart(void *arg0, s16 playerNo, s32 arg2);
@@ -506,7 +506,7 @@ s32 MBPlayerJumpCheck(s32 arg0);
 void MBDiceNumberDec(s32 arg0);
 void MBMasuPopStart(s16 arg0);
 Process *MBVecSpinCreate(Vec* from, Vec* to, Vec* out, s32 frames);
-void MBStatusPulseStop(s32 arg0);
+void MBStatusPulseStop(s32 playerNo);
 
 // Move the current player space by space until the roll is used up.
 void w10_PlayerWalk(void) {
@@ -1378,9 +1378,9 @@ Process *MBVecTurnCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 void MBPlayerTurnMasu(s32, s32, s32);
 Process *MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed);
 Process *MBPosStepEndCreate(Vec* from, Vec* to, Vec* out, f32 speed);
-void MBModelJumpSet(Object *arg0, f32 arg1, f32 arg2);
+void MBModelJumpSet(Object* object, f32 speed, f32 gravity);
 void MBModelJumpWait(Object *);
-void MBPlayerMotionShiftSet(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
+void MBPlayerMotionShiftSet(s32 playerNo, s16 motionNo, s16 start, s16 blendTime, u16 attr);
 
 // Demonstration run: react as the spinning model gets close (player 2 jumps it).
 void w10_DemoRunProc(void) {
@@ -1468,14 +1468,14 @@ extern Process *w10_DemoPanelProcess;
 void MBCameraFocusVecSet(Vec *arg0);
 void MBExit(void);
 UnkMBGuideData *MBGuideCreate(u32 *arg0, s32 arg1);
-void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3);
-void MBGuideFaceSet(Object *arg0, s32 arg1);
+void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum);
+void MBGuideFaceSet(Object* object, s32 dataNum);
 void MBGuideKill(UnkMBGuideData *arg0);
 void MBMgCallClose(void);
 void MBMgCallListCreate(s32 arg0);
 Process *MBMgCallTutorialCreate(void);
 void MBModelDispOn(Object* object);
-s32 MBStatusDispMoveSet(s32 arg0);
+s32 MBStatusDispMoveSet(s32 mode);
 void MBStatusHideAll(void);
 void MBVecNormalize(Vec *vec);
 void MBVsSprCreate(void);

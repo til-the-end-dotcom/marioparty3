@@ -1,82 +1,83 @@
 #include "common.h"
 
-typedef struct UnkSeqNode {
-    /* 0x00 */ struct UnkSeqNode *next;
-} UnkSeqNode;
+typedef struct OscNode {
+    /* 0x00 */ struct OscNode *next;
+} OscNode;
 
-typedef struct UnkSeqEvt {
-    /* 0x00 */ UnkSeqNode node;
+typedef struct OscBlock {
+    /* 0x00 */ OscNode node;
     /* 0x04 */ char unk04[0x10];
-} UnkSeqEvt; // size: 0x14
+} OscBlock; // size: 0x14
 
 typedef struct {
-    /* 0x00 */ ALSeqPlayer *unk00;
-    /* 0x04 */ void *unk04;
-    /* 0x08 */ u8 *unk08;
-    /* 0x0C */ void *unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s16 unk18;
+    /* 0x00 */ ALSeqPlayer *seqp;
+    /* 0x04 */ void *seqData;
+    /* 0x08 */ u8 *bankData;
+    /* 0x0C */ void *seq;
+    /* 0x10 */ s32 seqSize;
+    /* 0x14 */ s32 flags;
+    /* 0x18 */ s16 loadedSong;
     /* 0x1A */ char unk1A[6];
-    /* 0x20 */ s32 unk20;
+    /* 0x20 */ s32 state;
     /* 0x24 */ char unk24[4];
-    /* 0x28 */ s32 unk28;
+    /* 0x28 */ s32 fadeTimer;
     /* 0x2C */ char unk2C[1];
-    /* 0x2D */ s8 unk2D;
+    /* 0x2D */ s8 bankNo;
     /* 0x2E */ char unk2E[1];
-    /* 0x2F */ s8 unk2F;
-    /* 0x30 */ s8 unk30;
-    /* 0x31 */ u8 unk31;
+    /* 0x2F */ s8 vol;
+    /* 0x30 */ s8 waitSlot;
+    /* 0x31 */ u8 resumeTime;
     /* 0x32 */ char unk32[2];
-} UnkSeqEntry; // size: 0x34
+} MusSlot; // size: 0x34
 
-typedef struct UnkSeqMsg {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ u8 unk01;
+typedef struct MusCmd {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ u8 slot;
     /* 0x02 */ char unk02[2];
-    /* 0x04 */ s32 unk04;
-} UnkSeqMsg; // size: 0x8
+    /* 0x04 */ s32 arg;
+} MusCmd; // size: 0x8
 
-typedef struct UnkSeqBankInfo {
+typedef struct MusBankInfo {
     /* 0x00 */ s32 romAddr;
     /* 0x04 */ s32 size;
     /* 0x08 */ u8 *table;
     /* 0x0C */ char unk0C[4];
-} UnkSeqBankInfo; // size: 0x10
+} MusBankInfo; // size: 0x10
 
-typedef struct UnkSeqBank {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ s8 unk3;
-    /* 0x04 */ char unk4[4];
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-} UnkSeqBank; // size: 0x10
+// An entry of the song table read from the MBF0 file.
+typedef struct MusSong {
+    /* 0x00 */ u8 slotType;
+    /* 0x01 */ u8 vol;
+    /* 0x02 */ u8 instBank;
+    /* 0x03 */ s8 bankNo;
+    /* 0x04 */ char resumeTime[4];
+    /* 0x08 */ s32 romAddr;
+    /* 0x0C */ s32 size;
+} MusSong; // size: 0x10
 
 typedef struct {
-    /* 0x00 */ UnkSeqEntry *unk00;
-    /* 0x04 */ UnkSeqBank *unk04;
-    /* 0x08 */ UnkSeqBankInfo *unk08;
-    /* 0x0C */ struct UnkSeqEvt *unk0C;
-    /* 0x10 */ UnkSeqNode *unk10; // free list
+    /* 0x00 */ MusSlot *slots;
+    /* 0x04 */ MusSong *songs;
+    /* 0x08 */ MusBankInfo *banks;
+    /* 0x0C */ struct OscBlock *oscPool;
+    /* 0x10 */ OscNode *freeOsc; // free list
     /* 0x14 */ union {
         s32 word;
         struct {
-            s16 unk14;
-            s16 unk16;
+            s16 lockF;
+            s16 updatingF;
         } half;
-    } unk14;
-    /* 0x18 */ s8 unk18;
-    /* 0x19 */ s8 unk19;
-    /* 0x1A */ s8 unk1A;
-    /* 0x1B */ s8 unk1B;
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ UnkSeqMsg unk20[64];
-} UnkSeq;
+    } lock;
+    /* 0x18 */ s8 slotNum;
+    /* 0x19 */ s8 busyNum;
+    /* 0x1A */ s8 masterVol;
+    /* 0x1B */ s8 fileVol;
+    /* 0x1C */ s16 songNum;
+    /* 0x1E */ s16 cmdNum;
+    /* 0x20 */ MusCmd cmds[64];
+} MusWork;
 
-extern UnkSeq *D_800A97B8_main;
+extern MusWork *D_800A97B8_main;
 extern str800D5298 D_800A9740_main;
 extern s32 D_800A9730_main;
 extern OSMesgQueue D_800A9718_main;
@@ -97,38 +98,38 @@ typedef struct {
     /* 0x26 */ s16 unk26;
 } UnkAudioConfig;
 extern s32 D_800A975C_main;
-typedef struct UnkSeqPlayParams {
+typedef struct MusPlayParams {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 slot;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-} UnkSeqPlayParams;
-s32 HuSndMusStartEx(s32, UnkSeqPlayParams *);
+    /* 0x08 */ s32 jingle;
+    /* 0x0C */ s32 vol;
+    /* 0x10 */ s32 fadeIn;
+} MusPlayParams;
+s32 HuSndMusStartEx(s32, MusPlayParams *);
 typedef struct {
-    /* 0x00 */ s32 unk00;
+    /* 0x00 */ s32 script;
     /* 0x04 */ s32 unk04;
 } UnkAudioGroupEntry;
 
 typedef struct {
-    /* 0x00 */ s8 count;
+    /* 0x00 */ s8 partNum;
     /* 0x01 */ char unk01[0xB];
-    /* 0x0C */ UnkAudioGroupEntry entries[1];
+    /* 0x0C */ UnkAudioGroupEntry parts[1];
 } UnkAudioGroup;
 typedef struct {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
+    /* 0x04 */ s32 sampleNum;
+    /* 0x08 */ s32 sampleTblRom;
+    /* 0x0C */ s32 sampleTblSize;
     /* 0x10 */ char unk10[4];
-    /* 0x14 */ s32 unk14;
+    /* 0x14 */ s32 waveRom;
     /* 0x18 */ char unk18[4];
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
+    /* 0x1C */ s32 soundNum;
+    /* 0x20 */ s32 soundTblOfs;
+    /* 0x24 */ s32 soundTblSize;
+    /* 0x28 */ s32 envNum;
+    /* 0x2C */ s32 envTblOfs;
+    /* 0x30 */ s32 envTblSize;
 } UnkAudioTblHeader;
 void HuSndSeVoicesStop(void);
 void HuSndMusPlayersKill(void);
@@ -140,25 +141,25 @@ void n_alSeqpDelete(ALSeqPlayer *);
 void n_alSndpDelete(void);
 s32 n_alSndpGetState(void);
 s32 HuSndConfigSet(str800D5298 *);
-s32 HuSndError(s32 arg0, s32 arg1);
+s32 HuSndError(s32, s32);
 void HuSndMusCmdPush(s32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ f32 unk20;
+    /* 0x04 */ s32 channel;
+    /* 0x08 */ s32 group;
+    /* 0x0C */ s32 vol;
+    /* 0x10 */ s32 pitch;
+    /* 0x14 */ s32 pan;
+    /* 0x18 */ s32 fxMix;
+    /* 0x1C */ s32 angle;
+    /* 0x20 */ f32 distance;
     /* 0x24 */ f32 unk24;
     /* 0x28 */ f32 unk28;
 } UnkAudioPlayParams;
 
 s32 HuSndSePlayEx(s32, UnkAudioPlayParams *);
-void HuSndSeChanSetup(s32 arg0, s32 slot, u8 arg2, UnkAudioPlayParams *params);
+void HuSndSeChanSetup(s32 soundNo, s32 channel, u8 priority, UnkAudioPlayParams *params);
 
 // Takes settings from a sound bank header, except those the game has already set itself (flag bits).
 void HuSndHeaderConfigApply(UnkAudioConfig *cfg, s32 base) {
@@ -201,8 +202,8 @@ void HuSndHeaderConfigApply(UnkAudioConfig *cfg, s32 base) {
 
 extern s16 D_800A97B0_main;
 extern s16 D_800A97B4_main;
-void *HuSndAlloc(s32 arg0);
-void HuSndRomRead(s32 arg0, s32 arg1, s32 arg2, s32 chunk);
+void *HuSndAlloc(s32 size);
+void HuSndRomRead(s32 dstAddr, s32 srcAddr, s32 len, s32 chunk);
 
 // Sets up the reverb settings, from a custom block or a numbered preset in the FXD0 data.
 s32 HuSndFxParamLoad(void) {
@@ -256,23 +257,23 @@ load:
 
 
 // Creates the DMA queue, clears the configuration and initializes the sound system.
-void HuSndSysInit(str800D5298 *arg0) {
+void HuSndSysInit(str800D5298 *config) {
     osCreateMesgQueue(&D_800A9718_main, D_800A9650_main, 0x32);
     bzero(&D_800A9740_main, 0x6C);
     D_800A9740_main.unk40 = 1;
     D_800A9740_main.unk44 = 60;
     D_800CB8AC_main = 0;
-    HuSndConfigSet(arg0);
+    HuSndConfigSet(config);
 }
 
 typedef struct {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
+    /* 0x08 */ s32 mbfRom;
+    /* 0x0C */ s32 sbfRom;
+    /* 0x10 */ s32 fxdRom;
+    /* 0x14 */ s32 heapAddr;
+    /* 0x18 */ s32 heapSize;
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
@@ -285,27 +286,27 @@ typedef struct {
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
     /* 0x48 */ s32 unk48;
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
+    /* 0x4C */ s32 seqVoiceNum;
+    /* 0x50 */ s32 seqEventNum;
+    /* 0x54 */ s32 channelNum;
+    /* 0x58 */ s32 sfxEventNum;
     /* 0x5C */ s32 unk5C;
     /* 0x60 */ s32 unk60;
     /* 0x64 */ s32 unk64;
-    /* 0x68 */ OSPiHandle *unk68;
-} UnkAudioSetup;
+    /* 0x68 */ OSPiHandle *piHandle;
+} SoundSetup;
 
 typedef struct {
     /* 0x00 */ s32 magic;
     /* 0x04 */ s32 count;
     /* 0x08 */ char unk08[8];
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
+    /* 0x10 */ s16 voiceNum;
+    /* 0x12 */ s16 eventNum;
     /* 0x14 */ char unk14[0x14];
-    /* 0x28 */ s8 unk28;
-} UnkBfHeader;
+    /* 0x28 */ s8 vol;
+} SoundFileHeader;
 
-extern UnkBfHeader *D_800A97AC_main;
+extern SoundFileHeader *D_800A97AC_main;
 s32 HuSndMusInit(void *arg0, ALHeap *heap, s32 count, s32 arg3);
 s32 HuSndSeInit(void *arg0, void *heap, s32 count, s8 arg3);
 s32 HuSndFxParamLoad(void);
@@ -314,167 +315,167 @@ void HuAudMgrStart(str800D5298 *arg0);
 
 // Merges the caller's configuration (only the fields its flags name), reads the MBF0 (music) and
 // SBF0 (sound effect) headers and initializes the drivers. Returns 0 or an error code.
-s32 HuSndConfigSet(str800D5298 *arg0) {
-    UnkAudioSetup *cfg = (UnkAudioSetup *)arg0;
+s32 HuSndConfigSet(str800D5298 *config) {
+    SoundSetup *in = (SoundSetup *)config;
     s32 mbfCount = 0;
     s32 sbfCount = 0;
-    UnkAudioSetup *p = (UnkAudioSetup *)&D_800A9740_main;
-    UnkBfHeader *buf;
-    s32 mbfArg;
-    s32 sbfArg;
+    SoundSetup *work = (SoundSetup *)&D_800A9740_main;
+    SoundFileHeader *header;
+    s32 mbfVol;
+    s32 sbfVol;
     s32 ret;
     s32 tmp;
 
-    if ((s32)cfg->flags < 0) {
-        p->flags = 0;
-        cfg->flags &= 0x7FFFFFFF;
+    if ((s32)in->flags < 0) {
+        work->flags = 0;
+        in->flags &= 0x7FFFFFFF;
     }
-    if (cfg->flags & 0x40000000) {
-        p->flags &= ~0x184;
-        cfg->flags &= ~0x40000000;
+    if (in->flags & 0x40000000) {
+        work->flags &= ~0x184;
+        in->flags &= ~0x40000000;
     }
-    if (cfg->flags & 8) {
-        p->unk14 = cfg->unk14;
-        p->unk18 = cfg->unk18;
+    if (in->flags & 8) {
+        work->heapAddr = in->heapAddr;
+        work->heapSize = in->heapSize;
     }
-    if (p->unk14 == 0 || p->unk18 == 0) {
+    if (work->heapAddr == 0 || work->heapSize == 0) {
         return 1;
     }
-    alHeapInit(&D_800A9730_main, (void *)p->unk14, p->unk18);
-    if (cfg->flags & 0x800000) {
-        p->unk68 = cfg->unk68;
-    } else if (!(p->flags & 0x800000)) {
-        p->unk68 = osCartRomInit();
+    alHeapInit(&D_800A9730_main, (void *)work->heapAddr, work->heapSize);
+    if (in->flags & 0x800000) {
+        work->piHandle = in->piHandle;
+    } else if (!(work->flags & 0x800000)) {
+        work->piHandle = osCartRomInit();
     }
-    buf = HuSndAlloc(0x40);
-    D_800A97AC_main = buf;
-    if (buf == NULL) {
+    header = HuSndAlloc(0x40);
+    D_800A97AC_main = header;
+    if (header == NULL) {
         return 2;
     }
-    if (cfg->flags & 1) {
-        if ((p->unk08 = cfg->unk08) != 0) {
-            p->flags = 0;
+    if (in->flags & 1) {
+        if ((work->mbfRom = in->mbfRom) != 0) {
+            work->flags = 0;
         }
     }
-    if (cfg->flags & 2) {
-        p->unk0C = cfg->unk0C;
-        if (!(cfg->flags & 1)) {
-            if (p->unk0C != 0) {
-                p->flags = 0;
+    if (in->flags & 2) {
+        work->sbfRom = in->sbfRom;
+        if (!(in->flags & 1)) {
+            if (work->sbfRom != 0) {
+                work->flags = 0;
             }
         }
     }
-    if (p->unk08 == 0 && p->unk0C == 0) {
+    if (work->mbfRom == 0 && work->sbfRom == 0) {
         return 3;
     }
-    if (p->unk0C != 0) {
-        HuSndRomRead((s32)buf, p->unk0C, 0x40, 0);
-        if (buf->magic == 0x53424630) {
-            if (p->unk08 == 0) {
-                HuSndHeaderConfigApply((UnkAudioConfig *)buf, p->unk0C);
+    if (work->sbfRom != 0) {
+        HuSndRomRead((s32)header, work->sbfRom, 0x40, 0);
+        if (header->magic == 0x53424630) {
+            if (work->mbfRom == 0) {
+                HuSndHeaderConfigApply((UnkAudioConfig *)header, work->sbfRom);
             }
-            if (!(p->flags & 0x40000)) {
-                p->unk54 = buf->unk10;
+            if (!(work->flags & 0x40000)) {
+                work->channelNum = header->voiceNum;
             }
-            if (!(p->flags & 0x80000)) {
-                p->unk58 = buf->unk12;
+            if (!(work->flags & 0x80000)) {
+                work->sfxEventNum = header->eventNum;
             }
-            sbfArg = buf->unk28;
-            sbfCount = buf->count;
+            sbfVol = header->vol;
+            sbfCount = header->count;
         }
     }
-    if (p->unk08 != 0) {
-        HuSndRomRead((s32)buf, p->unk08, 0x40, 0);
-        if (buf->magic == 0x4D424630) {
-            HuSndHeaderConfigApply((UnkAudioConfig *)buf, p->unk08);
-            if (!(p->flags & 0x10000)) {
-                p->unk4C = buf->unk10;
+    if (work->mbfRom != 0) {
+        HuSndRomRead((s32)header, work->mbfRom, 0x40, 0);
+        if (header->magic == 0x4D424630) {
+            HuSndHeaderConfigApply((UnkAudioConfig *)header, work->mbfRom);
+            if (!(work->flags & 0x10000)) {
+                work->seqVoiceNum = header->voiceNum;
             }
-            if (!(p->flags & 0x20000)) {
-                p->unk50 = buf->unk12;
+            if (!(work->flags & 0x20000)) {
+                work->seqEventNum = header->eventNum;
             }
-            mbfArg = buf->unk28;
-            mbfCount = buf->count;
+            mbfVol = header->vol;
+            mbfCount = header->count;
         }
     }
-    if (cfg->flags & 4) {
-        p->unk10 = cfg->unk10;
+    if (in->flags & 4) {
+        work->fxdRom = in->fxdRom;
     }
-    if (cfg->flags & 0x10) {
-        p->unk1C = cfg->unk1C;
+    if (in->flags & 0x10) {
+        work->unk1C = in->unk1C;
     }
-    if (cfg->flags & 0x20) {
-        p->unk20 = cfg->unk20;
+    if (in->flags & 0x20) {
+        work->unk20 = in->unk20;
     }
-    if (cfg->flags & 0x40) {
-        p->unk24 = cfg->unk24;
+    if (in->flags & 0x40) {
+        work->unk24 = in->unk24;
     }
-    if (cfg->flags & 0x80) {
-        p->unk28 = cfg->unk28;
+    if (in->flags & 0x80) {
+        work->unk28 = in->unk28;
     }
-    if (cfg->flags & 0x100) {
-        p->unk2C = cfg->unk2C;
+    if (in->flags & 0x100) {
+        work->unk2C = in->unk2C;
     }
-    if (cfg->flags & 0x200) {
-        p->unk30 = cfg->unk30;
+    if (in->flags & 0x200) {
+        work->unk30 = in->unk30;
     }
-    if (cfg->flags & 0x400) {
-        p->unk34 = cfg->unk34;
+    if (in->flags & 0x400) {
+        work->unk34 = in->unk34;
     }
-    if (cfg->flags & 0x800) {
-        p->unk38 = cfg->unk38;
+    if (in->flags & 0x800) {
+        work->unk38 = in->unk38;
     }
-    if (cfg->flags & 0x1000) {
-        p->unk3C = cfg->unk3C;
+    if (in->flags & 0x1000) {
+        work->unk3C = in->unk3C;
     }
-    if (cfg->flags & 0x2000) {
-        p->unk40 = cfg->unk40;
+    if (in->flags & 0x2000) {
+        work->unk40 = in->unk40;
     }
-    if (cfg->flags & 0x4000) {
-        p->unk44 = cfg->unk44;
+    if (in->flags & 0x4000) {
+        work->unk44 = in->unk44;
     }
-    if (cfg->flags & 0x8000) {
-        p->unk48 = cfg->unk48;
+    if (in->flags & 0x8000) {
+        work->unk48 = in->unk48;
     }
-    if (cfg->flags & 0x10000) {
-        p->unk4C = cfg->unk4C;
+    if (in->flags & 0x10000) {
+        work->seqVoiceNum = in->seqVoiceNum;
     }
-    if (cfg->flags & 0x20000) {
-        p->unk50 = cfg->unk50;
+    if (in->flags & 0x20000) {
+        work->seqEventNum = in->seqEventNum;
     }
-    if (cfg->flags & 0x40000) {
-        p->unk54 = cfg->unk54;
+    if (in->flags & 0x40000) {
+        work->channelNum = in->channelNum;
     }
-    if (cfg->flags & 0x80000) {
-        p->unk58 = cfg->unk58;
+    if (in->flags & 0x80000) {
+        work->sfxEventNum = in->sfxEventNum;
     }
-    if (cfg->flags & 0x100000) {
-        p->unk5C = cfg->unk5C;
+    if (in->flags & 0x100000) {
+        work->unk5C = in->unk5C;
     }
-    if (cfg->flags & 0x200000) {
-        p->unk60 = cfg->unk60;
+    if (in->flags & 0x200000) {
+        work->unk60 = in->unk60;
     }
-    if (cfg->flags & 0x400000) {
-        p->unk64 = cfg->unk64;
+    if (in->flags & 0x400000) {
+        work->unk64 = in->unk64;
     }
-    p->flags |= cfg->flags;
-    if ((cfg->flags & 0x100) && cfg->unk2C == 0) {
-        p->flags &= ~0x100;
+    work->flags |= in->flags;
+    if ((in->flags & 0x100) && in->unk2C == 0) {
+        work->flags &= ~0x100;
     }
     if ((ret = HuSndFxParamLoad()) != 0) {
         return ret + 100;
     }
-    if ((ret = HuAudMgrInit(p, (ALHeap *)&D_800A9730_main)) != 0) {
+    if ((ret = HuAudMgrInit(work, (ALHeap *)&D_800A9730_main)) != 0) {
         return ret + 200;
     }
-    if ((ret = HuSndMusInit(&D_800A9740_main, (ALHeap *)&D_800A9730_main, mbfCount, mbfArg)) != 0) {
+    if ((ret = HuSndMusInit(&D_800A9740_main, (ALHeap *)&D_800A9730_main, mbfCount, mbfVol)) != 0) {
         return ret + 300;
     }
-    if ((ret = HuSndSeInit(&D_800A9740_main, &D_800A9730_main, sbfCount, sbfArg)) != 0) {
+    if ((ret = HuSndSeInit(&D_800A9740_main, &D_800A9730_main, sbfCount, sbfVol)) != 0) {
         return ret + 400;
     }
     HuSndError(100, 0);
-    HuAudMgrStart((str800D5298 *)p);
+    HuAudMgrStart((str800D5298 *)work);
     return 0;
 }
 
@@ -489,82 +490,82 @@ typedef struct {
 } AudioCmd; // size: 0x8
 
 typedef struct {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
+    /* 0x00 */ s32 value;
+    /* 0x04 */ s32 startNo;
 } UnkAudioLink;
 
 typedef struct {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
+    /* 0x00 */ s32 flags;
+    /* 0x04 */ s32 state;
     /* 0x08 */ char unk08[4];
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ s32 unk10;
+    /* 0x0C */ s16 voiceId;
+    /* 0x0E */ s16 soundNo;
+    /* 0x10 */ s32 startNo;
     /* 0x14 */ char unk14[4];
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s8 unk1A;
-    /* 0x1B */ s8 unk1B;
-    /* 0x1C */ s8 unk1C;
-    /* 0x1D */ s8 unk1D;
-    /* 0x1E */ s8 unk1E;
-    /* 0x1F */ s8 unk1F;
-    /* 0x20 */ UnkAudioLink unk20[16];
+    /* 0x18 */ s16 pitch;
+    /* 0x1A */ s8 vol;
+    /* 0x1B */ s8 pan;
+    /* 0x1C */ s8 fxMix;
+    /* 0x1D */ s8 priority;
+    /* 0x1E */ s8 partNo;
+    /* 0x1F */ s8 linkNum;
+    /* 0x20 */ UnkAudioLink links[16];
     /* 0xA0 */ char unkA0[4];
     /* 0xA4 */ f32 unkA4;
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ char unkAC[0x50];
-} UnkAudioEntry; // size: 0xFC
+} SfxChannel; // size: 0xFC
 
 typedef struct {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ u8 *unk04;
-    /* 0x08 */ UnkAudioEntry *unk08;
-    /* 0x0C */ u8 **unk0C;
-    /* 0x10 */ s32 *unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20; // fade step
-    /* 0x24 */ s32 unk24; // fade frames (>0 out, <0 in)
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
-    /* 0x2C */ s8 unk2C;
-    /* 0x2D */ s8 unk2D;
-    /* 0x2E */ s8 unk2E;
-    /* 0x2F */ s8 unk2F;
-    /* 0x30 */ s8 unk30;
-    /* 0x31 */ s8 unk31; // fade volume
-    /* 0x32 */ s8 unk32;
+    /* 0x00 */ void *sndp;
+    /* 0x04 */ u8 *samples;
+    /* 0x08 */ SfxChannel *channels;
+    /* 0x0C */ u8 **soundTbl;
+    /* 0x10 */ s32 *envTbl;
+    /* 0x14 */ s32 channelNum;
+    /* 0x18 */ s32 busyNum;
+    /* 0x1C */ s32 startCount;
+    /* 0x20 */ s32 fadeStep; // fade step
+    /* 0x24 */ s32 fadeTimer; // fade frames (>0 out, <0 in)
+    /* 0x28 */ s16 soundNum;
+    /* 0x2A */ s16 defPitch;
+    /* 0x2C */ s8 defVol;
+    /* 0x2D */ s8 defPan;
+    /* 0x2E */ s8 defFxMix;
+    /* 0x2F */ s8 masterVol;
+    /* 0x30 */ s8 fileVol;
+    /* 0x31 */ s8 fadeVol; // fade volume
+    /* 0x32 */ s8 pauseVol;
     /* 0x33 */ char unk33[1];
-    /* 0x34 */ s16 unk34;
-    /* 0x36 */ s16 unk36;
-    /* 0x38 */ s32 unk38;           // write index (wraps at 0x80)
+    /* 0x34 */ s16 lockF;
+    /* 0x36 */ s16 updatingF;
+    /* 0x38 */ s32 cmdNum;           // write index (wraps at 0x80)
     /* 0x3C */ AudioCmd cmds[0x80]; // ring buffer of commands
-    /* 0x43C */ f32 unk43C;
-    /* 0x440 */ f32 unk440;
-    /* 0x444 */ f32 unk444;
-    /* 0x448 */ f32 unk448;
-    /* 0x44C */ s16 unk44C;
+    /* 0x43C */ f32 nearDist;
+    /* 0x440 */ f32 farDist;
+    /* 0x444 */ f32 panNearDist;
+    /* 0x448 */ f32 panRange;
+    /* 0x44C */ s16 listenerAngle;
     /* 0x44E */ s16 unk44E;
     /* 0x450 */ f32 unk450;
     /* 0x454 */ f32 unk454;
-} UnkAudio;
+} SfxWork;
 
-extern UnkAudio *D_800A97BC_main;
-UnkAudio *HuSndSeWorkGet(void);
-UnkSeq *HuSndMusWorkGet(void);
+extern SfxWork *D_800A97BC_main;
+SfxWork *HuSndSeWorkGet(void);
+MusWork *HuSndMusWorkGet(void);
 
 // Shuts the sound system down. Returns 1 if music or effects are still playing.
 s32 HuSndClose(void) {
-    UnkSeq *seq = HuSndMusWorkGet();
-    UnkAudio *audio;
+    MusWork *seq = HuSndMusWorkGet();
+    SfxWork *audio;
 
-    if (seq != NULL && seq->unk19 != 0) {
+    if (seq != NULL && seq->busyNum != 0) {
         return 1;
     }
     audio = HuSndSeWorkGet();
     if (audio != NULL) {
-        if (audio->unk18 != 0) {
+        if (audio->busyNum != 0) {
             return 1;
         }
         HuSndSeVoicesStop();
@@ -588,8 +589,8 @@ str800D5298 *HuSndConfigGet(void) {
 }
 
 // Copies the sound configuration out.
-void HuSndConfigCopy(str800D5298 *arg0) {
-    bcopy(HuSndConfigGet(), arg0, 0x6C);
+void HuSndConfigCopy(str800D5298 *dst) {
+    bcopy(HuSndConfigGet(), dst, 0x6C);
 }
 
 // Returns the number of reverb presets read from the FXD0 data.
@@ -613,35 +614,35 @@ s16 func_80000F10_main(void) {
 }
 
 // Sets mono (1) or stereo (0) and marks every effect channel to redo its pan.
-void HuSndMonoSet(u32 arg0) {
-    UnkAudio *audio;
+void HuSndMonoSet(u32 mono) {
+    SfxWork *audio;
     s32 i;
 
-    D_800CB8AC_main = arg0 & 1;
+    D_800CB8AC_main = mono & 1;
     audio = HuSndSeWorkGet();
     if (audio != NULL) {
-        for (i = 0; i < audio->unk14; i++) {
-            if (audio->unk08[i].unk00 & 3) {
-                audio->unk08[i].unk00 |= 0x20;
+        for (i = 0; i < audio->channelNum; i++) {
+            if (audio->channels[i].flags & 3) {
+                audio->channels[i].flags |= 0x20;
             } else {
-                audio->unk08[i].unk00 |= 0x8000;
+                audio->channels[i].flags |= 0x8000;
             }
         }
     }
 }
 
-// Returns a configuration value that is only ever seen cleared here.
+// Returns a configuration value of unknown use (only ever cleared here).
 s16 func_80000FC4_main(void) {
     return HuSndConfigGet()->unk74;
 }
 
 // Reads from cartridge into RAM, in chunks of `chunk` bytes (0 = all at once), and waits for each.
-void HuSndRomRead(s32 arg0, s32 arg1, s32 arg2, s32 chunk) {
+void HuSndRomRead(s32 dstAddr, s32 srcAddr, s32 len, s32 chunk) {
     OSIoMesg mb;
     s32 n;
-    s32 dev = arg1;
-    s32 dram = arg0;
-    s32 size = arg2;
+    s32 dev = srcAddr;
+    s32 dram = dstAddr;
+    s32 size = len;
 
     if (chunk == 0) {
         chunk = size;
@@ -667,8 +668,8 @@ void HuSndRomRead(s32 arg0, s32 arg1, s32 arg2, s32 chunk) {
 }
 
 // Allocates from the sound heap.
-void *HuSndAlloc(s32 arg0) {
-    void *p = alHeapDBAlloc(0, 0, &D_800A9730_main, 1, arg0);
+void *HuSndAlloc(s32 size) {
+    void *p = alHeapDBAlloc(0, 0, &D_800A9730_main, 1, size);
 
     if (p == NULL) {
         HuSndError(0, 1);
@@ -677,8 +678,8 @@ void *HuSndAlloc(s32 arg0) {
 }
 
 // Stores a configuration value returned by func_80000F10_main.
-void func_8000110C_main(s16 arg0) {
-    HuSndConfigGet()->unk72 = arg0;
+void func_8000110C_main(s16 value) {
+    HuSndConfigGet()->unk72 = value;
 }
 
 // Error report hook. Does nothing and returns 0.
@@ -687,99 +688,99 @@ s32 HuSndError(s32 arg0, s32 arg1) {
 }
 
 // Converts a 0-127 volume to the sequence player's 16-bit scale.
-s16 HuSndVolConvert(s32 arg0) {
-    if (arg0 <= 0) {
+s16 HuSndVolConvert(s32 vol) {
+    if (vol <= 0) {
         return 0;
     }
-    return (arg0 << 8) | 0xFF;
+    return (vol << 8) | 0xFF;
 }
 
 // Gives a music slot an instrument bank, copying it from another slot if one already has it.
-void HuSndMusBankLoad(UnkSeqEntry *arg0, s8 bank, s32 arg2) {
-    UnkSeqBankInfo *info;
-    UnkSeqEntry *entry;
+void HuSndMusBankLoad(MusSlot *slot, s8 bank, s32 chunk) {
+    MusBankInfo *info;
+    MusSlot *entry;
     s32 i;
 
-    if (arg0->unk2D != bank) {
-        info = &D_800A97B8_main->unk08[bank];
-        for (i = 0; i < D_800A97B8_main->unk18; i++) {
-            entry = &D_800A97B8_main->unk00[i];
-            if (entry->unk2D == bank) {
-                bcopy(entry->unk08, arg0->unk08, info->size);
-                arg0->unk2D = bank;
+    if (slot->bankNo != bank) {
+        info = &D_800A97B8_main->banks[bank];
+        for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+            entry = &D_800A97B8_main->slots[i];
+            if (entry->bankNo == bank) {
+                bcopy(entry->bankData, slot->bankData, info->size);
+                slot->bankNo = bank;
                 return;
             }
         }
-        HuSndRomRead((s32)arg0->unk08, info->romAddr, info->size, arg2);
-        alBnkfNew((ALBankFile *)arg0->unk08, info->table);
-        arg0->unk2D = bank;
+        HuSndRomRead((s32)slot->bankData, info->romAddr, info->size, chunk);
+        alBnkfNew((ALBankFile *)slot->bankData, info->table);
+        slot->bankNo = bank;
     }
 }
 
 typedef struct UnkStruct_8000124C {
     /* 0x00 */ ALSeqPlayer *seqp;
-    /* 0x04 */ s32 unk4;
+    /* 0x04 */ s32 seqData;
     /* 0x08 */ char unk8[4];
     /* 0x0C */ ALSeq *seq;
     /* 0x10 */ char unk10[8];
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s16 unk1A;
+    /* 0x18 */ s16 loadedSong;
+    /* 0x1A */ s16 song;
 } UnkStruct_8000124C;
 
 void HuSndRomRead(s32, s32, s32, s32);
 void n_alCSeqNew(ALSeq *, s32);
 
 // Loads the requested song into a slot, if it is not already there, and gives it to the player.
-void HuSndMusSeqLoad(UnkStruct_8000124C *arg0) {
-    UnkSeqBank *bank;
+void HuSndMusSeqLoad(UnkStruct_8000124C *slot) {
+    MusSong *song;
 
-    if (arg0->unk18 != arg0->unk1A) {
-        arg0->unk18 = arg0->unk1A;
-        bank = &D_800A97B8_main->unk04[arg0->unk1A];
-        HuSndRomRead(arg0->unk4, bank->unk8, bank->unkC, 0x4000);
+    if (slot->loadedSong != slot->song) {
+        slot->loadedSong = slot->song;
+        song = &D_800A97B8_main->songs[slot->song];
+        HuSndRomRead(slot->seqData, song->romAddr, song->size, 0x4000);
     }
-    n_alCSeqNew(arg0->seq, arg0->unk4);
-    alSeqpSetSeq(arg0->seqp, arg0->seq);
+    n_alCSeqNew(slot->seq, slot->seqData);
+    alSeqpSetSeq(slot->seqp, slot->seq);
 }
 
 typedef struct {
     /* 0x00 */ char unk00[0x2C];
-    /* 0x2C */ s8 unk2C;
+    /* 0x2C */ s8 fadeVol;
     /* 0x2D */ s8 unk2D;
-    /* 0x2E */ s8 unk2E;
-    /* 0x2F */ s8 unk2F;
+    /* 0x2E */ s8 songVol;
+    /* 0x2F */ s8 vol;
 } UnkStruct_800012C4;
 
 // Combines the song, slot, fade and master volumes.
-s32 HuSndMusVolCalc(UnkStruct_800012C4 *arg0) {
-    return D_800A97B8_main->unk1B * arg0->unk2F * arg0->unk2E * arg0->unk2C / 2048383 * D_800A97B8_main->unk1A / 127;
+s32 HuSndMusVolCalc(UnkStruct_800012C4 *slot) {
+    return D_800A97B8_main->fileVol * slot->vol * slot->songVol * slot->fadeVol / 2048383 * D_800A97B8_main->masterVol / 127;
 }
 
 typedef struct UnkStruct_80001348 {
     /* 0x00 */ ALSeqPlayer *seqp;
     /* 0x04 */ char unk04[0x10];
-    /* 0x14 */ s32 unk14;
+    /* 0x14 */ s32 flags;
     /* 0x18 */ char unk18[8];
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s8 unk2C;
+    /* 0x20 */ s32 state;
+    /* 0x24 */ s32 fadeStep;
+    /* 0x28 */ s32 fadeTimer;
+    /* 0x2C */ s8 fadeVol;
 } UnkStruct_80001348;
 
-// Resumes a paused slot, fading in over arg1 frames. Ignored while attribute 0x40 is set.
-void HuSndMusSlotResume(UnkStruct_80001348 *arg0, s32 arg1) {
-    s32 flags = arg0->unk14;
+// Resumes a paused slot, fading in over the given frames. Ignored while attribute 0x40 is set.
+void HuSndMusSlotResume(UnkStruct_80001348 *slot, s32 frames) {
+    s32 flags = slot->flags;
 
     if (!(flags & 0x40)) {
-        arg0->unk14 = flags & ~8;
+        slot->flags = flags & ~8;
         if (!(flags & 1)) {
-            if (arg1 != 0 && arg0->unk28 <= 0) {
-                arg0->unk28 = (arg1 > 0) ? -arg1 : -1;
-                arg0->unk24 = 0x7F000000 / -arg0->unk28;
-                arg0->unk2C = 0;
-                alSeqpSetVol(arg0->seqp, 0);
+            if (frames != 0 && slot->fadeTimer <= 0) {
+                slot->fadeTimer = (frames > 0) ? -frames : -1;
+                slot->fadeStep = 0x7F000000 / -slot->fadeTimer;
+                slot->fadeVol = 0;
+                alSeqpSetVol(slot->seqp, 0);
             }
-            arg0->unk14 |= 0x10;
+            slot->flags |= 0x10;
         }
     }
 }
@@ -789,7 +790,7 @@ typedef struct UnkSeqTrack1408 {
     /* 0x04 */ char unk04[0x10];
     /* 0x14 */ s32 flags;
     /* 0x18 */ char unk18[2];
-    /* 0x1A */ s16 bank;
+    /* 0x1A */ s16 song;
     /* 0x1C */ char unk1C[4];
     /* 0x20 */ s32 state;
     /* 0x24 */ s32 fadeStep;
@@ -828,16 +829,16 @@ void HuSndMusCmdExec(void) {
     s32 i;
     s32 n;
 
-    for (n = 0; n < D_800A97B8_main->unk1E; n++) {
-        msg = (UnkSeqCmd1408 *)&D_800A97B8_main->unk20[n];
-        e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[msg->slot];
+    for (n = 0; n < D_800A97B8_main->cmdNum; n++) {
+        msg = (UnkSeqCmd1408 *)&D_800A97B8_main->cmds[n];
+        e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[msg->slot];
         switch (msg->type) {
             case 0:
                 e->flags |= 2;
                 break;
             case 1:
                 e->flags = (e->flags & ~0x18) | 1;
-                e->bank = msg->arg.s.lo;
+                e->song = msg->arg.s.lo;
                 e->unk32 = 0;
                 break;
             case 2:
@@ -849,8 +850,8 @@ void HuSndMusCmdExec(void) {
                 }
                 break;
             case 3:
-                for (i = 0; i < D_800A97B8_main->unk18; i++) {
-                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[i];
+                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[i];
                     e->vol = msg->arg.b.b3;
                     if (e->flags & 3) {
                         e->flags |= 4;
@@ -860,9 +861,9 @@ void HuSndMusCmdExec(void) {
                 }
                 break;
             case 4:
-                D_800A97B8_main->unk1A = msg->arg.b.b3;
-                for (i = 0; i < D_800A97B8_main->unk18; i++) {
-                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[i];
+                D_800A97B8_main->masterVol = msg->arg.b.b3;
+                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[i];
                     e->fadeTimer = 0;
                     e->fadeVol = 0x7F;
                     alSeqpSetVol(e->seqp, HuSndVolConvert(HuSndMusVolCalc((UnkStruct_800012C4 *)e)));
@@ -876,8 +877,8 @@ void HuSndMusCmdExec(void) {
                 e->flags = 0;
                 break;
             case 7:
-                for (i = 0; i < D_800A97B8_main->unk18; i++) {
-                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[i];
+                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[i];
                     if (!(e->flags & 1)) {
                         alSeqpStop(e->seqp);
                         e->state = 1;
@@ -891,8 +892,8 @@ void HuSndMusCmdExec(void) {
                 e->fadeVol = 0x7F;
                 break;
             case 9:
-                for (i = 0; i < D_800A97B8_main->unk18; i++) {
-                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[i];
+                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[i];
                     if (e->state >= 3) {
                         e->fadeTimer = (msg->arg.i > 0) ? msg->arg.i : 1;
                         e->fadeStep = 0x7F000000 / e->fadeTimer;
@@ -907,8 +908,8 @@ void HuSndMusCmdExec(void) {
                 e->flags = (e->flags | 8) & ~0x10;
                 break;
             case 11:
-                for (i = 0; i < D_800A97B8_main->unk18; i++) {
-                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[i];
+                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[i];
                     if (!(e->flags & 1)) {
                         alSeqpStop(e->seqp);
                     }
@@ -919,8 +920,8 @@ void HuSndMusCmdExec(void) {
                 HuSndMusSlotResume((UnkStruct_80001348 *)e, msg->arg.i);
                 break;
             case 13:
-                for (i = 0; i < D_800A97B8_main->unk18; i++) {
-                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[i];
+                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+                    e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[i];
                     if (e->flags & 8) {
                         HuSndMusSlotResume((UnkStruct_80001348 *)e, msg->arg.i);
                     }
@@ -940,11 +941,11 @@ void HuSndMusCmdExec(void) {
                 break;
             case 15:
                 e->flags = (e->flags & ~0x18) | 1;
-                e->bank = msg->arg.s.lo;
+                e->song = msg->arg.s.lo;
                 e->unk32 = 1;
-                for (i = 0; i < D_800A97B8_main->unk18; i++) {
+                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
                     if (i != msg->slot) {
-                        e = (UnkSeqTrack1408 *)&D_800A97B8_main->unk00[i];
+                        e = (UnkSeqTrack1408 *)&D_800A97B8_main->slots[i];
                         if (e->state >= 2) {
                             if (e->state == 4) {
                                 alSeqpStop(e->seqp);
@@ -952,7 +953,7 @@ void HuSndMusCmdExec(void) {
                             e->flags = (e->flags | 8) & ~0x10;
                             e->fadeTimer = 0;
                             e->unk30 = msg->slot;
-                            e->unk31 = D_800A97B8_main->unk04[e->bank].unk4[0];
+                            e->unk31 = D_800A97B8_main->songs[e->song].resumeTime[0];
                             e->flags |= 0x40;
                         }
                     }
@@ -960,33 +961,33 @@ void HuSndMusCmdExec(void) {
                 break;
         }
     }
-    D_800A97B8_main->unk1E = 0;
+    D_800A97B8_main->cmdNum = 0;
 }
 
 
 typedef struct UnkStruct_80001ADC {
     /* 0x00 */ ALCSPlayer *seqp;
     /* 0x04 */ char unk04[0x18];
-    /* 0x1C */ s32 state;
-    /* 0x20 */ s32 unk20;
+    /* 0x1C */ s32 playerState;
+    /* 0x20 */ s32 state;
 } UnkStruct_80001ADC;
 
 // Updates a slot's state from its sequence player.
-void HuSndMusStateUpdate(UnkStruct_80001ADC *arg0) {
-    s32 state = alCSPGetState(arg0->seqp);
+void HuSndMusStateUpdate(UnkStruct_80001ADC *slot) {
+    s32 state = alCSPGetState(slot->seqp);
 
-    arg0->state = state;
+    slot->playerState = state;
     switch (state) {
         case 1:
-            if (arg0->unk20 != 1) {
-                arg0->unk20 = 4;
+            if (slot->state != 1) {
+                slot->state = 4;
             }
             break;
         case 2:
-            arg0->unk20 = 1;
+            slot->state = 1;
             break;
         default:
-            arg0->unk20 = 0;
+            slot->state = 0;
             break;
     }
 }
@@ -994,32 +995,32 @@ void HuSndMusStateUpdate(UnkStruct_80001ADC *arg0) {
 typedef struct {
     /* 0x00 */ ALSeqPlayer *seqp;
     /* 0x04 */ char unk04[0x10];
-    /* 0x14 */ s32 unk14;
+    /* 0x14 */ s32 flags;
     /* 0x18 */ char unk18[4];
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
+    /* 0x1C */ s32 playerState;
+    /* 0x20 */ s32 state;
 } UnkStruct_80001B44;
 
 // Applies a slot's pause and resume flags.
-void HuSndMusPlayUpdate(UnkStruct_80001B44 *arg0) {
-    if (arg0->unk1C < 3) {
-        if (arg0->unk1C > 0) {
-            if (arg0->unk14 & 0x10) {
-                arg0->unk20 = 4;
+void HuSndMusPlayUpdate(UnkStruct_80001B44 *slot) {
+    if (slot->playerState < 3) {
+        if (slot->playerState > 0) {
+            if (slot->flags & 0x10) {
+                slot->state = 4;
             }
-            if (arg0->unk14 & 8) {
-                arg0->unk20 = 2;
+            if (slot->flags & 8) {
+                slot->state = 2;
             }
             return;
         }
     }
-    if (arg0->unk14 & 8) {
-        arg0->unk20 = 2;
+    if (slot->flags & 8) {
+        slot->state = 2;
     }
-    if (arg0->unk14 & 0x10) {
-        alSeqpPlay(arg0->seqp);
-        arg0->unk14 &= ~0x10;
-        arg0->unk20 = 4;
+    if (slot->flags & 0x10) {
+        alSeqpPlay(slot->seqp);
+        slot->flags &= ~0x10;
+        slot->state = 4;
     }
 }
 
@@ -1028,110 +1029,110 @@ typedef struct UnkStruct_80001BEC {
     /* 0x04 */ char unk04[4];
     /* 0x08 */ ALBankFile *bankFile;
     /* 0x0C */ char unk0C[8];
-    /* 0x14 */ s32 unk14;
+    /* 0x14 */ s32 flags;
     /* 0x18 */ char unk18[2];
-    /* 0x1A */ s16 unk1A;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
+    /* 0x1A */ s16 song;
+    /* 0x1C */ s32 playerState;
+    /* 0x20 */ s32 state;
     /* 0x24 */ char unk24[4];
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ s8 unk2C;
+    /* 0x28 */ s32 fadeTimer;
+    /* 0x2C */ s8 fadeVol;
     /* 0x2D */ char unk2D[1];
-    /* 0x2E */ s8 unk2E;
-    /* 0x2F */ s8 unk2F;
+    /* 0x2E */ s8 songVol;
+    /* 0x2F */ s8 vol;
 } UnkStruct_80001BEC;
 
 // Starts a requested song. A slot that is still playing is stopped first.
-void HuSndMusStartUpdate(UnkStruct_80001BEC *arg0) {
-    UnkSeqBank *bank;
+void HuSndMusStartUpdate(UnkStruct_80001BEC *slot) {
+    MusSong *song;
     s32 vol;
     s32 flags;
 
-    if (arg0->unk14 & 1) {
-        arg0->unk20 = 3;
-        if (arg0->unk1C == 1) {
-            alSeqpStop(arg0->seqp);
-        } else if (arg0->unk1C != 2) {
-            bank = &D_800A97B8_main->unk04[arg0->unk1A];
-            HuSndMusBankLoad((UnkSeqEntry *)arg0, bank->unk3, 0x4000);
-            alSeqpSetBank(arg0->seqp, arg0->bankFile->bankArray[bank->unk2]);
-            HuSndMusSeqLoad((UnkStruct_8000124C *)arg0);
-            arg0->unk2E = bank->unk1;
-            if (!(arg0->unk14 & 4)) {
-                arg0->unk2F = 0x7F;
+    if (slot->flags & 1) {
+        slot->state = 3;
+        if (slot->playerState == 1) {
+            alSeqpStop(slot->seqp);
+        } else if (slot->playerState != 2) {
+            song = &D_800A97B8_main->songs[slot->song];
+            HuSndMusBankLoad((MusSlot *)slot, song->bankNo, 0x4000);
+            alSeqpSetBank(slot->seqp, slot->bankFile->bankArray[song->instBank]);
+            HuSndMusSeqLoad((UnkStruct_8000124C *)slot);
+            slot->songVol = song->vol;
+            if (!(slot->flags & 4)) {
+                slot->vol = 0x7F;
             }
-            if (!(arg0->unk14 & 0x20)) {
-                arg0->unk2C = 0x7F;
-                arg0->unk28 = 0;
-                vol = HuSndMusVolCalc((UnkStruct_800012C4 *)arg0);
+            if (!(slot->flags & 0x20)) {
+                slot->fadeVol = 0x7F;
+                slot->fadeTimer = 0;
+                vol = HuSndMusVolCalc((UnkStruct_800012C4 *)slot);
             } else {
                 vol = 0;
             }
-            alSeqpSetVol(arg0->seqp, HuSndVolConvert(vol));
-            flags = arg0->unk14;
-            arg0->unk14 = flags & ~0x67;
+            alSeqpSetVol(slot->seqp, HuSndVolConvert(vol));
+            flags = slot->flags;
+            slot->flags = flags & ~0x67;
             if (!(flags & 8)) {
-                alSeqpPlay(arg0->seqp);
-                arg0->unk20 = 4;
+                alSeqpPlay(slot->seqp);
+                slot->state = 4;
             }
         }
     }
 }
 
 // Steps a slot's fade. The player is stopped when a fade out reaches the end.
-void HuSndMusFadeUpdate(UnkStruct_80001348 *arg0) {
+void HuSndMusFadeUpdate(UnkStruct_80001348 *slot) {
     s32 vol;
 
-    if (arg0->unk28 > 0) {
-        arg0->unk28--;
-        if (arg0->unk28 != 0) {
-            vol = (arg0->unk24 * arg0->unk28) >> 24;
-            if (vol != arg0->unk2C) {
-                arg0->unk2C = vol;
-                alSeqpSetVol(arg0->seqp, HuSndVolConvert(HuSndMusVolCalc((UnkStruct_800012C4 *)arg0)));
+    if (slot->fadeTimer > 0) {
+        slot->fadeTimer--;
+        if (slot->fadeTimer != 0) {
+            vol = (slot->fadeStep * slot->fadeTimer) >> 24;
+            if (vol != slot->fadeVol) {
+                slot->fadeVol = vol;
+                alSeqpSetVol(slot->seqp, HuSndVolConvert(HuSndMusVolCalc((UnkStruct_800012C4 *)slot)));
             }
         } else {
-            alSeqpStop(arg0->seqp);
-            arg0->unk20 = 1;
+            alSeqpStop(slot->seqp);
+            slot->state = 1;
         }
     }
-    if (arg0->unk28 < 0) {
-        arg0->unk28++;
-        if (arg0->unk28 != 0) {
-            vol = 0x7F - ((-arg0->unk28 * arg0->unk24) >> 24);
+    if (slot->fadeTimer < 0) {
+        slot->fadeTimer++;
+        if (slot->fadeTimer != 0) {
+            vol = 0x7F - ((-slot->fadeTimer * slot->fadeStep) >> 24);
         } else {
             vol = 0x7F;
         }
-        if (vol != arg0->unk2C) {
-            arg0->unk2C = vol;
-            alSeqpSetVol(arg0->seqp, HuSndVolConvert(HuSndMusVolCalc((UnkStruct_800012C4 *)arg0)));
+        if (vol != slot->fadeVol) {
+            slot->fadeVol = vol;
+            alSeqpSetVol(slot->seqp, HuSndVolConvert(HuSndMusVolCalc((UnkStruct_800012C4 *)slot)));
         }
     }
 }
 
 typedef struct UnkSeqInitCfg {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ s32 unk08;
+    /* 0x08 */ s32 mbfRom;
     /* 0x0C */ char unk0C[0x40];
-    /* 0x4C */ s32 unk4C;
-    /* 0x50 */ s32 unk50;
+    /* 0x4C */ s32 seqVoiceNum;
+    /* 0x50 */ s32 seqEventNum;
 } UnkSeqInitCfg;
 
 void n_alCSPNew(ALSeqPlayer *seqp, ALSeqpConfig *config);
 ALMicroTime HuSndOscInit(void **oscState, f32 *initVal, u8 type, u8 rate, u8 depth, u8 delay);
 ALMicroTime HuSndOscUpdate(void *oscState, f32 *updateVal);
-void HuSndOscStop(UnkSeqNode *node);
+void HuSndOscStop(OscNode *node);
 
 // Loads the song and bank tables from the MBF0 file and creates one sequence player per slot.
-s32 HuSndMusInit(void *arg0, ALHeap *heap, s32 count, s32 arg3) {
-    UnkSeqInitCfg *cfg = arg0;
+s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol) {
+    UnkSeqInitCfg *cfg = setup;
     s32 rom;
     s32 sizes[5];
     ALSeqpConfig config;
-    UnkSeqEntry *e;
-    UnkSeqBank *b;
-    UnkSeqBankInfo *info;
-    UnkSeqNode *node;
+    MusSlot *e;
+    MusSong *b;
+    MusBankInfo *info;
+    OscNode *node;
     u8 *buf;
     s32 i;
     s32 nbanks;
@@ -1139,54 +1140,54 @@ s32 HuSndMusInit(void *arg0, ALHeap *heap, s32 count, s32 arg3) {
     s32 maxSize;
     s32 tmp;
 
-    if (count == 0) {
+    if (songNum == 0) {
         D_800A97B8_main = NULL;
         return 0;
     }
-    D_800A97B8_main = HuSndAlloc(sizeof(UnkSeq));
+    D_800A97B8_main = HuSndAlloc(sizeof(MusWork));
     if (D_800A97B8_main == NULL) {
         return 1;
     }
     bzero(sizes, sizeof(sizes));
-    tmp = count * sizeof(UnkSeqBank);
-    D_800A97B8_main->unk04 = HuSndAlloc(tmp);
-    if (D_800A97B8_main->unk04 == NULL) {
+    tmp = songNum * sizeof(MusSong);
+    D_800A97B8_main->songs = HuSndAlloc(tmp);
+    if (D_800A97B8_main->songs == NULL) {
         return 2;
     }
-    rom = cfg->unk08 + 0x40;
-    HuSndRomRead((s32)D_800A97B8_main->unk04, rom, tmp, 0);
+    rom = cfg->mbfRom + 0x40;
+    HuSndRomRead((s32)D_800A97B8_main->songs, rom, tmp, 0);
     nbanks = 0;
     nslots = 0;
-    for (i = 0; i < count; i++) {
-        b = &D_800A97B8_main->unk04[i];
-        if (b->unk8 != 0 && b->unkC != 0) {
-            b->unk8 += cfg->unk08;
-            tmp = b->unk0 & 0xF;
+    for (i = 0; i < songNum; i++) {
+        b = &D_800A97B8_main->songs[i];
+        if (b->romAddr != 0 && b->size != 0) {
+            b->romAddr += cfg->mbfRom;
+            tmp = b->slotType & 0xF;
             if (nslots < tmp) {
                 nslots = tmp;
             }
-            if (sizes[tmp] < b->unkC) {
-                sizes[tmp] = b->unkC;
+            if (sizes[tmp] < b->size) {
+                sizes[tmp] = b->size;
             }
-            if (nbanks < b->unk3) {
-                nbanks = b->unk3;
+            if (nbanks < b->bankNo) {
+                nbanks = b->bankNo;
             }
         }
     }
     nbanks++;
     nslots++;
-    tmp = nbanks * sizeof(UnkSeqBankInfo);
-    D_800A97B8_main->unk08 = HuSndAlloc(tmp);
-    if (D_800A97B8_main->unk08 == NULL) {
+    tmp = nbanks * sizeof(MusBankInfo);
+    D_800A97B8_main->banks = HuSndAlloc(tmp);
+    if (D_800A97B8_main->banks == NULL) {
         return 3;
     }
-    rom = cfg->unk08 + 0x40 + count * sizeof(UnkSeqBank);
-    HuSndRomRead((s32)D_800A97B8_main->unk08, rom, tmp, 0);
+    rom = cfg->mbfRom + 0x40 + songNum * sizeof(MusSong);
+    HuSndRomRead((s32)D_800A97B8_main->banks, rom, tmp, 0);
     maxSize = 0;
     for (i = 0; i < nbanks; i++) {
-        info = &D_800A97B8_main->unk08[i];
-        info->romAddr += cfg->unk08;
-        info->table += cfg->unk08;
+        info = &D_800A97B8_main->banks[i];
+        info->romAddr += cfg->mbfRom;
+        info->table += cfg->mbfRom;
         if (maxSize < info->size) {
             maxSize = info->size;
         }
@@ -1201,87 +1202,87 @@ s32 HuSndMusInit(void *arg0, ALHeap *heap, s32 count, s32 arg3) {
     } else {
         buf = NULL;
     }
-    config.maxVoices = cfg->unk4C;
-    config.maxEvents = cfg->unk50;
+    config.maxVoices = cfg->seqVoiceNum;
+    config.maxEvents = cfg->seqEventNum;
     config.maxChannels = 16;
     config.debugFlags = 0;
     config.heap = heap;
     config.initOsc = HuSndOscInit;
     config.updateOsc = HuSndOscUpdate;
     config.stopOsc = HuSndOscStop;
-    D_800A97B8_main->unk00 = HuSndAlloc(nslots * sizeof(UnkSeqEntry));
-    if (D_800A97B8_main->unk00 == NULL) {
+    D_800A97B8_main->slots = HuSndAlloc(nslots * sizeof(MusSlot));
+    if (D_800A97B8_main->slots == NULL) {
         return 5;
     }
     for (i = 0; i < nslots; i++) {
-        e = &D_800A97B8_main->unk00[i];
-        e->unk14 = 0;
-        e->unk20 = 0;
-        e->unk28 = 0;
-        e->unk18 = -1;
-        e->unk00 = HuSndAlloc(0x7C);
-        if (e->unk00 == NULL) {
+        e = &D_800A97B8_main->slots[i];
+        e->flags = 0;
+        e->state = 0;
+        e->fadeTimer = 0;
+        e->loadedSong = -1;
+        e->seqp = HuSndAlloc(0x7C);
+        if (e->seqp == NULL) {
             return 6;
         }
-        n_alCSPNew(e->unk00, &config);
-        e->unk0C = HuSndAlloc(0xF8);
-        if (e->unk0C == NULL) {
+        n_alCSPNew(e->seqp, &config);
+        e->seq = HuSndAlloc(0xF8);
+        if (e->seq == NULL) {
             return 7;
         }
         if (sizes[i] & 1) {
             sizes[i]++;
         }
-        e->unk04 = HuSndAlloc(sizes[i]);
-        if (e->unk04 == NULL) {
+        e->seqData = HuSndAlloc(sizes[i]);
+        if (e->seqData == NULL) {
             return 8;
         }
-        e->unk10 = sizes[i];
+        e->seqSize = sizes[i];
         if (buf != NULL) {
-            e->unk08 = buf;
-            e->unk2D = 0;
+            e->bankData = buf;
+            e->bankNo = 0;
         } else {
-            e->unk08 = HuSndAlloc(maxSize);
-            if (e->unk08 == NULL) {
+            e->bankData = HuSndAlloc(maxSize);
+            if (e->bankData == NULL) {
                 return 9;
             }
-            e->unk2D = -1;
-            D_800A97B8_main->unk18 = i;
+            e->bankNo = -1;
+            D_800A97B8_main->slotNum = i;
             HuSndMusBankLoad(e, 0, 0);
         }
     }
-    tmp = nslots * cfg->unk4C;
-    D_800A97B8_main->unk0C = HuSndAlloc(tmp * sizeof(UnkSeqEvt));
-    if (D_800A97B8_main->unk0C == NULL) {
+    tmp = nslots * cfg->seqVoiceNum;
+    D_800A97B8_main->oscPool = HuSndAlloc(tmp * sizeof(OscBlock));
+    if (D_800A97B8_main->oscPool == NULL) {
         return 10;
     }
-    node = D_800A97B8_main->unk10 = (UnkSeqNode *)D_800A97B8_main->unk0C;
+    node = D_800A97B8_main->freeOsc = (OscNode *)D_800A97B8_main->oscPool;
     tmp--;
     for (i = 0; i < tmp; i++) {
-        node->next = (UnkSeqNode *)&D_800A97B8_main->unk0C[i + 1];
+        node->next = (OscNode *)&D_800A97B8_main->oscPool[i + 1];
         node = node->next;
     }
     node->next = NULL;
-    D_800A97B8_main->unk18 = nslots;
-    D_800A97B8_main->unk1C = count;
-    D_800A97B8_main->unk1B = arg3;
-    D_800A97B8_main->unk1A = 0x7F;
-    D_800A97B8_main->unk1E = 0;
-    D_800A97B8_main->unk14.half.unk14 = 0;
-    D_800A97B8_main->unk14.half.unk16 = 0;
+    D_800A97B8_main->slotNum = nslots;
+    D_800A97B8_main->songNum = songNum;
+    D_800A97B8_main->fileVol = fileVol;
+    D_800A97B8_main->masterVol = 0x7F;
+    D_800A97B8_main->cmdNum = 0;
+    D_800A97B8_main->lock.half.lockF = 0;
+    D_800A97B8_main->lock.half.updatingF = 0;
     return 0;
 }
 
 // Queues a music command for the sound update.
-void HuSndMusCmdPush(s32 arg0, s32 arg1, s32 arg2) {
+void HuSndMusCmdPush(s32 slot, s32 type, s32 arg) {
     s32 mask = osSetIntMask(1);
-    UnkSeqMsg *msg = &D_800A97B8_main->unk20[D_800A97B8_main->unk1E];
+    MusCmd *msg = &D_800A97B8_main->cmds[D_800A97B8_main->cmdNum];
 
-    msg->unk00 = arg1;
-    msg->unk01 = arg0;
-    msg->unk04 = arg2;
-    if (++D_800A97B8_main->unk1E >= 64) {
+    msg->type = type;
+    msg->slot = slot;
+    msg->arg = arg;
+    if (++D_800A97B8_main->cmdNum >= 64) {
         HuSndError(0, 0x100);
-        D_800A97B8_main->unk1E = 0;
+        D_800A97B8_main->cmdNum = 0;
     }
     osSetIntMask(mask);
 }
@@ -1290,49 +1291,49 @@ void HuSndMusCmdExec(void);
 
 // Per-frame music update: commands, then state, start, pause and fade for each slot.
 void HuSndMusUpdate(void) {
-    UnkSeqEntry *e;
+    MusSlot *e;
     s32 i;
 
-    if (D_800A97B8_main != NULL && D_800A97B8_main->unk14.word == 0) {
-        D_800A97B8_main->unk14.half.unk16 = 1;
+    if (D_800A97B8_main != NULL && D_800A97B8_main->lock.word == 0) {
+        D_800A97B8_main->lock.half.updatingF = 1;
         HuSndMusCmdExec();
-        D_800A97B8_main->unk19 = 0;
-        for (i = 0; i < D_800A97B8_main->unk18; i++) {
-            e = &D_800A97B8_main->unk00[i];
+        D_800A97B8_main->busyNum = 0;
+        for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+            e = &D_800A97B8_main->slots[i];
             HuSndMusStateUpdate((UnkStruct_80001ADC *)e);
             HuSndMusStartUpdate((UnkStruct_80001BEC *)e);
             HuSndMusPlayUpdate((UnkStruct_80001B44 *)e);
-            if ((e->unk14 & 0x40) && D_800A97B8_main->unk00[e->unk30].unk20 < 2) {
-                e->unk14 &= ~0x40;
-                HuSndMusSlotResume((UnkStruct_80001348 *)e, e->unk31 * 10);
+            if ((e->flags & 0x40) && D_800A97B8_main->slots[e->waitSlot].state < 2) {
+                e->flags &= ~0x40;
+                HuSndMusSlotResume((UnkStruct_80001348 *)e, e->resumeTime * 10);
             }
-            if (e->unk20 >= 2) {
-                D_800A97B8_main->unk19++;
+            if (e->state >= 2) {
+                D_800A97B8_main->busyNum++;
             }
-            if (e->unk20 >= 3) {
+            if (e->state >= 3) {
                 HuSndMusFadeUpdate((UnkStruct_80001348 *)e);
             }
         }
-        D_800A97B8_main->unk14.half.unk16 = 0;
+        D_800A97B8_main->lock.half.updatingF = 0;
     }
 }
 
 // Stops and deletes every sequence player.
 void HuSndMusPlayersKill(void) {
-    UnkSeqEntry *entry;
+    MusSlot *entry;
     s32 i;
 
     if (D_800A97B8_main != NULL) {
-        for (i = 0; i < D_800A97B8_main->unk18; i++) {
-            entry = &D_800A97B8_main->unk00[i];
-            alSeqpStop(entry->unk00);
-            n_alSeqpDelete(entry->unk00);
+        for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+            entry = &D_800A97B8_main->slots[i];
+            alSeqpStop(entry->seqp);
+            n_alSeqpDelete(entry->seqp);
         }
     }
 }
 
 // Returns the music driver's work area.
-UnkSeq *HuSndMusWorkGet(void) {
+MusWork *HuSndMusWorkGet(void) {
     return D_800A97B8_main;
 }
 
@@ -1341,7 +1342,7 @@ void HuSndMusWorkClear(void) {
     D_800A97B8_main = NULL;
 }
 
-typedef struct UnkOsc2A28 {
+typedef struct MusOsc {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ u8 type;
     /* 0x05 */ u8 phase;
@@ -1361,21 +1362,21 @@ typedef struct UnkOsc2A28 {
         f32 f;
         s32 i;
     } b;
-} UnkOsc2A28;
+} MusOsc;
 
 f32 HuSndOscDepthCents(u8 arg0);
 
 // Starts a vibrato or tremolo oscillator for the sequence player.
 ALMicroTime HuSndOscInit(void **oscState, f32 *initVal, u8 type, u8 rate, u8 depth, u8 delay) {
-    UnkSeqNode *node;
-    UnkOsc2A28 *osc;
+    OscNode *node;
+    MusOsc *osc;
     ALMicroTime deltaTime = 0;
-    s32 cents;
+    s32 amount;
 
-    node = D_800A97B8_main->unk10;
+    node = D_800A97B8_main->freeOsc;
     if (node != NULL) {
-        osc = (UnkOsc2A28 *)node;
-        D_800A97B8_main->unk10 = node->next;
+        osc = (MusOsc *)node;
+        D_800A97B8_main->freeOsc = node->next;
         osc->type = type;
         *oscState = osc;
         deltaTime = delay << 14;
@@ -1443,22 +1444,22 @@ ALMicroTime HuSndOscInit(void **oscState, f32 *initVal, u8 type, u8 rate, u8 dep
             case 0x81:
                 osc->count = osc->period = 256 - rate;
                 osc->phase = 0;
-                cents = HuSndOscDepthCents(depth);
-                osc->a.f = alCents2Ratio(-cents);
-                *initVal = osc->b.f = alCents2Ratio(cents);
+                amount = HuSndOscDepthCents(depth);
+                osc->a.f = alCents2Ratio(-amount);
+                *initVal = osc->b.f = alCents2Ratio(amount);
                 break;
             case 0x82:
                 osc->count = osc->period = 256 - rate;
-                cents = HuSndOscDepthCents(depth);
-                osc->a.i = cents;
-                osc->b.i = cents * 2;
+                amount = HuSndOscDepthCents(depth);
+                osc->a.i = amount;
+                osc->b.i = amount * 2;
                 *initVal = alCents2Ratio(osc->a.i);
                 break;
             case 0x83:
                 osc->count = osc->period = 256 - rate;
-                cents = HuSndOscDepthCents(depth);
-                osc->a.i = -cents;
-                osc->b.i = cents * 2;
+                amount = HuSndOscDepthCents(depth);
+                osc->a.i = -amount;
+                osc->b.i = amount * 2;
                 *initVal = alCents2Ratio(osc->a.i);
                 break;
             case 0x84:
@@ -1471,33 +1472,33 @@ ALMicroTime HuSndOscInit(void **oscState, f32 *initVal, u8 type, u8 rate, u8 dep
             case 0x85:
                 osc->count = osc->period = 256 - rate;
                 osc->phase = 0;
-                cents = HuSndOscDepthCents(depth);
-                osc->a.f = alCents2Ratio(-cents);
-                osc->b.f = alCents2Ratio(cents);
+                amount = HuSndOscDepthCents(depth);
+                osc->a.f = alCents2Ratio(-amount);
+                osc->b.f = alCents2Ratio(amount);
                 *initVal = 1.0f;
                 break;
             case 0x86:
                 osc->count = osc->period = 256 - rate;
                 osc->phase = 1;
-                cents = HuSndOscDepthCents(depth);
-                osc->a.f = alCents2Ratio(-cents);
-                osc->b.f = alCents2Ratio(cents);
+                amount = HuSndOscDepthCents(depth);
+                osc->a.f = alCents2Ratio(-amount);
+                osc->b.f = alCents2Ratio(amount);
                 *initVal = 1.0f;
                 break;
             case 0x87:
                 osc->period = 256 - rate;
                 osc->count = 0;
-                cents = HuSndOscDepthCents(depth);
-                osc->a.i = cents;
-                osc->b.i = cents * 2;
+                amount = HuSndOscDepthCents(depth);
+                osc->a.i = amount;
+                osc->b.i = amount * 2;
                 *initVal = 1.0f;
                 break;
             case 0x88:
                 osc->period = 256 - rate;
                 osc->count = 0;
-                cents = HuSndOscDepthCents(depth);
-                osc->a.i = -cents;
-                osc->b.i = cents * 2;
+                amount = HuSndOscDepthCents(depth);
+                osc->a.i = -amount;
+                osc->b.i = amount * 2;
                 *initVal = 1.0f;
                 break;
             case 0x89:
@@ -1520,7 +1521,7 @@ f32 sinf(f32);
 
 // Advances an oscillator and returns the time until its next update.
 ALMicroTime HuSndOscUpdate(void *oscState, f32 *out) {
-    UnkOsc2A28 *osc = oscState;
+    MusOsc *osc = oscState;
     f32 t;
     s32 delta = 16000;
 
@@ -1721,257 +1722,257 @@ ALMicroTime HuSndOscUpdate(void *oscState, f32 *out) {
 
 
 // Returns an oscillator to the free list.
-void HuSndOscStop(UnkSeqNode *node) {
-    node->next = D_800A97B8_main->unk10;
-    D_800A97B8_main->unk10 = node;
+void HuSndOscStop(OscNode *node) {
+    node->next = D_800A97B8_main->freeOsc;
+    D_800A97B8_main->freeOsc = node;
 }
 
 // Converts an oscillator depth value to an amount in cents.
-f32 HuSndOscDepthCents(u8 arg0) {
+f32 HuSndOscDepthCents(u8 depth) {
     f32 base = 1.0309929847717285f;
     f32 result = 1.0f;
 
-    while (arg0 != 0) {
-        if (arg0 & 1) {
+    while (depth != 0) {
+        if (depth & 1) {
             result *= base;
         }
-        arg0 >>= 1;
+        depth >>= 1;
         base *= base;
     }
     return result;
 }
 
 // Starts a song in its default slot.
-s32 HuSndMusStart(s32 arg0) {
-    return HuSndMusStartEx(arg0, 0);
+s32 HuSndMusStart(s32 songNo) {
+    return HuSndMusStartEx(songNo, 0);
 }
 
 // Starts a song with optional slot, volume and fade-in. Returns the slot, or -1.
-s32 HuSndMusStartEx(s32 id, UnkSeqPlayParams *params) {
-    UnkSeq *seq = HuSndMusWorkGet();
-    UnkSeqEntry *entry;
+s32 HuSndMusStartEx(s32 songNo, MusPlayParams *params) {
+    MusWork *seq = HuSndMusWorkGet();
+    MusSlot *entry;
     s32 slot;
-    s32 type;
+    s32 cmd;
 
     if (seq == NULL) {
         return 0;
     }
-    if (id >= seq->unk1C) {
+    if (songNo >= seq->songNum) {
         return -1;
     }
-    slot = seq->unk04[id].unk0 & 0xF;
-    type = (seq->unk04[id].unk0 & 0xF0) ? 0xF : 1;
-    entry = &seq->unk00[slot];
+    slot = seq->songs[songNo].slotType & 0xF;
+    cmd = (seq->songs[songNo].slotType & 0xF0) ? 0xF : 1;
+    entry = &seq->slots[slot];
     if (params != NULL) {
         if (params->flags & 1) {
             slot = params->slot;
-            if (slot >= seq->unk18) {
+            if (slot >= seq->slotNum) {
                 return -1;
             }
-            entry = &seq->unk00[slot];
+            entry = &seq->slots[slot];
         }
         if (params->flags & 2) {
-            type = params->unk08 ? 0xF : 1;
+            cmd = params->jingle ? 0xF : 1;
         }
         HuSndMusCmdPush(slot, 0, 0);
         if (params->flags & 4) {
-            entry->unk2F = params->unk0C;
-            HuSndMusCmdPush(slot, 2, params->unk0C);
+            entry->vol = params->vol;
+            HuSndMusCmdPush(slot, 2, params->vol);
         }
         if (params->flags & 8) {
-            HuSndMusCmdPush(slot, 0xE, params->unk10);
+            HuSndMusCmdPush(slot, 0xE, params->fadeIn);
         }
     }
-    if (seq->unk04[id].unkC > entry->unk10) {
+    if (seq->songs[songNo].size > entry->seqSize) {
         return -1;
     }
-    seq->unk14.half.unk14 = 1;
-    HuSndMusCmdPush(slot, type, id);
-    entry->unk20 = 3;
-    seq->unk14.half.unk14 = 0;
+    seq->lock.half.lockF = 1;
+    HuSndMusCmdPush(slot, cmd, songNo);
+    entry->state = 3;
+    seq->lock.half.lockF = 0;
     return slot;
 }
 
 // Returns a slot's state (0 idle, 1 stopping, 2 paused, 3 starting, 4 playing).
-s32 HuSndMusStateGet(s32 arg0) {
-    UnkSeq *seq = HuSndMusWorkGet();
+s32 HuSndMusStateGet(s32 slotNo) {
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq == NULL) {
         return 0;
     }
-    return seq->unk00[arg0].unk20;
+    return seq->slots[slotNo].state;
 }
 
 // Returns the number of songs.
 s16 HuSndMusNumGet(void) {
-    UnkSeq *seq = HuSndMusWorkGet();
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq == NULL) {
         return 0;
     }
-    return seq->unk1C;
+    return seq->songNum;
 }
 
-// Returns the song field of a slot.
-s16 HuSndMusSlotSongGet(s32 arg0) {
-    UnkSeq *seq = HuSndMusWorkGet();
+// Returns the song loaded in a slot.
+s16 HuSndMusSlotSongGet(s32 slotNo) {
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq == NULL) {
         return 0;
     }
-    return seq->unk00[arg0].unk18;
+    return seq->slots[slotNo].loadedSong;
 }
 
 // Returns the number of music slots.
 s8 HuSndMusSlotNumGet(void) {
-    UnkSeq *seq = HuSndMusWorkGet();
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq == NULL) {
         return 0;
     }
-    return seq->unk18;
+    return seq->slotNum;
 }
 
 // Returns how many slots are busy.
 s8 HuSndMusBusyNumGet(void) {
-    UnkSeq *seq = HuSndMusWorkGet();
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq == NULL) {
         return 0;
     }
-    return seq->unk19;
+    return seq->busyNum;
 }
 
 // Stops a slot, or all of them if slot is negative.
 void HuSndMusStop(s32 slot) {
-    UnkSeq *seq;
-    UnkSeqEntry *e;
+    MusWork *seq;
+    MusSlot *e;
     s32 i;
 
     seq = HuSndMusWorkGet();
     if (seq != NULL) {
         if (slot < 0) {
             HuSndMusCmdPush(0, 7, 0);
-            seq->unk14.half.unk14 = 1;
-            for (i = 0; i < seq->unk18; i++) {
-                e = &seq->unk00[i];
-                if (e->unk20 >= 2) {
-                    e->unk20 = 1;
+            seq->lock.half.lockF = 1;
+            for (i = 0; i < seq->slotNum; i++) {
+                e = &seq->slots[i];
+                if (e->state >= 2) {
+                    e->state = 1;
                 }
             }
         } else {
-            e = &seq->unk00[slot];
-            if (e->unk20 < 2) {
+            e = &seq->slots[slot];
+            if (e->state < 2) {
                 return;
             }
-            seq->unk14.half.unk14 = 1;
+            seq->lock.half.lockF = 1;
             HuSndMusCmdPush(slot, 6, 0);
-            e->unk20 = 1;
+            e->state = 1;
         }
-        seq->unk14.half.unk14 = 0;
+        seq->lock.half.lockF = 0;
     }
 }
 
 // Sets a slot's volume (all slots if negative).
-void HuSndMusVolSet(s32 arg0, s32 vol) {
-    UnkSeq *seq = HuSndMusWorkGet();
-    UnkSeqEntry *entry;
+void HuSndMusVolSet(s32 slotNo, s32 vol) {
+    MusWork *seq = HuSndMusWorkGet();
+    MusSlot *entry;
     s32 i;
 
     if (seq != NULL) {
-        if (arg0 < 0) {
+        if (slotNo < 0) {
             HuSndMusCmdPush(0, 3, vol);
-            for (i = 0; i < seq->unk18; i++) {
-                entry = &seq->unk00[i];
-                if (entry->unk20 >= 2) {
-                    entry->unk2F = vol;
+            for (i = 0; i < seq->slotNum; i++) {
+                entry = &seq->slots[i];
+                if (entry->state >= 2) {
+                    entry->vol = vol;
                 }
             }
         } else {
-            seq->unk00[arg0].unk2F = vol;
-            HuSndMusCmdPush(arg0, 2, vol);
+            seq->slots[slotNo].vol = vol;
+            HuSndMusCmdPush(slotNo, 2, vol);
         }
     }
 }
 
 // Returns a slot's volume.
-s32 HuSndMusVolGet(s32 arg0) {
-    UnkSeq *seq = HuSndMusWorkGet();
+s32 HuSndMusVolGet(s32 slotNo) {
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq == NULL) {
         return 0;
     }
-    return seq->unk00[arg0].unk2F;
+    return seq->slots[slotNo].vol;
 }
 
 // Sets the volume applied to all slots and cancels their fades.
-void HuSndMusMasterVolSet(s32 arg0) {
+void HuSndMusMasterVolSet(s32 vol) {
     if (HuSndMusWorkGet() != 0) {
-        HuSndMusCmdPush(0, 4, arg0);
+        HuSndMusCmdPush(0, 4, vol);
     }
 }
 
 // Sets a slot's tempo in beats per minute.
-void HuSndMusTempoSet(s32 arg0, s32 arg1) {
-    UnkSeq *seq = HuSndMusWorkGet();
+void HuSndMusTempoSet(s32 slotNo, s32 bpm) {
+    MusWork *seq = HuSndMusWorkGet();
     f32 tempo;
 
     if (seq != NULL) {
-        if (arg1 <= 0) {
-            arg1 = 1;
+        if (bpm <= 0) {
+            bpm = 1;
         }
-        tempo = 60.0f / arg1 * 1000.0f * 1000.0f;
-        alSeqpSetTempo(seq->unk00[arg0].unk00, tempo);
+        tempo = 60.0f / bpm * 1000.0f * 1000.0f;
+        alSeqpSetTempo(seq->slots[slotNo].seqp, tempo);
     }
 }
 
 // Returns a playing slot's tempo in beats per minute, else 0.
-s32 HuSndMusTempoGet(s32 arg0) {
-    UnkSeq *seq = HuSndMusWorkGet();
-    UnkSeqEntry *entry;
+s32 HuSndMusTempoGet(s32 slotNo) {
+    MusWork *seq = HuSndMusWorkGet();
+    MusSlot *entry;
     s32 tempo;
 
     if (seq == NULL) {
         return 0;
     }
-    entry = &seq->unk00[arg0];
-    if (entry->unk20 != 4) {
+    entry = &seq->slots[slotNo];
+    if (entry->state != 4) {
         return 0;
     }
-    tempo = alCSPGetTempo((ALCSPlayer *)entry->unk00);
+    tempo = alCSPGetTempo((ALCSPlayer *)entry->seqp);
     if (tempo != 0) {
         tempo = 60.0f / (tempo / 1000000.0f);
     }
     return tempo;
 }
 
-// Fades a slot (or all) out over arg1 frames and stops it.
-void HuSndMusFadeOut(s32 arg0, s32 arg1) {
-    UnkSeq *seq = HuSndMusWorkGet();
+// Fades a slot (or all) out over the given frames and stops it.
+void HuSndMusFadeOut(s32 slotNo, s32 frames) {
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq != NULL) {
-        if (arg0 < 0) {
-            HuSndMusCmdPush(0, 9, arg1);
-        } else if (seq->unk00[arg0].unk20 >= 3) {
-            HuSndMusCmdPush(arg0, 8, arg1);
+        if (slotNo < 0) {
+            HuSndMusCmdPush(0, 9, frames);
+        } else if (seq->slots[slotNo].state >= 3) {
+            HuSndMusCmdPush(slotNo, 8, frames);
         }
     }
 }
 
 // Returns a slot's remaining fade frames.
-s32 HuSndMusFadeTimeGet(s32 arg0) {
-    UnkSeq *seq = HuSndMusWorkGet();
+s32 HuSndMusFadeTimeGet(s32 slotNo) {
+    MusWork *seq = HuSndMusWorkGet();
 
     if (seq == NULL) {
         return 0;
     }
-    return seq->unk00[arg0].unk28;
+    return seq->slots[slotNo].fadeTimer;
 }
 
 // Pauses a slot, or all of them if slot is negative.
 void HuSndMusPause(s32 slot) {
-    UnkSeq *seq;
-    UnkSeqEntry *e;
+    MusWork *seq;
+    MusSlot *e;
     s32 i;
 
     seq = HuSndMusWorkGet();
@@ -1980,37 +1981,37 @@ void HuSndMusPause(s32 slot) {
     }
     if (slot < 0) {
         HuSndMusCmdPush(0, 11, 0);
-        seq->unk14.half.unk14 = 1;
-        for (i = 0; i < seq->unk18; i++) {
-            e = &seq->unk00[i];
-            if (e->unk20 >= 3) {
-                e->unk20 = 2;
+        seq->lock.half.lockF = 1;
+        for (i = 0; i < seq->slotNum; i++) {
+            e = &seq->slots[i];
+            if (e->state >= 3) {
+                e->state = 2;
             }
         }
     } else {
-        e = &seq->unk00[slot];
-        if (e->unk20 < 3) {
+        e = &seq->slots[slot];
+        if (e->state < 3) {
             return;
         }
-        seq->unk14.half.unk14 = 1;
+        seq->lock.half.lockF = 1;
         HuSndMusCmdPush(slot, 10, 0);
-        e->unk20 = 2;
+        e->state = 2;
     }
-    seq->unk14.half.unk14 = 0;
+    seq->lock.half.lockF = 0;
 }
 
-// Resumes a paused slot (or all), fading in over arg1 frames.
-void HuSndMusResume(s32 arg0, s32 arg1) {
-    UnkSeq *seq = HuSndMusWorkGet();
-    UnkSeqEntry *e;
+// Resumes a paused slot (or all), fading in over the given frames.
+void HuSndMusResume(s32 slotNo, s32 frames) {
+    MusWork *seq = HuSndMusWorkGet();
+    MusSlot *e;
 
     if (seq != NULL) {
-        if (arg0 < 0) {
-            HuSndMusCmdPush(0, 13, arg1);
+        if (slotNo < 0) {
+            HuSndMusCmdPush(0, 13, frames);
         } else {
-            e = &seq->unk00[arg0];
-            if (e->unk20 == 2) {
-                HuSndMusCmdPush(arg0, 12, arg1);
+            e = &seq->slots[slotNo];
+            if (e->state == 2) {
+                HuSndMusCmdPush(slotNo, 12, frames);
             }
         }
     }
@@ -2025,63 +2026,63 @@ typedef struct UnkChlInfo {
 } UnkChlInfo;
 
 // Reads a MIDI channel's program, volume, pan and reverb amount while a song plays.
-void HuSndMusChanInfoGet(s32 arg0, s32 chan, UnkChlInfo *info) {
-    UnkSeq *seq = HuSndMusWorkGet();
-    UnkSeqEntry *entry;
+void HuSndMusChanInfoGet(s32 slotNo, s32 chan, UnkChlInfo *info) {
+    MusWork *seq = HuSndMusWorkGet();
+    MusSlot *entry;
 
     if (seq != NULL) {
-        entry = &seq->unk00[arg0];
-        if (entry->unk20 == 4) {
-            info->program = alCSPGetChlProgram((ALCSPlayer *)entry->unk00, chan);
-            info->vol = alCSPGetChlVol((ALCSPlayer *)entry->unk00, chan);
-            info->pan = alCSPGetChlPan((ALCSPlayer *)entry->unk00, chan);
-            info->fxMix = alCSPGetChlFXMix((ALCSPlayer *)entry->unk00, chan);
+        entry = &seq->slots[slotNo];
+        if (entry->state == 4) {
+            info->program = alCSPGetChlProgram((ALCSPlayer *)entry->seqp, chan);
+            info->vol = alCSPGetChlVol((ALCSPlayer *)entry->seqp, chan);
+            info->pan = alCSPGetChlPan((ALCSPlayer *)entry->seqp, chan);
+            info->fxMix = alCSPGetChlFXMix((ALCSPlayer *)entry->seqp, chan);
         }
     }
 }
 
-typedef struct UnkAudioWave {
-    /* 0x00 */ s32 unk00;
+typedef struct SfxWave {
+    /* 0x00 */ s32 base;
     /* 0x04 */ char unk04[5];
-    /* 0x09 */ u8 unk09;
+    /* 0x09 */ u8 loadedF;
     /* 0x0A */ char unk0A[2];
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-} UnkAudioWave;
+    /* 0x0C */ s32 loop;
+    /* 0x10 */ s32 book;
+} SfxWave;
 
-typedef struct UnkAudioSnd {
-    /* 0x00 */ u8 *unk00;
+typedef struct SfxSample {
+    /* 0x00 */ u8 *envelope;
     /* 0x04 */ char unk04[4];
-    /* 0x08 */ u8 *unk08;
+    /* 0x08 */ u8 *wavetable;
     /* 0x0C */ char unk0C[2];
-    /* 0x0E */ u8 unk0E;
+    /* 0x0E */ u8 loadedF;
     /* 0x0F */ char unk0F[1];
-} UnkAudioSnd; // size: 0x10
+} SfxSample; // size: 0x10
 
 // Loads the sound effect sample table and turns its offsets into pointers.
 s32 HuSndSeSampleTblLoad(s32 base, UnkAudioTblHeader *hdr) {
-    UnkAudioSnd *snd;
-    UnkAudioWave *wave;
+    SfxSample *snd;
+    SfxWave *wave;
     s32 i;
 
-    if ((D_800A97BC_main->unk04 = HuSndAlloc(hdr->unk0C)) == NULL) {
+    if ((D_800A97BC_main->samples = HuSndAlloc(hdr->sampleTblSize)) == NULL) {
         return 1;
     }
-    hdr->unk08 += base;
-    HuSndRomRead((s32)D_800A97BC_main->unk04, hdr->unk08, hdr->unk0C, 0);
-    hdr->unk14 += base;
-    for (i = 0; i < hdr->unk04; i++) {
-        snd = &((UnkAudioSnd *)D_800A97BC_main->unk04)[i];
-        if (snd->unk0E == 0) {
-            snd->unk0E = 1;
-            snd->unk00 += (s32)D_800A97BC_main->unk04;
-            wave = (UnkAudioWave *)(snd->unk08 += (s32)D_800A97BC_main->unk04);
-            if (wave->unk09 == 0) {
-                wave->unk09 = 1;
-                wave->unk00 += hdr->unk14;
-                wave->unk10 += (s32)D_800A97BC_main->unk04;
-                if (wave->unk0C != 0) {
-                    wave->unk0C += (s32)D_800A97BC_main->unk04;
+    hdr->sampleTblRom += base;
+    HuSndRomRead((s32)D_800A97BC_main->samples, hdr->sampleTblRom, hdr->sampleTblSize, 0);
+    hdr->waveRom += base;
+    for (i = 0; i < hdr->sampleNum; i++) {
+        snd = &((SfxSample *)D_800A97BC_main->samples)[i];
+        if (snd->loadedF == 0) {
+            snd->loadedF = 1;
+            snd->envelope += (s32)D_800A97BC_main->samples;
+            wave = (SfxWave *)(snd->wavetable += (s32)D_800A97BC_main->samples);
+            if (wave->loadedF == 0) {
+                wave->loadedF = 1;
+                wave->base += hdr->waveRom;
+                wave->book += (s32)D_800A97BC_main->samples;
+                if (wave->loop != 0) {
+                    wave->loop += (s32)D_800A97BC_main->samples;
                 }
             }
         }
@@ -2096,16 +2097,16 @@ s32 HuSndSeTblLoad(u8 *base, UnkAudioTblHeader *hdr) {
     s32 j;
     u8 *src;
 
-    if ((D_800A97BC_main->unk0C = HuSndAlloc(hdr->unk24)) == NULL) {
+    if ((D_800A97BC_main->soundTbl = HuSndAlloc(hdr->soundTblSize)) == NULL) {
         return 1;
     }
-    src = base + hdr->unk20;
-    HuSndRomRead((s32)D_800A97BC_main->unk0C, (s32)src, hdr->unk24, 0);
-    for (i = 0; i < hdr->unk1C; i++) {
-        if (D_800A97BC_main->unk0C[i] != NULL) {
-            grp = (UnkAudioGroup *)(D_800A97BC_main->unk0C[i] += (s32)D_800A97BC_main->unk0C);
-            for (j = 0; j < grp->count; j++) {
-                grp->entries[j].unk00 += (s32)D_800A97BC_main->unk0C;
+    src = base + hdr->soundTblOfs;
+    HuSndRomRead((s32)D_800A97BC_main->soundTbl, (s32)src, hdr->soundTblSize, 0);
+    for (i = 0; i < hdr->soundNum; i++) {
+        if (D_800A97BC_main->soundTbl[i] != NULL) {
+            grp = (UnkAudioGroup *)(D_800A97BC_main->soundTbl[i] += (s32)D_800A97BC_main->soundTbl);
+            for (j = 0; j < grp->partNum; j++) {
+                grp->parts[j].script += (s32)D_800A97BC_main->soundTbl;
             }
         }
     }
@@ -2117,48 +2118,48 @@ s32 HuSndSeEnvTblLoad(u8 *base, UnkAudioTblHeader *hdr) {
     s32 i;
     u8 *src;
 
-    if (hdr->unk28 == 0) {
-        D_800A97BC_main->unk10 = NULL;
+    if (hdr->envNum == 0) {
+        D_800A97BC_main->envTbl = NULL;
         return 0;
     }
-    if ((D_800A97BC_main->unk10 = HuSndAlloc(hdr->unk30)) == NULL) {
+    if ((D_800A97BC_main->envTbl = HuSndAlloc(hdr->envTblSize)) == NULL) {
         return 1;
     }
-    src = base + hdr->unk2C;
-    HuSndRomRead((s32)D_800A97BC_main->unk10, (s32)src, hdr->unk30, 0);
-    for (i = 0; i < hdr->unk28; i++) {
-        if (D_800A97BC_main->unk10[i] != 0) {
-            D_800A97BC_main->unk10[i] += (s32)D_800A97BC_main->unk10;
+    src = base + hdr->envTblOfs;
+    HuSndRomRead((s32)D_800A97BC_main->envTbl, (s32)src, hdr->envTblSize, 0);
+    for (i = 0; i < hdr->envNum; i++) {
+        if (D_800A97BC_main->envTbl[i] != 0) {
+            D_800A97BC_main->envTbl[i] += (s32)D_800A97BC_main->envTbl;
         }
     }
     return 0;
 }
 
 typedef struct UnkSfxLink3FB4 {
-    /* 0x00 */ s32 idx;
-    /* 0x04 */ s32 id;
+    /* 0x00 */ s32 value;
+    /* 0x04 */ s32 startNo;
 } UnkSfxLink3FB4;
 
-typedef struct UnkSfx3FB4 {
+typedef struct SfxCmdChannel {
     /* 0x00 */ s32 flags;
     /* 0x04 */ s32 state;
     /* 0x08 */ char unk08[8];
-    /* 0x10 */ s32 id;
+    /* 0x10 */ s32 startNo;
     /* 0x14 */ char unk14[4];
     /* 0x18 */ s16 pitch;
     /* 0x1A */ s8 vol;
     /* 0x1B */ s8 pan;
     /* 0x1C */ s8 fxmix;
     /* 0x1D */ char unk1D[1];
-    /* 0x1E */ s8 unk1E;
-    /* 0x1F */ s8 count;
+    /* 0x1E */ s8 partNo;
+    /* 0x1F */ s8 linkNum;
     /* 0x20 */ UnkSfxLink3FB4 links[16];
     /* 0xA0 */ char unkA0[0x12];
-    /* 0xB2 */ u8 unkB2;
-    /* 0xB3 */ u8 unkB3;
-    /* 0xB4 */ f32 unkB4;
+    /* 0xB2 */ u8 distVol;
+    /* 0xB3 */ u8 distPan;
+    /* 0xB4 */ f32 distPitch;
     /* 0xB8 */ char unkB8[0x44];
-} UnkSfx3FB4; // size: 0xFC
+} SfxCmdChannel; // size: 0xFC
 
 typedef struct UnkSfxCmd3FB4 {
     /* 0x00 */ s8 type;
@@ -2180,20 +2181,20 @@ typedef struct UnkSfxCmd3FB4 {
     } arg;
 } UnkSfxCmd3FB4; // size: 0x8
 
-struct UnkStruct_800048D0;
-void HuSndSeChanStop(struct UnkStruct_800048D0 *arg0);
+struct SfxStopChannel;
+void HuSndSeChanStop(struct SfxStopChannel *arg0);
 
-#define SFX(i) ((UnkSfx3FB4 *)&D_800A97BC_main->unk08[i])
+#define SFX(i) ((SfxCmdChannel *)&D_800A97BC_main->channels[i])
 
 // Runs the sound effect commands queued since the last frame.
 void HuSndSeCmdExec(void) {
     UnkSfxCmd3FB4 *msg;
-    UnkSfx3FB4 *e;
-    UnkSfx3FB4 *e2;
+    SfxCmdChannel *e;
+    SfxCmdChannel *e2;
     s32 i;
     s32 n;
 
-    for (n = 0; n < D_800A97BC_main->unk38; n++) {
+    for (n = 0; n < D_800A97BC_main->cmdNum; n++) {
         msg = (UnkSfxCmd3FB4 *)&D_800A97BC_main->cmds[n];
         e = SFX(msg->slot);
         switch (msg->type) {
@@ -2203,8 +2204,8 @@ void HuSndSeCmdExec(void) {
                 break;
             case 1:
                 e->flags |= 1;
-                e->unk1E = msg->arg.b.b3 & 0xF;
-                e->count = msg->arg.i >> 4;
+                e->partNo = msg->arg.b.b3 & 0xF;
+                e->linkNum = msg->arg.i >> 4;
                 break;
             case 2:
                 e->vol = msg->arg.b.b3;
@@ -2212,10 +2213,10 @@ void HuSndSeCmdExec(void) {
                     e->flags |= 0x10;
                 } else {
                     e->flags |= 0x4000;
-                    if (e->count != 0) {
-                        for (i = 0; i < e->count; i++) {
-                            e2 = SFX(e->links[i].idx);
-                            if (e2->id == e->links[i].id) {
+                    if (e->linkNum != 0) {
+                        for (i = 0; i < e->linkNum; i++) {
+                            e2 = SFX(e->links[i].value);
+                            if (e2->startNo == e->links[i].startNo) {
                                 e2->vol = msg->arg.b.b3;
                                 e2->flags |= 0x4000;
                             }
@@ -2224,7 +2225,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 4:
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
                     e2 = SFX(i);
                     e2->vol = msg->arg.b.b3;
                     if (e2->flags & 3) {
@@ -2235,15 +2236,15 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 3:
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
                     e2 = SFX(i);
                     if (e2->state == 4) {
                         e2->flags |= 0x4000;
                     }
                 }
-                D_800A97BC_main->unk2F = msg->arg.b.b3;
-                D_800A97BC_main->unk31 = 0x7F;
-                D_800A97BC_main->unk24 = 0;
+                D_800A97BC_main->masterVol = msg->arg.b.b3;
+                D_800A97BC_main->fadeVol = 0x7F;
+                D_800A97BC_main->fadeTimer = 0;
                 break;
             case 5:
                 e->pitch = msg->arg.s.lo;
@@ -2251,10 +2252,10 @@ void HuSndSeCmdExec(void) {
                     e->flags |= 0x40;
                 } else {
                     e->flags |= 0x20000;
-                    if (e->count != 0) {
-                        for (i = 0; i < e->count; i++) {
-                            e2 = SFX(e->links[i].idx);
-                            if (e2->id == e->links[i].id) {
+                    if (e->linkNum != 0) {
+                        for (i = 0; i < e->linkNum; i++) {
+                            e2 = SFX(e->links[i].value);
+                            if (e2->startNo == e->links[i].startNo) {
                                 e2->pitch = msg->arg.s.lo;
                                 e2->flags |= 0x20000;
                             }
@@ -2263,7 +2264,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 6:
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
                     e2 = SFX(i);
                     e2->pitch = msg->arg.s.lo;
                     if (e2->flags & 3) {
@@ -2279,10 +2280,10 @@ void HuSndSeCmdExec(void) {
                     e->flags |= 0x20;
                 } else {
                     e->flags |= 0x8000;
-                    if (e->count != 0) {
-                        for (i = 0; i < e->count; i++) {
-                            e2 = SFX(e->links[i].idx);
-                            if (e2->id == e->links[i].id) {
+                    if (e->linkNum != 0) {
+                        for (i = 0; i < e->linkNum; i++) {
+                            e2 = SFX(e->links[i].value);
+                            if (e2->startNo == e->links[i].startNo) {
                                 e2->pan = msg->arg.b.b3;
                                 e2->flags |= 0x8000;
                             }
@@ -2291,7 +2292,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 8:
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
                     e2 = SFX(i);
                     e2->pan = msg->arg.b.b3;
                     if (e2->flags & 3) {
@@ -2307,10 +2308,10 @@ void HuSndSeCmdExec(void) {
                     e->flags |= 0x80;
                 } else {
                     e->flags |= 0x10000;
-                    if (e->count != 0) {
-                        for (i = 0; i < e->count; i++) {
-                            e2 = SFX(e->links[i].idx);
-                            if (e2->id == e->links[i].id) {
+                    if (e->linkNum != 0) {
+                        for (i = 0; i < e->linkNum; i++) {
+                            e2 = SFX(e->links[i].value);
+                            if (e2->startNo == e->links[i].startNo) {
                                 e2->fxmix = msg->arg.b.b3;
                                 e2->flags |= 0x10000;
                             }
@@ -2319,7 +2320,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 10:
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
                     e2 = SFX(i);
                     e2->fxmix = msg->arg.b.b3;
                     if (e2->flags & 3) {
@@ -2330,51 +2331,51 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 11:
-                HuSndSeChanStop((struct UnkStruct_800048D0 *)e);
-                if (e->count != 0) {
-                    for (i = 0; i < e->count; i++) {
-                        e2 = SFX(e->links[i].idx);
-                        if (e2->id == e->links[i].id) {
-                            HuSndSeChanStop((struct UnkStruct_800048D0 *)e2);
+                HuSndSeChanStop((struct SfxStopChannel *)e);
+                if (e->linkNum != 0) {
+                    for (i = 0; i < e->linkNum; i++) {
+                        e2 = SFX(e->links[i].value);
+                        if (e2->startNo == e->links[i].startNo) {
+                            HuSndSeChanStop((struct SfxStopChannel *)e2);
                         }
                     }
                 }
                 break;
             case 12:
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
-                    HuSndSeChanStop((struct UnkStruct_800048D0 *)SFX(i));
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                    HuSndSeChanStop((struct SfxStopChannel *)SFX(i));
                 }
                 break;
             case 13:
-                D_800A97BC_main->unk24 = (msg->arg.i > 0) ? msg->arg.i : 1;
-                D_800A97BC_main->unk20 = 0x7F000000 / D_800A97BC_main->unk24;
-                D_800A97BC_main->unk31 = 0x7F;
+                D_800A97BC_main->fadeTimer = (msg->arg.i > 0) ? msg->arg.i : 1;
+                D_800A97BC_main->fadeStep = 0x7F000000 / D_800A97BC_main->fadeTimer;
+                D_800A97BC_main->fadeVol = 0x7F;
                 break;
             case 14:
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
                     e2 = SFX(i);
                     if (e2->state >= 2) {
                         e2->state = 2;
                     }
                     if (e2->flags & 8) {
-                        HuSndSeChanStop((struct UnkStruct_800048D0 *)e2);
+                        HuSndSeChanStop((struct SfxStopChannel *)e2);
                     }
                 }
-                D_800A97BC_main->unk32 = 0x7E;
+                D_800A97BC_main->pauseVol = 0x7E;
                 break;
             case 15:
-                D_800A97BC_main->unk32 = 0x7F;
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
+                D_800A97BC_main->pauseVol = 0x7F;
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
                     e2 = SFX(i);
                     if (e2->state == 2) {
                         e2->state = 4;
                         e2->flags |= 0x4000;
                     }
                 }
-                if (msg->arg.i != 0 && D_800A97BC_main->unk24 <= 0) {
-                    D_800A97BC_main->unk24 = -msg->arg.i;
-                    D_800A97BC_main->unk20 = 0x7F000000 / msg->arg.i;
-                    D_800A97BC_main->unk31 = 0;
+                if (msg->arg.i != 0 && D_800A97BC_main->fadeTimer <= 0) {
+                    D_800A97BC_main->fadeTimer = -msg->arg.i;
+                    D_800A97BC_main->fadeStep = 0x7F000000 / msg->arg.i;
+                    D_800A97BC_main->fadeVol = 0;
                 }
                 break;
             case 16:
@@ -2383,7 +2384,7 @@ void HuSndSeCmdExec(void) {
                 } else {
                     e->flags |= 0x4000;
                 }
-                e->unkB2 = msg->arg.b.b3;
+                e->distVol = msg->arg.b.b3;
                 break;
             case 17:
                 if (e->flags & 3) {
@@ -2391,7 +2392,7 @@ void HuSndSeCmdExec(void) {
                 } else {
                     e->flags |= 0x8000;
                 }
-                e->unkB3 = msg->arg.b.b3;
+                e->distPan = msg->arg.b.b3;
                 break;
             case 18:
                 if (e->flags & 3) {
@@ -2399,135 +2400,135 @@ void HuSndSeCmdExec(void) {
                 } else {
                     e->flags |= 0x20000;
                 }
-                e->unkB4 = msg->arg.f;
+                e->distPitch = msg->arg.f;
                 break;
         }
     }
-    D_800A97BC_main->unk38 = 0;
+    D_800A97BC_main->cmdNum = 0;
 }
 
 #undef SFX
 
 
-typedef struct UnkStruct_800048D0 {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s16 unkC;
-} UnkStruct_800048D0;
+typedef struct SfxStopChannel {
+    /* 0x00 */ s32 flags;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ s32 playState;
+    /* 0x0C */ s16 voiceId;
+} SfxStopChannel;
 
 void n_alSndpSetSound(s16 id);
 void n_alSndpStop(void);
 
 // Stops a channel and its hardware voice.
-void HuSndSeChanStop(UnkStruct_800048D0 *arg0) {
-    arg0->unk0 = 0;
-    arg0->unk4 = 0;
-    if (arg0->unkC >= 0) {
-        n_alSndpSetSound(arg0->unkC);
+void HuSndSeChanStop(SfxStopChannel *ch) {
+    ch->flags = 0;
+    ch->state = 0;
+    if (ch->voiceId >= 0) {
+        n_alSndpSetSound(ch->voiceId);
         n_alSndpStop();
-        arg0->unk4 = 1;
-        arg0->unk0 |= 0x800;
+        ch->state = 1;
+        ch->flags |= 0x800;
     }
 }
 
 // Frees a stopped channel's hardware voice once it has gone silent.
-void HuSndSeVoiceRelease(UnkStruct_800048D0 *arg0) {
-    if (arg0->unkC >= 0) {
-        n_alSndpSetSound(arg0->unkC);
-        arg0->unk8 = n_alSndpGetState();
-        if (arg0->unk8 == 0 && (arg0->unk0 & 0x800)) {
-            alSndpDeallocate(arg0->unkC);
-            arg0->unkC = -1;
-            arg0->unk0 &= ~0x800;
+void HuSndSeVoiceRelease(SfxStopChannel *ch) {
+    if (ch->voiceId >= 0) {
+        n_alSndpSetSound(ch->voiceId);
+        ch->playState = n_alSndpGetState();
+        if (ch->playState == 0 && (ch->flags & 0x800)) {
+            alSndpDeallocate(ch->voiceId);
+            ch->voiceId = -1;
+            ch->flags &= ~0x800;
         }
     }
 }
 
 // Counts the channel if it is busy.
-void HuSndSeChanCount(UnkStruct_800048D0 *arg0) {
-    switch (arg0->unk4) {
+void HuSndSeChanCount(SfxStopChannel *ch) {
+    switch (ch->state) {
         case 2:
         case 3:
         case 4:
-            D_800A97BC_main->unk18++;
+            D_800A97BC_main->busyNum++;
             break;
         case 1:
-            if (arg0->unkC < 0) {
-                arg0->unk4 = 0;
+            if (ch->voiceId < 0) {
+                ch->state = 0;
             }
             break;
     }
 }
 
-typedef struct UnkSeqVoice {
+typedef struct SfxStartChannel {
     /* 0x00 */ s32 flags;
     /* 0x04 */ s32 state;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ s32 unk10;
+    /* 0x08 */ s32 playState;
+    /* 0x0C */ s16 voiceId;
+    /* 0x0E */ s16 soundNo;
+    /* 0x10 */ s32 startNo;
     /* 0x14 */ char unk14[4];
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s8 unk1A;
-    /* 0x1B */ s8 unk1B;
-    /* 0x1C */ s8 unk1C;
-    /* 0x1D */ char unk1D[1];
-    /* 0x1E */ s8 unk1E;
-    /* 0x1F */ s8 unk1F;
+    /* 0x18 */ s16 pitch;
+    /* 0x1A */ s8 vol;
+    /* 0x1B */ s8 pan;
+    /* 0x1C */ s8 fxMix;
+    /* 0x1D */ char priority[1];
+    /* 0x1E */ s8 partNo;
+    /* 0x1F */ s8 linkNum;
     /* 0x20 */ UnkAudioLink links[4];
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ s32 pc;
     /* 0x44 */ char unk44[6];
-    /* 0x4A */ s16 unk4A;
+    /* 0x4A */ s16 wait;
     /* 0x4C */ char unk4C[4];
-    /* 0x50 */ s8 unk50;
+    /* 0x50 */ s8 scriptVol;
     /* 0x51 */ char unk51[1];
-    /* 0x52 */ s8 unk52;
+    /* 0x52 */ s8 scriptPan;
     /* 0x53 */ char unk53[1];
-    /* 0x54 */ s8 unk54;
+    /* 0x54 */ s8 scriptFxMix;
     /* 0x55 */ char unk55[9];
-    /* 0x5E */ s8 unk5E;
+    /* 0x5E */ s8 loopCount;
     /* 0x5F */ char unk5F[2];
-    /* 0x61 */ s8 unk61;
+    /* 0x61 */ s8 loopDepth;
     /* 0x62 */ char unk62[10];
-    /* 0x6C */ s8 unk6C;
+    /* 0x6C */ s8 stackDepth;
     /* 0x6D */ char unk6D[8];
-    /* 0x75 */ u8 unk75;
+    /* 0x75 */ u8 lfoType;
     /* 0x76 */ char unk76[2];
-    /* 0x78 */ s16 unk78;
+    /* 0x78 */ s16 lfoDepth;
     /* 0x7A */ char unk7A[10];
-    /* 0x84 */ s8 unk84;
-    /* 0x85 */ s8 unk85;
+    /* 0x84 */ s8 keepFlags;
+    /* 0x85 */ s8 slideF;
     /* 0x86 */ char unk86[6];
-    /* 0x8C */ s32 unk8C;
+    /* 0x8C */ s32 envData;
     /* 0x90 */ char unk90[4];
-    /* 0x94 */ f32 unk94;
+    /* 0x94 */ f32 envScale;
     /* 0x98 */ char unk98[0x14];
     /* 0xAC */ f32 unkAC;
     /* 0xB0 */ char unkB0[2];
-    /* 0xB2 */ s8 unkB2;
-    /* 0xB3 */ s8 unkB3;
-    /* 0xB4 */ f32 unkB4;
-    /* 0xB8 */ s32 unkB8;
+    /* 0xB2 */ s8 distVol;
+    /* 0xB3 */ s8 distPan;
+    /* 0xB4 */ f32 distPitch;
+    /* 0xB8 */ s32 randFlags;
     /* 0xBC */ char unkBC[0x10];
-    /* 0xCC */ s32 unkCC;
+    /* 0xCC */ s32 modMask;
     /* 0xD0 */ char unkD0[0x24];
-    /* 0xF4 */ s32 unkF4;
+    /* 0xF4 */ s32 releaseTime;
     /* 0xF8 */ char unkF8[4];
-} UnkSeqVoice; // size: 0xFC
+} SfxStartChannel; // size: 0xFC
 
 typedef struct UnkSeqHdr {
     /* 0x00 */ char unk00[2];
     /* 0x02 */ u8 flags;
     /* 0x03 */ char unk03[9];
-    /* 0x0C */ UnkAudioLink tracks[1];
+    /* 0x0C */ UnkAudioLink parts[1];
 } UnkSeqHdr;
 
 // Starts a requested sound once the channels linked to it have finished.
-void HuSndSeStartUpdate(UnkSeqVoice *v) {
+void HuSndSeStartUpdate(SfxStartChannel *v) {
     UnkSeqHdr *hdr;
     UnkAudioLink *links;
-    UnkSeqVoice *e;
+    SfxStartChannel *e;
     s32 i;
     s32 n;
     s32 flags;
@@ -2535,37 +2536,37 @@ void HuSndSeStartUpdate(UnkSeqVoice *v) {
     if (!(v->flags & 1)) {
         return;
     }
-    hdr = (UnkSeqHdr *)D_800A97BC_main->unk0C[v->unk0E];
-    if (D_800A97BC_main->unk32 < 0x7F && !(hdr->flags & 1)) {
+    hdr = (UnkSeqHdr *)D_800A97BC_main->soundTbl[v->soundNo];
+    if (D_800A97BC_main->pauseVol < 0x7F && !(hdr->flags & 1)) {
         return;
     }
     v->state = 3;
-    if (v->unk08 == 1) {
-        v->unkF4 = 184000000 / HuSndConfigGet()->unks1C24[0];
+    if (v->playState == 1) {
+        v->releaseTime = 184000000 / HuSndConfigGet()->unks1C24[0];
         n_alSndpStop();
         v->flags |= 0x800;
         return;
     }
-    if (v->unk08 == 2) {
+    if (v->playState == 2) {
         return;
     }
-    if (v->unk0C >= 0) {
-        alSndpDeallocate(v->unk0C);
-        v->unk0C = -1;
+    if (v->voiceId >= 0) {
+        alSndpDeallocate(v->voiceId);
+        v->voiceId = -1;
     }
-    if (v->unk1E > 0) {
-        if (((UnkSeqVoice *)D_800A97BC_main->unk08)[v->links[0].unk0].unk10 != v->links[0].unk4) {
+    if (v->partNo > 0) {
+        if (((SfxStartChannel *)D_800A97BC_main->channels)[v->links[0].value].startNo != v->links[0].startNo) {
             v->state = 0;
             v->flags = 0;
         }
         return;
     }
-    n = v->unk1F;
+    n = v->linkNum;
     links = v->links;
     if (n != 0) {
         for (i = 0; i < n; i++) {
-            e = &((UnkSeqVoice *)D_800A97BC_main->unk08)[links[i].unk0];
-            if (e->unk10 == links[i].unk4 && e->unk0C >= 0) {
+            e = &((SfxStartChannel *)D_800A97BC_main->channels)[links[i].value];
+            if (e->startNo == links[i].startNo && e->voiceId >= 0) {
                 return;
             }
         }
@@ -2579,49 +2580,49 @@ void HuSndSeStartUpdate(UnkSeqVoice *v) {
         flags |= 8;
     }
     do {
-        v->unk40 = hdr->tracks[v->unk1E].unk0;
-        v->unk4A = 0;
-        v->unk50 = 0x7F;
-        v->unk52 = 0x40;
-        v->unk54 = 0;
-        v->unk75 = 0;
-        v->unk78 = 0;
-        v->unk8C = 0;
-        v->unk94 = 1.0f;
-        v->unk84 = 0;
-        v->unk85 = 0;
-        v->unk61 = 0;
-        v->unk5E = 0;
-        v->unk6C = 0;
-        v->unkB8 = 0;
-        v->unkCC = 0;
+        v->pc = hdr->parts[v->partNo].value;
+        v->wait = 0;
+        v->scriptVol = 0x7F;
+        v->scriptPan = 0x40;
+        v->scriptFxMix = 0;
+        v->lfoType = 0;
+        v->lfoDepth = 0;
+        v->envData = 0;
+        v->envScale = 1.0f;
+        v->keepFlags = 0;
+        v->slideF = 0;
+        v->loopDepth = 0;
+        v->loopCount = 0;
+        v->stackDepth = 0;
+        v->randFlags = 0;
+        v->modMask = 0;
         if (!(v->flags & 0x10)) {
-            v->unk1A = D_800A97BC_main->unk2C;
+            v->vol = D_800A97BC_main->defVol;
         }
         if (!(v->flags & 0x20)) {
-            v->unk1B = D_800A97BC_main->unk2D;
+            v->pan = D_800A97BC_main->defPan;
         }
         if (!(v->flags & 0x40)) {
-            v->unk18 = D_800A97BC_main->unk2A;
+            v->pitch = D_800A97BC_main->defPitch;
         }
         if (!(v->flags & 0x80)) {
-            v->unk1C = D_800A97BC_main->unk2E;
+            v->fxMix = D_800A97BC_main->defFxMix;
         }
         if (!(v->flags & 0x100)) {
-            v->unkB2 = 0x7F;
+            v->distVol = 0x7F;
         }
         if (!(v->flags & 0x200)) {
-            v->unkB3 = 0x40;
+            v->distPan = 0x40;
         }
         if (!(v->flags & 0x400)) {
-            v->unkB4 = 1.0f;
+            v->distPitch = 1.0f;
         }
         v->unkAC = -1.0f;
         v->flags = flags;
         v->state = 4;
         for (; i < n; i++) {
-            v = &((UnkSeqVoice *)D_800A97BC_main->unk08)[links[i].unk0];
-            if (v->unk10 == links[i].unk4) {
+            v = &((SfxStartChannel *)D_800A97BC_main->channels)[links[i].value];
+            if (v->startNo == links[i].startNo) {
                 break;
             }
         }
@@ -2634,24 +2635,24 @@ typedef struct UnkSfxMod4D4C {
     /* 0x02 */ s16 mode;
 } UnkSfxMod4D4C;
 
-typedef struct UnkSfx4D4C {
+typedef struct SfxScriptChannel {
     /* 0x00 */ u32 flags;
     /* 0x04 */ char unk04[4];
-    /* 0x08 */ s32 unk08;
+    /* 0x08 */ s32 playState;
     /* 0x0C */ char unk0C[8];
-    /* 0x14 */ f32 unk14;
+    /* 0x14 */ f32 basePitch;
     /* 0x18 */ char unk18[0x28];
     /* 0x40 */ u8 *pc;
     /* 0x44 */ char unk44[4];
-    /* 0x48 */ s16 unk48;
+    /* 0x48 */ s16 sampleNo;
     /* 0x4A */ s16 wait;
-    /* 0x4C */ u16 unk4C;
+    /* 0x4C */ u16 scriptPitch;
     /* 0x4E */ char unk4E[2];
-    /* 0x50 */ s8 unk50;
+    /* 0x50 */ s8 scriptVol;
     /* 0x51 */ char unk51[1];
-    /* 0x52 */ s8 unk52;
+    /* 0x52 */ s8 scriptPan;
     /* 0x53 */ char unk53[1];
-    /* 0x54 */ s8 unk54;
+    /* 0x54 */ s8 scriptFxMix;
     /* 0x55 */ char unk55[3];
     /* 0x58 */ u16 loopPc[3];
     /* 0x5E */ u8 loopCnt[3];
@@ -2660,54 +2661,54 @@ typedef struct UnkSfx4D4C {
     /* 0x64 */ u8 *stack[2];
     /* 0x6C */ s8 sp;
     /* 0x6D */ char unk6D[8];
-    /* 0x75 */ u8 unk75;
-    /* 0x76 */ u8 unk76;
-    /* 0x77 */ u8 unk77;
-    /* 0x78 */ u16 unk78;
+    /* 0x75 */ u8 lfoType;
+    /* 0x76 */ u8 lfoRate;
+    /* 0x77 */ u8 lfoUnk77;
+    /* 0x78 */ u16 lfoDepth;
     /* 0x7A */ char unk7A[4];
-    /* 0x7E */ u16 unk7E;
+    /* 0x7E */ u16 lfoDelay;
     /* 0x80 */ char unk80[2];
-    /* 0x82 */ u8 unk82;
+    /* 0x82 */ u8 lfoActive;
     /* 0x83 */ char unk83[1];
-    /* 0x84 */ s8 unk84;
-    /* 0x85 */ u8 unk85;
-    /* 0x86 */ u16 unk86;
-    /* 0x88 */ u16 unk88;
-    /* 0x8A */ u16 unk8A;
-    /* 0x8C */ s32 unk8C;
+    /* 0x84 */ s8 keepFlags;
+    /* 0x85 */ u8 slideF;
+    /* 0x86 */ u16 slideAmount;
+    /* 0x88 */ u16 slideTimer;
+    /* 0x8A */ u16 slideLength;
+    /* 0x8C */ s32 envData;
     /* 0x90 */ char unk90[4];
-    /* 0x94 */ f32 unk94;
-    /* 0x98 */ u16 unk98;
-    /* 0x9A */ s16 unk9A;
+    /* 0x94 */ f32 envScale;
+    /* 0x98 */ u16 envDelay;
+    /* 0x9A */ s16 envWait;
     /* 0x9C */ char unk9C[0x1C];
-    /* 0xB8 */ u32 unkB8;
-    /* 0xBC */ u8 unkBC;
-    /* 0xBD */ u8 unkBD;
-    /* 0xBE */ u8 unkBE;
+    /* 0xB8 */ u32 randFlags;
+    /* 0xBC */ u8 volRandMax;
+    /* 0xBD */ u8 volRandMin;
+    /* 0xBE */ u8 volRandTime;
     /* 0xBF */ char unkBF[1];
-    /* 0xC0 */ u8 unkC0;
-    /* 0xC1 */ u8 unkC1;
-    /* 0xC2 */ u8 unkC2;
+    /* 0xC0 */ u8 panRandMax;
+    /* 0xC1 */ u8 panRandMin;
+    /* 0xC2 */ u8 panRandTime;
     /* 0xC3 */ char unkC3[1];
-    /* 0xC4 */ u16 unkC4;
-    /* 0xC6 */ u16 unkC6;
-    /* 0xC8 */ u8 unkC8;
+    /* 0xC4 */ u16 pitchRandMax;
+    /* 0xC6 */ u16 pitchRandMin;
+    /* 0xC8 */ u8 pitchRandTime;
     /* 0xC9 */ char unkC9[3];
     /* 0xCC */ u32 modMask;
     /* 0xD0 */ UnkSfxMod4D4C mods[3];
     /* 0xDC */ char unkDC[0x10];
-    /* 0xEC */ s32 unkEC;
-    /* 0xF0 */ s32 unkF0;
-    /* 0xF4 */ s32 unkF4;
-    /* 0xF8 */ u8 unkF8;
-    /* 0xF9 */ u8 unkF9;
-} UnkSfx4D4C;
+    /* 0xEC */ s32 attackTime;
+    /* 0xF0 */ s32 decayTime;
+    /* 0xF4 */ s32 releaseTime;
+    /* 0xF8 */ u8 attackVol;
+    /* 0xF9 */ u8 decayVol;
+} SfxScriptChannel;
 
 struct UnkVarLenReader;
 s32 HuSndSeScriptReadVar(struct UnkVarLenReader *reader);
 
 // Runs a sound effect's script: notes, waits, loops, calls, volume, pan and pitch changes.
-void HuSndSeScriptExec(UnkSfx4D4C *e) {
+void HuSndSeScriptExec(SfxScriptChannel *e) {
     u8 *p;
     u8 *op;
     u8 *cnt;
@@ -2781,18 +2782,18 @@ void HuSndSeScriptExec(UnkSfx4D4C *e) {
                 break;
             }
             case 0x10:
-                if (e->unk48 < 0 && ((e->flags & 0x1000) || e->unk08 != 0)) {
+                if (e->sampleNo < 0 && ((e->flags & 0x1000) || e->playState != 0)) {
                     p = op;
                     e->wait = 1;
                     break;
                 }
-                e->unk4C = (p[0] << 8) | p[1];
+                e->scriptPitch = (p[0] << 8) | p[1];
                 p += 2;
                 e->flags |= 0x1000;
-                if (e->unk84 & 8) {
-                    e->unk84 &= ~8;
+                if (e->keepFlags & 8) {
+                    e->keepFlags &= ~8;
                 } else {
-                    e->unk85 = 0;
+                    e->slideF = 0;
                 }
                 if (e->modMask != 0) {
                     for (i = 0; i < 3; i++) {
@@ -2811,126 +2812,126 @@ void HuSndSeScriptExec(UnkSfx4D4C *e) {
                 e->flags |= 0x2000;
                 break;
             case 0x12:
-                e->unk48 = (p[0] << 8) | p[1];
+                e->sampleNo = (p[0] << 8) | p[1];
                 p += 2;
                 e->flags = (e->flags & 0xFA0FFFFF) | 0x2000000;
                 break;
             case 0x13:
-                e->unk48 = ((p[0] << 8) | p[1]) | 0x8000;
+                e->sampleNo = ((p[0] << 8) | p[1]) | 0x8000;
                 p += 2;
                 e->flags = (e->flags & 0xFA0FFFFF) | 0x2000000;
                 break;
             case 0x14:
-                e->unk50 = *p++ & 0x7F;
+                e->scriptVol = *p++ & 0x7F;
                 e->flags |= 0x4000;
                 break;
             case 0x15:
                 i = *p++;
-                e->unk50 += i;
-                if (e->unk50 < 0) {
+                e->scriptVol += i;
+                if (e->scriptVol < 0) {
                     if (i < 0) {
-                        e->unk50 = 0;
+                        e->scriptVol = 0;
                     } else {
-                        e->unk50 = 0x7F;
+                        e->scriptVol = 0x7F;
                     }
                 }
                 e->flags |= 0x4000;
                 break;
             case 0x16:
-                e->unk52 = *p++ & 0x7F;
+                e->scriptPan = *p++ & 0x7F;
                 e->flags |= 0x8000;
                 break;
             case 0x17:
                 i = *p++;
-                e->unk52 += i;
-                if (e->unk52 < 0) {
+                e->scriptPan += i;
+                if (e->scriptPan < 0) {
                     if (i < 0) {
-                        e->unk52 = 0;
+                        e->scriptPan = 0;
                     } else {
-                        e->unk52 = 0x7F;
+                        e->scriptPan = 0x7F;
                     }
                 }
                 e->flags |= 0x8000;
                 break;
             case 0x19:
-                e->unk4C = (p[0] << 8) | p[1];
+                e->scriptPitch = (p[0] << 8) | p[1];
                 p += 2;
                 e->flags |= 0x20000;
                 break;
             case 0x1A:
-                e->unk4C += (p[0] << 8) | p[1];
+                e->scriptPitch += (p[0] << 8) | p[1];
                 p += 2;
                 e->flags |= 0x20000;
                 break;
             case 0x1B:
-                e->unk54 = *p++ & 0x7F;
+                e->scriptFxMix = *p++ & 0x7F;
                 e->flags |= 0x10000;
                 break;
             case 0x20:
-                e->unk75 = p[0];
-                e->unk76 = p[1];
-                e->unk7E = (p[2] << 8) | p[3];
-                e->unk78 = 0;
-                e->unk77 = 0;
-                e->unk82 = 0;
+                e->lfoType = p[0];
+                e->lfoRate = p[1];
+                e->lfoDelay = (p[2] << 8) | p[3];
+                e->lfoDepth = 0;
+                e->lfoUnk77 = 0;
+                e->lfoActive = 0;
                 p += 4;
                 break;
             case 0x21:
-                e->unk78 = (p[0] << 8) | p[1];
+                e->lfoDepth = (p[0] << 8) | p[1];
                 p += 2;
                 break;
             case 0x22:
-                e->unk85 = p[0];
-                e->unk86 = (p[1] << 8) | p[2];
-                e->unk8A = (p[3] << 8) | p[4];
-                e->unk88 = 0;
-                e->unk84 |= 8;
+                e->slideF = p[0];
+                e->slideAmount = (p[1] << 8) | p[2];
+                e->slideLength = (p[3] << 8) | p[4];
+                e->slideTimer = 0;
+                e->keepFlags |= 8;
                 p += 5;
                 break;
             case 0x23:
-                if (D_800A97BC_main->unk10 != NULL) {
-                    e->unk8C = D_800A97BC_main->unk10[p[0]];
-                    e->unk98 = (p[1] << 8) | p[2];
-                    e->unk9A = -1;
+                if (D_800A97BC_main->envTbl != NULL) {
+                    e->envData = D_800A97BC_main->envTbl[p[0]];
+                    e->envDelay = (p[1] << 8) | p[2];
+                    e->envWait = -1;
                 }
                 p += 3;
                 break;
             case 0x24:
-                e->unk94 = ((p[0] << 8) | p[1]) / 100.0f;
+                e->envScale = ((p[0] << 8) | p[1]) / 100.0f;
                 p += 2;
                 break;
             case 0x25:
-                e->unk8C = 0;
+                e->envData = 0;
                 break;
             case 0x30:
-                e->unkF8 = *p++ & 0x7F;
+                e->attackVol = *p++ & 0x7F;
                 if (e->flags & 0x2000000) {
                     e->flags |= 0x100000;
                 }
                 break;
             case 0x31:
-                e->unkF9 = *p++ & 0x7F;
+                e->decayVol = *p++ & 0x7F;
                 if (e->flags & 0x2000000) {
                     e->flags |= 0x200000;
                 }
                 break;
             case 0x32:
-                e->unkEC = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+                e->attackTime = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
                 p += 4;
                 if (e->flags & 0x2000000) {
                     e->flags |= 0x400000;
                 }
                 break;
             case 0x33:
-                e->unkF0 = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+                e->decayTime = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
                 p += 4;
                 if (e->flags & 0x2000000) {
                     e->flags |= 0x800000;
                 }
                 break;
             case 0x34:
-                if (e->unk48 < 0) {
-                    e->unkF4 = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+                if (e->sampleNo < 0) {
+                    e->releaseTime = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
                     if (e->flags & 0x2000000) {
                         e->flags |= 0x1000000;
                     }
@@ -2940,40 +2941,40 @@ void HuSndSeScriptExec(UnkSfx4D4C *e) {
             case 0x35:
                 bit = (p[0] << 8) | p[1];
                 p += 2;
-                e->unk14 = (f32)bit / (f32)HuSndConfigGet()->unks1C24[0];
+                e->basePitch = (f32)bit / (f32)HuSndConfigGet()->unks1C24[0];
                 if (e->flags & 0x2000000) {
                     e->flags |= 0x4000000;
                 }
                 break;
             case 0x40:
-                e->unkBD = p[0];
-                e->unkBC = p[1];
-                e->unkBE = p[2];
-                e->unkB8 |= 1;
+                e->volRandMin = p[0];
+                e->volRandMax = p[1];
+                e->volRandTime = p[2];
+                e->randFlags |= 1;
                 p += 3;
                 break;
             case 0x41:
-                e->unkB8 &= ~1;
+                e->randFlags &= ~1;
                 break;
             case 0x42:
-                e->unkC1 = p[0];
-                e->unkC0 = p[1];
-                e->unkC2 = p[2];
-                e->unkB8 |= 2;
+                e->panRandMin = p[0];
+                e->panRandMax = p[1];
+                e->panRandTime = p[2];
+                e->randFlags |= 2;
                 p += 3;
                 break;
             case 0x43:
-                e->unkB8 &= ~2;
+                e->randFlags &= ~2;
                 break;
             case 0x44:
-                e->unkC6 = (p[0] << 8) | p[1];
-                e->unkC4 = (p[2] << 8) | p[3];
-                e->unkC8 = p[4];
-                e->unkB8 |= 4;
+                e->pitchRandMin = (p[0] << 8) | p[1];
+                e->pitchRandMax = (p[2] << 8) | p[3];
+                e->pitchRandTime = p[4];
+                e->randFlags |= 4;
                 p += 5;
                 break;
             case 0x45:
-                e->unkB8 &= ~4;
+                e->randFlags &= ~4;
                 break;
             case 0x50:
                 i = *p++;
@@ -3012,7 +3013,7 @@ void HuSndSeScriptExec(UnkSfx4D4C *e) {
                     e->wait = 0;
                     break;
                 }
-                if (e->unk48 < 0 && ((e->flags & 0x1000) || e->unk08 != 0)) {
+                if (e->sampleNo < 0 && ((e->flags & 0x1000) || e->playState != 0)) {
                     p = op;
                     e->wait = 1;
                     break;
@@ -3043,10 +3044,10 @@ s32 HuSndSeScriptReadVar(UnkVarLenReader *reader) {
     return value + c;
 }
 
-typedef struct UnkSndLfo {
+typedef struct SfxLfo {
     /* 0x00 */ s32 flags;
     /* 0x04 */ char unk04[0x6C];
-    /* 0x70 */ f32 rand;
+    /* 0x70 */ f32 randValue;
     /* 0x74 */ s8 phase;
     /* 0x75 */ u8 type;
     /* 0x76 */ u8 rate;
@@ -3056,11 +3057,11 @@ typedef struct UnkSndLfo {
     /* 0x7E */ s16 delay;
     /* 0x80 */ s16 delayInit;
     /* 0x82 */ s8 active;
-} UnkSndLfo;
+} SfxLfo;
 
 
 // Returns the next value of a channel's low frequency oscillator.
-f32 HuSndSeLfoUpdate(UnkSndLfo *lfo) {
+f32 HuSndSeLfoUpdate(SfxLfo *lfo) {
     f32 v;
     f32 half;
 
@@ -3081,7 +3082,7 @@ f32 HuSndSeLfoUpdate(UnkSndLfo *lfo) {
                 break;
             case 5:
                 lfo->period = (0x105 - lfo->rate) / 2;
-                lfo->rand = 0.0f;
+                lfo->randValue = 0.0f;
                 break;
         }
         lfo->time = 0;
@@ -3140,9 +3141,9 @@ f32 HuSndSeLfoUpdate(UnkSndLfo *lfo) {
         case 5:
             if (lfo->time >= lfo->period) {
                 lfo->time = 0;
-                lfo->rand = (100 - guRandom() % 201) / 100.0f;
+                lfo->randValue = (100 - guRandom() % 201) / 100.0f;
             }
-            v = lfo->rand;
+            v = lfo->randValue;
             break;
     }
     lfo->time += 2;
@@ -3154,264 +3155,265 @@ typedef struct UnkSndModEntry {
     /* 0x02 */ s16 type;
 } UnkSndModEntry;
 
-typedef struct UnkSndEnv {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 unkD;
+typedef struct SfxEnvelope {
+    /* 0x00 */ s32 attackTime;
+    /* 0x04 */ s32 decayTime;
+    /* 0x08 */ s32 releaseTime;
+    /* 0x0C */ u8 attackVol;
+    /* 0x0D */ u8 decayVol;
     /* 0x0E */ char unkE[2];
-} UnkSndEnv; // size: 0x10
+} SfxEnvelope; // size: 0x10
 
-typedef struct UnkSndVoice {
+typedef struct SfxMixChannel {
     /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s16 unk0C;
+    /* 0x04 */ s32 state;
+    /* 0x08 */ s32 playState;
+    /* 0x0C */ s16 voiceId;
     /* 0x0E */ char unk0E[6];
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s8 unk1A;
-    /* 0x1B */ s8 unk1B;
-    /* 0x1C */ s8 unk1C;
+    /* 0x14 */ f32 basePitch;
+    /* 0x18 */ s16 pitch;
+    /* 0x1A */ s8 vol;
+    /* 0x1B */ s8 pan;
+    /* 0x1C */ s8 fxMix;
     /* 0x1D */ char unk1D[0x2B];
-    /* 0x48 */ s16 unk48;
+    /* 0x48 */ s16 sampleNo;
     /* 0x4A */ char unk4A[2];
-    /* 0x4C */ s16 unk4C;
-    /* 0x4E */ s16 unk4E;
-    /* 0x50 */ s8 unk50;
-    /* 0x51 */ s8 unk51;
-    /* 0x52 */ s8 unk52;
-    /* 0x53 */ s8 unk53;
-    /* 0x54 */ s8 unk54;
+    /* 0x4C */ s16 scriptPitch;
+    /* 0x4E */ s16 modPitch;
+    /* 0x50 */ s8 scriptVol;
+    /* 0x51 */ s8 modVol;
+    /* 0x52 */ s8 scriptPan;
+    /* 0x53 */ s8 modPan;
+    /* 0x54 */ s8 scriptFxMix;
     /* 0x55 */ char unk55[0x23];
-    /* 0x78 */ s16 unk78;
+    /* 0x78 */ s16 lfoDepth;
     /* 0x7A */ char unk7A[0xB];
-    /* 0x85 */ s8 unk85;
-    /* 0x86 */ s16 unk86;
-    /* 0x88 */ s16 unk88;
-    /* 0x8A */ s16 unk8A;
-    /* 0x8C */ u8 *unk8C;
-    /* 0x90 */ u8 *unk90;
-    /* 0x94 */ f32 unk94;
-    /* 0x98 */ s16 unk98;
-    /* 0x9A */ s16 unk9A;
-    /* 0x9C */ s16 unk9C;
-    /* 0x9E */ s16 unk9E;
-    /* 0xA0 */ s8 unkA0;
+    /* 0x85 */ s8 slideF;
+    /* 0x86 */ s16 slideAmount;
+    /* 0x88 */ s16 slideTimer;
+    /* 0x8A */ s16 slideLength;
+    /* 0x8C */ u8 *envData;
+    /* 0x90 */ u8 *envPtr;
+    /* 0x94 */ f32 envScale;
+    /* 0x98 */ s16 envDelay;
+    /* 0x9A */ s16 envWait;
+    /* 0x9C */ s16 envStep;
+    /* 0x9E */ s16 envHold;
+    /* 0xA0 */ s8 envCount;
     /* 0xA1 */ char unkA1[0x11];
-    /* 0xB2 */ s8 unkB2;
-    /* 0xB3 */ s8 unkB3;
-    /* 0xB4 */ f32 unkB4;
-    /* 0xB8 */ s32 unkB8;
-    /* 0xBC */ s8 unkBC;
-    /* 0xBD */ s8 unkBD;
-    /* 0xBE */ u8 unkBE;
-    /* 0xBF */ u8 unkBF;
-    /* 0xC0 */ s8 unkC0;
-    /* 0xC1 */ s8 unkC1;
-    /* 0xC2 */ u8 unkC2;
-    /* 0xC3 */ u8 unkC3;
-    /* 0xC4 */ s16 unkC4;
-    /* 0xC6 */ s16 unkC6;
-    /* 0xC8 */ u8 unkC8;
-    /* 0xC9 */ u8 unkC9;
-    /* 0xCA */ s16 unkCA;
-    /* 0xCC */ s32 unkCC;
-    /* 0xD0 */ UnkSndModEntry unkD0[3];
-    /* 0xDC */ UnkSndEnv *unkDC;
-    /* 0xE0 */ s32 unkE0;
+    /* 0xB2 */ s8 distVol;
+    /* 0xB3 */ s8 distPan;
+    /* 0xB4 */ f32 distPitch;
+    /* 0xB8 */ s32 randFlags;
+    /* 0xBC */ s8 volRandMax;
+    /* 0xBD */ s8 volRandMin;
+    /* 0xBE */ u8 volRandTime;
+    /* 0xBF */ u8 volRandTimer;
+    /* 0xC0 */ s8 panRandMax;
+    /* 0xC1 */ s8 panRandMin;
+    /* 0xC2 */ u8 panRandTime;
+    /* 0xC3 */ u8 panRandTimer;
+    /* 0xC4 */ s16 pitchRandMax;
+    /* 0xC6 */ s16 pitchRandMin;
+    /* 0xC8 */ u8 pitchRandTime;
+    /* 0xC9 */ u8 pitchRandTimer;
+    /* 0xCA */ s16 pitchRandValue;
+    /* 0xCC */ s32 modMask;
+    /* 0xD0 */ UnkSndModEntry mods[3];
+    /* 0xDC */ SfxEnvelope *sound;
+    /* 0xE0 */ s32 sampleRate;
     /* 0xE4 */ char unkE4[5];
-    /* 0xE9 */ u8 unkE9;
+    /* 0xE9 */ u8 sampleVol;
     /* 0xEA */ char unkEA[2];
-    /* 0xEC */ UnkSndEnv unkEC;
-} UnkSndVoice;
+    /* 0xEC */ SfxEnvelope envelope;
+} SfxMixChannel;
 
-// Adds up the pitch changes: sweep, slide, envelope, random and modifiers. scale scales the sweep.
-void HuSndSePitchUpdate(UnkSndVoice *v, f32 scale) {
+// Adds up the pitch changes: LFO, slide, envelope, random and modifiers. scale is the current LFO
+// value, which is multiplied by the depth.
+void HuSndSePitchUpdate(SfxMixChannel *v, f32 scale) {
     f32 pitch = 0.0f;
     s32 i;
     s32 n;
 
     if (v->flags & 0x1000) {
-        v->unk4E = 0;
+        v->modPitch = 0;
     }
-    if (v->unk78 != 0) {
-        pitch = v->unk78 * scale + 1e-05f;
+    if (v->lfoDepth != 0) {
+        pitch = v->lfoDepth * scale + 1e-05f;
     }
-    if (v->unk85 == 1) {
-        if (v->unk88 >= v->unk8A) {
-            v->unk85 = 0;
-            v->unk4C += v->unk86;
+    if (v->slideF == 1) {
+        if (v->slideTimer >= v->slideLength) {
+            v->slideF = 0;
+            v->scriptPitch += v->slideAmount;
             pitch += 1e-05f;
         } else {
-            pitch += (f32)v->unk88 / (f32)v->unk8A * v->unk86;
+            pitch += (f32)v->slideTimer / (f32)v->slideLength * v->slideAmount;
         }
-        v->unk88++;
+        v->slideTimer++;
     }
-    if (v->unk8C != NULL) {
+    if (v->envData != NULL) {
         if (v->flags & 0x1000) {
-            v->unk9A = v->unk98;
-            v->unk90 = v->unk8C;
-            v->unkA0 = 0;
-            v->unk9E = 0;
-            v->unk9C = 0;
+            v->envWait = v->envDelay;
+            v->envPtr = v->envData;
+            v->envCount = 0;
+            v->envHold = 0;
+            v->envStep = 0;
         }
-        if (v->unk9A >= 0) {
-            if (v->unk9A != 0) {
-                v->unk9A--;
+        if (v->envWait >= 0) {
+            if (v->envWait != 0) {
+                v->envWait--;
             } else {
-                if (v->unkA0 == 0) {
-                    if ((v->unkA0 = *v->unk90++) == 0) {
-                        v->unk90 = v->unk8C;
-                        v->unkA0 = *v->unk90++;
-                        v->unk9E = 0;
+                if (v->envCount == 0) {
+                    if ((v->envCount = *v->envPtr++) == 0) {
+                        v->envPtr = v->envData;
+                        v->envCount = *v->envPtr++;
+                        v->envHold = 0;
                     }
-                    if (v->unkA0 == -0x80) {
-                        if (v->unk9C == v->unk9E) {
-                            v->unk4C += v->unk9C;
+                    if (v->envCount == -0x80) {
+                        if (v->envStep == v->envHold) {
+                            v->scriptPitch += v->envStep;
                         } else {
-                            v->unk4C += v->unk9E;
+                            v->scriptPitch += v->envHold;
                         }
-                        v->unk9A = -1;
-                        v->unkA0 = 0;
+                        v->envWait = -1;
+                        v->envCount = 0;
                     } else {
-                        v->unk9C = ((v->unk90[0] << 8) | v->unk90[1]) * v->unk94;
-                        v->unk90 += 2;
-                        if (v->unkA0 < 0) {
-                            v->unk9E += v->unk9C;
+                        v->envStep = ((v->envPtr[0] << 8) | v->envPtr[1]) * v->envScale;
+                        v->envPtr += 2;
+                        if (v->envCount < 0) {
+                            v->envHold += v->envStep;
                         }
-                        if (v->unkA0 > 0) {
-                            v->unk9E = v->unk9C;
+                        if (v->envCount > 0) {
+                            v->envHold = v->envStep;
                         }
-                        if (v->unkA0 == 0) {
-                            v->unk8C = NULL;
+                        if (v->envCount == 0) {
+                            v->envData = NULL;
                         }
                     }
                 }
-                if (v->unkA0 > 0) {
-                    v->unkA0--;
-                    pitch += v->unk9C;
+                if (v->envCount > 0) {
+                    v->envCount--;
+                    pitch += v->envStep;
                 }
-                if (v->unkA0 < 0) {
-                    v->unkA0++;
-                    pitch += v->unk9E;
+                if (v->envCount < 0) {
+                    v->envCount++;
+                    pitch += v->envHold;
                 }
                 pitch += 1e-05f;
             }
         }
     }
-    if (v->unkB8 & 4) {
-        v->unkC9--;
-        if ((v->flags & 0x1000) || (v->unkC9 == 0 && v->unkC8 != 0)) {
-            v->unkC9 = v->unkC8;
-            n = v->unkC4 - v->unkC6 + 1;
-            v->unkCA = guRandom() % n + v->unkC6;
+    if (v->randFlags & 4) {
+        v->pitchRandTimer--;
+        if ((v->flags & 0x1000) || (v->pitchRandTimer == 0 && v->pitchRandTime != 0)) {
+            v->pitchRandTimer = v->pitchRandTime;
+            n = v->pitchRandMax - v->pitchRandMin + 1;
+            v->pitchRandValue = guRandom() % n + v->pitchRandMin;
         }
-        pitch += v->unkCA + 1e-05f;
+        pitch += v->pitchRandValue + 1e-05f;
     }
-    if (v->unkCC != 0) {
+    if (v->modMask != 0) {
         for (i = 0; i < 3; i++) {
             n = 1 << i;
-            if ((n & v->unkCC) && v->unkD0[i].type == 3) {
-                pitch += v->unkD0[i].value + 1e-05f;
+            if ((n & v->modMask) && v->mods[i].type == 3) {
+                pitch += v->mods[i].value + 1e-05f;
             }
         }
     }
     if (pitch != 0.0f) {
-        v->unk4E = pitch;
+        v->modPitch = pitch;
         v->flags |= 0x20000;
     }
 }
 
 
 // Applies random pan and pan modifiers.
-void HuSndSePanModUpdate(UnkSndVoice *v) {
+void HuSndSePanModUpdate(SfxMixChannel *v) {
     s32 sum = 0;
     s32 found = 0;
     s32 i;
     s32 n;
 
     if (v->flags & 0x1000) {
-        v->unk53 = 0;
+        v->modPan = 0;
     }
-    if (v->unkB8 & 2) {
-        v->unkC3--;
-        if ((v->flags & 0x1000) || (v->unkC3 == 0 && v->unkC2 != 0)) {
-            v->unkC3 = v->unkC2;
-            n = v->unkC0 - v->unkC1 + 1;
-            v->unk52 = v->unkC1 + guRandom() % n;
+    if (v->randFlags & 2) {
+        v->panRandTimer--;
+        if ((v->flags & 0x1000) || (v->panRandTimer == 0 && v->panRandTime != 0)) {
+            v->panRandTimer = v->panRandTime;
+            n = v->panRandMax - v->panRandMin + 1;
+            v->scriptPan = v->panRandMin + guRandom() % n;
             v->flags |= 0x8000;
         }
     }
-    if (v->unkCC != 0) {
+    if (v->modMask != 0) {
         for (i = 0; i < 3; i++) {
             n = 1 << i;
-            if ((n & v->unkCC) && v->unkD0[i].type == 2) {
-                sum += v->unkD0[i].value;
+            if ((n & v->modMask) && v->mods[i].type == 2) {
+                sum += v->mods[i].value;
                 found = 1;
             }
         }
     }
     if (found) {
-        v->unk53 = sum;
+        v->modPan = sum;
         v->flags |= 0x8000;
     }
 }
 
 // Applies random volume and volume modifiers.
-void HuSndSeVolModUpdate(UnkSndVoice *v) {
+void HuSndSeVolModUpdate(SfxMixChannel *v) {
     s32 sum = 0;
     s32 found = 0;
     s32 i;
     s32 n;
 
     if (v->flags & 0x1000) {
-        v->unk51 = 0;
+        v->modVol = 0;
     }
-    if (v->unkB8 & 1) {
-        v->unkBF--;
-        if ((v->flags & 0x1000) || (v->unkBF == 0 && v->unkBE != 0)) {
-            v->unkBF = v->unkBE;
-            n = v->unkBC - v->unkBD + 1;
-            v->unk50 = v->unkBD + guRandom() % n;
+    if (v->randFlags & 1) {
+        v->volRandTimer--;
+        if ((v->flags & 0x1000) || (v->volRandTimer == 0 && v->volRandTime != 0)) {
+            v->volRandTimer = v->volRandTime;
+            n = v->volRandMax - v->volRandMin + 1;
+            v->scriptVol = v->volRandMin + guRandom() % n;
             v->flags |= 0x4000;
         }
     }
-    if (v->unkCC != 0) {
+    if (v->modMask != 0) {
         for (i = 0; i < 3; i++) {
             n = 1 << i;
-            if ((n & v->unkCC) && v->unkD0[i].type == 1) {
-                sum += v->unkD0[i].value;
+            if ((n & v->modMask) && v->mods[i].type == 1) {
+                sum += v->mods[i].value;
                 found = 1;
             }
         }
     }
     if (found) {
-        v->unk51 = sum;
+        v->modVol = sum;
         v->flags |= 0x4000;
     }
 }
 
 void n_alSndpSetPriority(s16 id, u8 priority);
-void HuSndSeVoiceParamSet(UnkSndVoice *v, s32 force);
+void HuSndSeVoiceParamSet(SfxMixChannel *v, s32 force);
 
 // Gets a hardware voice for a starting sound and updates it, or releases it when the script ends.
-void HuSndSeVoiceUpdate(UnkSndVoice *v) {
+void HuSndSeVoiceUpdate(SfxMixChannel *v) {
     s32 start;
     s32 rate;
     s16 id;
 
     if (v->flags & 0x40000) {
-        switch (v->unk08) {
+        switch (v->playState) {
             case 1:
-                v->unkEC.unk8 = 184000000 / HuSndConfigGet()->unks1C24[0];
+                v->envelope.releaseTime = 184000000 / HuSndConfigGet()->unks1C24[0];
                 n_alSndpStop();
             case 2:
-                v->unk04 = 1;
+                v->state = 1;
                 break;
             default:
-                v->unk04 = 0;
+                v->state = 0;
                 break;
         }
         v->flags = 0x800;
@@ -3419,49 +3421,49 @@ void HuSndSeVoiceUpdate(UnkSndVoice *v) {
     }
     start = 0;
     if (v->flags & 0x1000) {
-        if (v->unk08 == 0) {
+        if (v->playState == 0) {
             start = 1;
             v->flags &= ~0x1000;
-        } else if (v->unk48 >= 0) {
+        } else if (v->sampleNo >= 0) {
             n_alSndpStop();
             v->flags |= 0x800;
         }
     }
     if (start) {
         if (v->flags & 0x2000000) {
-            rate = v->unk48 & 0x7FFF;
-            bcopy(&((UnkAudioSnd *)D_800A97BC_main->unk04)[rate], &v->unkDC, 0x10);
+            rate = v->sampleNo & 0x7FFF;
+            bcopy(&((SfxSample *)D_800A97BC_main->samples)[rate], &v->sound, 0x10);
             if (v->flags & 0x1F00000) {
                 if (!(v->flags & 0x100000)) {
-                    v->unkEC.unkC = v->unkDC->unkC;
+                    v->envelope.attackVol = v->sound->attackVol;
                 }
                 if (!(v->flags & 0x200000)) {
-                    v->unkEC.unkD = v->unkDC->unkD;
+                    v->envelope.decayVol = v->sound->decayVol;
                 }
                 if (!(v->flags & 0x400000)) {
-                    v->unkEC.unk0 = v->unkDC->unk0;
+                    v->envelope.attackTime = v->sound->attackTime;
                 }
                 if (!(v->flags & 0x800000)) {
-                    v->unkEC.unk4 = v->unkDC->unk4;
+                    v->envelope.decayTime = v->sound->decayTime;
                 }
                 if (!(v->flags & 0x1000000)) {
-                    v->unkEC.unk8 = v->unkDC->unk8;
+                    v->envelope.releaseTime = v->sound->releaseTime;
                 }
             } else {
-                bcopy(v->unkDC, &v->unkEC, 0x10);
+                bcopy(v->sound, &v->envelope, 0x10);
             }
-            v->unkDC = &v->unkEC;
-            if (v->unk48 >= 0) {
-                v->unkEC.unk8 = 184000000 / HuSndConfigGet()->unks1C24[0];
+            v->sound = &v->envelope;
+            if (v->sampleNo >= 0) {
+                v->envelope.releaseTime = 184000000 / HuSndConfigGet()->unks1C24[0];
             }
             if (!(v->flags & 0x4000000)) {
-                rate = v->unkE0;
-                v->unk14 = (f32)rate / (f32)HuSndConfigGet()->unks1C24[0];
+                rate = v->sampleRate;
+                v->basePitch = (f32)rate / (f32)HuSndConfigGet()->unks1C24[0];
             }
-            v->unkE0 = 0;
+            v->sampleRate = 0;
             v->flags &= 0xF80FFFFF;
         }
-        v->unk0C = id = alSndpAllocate((ALSound *)&v->unkDC);
+        v->voiceId = id = alSndpAllocate((ALSound *)&v->sound);
         if (id >= 0) {
             n_alSndpSetPriority(id, 20);
         }
@@ -3476,35 +3478,35 @@ void n_alSndpSetFXMix(u8);
 void n_alSndpPlay(void);
 
 // Sends changed volume, pan, pitch and reverb amount to the hardware voice.
-void HuSndSeVoiceParamSet(UnkSndVoice *v, s32 force) {
+void HuSndSeVoiceParamSet(SfxMixChannel *v, s32 force) {
     s32 val;
     s32 tmp;
     s32 tmp2;
     s32 tmp3;
 
-    if (v->unk0C >= 0) {
-        n_alSndpSetSound(v->unk0C);
+    if (v->voiceId >= 0) {
+        n_alSndpSetSound(v->voiceId);
         if ((v->flags & 0x4000) || force) {
-            val = v->unk51 + v->unk50;
+            val = v->modVol + v->scriptVol;
             if (val >= 0x80) {
                 val = 0x7F;
             }
             if (val < 0) {
                 val = 0;
             }
-            val = val * D_800A97BC_main->unk31 * v->unk1A * v->unkE9 / 2048383;
-            val = val * D_800A97BC_main->unk2F * D_800A97BC_main->unk30 * v->unkB2 / 2048383;
+            val = val * D_800A97BC_main->fadeVol * v->vol * v->sampleVol / 2048383;
+            val = val * D_800A97BC_main->masterVol * D_800A97BC_main->fileVol * v->distVol / 2048383;
             if (!(v->flags & 4)) {
-                val = val * D_800A97BC_main->unk32 / 127;
+                val = val * D_800A97BC_main->pauseVol / 127;
             }
             n_alSndpSetVol(HuSndVolConvert(val));
         }
         if ((v->flags & 0x8000) || force) {
             val = 0x40;
             if (!(D_800CB8AC_main & 1)) {
-                val = v->unk53 + v->unk52;
-                tmp = v->unkB3;
-                tmp2 = v->unk1B - 0x40;
+                val = v->modPan + v->scriptPan;
+                tmp = v->distPan;
+                tmp2 = v->pan - 0x40;
                 tmp += tmp2;
                 tmp3 = val - 0x40;
                 val = tmp + tmp3;
@@ -3518,18 +3520,18 @@ void HuSndSeVoiceParamSet(UnkSndVoice *v, s32 force) {
             n_alSndpSetPan(val);
         }
         if ((v->flags & 0x20000) || force) {
-            val = v->unk18 + v->unk4E;
-            n_alSndpSetPitch(alCents2Ratio(val + v->unk4C) * v->unk14 * v->unkB4);
+            val = v->pitch + v->modPitch;
+            n_alSndpSetPitch(alCents2Ratio(val + v->scriptPitch) * v->basePitch * v->distPitch);
         }
         if ((v->flags & 0x10000) || force) {
-            if (v->unk54 != 0) {
-                val = v->unk54;
+            if (v->scriptFxMix != 0) {
+                val = v->scriptFxMix;
             } else {
-                val = v->unk1C;
+                val = v->fxMix;
             }
             n_alSndpSetFXMix(val);
         }
-        if (force && v->unk08 == 0) {
+        if (force && v->playState == 0) {
             n_alSndpPlay();
         }
         if (v->flags & 0x2000) {
@@ -3542,18 +3544,18 @@ void HuSndSeVoiceParamSet(UnkSndVoice *v, s32 force) {
 
 // Lowers the volume in steps while effects are being paused.
 void HuSndSePauseRampStep(void) {
-    switch (D_800A97BC_main->unk32) {
+    switch (D_800A97BC_main->pauseVol) {
         case 0x7e:
-            D_800A97BC_main->unk32 = 0x40;
+            D_800A97BC_main->pauseVol = 0x40;
             break;
         case 0x40:
-            D_800A97BC_main->unk32 = 10;
+            D_800A97BC_main->pauseVol = 10;
             break;
         case 10:
-            D_800A97BC_main->unk32 = 0;
+            D_800A97BC_main->pauseVol = 0;
             break;
         case 0:
-            D_800A97BC_main->unk32 = -1;
+            D_800A97BC_main->pauseVol = -1;
             break;
     }
 }
@@ -3561,39 +3563,39 @@ void HuSndSePauseRampStep(void) {
 // Steps the fade of all sound effects. They are stopped when a fade out ends.
 void HuSndSeFadeUpdate(void) {
     s32 i;
-    UnkAudioEntry *entry;
+    SfxChannel *entry;
 
-    if (D_800A97BC_main->unk24 > 0) {
-        if (--D_800A97BC_main->unk24 != 0) {
-            i = (D_800A97BC_main->unk20 * D_800A97BC_main->unk24) >> 24;
-            if (i != D_800A97BC_main->unk31) {
-                D_800A97BC_main->unk31 = i;
-                for (i = 0; i < D_800A97BC_main->unk14; i++) {
-                    entry = &D_800A97BC_main->unk08[i];
-                    if (entry->unk04 == 4) {
-                        entry->unk00 |= 0x4000;
+    if (D_800A97BC_main->fadeTimer > 0) {
+        if (--D_800A97BC_main->fadeTimer != 0) {
+            i = (D_800A97BC_main->fadeStep * D_800A97BC_main->fadeTimer) >> 24;
+            if (i != D_800A97BC_main->fadeVol) {
+                D_800A97BC_main->fadeVol = i;
+                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                    entry = &D_800A97BC_main->channels[i];
+                    if (entry->state == 4) {
+                        entry->flags |= 0x4000;
                     }
                 }
             }
         } else {
-            for (i = 0; i < D_800A97BC_main->unk14; i++) {
-                HuSndSeChanStop((UnkStruct_800048D0 *)&D_800A97BC_main->unk08[i]);
+            for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                HuSndSeChanStop((SfxStopChannel *)&D_800A97BC_main->channels[i]);
             }
-            D_800A97BC_main->unk31 = 0x7F;
+            D_800A97BC_main->fadeVol = 0x7F;
         }
     }
-    if (D_800A97BC_main->unk24 < 0) {
-        if (++D_800A97BC_main->unk24 != 0) {
-            i = 0x7F - ((-D_800A97BC_main->unk24 * D_800A97BC_main->unk20) >> 24);
+    if (D_800A97BC_main->fadeTimer < 0) {
+        if (++D_800A97BC_main->fadeTimer != 0) {
+            i = 0x7F - ((-D_800A97BC_main->fadeTimer * D_800A97BC_main->fadeStep) >> 24);
         } else {
             i = 0x7F;
         }
-        if (i != D_800A97BC_main->unk31) {
-            D_800A97BC_main->unk31 = i;
-            for (i = 0; i < D_800A97BC_main->unk14; i++) {
-                entry = &D_800A97BC_main->unk08[i];
-                if (entry->unk04 == 4) {
-                    entry->unk00 |= 0x4000;
+        if (i != D_800A97BC_main->fadeVol) {
+            D_800A97BC_main->fadeVol = i;
+            for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                entry = &D_800A97BC_main->channels[i];
+                if (entry->state == 4) {
+                    entry->flags |= 0x4000;
                 }
             }
         }
@@ -3602,12 +3604,12 @@ void HuSndSeFadeUpdate(void) {
 
 typedef struct {
     /* 0x00 */ char unk00[0xC];
-    /* 0x0C */ s32 unk0C;
+    /* 0x0C */ s32 sbfRom;
     /* 0x10 */ char unk10[0x44];
-    /* 0x54 */ s32 unk54;
-    /* 0x58 */ s32 unk58;
+    /* 0x54 */ s32 channelNum;
+    /* 0x58 */ s32 eventNum;
     /* 0x5C */ char unk5C[0x10];
-    /* 0x6C */ UnkAudioTblHeader *unk6C;
+    /* 0x6C */ UnkAudioTblHeader *tblHeader;
 } UnkAudioInit;
 
 typedef struct {
@@ -3619,13 +3621,13 @@ typedef struct {
 void n_alSndpNew(void *sndp, UnkAudioSndpConfig *c);
 
 // Loads the SBF0 tables and creates the channels and the hardware sound player.
-s32 HuSndSeInit(void *arg0, void *heap, s32 count, s8 arg3) {
-    UnkAudioInit *init = arg0;
-    UnkAudioTblHeader *hdr = init->unk6C;
+s32 HuSndSeInit(void *config, void *heap, s32 soundNum, s8 fileVol) {
+    UnkAudioInit *init = config;
+    UnkAudioTblHeader *hdr = init->tblHeader;
     UnkAudioSndpConfig c;
     s32 size;
 
-    if (count == 0) {
+    if (soundNum == 0) {
         D_800A97BC_main = NULL;
         return 0;
     }
@@ -3633,60 +3635,59 @@ s32 HuSndSeInit(void *arg0, void *heap, s32 count, s8 arg3) {
         return 1;
     }
     bzero(D_800A97BC_main, 0x458);
-    HuSndRomRead((s32)hdr, init->unk0C + 0x40, 0x34, 0);
-    if (HuSndSeSampleTblLoad(init->unk0C, hdr) != 0) {
+    HuSndRomRead((s32)hdr, init->sbfRom + 0x40, 0x34, 0);
+    if (HuSndSeSampleTblLoad(init->sbfRom, hdr) != 0) {
         return 2;
     }
-    if (HuSndSeTblLoad((u8 *)init->unk0C, hdr) != 0) {
+    if (HuSndSeTblLoad((u8 *)init->sbfRom, hdr) != 0) {
         return 3;
     }
-    if (HuSndSeEnvTblLoad((u8 *)init->unk0C, hdr) != 0) {
+    if (HuSndSeEnvTblLoad((u8 *)init->sbfRom, hdr) != 0) {
         return 4;
     }
-    size = init->unk54 * sizeof(UnkAudioEntry);
-    if ((D_800A97BC_main->unk08 = HuSndAlloc(size)) == NULL) {
+    size = init->channelNum * sizeof(SfxChannel);
+    if ((D_800A97BC_main->channels = HuSndAlloc(size)) == NULL) {
         return 5;
     }
-    bzero(D_800A97BC_main->unk08, size);
-    c.maxSounds = init->unk54;
-    c.maxEvents = init->unk58;
+    bzero(D_800A97BC_main->channels, size);
+    c.maxSounds = init->channelNum;
+    c.maxEvents = init->eventNum;
     c.heap = heap;
-    if ((D_800A97BC_main->unk00 = HuSndAlloc(0x54)) == NULL) {
+    if ((D_800A97BC_main->sndp = HuSndAlloc(0x54)) == NULL) {
         return 6;
     }
-    n_alSndpNew(D_800A97BC_main->unk00, &c);
-    D_800A97BC_main->unk14 = init->unk54;
-    D_800A97BC_main->unk28 = count;
-    D_800A97BC_main->unk30 = arg3;
-    D_800A97BC_main->unk2D = 0x40;
-    D_800A97BC_main->unk2F = D_800A97BC_main->unk31 = D_800A97BC_main->unk32 = D_800A97BC_main->unk2C = 0x7F;
-    D_800A97BC_main->unk43C = 50.0f;
-    D_800A97BC_main->unk440 = 500.0f;
+    n_alSndpNew(D_800A97BC_main->sndp, &c);
+    D_800A97BC_main->channelNum = init->channelNum;
+    D_800A97BC_main->soundNum = soundNum;
+    D_800A97BC_main->fileVol = fileVol;
+    D_800A97BC_main->defPan = 0x40;
+    D_800A97BC_main->masterVol = D_800A97BC_main->fadeVol = D_800A97BC_main->pauseVol = D_800A97BC_main->defVol = 0x7F;
+    D_800A97BC_main->nearDist = 50.0f;
+    D_800A97BC_main->farDist = 500.0f;
     D_800A97BC_main->unk44E = 10;
     D_800A97BC_main->unk450 = 1224.0f;
     D_800A97BC_main->unk454 = 1.0f;
-    for (size = 0; size < D_800A97BC_main->unk14; size++) {
-        D_800A97BC_main->unk08[size].unk0C = -1;
+    for (size = 0; size < D_800A97BC_main->channelNum; size++) {
+        D_800A97BC_main->channels[size].voiceId = -1;
     }
     return 0;
 }
 
 // Queues a sound effect command.
 void HuSndSeCmdPush(s32 voiceSlot, s32 cmdType, s32 cmdArg) {
-    u32 temp_s3;
+    u32 mask;
     AudioCmd *cmd;
-    s32 temp_v0_2;
 
-    temp_s3 = osSetIntMask(1);
-    cmd = &D_800A97BC_main->cmds[D_800A97BC_main->unk38];
+    mask = osSetIntMask(1);
+    cmd = &D_800A97BC_main->cmds[D_800A97BC_main->cmdNum];
     cmd->cmdType = cmdType;
     cmd->voiceSlot = voiceSlot;
     cmd->cmdArg.i = cmdArg;
-    if (++D_800A97BC_main->unk38 >= 128) {
+    if (++D_800A97BC_main->cmdNum >= 128) {
         HuSndError(0, 0x200);
-        D_800A97BC_main->unk38 = 0;
+        D_800A97BC_main->cmdNum = 0;
     }
-    osSetIntMask(temp_s3);
+    osSetIntMask(mask);
 }
 
 // Queues a sound effect command with a float argument.
@@ -3695,13 +3696,13 @@ void HuSndSeCmdPushF(s32 voiceSlot, s32 cmdType, f32 cmdArg) {
     AudioCmd *cmd;
 
     mask = osSetIntMask(1);
-    cmd = &D_800A97BC_main->cmds[D_800A97BC_main->unk38];
+    cmd = &D_800A97BC_main->cmds[D_800A97BC_main->cmdNum];
     cmd->cmdType = cmdType;
     cmd->voiceSlot = voiceSlot;
     cmd->cmdArg.f = cmdArg;
-    if (++D_800A97BC_main->unk38 >= 128) {
+    if (++D_800A97BC_main->cmdNum >= 128) {
         HuSndError(0, 0x200);
-        D_800A97BC_main->unk38 = 0;
+        D_800A97BC_main->cmdNum = 0;
     }
     osSetIntMask(mask);
 }
@@ -3709,55 +3710,55 @@ void HuSndSeCmdPushF(s32 voiceSlot, s32 cmdType, f32 cmdArg) {
 // Per-frame sound effect update.
 void HuSndSeUpdate(void) {
     s32 i;
-    UnkAudioEntry *entry;
+    SfxChannel *entry;
 
-    if (D_800A97BC_main == NULL || *(s32 *)&D_800A97BC_main->unk34 != 0) {
+    if (D_800A97BC_main == NULL || *(s32 *)&D_800A97BC_main->lockF != 0) {
         return;
     }
-    D_800A97BC_main->unk36 = 1;
-    D_800A97BC_main->unk18 = 0;
+    D_800A97BC_main->updatingF = 1;
+    D_800A97BC_main->busyNum = 0;
     HuSndSeCmdExec();
     HuSndSePauseRampStep();
-    for (i = 0; i < D_800A97BC_main->unk14; i++) {
-        entry = &D_800A97BC_main->unk08[i];
-        HuSndSeVoiceRelease((UnkStruct_800048D0 *)entry);
-        HuSndSeStartUpdate((UnkSeqVoice *)entry);
-        HuSndSeChanCount((UnkStruct_800048D0 *)entry);
-        if (entry->unk04 != 4) {
-            if (entry->unk04 == 2) {
-                if (D_800A97BC_main->unk32 >= 0) {
-                    entry->unk00 |= 0x4000;
-                    HuSndSeVoiceParamSet((UnkSndVoice *)entry, 0);
+    for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+        entry = &D_800A97BC_main->channels[i];
+        HuSndSeVoiceRelease((SfxStopChannel *)entry);
+        HuSndSeStartUpdate((SfxStartChannel *)entry);
+        HuSndSeChanCount((SfxStopChannel *)entry);
+        if (entry->state != 4) {
+            if (entry->state == 2) {
+                if (D_800A97BC_main->pauseVol >= 0) {
+                    entry->flags |= 0x4000;
+                    HuSndSeVoiceParamSet((SfxMixChannel *)entry, 0);
                 }
             }
         } else {
-            HuSndSeScriptExec((UnkSfx4D4C *)entry);
-            HuSndSePitchUpdate((UnkSndVoice *)entry, HuSndSeLfoUpdate((UnkSndLfo *)entry));
-            HuSndSePanModUpdate((UnkSndVoice *)entry);
-            HuSndSeVolModUpdate((UnkSndVoice *)entry);
-            HuSndSeVoiceUpdate((UnkSndVoice *)entry);
-            if (entry->unk04 < 2) {
-                D_800A97BC_main->unk18--;
+            HuSndSeScriptExec((SfxScriptChannel *)entry);
+            HuSndSePitchUpdate((SfxMixChannel *)entry, HuSndSeLfoUpdate((SfxLfo *)entry));
+            HuSndSePanModUpdate((SfxMixChannel *)entry);
+            HuSndSeVolModUpdate((SfxMixChannel *)entry);
+            HuSndSeVoiceUpdate((SfxMixChannel *)entry);
+            if (entry->state < 2) {
+                D_800A97BC_main->busyNum--;
             }
         }
     }
-    if (D_800A97BC_main->unk32 == 0x7F) {
+    if (D_800A97BC_main->pauseVol == 0x7F) {
         HuSndSeFadeUpdate();
     }
-    D_800A97BC_main->unk36 = 0;
+    D_800A97BC_main->updatingF = 0;
 }
 
 
 // Stops every hardware voice and removes the sound player.
 void HuSndSeVoicesStop(void) {
-    UnkAudioEntry *entry;
+    SfxChannel *entry;
     s32 i;
 
     if (D_800A97BC_main != NULL) {
-        for (i = 0; i < D_800A97BC_main->unk14; i++) {
-            entry = &D_800A97BC_main->unk08[i];
-            if (entry->unk0C >= 0) {
-                n_alSndpSetSound(entry->unk0C);
+        for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+            entry = &D_800A97BC_main->channels[i];
+            if (entry->voiceId >= 0) {
+                n_alSndpSetSound(entry->voiceId);
                 n_alSndpStop();
             }
         }
@@ -3766,7 +3767,7 @@ void HuSndSeVoicesStop(void) {
 }
 
 // Returns the sound effect driver's work area.
-UnkAudio *HuSndSeWorkGet(void) {
+SfxWork *HuSndSeWorkGet(void) {
     return D_800A97BC_main;
 }
 
@@ -3776,24 +3777,24 @@ void HuSndSeWorkClear(void) {
 }
 
 // Plays a sound effect with default settings. Returns its channel.
-s32 HuSndSePlay(s32 arg0) {
-    return HuSndSePlayEx(arg0, 0);
+s32 HuSndSePlay(s32 soundNo) {
+    return HuSndSePlayEx(soundNo, 0);
 }
 
 typedef struct {
-    /* 0x00 */ s8 unk0;
-    /* 0x01 */ u8 unk1;
+    /* 0x00 */ s8 partNum;
+    /* 0x01 */ u8 priority;
 } UnkAudioInfo;
 
 s32 HuSndSeChanAlloc(s32, s32, s32, s32);
 
 // Plays a sound effect with optional settings. A sound with several parts takes several linked channels.
-s32 HuSndSePlayEx(s32 arg0, UnkAudioPlayParams *params) {
+s32 HuSndSePlayEx(s32 soundNo, UnkAudioPlayParams *params) {
     s32 ids[4];
-    UnkAudio *audio;
-    UnkAudioEntry *entry;
+    SfxWork *audio;
+    SfxChannel *entry;
     UnkAudioInfo *info;
-    s32 mode;
+    s32 group;
     s32 i;
     s32 n;
     s32 id;
@@ -3802,41 +3803,41 @@ s32 HuSndSePlayEx(s32 arg0, UnkAudioPlayParams *params) {
     if (audio == NULL) {
         return 0;
     }
-    if (arg0 >= audio->unk28) {
+    if (soundNo >= audio->soundNum) {
         return -1;
     }
-    info = (UnkAudioInfo *)audio->unk0C[arg0];
+    info = (UnkAudioInfo *)audio->soundTbl[soundNo];
     if (info == NULL) {
         return -1;
     }
     id = -1;
     if (params != NULL && (params->flags & 0x100)) {
-        id = params->unk04;
+        id = params->channel;
     }
-    mode = 0;
+    group = 0;
     if (params != NULL && (params->flags & 0x200)) {
-        mode = params->unk08;
+        group = params->group;
     }
-    ids[0] = HuSndSeChanAlloc(arg0, 0, id, mode);
+    ids[0] = HuSndSeChanAlloc(soundNo, 0, id, group);
     if (ids[0] < 0) {
         return -1;
     }
-    HuSndSeChanSetup(arg0, ids[0], 0xFF, params);
-    entry = &audio->unk08[ids[0]];
+    HuSndSeChanSetup(soundNo, ids[0], 0xFF, params);
+    entry = &audio->channels[ids[0]];
     n = 0;
-    for (i = info->unk0 - 1; i > 0; i--) {
-        id = ids[i] = HuSndSeChanAlloc(arg0, i, -1, mode);
+    for (i = info->partNum - 1; i > 0; i--) {
+        id = ids[i] = HuSndSeChanAlloc(soundNo, i, -1, group);
         if (id >= 0) {
-            HuSndSeChanSetup(arg0, id, info->unk1, params);
-            audio->unk08[id].unk20[0].unk0 = (s8)ids[0];
-            audio->unk08[id].unk20[0].unk4 = entry->unk10;
-            entry->unk20[n].unk0 = id;
-            entry->unk20[n].unk4 = audio->unk08[id].unk10;
+            HuSndSeChanSetup(soundNo, id, info->priority, params);
+            audio->channels[id].links[0].value = (s8)ids[0];
+            audio->channels[id].links[0].startNo = entry->startNo;
+            entry->links[n].value = id;
+            entry->links[n].startNo = audio->channels[id].startNo;
             n++;
         }
     }
-    entry->unk1D = info->unk1;
-    for (i = info->unk0 - 1; i > 0; i--) {
+    entry->priority = info->priority;
+    for (i = info->partNum - 1; i > 0; i--) {
         if (ids[i] >= 0) {
             HuSndSeCmdPush(ids[i], 1, i);
         }
@@ -3847,16 +3848,16 @@ s32 HuSndSePlayEx(s32 arg0, UnkAudioPlayParams *params) {
 
 typedef struct {
     /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u16 unk2;
+    /* 0x01 */ u8 groupSize;
+    /* 0x02 */ u16 channelMask;
     /* 0x04 */ char unk4[4];
 } UnkAudioVoiceRec; // size: 0x8
 
 typedef struct {
-    /* 0x00 */ s8 unk0;
-    /* 0x01 */ u8 unk1;
+    /* 0x00 */ s8 partNum;
+    /* 0x01 */ u8 priority;
     /* 0x02 */ char unk2[6];
-    /* 0x08 */ UnkAudioVoiceRec recs[1];
+    /* 0x08 */ UnkAudioVoiceRec parts[1];
 } UnkAudioVoiceInfo;
 
 typedef struct {
@@ -3866,42 +3867,42 @@ typedef struct {
 
 // Chooses a channel: a free one, else one it has the priority to take over. Returns -1 if none.
 // mode selects a player's group of channels.
-s32 HuSndSeChanAlloc(s32 arg0, s32 arg1, s32 id, s32 mode) {
-    UnkAudio *audio = HuSndSeWorkGet();
-    UnkAudioVoiceInfo *info = (UnkAudioVoiceInfo *)audio->unk0C[arg0];
-    u32 mask = info->recs[arg1].unk2;
+s32 HuSndSeChanAlloc(s32 soundNo, s32 partNo, s32 id, s32 group) {
+    SfxWork *audio = HuSndSeWorkGet();
+    UnkAudioVoiceInfo *info = (UnkAudioVoiceInfo *)audio->soundTbl[soundNo];
+    u32 mask = info->parts[partNo].channelMask;
     UnkVoiceList freeList;
     UnkVoiceList sameList;
     UnkVoiceList otherList;
-    UnkAudioEntry *e;
+    SfxChannel *e;
     s32 count;
     s32 i;
     s32 j;
     u32 best;
 
     if (id >= 0) {
-        if (id < audio->unk14) {
-            e = &audio->unk08[id];
-            if (e->unk04 >= 2 && info->unk1 < (u8)e->unk1D) {
+        if (id < audio->channelNum) {
+            e = &audio->channels[id];
+            if (e->state >= 2 && info->priority < (u8)e->priority) {
                 return -1;
             }
             return id;
         }
         return -1;
     }
-    if (mode != 0) {
-        j = (mode - 1) * (info->recs[arg1].unk1 & 0xF);
+    if (group != 0) {
+        j = (group - 1) * (info->parts[partNo].groupSize & 0xF);
         mask <<= j;
     }
     freeList.n = sameList.n = otherList.n = 0;
     i = ((mask & 0x1F) == 0) ? 5 : 0;
     count = 0;
-    for (; i < audio->unk14 && mask != 0; i++) {
+    for (; i < audio->channelNum && mask != 0; i++) {
         j = 1 << i;
         if (mask & j) {
-            e = &audio->unk08[i];
-            if (e->unk04 >= 2) {
-                if (e->unk0E == arg0) {
+            e = &audio->channels[i];
+            if (e->state >= 2) {
+                if (e->soundNo == soundNo) {
                     sameList.ids[sameList.n++] = i;
                 } else {
                     otherList.ids[otherList.n++] = i;
@@ -3915,8 +3916,8 @@ s32 HuSndSeChanAlloc(s32 arg0, s32 arg1, s32 id, s32 mode) {
     }
     if (count >= 2) {
         for (j = 0; j < sameList.n; j++) {
-            e = &audio->unk08[sameList.ids[j]];
-            if (e->unk04 == 3 && e->unk0E == arg0) {
+            e = &audio->channels[sameList.ids[j]];
+            if (e->state == 3 && e->soundNo == soundNo) {
                 return -1;
             }
         }
@@ -3927,16 +3928,16 @@ s32 HuSndSeChanAlloc(s32 arg0, s32 arg1, s32 id, s32 mode) {
     if (otherList.n != 0) {
         if (otherList.n == 1) {
             i = otherList.ids[0];
-            if (info->unk1 >= (u8)audio->unk08[i].unk1D) {
+            if (info->priority >= (u8)audio->channels[i].priority) {
                 return i;
             }
         } else {
             for (i = 0; i < otherList.n - 1; i++) {
-                best = audio->unk08[otherList.ids[i]].unk10;
+                best = audio->channels[otherList.ids[i]].startNo;
                 for (j = i + 1; j < otherList.n; j++) {
-                    e = &audio->unk08[otherList.ids[j]];
-                    if (e->unk10 < best) {
-                        best = e->unk10;
+                    e = &audio->channels[otherList.ids[j]];
+                    if (e->startNo < best) {
+                        best = e->startNo;
                         mask = otherList.ids[i];
                         otherList.ids[i] = otherList.ids[j];
                         otherList.ids[j] = mask;
@@ -3945,19 +3946,19 @@ s32 HuSndSeChanAlloc(s32 arg0, s32 arg1, s32 id, s32 mode) {
             }
             for (j = 0; j < otherList.n; j++) {
                 i = otherList.ids[j];
-                if (info->unk1 >= (u8)audio->unk08[i].unk1D) {
+                if (info->priority >= (u8)audio->channels[i].priority) {
                     return i;
                 }
             }
         }
     }
     if (sameList.n != 0) {
-        best = audio->unk08[sameList.ids[0]].unk10;
+        best = audio->channels[sameList.ids[0]].startNo;
         i = 0;
         for (j = 1; j < sameList.n; j++) {
-            e = &audio->unk08[sameList.ids[j]];
-            if (e->unk10 < best) {
-                best = e->unk10;
+            e = &audio->channels[sameList.ids[j]];
+            if (e->startNo < best) {
+                best = e->startNo;
                 i = j;
             }
         }
@@ -3968,8 +3969,8 @@ s32 HuSndSeChanAlloc(s32 arg0, s32 arg1, s32 id, s32 mode) {
 
 typedef struct {
     /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ f32 unk08;
+    /* 0x04 */ s32 angle;
+    /* 0x08 */ f32 distance;
     /* 0x0C */ f32 unk0C;
     /* 0x10 */ f32 unk10;
 } UnkAudioFxParams;
@@ -3977,45 +3978,45 @@ typedef struct {
 void HuSndSe3DApply(s32, UnkAudioFxParams *);
 
 // Prepares a channel for a sound and applies the optional settings.
-void HuSndSeChanSetup(s32 arg0, s32 slot, u8 arg2, UnkAudioPlayParams *params) {
+void HuSndSeChanSetup(s32 soundNo, s32 channel, u8 priority, UnkAudioPlayParams *params) {
     UnkAudioFxParams fx;
-    UnkAudio *audio;
-    UnkAudioEntry *entry;
+    SfxWork *audio;
+    SfxChannel *entry;
 
     audio = HuSndSeWorkGet();
-    HuSndSeCmdPush(slot, 0, 0);
-    entry = &audio->unk08[slot];
-    entry->unk04 = 3;
-    entry->unk10 = audio->unk1C++;
-    entry->unk1D = arg2;
-    entry->unk1F = 0;
+    HuSndSeCmdPush(channel, 0, 0);
+    entry = &audio->channels[channel];
+    entry->state = 3;
+    entry->startNo = audio->startCount++;
+    entry->priority = priority;
+    entry->linkNum = 0;
     entry->unkA4 = entry->unkA8 = 0.0f;
-    entry->unk0E = arg0;
+    entry->soundNo = soundNo;
     if (params != NULL) {
         if (params->flags & 1) {
-            entry->unk1A = params->unk0C;
-            HuSndSeCmdPush(slot, 2, params->unk0C);
+            entry->vol = params->vol;
+            HuSndSeCmdPush(channel, 2, params->vol);
         }
         if (params->flags & 2) {
-            entry->unk1B = params->unk14;
-            HuSndSeCmdPush(slot, 7, params->unk14);
+            entry->pan = params->pan;
+            HuSndSeCmdPush(channel, 7, params->pan);
         }
         if (params->flags & 4) {
-            entry->unk18 = params->unk10;
-            HuSndSeCmdPush(slot, 5, params->unk10);
+            entry->pitch = params->pitch;
+            HuSndSeCmdPush(channel, 5, params->pitch);
         }
         if (params->flags & 8) {
-            entry->unk1C = params->unk18;
-            HuSndSeCmdPush(slot, 9, params->unk18);
+            entry->fxMix = params->fxMix;
+            HuSndSeCmdPush(channel, 9, params->fxMix);
         }
         fx.flags = 0;
         if (params->flags & 0x20) {
             fx.flags = 2;
-            fx.unk08 = params->unk20;
+            fx.distance = params->distance;
         }
         if (params->flags & 0x10) {
             fx.flags |= 1;
-            fx.unk04 = params->unk1C;
+            fx.angle = params->angle;
         }
         if (params->flags & 0x40) {
             fx.flags |= 0x10;
@@ -4026,53 +4027,53 @@ void HuSndSeChanSetup(s32 arg0, s32 slot, u8 arg2, UnkAudioPlayParams *params) {
             fx.unk10 = params->unk28;
         }
         if (fx.flags & 0x33) {
-            HuSndSe3DApply(slot, &fx);
+            HuSndSe3DApply(channel, &fx);
         }
     }
 }
 
 // Returns the number of sound effects.
 s16 HuSndSeNumGet(void) {
-    UnkAudio *audio = HuSndSeWorkGet();
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio == NULL) {
         return 0;
     }
-    return audio->unk28;
+    return audio->soundNum;
 }
 
 // Returns how many channels are busy.
 s32 HuSndSeBusyNumGet(void) {
-    UnkAudio *audio = HuSndSeWorkGet();
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio == NULL) {
         return 0;
     }
-    return audio->unk18;
+    return audio->busyNum;
 }
 
 // Returns a channel's state (below 2 means it is not playing).
-s32 HuSndSeStateGet(s32 arg0) {
-    UnkAudio *audio = HuSndSeWorkGet();
+s32 HuSndSeStateGet(s32 channel) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio == NULL) {
         return 0;
     }
-    return audio->unk08[arg0].unk04;
+    return audio->channels[channel].state;
 }
 
-// Returns the channel playing sound arg0, or -1.
-s32 HuSndSeChanFind(s32 arg0) {
-    UnkAudio *audio = HuSndSeWorkGet();
-    UnkAudioEntry *entry;
+// Returns the channel playing the sound, or -1.
+s32 HuSndSeChanFind(s32 soundNo) {
+    SfxWork *audio = HuSndSeWorkGet();
+    SfxChannel *entry;
     s32 i;
 
     if (audio == NULL) {
         return 0;
     }
-    for (i = 0; i < audio->unk14; i++) {
-        entry = &audio->unk08[i];
-        if (entry->unk04 >= 2 && entry->unk0E == arg0 && entry->unk1E == 0) {
+    for (i = 0; i < audio->channelNum; i++) {
+        entry = &audio->channels[i];
+        if (entry->state >= 2 && entry->soundNo == soundNo && entry->partNo == 0) {
             return i;
         }
     }
@@ -4080,210 +4081,210 @@ s32 HuSndSeChanFind(s32 arg0) {
 }
 
 // Returns byte 3 of a sound effect's table entry.
-u8 func_800079CC_main(s32 arg0) {
-    UnkAudio *audio = HuSndSeWorkGet();
+u8 func_800079CC_main(s32 soundNo) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio == NULL) {
         return 0;
     }
-    return audio->unk0C[arg0][3];
+    return audio->soundTbl[soundNo][3];
 }
 
 // Returns the default volume, pitch, pan and reverb amount.
-void HuSndSeDefaultGet(s32 *arg0) {
-    UnkAudio *audio = HuSndSeWorkGet();
+void HuSndSeDefaultGet(s32 *dst) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio != NULL) {
-        arg0[1] = audio->unk2C;
-        arg0[2] = audio->unk2A;
-        arg0[3] = audio->unk2D;
-        arg0[4] = audio->unk2E;
+        dst[1] = audio->defVol;
+        dst[2] = audio->defPitch;
+        dst[3] = audio->defPan;
+        dst[4] = audio->defFxMix;
     }
 }
 
 typedef struct {
     /* 0x00 */ s32 flags;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
+    /* 0x04 */ s32 vol;
+    /* 0x08 */ s32 pitch;
+    /* 0x0C */ s32 pan;
+    /* 0x10 */ s32 fxMix;
 } UnkStruct_80007A60;
 
 // Sets the defaults named by the flags.
-void HuSndSeDefaultSet(UnkStruct_80007A60 *arg0) {
-    UnkAudio *audio = HuSndSeWorkGet();
+void HuSndSeDefaultSet(UnkStruct_80007A60 *defaults) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio != NULL) {
-        if (arg0->flags & 1) {
-            audio->unk2C = arg0->unk4;
+        if (defaults->flags & 1) {
+            audio->defVol = defaults->vol;
         }
-        if (arg0->flags & 4) {
-            audio->unk2A = arg0->unk8;
+        if (defaults->flags & 4) {
+            audio->defPitch = defaults->pitch;
         }
-        if (arg0->flags & 2) {
-            audio->unk2D = arg0->unkC;
+        if (defaults->flags & 2) {
+            audio->defPan = defaults->pan;
         }
-        if (arg0->flags & 8) {
-            audio->unk2E = arg0->unk10;
+        if (defaults->flags & 8) {
+            audio->defFxMix = defaults->fxMix;
         }
     }
 }
 
 // Sets the volume applied to all sound effects.
-void HuSndSeMasterVolSet(s32 arg0) {
+void HuSndSeMasterVolSet(s32 vol) {
     if (HuSndSeWorkGet() != NULL) {
-        HuSndSeCmdPush(0, 3, arg0);
+        HuSndSeCmdPush(0, 3, vol);
     }
 }
 
 // Sets a channel's volume (all channels if negative).
-void HuSndSeVolSet(s32 arg0, s32 arg1) {
-    UnkAudio *audio = HuSndSeWorkGet();
+void HuSndSeVolSet(s32 channel, s32 vol) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio != NULL) {
-        if (arg0 < 0) {
-            for (arg0 = 0; arg0 < audio->unk14; arg0++) {
-                audio->unk08[arg0].unk1A = arg1;
+        if (channel < 0) {
+            for (channel = 0; channel < audio->channelNum; channel++) {
+                audio->channels[channel].vol = vol;
             }
-            HuSndSeCmdPush(0, 4, arg1);
+            HuSndSeCmdPush(0, 4, vol);
         } else {
-            audio->unk08[arg0].unk1A = arg1;
-            HuSndSeCmdPush(arg0, 2, arg1);
+            audio->channels[channel].vol = vol;
+            HuSndSeCmdPush(channel, 2, vol);
         }
     }
 }
 
 // Sets a channel's pitch offset (all channels if negative).
-void HuSndSePitchSet(s32 arg0, s32 arg1) {
-    UnkAudio *audio = HuSndSeWorkGet();
+void HuSndSePitchSet(s32 channel, s32 pitch) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio != NULL) {
-        if (arg0 < 0) {
-            for (arg0 = 0; arg0 < audio->unk14; arg0++) {
-                audio->unk08[arg0].unk18 = arg1;
+        if (channel < 0) {
+            for (channel = 0; channel < audio->channelNum; channel++) {
+                audio->channels[channel].pitch = pitch;
             }
-            HuSndSeCmdPush(0, 6, arg1);
+            HuSndSeCmdPush(0, 6, pitch);
         } else {
-            audio->unk08[arg0].unk18 = arg1;
-            HuSndSeCmdPush(arg0, 5, arg1);
+            audio->channels[channel].pitch = pitch;
+            HuSndSeCmdPush(channel, 5, pitch);
         }
     }
 }
 
 // Sets a channel's pan (all channels if negative).
-void HuSndSePanSet(s32 arg0, s32 arg1) {
-    UnkAudio *audio = HuSndSeWorkGet();
+void HuSndSePanSet(s32 channel, s32 pan) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio != NULL) {
-        if (arg0 < 0) {
-            for (arg0 = 0; arg0 < audio->unk14; arg0++) {
-                audio->unk08[arg0].unk1B = arg1;
+        if (channel < 0) {
+            for (channel = 0; channel < audio->channelNum; channel++) {
+                audio->channels[channel].pan = pan;
             }
-            HuSndSeCmdPush(0, 8, arg1);
+            HuSndSeCmdPush(0, 8, pan);
         } else {
-            audio->unk08[arg0].unk1B = arg1;
-            HuSndSeCmdPush(arg0, 7, arg1);
+            audio->channels[channel].pan = pan;
+            HuSndSeCmdPush(channel, 7, pan);
         }
     }
 }
 
 // Sets a channel's reverb amount (all channels if negative).
-void HuSndSeFxMixSet(s32 arg0, s32 arg1) {
-    UnkAudio *audio = HuSndSeWorkGet();
+void HuSndSeFxMixSet(s32 channel, s32 fxMix) {
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio != NULL) {
-        if (arg0 < 0) {
-            for (arg0 = 0; arg0 < audio->unk14; arg0++) {
-                audio->unk08[arg0].unk1C = arg1;
+        if (channel < 0) {
+            for (channel = 0; channel < audio->channelNum; channel++) {
+                audio->channels[channel].fxMix = fxMix;
             }
-            HuSndSeCmdPush(0, 10, arg1);
+            HuSndSeCmdPush(0, 10, fxMix);
         } else {
-            audio->unk08[arg0].unk1C = arg1;
-            HuSndSeCmdPush(arg0, 9, arg1);
+            audio->channels[channel].fxMix = fxMix;
+            HuSndSeCmdPush(channel, 9, fxMix);
         }
     }
 }
 
 // Stops a channel, or all of them if negative.
-void HuSndSeStop(s32 arg0) {
-    UnkAudio *audio = HuSndSeWorkGet();
-    UnkAudioEntry *entry;
+void HuSndSeStop(s32 channel) {
+    SfxWork *audio = HuSndSeWorkGet();
+    SfxChannel *entry;
     s32 i;
 
     if (audio != NULL) {
-        audio->unk34 = 1;
-        if (arg0 < 0) {
+        audio->lockF = 1;
+        if (channel < 0) {
             HuSndSeCmdPush(0, 12, 0);
-            for (i = 0; i < audio->unk14; i++) {
-                entry = &audio->unk08[i];
-                if (entry->unk04 >= 2) {
-                    entry->unk04 = 1;
+            for (i = 0; i < audio->channelNum; i++) {
+                entry = &audio->channels[i];
+                if (entry->state >= 2) {
+                    entry->state = 1;
                 }
             }
         } else {
-            entry = &audio->unk08[arg0];
-            if (entry->unk04 >= 2) {
-                HuSndSeCmdPush(arg0, 11, 0);
-                entry->unk04 = 1;
+            entry = &audio->channels[channel];
+            if (entry->state >= 2) {
+                HuSndSeCmdPush(channel, 11, 0);
+                entry->state = 1;
             }
         }
-        audio->unk34 = 0;
+        audio->lockF = 0;
     }
 }
 
-// Fades all sound effects out over arg0 frames, then stops them.
-void HuSndSeFadeOutAll(s32 arg0) {
+// Fades all sound effects out over the given frames, then stops them.
+void HuSndSeFadeOutAll(s32 frames) {
     if (HuSndSeWorkGet() != NULL) {
-        HuSndSeCmdPush(0, 0xD, arg0);
+        HuSndSeCmdPush(0, 0xD, frames);
     }
 }
 
 // Returns the frames left in the fade of all sound effects.
 s32 HuSndSeFadeTimeGet(void) {
-    UnkAudio *audio = HuSndSeWorkGet();
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio == NULL) {
         return 0;
     }
-    return audio->unk24;
+    return audio->fadeTimer;
 }
 
 // Pauses all sound effects.
 void HuSndSePauseAll(void) {
-    UnkAudio *audio = HuSndSeWorkGet();
-    UnkAudioEntry *entry;
+    SfxWork *audio = HuSndSeWorkGet();
+    SfxChannel *entry;
     s32 i;
 
-    if (audio != NULL && audio->unk32 >= 0x7F) {
+    if (audio != NULL && audio->pauseVol >= 0x7F) {
         HuSndSeCmdPush(0, 14, 0);
-        audio->unk34 = 1;
-        for (i = 0; i < D_800A97BC_main->unk14; i++) {
-            entry = &D_800A97BC_main->unk08[i];
-            if (entry->unk04 >= 2) {
-                entry->unk04 = 2;
+        audio->lockF = 1;
+        for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+            entry = &D_800A97BC_main->channels[i];
+            if (entry->state >= 2) {
+                entry->state = 2;
             }
         }
-        audio->unk34 = 0;
+        audio->lockF = 0;
     }
 }
 
-// Resumes paused sound effects, fading in over arg0 frames.
-void HuSndSeResumeAll(s32 arg0) {
-    UnkAudio *audio = HuSndSeWorkGet();
+// Resumes paused sound effects, fading in over the given frames.
+void HuSndSeResumeAll(s32 frames) {
+    SfxWork *audio = HuSndSeWorkGet();
 
-    if (audio != NULL && audio->unk32 != 0x7F) {
-        HuSndSeCmdPush(0, 0xF, arg0);
+    if (audio != NULL && audio->pauseVol != 0x7F) {
+        HuSndSeCmdPush(0, 0xF, frames);
     }
 }
 
 typedef struct UnkAudioParams {
     /* 0x00 */ u32 flags;
     /* 0x04 */ char unk04[2];
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x06 */ s16 listenerAngle;
+    /* 0x08 */ f32 nearDist;
+    /* 0x0C */ f32 farDist;
+    /* 0x10 */ f32 panNearDist;
+    /* 0x14 */ f32 panRange;
     /* 0x18 */ f32 unk18;
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ char unk20[2];
@@ -4292,23 +4293,23 @@ typedef struct UnkAudioParams {
 
 // Sets the listener angle and distance limits used for positioned sounds.
 void HuSndSe3DConfigSet(UnkAudioParams *params) {
-    UnkAudio *audio = HuSndSeWorkGet();
+    SfxWork *audio = HuSndSeWorkGet();
 
     if (audio != NULL) {
         if (params->flags & 1) {
-            audio->unk44C = params->unk06;
+            audio->listenerAngle = params->listenerAngle;
         }
         if (params->flags & 2) {
-            audio->unk43C = params->unk08;
+            audio->nearDist = params->nearDist;
         }
         if (params->flags & 4) {
-            audio->unk440 = params->unk0C;
+            audio->farDist = params->farDist;
         }
         if (params->flags & 8) {
-            audio->unk444 = params->unk10;
+            audio->panNearDist = params->panNearDist;
         }
         if (params->flags & 0x10) {
-            audio->unk448 = params->unk14;
+            audio->panRange = params->panRange;
         }
         if (params->flags & 0x20) {
             audio->unk450 = params->unk18;
@@ -4323,8 +4324,8 @@ void HuSndSe3DConfigSet(UnkAudioParams *params) {
 }
 
 // Turns a sound's distance into volume and its angle into pan.
-void HuSndSe3DApply(s32 slot, UnkAudioFxParams *params) {
-    UnkAudio *audio = HuSndSeWorkGet();
+void HuSndSe3DApply(s32 channel, UnkAudioFxParams *params) {
+    SfxWork *audio = HuSndSeWorkGet();
     f32 dist;
     f32 range;
     s32 val;
@@ -4333,15 +4334,15 @@ void HuSndSe3DApply(s32 slot, UnkAudioFxParams *params) {
         return;
     }
     if (params->flags & 2) {
-        dist = params->unk08;
+        dist = params->distance;
         if (dist < 0.0f) {
             dist = -dist;
         }
-        dist -= audio->unk43C;
+        dist -= audio->nearDist;
         if (dist < 0.0f) {
             dist = 0.0f;
         }
-        range = audio->unk440 - audio->unk43C;
+        range = audio->farDist - audio->nearDist;
         val = 0;
         if (dist <= range) {
             val = (range - dist) * 128.0f / range;
@@ -4349,10 +4350,10 @@ void HuSndSe3DApply(s32 slot, UnkAudioFxParams *params) {
                 val = 0x7F;
             }
         }
-        HuSndSeCmdPush(slot, 0x10, val);
+        HuSndSeCmdPush(channel, 0x10, val);
     }
     if (params->flags & 1) {
-        val = audio->unk44C + params->unk04;
+        val = audio->listenerAngle + params->angle;
         if (val >= 360) {
             val -= 360;
         }
@@ -4363,13 +4364,13 @@ void HuSndSe3DApply(s32 slot, UnkAudioFxParams *params) {
         if (val >= 0x80) {
             val = 0x7F;
         }
-        range = audio->unk448;
+        range = audio->panRange;
         if (range != 0.0f) {
-            dist = params->unk08;
+            dist = params->distance;
             if (dist < 0.0f) {
                 dist = -dist;
             }
-            dist -= audio->unk444;
+            dist -= audio->panNearDist;
             if (dist < 0.0f) {
                 dist = 0.0f;
             }
@@ -4377,6 +4378,6 @@ void HuSndSe3DApply(s32 slot, UnkAudioFxParams *params) {
                 val = 64.0f - (64 - val) * (dist / range);
             }
         }
-        HuSndSeCmdPush(slot, 0x11, val);
+        HuSndSeCmdPush(channel, 0x11, val);
     }
 }

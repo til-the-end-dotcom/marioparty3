@@ -437,7 +437,7 @@ void mstory4_ObjFaceWaluigi(omObjData *arg0, omObjData *arg1);
 void mstory4_VoiceStartWaluigi(s32 arg0, s32 arg1);
 void mstory4_VoiceStopWaluigi(s32 index);
 
-extern s16 D_80111C00_mstory4;
+extern s16 mstory4_SparkSide;
 void mstory4_FireworkEmit(s16, f32, f32, f32, s16, s32);
 void mstory4_FireworkHook(s16);
 
@@ -1119,13 +1119,13 @@ void mstory4_ScriptProc(void) {
     }
 }
 
-const char D_80111F98_mstory4[] = "c221_000-aura3";
+const char mstory4_AuraName3[] = "c221_000-aura3";
 
-const char D_80111FA8_mstory4[] = "c221_000-aura_2";
+const char mstory4_AuraName2[] = "c221_000-aura_2";
 
-const char D_80111FB8_mstory4[] = "c221_000-aura_1";
+const char mstory4_AuraName1[] = "c221_000-aura_1";
 
-const char D_80111FC8_mstory4[] = "c221_000-aura_0";
+const char mstory4_AuraName0[] = "c221_000-aura_0";
 
 typedef struct MStory4Anim {
     /* 0x00 */ char unk00[0x10];
@@ -2364,13 +2364,13 @@ void mstory4_FireworkProc(void) {
     while (TRUE) {
         HuPrcVSleep();
         rangeX = (rand8() & 0xFF) * 50 >> 8;
-        rangeX = (rangeX + 100.0f) * D_80111C00_mstory4;
+        rangeX = (rangeX + 100.0f) * mstory4_SparkSide;
         rangeY = ((rand8() & 0xFF) * 150 >> 8) + 50;
         rangeZ = (rand8() & 0xFF) * 150 >> 8;
         rangeX *= 2.0f;
         rangeY *= 2.0f;
         rangeZ *= 2.0f;
-        D_80111C00_mstory4 *= -1;
+        mstory4_SparkSide *= -1;
         Hu3DModelAttrChange(models[1], 4, 0);
         for (i = 0; i < 21; i++) {
             t = i / 20.0f;

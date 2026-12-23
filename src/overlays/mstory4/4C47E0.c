@@ -687,8 +687,8 @@ extern s16 mstory4_TumbleFaceAnimWaluigi;
 void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     static const Vec mstory4_PlayerRotWaluigi1 = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory4_PlayerRotWaluigi2 = { 0.0f, 180.0f, 0.0f };
-    static const Vec D_80111D44_mstory4 = { 0.0f, 90.0f, 0.0f };
-    static const Vec D_80111D50_mstory4 = { 0.0f, -90.0f, 0.0f };
+    static const Vec mstory4_UnusedVec1 = { 0.0f, 90.0f, 0.0f };
+    static const Vec mstory4_UnusedVec2 = { 0.0f, -90.0f, 0.0f };
     static const Vec mstory4_PlayerPosWaluigi1 = { -100.0f, 0.0f, 350.0f };
     static const Vec mstory4_PlayerPosWaluigi2 = { -100.0f, 0.0f, 150.0f };
     static const Vec mstory4_PlayerRotWaluigi3 = { 0.0f, 20.0f, 0.0f };
@@ -1090,7 +1090,7 @@ void mstory4_RivalIdleWaluigi(void) {
 }
 
 const Vec mstory4_TumbleRotWaluigi3 = { 20.0f, 320.0f, 0.0f };
-const Vec D_80111E00_mstory4 = { 0.0f, 450.0f, 0.0f };
+const Vec mstory4_UnusedVec3 = { 0.0f, 450.0f, 0.0f };
 
 const Vec mstory4_TumbleRotWaluigi4 = { 0.0f, 225.0f, 0.0f };
 
@@ -1107,17 +1107,17 @@ const Vec mstory4_TumblePosWaluigi2 = { 88.0f, 100.0f, 360.0f };
 const Vec mstory4_TumbleRotWaluigi8 = { 30.0f, -20.0f, 0.0f };
 
 const Vec mstory4_TumbleRotWaluigi9 = { 0.0f, 0.0f, 0.0f };
-const Vec D_80111E6C_mstory4 = { 384.66666f, 100.0f, 214.0f };
+const Vec mstory4_UnusedVec4 = { 384.66666f, 100.0f, 214.0f };
 
 const Vec mstory4_TumblePosWaluigi3 = { 918.0f, 100.0f, 214.0f };
 
 const Vec mstory4_TumbleRotWaluigi10 = { 0.0f, 90.0f, 0.0f };
-const Vec D_80111E90_mstory4 = { 0.0f, 270.0f, 0.0f };
+const Vec mstory4_UnusedVec5 = { 0.0f, 270.0f, 0.0f };
 
 // A step of Waluigi: its part of the conversation.
 void mstory4_RivalStep1Waluigi(omObjData *obj) {
     static const Vec mstory4_RivalPosWaluigi_2 = { 200.0f, 0.0f, 1200.0f };
-    static const Vec D_80111EA8_mstory4 = { 166.66666f, 0.0f, 150.0f };
+    static const Vec mstory4_UnusedVec6 = { 166.66666f, 0.0f, 150.0f };
 
     HuPrcSleep(10);
     CharFXPlay(0x26B, 6);
@@ -1183,7 +1183,7 @@ void mstory4_StarIdleWaluigi(void) {
 
 extern const Vec mstory4_StarRotWaluigi1;
 const Vec mstory4_StarPosWaluigi1 = { 700.0f, 0.0f, 150.0f };
-const Vec D_80111EC0_mstory4 = { 216.66665649414062f, 0.0f, 150.0f };
+const Vec mstory4_UnusedVec7 = { 216.66665649414062f, 0.0f, 150.0f };
 
 // A step of the Millennium Star: its part of the conversation.
 void mstory4_StarStep1Waluigi(omObjData *obj) {
@@ -1406,9 +1406,9 @@ void mstory4_VoiceProcWaluigi(void) {
 }
 
 const Vec mstory4_StarRotWaluigi1 = { 0.0f, 90.0f, 0.0f };
-const Vec D_80111ED8_mstory4 = { 0.0f, -90.0f, 0.0f };
+const Vec mstory4_UnusedVec8 = { 0.0f, -90.0f, 0.0f };
 
 const Vec mstory4_StarRotWaluigi2 = { 0.0f, 10.0f, 0.0f };
-const u32 D_80111EF0_mstory4[] = { 0x1d0003, 0x1d0004, 0x1d0005, 0x1d0006, 0x1d0007, 0x1d0008 };
+const u32 mstory4_EarlierStampFiles[] = { 0x1d0003, 0x1d0004, 0x1d0005, 0x1d0006, 0x1d0007, 0x1d0008 };
 
 const s32 mstory4_StampModelList[] = { 0x1D0009, 0 };

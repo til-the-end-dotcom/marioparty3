@@ -117,22 +117,22 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
     MgResultRank *temp_v0_13;
     s32 coinTotal;
     s32 currentCoin;
-    s16 var_a1;
+    s16 changed;
     s32 temp_v0;
-    s8 var_a0;
+    s8 changes;
     u16 buttonPressed;
     u16 cpuCount;
-    s32 var_s3;
-    s32 var_s5;
+    s32 arrived;
+    s32 turningNum;
     u32 state;
     s32 var_v1_3;
     MgResultRank *temp_a0_5;
     s8 i;
     s8 playerIdx;
 
-    var_s5 = 0;
+    turningNum = 0;
     state = mgResultBoard_State;
-    var_s3 = 0;
+    arrived = 0;
 
     switch (state) {
         case 0:
@@ -182,21 +182,21 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
             }
             break;
         case 5:
-            var_s3 = 0;
+            arrived = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
                 playerIdx = mgResultBoard_Ranking[i].playerNo;
                 coinTotal = GwPlayer[playerIdx].gameCoin;
                 coinTotal += GwPlayer[playerIdx].bonusCoin;
                 if (coinTotal > 0) {
-                    var_s5++;
-                    var_s3 = mgResultBoard_CoinGainShow(i, ((((rand8()) << 8) | (rand8())) % 1000));
+                    turningNum++;
+                    arrived = mgResultBoard_CoinGainShow(i, ((((rand8()) << 8) | (rand8())) % 1000));
                     mgResultBoard_RowLight(i);
                 } else {
                     mgResultBoard_RowDim(i);
                 }
             }
 
-            if (var_s3 == 1) {
+            if (arrived == 1) {
                 if (++mgResultBoard_Timer >= 2) {
                     mgResultBoard_Timer = 0;
                     state++;
@@ -204,14 +204,14 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
             }
             break;
         case 6:
-            var_s3 = 0;
+            arrived = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
                 coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].gameCoin;
                 coinTotal += GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin;
                 if (coinTotal > 0) {
-                    var_s3 = mgResultBoard_CoinGainShow(i, coinTotal);
+                    arrived = mgResultBoard_CoinGainShow(i, coinTotal);
                     mgResultBoard_RowLight(i);
-                    var_s5++;
+                    turningNum++;
                 } else {
                     mgResultBoard_RowDim(i);
                 }
@@ -221,10 +221,10 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
                 coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin;
                 if (coinTotal >= 10) {
                     mgResultBoard_PlaceShow(i, 4);
-                    var_s5++;
+                    turningNum++;
                 }
             }
-            if (var_s3 == 1) {
+            if (arrived == 1) {
                 mgResultBoard_Timer = 0;
                 state++;
             }
@@ -238,13 +238,13 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
             }
             break;
         case 8:
-            var_s3 = 0;
+            arrived = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
                 coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].gameCoin;
                 coinTotal += GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin;
                 if (coinTotal > 0) {
-                    var_s5++;
-                    var_s3 = mgResultBoard_CoinTotalShow(i, ((((rand8()) << 8) | (rand8())) % 1000));
+                    turningNum++;
+                    arrived = mgResultBoard_CoinTotalShow(i, ((((rand8()) << 8) | (rand8())) % 1000));
                     mgResultBoard_RowLight(i);
 
                 } else {
@@ -252,7 +252,7 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
                 }
             }
 
-            if (var_s3 == 1) {
+            if (arrived == 1) {
                 mgResultBoard_Timer++;
                 if (mgResultBoard_Timer >= 2) {
                     mgResultBoard_Timer = 0;
@@ -262,20 +262,20 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
             }
             break;
         case 9:
-            var_s3 = 0;
+            arrived = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
                 currentCoin = GwPlayer[mgResultBoard_Ranking[i].playerNo].coin;
                 coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].gameCoin;
                 if ((coinTotal += GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin) > 0) {
-                    var_s3 = mgResultBoard_CoinTotalShow(i, currentCoin + coinTotal);
+                    arrived = mgResultBoard_CoinTotalShow(i, currentCoin + coinTotal);
                     mgResultBoard_RowLight(i);
-                    var_s5++;
+                    turningNum++;
                 } else {
                     mgResultBoard_RowDim(i);
                 }
             }
 
-            if (var_s3 == 1) {
+            if (arrived == 1) {
                 mgResultBoard_Timer = 0;
                 state++;
             }
@@ -309,23 +309,23 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
         case 12:
             mgResultBoard_Counter = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                var_a0 = 0;
+                changes = 0;
                 if (mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place) {
                     mgResultBoard_Counter++;
-                    var_a0 = 1;
+                    changes = 1;
                 }
 
                 if (mgResultBoard_Ranking[i].playerNo != mgResultBoard_OldRanking[i].playerNo) {
                     mgResultBoard_Counter++;
-                    var_a0++;
+                    changes++;
                 }
 
                 if (mgResultBoard_OldRanking[i].bonusCoin >= 10) {
                     mgResultBoard_Counter++;
-                    var_a0++;
+                    changes++;
                 }
 
-                if (var_a0 > 0) {
+                if (changes > 0) {
                     playerIdx = mgResultBoard_Ranking[i].playerNo; //??? why does this help so much
                     if (GwPlayer[playerIdx].stat & 1) {
                         continue;
@@ -344,25 +344,25 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
             }
             break;
         case 13:
-            var_s3 = 0;
+            arrived = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                var_a1 = mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place;
+                changed = mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place;
                 if (mgResultBoard_Ranking[i].playerNo != mgResultBoard_OldRanking[i].playerNo) {
-                    var_a1 = 1;
+                    changed = 1;
                 }
                 if (mgResultBoard_OldRanking[i].bonusCoin >= 10) {
-                    var_a1 = 1;
+                    changed = 1;
                 }
-                if (var_a1 == 1) {
-                    var_s3 = mgResultBoard_RowSpin(i);
+                if (changed == 1) {
+                    arrived = mgResultBoard_RowSpin(i);
                     mgResultBoard_RowLight(i);
-                    var_s5 += 1;
+                    turningNum += 1;
                 } else {
                     mgResultBoard_RowDim(i);
                 }
             }
 
-            if (var_s3 == 1) {
+            if (arrived == 1) {
                 mgResultBoard_Counter += 1;
             }
             if (mgResultBoard_Counter >= 2) {
@@ -372,21 +372,21 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
             break;
         case 14:
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                var_a1 = mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place;
+                changed = mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place;
                 if (mgResultBoard_Ranking[i].playerNo != mgResultBoard_OldRanking[i].playerNo) {
-                    var_a1 = 1;
+                    changed = 1;
                 }
                 if (mgResultBoard_OldRanking[i].bonusCoin >= 10) {
-                    var_a1 = 1;
+                    changed = 1;
                 }
-                if (var_a1 == 1) {
-                    var_s3 = mgResultBoard_RowShow(i);
+                if (changed == 1) {
+                    arrived = mgResultBoard_RowShow(i);
                     mgResultBoard_RowLight(i);
-                    var_s5++;
+                    turningNum++;
                 }
             }
 
-            if (var_s3 == 1) {
+            if (arrived == 1) {
                 mgResultBoard_Timer = 0;
                 state++;
             }
@@ -426,8 +426,8 @@ void mgResultBoard_ResultsUpdate(omObjData *arg0) {
             break;
     }
 
-    if (var_s5 > 0) {
-        mgResultBoard_CountSoundStart(var_s5);
+    if (turningNum > 0) {
+        mgResultBoard_CountSoundStart(turningNum);
     } else {
         mgResultBoard_CountSoundStop();
     }
@@ -452,39 +452,39 @@ s32 mgResultBoard_CoinTurn(s32, s32, s16);    /* extern */
 extern s32 mgResultBoard_FaceObj;
 
 // Turn every part of a row, with random values until it has arrived.
-s32 mgResultBoard_RowSpin(s8 arg0) {
-    u16 var_s0;
-    s32 var_s3;
+s32 mgResultBoard_RowSpin(s8 row) {
+    u16 random;
+    s32 arrived;
 
-    var_s0 = rand16();
-    var_s3 = 0;
+    random = rand16();
+    arrived = 0;
 
-    if (mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, arg0, var_s0 & 3) == 1) {
-        var_s3 = 1;
-        var_s0 = rand16();
+    if (mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, row, random & 3) == 1) {
+        arrived = 1;
+        random = rand16();
     }
-    if (mgResultBoard_FaceTurn(mgResultBoard_FaceObj, arg0, mgResultBoard_Ranking[var_s0 & 3].character, ((var_s0 / 8) % 3)) == 1) {
-        var_s0 = rand16();
+    if (mgResultBoard_FaceTurn(mgResultBoard_FaceObj, row, mgResultBoard_Ranking[random & 3].character, ((random / 8) % 3)) == 1) {
+        random = rand16();
     }
-    if (mgResultBoard_StarTurn(mgResultBoard_DigitObj.unk_00, arg0, ((var_s0) % 100)) == 1) {
-        var_s0 = rand16();
+    if (mgResultBoard_StarTurn(mgResultBoard_DigitObj.unk_00, row, ((random) % 100)) == 1) {
+        random = rand16();
     }
-    if (mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, arg0, ((var_s0) % 1000)) == 1) {
+    if (mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, row, ((random) % 1000)) == 1) {
         rand8();
         rand8();
     }
-    return var_s3;
+    return arrived;
 }
 
 // Turn every part of a row to the player's current values.
-s32 mgResultBoard_RowShow(s8 arg0) {
-    s32 temp_s3;
+s32 mgResultBoard_RowShow(s8 row) {
+    s32 arrived;
 
-    temp_s3 = mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, arg0, mgResultBoard_Ranking[arg0].place) == 1;
-    mgResultBoard_FaceTurn(mgResultBoard_FaceObj, arg0, mgResultBoard_Ranking[arg0].character, mgResultBoard_Ranking[arg0].expression);
-    mgResultBoard_StarTurn(mgResultBoard_DigitObj.unk_00, arg0, mgResultBoard_Ranking[arg0].star);
-    mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, arg0, mgResultBoard_Ranking[arg0].coin);
-    return temp_s3;
+    arrived = mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, row, mgResultBoard_Ranking[row].place) == 1;
+    mgResultBoard_FaceTurn(mgResultBoard_FaceObj, row, mgResultBoard_Ranking[row].character, mgResultBoard_Ranking[row].expression);
+    mgResultBoard_StarTurn(mgResultBoard_DigitObj.unk_00, row, mgResultBoard_Ranking[row].star);
+    mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, row, mgResultBoard_Ranking[row].coin);
+    return arrived;
 }
 
 // Turn a row's place to a value.
@@ -584,13 +584,13 @@ void mgResultBoard_DimDraw(Gfx **dl, s32 arg1, s32 arg2) {
 
 // Create the two background sprites.
 void mgResultBoard_FrameSpriteCreate(void) {
-    u16 temp_s0;
+    u16 sprite;
 
-    temp_s0 = InitEspriteSlot(espFileLoad(0x18000A), 0, 0);
-    espPosSet(temp_s0, 0xA0, 0x20);
-    espAttrSet(temp_s0, 0x1000);
-    espTPLvlSet(temp_s0, 0xFF);
-    espColorSet(temp_s0, 0xFF, 0xFF, 0xFF);
+    sprite = InitEspriteSlot(espFileLoad(0x18000A), 0, 0);
+    espPosSet(sprite, 0xA0, 0x20);
+    espAttrSet(sprite, 0x1000);
+    espTPLvlSet(sprite, 0xFF);
+    espColorSet(sprite, 0xFF, 0xFF, 0xFF);
     espPosSet(InitEspriteSlot(espFileLoad(0x180009), 0, 0), 0xA0, 0x20);
 }
 
@@ -600,7 +600,7 @@ extern const u8 mgResultBoard_PlaceExpression[];
 void mgResultBoard_RankingMake(void) {
     s32 rank[4];
     s32 score[2];
-    MgResultRank temp;
+    MgResultRank swap;
     s32 i;
     s32 j;
     s32 n;
@@ -623,13 +623,13 @@ void mgResultBoard_RankingMake(void) {
             score[0] = mgResultBoard_Ranking[i].star * 1000 + mgResultBoard_Ranking[i].coin;
             score[1] = mgResultBoard_Ranking[j].star * 1000 + mgResultBoard_Ranking[j].coin;
             if (score[0] < score[1]) {
-                temp = mgResultBoard_Ranking[i];
+                swap = mgResultBoard_Ranking[i];
                 mgResultBoard_Ranking[i] = mgResultBoard_Ranking[j];
-                mgResultBoard_Ranking[j] = temp;
+                mgResultBoard_Ranking[j] = swap;
             } else if (score[0] == score[1] && mgResultBoard_Ranking[i].playerNo > mgResultBoard_Ranking[j].playerNo) {
-                temp = mgResultBoard_Ranking[i];
+                swap = mgResultBoard_Ranking[i];
                 mgResultBoard_Ranking[i] = mgResultBoard_Ranking[j];
-                mgResultBoard_Ranking[j] = temp;
+                mgResultBoard_Ranking[j] = swap;
             }
         }
     }

@@ -2,7 +2,7 @@
 #define CRAZY_COGS_H
 
 // Crazy Cogs: one against three. The three stand on turning gears while Bullet Bills come in from
-// all sides. The player who is alone stands at a switch and uses the stick to turn the center gear
+// all sides. The player who is alone stands at a switch (a lever) and uses the stick to turn the center gear
 // either way or stop it, carrying the others into the Bills' paths. If all three are blown away
 // within 30 seconds the solo player wins 10 coins, otherwise the three win 10 coins each.
 //

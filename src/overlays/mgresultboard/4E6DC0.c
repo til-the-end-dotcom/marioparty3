@@ -114,19 +114,15 @@ void mgResultBoard_SceneStart(void) {
 // main state machine behind scoreboard and how it animates
 // Count the coins, add them to the totals and reorder the rows.
 void mgResultBoard_ResultsUpdate(omObjData *arg0) {
-    MgResultRank *temp_v0_13;
     s32 coinTotal;
     s32 currentCoin;
     s16 changed;
-    s32 temp_v0;
     s8 changes;
     u16 buttonPressed;
     u16 cpuCount;
     s32 arrived;
     s32 turningNum;
     u32 state;
-    s32 var_v1_3;
-    MgResultRank *temp_a0_5;
     s8 i;
     s8 playerIdx;
 

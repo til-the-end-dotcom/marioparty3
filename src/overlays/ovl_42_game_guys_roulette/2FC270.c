@@ -328,7 +328,7 @@ void gameGuysRoulette_UpdateMain(omObjData *obj) {
                 gameGuysRoulette_State = 5;
                 gameGuysRoulette_ExplainDoneF = 0;
                 omDelPrcObj(gameGuysRoulette_ExplainProcPtr);
-                D_800D6A58_main = 0;
+                omPauseDisableF = 0;
                 gameGuysRoulette_BetStartMes = GMesCreate(0x1A, 0xA, 0x9C, 0x38);
             }
             break;
@@ -424,7 +424,7 @@ void gameGuysRoulette_WaitMessage(s16 win) {
         isCom = gameGuysRoulette_PlayerCom.isCom;
         switch (isCom) {
             case 0:
-                if (D_800D5558_main[gameGuysRoulette_PlayerPad] & 0x8000) {
+                if (HuPadBtnDown[gameGuysRoulette_PlayerPad] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
                 }
                 break;
@@ -458,8 +458,8 @@ void gameGuysRoulette_UpdateBet(void) {
     f32 tiltZ;
 
     if (gameGuysRoulette_PlayerInfo.isCom == 0) {
-        confirm = D_800D5558_main[gameGuysRoulette_PlayerInfo.pad] >> 15;
-        stickY = D_800D20A1_main[gameGuysRoulette_PlayerInfo.pad];
+        confirm = HuPadBtnDown[gameGuysRoulette_PlayerInfo.pad] >> 15;
+        stickY = HuPadStkY[gameGuysRoulette_PlayerInfo.pad];
         dir = stickY > 64;
         if (stickY < -64) {
             dir = 2;
@@ -533,7 +533,7 @@ void gameGuysRoulette_UpdateBet(void) {
     }
     if (confirm == 1) {
         GMesTimerEnd();
-        D_800D6A58_main = 1;
+        omPauseDisableF = 1;
         HuAudFXPlay(3);
         omVibrate(gameGuysRoulette_PlayerInfo.player, 10, 0, 10);
         gameGuysRoulette_ButtonSprs[gameGuysRoulette_Choice].scaleX = gameGuysRoulette_ButtonSprs[gameGuysRoulette_Choice].scaleY = 1.5f;
@@ -829,9 +829,9 @@ void gameGuysRoulette_ExitAfterFade(void) {
     }
 }
 
-// Leaves early when D_800D530C_main is 1.
+// Leaves early when omSysExitReq is 1.
 void gameGuysRoulette_CheckExit(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         obj->func = gameGuysRoulette_StartExit;
     }
 }

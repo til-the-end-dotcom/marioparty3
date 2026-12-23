@@ -90,7 +90,7 @@ typedef struct LockedOutBlock {
     /* 0x11 */ char unk11[3];
 } LockedOutBlock; // sizeof 0x14
 extern LockedOutBlock lockedOut_Doors[];
-extern D_800CCF58_main_Struct *D_800CCF58_main;
+extern D_800CCF58_main_Struct *Hu3DMotionData;
 f32 lockedOut_AngleGet(f32, f32);
 f32 lockedOut_DistGet(Vec *, Vec *);
 
@@ -100,11 +100,11 @@ extern s16 lockedOut_KeyCount;
 void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
 
 void MgPhysicsInit(void);
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 void lockedOut_PlayerInit(omObjData *);
 
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 extern MgFlowData lockedOut_FlowData;
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
@@ -119,7 +119,7 @@ void lockedOut_OvlEntry(void) {
     u8 cam;
 
     Hu3DAnimInit(2);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     omInitObjMan(0x20, 0);
     omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
@@ -199,16 +199,14 @@ void lockedOut_MtxInvert(HuMtx4F src, HuMtx4F dst) {
     }
 }
 
-void func_8007DFE0_main(void *, f32, f32, f32);
-void func_8007DE20_main(void *, void *, void *);
 
 // Screen position, from the middle, of a point in the world.
 void lockedOut_WorldToScreen(Vec *in, Vec2f *out) {
     f32 mtx[4][4];
     f32 s;
 
-    func_8007DFE0_main(mtx, in->x, in->y, in->z);
-    func_8007DE20_main(mtx, lockedOut_ViewMtx, mtx);
+    guTranslateF(mtx, in->x, in->y, in->z);
+    guMtxCatF(mtx, lockedOut_ViewMtx, mtx);
     s = __builtin_fabs(mtx[3][2] * lockedOut_FovTan);
     if (s != 0.0) {
         out->x = mtx[3][0] * 160.0f / s / 1.3333334f;
@@ -227,8 +225,8 @@ void lockedOut_ScreenToWorld(f32 x, f32 y, f32 z, Vec *out) {
     d = z + lockedOut_ViewZ;
     s = __builtin_fabsf(d * lockedOut_FovTan);
     x = 2.0f * x * s * 1.3333334f;
-    func_8007DFE0_main(mtx, x / 320.0f, -(2.0f * y * s / 240.0f), d);
-    func_8007DE20_main(mtx, lockedOut_ViewInvMtx, mtx);
+    guTranslateF(mtx, x / 320.0f, -(2.0f * y * s / 240.0f), d);
+    guMtxCatF(mtx, lockedOut_ViewInvMtx, mtx);
     out->x = mtx[3][0];
     out->y = mtx[3][1];
     out->z = mtx[3][2];
@@ -236,11 +234,11 @@ void lockedOut_ScreenToWorld(f32 x, f32 y, f32 z, Vec *out) {
 
 // Pick the first door color and create the room and floor objects.
 void lockedOut_GameObjsCreate(void) {
-    D_800EBE28_minigame = 0;
+    MgFloorObjNum = 0;
     MgStageObjSet(0);
     lockedOut_DoorColor = (f32)(s32)lockedOut_Rand() * 1.52587890625e-05 * 3.0;
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 8, 0, -1, lockedOut_RoomCreate);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, lockedOut_FloorCreate);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(5, 8, 0, -1, lockedOut_RoomCreate);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(5, 1, 0, -1, lockedOut_FloorCreate);
     lockedOut_State = LOCKED_INTRO;
 }
 
@@ -312,7 +310,7 @@ void lockedOut_FloorCreate(omObjData *obj) {
     obj->func = NULL;
 }
 
-#define LO_PLAYER(i) ((LockedOutPlayer *)((func_800E1BA8_minigame_ObjData *)D_800EC598_minigame[i]->data)->unk158)
+#define LO_PLAYER(i) ((LockedOutPlayer *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[i]->data)->unk158)
 
 // Messages, timer, the next round after each elimination, and the result.
 void lockedOut_GameUpdate(omObjData *obj) {
@@ -518,7 +516,7 @@ void lockedOut_GameUpdate(omObjData *obj) {
             omOvlReturnEx(1);
             break;
     }
-    if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    if (omSysExitReq == 1 && WipeStatGet() == 0) {
         lockedOut_State = LOCKED_FADE;
     }
 }
@@ -537,7 +535,7 @@ void lockedOut_DoorPush(omObjData *obj) {
         if (!door->active) {
             continue;
         }
-        size = D_800CCF58_main[HmfModelData[door->model].unk02].unk02;
+        size = Hu3DMotionData[HmfModelData[door->model].unk02].unk02;
         radius = HmfModelData[door->model].unk40 * 175.0 / size + 50.0;
         pos.x = door->pos.x - 86.5;
         pos.y = door->pos.y;
@@ -557,9 +555,9 @@ void lockedOut_PlayersCreate(void) {
 
     MgPhysicsInit();
     MgShadowTypeSet(1);
-    D_800EC280_minigame = 0;
+    MgPlayerNum = 0;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 15, 50, -1, lockedOut_PlayerInit);
+        MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 15, 50, -1, lockedOut_PlayerInit);
     }
 }
 
@@ -602,7 +600,7 @@ typedef struct LockedSetupWork {
     /* 0x158 */ LockedSetupEnt *unk158;
 } LockedSetupWork;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u8 lockedOut_PlayerOrder[];
 extern Vec lockedOut_StartSpots[];
 extern f32 lockedOut_StartRots[];
@@ -629,9 +627,9 @@ void lockedOut_PlayerInit(omObjData *obj) {
 
     player = lockedOut_PlayerOrder[lockedOut_PlayerNo * 2];
     chr = GwPlayer[player].chr;
-    modelDir = D_800A178C_main[chr][0];
-    modelFile = D_800A178C_main[chr][1];
-    altModelFile = D_800A178C_main[chr][2];
+    modelDir = CharModelFileTbl[chr][0];
+    modelFile = CharModelFileTbl[chr][1];
+    altModelFile = CharModelFileTbl[chr][2];
     MgPlayerCreate(obj, modelDir, modelFile, player, 0x2D9, 0x2D9);
     obj->model[9] = ModelRead3(modelDir | altModelFile, 0x2ED);
     data = obj->data;
@@ -823,10 +821,10 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
     pad = (u8)data->unk57;
     hit = 0;
     if (lockedOut_State != LOCKED_PLAY) {
-        D_800D20A1_main[(u8)pad] = 0;
-        D_800CBB6E_main[(u8)pad] = 0;
-        D_800D5558_main[(u8)pad] = 0;
-        D_800CDA7C_main[(u8)pad] = 0;
+        HuPadStkY[(u8)pad] = 0;
+        HuPadStkX[(u8)pad] = 0;
+        HuPadBtnDown[(u8)pad] = 0;
+        HuPadBtn[(u8)pad] = 0;
     }
     switch (lockedOut_State) {
         case LOCKED_INTRO:
@@ -840,10 +838,10 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
             break;
         case LOCKED_PLAY:
             if (player->comF != 0 && player->state == PLAYER_RUN) {
-                D_800D20A1_main[(u8)pad] = 0;
-                D_800CBB6E_main[(u8)pad] = 0;
-                D_800D5558_main[(u8)pad] = 0;
-                D_800CDA7C_main[(u8)pad] = 0;
+                HuPadStkY[(u8)pad] = 0;
+                HuPadStkX[(u8)pad] = 0;
+                HuPadBtnDown[(u8)pad] = 0;
+                HuPadBtn[(u8)pad] = 0;
                 lockedOut_CpuPlay(obj);
             }
             break;
@@ -929,13 +927,13 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
         case LOCKED_EXIT:
             return;
     }
-    held = D_800D5558_main[pad];
+    held = HuPadBtnDown[pad];
     flags = MgPlayerStateGet(obj);
     player->pos.x = obj->trans.x;
     player->pos.y = obj->trans.y;
     player->pos.z = obj->trans.z;
     if (player->heldKey != 0) {
-        D_800D5558_main[pad] &= 0xBFFF;
+        HuPadBtnDown[pad] &= 0xBFFF;
     } else {
         HmfModelData[obj->model[0]].unk06 = 0xFF;
     }
@@ -943,13 +941,13 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
     switch (player->state) {
         case PLAYER_RUN:
             if (flags & 0x200000) {
-                D_800D20A1_main[(u8)pad] = 0;
-                D_800CBB6E_main[(u8)pad] = 0;
-                D_800D5558_main[(u8)pad] = 0;
-                D_800CDA7C_main[(u8)pad] = 0;
+                HuPadStkY[(u8)pad] = 0;
+                HuPadStkX[(u8)pad] = 0;
+                HuPadBtnDown[(u8)pad] = 0;
+                HuPadBtn[(u8)pad] = 0;
                 data->unk40 = 0;
                 frame = HmfModelData[obj->model[0]].unk40;
-                if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+                if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
                     player->grabF = 0;
                     if (player->heldKey != 0) {
                         Hu3DMotionOverlaySet(obj->model[0], obj->motion[38], 0);
@@ -1047,7 +1045,7 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
             } else {
                 MgPlayerMotionSet(obj, 0);
             }
-            if (HmfModelData[door->model].unk40 >= D_800CCF58_main[HmfModelData[door->model].unk02].unk02) {
+            if (HmfModelData[door->model].unk40 >= Hu3DMotionData[HmfModelData[door->model].unk02].unk02) {
                 player->state++;
                 player->timer = 30;
             }
@@ -1146,7 +1144,7 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
     switch (player->cpuStep) {
         case 0:
             if (player->heldKey != 0) {
-                D_800D5558_main[pad] |= 0x8000;
+                HuPadBtnDown[pad] |= 0x8000;
             }
             player->cpuKey = 0;
             player->cpuWrongF = 0;
@@ -1173,7 +1171,7 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
                 holder = key->holder;
                 angle = lockedOut_AngleGet(holder->trans.x - obj->trans.x, holder->trans.z - obj->trans.z);
                 if (lockedOut_DistGet(&obj->trans, &holder->trans) < data->unk48 * 2.2 + data->unk64) {
-                    D_800D5558_main[pad] |= 0x4000;
+                    HuPadBtnDown[pad] |= 0x4000;
                 }
                 for (i = 0; i < lockedOut_KeyNo; i++) {
                     key = lockedOut_KeyObjs[i]->data;
@@ -1190,13 +1188,13 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
             } else {
                 angle = lockedOut_AngleGet(keyObj->trans.x - obj->trans.x, keyObj->trans.z - obj->trans.z);
                 if (lockedOut_DistGet(&obj->trans, &keyObj->trans) <= data->unk48 + key->radius + 2.0 && fabs(angle - data->unk3C) < 40.0) {
-                    D_800D5558_main[pad] |= 0x8000;
+                    HuPadBtnDown[pad] |= 0x8000;
                 }
             }
             goto stick;
         case 2:
             if (player->heldKey != player->cpuKey + 1) {
-                D_800D5558_main[pad] |= 0x8000;
+                HuPadBtnDown[pad] |= 0x8000;
                 player->cpuStep = 1;
                 break;
             }
@@ -1215,8 +1213,8 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
             }
             angle = lockedOut_AngleGet(door->pos.x - obj->trans.x, door->pos.z - obj->trans.z);
         stick:
-            D_800CBB6E_main[pad] = (player->cpuLevel * 6.0 + 46.0) * sindf(angle);
-            D_800D20A1_main[pad] = (player->cpuLevel * 6.0 + 46.0) * -cosdf(angle);
+            HuPadStkX[pad] = (player->cpuLevel * 6.0 + 46.0) * sindf(angle);
+            HuPadStkY[pad] = (player->cpuLevel * 6.0 + 46.0) * -cosdf(angle);
             break;
         case 4:
             break;

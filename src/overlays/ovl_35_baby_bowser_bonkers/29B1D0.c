@@ -59,8 +59,8 @@ extern s32 babyBowserBonkers_DebugF;
 
 void babyBowserBonkers_FloorInit(omObjData *);
 void MgStageObjSet(u8);
-extern u16 D_800EBE28_minigame;
-extern omObjData *D_800EC1C0_minigame[];
+extern u16 MgFloorObjNum;
+extern omObjData *MgFloorObjs[];
 
 void babyBowserBonkers_DollsInit(omObjData *);
 void babyBowserBonkers_WavesShuffle(void);
@@ -71,8 +71,8 @@ typedef struct BonkersMgHeader {
     /* 0x01 */ u8 messageType; // of the start and finish messages
     /* 0x02 */ char unk02[0x26];
 } BonkersMgHeader; // size 0x28
-extern u16 D_800EC280_minigame;
-extern s16 D_800EC1B8_minigame;
+extern u16 MgPlayerNum;
+extern s16 MgItemNum;
 void MgFlowInit(BonkersMgHeader *);
 extern omObjData *babyBowserBonkers_GameObj;
 extern s32 babyBowserBonkers_FrameCount;
@@ -103,7 +103,7 @@ typedef struct BonkersCharWork {
     /* 0xEC */ s32 unusedEC;
 } BonkersCharWork;
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 extern s32 babyBowserBonkers_WinVoices[];
 extern s32 babyBowserBonkers_LoseVoices[];
 extern f32 babyBowserBonkers_LavaSwayAngle;
@@ -137,7 +137,7 @@ typedef struct BonkersWave {
 extern BonkersWave *babyBowserBonkers_CurWave;
 extern s16 babyBowserBonkers_PushFirst;
 extern s32 babyBowserBonkers_WaveOrder[4][4];
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 void MgFlowStateSet(s8);
 void babyBowserBonkers_OvlExit(void);
 void babyBowserBonkers_QuitCheck(omObjData *);
@@ -147,7 +147,7 @@ s32 babyBowserBonkers_DollPopUp(s32, s16, s16);
 s32 babyBowserBonkers_DollsAllHidden(void);
 void babyBowserBonkers_CameraMoveTo(f32, f32, f32, f32, f32, f32, f32, s32);
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 babyBowserBonkers_ChrVoiceBase[];
 extern s32 babyBowserBonkers_WinAnims[];
 extern s32 babyBowserBonkers_LoseAnims[];
@@ -161,7 +161,7 @@ void babyBowserBonkers_CharMain(omObjData *);
 
 s32 MgPlayerMotionForce(omObjData *, u16);
 void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, f32, f32);
-extern f32 D_800EB760_minigame;
+extern f32 MgSpeedMax;
 
 extern BonkersDoll *babyBowserBonkers_SortedDolls[];
 BonkersDoll *babyBowserBonkers_DollGet(s32);
@@ -188,9 +188,9 @@ void babyBowserBonkers_OvlEntry(void) {
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
-    D_800EC1B8_minigame = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgItemNum = 0;
     babyBowserBonkers_TimeLeft = 900;
     babyBowserBonkers_StateTimer = 0;
     babyBowserBonkers_FrameCount = 0;
@@ -326,8 +326,8 @@ void babyBowserBonkers_GameMain(omObjData *obj) {
                 GMesTimerEnd();
                 GMesCreate(0x11);
                 MgFlowStateSet(3);
-                babyBowserBonkers_ModelSwap(D_800EC598_minigame[0], 0, 13);
-                babyBowserBonkers_ModelSwap(D_800EC598_minigame[1], 0, 13);
+                babyBowserBonkers_ModelSwap(MgPlayerObjs[0], 0, 13);
+                babyBowserBonkers_ModelSwap(MgPlayerObjs[1], 0, 13);
                 HuAudSeqFadeOut(120);
                 babyBowserBonkers_StateTimer = 0;
                 babyBowserBonkers_State++;
@@ -347,8 +347,8 @@ void babyBowserBonkers_GameMain(omObjData *obj) {
             break;
         case BONKERS_RESULT:
             if (babyBowserBonkers_StateTimer >= 15) {
-                char1 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[0]);
-                char2 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[1]);
+                char1 = (BonkersChar *)babyBowserBonkers_ObjGetData(MgPlayerObjs[0]);
+                char2 = (BonkersChar *)babyBowserBonkers_ObjGetData(MgPlayerObjs[1]);
                 if (char1->score > char2->score) {
                     GMesCreate(0x16, char1->chr);
                     GwPlayer[char1->player].bonusCoin += 10;
@@ -357,7 +357,7 @@ void babyBowserBonkers_GameMain(omObjData *obj) {
                     char1->state = PLAYER_WON;
                     char2->state = PLAYER_LOST;
                     HuAudSeqPlay(0x67);
-                    babyBowserBonkers_CameraMoveTo(D_800EC598_minigame[0]->trans.x, D_800EC598_minigame[0]->trans.y + 50.0, D_800EC598_minigame[0]->trans.z, 65535.0f, 65535.0f, 65535.0f, 600.0f, 30);
+                    babyBowserBonkers_CameraMoveTo(MgPlayerObjs[0]->trans.x, MgPlayerObjs[0]->trans.y + 50.0, MgPlayerObjs[0]->trans.z, 65535.0f, 65535.0f, 65535.0f, 600.0f, 30);
                 } else if (char1->score < char2->score) {
                     GMesCreate(0x16, char2->chr);
                     GwPlayer[char2->player].bonusCoin += 10;
@@ -366,7 +366,7 @@ void babyBowserBonkers_GameMain(omObjData *obj) {
                     char1->state = PLAYER_LOST;
                     char2->state = PLAYER_WON;
                     HuAudSeqPlay(0x67);
-                    babyBowserBonkers_CameraMoveTo(D_800EC598_minigame[1]->trans.x, D_800EC598_minigame[1]->trans.y + 50.0, D_800EC598_minigame[1]->trans.z, 65535.0f, 65535.0f, 65535.0f, 600.0f, 30);
+                    babyBowserBonkers_CameraMoveTo(MgPlayerObjs[1]->trans.x, MgPlayerObjs[1]->trans.y + 50.0, MgPlayerObjs[1]->trans.z, 65535.0f, 65535.0f, 65535.0f, 600.0f, 30);
                 } else {
                     GMesCreate(0x20);
                     babyBowserBonkers_WaveNo = 0x90;
@@ -399,9 +399,9 @@ void babyBowserBonkers_GameMain(omObjData *obj) {
             }
             break;
     }
-    pusher1 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[babyBowserBonkers_PushFirst]);
-    pusher2 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[(s16)(babyBowserBonkers_PushFirst ^ 1)]);
-    babyBowserBonkers_CharsPush(D_800EC598_minigame[babyBowserBonkers_PushFirst], D_800EC598_minigame[babyBowserBonkers_PushFirst ^ 1],
+    pusher1 = (BonkersChar *)babyBowserBonkers_ObjGetData(MgPlayerObjs[babyBowserBonkers_PushFirst]);
+    pusher2 = (BonkersChar *)babyBowserBonkers_ObjGetData(MgPlayerObjs[(s16)(babyBowserBonkers_PushFirst ^ 1)]);
+    babyBowserBonkers_CharsPush(MgPlayerObjs[babyBowserBonkers_PushFirst], MgPlayerObjs[babyBowserBonkers_PushFirst ^ 1],
                                       &pusher1->delta, &pusher2->delta, 0);
     babyBowserBonkers_PushFirst ^= 1;
     babyBowserBonkers_QuitCheck(obj);
@@ -424,7 +424,7 @@ void babyBowserBonkers_QuitCheck(omObjData *obj) {
             obj->func = babyBowserBonkers_OvlExit;
         }
         babyBowserBonkers_QuitTimer--;
-    } else if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    } else if (omSysExitReq == 1 && WipeStatGet() == 0) {
         babyBowserBonkers_QuitTimer = 16;
         WipeCreateOut(0, babyBowserBonkers_QuitTimer);
         HuAudSeqFadeOut(babyBowserBonkers_QuitTimer);
@@ -435,10 +435,10 @@ void babyBowserBonkers_QuitCheck(omObjData *obj) {
 extern BonkersChar *babyBowserBonkers_Players;
 extern s32 babyBowserBonkers_PlayerNos[4];
 extern Vec babyBowserBonkers_StartPos[];
-extern omObjData *D_800EC598_minigame[];
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB748_minigame;
-extern f32 D_800EB774_minigame;
+extern omObjData *MgPlayerObjs[];
+extern f32 MgJumpSpeed;
+extern f32 MgGravity;
+extern f32 MgFallTimeMax;
 void MgShadowTypeSet(s8);
 void MgPhysicsInit(void);
 void babyBowserBonkers_CharInit(omObjData *);
@@ -475,17 +475,17 @@ void babyBowserBonkers_CharsCreate(void) {
     }
     MgShadowTypeSet(1);
     MgPhysicsInit();
-    D_800EB744_minigame = 1.4f;
-    D_800EB748_minigame = 0.14f;
-    D_800EB774_minigame = 1.46f;
+    MgJumpSpeed = 1.4f;
+    MgGravity = 0.14f;
+    MgFallTimeMax = 1.46f;
     for (i = 0; i < 2; i++, entry++) {
         entry->index = i;
-        D_800EC598_minigame[D_800EC280_minigame] = omAddObj(16, 14, 60, -1, babyBowserBonkers_CharInit);
-        D_800EC598_minigame[D_800EC280_minigame]->trans.x = babyBowserBonkers_StartPos[i].x;
-        D_800EC598_minigame[D_800EC280_minigame]->trans.z = babyBowserBonkers_StartPos[i].z;
-        D_800EC598_minigame[D_800EC280_minigame]->trans.y = 39.100002f;
-        babyBowserBonkers_ObjSetData(D_800EC598_minigame[D_800EC280_minigame], (u32)entry);
-        D_800EC280_minigame++;
+        MgPlayerObjs[MgPlayerNum] = omAddObj(16, 14, 60, -1, babyBowserBonkers_CharInit);
+        MgPlayerObjs[MgPlayerNum]->trans.x = babyBowserBonkers_StartPos[i].x;
+        MgPlayerObjs[MgPlayerNum]->trans.z = babyBowserBonkers_StartPos[i].z;
+        MgPlayerObjs[MgPlayerNum]->trans.y = 39.100002f;
+        babyBowserBonkers_ObjSetData(MgPlayerObjs[MgPlayerNum], (u32)entry);
+        MgPlayerNum++;
     }
 }
 
@@ -505,9 +505,9 @@ void babyBowserBonkers_CharInit(omObjData *obj) {
     entry->pad = GwPlayer[player].pad;
     entry->cpuF = GwPlayer[player].stat & 1;
     entry->level = GwPlayer[player].cpu_difficulty;
-    charDir = D_800A178C_main[chr][0];
-    modelFile = D_800A178C_main[chr][1];
-    extraModelFile = D_800A178C_main[chr][2];
+    charDir = CharModelFileTbl[chr][0];
+    modelFile = CharModelFileTbl[chr][1];
+    extraModelFile = CharModelFileTbl[chr][2];
     MgPlayerCreate(obj, charDir, modelFile, player, 0x289, 0x299);
     work = obj->data;
     work->flags &= ~1;
@@ -615,9 +615,9 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
     s32 pickFrom;
     s32 i;
 
-    D_800CDA7C_main[entry->pad] = D_800D5558_main[entry->pad] = 0;
-    D_800CBB6E_main[entry->pad] = 0;
-    D_800D20A1_main[entry->pad] = 0;
+    HuPadBtn[entry->pad] = HuPadBtnDown[entry->pad] = 0;
+    HuPadStkX[entry->pad] = 0;
+    HuPadStkY[entry->pad] = 0;
     if (babyBowserBonkers_TimeLeft >= 450) {
         restsNow = entry->restScore / 2 <= entry->score;
     } else {
@@ -640,19 +640,19 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
         if (speed >= 1.0f) {
             speed = 1.0f;
         }
-        D_800CBB6E_main[entry->pad] = dx * 64.0f * speed;
-        D_800D20A1_main[entry->pad] = -(dz * 64.0f * speed);
-        D_800CDA7C_main[entry->pad] |= 0x8000;
-        D_800D5558_main[entry->pad] = 0;
+        HuPadStkX[entry->pad] = dx * 64.0f * speed;
+        HuPadStkY[entry->pad] = -(dz * 64.0f * speed);
+        HuPadBtn[entry->pad] |= 0x8000;
+        HuPadBtnDown[entry->pad] = 0;
         return;
     }
     if (restsNow) {
         if (entry->restTimer != 0) {
-            D_800CBB6E_main[entry->pad] = 0;
-            D_800D20A1_main[entry->pad] = 0;
+            HuPadStkX[entry->pad] = 0;
+            HuPadStkY[entry->pad] = 0;
             if (!(entry->restTimer & 7) && entry->target != -1) {
-                D_800D5558_main[entry->pad] |= 0x8000;
-                D_800CDA7C_main[entry->pad] |= 0x8000;
+                HuPadBtnDown[entry->pad] |= 0x8000;
+                HuPadBtn[entry->pad] |= 0x8000;
             }
             entry->restTimer--;
             if (entry->restTimer <= 0) {
@@ -678,10 +678,10 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
         dz = model->pos.z - obj->trans.z;
         dist = sqrtf(dx * dx + dz * dz);
         if (dist < 150.0 && dist > 50.0 && entry->targetTimer >= 12 - entry->level * 2 && babyBowserBonkers_CharIsHigh(obj) == 0 && doll->solid != 0) {
-            D_800D5558_main[entry->pad] |= 0x8000;
+            HuPadBtnDown[entry->pad] |= 0x8000;
         }
         if (work->speedY != 1000.0f) {
-            D_800CDA7C_main[entry->pad] |= 0x8000;
+            HuPadBtn[entry->pad] |= 0x8000;
         } else if ((babyBowserBonkers_DollTimeLeft(doll->id) < 15.0f && entry->targetTimer >= entry->retargetTime && entry->jumpDist <= dist) || (restsNow && !(rand8() & 15))) {
             babyBowserBonkers_DollsSortByDist(obj->trans.x, obj->trans.z, babyBowserBonkers_SortedDolls);
             for (i = 0; i < 14; i++) {
@@ -710,8 +710,8 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
             if (speed >= 1.0f) {
                 speed = 1.0f;
             }
-            D_800CBB6E_main[entry->pad] = dx * 64.0f * speed;
-            D_800D20A1_main[entry->pad] = -(dz * 64.0f * speed);
+            HuPadStkX[entry->pad] = dx * 64.0f * speed;
+            HuPadStkY[entry->pad] = -(dz * 64.0f * speed);
         } else {
             if (entry->targetTimer >= entry->retargetTime) {
                 entry->target = -1;
@@ -726,8 +726,8 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
                 if (speed >= 1.0f) {
                     speed = 1.0f;
                 }
-                D_800CBB6E_main[entry->pad] = dx * 64.0f * speed;
-                D_800D20A1_main[entry->pad] = -(dz * 64.0f * speed);
+                HuPadStkX[entry->pad] = dx * 64.0f * speed;
+                HuPadStkY[entry->pad] = -(dz * 64.0f * speed);
             }
         }
     } else {
@@ -907,7 +907,7 @@ void babyBowserBonkers_CharsPush(omObjData *a, omObjData *b, Vec *deltaA, Vec *d
 void babyBowserBonkers_FloorCreate(void) {
     omObjData *obj = omAddObj(1, 16, 0, -1, babyBowserBonkers_FloorInit);
 
-    D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
+    MgFloorObjs[MgFloorObjNum++] = obj;
     MgStageObjSet(0);
 }
 
@@ -949,7 +949,7 @@ void babyBowserBonkers_FloorMain(omObjData *obj) {
     Hu3DModelPrimColorSet(obj->model[0], (u32)(cosdf(babyBowserBonkers_LavaGlowAngle) * 32.0f + 32.0f), 0, 0,
                        (u32)(cosdf(babyBowserBonkers_LavaGlowAngle) * 32.0f + 32.0f));
     Hu3DModelEnvColorSet(obj->model[0], 0x40, 0x20, 0x20, 0);
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         babyBowserBonkers_LavaSwayAngle += 0.5f;
         if (babyBowserBonkers_LavaSwayAngle >= 360.0f) {
             babyBowserBonkers_LavaSwayAngle -= 360.0f;
@@ -1097,17 +1097,17 @@ s16 babyBowserBonkers_DollStompCheck(BonkersDollUpdateView *doll) {
     s16 pad;
 
     if (babyBowserBonkers_FrameCount & 1) {
-        for (i = 0; i < D_800EC280_minigame; i++) {
+        for (i = 0; i < MgPlayerNum; i++) {
             order[i] = i;
         }
     } else {
-        for (i = 0; i < D_800EC280_minigame; i++) {
-            order[i] = D_800EC280_minigame - i - 1;
+        for (i = 0; i < MgPlayerNum; i++) {
+            order[i] = MgPlayerNum - i - 1;
         }
     }
     model = &HmfModelData[doll->model];
-    for (i = 0; i < D_800EC280_minigame; i++) {
-        obj = D_800EC598_minigame[order[i]];
+    for (i = 0; i < MgPlayerNum; i++) {
+        obj = MgPlayerObjs[order[i]];
         work = obj->data;
         entry = (BonkersChar *)babyBowserBonkers_ObjGetData(obj);
         dx = obj->trans.x - model->pos.x;
@@ -1124,7 +1124,7 @@ s16 babyBowserBonkers_DollStompCheck(BonkersDollUpdateView *doll) {
             if (work->speedY == 1000.0f) {
                 obj->trans.y = doll->height * 1.2f + model->pos.y;
                 MgPlayerMotionForce(obj, 6);
-                work->speedY = -D_800EB744_minigame;
+                work->speedY = -MgJumpSpeed;
                 work->flags &= ~0x80;
                 work->speed = 0.0f;
                 MgPlayerEffectPlay(obj, entry->effectNo + 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
@@ -1138,10 +1138,10 @@ s16 babyBowserBonkers_DollStompCheck(BonkersDollUpdateView *doll) {
             } else {
                 obj->trans.y = doll->height * 1.2f + model->pos.y;
                 pad = GwPlayer[order[i]].pad;
-                rawX = D_800CBB6E_main[pad];
+                rawX = HuPadStkX[pad];
                 stickX = rawX;
                 stickX = abs(rawX) < 9 ? 0 : stickX;
-                rawY = D_800D20A1_main[pad];
+                rawY = HuPadStkY[pad];
                 stickY = rawY;
                 stickY = abs(rawY) < 9 ? 0 : stickY;
                 if (stickX != 0 || stickY != 0) {
@@ -1156,14 +1156,14 @@ s16 babyBowserBonkers_DollStompCheck(BonkersDollUpdateView *doll) {
                         stickY = -60;
                     }
                     work->rotY = atan2df(stickX, -stickY) + work->camAngle;
-                    work->speed = D_800EB760_minigame * 0.5f * (sqrtf(stickX * stickX + stickY * stickY) / 60.0f);
+                    work->speed = MgSpeedMax * 0.5f * (sqrtf(stickX * stickX + stickY * stickY) / 60.0f);
                 }
                 MgPlayerMotionForce(obj, 6);
                 work->flags &= ~0x80;
-                if ((u16)D_800CDA7C_main[pad] & 0x8000) {
-                    work->speedY = -D_800EB744_minigame;
+                if ((u16)HuPadBtn[pad] & 0x8000) {
+                    work->speedY = -MgJumpSpeed;
                 } else {
-                    work->speedY = -D_800EB744_minigame * 0.75f;
+                    work->speedY = -MgJumpSpeed * 0.75f;
                 }
                 MgPlayerEffectPlay(obj, entry->effectNo + 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
                 omVibrate(entry->player, 10, 0, 10);
@@ -1490,7 +1490,7 @@ s32 babyBowserBonkers_DollPickUp(BonkersDoll **entries, s32 max, s32 otherIndex)
     s32 count;
     HmfModel *model;
 
-    zone = babyBowserBonkers_ZoneGet(D_800EC598_minigame[otherIndex]->trans.x, D_800EC598_minigame[otherIndex]->trans.z);
+    zone = babyBowserBonkers_ZoneGet(MgPlayerObjs[otherIndex]->trans.x, MgPlayerObjs[otherIndex]->trans.z);
     for (i = 0, count = 0; i < 14; i++) {
         model = &HmfModelData[entries[i]->model];
         if (babyBowserBonkers_DollIsUpFor(entries[i], 9) == 0) {
@@ -1518,7 +1518,7 @@ s32 babyBowserBonkers_DollPickSolid(BonkersDoll **entries, s32 max, s32 otherInd
     s32 count;
     HmfModel *model;
 
-    zone = babyBowserBonkers_ZoneGet(D_800EC598_minigame[otherIndex]->trans.x, D_800EC598_minigame[otherIndex]->trans.z);
+    zone = babyBowserBonkers_ZoneGet(MgPlayerObjs[otherIndex]->trans.x, MgPlayerObjs[otherIndex]->trans.z);
     for (i = 0, count = 0; i < 14; i++) {
         model = &HmfModelData[entries[i]->model];
         if (entries[i]->solid == 0) {
@@ -1699,7 +1699,7 @@ void babyBowserBonkers_ScoreSet(s32 player, s16 score) {
     hud->score = score;
 }
 
-extern u8 D_800D1FF0_main;
+extern u8 Hu3DBufNum;
 extern s32 babyBowserBonkers_CamMoveTimer;
 extern s32 babyBowserBonkers_CamMoveFrames;
 extern s32 babyBowserBonkers_CamMovingF;
@@ -1725,7 +1725,7 @@ void babyBowserBonkers_CameraCreate(void) {
     babyBowserBonkers_CamMoveTimer = 0;
     omAddObj(0x1F, 0, 0, -1, babyBowserBonkers_CameraMain);
     cam = gCameraList;
-    for (i = 1; i < D_800D1FF0_main; i++) {
+    for (i = 1; i < Hu3DBufNum; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
         cam->viewports[i].vp.vscale[1] = cam->viewports[0].vp.vscale[1];
         cam->viewports[i].vp.vscale[2] = cam->viewports[0].vp.vscale[2];
@@ -1749,13 +1749,13 @@ void babyBowserBonkers_CameraTest(void) {
     spd = 1.0f;
     switch (babyBowserBonkers_CamTestMode) {
         case 1:
-            if ((u16)D_800CDA7C_main[0] & 0x8000) {
+            if ((u16)HuPadBtn[0] & 0x8000) {
                 spd = 8.0f;
             }
-            if (D_800CDA7C_main[0] & 0x4000) {
+            if (HuPadBtn[0] & 0x4000) {
                 spd = 0.5f;
             }
-            if (D_800D5558_main[0] & 0x1000) {
+            if (HuPadBtnDown[0] & 0x1000) {
                 Center.x = 0.0f;
                 Center.y = 191.2f;
                 Center.z = 0.2f;
@@ -1764,30 +1764,30 @@ void babyBowserBonkers_CameraTest(void) {
                 CRot.z = 0.0f;
                 CZoom = 1069.0f;
             } else {
-                v[3] = (f32)D_800D20A1_main[0] * 0.125 * spd;
-                v[4] = (f32)D_800CBB6E_main[0] * 0.125 * spd;
-                if (D_800CDA7C_main[0] & 0x200) {
+                v[3] = (f32)HuPadStkY[0] * 0.125 * spd;
+                v[4] = (f32)HuPadStkX[0] * 0.125 * spd;
+                if (HuPadBtn[0] & 0x200) {
                     v[0] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 0x100) {
+                if (HuPadBtn[0] & 0x100) {
                     v[0] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 0x800) {
+                if (HuPadBtn[0] & 0x800) {
                     v[2] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 0x400) {
+                if (HuPadBtn[0] & 0x400) {
                     v[2] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 8) {
+                if (HuPadBtn[0] & 8) {
                     v[1] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 4) {
+                if (HuPadBtn[0] & 4) {
                     v[1] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 1) {
+                if (HuPadBtn[0] & 1) {
                     v[6] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 2) {
+                if (HuPadBtn[0] & 2) {
                     v[6] = -(2.0 * spd);
                 }
                 v[0] += Center.x;
@@ -1799,43 +1799,43 @@ void babyBowserBonkers_CameraTest(void) {
                 v[6] += CZoom;
                 babyBowserBonkers_CameraMoveTo(v[0], v[1], v[2], v[3], v[4], v[5], v[6], 1);
             }
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE");
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE");
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 104, omDbgStrBuf);
             break;
         case 2:
-            if ((D_800CDA7C_main[0] & 0x100) || (D_800CDA7C_main[0] & 1)) {
+            if ((HuPadBtn[0] & 0x100) || (HuPadBtn[0] & 1)) {
                 babyBowserBonkers_CamTestX++;
             }
-            if (D_800CDA7C_main[0] & 0x202) {
+            if (HuPadBtn[0] & 0x202) {
                 babyBowserBonkers_CamTestX--;
             }
-            if (D_800CDA7C_main[0] & 0x404) {
+            if (HuPadBtn[0] & 0x404) {
                 babyBowserBonkers_CamTestY++;
             }
-            if (D_800CDA7C_main[0] & 0x808) {
+            if (HuPadBtn[0] & 0x808) {
                 babyBowserBonkers_CamTestY--;
             }
             fontcolor = 8;
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE ");
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE ");
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(babyBowserBonkers_CamTestX + 20, babyBowserBonkers_CamTestY + 104, omDbgStrBuf);
             break;
         case 3:
             babyBowserBonkers_CamTestMode = 0;
             break;
     }
-    if (D_800D5558_main[0] & 0x10) {
+    if (HuPadBtnDown[0] & 0x10) {
         if (babyBowserBonkers_CamTestMode == 1) {
             osSyncPrintf("CAMERA TEST_MODE \n");
             osSyncPrintf(" CENTER X>%3.3f Y>%3.3f Z>%3.3f \n", Center.x, Center.y, Center.z);

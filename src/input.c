@@ -7,11 +7,11 @@
 void ContDataInit(void) {
     s16 i;
     for (i = 0; i < MAXCONTROLLERS; ++i) {
-        D_800D5546_main[i] =
-            D_800D1350_main[i] =
-                D_800C9520_main[i] =
-                    D_800D0590_main[i] =
-                        D_800D10F8_main[i] = 0;
+        ContBtn[i] =
+            ContBtnPrev[i] =
+                ContBtnDown[i] =
+                    ContBtnRep[i] =
+                        HuPadRepeatTimerTbl[i] = 0;
     }
 }
 
@@ -26,9 +26,9 @@ void ContDataUpdate(void) {
     s8 stickY;
 
     for (i = 0; i < MAXCONTROLLERS; ++i) {
-        D_800D1350_main[i] = D_800D5546_main[i];
-        buttons = D_800CDA7C_main[i];
-        stickX = D_800CBB6E_main[i];
+        ContBtnPrev[i] = ContBtn[i];
+        buttons = HuPadBtn[i];
+        stickX = HuPadStkX[i];
         signX = ((stickX >> 7) | 1);
 
         if (((stickX * signX) - 0x1E) > 0) {
@@ -39,7 +39,7 @@ void ContDataUpdate(void) {
             }
         }
 
-        stickY = D_800D20A1_main[i];
+        stickY = HuPadStkY[i];
         signY = ((stickY >> 7) | 1);
 
         if (((stickY * signY) - 0x1E) > 0) {
@@ -50,19 +50,19 @@ void ContDataUpdate(void) {
             }
         }
 
-        D_800D5546_main[i] = buttons;
-        D_800C9520_main[i] = buttons & (buttons ^ D_800D1350_main[i]);
+        ContBtn[i] = buttons;
+        ContBtnDown[i] = buttons & (buttons ^ ContBtnPrev[i]);
 
-        if ((buttons & 0xFFFF) != D_800D1350_main[i]) {
-            D_800D10F8_main[i] = 0xA;
-            D_800D0590_main[i] = D_800C9520_main[i];
+        if ((buttons & 0xFFFF) != ContBtnPrev[i]) {
+            HuPadRepeatTimerTbl[i] = 0xA;
+            ContBtnRep[i] = ContBtnDown[i];
         } else {
-            if (D_800D10F8_main[i] > 0) {
-                D_800D10F8_main[i] = D_800D10F8_main[i] - 1;
-                D_800D0590_main[i] = D_800C9520_main[i];
+            if (HuPadRepeatTimerTbl[i] > 0) {
+                HuPadRepeatTimerTbl[i] = HuPadRepeatTimerTbl[i] - 1;
+                ContBtnRep[i] = ContBtnDown[i];
             } else {
-                D_800D10F8_main[i] = 1;
-                D_800D0590_main[i] = buttons;
+                HuPadRepeatTimerTbl[i] = 1;
+                ContBtnRep[i] = buttons;
             }
         }
     }

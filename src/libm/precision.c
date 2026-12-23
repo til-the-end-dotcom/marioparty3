@@ -14,5 +14,5 @@ void HuTrigPrecisionSet(s32 precision) {
     for (i = 0; i < precision; i++) {
         tolerance /= 10.0;
     }
-    D_800C94E0_main = tolerance;
+    HuTrigTolerance = tolerance;
 }

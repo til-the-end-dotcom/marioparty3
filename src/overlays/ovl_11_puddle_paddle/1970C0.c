@@ -3,7 +3,7 @@
 
 void puddlePaddle_UpdateFuncGroup(s8 groupId);
 void puddlePaddle_SyncWithModel(s32);
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 typedef struct {
     u8 r;
     u8 g;
@@ -88,11 +88,11 @@ typedef struct PuddleTrail {
 } PuddleTrail;
 s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 extern Gfx puddlePaddle_BillModelInitGfx[];
-extern s16 D_800CDD6A_main;
-extern u8 D_800D1FF0_main;
+extern s16 Hu3DMallocTag;
+extern u8 Hu3DBufNum;
 extern HmfModel *HmfModelData;
 extern void *HuMemAllocTag(s32 size, s16 tag);
-extern u8 D_800D1FF0_main;
+extern u8 Hu3DBufNum;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 void puddlePaddle_CreateSystem(void);
 void *puddlePaddle_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs);
@@ -513,7 +513,7 @@ void puddlePaddle_UpdateAnimModels(void) {
         model = &HmfModelData[entry->model];
         HuMtxRotXYZF(model->mtx, entry->rot.x, entry->rot.y, entry->rot.z);
         if (entry->playState != 0) {
-            if (model->unk40 >= D_800CCF58_main[HmfModelData[entry->model].unk02].unk02) {
+            if (model->unk40 >= Hu3DMotionData[HmfModelData[entry->model].unk02].unk02) {
                 model->unk40 = 0.0f;
                 if (model->hmf->unk98 != NULL) {
                     model->hmf->unk98->unk08 = 0;
@@ -777,7 +777,7 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x14, Hu3DMallocTag);
     puddlePaddle_BillModelVtxSet(image, hmf, 1.0f, 0, 0x1E);
     gSPDisplayList(gfx++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(gfx++);
@@ -854,14 +854,14 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     hmf->unk3C->unk00[0] = hmf->unk3C->unk10 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(start, hmf->unk3C->unk00[0], size);
     HuMemFree(start);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = *(hmf->unk3C->unk00 + (i + 1)) = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 
@@ -880,7 +880,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     puddlePaddle_BillModelVtxSet(image, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(gfx++);
@@ -957,7 +957,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
     hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(start, hmf->unk3C->unk14, size);
     HuMemFree(start);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
@@ -968,7 +968,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 
@@ -976,7 +976,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
 void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    Gfx *gfx = hmf->unk3C->unk00[D_800D2008_main + 1];
+    Gfx *gfx = hmf->unk3C->unk00[Hu3DBufNo + 1];
 
     hmf->unk3C->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -991,7 +991,7 @@ void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *ima
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
-    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
+    Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -1075,7 +1075,7 @@ s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32
         }
     }
     vtx = vtxBuf;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
         dst = &hmf->unk44[i]->v;
         src = &vtx->v;

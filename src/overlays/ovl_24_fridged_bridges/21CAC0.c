@@ -132,8 +132,8 @@ void fridgedBridges_ModelMtxSet(HmfModel *model, f32 (*mf)[4]) {
     f32 tmp[4][4];
     UnkHmfXform20A20 *xf;
 
-    D_800C9940_main = model->unk18;
-    guMtxL2F(mf, &D_800D10F4_main->mtxs[D_800D418E_main].lookAtMtx);
+    Hu3DModelAttrCur = model->unk18;
+    guMtxL2F(mf, &Hu3DCameraCur->mtxs[Hu3DCamBufNo].lookAtMtx);
     if (model->pos.x != 0.0f || model->pos.y != 0.0f || model->pos.z != 0.0f) {
         Hu3DMtxTransApply((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);
     }
@@ -155,7 +155,7 @@ void fridgedBridges_ModelMtxSet(HmfModel *model, f32 (*mf)[4]) {
     if (xf->scale.x != 1.0f || xf->scale.y != 1.0f || xf->scale.z != 1.0f) {
         Hu3DMtxScaleApply(tmp, xf->scale.x, xf->scale.y, xf->scale.z);
     }
-    func_8007DE20_main(tmp, mf, mf);
+    guMtxCatF(tmp, mf, mf);
     guMtxF2L(mf, &MTXBuf[MTXBufNum]);
 }
 

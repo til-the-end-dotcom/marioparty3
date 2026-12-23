@@ -3,7 +3,7 @@
 
 // State of the current sound.
 s32 n_alSndpGetState(void) {
-    ALSndPlayer *sndp = D_800A2884_main->sndp;
+    ALSndPlayer *sndp = n_syn->sndp;
 
     return ((ALSoundState *)sndp->sndState)[sndp->target].state;
 }

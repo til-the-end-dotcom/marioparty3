@@ -6,7 +6,7 @@ void boulderBall_OverlayMain(void) {
     u8 cam;
 
     Hu3DAnimInit(50);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(32);
     omInitObjMan(50, 0);
     omSysObjInit();
@@ -18,25 +18,25 @@ void boulderBall_OverlayMain(void) {
     Hu3DCamSetPerspective(0, 32.0f, 80.0f, 5000.0f);
     HmfLightDirSet(1, -94.0f, 65.0f, 34.0f);
     // Empty the shared object lists before filling them.
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     MgPhysicsInit(); // Default physics values.
     MgShadowTypeSet(1);
-    D_800EB77C_minigame = 0;
-    MgStageObjSet(D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 10, 0, -1, boulderBall_InitStage);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 5, 0, -1, boulderBall_InitStagePart2);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, boulderBall_InitRunner1);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, boulderBall_InitRunner2);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, boulderBall_InitRunner3);
+    MgFallSpeedStart = 0;
+    MgStageObjSet(MgFloorObjNum);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(1, 10, 0, -1, boulderBall_InitStage);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(1, 5, 0, -1, boulderBall_InitStagePart2);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(3, 10, 60, -1, boulderBall_InitRunner1);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(3, 10, 60, -1, boulderBall_InitRunner2);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(3, 10, 60, -1, boulderBall_InitRunner3);
     boulderBall_soloObj = omAddObj(3, 10, 60, -1, boulderBall_InitSolo);
     // The first boulder starts in the solo player's hands.
-    boulderBall_heldBoulder = D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] =
+    boulderBall_heldBoulder = MgItemObjs[(u16)MgItemNum++] =
         omAddObj(2, 4, 0, -1, boulderBall_InitBoulder);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 10, 0, -1, boulderBall_InitBoulder);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 10, 0, -1, boulderBall_InitBoulder);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 10, 0, -1, boulderBall_InitBoulder);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 10, 0, -1, boulderBall_InitBoulder);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 10, 0, -1, boulderBall_InitBoulder);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 10, 0, -1, boulderBall_InitBoulder);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     Center.x = 0.0f;
     Center.y = 200.0f;
@@ -59,8 +59,8 @@ void boulderBall_OverlayMain(void) {
     if (GwPlayer[3].group == 0) {
         boulderBall_soloPlayerNo = 3;
     }
-    D_800EB930_minigame = 47;
-    D_800EB932_minigame = 36;
+    MgFlowMusicNo = 47;
+    MgFlowMusicTime = 36;
 }
 
 // Waits for the fade out to finish, then leaves the minigame.
@@ -77,12 +77,12 @@ void boulderBall_UpdatePlayCamera(void) {
     s32 i;
 
     // The largest Z belongs to the lowest runner, the smallest Y is its height.
-    for (i = 0; i < (u16)D_800EC280_minigame; i++) {
-        if (D_800EC598_minigame[i]->trans.z > maxZ) {
-            maxZ = D_800EC598_minigame[i]->trans.z;
+    for (i = 0; i < (u16)MgPlayerNum; i++) {
+        if (MgPlayerObjs[i]->trans.z > maxZ) {
+            maxZ = MgPlayerObjs[i]->trans.z;
         }
-        if (D_800EC598_minigame[i]->trans.y < minY) {
-            minY = D_800EC598_minigame[i]->trans.y;
+        if (MgPlayerObjs[i]->trans.y < minY) {
+            minY = MgPlayerObjs[i]->trans.y;
         }
     }
     Center.x = 0.0f;
@@ -176,7 +176,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
     s32 count;
     s32 i;
 
-    if (omPauseChk() + D_800D6A90_main != 0) {
+    if (omPauseChk() + omAllPauseF != 0) {
         return;
     }
     MgFlowTimeGet();
@@ -193,10 +193,10 @@ void boulderBall_UpdateSystem(omObjData *obj) {
             // Done once: hide the boulders and record who won.
             if (boulderBall_resultStarted == 0) {
                 boulderBall_soloObj->func = boulderBall_UpdateSoloResult;
-                MgFloorTiltScaleSet(D_800EC1C0_minigame[0], 0.0f);
-                for (i = 0; i < (u16)D_800EC1B8_minigame; i++) {
-                    Hu3DModelAttrChange(D_800EBE70_minigame[i]->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
-                    Hu3DModelAttrChange(D_800EBE70_minigame[i]->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
+                MgFloorTiltScaleSet(MgFloorObjs[0], 0.0f);
+                for (i = 0; i < (u16)MgItemNum; i++) {
+                    Hu3DModelAttrChange(MgItemObjs[i]->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DModelAttrChange(MgItemObjs[i]->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
                     if (boulderBall_rollSounds[i] != -1) {
                         HuAudFXStop((s16)boulderBall_rollSounds[i]);
                         boulderBall_rollSounds[i] = -1;
@@ -208,7 +208,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
                     Hu3DModelAttrChange(boulderBall_soloObj->model[0], MODEL_HIDDEN, 0);
                     Hu3DModelAttrChange(boulderBall_soloObj->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
                     MgPlayerMotionForce(boulderBall_soloObj, PLAYER_MOTION_JUMP);
-                    ((PlayerWork *)boulderBall_soloObj->data)->fallSpeed = -D_800EB744_minigame;
+                    ((PlayerWork *)boulderBall_soloObj->data)->fallSpeed = -MgJumpSpeed;
                 } else {
                     boulderBall_minigameState[MGSTATE_RESULT_TYPE] = 2;
                     // The winners are everyone except the solo player.
@@ -228,7 +228,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
             }
             // Everyone turns back to the default direction.
             for (i = 0; i < RUNNER_COUNT; i++) {
-                runner = D_800EC598_minigame[i];
+                runner = MgPlayerObjs[i];
                 ((PlayerWork *)runner->data)->angle *= 0.8f;
             }
             boulderBall_soloObj->rot.y *= 0.8f;
@@ -249,23 +249,23 @@ void boulderBall_UpdateSystem(omObjData *obj) {
             break;
         case STAGE_ENDING:
             // When the winner message appears: motions, character voices and 10 coins.
-            if (D_800EB934_minigame == 1) {
+            if (mgWinMesF == 1) {
                 if (boulderBall_runnersWon == 1) {
                     for (i = 0; i < RUNNER_COUNT; i++) {
-                        runner = D_800EC598_minigame[i];
+                        runner = MgPlayerObjs[i];
                         work = runner->data;
                         MgPlayerMotionForce(runner, PLAYER_MOTION_WIN);
-                        CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
+                        CharVoicePlay(CharModelFileTbl[GwPlayer[work->player].chr][0] | 0x2F);
                         GwPlayer[work->player].bonusCoin += 10;
                     }
                 } else {
                     GwPlayer[boulderBall_soloPlayerNo].bonusCoin += 10;
                     for (i = 0; i < RUNNER_COUNT; i++) {
-                        MgPlayerMotionForce(D_800EC598_minigame[i], PLAYER_MOTION_LOSE);
+                        MgPlayerMotionForce(MgPlayerObjs[i], PLAYER_MOTION_LOSE);
                     }
                     MgPlayerMotionForce(boulderBall_soloObj, PLAYER_MOTION_WIN);
                     CharVoicePlay(
-                        D_800A178C_main[GwPlayer[boulderBall_soloPlayerNo].chr][0] | 0x2F);
+                        CharModelFileTbl[GwPlayer[boulderBall_soloPlayerNo].chr][0] | 0x2F);
                 }
             }
             break;
@@ -274,10 +274,10 @@ void boulderBall_UpdateSystem(omObjData *obj) {
             obj->func = (void (*)(omObjData *))boulderBall_ExitAfterFade;
             break;
     }
-    for (i = 0; i < (u16)D_800EC280_minigame; i++) {
-        ((PlayerWork *)D_800EC598_minigame[i]->data)->cameraYaw = CRot.y;
+    for (i = 0; i < (u16)MgPlayerNum; i++) {
+        ((PlayerWork *)MgPlayerObjs[i]->data)->cameraYaw = CRot.y;
     }
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
@@ -286,12 +286,12 @@ void boulderBall_UpdateSystem(omObjData *obj) {
     // Bounce the stage's second model after a boulder lands on the ledge.
     if (boulderBall_stageJoltSpeed != 1000.0f) {
         joltSpeed = boulderBall_stageJoltSpeed;
-        if (joltSpeed > D_800EB774_minigame) {
-            joltSpeed = D_800EB774_minigame;
+        if (joltSpeed > MgFallTimeMax) {
+            joltSpeed = MgFallTimeMax;
         }
         boulderBall_stageJoltY +=
             joltSpeed * joltSpeed * (boulderBall_stageJoltSpeed >= 0.0f ? -36.75f : 36.75f);
-        boulderBall_stageJoltSpeed += D_800EB748_minigame;
+        boulderBall_stageJoltSpeed += MgGravity;
         if (boulderBall_stageJoltY < 0.0f) {
             boulderBall_stageJoltY = 0.0f;
             // Bounce at half speed until it is too slow to matter.
@@ -309,7 +309,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
 void boulderBall_InitStage(omObjData *obj) {
     StageWork *work;
 
-    D_800EB73C_minigame = 15.0f;
+    MgAccelDiv = 15.0f;
     obj->model[0] = ModelRead(0x250000, 0x6B9);
     obj->model[1] = ModelRead(0x250003, 0xAB9);
     obj->trans.x = 0.0f;
@@ -322,12 +322,12 @@ void boulderBall_InitStage(omObjData *obj) {
     memset(work, 0, sizeof(StageWork));
     obj->func = boulderBall_UpdateSystem;
     work->unk03 = 1;
-    func_800E147C_minigame(obj);
+    MgObjTiltStandSet(obj);
     MgObjFlagSet(obj, 1, 0);
     MgFloorSlowdownSet(obj, 0.2f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorGripSet(obj, MgAccelDiv);
     MgFloorTiltScaleSet(obj, 22.5f);
-    func_800E1468_minigame(obj);
+    MgObjNoBounceSet(obj);
     work->unk04 = 0;
     omSetStatBit(obj, 0xA0);
 }
@@ -336,7 +336,7 @@ void boulderBall_InitStage(omObjData *obj) {
 void boulderBall_InitStagePart2(omObjData *obj) {
     StageWork *work;
 
-    D_800EB73C_minigame = 15.0f;
+    MgAccelDiv = 15.0f;
     obj->model[0] = ModelRead(0x250001, 0x29D);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
@@ -348,12 +348,12 @@ void boulderBall_InitStagePart2(omObjData *obj) {
     memset(work, 0, sizeof(StageWork));
     obj->func = NULL;
     work->unk03 = 1;
-    func_800E147C_minigame(obj);
+    MgObjTiltStandSet(obj);
     MgObjFlagSet(obj, 1, 0);
     MgFloorSlowdownSet(obj, 0.2f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorGripSet(obj, MgAccelDiv);
     MgFloorTiltScaleSet(obj, 22.5f);
-    func_800E1468_minigame(obj);
+    MgObjNoBounceSet(obj);
     work->unk04 = 1;
     omSetStatBit(obj, 0xA0);
 }
@@ -406,7 +406,7 @@ s32 boulderBall_OnRunnerTouched(omObjData *obj) {
 
     if ((u8)MgFlowStateGet(obj) == STAGE_PLAY) {
         if (work->blinkTime != 0) {
-            D_800EC288_minigame++; // Still overlapping: do not stop blinking yet.
+            mgBlinkHoldCnt++; // Still overlapping: do not stop blinking yet.
         } else {
             x = obj->trans.x;
             y = obj->trans.y;
@@ -429,10 +429,10 @@ s32 boulderBall_EndRunnerFrame(omObjData *obj) {
 
     // Bit 0 of stat marks a computer player. See boulderBall_GetRunnerComInput.
     if (GwPlayer[work->player].stat & 1) {
-        D_800D5558_main[work->pad] = boulderBall_inputPressedLow;
-        D_800CDA7C_main[work->pad] = boulderBall_inputHeldLow;
-        D_800CBB6E_main[work->pad] = boulderBall_inputStickXLow;
-        D_800D20A1_main[work->pad] = boulderBall_inputStickYLow;
+        HuPadBtnDown[work->pad] = boulderBall_inputPressedLow;
+        HuPadBtn[work->pad] = boulderBall_inputHeldLow;
+        HuPadStkX[work->pad] = boulderBall_inputStickXLow;
+        HuPadStkY[work->pad] = boulderBall_inputStickYLow;
     }
     if ((u8)MgFlowStateGet(work) == STAGE_PLAY && obj->trans.z <= GOAL_Z) {
         MgFlowStateSet(STAGE_RESULT);
@@ -468,21 +468,21 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
         return 0;
     }
     // Keep the real input, to be put back by boulderBall_EndRunnerFrame.
-    boulderBall_inputPressed = D_800D5558_main[pad];
-    boulderBall_inputHeld = (u16)D_800CDA7C_main[pad];
-    boulderBall_inputStickX = D_800CBB6E_main[pad];
-    boulderBall_inputStickY = D_800D20A1_main[pad];
-    D_800D20A1_main[pad] = 0;
-    D_800CBB6E_main[pad] = 0;
-    D_800D5558_main[pad] = 0;
-    D_800CDA7C_main[pad] = 0;
+    boulderBall_inputPressed = HuPadBtnDown[pad];
+    boulderBall_inputHeld = (u16)HuPadBtn[pad];
+    boulderBall_inputStickX = HuPadStkX[pad];
+    boulderBall_inputStickY = HuPadStkY[pad];
+    HuPadStkY[pad] = 0;
+    HuPadStkX[pad] = 0;
+    HuPadBtnDown[pad] = 0;
+    HuPadBtn[pad] = 0;
     level = GwPlayer[player].cpu_difficulty;
     x = z = dir.x = dir.y = dir.z = 0.0f;
     target = -1;
     speed = 30000.0f;
     // Pick the rolling boulder that is closest to the middle of the stage (X = Z = 0).
-    for (i = 0; i < (u16)D_800EC1B8_minigame; i++) {
-        boulderObj = D_800EBE70_minigame[i];
+    for (i = 0; i < (u16)MgItemNum; i++) {
+        boulderObj = MgItemObjs[i];
         boulder = boulderObj->data;
         if (boulderBall_boulderStates[boulder->slot] == BOULDER_ROLLING) {
             x = boulderObj->trans.x;
@@ -496,10 +496,10 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
     }
     // Run its path forward, with wall bounces, until it draws level with this runner.
     if (target != -1) {
-        boulder = D_800EBE70_minigame[target]->data;
-        x = D_800EBE70_minigame[target]->trans.x;
-        z = D_800EBE70_minigame[target]->trans.z;
-        angle = D_800EBE70_minigame[target]->rot.y;
+        boulder = MgItemObjs[target]->data;
+        x = MgItemObjs[target]->trans.x;
+        z = MgItemObjs[target]->trans.z;
+        angle = MgItemObjs[target]->rot.y;
         speed = boulder->speed;
         for (i = 0; i < 100; i++) {
             x += sindf(angle) * speed;
@@ -523,12 +523,12 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
     }
     switch (boulderBall_runnerComStates[player]) {
         case RUNNER_COM_CLIMB:
-            D_800D20A1_main[pad] = 60; // Stick fully up.
+            HuPadStkY[pad] = 60; // Stick fully up.
             if (target != -1) {
                 x = obj->trans.x - x;
                 z = obj->trans.z - z;
                 if (HuSqrtf(x * x + z * z) < work->radius + boulder->radius + dodgeMargin[level]) {
-                    D_800CBB6E_main[pad] = dir.x * 60.0f * steer[level];
+                    HuPadStkX[pad] = dir.x * 60.0f * steer[level];
                     boulderBall_runnerComStates[player] = RUNNER_COM_DODGE;
                 }
             }
@@ -538,8 +538,8 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
             dir.z = obj->trans.z - z;
             dir.y = 0.0f;
             HuVecNormalizeCheck(&dir);
-            D_800CBB6E_main[pad] = dir.x * 60.0f * steer[level];
-            D_800D20A1_main[pad] = 60;
+            HuPadStkX[pad] = dir.x * 60.0f * steer[level];
+            HuPadStkY[pad] = 60;
             x = obj->trans.x - x;
             z = obj->trans.z - z;
             dist = HuSqrtf(x * x + z * z);
@@ -550,12 +550,12 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
             }
             break;
         case RUNNER_COM_RETURN:
-            D_800D20A1_main[pad] = 60;
+            HuPadStkY[pad] = 60;
             dir.x = obj->trans.x - boulderBall_laneX[player];
             dir.z = 0.0f;
             dir.y = 0.0f;
             HuVecNormalizeCheck(&dir);
-            D_800CBB6E_main[pad] = -dir.x * 60.0f * steer[level];
+            HuPadStkX[pad] = -dir.x * 60.0f * steer[level];
             if (boulderBall_laneX[player] - 50.0f < obj->trans.x &&
                 obj->trans.x < boulderBall_laneX[player] + 50.0f) {
                 boulderBall_runnerComStates[player] = RUNNER_COM_CLIMB;
@@ -577,8 +577,8 @@ void boulderBall_InitRunner1(omObjData *obj) {
     if (GwPlayer[boulderBall_nextRunnerNo].group == 0) {
         boulderBall_nextRunnerNo++;
     }
-    boulderBall_InitRunner(obj, D_800A178C_main[GwPlayer[boulderBall_nextRunnerNo].chr][0],
-                           D_800A178C_main[GwPlayer[boulderBall_nextRunnerNo].chr][2],
+    boulderBall_InitRunner(obj, CharModelFileTbl[GwPlayer[boulderBall_nextRunnerNo].chr][0],
+                           CharModelFileTbl[GwPlayer[boulderBall_nextRunnerNo].chr][2],
                            boulderBall_nextRunnerNoLow);
     boulderBall_laneX[boulderBall_nextRunnerNo] = boulderBall_runner1Start.x - 80.0f;
     obj->trans.x = boulderBall_runner1Start.x;
@@ -592,8 +592,8 @@ void boulderBall_InitRunner2(omObjData *obj) {
     if (GwPlayer[boulderBall_nextRunnerNo].group == 0) {
         boulderBall_nextRunnerNo++;
     }
-    boulderBall_InitRunner(obj, D_800A178C_main[GwPlayer[boulderBall_nextRunnerNo].chr][0],
-                           D_800A178C_main[GwPlayer[boulderBall_nextRunnerNo].chr][2],
+    boulderBall_InitRunner(obj, CharModelFileTbl[GwPlayer[boulderBall_nextRunnerNo].chr][0],
+                           CharModelFileTbl[GwPlayer[boulderBall_nextRunnerNo].chr][2],
                            boulderBall_nextRunnerNoLow);
     boulderBall_laneX[boulderBall_nextRunnerNo] = boulderBall_runner2Start.x;
     obj->trans.x = boulderBall_runner2Start.x;
@@ -607,8 +607,8 @@ void boulderBall_InitRunner3(omObjData *obj) {
     if (GwPlayer[boulderBall_nextRunnerNo].group == 0) {
         boulderBall_nextRunnerNo++;
     }
-    boulderBall_InitRunner(obj, D_800A178C_main[GwPlayer[boulderBall_nextRunnerNo].chr][0],
-                           D_800A178C_main[GwPlayer[boulderBall_nextRunnerNo].chr][2],
+    boulderBall_InitRunner(obj, CharModelFileTbl[GwPlayer[boulderBall_nextRunnerNo].chr][0],
+                           CharModelFileTbl[GwPlayer[boulderBall_nextRunnerNo].chr][2],
                            boulderBall_nextRunnerNoLow);
     boulderBall_laneX[boulderBall_nextRunnerNo] = boulderBall_runner3Start.x + 80.0f;
     obj->trans.x = boulderBall_runner3Start.x;
@@ -628,7 +628,7 @@ void boulderBall_InitSolo(omObjData *obj) {
     s32 i;
 
     modelFile = D_800A1794_main[GwPlayer[boulderBall_soloPlayerNo].chr][0];
-    modelDir = D_800A178C_main[GwPlayer[boulderBall_soloPlayerNo].chr][0];
+    modelDir = CharModelFileTbl[GwPlayer[boulderBall_soloPlayerNo].chr][0];
     attr = 0xAD9;
     for (i = 0; i < obj->mdlcnt; i++) {
         obj->model[i] = 0;
@@ -700,8 +700,8 @@ void boulderBall_GetSoloComInput(omObjData *obj) {
         x = z = 0.0f;
         y = -10.0f;
         // Find the highest runner that is not blinking.
-        for (i = 0; i < (u16)D_800EC280_minigame; i++) {
-            runner = D_800EC598_minigame[i];
+        for (i = 0; i < (u16)MgPlayerNum; i++) {
+            runner = MgPlayerObjs[i];
             if (((PlayerWork *)runner->data)->blinkTime == 0 && runner->trans.y > y) {
                 x = runner->trans.x;
                 y = runner->trans.y;
@@ -775,14 +775,14 @@ void boulderBall_UpdateSolo(omObjData *obj) {
 
     if ((u8)MgFlowStateGet() == STAGE_PLAY) {
         // Take a copy of the input and clear the real one while this function runs.
-        boulderBall_inputPressed = D_800D5558_main[pad];
-        boulderBall_inputHeld = (u16)D_800CDA7C_main[pad];
-        boulderBall_inputStickX = D_800CBB6E_main[pad];
-        boulderBall_inputStickY = D_800D20A1_main[pad];
-        D_800D20A1_main[pad] = 0;
-        D_800CBB6E_main[pad] = 0;
-        D_800D5558_main[pad] = 0;
-        D_800CDA7C_main[pad] = 0;
+        boulderBall_inputPressed = HuPadBtnDown[pad];
+        boulderBall_inputHeld = (u16)HuPadBtn[pad];
+        boulderBall_inputStickX = HuPadStkX[pad];
+        boulderBall_inputStickY = HuPadStkY[pad];
+        HuPadStkY[pad] = 0;
+        HuPadStkX[pad] = 0;
+        HuPadBtnDown[pad] = 0;
+        HuPadBtn[pad] = 0;
         if (GwPlayer[player].stat & 1) {
             boulderBall_GetSoloComInput(obj); // Replaces the copy.
         }
@@ -831,10 +831,10 @@ void boulderBall_UpdateSolo(omObjData *obj) {
         }
         obj->rot.y = work->angle;
         Hu3DModelRotSet(obj->model[1], 0.0f, obj->rot.y, 0.0f);
-        D_800D5558_main[pad] = boulderBall_inputPressedLow;
-        D_800CDA7C_main[pad] = boulderBall_inputHeldLow;
-        D_800CBB6E_main[pad] = boulderBall_inputStickXLow;
-        D_800D20A1_main[pad] = boulderBall_inputStickYLow;
+        HuPadBtnDown[pad] = boulderBall_inputPressedLow;
+        HuPadBtn[pad] = boulderBall_inputHeldLow;
+        HuPadStkX[pad] = boulderBall_inputStickXLow;
+        HuPadStkY[pad] = boulderBall_inputStickYLow;
     }
 }
 
@@ -850,11 +850,11 @@ void boulderBall_UpdateSoloResult(omObjData *obj) {
         work = obj->data;
         speed = work->fallSpeed;
         y = obj->trans.y;
-        if (speed > D_800EB774_minigame) {
-            speed = D_800EB774_minigame;
+        if (speed > MgFallTimeMax) {
+            speed = MgFallTimeMax;
         }
         y += speed * speed * (work->fallSpeed >= 0.0f ? -35.0f : 35.0f);
-        work->fallSpeed += D_800EB748_minigame;
+        work->fallSpeed += MgGravity;
         if (y < SOLO_LEDGE_Y) {
             MgPlayerMotionSet(obj, PLAYER_MOTION_IDLE);
             y = SOLO_LEDGE_Y;
@@ -936,7 +936,7 @@ void boulderBall_InitBoulder(omObjData *obj) {
     MgItemParamSet(work, 1, boulderBall_AccelerateBoulder);
     MgItemParamSet(work, 4, boulderBall_LandBoulder);
     MgItemParamSet(work, 5, boulderBall_BounceBoulderOffWall);
-    D_800EB724_minigame = BOULDER_MAX_SPEED;
+    mgObjSpeedMax = BOULDER_MAX_SPEED;
 }
 
 // Friction callback: returning 1 means the floor never slows a boulder down.
@@ -1033,8 +1033,8 @@ s32 boulderBall_UpdateBoulder(omObjData *obj) {
             if (obj->trans.y == SOLO_LEDGE_Y) {
                 boulderBall_boulderStates[slot] = BOULDER_HELD;
                 boulderBall_boulderReady = 1;
-                boulderBall_heldBoulder = D_800EBE70_minigame[boulderBall_nextBoulder];
-                boulderBall_stageJoltSpeed = -D_800EB744_minigame * 0.5f;
+                boulderBall_heldBoulder = MgItemObjs[boulderBall_nextBoulder];
+                boulderBall_stageJoltSpeed = -MgJumpSpeed * 0.5f;
                 for (i = 0; i < 4; i++) {
                     omVibrate(i, 2, 2, 20);
                 }
@@ -1043,7 +1043,7 @@ s32 boulderBall_UpdateBoulder(omObjData *obj) {
         case BOULDER_HELD:
             if (boulderBall_boulderReady == 0) { // It has been thrown.
                 boulderBall_boulderStates[slot] = BOULDER_ROLLING;
-                if (++boulderBall_nextBoulder == (u16)D_800EC1B8_minigame) {
+                if (++boulderBall_nextBoulder == (u16)MgItemNum) {
                     boulderBall_nextBoulder = 0;
                 }
                 boulderBall_rollSounds[slot] = HuAudFXPlay(SFX_BOULDER_ROLL);
@@ -1146,9 +1146,9 @@ s32 boulderBall_BounceBoulderOffWall(omObjData *obj) {
     f32 dot;
     s32 i;
 
-    normal.x = D_800EC298_minigame[0].x;
+    normal.x = MgWallNormals[0].x;
     normal.y = dir.y = 0.0f;
-    normal.z = D_800EC298_minigame[0].z;
+    normal.z = MgWallNormals[0].z;
     // Mirror the reversed direction of travel about the wall's normal.
     dir.x = sindf(work->angle + 180.0f);
     dir.z = cosdf(work->angle + 180.0f);

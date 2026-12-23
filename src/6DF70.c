@@ -5,9 +5,9 @@ typedef struct UnkSyn6DF70 {
     /* 0x0C */ ALPlayer *unk0C;
 } UnkSyn6DF70;
 
-extern UnkSyn6DF70 *D_800A2884_main;
+extern UnkSyn6DF70 *n_syn;
 
 // libultra audio: removes the sound player from the synthesizer.
 void n_alSndpDelete(void) {
-    alSynRemovePlayer(D_800A2884_main->unk0C);
+    alSynRemovePlayer(n_syn->unk0C);
 }

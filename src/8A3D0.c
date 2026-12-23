@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern f32 D_800A12A4_main;
+extern f32 HuMathEps;
 
 // Returns -1, 0 or 1, treating values near zero as 0.
 s32 HuSignEps(f32 x) {
-    f32 eps = D_800A12A4_main;
+    f32 eps = HuMathEps;
 
     if (x < -eps) {
         return -1;

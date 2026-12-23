@@ -25,7 +25,7 @@ typedef struct MajinLampBob {
     /* 0x28 */ f32 angle;
 } MajinLampBob;
 
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 extern omObjData *majinLamp_Tweens[32];
 extern s16 majinLamp_SprGrpId;
 extern s16 majinLamp_SprId;
@@ -55,7 +55,7 @@ extern Vec majinLamp_PathPos[4];
 extern s16 majinLamp_PlayerNoLow;
 extern s16 majinLamp_MotionId[2];
 extern s16 D_800C9930_main;
-extern u32 *D_80101734_shared_board[];
+extern u32 *mbCharMotTbl[];
 
 void MBModelInit(void);
 void MBPlayerModelInit(void);

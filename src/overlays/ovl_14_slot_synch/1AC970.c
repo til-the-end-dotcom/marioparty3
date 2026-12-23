@@ -2,8 +2,8 @@
 #include "slotSynch.h"
 #include "overlays/minigame.h"
 
-extern s16 D_800CDD6A_main;
-extern u8 D_800D1FF0_main;
+extern s16 Hu3DMallocTag;
+extern u8 Hu3DBufNum;
 extern Gfx slotSynch_SprGfxSetup[];
 
 typedef struct SlotSynchMember {
@@ -121,7 +121,7 @@ typedef struct {
     u8 b;
     u8 a;
 } RGBA;
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 
 f32 slotSynch_AngleApproach(f32, f32, f32);
 f32 slotSynch_AngleLerp(f32 a, f32 b, f32 c);
@@ -256,9 +256,9 @@ void slotSynch_OvlEntry(void) {
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
-    D_800EC1B8_minigame = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgItemNum = 0;
     slotSynch_TimeLeft = 900;
     slotSynch_StateTimer = 0;
     slotSynch_FrameCount = 0;
@@ -398,7 +398,7 @@ void slotSynch_MainUpdate(omObjData *obj) {
 }
 
 extern s32 slotSynch_ExitTimer;
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 // Leave the overlay.
 void slotSynch_ExitOverlay(void) {
@@ -406,14 +406,14 @@ void slotSynch_ExitOverlay(void) {
     omOvlReturnEx(1);
 }
 
-// Fade out and switch to the exit function when D_800D530C_main is 1.
+// Fade out and switch to the exit function when omSysExitReq is 1.
 void slotSynch_CheckExitRequest(omObjData *obj) {
     if (slotSynch_ExitTimer != 0) {
         if (slotSynch_ExitTimer == 1) {
             obj->func = slotSynch_ExitOverlay;
         }
         slotSynch_ExitTimer--;
-    } else if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    } else if (omSysExitReq == 1 && WipeStatGet() == 0) {
         slotSynch_ExitTimer = 16;
         WipeCreateOut(0, slotSynch_ExitTimer);
         HuAudSeqFadeOut(slotSynch_ExitTimer);
@@ -539,8 +539,8 @@ void slotSynch_CreateTeams(void) {
             work->reelNo = idx;
             work->teamNo = i;
             work->player = order[i][j];
-            obj = D_800EC598_minigame[D_800EC280_minigame] = omAddObj(slotSynch_PlayerPrioTbl[work->reelNo], 9, 60, -1, slotSynch_PlayerInit);
-            D_800EC280_minigame++;
+            obj = MgPlayerObjs[MgPlayerNum] = omAddObj(slotSynch_PlayerPrioTbl[work->reelNo], 9, 60, -1, slotSynch_PlayerInit);
+            MgPlayerNum++;
             obj->trans.x = slotSynch_PlayerPosTbl[work->reelNo].x;
             obj->trans.z = slotSynch_PlayerPosTbl[work->reelNo].z;
             if (j == 0) {
@@ -558,7 +558,7 @@ void slotSynch_CreateTeams(void) {
 
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void slotSynch_PlayerUpdate(omObjData *);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 slotSynch_WinVoiceBaseTbl[];
 extern s32 slotSynch_WinMotionTbl[];
 
@@ -585,8 +585,8 @@ void slotSynch_PlayerInit(omObjData *obj) {
     work->cpuMiss = 0;
     work->cpuDelay = 0;
     work->cpuTarget = -1;
-    m0 = D_800A178C_main[chr][0];
-    m2 = D_800A178C_main[chr][2];
+    m0 = CharModelFileTbl[chr][0];
+    m2 = CharModelFileTbl[chr][2];
     MgPlayerCreate(obj, m0, m2, player, 0x2A9, 0x299);
     data = obj->data;
     data->unk50 &= ~1;
@@ -816,24 +816,24 @@ void slotSynch_PlayerUpdate(omObjData *obj) {
         spinning = 0;
     }
     if (team->canJump == 0 || spinning == 0) {
-        held = D_800CDA7C_main[work->pad];
-        pressed = D_800D5558_main[work->pad];
-        D_800CDA7C_main[work->pad] = 0;
-        D_800D5558_main[work->pad] = 0;
+        held = HuPadBtn[work->pad];
+        pressed = HuPadBtnDown[work->pad];
+        HuPadBtn[work->pad] = 0;
+        HuPadBtnDown[work->pad] = 0;
     } else {
         pressed = 0;
         held = 0;
     }
-    stickX = D_800CBB6E_main[work->pad];
-    stickY = D_800D20A1_main[work->pad];
-    D_800CBB6E_main[work->pad] = 0;
-    D_800D20A1_main[work->pad] = 0;
+    stickX = HuPadStkX[work->pad];
+    stickY = HuPadStkY[work->pad];
+    HuPadStkX[work->pad] = 0;
+    HuPadStkY[work->pad] = 0;
     MgPlayerMain(obj);
-    D_800CBB6E_main[work->pad] = stickX;
-    D_800D20A1_main[work->pad] = stickY;
+    HuPadStkX[work->pad] = stickX;
+    HuPadStkY[work->pad] = stickY;
     if (team->canJump == 0) {
-        D_800CDA7C_main[work->pad] = held;
-        D_800D5558_main[work->pad] = pressed;
+        HuPadBtn[work->pad] = held;
+        HuPadBtnDown[work->pad] = pressed;
     }
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     work->cpuTimer++;
@@ -859,8 +859,8 @@ void slotSynch_CpuControl(omObjData *obj) {
     } else {
         partner = (SlotPlayerWork *)team->a;
     }
-    D_800CDA7C_main[work->pad] = 0;
-    D_800D5558_main[work->pad] = 0;
+    HuPadBtn[work->pad] = 0;
+    HuPadBtnDown[work->pad] = 0;
     step = slotSynch_CpuLookAheadTbl[work->chr];
     switch (team->state) {
         case 0:
@@ -902,12 +902,12 @@ void slotSynch_CpuControl(omObjData *obj) {
                         face = slotSynch_ReelSymbolPredict(work->reelNo, step);
                         if (face == work->cpuTarget) {
                             slotSynch_ReelForceSymbol(work->reelNo, face);
-                            D_800D5558_main[work->pad] |= 0x8000;
+                            HuPadBtnDown[work->pad] |= 0x8000;
                         }
                     } else {
                         face = slotSynch_ReelSymbolPredict(work->reelNo, step);
                         if (face != work->cpuTarget) {
-                            D_800D5558_main[work->pad] |= 0x8000;
+                            HuPadBtnDown[work->pad] |= 0x8000;
                         }
                     }
                 } else if (partner->com == 0 && (s16)slotSynch_ReelIsStopped(partner->reelNo) != 0) {
@@ -916,7 +916,7 @@ void slotSynch_CpuControl(omObjData *obj) {
                     other = slotSynch_ReelSymbolGet(partner->reelNo);
                     if (mine == other) {
                         slotSynch_ReelForceSymbol(work->reelNo, slotSynch_ReelSymbolGet(partner->reelNo));
-                        D_800D5558_main[work->pad] |= 0x8000;
+                        HuPadBtnDown[work->pad] |= 0x8000;
                     }
                 }
             }
@@ -972,7 +972,7 @@ void slotSynch_StageInit(void) {
     id--;
     slotSynch_PanelPrioTbl[3] = id;
     slotSynch_CreateIconSprites();
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(29, 16, 0, -1, slotSynch_PanelsInit);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(29, 16, 0, -1, slotSynch_PanelsInit);
     MgStageObjSet(0);
 }
 
@@ -1350,7 +1350,7 @@ s16 slotSynch_CheckReelHit(s16 index) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        obj = D_800EC598_minigame[i];
+        obj = MgPlayerObjs[i];
         body = obj->data;
         work = (SlotPlayerWork *)slotSynch_PtrGet(obj);
         if (fabs(obj->trans.x - reel->pos.x) > 50.0) {
@@ -1563,7 +1563,7 @@ void slotSynch_InitPipes(void) {
     omSetStatBit(omAddObj(0x1B, 0, 0, -1, (void (*)(omObjData *))slotSynch_UpdatePipes), 0xA0);
 }
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 
 // Move each pipe's bulge.
 void slotSynch_UpdatePipes(void) {
@@ -1571,7 +1571,7 @@ void slotSynch_UpdatePipes(void) {
     s32 i;
 
     for (i = 0; i < 2; i++, work++) {
-        if (omPauseChk() + D_800D6A90_main == 0 && work->bulging == 1) {
+        if (omPauseChk() + omAllPauseF == 0 && work->bulging == 1) {
             work->bulgeY += work->bulgeSpeed;
             if (work->bulgeY >= 359.999990463256836 || work->bulgeY <= -120.000004768371582) {
                 work->bulgeSpeed = 0.0f;
@@ -1587,7 +1587,7 @@ void slotSynch_PipeVtxBulge(SlotSynchPipe *work) {
     SlotSynchVtxGroup *group = work->groups;
     HmfData *hmf = HmfModelData[work->model].hmf;
     Vtx *src = hmf->unk40;
-    Vtx *dst = hmf->unk44[D_800D2008_main];
+    Vtx *dst = hmf->unk44[Hu3DBufNo];
     s32 i;
     s32 j;
     f32 dist;
@@ -2265,7 +2265,7 @@ void slotSynch_InitCamera(void) {
     slotSynch_CameraTimeLeft = 0;
     omAddObj(0x1F, 0, 0, -1, slotSynch_CameraUpdate);
     cam = gCameraList;
-    for (i = 1; i < D_800D1FF0_main; i++) {
+    for (i = 1; i < Hu3DBufNum; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
         cam->viewports[i].vp.vscale[1] = cam->viewports[0].vp.vscale[1];
         cam->viewports[i].vp.vscale[2] = cam->viewports[0].vp.vscale[2];
@@ -2289,13 +2289,13 @@ void slotSynch_CameraDebug(void) {
     spd = 1.0f;
     switch (slotSynch_CameraDebugMode) {
         case 1:
-            if ((u16)D_800CDA7C_main[0] & 0x8000) {
+            if ((u16)HuPadBtn[0] & 0x8000) {
                 spd = 8.0f;
             }
-            if (D_800CDA7C_main[0] & 0x4000) {
+            if (HuPadBtn[0] & 0x4000) {
                 spd = 0.5f;
             }
-            if (D_800D5558_main[0] & 0x1000) {
+            if (HuPadBtnDown[0] & 0x1000) {
                 Center.x = 0.0f;
                 Center.y = 191.2f;
                 Center.z = 0.2f;
@@ -2304,30 +2304,30 @@ void slotSynch_CameraDebug(void) {
                 CRot.z = 0.0f;
                 CZoom = 1069.0f;
             } else {
-                v[3] = (f32)D_800D20A1_main[0] * 0.125 * spd;
-                v[4] = (f32)D_800CBB6E_main[0] * 0.125 * spd;
-                if (D_800CDA7C_main[0] & 0x200) {
+                v[3] = (f32)HuPadStkY[0] * 0.125 * spd;
+                v[4] = (f32)HuPadStkX[0] * 0.125 * spd;
+                if (HuPadBtn[0] & 0x200) {
                     v[0] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 0x100) {
+                if (HuPadBtn[0] & 0x100) {
                     v[0] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 0x800) {
+                if (HuPadBtn[0] & 0x800) {
                     v[2] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 0x400) {
+                if (HuPadBtn[0] & 0x400) {
                     v[2] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 8) {
+                if (HuPadBtn[0] & 8) {
                     v[1] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 4) {
+                if (HuPadBtn[0] & 4) {
                     v[1] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 1) {
+                if (HuPadBtn[0] & 1) {
                     v[6] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 2) {
+                if (HuPadBtn[0] & 2) {
                     v[6] = -(2.0 * spd);
                 }
                 v[0] += Center.x;
@@ -2339,43 +2339,43 @@ void slotSynch_CameraDebug(void) {
                 v[6] += CZoom;
                 slotSynch_CameraMoveTo(v[0], v[1], v[2], v[3], v[4], v[5], v[6], 1);
             }
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE");
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE");
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 104, omDbgStrBuf);
             break;
         case 2:
-            if ((D_800CDA7C_main[0] & 0x100) || (D_800CDA7C_main[0] & 1)) {
+            if ((HuPadBtn[0] & 0x100) || (HuPadBtn[0] & 1)) {
                 slotSynch_CameraDebugX++;
             }
-            if (D_800CDA7C_main[0] & 0x202) {
+            if (HuPadBtn[0] & 0x202) {
                 slotSynch_CameraDebugX--;
             }
-            if (D_800CDA7C_main[0] & 0x404) {
+            if (HuPadBtn[0] & 0x404) {
                 slotSynch_CameraDebugY++;
             }
-            if (D_800CDA7C_main[0] & 0x808) {
+            if (HuPadBtn[0] & 0x808) {
                 slotSynch_CameraDebugY--;
             }
             fontcolor = 8;
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE ");
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE ");
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(slotSynch_CameraDebugX + 20, slotSynch_CameraDebugY + 104, omDbgStrBuf);
             break;
         case 3:
             slotSynch_CameraDebugMode = 0;
             break;
     }
-    if (D_800D5558_main[0] & 0x10) {
+    if (HuPadBtnDown[0] & 0x10) {
         if (slotSynch_CameraDebugMode == 1) {
             osSyncPrintf("CAMERA TEST_MODE \n");
             osSyncPrintf(" CENTER X>%3.3f Y>%3.3f Z>%3.3f \n", Center.x, Center.y, Center.z);
@@ -2678,7 +2678,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     slotSynch_SprModelGfxBuild(image, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(slotSynch_SprGfxSetup));
     gDPPipeSync(gfx++);
@@ -2755,7 +2755,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(start, hmf->unk3C->unk14, size);
     HuMemFree(start);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
@@ -2766,7 +2766,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 
@@ -2783,10 +2783,10 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *col
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
-    dst->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    dst->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     dst->unk3C->unk10 = src->unk3C->unk10;
     dst->unk3C->unk14 = src->unk3C->unk14;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
@@ -2797,7 +2797,7 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *col
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    dst->unk3C->unk00[0] = dst->unk3C->unk00[D_800D2008_main + 1];
+    dst->unk3C->unk00[0] = dst->unk3C->unk00[Hu3DBufNo + 1];
     return id;
 }
 
@@ -2806,7 +2806,7 @@ void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 f
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
-    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
+    Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -2890,7 +2890,7 @@ s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 s
         }
     }
     vtx = vtxStart;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
         dst = &hmf->unk44[i]->v;
         src = &vtx->v;

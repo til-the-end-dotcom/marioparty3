@@ -175,7 +175,7 @@ void opTitleMain(void) {
 // Check whether any connected controller pressed Start.
 s32 opBtnStartCheck(void) {
     if (GWContErrorGet() == 1) {
-        return (D_800D5558_main[0] >> 12) & 1;
+        return (HuPadBtnDown[0] >> 12) & 1;
     }
     return 0;
 }

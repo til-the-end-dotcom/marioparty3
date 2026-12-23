@@ -94,7 +94,7 @@ ALMicroTime n_sndpVoiceHandler(ALSndPlayer *sndp) {
 // libultra _handleEvent: act on one sound player event.
 void n_handleEvent(ALEvent *msg) {
     UnkSndpEvent6DFD0 *event = (UnkSndpEvent6DFD0 *)msg;
-    ALSndPlayer *sndp = D_800A2884_main->sndp;
+    ALSndPlayer *sndp = n_syn->sndp;
     ALVoiceConfig vc;
     UnkSndpEvent6DFD0 evt;
     ALSound *snd;

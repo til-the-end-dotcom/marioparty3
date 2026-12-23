@@ -6,7 +6,7 @@
 // Loader for Hudson model files ("HMF"). After a short header starting "FO" comes a list of tagged chunks:
 // VTX1 vertices, FAC1 faces, OBJ1 object records, MAT1 materials, COL1 colors, ATR1 texture attributes,
 // BMP1/PAL1 images, MTN1 motions, SKL1 skeletons, DISP shape targets, STRG names, MAP1 grid map,
-// MODE settings. D_800B19B0_main to D_800B19D0_main point at these chunks while a file is loading.
+// MODE settings. HmfModeData to HmfStrgData point at these chunks while a file is loading.
 // OBJ1 record types: 0x3A object (mesh), 0x10 skeleton, 0x3D motion, 0x61 point, 0x5D camera, 0x3B light.
 
 typedef struct {
@@ -244,20 +244,20 @@ typedef union {
     f32 single;
 } HmfFloatBits;
 
-extern u8 *D_800B19B0_main;
-extern u8 *D_800B19B4_main;
-extern u8 *D_800B19B8_main;
-extern u8 *D_800B19BC_main;
-extern u8 *D_800B19C0_main;
-extern u8 *D_800B19C4_main;
-extern u8 *D_800B19C8_main;
+extern u8 *HmfModeData;
+extern u8 *HmfVtx1Data;
+extern u8 *HmfFac1Data;
+extern u8 *HmfObj1Data;
+extern u8 *HmfMaterialChunkP;
+extern u8 *HmfColorChunkP;
+extern u8 *HmfAttrChunkP;
 extern u8 *D_800B19CC_main;
-extern u8 *D_800B19D0_main;
+extern u8 *HmfStrgData;
 extern u8 D_800CB8B0_main;
-extern u8 D_800CCF85_main;
-extern s16 D_800A0544_main;
-extern s16 D_800CDD6A_main;
-extern s16 D_800D5204_main;
+extern u8 HmfLoadFlags;
+extern s16 HmfModeApplyF;
+extern s16 Hu3DMallocTag;
+extern s16 Hu3DModelMemTag;
 
 void osSyncPrintf(const char *fmt, ...);
 void Hu3DMtxRotApply(f32 *, f32, f32, f32);
@@ -313,14 +313,14 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     hmf->unk34 = file + 0xC;
     hmf->unk30 = hmf->unk2C + (hmf->unk2C[5] << 0x10) + (hmf->unk2C[6] << 8) + hmf->unk2C[7] + 8;
 
-    D_800B19B4_main = HmfChunkFind(0x56545831, hmf->unk34, hmf->unk30);
-    D_800B19B8_main = HmfChunkFind(0x46414331, hmf->unk34, hmf->unk30);
-    D_800B19BC_main = HmfChunkFind(0x4F424A31, hmf->unk34, hmf->unk30);
-    D_800B19C0_main = HmfChunkFind(0x4D415431, hmf->unk34, hmf->unk30);
-    D_800B19C4_main = HmfChunkFind(0x434F4C31, hmf->unk34, hmf->unk30);
-    D_800B19C8_main = HmfChunkFind(0x41545231, hmf->unk34, hmf->unk30);
+    HmfVtx1Data = HmfChunkFind(0x56545831, hmf->unk34, hmf->unk30);
+    HmfFac1Data = HmfChunkFind(0x46414331, hmf->unk34, hmf->unk30);
+    HmfObj1Data = HmfChunkFind(0x4F424A31, hmf->unk34, hmf->unk30);
+    HmfMaterialChunkP = HmfChunkFind(0x4D415431, hmf->unk34, hmf->unk30);
+    HmfColorChunkP = HmfChunkFind(0x434F4C31, hmf->unk34, hmf->unk30);
+    HmfAttrChunkP = HmfChunkFind(0x41545231, hmf->unk34, hmf->unk30);
     D_800B19CC_main = HmfChunkFind(0x4D544E31, hmf->unk34, hmf->unk30);
-    D_800B19D0_main = HmfChunkFind(0x53545247, hmf->unk34, hmf->unk30);
+    HmfStrgData = HmfChunkFind(0x53545247, hmf->unk34, hmf->unk30);
     hmf->unk38 = HmfChunkFind(0x4D415031, hmf->unk34, hmf->unk30);
 
     hmf->unk16 = 0;
@@ -338,24 +338,24 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     hmf->unkCC = NULL;
     hmf->unkD0 = NULL;
 
-    D_800B19B0_main = HmfChunkFind(0x4D4F4445, hmf->unk34, hmf->unk30);
+    HmfModeData = HmfChunkFind(0x4D4F4445, hmf->unk34, hmf->unk30);
     HmfModeLoad(hmf);
-    if (D_800B19B4_main != NULL) {
+    if (HmfVtx1Data != NULL) {
         HmfVtxLoad(hmf);
     }
-    if (D_800B19C0_main != NULL) {
+    if (HmfMaterialChunkP != NULL) {
         HmfMaterialLoad(hmf);
     }
-    D_800CCF85_main = flags;
+    HmfLoadFlags = flags;
     HuTexLoadBmp(hmf);
-    if (D_800B19C8_main != NULL) {
+    if (HmfAttrChunkP != NULL) {
         HmfAttributeLoad(hmf);
     }
     hmf->unk90 = NULL;
     hmf->unk8C = NULL;
     hmf->unk98 = NULL;
 
-    record = D_800B19BC_main + 8;
+    record = HmfObj1Data + 8;
     recordCount = record[0];
     recordCount = (recordCount << 8) + record[1];
     hmf->unk64 = 0;
@@ -400,16 +400,16 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     }
 
     if (motionCount != 0) {
-        hmf->unk80 = HuMemAllocTag(recordCount * sizeof(HmfMotionData), D_800CDD6A_main);
+        hmf->unk80 = HuMemAllocTag(recordCount * sizeof(HmfMotionData), Hu3DMallocTag);
     }
 
     if (flags & 0x200000) {
         if (mapCount != 0) {
-            hmf->unkC4 = HuMemAllocTag(mapCount * sizeof(HmfMapData), D_800CDD6A_main);
+            hmf->unkC4 = HuMemAllocTag(mapCount * sizeof(HmfMapData), Hu3DMallocTag);
             hmf->unk26 = mapCount;
         }
         if (extraCount != 0) {
-            hmf->unkBC = HuMemAllocTag(sizeof(HmfData_UnkBC), D_800CDD6A_main);
+            hmf->unkBC = HuMemAllocTag(sizeof(HmfData_UnkBC), Hu3DMallocTag);
         } else {
             hmf->unkBC = NULL;
         }
@@ -420,13 +420,13 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
 
     if (unk3BCount != 0) {
         hmf->unk20 = unk3BCount;
-        hmf->unkC0 = HuMemAllocTag((unk3BCount * 8) - unk3BCount, D_800CDD6A_main);
+        hmf->unkC0 = HuMemAllocTag((unk3BCount * 8) - unk3BCount, Hu3DMallocTag);
     } else {
         hmf->unkC0 = NULL;
         hmf->unk20 = 0;
     }
 
-    hmf->unk60 = HuMemAllocTag(modelCount * sizeof(HmfObjectData), D_800CDD6A_main);
+    hmf->unk60 = HuMemAllocTag(modelCount * sizeof(HmfObjectData), Hu3DMallocTag);
     record = recordStart;
     hmf->unk1C = 0;
     i = 0;
@@ -561,7 +561,7 @@ s16 HmfSkeletonLoad(HmfLoadData *hmf, void *idPtr) {
 
     count = data[0xA];
     hmf->unk64 = count;
-    hmf->unk68 = HuMemAllocTag(count * sizeof(HmfSkeletonData), D_800CDD6A_main);
+    hmf->unk68 = HuMemAllocTag(count * sizeof(HmfSkeletonData), Hu3DMallocTag);
     data += 0xB;
     for (i = 0; i < count; i++) {
         entry = &hmf->unk68[i];
@@ -648,7 +648,7 @@ s16 HmfRecordIndexFind(void *unused, s16 recordId) {
     s32 mapCount;
     s32 id;
 
-    base = D_800B19BC_main;
+    base = HmfObj1Data;
     recordCount = (base[8] << 8) + base[9];
     data = base + 0xC;
     i = 0;
@@ -701,16 +701,16 @@ void HmfVtxLoad(HmfLoadData *hmf) {
     s32 value;
     s16 i;
 
-    data = D_800B19B4_main;
+    data = HmfVtx1Data;
     count = (data[8] << 8) + data[9];
     hmf->unk14 = count;
     count2 = count;
     if (count2 != 0) {
         coordBytes = count2 << 1;
         coordBytes += count2;
-        hmf->unk50 = HuMemAllocTag(coordBytes * 2, D_800D5204_main);
+        hmf->unk50 = HuMemAllocTag(coordBytes * 2, Hu3DModelMemTag);
         coords = hmf->unk50;
-        hmf->unk54 = HuMemAllocTag(coordBytes, D_800D5204_main);
+        hmf->unk54 = HuMemAllocTag(coordBytes, Hu3DModelMemTag);
         colors = hmf->unk54;
         value = data[0xC] << 0x18;
         value += data[0xD] << 0x10;
@@ -743,24 +743,24 @@ s16 HmfMaterialLoad(HmfLoadData *hmf) {
     s16 count;
     s16 i;
 
-    count = (D_800B19C0_main[8] << 8) + D_800B19C0_main[9];
+    count = (HmfMaterialChunkP[8] << 8) + HmfMaterialChunkP[9];
     if (count == 0) {
-        D_800B19C0_main = 0;
+        HmfMaterialChunkP = 0;
         return 0;
     }
     hmf->unk1E = count;
-    hmf->unk88 = HuMemAllocTag(count * sizeof(HmfData_Unk88_Entry), D_800CDD6A_main);
-    records = D_800B19C0_main + 0xA;
+    hmf->unk88 = HuMemAllocTag(count * sizeof(HmfData_Unk88_Entry), Hu3DMallocTag);
+    records = HmfMaterialChunkP + 0xA;
     for (i = 0; i < count; ++i) {
         entry = &hmf->unk88[i];
         entry->unk00 = i;
         entry->unk09 = 0;
-        src = D_800B19C4_main + (((records[0] << 8) + records[1]) * 4 + 0xA);
+        src = HmfColorChunkP + (((records[0] << 8) + records[1]) * 4 + 0xA);
         entry->unk01 = ((f32)src[0] > 255.0f) ? 255 : (u32)(f32)src[0];
         entry->unk02 = ((f32)src[1] > 255.0f) ? 255 : (u32)(f32)src[1];
         entry->unk03 = ((f32)src[2] > 255.0f) ? 255 : (u32)(f32)src[2];
         entry->unk04 = src[3];
-        src = D_800B19C4_main + (((records[2] << 8) + records[3]) * 4 + 0xA);
+        src = HmfColorChunkP + (((records[2] << 8) + records[3]) * 4 + 0xA);
         entry->unk05 = ((f32)src[0] > 255.0f) ? 255 : (u32)(f32)src[0];
         entry->unk06 = ((f32)src[1] > 255.0f) ? 255 : (u32)(f32)src[1];
         entry->unk07 = ((f32)src[2] > 255.0f) ? 255 : (u32)(f32)src[2];
@@ -786,10 +786,10 @@ s16 HmfAttributeLoad(HmfLoadData *hmf) {
     s16 i;
     s8 type;
 
-    count = (D_800B19C8_main[8] << 8) + D_800B19C8_main[9];
-    hmf->unk84 = HuMemAllocTag(count * sizeof(HmfData_Unk84_Entry), D_800CDD6A_main);
+    count = (HmfAttrChunkP[8] << 8) + HmfAttrChunkP[9];
+    hmf->unk84 = HuMemAllocTag(count * sizeof(HmfData_Unk84_Entry), Hu3DMallocTag);
     temp = HuMemAlloc(count * sizeof(s16));
-    data = D_800B19C8_main + 0xA;
+    data = HmfAttrChunkP + 0xA;
     hmf->unk12 = count;
     for (i = 0; i < count; i++) {
         s8 fill;
@@ -797,7 +797,7 @@ s16 HmfAttributeLoad(HmfLoadData *hmf) {
         entry = &hmf->unk84[i];
         type = data[2];
         entry->unk0[0] = type;
-        colorData = D_800B19C4_main + (((data[3] << 8) + data[4]) * 4 + 0xA);
+        colorData = HmfColorChunkP + (((data[3] << 8) + data[4]) * 4 + 0xA);
         if (type == 0x2B) {
             entry->unk5[0] = colorData[0];
             entry->unk5[1] = colorData[1];
@@ -861,7 +861,7 @@ s16 HmfMotionLoad(HmfLoadData *hmf, u16 motion, void *motData) {
     entry = &hmf->unk80[motion];
     entry->unk00 = count2 = (data[0] << 8) + data[1];
     count = count2;
-    entry->unk50 = HuMemAllocTag(count2 * sizeof(s16), D_800CDD6A_main);
+    entry->unk50 = HuMemAllocTag(count2 * sizeof(s16), Hu3DMallocTag);
     data += 2;
     for (i = 0; i < count; i++) {
         ((s16 *)entry->unk50)[i] = HmfRecordIndexFind(hmf, (data[0] << 8) + data[1]);
@@ -1008,9 +1008,9 @@ void HmfFaceListLoad(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 faceC
         return;
     }
 
-    hmf->unk60[objectIndex].unk54 = (HmfObjectLinkData *)HuMemAllocTag(faceCount * sizeof(HmfFaceData), D_800D5204_main);
+    hmf->unk60[objectIndex].unk54 = (HmfObjectLinkData *)HuMemAllocTag(faceCount * sizeof(HmfFaceData), Hu3DModelMemTag);
     faces = (HmfFaceData *)hmf->unk60[objectIndex].unk54;
-    record = D_800B19B8_main + 0x10;
+    record = HmfFac1Data + 0x10;
     for (i = 0; i < firstFace; i++) {
         if (record[0] == 0x16) {
             next = record + 0x2A;
@@ -1153,7 +1153,7 @@ void HmfFaceLoad(HmfFaceData *face, u8 *record, HmfLoadData *hmf, u16 *flags) {
     coords2 = &((u16 *)hmf->unk50)[face->unk04[1] * 3];
     coords3 = &((u16 *)hmf->unk50)[face->unk04[2] * 3];
     HmfFaceNormalMake(face->unk01, coords1, coords2, coords3);
-    if (D_800B19C0_main != NULL) {
+    if (HmfMaterialChunkP != NULL) {
         *flags |= hmf->unk88[face->unk30].unk09;
         if (count == 2) {
             face->unk32 = -1;
@@ -1215,7 +1215,7 @@ s16 HmfStringGet(HmfLoadData *hmf, void *out, s16 index) {
     s16 j;
     s16 len;
 
-    data = D_800B19D0_main;
+    data = HmfStrgData;
     sum = data[8];
     sum = (sum << 8) + data[9];
     if (sum == 0) {
@@ -1304,7 +1304,7 @@ s32 HmfShapeLoad(HmfLoadData *hmf) {
         return 0;
     }
 
-    hmf->unkB4 = HuMemAllocTag(dispCount * sizeof(HmfDispData), D_800CDD6A_main);
+    hmf->unkB4 = HuMemAllocTag(dispCount * sizeof(HmfDispData), Hu3DMallocTag);
     hmf->unk22 = dispCount;
     data = hmf->unk34;
     dispIndex = 0;
@@ -1323,12 +1323,12 @@ s32 HmfShapeLoad(HmfLoadData *hmf) {
             count = vtxCount;
             entry->unk1C = count;
             size = vtxCount * 2;
-            indices = HuMemAllocTag(size, D_800CDD6A_main);
+            indices = HuMemAllocTag(size, Hu3DMallocTag);
             entry->unk28 = indices;
             size += vtxCount;
-            coords = HuMemAllocTag(size * 2, D_800CDD6A_main);
+            coords = HuMemAllocTag(size * 2, Hu3DMallocTag);
             entry->unk2C = coords;
-            colors = HuMemAllocTag(size, D_800CDD6A_main);
+            colors = HuMemAllocTag(size, Hu3DMallocTag);
             entry->unk30 = colors;
             entry->unk20 = (data[0xD] << 8) + data[0xE];
             scale.word = (data[0xF] << 0x18) + (data[0x10] << 0x10) + (data[0x11] << 8) + data[0x12];
@@ -1398,7 +1398,7 @@ s32 HmfShapeMotionLoad(HmfLoadData *hmf) {
         hmf->unkB8 = NULL;
         return 0;
     }
-    hmf->unkB8 = HuMemAllocTag(mtnCount * sizeof(HmfMtnData), D_800CDD6A_main);
+    hmf->unkB8 = HuMemAllocTag(mtnCount * sizeof(HmfMtnData), Hu3DMallocTag);
     hmf->unk24 = mtnCount;
     data = hmf->unk34;
     mtnCount = 0;
@@ -1419,7 +1419,7 @@ s32 HmfShapeMotionLoad(HmfLoadData *hmf) {
                 cnt = (cur[2] << 8) + cur[3];
                 count2 = cnt;
                 entry->unk02 = count2;
-                entry->unk04 = HuMemAllocTag(cnt * 2, D_800CDD6A_main);
+                entry->unk04 = HuMemAllocTag(cnt * 2, Hu3DMallocTag);
                 cur += 4;
                 for (k = 0; k < count2; k++) {
                     id = HmfStringGet(hmf, buf, (cur[0] << 8) + cur[1]);
@@ -1528,18 +1528,18 @@ void HmfModeLoad(HmfLoadData *hmf) {
     u8 *data;
     s32 value;
 
-    data = D_800B19B0_main;
+    data = HmfModeData;
     value = data[0xC];
     value <<= 0x18;
     value += data[0xD] << 0x10;
     value += data[0xE] << 8;
     value += data[0xF];
     if (value & 2) {
-        D_800A0544_main = 1;
+        HmfModeApplyF = 1;
     } else {
-        D_800A0544_main = 0;
+        HmfModeApplyF = 0;
     }
-    if (D_800B19B0_main[0x1C] == 0x45) {
+    if (HmfModeData[0x1C] == 0x45) {
         hmf->unkD4 = Hu3DMtxRotApply;
         hmf->unkD8 = HuMtxRotXYZF;
     } else {
@@ -1559,7 +1559,7 @@ void HmfLightLoad(HmfLoadData *hmf, u8 *data, s32 index) {
     s32 value;
 
     entry = &((u8 *)hmf->unkC0)[index * 7];
-    colors = &D_800B19C4_main[((data[0] << 8) + data[1]) * 4 + 0xA];
+    colors = &HmfColorChunkP[((data[0] << 8) + data[1]) * 4 + 0xA];
     entry[0] = colors[0];
     entry[1] = colors[1];
     entry[2] = colors[2];

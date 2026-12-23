@@ -707,7 +707,7 @@ void endOfTheLine_InitCart(omObjData *obj) {
     Hu3DModelLightColorSet(obj->model[5], 0xFF, 0xFF, 0xFF);
     Hu3DModelLightDirSet(obj->model[5], 102.0f, 40.0f, 48.0f);
     chr = GwPlayer[work->player].chr;
-    obj->model[2] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x20AD9);
+    obj->model[2] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x20AD9);
     Hu3DModelCameraSet(obj->model[2], endOfTheLine_ViewMasks[work->playerNo]);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
@@ -993,7 +993,7 @@ void endOfTheLine_UpdateCart(omObjData *obj) {
     if (GwPlayer[work->player].stat & 1) {
         btn = endOfTheLine_ComChooseStick(obj);
     } else {
-        btn = D_800CBB6E_main[GwPlayer[work->player].pad];
+        btn = HuPadStkX[GwPlayer[work->player].pad];
     }
     dz = cosdf(obj->rot.y) * (work->speed / 1.08f);
     dx = sindf(obj->rot.y) * (work->speed / 1.08f);
@@ -1309,7 +1309,7 @@ void endOfTheLine_SetWinner(void) {
     endOfTheLine_FlowWinner = rider->playerNo;
     GwPlayer[rider->playerNo].bonusCoin = 10;
     Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[2]].unk02, 0, 6, 0);
-    CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[rider->playerNo].chr][0] | 0x2F, -1, 0);
+    CharVoicePlayPanPlayer(CharModelFileTbl[GwPlayer[rider->playerNo].chr][0] | 0x2F, -1, 0);
 }
 
 // Starts the draw pose.
@@ -1540,7 +1540,7 @@ void endOfTheLine_UpdateEnding(void) {
         case 2:
             break;
         case 3:
-            if (D_800EB934_minigame == 1) {
+            if (mgWinMesF == 1) {
                 endOfTheLine_SetDrawPose(endOfTheLine_Carts[0]);
                 endOfTheLine_SetDrawPose(endOfTheLine_Carts[1]);
             }

@@ -24,11 +24,11 @@ void mgResultBattle_CoinProc(void) {
     data = DataRead(0x210026);
     coinSpr = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[coinSpr].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(HmfSprData[coinSpr].model, 0x70000000, 0x70000000);
     data = DataRead(0xC);
     sparkSpr = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[sparkSpr].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(HmfSprData[sparkSpr].model, 0x70000000, 0x70000000);
     for (i = 0; i < 40; i++) {
         mgResultBattle_Coins[i].state = 1;
         mgResultBattle_Coins[i].coinSpr = HmfSprModelLink(coinSpr, 8);
@@ -36,12 +36,12 @@ void mgResultBattle_CoinProc(void) {
         mgResultBattle_Coins[i].delay = 0;
         mgResultBattle_Coins[i].velY = 0.0f;
         mgResultBattle_Coins[i].floorY = 0.0f;
-        obj->model[i + 1] = D_800CBB60_main[mgResultBattle_Coins[i].coinSpr].model;
+        obj->model[i + 1] = HmfSprData[mgResultBattle_Coins[i].coinSpr].model;
         Hu3DMotionSpeedSet(obj->model[i + 1], 2.0f);
-        Hu3DModelScaleSet(D_800CBB60_main[i + 1].model, 3.0f, 3.0f, 3.0f);
+        Hu3DModelScaleSet(HmfSprData[i + 1].model, 3.0f, 3.0f, 3.0f);
         Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
-        obj->model[i + 41] = D_800CBB60_main[mgResultBattle_Coins[i].sparkSpr].model;
-        Hu3DModelScaleSet(D_800CBB60_main[i + 41].model, 3.0f, 3.0f, 3.0f);
+        obj->model[i + 41] = HmfSprData[mgResultBattle_Coins[i].sparkSpr].model;
+        Hu3DModelScaleSet(HmfSprData[i + 41].model, 3.0f, 3.0f, 3.0f);
     }
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;

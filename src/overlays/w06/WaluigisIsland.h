@@ -26,7 +26,7 @@
 //   MBMapFullIconPosAdd  adds a map icon at a fixed position
 //   MBArrowSelSpacesCreate  opens the path choice arrows
 //   MBArrowSelWait  returns the path chosen
-//   func_800EF0D8_shared_board  picks a random player, weighted by rank
+//   MBPlayerRandGet  picks a random player, weighted by rank
 //   MBDiceNumberKill / MBDiceNumberDisp  hide / show a player's turn display
 
 typedef struct MasuIdTable {

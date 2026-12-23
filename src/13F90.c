@@ -145,8 +145,8 @@ typedef struct UnkEnvBC {
     /* 0x58 */ HmfModelData_UnkBC_Unk58_Struct *lights;
 } UnkEnvBC;
 
-extern u8 D_800CD6A6_main;
-extern u8 D_800D2008_main;
+extern u8 Hu3DCameraNo;
+extern u8 Hu3DBufNo;
 s32 Hu3DMtxInverse(f32 (*src)[4], f32 (*dst)[4]);
 
 // Rebuild the particle quads so that they face the current camera: each corner offset is rotated by
@@ -180,7 +180,7 @@ void HuParticleDraw(s16 model, s16 obj) {
     m = &HmfModelData[model];
     hmf = m->hmf;
     fx = (UnkEnvBC *)m->unkBC;
-    cam = &gCameraList[D_800CD6A6_main];
+    cam = &gCameraList[Hu3DCameraNo];
     HuMtxLookAtF(look, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
     Hu3DMtxInverse(look, rot);
     if (obj != -1) {
@@ -202,7 +202,7 @@ void HuParticleDraw(s16 model, s16 obj) {
         o++;
     }
     light = fx->lights;
-    vtx = hmf->unk44[D_800D2008_main];
+    vtx = hmf->unk44[Hu3DBufNo];
     if (fx->flags & 8) {
         for (j = 0; j < count; j++) {
             n = grp->count & 0x7F;

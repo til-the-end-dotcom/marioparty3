@@ -23,7 +23,7 @@ void n_alSynStopVoice(UnkVoice70BB0 *v) {
     if (v->pvoice) {
         update = n_allocParam();
         if (update) {
-            update->delta = D_800A2884_main->paramSamples + v->pvoice->offset;
+            update->delta = n_syn->paramSamples + v->pvoice->offset;
             update->type = AL_FILTER_STOP_VOICE;
             update->next = 0;
             n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);

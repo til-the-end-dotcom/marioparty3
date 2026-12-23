@@ -9,7 +9,7 @@ extern s16 mgEnter_ArrowRightY;
 
 extern u16 mgEnter_ExitF;
 extern s16 mgEnter_KeepMusic;
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 void mgEnter_ExitWait(omObjData *obj);
 
 void mgEnter_PictureKill(void);
@@ -28,7 +28,7 @@ void mgEnter_Sequence(void);
 void mgEnter_TargetSequence(void);
 void mgEnter_ExitCheck(omObjData *obj);
 void mgEnter_CameraUpdate(void);
-extern u16 D_800D1F36_main;
+extern u16 HuBootPadNo;
 extern f32 mgEnter_Fov;
 extern f32 mgEnter_Near;
 extern f32 mgEnter_Far;
@@ -58,9 +58,9 @@ void mgEnter_ScreenInit(void) {
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
     omPrcSetStatBit(omAddPrcObj(mgEnter_CameraUpdate, 0x1100, 0x800, 0), 0xA0);
     WipeCreateIn(0xFF, 16);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     Hu3DBGColorSet(0xFF, 0xFF, 0xFF);
-    mgEnter_PadNo = D_800D1F36_main;
+    mgEnter_PadNo = HuBootPadNo;
     mgEnter_ExitKind = 1;
     mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
     mgEnter_MgEvent = 0;
@@ -99,7 +99,7 @@ void mgEnter_ScreenSkip(void) {
 }
 
 extern s16 mgEnter_MessageState;
-extern s16 D_800A11E6_main;
+extern s16 mgEnterLastPictureNo;
 extern s16 mgEnter_PictureNo;
 extern s16 mgEnter_PictureDir;
 extern s16 mgEnter_BoatState;
@@ -122,7 +122,7 @@ void mgEnter_DinghySequence(void) {
     s16 win;
     s32 ok;
 
-    mgEnter_PictureNo = D_800A11E6_main;
+    mgEnter_PictureNo = mgEnterLastPictureNo;
     if (mgEnter_PictureNo < 0) {
         mgEnter_PictureNo = 0;
     }
@@ -153,28 +153,28 @@ void mgEnter_DinghySequence(void) {
         mgEnter_ArrowsShow = 1;
         while (1) {
             mgEnter_DpadToStick();
-            if (D_800CBB6E_main[mgEnter_PadNo] >= 31 || (D_800D5558_main[mgEnter_PadNo] & 1)) {
+            if (HuPadStkX[mgEnter_PadNo] >= 31 || (HuPadBtnDown[mgEnter_PadNo] & 1)) {
                 HuAudFXPlay(1);
                 mgEnter_PictureDir = 1;
                 mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
                 mgEnter_ArrowsShow = 1;
-            } else if (D_800CBB6E_main[mgEnter_PadNo] < -30 || (D_800D5558_main[mgEnter_PadNo] & 2)) {
+            } else if (HuPadStkX[mgEnter_PadNo] < -30 || (HuPadBtnDown[mgEnter_PadNo] & 2)) {
                 HuAudFXPlay(1);
                 mgEnter_PictureDir = -1;
                 mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
                 mgEnter_ArrowsShow = 1;
             }
-            if (D_800D5558_main[mgEnter_PadNo] & 0x8000) {
+            if (HuPadBtnDown[mgEnter_PadNo] & 0x8000) {
                 HuAudFXPlay(2);
-                D_800A11E6_main = mgEnter_PictureNo;
+                mgEnterLastPictureNo = mgEnter_PictureNo;
                 D_800CE20A_main = mgEnter_PictureNo;
                 break;
             }
-            if (D_800D5558_main[mgEnter_PadNo] & 0x4000) {
+            if (HuPadBtnDown[mgEnter_PadNo] & 0x4000) {
                 HuAudFXPlay(4);
-                D_800A11E6_main = -1;
+                mgEnterLastPictureNo = -1;
                 mgEnter_ExitKind = 0;
                 mgEnter_ExitF = 1;
                 mgEnter_KeepMusic = 1;
@@ -196,7 +196,7 @@ void mgEnter_DinghySequence(void) {
         }
         while (1) {
             mgEnter_DpadToStick();
-            if (D_800CBB6E_main[mgEnter_PadNo] >= 31 || (D_800D5558_main[mgEnter_PadNo] & 1)) {
+            if (HuPadStkX[mgEnter_PadNo] >= 31 || (HuPadBtnDown[mgEnter_PadNo] & 1)) {
                 HuAudFXPlay(1);
                 if ((s16)++mgEnter_BoatNo >= 3) {
                     mgEnter_BoatNo = 0;
@@ -204,7 +204,7 @@ void mgEnter_DinghySequence(void) {
                 mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
                 mgEnter_ArrowsShow = 1;
-            } else if (D_800CBB6E_main[mgEnter_PadNo] < -30 || (D_800D5558_main[mgEnter_PadNo] & 2)) {
+            } else if (HuPadStkX[mgEnter_PadNo] < -30 || (HuPadBtnDown[mgEnter_PadNo] & 2)) {
                 HuAudFXPlay(1);
                 if ((s16)--mgEnter_BoatNo < 0) {
                     mgEnter_BoatNo = 2;
@@ -213,12 +213,12 @@ void mgEnter_DinghySequence(void) {
                 HuPrcSleep(10);
                 mgEnter_ArrowsShow = 1;
             }
-            if (D_800D5558_main[mgEnter_PadNo] & 0x8000) {
+            if (HuPadBtnDown[mgEnter_PadNo] & 0x8000) {
                 HuAudFXPlay(2);
                 ok = 1;
                 break;
             }
-            if (D_800D5558_main[mgEnter_PadNo] & 0x4000) {
+            if (HuPadBtnDown[mgEnter_PadNo] & 0x4000) {
                 HuAudFXPlay(4);
                 ok = 0;
                 break;
@@ -257,7 +257,7 @@ void mgEnter_Sequence(void) {
     s16 i;
     s16 btn;
 
-    D_800A11E6_main = -1;
+    mgEnterLastPictureNo = -1;
     omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
     spr = mgEnter_PictureCreate();
     mgEnter_PictureLoad(D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF);
@@ -279,7 +279,7 @@ void mgEnter_Sequence(void) {
         HuPrcVSleep();
     }
     while (1) {
-        btn = D_800D5558_main[mgEnter_PadNo];
+        btn = HuPadBtnDown[mgEnter_PadNo];
         if (btn & 0x8000) {
             HuAudFXPlay(2);
             break;
@@ -464,7 +464,7 @@ void mgEnter_BoatModelsShow(void) {
         model = models[i] = ModelRead3(modelIds.v[i] | 0x670000, 0x2BD);
         Hu3DModelAttrChange(model, 4, 4);
         Hu3DMotionAttrChange(model, 1, 1);
-        Hu3DMotionTimeSet(model, (s16)D_800CCF58_main[HmfModelData[model].unk02].unk02 / 2);
+        Hu3DMotionTimeSet(model, (s16)Hu3DMotionData[HmfModelData[model].unk02].unk02 / 2);
         angle = i * 120;
         x = sindf(angle) * 500.0f;
         Hu3DModelPosSet(model, x, 0.0f, cosdf(angle) * 500.0f);
@@ -596,7 +596,7 @@ void mgEnter_TargetSequence(void) {
     u16 btn;
     s32 wrap;
 
-    D_800A11E6_main = -1;
+    mgEnterLastPictureNo = -1;
     omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
     spr = mgEnter_PictureCreate();
     mgEnter_PictureLoad(D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF);
@@ -629,7 +629,7 @@ void mgEnter_TargetSequence(void) {
     }
     HuWinPortraitOpen(numberWin);
     while (TRUE) {
-        btn = D_800D0590_main[mgEnter_PadNo];
+        btn = ContBtnRep[mgEnter_PadNo];
         if (btn & 0x800) {
             step = 100;
         } else {
@@ -649,8 +649,8 @@ void mgEnter_TargetSequence(void) {
             mgEnter_TargetNumberShow(numberWin, target, buf);
             HuWinMesSet(numberWin, 0x4602, -1, -1);
         }
-        btn = D_800D5558_main[mgEnter_PadNo];
-        if ((s16)D_800D5558_main[mgEnter_PadNo] & 0x8000) {
+        btn = HuPadBtnDown[mgEnter_PadNo];
+        if ((s16)HuPadBtnDown[mgEnter_PadNo] & 0x8000) {
             HuAudFXPlay(2);
             D_800CB890_main[2] = target;
             break;
@@ -876,7 +876,7 @@ void mgEnter_GroupsNumber(void) {
 
 // Start the fade out when the screen is done.
 void mgEnter_ExitCheck(omObjData *obj) {
-    if (mgEnter_ExitF != 0 || D_800D530C_main != 0) {
+    if (mgEnter_ExitF != 0 || omSysExitReq != 0) {
         WipeCreateOut(0, 8);
         if (mgEnter_KeepMusic == 0) {
             HuAudSeqFadeOut(60);

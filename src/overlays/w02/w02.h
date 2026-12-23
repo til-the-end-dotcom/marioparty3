@@ -27,7 +27,7 @@
 // - MBMapFullIconObjAdd and MBMapFullIconPosAdd add map icons
 // - HuSprResSet and the calls around it set up and move sprites
 // - HuWinChoiceWait waits for a choice in a text window
-// - func_800EF0D8_shared_board picks a random player, weighted by rank
+// - MBPlayerRandGet picks a random player, weighted by rank
 
 #include "common.h"
 #include "../ovl_80_shared_board/F5E80.h"

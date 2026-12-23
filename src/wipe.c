@@ -5,28 +5,28 @@
 #include "game/wipe.h"
 #include "include_asm.h"
 
-extern u8 D_800CCF84_main;
-extern u8 D_800CDA74_main;
-extern u8 D_800D0598_main;
-extern u8 D_800D212E_main;
-extern s32 D_800A26D4_main;
-extern s32 D_800BDA70_main;
-extern s32 D_800BDA74_main;
-extern u8 D_800D5304_main;
-extern s32 D_800D5550_main;
-extern Gfx D_800A26D8_main[];
-extern s16 D_800D1F5C_main[];
+extern u8 WipeActiveF;
+extern u8 WipeColorR;
+extern u8 WipeColorG;
+extern u8 WipeColorB;
+extern s32 WipeCaptureBuf;
+extern s32 ScreenCaptureBuf;
+extern s32 ScreenCaptureImg;
+extern u8 WipeCaptureKeepF;
+extern s32 WipeCaptureImg;
+extern Gfx HuWipeFillDL[];
+extern s16 WipeMask[];
 extern u32 D_800D1F60_main;
-extern void *D_800BDA7C_main;
-extern s16 D_800BDA82_main;
-extern u8 D_800BDA78_main;
-extern s16 D_800BDA80_main;
-extern u8 D_800CC0BA_main;
-extern u8 D_800A26D0_main;
-extern f32 D_800D0A3C_main;
-extern f32 D_800D51F4_main;
-extern void *D_800D1F80_main[8];
-extern Gfx D_800A2728_main[];
+extern void *ScreenCaptureDl;
+extern s16 ScreenCaptureDrawHookNo;
+extern u8 ScreenCaptureFrames;
+extern s16 ScreenCaptureHookNo;
+extern u8 WipeState;
+extern u8 WipeType;
+extern f32 WipeDuration;
+extern f32 WipeTime;
+extern void *WipeBufs[8];
+extern Gfx wipeFillGfx[];
 void WipeBlocksDraw(Gfx **dl, f32 progress);
 void WipeScreenCapture(Gfx **dl, s32 img);
 void *WipeMaskRead(s32 fileNo);
@@ -39,14 +39,14 @@ void WipeImageDraw(Gfx **, s32);
 void WipeInit(void) {
     s16 i;
 
-    D_800CCF84_main = 0;
-    D_800CC0BA_main = 0;
-    D_800D212E_main = 0;
-    D_800D0598_main = 0;
-    D_800CDA74_main = 0;
-    D_800D5304_main = 0;
+    WipeActiveF = 0;
+    WipeState = 0;
+    WipeColorB = 0;
+    WipeColorG = 0;
+    WipeColorR = 0;
+    WipeCaptureKeepF = 0;
     for (i = 0; i < 8; i++) {
-        D_800D1F80_main[i] = NULL;
+        WipeBufs[i] = NULL;
     }
     GMesInit();
 }
@@ -73,8 +73,8 @@ s32 WipeBandsOut(Gfx **dl, s32 fileNo);
 void WipeExecAlways(Gfx **dl) {
     s16 i;
 
-    if (D_800CC0BA_main == 3) {
-        switch (D_800A26D0_main) {
+    if (WipeState == 3) {
+        switch (WipeType) {
             case 0xFE:
                 WipeCaptureDraw(dl);
                 break;
@@ -89,32 +89,32 @@ void WipeExecAlways(Gfx **dl) {
                 WipeBandsDraw(dl, 1.0f);
                 break;
             default:
-                WipeFillDraw(dl, 0xFF, D_800A2728_main);
+                WipeFillDraw(dl, 0xFF, wipeFillGfx);
                 break;
         }
         return;
     }
     GMesExec(dl);
-    if (D_800CC0BA_main == 0) {
+    if (WipeState == 0) {
         return;
     }
-    switch (D_800CC0BA_main) {
+    switch (WipeState) {
         case 1:
-            switch (D_800A26D0_main) {
+            switch (WipeType) {
                 case 11:
-                    D_800CCF84_main = WipeFadeIn(dl);
+                    WipeActiveF = WipeFadeIn(dl);
                     break;
                 case 0xFE:
-                    D_800CCF84_main = WipeCrossFadeIn(dl);
+                    WipeActiveF = WipeCrossFadeIn(dl);
                     break;
                 case 1:
-                    D_800CCF84_main = WipeIrisIn((s32)dl);
+                    WipeActiveF = WipeIrisIn((s32)dl);
                     break;
                 case 2:
-                    D_800CCF84_main = WipeBlocksIn((s32)dl);
+                    WipeActiveF = WipeBlocksIn((s32)dl);
                     break;
                 case 12:
-                    D_800CCF84_main = WipeShapeIn((s32)dl);
+                    WipeActiveF = WipeShapeIn((s32)dl);
                     break;
                 case 0:
                 case 3:
@@ -125,122 +125,122 @@ void WipeExecAlways(Gfx **dl) {
                 case 8:
                 case 9:
                 case 10:
-                    D_800CCF84_main = WipeBandsIn(dl);
+                    WipeActiveF = WipeBandsIn(dl);
                     break;
             }
-            D_800D51F4_main += 1.0f;
-            if (D_800CCF84_main == 0) {
+            WipeTime += 1.0f;
+            if (WipeActiveF == 0) {
                 WipeColorSet(0, 0, 0);
-                if (D_800A26D4_main != 0) {
-                    if (D_800D5304_main == 0) {
-                        HuMemMemoryFreePerm((void *)D_800A26D4_main);
+                if (WipeCaptureBuf != 0) {
+                    if (WipeCaptureKeepF == 0) {
+                        HuMemMemoryFreePerm((void *)WipeCaptureBuf);
                     }
-                    D_800A26D4_main = 0;
+                    WipeCaptureBuf = 0;
                 }
                 for (i = 0; i < 8; i++) {
-                    if (D_800D1F80_main[i] != NULL) {
-                        HuMemMemoryFreePerm(D_800D1F80_main[i]);
+                    if (WipeBufs[i] != NULL) {
+                        HuMemMemoryFreePerm(WipeBufs[i]);
                     }
-                    D_800D1F80_main[i] = NULL;
+                    WipeBufs[i] = NULL;
                 }
                 D_800D1F60_main = 0;
                 HuMemDelayedFreeAllWithTag(0x6D60);
             }
             break;
         case 2:
-            switch (D_800A26D0_main) {
+            switch (WipeType) {
                 case 0:
-                    D_800CCF84_main = WipeBandsOut(dl, 0);
+                    WipeActiveF = WipeBandsOut(dl, 0);
                     break;
                 case 11:
-                    D_800CCF84_main = WipeFadeOut(dl);
+                    WipeActiveF = WipeFadeOut(dl);
                     break;
                 case 0xFE:
-                    D_800CCF84_main = WipeCrossFadeOut(dl);
+                    WipeActiveF = WipeCrossFadeOut(dl);
                     break;
                 case 1:
-                    D_800CCF84_main = WipeIrisOut((s32)dl);
+                    WipeActiveF = WipeIrisOut((s32)dl);
                     break;
                 case 2:
-                    D_800CCF84_main = WipeBlocksOut((s32)dl);
+                    WipeActiveF = WipeBlocksOut((s32)dl);
                     break;
                 case 12:
-                    D_800CCF84_main = WipeShapeOut((s32)dl);
+                    WipeActiveF = WipeShapeOut((s32)dl);
                     break;
                 case 3:
-                    D_800CCF84_main = WipeBandsOut(dl, 0x12);
+                    WipeActiveF = WipeBandsOut(dl, 0x12);
                     break;
                 case 4:
-                    D_800CCF84_main = WipeBandsOut(dl, 0x13);
+                    WipeActiveF = WipeBandsOut(dl, 0x13);
                     break;
                 case 5:
-                    D_800CCF84_main = WipeBandsOut(dl, 0x14);
+                    WipeActiveF = WipeBandsOut(dl, 0x14);
                     break;
                 case 6:
-                    D_800CCF84_main = WipeBandsOut(dl, 0x15);
+                    WipeActiveF = WipeBandsOut(dl, 0x15);
                     break;
                 case 7:
-                    D_800CCF84_main = WipeBandsOut(dl, 0x16);
+                    WipeActiveF = WipeBandsOut(dl, 0x16);
                     break;
                 case 8:
-                    D_800CCF84_main = WipeBandsOut(dl, 0x11);
+                    WipeActiveF = WipeBandsOut(dl, 0x11);
                     break;
                 case 9:
-                    D_800CCF84_main = WipeBandsOut(dl, 0x10);
+                    WipeActiveF = WipeBandsOut(dl, 0x10);
                     break;
                 case 10:
-                    D_800CCF84_main = WipeBandsOut(dl, 0xF);
+                    WipeActiveF = WipeBandsOut(dl, 0xF);
                     break;
             }
-            D_800D51F4_main += 1.0f;
+            WipeTime += 1.0f;
             break;
     }
-    if (D_800CCF84_main == 0) {
-        if (D_800CC0BA_main == 2) {
-            D_800CC0BA_main = 3;
+    if (WipeActiveF == 0) {
+        if (WipeState == 2) {
+            WipeState = 3;
         } else {
-            D_800CC0BA_main = 0;
+            WipeState = 0;
         }
-        D_800D51F4_main = 0;
+        WipeTime = 0;
     }
 }
 
 // Starts uncovering the screen over `duration` frames. Type 0xFF reuses the last type.
 void WipeCreateIn(s16 type, s16 duration) {
-    if (D_800CCF84_main == 0) {
-        D_800CC0BA_main = 1;
-        D_800CCF84_main = 1;
+    if (WipeActiveF == 0) {
+        WipeState = 1;
+        WipeActiveF = 1;
         if (type != 0xFF) {
-            D_800A26D0_main = type;
+            WipeType = type;
         }
-        D_800D0A3C_main = duration;
-        D_800D51F4_main = 0;
+        WipeDuration = duration;
+        WipeTime = 0;
     }
 }
 
 // Starts covering the screen over `duration` frames. Type 0xFF reuses the last type.
 void WipeCreateOut(s16 type, s16 duration) {
-    if (D_800CCF84_main == 0) {
-        D_800CC0BA_main = 2;
-        D_800CCF84_main = 1;
+    if (WipeActiveF == 0) {
+        WipeState = 2;
+        WipeActiveF = 1;
         if (type != 0xFF) {
-            D_800A26D0_main = type;
+            WipeType = type;
         }
-        D_800D0A3C_main = duration;
-        D_800D51F4_main = 0;
+        WipeDuration = duration;
+        WipeTime = 0;
     }
 }
 
 // Non-zero while a transition is running.
 s32 WipeStatGet(void) {
-    return D_800CCF84_main;
+    return WipeActiveF;
 }
 
 // Sets the transition color. It goes back to black after a wipe in.
 void WipeColorSet(u8 r, u8 g, u8 b) {
-    D_800CDA74_main = r;
-    D_800D0598_main = g;
-    D_800D212E_main = b;
+    WipeColorR = r;
+    WipeColorG = g;
+    WipeColorB = b;
 }
 
 // Allocates a buffer that is freed when the wipe in finishes (8 at most).
@@ -248,25 +248,25 @@ void *WipeMalloc(u32 size) {
     s16 i;
 
     for (i = 0; i < 8; i++) {
-        if (D_800D1F80_main[i] == NULL) {
+        if (WipeBufs[i] == NULL) {
             break;
         }
     }
     if (i == 8) {
         return NULL;
     }
-    return D_800D1F80_main[i] = HuMemMemoryAllocPerm(size);
+    return WipeBufs[i] = HuMemMemoryAllocPerm(size);
 }
 
 void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused);
 
 // Color fade from covered to clear.
 s32 WipeFadeIn(Gfx **dl) {
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    WipeFillDraw(dl, 255.0f - D_800D51F4_main / D_800D0A3C_main * 255.0f, D_800A2728_main);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeFillDraw(dl, 255.0f - WipeTime / WipeDuration * 255.0f, wipeFillGfx);
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -276,11 +276,11 @@ void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused);
 
 // Color fade from clear to covered.
 s32 WipeFadeOut(Gfx **dl) {
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    WipeFillDraw(dl, D_800D51F4_main / D_800D0A3C_main * 255.0f, D_800A2728_main);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeFillDraw(dl, WipeTime / WipeDuration * 255.0f, wipeFillGfx);
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -288,10 +288,10 @@ s32 WipeFadeOut(Gfx **dl) {
 
 // Fills the screen with the transition color at the given alpha.
 void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused) {
-    gSPDisplayList((*dl)++, D_800A26D8_main);
+    gSPDisplayList((*dl)++, HuWipeFillDL);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetCombineMode((*dl)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-    gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, alpha);
+    gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, alpha);
     gDPFillRectangle((*dl)++, 0, 0, 320, 240);
 }
 
@@ -299,24 +299,24 @@ void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused) {
 s32 WipeCrossFadeIn(Gfx **dl) {
     u8 alpha;
 
-    if (D_800A26D4_main == 0) {
+    if (WipeCaptureBuf == 0) {
         return 0;
     }
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         goto end;
     }
-    alpha = 255.0f - D_800D51F4_main / D_800D0A3C_main * 255.0f;
-    gSPDisplayList((*dl)++, D_800A26D8_main);
+    alpha = 255.0f - WipeTime / WipeDuration * 255.0f;
+    gSPDisplayList((*dl)++, HuWipeFillDL);
     gDPSetCombineMode((*dl)++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetPrimColor((*dl)++, 0, 0, 255, 255, 255, alpha);
-    WipeImageDraw(dl, D_800D5550_main);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeImageDraw(dl, WipeCaptureImg);
+    if (WipeTime >= WipeDuration) {
     end:
-        if (D_800D5304_main == 0) {
-            HuMemMemoryFreePerm((void *)D_800A26D4_main);
+        if (WipeCaptureKeepF == 0) {
+            HuMemMemoryFreePerm((void *)WipeCaptureBuf);
         }
-        D_800A26D4_main = 0;
+        WipeCaptureBuf = 0;
         return 0;
     }
     return 1;
@@ -324,15 +324,15 @@ s32 WipeCrossFadeIn(Gfx **dl) {
 
 // Saves a picture of the current screen (first frame) and keeps showing it.
 s32 WipeCrossFadeOut(Gfx **dl) {
-    gSPDisplayList((*dl)++, D_800A26D8_main);
-    if (D_800D51F4_main == 0.0f) {
-        D_800A26D4_main = (s32)HuMemMemoryAllocPerm(0x25840);
-        D_800D5550_main = (D_800A26D4_main + 0x3F) & ~0x3F;
-        WipeScreenCapture(dl, D_800D5550_main);
+    gSPDisplayList((*dl)++, HuWipeFillDL);
+    if (WipeTime == 0.0f) {
+        WipeCaptureBuf = (s32)HuMemMemoryAllocPerm(0x25840);
+        WipeCaptureImg = (WipeCaptureBuf + 0x3F) & ~0x3F;
+        WipeScreenCapture(dl, WipeCaptureImg);
         return 1;
     }
-    WipeImageDraw(dl, D_800D5550_main);
-    if (D_800D51F4_main > 1.0f) {
+    WipeImageDraw(dl, WipeCaptureImg);
+    if (WipeTime > 1.0f) {
         return 0;
     }
     return 1;
@@ -355,8 +355,8 @@ void WipeScreenCapture(Gfx **dl, s32 img) {
 
 // Draws the saved screen picture while the screen is held covered.
 void WipeCaptureDraw(Gfx **dl) {
-    gSPDisplayList((*dl)++, D_800A26D8_main);
-    WipeImageDraw(dl, D_800D5550_main);
+    gSPDisplayList((*dl)++, HuWipeFillDL);
+    WipeImageDraw(dl, WipeCaptureImg);
 }
 
 void HuGfxLoadTile(Gfx **dl, s32 img, s32 fmt, s32 siz, s32 width, s32 height, s32 uls, s32 ult,
@@ -387,13 +387,13 @@ s32 WipeShrinkScreen(Gfx **dl) {
     s16 y;
     s16 x;
 
-    if (D_800D0A3C_main - 1.0f <= D_800D51F4_main) {
-        WipeFillDraw(dl, 255, D_800A2728_main);
+    if (WipeDuration - 1.0f <= WipeTime) {
+        WipeFillDraw(dl, 255, wipeFillGfx);
         return 0;
     }
-    scale = 1.0f - D_800D51F4_main / D_800D0A3C_main;
+    scale = 1.0f - WipeTime / WipeDuration;
     inv = 1.0f / scale;
-    gSPDisplayList((*dl)++, D_800A26D8_main);
+    gSPDisplayList((*dl)++, HuWipeFillDL);
     gDPSetAlphaCompare((*dl)++, G_AC_THRESHOLD);
     gDPSetBlendColor((*dl)++, 0, 0, 0, 0);
     gDPSetTextureFilter((*dl)++, G_TF_BILERP);
@@ -430,14 +430,14 @@ s32 WipeShrinkScreen(Gfx **dl) {
 
 // Iris transition opening up.
 s32 WipeIrisIn(s32 dl) {
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (D_800D51F4_main == 0.0f) {
+    if (WipeTime == 0.0f) {
         WipeMaskRead(13);
     }
-    WipeMaskDraw(dl, D_800D51F4_main / D_800D0A3C_main, 1.0f);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeMaskDraw(dl, WipeTime / WipeDuration, 1.0f);
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -447,15 +447,15 @@ s32 WipeIrisIn(s32 dl) {
 s32 WipeIrisOut(s32 dl) {
     f32 t;
 
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (D_800D51F4_main == 0.0f) {
+    if (WipeTime == 0.0f) {
         WipeMaskRead(13);
     }
-    t = (1.0f - D_800D51F4_main / D_800D0A3C_main) * 1.1f;
+    t = (1.0f - WipeTime / WipeDuration) * 1.1f;
     WipeMaskDraw(dl, t, 1.0f);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -466,11 +466,11 @@ void *WipeMaskRead(s32 fileNo) {
     u8 *data = DataRead(fileNo);
     u8 *p = data + (data[2] << 8) + data[3];
 
-    D_800D1F5C_main[0] = (p[4] << 8) + p[5];
-    D_800D1F5C_main[1] = (p[6] << 8) + p[7];
+    WipeMask[0] = (p[4] << 8) + p[5];
+    WipeMask[1] = (p[6] << 8) + p[7];
     p = data + (p[2] << 8) + p[3];
-    ((void **)D_800D1F5C_main)[1] = WipeMalloc(D_800D1F5C_main[0] * D_800D1F5C_main[1]);
-    bcopy(p, ((void **)D_800D1F5C_main)[1], D_800D1F5C_main[0] * D_800D1F5C_main[1]);
+    ((void **)WipeMask)[1] = WipeMalloc(WipeMask[0] * WipeMask[1]);
+    bcopy(p, ((void **)WipeMask)[1], WipeMask[0] * WipeMask[1]);
     DataClose(data);
     return data;
 }
@@ -486,31 +486,31 @@ void WipeMaskDraw(s32 dlPtr, f32 progress, f32 alpha) {
     f32 scale;
 
     if (progress == 0.0f) {
-        WipeFillDraw(dl, 255, D_800A2728_main);
+        WipeFillDraw(dl, 255, wipeFillGfx);
         return;
     }
-    gSPDisplayList((*dl)++, D_800A26D8_main);
+    gSPDisplayList((*dl)++, HuWipeFillDL);
     gDPSetAlphaCompare((*dl)++, G_AC_THRESHOLD);
     gDPSetBlendColor((*dl)++, 0, 0, 0, 1);
     gDPSetScissor((*dl)++, G_SC_NON_INTERLACE, 0, 0, 320, 240);
     gDPSetTextureFilter((*dl)++, G_TF_BILERP);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetCombine((*dl)++, 0xFFB3FF, 0xFF65FEFF);
-    gDPLoadTextureBlock((*dl)++, ((void **)D_800D1F5C_main)[1], G_IM_FMT_I, G_IM_SIZ_8b, D_800D1F5C_main[0],
-                        D_800D1F5C_main[1], 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK,
+    gDPLoadTextureBlock((*dl)++, ((void **)WipeMask)[1], G_IM_FMT_I, G_IM_SIZ_8b, WipeMask[0],
+                        WipeMask[1], 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK,
                         G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-    gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, alpha * 255.0f);
+    gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, alpha * 255.0f);
     size = progress * 160.0f;
     x0 = 160.0f - size;
     y0 = 120.0f - size;
     x1 = size + 160.0f;
     y1 = size + 120.0f;
-    scale = ((f32)x1 - (f32)x0) / D_800D1F5C_main[0];
+    scale = ((f32)x1 - (f32)x0) / WipeMask[0];
     gSPScisTextureRectangle((*dl)++, x0 * 4, y0 * 4, x1 * 4, y1 * 4, G_TX_RENDERTILE, 0, 0, 1.0f / scale * 1024.0f,
                             1.0f / scale * 1024.0f);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetCombine((*dl)++, 0xFFFFFF, 0xFFFDF6FB);
-    gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, alpha * 255.0f);
+    gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, alpha * 255.0f);
     if (y0 > 0) {
         gDPScisFillRectangle((*dl)++, 0, 0, 320, y0);
     } else {
@@ -531,14 +531,14 @@ void WipeMaskDraw(s32 dlPtr, f32 progress, f32 alpha) {
 
 // Spreading blocks transition, uncovering.
 s32 WipeBlocksIn(s32 dl) {
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (D_800D51F4_main == 0.0f && D_800D1F60_main == 0) {
+    if (WipeTime == 0.0f && D_800D1F60_main == 0) {
         WipeMaskRead(23);
     }
-    WipeBlocksDraw((Gfx **)dl, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeBlocksDraw((Gfx **)dl, 1.0f - 1.0f / WipeDuration * WipeTime);
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -552,12 +552,12 @@ void WipeBlocksDraw(Gfx **dl, f32 progress) {
     f32 alpha;
     f32 primAlpha;
 
-    gSPDisplayList((*dl)++, D_800A26D8_main);
+    gSPDisplayList((*dl)++, HuWipeFillDL);
     gDPSetAlphaCompare((*dl)++, G_AC_THRESHOLD);
     gDPSetBlendColor((*dl)++, 0, 0, 0, 1);
-    gDPLoadTextureTile_4b((*dl)++, ((void **)D_800D1F5C_main)[1], G_IM_FMT_I, D_800D1F5C_main[0], D_800D1F5C_main[1], 0, 0,
-                          D_800D1F5C_main[0], D_800D1F5C_main[1], 0, G_TX_WRAP, G_TX_WRAP,
-                          WIPE_TEX_MASK(D_800D1F5C_main[0]), WIPE_TEX_MASK(D_800D1F5C_main[1]), G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadTextureTile_4b((*dl)++, ((void **)WipeMask)[1], G_IM_FMT_I, WipeMask[0], WipeMask[1], 0, 0,
+                          WipeMask[0], WipeMask[1], 0, G_TX_WRAP, G_TX_WRAP,
+                          WIPE_TEX_MASK(WipeMask[0]), WIPE_TEX_MASK(WipeMask[1]), G_TX_NOLOD, G_TX_NOLOD);
     gDPSetRenderMode((*dl)++, 0x005041C8, 0);
     gDPSetCombine((*dl)++, 0xFFB3FF, 0xFF65FEFF);
     alpha = progress * 1.2f * 255.0f - 51.0f;
@@ -569,7 +569,7 @@ void WipeBlocksDraw(Gfx **dl, f32 progress) {
         if (alpha < 0.0f) {
             primAlpha = 0.0f;
         }
-        gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, primAlpha);
+        gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, primAlpha);
         alpha += 8.0f;
         if (alpha > 255.0f) {
             alpha = 255.0f;
@@ -602,7 +602,7 @@ void WipeBlocksDraw(Gfx **dl, f32 progress) {
         if (alpha < 0.0f) {
             primAlpha = 0.0f;
         }
-        gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, primAlpha);
+        gDPSetPrimColor((*dl)++, 0, 0, WipeColorR, WipeColorG, WipeColorB, primAlpha);
         alpha += 16.0f;
         if (alpha > 255.0f) {
             alpha = 255.0f;
@@ -625,14 +625,14 @@ void WipeBlocksDraw(Gfx **dl, f32 progress) {
 
 // Spreading blocks transition, covering.
 s32 WipeBlocksOut(s32 dl) {
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (D_800D51F4_main == 0.0f) {
+    if (WipeTime == 0.0f) {
         WipeMaskRead(23);
     }
-    WipeBlocksDraw((Gfx **)dl, 1.0f / D_800D0A3C_main * D_800D51F4_main);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeBlocksDraw((Gfx **)dl, 1.0f / WipeDuration * WipeTime);
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -640,11 +640,11 @@ s32 WipeBlocksOut(s32 dl) {
 
 // Bands transition, uncovering.
 s32 WipeBandsIn(Gfx **dl) {
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    WipeBandsDraw(dl, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeBandsDraw(dl, 1.0f - 1.0f / WipeDuration * WipeTime);
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -680,7 +680,7 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
         return;
     }
 
-    gSPDisplayList((*dl)++, D_800A26D8_main);
+    gSPDisplayList((*dl)++, HuWipeFillDL);
     {
         Gfx *setupCmd = *dl;
         *dl = setupCmd + 1;
@@ -744,29 +744,29 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
         gDPSetPrimColor((*dl)++, 0, 0, 255, 255, 255, fade);
 
         WIPE_EMIT(
-            0xFD880000 | (((((s32)((u32)((u16 *)D_800D1F5C_main)[0] << 16)) >> 17) - 1) & 0xFFF),
-            ((u32 *)D_800D1F5C_main)[1] + (((u32)((s16)row * (s16)D_800D1F5C_main[0])) >> 1));
+            0xFD880000 | (((((s32)((u32)((u16 *)WipeMask)[0] << 16)) >> 17) - 1) & 0xFFF),
+            ((u32 *)WipeMask)[1] + (((u32)((s16)row * (s16)WipeMask[0])) >> 1));
 
         {
             Gfx *firstTileCommand = (*dl)++;
-            line = (((((D_800D1F5C_main[0] + 1) >> 1) + 7) >> 3) & 0x1FF) << 9;
+            line = (((((WipeMask[0] + 1) >> 1) + 7) >> 3) & 0x1FF) << 9;
             firstTileCommand->words.w0 = 0xF5880000 | line;
 
-            if (D_800D1F5C_main[1] < 3)
+            if (WipeMask[1] < 3)
                 goto MP3_FIRST_HEIGHT_0;
-            if (D_800D1F5C_main[1] < 5)
+            if (WipeMask[1] < 5)
                 goto MP3_FIRST_HEIGHT_1;
-            if (D_800D1F5C_main[1] < 9)
+            if (WipeMask[1] < 9)
                 goto MP3_FIRST_HEIGHT_2;
-            if (D_800D1F5C_main[1] < 17)
+            if (WipeMask[1] < 17)
                 goto MP3_FIRST_HEIGHT_3;
-            if (D_800D1F5C_main[1] < 33)
+            if (WipeMask[1] < 33)
                 goto MP3_FIRST_HEIGHT_4;
-            if (D_800D1F5C_main[1] < 65)
+            if (WipeMask[1] < 65)
                 goto MP3_FIRST_HEIGHT_5;
-            if (D_800D1F5C_main[1] < 129)
+            if (WipeMask[1] < 129)
                 goto MP3_FIRST_HEIGHT_6;
-            tile = D_800D1F5C_main[1] < 257 ? 0x070A0200 : 0x070A4200;
+            tile = WipeMask[1] < 257 ? 0x070A0200 : 0x070A4200;
             goto MP3_FIRST_HEIGHT_DONE;
         MP3_FIRST_HEIGHT_6:
             tile = 0x0709C200;
@@ -790,7 +790,7 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
             tile = 0x07084200;
             goto MP3_FIRST_HEIGHT_DONE;
         MP3_FIRST_HEIGHT_DONE:;
-            firstTileWidth = D_800D1F5C_main[0];
+            firstTileWidth = WipeMask[0];
             if (firstTileWidth < 3) {
                 tileFinal1 = tile | 0x10;
             } else if (firstTileWidth < 5) {
@@ -817,7 +817,7 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
 
         WIPE_EMIT(
             0xF4000000,
-            (((D_800D1F5C_main[0] << 1) & 0xFFF) << 12) | 0x07000060);
+            (((WipeMask[0] << 1) & 0xFFF) << 12) | 0x07000060);
 
         gDPPipeSync((*dl)++);
         {
@@ -827,9 +827,9 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
             u32 tile2;
             u32 tileFinal2;
             u32 line2;
-            line2 = (((((D_800D1F5C_main[0] + 1) >> 1) + 7) >> 3) & 0x1FF) << 9;
+            line2 = (((((WipeMask[0] + 1) >> 1) + 7) >> 3) & 0x1FF) << 9;
             secondTileCommand->words.w0 = 0xF5800000 | line2;
-            height2 = D_800D1F5C_main[1];
+            height2 = WipeMask[1];
             if (height2 < 3)
                 goto MP3_WIPE_H2_C0;
             if (height2 < 5)
@@ -868,7 +868,7 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
             tile2 = 0x00084200;
             goto MP3_WIPE_H2_DONE;
         MP3_WIPE_H2_DONE:;
-            width2 = D_800D1F5C_main[0];
+            width2 = WipeMask[0];
             if (width2 < 3) {
                 tileFinal2 = tile2 | 0x10;
             } else if (width2 < 5) {
@@ -894,9 +894,9 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
 
         WIPE_EMIT(
             0xF2000000,
-            (((D_800D1F5C_main[0] << 2) & 0xFFF) << 12) | 0x60);
+            (((WipeMask[0] << 2) & 0xFFF) << 12) | 0x60);
 
-        gSPScisTextureRectangle((*dl)++, (160 - D_800D1F5C_main[0] / 2) << 2, ((f32)(s16)lineCenter - halfThickness) * 4.0f, (160 + D_800D1F5C_main[0] / 2) << 2, ((f32)(s16)lineCenter + halfThickness) * 4.0f,
+        gSPScisTextureRectangle((*dl)++, (160 - WipeMask[0] / 2) << 2, ((f32)(s16)lineCenter - halfThickness) * 4.0f, (160 + WipeMask[0] / 2) << 2, ((f32)(s16)lineCenter + halfThickness) * 4.0f,
                                 G_TX_RENDERTILE, 0, 0, 1 << 10, (1.0f / progress) * 1024.0f);
     }
 }
@@ -905,18 +905,18 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
 
 // Bands transition, covering. fileNo is the picture's data file (0 = none).
 s32 WipeBandsOut(Gfx **dl, s32 fileNo) {
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (D_800D51F4_main == 0.0f) {
+    if (WipeTime == 0.0f) {
         if (fileNo != 0) {
             WipeMaskRead(fileNo);
         } else {
             D_800D1F60_main = 0;
         }
     }
-    WipeBandsDraw(dl, 1.0f / D_800D0A3C_main * D_800D51F4_main);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    WipeBandsDraw(dl, 1.0f / WipeDuration * WipeTime);
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -928,21 +928,21 @@ s32 WipeShapeIn(s32 dl) {
     f32 scale;
     f32 alpha;
 
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (D_800D51F4_main == 0.0f) {
+    if (WipeTime == 0.0f) {
         WipeMaskRead(0x18);
     }
-    scale = D_800D51F4_main / D_800D0A3C_main * 2;
-    half = D_800D0A3C_main * 0.5f;
-    if (D_800D51F4_main > half) {
-        alpha = 1.0f - (D_800D51F4_main - half) / half;
+    scale = WipeTime / WipeDuration * 2;
+    half = WipeDuration * 0.5f;
+    if (WipeTime > half) {
+        alpha = 1.0f - (WipeTime - half) / half;
     } else {
         alpha = 1.0f;
     }
     WipeMaskDraw(dl, scale, alpha);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -954,21 +954,21 @@ s32 WipeShapeOut(s32 dl) {
     f32 scale;
     f32 alpha;
 
-    if (D_800D0A3C_main == 0.0f) {
+    if (WipeDuration == 0.0f) {
         return 0;
     }
-    if (D_800D51F4_main == 0.0f) {
+    if (WipeTime == 0.0f) {
         WipeMaskRead(0x18);
     }
-    scale = (1.0f - D_800D51F4_main / D_800D0A3C_main) * 2;
-    half = D_800D0A3C_main * 0.5f;
-    if (D_800D51F4_main < half) {
-        alpha = D_800D51F4_main / half;
+    scale = (1.0f - WipeTime / WipeDuration) * 2;
+    half = WipeDuration * 0.5f;
+    if (WipeTime < half) {
+        alpha = WipeTime / half;
     } else {
         alpha = 1.0f;
     }
     WipeMaskDraw(dl, scale, alpha);
-    if (D_800D51F4_main >= D_800D0A3C_main) {
+    if (WipeTime >= WipeDuration) {
         return 0;
     }
     return 1;
@@ -980,23 +980,23 @@ void ScreenCaptureDrawOnce(Gfx **gfx);
 void ScreenCaptureStart(void) {
     Gfx *gfx;
 
-    D_800BDA70_main = (s32)HuMemAlloc(0x25840);
-    gfx = D_800BDA7C_main = HuMemAlloc(0x1900);
-    D_800BDA74_main = (D_800BDA70_main + 0x3F) & ~0x3F;
-    D_800BDA80_main = Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))ScreenCaptureDrawOnce, 6);
-    gSPDisplayList(gfx++, D_800A26D8_main);
-    WipeScreenCapture(&gfx, D_800BDA74_main);
+    ScreenCaptureBuf = (s32)HuMemAlloc(0x25840);
+    gfx = ScreenCaptureDl = HuMemAlloc(0x1900);
+    ScreenCaptureImg = (ScreenCaptureBuf + 0x3F) & ~0x3F;
+    ScreenCaptureHookNo = Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))ScreenCaptureDrawOnce, 6);
+    gSPDisplayList(gfx++, HuWipeFillDL);
+    WipeScreenCapture(&gfx, ScreenCaptureImg);
     gSPEndDisplayList(gfx);
-    D_800BDA78_main = 0;
+    ScreenCaptureFrames = 0;
 }
 
 // Returns 1 once the capture has run for 3 frames, and removes the capture callback.
 s32 ScreenCaptureCheck(void) {
-    if (D_800BDA78_main < 3) {
+    if (ScreenCaptureFrames < 3) {
         return 0;
     }
-    HuMemDelayedFree(D_800BDA7C_main);
-    Hu3DModelKill(D_800BDA80_main);
+    HuMemDelayedFree(ScreenCaptureDl);
+    Hu3DModelKill(ScreenCaptureHookNo);
     return 1;
 }
 
@@ -1006,45 +1006,45 @@ void ScreenCaptureDraw(Gfx **gfx);
 void ScreenCaptureShow(void) {
     Gfx *gfx;
 
-    gfx = D_800BDA7C_main = HuMemAlloc(0x1900);
-    D_800BDA82_main = Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))ScreenCaptureDraw, 0);
-    gSPDisplayList(gfx++, D_800A26D8_main);
+    gfx = ScreenCaptureDl = HuMemAlloc(0x1900);
+    ScreenCaptureDrawHookNo = Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))ScreenCaptureDraw, 0);
+    gSPDisplayList(gfx++, HuWipeFillDL);
     gDPSetCombineMode(gfx++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
     gDPSetRenderMode(gfx++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetPrimColor(gfx++, 0, 0, 255, 255, 255, 128);
-    WipeImageDraw(&gfx, D_800BDA74_main);
+    WipeImageDraw(&gfx, ScreenCaptureImg);
     gSPEndDisplayList(gfx);
 }
 
 // Frees the saved picture and its callback.
 void ScreenCaptureKill(void) {
-    HuMemDelayedFree(D_800BDA7C_main);
-    HuMemDelayedFree(D_800BDA70_main);
-    Hu3DModelKill(D_800BDA82_main);
+    HuMemDelayedFree(ScreenCaptureDl);
+    HuMemDelayedFree(ScreenCaptureBuf);
+    Hu3DModelKill(ScreenCaptureDrawHookNo);
 }
 
 // Capture callback. Counts the frames it has run.
 void ScreenCaptureDrawOnce(Gfx **gfx) {
-    gSPDisplayList((*gfx)++, D_800BDA7C_main);
-    D_800BDA78_main++;
+    gSPDisplayList((*gfx)++, ScreenCaptureDl);
+    ScreenCaptureFrames++;
 }
 
 // Draw callback for the saved picture.
 void ScreenCaptureDraw(Gfx **gfx) {
-    gSPDisplayList((*gfx)++, D_800BDA7C_main);
+    gSPDisplayList((*gfx)++, ScreenCaptureDl);
 }
 
 // Takes over the cross fade's saved picture, and stops the wipe from freeing it.
 void ScreenCaptureFromWipe(void) {
-    D_800BDA70_main = D_800A26D4_main;
-    D_800BDA74_main = D_800D5550_main;
-    D_800D5304_main = 1;
+    ScreenCaptureBuf = WipeCaptureBuf;
+    ScreenCaptureImg = WipeCaptureImg;
+    WipeCaptureKeepF = 1;
 }
 
 // Frees a picture taken over by ScreenCaptureFromWipe.
 void ScreenCaptureFromWipeKill(void) {
-    HuMemDelayedFree(D_800BDA7C_main);
-    HuMemMemoryFreePerm(D_800BDA70_main);
-    Hu3DModelKill(D_800BDA82_main);
-    D_800D5304_main = 0;
+    HuMemDelayedFree(ScreenCaptureDl);
+    HuMemMemoryFreePerm(ScreenCaptureBuf);
+    Hu3DModelKill(ScreenCaptureDrawHookNo);
+    WipeCaptureKeepF = 0;
 }

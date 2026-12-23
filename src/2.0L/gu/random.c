@@ -1,14 +1,14 @@
 #include "common.h"
 
-extern u32 D_800A2D60_main;
+extern u32 __osRandSeed;
 
 // libultra guRandom.
 int guRandom(void) {
     u32 x;
 
-    x = (D_800A2D60_main << 2) + 2;
+    x = (__osRandSeed << 2) + 2;
     x *= (x + 1);
     x = x >> 2;
-    D_800A2D60_main = x;
+    __osRandSeed = x;
     return x;
 }

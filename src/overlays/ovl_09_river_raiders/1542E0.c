@@ -60,10 +60,10 @@ void riverRaiders_ClearSlots(void) {
 
 // Clears a player's controller state. Nothing calls it.
 void riverRaiders_ClearPadInput(s32 playerNo) {
-    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
-    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
-    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
-    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
+    HuPadBtn[GwPlayer[playerNo].pad] = 0;
+    HuPadBtnDown[GwPlayer[playerNo].pad] = 0;
+    HuPadStkX[GwPlayer[playerNo].pad] = 0;
+    HuPadStkY[GwPlayer[playerNo].pad] = 0;
 }
 
 // Sets the game phase.
@@ -220,7 +220,7 @@ void riverRaiders_CreateRiver(void) {
 void riverRaiders_UpdateWater(omObjData *obj) {
     RiverRaidersWaterView *water = (RiverRaidersWaterView *)&riverRaiders_WaterObj;
 
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         water->scroll += 1.5f;
     }
     Hu3DModelObjTexScrollSet(obj->model[0], 0, water->scroll, ((u16 *)riverRaiders_WaterTextureSize)[0], ((u16 *)riverRaiders_WaterTextureSize)[1], "suki-m209_04_1_3", 0);
@@ -478,10 +478,10 @@ void riverRaiders_ReadDriverInput(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[1], 4, 4);
     }
     if (state->stunTimer < 31) {
-        if (D_800CBB6E_main[GwPlayer[player].pad] < -29) {
+        if (HuPadStkX[GwPlayer[player].pad] < -29) {
             state->steer = 1;
         }
-        if (D_800CBB6E_main[GwPlayer[player].pad] >= 30) {
+        if (HuPadStkX[GwPlayer[player].pad] >= 30) {
             state->steer = 2;
         }
     }
@@ -723,7 +723,7 @@ void riverRaiders_UpdateDriver(omObjData *obj) {
 void riverRaiders_InitDriver(omObjData *obj) {
     s8 chr = GwPlayer[obj->work[0]].chr;
 
-    obj->model[5] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x6A9);
+    obj->model[5] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x6A9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0x27));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x28));
     Hu3DMotionCopy(obj->model[5], obj->motion[0]);
@@ -1077,10 +1077,10 @@ void riverRaiders_ReadRiderInput(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[1], 4, 4);
     }
     if (rider->stunTimer == 0) {
-        if (D_800CBB6E_main[GwPlayer[player].pad] < -29) {
+        if (HuPadStkX[GwPlayer[player].pad] < -29) {
             rider->steer = 1;
         }
-        if (D_800CBB6E_main[GwPlayer[player].pad] >= 30) {
+        if (HuPadStkX[GwPlayer[player].pad] >= 30) {
             rider->steer = 2;
         }
     }
@@ -1345,7 +1345,7 @@ void riverRaiders_InitRider(omObjData *obj) {
     s8 chr = GwPlayer[obj->work[0]].chr;
     u8 lane;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x6A9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x6A9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0x4F));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x50));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 0x51));
@@ -1870,9 +1870,9 @@ void riverRaiders_InitItem(omObjData *obj) {
     switch (obj->work[1]) {
         case 0:
             spr = SprModelRead(0x210026, 0x289, 8);
-            obj->model[0] = D_800CBB60_main[spr].model;
+            obj->model[0] = HmfSprData[spr].model;
             Hu3DModelObjAllAttrChange(obj->model[0], 0x70000000, 0x70000000);
-            HmfAnimSpeedSet(D_800CBB60_main[spr].motionNo, 10.0f);
+            HmfAnimSpeedSet(HmfSprData[spr].motionNo, 10.0f);
             if ((obj->work[0] & 1) == 0) {
                 obj->trans.x = -(ofs / 2) + 120.0f;
             } else {
@@ -1913,7 +1913,7 @@ void riverRaiders_InitItem(omObjData *obj) {
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
             obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
             Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-            riverRaiders_BreakMotionLength = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
+            riverRaiders_BreakMotionLength = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
             break;
     }
     Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -1974,7 +1974,7 @@ void riverRaiders_WaitFadeOut(omObjData *obj) {
 
 // Fades out when practice is quit.
 void riverRaiders_WatchPracticeEnd(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = riverRaiders_WaitFadeOut;
         HuAudSeqFadeOut(30);
@@ -2178,9 +2178,9 @@ void riverRaiders_Start(void) {
     HmfLightColorSet(2, 0x40, 0x40, 0x40);
     HmfLightDirSet(2, 0.0f, 0.0f, 100.0f);
     riverRaiders_CreateViews();
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(riverRaiders_SharedFileList, 0);
     GMesPreload(riverRaiders_SharedFileList, 1);
     omAddObj(1000, 0, 0, -1, riverRaiders_InitGame);

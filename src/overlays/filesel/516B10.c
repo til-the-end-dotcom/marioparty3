@@ -50,7 +50,7 @@ typedef struct FileselModel {
 void filesel_WinMesSet(s32, u32);
 void HuMemDelayedFree(s32);
 
-extern u16 D_800D1244_main;
+extern u16 HuPadBtnRep;
 extern FileselWin filesel_WinTbl[];
 extern s16 filesel_SprResTbl[];
 extern s16 filesel_BackSprRes;
@@ -115,7 +115,7 @@ void filesel_SprBankSet(s32, u16, u16);
 void filesel_SprAttrSet(s32, u16);
 
 
-extern s8 D_800D2132_main;
+extern s8 pauseInfoDispF;
 void Hu3DFrameStepSet(f32);
 
 // Set up the camera, lights and object manager
@@ -145,7 +145,7 @@ void filesel_SceneSetup(void) {
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightColorSet(3, 0, 0, 0);
     HmfLightDirSet(1, 0.0f, 64.0f, 192.0f);
-    D_800D2132_main = 0;
+    pauseInfoDispF = 0;
 }
 
 // Start file select

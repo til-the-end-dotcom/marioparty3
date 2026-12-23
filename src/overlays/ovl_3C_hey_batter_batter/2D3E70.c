@@ -90,9 +90,9 @@ void heyBatterBatter_PickComSwing(void) {
     if (!(GwPlayer[(s16)heyBatterBatter_BatterNo].stat & 1)) {
         return;
     }
-    odds[0] = D_800A11DC_main[0];
+    odds[0] = mgItemOddsTbl[0];
     for (i = 1; i < 5; i++) {
-        odds[i] = odds[i - 1] + D_800A11DC_main[i];
+        odds[i] = odds[i - 1] + mgItemOddsTbl[i];
     }
     roll = (u8)(rand8() % 100);
     for (i = 0; i < 5; i++) {
@@ -164,7 +164,7 @@ void heyBatterBatter_UpdateScene(omObjData *obj) {
                     case 0:
                         HuAudSeqPlay(0x68);
                         heyBatterBatter_ResultMes = GMesCreate(0x24);
-                        GwPlayer[(s16)heyBatterBatter_BatterNo].bonusCoin = D_800A11D0_main[heyBatterBatter_HitPanel];
+                        GwPlayer[(s16)heyBatterBatter_BatterNo].bonusCoin = mgItemTbl[heyBatterBatter_HitPanel];
                         break;
                     case 1:
                         HuAudSeqPlay(0x6B);
@@ -369,9 +369,9 @@ void heyBatterBatter_ExitAfterFade(void) {
     }
 }
 
-// Exits early when D_800D530C_main is 1.
+// Exits early when omSysExitReq is 1.
 void heyBatterBatter_CheckExit(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         obj->func = heyBatterBatter_StartExit;
     }
 }
@@ -432,7 +432,7 @@ void heyBatterBatter_InitStage(omObjData *obj) {
 void heyBatterBatter_InitBatter(omObjData *obj) {
     s32 chr = GwPlayer[(s16)heyBatterBatter_BatterNo].chr;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x6A8);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x6A8);
     obj->model[1] = ModelRead3(0x5D0005, 0x6A9);
     obj->model[2] = ModelRead3(9, 0x2A9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
@@ -471,18 +471,18 @@ void heyBatterBatter_UpdateBatter(omObjData *obj) {
                 break;
             case 2:
                 Hu3DMotionCopy(obj->model[0], obj->motion[2]);
-                CharVoicePlay(D_800A178C_main[GwPlayer[heyBatterBatter_BatterNo].chr][0] | 0x35);
+                CharVoicePlay(CharModelFileTbl[GwPlayer[heyBatterBatter_BatterNo].chr][0] | 0x35);
                 break;
             case 3:
                 Hu3DMotionCopy(obj->model[0], obj->motion[3]);
-                CharVoicePlay(D_800A178C_main[GwPlayer[heyBatterBatter_BatterNo].chr][0] | 0x38);
+                CharVoicePlay(CharModelFileTbl[GwPlayer[heyBatterBatter_BatterNo].chr][0] | 0x38);
                 break;
             case 4:
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_BatterMotion]].unk02, 0, 15, 0);
                 break;
             case 5:
                 Hu3DMotionCopy(obj->model[0], obj->motion[4]);
-                Hu3DMotionTimeSet(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02);
+                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02);
                 Hu3DMotionSpeedSet(obj->model[0], -0.9f);
                 break;
             case 6:
@@ -533,7 +533,7 @@ void heyBatterBatter_UpdateBatter(omObjData *obj) {
                 heyBatterBatter_BatterStep++;
                 break;
             case 1:
-                if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
                     heyBatterBatter_BatterMotion = 5;
                     heyBatterBatter_BatterStep++;
                 }
@@ -649,7 +649,7 @@ void heyBatterBatter_UpdatePitcher(omObjData *obj) {
                                 heyBatterBatter_HitF = 0;
                             }
                         }
-                    } else if (D_800D5558_main[GwPlayer[heyBatterBatter_BatterNo].pad] & 0x8000) {
+                    } else if (HuPadBtnDown[GwPlayer[heyBatterBatter_BatterNo].pad] & 0x8000) {
                         heyBatterBatter_SwungF = 1;
                         HuAudFXPlay(0x4D0);
                         heyBatterBatter_BatterMotion = 4;
@@ -776,8 +776,8 @@ void heyBatterBatter_InitPanels(omObjData *obj) {
         models->pad = ModelRead3(0x5D0007, 0x2A9);
         Hu3DModelPosSet(models->pad, heyBatterBatter_PanelPos[i].x, heyBatterBatter_PanelPos[i].y, heyBatterBatter_PanelPos[i].z);
         spr = SprModelRead(0x21002C, 0xA0, 0x10);
-        heyBatterBatter_PanelNumModels[i] = model = D_800CBB60_main[spr].model;
-        HmfSprAnimSet(spr, D_800A11D0_main[i]);
+        heyBatterBatter_PanelNumModels[i] = model = HmfSprData[spr].model;
+        HmfSprAnimSet(spr, mgItemTbl[i]);
         Hu3DModelPosSet(model, heyBatterBatter_PanelPos[i].x, heyBatterBatter_PanelPos[i].y + 250.0f, heyBatterBatter_PanelPos[i].z + 2.0f);
         Hu3DModelScaleSet(model, 6.0f, 6.0f, 6.0f);
     }
@@ -804,8 +804,8 @@ void heyBatterBatter_UpdatePrizeSign(omObjData *obj) {
             }
             Hu3DModelCameraSet(heyBatterBatter_PanelNumModels[i], 0);
         }
-        heyBatterBatter_SignSpr = SprModelRead(heyBatterBatter_PrizeSprFiles[D_800A11D0_main[heyBatterBatter_SignPanel]], 0xA0, 0x10);
-        obj->model[1] = D_800CBB60_main[heyBatterBatter_SignSpr].model;
+        heyBatterBatter_SignSpr = SprModelRead(heyBatterBatter_PrizeSprFiles[mgItemTbl[heyBatterBatter_SignPanel]], 0xA0, 0x10);
+        obj->model[1] = HmfSprData[heyBatterBatter_SignSpr].model;
         Hu3DModelPosSet(obj->model[1], HmfModelData[heyBatterBatter_SignFromModel].pos.x, HmfModelData[heyBatterBatter_SignFromModel].pos.y, HmfModelData[heyBatterBatter_SignFromModel].pos.z + 1.0f);
         Hu3DModelScaleSet(obj->model[1], 6.0f, 6.0f, 6.0f);
         Hu3DModelCameraSet(obj->model[2], 1);
@@ -903,7 +903,7 @@ void heyBatterBatter_UpdateBursts(omObjData *obj) {
         heyBatterBatter_BurstRequestF[0] = 0;
     }
     for (i = 0; i < 7; i++) {
-        if (D_800CCF58_main[HmfModelData[obj->model[i]].unk02].unk02 == HmfModelData[obj->model[i]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[i]].unk02].unk02 == HmfModelData[obj->model[i]].unk40) {
             Hu3DModelCameraSet(obj->model[i], 0);
         }
     }

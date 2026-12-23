@@ -18,7 +18,7 @@ void lucky7_BannerBlink(void);
 void lucky7_StepSpritesUpdate(void);
 void lucky7_CoinsDraw(void);
 
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 void lucky7_Exit(omObjData *);
 
@@ -583,7 +583,7 @@ void lucky7_RollUpdate(omObjData *obj) {
                 GMesTimerValueSet(lucky7_SecondsLeft);
                 switch (lucky7_Game.com) {
                     case 0:
-                        if ((D_800D5558_main[lucky7_Game.pad] & 0x8000) || lucky7_SecondsLeft == 0) {
+                        if ((HuPadBtnDown[lucky7_Game.pad] & 0x8000) || lucky7_SecondsLeft == 0) {
                             lucky7_PlayerAnim = 3;
                             lucky7_RollWait = 0;
                             lucky7_RollStep++;
@@ -622,7 +622,7 @@ void lucky7_RollUpdate(omObjData *obj) {
             obj->func = lucky7_MoveUpdate;
             break;
         case 999:
-            if (D_800D5558_main[0] & 2) {
+            if (HuPadBtnDown[0] & 2) {
                 lucky7_RollStep = 0;
             }
             break;
@@ -1039,7 +1039,7 @@ void lucky7_ExitWait(void) {
 
 // Leave when a reset is requested.
 void lucky7_ResetCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         obj->func = lucky7_Exit;
     }
 }
@@ -1202,7 +1202,7 @@ void lucky7_CoinsDraw(void) {
 }
 
 void lucky7_PlayerUpdate(omObjData *);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u16 lucky7_PlayerEffectReset;
 extern u16 lucky7_PlayerHop;
 extern f32 lucky7_PlayerY;
@@ -1214,7 +1214,7 @@ void lucky7_PlayerCreate(omObjData *obj) {
     s32 chr = lucky7_Game.chr;
     u16 i;
 
-    files[0] = D_800A178C_main[chr][0] | D_800A178C_main[chr][1];
+    files[0] = CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1];
     files[1] = 9;
     files[2] = 0x82;
     files[3] = 0x83;
@@ -1307,11 +1307,11 @@ void lucky7_PlayerUpdate(omObjData *obj) {
                 break;
             case 5:
                 Hu3DMotionCopy(obj->model[0], obj->motion[5]);
-                CharVoicePlay(D_800A178C_main[lucky7_Game.chr][0] | 0x2F);
+                CharVoicePlay(CharModelFileTbl[lucky7_Game.chr][0] | 0x2F);
                 break;
             case 6:
                 Hu3DMotionCopy(obj->model[0], obj->motion[6]);
-                CharVoicePlay(D_800A178C_main[lucky7_Game.chr][0] | 0x36);
+                CharVoicePlay(CharModelFileTbl[lucky7_Game.chr][0] | 0x36);
                 break;
             case 7:
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].unk02, 0, 10, 2);
@@ -1488,7 +1488,7 @@ void lucky7_GuyUpdate(omObjData *obj) {
     if (lucky7_GuyMotionState == 4) {
         lucky7_GuyAnimSpeed = 1;
         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-        if (HmfModelData[obj->model[0]].unk40 == D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+        if (HmfModelData[obj->model[0]].unk40 == Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
             lucky7_GuyAnim = 0;
             lucky7_GuyMotionState = 0;
         }
@@ -1875,7 +1875,7 @@ void lucky7_WindowWait(s16 win, s16 pad, s16 com) {
         }
         switch (com) {
             case 0:
-                if (D_800D5558_main[pad] & 0x8000) {
+                if (HuPadBtnDown[pad] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
                 }
                 break;

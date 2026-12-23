@@ -6,10 +6,10 @@ void crazyCogs_Setup(void);
 
 extern u8 crazyCogs_RumbleFlags[4];
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void crazyCogs_WaitExitWipeOut(omObjData *obj);
 
@@ -89,8 +89,8 @@ extern CrazyCogsObj crazyCogs_SoloSlot;
 extern u8 crazyCogs_SoloPlayerNo;
 extern u8 crazyCogs_SoloChr;
 
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EBE28_minigame;
+extern s16 MgItemNum;
+extern s16 MgFloorObjNum;
 extern const s16 crazyCogs_PreloadChars[];
 extern u8 crazyCogs_PlayerConfig[];
 void crazyCogs_MainInit(omObjData *obj);
@@ -119,7 +119,7 @@ extern s16 crazyCogs_BgSprFile;
 extern s16 crazyCogs_BgSprSlot;
 extern f32 crazyCogs_BgX;
 extern f32 crazyCogs_BgY;
-extern omObjData *D_800EC1C0_minigame[];
+extern omObjData *MgFloorObjs[];
 void espAttrSet(u16, s32);
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgFloorSlowdownSet(omObjData *, f32);
@@ -168,9 +168,9 @@ extern s8 crazyCogs_CpuSoloLevel;
 extern s16 crazyCogs_SoloWinMotionTbl[][2];
 extern s16 crazyCogs_CpuUnusedRand;
 void crazyCogs_SoloUpdate(omObjData *);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 void crazyCogs_IntroRiderUpdate(void);
 
 void MgPlayerMain(omObjData *);
@@ -279,10 +279,10 @@ void crazyCogs_ObjSlotsInit(void) {
 
 // Clear a player's controller input.
 void crazyCogs_ComPadClear(s32 playerNo) {
-    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
-    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
-    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
-    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
+    HuPadBtn[GwPlayer[playerNo].pad] = 0;
+    HuPadBtnDown[GwPlayer[playerNo].pad] = 0;
+    HuPadStkX[GwPlayer[playerNo].pad] = 0;
+    HuPadStkY[GwPlayer[playerNo].pad] = 0;
 }
 
 // Random number from 0 to n - 1.
@@ -455,7 +455,7 @@ void crazyCogs_BackgroundCreate(omObjData *obj) {
     crazyCogs_BgSprSlot = InitEspriteSlot(crazyCogs_BgSprFile, 0, 0);
     espAttrSet(crazyCogs_BgSprSlot, 0x5000);
     espPosSet(crazyCogs_BgSprSlot, crazyCogs_BgX, crazyCogs_BgY);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
+    MgFloorObjs[(u16)MgFloorObjNum++] = obj;
     work = HuMemAllocTag(sizeof(CrazyCogsBgWork), 31000);
     obj->data = work;
     memset(work, 0, sizeof(CrazyCogsBgWork));
@@ -464,7 +464,7 @@ void crazyCogs_BackgroundCreate(omObjData *obj) {
     MgFloorTiltScaleSet(obj, 20.0f);
     MgFloorSlowdownSet(obj, 0.5f);
     MgFloorGripSet(obj, 10.0f);
-    MgObjCircleInSet(D_800EC1C0_minigame[0], 0.0f, 360.0f);
+    MgObjCircleInSet(MgFloorObjs[0], 0.0f, 360.0f);
     obj->model[0] = -1;
     obj->func = (void (*)(omObjData *))crazyCogs_BackgroundUpdate;
 }
@@ -843,11 +843,11 @@ void crazyCogs_SoloUpdate(omObjData *obj) {
                         break;
                 }
             } else {
-                if ((D_800CBB6E_main[obj->work[3]] < 0 ? -D_800CBB6E_main[obj->work[3]] : D_800CBB6E_main[obj->work[3]]) < 15) {
+                if ((HuPadStkX[obj->work[3]] < 0 ? -HuPadStkX[obj->work[3]] : HuPadStkX[obj->work[3]]) < 15) {
                     crazyCogs_GearDir = 0;
-                } else if (D_800CBB6E_main[obj->work[3]] > 30) {
+                } else if (HuPadStkX[obj->work[3]] > 30) {
                     crazyCogs_GearDir = 1;
-                } else if (D_800CBB6E_main[obj->work[3]] < -30) {
+                } else if (HuPadStkX[obj->work[3]] < -30) {
                     crazyCogs_GearDir = 2;
                 }
             }
@@ -859,7 +859,7 @@ void crazyCogs_SoloUpdate(omObjData *obj) {
 void crazyCogs_SoloCreate(omObjData *obj) {
     u16 chr = GwPlayer[obj->work[0]].chr;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0x3F));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 0x30));
     MotionRead(obj, 4, HuCharDataIdGet(chr, crazyCogs_SoloWinMotionTbl[chr][0]));
@@ -934,7 +934,7 @@ void crazyCogs_IntroRiderCreate(omObjData *obj) {
     u16 chr = GwPlayer[obj->work[0]].chr;
     f32 angle;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x2B9);
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 2));
     crazyCogs_MotionSet(obj, 1, 2);
@@ -1091,15 +1091,15 @@ void crazyCogs_IntroUpdate(omObjData *obj) {
         case 5:
             switch (rider->vars[RIDER_PLACE]) {
                 case 0:
-                    D_800D20A1_main[obj->work[3]] = -67;
+                    HuPadStkY[obj->work[3]] = -67;
                     break;
                 case 1:
-                    D_800CBB6E_main[obj->work[3]] = 60;
-                    D_800D20A1_main[obj->work[3]] = 30;
+                    HuPadStkX[obj->work[3]] = 60;
+                    HuPadStkY[obj->work[3]] = 30;
                     break;
                 case 2:
-                    D_800CBB6E_main[obj->work[3]] = -60;
-                    D_800D20A1_main[obj->work[3]] = 30;
+                    HuPadStkX[obj->work[3]] = -60;
+                    HuPadStkY[obj->work[3]] = 30;
                     break;
             }
             if (++slot->vars[PLAYER_STEP_TIMER] == 18) {
@@ -1218,8 +1218,8 @@ void crazyCogs_CpuStick(omObjData *obj) {
             }
         }
     }
-    D_800CBB6E_main[obj->work[3]] = stick[2];
-    D_800D20A1_main[obj->work[3]] = stick[5];
+    HuPadStkX[obj->work[3]] = stick[2];
+    HuPadStkY[obj->work[3]] = stick[5];
 }
 
 // Carry a player around with the center gear and move them.
@@ -1259,13 +1259,13 @@ void crazyCogs_PlayerUpdate(omObjData *obj) {
                 break;
             case 1:
                 crazyCogs_PosRotate(&obj->trans.x, &obj->trans.z, -3.3f);
-                if (COGS_IABS(D_800CBB6E_main[obj->work[3]]) < 20 && COGS_IABS(D_800D20A1_main[obj->work[3]]) < 20) {
+                if (COGS_IABS(HuPadStkX[obj->work[3]]) < 20 && COGS_IABS(HuPadStkY[obj->work[3]]) < 20) {
                     data->unk3C = crazyCogs_AngleAdd(data->unk3C, -3.3f);
                 }
                 break;
             case 2:
                 crazyCogs_PosRotate(&obj->trans.x, &obj->trans.z, 3.3f);
-                if (COGS_IABS(D_800CBB6E_main[obj->work[3]]) < 20 && COGS_IABS(D_800D20A1_main[obj->work[3]]) < 20) {
+                if (COGS_IABS(HuPadStkX[obj->work[3]]) < 20 && COGS_IABS(HuPadStkY[obj->work[3]]) < 20) {
                     data->unk3C = crazyCogs_AngleAdd(data->unk3C, 3.3f);
                 }
                 break;
@@ -1279,7 +1279,7 @@ typedef struct CrazyCogsObjData {
     /* 0x00 */ char unk00[0xEC];
     /* 0xEC */ s32 unkEC;
 } CrazyCogsObjData;
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 D_800EBE24_minigame;
 extern s8 crazyCogs_CpuStickWork[][6];
 void crazyCogs_PlayerUpdate(omObjData *);
@@ -1295,8 +1295,8 @@ void crazyCogs_PlayerCreate(omObjData *obj) {
     flags = crazyCogs_CpuStickWork[obj->work[1]];
     slot = &crazyCogs_PlayerSlots[obj->work[1]];
     chr = GwPlayer[obj->work[0]].chr;
-    m0 = D_800A178C_main[chr][0];
-    m1 = D_800A178C_main[chr][1];
+    m0 = CharModelFileTbl[chr][0];
+    m1 = CharModelFileTbl[chr][1];
     MgPhysicsInit();
     MgPlayerCreate(obj, m0, m1, (u16)obj->work[0], 0x299, 0x289);
     ((CrazyCogsObjData *)obj->data)->unkEC = 0;
@@ -1347,7 +1347,7 @@ void crazyCogs_PlayerCreate(omObjData *obj) {
     obj->func = crazyCogs_PlayerUpdate;
 }
 
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 extern u8 crazyCogs_TeamChrs[];
 extern u8 crazyCogs_TeamPlayerNos[];
 
@@ -1382,8 +1382,8 @@ void crazyCogs_PlayersAdd(void) {
             slot->obj = obj;
             obj->work[1] = j;
             j++;
-            D_800EC598_minigame[(u16)D_800EC280_minigame] = obj;
-            D_800EC280_minigame++;
+            MgPlayerObjs[(u16)MgPlayerNum] = obj;
+            MgPlayerNum++;
             crazyCogs_TeamChrs[k] = GwPlayer[obj->work[0]].chr;
             crazyCogs_TeamPlayerNos[k] = obj->work[0];
             k++;
@@ -2052,9 +2052,9 @@ void crazyCogs_WaitExitWipeOut(omObjData *obj) {
     }
 }
 
-// Leave early when D_800D530C_main is 1.
+// Leave early when omSysExitReq is 1.
 void crazyCogs_CheckExitRequest(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = crazyCogs_WaitExitWipeOut;
         HuAudSeqFadeOut(30);
@@ -2217,9 +2217,9 @@ void crazyCogs_Setup(void) {
     HmfLightDirSet(0, 0.0f, 90.0f, 560.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, 0.0f, 90.0f, 560.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(crazyCogs_PreloadChars, 0);
     GMesPreload(crazyCogs_PreloadChars, 1);
     omAddObj(0x7D0, 0, 0, -1, crazyCogs_MainInit);

@@ -166,7 +166,7 @@ void mstory2_SceneSetup(void);
 
 void mstory2_ObjMoveToEx(omObjData *, Vec *, s32, s32);
 
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 void mstory2_ExitStart(omObjData *);
 
@@ -445,7 +445,7 @@ void mstory2_MainUpdate(omObjData *obj) {
             }
             break;
         case 2:
-            if (mstory2_StoryStep != 0 && mstory2_SeenF == 1 && (D_800D5558_main[mstory2_ControllerNo] & 0x1000)) {
+            if (mstory2_StoryStep != 0 && mstory2_SeenF == 1 && (HuPadBtnDown[mstory2_ControllerNo] & 0x1000)) {
                 next++;
             }
             break;
@@ -495,7 +495,7 @@ void mstory2_ExitStart(omObjData *obj) {
 
 // Start the exit when another part of the game asks for it.
 void mstory2_ExitWatch(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         obj->func = mstory2_ExitStart;
     }
 }
@@ -893,7 +893,7 @@ s32 mstory2_MotionEndCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             ret = -1;
         }
     }

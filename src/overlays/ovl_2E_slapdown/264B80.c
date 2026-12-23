@@ -25,10 +25,10 @@ void slapdown_PlayerFaceFree(void);
 void slapdown_ScreenFree(void);
 void slapdown_CardFree(void);
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void slapdown_ExitWait(omObjData *obj);
 
@@ -84,9 +84,9 @@ extern u8 slapdown_Signal;
 
 void slapdown_ScreenUpdate(omObjData *);
 
-extern s16 D_800EC1B8_minigame;
-extern u16 D_800EC280_minigame;
-extern s16 D_800EBE28_minigame;
+extern s16 MgItemNum;
+extern u16 MgPlayerNum;
+extern s16 MgFloorObjNum;
 void slapdown_ViewCreate(void);
 extern const s16 slapdown_PreloadCharFile[];
 
@@ -108,7 +108,7 @@ extern s32 slapdown_PlaceSpriteFile[];
 void espZRotSet(u16, f32);
 void slapdown_PlaceBoardUpdate(omObjData *);
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern f32 slapdown_PlayerX[];
 extern f32 slapdown_PlayerZ[];
 extern f32 slapdown_PlayerX5[];
@@ -186,10 +186,10 @@ void slapdown_EntryInit(void) {
 
 // Clear a player's pad input.
 void slapdown_PadClear(s32 playerNo) {
-    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
-    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
-    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
-    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
+    HuPadBtn[GwPlayer[playerNo].pad] = 0;
+    HuPadBtnDown[GwPlayer[playerNo].pad] = 0;
+    HuPadStkX[GwPlayer[playerNo].pad] = 0;
+    HuPadStkY[GwPlayer[playerNo].pad] = 0;
 }
 
 // Print the zoom and angle between two points (debug).
@@ -216,57 +216,57 @@ void slapdown_CameraDebug(s32 padNo) {
         osSyncPrintf("\n ConNo False! \n");
         return;
     }
-    if (D_800CDA7C_main[pad] & 0x400) {
+    if (HuPadBtn[pad] & 0x400) {
         for (i = 0; i < 1; i++) {
             CRotM[i].x = slapdown_AngleAdd(CRotM[i].x, 1.0f);
         }
     }
-    if (D_800CDA7C_main[pad] & 0x800) {
+    if (HuPadBtn[pad] & 0x800) {
         for (i = 0; i < 1; i++) {
             CRotM[i].x = slapdown_AngleAdd(CRotM[i].x, -1.0f);
         }
     }
-    if (D_800CDA7C_main[pad] & 0x200) {
+    if (HuPadBtn[pad] & 0x200) {
         for (i = 0; i < 1; i++) {
             CRotM[i].y = slapdown_AngleAdd(CRotM[i].y, 1.0f);
         }
     }
-    if (D_800CDA7C_main[pad] & 0x100) {
+    if (HuPadBtn[pad] & 0x100) {
         for (i = 0; i < 1; i++) {
             CRotM[i].y = slapdown_AngleAdd(CRotM[i].y, -1.0f);
         }
     }
-    if ((u16)D_800CDA7C_main[pad] & 0x8000) {
+    if ((u16)HuPadBtn[pad] & 0x8000) {
         for (i = 0; i < 1; i++) {
             CZoomM[i] += 10.0f;
         }
     }
-    if (D_800CDA7C_main[pad] & 0x4000) {
+    if (HuPadBtn[pad] & 0x4000) {
         for (i = 0; i < 1; i++) {
             CZoomM[i] -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[pad] & 2) {
+    if (HuPadBtn[pad] & 2) {
         for (i = 0; i < 1; i++) {
             CenterM[i].x -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[pad] & 1) {
+    if (HuPadBtn[pad] & 1) {
         for (i = 0; i < 1; i++) {
             CenterM[i].x += 10.0f;
         }
     }
-    if (D_800CDA7C_main[pad] & 8) {
+    if (HuPadBtn[pad] & 8) {
         for (i = 0; i < 1; i++) {
             CenterM[i].y += 10.0f;
         }
     }
-    if (D_800CDA7C_main[pad] & 4) {
+    if (HuPadBtn[pad] & 4) {
         for (i = 0; i < 1; i++) {
             CenterM[i].y -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[pad] & 0x2000) {
+    if (HuPadBtn[pad] & 0x2000) {
         osSyncPrintf("\n");
         for (i = 0; i < 1; i++) {
             osSyncPrintf("CameraNo / %d   Zoom / %f\n", i, CZoomM[i]);
@@ -425,11 +425,11 @@ extern SlapdownCpuRate slapdown_ComRate[];
 void slapdown_ComPress(omObjData *obj) {
     if (slapdown_CardMatches == 1 && slapdown_Timer < 50) {
         if ((rand8() + rand8()) % slapdown_ComRate[GwPlayer[obj->work[0]].cpu_difficulty].rightCardOdds == 0 || slapdown_Timer < 2) {
-            D_800D5558_main[obj->work[3]] |= 0x8000;
+            HuPadBtnDown[obj->work[3]] |= 0x8000;
         }
     } else {
         if ((rand8() + rand8()) % slapdown_ComRate[GwPlayer[obj->work[0]].cpu_difficulty].otherOdds == 0) {
-            D_800D5558_main[obj->work[3]] |= 0x8000;
+            HuPadBtnDown[obj->work[3]] |= 0x8000;
         }
     }
 }
@@ -464,7 +464,7 @@ void slapdown_PlayerUpdate(omObjData *obj) {
                 if (slapdown_Timer > 0) {
                     for (i = 0; i < 4; i++) {
                         if (*(s32 *)&players[i]->motion == 0) {
-                            if (D_800D5558_main[objs[i]->work[3]] & 0x8000) {
+                            if (HuPadBtnDown[objs[i]->work[3]] & 0x8000) {
                                 players[i]->press = 1;
                             }
                         }
@@ -743,7 +743,7 @@ void slapdown_PlayerCreate(omObjData *obj) {
     SlapdownPlayer *player = &slapdown_Player[obj->work[0]];
     s8 chr = GwPlayer[obj->work[0]].chr;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2A9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2A9);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
@@ -1544,7 +1544,7 @@ void slapdown_ExitWait(omObjData *obj) {
 
 // Fade out and leave early when asked to.
 void slapdown_QuitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = slapdown_ExitWait;
         HuAudSeqFadeOut(30);
@@ -1748,9 +1748,9 @@ void slapdown_Setup(void) {
     HmfLightDirSet(1, -41.0f, 70.0f, 87.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, -41.0f, 70.0f, 87.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(slapdown_PreloadCharFile, 0);
     GMesPreload(slapdown_PreloadCharFile, 1);
     omAddObj(1000, 0, 0, -1, slapdown_Start);

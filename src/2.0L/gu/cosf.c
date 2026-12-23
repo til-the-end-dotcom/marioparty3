@@ -26,7 +26,7 @@ static const du pihi = { { 0x400921FB, 0x50000000 } };
 static const du pilo = { { 0x3E6110B4, 0x611A6263 } };
 static const fu zero = { 0x00000000 };
 
-extern f32 D_800A8700_main; // __libm_qnan_f
+extern f32 __libm_qnan_f; // __libm_qnan_f
 
 #define COSF_ROUND(d) (s32)(((d) >= 0.0) ? ((d) + 0.5) : ((d) - 0.5))
 
@@ -60,7 +60,7 @@ f32 cosf(f32 x) {
         return -(f32)result;
     }
     if (x != x) {
-        return D_800A8700_main;
+        return __libm_qnan_f;
     }
     return zero.f;
 }

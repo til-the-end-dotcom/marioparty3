@@ -694,13 +694,13 @@ void MBDPartnerAttackExec(s32 lane) {
         HuPrcChildLink(proc, MBDCameraZoomMotStart(1.0f));
 
         while (HuPrcChildGet(proc) != 0) {
-            HuSndMusVolSet(D_800CDBC8_main, volume);
+            HuSndMusVolSet(HuAudSeqId, volume);
             volume = ((volume - 5) > 0) ? (volume - 5) : (0);
             HuPrcVSleep();
         }
 
-        HuSndMusPause(D_800CDBC8_main);
-        HuSndMusVolSet(D_800CDBC8_main, 0x7F);
+        HuSndMusPause(HuAudSeqId);
+        HuSndMusVolSet(HuAudSeqId, 0x7F);
         jingle = HuAudSubSeqPlay(0x17);
         MBDPlayerVibrate(0, 2);
         MBDPlayerVibrate(1, 2);
@@ -986,7 +986,7 @@ void MBDPartnerAttackExec(s32 lane) {
 
         if (jingle != (-1)) {
             HuSndMusFadeOut(jingle, 0x1E);
-            HuSndMusResume(D_800CDBC8_main, 0x5A);
+            HuSndMusResume(HuAudSeqId, 0x5A);
         }
     }
 
@@ -1393,17 +1393,17 @@ void sMBDPartnerDescProc(void) {
     helpWin3 = MBDHelpWinPosCreate(4, 0xBC, 0);
 
     while (1) {
-        if (D_800C9520_main[playerPad] & B_BUTTON) {
+        if (ContBtnDown[playerPad] & B_BUTTON) {
             break;
         }
-        if (D_800D0590_main[playerPad] & 1) {
+        if (ContBtnRep[playerPad] & 1) {
             page++;
             page %= 12;
             HuWinMesClear(winId);
             HuWinMesSet(winId, mbdPartnerChoiceMes[page], -1, -1);
             HuWinPortraitChange(winId, mbdPartnerChoiceSpeaker[page]);
         }
-        if (D_800D0590_main[playerPad] & 2) {
+        if (ContBtnRep[playerPad] & 2) {
             page--;
             if (page < 0) {
                 page = 0xB;

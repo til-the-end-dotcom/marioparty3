@@ -67,8 +67,8 @@
 // Process *MBScissorWipeOut(void);
 // Process *MBScissorWipeIn(void);
 // s32 MBStatusColorGet(s32);
-// void func_800F70F8_shared_board(void);
-// void func_800F7108_shared_board(void);
+// void MBStatusItemIconShow(void);
+// void MBStatusItemIconHide(void);
 // void MBItemMasuToadExec(void);
 // void MBItemMasuKoopaExec(void);
 // void MBNextPlayerTurn(void);
@@ -95,7 +95,7 @@
 // void MBCameraViewSnap(Vec *);
 // void HuAudSeqVolFadeOut(s32);
 // Process *MBMgCallDuelCreate(s32, s32);
-// void func_800E2260_shared_board(s32, char *);
+// void MBPlayerNameCopy(s32, char *);
 // Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
 // void MBExitOvlSet(s32 arg0, s16 arg1, s16 arg2);
 // void MBExit(void);
@@ -115,7 +115,7 @@
 // void MBItemViewExec(s32);
 // void MBMasuSprDispOn(void);               /* extern */
 // void MBMasuSprDispOff(void);               /* extern */
-// void func_800F884C_shared_board(void);              /* extern */
+// void MBOvlBoardEnd(void);              /* extern */
 // UnkBoard2 *MBArrowCreate(s32 arg0);
 // void MBModelAttrSetDispOff(Object*);
 // void MBModelMotionWait(Object* arg0);
@@ -275,7 +275,7 @@
 // void MBKSuitMotionSet(s16, s32);
 // f32 MBVecAngleGet(Vec*);
 // void MBKSuitMotionShiftSet(s16, s16, s16, s32);
-// void func_800ECF9C_shared_board(s16);
+// void MBWinComWaitSpeedSet(s16);
 // void MBSaveInit(void);
 // void MBWinComWaitSet(s32);
 // s32 MBWinComWaitGet(void);
@@ -311,7 +311,7 @@
 // void MBStatusHideAll(void);              /* extern */
 // void sMBCameraFocusProc(void);           /* extern */
 // void sMBExitProc(void);           /* extern */
-// void func_800FF0F8_shared_board(void);           /* extern */
+// void MBMapViewExitProc(void);           /* extern */
 // void sMBPadProc(void);           /* extern */
 // void MBGuidePosSet(UnkMBGuideData*, s16, s16);
 // Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
@@ -330,55 +330,55 @@
 // UnkMBGuideData* MBGuideCreate(u32* arg0, s32 arg1);
 // void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3);
 // void MBGuideKill(UnkMBGuideData* arg0);
-// extern s16 D_800CE198_main;
-// extern f32 D_801056E8_shared_board;
-// extern Vec2f D_801056EC_shared_board;
+// extern s16 mbBoardMusId;
+// extern f32 mbMapScrollSaveZoom;
+// extern Vec2f mbMapScrollSavePos;
 // extern s32 mbWalkNum;
-// extern s16 D_80105706_shared_board;
+// extern s16 mbMapFullStat;
 // extern s16 mbWinAnyPlayerF;
-// extern s32 D_80102CB0_shared_board;
-// extern s32 D_80102CB4_shared_board;
+// extern s32 mbItemSelComSlot;
+// extern s32 mbItemScaleEffNo;
 // extern s32 D_80101040_shared_board[];
-// extern s16 D_801010E8_shared_board[][2];
+// extern s16 mbItemSelPosTbl[][2];
 // extern s32 (*MBItemFunctions[])(void);
 // extern s16 mbItemCursorGrpId;
 // extern s16 mbWinId;
-// extern UnkBoard7 D_80104A00_shared_board[64];
-// extern s32 D_80105200_shared_board;
-// extern s32 D_80101B40_shared_board[];
-// extern s16 D_800D6A48_main;
+// extern UnkBoard7 mbBoardSprTbl[64];
+// extern s32 mbBoardSprNum;
+// extern s32 mbOvlCallIdTbl[];
+// extern s16 mbOvlExitF;
 // extern s16 mbDlgWinId;
-// extern f32 D_80105650_shared_board;
-// extern Object* D_80105628_shared_board;
-// extern s32 D_80101490_shared_board[];
-// extern Object* D_801011FC_shared_board;
-// extern s16 D_80101480_shared_board;
+// extern f32 mbItemMasuSpinAngle;
+// extern Object* mbItemMasuGiveModel;
+// extern s32 mbWinComWaitTbl[];
+// extern Object* mbKSuitModel;
+// extern s16 mbDlgWinTabSize;
 // extern s16 mbItemCursorGrpId;
 // extern void (*D_80101B64_shared_board)(void);
-// extern void (*D_80101B68_shared_board)(void);
-// extern void (*D_80101B6C_shared_board)(void);
-// extern s16 D_80105664_shared_board;
-// extern s16 D_80105666_shared_board;
-// extern u8 D_80101DE8_shared_board[][3];
+// extern void (*mbKinokoEffKillHook)(void);
+// extern void (*mbHatenaFunc)(void);
+// extern s16 mbExitReq;
+// extern s16 mbExitMusFadeF;
+// extern u8 mbTurnTierTbl[][3];
 // extern u8* D_80102DCC_shared_board;
-// extern HvqHeader* D_80102DD0_shared_board;
+// extern HvqHeader* mbBackHvqHeader;
 // extern Addr D_101358;
 // extern Addr D_101398;
 // extern s16 MTXBufNum;
 // extern Mtx* MTXBuf;
 // extern u16 gTotalSpaces;
-// extern s16 D_80105260_shared_board;
-// extern u16 D_80105262_shared_board;
-// extern u8 D_80101308_shared_board[]; //u8 array that links space type to render type
-// extern Gfx D_801013D8_shared_board[];
-// extern u8* D_80105220_shared_board[]; //space form images
-// extern f32 D_80105290_shared_board[];
-// extern s32 D_801052B0_shared_board;
-// extern u8 (*D_801012C4_shared_board)[SPACES_MAX];
-// extern u8* D_80103138_shared_board;
-// extern OSMesgQueue D_80104880_shared_board;
-// extern OSMesgQueue D_80104928_shared_board;
-// extern OSMesgQueue D_801049D0_shared_board;
+// extern s16 mbMasuBmpMode;
+// extern u16 mbMasuDispF;
+// extern u8 mbMasuRenderTypeTbl[]; //u8 array that links space type to render type
+// extern Gfx mbMasuDrawDL[];
+// extern u8* mbMasuBmpTbl[]; //space form images
+// extern f32 mbMasuArrowAngleTbl[];
+// extern s32 mbMasuArrowAngleNum;
+// extern u8 (*mbMasuTypeList)[SPACES_MAX];
+// extern u8* mbBackFileHeader;
+// extern OSMesgQueue mbBackDecodeQueue;
+// extern OSMesgQueue mbBackDecodeMesgQ;
+// extern OSMesgQueue mbBackSyncQueue;
 // extern s32 D_800D41B0_main[];
 // extern s32 mbCharNameMesTbl[];
 // extern void (*MBItemSubFunctions[22])(void); //size based on MB1_ObjectSetup (calls to MBItemHookSet)
@@ -388,45 +388,45 @@
 // extern s32 D_80105638_shared_board;
 // extern LinkData* mbMasuLinkData;
 // extern SpaceData* mbMasuData;
-// extern u8 D_80105268_shared_board[];
+// extern u8 mbMasuTypeNumTbl[];
 // extern s32 D_801055F8_shared_board;
 // extern s32 mbItemMasuKoopaTbl[]; //randomly generated items
 // extern s32 mbItemSelNo;
-// extern s32 D_8010197C_shared_board[]; //item mainFS ID array
+// extern s32 mbItemSprFileTbl[]; //item mainFS ID array
 
-// extern u8 D_801014C0_shared_board[];
+// extern u8 mbPlayerRandWeightTbl[];
 // #define SHARED_BOARD_UNK_SIZE_0 4
 // extern s16 D_801055FC_shared_board[SHARED_BOARD_UNK_SIZE_0];
 // extern s16 D_80105608_shared_board[SHARED_BOARD_UNK_SIZE_0][3];
 // extern s16 D_80101908_shared_board[];
-// extern s32 D_80101788_shared_board;
-// extern s32 D_8010178C_shared_board;
-// extern char D_800D5218_main[];
+// extern s32 mbStatusVsPlayerNo1;
+// extern s32 mbStatusVsPlayerNo2;
+// extern char omDbgStrBuf[];
 // extern s16 kakusiMasuCoin;
 // extern s16 kakusiMasuStar;
 // extern s16 kakusiMasuItem;
-// extern s16 D_80105588_shared_board[];
-// extern RGB D_8010188C_shared_board[];
+// extern s16 mbStatusSprResNo[];
+// extern RGB mbStatusColorTbl[];
 // extern s8 HmfPauseF;
-// extern s32 D_80101780_shared_board;
-// extern s16 D_801018E4_shared_board[17][2];
-// extern s32 D_80101790_shared_board;
-// extern f32 D_801055C8_shared_board;
-// extern s16 D_801055E4_shared_board;
-// extern Vec2f D_801055CC_shared_board;
-// extern Vec2f D_801055DC_shared_board;
-// extern Vec2f D_801055D4_shared_board;
+// extern s32 mbStatusPairNo1;
+// extern s16 mbStatusSprPosTbl[17][2];
+// extern s32 mbStatusItemIconDispF;
+// extern f32 mbStatusSprScale;
+// extern s16 mbStatusMoveTime;
+// extern Vec2f mbVsSprPos;
+// extern Vec2f mbStatusMoveAccel;
+// extern Vec2f mbVsSprVel;
 // extern s16 PlayerBoardStatusRootPosition[8][2];
-// extern Process* D_80105580_shared_board;
-// extern s16 D_801055C2_shared_board;
-// extern s16 D_801055C4_shared_board;
-// extern s32 D_80101784_shared_board;
+// extern Process* mbStatusProc;
+// extern s16 mbVsSprGrp;
+// extern s16 mbVsSprResNo;
+// extern s32 mbStatusPairNo2;
 // extern BoardStatus mbStatusData[MB_MAX_PLAYERS]; //TODO: this is 4 right? not 5?
-// extern UnkBoard D_80105718_shared_board[16];
-// extern omObjData* D_801055E8_shared_board[];
+// extern UnkBoard mbUnusedSlotTbl[16];
+// extern omObjData* mbCoinTakeObj[];
 // extern s32 D_80101F30_shared_board[3];
-// extern s32 D_80101944_shared_board[]; //mainFS ids for character images
-// extern s32 D_801019D0_shared_board[];
+// extern s32 mbStatusCharFileTbl[]; //mainFS ids for character images
+// extern s32 mbStatusAnimFileTbl[];
 // extern SpaceData* mbMasuData;
 // void MBVecRotateY(Vec *arg0, f32 arg1);
 // typedef struct Vec2s {

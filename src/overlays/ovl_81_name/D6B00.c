@@ -15,11 +15,11 @@ typedef struct Name81Alloc {
     /* 0x0C */ Vec *points;
 } Name81Alloc; // sizeof 0x10
 
-extern s32 D_800A12C4_main;
-extern s32 D_800A12C0_main;
+extern s32 mbWinComWaitSetting;
+extern s32 mbWinComWait;
 extern s32 mbdChoicePlayerNum;
 extern UnkBoard mbdMotionEndShiftObjs[16];
-extern u16 D_800D5558_main[];
+extern u16 HuPadBtnDown[];
 extern Name81Slot mbdLandSlots[];
 
 void sMBDWinComWaitNextSet(s32);
@@ -38,18 +38,18 @@ f32 MBDVecAngleGet(Vec *);
 
 // Set the message speed.
 void MBDMesSpeedSet(s32 speed) {
-    D_800A12C4_main = speed;
+    mbWinComWaitSetting = speed;
     sMBDWinComWaitNextSet(speed);
 }
 
 // Get the message speed.
 s32 MBDMesSpeedGet(void) {
-    return D_800A12C4_main;
+    return mbWinComWaitSetting;
 }
 
 // Set how long a computer player waits before the next window.
 void sMBDWinComWaitNextSet(s32 wait) {
-    D_800A12C0_main = wait;
+    mbWinComWait = wait;
 }
 
 // Wait for one player to close the window.
@@ -87,14 +87,14 @@ void sMBDWinInputExec(s32 winId, s32 playerNo, s32 textF) {
 
     if (hasCom != 0) {
         HuWinAttrChange(winId, 2, 2);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        D_800A12C0_main = D_800A12C4_main;
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        mbWinComWait = mbWinComWaitSetting;
     } else {
         HuWinComKeyGet(inputs[0], inputs[1], inputs[2], inputs[3]);
     }
@@ -107,7 +107,7 @@ void sMBDWinInputExec(s32 winId, s32 playerNo, s32 textF) {
         while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
             HuPrcVSleep();
         }
-        D_800CC69C_main[winId].unk20 = 7;
+        HuWinData[winId].unk20 = 7;
     }
     HuWinComKeyReset();
 }
@@ -148,14 +148,14 @@ void sMBDWinPairInputExec(s32 winId, s32 playerNo1, s32 playerNo2, s32 textF) {
         HuWinComKeyGet(inputs[0], inputs[1], inputs[2], inputs[3]);
     } else {
         HuWinAttrChange(winId, 2, 2);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], D_800A12C0_main);
-        D_800A12C0_main = D_800A12C4_main;
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        HuWinComKeyWait(inputs[0], inputs[1], inputs[2], inputs[3], mbWinComWait);
+        mbWinComWait = mbWinComWaitSetting;
     }
 
     if (textF == 0) {
@@ -166,7 +166,7 @@ void sMBDWinPairInputExec(s32 winId, s32 playerNo1, s32 playerNo2, s32 textF) {
         while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
             HuPrcVSleep();
         }
-        D_800CC69C_main[winId].unk20 = 7;
+        HuWinData[winId].unk20 = 7;
     }
     HuWinComKeyReset();
 }
@@ -202,14 +202,14 @@ void sMBDWinAnyInputExec(s32 winId, s32 textF) {
 
     if (i == mbdChoicePlayerNum) {
         HuWinAttrChange(winId, 2, 2);
-        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        D_800A12C0_main = D_800A12C4_main;
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, mbWinComWait);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, mbWinComWait);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, mbWinComWait);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, mbWinComWait);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, mbWinComWait);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, mbWinComWait);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, mbWinComWait);
+        mbWinComWait = mbWinComWaitSetting;
         if (textF == 0) {
             while (HuWinStatGet(winId) != 0) {
                 HuPrcVSleep();
@@ -218,7 +218,7 @@ void sMBDWinAnyInputExec(s32 winId, s32 textF) {
             while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
                 HuPrcVSleep();
             }
-            D_800CC69C_main[winId].unk20 = 7;
+            HuWinData[winId].unk20 = 7;
         }
     } else {
         for (i = 0; i < mbdChoicePlayerNum; i++) {
@@ -239,7 +239,7 @@ void sMBDWinAnyInputExec(s32 winId, s32 textF) {
             while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
                 HuPrcVSleep();
             }
-            D_800CC69C_main[winId].unk20 = 7;
+            HuWinData[winId].unk20 = 7;
         }
     }
     HuWinComKeyReset();
@@ -307,7 +307,7 @@ void sMBDMotionEndShiftMain(omObjData *obj) {
 
     follow = &mbdMotionEndShiftObjs[obj->work[0]];
     if (HmfModelData[follow->unk_04->omObj1->model[0]].unk40 ==
-        D_800CCF58_main[HmfModelData[follow->unk_04->omObj1->model[0]].unk02].unk02) {
+        Hu3DMotionData[HmfModelData[follow->unk_04->omObj1->model[0]].unk02].unk02) {
         MBDMotionShiftSet(follow->unk_04, follow->unk_00, 0, 0xA, (u16)follow->unk_02);
         follow->unk_04 = NULL;
         follow->unk_08 = NULL;
@@ -403,7 +403,7 @@ void MBDPlayerAcceptWait(void) {
     while (1) {
         for (i = 0; i < 2; i++) {
             if (!(GwPlayer[i].stat & 1) &&
-                (D_800D5558_main[GwPlayer[i].pad] & (A_BUTTON | B_BUTTON))) {
+                (HuPadBtnDown[GwPlayer[i].pad] & (A_BUTTON | B_BUTTON))) {
                 break;
             }
         }
@@ -436,7 +436,7 @@ void MBDPlayerAcceptWaitMes(void) {
     while (1) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             if (!(GwPlayer[i].stat & 1) &&
-                (D_800D5558_main[GwPlayer[i].pad] & (A_BUTTON | B_BUTTON))) {
+                (HuPadBtnDown[GwPlayer[i].pad] & (A_BUTTON | B_BUTTON))) {
                 break;
             }
         }

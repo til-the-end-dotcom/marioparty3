@@ -26,9 +26,9 @@ typedef struct MesChkEntry {
 
 extern MesChkEntry mesChk_EntryTbl[];
 extern u16 omdispinfo;
-extern s16 D_800A1786_main;
-extern u8 D_800CD280_main;
-extern u16 D_800D530C_main;
+extern s16 omDbgWinNo;
+extern u8 Hu3DBGColorF;
+extern u16 omSysExitReq;
 extern u16 mesChk_ExitF;
 extern void HmfSprInit(s32);
 extern void pfWinClose(s16);

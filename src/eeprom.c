@@ -2,7 +2,7 @@
 #include "siman.h"
 
 // Save data on the 16 kbit EEPROM: an 8 byte "HUDSON" signature, a 0x18 byte common block, then 3 save files
-// of 0x2A0 bytes from offset 0x20. D_800D0E50_main is the buffer of one save file, D_800AC7F1_main the file
+// of 0x2A0 bytes from offset 0x20. HuEepromBuf is the buffer of one save file, HuEepromBoxNo the file
 // it holds. All EEPROM work runs on the controller (SI) thread.
 
 #define SAVE_FILE_HEADER_SIZE 0x20
@@ -31,13 +31,13 @@ typedef struct unkfunc_8007EE0C {
     OSMesgQueue *mesgQueue;
 } unkfunc_8007EE0C;
 
-extern u8 D_80097710_main[];
-extern u8 D_800D0450_main[];
-extern u8 D_800AC7F0_main;
-extern u8 D_800AC7F1_main;
-extern u8 D_800D0E50_main[];
+extern u8 HuEepromSigTbl[];
+extern u8 HuEepromCommonBuf[];
+extern u8 HuEepromBoxValidF;
+extern u8 HuEepromBoxNo;
+extern u8 HuEepromBuf[];
 extern u8 D_80097711_main;
-extern u8 D_800A1E81_main;
+extern u8 SLCurBoxNo;
 s32 ReadEepromBox(s8, u16, void *, u16);
 s32 _ReadEeprom(EepData *data);
 s32 _DestroyEeprom(void);
@@ -54,13 +54,13 @@ s32 _InitEeprom(s8 **outIsNew) {
     s32 isNew;
     s16 i;
 
-    D_800AC7F0_main = 0;
-    D_800AC7F1_main = 0xFF;
+    HuEepromBoxValidF = 0;
+    HuEepromBoxNo = 0xFF;
     isNew = 0;
-    probe = osEepromProbe(&D_800CE1A0_main);
+    probe = osEepromProbe(&siEventMesgQ);
     if ((probe) == 0) {
         for (i = 0; i < 4; i++) {
-            probe = osEepromProbe(&D_800CE1A0_main);
+            probe = osEepromProbe(&siEventMesgQ);
             if (probe != 0) {
                 break;
             }
@@ -71,27 +71,27 @@ s32 _InitEeprom(s8 **outIsNew) {
 
     ASSERT(probe == EEPROM_TYPE_16K);
 
-    if (osEepromLongRead(&D_800CE1A0_main, 0, D_800D0E50_main, EEPROM_BLOCK_SIZE) != 0) {
+    if (osEepromLongRead(&siEventMesgQ, 0, HuEepromBuf, EEPROM_BLOCK_SIZE) != 0) {
         return EEPROM_TYPE_16K;
     }
 
     i = 0;
-    if (D_80097710_main[i] != 0) {
+    if (HuEepromSigTbl[i] != 0) {
         while (1) {
-            if (D_800D0E50_main[i] != D_80097710_main[i]) {
+            if (HuEepromBuf[i] != HuEepromSigTbl[i]) {
                 isNew = 1;
                 // Write "HUDSON\0\0" header
                 for (i = 0; i < EEPROM_BLOCK_SIZE; i++) {
-                    D_800D0E50_main[i] = D_80097710_main[i];
+                    HuEepromBuf[i] = HuEepromSigTbl[i];
                 }
 
                 // Write it again just to be sure
                 for (i = 0; i < EEPROM_BLOCK_SIZE; i++) {
-                    D_800D0E50_main[i] = D_80097710_main[i];
+                    HuEepromBuf[i] = HuEepromSigTbl[i];
                 }
 
                 ClearCommonBuf();
-                WriteEeprom(&D_800CE1A0_main, 1, D_800D0450_main, 0x18);
+                WriteEeprom(&siEventMesgQ, 1, HuEepromCommonBuf, 0x18);
 
                 for (i = 0; i < 3; i++) {
                     if (ClearEepromBox(i)) {
@@ -100,17 +100,17 @@ s32 _InitEeprom(s8 **outIsNew) {
                 }
 
                 for (i = 0; i < 8; i++) {
-                    D_800D0E50_main[i] = D_80097710_main[i];
+                    HuEepromBuf[i] = HuEepromSigTbl[i];
                 }
 
-                if (WriteEeprom(&D_800CE1A0_main, 0, D_800D0E50_main, 8) == 0) {
+                if (WriteEeprom(&siEventMesgQ, 0, HuEepromBuf, 8) == 0) {
                     **outIsNew = isNew;
                     return 0;
                 }
                 return EEPROM_TYPE_16K;
             }
             i++;
-            if (D_80097710_main[i] == 0) {
+            if (HuEepromSigTbl[i] == 0) {
                 break;
             }
         }
@@ -132,7 +132,7 @@ s32 _WriteEeprom(EepData *data) {
     u16 alignedSize = (data->size + (data->eepFileOffset & 7) + 7) & ~7;
     u8 *alignedEepBuffer = (u8 *)((u32)data->eepromBuffer & ~7);
 
-    return (WriteEeprom(&D_800CE1A0_main, alignedOffset, alignedEepBuffer, alignedSize) != 0) * 2;
+    return (WriteEeprom(&siEventMesgQ, alignedOffset, alignedEepBuffer, alignedSize) != 0) * 2;
 }
 
 // Copies data into the file buffer and writes that range of save file box.
@@ -142,7 +142,7 @@ s32 WriteEepromBox2(s8 box, u16 offset, u8 *src, u16 size) {
     s16 i;
     s32 ret;
 
-    D_800AC7F0_main = 0;
+    HuEepromBoxValidF = 0;
     if (offset < 8) {
         return 2;
     }
@@ -150,14 +150,14 @@ s32 WriteEepromBox2(s8 box, u16 offset, u8 *src, u16 size) {
         if (offset + i >= 0x800) {
             break;
         }
-        D_800D0E50_main[offset + i] = src[i];
+        HuEepromBuf[offset + i] = src[i];
     }
     data.eepFileOffset = (box * SAVE_FILE_SIZE) + offset + SAVE_FILE_HEADER_SIZE;
-    data.eepromBuffer = D_800D0E50_main + offset;
+    data.eepromBuffer = HuEepromBuf + offset;
     data.size = size;
     ret = RequestSIFunction(&mesg, &_WriteEeprom, &data, 1);
     if (ret == 0) {
-        D_800AC7F1_main = box;
+        HuEepromBoxNo = box;
     }
     return ret;
 }
@@ -167,35 +167,35 @@ void WriteEepromBox(s8 saveFileIndex) {
     unkMesg mesg;
     EepData data;
 
-    D_800AC7F0_main = 0;
+    HuEepromBoxValidF = 0;
     data.eepFileOffset = (saveFileIndex * SAVE_FILE_SIZE) + SAVE_FILE_HEADER_SIZE;
-    data.eepromBuffer = D_800D0E50_main;
+    data.eepromBuffer = HuEepromBuf;
     data.size = SAVE_FILE_SIZE;
     if (RequestSIFunction(&mesg, &_WriteEeprom, &data, 1) == 0) {
-        D_800AC7F1_main = saveFileIndex;
+        HuEepromBoxNo = saveFileIndex;
     }
 }
 
-// Copies data into the buffer as save file box, first reading file D_800A1E81_main (probably the
+// Copies data into the buffer as save file box, first reading file SLCurBoxNo (probably the
 // current file) if another is held. Nothing is written until WriteEepromBox.
 void WriteEepromBoxBuf(s8 box, u16 offset, u8 *src, u16 size) {
     s16 i;
 
-    if (box != D_800AC7F1_main) {
-        ReadEepromBox(D_800A1E81_main | 0x80, 0, NULL, 0x2A0);
-        D_800AC7F1_main = box;
+    if (box != HuEepromBoxNo) {
+        ReadEepromBox(SLCurBoxNo | 0x80, 0, NULL, 0x2A0);
+        HuEepromBoxNo = box;
     }
     for (i = 0; i < size; i++) {
         if (offset + i >= 0x800) {
             break;
         }
-        D_800D0E50_main[offset + i] = src[i];
+        HuEepromBuf[offset + i] = src[i];
     }
 }
 
 // Reads a range, widened to whole 8 byte blocks. Returns 2 on failure.
 s32 _ReadEeprom(EepData *data) {
-    if (osEepromLongRead(&D_800CE1A0_main, data->eepFileOffset >> 3, data->eepromBuffer, (u16)((data->size + (data->eepFileOffset & 7) + 7) & ~7)) != 0) {
+    if (osEepromLongRead(&siEventMesgQ, data->eepFileOffset >> 3, data->eepromBuffer, (u16)((data->size + (data->eepFileOffset & 7) + 7) & ~7)) != 0) {
         return 2;
     }
     return 0;
@@ -208,19 +208,19 @@ s32 ReadEepromBox(s8 box, u16 offset, void *dst, u16 size) {
     EepData data;
     s32 ret;
 
-    if (box != D_800AC7F1_main || D_800AC7F0_main == 0) {
+    if (box != HuEepromBoxNo || HuEepromBoxValidF == 0) {
         data.eepFileOffset = ((box & 0x7F) * SAVE_FILE_SIZE) + SAVE_FILE_HEADER_SIZE;
-        data.eepromBuffer = D_800D0E50_main;
+        data.eepromBuffer = HuEepromBuf;
         data.size = SAVE_FILE_SIZE;
         ret = RequestSIFunction(&mesg, &_ReadEeprom, &data, 1);
         if (ret != 0) {
             return ret;
         }
-        D_800AC7F0_main = 1;
-        D_800AC7F1_main = box;
+        HuEepromBoxValidF = 1;
+        HuEepromBoxNo = box;
     }
     if (!(box & 0x80)) {
-        bcopy(&D_800D0E50_main[offset], dst, size);
+        bcopy(&HuEepromBuf[offset], dst, size);
     }
     return 0;
 }
@@ -231,9 +231,9 @@ s32 WriteEepromCommonBuf(void *src) {
     EepData data;
     s32 ret;
 
-    bcopy(src, D_800D0450_main, 0x18);
+    bcopy(src, HuEepromCommonBuf, 0x18);
     data.eepFileOffset = 8;
-    data.eepromBuffer = D_800D0450_main;
+    data.eepromBuffer = HuEepromCommonBuf;
     data.size = 0x18;
     ret = RequestSIFunction(&mesg, &_WriteEeprom, &data, 1);
     if (ret != 0) {
@@ -249,13 +249,13 @@ s32 ReadEepromCommonBuf(void *dst) {
     s32 ret;
 
     data.eepFileOffset = 8;
-    data.eepromBuffer = D_800D0450_main;
+    data.eepromBuffer = HuEepromCommonBuf;
     data.size = 0x18;
     ret = RequestSIFunction(&mesg, &_ReadEeprom, &data, 1);
     if (ret != 0) {
         return ret;
     }
-    bcopy(D_800D0450_main, dst, 0x18);
+    bcopy(HuEepromCommonBuf, dst, 0x18);
     return 0;
 }
 
@@ -264,22 +264,22 @@ s32 ClearEepromBox(s8 box) {
     u8 zeros[8];
 
     memset(zeros, 0, 8);
-    return (WriteEeprom(&D_800CE1A0_main, (box * SAVE_FILE_SIZE + SAVE_FILE_HEADER_SIZE) >> 3, zeros, 8) != 0) * 2;
+    return (WriteEeprom(&siEventMesgQ, (box * SAVE_FILE_SIZE + SAVE_FILE_HEADER_SIZE) >> 3, zeros, 8) != 0) * 2;
 }
 
 // Zeroes the file buffer.
 void ClearBoxBuf(void) {
-    memset(D_800D0E50_main, 0, 0x2A0U);
+    memset(HuEepromBuf, 0, 0x2A0U);
 }
 
 // Zeroes the common block buffer.
 void ClearCommonBuf(void) {
-    memset(D_800D0450_main, 0, 0x18U);
+    memset(HuEepromCommonBuf, 0, 0x18U);
 }
 
 // Overwrites the first block, so the next start treats the EEPROM as new.
 s32 _DestroyEeprom(void) {
-    if (osEepromWrite(&D_800CE1A0_main, 0, &D_80097711_main) != 0) {
+    if (osEepromWrite(&siEventMesgQ, 0, &D_80097711_main) != 0) {
         return 2;
     }
     return 0;

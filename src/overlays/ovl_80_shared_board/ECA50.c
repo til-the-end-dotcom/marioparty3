@@ -27,7 +27,7 @@ typedef struct UnkTemp {
 extern UnkTemp mbModelFileTbl[];
 extern Object* mbModelHead;
 extern u16 mbModelNum;
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 extern s16 mbMotionUseTbl[128];
 
 static void sMBModelMain(omObjData *playerObj);
@@ -78,7 +78,7 @@ static s16 sMBMotionLink(s16 motion) {
 void MBModelInit(void) {
     mbModelHead = NULL;
     mbModelNum = 0;
-    D_80105706_shared_board = 1;
+    mbMapFullStat = 1;
     sMBMotionUseInit();
     MBModelShadowHeightSet(100.0f);
 }
@@ -204,7 +204,7 @@ static void sMBModelMain(omObjData *playerObj) {
     work = playerObj->data;
     object = work->object;
 
-    if ((D_800D6A90_main == 0) || (object->flags & 0x10)) {
+    if ((omAllPauseF == 0) || (object->flags & 0x10)) {
         if (object->velocity.z != 0.0f) {
             object->velocity.y += object->velocity.z;
             object->velocity.x = object->velocity.x + object->velocity.y;
@@ -227,7 +227,7 @@ static void sMBModelMain(omObjData *playerObj) {
     playerObj->scale.y = object->scale.y * work->scale * MBBackMdlScaleGet();
     playerObj->scale.z = object->scale.z * work->scale * MBBackMdlScaleGet();
 
-    if (!(D_80105706_shared_board & 1)) {
+    if (!(mbMapFullStat & 1)) {
         MBModelAttrSetDispOff(object);
         return;
     }
@@ -481,7 +481,7 @@ void MBMotionShiftSet(Object* object, s16 motionNo, s32 start, s32 blendTime, u1
 u16 MBMotionCheck(Object* object) {
     u16 ret = 0;
     
-    if (HmfModelData[object->omObj1->model[0]].unk40 == D_800CCF58_main[HmfModelData[object->omObj1->model[0]].unk02].unk02) {
+    if (HmfModelData[object->omObj1->model[0]].unk40 == Hu3DMotionData[HmfModelData[object->omObj1->model[0]].unk02].unk02) {
         ret = 1;
     }
     return ret;

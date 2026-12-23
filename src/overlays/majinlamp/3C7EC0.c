@@ -331,7 +331,7 @@ void majinLamp_ExecArrival(void) {
     HuSprPosSet(majinLamp_SprGrpId, 0, 160, 120);
     HuSprScaleSet(majinLamp_SprGrpId, 0, 50.0f, 50.0f);
     majinLamp_Player = MBPlayerGet(majinLamp_PlayerNo);
-    MBPlayerModelCreate(majinLamp_PlayerNoLow, D_80101734_shared_board[GwPlayer[majinLamp_PlayerNo].chr], 2);
+    MBPlayerModelCreate(majinLamp_PlayerNoLow, mbCharMotTbl[GwPlayer[majinLamp_PlayerNo].chr], 2);
     ({
         MajinLampMotTbl mot[2];
 
@@ -510,7 +510,7 @@ void majinLamp_ExecFlight(void) {
 void majinLamp_MainProc(void) {
     majinLamp_ExecArrival();
     majinLamp_ExecFlight();
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -526,9 +526,9 @@ void majinLamp_ExitAfterFade(omObjData *obj) {
     }
 }
 
-// Waits for D_800D530C_main, then switches to the exit.
+// Waits for omSysExitReq, then switches to the exit.
 void majinLamp_CheckExit(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         obj->func = majinLamp_ExitAfterFade;
     }
 }

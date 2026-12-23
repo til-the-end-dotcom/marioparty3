@@ -48,7 +48,7 @@ typedef struct MsMotTbl4 {
     s32 v[8][4];
 } MsMotTbl4;
 extern MsMotTbl4 mstory3_PlayerMotionTblWaluigi;
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern char *mstory3_PlayerFaceNamesWaluigi[];
 
 #define CAST(i) mstory3_ActorsWaluigi[i]
@@ -963,7 +963,7 @@ void mstory3_PlayerProcWaluigi(void) {
     CAST(0).motionSoundOn = 0;
     CAST(0).motionSound = 0x1F;
     chr = mstory3_PlayerChrWaluigi;
-    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     obj->model[3] = ModelRead3(0x1D000A, 0x2B9);
     obj->model[4] = ModelRead3(0x83, 0x2B9);
@@ -1128,14 +1128,14 @@ void mstory3_PlayerHoldCardWaluigi(omObjData *obj) {
     Hu3DMotionCopy(obj->model[1], obj->motion[4]);
     Hu3DMotionAttrChange(obj->model[1], 4, 4);
     Hu3DMotionSpeedSet(obj->model[1], 2.0f);
-    Hu3DMotionTimeSet(obj->model[1], D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02);
+    Hu3DMotionTimeSet(obj->model[1], Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02);
     do {
         frame = HmfModelData[obj->model[1]].unk40;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionCopy(obj->model[1], obj->motion[3]);
     Hu3DMotionAttrChange(obj->model[1], 4, 4);
-    Hu3DMotionTimeSet(obj->model[1], D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02);
+    Hu3DMotionTimeSet(obj->model[1], Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02);
     do {
         frame = HmfModelData[obj->model[1]].unk40;
         HuPrcVSleep();

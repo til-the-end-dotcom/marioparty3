@@ -133,7 +133,7 @@ typedef struct ModeselModelSlot {
     /* 0x04 */ char unk_04[0x28];
 } ModeselModelSlot; // sizeof 0x2C
 
-extern s8 D_800D2132_main;
+extern s8 pauseInfoDispF;
 void Hu3DFrameStepSet(f32);
 
 // Set up the camera, lights and object manager
@@ -165,7 +165,7 @@ void modesel_SceneSetup(void) {
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightColorSet(3, 0, 0, 0);
     HmfLightDirSet(1, 0.0f, 64.0f, 192.0f);
-    D_800D2132_main = 0;
+    pauseInfoDispF = 0;
     _ClearFlag(13);
 }
 

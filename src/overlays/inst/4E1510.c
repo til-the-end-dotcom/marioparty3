@@ -197,7 +197,7 @@ void inst_GuideLand(omObjData *obj) {
     s16 model = obj->model[0];
     f32 frame = HmfModelData[model].unk40;
 
-    if (frame >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (frame >= Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         Hu3DMotionCopy(model, obj->motion[3]);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         inst_OpenWindow();

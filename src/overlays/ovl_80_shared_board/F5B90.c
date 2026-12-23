@@ -3,9 +3,9 @@
 
 // The small centred help window that can be shown under board menus.
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 extern char D_80102180_shared_board[];
-extern s16 D_800D41C2_main;
+extern s16 mbHelpWinNum;
 
 s32 mbHelpWinMesTbl[] = {
     0x00003000,
@@ -68,13 +68,13 @@ static void sMBHelpWinClose(Unk3 *work) {
     work->winID = -1;
 }
 
-// Object update: keep the window open, but close it while D_800D6A90 is set
+// Object update: keep the window open, but close it while omAllPauseF is set
 // for windows that ask to be hidden then.
 static void sMBHelpWinMain(omObjData *obj) {
     Unk3 *work;
 
     work = (Unk3 *)obj->data;
-    if ((work->unk_01 == 1) && (D_800D6A90_main != 0)) {
+    if ((work->unk_01 == 1) && (omAllPauseF != 0)) {
         if (work->winID >= 0) {
             sMBHelpWinClose(work);
         }
@@ -84,7 +84,7 @@ static void sMBHelpWinMain(omObjData *obj) {
 }
 
 // Make a help window. Type picks the message, y its height on screen.
-// Type 6 also shows the number in D_800D41C2.
+// Type 6 also shows the number in mbHelpWinNum.
 Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable) {
     Unk3 *work;
     char *text;
@@ -105,7 +105,7 @@ Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable) {
         } else {
             text = HuMemMemoryAllocTemp(8);
             work->unk_0C = text;
-            sprintf(text, "\x03%2d\x08", D_800D41C2_main);
+            sprintf(text, "\x03%2d\x08", mbHelpWinNum);
             return work;
         }
     }

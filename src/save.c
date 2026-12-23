@@ -4,7 +4,7 @@
 // Access to the game work that is kept in the save: minigame unlocks and records,
 // per board play counts and the two sets of flags.
 
-extern s32 D_800B1A30_main;
+extern s32 GWContConnectedF;
 
 // Clear the common and story work and set their starting values.
 void GWInit(void) {
@@ -197,13 +197,13 @@ void GWBoardFlagClear(s32 flag) {
 // Remember whether controller 1 is answering. TRUE means it is, despite the name.
 void GWContErrorSet(void) {
     if (CheckControllerRead(0) != FALSE) {
-        D_800B1A30_main = TRUE;
+        GWContConnectedF = TRUE;
         return;
     }
-    D_800B1A30_main = FALSE;
+    GWContConnectedF = FALSE;
 }
 
 // The result of the last GWContErrorSet.
 s32 GWContErrorGet(void) {
-    return D_800B1A30_main;
+    return GWContConnectedF;
 }

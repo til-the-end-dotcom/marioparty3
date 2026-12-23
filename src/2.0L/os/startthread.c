@@ -3,8 +3,8 @@
 #include "PR/os_internal.h"
 
 extern OSThread *__osRunningThread;
-extern OSThread *D_800A2DB8_main;
-extern OSThread *D_800A2DBC_main;
+extern OSThread *__osRunQueue;
+extern OSThread *__osActiveQueue;
 void __osDequeueThread(OSThread **queue, OSThread *t);
 void __osEnqueueThread(OSThread **queue, OSThread *t);
 void __osEnqueueAndYield(OSThread **queue);
@@ -17,24 +17,24 @@ void osStartThread(OSThread *t) {
     switch (t->state) {
         case OS_STATE_WAITING:
             t->state = OS_STATE_RUNNABLE;
-            __osEnqueueThread(&D_800A2DB8_main, t);
+            __osEnqueueThread(&__osRunQueue, t);
             break;
         case OS_STATE_STOPPED:
-            if (t->queue == NULL || t->queue == &D_800A2DB8_main) {
+            if (t->queue == NULL || t->queue == &__osRunQueue) {
                 t->state = OS_STATE_RUNNABLE;
-                __osEnqueueThread(&D_800A2DB8_main, t);
+                __osEnqueueThread(&__osRunQueue, t);
             } else {
                 t->state = OS_STATE_WAITING;
                 __osEnqueueThread(t->queue, t);
-                __osEnqueueThread(&D_800A2DB8_main, __osPopThread(t->queue));
+                __osEnqueueThread(&__osRunQueue, __osPopThread(t->queue));
             }
             break;
     }
     if (__osRunningThread == NULL) {
         __osDispatchThread();
-    } else if (__osRunningThread->priority < D_800A2DB8_main->priority) {
+    } else if (__osRunningThread->priority < __osRunQueue->priority) {
         __osRunningThread->state = OS_STATE_RUNNABLE;
-        __osEnqueueAndYield(&D_800A2DB8_main);
+        __osEnqueueAndYield(&__osRunQueue);
     }
     __osRestoreInt(saveMask);
 }

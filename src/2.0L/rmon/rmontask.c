@@ -96,12 +96,12 @@ typedef struct {
     s32 object;
 } KKObjectRequestLT_;
 
-extern u8 D_800D1250_main[];
+extern u8 rmonReplyBuf[];
 void __rmonSendReply(void *reply, u32 replyLen, u32 replyType);
 
 int __rmonListThreads(KKHdrLT_ *req) {
     register KKObjectRequestLT_ *request = (KKObjectRequestLT_ *)req;
-    register KKObjsEventLT_ *reply = (KKObjsEventLT_ *)D_800D1250_main;
+    register KKObjsEventLT_ *reply = (KKObjsEventLT_ *)rmonReplyBuf;
 
     reply->object = (request->object == -1) ? 1002 : request->object;
     if (req->method == 1) {

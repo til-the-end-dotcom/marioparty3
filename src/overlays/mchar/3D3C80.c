@@ -20,7 +20,7 @@ void mChar_CameraReset(void);
 void mChar_ExitCheck(omObjData *);
 void CharVoiceInit(void);
 extern u16 omdispinfo;
-extern s16 D_800A1786_main;
+extern s16 omDbgWinNo;
 
 // Set up the viewer: camera, lights, models and objects.
 void mChar_OverlayMain(void) {
@@ -31,8 +31,8 @@ void mChar_OverlayMain(void) {
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     if (omdispinfo != 0) {
         omdispinfo = 0;
-        pfWinClose(D_800A1786_main);
-        D_800A1786_main = -1;
+        pfWinClose(omDbgWinNo);
+        omDbgWinNo = -1;
     }
     omAddObj(0x2710, 0, 0, -1, mChar_ExitCheck);
     HmfLightMaxSet(3);
@@ -45,7 +45,7 @@ void mChar_OverlayMain(void) {
     omAddObj(0x7D0, 10, 10, -1, mChar_ModelSetup);
     omAddObj(0x7D0, 0, 0, -1, mChar_CameraControl);
     WipeCreateIn(0, 0x10);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     Hu3DBGColorSet(0xC0, 0xE0, 0xFF);
     CharVoiceInit();
 }
@@ -412,7 +412,7 @@ void mChar_Control(void) {
             Hu3DMotionAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 2, 2);
         }
     }
-    if ((u16)D_800D0590_main[0] & 0x8000) {
+    if ((u16)ContBtnRep[0] & 0x8000) {
         mChar_MotionIndex++;
         if (mChar_MotionIndex >= 160) {
             mChar_MotionIndex = 0;
@@ -420,7 +420,7 @@ void mChar_Control(void) {
         mChar_MotionChange(mChar_MotionIndex);
         CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
-    if ((u16)D_800D0590_main[0] & 0x4000) {
+    if ((u16)ContBtnRep[0] & 0x4000) {
         mChar_MotionIndex--;
         if (mChar_MotionIndex < 0) {
             mChar_MotionIndex = 159;
@@ -428,10 +428,10 @@ void mChar_Control(void) {
         mChar_MotionChange(mChar_MotionIndex);
         CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
-    if (D_800D5558_main[0] & 0x1000) {
+    if (HuPadBtnDown[0] & 0x1000) {
         mChar_StartPressCount++;
     }
-    if (D_800D5558_main[0] & 4) {
+    if (HuPadBtnDown[0] & 4) {
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
         model = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         mChar_ModelPart++;
@@ -447,7 +447,7 @@ void mChar_Control(void) {
         other->unk05 = model->unk05;
         other->unk04 = model->unk04;
     }
-    if (D_800D5558_main[0] & 2) {
+    if (HuPadBtnDown[0] & 2) {
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
         mChar_ModelIndex++;
         if (mChar_ModelIndex >= 8) {
@@ -458,7 +458,7 @@ void mChar_Control(void) {
         Hu3DMotionAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 2, 2);
         CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
-    if (D_800D5558_main[0] & 1) {
+    if (HuPadBtnDown[0] & 1) {
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
         mChar_ModelIndex--;
         if (mChar_ModelIndex < 0) {
@@ -469,20 +469,20 @@ void mChar_Control(void) {
         Hu3DMotionAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 2, 2);
         CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
-    if ((u16)D_800D0590_main[1] & 0xC000) {
+    if ((u16)ContBtnRep[1] & 0xC000) {
         model = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
-        if ((u16)D_800D0590_main[1] & 0x4000) {
+        if ((u16)ContBtnRep[1] & 0x4000) {
             model->unk03 |= 4;
         }
         model->unk03 &= ~1;
-        model->unk40 = Hu3DMotionTimeNext(&D_800CCF58_main[model->unk02], model->unk03, model->unk40, model->unk48, 2.0f * model->unk44);
-        model->unk4C = Hu3DMotionTimeNext(&D_800CCF58_main[model->unk04], model->unk05, model->unk4C, model->unk54, 2.0f * model->unk50);
+        model->unk40 = Hu3DMotionTimeNext(&Hu3DMotionData[model->unk02], model->unk03, model->unk40, model->unk48, 2.0f * model->unk44);
+        model->unk4C = Hu3DMotionTimeNext(&Hu3DMotionData[model->unk04], model->unk05, model->unk4C, model->unk54, 2.0f * model->unk50);
         model->unk03 = (model->unk03 & ~4) | 1;
     }
-    if (((u16)D_800CDA7C_main[0] & 0x30) == 0x30) {
+    if (((u16)HuPadBtn[0] & 0x30) == 0x30) {
         mChar_ExitF = 1;
     }
-    if (D_800D5558_main[1] & 0x1000) {
+    if (HuPadBtnDown[1] & 0x1000) {
         mChar_DebugPrintF = !mChar_DebugPrintF;
     }
     if (mChar_DebugPrintF != 0) {
@@ -560,26 +560,26 @@ void mChar_CameraControl(omObjData *obj) {
     f32 invLen;
     f32 sideZ;
 
-    if (D_800CDA7C_main[0] & 0x1000) {
+    if (HuPadBtn[0] & 0x1000) {
         mChar_CameraReset();
     }
-    if (D_800CDA7C_main[0] & 0x20) {
-        CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
+    if (HuPadBtn[0] & 0x20) {
+        CZoom = (HuPadBtn[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
     }
-    if ((D_800CDA7C_main[0] & 0x10) && CZoom - 10.0f != 0.0f) {
-        CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
+    if ((HuPadBtn[0] & 0x10) && CZoom - 10.0f != 0.0f) {
+        CZoom = (HuPadBtn[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
     rx = mChar_CameraRot.x;
     ry = mChar_CameraRot.y;
-    speed = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
-    ry += (-D_800CBB6E_main[0] / 30) * speed;
+    speed = (HuPadBtn[0] & 0x2000) ? 5.0f : 2.0f;
+    ry += (-HuPadStkX[0] / 30) * speed;
     if (ry >= 360.0f) {
         ry -= 360.0f;
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
     mChar_CameraRot.y = ry;
-    rx += (s8)(D_800D20A1_main[0] / 30) * speed;
+    rx += (s8)(HuPadStkY[0] / 30) * speed;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
@@ -588,23 +588,23 @@ void mChar_CameraControl(omObjData *obj) {
     mChar_CameraRot.x = rx;
     CRot.x = (s16)mChar_CameraRot.x;
     CRot.y = (s16)mChar_CameraRot.y;
-    speed = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
-    if (D_800CDA7C_main[0] & 0x800) {
+    speed = (HuPadBtn[0] & 0x2000) ? 10.0f : 2.0f;
+    if (HuPadBtn[0] & 0x800) {
         Center.x += sindf(ry) * sindf(rx) * -speed;
         Center.y += cosdf(rx) * -speed;
         Center.z += cosdf(ry) * sindf(rx) * -speed;
-    } else if (D_800CDA7C_main[0] & 0x400) {
+    } else if (HuPadBtn[0] & 0x400) {
         Center.x += sindf(ry) * sindf(rx) * speed;
         Center.y += cosdf(rx) * speed;
         Center.z += cosdf(ry) * sindf(rx) * speed;
-    } else if (D_800CDA7C_main[0] & 0x200) {
+    } else if (HuPadBtn[0] & 0x200) {
         rx = gCameraList->pos.z - Center.z;
         sideZ = -(gCameraList->pos.x - Center.x);
         invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
         Center.x += rx * invLen * speed;
         Center.y += 0.0f;
         Center.z += sideZ * invLen * speed;
-    } else if (D_800CDA7C_main[0] & 0x100) {
+    } else if (HuPadBtn[0] & 0x100) {
         rx = -(gCameraList->pos.z - Center.z);
         sideZ = gCameraList->pos.x - Center.x;
         invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
@@ -626,7 +626,7 @@ void mChar_CameraReset(void) {
 
 // Start fading out when exit was asked for.
 void mChar_ExitCheck(omObjData *obj) {
-    if (mChar_ExitF != 0 || D_800D530C_main != 0) {
+    if (mChar_ExitF != 0 || omSysExitReq != 0) {
         WipeCreateOut(0, 8);
         obj->func = (void *)mChar_ExitWait;
         HuAudSeqFadeOut(60);

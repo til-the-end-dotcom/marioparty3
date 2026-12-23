@@ -180,8 +180,8 @@ typedef struct OpeningSprSlot {
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 id;
 } OpeningSprSlot;
-extern OpeningSprSlot D_800D20B8_main[];
-extern OpeningSprSlot D_800D5570_main[];
+extern OpeningSprSlot HuTexAnimCharSlot[];
+extern OpeningSprSlot HuCharTexAnimTbl[];
 
 void opCameraStop(void);
 void opCameraMain(void);
@@ -189,7 +189,7 @@ void opCameraMain(void);
 extern Vec opCameraEyeDefault;
 extern Vec opCameraTargetDefault;
 extern Vec opCameraUpDefault;
-extern s8 D_800D2132_main;
+extern s8 pauseInfoDispF;
 void Hu3DFrameStepSet(f32);
 
 // Set up the object manager, cameras and light.
@@ -220,7 +220,7 @@ void opObjectInit(void) {
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightDirSet(1, 0.0f, 64.0f, 192.0f);
-    D_800D2132_main = 0;
+    pauseInfoDispF = 0;
 }
 
 // Event 0: the title screen.

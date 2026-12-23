@@ -22,9 +22,9 @@ void mgmode_DpadToStick(void);
 
 void mgmode_SprSetScale(s32, s32, f32, f32);
 
-extern s16 D_800D1F2C_main;
-extern s16 D_800D4194_main;
-extern s16 D_800CE29C_main;
+extern s16 mgmode_GameCount;
+extern s16 mgmode_GameType;
+extern s16 mgmode_GameNo;
 extern s16 D_800CB890_main[];
 extern s16 omobjlast;
 extern s16 mgmode_TypeCounts[];
@@ -222,7 +222,7 @@ void mgmode_BattleSetup(void) {
         mgmode_CursorSpeedSet(5);
         switch (mgmode_ViewNo) {
             case 5:
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     HuAudFXPlay(2);
                     Hu3DMotionShiftSet(mgmode_GameGuyModel, mgmode_GameGuyMotionA, 0, 8, 2);
                     mgmode_CursorDispSet(0);
@@ -266,7 +266,7 @@ void mgmode_BattleSetup(void) {
                     }
                 } else {
                     flag = 0;
-                    if ((D_800C9520_main[mgmode_ControllerNo] & 0x200) || (D_800D5558_main[mgmode_ControllerNo] & 0x4000)) {
+                    if ((ContBtnDown[mgmode_ControllerNo] & 0x200) || (HuPadBtnDown[mgmode_ControllerNo] & 0x4000)) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
                         mgmode_CursorSpeedSet(20);
@@ -274,7 +274,7 @@ void mgmode_BattleSetup(void) {
                         mgmode_ViewMove(3, 20, 1, -1);
                         flag = 1;
                     }
-                    if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                    if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
                         mgmode_CursorSpeedSet(25);
@@ -290,7 +290,7 @@ void mgmode_BattleSetup(void) {
                 }
                 break;
             case 3:
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     HuAudFXPlay(2);
                     HuWinMesSet(mgmode_MesWin, 0x5602, -1, -1);
                     while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -323,7 +323,7 @@ void mgmode_BattleSetup(void) {
                     }
                 } else {
                     flag = 0;
-                    if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
+                    if (ContBtnDown[mgmode_ControllerNo] & 0x200) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
                         mgmode_CursorSpeedSet(25);
@@ -332,7 +332,7 @@ void mgmode_BattleSetup(void) {
                         mgmode_ViewMove(5, 15, 1, -1);
                         flag = 1;
                     }
-                    if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                    if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
                         mgmode_CursorSpeedSet(20);
@@ -409,7 +409,7 @@ void mgmode_MatchSetupRun(void) {
             mgmode_UsableTypeCount++;
         }
     }
-    D_800D1F2C_main = 0;
+    mgmode_GameCount = 0;
     state = 0;
     back = 0;
     while (state != 4) {
@@ -431,8 +431,8 @@ void mgmode_MatchSetupRun(void) {
                     mgmode_TypeRowsHide();
                     state--;
                 } else {
-                    D_800D4194_main = mgmode_UsableTypes[r];
-                    if (D_800D4194_main != 1 && D_800D4194_main != 2) {
+                    mgmode_GameType = mgmode_UsableTypes[r];
+                    if (mgmode_GameType != 1 && mgmode_GameType != 2) {
                         for (i = 0; i < 4; i++) {
                             GwPlayer[i].group = i;
                         }
@@ -446,7 +446,7 @@ void mgmode_MatchSetupRun(void) {
                 while (HuWinStatGet(mgmode_MesWin) != 0) {
                     HuPrcVSleep();
                 }
-                r = mgmode_TeamMenuRun(D_800D4194_main);
+                r = mgmode_TeamMenuRun(mgmode_GameType);
                 mgmode_TeamMenuClose();
                 if (r == 0) {
                     back = 1;
@@ -459,15 +459,15 @@ void mgmode_MatchSetupRun(void) {
                 for (i = 0; i < 4; i++) {
                     D_800D1720_main[0x800 + i] = GwPlayer[i].group;
                 }
-                mgmode_PlayersWalkIn(D_800D4194_main);
+                mgmode_PlayersWalkIn(mgmode_GameType);
                 mgmode_GameOrderShuffle();
                 HuWinMesSet(mgmode_MesWin, 0x560B, -1, -1);
                 while (HuWinStatGet(mgmode_MesWin) != 0) {
                     HuPrcVSleep();
                 }
-                D_800CE29C_main = mgmode_RouletteShow(D_800D4194_main);
+                mgmode_GameNo = mgmode_RouletteShow(mgmode_GameType);
                 HuPrcSleep(20);
-                HuWinInsertMesSet(mgmode_MesWin, D_800CE29C_main + 0x4700, 0);
+                HuWinInsertMesSet(mgmode_MesWin, mgmode_GameNo + 0x4700, 0);
                 HuWinMesSet(mgmode_MesWin, 0x560D, -1, -1);
                 while (HuWinStatGet(mgmode_MesWin) != 0) {
                     HuPrcVSleep();
@@ -478,11 +478,11 @@ void mgmode_MatchSetupRun(void) {
                 }
                 r = HuWinChoiceWait(mgmode_MesWin, 0, 0);
                 if (r == -1) {
-                    mgmode_PlayersWalkOut(D_800D4194_main);
+                    mgmode_PlayersWalkOut(mgmode_GameType);
                     mgmode_PictureKill();
                     mgmode_RuleSignRandomSpr = -1;
                     state -= 2;
-                    if (D_800D4194_main == 1 || D_800D4194_main == 2) {
+                    if (mgmode_GameType == 1 || mgmode_GameType == 2) {
                         state++;
                     }
                     break;
@@ -496,14 +496,14 @@ void mgmode_MatchSetupRun(void) {
                 for (i = 0; i < 4; i++) {
                     D_800D03FC[i + 1] = 0;
                 }
-                GwSystem.minigame_index = D_800CE29C_main + 1;
+                GwSystem.minigame_index = mgmode_GameNo + 1;
                 D_800CB890_main[2] = 100;
                 omOvlHisChg(0, 0x69, 4, 0x84);
                 mgmode_ExitRequestF = 1;
                 mgmode_ExitOvlNo = 0x70;
                 mgmode_ExitEventNo = 0;
                 mgmode_ExitType = 2;
-                if (D_800D4194_main == 0 || D_800D4194_main == 3) {
+                if (mgmode_GameType == 0 || mgmode_GameType == 3) {
                     for (i = 0; i < 4; i++) {
                         GwPlayer[i].star = D_800D03FC[i + 1];
                         GwPlayer[i].coin = rand8() & 0xF;
@@ -579,15 +579,15 @@ s16 mgmode_RuleRowsOpen(s32 back) {
     while (TRUE) {
         HuPrcVSleep();
         mgmode_DpadToStick();
-        if (MGS_ABS(D_800CBB6E_main[mgmode_ControllerNo]) >= 31 || MGS_ABS(D_800D20A1_main[mgmode_ControllerNo]) >= 31) {
-            r = mgmode_CursorNeighborFind(-D_800CBB6E_main[mgmode_ControllerNo], D_800D20A1_main[mgmode_ControllerNo]);
+        if (MGS_ABS(HuPadStkX[mgmode_ControllerNo]) >= 31 || MGS_ABS(HuPadStkY[mgmode_ControllerNo]) >= 31) {
+            r = mgmode_CursorNeighborFind(-HuPadStkX[mgmode_ControllerNo], HuPadStkY[mgmode_ControllerNo]);
             if (r != -1) {
                 HuAudFXPlay(1);
                 mgmode_CursorPlaceSet(r);
                 HuPrcSleep(5);
                 sel = r;
             }
-        } else if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+        } else if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
             HuAudFXPlay(2);
             dy = 47 - mgmode_RuleRowY[sel];
             for (t = 1; t < 6; t++) {
@@ -605,7 +605,7 @@ s16 mgmode_RuleRowsOpen(s32 back) {
             mgmode_SprSetDispOff(mgmode_RuleSignSprs, 3);
             mgmode_SprSetDispOn(mgmode_RuleSignSprs, sel + 1);
             break;
-        } else if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
+        } else if (HuPadBtnDown[mgmode_ControllerNo] & 0x4000) {
             HuAudFXPlay(4);
             sel = -1;
             break;
@@ -685,15 +685,15 @@ s16 mgmode_TypeRowsShow(s32 back) {
     while (TRUE) {
         HuPrcVSleep();
         mgmode_DpadToStick();
-        if (MGS_ABS(D_800CBB6E_main[mgmode_ControllerNo]) >= 31 || MGS_ABS(D_800D20A1_main[mgmode_ControllerNo]) >= 31) {
-            r = mgmode_CursorNeighborFind(-D_800CBB6E_main[mgmode_ControllerNo], D_800D20A1_main[mgmode_ControllerNo]);
+        if (MGS_ABS(HuPadStkX[mgmode_ControllerNo]) >= 31 || MGS_ABS(HuPadStkY[mgmode_ControllerNo]) >= 31) {
+            r = mgmode_CursorNeighborFind(-HuPadStkX[mgmode_ControllerNo], HuPadStkY[mgmode_ControllerNo]);
             if (r != -1) {
                 HuAudFXPlay(1);
                 mgmode_CursorPlaceSet(r);
                 HuPrcSleep(5);
                 sel = r;
             }
-        } else if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+        } else if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
             HuAudFXPlay(2);
             dy = -9 - sel * 22;
             for (t = 1; t < 6; t++) {
@@ -711,7 +711,7 @@ s16 mgmode_TypeRowsShow(s32 back) {
             }
             mgmode_SprSetDispOn(mgmode_RuleSignSprs, mgmode_UsableTypes[sel] + 4);
             break;
-        } else if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
+        } else if (HuPadBtnDown[mgmode_ControllerNo] & 0x4000) {
             HuAudFXPlay(4);
             sel = -1;
             break;
@@ -951,7 +951,7 @@ void mgmode_PlayersWalkOut(s16 type) {
     Hu3DMotionShiftSet(mgmode_GameGuyModel, mgmode_GameGuyMotionA, 0, 8, 2);
 }
 
-extern s16 D_800D1F2C_main;
+extern s16 mgmode_GameCount;
 extern u16 D_800A6D46_main[];
 extern s16 mgmode_RuleSignRandomSpr;
 u16 mgmode_PictureCreate(void);
@@ -1002,21 +1002,21 @@ s16 mgmode_RouletteShow(s16 mode) {
         HuAudFXPlay(0x104);
     }
     HuPrcVSleep();
-    prev = (&empstrline)[4 + D_800D1F2C_main];
+    prev = (&empstrline)[4 + mgmode_GameCount];
     mgmode_PictureLoad(D_800A6D46_main[prev * 10] & 0x7FF);
     HuPrcVSleep();
     HuAudFXPlay(0x105);
     return prev;
 }
 
-extern s16 D_800D1F2C_main;
-extern s16 D_800D4194_main;
+extern s16 mgmode_GameCount;
+extern s16 mgmode_GameType;
 extern u16 D_800CC438_main;
-extern s16 D_800CE29C_main;
+extern s16 mgmode_GameNo;
 extern s16 mgmode_TypeCounts[];
 extern MgModeSpr mgmode_RuleSignSprDefs;
 extern s16 mgmode_RuleSignRandomSpr;
-extern s16 D_800CE298_main[];
+extern s16 pauseInfoProc[];
 extern u16 D_800A6D46_main[];
 extern s16 omobjlast;
 extern u8 mgmode_Winners[];
@@ -1066,12 +1066,12 @@ s32 mgmode_MatchContinue(void) {
     s16 mes;
     s16 sel;
 
-    D_800D1F2C_main++;
-    if (mgmode_TypeCounts[D_800D4194_main] <= D_800D1F2C_main) {
-        D_800D1F2C_main = 0;
+    mgmode_GameCount++;
+    if (mgmode_TypeCounts[mgmode_GameType] <= mgmode_GameCount) {
+        mgmode_GameCount = 0;
     }
     mgmode_ViewSet(2);
-    mgmode_TeamsOrder(D_800D4194_main);
+    mgmode_TeamsOrder(mgmode_GameType);
     mgmode_RuleSignSprs = mgmode_SprSetCreate(&mgmode_RuleSignSprDefs);
     mgmode_SprSetPos(mgmode_RuleSignSprs, 0, 180, 110);
     for (i = 0; i < 9; i++) {
@@ -1084,20 +1084,20 @@ s32 mgmode_MatchContinue(void) {
     mgmode_SprSetPos(mgmode_RuleSignSprs, D_800CC438_main + 1, 180, 42);
     mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(D_800CC438_main + 1), 0.7f, 0.7f);
     mgmode_SprSetAttrSet(mgmode_RuleSignSprs, D_800CC438_main + 1, 8);
-    mgmode_SprSetDispOn(mgmode_RuleSignSprs, D_800D4194_main + 4);
-    mgmode_SprSetPos(mgmode_RuleSignSprs, D_800D4194_main + 4, 180, 59);
-    mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(D_800D4194_main + 4), 0.7f, 0.7f);
-    mgmode_SprSetAttrSet(mgmode_RuleSignSprs, D_800D4194_main + 4, 8);
+    mgmode_SprSetDispOn(mgmode_RuleSignSprs, mgmode_GameType + 4);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, mgmode_GameType + 4, 180, 59);
+    mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(mgmode_GameType + 4), 0.7f, 0.7f);
+    mgmode_SprSetAttrSet(mgmode_RuleSignSprs, mgmode_GameType + 4, 8);
     mgmode_RuleSignRandomSpr = mgmode_PictureCreate();
     espAttrSet(mgmode_RuleSignRandomSpr, 0x4008);
     espPosSet(mgmode_RuleSignRandomSpr, 180, 134);
-    mgmode_PictureLoad(D_800A6D46_main[D_800CE29C_main * 10] & 0x7FF);
+    mgmode_PictureLoad(D_800A6D46_main[mgmode_GameNo * 10] & 0x7FF);
     WipeCreateIn(11, 10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
     mgmode_MarksCreate();
-    n = mgmode_WinnersGet(D_800CE29C_main);
+    n = mgmode_WinnersGet(mgmode_GameNo);
     for (i = 0; i < n; i++) {
         HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_Winners[i]].chr + 0x1C00, i);
         Hu3DMotionShiftSet(mgmode_TypeModels[mgmode_Winners[i]], mgmode_PlayerMotionTbl[2][mgmode_Winners[i]], 0, 8, 0);
@@ -1185,7 +1185,7 @@ s32 mgmode_MatchContinue(void) {
             }
         }
         for (i = 0; i < 60; i++) {
-            if (D_800D5558_main[0] & 0xC000) {
+            if (HuPadBtnDown[0] & 0xC000) {
                 break;
             }
             HuPrcVSleep();
@@ -1203,7 +1203,7 @@ s32 mgmode_MatchContinue(void) {
         mgmode_MarksKill();
         HuWinPortraitClose(mgmode_MesWin, 0);
         HuAudSeqFadeOut(60);
-        mgmode_PlayersWalkOut(D_800D4194_main);
+        mgmode_PlayersWalkOut(mgmode_GameType);
         mgmode_TypeRowShrink();
         mgmode_GoalRowShrink();
         mgmode_PictureKill();
@@ -1213,7 +1213,7 @@ s32 mgmode_MatchContinue(void) {
         return mes;
     }
     for (i = 0; i < 90; i++) {
-        if (D_800D5558_main[0] & 0xC000) {
+        if (HuPadBtnDown[0] & 0xC000) {
             break;
         }
         HuPrcVSleep();
@@ -1224,9 +1224,9 @@ s32 mgmode_MatchContinue(void) {
     HuWinMesSet(mgmode_MesWin, 0x560C, -1, -1);
     HuPrcSleep(10);
     mgmode_MarksKill();
-    D_800CE29C_main = mgmode_RouletteShow(D_800D4194_main);
+    mgmode_GameNo = mgmode_RouletteShow(mgmode_GameType);
     HuPrcSleep(20);
-    HuWinInsertMesSet(mgmode_MesWin, D_800CE29C_main + 0x4700, 0);
+    HuWinInsertMesSet(mgmode_MesWin, mgmode_GameNo + 0x4700, 0);
     HuWinMesSet(mgmode_MesWin, 0x560D, -1, -1);
     while (HuWinStatGet(mgmode_MesWin) != 0) {
         HuPrcVSleep();
@@ -1245,7 +1245,7 @@ s32 mgmode_MatchContinue(void) {
             HuPrcVSleep();
         }
         if ((s16)HuWinChoiceWait(mgmode_MesWin, 0, 0) == 0) {
-            mgmode_PlayersWalkOut(D_800D4194_main);
+            mgmode_PlayersWalkOut(mgmode_GameType);
             HuWinPortraitClose(mgmode_MesWin, 0);
             mgmode_TypeRowShrink();
             mgmode_GoalRowShrink();
@@ -1265,13 +1265,13 @@ s32 mgmode_MatchContinue(void) {
     for (i = 0; i < 4; i++) {
         GwPlayer[i].group = D_800D1720_main[0x800 + i];
     }
-    GwSystem.minigame_index = ((s8 *)&D_800CE29C_main)[1] + 1;
+    GwSystem.minigame_index = ((s8 *)&mgmode_GameNo)[1] + 1;
     omOvlHisChg(0, 0x69, 4, 0x84);
     mgmode_ExitRequestF = 1;
     mgmode_ExitOvlNo = 0x70;
     mgmode_ExitEventNo = 0;
     mgmode_ExitType = 2;
-    if (D_800D4194_main == 0 || D_800D4194_main == 3) {
+    if (mgmode_GameType == 0 || mgmode_GameType == 3) {
         for (i = 0; i < 4; i++) {
             GwPlayer[i].star = D_800D03FC[i + 1];
             GwPlayer[i].coin = rand8() & 0xF;
@@ -1654,7 +1654,7 @@ extern u8 mgmode_WinGoalTbl[];
 s32 mgmode_GoalCheck(void) {
     s16 i;
 
-    mgmode_WinnersGet(D_800CE298_main[2]);
+    mgmode_WinnersGet(pauseInfoProc[2]);
     for (i = 0; i < mgmode_WinnerCount; i++) {
         if (D_800D03FC[mgmode_Winners[i] + 1] + 1 >= mgmode_WinGoalTbl[(&omobjlast)[4]]) {
             return 1;

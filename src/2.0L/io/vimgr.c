@@ -76,10 +76,10 @@ typedef struct {
 
 ViCtxVM_ *__osViGetCurrentContext(void);
 
-extern u16 D_800C39A0_main;
-extern u32 D_800CD1D8_main;
-extern u64 D_800CE2B8_main;
-extern u32 D_800CB898_main;
+extern u16 viMgrRetraceCnt;
+extern u32 __osViIntrCount;
+extern u64 __osCurrentTime;
+extern u32 __osBaseCounter;
 void osViSwapContext(void);
 void __osTimerInterrupt(void);
 
@@ -91,9 +91,9 @@ void viMgrMain(void *arg) {
     u32 count;
 
     vc = __osViGetCurrentContext();
-    D_800C39A0_main = vc->retraceCount;
-    if (D_800C39A0_main == 0) {
-        D_800C39A0_main = 1;
+    viMgrRetraceCnt = vc->retraceCount;
+    if (viMgrRetraceCnt == 0) {
+        viMgrRetraceCnt = 1;
     }
     dm = (ViDevMgr_ *)arg;
     while (TRUE) {
@@ -101,24 +101,24 @@ void viMgrMain(void *arg) {
         switch (mb->hdr.type) {
             case 13:
                 osViSwapContext();
-                D_800C39A0_main--;
-                if (!D_800C39A0_main) {
+                viMgrRetraceCnt--;
+                if (!viMgrRetraceCnt) {
                     vc = __osViGetCurrentContext();
                     if (vc->msgq != NULL) {
                         osSendMesg(vc->msgq, vc->msg, OS_MESG_NOBLOCK);
                     }
-                    D_800C39A0_main = vc->retraceCount;
+                    viMgrRetraceCnt = vc->retraceCount;
                 }
-                D_800CD1D8_main++;
+                __osViIntrCount++;
                 if (first) {
                     count = osGetCount();
-                    D_800CE2B8_main = count;
+                    __osCurrentTime = count;
                     first = 0;
                 }
-                count = D_800CB898_main;
-                D_800CB898_main = osGetCount();
-                count = D_800CB898_main - count;
-                D_800CE2B8_main = D_800CE2B8_main + count;
+                count = __osBaseCounter;
+                __osBaseCounter = osGetCount();
+                count = __osBaseCounter - count;
+                __osCurrentTime = __osCurrentTime + count;
                 break;
             case 14:
                 __osTimerInterrupt();

@@ -1,7 +1,7 @@
 // Sound: the music driver and the sound effect driver.
 //
-// Music (MusWork, D_800A97B8_main): songs come from the MBF0 file and play in slots, each with its
-// own sequence player. Sound effects (D_800A97BC_main): sounds come from the SBF0 file and play on
+// Music (MusWork, SndMusWork): songs come from the MBF0 file and play in slots, each with its
+// own sequence player. Sound effects (SndSfxWork): sounds come from the SBF0 file and play on
 // channels. Each effect is a small script of notes, waits and volume, pan and pitch changes.
 //
 // Both drivers work the same way: the game's calls queue commands, and a per-frame update runs
@@ -86,13 +86,13 @@ typedef struct {
     /* 0x20 */ MusCmd cmds[64];
 } MusWork;
 
-extern MusWork *D_800A97B8_main;
-extern str800D5298 D_800A9740_main;
-extern s32 D_800A9730_main;
-extern OSMesgQueue D_800A9718_main;
-extern OSPiHandle *D_800A97A8_main;
-extern OSMesg D_800A9650_main[];
-extern u8 D_800CB8AC_main;
+extern MusWork *SndMusWork;
+extern str800D5298 SndConfig;
+extern s32 SndHeap;
+extern OSMesgQueue SndDmaQueue;
+extern OSPiHandle *SndPiHandle;
+extern OSMesg SndDmaMsgs[];
+extern u8 SndMonoF;
 typedef struct {
     /* 0x00 */ char unk00[0x14];
     /* 0x14 */ u16 unk14;
@@ -172,7 +172,7 @@ void HuSndSeChanSetup(s32 soundNo, s32 channel, u8 priority, SfxPlayArgs *params
 
 // Takes settings from a sound bank header, except those the game has already set itself (flag bits).
 void HuSndHeaderConfigApply(AudioConfigView *cfg, s32 base) {
-    str800D5298 *p = &D_800A9740_main;
+    str800D5298 *p = &SndConfig;
 
     if (!(p->unk0 & 0x10)) {
         D_800A975C_main = cfg->unk14;
@@ -209,21 +209,21 @@ void HuSndHeaderConfigApply(AudioConfigView *cfg, s32 base) {
     }
 }
 
-extern s16 D_800A97B0_main;
+extern s16 HuAudReverbCustomF;
 extern s16 D_800A97B4_main;
 void *HuSndAlloc(s32 size);
 void HuSndRomRead(s32 dstAddr, s32 srcAddr, s32 len, s32 chunk);
 
 // Sets up the reverb settings, from a custom block or a numbered preset in the FXD0 data.
 s32 HuSndFxParamLoad(void) {
-    str800D5298 *p = &D_800A9740_main;
-    s32 *buf = (s32 *)D_800A9740_main.unk6C;
+    str800D5298 *p = &SndConfig;
+    s32 *buf = (s32 *)SndConfig.unk6C;
     s32 src;
     s32 tmp;
     s32 size;
     s32 n;
 
-    D_800A9740_main.unk70 = D_800A9740_main.unk74 = 0;
+    SndConfig.unk70 = SndConfig.unk74 = 0;
     p->unk4 &= ~3;
     if (p->unk10 != NULL) {
         HuSndRomRead((s32)buf, (s32)p->unk10, 0x10, 0);
@@ -241,10 +241,10 @@ s32 HuSndFxParamLoad(void) {
         p->unk4 |= 1;
         goto load;
     }
-    if (D_800A97B0_main == 0 || p->unk28 == 0) {
+    if (HuAudReverbCustomF == 0 || p->unk28 == 0) {
         return 0;
     }
-    if (D_800A97B0_main < (n = p->unk28)) {
+    if (HuAudReverbCustomF < (n = p->unk28)) {
         HuSndError(0, 0x20);
         return 1;
     }
@@ -267,11 +267,11 @@ load:
 
 // Creates the DMA queue, clears the configuration and initializes the sound system.
 void HuSndSysInit(str800D5298 *config) {
-    osCreateMesgQueue(&D_800A9718_main, D_800A9650_main, 0x32);
-    bzero(&D_800A9740_main, 0x6C);
-    D_800A9740_main.unk40 = 1;
-    D_800A9740_main.unk44 = 60;
-    D_800CB8AC_main = 0;
+    osCreateMesgQueue(&SndDmaQueue, SndDmaMsgs, 0x32);
+    bzero(&SndConfig, 0x6C);
+    SndConfig.unk40 = 1;
+    SndConfig.unk44 = 60;
+    SndMonoF = 0;
     HuSndConfigSet(config);
 }
 
@@ -315,7 +315,7 @@ typedef struct {
     /* 0x28 */ s8 vol;
 } SoundFileHeader;
 
-extern SoundFileHeader *D_800A97AC_main;
+extern SoundFileHeader *SndHeaderBuf;
 s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol);
 s32 HuSndSeInit(void *config, void *heap, s32 soundNum, s8 fileVol);
 s32 HuSndFxParamLoad(void);
@@ -328,7 +328,7 @@ s32 HuSndConfigSet(str800D5298 *config) {
     SoundSetup *in = (SoundSetup *)config;
     s32 mbfCount = 0;
     s32 sbfCount = 0;
-    SoundSetup *work = (SoundSetup *)&D_800A9740_main;
+    SoundSetup *work = (SoundSetup *)&SndConfig;
     SoundFileHeader *header;
     s32 mbfVol;
     s32 sbfVol;
@@ -350,14 +350,14 @@ s32 HuSndConfigSet(str800D5298 *config) {
     if (work->heapAddr == 0 || work->heapSize == 0) {
         return 1;
     }
-    alHeapInit(&D_800A9730_main, (void *)work->heapAddr, work->heapSize);
+    alHeapInit(&SndHeap, (void *)work->heapAddr, work->heapSize);
     if (in->flags & 0x800000) {
         work->piHandle = in->piHandle;
     } else if (!(work->flags & 0x800000)) {
         work->piHandle = osCartRomInit();
     }
     header = HuSndAlloc(0x40);
-    D_800A97AC_main = header;
+    SndHeaderBuf = header;
     if (header == NULL) {
         return 2;
     }
@@ -474,13 +474,13 @@ s32 HuSndConfigSet(str800D5298 *config) {
     if ((ret = HuSndFxParamLoad()) != 0) {
         return ret + 100;
     }
-    if ((ret = HuAudMgrInit(work, (ALHeap *)&D_800A9730_main)) != 0) {
+    if ((ret = HuAudMgrInit(work, (ALHeap *)&SndHeap)) != 0) {
         return ret + 200;
     }
-    if ((ret = HuSndMusInit(&D_800A9740_main, (ALHeap *)&D_800A9730_main, mbfCount, mbfVol)) != 0) {
+    if ((ret = HuSndMusInit(&SndConfig, (ALHeap *)&SndHeap, mbfCount, mbfVol)) != 0) {
         return ret + 300;
     }
-    if ((ret = HuSndSeInit(&D_800A9740_main, &D_800A9730_main, sbfCount, sbfVol)) != 0) {
+    if ((ret = HuSndSeInit(&SndConfig, &SndHeap, sbfCount, sbfVol)) != 0) {
         return ret + 400;
     }
     HuSndError(100, 0);
@@ -560,7 +560,7 @@ typedef struct {
     /* 0x454 */ f32 unk454;
 } SfxWork;
 
-extern SfxWork *D_800A97BC_main;
+extern SfxWork *SndSfxWork;
 SfxWork *HuSndSeWorkGet(void);
 MusWork *HuSndMusWorkGet(void);
 
@@ -594,7 +594,7 @@ s32 HuSndClose(void) {
 
 // Returns the sound configuration.
 str800D5298 *HuSndConfigGet(void) {
-    return &D_800A9740_main;
+    return &SndConfig;
 }
 
 // Copies the sound configuration out.
@@ -627,7 +627,7 @@ void HuSndMonoSet(u32 mono) {
     SfxWork *audio;
     s32 i;
 
-    D_800CB8AC_main = mono & 1;
+    SndMonoF = mono & 1;
     audio = HuSndSeWorkGet();
     if (audio != NULL) {
         for (i = 0; i < audio->channelNum; i++) {
@@ -663,13 +663,13 @@ void HuSndRomRead(s32 dstAddr, s32 srcAddr, s32 len, s32 chunk) {
             n = chunk;
         }
         mb.hdr.pri = OS_MESG_PRI_NORMAL;
-        mb.hdr.retQueue = &D_800A9718_main;
+        mb.hdr.retQueue = &SndDmaQueue;
         mb.dramAddr = (void *)dram;
         mb.devAddr = dev;
         mb.size = n;
         osInvalDCache((void *)dram, n);
-        osEPiStartDma(D_800A97A8_main, &mb, OS_READ);
-        osRecvMesg(&D_800A9718_main, NULL, OS_MESG_BLOCK);
+        osEPiStartDma(SndPiHandle, &mb, OS_READ);
+        osRecvMesg(&SndDmaQueue, NULL, OS_MESG_BLOCK);
         dev += n;
         size -= n;
         dram += n;
@@ -678,7 +678,7 @@ void HuSndRomRead(s32 dstAddr, s32 srcAddr, s32 len, s32 chunk) {
 
 // Allocates from the sound heap.
 void *HuSndAlloc(s32 size) {
-    void *p = alHeapDBAlloc(0, 0, &D_800A9730_main, 1, size);
+    void *p = alHeapDBAlloc(0, 0, &SndHeap, 1, size);
 
     if (p == NULL) {
         HuSndError(0, 1);
@@ -711,9 +711,9 @@ void HuSndMusBankLoad(MusSlot *slot, s8 bank, s32 chunk) {
     s32 i;
 
     if (slot->bankNo != bank) {
-        info = &D_800A97B8_main->banks[bank];
-        for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-            entry = &D_800A97B8_main->slots[i];
+        info = &SndMusWork->banks[bank];
+        for (i = 0; i < SndMusWork->slotNum; i++) {
+            entry = &SndMusWork->slots[i];
             if (entry->bankNo == bank) {
                 bcopy(entry->bankData, slot->bankData, info->size);
                 slot->bankNo = bank;
@@ -745,7 +745,7 @@ void HuSndMusSeqLoad(MusSlotSong *slot) {
 
     if (slot->loadedSong != slot->song) {
         slot->loadedSong = slot->song;
-        song = &D_800A97B8_main->songs[slot->song];
+        song = &SndMusWork->songs[slot->song];
         HuSndRomRead(slot->seqData, song->romAddr, song->size, 0x4000);
     }
     n_alCSeqNew(slot->seq, slot->seqData);
@@ -762,7 +762,7 @@ typedef struct {
 
 // Combines the song, slot, fade and master volumes.
 s32 HuSndMusVolCalc(MusSlotVol *slot) {
-    return D_800A97B8_main->fileVol * slot->vol * slot->songVol * slot->fadeVol / 2048383 * D_800A97B8_main->masterVol / 127;
+    return SndMusWork->fileVol * slot->vol * slot->songVol * slot->fadeVol / 2048383 * SndMusWork->masterVol / 127;
 }
 
 typedef struct MusSlotFade {
@@ -838,9 +838,9 @@ void HuSndMusCmdExec(void) {
     s32 i;
     s32 n;
 
-    for (n = 0; n < D_800A97B8_main->cmdNum; n++) {
-        msg = (MusCmdMsg *)&D_800A97B8_main->cmds[n];
-        e = (MusCmdSlot *)&D_800A97B8_main->slots[msg->slot];
+    for (n = 0; n < SndMusWork->cmdNum; n++) {
+        msg = (MusCmdMsg *)&SndMusWork->cmds[n];
+        e = (MusCmdSlot *)&SndMusWork->slots[msg->slot];
         switch (msg->type) {
             case 0:
                 e->flags |= 2;
@@ -859,8 +859,8 @@ void HuSndMusCmdExec(void) {
                 }
                 break;
             case 3:
-                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-                    e = (MusCmdSlot *)&D_800A97B8_main->slots[i];
+                for (i = 0; i < SndMusWork->slotNum; i++) {
+                    e = (MusCmdSlot *)&SndMusWork->slots[i];
                     e->vol = msg->arg.b.b3;
                     if (e->flags & 3) {
                         e->flags |= 4;
@@ -870,9 +870,9 @@ void HuSndMusCmdExec(void) {
                 }
                 break;
             case 4:
-                D_800A97B8_main->masterVol = msg->arg.b.b3;
-                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-                    e = (MusCmdSlot *)&D_800A97B8_main->slots[i];
+                SndMusWork->masterVol = msg->arg.b.b3;
+                for (i = 0; i < SndMusWork->slotNum; i++) {
+                    e = (MusCmdSlot *)&SndMusWork->slots[i];
                     e->fadeTimer = 0;
                     e->fadeVol = 0x7F;
                     alSeqpSetVol(e->seqp, HuSndVolConvert(HuSndMusVolCalc((MusSlotVol *)e)));
@@ -886,8 +886,8 @@ void HuSndMusCmdExec(void) {
                 e->flags = 0;
                 break;
             case 7:
-                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-                    e = (MusCmdSlot *)&D_800A97B8_main->slots[i];
+                for (i = 0; i < SndMusWork->slotNum; i++) {
+                    e = (MusCmdSlot *)&SndMusWork->slots[i];
                     if (!(e->flags & 1)) {
                         alSeqpStop(e->seqp);
                         e->state = 1;
@@ -901,8 +901,8 @@ void HuSndMusCmdExec(void) {
                 e->fadeVol = 0x7F;
                 break;
             case 9:
-                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-                    e = (MusCmdSlot *)&D_800A97B8_main->slots[i];
+                for (i = 0; i < SndMusWork->slotNum; i++) {
+                    e = (MusCmdSlot *)&SndMusWork->slots[i];
                     if (e->state >= 3) {
                         e->fadeTimer = (msg->arg.i > 0) ? msg->arg.i : 1;
                         e->fadeStep = 0x7F000000 / e->fadeTimer;
@@ -917,8 +917,8 @@ void HuSndMusCmdExec(void) {
                 e->flags = (e->flags | 8) & ~0x10;
                 break;
             case 11:
-                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-                    e = (MusCmdSlot *)&D_800A97B8_main->slots[i];
+                for (i = 0; i < SndMusWork->slotNum; i++) {
+                    e = (MusCmdSlot *)&SndMusWork->slots[i];
                     if (!(e->flags & 1)) {
                         alSeqpStop(e->seqp);
                     }
@@ -929,8 +929,8 @@ void HuSndMusCmdExec(void) {
                 HuSndMusSlotResume((MusSlotFade *)e, msg->arg.i);
                 break;
             case 13:
-                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-                    e = (MusCmdSlot *)&D_800A97B8_main->slots[i];
+                for (i = 0; i < SndMusWork->slotNum; i++) {
+                    e = (MusCmdSlot *)&SndMusWork->slots[i];
                     if (e->flags & 8) {
                         HuSndMusSlotResume((MusSlotFade *)e, msg->arg.i);
                     }
@@ -952,9 +952,9 @@ void HuSndMusCmdExec(void) {
                 e->flags = (e->flags & ~0x18) | 1;
                 e->song = msg->arg.s.lo;
                 e->isJingle = 1;
-                for (i = 0; i < D_800A97B8_main->slotNum; i++) {
+                for (i = 0; i < SndMusWork->slotNum; i++) {
                     if (i != msg->slot) {
-                        e = (MusCmdSlot *)&D_800A97B8_main->slots[i];
+                        e = (MusCmdSlot *)&SndMusWork->slots[i];
                         if (e->state >= 2) {
                             if (e->state == 4) {
                                 alSeqpStop(e->seqp);
@@ -962,7 +962,7 @@ void HuSndMusCmdExec(void) {
                             e->flags = (e->flags | 8) & ~0x10;
                             e->fadeTimer = 0;
                             e->waitSlot = msg->slot;
-                            e->resumeTime = D_800A97B8_main->songs[e->song].resumeTime[0];
+                            e->resumeTime = SndMusWork->songs[e->song].resumeTime[0];
                             e->flags |= 0x40;
                         }
                     }
@@ -970,7 +970,7 @@ void HuSndMusCmdExec(void) {
                 break;
         }
     }
-    D_800A97B8_main->cmdNum = 0;
+    SndMusWork->cmdNum = 0;
 }
 
 
@@ -1062,7 +1062,7 @@ void HuSndMusStartUpdate(MusSlotStart *slot) {
         if (slot->playerState == 1) {
             alSeqpStop(slot->seqp);
         } else if (slot->playerState != 2) {
-            song = &D_800A97B8_main->songs[slot->song];
+            song = &SndMusWork->songs[slot->song];
             HuSndMusBankLoad((MusSlot *)slot, song->bankNo, 0x4000);
             alSeqpSetBank(slot->seqp, slot->bankFile->bankArray[song->instBank]);
             HuSndMusSeqLoad((MusSlotSong *)slot);
@@ -1150,25 +1150,25 @@ s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol) {
     s32 tmp;
 
     if (songNum == 0) {
-        D_800A97B8_main = NULL;
+        SndMusWork = NULL;
         return 0;
     }
-    D_800A97B8_main = HuSndAlloc(sizeof(MusWork));
-    if (D_800A97B8_main == NULL) {
+    SndMusWork = HuSndAlloc(sizeof(MusWork));
+    if (SndMusWork == NULL) {
         return 1;
     }
     bzero(sizes, sizeof(sizes));
     tmp = songNum * sizeof(MusSong);
-    D_800A97B8_main->songs = HuSndAlloc(tmp);
-    if (D_800A97B8_main->songs == NULL) {
+    SndMusWork->songs = HuSndAlloc(tmp);
+    if (SndMusWork->songs == NULL) {
         return 2;
     }
     rom = cfg->mbfRom + 0x40;
-    HuSndRomRead((s32)D_800A97B8_main->songs, rom, tmp, 0);
+    HuSndRomRead((s32)SndMusWork->songs, rom, tmp, 0);
     nbanks = 0;
     nslots = 0;
     for (i = 0; i < songNum; i++) {
-        b = &D_800A97B8_main->songs[i];
+        b = &SndMusWork->songs[i];
         if (b->romAddr != 0 && b->size != 0) {
             b->romAddr += cfg->mbfRom;
             tmp = b->slotType & 0xF;
@@ -1186,15 +1186,15 @@ s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol) {
     nbanks++;
     nslots++;
     tmp = nbanks * sizeof(MusBankInfo);
-    D_800A97B8_main->banks = HuSndAlloc(tmp);
-    if (D_800A97B8_main->banks == NULL) {
+    SndMusWork->banks = HuSndAlloc(tmp);
+    if (SndMusWork->banks == NULL) {
         return 3;
     }
     rom = cfg->mbfRom + 0x40 + songNum * sizeof(MusSong);
-    HuSndRomRead((s32)D_800A97B8_main->banks, rom, tmp, 0);
+    HuSndRomRead((s32)SndMusWork->banks, rom, tmp, 0);
     maxSize = 0;
     for (i = 0; i < nbanks; i++) {
-        info = &D_800A97B8_main->banks[i];
+        info = &SndMusWork->banks[i];
         info->romAddr += cfg->mbfRom;
         info->table += cfg->mbfRom;
         if (maxSize < info->size) {
@@ -1219,12 +1219,12 @@ s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol) {
     config.initOsc = HuSndOscInit;
     config.updateOsc = HuSndOscUpdate;
     config.stopOsc = HuSndOscStop;
-    D_800A97B8_main->slots = HuSndAlloc(nslots * sizeof(MusSlot));
-    if (D_800A97B8_main->slots == NULL) {
+    SndMusWork->slots = HuSndAlloc(nslots * sizeof(MusSlot));
+    if (SndMusWork->slots == NULL) {
         return 5;
     }
     for (i = 0; i < nslots; i++) {
-        e = &D_800A97B8_main->slots[i];
+        e = &SndMusWork->slots[i];
         e->flags = 0;
         e->state = 0;
         e->fadeTimer = 0;
@@ -1255,43 +1255,43 @@ s32 HuSndMusInit(void *setup, ALHeap *heap, s32 songNum, s32 fileVol) {
                 return 9;
             }
             e->bankNo = -1;
-            D_800A97B8_main->slotNum = i;
+            SndMusWork->slotNum = i;
             HuSndMusBankLoad(e, 0, 0);
         }
     }
     tmp = nslots * cfg->seqVoiceNum;
-    D_800A97B8_main->oscPool = HuSndAlloc(tmp * sizeof(OscBlock));
-    if (D_800A97B8_main->oscPool == NULL) {
+    SndMusWork->oscPool = HuSndAlloc(tmp * sizeof(OscBlock));
+    if (SndMusWork->oscPool == NULL) {
         return 10;
     }
-    node = D_800A97B8_main->freeOsc = (OscNode *)D_800A97B8_main->oscPool;
+    node = SndMusWork->freeOsc = (OscNode *)SndMusWork->oscPool;
     tmp--;
     for (i = 0; i < tmp; i++) {
-        node->next = (OscNode *)&D_800A97B8_main->oscPool[i + 1];
+        node->next = (OscNode *)&SndMusWork->oscPool[i + 1];
         node = node->next;
     }
     node->next = NULL;
-    D_800A97B8_main->slotNum = nslots;
-    D_800A97B8_main->songNum = songNum;
-    D_800A97B8_main->fileVol = fileVol;
-    D_800A97B8_main->masterVol = 0x7F;
-    D_800A97B8_main->cmdNum = 0;
-    D_800A97B8_main->lock.half.lockF = 0;
-    D_800A97B8_main->lock.half.updatingF = 0;
+    SndMusWork->slotNum = nslots;
+    SndMusWork->songNum = songNum;
+    SndMusWork->fileVol = fileVol;
+    SndMusWork->masterVol = 0x7F;
+    SndMusWork->cmdNum = 0;
+    SndMusWork->lock.half.lockF = 0;
+    SndMusWork->lock.half.updatingF = 0;
     return 0;
 }
 
 // Queues a music command for the sound update.
 void HuSndMusCmdPush(s32 slot, s32 type, s32 arg) {
     s32 mask = osSetIntMask(1);
-    MusCmd *msg = &D_800A97B8_main->cmds[D_800A97B8_main->cmdNum];
+    MusCmd *msg = &SndMusWork->cmds[SndMusWork->cmdNum];
 
     msg->type = type;
     msg->slot = slot;
     msg->arg = arg;
-    if (++D_800A97B8_main->cmdNum >= 64) {
+    if (++SndMusWork->cmdNum >= 64) {
         HuSndError(0, 0x100);
-        D_800A97B8_main->cmdNum = 0;
+        SndMusWork->cmdNum = 0;
     }
     osSetIntMask(mask);
 }
@@ -1303,27 +1303,27 @@ void HuSndMusUpdate(void) {
     MusSlot *e;
     s32 i;
 
-    if (D_800A97B8_main != NULL && D_800A97B8_main->lock.word == 0) {
-        D_800A97B8_main->lock.half.updatingF = 1;
+    if (SndMusWork != NULL && SndMusWork->lock.word == 0) {
+        SndMusWork->lock.half.updatingF = 1;
         HuSndMusCmdExec();
-        D_800A97B8_main->busyNum = 0;
-        for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-            e = &D_800A97B8_main->slots[i];
+        SndMusWork->busyNum = 0;
+        for (i = 0; i < SndMusWork->slotNum; i++) {
+            e = &SndMusWork->slots[i];
             HuSndMusStateUpdate((MusSlotState *)e);
             HuSndMusStartUpdate((MusSlotStart *)e);
             HuSndMusPlayUpdate((MusSlotPause *)e);
-            if ((e->flags & 0x40) && D_800A97B8_main->slots[e->waitSlot].state < 2) {
+            if ((e->flags & 0x40) && SndMusWork->slots[e->waitSlot].state < 2) {
                 e->flags &= ~0x40;
                 HuSndMusSlotResume((MusSlotFade *)e, e->resumeTime * 10);
             }
             if (e->state >= 2) {
-                D_800A97B8_main->busyNum++;
+                SndMusWork->busyNum++;
             }
             if (e->state >= 3) {
                 HuSndMusFadeUpdate((MusSlotFade *)e);
             }
         }
-        D_800A97B8_main->lock.half.updatingF = 0;
+        SndMusWork->lock.half.updatingF = 0;
     }
 }
 
@@ -1332,9 +1332,9 @@ void HuSndMusPlayersKill(void) {
     MusSlot *entry;
     s32 i;
 
-    if (D_800A97B8_main != NULL) {
-        for (i = 0; i < D_800A97B8_main->slotNum; i++) {
-            entry = &D_800A97B8_main->slots[i];
+    if (SndMusWork != NULL) {
+        for (i = 0; i < SndMusWork->slotNum; i++) {
+            entry = &SndMusWork->slots[i];
             alSeqpStop(entry->seqp);
             n_alSeqpDelete(entry->seqp);
         }
@@ -1343,12 +1343,12 @@ void HuSndMusPlayersKill(void) {
 
 // Returns the music driver's work area.
 MusWork *HuSndMusWorkGet(void) {
-    return D_800A97B8_main;
+    return SndMusWork;
 }
 
 // Forgets the music driver's work area.
 void HuSndMusWorkClear(void) {
-    D_800A97B8_main = NULL;
+    SndMusWork = NULL;
 }
 
 typedef struct MusOsc {
@@ -1382,10 +1382,10 @@ ALMicroTime HuSndOscInit(void **oscState, f32 *initVal, u8 type, u8 rate, u8 dep
     ALMicroTime deltaTime = 0;
     s32 amount;
 
-    node = D_800A97B8_main->freeOsc;
+    node = SndMusWork->freeOsc;
     if (node != NULL) {
         osc = (MusOsc *)node;
-        D_800A97B8_main->freeOsc = node->next;
+        SndMusWork->freeOsc = node->next;
         osc->type = type;
         *oscState = osc;
         deltaTime = delay << 14;
@@ -1732,8 +1732,8 @@ ALMicroTime HuSndOscUpdate(void *oscState, f32 *out) {
 
 // Returns an oscillator to the free list.
 void HuSndOscStop(OscNode *node) {
-    node->next = D_800A97B8_main->freeOsc;
-    D_800A97B8_main->freeOsc = node;
+    node->next = SndMusWork->freeOsc;
+    SndMusWork->freeOsc = node;
 }
 
 // Converts an oscillator depth value to an amount in cents.
@@ -2074,24 +2074,24 @@ s32 HuSndSeSampleTblLoad(s32 base, SfxTblHeader *hdr) {
     SfxWave *wave;
     s32 i;
 
-    if ((D_800A97BC_main->samples = HuSndAlloc(hdr->sampleTblSize)) == NULL) {
+    if ((SndSfxWork->samples = HuSndAlloc(hdr->sampleTblSize)) == NULL) {
         return 1;
     }
     hdr->sampleTblRom += base;
-    HuSndRomRead((s32)D_800A97BC_main->samples, hdr->sampleTblRom, hdr->sampleTblSize, 0);
+    HuSndRomRead((s32)SndSfxWork->samples, hdr->sampleTblRom, hdr->sampleTblSize, 0);
     hdr->waveRom += base;
     for (i = 0; i < hdr->sampleNum; i++) {
-        snd = &((SfxSample *)D_800A97BC_main->samples)[i];
+        snd = &((SfxSample *)SndSfxWork->samples)[i];
         if (snd->loadedF == 0) {
             snd->loadedF = 1;
-            snd->envelope += (s32)D_800A97BC_main->samples;
-            wave = (SfxWave *)(snd->wavetable += (s32)D_800A97BC_main->samples);
+            snd->envelope += (s32)SndSfxWork->samples;
+            wave = (SfxWave *)(snd->wavetable += (s32)SndSfxWork->samples);
             if (wave->loadedF == 0) {
                 wave->loadedF = 1;
                 wave->base += hdr->waveRom;
-                wave->book += (s32)D_800A97BC_main->samples;
+                wave->book += (s32)SndSfxWork->samples;
                 if (wave->loop != 0) {
-                    wave->loop += (s32)D_800A97BC_main->samples;
+                    wave->loop += (s32)SndSfxWork->samples;
                 }
             }
         }
@@ -2106,16 +2106,16 @@ s32 HuSndSeTblLoad(u8 *base, SfxTblHeader *hdr) {
     s32 j;
     u8 *src;
 
-    if ((D_800A97BC_main->soundTbl = HuSndAlloc(hdr->soundTblSize)) == NULL) {
+    if ((SndSfxWork->soundTbl = HuSndAlloc(hdr->soundTblSize)) == NULL) {
         return 1;
     }
     src = base + hdr->soundTblOfs;
-    HuSndRomRead((s32)D_800A97BC_main->soundTbl, (s32)src, hdr->soundTblSize, 0);
+    HuSndRomRead((s32)SndSfxWork->soundTbl, (s32)src, hdr->soundTblSize, 0);
     for (i = 0; i < hdr->soundNum; i++) {
-        if (D_800A97BC_main->soundTbl[i] != NULL) {
-            grp = (SfxGroup *)(D_800A97BC_main->soundTbl[i] += (s32)D_800A97BC_main->soundTbl);
+        if (SndSfxWork->soundTbl[i] != NULL) {
+            grp = (SfxGroup *)(SndSfxWork->soundTbl[i] += (s32)SndSfxWork->soundTbl);
             for (j = 0; j < grp->partNum; j++) {
-                grp->parts[j].script += (s32)D_800A97BC_main->soundTbl;
+                grp->parts[j].script += (s32)SndSfxWork->soundTbl;
             }
         }
     }
@@ -2128,17 +2128,17 @@ s32 HuSndSeEnvTblLoad(u8 *base, SfxTblHeader *hdr) {
     u8 *src;
 
     if (hdr->envNum == 0) {
-        D_800A97BC_main->envTbl = NULL;
+        SndSfxWork->envTbl = NULL;
         return 0;
     }
-    if ((D_800A97BC_main->envTbl = HuSndAlloc(hdr->envTblSize)) == NULL) {
+    if ((SndSfxWork->envTbl = HuSndAlloc(hdr->envTblSize)) == NULL) {
         return 1;
     }
     src = base + hdr->envTblOfs;
-    HuSndRomRead((s32)D_800A97BC_main->envTbl, (s32)src, hdr->envTblSize, 0);
+    HuSndRomRead((s32)SndSfxWork->envTbl, (s32)src, hdr->envTblSize, 0);
     for (i = 0; i < hdr->envNum; i++) {
-        if (D_800A97BC_main->envTbl[i] != 0) {
-            D_800A97BC_main->envTbl[i] += (s32)D_800A97BC_main->envTbl;
+        if (SndSfxWork->envTbl[i] != 0) {
+            SndSfxWork->envTbl[i] += (s32)SndSfxWork->envTbl;
         }
     }
     return 0;
@@ -2193,7 +2193,7 @@ typedef struct SfxCmdMsg {
 struct SfxStopChannel;
 void HuSndSeChanStop(struct SfxStopChannel *ch);
 
-#define SFX(i) ((SfxCmdChannel *)&D_800A97BC_main->channels[i])
+#define SFX(i) ((SfxCmdChannel *)&SndSfxWork->channels[i])
 
 // Runs the sound effect commands queued since the last frame.
 void HuSndSeCmdExec(void) {
@@ -2203,8 +2203,8 @@ void HuSndSeCmdExec(void) {
     s32 i;
     s32 n;
 
-    for (n = 0; n < D_800A97BC_main->cmdNum; n++) {
-        msg = (SfxCmdMsg *)&D_800A97BC_main->cmds[n];
+    for (n = 0; n < SndSfxWork->cmdNum; n++) {
+        msg = (SfxCmdMsg *)&SndSfxWork->cmds[n];
         e = SFX(msg->slot);
         switch (msg->type) {
             case 0:
@@ -2234,7 +2234,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 4:
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     e2 = SFX(i);
                     e2->vol = msg->arg.b.b3;
                     if (e2->flags & 3) {
@@ -2245,15 +2245,15 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 3:
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     e2 = SFX(i);
                     if (e2->state == 4) {
                         e2->flags |= 0x4000;
                     }
                 }
-                D_800A97BC_main->masterVol = msg->arg.b.b3;
-                D_800A97BC_main->fadeVol = 0x7F;
-                D_800A97BC_main->fadeTimer = 0;
+                SndSfxWork->masterVol = msg->arg.b.b3;
+                SndSfxWork->fadeVol = 0x7F;
+                SndSfxWork->fadeTimer = 0;
                 break;
             case 5:
                 e->pitch = msg->arg.s.lo;
@@ -2273,7 +2273,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 6:
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     e2 = SFX(i);
                     e2->pitch = msg->arg.s.lo;
                     if (e2->flags & 3) {
@@ -2301,7 +2301,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 8:
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     e2 = SFX(i);
                     e2->pan = msg->arg.b.b3;
                     if (e2->flags & 3) {
@@ -2329,7 +2329,7 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 10:
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     e2 = SFX(i);
                     e2->fxmix = msg->arg.b.b3;
                     if (e2->flags & 3) {
@@ -2351,17 +2351,17 @@ void HuSndSeCmdExec(void) {
                 }
                 break;
             case 12:
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     HuSndSeChanStop((struct SfxStopChannel *)SFX(i));
                 }
                 break;
             case 13:
-                D_800A97BC_main->fadeTimer = (msg->arg.i > 0) ? msg->arg.i : 1;
-                D_800A97BC_main->fadeStep = 0x7F000000 / D_800A97BC_main->fadeTimer;
-                D_800A97BC_main->fadeVol = 0x7F;
+                SndSfxWork->fadeTimer = (msg->arg.i > 0) ? msg->arg.i : 1;
+                SndSfxWork->fadeStep = 0x7F000000 / SndSfxWork->fadeTimer;
+                SndSfxWork->fadeVol = 0x7F;
                 break;
             case 14:
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     e2 = SFX(i);
                     if (e2->state >= 2) {
                         e2->state = 2;
@@ -2370,21 +2370,21 @@ void HuSndSeCmdExec(void) {
                         HuSndSeChanStop((struct SfxStopChannel *)e2);
                     }
                 }
-                D_800A97BC_main->pauseVol = 0x7E;
+                SndSfxWork->pauseVol = 0x7E;
                 break;
             case 15:
-                D_800A97BC_main->pauseVol = 0x7F;
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
+                SndSfxWork->pauseVol = 0x7F;
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
                     e2 = SFX(i);
                     if (e2->state == 2) {
                         e2->state = 4;
                         e2->flags |= 0x4000;
                     }
                 }
-                if (msg->arg.i != 0 && D_800A97BC_main->fadeTimer <= 0) {
-                    D_800A97BC_main->fadeTimer = -msg->arg.i;
-                    D_800A97BC_main->fadeStep = 0x7F000000 / msg->arg.i;
-                    D_800A97BC_main->fadeVol = 0;
+                if (msg->arg.i != 0 && SndSfxWork->fadeTimer <= 0) {
+                    SndSfxWork->fadeTimer = -msg->arg.i;
+                    SndSfxWork->fadeStep = 0x7F000000 / msg->arg.i;
+                    SndSfxWork->fadeVol = 0;
                 }
                 break;
             case 16:
@@ -2413,7 +2413,7 @@ void HuSndSeCmdExec(void) {
                 break;
         }
     }
-    D_800A97BC_main->cmdNum = 0;
+    SndSfxWork->cmdNum = 0;
 }
 
 #undef SFX
@@ -2460,7 +2460,7 @@ void HuSndSeChanCount(SfxStopChannel *ch) {
         case 2:
         case 3:
         case 4:
-            D_800A97BC_main->busyNum++;
+            SndSfxWork->busyNum++;
             break;
         case 1:
             if (ch->voiceId < 0) {
@@ -2545,8 +2545,8 @@ void HuSndSeStartUpdate(SfxStartChannel *v) {
     if (!(v->flags & 1)) {
         return;
     }
-    hdr = (SfxSoundHdr *)D_800A97BC_main->soundTbl[v->soundNo];
-    if (D_800A97BC_main->pauseVol < 0x7F && !(hdr->flags & 1)) {
+    hdr = (SfxSoundHdr *)SndSfxWork->soundTbl[v->soundNo];
+    if (SndSfxWork->pauseVol < 0x7F && !(hdr->flags & 1)) {
         return;
     }
     v->state = 3;
@@ -2564,7 +2564,7 @@ void HuSndSeStartUpdate(SfxStartChannel *v) {
         v->voiceId = -1;
     }
     if (v->partNo > 0) {
-        if (((SfxStartChannel *)D_800A97BC_main->channels)[v->links[0].value].startNo != v->links[0].startNo) {
+        if (((SfxStartChannel *)SndSfxWork->channels)[v->links[0].value].startNo != v->links[0].startNo) {
             v->state = 0;
             v->flags = 0;
         }
@@ -2574,7 +2574,7 @@ void HuSndSeStartUpdate(SfxStartChannel *v) {
     links = v->links;
     if (n != 0) {
         for (i = 0; i < n; i++) {
-            e = &((SfxStartChannel *)D_800A97BC_main->channels)[links[i].value];
+            e = &((SfxStartChannel *)SndSfxWork->channels)[links[i].value];
             if (e->startNo == links[i].startNo && e->voiceId >= 0) {
                 return;
             }
@@ -2606,16 +2606,16 @@ void HuSndSeStartUpdate(SfxStartChannel *v) {
         v->randFlags = 0;
         v->modMask = 0;
         if (!(v->flags & 0x10)) {
-            v->vol = D_800A97BC_main->defVol;
+            v->vol = SndSfxWork->defVol;
         }
         if (!(v->flags & 0x20)) {
-            v->pan = D_800A97BC_main->defPan;
+            v->pan = SndSfxWork->defPan;
         }
         if (!(v->flags & 0x40)) {
-            v->pitch = D_800A97BC_main->defPitch;
+            v->pitch = SndSfxWork->defPitch;
         }
         if (!(v->flags & 0x80)) {
-            v->fxMix = D_800A97BC_main->defFxMix;
+            v->fxMix = SndSfxWork->defFxMix;
         }
         if (!(v->flags & 0x100)) {
             v->distVol = 0x7F;
@@ -2630,7 +2630,7 @@ void HuSndSeStartUpdate(SfxStartChannel *v) {
         v->flags = flags;
         v->state = 4;
         for (; i < n; i++) {
-            v = &((SfxStartChannel *)D_800A97BC_main->channels)[links[i].value];
+            v = &((SfxStartChannel *)SndSfxWork->channels)[links[i].value];
             if (v->startNo == links[i].startNo) {
                 break;
             }
@@ -2898,8 +2898,8 @@ void HuSndSeScriptExec(SfxScriptChannel *e) {
                 p += 5;
                 break;
             case 0x23:
-                if (D_800A97BC_main->envTbl != NULL) {
-                    e->envData = D_800A97BC_main->envTbl[p[0]];
+                if (SndSfxWork->envTbl != NULL) {
+                    e->envData = SndSfxWork->envTbl[p[0]];
                     e->envDelay = (p[1] << 8) | p[2];
                     e->envWait = -1;
                 }
@@ -3441,7 +3441,7 @@ void HuSndSeVoiceUpdate(SfxMixChannel *v) {
     if (start) {
         if (v->flags & 0x2000000) {
             rate = v->sampleNo & 0x7FFF;
-            bcopy(&((SfxSample *)D_800A97BC_main->samples)[rate], &v->sound, 0x10);
+            bcopy(&((SfxSample *)SndSfxWork->samples)[rate], &v->sound, 0x10);
             if (v->flags & 0x1F00000) {
                 if (!(v->flags & 0x100000)) {
                     v->envelope.attackVol = v->sound->attackVol;
@@ -3503,16 +3503,16 @@ void HuSndSeVoiceParamSet(SfxMixChannel *v, s32 force) {
             if (val < 0) {
                 val = 0;
             }
-            val = val * D_800A97BC_main->fadeVol * v->vol * v->sampleVol / 2048383;
-            val = val * D_800A97BC_main->masterVol * D_800A97BC_main->fileVol * v->distVol / 2048383;
+            val = val * SndSfxWork->fadeVol * v->vol * v->sampleVol / 2048383;
+            val = val * SndSfxWork->masterVol * SndSfxWork->fileVol * v->distVol / 2048383;
             if (!(v->flags & 4)) {
-                val = val * D_800A97BC_main->pauseVol / 127;
+                val = val * SndSfxWork->pauseVol / 127;
             }
             n_alSndpSetVol(HuSndVolConvert(val));
         }
         if ((v->flags & 0x8000) || force) {
             val = 0x40;
-            if (!(D_800CB8AC_main & 1)) {
+            if (!(SndMonoF & 1)) {
                 val = v->modPan + v->scriptPan;
                 tmp = v->distPan;
                 tmp2 = v->pan - 0x40;
@@ -3553,18 +3553,18 @@ void HuSndSeVoiceParamSet(SfxMixChannel *v, s32 force) {
 
 // Lowers the volume in steps while effects are being paused.
 void HuSndSePauseRampStep(void) {
-    switch (D_800A97BC_main->pauseVol) {
+    switch (SndSfxWork->pauseVol) {
         case 0x7e:
-            D_800A97BC_main->pauseVol = 0x40;
+            SndSfxWork->pauseVol = 0x40;
             break;
         case 0x40:
-            D_800A97BC_main->pauseVol = 10;
+            SndSfxWork->pauseVol = 10;
             break;
         case 10:
-            D_800A97BC_main->pauseVol = 0;
+            SndSfxWork->pauseVol = 0;
             break;
         case 0:
-            D_800A97BC_main->pauseVol = -1;
+            SndSfxWork->pauseVol = -1;
             break;
     }
 }
@@ -3574,35 +3574,35 @@ void HuSndSeFadeUpdate(void) {
     s32 i;
     SfxChannel *entry;
 
-    if (D_800A97BC_main->fadeTimer > 0) {
-        if (--D_800A97BC_main->fadeTimer != 0) {
-            i = (D_800A97BC_main->fadeStep * D_800A97BC_main->fadeTimer) >> 24;
-            if (i != D_800A97BC_main->fadeVol) {
-                D_800A97BC_main->fadeVol = i;
-                for (i = 0; i < D_800A97BC_main->channelNum; i++) {
-                    entry = &D_800A97BC_main->channels[i];
+    if (SndSfxWork->fadeTimer > 0) {
+        if (--SndSfxWork->fadeTimer != 0) {
+            i = (SndSfxWork->fadeStep * SndSfxWork->fadeTimer) >> 24;
+            if (i != SndSfxWork->fadeVol) {
+                SndSfxWork->fadeVol = i;
+                for (i = 0; i < SndSfxWork->channelNum; i++) {
+                    entry = &SndSfxWork->channels[i];
                     if (entry->state == 4) {
                         entry->flags |= 0x4000;
                     }
                 }
             }
         } else {
-            for (i = 0; i < D_800A97BC_main->channelNum; i++) {
-                HuSndSeChanStop((SfxStopChannel *)&D_800A97BC_main->channels[i]);
+            for (i = 0; i < SndSfxWork->channelNum; i++) {
+                HuSndSeChanStop((SfxStopChannel *)&SndSfxWork->channels[i]);
             }
-            D_800A97BC_main->fadeVol = 0x7F;
+            SndSfxWork->fadeVol = 0x7F;
         }
     }
-    if (D_800A97BC_main->fadeTimer < 0) {
-        if (++D_800A97BC_main->fadeTimer != 0) {
-            i = 0x7F - ((-D_800A97BC_main->fadeTimer * D_800A97BC_main->fadeStep) >> 24);
+    if (SndSfxWork->fadeTimer < 0) {
+        if (++SndSfxWork->fadeTimer != 0) {
+            i = 0x7F - ((-SndSfxWork->fadeTimer * SndSfxWork->fadeStep) >> 24);
         } else {
             i = 0x7F;
         }
-        if (i != D_800A97BC_main->fadeVol) {
-            D_800A97BC_main->fadeVol = i;
-            for (i = 0; i < D_800A97BC_main->channelNum; i++) {
-                entry = &D_800A97BC_main->channels[i];
+        if (i != SndSfxWork->fadeVol) {
+            SndSfxWork->fadeVol = i;
+            for (i = 0; i < SndSfxWork->channelNum; i++) {
+                entry = &SndSfxWork->channels[i];
                 if (entry->state == 4) {
                     entry->flags |= 0x4000;
                 }
@@ -3637,13 +3637,13 @@ s32 HuSndSeInit(void *config, void *heap, s32 soundNum, s8 fileVol) {
     s32 size;
 
     if (soundNum == 0) {
-        D_800A97BC_main = NULL;
+        SndSfxWork = NULL;
         return 0;
     }
-    if ((D_800A97BC_main = HuSndAlloc(0x458)) == NULL) {
+    if ((SndSfxWork = HuSndAlloc(0x458)) == NULL) {
         return 1;
     }
-    bzero(D_800A97BC_main, 0x458);
+    bzero(SndSfxWork, 0x458);
     HuSndRomRead((s32)hdr, init->sbfRom + 0x40, 0x34, 0);
     if (HuSndSeSampleTblLoad(init->sbfRom, hdr) != 0) {
         return 2;
@@ -3655,29 +3655,29 @@ s32 HuSndSeInit(void *config, void *heap, s32 soundNum, s8 fileVol) {
         return 4;
     }
     size = init->channelNum * sizeof(SfxChannel);
-    if ((D_800A97BC_main->channels = HuSndAlloc(size)) == NULL) {
+    if ((SndSfxWork->channels = HuSndAlloc(size)) == NULL) {
         return 5;
     }
-    bzero(D_800A97BC_main->channels, size);
+    bzero(SndSfxWork->channels, size);
     c.maxSounds = init->channelNum;
     c.maxEvents = init->eventNum;
     c.heap = heap;
-    if ((D_800A97BC_main->sndp = HuSndAlloc(0x54)) == NULL) {
+    if ((SndSfxWork->sndp = HuSndAlloc(0x54)) == NULL) {
         return 6;
     }
-    n_alSndpNew(D_800A97BC_main->sndp, &c);
-    D_800A97BC_main->channelNum = init->channelNum;
-    D_800A97BC_main->soundNum = soundNum;
-    D_800A97BC_main->fileVol = fileVol;
-    D_800A97BC_main->defPan = 0x40;
-    D_800A97BC_main->masterVol = D_800A97BC_main->fadeVol = D_800A97BC_main->pauseVol = D_800A97BC_main->defVol = 0x7F;
-    D_800A97BC_main->nearDist = 50.0f;
-    D_800A97BC_main->farDist = 500.0f;
-    D_800A97BC_main->unk44E = 10;
-    D_800A97BC_main->unk450 = 1224.0f;
-    D_800A97BC_main->unk454 = 1.0f;
-    for (size = 0; size < D_800A97BC_main->channelNum; size++) {
-        D_800A97BC_main->channels[size].voiceId = -1;
+    n_alSndpNew(SndSfxWork->sndp, &c);
+    SndSfxWork->channelNum = init->channelNum;
+    SndSfxWork->soundNum = soundNum;
+    SndSfxWork->fileVol = fileVol;
+    SndSfxWork->defPan = 0x40;
+    SndSfxWork->masterVol = SndSfxWork->fadeVol = SndSfxWork->pauseVol = SndSfxWork->defVol = 0x7F;
+    SndSfxWork->nearDist = 50.0f;
+    SndSfxWork->farDist = 500.0f;
+    SndSfxWork->unk44E = 10;
+    SndSfxWork->unk450 = 1224.0f;
+    SndSfxWork->unk454 = 1.0f;
+    for (size = 0; size < SndSfxWork->channelNum; size++) {
+        SndSfxWork->channels[size].voiceId = -1;
     }
     return 0;
 }
@@ -3688,13 +3688,13 @@ void HuSndSeCmdPush(s32 voiceSlot, s32 cmdType, s32 cmdArg) {
     AudioCmd *cmd;
 
     mask = osSetIntMask(1);
-    cmd = &D_800A97BC_main->cmds[D_800A97BC_main->cmdNum];
+    cmd = &SndSfxWork->cmds[SndSfxWork->cmdNum];
     cmd->cmdType = cmdType;
     cmd->voiceSlot = voiceSlot;
     cmd->cmdArg.i = cmdArg;
-    if (++D_800A97BC_main->cmdNum >= 128) {
+    if (++SndSfxWork->cmdNum >= 128) {
         HuSndError(0, 0x200);
-        D_800A97BC_main->cmdNum = 0;
+        SndSfxWork->cmdNum = 0;
     }
     osSetIntMask(mask);
 }
@@ -3705,13 +3705,13 @@ void HuSndSeCmdPushF(s32 voiceSlot, s32 cmdType, f32 cmdArg) {
     AudioCmd *cmd;
 
     mask = osSetIntMask(1);
-    cmd = &D_800A97BC_main->cmds[D_800A97BC_main->cmdNum];
+    cmd = &SndSfxWork->cmds[SndSfxWork->cmdNum];
     cmd->cmdType = cmdType;
     cmd->voiceSlot = voiceSlot;
     cmd->cmdArg.f = cmdArg;
-    if (++D_800A97BC_main->cmdNum >= 128) {
+    if (++SndSfxWork->cmdNum >= 128) {
         HuSndError(0, 0x200);
-        D_800A97BC_main->cmdNum = 0;
+        SndSfxWork->cmdNum = 0;
     }
     osSetIntMask(mask);
 }
@@ -3721,21 +3721,21 @@ void HuSndSeUpdate(void) {
     s32 i;
     SfxChannel *entry;
 
-    if (D_800A97BC_main == NULL || *(s32 *)&D_800A97BC_main->lockF != 0) {
+    if (SndSfxWork == NULL || *(s32 *)&SndSfxWork->lockF != 0) {
         return;
     }
-    D_800A97BC_main->updatingF = 1;
-    D_800A97BC_main->busyNum = 0;
+    SndSfxWork->updatingF = 1;
+    SndSfxWork->busyNum = 0;
     HuSndSeCmdExec();
     HuSndSePauseRampStep();
-    for (i = 0; i < D_800A97BC_main->channelNum; i++) {
-        entry = &D_800A97BC_main->channels[i];
+    for (i = 0; i < SndSfxWork->channelNum; i++) {
+        entry = &SndSfxWork->channels[i];
         HuSndSeVoiceRelease((SfxStopChannel *)entry);
         HuSndSeStartUpdate((SfxStartChannel *)entry);
         HuSndSeChanCount((SfxStopChannel *)entry);
         if (entry->state != 4) {
             if (entry->state == 2) {
-                if (D_800A97BC_main->pauseVol >= 0) {
+                if (SndSfxWork->pauseVol >= 0) {
                     entry->flags |= 0x4000;
                     HuSndSeVoiceParamSet((SfxMixChannel *)entry, 0);
                 }
@@ -3747,14 +3747,14 @@ void HuSndSeUpdate(void) {
             HuSndSeVolModUpdate((SfxMixChannel *)entry);
             HuSndSeVoiceUpdate((SfxMixChannel *)entry);
             if (entry->state < 2) {
-                D_800A97BC_main->busyNum--;
+                SndSfxWork->busyNum--;
             }
         }
     }
-    if (D_800A97BC_main->pauseVol == 0x7F) {
+    if (SndSfxWork->pauseVol == 0x7F) {
         HuSndSeFadeUpdate();
     }
-    D_800A97BC_main->updatingF = 0;
+    SndSfxWork->updatingF = 0;
 }
 
 
@@ -3763,9 +3763,9 @@ void HuSndSeVoicesStop(void) {
     SfxChannel *entry;
     s32 i;
 
-    if (D_800A97BC_main != NULL) {
-        for (i = 0; i < D_800A97BC_main->channelNum; i++) {
-            entry = &D_800A97BC_main->channels[i];
+    if (SndSfxWork != NULL) {
+        for (i = 0; i < SndSfxWork->channelNum; i++) {
+            entry = &SndSfxWork->channels[i];
             if (entry->voiceId >= 0) {
                 n_alSndpSetSound(entry->voiceId);
                 n_alSndpStop();
@@ -3777,12 +3777,12 @@ void HuSndSeVoicesStop(void) {
 
 // Returns the sound effect driver's work area.
 SfxWork *HuSndSeWorkGet(void) {
-    return D_800A97BC_main;
+    return SndSfxWork;
 }
 
 // Forgets the sound effect driver's work area.
 void HuSndSeWorkClear(void) {
-    D_800A97BC_main = NULL;
+    SndSfxWork = NULL;
 }
 
 // Plays a sound effect with default settings. Returns its channel.
@@ -4268,8 +4268,8 @@ void HuSndSePauseAll(void) {
     if (audio != NULL && audio->pauseVol >= 0x7F) {
         HuSndSeCmdPush(0, 14, 0);
         audio->lockF = 1;
-        for (i = 0; i < D_800A97BC_main->channelNum; i++) {
-            entry = &D_800A97BC_main->channels[i];
+        for (i = 0; i < SndSfxWork->channelNum; i++) {
+            entry = &SndSfxWork->channels[i];
             if (entry->state >= 2) {
                 entry->state = 2;
             }

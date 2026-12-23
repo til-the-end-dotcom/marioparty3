@@ -23,11 +23,11 @@ extern OverlayTable _ovltbl[];
 extern OverlayTable _modeovltbl[];
 #endif
 
-extern u8 D_800962F0_main;
+extern u8 PadNumAllocCnt;
 extern u32 rnd_seed;
-extern RectF D_800975F0_main[];
-extern Vec D_80097560_main[];
-extern Vec D_800975A8_main[];
+extern RectF HuScissorTbl[];
+extern Vec HuViewportScaleTbl[];
+extern Vec HuViewportTransTbl[];
 
 // Reads a file from the data archive and creates a 3D model from it with the given flags.
 u16 ModelRead(s32 fileNo, s32 flags) {
@@ -131,29 +131,29 @@ void OvlLoad(s32 overlayIndex) {
         bssStart++;
     }
 
-    D_800962F0_main = 0;
+    PadNumAllocCnt = 0;
 }
 
 // Stores and applies a camera's scissor rectangle.
 void ScissorSet(u8 camIndex, f32 x1, f32 y1, f32 x2, f32 y2) {
-    D_800975F0_main[camIndex].x1 = x1;
-    D_800975F0_main[camIndex].y1 = y1;
-    D_800975F0_main[camIndex].x2 = x2;
-    D_800975F0_main[camIndex].y2 = y2;
-    CameraScissorSet(camIndex, &D_800975F0_main[camIndex]);
+    HuScissorTbl[camIndex].x1 = x1;
+    HuScissorTbl[camIndex].y1 = y1;
+    HuScissorTbl[camIndex].x2 = x2;
+    HuScissorTbl[camIndex].y2 = y2;
+    CameraScissorSet(camIndex, &HuScissorTbl[camIndex]);
 }
 
 // Stores and applies a camera's viewport scale and translation.
 void ViewportSet(u8 camIndex, f32 scaleX, f32 scaleY, f32 scaleZ, f32 transX, f32 transY, f32 transZ) {
-    D_80097560_main[camIndex].x = scaleX;
-    D_80097560_main[camIndex].y = scaleY;
-    D_80097560_main[camIndex].z = scaleZ;
+    HuViewportScaleTbl[camIndex].x = scaleX;
+    HuViewportScaleTbl[camIndex].y = scaleY;
+    HuViewportScaleTbl[camIndex].z = scaleZ;
 
-    D_800975A8_main[camIndex].x = transX;
-    D_800975A8_main[camIndex].y = transY;
-    D_800975A8_main[camIndex].z = transZ;
+    HuViewportTransTbl[camIndex].x = transX;
+    HuViewportTransTbl[camIndex].y = transY;
+    HuViewportTransTbl[camIndex].z = transZ;
 
-    CameraViewportSet(camIndex, &D_80097560_main[camIndex], &D_800975A8_main[camIndex]);
+    CameraViewportSet(camIndex, &HuViewportScaleTbl[camIndex], &HuViewportTransTbl[camIndex]);
 }
 
 // Loads a motion file into the given slot of an object's motion list.
@@ -171,8 +171,8 @@ void MotionRead(omObjData *obj, u16 motionNo, s32 fileNo) {
 s8 PadNumAlloc(void) {
     s8 padNo;
 
-    if (gNumOfControllers > D_800962F0_main) {
-        padNo = D_800962F0_main++;
+    if (gNumOfControllers > PadNumAllocCnt) {
+        padNo = PadNumAllocCnt++;
     } else {
         padNo = -1;
     }

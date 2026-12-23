@@ -11,7 +11,7 @@ void n_resetPerfChanState(N_ALSeqPlayer *seqp, s32 chan);
 void n_alSynSetPriority(N_ALVoice *voice, s16 priority);
 void n_alSynSetVol(N_ALVoice *voice, s16 vol, ALMicroTime t);
 
-extern N_ALSynth *D_800A2884_main;
+extern N_ALSynth *n_syn;
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 ALMicroTime n_seqpVoiceHandler(void *node);
 void n_alSynAddSeqPlayer(ALPlayer *client);
@@ -27,7 +27,7 @@ void n_alSeqpNew(N_ALSeqPlayer *seqp, ALSeqpConfig *c) {
 
     seqp->bank = 0;
     seqp->target = NULL;
-    seqp->drvr = D_800A2884_main;
+    seqp->drvr = n_syn;
     seqp->chanMask = 0xFF;
     seqp->uspt = 488;
     seqp->nextDelta = 0;

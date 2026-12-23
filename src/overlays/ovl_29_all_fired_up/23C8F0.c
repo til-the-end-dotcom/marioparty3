@@ -1,7 +1,7 @@
 #include "common.h"
 #include "allFiredUp.h"
 
-extern f32 D_800EB76C_minigame;
+extern f32 MgSpeedSlow;
 extern s8 allFiredUp_Phase;
 extern f32 allFiredUp_RingRadius;
 extern s8 allFiredUp_Formation;
@@ -55,10 +55,10 @@ typedef struct MinigameSetupInfo {
     /* 0x22 */ s16 finishDelay;
     /* 0x24 */ s16 closeDelay;
 } MinigameSetupInfo;
-extern s16 D_800EB932_minigame;
+extern s16 MgFlowMusicTime;
 
 extern s16 allFiredUp_KnockOutTime[];
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 
 extern s8 allFiredUp_Formation;
 
@@ -109,11 +109,11 @@ void allFiredUp_FireballStartsSet(void);
 void allFiredUp_FireballInit(omObjData *);
 void allFiredUp_PlayerInit(omObjData *);
 void allFiredUp_StageCreate(omObjData *);
-extern u16 D_800EBE28_minigame;
-extern u8 D_800EBEB0_minigame[];
-extern s16 D_800EC1B8_minigame;
-extern omObjData *D_800EC1C0_minigame[];
-extern u16 D_800EC280_minigame;
+extern u16 MgFloorObjNum;
+extern u8 MgFaceList[];
+extern s16 MgItemNum;
+extern omObjData *MgFloorObjs[];
+extern u16 MgPlayerNum;
 extern MinigameSetupInfo allFiredUp_FlowData;
 extern s16 allFiredUp_HitFxModels[];
 extern u8 allFiredUp_StartOrderNo;
@@ -127,14 +127,14 @@ void allFiredUp_OvlEntry(void) {
     s32 i;
 
     Hu3DAnimInit(32);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(0x40);
     omInitObjMan(32, 0);
     i = 0;
     omSysObjInit();
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     func_800E1804_minigame();
     allFiredUp_CameraSet();
     allFiredUp_FlowDataInit(&allFiredUp_FlowData);
@@ -142,12 +142,12 @@ void allFiredUp_OvlEntry(void) {
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     omSetStatBit(omAddObj(0, 0, 0, -1, (void (*)(omObjData *))allFiredUp_GameUpdate), 0xA0);
-    MgStageObjSet(D_800EBE28_minigame);
-    omSetStatBit(D_800EC1C0_minigame[D_800EBE28_minigame++] = omAddObj(0, 1, 0, -1, allFiredUp_StageCreate), 0xA0);
+    MgStageObjSet(MgFloorObjNum);
+    omSetStatBit(MgFloorObjs[MgFloorObjNum++] = omAddObj(0, 1, 0, -1, allFiredUp_StageCreate), 0xA0);
     allFiredUp_StartOrderNo = ((u8)rand8() * 24) >> 8;
     for (; i < 4; i++) {
         obj = omAddObj(1, 2, 60, -1, allFiredUp_PlayerInit);
-        D_800EC598_minigame[D_800EC280_minigame++] = obj;
+        MgPlayerObjs[MgPlayerNum++] = obj;
     }
     for (i = 0; i < 4; i++) {
         allFiredUp_HitFxModels[i] = ModelRead3(0x4A0003, 0x819);
@@ -167,7 +167,7 @@ void allFiredUp_OvlEntry(void) {
 void allFiredUp_FlowDataInit(MinigameSetupInfo *info) {
     s32 i;
 
-    D_800EB932_minigame = 15;
+    MgFlowMusicTime = 15;
     info->type = 0; // which start and finish messages
     info->unk_01 = 5;
     info->timerMode = 1; // counts down
@@ -210,9 +210,9 @@ void allFiredUp_CameraSet(void) {
 
 extern s32 allFiredUp_ExitTimer;
 extern s8 allFiredUp_QuitF;
-extern s16 D_800EB930_minigame;
-extern u8 D_800D6A90_main;
-extern u16 D_800A1906_main;
+extern s16 MgFlowMusicNo;
+extern u8 omAllPauseF;
+extern u16 HuAudStat;
 void HuAudFXStopAll(void);
 void func_800E1840_minigame(void);
 void MgFlowStateSet(s32);
@@ -220,10 +220,10 @@ u8 MgFlowUpdate(void);
 
 // Handle quitting from the pause menu and leave the overlay when the game flow ends.
 void allFiredUp_GameUpdate(void) {
-    if (omPauseChk() + D_800D6A90_main == 0) {
-        if (allFiredUp_QuitF == 0 && D_800D530C_main == 1) {
+    if (omPauseChk() + omAllPauseF == 0) {
+        if (allFiredUp_QuitF == 0 && omSysExitReq == 1) {
             HuAudFXStopAll();
-            if (!(D_800A1906_main & 4)) {
+            if (!(HuAudStat & 4)) {
                 HuAudSeqFadeOut(30);
             } else {
                 HuAudSeqStop();
@@ -234,12 +234,12 @@ void allFiredUp_GameUpdate(void) {
         func_800E1840_minigame();
         switch (MgFlowUpdate()) {
             case 0:
-                D_800EB930_minigame = 0x35;
+                MgFlowMusicNo = 0x35;
                 break;
             case 5:
                 if (allFiredUp_ExitTimer == 0) {
                     WipeCreateOut(0, 20);
-                } else if (WipeStatGet() == 0 && !(D_800A1906_main & 4)) {
+                } else if (WipeStatGet() == 0 && !(HuAudStat & 4)) {
                     omOvlReturnEx(1);
                 }
                 allFiredUp_ExitTimer++;
@@ -341,7 +341,7 @@ void allFiredUp_FireballInit(omObjData *obj) {
 void allFiredUp_FireballUpdate(omObjData *obj) {
     AllFiredUpFireball *work;
 
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         work = obj->data;
         switch (MgFlowStateGet()) {
             case 0:
@@ -667,7 +667,7 @@ void allFiredUp_FireballFormationMove(omObjData *obj) {
             switch (allFiredUp_Formation) {
                 case FORMATION_RING:
                     for (i = 0; i < 4; i++) {
-                        player = D_800EC598_minigame[i]->data;
+                        player = MgPlayerObjs[i]->data;
                         if ((GwPlayer[player->player].stat & 1) && player->velY != 1000.0f) {
                             allFiredUp_RandomTurnF = 1;
                             break;
@@ -768,7 +768,7 @@ void allFiredUp_FireballHitCheck(omObjData *obj) {
     f32 range = 66.0f;
 
     for (i = 0; i < 4; i++) {
-        other = D_800EC598_minigame[i];
+        other = MgPlayerObjs[i];
         data = other->data;
         if (other->work[0] != PLAYER_IN) {
             continue;
@@ -787,7 +787,7 @@ void allFiredUp_FireballHitCheck(omObjData *obj) {
     }
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u8 allFiredUp_StartSpotOrders[][4];
 extern Vec allFiredUp_StartSpots[];
 extern s8 allFiredUp_PlayerNo;
@@ -807,8 +807,8 @@ void allFiredUp_PlayerInit(omObjData *obj) {
     f32 zero;
 
     chr = GwPlayer[allFiredUp_PlayerNo].chr;
-    dir = D_800A178C_main[chr][0];
-    file = D_800A178C_main[chr][1];
+    dir = CharModelFileTbl[chr][0];
+    file = CharModelFileTbl[chr][1];
     MgShadowTypeSet(1);
     MgPlayerCreate(obj, dir, file, (u16)allFiredUp_PlayerNo, 0x2C9, 0x2D9);
     data = obj->data;
@@ -860,7 +860,7 @@ void allFiredUp_PlayerUpdate(omObjData *obj) {
     s32 rank;
     s32 chrDir;
 
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         switch (MgFlowStateGet()) {
             case 0:
                 allFiredUp_PlayerIntroWalk(obj);
@@ -880,7 +880,7 @@ void allFiredUp_PlayerUpdate(omObjData *obj) {
                 if (player->player == 3) {
                     count = 0;
                     for (i = 0; i < 4; i++) {
-                        count += D_800EC598_minigame[i]->work[0] != PLAYER_IN;
+                        count += MgPlayerObjs[i]->work[0] != PLAYER_IN;
                     }
                     if (count >= 3) {
                         MgFlowStateSet(3);
@@ -1266,7 +1266,7 @@ void allFiredUp_CpuPlay(omObjData *obj) {
         } else if (allFiredUp_Phase == PHASE_FORMATION) {
             if (allFiredUp_Formation == FORMATION_CROSS || allFiredUp_Formation == FORMATION_ARCH) {
                 allFiredUp_CpuAimAroundRing(obj, d, jump);
-                if (D_800EB76C_minigame <= data->speed) {
+                if (MgSpeedSlow <= data->speed) {
                     aheadX = obj->trans.x + sindf(data->angle) * 200.0f - nearX;
                     aheadZ = obj->trans.z + cosdf(data->angle) * 200.0f - nearZ;
                     if (aheadX * aheadX + aheadZ * aheadZ < 40000.0f) {
@@ -1280,12 +1280,12 @@ void allFiredUp_CpuPlay(omObjData *obj) {
             }
             speed = speed * 0.8f;
         }
-        D_800CBB6E_main[data->pad] = sindf(extra->aiAngle) * speed;
-        D_800D20A1_main[data->pad] = -cosdf(extra->aiAngle) * speed;
+        HuPadStkX[data->pad] = sindf(extra->aiAngle) * speed;
+        HuPadStkY[data->pad] = -cosdf(extra->aiAngle) * speed;
         if (jump == 1) {
-            D_800D5558_main[data->pad] |= 0x8000;
+            HuPadBtnDown[data->pad] |= 0x8000;
         } else {
-            D_800D5558_main[data->pad] &= 0x7FFF;
+            HuPadBtnDown[data->pad] &= 0x7FFF;
         }
     }
 }

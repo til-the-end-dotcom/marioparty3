@@ -1,6 +1,5 @@
 #include "common.h"
 
-void func_8007DE20_main(f32 m[4][4], f32 n[4][4], f32 r[4][4]);
 
 // libultra guMtxCatL.
 void guMtxCatL(Mtx *m, Mtx *n, Mtx *res) {
@@ -8,6 +7,6 @@ void guMtxCatL(Mtx *m, Mtx *n, Mtx *res) {
 
     guMtxL2F(m1, m);
     guMtxL2F(m2, n);
-    func_8007DE20_main(m1, m2, m3);
+    guMtxCatF(m1, m2, m3);
     guMtxF2L(m3, res);
 }

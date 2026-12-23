@@ -3,8 +3,8 @@
 #include "PR/os_internal.h"
 
 extern OSThread *__osRunningThread;
-extern OSThread *D_800A2DB8_main;
-extern OSThread *D_800A2DBC_main;
+extern OSThread *__osRunQueue;
+extern OSThread *__osActiveQueue;
 void __osDequeueThread(OSThread **queue, OSThread *t);
 void __osEnqueueThread(OSThread **queue, OSThread *t);
 void __osEnqueueAndYield(OSThread **queue);
@@ -22,10 +22,10 @@ void osDestroyThread(OSThread *t) {
     } else if (t->state != OS_STATE_STOPPED) {
         __osDequeueThread(t->queue, t);
     }
-    if (D_800A2DBC_main == t) {
-        D_800A2DBC_main = D_800A2DBC_main->tlnext;
+    if (__osActiveQueue == t) {
+        __osActiveQueue = __osActiveQueue->tlnext;
     } else {
-        pred = D_800A2DBC_main;
+        pred = __osActiveQueue;
         while (pred->priority != -1) {
             succ = pred->tlnext;
             if (succ == t) {

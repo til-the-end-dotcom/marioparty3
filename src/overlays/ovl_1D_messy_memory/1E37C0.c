@@ -7,9 +7,9 @@ void messyMemory_CharaInit(omObjData *);
 
 void messyMemory_GameStateInit(omObjData *obj);
 void messyMemory_ViewsSet(void);
-extern s16 D_800EBE28_minigame;
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
+extern s16 MgFloorObjNum;
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
 extern const s16 messyMemory_PreloadChars[];
 
 void messyMemory_ScoreInit(omObjData *obj);
@@ -68,10 +68,10 @@ extern u8 messyMemory_State;
 
 void messyMemory_Init(void);
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void messyMemory_ExitWait(omObjData *obj);
 
@@ -262,10 +262,10 @@ void messyMemory_SlotsClear(void) {
 
 // Unused: clear a player's pad input.
 void messyMemory_PadClear(s32 player) {
-    D_800CDA7C_main[GwPlayer[player].pad] = 0;
-    D_800D5558_main[GwPlayer[player].pad] = 0;
-    D_800CBB6E_main[GwPlayer[player].pad] = 0;
-    D_800D20A1_main[GwPlayer[player].pad] = 0;
+    HuPadBtn[GwPlayer[player].pad] = 0;
+    HuPadBtnDown[GwPlayer[player].pad] = 0;
+    HuPadStkX[GwPlayer[player].pad] = 0;
+    HuPadStkY[GwPlayer[player].pad] = 0;
 }
 
 // Change the minigame state.
@@ -547,7 +547,7 @@ void messyMemory_CursorControl(omObjData *obj) {
 
     pid = obj->work[0];
     cur = &messyMemory_Slots[pid];
-    if (D_800D5558_main[GwPlayer[pid].pad] & 0x2000) {
+    if (HuPadBtnDown[GwPlayer[pid].pad] & 0x2000) {
         switch (messyMemory_CurtainState[pid]) {
             case 0:
                 messyMemory_CurtainState[pid] = 1;
@@ -611,7 +611,7 @@ void messyMemory_CursorControl(omObjData *obj) {
     if (free | hit) {
         messyMemory_CursorAlpha[obj->work[0]] = 0x96;
     }
-    if (D_800D5558_main[GwPlayer[pid].pad] & 0x8000) {
+    if (HuPadBtnDown[GwPlayer[pid].pad] & 0x8000) {
         switch (messyMemory_HoldingF[pid]) {
             case 0:
                 for (j = 0; j < 10; j++) {
@@ -702,25 +702,25 @@ void messyMemory_CursorControl(omObjData *obj) {
                 break;
         }
     }
-    if (D_800CBB6E_main[GwPlayer[pid].pad] < -29) {
+    if (HuPadStkX[GwPlayer[pid].pad] < -29) {
         cur->x -= 2.0f;
         if (cur->x < messyMemory_BoardOrigin[pid].x + 30.0f) {
             cur->x = messyMemory_BoardOrigin[pid].x + 30.0f;
         }
     }
-    if (D_800CBB6E_main[GwPlayer[pid].pad] >= 30) {
+    if (HuPadStkX[GwPlayer[pid].pad] >= 30) {
         cur->x += 2.0f;
         if (messyMemory_BoardOrigin[pid].x + 140.0f < cur->x) {
             cur->x = messyMemory_BoardOrigin[pid].x + 140.0f;
         }
     }
-    if (D_800D20A1_main[GwPlayer[pid].pad] >= 30) {
+    if (HuPadStkY[GwPlayer[pid].pad] >= 30) {
         cur->y -= 2.0f;
         if (cur->y < messyMemory_BoardOrigin[pid].y + 20.0f) {
             cur->y = messyMemory_BoardOrigin[pid].y + 20.0f;
         }
     }
-    if (D_800D20A1_main[GwPlayer[pid].pad] < -29) {
+    if (HuPadStkY[GwPlayer[pid].pad] < -29) {
         cur->y += 2.0f;
         if (messyMemory_BoardOrigin[pid].y + 108.0f < cur->y) {
             cur->y = messyMemory_BoardOrigin[pid].y + 108.0f;
@@ -1567,7 +1567,7 @@ void messyMemory_CharaUpdate(omObjData *obj) {
                     }
                     break;
                 case 3:
-                    if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                         slot->counter = 4;
                         Hu3DMotionCopy(obj->model[0], obj->motion[2]);
                         Hu3DMotionAttrChange(obj->model[0], 2, 2);
@@ -1716,7 +1716,7 @@ void messyMemory_CharaUpdate(omObjData *obj) {
     }
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern Vec2f messyMemory_CharaStartPos[];
 void HuMtxTransF(f32 *, f32, f32, f32);
 
@@ -1726,7 +1726,7 @@ void messyMemory_CharaInit(omObjData *obj) {
     u16 pos = obj->work[0];
     s8 chr = GwPlayer[player].chr;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2A9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x2A9);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
     obj->model[1] = ModelRead(0, 0x14C9);
@@ -2586,7 +2586,7 @@ void messyMemory_CurtainInit(omObjData *obj) {
     obj->model[0] = ModelRead3(0x3E001A, 0xB9);
     MotionRead(obj, 0, 0x3E001B);
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-    messyMemory_CurtainFrames = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
+    messyMemory_CurtainFrames = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
     Hu3DMotionAttrChange(obj->model[0], 2, 1);
     switch (obj->work[0]) {
         case 0:
@@ -2795,7 +2795,7 @@ void messyMemory_ExitWait(omObjData *obj) {
 
 // Fade out when the minigame is quit.
 void messyMemory_QuitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = messyMemory_ExitWait;
         HuAudSeqFadeOut(30);
@@ -3162,9 +3162,9 @@ void messyMemory_Init(void) {
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 85.0f, 100.0f);
     messyMemory_ViewsSet();
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(messyMemory_PreloadChars, 0);
     GMesPreload(messyMemory_PreloadChars, 1);
     omAddObj(1000, 0, 0, -1, messyMemory_GameStateInit);

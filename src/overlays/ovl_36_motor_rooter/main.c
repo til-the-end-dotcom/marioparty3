@@ -25,7 +25,7 @@ void HmfSprInit(s32);
 void Hu3DAnimInit(s32);
 
 // unknown
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 enum {
     FGRP_CAMERA
@@ -95,13 +95,13 @@ typedef struct MotorAnimData {
     /* 0x33 */ char unk33;
     /* 0x34 */ s16 motion;
 } MotorAnimData;
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 typedef struct MotorMotionInfo {
     /* 0x00 */ char unk00[2];
     /* 0x02 */ s16 unk02;
     /* 0x04 */ char unk04[0x14];
 } MotorMotionInfo; // sizeof 0x18
-extern MotorMotionInfo *D_800CCF58_main;
+extern MotorMotionInfo *Hu3DMotionData;
 omObjData *CharVoicePlayPanPlayer(u32, s16, s16);
 
 typedef struct MotorWallAnimView {
@@ -208,9 +208,9 @@ void m254_InitEnvironment(void) {
     ViewportSet(1, 640.0f, 480.0f, 511.0f, 960.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(1, 60.0f, 40.0f, 4000.0f);
     Hu3DBGColorSet(0xFF, 0xFF, 0xFF);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     m254_CreateSystem();
     m254_CreateMinigame();
     omAddObj(100, 0, 0, -1, m254_InitMinigame);
@@ -266,7 +266,7 @@ void m254_CreateMinigame(void) {
 
 // When practice is quit, start the wipe out.
 void m254_CheckExitRequest(omObjData *object) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         object->func = m254_WaitExitWipeOut;
     }
@@ -312,12 +312,12 @@ void m254_InitMinigame(omObjData *object) {
     MgPhysicsInit();
     MgShadowTypeSet(1);
     for (i = 0; i < 2; i++) {
-        D_800EC1C0_minigame[i] = omAddObj(10, 2, 0, -1, m254_InitCourse);
+        MgFloorObjs[i] = omAddObj(10, 2, 0, -1, m254_InitCourse);
         m254_minigame->views[i].wallObj = omAddObj(100, 21, 0, -1, m254_InitWalls);
         m254_minigame->views[i].itemObj = omAddObj(200, 15, 0, -1, m254_InitItems);
         omAddObj(500, 1, 0, -1, m254_InitHud);
         omAddObj(800, 5, 0, -1, m254_InitEffects);
-        D_800EC598_minigame[i] = m254_players[i].object = omAddObj(300, 11, 40, -1, m254_InitPlayer);
+        MgPlayerObjs[i] = m254_players[i].object = omAddObj(300, 11, 40, -1, m254_InitPlayer);
     }
     memset(&m254_minigame->work, 0, sizeof(m254_minigame->work));
     m254_SetFunc(FGRP_CAMERA, 0, -1, NULL, m254_InitCamera, 0, FALSE);
@@ -345,7 +345,7 @@ void m254_InitCourse(omObjData *object) {
         if (object->work[0] == 0) {
             object->model[i] = ModelRead3(files.file[m254_courseNo][i] | 0x570000, modelAttr);
         } else {
-            object->model[i] = Hu3DModelLink(D_800EC1C0_minigame[0]->model[i]);
+            object->model[i] = Hu3DModelLink(MgFloorObjs[0]->model[i]);
         }
         Hu3DModelPosSet(object->model[i], 0.0f, 0.0f, 0.0f);
     }
@@ -508,11 +508,11 @@ void m254_InitPlayer(omObjData *object) {
     vehicleFiles[0] = 0;
     vehicleFiles[1] = 1;
     modelAttr = 0x289;
-    object->work[0] = D_800EC280_minigame;
-    object->work[1] = m254_playerId[D_800EC280_minigame];
+    object->work[0] = MgPlayerNum;
+    object->work[1] = m254_playerId[MgPlayerNum];
     chr = GwPlayer[object->work[1]].chr;
-    charFile = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
-    charFile2 = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
+    charFile = CharModelFileTbl[GwPlayer[object->work[1]].chr][0];
+    charFile2 = CharModelFileTbl[GwPlayer[object->work[1]].chr][2];
     MgPlayerCreate(object, charFile, charFile2, object->work[1], modelAttr, 0x299);
     Hu3DModelAttrChange(object->model[1], 4, 4);
     Hu3DModelScaleSet(object->model[1], 0.2f, 0.2f, 0.2f);
@@ -535,7 +535,7 @@ void m254_InitPlayer(omObjData *object) {
     Hu3DModelRotSet(object->model[9], 0.0f, 180.0f, 0.0f);
     Hu3DModelAttrChange(object->model[10], 4, 4);
     m254_SetPlayerMotion(&m254_players[object->work[0]], 0x26, 1);
-    D_800EC280_minigame++;
+    MgPlayerNum++;
     data = object->data;
     ((MotorSetupSlot *)m254_players)[object->work[0]].flags = 1;
     ((MotorSetupSlot *)m254_players)[object->work[0]].padId = data->padId;
@@ -1366,9 +1366,9 @@ void m254_UpdateItemPickups(FuncContext *ctx) {
     }
 }
 
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
-extern u16 D_800CDA7C_main[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
+extern u16 HuPadBtn[];
 extern s16 m254_controlType;
 
 // Computer input: steer toward the next wall's opening or the next item.
@@ -1429,9 +1429,9 @@ void m254_UpdateComInput(FuncContext *ctx) {
         ctx->state = 1;
     }
 
-    D_800CBB6E_main[car->padId] = 0;
-    D_800D20A1_main[car->padId] = 0;
-    D_800CDA7C_main[car->padId] = 0;
+    HuPadStkX[car->padId] = 0;
+    HuPadStkY[car->padId] = 0;
+    HuPadBtn[car->padId] = 0;
 
     nearest = 999;
     for (i = 0; i < 3; i++) {
@@ -1457,22 +1457,22 @@ void m254_UpdateComInput(FuncContext *ctx) {
                     case 0:
                     case 1:
                         if (diff < 3) {
-                            D_800CBB6E_main[car->padId] = 50;
+                            HuPadStkX[car->padId] = 50;
                         } else {
                             if (diff < 4) {
                                 rand16();
                             }
-                            D_800CBB6E_main[car->padId] = -50;
+                            HuPadStkX[car->padId] = -50;
                         }
                         break;
                     case 2:
                         if (diff < 3) {
-                            D_800CDA7C_main[car->padId] = 0x8000;
+                            HuPadBtn[car->padId] = 0x8000;
                         } else {
                             if (diff < 4) {
                                 rand16();
                             }
-                            D_800CDA7C_main[car->padId] = 0x4000;
+                            HuPadBtn[car->padId] = 0x4000;
                         }
                         break;
                 }
@@ -1507,29 +1507,29 @@ void m254_UpdateComInput(FuncContext *ctx) {
                             case 0:
                             case 1:
                                 if (diff < 3) {
-                                    D_800CBB6E_main[car->padId] = 50;
+                                    HuPadStkX[car->padId] = 50;
                                 } else {
                                     if (diff < 4) {
                                         rand16();
                                     }
-                                    D_800CBB6E_main[car->padId] = -50;
+                                    HuPadStkX[car->padId] = -50;
                                 }
                                 if (rand16() % (ctx->work.s8[6] + 1) == 0) {
-                                    D_800CBB6E_main[car->padId] *= -1;
+                                    HuPadStkX[car->padId] *= -1;
                                 }
                                 break;
                             case 2:
                                 if (diff < 3) {
-                                    D_800CDA7C_main[car->padId] = 0x8000;
+                                    HuPadBtn[car->padId] = 0x8000;
                                 } else {
                                     if (diff < 4) {
                                         rand16();
                                     }
-                                    D_800CDA7C_main[car->padId] = 0x4000;
+                                    HuPadBtn[car->padId] = 0x4000;
                                 }
                                 if (rand16() % (ctx->work.s8[6] + 1) == 0) {
-                                    D_800CDA7C_main[car->padId] = ~D_800CDA7C_main[car->padId];
-                                    D_800CDA7C_main[car->padId] &= 0xC000;
+                                    HuPadBtn[car->padId] = ~HuPadBtn[car->padId];
+                                    HuPadBtn[car->padId] &= 0xC000;
                                 }
                                 break;
                         }
@@ -1542,8 +1542,8 @@ void m254_UpdateComInput(FuncContext *ctx) {
     }
 }
 
-extern s8 D_800CBB6E_main[];
-extern u16 D_800CDA7C_main[];
+extern s8 HuPadStkX[];
+extern u16 HuPadBtn[];
 extern s16 m254_controlType;
 void m254_TurnLane(FuncContext *ctx);
 
@@ -1558,7 +1558,7 @@ void m254_CheckSteerInput(FuncContext *ctx) {
     switch (m254_controlType) {
         case 0:
         case 1:
-            if (D_800CBB6E_main[player->padId] > 10) {
+            if (HuPadStkX[player->padId] > 10) {
                 if (ctx->work.s8[0] == 0) {
                     if (m254_controlType == 0) {
                         ctx->work.s8[0] = 1;
@@ -1571,7 +1571,7 @@ void m254_CheckSteerInput(FuncContext *ctx) {
                         ctx->work.s8[2] = 4;
                     }
                 }
-            } else if (D_800CBB6E_main[player->padId] < -10) {
+            } else if (HuPadStkX[player->padId] < -10) {
                 if (ctx->work.s8[1] == 0) {
                     ctx->work.s8[0] = 0;
                     if (m254_controlType == 0) {
@@ -1590,7 +1590,7 @@ void m254_CheckSteerInput(FuncContext *ctx) {
             }
             break;
         case 2:
-            if (D_800CDA7C_main[player->padId] & 0x8000) {
+            if (HuPadBtn[player->padId] & 0x8000) {
                 if (ctx->work.s8[0] == 0) {
                     ctx->work.s8[0] = 1;
                     ctx->work.s8[1] = 0;
@@ -1601,7 +1601,7 @@ void m254_CheckSteerInput(FuncContext *ctx) {
                         ctx->work.s8[2] = 4;
                     }
                 }
-            } else if (D_800CDA7C_main[player->padId] & 0x4000) {
+            } else if (HuPadBtn[player->padId] & 0x4000) {
                 if (ctx->work.s8[1] == 0) {
                     ctx->work.s8[0] = 0;
                     ctx->work.s8[1] = 1;
@@ -1856,14 +1856,14 @@ void m254_UpdatePlayerAnimation(FuncContext *ctx) {
     omObjData *object = data->object;
     HmfModel *model = &HmfModelData[object->model[0]];
 
-    if (D_800CCF58_main[model->unk02].unk02 - 1 <= model->unk40) {
+    if (Hu3DMotionData[model->unk02].unk02 - 1 <= model->unk40) {
         data->updateAnimation = TRUE;
     }
     if (data->updateAnimation) {
         MgPlayerMotionSet(object, data->motion);
         data->updateAnimation = FALSE;
         if (data->motion == 13) {
-            CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m254_playerId[object->work[0]]].chr][0] | 0x2F, -1, 0);
+            CharVoicePlayPanPlayer(CharModelFileTbl[GwPlayer[m254_playerId[object->work[0]]].chr][0] | 0x2F, -1, 0);
         }
     }
 }
@@ -2426,7 +2426,7 @@ void m254_AddItem(s16 pathIndex, s16 lane) {
     m254_minigame->itemLane[m254_itemCount++] = lane;
 }
 
-extern char D_800D5218_main[];
+extern char omDbgStrBuf[];
 
 extern s16 m254_controlType;
 
@@ -2434,10 +2434,10 @@ extern s16 m254_controlType;
 void m254_DebugControlType(FuncContext *ctx) {
     if (++ctx->work.s8[0] >= 6) {
         ctx->work.s8[0] = 0;
-        if (D_800CDA7C_main[0] & 0x2000) {
+        if (HuPadBtn[0] & 0x2000) {
             m254_controlType = (m254_controlType + 1 < 3) ? m254_controlType + 1 : 0;
         }
     }
-    sprintf(D_800D5218_main, "CONT TYPE %d", m254_controlType);
-    print8(16, 80, D_800D5218_main);
+    sprintf(omDbgStrBuf, "CONT TYPE %d", m254_controlType);
+    print8(16, 80, omDbgStrBuf);
 }

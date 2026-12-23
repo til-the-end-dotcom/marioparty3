@@ -34,7 +34,7 @@ void n_alLoadParam(void *filter, s32 paramID, void *param);
 Acmd *n_alResamplePull(UnkEnvMixer *e, s16 *outp, Acmd *p);
 s16 n_getRate(f64 vol, f64 tgt, s32 count, u16 *ratel);
 
-extern s16 D_800A2780_main[];
+extern s16 n_eqpower[];
 
 #define aSetVolumeN(pkt, f, v, t, r)                                              \
     {                                                                             \
@@ -96,14 +96,14 @@ Acmd *n_alEnvmixerPull(void *filter, s32 sampleOffset, Acmd *p) {
                 fVol = (param->volume * param->volume) >> 15;
                 e->volume = fVol;
                 e->pan = param->pan;
-                e->dryamt = D_800A2780_main[param->fxMix];
-                e->wetamt = D_800A2780_main[0x7F - param->fxMix];
+                e->dryamt = n_eqpower[param->fxMix];
+                e->wetamt = n_eqpower[0x7F - param->fxMix];
                 if (param->samples) {
                     e->cvolL = 1;
                     e->cvolR = 1;
                 } else {
-                    e->cvolL = (e->volume * D_800A2780_main[e->pan]) >> 15;
-                    e->cvolR = (e->volume * D_800A2780_main[0x7F - e->pan]) >> 15;
+                    e->cvolL = (e->volume * n_eqpower[e->pan]) >> 15;
+                    e->cvolR = (e->volume * n_eqpower[0x7F - e->pan]) >> 15;
                 }
                 *(f32 *)&e->unk14[0x30] = param->pitch;
                 break;
@@ -113,8 +113,8 @@ Acmd *n_alEnvmixerPull(void *filter, s32 sampleOffset, Acmd *p) {
             case AL_FILTER_SET_VOLUME:
                 ptr = n_pullSubFrame(e, &inp, (s32)&loutp, samples, ptr);
                 if (e->delta >= e->unk74) {
-                    e->ltgt = (e->volume * D_800A2780_main[e->pan]) >> 15;
-                    e->rtgt = (e->volume * D_800A2780_main[0x7F - e->pan]) >> 15;
+                    e->ltgt = (e->volume * n_eqpower[e->pan]) >> 15;
+                    e->rtgt = (e->volume * n_eqpower[0x7F - e->pan]) >> 15;
                     e->delta = e->unk74;
                     e->cvolL = e->ltgt;
                     e->cvolR = e->rtgt;
@@ -139,8 +139,8 @@ Acmd *n_alEnvmixerPull(void *filter, s32 sampleOffset, Acmd *p) {
                     e->unk74 = (e->ctrlList->moredata.i + 0x5C) / 0xB8 * 0xB8;
                 }
                 if (e->ctrlList->type == AL_FILTER_SET_FXAMT) {
-                    e->dryamt = D_800A2780_main[e->ctrlList->data.i];
-                    e->wetamt = D_800A2780_main[0x7F - e->ctrlList->data.i];
+                    e->dryamt = n_eqpower[e->ctrlList->data.i];
+                    e->wetamt = n_eqpower[0x7F - e->ctrlList->data.i];
                 }
                 e->first = 1;
                 break;
@@ -240,9 +240,9 @@ Acmd *n_pullSubFrame(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Ac
     ptr = n_alResamplePull(e, outp, ptr);
     if (e->first) {
         e->first = 0;
-        e->ltgt = (e->volume * D_800A2780_main[e->pan]) >> 15;
+        e->ltgt = (e->volume * n_eqpower[e->pan]) >> 15;
         e->lratm = n_getRate(e->cvolL, e->ltgt, e->unk74, &e->lratl);
-        e->rtgt = (e->volume * D_800A2780_main[0x7F - e->pan]) >> 15;
+        e->rtgt = (e->volume * n_eqpower[0x7F - e->pan]) >> 15;
         e->rratm = n_getRate(e->cvolR, e->rtgt, e->unk74, &e->rratl);
         aSetVolumeN(ptr++, 0, e->ltgt, e->lratm, e->lratl);
         aSetVolumeN(ptr++, 6, e->cvolL, e->dryamt, e->wetamt);

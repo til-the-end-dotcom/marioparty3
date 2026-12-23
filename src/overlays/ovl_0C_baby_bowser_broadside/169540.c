@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 
 typedef struct {
     u8 r;
@@ -96,8 +96,8 @@ typedef struct BroadsideBallInit {
 s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs);
 extern Gfx m212_billSetupGfx[];
 
-extern s16 D_800CDD6A_main;
-extern u8 D_800D1FF0_main;
+extern s16 Hu3DMallocTag;
+extern u8 Hu3DBufNum;
 extern HmfModel *HmfModelData;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
@@ -510,7 +510,7 @@ void m212_UpdateAnimModels(void) {
         }
         m = &HmfModelData[entry->model];
         if (entry->state != 0) {
-            if (D_800CCF58_main[m->unk02].unk02 <= m->unk40) {
+            if (Hu3DMotionData[m->unk02].unk02 <= m->unk40) {
                 m->unk40 = 0.0f;
                 if (m->hmf->unk98 != NULL) {
                     m->hmf->unk98->unk08 = 0;
@@ -767,7 +767,7 @@ s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x14, Hu3DMallocTag);
     m212_BillModelVtxSet(anim, hmf, 1.0f, 0, 0x1E);
     gSPDisplayList(gfx++, osVirtualToPhysical(m212_billSetupGfx));
     gDPPipeSync(gfx++);
@@ -844,14 +844,14 @@ s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
     hmf->unk3C->unk00[0] = hmf->unk3C->unk10 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(start, hmf->unk3C->unk00[0], size);
     HuMemFree(start);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = *(hmf->unk3C->unk00 + (i + 1)) = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 
@@ -870,7 +870,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     m212_BillModelVtxSet(anim, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(m212_billSetupGfx));
     gDPPipeSync(gfx++);
@@ -947,7 +947,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
     hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(start, hmf->unk3C->unk14, size);
     HuMemFree(start);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk00->unk00));
@@ -958,7 +958,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 
@@ -966,7 +966,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
 void m212_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
-    Gfx *gfx = hmf->unk3C->unk00[D_800D2008_main + 1];
+    Gfx *gfx = hmf->unk3C->unk00[Hu3DBufNo + 1];
 
     hmf->unk3C->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -981,7 +981,7 @@ void m212_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 f
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
-    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
+    Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -1065,7 +1065,7 @@ s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u
         }
     }
     vtx = vtxBuf;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
         dst = &hmf->unk44[i]->v;
         src = &vtx->v;

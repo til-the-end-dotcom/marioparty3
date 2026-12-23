@@ -21,7 +21,7 @@ typedef struct StormChasersRain {
 extern s32 stormChasers_Rain;
 extern f32 stormChasers_RainScroll;
 extern f32 stormChasers_RainAlpha;
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 extern s32 stormChasers_State;
 extern s32 stormChasers_StateStep;
@@ -42,10 +42,10 @@ void stormChasers_PlantsAdd(void);
 void stormChasers_PlayersAdd(void);
 void stormChasers_ValuesInit(void);
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void stormChasers_ExitWait(omObjData *obj);
 
@@ -155,7 +155,7 @@ void stormChasers_MoleAct(omObjData *);
 
 extern f32 stormChasers_PlantRotTbl[][5];
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 void CharVoicePlay(s32);
 typedef struct StormChasersYawView {
     char pad0[0x3C];
@@ -185,14 +185,14 @@ extern u16 stormChasers_RainTexSize[];
 extern omObjData *stormChasers_RainObj;
 
 void stormChasers_PlayerCreate(omObjData *obj);
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 
 void stormChasers_PuffUpdate(omObjData *obj);
 extern s32 stormChasers_PuffSfxNo;
 
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EBE28_minigame;
+extern s16 MgItemNum;
+extern s16 MgFloorObjNum;
 extern const s16 stormChasers_GameText[];
 void MgFlowInit(void *);
 extern u8 stormChasers_FlowData[];
@@ -205,8 +205,8 @@ typedef struct StormChasersHudWork {
     /* 0x05 */ char unk05[0xAF];
 } StormChasersHudWork; // sizeof 0xB4
 extern s16 stormChasers_HudSpriteFile;
-extern omObjData *D_800EC1C0_minigame[];
-extern f32 D_800EB73C_minigame;
+extern omObjData *MgFloorObjs[];
+extern f32 MgAccelDiv;
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
@@ -288,10 +288,10 @@ Gfx **stormChasers_DrawAlphaSet(Gfx **gfx, u8 alpha) {
 
 // Clear a player's controller input.
 void stormChasers_ComPadClear(s32 player) {
-    D_800CDA7C_main[GwPlayer[player].pad] = 0;
-    D_800D5558_main[GwPlayer[player].pad] = 0;
-    D_800CBB6E_main[GwPlayer[player].pad] = 0;
-    D_800D20A1_main[GwPlayer[player].pad] = 0;
+    HuPadBtn[GwPlayer[player].pad] = 0;
+    HuPadBtnDown[GwPlayer[player].pad] = 0;
+    HuPadStkX[GwPlayer[player].pad] = 0;
+    HuPadStkY[GwPlayer[player].pad] = 0;
 }
 
 // Arc tangent in radians.
@@ -431,16 +431,16 @@ void stormChasers_HudCreate(omObjData *obj) {
     stormChasers_HudSprite = InitEspriteSlot(stormChasers_HudSpriteFile, 0, 0);
     espAttrSet(stormChasers_HudSprite, 0x5000);
     espPosSet(stormChasers_HudSprite, (s16)(s32)stormChasers_HudX, (s16)(s32)stormChasers_HudY);
-    index = D_800EBE28_minigame++;
-    D_800EC1C0_minigame[index] = obj;
+    index = MgFloorObjNum++;
+    MgFloorObjs[index] = obj;
     obj->data = work = HuMemAllocTag(sizeof(StormChasersHudWork), 31000);
     memset(work, 0, sizeof(StormChasersHudWork));
     work->unk03 = 1;
     work->unk04 = 0;
     MgFloorTiltScaleSet(obj, 20.0f);
     MgFloorSlowdownSet(obj, 0.5f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
-    MgObjCircleInSet(D_800EC1C0_minigame[0], 0.0f, 500.0f);
+    MgFloorGripSet(obj, MgAccelDiv);
+    MgObjCircleInSet(MgFloorObjs[0], 0.0f, 500.0f);
     obj->func = (void (*)(omObjData *))stormChasers_HudSpriteUpdate;
 }
 
@@ -735,7 +735,7 @@ void stormChasers_RainUpdate(omObjData *obj) {
     StormChasersCloud *cloud;
 
     if (rain->state != -1 && (cloud = &stormChasers_Cloud)->state != -1) {
-        if (omPauseChk() + D_800D6A90_main == 0) {
+        if (omPauseChk() + omAllPauseF == 0) {
             stormChasers_RainScroll -= 4.0f;
         }
         Hu3DModelObjTexScrollSet(obj->model[0], 0.0f, rain->scroll, stormChasers_RainTexSize[0], stormChasers_RainTexSize[1], "247_1-ame", 0);
@@ -1038,9 +1038,9 @@ void stormChasers_PlantGrow(omObjData *obj) {
     f32 frame;
 
     if (player->rain != 0) {
-        frame = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - player->place * 60;
+        frame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - player->place * 60;
     } else {
-        frame = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 180;
+        frame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 180;
     }
     if (HmfModelData[obj->model[0]].unk40 >= frame - 2.0f) {
         if (player->place == 0 && plant->sfxNo != -1) {
@@ -1235,30 +1235,30 @@ void stormChasers_PlayerCpuStick(omObjData *obj) {
     cloud = &stormChasers_Cloud;
     if (obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z > 202500.0f) {
         angle = stormChasers_AngleGet(obj->trans.x, obj->trans.z);
-        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(angle + 180.0f + SC_RAND3())) * 70.0f;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(angle + 180.0f + SC_RAND3())) * 70.0f);
-        player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
-        player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
+        HuPadStkX[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(angle + 180.0f + SC_RAND3())) * 70.0f;
+        HuPadStkY[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(angle + 180.0f + SC_RAND3())) * 70.0f);
+        player->cpuStickX = HuPadStkX[GwPlayer[obj->work[0]].pad];
+        player->cpuStickY = HuPadStkY[GwPlayer[obj->work[0]].pad];
         player->cpuTimer = (u8)(rand8() % 30) + player->cpuDelay * 6;
     }
     if (player->cpuTimer > 0) {
         player->cpuTimer--;
         stormChasers_FlatVecToPolar(cloud->obj->trans.x, cloud->obj->trans.z, obj->trans.x, obj->trans.z, &toCloud);
         if (player->cpuRange < ((toCloud.x < 0.0f) ? -toCloud.x : toCloud.x)) {
-            D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f;
-            D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f);
-            player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
-            player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
+            HuPadStkX[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f;
+            HuPadStkY[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f);
+            player->cpuStickX = HuPadStkX[GwPlayer[obj->work[0]].pad];
+            player->cpuStickY = HuPadStkY[GwPlayer[obj->work[0]].pad];
             player->cpuTimer = (u8)(rand8() % 30) + player->cpuDelay * 6;
         }
-        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = player->cpuStickX;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = player->cpuStickY;
+        HuPadStkX[GwPlayer[obj->work[0]].pad] = player->cpuStickX;
+        HuPadStkY[GwPlayer[obj->work[0]].pad] = player->cpuStickY;
     } else {
         stormChasers_FlatVecToPolar(cloud->obj->trans.x, cloud->obj->trans.z, obj->trans.x, obj->trans.z, &toCloud);
-        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f);
-        player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
-        player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
+        HuPadStkX[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f;
+        HuPadStkY[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f);
+        player->cpuStickX = HuPadStkX[GwPlayer[obj->work[0]].pad];
+        player->cpuStickY = HuPadStkY[GwPlayer[obj->work[0]].pad];
         player->cpuTimer = (u8)(rand8() % 30) + player->cpuDelay * 6;
     }
 }
@@ -1342,8 +1342,8 @@ void stormChasers_PlayerWalkToSpot(omObjData *obj) {
         case 20:
             if (player->cpuWait > 0) {
                 player->cpuWait--;
-                D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = player->cpuStickX;
-                D_800D20A1_main[GwPlayer[obj->work[0]].pad] = player->cpuStickY;
+                HuPadStkX[GwPlayer[obj->work[0]].pad] = player->cpuStickX;
+                HuPadStkY[GwPlayer[obj->work[0]].pad] = player->cpuStickY;
                 return;
             }
             i = 0;
@@ -1364,11 +1364,11 @@ void stormChasers_PlayerWalkToSpot(omObjData *obj) {
             }
             if (blocked) {
                 if ((u8)(rand8() % 10)) {
-                    player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + 60.0f)) * 35.0f;
-                    player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + 60.0f)) * 35.0f);
+                    player->cpuStickX = HuPadStkX[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + 60.0f)) * 35.0f;
+                    player->cpuStickY = HuPadStkY[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + 60.0f)) * 35.0f);
                 } else {
-                    player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + 180.0f)) * 35.0f;
-                    player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + 180.0f)) * 35.0f);
+                    player->cpuStickX = HuPadStkX[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + 180.0f)) * 35.0f;
+                    player->cpuStickY = HuPadStkY[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + 180.0f)) * 35.0f);
                 }
                 player->cpuWait = 20;
                 return;
@@ -1380,8 +1380,8 @@ void stormChasers_PlayerWalkToSpot(omObjData *obj) {
                 obj->trans.z = stormChasers_SpotZTbl[player->startNo * 3];
                 return;
             }
-            D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + SC_RAND6())) * 35.0f;
-            D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + SC_RAND6())) * 35.0f);
+            HuPadStkX[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + SC_RAND6())) * 35.0f;
+            HuPadStkY[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + SC_RAND6())) * 35.0f);
             break;
         case 21:
             if (body->speed <= 0.0f) {
@@ -1433,7 +1433,7 @@ void stormChasers_PlayerResultPose(omObjData *obj) {
     s32 index = obj->work[0];
     StormChasersPlayer *player = &stormChasers_Players[index];
     StormChasersYawView *body = obj->data;
-    s32 voice = D_800A178C_main[GwPlayer[index].chr][0];
+    s32 voice = CharModelFileTbl[GwPlayer[index].chr][0];
 
     if (player->pose == 1) {
         MgPlayerMotionSet(obj, 13);
@@ -1549,8 +1549,8 @@ void stormChasers_PlayerCreate(omObjData *obj) {
     modelAttr = 0x2B9;
     shadowAttr = 0xC9;
     chr = GwPlayer[obj->work[0]].chr;
-    modelFile = D_800A178C_main[chr][0];
-    modelFile2 = D_800A178C_main[chr][2];
+    modelFile = CharModelFileTbl[chr][0];
+    modelFile2 = CharModelFileTbl[chr][2];
     MgPhysicsInit();
     MgPlayerCreate(obj, modelFile, modelFile2, (u16)obj->work[0], modelAttr, shadowAttr);
     body = obj->data;
@@ -1669,8 +1669,8 @@ void stormChasers_PlayersAdd(void) {
         }
         obj = omAddObj(200, 9, 60, -1, stormChasers_PlayerCreate);
         obj->work[0] = type;
-        D_800EC598_minigame[D_800EC280_minigame] = obj;
-        D_800EC280_minigame++;
+        MgPlayerObjs[MgPlayerNum] = obj;
+        MgPlayerNum++;
     }
 }
 
@@ -1960,9 +1960,9 @@ void stormChasers_ExitWait(omObjData *obj) {
     }
 }
 
-// Leave early when D_800D530C_main is 1.
+// Leave early when omSysExitReq is 1.
 void stormChasers_QuitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = stormChasers_ExitWait;
         HuAudSeqFadeOut(30);
@@ -2132,9 +2132,9 @@ void stormChasers_Setup(void) {
     HmfLightDirSet(0, -215.0f, 295.0f, 470.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -215.0f, 295.0f, 470.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(stormChasers_GameText, 0);
     GMesPreload(stormChasers_GameText, 1);
     omAddObj(0x3E8, 0, 0, -1, stormChasers_MainCreate);

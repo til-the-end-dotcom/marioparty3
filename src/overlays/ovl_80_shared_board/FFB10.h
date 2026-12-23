@@ -25,7 +25,7 @@ void MBDlgWinInsertCreateAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 st
 void MBDlgWinInsertCreateYAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 str2, u32 str3, u32 str4, s16 y);
 void MBDlgWinNextWait(void);
 void MBDlgWinNextWaitAny(void);
-void func_800ECAA8_shared_board(s32 value);
+void MBDlgWinTabWidthSet(s32 value);
 void MBDlgWinFlagInit(void);
 
 #endif //_ovl_80_FFB10

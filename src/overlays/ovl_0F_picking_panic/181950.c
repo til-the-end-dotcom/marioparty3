@@ -30,7 +30,7 @@ void pickingPanic_OverlayMain(void) {
     HmfSprInit(0x20);
     omInitObjMan(50, 0);
     omSysObjInit();
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     omCameraInit(2);
     omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 120.0f);
@@ -166,7 +166,7 @@ void pickingPanic_UpdateGame(omObjData *obj) {
             }
             break;
         case 1:
-            if (pickingPanic_StateTimer == 0x21 && pickingPanic_ExitF == 0 && D_800D530C_main == 0) {
+            if (pickingPanic_StateTimer == 0x21 && pickingPanic_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqPlay(0x38);
             }
             if (MgFlowStateGet() == 2) {
@@ -242,16 +242,16 @@ void pickingPanic_UpdateGame(omObjData *obj) {
             }
             break;
     }
-    if (_CheckFlag(0xF) != 0 && D_800D530C_main == 0 && pickingPanic_QuitTimer == 0 && (u16)pickingPanic_GameState == 2) {
+    if (_CheckFlag(0xF) != 0 && omSysExitReq == 0 && pickingPanic_QuitTimer == 0 && (u16)pickingPanic_GameState == 2) {
         for (j = 0; j < 2; j++) {
             p = pickingPanic_Players[j];
-            if (p->comLevel == -1 && (D_800D5558_main[p->pad] & 0x10)) {
+            if (p->comLevel == -1 && (HuPadBtnDown[p->pad] & 0x10)) {
                 pickingPanic_QuitTimer = 1;
             }
         }
     }
-    if (pickingPanic_ExitF != 0 || D_800D530C_main != 0 || pickingPanic_QuitTimer != 0) {
-        if (D_800D530C_main != 0 && pickingPanic_QuitTimer == 0) {
+    if (pickingPanic_ExitF != 0 || omSysExitReq != 0 || pickingPanic_QuitTimer != 0) {
+        if (omSysExitReq != 0 && pickingPanic_QuitTimer == 0) {
             pickingPanic_QuitTimer = 1;
         }
         if (pickingPanic_QuitTimer != 0) {
@@ -502,7 +502,7 @@ void pickingPanic_DrawBackground(void) {
     gSPDisplayList(gMainGfxPos++, pickingPanic_HudDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     for (i = 0; i < 2; i++) {
-        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[i == 0 ? 0 : 1]].unk04, 0);
+        spr = HuSprGet(espData[pickingPanic_SprSlots[i == 0 ? 0 : 1]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
         for (col = 0; col < 4; col++) {
@@ -569,7 +569,7 @@ void pickingPanic_DrawBackground(void) {
         }
     }
     if (dispenserAnim[0] != 0.0f || dispenserAnim[1] != 0.0f) {
-        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[4]].unk04, 0);
+        spr = HuSprGet(espData[pickingPanic_SprSlots[4]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
         for (row = 0; row < 4; row++) {
@@ -595,7 +595,7 @@ void pickingPanic_DrawBackground(void) {
         }
     }
     for (i = 0; i < 2; i++) {
-        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[i == 0 ? 2 : 3]].unk04, 0);
+        spr = HuSprGet(espData[pickingPanic_SprSlots[i == 0 ? 2 : 3]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         if (i == 0) {
             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
@@ -678,7 +678,7 @@ void pickingPanic_DrawHud(void) {
     gDPSetRenderMode(gMainGfxPos++, 0x5041C8, 0);
     gDPSetPrimColor(gMainGfxPos++, 0, 0, 0, 0, 0xDA, alpha * 0xD4 / 255);
     gDPSetCombine(gMainGfxPos++, 0xFF97FF, 0xFF2DFEFF);
-    spr = HuSprGet(D_800CD1DC_main[pickingPanic_BoxSprSlot].unk04, 0);
+    spr = HuSprGet(espData[pickingPanic_BoxSprSlot].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     for (k = 0; k < 2; k++) {
         if (k == 0) {
@@ -703,7 +703,7 @@ void pickingPanic_DrawHud(void) {
     gDPSetCombine(gMainGfxPos++, 0xFF97FF, 0xFF2CFE7F);
     gDPPipeSync(gMainGfxPos++);
     for (i = 0; i < 4; i++) {
-        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[(i == 0) ? 7 : (i == 1) ? 6
+        spr = HuSprGet(espData[pickingPanic_SprSlots[(i == 0) ? 7 : (i == 1) ? 6
                                                                                         : 5]]
                            .unk04,
                        0);
@@ -756,7 +756,7 @@ void pickingPanic_DrawHud(void) {
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xD0);
     gDPSetCombine(gMainGfxPos++, 0xFFFFFF, 0xFFFCF279);
-    spr = HuSprGet(D_800CD1DC_main[pickingPanic_LineSprSlot].unk04, 0);
+    spr = HuSprGet(espData[pickingPanic_LineSprSlot].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPSetScissor(gMainGfxPos++, G_SC_NON_INTERLACE, 0, 0, 320, 240);
     gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
@@ -1087,7 +1087,7 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
     }
     if (pickingPanic_GameState == 2 && pickingPanic_HeldItem[firstSlot] == -1) {
         if (pickingPanic_ItemStates[team][pickingPanic_CurItem[team]] == 1 && pickingPanic_WaitingItem[team] != -1 && (pickingPanic_DispenserTimers[team] == 0 || pickingPanic_DispenserTimers[team] >= 30)) {
-            if ((first->comLevel == -1) ? (D_800D5558_main[first->pad] & 0x8000) : (pickingPanic_ComTimers[team][0] == 0)) {
+            if ((first->comLevel == -1) ? (HuPadBtnDown[first->pad] & 0x8000) : (pickingPanic_ComTimers[team][0] == 0)) {
                 f32 dx;
                 f32 dy;
 
@@ -1118,7 +1118,7 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
         }
     }
     if (pickingPanic_GameState == 2 && pickingPanic_HeldItem[secondSlot] == -1) {
-        if ((second->comLevel == -1) ? (D_800D5558_main[second->pad] & 0x8000) : (pickingPanic_ComTimers[team][2] > rand8())) {
+        if ((second->comLevel == -1) ? (HuPadBtnDown[second->pad] & 0x8000) : (pickingPanic_ComTimers[team][2] > rand8())) {
             for (j = 0; j < 4; j++) {
                 f32 dx;
                 f32 dy;
@@ -1147,7 +1147,7 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
         }
     }
     if (pickingPanic_GameState >= 2 && pickingPanic_HeldItem[firstSlot] != -1 && pickingPanic_ItemStates[team][pickingPanic_HeldItem[firstSlot]] == 2) {
-        if (pickingPanic_GameState != 2 || ((first->comLevel == -1) ? !((u16)D_800CDA7C_main[first->pad] & 0x8000) : (pickingPanic_SwingFrame % 60 == (pickingPanic_ComTimers[team][1] + 68) % 60))) {
+        if (pickingPanic_GameState != 2 || ((first->comLevel == -1) ? !((u16)HuPadBtn[first->pad] & 0x8000) : (pickingPanic_SwingFrame % 60 == (pickingPanic_ComTimers[team][1] + 68) % 60))) {
             if (firstObj->rot.z > 210.0f) {
                 grip = 0.0f;
             } else if (firstObj->rot.z > 160.0f) {
@@ -1175,7 +1175,7 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
         }
     }
     if (pickingPanic_GameState >= 2 && pickingPanic_HeldItem[secondSlot] != -1 && pickingPanic_ItemStates[team][pickingPanic_HeldItem[secondSlot]] == 4) {
-        if (pickingPanic_GameState != 2 || ((second->comLevel == -1) ? !((u16)D_800CDA7C_main[second->pad] & 0x8000)
+        if (pickingPanic_GameState != 2 || ((second->comLevel == -1) ? !((u16)HuPadBtn[second->pad] & 0x8000)
                                                                  : (pickingPanic_ComTimers[team][3] == 0 && ((pickingPanic_SwingFrame % 60 >= 43 && pickingPanic_SwingFrame % 60 < 48 && rand8() % 3 == 0) || pickingPanic_SwingFrame % 60 == 48)))) {
             f32 speeds[11] = { 30.0f, 30.0f, 26.0f, 25.0f, 24.0f, 26.0f, 23.0f, 23.0f, 25.5f, 26.0f, 30.0f };
 

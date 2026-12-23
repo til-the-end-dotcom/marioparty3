@@ -8,8 +8,8 @@ struct N_PVoice_s {
     /* 0x88 */ s32 offset;
 };
 
-extern N_ALSynth *D_800A2884_main;
-extern u8 D_800CB8AC_main;
+extern N_ALSynth *n_syn;
+extern u8 SndMonoF;
 ALParam *n_allocParam(void);
 s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 
@@ -22,9 +22,9 @@ void n_alSynSetPan(N_ALVoice *v, u8 pan) {
         if (!update) {
             return;
         }
-        update->delta = D_800A2884_main->paramSamples + v->pvoice->offset;
+        update->delta = n_syn->paramSamples + v->pvoice->offset;
         update->type = AL_FILTER_SET_PAN;
-        if (D_800CB8AC_main & 1) {
+        if (SndMonoF & 1) {
             update->data.i = AL_PAN_CENTER;
         } else {
             update->data.i = pan;

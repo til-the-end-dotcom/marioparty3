@@ -2,7 +2,7 @@
 
 // Shared minigame code: a small random number generator with its own seed.
 
-extern s32 D_800EB900_minigame;
+extern s32 MgRandSeed;
 
 // Advances a random seed.
 s32 MgRandStep(u32 seed) {
@@ -22,14 +22,14 @@ s32 MgRandStep(u32 seed) {
 
 // Seeds the generator.
 void MgRandInit(void) {
-    D_800EB900_minigame = MgRandStep(D_800EB900_minigame);
+    MgRandSeed = MgRandStep(MgRandSeed);
 }
 
 // Random number from 0 to n - 1.
 u32 MgRandMod(u32 n) {
     s32 seed;
 
-    seed = MgRandStep(D_800EB900_minigame);
-    D_800EB900_minigame = seed;
+    seed = MgRandStep(MgRandSeed);
+    MgRandSeed = seed;
     return (u32)(seed & 0x7FFFFFFF) % n;
 }

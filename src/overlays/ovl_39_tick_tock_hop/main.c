@@ -30,13 +30,13 @@ f32 cosdf(f32);
 f32 sindf(f32);
 
 // pad
-extern s8 D_800CBB6E_main[];
-extern u16 D_800CDA7C_main[];
-extern s8 D_800D20A1_main[];
+extern s8 HuPadStkX[];
+extern u16 HuPadBtn[];
+extern s8 HuPadStkY[];
 
 // unknown
-extern s32 D_800A178C_main[][6];
-extern u16 D_800D530C_main;
+extern s32 CharModelFileTbl[][6];
+extern u16 omSysExitReq;
 
 const s16 m257_startText[] = {
     0x8272, 0x8273, 0x8260, 0x8271, 0x8273, 0x0000
@@ -84,9 +84,9 @@ void m257_InitEnvironment(void) {
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 60.0f, 80.0f, 4000.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     m257_CreateSystem();
     m257_CreateMinigame();
     omAddObj(1000, 0, 0, -1, m257_InitMinigame);
@@ -123,7 +123,7 @@ void m257_CreateMinigame(void) {
 
 // When practice is quit, start the wipe out.
 void m257_CheckExitRequest(omObjData *object) {
-    if (D_800D530C_main == 1) { // omSysExitReq?
+    if (omSysExitReq == 1) { // omSysExitReq?
         WipeCreateOut(0, 20);
         object->func = m257_WaitExitWipeOut;
     }
@@ -174,9 +174,9 @@ void m257_InitMinigame(omObjData *object) {
     createCollidersCtx->func(NULL, createCollidersCtx);
     m257_MakeRandPermutation(m257_playerOrder, PLAYERS_TOTAL);
     for (i = 0; i < PLAYERS_TOTAL; i++) {
-        D_800EC598_minigame[i] = omAddObj(300, 9, 39, -1, m257_InitPlayer);
+        MgPlayerObjs[i] = omAddObj(300, 9, 39, -1, m257_InitPlayer);
     }
-    D_800EC1C0_minigame[0] = omAddObj(10, 5, 0, -1, m257_InitClock);
+    MgFloorObjs[0] = omAddObj(10, 5, 0, -1, m257_InitClock);
     WipeCreateIn(0xFF, 16);
     object->func = m257_UpdateSystem;
 }
@@ -264,11 +264,11 @@ void m257_InitPlayer(omObjData *object) {
     s32 charFile;
     s32 modelFile;
 
-    object->work[0] = D_800EC280_minigame;
+    object->work[0] = MgPlayerNum;
     player = &m257_players[object->work[0]];
     player->chr = GwPlayer[m257_playerId[object->work[0]]].chr;
-    charFile = D_800A178C_main[player->chr][0];
-    modelFile = D_800A178C_main[player->chr][1];
+    charFile = CharModelFileTbl[player->chr][0];
+    modelFile = CharModelFileTbl[player->chr][1];
     MgPlayerCreate(object, charFile, modelFile, m257_playerId[object->work[0]], modelAttr, modelAttr);
     object->model[7] = ModelRead3(8, modelAttr);
     Hu3DModelAttrChange(object->model[7], 4, 4);
@@ -286,7 +286,7 @@ void m257_InitPlayer(omObjData *object) {
     player->stat = PLAYER_STAT_01;
     object->rot.x = object->rot.y = object->rot.z = 0.0f;
     object->scale.x = object->scale.y = object->scale.z = 1.0f;
-    D_800EC280_minigame++;
+    MgPlayerNum++;
     player->obstacleCollisionTracker = m257_SetModelTracker(m257_minigame->obstacleColliderId, object->model[0]);
     player->obstacleProximityTracker = m257_SetModelTracker(m257_minigame->obstacleProximityColliderId, object->model[0]);
     object->work[1] = FGRP_PLAYER_1 + object->work[0];
@@ -487,8 +487,8 @@ void m257_ExecBothPlayersWin(FuncGroupContext *groupCtx, FuncContext *ctx) {
             HuAudFXPlayPlayerChecked(0x290 + GwPlayer[m257_playerId[0]].chr, m257_playerId[0]);
             HuAudFXPlayPlayerChecked(0x290 + GwPlayer[m257_playerId[1]].chr, m257_playerId[1]);
             GMesCreate(GMES_MES_MG_WINNERS_2, player1->chr, player2->chr);
-            GwPlayer[m257_playerId[D_800EC598_minigame[0]->work[0]]].bonusCoin += 10;
-            GwPlayer[m257_playerId[D_800EC598_minigame[1]->work[0]]].bonusCoin += 10;
+            GwPlayer[m257_playerId[MgPlayerObjs[0]->work[0]]].bonusCoin += 10;
+            GwPlayer[m257_playerId[MgPlayerObjs[1]->work[0]]].bonusCoin += 10;
         }
         if (GMesStatGet() != GMES_STAT_NONE) {
             ctx->work.s16[0] = 0;
@@ -841,7 +841,7 @@ void m257_CheckPlayerJumpStart(FuncGroupContext *groupCtx, FuncContext *ctx) {
         m257_ResetFunc(object->work[1], ctx);
         return;
     }
-    if (D_800CDA7C_main[player->padId] & A_BUTTON) {
+    if (HuPadBtn[player->padId] & A_BUTTON) {
         if (ctx->work.s8[0] == 0 && !(player->stat & PLAYER_STAT_JUMPING) && player->state != PLAYER_STATE_LAND) {
             ctx->work.s8[0] = 1;
             player->stat |= PLAYER_STAT_JUMPING;
@@ -899,13 +899,13 @@ void m257_UpdatePlayerRotation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     if (player->state == PLAYER_STATE_LAND || player->state == PLAYER_STATE_JUMP) {
         return;
     }
-    if (D_800CBB6E_main[player->padId] == 0 && D_800D20A1_main[player->padId] == 0) {
+    if (HuPadStkX[player->padId] == 0 && HuPadStkY[player->padId] == 0) {
         m257_SetPlayerState(player, PLAYER_STATE_IDLE, TRUE);
     } else {
         m257_SetPlayerState(player, PLAYER_STATE_WALK, TRUE);
-        direction.x = -D_800CBB6E_main[player->padId];
+        direction.x = -HuPadStkX[player->padId];
         direction.y = 0.0f;
-        direction.z = D_800D20A1_main[player->padId];
+        direction.z = HuPadStkY[player->padId];
         origin.x = 0.0f;
         origin.y = 0.0f;
         origin.z = 0.0f;
@@ -938,7 +938,7 @@ void m257_ExecPlayerJump(FuncGroupContext *groupCtx, FuncContext *ctx) {
     if (animFrame == -1.0f) {
         animFrame = HmfModelData[object->model[0]].unk40;
     }
-    if (animFrame > 5.0f && animFrame < 7.0f && !(D_800CDA7C_main[player->padId] & A_BUTTON)) {
+    if (animFrame > 5.0f && animFrame < 7.0f && !(HuPadBtn[player->padId] & A_BUTTON)) {
         player->accelY = -0.294f;
     }
     accelY = player->accelY;
@@ -990,20 +990,20 @@ void m257_CheckPlayerCollision(FuncGroupContext *groupCtx, FuncContext *ctx) {
 void m257_ExecPlayerIntro(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
-    D_800CDA7C_main[player->padId] = 0;
-    D_800CBB6E_main[player->padId] = 0;
-    D_800D20A1_main[player->padId] = 0;
+    HuPadBtn[player->padId] = 0;
+    HuPadStkX[player->padId] = 0;
+    HuPadStkY[player->padId] = 0;
     if (player->obstacleProximityTracker->colliding) {
         ctx->work.s8[1] = 1;
         ctx->work.s8[0]++;
         if (ctx->work.s8[0] < 5) {
-            D_800CDA7C_main[player->padId] = A_BUTTON;
+            HuPadBtn[player->padId] = A_BUTTON;
         }
     } else {
         ctx->work.s8[0] = 0;
         if (ctx->work.s8[1] != 0 && ctx->work.s8[2] == 0) {
-            D_800CBB6E_main[player->padId] = sindf(ctx->work.f32[0]) * 70.0f;
-            D_800D20A1_main[player->padId] = cosdf(ctx->work.f32[0]) * 70.0f;
+            HuPadStkX[player->padId] = sindf(ctx->work.f32[0]) * 70.0f;
+            HuPadStkY[player->padId] = cosdf(ctx->work.f32[0]) * 70.0f;
             ctx->work.f32[0] += 10.0f;
             if (ctx->work.f32[0] > 180.0f) {
                 ctx->work.f32[0] = 180.0f;
@@ -1155,13 +1155,13 @@ void m257_UpdatePlayerAnimation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     omObjData *object = groupCtx->object;
     HmfModel *model = &HmfModelData[object->model[0]];
 
-    if (D_800CCF58_main[model->unk02].unk02 - 1 <= model->unk40) {
+    if (Hu3DMotionData[model->unk02].unk02 - 1 <= model->unk40) {
         player->updateAnimation = TRUE;
     }
     if (player->updateAnimation) {
         MgPlayerMotionSet(object, player->state);
         if (player->state == PLAYER_STATE_WON) {
-            CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m257_playerId[object->work[0]]].chr][0] | 0x30, -1, m257_playerId[object->work[0]]);
+            CharVoicePlayPanPlayer(CharModelFileTbl[GwPlayer[m257_playerId[object->work[0]]].chr][0] | 0x30, -1, m257_playerId[object->work[0]]);
         }
         player->updateAnimation = FALSE;
         if (player->nextState != -1) {
@@ -1222,9 +1222,9 @@ void m257_ResetPlayerInput(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
     if (player->comInput != 99) {
-        D_800CDA7C_main[player->padId] = 0;
-        D_800CBB6E_main[player->padId] = 0;
-        D_800D20A1_main[player->padId] = 0;
+        HuPadBtn[player->padId] = 0;
+        HuPadStkX[player->padId] = 0;
+        HuPadStkY[player->padId] = 0;
     }
 }
 
@@ -1233,9 +1233,9 @@ void m257_UpdateComInput(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
     player->comInput = 99;
-    D_800CDA7C_main[player->padId] = 0;
-    D_800CBB6E_main[player->padId] = 0;
-    D_800D20A1_main[player->padId] = 0;
+    HuPadBtn[player->padId] = 0;
+    HuPadStkX[player->padId] = 0;
+    HuPadStkY[player->padId] = 0;
     if (player->stat & PLAYER_STAT_FROZEN) {
         return;
     }
@@ -1267,7 +1267,7 @@ void m257_UpdateComInput(FuncGroupContext *groupCtx, FuncContext *ctx) {
     if (ctx->work.s8[0] == 2) {
         ctx->work.s16[0]++;
         if (ctx->work.s16[0] <= ctx->work.s16[1]) {
-            D_800CDA7C_main[player->padId] = A_BUTTON;
+            HuPadBtn[player->padId] = A_BUTTON;
         } else {
             ctx->work.s16[0] = 0;
             ctx->work.s8[0] = 0;

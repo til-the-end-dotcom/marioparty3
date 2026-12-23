@@ -137,7 +137,7 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             break;
         case 10:
             time = HmfModelData[obj->model[0]].unk40;
-            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
+            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
                 mgresultdealer_StepTimer = 0;
                 step = 15;
             }
@@ -165,7 +165,7 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             break;
         case 14:
             time = HmfModelData[obj->model[0]].unk40;
-            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
+            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
                 mgresultdealer_StepTimer = 0;
                 step++;
             }
@@ -203,7 +203,7 @@ void mgresultdealer_BackCreate(void) {
 
 // Fade out and return when the scene is done
 void mgresultdealer_ExitCheck(void) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (mgresultdealer_ExitState == 0) {
             WipeCreateOut(0, 0x14);
             mgresultdealer_ExitState = 1;

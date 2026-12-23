@@ -142,7 +142,7 @@ void staff_CreditsProc(void) {
     s16 t;
     s32 i;
 
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     staff_CameraSet(staff_CameraDefStart);
     staff_PageSprCreate(0, 6);
     staff_PageSprCreate(1, 12);
@@ -256,8 +256,8 @@ void staff_CreditsProc(void) {
         HuPrcVSleep();
     }
     while (1) {
-        if ((D_800D5558_main[0] & 0xD000) || (D_800D5558_main[1] & 0xD000) || (D_800D5558_main[2] & 0xD000) ||
-            (D_800D5558_main[3] & 0xD000)) {
+        if ((HuPadBtnDown[0] & 0xD000) || (HuPadBtnDown[1] & 0xD000) || (HuPadBtnDown[2] & 0xD000) ||
+            (HuPadBtnDown[3] & 0xD000)) {
             break;
         }
         HuPrcVSleep();

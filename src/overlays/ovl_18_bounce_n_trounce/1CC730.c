@@ -162,7 +162,7 @@ void bounceNTrounce_InitStage(omObjData *obj) {
     pos.x = sindf(45.0f) * 2800.0f;
     pos.y = 1400.0f;
     pos.z = cosdf(45.0f) * 2800.0f;
-    HuScrollBgCreate(0x7FDA, D_800CD1DC_main[sprite].group, HuScrollBgDraw, 45.0f, &pos, &rot);
+    HuScrollBgCreate(0x7FDA, espData[sprite].group, HuScrollBgDraw, 45.0f, &pos, &rot);
     Hu3DCamSetPerspective(0, 45.0f, 500.0f, 4500.0f);
     CZoom = 2100.0f;
     obj->work[0] = 1;
@@ -376,8 +376,8 @@ void bounceNTrounce_InitPlayer(omObjData *obj) {
         work->hits[i] = 0;
     }
     chr = GwPlayer[player].chr;
-    fileDir = D_800A178C_main[chr][0];
-    fileNo = D_800A178C_main[chr][1];
+    fileDir = CharModelFileTbl[chr][0];
+    fileNo = CharModelFileTbl[chr][1];
     obj->model[0] = ModelRead3(bounceNTrounce_PlayerFiles[chr], 0x6D9);
     omSetTra(obj, bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].x,
              bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].y,
@@ -450,9 +450,9 @@ void bounceNTrounce_UpdatePlayer(omObjData *obj) {
     if (GwPlayer[work[0]].stat & 1) {
         bounceNTrounce_ComInput(obj, &stickX, &stickY, &buttons);
     } else {
-        stickX = D_800CBB6E_main[pad];
-        stickY = D_800D20A1_main[pad];
-        buttons = D_800D5558_main[pad];
+        stickX = HuPadStkX[pad];
+        stickY = HuPadStkY[pad];
+        buttons = HuPadBtnDown[pad];
     }
     if (MgFlowStateGet() == 0 || MgFlowStateGet() == 1 || MgFlowStateGet() == 3) {
         stickY = 0;
@@ -896,18 +896,18 @@ void bounceNTrounce_StartJump(omObjData *obj, f32 speed) {
 void bounceNTrounce_UpdateSquash(omObjData *obj) {
     BounceFallView *work = obj->data;
     f32 speed = work->animSpeed;
-    f32 rate = D_800D2120_main;
+    f32 rate = Hu3DMotSpeed;
     f32 frame = HmfModelData[obj->model[0]].unk40;
 
     if (work->anim == 2) {
         frame += speed * work->animStep * rate;
-        if (frame > D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+        if (frame > Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
             work->animSpeed = -1.0f;
-            frame = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
+            frame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
             work->anim = 4;
         }
     } else if (work->anim == 3) {
-        frame += work->animSpeed * work->animStep * D_800D2120_main;
+        frame += work->animSpeed * work->animStep * Hu3DMotSpeed;
         if (frame < 0.0f) {
             frame = 0.0f;
             work->anim = 1;
@@ -1577,7 +1577,7 @@ void bounceNTrounce_UpdateEnding(omObjData *obj) {
             target = bounceNTrounce_Players[bounceNTrounce_WinnerNo];
             Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[4]].unk02, 0, 6, 0);
             MgFlowStateSet(4);
-            CharVoicePlay(D_800A178C_main[GwPlayer[bounceNTrounce_WinnerNo].chr][0] | 0x2F);
+            CharVoicePlay(CharModelFileTbl[GwPlayer[bounceNTrounce_WinnerNo].chr][0] | 0x2F);
             GwPlayer[bounceNTrounce_WinnerNo].bonusCoin = 10;
             bounceNTrounce_EndingStep = 6;
             break;

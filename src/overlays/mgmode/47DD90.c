@@ -34,7 +34,7 @@ typedef struct {
     /* 0x22 */ char unk22[2];
 } D_800CD1DC_main_Struct; // Size 0x24
 
-extern D_800CD1DC_main_Struct *D_800CD1DC_main;
+extern D_800CD1DC_main_Struct *espData;
 extern s16 mgmode_PictureSpr;
 extern s16 mgmode_PictureBufferNo;
 extern u16 *mgmode_PictureBuffers[3];
@@ -67,7 +67,7 @@ s16 mgmode_PictureCreate(void) {
     for (i = 0; i < ARRAY_COUNT(mgmode_PictureBuffers); i++) {
         mgmode_PictureBuffers[i] = HuMemAllocTag(0x6000, 0x7918);
     }
-    mgmode_PictureImageBackup = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
+    mgmode_PictureImageBackup = HuSprGet(espData[sprGrp].unk04, 0)->unk_84->unk00->unk00;
     mgmode_PictureBufferNo = 0;
     espDispOff(sprGrp);
     return sprGrp;
@@ -88,7 +88,7 @@ void mgmode_PictureLoad(s16 fileNo) {
     HuMemMemoryFreePerm(workBuffer);
     DataClose(imageData);
     DataClose(decodeData);
-    HuSprGet(D_800CD1DC_main[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
+    HuSprGet(espData[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
         mgmode_PictureBuffers[mgmode_PictureBufferNo];
     mgmode_PictureBufferNo++;
     if (mgmode_PictureBufferNo >= ARRAY_COUNT(mgmode_PictureBuffers)) {
@@ -102,7 +102,7 @@ void mgmode_PictureKill(void) {
     s16 i;
 
     if (mgmode_PictureData != -1) {
-        HuSprGet(D_800CD1DC_main[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
+        HuSprGet(espData[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
             mgmode_PictureImageBackup;
         espKill(mgmode_PictureSpr);
         HuSprKill(mgmode_PictureData);
@@ -664,16 +664,16 @@ void mgmode_DpadToStick(void) {
 
     y = 0.0f;
     x = 0.0f;
-    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x200) {
+    if (HuPadBtn[mgmode_ControllerNo] & 0x200) {
         x = -1.0f;
     }
-    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x100) {
+    if (HuPadBtn[mgmode_ControllerNo] & 0x100) {
         x += 1.0f;
     }
-    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x800) {
+    if (HuPadBtn[mgmode_ControllerNo] & 0x800) {
         y += 1.0f;
     }
-    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x400) {
+    if (HuPadBtn[mgmode_ControllerNo] & 0x400) {
         y += -1.0f;
     }
     if ((x == 0.0f) & (y == 0.0f)) {
@@ -681,7 +681,7 @@ void mgmode_DpadToStick(void) {
     }
     {
         len = HuSqrtf(x * x + y * y);
-        D_800CBB6E_main[mgmode_ControllerNo] = x / len * 50.0f;
-        D_800D20A1_main[mgmode_ControllerNo] = y / len * 50.0f;
+        HuPadStkX[mgmode_ControllerNo] = x / len * 50.0f;
+        HuPadStkY[mgmode_ControllerNo] = y / len * 50.0f;
     }
 }

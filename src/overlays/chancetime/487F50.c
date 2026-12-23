@@ -79,7 +79,7 @@ void MBStatusDuelMapInit(s32, s32);
 void MBStatusDuelPlayerSet(s32, s32);
 void func_800F5F60_shared_board(void);
 void func_800F5F7C_shared_board(void);
-void func_800F7108_shared_board(void);
+void MBStatusItemIconHide(void);
 void chancetime_PlayerCheer(void);
 void chancetime_PlayerNeutralReact(void);
 void chancetime_PlayerSad(void);
@@ -792,7 +792,7 @@ void chancetime_TradeRun(omObjData *obj) {
     HuPrcSleep(10);
     chancetime_panelsShown = 1;
     MBStatusDuelMapInit(players[0], players[1]);
-    func_800F7108_shared_board();
+    MBStatusItemIconHide();
     MBStatusDuelPlayerSet(players[0], players[1]);
     func_800F5F60_shared_board();
     func_800F5F7C_shared_board();

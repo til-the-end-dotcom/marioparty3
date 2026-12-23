@@ -8,11 +8,11 @@
 extern f32 D_800CB890_main;
 extern f32 D_800CCF98_main[];
 extern f32 D_800CE17C_main[];
-extern f32 D_800D04B8_main[][6];
+extern f32 omOutViewData[][6];
 extern f32 D_800D4198_main[];
 extern f32 D_800D5210_main;
-extern omObjData *D_800CE194_main;
-extern s32 D_800D6AB8_main;
+extern omObjData *omPracticeQuitObj;
+extern s32 omExitDelayTime;
 extern Gfx *gMainGfxPos;
 
 void omPracticeQuitUpdate(omObjData *);
@@ -60,12 +60,12 @@ void omOutViewMulti(omObjData *object) {
         up.x = sindf(rot_y) * sindf(rot_x);
         up.y = cosdf(rot_x);
         up.z = cosdf(rot_y) * sindf(rot_x);
-        D_800D04B8_main[i][1] = pos.x;
-        D_800D04B8_main[i][2] = pos.z;
-        D_800D04B8_main[i][0] = CRotM[i].y;
-        D_800D04B8_main[i][3] = gCameraList[i].fov[0];
-        D_800D04B8_main[i][4] = D_800CCF98_main[i];
-        D_800D04B8_main[i][5] = D_800D4198_main[i];
+        omOutViewData[i][1] = pos.x;
+        omOutViewData[i][2] = pos.z;
+        omOutViewData[i][0] = CRotM[i].y;
+        omOutViewData[i][3] = gCameraList[i].fov[0];
+        omOutViewData[i][4] = D_800CCF98_main[i];
+        omOutViewData[i][5] = D_800D4198_main[i];
         Hu3DCamSetPositionOrientation(i, &pos, &at, &up);
         Hu3DCamUpdateMtx(i);
     }
@@ -77,14 +77,14 @@ typedef struct {
     /* 0x08 */ f32 z;
 } UnkStruct_800D6A78;
 
-extern UnkStruct_800D6A78 D_800D6A78_main;
+extern UnkStruct_800D6A78 HuScrollBgWork;
 void HuScrollBgCreateOnPlane(s32, s16, s32, f32, Vec *, Vec *);
 
 // HuScrollBgCreateOnPlane with the reference plane set to the ground (normal pointing up).
 void HuScrollBgCreate(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Vec *eye, Vec *target) {
-    D_800D6A78_main.x = 0;
-    D_800D6A78_main.y = 1.0f;
-    D_800D6A78_main.z = 0;
+    HuScrollBgWork.x = 0;
+    HuScrollBgWork.y = 1.0f;
+    HuScrollBgWork.z = 0;
     HuScrollBgCreateOnPlane(priority, sprite, drawFunc, fov, eye, target);
 }
 
@@ -123,7 +123,7 @@ void HuScrollBgCreateOnPlane(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Ve
     HuCamOrbitFromEye(eye, target, &CZoom, &CRot, &Center);
     Hu3DCamSetPerspective(0, fov, 80.0f, 8000.0f);
     cam = gCameraList;
-    HuViewPlaneHit(&w->anchor, &D_800D6A78_main);
+    HuViewPlaneHit(&w->anchor, &HuScrollBgWork);
     w->baseZoom = CZoom;
     w->baseScaleX = cam->screenScale.x / 640.0f;
     w->baseScaleY = cam->screenScale.y / 480.0f;
@@ -132,7 +132,7 @@ void HuScrollBgCreateOnPlane(s32 priority, s16 sprite, s32 drawFunc, f32 fov, Ve
     w->cam = cam;
 }
 
-extern UnkStruct_800D6A78 D_800CD2A8_main[4];
+extern UnkStruct_800D6A78 HuScrollBgMultiWork[4];
 void HuScrollBgCreateMultiOnPlane(u8, s32, s32, s32, f32, s32, s32);
 
 // HuScrollBgCreateMultiOnPlane with every camera's reference plane set to the ground.
@@ -140,9 +140,9 @@ void HuScrollBgCreateMulti(u8 count, s32 priority, s32 sprites, s32 drawFunc, f3
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800CD2A8_main[i].x = 0;
-        D_800CD2A8_main[i].y = 1.0f;
-        D_800CD2A8_main[i].z = 0;
+        HuScrollBgMultiWork[i].x = 0;
+        HuScrollBgMultiWork[i].y = 1.0f;
+        HuScrollBgMultiWork[i].z = 0;
     }
     HuScrollBgCreateMultiOnPlane(count, priority, sprites, drawFunc, fov, eye, target);
 }
@@ -174,7 +174,7 @@ void HuScrollBgCreateMultiOnPlane(u8 count, s32 priority, s32 sprites, s32 drawF
         CRotM[i] = CRot;
         CenterM[i] = Center;
         cam = &gCameraList[i];
-        HuViewPlaneHit(&w->anchor, &D_800CD2A8_main[i]);
+        HuViewPlaneHit(&w->anchor, &HuScrollBgMultiWork[i]);
         w->baseZoom = CZoom;
         w->baseScaleX = cam->screenScale.x / 640.0f;
         w->baseScaleY = cam->screenScale.y / 480.0f;
@@ -303,7 +303,7 @@ void HuScrollBgUpdate(omObjData *object) {
     dist = HuSqrtf((Center.x - pos.x) * (Center.x - pos.x) + (Center.y - pos.y) * (Center.y - pos.y) + (Center.z - pos.z) * (Center.z - pos.z));
     w->scaleX = w->baseZoom / dist * w->baseScaleX;
     w->scaleY = w->baseZoom / dist * w->baseScaleY;
-    HuViewPlaneHit(&hit, &D_800D6A78_main);
+    HuViewPlaneHit(&hit, &HuScrollBgWork);
     Hu3DCam3DToViewport(0, &hit, a);
     Hu3DCam3DToViewport(0, &w->anchor, b);
     w->offsetX = (a[0] - b[0]) * w->baseScaleX;
@@ -339,18 +339,18 @@ void HuScrollBgUpdateMulti(omObjData *object) {
         up.x = sindf(rot_y) * sindf(rot_x);
         up.y = cosdf(rot_x);
         up.z = cosdf(rot_y) * sindf(rot_x);
-        D_800D04B8_main[i][1] = pos.x;
-        D_800D04B8_main[i][2] = pos.z;
-        D_800D04B8_main[i][0] = CRotM[i].y;
-        D_800D04B8_main[i][3] = gCameraList[i].fov[0];
-        D_800D04B8_main[i][4] = D_800CCF98_main[i];
-        D_800D04B8_main[i][5] = D_800D4198_main[i];
+        omOutViewData[i][1] = pos.x;
+        omOutViewData[i][2] = pos.z;
+        omOutViewData[i][0] = CRotM[i].y;
+        omOutViewData[i][3] = gCameraList[i].fov[0];
+        omOutViewData[i][4] = D_800CCF98_main[i];
+        omOutViewData[i][5] = D_800D4198_main[i];
         Hu3DCamSetPositionOrientation(i, &pos, &at, &up);
         Hu3DCamUpdateMtx(i);
         dist = HuSqrtf((CenterM[i].x - pos.x) * (CenterM[i].x - pos.x) + (CenterM[i].y - pos.y) * (CenterM[i].y - pos.y) + (CenterM[i].z - pos.z) * (CenterM[i].z - pos.z));
         w->scaleX = w->baseZoom / dist * w->baseScaleX;
         w->scaleY = w->baseZoom / dist * w->baseScaleY;
-        HuViewPlaneHit(&hit, &D_800CD2A8_main[i]);
+        HuViewPlaneHit(&hit, &HuScrollBgMultiWork[i]);
         Hu3DCam3DToViewport(0, &hit, a);
         Hu3DCam3DToViewport(0, &w->anchor, b);
         w->offsetX = (a[0] - b[0]) * w->baseScaleX;
@@ -421,21 +421,21 @@ void HuCamOrbitFromEye(Vec *eye, Vec *target, f32 *zoom, Vec *rot, Vec *center) 
     center->z = target->z;
 }
 
-// Creates an object that sets D_800D530C_main after D_800D6AB8_main updates. The same flag is
+// Creates an object that sets omSysExitReq after omExitDelayTime updates. The same flag is
 // set when a practice game is quit from the controller (see omSysPauseProc).
 void omPracticeQuitCreate() {
-    D_800CE194_main = omAddObj(0x7FD8, 0, 0, -1, omPracticeQuitUpdate);
-    omSetStatBit(D_800CE194_main, 0xA0);
-    D_800CE194_main->work[0] = D_800D6AB8_main;
+    omPracticeQuitObj = omAddObj(0x7FD8, 0, 0, -1, omPracticeQuitUpdate);
+    omSetStatBit(omPracticeQuitObj, 0xA0);
+    omPracticeQuitObj->work[0] = omExitDelayTime;
 }
 
-// Counts down, then sets D_800D530C_main every update.
+// Counts down, then sets omSysExitReq every update.
 void omPracticeQuitUpdate(omObjData *object) {
     u32 *count;
 
     count = object->work;
     if (object->work[0] == 0) {
-        D_800D530C_main = 1;
+        omSysExitReq = 1;
         return;
     }
     *count -= 1;
@@ -460,9 +460,9 @@ typedef struct UnkStruct_8004CF30 {
     /* 0x34 */ s16 resumeMusic;
 } UnkStruct_8004CF30; // size: 0x38
 
-extern omObjData *D_800D6A40_main;
-extern str800D5298 D_800D1398_main;
-extern s16 D_800A1910_main;
+extern omObjData *HuAudFadeObj;
+extern str800D5298 HuAudSndConfig;
+extern s16 HuAudFXChanNum;
 void HuAudFadeProc(omObjData *);
 
 // Creates the object that runs sound and music fades, with per-channel work arrays.
@@ -470,18 +470,18 @@ void HuAudFadeCreate(void) {
     UnkStruct_8004CF30 *w;
     s32 i;
 
-    D_800D6A40_main = omAddObj(0x7FD8, 0, 0, -1, HuAudFadeProc);
-    D_800D6A40_main->data = HuMemAllocTag(sizeof(UnkStruct_8004CF30), 0x7918);
-    w = D_800D6A40_main->data;
-    HuSndConfigCopy(&D_800D1398_main);
-    D_800A1910_main = D_800D1398_main.unk56;
-    w->fadeVol = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->fadeStep = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->holdVol = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->holdStep = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
-    w->flags = HuMemAllocTag(D_800A1910_main, 0x7918);
-    omSetStatBit(D_800D6A40_main, 0xA0);
-    for (i = 0; i < D_800A1910_main; i++) {
+    HuAudFadeObj = omAddObj(0x7FD8, 0, 0, -1, HuAudFadeProc);
+    HuAudFadeObj->data = HuMemAllocTag(sizeof(UnkStruct_8004CF30), 0x7918);
+    w = HuAudFadeObj->data;
+    HuSndConfigCopy(&HuAudSndConfig);
+    HuAudFXChanNum = HuAudSndConfig.unk56;
+    w->fadeVol = HuMemAllocTag(HuAudFXChanNum * 4, 0x7918);
+    w->fadeStep = HuMemAllocTag(HuAudFXChanNum * 4, 0x7918);
+    w->holdVol = HuMemAllocTag(HuAudFXChanNum * 4, 0x7918);
+    w->holdStep = HuMemAllocTag(HuAudFXChanNum * 4, 0x7918);
+    w->flags = HuMemAllocTag(HuAudFXChanNum, 0x7918);
+    omSetStatBit(HuAudFadeObj, 0xA0);
+    for (i = 0; i < HuAudFXChanNum; i++) {
         w->flags[i] = 0;
     }
     w->musFadeF0 = 0;
@@ -495,8 +495,8 @@ void HuAudFadeCreate(void) {
     w->resumeMusic = -1;
 }
 
-extern u16 D_800A1906_main;
-extern s16 D_800D037E_main;
+extern u16 HuAudStat;
+extern s16 HuAudSubSeqId;
 s32 HuSndSeStateGet(s16);
 void HuSndSeVolSet(s16, s16);
 void HuSndSeStop(s16);
@@ -510,8 +510,8 @@ void HuAudFadeProc(omObjData *obj) {
     s32 playing;
     f32 v;
 
-    w = D_800D6A40_main->data;
-    for (i = 0; i < D_800A1910_main; i++) {
+    w = HuAudFadeObj->data;
+    for (i = 0; i < HuAudFXChanNum; i++) {
         flags = w->flags[i];
         playing = HuSndSeStateGet(i);
         if (flags & 2) {
@@ -544,7 +544,7 @@ void HuAudFadeProc(omObjData *obj) {
             }
         }
     }
-    if ((D_800A1906_main & 0x10) && w->resumeMusic >= 0) {
+    if ((HuAudStat & 0x10) && w->resumeMusic >= 0) {
         HuAudSeqVolFadeIn(w->resumeMusic);
         w->resumeMusic = -1;
     }
@@ -559,7 +559,7 @@ void HuAudFadeProc(omObjData *obj) {
             v = w->musVol0 = w->musLimit0;
             w->musFadeF0 = 0;
         }
-        HuSndMusVolSet(D_800CDBC8_main, v);
+        HuSndMusVolSet(HuAudSeqId, v);
     }
     if (w->musFadeF1 == 1) {
         v = w->musVol1 += w->musStep1;
@@ -572,6 +572,6 @@ void HuAudFadeProc(omObjData *obj) {
             v = w->musVol1 = w->musLimit1;
             w->musFadeF1 = 0;
         }
-        HuSndMusVolSet(D_800D037E_main, v);
+        HuSndMusVolSet(HuAudSubSeqId, v);
     }
 }

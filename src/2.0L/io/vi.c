@@ -2,8 +2,8 @@
 
 #include "PR/viint.h"
 
-extern __OSViContext D_800A40A0_main[2];
-extern __OSViContext *D_800A4100_main;
+extern __OSViContext __osViContexts[2];
+extern __OSViContext *__osViDevCurr;
 extern s32 D_80000300;
 extern OSViMode D_800A4160_main;
 extern OSViMode D_800A41B0_main;
@@ -11,13 +11,13 @@ extern OSViMode D_800A4110_main;
 void osViSwapContext(void);
 
 void __osViInit(void) {
-    bzero(D_800A40A0_main, sizeof(D_800A40A0_main));
-    D_800A4100_main = &D_800A40A0_main[0];
-    __osViNext = &D_800A40A0_main[1];
+    bzero(__osViContexts, sizeof(__osViContexts));
+    __osViDevCurr = &__osViContexts[0];
+    __osViNext = &__osViContexts[1];
     __osViNext->retraceCount = 1;
-    D_800A4100_main->retraceCount = 1;
+    __osViDevCurr->retraceCount = 1;
     __osViNext->framep = (void *)K0BASE;
-    D_800A4100_main->framep = (void *)K0BASE;
+    __osViDevCurr->framep = (void *)K0BASE;
     if (D_80000300 == OS_TV_PAL) {
         __osViNext->modep = &D_800A4160_main;
     } else if (D_80000300 == OS_TV_MPAL) {

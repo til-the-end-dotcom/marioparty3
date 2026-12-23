@@ -2,7 +2,7 @@
 
 #include "PR/os_internal.h"
 
-extern OSThread *D_800A2DBC_main;
+extern OSThread *__osActiveQueue;
 typedef struct {
     u32 flag;
     u32 count;
@@ -38,7 +38,7 @@ void osCreateThread(OSThread *t, OSId id, void (*entry)(void *), void *arg, void
         t->thprof = &D_800D59D0_main;
     }
     saveMask = __osDisableInt();
-    t->tlnext = D_800A2DBC_main;
-    D_800A2DBC_main = t;
+    t->tlnext = __osActiveQueue;
+    __osActiveQueue = t;
     __osRestoreInt(saveMask);
 }

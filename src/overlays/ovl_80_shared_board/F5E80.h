@@ -4,12 +4,12 @@
 #include "common.h"
 #include "game/board.h"
 
-extern u8 D_80100F94_shared_board[];
-extern s32 D_80100FA8_shared_board[];
+extern u8 mbShopItemPriceTbl[];
+extern s32 mbComItemPriorityTbl[];
 extern s32 D_80100FF4_shared_board[];
 extern s32 D_80101040_shared_board[];
 
-void func_800E2260_shared_board(s32 playerNo, char *text);
+void MBPlayerNameCopy(s32 playerNo, char *text);
 void MBItemWarpBlockSwapInit(void);
 s32 MBItemWarpBlockSwapPlayerSet(s16 playerNo);
 void MBItemWarpBlockSwapCreate(void);

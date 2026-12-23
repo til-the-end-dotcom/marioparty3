@@ -26,20 +26,20 @@ typedef struct StarGlowData {
 } StarGlowData; //sizeof 0x4
 
 
-extern s16 D_801007F4_shared_board[];
-extern s16 D_801007FC_shared_board[];
+extern s16 mbMapFullLineXTbl[];
+extern s16 mbMapFullLineYTbl[];
 extern s32 mbMapFullBackNo;
 extern s16 mbMapFullIconNum;
 extern UnkBoard6 mbMapFullIconTbl[32];
-extern s16 D_80102A88_shared_board[];
-extern s16 D_80102A90_shared_board[];
+extern s16 mbMapFullPlayerX[];
+extern s16 mbMapFullPlayerY[];
 extern UnkBoard8* mbMapFullLineTbl[];
 extern s16 mbMapFullSelPlayer;
 extern s32 D_801007A0_shared_board[];
 extern s16 D_801007D4_shared_board[][4];
 extern s32 D_80100804_shared_board[];
 extern s32 D_80100824_shared_board[];
-extern s32 D_80105990_shared_board;
+extern s32 mbBackNo;
 
 // Set the board's map picture and empty the icon list.
 void MBMapFullInit(s32 backNo) {
@@ -155,11 +155,11 @@ static void MBMapFullLinePosFix(UnkBoard8* line, s16 playerNo) {
     Vec diff;
     f32 vecAngle;
 
-    HuSprPosSet(line->spriteGroup, 0, D_801007F4_shared_board[playerNo], D_801007FC_shared_board[playerNo]);
-    HuSprPosSet(line->spriteGroup, 1, D_801007F4_shared_board[playerNo], D_801007FC_shared_board[playerNo]);
-    diff.x = D_80102A88_shared_board[playerNo] - D_801007F4_shared_board[playerNo];
+    HuSprPosSet(line->spriteGroup, 0, mbMapFullLineXTbl[playerNo], mbMapFullLineYTbl[playerNo]);
+    HuSprPosSet(line->spriteGroup, 1, mbMapFullLineXTbl[playerNo], mbMapFullLineYTbl[playerNo]);
+    diff.x = mbMapFullPlayerX[playerNo] - mbMapFullLineXTbl[playerNo];
     diff.y = 0;
-    diff.z = D_80102A90_shared_board[playerNo] - D_801007FC_shared_board[playerNo];
+    diff.z = mbMapFullPlayerY[playerNo] - mbMapFullLineYTbl[playerNo];
     vecAngle = MBVecAngleGet(&diff);
     HuSprScaleSet(line->spriteGroup, 0, 0.25f, HuSqrtf((diff.x * diff.x) + (diff.z * diff.z)) / 32.0f);
     HuSprZRotSet(line->spriteGroup, 0, vecAngle);
@@ -273,7 +273,7 @@ static void MBMapFullMain(void) {
     void *data;
 
     padNo = (s32)HuPrcCurrentGet()->user_data; //this is correct, usage is strange here
-    savedBack = D_80105990_shared_board;
+    savedBack = mbBackNo;
     sel = 0;
 
     for (i = 0; i < 4; i++) {
@@ -296,7 +296,7 @@ static void MBMapFullMain(void) {
     MBDiceBlockDispOff(padNo);
     HuPrcVSleep();
     HmfPauseF = 1;
-    D_80105706_shared_board &= ~1;
+    mbMapFullStat &= ~1;
     MBDiceNumberKill(GwSystem.current_player_index);
     MBDiceBlockDispOff(GwSystem.current_player_index);
     MBMasuBmpChange(1);
@@ -307,8 +307,8 @@ static void MBMapFullMain(void) {
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBPlayerGet(i);
         MBCamera3Dto2D(&MBMasuGet(MBMasuLinkMasuIdGet(player->clink, player->cidx))->coords, screenPos);
-        D_80102A88_shared_board[i] = screenPos[0];
-        D_80102A90_shared_board[i] = screenPos[1];
+        mbMapFullPlayerX[i] = screenPos[0];
+        mbMapFullPlayerY[i] = screenPos[1];
     }
 
     
@@ -356,8 +356,8 @@ static void MBMapFullMain(void) {
         HuSprPriSet(charGrp->spriteGroup, i, 1);
         HuSprAttrSet(charGrp->spriteGroup, i, 0x01001000);
         HuSprPosSet(charGrp->spriteGroup, i,
-                            D_801007F4_shared_board[i] - 0x1E,
-                            D_801007FC_shared_board[i]);
+                            mbMapFullLineXTbl[i] - 0x1E,
+                            mbMapFullLineYTbl[i]);
         DataClose(data);
 
         data = DataRead(D_80100824_shared_board[player->chr]);
@@ -366,8 +366,8 @@ static void MBMapFullMain(void) {
         HuSprPriSet(charGrp->spriteGroup, i + 4, 1);
         HuSprAttrSet(charGrp->spriteGroup, i + 4, 0x01001000);
         HuSprPosSet(charGrp->spriteGroup, i + 4,
-                            D_801007F4_shared_board[i] + 8,
-                            D_801007FC_shared_board[i]);
+                            mbMapFullLineXTbl[i] + 8,
+                            mbMapFullLineYTbl[i]);
         DataClose(data);
     }
 
@@ -380,22 +380,22 @@ static void MBMapFullMain(void) {
     do {
         u16 pad;
         HuPrcVSleep();
-        pad = D_800C9520_main[padNo];
+        pad = ContBtnDown[padNo];
         dir = -((pad & 0x800) == 0);
         if (pad & 0x400) {
             dir = 1;
         }
-        if (D_800C9520_main[padNo] & 0x200) {
+        if (ContBtnDown[padNo] & 0x200) {
             dir = 2;
         }
-        if (D_800C9520_main[padNo] & 0x100) {
+        if (ContBtnDown[padNo] & 0x100) {
             dir = 3;
         }
         if (dir != -1) {
             sel += D_801007D4_shared_board[sel][dir];
         }
         mbMapFullSelPlayer = sel;
-    } while (!(D_800D5558_main[padNo] & 0xE010));
+    } while (!(HuPadBtnDown[padNo] & 0xE010));
 
     WipeCreateOut(0, 8);
     HuPrcSleep(8);
@@ -405,7 +405,7 @@ static void MBMapFullMain(void) {
     MBCameraZoomSet(savedZoom);
     MBCameraPos2DSet(&camPos);
     HuPrcVSleep();
-    D_80105706_shared_board |= 1;
+    mbMapFullStat |= 1;
     MBDiceNumberDisp(GwSystem.current_player_index);
     MBDiceBlockDispOn(GwSystem.current_player_index);
     MBHelpWinKill(help0);
@@ -430,7 +430,7 @@ void MBMapFullExec(s32 playerPadNo) {
     Process* parent;
     Process* proc;
 
-    D_800CB99C_main = 1;
+    HuWinPauseF = 1;
     omAllPause();
     parent = HuPrcCurrentGet();
     proc = omAddPrcObj(MBMapFullMain, 0x1005, 0, 0);
@@ -439,5 +439,5 @@ void MBMapFullExec(s32 playerPadNo) {
     HuPrcChildLink(parent, proc);
     HuPrcChildWait();
     omAllResume();
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
 }

@@ -60,10 +60,10 @@ void coconutConk_ClearSlots(void) {
 
 // Clears one player's controller input.
 void coconutConk_ClearInput(s32 playerNo) {
-    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
-    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
-    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
-    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
+    HuPadBtn[GwPlayer[playerNo].pad] = 0;
+    HuPadBtnDown[GwPlayer[playerNo].pad] = 0;
+    HuPadStkX[GwPlayer[playerNo].pad] = 0;
+    HuPadStkY[GwPlayer[playerNo].pad] = 0;
 }
 
 // Sets the game phase.
@@ -96,7 +96,7 @@ void coconutConk_UpdateBounds(void) {
 void coconutConk_InitBounds(omObjData *obj) {
     CoconutConkBoundsWork *work;
 
-    D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
+    MgFloorObjs[MgFloorObjNum++] = obj;
     work = HuMemAllocTag(sizeof(CoconutConkBoundsWork), 0x7918);
     obj->data = work;
     memset(work, 0, sizeof(CoconutConkBoundsWork));
@@ -105,8 +105,8 @@ void coconutConk_InitBounds(omObjData *obj) {
     work->unused06 &= ~0x200;
     MgFloorTiltScaleSet(obj, 20.0f);
     MgFloorSlowdownSet(obj, 0.5f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
-    MgObjBoxSet(D_800EC1C0_minigame[0], 512.0f, -1000.0f, -285.0f, 1000.0f, -165.0f);
+    MgFloorGripSet(obj, MgAccelDiv);
+    MgObjBoxSet(MgFloorObjs[0], 512.0f, -1000.0f, -285.0f, 1000.0f, -165.0f);
     obj->func = (void (*)(omObjData *))coconutConk_UpdateBounds;
 }
 
@@ -202,7 +202,7 @@ void coconutConk_CreateFrame(void) {
 void coconutConk_UpdatePanelModel(omObjData *obj) {
     CoconutConkSlot *work = &coconutConk_Slots[4];
 
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         coconutConk_PanelTime += 0.2f;
     }
     Hu3DModelObjTexScrollSet(obj->model[0], 0, work->animFrame, coconutConk_PanelAnims[0], coconutConk_PanelAnims[1], coconutConk_PanelPartName, 0);
@@ -291,7 +291,7 @@ void coconutConk_UpdateTree(omObjData *obj) {
             break;
         case 1:
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
+            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
                 slot->state = 0;
             }
             break;
@@ -626,10 +626,10 @@ void coconutConk_ReadSoloStick(omObjData *obj) {
     CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
 
     solo->input = 0;
-    if (D_800CBB6E_main[obj->work[3]] < -29) {
+    if (HuPadStkX[obj->work[3]] < -29) {
         solo->input = 1;
     }
-    if (D_800CBB6E_main[obj->work[3]] >= 30) {
+    if (HuPadStkX[obj->work[3]] >= 30) {
         solo->input = 2;
     }
 }
@@ -752,7 +752,7 @@ void coconutConk_CheckSoloHit(omObjData *obj) {
         }
     }
     m = obj->model[6];
-    if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
         Hu3DModelAttrChange(m, 4, 4);
         Hu3DModelAttrChange(obj->model[7], 4, 0);
         Hu3DModelPosSet(obj->model[7], obj->trans.x, obj->trans.y + 50.0f, obj->trans.z + 40.0f);
@@ -911,11 +911,11 @@ void coconutConk_UpdateSolo(omObjData *obj) {
                     }
                     Hu3DModelTPLvlSet(obj->model[4], solo->alpha);
                     m = obj->model[4];
-                    if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     m = obj->model[5];
-                    if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     break;
@@ -926,11 +926,11 @@ void coconutConk_UpdateSolo(omObjData *obj) {
                     }
                     Hu3DModelTPLvlSet(obj->model[4], solo->alpha);
                     m = obj->model[4];
-                    if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     m = obj->model[5];
-                    if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     break;
@@ -988,10 +988,10 @@ void coconutConk_UpdateSolo(omObjData *obj) {
 void coconutConk_InitSolo(omObjData *obj) {
     CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
     s8 chr = GwPlayer[obj->work[0]].chr;
-    s32 dirFile = D_800A178C_main[chr][0];
+    s32 dirFile = CharModelFileTbl[chr][0];
     s16 i;
 
-    obj->model[0] = ModelRead3(dirFile | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[0] = ModelRead3(dirFile | CharModelFileTbl[chr][2], 0x2A9);
     for (i = 0; i < 3; i++) {
         coconutConk_FaceData[i] = DataRead(dirFile | coconutConk_FaceFiles[chr][i]);
     }
@@ -1131,11 +1131,11 @@ void coconutConk_ComTeam(omObjData *obj) {
                 dir = 2;
             }
             if (obj->trans.x + 29.0f > rival->trans.x - 40.0f && obj->trans.x - 29.0f < rival->trans.x + 40.0f) {
-                D_800D5558_main[obj->work[3]] |= 0x8000;
-                D_800D5558_main[obj->work[3]] |= 0x2000;
+                HuPadBtnDown[obj->work[3]] |= 0x8000;
+                HuPadBtnDown[obj->work[3]] |= 0x2000;
             }
         } else {
-            D_800D5558_main[obj->work[3]] |= 0x8000;
+            HuPadBtnDown[obj->work[3]] |= 0x8000;
         }
     }
     work->comWait--;
@@ -1156,12 +1156,12 @@ void coconutConk_ComTeam(omObjData *obj) {
         work->comStick = rand8() % 32 + 30;
         work->comWait = 15;
     }
-    D_800CBB6E_main[obj->work[3]] = work->comStick;
+    HuPadStkX[obj->work[3]] = work->comStick;
     if (rand8() % 70 == 0) {
-        D_800D5558_main[obj->work[3]] |= 0x8000;
+        HuPadBtnDown[obj->work[3]] |= 0x8000;
     }
     if (rand8() % 5 == 0) {
-        D_800D5558_main[obj->work[3]] |= 0x2000;
+        HuPadBtnDown[obj->work[3]] |= 0x2000;
     }
 }
 
@@ -1185,11 +1185,11 @@ void coconutConk_CheckDrop(omObjData *obj) {
     s16 nearest;
     s16 i;
 
-    if (D_800D20A1_main[obj->work[3]] >= 5) {
-        D_800D20A1_main[obj->work[3]] = 0;
+    if (HuPadStkY[obj->work[3]] >= 5) {
+        HuPadStkY[obj->work[3]] = 0;
     }
-    if (D_800D20A1_main[obj->work[3]] < -4) {
-        D_800D20A1_main[obj->work[3]] = 0;
+    if (HuPadStkY[obj->work[3]] < -4) {
+        HuPadStkY[obj->work[3]] = 0;
     }
     MgPlayerMain(obj);
     if (HmfModelData[obj->model[7]].unk40 == 0.0f) {
@@ -1297,9 +1297,9 @@ void coconutConk_UpdateTeamPlayer(omObjData *obj) {
                     slot->comTimer = 0;
                 }
                 if (slot->comTimer < 70) {
-                    D_800CBB6E_main[obj->work[3]] = -40;
+                    HuPadStkX[obj->work[3]] = -40;
                 } else if (slot->comTimer < 140) {
-                    D_800CBB6E_main[obj->work[3]] = 40;
+                    HuPadStkX[obj->work[3]] = 40;
                 }
                 if (slot->comTimer >= 140) {
                     coconutConk_UpdateTeamCom(obj);
@@ -1308,8 +1308,8 @@ void coconutConk_UpdateTeamPlayer(omObjData *obj) {
                 break;
             }
             if (playerData->dir != 0.0f) {
-                D_800CBB6E_main[obj->work[3]] = 0;
-                D_800D20A1_main[obj->work[3]] = -40;
+                HuPadStkX[obj->work[3]] = 0;
+                HuPadStkY[obj->work[3]] = -40;
             }
             for (i = 0; i < 3; i++) {
                 slots[i] = &coconutConk_Team[i];
@@ -1393,8 +1393,8 @@ void coconutConk_InitTeamPlayer(omObjData *obj) {
                 break;
         }
     }
-    dirFile = D_800A178C_main[chr][0];
-    modelFile = D_800A178C_main[chr][1];
+    dirFile = CharModelFileTbl[chr][0];
+    modelFile = CharModelFileTbl[chr][1];
     MgPhysicsInit();
     MgPlayerCreate(obj, dirFile, modelFile, (u16)obj->work[0], 0x2B9, 0x2A9);
     ((CoconutConkSetupWork *)obj->data)->unkEC = 0;
@@ -1487,8 +1487,8 @@ void coconutConk_CreateTeam(void) {
         slot->obj = obj;
         obj->work[1] = count;
         count++;
-        D_800EC598_minigame[(u16)D_800EC280_minigame] = obj;
-        D_800EC280_minigame++;
+        MgPlayerObjs[(u16)MgPlayerNum] = obj;
+        MgPlayerNum++;
     }
 }
 
@@ -1529,7 +1529,7 @@ void coconutConk_WaitExitFade(omObjData *obj) {
 
 // Fades out when practice is quit.
 void coconutConk_CheckPracticeQuit(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = coconutConk_WaitExitFade;
         HuAudSeqFadeOut(30);
@@ -1722,9 +1722,9 @@ void coconutConk_Init(void) {
     HmfLightDirSet(1, -84.0f, 49.0f, 69.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, -84.0f, 49.0f, 69.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(coconutConk_PreloadChars, 0);
     GMesPreload(coconutConk_PreloadChars, 1);
     omAddObj(0x5DC, 0, 0, -1, coconutConk_InitGame);

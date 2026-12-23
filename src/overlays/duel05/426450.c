@@ -57,7 +57,7 @@ void MBDPartnerPosSet(s32);
 
 void MBDMapScrollExec(u8);
 
-extern s16 D_800D51F8_main;
+extern s16 mbBranchHelpF;
 extern s32 duel05_HelpWin1;
 void MgPlayerIndexGet(s32);
 extern s32 duel05_HelpWin2;
@@ -397,14 +397,14 @@ void duel05_BranchHelpCreate(void) {
     duel05_HelpWin4 = MBDHelpWinPosCreate(3, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
-    D_800D51F8_main = 1;
+    mbBranchHelpF = 1;
 }
 
 
 // Remove the help text for choosing a way.
 void duel05_BranchHelpKill(void) {
     mbCameraBtnF = 0;
-    D_800D51F8_main = 0;
+    mbBranchHelpF = 0;
     MgPlayerIndexGet(duel05_HelpWin1);
     MgPlayerIndexGet(duel05_HelpWin2);
     MgPlayerIndexGet(duel05_HelpWin3);
@@ -2007,7 +2007,7 @@ typedef struct SprModelEntry {
     /* 0x00 */ u16 model;
     /* 0x02 */ u8 pad[0x22];
 } SprModelEntry;
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 s16 HmfSprModelLink(s16, s32);
 void HmfSprAlphaSet(s16, s32);
 void HmfSprColorSet(s16, s32, s32, s32);
@@ -2029,7 +2029,7 @@ void duel05_PieceCreate(void) {
             w->sfx[i] = HmfSprModelLink(w->sfx[0], 8);
         }
         HmfSprAttrChange(w->sfx[i], 6, 0x180);
-        w->model[i] = D_800CBB60_main[w->sfx[i]].model;
+        w->model[i] = HmfSprData[w->sfx[i]].model;
         HmfSprColorSet(w->sfx[i], 0xFF, 0x40, 8);
         HmfSprAlphaSet(w->sfx[i], 200);
         Hu3DModelObjAllAttrChange(w->model[i], 0x70000000, 0x70000000);
@@ -2889,8 +2889,7 @@ void duel05_BoardResume(void) {
 }
 
 
-// Turn the screw part ("neji") of the bank in the middle of the map by duel05_SpinSpeed degrees a
-// frame.
+// Turn the screw part ("neji") of the bank by duel05_SpinSpeed degrees a frame.
 void duel05_BankObjMain(void) {
     f32 angle = 0.0f;
     char *name = "neji";
@@ -2917,7 +2916,7 @@ void duel05_BankCoinUpdate(void) {
     Hu3DModelObjGroupGet(duel05_BankMapModel->omObj1->model[0], duel05_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
-// Create the bank's object in the middle of the map.
+// Create the bank's object at its space.
 void duel05_BankObjCreate(void) {
     Object *obj = MBDModelCreate(0x34, (s32)duel05_CoinModelFiles);
 
@@ -3494,7 +3493,7 @@ void duel05_RouletteProc(void) {
                             break;
                         }
                     }
-                } else if (D_800C9520_main[GwPlayer[player].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[player].pad] & 0x8000) {
                     break;
                 }
                 HuPrcVSleep();
@@ -4028,7 +4027,7 @@ void duel05_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(cur);
         MBDStatusPartnerFrontSet(cur);
         MBDStatusPartnerBackSet(cur);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(cur);
         }
         DUEL05_SELECT(win, duel05_MesStrC, front, 0);
@@ -4039,7 +4038,7 @@ void duel05_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(1);
         MBDStatusPartnerFrontSet(1);
         MBDStatusPartnerBackSet(1);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(1);
         }
     }
@@ -4178,8 +4177,8 @@ void duel05_TurnStartPartnerCheck(void) {
     }
 }
 
-// Passing the middle of the map: lower its counter by one. At 0 it opens, names a prize of 20, 30
-// or 40 (by turn), moves the other player and starts a minigame.
+// Passing the bank: lower its counter by one. At 0 it opens, names a prize of 20, 30 or 40 (by
+// turn), moves the other player and starts a minigame.
 void duel05_BankEventExec(void) {
     Vec pos;
     char buf[8];

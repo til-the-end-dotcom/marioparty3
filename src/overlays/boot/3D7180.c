@@ -11,7 +11,7 @@ s32 boot_SkipF = 0;
 void Boot_Init(void) {
     Hu3DCamInit(1);
     omInitObjMan(0x10, 4);
-    D_800D6A58_main = 1;
+    omPauseDisableF = 1;
 
     if (boot_SkippableF == 0) {
         GWContErrorSet();
@@ -38,12 +38,12 @@ void Boot_Entry1(void) {
 
 // Starts fading out once the logos are done or were skipped.
 void Boot_ExitCheck(omObjData *obj) {
-    if (((D_800D530C_main != 0) || (boot_SkipF != 0)) && (WipeStatGet() == 0)) {
+    if (((omSysExitReq != 0) || (boot_SkipF != 0)) && (WipeStatGet() == 0)) {
         WipeColorSet(0, 0, 0U);
         WipeCreateOut(0xB, 9);
         obj->func = &Boot_ExitWait;
 
-        if ((D_800D530C_main != 0) && (WipeStatGet() == 0)) {
+        if ((omSysExitReq != 0) && (WipeStatGet() == 0)) {
             WipeColorSet(0, 0, 0U);
             WipeCreateOut(0xB, 9);
             obj->func = &Boot_ExitWait;
@@ -70,7 +70,7 @@ void Boot_SkipCheck(omObjData *obj) {
 
     if (WipeStatGet() == 0) {
         contOk = GWContErrorGet();
-        if ((contOk == 1) && (CheckControllerRead(0) != 0) && (D_800D5558_main[0] & 0x1000)) {
+        if ((contOk == 1) && (CheckControllerRead(0) != 0) && (HuPadBtnDown[0] & 0x1000)) {
             boot_SkipF = contOk;
         }
     }
@@ -137,7 +137,7 @@ void Boot_LogoProc(void) {
     }
 
     HuPrcSleep(37);
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
 
     while (1) {
         HuPrcVSleep();

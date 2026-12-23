@@ -133,7 +133,7 @@ void staff_OvlEntry(void) {
     omInitObjMan(51, 25);
     HuWinInit();
     omSysObjInit();
-    D_800CD280_main = 0;
+    Hu3DBGColorF = 0;
     staff_CameraNear = 80.0f;
     staff_CameraFar = 6000.0f;
     staff_CameraFov = 58.0f;
@@ -176,12 +176,12 @@ void staff_ExitUpdate(omObjData *);
 
 // Wait for an exit request (Start, unless the credits follow Story Mode), then fade out.
 void staff_ExitWatch(omObjData *obj) {
-    if (staff_AfterStoryF == 0 && (D_800D5558_main[staff_PadNo] & 0x1000)) {
+    if (staff_AfterStoryF == 0 && (HuPadBtnDown[staff_PadNo] & 0x1000)) {
         staff_ExitMode = 0;
         staff_ExitRequestF = 1;
     }
     if (staff_ExitRequestF == 0) {
-        if (D_800D530C_main != 0) {
+        if (omSysExitReq != 0) {
             goto end;
         }
         return;
@@ -503,7 +503,7 @@ void staff_CameraPathRun(StaffCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)
     Center.y = keys[seg].center.y;
     Center.z = keys[seg].center.z;
     gCameraList->fov[0] = staff_CameraFov = keys[seg].fov;
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
 }
 
 typedef struct StaffPadSetup {

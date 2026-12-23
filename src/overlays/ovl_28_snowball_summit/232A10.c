@@ -10,10 +10,10 @@ extern f32 snowballSummit_HudY;
 
 void snowballSummit_Setup(void);
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void snowballSummit_ExitWait(omObjData *obj);
 
@@ -102,7 +102,7 @@ extern s32 snowballSummit_WindSound;
 extern s16 snowballSummit_HudFile;
 
 void CharVoicePlay(s32);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 
 void snowballSummit_ComInput(omObjData *);
 void snowballSummit_PlayerControl(omObjData *);
@@ -117,9 +117,9 @@ extern u16 snowballSummit_ScoopModel;
 extern u16 snowballSummit_RollModel;
 
 void snowballSummit_ViewCreate(void);
-extern s16 D_800EBE28_minigame;
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
+extern s16 MgFloorObjNum;
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
 extern const s16 snowballSummit_PreloadCharFile[];
 
 void snowballSummit_BreakUpdate(omObjData *);
@@ -222,10 +222,10 @@ Gfx **snowballSummit_GfxAlphaSet(Gfx **gfx, u8 alpha) {
 
 // Clear a player's pad input.
 void snowballSummit_PadClear(s32 player) {
-    D_800CDA7C_main[GwPlayer[player].pad] = 0;
-    D_800D5558_main[GwPlayer[player].pad] = 0;
-    D_800CBB6E_main[GwPlayer[player].pad] = 0;
-    D_800D20A1_main[GwPlayer[player].pad] = 0;
+    HuPadBtn[GwPlayer[player].pad] = 0;
+    HuPadBtnDown[GwPlayer[player].pad] = 0;
+    HuPadStkX[GwPlayer[player].pad] = 0;
+    HuPadStkY[GwPlayer[player].pad] = 0;
 }
 
 // Arc tangent in radians.
@@ -914,14 +914,14 @@ void snowballSummit_ComInput(omObjData *obj) {
         player->comScooping = 0;
         player->comStickX = sindf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f;
         player->comStickY = -(s32)(cosdf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f);
-        D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-        D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+        HuPadStkX[SN_PAD(obj)] = player->comStickX;
+        HuPadStkY[SN_PAD(obj)] = player->comStickY;
         snowballSummit_ComWaitSet(player);
         return;
     }
     if (player->comScooping != 0) {
         if ((rand8() & 0xFF) < player->comPressChance && (rand8() & 0xFF) < player->comPressChance) {
-            D_800D5558_main[SN_PAD(obj)] |= 0x4000;
+            HuPadBtnDown[SN_PAD(obj)] |= 0x4000;
         }
     }
     if (player->comScooping == 0) {
@@ -932,8 +932,8 @@ void snowballSummit_ComInput(omObjData *obj) {
             turn = 180.0 - snowballSummit_ComRandomGet(player) * 0.5;
             player->comStickX = sindf(SN_WRAP360(angle + turn + snowballSummit_ComRandomGet(player))) * 70.0f;
             player->comStickY = -(s32)(cosdf(SN_WRAP360(angle + turn + snowballSummit_ComRandomGet(player))) * 70.0f);
-            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+            HuPadStkX[SN_PAD(obj)] = player->comStickX;
+            HuPadStkY[SN_PAD(obj)] = player->comStickY;
             return;
         }
     }
@@ -947,8 +947,8 @@ void snowballSummit_ComInput(omObjData *obj) {
                     if (SN_ABS(dir.x) < player->comAimRange && (rand8() & 0xFF) % player->comDodgeOdds != 0) {
                         player->comStickX = sindf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f;
                         player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f);
-                        D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-                        D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                        HuPadStkX[SN_PAD(obj)] = player->comStickX;
+                        HuPadStkY[SN_PAD(obj)] = player->comStickY;
                         player->comScooping = 0;
                         snowballSummit_ComWaitSet(player);
                         return;
@@ -958,8 +958,8 @@ void snowballSummit_ComInput(omObjData *obj) {
         }
         if (player->comScooping == 0 && player->ball == -1 && player->comWait == 0 && (rand8() & 0xFF) % player->comPressChance != 0) {
             player->comScooping = 1;
-            player->comStickX = player->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
-            D_800D5558_main[SN_PAD(obj)] |= 0x4000;
+            player->comStickX = player->comStickY = HuPadStkX[SN_PAD(obj)] = HuPadStkY[SN_PAD(obj)] = 0;
+            HuPadBtnDown[SN_PAD(obj)] |= 0x4000;
             return;
         }
     } else {
@@ -978,22 +978,22 @@ void snowballSummit_ComInput(omObjData *obj) {
                                 player->comStickX = sindf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f;
                                 player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 70.0f + (u8)rand8() % 60)) * 70.0f);
                             }
-                            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-                            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                            HuPadStkX[SN_PAD(obj)] = player->comStickX;
+                            HuPadStkY[SN_PAD(obj)] = player->comStickY;
                             snowballSummit_ComWaitSet(player);
                             return;
                         }
                         player->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
                         player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
-                        D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-                        D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                        HuPadStkX[SN_PAD(obj)] = player->comStickX;
+                        HuPadStkY[SN_PAD(obj)] = player->comStickY;
                         snowballSummit_ComWaitSet(player);
                         if (snowballSummit_TurnDirGet(obj->rot.y, SN_WRAP360(dir.z + 180.0f), 20.0f) == 0) {
-                            D_800D5558_main[SN_PAD(obj)] |= 0x8000;
+                            HuPadBtnDown[SN_PAD(obj)] |= 0x8000;
                             if ((rand8() & 0xFF) % player->comDodgeOdds != 0) {
                                 player->comScooping = 1;
-                                player->comStickX = player->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
-                                D_800D5558_main[SN_PAD(obj)] |= 0x4000;
+                                player->comStickX = player->comStickY = HuPadStkX[SN_PAD(obj)] = HuPadStkY[SN_PAD(obj)] = 0;
+                                HuPadBtnDown[SN_PAD(obj)] |= 0x4000;
                                 player->comWait = 0;
                                 return;
                             }
@@ -1009,11 +1009,11 @@ void snowballSummit_ComInput(omObjData *obj) {
                     target = other->obj;
                     snowballSummit_FlatVecToPolar(obj->trans.x, obj->trans.z, target->trans.x, target->trans.z, &dir);
                     if (snowballSummit_TurnDirGet(obj->rot.y, SN_WRAP360(dir.z + 180.0f), 15.0f) == 0 && player->comThrowSize < snowballSummit_Ball[player->ball].size && (rand8() & 0xFF) % player->comDodgeOdds != 0) {
-                        D_800D5558_main[SN_PAD(obj)] |= 0x8000;
+                        HuPadBtnDown[SN_PAD(obj)] |= 0x8000;
                         if ((rand8() & 0xFF) % player->comDodgeOdds != 0) {
                             player->comScooping = 1;
-                            player->comStickX = player->comStickY = D_800CBB6E_main[SN_PAD(obj)] = D_800D20A1_main[SN_PAD(obj)] = 0;
-                            D_800D5558_main[SN_PAD(obj)] |= 0x4000;
+                            player->comStickX = player->comStickY = HuPadStkX[SN_PAD(obj)] = HuPadStkY[SN_PAD(obj)] = 0;
+                            HuPadBtnDown[SN_PAD(obj)] |= 0x4000;
                             player->comWait = 0;
                             return;
                         }
@@ -1032,8 +1032,8 @@ void snowballSummit_ComInput(omObjData *obj) {
                             if (SN_ABS(dir.x) < player->comAimRange * 2 && (rand8() & 0xFF) % player->comDodgeOdds == 0) {
                                 player->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
                                 player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
-                                D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-                                D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                                HuPadStkX[SN_PAD(obj)] = player->comStickX;
+                                HuPadStkY[SN_PAD(obj)] = player->comStickY;
                                 snowballSummit_ComWaitSet(player);
                                 return;
                             }
@@ -1050,8 +1050,8 @@ void snowballSummit_ComInput(omObjData *obj) {
                         if (SN_ABS(dir.x) < player->comAimRange * 2) {
                             player->comStickX = sindf(SN_WRAP360(dir.z + 180.0f)) * 70.0f;
                             player->comStickY = -(s32)(cosdf(SN_WRAP360(dir.z + 180.0f)) * 70.0f);
-                            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-                            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+                            HuPadStkX[SN_PAD(obj)] = player->comStickX;
+                            HuPadStkY[SN_PAD(obj)] = player->comStickY;
                             snowballSummit_ComWaitSet(player);
                             return;
                         }
@@ -1063,13 +1063,13 @@ void snowballSummit_ComInput(omObjData *obj) {
     if (player->comScooping == 0) {
         if (player->comWait > 0) {
             player->comWait--;
-            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+            HuPadStkX[SN_PAD(obj)] = player->comStickX;
+            HuPadStkY[SN_PAD(obj)] = player->comStickY;
         } else {
             player->comStickX = sindf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f;
             player->comStickY = -(s32)(cosdf(SN_WRAP360(SN_RAND16() % 360)) * 70.0f);
-            D_800CBB6E_main[SN_PAD(obj)] = player->comStickX;
-            D_800D20A1_main[SN_PAD(obj)] = player->comStickY;
+            HuPadStkX[SN_PAD(obj)] = player->comStickX;
+            HuPadStkY[SN_PAD(obj)] = player->comStickY;
             snowballSummit_ComWaitSet(player);
         }
     }
@@ -1095,7 +1095,7 @@ void snowballSummit_PlayerMoveUpdate(omObjData *obj) {
             break;
         case 5:
         case 6:
-            if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 snowballSummit_MotionSet(obj, 1);
             } else {
                 player->speed = 0.0f;
@@ -1116,7 +1116,7 @@ void snowballSummit_PlayerMoveUpdate(omObjData *obj) {
             break;
     }
     pad = GwPlayer[obj->work[0]].pad;
-    snowballSummit_FlatVecToPolar(D_800CBB6E_main[pad], -D_800D20A1_main[pad], 0.0f, 0.0f, (Vec *)&turn);
+    snowballSummit_FlatVecToPolar(HuPadStkX[pad], -HuPadStkY[pad], 0.0f, 0.0f, (Vec *)&turn);
     if (player->ball == -1) {
         snowballSummit_PlayerTurn(obj, turn, 30.0f);
     } else {
@@ -1164,7 +1164,7 @@ void snowballSummit_PlayerStopUpdate(omObjData *obj) {
             break;
         case 5:
         case 6:
-            if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 snowballSummit_MotionSet(obj, 0);
             }
             break;
@@ -1174,8 +1174,8 @@ void snowballSummit_PlayerStopUpdate(omObjData *obj) {
     }
     player->speed = 0.0f;
     player->velX = player->velZ = player->speed;
-    if ((D_800CBB6E_main[GwPlayer[obj->work[0]].pad] < 0 ? -D_800CBB6E_main[GwPlayer[obj->work[0]].pad] : D_800CBB6E_main[GwPlayer[obj->work[0]].pad]) > 10 || (D_800D20A1_main[GwPlayer[obj->work[0]].pad] < 0 ? -D_800D20A1_main[GwPlayer[obj->work[0]].pad] : D_800D20A1_main[GwPlayer[obj->work[0]].pad]) > 10) {
-        snowballSummit_FlatVecToPolar(D_800CBB6E_main[GwPlayer[obj->work[0]].pad], -D_800D20A1_main[GwPlayer[obj->work[0]].pad], 0.0f, 0.0f, (Vec *)&turn);
+    if ((HuPadStkX[GwPlayer[obj->work[0]].pad] < 0 ? -HuPadStkX[GwPlayer[obj->work[0]].pad] : HuPadStkX[GwPlayer[obj->work[0]].pad]) > 10 || (HuPadStkY[GwPlayer[obj->work[0]].pad] < 0 ? -HuPadStkY[GwPlayer[obj->work[0]].pad] : HuPadStkY[GwPlayer[obj->work[0]].pad]) > 10) {
+        snowballSummit_FlatVecToPolar(HuPadStkX[GwPlayer[obj->work[0]].pad], -HuPadStkY[GwPlayer[obj->work[0]].pad], 0.0f, 0.0f, (Vec *)&turn);
         if (player->ball == -1) {
             snowballSummit_PlayerTurn(obj, turn, 30.0f);
         } else {
@@ -1188,7 +1188,7 @@ void snowballSummit_PlayerStopUpdate(omObjData *obj) {
 void snowballSummit_PlayerScoop(omObjData *obj) {
     SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
-    if (SN_ABS(D_800CBB6E_main[GwPlayer[obj->work[0]].pad]) >= 11 || SN_ABS(D_800D20A1_main[GwPlayer[obj->work[0]].pad]) >= 11 || player->motion == 5 || player->motion == 6) {
+    if (SN_ABS(HuPadStkX[GwPlayer[obj->work[0]].pad]) >= 11 || SN_ABS(HuPadStkY[GwPlayer[obj->work[0]].pad]) >= 11 || player->motion == 5 || player->motion == 6) {
         return;
     }
     {
@@ -1261,14 +1261,14 @@ void snowballSummit_PlayerControl(omObjData *obj) {
 
     if (player->motion == 5 || player->motion == 6) {
         snowballSummit_PlayerStopUpdate(obj);
-    } else if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000) && player->hasBall == 1) {
+    } else if ((HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x8000) && player->hasBall == 1) {
         snowballSummit_PlayerThrow(obj);
-    } else if (SN_ABS(D_800CBB6E_main[GwPlayer[obj->work[0]].pad]) >= 31 || SN_ABS(D_800D20A1_main[GwPlayer[obj->work[0]].pad]) >= 31) {
+    } else if (SN_ABS(HuPadStkX[GwPlayer[obj->work[0]].pad]) >= 31 || SN_ABS(HuPadStkY[GwPlayer[obj->work[0]].pad]) >= 31) {
         snowballSummit_PlayerMoveUpdate(obj);
     } else {
         snowballSummit_PlayerStopUpdate(obj);
     }
-    if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000) && player->hasBall == 0) {
+    if ((HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x4000) && player->hasBall == 0) {
         snowballSummit_PlayerScoop(obj);
     }
     if (player->hasBall == 0) {
@@ -1332,7 +1332,7 @@ void snowballSummit_PlayerKnockUpdate(omObjData *obj) {
         Hu3DMotionAttrChange(obj->model[0], 1, 0);
         player->hitStep = 3;
     } else if (player->hitStep == 3) {
-        if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+        if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
             snowballSummit_MotionSet(obj, 0);
             player->hitStep = 0;
             player->knockStep = 0;
@@ -1387,7 +1387,7 @@ void snowballSummit_PlayerFinishUpdate(omObjData *obj) {
 void snowballSummit_PlayerResultUpdate(omObjData *obj) {
     u32 idx = obj->work[0];
     SnowballSummitPlayerMotion *player = (SnowballSummitPlayerMotion *)&snowballSummit_Player[idx];
-    s32 voice = D_800A178C_main[GwPlayer[idx].chr][0];
+    s32 voice = CharModelFileTbl[GwPlayer[idx].chr][0];
 
     if (snowballSummit_GameOver != 0) {
         if (player->knockStep == 0 && player->motion != 9) {
@@ -1441,7 +1441,7 @@ typedef struct SnowballStart {
 } SnowballStart; // sizeof 0xC
 extern SnowballStart snowballSummit_StartPos[];
 extern s32 snowballSummit_StartSpot;
-extern s32 D_800A1790_main[][6];
+extern s32 treadmillGrill_CharMotTbl[][6];
 
 // Load one player's character and set up their values.
 void snowballSummit_PlayerCreate(omObjData *obj) {
@@ -1449,7 +1449,7 @@ void snowballSummit_PlayerCreate(omObjData *obj) {
     SnowballSummitPlayer *player;
 
     chr = GwPlayer[obj->work[0]].chr;
-    obj->model[0] = ModelRead3(D_800A178C_main[(u16)chr][0] | D_800A1790_main[(u16)chr][0], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[(u16)chr][0] | treadmillGrill_CharMotTbl[(u16)chr][0], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 0x89));
@@ -2044,7 +2044,7 @@ void snowballSummit_ExitWait(omObjData *obj) {
 
 // Fade out and leave early when asked to.
 void snowballSummit_QuitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = snowballSummit_ExitWait;
         HuAudSeqFadeOut(30);
@@ -2893,9 +2893,9 @@ void snowballSummit_Setup(void) {
     HmfLightDirSet(0, -215.0f, 295.0f, 470.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -215.0f, 295.0f, 470.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(snowballSummit_PreloadCharFile, 0);
     GMesPreload(snowballSummit_PreloadCharFile, 1);
     omAddObj(1000, 0, 0, -1, snowballSummit_Start);

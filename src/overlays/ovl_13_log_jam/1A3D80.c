@@ -1,14 +1,14 @@
 #include "common.h"
 #include "logJam.h"
 
-extern s16 D_800CDD6A_main;
-extern u8 D_800D1FF0_main;
+extern s16 Hu3DMallocTag;
+extern u8 Hu3DBufNum;
 extern Gfx logJam_SprGfxSetup[];
 s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 
 extern LogJamTally *logJam_Tally;
 
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 
 void MgModelMotionRewind(u8);
 
@@ -27,8 +27,8 @@ typedef union LogJamColor {
 } LogJamColor;
 
 void logJam_BgInit(omObjData *);
-extern u16 D_800EBE28_minigame;
-extern omObjData *D_800EC1C0_minigame[];
+extern u16 MgFloorObjNum;
+extern omObjData *MgFloorObjs[];
 
 extern s16 *logJam_LogModel;
 
@@ -50,8 +50,8 @@ extern HmfModel *HmfModelData;
 
 extern LogJamSprites *logJam_SprData;
 
-extern u16 D_800EC280_minigame;
-extern s16 D_800EC1B8_minigame;
+extern u16 MgPlayerNum;
+extern s16 MgItemNum;
 extern s32 logJam_FrameNo;
 extern s32 logJam_StateTime;
 extern s32 logJam_TimeLeft;
@@ -81,9 +81,9 @@ void logJam_Init(void) {
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
-    D_800EC1B8_minigame = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgItemNum = 0;
     logJam_TimeLeft = 900;
     logJam_StateTime = 0;
     logJam_FrameNo = 0;
@@ -275,7 +275,7 @@ void logJam_QuitCheck(omObjData *obj) {
             obj->func = (omObjFunc)logJam_Exit;
         }
         logJam_QuitTimer--;
-    } else if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    } else if (omSysExitReq == 1 && WipeStatGet() == 0) {
         logJam_QuitTimer = 16;
         WipeCreateOut(0, logJam_QuitFadeTime[0]);
         HuAudSeqFadeOut(logJam_QuitFadeTime[0]);
@@ -290,7 +290,7 @@ extern s16 logJam_SlotRole[];
 extern s16 logJam_SlotPriority[];
 extern Vec logJam_PlayerPos[];
 extern f32 logJam_PlayerRotY[];
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 void MgShadowTypeSet(s32);
 void MgPhysicsInit(void);
 void logJam_TeamUpdate(omObjData *obj);
@@ -397,9 +397,9 @@ void logJam_PlayersCreate(void) {
             slot->side = i;
             slot->role = logJam_SlotRole[slot->index];
             slot->player = team[i][j];
-            D_800EC598_minigame[D_800EC280_minigame] = omAddObj(logJam_SlotPriority[slot->index], 8, 11, -1, logJam_PlayerInit);
-            obj = D_800EC598_minigame[D_800EC280_minigame];
-            D_800EC280_minigame++;
+            MgPlayerObjs[MgPlayerNum] = omAddObj(logJam_SlotPriority[slot->index], 8, 11, -1, logJam_PlayerInit);
+            obj = MgPlayerObjs[MgPlayerNum];
+            MgPlayerNum++;
             obj->trans.x = logJam_PlayerPos[slot->index].x;
             obj->trans.z = logJam_PlayerPos[slot->index].z;
             obj->rot.y = logJam_PlayerRotY[slot->index];
@@ -524,7 +524,7 @@ typedef struct LogJamMgObjData {
     /* 0xEC */ s32 unkEC;
 } LogJamMgObjData;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 logJam_CharDir[];
 extern s32 logJam_MotionFile[];
 extern const char logJam_HookName[];
@@ -552,8 +552,8 @@ void logJam_PlayerInit(omObjData *obj) {
     work->pad = GwPlayer[player].pad;
     work->isCpu = GwPlayer[player].stat & 1;
     work->level = GwPlayer[player].cpu_difficulty;
-    model = D_800A178C_main[chr][0];
-    motion = D_800A178C_main[chr][2];
+    model = CharModelFileTbl[chr][0];
+    motion = CharModelFileTbl[chr][2];
     MgPlayerCreate(obj, model, motion, player, 0x6A9, 0x299);
     data = obj->data;
     data->flags &= ~1;
@@ -648,9 +648,9 @@ void logJam_PlayersModelKill(void) {
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
-            if (D_800EC598_minigame[i]->model[logJam_HeldModelNo[j]] != -1) {
-                Hu3DModelKill(D_800EC598_minigame[i]->model[logJam_HeldModelNo[j]]);
-                D_800EC598_minigame[i]->model[logJam_HeldModelNo[j]] = -1;
+            if (MgPlayerObjs[i]->model[logJam_HeldModelNo[j]] != -1) {
+                Hu3DModelKill(MgPlayerObjs[i]->model[logJam_HeldModelNo[j]]);
+                MgPlayerObjs[i]->model[logJam_HeldModelNo[j]] = -1;
             }
         }
     }
@@ -757,8 +757,8 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
             }
             break;
         case 2:
-            if ((D_800D5558_main[work->pad] & 0xE000) && team->log == -1 && chopper->log == -1 && (chopper->state == 6 || chopper->state == 7)) {
-                switch (D_800D5558_main[work->pad]) {
+            if ((HuPadBtnDown[work->pad] & 0xE000) && team->log == -1 && chopper->log == -1 && (chopper->state == 6 || chopper->state == 7)) {
+                switch (HuPadBtnDown[work->pad]) {
                     case 0x8000:
                         pressed = 0;
                         break;
@@ -969,12 +969,12 @@ void logJam_ChopperUpdate(omObjData *obj, LogJamTeamWork *team) {
             }
             break;
         case 7:
-            if ((D_800D5558_main[work->pad] & 0xE000) && tosser->stateAndStep != 0x30000) {
-                if (D_800D5558_main[work->pad] == 0x8000) {
+            if ((HuPadBtnDown[work->pad] & 0xE000) && tosser->stateAndStep != 0x30000) {
+                if (HuPadBtnDown[work->pad] == 0x8000) {
                     work->pressed = 0;
-                } else if (D_800D5558_main[work->pad] == 0x4000) {
+                } else if (HuPadBtnDown[work->pad] == 0x4000) {
                     work->pressed = 1;
-                } else if (D_800D5558_main[work->pad] == 0x2000) {
+                } else if (HuPadBtnDown[work->pad] == 0x2000) {
                     work->pressed = 2;
                 } else {
                     work->pressed = 3;
@@ -1174,11 +1174,11 @@ void logJam_ComTosserInput(omObjData *obj, LogJamComTeamView *team) {
     LogJamCpuWork *work = (LogJamCpuWork *)logJam_PtrGet(obj);
     LogJamPartnerView *partner = team->chopperSlot;
 
-    D_800D5558_main[work->pad] = 0;
+    HuPadBtnDown[work->pad] = 0;
     switch (work->state) {
         case 2:
             if (work->comButtons) {
-                D_800D5558_main[work->pad] |= work->comButtons;
+                HuPadBtnDown[work->pad] |= work->comButtons;
                 break;
             }
             if (work->comTimer > work->comInterval) {
@@ -1229,7 +1229,7 @@ void logJam_ComChopperInput(omObjData *obj, LogJamComTeamView *team) {
     LogJamPartnerView *partner = team->tosserSlot;
     s16 button;
 
-    D_800D5558_main[work->pad] = 0;
+    HuPadBtnDown[work->pad] = 0;
     if (team->log != -1) {
         button = team->logKind;
     } else {
@@ -1238,7 +1238,7 @@ void logJam_ComChopperInput(omObjData *obj, LogJamComTeamView *team) {
     switch (work->state) {
         case 7:
             if (work->comButtons & 0xE000) {
-                D_800D5558_main[work->pad] |= work->comButtons;
+                HuPadBtnDown[work->pad] |= work->comButtons;
                 break;
             }
             if ((work->comTimer > work->comInterval) & (button != -1)) {
@@ -1336,7 +1336,7 @@ void logJam_LogInit(void) {
     omSetStatBit(logJam_LogObj, 0xA0);
 }
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 
 // Update every log in use, flashing those about to disappear.
 void logJam_LogUpdate(omObjData *obj) {
@@ -1352,7 +1352,7 @@ void logJam_LogUpdate(omObjData *obj) {
             case 0:
                 break;
             case 1:
-                if ((log->timer & 1) || omPauseChk() + D_800D6A90_main != 0) {
+                if ((log->timer & 1) || omPauseChk() + omAllPauseF != 0) {
                     for (j = 0; j < 3; j++) {
                         if (log->model[j] != -1) {
                             Hu3DModelAttrChange(log->model[j], 4, 0);
@@ -1374,7 +1374,7 @@ void logJam_LogUpdate(omObjData *obj) {
                 logJam_LogKill(log->id);
                 continue;
         }
-        if (log->func != NULL && omPauseChk() + D_800D6A90_main == 0) {
+        if (log->func != NULL && omPauseChk() + omAllPauseF == 0) {
             log->func(log);
         }
         if (log->active == 0) {
@@ -1384,7 +1384,7 @@ void logJam_LogUpdate(omObjData *obj) {
             Hu3DModelPosSet(log->model[0], log->pos.x, log->pos.y, log->pos.z);
             Hu3DModelRotSet(log->model[0], log->rot.x, log->rot.y, log->rot.z);
         }
-        if (omPauseChk() + D_800D6A90_main == 0) {
+        if (omPauseChk() + omAllPauseF == 0) {
             log->timer++;
         }
     }
@@ -1637,7 +1637,7 @@ void logJam_LogModelKill(void) {
 void logJam_BgCreate(void) {
     omObjData *obj = omAddObj(1, 16, 0, -1, logJam_BgInit);
 
-    D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
+    MgFloorObjs[MgFloorObjNum++] = obj;
 }
 
 typedef struct LogJamCloud {
@@ -2156,7 +2156,7 @@ void logJam_CameraInit(void) {
     logJam_CameraTimeLeft = 0;
     omAddObj(0x1F, 0, 0, -1, logJam_CameraUpdate);
     cam = gCameraList;
-    for (i = 1; i < D_800D1FF0_main; i++) {
+    for (i = 1; i < Hu3DBufNum; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
         cam->viewports[i].vp.vscale[1] = cam->viewports[0].vp.vscale[1];
         cam->viewports[i].vp.vscale[2] = cam->viewports[0].vp.vscale[2];
@@ -2176,7 +2176,7 @@ typedef struct LogJamCamTest {
 extern s32 logJam_CameraDebugMode;
 extern s32 logJam_DebugX;
 extern s32 logJam_DebugY;
-extern char D_800D5218_main[];
+extern char omDbgStrBuf[];
 extern s32 fontcolor;
 void logJam_CameraMoveTo(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, s32 time);
 
@@ -2187,13 +2187,13 @@ void logJam_CameraDebug(void) {
 
     switch (logJam_CameraDebugMode) {
         case 1:
-            if ((u16)D_800CDA7C_main[0] & 0x8000) {
+            if ((u16)HuPadBtn[0] & 0x8000) {
                 speed = 8.0f;
             }
-            if (D_800CDA7C_main[0] & 0x4000) {
+            if (HuPadBtn[0] & 0x4000) {
                 speed = 0.5f;
             }
-            if (D_800D5558_main[0] & 0x1000) {
+            if (HuPadBtnDown[0] & 0x1000) {
                 Center.x = 0.0f;
                 Center.y = 191.2f;
                 Center.z = 0.2f;
@@ -2202,30 +2202,30 @@ void logJam_CameraDebug(void) {
                 CRot.z = 0.0f;
                 CZoom = 1069.0f;
             } else {
-                cam.rot.x = (f32)D_800D20A1_main[0] * 0.125 * speed;
-                cam.rot.y = (f32)D_800CBB6E_main[0] * 0.125 * speed;
-                if (D_800CDA7C_main[0] & 0x200) {
+                cam.rot.x = (f32)HuPadStkY[0] * 0.125 * speed;
+                cam.rot.y = (f32)HuPadStkX[0] * 0.125 * speed;
+                if (HuPadBtn[0] & 0x200) {
                     cam.pos.x = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x100) {
+                if (HuPadBtn[0] & 0x100) {
                     cam.pos.x = -(speed * 2.0);
                 }
-                if (D_800CDA7C_main[0] & 0x800) {
+                if (HuPadBtn[0] & 0x800) {
                     cam.pos.z = -(speed * 2.0);
                 }
-                if (D_800CDA7C_main[0] & 0x400) {
+                if (HuPadBtn[0] & 0x400) {
                     cam.pos.z = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x8) {
+                if (HuPadBtn[0] & 0x8) {
                     cam.pos.y = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x4) {
+                if (HuPadBtn[0] & 0x4) {
                     cam.pos.y = -(speed * 2.0);
                 }
-                if (D_800CDA7C_main[0] & 0x1) {
+                if (HuPadBtn[0] & 0x1) {
                     cam.zoom = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x2) {
+                if (HuPadBtn[0] & 0x2) {
                     cam.zoom = -(speed * 2.0);
                 }
                 cam.pos.x += Center.x;
@@ -2237,43 +2237,43 @@ void logJam_CameraDebug(void) {
                 cam.zoom += CZoom;
                 logJam_CameraMoveTo(cam.pos.x, cam.pos.y, cam.pos.z, cam.rot.x, cam.rot.y, cam.rot.z, cam.zoom, 1);
             }
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE");
-            print8(logJam_DebugX + 20, logJam_DebugY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(logJam_DebugX + 20, logJam_DebugY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(logJam_DebugX + 20, logJam_DebugY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(logJam_DebugX + 20, logJam_DebugY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE");
+            print8(logJam_DebugX + 20, logJam_DebugY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(logJam_DebugX + 20, logJam_DebugY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(logJam_DebugX + 20, logJam_DebugY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(logJam_DebugX + 20, logJam_DebugY + 104, omDbgStrBuf);
             break;
         case 2:
-            if ((D_800CDA7C_main[0] & 0x100) || (D_800CDA7C_main[0] & 0x1)) {
+            if ((HuPadBtn[0] & 0x100) || (HuPadBtn[0] & 0x1)) {
                 logJam_DebugX++;
             }
-            if (D_800CDA7C_main[0] & 0x202) {
+            if (HuPadBtn[0] & 0x202) {
                 logJam_DebugX--;
             }
-            if (D_800CDA7C_main[0] & 0x404) {
+            if (HuPadBtn[0] & 0x404) {
                 logJam_DebugY++;
             }
-            if (D_800CDA7C_main[0] & 0x808) {
+            if (HuPadBtn[0] & 0x808) {
                 logJam_DebugY--;
             }
             fontcolor = 8;
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE ");
-            print8(logJam_DebugX + 20, logJam_DebugY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(logJam_DebugX + 20, logJam_DebugY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(logJam_DebugX + 20, logJam_DebugY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(logJam_DebugX + 20, logJam_DebugY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE ");
+            print8(logJam_DebugX + 20, logJam_DebugY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(logJam_DebugX + 20, logJam_DebugY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(logJam_DebugX + 20, logJam_DebugY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(logJam_DebugX + 20, logJam_DebugY + 104, omDbgStrBuf);
             break;
         case 3:
             logJam_CameraDebugMode = 0;
             break;
     }
-    if (D_800D5558_main[0] & 0x10) {
+    if (HuPadBtnDown[0] & 0x10) {
         if (logJam_CameraDebugMode == 1) {
             osSyncPrintf("CAMERA TEST_MODE \n");
             osSyncPrintf(" CENTER X>%3.3f Y>%3.3f Z>%3.3f \n", Center.x, Center.y, Center.z);
@@ -2654,11 +2654,11 @@ void logJam_ShadowUpdate(omObjData *obj) {
     }
 }
 
-extern void *D_800D1358_main;
-extern void *D_800D04B4_main;
-extern s16 D_800CD1B0_main;
-extern f32 D_800D5A00_main[][4][4];
-extern s16 D_800D138A_main;
+extern void *Hu3DMtxBakeBuf;
+extern void *Hu3DMtxBakeIdx;
+extern s16 Hu3DMtxBakeNum;
+extern f32 Hu3DMtxStack[][4][4];
+extern s16 Hu3DMtxStackNo;
 s32 Hu3DObjIndexGet(HmfData *, s32);
 void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
 void Hu3DMotionBlendExec(HmfData *, f32, f32);
@@ -2669,26 +2669,26 @@ void logJam_HookMtxGet(s16 index, s32 nodeName, Mtx *mtx) {
     HmfModel *model = &HmfModelData[index];
     HmfData *hmf = model->hmf;
     s32 idx = Hu3DObjIndexGet(hmf, nodeName);
-    D_800CCF58_main_Struct *s = &D_800CCF58_main[HmfModelData[index].unk02];
+    D_800CCF58_main_Struct *s = &Hu3DMotionData[HmfModelData[index].unk02];
     s16 buf[4];
 
-    D_800D1358_main = mtx;
-    D_800D04B4_main = buf;
-    D_800CD1B0_main = 0;
+    Hu3DMtxBakeBuf = mtx;
+    Hu3DMtxBakeIdx = buf;
+    Hu3DMtxBakeNum = 0;
     if (model->unk06 != 0xFF) {
-        hmf->unk94 = (void *)&D_800CCF58_main[model->unk06];
+        hmf->unk94 = (void *)&Hu3DMotionData[model->unk06];
         hmf->unkAC = model->unk58;
     } else {
         hmf->unk94 = NULL;
     }
     if (model->unk04 != 0xFF && model->unk0C != 0) {
-        hmf->unk90 = (void *)&D_800CCF58_main[model->unk04];
+        hmf->unk90 = (void *)&Hu3DMotionData[model->unk04];
         hmf->unkA4 = model->unk4C;
         hmf->unkA8 = (f32)model->unk0E / (f32)model->unk0C;
     } else {
         hmf->unk90 = NULL;
     }
-    guMtxIdentF(D_800D5A00_main[0]);
+    guMtxIdentF(Hu3DMtxStack[0]);
     Hu3DMotionExec(hmf, model->unk40, s, 1);
     if (hmf->unk90 != NULL) {
         Hu3DMotionBlendExec(hmf, hmf->unkA4, hmf->unkA8);
@@ -2696,9 +2696,9 @@ void logJam_HookMtxGet(s16 index, s32 nodeName, Mtx *mtx) {
     if (hmf->unk94 != NULL) {
         Hu3DMotionExec(hmf, hmf->unkAC, (D_800CCF58_main_Struct *)hmf->unk94, 0);
     }
-    D_800D138A_main = 0;
+    Hu3DMtxStackNo = 0;
     Hu3DNodeMtxWalk(hmf, 0, idx);
-    if (D_800CD1B0_main >= 2) {
+    if (Hu3DMtxBakeNum >= 2) {
         osSyncPrintf("Mtx Made Over\n");
     }
 }
@@ -2735,7 +2735,7 @@ s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     logJam_SprModelGfxBuild(image, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(logJam_SprGfxSetup));
     gDPPipeSync(gfx++);
@@ -2812,7 +2812,7 @@ s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(start, hmf->unk3C->unk14, size);
     HuMemFree(start);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
@@ -2823,7 +2823,7 @@ s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 
@@ -2840,10 +2840,10 @@ s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color)
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
-    dst->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    dst->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     dst->unk3C->unk10 = src->unk3C->unk10;
     dst->unk3C->unk14 = src->unk3C->unk14;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
@@ -2854,7 +2854,7 @@ s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color)
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    dst->unk3C->unk00[0] = dst->unk3C->unk00[D_800D2008_main + 1];
+    dst->unk3C->unk00[0] = dst->unk3C->unk00[Hu3DBufNo + 1];
     return id;
 }
 
@@ -2863,7 +2863,7 @@ void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 fram
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
-    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
+    Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -2947,7 +2947,7 @@ s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scal
         }
     }
     vtx = vtxStart;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
         dst = &hmf->unk44[i]->v;
         src = &vtx->v;

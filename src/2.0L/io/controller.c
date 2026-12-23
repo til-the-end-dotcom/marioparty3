@@ -16,12 +16,12 @@ typedef struct {
     u32 pifstatus;
 } UnkPifRam;
 
-extern UnkPifRam D_800CC3F0_main;
+extern UnkPifRam __osContPifRam;
 extern u8 D_800CE204;
-extern s32 D_800A2D50_main;
-extern u8 D_800D1F58_main;
-extern OSMesgQueue D_800D6A28_main;
-extern OSMesg D_800D1F6C_main;
+extern s32 __osContInitialized;
+extern u8 __osContLastCmd;
+extern OSMesgQueue __osEepromTimerQ;
+extern OSMesg __osEepromTimerMsg;
 void __osSiCreateAccessQueue(void);
 s32 __osSiRawStartDma(s32 direction, void *dramAddr);
 void __osPackRequestData(u8 cmd);
@@ -34,10 +34,10 @@ s32 osContInit(OSMesgQueue *mq, u8 *bitpattern, OSContStatus *data) {
     s32 ret = 0;
     OSTime t;
 
-    if (D_800A2D50_main) {
+    if (__osContInitialized) {
         return 0;
     }
-    D_800A2D50_main = 1;
+    __osContInitialized = 1;
     t = osGetTime();
     if (t < 23437500) {
         osCreateMesgQueue(&timerMesgQueue, &dummy, 1);
@@ -46,14 +46,14 @@ s32 osContInit(OSMesgQueue *mq, u8 *bitpattern, OSContStatus *data) {
     }
     D_800CE204 = 4;
     __osPackRequestData(0);
-    ret = __osSiRawStartDma(OS_WRITE, &D_800CC3F0_main);
+    ret = __osSiRawStartDma(OS_WRITE, &__osContPifRam);
     osRecvMesg(mq, &dummy, OS_MESG_BLOCK);
-    ret = __osSiRawStartDma(OS_READ, &D_800CC3F0_main);
+    ret = __osSiRawStartDma(OS_READ, &__osContPifRam);
     osRecvMesg(mq, &dummy, OS_MESG_BLOCK);
     __osContGetInitData(bitpattern, data);
-    D_800D1F58_main = 0;
+    __osContLastCmd = 0;
     __osSiCreateAccessQueue();
-    osCreateMesgQueue(&D_800D6A28_main, &D_800D1F6C_main, 1);
+    osCreateMesgQueue(&__osEepromTimerQ, &__osEepromTimerMsg, 1);
     return ret;
 }
 
@@ -63,7 +63,7 @@ void __osContGetInitData(u8 *pattern, OSContStatus *data) {
     int i;
     u8 bits = 0;
 
-    ptr = (u8 *)D_800CC3F0_main.ramarray;
+    ptr = (u8 *)__osContPifRam.ramarray;
     for (i = 0; i < D_800CE204; i++, ptr += sizeof(requestformat), data++) {
         requestformat = *(__OSContRequesFormat *)ptr;
         data->errno = (requestformat.rxsize & 0xC0) >> 4;
@@ -82,10 +82,10 @@ void __osPackRequestData(u8 cmd) {
     int i;
 
     for (i = 0; i < 15; i++) {
-        D_800CC3F0_main.ramarray[i] = 0;
+        __osContPifRam.ramarray[i] = 0;
     }
-    D_800CC3F0_main.pifstatus = 1;
-    ptr = (u8 *)D_800CC3F0_main.ramarray;
+    __osContPifRam.pifstatus = 1;
+    ptr = (u8 *)__osContPifRam.ramarray;
     requestformat.dummy = 0xFF;
     requestformat.txsize = 1;
     requestformat.rxsize = 3;

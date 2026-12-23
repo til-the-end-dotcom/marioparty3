@@ -13,7 +13,7 @@ void ridiculousRelay_RaceMain(omObjData *);
 
 void Hu3DCam3DToViewport(s32, Vec *, f32 *);
 
-extern u16 D_800A1902_main;
+extern u16 HuAudFXEnableF;
 
 void ridiculousRelay_Setup(omObjData *);
 void ridiculousRelay_ModelCreate(omObjData *);
@@ -35,7 +35,7 @@ void ridiculousRelay_Init(void) {
     HmfSprInit(0x30);
     omInitObjMan(50, 0);
     omSysObjInit();
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     omCameraInit(2);
     omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 120.0f);
@@ -207,13 +207,13 @@ void ridiculousRelay_Main(void) {
 
     ridiculousRelay_StateTime++;
     ridiculousRelay_FrameCount++;
-    if (ridiculousRelay_State == RR_STATE_START && ridiculousRelay_StateTime == 0x1F && ridiculousRelay_ExitF == 0 && D_800D530C_main == 0) {
+    if (ridiculousRelay_State == RR_STATE_START && ridiculousRelay_StateTime == 0x1F && ridiculousRelay_ExitF == 0 && omSysExitReq == 0) {
         HuAudSeqPlay(0x32);
     }
     MgFlowUpdate();
     switch (ridiculousRelay_State) {
         case RR_STATE_INTRO:
-            if (ridiculousRelay_StateTime == 1 && ridiculousRelay_ExitF == 0 && D_800D530C_main == 0) {
+            if (ridiculousRelay_StateTime == 1 && ridiculousRelay_ExitF == 0 && omSysExitReq == 0) {
                 ridiculousRelay_SeId[0] = HuAudFXPlay(0x32D);
                 ridiculousRelay_SeId[1] = HuAudFXPlay(0x32E);
             }
@@ -322,16 +322,16 @@ void ridiculousRelay_Main(void) {
             }
             break;
     }
-    if (_CheckFlag(0xF) != 0 && D_800D530C_main == 0 && ridiculousRelay_ExitTime == 0 && (u16)ridiculousRelay_State == RR_STATE_RACE) {
+    if (_CheckFlag(0xF) != 0 && omSysExitReq == 0 && ridiculousRelay_ExitTime == 0 && (u16)ridiculousRelay_State == RR_STATE_RACE) {
         for (j = 0; j < 2; j++) {
             p = ridiculousRelay_Runner[j];
-            if (p->cpuLevel == -1 && (D_800D5558_main[p->pad] & 0x10)) {
+            if (p->cpuLevel == -1 && (HuPadBtnDown[p->pad] & 0x10)) {
                 ridiculousRelay_ExitTime = 1;
             }
         }
     }
-    if (ridiculousRelay_ExitF != 0 || D_800D530C_main != 0 || ridiculousRelay_ExitTime != 0) {
-        if (D_800D530C_main != 0 && ridiculousRelay_ExitTime == 0) {
+    if (ridiculousRelay_ExitF != 0 || omSysExitReq != 0 || ridiculousRelay_ExitTime != 0) {
+        if (omSysExitReq != 0 && ridiculousRelay_ExitTime == 0) {
             ridiculousRelay_ExitTime = 1;
         }
         if (ridiculousRelay_ExitTime != 0) {
@@ -357,7 +357,7 @@ typedef struct RrSprModelEntry {
     /* 0x02 */ s16 unk02;
     /* 0x04 */ u8 pad[0x20];
 } RrSprModelEntry;
-extern RrSprModelEntry *D_800CBB60_main;
+extern RrSprModelEntry *HmfSprData;
 s16 HuAnimDataRead(void *);
 
 // Load a sprite file and make a 3D sprite model from it.
@@ -369,8 +369,8 @@ s16 ridiculousRelay_SprModelCreate(s32 file, s16 *out, s32 attr) {
     HuMemMemoryFreePerm(data);
     spr = HmfSprModelCreate((void *)-1, (u16)attr, 0);
     *out = spr;
-    D_800CBB60_main[(u16)spr].unk02 = n;
-    return D_800CBB60_main[(u16)spr].model;
+    HmfSprData[(u16)spr].unk02 = n;
+    return HmfSprData[(u16)spr].model;
 }
 
 extern s16 ridiculousRelay_AnimIds[];
@@ -498,7 +498,7 @@ typedef struct {
 } RRSprSlot; // Size 0x24
 
 extern Gfx *gMainGfxPos;
-extern RRSprSlot *D_800CD1DC_main;
+extern RRSprSlot *espData;
 extern Gfx ridiculousRelay_BackInitDl[];
 extern u8 ridiculousRelay_BackFrameToggle;
 
@@ -542,12 +542,12 @@ void ridiculousRelay_BackDraw(void) {
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     pic = 0;
-    spr = HuSprGet(D_800CD1DC_main[slots[0]].unk04, 0);
+    spr = HuSprGet(espData[slots[0]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     for (k = 0; k < 3; k++) {
         if (k == 0) {
             pic = 0;
-            spr = HuSprGet(D_800CD1DC_main[slots[0]].unk04, 0);
+            spr = HuSprGet(espData[slots[0]].unk04, 0);
             tex = &spr->unk_84->unk00[spr->unk_90];
             if (pal256[0] != 0) {
                 gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
@@ -588,7 +588,7 @@ void ridiculousRelay_BackDraw(void) {
                                 continue;
                             }
                             pic = (m < 3) ? 1 : 5;
-                            spr = HuSprGet(D_800CD1DC_main[slots[pic]].unk04, 0);
+                            spr = HuSprGet(espData[slots[pic]].unk04, 0);
                             tex = &spr->unk_84->unk00[spr->unk_90];
                             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
                             gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 112, 0, (s32)y0, (s32)(x0 - 31.0f), (s32)y1, (s32)(x1 - 31.0f), 0,
@@ -611,7 +611,7 @@ void ridiculousRelay_BackDraw(void) {
                         } else {
                             pic = 0;
                         }
-                        spr = HuSprGet(D_800CD1DC_main[slots[pic]].unk04, 0);
+                        spr = HuSprGet(espData[slots[pic]].unk04, 0);
                         tex = &spr->unk_84->unk00[spr->unk_90];
                         if (pal256[pic] != 0) {
                             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
@@ -659,7 +659,7 @@ void ridiculousRelay_BackDraw(void) {
                                 if (num == 50 && m == 0) {
                                     continue;
                                 }
-                                spr = HuSprGet(D_800CD1DC_main[ridiculousRelay_SprIds[(m == 0) ? num / 100 + 17 : (m == 1) ? num / 10 % 10 + 17
+                                spr = HuSprGet(espData[ridiculousRelay_SprIds[(m == 0) ? num / 100 + 17 : (m == 1) ? num / 10 % 10 + 17
                                                                                                                                 : 17]]
                                                    .unk04,
                                                0);
@@ -694,7 +694,7 @@ void ridiculousRelay_BackDraw(void) {
             gDPSetPrimColor(gMainGfxPos++, 0, 0, 0x00, 0x00, 0x00, 0xA0);
             RR_RAW(gMainGfxPos++, 0xFCFF97FF, 0xFF2CFE7F);
         }
-        spr = HuSprGet(D_800CD1DC_main[ridiculousRelay_SprIds[(j == 0) ? 6 : 7]].unk04, 0);
+        spr = HuSprGet(espData[ridiculousRelay_SprIds[(j == 0) ? 6 : 7]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
         for (i = 0; i < 2; i++) {
@@ -761,7 +761,7 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
             gDPSetPrimColor(gMainGfxPos++, 0, 0, 0x00, 0x00, 0x00, 0xA0);
             RR_RAW(gMainGfxPos++, 0xFCFF97FF, 0xFF2CFE7F);
         }
-        spr = HuSprGet(D_800CD1DC_main[ridiculousRelay_SprIds[i == 0 ? 6 : 7]].unk04, 0);
+        spr = HuSprGet(espData[ridiculousRelay_SprIds[i == 0 ? 6 : 7]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
         for (k = 0; k < 2; k++) {
@@ -813,7 +813,7 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
         if (x0 > 320.0f || x1 < 0.0f) {
             continue;
         }
-        spr = HuSprGet(D_800CD1DC_main[ridiculousRelay_SprIds[i + 23]].unk04, 0);
+        spr = HuSprGet(espData[ridiculousRelay_SprIds[i + 23]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         if (i < 2 || i >= 6) {
             gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, w, hh, 0, 0, w, hh, 0,
@@ -851,7 +851,7 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
             }
         }
     }
-    spr = HuSprGet(D_800CD1DC_main[ridiculousRelay_SprIds[8]].unk04, 0);
+    spr = HuSprGet(espData[ridiculousRelay_SprIds[8]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
     gDPSetRenderMode(gMainGfxPos++, 0x552048, 0);
@@ -871,7 +871,7 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     for (i = 0; i < 4; i++) {
-        spr = HuSprGet(D_800CD1DC_main[ridiculousRelay_SprIds[9 + ridiculousRelay_Runner[i]->chr]].unk04, 0);
+        spr = HuSprGet(espData[ridiculousRelay_SprIds[9 + ridiculousRelay_Runner[i]->chr]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         if (ridiculousRelay_Runner[i]->chr == 7) {
             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
@@ -1233,8 +1233,8 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
         omSetTra(o, ridiculousRelay_SoloEndX, ridiculousRelay_SoloEndY, 0.0f);
         omSetRot(o, 0.0f, ridiculousRelay_SoloEndRot, 0.0f);
     } else {
-        stickX = (mode == 1 && runner->cpuLevel == -1) ? D_800CBB6E_main[runner->pad] : 0.0f;
-        stickY = (mode == 1 && runner->cpuLevel == -1) ? D_800D20A1_main[runner->pad] : 0.0f;
+        stickX = (mode == 1 && runner->cpuLevel == -1) ? HuPadStkX[runner->pad] : 0.0f;
+        stickY = (mode == 1 && runner->cpuLevel == -1) ? HuPadStkY[runner->pad] : 0.0f;
         if (ridiculousRelay_FinishStep[0] != 0) {
             stickX = 0.0f;
             stickY = (ridiculousRelay_SoloHeight[0] < -135.0f) ? 60.0f : 0.0f;
@@ -1446,7 +1446,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
     if (ridiculousRelay_Leg == 0 || (ridiculousRelay_Leg == 1 && ridiculousRelay_Distance[2] < 875.0)) {
         ridiculousRelay_CpuPressDelay[0] -= (ridiculousRelay_Leg == 0 && ridiculousRelay_CpuPressDelay[0] != 0);
         if (ridiculousRelay_Leg == 0 && mode == 1) {
-            u16 btn = D_800D5558_main[runner->pad];
+            u16 btn = HuPadBtnDown[runner->pad];
 
             if (((ridiculousRelay_PedalSide[0] != 0) ? (btn & 0x6000) : (btn & 0x8000)) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[0] == 0)) {
                 ridiculousRelay_PedalSide[0] = 1 - ridiculousRelay_PedalSide[0];
@@ -1523,9 +1523,9 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
 
         ridiculousRelay_CpuPressDelay[1] -= (ridiculousRelay_Leg == 1 && ridiculousRelay_CpuPressDelay[1] != 0);
         if (ridiculousRelay_Leg == 1 && mode == 1) {
-            u16 btn = D_800D5558_main[runner->pad];
+            u16 btn = HuPadBtnDown[runner->pad];
 
-            if ((((ridiculousRelay_ThrowStep[0] / 2 != 0) ? (btn & 0x4000) : (btn & 0x8000)) && D_800D20A1_main[runner->pad] * ((ridiculousRelay_ThrowStep[0] & 1) ? -1 : 1) > 32) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[1] == 0)) {
+            if ((((ridiculousRelay_ThrowStep[0] / 2 != 0) ? (btn & 0x4000) : (btn & 0x8000)) && HuPadStkY[runner->pad] * ((ridiculousRelay_ThrowStep[0] & 1) ? -1 : 1) > 32) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[1] == 0)) {
                 ridiculousRelay_PrevPose = ridiculousRelay_Pose;
                 ridiculousRelay_Pose = ridiculousRelay_ThrowStep[0];
                 ridiculousRelay_PoseTime = 0;
@@ -1554,7 +1554,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 if (runner->cpuLevel != -1) {
                     ridiculousRelay_CpuPressDelay[1] = cpuDelays[1][runner->cpuLevel] + rand8() % cpuDelays[4][runner->cpuLevel];
                 }
-            } else if (ridiculousRelay_Leg == 1 && mode == 1 && ridiculousRelay_Pose != 4 && runner->cpuLevel == -1 && (D_800D5558_main[runner->pad] & 0xC000)) {
+            } else if (ridiculousRelay_Leg == 1 && mode == 1 && ridiculousRelay_Pose != 4 && runner->cpuLevel == -1 && (HuPadBtnDown[runner->pad] & 0xC000)) {
                 ridiculousRelay_PrevPose = ridiculousRelay_Pose;
                 ridiculousRelay_Pose = 4;
                 ridiculousRelay_PoseTime = 0;
@@ -1693,7 +1693,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
 
         ridiculousRelay_CpuPressDelay[2] -= (ridiculousRelay_Leg == 2 && ridiculousRelay_CpuPressDelay[2] != 0);
         if (ridiculousRelay_Leg >= 2 && mode == 1) {
-            if ((D_800D5558_main[runner->pad] & 0x8000) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[2] == 0)) {
+            if ((HuPadBtnDown[runner->pad] & 0x8000) || (runner->cpuLevel != -1 && ridiculousRelay_CpuPressDelay[2] == 0)) {
                 ridiculousRelay_Speed[3] += 5.0f;
                 if (runner->cpuLevel != -1) {
                     ridiculousRelay_CpuPressDelay[2] = cpuDelays[2][runner->cpuLevel] + rand8() % cpuDelays[5][runner->cpuLevel];
@@ -1856,7 +1856,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
 
 // Play a sound if sound effects are on.
 s16 ridiculousRelay_SePlay(s16 seNo) {
-    if (D_800A1902_main == 0) {
+    if (HuAudFXEnableF == 0) {
         return 0;
     }
     if (seNo == 0) {
@@ -1867,7 +1867,7 @@ s16 ridiculousRelay_SePlay(s16 seNo) {
 
 // Play a sound in the voice of a player's character.
 s16 ridiculousRelay_CharSePlay(s16 seNo, s16 player) {
-    if (D_800A1902_main == 0) {
+    if (HuAudFXEnableF == 0) {
         return 0;
     }
     if (seNo == 0) {

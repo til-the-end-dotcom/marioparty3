@@ -4,7 +4,7 @@
 #define UNK_ARR_SIZE 4
 
 extern s32 D_800D41B0_main[];
-extern u16 D_800D5546_main[];
+extern u16 ContBtn[];
 
 extern omObjData *mbdBackLayerObj;
 extern UnkBoard4 *mbdBackLayerSprSet;
@@ -343,19 +343,19 @@ void sMBDMapScrollProc(void) {
             MBDCameraPos2DGet(&pos);
             sMBDMapScrollArrowDispSet(arrows, MBDCameraPos2DSet(&pos));
 
-            if (D_800D5546_main[padNo] & 0x200) {
+            if (ContBtn[padNo] & 0x200) {
                 pos.x -= sixteen;
                 hideTime = 0xF;
             }
-            if (D_800D5546_main[padNo] & 0x100) {
+            if (ContBtn[padNo] & 0x100) {
                 pos.x += sixteen;
                 hideTime = 0xF;
             }
-            if (D_800D5546_main[padNo] & 0x800) {
+            if (ContBtn[padNo] & 0x800) {
                 pos.y -= sixteen;
                 hideTime = 0xF;
             }
-            if (D_800D5546_main[padNo] & 0x400) {
+            if (ContBtn[padNo] & 0x400) {
                 pos.y += sixteen;
                 hideTime = 0xF;
             }
@@ -373,7 +373,7 @@ void sMBDMapScrollProc(void) {
                 HuWinComKeyReset();
                 goto label; // break doesn't work here for some reason
             }
-        } while (mbCameraBtnF != 0 && !(D_800C9520_main[padNo] & 0xE010));
+        } while (mbCameraBtnF != 0 && !(ContBtnDown[padNo] & 0xE010));
 
         while (1) {
         label:
@@ -434,7 +434,7 @@ void MBDMapScrollExec(s32 padIdx) {
 
     mbdSavedCameraZoom = MBDCameraZoomGet();
     MBDCameraPos2DGet(&mbdSavedCameraPos2D);
-    D_800CB99C_main = 1;
+    HuWinPauseF = 1;
     omAllPause();
     MBDBackTileReqOne();
     procObj = omAddPrcObj(sMBDMapScrollFollowProc, 0x1005, 0, 0);
@@ -450,6 +450,6 @@ void MBDMapScrollExec(s32 padIdx) {
     HuPrcChildLink(proc2, procObj);
     HuPrcChildWait();
     omAllResume();
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
     MBDBackTileReqAll();
 }

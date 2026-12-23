@@ -98,7 +98,7 @@ void msetup_OvlEntry(void) {
     omInitObjMan(0x33, 0x19);
     HuWinInit();
     omSysObjInit();
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     msetup_CameraNear = 80.0f;
     msetup_CameraFar = 6000.0f;
     msetup_CameraFov = 58.0f;
@@ -183,7 +183,7 @@ extern u8 msetup_RumbleTimer;
 extern u8 msetup_Pads[];
 void msetup_ExitUpdate(void);
 
-// Rumble the players' controllers while the lift is leaving. When the exit timer runs out (or, at 0, when D_800D530C_main is set), start the wipe out.
+// Rumble the players' controllers while the lift is leaving. When the exit timer runs out (or, at 0, when omSysExitReq is set), start the wipe out.
 void msetup_ExitWatch(omObjData *obj) {
     s32 i;
 
@@ -197,7 +197,7 @@ void msetup_ExitWatch(omObjData *obj) {
         }
     }
     if (msetup_ExitTimer == 0) {
-        if (D_800D530C_main != 0) {
+        if (omSysExitReq != 0) {
             goto exit;
         }
         return;
@@ -539,7 +539,7 @@ void msetup_CameraPathPlay(MsetupCamKey *keys, f32 speed, void (*cb)(s16, s16, s
     Center.y = keys[seg].center.y;
     Center.z = keys[seg].center.z;
     gCameraList->fov[0] = msetup_CameraFov = keys[seg].fov;
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
 }
 
 typedef struct MsetupSel {

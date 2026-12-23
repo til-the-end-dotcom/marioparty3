@@ -13,7 +13,7 @@ extern MariosPuzzlePartyCell mariosPuzzleParty_Cell[][6][40];
 
 extern s32 mariosPuzzleParty_Ending;
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 extern MariosPuzzlePartyBreakEffect mariosPuzzleParty_BreakEffect[160];
 extern s32 mariosPuzzleParty_TimeLeft;
 extern s32 mariosPuzzleParty_ThwompGroup[4];
@@ -46,13 +46,13 @@ extern s32 mariosPuzzleParty_Chain[];
 extern s32 mariosPuzzleParty_TurnScore[];
 extern s32 mariosPuzzleParty_ChainScore[];
 
-extern s16 D_800CDA7C_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 extern MariosPuzzlePartyComInput mariosPuzzleParty_ComInput[];
 
-extern s16 D_800EB930_minigame;
-extern u8 D_800EBEB0_minigame[];
+extern s16 MgFlowMusicNo;
+extern u8 MgFaceList[];
 extern u8 mariosPuzzleParty_FlowData[];
 extern MariosPuzzlePartySparkInit mariosPuzzleParty_SparkInit[];
 s32 omCameraViewAdd();
@@ -74,7 +74,7 @@ void mariosPuzzleParty_Init(void) {
     s32 i;
 
     Hu3DAnimInit(50);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(32);
     omInitObjMan(170, 200);
     omSysObjInit();
@@ -114,7 +114,7 @@ void mariosPuzzleParty_Init(void) {
     omAddPrcObj(mariosPuzzleParty_ExitWatch, 0x4001, 0x800, 0);
     omPrcSetStatBit(omAddPrcObj(mariosPuzzleParty_PauseWatch, 0x4001, 0x800, 0), 0xA0);
     MgFlowInit(mariosPuzzleParty_FlowData);
-    D_800EB930_minigame = 56;
+    MgFlowMusicNo = 56;
     WipeCreateIn(0xFF, 16);
 }
 
@@ -123,7 +123,7 @@ void mariosPuzzleParty_ExitWatch(void) {
     s32 exit = 0;
 
     while (TRUE) {
-        if (D_800D530C_main == 1) {
+        if (omSysExitReq == 1) {
             exit = 1;
         }
         if (exit) {
@@ -175,15 +175,15 @@ u16 mariosPuzzleParty_PadHeld(s32 player) {
     u16 btn;
 
     if (!(GwPlayer[player].stat & 1)) {
-        btn = D_800CDA7C_main[GwPlayer[player].pad];
+        btn = HuPadBtn[GwPlayer[player].pad];
         btn &= 0xF0FF;
-        if (D_800CBB6E_main[GwPlayer[player].pad] > 30.0f) {
+        if (HuPadStkX[GwPlayer[player].pad] > 30.0f) {
             btn |= 0x100;
         }
-        if (D_800CBB6E_main[GwPlayer[player].pad] < -30.0f) {
+        if (HuPadStkX[GwPlayer[player].pad] < -30.0f) {
             btn |= 0x200;
         }
-        if (D_800D20A1_main[GwPlayer[player].pad] < -30.0f) {
+        if (HuPadStkY[GwPlayer[player].pad] < -30.0f) {
             btn |= 0x400;
         }
     } else {
@@ -210,7 +210,7 @@ u16 mariosPuzzleParty_PadPressed(s32 player, u16 mask) {
     u16 btn;
 
     if (!(GwPlayer[player].stat & 1)) {
-        btn = D_800D5558_main[GwPlayer[player].pad];
+        btn = HuPadBtnDown[GwPlayer[player].pad];
         btn &= mask;
     } else {
         cpu = &mariosPuzzleParty_Com[player];
@@ -2517,7 +2517,7 @@ void mariosPuzzleParty_PauseWatch(void) {
         for (i = 0; i < 4; i++) {
             next = &mariosPuzzleParty_CurrentPiece[i];
             if (next->colorA == 7 && mariosPuzzleParty_ThwompGroup[i] != -1) {
-                if (omPauseChk() + D_800D6A90_main != 0 || mariosPuzzleParty_Stopped[i] != 0) {
+                if (omPauseChk() + omAllPauseF != 0 || mariosPuzzleParty_Stopped[i] != 0) {
                     HuSprAttrSet(mariosPuzzleParty_ThwompGroup[i], 0, 0x8000);
                 } else {
                     HuSprAttrReset(mariosPuzzleParty_ThwompGroup[i], 0, 0x8000);
@@ -2525,13 +2525,13 @@ void mariosPuzzleParty_PauseWatch(void) {
             }
             held = &mariosPuzzleParty_NextPiece[i];
             if (held->colorA == 7) {
-                if (omPauseChk() + D_800D6A90_main != 0 || mariosPuzzleParty_Stopped[i] != 0) {
+                if (omPauseChk() + omAllPauseF != 0 || mariosPuzzleParty_Stopped[i] != 0) {
                     HuSprAttrSet(held->spriteA, 0, 0x8000);
                 } else {
                     HuSprAttrReset(held->spriteA, 0, 0x8000);
                 }
             }
-            if (omPauseChk() + D_800D6A90_main != 0 || mariosPuzzleParty_Stopped[i] != 0) {
+            if (omPauseChk() + omAllPauseF != 0 || mariosPuzzleParty_Stopped[i] != 0) {
                 espDispOff(next->sprite);
             } else {
                 espDispOn(next->sprite);
@@ -2593,7 +2593,7 @@ void mariosPuzzleParty_BoardSway(void) {
             } else {
                 if (mariosPuzzleParty_ThwompGroup[i] != -1) {
                     HuSprPosSet(next->spriteA, 0, next->x, mariosPuzzleParty_BoardOffsetY[i] + next->y);
-                    if (omPauseChk() + D_800D6A90_main != 0) {
+                    if (omPauseChk() + omAllPauseF != 0) {
                         HuSprAttrSet(next->spriteA, 0, 0x8000);
                     } else {
                         HuSprAttrReset(next->spriteA, 0, 0x8000);
@@ -2604,7 +2604,7 @@ void mariosPuzzleParty_BoardSway(void) {
             held = &mariosPuzzleParty_NextPiece[i];
             if (held->colorA == 7) {
                 HuSprPosSet(held->spriteA, 0, held->x, mariosPuzzleParty_BoardOffsetY[i] + held->y);
-                if (omPauseChk() + D_800D6A90_main != 0) {
+                if (omPauseChk() + omAllPauseF != 0) {
                     HuSprAttrSet(held->spriteA, 0, 0x8000);
                 } else {
                     HuSprAttrReset(held->spriteA, 0, 0x8000);
@@ -2839,8 +2839,8 @@ void mariosPuzzleParty_BoardsStop(void) {
     }
 }
 
-extern s16 D_800EB932_minigame;
-extern u16 D_800D530C_main;
+extern s16 MgFlowMusicTime;
+extern u16 omSysExitReq;
 extern s16 mariosPuzzleParty_FinishTimer;
 void MgFlowOpenDelaySet(s32);
 u16 MgFlowTimeGet(void);
@@ -2864,7 +2864,7 @@ void mariosPuzzleParty_MatchFlow(void) {
     mariosPuzzleParty_Winner = -1;
     result = mariosPuzzleParty_FlowData;
     MgFlowOpenDelaySet(0);
-    D_800EB932_minigame = 60;
+    MgFlowMusicTime = 60;
     for (count = 0; count < 4; count++) {
         mariosPuzzleParty_SlideOffset[count] = 240;
     }
@@ -3014,7 +3014,7 @@ void mariosPuzzleParty_MatchFlow(void) {
         }
         HuPrcVSleep();
     }
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }

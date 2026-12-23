@@ -29,14 +29,14 @@ void duel06_BranchHelpCreate(void) {
     duel06_HelpWin4 = MBDHelpWinPosCreate(3, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
-    D_800D51F8_main = 1;
+    mbBranchHelpF = 1;
 }
 
 
 // Remove the help text for choosing a way.
 void duel06_BranchHelpKill(void) {
     mbCameraBtnF = 0;
-    D_800D51F8_main = 0;
+    mbBranchHelpF = 0;
     MgPlayerIndexGet(duel06_HelpWin1);
     MgPlayerIndexGet(duel06_HelpWin2);
     MgPlayerIndexGet(duel06_HelpWin3);
@@ -1627,7 +1627,7 @@ void duel06_PieceCreate(void) {
             w->sfx[i] = HmfSprModelLink(w->sfx[0], 8);
         }
         HmfSprAttrChange(w->sfx[i], 6, 0x180);
-        w->model[i] = D_800CBB60_main[w->sfx[i]].model;
+        w->model[i] = HmfSprData[w->sfx[i]].model;
         HmfSprColorSet(w->sfx[i], 0xFF, 0x40, 8);
         HmfSprAlphaSet(w->sfx[i], 200);
         Hu3DModelObjAllAttrChange(w->model[i], 0x70000000, 0x70000000);
@@ -2482,8 +2482,7 @@ void duel06_BoardResume(void) {
 }
 
 
-// Turn the screw part ("neji") of the bank in the middle of the map by duel06_SpinSpeed degrees a
-// frame.
+// Turn the screw part ("neji") of the bank by duel06_SpinSpeed degrees a frame.
 void duel06_BankObjMain(void) {
     f32 angle = 0.0f;
     char *name = "neji";
@@ -2510,7 +2509,7 @@ void duel06_BankCoinUpdate(void) {
     Hu3DModelObjGroupGet(duel06_BankMapModel->omObj1->model[0], duel06_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
-// Create the bank's object in the middle of the map.
+// Create the bank's object at its space.
 void duel06_BankObjCreate(void) {
     Object *obj = MBDModelCreate(0x34, (s32)duel06_CoinModelFiles);
 
@@ -2792,7 +2791,7 @@ void duel06_DirSignsCreate(void) {
         duel06_DirSignCreate(i);
     }
     if (GwSystem.boardData.halfWordBytes[0] == 0) {
-        Hu3DMotionTimeSet(duel06_DirSignModels[0], D_800CCF58_main[HmfModelData[duel06_DirSignModels[0]].unk02].unk02);
+        Hu3DMotionTimeSet(duel06_DirSignModels[0], Hu3DMotionData[HmfModelData[duel06_DirSignModels[0]].unk02].unk02);
     } else {
         Hu3DMotionTimeSet(duel06_DirSignModels[0], 0.0f);
     }
@@ -2803,7 +2802,7 @@ void duel06_DirSignsTurn(void) {
     HuAudFXPlay(0x1ED);
     if (GwSystem.boardData.halfWordBytes[0] != 0) {
         Hu3DMotionAttrChange(duel06_DirSignModels[0], 5, 0);
-        while (HmfModelData[duel06_DirSignModels[0]].unk40 != D_800CCF58_main[HmfModelData[duel06_DirSignModels[0]].unk02].unk02) {
+        while (HmfModelData[duel06_DirSignModels[0]].unk40 != Hu3DMotionData[HmfModelData[duel06_DirSignModels[0]].unk02].unk02) {
             HuPrcVSleep();
         }
     } else {
@@ -3092,7 +3091,7 @@ void duel06_RouletteProc(void) {
                             break;
                         }
                     }
-                } else if (D_800C9520_main[GwPlayer[player].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[player].pad] & 0x8000) {
                     break;
                 }
                 HuPrcVSleep();
@@ -3626,7 +3625,7 @@ void duel06_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(cur);
         MBDStatusPartnerFrontSet(cur);
         MBDStatusPartnerBackSet(cur);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(cur);
         }
         DUEL06_SELECT(win, duel06_MesStrC, front, 0);
@@ -3637,7 +3636,7 @@ void duel06_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(1);
         MBDStatusPartnerFrontSet(1);
         MBDStatusPartnerBackSet(1);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(1);
         }
     }
@@ -3776,8 +3775,8 @@ void duel06_TurnStartPartnerCheck(void) {
     }
 }
 
-// Passing the middle of the map: lower its counter by one. At 0 it opens, names a prize of 20, 30
-// or 40 (by turn), moves the other player and starts a minigame.
+// Passing the bank: lower its counter by one. At 0 it opens, names a prize of 20, 30 or 40 (by
+// turn), moves the other player and starts a minigame.
 void duel06_BankEventExec(void) {
     Vec pos;
     char buf[8];

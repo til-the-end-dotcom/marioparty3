@@ -12,30 +12,30 @@ typedef struct {
     s32 unk[4];
 } HuPad;
 
-extern s16 D_800ABF80_main;
-extern s16 D_800ABF82_main;
-extern s16 D_800ABF84_main;
-extern u8 D_800ABF8A_main[];
-extern u16 D_800CBB66_main[];
-extern s16 D_800CDA7C_main[];
-extern s16 D_800D056A_main[];
-extern s16 D_800D1244_main[];
-extern s16 D_800D1382_main[];
+extern s16 HuPadReadCnt;
+extern s16 HuPadTakeNo;
+extern s16 HuPadReadNo;
+extern u8 HuPadConnectedF[];
+extern u16 HuPadBtnPrev[];
+extern s16 HuPadBtn[];
+extern s16 HuPadStkXAccum[];
+extern s16 HuPadBtnRep[];
+extern s16 HuPadStkYAccum[];
 extern s16 gNumOfControllers;
-extern s8 D_800D20A1_main[];
+extern s8 HuPadStkY[];
 extern unkMesg D_800ABF00_main[];
-extern s16 D_800ABF9C_main;
-extern OSMesgQueue D_800ABFA0_main;
+extern s16 HuPadAutoReadF;
+extern OSMesgQueue HuPadSerialMesgQ;
 extern void* D_800ABFB8_main;
 
 extern functionListEntry D_800ABF90_main;
 
 extern OSContPad D_800ABE40_main[8];
 
-extern s8 D_800ABF8E_main;
-extern s8 D_800ABF8F_main;
+extern s8 HuPadStkLimitX;
+extern s8 HuPadStkLimitY;
 
-extern s8 D_800ABF86_main[];
+extern s8 HuPadRepTimer[];
 
 s32 _InitController(u16* channel);
 s16 InitController(s16 ch, s32 arg1);

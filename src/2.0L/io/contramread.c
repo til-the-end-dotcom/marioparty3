@@ -12,9 +12,9 @@ typedef struct {
 } ContRamReadFmt_;
 
 extern u8 __osPfsPifRam[];
-extern u8 D_800D1F58_main;
-extern s32 D_800A3F90_main;
-extern s32 D_800D55DC_main;
+extern u8 __osContLastCmd;
+extern s32 __osPfsLastChannel;
+extern s32 __osPfsPifStatus;
 u8 __osContAddressCrc(u16 addr);
 u8 __osContDataCrc(u8 *data);
 s32 __osPfsGetStatus(OSMesgQueue *queue, int channel);
@@ -31,13 +31,13 @@ s32 __osContRamRead(OSMesgQueue *mq, int channel, u16 address, u8 *buffer) {
     __osSiGetAccess();
     do {
         ptr = __osPfsPifRam;
-        if (D_800D1F58_main != 2 || D_800A3F90_main != channel) {
-            D_800D1F58_main = 2;
-            D_800A3F90_main = channel;
+        if (__osContLastCmd != 2 || __osPfsLastChannel != channel) {
+            __osContLastCmd = 2;
+            __osPfsLastChannel = channel;
             for (i = 0; i < channel; i++) {
                 *ptr++ = 0;
             }
-            D_800D55DC_main = 1;
+            __osPfsPifStatus = 1;
             ((ContRamReadFmt_ *)ptr)->dummy = 0xFF;
             ((ContRamReadFmt_ *)ptr)->txsize = 3;
             ((ContRamReadFmt_ *)ptr)->rxsize = 0x21;

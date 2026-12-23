@@ -76,7 +76,7 @@ typedef struct SweetSurpriseSpotSpeeds {
     /* 0x00 */ s16 v[3][2];
 } SweetSurpriseSpotSpeeds;
 
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 extern s16 sweetSurprise_PanelSprite;
 extern s16 sweetSurprise_GongEffectF;
 extern s16 sweetSurprise_LeftBiteF;

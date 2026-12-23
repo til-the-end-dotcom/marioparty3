@@ -31,7 +31,7 @@ void chancetime_BlockAppear(omObjData *);
 s16 HuSprAnimDataLoad(s32);
 void chancetime_PlayerIdle(void);
 void chancetime_PlayerDestroy(void);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s16 chancetime_playerFaceAnims[];
 
 // Process: load the player who hits the blocks, the block and its effect.
@@ -42,7 +42,7 @@ void chancetime_PlayerProc(void) {
     obj = omAddObj(20, 6, 10, -1, NULL);
     chancetime_playerActor.obj = obj;
     chr = GwPlayer[chancetime_playerOrder[0]].chr;
-    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], 360.0f, 0.0f, -50.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, -90.0f, 0.0f);
@@ -214,7 +214,7 @@ void chancetime_PlayerHitBlock(omObjData *obj) {
         } else {
             pad = GwPlayer[player].pad;
         }
-        if (D_800D5558_main[pad] & 0x8000) {
+        if (HuPadBtnDown[pad] & 0x8000) {
             break;
         }
         HuPrcVSleep();
@@ -265,7 +265,7 @@ void chancetime_PlayerCheer(void) {
     HuPrcSleep(30);
     do {
         frame = HmfModelData[obj->model[1]].unk40;
-        end = D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02;
+        end = Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02;
         HuPrcVSleep();
     } while (frame < end);
 }
@@ -283,7 +283,7 @@ void chancetime_PlayerNeutralReact(void) {
     HuPrcSleep(30);
     do {
         frame = HmfModelData[obj->model[1]].unk40;
-        end = D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02;
+        end = Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02;
         HuPrcVSleep();
     } while (frame < end);
 }
@@ -301,7 +301,7 @@ void chancetime_PlayerSad(void) {
     HuPrcSleep(30);
     do {
         frame = HmfModelData[obj->model[1]].unk40;
-        end = D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02;
+        end = Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02;
         HuPrcVSleep();
     } while (frame < end);
 }

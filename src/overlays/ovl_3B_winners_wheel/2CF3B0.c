@@ -94,7 +94,7 @@ void winnersWheel_CameraInit(void);
 void winnersWheel_GameMain(omObjData *);
 void Hu3DGridHitListInit(void *, s32);
 void MgFlowInit(void *);
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 extern s32 D_800EBE24_minigame;
 // MgFlowData: byte 0 state, byte 1 type of start and finish messages, byte 6 result type.
 extern u8 winnersWheel_FlowData[];
@@ -132,7 +132,7 @@ void winnersWheel_WheelUpdate(omObjData *);
 
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
-extern D_800CCF58_main_Struct *D_800CCF58_main;
+extern D_800CCF58_main_Struct *Hu3DMotionData;
 // flags: 1 pressing, 2 coming back up, 4 sinking, 8 rising
 typedef struct WwSwitchWork {
     /* 0x00 */ s32 flags;
@@ -182,7 +182,7 @@ void winnersWheel_LightsUpdate(omObjData *);
 void winnersWheel_OvlEntry(void) {
     omInitObjMan(30, 10);
     Hu3DAnimInit(16);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
+    Hu3DGridHitListInit(MgFaceList, 64);
     HmfSprInit(64);
     winnersWheel_CameraInit();
     omSysObjInit();
@@ -216,7 +216,7 @@ typedef struct WheelSprArg {
     f32 unk04;
     f32 unk08;
 } WheelSprArg;
-extern WheelSprSlot *D_800CD1DC_main;
+extern WheelSprSlot *espData;
 void HuScrollBgCreate(s32, s16, void *, f32, WheelSprArg *, Vec *);
 void HuScrollBgDraw();
 
@@ -234,7 +234,7 @@ void winnersWheel_BackdropCreate(void) {
     pos.x = -0.9f;
     pos.y = -21.9f;
     pos.z = -253.6f;
-    HuScrollBgCreate(100, D_800CD1DC_main[slot].unk04, HuScrollBgDraw, 11.1f, &arg, &pos);
+    HuScrollBgCreate(100, espData[slot].unk04, HuScrollBgDraw, 11.1f, &arg, &pos);
 }
 
 // Create the switch in front of the player.
@@ -257,7 +257,7 @@ void winnersWheel_SwitchUpdate(omObjData *obj) {
     WwSwitchWork *work = obj->data;
 
     if (work->flags & 1) {
-        if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
             work->flags &= ~1;
             winnersWheel_SwitchRelease();
         }
@@ -350,13 +350,13 @@ typedef struct WheelSpr24 {
     /* 0x00 */ s16 model;
     /* 0x02 */ char unk02[0x22];
 } WheelSpr24; // sizeof 0x24
-extern WheelSpr24 *D_800CBB60_main;
+extern WheelSpr24 *HmfSprData;
 void winnersWheel_PrizeUpdate(omObjData *);
 extern s32 winnersWheel_CpuPressTimer;
 
 // Follow the message flow and the roulette.
 void winnersWheel_GameMain(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         HuAudFXStopAll();
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
@@ -374,7 +374,7 @@ void winnersWheel_GameMain(omObjData *obj) {
             }
             if (winnersWheel_Phase == WHEEL_PHASE_SPINNING) {
                 if (!(GwPlayer[winnersWheel_PlayerNo].stat & 1)) {
-                    if (D_800D5558_main[GwPlayer[winnersWheel_PlayerNo].pad] == 0x8000) {
+                    if (HuPadBtnDown[GwPlayer[winnersWheel_PlayerNo].pad] == 0x8000) {
                         winnersWheel_CharaPress(WHEEL_PRESS_STOP);
                         winnersWheel_Phase = WHEEL_PHASE_PRESSED;
                     }
@@ -624,7 +624,7 @@ void winnersWheel_CharaUpdate(omObjData *obj) {
     omSetSca(obj, work->scale, work->scale, work->scale);
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
     if (work->flags & 1) {
-        if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
             Hu3DMotionAttrChange(obj->model[0], 4, 4);
             if (work->pressKind != 0) {
                 work->flags |= 2;
@@ -673,8 +673,8 @@ void winnersWheel_CharaSulk(void) {
 }
 
 void HmfSprAnimSet(s16, u16);
-extern u16 D_800A11D0_main[];
-extern u16 D_800A11DC_main[];
+extern u16 mgItemTbl[];
+extern u16 mgItemOddsTbl[];
 void winnersWheel_ItemsUpdate(omObjData *);
 
 // Deal five items and Baby Bowser to the six slots; time a CPU's press.
@@ -702,7 +702,7 @@ void winnersWheel_ItemsCreate(void) {
     data = DataRead(0x5C0007);
     j = HmfSprModelCreate(data, 0x699, 8);
     DataClose(data);
-    obj->model[bowserSlot] = D_800CBB60_main[(s16)j].model;
+    obj->model[bowserSlot] = HmfSprData[(s16)j].model;
     work->angle[bowserSlot] = bowserSlot * 60.0f + 30.0f;
     work->rotX[bowserSlot] = 0.0f;
     work->x[bowserSlot] = sindf(work->angle[bowserSlot]) * 70.0f;
@@ -715,14 +715,14 @@ void winnersWheel_ItemsCreate(void) {
     next = 0;
     for (i = 0; i < 6; i++) {
         if (i != bowserSlot) {
-            item = D_800A11D0_main[next++];
+            item = mgItemTbl[next++];
             itemCounts[item]++;
             winnersWheel_SlotItems[i] = item;
             data = DataRead(0x21002C);
             spr = HmfSprModelCreate(data, 0x699, 8);
             HmfSprAnimSet(spr, item);
             DataClose(data);
-            obj->model[i] = D_800CBB60_main[spr].model;
+            obj->model[i] = HmfSprData[spr].model;
             work->angle[i] = i * 60.0f + 30.0f;
             work->rotX[i] = 0.0f;
             work->x[i] = sindf(work->angle[i]) * 70.0f;
@@ -740,10 +740,10 @@ void winnersWheel_ItemsCreate(void) {
         item = (u8)(rand8() % 100);
         total = 0;
         for (j = 0; j < 5; j++) {
-            if (item >= total && item < total + D_800A11DC_main[j]) {
+            if (item >= total && item < total + mgItemOddsTbl[j]) {
                 break;
             }
-            total += D_800A11DC_main[j];
+            total += mgItemOddsTbl[j];
         }
         if (j == 5) {
             j = 4;
@@ -1346,7 +1346,7 @@ void winnersWheel_PrizeCreate(void) {
     }
     spr = HmfSprModelCreate(data, 0x69D, 8);
     DataClose(data);
-    obj->model[0] = D_800CBB60_main[spr].model;
+    obj->model[0] = HmfSprData[spr].model;
     work->pos.x = 0.0f;
     work->pos.y = 0.0f;
     work->pos.z = 2.0f;

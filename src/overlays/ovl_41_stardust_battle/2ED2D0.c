@@ -11,9 +11,9 @@ typedef struct {
 
 extern StardustRaysObjView *stardustBattle_RaysObj;
 
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB748_minigame;
-extern f32 D_800EB774_minigame;
+extern f32 MgJumpSpeed;
+extern f32 MgGravity;
+extern f32 MgFallTimeMax;
 
 typedef struct {
     u8 r;
@@ -21,7 +21,7 @@ typedef struct {
     u8 b;
     u8 a;
 } RGBA;
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 
 typedef struct StardustTimer {
     /* 0x00 */ s16 active;
@@ -112,12 +112,12 @@ void stardustBattle_WavesFree(void *obj);
 
 f32 stardustBattle_AngleStep(f32, f32, f32);
 
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 void stardustBattle_CameraFollowPlayer(omObjData *obj);
 
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 void stardustBattle_PlayerResultMotion(omObjData *obj);
 
 void stardustBattle_PlayerEntrance(omObjData *obj);
@@ -138,8 +138,8 @@ typedef union StardustWorkPtr {
     StardustPlayerView *ptr;
 } StardustWorkPtr;
 
-extern u16 D_800EBE28_minigame;
-extern omObjData *D_800EC1C0_minigame[];
+extern u16 MgFloorObjNum;
+extern omObjData *MgFloorObjs[];
 
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgFloorSlowdownSet(omObjData *, f32);
@@ -211,7 +211,7 @@ void stardustBattle_PlayerAdd(void);
 void stardustBattle_PlayerCreate(omObjData *);
 void Hu3DModelFaceReverse(s16);
 void Hu3DMtxScaleApply(f32 *, f32, f32, f32);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern Vec stardustBattle_PlayerStartPos[];
 extern s32 stardustBattle_PlayerNoTbl[];
 
@@ -251,12 +251,12 @@ s16 HuParticleBurstCreate(s32, s32);
 extern s16 stardustBattle_PuffFxNo;
 extern s32 stardustBattle_Flag10Set;
 
-extern u8 D_800D1FF0_main;
+extern u8 Hu3DBufNum;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
 s32 stardustBattle_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32 scale, u16 x, u16 y);
 extern Gfx stardustBattle_SprModelSetupDl[];
-extern s16 D_800CDD6A_main;
+extern s16 Hu3DMallocTag;
 extern HmfModel *HmfModelData;
 
 typedef struct StardustBossMoveView {
@@ -277,7 +277,7 @@ s16 Hu3DObjIndexGet(HmfData *, char *);
 void stardustBattle_MirrorStageUpdate(omObjData *obj);
 
 void stardustBattle_TexScroll(s16, f32, f32, s32, s32, s32);
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 
 s16 stardustBattle_BossStateGet(void);
 void stardustBattle_BossBurstStart(void);
@@ -373,8 +373,8 @@ typedef struct StardustMoveView {
     /* 0x24 */ char unk24[0xC];
     /* 0x30 */ f32 posY;
 } StardustMoveView;
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 extern s16 stardustBattle_BossRippleOn;
 s32 stardustBattle_WaveStart(f32 x, f32 z, f32 height, f32 speed, f32 scale, f32 radius);
 
@@ -419,7 +419,7 @@ typedef struct StardustFlowData {
     /* 0x01 */ s8 unk01;
     /* 0x02 */ char unk02[0x26];
 } StardustFlowData; // sizeof 0x28
-extern s16 D_800EC1B8_minigame;
+extern s16 MgItemNum;
 u16 GWMgRecordGet(s16);
 void MgFlowInit(void *);
 extern s16 stardustBattle_StageHpTbl9[];
@@ -475,7 +475,7 @@ void stardustBattle_MainCreate(omObjData *);
 void stardustBattle_WavesUpdate(omObjData *obj);
 
 u8 MgFlowStateGet(void);
-extern f32 D_800EB770_minigame;
+extern f32 MgSpeedStop;
 void MgPlayerMain(omObjData *);
 s16 stardustBattle_StageGet(void);
 void stardustBattle_PlayerBoundsClamp(omObjData *obj);
@@ -553,9 +553,9 @@ void stardustBattle_OvlEntry(void) {
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
-    D_800EC1B8_minigame = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgItemNum = 0;
     stardustBattle_PlayTime = 0;
     stardustBattle_StateFrame = 0;
     stardustBattle_FrameCount = 0;
@@ -829,7 +829,7 @@ void stardustBattle_ExitOverlay(void) {
     omOvlReturnEx(1);
 }
 
-// Fade out and leave when D_800D530C_main is 1.
+// Fade out and leave when omSysExitReq is 1.
 void stardustBattle_ExitCheck(omObjData *obj) {
     if (stardustBattle_ExitTimer != 0) {
         if (stardustBattle_ExitTimer == 1) {
@@ -838,7 +838,7 @@ void stardustBattle_ExitCheck(omObjData *obj) {
         stardustBattle_ExitTimer--;
         return;
     }
-    if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    if (omSysExitReq == 1 && WipeStatGet() == 0) {
         s16 *time;
 
         stardustBattle_ExitTimer = 16;
@@ -1044,8 +1044,8 @@ void stardustBattle_PlayerAdd(void) {
     work->startNo = i;
     work->player = stardustBattle_PlayerNoTbl[i];
     obj = omAddObj(16, 11, 60, -1, stardustBattle_PlayerCreate);
-    D_800EC598_minigame[D_800EC280_minigame] = obj;
-    D_800EC280_minigame++;
+    MgPlayerObjs[MgPlayerNum] = obj;
+    MgPlayerNum++;
     obj->trans.x = stardustBattle_PlayerStartPos[work->startNo].x;
     obj->trans.z = stardustBattle_PlayerStartPos[work->startNo].z;
     work->pos.x = obj->trans.x;
@@ -1059,8 +1059,8 @@ void stardustBattle_PlayerAdd(void) {
     stardustBattle_ObjSetData(obj, (u32)work);
 }
 
-extern s32 D_800A178C_main[][6];
-extern s32 D_800A1790_main[][6];
+extern s32 CharModelFileTbl[][6];
+extern s32 treadmillGrill_CharMotTbl[][6];
 extern s32 D_800A1794_main[][6];
 extern s32 stardustBattle_ChrFileTbl[];
 extern s32 stardustBattle_WinMotionTbl[];
@@ -1132,8 +1132,8 @@ void stardustBattle_PlayerCreate(omObjData *obj) {
     work->pad = GwPlayer[player].pad;
     work->isCom = GwPlayer[player].stat & 1;
     work->difficulty = GwPlayer[player].cpu_difficulty;
-    charData = D_800A178C_main[chr][0];
-    modelFile = D_800A1790_main[chr][0];
+    charData = CharModelFileTbl[chr][0];
+    modelFile = treadmillGrill_CharMotTbl[chr][0];
     altModelFile = D_800A1794_main[chr][0];
     MgPlayerCreate(obj, charData, modelFile, (u16)player, 0x699, 0x1699);
     chara = obj->data;
@@ -1200,21 +1200,21 @@ void stardustBattle_PlayerUpdate(omObjData *obj) {
     s16 stickX;
     s16 stickY;
 
-    if ((u16)omPauseChk() + D_800D6A90_main != 0) {
+    if ((u16)omPauseChk() + omAllPauseF != 0) {
         Hu3DModelAttrChange(obj->model[0], 4, 0);
         return;
     }
     if (work->func[0] != NULL) {
         work->func[0](obj);
     }
-    button = D_800D5558_main[work->pad];
-    stickX = D_800CBB6E_main[work->pad];
-    stickY = D_800D20A1_main[work->pad];
+    button = HuPadBtnDown[work->pad];
+    stickX = HuPadStkX[work->pad];
+    stickY = HuPadStkY[work->pad];
     if (model->unk06 == obj->motion[0x27]) {
-        D_800D5558_main[work->pad] = 0;
-        D_800CBB6E_main[work->pad] = D_800D20A1_main[work->pad] = 0;
+        HuPadBtnDown[work->pad] = 0;
+        HuPadStkX[work->pad] = HuPadStkY[work->pad] = 0;
     } else if (work->heldStar != -1) {
-        D_800D5558_main[work->pad] &= ~0x4000;
+        HuPadBtnDown[work->pad] &= ~0x4000;
     }
     if (work->func[1] != NULL) {
         work->func[1](obj);
@@ -1226,9 +1226,9 @@ void stardustBattle_PlayerUpdate(omObjData *obj) {
     if (work->func[2] != NULL) {
         work->func[2](obj);
     }
-    D_800D5558_main[work->pad] = button;
-    D_800CBB6E_main[work->pad] = stickX;
-    D_800D20A1_main[work->pad] = stickY;
+    HuPadBtnDown[work->pad] = button;
+    HuPadStkX[work->pad] = stickX;
+    HuPadStkY[work->pad] = stickY;
     stardustBattle_PlayerStarUpdate(obj, busy);
     if (busy == 0 && work->invincibleTimer == 0 && MgFlowStateGet() == 2) {
         work->hitStar = stardustBattle_StarHitCheck(obj, 0, NULL);
@@ -1238,8 +1238,8 @@ void stardustBattle_PlayerUpdate(omObjData *obj) {
             } else {
                 stardustBattle_PlayerHit = 1;
             }
-            chara->unk40 = D_800EB770_minigame;
-            chara->velY = -(D_800EB744_minigame * 0.65f);
+            chara->unk40 = MgSpeedStop;
+            chara->velY = -(MgJumpSpeed * 0.65f);
             MgPlayerMotionSet(obj, 9);
         }
         stardustBattle_PlayerPushOut(obj);
@@ -1297,7 +1297,7 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                 }
                 break;
             case -2:
-                if (model->unk58 >= D_800CCF58_main[model->unk06].unk02) {
+                if (model->unk58 >= Hu3DMotionData[model->unk06].unk02) {
                     HmfModelData[obj->model[0]].unk06 = 0xFF;
                     work->heldStar = -1;
                 }
@@ -1349,13 +1349,13 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                         work->carryAnimOn = 1;
                     }
                 }
-                if (model->unk06 == obj->motion[0x26] && (D_800D5558_main[work->pad] & 0x4000)) {
+                if (model->unk06 == obj->motion[0x26] && (HuPadBtnDown[work->pad] & 0x4000)) {
                     if (chara->unk5C != 0x40) {
                         Hu3DMotionOverlaySet(obj->model[0], obj->motion[0x27], 0);
                         model->unk5C = 2.0f;
                     }
                 } else if (model->unk06 == obj->motion[0x27]) {
-                    if (model->unk58 >= D_800CCF58_main[model->unk06].unk02 * 0.5f) {
+                    if (model->unk58 >= Hu3DMotionData[model->unk06].unk02 * 0.5f) {
                         stardustBattle_StarRotSet(work->heldStar, 0.0f, chara->rotY, 0.0f);
                         stardustBattle_StarThrow(work->heldStar);
                         work->heldStar = -2;
@@ -1399,7 +1399,7 @@ void stardustBattle_PlayerStageSet(omObjData *obj, s16 stage) {
 
 // Swap the player's two sets of model data.
 s16 stardustBattle_PlayerModelSwap(s16 mode) {
-    omObjData *player = D_800EC598_minigame[0];
+    omObjData *player = MgPlayerObjs[0];
     StardustPlayerView *work = stardustBattle_ObjGetData(player);
     HmfModel *model0 = &HmfModelData[player->model[0]];
     HmfModel *model9 = &HmfModelData[player->model[9]];
@@ -1417,7 +1417,7 @@ s16 stardustBattle_PlayerModelSwap(s16 mode) {
 
 // Turn the player toward the boss.
 void stardustBattle_PlayerFaceBoss(f32 speed) {
-    omObjData *player = D_800EC598_minigame[0];
+    omObjData *player = MgPlayerObjs[0];
     StardustCharaWork *chara = player->data;
 
     chara->rotY = stardustBattle_AngleStep(
@@ -1429,10 +1429,10 @@ void stardustBattle_PlayerFaceBoss(f32 speed) {
 s16 stardustBattle_PlayerEntranceStart(void) {
     StardustPlayerView *work;
 
-    if (D_800EC280_minigame == 0) {
+    if (MgPlayerNum == 0) {
         return 0;
     }
-    work = stardustBattle_ObjGetData(D_800EC598_minigame[0]);
+    work = stardustBattle_ObjGetData(MgPlayerObjs[0]);
     work->extraFunc = stardustBattle_PlayerEntrance;
     work->entranceStep = 0;
     return 1;
@@ -1450,10 +1450,10 @@ typedef struct StardustEntranceView {
 s16 stardustBattle_PlayerEntranceDone(void) {
     StardustEntranceView *work;
 
-    if (D_800EC280_minigame == 0) {
+    if (MgPlayerNum == 0) {
         return 0;
     }
-    work = (StardustEntranceView *)stardustBattle_ObjGetData(D_800EC598_minigame[0]);
+    work = (StardustEntranceView *)stardustBattle_ObjGetData(MgPlayerObjs[0]);
     if (work->extraFunc != stardustBattle_PlayerEntrance || work->step < 2 || work->timer < 22.5f) {
         return 0;
     }
@@ -1462,22 +1462,22 @@ s16 stardustBattle_PlayerEntranceDone(void) {
 
 // Have the camera follow the player.
 void stardustBattle_CameraFollowStart(void) {
-    if (D_800EC280_minigame != 0) {
-        stardustBattle_ObjGetData(D_800EC598_minigame[0])->extraFunc = stardustBattle_CameraFollowPlayer;
+    if (MgPlayerNum != 0) {
+        stardustBattle_ObjGetData(MgPlayerObjs[0])->extraFunc = stardustBattle_CameraFollowPlayer;
     }
 }
 
 // Start waiting to show the win or lose motion.
 void stardustBattle_PlayerResultStart(void) {
-    if (D_800EC280_minigame != 0) {
-        stardustBattle_ObjGetData(D_800EC598_minigame[0])->extraFunc = stardustBattle_PlayerResultMotion;
+    if (MgPlayerNum != 0) {
+        stardustBattle_ObjGetData(MgPlayerObjs[0])->extraFunc = stardustBattle_PlayerResultMotion;
     }
 }
 
 // Stop the camera following.
 void stardustBattle_PlayerExtraClear(void) {
-    if (D_800EC280_minigame != 0) {
-        stardustBattle_ObjGetData(D_800EC598_minigame[0])->extraFunc = NULL;
+    if (MgPlayerNum != 0) {
+        stardustBattle_ObjGetData(MgPlayerObjs[0])->extraFunc = NULL;
     }
 }
 
@@ -1528,7 +1528,7 @@ void stardustBattle_CameraFollowPlayer(omObjData *obj) {
 
 // Turn to the front if needed, then play the win or lose motion.
 void stardustBattle_PlayerResultMotion(omObjData *obj) {
-    StardustPlayerView *info = stardustBattle_ObjGetData(D_800EC598_minigame[0]);
+    StardustPlayerView *info = stardustBattle_ObjGetData(MgPlayerObjs[0]);
     StardustResultView *chara = obj->data;
 
     if (info->resultMotion != -1 && chara->velY == 1000.0f && !(MgPlayerStateGet(obj) & 0x8C00)) {
@@ -1549,9 +1549,9 @@ void stardustBattle_PlayerResultMotion(omObjData *obj) {
 
 // First stage: set the jump values.
 void stardustBattle_SkyEnter(void) {
-    D_800EB744_minigame = 1.47f;
-    D_800EB748_minigame = 0.15f;
-    D_800EB774_minigame = 1.7f;
+    MgJumpSpeed = 1.47f;
+    MgGravity = 0.15f;
+    MgFallTimeMax = 1.7f;
 }
 
 // Does nothing.
@@ -1566,17 +1566,17 @@ void stardustBattle_SkyMove(void) {
 void stardustBattle_WaterEnter(omObjData *obj) {
     StardustPlayerView *work = stardustBattle_ObjGetData(obj);
 
-    D_800EB744_minigame = 1.029f;
-    D_800EB748_minigame = 0.105000004f;
-    D_800EB774_minigame = 1.19f;
+    MgJumpSpeed = 1.029f;
+    MgGravity = 0.105000004f;
+    MgFallTimeMax = 1.19f;
     work->frame = 0;
 }
 
 // Water stage: limit the stick to a slower speed.
 void stardustBattle_WaterInput(omObjData *obj) {
     StardustPlayerView *work = stardustBattle_ObjGetData(obj);
-    f32 x = D_800CBB6E_main[work->pad];
-    f32 y = D_800D20A1_main[work->pad];
+    f32 x = HuPadStkX[work->pad];
+    f32 y = HuPadStkY[work->pad];
     f32 len;
 
     if (x > 60.0f) {
@@ -1584,14 +1584,14 @@ void stardustBattle_WaterInput(omObjData *obj) {
     } else if (x < -60.0f) {
         x = -60.0f;
     } else {
-        x = D_800CBB6E_main[work->pad];
+        x = HuPadStkX[work->pad];
     }
     if (y > 60.0f) {
         y = 60.0f;
     } else if (y < -60.0f) {
         y = -60.0f;
     } else {
-        y = D_800D20A1_main[work->pad];
+        y = HuPadStkY[work->pad];
     }
     if (fabs(x) < 8.0) {
         x = 0.0f;
@@ -1605,8 +1605,8 @@ void stardustBattle_WaterInput(omObjData *obj) {
     } else {
         len = 0.0f;
     }
-    D_800CBB6E_main[work->pad] = x * len * 60.0f * 0.8f;
-    D_800D20A1_main[work->pad] = y * len * 60.0f * 0.8f;
+    HuPadStkX[work->pad] = x * len * 60.0f * 0.8f;
+    HuPadStkY[work->pad] = y * len * 60.0f * 0.8f;
 }
 
 // Water stage: time how long the stick is held. Its ripple branch never runs.
@@ -1617,14 +1617,14 @@ void stardustBattle_WaterMove(omObjData *obj) {
 
     if (obj->trans.y == 0.0f) {
         pad = work->pad;
-        x = D_800CBB6E_main[pad];
+        x = HuPadStkX[pad];
         if (x < 0) {
             x = -x;
         }
         if (x >= 17) {
             work->moving = 1;
         } else {
-            y = D_800D20A1_main[pad];
+            y = HuPadStkY[pad];
             if (y < 0) {
                 y = -y;
             }
@@ -1658,10 +1658,10 @@ void stardustBattle_MirrorEnter(omObjData *obj) {
     HmfModel *src = &HmfModelData[obj->model[0]];
     HmfModel *dst;
 
-    D_800EB744_minigame = 1.47f;
-    D_800EB748_minigame = 0.15f;
-    D_800EB774_minigame = 1.7f;
-    obj->model[10] = ModelRead3(D_800A178C_main[work->chr][0] | D_800A178C_main[work->chr][1], 0x689);
+    MgJumpSpeed = 1.47f;
+    MgGravity = 0.15f;
+    MgFallTimeMax = 1.7f;
+    obj->model[10] = ModelRead3(CharModelFileTbl[work->chr][0] | CharModelFileTbl[work->chr][1], 0x689);
     Hu3DModelFaceReverse(obj->model[10]);
     Hu3DModelRemakeStatic(obj->model[10]);
     Hu3DModelDynamicFree(obj->model[10]);
@@ -1740,10 +1740,10 @@ void stardustBattle_StageCreate(void) {
     work->update = 0;
     work->cleanup = 0;
     obj = omAddObj(3, 8, 0, -1, stardustBattle_StageInit);
-    D_800EC1C0_minigame[D_800EBE28_minigame] = obj;
+    MgFloorObjs[MgFloorObjNum] = obj;
     omSetStatBit(obj, 0xA0);
-    stardustBattle_ObjSetData(D_800EC1C0_minigame[D_800EBE28_minigame], (u32)work);
-    D_800EBE28_minigame++;
+    stardustBattle_ObjSetData(MgFloorObjs[MgFloorObjNum], (u32)work);
+    MgFloorObjNum++;
     MgStageObjSet(0);
 }
 
@@ -1783,7 +1783,7 @@ void stardustBattle_StageInit(omObjData *obj) {
 void stardustBattle_StageUpdate(omObjData *obj) {
     StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(obj);
 
-    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + omAllPauseF == 0) {
         work->v0 += 2.0f;
         if (work->v0 >= 64.0f) {
             work->v0 -= 128.0f;
@@ -1828,7 +1828,7 @@ void stardustBattle_TexScroll(s16 index, f32 du, f32 dv, s32 w, s32 h, s32 partN
     parts = (StardustHmfPart *)hmf->unk60;
     n = parts[idx].vtxCount;
     src = &((Vtx_t *)hmf->unk40)[parts[idx].vtxStart];
-    dst = &hmf->unk44[D_800D2008_main][parts[idx].vtxStart].v;
+    dst = &hmf->unk44[Hu3DBufNo][parts[idx].vtxStart].v;
     ws = w << 5;
     hs = h << 5;
     u = du * 32.0f;
@@ -1864,13 +1864,13 @@ void stardustBattle_StageSet(s16 stage) {
     omObjData *obj;
     StardustStageWork *work;
 
-    if (D_800EBE28_minigame == 0 || D_800EC280_minigame == 0) {
+    if (MgFloorObjNum == 0 || MgPlayerNum == 0) {
         return;
     }
-    obj = D_800EC1C0_minigame[D_800EBE28_minigame - 1];
+    obj = MgFloorObjs[MgFloorObjNum - 1];
     work = (StardustStageWork *)stardustBattle_ObjGetData(obj);
     if (work->stage != stage) {
-        stardustBattle_PlayerStageSet(D_800EC598_minigame[0], stage);
+        stardustBattle_PlayerStageSet(MgPlayerObjs[0], stage);
         if (work->cleanup != NULL) {
             work->cleanup(obj);
             work->cleanup = NULL;
@@ -1894,13 +1894,13 @@ void stardustBattle_StageSet(s16 stage) {
 
 // The current stage.
 s16 stardustBattle_StageGet(void) {
-    if (D_800EBE28_minigame == 0) {
+    if (MgFloorObjNum == 0) {
         return 0;
     }
-    if (D_800EC280_minigame == 0) {
+    if (MgPlayerNum == 0) {
         return 0;
     }
-    return ((StardustStageWork *)stardustBattle_ObjGetData(D_800EC1C0_minigame[D_800EBE28_minigame - 1]))->stage;
+    return ((StardustStageWork *)stardustBattle_ObjGetData(MgFloorObjs[MgFloorObjNum - 1]))->stage;
 }
 
 // Keep the player inside the round arena.
@@ -2041,7 +2041,7 @@ void stardustBattle_WaterStageUpdate(omObjData *obj) {
     StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(obj);
     StardustPoint *point = work->points;
     HmfModel *model = &HmfModelData[obj->model[1]];
-    Vtx *vtx = model->hmf->unk44[D_800D2008_main];
+    Vtx *vtx = model->hmf->unk44[Hu3DBufNo];
     StardustWave *wave;
     s32 i;
     s32 j;
@@ -2057,7 +2057,7 @@ void stardustBattle_WaterStageUpdate(omObjData *obj) {
     f32 ny;
     f32 nz;
 
-    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + omAllPauseF == 0) {
         stardustBattle_WavesUpdate(obj);
     }
     if (work->points == NULL) {
@@ -2166,7 +2166,7 @@ void stardustBattle_WavesAlloc(omObjData *obj) {
 
 // Start a ripple at a point.
 s32 stardustBattle_WaveStart(f32 x, f32 z, f32 height, f32 speed, f32 scale, f32 radius) {
-    StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(D_800EC1C0_minigame[0]);
+    StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(MgFloorObjs[0]);
     StardustWave *wave;
     s32 i;
 
@@ -2203,7 +2203,7 @@ s32 stardustBattle_WaveStart(f32 x, f32 z, f32 height, f32 speed, f32 scale, f32
 
 // Start a ripple at the water vertex nearest a point.
 s16 stardustBattle_WaveStartNear(f32 x, f32 z, f32 height, f32 speed, f32 scale, f32 radius) {
-    StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(D_800EC1C0_minigame[0]);
+    StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(MgFloorObjs[0]);
     StardustPoint *point;
     s32 count;
     s32 best;
@@ -2313,7 +2313,7 @@ void stardustBattle_MirrorStageUpdate(omObjData *obj) {
     StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(obj);
     f32 *scroll;
 
-    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + omAllPauseF == 0) {
         scroll = &work->cometV;
         *scroll += 2.0f;
         if (*scroll >= 64.0f) {
@@ -3029,8 +3029,8 @@ Vec *stardustBattle_StarSlotGet(s16 index) {
         slot = &buffer->slots[index];
     }
     if (slot->aimed != 0) {
-        slot->pos.x = D_800EC598_minigame[0]->trans.x;
-        slot->pos.z = D_800EC598_minigame[0]->trans.z;
+        slot->pos.x = MgPlayerObjs[0]->trans.x;
+        slot->pos.z = MgPlayerObjs[0]->trans.z;
         slot->pos.y = 0.0f;
     }
     return &slot->pos;
@@ -3122,7 +3122,7 @@ void stardustBattle_StarsUpdate(omObjData *obj) {
         if (p->active == 0) {
             continue;
         }
-        if (omPauseChk() + D_800D6A90_main != 0) {
+        if (omPauseChk() + omAllPauseF != 0) {
             if (p->falling != 0) {
                 Hu3DModelVtxBlend(p->glowModel, list->glowAnim, p->glow);
             }
@@ -4044,7 +4044,7 @@ void stardustBattle_HitFxUpdate(omObjData *obj) {
         HmfModel *model = &HmfModelData[obj->model[i]];
 
         if (!(model->unk18 & 4)) {
-            if (D_800CCF58_main[model->unk02].unk02 <= model->unk40) {
+            if (Hu3DMotionData[model->unk02].unk02 <= model->unk40) {
                 Hu3DModelAttrChange(obj->model[i], 4, 4);
                 model->unk40 = 0;
                 model->unk44 = 0;
@@ -4289,7 +4289,7 @@ void stardustBattle_CameraInit(void) {
     stardustBattle_CamEaseType = 0;
     omAddObj(0x1F, 0, 0, -1, stardustBattle_CameraMoveUpdate);
     cam = gCameraList;
-    for (i = 1; i < D_800D1FF0_main; i++) {
+    for (i = 1; i < Hu3DBufNum; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
         cam->viewports[i].vp.vscale[1] = cam->viewports[0].vp.vscale[1];
         cam->viewports[i].vp.vscale[2] = cam->viewports[0].vp.vscale[2];
@@ -4318,13 +4318,13 @@ void stardustBattle_CameraDebug(void) {
 
     switch (stardustBattle_CamTestMode) {
         case 1:
-            if ((u16)D_800CDA7C_main[0] & 0x8000) {
+            if ((u16)HuPadBtn[0] & 0x8000) {
                 speed = 8.0f;
             }
-            if (D_800CDA7C_main[0] & 0x4000) {
+            if (HuPadBtn[0] & 0x4000) {
                 speed = 0.5f;
             }
-            if (D_800D5558_main[0] & 0x1000) {
+            if (HuPadBtnDown[0] & 0x1000) {
                 Center.x = 0.0f;
                 Center.y = 191.2f;
                 Center.z = 0.2f;
@@ -4333,30 +4333,30 @@ void stardustBattle_CameraDebug(void) {
                 CRot.z = 0.0f;
                 CZoom = 1069.0f;
             } else {
-                cam.rot.x = (f32)D_800D20A1_main[0] * 0.125 * speed;
-                cam.rot.y = (f32)D_800CBB6E_main[0] * 0.125 * speed;
-                if (D_800CDA7C_main[0] & 0x200) {
+                cam.rot.x = (f32)HuPadStkY[0] * 0.125 * speed;
+                cam.rot.y = (f32)HuPadStkX[0] * 0.125 * speed;
+                if (HuPadBtn[0] & 0x200) {
                     cam.pos.x = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x100) {
+                if (HuPadBtn[0] & 0x100) {
                     cam.pos.x = -(speed * 2.0);
                 }
-                if (D_800CDA7C_main[0] & 0x800) {
+                if (HuPadBtn[0] & 0x800) {
                     cam.pos.z = -(speed * 2.0);
                 }
-                if (D_800CDA7C_main[0] & 0x400) {
+                if (HuPadBtn[0] & 0x400) {
                     cam.pos.z = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x8) {
+                if (HuPadBtn[0] & 0x8) {
                     cam.pos.y = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x4) {
+                if (HuPadBtn[0] & 0x4) {
                     cam.pos.y = -(speed * 2.0);
                 }
-                if (D_800CDA7C_main[0] & 0x1) {
+                if (HuPadBtn[0] & 0x1) {
                     cam.zoom = speed * 2.0;
                 }
-                if (D_800CDA7C_main[0] & 0x2) {
+                if (HuPadBtn[0] & 0x2) {
                     cam.zoom = -(speed * 2.0);
                 }
                 cam.pos.x += Center.x;
@@ -4368,43 +4368,43 @@ void stardustBattle_CameraDebug(void) {
                 cam.zoom += CZoom;
                 stardustBattle_CameraMoveTo(cam.pos.x, cam.pos.y, cam.pos.z, cam.rot.x, cam.rot.y, cam.rot.z, cam.zoom, 1);
             }
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE");
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE");
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 104, omDbgStrBuf);
             break;
         case 2:
-            if ((D_800CDA7C_main[0] & 0x100) || (D_800CDA7C_main[0] & 0x1)) {
+            if ((HuPadBtn[0] & 0x100) || (HuPadBtn[0] & 0x1)) {
                 stardustBattle_CamTestTextX++;
             }
-            if (D_800CDA7C_main[0] & 0x202) {
+            if (HuPadBtn[0] & 0x202) {
                 stardustBattle_CamTestTextX--;
             }
-            if (D_800CDA7C_main[0] & 0x404) {
+            if (HuPadBtn[0] & 0x404) {
                 stardustBattle_CamTestTextY++;
             }
-            if (D_800CDA7C_main[0] & 0x808) {
+            if (HuPadBtn[0] & 0x808) {
                 stardustBattle_CamTestTextY--;
             }
             fontcolor = 8;
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE ");
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE ");
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(stardustBattle_CamTestTextX + 20, stardustBattle_CamTestTextY + 104, omDbgStrBuf);
             break;
         case 3:
             stardustBattle_CamTestMode = 0;
             break;
     }
-    if (D_800D5558_main[0] & 0x10) {
+    if (HuPadBtnDown[0] & 0x10) {
         if (stardustBattle_CamTestMode == 1) {
             osSyncPrintf("CAMERA TEST_MODE \n");
             osSyncPrintf(" CENTER X>%3.3f Y>%3.3f Z>%3.3f \n", Center.x, Center.y, Center.z);
@@ -4737,11 +4737,11 @@ StardustPlayerView *stardustBattle_ObjGetData(omObjData *obj) {
     return work.ptr;
 }
 
-extern void *D_800D1358_main;
-extern void *D_800D04B4_main;
-extern s16 D_800CD1B0_main;
-extern f32 D_800D5A00_main[][4][4];
-extern s16 D_800D138A_main;
+extern void *Hu3DMtxBakeBuf;
+extern void *Hu3DMtxBakeIdx;
+extern s16 Hu3DMtxBakeNum;
+extern f32 Hu3DMtxStack[][4][4];
+extern s16 Hu3DMtxStackNo;
 void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
 void Hu3DMotionBlendExec(HmfData *, f32, f32);
 void Hu3DNodeMtxWalk(HmfData *, s16, s16);
@@ -4751,26 +4751,26 @@ void stardustBattle_ModelPartMtxGet(s16 index, char *name, Mtx *mtx) {
     HmfModel *model = &HmfModelData[index];
     HmfData *hmf = model->hmf;
     s16 part = Hu3DObjIndexGet(hmf, name);
-    D_800CCF58_main_Struct *s = &D_800CCF58_main[HmfModelData[index].unk02];
+    D_800CCF58_main_Struct *s = &Hu3DMotionData[HmfModelData[index].unk02];
     s16 buf[4];
 
-    D_800D1358_main = mtx;
-    D_800D04B4_main = buf;
-    D_800CD1B0_main = 0;
+    Hu3DMtxBakeBuf = mtx;
+    Hu3DMtxBakeIdx = buf;
+    Hu3DMtxBakeNum = 0;
     if (model->unk06 != 0xFF) {
-        hmf->unk94 = (void *)&D_800CCF58_main[model->unk06];
+        hmf->unk94 = (void *)&Hu3DMotionData[model->unk06];
         hmf->unkAC = model->unk58;
     } else {
         hmf->unk94 = NULL;
     }
     if (model->unk04 != 0xFF && model->unk0C != 0) {
-        hmf->unk90 = (void *)&D_800CCF58_main[model->unk04];
+        hmf->unk90 = (void *)&Hu3DMotionData[model->unk04];
         hmf->unkA4 = model->unk4C;
         hmf->unkA8 = (f32)model->unk0E / (f32)model->unk0C;
     } else {
         hmf->unk90 = NULL;
     }
-    guMtxIdentF(D_800D5A00_main[0]);
+    guMtxIdentF(Hu3DMtxStack[0]);
     Hu3DMotionExec(hmf, model->unk40, s, 1);
     if (hmf->unk90 != NULL) {
         Hu3DMotionBlendExec(hmf, hmf->unkA4, hmf->unkA8);
@@ -4778,9 +4778,9 @@ void stardustBattle_ModelPartMtxGet(s16 index, char *name, Mtx *mtx) {
     if (hmf->unk94 != NULL) {
         Hu3DMotionExec(hmf, hmf->unkAC, (D_800CCF58_main_Struct *)hmf->unk94, 0);
     }
-    D_800D138A_main = 0;
+    Hu3DMtxStackNo = 0;
     Hu3DNodeMtxWalk(hmf, 0, part);
-    if (D_800CD1B0_main >= 2) {
+    if (Hu3DMtxBakeNum >= 2) {
         osSyncPrintf("Mtx Made Over\n");
     }
 }
@@ -4829,7 +4829,7 @@ s32 stardustBattle_RayModelCreate(void) {
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(sizeof(StardustDisplayLists), D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(sizeof(StardustDisplayLists), Hu3DMallocTag);
     hmf->unk18 = 10;
     vtx = hmf->unk40 = HuMemAllocTag(10 * sizeof(Vtx_t), hmf->unk0E);
     for (j = 0, src = stardustBattle_RayVtxTbl; j < 10; j++, vtx++, src++) {
@@ -4880,11 +4880,11 @@ s32 stardustBattle_RayModelCreate(void) {
     ((StardustDisplayLists *)hmf->unk3C)->restore = HuMemAllocTag(size, hmf->unk0E);
     bcopy(top, ((StardustDisplayLists *)hmf->unk3C)->restore, size);
     HuMemFree(top);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         stardustBattle_RayModelDlBuild(model, 1, i);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 
@@ -4898,7 +4898,7 @@ void stardustBattle_RayModelDlBuild(s16 modelId, s16 count, s16 bufNo) {
     if (bufNo != -1) {
         buf = bufNo;
     } else {
-        buf = D_800D2008_main;
+        buf = Hu3DBufNo;
     }
     hmf = HmfModelData[modelId].hmf;
     gfx = (&hmf->unk3C->unk00[buf])[1];
@@ -4929,7 +4929,7 @@ s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     hmf = HmfModelData[id].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     stardustBattle_SprModelGfxBuild(spr, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(stardustBattle_SprModelSetupDl));
     gDPPipeSync(gfx++);
@@ -5006,7 +5006,7 @@ s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(buf, hmf->unk3C->unk14, size);
     HuMemFree(buf);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
@@ -5017,7 +5017,7 @@ s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return id;
 }
 
@@ -5034,10 +5034,10 @@ s32 stardustBattle_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *c
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
-    dst->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    dst->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     dst->unk3C->unk10 = src->unk3C->unk10;
     dst->unk3C->unk14 = src->unk3C->unk14;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
@@ -5048,7 +5048,7 @@ s32 stardustBattle_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *c
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    dst->unk3C->unk00[0] = dst->unk3C->unk00[D_800D2008_main + 1];
+    dst->unk3C->unk00[0] = dst->unk3C->unk00[Hu3DBufNo + 1];
     return id;
 }
 
@@ -5057,7 +5057,7 @@ void stardustBattle_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u1
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
-    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
+    Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -5141,7 +5141,7 @@ s32 stardustBattle_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f3
         }
     }
     vtx = vtxStart;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
         dst = &hmf->unk44[i]->v;
         src = &vtx->v;

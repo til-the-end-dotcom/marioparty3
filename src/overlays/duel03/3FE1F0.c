@@ -39,13 +39,13 @@ void duel03_BranchHelpCreate(void) {
     duel03_HelpWin4 = MBDHelpWinPosCreate(3, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
-    D_800D51F8_main = 1;
+    mbBranchHelpF = 1;
 }
 
 // Remove the help text for choosing a way.
 void duel03_BranchHelpKill(void) {
     mbCameraBtnF = 0;
-    D_800D51F8_main = 0;
+    mbBranchHelpF = 0;
     MgPlayerIndexGet(duel03_HelpWin1);
     MgPlayerIndexGet(duel03_HelpWin2);
     MgPlayerIndexGet(duel03_HelpWin3);
@@ -1609,7 +1609,7 @@ void duel03_PieceCreate(void) {
             w->sfx[i] = HmfSprModelLink(w->sfx[0], 8);
         }
         HmfSprAttrChange(w->sfx[i], 6, 0x180);
-        w->model[i] = D_800CBB60_main[w->sfx[i]].model;
+        w->model[i] = HmfSprData[w->sfx[i]].model;
         HmfSprColorSet(w->sfx[i], 0xFF, 0x40, 8);
         HmfSprAlphaSet(w->sfx[i], 200);
         Hu3DModelObjAllAttrChange(w->model[i], 0x70000000, 0x70000000);
@@ -2441,7 +2441,7 @@ void duel03_BoardStart(void) {
     MBDMasuEventTblAdd(duel03_MasuEventTblA);
     MBDMasuEventTblAdd(duel03_MasuEventTblB);
     MBDHatenaSpaceFuncSet(duel03_RoulettePanelShow);
-    MBDMoveStepHookSet(duel03_OpponentAheadCheck);
+    MBDMoveStepHookSet(duel03_OpponentAheadGet);
     MBDStart(0);
 }
 
@@ -2969,7 +2969,7 @@ void duel03_RouletteProc(void) {
                             break;
                         }
                     }
-                } else if (D_800C9520_main[GwPlayer[player].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[player].pad] & 0x8000) {
                     break;
                 }
                 HuPrcVSleep();
@@ -3499,7 +3499,7 @@ void duel03_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(cur);
         MBDStatusPartnerFrontSet(cur);
         MBDStatusPartnerBackSet(cur);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(cur);
         }
         DUEL03_SELECT(win, duel03_MesStrC, front, 0);
@@ -3510,7 +3510,7 @@ void duel03_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(1);
         MBDStatusPartnerFrontSet(1);
         MBDStatusPartnerBackSet(1);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(1);
         }
     }
@@ -5462,8 +5462,8 @@ void duel03_LinkRule2(void) {
 void duel03_EventStub0(s8 *link, s8 *idx) {
 }
 
-// Check whether the opponent is on the next space.
-s32 duel03_OpponentAheadCheck(void) {
+// Return the current player's rev bit if the opponent is on the next space, -1 if not.
+s32 duel03_OpponentAheadGet(void) {
     s32 current = GwSystem.current_player_index;
     s32 other = (current + 1) & 1;
     GW_PLAYER *player = MBDGetPlayerStruct(current);

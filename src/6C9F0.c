@@ -15,7 +15,7 @@ typedef struct UnkStruct_8006CF20 {
     /* 0x24 */ s32 unk24;
 } UnkStruct_8006CF20;
 
-extern ALSynth *D_800A2884_main;
+extern N_ALSynth *n_syn;
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 void n_initChanState(ALSeqPlayer *seqp);
 void n_alSynAddSeqPlayer(ALPlayer *client);
@@ -31,7 +31,7 @@ void n_alCSPNew(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
 
     seqp->bank = 0;
     seqp->target = NULL;
-    seqp->drvr = D_800A2884_main;
+    seqp->drvr = (ALSynth *)n_syn;
     seqp->chanMask = 0xFF;
     seqp->uspt = 488;
     seqp->nextDelta = 0;

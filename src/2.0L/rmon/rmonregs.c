@@ -159,12 +159,12 @@ u32 __rmonReadWordAt(u32 *addr);
 void __rmonWriteWordTo(u32 *addr, u32 val);
 void __rmonStepRCP(void);
 void __rmonCopyWords(u32 *dest, u32 *srce, u32 count);
-extern u32 D_800C8F30_main;
-extern u32 D_800C8F34_main;
-extern u32 D_800C8F38_main;
-extern u32 D_800C8F3C_main;
+extern u32 __rmonSaveSpPc;
+extern u32 __rmonSaveImemWord;
+extern u32 __rmonSaveDmemWord;
+extern u32 __rmonSaveDmemWord4;
 extern u32 D_800C8F40_main;
-extern u32 D_800C8F44_main;
+extern u32 __rmonSaveDmemWordC;
 
 static inline void LoadStoreSU(int opcode, int regno) {
     u32 inst;
@@ -206,14 +206,14 @@ u32 rmonGetRcpRegister(int regNumber) {
     if (__rmonRCPrunning()) {
         return 0;
     }
-    D_800C8F30_main = __rmonReadWordAt((u32 *)0x04080000);
-    D_800C8F34_main = __rmonReadWordAt((u32 *)0x04001000);
-    D_800C8F38_main = __rmonReadWordAt((u32 *)0x04000000);
+    __rmonSaveSpPc = __rmonReadWordAt((u32 *)0x04080000);
+    __rmonSaveImemWord = __rmonReadWordAt((u32 *)0x04001000);
+    __rmonSaveDmemWord = __rmonReadWordAt((u32 *)0x04000000);
     LoadStoreSU(0x2B, regNumber);
     contents = __rmonReadWordAt((u32 *)0x04000000);
-    __rmonWriteWordTo((u32 *)0x04000000, D_800C8F38_main);
-    __rmonWriteWordTo((u32 *)0x04001000, D_800C8F34_main);
-    __rmonWriteWordTo((u32 *)0x04080000, D_800C8F30_main);
+    __rmonWriteWordTo((u32 *)0x04000000, __rmonSaveDmemWord);
+    __rmonWriteWordTo((u32 *)0x04001000, __rmonSaveImemWord);
+    __rmonWriteWordTo((u32 *)0x04080000, __rmonSaveSpPc);
     return contents;
 }
 
@@ -228,16 +228,16 @@ int __rmonGetSRegs(KKHeaderR_ *req) {
     reply.tid = request->object;
     reply.header.code = request->header.code;
     reply.header.error = 0;
-    D_800C8F30_main = __rmonReadWordAt((u32 *)0x04080000);
-    D_800C8F34_main = __rmonReadWordAt((u32 *)0x04001000);
-    D_800C8F38_main = __rmonReadWordAt((u32 *)0x04000000);
+    __rmonSaveSpPc = __rmonReadWordAt((u32 *)0x04080000);
+    __rmonSaveImemWord = __rmonReadWordAt((u32 *)0x04001000);
+    __rmonSaveDmemWord = __rmonReadWordAt((u32 *)0x04000000);
     for (i = 0; i < 32; i++) {
         LoadStoreSU(0x2B, i);
         reply.sregs[i] = __rmonReadWordAt((u32 *)0x04000000);
     }
-    __rmonWriteWordTo((u32 *)0x04000000, D_800C8F38_main);
-    __rmonWriteWordTo((u32 *)0x04001000, D_800C8F34_main);
-    __rmonWriteWordTo((u32 *)0x04080000, D_800C8F30_main);
+    __rmonWriteWordTo((u32 *)0x04000000, __rmonSaveDmemWord);
+    __rmonWriteWordTo((u32 *)0x04001000, __rmonSaveImemWord);
+    __rmonWriteWordTo((u32 *)0x04080000, __rmonSaveSpPc);
     reply.sregs[32] = __rmonReadWordAt((u32 *)0x04040004);
     reply.sregs[33] = __rmonReadWordAt((u32 *)0x04040000);
     reply.sregs[34] = __rmonReadWordAt((u32 *)0x04040008);
@@ -258,16 +258,16 @@ int __rmonSetSRegs(KKHeaderR_ *req) {
     if (__rmonRCPrunning()) {
         return -4;
     }
-    D_800C8F30_main = __rmonReadWordAt((u32 *)0x04080000);
-    D_800C8F34_main = __rmonReadWordAt((u32 *)0x04001000);
-    D_800C8F38_main = __rmonReadWordAt((u32 *)0x04000000);
+    __rmonSaveSpPc = __rmonReadWordAt((u32 *)0x04080000);
+    __rmonSaveImemWord = __rmonReadWordAt((u32 *)0x04001000);
+    __rmonSaveDmemWord = __rmonReadWordAt((u32 *)0x04000000);
     for (i = 0; i < 32; i++) {
         __rmonWriteWordTo((u32 *)0x04000000, request->sregs[i]);
         LoadStoreSU(0x23, i);
     }
-    __rmonWriteWordTo((u32 *)0x04000000, D_800C8F38_main);
-    __rmonWriteWordTo((u32 *)0x04001000, D_800C8F34_main);
-    __rmonWriteWordTo((u32 *)0x04080000, D_800C8F30_main);
+    __rmonWriteWordTo((u32 *)0x04000000, __rmonSaveDmemWord);
+    __rmonWriteWordTo((u32 *)0x04001000, __rmonSaveImemWord);
+    __rmonWriteWordTo((u32 *)0x04080000, __rmonSaveSpPc);
     __rmonWriteWordTo((u32 *)0x04040004, request->sregs[32]);
     __rmonWriteWordTo((u32 *)0x04040000, request->sregs[33]);
     __rmonWriteWordTo((u32 *)0x04080000, request->sregs[35] & 0xFFF);
@@ -312,22 +312,22 @@ int __rmonGetVRegs(KKHeaderR_ *req) {
         sent += __osRdbSend((u8 *)cPtr + sent, 4 - sent, 8);
     }
     __rmonSendHeader(&reply.header, 0x10, 1);
-    D_800C8F30_main = __rmonReadWordAt((u32 *)0x04080000);
-    D_800C8F34_main = __rmonReadWordAt((u32 *)0x04001000);
-    D_800C8F38_main = __rmonReadWordAt((u32 *)0x04000000);
-    D_800C8F3C_main = __rmonReadWordAt((u32 *)0x04000004);
+    __rmonSaveSpPc = __rmonReadWordAt((u32 *)0x04080000);
+    __rmonSaveImemWord = __rmonReadWordAt((u32 *)0x04001000);
+    __rmonSaveDmemWord = __rmonReadWordAt((u32 *)0x04000000);
+    __rmonSaveDmemWord4 = __rmonReadWordAt((u32 *)0x04000004);
     D_800C8F40_main = __rmonReadWordAt((u32 *)0x04000008);
-    D_800C8F44_main = __rmonReadWordAt((u32 *)0x0400000C);
+    __rmonSaveDmemWordC = __rmonReadWordAt((u32 *)0x0400000C);
     for (i = 0; i < 32; i++) {
         LoadStoreVU(0x3A, i);
         __rmonSendData((char *)0x04000000, 16);
     }
-    __rmonWriteWordTo((u32 *)0x04000000, D_800C8F38_main);
-    __rmonWriteWordTo((u32 *)0x04000004, D_800C8F3C_main);
+    __rmonWriteWordTo((u32 *)0x04000000, __rmonSaveDmemWord);
+    __rmonWriteWordTo((u32 *)0x04000004, __rmonSaveDmemWord4);
     __rmonWriteWordTo((u32 *)0x04000008, D_800C8F40_main);
     __rmonWriteWordTo((u32 *)0x0400000C, D_800C8F40_main);
-    __rmonWriteWordTo((u32 *)0x04001000, D_800C8F34_main);
-    __rmonWriteWordTo((u32 *)0x04080000, D_800C8F30_main);
+    __rmonWriteWordTo((u32 *)0x04001000, __rmonSaveImemWord);
+    __rmonWriteWordTo((u32 *)0x04080000, __rmonSaveSpPc);
     return 0;
 }
 
@@ -339,22 +339,22 @@ int __rmonSetVRegs(KKHeaderR_ *req) {
     if (__rmonRCPrunning()) {
         return -4;
     }
-    D_800C8F30_main = __rmonReadWordAt((u32 *)0x04080000);
-    D_800C8F34_main = __rmonReadWordAt((u32 *)0x04001000);
-    D_800C8F38_main = __rmonReadWordAt((u32 *)0x04000000);
-    D_800C8F3C_main = __rmonReadWordAt((u32 *)0x04000004);
+    __rmonSaveSpPc = __rmonReadWordAt((u32 *)0x04080000);
+    __rmonSaveImemWord = __rmonReadWordAt((u32 *)0x04001000);
+    __rmonSaveDmemWord = __rmonReadWordAt((u32 *)0x04000000);
+    __rmonSaveDmemWord4 = __rmonReadWordAt((u32 *)0x04000004);
     D_800C8F40_main = __rmonReadWordAt((u32 *)0x04000008);
-    D_800C8F44_main = __rmonReadWordAt((u32 *)0x0400000C);
+    __rmonSaveDmemWordC = __rmonReadWordAt((u32 *)0x0400000C);
     for (i = 0; i < 32; i++) {
         __rmonCopyWords((u32 *)0x04000000, &request->vregs[i], 4);
         LoadStoreVU(0x32, i);
     }
-    __rmonWriteWordTo((u32 *)0x04000000, D_800C8F38_main);
-    __rmonWriteWordTo((u32 *)0x04000004, D_800C8F3C_main);
+    __rmonWriteWordTo((u32 *)0x04000000, __rmonSaveDmemWord);
+    __rmonWriteWordTo((u32 *)0x04000004, __rmonSaveDmemWord4);
     __rmonWriteWordTo((u32 *)0x04000008, D_800C8F40_main);
     __rmonWriteWordTo((u32 *)0x0400000C, D_800C8F40_main);
-    __rmonWriteWordTo((u32 *)0x04001000, D_800C8F34_main);
-    __rmonWriteWordTo((u32 *)0x04080000, D_800C8F30_main);
+    __rmonWriteWordTo((u32 *)0x04001000, __rmonSaveImemWord);
+    __rmonWriteWordTo((u32 *)0x04080000, __rmonSaveSpPc);
     reply.object = request->tid;
     reply.header.code = request->header.code;
     reply.header.error = 0;

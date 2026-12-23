@@ -96,7 +96,7 @@ u32 D_80101714_shared_board[] = {
     0x00070035,
 };
 
-u32 *D_80101734_shared_board[] = {
+u32 *mbCharMotTbl[] = {
     D_80101634_shared_board,
     D_80101654_shared_board,
     D_80101674_shared_board,
@@ -111,7 +111,7 @@ u8 D_80101754_shared_board[] = {
     0, 1, 2, 3, 4, 5, 6, 7
 };
 
-u8 D_8010175C_shared_board[] = {
+u8 mbPlayerModelTbl[] = {
     14, 15, 16, 17, 18, 19, 20, 21
 };
 
@@ -172,7 +172,7 @@ void MBPlayerSpeedSet(s32 playerNo, f32 speed) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     if (player->itemTurn != 0) {
-        Hu3DMotionSpeedSet(D_801011FC_shared_board->omObj1->model[0], speed);
+        Hu3DMotionSpeedSet(mbKSuitModel->omObj1->model[0], speed);
     } else {
         Hu3DMotionSpeedSet(player->player_obj->omObj1->model[0], speed);
     }
@@ -183,7 +183,7 @@ void MBPlayerMotionWait(s32 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     if (player->itemTurn != 0) {
-        MBModelMotionWait(D_801011FC_shared_board);
+        MBModelMotionWait(mbKSuitModel);
     } else {
         MBModelMotionWait(player->player_obj);
     }
@@ -250,7 +250,7 @@ void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo) {
             break;
         case 1:
         case 2:
-            player->player_obj = MBModelCreate(D_8010175C_shared_board[chr], motionList);
+            player->player_obj = MBModelCreate(mbPlayerModelTbl[chr], motionList);
             break;
     }
 
@@ -267,7 +267,7 @@ void MBPlayerModelMotCreate(s16 playerNo, u32 *motionList) {
 void MBPlayerModelDefaultCreate(s16 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
-    MBPlayerModelCreate(playerNo, D_80101734_shared_board[player->chr], 0);
+    MBPlayerModelCreate(playerNo, mbCharMotTbl[player->chr], 0);
 }
 
 void MBPlayerModelNoMotCreate(s16 playerNo) {
@@ -277,7 +277,7 @@ void MBPlayerModelNoMotCreate(s16 playerNo) {
 }
 
 u8 MBPlayerModelIdGet(s16 playerNo) {
-    return D_8010175C_shared_board[MBPlayerGet(playerNo)->chr];
+    return mbPlayerModelTbl[MBPlayerGet(playerNo)->chr];
 }
 
 // Remove a player's board model and its helper process.
@@ -304,7 +304,7 @@ void MBPlayerModelInit(void) {
 
     for (i = 1; i < 8; i++) {
         for (j = 0; j < D_80101634_shared_board[0]; j++) {
-            D_80101734_shared_board[i][j + 1] = HuCharDataIdGet(i, D_80101634_shared_board[j + 1]);
+            mbCharMotTbl[i][j + 1] = HuCharDataIdGet(i, D_80101634_shared_board[j + 1]);
         }
     }
 }

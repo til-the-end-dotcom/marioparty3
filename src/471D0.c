@@ -4,8 +4,8 @@
 
 // A debug menu that edits the scene lights, plus two unrelated bytes used by the
 // mode select screen.
-// D_800A1664 is the light being edited, D_800A1666 the cursor (2 rows of 3),
-// D_800A1669 is 1 while the stick is turning the light direction.
+// dbgLightNo is the light being edited, dbgLightItemNo the cursor (2 rows of 3),
+// dbgLightMenuMode is 1 while the stick is turning the light direction.
 typedef struct {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -30,73 +30,73 @@ typedef struct {
     u32 unk_14;
 } DbgRect;
 
-extern s16 D_800A1664_main;
-extern s8 D_800A166A_main;
+extern s16 dbgLightNo;
+extern s8 LightDebugBlinkStep;
 extern char *D_800A166C_main[];
-extern DbgRect D_800CC440_main[];
-extern LightDbgData *D_800CE1D4_main;
-extern u16 D_800D1244_main[];
+extern DbgRect pfWinData[];
+extern LightDbgData *Hu3DLightWork;
+extern u16 HuPadBtnRep[];
 extern s32 fontcolor;
 void HmfLightStatSet(s16 lightNo, u8 clear, u8 set);
 
-extern s8 D_800B23B0_main;
-extern s8 D_800B23B1_main;
-extern omObjData *D_800A1660_main;
-extern s16 D_800A1666_main;
-extern u8 D_800A1668_main;
-extern u8 D_800A1669_main;
-extern s16 D_800A1674_main[];
-extern s16 D_800A1680_main[];
-extern s16 D_800A168C_main[];
-extern s16 D_800A1698_main[];
+extern s8 HuModeSelByte1;
+extern s8 HuModeSelByte2;
+extern omObjData *LightDebugObj;
+extern s16 dbgLightItemNo;
+extern u8 LightDebugBlink;
+extern u8 dbgLightMenuMode;
+extern s16 dbgLightItemXTbl[];
+extern s16 dbgLightItemYTbl[];
+extern s16 dbgLightItemWTbl[];
+extern s16 dbgLightItemHTbl[];
 void pfWinClose(s16);
 void LightDebugUpdate(omObjData *);
 s16 pfWinOpen(s32, s32, s32, s32, s32);
 
 // Read the first mode select byte.
 s32 func_800465D0_main(void) {
-    return D_800B23B0_main;
+    return HuModeSelByte1;
 }
 
 // Set the first mode select byte.
-void func_800465DC_main(u8 value) {
-    D_800B23B0_main = value;
+void HuModeSelByte1Set(u8 value) {
+    HuModeSelByte1 = value;
 }
 
 // Read the second mode select byte.
 s8 func_800465E8_main(void) {
-    return D_800B23B1_main;
+    return HuModeSelByte2;
 }
 
 // Set the second mode select byte.
 void func_800465F4_main(u8 value) {
-    D_800B23B1_main = value;
+    HuModeSelByte2 = value;
 }
 
 // Open the light menu.
 void LightDebugOpen(void) {
     s16 *work;
 
-    D_800A1660_main = omAddObj(0x7FD0, 0, 0, -1, LightDebugUpdate);
-    omSetStatBit(D_800A1660_main, 0xA0);
-    work = OM_GET_WORK_PTR(D_800A1660_main, s16);
+    LightDebugObj = omAddObj(0x7FD0, 0, 0, -1, LightDebugUpdate);
+    omSetStatBit(LightDebugObj, 0xA0);
+    work = OM_GET_WORK_PTR(LightDebugObj, s16);
     work[0] = pfWinOpen(14, 14, 0x132, 0x22, 0xDF70);
-    work[4] = pfWinOpen(D_800A1674_main[D_800A1666_main], D_800A1680_main[D_800A1666_main], D_800A168C_main[D_800A1666_main],
-                                 D_800A1698_main[D_800A1666_main], (D_800A1668_main << 24) | 0x80);
-    D_800A1669_main = 0;
+    work[4] = pfWinOpen(dbgLightItemXTbl[dbgLightItemNo], dbgLightItemYTbl[dbgLightItemNo], dbgLightItemWTbl[dbgLightItemNo],
+                                 dbgLightItemHTbl[dbgLightItemNo], (LightDebugBlink << 24) | 0x80);
+    dbgLightMenuMode = 0;
 }
 
 // Close the light menu.
 void LightDebugClose(void) {
-    omObjData *obj = D_800A1660_main;
+    omObjData *obj = LightDebugObj;
 
     if (obj != NULL) {
         s16 *work = OM_GET_WORK_PTR(obj, s16);
 
         pfWinClose(work[0]);
         pfWinClose(work[4]);
-        omDelObj(D_800A1660_main);
-        D_800A1660_main = NULL;
+        omDelObj(LightDebugObj);
+        LightDebugObj = NULL;
     }
 }
 
@@ -120,139 +120,139 @@ void LightDebugUpdate(omObjData *obj) {
     f32 sinY;
     f32 cosY;
 
-    work0 = OM_GET_WORK_PTR(D_800A1660_main, s16);
+    work0 = OM_GET_WORK_PTR(LightDebugObj, s16);
     work1 = &work0[4];
-    str = D_800A166C_main[(D_800CE1D4_main->light[D_800A1664_main].stat ^ 1) & 1];
+    str = D_800A166C_main[(Hu3DLightWork->light[dbgLightNo].stat ^ 1) & 1];
     fontcolor = 14;
-    sprintf(D_800D5218_main, "LIGHT%1d DIR%4d,%4d,%4d  STAT %s", D_800A1664_main,
-            D_800CE1D4_main->light[D_800A1664_main].x, D_800CE1D4_main->light[D_800A1664_main].y,
-            D_800CE1D4_main->light[D_800A1664_main].z, str);
-    print8(16, 16, D_800D5218_main);
-    sprintf(D_800D5218_main, "COLOR    RED %3d GREEN %3d BLUE %3d", D_800CE1D4_main->light[D_800A1664_main].r,
-            D_800CE1D4_main->light[D_800A1664_main].g, D_800CE1D4_main->light[D_800A1664_main].b);
-    print8(16, 24, D_800D5218_main);
-    switch (D_800A1669_main) {
+    sprintf(omDbgStrBuf, "LIGHT%1d DIR%4d,%4d,%4d  STAT %s", dbgLightNo,
+            Hu3DLightWork->light[dbgLightNo].x, Hu3DLightWork->light[dbgLightNo].y,
+            Hu3DLightWork->light[dbgLightNo].z, str);
+    print8(16, 16, omDbgStrBuf);
+    sprintf(omDbgStrBuf, "COLOR    RED %3d GREEN %3d BLUE %3d", Hu3DLightWork->light[dbgLightNo].r,
+            Hu3DLightWork->light[dbgLightNo].g, Hu3DLightWork->light[dbgLightNo].b);
+    print8(16, 24, omDbgStrBuf);
+    switch (dbgLightMenuMode) {
         case 0:
-            if ((D_800D5558_main[0] & 0x8000) && D_800A1666_main == 1) {
-                D_800CC440_main[work0[0]].unk_14 = 0x7070;
-                D_800A1668_main = 0xF0;
-                D_800A166A_main = -4;
-                D_800A1669_main = 1;
+            if ((HuPadBtnDown[0] & 0x8000) && dbgLightItemNo == 1) {
+                pfWinData[work0[0]].unk_14 = 0x7070;
+                LightDebugBlink = 0xF0;
+                LightDebugBlinkStep = -4;
+                dbgLightMenuMode = 1;
                 break;
             }
-            D_800A1668_main += D_800A166A_main;
-            if (D_800A166A_main < 0) {
-                if (D_800A1668_main <= 0x80) {
-                    D_800A166A_main = 4;
+            LightDebugBlink += LightDebugBlinkStep;
+            if (LightDebugBlinkStep < 0) {
+                if (LightDebugBlink <= 0x80) {
+                    LightDebugBlinkStep = 4;
                 }
-            } else if (D_800A1668_main >= 0xF0) {
-                D_800A166A_main = -4;
+            } else if (LightDebugBlink >= 0xF0) {
+                LightDebugBlinkStep = -4;
             }
-            btn = D_800D0590_main[0];
-            row = D_800A1666_main / 3;
-            col = D_800A1666_main % 3;
+            btn = ContBtnRep[0];
+            row = dbgLightItemNo / 3;
+            col = dbgLightItemNo % 3;
             if (btn & 0x200) {
                 if (col == 0) {
-                    D_800A1666_main = row * 3 + 2;
+                    dbgLightItemNo = row * 3 + 2;
                 } else {
-                    D_800A1666_main--;
+                    dbgLightItemNo--;
                 }
             } else if (btn & 0x100) {
                 if (col == 2) {
-                    D_800A1666_main = row * 3;
+                    dbgLightItemNo = row * 3;
                 } else {
-                    D_800A1666_main++;
+                    dbgLightItemNo++;
                 }
             } else if (btn & 0x800) {
                 if (row == 0) {
-                    D_800A1666_main = col + 3;
+                    dbgLightItemNo = col + 3;
                 } else {
-                    D_800A1666_main -= 3;
+                    dbgLightItemNo -= 3;
                 }
             } else if (btn & 0x400) {
                 if (row == 1) {
-                    D_800A1666_main = col;
+                    dbgLightItemNo = col;
                 } else {
-                    D_800A1666_main += 3;
+                    dbgLightItemNo += 3;
                 }
             }
-            switch (D_800A1666_main) {
+            switch (dbgLightItemNo) {
                 case 0:
-                    if ((D_800D1244_main[0] & 4) && D_800A1664_main >= 2) {
-                        D_800A1664_main--;
+                    if ((HuPadBtnRep[0] & 4) && dbgLightNo >= 2) {
+                        dbgLightNo--;
                     }
-                    if ((D_800D1244_main[0] & 8) && D_800A1664_main < D_800CE1D4_main->num) {
-                        D_800A1664_main++;
+                    if ((HuPadBtnRep[0] & 8) && dbgLightNo < Hu3DLightWork->num) {
+                        dbgLightNo++;
                     }
                     break;
                 case 2:
-                    if (D_800D1244_main[0] & 0x800C) {
-                        if (D_800CE1D4_main->light[D_800A1664_main].stat & 1) {
-                            HmfLightStatSet(D_800A1664_main, 1, 0);
+                    if (HuPadBtnRep[0] & 0x800C) {
+                        if (Hu3DLightWork->light[dbgLightNo].stat & 1) {
+                            HmfLightStatSet(dbgLightNo, 1, 0);
                         } else {
-                            HmfLightStatSet(D_800A1664_main, 1, 1);
+                            HmfLightStatSet(dbgLightNo, 1, 1);
                         }
                     }
                     break;
                 case 3:
-                    if (D_800D1244_main[0] & 4) {
-                        D_800CE1D4_main->light[D_800A1664_main].r--;
+                    if (HuPadBtnRep[0] & 4) {
+                        Hu3DLightWork->light[dbgLightNo].r--;
                     }
-                    if (D_800D1244_main[0] & 8) {
-                        D_800CE1D4_main->light[D_800A1664_main].r++;
+                    if (HuPadBtnRep[0] & 8) {
+                        Hu3DLightWork->light[dbgLightNo].r++;
                     }
-                    if (D_800D1244_main[0] & 2) {
-                        D_800CE1D4_main->light[D_800A1664_main].r -= 5;
+                    if (HuPadBtnRep[0] & 2) {
+                        Hu3DLightWork->light[dbgLightNo].r -= 5;
                     }
-                    if (D_800D1244_main[0] & 1) {
-                        D_800CE1D4_main->light[D_800A1664_main].r += 5;
+                    if (HuPadBtnRep[0] & 1) {
+                        Hu3DLightWork->light[dbgLightNo].r += 5;
                     }
                     break;
                 case 4:
-                    if (D_800D1244_main[0] & 4) {
-                        D_800CE1D4_main->light[D_800A1664_main].g--;
+                    if (HuPadBtnRep[0] & 4) {
+                        Hu3DLightWork->light[dbgLightNo].g--;
                     }
-                    if (D_800D1244_main[0] & 8) {
-                        D_800CE1D4_main->light[D_800A1664_main].g++;
+                    if (HuPadBtnRep[0] & 8) {
+                        Hu3DLightWork->light[dbgLightNo].g++;
                     }
-                    if (D_800D1244_main[0] & 2) {
-                        D_800CE1D4_main->light[D_800A1664_main].g -= 5;
+                    if (HuPadBtnRep[0] & 2) {
+                        Hu3DLightWork->light[dbgLightNo].g -= 5;
                     }
-                    if (D_800D1244_main[0] & 1) {
-                        D_800CE1D4_main->light[D_800A1664_main].g += 5;
+                    if (HuPadBtnRep[0] & 1) {
+                        Hu3DLightWork->light[dbgLightNo].g += 5;
                     }
                     break;
                 case 5:
-                    if (D_800D1244_main[0] & 4) {
-                        D_800CE1D4_main->light[D_800A1664_main].b--;
+                    if (HuPadBtnRep[0] & 4) {
+                        Hu3DLightWork->light[dbgLightNo].b--;
                     }
-                    if (D_800D1244_main[0] & 8) {
-                        D_800CE1D4_main->light[D_800A1664_main].b++;
+                    if (HuPadBtnRep[0] & 8) {
+                        Hu3DLightWork->light[dbgLightNo].b++;
                     }
-                    if (D_800D1244_main[0] & 2) {
-                        D_800CE1D4_main->light[D_800A1664_main].b -= 5;
+                    if (HuPadBtnRep[0] & 2) {
+                        Hu3DLightWork->light[dbgLightNo].b -= 5;
                     }
-                    if (D_800D1244_main[0] & 1) {
-                        D_800CE1D4_main->light[D_800A1664_main].b += 5;
+                    if (HuPadBtnRep[0] & 1) {
+                        Hu3DLightWork->light[dbgLightNo].b += 5;
                     }
                     break;
             }
             break;
         case 1:
-            if (D_800D5558_main[0] & 0xC000) {
-                D_800A1669_main = 0;
-                D_800CC440_main[work0[0]].unk_14 = 0xDF70;
+            if (HuPadBtnDown[0] & 0xC000) {
+                dbgLightMenuMode = 0;
+                pfWinData[work0[0]].unk_14 = 0xDF70;
             }
-            x = D_800CE1D4_main->light[D_800A1664_main].x;
-            y = D_800CE1D4_main->light[D_800A1664_main].y;
-            z = D_800CE1D4_main->light[D_800A1664_main].z;
-            rotY = -D_800CBB6E_main[0] / 10;
+            x = Hu3DLightWork->light[dbgLightNo].x;
+            y = Hu3DLightWork->light[dbgLightNo].y;
+            z = Hu3DLightWork->light[dbgLightNo].z;
+            rotY = -HuPadStkX[0] / 10;
             if (rotY >= 360.0f) {
                 rotY -= 360.0f;
             } else if (rotY < 0.0f) {
                 rotY += 360.0f;
             }
-            rotX = -D_800D20A1_main[0] / 10;
+            rotX = -HuPadStkY[0] / 10;
             if (rotX >= 360.0f) {
                 rotX -= 360.0f;
             } else if (rotX < 0.0f) {
@@ -265,12 +265,12 @@ void LightDebugUpdate(omObjData *obj) {
             x = x * cosY - z * sinY;
             y = x * sinX * sinY + y * cosX + z * sinX * cosY;
             z = x * cosX * sinY - y * sinX + z * cosX * cosY;
-            HmfLightDirSet(D_800A1664_main, x, y, z);
+            HmfLightDirSet(dbgLightNo, x, y, z);
             break;
     }
-    D_800CC440_main[work1[0]].unk_14 = (D_800A1668_main << 24) | 0x80;
-    D_800CC440_main[work1[0]].unk_04 = D_800A1674_main[D_800A1666_main];
-    D_800CC440_main[work1[0]].unk_08 = D_800A1680_main[D_800A1666_main];
-    D_800CC440_main[work1[0]].unk_0C = D_800A168C_main[D_800A1666_main];
-    D_800CC440_main[work1[0]].unk_10 = D_800A1698_main[D_800A1666_main];
+    pfWinData[work1[0]].unk_14 = (LightDebugBlink << 24) | 0x80;
+    pfWinData[work1[0]].unk_04 = dbgLightItemXTbl[dbgLightItemNo];
+    pfWinData[work1[0]].unk_08 = dbgLightItemYTbl[dbgLightItemNo];
+    pfWinData[work1[0]].unk_0C = dbgLightItemWTbl[dbgLightItemNo];
+    pfWinData[work1[0]].unk_10 = dbgLightItemHTbl[dbgLightItemNo];
 }

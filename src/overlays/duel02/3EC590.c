@@ -54,7 +54,7 @@ void MBDPartnerPosSet(s32);
 
 void MBDMapScrollExec(u8);
 
-extern s16 D_800D51F8_main;
+extern s16 mbBranchHelpF;
 extern s32 duel02_HelpWin1;
 void MgPlayerIndexGet(s32);
 extern s32 duel02_HelpWin2;
@@ -342,7 +342,7 @@ void MBDMoveStepHookSet(void (*)(void));
 extern event_table_entry duel02_MasuEventTblA[];
 extern event_table_entry duel02_MasuEventTblB[];
 void duel02_RoulettePanelShow(void);
-s32 duel02_OpponentAheadCheck(void);
+s32 duel02_OpponentAheadGet(void);
 
 void duel02_EventStub0(s8 *, s8 *);
 
@@ -400,13 +400,13 @@ void duel02_BranchHelpCreate(void) {
     duel02_HelpWin4 = MBDHelpWinPosCreate(3, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
-    D_800D51F8_main = 1;
+    mbBranchHelpF = 1;
 }
 
 // Remove the help text for choosing a way.
 void duel02_BranchHelpKill(void) {
     mbCameraBtnF = 0;
-    D_800D51F8_main = 0;
+    mbBranchHelpF = 0;
     MgPlayerIndexGet(duel02_HelpWin1);
     MgPlayerIndexGet(duel02_HelpWin2);
     MgPlayerIndexGet(duel02_HelpWin3);
@@ -1982,7 +1982,7 @@ typedef struct SprModelEntry {
     /* 0x00 */ u16 model;
     /* 0x02 */ u8 pad[0x22];
 } SprModelEntry;
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 s16 HmfSprModelLink(s16, s32);
 void HmfSprAlphaSet(s16, s32);
 void HmfSprColorSet(s16, s32, s32, s32);
@@ -2003,7 +2003,7 @@ void duel02_PieceCreate(void) {
             w->sfx[i] = HmfSprModelLink(w->sfx[0], 8);
         }
         HmfSprAttrChange(w->sfx[i], 6, 0x180);
-        w->model[i] = D_800CBB60_main[w->sfx[i]].model;
+        w->model[i] = HmfSprData[w->sfx[i]].model;
         HmfSprColorSet(w->sfx[i], 0xFF, 0x40, 8);
         HmfSprAlphaSet(w->sfx[i], 200);
         Hu3DModelObjAllAttrChange(w->model[i], 0x70000000, 0x70000000);
@@ -2839,7 +2839,7 @@ void duel02_BoardStart(void) {
     MBDMasuEventTblAdd(duel02_MasuEventTblA);
     MBDMasuEventTblAdd(duel02_MasuEventTblB);
     MBDHatenaSpaceFuncSet(duel02_RoulettePanelShow);
-    MBDMoveStepHookSet(duel02_OpponentAheadCheck);
+    MBDMoveStepHookSet(duel02_OpponentAheadGet);
     MBDStart(0);
 }
 
@@ -3445,7 +3445,7 @@ void duel02_RouletteProc(void) {
                             break;
                         }
                     }
-                } else if (D_800C9520_main[GwPlayer[player].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[player].pad] & 0x8000) {
                     break;
                 }
                 HuPrcVSleep();
@@ -3975,7 +3975,7 @@ void duel02_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(cur);
         MBDStatusPartnerFrontSet(cur);
         MBDStatusPartnerBackSet(cur);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(cur);
         }
         DUEL02_SELECT(win, duel02_MesStrC, front, 0);
@@ -3986,7 +3986,7 @@ void duel02_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(1);
         MBDStatusPartnerFrontSet(1);
         MBDStatusPartnerBackSet(1);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(1);
         }
     }
@@ -5605,8 +5605,8 @@ void duel02_LinkRule7(void) {
 void duel02_EventStub0(s8 *link, s8 *idx) {
 }
 
-// Check whether the opponent is on the next space.
-s32 duel02_OpponentAheadCheck(void) {
+// Return the current player's rev bit if the opponent is on the next space, -1 if not.
+s32 duel02_OpponentAheadGet(void) {
     s32 current = GwSystem.current_player_index;
     s32 other = (current + 1) & 1;
     GW_PLAYER *player = MBDGetPlayerStruct(current);

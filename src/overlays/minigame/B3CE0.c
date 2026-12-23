@@ -18,26 +18,26 @@ void MgPlayerMain(omObjData *);
 
 void MgModelVtxBufCopy(s16);
 
-extern s8 D_800EB735_minigame;
-extern u8 D_800EB739_minigame;
-extern u8 D_800EB73A_minigame;
-extern f32 D_800EB73C_minigame;
-extern f32 D_800EB740_minigame;
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB748_minigame;
-extern f32 D_800EB74C_minigame;
-extern f32 D_800EB750_minigame;
-extern f32 D_800EB75C_minigame;
-extern f32 D_800EB760_minigame;
-extern f32 D_800EB764_minigame;
-extern f32 D_800EB768_minigame;
-extern f32 D_800EB76C_minigame;
-extern s32 D_800EB770_minigame;
-extern f32 D_800EB774_minigame;
-extern f32 D_800EB778_minigame;
-extern f32 D_800EB77C_minigame;
-extern s16 D_800EB784_minigame[][14];
-extern u8 D_800EB734_minigame;
+extern s8 MgKnockbackF;
+extern u8 MgShadowType;
+extern u8 MgPlayerModelType;
+extern f32 MgAccelDiv;
+extern f32 MgFriction;
+extern f32 MgJumpSpeed;
+extern f32 MgGravity;
+extern f32 MgAirStickDiv;
+extern f32 MgTurnDiv;
+extern f32 MgStickSpeedDiv;
+extern f32 MgSpeedMax;
+extern f32 MgSpeedRun;
+extern f32 MgSpeedWalk;
+extern f32 MgSpeedSlow;
+extern s32 MgSpeedStop;
+extern f32 MgFallTimeMax;
+extern f32 mgAirSpeedScaleDef;
+extern f32 MgFallSpeedStart;
+extern s16 MgPlayerSeTbl[][14];
+extern u8 MgStageObjNo;
 extern s32 D_800EB730_minigame;
 extern s32 D_800EBE24_minigame;
 
@@ -86,8 +86,8 @@ typedef struct MinigameE1B3CWork {
     /* 0x00 */ char unk00[0xC5];
     /* 0xC5 */ s8 seNo;
 } MinigameE1B3CWork;
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 
 void HuVecNormalizeCheck(Vec *);
 f32 HuVecDot3F(Vec *, Vec *);
@@ -130,7 +130,7 @@ typedef struct MinigameSeWork {
     /* 0xC4 */ s8 soundState;
     /* 0xC5 */ s8 soundNo;
 } MinigameSeWork;
-extern s16 D_800EBE10_minigame[];
+extern s16 MgPlayerSeNo[];
 void MgPlayerKnockback(MinigameSeWork *, f32, f32);
 
 typedef struct MinigameMtxWork {
@@ -140,14 +140,13 @@ typedef struct MinigameMtxWork {
     /* 0x18 */ f32 mtx[4][4];
     /* 0x58 */ f32 invMtx[4][4];
 } MinigameMtxWork;
-extern u8 D_800D2008_main;
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern u8 Hu3DBufNo;
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 void Hu3DMtxCopy(f32 (*)[4], f32 (*)[4]);
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 void HuMtxIdentF(f32 (*)[4]);
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
-void func_8007DE20_main(void *, f32 (*)[4], f32 (*)[4]);
 void Hu3DMtxInverse(f32 (*)[4], f32 (*)[4]);
 s32 MgStickSmooth(omObjData *, s16, s16);
 void MgStickClamp(s16 *, s16 *);
@@ -343,14 +342,14 @@ void func_800E1454_minigame(omObjData *obj) {
 }
 
 // Players hitting this object are not bounced back (flag 0x200).
-void func_800E1468_minigame(omObjData *obj) {
+void MgObjNoBounceSet(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
     work->unk06 |= 0x200;
 }
 
 // Players and items on this object tilt to match its slope (flag 0x400).
-void func_800E147C_minigame(omObjData *obj) {
+void MgObjTiltStandSet(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
     work->unk06 |= 0x400;
@@ -358,7 +357,7 @@ void func_800E147C_minigame(omObjData *obj) {
 
 // Sets which object is the stage. It is tested first for floors and walls.
 void MgStageObjSet(u8 objNo) {
-    D_800EB734_minigame = objNo;
+    MgStageObjNo = objNo;
 }
 
 // Sets the player's collision flags for one object. Bit 0 turns collision off.
@@ -385,8 +384,8 @@ s32 MgWallBumpCheck(s8 attr) {
     if (attr < 0) {
         return FALSE;
     }
-    for (i = 0; i < (u16)D_800EBE28_minigame; i++) {
-        work = D_800EC1C0_minigame[i]->data;
+    for (i = 0; i < (u16)MgFloorObjNum; i++) {
+        work = MgFloorObjs[i]->data;
         if (work->attr == attr) {
             if (work->flags & 0x200) {
                 return FALSE;
@@ -401,7 +400,7 @@ typedef struct MinigameSprModel {
     /* 0x00 */ u16 model;
     /* 0x02 */ u8 pad[0x22];
 } MinigameSprModel;
-extern MinigameSprModel *D_800CBB60_main;
+extern MinigameSprModel *HmfSprData;
 s16 SprModelRead(s32, s32, s32);
 
 // Makes the object's model from a sprite file.
@@ -409,7 +408,7 @@ void MgObjSpriteModelSet(omObjData *obj, s32 dataNum, s32 sprArg, s32 sprAttr) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
     work->unk55 = SprModelRead(dataNum, sprArg, sprAttr);
-    obj->model[0] = D_800CBB60_main[work->unk55].model;
+    obj->model[0] = HmfSprData[work->unk55].model;
     Hu3DModelObjAllAttrChange(obj->model[0], 0x70000000, 0x70000000);
 }
 
@@ -439,9 +438,9 @@ void MgObjSpriteModelAdd(omObjData *obj, u8 index, s32 dataNum, s32 sprArg, s32 
     func_800E1BA8_minigame_ObjData *work = obj->data;
     u8 spr = SprModelRead(dataNum, sprArg, sprAttr);
 
-    obj->model[index] = D_800CBB60_main[spr].model;
+    obj->model[index] = HmfSprData[spr].model;
     work->unk21[index] = spr;
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[spr].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(HmfSprData[spr].model, 0x70000000, 0x70000000);
     HmfSprAttrChange(spr, 4, 4);
 }
 
@@ -496,12 +495,12 @@ void func_800E1840_minigame(void) {
 s32 MgPlayerIndexGet(s32 value) {
     s32 i;
 
-    for (i = 0; i < (u16)D_800EBE28_minigame; i++) {
-        if ((u8)(u32)D_800EC1C0_minigame[i]->data == value) {
+    for (i = 0; i < (u16)MgFloorObjNum; i++) {
+        if ((u8)(u32)MgFloorObjs[i]->data == value) {
             return i;
         }
     }
-    return D_800EB734_minigame;
+    return MgStageObjNo;
 }
 
 // Clears a local and does nothing else.
@@ -513,45 +512,45 @@ void MgDummy(void) {
 
 // Sets the default gravity, speeds and limits.
 void MgPhysicsInit(void) {
-    D_800EB73C_minigame = 15.0f;
-    D_800EB740_minigame = 0.5f;
-    D_800EB744_minigame = 1.45f;
-    D_800EB748_minigame = 0.15f;
-    D_800EB74C_minigame = 7.0f;
-    D_800EB750_minigame = 30.0f;
-    D_800EB778_minigame = 0.5f;
-    D_800EB75C_minigame = 3.3333333f;
-    D_800EB760_minigame = 18.0f;
-    D_800EB764_minigame = 13.5f;
-    D_800EB768_minigame = 9.0f;
-    D_800EB76C_minigame = 4.5f;
-    D_800EB770_minigame = 0;
-    D_800EB774_minigame = 1.6f;
-    D_800EB77C_minigame = 0.14500001f;
-    D_800EB735_minigame = 1;
-    D_800EB73A_minigame = 0;
+    MgAccelDiv = 15.0f;
+    MgFriction = 0.5f;
+    MgJumpSpeed = 1.45f;
+    MgGravity = 0.15f;
+    MgAirStickDiv = 7.0f;
+    MgTurnDiv = 30.0f;
+    mgAirSpeedScaleDef = 0.5f;
+    MgStickSpeedDiv = 3.3333333f;
+    MgSpeedMax = 18.0f;
+    MgSpeedRun = 13.5f;
+    MgSpeedWalk = 9.0f;
+    MgSpeedSlow = 4.5f;
+    MgSpeedStop = 0;
+    MgFallTimeMax = 1.6f;
+    MgFallSpeedStart = 0.14500001f;
+    MgKnockbackF = 1;
+    MgPlayerModelType = 0;
 }
 
 // Chooses how MgPlayerCreate loads the model. 1 uses MgPlayerModelCreate.
 void MgPlayerModelTypeSet(u8 type) {
-    D_800EB73A_minigame = type;
+    MgPlayerModelType = type;
 }
 
 // Chooses the shadow type used by new players.
 void MgShadowTypeSet(s8 type) {
-    D_800EB739_minigame = type;
+    MgShadowType = type;
 }
 
 // Plays a character sound once until it changes.
 void MgPlayerSePlay(MinigameSeWork *work, s32 se) {
     s8 player = work->playerNo;
-    s16 id = D_800EB784_minigame[player][se];
+    s16 id = MgPlayerSeTbl[player][se];
 
     if (id >= 0) {
         if (work->soundState != se) {
             work->soundNo = HuAudFXPlayPlayerChecked(id, player);
             work->soundState = se;
-            D_800EBE10_minigame[work->playerNo] = id;
+            MgPlayerSeNo[work->playerNo] = id;
         }
     } else {
         work->soundState = -1;
@@ -561,13 +560,13 @@ void MgPlayerSePlay(MinigameSeWork *work, s32 se) {
 // Identical copy of MgPlayerSePlay.
 void MgPlayerSePlay2(MinigameSeWork *work, s32 se) {
     s8 player = work->playerNo;
-    s16 id = D_800EB784_minigame[player][se];
+    s16 id = MgPlayerSeTbl[player][se];
 
     if (id >= 0) {
         if (work->soundState != se) {
             work->soundNo = HuAudFXPlayPlayerChecked(id, player);
             work->soundState = se;
-            D_800EBE10_minigame[work->playerNo] = id;
+            MgPlayerSeNo[work->playerNo] = id;
         }
     } else {
         work->soundState = -1;
@@ -578,8 +577,8 @@ void MgPlayerSePlay2(MinigameSeWork *work, s32 se) {
 void MgSeStopAll(void) {
     s32 i;
 
-    for (i = 0; i < D_800EC280_minigame; i++) {
-        MinigameE1B3CWork *work = D_800EC598_minigame[i]->data;
+    for (i = 0; i < MgPlayerNum; i++) {
+        MinigameE1B3CWork *work = MgPlayerObjs[i]->data;
 
         HuAudFXStop(work->seNo);
     }
@@ -597,12 +596,12 @@ void MgPlayerCreate(omObjData *obj, u32 dataDir, s32 fileNum, u16 playerNo, s32 
     memset(obj->data, 0, sizeof(func_800E1BA8_minigame_ObjData));
     work = obj->data;
     work->unkE8 = HuMemAllocTag(obj->mtncnt * sizeof(func_800E1BA8_minigame_UnkE8_ObjData), 31000);
-    if (D_800EB73A_minigame == 1) {
+    if (MgPlayerModelType == 1) {
         MgPlayerModelCreate(obj, 0, playerNo, dataDir | fileNum, modelAttr, 750.0f);
     } else {
         obj->model[0] = ModelRead3(dataDir | fileNum, modelAttr);
     }
-    obj->model[1] = ModelRead2((D_800EB739_minigame != 0) ? 9 : 0, shadowAttr);
+    obj->model[1] = ModelRead2((MgShadowType != 0) ? 9 : 0, shadowAttr);
     MgModelVtxBufCopy(obj->model[1]);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
@@ -652,23 +651,23 @@ void MgPlayerCreate(omObjData *obj, u32 dataDir, s32 fileNum, u16 playerNo, s32 
             break;
     }
     i = GwPlayer[playerNo].chr + 1;
-    D_800EB784_minigame[work->unk59][0] = i + 0x1F;
-    D_800EB784_minigame[work->unk59][1] = i + 0x28;
-    D_800EB784_minigame[work->unk59][2] = i + 0x43;
-    D_800EB784_minigame[work->unk59][3] = i + 0x3A;
-    D_800EB784_minigame[work->unk59][4] = i + 0x31;
-    D_800EB784_minigame[work->unk59][5] = i + 0x4C;
-    D_800EB784_minigame[work->unk59][6] = i + 0x55;
-    D_800EB784_minigame[work->unk59][7] = i + 0x9D;
-    D_800EB784_minigame[work->unk59][8] = i + 0x94;
-    D_800EB784_minigame[work->unk59][9] = i + 0xA6;
-    D_800EB784_minigame[work->unk59][10] = i + 0x5E;
-    D_800EB784_minigame[work->unk59][11] = i + 0x67;
-    D_800EB784_minigame[work->unk59][12] = i + 0xAF;
-    D_800EB784_minigame[work->unk59][13] = i + 0xB8;
+    MgPlayerSeTbl[work->unk59][0] = i + 0x1F;
+    MgPlayerSeTbl[work->unk59][1] = i + 0x28;
+    MgPlayerSeTbl[work->unk59][2] = i + 0x43;
+    MgPlayerSeTbl[work->unk59][3] = i + 0x3A;
+    MgPlayerSeTbl[work->unk59][4] = i + 0x31;
+    MgPlayerSeTbl[work->unk59][5] = i + 0x4C;
+    MgPlayerSeTbl[work->unk59][6] = i + 0x55;
+    MgPlayerSeTbl[work->unk59][7] = i + 0x9D;
+    MgPlayerSeTbl[work->unk59][8] = i + 0x94;
+    MgPlayerSeTbl[work->unk59][9] = i + 0xA6;
+    MgPlayerSeTbl[work->unk59][10] = i + 0x5E;
+    MgPlayerSeTbl[work->unk59][11] = i + 0x67;
+    MgPlayerSeTbl[work->unk59][12] = i + 0xAF;
+    MgPlayerSeTbl[work->unk59][13] = i + 0xB8;
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 
 s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
 s32 HuCharDataIdTableGet(s16, s16, s16);
@@ -682,19 +681,19 @@ void MgPlayerMotionLoad(omObjData *obj, s32 modelNo, s32 motionNo) {
     work->unk5A = modelNo;
     work->unk5B = motionNo;
     chr = GwPlayer[work->unk59].chr;
-    base = D_800A178C_main[chr][0];
+    base = CharModelFileTbl[chr][0];
     HuCharTexAnimLoad(modelNo, motionNo, chr, base | HuCharDataIdTableGet(chr, motionNo, 0));
 }
 
-extern s32 D_800EB820_minigame[][7];
-extern s32 D_800A178C_main[][6];
+extern s32 mgCharMotFileTbl[][7];
+extern s32 CharModelFileTbl[][6];
 u8 HuSprAnimDataLoad(s32);
 
 // Loads one of the character's per-character resources into a slot (kind unknown).
 void MgPlayerFaceSet(omObjData *obj, s32 player, s32 index) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unkF2[index] = HuSprAnimDataLoad(D_800EB820_minigame[GwPlayer[player].chr][index] | D_800A178C_main[GwPlayer[0].chr][0]);
+    work->unkF2[index] = HuSprAnimDataLoad(mgCharMotFileTbl[GwPlayer[player].chr][index] | CharModelFileTbl[GwPlayer[0].chr][0]);
 }
 
 // Averages the stick over the last 6 frames.
@@ -747,12 +746,12 @@ void MgStickSmoothReset(omObjData *obj) {
     }
 }
 
-extern s16 D_800EBE18_minigame[];
-extern u8 D_800EBE20_minigame[];
-extern s8 D_800EC1BA_minigame[];
-extern s8 D_800EC282_minigame[];
+extern s16 MgStickRepeatTimer[];
+extern u8 MgStickRepeatPrevDir[];
+extern s8 MgStickRepeatOut[];
+extern s8 MgStickRepeatIdleCnt[];
 extern s16 D_800EC28A_minigame[];
-extern u8 D_800EC5DC_minigame[];
+extern u8 mgStickRepDir[];
 
 // Turns a held direction into repeated direction codes.
 s16 MgStickRepeatGet(s16 index, s16 limit, s8 x, s8 y) {
@@ -769,46 +768,46 @@ s16 MgStickRepeatGet(s16 index, s16 limit, s8 x, s8 y) {
         dir += 360;
     }
     dir /= 90;
-    if (dir == D_800EBE20_minigame[index]) {
-        if (++D_800EC282_minigame[index] > limit) {
-            D_800EC282_minigame[index] = limit;
-            D_800EC1BA_minigame[index] = 0;
-            D_800EC5DC_minigame[index] = dir;
-            D_800EBE18_minigame[index] = 0;
+    if (dir == MgStickRepeatPrevDir[index]) {
+        if (++MgStickRepeatIdleCnt[index] > limit) {
+            MgStickRepeatIdleCnt[index] = limit;
+            MgStickRepeatOut[index] = 0;
+            mgStickRepDir[index] = dir;
+            MgStickRepeatTimer[index] = 0;
             return 0;
         }
-        D_800EBE18_minigame[index]++;
-        return D_800EC1BA_minigame[index];
+        MgStickRepeatTimer[index]++;
+        return MgStickRepeatOut[index];
     }
-    D_800EBE18_minigame[index]++;
-    D_800EC282_minigame[index] = 0;
-    if (D_800EC5DC_minigame[index] == dir) {
+    MgStickRepeatTimer[index]++;
+    MgStickRepeatIdleCnt[index] = 0;
+    if (mgStickRepDir[index] == dir) {
         scale = 2;
-        D_800EC28A_minigame[index] = D_800EBE18_minigame[index];
-        D_800EBE18_minigame[index] = 0;
+        D_800EC28A_minigame[index] = MgStickRepeatTimer[index];
+        MgStickRepeatTimer[index] = 0;
     }
-    diff = dir - D_800EBE20_minigame[index];
+    diff = dir - MgStickRepeatPrevDir[index];
     if ((diff < 0 ? -diff : diff) == 3) {
         diff = -diff;
     }
     sign = diff < 0 ? -1 : 1;
-    if (sign != 0 && sign != D_800EC1BA_minigame[index]) {
-        D_800EC1BA_minigame[index] = sign;
-        D_800EBE20_minigame[index] = dir;
-        D_800EC282_minigame[index] = 0;
-        D_800EC5DC_minigame[index] = dir;
-        D_800EBE18_minigame[index] = 0;
+    if (sign != 0 && sign != MgStickRepeatOut[index]) {
+        MgStickRepeatOut[index] = sign;
+        MgStickRepeatPrevDir[index] = dir;
+        MgStickRepeatIdleCnt[index] = 0;
+        mgStickRepDir[index] = dir;
+        MgStickRepeatTimer[index] = 0;
         return 0;
     }
-    D_800EBE18_minigame[index]++;
-    if (((D_800EBE20_minigame[index] + D_800EC1BA_minigame[index]) & 3) == dir) {
-        D_800EBE20_minigame[index] = dir;
-        return D_800EC1BA_minigame[index] * scale;
+    MgStickRepeatTimer[index]++;
+    if (((MgStickRepeatPrevDir[index] + MgStickRepeatOut[index]) & 3) == dir) {
+        MgStickRepeatPrevDir[index] = dir;
+        return MgStickRepeatOut[index] * scale;
     }
-    D_800EC1BA_minigame[index] = sign;
-    D_800EBE20_minigame[index] = dir;
-    D_800EC282_minigame[index] = 0;
-    D_800EBE18_minigame[index] = 0;
+    MgStickRepeatOut[index] = sign;
+    MgStickRepeatPrevDir[index] = dir;
+    MgStickRepeatIdleCnt[index] = 0;
+    MgStickRepeatTimer[index] = 0;
     return 0;
 }
 
@@ -826,7 +825,7 @@ void MgObjMtxUpdate(omObjData *obj) {
         Hu3DMtxRotApply(data->mtx, obj->rot.x, obj->rot.y, obj->rot.z);
     }
     if (data->flags & 0x100) {
-        func_8007DE20_main(HmfModelData[model].mtx, data->mtx, data->mtx);
+        guMtxCatF(HmfModelData[model].mtx, data->mtx, data->mtx);
     }
     Hu3DMtxInverse(data->mtx, data->invMtx);
 }
@@ -858,7 +857,7 @@ void MgObjMtxInvGet(f32 (*outMtx)[4], f32 (*outInvMtx)[4], Vec *pos, omObjData *
             Hu3DMtxRotApply(outMtx, rotX, rotY, rotZ);
         }
         if (data->flags & 0x100) {
-            func_8007DE20_main(HmfModelData[model].mtx, outMtx, outMtx);
+            guMtxCatF(HmfModelData[model].mtx, outMtx, outMtx);
         }
         Hu3DMtxInverse(outMtx, outInvMtx);
     }
@@ -1057,9 +1056,9 @@ void MgPlayerStumble(omObjData *obj, f32 x, f32 z) {
         work->airSpeedScale = 0.6f;
     }
     MgPlayerMotionSet(obj, 6);
-    if (abs(D_800CBB6E_main[work->padNo]) > 8 || abs(D_800D20A1_main[work->padNo]) > 8) {
-        stickX = D_800CBB6E_main[work->padNo];
-        stickY = D_800D20A1_main[work->padNo];
+    if (abs(HuPadStkX[work->padNo]) > 8 || abs(HuPadStkY[work->padNo]) > 8) {
+        stickX = HuPadStkX[work->padNo];
+        stickY = HuPadStkY[work->padNo];
         if (stickX > 60) {
             stickX = 60;
         }
@@ -1082,25 +1081,25 @@ void MgPlayerStumble(omObjData *obj, f32 x, f32 z) {
         stickX = stick >> 16;
         stickY = stick;
         work->rotY = atan2df(stickX, -stickY) + work->cameraYaw;
-        work->speed = D_800EB760_minigame;
+        work->speed = MgSpeedMax;
     } else {
         dirX = sindf(work->rotY);
         if (MgDirDot(dirX, cosdf(work->rotY), x, z) < 0.0f) {
-            work->speed = D_800EB760_minigame;
+            work->speed = MgSpeedMax;
         } else {
-            work->speed = -D_800EB760_minigame;
+            work->speed = -MgSpeedMax;
         }
     }
-    work->velY = -D_800EB744_minigame * 0.9f;
+    work->velY = -MgJumpSpeed * 0.9f;
     work->flags |= 8;
 }
 
 // Knocks a player forward or back from the hit side.
 void MgPlayerKnockback(MinigameSeWork *work, f32 x, f32 z) {
     if (MgDirDot(sindf(work->rotY), cosdf(work->rotY), x, z) >= 0.0f) {
-        work->speed = D_800EB764_minigame;
+        work->speed = MgSpeedRun;
     } else {
-        work->speed = -D_800EB764_minigame;
+        work->speed = -MgSpeedRun;
     }
     work->flags |= 8;
     MgPlayerSePlay(work, 7);
@@ -1128,7 +1127,7 @@ void MgModelVtxBufCopy(s16 model) {
 
     Hu3DModelVtxBufferCopy(model);
     hmf = HmfModelData[model].hmf;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         bcopy(hmf->unk40, hmf->unk44[i], hmf->unk18 * sizeof(Vtx));
     }
 }
@@ -1136,7 +1135,7 @@ void MgModelVtxBufCopy(s16 model) {
 // Bends a shadow model onto a sloped floor.
 void MgShadowConform(s16 modelNo, Vec *normal) {
     HmfModel *model = &HmfModelData[modelNo];
-    Vtx *dst = model->hmf->unk44[D_800D2008_main];
+    Vtx *dst = model->hmf->unk44[Hu3DBufNo];
     Vtx *src = model->hmf->unk40;
     f32 plane = normal->x * model->pos.x + normal->y * model->pos.y + normal->z * model->pos.z;
     f32 x;

@@ -15,7 +15,7 @@ typedef struct NameRecentMg {
     char unk_02[6];
     s8 recent[4][10];
 } NameRecentMg;
-extern NameRecentMg D_800CC4A0_main;
+extern NameRecentMg mbdMgCallHis;
 void MBDTelopMgTypeKill(void);
 
 extern u8 mbdMgCallListNumTbl[];
@@ -32,7 +32,7 @@ extern u16 mbdMgCallListY;
 extern s8 mbdMgCallMgTbl[];
 extern s8 mbdMgCallType;
 extern s8 mbdMgCallListGroup;
-extern s8 D_800CC3E0_main[];
+extern s8 mbdMgCallHisNo[];
 s32 MBDHelpWinPosCreate(s32, s32, s32);
 void MBDHelpWinKill(s32);
 s32 MBDPlayerComCheck(s32);
@@ -41,7 +41,7 @@ void MBDMgCallClose(void);
 void MBDMgCallCursorSprCreate(void);
 
 extern omObjData *mbdShopListObj;
-extern u32 D_800D2094_main;
+extern u32 nnRetraceCount;
 extern u32 mbdMgCallListTick;
 
 void MBDShopListOpen(s32);
@@ -109,9 +109,9 @@ void MBDMgCallListExec(omObjData *);
 
 // Tick sound, at most once every 4 frames.
 void MBDMgCallCursorFXPlay(void) {
-    if ((u32)D_800D2094_main >= (u32)(mbdMgCallListTick + 4)) {
+    if ((u32)nnRetraceCount >= (u32)(mbdMgCallListTick + 4)) {
         HuAudFXPlay(0x104);
-        mbdMgCallListTick = D_800D2094_main;
+        mbdMgCallListTick = nnRetraceCount;
     }
 }
 
@@ -246,9 +246,9 @@ void MBDMgCallListExec(omObjData *obj) {
             if (obj->work[3] != 0) {
                 obj->work[3]--;
             } else {
-                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[obj->work[2]];
-                D_800CC3E0_main[mbdMgCallType]++;
-                D_800CC3E0_main[mbdMgCallType] = D_800CC3E0_main[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
+                mbdMgCallHis.recent[mbdMgCallType][mbdMgCallHisNo[mbdMgCallType]] = mbdMgCallMgTbl[obj->work[2]];
+                mbdMgCallHisNo[mbdMgCallType]++;
+                mbdMgCallHisNo[mbdMgCallType] = mbdMgCallHisNo[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
                 GWMgNoSet(mbdMgCallMgTbl[obj->work[2]]);
                 if ((GwSystem.current_board_index != 6) || (mbdMgCallType == 1)) {
                     MBDTelopMgTypeKill();
@@ -367,7 +367,7 @@ void sMBDMgCallListMain(omObjData *obj) {
             if (mbdMgCallHelpWin1 == 0) {
                 if (MBDPlayerComCheck(GwSystem.current_player_index) != 0) {
                     mbdMgCallHelpWin1 = 1;
-                } else if (D_800C9520_main[GwPlayer[GwSystem.current_player_index].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[GwSystem.current_player_index].pad] & 0x8000) {
                     mbdMgCallHelpWin1 = 1;
                 }
             } else {
@@ -445,9 +445,9 @@ void sMBDMgCallListMain(omObjData *obj) {
             if (obj->work[3] != 0) {
                 obj->work[3]--;
             } else {
-                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[obj->work[2]];
-                D_800CC3E0_main[mbdMgCallType]++;
-                D_800CC3E0_main[mbdMgCallType] = D_800CC3E0_main[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
+                mbdMgCallHis.recent[mbdMgCallType][mbdMgCallHisNo[mbdMgCallType]] = mbdMgCallMgTbl[obj->work[2]];
+                mbdMgCallHisNo[mbdMgCallType]++;
+                mbdMgCallHisNo[mbdMgCallType] = mbdMgCallHisNo[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
                 GWMgNoSet(mbdMgCallMgTbl[obj->work[2]]);
                 if ((GwSystem.current_board_index != 6) || (mbdMgCallType == 1)) {
                     MBDHelpWinKill(mbdMgCallHelpWin2);
@@ -475,9 +475,9 @@ void MBDMgCallHisInit(void) {
 
     for (category = 0; category < 1; category++) {
         for (i = 0; i < 10; i++) {
-            D_800CC4A0_main.recent[category][i] = -1;
+            mbdMgCallHis.recent[category][i] = -1;
         }
-        D_800CC3E0_main[category] = 0;
+        mbdMgCallHisNo[category] = 0;
     }
 }
 
@@ -619,7 +619,7 @@ void MBDMgCallListShow(s32 listType) {
             }
             if (mode != 1) {
                 for (k = 0; k < mbdMgCallListRandMax[mode + ofs]; k++) {
-                    if (mbdMgCallMgTbl[i] == D_800CC4A0_main.recent[mode][k]) {
+                    if (mbdMgCallMgTbl[i] == mbdMgCallHis.recent[mode][k]) {
                         break;
                     }
                 }
@@ -756,7 +756,7 @@ void sMBDMgCallListProc(void) {
             }
             if (mode != 1) {
                 for (k = 0; k < mbdMgCallListRandMax[mode + ofs]; k++) {
-                    if (mbdMgCallMgTbl[i] == D_800CC4A0_main.recent[mode][k]) {
+                    if (mbdMgCallMgTbl[i] == mbdMgCallHis.recent[mode][k]) {
                         break;
                     }
                 }
@@ -979,7 +979,7 @@ void sMBDShopListModelProc(void) {
                     }
                     if (i != 2) {
                         for (i = 0; i < 2; i++) {
-                            if ((D_800D5558_main[GwPlayer[i].pad] & 0x8000) && !(GwPlayer[i].stat & 1)) {
+                            if ((HuPadBtnDown[GwPlayer[i].pad] & 0x8000) && !(GwPlayer[i].stat & 1)) {
                                 break;
                             }
                         }

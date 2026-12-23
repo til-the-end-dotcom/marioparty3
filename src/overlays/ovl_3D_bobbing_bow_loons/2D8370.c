@@ -78,14 +78,14 @@ void bobbingBowLoons_ExclaimCreate(void);
 void bobbingBowLoons_CameraInit(void);
 void Hu3DGridHitListInit(void *, s32);
 void MgFlowInit(void *);
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 extern s32 D_800EBE24_minigame;
 extern u8 bobbingBowLoons_FlowData[];
 extern s16 bobbingBowLoons_UnusedB06;
 
 extern f32 bobbingBowLoons_BalloonOfsX[];
 
-extern BblEsprite *D_800CD1DC_main;
+extern BblEsprite *espData;
 void HuScrollBgDraw(void);
 void HuScrollBgCreate(s32, s16, void *, f32, Vec *, Vec *);
 s16 espFileLoad(s32);
@@ -106,7 +106,7 @@ void bobbingBowLoons_ShootWaitStart(void);
 void bobbingBowLoons_PopStart(f32, f32);
 void bobbingBowLoons_BalloonBurstAll(void);
 extern omObjData *bobbingBowLoons_CloudObj;
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 void Hu3DModelObjAllAttrChange(s16, s32, s32);
 void Hu3DModelTexReplace(s16, char *, char *);
 void HuAudFXStopAll(void);
@@ -117,7 +117,7 @@ u8 MgFlowUpdate(omObjData *);
 void bobbingBowLoons_Init(void) {
     omInitObjMan(30, 10);
     Hu3DAnimInit(16);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
+    Hu3DGridHitListInit(MgFaceList, 64);
     HmfSprInit(64);
     bobbingBowLoons_CameraInit();
     omSysObjInit();
@@ -177,7 +177,7 @@ void bobbingBowLoons_BackCreate(void) {
     vecB.x = 0.0f;
     vecB.y = 0.0f;
     vecB.z = 0.0f;
-    HuScrollBgCreate(100, D_800CD1DC_main[sprite].unk04, HuScrollBgDraw, 30.0f, &vecA, &vecB);
+    HuScrollBgCreate(100, espData[sprite].unk04, HuScrollBgDraw, 30.0f, &vecA, &vecB);
     obj = omAddObj(80, 3, 0, -1, NULL);
     obj->model[0] = ModelRead3(0x5E0003, 0x6D9);
     obj->model[1] = Hu3DModelLink(obj->model[0]);
@@ -409,7 +409,7 @@ void bobbingBowLoons_ExitMain(void) {
 void bobbingBowLoons_Main(omObjData *obj) {
     f32 hitFrames[8] = { 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f };
 
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         HuAudFXStopAll();
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
@@ -616,9 +616,9 @@ typedef struct BblSprSlot {
     /* 0x00 */ u16 model;
     /* 0x02 */ char unk02[0x22];
 } BblSprSlot; // sizeof 0x24
-extern BblSprSlot *D_800CBB60_main;
-extern u16 D_800A11D0_main[];
-extern u16 D_800A11DC_main[];
+extern BblSprSlot *HmfSprData;
+extern u16 mgItemTbl[];
+extern u16 mgItemOddsTbl[];
 extern s32 bobbingBowLoons_ComTarget;
 void bobbingBowLoons_PrizeMain(omObjData *);
 
@@ -647,13 +647,13 @@ void bobbingBowLoons_PrizeCreate(void) {
         count[i] = 0;
     }
     for (i = 0; i < 5; i++) {
-        item = D_800A11D0_main[4 - i];
+        item = mgItemTbl[4 - i];
         count[item]++;
         bobbingBowLoons_PrizeItem[i] = item;
         data = DataRead(files[item] | 0x210000);
         spr = HmfSprModelCreate(data, 0x699, 8);
         DataClose(data);
-        obj->model[i] = D_800CBB60_main[spr].model;
+        obj->model[i] = HmfSprData[spr].model;
         prizes->x[i] = balloons->x[i];
         prizes->y[i] = balloons->y[i];
         prizes->z[i] = balloons->z[i] - 2.0f;
@@ -672,10 +672,10 @@ void bobbingBowLoons_PrizeCreate(void) {
     if (GwPlayer[bobbingBowLoons_PlayerNo].stat & 1) {
         item = (u8)(rand8() % 100);
         for (j = 0, total = 0; j < 5; j++) {
-            if (item >= total && item < total + D_800A11DC_main[j]) {
+            if (item >= total && item < total + mgItemOddsTbl[j]) {
                 break;
             }
-            total += D_800A11DC_main[j];
+            total += mgItemOddsTbl[j];
         }
         if (j == 5) {
             j = 4;
@@ -1030,7 +1030,7 @@ void bobbingBowLoons_ShootWaitProc(void) {
                     break;
                 }
             }
-        } else if (D_800D5558_main[GwPlayer[bobbingBowLoons_PlayerNo].pad] & 0x8000) {
+        } else if (HuPadBtnDown[GwPlayer[bobbingBowLoons_PlayerNo].pad] & 0x8000) {
             bobbingBowLoons_ArrowState = 3;
             break;
         }
@@ -1153,7 +1153,7 @@ void bobbingBowLoons_BurstMain(omObjData *obj) {
     for (i = 1; i < 5; i++) {
         Hu3DModelPosSet(obj->model[i], pos->x[i], pos->y[i], pos->z[i]);
     }
-    if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
         for (i = 0; i < 5; i++) {
             Hu3DModelAttrChange(obj->model[i], 4, 4);
         }

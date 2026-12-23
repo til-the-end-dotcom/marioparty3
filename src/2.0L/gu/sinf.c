@@ -13,7 +13,7 @@ typedef union {
     float f;
 } fu;
 
-extern float D_800A8700_main;
+extern float __libm_qnan_f;
 
 #define ROUND(d) (int)(((d) >= 0.0) ? ((d) + 0.5) : ((d)-0.5))
 
@@ -72,7 +72,7 @@ float sinf(float x) {
     }
 
     if (x != x) {
-        return D_800A8700_main;
+        return __libm_qnan_f;
     }
     return zero.f;
 }

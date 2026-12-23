@@ -93,7 +93,7 @@ typedef struct {
 extern UnkStruct_800D1FCC *HuTexTbl;
 
 extern HmfData_Unk84_Entry2 HuTexDefault;
-extern u8 D_800CCF85_main;
+extern u8 HmfLoadFlags;
 s32 HmfStringHash(char *name);
 void HuTexAnimInit(void);
 s32 HmfStringGet(char *hmf, char *buf, s16 offset);
@@ -113,7 +113,7 @@ void HuTexInit(void) {
     for (i = 0; i < 128; i++) {
         HuPalTbl[i].unk20 = 0;
     }
-    D_800CCF85_main = 0;
+    HmfLoadFlags = 0;
     HuTexAnimInit();
 }
 
@@ -130,7 +130,7 @@ void HuTexLoadPal(UnkTexLoad32160 *load);
 void HuMemDelayedFree(void *data);
 
 // Register every "BMP1" chunk of a model file (after its palettes). A texture with the same name and id
-// is shared, and is only converted again if D_800CCF85_main bit 2 is set.
+// is shared, and is only converted again if HmfLoadFlags bit 2 is set.
 void HuTexLoadBmp(UnkTexLoad32160 *file) {
     char name[32];
     u8 *chunk;
@@ -167,7 +167,7 @@ void HuTexLoadBmp(UnkTexLoad32160 *file) {
             HuTexSetup(chunk, file, tex);
         } else {
             tex = &HuTexTbl[i];
-            if (D_800CCF85_main & 2) {
+            if (HmfLoadFlags & 2) {
                 HuMemDelayedFree(tex->unk28);
                 tex->unk2C = file;
                 HuTexSetup(chunk, file, tex);
@@ -384,7 +384,7 @@ void HuTexLoadPal(UnkTexLoad32160 *file) {
             HuPalSetup(chunk, (s32)file, pal);
         } else {
             pal = &HuPalTbl[i];
-            if (D_800CCF85_main & 2) {
+            if (HmfLoadFlags & 2) {
                 HuMemDelayedFree(pal->unk28);
                 pal->unk24 = (s32)file;
                 HuPalSetup(chunk, (s32)file, pal);

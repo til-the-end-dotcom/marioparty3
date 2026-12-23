@@ -44,7 +44,7 @@ s16 MBDWinCreate(s16 portrait, s16 *size, s16 y) {
         }
     }
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(result, 0x40, 0x40);
     }
 
@@ -60,7 +60,7 @@ void MBDWinOpen(s32 mesNo) {
     winId = HuWinPortraitCreate(-1, 0, 0, size[0], size[1], 2);
     mbdWinId = winId;
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(winId, 0x40, 0x40);
     }
 
@@ -94,7 +94,7 @@ void MBDWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 s
     winId = HuWinPortraitCreate(-1, 0, 0, size[0], size[1], 2);
     mbdWinId = winId;
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(winId, 0x40, 0x40);
     }
     if (str0 != NULL) {
@@ -136,7 +136,7 @@ void MBDDlgWinExecCenter(s32 mesNo) {
     winId = HuWinPortraitCreate(-1, 0, 0, size[0], size[1], 2);
     mbdDlgWinId = winId;
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(winId, 0x40, 0x40);
     }
 
@@ -280,7 +280,7 @@ void MBDDlgWinInsertCreateYAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 
 
 // Wait for the current player to answer.
 void MBDDlgWinPromptWait(void) {
-    D_800CC69C_main[mbdDlgWinId].unk20 = 1;
+    HuWinData[mbdDlgWinId].unk20 = 1;
     HuPrcVSleep();
     sMBDDlgWinTextWait(mbdDlgWinId, GwSystem.current_player_index);
 }
@@ -288,7 +288,7 @@ void MBDDlgWinPromptWait(void) {
 // Same, for a window any player can close.
 void MBDDlgWinPromptWaitAny(void) {
     mbdWinAnyPlayerF = 1;
-    D_800CC69C_main[mbdDlgWinId].unk20 = 1;
+    HuWinData[mbdDlgWinId].unk20 = 1;
     HuPrcVSleep();
     sMBDDlgWinTextWait(mbdDlgWinId, GwSystem.current_player_index);
     mbdWinAnyPlayerF = 0;

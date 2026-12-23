@@ -1,5 +1,5 @@
 #include "common.h"
-extern u8 D_800D09A8_main;
+extern u8 SLCommonBuf;
 extern Vec option_Screen1ViewPos1;
 extern Vec option_Screen1ViewTarget1;
 extern Vec option_Screen1ViewPos2;
@@ -211,7 +211,7 @@ void option_VoiceWait(omObjData *);
 extern Vec option_StartCameraPos;
 extern Vec option_StartCameraTarget;
 extern Vec option_StartCameraUp;
-extern s8 D_800D2132_main;
+extern s8 pauseInfoDispF;
 void Hu3DFrameStepSet(f32);
 void option_CameraModelProc(void);
 s32 option_CameraGet(Vec *, Vec *, Vec *);
@@ -302,7 +302,7 @@ typedef struct MusicTestTable {
     SoundTestPage page[12];
 } MusicTestTable;
 extern const MusicTestTable option_MusicTestList;
-extern u16 D_800D1244_main;
+extern u16 HuPadBtnRep;
 void option_CursorSlide(s32, s32, s32, s32, s32);
 s32 option_MgMusicUnlockCheck(void);
 s32 option_ButtonsGet(s32 pad);
@@ -623,7 +623,7 @@ void option_ModelMotionTimeSet(s32 index, s32 frame) {
 
 // Wait for a model's motion to end.
 void option_ModelMotionWait(s32 index) {
-    while (HmfModelData[option_ModelTbl[index].model].unk40 != D_800CCF58_main[HmfModelData[option_ModelTbl[index].model].unk02].unk02) {
+    while (HmfModelData[option_ModelTbl[index].model].unk40 != Hu3DMotionData[HmfModelData[option_ModelTbl[index].model].unk02].unk02) {
         HuPrcVSleep();
     }
 }
@@ -632,7 +632,7 @@ void option_ModelMotionWait(s32 index) {
 s32 option_ModelMotionEndCheck(s32 index) {
     s16 model = option_ModelTbl[index].model;
 
-    if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         return 1;
     }
     return 0;
@@ -937,7 +937,7 @@ void option_WinMesWait(s32 index) {
 void option_PadWait(s32 buttons) {
     do {
         HuPrcVSleep();
-    } while (!(buttons & *D_800D5558_main));
+    } while (!(buttons & *HuPadBtnDown));
 }
 
 // Set the attribute of a window.
@@ -959,11 +959,11 @@ u16 option_DebugAdjust(s32 value) {
 
     HuPrcSleep(3);
     while (TRUE) {
-        if (D_800D5558_main[0] & 0xD010) {
+        if (HuPadBtnDown[0] & 0xD010) {
             sprintf(buf, "\n%d\n", value);
             break;
         }
-        if (D_800D5558_main[0] & 0x2000) {
+        if (HuPadBtnDown[0] & 0x2000) {
             cam = *(Option2DebugCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
             sprintf(buf, "POS:%4.2f,%4.2f,%4.2f", cam->pos.x, cam->pos.y, cam->pos.z);
             print8(16, 180, buf);
@@ -977,7 +977,7 @@ u16 option_DebugAdjust(s32 value) {
         }
         HuPrcVSleep();
     }
-    return D_800D5558_main[0];
+    return HuPadBtnDown[0];
 }
 
 // Move a sprite.
@@ -1118,7 +1118,7 @@ void option_SoundRoomSceneCreate(void) {
     option_MotionLoad(0x12, 0xE0018, 0);
     option_MotionLoad(0x13, 0xE001A, 0);
     option_MotionLoad(0x14, 0xE001B, 0);
-    if (!(D_800D09A8_main & 1)) {
+    if (!(SLCommonBuf & 1)) {
         option_SceneModelMotionChange(4, 0x12, 0);
         option_SceneModelMotionSet(4, 7);
         option_SceneModelAttrSet(4, 2);
@@ -1312,8 +1312,8 @@ extern s32 option_StickHeld;
 
 // Turn a tilt of the stick into a button press, once per tilt.
 s32 option_StickButtonsGet(s32 pad) {
-    int sx = D_800CBB6E_main[pad];
-    int sy = D_800D20A1_main[pad];
+    int sx = HuPadStkX[pad];
+    int sy = HuPadStkY[pad];
     s32 ax;
     s32 ay;
     s32 dir;
@@ -1338,7 +1338,7 @@ s32 option_StickButtonsGet(s32 pad) {
 
 // Get the buttons pressed on a controller.
 s32 option_ButtonsGet(s32 pad) {
-    return (u16)D_800D0590_main[pad];
+    return (u16)ContBtnRep[pad];
 }
 
 // Get the model of a slot.

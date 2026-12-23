@@ -6,7 +6,7 @@ void espAttrSet(u16, s32);
 void msetup_StoryMain(void);
 
 f32 HuSprPos3DSet(s16, s16, s16, f32, f32, f32);
-extern s16 D_800D418E_main;
+extern s16 Hu3DCamBufNo;
 
 // Place a sprite at a 3D position, scaled by its distance.
 void msetup_SprPos3DSet(s16 grp, s16 mem, s16 cam, f32 x, f32 y, f32 z, f32 scale) {
@@ -18,8 +18,8 @@ void msetup_SprPos3DSet(s16 grp, s16 mem, s16 cam, f32 x, f32 y, f32 z, f32 scal
     c = &gCameraList[cam];
     d = HuSprPos3DSet(grp, mem, cam, x, y, z);
     if (d != 0.0) {
-        spr->unk_60 = c->viewports[D_800D418E_main].vp.vscale[0] * scale / 4.0 / d / 1.3333333730697632;
-        spr->unk_64 = c->viewports[D_800D418E_main].vp.vscale[1] * scale / 4.0 / d;
+        spr->unk_60 = c->viewports[Hu3DCamBufNo].vp.vscale[0] * scale / 4.0 / d / 1.3333333730697632;
+        spr->unk_64 = c->viewports[Hu3DCamBufNo].vp.vscale[1] * scale / 4.0 / d;
     }
 }
 
@@ -505,7 +505,7 @@ void msetup_StoryMain(void) {
     s16 last;
     u16 chr;
 
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     msetup_CameraSet(msetup_StoryCamera);
     for (i = 0; i < 6; i++) {
         b[6] = -1;
@@ -547,7 +547,7 @@ void msetup_StoryMain(void) {
         HuPrcVSleep();
     }
     state = 0;
-    D_800CD280_main = 0;
+    Hu3DBGColorF = 0;
     while (TRUE) {
         switch (state) {
             case 0:

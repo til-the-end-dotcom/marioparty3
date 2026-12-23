@@ -47,20 +47,20 @@ extern u8 D_800A1590_main[];
 extern s16 D_800A159C_main[];
 extern u8 *D_800A1610_main[];
 extern u8 D_800A1630_main[];
-extern u8 D_800A1640_main[][4];
-extern s16 D_800B2340_main[3];
-extern s16 D_800B2344_main;
+extern u8 HuAuraColorTbl[][4];
+extern s16 pauseInfoWinId[3];
+extern s16 pauseInfoBodyWinId;
 extern CharVoicePending D_800B2350_main[];
-extern omObjData *D_800B2390_main;
-extern f32 D_800B23A0_main;
-extern f32 D_800B23A4_main;
-extern f32 D_800B23A8_main;
-extern u16 D_800CE214_main;
-extern Process *D_800CE298_main;
-extern s16 D_800D0A38_main;
-extern u8 D_800D2008_main;
-extern s8 D_800D2132_main;
-extern s16 D_800D6ADA_main;
+extern omObjData *CharVoiceObj;
+extern f32 HuAuraScaleR;
+extern f32 HuAuraScaleG;
+extern f32 HuAuraScaleB;
+extern u16 omSysPauseF;
+extern Process *pauseInfoProc;
+extern s16 pauseInfoSprRes;
+extern u8 Hu3DBufNo;
+extern s8 pauseInfoDispF;
+extern s16 HuPauseInfoSprGrp;
 
 // Clears every player's minigame coins, except in minigame type 6.
 void MGCoinsReset(void) {
@@ -79,8 +79,8 @@ void MGCoinsReset(void) {
 
 // Starts the process that shows the minigame's information on the pause screen.
 void PauseInfoCreate(void) {
-    D_800CE298_main = omAddPrcObj(PauseInfoProc, 0x3FFF, 0x800, 0);
-    omPrcSetStatBit(D_800CE298_main, 0xA0);
+    pauseInfoProc = omAddPrcObj(PauseInfoProc, 0x3FFF, 0x800, 0);
+    omPrcSetStatBit(pauseInfoProc, 0xA0);
 }
 
 // Draws the header image, two text windows and a button hint.
@@ -97,7 +97,7 @@ void PauseInfoProc(void) {
     s16 i;
 
     HuPrcSleep(2);
-    D_800CB99C_main = 1;
+    HuWinPauseF = 1;
     gameNo = GwSystem.minigame_index - 1;
     mes[0] = D_800A6D44_main[gameNo].unk_06;
     mes[1] = D_800A6D44_main[gameNo].unk_08;
@@ -114,32 +114,32 @@ void PauseInfoProc(void) {
         mesNum = 0;
     }
     data = DataRead(0xC008F);
-    D_800D0A38_main = HuSprResRead(data);
-    D_800D6ADA_main = HuSprGrpCreate(1, 5);
+    pauseInfoSprRes = HuSprResRead(data);
+    HuPauseInfoSprGrp = HuSprGrpCreate(1, 5);
     DataClose(data);
-    HuSprResSet(D_800D6ADA_main, 0, D_800D0A38_main, 0);
-    HuSprAttrSet(D_800D6ADA_main, 0, 0x01001000);
-    HuSprPosSet(D_800D6ADA_main, 0, 0xA0, y - 20);
-    HuSprPriSet(D_800D6ADA_main, 0, 1);
-    for (i = 0; i < ARRAY_COUNT(D_800B2340_main) - 1; i++) {
-        D_800B2340_main[i] = PauseInfoWindowCreate(0x3C, y + i * 0x41);
+    HuSprResSet(HuPauseInfoSprGrp, 0, pauseInfoSprRes, 0);
+    HuSprAttrSet(HuPauseInfoSprGrp, 0, 0x01001000);
+    HuSprPosSet(HuPauseInfoSprGrp, 0, 0xA0, y - 20);
+    HuSprPriSet(HuPauseInfoSprGrp, 0, 1);
+    for (i = 0; i < ARRAY_COUNT(pauseInfoWinId) - 1; i++) {
+        pauseInfoWinId[i] = PauseInfoWindowCreate(0x3C, y + i * 0x41);
     }
-    for (i = 0; i < ARRAY_COUNT(D_800B2340_main) - 1; i++) {
-        PauseInfoFacesSet(D_800B2340_main[i], gameNo);
+    for (i = 0; i < ARRAY_COUNT(pauseInfoWinId) - 1; i++) {
+        PauseInfoFacesSet(pauseInfoWinId[i], gameNo);
         if (mesNum <= i + page * 2) {
-            HuWinDispOff(D_800B2340_main[i]);
+            HuWinDispOff(pauseInfoWinId[i]);
         } else {
-            HuWinDispOn(D_800B2340_main[i]);
-            HuWinMesSet(D_800B2340_main[i], mes[i + page * 2], -1, -1);
+            HuWinDispOn(pauseInfoWinId[i]);
+            HuWinMesSet(pauseInfoWinId[i], mes[i + page * 2], -1, -1);
         }
     }
     if (mesNum < 3) {
         HuWinMesMaxSizeGet(1, size, 0x3919);
-        D_800B2344_main = win = HuWinCreate((0x140 - size[0]) / 2, 0xE0 - size[1], size[0], size[1], 0, 0);
+        pauseInfoBodyWinId = win = HuWinCreate((0x140 - size[0]) / 2, 0xE0 - size[1], size[0], size[1], 0, 0);
         HuWinMesSet(win, 0x3919, -1, -1);
     } else {
         HuWinMesMaxSizeGet(1, size, 0x3918);
-        D_800B2344_main = win = HuWinCreate((0x140 - size[0]) / 2, 0xE0 - size[1], size[0], size[1], 0, 0);
+        pauseInfoBodyWinId = win = HuWinCreate((0x140 - size[0]) / 2, 0xE0 - size[1], size[0], size[1], 0, 0);
         HuWinMesSet(win, 0x3918, -1, -1);
     }
     HuWinMesColSet(win, 0);
@@ -149,17 +149,17 @@ void PauseInfoProc(void) {
     HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
     HuPrcVSleep();
     HuAudFXPlay(6);
-    D_800D2132_main = 1;
+    pauseInfoDispF = 1;
     while (omPauseChk() != 0) {
-        if (mesNum >= 3 && (D_800C9520_main[0] & 0x300)) {
+        if (mesNum >= 3 && (ContBtnDown[0] & 0x300)) {
             page ^= 1;
             for (i = 0; i < 2; i++) {
-                PauseInfoFacesSet(D_800B2340_main[i], gameNo);
+                PauseInfoFacesSet(pauseInfoWinId[i], gameNo);
                 if (mesNum <= i + page * 2) {
-                    HuWinDispOff(D_800B2340_main[i]);
+                    HuWinDispOff(pauseInfoWinId[i]);
                 } else {
-                    HuWinDispOn(D_800B2340_main[i]);
-                    HuWinMesSet(D_800B2340_main[i], mes[i + page * 2], -1, -1);
+                    HuWinDispOn(pauseInfoWinId[i]);
+                    HuWinMesSet(pauseInfoWinId[i], mes[i + page * 2], -1, -1);
                 }
             }
         }
@@ -198,14 +198,14 @@ void PauseInfoFacesSet(s16 win, s16 gameNo) {
 void PauseInfoKill(void) {
     s16 i;
 
-    HuSprGrpKill(D_800D6ADA_main);
-    HuSprKill(D_800D0A38_main);
-    if (D_800CE214_main == 0) {
-        for (i = 0; i < ARRAY_COUNT(D_800B2340_main); i++) {
-            HuWinKill(D_800B2340_main[i]);
+    HuSprGrpKill(HuPauseInfoSprGrp);
+    HuSprKill(pauseInfoSprRes);
+    if (omSysPauseF == 0) {
+        for (i = 0; i < ARRAY_COUNT(pauseInfoWinId); i++) {
+            HuWinKill(pauseInfoWinId[i]);
         }
     }
-    omDelPrcObj(D_800CE298_main);
+    omDelPrcObj(pauseInfoProc);
 }
 
 // Creates one of the pause screen's text windows and returns its id.
@@ -215,7 +215,7 @@ s16 PauseInfoWindowCreate(s16 x, s16 y) {
 
     win = HuWinCreate(x, y, 0xC8, 0x3C, 0, 0);
     HuWinPriSet(win, 0);
-    window = &D_800CC69C_main[win];
+    window = &HuWinData[win];
     window->unk_29 = 0;
     window->unk_2A = 1;
     HuWinMesSpeedSet(win, 0);
@@ -245,7 +245,7 @@ s32 CharVoiceLineFind(s32 code) {
 void CharVoiceInit(void) {
     s32 i;
 
-    D_800B2390_main = NULL;
+    CharVoiceObj = NULL;
     for (i = 0; i < 8; i++) {
         D_800B2350_main[i].soundId = -1;
     }
@@ -362,12 +362,12 @@ omObjData *CharVoicePlayEx(u32 code, s16 pan, s16 vol, s16 channel) {
         D_800B2350_main[chr].channel = channel;
         D_800B2350_main[chr].chr = line.chr;
         D_800B2350_main[chr].delay = line.delay;
-        if (D_800B2390_main == NULL) {
-            D_800B2390_main = omAddObj(32000, 0, 0, -1, CharVoiceUpdate);
-            D_800B2390_main->work[0] = 0;
+        if (CharVoiceObj == NULL) {
+            CharVoiceObj = omAddObj(32000, 0, 0, -1, CharVoiceUpdate);
+            CharVoiceObj->work[0] = 0;
         }
     }
-    return D_800B2390_main;
+    return CharVoiceObj;
 }
 
 // Starts a color animation on a model's "aura" part; speed is how fast the bands move.
@@ -396,7 +396,7 @@ void HuAuraCreate(s16 modelNo, s16 speed) {
     work->objNo = objNo;
     work->speed = speed;
     HmfModelData[modelNo].unkBC = (void *)process; // TODO: is unkBC just a void* data?
-    D_800B23A0_main = D_800B23A4_main = D_800B23A8_main = 1.0f;
+    HuAuraScaleR = HuAuraScaleG = HuAuraScaleB = 1.0f;
 }
 
 // HuAuraCreate at speed 5.
@@ -413,7 +413,7 @@ void HuAuraProc(void) {
     s16 vtxStart = hmf->unk60[work->objNo].unk28;
 
     while (TRUE) {
-        Vtx *vtx = &hmf->unk44[D_800D2008_main][vtxStart];
+        Vtx *vtx = &hmf->unk44[Hu3DBufNo][vtxStart];
         s16 i;
 
         for (i = 0; i < vtxNum; i++, vtx++) {
@@ -424,14 +424,14 @@ void HuAuraProc(void) {
             f32 whole = (s16)dist;
             f32 blend = ((s16)dist % 30) / 30.0f;
             s16 band = (s16)(whole / 30.0f) % 8;
-            s32 r = D_800A1640_main[band][0];
-            s32 g = D_800A1640_main[band][1];
-            s32 b = D_800A1640_main[band][2];
+            s32 r = HuAuraColorTbl[band][0];
+            s32 g = HuAuraColorTbl[band][1];
+            s32 b = HuAuraColorTbl[band][2];
             s16 next = (band + 1) % 8;
 
-            vtx->v.cn[0] = (s32)((D_800A1640_main[next][0] * blend + (1.0f - blend) * r) * D_800B23A0_main);
-            vtx->v.cn[1] = (s32)((D_800A1640_main[next][1] * blend + (1.0f - blend) * g) * D_800B23A4_main);
-            vtx->v.cn[2] = (s32)((D_800A1640_main[next][2] * blend + (1.0f - blend) * b) * D_800B23A8_main);
+            vtx->v.cn[0] = (s32)((HuAuraColorTbl[next][0] * blend + (1.0f - blend) * r) * HuAuraScaleR);
+            vtx->v.cn[1] = (s32)((HuAuraColorTbl[next][1] * blend + (1.0f - blend) * g) * HuAuraScaleG);
+            vtx->v.cn[2] = (s32)((HuAuraColorTbl[next][2] * blend + (1.0f - blend) * b) * HuAuraScaleB);
         }
         phase += work->speed;
         if (phase > 240) {
@@ -453,9 +453,9 @@ void HuAuraKill(s16 modelNo) {
 
 // Scales the aura's red, green and blue (shared by every aura; the first argument is unused).
 void HuAuraColorScaleSet(s32 unused, f32 r, f32 g, f32 b) {
-    D_800B23A0_main = r;
-    D_800B23A4_main = g;
-    D_800B23A8_main = b;
+    HuAuraScaleR = r;
+    HuAuraScaleG = g;
+    HuAuraScaleB = b;
 }
 
 const char D_800A7A28_main[] = "CAME";

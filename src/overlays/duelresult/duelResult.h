@@ -252,7 +252,7 @@ extern s16 duelResult_FaceAnimSlot;
 extern MotionLinkWork *HmfAnimTbl;
 extern s16 duelResult_FaceAnimId;
 extern s32 duelResult_CloudGoneF[6];
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 extern Object *duelResult_Host;
 extern omObjData *duelResult_PulseObjs[];
 extern DuelResultSprSlot duelResult_CoinCountGroups[];

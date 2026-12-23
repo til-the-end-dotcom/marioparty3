@@ -17,8 +17,8 @@ void mesChk_Init() {
     omSetStatBit(camObj, 0xA0);
     if (omdispinfo != 0) {
         omdispinfo = 0;
-        pfWinClose(D_800A1786_main);
-        D_800A1786_main = -1;
+        pfWinClose(omDbgWinNo);
+        omDbgWinNo = -1;
     }
     omAddObj(0x2710, 0, 0, -1, mesChk_CheckExit);
     HmfLightMaxSet(3);
@@ -30,7 +30,7 @@ void mesChk_Init() {
     omAddPrcObj(mesChk_MainProc, 0x3F00, 0x800, 0);
     omAddPrcObj(mesChk_BackModelProc, 0x3F00, 0x800, 0);
     WipeCreateIn(0, 0);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     Hu3DBGColorSet(0xFF, 0xFF, 0xFF);
 }
 
@@ -141,21 +141,21 @@ void mesChk_ViewMessages(void) {
             while (HuWinStatGet(mesWin) != 0) {
                 HuPrcVSleep();
             }
-            if (D_800CC69C_main[mesWin].unk_30 != 0) {
+            if (HuWinData[mesWin].unk_30 != 0) {
                 HuWinChoiceWait(mesWin, 0, 0);
             } else if (noWaitF == 0) {
-                while (!(D_800D5558_main[0] & 0xC03F)) {
+                while (!(HuPadBtnDown[0] & 0xC03F)) {
                     HuPrcVSleep();
                 }
             }
-            if ((D_800CC69C_main[mesWin].unkA8 & 0x4000) || (D_800D5558_main[0] & 0x4000)) {
+            if ((HuWinData[mesWin].unkA8 & 0x4000) || (HuPadBtnDown[0] & 0x4000)) {
                 if (entry->start < mesNum) {
                     mesNum -= 2;
                 } else {
                     mesNum -= 1;
                 }
             }
-            if ((D_800CC69C_main[mesWin].unkA8 & 8) || (D_800D5558_main[0] & 8)) {
+            if ((HuWinData[mesWin].unkA8 & 8) || (HuPadBtnDown[0] & 8)) {
                 if (group != 0) {
                     group -= 2;
                 } else {
@@ -163,10 +163,10 @@ void mesChk_ViewMessages(void) {
                 }
                 break;
             }
-            if ((D_800CC69C_main[mesWin].unkA8 & 4) || (D_800D5558_main[0] & 4)) {
+            if ((HuWinData[mesWin].unkA8 & 4) || (HuPadBtnDown[0] & 4)) {
                 break;
             }
-            if ((D_800CC69C_main[mesWin].unkA8 & 2) || (D_800D5558_main[0] & 2)) {
+            if ((HuWinData[mesWin].unkA8 & 2) || (HuPadBtnDown[0] & 2)) {
                 if (group - 5 >= 0) {
                     group -= 6;
                 } else {
@@ -174,7 +174,7 @@ void mesChk_ViewMessages(void) {
                 }
                 break;
             }
-            if ((D_800CC69C_main[mesWin].unkA8 & 1) || (D_800D5558_main[0] & 1)) {
+            if ((HuWinData[mesWin].unkA8 & 1) || (HuPadBtnDown[0] & 1)) {
                 if (group + 5 < groupNum) {
                     group += 4;
                 } else {
@@ -182,14 +182,14 @@ void mesChk_ViewMessages(void) {
                 }
                 break;
             }
-            if ((D_800CDA7C_main[0] & 0x30) == 0x30) {
+            if ((HuPadBtn[0] & 0x30) == 0x30) {
                 doneF = 1;
                 break;
             }
             mesNum++;
         }
         HuWinKill(mesWin);
-        D_800CC69C_main[mesWin].unkA8 = 0;
+        HuWinData[mesWin].unkA8 = 0;
         group++;
         if (group >= groupNum) {
             group--;
@@ -197,9 +197,9 @@ void mesChk_ViewMessages(void) {
     } while (doneF == 0);
 }
 
-// Starts fading out once the viewer has ended or D_800D530C_main is set.
+// Starts fading out once the viewer has ended or omSysExitReq is set.
 void mesChk_CheckExit(omObjData *obj) {
-    if ((mesChk_ExitF != 0) || (D_800D530C_main != 0)) {
+    if ((mesChk_ExitF != 0) || (omSysExitReq != 0)) {
         WipeCreateOut(0, 8);
         obj->func = &mesChk_ExitWait;
         HuAudSeqFadeOut(0x3C);
@@ -232,7 +232,7 @@ void mesChk_BackModelProc(void) {
             break;
         }
         Hu3DMotionBakeSet(model, handle, frame);
-        if (frame >= D_800CCF58_main[HmfModelData[motion].unk02].unk02) {
+        if (frame >= Hu3DMotionData[HmfModelData[motion].unk02].unk02) {
             frame = 0;
         }
         frame += 2;

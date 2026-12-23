@@ -33,21 +33,21 @@ typedef struct {
     /* 0x22 */ char unk22[2];
 } D_800CD1DC_main_Struct; // Size 0x24
 
-extern u16 D_800C951C_main; // number of slots
-extern u16 D_800CB8BC_main; // slots in use
-extern D_800CD1DC_main_Struct *D_800CD1DC_main; // slot array
-extern s16 D_800D5438_main; // first free slot
+extern u16 espMax; // number of slots
+extern u16 espNum; // slots in use
+extern D_800CD1DC_main_Struct *espData; // slot array
+extern s16 espFreeSlot; // first free slot
 
 // Set up the sprite system and 256 free slots.
 void espInit(void) {
     u16 i;
 
     HuSprInit();
-    D_800CD1DC_main = HuMemAlloc(0x100 * sizeof(D_800CD1DC_main_Struct));
-    D_800C951C_main = 0x100;
-    D_800CB8BC_main = 0;
+    espData = HuMemAlloc(0x100 * sizeof(D_800CD1DC_main_Struct));
+    espMax = 0x100;
+    espNum = 0;
     for (i = 0; i < 0x100; i++) {
-        D_800CD1DC_main_Struct *slot = &D_800CD1DC_main[i];
+        D_800CD1DC_main_Struct *slot = &espData[i];
 
         slot->flags = 0;
         slot->nextFree = i + 1;
@@ -55,7 +55,7 @@ void espInit(void) {
         slot->alpha = 0xFF;
         slot->alphaStep = 0;
     }
-    D_800D5438_main = 0;
+    espFreeSlot = 0;
 }
 
 // Load a sprite file from the data archive and register it. Returns its file id.
@@ -75,11 +75,11 @@ typedef struct UnkSprPal {
     /* 0x10 */ char unk10[0xA];
     /* 0x1A */ u16 count;
 } UnkSprPal;
-extern UnkSprPal *D_800C9530_main[];
+extern UnkSprPal *HuSprResTbl[];
 
 // Multiply every color in a sprite file's palette by r, g, b.
 void espFilePaletteScale(s16 id, f32 r, f32 g, f32 b) {
-    UnkSprPal *spr = D_800C9530_main[id];
+    UnkSprPal *spr = HuSprResTbl[id];
     u16 *pal = spr->pal;
     s32 i;
     u16 cr;
@@ -103,8 +103,8 @@ void espFilePaletteScale(s16 id, f32 r, f32 g, f32 b) {
 // Shut down the sprite system and free the slots.
 void espClose() {
     HuSprClose();
-    HuMemFree(D_800CD1DC_main);
-    D_800CD1DC_main = NULL;
+    HuMemFree(espData);
+    espData = NULL;
 }
 
 // Send each used slot's position to its sprite and advance any fade.
@@ -113,12 +113,12 @@ void espUpdate(void) {
     s16 group;
     s32 i;
 
-    if (D_800CD1DC_main == NULL) {
+    if (espData == NULL) {
         return;
     }
-    for (i = 0; i < D_800C951C_main; i++) {
-        if (D_800CD1DC_main[i].flags & ESPRITE_IN_USE) {
-            sprite = &D_800CD1DC_main[i];
+    for (i = 0; i < espMax; i++) {
+        if (espData[i].flags & ESPRITE_IN_USE) {
+            sprite = &espData[i];
             group = sprite->groupId;
             HuSprPosSet(group, 0, sprite->x, sprite->y);
             if (sprite->flags & ESPRITE_FADING) {
@@ -143,19 +143,19 @@ void espUpdate(void) {
 
 // Show a sprite (clears the hidden attribute).
 void espDispOn(u16 spriteId) {
-    HuSprAttrReset(D_800CD1DC_main[spriteId].groupId, 0, 0x8000);
+    HuSprAttrReset(espData[spriteId].groupId, 0, 0x8000);
 }
 
 // Hide a sprite.
 void espDispOff(u16 spriteId) {
-    HuSprAttrSet(D_800CD1DC_main[spriteId].groupId, 0, 0x8000);
+    HuSprAttrSet(espData[spriteId].groupId, 0, 0x8000);
 }
 
 // Set sprite center. Takes effect at the next update.
 void espPosSet(u16 spriteId, s16 x, s16 y) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     sprite->x = x;
     sprite->y = y;
 }
@@ -164,7 +164,7 @@ void espPosSet(u16 spriteId, s16 x, s16 y) {
 void espTPLvlSet(u16 spriteId, s16 alpha) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     sprite->alpha = alpha;
     sprite->alphaTarget = alpha;
     HuSprAlphaSet(sprite->groupId, 0, alpha);
@@ -172,14 +172,14 @@ void espTPLvlSet(u16 spriteId, s16 alpha) {
 
 // Turn on sprite attribute bits.
 void espAttrSet(u16 spriteId, u16 attr) {
-    D_800CD1DC_main_Struct *sprite = &D_800CD1DC_main[spriteId];
+    D_800CD1DC_main_Struct *sprite = &espData[spriteId];
 
     HuSprAttrSet(sprite->groupId, 0, attr);
 }
 
 // Turn off sprite attribute bits.
 void espAttrReset(u16 spriteId, u16 attr) {
-    D_800CD1DC_main_Struct *sprite = &D_800CD1DC_main[spriteId];
+    D_800CD1DC_main_Struct *sprite = &espData[spriteId];
 
     HuSprAttrReset(sprite->groupId, 0, attr);
 }
@@ -188,7 +188,7 @@ void espAttrReset(u16 spriteId, u16 attr) {
 void espPriSet(u16 spriteId, s32 priority) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprPriSet(sprite->groupId, 0, priority);
 }
 
@@ -196,7 +196,7 @@ void espPriSet(u16 spriteId, s32 priority) {
 void espSpeedSet(u16 spriteId, f32 speed) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprAnmSpeedSet(sprite->groupId, 0, speed);
 }
 
@@ -204,7 +204,7 @@ void espSpeedSet(u16 spriteId, f32 speed) {
 void espImageSet(u16 spriteId, s16 image) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprImageSet(sprite->groupId, 0, image);
 }
 
@@ -212,7 +212,7 @@ void espImageSet(u16 spriteId, s16 image) {
 void espAnimFrameSet(u16 spriteId, s32 anim, s32 frame) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprAnmSet(sprite->groupId, 0, anim, (u16)frame);
 }
 
@@ -220,7 +220,7 @@ void espAnimFrameSet(u16 spriteId, s32 anim, s32 frame) {
 void espAnimTypeSet(u16 spriteId, s32 animType) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprAnmModeSet(sprite->groupId, 0, (u16)animType);
 }
 
@@ -228,7 +228,7 @@ void espAnimTypeSet(u16 spriteId, s32 animType) {
 u8 espAttrGet(u16 spriteId) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     return HuSprAnmFlagsGet(sprite->groupId, 0);
 }
 
@@ -236,7 +236,7 @@ u8 espAttrGet(u16 spriteId) {
 void espScaleSet(u16 spriteId, f32 x, f32 y) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprScaleSet(sprite->groupId, 0, x, y);
 }
 
@@ -244,7 +244,7 @@ void espScaleSet(u16 spriteId, f32 x, f32 y) {
 void espColorSet(u16 spriteId, s32 r, s32 g, s32 b) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprColorSet(sprite->groupId, 0, r, g, b);
 }
 
@@ -252,7 +252,7 @@ void espColorSet(u16 spriteId, s32 r, s32 g, s32 b) {
 void espZRotSet(u16 spriteId, f32 degrees) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     HuSprZRotSet(sprite->groupId, 0, degrees);
 }
 
@@ -260,7 +260,7 @@ void espZRotSet(u16 spriteId, f32 degrees) {
 void espTPLvlFadeSet(u16 spriteId, s16 target, s16 start, s16 step) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     sprite->flags |= ESPRITE_FADING;
     sprite->alphaTarget = target;
     if (start > 0) {
@@ -273,7 +273,7 @@ void espTPLvlFadeSet(u16 spriteId, s16 target, s16 start, s16 step) {
 void espTPLvlFadeStop(u16 spriteId, s16 alpha) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     sprite->flags &= 0xFFFF & ~ESPRITE_FADING;
     if (alpha > 0) {
         sprite->alpha = alpha;
@@ -288,13 +288,13 @@ s16 InitEspriteSlot(s16 fileId, s16 anim, u16 animType) {
     s16 slot;
     s16 group;
 
-    if (D_800CB8BC_main == D_800C951C_main) {
+    if (espNum == espMax) {
         return -1;
     }
-    D_800CB8BC_main++;
-    slot = D_800D5438_main;
-    sprite = &D_800CD1DC_main[slot];
-    D_800D5438_main = sprite->nextFree;
+    espNum++;
+    slot = espFreeSlot;
+    sprite = &espData[slot];
+    espFreeSlot = sprite->nextFree;
     sprite->groupId = group = HuSprGrpCreate(1, 0);
     sprite->flags |= ESPRITE_IN_USE;
     sprite->fileId = fileId;
@@ -316,12 +316,12 @@ s16 InitEspriteSlot(s16 fileId, s16 anim, u16 animType) {
 void espKill(u16 spriteId) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + spriteId;
+    sprite = espData + spriteId;
     if ((sprite->flags & ESPRITE_IN_USE) != 0) {
         HuSprGrpKill(sprite->groupId);
         sprite->flags = 0;
-        sprite->nextFree = D_800D5438_main;
-        D_800D5438_main = spriteId;
-        D_800CB8BC_main--;
+        sprite->nextFree = espFreeSlot;
+        espFreeSlot = spriteId;
+        espNum--;
     }
 }

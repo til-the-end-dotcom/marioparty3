@@ -132,9 +132,9 @@ void mgResultBattle_InitCamera(void) {
     Center.z = -460.0f;
 }
 
-// Leaves early when D_800D530C_main is 1.
+// Leaves early when omSysExitReq is 1.
 void mgResultBattle_CheckExit(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (mgResultBattle_ExitFadeF == 0) {
             WipeCreateOut(0, 0x14);
             mgResultBattle_ExitFadeF = 1;
@@ -256,15 +256,15 @@ void mgResultBattle_CalcPayout(void) {
     divF = mgResultBattle_ShareDivF[tieKind];
     for (i = 0; i < 4; i++) {
         if (divF == 0) {
-            GwPlayer[i].gameCoin = D_800CC698_main * mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin];
+            GwPlayer[i].gameCoin = mbBattleCoinNum * mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin];
         } else if (mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin] != 0.0f) {
-            GwPlayer[i].gameCoin = D_800CC698_main / mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin];
+            GwPlayer[i].gameCoin = mbBattleCoinNum / mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin];
         } else {
             GwPlayer[i].gameCoin = 0;
         }
         total += GwPlayer[i].gameCoin;
     }
-    mgResultBattle_Leftover = D_800CC698_main - total;
+    mgResultBattle_Leftover = mbBattleCoinNum - total;
     switch (tieKind) {
         case 4:
             if (mgResultBattle_Leftover == 2) {
@@ -324,7 +324,7 @@ void mgResultBattle_PlayerProc(void) {
         obj = omAddObj(0x14, 4, 8, -1, NULL);
         mgResultBattle_PlayerObj[i].obj = obj;
         chr = GwPlayer[(s8)mgResultBattle_PlaceOrder[i]].chr;
-        obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
+        obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x2B9);
         Hu3DMotionAttrChange(obj->model[1], 2, 2);
         obj->model[2] = ModelRead3(9, 0x2B9);
         Hu3DModelPosSet(obj->model[2], 0.0f, -5.0f, 0.0f);
@@ -393,11 +393,11 @@ void mgResultBattle_UpdatePlayerWaitEnd(omObjData *obj) {
         HuPrcVSleep();
     }
     while (TRUE) {
-        if (D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02 <= HmfModelData[obj->model[1]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02 <= HmfModelData[obj->model[1]].unk40) {
             pressed = 0;
             for (t = 0; t < 40; t++) {
                 for (i = 0; i < 4; i++) {
-                    if (!(GwPlayer[i].stat & 1) && (D_800D5558_main[GwPlayer[i].pad] & 0x8000)) {
+                    if (!(GwPlayer[i].stat & 1) && (HuPadBtnDown[GwPlayer[i].pad] & 0x8000)) {
                         pressed = 1;
                         break;
                     }

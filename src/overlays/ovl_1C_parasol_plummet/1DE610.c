@@ -40,7 +40,7 @@ extern u16 parasolPlummet_CloudSprite[];
 extern u8 parasolPlummet_CloudActive[];
 void espDispOff(u16);
 
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 extern u8 parasolPlummet_FlowData[];
 extern s8 parasolPlummet_ThrowFlag;
 extern omObjData *parasolPlummet_PlayerObj[4];
@@ -61,7 +61,7 @@ void parasolPlummet_ThrowerInit(void);
 void parasolPlummet_ItemInit(void);
 void parasolPlummet_CoinDispCreate(void);
 
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 
 extern s32 parasolPlummet_CharDir[];
 extern const ParasolIntTbl8 parasolPlummet_CharModelFile;
@@ -100,7 +100,7 @@ void parasolPlummet_Init(void) {
 
     omInitObjMan(40, 10);
     Hu3DAnimInit(16);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(0x40);
     omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
@@ -148,7 +148,7 @@ void parasolPlummet_Main(omObjData *obj) {
     s32 i;
     s32 j;
 
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         HuAudFXStopAll();
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
@@ -537,7 +537,7 @@ void parasolPlummet_PlayerMove(omObjData *obj) {
         if (GwPlayer[work->player].stat & 1) {
             stick = parasolPlummet_ComStickGet(obj);
         } else {
-            stick = D_800CBB6E_main[GwPlayer[work->player].pad];
+            stick = HuPadStkX[GwPlayer[work->player].pad];
         }
         speed = (fabs((f32)stick) - 30.0) / 5.0;
         if (stick >= 30) {
@@ -583,7 +583,7 @@ void parasolPlummet_PlayerInput(omObjData *obj) {
         if (GwPlayer[player].stat & 1) {
             pressed = parasolPlummet_ComButtonGet(obj) & 0x8000;
         } else {
-            pressed = D_800D5558_main[GwPlayer[work->player].pad];
+            pressed = HuPadBtnDown[GwPlayer[work->player].pad];
             pressed = pressed & 0x8000;
         }
         if (pressed != 0) {
@@ -1700,7 +1700,7 @@ void parasolPlummet_ItemCreate(s32 slot) {
     } else {
         id = HmfSprModelLink(parasolPlummet_ItemModel[slot / 6], 8);
     }
-    obj->model[0] = D_800CBB60_main[id].unk00;
+    obj->model[0] = HmfSprData[id].unk00;
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     item->scale = scales[slot / 6];

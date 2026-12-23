@@ -170,7 +170,7 @@ void mstory1_MainUpdate(omObjData *obj) {
             break;
         case 2:
             if (mstory1_SeenF == 1) {
-                if (D_800D5558_main[mstory1_PadNo] & 0x1000) {
+                if (HuPadBtnDown[mstory1_PadNo] & 0x1000) {
                     next++;
                 }
             }
@@ -193,7 +193,7 @@ void mstory1_MainUpdate(omObjData *obj) {
 
 // Fade out and leave when another part of the game asks for it.
 void mstory1_ExitWatch(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (mstory1_ExitStartedF == 0) {
             WipeCreateOut(2, 20);
             HuAudSeqFadeOut(30);
@@ -645,7 +645,7 @@ s32 mstory1_MotionEndCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             ret = -1;
         }
     }

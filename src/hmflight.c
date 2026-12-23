@@ -9,7 +9,7 @@
 
 // EXTERN
 
-extern HuCamMtxs *D_800D0444_main;
+extern HuCamMtxs *Hu3DCamMtxP;
 
 f32 HuSqrtf(f32);
 
@@ -32,28 +32,28 @@ typedef struct {
     /* 0x40 */ Light lights[3][8][8];
 } HmfLightWork; // Size 0xC40
 
-extern Light *D_800CB8A8_main;
-extern s16 D_800CC0B4_main;
-extern HmfLightWork *D_800CE1D4_main;
-extern u8 D_800D2008_main;
+extern Light *Hu3DLightP;
+extern s16 Hu3DHiliteLightNo;
+extern HmfLightWork *Hu3DLightWork;
+extern u8 Hu3DBufNo;
 
 // Allocates the light work and sets eight gray default lights.
 void HmfLightInit(void) {
     s16 i;
 
-    if (D_800CE1D4_main == NULL) {
-        D_800CE1D4_main = HuMemAlloc(sizeof(HmfLightWork));
+    if (Hu3DLightWork == NULL) {
+        Hu3DLightWork = HuMemAlloc(sizeof(HmfLightWork));
     }
     for (i = 0; i < 8; i++) {
-        D_800CE1D4_main->params[i].stat = 0;
-        D_800CE1D4_main->params[i].r =
-            D_800CE1D4_main->params[i].g =
-                D_800CE1D4_main->params[i].b = 0x40;
-        D_800CE1D4_main->params[i].dirX =
-            D_800CE1D4_main->params[i].dirY = 0;
-        D_800CE1D4_main->params[i].dirZ = 100;
+        Hu3DLightWork->params[i].stat = 0;
+        Hu3DLightWork->params[i].r =
+            Hu3DLightWork->params[i].g =
+                Hu3DLightWork->params[i].b = 0x40;
+        Hu3DLightWork->params[i].dirX =
+            Hu3DLightWork->params[i].dirY = 0;
+        Hu3DLightWork->params[i].dirZ = 100;
     }
-    D_800CE1D4_main->maxNo = 1;
+    Hu3DLightWork->maxNo = 1;
     HmfHiliteLightSet(1);
 }
 
@@ -65,24 +65,24 @@ void HmfLightClose(void) {
 void HmfLightExec(s16 camNo) {
     s16 i;
 
-    D_800CB8A8_main = D_800CE1D4_main->lights[D_800D2008_main][camNo];
-    for (i = 0; i < D_800CE1D4_main->maxNo + 1; i++) {
-        Light *light = &D_800CB8A8_main[i];
+    Hu3DLightP = Hu3DLightWork->lights[Hu3DBufNo][camNo];
+    for (i = 0; i < Hu3DLightWork->maxNo + 1; i++) {
+        Light *light = &Hu3DLightP[i];
 
-        light->l.col[0] = light->l.colc[0] = D_800CE1D4_main->params[i].r;
-        light->l.col[1] = light->l.colc[1] = D_800CE1D4_main->params[i].g;
-        light->l.col[2] = light->l.colc[2] = D_800CE1D4_main->params[i].b;
-        if (D_800CE1D4_main->params[i].stat & 1) {
+        light->l.col[0] = light->l.colc[0] = Hu3DLightWork->params[i].r;
+        light->l.col[1] = light->l.colc[1] = Hu3DLightWork->params[i].g;
+        light->l.col[2] = light->l.colc[2] = Hu3DLightWork->params[i].b;
+        if (Hu3DLightWork->params[i].stat & 1) {
             f32 viewMtx[4][4];
-            f32 x = D_800CE1D4_main->params[i].dirX;
-            f32 y = D_800CE1D4_main->params[i].dirY;
-            f32 z = D_800CE1D4_main->params[i].dirZ;
+            f32 x = Hu3DLightWork->params[i].dirX;
+            f32 y = Hu3DLightWork->params[i].dirY;
+            f32 z = Hu3DLightWork->params[i].dirZ;
             f32 viewX;
             f32 viewY;
             f32 viewZ;
             f32 len;
 
-            guMtxL2F(viewMtx, &D_800D0444_main->lookAtMtx);
+            guMtxL2F(viewMtx, &Hu3DCamMtxP->lookAtMtx);
             viewX = x * viewMtx[0][0] + y * viewMtx[1][0] + z * viewMtx[2][0];
             viewY = x * viewMtx[0][1] + y * viewMtx[1][1] + z * viewMtx[2][1];
             viewZ = x * viewMtx[0][2] + y * viewMtx[1][2] + z * viewMtx[2][2];
@@ -92,9 +92,9 @@ void HmfLightExec(s16 camNo) {
             light->l.dir[1] = (viewY / len) * 120.0f;
             light->l.dir[2] = (viewZ / len) * 120.0f;
         } else {
-            light->l.dir[0] = D_800CE1D4_main->params[i].dirX;
-            light->l.dir[1] = D_800CE1D4_main->params[i].dirY;
-            light->l.dir[2] = D_800CE1D4_main->params[i].dirZ;
+            light->l.dir[0] = Hu3DLightWork->params[i].dirX;
+            light->l.dir[1] = Hu3DLightWork->params[i].dirY;
+            light->l.dir[2] = Hu3DLightWork->params[i].dirZ;
         }
     }
 }
@@ -103,11 +103,11 @@ void HmfLightExec(s16 camNo) {
 void HmfLightReset(void) {
     s16 i;
 
-    D_800CB8A8_main = D_800CE1D4_main->lights[D_800D2008_main][0];
-    for (i = 0; i < D_800CE1D4_main->maxNo + 1; i++) {
-        D_800CB8A8_main[i].l.col[0] = D_800CB8A8_main[i].l.colc[0] = D_800CE1D4_main->params[i].r;
-        D_800CB8A8_main[i].l.col[1] = D_800CB8A8_main[i].l.colc[1] = D_800CE1D4_main->params[i].g;
-        D_800CB8A8_main[i].l.col[2] = D_800CB8A8_main[i].l.colc[2] = D_800CE1D4_main->params[i].b;
+    Hu3DLightP = Hu3DLightWork->lights[Hu3DBufNo][0];
+    for (i = 0; i < Hu3DLightWork->maxNo + 1; i++) {
+        Hu3DLightP[i].l.col[0] = Hu3DLightP[i].l.colc[0] = Hu3DLightWork->params[i].r;
+        Hu3DLightP[i].l.col[1] = Hu3DLightP[i].l.colc[1] = Hu3DLightWork->params[i].g;
+        Hu3DLightP[i].l.col[2] = Hu3DLightP[i].l.colc[2] = Hu3DLightWork->params[i].b;
     }
 }
 
@@ -116,41 +116,41 @@ void HmfLightMaxSet(s16 num) {
     if (num >= 8) {
         num = 7;
     }
-    D_800CE1D4_main->maxNo = num;
+    Hu3DLightWork->maxNo = num;
 }
 
 // Clears then sets status bits of a light.
 void HmfLightStatSet(s16 lightNo, u8 clear, u8 set) {
-    if (D_800CE1D4_main->maxNo >= lightNo) {
-        D_800CE1D4_main->params[lightNo].stat &= ~clear;
-        D_800CE1D4_main->params[lightNo].stat |= set;
+    if (Hu3DLightWork->maxNo >= lightNo) {
+        Hu3DLightWork->params[lightNo].stat &= ~clear;
+        Hu3DLightWork->params[lightNo].stat |= set;
     }
 }
 
 // Sets a light's color.
 void HmfLightColorSet(s16 lightNo, u8 r, u8 g, u8 b) {
-    if (D_800CE1D4_main->maxNo >= lightNo) {
-        D_800CE1D4_main->params[lightNo].r = r;
-        D_800CE1D4_main->params[lightNo].g = g;
-        D_800CE1D4_main->params[lightNo].b = b;
+    if (Hu3DLightWork->maxNo >= lightNo) {
+        Hu3DLightWork->params[lightNo].r = r;
+        Hu3DLightWork->params[lightNo].g = g;
+        Hu3DLightWork->params[lightNo].b = b;
     }
 }
 
 // Sets a light's direction, scaled to length 120.
 void HmfLightDirSet(s16 lightNo, f32 x, f32 y, f32 z) {
-    if (D_800CE1D4_main->maxNo >= lightNo) {
+    if (Hu3DLightWork->maxNo >= lightNo) {
         f32 len = x * x + y * y + z * z;
 
         len = HuSqrtf(len);
-        D_800CE1D4_main->params[lightNo].dirX = (x / len) * 120.0f;
-        D_800CE1D4_main->params[lightNo].dirY = (y / len) * 120.0f;
-        D_800CE1D4_main->params[lightNo].dirZ = (z / len) * 120.0f;
+        Hu3DLightWork->params[lightNo].dirX = (x / len) * 120.0f;
+        Hu3DLightWork->params[lightNo].dirY = (y / len) * 120.0f;
+        Hu3DLightWork->params[lightNo].dirZ = (z / len) * 120.0f;
     }
 }
 
 // The same direction and color setup for one light that belongs to a model.
 void HmfLightLocalExec(HmfData_UnkD0 *modelLight) {
-    Light *light = &modelLight->unk08[D_800D2008_main];
+    Light *light = &modelLight->unk08[Hu3DBufNo];
 
     light->l.col[0] = light->l.colc[0] = modelLight->unk00;
     light->l.col[1] = light->l.colc[1] = modelLight->unk01;
@@ -165,7 +165,7 @@ void HmfLightLocalExec(HmfData_UnkD0 *modelLight) {
         f32 viewZ;
         f32 len;
 
-        guMtxL2F(viewMtx, &D_800D0444_main->lookAtMtx);
+        guMtxL2F(viewMtx, &Hu3DCamMtxP->lookAtMtx);
         viewX = x * viewMtx[0][0] + y * viewMtx[1][0] + z * viewMtx[2][0];
         viewY = x * viewMtx[0][1] + y * viewMtx[1][1] + z * viewMtx[2][1];
         viewZ = x * viewMtx[0][2] + y * viewMtx[1][2] + z * viewMtx[2][2];
@@ -198,5 +198,5 @@ s16 HmfModelLightSet(s16 modelNo, s16 firstNo) {
 
 // Selects the light that model highlights are calculated from.
 void HmfHiliteLightSet(s16 lightNo) {
-    D_800CC0B4_main = lightNo;
+    Hu3DHiliteLightNo = lightNo;
 }

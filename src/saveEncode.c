@@ -6,8 +6,8 @@
 void SaveBitWrite(s32 bit);
 
 extern u8 gEncodedSaveBuffer[220];
-extern s32 D_800BBAA0_main;
-extern s32 D_800BBAA4_main;
+extern s32 SaveEncodeBytePos;
+extern s32 SaveBitNum;
 extern u8 SaveLayoutPlayer[];
 extern u8 SaveLayoutSystem[];
 extern u8 SaveLayoutSystem2[];
@@ -120,8 +120,8 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
         gEncodedSaveBuffer[schemeIndex] = 0;
     }
 
-    D_800BBAA4_main = 0;
-    D_800BBAA0_main = 0;
+    SaveBitNum = 0;
+    SaveEncodeBytePos = 0;
 
     while (*encodingScheme != 0) {
         currentDataPtr = (sourceData + encodingScheme[2]);
@@ -157,24 +157,24 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
         encodingScheme += 3; // advance to next encoding tuplet
     }
 
-    gEncodedSaveBuffer[D_800BBAA0_main] <<= 8 - D_800BBAA4_main;
-    if (D_800BBAA4_main == 0) {
-        D_800BBAA0_main--;
+    gEncodedSaveBuffer[SaveEncodeBytePos] <<= 8 - SaveBitNum;
+    if (SaveBitNum == 0) {
+        SaveEncodeBytePos--;
     }
-    if (D_800BBAA0_main > ARRAY_COUNT(gEncodedSaveBuffer)) {
+    if (SaveEncodeBytePos > ARRAY_COUNT(gEncodedSaveBuffer)) {
         osSyncPrintf("SaveCompBuffer Max Over!\n");
     }
-    return D_800BBAA0_main + 1;
+    return SaveEncodeBytePos + 1;
 }
 
 // Appends one bit to the packed buffer.
 void SaveBitWrite(s32 bit) {
-    gEncodedSaveBuffer[D_800BBAA0_main] *= 2;
-    gEncodedSaveBuffer[D_800BBAA0_main] |= bit ? 1 : 0;
+    gEncodedSaveBuffer[SaveEncodeBytePos] *= 2;
+    gEncodedSaveBuffer[SaveEncodeBytePos] |= bit ? 1 : 0;
 
-    if (++D_800BBAA4_main >= 8) {
-        D_800BBAA0_main++;
-        D_800BBAA4_main = 0;
+    if (++SaveBitNum >= 8) {
+        SaveEncodeBytePos++;
+        SaveBitNum = 0;
     }
 }
 
@@ -221,8 +221,8 @@ void SaveFileDecode(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
         gEncodedSaveBuffer[schemeIndex] = *encoded++;
     }
 
-    D_800BBAA4_main = 0;
-    D_800BBAA0_main = 0;
+    SaveBitNum = 0;
+    SaveEncodeBytePos = 0;
 
     while (*encodingScheme != 0) {
         currentDataPtr = (decoded + encodingScheme[2]);
@@ -260,13 +260,13 @@ void SaveFileDecode(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
 
 // Returns the next bit of the packed buffer.
 s32 SaveBitRead(void) {
-    s32 bit = gEncodedSaveBuffer[D_800BBAA0_main] & 0x80;
+    s32 bit = gEncodedSaveBuffer[SaveEncodeBytePos] & 0x80;
 
-    gEncodedSaveBuffer[D_800BBAA0_main] <<= 1;
-    D_800BBAA4_main++;
-    if (D_800BBAA4_main >= 8) {
-        D_800BBAA0_main++;
-        D_800BBAA4_main = 0;
+    gEncodedSaveBuffer[SaveEncodeBytePos] <<= 1;
+    SaveBitNum++;
+    if (SaveBitNum >= 8) {
+        SaveEncodeBytePos++;
+        SaveBitNum = 0;
     }
     return bit;
 }

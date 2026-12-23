@@ -177,8 +177,8 @@ typedef struct OpeningSprSlot {
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 id;
 } OpeningSprSlot;
-extern OpeningSprSlot D_800D20B8_main[];
-extern OpeningSprSlot D_800D5570_main[];
+extern OpeningSprSlot HuTexAnimCharSlot[];
+extern OpeningSprSlot HuCharTexAnimTbl[];
 
 void opCameraStop(void);
 void opCameraMain(void);

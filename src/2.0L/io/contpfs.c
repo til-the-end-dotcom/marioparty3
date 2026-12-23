@@ -288,9 +288,9 @@ typedef struct {
     __OSInodeUnit inode_page[128];
 } __OSInode;
 
-extern __OSInode D_800D5310_main;
-extern u8 D_800A4204_main;
-extern s32 D_800A4200_main;
+extern __OSInode __osPfsInodeCache;
+extern u8 __osPfsInodeCacheBank;
+extern s32 __osPfsInodeCacheChannel;
 
 static inline u16 __osSumcalcI(u8 *ptr, int length) {
     int i;
@@ -313,8 +313,8 @@ s32 __osPfsRWInode(OSPfs *pfs, __OSInode *inode, u8 flag, u8 bank) {
     int offset;
     u8 *addr;
 
-    if (flag == 0 && bank == D_800A4204_main && pfs->channel == D_800A4200_main) {
-        bcopy(&D_800D5310_main, inode, sizeof(__OSInode));
+    if (flag == 0 && bank == __osPfsInodeCacheBank && pfs->channel == __osPfsInodeCacheChannel) {
+        bcopy(&__osPfsInodeCache, inode, sizeof(__OSInode));
         return 0;
     }
     if (pfs->activebank != 0) {
@@ -356,8 +356,8 @@ s32 __osPfsRWInode(OSPfs *pfs, __OSInode *inode, u8 flag, u8 bank) {
             }
         }
     }
-    D_800A4204_main = bank;
-    bcopy(inode, &D_800D5310_main, sizeof(__OSInode));
-    D_800A4200_main = pfs->channel;
+    __osPfsInodeCacheBank = bank;
+    bcopy(inode, &__osPfsInodeCache, sizeof(__OSInode));
+    __osPfsInodeCacheChannel = pfs->channel;
     return 0;
 }

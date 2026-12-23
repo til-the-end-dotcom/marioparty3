@@ -4,7 +4,7 @@
 #include "common.h"
 #include "game/board.h"
 
-extern Object *D_801011FC_shared_board;
+extern Object *mbKSuitModel;
 
 Object* MBKSuitCreate(void);
 void MBKSuitKill(void);

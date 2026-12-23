@@ -158,7 +158,7 @@ void mgResultBoard_PlaceAnimate(omObjData *obj) {
         front = mgResultBoard_PlaceCell[i].front;
         model = obj->model[front + 1];
         time = HmfModelData[model].unk40;
-        end = D_800CCF58_main[HmfModelData[model].unk02].unk02;
+        end = Hu3DMotionData[HmfModelData[model].unk02].unk02;
         switch ((s8)mgResultBoard_PlaceCell[i].state) {
             case 1:
                 if (front >= 0) {

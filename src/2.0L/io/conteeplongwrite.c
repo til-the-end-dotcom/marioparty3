@@ -1,8 +1,8 @@
 #include "common.h"
 
 extern OSTimer D_800D41C8_main;
-extern OSMesgQueue D_800D6A28_main;
-extern OSMesg D_800D1F6C_main;
+extern OSMesgQueue __osEepromTimerQ;
+extern OSMesg __osEepromTimerMsg;
 
 s32 osEepromLongWrite(OSMesgQueue *mq, u8 address, u8 *buffer, int nbytes) {
     s32 ret = 0;
@@ -15,8 +15,8 @@ s32 osEepromLongWrite(OSMesgQueue *mq, u8 address, u8 *buffer, int nbytes) {
         nbytes -= 8;
         address++;
         buffer += 8;
-        osSetTimer(&D_800D41C8_main, 562500, 0, &D_800D6A28_main, &D_800D1F6C_main);
-        osRecvMesg(&D_800D6A28_main, NULL, OS_MESG_BLOCK);
+        osSetTimer(&D_800D41C8_main, 562500, 0, &__osEepromTimerQ, &__osEepromTimerMsg);
+        osRecvMesg(&__osEepromTimerQ, NULL, OS_MESG_BLOCK);
     }
     return ret;
 }

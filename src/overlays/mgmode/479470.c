@@ -46,7 +46,7 @@ extern s32 mgmode_SeriesMusicStoppedF;
 extern s16 mgmode_MesWin;
 extern s16 mgmode_SeriesPlayerNo;
 extern s16 mgmode_ControllerNo;
-extern u16 D_800D5558_main[4];
+extern u16 HuPadBtnDown[4];
 s32 HuCharDataIdTableGet(s16, s32, s32);
 s32 Hu3DModelObjGroupGet(s16, char *);
 void Hu3DMtxCopy(void *, void *);
@@ -171,7 +171,7 @@ void mgmode_SeriesSetup(void) {
         switch (mgmode_ViewNo) {
             case 2:
                 flag = 0;
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     HuAudFXPlay(2);
                     Hu3DMotionShiftSet(mgmode_Models[4], mgmode_GameGuyMotionA, 0, 8, 2);
                     mgmode_CursorDispSet(0);
@@ -213,14 +213,14 @@ void mgmode_SeriesSetup(void) {
                     mgmode_CursorDispSet(1);
                     HuWinMesSet(mgmode_MesWin, 0x5800, -1, -1);
                     HuWinPortraitOpen(mgmode_MesWin);
-                } else if ((D_800C9520_main[mgmode_ControllerNo] & 0x200) || (D_800D5558_main[mgmode_ControllerNo] & 0x4000)) {
+                } else if ((ContBtnDown[mgmode_ControllerNo] & 0x200) || (HuPadBtnDown[mgmode_ControllerNo] & 0x4000)) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(20);
                     mgmode_CursorPlaceSet(1);
                     mgmode_ViewMove(3, 20, 1, -1);
                     flag = 1;
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(30);
@@ -236,7 +236,7 @@ void mgmode_SeriesSetup(void) {
                 break;
             case 3:
                 flag = 0;
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     HuAudFXPlay(2);
                     HuWinMesSet(mgmode_MesWin, 0x5802, -1, -1);
                     while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -268,14 +268,14 @@ void mgmode_SeriesSetup(void) {
                             HuPrcVSleep();
                         }
                     }
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(20);
                     mgmode_CursorPlaceSet(0);
                     mgmode_ViewMove(2, 20, 1, -1);
                     flag = 1;
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x200) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(30);
@@ -335,9 +335,9 @@ void mgmode_SeriesGameGuyIn(void) {
     mgmode_SeriesGameGuyOut();
 }
 
-extern s16 D_800D1F2C_main;
-extern s32 D_800CE298_main;
-extern s16 D_800CE29C_main;
+extern s16 mgmode_GameCount;
+extern s32 pauseInfoProc;
+extern s16 mgmode_GameNo;
 extern s16 D_800D1FE0_main;
 extern s16 D_800CB894_main;
 void mgmode_SeriesListMake(void);
@@ -352,15 +352,15 @@ void mgmode_SeriesStart(void) {
     s16 i;
 
     D_800D1FE0_main = 10;
-    D_800D1F2C_main = 0;
+    mgmode_GameCount = 0;
     mgmode_SeriesListMake();
     mgmode_CoinBoxCreate(D_800D1FE0_main);
     HuPrcVSleep();
     mgmode_BoardPopUp(1);
     HuWinMesSet(mgmode_MesWin, 0x5808, -1, -1);
     HuWinPortraitOpen(mgmode_MesWin);
-    D_800CE29C_main = mgmode_GameRoll();
-    HuWinInsertMesSet(mgmode_MesWin, D_800CE29C_main + 0x4700, 0);
+    mgmode_GameNo = mgmode_GameRoll();
+    HuWinInsertMesSet(mgmode_MesWin, mgmode_GameNo + 0x4700, 0);
     HuWinMesSet(mgmode_MesWin, 0x580A, -1, -1);
     while (HuWinStatGet(mgmode_MesWin) != 0) {
         HuPrcVSleep();
@@ -387,7 +387,7 @@ void mgmode_SeriesStart(void) {
         GwPlayer[i].group = 1;
     }
     _SetFlag(0xD);
-    GwSystem.minigame_index = ((u8 *)&D_800CE298_main)[5] + 1;
+    GwSystem.minigame_index = ((u8 *)&pauseInfoProc)[5] + 1;
     omOvlHisChg(0, 0x69, 5, 0x84);
     mgmode_ExitRequestF = 1;
     mgmode_ExitOvlNo = 0x70;
@@ -488,8 +488,8 @@ void mgmode_SeriesListMake(void) {
     }
 }
 
-extern s32 D_800D1FDC_main;
-#define MGQ_MG D_800CE29C_main
+extern s32 HuSprGfxBufSize;
+#define MGQ_MG mgmode_GameNo
 #define MGQ_COIN D_800D1FE0_main
 extern u16 D_800A6D46_main[];
 extern s32 mgmode_SpotlightState;
@@ -523,8 +523,8 @@ s32 mgmode_SeriesResume(void) {
     s16 i;
     s16 ret;
 
-    D_800D1F2C_main++;
-    D_800D1F2C_main %= 8;
+    mgmode_GameCount++;
+    mgmode_GameCount %= 8;
     mgmode_ViewSet(6);
     mgmode_BoardPopUp(0);
     mgmode_SeriesPictureSpr = mgmode_PictureCreate();
@@ -550,7 +550,7 @@ s32 mgmode_SeriesResume(void) {
     HuWinMesSet(mgmode_MesWin, 0x580C, -1, -1);
     HuWinPortraitOpen(mgmode_MesWin);
     mgmode_PayoutShow();
-    while (!(D_800D5558_main[mgmode_ControllerNo] & 0xC000)) {
+    while (!(HuPadBtnDown[mgmode_ControllerNo] & 0xC000)) {
         HuPrcVSleep();
     }
     if (MGQ_COIN <= 0) {
@@ -618,7 +618,7 @@ s32 mgmode_SeriesResume(void) {
         }
         return 0;
     } else {
-        if (!(D_800D5558_main[mgmode_ControllerNo] & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
+        if (!(HuPadBtnDown[mgmode_ControllerNo] & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
             Hu3DMotionShiftSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], mgmode_PlayerStandMotion, 0, 10, 2);
             HuWinMesSet(mgmode_MesWin, 0x5809, -1, -1);
             while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -637,7 +637,7 @@ s32 mgmode_SeriesResume(void) {
             if (HuWinAttrGet(mgmode_MesWin) & 8) {
                 HuWinPortraitOpen(mgmode_MesWin);
             }
-            if (!(D_800CC69C_main[mgmode_MesWin].unkA8 & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
+            if (!(HuWinData[mgmode_MesWin].unkA8 & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
                 HuWinMesSet(mgmode_MesWin, 0x580B, -1, -1);
                 if (HuWinAttrGet(mgmode_MesWin) & 8) {
                     HuWinPortraitOpen(mgmode_MesWin);
@@ -662,7 +662,7 @@ s32 mgmode_SeriesResume(void) {
                     GwPlayer[i].group = 1;
                 }
                 _SetFlag(0xD);
-                GwSystem.minigame_index = ((u8 *)&D_800CE298_main)[5] + 1;
+                GwSystem.minigame_index = ((u8 *)&pauseInfoProc)[5] + 1;
                 omOvlHisChg(0, 0x69, 5, 0x84);
                 mgmode_ExitRequestF = 1;
                 mgmode_ExitOvlNo = 0x70;
@@ -698,7 +698,7 @@ s32 mgmode_SeriesQuitAsk(void) {
         HuPrcVSleep();
     }
     if ((s16)HuWinChoiceWait(mgmode_MesWin, 0, 0) == 0) {
-        if (((s16 *)&D_800D1FDC_main)[2] < 11) {
+        if (((s16 *)&HuSprGfxBufSize)[2] < 11) {
             res = 1;
         } else {
             HuWinPortraitClose(mgmode_MesWin, 0);
@@ -816,7 +816,7 @@ void mgmode_PayoutShow(void) {
 
 // Wait for a model's motion to finish.
 void mgmode_MotionEndWait(s16 i) {
-    while (Hu3DMotionShiftTimeGet(mgmode_Models[i]) != -1.0f || HmfModelData[mgmode_Models[i]].unk40 < D_800CCF58_main[HmfModelData[mgmode_Models[i]].unk02].unk02) {
+    while (Hu3DMotionShiftTimeGet(mgmode_Models[i]) != -1.0f || HmfModelData[mgmode_Models[i]].unk40 < Hu3DMotionData[HmfModelData[mgmode_Models[i]].unk02].unk02) {
         HuPrcVSleep();
     }
 }
@@ -913,7 +913,7 @@ s16 mgmode_GameRoll(void) {
         HuAudFXPlay(0x104);
     }
     HuPrcVSleep();
-    mg = (&empstrline)[4 + D_800D1F2C_main];
+    mg = (&empstrline)[4 + mgmode_GameCount];
     mgmode_NameKill();
     mgmode_PictureLoad(minigameInfoTbl[mg].flags & 0x7FF);
     mgmode_NameShow(mg + 0x4700, 0xB8, 0x3E);
@@ -932,22 +932,22 @@ s16 mgmode_BetInput(void) {
     mgmode_CoinsRowPlace(0xB8, 0x7E, 0);
     while (TRUE) {
         HuPrcVSleep();
-        if ((D_800D5558_main[mgmode_ControllerNo] & 0x8000) && n != 0) {
+        if ((HuPadBtnDown[mgmode_ControllerNo] & 0x8000) && n != 0) {
             HuAudFXPlay(0x247);
             break;
         }
-        if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
+        if (HuPadBtnDown[mgmode_ControllerNo] & 0x4000) {
             HuAudFXPlay(4);
             n = -1;
             break;
         }
-        if (D_800D0590_main[mgmode_ControllerNo] & 0x200) {
+        if (ContBtnRep[mgmode_ControllerNo] & 0x200) {
             d = 10;
-        } else if (D_800D0590_main[mgmode_ControllerNo] & 0x100) {
+        } else if (ContBtnRep[mgmode_ControllerNo] & 0x100) {
             d = -10;
-        } else if (D_800D0590_main[mgmode_ControllerNo] & 0x800) {
+        } else if (ContBtnRep[mgmode_ControllerNo] & 0x800) {
             d = 1;
-        } else if (D_800D0590_main[mgmode_ControllerNo] & 0x400) {
+        } else if (ContBtnRep[mgmode_ControllerNo] & 0x400) {
             d = -1;
         } else {
             d = 0;
@@ -1327,7 +1327,7 @@ void mgmode_SpotlightClear(void) {
     memset(mgmode_SpotlightBuffers[2], 0xFF, 0x4B00);
 }
 
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 #define PIX_SET(buf, row, x, v)                           \
     {                                                     \
         u8 *pp = &(buf)[((row) + (x)) / 2];               \
@@ -1356,7 +1356,7 @@ void mgmode_SpotlightDraw(f32 cx, f32 ang) {
     f32 s;
     f32 w;
 
-    p = ((u8 *)mgmode_SpotlightBuffers[D_800D2008_main]);
+    p = ((u8 *)mgmode_SpotlightBuffers[Hu3DBufNo]);
     s = sindf(ang);
     for (y = 0; y < 120; y++) {
         w = s * (y + 100);
@@ -1372,10 +1372,10 @@ void mgmode_SpotlightDraw(f32 cx, f32 ang) {
             }
             p += x & 1;
         }
-        PIXB(((u8 *)mgmode_SpotlightBuffers[D_800D2008_main]), y * 320 + l - 1, l - 1, 0xA);
-        PIXB(((u8 *)mgmode_SpotlightBuffers[D_800D2008_main]), y * 320 + r + 1, r + 1, 0xA);
-        PIX_SET(((u8 *)mgmode_SpotlightBuffers[D_800D2008_main]), y * 320, l, 4);
-        PIX_SET(((u8 *)mgmode_SpotlightBuffers[D_800D2008_main]), y * 320, r, 4);
+        PIXB(((u8 *)mgmode_SpotlightBuffers[Hu3DBufNo]), y * 320 + l - 1, l - 1, 0xA);
+        PIXB(((u8 *)mgmode_SpotlightBuffers[Hu3DBufNo]), y * 320 + r + 1, r + 1, 0xA);
+        PIX_SET(((u8 *)mgmode_SpotlightBuffers[Hu3DBufNo]), y * 320, l, 4);
+        PIX_SET(((u8 *)mgmode_SpotlightBuffers[Hu3DBufNo]), y * 320, r, 4);
     }
-    HuSprGet(mgmode_SpotlightSpr, 0)->unk_84->unk00->unk00 = mgmode_SpotlightBuffers[D_800D2008_main];
+    HuSprGet(mgmode_SpotlightSpr, 0)->unk_84->unk00->unk00 = mgmode_SpotlightBuffers[Hu3DBufNo];
 }

@@ -1,10 +1,10 @@
 #include "libm.h"
 
 /* Shared Taylor-series signs and reciprocal coefficients. */
-const s32 D_800A4350_main[12] = { 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1 };
+const s32 HuCosdSignTbl[12] = { 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1 };
 
 /* Reciprocals indexed by the series term. */
-const f64 D_800A4380_main[100] = {
+const f64 HuTrigInvTbl[100] = {
     0.0,
     1.0,
     0.5,
@@ -212,7 +212,7 @@ const f32 D_800A46A0[100] = {
 };
 
 /* Sine of integer angles from 0 through 90 degrees. */
-const f32 D_800A4830_main[91] = {
+const f32 HuSinTblF32[91] = {
     0.0f,
     0.0174524058f,
     0.0348994955f,
@@ -307,7 +307,7 @@ const f32 D_800A4830_main[91] = {
 };
 
 /* Double-precision sine of integer angles from 0 through 90 degrees. */
-const f64 D_800A49A0_main[91] = {
+const f64 HuSinTblF64[91] = {
     0.0,
     0.017452406437283515,
     0.034899496702500976,
@@ -402,4 +402,4 @@ const f64 D_800A49A0_main[91] = {
 };
 
 /* Set by the libm precision initializer before evaluating double-precision series. */
-f64 D_800C94E0_main;
+f64 HuTrigTolerance;

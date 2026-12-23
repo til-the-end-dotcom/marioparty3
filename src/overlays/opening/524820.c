@@ -260,8 +260,8 @@ typedef struct OpeningSprSlot {
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 id;
 } OpeningSprSlot;
-extern OpeningSprSlot D_800D20B8_main[];
-extern OpeningSprSlot D_800D5570_main[];
+extern OpeningSprSlot HuTexAnimCharSlot[];
+extern OpeningSprSlot HuCharTexAnimTbl[];
 
 void opCameraStop(void);
 void opCameraMain(void);
@@ -619,7 +619,7 @@ void opMotionTimeSet(s32 index, u32 frame) {
 
 // Wait until a model's motion has finished.
 void opMotionEndWait(s32 index) {
-    while (HmfModelData[opModelSlot[index].modelId].unk40 != D_800CCF58_main[HmfModelData[opModelSlot[index].modelId].unk02].unk02) {
+    while (HmfModelData[opModelSlot[index].modelId].unk40 != Hu3DMotionData[HmfModelData[opModelSlot[index].modelId].unk02].unk02) {
         HuPrcVSleep();
     }
 }
@@ -628,7 +628,7 @@ void opMotionEndWait(s32 index) {
 s32 opMotionEndCheck(s32 index) {
     s16 model = opModelSlot[index].modelId;
 
-    if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         return 1;
     }
     return 0;
@@ -928,7 +928,7 @@ void opWinMesWait(s32 index) {
 void opPadWait(s32 buttons) {
     do {
         HuPrcVSleep();
-    } while (!(buttons & *D_800D5558_main));
+    } while (!(buttons & *HuPadBtnDown));
 }
 
 // Set the drawing priority of a window.
@@ -951,11 +951,11 @@ u16 opDebugWait(s32 value) {
 
     HuPrcSleep(3);
     while (TRUE) {
-        if (D_800D5558_main[0] & 0xD010) {
+        if (HuPadBtnDown[0] & 0xD010) {
             sprintf(buf, "\n%d\n", value);
             break;
         }
-        if (D_800D5558_main[0] & 0x2000) {
+        if (HuPadBtnDown[0] & 0x2000) {
             cam = *(OpeningDebugCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
             sprintf(buf, "POS:%4.2f,%4.2f,%4.2f", cam->pos.x, cam->pos.y, cam->pos.z);
             print8(16, 180, buf);
@@ -969,7 +969,7 @@ u16 opDebugWait(s32 value) {
         }
         HuPrcVSleep();
     }
-    return D_800D5558_main[0];
+    return HuPadBtnDown[0];
 }
 
 // Set up the tables, camera and background for the demo.
@@ -1035,7 +1035,7 @@ void opDemoEvent(void) {
     s32 i;
     f32 r;
 
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     if (omovlevtno == 0) {
         interactive = 1;
     } else {
@@ -2602,7 +2602,7 @@ void opDemoEvent(void) {
     opModelKill(0x24);
     opModelKill(0x25);
     HuPrcSleep(8);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     opWipeWhiteOutCreate(0xF, 0x14);
     HuPrcSleep(0x14);
     // Scene 6: the castle grounds (directory 0xD) with red, blue and yellow stars, and the
@@ -2974,7 +2974,7 @@ void opDemoEvent(void) {
             HuPrcVSleep();
         }
     }
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     // Last scene, background 0x22: Baby Bowser (model 0xA00EE) appears and speaks, then the
     // demo is marked finished.
     MBBackKill();
@@ -4287,10 +4287,10 @@ void opWipeWhiteOutCreate(s32 slot, s32 maxTime) {
 
 // Free the two animations loaded in a slot.
 void opAnimSlotKill(s32 index) {
-    if (D_800D20B8_main[index].id != 0xFF) {
-        HmfAnimKill(D_800D20B8_main[index].id);
-        HmfAnimKill(D_800D5570_main[index].id);
-        D_800D20B8_main[index].id = 0xFF;
+    if (HuTexAnimCharSlot[index].id != 0xFF) {
+        HmfAnimKill(HuTexAnimCharSlot[index].id);
+        HmfAnimKill(HuCharTexAnimTbl[index].id);
+        HuTexAnimCharSlot[index].id = 0xFF;
     }
 }
 

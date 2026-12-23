@@ -398,7 +398,7 @@ typedef struct CosmicCoasterRaceData {
     /* 0x50 */ s16 humanFlag; // set when player 1 or 2 is not a computer
     /* 0x52 */ s16 sound;
 } CosmicCoasterRaceData;
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 s16 ModelRead2(s32, s32);
 s32 HuCharDataIdTableGet(s32, s32, s32);
 void Hu3DModelLightCreate(s16, s32);
@@ -444,9 +444,9 @@ void cosmicCoaster_CartCreate(omObjData *obj, s16 side) {
             data->humanFlag = 1;
         }
         chr = GwPlayer[data->player[i]].chr;
-        modelDir = D_800A178C_main[chr][0];
-        obj->model[i + 3] = ModelRead3(modelDir | D_800A178C_main[chr][1], 0x206D9);
-        obj->model[i + 7] = ModelRead3(modelDir | D_800A178C_main[chr][2], 0x206CD);
+        modelDir = CharModelFileTbl[chr][0];
+        obj->model[i + 3] = ModelRead3(modelDir | CharModelFileTbl[chr][1], 0x206D9);
+        obj->model[i + 7] = ModelRead3(modelDir | CharModelFileTbl[chr][2], 0x206CD);
         HuCharTexAnimLoad(obj->model[i + 7], 2, chr, HuCharDataIdTableGet(chr, 2, 1));
         Hu3DModelDynamicFree(obj->model[i + 7]);
         Hu3DModelCameraSet(obj->model[i + 3], camMask);
@@ -523,7 +523,7 @@ void cosmicCoaster_CartUpdate(omObjData *obj) {
         if (GwPlayer[data->player[i]].stat & 1) {
             cosmicCoaster_ComStickGet(obj, i, &stickX);
         } else {
-            stickX = D_800CBB6E_main[pad];
+            stickX = HuPadStkX[pad];
         }
         if ((MgFlowStateGet() & 0xFF) != 2) {
             stickX = 0;
@@ -659,7 +659,7 @@ void cosmicCoaster_CartUpdate(omObjData *obj) {
     cosmicCoaster_CartLightUpdate(obj);
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern f32 cosmicCoaster_JumpVelX[2];
 extern f32 cosmicCoaster_JumpVelY[2];
 extern s32 cosmicCoaster_GoalWait;
@@ -776,8 +776,8 @@ void cosmicCoaster_CartGoalUpdate(omObjData *obj) {
             for (i = 0; i < 2; i++) {
                 Hu3DMotionShiftSet(obj->model[i + 3], HmfModelData[obj->motion[i + 10]].unk02, 0, 6, 0);
                 Hu3DMotionShiftSet(cosmicCoaster_OtherCart->model[i + 3], HmfModelData[cosmicCoaster_OtherCart->motion[i + 12]].unk02, 0, 6, 0);
-                CharVoicePlay(D_800A178C_main[GwPlayer[data->player[0]].chr][0] | 0x2F);
-                CharVoicePlay(D_800A178C_main[GwPlayer[data->player[1]].chr][0] | 0x2F);
+                CharVoicePlay(CharModelFileTbl[GwPlayer[data->player[0]].chr][0] | 0x2F);
+                CharVoicePlay(CharModelFileTbl[GwPlayer[data->player[1]].chr][0] | 0x2F);
             }
             cosmicCoaster_OtherCart->work[0] = 1;
             cosmicCoaster_OtherCart->work[1] = 45;

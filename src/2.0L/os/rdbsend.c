@@ -7,10 +7,10 @@ typedef struct {
 } rdbPacketRS_;
 
 extern s32 D_800A2D80_main;
-extern u32 D_800D6A8C_main;
-extern u32 D_800CE174_main;
+extern u32 __osRdbSendPacketCnt;
+extern u32 __osRdbSendBufPackets;
 extern u32 D_800CC43C_main;
-extern rdbPacketRS_ *D_800D5554_main;
+extern rdbPacketRS_ *__osRdbSendBuf;
 
 u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
     rdbPacketRS_ packet;
@@ -36,19 +36,19 @@ u32 __osRdbSend(u8 *buf, u32 size, u32 type) {
         count = length;
         needToSendFirst = 1;
     }
-    while (size != 0 && D_800D6A8C_main < D_800CE174_main) {
+    while (size != 0 && __osRdbSendPacketCnt < __osRdbSendBufPackets) {
         length = (size < 4) ? size : 3;
-        p = &D_800D5554_main[D_800CC43C_main];
+        p = &__osRdbSendBuf[D_800CC43C_main];
         p->type = type;
         p->length = length;
         for (i = 0; i < length; i++) {
             p->buf[i] = buf[sent++];
         }
         D_800CC43C_main++;
-        if (D_800CC43C_main >= D_800CE174_main) {
+        if (D_800CC43C_main >= __osRdbSendBufPackets) {
             D_800CC43C_main = 0;
         }
-        D_800D6A8C_main++;
+        __osRdbSendPacketCnt++;
         size -= length;
         count += length;
     }

@@ -8,12 +8,12 @@ extern omObjData *mariosPuzzleParty_BatchObj;
 extern MariosPuzzlePartyBatch *mariosPuzzleParty_Batch;
 
 void mariosPuzzleParty_BatchDraw(omObjData *);
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 extern s16 mariosPuzzleParty_BatchCount;
 extern Gfx *mariosPuzzleParty_BatchDL[];
 
 extern Gfx mariosPuzzleParty_AnimTbl[];
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 
 // Create the batched sprite drawer.
 void mariosPuzzleParty_BatchInit(s16 count) {
@@ -31,7 +31,7 @@ void mariosPuzzleParty_BatchInit(s16 count) {
     obj = omAddObj(2000, 0, 0, -1, mariosPuzzleParty_BatchDraw);
     mariosPuzzleParty_BatchObj = obj;
     omSetStatBit(obj, 0xA0);
-    mariosPuzzleParty_BatchModel = Hu3DDisplayListModelCreate(0, mariosPuzzleParty_BatchDL[D_800D2008_main], 2);
+    mariosPuzzleParty_BatchModel = Hu3DDisplayListModelCreate(0, mariosPuzzleParty_BatchDL[Hu3DBufNo], 2);
 }
 
 // Add one sprite image with a number of slots.
@@ -70,7 +70,7 @@ void mariosPuzzleParty_BatchDraw(omObjData *obj) {
     s16 i;
     s16 j;
 
-    gfx = (Gfx *)(HmfModelData[mariosPuzzleParty_BatchModel].hmf->unk3C = (void *)mariosPuzzleParty_BatchDL[D_800D2008_main]);
+    gfx = (Gfx *)(HmfModelData[mariosPuzzleParty_BatchModel].hmf->unk3C = (void *)mariosPuzzleParty_BatchDL[Hu3DBufNo]);
     if (mariosPuzzleParty_BatchCount == 0) {
         gSPEndDisplayList(gfx++);
         return;
@@ -78,7 +78,7 @@ void mariosPuzzleParty_BatchDraw(omObjData *obj) {
     group = mariosPuzzleParty_Batch;
     gSPDisplayList(gfx++, osVirtualToPhysical(mariosPuzzleParty_AnimTbl));
     gDPSetTextureLUT(gfx++, G_TT_NONE);
-    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + omAllPauseF == 0) {
         for (i = 0; i < mariosPuzzleParty_BatchCount; i++, group++) {
             entry = group->entries;
             anim = HuSprGet(group->group, 0)->unk_84;

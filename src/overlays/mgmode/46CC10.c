@@ -68,10 +68,10 @@ extern Gfx mgmode_DepthClearDl[];
 
 extern s16 D_800CB890_main[];
 extern u8 D_800CB8B1_main[];
-extern s16 D_800CC698_main;
-extern u16 D_800CE298_main[];
+extern s16 mbBattleCoinNum;
+extern u16 pauseInfoProc[];
 extern s8 D_800CE20A_main;
-extern s16 D_800D0468_main;
+extern s16 HuSprHookModelId;
 extern s16 D_800D1FE0_main;
 extern f32 mgmode_CameraFov;
 extern s16 mgmode_SeriesPlayerNo;
@@ -106,8 +106,8 @@ void mgmode_SceneSetup(void) {
     HuWinInit();
     HmfSprInit(20);
     Hu3DBGColorSet(0, 0, 0);
-    D_800CD280_main = 1;
-    D_800D6A58_main = 1;
+    Hu3DBGColorF = 1;
+    omPauseDisableF = 1;
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     ScissorSet(1, 0.0f, 0.0f, 320.0f, 240.0f);
@@ -165,7 +165,7 @@ void mgmode_SceneSetup(void) {
     }
     if (omovlevtno != 0) {
         for (i = 0; i < 10; i++) {
-            if (D_800CE298_main[i + 4] != GwCommon.mgRecord[i]) {
+            if (pauseInfoProc[i + 4] != GwCommon.mgRecord[i]) {
                 break;
             }
         }
@@ -174,16 +174,16 @@ void mgmode_SceneSetup(void) {
         }
     }
     for (i = 0; i < 10; i++) {
-        D_800CE298_main[i + 4] = GwCommon.mgRecord[i];
+        pauseInfoProc[i + 4] = GwCommon.mgRecord[i];
     }
     mgmode_ControllerNo = 0;
     mgmode_SeriesPlayerNo = 0;
     _ClearFlag(0xD);
     _SetFlag(0x1C);
     D_800CE20A_main = 0;
-    m = &HmfModelData[D_800D0468_main];
+    m = &HmfModelData[HuSprHookModelId];
     m->unk00 = (m->unk00 & 0xF9) | 3;
-    Hu3DModelCameraSet(D_800D0468_main, 1);
+    Hu3DModelCameraSet(HuSprHookModelId, 1);
     mgmode_GameGuyRoomOpenF = 0;
     mgmode_TypeHasThreeF = 0;
     for (i = 0; i < 6; i++) {
@@ -201,7 +201,7 @@ void mgmode_SceneSetup(void) {
     for (i = 0; i < 4; i++) {
         D_800CB8B1_main[i] = 0;
     }
-    D_800CC698_main = 0;
+    mbBattleCoinNum = 0;
     for (i = 0; i < 4; i++) {
         GwPlayer[i].star = 0;
     }
@@ -228,7 +228,7 @@ extern const u8 mgmode_DoorPartNameG[];
 extern u8 mgmode_DoorTexB[];
 extern u8 mgmode_DoorTexG[];
 extern u8 mgmode_RoomCursorPlaces[];
-extern s8 D_800D2120_main[];
+extern s8 Hu3DMotSpeed[];
 extern s16 mgmode_MenuLevel;
 extern s16 mgmode_InfoWin;
 extern s16 mgmode_MesWin;
@@ -279,7 +279,7 @@ void mgmode_SceneStart(void) {
     if (omovlevtno == 0 || omovlevtno == 6 || omovlevtno == 7) {
         mgmode_MenuLevel = 0;
         for (i = 0; i < 10; i++) {
-            D_800D2120_main[i + 4] = -1;
+            Hu3DMotSpeed[i + 4] = -1;
         }
         Hu3DMotionSet(mgmode_Models[15], mgmode_RoomModelMotions[0]);
         Hu3DMotionAttrChange(mgmode_Models[15], 2, 2);
@@ -374,14 +374,14 @@ void mgmode_SceneStart(void) {
         mgmode_CursorSpeedSet(5);
         switch (mgmode_ViewNo) {
             case 1:
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     HuAudFXPlay(2);
                     mgmode_CursorDispSet(0);
                     Hu3DMotionShiftSet(mgmode_Models[15], mgmode_RoomModelMotions[1], 0, 8, 2);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_FreePlayMenuRun(0);
                     Hu3DMotionShiftSet(mgmode_Models[15], mgmode_RoomModelMotions[0], 0, 8, 2);
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x200) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_MenuLevel = 4;
@@ -394,7 +394,7 @@ void mgmode_SceneStart(void) {
                         HuWinMesSet(mgmode_MesWin, 0x5704, -1, -1);
                     }
                     HuWinPortraitOpen(mgmode_MesWin);
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_MenuLevel = 2;
@@ -410,7 +410,7 @@ void mgmode_SceneStart(void) {
                 }
                 break;
             case 3:
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     if (mgmode_GameGuyRoomOpenF == 0) {
                         HuAudFXPlay(2);
                         HuWinMesSet(mgmode_MesWin, 0x5705, -1, -1);
@@ -440,7 +440,7 @@ void mgmode_SceneStart(void) {
                             HuPrcVSleep();
                         }
                     }
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(20);
@@ -449,7 +449,7 @@ void mgmode_SceneStart(void) {
                     mgmode_ViewMove(1, 20, 1, -1);
                     HuWinMesSet(mgmode_MesWin, 0x5702, -1, -1);
                     HuWinPortraitOpen(mgmode_MesWin);
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x200) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(10);
@@ -461,7 +461,7 @@ void mgmode_SceneStart(void) {
                 }
                 break;
             case 4:
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     if (mgmode_TypeHasThreeF == 0) {
                         HuAudFXPlay(2);
                         HuWinMesSet(mgmode_MesWin, 0x5708, -1, -1);
@@ -491,7 +491,7 @@ void mgmode_SceneStart(void) {
                             HuPrcVSleep();
                         }
                     }
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x200) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(20);
@@ -500,7 +500,7 @@ void mgmode_SceneStart(void) {
                     mgmode_ViewMove(1, 20, 1, -1);
                     HuWinMesSet(mgmode_MesWin, 0x5702, -1, -1);
                     HuWinPortraitOpen(mgmode_MesWin);
-                } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                } else if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                     HuAudFXPlay(1);
                     HuWinPortraitClose(mgmode_MesWin, 0);
                     mgmode_CursorSpeedSet(10);
@@ -512,7 +512,7 @@ void mgmode_SceneStart(void) {
                 }
                 break;
             case 5:
-                if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+                if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
                     HuAudFXPlay(2);
                     HuWinMesSet(mgmode_MesWin, 0x570A, -1, -1);
                     while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -533,7 +533,7 @@ void mgmode_SceneStart(void) {
                     HuWinMesSet(mgmode_MesWin, 0x5709, -1, -1);
                 } else {
                     mgmode_CursorSpeedSet(10);
-                    if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
+                    if (ContBtnDown[mgmode_ControllerNo] & 0x200) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
                         mgmode_MenuLevel = 2;
@@ -545,7 +545,7 @@ void mgmode_SceneStart(void) {
                             HuWinMesSet(mgmode_MesWin, 0x5707, -1, -1);
                         }
                         HuWinPortraitOpen(mgmode_MesWin);
-                    } else if (D_800C9520_main[mgmode_ControllerNo] & 0x100) {
+                    } else if (ContBtnDown[mgmode_ControllerNo] & 0x100) {
                         HuAudFXPlay(1);
                         HuWinPortraitClose(mgmode_MesWin, 0);
                         mgmode_MenuLevel = 4;
@@ -561,7 +561,7 @@ void mgmode_SceneStart(void) {
                 }
                 break;
         }
-        if ((D_800D5558_main[mgmode_ControllerNo] & 0x4000) && mgmode_ViewNo != 5) {
+        if ((HuPadBtnDown[mgmode_ControllerNo] & 0x4000) && mgmode_ViewNo != 5) {
             HuAudFXPlay(1);
             HuWinPortraitClose(mgmode_MesWin, 0);
             mgmode_CursorSpeedSet(20);
@@ -672,7 +672,7 @@ const char mgmode_BookName1[] = "book_1";
 
 const u8 mgmode_MonitorPartName[] = "moniter_R";
 
-extern u8 D_800D1FF0_main;
+extern u8 Hu3DBufNum;
 extern s32 mgmode_MonitorPartKinds[];
 extern char *mgmode_MonitorPartNames[];
 extern u8 mgmode_MonitorUvShift[];
@@ -752,7 +752,7 @@ void mgmode_RoomModelsSetup(void) {
         }
         for (k = 0; k < n; k++) {
             face = (MgBoardFace *)(*(s32 *)&hmf->unkB0) + (((MgBoardPart *)hmf->unk60)[part].start + order[k]);
-            for (f = 0; f < D_800D1FF0_main; f++) {
+            for (f = 0; f < Hu3DBufNum; f++) {
                 vtx = hmf->unk44[f];
                 for (j = 0; j < face->n; j++) {
                     if (mgmode_MonitorFaceTbl[mgmode_MonitorPartKinds[i]][k] != 0xFF) {
@@ -901,7 +901,7 @@ void mgmode_RecordListShow(s32 dataNum, s16 centerX, s16 centerY) {
     HuWinKill(cur);
     do {
         HuPrcVSleep();
-    } while (!(D_800D5558_main[0] & 0xC000));
+    } while (!(HuPadBtnDown[0] & 0xC000));
     for (i = 0; i < 10; i++) {
         HuWinDispOff(win[i]);
     }
@@ -993,12 +993,12 @@ void mgmode_FreePlayMenuRun(s32 skipCount) {
     HuWinPortraitOpen(mgmode_MesWin);
 }
 
-extern s32 D_800D20AC_main;
+extern s32 Hu3DFrameCnt;
 
 // Open the menu of mini-game types.
 void mgmode_TypeMenuOpen(void) {
     HuWinDispOn(mgmode_InfoWin);
-    mgmode_TypeSelect(((u8 *)&D_800D20AC_main)[4]);
+    mgmode_TypeSelect(((u8 *)&Hu3DFrameCnt)[4]);
     mgmode_CursorPlacesSet(mgmode_RoomCursorPlaces);
     mgmode_CursorJump(0);
     mgmode_CursorDispSet(1);
@@ -1046,8 +1046,8 @@ void mgmode_TypeSelect(s16 sel) {
     while (TRUE) {
         HuPrcVSleep();
         mgmode_DpadToStick();
-        if ((D_800CBB6E_main[mgmode_ControllerNo] < 0 ? -D_800CBB6E_main[mgmode_ControllerNo] : D_800CBB6E_main[mgmode_ControllerNo]) >= 31 || (D_800D20A1_main[mgmode_ControllerNo] < 0 ? -D_800D20A1_main[mgmode_ControllerNo] : D_800D20A1_main[mgmode_ControllerNo]) >= 31) {
-            r = mgmode_CursorNeighborFind(-D_800CBB6E_main[mgmode_ControllerNo], D_800D20A1_main[mgmode_ControllerNo]);
+        if ((HuPadStkX[mgmode_ControllerNo] < 0 ? -HuPadStkX[mgmode_ControllerNo] : HuPadStkX[mgmode_ControllerNo]) >= 31 || (HuPadStkY[mgmode_ControllerNo] < 0 ? -HuPadStkY[mgmode_ControllerNo] : HuPadStkY[mgmode_ControllerNo]) >= 31) {
+            r = mgmode_CursorNeighborFind(-HuPadStkX[mgmode_ControllerNo], HuPadStkY[mgmode_ControllerNo]);
             if (r != -1) {
                 HuAudFXPlay(1);
                 mgmode_CursorPlaceSet(r);
@@ -1057,7 +1057,7 @@ void mgmode_TypeSelect(s16 sel) {
             }
             continue;
         }
-        if ((D_800D5558_main[mgmode_ControllerNo] & 0x8000) && mgmode_TypeCounts[mgmode_MonitorPartKinds[sel]] != 0) {
+        if ((HuPadBtnDown[mgmode_ControllerNo] & 0x8000) && mgmode_TypeCounts[mgmode_MonitorPartKinds[sel]] != 0) {
             HuAudFXPlay(2);
             mgmode_CursorDispSet(0);
             HuWinPortraitClose(mgmode_InfoWin, 0);
@@ -1072,7 +1072,7 @@ void mgmode_TypeSelect(s16 sel) {
             HuWinPortraitOpen(mgmode_InfoWin);
             continue;
         }
-        if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
+        if (HuPadBtnDown[mgmode_ControllerNo] & 0x4000) {
             break;
         }
     }
@@ -1086,7 +1086,7 @@ extern s16 mgmode_ModeTypeTbl[][2];
 extern s16 mgmode_GameScreenPos[][2];
 extern u16 mgmode_GameMesTbl[];
 extern u16 D_800A6D46_main[];
-extern s32 D_800D1FDC_main;
+extern s32 HuSprGfxBufSize;
 void espAttrSet(u16, u16);
 void mgmode_GameCursorMove(s16, s16);
 s16 mgmode_TeamMenuRun(s16);
@@ -1137,12 +1137,12 @@ void mgmode_GameSelect(s16 mode) {
     espDispOff(esp);
     espPosSet(esp, 76, 84);
     mgmode_CursorPlacesSet(mgmode_GameScreenPos);
-    sel = D_800D2120_main[mode + 4];
+    sel = Hu3DMotSpeed[mode + 4];
     for (i = 0; i < count; i++) {
         if (!MGS_VALID(mgmode_MonitorFaceTbl[kind][i])) {
             mgmode_CursorPlaceBlock(i);
         } else if (sel == -1) {
-            sel = D_800D2120_main[mode + 4] = i;
+            sel = Hu3DMotSpeed[mode + 4] = i;
         }
     }
     mgmode_CursorJump(sel);
@@ -1168,13 +1168,13 @@ void mgmode_GameSelect(s16 mode) {
     while (TRUE) {
         HuPrcVSleep();
         mgmode_DpadToStick();
-        if (MGS_ABS(D_800CBB6E_main[mgmode_ControllerNo]) >= 31 || MGS_ABS(D_800D20A1_main[mgmode_ControllerNo]) >= 31) {
-            r = mgmode_CursorNeighborFind(-D_800CBB6E_main[mgmode_ControllerNo], D_800D20A1_main[mgmode_ControllerNo]);
+        if (MGS_ABS(HuPadStkX[mgmode_ControllerNo]) >= 31 || MGS_ABS(HuPadStkY[mgmode_ControllerNo]) >= 31) {
+            r = mgmode_CursorNeighborFind(-HuPadStkX[mgmode_ControllerNo], HuPadStkY[mgmode_ControllerNo]);
             if (r != -1) {
                 HuAudFXPlay(1);
                 mgmode_CursorPlaceSet(r);
                 sel = r;
-                D_800D2120_main[mode + 4] = sel;
+                Hu3DMotSpeed[mode + 4] = sel;
                 for (i = 0; i < 8; i++) {
                     Hu3DModelAttrChange(mgmode_TypeModels[i], 4, 4);
                 }
@@ -1195,7 +1195,7 @@ void mgmode_GameSelect(s16 mode) {
                 }
                 HuPrcSleep(3);
             }
-        } else if ((D_800D5558_main[mgmode_ControllerNo] & 0x8000) && mgmode_MonitorFaceTbl[kind][sel] != 0xFF) {
+        } else if ((HuPadBtnDown[mgmode_ControllerNo] & 0x8000) && mgmode_MonitorFaceTbl[kind][sel] != 0xFF) {
             HuAudFXPlay(2);
             for (i = 0; i < 4; i++) {
                 GwPlayer[i].group = i;
@@ -1234,7 +1234,7 @@ void mgmode_GameSelect(s16 mode) {
                     GwSystem.show_minigame_explanations = 0;
                 }
                 GwSystem.minigame_index = mgmode_MonitorFaceTbl[kind][sel] + 1;
-                ((u8 *)&D_800D20AC_main)[4] = mode;
+                ((u8 *)&Hu3DFrameCnt)[4] = mode;
                 omOvlHisChg(0, 0x69, 1, 0x84);
                 mgmode_ExitRequestF = 1;
                 mgmode_ExitOvlNo = 0x68;
@@ -1245,12 +1245,12 @@ void mgmode_GameSelect(s16 mode) {
                     mgmode_ExitEventNo = 1;
                 }
                 mgmode_ExitType = 0x82;
-                ((s16 *)&D_800D1FDC_main)[2] = 0;
+                ((s16 *)&HuSprGfxBufSize)[2] = 0;
                 while (TRUE) {
                     HuPrcVSleep();
                 }
             }
-        } else if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
+        } else if (HuPadBtnDown[mgmode_ControllerNo] & 0x4000) {
             break;
         }
     }
@@ -1388,10 +1388,10 @@ s16 mgmode_TeamMenuRun(s16 type) {
             wait--;
         }
         mgmode_DpadToStick();
-        stick = D_800CBB6E_main[mgmode_ControllerNo];
-        if (((stick >= 0) ? stick : -D_800CBB6E_main[mgmode_ControllerNo]) >= 31 && wait == 0) {
+        stick = HuPadStkX[mgmode_ControllerNo];
+        if (((stick >= 0) ? stick : -HuPadStkX[mgmode_ControllerNo]) >= 31 && wait == 0) {
             HuAudFXPlay(1);
-            if (D_800CBB6E_main[mgmode_ControllerNo] >= 31) {
+            if (HuPadStkX[mgmode_ControllerNo] >= 31) {
                 sel++;
                 if (orders[sel * 4] == -1) {
                     sel = 0;
@@ -1411,7 +1411,7 @@ s16 mgmode_TeamMenuRun(s16 type) {
             wait = 10;
             continue;
         }
-        if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
+        if (HuPadBtnDown[mgmode_ControllerNo] & 0x8000) {
             HuAudFXPlay(2);
             if (type == 2) {
                 for (i = 0; i < 4; i++) {
@@ -1424,7 +1424,7 @@ s16 mgmode_TeamMenuRun(s16 type) {
             }
             break;
         }
-        if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
+        if (HuPadBtnDown[mgmode_ControllerNo] & 0x4000) {
             HuAudFXPlay(4);
             ret = 0;
             break;
@@ -1633,7 +1633,7 @@ void mgmode_DebugCamera(void) {
     f32 s;
 
     hmf = &HmfModelData[mgmode_DebugModel];
-    if (D_800D5558_main[1] & 0x10) {
+    if (HuPadBtnDown[1] & 0x10) {
         mgmode_DebugOn ^= 1;
         if (mgmode_DebugOn != 0) {
             osSyncPrintf("\t{\n\t{%4.1f,%4.1f,%4.1f},\n", CRot.x, CRot.y, CRot.z);
@@ -1642,33 +1642,33 @@ void mgmode_DebugCamera(void) {
             osSyncPrintf("HMF>%4.1f,%4.1f,%4.1f\n", hmf->rot.x, hmf->rot.y, hmf->rot.z);
         }
     }
-    if (D_800CDA7C_main[1] & 0x1000) {
+    if (HuPadBtn[1] & 0x1000) {
         mgmode_ViewSet(mgmode_ViewNo);
     }
-    if (D_800CDA7C_main[1] & 8) {
-        CZoom = (D_800CDA7C_main[1] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
+    if (HuPadBtn[1] & 8) {
+        CZoom = (HuPadBtn[1] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
     }
-    if ((D_800CDA7C_main[1] & 4) && CZoom - 10.0f != 0.0f) {
-        CZoom = (D_800CDA7C_main[1] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
+    if ((HuPadBtn[1] & 4) && CZoom - 10.0f != 0.0f) {
+        CZoom = (HuPadBtn[1] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
-    if (D_800CDA7C_main[1] & 2) {
+    if (HuPadBtn[1] & 2) {
         mgmode_CameraFov += 1.0f;
     }
-    if (D_800CDA7C_main[1] & 1) {
+    if (HuPadBtn[1] & 1) {
         mgmode_CameraFov -= 1.0f;
     }
     Hu3DCamSetPerspective(0, mgmode_CameraFov, mgmode_CameraNear, mgmode_CameraFar);
     rx = mgmode_PrevRot.x;
     ry = mgmode_PrevRot.y;
-    spd = (D_800CDA7C_main[1] & 0x2000) ? 5.0f : 2.0f;
-    ry += (-D_800CBB6E_main[1] / 30) * spd;
+    spd = (HuPadBtn[1] & 0x2000) ? 5.0f : 2.0f;
+    ry += (-HuPadStkX[1] / 30) * spd;
     if (ry >= 360.0f) {
         ry -= 360.0f;
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
     mgmode_PrevRot.y = ry;
-    rx += (s8)(D_800D20A1_main[1] / 30) * spd;
+    rx += (s8)(HuPadStkY[1] / 30) * spd;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
@@ -1677,23 +1677,23 @@ void mgmode_DebugCamera(void) {
     mgmode_PrevRot.x = rx;
     CRot.x = (s16)mgmode_PrevRot.x;
     CRot.y = (s16)mgmode_PrevRot.y;
-    spd = (D_800CDA7C_main[1] & 0x2000) ? 10.0f : 2.0f;
-    if (D_800CDA7C_main[1] & 0x800) {
+    spd = (HuPadBtn[1] & 0x2000) ? 10.0f : 2.0f;
+    if (HuPadBtn[1] & 0x800) {
         Center.x += sindf(ry) * sindf(rx) * -spd;
         Center.y += cosdf(rx) * -spd;
         Center.z += cosdf(ry) * sindf(rx) * -spd;
-    } else if (D_800CDA7C_main[1] & 0x400) {
+    } else if (HuPadBtn[1] & 0x400) {
         Center.x += sindf(ry) * sindf(rx) * spd;
         Center.y += cosdf(rx) * spd;
         Center.z += cosdf(ry) * sindf(rx) * spd;
-    } else if (D_800CDA7C_main[1] & 0x200) {
+    } else if (HuPadBtn[1] & 0x200) {
         rx = gCameraList->pos.z - Center.z;
         s = -(gCameraList->pos.x - Center.x);
         len = 1.0f / HuSqrtf(rx * rx + s * s);
         Center.x += rx * len * spd;
         Center.y += 0.0f;
         Center.z += s * len * spd;
-    } else if (D_800CDA7C_main[1] & 0x100) {
+    } else if (HuPadBtn[1] & 0x100) {
         rx = -(gCameraList->pos.z - Center.z);
         s = gCameraList->pos.x - Center.x;
         len = 1.0f / HuSqrtf(rx * rx + s * s);
@@ -1713,7 +1713,7 @@ void mgmode_DebugCamera(void) {
 
 // Start the fade when the screen should be left.
 void mgmode_ExitWatch(omObjData *obj) {
-    if (mgmode_ExitRequestF != 0 || D_800D530C_main != 0) {
+    if (mgmode_ExitRequestF != 0 || omSysExitReq != 0) {
         if (!(mgmode_ExitType & 0x80)) {
             WipeCreateOut(11, 8);
             HuAudSeqFadeOut(60);

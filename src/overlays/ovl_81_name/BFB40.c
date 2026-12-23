@@ -39,7 +39,7 @@ typedef struct NamePrcData {
 
 void Hu3DMotionKill(s16);
 
-extern D_800CCF58_main_Struct *D_800CCF58_main;
+extern D_800CCF58_main_Struct *Hu3DMotionData;
 
 typedef struct NameMovePrcData {
     /* 0x00 */ Object *obj;
@@ -49,7 +49,7 @@ typedef struct NameMovePrcData {
 } NameMovePrcData;
 void sMBDModelMtxSpinProc(void);
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 f32 MBDBackMdlScaleGet(void);
 void MBDModelAttrSetDispOn(Object *);
 void MBDModelAttrSetDispOff(Object *);
@@ -293,7 +293,7 @@ void sMBDModelMain(omObjData *omObj) {
     Object *obj = work->object;
     Vec2f pos;
 
-    if (D_800D6A90_main == 0 || (obj->flags & 0x10)) {
+    if (omAllPauseF == 0 || (obj->flags & 0x10)) {
         if (obj->velocity.z != 0.0f) {
             obj->velocity.y += obj->velocity.z;
             obj->velocity.x += obj->velocity.y;
@@ -619,7 +619,7 @@ u16 MBDMotionCheck(Object *obj) {
     s16 model = obj->omObj1->model[0];
     u16 done = 0;
 
-    if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         done = 1;
     }
     return done;

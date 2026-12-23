@@ -18,8 +18,8 @@ extern UnkE3CD0 *mbdFocusObj;
 extern Vec *mbdFocusPos;
 extern Vec mbdFocusPosCopy;
 extern s16 mbdExitWork;
-extern s16 D_800A12C8_main;
-extern f32 D_800C9938_main;
+extern s16 mbReturnWipeType;
+extern f32 mbCameraZoomKeep;
 extern s16 D_800CE1D0_main;
 extern s16 D_800CE206;
 extern s16 D_800D124C_main;
@@ -79,7 +79,7 @@ void MBDOvlCallInit(void) {
     MBDSaveInit();
     MBDMesSpeedLevelSet(GwSystem.message_speed);
     _ClearFlag(0xC);
-    D_800D6A48_main = 0;
+    mbOvlExitF = 0;
 }
 
 // Switch to another overlay.
@@ -98,7 +98,7 @@ void MBDOvlCallExec(void) {
         omOvlCallEx(mbdBoardNameMesTbl[GwSystem.current_board_index], 2, 0x4190);
         return;
     }
-    if (D_800D6A48_main != 0) {
+    if (mbOvlExitF != 0) {
         _SetFlag(0xC);
     } else {
         _ClearFlag(0xC);
@@ -141,9 +141,9 @@ void sMBDPlayerVoiceProc(omObjData *obj) {
     while (1) {
         if (
             (MBDPlayerComCheck(args[0]) == 0) &&
-            (D_800A12D8_main == 0) &&
+            (mbPlayerVoiceDisableF == 0) &&
             ((GwSystem.current_player_index != args[0]) || (D_800A12D4_main == 0)) &&
-            (D_800C9520_main[GwPlayer[args[0]].pad] & 0x20)) {
+            (ContBtnDown[GwPlayer[args[0]].pad] & 0x20)) {
             CharFXPlayPlayer(0x2BD, args[0]);
         }
         HuPrcVSleep();
@@ -277,12 +277,12 @@ void MBDKinokoEffKillHookSet(void (*func)(void)) {
 
 // Remember the number of the board's music.
 void MBDBoardMusicNoSet(s32 musicNo) {
-    D_800CC0B8_main = musicNo;
+    mbBoardMusicNo = musicNo;
 }
 
 // Returns the number of the board's music.
 s16 MBDBoardMusicNoGet(void) {
-    return D_800CC0B8_main;
+    return mbBoardMusicNo;
 }
 
 // Reset the saved board state for a new game.
@@ -297,14 +297,14 @@ void MBDSaveInit(void) {
     D_800CE1D0_main = 0;
     D_800D124C_main = 0;
     mbdTurnStartDoneF = 0;
-    D_800C9938_main = 1.4f;
+    mbCameraZoomKeep = 1.4f;
     MBDMgCallHisInit();
     MBDDiceValueClearAll();
-    D_800A12C8_main = -1;
+    mbReturnWipeType = -1;
     D_800C9930_main = -1;
     D_800CE206 = 0;
     D_800A12D4_main = 1;
-    D_800A12D8_main = 0;
+    mbPlayerVoiceDisableF = 0;
 
     if (((common->unk9E == 3) | (common->unk9E == 1)) != 0) {
         common->unk9E = 2;
@@ -491,7 +491,7 @@ void sMBDOvlExitProc(void) {
 
     while (1) {
         HuPrcVSleep();
-        if (D_800D530C_main == 0) {
+        if (omSysExitReq == 0) {
             if (mbdExitType < 0) {
                 continue;
             }
@@ -519,7 +519,7 @@ void sMBDOvlExitProc(void) {
         HuPrcSleep(0x11);
         MBDExit();
         if (mbdExitType & 0x20) {
-            D_800D6A48_main = 1;
+            mbOvlExitF = 1;
             if (GwSystem.current_board_index == 5) {
                 _CheckFlag(9);
             }
@@ -818,7 +818,7 @@ void MBDCurPlayerTurnProc(void) {
 }
 
 extern s32 D_800A12CC_main;
-extern s32 D_800A12D8_main;
+extern s32 mbPlayerVoiceDisableF;
 extern s16 D_800D1380_main;
 extern s32 mbdEventResult;
 
@@ -1007,15 +1007,15 @@ void MBDCurPlayerTurnCreate(void) {
             MBDPlayerMotionSet(-1, -1, 2);
             MBDCameraFocusModeSet(1);
             if (D_800A12CC_main == 0) {
-                D_800C9938_main = 1.4f;
+                mbCameraZoomKeep = 1.4f;
                 MBDCameraZoomSet(1.4f);
                 HuPrcChildLink(proc, MBDScissorWipeInStart());
             } else if (MBDScissorWipeInCheck() == 0) {
-                D_800C9938_main = 1.4f;
+                mbCameraZoomKeep = 1.4f;
                 MBDCameraZoomSet(1.4f);
                 HuPrcChildLink(proc, MBDScissorWipeInStart());
             } else {
-                D_800C9938_main = 1.4f;
+                mbCameraZoomKeep = 1.4f;
                 HuPrcChildLink(proc, MBDCameraZoomMotStart(1.4f));
             }
             HuPrcChildWait();
@@ -1028,7 +1028,7 @@ void MBDCurPlayerTurnCreate(void) {
             case 7:
             diceRoll: {
                 MBDHelpBarOpen();
-                D_800C9938_main = 1.7f;
+                mbCameraZoomKeep = 1.7f;
                 HuPrcChildLink(proc, MBDCameraZoomMotStart(1.7f));
                 if (D_800D124C_main == 0) {
                     dice = MBDKakusiStarCreate(system->current_player_index);
@@ -1037,7 +1037,7 @@ void MBDCurPlayerTurnCreate(void) {
                 HuPrcSleep(1);
                 mbCameraBtnF = 1;
                 mbItemBtnF = 1;
-                D_800D51F8_main = 1;
+                mbBranchHelpF = 1;
                 if (D_800D124C_main != 0) {
                     GWBoardFlagClear(0x11);
                     MBDDiceRollSfxPlay(system->current_player_index);
@@ -1046,7 +1046,7 @@ void MBDCurPlayerTurnCreate(void) {
                 HuPrcChildWait();
                 MBDHelpBarClose();
                 mbCameraBtnF = 0;
-                D_800D51F8_main = 0;
+                mbBranchHelpF = 0;
                 mbWalkNum = MBDDiceRollValueGet(system->current_player_index);
                 MBDPlayerRotReset(system->current_player_index);
                 if (!(player->rev & 2)) {
@@ -1066,9 +1066,9 @@ void MBDCurPlayerTurnCreate(void) {
                         if (result != -1) {
                             MBDPlayerMotionSet(-1, -1, 2);
                             MBDDiceNumberKill(player->turn);
-                            D_800A12D8_main = 1;
+                            mbPlayerVoiceDisableF = 1;
                             MBDPartnerAttackExec(result);
-                            D_800A12D8_main = 0;
+                            mbPlayerVoiceDisableF = 0;
                             if (mbTurnOnF != 0) {
                                 enemy->star = player->star = 5;
                             }
@@ -1660,7 +1660,7 @@ void sMBDOvlReturnProc(void) {
     HuPrcVSleep();
 }
 
-extern u8 D_800CC0BA_main;
+extern u8 WipeState;
 s16 MBDGetCurrentPlayerIndex(void);
 void MBDDiceRollSfxPause(s32 playerNo);
 void MBDDiceRollSfxResume(s32 playerNo);
@@ -1683,12 +1683,12 @@ void sMBDPadProc(void) {
         if (mbItemBtnF == 0) {
             continue;
         }
-        if (D_800CC0BA_main == 3) {
+        if (WipeState == 3) {
             continue;
         }
         curPlayerNo = MBDGetCurrentPlayerIndex();
         for (i = 0; i < 4; i++) {
-            if (D_800C9520_main[i] & START_BUTTON) {
+            if (ContBtnDown[i] & START_BUTTON) {
                 MBDDiceRollSfxPause(curPlayerNo);
                 MBDCameraPos2DGet(&pos);
                 MBDCameraPos2DSet(&pos);
@@ -1699,17 +1699,17 @@ void sMBDPadProc(void) {
             if (i < 2 && MBDPlayerComCheck(i) == 0) {
                 pad = GwPlayer[i].pad;
                 if (i == curPlayerNo) {
-                    if (D_800D51F8_main != 0 && (D_800C9520_main[pad] & B_BUTTON)) {
+                    if (mbBranchHelpF != 0 && (ContBtnDown[pad] & B_BUTTON)) {
                         MBDDiceRollSfxPause(i);
-                        D_800CB99C_main = 1;
+                        HuWinPauseF = 1;
                         omAllPause();
                         MBDPartnerDescExec(i);
                         omAllResume();
-                        D_800CB99C_main = 0;
+                        HuWinPauseF = 0;
                         MBDDiceRollSfxResume(i);
                         break;
                     }
-                    if (mbCameraBtnF != 0 && (D_800C9520_main[pad] & R_TRIG)) {
+                    if (mbCameraBtnF != 0 && (ContBtnDown[pad] & R_TRIG)) {
                         MBDDiceRollSfxPause(curPlayerNo);
                         MBDMapScrollExec(pad);
                         MBDDiceRollSfxResume(curPlayerNo);
@@ -1741,7 +1741,7 @@ void MBDStart(u32 mode) {
     MBDBackTileReqAll();
     MBDCameraZoomSpeedSet(1.0f);
     MBDCameraSpeedSet(-1.0f);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     switch (mode) {
         case 0:
             switch (mbGameMode) {
@@ -1751,20 +1751,20 @@ void MBDStart(u32 mode) {
                     MBDScissorClosedSet();
                     break;
                 default:
-                    if (D_800A12C8_main != -1) {
-                        if (D_800A12C8_main == 0) {
+                    if (mbReturnWipeType != -1) {
+                        if (mbReturnWipeType == 0) {
                             WipeColorSet(255, 255, 255);
                         } else {
                             WipeColorSet(0, 0, 0);
                         }
-                        WipeCreateIn(D_800A12C8_main, 0x10);
-                        D_800A12C8_main = -1;
+                        WipeCreateIn(mbReturnWipeType, 0x10);
+                        mbReturnWipeType = -1;
                         MBDPlayerVibrate(0, 0);
                         MBDPlayerVibrate(1, 0);
                     } else {
                         WipeCreateIn(0xFF, 0x10);
                     }
-                    MBDCameraZoomSet(D_800C9938_main);
+                    MBDCameraZoomSet(mbCameraZoomKeep);
                     MBDScissorFullSet();
                     break;
             }
@@ -1774,10 +1774,10 @@ void MBDStart(u32 mode) {
             omPrcSetStatBit(omAddPrcObj(sMBDPadProc, 0x1001, 0, 0), 0x80);
             mbCameraBtnF = 0;
             mbItemBtnF = 0;
-            D_800D51F8_main = 0;
+            mbBranchHelpF = 0;
             omAddPrcObj(MBDCameraFocusProc, 0x1005, 0, 0);
             MBDCameraFocusModeSet(1);
-            if (HuSndMusVolGet(D_800CDBC8_main) < 0x7F) {
+            if (HuSndMusVolGet(HuAudSeqId) < 0x7F) {
                 MBDMusicFadeUp();
                 return;
             }
@@ -1805,7 +1805,7 @@ void MBDOvlExit(s16 wipeType) {
 
 // Set the wipe used when the board comes back (-1 for the usual one).
 void MBDReturnWipeSet(s32 wipeType) {
-    D_800A12C8_main = wipeType;
+    mbReturnWipeType = wipeType;
 }
 
 // Ask to leave the board for another overlay.
@@ -1824,7 +1824,7 @@ void MBDExitOvlSet(s32 ovl, s16 event, s16 wipeType) {
 
 // Note that practice was quit.
 void MBDPracticeQuitSet(void) {
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
 }
 
 // Leave to run a minigame.

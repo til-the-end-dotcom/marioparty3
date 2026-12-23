@@ -121,6 +121,6 @@ void HuWinProc(void);
 void HuWinComKeyReset(void);
 void HuWinMesSizeCalc(u32);
 
-extern TextWindow* D_800CC69C_main;
+extern TextWindow* HuWinData;
 
 #endif

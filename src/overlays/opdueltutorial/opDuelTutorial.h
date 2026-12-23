@@ -6,7 +6,7 @@
 // Mario and Luigi, both computer-controlled, ride a platform down into the scene, then Tumble
 // explains the duel rules in messages 0x2500 to 0x250C. Everything is scripted: the Millennium
 // Star's spin picks Mario, Mario's partner goes in front and Luigi's at the back, and both get
-// 10 coins. It ends by setting D_800D530C_main.
+// 10 coins. It ends by setting omSysExitReq.
 //
 // Shared functions used (meanings inferred from use):
 //   MBDDlgWinChoiceWait  waits until the player closes the message
@@ -73,7 +73,7 @@ extern s32 opDuelTutorial_HudCreatedF;
 extern s16 opDuelTutorial_TumbleFaceLink;
 extern MotionLinkWork *HmfAnimTbl;
 extern s16 opDuelTutorial_TumbleFaceAnim;
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 // First the platform the players ride, later the Millennium Star.
 extern Object *opDuelTutorial_SceneModel;
 extern u32 opDuelTutorial_MotionFiles[];

@@ -239,9 +239,9 @@ s32 MBDPadStickTiltCheck(s16 padNo, f32 min) {
     Vec stick;
     s32 tilted;
 
-    stick.x = D_800CBB6E_main[padNo];
+    stick.x = HuPadStkX[padNo];
     stick.y = 0.0f;
-    stick.z = D_800D20A1_main[padNo];
+    stick.z = HuPadStkY[padNo];
 
     if (!(min <= HuVecGetLength3F(&stick))) {
         tilted = 0;

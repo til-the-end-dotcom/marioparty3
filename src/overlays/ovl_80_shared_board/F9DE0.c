@@ -7,12 +7,12 @@
 
 // TODO: properly split data/rodata in F5E80.c and F9DE0.c
 
-extern u16 D_80101204_shared_board[24];
+extern u16 mbKSuitMotTbl[24];
 extern u32 D_801011A0_shared_board;
 extern char *D_801011C0_shared_board[];
 extern u32 D_801011E0_shared_board;
 extern omObjData *D_80101200_shared_board;
-extern s16 D_80102DA0_shared_board;
+extern s16 mbKSuitMasuNo;
 extern Object *D_80105710_shared_board;
 
 // void MBKSuitKill(void);
@@ -28,8 +28,8 @@ const char D_80102220_shared_board[] = " 2 VS 2 GAME";
 const char D_80102230_shared_board[] = " 1 VS 3 GAME";
 const char D_80102240_shared_board[] = "4=PLAYER GAME";
 
-const u32 D_80102250_shared_board[] = { 258, 0x03030303, 0x03040000 };
-const u32 D_8010225C_shared_board[] = { 0x00EE00EF, 0x00F000F1, 0x00F200F3, 0x00F400F5 };
+const u32 mbTelopLast5FrameTbl[] = { 258, 0x03030303, 0x03040000 };
+const u32 mbTelopPlayerFileTbl[] = { 0x00EE00EF, 0x00F000F1, 0x00F200F3, 0x00F400F5 };
 
 const char D_8010226C_shared_board[] = "c005_000-bmerge1";
 const char D_80102280_shared_board[] = "Luigi1-atama_1";
@@ -56,12 +56,12 @@ static void MBKSuitMain(omObjData *obj) {
     GW_PLAYER *player;
 
     player = MBPlayerGet(obj->work[0]);
-    HuVecCopy3F(&D_801011FC_shared_board->coords, &player->player_obj->coords);
-    HuVecCopy3F(&D_801011FC_shared_board->rot, &player->player_obj->rot);
-    HuVecCopy3F(&D_801011FC_shared_board->scale, &player->player_obj->scale);
-    D_801011FC_shared_board->velocity.x = player->player_obj->velocity.x;
-    D_801011FC_shared_board->flags &= ~1;
-    D_801011FC_shared_board->flags = D_801011FC_shared_board->flags | (player->player_obj->flags & 1);
+    HuVecCopy3F(&mbKSuitModel->coords, &player->player_obj->coords);
+    HuVecCopy3F(&mbKSuitModel->rot, &player->player_obj->rot);
+    HuVecCopy3F(&mbKSuitModel->scale, &player->player_obj->scale);
+    mbKSuitModel->velocity.x = player->player_obj->velocity.x;
+    mbKSuitModel->flags &= ~1;
+    mbKSuitModel->flags = mbKSuitModel->flags | (player->player_obj->flags & 1);
 }
 
 void MBKSuitKill(void);
@@ -78,25 +78,25 @@ Object *MBKSuitCreate(void) {
     player = MBPlayerGet(CUR_PLAYER);
     MBKSuitKill();
     if (playerNo < 4) {
-        D_801011FC_shared_board = MBModelCreate(0x23, &D_801011A0_shared_board);
+        mbKSuitModel = MBModelCreate(0x23, &D_801011A0_shared_board);
         obj = omAddObj(0x3FFF, 0U, 0U, -1, MBKSuitMain);
         D_80101200_shared_board = obj;
         obj->work[0] = playerNo & 0xFF;
-        Hu3DModelObjReplace(player->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[playerNo].chr], D_801011FC_shared_board->omObj1->model[0], "atama_3");
-        HuVecCopy3F(&D_801011FC_shared_board->coords, &player->player_obj->coords);
+        Hu3DModelObjReplace(player->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[playerNo].chr], mbKSuitModel->omObj1->model[0], "atama_3");
+        HuVecCopy3F(&mbKSuitModel->coords, &player->player_obj->coords);
     } else {
         model = MBModelCreate(8, &D_801011E0_shared_board);
-        D_801011FC_shared_board = model;
+        mbKSuitModel = model;
         GwPlayer[4].player_obj = model;
         MBModelDispOff(model);
     }
-    return D_801011FC_shared_board;
+    return mbKSuitModel;
 }
 
 void MBKSuitKill(void) {
-    if (D_801011FC_shared_board != NULL) {
-        MBModelKill(D_801011FC_shared_board);
-        D_801011FC_shared_board = NULL;
+    if (mbKSuitModel != NULL) {
+        MBModelKill(mbKSuitModel);
+        mbKSuitModel = NULL;
     }
     if (D_80101200_shared_board != NULL) {
         omDelObj(D_80101200_shared_board);
@@ -106,7 +106,7 @@ void MBKSuitKill(void) {
 
 // Forget the model and object; MBKSuitClose removes them.
 void MBKSuitInit(void) {
-    D_801011FC_shared_board = NULL;
+    mbKSuitModel = NULL;
     D_80101200_shared_board = NULL;
 }
 
@@ -115,37 +115,37 @@ void MBKSuitClose(void) {
 }
 
 void MBKSuitMotionSet(s16 motionNo, s32 attr) {
-    MBMotionSet(D_801011FC_shared_board, motionNo, attr);
+    MBMotionSet(mbKSuitModel, motionNo, attr);
 }
 
 void MBKSuitMotionShiftSet(s16 motionNo, s16 start, s16 blendTime, s32 attr) {
-    MBMotionShiftSet(D_801011FC_shared_board, motionNo, start, blendTime, attr);
+    MBMotionShiftSet(mbKSuitModel, motionNo, start, blendTime, attr);
 }
 
 // Move that model to D_80105710's position and give the fifth player the path
 // position of the space set below.
 void MBKSuitMasuPut(void) {
-    HuVecCopy3F(&D_801011FC_shared_board->coords, &D_80105710_shared_board->coords);
-    MBMasuLinkFind(D_80102DA0_shared_board, &GwPlayer[4].clink, &GwPlayer[4].clink + 1);
-    MBMasuLinkFind(D_80102DA0_shared_board, &GwPlayer[4].nlink, &GwPlayer[4].nlink + 1);
+    HuVecCopy3F(&mbKSuitModel->coords, &D_80105710_shared_board->coords);
+    MBMasuLinkFind(mbKSuitMasuNo, &GwPlayer[4].clink, &GwPlayer[4].clink + 1);
+    MBMasuLinkFind(mbKSuitMasuNo, &GwPlayer[4].nlink, &GwPlayer[4].nlink + 1);
     GwPlayer[4].nidx = GwPlayer[4].nidx + 1;
 }
 
 void MBKSuitMasuSet(s16 masuNo) {
-    D_80102DA0_shared_board = masuNo;
+    mbKSuitMasuNo = masuNo;
 }
 
 // Note: despite the name this calls MBModelDispOff (hides the suit).
 void MBKSuitDispOn(void) {
-    if (D_801011FC_shared_board != NULL) {
-        MBModelDispOff(D_801011FC_shared_board);
+    if (mbKSuitModel != NULL) {
+        MBModelDispOff(mbKSuitModel);
     }
 }
 
 // Note: despite the name this calls MBModelDispOn (shows the suit).
 void MBKSuitDispOff(void) {
-    if (D_801011FC_shared_board != NULL) {
-        MBModelDispOn(D_801011FC_shared_board);
+    if (mbKSuitModel != NULL) {
+        MBModelDispOn(mbKSuitModel);
     }
 }
 
@@ -155,17 +155,17 @@ void MBKSuitMotionLoad(s32 motionNo, s32 fileNum) {
     s16 motion;
     s32 dataNum;
     u32 i;
-    Object *obj = D_801011FC_shared_board;
+    Object *obj = mbKSuitModel;
 
     objData = obj->omObj1;
 
-    for (i = 0; i < ARRAY_COUNT(D_80101204_shared_board); i += 2) {
-        if (D_80101204_shared_board[i] == fileNum) {
+    for (i = 0; i < ARRAY_COUNT(mbKSuitMotTbl); i += 2) {
+        if (mbKSuitMotTbl[i] == fileNum) {
             break;
         }
     }
 
-    dataNum = D_80101204_shared_board[i + 1] | 0x000A0000;
+    dataNum = mbKSuitMotTbl[i + 1] | 0x000A0000;
     motion = objData->motion[motionNo];
 
     if ((motion != -1) && (obj->unk46 != motionNo)) {

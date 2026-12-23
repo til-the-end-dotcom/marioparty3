@@ -47,11 +47,11 @@ extern strline_data strline[MAX_STRINGS];
 extern u16 strlinecnt;
 extern u16 empstrline;
 extern s32 fontcolor;
-extern u16 D_800D6A46_main;
-extern Unk_D_800CC440 D_800CC440_main[4];
-extern u16 D_800CDD4C_main; // screen border enabled
-extern Unk_D_800CE1DC D_800CE1DC_main;
-extern u16 D_800A1D64_main;         // palette currently loaded for the font texture
+extern u16 pfWinNum;
+extern Unk_D_800CC440 pfWinData[4];
+extern u16 pfBorderF; // screen border enabled
+extern Unk_D_800CE1DC pfBorderColor;
+extern u16 pfFontColorCur;         // palette currently loaded for the font texture
 extern u8 D_8009F730_main[];        // 64x64 CI4 font texture, 8x8 glyphs starting at ' '
 extern u16 D_800A0330_main[16][16]; // font palettes
 
@@ -68,11 +68,11 @@ void pfInit(void) {
 
     pfClsScr();
 
-    D_800D6A46_main = 0;
+    pfWinNum = 0;
     for (i = 0; i < 4; i++) {
-        D_800CC440_main[i].unk_00 = 0;
+        pfWinData[i].unk_00 = 0;
     }
-    D_800CDD4C_main = 0;
+    pfBorderF = 0;
 }
 
 void pfClsScr(void) {
@@ -131,30 +131,30 @@ s16 pfWinOpen(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
     Unk_D_800CC440 *win;
     s32 i;
 
-    if (D_800D6A46_main >= 4) {
+    if (pfWinNum >= 4) {
         return -1;
     }
     for (i = 0; i < 4; i++) {
-        if (D_800CC440_main[i].unk_00 == 0) {
+        if (pfWinData[i].unk_00 == 0) {
             break;
         }
     }
-    win = &D_800CC440_main[i];
+    win = &pfWinData[i];
     win->unk_00 = 1;
     win->unk_04 = left;
     win->unk_08 = top;
     win->unk_0C = right;
     win->unk_10 = bottom;
     win->unk_14 = color;
-    D_800D6A46_main++;
+    pfWinNum++;
     return i;
 }
 
 // Close one debug box.
 void pfWinClose(s16 winNum) {
-    if (D_800D6A46_main != 0) {
-        D_800CC440_main[winNum].unk_00 = 0;
-        D_800D6A46_main -= 1;
+    if (pfWinNum != 0) {
+        pfWinData[winNum].unk_00 = 0;
+        pfWinNum -= 1;
     }
 }
 
@@ -162,42 +162,42 @@ void pfWinClose(s16 winNum) {
 void pfWinCloseAll(void) {
     s32 i;
 
-    D_800D6A46_main = 0;
+    pfWinNum = 0;
     for (i = 0; i < 4; i++) {
-        D_800CC440_main[i].unk_00 = 0;
+        pfWinData[i].unk_00 = 0;
     }
 }
 
 // Show a border around the screen in a steady color.
 void pfBorderOn(s8 r, s8 g, s8 b) {
-    D_800CE1DC_main.unk_00 = r;
-    D_800CE1DC_main.unk_01 = g;
-    D_800CE1DC_main.unk_02 = b;
-    D_800CE1DC_main.unk_03 = D_800CE1DC_main.unk_04 = D_800CE1DC_main.unk_05 = 0;
-    D_800CDD4C_main = 1;
+    pfBorderColor.unk_00 = r;
+    pfBorderColor.unk_01 = g;
+    pfBorderColor.unk_02 = b;
+    pfBorderColor.unk_03 = pfBorderColor.unk_04 = pfBorderColor.unk_05 = 0;
+    pfBorderF = 1;
 }
 
 // Make the border color pulse: speed, upper and lower limit for each of red, green and blue.
 void pfBorderBlinkSet(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bMax, u8 rMin, u8 gMin, u8 bMin) {
-    D_800CE1DC_main.unk_03 = rSpeed;
-    D_800CE1DC_main.unk_04 = gSpeed;
-    D_800CE1DC_main.unk_05 = bSpeed;
-    D_800CE1DC_main.unk_06 = rMax;
-    D_800CE1DC_main.unk_07 = gMax;
-    D_800CE1DC_main.unk_08 = bMax;
-    D_800CE1DC_main.unk_09 = rMin;
-    D_800CE1DC_main.unk_0A = gMin;
-    D_800CE1DC_main.unk_0B = bMin;
+    pfBorderColor.unk_03 = rSpeed;
+    pfBorderColor.unk_04 = gSpeed;
+    pfBorderColor.unk_05 = bSpeed;
+    pfBorderColor.unk_06 = rMax;
+    pfBorderColor.unk_07 = gMax;
+    pfBorderColor.unk_08 = bMax;
+    pfBorderColor.unk_09 = rMin;
+    pfBorderColor.unk_0A = gMin;
+    pfBorderColor.unk_0B = bMin;
 }
 
 // Stop the border color pulsing.
 void pfBorderBlinkOff(void) {
-    D_800CE1DC_main.unk_03 = D_800CE1DC_main.unk_04 = D_800CE1DC_main.unk_05 = 0;
+    pfBorderColor.unk_03 = pfBorderColor.unk_04 = pfBorderColor.unk_05 = 0;
 }
 
 // Hide the border.
 void pfBorderOff(void) {
-    D_800CDD4C_main = 0;
+    pfBorderF = 0;
 }
 
 // Replace the text of an already printed string.
@@ -226,7 +226,7 @@ Gfx *pfDrawFonts(Gfx *gfx) {
 
     count = strlinecnt;
 
-    if (D_800D6A46_main != 0) {
+    if (pfWinNum != 0) {
         gDPSetScissor(gfx++, G_SC_NON_INTERLACE, 0, 0, 319, 339);
         gDPPipeSync(gfx++);
         gDPSetTextureLOD(gfx++, G_TL_LOD);
@@ -234,90 +234,90 @@ Gfx *pfDrawFonts(Gfx *gfx) {
         gDPSetTexturePersp(gfx++, G_TP_NONE);
         gDPSetAlphaCompare(gfx++, G_AC_THRESHOLD);
         for (i = 0; i < 4; i++) {
-            if (D_800CC440_main[i].unk_00 != 0) {
-                if (RGBA32_A(D_800CC440_main[i].unk_14) == 0xFF) {
+            if (pfWinData[i].unk_00 != 0) {
+                if (RGBA32_A(pfWinData[i].unk_14) == 0xFF) {
                     gDPPipeSync(gfx++);
                     gDPSetCycleType(gfx++, G_CYC_FILL);
                     gDPSetRenderMode(gfx++, G_RM_NOOP, G_RM_NOOP2);
-                    gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(RGBA32_R(D_800CC440_main[i].unk_14),
-                                                               RGBA32_G(D_800CC440_main[i].unk_14),
-                                                               RGBA32_B(D_800CC440_main[i].unk_14),
-                                                               RGBA32_A(D_800CC440_main[i].unk_14)));
+                    gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(RGBA32_R(pfWinData[i].unk_14),
+                                                               RGBA32_G(pfWinData[i].unk_14),
+                                                               RGBA32_B(pfWinData[i].unk_14),
+                                                               RGBA32_A(pfWinData[i].unk_14)));
                 } else {
                     gDPPipeSync(gfx++);
                     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
                     gDPSetCombineMode(gfx++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
                     gDPSetRenderMode(gfx++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
-                    gDPSetPrimColor(gfx++, 0, 0, RGBA32_R(D_800CC440_main[i].unk_14),
-                                    RGBA32_G(D_800CC440_main[i].unk_14), RGBA32_B(D_800CC440_main[i].unk_14),
-                                    RGBA32_A(D_800CC440_main[i].unk_14));
+                    gDPSetPrimColor(gfx++, 0, 0, RGBA32_R(pfWinData[i].unk_14),
+                                    RGBA32_G(pfWinData[i].unk_14), RGBA32_B(pfWinData[i].unk_14),
+                                    RGBA32_A(pfWinData[i].unk_14));
                 }
-                gDPFillRectangle(gfx++, D_800CC440_main[i].unk_04, D_800CC440_main[i].unk_08,
-                                 D_800CC440_main[i].unk_0C, D_800CC440_main[i].unk_10);
+                gDPFillRectangle(gfx++, pfWinData[i].unk_04, pfWinData[i].unk_08,
+                                 pfWinData[i].unk_0C, pfWinData[i].unk_10);
             }
         }
     }
 
-    if (D_800CDD4C_main != 0) {
-        if (D_800CE1DC_main.unk_03 != 0) {
-            speed = D_800CE1DC_main.unk_03;
+    if (pfBorderF != 0) {
+        if (pfBorderColor.unk_03 != 0) {
+            speed = pfBorderColor.unk_03;
             if (speed < 0) {
-                if (D_800CE1DC_main.unk_00 + speed >= D_800CE1DC_main.unk_09) {
-                    D_800CE1DC_main.unk_00 += speed;
+                if (pfBorderColor.unk_00 + speed >= pfBorderColor.unk_09) {
+                    pfBorderColor.unk_00 += speed;
                 } else {
-                    D_800CE1DC_main.unk_00 = D_800CE1DC_main.unk_09;
-                    D_800CE1DC_main.unk_03 = -D_800CE1DC_main.unk_03;
+                    pfBorderColor.unk_00 = pfBorderColor.unk_09;
+                    pfBorderColor.unk_03 = -pfBorderColor.unk_03;
                 }
             } else {
-                if (D_800CE1DC_main.unk_00 + speed <= D_800CE1DC_main.unk_06) {
-                    D_800CE1DC_main.unk_00 += speed;
+                if (pfBorderColor.unk_00 + speed <= pfBorderColor.unk_06) {
+                    pfBorderColor.unk_00 += speed;
                 } else {
-                    D_800CE1DC_main.unk_00 = D_800CE1DC_main.unk_06;
-                    D_800CE1DC_main.unk_03 = -D_800CE1DC_main.unk_03;
+                    pfBorderColor.unk_00 = pfBorderColor.unk_06;
+                    pfBorderColor.unk_03 = -pfBorderColor.unk_03;
                 }
             }
         }
-        if (D_800CE1DC_main.unk_04 != 0) {
-            speed = D_800CE1DC_main.unk_04;
+        if (pfBorderColor.unk_04 != 0) {
+            speed = pfBorderColor.unk_04;
             if (speed < 0) {
-                if (D_800CE1DC_main.unk_01 + speed >= D_800CE1DC_main.unk_0A) {
-                    D_800CE1DC_main.unk_01 += speed;
+                if (pfBorderColor.unk_01 + speed >= pfBorderColor.unk_0A) {
+                    pfBorderColor.unk_01 += speed;
                 } else {
-                    D_800CE1DC_main.unk_01 = D_800CE1DC_main.unk_0A;
-                    D_800CE1DC_main.unk_04 = -D_800CE1DC_main.unk_04;
+                    pfBorderColor.unk_01 = pfBorderColor.unk_0A;
+                    pfBorderColor.unk_04 = -pfBorderColor.unk_04;
                 }
             } else {
-                if (D_800CE1DC_main.unk_01 + speed <= D_800CE1DC_main.unk_07) {
-                    D_800CE1DC_main.unk_01 += speed;
+                if (pfBorderColor.unk_01 + speed <= pfBorderColor.unk_07) {
+                    pfBorderColor.unk_01 += speed;
                 } else {
-                    D_800CE1DC_main.unk_01 = D_800CE1DC_main.unk_07;
-                    D_800CE1DC_main.unk_04 = -D_800CE1DC_main.unk_04;
+                    pfBorderColor.unk_01 = pfBorderColor.unk_07;
+                    pfBorderColor.unk_04 = -pfBorderColor.unk_04;
                 }
             }
         }
-        if (D_800CE1DC_main.unk_05 != 0) {
-            speed = D_800CE1DC_main.unk_05;
+        if (pfBorderColor.unk_05 != 0) {
+            speed = pfBorderColor.unk_05;
             if (speed < 0) {
-                if (D_800CE1DC_main.unk_02 + speed >= D_800CE1DC_main.unk_0B) {
-                    D_800CE1DC_main.unk_02 += speed;
+                if (pfBorderColor.unk_02 + speed >= pfBorderColor.unk_0B) {
+                    pfBorderColor.unk_02 += speed;
                 } else {
-                    D_800CE1DC_main.unk_02 = D_800CE1DC_main.unk_0B;
-                    D_800CE1DC_main.unk_05 = -D_800CE1DC_main.unk_05;
+                    pfBorderColor.unk_02 = pfBorderColor.unk_0B;
+                    pfBorderColor.unk_05 = -pfBorderColor.unk_05;
                 }
             } else {
-                if (D_800CE1DC_main.unk_02 + speed <= D_800CE1DC_main.unk_08) {
-                    D_800CE1DC_main.unk_02 += speed;
+                if (pfBorderColor.unk_02 + speed <= pfBorderColor.unk_08) {
+                    pfBorderColor.unk_02 += speed;
                 } else {
-                    D_800CE1DC_main.unk_02 = D_800CE1DC_main.unk_08;
-                    D_800CE1DC_main.unk_05 = -D_800CE1DC_main.unk_05;
+                    pfBorderColor.unk_02 = pfBorderColor.unk_08;
+                    pfBorderColor.unk_05 = -pfBorderColor.unk_05;
                 }
             }
         }
         gDPPipeSync(gfx++);
         gDPSetCycleType(gfx++, G_CYC_FILL);
         gDPSetRenderMode(gfx++, G_RM_NOOP, G_RM_NOOP2);
-        gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(D_800CE1DC_main.unk_00, D_800CE1DC_main.unk_01,
-                                                   D_800CE1DC_main.unk_02, 1));
+        gDPSetFillColor(gfx++, FILL_COLOR_RGBA5551(pfBorderColor.unk_00, pfBorderColor.unk_01,
+                                                   pfBorderColor.unk_02, 1));
         gDPFillRectangle(gfx++, 24, 16, 296, 16);
         gDPFillRectangle(gfx++, 24, 224, 296, 224);
         gDPFillRectangle(gfx++, 24, 16, 24, 224);
@@ -334,7 +334,7 @@ Gfx *pfDrawFonts(Gfx *gfx) {
     gDPSetTexturePersp(gfx++, G_TP_NONE);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
     gDPSetBlendColor(gfx++, 0xFF, 0xFF, 0xFF, 0xFF);
-    gDPLoadTextureBlock_4b(gfx++, D_8009F730_main, G_IM_FMT_CI, 64, 64, D_800A1D64_main,
+    gDPLoadTextureBlock_4b(gfx++, D_8009F730_main, G_IM_FMT_CI, 64, 64, pfFontColorCur,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                            G_TX_NOLOD, G_TX_NOLOD);
     gDPSetBlendColor(gfx++, 0, 0, 0, 1);
@@ -348,8 +348,8 @@ Gfx *pfDrawFonts(Gfx *gfx) {
             color = strline[i].color;
             x = strline[i].x;
             y = strline[i].y;
-            if (color != D_800A1D64_main) {
-                D_800A1D64_main = color;
+            if (color != pfFontColorCur) {
+                pfFontColorCur = color;
                 gDPTileSync(gfx++);
                 gDPSetTile(gfx++, G_IM_FMT_CI, G_IM_SIZ_4b, 4, 0, G_TX_RENDERTILE, color, 0, 0, 0, 0, 0, 0);
             }

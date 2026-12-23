@@ -3,8 +3,8 @@
 
 // libultra alSynDelete: forget the voice and player lists.
 void n_alSynDelete(void) {
-    D_800A2884_main->head = NULL;
-    D_800A2884_main->unk_04 = NULL;
-    D_800A2884_main->unk_08 = NULL;
-    D_800A2884_main->sndp = NULL;
+    n_syn->head = NULL;
+    n_syn->unk_04 = NULL;
+    n_syn->unk_08 = NULL;
+    n_syn->sndp = NULL;
 }

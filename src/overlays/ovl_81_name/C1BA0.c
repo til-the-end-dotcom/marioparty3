@@ -27,9 +27,9 @@ void sMBDDebugComboProc(void) {
     work = HuPrcCurrentGet()->user_data;
 
     for (;; HuPrcVSleep()) {
-        if (*D_800D5558_main == 0) {
+        if (*HuPadBtnDown == 0) {
             continue;
-        } else if (*D_800D5558_main != work->buttons[work->progress]) {
+        } else if (*HuPadBtnDown != work->buttons[work->progress]) {
             work->progress = 0;
             continue;
         } else if (work->buttons[++work->progress] == 0) {

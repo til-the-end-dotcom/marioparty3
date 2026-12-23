@@ -253,7 +253,7 @@ void opduel_SkipCheck(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (!(GwPlayer[i].stat & 1) && (D_800C9520_main[GwPlayer[i].pad] & 0x1000)) {
+        if (!(GwPlayer[i].stat & 1) && (ContBtnDown[GwPlayer[i].pad] & 0x1000)) {
             break;
         }
     }
@@ -885,9 +885,9 @@ spin:
                     continue;
                 }
                 if (MBDPlayerComCheck(i) == 0) {
-                    if (D_800C9520_main[GwPlayer[i].pad] & 0x8000) {
+                    if (ContBtnDown[GwPlayer[i].pad] & 0x8000) {
                         choice[i] = 1;
-                    } else if (D_800C9520_main[GwPlayer[i].pad] & 0x4000) {
+                    } else if (ContBtnDown[GwPlayer[i].pad] & 0x4000) {
                         choice[i] = 2;
                     }
                 } else {
@@ -982,7 +982,7 @@ void opduel_SceneProc(void) {
     HuPrcChildLink(HuPrcCurrentGet(), opduel_MainProcess);
     HuPrcChildWait();
     opduel_BoardScene();
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -1003,7 +1003,7 @@ void opduel_EndWait(void) {
 
 // Once the scene is over, starts the fade and then the exit.
 void opduel_ExitCheck(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeCreateOut(2, 20);
         HuAudSeqFadeOut(60);
         obj->func = (void *)opduel_EndWait;

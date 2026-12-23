@@ -2,7 +2,7 @@
 
 #include "PR/viint.h"
 
-extern __OSViContext *D_800A4100_main;
+extern __OSViContext *__osViDevCurr;
 extern u32 __additional_scanline;
 
 void osViSwapContext(void) {
@@ -57,7 +57,7 @@ void osViSwapContext(void) {
     *(vu32 *)0xA4400030 = vc->x.scale;
     *(vu32 *)0xA4400034 = vc->y.scale;
     *(vu32 *)0xA4400000 = vc->control;
-    __osViNext = D_800A4100_main;
-    D_800A4100_main = vc;
-    *__osViNext = *D_800A4100_main;
+    __osViNext = __osViDevCurr;
+    __osViDevCurr = vc;
+    *__osViNext = *__osViDevCurr;
 }

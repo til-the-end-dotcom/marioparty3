@@ -10,7 +10,7 @@ void chipShotChallenge_OverlayMain(void) {
     s32 j;
 
     Hu3DAnimInit(50);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(32);
     omInitObjMan(50, 0);
     omSysObjInit();
@@ -21,18 +21,18 @@ void chipShotChallenge_OverlayMain(void) {
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 40.0f, 80.0f, 8000.0f);
     HmfLightDirSet(1, 32.0f, 99.0f, 59.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     MgPhysicsInit();
     MgShadowTypeSet(1);
-    D_800EB77C_minigame = 0;
-    MgStageObjSet(D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 12, 0, -1, chipShotChallenge_InitCourse);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer1);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer2);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer3);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer4);
+    MgFallSpeedStart = 0;
+    MgStageObjSet(MgFloorObjNum);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(1, 12, 0, -1, chipShotChallenge_InitCourse);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer1);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer2);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer3);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(2, 10, 10, -1, chipShotChallenge_InitGolfer4);
     omAddObj(3, 25, 10, -1, chipShotChallenge_InitHud);
     chipShotChallenge_BallObj = omAddObj(3, 10, 0, -1, chipShotChallenge_InitBall);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
@@ -42,8 +42,8 @@ void chipShotChallenge_OverlayMain(void) {
     espAttrSet(sprite, 0x4000);
     WipeCreateIn(0xFF, 16);
     MgFlowInit((MgFlowData *)chipShotChallenge_FlowData);
-    D_800EB930_minigame = 45;
-    D_800EB932_minigame = 60;
+    MgFlowMusicNo = 45;
+    MgFlowMusicTime = 60;
     Center.x = 0.0f;
     Center.y = 200.0f;
     Center.z = 0.0f;
@@ -142,7 +142,7 @@ void chipShotChallenge_UpdateIntro(omObjData *obj) {
     }
     if (chipShotChallenge_FlagHeight > -1000.0f) {
         chipShotChallenge_FlagHeight += chipShotChallenge_FlagFallPhase * chipShotChallenge_FlagFallPhase * (chipShotChallenge_FlagFallPhase >= 0.0f ? -37.5f : 37.5f);
-        chipShotChallenge_FlagFallPhase += D_800EB72C_minigame;
+        chipShotChallenge_FlagFallPhase += MgFallAccel;
         if (chipShotChallenge_FlagFallPhase > 1.2f) {
             chipShotChallenge_FlagFallPhase = 1.2f;
         }
@@ -174,7 +174,7 @@ void chipShotChallenge_UpdateCourse(omObjData *obj) {
     s32 j;
     s32 chr;
 
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         time = MgFlowTimeGet();
         switch (MgFlowUpdate()) {
             case 0:
@@ -241,14 +241,14 @@ void chipShotChallenge_UpdateCourse(omObjData *obj) {
                 }
                 break;
             case 4:
-                if (D_800EB934_minigame == 1) {
+                if (mgWinMesF == 1) {
                     for (i = 0; i < 4; i++) {
-                        player = D_800EC598_minigame[i];
+                        player = MgPlayerObjs[i];
                         if (chipShotChallenge_LoserF[(&chipShotChallenge_TurnOrder)[i]] == 0) {
                             work = player->data;
                             MgPlayerMotionSet(player, 5);
                             chr = GwPlayer[work->player].chr;
-                            file = D_800A178C_main[chr][0];
+                            file = CharModelFileTbl[chr][0];
                             HuCharTexAnimStart(player->model[0], 2, chr, player->model[4]);
                             CharVoicePlay(file | 0x2F);
                             GwPlayer[work->player].bonusCoin += 10;
@@ -275,10 +275,10 @@ void chipShotChallenge_UpdateCourse(omObjData *obj) {
                 chipShotChallenge_DecorAngles[i] = 100.0f;
             }
         }
-        for (i = 0; i < D_800EC280_minigame; i++) {
-            ((ChipShotActorWork *)D_800EC598_minigame[i]->data)->camDir = CRot.y;
+        for (i = 0; i < MgPlayerNum; i++) {
+            ((ChipShotActorWork *)MgPlayerObjs[i]->data)->camDir = CRot.y;
         }
-        if (D_800D530C_main == 1) {
+        if (omSysExitReq == 1) {
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
             HuAudFXFadeOutAll(30);
@@ -296,7 +296,7 @@ void chipShotChallenge_InitCourse(omObjData *obj) {
     f32 y;
     s32 attr = 0x2B9;
 
-    D_800EB73C_minigame = 20.0f;
+    MgAccelDiv = 20.0f;
     if (rand8() > 128) {
         obj->model[0] = ModelRead(0x3C0000, attr);
     } else {
@@ -327,12 +327,12 @@ void chipShotChallenge_InitCourse(omObjData *obj) {
     memset(work, 0, sizeof(ChipShotCourseWork));
     obj->func = chipShotChallenge_UpdateCourse;
     work->unused03 = 1;
-    func_800E147C_minigame(obj);
+    MgObjTiltStandSet(obj);
     MgObjFlagSet(obj, 1, 0);
     MgFloorSlowdownSet(obj, 0.1f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorGripSet(obj, MgAccelDiv);
     MgFloorTiltScaleSet(obj, 25.0f);
-    func_800E1468_minigame(obj);
+    MgObjNoBounceSet(obj);
     work->unused04 = 0;
     omSetStatBit(obj, 0xA0);
     while (TRUE) {
@@ -456,7 +456,7 @@ void chipShotChallenge_InitHud(omObjData *obj) {
     s16 x;
     s16 i;
 
-    D_800D51FC_main = D_800D5410_main = 0.0f;
+    Hu3DAmbColScale = Hu3DMatColScale = 0.0f;
     obj->model[1] = ModelRead(0x3C0007, 0xAD9);
     obj->model[2] = ModelRead(0x3C0007, 0xAD9);
     obj->model[3] = ModelRead(0x3C0007, 0xAD9);
@@ -467,7 +467,7 @@ void chipShotChallenge_InitHud(omObjData *obj) {
     obj->model[8] = ModelRead(0x3C0007, 0xAD9);
     obj->model[9] = ModelRead(0x3C0007, 0xAD9);
     obj->model[10] = ModelRead(0x3C0007, 0xAD9);
-    D_800D51FC_main = D_800D5410_main = 1.0f;
+    Hu3DAmbColScale = Hu3DMatColScale = 1.0f;
     obj->func = chipShotChallenge_UpdateAimArc;
     file = DataRead(0x2D);
     digits = HuSprResRead(file);
@@ -690,8 +690,8 @@ ChipShotGolferWork *chipShotChallenge_InitGolfer(omObjData *obj, s32 player) {
     s32 attr;
     s32 i;
 
-    modelFile = D_800A178C_main[GwPlayer[player].chr][2];
-    modelDir = D_800A178C_main[GwPlayer[player].chr][0];
+    modelFile = CharModelFileTbl[GwPlayer[player].chr][2];
+    modelDir = CharModelFileTbl[GwPlayer[player].chr][0];
     attr = 0xAA9;
     chr = GwPlayer[player].chr;
     for (i = 0; i < obj->mdlcnt; i++) {
@@ -783,9 +783,9 @@ void chipShotChallenge_UpdateGolfer(omObjData *obj) {
     pad = work->pad;
     player = work->player;
     if (MgFlowStateGet() == 2) {
-        stickX = D_800CBB6E_main[pad];
-        stickY = D_800D20A1_main[pad];
-        buttons = (u16)D_800CDA7C_main[pad];
+        stickX = HuPadStkX[pad];
+        stickY = HuPadStkY[pad];
+        buttons = (u16)HuPadBtn[pad];
         if (stickX > 60) {
             stickX = 60;
         }
@@ -896,14 +896,14 @@ void chipShotChallenge_UpdateGolfer(omObjData *obj) {
                         if (chipShotChallenge_TurnNo == 4) {
                             MgFlowStateSet(3);
                             for (i = 0; i < 4; i++) {
-                                D_800EC598_minigame[i]->trans.x = chipShotChallenge_EndPositions[i][0];
-                                D_800EC598_minigame[i]->trans.y = chipShotChallenge_EndPositions[i][1];
-                                D_800EC598_minigame[i]->trans.z = chipShotChallenge_EndPositions[i][2];
-                                D_800EC598_minigame[i]->rot.y = 0.0f;
-                                Hu3DModelPosSet(D_800EC598_minigame[i]->model[1], chipShotChallenge_EndPositions[i][0], chipShotChallenge_EndPositions[i][1], chipShotChallenge_EndPositions[i][2]);
-                                Hu3DModelAttrChange(D_800EC598_minigame[i]->model[0], 4, 0);
-                                Hu3DModelAttrChange(D_800EC598_minigame[i]->model[1], 4, 0);
-                                Hu3DModelAttrChange(D_800EC598_minigame[i]->model[2], 4, 4);
+                                MgPlayerObjs[i]->trans.x = chipShotChallenge_EndPositions[i][0];
+                                MgPlayerObjs[i]->trans.y = chipShotChallenge_EndPositions[i][1];
+                                MgPlayerObjs[i]->trans.z = chipShotChallenge_EndPositions[i][2];
+                                MgPlayerObjs[i]->rot.y = 0.0f;
+                                Hu3DModelPosSet(MgPlayerObjs[i]->model[1], chipShotChallenge_EndPositions[i][0], chipShotChallenge_EndPositions[i][1], chipShotChallenge_EndPositions[i][2]);
+                                Hu3DModelAttrChange(MgPlayerObjs[i]->model[0], 4, 0);
+                                Hu3DModelAttrChange(MgPlayerObjs[i]->model[1], 4, 0);
+                                Hu3DModelAttrChange(MgPlayerObjs[i]->model[2], 4, 4);
                                 if (chipShotChallenge_OutOfBoundsF != 1) {
                                     Hu3DModelAttrChange(obj->model[3], 4, 0);
                                     Hu3DModelPosSet(obj->model[3], chipShotChallenge_BallObj->trans.x, chipShotChallenge_BallObj->trans.y - 50.0f, chipShotChallenge_BallObj->trans.z);
@@ -912,7 +912,7 @@ void chipShotChallenge_UpdateGolfer(omObjData *obj) {
                             Hu3DModelAttrChange(chipShotChallenge_BallObj->model[0], 4, 4);
                             Hu3DModelAttrChange(chipShotChallenge_BallObj->model[1], 4, 4);
                         } else {
-                            D_800EC598_minigame[chipShotChallenge_TurnNo]->trans.x = -200.0f;
+                            MgPlayerObjs[chipShotChallenge_TurnNo]->trans.x = -200.0f;
                             work->step = 5;
                             Hu3DModelPosSet(chipShotChallenge_BallObj->model[1], 0.0f, 3.0f, 0.0f);
                             MgShadowConform(chipShotChallenge_BallObj->model[1], &up);
@@ -1014,7 +1014,7 @@ void chipShotChallenge_UpdateBall(omObjData *obj) {
 
     HuMtxTransF(HmfModelData[obj->model[0]].mtx, 0.0f, 30.0f, 0.0f);
     if (MgFlowStateGet() == 2) {
-        D_800EBE2C_minigame = D_800EC5D8_minigame = 0.0f;
+        MgPushX = MgPushZ = 0.0f;
         if (chipShotChallenge_BallHitF != 1) {
             chipShotChallenge_OutSoundF = -1;
             return;
@@ -1040,9 +1040,9 @@ void chipShotChallenge_UpdateBall(omObjData *obj) {
         chipShotChallenge_BallSpeed = work->power;
         if (work->fallPhase != 1000.0f) {
             y += work->fallPhase * work->fallPhase * (work->fallPhase >= 0.0f ? -25.0f : 25.0f);
-            work->fallPhase += D_800EB72C_minigame;
-            if (work->fallPhase > D_800EB720_minigame) {
-                work->fallPhase = D_800EB720_minigame;
+            work->fallPhase += MgFallAccel;
+            if (work->fallPhase > MgVelYMax) {
+                work->fallPhase = MgVelYMax;
             }
             if (chipShotChallenge_CupState == 1) {
                 if (y <= chipShotChallenge_HolePos.y - 40.0f) {
@@ -1069,8 +1069,8 @@ void chipShotChallenge_UpdateBall(omObjData *obj) {
         } else {
             y = chipShotChallenge_MoveBall(obj, x, y, z);
         }
-        MgObjTransSet(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
-        chipShotChallenge_BallRollX -= cosdf(dir) * work->power + D_800EC5D8_minigame;
+        MgObjTransSet(obj, x + MgPushX, y, z + MgPushZ);
+        chipShotChallenge_BallRollX -= cosdf(dir) * work->power + MgPushZ;
         chipShotChallenge_BallRollX = HuAngleWrap(chipShotChallenge_BallRollX);
         chipShotChallenge_BallRollZ = HuAngleWrap(chipShotChallenge_BallRollZ);
         obj->rot.y = dir;
@@ -1087,7 +1087,7 @@ void chipShotChallenge_UpdateBall(omObjData *obj) {
                 if (chipShotChallenge_OutSoundF == -1) {
                     HuAudFXPlayPlayerChecked(0x3DE, (s16)chipShotChallenge_TurnNo);
                     chipShotChallenge_OutSoundF = 0;
-                    omVibrate(((ChipShotActorWork *)D_800EC598_minigame[chipShotChallenge_TurnNo]->data)->player, 10, 0, 10);
+                    omVibrate(((ChipShotActorWork *)MgPlayerObjs[chipShotChallenge_TurnNo]->data)->player, 10, 0, 10);
                 }
             } else {
                 chipShotChallenge_ShowOut();
@@ -1214,19 +1214,19 @@ f32 chipShotChallenge_GetGroundHeight(Vec4f *pos, Vec *normal) {
     u8 rotated;
 
     chipShotChallenge_GroundF = 0;
-    obj = D_800EC1C0_minigame[0];
+    obj = MgFloorObjs[0];
     x = pos->x;
     y = pos->y;
     z = pos->z;
     local.x = x;
     local.y = y;
     local.z = z;
-    MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, &local, obj);
+    MgObjMtxInvGet(MgObjMtx, MgObjMtxInv, &local, obj);
     top = -65536.0f;
     model = obj->model[0];
     verts = (s16(*)[3])HmfModelData[model].hmf->unk50;
-    Hu3DGridHitCheck(model, D_800EBEB0_minigame, MgFaceCallInsideCheck, &local);
-    face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+    Hu3DGridHitCheck(model, MgFaceList, MgFaceCallInsideCheck, &local);
+    face = Hu3DGridHitListNext(MgFaceList);
     while (face != NULL) {
         rotated = 0;
         if (HmfModelData[model].pos.x != 0.0f || HmfModelData[model].pos.y != 0.0f || HmfModelData[model].pos.z != 0.0f ||
@@ -1234,13 +1234,13 @@ f32 chipShotChallenge_GetGroundHeight(Vec4f *pos, Vec *normal) {
             v.x = x;
             v.y = y + 10.0f;
             v.z = z;
-            MgMtxMultVec(D_800EBE30_minigame, &v);
+            MgMtxMultVec(MgObjMtxInv, &v);
             dir.x = v.x - local.x;
             dir.y = v.y - local.y;
             dir.z = v.z - local.z;
             HuVecNormalizeCheck(&dir);
             MgTriHeightGet(local.x, local.y, local.z, verts, face, &dir, &local);
-            MgMtxMultVecY(D_800EC240_minigame, &local);
+            MgMtxMultVecY(MgObjMtx, &local);
             height = local.y;
             rotated = 1;
         } else {
@@ -1255,7 +1255,7 @@ f32 chipShotChallenge_GetGroundHeight(Vec4f *pos, Vec *normal) {
                     v.x = normal->x;
                     v.y = normal->y;
                     v.z = normal->z;
-                    MgMtxRotVec(D_800EC240_minigame, &v);
+                    MgMtxRotVec(MgObjMtx, &v);
                     normal->x = v.x;
                     normal->y = v.y;
                     normal->z = v.z;
@@ -1263,7 +1263,7 @@ f32 chipShotChallenge_GetGroundHeight(Vec4f *pos, Vec *normal) {
                 }
             }
         }
-        face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+        face = Hu3DGridHitListNext(MgFaceList);
     }
     return top;
 }

@@ -187,9 +187,9 @@ void mgResultDuel_UpdateSystem(omObjData *obj) {
     mgResultDuel_State = step;
 }
 
-// Leaves early when D_800D530C_main is 1.
+// Leaves early when omSysExitReq is 1.
 void mgResultDuel_CheckExit(void) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (mgResultDuel_ExitFadeF == 0) {
             WipeCreateOut(0, 0x14);
             mgResultDuel_ExitFadeF = 1;

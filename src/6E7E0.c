@@ -25,12 +25,12 @@ typedef struct {
     f32 val;
 } UnkSndEvt6E;
 
-extern UnkSyn6E *D_800A2884_main;
+extern UnkSyn6E *n_syn;
 
 // libultra audio: sets the current sound's pitch.
 void n_alSndpSetPitch(f32 val) {
     UnkSndEvt6E evt;
-    UnkSndp6E *sndp = D_800A2884_main->sndp;
+    UnkSndp6E *sndp = n_syn->sndp;
     UnkSndState6E *sState = sndp->sndState;
 
     evt.type = 4;

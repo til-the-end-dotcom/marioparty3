@@ -42,10 +42,10 @@ extern void *D_800BCD00_main;
 extern void *D_800BCD80_main;
 extern OSThread D_800BCE00_main;
 
-extern functionListEntry* D_800BD7B0_main;
-extern functionListEntry* D_800BD7B4_main;
+extern functionListEntry* siClientList;
+extern functionListEntry* siClientListHead;
 
-extern OSMesgQueue D_800CE1A0_main;
-extern OSMesgQueue D_800D1220_main;
+extern OSMesgQueue siEventMesgQ;
+extern OSMesgQueue HuSiMesgQ;
 
 #endif

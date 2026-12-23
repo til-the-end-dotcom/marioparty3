@@ -38,7 +38,7 @@ ALMicroTime alEvtqNextEvent(ALEventQueue *evtq, ALEvent *evt) {
 }
 
 // libultra alEvtqPostEvent.
-void func_800758C4_main(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
+void n_alEvtqPostEvent(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
     ALEventListItem *item;
     ALEventListItem *nextItem;
     ALLink *node;

@@ -101,7 +101,7 @@ typedef struct MsetupPlayerCmd {
 extern MsetupPlayerCmd msetup_PlayerCmdTbl[];
 extern s32 msetup_DuelMinigameMesTbl[];
 extern s32 msetup_MinigameMesTbl[];
-extern s8 D_800CBB6E_main[];
+extern s8 HuPadStkX[];
 extern s16 msetup_PlayerNumSlotTbl[4][4];
 extern s16 msetup_PlayerNumSlot3Tbl[4][4];
 extern Vec msetup_PlayerNumPanelPosTbl[];
@@ -1741,7 +1741,7 @@ s16 msetup_CpuLevelSelect(s32 data) {
     Hu3DModelPosSet(mdl, 0.0f, -300.0f, -280.0f);
     Hu3DMotionAttrChange(mdl, 1, 1);
     if (_CheckFlag(0x2D)) {
-        Hu3DMotionTimeSet(mdl, D_800CCF58_main[HmfModelData[mdl].unk02].unk02);
+        Hu3DMotionTimeSet(mdl, Hu3DMotionData[HmfModelData[mdl].unk02].unk02);
         mode = 4;
     } else {
         Hu3DMotionTimeSet(mdl, 0.0f);
@@ -2415,8 +2415,8 @@ s16 msetup_StickQuadrantGet(s16 pad) {
     f32 ang;
     s16 dir;
 
-    sx = D_800CBB6E_main[pad];
-    sy = D_800D20A1_main[pad];
+    sx = HuPadStkX[pad];
+    sy = HuPadStkY[pad];
     dir = 0;
     if ((u8)(sx + 30) < 61 && (u8)(sy + 30) < 61) {
         return -1;
@@ -2501,12 +2501,12 @@ s16 msetup_TurnModeSelect(s16 mdl, s16 anim, f32 (*mtx)[4], s16 *btnPrev, s32 st
         dir = btn >> 8;
         dir &= 0xF;
         if (dir != 0) {
-            if (D_800CDA7C_main[msetup_FirstPad] & 0x300) {
-                if (D_800CDA7C_main[msetup_FirstPad] & 0x100) {
+            if (HuPadBtn[msetup_FirstPad] & 0x300) {
+                if (HuPadBtn[msetup_FirstPad] & 0x100) {
                     next = cur + 1;
                     cur = next < 4 ? next : 0;
                     HuAudFXPlay(1);
-                } else if (D_800CDA7C_main[msetup_FirstPad] & 0x200) {
+                } else if (HuPadBtn[msetup_FirstPad] & 0x200) {
                     next = cur - 1;
                     cur = next < 0 ? 3 : next;
                     HuAudFXPlay(1);

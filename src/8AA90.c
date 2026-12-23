@@ -2,7 +2,7 @@
 
 #include "common.h"
 
-extern f32 D_800A12A4_main;
+extern f32 HuMathEps;
 
 void HuMtxLookAtCamAxesF(s32, s32, s32 *);
 
@@ -30,16 +30,16 @@ s32 HuVecEqualEps(Vec *a, Vec *b, f32 eps) {
 }
 
 
-// Same as HuVecEqualEps with the global tolerance D_800A12A4_main.
+// Same as HuVecEqualEps with the global tolerance HuMathEps.
 s32 HuVecEqual(Vec *a, Vec *b) {
     f32 d;
 
     d = a->x - b->x;
-    if (-D_800A12A4_main <= d && d <= D_800A12A4_main) {
+    if (-HuMathEps <= d && d <= HuMathEps) {
         d = a->y - b->y;
-        if (-D_800A12A4_main <= d && d <= D_800A12A4_main) {
+        if (-HuMathEps <= d && d <= HuMathEps) {
             d = a->z - b->z;
-            if (-D_800A12A4_main <= d && d <= D_800A12A4_main) {
+            if (-HuMathEps <= d && d <= HuMathEps) {
                 return 1;
             }
         }

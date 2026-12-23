@@ -23,12 +23,12 @@ extern u64 *gThread3Stack;
 
 extern Gfx gTaskDataPointers[];
 
-extern s32 D_800CC0A4_main;
+extern s32 HuGfxThreadCnt;
 extern void *nextFrameBuffer;
 extern void *currFrameBuffer;
 
 extern s32 *gUCodeAddresses;
-extern u32 D_800B19A0_main; // minimum retraces per frame
+extern u32 HuGfxMinRetraces; // minimum retraces per frame
 
 extern OSMesgQueue gSwapChainMesgQueue;
 extern void *gSwapChainInitMesg;
@@ -37,8 +37,8 @@ extern s16 gSwapChainMesgTotal;
 extern OSMesgQueue gMesgQueue;
 extern void *gMesgQueueInitMesg;
 
-extern u32 D_800D2094_main;         // retrace count
-extern OSMesgQueue D_800CC3C0_main; // the scheduler's task queue
+extern u32 nnRetraceCount;         // retrace count
+extern OSMesgQueue HuSchedTaskMesgQ; // the scheduler's task queue
 
 /* Initialize Graphics SwapChain */
 
@@ -63,7 +63,7 @@ void HuGfxInit(void **frameBuffers, s32 bufferCount, s32 segment, u64 **stacks, 
 
     gSwapChainMesgTotal = 0;
     ringBufferIndex = 0;
-    D_800CC0A4_main = 0;
+    HuGfxThreadCnt = 0;
     nextFrameBuffer = 0;
     currFrameBuffer = 0;
     osCreateMesgQueue(&gSwapChainMesgQueue, &gSwapChainInitMesg, 0x40);
@@ -128,11 +128,11 @@ void HuGfxThreadProc(void *unused) {
                 while (TRUE)
                     ;
             } // reset was pressed: stop here
-            if ((D_800D2094_main - lastRetrace) < D_800B19A0_main) {
+            if ((nnRetraceCount - lastRetrace) < HuGfxMinRetraces) {
                 goto recvmesg;
             }
 
-            lastRetrace = D_800D2094_main;
+            lastRetrace = nnRetraceCount;
             HuProfIntReset();
             pAvailableFrameBuffer = HuGfxFreeFrameBufferGet();
         } while (pAvailableFrameBuffer == NULL);
@@ -161,7 +161,7 @@ void HuGfxThreadProc(void *unused) {
                     pTask->t.ucode = (u64 *)*((recvdMesg->unk04 * 2) + gUCodeAddresses);            // offset     (data pairs?)
                     pTask->t.ucode_data = (u64 *)*(((recvdMesg->unk04 * 2) | 1) + gUCodeAddresses); // offset + 1
 
-                    osSendMesg(&D_800CC3C0_main, (OSMesg)pSwapChain, 1);
+                    osSendMesg(&HuSchedTaskMesgQ, (OSMesg)pSwapChain, 1);
                     osRecvMesg(&gMesgQueue, NULL, 1);
 
                     intMask = osSetIntMask(1);
@@ -176,12 +176,12 @@ void HuGfxThreadProc(void *unused) {
             } while (!(recvdMesg->unk08 & 1));
         } while (FALSE);
 
-        for (i = 1; i < D_800B19A0_main; i++) {
+        for (i = 1; i < HuGfxMinRetraces; i++) {
             osRecvMesg(&mesgQueue, NULL, 1);
         }
 
         osViSwapBuffer(pAvailableFrameBuffer);
-        if (D_800CC0A4_main == 0) {
+        if (HuGfxThreadCnt == 0) {
             if (osRecvMesg(&resetQueue, NULL, 0) == 0) {
                 while (TRUE)
                     ;
@@ -189,7 +189,7 @@ void HuGfxThreadProc(void *unused) {
             osViSetYScale(1.0f);
             osViBlack(0);
         }
-        D_800CC0A4_main++;
+        HuGfxThreadCnt++;
         func_8004D878_main(); // empty function
     }
 }
@@ -254,5 +254,5 @@ void HuGfxUcodeTableSet(s32 *ucodeTable) {
 
 // Set how many retraces each frame lasts at least.
 void HuGfxFrameRetraceSet(u32 retraces) {
-    D_800B19A0_main = retraces;
+    HuGfxMinRetraces = retraces;
 }

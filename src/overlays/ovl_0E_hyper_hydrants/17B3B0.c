@@ -20,7 +20,7 @@ typedef struct MinigameSetupInfo {
     /* 0x22 */ s16 unk_22; // finishDelay
     /* 0x24 */ s16 unk_24; // closeDelay
 } MinigameSetupInfo;
-extern s16 D_800EB932_minigame;
+extern s16 MgFlowMusicTime;
 
 u8 MgFlowStateGet(void);
 extern omObjData *hyperHydrants_BigFireballs;
@@ -39,11 +39,11 @@ typedef struct HyperHydrantsBounce {
 extern f32 hyperHydrants_CameraZ;
 extern f32 hyperHydrants_CameraLookZ;
 
-extern s16 D_800EBE28_minigame;
-extern u8 D_800EBEB0_minigame[];
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern s16 MgFloorObjNum;
+extern u8 MgFaceList[];
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 extern MinigameSetupInfo hyperHydrants_FlowData;
 extern omObjData *hyperHydrants_Flames[2][5];
 extern s8 hyperHydrants_FlameLayout;
@@ -69,13 +69,13 @@ void hyperHydrants_OvlEntry(void) {
     s32 j;
 
     Hu3DAnimInit(32);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(0x40);
     omInitObjMan(32, 0);
     omSysObjInit();
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     func_800E1804_minigame();
     hyperHydrants_ScreenSplitSet();
     hyperHydrants_FlowDataSet(&hyperHydrants_FlowData);
@@ -101,7 +101,7 @@ void hyperHydrants_OvlEntry(void) {
     }
     omAddObj(1, 0, 0, -1, hyperHydrants_SpotlightCreate);
     for (j = 0; j < 4; j++) {
-        D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(2, 3, 5, -1, hyperHydrants_PlayerInit);
+        MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(2, 3, 5, -1, hyperHydrants_PlayerInit);
     }
     for (j = 0; j < 2; j++) {
         omAddObj(3, 6, 0, -1, hyperHydrants_HoseInit);
@@ -114,7 +114,7 @@ void hyperHydrants_OvlEntry(void) {
 void hyperHydrants_FlowDataSet(MinigameSetupInfo *info) {
     s32 i;
 
-    D_800EB932_minigame = 10;
+    MgFlowMusicTime = 10;
     info->unk_00 = 0;
     info->unk_01 = 1;
     info->unk_02 = 1;
@@ -213,9 +213,9 @@ void hyperHydrants_ScreenSplitSet(void) {
 
 extern s32 hyperHydrants_ExitFrames;
 extern s8 hyperHydrants_QuitF;
-extern s16 D_800EB930_minigame;
-extern u8 D_800D6A90_main;
-extern u16 D_800A1906_main;
+extern s16 MgFlowMusicNo;
+extern u8 omAllPauseF;
+extern u16 HuAudStat;
 void HuAudFXStopAll(void);
 void func_800E1840_minigame(void);
 void MgFlowStateSet(s32);
@@ -223,10 +223,10 @@ u8 MgFlowUpdate(void);
 
 // Handle quitting, run the minigame flow and leave when it ends.
 void hyperHydrants_FlowUpdate(void) {
-    if (omPauseChk() + D_800D6A90_main == 0) {
-        if (hyperHydrants_QuitF == 0 && D_800D530C_main == 1) {
+    if (omPauseChk() + omAllPauseF == 0) {
+        if (hyperHydrants_QuitF == 0 && omSysExitReq == 1) {
             HuAudFXStopAll();
-            if (!(D_800A1906_main & 4)) {
+            if (!(HuAudStat & 4)) {
                 HuAudSeqFadeOut(30);
             } else {
                 HuAudSeqStop();
@@ -237,12 +237,12 @@ void hyperHydrants_FlowUpdate(void) {
         func_800E1840_minigame();
         switch (MgFlowUpdate()) {
             case 0:
-                D_800EB930_minigame = 0x34;
+                MgFlowMusicNo = 0x34;
                 break;
             case 5:
                 if (hyperHydrants_ExitFrames == 0) {
                     WipeCreateOut(0, 20);
-                } else if (WipeStatGet() == 0 && !(D_800A1906_main & 4)) {
+                } else if (WipeStatGet() == 0 && !(HuAudStat & 4)) {
                     omOvlReturnEx(1);
                 }
                 hyperHydrants_ExitFrames++;
@@ -284,7 +284,7 @@ typedef struct HyperHydrantsPlayerObj {
     /* 0x158 */ HyperHydrantsPlayer *hydrant;
 } HyperHydrantsPlayerObj;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern Vec hyperHydrants_LeftAimerPos;
 extern Vec hyperHydrants_LeftPumperPos;
 extern Vec hyperHydrants_RightAimerPos;
@@ -311,8 +311,8 @@ void hyperHydrants_PlayerInit(omObjData *obj) {
     s32 modelFile;
 
     chr = GwPlayer[hyperHydrants_PlayerNo].chr;
-    modelDir = D_800A178C_main[chr][0];
-    modelFile = D_800A178C_main[chr][1];
+    modelDir = CharModelFileTbl[chr][0];
+    modelFile = CharModelFileTbl[chr][1];
     MgShadowTypeSet(1);
     MgPlayerCreate(obj, modelDir, modelFile, (u16)hyperHydrants_PlayerNo, 0xAC9, 0xAD9);
     data = obj->data;
@@ -424,7 +424,7 @@ void hyperHydrants_PlayerInit(omObjData *obj) {
 extern s8 hyperHydrants_Pressure[];
 extern u8 hyperHydrants_LeftScore;
 extern u8 hyperHydrants_RightScore;
-extern s16 D_800EB934_minigame;
+extern s16 mgWinMesF;
 s32 MgFlowTimeGet();
 void hyperHydrants_PumpUpdate(omObjData *obj);
 
@@ -448,7 +448,7 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
                 break;
             }
             if (!(GwPlayer[data->player].stat & 1)) {
-                if (((D_800CBB6E_main[data->pad] < 0) ? -D_800CBB6E_main[data->pad] : D_800CBB6E_main[data->pad]) > 0 && obj->rot.y > 120.0f && obj->rot.y < 240.0f) {
+                if (((HuPadStkX[data->pad] < 0) ? -HuPadStkX[data->pad] : HuPadStkX[data->pad]) > 0 && obj->rot.y > 120.0f && obj->rot.y < 240.0f) {
                     Hu3DMotionAttrChange(obj->model[0], 1, 2);
                 } else {
                     Hu3DMotionAttrChange(obj->model[0], 1, 1);
@@ -532,7 +532,7 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
             } else {
                 obj->rot.y = 0.0f;
             }
-            if (((u32)D_800A178C_main[GwPlayer[data->player].chr][0] >> 16) == 6 && (hyperHydrants_LeftPumper == data->player || hyperHydrants_RightPumper == data->player)) {
+            if (((u32)CharModelFileTbl[GwPlayer[data->player].chr][0] >> 16) == 6 && (hyperHydrants_LeftPumper == data->player || hyperHydrants_RightPumper == data->player)) {
                 obj->trans.z += 5.0f;
                 if (obj->trans.z > 18.7f) {
                     obj->trans.z = 18.7f;
@@ -541,7 +541,7 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
             }
             break;
         case 4:
-            if (D_800EB934_minigame != 0) {
+            if (mgWinMesF != 0) {
                 data = obj->data;
                 if (data->player == hyperHydrants_FlowData.unk_18[0] || data->player == hyperHydrants_FlowData.unk_18[1]) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 0x1E, 2);
@@ -604,7 +604,7 @@ void hyperHydrants_PumpUpdate(omObjData *obj) {
     data = obj->data;
     work = data->hydrant;
     frame = HmfModelData[obj->model[0]].unk40;
-    lastFrame = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
+    lastFrame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
     side = (GwPlayer[data->player].group < 2) ^ 1;
     pressedBZ = 0;
     if (GwPlayer[data->player].stat & 1) {
@@ -640,8 +640,8 @@ void hyperHydrants_PumpUpdate(omObjData *obj) {
             }
         }
     } else {
-        pressedA = D_800D5558_main[data->pad] >> 15;
-        pressedBZ = (D_800D5558_main[data->pad] & 0x6000) != 0;
+        pressedA = HuPadBtnDown[data->pad] >> 15;
+        pressedBZ = (HuPadBtnDown[data->pad] & 0x6000) != 0;
     }
     if (pressedA && pressedBZ) {
         if (work->lastButton == 0x8000) {
@@ -758,10 +758,10 @@ void hyperHydrants_SprayInit(omObjData *obj) {
     obj->func = hyperHydrants_AimUpdate;
     obj->model[0] = ModelRead3(0x2F000B, 0x689);
     if (hyperHydrants_SprayNo == 0) {
-        player = D_800EC598_minigame[(s8)hyperHydrants_LeftAimer];
+        player = MgPlayerObjs[(s8)hyperHydrants_LeftAimer];
         Hu3DModelCameraSet(obj->model[0], 1);
     } else {
-        player = D_800EC598_minigame[(s8)hyperHydrants_RightAimer];
+        player = MgPlayerObjs[(s8)hyperHydrants_RightAimer];
         Hu3DModelCameraSet(obj->model[0], 2);
     }
     obj->trans.x = player->trans.x;
@@ -831,7 +831,7 @@ void hyperHydrants_AimUpdate(omObjData *obj) {
         }
         aimerNo = hyperHydrants_RightAimer;
     }
-    player = D_800EC598_minigame[(s8)aimerNo];
+    player = MgPlayerObjs[(s8)aimerNo];
     pdata = player->data;
     work = pdata->hydrant;
     pad = pdata->pad;
@@ -850,8 +850,8 @@ void hyperHydrants_AimUpdate(omObjData *obj) {
             }
         }
         flame = hyperHydrants_Flames[side][nearest];
-        angle = atan2df(flame->trans.x - D_800EC598_minigame[(s8)aimerNo]->trans.x,
-                      flame->trans.z - D_800EC598_minigame[(s8)aimerNo]->trans.z);
+        angle = atan2df(flame->trans.x - MgPlayerObjs[(s8)aimerNo]->trans.x,
+                      flame->trans.z - MgPlayerObjs[(s8)aimerNo]->trans.z);
         while (angle >= 360.0f) {
             angle -= 360.0f;
         }
@@ -859,7 +859,7 @@ void hyperHydrants_AimUpdate(omObjData *obj) {
             angle += 360.0f;
         }
         if (HYDRANTS_ABS((s32)angle - aim->angle) > 5.0f) {
-            Hu3DMotionAttrChange(D_800EC598_minigame[(s8)aimerNo]->model[0], 1, 2);
+            Hu3DMotionAttrChange(MgPlayerObjs[(s8)aimerNo]->model[0], 1, 2);
             switch (GwPlayer[(s8)aimerNo].cpu_difficulty) {
                 case 3:
                     if ((s32)angle < aim->angle) {
@@ -898,7 +898,7 @@ void hyperHydrants_AimUpdate(omObjData *obj) {
                     break;
             }
         } else {
-            Hu3DMotionAttrChange(D_800EC598_minigame[(s8)aimerNo]->model[0], 1, 1);
+            Hu3DMotionAttrChange(MgPlayerObjs[(s8)aimerNo]->model[0], 1, 1);
         }
         if (aim->angle > 240.0f) {
             aim->angle = 240.0f;
@@ -907,29 +907,29 @@ void hyperHydrants_AimUpdate(omObjData *obj) {
             aim->angle = 120.0f;
         }
         if (nearCount >= 2) {
-            D_800CDA7C_main[(s8)pad] |= 0x8000;
+            HuPadBtn[(s8)pad] |= 0x8000;
         } else {
-            D_800CDA7C_main[(s8)pad] &= 0x7FFF;
+            HuPadBtn[(s8)pad] &= 0x7FFF;
         }
-    } else if (HYDRANTS_ABS(D_800CBB6E_main[(s8)pad]) > 40) {
-        if (D_800CBB6E_main[(s8)pad] < 0) {
+    } else if (HYDRANTS_ABS(HuPadStkX[(s8)pad]) > 40) {
+        if (HuPadStkX[(s8)pad] < 0) {
             aim->angle += 5.0f;
             if (aim->angle > 240.0f) {
                 aim->angle = 240.0f;
             }
-        } else if (D_800CBB6E_main[(s8)pad] > 0) {
+        } else if (HuPadStkX[(s8)pad] > 0) {
             aim->angle -= 5.0f;
             if (aim->angle < 120.0f) {
                 aim->angle = 120.0f;
             }
         }
-    } else if (HYDRANTS_ABS(D_800CBB6E_main[(s8)pad]) > 20) {
-        if (D_800CBB6E_main[(s8)pad] < 0) {
+    } else if (HYDRANTS_ABS(HuPadStkX[(s8)pad]) > 20) {
+        if (HuPadStkX[(s8)pad] < 0) {
             aim->angle += 2.0f;
             if (aim->angle > 240.0f) {
                 aim->angle = 240.0f;
             }
-        } else if (D_800CBB6E_main[(s8)pad] > 0) {
+        } else if (HuPadStkX[(s8)pad] > 0) {
             aim->angle -= 2.0f;
             if (aim->angle < 120.0f) {
                 aim->angle = 120.0f;
@@ -938,7 +938,7 @@ void hyperHydrants_AimUpdate(omObjData *obj) {
     }
     player->rot.y = aim->angle;
     Hu3DModelRotSet(player->model[2], player->rot.x, player->rot.y, player->rot.z);
-    if ((u16)D_800CDA7C_main[(s8)pad] & 0x8000) {
+    if ((u16)HuPadBtn[(s8)pad] & 0x8000) {
         aim->spread += 3;
         maxSpread = hyperHydrants_Pressure[side] * 15;
         if (maxSpread < aim->spread) {
@@ -1101,11 +1101,11 @@ void hyperHydrants_SprayDraw(s16 model) {
     }
     drop = sys->particles;
     if (side == 0) {
-        pad = ((HyperHydrantsPlayerObj *)D_800EC598_minigame[hyperHydrants_LeftAimer]->data)->pad;
+        pad = ((HyperHydrantsPlayerObj *)MgPlayerObjs[hyperHydrants_LeftAimer]->data)->pad;
     } else {
-        pad = ((HyperHydrantsPlayerObj *)D_800EC598_minigame[hyperHydrants_RightAimer]->data)->pad;
+        pad = ((HyperHydrantsPlayerObj *)MgPlayerObjs[hyperHydrants_RightAimer]->data)->pad;
     }
-    floor = ((u16)D_800CDA7C_main[pad] & 0x8000) ? -250.0f : -500.0f;
+    floor = ((u16)HuPadBtn[pad] & 0x8000) ? -250.0f : -500.0f;
     for (i = 0; i < count; i++, drop++) {
         if (drop->pos.y > 0.0f) {
             if (drop->pos.z < floor) {
@@ -1125,7 +1125,7 @@ void hyperHydrants_SprayDraw(s16 model) {
                         a = z1 < flameZ;
                         b = flameZ < z0;
                         if ((a & b) && distX < work->radius * flame->scale.x) {
-                            if ((u16)D_800CDA7C_main[pad] & 0x8000) {
+                            if ((u16)HuPadBtn[pad] & 0x8000) {
                                 drop->pos.y = drop->size = 0.0f;
                             }
                             work->hitF = 1;
@@ -1135,7 +1135,7 @@ void hyperHydrants_SprayDraw(s16 model) {
                         a = z0 < flameZ;
                         b = flameZ < z1;
                         if ((a & b) && distX < work->radius * flame->scale.x) {
-                            if ((u16)D_800CDA7C_main[pad] & 0x8000) {
+                            if ((u16)HuPadBtn[pad] & 0x8000) {
                                 drop->pos.y = drop->size = 0.0f;
                             }
                             work->hitF = 1;
@@ -1228,7 +1228,7 @@ void hyperHydrants_SprayDraw(s16 model) {
                 work->hitFrames++;
             }
             hitsNeeded = 15;
-            if ((u16)D_800CDA7C_main[pad] & 0x8000) {
+            if ((u16)HuPadBtn[pad] & 0x8000) {
                 hitsNeeded = 30;
             }
             if (work->shrinkF == 0 && work->hitFrames >= hitsNeeded) {
@@ -1819,10 +1819,10 @@ void hyperHydrants_HoseInit(omObjData *obj) {
         obj->work[0] = side;
         playerNo = hyperHydrants_RightPumper;
     }
-    player = D_800EC598_minigame[playerNo];
+    player = MgPlayerObjs[playerNo];
     hyperHydrants_PumpOutlets[side].x = player->trans.x - 25.0f - 18.75f;
     hyperHydrants_PumpOutlets[side].y = 37.5f;
-    if (*(u16 *)D_800A178C_main[GwPlayer[((HyperHydrantsPlayerObj *)player->data)->player].chr] == 6) {
+    if (*(u16 *)CharModelFileTbl[GwPlayer[((HyperHydrantsPlayerObj *)player->data)->player].chr] == 6) {
         hyperHydrants_PumpOutlets[side].z = player->trans.z + 50.0f + 18.75f + 48.7f;
     } else {
         hyperHydrants_PumpOutlets[side].z = player->trans.z + 50.0f + 18.75f;
@@ -1833,7 +1833,7 @@ void hyperHydrants_HoseInit(omObjData *obj) {
     } else {
         playerNo = hyperHydrants_RightAimer;
     }
-    player = D_800EC598_minigame[playerNo];
+    player = MgPlayerObjs[playerNo];
     work = ((HyperHydrantsPlayerObj *)player->data)->hydrant;
     px = player->trans.x + work->hoseSin * 60.0f;
     pz = player->trans.z + work->hoseCos * 60.0f;
@@ -1887,7 +1887,7 @@ void hyperHydrants_HoseUpdate(omObjData *obj) {
             } else {
                 playerNo = hyperHydrants_RightAimer;
             }
-            player = D_800EC598_minigame[playerNo];
+            player = MgPlayerObjs[playerNo];
             work = ((HyperHydrantsPlayerObj *)player->data)->hydrant;
             px = player->trans.x + work->hoseSin * 60.0f;
             pz = player->trans.z + work->hoseCos * 60.0f;

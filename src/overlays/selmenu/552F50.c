@@ -36,7 +36,7 @@ void selMenu_OverlayMain(void) {
     omMakeGroup(0, 0x20);
     obj = omAddObj(10, 1, 0x50, -1, NULL);
     for (i = 0; i < 8; i++) {
-        selMenu_CharModels[i] = ModelRead3(D_800A178C_main[i][0] | D_800A178C_main[i][1], 0x69D);
+        selMenu_CharModels[i] = ModelRead3(CharModelFileTbl[i][0] | CharModelFileTbl[i][1], 0x69D);
         HmfModelData[selMenu_CharModels[i]].unk03 |= 2;
         MotionRead(obj, 0, HuCharDataIdGet(i, 0));
         selMenu_IdleMotions[i] = obj->motion[0];
@@ -100,18 +100,18 @@ void selMenu_UpdateInput(void) {
         if (!CheckControllerRead(i) || WipeStatGet() == 1) {
             continue;
         }
-        stickX = D_800CBB6E_main[i];
-        stickY = D_800D20A1_main[i];
-        if (D_800D5558_main[i] & 0x808) {
+        stickX = HuPadStkX[i];
+        stickY = HuPadStkY[i];
+        if (HuPadBtnDown[i] & 0x808) {
             selMenu_Input[i] |= 1;
         }
-        if (D_800D5558_main[i] & 0x404) {
+        if (HuPadBtnDown[i] & 0x404) {
             selMenu_Input[i] |= 2;
         }
-        if (D_800D5558_main[i] & 0x202) {
+        if (HuPadBtnDown[i] & 0x202) {
             selMenu_Input[i] |= 4;
         }
-        if (D_800D5558_main[i] & 0x101) {
+        if (HuPadBtnDown[i] & 0x101) {
             selMenu_Input[i] |= 8;
         }
         if (stickY < -10) {
@@ -152,10 +152,10 @@ void selMenu_UpdateInput(void) {
         }
         selMenu_PrevStickX[i] = stickX;
         selMenu_PrevStickY[i] = stickY;
-        if (D_800D5558_main[i] & 0x2000) {
+        if (HuPadBtnDown[i] & 0x2000) {
             selMenu_Input[i] |= 0x40;
         }
-        if ((D_800CDA7C_main[i] & 0x808) || stickY > 10) {
+        if ((HuPadBtn[i] & 0x808) || stickY > 10) {
             if (selMenu_RepeatDir[i] & 1) {
                 selMenu_RepeatTimer[i]++;
                 if (selMenu_RepeatTimer[i] >= 16) {
@@ -177,7 +177,7 @@ void selMenu_UpdateInput(void) {
                     selMenu_RepeatWait[i]--;
                 }
             }
-        } else if ((D_800CDA7C_main[i] & 0x404) || stickY < -10) {
+        } else if ((HuPadBtn[i] & 0x404) || stickY < -10) {
             if (selMenu_RepeatDir[i] & 2) {
                 selMenu_RepeatTimer[i]++;
                 if (selMenu_RepeatTimer[i] >= 16) {
@@ -199,7 +199,7 @@ void selMenu_UpdateInput(void) {
                     selMenu_RepeatWait[i]--;
                 }
             }
-        } else if ((D_800CDA7C_main[i] & 0x202) || stickX < -10) {
+        } else if ((HuPadBtn[i] & 0x202) || stickX < -10) {
             if (selMenu_RepeatDir[i] & 4) {
                 selMenu_RepeatTimer[i]++;
                 if (selMenu_RepeatTimer[i] >= 16) {
@@ -221,7 +221,7 @@ void selMenu_UpdateInput(void) {
                     selMenu_RepeatWait[i]--;
                 }
             }
-        } else if ((D_800CDA7C_main[i] & 0x101) || stickX > 10) {
+        } else if ((HuPadBtn[i] & 0x101) || stickX > 10) {
             if (selMenu_RepeatDir[i] & 8) {
                 selMenu_RepeatTimer[i]++;
                 if (selMenu_RepeatTimer[i] >= 16) {
@@ -246,16 +246,16 @@ void selMenu_UpdateInput(void) {
         } else {
             selMenu_RepeatTimer[i] = 0;
         }
-        if (D_800D5558_main[i] & 0x8000) {
+        if (HuPadBtnDown[i] & 0x8000) {
             selMenu_Input[i] |= 0x10;
         }
-        if (D_800D5558_main[i] & 0x4000) {
+        if (HuPadBtnDown[i] & 0x4000) {
             selMenu_Input[i] |= 0x20;
         }
-        if (D_800D5558_main[i] & 0x1000) {
+        if (HuPadBtnDown[i] & 0x1000) {
             selMenu_Input[i] |= 0x80;
         }
-        if ((D_800CDA7C_main[i] & 0x30) == 0x30) {
+        if ((HuPadBtn[i] & 0x30) == 0x30) {
             omOvlReturnEx(0);
             return;
         }
@@ -321,20 +321,20 @@ void selMenu_UpdateGameList(omObjData *obj) {
     rand8();
     game = &selMenu_GameTbl[selMenu_Category * 10];
     for (i = 0; i < 10; i++, game++) {
-        sprintf(D_800D5218_main, game->name);
-        x = strlen(D_800D5218_main); // never used, but needed to match
+        sprintf(omDbgStrBuf, game->name);
+        x = strlen(omDbgStrBuf); // never used, but needed to match
         x = 0x40;
         colors = (selMenu_GameTbl[selMenu_Category * 10 + i].state == 0) ? selMenu_TextColors[0] : selMenu_TextColors[1];
         if (selMenu_Game == i) {
-            selMenu_DrawShadowText(x, (i + 10) * 9, D_800D5218_main, colors[1], colors[0]);
+            selMenu_DrawShadowText(x, (i + 10) * 9, omDbgStrBuf, colors[1], colors[0]);
         } else {
-            selMenu_DrawShadowText(x, (i + 10) * 9, D_800D5218_main, colors[0], 0);
+            selMenu_DrawShadowText(x, (i + 10) * 9, omDbgStrBuf, colors[0], 0);
         }
     }
-    sprintf(D_800D5218_main, selMenu_CategoryFmt, selMenu_Category + 1, 10);
-    selMenu_DrawShadowText(0x80, 0x40, D_800D5218_main, 0xF, 7);
-    sprintf(D_800D5218_main, selMenu_ModeFmt, selMenu_ModeNames[D_800A175E_main]);
-    selMenu_DrawShadowText(0x80, 0x48, D_800D5218_main, 0xE, 6);
+    sprintf(omDbgStrBuf, selMenu_CategoryFmt, selMenu_Category + 1, 10);
+    selMenu_DrawShadowText(0x80, 0x40, omDbgStrBuf, 0xF, 7);
+    sprintf(omDbgStrBuf, selMenu_ModeFmt, selMenu_ModeNames[D_800A175E_main]);
+    selMenu_DrawShadowText(0x80, 0x48, omDbgStrBuf, 0xE, 6);
     espPosSet(selMenu_CursorSlot, 0x3C, (selMenu_Game + 11) * 9 - 1);
     for (i = 0; i < 4; i++) {
         if (CheckControllerRead(i) == 0) {
@@ -369,7 +369,7 @@ void selMenu_UpdateGameList(omObjData *obj) {
             selMenu_SetupPlayer = 0;
             selMenu_SetupEditF = 0;
             obj->func = selMenu_UpdatePlayerSetup;
-        } else if (D_800D5558_main[i] & 0x10) {
+        } else if (HuPadBtnDown[i] & 0x10) {
             if (++D_800A175E_main >= 3) {
                 D_800A175E_main = 0;
             }
@@ -388,17 +388,17 @@ void selMenu_UpdatePlayerSetup(omObjData *obj) {
     s32 y;
 
     rand8();
-    sprintf(D_800D5218_main, selMenu_SetupTitle);
-    selMenu_DrawShadowText(0x70, 0x40, D_800D5218_main, 0xF, 7);
+    sprintf(omDbgStrBuf, selMenu_SetupTitle);
+    selMenu_DrawShadowText(0x70, 0x40, omDbgStrBuf, 0xF, 7);
     for (i = 0; i < 5; i++) {
         item = selMenu_SetupRows;
         if (i == 4) {
-            sprintf(D_800D5218_main, selMenu_BoardFmt, GwSystem.current_board_index);
+            sprintf(omDbgStrBuf, selMenu_BoardFmt, GwSystem.current_board_index);
             colors = selMenu_TextColors[0];
             if (selMenu_SetupPlayer == i) {
-                selMenu_DrawShadowText(0x80, 0x50, D_800D5218_main, colors[1], colors[0]);
+                selMenu_DrawShadowText(0x80, 0x50, omDbgStrBuf, colors[1], colors[0]);
             } else {
-                selMenu_DrawShadowText(0x80, 0x50, D_800D5218_main, colors[0], 0);
+                selMenu_DrawShadowText(0x80, 0x50, omDbgStrBuf, colors[0], 0);
             }
         } else {
             for (j = 0; j < 6; j++, item++) {
@@ -406,22 +406,22 @@ void selMenu_UpdatePlayerSetup(omObjData *obj) {
                 y = ((i / 2) * 7 + (line = j + 12)) * 8;
                 switch (j) {
                     case 0:
-                        sprintf(D_800D5218_main, item->fmt, i);
+                        sprintf(omDbgStrBuf, item->fmt, i);
                         break;
                     case 1:
-                        sprintf(D_800D5218_main, item->fmt, selMenu_PlayerSetup[i].pad, selMenu_ControlNames[selMenu_PlayerSetup[i].stat & 1]);
+                        sprintf(omDbgStrBuf, item->fmt, selMenu_PlayerSetup[i].pad, selMenu_ControlNames[selMenu_PlayerSetup[i].stat & 1]);
                         break;
                     case 2:
-                        sprintf(D_800D5218_main, item->fmt, selMenu_PlayerSetup[i].group);
+                        sprintf(omDbgStrBuf, item->fmt, selMenu_PlayerSetup[i].group);
                         break;
                     case 3:
-                        sprintf(D_800D5218_main, item->fmt, selMenu_LevelNames[selMenu_PlayerSetup[i].cpu_difficulty]);
+                        sprintf(omDbgStrBuf, item->fmt, selMenu_LevelNames[selMenu_PlayerSetup[i].cpu_difficulty]);
                         break;
                     case 4:
-                        sprintf(D_800D5218_main, item->fmt, selMenu_PlayerSetup[i].coin);
+                        sprintf(omDbgStrBuf, item->fmt, selMenu_PlayerSetup[i].coin);
                         break;
                     case 5:
-                        sprintf(D_800D5218_main, item->fmt, selMenu_PlayerSetup[i].pad);
+                        sprintf(omDbgStrBuf, item->fmt, selMenu_PlayerSetup[i].pad);
                         break;
                 }
                 switch (selMenu_SetupEditF) {
@@ -429,26 +429,26 @@ void selMenu_UpdatePlayerSetup(omObjData *obj) {
                         if (j == 0) {
                             colors = selMenu_TextColors[0];
                             if (i == selMenu_SetupPlayer) {
-                                selMenu_DrawShadowText(x, y, D_800D5218_main, colors[1], colors[0]);
+                                selMenu_DrawShadowText(x, y, omDbgStrBuf, colors[1], colors[0]);
                             } else {
-                                selMenu_DrawShadowText(x, y, D_800D5218_main, colors[0], 0);
+                                selMenu_DrawShadowText(x, y, omDbgStrBuf, colors[0], 0);
                             }
                         } else {
                             colors = selMenu_TextColors[1];
-                            selMenu_DrawShadowText(x, y, D_800D5218_main, colors[0], 0);
+                            selMenu_DrawShadowText(x, y, omDbgStrBuf, colors[0], 0);
                         }
                         break;
                     case 1:
                         if (i == selMenu_SetupPlayer) {
                             colors = selMenu_TextColors[0];
                             if (j == selMenu_SetupRow) {
-                                selMenu_DrawShadowText(x, y, D_800D5218_main, colors[1], colors[0]);
+                                selMenu_DrawShadowText(x, y, omDbgStrBuf, colors[1], colors[0]);
                             } else {
-                                selMenu_DrawShadowText(x, y, D_800D5218_main, colors[0], 0);
+                                selMenu_DrawShadowText(x, y, omDbgStrBuf, colors[0], 0);
                             }
                         } else {
                             colors = selMenu_TextColors[1];
-                            selMenu_DrawShadowText(x, y, D_800D5218_main, colors[0], 0);
+                            selMenu_DrawShadowText(x, y, omDbgStrBuf, colors[0], 0);
                         }
                         break;
                 }
@@ -613,8 +613,8 @@ void selMenu_UpdateTitleAnim(void) {
     do {
         rand8();
     } while (0);
-    sprintf(D_800D5218_main, selMenu_GameTbl[selMenu_Category * 10 + selMenu_Game].name);
-    x = (320 - strlen(D_800D5218_main) * 8) / 2;
+    sprintf(omDbgStrBuf, selMenu_GameTbl[selMenu_Category * 10 + selMenu_Game].name);
+    x = (320 - strlen(omDbgStrBuf) * 8) / 2;
     y = (selMenu_Game + 10) * 9;
     if (y - selMenu_TitleRise > 48) {
         if (--selMenu_SparkleWait == 0) {
@@ -646,9 +646,9 @@ void selMenu_UpdateTitleAnim(void) {
             trail2 = t + trail2 - y;
         }
         fontcolor = 9;
-        print8(x, y - selMenu_TitleRiseLow[0] + trail1, D_800D5218_main);
+        print8(x, y - selMenu_TitleRiseLow[0] + trail1, omDbgStrBuf);
         fontcolor = 13;
-        print8(x, y - selMenu_TitleRiseLow[0] + trail2, D_800D5218_main);
+        print8(x, y - selMenu_TitleRiseLow[0] + trail2, omDbgStrBuf);
     }
     for (i = 0; i < selMenu_SparkleNum; i++) {
         if (selMenu_SparkleSlots[i] != -1 && (espAttrGet(selMenu_SparkleSlots[i]) & 6)) {
@@ -656,11 +656,11 @@ void selMenu_UpdateTitleAnim(void) {
             selMenu_SparkleSlots[i] = -1;
         }
     }
-    x = (320 - strlen(D_800D5218_main) * 8) / 2;
+    x = (320 - strlen(omDbgStrBuf) * 8) / 2;
     fontcolor = 7;
-    print8(x + 1, y + 1 - selMenu_TitleRiseLow[0], D_800D5218_main);
+    print8(x + 1, y + 1 - selMenu_TitleRiseLow[0], omDbgStrBuf);
     fontcolor = 15;
-    print8(x, y - selMenu_TitleRiseLow[0], D_800D5218_main);
+    print8(x, y - selMenu_TitleRiseLow[0], omDbgStrBuf);
 }
 
 // Waits one frame, then switches to the character screen.
@@ -743,7 +743,7 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
         selMenu_StartF = 1;
         D_800D1F28_main = 0;
         for (i = 0; i < 4; i++) {
-            if (CheckControllerRead(i) && (D_800CDA7C_main[i] & 0x20)) {
+            if (CheckControllerRead(i) && (HuPadBtn[i] & 0x20)) {
                 D_800D1F28_main = 1;
                 break;
             }
@@ -751,7 +751,7 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        if (CheckControllerRead(i) && (D_800D5558_main[i] & 0x1000)) {
+        if (CheckControllerRead(i) && (HuPadBtnDown[i] & 0x1000)) {
             for (j = 0; j < 4; j++) {
                 if (CheckControllerRead(j)) {
                     selMenu_Input[j] |= 0x10;
@@ -761,8 +761,8 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
     }
     for (i = 0; i < 4; i++) {
         if (CheckControllerRead(i) == 0) {
-            sprintf(D_800D5218_main, "------");
-            selMenu_DrawShadowText(i * 56 + 56, 0x90, D_800D5218_main, 15, 7);
+            sprintf(omDbgStrBuf, "------");
+            selMenu_DrawShadowText(i * 56 + 56, 0x90, omDbgStrBuf, 15, 7);
             continue;
         }
         Hu3DModelAttrChange(selMenu_CharModels[GwPlayer[i].chr], 4, 0);
@@ -780,8 +780,8 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
         do {
             color = shadow;
         } while (0);
-        sprintf(D_800D5218_main, selMenu_CharNames[GwPlayer[i].chr]);
-        selMenu_DrawShadowText(i * 56 + 50 + i * 4, 0x90, D_800D5218_main, color, shadow - 8);
+        sprintf(omDbgStrBuf, selMenu_CharNames[GwPlayer[i].chr]);
+        selMenu_DrawShadowText(i * 56 + 50 + i * 4, 0x90, omDbgStrBuf, color, shadow - 8);
         if ((selMenu_Input[i] & 0x10) && selMenu_ReadyF[i] == 0) {
             selMenu_ReadyF[i] = 1;
             Hu3DMotionCopy(selMenu_CharModels[GwPlayer[i].chr], selMenu_ReadyMotions[GwPlayer[i].chr]);

@@ -7,9 +7,9 @@
 void n_alSynAddPlayer(ALPlayer *client) {
     OSIntMask mask = osSetIntMask(OS_IM_NONE);
 
-    client->samplesLeft = D_800A2884_main->curSamples;
-    client->next = D_800A2884_main->head;
-    D_800A2884_main->head = client;
+    client->samplesLeft = n_syn->curSamples;
+    client->next = n_syn->head;
+    n_syn->head = client;
     osSetIntMask(mask);
 }
 
@@ -17,11 +17,11 @@ void n_alSynAddPlayer(ALPlayer *client) {
 void n_alSynAddSndPlayer(ALPlayer *client) {
     OSIntMask mask = osSetIntMask(OS_IM_NONE);
 
-    client->samplesLeft = D_800A2884_main->curSamples;
-    client->next = D_800A2884_main->head;
-    D_800A2884_main->head = client;
-    if (D_800A2884_main->sndp == NULL) {
-        D_800A2884_main->sndp = (ALSndPlayer *)client;
+    client->samplesLeft = n_syn->curSamples;
+    client->next = n_syn->head;
+    n_syn->head = client;
+    if (n_syn->sndp == NULL) {
+        n_syn->sndp = (ALSndPlayer *)client;
     }
     osSetIntMask(mask);
 }
@@ -30,13 +30,13 @@ void n_alSynAddSndPlayer(ALPlayer *client) {
 void n_alSynAddSeqPlayer(ALPlayer *client) {
     OSIntMask mask = osSetIntMask(OS_IM_NONE);
 
-    client->samplesLeft = D_800A2884_main->curSamples;
-    client->next = D_800A2884_main->head;
-    D_800A2884_main->head = client;
-    if (D_800A2884_main->unk_04 == NULL) {
-        D_800A2884_main->unk_04 = client;
-    } else if (D_800A2884_main->unk_08 == NULL) {
-        D_800A2884_main->unk_08 = client;
+    client->samplesLeft = n_syn->curSamples;
+    client->next = n_syn->head;
+    n_syn->head = client;
+    if (n_syn->unk_04 == NULL) {
+        n_syn->unk_04 = client;
+    } else if (n_syn->unk_08 == NULL) {
+        n_syn->unk_08 = client;
     }
     osSetIntMask(mask);
 }
@@ -50,8 +50,8 @@ void n_alFxNew(void **fx_ar, ALSynConfig *c, ALHeap *hp);
 
 // libultra audio: creates an effect on a bus.
 void *n_alSynAllocFX(s16 bus, ALSynConfig *c, ALHeap *hp) {
-    n_alFxNew(&((UnkFxBus70470 *)D_800A2884_main->mainBus)->fx[bus], c, hp);
-    return ((UnkFxBus70470 *)D_800A2884_main->mainBus)->fx[bus];
+    n_alFxNew(&((UnkFxBus70470 *)n_syn->mainBus)->fx[bus], c, hp);
+    return ((UnkFxBus70470 *)n_syn->mainBus)->fx[bus];
 }
 
 typedef struct UnkPVoice70470 {
@@ -105,14 +105,14 @@ s32 n_alSynAllocVoice(ALVoice *voice, ALVoiceConfig *vc) {
             voice->pvoice = (struct PVoice_s *)pvoice;
 
             update = n_allocParam();
-            update->delta = D_800A2884_main->paramSamples;
+            update->delta = n_syn->paramSamples;
             update->type = 11;
             update->data = 0;
             update->moredata = 0x170;
             n_alEnvmixerParam(voice->pvoice, 3, update);
             update = n_allocParam();
             if (update != NULL) {
-                update->delta = D_800A2884_main->paramSamples + pvoice->offset;
+                update->delta = n_syn->paramSamples + pvoice->offset;
                 update->type = 15;
                 update->next = NULL;
                 n_alEnvmixerParam(voice->pvoice, 3, update);
@@ -128,7 +128,7 @@ s32 n_alSynAllocVoice(ALVoice *voice, ALVoiceConfig *vc) {
 
 // libultra audio: picks a physical voice. Returns 1 if it was taken from a lower priority sound.
 s32 n_allocatePVoice(UnkPVoice70470 **pvoice, s16 priority) {
-    UnkSynthLists70470 *drvr = (UnkSynthLists70470 *)D_800A2884_main;
+    UnkSynthLists70470 *drvr = (UnkSynthLists70470 *)n_syn;
     ALLink *dl;
     UnkPVoice70470 *pv;
     s32 stolen = 0;
@@ -136,11 +136,11 @@ s32 n_allocatePVoice(UnkPVoice70470 **pvoice, s16 priority) {
     if ((dl = drvr->pLameList.next) != 0) {
         *pvoice = (UnkPVoice70470 *)dl;
         alUnlink(dl);
-        alLink(dl, &((UnkSynthLists70470 *)D_800A2884_main)->pAllocList);
+        alLink(dl, &((UnkSynthLists70470 *)n_syn)->pAllocList);
     } else if ((dl = drvr->pFreeList.next) != 0) {
         *pvoice = (UnkPVoice70470 *)dl;
         alUnlink(dl);
-        alLink(dl, &((UnkSynthLists70470 *)D_800A2884_main)->pAllocList);
+        alLink(dl, &((UnkSynthLists70470 *)n_syn)->pAllocList);
     } else {
         for (dl = drvr->pAllocList.next; dl != 0; dl = dl->next) {
             pv = (UnkPVoice70470 *)dl;

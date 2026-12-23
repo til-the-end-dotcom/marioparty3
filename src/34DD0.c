@@ -2,11 +2,11 @@
 
 #include "common.h"
 
-extern u32 D_800A11F0_main[4]; // = { 0, 1, 2, 4 }; //sSizBytes
-extern u32 D_800A1200_main[4]; // = { 0, 1, 2, 2 }; //sSizLineBytes
-extern u32 D_800A1210_main[4]; // = { 2, 2, 2, 3 }; //sSizLoadBlock
-extern u32 D_800A1220_main[4]; // = { 3, 1, 0, 0 }; //sSizIncr
-extern u32 D_800A1230_main[4]; // = { 2, 1, 0, 0 }; //sSizShift
+extern u32 HuSprSizBytesTbl[4]; // = { 0, 1, 2, 4 }; //sSizBytes
+extern u32 HuGfxSizLineBytesTbl[4]; // = { 0, 1, 2, 2 }; //sSizLineBytes
+extern u32 HuSprSizLoadBlockTbl[4]; // = { 2, 2, 2, 3 }; //sSizLoadBlock
+extern u32 HuSprSizIncrTbl[4]; // = { 3, 1, 0, 0 }; //sSizIncr
+extern u32 HuSprSizShiftTbl[4]; // = { 2, 1, 0, 0 }; //sSizShift
 
 // Appends commands that load a rectangle of a texture and set up the render tile.
 void HuGfxLoadTile(Gfx **gdl, void *timg, s32 fmt, s32 siz,
@@ -17,13 +17,13 @@ void HuGfxLoadTile(Gfx **gdl, void *timg, s32 fmt, s32 siz,
     Gfx *gfx = *gdl;
 
     gDPSetTextureImage(gfx++, fmt, siz, width, timg);
-    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * D_800A1200_main[siz]) + 7) >> 3, 0,
+    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * HuGfxSizLineBytesTbl[siz]) + 7) >> 3, 0,
                G_TX_LOADTILE, 0, cmt, maskt, shiftt, cms, masks, shifts);
     gDPLoadSync(gfx++);
     gDPLoadTile(gfx++, G_TX_LOADTILE, uls << G_TEXTURE_IMAGE_FRAC, ult << G_TEXTURE_IMAGE_FRAC,
                 lrs << G_TEXTURE_IMAGE_FRAC, lrt << G_TEXTURE_IMAGE_FRAC);
     gDPPipeSync(gfx++);
-    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * D_800A1200_main[siz]) + 7) >> 3, 0,
+    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * HuGfxSizLineBytesTbl[siz]) + 7) >> 3, 0,
                G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks, shifts);
     gDPSetTileSize(gfx++, G_TX_RENDERTILE, uls << G_TEXTURE_IMAGE_FRAC, ult << G_TEXTURE_IMAGE_FRAC,
                    lrs << G_TEXTURE_IMAGE_FRAC, lrt << G_TEXTURE_IMAGE_FRAC);
@@ -40,13 +40,13 @@ void HuGfxLoadTileEx(Gfx **gdl, void *timg, s32 fmt, s32 siz,
     Gfx *gfx = *gdl;
 
     gDPSetTextureImage(gfx++, fmt, siz, width, timg);
-    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * D_800A1200_main[siz]) + 7) >> 3, tmem,
+    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * HuGfxSizLineBytesTbl[siz]) + 7) >> 3, tmem,
                G_TX_LOADTILE, 0, cmt, maskt, shiftt, cms, masks, shifts);
     gDPLoadSync(gfx++);
     gDPLoadTile(gfx++, G_TX_LOADTILE, uls << G_TEXTURE_IMAGE_FRAC, ult << G_TEXTURE_IMAGE_FRAC,
                 lrs << G_TEXTURE_IMAGE_FRAC, lrt << G_TEXTURE_IMAGE_FRAC);
     gDPPipeSync(gfx++);
-    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * D_800A1200_main[siz]) + 7) >> 3, tmem,
+    gDPSetTile(gfx++, fmt, siz, (((lrs - uls + 1) * HuGfxSizLineBytesTbl[siz]) + 7) >> 3, tmem,
                rtile, pal, cmt, maskt, shiftt, cms, masks, shifts);
     gDPSetTileSize(gfx++, rtile, uls << G_TEXTURE_IMAGE_FRAC, ult << G_TEXTURE_IMAGE_FRAC,
                    lrs << G_TEXTURE_IMAGE_FRAC, lrt << G_TEXTURE_IMAGE_FRAC);
@@ -62,16 +62,16 @@ void HuGfxLoadBlock(Gfx **gdl, void *timg, s32 fmt, s32 siz,
     Gfx *gfx = *gdl;
     timg = (u8 *)timg + ((width * ult) << (siz - 1));
 
-    gDPSetTextureImage(gfx++, fmt, D_800A1210_main[siz], 1,
+    gDPSetTextureImage(gfx++, fmt, HuSprSizLoadBlockTbl[siz], 1,
                        timg);
-    gDPSetTile(gfx++, fmt, D_800A1210_main[siz], 0, 0, G_TX_LOADTILE,
+    gDPSetTile(gfx++, fmt, HuSprSizLoadBlockTbl[siz], 0, 0, G_TX_LOADTILE,
                0, cmt, maskt, shiftt, cms, masks, shifts);
     gDPLoadSync(gfx++);
     gDPLoadBlock(gfx++, G_TX_LOADTILE, 0, 0,
-                 (((width * height) + D_800A1220_main[siz]) >> D_800A1230_main[siz]) - 1,
-                 CALC_DXT(width, D_800A11F0_main[siz]));
+                 (((width * height) + HuSprSizIncrTbl[siz]) >> HuSprSizShiftTbl[siz]) - 1,
+                 CALC_DXT(width, HuSprSizBytesTbl[siz]));
     gDPPipeSync(gfx++);
-    gDPSetTile(gfx++, fmt, siz, ((width * D_800A1200_main[siz]) + 7) >> 3, 0,
+    gDPSetTile(gfx++, fmt, siz, ((width * HuGfxSizLineBytesTbl[siz]) + 7) >> 3, 0,
                G_TX_RENDERTILE, pal, cmt, maskt, shiftt, cms, masks, shifts);
     gDPSetTileSize(gfx++, G_TX_RENDERTILE, uls << 2, ult << 2, lrs << 2, lrt << 2);
 
@@ -108,15 +108,15 @@ void HuGfxLoadBlockEx(Gfx **gdl, void *timg, s32 fmt, s32 siz,
     Gfx *gfx = *gdl;
     timg = (u8 *)timg + ((width * ult) << (siz - 1));
 
-    gDPSetTextureImage(gfx++, fmt, D_800A1210_main[siz], 1, timg);
-    gDPSetTile(gfx++, fmt, D_800A1210_main[siz], 0, tmem, G_TX_LOADTILE,
+    gDPSetTextureImage(gfx++, fmt, HuSprSizLoadBlockTbl[siz], 1, timg);
+    gDPSetTile(gfx++, fmt, HuSprSizLoadBlockTbl[siz], 0, tmem, G_TX_LOADTILE,
                0, cmt, maskt, shiftt, cms, masks, shifts);
     gDPLoadSync(gfx++);
     gDPLoadBlock(gfx++, G_TX_LOADTILE, 0, 0,
-                 (((width * height) + D_800A1220_main[siz]) >> D_800A1230_main[siz]) - 1,
-                 CALC_DXT(width, D_800A11F0_main[siz]));
+                 (((width * height) + HuSprSizIncrTbl[siz]) >> HuSprSizShiftTbl[siz]) - 1,
+                 CALC_DXT(width, HuSprSizBytesTbl[siz]));
     gDPPipeSync(gfx++);
-    gDPSetTile(gfx++, fmt, siz, ((width * D_800A1200_main[siz]) + 7) >> 3, tmem,
+    gDPSetTile(gfx++, fmt, siz, ((width * HuGfxSizLineBytesTbl[siz]) + 7) >> 3, tmem,
                rtile, pal, cmt, maskt, shiftt, cms, masks, shifts);
     gDPSetTileSize(gfx++, rtile, uls << 2, ult << 2, lrs << 2, lrt << 2);
 

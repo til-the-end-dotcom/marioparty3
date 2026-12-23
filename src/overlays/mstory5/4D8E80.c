@@ -192,7 +192,7 @@ void mstory5_ScriptProcBMario();
 void mstory5_StampProcMario();
 void mstory5_StarFloatMario1();
 void mstory5_VoiceProcMario();
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 mstory5_PlayerMotionFiles5Mario[];
 extern s32 mstory5_PlayerMotionFiles6Mario[];
 extern s32 mstory5_PlayerMotionFiles7Mario[];
@@ -648,7 +648,7 @@ void mstory5_PlayerProcPeach(void) {
     mstory5_ActorsPeach[0].flags = 0;
     mstory5_ActorsPeach[0].voiceOn = 0;
     chr = GwStory.unk1;
-    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory5_ShadowModelPeach);
     if (GwStory.unk1 == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
@@ -811,14 +811,14 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
     Hu3DMotionCopy(model, obj->motion[5]);
     Hu3DMotionAttrChange(model, 4, 4);
     Hu3DMotionSpeedSet(model, 2.0f);
-    Hu3DMotionTimeSet(model, D_800CCF58_main[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
     do {
         frame = HmfModelData[model].unk40;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionCopy(model, obj->motion[6]);
     Hu3DMotionAttrChange(model, 4, 4);
-    Hu3DMotionTimeSet(model, D_800CCF58_main[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
     do {
         frame = HmfModelData[model].unk40;
         HuPrcVSleep();
@@ -885,7 +885,7 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
         Hu3DMotionAttrChange(model, 4, 4);
         Hu3DMotionAttrChange(model, 2, 0);
         Hu3DMotionSpeedSet(model, 5.0f);
-        Hu3DMotionTimeSet(model, D_800CCF58_main[HmfModelData[model].unk02].unk02);
+        Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
         while (HmfModelData[model].unk40 > 0.0f) {
             HuPrcVSleep();
         }
@@ -1223,7 +1223,7 @@ typedef struct SprModelEntry {
     /* 0x00 */ u16 model;
     /* 0x02 */ u8 pad[0x22];
 } SprModelEntry;
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 s32 HmfSprModelLink(s16, s32);
 void HmfSprAlphaSet(s16, s32);
 void HmfSprColorSet(s16, s32, s32, s32);
@@ -1254,7 +1254,7 @@ void mstory5_FlameProcPeach(void) {
         sprite = r;
         HmfSprColorSet(sprite, 0xF0, 0x40, 8);
         HmfSprAlphaSet(sprite, 0x80);
-        model = D_800CBB60_main[sprite].model;
+        model = HmfSprData[sprite].model;
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
         Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
         Hu3DModelScaleSet(model, 0.0f, 0.0f, 0.0f);

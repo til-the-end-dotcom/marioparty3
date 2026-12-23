@@ -21,20 +21,20 @@ extern HuCamera *gCameraList;
 extern Vec D_800A0554_main;
 extern Vec D_800A0590_main;
 extern RectF D_800A05CC_main;
-extern s16 D_800C9932_main;
-extern HuCamMtxs *D_800D0444_main;
-extern HuCamera *D_800D10F4_main;
-extern u8 D_800D1FF0_main;
-extern u8 D_800D2008_main;
-extern s16 D_800D418E_main;
+extern s16 Hu3DCamNum;
+extern HuCamMtxs *Hu3DCamMtxP;
+extern HuCamera *Hu3DCameraCur;
+extern u8 Hu3DBufNum;
+extern u8 Hu3DBufNo;
+extern s16 Hu3DCamBufNo;
 
 // Allocate the 6 cameras and give each a default field of view, viewport and scissor box.
 void Hu3DCamInit(u32 mode) {
     s16 cam;
     s16 buf;
 
-    D_800C9932_main = mode;
-    D_800D418E_main = 0;
+    Hu3DCamNum = mode;
+    Hu3DCamBufNo = 0;
     if (gCameraList != NULL) {
         HuMemFree(gCameraList);
     }
@@ -50,18 +50,18 @@ void Hu3DCamInit(u32 mode) {
         gCameraList[cam].unkA0 = NULL;
         gCameraList[cam].unkA8 = NULL;
         gCameraList[cam].unkAC = NULL;
-        for (buf = 0; buf < D_800D1FF0_main; buf++) {
+        for (buf = 0; buf < Hu3DBufNum; buf++) {
             HuMtxIdent(&gCameraList[cam].mtxs[buf].perspMtx);
             HuMtxIdent(&gCameraList[cam].mtxs[buf].lookAtMtx);
         }
     }
-    D_800D10F4_main = gCameraList;
-    D_800D0444_main = gCameraList->mtxs;
+    Hu3DCameraCur = gCameraList;
+    Hu3DCamMtxP = gCameraList->mtxs;
 }
 
 // Use the matrix set of the current frame buffer.
 void Hu3DCamBufSync(void) {
-    D_800D418E_main = D_800D2008_main;
+    Hu3DCamBufNo = Hu3DBufNo;
 }
 
 // Set a camera's position, target and up vector.
@@ -103,7 +103,7 @@ void Hu3DCamUpdateMtx(s16 camIndex) {
     HuCamMtxs *mtxs;
 
     camera = &gCameraList[camIndex];
-    mtxs = &camera->mtxs[D_800D418E_main];
+    mtxs = &camera->mtxs[Hu3DCamBufNo];
 
     guPerspective(&mtxs->perspMtx, &camera->perspNorm, camera->fov[0], (SCREEN_WIDTH / SCREEN_HEIGHT), camera->fov[1], camera->fov[2], 1.0f);
     guLookAt(&mtxs->lookAtMtx, camera->pos.x, camera->pos.y, camera->pos.z, camera->at.x, camera->at.y, camera->at.z, camera->up.x, camera->up.y, camera->up.z);
@@ -115,15 +115,15 @@ void Hu3DCamDisplayListSet(s16 camIndex, Gfx **dispList) {
     HuCamera *camera;
 
     camera = &gCameraList[camIndex];
-    camMtx = &camera->mtxs[D_800D418E_main];
-    camera->viewports[D_800D418E_main].vp.vscale[0] = (s16)camera->screenScale.x;
-    camera->viewports[D_800D418E_main].vp.vscale[1] = (s16)camera->screenScale.y;
-    camera->viewports[D_800D418E_main].vp.vscale[2] = (s16)camera->screenScale.z;
-    camera->viewports[D_800D418E_main].vp.vtrans[0] = (s16)camera->screenPos.x;
-    camera->viewports[D_800D418E_main].vp.vtrans[1] = (s16)camera->screenPos.y;
-    camera->viewports[D_800D418E_main].vp.vtrans[2] = (s16)camera->screenPos.z;
+    camMtx = &camera->mtxs[Hu3DCamBufNo];
+    camera->viewports[Hu3DCamBufNo].vp.vscale[0] = (s16)camera->screenScale.x;
+    camera->viewports[Hu3DCamBufNo].vp.vscale[1] = (s16)camera->screenScale.y;
+    camera->viewports[Hu3DCamBufNo].vp.vscale[2] = (s16)camera->screenScale.z;
+    camera->viewports[Hu3DCamBufNo].vp.vtrans[0] = (s16)camera->screenPos.x;
+    camera->viewports[Hu3DCamBufNo].vp.vtrans[1] = (s16)camera->screenPos.y;
+    camera->viewports[Hu3DCamBufNo].vp.vtrans[2] = (s16)camera->screenPos.z;
 
-    gSPViewport((*dispList)++, &camera->viewports[D_800D418E_main].vp);
+    gSPViewport((*dispList)++, &camera->viewports[Hu3DCamBufNo].vp);
     gSPPerspNormalize((*dispList)++, camera->perspNorm);
     gSPMatrix((*dispList)++, osVirtualToPhysical(&camMtx->perspMtx), G_MTX_PROJECTION | G_MTX_LOAD);
     gSPMatrix((*dispList)++, OS_PHYSICAL_TO_K0(&camMtx->lookAtMtx), G_MTX_LOAD);

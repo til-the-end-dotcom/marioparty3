@@ -734,7 +734,7 @@ void opDuelTutorial_ExecExplanation(void) {
 void opDuelTutorial_MainProc(void) {
     opDuelTutorial_ExecIntro();
     opDuelTutorial_ExecExplanation();
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -753,9 +753,9 @@ void opDuelTutorial_ExitAfterFade(void) {
     }
 }
 
-// Waits for D_800D530C_main, then starts the fade.
+// Waits for omSysExitReq, then starts the fade.
 void opDuelTutorial_CheckExit(omObjData *exitObj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeCreateOut(2, 20);
         exitObj->func = (void *)opDuelTutorial_ExitAfterFade;
     }

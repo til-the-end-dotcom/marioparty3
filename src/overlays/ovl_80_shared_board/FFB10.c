@@ -6,7 +6,7 @@
 // The versions that set the "any player" flag first let any human player
 // advance the message instead of only the current one.
 
-extern s16 D_80101480_shared_board;
+extern s16 mbDlgWinTabSize;
 extern s16 mbWinAnyPlayerF;
 
 // Wait for the window to be dismissed.
@@ -54,7 +54,7 @@ s16 MBWinCreate(s16 portrait, s16 *size, s16 y) {
         }
     }
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(winId, 0x40, 0x40);
     }
 
@@ -69,7 +69,7 @@ void MBWinOpen(s32 mesNo) {
     winId = HuWinPortraitCreate(-1, 0, 0, size[0], size[1], 2);
     mbWinId = winId;
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(winId, 0x40, 0x40);
     }
 
@@ -103,7 +103,7 @@ void MBWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 st
     winId = HuWinPortraitCreate(-1, 0, 0, size[0], size[1], 2);
     mbWinId = winId;
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(winId, 0x40, 0x40);
     }
     if (str0 != NULL) {
@@ -150,7 +150,7 @@ void MBDlgResultWinExec(s32 mesNo) {
     winId = HuWinPortraitCreate(-1, 0, 0, size[0], size[1], 2);
     mbDlgWinId = winId;
 
-    if (D_800CB99C_main == 0) {
+    if (HuWinPauseF == 0) {
         HuWinAttrChange(winId, 0x40, 0x40);
     }
 
@@ -256,8 +256,8 @@ void MBDlgWinInsertCreateY(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 str2
     if (str4 != 0) {
         HuWinInsertMesSet(winId, str4, 4);
     }
-    if (D_80101480_shared_board != 0) {
-        HuWinTabSet(winId, D_80101480_shared_board);
+    if (mbDlgWinTabSize != 0) {
+        HuWinTabSet(winId, mbDlgWinTabSize);
     }
 
     HuWinMesSet(winId, mesNo, -1, -1);
@@ -288,25 +288,25 @@ void MBDlgWinInsertCreateYAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 s
 }
 
 void MBDlgWinNextWait(void) {
-    D_800CC69C_main[mbDlgWinId].unk20 = 1;
+    HuWinData[mbDlgWinId].unk20 = 1;
     HuPrcVSleep();
     sMBDlgWinTextWait(mbDlgWinId, GwSystem.current_player_index);
 }
 
 void MBDlgWinNextWaitAny(void) {
     mbWinAnyPlayerF = 1;
-    D_800CC69C_main[mbDlgWinId].unk20 = 1;
+    HuWinData[mbDlgWinId].unk20 = 1;
     HuPrcVSleep();
     sMBDlgWinTextWait(mbDlgWinId, GwSystem.current_player_index);
     mbWinAnyPlayerF = 0;
 }
 
 // Sets a value applied to later windows (window field unk_35, meaning unknown).
-void func_800ECAA8_shared_board(s32 value) {
-    D_80101480_shared_board = value;
+void MBDlgWinTabWidthSet(s32 value) {
+    mbDlgWinTabSize = value;
 }
 
 void MBDlgWinFlagInit(void) {
-    D_80101480_shared_board = 0;
+    mbDlgWinTabSize = 0;
     mbWinAnyPlayerF = 0;
 }

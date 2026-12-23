@@ -2,7 +2,7 @@
 #include "PR/sndp.h"
 
 ALSndId alSndpAllocate(ALSound *sound) {
-    ALSndPlayer *sndp = D_800A2884_main->sndp;
+    ALSndPlayer *sndp = n_syn->sndp;
     ALSoundState *sState = sndp->sndState;
     ALSndId i;
 

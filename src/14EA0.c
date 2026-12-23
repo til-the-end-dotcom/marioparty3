@@ -1,21 +1,20 @@
 #include "common.h"
 
 // Four related things live here:
-//  1. HmfSpr models: flat animated sprites placed in the 3D world (D_800CBB60_main).
+//  1. HmfSpr models: flat animated sprites placed in the 3D world (HmfSprData).
 //  2. Baking a motion into a table of matrices and playing it back.
-//  3. Texture animations on character models (D_800D20B8_main[chr][variant]).
+//  3. Texture animations on character models (HuTexAnimCharSlot[chr][variant]).
 //  4. Matrix and curve math. Angles are in degrees.
 //
 // HmfSpr flags (unk10): 1 paused, 2 stop on the last frame, 4 hide when finished,
 // 0x18 texture filter, 0x40 color fade, 0x80 hide at the next update, 0x100 no depth compare.
 // An animation loops when its last frame has duration -1 and flag 2 is clear.
 
-extern u8 D_800D20B8_main[][3];
+extern u8 HuTexAnimCharSlot[][3];
 extern s16 D_800A06FC_main[];
 extern s32 D_800A0728_main[];
 extern u16 D_800A0748_main[];
 s16 Hu3DMtxInverse33(f32 (*)[4], f32 (*)[4]);
-void func_8007DE20_main(f32 (*)[4], s32, f32 (*)[4]);
 void HmfAnimFlagSet(s16, u8, u8);
 
 void Hu3DMtxSubMatrix(f32 (*)[4], s32, s32, f32 (*)[3]);
@@ -47,9 +46,9 @@ typedef struct UnkStruct_800CBB60 {
     /* 0x20 */ s32 unk20;
 } UnkStruct_800CBB60; // size: 0x24
 
-extern UnkStruct_800CBB60 *D_800CBB60_main;
-extern u8 D_800A0620_main;
-extern u16 D_800CDD4E_main;
+extern UnkStruct_800CBB60 *HmfSprData;
+extern u8 HmfSprInitF;
+extern u16 HmfSprMax;
 void HmfSprAttrChange(s16, s32, s32);
 
 typedef struct UnkStruct_800D1714 {
@@ -73,18 +72,18 @@ typedef struct UnkStruct_80016784 {
     /* 0x08 */ void *unk08;
 } UnkStruct_80016784; // size: 0xC
 
-extern void *D_800D1358_main;
-extern void *D_800D04B4_main;
-extern s16 D_800CD1B0_main;
-extern f32 D_800D5A00_main[][4][4];
-extern s16 D_800D138A_main;
+extern void *Hu3DMtxBakeBuf;
+extern void *Hu3DMtxBakeIdx;
+extern s16 Hu3DMtxBakeNum;
+extern f32 Hu3DMtxStack[][4][4];
+extern s16 Hu3DMtxStackNo;
 void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
 void Hu3DNodeMtxWalk(HmfData *, s16, s16);
 void Hu3DMotionBakeMain(s16, s16, UnkStruct_80016784 *, s16);
 s32 Hu3DObjIndexGet(HmfData *, s32);
 
-extern u8 D_800D1FF0_main;
-extern void *D_800CC080_main[];
+extern u8 Hu3DBufNum;
+extern void *HmfSprBufTbl[];
 void HmfSprBufferSet(void);
 
 // Allocate room for count HmfSpr models and their vertex and display list buffers.
@@ -92,29 +91,29 @@ void HmfSprInit(s32 max) {
     s16 count = max;
     s16 i;
 
-    D_800CDD4E_main = count;
-    for (i = 0; i < D_800D1FF0_main; i++) {
-        D_800CC080_main[i] = HuMemAllocTag(count * 128, 30000);
+    HmfSprMax = count;
+    for (i = 0; i < Hu3DBufNum; i++) {
+        HmfSprBufTbl[i] = HuMemAllocTag(count * 128, 30000);
         ((void **)&D_800D1360)[i] = HuMemAllocTag(count * 256, 30000);
     }
-    D_800CBB60_main = HuMemAllocTag(count * sizeof(UnkStruct_800CBB60), 30000);
+    HmfSprData = HuMemAllocTag(count * sizeof(UnkStruct_800CBB60), 30000);
     for (i = 0; i < count; i++) {
-        D_800CBB60_main[i].unk00 = -1;
+        HmfSprData[i].unk00 = -1;
     }
-    D_800A0620_main = 1;
+    HmfSprInitF = 1;
     HmfSprBufferSet();
 }
 
-extern u8 D_800D2008_main;
-extern void *D_800CC080_main[];
-extern Vtx *D_800CDD54_main;
-extern Gfx *D_800D1F30_main;
+extern u8 Hu3DBufNo;
+extern void *HmfSprBufTbl[];
+extern Vtx *HmfSprVtxP;
+extern Gfx *HmfSprGfxP;
 
 // Point at this frame's vertex and display list buffers.
 void HmfSprBufferSet(void) {
-    if (D_800A0620_main != 0) {
-        D_800CDD54_main = D_800CC080_main[D_800D2008_main];
-        D_800D1F30_main = ((void **)&D_800D1360)[D_800D2008_main];
+    if (HmfSprInitF != 0) {
+        HmfSprVtxP = HmfSprBufTbl[Hu3DBufNo];
+        HmfSprGfxP = ((void **)&D_800D1360)[Hu3DBufNo];
     }
 }
 
@@ -164,69 +163,69 @@ s32 HmfSprModelCreate(void *data, s32 model, u16 attr) {
     s16 i;
     s16 index;
 
-    for (i = 0; i < D_800CDD4E_main; i++) {
-        if (D_800CBB60_main[i].unk00 == -1) {
+    for (i = 0; i < HmfSprMax; i++) {
+        if (HmfSprData[i].unk00 == -1) {
             break;
         }
     }
-    if (i == D_800CDD4E_main) {
+    if (i == HmfSprMax) {
         return 0xFFFF;
     }
     index = Hu3DDisplayListModelCreate(model, NULL, 4);
     if (index == -1) {
         return 0xFFFF;
     }
-    D_800CBB60_main[i].unk00 = index;
+    HmfSprData[i].unk00 = index;
     if (data != (void *)-1) {
         index = HuAnimDataRead(data);
         HuAnimDataTbl[index].unk08 = 1;
         if (index == -1) {
-            Hu3DModelKill(D_800CBB60_main[i].unk00);
-            D_800CBB60_main[i].unk00 = -1;
+            Hu3DModelKill(HmfSprData[i].unk00);
+            HmfSprData[i].unk00 = -1;
         }
     } else {
         index = -1;
     }
-    D_800CBB60_main[i].unk02 = index;
-    D_800CBB60_main[i].unk10 = attr;
-    D_800CBB60_main[i].unk12 = D_800CBB60_main[i].unk13 = D_800CBB60_main[i].unk14 = D_800CBB60_main[i].unk15 = 0xFF;
-    D_800CBB60_main[i].unk08 = D_800CBB60_main[i].unk0A = 0;
-    D_800CBB60_main[i].unk06 = D_800CBB60_main[i].unk04 = 0;
-    D_800CBB60_main[i].unk20 = 0;
+    HmfSprData[i].unk02 = index;
+    HmfSprData[i].unk10 = attr;
+    HmfSprData[i].unk12 = HmfSprData[i].unk13 = HmfSprData[i].unk14 = HmfSprData[i].unk15 = 0xFF;
+    HmfSprData[i].unk08 = HmfSprData[i].unk0A = 0;
+    HmfSprData[i].unk06 = HmfSprData[i].unk04 = 0;
+    HmfSprData[i].unk20 = 0;
     return (u16)i;
 }
 
 // Make a second HmfSpr model that shares another's animation.
 u16 HmfSprModelLink(s16 spr, u16 flags) {
-    s16 id = HmfSprModelCreate((void *)-1, HmfModelData[D_800CBB60_main[spr].unk00].unk18, flags);
+    s16 id = HmfSprModelCreate((void *)-1, HmfModelData[HmfSprData[spr].unk00].unk18, flags);
 
-    D_800CBB60_main[id].unk02 = D_800CBB60_main[spr].unk02;
-    HuAnimDataTbl[(s16)D_800CBB60_main[id].unk02].unk08++;
+    HmfSprData[id].unk02 = HmfSprData[spr].unk02;
+    HuAnimDataTbl[(s16)HmfSprData[id].unk02].unk08++;
     return id;
 }
 
 // Clear then set flags of an HmfSpr model.
 void HmfSprAttrChange(s16 spr, s32 clearBits, s32 setBits) {
-    UnkStruct_800CBB60 *p = &D_800CBB60_main[spr];
+    UnkStruct_800CBB60 *p = &HmfSprData[spr];
 
     p->unk10 = setBits | (p->unk10 & ~clearBits);
 }
 
 // Set the current frame.
 void HmfSprFrameSet(s16 spr, s16 frame) {
-    D_800CBB60_main[spr].unk04 = frame;
+    HmfSprData[spr].unk04 = frame;
 }
 
 // Switch to another animation, from its first frame.
 void HmfSprAnimSet(s16 spr, s16 anim) {
-    D_800CBB60_main[spr].unk06 = anim;
-    D_800CBB60_main[spr].unk04 = 0;
-    D_800CBB60_main[spr].unk08 = 0;
+    HmfSprData[spr].unk06 = anim;
+    HmfSprData[spr].unk04 = 0;
+    HmfSprData[spr].unk08 = 0;
 }
 
 // Current frame.
 u16 HmfSprFrameGet(s16 spr) {
-    return D_800CBB60_main[spr].unk04;
+    return HmfSprData[spr].unk04;
 }
 
 // Set opacity (0xFF is solid).
@@ -234,24 +233,24 @@ void HmfSprAlphaSet(s16 spr, u8 alpha) {
     s32 flag;
 
     if (spr != -1) {
-        D_800CBB60_main[spr].unk12 = alpha;
+        HmfSprData[spr].unk12 = alpha;
         flag = (alpha != 0xFF) ? 0x10000 : 0;
-        Hu3DModelObjAllAttrChange(D_800CBB60_main[spr].unk00, 0x10000, flag);
+        Hu3DModelObjAllAttrChange(HmfSprData[spr].unk00, 0x10000, flag);
     }
 }
 
 // Set the color used by intensity images.
 void HmfSprColorSet(s16 spr, s32 r, s32 g, s32 b) {
     if (spr != -1) {
-        D_800CBB60_main[spr].unk13 = r;
-        D_800CBB60_main[spr].unk14 = g;
-        D_800CBB60_main[spr].unk15 = b;
+        HmfSprData[spr].unk13 = r;
+        HmfSprData[spr].unk14 = g;
+        HmfSprData[spr].unk15 = b;
     }
 }
 
 // Restart the animation and show the model.
 void HmfSprRestart(s16 spr) {
-    UnkStruct_800CBB60 *p = &D_800CBB60_main[spr];
+    UnkStruct_800CBB60 *p = &HmfSprData[spr];
 
     p->unk0A = 0;
     p->unk04 = 0;
@@ -263,14 +262,14 @@ void HmfSprRestart(s16 spr) {
 void HmfSprColorFadeSet(s16 spr, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1) {
     if (spr != -1) {
         HmfSprAttrChange(spr, 0x40, 0x40);
-        D_800CBB60_main[spr].unk16 = r0;
-        D_800CBB60_main[spr].unk17 = g0;
-        D_800CBB60_main[spr].unk18 = b0;
-        D_800CBB60_main[spr].unk19 = a0;
-        D_800CBB60_main[spr].unk1A = r1;
-        D_800CBB60_main[spr].unk1B = g1;
-        D_800CBB60_main[spr].unk1C = b1;
-        D_800CBB60_main[spr].unk1D = a1;
+        HmfSprData[spr].unk16 = r0;
+        HmfSprData[spr].unk17 = g0;
+        HmfSprData[spr].unk18 = b0;
+        HmfSprData[spr].unk19 = a0;
+        HmfSprData[spr].unk1A = r1;
+        HmfSprData[spr].unk1B = g1;
+        HmfSprData[spr].unk1C = b1;
+        HmfSprData[spr].unk1D = a1;
     }
 }
 
@@ -278,9 +277,9 @@ void HmfSprColorFadeSet(s16 spr, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1
 void HmfSprColorKeySet(s16 spr, s32 table) {
     if (spr != -1) {
         HmfSprAttrChange(spr, 0x40, 0x40);
-        D_800CBB60_main[spr].unk20 = table;
-        D_800CBB60_main[spr].unk0E = 0;
-        D_800CBB60_main[spr].unk0C = 0;
+        HmfSprData[spr].unk20 = table;
+        HmfSprData[spr].unk0E = 0;
+        HmfSprData[spr].unk0C = 0;
     }
 }
 
@@ -309,14 +308,14 @@ void HmfSprExec(s32 steps) {
     s16 y;
     s16 nh;
 
-    if (D_800A0620_main == 0) {
+    if (HmfSprInitF == 0) {
         return;
     }
-    for (i = 0; i < D_800CDD4E_main; i++) {
-        if (D_800CBB60_main[i].unk00 == -1) {
+    for (i = 0; i < HmfSprMax; i++) {
+        if (HmfSprData[i].unk00 == -1) {
             continue;
         }
-        p = &D_800CBB60_main[i];
+        p = &HmfSprData[i];
         if (HmfModelData[p->unk00].unk18 & 4) {
             continue;
         }
@@ -329,10 +328,10 @@ void HmfSprExec(s32 steps) {
             continue;
         }
         hmf = HmfModelData[p->unk00].hmf;
-        *hmf->unk3C->unk00 = D_800D1F30_main;
+        *hmf->unk3C->unk00 = HmfSprGfxP;
         anim = &HuAnimDataTbl[p->unk02];
         entry = &anim->unk10[p->unk06];
-        gDPSetCycleType(D_800D1F30_main++, G_CYC_1CYCLE);
+        gDPSetCycleType(HmfSprGfxP++, G_CYC_1CYCLE);
         if (p->unk10 & 0x40) {
             if (p->unk20 != 0) {
                 key = (u8 *)p->unk20;
@@ -364,109 +363,109 @@ void HmfSprExec(s32 steps) {
         }
         if (anim->unk04 == 0) {
             if (anim->unk06 & 0x8000) {
-                gDPSetCombine(D_800D1F30_main++, 0xFF97FF, 0xFF2DFEFF);
+                gDPSetCombine(HmfSprGfxP++, 0xFF97FF, 0xFF2DFEFF);
             } else {
-                gDPSetCombine(D_800D1F30_main++, 0x119623, 0xFF2FFFFF);
+                gDPSetCombine(HmfSprGfxP++, 0x119623, 0xFF2FFFFF);
             }
             hmf->unk60->unk50 |= 0x10000;
             if (p->unk10 & 0x100) {
-                gDPSetRenderMode(D_800D1F30_main++, 0x5041C8, 0);
+                gDPSetRenderMode(HmfSprGfxP++, 0x5041C8, 0);
             } else {
-                gDPSetRenderMode(D_800D1F30_main++, 0x5049D8, 0);
+                gDPSetRenderMode(HmfSprGfxP++, 0x5049D8, 0);
             }
-            gDPSetAlphaCompare(D_800D1F30_main++, G_AC_THRESHOLD);
-            gDPSetBlendColor(D_800D1F30_main++, 0, 0, 0, 1);
-            gDPSetPrimColor(D_800D1F30_main++, 0, 0, p->unk13, p->unk14, p->unk15, p->unk12);
+            gDPSetAlphaCompare(HmfSprGfxP++, G_AC_THRESHOLD);
+            gDPSetBlendColor(HmfSprGfxP++, 0, 0, 0, 1);
+            gDPSetPrimColor(HmfSprGfxP++, 0, 0, p->unk13, p->unk14, p->unk15, p->unk12);
         } else if (p->unk12 == 0xFF) {
             if (p->unk10 & 0x100) {
-                gDPSetRenderMode(D_800D1F30_main++, 0x553048, 0);
+                gDPSetRenderMode(HmfSprGfxP++, 0x553048, 0);
             } else {
-                gDPSetRenderMode(D_800D1F30_main++, 0x553078, 0);
+                gDPSetRenderMode(HmfSprGfxP++, 0x553078, 0);
             }
-            gDPSetCombine(D_800D1F30_main++, 0xFFFFFF, 0xFFFCF279);
+            gDPSetCombine(HmfSprGfxP++, 0xFFFFFF, 0xFFFCF279);
         } else {
             hmf->unk60->unk50 |= 0x10000;
-            gDPSetAlphaCompare(D_800D1F30_main++, G_AC_THRESHOLD);
-            gDPSetBlendColor(D_800D1F30_main++, 0, 0, 0, 1);
-            gDPSetPrimColor(D_800D1F30_main++, 0, 0, 0, 0, 0, p->unk12);
+            gDPSetAlphaCompare(HmfSprGfxP++, G_AC_THRESHOLD);
+            gDPSetBlendColor(HmfSprGfxP++, 0, 0, 0, 1);
+            gDPSetPrimColor(HmfSprGfxP++, 0, 0, 0, 0, 0, p->unk12);
             if (p->unk10 & 0x100) {
-                gDPSetRenderMode(D_800D1F30_main++, 0x5041C8, 0);
+                gDPSetRenderMode(HmfSprGfxP++, 0x5041C8, 0);
             } else {
-                gDPSetRenderMode(D_800D1F30_main++, 0x5049D8, 0);
+                gDPSetRenderMode(HmfSprGfxP++, 0x5049D8, 0);
             }
-            gDPSetCombine(D_800D1F30_main++, 0x121624, 0xFF2FFFFF);
+            gDPSetCombine(HmfSprGfxP++, 0x121624, 0xFF2FFFFF);
         }
-        gDPSetTextureFilter(D_800D1F30_main++, D_800A0624_main[(p->unk10 & 0x18) >> 3]);
-        gSPClearGeometryMode(D_800D1F30_main++, G_LIGHTING | G_CULL_BACK);
-        gSPSetGeometryMode(D_800D1F30_main++, G_ZBUFFER);
+        gDPSetTextureFilter(HmfSprGfxP++, D_800A0624_main[(p->unk10 & 0x18) >> 3]);
+        gSPClearGeometryMode(HmfSprGfxP++, G_LIGHTING | G_CULL_BACK);
+        gSPSetGeometryMode(HmfSprGfxP++, G_ZBUFFER);
         tex = &anim->unk0C[entry->unk4[p->unk04].unk0];
         w = tex->unk0;
         h = tex->unk2;
         if (anim->unk04 == 0) {
-            gDPSetTextureLUT(D_800D1F30_main++, G_TT_NONE);
+            gDPSetTextureLUT(HmfSprGfxP++, G_TT_NONE);
             if (anim->unk06 & 0x8000) {
-                gDPLoadTextureBlock_4b(D_800D1F30_main++, tex->unk10, G_IM_FMT_I, w, h, 0, G_TX_CLAMP,
+                gDPLoadTextureBlock_4b(HmfSprGfxP++, tex->unk10, G_IM_FMT_I, w, h, 0, G_TX_CLAMP,
                                        G_TX_CLAMP, HMFSPR_TEX_MASK((s16)tex->unk0),
                                        HMFSPR_TEX_MASK((s16)tex->unk2), G_TX_NOLOD, G_TX_NOLOD);
             } else {
-                gDPLoadTextureBlock(D_800D1F30_main++, tex->unk10, G_IM_FMT_IA, G_IM_SIZ_8b, w, h, 0,
+                gDPLoadTextureBlock(HmfSprGfxP++, tex->unk10, G_IM_FMT_IA, G_IM_SIZ_8b, w, h, 0,
                                     G_TX_CLAMP, G_TX_CLAMP,
                                     HMFSPR_TEX_MASK((s16)tex->unk0), HMFSPR_TEX_MASK((s16)tex->unk2), G_TX_NOLOD,
                                     G_TX_NOLOD);
             }
         } else {
-            gDPSetTextureLUT(D_800D1F30_main++, G_TT_RGBA16);
+            gDPSetTextureLUT(HmfSprGfxP++, G_TT_RGBA16);
             if (anim->unk04 < 17) {
-                gDPLoadTLUT_pal16(D_800D1F30_main++, 0, anim->unk14);
-                gDPLoadTextureBlock_4b(D_800D1F30_main++, tex->unk10, G_IM_FMT_CI, w, h, 0, G_TX_CLAMP,
+                gDPLoadTLUT_pal16(HmfSprGfxP++, 0, anim->unk14);
+                gDPLoadTextureBlock_4b(HmfSprGfxP++, tex->unk10, G_IM_FMT_CI, w, h, 0, G_TX_CLAMP,
                                        G_TX_CLAMP, HMFSPR_TEX_MASK((s16)tex->unk0),
                                        HMFSPR_TEX_MASK((s16)tex->unk2), G_TX_NOLOD, G_TX_NOLOD);
             } else {
-                gDPLoadTLUT_pal256(D_800D1F30_main++, anim->unk14);
-                gDPLoadTextureBlock(D_800D1F30_main++, tex->unk10, G_IM_FMT_CI, G_IM_SIZ_8b, w, h, 0,
+                gDPLoadTLUT_pal256(HmfSprGfxP++, anim->unk14);
+                gDPLoadTextureBlock(HmfSprGfxP++, tex->unk10, G_IM_FMT_CI, G_IM_SIZ_8b, w, h, 0,
                                     G_TX_CLAMP, G_TX_CLAMP,
                                     HMFSPR_TEX_MASK((s16)tex->unk0), HMFSPR_TEX_MASK((s16)tex->unk2), G_TX_NOLOD,
                                     G_TX_NOLOD);
             }
         }
-        gSPVertex(D_800D1F30_main++, osVirtualToPhysical(D_800CDD54_main), 4, 0);
-        gSP1Quadrangle(D_800D1F30_main++, 0, 1, 2, 3, 0);
+        gSPVertex(HmfSprGfxP++, osVirtualToPhysical(HmfSprVtxP), 4, 0);
+        gSP1Quadrangle(HmfSprGfxP++, 0, 1, 2, 3, 0);
         nh = -h;
         x = -tex->unk4;
         y = tex->unk6;
-        D_800CDD54_main->v.ob[0] = x;
-        D_800CDD54_main->v.ob[1] = y;
-        D_800CDD54_main->v.ob[2] = 0;
-        D_800CDD54_main->n.n[0] = D_800CDD54_main->n.n[1] = D_800CDD54_main->n.n[2] = -1;
-        D_800CDD54_main->v.tc[0] = 0;
-        D_800CDD54_main->v.tc[1] = 0;
-        D_800CDD54_main->n.a = 255;
-        D_800CDD54_main++;
-        D_800CDD54_main->v.ob[0] = x;
-        D_800CDD54_main->v.ob[1] = nh + y;
-        D_800CDD54_main->v.ob[2] = 0;
-        D_800CDD54_main->n.n[0] = D_800CDD54_main->n.n[1] = D_800CDD54_main->n.n[2] = -1;
-        D_800CDD54_main->v.tc[0] = 0;
-        D_800CDD54_main->v.tc[1] = (-nh - 1) << 5;
-        D_800CDD54_main->n.a = 255;
-        D_800CDD54_main++;
-        D_800CDD54_main->v.ob[0] = w + x;
-        D_800CDD54_main->v.ob[1] = nh + y;
-        D_800CDD54_main->v.ob[2] = 0;
-        D_800CDD54_main->n.n[0] = D_800CDD54_main->n.n[1] = D_800CDD54_main->n.n[2] = -1;
-        D_800CDD54_main->v.tc[0] = (w - 1) << 5;
-        D_800CDD54_main->v.tc[1] = (-nh - 1) << 5;
-        D_800CDD54_main->n.a = 255;
-        D_800CDD54_main++;
-        D_800CDD54_main->v.ob[0] = w + x;
-        D_800CDD54_main->v.ob[1] = y;
-        D_800CDD54_main->v.ob[2] = 0;
-        D_800CDD54_main->n.n[0] = D_800CDD54_main->n.n[1] = D_800CDD54_main->n.n[2] = -1;
-        D_800CDD54_main->v.tc[0] = (w - 1) << 5;
-        D_800CDD54_main->v.tc[1] = 0;
-        D_800CDD54_main->n.a = 255;
-        D_800CDD54_main++;
-        gSPEndDisplayList(D_800D1F30_main++);
+        HmfSprVtxP->v.ob[0] = x;
+        HmfSprVtxP->v.ob[1] = y;
+        HmfSprVtxP->v.ob[2] = 0;
+        HmfSprVtxP->n.n[0] = HmfSprVtxP->n.n[1] = HmfSprVtxP->n.n[2] = -1;
+        HmfSprVtxP->v.tc[0] = 0;
+        HmfSprVtxP->v.tc[1] = 0;
+        HmfSprVtxP->n.a = 255;
+        HmfSprVtxP++;
+        HmfSprVtxP->v.ob[0] = x;
+        HmfSprVtxP->v.ob[1] = nh + y;
+        HmfSprVtxP->v.ob[2] = 0;
+        HmfSprVtxP->n.n[0] = HmfSprVtxP->n.n[1] = HmfSprVtxP->n.n[2] = -1;
+        HmfSprVtxP->v.tc[0] = 0;
+        HmfSprVtxP->v.tc[1] = (-nh - 1) << 5;
+        HmfSprVtxP->n.a = 255;
+        HmfSprVtxP++;
+        HmfSprVtxP->v.ob[0] = w + x;
+        HmfSprVtxP->v.ob[1] = nh + y;
+        HmfSprVtxP->v.ob[2] = 0;
+        HmfSprVtxP->n.n[0] = HmfSprVtxP->n.n[1] = HmfSprVtxP->n.n[2] = -1;
+        HmfSprVtxP->v.tc[0] = (w - 1) << 5;
+        HmfSprVtxP->v.tc[1] = (-nh - 1) << 5;
+        HmfSprVtxP->n.a = 255;
+        HmfSprVtxP++;
+        HmfSprVtxP->v.ob[0] = w + x;
+        HmfSprVtxP->v.ob[1] = y;
+        HmfSprVtxP->v.ob[2] = 0;
+        HmfSprVtxP->n.n[0] = HmfSprVtxP->n.n[1] = HmfSprVtxP->n.n[2] = -1;
+        HmfSprVtxP->v.tc[0] = (w - 1) << 5;
+        HmfSprVtxP->v.tc[1] = 0;
+        HmfSprVtxP->n.a = 255;
+        HmfSprVtxP++;
+        gSPEndDisplayList(HmfSprGfxP++);
         if (!(p->unk10 & 1) && (HmfPauseF == 0 || (HmfModelData[p->unk00].unk18 & 0x8000))) {
             for (j = 0; j < steps; j++) {
                 p->unk08++;
@@ -495,12 +494,12 @@ void HmfSprExec(s32 steps) {
 
 // Delete an HmfSpr model.
 void HmfSprKill(s32 spr) {
-    if (D_800A0620_main != 0) {
-        if (D_800CBB60_main[spr].unk02 != 0xFFFF) {
-            HuAnimDataRelease(D_800CBB60_main[spr].unk02);
+    if (HmfSprInitF != 0) {
+        if (HmfSprData[spr].unk02 != 0xFFFF) {
+            HuAnimDataRelease(HmfSprData[spr].unk02);
         }
-        Hu3DModelKill(D_800CBB60_main[spr].unk00);
-        D_800CBB60_main[spr].unk00 = -1;
+        Hu3DModelKill(HmfSprData[spr].unk00);
+        HmfSprData[spr].unk00 = -1;
     }
 }
 
@@ -508,21 +507,21 @@ void HmfSprKill(s32 spr) {
 void HmfSprClose(void) {
     s16 i;
 
-    if (D_800A0620_main != 0) {
-        for (i = 0; i < D_800CDD4E_main; i++) {
-            if (D_800CBB60_main[i].unk00 != -1) {
-                HuAnimDataRelease(D_800CBB60_main[i].unk02);
+    if (HmfSprInitF != 0) {
+        for (i = 0; i < HmfSprMax; i++) {
+            if (HmfSprData[i].unk00 != -1) {
+                HuAnimDataRelease(HmfSprData[i].unk02);
             }
         }
         HuMemDelayedFreeAllWithTag(30000);
-        D_800A0620_main = 0;
+        HmfSprInitF = 0;
     }
 }
 
 // Bake the model's current motion into matrices, one set every step frames.
 UnkStruct_80016784 *Hu3DMotionBake(s16 modelId, s16 step) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
     UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
 
     bake->unk08 = HuMemMemoryAllocPerm(((motion->unk02 + step) / step) * (s32)sizeof(Mtx) * hmf->unk16);
@@ -536,7 +535,7 @@ UnkStruct_80016784 *Hu3DMotionBake(s16 modelId, s16 step) {
 // Bake the motion for one named object only.
 UnkStruct_80016784 *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
     s32 objIdx = Hu3DObjIndexGet(hmf, objName);
     UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
 
@@ -551,16 +550,16 @@ UnkStruct_80016784 *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
 // Fill a baked table by stepping through the motion.
 void Hu3DMotionBakeMain(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 objIdx) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
     s16 i;
 
-    D_800D1358_main = bake->unk08;
-    D_800D04B4_main = bake->unk04;
-    D_800CD1B0_main = 0;
-    guMtxIdentF(D_800D5A00_main[0]);
+    Hu3DMtxBakeBuf = bake->unk08;
+    Hu3DMtxBakeIdx = bake->unk04;
+    Hu3DMtxBakeNum = 0;
+    guMtxIdentF(Hu3DMtxStack[0]);
     for (i = 0; i < motion->unk02; i += step) {
         Hu3DMotionExec(hmf, i, motion, 1);
-        D_800D138A_main = 0;
+        Hu3DMtxStackNo = 0;
         Hu3DNodeMtxWalk(hmf, 0, objIdx);
     }
 }
@@ -569,17 +568,17 @@ void Hu3DMotionBakeMain(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 obj
 void Hu3DMotionObjMtxGet(s16 modelId, s16 frame, s32 objName, void *out) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     s32 objIdx = Hu3DObjIndexGet(hmf, objName);
-    D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
     s16 buf[4];
 
-    D_800D1358_main = out;
-    D_800D04B4_main = buf;
-    D_800CD1B0_main = 0;
-    guMtxIdentF(D_800D5A00_main[0]);
+    Hu3DMtxBakeBuf = out;
+    Hu3DMtxBakeIdx = buf;
+    Hu3DMtxBakeNum = 0;
+    guMtxIdentF(Hu3DMtxStack[0]);
     Hu3DMotionExec(hmf, frame, motion, 1);
-    D_800D138A_main = 0;
+    Hu3DMtxStackNo = 0;
     Hu3DNodeMtxWalk(hmf, 0, objIdx);
-    if (D_800CD1B0_main >= 2) {
+    if (Hu3DMtxBakeNum >= 2) {
         osSyncPrintf("Mtx Made Over\n");
     }
 }
@@ -612,28 +611,28 @@ void Hu3DNodeMtxWalk(HmfData *hmf, s16 nodeIdx, s16 objIdx) {
         changed = 1;
     }
     if (changed) {
-        D_800D138A_main++;
-        Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+        Hu3DMtxStackNo++;
+        Hu3DMtxCat(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
     }
     for (i = 0; i < node->unk00; i++) {
         if (node->unk50[i] & 0x8000) {
             if (node->unk50[i] == -1) {
-                if (D_800CD1B0_main < hmf->unk16 & objIdx == -1) {
-                    ((s16 *)D_800D04B4_main)[D_800CD1B0_main] = nodeIdx;
-                    Hu3DMtxCopy((f32(*)[4])((Mtx *)D_800D1358_main + D_800CD1B0_main++), D_800D5A00_main[D_800D138A_main]);
+                if (Hu3DMtxBakeNum < hmf->unk16 & objIdx == -1) {
+                    ((s16 *)Hu3DMtxBakeIdx)[Hu3DMtxBakeNum] = nodeIdx;
+                    Hu3DMtxCopy((f32(*)[4])((Mtx *)Hu3DMtxBakeBuf + Hu3DMtxBakeNum++), Hu3DMtxStack[Hu3DMtxStackNo]);
                 }
             } else {
                 Hu3DNodeMtxWalk(hmf, node->unk50[i] & 0x7FFF, objIdx);
             }
         } else if (objIdx == -1 || objIdx == (node->unk50[i] & 0x7FFF)) {
-            if (D_800CD1B0_main < hmf->unk16) {
-                ((s16 *)D_800D04B4_main)[D_800CD1B0_main] = nodeIdx;
+            if (Hu3DMtxBakeNum < hmf->unk16) {
+                ((s16 *)Hu3DMtxBakeIdx)[Hu3DMtxBakeNum] = nodeIdx;
             }
-            Hu3DMtxCopy((f32(*)[4])((Mtx *)D_800D1358_main + D_800CD1B0_main++), D_800D5A00_main[D_800D138A_main]);
+            Hu3DMtxCopy((f32(*)[4])((Mtx *)Hu3DMtxBakeBuf + Hu3DMtxBakeNum++), Hu3DMtxStack[Hu3DMtxStackNo]);
         }
     }
     if (changed) {
-        D_800D138A_main--;
+        Hu3DMtxStackNo--;
     }
 }
 
@@ -654,10 +653,10 @@ void Hu3DMotionBakeSet(s16 modelId, UnkStruct_80016784 *bake, s16 frame) {
     hmf = HmfModelData[modelId].hmf;
     HmfModelData[modelId].unk02 = 0xFF;
     idx = hmf->unk16 * (frame / bake->unk02);
-    D_800CD1B0_main = 0;
-    D_800D1358_main = (Mtx *)bake->unk08 + idx;
+    Hu3DMtxBakeNum = 0;
+    Hu3DMtxBakeBuf = (Mtx *)bake->unk08 + idx;
     for (i = 0; i < hmf->unk16; i++) {
-        Hu3DMtxCopy(hmf->unk80[i].unk58, (f32(*)[4])((Mtx *)D_800D1358_main + ((s16 *)bake->unk04)[i]));
+        Hu3DMtxCopy(hmf->unk80[i].unk58, (f32(*)[4])((Mtx *)Hu3DMtxBakeBuf + ((s16 *)bake->unk04)[i]));
     }
 }
 
@@ -692,7 +691,7 @@ void Hu3DMotionBakeMtxGet(s16 model, UnkMtxAnim *anim, Mtx *mtx, s16 frame) {
     if (m->scale.x != 1.0f || m->scale.y != 1.0f || m->scale.z != 1.0f) {
         Hu3DMtxScaleApply((f32(*)[4])mtx, m->scale.x, m->scale.y, m->scale.z);
     }
-    func_8007DE20_main(anim->mtx[frame / anim->step], (s32)mtx, (f32(*)[4])mtx);
+    guMtxCatF(anim->mtx[frame / anim->step], (f32(*)[4])mtx, (f32(*)[4])mtx);
 }
 
 typedef struct UnkStruct_80017320 {
@@ -784,12 +783,12 @@ void HuCharTexAnimInit(void) {
         }
     }
     for (k = 0; k < 16; k++) {
-        D_800D20B8_main[k][0] = D_800D20B8_main[k][1] = D_800D20B8_main[k][2] = 0xFF;
+        HuTexAnimCharSlot[k][0] = HuTexAnimCharSlot[k][1] = HuTexAnimCharSlot[k][2] = 0xFF;
     }
 }
 
-extern u8 D_800D5570_main[][3];
-extern char *D_800A063C_main[];
+extern u8 HuCharTexAnimTbl[][3];
+extern char *HuTexAnimNameTbl[];
 
 // Load a character's texture animation (from data dataNum) onto a model.
 s16 HuCharTexAnimLoad(s16 model, s16 variant, s16 chr, s32 dataNum) {
@@ -797,17 +796,17 @@ s16 HuCharTexAnimLoad(s16 model, s16 variant, s16 chr, s32 dataNum) {
     s32 anim;
     u16 frame;
 
-    if (D_800D20B8_main[chr][variant] != 0xFF) {
-        HmfAnimKill(D_800D20B8_main[chr][variant]);
-        HmfAnimKill(D_800D5570_main[chr][variant]);
+    if (HuTexAnimCharSlot[chr][variant] != 0xFF) {
+        HmfAnimKill(HuTexAnimCharSlot[chr][variant]);
+        HmfAnimKill(HuCharTexAnimTbl[chr][variant]);
     }
     data = DataRead(dataNum);
-    anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, D_800A063C_main[chr + variant * 16]);
-    D_800D5570_main[chr][variant] = anim;
+    anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, HuTexAnimNameTbl[chr + variant * 16]);
+    HuCharTexAnimTbl[chr][variant] = anim;
     HmfAnimFlagSet((s16)anim, 1, 1);
     DataClose(data);
     frame = HmfAnimTbl[(s16)anim].unk0;
-    D_800D20B8_main[chr][variant] = HmfAnimLink(HmfModelData[model].hmf, anim, 0, D_800A063C_main[chr + variant * 16]);
+    HuTexAnimCharSlot[chr][variant] = HmfAnimLink(HmfModelData[model].hmf, anim, 0, HuTexAnimNameTbl[chr + variant * 16]);
     Hu3DModelRemakeStatic(model);
     return frame;
 }
@@ -816,12 +815,12 @@ s16 HuCharTexAnimLoad(s16 model, s16 variant, s16 chr, s32 dataNum) {
 void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
     UnkStruct_800D1714 *p;
 
-    if (D_800D20B8_main[chr][variant] != 0xFF) {
+    if (HuTexAnimCharSlot[chr][variant] != 0xFF) {
         if (anim == -1) {
             HmfAnimHide(HmfModelData[modelId].hmf);
         } else {
             HmfAnimShow(HmfModelData[modelId].hmf);
-            p = &HmfAnimTbl[D_800D20B8_main[chr][variant]];
+            p = &HmfAnimTbl[HuTexAnimCharSlot[chr][variant]];
             p->unk0 = anim;
             p->unk4 = 0;
             p->unkA = 0;
@@ -833,7 +832,7 @@ void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
 
 // Set the position inside a character's texture animation.
 void HuCharTexAnimTimeSet(s32 unused, s16 variant, s16 chr, s16 key, s16 time) {
-    UnkStruct_800D1714 *p = &HmfAnimTbl[D_800D20B8_main[chr][variant]];
+    UnkStruct_800D1714 *p = &HmfAnimTbl[HuTexAnimCharSlot[chr][variant]];
 
     p->unk2 = key;
     p->unk6 = time;
@@ -850,7 +849,7 @@ s16 HuSprAnimDataLoad(s32 id) {
 
 // Change flags of a character's texture animation.
 void HuCharTexAnimAttrChange(s16 variant, s16 chr, u8 clearBits, u8 setBits) {
-    HmfAnimFlagSet(D_800D20B8_main[chr][variant], clearBits, setBits);
+    HmfAnimFlagSet(HuTexAnimCharSlot[chr][variant], clearBits, setBits);
 }
 
 // Data id for a character file picked from a table by two indices.
@@ -999,7 +998,7 @@ s32 Hu3DMtxRotCancel(s32 src, f32 dst[4][4]) {
     s32 ret;
 
     if (Hu3DMtxInverse33(src, mtx)) {
-        func_8007DE20_main(mtx, src, dst);
+        guMtxCatF(mtx, src, dst);
         ret = 1;
     } else {
         guMtxIdentF(dst);

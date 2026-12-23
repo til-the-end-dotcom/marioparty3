@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern OSPiHandle *D_800A2A50_main[];
+extern OSPiHandle *__osCurrentHandle[];
 
 s32 __osEPiRawStartDma(OSPiHandle *pihandle, s32 direction, u32 devAddr, void *dramAddr, u32 size) {
     register u32 stat;
@@ -11,8 +11,8 @@ s32 __osEPiRawStartDma(OSPiHandle *pihandle, s32 direction, u32 devAddr, void *d
         stat = *(vu32 *)0xA4600010;
     }
     domain = pihandle->domain;
-    if (D_800A2A50_main[domain]->type != pihandle->type) {
-        OSPiHandle *cHandle = D_800A2A50_main[domain];
+    if (__osCurrentHandle[domain]->type != pihandle->type) {
+        OSPiHandle *cHandle = __osCurrentHandle[domain];
 
         if (domain == 0) {
             if (cHandle->latency != pihandle->latency) {

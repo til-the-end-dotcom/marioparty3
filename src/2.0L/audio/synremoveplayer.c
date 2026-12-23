@@ -6,14 +6,14 @@ void alSynRemovePlayer(ALPlayer *client) {
     ALPlayer *prev = NULL;
     OSIntMask mask;
 
-    if (D_800A2884_main->head != NULL) {
+    if (n_syn->head != NULL) {
         mask = osSetIntMask(OS_IM_NONE);
-        for (thing = D_800A2884_main->head; thing != NULL; thing = thing->next) {
+        for (thing = n_syn->head; thing != NULL; thing = thing->next) {
             if (thing == client) {
                 if (prev) {
                     prev->next = thing->next;
                 } else {
-                    D_800A2884_main->head = thing->next;
+                    n_syn->head = thing->next;
                 }
                 client->next = NULL;
                 break;
@@ -24,12 +24,12 @@ void alSynRemovePlayer(ALPlayer *client) {
     }
 
     mask = osSetIntMask(OS_IM_NONE);
-    if ((ALPlayer *)D_800A2884_main->sndp == client) {
-        D_800A2884_main->sndp = NULL;
-    } else if (D_800A2884_main->unk_04 == client) {
-        D_800A2884_main->unk_04 = NULL;
-    } else if (D_800A2884_main->unk_08 == client) {
-        D_800A2884_main->unk_08 = NULL;
+    if ((ALPlayer *)n_syn->sndp == client) {
+        n_syn->sndp = NULL;
+    } else if (n_syn->unk_04 == client) {
+        n_syn->unk_04 = NULL;
+    } else if (n_syn->unk_08 == client) {
+        n_syn->unk_08 = NULL;
     }
     osSetIntMask(mask);
 }

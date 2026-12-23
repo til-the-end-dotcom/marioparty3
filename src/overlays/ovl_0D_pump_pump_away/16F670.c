@@ -11,10 +11,10 @@ extern s32 fontcolor;
 
 void pumpPumpAway_Setup(void);
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void pumpPumpAway_ExitWait(omObjData *obj);
 
@@ -160,9 +160,9 @@ void pumpPumpAway_SkyUpdate(omObjData *obj);
 
 void HmfAnimTimeSet(s16, s16);
 
-extern s16 D_800EC1B8_minigame;
-extern u16 D_800EC280_minigame;
-extern s16 D_800EBE28_minigame;
+extern s16 MgItemNum;
+extern u16 MgPlayerNum;
+extern s16 MgFloorObjNum;
 void pumpPumpAway_ViewCreate(void);
 extern const s16 pumpPumpAway_PreloadCharFile[];
 
@@ -353,10 +353,10 @@ void pumpPumpAway_EntryInit(void) {
 
 // Clear a player's pad input.
 void pumpPumpAway_PadClear(s32 playerNo) {
-    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
-    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
-    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
-    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
+    HuPadBtn[GwPlayer[playerNo].pad] = 0;
+    HuPadBtnDown[GwPlayer[playerNo].pad] = 0;
+    HuPadStkX[GwPlayer[playerNo].pad] = 0;
+    HuPadStkY[GwPlayer[playerNo].pad] = 0;
 }
 
 // Arc tangent in radians.
@@ -645,10 +645,10 @@ typedef struct PumpSkyColor {
 } PumpSkyColor;
 extern PumpSkyColor pumpPumpAway_SkyColor[];
 extern f32 pumpPumpAway_Rocket0Height;
-extern u8 D_800D2008_main;
-extern s32 D_800A178C_main[][6];
+extern u8 Hu3DBufNo;
+extern s32 CharModelFileTbl[][6];
 omObjData *CharVoicePlayPan(u32, s16);
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 
 // Color the sky from the height reached and scroll it.
@@ -665,7 +665,7 @@ void pumpPumpAway_SkyUpdate(omObjData *obj) {
     HmfData *hmf;
 
     hmf = HmfModelData[obj->model[0]].hmf;
-    v = hmf->unk44[D_800D2008_main];
+    v = hmf->unk44[Hu3DBufNo];
     switch (pumpPumpAway_State) {
         case 0:
         case 1:
@@ -701,7 +701,7 @@ void pumpPumpAway_SkyUpdate(omObjData *obj) {
             }
             lvl = h * 0.01;
             pumpPumpAway_SkyColorNo = lvl * 0.01;
-            if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
+            if ((omPauseChk() & 0xFFFF) + omAllPauseF == 0) {
                 if (first->height - second->height > 0.0f) {
                     pumpPumpAway_SkyScrollX = first->height * 1.25e-05;
                     pumpPumpAway_SkyScrollY -= first->speed * 0.08;
@@ -1017,7 +1017,7 @@ void pumpPumpAway_TankFillUpdate(omObjData *obj) {
             }
             break;
         case 1:
-            if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 tank->step = 0;
@@ -1034,13 +1034,13 @@ void pumpPumpAway_TankStopUpdate(omObjData *obj) {
     PumpPumpAwayTank *tank = &pumpPumpAway_Tank[obj->work[0]];
 
     if (tank->step == 2) {
-        if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+        if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             tank->step = 3;
         }
     } else if (tank->step != 3) {
         if (HmfModelData[obj->model[0]].unk40 != 0.0f) {
-            if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                 Hu3DMotionAttrChange(obj->model[0], 2, 0);
                 tank->step = 2;
@@ -1646,9 +1646,9 @@ void pumpPumpAway_RocketEngineUpdate(omObjData *obj) {
             }
             break;
         case 2:
-            if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-                Hu3DMotionTimeSet(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
+                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2);
                 Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->engineLevel]);
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 slot->engineStep = 3;
@@ -1670,9 +1670,9 @@ void pumpPumpAway_RocketSettleUpdate(omObjData *obj) {
 
     switch (slot->engineStep) {
         case 2:
-            if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-                Hu3DMotionTimeSet(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
+                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2);
                 Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->engineLevel]);
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 slot->engineStep = 3;
@@ -2090,17 +2090,17 @@ void pumpPumpAway_ComPumpInput(omObjData *obj) {
     }
     if (press != 0) {
         if (player->pushNext != 0) {
-            D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x8000;
+            HuPadBtnDown[GwPlayer[obj->work[0]].pad] |= 0x8000;
         } else {
-            D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x4000;
+            HuPadBtnDown[GwPlayer[obj->work[0]].pad] |= 0x4000;
         }
     } else {
         half = player->comInterval * 0.5;
         if (rand8() % half == 0 && player->strokeFuel == 0.0f) {
             if (player->pushNext != 0) {
-                D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x8000;
+                HuPadBtnDown[GwPlayer[obj->work[0]].pad] |= 0x8000;
             } else {
-                D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x4000;
+                HuPadBtnDown[GwPlayer[obj->work[0]].pad] |= 0x4000;
             }
             player->comWait = rand8() % player->comInterval + 5;
         }
@@ -2121,7 +2121,7 @@ void pumpPumpAway_PlayerPumpInput(omObjData *obj) {
             player->strokeFuel = 0.0f;
         }
         player->fuel += (s32)player->strokeFuel;
-        if (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000) {
+        if (HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x8000) {
             snd = HuAudFXPlayPlayerChecked(0x35D, obj->work[0]);
             if (obj->work[1] != 0) {
                 HuAudFXPanSet(snd, 0x60);
@@ -2138,21 +2138,21 @@ void pumpPumpAway_PlayerPumpInput(omObjData *obj) {
             player->strokeFrame = frame;
         }
     } else {
-        if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+        if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
             if (player->fuel >= 6) {
                 player->fuel *= 0.97;
             }
             player->strokeFuel = 0.0f;
         }
         player->fuel += (s32)player->strokeFuel;
-        if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000) || (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x2000)) {
+        if ((HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x4000) || (HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x2000)) {
             snd = HuAudFXPlayPlayerChecked(0x35E, obj->work[0]);
             if (obj->work[1] != 0) {
                 HuAudFXPanSet(snd, 0x60);
             } else {
                 HuAudFXPanSet(snd, 0x20);
             }
-            if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+            if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
                 player->strokeFuel = (frame - player->strokeFrame) * 0.17;
             } else {
                 player->strokeFuel = (frame - player->strokeFrame) * 0.01;
@@ -2183,7 +2183,7 @@ void pumpPumpAway_PlayerPumpMotion(omObjData *obj) {
     } else {
         s16 model = obj->model[0];
 
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 - 2 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 - 2 <= HmfModelData[model].unk40) {
             Hu3DMotionAttrChange(model, 1, 1);
         }
     }
@@ -2311,7 +2311,7 @@ void pumpPumpAway_PlayerResultTurn(omObjData *obj) {
 // Play the winning motion and voice.
 void pumpPumpAway_PlayerWinUpdate(omObjData *obj) {
     PumpPumpAwayPlayer *slot = &pumpPumpAway_Player[obj->work[0]];
-    s32 dir = D_800A178C_main[GwPlayer[obj->work[0]].chr][0];
+    s32 dir = CharModelFileTbl[GwPlayer[obj->work[0]].chr][0];
 
     if (slot->motionStep == 0) {
         Hu3DMotionCopy(obj->model[0], obj->motion[5]);
@@ -2392,7 +2392,7 @@ void pumpPumpAway_PlayerCreate(omObjData *obj) {
     PumpPumpAwayPlayer *slot;
     u16 chr = GwPlayer[obj->work[0]].chr;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][1], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x14));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 1));
@@ -3467,7 +3467,7 @@ void pumpPumpAway_MainPump(omObjData *obj) {
         pumpPumpAway_WaitTime = 90;
         obj->func = pumpPumpAway_MainCountFuel;
         pumpPumpAway_StateStep = 1;
-        D_800D6A58_main = 1;
+        omPauseDisableF = 1;
     }
 }
 
@@ -3511,7 +3511,7 @@ void pumpPumpAway_ExitWait(omObjData *obj) {
 
 // Fade out and leave early when asked to.
 void pumpPumpAway_QuitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = pumpPumpAway_ExitWait;
         HuAudSeqFadeOut(30);
@@ -3854,9 +3854,9 @@ void pumpPumpAway_Setup(void) {
     HmfLightDirSet(1, 0.0f, 90.0f, 560.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, 0.0f, 90.0f, 560.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(pumpPumpAway_PreloadCharFile, 0);
     GMesPreload(pumpPumpAway_PreloadCharFile, 1);
     omAddObj(1000, 0, 0, -1, pumpPumpAway_Start);

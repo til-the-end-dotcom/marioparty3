@@ -17,9 +17,9 @@ typedef struct {
 } UnkPfsPifRam;
 
 extern UnkPfsPifRam __osPfsPifRam;
-extern s32 D_800D55DC_main;
+extern s32 __osPfsPifStatus;
 extern u8 D_800CE204;
-extern u8 D_800D1F58_main;
+extern u8 __osContLastCmd;
 void __osPfsRequestData(u8 cmd);
 void __osPfsGetInitData(u8 *pattern, OSContStatus *data);
 void __osSiGetAccess(void);
@@ -70,8 +70,8 @@ void __osPfsRequestData(u8 cmd) {
     __OSContRequesFormat requestformat;
     int i;
 
-    D_800D1F58_main = cmd;
-    D_800D55DC_main = 1;
+    __osContLastCmd = cmd;
+    __osPfsPifStatus = 1;
     ptr = (u8 *)&__osPfsPifRam;
     requestformat.dummy = 0xFF;
     requestformat.txsize = 1;

@@ -206,14 +206,14 @@ extern s32 mbGameMode;
 extern s32 mbWalkNum;
 extern s16 mbWinId;
 extern omOvlHisData mbovlhis[5];
-extern s32 D_8010197C_shared_board[];
+extern s32 mbItemSprFileTbl[];
 extern BoardStatus mbStatusData[MB_MAX_PLAYERS]; //TODO: this is 4 right? not 5?
 extern s32 mbCharNameMesTbl[];
-extern Object* D_801011FC_shared_board;
-extern omObjData* D_801055E8_shared_board[];
+extern Object* mbKSuitModel;
+extern omObjData* mbCoinTakeObj[];
 extern s8 HmfPauseF;
 extern s32 D_801055F8_shared_board;
-extern s16 D_80105706_shared_board;
+extern s16 mbMapFullStat;
 extern s16 kakusiMasuCoin;
 extern s16 kakusiMasuStar;
 extern s16 kakusiMasuItem;
@@ -224,6 +224,6 @@ extern s16 mbItemCursorGrpId;
 extern void (*MBItemSubFunctions[22])(void);
 
 //TODO: should these be here?
-extern s16 D_800CE198_main;
+extern s16 mbBoardMusId;
 
 #endif //_BOARD_H

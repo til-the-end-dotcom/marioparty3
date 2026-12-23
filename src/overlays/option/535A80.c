@@ -14,7 +14,7 @@ extern s32 option_DuelWinsChrs[8];
 extern OptWinRect option_DuelWinsWinRects[6];
 extern const OptRecPageMsgs option_DuelWinsMesIds;
 s32 option_StickButtonsGet(s32 pad);
-extern u8 D_800D09A8_main;
+extern u8 SLCommonBuf;
 extern Vec option_Screen1ViewPos1;
 extern Vec option_Screen1ViewTarget1;
 extern Vec option_Screen1ViewPos2;
@@ -247,7 +247,7 @@ void option_MgRecordShow(s32 dataNum, s16 x, s16 centerY) {
     HuWinKill(cur);
     do {
         HuPrcVSleep();
-    } while (!(D_800D5558_main[0] & 0xC000));
+    } while (!(HuPadBtnDown[0] & 0xC000));
     for (i = 0; i < 10; i++) {
         HuWinDispOff(win[i]);
     }
@@ -550,7 +550,7 @@ u32 option_HallMenuRun(void) {
     option_HallCursorSet(sel, 0);
     p = option_SoundMenuMesIds;
     while (TRUE) {
-        btn = D_800D5558_main[0];
+        btn = HuPadBtnDown[0];
         btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
             ret = option_HallDoorExec(sel, btn);
@@ -952,7 +952,7 @@ s32 option_SoundRoomRun(void) {
     option_CursorDispOn(0);
     option_SoundRoomCursorSet(0, 0);
     while (TRUE) {
-        btn = D_800D5558_main[0];
+        btn = HuPadBtnDown[0];
         btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
             ret = option_SoundRoomExec(sel, btn);
@@ -1107,7 +1107,7 @@ void option_SoundRoomCursorPosGet(s32 mode, s32 *x, s32 *y) {
 
     switch (mode) {
         case 0:
-            if (!(D_800D09A8_main & 1)) {
+            if (!(SLCommonBuf & 1)) {
                 posX = 224;
                 posY = 56;
             } else {
@@ -1334,7 +1334,7 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
             HuPrcSleep(8);
             option_HelpWinKill(0);
             do {
-                flag = &D_800D09A8_main;
+                flag = &SLCommonBuf;
                 if (!(*flag & 1)) {
                     option_HelpWinCreate(0, 0x4E07);
                     option_HelpWinMesSet(0, 0x4E07);
@@ -1754,7 +1754,7 @@ s32 option_RecordRoomRun(void) {
     option_CursorDispOn(0);
     option_RecordRoomCursorSet(1, 0);
     while (TRUE) {
-        btn = D_800D5558_main[0];
+        btn = HuPadBtnDown[0];
         btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
             ret = option_RecordRoomExec(sel, btn);
@@ -2036,7 +2036,7 @@ void option_BoardWinsShow(s32 dataNum, s16 centerX, s16 y) {
         }
         do {
             HuPrcVSleep();
-            btn = D_800D5558_main[0];
+            btn = HuPadBtnDown[0];
             btn |= option_StickButtonsGet(0);
         } while (!(btn & 0x4300));
         if (btn & 0x4000) {
@@ -2263,7 +2263,7 @@ void option_DuelWinsShow(s32 dataNum, s16 centerX, s16 y) {
         }
         do {
             HuPrcVSleep();
-            btn = D_800D5558_main[0];
+            btn = HuPadBtnDown[0];
             btn |= option_StickButtonsGet(0);
         } while (!(btn & 0x4300));
         if (btn & 0x4000) {
@@ -2363,7 +2363,7 @@ typedef struct MusicTestTable {
     SoundTestPage page[12];
 } MusicTestTable;
 extern const MusicTestTable option_MusicTestList;
-extern u16 D_800D1244_main;
+extern u16 HuPadBtnRep;
 void option_CursorSlide(s32, s32, s32, s32, s32);
 s32 option_MgMusicUnlockCheck(void);
 s32 option_ButtonsGet(s32 pad);
@@ -2469,9 +2469,9 @@ void option_VoiceTestRun(void) {
     HuWinDispOn(win[10]);
     while (TRUE) {
         HuPrcVSleep();
-        btn = D_800D1244_main;
+        btn = HuPadBtnRep;
         btn |= option_ButtonsGet(0);
-        btn = (btn & ~0xC000) | (D_800D5558_main[0] & 0xC000);
+        btn = (btn & ~0xC000) | (HuPadBtnDown[0] & 0xC000);
         if (btn & 0x4000) {
             HmfAnimHide(HmfModelData[option_SceneModelIdGet(2)].hmf);
             break;
@@ -2645,9 +2645,9 @@ void option_MusicTestRun(void) {
     HuWinDispOn(win[10]);
     while (TRUE) {
         HuPrcVSleep();
-        btn = D_800D1244_main;
+        btn = HuPadBtnRep;
         btn |= option_ButtonsGet(0);
-        btn = (btn & ~0xC000) | (D_800D5558_main[0] & 0xC000);
+        btn = (btn & ~0xC000) | (HuPadBtnDown[0] & 0xC000);
         if (btn & 0x4000) {
             HmfAnimHide(HmfModelData[option_SceneModelIdGet(3)].hmf);
             break;
@@ -3211,11 +3211,11 @@ u16 option_DebugAdjustB(s32 value) {
 
     HuPrcSleep(3);
     while (TRUE) {
-        if (D_800D5558_main[0] & 0xD010) {
+        if (HuPadBtnDown[0] & 0xD010) {
             sprintf(buf, fmtEnd, value);
             break;
         }
-        if (D_800D5558_main[0] & 0x2000) {
+        if (HuPadBtnDown[0] & 0x2000) {
             cam = *(OptionDebugCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
             sprintf(buf, fmtPos, cam->pos.x, cam->pos.y, cam->pos.z);
             print8(16, 180, buf);
@@ -3229,7 +3229,7 @@ u16 option_DebugAdjustB(s32 value) {
         }
         HuPrcVSleep();
     }
-    return D_800D5558_main[0];
+    return HuPadBtnDown[0];
 }
 
 // Forget the sound test object.

@@ -81,7 +81,7 @@ void mstory3_ObjFace(omObjData *obj, omObjData *target);
 
 void SLSaveCommon(s32);
 
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 void mstory3_ExitStart(omObjData *);
 
@@ -277,7 +277,7 @@ void mstory3_MainUpdate(omObjData *obj) {
             }
             break;
         case 2:
-            if (mstory3_SkipAllowedF == 1 && (D_800D5558_main[mstory3_ControllerNo] & 0x1000)) {
+            if (mstory3_SkipAllowedF == 1 && (HuPadBtnDown[mstory3_ControllerNo] & 0x1000)) {
                 next++;
             }
             break;
@@ -317,7 +317,7 @@ void mstory3_ExitStart(omObjData *obj) {
 
 // Start the exit when another part of the game asks for it.
 void mstory3_ExitWatch(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         obj->func = mstory3_ExitStart;
     }
 }
@@ -715,7 +715,7 @@ s32 mstory3_MotionEndCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             ret = -1;
         }
     }

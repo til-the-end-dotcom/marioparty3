@@ -136,7 +136,7 @@ extern s32 mbdPartnerResultF;
 extern s32 mbdPartnerAttackedF;
 extern s16 mbdWinId;
 extern void (*mbdCoinScatterFunc)(void);
-void D_800EBAD4_minigame(s32);
+void MgStoryPage1Stages(s32);
 void MBDCameraZoomSet(f32);
 u16 MBDCameraPos3DSet(Vec *);
 Process *MBDCameraZoomMotStart(f32);
@@ -279,7 +279,7 @@ void Hu3DMotionSpeedSet(s16, f32);
 
 void MBDMapScrollExec(u8);
 
-extern s16 D_800D51F8_main;
+extern s16 mbBranchHelpF;
 extern s32 duel10_HelpWin1;
 void MgPlayerIndexGet(s32);
 extern s32 duel10_HelpWin2;
@@ -405,14 +405,14 @@ void duel10_BranchHelpCreate(void) {
     duel10_HelpWin4 = MBDHelpWinPosCreate(3, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
-    D_800D51F8_main = 1;
+    mbBranchHelpF = 1;
 }
 
 
 // Remove the help text for choosing a way.
 void duel10_BranchHelpKill(void) {
     mbCameraBtnF = 0;
-    D_800D51F8_main = 0;
+    mbBranchHelpF = 0;
     MgPlayerIndexGet(duel10_HelpWin1);
     MgPlayerIndexGet(duel10_HelpWin2);
     MgPlayerIndexGet(duel10_HelpWin3);
@@ -2028,7 +2028,7 @@ typedef struct SprModelEntry {
     /* 0x00 */ u16 model;
     /* 0x02 */ u8 pad[0x22];
 } SprModelEntry;
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 s16 HmfSprModelLink(s16, s32);
 void HmfSprAlphaSet(s16, s32);
 void HmfSprColorSet(s16, s32, s32, s32);
@@ -2050,7 +2050,7 @@ void duel10_PieceCreate(void) {
             w->sfx[i] = HmfSprModelLink(w->sfx[0], 8);
         }
         HmfSprAttrChange(w->sfx[i], 6, 0x180);
-        w->model[i] = D_800CBB60_main[w->sfx[i]].model;
+        w->model[i] = HmfSprData[w->sfx[i]].model;
         HmfSprColorSet(w->sfx[i], 0xFF, 0x40, 8);
         HmfSprAlphaSet(w->sfx[i], 200);
         Hu3DModelObjAllAttrChange(w->model[i], 0x70000000, 0x70000000);
@@ -2993,7 +2993,7 @@ s16 duel10_QuitPromptExec(s32 player) {
     return choice == 1;
 }
 
-extern u8 D_800CC0BA_main;
+extern u8 WipeState;
 extern u8 duel10_SavedMesSpeedByte;
 s16 MBDGetCurrentPlayerIndex(void);
 s16 duel10_QuitPromptExec(s32);
@@ -3008,18 +3008,18 @@ void duel10_PadProc(void) {
 
     while (1) {
         HuPrcVSleep();
-        if (WipeStatGet() != 0 || D_800CC0BA_main == 3) {
+        if (WipeStatGet() != 0 || WipeState == 3) {
             continue;
         }
         player = MBDGetCurrentPlayerIndex();
         for (i = 0; i < 4; i++) {
-            if (!(D_800C9520_main[i] & 0x1000) || duel10_PauseAllowedF == 0) {
+            if (!(ContBtnDown[i] & 0x1000) || duel10_PauseAllowedF == 0) {
                 continue;
             }
             MBDDiceRollSfxPause(player);
             MBDCameraPos2DGet(&pos);
             MBDCameraPos2DSet(&pos);
-            D_800CB99C_main = 1;
+            HuWinPauseF = 1;
             omAllPause();
             HmfPauseF = 1;
             if (duel10_QuitPromptExec(i) != 0) {
@@ -3035,7 +3035,7 @@ void duel10_PadProc(void) {
             }
             HmfPauseF = 0;
             omAllResume();
-            D_800CB99C_main = 0;
+            HuWinPauseF = 0;
             MBDDiceRollSfxResume(player);
             break;
         }
@@ -3457,8 +3457,7 @@ void duel10_ActorMotionProc(void) {
 extern HmfModel *HmfModelData;
 extern f32 duel10_SpinSpeed;
 
-// Turn the screw part ("neji") of the bank in the middle of the map by duel10_SpinSpeed degrees a
-// frame.
+// Turn the screw part ("neji") of the bank by duel10_SpinSpeed degrees a frame.
 void duel10_BankObjMain(void) {
     f32 angle = 0.0f;
     char *name = "neji";
@@ -3485,7 +3484,7 @@ void duel10_BankCoinUpdate(void) {
     Hu3DModelObjGroupGet(duel10_BankMapModel->omObj1->model[0], duel10_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
-// Create the bank's object in the middle of the map.
+// Create the bank's object at its space.
 void duel10_BankObjCreate(void) {
     Object *obj = MBDModelCreate(0x34, (s32)duel10_CoinModelFiles);
 
@@ -3786,7 +3785,7 @@ void duel10_TutorialProc(void) {
     process = HuPrcCurrentGet();
     duel10_SavedMesSpeed = GwSystem.message_speed;
     GwSystem.message_speed = 1;
-    D_800EBAD4_minigame(1);
+    MgStoryPage1Stages(1);
     MBDCameraFocusModeSet(1);
     MBDPlayerMakeWay(0, 1);
     MBDPlayerMakeWay(1, 1);
@@ -4602,7 +4601,7 @@ void duel10_RouletteProc(void) {
                     if (--stop == 0) {
                         break;
                     }
-                } else if (D_800C9520_main[GwPlayer[player].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[player].pad] & 0x8000) {
                     break;
                 }
                 HuPrcVSleep();

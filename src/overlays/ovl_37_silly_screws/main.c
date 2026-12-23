@@ -52,16 +52,16 @@ void Hu3DAnimInit(s32);
 f32 sindf(f32);
 
 // pad
-extern u16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
+extern u16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
 
 // printfunc
 s32 print8(u16 x, u16 y, char *src);
 
 // unknown
-extern s32 D_800A178C_main[][6];
-extern char D_800D5218_main[];
-extern u16 D_800D530C_main;
+extern s32 CharModelFileTbl[][6];
+extern char omDbgStrBuf[];
+extern u16 omSysExitReq;
 
 // LOCAL
 
@@ -239,9 +239,9 @@ void m255_InitEnvironment(void) {
     ScissorSet(1, 161.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(1, 640.0f, 480.0f, 511.0f, 960.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(1, 60.0f, 80.0f, 4000.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     m255_CreateSystem();
     m255_CreateMinigame();
     m255_SetFunc(FGRP_CAMERA, 0, -1, 0, m255_InitCamera, FALSE, FALSE);
@@ -271,7 +271,7 @@ void m255_CreateMinigame(void) {
 
 // Fade out when a reset is requested.
 void m255_CheckExitRequest(omObjData *object) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         object->func = m255_WaitExitWipeOut;
     }
@@ -335,7 +335,7 @@ void m255_InitMinigame(omObjData *object) {
         omAddObj(10, 2, 0, -1, m255_CreateSigns);
         omAddObj(10, 7, 0, -1, m255_CreateScrews);
         omAddObj(10, 6, 0, -1, m255_CreateNuts);
-        D_800EC598_minigame[i] = omAddObj(300, 12, 38, -1, m255_InitPlayer);
+        MgPlayerObjs[i] = omAddObj(300, 12, 38, -1, m255_InitPlayer);
     }
     m255_SetSpriteDispOn(m255_SetSprite(0x58, 0xF, 0, 0), 160, 120);
     m255_SetFunc(FGRP_MINIGAME, 1, -1, 0, m255_ExecMinigameIntro, TRUE, FALSE);
@@ -551,11 +551,11 @@ void m255_InitPlayer(omObjData *object) {
     s16 chr;
     s16 i;
 
-    object->work[0] = D_800EC280_minigame;
+    object->work[0] = MgPlayerNum;
     object->work[1] = m255_playerId[object->work[0]];
     chr = GwPlayer[object->work[1]].chr;
-    modelNum = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
-    motionNum = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
+    modelNum = CharModelFileTbl[GwPlayer[object->work[1]].chr][0];
+    motionNum = CharModelFileTbl[GwPlayer[object->work[1]].chr][2];
     MgPlayerCreate(object, modelNum, motionNum, object->work[1], 0x2A9, 0x2B9);
     object->model[MDL_ARROW] = ModelRead3(0x58000B, 0x2B9);
     object->model[MDL_BALLOON_B] = ModelRead3(0x58000D, 0x2B9);
@@ -580,7 +580,7 @@ void m255_InitPlayer(omObjData *object) {
     MgPlayerMotionSet(object, PLAYER_ANIM_IDLE);
     Hu3DModelPosSet(object->model[1], object->trans.x, object->trans.y, object->trans.z);
     Hu3DModelAttrChange(object->model[1], 4, 0);
-    D_800EC280_minigame++;
+    MgPlayerNum++;
     unkData = object->data;
     m255_players[object->work[0]].padId = unkData[0x57]; // TODO: figure out type.
     m255_players[object->work[0]].object = object;
@@ -756,26 +756,26 @@ void m255_UpdateDebugCamera(FuncContext *ctx) {
         case 1:
             if (ctx->work.s8[1] != 0) {
                 if (ctx->work.s8[1] == 1) {
-                    sprintf(D_800D5218_main, "C: TRANSLATE ADD: %d", ctx->work.s8[0]);
+                    sprintf(omDbgStrBuf, "C: TRANSLATE ADD: %d", ctx->work.s8[0]);
                 } else {
-                    sprintf(D_800D5218_main, "C: ROTATE");
+                    sprintf(omDbgStrBuf, "C: ROTATE");
                 }
-                print8(16, 56, D_800D5218_main);
-                sprintf(D_800D5218_main, "CZOOMM %.2f", CZoomM[camId]);
-                print8(16, 64, D_800D5218_main);
-                sprintf(D_800D5218_main, "CCENTER_X %.2f Y %.2f Z %.2f", CenterM[camId].x, CenterM[camId].y, CenterM[camId].z);
-                print8(16, 72, D_800D5218_main);
-                sprintf(D_800D5218_main, "CROTATE_X %.2f Y %.2f Z %.2f", CRotM[camId].x, CRotM[camId].y, CRotM[camId].z);
-                print8(16, 80, D_800D5218_main);
+                print8(16, 56, omDbgStrBuf);
+                sprintf(omDbgStrBuf, "CZOOMM %.2f", CZoomM[camId]);
+                print8(16, 64, omDbgStrBuf);
+                sprintf(omDbgStrBuf, "CCENTER_X %.2f Y %.2f Z %.2f", CenterM[camId].x, CenterM[camId].y, CenterM[camId].z);
+                print8(16, 72, omDbgStrBuf);
+                sprintf(omDbgStrBuf, "CROTATE_X %.2f Y %.2f Z %.2f", CRotM[camId].x, CRotM[camId].y, CRotM[camId].z);
+                print8(16, 80, omDbgStrBuf);
             }
-            held = D_800CDA7C_main[0];
-            if (D_800D5558_main[0] & Z_TRIG) {
+            held = HuPadBtn[0];
+            if (HuPadBtnDown[0] & Z_TRIG) {
                 ctx->work.s8[1]++;
             }
             if (ctx->work.s8[1] >= 3) {
                 ctx->work.s8[1] = 0;
             }
-            if (D_800D5558_main[0] & R_TRIG) {
+            if (HuPadBtnDown[0] & R_TRIG) {
                 ctx->work.s8[3]++;
             }
             if (ctx->work.s8[3] >= 2) {
@@ -1328,7 +1328,7 @@ void m255_UpdatePlayerSpeed(FuncContext *ctx) {
             if (player->state != PLAYER_STATE_ROTATE) {
                 player->state = PLAYER_STATE_ON_PLATFORM;
             }
-            if (D_800CDA7C_main[player->padId] & B_BUTTON) {
+            if (HuPadBtn[player->padId] & B_BUTTON) {
                 if (ctx->work.s8[0] == 0 && player->state != PLAYER_STATE_ROTATE) {
                     player->inputIdleTimer = 0;
                     if (player->direction == PLAYER_DIR_RIGHT) {
@@ -1360,7 +1360,7 @@ void m255_UpdatePlayerSpeed(FuncContext *ctx) {
                     absSpeed = ABS(player->speed);
                     HuAudFXVolSet(player->nutSeNo, 100 + (s32)((absSpeed / 15.0f) * 27.0f));
                 }
-            } else if (D_800CDA7C_main[player->padId] & A_BUTTON) {
+            } else if (HuPadBtn[player->padId] & A_BUTTON) {
                 if (ctx->work.s8[1] == 0 && player->state != PLAYER_STATE_ROTATE) {
                     player->inputIdleTimer = 0;
                     if (player->direction == PLAYER_DIR_LEFT) {
@@ -1393,10 +1393,10 @@ void m255_UpdatePlayerSpeed(FuncContext *ctx) {
                     HuAudFXVolSet(player->nutSeNo, 100 + (s32)((absSpeed / 15.0f) * 27.0f));
                 }
             }
-            if (!(D_800CDA7C_main[player->padId] & B_BUTTON)) {
+            if (!(HuPadBtn[player->padId] & B_BUTTON)) {
                 ctx->work.s8[0] = 0;
             }
-            if (!(D_800CDA7C_main[player->padId] & A_BUTTON)) {
+            if (!(HuPadBtn[player->padId] & A_BUTTON)) {
                 ctx->work.s8[1] = 0;
             }
             break;
@@ -1474,7 +1474,7 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                 case PLAYER_STATE_WON:
                     if (m255_winVoicePlayed == 0) {
                         MgPlayerMotionSet(player->object, PLAYER_ANIM_WON);
-                        CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m255_playerId[player->object->work[0]]].chr][0] | 0x2F, -1, m255_playerId[player->object->work[0]]);
+                        CharVoicePlayPanPlayer(CharModelFileTbl[GwPlayer[m255_playerId[player->object->work[0]]].chr][0] | 0x2F, -1, m255_playerId[player->object->work[0]]);
                         m255_winVoicePlayed = 1;
                     }
                     break;
@@ -1675,22 +1675,22 @@ void m255_UpdateComInput(FuncContext *ctx) {
                     error = rand16() % (ctx->work.s8[3] + 1) + ctx->work.s8[4];
                     ctx->work.f32[0] = (error >= 0 ? error : 0) * 0.1f * 20.0f * 5.0f;
                     ctx->work.f32[0] = (rand16() & 1) ? -ctx->work.f32[0] : ctx->work.f32[0];
-                    D_800CDA7C_main[player->padId] = 0;
+                    HuPadBtn[player->padId] = 0;
                 } else if (nutModel->pos.x + slide - (nextNutPosX + ctx->work.f32[0]) < 0.0f) {
                     ctx->work.s8[0]--;
                     if (ctx->work.s8[0] < 0) {
                         ctx->work.s8[0] = rand16() % ctx->work.s8[2] + 1;
-                        D_800CDA7C_main[player->padId] = A_BUTTON;
+                        HuPadBtn[player->padId] = A_BUTTON;
                     } else {
-                        D_800CDA7C_main[player->padId] = 0;
+                        HuPadBtn[player->padId] = 0;
                     }
                 } else if (nutModel->pos.x + slide - (nextNutPosX + ctx->work.f32[0]) > 0.0f) {
                     ctx->work.s8[1]--;
                     if (ctx->work.s8[1] < 0) {
                         ctx->work.s8[1] = rand16() % ctx->work.s8[2] + 1;
-                        D_800CDA7C_main[player->padId] = B_BUTTON;
+                        HuPadBtn[player->padId] = B_BUTTON;
                     } else {
-                        D_800CDA7C_main[player->padId] = 0;
+                        HuPadBtn[player->padId] = 0;
                     }
                 }
             }

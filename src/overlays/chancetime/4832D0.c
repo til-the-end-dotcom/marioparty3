@@ -74,7 +74,7 @@ typedef struct SprModelEntry {
     /* 0x00 */ s16 model;
     /* 0x02 */ char unk_02[0x22];
 } SprModelEntry; // sizeof 0x24
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 void chancetime_PairDestroy(void);
 extern s32 chancetime_faceAnims[2];
 extern s32 chancetime_faceLink;
@@ -142,13 +142,13 @@ void chancetime_PairProc(void) {
         data = DataRead(0xB);
         sprite = HmfSprModelCreate(data, 0x6BD, 8);
         HuMemMemoryFreePerm(data);
-        Hu3DModelAttrChange(D_800CBB60_main[sprite].model, 4, 4);
-        Hu3DModelPosSet(D_800CBB60_main[sprite].model, 0.0f, 0.0f, 0.0f);
-        Hu3DModelScaleSet(D_800CBB60_main[sprite].model, 3.0f, 3.0f, 3.0f);
-        Hu3DMotionAttrChange(D_800CBB60_main[sprite].model, 2, 0);
-        Hu3DModelObjAllAttrChange(D_800CBB60_main[sprite].model, 0x70000000, 0x70000000);
-        Hu3DModelCameraSet(D_800CBB60_main[sprite].model, 2);
-        obj->model[i + 7] = D_800CBB60_main[sprite].model;
+        Hu3DModelAttrChange(HmfSprData[sprite].model, 4, 4);
+        Hu3DModelPosSet(HmfSprData[sprite].model, 0.0f, 0.0f, 0.0f);
+        Hu3DModelScaleSet(HmfSprData[sprite].model, 3.0f, 3.0f, 3.0f);
+        Hu3DMotionAttrChange(HmfSprData[sprite].model, 2, 0);
+        Hu3DModelObjAllAttrChange(HmfSprData[sprite].model, 0x70000000, 0x70000000);
+        Hu3DModelCameraSet(HmfSprData[sprite].model, 2);
+        obj->model[i + 7] = HmfSprData[sprite].model;
         chancetime_burstSprites[i] = sprite;
     }
 
@@ -214,7 +214,7 @@ void chancetime_PairTurnIn(omObjData *obj) {
         chancetime_turnAngle = 45.0f;
         Hu3DModelRotSet(obj->model[1], 0.0f, 45.0f, 0.0f);
         Hu3DModelRotSet(obj->model[3], 0.0f, -chancetime_turnAngle, 0.0f);
-        if (D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02 <= HmfModelData[obj->model[1]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02 <= HmfModelData[obj->model[1]].unk40) {
             chancetime_pairFunc = chancetime_PairGetTrumpets;
             chancetime_turnAngle = 0.0f;
         }
@@ -1080,7 +1080,7 @@ s32 chancetime_MotionEndedCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             ret = -1;
         }
     }

@@ -84,7 +84,7 @@ extern s32 D_800A4320_main;
 extern s32 D_800C93C4_main;
 extern u8 *D_800C93C8_main;
 extern u8 D_800C8F60_main[];
-extern OSMesgQueue D_800D6A60_main;
+extern OSMesgQueue __rmonMQ;
 void __rmonInit(void);
 void __rmonHitBreak(void);
 void __rmonHitSpBreak(void);
@@ -101,7 +101,7 @@ void rmonMain(void *arg) {
     D_800C93C4_main = 0;
     D_800C93C8_main = D_800C8F60_main;
     for (;;) {
-        osRecvMesg(&D_800D6A60_main, &work, OS_MESG_BLOCK);
+        osRecvMesg(&__rmonMQ, &work, OS_MESG_BLOCK);
         D_800C8F50_main |= (u32)work;
         if (D_800C8F50_main & 2) {
             D_800C8F50_main &= ~2;

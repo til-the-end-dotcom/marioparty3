@@ -371,7 +371,7 @@ void mstory4_MainUpdate(omObjData *obj) {
             break;
         case 2:
             if (mstory4_SeenF == 1) {
-                if (D_800D5558_main[mstory4_PadNo] & 0x1000) {
+                if (HuPadBtnDown[mstory4_PadNo] & 0x1000) {
                     next++;
                 }
             }
@@ -405,7 +405,7 @@ extern s8 mstory4_ExitStartedF;
 void mstory4_ExitWatch(void) {
     s32 type;
 
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (mstory4_ExitStartedF == 0) {
             if (GwPlayer[0].coin == 0) {
                 WipeCreateOut(2, 20);
@@ -437,7 +437,7 @@ void mstory4_DoorOpen(void) {
 void mstory4_DoorHoldOpen(void) {
     Hu3DMotionAttrChange(mstory4_DoorModel, 4, 4);
     Hu3DMotionAttrChange(mstory4_DoorModel, 1, 0);
-    Hu3DMotionTimeSet((s32)mstory4_DoorModel, (f32)D_800CCF58_main[HmfModelData[mstory4_DoorModel].unk02].unk02);
+    Hu3DMotionTimeSet((s32)mstory4_DoorModel, (f32)Hu3DMotionData[HmfModelData[mstory4_DoorModel].unk02].unk02);
 }
 
 // Create the backdrop: a picture of Peach's castle courtyard and a door model.
@@ -899,7 +899,7 @@ s32 mstory4_MotionEndCheck(s16 model) {
     r = Hu3DMotionShiftTimeGet(model);
     ret = 0;
     if (r == -1.0f) {
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             ret = -1;
         }
     }

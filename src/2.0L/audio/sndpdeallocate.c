@@ -2,7 +2,7 @@
 #include "PR/sndp.h"
 
 void alSndpDeallocate(ALSndId id) {
-    ALSndPlayer *sndp = D_800A2884_main->sndp;
+    ALSndPlayer *sndp = n_syn->sndp;
     ALSoundState *sState = sndp->sndState;
 
     if (sState[id].state != AL_STOPPED) {

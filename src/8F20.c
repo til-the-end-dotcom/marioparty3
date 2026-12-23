@@ -60,34 +60,34 @@ typedef struct MP3DmaHeads08320 {
 
 extern OSIoMesg D_800ABAA0_main[];
 
-extern MP3DmaNode *D_800ABA70_main;
-/* the active/free list heads viewed as one struct; defined at the address of D_800ABA70_main in undefined_syms.txt */
+extern MP3DmaNode *mp3DmaState;
+/* the active/free list heads viewed as one struct; defined at the address of mp3DmaState in undefined_syms.txt */
 extern MP3DmaHeads08320 MP3_dmaHeads08320;
-extern MP3DmaNode *D_800ABA74_main;
-extern u32 D_800ABA78_main;
-extern u32 D_800ABA7C_main;
-extern u32 D_800ABA84_main;
-extern OSMesgQueue D_800ABDA0_main;
+extern MP3DmaNode *mp3DmaFreeHead;
+extern u32 HuAudDmaFrameCnt;
+extern u32 mp3DmaMesgNum;
+extern u32 mp3DmaLifetime;
+extern OSMesgQueue mp3DmaMesgQ;
 extern OSMesg D_800ABDB8_main[];
-extern MP3SchedulerMessages D_800AB9A0_main;
-extern unkSchedStruct D_800A97C0_main;
-extern void *D_800AB7D0_main;
-extern u8 D_800CC3A0_main[];
-extern u8 D_800AB9D8_main[];
-extern s32 D_800ABA88_main;
+extern MP3SchedulerMessages mp3ThreadMesgQ;
+extern unkSchedStruct mp3SchedClient;
+extern void *mp3SchedTaskMesgQ;
+extern u8 nnAudioTaskMesgQ[];
+extern u8 mp3MesgQBuf[];
+extern s32 mp3CmdListNo;
 extern u64 n_aspMain_code[];
 extern u64 n_aspMain_data[];
-extern ALGlobals D_800ABA10_main;
+extern ALGlobals mp3AlGlobals;
 extern u32 D_800ABA8C_main;
-extern u32 D_800ABA90_main;
-extern u32 D_800ABA94_main;
-extern u32 D_800ABA98_main;
+extern u32 mp3FrameSampleMax;
+extern u32 HuAudFrameSampleNum;
+extern u32 mp3ExtraSamples;
 extern u32 D_800ABE3C_main;
-extern void *D_800ABE38_main;
-extern void *D_800AB7D8_main[2];
-extern MP3AudioCommandEntry *D_800AB7E0_main[3];
-extern u32 D_800ABA80_main;
-extern OSThread D_800AB7F0_main;
+extern void *mp3PiHandle;
+extern void *mp3CmdListBuf[2];
+extern MP3AudioCommandEntry *HuAudFrameCmdTbl[3];
+extern u32 HuAudDmaBufSize;
+extern OSThread mp3Thread;
 void n_alClose(ALGlobals *);
 
 void *HuSndAlloc(s32 size);
@@ -106,19 +106,19 @@ s32 HuAudMgrInit(MP3AudioInitConfig *config, ALHeap *heap) {
     s32 i;
 
     synthConfig.outputRate = osAiSetFrequency(config->outputFrequency);
-    D_800ABA98_main = config->extraSamples;
+    mp3ExtraSamples = config->extraSamples;
 
     sampleCount = (f32)config->frequencyFactor * (f32)synthConfig.outputRate /
                   (f32)config->frequencyDivisor;
 
-    D_800ABA94_main = (s32)sampleCount;
-    if ((f32)D_800ABA94_main < sampleCount) {
-        D_800ABA94_main++;
+    HuAudFrameSampleNum = (s32)sampleCount;
+    if ((f32)HuAudFrameSampleNum < sampleCount) {
+        HuAudFrameSampleNum++;
     }
 
-    D_800ABA94_main = ((D_800ABA94_main / 184) + 1) * 184;
-    D_800ABA8C_main = D_800ABA94_main - 184;
-    D_800ABA90_main = D_800ABA94_main;
+    HuAudFrameSampleNum = ((HuAudFrameSampleNum / 184) + 1) * 184;
+    D_800ABA8C_main = HuAudFrameSampleNum - 184;
+    mp3FrameSampleMax = HuAudFrameSampleNum;
     D_800ABE3C_main = 1;
 
     if (config->fxParams != NULL) {
@@ -134,13 +134,13 @@ s32 HuAudMgrInit(MP3AudioInitConfig *config, ALHeap *heap) {
     synthConfig.dmaproc = (void *)HuAudDmaNew;
     synthConfig.heap = heap;
     synthConfig.maxFXbusses = 0;
-    n_alInit(&D_800ABA10_main, &synthConfig);
+    n_alInit(&mp3AlGlobals, &synthConfig);
 
-    D_800ABA88_main = 0;
-    D_800ABA7C_main = 0;
-    D_800ABA78_main = 0;
-    D_800ABA80_main = config->dmaBufferSize;
-    D_800ABA84_main = config->bufferLifetime;
+    mp3CmdListNo = 0;
+    mp3DmaMesgNum = 0;
+    HuAudDmaFrameCnt = 0;
+    HuAudDmaBufSize = config->dmaBufferSize;
+    mp3DmaLifetime = config->bufferLifetime;
 
     dmaNodes = HuSndAlloc(
         config->numDmaBuffers * sizeof(MP3DmaNode));
@@ -156,7 +156,7 @@ s32 HuAudMgrInit(MP3AudioInitConfig *config, ALHeap *heap) {
         alLink(&dmaNodes[i + 1].link, &dmaNodes[i].link);
 
         dmaNodes[i].ramAddress =
-            (u32)HuSndAlloc(D_800ABA80_main);
+            (u32)HuSndAlloc(HuAudDmaBufSize);
 
         if (dmaNodes[i].ramAddress == 0) {
             return 1;
@@ -164,7 +164,7 @@ s32 HuAudMgrInit(MP3AudioInitConfig *config, ALHeap *heap) {
     }
 
     dmaNodes[i].ramAddress =
-        (u32)HuSndAlloc(D_800ABA80_main);
+        (u32)HuSndAlloc(HuAudDmaBufSize);
 
     if (dmaNodes[i].ramAddress == 0) {
         return 1;
@@ -172,32 +172,32 @@ s32 HuAudMgrInit(MP3AudioInitConfig *config, ALHeap *heap) {
 
     MP3_dmaHeads08320.active = NULL;
     MP3_dmaHeads08320.free = dmaNodes;
-    D_800ABE38_main = config->piHandle;
+    mp3PiHandle = config->piHandle;
 
     for (i = 0; i < 2; i++) {
-        D_800AB7D8_main[i] =
+        mp3CmdListBuf[i] =
             HuSndAlloc(config->numAiBuffers * 8);
 
-        if (D_800AB7D8_main[i] == NULL) {
+        if (mp3CmdListBuf[i] == NULL) {
             return 2;
         }
     }
 
     for (i = 0; i < 3; i++) {
-        D_800AB7E0_main[i] = HuSndAlloc(
+        HuAudFrameCmdTbl[i] = HuSndAlloc(
             sizeof(MP3AudioCommandEntry));
 
-        if (D_800AB7E0_main[i] == NULL) {
+        if (HuAudFrameCmdTbl[i] == NULL) {
             return 3;
         }
 
-        D_800AB7E0_main[i]->pendingCount = 0;
-        D_800AB7E0_main[i]->self = D_800AB7E0_main[i];
+        HuAudFrameCmdTbl[i]->pendingCount = 0;
+        HuAudFrameCmdTbl[i]->self = HuAudFrameCmdTbl[i];
 
-        D_800AB7E0_main[i]->outBuffer =
-            HuSndAlloc(D_800ABA90_main * 4);
+        HuAudFrameCmdTbl[i]->outBuffer =
+            HuSndAlloc(mp3FrameSampleMax * 4);
 
-        if (D_800AB7E0_main[i]->outBuffer == NULL) {
+        if (HuAudFrameCmdTbl[i]->outBuffer == NULL) {
             return 4;
         }
     }
@@ -209,17 +209,17 @@ void HuAudThreadProc(void *arg);
 
 // Create the queues and start the audio thread.
 void HuAudMgrStart(str800D5298 *config) {
-    osCreateMesgQueue((OSMesgQueue *)D_800AB9D8_main, (OSMesg *)(D_800AB9D8_main + 0x18), 8);
-    osCreateMesgQueue(&D_800ABDA0_main, D_800ABDB8_main, 0x20);
+    osCreateMesgQueue((OSMesgQueue *)mp3MesgQBuf, (OSMesg *)(mp3MesgQBuf + 0x18), 8);
+    osCreateMesgQueue(&mp3DmaMesgQ, D_800ABDB8_main, 0x20);
     HuAudSchedClientSet((void *)config->unk64, 0);
-    osCreateThread(&D_800AB7F0_main, config->unk60, HuAudThreadProc, NULL, &D_800AB7D0_main, config->unk5C);
-    osStartThread(&D_800AB7F0_main);
+    osCreateThread(&mp3Thread, config->unk60, HuAudThreadProc, NULL, &mp3SchedTaskMesgQ, config->unk5C);
+    osStartThread(&mp3Thread);
 }
 
 // Stop the audio thread and unregister it.
 void HuAudMgrStop(str800D5298 *config) {
-    osDestroyThread(&D_800AB7F0_main);
-    n_alClose(&D_800ABA10_main);
+    osDestroyThread(&mp3Thread);
+    n_alClose(&mp3AlGlobals);
     HuAudSchedClientSet((void *)config->unk64, 1);
 }
 
@@ -242,11 +242,11 @@ void HuAudThreadProc(void *arg) {
     MP3AudioCommandEntry *frame = NULL;
 
     while (!done) {
-        osRecvMesg(&D_800AB9A0_main.queue, &msg, OS_MESG_BLOCK);
+        osRecvMesg(&mp3ThreadMesgQ.queue, &msg, OS_MESG_BLOCK);
         switch ((u32)msg) {
             case 1:
-                if (HuAudFrameBuild(D_800AB7E0_main[D_800ABA78_main % 3], frame)) {
-                    osRecvMesg((OSMesgQueue *)((u8 *)D_800AB7E0_main + 0x1F8), (OSMesg *)&frameMsg, OS_MESG_BLOCK);
+                if (HuAudFrameBuild(HuAudFrameCmdTbl[HuAudDmaFrameCnt % 3], frame)) {
+                    osRecvMesg((OSMesgQueue *)((u8 *)HuAudFrameCmdTbl + 0x1F8), (OSMesg *)&frameMsg, OS_MESG_BLOCK);
                     HuAudFrameDone(frameMsg->frame);
                     frame = frameMsg->frame;
                     HuSndMusUpdate();
@@ -263,7 +263,7 @@ void HuAudThreadProc(void *arg) {
                 break;
         }
     }
-    n_alClose(&D_800ABA10_main);
+    n_alClose(&mp3AlGlobals);
 }
 
 extern u16 D_800ABA8E_main;
@@ -286,20 +286,20 @@ s32 HuAudFrameBuild(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev) {
     if (prev != NULL) {
         osAiSetNextBuffer(prev->outBuffer, prev->samples << 2);
     }
-    if ((s32)D_800ABA98_main + 0xB8 < remaining && D_800ABE3C_main != 0) {
+    if ((s32)mp3ExtraSamples + 0xB8 < remaining && D_800ABE3C_main != 0) {
         entry->samples = D_800ABA8E_main;
         D_800ABE3C_main = 0;
     } else {
         entry->samples = D_800ABA96_main;
         D_800ABE3C_main = 1;
     }
-    cmdEnd = n_alAudioFrame(D_800AB7D8_main[D_800ABA88_main], &cmdLen, outBuf, entry->samples);
+    cmdEnd = n_alAudioFrame(mp3CmdListBuf[mp3CmdListNo], &cmdLen, outBuf, entry->samples);
     if (cmdLen == 0) {
         return 0;
     }
     HuAudTaskBuild(&entry->task, &entry->pendingCount, (u32)cmdEnd);
-    osSendMesg(D_800AB7D0_main, &entry->task, OS_MESG_BLOCK);
-    D_800ABA88_main ^= 1;
+    osSendMesg(mp3SchedTaskMesgQ, &entry->task, OS_MESG_BLOCK);
+    mp3CmdListNo ^= 1;
     return 1;
 }
 
@@ -319,11 +319,11 @@ s32 HuAudDmaCallback(s32 addr, s32 len, void *state) {
     addrEnd = addr + len;
 
     while (dmaPtr != NULL) {
-        buffEnd = dmaPtr->romAddress + D_800ABA80_main;
+        buffEnd = dmaPtr->romAddress + HuAudDmaBufSize;
         if (dmaPtr->romAddress > addr) {
             break;
         } else if (addrEnd <= buffEnd) {
-            dmaPtr->lastUsedFrame = D_800ABA78_main;
+            dmaPtr->lastUsedFrame = HuAudDmaFrameCnt;
             foundBuffer = (u8 *)dmaPtr->ramAddress + addr - dmaPtr->romAddress;
             return osVirtualToPhysical(foundBuffer);
         }
@@ -357,22 +357,22 @@ s32 HuAudDmaCallback(s32 addr, s32 len, void *state) {
     delta = addr & 1;
     addr -= delta;
     dmaPtr->romAddress = addr;
-    dmaPtr->lastUsedFrame = D_800ABA78_main;
+    dmaPtr->lastUsedFrame = HuAudDmaFrameCnt;
 
-    mesg = &D_800ABAA0_main[D_800ABA7C_main++];
+    mesg = &D_800ABAA0_main[mp3DmaMesgNum++];
     mesg->hdr.pri = OS_MESG_PRI_NORMAL;
-    mesg->hdr.retQueue = &D_800ABDA0_main;
+    mesg->hdr.retQueue = &mp3DmaMesgQ;
     mesg->dramAddr = foundBuffer;
     mesg->devAddr = addr;
-    mesg->size = D_800ABA80_main;
-    osEPiStartDma((OSPiHandle *)D_800ABE38_main, mesg, OS_READ);
+    mesg->size = HuAudDmaBufSize;
+    osEPiStartDma((OSPiHandle *)mp3PiHandle, mesg, OS_READ);
 
     return osVirtualToPhysical(foundBuffer) + delta;
 }
 
 // Gives the synthesizer the sample read callback and its state.
 void *HuAudDmaNew(void **state) {
-    *state = &D_800ABA70_main;
+    *state = &mp3DmaState;
     return (void *)HuAudDmaCallback;
 }
 
@@ -384,18 +384,18 @@ void HuAudDmaClean(void) {
     MP3DmaNode *next;
     MP3DmaNode **head;
 
-    for (i = 0; (u32)i < D_800ABA7C_main; i++) {
-        osRecvMesg(&D_800ABDA0_main, &message, OS_MESG_NOBLOCK);
+    for (i = 0; (u32)i < mp3DmaMesgNum; i++) {
+        osRecvMesg(&mp3DmaMesgQ, &message, OS_MESG_NOBLOCK);
     }
 
-    node = D_800ABA70_main;
+    node = mp3DmaState;
     if (node != NULL) {
-        head = &D_800ABA70_main;
+        head = &mp3DmaState;
         do {
 
             next = (MP3DmaNode *)node->link.next;
 
-            if ((u32)(node->lastUsedFrame + D_800ABA84_main) < D_800ABA78_main) {
+            if ((u32)(node->lastUsedFrame + mp3DmaLifetime) < HuAudDmaFrameCnt) {
 
                 if (*head == node) {
                     *head = next;
@@ -403,10 +403,10 @@ void HuAudDmaClean(void) {
 
                 alUnlink(&node->link);
 
-                if (D_800ABA74_main != NULL) {
-                    alLink(&node->link, &D_800ABA74_main->link);
+                if (mp3DmaFreeHead != NULL) {
+                    alLink(&node->link, &mp3DmaFreeHead->link);
                 } else {
-                    D_800ABA74_main = node;
+                    mp3DmaFreeHead = node;
                     node->link.next = NULL;
                     node->link.prev = NULL;
                 }
@@ -416,18 +416,18 @@ void HuAudDmaClean(void) {
         } while (node != NULL);
     }
 
-    D_800ABA7C_main = 0;
-    D_800ABA78_main++;
+    mp3DmaMesgNum = 0;
+    HuAudDmaFrameCnt++;
 }
 
 // Register the audio thread with the scheduler (retrace and reset), or remove it.
 void HuAudSchedClientSet(void *unused, s32 removeClient) {
     if (removeClient != 0) {
-        RemoveSchedulerClient(&D_800A97C0_main);
+        RemoveSchedulerClient(&mp3SchedClient);
     } else {
-        osCreateMesgQueue(&D_800AB9A0_main.queue, D_800AB9A0_main.messages, 8);
-        D_800AB7D0_main = D_800CC3A0_main;
-        AddSchedulerClient(&D_800A97C0_main, &D_800AB9A0_main.queue, 3);
+        osCreateMesgQueue(&mp3ThreadMesgQ.queue, mp3ThreadMesgQ.messages, 8);
+        mp3SchedTaskMesgQ = nnAudioTaskMesgQ;
+        AddSchedulerClient(&mp3SchedClient, &mp3ThreadMesgQ.queue, 3);
     }
 }
 
@@ -441,12 +441,12 @@ void HuAudTaskBuild(
     u32 index;
 
     audioTask->completionQueue =
-        (OSMesgQueue *)D_800AB9D8_main;
+        (OSMesgQueue *)mp3MesgQBuf;
 
     audioTask->completionMessage = message;
 
-    index = D_800ABA88_main;
-    commandStarts = (u32 *)(D_800AB9D8_main - 0x200);
+    index = mp3CmdListNo;
+    commandStarts = (u32 *)(mp3MesgQBuf - 0x200);
     currentStart = &commandStarts[index];
 
     audioTask->task.t.data_ptr = (u64 *)*currentStart;

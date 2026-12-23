@@ -29,7 +29,7 @@ typedef struct NameScrollWork {
     /* 0x02 */ char unk02[0xA];
     /* 0x0C */ s16 offset;
 } NameScrollWork;
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 void sMBDHelpWinClose(NameScrollWork *);
 void sMBDHelpWinOpen(NameScrollWork *);
 
@@ -65,12 +65,12 @@ void sMBDHelpWinClose(NameScrollWork *work) {
     work->offset = -1;
 }
 
-// Open and close the window as needed: windows that ask for it are hidden while D_800D6A90_main
+// Open and close the window as needed: windows that ask for it are hidden while omAllPauseF
 // is set.
 void sMBDHelpWinMain(omObjData *obj) {
     NameScrollWork *work = obj->data;
 
-    if (work->active == 1 && D_800D6A90_main != 0) {
+    if (work->active == 1 && omAllPauseF != 0) {
         if (work->offset >= 0) {
             sMBDHelpWinClose(work);
         }
@@ -80,7 +80,7 @@ void sMBDHelpWinMain(omObjData *obj) {
 }
 
 extern char mbdHelpWinNumFmt[];
-extern s16 D_800D41C2_main;
+extern s16 mbHelpWinNum;
 
 // Create a help window.
 s32 MBDHelpWinCreate(s16 type, s16 x, s16 y, u16 flags) {
@@ -104,7 +104,7 @@ s32 MBDHelpWinCreate(s16 type, s16 x, s16 y, u16 flags) {
         } else {
             str = HuMemMemoryAllocTemp(8);
             win->mem = str;
-            sprintf(str, mbdHelpWinNumFmt, D_800D41C2_main);
+            sprintf(str, mbdHelpWinNumFmt, mbHelpWinNum);
             return (s32)win;
         }
     }

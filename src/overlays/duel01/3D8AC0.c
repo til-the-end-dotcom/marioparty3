@@ -373,13 +373,13 @@ void duel01_BranchHelpCreate(void) {
     duel01_HelpWin4 = MBDHelpWinPosCreate(3, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
-    D_800D51F8_main = 1;
+    mbBranchHelpF = 1;
 }
 
 // Remove the help text for choosing a way.
 void duel01_BranchHelpKill(void) {
     mbCameraBtnF = 0;
-    D_800D51F8_main = 0;
+    mbBranchHelpF = 0;
     MBDHelpWinKill(duel01_HelpWin1);
     MBDHelpWinKill(duel01_HelpWin2);
     MBDHelpWinKill(duel01_HelpWin3);
@@ -1959,7 +1959,7 @@ typedef struct SprModelEntry {
     /* 0x00 */ u16 model;
     /* 0x02 */ u8 pad[0x22];
 } SprModelEntry;
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 s16 HmfSprModelLink(s16, s32);
 void HmfSprAlphaSet(s16, s32);
 void HmfSprColorSet(s16, s32, s32, s32);
@@ -1980,7 +1980,7 @@ void duel01_PieceCreate(void) {
             w->sfx[i] = HmfSprModelLink(w->sfx[0], 8);
         }
         HmfSprAttrChange(w->sfx[i], 6, 0x180);
-        w->model[i] = D_800CBB60_main[w->sfx[i]].model;
+        w->model[i] = HmfSprData[w->sfx[i]].model;
         HmfSprColorSet(w->sfx[i], 0xFF, 0x40, 8);
         HmfSprAlphaSet(w->sfx[i], 200);
         Hu3DModelObjAllAttrChange(w->model[i], 0x70000000, 0x70000000);
@@ -3428,7 +3428,7 @@ void duel01_RouletteProc(void) {
                             break;
                         }
                     }
-                } else if (D_800C9520_main[GwPlayer[player].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[player].pad] & 0x8000) {
                     break;
                 }
                 HuPrcVSleep();
@@ -3960,7 +3960,7 @@ void duel01_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(cur);
         MBDStatusPartnerFrontSet(cur);
         MBDStatusPartnerBackSet(cur);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(cur);
         }
         DUEL01_SELECT(win, duel01_MesStrC, front, 0);
@@ -3971,7 +3971,7 @@ void duel01_TurnStartPartnerCheck(void) {
         MBDPartnerPosSet(1);
         MBDStatusPartnerFrontSet(1);
         MBDStatusPartnerBackSet(1);
-        if (D_800D5546_main[0] & 0x1000) {
+        if (ContBtn[0] & 0x1000) {
             Duel_PowerUpPartners(1);
         }
     }
@@ -6241,7 +6241,7 @@ void duel01_LinkRule6(void) {
     }
 }
 
-// Path rule: set the space after next when walking forward.
+// Path rule: set the space after next when walking in reverse.
 void duel01_LinkRule7(void) {
     GW_PLAYER *player;
 

@@ -28,7 +28,7 @@ void MBWinAnyInputTextWait(s16);
 
 void MBModelShadowHeightSet(f32);
 void MBStatusInit(void);
-void func_800F7108_shared_board(void);
+void MBStatusItemIconHide(void);
 
 
 s32 MBRand(f32);
@@ -47,7 +47,7 @@ void Last5_OverlayMain(void) {
     MBModelShadowHeightSet(1000.0f);
     HuWinInit();
     MBStatusInit();
-    func_800F7108_shared_board();
+    MBStatusItemIconHide();
     for (i = 0; i < 4; i++) {
         MBStatusPosSet(i, 30, -50);
     }
@@ -62,7 +62,7 @@ s16 Last5_WinCreate(Last5Size *size, s16 x, s16 y) {
 
 // Wait for the current player to answer the window.
 void Last5_WinPromptWait(s16 window) {
-    D_800CC69C_main[window].unk20 = 1;
+    HuWinData[window].unk20 = 1;
     HuPrcVSleep();
     MBWinAnyInputTextWait(window);
 }
@@ -493,7 +493,7 @@ void Last5_MainProc(void) {
     } else {
         Last5_CoinGiftEvent();
     }
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -512,7 +512,7 @@ void Last5_ExitWait(void) {
 
 // Once the event is over, starts the fade to white and then the exit.
 void Last5_ExitCheck(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeColorSet(255, 255, 255);
         WipeCreateOut(2, 20);
         HuAudSeqFadeOut(60);

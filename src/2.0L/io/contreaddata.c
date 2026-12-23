@@ -10,8 +10,8 @@ typedef struct {
     s8 stick_y;
 } __OSContReadFormat;
 
-extern u8 D_800D1F58_main;
-extern u32 D_800CC3F0_main[];
+extern u8 __osContLastCmd;
+extern u32 __osContPifRam[];
 extern u8 D_800CE204;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
@@ -22,13 +22,13 @@ s32 osContStartReadData(OSMesgQueue *mq) {
     s32 ret = 0;
 
     __osSiGetAccess();
-    if (D_800D1F58_main != 1) {
+    if (__osContLastCmd != 1) {
         __osPackReadData();
-        ret = __osSiRawStartDma(OS_WRITE, D_800CC3F0_main);
+        ret = __osSiRawStartDma(OS_WRITE, __osContPifRam);
         osRecvMesg(mq, NULL, OS_MESG_BLOCK);
     }
-    ret = __osSiRawStartDma(OS_READ, D_800CC3F0_main);
-    D_800D1F58_main = 1;
+    ret = __osSiRawStartDma(OS_READ, __osContPifRam);
+    __osContLastCmd = 1;
     __osSiRelAccess();
     return ret;
 }
@@ -38,7 +38,7 @@ void osContGetReadData(OSContPad *data) {
     __OSContReadFormat readformat;
     int i;
 
-    ptr = (u8 *)D_800CC3F0_main;
+    ptr = (u8 *)__osContPifRam;
     for (i = 0; i < D_800CE204; i++, ptr += sizeof(__OSContReadFormat), data++) {
         readformat = *(__OSContReadFormat *)ptr;
         data->errno = (readformat.rxsize & 0xC0) >> 4;
@@ -57,9 +57,9 @@ void __osPackReadData(void) {
     __OSContReadFormat readformat;
     int i;
 
-    ptr = (u8 *)D_800CC3F0_main;
+    ptr = (u8 *)__osContPifRam;
     for (i = 0; i < 15; i++) {
-        D_800CC3F0_main[i] = 0;
+        __osContPifRam[i] = 0;
     }
     D_800CC42C_main = 1;
     readformat.dummy = 0xFF;

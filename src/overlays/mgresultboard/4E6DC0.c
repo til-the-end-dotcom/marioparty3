@@ -433,7 +433,7 @@ void mgResultBoard_ResultsUpdate(omObjData *obj) {
     cpuCount = 0;
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (!(GwPlayer[i].stat & 1)) {
-            buttonPressed |= D_800CDA7C_main[GwPlayer[i].pad];
+            buttonPressed |= HuPadBtn[GwPlayer[i].pad];
         } else {
             cpuCount++;
         }
@@ -525,7 +525,7 @@ void mgResultBoard_CameraInit(void) {
 
 // Leave early if asked to quit.
 void mgResultBoard_ExitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (mgResultBoard_ExitF == 0) {
             WipeCreateOut(0, 0x14);
             mgResultBoard_ExitF = 1;

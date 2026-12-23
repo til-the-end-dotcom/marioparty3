@@ -8,10 +8,10 @@
 
 // string table parsing code.
 
-extern u32 D_800B1A40_main;  // strings ROM pointer
-extern s32 D_800B1A44_main;  // string directory count
-extern u32 *D_800B1A48_main; // string directory table
-extern s32 D_800B1A4C_main;  // string directory table size
+extern u32 messDataRomAddr;  // strings ROM pointer
+extern s32 messDirNum;  // string directory count
+extern u32 *messDirTable; // string directory table
+extern s32 messDirTableSize;  // string directory table size
 
 // Read the directory table of the string data at this ROM address.
 void HuStrInit(u32 romAddr) {
@@ -19,22 +19,22 @@ void HuStrInit(u32 romAddr) {
     u32 *stringDirTable;
     u32 *stringsHeader;
 
-    D_800B1A40_main = romAddr;
+    messDataRomAddr = romAddr;
     stringsHeader = HuMemMemoryAllocPerm(16);
     dmaRead(romAddr, (u8 *)stringsHeader, 16);
-    D_800B1A44_main = *stringsHeader;
+    messDirNum = *stringsHeader;
     HuMemMemoryFreePerm(stringsHeader);
-    stringDirTableSize = D_800B1A44_main * 4;
-    D_800B1A4C_main = stringDirTableSize;
+    stringDirTableSize = messDirNum * 4;
+    messDirTableSize = stringDirTableSize;
     stringDirTable = HuMemMemoryAllocPerm(stringDirTableSize);
-    D_800B1A48_main = stringDirTable;
-    dmaRead(romAddr + 4, (u8 *)stringDirTable, D_800B1A4C_main);
+    messDirTable = stringDirTable;
+    dmaRead(romAddr + 4, (u8 *)stringDirTable, messDirTableSize);
 }
 
 // Switch to another string data (for example another language) and reread the table.
 void HuStrReload(u32 ptr) {
-    D_800B1A40_main = ptr;
-    dmaRead(ptr + 4, (u8 *)D_800B1A48_main, D_800B1A4C_main);
+    messDataRomAddr = ptr;
+    dmaRead(ptr + 4, (u8 *)messDirTable, messDirTableSize);
 }
 
 struct str80036448 {
@@ -54,7 +54,7 @@ void HuStrDirInfoGet(s32 dir, struct str80036448 *info) {
     struct string_dir_header *dirHeader;
 
     dirHeader = HuMemMemoryAllocPerm(16);
-    romAddr = D_800B1A40_main + D_800B1A48_main[dir];
+    romAddr = messDataRomAddr + messDirTable[dir];
     info->unk0 = romAddr;
     dmaRead(romAddr, (u8 *)dirHeader, 16);
     info->unk0 = info->unk0 + 8;

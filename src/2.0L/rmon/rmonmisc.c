@@ -21,23 +21,23 @@ int __rmonSetFault(KKObjectEvent_ *request) {
     return 0;
 }
 
-extern OSMesgQueue D_800D6A60_main;
+extern OSMesgQueue __rmonMQ;
 extern OSMesg D_800C4ED0_main[];
-extern OSThread D_800C4D20_main;
+extern OSThread __rmonIOThread;
 extern u64 rmonIOStack[];
 extern OSMesg D_800C8EF0_main[];
 extern OSMesgQueue D_800C8F10_main;
 void __rmonIOhandler(void);
 
 void __rmonInit(void) {
-    osCreateMesgQueue(&D_800D6A60_main, D_800C4ED0_main, 8);
-    osSetEventMesg(10, &D_800D6A60_main, (OSMesg)2);
-    osSetEventMesg(11, &D_800D6A60_main, (OSMesg)4);
-    osSetEventMesg(12, &D_800D6A60_main, (OSMesg)8);
-    osSetEventMesg(13, &D_800D6A60_main, (OSMesg)0);
-    osCreateThread(&D_800C4D20_main, 0, (void (*)(void *))__rmonIOhandler, NULL, &rmonIOStack[0x800], 255);
+    osCreateMesgQueue(&__rmonMQ, D_800C4ED0_main, 8);
+    osSetEventMesg(10, &__rmonMQ, (OSMesg)2);
+    osSetEventMesg(11, &__rmonMQ, (OSMesg)4);
+    osSetEventMesg(12, &__rmonMQ, (OSMesg)8);
+    osSetEventMesg(13, &__rmonMQ, (OSMesg)0);
+    osCreateThread(&__rmonIOThread, 0, (void (*)(void *))__rmonIOhandler, NULL, &rmonIOStack[0x800], 255);
     osCreatePiManager(150, &D_800C8F10_main, D_800C8EF0_main, 8);
-    osStartThread(&D_800C4D20_main);
+    osStartThread(&__rmonIOThread);
 }
 
 void __rmonPanic(void) {

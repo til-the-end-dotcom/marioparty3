@@ -81,7 +81,7 @@ extern Object *mb1ev_SnowmanModelB;
 
 extern Object* mb1_BankCoinBaseMdl;
 extern Object* mb1_BankCoinMdl[10];
-extern omObjData *D_800CE194_main;
+extern omObjData *omPracticeQuitObj;
 extern event_table_entry mb1_CommonEventTbl[]; //unknown type
 extern event_table_entry mb1_TeresaEventTbl[]; //unknown type
 extern event_table_entry mb1_TurnStatusEventTbl[]; //unknown type

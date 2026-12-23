@@ -8,10 +8,10 @@ typedef struct {
     u8 data[8];
 } __OSContEepromFormat;
 
-extern u8 D_800D0470_main[];
+extern u8 __osEepPifRam[];
 extern s32 D_800D04AC_main;
 extern s32 D_800D2004_main;
-extern u8 D_800D1F58_main;
+extern u8 __osContLastCmd;
 void __osPackEepReadData(u8 address);
 s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data);
 void __osSiGetAccess(void);
@@ -21,7 +21,7 @@ s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
     s32 ret = 0;
     int i = 0;
     u16 type;
-    u8 *ptr = (u8 *)&D_800D0470_main;
+    u8 *ptr = (u8 *)&__osEepPifRam;
     OSContStatus sdata;
     __OSContEepromFormat eepromformat;
 
@@ -50,10 +50,10 @@ s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
         __osEepStatus(mq, &sdata);
     }
     __osPackEepReadData(address);
-    ret = __osSiRawStartDma(OS_WRITE, &D_800D0470_main);
+    ret = __osSiRawStartDma(OS_WRITE, &__osEepPifRam);
     osRecvMesg(mq, NULL, OS_MESG_BLOCK);
-    ret = __osSiRawStartDma(OS_READ, &D_800D0470_main);
-    D_800D1F58_main = 4;
+    ret = __osSiRawStartDma(OS_READ, &__osEepPifRam);
+    __osContLastCmd = 4;
     osRecvMesg(mq, NULL, OS_MESG_BLOCK);
     for (i = 0; i < 4; i++) {
         ptr++;
@@ -71,7 +71,7 @@ s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
 
 // libultra __osPackEepReadData.
 void __osPackEepReadData(u8 address) {
-    u8 *ptr = (u8 *)&D_800D0470_main;
+    u8 *ptr = (u8 *)&__osEepPifRam;
     __OSContEepromFormat eepromformat;
     int i;
 

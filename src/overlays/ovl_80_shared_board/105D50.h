@@ -4,7 +4,7 @@
 #include "common.h"
 #include "game/board.h"
 
-extern u32 *D_80101734_shared_board[];
+extern u32 *mbCharMotTbl[];
 
 s16 MBPlayerTurnGet(void);
 GW_PLAYER *MBPlayerGet(s32 playerNo);

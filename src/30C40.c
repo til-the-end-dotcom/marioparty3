@@ -13,7 +13,7 @@ typedef struct UnkStruct_800D59F8 {
     /* 0x12 */ char unk12[2];
 } UnkStruct_800D59F8; // size: 0x14
 
-extern UnkStruct_800D59F8 *D_800D59F8_main;
+extern UnkStruct_800D59F8 *HuVtxAnmTbl;
 void HuVtxAnmKill(s32 id);
 void *HuMemAlloc(s32 size);
 
@@ -21,9 +21,9 @@ void *HuMemAlloc(s32 size);
 void HuVtxAnmInit(void) {
     s16 i;
 
-    D_800D59F8_main = HuMemAlloc(0x140);
+    HuVtxAnmTbl = HuMemAlloc(0x140);
     for (i = 0; i < 0x10; i++) {
-        D_800D59F8_main[i].keys = 0;
+        HuVtxAnmTbl[i].keys = 0;
     }
 }
 
@@ -33,14 +33,14 @@ s32 HuVtxAnmCreate(void *file, u8 *data) {
     s16 i;
 
     for (i = 0; i < 16; i++) {
-        if (D_800D59F8_main[i].keys == NULL) {
+        if (HuVtxAnmTbl[i].keys == NULL) {
             break;
         }
     }
     if (i == 16) {
         return -1;
     }
-    entry = &D_800D59F8_main[i];
+    entry = &HuVtxAnmTbl[i];
     entry->file = file;
     entry->data = data;
     entry->frameNum = (data[8] << 8) + data[9];
@@ -52,7 +52,7 @@ s32 HuVtxAnmCreate(void *file, u8 *data) {
 
 // Frees one table entry.
 void HuVtxAnmKill(s32 id) {
-    D_800D59F8_main[id].keys = 0;
+    HuVtxAnmTbl[id].keys = 0;
 }
 
 // Frees every entry.
@@ -60,7 +60,7 @@ void HuVtxAnmKillAll(void) {
     s16 i;
 
     for (i = 0; i < 0x10; i++) {
-        if (D_800D59F8_main[i].keys != 0) {
+        if (HuVtxAnmTbl[i].keys != 0) {
             HuVtxAnmKill(i);
         }
     }
@@ -87,7 +87,7 @@ typedef struct UnkStruct_80030208 {
     /* 0x58 */ UnkStruct_80030208_Unk58 *unk58;
 } UnkStruct_80030208;
 
-extern s16 D_800CDD6A_main;
+extern s16 Hu3DMallocTag;
 
 // Gives a model work buffers holding two decoded key frames, starting from its current vertices.
 void HuVtxAnmWorkCreate(UnkStruct_80030208 *hmf) {
@@ -108,14 +108,14 @@ void HuVtxAnmWorkCreate(UnkStruct_80030208 *hmf) {
         HuMemFree(work);
     }
     count = hmf->vtxNum;
-    work = HuMemAllocTag(sizeof(UnkStruct_80030208_Unk58), D_800CDD6A_main);
+    work = HuMemAllocTag(sizeof(UnkStruct_80030208_Unk58), Hu3DMallocTag);
     hmf->unk58 = work;
     work->count = count;
-    work->pos = pos = HuMemAllocTag(count * 6, D_800CDD6A_main);
-    work->color = color = HuMemAllocTag(count * 3, D_800CDD6A_main);
-    work->pos1 = HuMemAllocTag(count * 6, D_800CDD6A_main);
-    work->color1 = HuMemAllocTag(count * 3, D_800CDD6A_main);
-    work->flags = HuMemAllocTag((count + 7) / 8, D_800CDD6A_main);
+    work->pos = pos = HuMemAllocTag(count * 6, Hu3DMallocTag);
+    work->color = color = HuMemAllocTag(count * 3, Hu3DMallocTag);
+    work->pos1 = HuMemAllocTag(count * 6, Hu3DMallocTag);
+    work->color1 = HuMemAllocTag(count * 3, Hu3DMallocTag);
+    work->flags = HuMemAllocTag((count + 7) / 8, Hu3DMallocTag);
     work->bufKey1 = -1;
     work->bufKey0 = -1;
     work->curBuf = 0;
@@ -183,7 +183,7 @@ void HuVtxAnmExec(UnkStruct_800303C8 *model, f32 frame) {
     }
 }
 
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 void HuVtxAnmKeyDecode(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame);
 
 // Decodes the key frames around `frame` if needed and blends positions and colors between them.
@@ -203,7 +203,7 @@ void HuVtxAnmInterp(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     s8 *c1;
     Vtx_t *vtx;
 
-    entry = &D_800D59F8_main[id];
+    entry = &HuVtxAnmTbl[id];
     work = hmf->work;
     k0 = frame / entry->keyStep;
     if (k0 >= entry->keyNum - 1) {
@@ -244,7 +244,7 @@ void HuVtxAnmInterp(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     c0 = (s8 *)(&work->color)[j];
     p1 = (&work->pos)[(j + 1) & 1];
     c1 = (s8 *)(&work->color)[(j + 1) & 1];
-    vtx = hmf->vtxBuf[D_800D2008_main];
+    vtx = hmf->vtxBuf[Hu3DBufNo];
     count = hmf->vtxNum;
     for (j = 0; j < (s16)count; j++) {
         g = 1.0f - f;
@@ -475,7 +475,7 @@ void HuVtxAnmKeyDecode(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkSt
     work->curBuf = (work->curBuf + 1) & 1;
 }
 
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 
 // The other format: copies the listed vertices of the shape chosen for this frame over the model's.
 void HuVtxAnmShapeExec(UnkStruct_80031324 *hmf, f32 frame) {
@@ -493,12 +493,12 @@ void HuVtxAnmShapeExec(UnkStruct_80031324 *hmf, f32 frame) {
         return;
     }
     src = hmf->vtx;
-    dst = hmf->vtxBuf[D_800D2008_main];
+    dst = hmf->vtxBuf[Hu3DBufNo];
     n = hmf->vtxNum;
     for (i = 0; i < n; i++) {
         *dst++ = *src++;
     }
-    src = hmf->vtxBuf[D_800D2008_main];
+    src = hmf->vtxBuf[Hu3DBufNo];
     if (frame >= hmf->key->frameNum - 1) {
         frame = hmf->key->frameNum - 1;
     }

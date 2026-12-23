@@ -4,7 +4,7 @@
 #include "common.h"
 #include "game/board.h"
 
-extern s32 D_8010197C_shared_board[];
+extern s32 mbItemSprFileTbl[];
 extern s16 mbItemCursorGrpId;
 
 void MBStatusInit(void); //start MBStatusMain process
@@ -49,8 +49,8 @@ void MBStatusScaleSet(s32 playerNo, f32 xScale, f32 yScale);
 void MBStatusShrink(s32 playerNo);
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 void MBStatusGrow(s32 playerNo);
-void func_800F70F8_shared_board(void);
-void func_800F7108_shared_board(void);
+void MBStatusItemIconShow(void);
+void MBStatusItemIconHide(void);
 void MBStatusVsPlayerSet(s32 playerNo1, s32 playerNo2);
 
 #endif //_ovl_80_106A50

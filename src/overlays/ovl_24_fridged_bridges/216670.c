@@ -14,7 +14,7 @@ void fridgedBridges_OverlayMain(void) {
     omInitObjMan(60, 0);
     omSysObjInit();
     Hu3DAnimInit(16);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     CharVoiceInit();
     omCameraInitMulti(4);
     omCameraViewAddMulti(4);
@@ -61,8 +61,8 @@ void fridgedBridges_OverlayMain(void) {
         omSetStatBit(o, 0xA0);
     }
     MgFlowInit(fridgedBridges_FlowData);
-    D_800EB930_minigame = 46;
-    D_800EB932_minigame = 30;
+    MgFlowMusicNo = 46;
+    MgFlowMusicTime = 30;
     omMakeGroup(0, 4);
     fridgedBridges_PlayerObjs = omGetGroupMemberList(0);
     omAddObj(20, 6, 9, 0, (void (*)(omObjData *))fridgedBridges_Player1Create);
@@ -182,7 +182,7 @@ void fridgedBridges_SeaScroll(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+        if ((u16)omPauseChk() + omAllPauseF == 0) {
             fridgedBridges_SeaScrollPos[i].u += 0.1f;
             fridgedBridges_SeaScrollPos[i].v += 0.1f;
         }
@@ -237,14 +237,14 @@ void fridgedBridges_PlayerInit(omObjData *obj, s16 player) {
     data->bumpTimer = 0;
     data->cpuReverseTimer = 0;
     chr = GwPlayer[player].chr;
-    dir = D_800A178C_main[chr][0];
-    obj->model[0] = ModelRead3(dir | D_800A178C_main[chr][1], 0x20699);
+    dir = CharModelFileTbl[chr][0];
+    obj->model[0] = ModelRead3(dir | CharModelFileTbl[chr][1], 0x20699);
     omSetTra(obj, fridgedBridges_StartPos[player].x, fridgedBridges_StartPos[player].y, fridgedBridges_StartPos[player].z);
     obj->model[1] = ModelRead2(9, 0xA89);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     obj->model[2] = ModelRead3(0x450011, 0xA9D);
     obj->model[3] = ModelRead3(0x450012, 0x69D);
-    obj->model[4] = ModelRead3(dir | D_800A178C_main[chr][2], 0x2068D);
+    obj->model[4] = ModelRead3(dir | CharModelFileTbl[chr][2], 0x2068D);
     HuCharTexAnimLoad(obj->model[4], 2, chr, HuCharDataIdTableGet(chr, 2, 0));
     Hu3DModelDynamicFree(obj->model[4]);
     obj->model[5] = HuSprAnimDataLoad(HuCharDataIdTableGet(chr, 2, 1));
@@ -297,8 +297,8 @@ void fridgedBridges_PlayerMove(omObjData *obj) {
     pad = GwPlayer[data->player].pad;
     if ((u8)MgFlowStateGet() == 2) {
         if (!(GwPlayer[data->player].stat & 1)) {
-            stickX = D_800CBB6E_main[pad];
-            stickY = D_800D20A1_main[pad];
+            stickX = HuPadStkX[pad];
+            stickY = HuPadStkY[pad];
         } else {
             fridgedBridges_CpuStickGet(obj, &stickX, &stickY);
         }
@@ -1158,7 +1158,7 @@ void fridgedBridges_Result(omObjData *obj) {
                                    fridgedBridges_PlayerObjs[fridgedBridges_Winner]->model[5]);
                 Hu3DMotionShiftSet(fridgedBridges_PlayerObjs[fridgedBridges_Winner]->model[0],
                                    HmfModelData[fridgedBridges_PlayerObjs[fridgedBridges_Winner]->motion[5]].unk02, 0, 6, 0);
-                CharVoicePlay(D_800A178C_main[GwPlayer[fridgedBridges_Winner].chr][0] | 0x2F);
+                CharVoicePlay(CharModelFileTbl[GwPlayer[fridgedBridges_Winner].chr][0] | 0x2F);
                 fridgedBridges_ResultState = 5;
                 for (i = 0; i < 4; i++) {
                     winner = fridgedBridges_PlayerObjs[i];
@@ -1225,8 +1225,8 @@ s32 fridgedBridges_GroundCheck(omObjData *obj, FridgedHit *hit) {
         hit->type[i] = 0xFFFF;
         model = fridgedBridges_CourseObj->model[data->player];
         verts = HmfModelData[model].hmf->unk50;
-        Hu3DGridHitCheck(model, D_800EBEB0_minigame, fridgedBridges_PointInFaceCallback, &pos);
-        face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+        Hu3DGridHitCheck(model, MgFaceList, fridgedBridges_PointInFaceCallback, &pos);
+        face = Hu3DGridHitListNext(MgFaceList);
         while (face != NULL) {
             height = HuFaceHeightGet(x, y, z, verts, face);
             if (height > best) {
@@ -1237,15 +1237,15 @@ s32 fridgedBridges_GroundCheck(omObjData *obj, FridgedHit *hit) {
                     data->groundType = hit->type[8];
                 }
             }
-            face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+            face = Hu3DGridHitListNext(MgFaceList);
         }
         for (j = 0; j < data->piecesPlaced; j++) {
             pos.x = x - fridgedBridges_BridgePos[data->player][j].x;
             pos.z = z - fridgedBridges_BridgePos[data->player][j].z;
             model = fridgedBridges_BridgesObj->model[data->player * 5 + 1 + j];
             verts = HmfModelData[model].hmf->unk50;
-            Hu3DGridHitCheck(model, D_800EBEB0_minigame, fridgedBridges_PointInFaceCallback, &pos);
-            face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+            Hu3DGridHitCheck(model, MgFaceList, fridgedBridges_PointInFaceCallback, &pos);
+            face = Hu3DGridHitListNext(MgFaceList);
             while (face != NULL) {
                 height = HuFaceHeightGet(x, y, z, verts, face);
                 if (height > best) {
@@ -1256,7 +1256,7 @@ s32 fridgedBridges_GroundCheck(omObjData *obj, FridgedHit *hit) {
                         data->groundType = hit->type[8];
                     }
                 }
-                face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+                face = Hu3DGridHitListNext(MgFaceList);
             }
         }
         if (best == -10000.0f) {

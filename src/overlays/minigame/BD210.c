@@ -10,7 +10,7 @@ typedef struct {
     /* 0x20 */ s32 state;
 } MgModelObjData;
 
-extern s16 D_800EBE00_minigame[4];
+extern s16 MgModelObjModels[4];
 
 typedef struct MgObjCallbacks {
     /* 0x00 */ s32 unk00;
@@ -53,14 +53,14 @@ void MgModelObjUpdate(omObjData *);
 void MgModelObjShadowUpdate(omObjData *);
 
 s32 MgModelObjPartUpdate(omObjData *);
-extern D_800CCF58_main_Struct *D_800CCF58_main;
+extern D_800CCF58_main_Struct *Hu3DMotionData;
 
 // Forgets the shared models.
 void MgModelObjDataInit(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800EBE00_minigame[i] = -1;
+        MgModelObjModels[i] = -1;
     }
 }
 
@@ -192,7 +192,7 @@ typedef struct SprModelEntry {
     /* 0x02 */ u8 pad[0x22];
 } SprModelEntry;
 
-extern SprModelEntry *D_800CBB60_main;
+extern SprModelEntry *HmfSprData;
 s16 ModelRead2(s32, s32);
 u16 SprModelRead(s32, s32, u8);
 u16 HmfSprModelLink(s16, u16);
@@ -210,26 +210,26 @@ void MgModelObjInit(omObjData *obj) {
     s16 back;
     s32 i;
 
-    if (D_800EBE00_minigame[0] < 0) {
-        D_800EBE00_minigame[0] = model = ModelRead3(0x1C, work->modelAttr);
+    if (MgModelObjModels[0] < 0) {
+        MgModelObjModels[0] = model = ModelRead3(0x1C, work->modelAttr);
     } else {
-        model = Hu3DModelLink(D_800EBE00_minigame[0]);
+        model = Hu3DModelLink(MgModelObjModels[0]);
     }
     obj->model[0] = model;
     Hu3DMotionAttrChange(model, 1, 1);
-    if (D_800EBE00_minigame[1] < 0) {
-        D_800EBE00_minigame[1] = model = ModelRead2((work->shadowType != 0 ? 9 : 0) | 1, work->shadowAttr);
+    if (MgModelObjModels[1] < 0) {
+        MgModelObjModels[1] = model = ModelRead2((work->shadowType != 0 ? 9 : 0) | 1, work->shadowAttr);
     } else {
-        model = Hu3DModelLink(D_800EBE00_minigame[1]);
+        model = Hu3DModelLink(MgModelObjModels[1]);
     }
     obj->model[1] = model;
-    if (D_800EBE00_minigame[2] < 0) {
-        D_800EBE00_minigame[2] = spr = SprModelRead(0xC, work->sprAttr | 4, 8);
+    if (MgModelObjModels[2] < 0) {
+        MgModelObjModels[2] = spr = SprModelRead(0xC, work->sprAttr | 4, 8);
     } else {
-        spr = HmfSprModelLink(D_800EBE00_minigame[2], 8);
+        spr = HmfSprModelLink(MgModelObjModels[2], 8);
     }
     work->sprNos[2] = spr;
-    model = D_800CBB60_main[spr].model;
+    model = HmfSprData[spr].model;
     obj->model[2] = model;
     Hu3DModelAttrChange(model, 4, 4);
     HmfSprAlphaSet(spr, 0xC0);
@@ -240,20 +240,20 @@ void MgModelObjInit(omObjData *obj) {
     front = 3;
     back = 13;
     for (i = 0; i < 10; i++, front++, back++) {
-        if (D_800EBE00_minigame[3] < 0) {
-            D_800EBE00_minigame[3] = spr = SprModelRead(0xA, work->sprAttr, 8);
+        if (MgModelObjModels[3] < 0) {
+            MgModelObjModels[3] = spr = SprModelRead(0xA, work->sprAttr, 8);
         } else {
-            spr = HmfSprModelLink(D_800EBE00_minigame[3], 8);
+            spr = HmfSprModelLink(MgModelObjModels[3], 8);
         }
         work->sprNos[front] = spr;
-        model = D_800CBB60_main[spr].model;
+        model = HmfSprData[spr].model;
         obj->model[front] = model;
         Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
         Hu3DModelAttrChange(model, 4, 4);
-        spr = HmfSprModelLink(D_800EBE00_minigame[3], 8);
+        spr = HmfSprModelLink(MgModelObjModels[3], 8);
         work->sprNos[back] = spr;
-        model = D_800CBB60_main[spr].model;
+        model = HmfSprData[spr].model;
         obj->model[back] = model;
         Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
@@ -430,7 +430,7 @@ void MgModelObjUpdate(omObjData *obj) {
             case 2:
                 time = HmfModelData[model].unk40;
                 motion = HmfModelData[model].unk02;
-                if (D_800CCF58_main[motion].unk02 <= time) {
+                if (Hu3DMotionData[motion].unk02 <= time) {
                     work->state = 3;
                     part = work->parts;
                     delay = 0;

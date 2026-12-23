@@ -10,31 +10,31 @@
 
 // Scrolling around the board with the camera ("view map").
 
-extern omObjData* D_801056C0_shared_board;
-extern UnkBoard8* D_801056C4_shared_board;
-extern Object* D_801056D8_shared_board[];
-extern f32 D_801056E8_shared_board;
+extern omObjData* mbMapArrowObj;
+extern UnkBoard8* mbMapArrowWork;
+extern Object* mbMapViewPlayerObj[];
+extern f32 mbMapScrollSaveZoom;
 
 // start of 113750 .data section
 f32 D_80101E90_shared_board[] = {
     0.9f, 0.9f, 1.2f, 1.1f, 1.1f, 1.5f, 0.9f, 1.2f,
 };
 
-s16 D_80101EB0_shared_board[MB_MAX_PLAYERS][2] = {
+s16 mbMapScrollArrowPosTbl[MB_MAX_PLAYERS][2] = {
     { 34, 128 },
     { 286, 128 },
     { 160, 24 },
     { 160, 216 }
 };
 
-s16 D_80101EC0_shared_board[MB_MAX_PLAYERS][2] = {
+s16 mbMapArrowStartPosTbl[MB_MAX_PLAYERS][2] = {
     {0x0092, 0x0080},
     {0x00AE, 0x0080},
     {0x00A0, 0x006C},
     {0x00A0, 0x0084}
 };
 
-s16 D_80101ED0_shared_board[MB_MAX_PLAYERS][2] = {
+s16 mbMapScrollArrowSpeedTbl[MB_MAX_PLAYERS][2] = {
     { -16, 0 },
     { 16, 0 },
     { 0, -12 },
@@ -67,40 +67,40 @@ s32 D_80101F10_shared_board[] = {
     0x001300CE
 };
 
-extern s16 D_801056C8_shared_board[][2];
-extern Vec2f D_801056EC_shared_board;
+extern s16 mbMapArrowPos[][2];
+extern Vec2f mbMapScrollSavePos;
 
 // Slide the four arrows out to their places near the screen edges.
 static void sMBMapScrollArrowMain(omObjData* obj) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        D_801056C8_shared_board[i][0] += D_80101ED0_shared_board[i][0];
-        D_801056C8_shared_board[i][1] += D_80101ED0_shared_board[i][1];
+        mbMapArrowPos[i][0] += mbMapScrollArrowSpeedTbl[i][0];
+        mbMapArrowPos[i][1] += mbMapScrollArrowSpeedTbl[i][1];
 
-        if (D_80101ED0_shared_board[i][0] < 0) {
-            if (D_801056C8_shared_board[i][0] < D_80101EB0_shared_board[i][0]) {
-                D_801056C8_shared_board[i][0] = D_80101EB0_shared_board[i][0];
+        if (mbMapScrollArrowSpeedTbl[i][0] < 0) {
+            if (mbMapArrowPos[i][0] < mbMapScrollArrowPosTbl[i][0]) {
+                mbMapArrowPos[i][0] = mbMapScrollArrowPosTbl[i][0];
             }
         }
 
-        if (D_80101ED0_shared_board[i][0] > 0) {
-            if (D_801056C8_shared_board[i][0] > D_80101EB0_shared_board[i][0]) {
-                D_801056C8_shared_board[i][0] = D_80101EB0_shared_board[i][0];
+        if (mbMapScrollArrowSpeedTbl[i][0] > 0) {
+            if (mbMapArrowPos[i][0] > mbMapScrollArrowPosTbl[i][0]) {
+                mbMapArrowPos[i][0] = mbMapScrollArrowPosTbl[i][0];
             }
         }
 
-        if (D_80101ED0_shared_board[i][1] < 0) {
-            if (D_801056C8_shared_board[i][1] < D_80101EB0_shared_board[i][1]) {
-                D_801056C8_shared_board[i][1] = D_80101EB0_shared_board[i][1];
+        if (mbMapScrollArrowSpeedTbl[i][1] < 0) {
+            if (mbMapArrowPos[i][1] < mbMapScrollArrowPosTbl[i][1]) {
+                mbMapArrowPos[i][1] = mbMapScrollArrowPosTbl[i][1];
             }
         }
 
-        if (D_80101ED0_shared_board[i][1] > 0) {
-            if (D_801056C8_shared_board[i][1] > D_80101EB0_shared_board[i][1]) {
-                D_801056C8_shared_board[i][1] = D_80101EB0_shared_board[i][1];
+        if (mbMapScrollArrowSpeedTbl[i][1] > 0) {
+            if (mbMapArrowPos[i][1] > mbMapScrollArrowPosTbl[i][1]) {
+                mbMapArrowPos[i][1] = mbMapScrollArrowPosTbl[i][1];
             }
         }
-        HuSprPosSet(D_801056C4_shared_board->spriteGroup, i, D_801056C8_shared_board[i][0], D_801056C8_shared_board[i][1]);
+        HuSprPosSet(mbMapArrowWork->spriteGroup, i, mbMapArrowPos[i][0], mbMapArrowPos[i][1]);
     }
 }
 
@@ -110,7 +110,7 @@ static UnkBoard8* sMBMapScrollArrowCreate(void) {
     void* data;
 
     arrows = MBSprSetCreate(5, 0);
-    D_801056C4_shared_board = arrows;
+    mbMapArrowWork = arrows;
     data = DataRead(0x1301D4);
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -118,20 +118,20 @@ static UnkBoard8* sMBMapScrollArrowCreate(void) {
         HuSprResSet(arrows->spriteGroup, i, arrows->model[i], 0);
         HuSprPriSet(arrows->spriteGroup, i, 0U);
         HuSprAttrSet(arrows->spriteGroup, i, 0x8000);
-        HuSprPosSet(arrows->spriteGroup, i, D_80101EC0_shared_board[i][0], D_80101EC0_shared_board[i][1]);
-        D_801056C8_shared_board[i][0] = D_80101EC0_shared_board[i][0];
-        D_801056C8_shared_board[i][1] = D_80101EC0_shared_board[i][1];
+        HuSprPosSet(arrows->spriteGroup, i, mbMapArrowStartPosTbl[i][0], mbMapArrowStartPosTbl[i][1]);
+        mbMapArrowPos[i][0] = mbMapArrowStartPosTbl[i][0];
+        mbMapArrowPos[i][1] = mbMapArrowStartPosTbl[i][1];
         HuSprZRotSet(arrows->spriteGroup, i, D_80101EE0_shared_board[i]);
     }
 
     DataClose(data);
-    D_801056C0_shared_board = omAddObj(0x1000, 0U, 0U, -1, sMBMapScrollArrowMain);
-    omSetStatBit(D_801056C0_shared_board, 0x20);
+    mbMapArrowObj = omAddObj(0x1000, 0U, 0U, -1, sMBMapScrollArrowMain);
+    omSetStatBit(mbMapArrowObj, 0x20);
     return arrows;
 }
 
 static void sMBMapScrollArrowKill(UnkBoard8* arrows) {
-    omDelObj(D_801056C0_shared_board);
+    omDelObj(mbMapArrowObj);
     MBSprSetKill(arrows);
 }
 
@@ -157,20 +157,20 @@ void MBPlayerMapModelSet(void) {
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBPlayerGet(i);
         if (GwPlayer[i].itemTurn != 0) {
-            D_801056D8_shared_board[i] = MBModelFileCreate(D_80101F10_shared_board[player->chr], 9, 1.0f, D_80101E90_shared_board[player->chr], NULL);
+            mbMapViewPlayerObj[i] = MBModelFileCreate(D_80101F10_shared_board[player->chr], 9, 1.0f, D_80101E90_shared_board[player->chr], NULL);
         } else {
-            D_801056D8_shared_board[i] = MBModelFileCreate(D_80101EF0_shared_board[player->chr], 9, 1.0f, D_80101E90_shared_board[player->chr], NULL);
+            mbMapViewPlayerObj[i] = MBModelFileCreate(D_80101EF0_shared_board[player->chr], 9, 1.0f, D_80101E90_shared_board[player->chr], NULL);
         }
 
-        Hu3DModelScaleSet(D_801056D8_shared_board[i]->omObj1->model[0], 0.0f, 0.0f, 0.0f);
-        Hu3DModelScaleSet(D_801056D8_shared_board[i]->omObj2->model[0], 0.0f, 0.0f, 0.0f);
+        Hu3DModelScaleSet(mbMapViewPlayerObj[i]->omObj1->model[0], 0.0f, 0.0f, 0.0f);
+        Hu3DModelScaleSet(mbMapViewPlayerObj[i]->omObj2->model[0], 0.0f, 0.0f, 0.0f);
     }
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBPlayerGet(i);
         model = player->player_obj;
-        player->player_obj = D_801056D8_shared_board[i];
-        D_801056D8_shared_board[i] = model;
+        player->player_obj = mbMapViewPlayerObj[i];
+        mbMapViewPlayerObj[i] = model;
     }
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -180,12 +180,12 @@ void MBPlayerMapModelSet(void) {
     
     HuPrcVSleep();
 
-    if (D_801011FC_shared_board != NULL) {
-        MBModelDispOff(D_801011FC_shared_board);
+    if (mbKSuitModel != NULL) {
+        MBModelDispOff(mbKSuitModel);
     }
     
     for (i = 0; i < MB_MAX_PLAYERS; i++){
-        MBModelDispOff(D_801056D8_shared_board[i]);
+        MBModelDispOff(mbMapViewPlayerObj[i]);
     }
 }
 
@@ -198,8 +198,8 @@ void MBPlayerMapModelReset(void) {
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBPlayerGet(i);
         model = player->player_obj;
-        player->player_obj = D_801056D8_shared_board[i];
-        D_801056D8_shared_board[i] = model;
+        player->player_obj = mbMapViewPlayerObj[i];
+        mbMapViewPlayerObj[i] = model;
     }
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -207,11 +207,11 @@ void MBPlayerMapModelReset(void) {
         if (GwPlayer[i].itemTurn == 0) {
             MBModelDispOn(player->player_obj);
         }
-        MBModelKill(D_801056D8_shared_board[i]);
+        MBModelKill(mbMapViewPlayerObj[i]);
     }
     
-    if (D_801011FC_shared_board != NULL) {
-        MBModelDispOn(D_801011FC_shared_board);
+    if (mbKSuitModel != NULL) {
+        MBModelDispOn(mbKSuitModel);
     }
 }
 
@@ -268,19 +268,19 @@ static void sMBMapScrollProc(void) {
         MBCameraPos2DGet(&pos);
         hideMask = MBCameraPos2DSet(&pos);
         sMBMapScrollArrowDispSet(arrows, hideMask);
-        if (D_800D5546_main[padNo] & 0x200) {
+        if (ContBtn[padNo] & 0x200) {
             pos.x -= 16.0f;
             moveTimer = 0xF;
         }
-        if (D_800D5546_main[padNo] & 0x100) {
+        if (ContBtn[padNo] & 0x100) {
             pos.x += step;
             moveTimer = 0xF;
         }
-        if (D_800D5546_main[padNo] & 0x800) {
+        if (ContBtn[padNo] & 0x800) {
             pos.y -= step;
             moveTimer = 0xF;
         }
-        if (D_800D5546_main[padNo] & 0x400) {
+        if (ContBtn[padNo] & 0x400) {
             pos.y += step;
             moveTimer = 0xF;
         }
@@ -299,7 +299,7 @@ static void sMBMapScrollProc(void) {
         if (mbCameraBtnF == 0) {
             break;
         }
-        if (D_800C9520_main[padNo] & 0xE010) {
+        if (ContBtnDown[padNo] & 0xE010) {
             break;
         }
     }       
@@ -318,8 +318,8 @@ static void sMBMapScrollProc(void) {
         scrollDiv = MBCameraScrollDivGet();
         MBCameraScrollDivSet(1.0f);
         MBBackDecodeFast();
-        MBCameraZoomSet(D_801056E8_shared_board);
-        MBCameraPos2DSet(&D_801056EC_shared_board);
+        MBCameraZoomSet(mbMapScrollSaveZoom);
+        MBCameraPos2DSet(&mbMapScrollSavePos);
         HuPrcVSleep();
         MBCameraScrollDivSet(scrollDiv);
         
@@ -359,9 +359,9 @@ void MBMapScrollExec(s32 padNo) {
     Process* parent;
     Process* proc;
 
-    D_801056E8_shared_board = MBCameraZoomGet();
-    MBCameraPos2DGet(&D_801056EC_shared_board);
-    D_800CB99C_main = 1;
+    mbMapScrollSaveZoom = MBCameraZoomGet();
+    MBCameraPos2DGet(&mbMapScrollSavePos);
+    HuWinPauseF = 1;
     omAllPause();
     MBBackDecodeSlow();
     proc = omAddPrcObj(sMBMapScrollFollowProc, 0x1005, 0, 0);
@@ -376,6 +376,6 @@ void MBMapScrollExec(s32 padNo) {
     HuPrcChildLink(parent, proc);
     HuPrcChildWait();
     omAllResume();
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
     MBBackDecodeFast();
 }

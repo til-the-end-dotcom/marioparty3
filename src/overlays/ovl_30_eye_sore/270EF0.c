@@ -65,10 +65,10 @@ void eyeSore_ClearPool(void) {
 
 // Clears one player's controller input. Nothing in this overlay calls it.
 void eyeSore_ClearInput(s32 playerNo) {
-    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
-    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
-    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
-    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
+    HuPadBtn[GwPlayer[playerNo].pad] = 0;
+    HuPadBtnDown[GwPlayer[playerNo].pad] = 0;
+    HuPadStkX[GwPlayer[playerNo].pad] = 0;
+    HuPadStkY[GwPlayer[playerNo].pad] = 0;
 }
 
 // Debug print of a zoom and angle. Nothing in this overlay calls it.
@@ -277,8 +277,8 @@ void eyeSore_ChangeMotion(omObjData *obj, s8 motion) {
 // Moves a human player from the stick.
 void eyeSore_MovePlayer(omObjData *obj) {
     u8 pad = obj->work[3];
-    s16 x = D_800CBB6E_main[pad];
-    s8 stickY = D_800D20A1_main[pad];
+    s16 x = HuPadStkX[pad];
+    s8 stickY = HuPadStkY[pad];
     s16 y = -stickY;
     f32 dist;
     f32 speed;
@@ -537,7 +537,7 @@ void eyeSore_UpdateKnockback(omObjData *obj) {
             eyeSore_ChangeMotion(obj, 4);
         }
         if (runner->frame >= 31) {
-            if (eyeSore_GamePhase >= 3 || D_800CBB6E_main[pad] + D_800D20A1_main[pad] != 0 || runner->comF != 0) {
+            if (eyeSore_GamePhase >= 3 || HuPadStkX[pad] + HuPadStkY[pad] != 0 || runner->comF != 0) {
                 runner->reaction = 0;
                 runner->frame = 0;
                 runner->comAction = 0;
@@ -619,7 +619,7 @@ void eyeSore_UpdateDizzy(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[5], 4, 4);
         eyeSore_ChangeMotion(obj, 4);
     } else if (runner->frame >= 65) {
-        if (eyeSore_GamePhase >= 3 || D_800CBB6E_main[pad] + D_800D20A1_main[pad] != 0 || runner->comF != 0) {
+        if (eyeSore_GamePhase >= 3 || HuPadStkX[pad] + HuPadStkY[pad] != 0 || runner->comF != 0) {
             runner->reaction = 0;
             runner->frame = 0;
             runner->comAction = 0;
@@ -813,10 +813,10 @@ void eyeSore_InitPlayer(omObjData *obj) {
     EyeSoreRunner *runner = &eyeSore_Runners[playerNo];
     EyeSorePlayerSlot *slot = &eyeSore_PlayerSlots[playerNo];
     u16 chr = GwPlayer[playerNo].chr;
-    s32 dirFile = D_800A178C_main[chr][0];
+    s32 dirFile = CharModelFileTbl[chr][0];
     u16 i;
 
-    obj->model[0] = ModelRead3(dirFile | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[0] = ModelRead3(dirFile | CharModelFileTbl[chr][2], 0x2A9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 2));
@@ -1464,7 +1464,7 @@ void eyeSore_WaitExitFade(omObjData *obj) {
 
 // Fades out when practice is quit.
 void eyeSore_CheckPracticeQuit(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = eyeSore_WaitExitFade;
         HuAudSeqFadeOut(30);
@@ -1580,9 +1580,9 @@ void eyeSore_Init(void) {
     HmfLightDirSet(0, -33.0f, 0.0f, 115.0f);
     HmfLightDirSet(1, -33.0f, 0.0f, 115.0f);
     HmfLightDirSet(2, -33.0f, 0.0f, 115.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(eyeSore_PreloadChars, 0);
     GMesPreload(eyeSore_PreloadChars, 1);
     omAddObj(1000, 0, 0, -1, eyeSore_InitGame);

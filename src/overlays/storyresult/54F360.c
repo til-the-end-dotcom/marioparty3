@@ -13,7 +13,7 @@ extern u8 storyResult_ColorCycleList[];
 extern u8 storyResult_ColorCycleList2[];
 extern u8 storyResult_GradeColorList[][3];
 extern StoryResultWinDef storyResult_WinDefList[];
-extern s16 D_800D6B62_main;
+extern s16 HuWinPri;
 
 void storyResult_SprMemberSet(s16, s16, s16, s16, s16, s16);
 s16 storyResult_ChartPageShow(s16, StoryResultWork *);
@@ -38,7 +38,7 @@ s16 storyResult_GradeTallyShowFor(s32, u8, u8 *);
 
 s16 MgStoryRankTotalGet(s16);
 void MgStoryNextAskProc(void);
-extern s16 D_800EBAF0_minigame;
+extern s16 MgStoryPadNo;
 
 void storyResult_CameraProc(void);
 void storyResult_RecordScreenProc(void);
@@ -207,7 +207,7 @@ void storyResult_StageResultProc(void) {
     espPosSet(spr, x, y);
     espColorSet(spr, 0, 0, 0);
     espTPLvlSet(spr, 0x40);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     fade = InitEspriteSlot(espFileLoad(0x150001), 0, 1);
     espPriSet(fade, 0x258);
     espPosSet(fade, x, y + 0x54);
@@ -408,18 +408,18 @@ void storyResult_RecordProc(void) {
     wave = 0;
     waveStep = 0;
     while (TRUE) {
-        if (D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x8000) {
+        if (HuPadBtnDown[*(s16 *)&storyResult_PadNo] & 0x8000) {
             HuAudFXPlay(2);
             break;
         }
         if (arg->state == 0) {
-            if ((D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x100) || D_800CBB6E_main[*(s16 *)&storyResult_PadNo] >= 31) {
+            if ((HuPadBtnDown[*(s16 *)&storyResult_PadNo] & 0x100) || HuPadStkX[*(s16 *)&storyResult_PadNo] >= 31) {
                 HuAudFXPlay(1);
                 arg->state = 3;
                 wave = 180;
                 waveStep = -22;
                 side = 1;
-            } else if ((D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x200) || D_800CBB6E_main[*(s16 *)&storyResult_PadNo] < -30) {
+            } else if ((HuPadBtnDown[*(s16 *)&storyResult_PadNo] & 0x200) || HuPadStkX[*(s16 *)&storyResult_PadNo] < -30) {
                 HuAudFXPlay(1);
                 arg->state = 4;
                 wave = 180;
@@ -555,7 +555,7 @@ Process *storyResult_RecordProcCreate(s16 *out, s16 player) {
     }
     _SetFlag(0x1E);
     *out = player;
-    D_800EBAF0_minigame = storyResult_PadNo;
+    MgStoryPadNo = storyResult_PadNo;
     prc = omAddPrcObj(storyResult_RecordProc, 0x4000, 0x800, 0);
     prc->user_data = out;
     return prc;
@@ -565,7 +565,7 @@ Process *storyResult_RecordProcCreate(s16 *out, s16 player) {
 void storyResult_RecordScreenProc(void) {
     s16 sp10;
 
-    D_800CD280_main = 0;
+    Hu3DBGColorF = 0;
     storyResult_CameraSet(&storyResult_CameraDefList[0]);
     storyResult_BackBoardF = 1;
     MBDBackArchiveInit(hvq_data_ROM_START);
@@ -599,7 +599,7 @@ Process *storyResult_NextAskCreate(s16 *handle, s16 id) {
         return NULL;
     }
     *handle = id;
-    D_800EBAF0_minigame = 0;
+    MgStoryPadNo = 0;
     process = omAddPrcObj(MgStoryNextAskProc, 0x4000, 0x800, 0);
     process->user_data = handle;
     return process;
@@ -612,7 +612,7 @@ void storyResult_DebugScreenProc(void) {
     s32 i;
     s32 j;
     s16 v;
-    D_800CD280_main = 0;
+    Hu3DBGColorF = 0;
     storyResult_CameraSet(storyResult_CameraDefList);
     spr = InitEspriteSlot(espFileLoad(0x140067), 0, 0);
     espAttrSet(spr, 0x4000);
@@ -652,13 +652,13 @@ void storyResult_DebugScreenProc(void) {
         }
     }
     i = 0;
-    if (D_800CDA7C_main[0] & 4) {
+    if (HuPadBtn[0] & 4) {
         i |= 1;
     }
-    if (D_800CDA7C_main[0] & 1) {
+    if (HuPadBtn[0] & 1) {
         i |= 2;
     }
-    if (D_800CDA7C_main[0] & 8) {
+    if (HuPadBtn[0] & 8) {
         i |= 4;
     }
     storyResult_NextAskCreate(&status, i);
@@ -1038,7 +1038,7 @@ void storyResult_ChartProc(void) {
         px = arg->x + (s16)(i * 12 - 24);
         storyResult_SprMemberSet(work->grp2, i, work->spr2, 0x4B0, px, y);
     }
-    D_800D6B62_main = 0x190;
+    HuWinPri = 0x190;
     p = work->win;
     q = work->winFlag;
     x = arg->x;

@@ -169,9 +169,9 @@ typedef struct MsetupSparkleCount {
     /* 0x3A */ s16 num;
 } MsetupSparkleCount;
 
-extern TextWindow *D_800CC69C_main;
+extern TextWindow *HuWinData;
 
-extern s8 D_800CBB6E_main[];
+extern s8 HuPadStkX[];
 
 // Create a model whose parts circle and rise, updated by msetup_SwirlUpdate.
 s16 msetup_SwirlCreate(s32 dataNum, s32 attr) {

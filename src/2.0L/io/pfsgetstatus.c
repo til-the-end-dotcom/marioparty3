@@ -15,8 +15,8 @@ typedef struct {
 } UnkPfsPifRam;
 
 extern UnkPfsPifRam __osPfsPifRam;
-extern u8 D_800D1F58_main;
-extern u8 D_800A4204_main;
+extern u8 __osContLastCmd;
+extern u8 __osPfsInodeCacheBank;
 void __osPfsRequestOneChannel(int channel, u8 cmd);
 void __osPfsGetOneChannelData(int channel, OSContStatus *data);
 
@@ -25,7 +25,7 @@ s32 __osPfsGetStatus(OSMesgQueue *queue, int channel) {
     OSContStatus data;
     OSMesg dummy;
 
-    D_800A4204_main = 250;
+    __osPfsInodeCacheBank = 250;
     __osPfsRequestOneChannel(channel, 0);
     ret = __osSiRawStartDma(OS_WRITE, &__osPfsPifRam);
     osRecvMesg(queue, &dummy, OS_MESG_BLOCK);
@@ -47,7 +47,7 @@ void __osPfsRequestOneChannel(int channel, u8 cmd) {
     __OSContRequesFormatShort requestformat;
     int i;
 
-    D_800D1F58_main = 0xFE;
+    __osContLastCmd = 0xFE;
     __osPfsPifRam.pifstatus = 1;
     ptr = (u8 *)&__osPfsPifRam;
     requestformat.txsize = 1;

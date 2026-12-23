@@ -23,16 +23,16 @@ typedef HuMallocHeader *(*HuAllocFunc)(u32 size);
 typedef void (*HuFreeFunc)(void* ptr);
 
 extern s16 gHuMemIsDirty;
-extern s16 D_800A08A2_main;
+extern s16 HuMemDebugCnt;
 
 extern s16 D_800C993C_main;
-extern void* D_800C9950_main[];
+extern void* HuMemDebugTbl[];
 
 extern HuMallocHeader* gLastMallocBlock;
 extern HuFreeFunc gFreeFunc;
 extern HuMallocHeader* gLastFreedBlock;
-extern u8 D_800D1FF0_main;
-extern s32 D_800D20AC_main;
+extern u8 Hu3DBufNum;
+extern s32 Hu3DFrameCnt;
 extern void* D_800D2140_main[];
 extern HuAllocFunc gMallocFunc;
 extern HuMallocHeader* gFirstMallocBlock;

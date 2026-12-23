@@ -59,7 +59,7 @@ extern InstPageInfo minigameInfoTbl[];
 extern u16 inst_titleSprites[2];
 extern u16 inst_coinDigitSprites[3];
 extern const s32 inst_coinDigitX[];
-extern u16 D_800CC698_main;
+extern u16 mbBattleCoinNum;
 extern s32 inst_pageMes;
 extern s8 inst_hostType;
 extern s8 inst_minigameNo;
@@ -101,7 +101,7 @@ void inst_WindowProc(void) {
         espAttrSet(inst_titleSprites[1], 0x1000);
         espTPLvlSet(inst_titleSprites[1], 0xFF);
         espPosSet(inst_titleSprites[1], 0xA0, -0x4E);
-        coins = D_800CC698_main;
+        coins = mbBattleCoinNum;
         sprite = espFileLoad(0x1300CF);
         if (coins > 999) {
             coins = 999;
@@ -463,13 +463,13 @@ u16 inst_ButtonsPressedGet(s32 mask) {
         case 7:
         case 8:
             if (!(GwPlayer[inst_playerOrder[0]].stat & 1)) {
-                ret = D_800D5558_main[GwPlayer[inst_playerOrder[0]].pad] & mask;
+                ret = HuPadBtnDown[GwPlayer[inst_playerOrder[0]].pad] & mask;
             }
             break;
         case 4:
             for (i = 0; i < 2; i++) {
                 if (!(GwPlayer[inst_playerOrder[i]].stat & 1)) {
-                    ret = D_800D5558_main[GwPlayer[inst_playerOrder[i]].pad] & mask;
+                    ret = HuPadBtnDown[GwPlayer[inst_playerOrder[i]].pad] & mask;
                     if (ret != 0) {
                         break;
                     }
@@ -483,7 +483,7 @@ u16 inst_ButtonsPressedGet(s32 mask) {
         default:
             for (i = 0; i < 4; i++) {
                 if (!(GwPlayer[inst_playerOrder[i]].stat & 1)) {
-                    ret = D_800D5558_main[GwPlayer[inst_playerOrder[i]].pad] & mask;
+                    ret = HuPadBtnDown[GwPlayer[inst_playerOrder[i]].pad] & mask;
                     if (ret != 0) {
                         break;
                     }
@@ -528,7 +528,7 @@ u16 inst_StartPressedCheck(u16 mask, s16 timer) {
 
 // Show the mark for the current page.
 void inst_PageMarkSet(u8 page) {
-    TextWindow *window = &D_800CC69C_main[inst_window.window];
+    TextWindow *window = &HuWinData[inst_window.window];
 
     HuSprResSet(window->unk_6C, inst_window.pageMark, window->unk_6E[inst_window.pageMark], page);
 }
@@ -618,7 +618,7 @@ extern s8 inst_practiceChosen;
 
 // Show the first page of the rules.
 void inst_RulesShow(void) {
-    TextWindow *window = &D_800CC69C_main[inst_window.window];
+    TextWindow *window = &HuWinData[inst_window.window];
     s8 i;
 
     if (inst_starting != 1) {
@@ -646,7 +646,7 @@ void inst_RulesShow(void) {
 
 // Show the practice label and first practice message, and choose practice.
 void inst_PracticeShow(void) {
-    TextWindow *window = &D_800CC69C_main[inst_window.window];
+    TextWindow *window = &HuWinData[inst_window.window];
     s32 mes;
     s8 i;
 

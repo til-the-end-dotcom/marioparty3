@@ -8,7 +8,7 @@
 // gives a hit zone from 0 to 6: zones 1 to 5 hit one of the five coin panels, and zones 0 and 6 hit
 // none. The panel's coins go to bonusCoin, which stays -1 on a miss.
 //
-// A COM batter picks its swing frame before the pitch, using the chances in D_800A11DC_main.
+// A COM batter picks its swing frame before the pitch, using the chances in mgItemOddsTbl.
 //
 // heyBatterBatter_SceneState steps through: fade in, intro camera, "start" message, play,
 // "finish" message, outro, result, exit.
@@ -64,16 +64,16 @@ extern s16 heyBatterBatter_PitcherMotion;
 extern s16 heyBatterBatter_BallState;
 extern s16 heyBatterBatter_SignState;
 extern s16 heyBatterBatter_HitPanel;
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 extern omObjData *heyBatterBatter_BatterObj;
 extern s16 heyBatterBatter_CloudModels[];
 extern s16 heyBatterBatter_CloudPhases[];
 extern s16 heyBatterBatter_BurstMotions[2];
 extern s16 heyBatterBatter_BurstRequestF[2];
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s16 heyBatterBatter_BatterFaces[4];
 extern HeyBatterCam heyBatterBatter_Camera;
-extern u16 D_800A11DC_main[5];
+extern u16 mgItemOddsTbl[5];
 extern s16 heyBatterBatter_MissF;
 extern s16 heyBatterBatter_UnusedEE2;
 extern s16 heyBatterBatter_UnusedEE4;
@@ -82,7 +82,7 @@ extern s16 heyBatterBatter_SceneState;
 extern s16 heyBatterBatter_ResultMes;
 extern s16 heyBatterBatter_SceneTimer;
 extern s16 heyBatterBatter_BatterFaceFinish;
-extern u16 D_800A11D0_main[];
+extern u16 mgItemTbl[];
 extern s16 heyBatterBatter_IntroStep;
 extern s16 heyBatterBatter_IntroTimer;
 extern f32 heyBatterBatter_IntroCamTime;
@@ -103,7 +103,7 @@ extern s16 heyBatterBatter_PrevBatterMotion;
 extern s16 heyBatterBatter_BatterStep;
 extern s16 heyBatterBatter_BatterTimer;
 extern s16 heyBatterBatter_UnusedEEC;
-extern HbbSpr24 *D_800CBB60_main;
+extern HbbSpr24 *HmfSprData;
 extern Vec heyBatterBatter_PanelPos[];
 extern HbbBaseModels heyBatterBatter_Panels[];
 extern s16 heyBatterBatter_PanelNumModels[];

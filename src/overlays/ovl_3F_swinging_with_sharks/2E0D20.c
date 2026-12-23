@@ -11,7 +11,7 @@ void swingingWithSharks_OverlayMain(void) {
     omSysObjInit();
     HmfSprInit(20);
     Hu3DBGColorSet(0, 255, 0);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     CRot.x = 334.0f;
@@ -203,7 +203,7 @@ void swingingWithSharks_UpdatePlayerSwing(omObjData *obj) {
                 swingingWithSharks_ComWait--;
             }
         } else {
-            jump = D_800D5558_main[swingingWithSharks_PlayerPad] & 0x8000;
+            jump = HuPadBtnDown[swingingWithSharks_PlayerPad] & 0x8000;
         }
         if ((swingingWithSharks_TimeLeft != 0 && jump != 0) ||
             (swingingWithSharks_TimeLeft == 0 && ((swingingWithSharks_SwingPhase > 150.0f && swingingWithSharks_SwingPhase < 180.0f) || swingingWithSharks_SwingPhase > 345.0f))) {
@@ -335,7 +335,7 @@ void swingingWithSharks_UpdatePlayerLand(omObjData *obj) {
     s16 model = swingingWithSharks_Models[32];
     HmfModel *landed;
 
-    if (HmfModelData[model].unk02 == swingingWithSharks_Motions[37] && HmfModelData[model].unk40 >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].unk02 == swingingWithSharks_Motions[37] && HmfModelData[model].unk40 >= Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         Hu3DMotionShiftSet(model, swingingWithSharks_Motions[32], 0, 16, 2);
     }
     landed = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
@@ -460,7 +460,7 @@ void swingingWithSharks_InitFloats(void) {
         floatObj->sinkTime = 0;
         floatObj->swayAmp = 30;
         sign = &swingingWithSharks_Models[i + 8];
-        HmfAnimBankSet(HmfAnimRead(HmfModelData[*sign].hmf, 0x21002C, "m259_30_000_DEF"), D_800A11D0_main[i]);
+        HmfAnimBankSet(HmfAnimRead(HmfModelData[*sign].hmf, 0x21002C, "m259_30_000_DEF"), mgItemTbl[i]);
         ripple = &swingingWithSharks_Models[i + 18];
         Hu3DModelRemakeStatic(*sign);
         Hu3DModelDynamicFree(*sign);
@@ -599,8 +599,8 @@ void swingingWithSharks_StartPrize(omObjData *obj) {
     HmfModel *landed = &HmfModelData[swingingWithSharks_FloatModels[swingingWithSharks_LandedFloat]];
     s16 number;
 
-    swingingWithSharks_PrizeSpr = SprModelRead(swingingWithSharks_PrizeSprFiles[D_800A11D0_main[swingingWithSharks_LandedFloat]], 0xA4, 0x10);
-    number = D_800CBB60_main[swingingWithSharks_PrizeSpr].model;
+    swingingWithSharks_PrizeSpr = SprModelRead(swingingWithSharks_PrizeSprFiles[mgItemTbl[swingingWithSharks_LandedFloat]], 0xA4, 0x10);
+    number = HmfSprData[swingingWithSharks_PrizeSpr].model;
     Hu3DModelScaleSet(number, 5.0f, 5.0f, 5.0f);
     Hu3DModelPosSet(number, landed->pos.x, 200.0f, landed->pos.z - 80.0f);
     HmfSprRestart(swingingWithSharks_PrizeSpr);
@@ -617,7 +617,7 @@ void swingingWithSharks_StartPrize(omObjData *obj) {
 // Raises the coin number and awards the coins.
 void swingingWithSharks_UpdatePrize(omObjData *obj) {
     HmfModel *landed = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
-    s16 model = D_800CBB60_main[swingingWithSharks_PrizeSpr].model;
+    s16 model = HmfSprData[swingingWithSharks_PrizeSpr].model;
     HmfModel *numberModel = &HmfModelData[model];
 
     switch (obj->work[0]) {
@@ -625,7 +625,7 @@ void swingingWithSharks_UpdatePrize(omObjData *obj) {
             Hu3DModelPosSet(model, landed->pos.x, sindf(obj->work[1] * 9.0f) * 200.0f + 200.0f, landed->pos.z - (80.0f - sindf(obj->work[1] * 9.0f) * 80.0f));
             HuParticleEmitterPosSet(swingingWithSharks_Sparkle, numberModel->pos.x, numberModel->pos.y - 50.0f, numberModel->pos.z);
             if (++obj->work[1] > 10) {
-                GwPlayer[swingingWithSharks_PlayerNo].bonusCoin = D_800A11D0_main[swingingWithSharks_LandedFloat];
+                GwPlayer[swingingWithSharks_PlayerNo].bonusCoin = mgItemTbl[swingingWithSharks_LandedFloat];
                 obj->work[0] = 1;
                 obj->work[1] = 0;
                 swingingWithSharks_StartCameraMove(334.0f, 0.0f, 0.0f, landed->pos.x, 300.0f, landed->pos.z, 2500.0f, 20);
@@ -681,7 +681,7 @@ void swingingWithSharks_InitSea(void) {
 // Scrolls the sea.
 void swingingWithSharks_UpdateSea(void) {
     Hu3DModelObjTexScrollSet(swingingWithSharks_Models[0], 0, -swingingWithSharks_SeaScroll, 0x20, 0x20, "sea", 0);
-    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + omAllPauseF == 0) {
         swingingWithSharks_SeaScroll += 0.3f;
         if (swingingWithSharks_SeaScroll > 32.0f) {
             swingingWithSharks_SeaScroll = 0;
@@ -772,36 +772,36 @@ void swingingWithSharks_DebugCamera(void) {
     f32 len;
     f32 s;
 
-    if (D_800D5558_main[0] & 0x10) {
+    if (HuPadBtnDown[0] & 0x10) {
         swingingWithSharks_DebugTextF ^= 1;
     }
-    if (D_800CDA7C_main[0] & 0x1000) {
+    if (HuPadBtn[0] & 0x1000) {
         swingingWithSharks_ResetCamera();
     }
-    if (D_800CDA7C_main[0] & 8) {
-        CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
+    if (HuPadBtn[0] & 8) {
+        CZoom = (HuPadBtn[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
     }
-    if ((D_800CDA7C_main[0] & 4) && CZoom - 10.0f != 0.0f) {
-        CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
+    if ((HuPadBtn[0] & 4) && CZoom - 10.0f != 0.0f) {
+        CZoom = (HuPadBtn[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
-    if (D_800CDA7C_main[0] & 2) {
+    if (HuPadBtn[0] & 2) {
         swingingWithSharks_Fov += 1.0f;
     }
-    if (D_800CDA7C_main[0] & 1) {
+    if (HuPadBtn[0] & 1) {
         swingingWithSharks_Fov -= 1.0f;
     }
     Hu3DCamSetPerspective(0, swingingWithSharks_Fov, 500.0f, 8000.0f);
     rx = swingingWithSharks_DebugRot.x;
     ry = swingingWithSharks_DebugRot.y;
-    spd = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
-    ry += (-D_800CBB6E_main[0] / 30) * spd;
+    spd = (HuPadBtn[0] & 0x2000) ? 5.0f : 2.0f;
+    ry += (-HuPadStkX[0] / 30) * spd;
     if (ry >= 360.0f) {
         ry -= 360.0f;
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
     swingingWithSharks_DebugRot.y = ry;
-    rx += (s8)(D_800D20A1_main[0] / 30) * spd;
+    rx += (s8)(HuPadStkY[0] / 30) * spd;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
@@ -810,23 +810,23 @@ void swingingWithSharks_DebugCamera(void) {
     swingingWithSharks_DebugRot.x = rx;
     CRot.x = (s16)swingingWithSharks_DebugRot.x;
     CRot.y = (s16)swingingWithSharks_DebugRot.y;
-    spd = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
-    if (D_800CDA7C_main[0] & 0x800) {
+    spd = (HuPadBtn[0] & 0x2000) ? 10.0f : 2.0f;
+    if (HuPadBtn[0] & 0x800) {
         Center.x += sindf(ry) * sindf(rx) * -spd;
         Center.y += cosdf(rx) * -spd;
         Center.z += cosdf(ry) * sindf(rx) * -spd;
-    } else if (D_800CDA7C_main[0] & 0x400) {
+    } else if (HuPadBtn[0] & 0x400) {
         Center.x += sindf(ry) * sindf(rx) * spd;
         Center.y += cosdf(rx) * spd;
         Center.z += cosdf(ry) * sindf(rx) * spd;
-    } else if (D_800CDA7C_main[0] & 0x200) {
+    } else if (HuPadBtn[0] & 0x200) {
         rx = gCameraList->pos.z - Center.z;
         s = -(gCameraList->pos.x - Center.x);
         len = 1.0f / HuSqrtf(rx * rx + s * s);
         Center.x += rx * len * spd;
         Center.y += 0.0f;
         Center.z += s * len * spd;
-    } else if (D_800CDA7C_main[0] & 0x100) {
+    } else if (HuPadBtn[0] & 0x100) {
         rx = -(gCameraList->pos.z - Center.z);
         s = gCameraList->pos.x - Center.x;
         len = 1.0f / HuSqrtf(rx * rx + s * s);
@@ -880,9 +880,9 @@ void swingingWithSharks_CreateModels(SharksModelPose *poses) {
     }
 }
 
-// Starts fading out when finished or when D_800D530C_main is set.
+// Starts fading out when finished or when omSysExitReq is set.
 void swingingWithSharks_CheckExit(omObjData *obj) {
-    if (swingingWithSharks_DoneF != 0 || D_800D530C_main != 0) {
+    if (swingingWithSharks_DoneF != 0 || omSysExitReq != 0) {
         WipeCreateOut(0, 20);
         obj->func = (void *)swingingWithSharks_ExitAfterFade;
         HuAudSeqFadeOut(60);

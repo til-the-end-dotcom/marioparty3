@@ -1084,7 +1084,7 @@ void w10_PopupProc(void) {
     HuAudFXPlay(0x115);
     MBMotionSet(m1, -1, 4);
     Hu3DMotionSpeedSet(m1->omObj1->model[0], 1.2f);
-    Hu3DMotionTimeSet(m1->omObj1->model[0], D_800CCF58_main[HmfModelData[m1->omObj1->model[0]].unk02].unk02);
+    Hu3DMotionTimeSet(m1->omObj1->model[0], Hu3DMotionData[HmfModelData[m1->omObj1->model[0]].unk02].unk02);
     while (!MBMotionStartCheck(m1)) {
         HuPrcVSleep();
     }
@@ -1487,8 +1487,8 @@ u16 MBMotionStartCheck(Object* object);
 void MBMgCallListStart(void);
 Process *MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed);
 s32 MBStatusMoveCheck(void);
-void func_800F7108_shared_board(void);
-void func_800F884C_shared_board(void);
+void MBStatusItemIconHide(void);
+void MBOvlBoardEnd(void);
 void w10_PlayerNext(void);
 void w10_PlayerWalk(void);
 void w10_GameGuyDescendProc(void);
@@ -1649,7 +1649,7 @@ void w10_TutorialProc(void) {
     w10_PlayerWalk();
     w10_KakusiExplainExec(w10_Guide);
     w10_MasuEffectExec();
-    func_800F7108_shared_board();
+    MBStatusItemIconHide();
     W10_MES(0x161A);
     MBStatusDispMoveSet(4);
     w10_GuideMove(w10_Guide, -30);
@@ -1774,7 +1774,7 @@ void w10_TutorialProc(void) {
         HuAudFXPlay(0x115);
         MBMotionSet(m1, -1, 4);
         Hu3DMotionSpeedSet(m1->omObj1->model[0], 1.2f);
-        Hu3DMotionTimeSet(m1->omObj1->model[0], D_800CCF58_main[HmfModelData[m1->omObj1->model[0]].unk02].unk02);
+        Hu3DMotionTimeSet(m1->omObj1->model[0], Hu3DMotionData[HmfModelData[m1->omObj1->model[0]].unk02].unk02);
         while (!MBMotionStartCheck(m1)) {
             HuPrcVSleep();
         }
@@ -1882,7 +1882,7 @@ void w10_TutorialProc(void) {
         HuAudFXPlay(0x126);
         MBMotionSet(m2, -1, 4);
         Hu3DMotionSpeedSet(m2->omObj1->model[0], 1.2f);
-        Hu3DMotionTimeSet(m2->omObj1->model[0], D_800CCF58_main[HmfModelData[m2->omObj1->model[0]].unk02].unk02);
+        Hu3DMotionTimeSet(m2->omObj1->model[0], Hu3DMotionData[HmfModelData[m2->omObj1->model[0]].unk02].unk02);
         while (!MBMotionStartCheck(m2)) {
             HuPrcVSleep();
         }
@@ -1983,7 +1983,7 @@ void w10_TutorialProc(void) {
         HuPrcSleep(0x10);
         MBGuideKill(w10_Guide);
         MBExit();
-        func_800F884C_shared_board();
+        MBOvlBoardEnd();
         omOvlReturnEx(1);
         omOvlKill();
         HuPrcVSleep();
@@ -2094,11 +2094,11 @@ s16 w10_QuitConfirmExec(s32 player) {
 s16 MBPlayerTurnGet(void);
 void MBDiceSoundStop(s32);
 void MBDiceSoundResume(s32);
-void func_800F884C_shared_board(void);
+void MBOvlBoardEnd(void);
 s16 w10_QuitConfirmExec(s32 player);
 extern s32 w10_PauseOffF;
 
-extern u8 D_800CC0BA_main;
+extern u8 WipeState;
 extern s8 HmfPauseF;
 
 // START opens the quit window.
@@ -2110,18 +2110,18 @@ void w10_PauseProc(void) {
     w10_PauseOffF = 0;
     while (1) {
         HuPrcVSleep();
-        if (WipeStatGet() != 0 || D_800CC0BA_main == 3) {
+        if (WipeStatGet() != 0 || WipeState == 3) {
             continue;
         }
         turn = MBPlayerTurnGet();
         for (i = 0; i < 4; i++) {
-            if (!(D_800C9520_main[i] & 0x1000) || w10_PauseOffF != 0) {
+            if (!(ContBtnDown[i] & 0x1000) || w10_PauseOffF != 0) {
                 continue;
             }
             MBDiceSoundStop(turn);
             MBCameraPos2DGet(&pos);
             MBCameraPos2DSet(&pos);
-            D_800CB99C_main = 1;
+            HuWinPauseF = 1;
             omAllPause();
             HmfPauseF = 1;
             if (w10_QuitConfirmExec(i)) {
@@ -2130,14 +2130,14 @@ void w10_PauseProc(void) {
                 HuPrcSleep(17);
                 omDelPrcObj(w10_Masu25ModelProc);
                 MBExit();
-                func_800F884C_shared_board();
+                MBOvlBoardEnd();
                 omOvlReturnEx(1);
                 omOvlKill();
                 HuPrcVSleep();
             }
             HmfPauseF = 0;
             omAllResume();
-            D_800CB99C_main = 0;
+            HuWinPauseF = 0;
             MBDiceSoundResume(turn);
             break;
         }

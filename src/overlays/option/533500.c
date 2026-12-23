@@ -17,7 +17,7 @@ extern OptWinRect option_DuelWinsWinRects[6];
 extern const OptRecPageMsgs option_DuelWinsMesIds;
 s32 option_StickButtonsGet(s32 pad);
 
-extern u8 D_800D09A8_main;
+extern u8 SLCommonBuf;
 
 extern Vec option_Screen1ViewPos1;
 extern Vec option_Screen1ViewTarget1;
@@ -301,7 +301,7 @@ void option_VoiceWait(omObjData *);
 extern Vec option_StartCameraPos;
 extern Vec option_StartCameraTarget;
 extern Vec option_StartCameraUp;
-extern s8 D_800D2132_main;
+extern s8 pauseInfoDispF;
 void Hu3DFrameStepSet(f32);
 
 s32 option_HelpWinChoiceWait(s32 slot);
@@ -334,7 +334,7 @@ void option_SceneSetup(void) {
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightColorSet(3, 0, 0, 0);
     HmfLightDirSet(1, 0.0f, 64.0f, 192.0f);
-    D_800D2132_main = 0;
+    pauseInfoDispF = 0;
 }
 
 // Start the first screen (entry point).

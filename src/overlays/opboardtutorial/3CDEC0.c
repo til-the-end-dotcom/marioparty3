@@ -31,7 +31,7 @@ extern HmfModel *HmfModelData;
 
 void opBoardTutorial_PlayArrival(void);
 void opBoardTutorial_PlayOpening(void);
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 extern u32 opBoardTutorial_MotionList[];
 extern s32 *opBoardTutorial_PlayerMotions[];
@@ -598,7 +598,7 @@ void opBoardTutorial_PlayOpening(void) {
 void opBoardTutorial_Main(void) {
     opBoardTutorial_PlayArrival();
     opBoardTutorial_PlayOpening();
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -619,7 +619,7 @@ void opBoardTutorial_ExitAfterFade(void) {
 
 // Start the fade out when the script asks for it.
 void opBoardTutorial_WatchEnd(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeCreateOut(2, 20);
         obj->func = (void *)opBoardTutorial_ExitAfterFade;
     }

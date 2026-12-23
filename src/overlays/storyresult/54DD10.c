@@ -13,7 +13,7 @@ extern u8 storyResult_ColorCycleList[];
 extern u8 storyResult_ColorCycleList2[];
 extern u8 storyResult_GradeColorList[][3];
 extern StoryResultWinDef storyResult_WinDefList[];
-extern s16 D_800D6B62_main;
+extern s16 HuWinPri;
 
 void storyResult_SprMemberSet(s16, s16, s16, s16, s16, s16);
 void storyResult_ChartPageShow(s16, StoryResultWork *);
@@ -38,7 +38,7 @@ s16 storyResult_GradeTallyShowFor(s32, s32, u8 *);
 
 s16 MgStoryRankTotalGet(s16);
 void MgStoryNextAskProc(void);
-extern s16 D_800EBAF0_minigame;
+extern s16 MgStoryPadNo;
 
 void storyResult_CameraProc(void);
 void storyResult_RecordScreenProc(void);
@@ -72,7 +72,7 @@ void storyResult_OvlEntry(void) {
     Hu3DAnimInit(1);
     HmfSprInit(25);
     HuWinInit();
-    D_800CD280_main = 0;
+    Hu3DBGColorF = 0;
     storyResult_CameraNear = 80.0f;
     storyResult_CameraFar = 6000.0f;
     storyResult_CameraFov = 58.0f;
@@ -120,7 +120,7 @@ void storyResult_ExitUpdate(omObjData *);
 // Wait for an exit request, then fade the screen and music out.
 void storyResult_ExitWatch(omObjData *obj) {
     if (storyResult_ExitTimer == 0) {
-        if (D_800D530C_main != 0) {
+        if (omSysExitReq != 0) {
             goto wipe;
         }
     } else if (storyResult_ExitTimer != 1) {
@@ -442,7 +442,7 @@ void storyResult_CameraPathRun(StoryResultCamKey *keys, f32 speed, void (*cb)(s1
     Center.y = keys[seg].center.y;
     Center.z = keys[seg].center.z;
     gCameraList->fov[0] = storyResult_CameraFov = keys[seg].fov;
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
 }
 
 

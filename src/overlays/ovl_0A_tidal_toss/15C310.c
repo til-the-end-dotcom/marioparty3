@@ -15,14 +15,12 @@ void MgFloorGripSet(omObjData *, f32);
 void MgObjCircleInSet(omObjData *, f32, f32);
 
 void MgPhysicsInit(void);
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 void tidalToss_PlayerInit(omObjData *obj);
 
 void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
 
-void func_8007DFE0_main(f32 mf[4][4], f32 x, f32 y, f32 z);
-void func_8007DE20_main(f32 a[4][4], f32 b[4][4], f32 r[4][4]);
 
 extern f32 tidalToss_ViewDist;
 
@@ -33,7 +31,7 @@ void tidalToss_Collision2Create(omObjData *obj);
 extern s16 tidalToss_State;
 
 void Hu3DGridHitListInit(void *, s32);
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 s32 omCameraViewAdd(void);
 void func_800E1804_minigame(void);
 extern MgFlowData tidalToss_FlowData;
@@ -44,7 +42,7 @@ void tidalToss_Init(void) {
     u8 cam;
 
     Hu3DAnimInit(3);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
+    Hu3DGridHitListInit(MgFaceList, 64);
     omInitObjMan(16, 0);
     omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
@@ -126,8 +124,8 @@ void tidalToss_ScreenPosGet(Vec *pos, Vec2f *out) {
     f32 mf[4][4];
     f32 z;
 
-    func_8007DFE0_main(mf, pos->x, pos->y, pos->z);
-    func_8007DE20_main(mf, tidalToss_ViewMtx, mf);
+    guTranslateF(mf, pos->x, pos->y, pos->z);
+    guMtxCatF(mf, tidalToss_ViewMtx, mf);
     z = fabs(mf[3][2] * tidalToss_FovTan);
     if (z != 0.0) {
         out->x = mf[3][0] * 160.0f / z / 1.3333334f;
@@ -144,8 +142,8 @@ void tidalToss_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
     f32 sx = px / 320.0f;
     f32 py = -((2.0f * y * t) / 240.0f);
 
-    func_8007DFE0_main(mf, sx, py, z);
-    func_8007DE20_main(mf, tidalToss_ViewInvMtx, mf);
+    guTranslateF(mf, sx, py, z);
+    guMtxCatF(mf, tidalToss_ViewInvMtx, mf);
     out->x = mf[3][0];
     out->y = mf[3][1];
     out->z = mf[3][2];
@@ -155,14 +153,14 @@ void tidalToss_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
 void tidalToss_StageCreate(void) {
     omObjData *obj;
 
-    D_800EBE28_minigame = 0;
+    MgFloorObjNum = 0;
     MgStageObjSet(0);
     obj = omAddObj(5, 1, 0, -1, tidalToss_MainCreate);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
+    MgFloorObjs[(u16)MgFloorObjNum++] = obj;
     obj = omAddObj(5, 1, 0, -1, tidalToss_Collision1Create);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
+    MgFloorObjs[(u16)MgFloorObjNum++] = obj;
     obj = omAddObj(5, 1, 0, -1, tidalToss_Collision2Create);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
+    MgFloorObjs[(u16)MgFloorObjNum++] = obj;
     tidalToss_State = 0;
 }
 
@@ -388,7 +386,7 @@ void tidalToss_Main(void) {
             total = 0;
             for (i = 0; i < 4; i++) {
                 if (i != tidalToss_SoloPlayerNo) {
-                    total += ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->result;
+                    total += ((TidalTossPlayerWork *)MgPlayerObjs[i]->data)->unk158->result;
                 }
             }
             if (total == 0) {
@@ -403,11 +401,11 @@ void tidalToss_Main(void) {
             break;
         case 3:
             if (tidalToss_WinnerNo == tidalToss_SoloPlayerNo) {
-                ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->result = 1;
+                ((TidalTossPlayerWork *)MgPlayerObjs[tidalToss_WinnerNo]->data)->unk158->result = 1;
             } else {
                 for (i = 0; i < 4; i++) {
                     if (i != tidalToss_SoloPlayerNo) {
-                        ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->result = 1;
+                        ((TidalTossPlayerWork *)MgPlayerObjs[i]->data)->unk158->result = 1;
                     }
                 }
             }
@@ -421,12 +419,12 @@ void tidalToss_Main(void) {
             if (GMesStatGet() == 0) {
                 if (--tidalToss_WaitTimer == 0) {
                     if (tidalToss_WinnerNo == tidalToss_SoloPlayerNo) {
-                        GMesCreate(0x16, ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->chr);
+                        GMesCreate(0x16, ((TidalTossPlayerWork *)MgPlayerObjs[tidalToss_WinnerNo]->data)->unk158->chr);
                         HuAudSeqPlay(0x65);
                     } else {
                         for (i = 0, n = 0; i < 4; i++) {
                             if (i != tidalToss_SoloPlayerNo) {
-                                names[n] = ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->chr;
+                                names[n] = ((TidalTossPlayerWork *)MgPlayerObjs[i]->data)->unk158->chr;
                                 n++;
                             }
                         }
@@ -500,7 +498,7 @@ void tidalToss_Main(void) {
         HuSprScaleSet(*sprGrp, i, scaleX, cloud->scaleY - sindf(cloud->phaseX * 6.0) * 0.1);
     }
 
-    if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    if (omSysExitReq == 1 && WipeStatGet() == 0) {
         tidalToss_State = 6;
         tidalToss_WaitTimer = 0;
     }
@@ -585,7 +583,7 @@ typedef struct TidalTri {
     /* 0x02 */ s16 v[9];
 } TidalTri; // sizeof 0x14
 
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 extern u8 tidalToss_VtxBatchSize[];
 extern s32 tidalToss_MeshReadyF;
 extern s32 tidalToss_MeshStep;
@@ -852,8 +850,8 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
     Hu3DMtxRotApply(mf, model->rot.x, model->rot.y, model->rot.z);
     Hu3DMtxScaleApply(mf, model->scale.x, model->scale.y, model->scale.z);
     Hu3DMtxCat(model->mtx, mf, mf2);
-    guMtxF2L(mf2, &tidalToss_WaterMtx[D_800D2008_main]);
-    gSPMatrix(gfx++, osVirtualToPhysical(&tidalToss_WaterMtx[D_800D2008_main]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    guMtxF2L(mf2, &tidalToss_WaterMtx[Hu3DBufNo]);
+    gSPMatrix(gfx++, osVirtualToPhysical(&tidalToss_WaterMtx[Hu3DBufNo]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     tex = tidalToss_SprImageGet(tidalToss_WaterSprFile, 0);
     tlut = HuSprResGet(tidalToss_WaterSprFile);
     gDPLoadTLUT_pal16(gfx++, 0, tlut->unk0C);
@@ -869,7 +867,7 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
     gDPSetCombine(gfx++, 0x11FE04, 0x2FFD79F8);
     gDPSetPrimColor(gfx++, 0, 0, 0x80, 0x80, 0x80, 0xB0);
     src = hmf->vtx;
-    dst = hmf->vtxbuf[D_800D2008_main];
+    dst = hmf->vtxbuf[Hu3DBufNo];
     for (i = 0; i < hmf->nvtx; i++, src++, dst++) {
         dist = src->ob[0] * src->ob[0] + src->ob[2] * src->ob[2];
         dist = sqrtf(dist);
@@ -918,7 +916,7 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
         }
     }
     gDPPipeSync(gfx++);
-    gSPSegment(gfx++, 1, osVirtualToPhysical(hmf->vtxbuf[D_800D2008_main]));
+    gSPSegment(gfx++, 1, osVirtualToPhysical(hmf->vtxbuf[Hu3DBufNo]));
     gSPDisplayList(gfx++, tidalToss_WaterDl);
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
@@ -962,9 +960,9 @@ void tidalToss_PlayerCreateAll(void) {
     s32 i;
 
     MgPhysicsInit();
-    D_800EC280_minigame = 0;
+    MgPlayerNum = 0;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 15, 50, -1, tidalToss_PlayerInit);
+        MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 15, 50, -1, tidalToss_PlayerInit);
     }
 }
 
@@ -1005,7 +1003,7 @@ extern u8 tidalToss_InitNo;
 extern u8 tidalToss_RingNo;
 extern Vec tidalToss_StartPos[];
 extern f32 tidalToss_StartRot[];
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void MgPlayerMotionRegister(omObjData *, s32, s32, s32, s32);
 void tidalToss_RingPlayerMain(omObjData *obj);
@@ -1025,8 +1023,8 @@ void tidalToss_PlayerInit(omObjData *obj) {
 
     player = tidalToss_PlayerOrder[tidalToss_InitNo][0];
     chr = GwPlayer[player].chr;
-    mdl = D_800A178C_main[chr][0];
-    m2 = D_800A178C_main[chr][1];
+    mdl = CharModelFileTbl[chr][0];
+    m2 = CharModelFileTbl[chr][1];
     attr = 0x2D9;
     MgPlayerCreate(obj, mdl, m2, player, 0x2D9, 0x2D9);
     work = obj->data;
@@ -1240,19 +1238,19 @@ void tidalToss_SoloPlayerMain(omObjData *obj) {
             break;
         case 2:
             if (ai->isCpu != 0) {
-                D_800D20A1_main[pad] = 0;
-                D_800CBB6E_main[pad] = 0;
-                D_800D5558_main[pad] = 0;
-                D_800CDA7C_main[pad] = 0;
+                HuPadStkY[pad] = 0;
+                HuPadStkX[pad] = 0;
+                HuPadBtnDown[pad] = 0;
+                HuPadBtn[pad] = 0;
                 tidalToss_ComSoloInput(obj);
             }
             break;
         case 3:
         case 4:
-            D_800CBB6E_main[pad] = 0;
-            D_800D20A1_main[pad] = -64;
-            D_800D5558_main[pad] = 0;
-            D_800CDA7C_main[pad] = 0;
+            HuPadStkX[pad] = 0;
+            HuPadStkY[pad] = -64;
+            HuPadBtnDown[pad] = 0;
+            HuPadBtn[pad] = 0;
             break;
         case 5:
             if (ai->result == 1) {
@@ -1280,8 +1278,8 @@ void tidalToss_SoloPlayerMain(omObjData *obj) {
     ai->pos.y = obj->trans.y;
     ai->pos.z = obj->trans.z;
     if (input & 0x20) {
-        D_800D20A1_main[pad] = 0;
-        D_800CBB6E_main[pad] = 0;
+        HuPadStkY[pad] = 0;
+        HuPadStkX[pad] = 0;
     }
     MgPlayerMain(obj);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -1370,10 +1368,10 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
             break;
         case 2:
             if (sub->isCpu != 0) {
-                D_800D20A1_main[player] = 0;
-                D_800CBB6E_main[player] = 0;
-                D_800D5558_main[player] = 0;
-                D_800CDA7C_main[player] = 0;
+                HuPadStkY[player] = 0;
+                HuPadStkX[player] = 0;
+                HuPadBtnDown[player] = 0;
+                HuPadBtn[player] = 0;
                 tidalToss_ComRingInput(obj, dist);
             }
             if (work->hitTimer == 0) {
@@ -1432,16 +1430,16 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
                 work->hitTimer = 1;
             }
         case 4:
-            D_800CBB6E_main[player] = 0;
-            D_800D20A1_main[player] = -48;
-            D_800D5558_main[player] = 0;
-            D_800CDA7C_main[player] = 0;
+            HuPadStkX[player] = 0;
+            HuPadStkY[player] = -48;
+            HuPadBtnDown[player] = 0;
+            HuPadBtn[player] = 0;
             break;
         case 5:
-            D_800CBB6E_main[player] = 0;
-            D_800D20A1_main[player] = -48;
-            D_800D5558_main[player] = 0;
-            D_800CDA7C_main[player] = 0;
+            HuPadStkX[player] = 0;
+            HuPadStkY[player] = -48;
+            HuPadBtnDown[player] = 0;
+            HuPadBtn[player] = 0;
             angle = fmod((f64)work->angle, 360.0);
             if ((angle > 8.0 && angle < 352.0) || (angle < -8.0 && angle > -352.0)) {
                 break;
@@ -1467,8 +1465,8 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
         case 7:
             return;
     }
-    D_800CBB6E_main[player] = (f32)D_800CBB6E_main[player] * 0.325;
-    D_800D20A1_main[player] = (f32)D_800D20A1_main[player] * 0.325;
+    HuPadStkX[player] = (f32)HuPadStkX[player] * 0.325;
+    HuPadStkY[player] = (f32)HuPadStkY[player] * 0.325;
     MgPlayerMain(obj);
     if (dist <= 190.0) {
         obj->trans.x = obj->trans.x / dist * 190.0;
@@ -1515,7 +1513,7 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
         obj->trans.z = (690.0 - work->radius) * (obj->trans.z / dist);
     }
     for (i = 0; i < 4; i++) {
-        other = D_800EC598_minigame[i];
+        other = MgPlayerObjs[i];
         if (obj == other) {
             continue;
         }
@@ -1544,7 +1542,7 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
     sub->prevInput = btn;
     for (i = 9; i < 12; i++) {
         model = obj->model[i];
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             Hu3DModelAttrChange(model, 4, 4);
         }
     }
@@ -1567,17 +1565,17 @@ u16 tidalToss_ComSoloInput(omObjData *obj) {
     switch (ai->state) {
         case 1:
             if (ai->level == 0) {
-                D_800CDA7C_main[pad] |= 0x8000;
+                HuPadBtn[pad] |= 0x8000;
             }
             if (!(input & 0x20)) {
-                D_800D5558_main[pad] |= 0x8000;
+                HuPadBtnDown[pad] |= 0x8000;
             } else {
                 ai->state++;
             }
             break;
         case 2:
             if (ai->level == 0) {
-                D_800CDA7C_main[pad] |= 0x8000;
+                HuPadBtn[pad] |= 0x8000;
             }
             if (!(input & 0x20)) {
                 ai->state = 0;
@@ -1585,14 +1583,14 @@ u16 tidalToss_ComSoloInput(omObjData *obj) {
             break;
         case 3:
             if (input & 2) {
-                D_800D5558_main[pad] |= 0x8000;
+                HuPadBtnDown[pad] |= 0x8000;
                 ai->state++;
             }
             break;
         case 4:
-            D_800CDA7C_main[pad] |= 0x8000;
+            HuPadBtn[pad] |= 0x8000;
             if ((f32)ai->jumpTarget <= obj->trans.y - 20.0) {
-                D_800D5558_main[pad] |= 0x2000;
+                HuPadBtnDown[pad] |= 0x2000;
                 ai->state++;
             }
             break;
@@ -1646,7 +1644,7 @@ u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
         if ((s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 100.0) >= ai->level * 10 + 45) {
             continue;
         }
-        D_800D5558_main[pad] |= 0x8000;
+        HuPadBtnDown[pad] |= 0x8000;
         switch (ai->level) {
             case 0:
             case 1:
@@ -1671,13 +1669,13 @@ u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
     }
     if (ai->state != 0) {
         ai->state--;
-        D_800CDA7C_main[pad] |= 0x8000;
+        HuPadBtn[pad] |= 0x8000;
     }
     if (dist > 240.0 && !(input & 0x20)) {
         s32 unused[2];
 
-        D_800CBB6E_main[pad] = (ai->level * 4.0 + 53.0) * -obj->trans.x / dist;
-        D_800D20A1_main[pad] = (ai->level * 4.0 + 53.0) * obj->trans.z / dist;
+        HuPadStkX[pad] = (ai->level * 4.0 + 53.0) * -obj->trans.x / dist;
+        HuPadStkY[pad] = (ai->level * 4.0 + 53.0) * obj->trans.z / dist;
     }
     return btn;
 }

@@ -62,7 +62,7 @@ typedef struct HuSprAnm {
 } HuSprAnm; // Size 0x1C
 
 // Loaded palette animation: tracks of timed color changes, and the starting palette (built by
-// HuSprPalAnmRead, stored in the D_800D0A50_main table).
+// HuSprPalAnmRead, stored in the HuSprPalAnmTbl table).
 typedef struct HuSprAnmEntry {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;

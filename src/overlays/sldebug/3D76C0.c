@@ -37,13 +37,13 @@ void sldebug_OvlMain(void) {
     omAddObj(0x7D0, 0xA, 0xA, -1, sldebug_MenuDraw);
     omAddObj(0x7D0, 0, 0, -1, sldebug_PadUpdate);
     WipeCreateIn(0, 0x10);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     SLLoadStory();
     HuAudSeqPlay(8);
 }
 
 extern s32 fontcolor;
-extern u16 D_800D5558_main[];
+extern u16 HuPadBtnDown[];
 void SLSaveCommon(s32);
 
 // Print the menu text and the current choices
@@ -87,17 +87,17 @@ void sldebug_MenuDraw(omObjData *obj) {
     print8(70, 120, diffNames[sldebug_DiffNo]);
     print8(70, 130, "WLUIGILAND & REVKUNMAP ENABLE");
     print8(70, 140, "EXIT");
-    if (D_800D0590_main[0] & 0x800) {
+    if (ContBtnRep[0] & 0x800) {
         HuAudFXPlay(1);
         if (--sldebug_CursorNo < 0) {
             sldebug_CursorNo = 6;
         }
-    } else if (D_800D0590_main[0] & 0x400) {
+    } else if (ContBtnRep[0] & 0x400) {
         HuAudFXPlay(1);
         if (++sldebug_CursorNo >= 7) {
             sldebug_CursorNo = 0;
         }
-    } else if (D_800D0590_main[0] & 0x200) {
+    } else if (ContBtnRep[0] & 0x200) {
         switch (sldebug_CursorNo) {
             case 2:
                 HuAudFXPlay(1);
@@ -118,7 +118,7 @@ void sldebug_MenuDraw(omObjData *obj) {
                 }
                 break;
         }
-    } else if (D_800D0590_main[0] & 0x100) {
+    } else if (ContBtnRep[0] & 0x100) {
         switch (sldebug_CursorNo) {
             case 2:
                 HuAudFXPlay(1);
@@ -139,7 +139,7 @@ void sldebug_MenuDraw(omObjData *obj) {
                 }
                 break;
         }
-    } else if (D_800D5558_main[0] & 0x8000) {
+    } else if (HuPadBtnDown[0] & 0x8000) {
         if (sldebug_ItemExec() == 0) {
             return;
         }
@@ -193,7 +193,7 @@ s32 sldebug_ItemExec(void) {
     switch (sldebug_CursorNo) {
         case 0:
             _SetFlag(0x1D);
-            if ((u16)D_800CDA7C_main[0] & 0x8000) {
+            if ((u16)HuPadBtn[0] & 0x8000) {
                 for (i = 0; i < 0x48; i++) {
                     GWMgUnlockSet(i);
                 }
@@ -235,29 +235,29 @@ void sldebug_PadUpdate(omObjData *obj) {
     f32 invLen;
     f32 sideZ;
 
-    if (D_800D5558_main[0] & 0x10) {
+    if (HuPadBtnDown[0] & 0x10) {
         sldebug_DispToggle ^= 1;
     }
-    if (D_800CDA7C_main[0] & 0x1000) {
+    if (HuPadBtn[0] & 0x1000) {
         sldebug_CameraReset();
     }
-    if (D_800CDA7C_main[0] & 8) {
-        CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
+    if (HuPadBtn[0] & 8) {
+        CZoom = (HuPadBtn[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
     }
-    if ((D_800CDA7C_main[0] & 4) && CZoom - 10.0f != 0.0f) {
-        CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
+    if ((HuPadBtn[0] & 4) && CZoom - 10.0f != 0.0f) {
+        CZoom = (HuPadBtn[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
     rx = sldebug_CameraRot.x;
     ry = sldebug_CameraRot.y;
-    speed = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
-    ry += (-D_800CBB6E_main[0] / 30) * speed;
+    speed = (HuPadBtn[0] & 0x2000) ? 5.0f : 2.0f;
+    ry += (-HuPadStkX[0] / 30) * speed;
     if (ry >= 360.0f) {
         ry -= 360.0f;
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
     sldebug_CameraRot.y = ry;
-    rx += (s8)(D_800D20A1_main[0] / 30) * speed;
+    rx += (s8)(HuPadStkY[0] / 30) * speed;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
@@ -266,23 +266,23 @@ void sldebug_PadUpdate(omObjData *obj) {
     sldebug_CameraRot.x = rx;
     CRot.x = (s16)sldebug_CameraRot.x;
     CRot.y = (s16)sldebug_CameraRot.y;
-    speed = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
-    if (D_800CDA7C_main[0] & 0x800) {
+    speed = (HuPadBtn[0] & 0x2000) ? 10.0f : 2.0f;
+    if (HuPadBtn[0] & 0x800) {
         Center.x += sindf(ry) * sindf(rx) * -speed;
         Center.y += cosdf(rx) * -speed;
         Center.z += cosdf(ry) * sindf(rx) * -speed;
-    } else if (D_800CDA7C_main[0] & 0x400) {
+    } else if (HuPadBtn[0] & 0x400) {
         Center.x += sindf(ry) * sindf(rx) * speed;
         Center.y += cosdf(rx) * speed;
         Center.z += cosdf(ry) * sindf(rx) * speed;
-    } else if (D_800CDA7C_main[0] & 0x200) {
+    } else if (HuPadBtn[0] & 0x200) {
         rx = gCameraList->pos.z - Center.z;
         sideZ = -(gCameraList->pos.x - Center.x);
         invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
         Center.x += rx * invLen * speed;
         Center.y += 0.0f;
         Center.z += sideZ * invLen * speed;
-    } else if (D_800CDA7C_main[0] & 0x100) {
+    } else if (HuPadBtn[0] & 0x100) {
         rx = -(gCameraList->pos.z - Center.z);
         sideZ = gCameraList->pos.x - Center.x;
         invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
@@ -310,7 +310,7 @@ void sldebug_CameraReset(void) {
 
 // Start the fade out when exit is chosen
 void sldebug_ExitCheck(omObjData *obj) {
-    if (sldebug_ExitF != 0 || D_800D530C_main != 0) {
+    if (sldebug_ExitF != 0 || omSysExitReq != 0) {
         WipeCreateOut(0, 8);
         obj->func = (void *)sldebug_ExitWait;
         HuAudSeqFadeOut(60);

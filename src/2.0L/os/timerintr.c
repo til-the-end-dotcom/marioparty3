@@ -1,27 +1,27 @@
 #include "common.h"
 
-extern OSTimer *D_800A2DD0_main;
-extern OSTime D_800CE2B8_main;
-extern u32 D_800CB898_main;
-extern u32 D_800CD1D8_main;
-extern u32 D_800D2000_main;
+extern OSTimer *__osTimerList;
+extern OSTime __osCurrentTime;
+extern u32 __osBaseCounter;
+extern u32 __osViIntrCount;
+extern u32 __osTimerCounter;
 u32 __osDisableInt(void);
 void __osRestoreInt(u32);
 void __osSetCompare(u32);
 
 void __osTimerServicesInit(void) {
-    D_800CE2B8_main = 0;
-    D_800CB898_main = 0;
-    D_800CD1D8_main = 0;
-    D_800A2DD0_main->prev = D_800A2DD0_main;
-    D_800A2DD0_main->next = D_800A2DD0_main->prev;
-    D_800A2DD0_main->value = 0;
-    D_800A2DD0_main->interval = D_800A2DD0_main->value;
-    D_800A2DD0_main->mq = NULL;
-    D_800A2DD0_main->msg = 0;
+    __osCurrentTime = 0;
+    __osBaseCounter = 0;
+    __osViIntrCount = 0;
+    __osTimerList->prev = __osTimerList;
+    __osTimerList->next = __osTimerList->prev;
+    __osTimerList->value = 0;
+    __osTimerList->interval = __osTimerList->value;
+    __osTimerList->mq = NULL;
+    __osTimerList->msg = 0;
 }
 
-extern OSThread *D_800A2DB8_main;   // __osRunningThread
+extern OSThread *__osRunQueue;   // __osRunningThread
 extern OSMesgQueue D_800D41A8_main; // __osProfTimerQ
 extern OSProf *D_800CCF24_main;     // __osProfileList
 extern OSProf *D_800D4190_main;     // __osProfileListEnd
@@ -37,19 +37,19 @@ void __osTimerInterrupt(void) {
     s32 offset;
     OSProf *prof;
 
-    if (D_800A2DD0_main->next == D_800A2DD0_main) {
+    if (__osTimerList->next == __osTimerList) {
         return;
     }
     while (1) {
-        t = D_800A2DD0_main->next;
-        if (t == D_800A2DD0_main) {
+        t = __osTimerList->next;
+        if (t == __osTimerList) {
             __osSetCompare(0);
-            D_800D2000_main = 0;
+            __osTimerCounter = 0;
             break;
         }
         count = osGetCount();
-        elapsed_cycles = count - D_800D2000_main;
-        D_800D2000_main = count;
+        elapsed_cycles = count - __osTimerCounter;
+        __osTimerCounter = count;
         if (elapsed_cycles < t->value) {
             t->value -= elapsed_cycles;
             __osSetTimerIntr(t->value);
@@ -63,7 +63,7 @@ void __osTimerInterrupt(void) {
                 if (t->mq != &D_800D41A8_main) {
                     osSendMesg(t->mq, t->msg, OS_MESG_NOBLOCK);
                 } else {
-                    pc = D_800A2DB8_main->context.pc;
+                    pc = __osRunQueue->context.pc;
                     for (prof = D_800CCF24_main; prof < D_800D4190_main; prof++) {
                         offset = pc - (u32)prof->text_start;
                         if (offset >= 0 && (s32)((u32)prof->text_end - pc) > 0) {
@@ -91,8 +91,8 @@ void __osSetTimerIntr(OSTime tim) {
         tim = 468;
     }
     savedMask = __osDisableInt();
-    D_800D2000_main = osGetCount();
-    NewTime = D_800D2000_main + tim;
+    __osTimerCounter = osGetCount();
+    NewTime = __osTimerCounter + tim;
     __osSetCompare(NewTime);
     __osRestoreInt(savedMask);
 }
@@ -103,11 +103,11 @@ OSTime __osInsertTimer(OSTimer *t) {
     u32 savedMask;
 
     savedMask = __osDisableInt();
-    for (timep = D_800A2DD0_main->next, tim = t->value; timep != D_800A2DD0_main && tim > timep->value;
+    for (timep = __osTimerList->next, tim = t->value; timep != __osTimerList && tim > timep->value;
          tim -= timep->value, timep = timep->next) {
     }
     t->value = tim;
-    if (timep != D_800A2DD0_main) {
+    if (timep != __osTimerList) {
         timep->value -= tim;
     }
     t->next = timep;

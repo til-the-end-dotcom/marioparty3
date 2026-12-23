@@ -1,12 +1,12 @@
 #include "common.h"
 
-extern OSDevMgr D_800A2A30_main;
+extern OSDevMgr __osPiDevMgr;
 OSMesgQueue *osPiGetCmdQueue(void);
 
 s32 osEPiStartDma(OSPiHandle *pihandle, OSIoMesg *mb, s32 direction) {
     register s32 ret;
 
-    if (!D_800A2A30_main.active) {
+    if (!__osPiDevMgr.active) {
         return -1;
     }
     mb->piHandle = pihandle;

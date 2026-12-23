@@ -2,9 +2,9 @@
 #include "m201.h"
 
 // Shared code that has no names yet.
-extern s16 D_800EB930_minigame;
-extern s32 D_800A178C_main[][6];
-extern u8 D_800D6A90_main;
+extern s16 MgFlowMusicNo;
+extern s32 CharModelFileTbl[][6];
+extern u8 omAllPauseF;
 void HuParticleEmitterTimerSet(s16, s32);
 void HuTexSizeGet(char *, void *);
 void Hu3DModelObjAllAttrChange(s16 arg0, s32 arg1, s32 arg2);
@@ -42,7 +42,7 @@ void m201_OverlayMain(void) {
     HuMemMemoryFreePerm(data);
     HmfSprInit(9);
     Hu3DBGColorSet(0, 0x28, 0x78);
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     m201_InitCamera();
     m201_InitEffects();
     CharVoiceInit();
@@ -79,7 +79,7 @@ void m201_OverlayMain(void) {
     m201_fishObjs = omGetGroupMemberList(0);
     GMesPreload(m201_fontText, 1);
     MgFlowInit(&m201_FlowData);
-    D_800EB930_minigame = 45;
+    MgFlowMusicNo = 45;
     HuCharTexAnimInit();
 }
 
@@ -163,7 +163,7 @@ void m201_InitStage(omObjData *obj) {
 
 // Scrolls the water texture every frame, unless either halt flag is set.
 void m201_UpdateWater(omObjData *obj) {
-    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + omAllPauseF == 0) {
         m201_waterScroll += 0.1f;
     }
     Hu3DModelObjTexScrollSet(obj->model[1], m201_waterScroll, 0.0f, m201_waterTexSize.w, m201_waterTexSize.h, "m201_00-grid6", 0);
@@ -207,8 +207,8 @@ void m201_InitPlayer(omObjData *obj, s32 player) {
     f32 z;
 
     chr = GwPlayer[(u16)player].chr;
-    model = D_800A178C_main[chr][0];
-    kind = D_800A178C_main[chr][2];
+    model = CharModelFileTbl[chr][0];
+    kind = CharModelFileTbl[chr][2];
     obj->data = HuMemAllocTag(sizeof(M201PlayerWork), 0x7918);
     data = obj->data;
     data->playerNo = player;
@@ -314,9 +314,9 @@ void m201_UpdateFisher(omObjData *obj) {
     if (GwPlayer[data->playerNo].stat & 1) { // Computer player.
         m201_GetFisherComInput(obj, &stickX, &stickY, &button);
     } else {
-        stickX = D_800CBB6E_main[pad];
-        stickY = D_800D20A1_main[pad];
-        button = D_800D5558_main[pad];
+        stickX = HuPadStkX[pad];
+        stickY = HuPadStkY[pad];
+        button = HuPadBtnDown[pad];
     }
     if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
         stickY = 0;
@@ -500,7 +500,7 @@ void m201_UpdateFisher(omObjData *obj) {
             }
             break;
         case FISHER_LAND: // Landing a catch: wait for the animation to end.
-            if (D_800CCF58_main[HmfModelData[obj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[obj->model[FISHER_MODEL_BODY]].unk40) {
+            if (Hu3DMotionData[HmfModelData[obj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[obj->model[FISHER_MODEL_BODY]].unk40) {
                 obj->work[0] = FISHER_WAIT;
                 Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
                 Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
@@ -781,9 +781,9 @@ void m201_UpdateFish(omObjData *obj) {
     if (GwPlayer[data->playerNo].stat & 1) { // Computer player.
         m201_GetFishComInput(obj, &stickX, &stickY, &button);
     } else {
-        stickX = D_800CBB6E_main[pad];
-        stickY = D_800D20A1_main[pad];
-        button = D_800D5558_main[pad];
+        stickX = HuPadStkX[pad];
+        stickY = HuPadStkY[pad];
+        button = HuPadBtnDown[pad];
     }
     if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
         stickY = 0;
@@ -1259,7 +1259,7 @@ void m201_ExecFisherWin(omObjData *obj) {
                 data = m201_fisherObj->data;
                 HuCharTexAnimStart(m201_fisherObj->model[FISHER_MODEL_BODY], 2, GwPlayer[data->playerNo].chr, m201_fisherObj->model[5]);
                 Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_WIN]].unk02, 0, 8, 0);
-                CharVoicePlay(D_800A178C_main[GwPlayer[data->playerNo].chr][0] | 0x2F);
+                CharVoicePlay(CharModelFileTbl[GwPlayer[data->playerNo].chr][0] | 0x2F);
                 omDelObj(m201_cameraObj);
                 m201_winners[0] = data->playerNo;
                 obj->work[0] = 1;
@@ -1411,7 +1411,7 @@ void m201_ExecFishWin(omObjData *obj) {
             }
             break;
         case 6: // Record the winners, start their jumps and frame them with the camera.
-            if (D_800CCF58_main[HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk40) {
+            if (Hu3DMotionData[HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk40) {
                 min[1] = min[0] = 10000.0f;
                 max[1] = max[0] = -10000.0f;
                 for (i = 0; i < FISH_COUNT; i++) {
@@ -1535,7 +1535,7 @@ void m201_UpdateSplash(omObjData *obj) {
     if (work->parent != NULL) {
         omSetTra(obj, work->parent->trans.x + work->offset.x, work->parent->trans.y + work->offset.y, work->parent->trans.z + work->offset.z);
     }
-    if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
         Hu3DModelAttrChange(obj->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
         m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);
@@ -1552,7 +1552,7 @@ void m201_UpdateDashTrail(omObjData *obj) {
         omSetTra(obj, target->trans.x + work->offset.x, target->trans.y + work->offset.y, target->trans.z + work->offset.z);
     }
     model = obj->model[0];
-    if (HmfModelData[model].unk40 >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].unk40 >= Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         Hu3DModelAttrChange(model, MODEL_HIDDEN, MODEL_HIDDEN);
         m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);

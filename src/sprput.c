@@ -2,7 +2,7 @@
 
 // 2D sprite drawing: visibility test, then one textured rectangle or a set of quads per sprite cell.
 
-extern f32 D_800BD810_main[8];
+extern f32 HuSprCornerTbl[8];
 s32 HuSprQuadOnScreen(f32 *quad);
 
 // Work out the sprite's four screen corners (scale and rotation applied) and test if any of it is visible.
@@ -26,15 +26,15 @@ s32 HuSprOnScreenCheck(HuSprite *sprite) {
         x1 = sprite->unk_40;
         y1 = sprite->unk_42;
     }
-    D_800BD810_main[0] = cosVal * x0 + sinVal * y0 + sprite->unk_04;
-    D_800BD810_main[1] = -sinVal * x0 + cosVal * y0 + sprite->unk_08;
-    D_800BD810_main[2] = cosVal * x1 + sinVal * y0 + sprite->unk_04;
-    D_800BD810_main[3] = -sinVal * x1 + cosVal * y0 + sprite->unk_08;
-    D_800BD810_main[4] = cosVal * x1 + sinVal * y1 + sprite->unk_04;
-    D_800BD810_main[5] = -sinVal * x1 + cosVal * y1 + sprite->unk_08;
-    D_800BD810_main[6] = cosVal * x0 + sinVal * y1 + sprite->unk_04;
-    D_800BD810_main[7] = -sinVal * x0 + cosVal * y1 + sprite->unk_08;
-    return HuSprQuadOnScreen(D_800BD810_main);
+    HuSprCornerTbl[0] = cosVal * x0 + sinVal * y0 + sprite->unk_04;
+    HuSprCornerTbl[1] = -sinVal * x0 + cosVal * y0 + sprite->unk_08;
+    HuSprCornerTbl[2] = cosVal * x1 + sinVal * y0 + sprite->unk_04;
+    HuSprCornerTbl[3] = -sinVal * x1 + cosVal * y0 + sprite->unk_08;
+    HuSprCornerTbl[4] = cosVal * x1 + sinVal * y1 + sprite->unk_04;
+    HuSprCornerTbl[5] = -sinVal * x1 + cosVal * y1 + sprite->unk_08;
+    HuSprCornerTbl[6] = cosVal * x0 + sinVal * y1 + sprite->unk_04;
+    HuSprCornerTbl[7] = -sinVal * x0 + cosVal * y1 + sprite->unk_08;
+    return HuSprQuadOnScreen(HuSprCornerTbl);
 }
 
 #define INR(x, hi) ((0.0f <= (x)) & ((x) < (hi)))
@@ -112,23 +112,23 @@ s32 HuSprQuadOnScreen(f32 *quad) {
     return 1;
 }
 
-extern s32 D_800A1EB0_main;
-extern s32 D_800A1EB4_main[4];
+extern s32 HuSprTlutTmem;
+extern s32 HuSprOtherModeShiftTbl[4];
 extern s32 D_800A1EC4_main[];
 extern s32 D_800A1ED0_main[4];
 extern s16 D_800A1EE0_main[];
 extern s16 D_800A2018_main[];
-extern s32 D_800BD830_main;
-extern s32 D_800BD834_main;
-extern s32 D_800BD838_main;
-extern s32 D_800BD83C_main;
-extern s32 D_800BD840_main;
-extern s32 D_800BD844_main;
-extern s32 D_800BD848_main;
+extern s32 HuSprTexFmt;
+extern s32 HuSprTexSiz;
+extern s32 HuSprTexLoadType;
+extern s32 HuSprTexDsDx;
+extern s32 HuSprStripNum;
+extern s32 HuSprLineNum;
+extern s32 HuSprStripRemain;
 extern s32 D_800BD850_main;
-extern Gfx *D_800CCF30_main;
-extern u8 D_800D2008_main;
-extern Vtx *D_800D59F4_main;
+extern Gfx *HuSprDispListBuf;
+extern u8 Hu3DBufNo;
+extern Vtx *HuSprVtxBufPtr;
 Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused);
 void HuMtx2DSet(f32 (*m)[4], f64 x, f64 y, f64 angle);
 void Hu3DMtxTransApply(Mtx *, f32, f32, f32);
@@ -168,119 +168,119 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
     gDPSetScissor(gfx++, G_SC_NON_INTERLACE, sprite->unk_204, sprite->unk_206, sprite->unk_208, sprite->unk_20A);
     switch (sprite->unk_84->unk18) {
         case 4:
-            D_800BD834_main = G_IM_SIZ_4b;
+            HuSprTexSiz = G_IM_SIZ_4b;
             if (sprite->unk_84->unk1A == 1) {
-                D_800BD830_main = G_IM_FMT_IA;
+                HuSprTexFmt = G_IM_FMT_IA;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
-                D_800BD830_main = G_IM_FMT_CI;
+                HuSprTexFmt = G_IM_FMT_CI;
                 if (sprite->unk_98 != NULL) {
                     gDPLoadTLUT_pal16(gfx++, 0, sprite->unk_104);
                 } else {
                     gDPLoadTLUT_pal16(gfx++, 0, sprite->unk_84->unk0C);
                 }
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-                D_800A1EB0_main = 0x80;
+                HuSprTlutTmem = 0x80;
             }
-            D_800BD838_main = 0;
+            HuSprTexLoadType = 0;
             break;
         case 8:
-            D_800BD834_main = G_IM_SIZ_8b;
+            HuSprTexSiz = G_IM_SIZ_8b;
             if (sprite->unk_84->unk1A == 1) {
-                D_800BD830_main = G_IM_FMT_IA;
+                HuSprTexFmt = G_IM_FMT_IA;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
-                D_800BD830_main = G_IM_FMT_CI;
+                HuSprTexFmt = G_IM_FMT_CI;
                 if (sprite->unk_98 != NULL) {
                     gDPLoadTLUT_pal256(gfx++, sprite->unk_104);
                 } else {
                     gDPLoadTLUT_pal256(gfx++, sprite->unk_84->unk0C);
                 }
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-                D_800A1EB0_main = 0x80;
+                HuSprTlutTmem = 0x80;
             }
-            D_800BD838_main = 2;
+            HuSprTexLoadType = 2;
             break;
         case 16:
-            D_800BD834_main = G_IM_SIZ_16b;
+            HuSprTexSiz = G_IM_SIZ_16b;
             if (sprite->unk_84->unk1A == 1) {
-                D_800BD830_main = G_IM_FMT_IA;
+                HuSprTexFmt = G_IM_FMT_IA;
             } else {
-                D_800BD830_main = G_IM_FMT_RGBA;
+                HuSprTexFmt = G_IM_FMT_RGBA;
             }
             gDPSetTextureLUT(gfx++, G_TT_NONE);
-            D_800A1EB0_main = 0x100;
-            D_800BD838_main = 2;
+            HuSprTlutTmem = 0x100;
+            HuSprTexLoadType = 2;
             break;
         case 32:
-            D_800BD834_main = G_IM_SIZ_32b;
-            D_800BD830_main = G_IM_FMT_RGBA;
+            HuSprTexSiz = G_IM_SIZ_32b;
+            HuSprTexFmt = G_IM_FMT_RGBA;
             gDPSetTextureLUT(gfx++, G_TT_NONE);
-            D_800A1EB0_main = 0x100;
-            D_800BD838_main = 2;
+            HuSprTlutTmem = 0x100;
+            HuSprTexLoadType = 2;
             break;
         case 0x8004:
-            D_800BD834_main = G_IM_SIZ_4b;
-            D_800BD830_main = G_IM_FMT_I;
+            HuSprTexSiz = G_IM_SIZ_4b;
+            HuSprTexFmt = G_IM_FMT_I;
             gDPSetTextureLUT(gfx++, G_TT_NONE);
-            D_800A1EB0_main = 0x100;
-            D_800BD838_main = 0;
+            HuSprTlutTmem = 0x100;
+            HuSprTexLoadType = 0;
             break;
         case 0x8008:
-            D_800BD834_main = G_IM_SIZ_8b;
-            D_800BD830_main = G_IM_FMT_I;
+            HuSprTexSiz = G_IM_SIZ_8b;
+            HuSprTexFmt = G_IM_FMT_I;
             gDPSetTextureLUT(gfx++, G_TT_NONE);
-            D_800A1EB0_main = 0x100;
-            D_800BD838_main = 2;
+            HuSprTlutTmem = 0x100;
+            HuSprTexLoadType = 2;
             break;
     }
-    w = (((cel->unk04 << D_800BD834_main) >> 4) << 4) >> D_800BD834_main;
+    w = (((cel->unk04 << HuSprTexSiz) >> 4) << 4) >> HuSprTexSiz;
     if (w < cel->unk04) {
-        w += 16 >> D_800BD834_main;
+        w += 16 >> HuSprTexSiz;
     }
-    switch (D_800BD830_main) {
+    switch (HuSprTexFmt) {
         case G_IM_FMT_CI:
-            if ((0x1000 >> D_800BD834_main) >= cel->unk06 * w) {
-                D_800BD844_main = cel->unk06;
+            if ((0x1000 >> HuSprTexSiz) >= cel->unk06 * w) {
+                HuSprLineNum = cel->unk06;
             } else {
-                D_800BD844_main = (0x1000 >> D_800BD834_main) / w;
+                HuSprLineNum = (0x1000 >> HuSprTexSiz) / w;
             }
             break;
         case G_IM_FMT_I:
             if (cel->unk06 * w <= 0x1000) {
-                D_800BD844_main = cel->unk06;
+                HuSprLineNum = cel->unk06;
             } else {
-                D_800BD844_main = 0x1000 / w;
+                HuSprLineNum = 0x1000 / w;
             }
             break;
         default:
-            if ((0x2000 >> D_800BD834_main) >= cel->unk06 * w) {
-                D_800BD844_main = cel->unk06;
+            if ((0x2000 >> HuSprTexSiz) >= cel->unk06 * w) {
+                HuSprLineNum = cel->unk06;
             } else {
-                D_800BD844_main = (0x2000 >> D_800BD834_main) / w;
+                HuSprLineNum = (0x2000 >> HuSprTexSiz) / w;
             }
             break;
     }
-    D_800BD840_main = cel->unk06 / D_800BD844_main;
-    D_800BD848_main = cel->unk06 - D_800BD840_main * D_800BD844_main;
-    if (cel->unk04 % (16 >> D_800BD834_main) == 0 && ((cel->unk04 * D_800BD844_main) << D_800BD834_main) <= 0x1000) {
-        idx = cel->unk04 >> D_800A1ED0_main[D_800BD834_main];
-        if (D_800A1EE0_main[idx] >= D_800BD844_main || D_800BD844_main == D_800A2018_main[idx]) {
-            D_800BD838_main++;
+    HuSprStripNum = cel->unk06 / HuSprLineNum;
+    HuSprStripRemain = cel->unk06 - HuSprStripNum * HuSprLineNum;
+    if (cel->unk04 % (16 >> HuSprTexSiz) == 0 && ((cel->unk04 * HuSprLineNum) << HuSprTexSiz) <= 0x1000) {
+        idx = cel->unk04 >> D_800A1ED0_main[HuSprTexSiz];
+        if (D_800A1EE0_main[idx] >= HuSprLineNum || HuSprLineNum == D_800A2018_main[idx]) {
+            HuSprTexLoadType++;
         }
     }
     gDPPipeSync(gfx++);
-    gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, D_800A1EB4_main[0], 2,
-                    (((u32)sprite->unk_24 >> 2) & 3) << D_800A1EB4_main[0]);
-    gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, D_800A1EB4_main[1], 2,
-                    ((((u32)sprite->unk_24 >> 4) ^ 3) & 3) << D_800A1EB4_main[1]);
-    gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, D_800A1EB4_main[2], 2,
-                    (((u32)sprite->unk_24 >> 6) & 3) << D_800A1EB4_main[2]);
-    gSPSetOtherMode(gfx++, G_SETOTHERMODE_L, D_800A1EB4_main[3], 2, D_800A1EC4_main[((u32)sprite->unk_24 >> 22) & 3]);
+    gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, HuSprOtherModeShiftTbl[0], 2,
+                    (((u32)sprite->unk_24 >> 2) & 3) << HuSprOtherModeShiftTbl[0]);
+    gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, HuSprOtherModeShiftTbl[1], 2,
+                    ((((u32)sprite->unk_24 >> 4) ^ 3) & 3) << HuSprOtherModeShiftTbl[1]);
+    gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, HuSprOtherModeShiftTbl[2], 2,
+                    (((u32)sprite->unk_24 >> 6) & 3) << HuSprOtherModeShiftTbl[2]);
+    gSPSetOtherMode(gfx++, G_SETOTHERMODE_L, HuSprOtherModeShiftTbl[3], 2, D_800A1EC4_main[((u32)sprite->unk_24 >> 22) & 3]);
     if (((u32)sprite->unk_24 >> 6) & 2) {
         gDPSetRenderMode(gfx++, 0, 0);
         gDPSetCombine(gfx++, 0xFFFFFF, 0xFFFCF279);
-        D_800BD83C_main = 4;
+        HuSprTexDsDx = 4;
     } else {
         isI = (u16)sprite->unk_84->unk18 >> 15;
         rm = (sprite->unk_24 & 0x4000000) ? Z_CMP | Z_UPD : 0;
@@ -338,7 +338,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
             gDPSetCombine(gfx++, 0xFF97FF, 0xFF2CFE7F);
         }
         gDPSetPrimColor(gfx++, 0, 0, sprite->unk_28[0], sprite->unk_28[1], sprite->unk_28[2], sprite->unk_2C);
-        D_800BD83C_main = 1;
+        HuSprTexDsDx = 1;
     }
     D_800BD850_main = ((u32)sprite->unk_24 >> 30) & 1;
     gSPSegment(gfx++, 2, osVirtualToPhysical(cel->unk00));
@@ -357,21 +357,21 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
         HuMtx2DSet(mf, sprite->unk_04 - 160.0f, 120.0f - sprite->unk_08, sprite->unk_20);
         Hu3DMtxScaleApply((Mtx *)mf, scaleX, scaleY, 1.0f);
         Hu3DMtxTransApply((Mtx *)mf, ox, oy, 0.0f);
-        HuMtxF2L((Mtx *)mf, &sprite->unk_140[D_800D2008_main]);
-        gSPMatrix(gfx++, osVirtualToPhysical(&sprite->unk_140[D_800D2008_main]), G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+        HuMtxF2L((Mtx *)mf, &sprite->unk_140[Hu3DBufNo]);
+        gSPMatrix(gfx++, osVirtualToPhysical(&sprite->unk_140[Hu3DBufNo]), G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     }
     if (sprite->unk_24 & 0x8000000) {
         if (sprite->unk_24 & 0x10000000) {
             if (D_800BD850_main != 0) {
-                dl = HuSprDispTiled(D_800CCF30_main, sprite, sprite->unk_134[sprite->unk_120],
-                                        &sprite->unk_140[D_800D2008_main], unused);
+                dl = HuSprDispTiled(HuSprDispListBuf, sprite, sprite->unk_134[sprite->unk_120],
+                                        &sprite->unk_140[Hu3DBufNo], unused);
             } else {
-                dl = HuSprDispTiled(D_800CCF30_main, sprite, NULL, NULL, unused);
+                dl = HuSprDispTiled(HuSprDispListBuf, sprite, NULL, NULL, unused);
             }
             gSPEndDisplayList(dl++);
-            size = (u32)dl - (u32)D_800CCF30_main;
+            size = (u32)dl - (u32)HuSprDispListBuf;
             sprite->unk_128[sprite->unk_120] = HuMemAlloc(size);
-            bcopy(D_800CCF30_main, sprite->unk_128[sprite->unk_120], size);
+            bcopy(HuSprDispListBuf, sprite->unk_128[sprite->unk_120], size);
             sprite->unk_124 = sprite->unk_128[sprite->unk_120];
             if (++sprite->unk_120 >= 3) {
                 sprite->unk_120 = 0;
@@ -380,12 +380,12 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
         }
         gSPDisplayList(gfx++, sprite->unk_124);
     } else if (D_800BD850_main != 0) {
-        vtx = D_800D59F4_main;
-        gfx = HuSprDispTiled(gfx, sprite, vtx, &sprite->unk_140[D_800D2008_main], unused);
+        vtx = HuSprVtxBufPtr;
+        gfx = HuSprDispTiled(gfx, sprite, vtx, &sprite->unk_140[Hu3DBufNo], unused);
         if (!(sprite->unk_24 & 0x2000)) {
-            D_800D59F4_main = vtx + (D_800BD840_main + 2) * 2;
+            HuSprVtxBufPtr = vtx + (HuSprStripNum + 2) * 2;
         } else {
-            D_800D59F4_main = vtx + (D_800BD840_main + 2) * 4;
+            HuSprVtxBufPtr = vtx + (HuSprStripNum + 2) * 4;
         }
         *gdl = gfx;
         return;
@@ -396,7 +396,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
 }
 
 
-extern s32 D_800BD84C_main;
+extern s32 HuSprStripLoopNum;
 void HuSprTexLoad(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 cms,
                         u16 cmt, u16 masks, u16 maskt);
 
@@ -441,8 +441,8 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         gDPSetCombine(gfx++, 0x2527FF, 0x1FFC9238);
         gDPSetRenderMode(gfx++, 0x0C1841C8, 0);
         gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, sprite->unk_2C);
-        D_800BD840_main *= 2;
-        D_800BD844_main >>= 1;
+        HuSprStripNum *= 2;
+        HuSprLineNum >>= 1;
     }
     if ((sprite->unk_24 & 0x30000) == 0x30000) {
         sprite->unk_30.f = (f32)(sprite->unk_40 - sprite->unk_3C) / (cel->unk04 * sx);
@@ -452,10 +452,10 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         gDPSetDepthSource(gfx++, G_ZS_PRIM);
         gDPSetPrimDepth(gfx++, sprite->unk_44, 0);
     }
-    if (D_800BD848_main != 0) {
-        D_800BD84C_main = D_800BD840_main + 1;
+    if (HuSprStripRemain != 0) {
+        HuSprStripLoopNum = HuSprStripNum + 1;
     } else {
-        D_800BD84C_main = D_800BD840_main;
+        HuSprStripLoopNum = HuSprStripNum;
     }
     if (D_800BD850_main != 0) {
         vtxBase = vtx;
@@ -481,13 +481,13 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         }
         t = 0.0f;
         rest = cel->unk06;
-        for (i = 0; i < D_800BD840_main + 2; i++) {
-            if (rest < D_800BD844_main) {
+        for (i = 0; i < HuSprStripNum + 2; i++) {
+            if (rest < HuSprLineNum) {
                 h = rest;
             } else {
-                h = D_800BD844_main;
+                h = HuSprLineNum;
             }
-            rest -= D_800BD844_main;
+            rest -= HuSprLineNum;
             if (sprite->unk_24 & 0x10000) {
                 vtx[0].v.ob[0] = 0;
                 vtx[1].v.ob[0] = (f32)(sprite->unk_40 - sprite->unk_3C) / sprite->unk_30.f;
@@ -519,9 +519,9 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
             }
             if (sprite->unk_24 & 0x10000) {
                 if (dirT < 0) {
-                    y0 += (f32)((sprite->unk_42 - sprite->unk_3E) * h / D_800BD844_main) / sprite->unk_34.f;
+                    y0 += (f32)((sprite->unk_42 - sprite->unk_3E) * h / HuSprLineNum) / sprite->unk_34.f;
                 } else {
-                    y0 += (f32)((sprite->unk_3E - sprite->unk_42) * h / D_800BD844_main) / sprite->unk_34.f;
+                    y0 += (f32)((sprite->unk_3E - sprite->unk_42) * h / HuSprLineNum) / sprite->unk_34.f;
                 }
             } else {
                 y0 += -dirT * h;
@@ -536,12 +536,12 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
             y0 = sprite->unk_3E;
             sx = (f32)(sprite->unk_40 - sprite->unk_3C) / cel->unk04;
             sy = (f32)(sprite->unk_42 - sprite->unk_3E) / cel->unk06;
-            step = (sprite->unk_42 - sprite->unk_3E) / D_800BD840_main;
+            step = (sprite->unk_42 - sprite->unk_3E) / HuSprStripNum;
         } else {
             x0 = sprite->unk_04 - cel->unk08 * sx;
             x1 = x0 + cel->unk04 * sx;
             y0 = sprite->unk_08 - cel->unk0A * sy;
-            step = D_800BD844_main * sy;
+            step = HuSprLineNum * sy;
         }
         dirS = -1;
         if (sprite->unk_24 & 1) {
@@ -552,7 +552,7 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         }
         dirT = -1;
         if (sprite->unk_24 & 2) {
-            y = y0 + step * (D_800BD840_main - 1) + D_800BD848_main * sy;
+            y = y0 + step * (HuSprStripNum - 1) + HuSprStripRemain * sy;
             yStep = -step;
             t = step / sy - 1.0f;
         } else {
@@ -580,14 +580,14 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         cmt = 0;
     }
     rest = cel->unk06;
-    for (i = 0; i < D_800BD84C_main; i++) {
-        if (rest < D_800BD844_main) {
+    for (i = 0; i < HuSprStripLoopNum; i++) {
+        if (rest < HuSprLineNum) {
             h = rest;
         } else {
-            h = D_800BD844_main;
+            h = HuSprLineNum;
         }
-        rest -= D_800BD844_main;
-        HuSprTexLoad(&gfx, sprite, h, 0, i * D_800BD844_main, cel->unk04 - 1, i * D_800BD844_main + h - 1, cms,
+        rest -= HuSprLineNum;
+        HuSprTexLoad(&gfx, sprite, h, 0, i * HuSprLineNum, cel->unk04 - 1, i * HuSprLineNum + h - 1, cms,
                            cmt, masks, maskt);
         if (D_800BD850_main != 0) {
             gSPVertex(gfx++, &vtxBase[i * 2], 4, 0);
@@ -595,8 +595,8 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         } else {
             gSPScisTextureRectangle(gfx++, (s16)x0 << 2, (s16)y << 2, (s16)x1 << 2, (s16)(y + h * sy) << 2,
                                     G_TX_RENDERTILE, (s16)texS << 5, (s16)t << 5,
-                                    (s32)(D_800BD83C_main / sx * 1024.0f * dirS), (s32)(1.0f / sy * 1024.0f * dirT));
-            if (dirT < 0 && rest < D_800BD844_main) {
+                                    (s32)(HuSprTexDsDx / sx * 1024.0f * dirS), (s32)(1.0f / sy * 1024.0f * dirT));
+            if (dirT < 0 && rest < HuSprLineNum) {
                 yStep = -(f32)rest * sy;
                 tStep = (f32)rest / sy;
             }
@@ -622,21 +622,21 @@ void HuSprTexLoad(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16
     HuSprite_Unk84_Unk00_Struct *cell = &sprite->unk_84->unk00[sprite->unk_90];
     Gfx *gfx = *gdl;
 
-    switch (D_800BD838_main) {
+    switch (HuSprTexLoadType) {
         case 0:
-            gDPLoadTextureTile_4b(gfx++, 0x02000000, D_800BD830_main, cell->unk04, height, uls, ult, lrs, lrt, 0, cms,
+            gDPLoadTextureTile_4b(gfx++, 0x02000000, HuSprTexFmt, cell->unk04, height, uls, ult, lrs, lrt, 0, cms,
                                   cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            HuGfxLoadBlock4b(&gfx, (u8 *)0x02000000, D_800BD830_main, cell->unk04, height, uls, ult, lrs, lrt, 0,
+            HuGfxLoadBlock4b(&gfx, (u8 *)0x02000000, HuSprTexFmt, cell->unk04, height, uls, ult, lrs, lrt, 0,
                                cms, cmt, masks, maskt, 0, 0);
             break;
         case 2:
-            HuGfxLoadTile(&gfx, (void *)0x02000000, D_800BD830_main, D_800BD834_main, cell->unk04, cell->unk06, uls,
+            HuGfxLoadTile(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, cell->unk06, uls,
                                ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 3:
-            HuGfxLoadBlock(&gfx, (void *)0x02000000, D_800BD830_main, D_800BD834_main, cell->unk04, height, uls,
+            HuGfxLoadBlock(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, height, uls,
                                ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
     }
@@ -661,22 +661,22 @@ void HuSprTexLoad2(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u1
     HuSprite_Unk84_Unk00_Struct *cell = &sprite->unk_84->unk00[sprite->unk_90];
     Gfx *gfx = *gdl;
 
-    switch (D_800BD838_main) {
+    switch (HuSprTexLoadType) {
         case 0:
-            gDPLoadMultiTile_4b(gfx++, 0x02000000, D_800A1EB0_main, 1, D_800BD830_main, cell->unk04, height, uls, ult,
+            gDPLoadMultiTile_4b(gfx++, 0x02000000, HuSprTlutTmem, 1, HuSprTexFmt, cell->unk04, height, uls, ult,
                                 lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            HuGfxLoadBlock4bEx(&gfx, (u8 *)0x02000000, D_800BD830_main, cell->unk04, height, uls, ult, lrs, lrt, 0,
-                               cms, cmt, masks, maskt, 0, 0, 1, D_800A1EB0_main);
+            HuGfxLoadBlock4bEx(&gfx, (u8 *)0x02000000, HuSprTexFmt, cell->unk04, height, uls, ult, lrs, lrt, 0,
+                               cms, cmt, masks, maskt, 0, 0, 1, HuSprTlutTmem);
             break;
         case 2:
-            HuGfxLoadTileEx(&gfx, (void *)0x02000000, D_800BD830_main, D_800BD834_main, cell->unk04, cell->unk06, uls,
-                               ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0, 1, D_800A1EB0_main);
+            HuGfxLoadTileEx(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, cell->unk06, uls,
+                               ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0, 1, HuSprTlutTmem);
             break;
         case 3:
-            HuGfxLoadBlockEx(&gfx, (void *)0x02000000, D_800BD830_main, D_800BD834_main, cell->unk04, height, uls,
-                               ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0, 1, D_800A1EB0_main);
+            HuGfxLoadBlockEx(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, height, uls,
+                               ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0, 1, HuSprTlutTmem);
             break;
     }
     *gdl = gfx;

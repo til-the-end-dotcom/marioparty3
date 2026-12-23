@@ -13,23 +13,23 @@
 // 0x70000000 billboard (rotation cancelled), 0x06000000 highlight, 0x08000000 reflection.
 
 extern Gfx *gMainGfxPos;
-extern u8 D_800CC0A8_main;
-extern s32 D_800A0AE8_main[];
-extern u32 D_800D1F74_main;
+extern u8 Hu3DClipRatioIdx;
+extern s32 Hu3DClipRatioTbl[];
+extern u32 Hu3DObjFlagsLast;
 extern Gfx D_800A0A80_main[];
-extern u8 D_800CE1C6_main;
+extern u8 Hu3DFogF;
 void Hu3DHiliteSet(s32 hmfAddr, s16 index);
 void Hu3DReflectSet(HmfData *, s16);
 
 void Hu3DMtxRotCancel(s32, s32);
 void HuMemDelayedFree(void *data);
 void Hu3DModelBuild(HmfData *);
-extern s16 D_800CDD6A_main;
-extern u16 D_800D5204_main;
-extern f32 D_800D2120_main;
-extern s16 D_800A1160_main;
-extern s16 D_800A0A78_main;
-extern s16 D_800CE2B4_main;
+extern s16 Hu3DMallocTag;
+extern u16 Hu3DModelMemTag;
+extern f32 Hu3DMotSpeed;
+extern s16 Hu3DMotLoopF;
+extern s16 Hu3DMotSpeedScale;
+extern s16 Hu3DMotionMemTag;
 s32 Hu3DMotionChunkRead(D_800CCF58_main_Struct *, s32);
 s32 Hu3DMotionFileRead(D_800CCF58_main_Struct *, void *);
 
@@ -69,27 +69,27 @@ typedef struct {
     /* 0x0C */ f32 unkC;
 } UnkStruct_800D2070;
 
-extern UnkStruct_800D2070 *D_800D2070_main[];
-extern u8 D_800D2008_main;
-extern void *D_800D6A98_main[];
-extern void *D_800CD1B8_main[];
-extern Gfx *D_800D1F38_main[];
+extern UnkStruct_800D2070 *Hu3DSortList[];
+extern u8 Hu3DBufNo;
+extern void *Hu3DVtxBufTbl[];
+extern void *Hu3DMtxBufTbl[];
+extern Gfx *Hu3DGfxBufTbl[];
 
 extern u16 D_800D1FEE_main;
-extern u16 D_800C9528_main;
-extern u16 D_800D5306_main;
-extern u8 D_800A0AD0_main[];
-extern void *D_800CC0BC_main;
-extern s32 D_800CE1D4_main;
+extern u16 Hu3DMtxBufNum;
+extern u16 Hu3DGfxBufNum;
+extern u8 Hu3DSortListSizeTbl[];
+extern void *Hu3DSortEntryTbl;
+extern s32 Hu3DLightWork;
 extern u8 D_800CB8B0_main;
 extern u8 D_800D10F0_main;
-extern f32 D_800D5410_main;
-extern f32 D_800D51FC_main;
-extern u8 D_800CDA84_main;
-extern u8 D_800D41C4_main;
-extern u8 D_800D0599_main;
-extern s16 D_800D6B64_main;
-extern s16 D_800CC0B6_main;
+extern f32 Hu3DMatColScale;
+extern f32 Hu3DAmbColScale;
+extern u8 Hu3DFogColB;
+extern u8 Hu3DFogColG;
+extern u8 Hu3DFogColR;
+extern s16 Hu3DFogMin;
+extern s16 Hu3DFogMax;
 void HmfLightInit(void);
 void HuTexInit(void);
 void HuVtxAnmInit(void);
@@ -98,36 +98,36 @@ void HuVtxAnmInit(void);
 void Hu3DGfxInit(HuAllocFunc malloc, HuFreeFunc free, u16 vtxBufNum, u16 gfxBufNum, u16 mtxBufNum, u8 frameNum) {
     s16 i;
 
-    D_800D1FF0_main = frameNum;
-    D_800D2008_main = 0;
+    Hu3DBufNum = frameNum;
+    Hu3DBufNo = 0;
     HuMemInit(malloc, free);
     D_800D1FEE_main = vtxBufNum;
-    D_800C9528_main = mtxBufNum;
-    D_800D5306_main = gfxBufNum;
+    Hu3DMtxBufNum = mtxBufNum;
+    Hu3DGfxBufNum = gfxBufNum;
     for (i = 0; i < frameNum; i++) {
-        D_800D6A98_main[i] = HuMemAlloc(vtxBufNum * 16);
-        D_800CD1B8_main[i] = HuMemAlloc(mtxBufNum * 64);
-        D_800D1F38_main[i] = HuMemAlloc(gfxBufNum * 8);
+        Hu3DVtxBufTbl[i] = HuMemAlloc(vtxBufNum * 16);
+        Hu3DMtxBufTbl[i] = HuMemAlloc(mtxBufNum * 64);
+        Hu3DGfxBufTbl[i] = HuMemAlloc(gfxBufNum * 8);
     }
     for (i = 0; i < 8; i++) {
-        D_800D2070_main[i] = HuMemAlloc(D_800A0AD0_main[i] * 8);
+        Hu3DSortList[i] = HuMemAlloc(Hu3DSortListSizeTbl[i] * 8);
     }
-    D_800CC0BC_main = HuMemAlloc(0x8400);
-    D_800CE1D4_main = 0;
+    Hu3DSortEntryTbl = HuMemAlloc(0x8400);
+    Hu3DLightWork = 0;
     HmfLightInit();
     HuTexInit();
     HuVtxAnmInit();
     D_800CB8B0_main = 1;
     D_800D10F0_main = 2;
-    D_800D5410_main = 1.0f;
-    D_800D51FC_main = 1.0f;
-    D_800CE1C6_main = 0;
-    D_800CDA84_main = 0xFF;
-    D_800D41C4_main = 0xFF;
-    D_800D0599_main = 0xFF;
-    D_800D6B64_main = 950;
-    D_800CC0B6_main = 1000;
-    D_800CC0A8_main = 1;
+    Hu3DMatColScale = 1.0f;
+    Hu3DAmbColScale = 1.0f;
+    Hu3DFogF = 0;
+    Hu3DFogColB = 0xFF;
+    Hu3DFogColG = 0xFF;
+    Hu3DFogColR = 0xFF;
+    Hu3DFogMin = 950;
+    Hu3DFogMax = 1000;
+    Hu3DClipRatioIdx = 1;
 }
 
 typedef struct {
@@ -135,16 +135,16 @@ typedef struct {
 } UnkStruct_800D1408; // size 0x60
 
 extern u16 D_800D20EE_main;
-extern void *D_800D5308_main;
+extern void *Hu3DVtxBuf;
 extern void *MTXBuf;
-extern Gfx *D_800D1FF8_main;
+extern Gfx *Hu3DGfxStart;
 extern UnkStruct_800D1408 D_800D1408_main[];
-extern UnkStruct_800D1408 *D_800CE20C_main;
-extern s16 D_800CE1CE_main;
+extern UnkStruct_800D1408 *Hu3DFrameCur;
+extern s16 Hu3DVtxNum;
 extern s16 MTXBufNum;
 extern s16 D_800D1FD8_main;
 extern s16 D_800D6A92_main;
-extern u8 D_800CE19A_main;
+extern u8 Hu3DSortCameraNo;
 void Hu3DCamBufSync(void);
 void HmfLightClose(void);
 
@@ -152,56 +152,56 @@ void HmfLightClose(void);
 void Hu3DFrameBufferSwap(void) {
     HuMemCleanUp();
     if (D_800D20EE_main != 0) {
-        D_800D5308_main = D_800D6A98_main[D_800D2008_main];
-        MTXBuf = D_800CD1B8_main[D_800D2008_main];
-        D_800D1FF8_main = gMainGfxPos = D_800D1F38_main[D_800D2008_main];
-        D_800CE20C_main = &D_800D1408_main[D_800D2008_main];
-        if (++D_800D2008_main >= D_800D1FF0_main) {
-            D_800D2008_main = 0;
+        Hu3DVtxBuf = Hu3DVtxBufTbl[Hu3DBufNo];
+        MTXBuf = Hu3DMtxBufTbl[Hu3DBufNo];
+        Hu3DGfxStart = gMainGfxPos = Hu3DGfxBufTbl[Hu3DBufNo];
+        Hu3DFrameCur = &D_800D1408_main[Hu3DBufNo];
+        if (++Hu3DBufNo >= Hu3DBufNum) {
+            Hu3DBufNo = 0;
         }
         HmfLightClose();
-        D_800CE1CE_main = 0;
+        Hu3DVtxNum = 0;
         MTXBufNum = 0;
         D_800D1FD8_main = 0;
         D_800D6A92_main = 0;
-        D_800CE19A_main = 0;
+        Hu3DSortCameraNo = 0;
         Hu3DCamBufSync();
-        D_800D20AC_main++;
+        Hu3DFrameCnt++;
     }
 }
 
-extern s16 D_800D6AC8_main[];
-extern s16 D_800D5564_main;
+extern s16 Hu3DSortListNumTbl[];
+extern s16 Hu3DSortEntryNum;
 
 // Empty the draw sort lists.
 void Hu3DSortListInit(void) {
     s16 i;
 
     for (i = 0; i < 8; i++) {
-        D_800D6AC8_main[i] = 2;
-        D_800D2070_main[i]->unk0 = 1;
-        D_800D2070_main[i]->unk9 = 0;
-        D_800D2070_main[i]->unk8 = 0;
-        D_800D2070_main[i]->unkC = 200000.0f;
+        Hu3DSortListNumTbl[i] = 2;
+        Hu3DSortList[i]->unk0 = 1;
+        Hu3DSortList[i]->unk9 = 0;
+        Hu3DSortList[i]->unk8 = 0;
+        Hu3DSortList[i]->unkC = 200000.0f;
     }
-    D_800D5564_main = 0;
+    Hu3DSortEntryNum = 0;
 }
 
-extern s32 D_800C9940_main;
-extern s32 D_800D0440_main;
-extern u64 D_800CE2F0_main;
-extern u64 D_800D1FD0_main;
-extern Light *D_800CB8A8_main;
-extern u16 D_800D1F78_main;
-extern u16 D_800D1FE2_main;
-extern u16 D_800CDA76_main;
-extern u16 D_800CDA86_main;
-extern u16 D_800CE170_main;
-extern u16 D_800CDD5A_main;
-extern Gfx *D_800D6A88_main;
+extern s32 Hu3DModelAttrCur;
+extern s32 Hu3DTexLast;
+extern u64 Hu3DRenderModeLast;
+extern u64 Hu3DCombineCur;
+extern Light *Hu3DLightP;
+extern u16 Hu3DLightColR;
+extern u16 Hu3DLightColG;
+extern u16 Hu3DLightColB;
+extern u16 Hu3DAmbColB;
+extern u16 Hu3DAmbColG;
+extern u16 Hu3DAmbColR;
+extern Gfx *Hu3DBuildGfxPos;
 extern u8 D_800D5544_main;
 extern s32 D_800CC0AC_main;
-extern u16 D_800D5562_main;
+extern u16 Hu3DPolyInfoNo;
 void Hu3DFaceGroupAlloc(HmfData *hmf);
 void Hu3DFaceGroupCenterCalc(HmfData *hmf);
 void Hu3DTexSegmentAssign(HmfData *hmf);
@@ -233,21 +233,21 @@ void Hu3DModelBuild(HmfData *hmf) {
         return;
     }
     savedGfx = gMainGfxPos;
-    savedVtx = D_800D5308_main;
-    savedVtxNum = D_800CE1CE_main;
-    hmf->unk3C = HuMemAllocTag(hmf->unk10 * 4, D_800CDD6A_main);
+    savedVtx = Hu3DVtxBuf;
+    savedVtxNum = Hu3DVtxNum;
+    hmf->unk3C = HuMemAllocTag(hmf->unk10 * 4, Hu3DMallocTag);
     subBuf = HuMemAlloc(200);
     size = hmf->unk1C * 4 + hmf->unk10 * 8;
-    D_800D5308_main = HuMemAlloc(size * 16);
-    if (hmf->unkB4 != 0 || (D_800C9940_main & 0x400000)) {
+    Hu3DVtxBuf = HuMemAlloc(size * 16);
+    if (hmf->unkB4 != 0 || (Hu3DModelAttrCur & 0x400000)) {
         if (hmf->unk5C != NULL) {
             HuMemFree(hmf->unk5C);
         }
         hmf->unk5C = HuMemAlloc(hmf->unk14 * 2);
         hmf->unk28 = 0;
     }
-    if (D_800D5308_main == NULL) {
-        D_800D5308_main = hmf->unk40 = (void *)(D_800CE1CE_main << 4);
+    if (Hu3DVtxBuf == NULL) {
+        Hu3DVtxBuf = hmf->unk40 = (void *)(Hu3DVtxNum << 4);
     }
     i = 0;
     for (j = 0; i < hmf->unk12; i++) {
@@ -272,101 +272,101 @@ void Hu3DModelBuild(HmfData *hmf) {
         hmf->unkCC = NULL;
     }
     Hu3DFaceGroupAlloc(hmf);
-    D_800CE1CE_main = 0;
-    D_800D5562_main = 0;
+    Hu3DVtxNum = 0;
+    Hu3DPolyInfoNo = 0;
     HmfLightReset();
     Hu3DTexSegmentAssign(hmf);
     model = hmf->unk60;
     for (i = 0; i < hmf->unk10; i++, model++) {
         gMainGfxPos = gfxBuf;
-        D_800D6A88_main = subBuf;
+        Hu3DBuildGfxPos = subBuf;
         D_800D5544_main = 0;
-        vtxNum = D_800CE1CE_main;
-        D_800CDD5A_main = D_800CE170_main = D_800CDA86_main = 0;
-        D_800D1FD0_main = D_800CE2F0_main = 0xFFFFFFFF;
-        D_800D0440_main = 0;
+        vtxNum = Hu3DVtxNum;
+        Hu3DAmbColR = Hu3DAmbColG = Hu3DAmbColB = 0;
+        Hu3DCombineCur = Hu3DRenderModeLast = 0xFFFFFFFF;
+        Hu3DTexLast = 0;
         Hu3DLightColorApply(&gMainGfxPos, 1, 0);
-        if (D_800C9940_main & 0x200) {
-            gSPLight(gMainGfxPos++, D_800CB8A8_main, *(s16 *)D_800CE1D4_main + 1);
-            D_800D1F78_main = D_800CB8A8_main->l.col[0];
-            D_800D1FE2_main = D_800CB8A8_main->l.col[1];
-            D_800CDA76_main = D_800CB8A8_main->l.col[2];
+        if (Hu3DModelAttrCur & 0x200) {
+            gSPLight(gMainGfxPos++, Hu3DLightP, *(s16 *)Hu3DLightWork + 1);
+            Hu3DLightColR = Hu3DLightP->l.col[0];
+            Hu3DLightColG = Hu3DLightP->l.col[1];
+            Hu3DLightColB = Hu3DLightP->l.col[2];
         }
         flags = model->unk50;
-        model->unk28 = D_800CE1CE_main;
-        model->unk2C = D_800D5562_main;
+        model->unk28 = Hu3DVtxNum;
+        model->unk2C = Hu3DPolyInfoNo;
         model->unk50 &= ~0x06000000;
         Hu3DObjBuild(hmf, i);
         flags &= 0x06000000;
         if (flags) {
             model->unk50 |= flags;
         }
-        model->unk2A = D_800CE1CE_main - model->unk28;
-        model->unk2E = D_800D5562_main - model->unk2C;
+        model->unk2A = Hu3DVtxNum - model->unk28;
+        model->unk2E = Hu3DPolyInfoNo - model->unk2C;
         gSPEndDisplayList(gMainGfxPos++);
-        model->unk60 = D_800D0440_main;
-        if (D_800D6A88_main == subBuf) {
+        model->unk60 = Hu3DTexLast;
+        if (Hu3DBuildGfxPos == subBuf) {
             size = (gMainGfxPos - gfxBuf) * sizeof(Gfx);
-            ((Gfx **)hmf->unk3C)[i] = HuMemAllocTag(size, D_800CDD6A_main);
+            ((Gfx **)hmf->unk3C)[i] = HuMemAllocTag(size, Hu3DMallocTag);
             bcopy(gfxBuf, ((Gfx **)hmf->unk3C)[i], size);
             model->unk5C = 0;
             *(Gfx **)model->unk64 = NULL;
         } else {
-            gSPEndDisplayList(D_800D6A88_main++);
+            gSPEndDisplayList(Hu3DBuildGfxPos++);
             model->unk5C = D_800CC0AC_main;
-            ((Gfx **)hmf->unk3C)[i] = HuMemAllocTag((gMainGfxPos - gfxBuf + D_800D6A88_main - subBuf) * sizeof(Gfx), D_800CDD6A_main);
+            ((Gfx **)hmf->unk3C)[i] = HuMemAllocTag((gMainGfxPos - gfxBuf + Hu3DBuildGfxPos - subBuf) * sizeof(Gfx), Hu3DMallocTag);
             bcopy(gfxBuf, ((Gfx **)hmf->unk3C)[i], (gMainGfxPos - gfxBuf) * sizeof(Gfx));
             *(Gfx **)model->unk64 = ((Gfx **)hmf->unk3C)[i] + (gMainGfxPos - gfxBuf);
-            bcopy(subBuf, *(Gfx **)model->unk64, (D_800D6A88_main - subBuf) * sizeof(Gfx));
+            bcopy(subBuf, *(Gfx **)model->unk64, (Hu3DBuildGfxPos - subBuf) * sizeof(Gfx));
         }
         if (maxGfx < gMainGfxPos - gfxBuf) {
             maxGfx = gMainGfxPos - gfxBuf;
         }
         if (model->unk50 & 0x06000000) {
             if (hmf->unkCC == NULL) {
-                hmf->unkCC = HuMemAllocTag(4, D_800CDD6A_main);
-                *hmf->unkCC = HuMemAllocTag(hmf->unk10 * 4, D_800CDD6A_main);
+                hmf->unkCC = HuMemAllocTag(4, Hu3DMallocTag);
+                *hmf->unkCC = HuMemAllocTag(hmf->unk10 * 4, Hu3DMallocTag);
                 for (j = 0; j < hmf->unk10; j++) {
                     (*hmf->unkCC)[j] = NULL;
                 }
             }
             gMainGfxPos = gfxBuf;
-            D_800CE1CE_main = vtxNum;
-            D_800D1F78_main = D_800D1FE2_main = D_800CDA76_main = D_800CDD5A_main = D_800CE170_main = D_800CDA86_main = 0;
-            D_800D1FD0_main = D_800CE2F0_main = 0xFFFFFFFF;
-            D_800D0440_main = 0;
+            Hu3DVtxNum = vtxNum;
+            Hu3DLightColR = Hu3DLightColG = Hu3DLightColB = Hu3DAmbColR = Hu3DAmbColG = Hu3DAmbColB = 0;
+            Hu3DCombineCur = Hu3DRenderModeLast = 0xFFFFFFFF;
+            Hu3DTexLast = 0;
             Hu3DObjBuild(hmf, i);
             gSPEndDisplayList(gMainGfxPos++);
-            (*hmf->unkCC)[i] = HuMemAllocTag((gMainGfxPos - gfxBuf) * sizeof(Gfx), D_800CDD6A_main);
+            (*hmf->unkCC)[i] = HuMemAllocTag((gMainGfxPos - gfxBuf) * sizeof(Gfx), Hu3DMallocTag);
             bcopy(gfxBuf, (*hmf->unkCC)[i], (gMainGfxPos - gfxBuf) * sizeof(Gfx));
         }
     }
-    hmf->unk18 = D_800CE1CE_main;
-    hmf->unk1A = D_800D5562_main;
-    vtx = HuMemAllocTag(D_800CE1CE_main * sizeof(Vtx), D_800CDD6A_main);
-    bcopy(D_800D5308_main, vtx, D_800CE1CE_main * sizeof(Vtx));
+    hmf->unk18 = Hu3DVtxNum;
+    hmf->unk1A = Hu3DPolyInfoNo;
+    vtx = HuMemAllocTag(Hu3DVtxNum * sizeof(Vtx), Hu3DMallocTag);
+    bcopy(Hu3DVtxBuf, vtx, Hu3DVtxNum * sizeof(Vtx));
     hmf->unk40 = vtx;
     Hu3DFaceGroupCenterCalc(hmf);
     for (i = 0; i < 3; i++) {
         hmf->unk44[i] = vtx;
     }
     if (hmf->unk5C != NULL) {
-        buf = HuMemAllocTag(hmf->unk14 * 2, D_800CDD6A_main);
+        buf = HuMemAllocTag(hmf->unk14 * 2, Hu3DMallocTag);
         bcopy(hmf->unk5C, buf, hmf->unk14 * 2);
         HuMemFree(hmf->unk5C);
         hmf->unk5C = buf;
     }
-    if (hmf->unkB4 != 0 || (D_800C9940_main & 0x400000)) {
+    if (hmf->unkB4 != 0 || (Hu3DModelAttrCur & 0x400000)) {
         HuVtxAnmWorkCreate(hmf);
     }
-    if (hmf->unk1C * 4 + hmf->unk10 * 8 < D_800CE1CE_main) {
+    if (hmf->unk1C * 4 + hmf->unk10 * 8 < Hu3DVtxNum) {
         osSyncPrintf("Vertex Over!\n");
     }
-    HuMemFree(D_800D5308_main);
+    HuMemFree(Hu3DVtxBuf);
     HuMemFree(gfxBuf);
     HuMemFree(subBuf);
-    D_800CE1CE_main = savedVtxNum;
-    D_800D5308_main = savedVtx;
+    Hu3DVtxNum = savedVtxNum;
+    Hu3DVtxBuf = savedVtx;
     gMainGfxPos = savedGfx;
 }
 
@@ -387,7 +387,7 @@ void Hu3DFaceGroupAlloc(HmfData *hmf) {
         total += (u16)hmf->unk60[i].unk22;
     }
     if (flag && hmf->unkB0 == NULL) {
-        hmf->unkB0 = HuMemAllocTag(total * 0x18, D_800CDD6A_main);
+        hmf->unkB0 = HuMemAllocTag(total * 0x18, Hu3DMallocTag);
     }
 }
 
@@ -501,17 +501,17 @@ s32 Hu3DModelRebuild(HmfData *hmf) {
             HuMemFree(hmf->unk3C);
         }
     }
-    D_800D5204_main = hmf->unk0E;
-    D_800CDD6A_main = hmf->unk0E + 1;
+    Hu3DModelMemTag = hmf->unk0E;
+    Hu3DMallocTag = hmf->unk0E + 1;
     Hu3DModelBuild(hmf);
     return hadPrivate;
 }
 
-extern u8 D_800CD6A6_main;
-extern f32 D_800D41F0_main[][4][4];
-extern s16 D_800D5214_main;
-extern s16 D_800D138A_main;
-extern f32 D_800D5A00_main[][4][4];
+extern u8 Hu3DCameraNo;
+extern f32 Hu3DScaleMtxStack[][4][4];
+extern s16 Hu3DScaleMtxStackNo;
+extern s16 Hu3DMtxStackNo;
+extern f32 Hu3DMtxStack[][4][4];
 void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 void Hu3DHierDraw(HmfData *, s16);
 void Hu3DNodeDraw(HmfData *, s32);
@@ -528,11 +528,11 @@ void Hu3DModelDraw(HmfData *hmf, f32 (*viewMtx)[4], f32 (*scaleMtx)[4]) {
     if (hmf->unk14 == 0) {
         return;
     }
-    Hu3DMtxCopy(D_800D5A00_main[0], viewMtx);
-    D_800D138A_main = 1;
-    guMtxIdentF(D_800D5A00_main[1]);
-    D_800D5214_main = 0;
-    Hu3DMtxCopy(D_800D41F0_main[0], scaleMtx);
+    Hu3DMtxCopy(Hu3DMtxStack[0], viewMtx);
+    Hu3DMtxStackNo = 1;
+    guMtxIdentF(Hu3DMtxStack[1]);
+    Hu3DScaleMtxStackNo = 0;
+    Hu3DMtxCopy(Hu3DScaleMtxStack[0], scaleMtx);
     if (hmf->unk01 & 4) {
         if (hmf->unk60->unk50 & 0x70000000) {
             Hu3DBillboardMtxGet(hmf, 0, (s32)viewMtx, (s32)mtx);
@@ -560,7 +560,7 @@ void Hu3DModelDraw(HmfData *hmf, f32 (*viewMtx)[4], f32 (*scaleMtx)[4]) {
         if (hmf->unk16 == 0) {
             return;
         }
-        if (D_800CD6A6_main != 0 && (u8)hmf->unk0B == 1 && (u8)hmf->unk0C != 0) {
+        if (Hu3DCameraNo != 0 && (u8)hmf->unk0B == 1 && (u8)hmf->unk0C != 0) {
             Hu3DNodeDrawCached(hmf, 0);
         } else {
             if (hmf->unk8C != NULL) {
@@ -579,7 +579,7 @@ void Hu3DModelDraw(HmfData *hmf, f32 (*viewMtx)[4], f32 (*scaleMtx)[4]) {
             }
         }
     }
-    if (D_800C9528_main <= MTXBufNum) {
+    if (Hu3DMtxBufNum <= MTXBufNum) {
         osSyncPrintf("Mtx Over\n");
     }
 }
@@ -636,7 +636,7 @@ void Hu3DHierDraw(HmfData *hmf, s16 idx) {
     s32 pushed = 0;
 
     if (hmf->unk8C == NULL) {
-        Hu3DMtxCat(joint->unk4C, D_800D5A00_main[0], mtx);
+        Hu3DMtxCat(joint->unk4C, Hu3DMtxStack[0], mtx);
     } else {
         HuMtxIdentF(mtx);
         if (joint->unk2C != 0.0f || joint->unk30 != 0.0f || joint->unk34 != 0.0f) {
@@ -651,21 +651,21 @@ void Hu3DHierDraw(HmfData *hmf, s16 idx) {
             Hu3DMtxScaleApply(mtx, joint->unk20, joint->unk24, joint->unk28);
             HuMtxIdentF(tmp);
             Hu3DMtxScaleApply(tmp, joint->unk20, joint->unk24, joint->unk28);
-            D_800D5214_main++;
-            Hu3DMtxCat(tmp, D_800D41F0_main[D_800D5214_main - 1], D_800D41F0_main[D_800D5214_main]);
+            Hu3DScaleMtxStackNo++;
+            Hu3DMtxCat(tmp, Hu3DScaleMtxStack[Hu3DScaleMtxStackNo - 1], Hu3DScaleMtxStack[Hu3DScaleMtxStackNo]);
             scaled = 1;
             pushed = 1;
         }
         if (pushed) {
-            D_800D138A_main++;
-            Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+            Hu3DMtxStackNo++;
+            Hu3DMtxCat(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
         }
-        Hu3DMtxCat(D_800D5A00_main[D_800D138A_main], D_800D5A00_main[0], mtx);
+        Hu3DMtxCat(Hu3DMtxStack[Hu3DMtxStackNo], Hu3DMtxStack[0], mtx);
     }
     if (model >= 0) {
         if (joint->unk48->unk60[model].unk50 & 0x70000000) {
             Hu3DBillboardMtxGet(joint->unk48, model, (s32)mtx, (s32)tmp);
-            Hu3DMtxCat(D_800D41F0_main[D_800D5214_main], tmp, mtx);
+            Hu3DMtxCat(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], tmp, mtx);
         }
         HuMtxF2L((Mtx *)mtx, (Mtx *)MTXBuf + MTXBufNum);
         Hu3DObjQueue(joint->unk48, model, (Mtx *)MTXBuf + MTXBufNum, (Mtx *)mtx);
@@ -675,10 +675,10 @@ void Hu3DHierDraw(HmfData *hmf, s16 idx) {
         Hu3DHierDraw(hmf, idx + joint->unk04);
     }
     if (pushed) {
-        D_800D138A_main--;
+        Hu3DMtxStackNo--;
     }
     if (scaled) {
-        D_800D5214_main--;
+        Hu3DScaleMtxStackNo--;
     }
     if (model >= 0 && joint->unk48 == hmf && hmf->unk60[model].unk58 != NULL) {
         Hu3DHierDraw(hmf->unk60[model].unk58, 0);
@@ -709,7 +709,7 @@ typedef struct UnkHmfNode {
     /* 0x58 */ f32 unk58[4][4];
 } UnkHmfNode; // size: 0x98
 
-extern s16 D_800C9932_main;
+extern s16 Hu3DCamNum;
 void HuMtxScaleF(f32 (*)[4], f32, f32, f32);
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 
@@ -731,11 +731,11 @@ void Hu3DNodeDraw(HmfData *hmf, s32 idx) {
     scaled = 0;
     pushed = 0;
     if (hmf->unk8C == NULL) {
-        Hu3DMtxCat(node->unk58, D_800D5A00_main[0], mtx);
+        Hu3DMtxCat(node->unk58, Hu3DMtxStack[0], mtx);
         if (node->unk1C != 1.0f || node->unk20 != 1.0f || node->unk24 != 1.0f) {
             HuMtxScaleF(tmp, node->unk1C, node->unk20, node->unk24);
-            D_800D5214_main++;
-            Hu3DMtxCat(tmp, D_800D41F0_main[D_800D5214_main - 1], D_800D41F0_main[D_800D5214_main]);
+            Hu3DScaleMtxStackNo++;
+            Hu3DMtxCat(tmp, Hu3DScaleMtxStack[Hu3DScaleMtxStackNo - 1], Hu3DScaleMtxStack[Hu3DScaleMtxStackNo]);
             scaled = 1;
         }
     } else {
@@ -754,19 +754,19 @@ void Hu3DNodeDraw(HmfData *hmf, s32 idx) {
                 HuMtxScaleF(mtx, node->unk40, node->unk44, node->unk48);
             }
             HuMtxScaleF(tmp, node->unk40, node->unk44, node->unk48);
-            D_800D5214_main++;
-            Hu3DMtxCat(tmp, D_800D41F0_main[D_800D5214_main - 1], D_800D41F0_main[D_800D5214_main]);
+            Hu3DScaleMtxStackNo++;
+            Hu3DMtxCat(tmp, Hu3DScaleMtxStack[Hu3DScaleMtxStackNo - 1], Hu3DScaleMtxStack[Hu3DScaleMtxStackNo]);
             scaled = 1;
             pushed = 1;
         }
         if (pushed) {
-            D_800D138A_main++;
-            Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+            Hu3DMtxStackNo++;
+            Hu3DMtxCat(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
         }
-        if (D_800C9932_main != 1 && (u8)hmf->unk0B == 1) {
-            Hu3DMtxCopy(node->unk58, D_800D5A00_main[D_800D138A_main]);
+        if (Hu3DCamNum != 1 && (u8)hmf->unk0B == 1) {
+            Hu3DMtxCopy(node->unk58, Hu3DMtxStack[Hu3DMtxStackNo]);
         }
-        Hu3DMtxCat(D_800D5A00_main[D_800D138A_main], D_800D5A00_main[0], mtx);
+        Hu3DMtxCat(Hu3DMtxStack[Hu3DMtxStackNo], Hu3DMtxStack[0], mtx);
     }
     HuMtxF2L((Mtx *)mtx, (Mtx *)MTXBuf + MTXBufNum);
     mtxIdx = MTXBufNum++;
@@ -785,7 +785,7 @@ void Hu3DNodeDraw(HmfData *hmf, s32 idx) {
             }
             if (model->unk50 & 0x70000000) {
                 Hu3DBillboardMtxGet(node->unk54, child, (s32)mtx, (s32)tmp);
-                Hu3DMtxCat(D_800D41F0_main[D_800D5214_main], tmp, mtx);
+                Hu3DMtxCat(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], tmp, mtx);
                 HuMtxF2L((Mtx *)mtx, (Mtx *)MTXBuf + MTXBufNum);
                 mtxIdx = MTXBufNum++;
             }
@@ -796,10 +796,10 @@ void Hu3DNodeDraw(HmfData *hmf, s32 idx) {
         }
     }
     if (pushed) {
-        D_800D138A_main--;
+        Hu3DMtxStackNo--;
     }
     if (scaled) {
-        D_800D5214_main--;
+        Hu3DScaleMtxStackNo--;
     }
 }
 
@@ -820,11 +820,11 @@ void Hu3DNodeDrawCached(HmfData *hmf, s32 idx) {
 
     node = &((UnkHmfNode *)hmf->unk80)[idx & 0x7FFF];
     scaled = 0;
-    Hu3DMtxCat(node->unk58, D_800D5A00_main[0], mtx);
+    Hu3DMtxCat(node->unk58, Hu3DMtxStack[0], mtx);
     if (node->unk1C != 1.0f || node->unk20 != 1.0f || node->unk24 != 1.0f) {
         HuMtxScaleF(tmp, node->unk1C, node->unk20, node->unk24);
-        D_800D5214_main++;
-        Hu3DMtxCat(tmp, D_800D41F0_main[D_800D5214_main - 1], D_800D41F0_main[D_800D5214_main]);
+        Hu3DScaleMtxStackNo++;
+        Hu3DMtxCat(tmp, Hu3DScaleMtxStack[Hu3DScaleMtxStackNo - 1], Hu3DScaleMtxStack[Hu3DScaleMtxStackNo]);
         scaled = 1;
     }
     HuMtxF2L((Mtx *)mtx, (Mtx *)MTXBuf + MTXBufNum);
@@ -844,7 +844,7 @@ void Hu3DNodeDrawCached(HmfData *hmf, s32 idx) {
             }
             if (model->unk50 & 0x70000000) {
                 Hu3DBillboardMtxGet(node->unk54, child, (s32)mtx, (s32)tmp);
-                Hu3DMtxCat(D_800D41F0_main[D_800D5214_main], tmp, mtx);
+                Hu3DMtxCat(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], tmp, mtx);
                 HuMtxF2L((Mtx *)mtx, (Mtx *)MTXBuf + MTXBufNum);
                 mtxIdx = MTXBufNum++;
             }
@@ -855,7 +855,7 @@ void Hu3DNodeDrawCached(HmfData *hmf, s32 idx) {
         }
     }
     if (scaled) {
-        D_800D5214_main--;
+        Hu3DScaleMtxStackNo--;
     }
 }
 
@@ -879,11 +879,11 @@ void Hu3DNodeDrawSingle(HmfData *hmf, s32 idx) {
     hasHook = model->unk50 & 0x70000000;
     pushed = 0;
     if (hmf->unk8C == NULL) {
-        Hu3DMtxCat(node->unk58, D_800D5A00_main[0], mtx);
+        Hu3DMtxCat(node->unk58, Hu3DMtxStack[0], mtx);
         if (hasHook && (node->unk1C != 1.0f || node->unk20 != 1.0f || node->unk24 != 1.0f)) {
             HuMtxScaleF(tmp, node->unk1C, node->unk20, node->unk24);
-            D_800D5214_main++;
-            Hu3DMtxCat(tmp, D_800D41F0_main[D_800D5214_main - 1], D_800D41F0_main[D_800D5214_main]);
+            Hu3DScaleMtxStackNo++;
+            Hu3DMtxCat(tmp, Hu3DScaleMtxStack[Hu3DScaleMtxStackNo - 1], Hu3DScaleMtxStack[Hu3DScaleMtxStackNo]);
         }
     } else {
         if (node->unk28 != 0.0f || node->unk2C != 0.0f || node->unk30 != 0.0f) {
@@ -902,25 +902,25 @@ void Hu3DNodeDrawSingle(HmfData *hmf, s32 idx) {
             }
             if (hasHook) {
                 HuMtxScaleF(tmp, node->unk40, node->unk44, node->unk48);
-                D_800D5214_main++;
-                Hu3DMtxCat(tmp, D_800D41F0_main[D_800D5214_main - 1], D_800D41F0_main[D_800D5214_main]);
+                Hu3DScaleMtxStackNo++;
+                Hu3DMtxCat(tmp, Hu3DScaleMtxStack[Hu3DScaleMtxStackNo - 1], Hu3DScaleMtxStack[Hu3DScaleMtxStackNo]);
             }
             pushed = 1;
         }
         if (pushed) {
-            D_800D138A_main++;
-            Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+            Hu3DMtxStackNo++;
+            Hu3DMtxCat(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
         }
-        if (D_800C9932_main != 1 && (u8)hmf->unk0B == 1) {
-            Hu3DMtxCopy(node->unk58, D_800D5A00_main[D_800D138A_main]);
+        if (Hu3DCamNum != 1 && (u8)hmf->unk0B == 1) {
+            Hu3DMtxCopy(node->unk58, Hu3DMtxStack[Hu3DMtxStackNo]);
         }
-        Hu3DMtxCat(D_800D5A00_main[D_800D138A_main], D_800D5A00_main[0], mtx);
+        Hu3DMtxCat(Hu3DMtxStack[Hu3DMtxStackNo], Hu3DMtxStack[0], mtx);
     }
     HuMtxF2L((Mtx *)mtx, (Mtx *)MTXBuf + MTXBufNum);
     mtxIdx = MTXBufNum++;
     if (model->unk50 & 0x70000000) {
         Hu3DBillboardMtxGet(node->unk54, child, (s32)mtx, (s32)tmp);
-        Hu3DMtxCat(D_800D41F0_main[D_800D5214_main], tmp, mtx);
+        Hu3DMtxCat(Hu3DScaleMtxStack[Hu3DScaleMtxStackNo], tmp, mtx);
         HuMtxF2L((Mtx *)mtx, (Mtx *)MTXBuf + MTXBufNum);
         mtxIdx = MTXBufNum++;
     }
@@ -935,8 +935,8 @@ typedef struct {
     /* 0x44 */ Mtx *unk44;
 } UnkHmfDrawArg;
 
-extern s32 D_800C9940_main;
-extern s32 D_800D0440_main;
+extern s32 Hu3DModelAttrCur;
+extern s32 Hu3DTexLast;
 void Hu3DObjStateSet(s32 hmfAddr, u32 flags, s16 objIdx);
 void HmfAnimSetSegments(HmfData *hmf);
 void Hu3DObjBuild(HmfData *hmf, s16 idx);
@@ -949,22 +949,22 @@ void Hu3DObjDraw(HmfData *hmf, s16 idx, UnkHmfDrawArg *entry) {
     s32 flags = hmf->unk60[idx].unk50;
 
     if (flags & 0x06000000) {
-        if (D_800C9940_main == 0) {
+        if (Hu3DModelAttrCur == 0) {
             hmf->unk60[idx].unk50 = flags & ~0x06000000;
-            gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(D_800D5308_main));
+            gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(Hu3DVtxBuf));
             Hu3DObjDraw(hmf, idx, entry);
             hmf->unk60[idx].unk50 = flags;
         } else {
             model = &hmf->unk60[idx];
             Hu3DObjStateSet((s32)hmf, model->unk50 & ~0x06000000, idx);
-            gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(hmf->unk44[D_800D2008_main]));
+            gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(hmf->unk44[Hu3DBufNo]));
             if (model->unk5C) {
-                if (D_800D0440_main != model->unk5C && model->unk5C != -1) {
+                if (Hu3DTexLast != model->unk5C && model->unk5C != -1) {
                     gSPDisplayList(gMainGfxPos++, *(Gfx **)model->unk64);
                 }
-                D_800D0440_main = model->unk60;
+                Hu3DTexLast = model->unk60;
             } else {
-                D_800D0440_main = 0;
+                Hu3DTexLast = 0;
             }
             gSPDisplayList(gMainGfxPos++, ((Gfx **)hmf->unk3C)[idx]);
             Hu3DObjStateSet((s32)hmf, model->unk50, idx);
@@ -982,29 +982,29 @@ void Hu3DObjDraw(HmfData *hmf, s16 idx, UnkHmfDrawArg *entry) {
         mat = &hmf->unk88[model->unk1E];
         gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->unk05, mat->unk06, mat->unk07, model->unk20);
     }
-    if (D_800C9940_main & 0x10000) {
+    if (Hu3DModelAttrCur & 0x10000) {
         gDPSetEnvColor(gMainGfxPos++, hmf->unk02[4], hmf->unk02[5], hmf->unk02[6], hmf->unk02[7]);
         gDPSetPrimColor(gMainGfxPos++, 0, 0, hmf->unk02[0], hmf->unk02[1], hmf->unk02[2], hmf->unk02[3]);
     }
-    if (D_800C9940_main & 1) {
+    if (Hu3DModelAttrCur & 1) {
         if (((Gfx **)hmf->unk3C)[idx] == NULL) {
             return;
         }
         if (model->unk5C) {
-            if (D_800D0440_main != model->unk5C && model->unk5C != -1) {
+            if (Hu3DTexLast != model->unk5C && model->unk5C != -1) {
                 gSPDisplayList(gMainGfxPos++, *(Gfx **)model->unk64);
             }
-            D_800D0440_main = model->unk60;
+            Hu3DTexLast = model->unk60;
         } else {
-            D_800D0440_main = 0;
+            Hu3DTexLast = 0;
         }
-        gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(hmf->unk44[D_800D2008_main]));
+        gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(hmf->unk44[Hu3DBufNo]));
         gSPDisplayList(gMainGfxPos++, ((Gfx **)hmf->unk3C)[idx]);
     } else {
-        gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(D_800D5308_main));
+        gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(Hu3DVtxBuf));
         Hu3DObjBuild(hmf, idx);
     }
-    if (gMainGfxPos >= D_800D1FF8_main + D_800D5306_main * 8) {
+    if (gMainGfxPos >= Hu3DGfxStart + Hu3DGfxBufNum * 8) {
         osSyncPrintf("GfxMax Over\n");
     }
 }
@@ -1034,7 +1034,7 @@ typedef struct {
     /* 0x54 */ s32 unk54;
 } HmfSortEntry;
 
-extern s32 D_800C9940_main;
+extern s32 Hu3DModelAttrCur;
 
 // Add an object to the draw list of its microcode. Flagged objects are sorted by distance.
 void Hu3DObjQueue(HmfData *hmf, s16 objIdx, Mtx *mtx, Mtx *mtxF) {
@@ -1050,12 +1050,12 @@ void Hu3DObjQueue(HmfData *hmf, s16 objIdx, Mtx *mtx, Mtx *mtxF) {
     f32 x, y, z;
 
     kind = hmf->unk00;
-    count = D_800D6AC8_main[kind];
-    if (count >= D_800A0AD0_main[kind]) {
+    count = Hu3DSortListNumTbl[kind];
+    if (count >= Hu3DSortListSizeTbl[kind]) {
         osSyncPrintf("Model Object Entry Over!! UCODE%d\n", kind);
         return;
     }
-    nodes = (HmfSortNode *)D_800D2070_main[kind];
+    nodes = (HmfSortNode *)Hu3DSortList[kind];
     if (hmf->unk60[objIdx].unk50 & 0x81210000) {
         x = mf[3][0];
         y = mf[3][1];
@@ -1088,30 +1088,30 @@ void Hu3DObjQueue(HmfData *hmf, s16 objIdx, Mtx *mtx, Mtx *mtxF) {
     node->next = nodes[i].next;
     nodes[i].next = count;
     nodes[node->next].prev = count;
-    D_800D6AC8_main[kind]++;
+    Hu3DSortListNumTbl[kind]++;
     node->dist = dist;
-    entry = &((HmfSortEntry *)D_800CC0BC_main)[D_800D5564_main];
-    node->idx = D_800D5564_main++;
+    entry = &((HmfSortEntry *)Hu3DSortEntryTbl)[Hu3DSortEntryNum];
+    node->idx = Hu3DSortEntryNum++;
     entry->unk44 = mtx;
     entry->unk48 = hmf;
     entry->unk00 = objIdx;
-    entry->unk50 = D_800C9940_main;
+    entry->unk50 = Hu3DModelAttrCur;
     entry->unk4C = hmf->unk60[objIdx].unk50;
     entry->unk54 = hmf->unkD0;
 }
 
-extern u16 D_800D1F78_main;
-extern u16 D_800D1FE2_main;
-extern u16 D_800CDA76_main;
-extern u16 D_800CDA86_main;
-extern u16 D_800CE170_main;
-extern u16 D_800CDD5A_main;
+extern u16 Hu3DLightColR;
+extern u16 Hu3DLightColG;
+extern u16 Hu3DLightColB;
+extern u16 Hu3DAmbColB;
+extern u16 Hu3DAmbColG;
+extern u16 Hu3DAmbColR;
 extern u8 D_800CD2A0_main;
-extern u8 D_800D1F2A_main;
+extern u8 Hu3DFilterModeLast;
 extern u8 D_800D211C_main;
-extern Light *D_800CB8A8_main;
-extern u64 D_800CE2F0_main;
-extern u64 D_800D1FD0_main;
+extern Light *Hu3DLightP;
+extern u64 Hu3DRenderModeLast;
+extern u64 Hu3DCombineCur;
 void HmfLightExec(s16);
 void Hu3DCamScissorApply(s16 camIndex, Gfx **dispList);
 u8 HuGfxTaskQueue(void *dispList, u16 ucode, s32 flags, void *doneQueue, s32 doneMsg);
@@ -1141,63 +1141,63 @@ Gfx *Hu3DSortListDraw(s16 camera, Gfx *setup, Gfx *init) {
     if (init != NULL) {
         gSPDisplayList(gMainGfxPos++, init);
     }
-    flush = D_800CE19A_main != 0;
+    flush = Hu3DSortCameraNo != 0;
     HmfLightExec(camera);
-    r = D_800CB8A8_main->l.col[0];
-    g = D_800CB8A8_main->l.col[1];
-    b = D_800CB8A8_main->l.col[2];
-    numLights = *(s16 *)D_800CE1D4_main + 1;
+    r = Hu3DLightP->l.col[0];
+    g = Hu3DLightP->l.col[1];
+    b = Hu3DLightP->l.col[2];
+    numLights = *(s16 *)Hu3DLightWork + 1;
     for (i = 0, drawn = 0; i < 8; i++) {
-        if (D_800D6AC8_main[i] == 2) {
+        if (Hu3DSortListNumTbl[i] == 2) {
             continue;
         }
         if (flush) {
             gDPFullSync(gMainGfxPos++);
             gSPEndDisplayList(gMainGfxPos++);
-            HuGfxTaskQueue(start, D_800CE19A_main, 0, NULL, 0);
+            HuGfxTaskQueue(start, Hu3DSortCameraNo, 0, NULL, 0);
             start = gMainGfxPos;
         }
         Hu3DCamScissorApply(camera, &gMainGfxPos);
         drawn++;
         flush = 1;
-        D_800CE19A_main = i;
+        Hu3DSortCameraNo = i;
         gSPDisplayList(gMainGfxPos++, setup);
-        D_800D1FD0_main = D_800CE2F0_main = 0xFFFFFFFF;
-        D_800D1F74_main = -1;
-        D_800D0440_main = 0;
+        Hu3DCombineCur = Hu3DRenderModeLast = 0xFFFFFFFF;
+        Hu3DObjFlagsLast = -1;
+        Hu3DTexLast = 0;
         gSPNumLights(gMainGfxPos++, numLights - 1);
         for (k = 1; k < numLights; k++) {
-            gSPLight(gMainGfxPos++, &D_800CB8A8_main[k], k);
+            gSPLight(gMainGfxPos++, &Hu3DLightP[k], k);
         }
-        gSPLight(gMainGfxPos++, &D_800CB8A8_main[0], numLights);
-        D_800D1F2A_main = D_800D211C_main = D_800CD2A0_main = 0xFF;
+        gSPLight(gMainGfxPos++, &Hu3DLightP[0], numLights);
+        Hu3DFilterModeLast = D_800D211C_main = D_800CD2A0_main = 0xFF;
         Hu3DClipRatioApply();
         prev = -1;
-        node = &((HmfSortNode *)D_800D2070_main[i])[((HmfSortNode *)D_800D2070_main[i])->next];
-        n = D_800D6AC8_main[i];
+        node = &((HmfSortNode *)Hu3DSortList[i])[((HmfSortNode *)Hu3DSortList[i])->next];
+        n = Hu3DSortListNumTbl[i];
         for (j = 2; j < n; j++) {
-            entry = &((HmfSortEntry *)D_800CC0BC_main)[node->idx];
+            entry = &((HmfSortEntry *)Hu3DSortEntryTbl)[node->idx];
             hmf = entry->unk48;
-            D_800D1F78_main = r;
-            D_800D1FE2_main = g;
-            D_800CDA76_main = b;
-            D_800CDD5A_main = D_800CE170_main = D_800CDA86_main = 0;
-            Hu3DLightColorApply(&gMainGfxPos, numLights, (D_800D1F78_main << 24) + (D_800D1FE2_main << 16) + (D_800CDA76_main << 8));
+            Hu3DLightColR = r;
+            Hu3DLightColG = g;
+            Hu3DLightColB = b;
+            Hu3DAmbColR = Hu3DAmbColG = Hu3DAmbColB = 0;
+            Hu3DLightColorApply(&gMainGfxPos, numLights, (Hu3DLightColR << 24) + (Hu3DLightColG << 16) + (Hu3DLightColB << 8));
             Hu3DLightColorApply(&gMainGfxPos, 1, 0);
             if (entry->unk54) {
-                gSPLight(gMainGfxPos++, &((HmfData_UnkD0 *)hmf->unkD0)->unk08[D_800D2008_main], 2);
+                gSPLight(gMainGfxPos++, &((HmfData_UnkD0 *)hmf->unkD0)->unk08[Hu3DBufNo], 2);
             }
             if (prev != entry->unk4C) {
                 prev = entry->unk4C;
                 Hu3DFilterShadeSet((u16)prev);
             }
             gSPMatrix(gMainGfxPos++, osVirtualToPhysical(entry->unk44), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-            D_800C9940_main = entry->unk50;
+            Hu3DModelAttrCur = entry->unk50;
             Hu3DObjDraw(hmf, entry->unk00, (UnkHmfDrawArg *)entry);
             if (entry->unk54) {
-                gSPLight(gMainGfxPos++, &D_800CB8A8_main[2], 2);
+                gSPLight(gMainGfxPos++, &Hu3DLightP[2], 2);
             }
-            node = &((HmfSortNode *)D_800D2070_main[i])[node->next];
+            node = &((HmfSortNode *)Hu3DSortList[i])[node->next];
             if (node->next == 0) {
                 break;
             }
@@ -1207,9 +1207,9 @@ Gfx *Hu3DSortListDraw(s16 camera, Gfx *setup, Gfx *init) {
         gSPDisplayList(gMainGfxPos++, setup);
         gSPNumLights(gMainGfxPos++, numLights - 1);
         for (k = 1; k < numLights; k++) {
-            gSPLight(gMainGfxPos++, &D_800CB8A8_main[k], k);
+            gSPLight(gMainGfxPos++, &Hu3DLightP[k], k);
         }
-        gSPLight(gMainGfxPos++, &D_800CB8A8_main[0], numLights);
+        gSPLight(gMainGfxPos++, &Hu3DLightP[0], numLights);
     }
     return start;
 }
@@ -1230,12 +1230,12 @@ typedef struct {
     /* 0x04 */ s16 unk4[10];
 } UnkHmfPolyInfo; // size: 0x18
 
-extern HmfModelData_Unk64_Unk60_Struct *D_800B19F0_main;
-extern s32 D_800B19F4_main;
-extern s16 D_800D0A44_main;
-extern s16 D_800CDD66_main;
+extern HmfModelData_Unk64_Unk60_Struct *Hu3DObjAttrCur;
+extern s32 Hu3DTlutModeCur;
+extern s16 Hu3DBatchPolyNum;
+extern s16 Hu3DVtxStart;
 extern u8 D_800A0AD8_main[];
-extern UnkHmfPoly D_800CD6B0_main[];
+extern UnkHmfPoly Hu3DPolyBatch[];
 typedef struct HmfTexture {
     /* 0x00 */ char unk00[0x1C];
     /* 0x1C */ u8 fmt;
@@ -1280,16 +1280,16 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
     Vtx *v;
     s16 vi;
 
-    D_800B19F0_main = &hmf->unk60[idx];
-    count = D_800B19F0_main->unk22;
-    D_800D0A44_main = 0;
-    D_800B19F4_main = -1;
-    D_800CDD66_main = D_800CE1CE_main;
-    node = D_800B19F0_main->unk54;
+    Hu3DObjAttrCur = &hmf->unk60[idx];
+    count = Hu3DObjAttrCur->unk22;
+    Hu3DBatchPolyNum = 0;
+    Hu3DTlutModeCur = -1;
+    Hu3DVtxStart = Hu3DVtxNum;
+    node = Hu3DObjAttrCur->unk54;
     prevMat = &hmf->unk88[node->unk30];
-    flags = D_800B19F0_main->unk50 &= ~0x40000;
+    flags = Hu3DObjAttrCur->unk50 &= ~0x40000;
     hasInfo = (flags & 0x6020000) == 0x20000;
-    if ((D_800C9940_main & 0x2001) == 0x2001) {
+    if ((Hu3DModelAttrCur & 0x2001) == 0x2001) {
         Hu3DObjBBoxVtxAdd(hmf, idx);
     }
     prevLit = lit = node->unk00 & 0x80;
@@ -1303,7 +1303,7 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
     } else {
         prevTex = (HmfData_Unk84_Entry *)-1;
     }
-    maxVtx = D_800A0AD8_main[(D_800C9940_main & 0x1C00U) >> 10];
+    maxVtx = D_800A0AD8_main[(Hu3DModelAttrCur & 0x1C00U) >> 10];
     for (i = 0, flush = 0; i < count; i++) {
         node = &hmf->unk60[idx].unk54[i];
         if (node->unk00 < 3) {
@@ -1316,11 +1316,11 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
             tex = (HmfData_Unk84_Entry *)-1;
         }
         lit = node->unk00 & 0x80;
-        if (D_800CE1CE_main - D_800CDD66_main > maxVtx || prevMat != mat || prevTex != tex || D_800D0A44_main >= 0x30 ||
+        if (Hu3DVtxNum - Hu3DVtxStart > maxVtx || prevMat != mat || prevTex != tex || Hu3DBatchPolyNum >= 0x30 ||
             lit != prevLit || flush) {
             prevMat = mat;
             prevTex = tex;
-            Hu3DMaterialSet(hmf, &D_800B19F0_main->unk50);
+            Hu3DMaterialSet(hmf, &Hu3DObjAttrCur->unk50);
             if (lit != prevLit) {
                 if (lit) {
                     gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING);
@@ -1329,10 +1329,10 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
                 }
                 prevLit = lit;
             }
-            D_800D0A44_main = 0;
+            Hu3DBatchPolyNum = 0;
             flush = 0;
         }
-        poly = &D_800CD6B0_main[D_800D0A44_main];
+        poly = &Hu3DPolyBatch[Hu3DBatchPolyNum];
         n = poly->unk0 = (u8)(node->unk00 & 0x7F);
         if (n == 2) {
             continue;
@@ -1349,10 +1349,10 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
             tw = th = 0;
         }
         if (hasInfo) {
-            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)D_800D5562_main].unk0 = n;
-            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)D_800D5562_main].unk1 = node->unk01;
-            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)D_800D5562_main].unk2 = node->unk02;
-            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)D_800D5562_main].unk3 = node->unk03;
+            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk0 = n;
+            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk1 = node->unk01;
+            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk2 = node->unk02;
+            ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk3 = node->unk03;
         }
         for (j = 0; j < n; j++) {
             k = node->unk04[j];
@@ -1364,23 +1364,23 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
             }
             s = node->unk0C[j] * tw;
             t = node->unk1C[j] * th;
-            vi = D_800CE1CE_main;
-            v = &((Vtx *)D_800D5308_main)[vi - 1];
+            vi = Hu3DVtxNum;
+            v = &((Vtx *)Hu3DVtxBuf)[vi - 1];
             if (flags & 0x20000) {
                 if (hasInfo) {
-                    ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)D_800D5562_main].unk4[j] = vi;
+                    ((UnkHmfPolyInfo *)hmf->unkB0)[(s16)Hu3DPolyInfoNo].unk4[j] = vi;
                 }
-                vi = D_800CDD66_main;
+                vi = Hu3DVtxStart;
             } else {
-                for (vi = D_800CE1CE_main - 1; vi >= D_800CDD66_main; vi--, v--) {
+                for (vi = Hu3DVtxNum - 1; vi >= Hu3DVtxStart; vi--, v--) {
                     if (v->n.ob[0] == pos[0] && v->n.ob[1] == pos[1] && v->n.ob[2] == pos[2] && v->n.n[0] == col[0] &&
                         v->n.n[1] == col[1] && v->n.n[2] == col[2] && v->n.tc[0] == s && v->n.tc[1] == t) {
                         break;
                     }
                 }
             }
-            if (vi <= D_800CDD66_main) {
-                v = (Vtx *)D_800D5308_main + D_800CE1CE_main;
+            if (vi <= Hu3DVtxStart) {
+                v = (Vtx *)Hu3DVtxBuf + Hu3DVtxNum;
                 v->n.ob[0] = pos[0];
                 v->n.ob[1] = pos[1];
                 v->n.ob[2] = pos[2];
@@ -1390,25 +1390,25 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
                 v->n.tc[0] = s;
                 v->n.tc[1] = t;
                 v->n.a = 0xFF;
-                poly->unk2[j] = D_800CE1CE_main - D_800CDD66_main;
+                poly->unk2[j] = Hu3DVtxNum - Hu3DVtxStart;
                 poly->unkA = lit;
                 if (hmf->unk5C != NULL) {
-                    hmf->unk5C[k] = D_800CE1CE_main;
+                    hmf->unk5C[k] = Hu3DVtxNum;
                 }
-                D_800CE1CE_main++;
+                Hu3DVtxNum++;
             } else {
-                poly->unk2[j] = vi - D_800CDD66_main;
+                poly->unk2[j] = vi - Hu3DVtxStart;
                 if (hmf->unk5C != NULL) {
                     hmf->unk5C[k] = vi;
                 }
             }
         }
         if (hasInfo) {
-            D_800D5562_main++;
+            Hu3DPolyInfoNo++;
         }
-        D_800D0A44_main++;
+        Hu3DBatchPolyNum++;
     }
-    if (D_800CE1CE_main != D_800CDD66_main) {
+    if (Hu3DVtxNum != Hu3DVtxStart) {
         if (lit != prevLit) {
             if (lit) {
                 gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING);
@@ -1416,27 +1416,27 @@ void Hu3DObjBuild(HmfData *hmf, s16 idx) {
                 gSPSetGeometryMode(gMainGfxPos++, G_LIGHTING);
             }
         }
-        Hu3DMaterialSet(hmf, &D_800B19F0_main->unk50);
+        Hu3DMaterialSet(hmf, &Hu3DObjAttrCur->unk50);
         if (lit) {
             gSPSetGeometryMode(gMainGfxPos++, G_LIGHTING);
         }
     }
 }
 
-extern s32 D_800C9940_main;
-extern u16 D_800D1F78_main;
-extern u16 D_800D1FE2_main;
-extern u16 D_800CDA76_main;
-extern u16 D_800CDA86_main;
-extern u16 D_800CE170_main;
-extern u16 D_800CDD5A_main;
-extern s32 D_800D0440_main;
-extern Gfx *D_800D6A88_main;
+extern s32 Hu3DModelAttrCur;
+extern u16 Hu3DLightColR;
+extern u16 Hu3DLightColG;
+extern u16 Hu3DLightColB;
+extern u16 Hu3DAmbColB;
+extern u16 Hu3DAmbColG;
+extern u16 Hu3DAmbColR;
+extern s32 Hu3DTexLast;
+extern Gfx *Hu3DBuildGfxPos;
 extern u8 D_800D5544_main;
 extern s32 D_800CC0AC_main;
-extern u32 D_800CCF88_main;
-extern u32 D_800CD2FC_main;
-extern u32 D_800D1FFC_main;
+extern u32 Hu3DTexLoadSiz;
+extern u32 Hu3DTexLoadIncr;
+extern u32 Hu3DTexLoadShift;
 extern u32 D_800D6A20_main;
 extern u32 D_800C952C_main;
 void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 flags);
@@ -1475,55 +1475,55 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
     Vtx *v;
     UnkHmfPoly *p;
 
-    if (D_800D0A44_main == 0) {
+    if (Hu3DBatchPolyNum == 0) {
         return;
     }
-    mat = D_800CD6B0_main[0].unkC;
-    tex = D_800CD6B0_main[0].unk10;
+    mat = Hu3DPolyBatch[0].unkC;
+    tex = Hu3DPolyBatch[0].unk10;
     if (!(*flags & 0x06000000)) {
         Hu3DRenderModeSet(mat, tex, *flags);
         r = g = b = 0;
         if (tex == (HmfData_Unk84_Entry *)-1) {
             flag = 0;
-            if (D_800C9940_main & 0x200) {
-                r = mat->unk01 * D_800D5410_main;
+            if (Hu3DModelAttrCur & 0x200) {
+                r = mat->unk01 * Hu3DMatColScale;
                 if (r > 255) {
                     r = 255;
                 }
-                g = mat->unk02 * D_800D5410_main;
+                g = mat->unk02 * Hu3DMatColScale;
                 if (g > 255) {
                     g = 255;
                 }
-                b = mat->unk03 * D_800D5410_main;
+                b = mat->unk03 * Hu3DMatColScale;
                 if (b > 255) {
                     b = 255;
                 }
-                if (D_800D1F78_main != r || D_800D1FE2_main != g || D_800CDA76_main != b) {
-                    D_800D1F78_main = r;
-                    D_800D1FE2_main = g;
-                    D_800CDA76_main = b;
-                    Hu3DLightColorApply(&gMainGfxPos, *(s16 *)D_800CE1D4_main + 1,
-                                       (D_800D1F78_main << 24) + (D_800D1FE2_main << 16) + (D_800CDA76_main << 8));
+                if (Hu3DLightColR != r || Hu3DLightColG != g || Hu3DLightColB != b) {
+                    Hu3DLightColR = r;
+                    Hu3DLightColG = g;
+                    Hu3DLightColB = b;
+                    Hu3DLightColorApply(&gMainGfxPos, *(s16 *)Hu3DLightWork + 1,
+                                       (Hu3DLightColR << 24) + (Hu3DLightColG << 16) + (Hu3DLightColB << 8));
                     flag = 1;
                 }
             }
-            r = mat->unk05 * D_800D51FC_main;
+            r = mat->unk05 * Hu3DAmbColScale;
             if (r > 255) {
                 r = 255;
             }
-            g = mat->unk06 * D_800D51FC_main;
+            g = mat->unk06 * Hu3DAmbColScale;
             if (g > 255) {
                 g = 255;
             }
-            b = mat->unk07 * D_800D51FC_main;
+            b = mat->unk07 * Hu3DAmbColScale;
             if (b > 255) {
                 b = 255;
             }
-            if (D_800CDD5A_main != r || D_800CE170_main != g || D_800CDA86_main != b) {
-                D_800CDD5A_main = r;
-                D_800CE170_main = g;
-                D_800CDA86_main = b;
-                Hu3DLightColorApply(&gMainGfxPos, 1, (D_800CDD5A_main << 24) + (D_800CE170_main << 16) + (D_800CDA86_main << 8));
+            if (Hu3DAmbColR != r || Hu3DAmbColG != g || Hu3DAmbColB != b) {
+                Hu3DAmbColR = r;
+                Hu3DAmbColG = g;
+                Hu3DAmbColB = b;
+                Hu3DLightColorApply(&gMainGfxPos, 1, (Hu3DAmbColR << 24) + (Hu3DAmbColG << 16) + (Hu3DAmbColB << 8));
                 flag = 1;
             }
             if (flag) {
@@ -1534,8 +1534,8 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
             if (tex2->unk_1F & 1) {
                 minS = minT = 32000;
                 maxS = maxT = -32000;
-                v = (Vtx *)D_800D5308_main + D_800CDD66_main;
-                for (i = 0; i < D_800CE1CE_main - D_800CDD66_main; i++, v++) {
+                v = (Vtx *)Hu3DVtxBuf + Hu3DVtxStart;
+                for (i = 0; i < Hu3DVtxNum - Hu3DVtxStart; i++, v++) {
                     t = v->v.tc[1];
                     s = v->v.tc[0];
                     if (minS > s) {
@@ -1563,79 +1563,79 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
             switch ((s8)tex->unk0[0]) {
                 case 0x2A:
                 case 0x2B:
-                    r = mat->unk01 * D_800D5410_main;
+                    r = mat->unk01 * Hu3DMatColScale;
                     if (r > 255) {
                         r = 255;
                     }
-                    g = mat->unk02 * D_800D5410_main;
+                    g = mat->unk02 * Hu3DMatColScale;
                     if (g > 255) {
                         g = 255;
                     }
-                    b = mat->unk03 * D_800D5410_main;
+                    b = mat->unk03 * Hu3DMatColScale;
                     if (b > 255) {
                         b = 255;
                     }
                     break;
                 case 0x29:
-                    r = D_800D5410_main * 255.0f;
+                    r = Hu3DMatColScale * 255.0f;
                     if (r > 255) {
                         r = 255;
                     }
                     g = b = r;
                     break;
             }
-            if ((D_800C9940_main & 0x200) && (D_800D1F78_main != r || D_800D1FE2_main != g || D_800CDA76_main != b)) {
-                D_800D1F78_main = r;
-                D_800D1FE2_main = g;
-                D_800CDA76_main = b;
-                Hu3DLightColorApply(&gMainGfxPos, *(s16 *)D_800CE1D4_main + 1,
-                                   (D_800D1F78_main << 24) + (D_800D1FE2_main << 16) + (D_800CDA76_main << 8));
+            if ((Hu3DModelAttrCur & 0x200) && (Hu3DLightColR != r || Hu3DLightColG != g || Hu3DLightColB != b)) {
+                Hu3DLightColR = r;
+                Hu3DLightColG = g;
+                Hu3DLightColB = b;
+                Hu3DLightColorApply(&gMainGfxPos, *(s16 *)Hu3DLightWork + 1,
+                                   (Hu3DLightColR << 24) + (Hu3DLightColG << 16) + (Hu3DLightColB << 8));
             }
             switch ((s8)tex->unk0[0]) {
                 case 0x2B:
-                    r = tex->unk5[0] * D_800D51FC_main;
+                    r = tex->unk5[0] * Hu3DAmbColScale;
                     if (r > 255) {
                         r = 255;
                     }
-                    g = tex->unk5[1] * D_800D51FC_main;
+                    g = tex->unk5[1] * Hu3DAmbColScale;
                     if (g > 255) {
                         g = 255;
                     }
-                    b = tex->unk5[2] * D_800D51FC_main;
+                    b = tex->unk5[2] * Hu3DAmbColScale;
                     if (b > 255) {
                         b = 255;
                     }
                     break;
                 case 0x29:
-                    r = D_800D51FC_main * 255.0f;
+                    r = Hu3DAmbColScale * 255.0f;
                     if (r > 255) {
                         r = 255;
                     }
                     g = b = r;
                     break;
                 default:
-                    r = mat->unk05 * D_800D51FC_main;
+                    r = mat->unk05 * Hu3DAmbColScale;
                     if (r > 255) {
                         r = 255;
                     }
-                    g = mat->unk06 * D_800D51FC_main;
+                    g = mat->unk06 * Hu3DAmbColScale;
                     if (g > 255) {
                         g = 255;
                     }
-                    b = mat->unk07 * D_800D51FC_main;
+                    b = mat->unk07 * Hu3DAmbColScale;
                     if (b > 255) {
                         b = 255;
                     }
                     break;
             }
-            if (D_800CDD5A_main != r || D_800CE170_main != g || D_800CDA86_main != b) {
-                D_800CDD5A_main = r;
-                D_800CE170_main = g;
-                D_800CDA86_main = b;
-                Hu3DLightColorApply(&gMainGfxPos, 1, (D_800CDD5A_main << 24) + (D_800CE170_main << 16) + (D_800CDA86_main << 8));
+            if (Hu3DAmbColR != r || Hu3DAmbColG != g || Hu3DAmbColB != b) {
+                Hu3DAmbColR = r;
+                Hu3DAmbColG = g;
+                Hu3DAmbColB = b;
+                Hu3DLightColorApply(&gMainGfxPos, 1, (Hu3DAmbColR << 24) + (Hu3DAmbColG << 16) + (Hu3DAmbColB << 8));
             }
-            if (flag || (tex != (HmfData_Unk84_Entry *)D_800D0440_main && !(*flags & 0x08000000))) {
-                D_800D0440_main = (s32)tex;
+            if (flag || (tex != (HmfData_Unk84_Entry *)Hu3DTexLast && !(*flags & 0x08000000))) {
+                Hu3DTexLast = (s32)tex;
                 if ((s8)tex->unk3 != -1) {
                     img = (void *)((s8)tex->unk3 << 24);
                     *flags |= 0x40000;
@@ -1643,16 +1643,16 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
                     D_800D5544_main = 1;
                 } else {
                     img = tex2->unk_28;
-                    if (D_800D5544_main == 0 && !(D_800C9940_main & 0x2000) && !flag) {
-                        gfx = &D_800D6A88_main;
-                        D_800CC0AC_main = D_800D0440_main;
+                    if (D_800D5544_main == 0 && !(Hu3DModelAttrCur & 0x2000) && !flag) {
+                        gfx = &Hu3DBuildGfxPos;
+                        D_800CC0AC_main = Hu3DTexLast;
                     } else {
                         gfx = &gMainGfxPos;
                     }
                 }
                 if (tex2->unk_1C != G_IM_FMT_CI) {
-                    if (D_800B19F4_main != G_TT_NONE) {
-                        D_800B19F4_main = G_TT_NONE;
+                    if (Hu3DTlutModeCur != G_TT_NONE) {
+                        Hu3DTlutModeCur = G_TT_NONE;
                         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
                     }
                     if (tex2->unk_1D != G_IM_SIZ_4b) {
@@ -1660,23 +1660,23 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
                             gDPSetTextureImage((*gfx)++, tex2->unk_1C, tex2->unk_1D, tex2->unk_24, img);
                             switch (tex2->unk_1D) {
                                 case G_IM_SIZ_16b:
-                                    D_800CD2FC_main = 2;
+                                    Hu3DTexLoadIncr = 2;
                                     D_800D6A20_main = 2;
                                     break;
                                 case G_IM_SIZ_8b:
-                                    D_800CD2FC_main = 1;
+                                    Hu3DTexLoadIncr = 1;
                                     D_800D6A20_main = 1;
                                     break;
                                 case G_IM_SIZ_4b:
-                                    D_800CD2FC_main = 0;
+                                    Hu3DTexLoadIncr = 0;
                                     D_800D6A20_main = 0;
                                     break;
                                 default:
-                                    D_800CD2FC_main = 2;
+                                    Hu3DTexLoadIncr = 2;
                                     D_800D6A20_main = 2;
                                     break;
                             }
-                            gDPSetTile((*gfx)++, tex2->unk_1C, tex2->unk_1D, (((maxS - minS + 1) * D_800CD2FC_main) + 7) >> 3, 0,
+                            gDPSetTile((*gfx)++, tex2->unk_1C, tex2->unk_1D, (((maxS - minS + 1) * Hu3DTexLoadIncr) + 7) >> 3, 0,
                                        G_TX_LOADTILE, 0, tex->unk0[2], TEX_MASK(tex2->unk_26), 0, tex->unk0[1],
                                        TEX_MASK(tex2->unk_24), 0);
                             gDPLoadSync((*gfx)++);
@@ -1691,40 +1691,40 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
                         } else {
                             switch (tex2->unk_1D) {
                                 case G_IM_SIZ_16b:
-                                    D_800CCF88_main = G_IM_SIZ_16b;
-                                    D_800CD2FC_main = 0;
+                                    Hu3DTexLoadSiz = G_IM_SIZ_16b;
+                                    Hu3DTexLoadIncr = 0;
                                     D_800D6A20_main = 2;
                                     D_800C952C_main = 2;
-                                    D_800D1FFC_main = 0;
+                                    Hu3DTexLoadShift = 0;
                                     break;
                                 case G_IM_SIZ_8b:
-                                    D_800CCF88_main = G_IM_SIZ_16b;
-                                    D_800CD2FC_main = 1;
+                                    Hu3DTexLoadSiz = G_IM_SIZ_16b;
+                                    Hu3DTexLoadIncr = 1;
                                     D_800D6A20_main = 1;
                                     D_800C952C_main = 1;
-                                    D_800D1FFC_main = 1;
+                                    Hu3DTexLoadShift = 1;
                                     break;
                                 case G_IM_SIZ_4b:
-                                    D_800CCF88_main = G_IM_SIZ_16b;
-                                    D_800CD2FC_main = 3;
+                                    Hu3DTexLoadSiz = G_IM_SIZ_16b;
+                                    Hu3DTexLoadIncr = 3;
                                     D_800D6A20_main = 0;
                                     D_800C952C_main = 0;
-                                    D_800D1FFC_main = 2;
+                                    Hu3DTexLoadShift = 2;
                                     break;
                                 default:
-                                    D_800CCF88_main = G_IM_SIZ_32b;
-                                    D_800CD2FC_main = 0;
+                                    Hu3DTexLoadSiz = G_IM_SIZ_32b;
+                                    Hu3DTexLoadIncr = 0;
                                     D_800D6A20_main = 4;
                                     D_800C952C_main = 2;
-                                    D_800D1FFC_main = 0;
+                                    Hu3DTexLoadShift = 0;
                                     break;
                             }
-                            gDPSetTextureImage((*gfx)++, tex2->unk_1C, D_800CCF88_main, 1, img);
-                            gDPSetTile((*gfx)++, tex2->unk_1C, D_800CCF88_main, 0, 0, G_TX_LOADTILE, 0, tex->unk0[2],
+                            gDPSetTextureImage((*gfx)++, tex2->unk_1C, Hu3DTexLoadSiz, 1, img);
+                            gDPSetTile((*gfx)++, tex2->unk_1C, Hu3DTexLoadSiz, 0, 0, G_TX_LOADTILE, 0, tex->unk0[2],
                                        TEX_MASK(tex2->unk_26), 0, tex->unk0[1], TEX_MASK(tex2->unk_24), 0);
                             gDPLoadSync((*gfx)++);
                             gDPLoadBlock((*gfx)++, G_TX_LOADTILE, 0, 0,
-                                         ((tex2->unk_24 * tex2->unk_26 + D_800CD2FC_main) >> D_800D1FFC_main) - 1,
+                                         ((tex2->unk_24 * tex2->unk_26 + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
                                          ((1 << G_TX_DXT_FRAC) + MAX(1, tex2->unk_24 * D_800D6A20_main / 8) - 1) /
                                              MAX(1, tex2->unk_24 * D_800D6A20_main / 8));
                             gDPPipeSync((*gfx)++);
@@ -1754,15 +1754,15 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
                         D_800D5544_main = 1;
                     } else {
                         pal = ((HmfTexture *)tex2->unk_30)->img;
-                        if (D_800D5544_main == 0 && !(D_800C9940_main & 0x2000) && !flag) {
-                            gfx = &D_800D6A88_main;
-                            D_800CC0AC_main = D_800D0440_main;
+                        if (D_800D5544_main == 0 && !(Hu3DModelAttrCur & 0x2000) && !flag) {
+                            gfx = &Hu3DBuildGfxPos;
+                            D_800CC0AC_main = Hu3DTexLast;
                         } else {
                             gfx = &gMainGfxPos;
                         }
                     }
-                    if (D_800B19F4_main != G_TT_RGBA16) {
-                        D_800B19F4_main = G_TT_RGBA16;
+                    if (Hu3DTlutModeCur != G_TT_RGBA16) {
+                        Hu3DTlutModeCur = G_TT_RGBA16;
                         gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
                     }
                     if (((HmfTexture *)tex2->unk_30)->numColors <= 16) {
@@ -1801,15 +1801,15 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
             }
         }
     }
-    if (D_800CE1CE_main - D_800CDD66_main > 32) {
-        gSPVertex(gMainGfxPos++, (Vtx *)0x01000000 + D_800CDD66_main, 32, 0);
-        gSPVertex(gMainGfxPos++, (Vtx *)(((D_800CDD66_main + 32) << 4) + 0x01000000), D_800CE1CE_main - D_800CDD66_main - 32, 32);
+    if (Hu3DVtxNum - Hu3DVtxStart > 32) {
+        gSPVertex(gMainGfxPos++, (Vtx *)0x01000000 + Hu3DVtxStart, 32, 0);
+        gSPVertex(gMainGfxPos++, (Vtx *)(((Hu3DVtxStart + 32) << 4) + 0x01000000), Hu3DVtxNum - Hu3DVtxStart - 32, 32);
     } else {
-        gSPVertex(gMainGfxPos++, (Vtx *)0x01000000 + D_800CDD66_main, D_800CE1CE_main - D_800CDD66_main, 0);
+        gSPVertex(gMainGfxPos++, (Vtx *)0x01000000 + Hu3DVtxStart, Hu3DVtxNum - Hu3DVtxStart, 0);
     }
-    for (i = 0, p = D_800CD6B0_main; i < D_800D0A44_main; i++) {
+    for (i = 0, p = Hu3DPolyBatch; i < Hu3DBatchPolyNum; i++) {
         if (p->unk0 == 3) {
-            if (i + 1 < D_800D0A44_main && p[1].unk0 == p->unk0) {
+            if (i + 1 < Hu3DBatchPolyNum && p[1].unk0 == p->unk0) {
                 gSP2Triangles(gMainGfxPos++, p->unk2[0], p->unk2[1], p->unk2[2], 0, p[1].unk2[0], p[1].unk2[1], p[1].unk2[2], 0);
                 i++;
                 p += 2;
@@ -1821,50 +1821,50 @@ void Hu3DMaterialSet(HmfData *hmf, s32 *flags) {
         }
         p++;
     }
-    D_800CDD66_main = D_800CE1CE_main;
+    Hu3DVtxStart = Hu3DVtxNum;
 }
 
-extern s16 D_800CDD66_main;
+extern s16 Hu3DVtxStart;
 
 // Add the eight corners of the object's bounding box, used to cull it off screen.
 void Hu3DObjBBoxVtxAdd(HmfData *hmf, s16 idx) {
     s16 *p;
 
     gSPClearGeometryMode(gMainGfxPos++, G_LIGHTING);
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk42;
     *p++ = hmf->unk60[idx].unk44;
     *p = hmf->unk60[idx].unk46;
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk42;
     *p++ = hmf->unk60[idx].unk4A;
     *p = hmf->unk60[idx].unk46;
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk48;
     *p++ = hmf->unk60[idx].unk4A;
     *p = hmf->unk60[idx].unk46;
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk48;
     *p++ = hmf->unk60[idx].unk44;
     *p = hmf->unk60[idx].unk46;
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk42;
     *p++ = hmf->unk60[idx].unk44;
     *p = hmf->unk60[idx].unk4C;
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk42;
     *p++ = hmf->unk60[idx].unk4A;
     *p = hmf->unk60[idx].unk4C;
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk48;
     *p++ = hmf->unk60[idx].unk4A;
     *p = hmf->unk60[idx].unk4C;
-    p = (s16 *)((Vtx *)D_800D5308_main + D_800CE1CE_main++);
+    p = (s16 *)((Vtx *)Hu3DVtxBuf + Hu3DVtxNum++);
     *p++ = hmf->unk60[idx].unk48;
     *p++ = hmf->unk60[idx].unk44;
     *p = hmf->unk60[idx].unk4C;
-    gSPVertex(gMainGfxPos++, (Vtx *)0x01000000 + D_800CDD66_main, D_800CE1CE_main - D_800CDD66_main, 0);
-    D_800CDD66_main = D_800CE1CE_main;
+    gSPVertex(gMainGfxPos++, (Vtx *)0x01000000 + Hu3DVtxStart, Hu3DVtxNum - Hu3DVtxStart, 0);
+    Hu3DVtxStart = Hu3DVtxNum;
     gSPCullDisplayList(gMainGfxPos++, 0, 7);
 }
 
@@ -1897,17 +1897,17 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
     Gfx *g;
 
     mflags = mat->unk09;
-    if ((D_800C9940_main & 0x180) == 0x100) {
+    if ((Hu3DModelAttrCur & 0x180) == 0x100) {
         xlu = ((flags >> 24) ^ 1) & 1;
     } else {
-        xlu = D_800C9940_main & 0x180;
+        xlu = Hu3DModelAttrCur & 0x180;
     }
     if (flags & 0x80000) {
         return;
     }
-    if (D_800C9940_main & 0x80000) {
+    if (Hu3DModelAttrCur & 0x80000) {
         SET_COMBINE(0xFCFFFFFF, 0xFFFFFFFF);
-    } else if (D_800C9940_main & 0x10000) {
+    } else if (Hu3DModelAttrCur & 0x10000) {
         SET_COMBINE(0xFC127E24, 0x55FDF2F9);
     } else if (flags & 0x200000) {
         SET_COMBINE(0xFCFFFFFF, 0xFFFE793C);
@@ -1918,47 +1918,47 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
             if (!(mflags & 4)) {
                 gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->unk05, mat->unk06, mat->unk07, 1);
             }
-            if (!D_800CE1C6_main) {
+            if (!Hu3DFogF) {
                 SET_COMBINE(0xFC327E64, 0xFFFFFDFE);
             } else {
                 SET_COMBINE(0xFC327FFF, 0xFFFFFC38);
             }
         }
     } else if (tex->unkC->unk_1C == 3) {
-        if (!D_800CE1C6_main) {
+        if (!Hu3DFogF) {
             SET_COMBINE(0xFC119623, 0xFF2FFFFF);
         } else {
             SET_COMBINE(0xFC1197FF, 0xFFFFFE38);
         }
         mflags |= 1;
     } else if (tex->unkC->unk_1C == 4) {
-        if (!D_800CE1C6_main) {
+        if (!Hu3DFogF) {
             SET_COMBINE(0xFCFF97FF, 0xFF2DFEFF);
         } else {
             SET_COMBINE(0xFCFF97FF, 0xFFFDFE38);
         }
         mflags |= 1;
     } else if (tex->unkC->unk_1D == 3) {
-        if (!D_800CE1C6_main) {
+        if (!Hu3DFogF) {
             SET_COMBINE(0xFC121624, 0xFF2FFFFF);
         } else {
             SET_COMBINE(0xFC1217FF, 0xFFFFFE38);
         }
         mflags |= 1;
     } else if (mflags & 1) {
-        if (!D_800CE1C6_main) {
+        if (!Hu3DFogF) {
             SET_COMBINE(0xFC121624, 0xFF2FFFFF);
         } else {
             SET_COMBINE(0xFC1217FF, 0xFFFFFE38);
         }
     } else {
-        if (!D_800CE1C6_main) {
+        if (!Hu3DFogF) {
             SET_COMBINE(0xFC127E24, 0xFFFFF3F9);
         } else {
             SET_COMBINE(0xFC127FFF, 0xFFFFF238);
         }
     }
-    zbits = D_800C9940_main & 0x60;
+    zbits = Hu3DModelAttrCur & 0x60;
     if (zbits == 0x20) {
         cvg = IM_RD | AA_EN;
     } else if (zbits == 0x40) {
@@ -1966,7 +1966,7 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
     } else {
         cvg = 0;
     }
-    if (D_800C9940_main & 0x80000) {
+    if (Hu3DModelAttrCur & 0x80000) {
         om = RM_OPA(FORCE_BL | CVG_X_ALPHA | CVG_DST_SAVE | CLR_ON_CVG | IM_RD | Z_UPD | Z_CMP, 0);
     } else if (flags & 0x8000) {
         gDPSetBlendColor(gMainGfxPos++, 0, 0, 0, 1);
@@ -1975,7 +1975,7 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
             gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->unk05, mat->unk06, mat->unk07, mat->unk0A);
         }
         om = tex == (HmfData_Unk84_Entry *)-1 ? 0x50007B : 0x50307B;
-        D_800CE2F0_main = 0;
+        Hu3DRenderModeLast = 0;
     } else if (flags & 0x200000) {
         om = RM_XLU(FORCE_BL | ALPHA_CVG_SEL | CVG_X_ALPHA | ZMODE_XLU | IM_RD | Z_CMP | AA_EN, 0);
     } else if ((s32)flags < 0) {
@@ -1985,20 +1985,20 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
             if (!(mflags & 4)) {
                 gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->unk05, mat->unk06, mat->unk07, mat->unk0A);
             }
-            if (!D_800CE1C6_main) {
+            if (!Hu3DFogF) {
                 om = RM_XLU(FORCE_BL | ZMODE_DEC | CVG_DST_WRAP | CLR_ON_CVG | IM_RD | Z_CMP | AA_EN, 0);
             } else {
                 om = RM_FOG_XLU(FORCE_BL | ZMODE_DEC | CVG_DST_WRAP | CLR_ON_CVG | IM_RD | Z_CMP | AA_EN, 0);
             }
         } else {
             gDPSetAlphaCompare(gMainGfxPos++, G_AC_NONE);
-            if (!D_800CE1C6_main) {
+            if (!Hu3DFogF) {
                 om = RM_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | ZMODE_DEC | CVG_DST_WRAP | Z_CMP | AA_EN, cvg);
             } else {
                 om = RM_FOG_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | ZMODE_DEC | CVG_DST_WRAP | Z_CMP | AA_EN, cvg);
             }
         }
-        D_800B19F0_main->unk1E = mat->unk00;
+        Hu3DObjAttrCur->unk1E = mat->unk00;
     } else if (mflags & 1) {
         gDPSetBlendColor(gMainGfxPos++, 0, 0, 0, 1);
         gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
@@ -2011,19 +2011,19 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
             cvg |= CVG_DST_FULL;
         }
         if (xlu) {
-            if (!D_800CE1C6_main) {
+            if (!Hu3DFogF) {
                 om = RM_XLU(FORCE_BL | ZMODE_XLU | IM_RD | Z_CMP, cvg);
             } else {
                 om = RM_FOG_XLU(FORCE_BL | ZMODE_XLU | IM_RD | Z_CMP, cvg);
             }
         } else {
-            if (!D_800CE1C6_main) {
+            if (!Hu3DFogF) {
                 om = RM_XLU(FORCE_BL | IM_RD, cvg);
             } else {
                 om = RM_FOG_XLU(FORCE_BL | IM_RD, cvg);
             }
         }
-        D_800B19F0_main->unk1E = mat->unk00;
+        Hu3DObjAttrCur->unk1E = mat->unk00;
     } else {
         gDPSetAlphaCompare(gMainGfxPos++, G_AC_NONE);
         if (tex == (HmfData_Unk84_Entry *)-1) {
@@ -2031,30 +2031,30 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
                 cvg |= CVG_DST_FULL;
             }
             if (xlu) {
-                if (!D_800CE1C6_main) {
+                if (!Hu3DFogF) {
                     om = RM_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
                 } else {
                     om = RM_FOG_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
                 }
             } else {
-                if (!D_800CE1C6_main) {
+                if (!Hu3DFogF) {
                     om = RM_OPA(ALPHA_CVG_SEL, cvg);
                 } else {
                     om = RM_FOG_OPA(ALPHA_CVG_SEL, cvg);
                 }
             }
-        } else if (D_800C9940_main & 0x20000) {
+        } else if (Hu3DModelAttrCur & 0x20000) {
             if (cvg == 0) {
                 cvg |= CVG_DST_FULL;
             }
             if (xlu) {
-                if (!D_800CE1C6_main) {
+                if (!Hu3DFogF) {
                     om = RM_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
                 } else {
                     om = RM_FOG_OPA(ALPHA_CVG_SEL | Z_UPD | Z_CMP, cvg);
                 }
             } else {
-                if (!D_800CE1C6_main) {
+                if (!Hu3DFogF) {
                     om = RM_OPA(ALPHA_CVG_SEL, cvg);
                 } else {
                     om = RM_FOG_OPA(ALPHA_CVG_SEL, cvg);
@@ -2062,13 +2062,13 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
             }
         } else {
             if (xlu) {
-                if (!D_800CE1C6_main) {
+                if (!Hu3DFogF) {
                     om = RM_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | Z_UPD | Z_CMP | AA_EN, cvg);
                 } else {
                     om = RM_FOG_OPA(ALPHA_CVG_SEL | CVG_X_ALPHA | Z_UPD | Z_CMP | AA_EN, cvg);
                 }
             } else {
-                if (!D_800CE1C6_main) {
+                if (!Hu3DFogF) {
                     om = RM_PASS(FORCE_BL | ALPHA_CVG_SEL | CVG_X_ALPHA | AA_EN, cvg);
                 } else {
                     om = RM_FOG_PASS(FORCE_BL | ALPHA_CVG_SEL | CVG_X_ALPHA | AA_EN, cvg);
@@ -2076,17 +2076,17 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
             }
         }
     }
-    if (D_800D1FD0_main != cc || D_800CE2F0_main != om) {
+    if (Hu3DCombineCur != cc || Hu3DRenderModeLast != om) {
         gDPPipeSync(gMainGfxPos++);
-        if (D_800D1FD0_main != cc) {
-            D_800D1FD0_main = cc;
+        if (Hu3DCombineCur != cc) {
+            Hu3DCombineCur = cc;
             g = gMainGfxPos++;
             g->words.w0 = cc >> 32;
             g->words.w1 = cc;
         }
-        if (D_800CE2F0_main != om) {
+        if (Hu3DRenderModeLast != om) {
             gSPSetOtherMode(gMainGfxPos++, G_SETOTHERMODE_L, G_MDSFT_RENDERMODE, 29, om);
-            D_800CE2F0_main = om;
+            Hu3DRenderModeLast = om;
         }
     }
 }
@@ -2095,7 +2095,7 @@ void Hu3DRenderModeSet(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 f
 
 extern s16 D_800A0AE0_main[];
 extern u8 D_800CD2A0_main;
-extern u8 D_800D1F2A_main;
+extern u8 Hu3DFilterModeLast;
 extern u8 D_800D20A0_main;
 extern u8 D_800D211C_main;
 
@@ -2104,8 +2104,8 @@ void Hu3DFilterShadeSet(u32 flags) {
     u8 mode;
 
     mode = (flags >> 7) & 3;
-    if (mode != D_800D1F2A_main) {
-        D_800D1F2A_main = mode;
+    if (mode != Hu3DFilterModeLast) {
+        Hu3DFilterModeLast = mode;
         gDPSetTextureFilter(gMainGfxPos++, D_800A0AE0_main[mode]);
     }
     if (D_800D20A0_main != D_800D211C_main) {
@@ -2134,29 +2134,29 @@ void Hu3DFilterShadeSet(u32 flags) {
                 break;
         }
     }
-    if (D_800CE1C6_main != 0) {
-        gSPFogPosition(gMainGfxPos++, D_800D6B64_main, D_800CC0B6_main);
-        gDPSetFogColor(gMainGfxPos++, D_800D0599_main, D_800D41C4_main, D_800CDA84_main, 0xFF);
+    if (Hu3DFogF != 0) {
+        gSPFogPosition(gMainGfxPos++, Hu3DFogMin, Hu3DFogMax);
+        gDPSetFogColor(gMainGfxPos++, Hu3DFogColR, Hu3DFogColG, Hu3DFogColB, 0xFF);
     }
 }
 
 // Set the clip ratio.
 void Hu3DClipRatioApply(void) {
-    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNX, D_800A0AE8_main[D_800CC0A8_main * 2]);
-    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNY, D_800A0AE8_main[D_800CC0A8_main * 2]);
-    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RPX, D_800A0AE8_main[D_800CC0A8_main * 2 + 1]);
-    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RPY, D_800A0AE8_main[D_800CC0A8_main * 2 + 1]);
+    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNX, Hu3DClipRatioTbl[Hu3DClipRatioIdx * 2]);
+    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNY, Hu3DClipRatioTbl[Hu3DClipRatioIdx * 2]);
+    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RPX, Hu3DClipRatioTbl[Hu3DClipRatioIdx * 2 + 1]);
+    gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RPY, Hu3DClipRatioTbl[Hu3DClipRatioIdx * 2 + 1]);
 }
 
 // Set the render state for an object's flags, if they changed.
 void Hu3DObjStateSet(s32 hmfAddr, u32 flags, s16 objIdx) {
-    if (D_800D1F74_main != flags || (flags & 0x0E000000)) {
-        D_800D1F74_main = flags;
+    if (Hu3DObjFlagsLast != flags || (flags & 0x0E000000)) {
+        Hu3DObjFlagsLast = flags;
         gSPDisplayList(gMainGfxPos++, D_800A0A80_main);
         if (flags & 0x2000) {
             gSPSetGeometryMode(gMainGfxPos++, G_CULL_BACK);
         }
-        if (D_800CE1C6_main) {
+        if (Hu3DFogF) {
             gDPSetCycleType(gMainGfxPos++, G_CYC_2CYCLE);
             gSPSetGeometryMode(gMainGfxPos++, G_FOG);
         }
@@ -2168,7 +2168,7 @@ void Hu3DObjStateSet(s32 hmfAddr, u32 flags, s16 objIdx) {
     }
 }
 
-extern HuCamera *D_800D10F4_main;
+extern HuCamera *Hu3DCameraCur;
 
 void Hu3DTexLoad(HmfTexture *tex, u8 cms, u8 cmt);
 void guLookAtReflect(Mtx *m, LookAt *l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
@@ -2179,11 +2179,11 @@ void Hu3DReflectSet(HmfData *hmf, s16 index) {
 
     if (hmf->unk60[index].unk1C != 0xFF) {
         gDPPipeSync(gMainGfxPos++);
-        guLookAtReflect(&mtx, (LookAt *)&D_800CE20C_main->unk00[0x40],
-                           D_800D10F4_main->pos.x, D_800D10F4_main->pos.y, D_800D10F4_main->pos.z,
-                           D_800D10F4_main->at.x, D_800D10F4_main->at.y, D_800D10F4_main->at.z,
-                           D_800D10F4_main->up.x, D_800D10F4_main->up.y, D_800D10F4_main->up.z);
-        gSPLookAt(gMainGfxPos++, &D_800CE20C_main->unk00[0x40]);
+        guLookAtReflect(&mtx, (LookAt *)&Hu3DFrameCur->unk00[0x40],
+                           Hu3DCameraCur->pos.x, Hu3DCameraCur->pos.y, Hu3DCameraCur->pos.z,
+                           Hu3DCameraCur->at.x, Hu3DCameraCur->at.y, Hu3DCameraCur->at.z,
+                           Hu3DCameraCur->up.x, Hu3DCameraCur->up.y, Hu3DCameraCur->up.z);
+        gSPLookAt(gMainGfxPos++, &Hu3DFrameCur->unk00[0x40]);
         gSPTexture(gMainGfxPos++, 0x07C0, 0x07C0, 0, G_TX_RENDERTILE, G_ON);
         if (hmf->unk9C == NULL) {
             Hu3DTexLoad(hmf->unk84[hmf->unk60[index].unk1C].unkC, 0, 0);
@@ -2194,9 +2194,9 @@ void Hu3DReflectSet(HmfData *hmf, s16 index) {
     }
 }
 
-extern u32 D_800CCF88_main;
-extern u32 D_800CD2FC_main;
-extern u32 D_800D1FFC_main;
+extern u32 Hu3DTexLoadSiz;
+extern u32 Hu3DTexLoadIncr;
+extern u32 Hu3DTexLoadShift;
 extern u32 D_800D6A20_main;
 extern u32 D_800C952C_main;
 
@@ -2216,39 +2216,39 @@ void Hu3DTexLoad(HmfTexture *tex, u8 cms, u8 cmt) {
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
         switch (tex->siz) {
             case G_IM_SIZ_16b:
-                D_800CCF88_main = G_IM_SIZ_16b;
-                D_800CD2FC_main = 0;
+                Hu3DTexLoadSiz = G_IM_SIZ_16b;
+                Hu3DTexLoadIncr = 0;
                 D_800D6A20_main = 2;
                 D_800C952C_main = 2;
-                D_800D1FFC_main = 0;
+                Hu3DTexLoadShift = 0;
                 break;
             case G_IM_SIZ_8b:
-                D_800CCF88_main = G_IM_SIZ_16b;
-                D_800CD2FC_main = 1;
+                Hu3DTexLoadSiz = G_IM_SIZ_16b;
+                Hu3DTexLoadIncr = 1;
                 D_800D6A20_main = 1;
                 D_800C952C_main = 1;
-                D_800D1FFC_main = 1;
+                Hu3DTexLoadShift = 1;
                 break;
             case G_IM_SIZ_4b:
-                D_800CCF88_main = G_IM_SIZ_16b;
-                D_800CD2FC_main = 3;
+                Hu3DTexLoadSiz = G_IM_SIZ_16b;
+                Hu3DTexLoadIncr = 3;
                 D_800D6A20_main = 0;
                 D_800C952C_main = 0;
-                D_800D1FFC_main = 2;
+                Hu3DTexLoadShift = 2;
                 break;
             default:
-                D_800CCF88_main = G_IM_SIZ_32b;
-                D_800CD2FC_main = 0;
+                Hu3DTexLoadSiz = G_IM_SIZ_32b;
+                Hu3DTexLoadIncr = 0;
                 D_800D6A20_main = 4;
                 D_800C952C_main = 2;
-                D_800D1FFC_main = 0;
+                Hu3DTexLoadShift = 0;
                 break;
         }
-        gDPSetTextureImage(gMainGfxPos++, tex->fmt, D_800CCF88_main, 1, tex->img);
-        gDPSetTile(gMainGfxPos++, tex->fmt, D_800CCF88_main, 0, 0, G_TX_LOADTILE, 0, cmt, TEX_MASK(tex->height), 0, cms,
+        gDPSetTextureImage(gMainGfxPos++, tex->fmt, Hu3DTexLoadSiz, 1, tex->img);
+        gDPSetTile(gMainGfxPos++, tex->fmt, Hu3DTexLoadSiz, 0, 0, G_TX_LOADTILE, 0, cmt, TEX_MASK(tex->height), 0, cms,
                    TEX_MASK(tex->width), 0);
         gDPLoadSync(gMainGfxPos++);
-        gDPLoadBlock(gMainGfxPos++, G_TX_LOADTILE, 0, 0, ((tex->width * tex->height + D_800CD2FC_main) >> D_800D1FFC_main) - 1,
+        gDPLoadBlock(gMainGfxPos++, G_TX_LOADTILE, 0, 0, ((tex->width * tex->height + Hu3DTexLoadIncr) >> Hu3DTexLoadShift) - 1,
                      ((1 << G_TX_DXT_FRAC) + MAX(1, tex->width * D_800D6A20_main / 8) - 1) / MAX(1, tex->width * D_800D6A20_main / 8));
         gDPPipeSync(gMainGfxPos++);
         gDPSetTile(gMainGfxPos++, tex->fmt, tex->siz, ((tex->width * D_800C952C_main) + 7) >> 3, 0, G_TX_RENDERTILE, 0, cmt,
@@ -2271,11 +2271,11 @@ void Hu3DTexLoad(HmfTexture *tex, u8 cms, u8 cmt) {
 
 extern Gfx D_800A1118_main[];
 extern u8 *D_800A114C_main[];
-extern Light *D_800CB8A8_main;
-extern s16 D_800CC0B4_main;
-extern s32 D_800D0440_main;
-extern u64 D_800CE2F0_main;
-extern u64 D_800D1FD0_main;
+extern Light *Hu3DLightP;
+extern s16 Hu3DHiliteLightNo;
+extern s32 Hu3DTexLast;
+extern u64 Hu3DRenderModeLast;
+extern u64 Hu3DCombineCur;
 
 // Set up a highlight from the current light and camera.
 void Hu3DHiliteSet(s32 hmfAddr, s16 index) {
@@ -2286,27 +2286,27 @@ void Hu3DHiliteSet(s32 hmfAddr, s16 index) {
     HmfModelData_Unk64_Unk60_Struct *entry;
 
     gSPDisplayList(gMainGfxPos++, D_800A1118_main);
-    light = &D_800CB8A8_main[D_800CC0B4_main];
-    guLookAtHilite(&mtx, (LookAt *)&D_800CE20C_main->unk00[0x40], (Hilite *)D_800CE20C_main,
-                   D_800D10F4_main->pos.x, D_800D10F4_main->pos.y, D_800D10F4_main->pos.z,
-                   D_800D10F4_main->at.x, D_800D10F4_main->at.y, D_800D10F4_main->at.z,
-                   D_800D10F4_main->up.x, D_800D10F4_main->up.y, D_800D10F4_main->up.z,
+    light = &Hu3DLightP[Hu3DHiliteLightNo];
+    guLookAtHilite(&mtx, (LookAt *)&Hu3DFrameCur->unk00[0x40], (Hilite *)Hu3DFrameCur,
+                   Hu3DCameraCur->pos.x, Hu3DCameraCur->pos.y, Hu3DCameraCur->pos.z,
+                   Hu3DCameraCur->at.x, Hu3DCameraCur->at.y, Hu3DCameraCur->at.z,
+                   Hu3DCameraCur->up.x, Hu3DCameraCur->up.y, Hu3DCameraCur->up.z,
                    light->l.dir[0], light->l.dir[1], light->l.dir[2], 0.0f, 0.0f, 115.0f, 32, 32);
-    gSPLookAt(gMainGfxPos++, &D_800CE20C_main->unk00[0x40]);
+    gSPLookAt(gMainGfxPos++, &Hu3DFrameCur->unk00[0x40]);
     entry = &hmf->unk60[index];
     gDPSetPrimColor(gMainGfxPos++, 0, 0, light->l.col[0], light->l.col[1], light->l.col[2], 0xFF);
     gDPSetEnvColor(gMainGfxPos++, 0x40, 0x40, 0x40, 0x80);
     timg = D_800A114C_main[((u32)hmf->unk60[index].unk50 >> 25) & 3];
     gDPLoadTextureBlock_4b(gMainGfxPos++, timg, G_IM_FMT_I, 32, 32, 0,
                            G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-    gDPSetHilite1Tile(gMainGfxPos++, G_TX_RENDERTILE, (Hilite *)D_800CE20C_main, 32, 32);
+    gDPSetHilite1Tile(gMainGfxPos++, G_TX_RENDERTILE, (Hilite *)Hu3DFrameCur, 32, 32);
     if (hmf->unk60[index].unk50 & 0x10000) {
         gDPSetRenderMode(gMainGfxPos++, G_RM_ZB_CLD_SURF, G_RM_ZB_CLD_SURF2);
     } else {
         gDPSetRenderMode(gMainGfxPos++, G_RM_ZB_OVL_SURF, G_RM_ZB_OVL_SURF2);
     }
-    D_800D0440_main = 0;
-    D_800D1FD0_main = D_800CE2F0_main = 0xFFFFFFFF;
+    Hu3DTexLast = 0;
+    Hu3DCombineCur = Hu3DRenderModeLast = 0xFFFFFFFF;
 }
 
 // For a billboard object, give the matrix that keeps only the translation.
@@ -2371,9 +2371,9 @@ typedef struct UnkHmfObjXform2 {
     /* 0x58 */ f32 unk58[4][4];
 } UnkHmfObjXform2; // size: 0x98
 
-extern s16 D_800D5214_main;
-extern s16 D_800D138A_main;
-extern f32 D_800D5A00_main[][4][4];
+extern s16 Hu3DScaleMtxStackNo;
+extern s16 Hu3DMtxStackNo;
+extern f32 Hu3DMtxStack[][4][4];
 void HuMtxIdentF(f32 (*)[4]);
 void Hu3DHierMtxUpdate(UnkStruct_8002CAE4 *, s16);
 void Hu3DNodeMtxUpdate(UnkStruct_8002CAE4 *, s16);
@@ -2382,11 +2382,11 @@ s32 Hu3DHierMtxSearch(UnkStruct_8002CAE4 *, s16, s16);
 
 // Matrix of one entry in a sibling/child hierarchy.
 void Hu3DHierMtxGet(UnkStruct_8002CAE4 *hmf, s16 target, f32 (*out)[4]) {
-    D_800D138A_main = 0;
-    guMtxIdentF(D_800D5A00_main[0]);
+    Hu3DMtxStackNo = 0;
+    guMtxIdentF(Hu3DMtxStack[0]);
     if (hmf->unk80 == -1 && hmf->unk64 != 0) {
         Hu3DHierMtxSearch(hmf, 0, target);
-        Hu3DMtxCopy(out, D_800D5A00_main[D_800D138A_main]);
+        Hu3DMtxCopy(out, Hu3DMtxStack[Hu3DMtxStackNo]);
     }
 }
 
@@ -2412,8 +2412,8 @@ s32 Hu3DHierMtxSearch(UnkStruct_8002CAE4 *hmf, s16 idx, s16 target) {
         pushed = 1;
     }
     if (pushed) {
-        D_800D138A_main++;
-        Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+        Hu3DMtxStackNo++;
+        Hu3DMtxCat(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
     }
     if (target == idx) {
         return 0;
@@ -2422,7 +2422,7 @@ s32 Hu3DHierMtxSearch(UnkStruct_8002CAE4 *hmf, s16 idx, s16 target) {
         return 0;
     }
     if (pushed) {
-        D_800D138A_main--;
+        Hu3DMtxStackNo--;
     }
     if (obj->unk02 != 0 && Hu3DHierMtxSearch(hmf, idx + obj->unk02, target) == 0) {
         return 0;
@@ -2482,9 +2482,9 @@ void Hu3DObjReplace(HmfData *hmf, s16 index, HmfData *other) {
 // Update the node matrices without drawing.
 void Hu3DModelMtxUpdate(UnkStruct_8002CAE4 *hmf) {
     if (hmf->unk14 != 0) {
-        D_800D5214_main = 0;
-        D_800D138A_main = 0;
-        HuMtxIdentF(D_800D5A00_main[0]);
+        Hu3DScaleMtxStackNo = 0;
+        Hu3DMtxStackNo = 0;
+        HuMtxIdentF(Hu3DMtxStack[0]);
         if (hmf->unk80 == -1) {
             if (hmf->unk64 != 0) {
                 Hu3DHierMtxUpdate(hmf, 0);
@@ -2519,18 +2519,18 @@ void Hu3DHierMtxUpdate(UnkStruct_8002CAE4 *hmf, s16 idx) {
         pushed = 1;
     }
     if (pushed) {
-        D_800D138A_main++;
-        Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+        Hu3DMtxStackNo++;
+        Hu3DMtxCat(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
     }
-    Hu3DMtxCopy(obj->unk4C, D_800D5A00_main[D_800D138A_main]);
+    Hu3DMtxCopy(obj->unk4C, Hu3DMtxStack[Hu3DMtxStackNo]);
     if (obj->unk04 != 0) {
         Hu3DHierMtxUpdate(hmf, idx + obj->unk04);
     }
     if (pushed) {
-        D_800D138A_main--;
+        Hu3DMtxStackNo--;
     }
     if (scaled) {
-        D_800D5214_main--;
+        Hu3DScaleMtxStackNo--;
     }
     if (obj->unk02 != 0) {
         Hu3DHierMtxUpdate(hmf, idx + obj->unk02);
@@ -2561,10 +2561,10 @@ void Hu3DNodeMtxUpdate(UnkStruct_8002CAE4 *hmf, s16 idx) {
         pushed = 1;
     }
     if (pushed) {
-        D_800D138A_main++;
-        Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+        Hu3DMtxStackNo++;
+        Hu3DMtxCat(mtx, Hu3DMtxStack[Hu3DMtxStackNo - 1], Hu3DMtxStack[Hu3DMtxStackNo]);
     }
-    Hu3DMtxCopy(obj->unk58, D_800D5A00_main[D_800D138A_main]);
+    Hu3DMtxCopy(obj->unk58, Hu3DMtxStack[Hu3DMtxStackNo]);
     for (i = 0; i < obj->unk00; i++) {
         child = obj->unk50[i];
         if (child & 0x8000) {
@@ -2574,10 +2574,10 @@ void Hu3DNodeMtxUpdate(UnkStruct_8002CAE4 *hmf, s16 idx) {
         }
     }
     if (pushed) {
-        D_800D138A_main--;
+        Hu3DMtxStackNo--;
     }
     if (scaled) {
-        D_800D5214_main--;
+        Hu3DScaleMtxStackNo--;
     }
 }
 
@@ -2619,9 +2619,9 @@ void Hu3DMotionInit(void) {
     s16 i;
 
     Hu3DFrameStepSet(1.0f);
-    D_800CCF58_main = HuMemAlloc(0xC00);
+    Hu3DMotionData = HuMemAlloc(0xC00);
     for (i = 0; i < 0x80; i++) {
-        D_800CCF58_main[i].unk02 = -1;
+        Hu3DMotionData[i].unk02 = -1;
     }
 }
 
@@ -2631,7 +2631,7 @@ s32 Hu3DMotionEntry(void *data, HmfData *hmf) {
     s32 slot;
 
     for (i = 0; i < 128; i++) {
-        if (D_800CCF58_main[i].unk02 == -1) {
+        if (Hu3DMotionData[i].unk02 == -1) {
             break;
         }
     }
@@ -2659,15 +2659,15 @@ s32 Hu3DMotionLoad(s32 hmfAddr, u8 *data, s16 slot) {
     s32 size;
     void *buf;
 
-    D_800CE2B4_main = slot + 0x2874;
-    D_800CCF58_main[slot].unk00 = 0;
+    Hu3DMotionMemTag = slot + 0x2874;
+    Hu3DMotionData[slot].unk00 = 0;
     if (hmfAddr != 0) {
-        return Hu3DMotionChunkRead(&D_800CCF58_main[slot], hmfAddr) != 0;
+        return Hu3DMotionChunkRead(&Hu3DMotionData[slot], hmfAddr) != 0;
     }
     size = ((s32 *)data)[1] + 8;
-    buf = HuMemAllocTag(size, D_800CE2B4_main);
+    buf = HuMemAllocTag(size, Hu3DMotionMemTag);
     bcopy(data, buf, size);
-    Hu3DMotionFileRead(&D_800CCF58_main[slot], buf);
+    Hu3DMotionFileRead(&Hu3DMotionData[slot], buf);
     return 1;
 }
 
@@ -2675,7 +2675,7 @@ s32 Hu3DMotionLoad(s32 hmfAddr, u8 *data, s16 slot) {
 void Hu3DMotionKill(s16 motion) {
     if (motion != 0xFF) {
         HuMemFreeAllWithTag((s16)(motion + 0x2874));
-        D_800CCF58_main[motion].unk02 = -1;
+        Hu3DMotionData[motion].unk02 = -1;
     }
 }
 
@@ -2684,9 +2684,9 @@ void Hu3DMotionAllKill(void) {
     s16 i;
 
     for (i = 0; i < 128; i++) {
-        if (D_800CCF58_main[i].unk02 != -1) {
+        if (Hu3DMotionData[i].unk02 != -1) {
             HuMemFreeAllWithTag(i + 10356);
-            D_800CCF58_main[i].unk02 = -1;
+            Hu3DMotionData[i].unk02 = -1;
         }
     }
 }
@@ -2729,8 +2729,8 @@ typedef struct UnkMtnAnimBlock {
     /* 0x0C */ UnkMtnAnimEntry entries[1];
 } UnkMtnAnimBlock;
 
-extern u16 D_800B1A00_main;
-extern u16 D_800B1A02_main;
+extern u16 Hu3DMotionTimeNum;
+extern u16 Hu3DMotionValueNum;
 u8 *HmfChunkFind(s32, void *, void *);
 u8 *HmfChunkNext(void *);
 s16 HmfRecordIndexFind(void *, s16);
@@ -2770,12 +2770,12 @@ s32 Hu3DMotionChunkRead(D_800CCF58_main_Struct *motion, s32 hmfAddr) {
     if (total == 0) {
         return 0;
     }
-    motion->unk08 = HuMemAllocTag(total * 4, D_800CE2B4_main);
-    motion->unk0C = HuMemAllocTag(total, D_800CE2B4_main);
-    buf1 = motion->unk10 = HuMemAllocTag(0x2000, D_800CE2B4_main);
-    buf2 = motion->unk14 = HuMemAllocTag(0x4000, D_800CE2B4_main);
-    D_800B1A02_main = 0;
-    D_800B1A00_main = 0;
+    motion->unk08 = HuMemAllocTag(total * 4, Hu3DMotionMemTag);
+    motion->unk0C = HuMemAllocTag(total, Hu3DMotionMemTag);
+    buf1 = motion->unk10 = HuMemAllocTag(0x2000, Hu3DMotionMemTag);
+    buf2 = motion->unk14 = HuMemAllocTag(0x4000, Hu3DMotionMemTag);
+    Hu3DMotionValueNum = 0;
+    Hu3DMotionTimeNum = 0;
     maxLen = 0;
     chunk = hmf->unk34;
     for (i = 0, k = 0, nAnim = 0; i < nchunks; i++) {
@@ -2788,7 +2788,7 @@ s32 Hu3DMotionChunkRead(D_800CCF58_main_Struct *motion, s32 hmfAddr) {
                 maxLen = (chunk[11] << 8) + chunk[12];
             }
             p += 13;
-            tracks = HuMemAllocTag(n * 16, D_800CE2B4_main);
+            tracks = HuMemAllocTag(n * 16, Hu3DMotionMemTag);
             for (j = 0; j < n; j++) {
                 type = p[2];
                 ((u8 *)motion->unk0C)[k] = type;
@@ -2833,11 +2833,11 @@ s32 Hu3DMotionChunkRead(D_800CCF58_main_Struct *motion, s32 hmfAddr) {
         ((UnkMtnAnimBlock *)hmf->unk98)->unk4 = i;
         ((UnkMtnAnimBlock *)hmf->unk98)->unk2 = 0;
     }
-    motion->unk10 = HuMemAllocTag(D_800B1A00_main * 2, D_800CE2B4_main);
-    bcopy(buf1, motion->unk10, D_800B1A00_main * 2);
+    motion->unk10 = HuMemAllocTag(Hu3DMotionTimeNum * 2, Hu3DMotionMemTag);
+    bcopy(buf1, motion->unk10, Hu3DMotionTimeNum * 2);
     HuMemFree(buf1);
-    motion->unk14 = HuMemAllocTag(D_800B1A02_main * 4, D_800CE2B4_main);
-    bcopy(buf2, motion->unk14, D_800B1A02_main * 4);
+    motion->unk14 = HuMemAllocTag(Hu3DMotionValueNum * 4, Hu3DMotionMemTag);
+    bcopy(buf2, motion->unk14, Hu3DMotionValueNum * 4);
     HuMemFree(buf2);
     motion->unk02 = maxLen;
     motion->unk00 = k;
@@ -2873,24 +2873,24 @@ s32 Hu3DMotionTrackRead(D_800CCF58_main_Struct *anim, s16 idx, u8 *data) {
         track->unk3 = data[0];
         track->unkE = data[1];
         data += 2;
-        track->unkA = D_800B1A00_main;
-        track->unkC = D_800B1A02_main;
+        track->unkA = Hu3DMotionTimeNum;
+        track->unkC = Hu3DMotionValueNum;
         for (i = 0; i < track->unkE; i++) {
-            temp = D_800B1A00_main++;
+            temp = Hu3DMotionTimeNum++;
             ((u16 *)anim->unk10)[temp] = (data[0] << 8) + data[1];
             u.i = (data[2] << 24) + (data[3] << 16) + (data[4] << 8) + data[5];
-            ((f32 *)anim->unk14)[D_800B1A02_main++] = scale * u.f;
+            ((f32 *)anim->unk14)[Hu3DMotionValueNum++] = scale * u.f;
             data += 6;
         }
     } else if (track->unk2 == 0x23) {
         data++;
         track->unkE = data[0];
         data++;
-        track->unkA = D_800B1A00_main;
-        track->unkC = D_800B1A02_main;
-        val = &((f32 *)anim->unk14)[D_800B1A02_main];
+        track->unkA = Hu3DMotionTimeNum;
+        track->unkC = Hu3DMotionValueNum;
+        val = &((f32 *)anim->unk14)[Hu3DMotionValueNum];
         for (i = 0; i < track->unkE; i++) {
-            temp = D_800B1A00_main++;
+            temp = Hu3DMotionTimeNum++;
             ((u16 *)anim->unk10)[temp] = (data[0] << 8) + data[1];
             ((u8 *)val)[0] = data[2];
             ((u8 *)val)[1] = data[3];
@@ -2906,7 +2906,7 @@ s32 Hu3DMotionTrackRead(D_800CCF58_main_Struct *anim, s16 idx, u8 *data) {
             ((u8 *)val)[11] = data[13];
             val[0] = scale * val[0];
             val += 3;
-            D_800B1A02_main += 3;
+            Hu3DMotionValueNum += 3;
             data += 14;
         }
     }
@@ -2968,7 +2968,7 @@ s32 Hu3DMotionFileRead(D_800CCF58_main_Struct *motion, void *data) {
     motion->unk0C = buf + *(s32 *)(buf + 0xC);
     motion->unk10 = buf + *(s32 *)(buf + 0x10);
     motion->unk14 = buf + *(s32 *)(buf + 0x14);
-    motion->unk08 = HuMemAllocTag(count * 4, D_800CE2B4_main);
+    motion->unk08 = HuMemAllocTag(count * 4, Hu3DMotionMemTag);
     offs = (s32 *)(buf + 0x18);
     tbl = motion->unk08;
     for (i = 0; i < count; i++) {
@@ -3612,7 +3612,7 @@ s32 Hu3DMotionColorExec(HmfData *hmf) {
 // Advance the color animation.
 void Hu3DMotionColorNext(HmfData *hmf, f32 step) {
     if (!(hmf->unk98->unk02 & 1)) {
-        hmf->unk98->unk08 += step * D_800D2120_main;
+        hmf->unk98->unk08 += step * Hu3DMotSpeed;
         if (hmf->unk98->unk04 <= hmf->unk98->unk08) {
             if (hmf->unk98->unk02 & 2) {
                 hmf->unk98->unk08 = 0.0f;
@@ -3625,9 +3625,9 @@ void Hu3DMotionColorNext(HmfData *hmf, f32 step) {
 
 // Advance the motion time forwards, wrapping or stopping at the end.
 void Hu3DMotionTimeForward(HmfData *hmf, f32 step) {
-    hmf->unkA0 += step * D_800D2120_main;
+    hmf->unkA0 += step * Hu3DMotSpeed;
     if (hmf->unkA0 >= hmf->unk8C->unk02) {
-        if (D_800A1160_main != 0) {
+        if (Hu3DMotLoopF != 0) {
             hmf->unkA0 = 0.0f;
         } else {
             hmf->unkA0 = hmf->unk8C->unk02;
@@ -3637,9 +3637,9 @@ void Hu3DMotionTimeForward(HmfData *hmf, f32 step) {
 
 // Advance the motion time backwards.
 void Hu3DMotionTimeBack(HmfData *hmf, f32 step) {
-    hmf->unkA0 -= step * D_800D2120_main;
+    hmf->unkA0 -= step * Hu3DMotSpeed;
     if (hmf->unkA0 < 0.0f) {
-        if (D_800A1160_main != 0) {
+        if (Hu3DMotLoopF != 0) {
             hmf->unkA0 = hmf->unk8C->unk02;
         } else {
             hmf->unkA0 = 0.0f;
@@ -3649,7 +3649,7 @@ void Hu3DMotionTimeBack(HmfData *hmf, f32 step) {
 
 // Next time of a motion for its attributes. Returns the new time.
 f32 Hu3DMotionTimeNext(HmfModelData_Unk64_Unk8C_Struct *motion, u16 flags, f32 cur, f32 start, f32 speed) {
-    speed *= D_800A0A78_main * D_800D2120_main;
+    speed *= Hu3DMotSpeedScale * Hu3DMotSpeed;
     if (!(flags & 9)) {
         if (!(flags & 4)) {
             cur += speed;
@@ -3715,7 +3715,7 @@ void Hu3DMotionTrackSet(s16 modelId, s16 motion, s32 objName, s16 type, s16 axis
     s16 i;
     s16 j;
 
-    anim = &D_800CCF58_main[motion];
+    anim = &Hu3DMotionData[motion];
     hmf = HmfModelData[modelId].hmf;
     objIdx = Hu3DObjIndexGet(hmf, (const char *)objName);
     for (i = 0; i < hmf->unk16; i++) {
@@ -3739,5 +3739,5 @@ void Hu3DMotionTrackSet(s16 modelId, s16 motion, s32 objName, s16 type, s16 axis
 
 // Set the frame step used to advance all animation.
 void Hu3DFrameStepSet(f32 step) {
-    D_800D2120_main = step;
+    Hu3DMotSpeed = step;
 }

@@ -96,12 +96,12 @@ typedef struct UnkDelay6F470_s {
 
 void init_lpfilter(UnkLowPass6F470 *lp);
 
-extern s32 D_800A2890_main[];
-extern s32 D_800A28F8_main[];
-extern s32 D_800A2980_main[];
-extern s32 D_800A29A8_main[];
-extern s32 D_800A29D0_main[];
-extern s32 D_800A29F8_main[];
+extern s32 SMALLROOM_PARAMS[];
+extern s32 BIGROOM_PARAMS[];
+extern s32 ECHO_PARAMS[];
+extern s32 CHORUS_PARAMS[];
+extern s32 FLANGE_PARAMS[];
+extern s32 NULL_PARAMS[];
 Acmd *n_loadOutputBuffer(UnkReverb6F470 *r, struct UnkDelay6F470_s *d, s32 buff, Acmd *p);
 Acmd *n_saveBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p);
 Acmd *n_filterBuffer(UnkLowPass6F470 *lp, s32 buff, Acmd *p);
@@ -134,7 +134,7 @@ Acmd *n_loadBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *
 // The field is called mainBus in this struct, but it is the auxiliary bus (see 6C3C0.c).
 Acmd *n_alAuxBusPull(s32 sampleOffset, Acmd *cmdList) {
     Acmd *ptr = cmdList;
-    ALMainBus *m = D_800A2884_main->mainBus;
+    ALMainBus *m = n_syn->mainBus;
     ALFilter **sources = m->sources;
     s32 i;
 
@@ -156,25 +156,25 @@ void n_alFxNew(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
 
     switch (c->fxType) {
         case AL_FX_SMALLROOM:
-            param = D_800A2890_main;
+            param = SMALLROOM_PARAMS;
             break;
         case AL_FX_BIGROOM:
-            param = D_800A28F8_main;
+            param = BIGROOM_PARAMS;
             break;
         case AL_FX_ECHO:
-            param = D_800A2980_main;
+            param = ECHO_PARAMS;
             break;
         case AL_FX_CHORUS:
-            param = D_800A29A8_main;
+            param = CHORUS_PARAMS;
             break;
         case AL_FX_FLANGE:
-            param = D_800A29D0_main;
+            param = FLANGE_PARAMS;
             break;
         case AL_FX_CUSTOM:
             param = c->params;
             break;
         default:
-            param = D_800A29F8_main;
+            param = NULL_PARAMS;
             break;
     }
 

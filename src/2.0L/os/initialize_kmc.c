@@ -2,7 +2,7 @@
 
 extern u32 D_800A3FC0_main;
 extern u32 D_800A3FC4_main;
-extern s32 D_800A3FCC_main;
+extern s32 __kmcPutCnt;
 
 static inline void kmc_waitwrite(char c) {
     u32 data;
@@ -29,15 +29,15 @@ void *kmc_proutSyncPrintf(void *arg, const char *str, int count) {
         switch (c) {
             case '\n':
                 *p++ = '\n';
-                D_800A3FCC_main = 0;
+                __kmcPutCnt = 0;
                 break;
             case '\t':
                 do {
                     *p++ = ' ';
-                } while (++D_800A3FCC_main & 7);
+                } while (++__kmcPutCnt & 7);
                 break;
             default:
-                D_800A3FCC_main++;
+                __kmcPutCnt++;
                 *p++ = c;
                 break;
         }

@@ -25,12 +25,12 @@ typedef struct {
     u8 val;
 } UnkSndEvt6E;
 
-extern UnkSyn6E *D_800A2884_main;
+extern UnkSyn6E *n_syn;
 
 // Set the effect (reverb) mix of the current sound.
 void n_alSndpSetFXMix(u8 val) {
     UnkSndEvt6E evt;
-    UnkSndp6E *sndp = D_800A2884_main->sndp;
+    UnkSndp6E *sndp = n_syn->sndp;
     UnkSndState6E *sState = sndp->sndState;
 
     evt.type = 8;

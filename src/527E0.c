@@ -100,7 +100,7 @@ void HuSndpNew(UnkSndPlayer *sndp, UnkSndpConfig *c) {
     alSynAddPlayer(sndp->drvr, &sndp->node);
 
     evt.type = 5;
-    func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
+    n_alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
     sndp->nextDelta = alEvtqNextEvent(&sndp->evtq, (ALEvent *)&sndp->nextEvent);
 }
 
@@ -113,7 +113,7 @@ s32 HuSndpVoiceHandler(UnkSndPlayer *sndp) {
             case 5:
                 evt.type = 5;
                 evt.state = (void *)-1;
-                func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
+                n_alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
                 break;
             default:
                 HuSndpHandleEvent(sndp, &sndp->nextEvent);
@@ -166,7 +166,7 @@ void HuSndpHandleEvent(UnkSndPlayer *sndp, UnkSndpEvent *event) {
             evt.type = AL_SNDP_DECAY_EVT;
             evt.state = state;
             delta = HuSndpDivTime(sound->envelope->attackTime, state->pitch);
-            func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
+            n_alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, delta);
             break;
         case AL_SNDP_STOP_EVT:
             if (state->state != 1 || sound == NULL) {
@@ -177,7 +177,7 @@ void HuSndpHandleEvent(UnkSndPlayer *sndp, UnkSndpEvent *event) {
             if (delta != 0) {
                 evt.type = AL_SNDP_END_EVT;
                 evt.state = state;
-                func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
+                n_alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, delta);
                 state->state = 2;
             } else {
                 alSynStopVoice(sndp->drvr, &state->voice);
@@ -224,7 +224,7 @@ void HuSndpHandleEvent(UnkSndPlayer *sndp, UnkSndpEvent *event) {
                 alSynSetVol(sndp->drvr, &state->voice, decayVol, delta);
                 evt.type = AL_SNDP_STOP_EVT;
                 evt.state = state;
-                func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
+                n_alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, delta);
             }
             break;
         case AL_SNDP_END_EVT:

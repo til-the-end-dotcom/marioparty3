@@ -29,41 +29,41 @@ typedef struct TelopData {
 } TelopData;
 
 extern char* D_80101170_shared_board[];
-extern Vec D_8010125C_shared_board;
-extern s8 D_80101194_shared_board[];
+extern Vec mbCameraPos3D;
+extern s8 mbTelopMgTypeOfsTbl[];
 extern f32 D_80102D94_shared_board;
-extern u8 D_80102D36_shared_board;
+extern u8 mbTelopStat;
 extern s16 mbWarpSwapPlayer1;
 extern s16 mbWarpSwapPlayer2;
-extern f32 D_801049F8_shared_board[2];
+extern f32 mbBackScroll[2];
 extern s32 D_80101060_shared_board[];
-extern s32 D_801010F8_shared_board[];
-extern s16 D_80101148_shared_board[];
-extern s16 D_80102D34_shared_board;
-extern s16 D_80102D38_shared_board;
-extern s16 D_80102D3A_shared_board[];
-extern omObjData* D_80102D40_shared_board;
-extern omObjData* D_80102D44_shared_board;
-extern char D_80102CC0_shared_board[0x20];
-extern s16 D_80102D48_shared_board[];
-extern s16 D_80102D4C_shared_board[];
-extern s16 D_801052B8_shared_board[];
-extern s16 D_801054B6_shared_board;
-extern s16 D_801054B8_shared_board[];
-extern s16 D_801054F8_shared_board;
-extern Vec D_80102D60_shared_board;
-extern Vec D_80102D6C_shared_board;
-extern Vec D_80102D78_shared_board;
-extern Vec D_80102D84_shared_board;
-extern Vec D_80102D90_shared_board;
-extern Object* D_80102D54_shared_board;
-extern s16 D_80102CE0_shared_board[];
-extern s32 D_80102D58_shared_board;
-extern s8 D_8010118C_shared_board[];
+extern s32 mbItemDescMesTbl[];
+extern s16 mbItemNameMesTbl[];
+extern s16 mbTelopStrNo;
+extern s16 mbTelopPlayerSprGrp;
+extern s16 mbTelopPlayerSprRes[];
+extern omObjData* mbTelopPlayerObj;
+extern omObjData* mbTelopLast5Obj;
+extern char mbTelopMgTypeStr[0x20];
+extern s16 mbTelopLast5SprGrp[];
+extern s16 mbTelopSprRes[];
+extern s16 mbMasuBlockExcludeExtTbl[];
+extern s16 mbMasuBlockTblExtNum;
+extern s16 mbMasuBlockExcludeTbl[];
+extern s16 mbMasuBlockTblNum;
+extern Vec mbGuideCameraPos;
+extern Vec mbGuideCameraAt;
+extern Vec mbGuideCameraUp;
+extern Vec mbGuideViewportScale;
+extern Vec mbGuideViewportTrans;
+extern Object* mbTelopMgTypeModel;
+extern s16 mbTelopMgTypeSprPosTbl[];
+extern s32 mbTelopMgTypeY;
+extern s8 mbTelopMgTypeSprNumTbl[];
 extern s32 mbItemSelNo;
-extern s32 D_80102CB4_shared_board;
-extern s16 D_801010E8_shared_board[][2];
-extern s32 D_80102CB0_shared_board;
+extern s32 mbItemScaleEffNo;
+extern s16 mbItemSelPosTbl[][2];
+extern s32 mbItemSelComSlot;
 extern s32 (*MBItemFunctions[])(void);
 extern s32 D_800D41B0_main[];
 
@@ -71,24 +71,24 @@ typedef struct TelopLast5Frames {
     u8 frame[10];
 } TelopLast5Frames;
 
-extern TelopLast5Frames D_80102250_shared_board;
-extern s32 D_80102D50_shared_board;
+extern TelopLast5Frames mbTelopLast5FrameTbl;
+extern s32 mbTelopTurnsLeft;
 
 typedef struct TelopPlayerFiles {
     u16 fileNum[8];
 } TelopPlayerFiles;
 
-extern TelopPlayerFiles D_8010225C_shared_board;
+extern TelopPlayerFiles mbTelopPlayerFileTbl;
 
 // s32 mbItemSelNo = -1;
-// s8 D_80100F94_shared_board[] = {5, 5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 15, 10, 10, 20, -1, -1, -1, -1, 30};
-// s32 D_80100FA8_shared_board[] = {3, 1, 2, 4, 3, 2, 4, 2, 3, 5, 5, 6, 3, 3, 7, 4, 6, 6, 6};
+// s8 mbShopItemPriceTbl[] = {5, 5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 15, 10, 10, 20, -1, -1, -1, -1, 30};
+// s32 mbComItemPriorityTbl[] = {3, 1, 2, 4, 3, 2, 4, 2, 3, 5, 5, 6, 3, 3, 7, 4, 6, 6, 6};
 // s32 D_80100FF4_shared_board[] = {3, 1, 2, 4, 3, 2, 4, 2, 3, 5, 5, 8, 1, 3, 10, 1, 7, 6, 9};
 // s32 D_80101040_shared_board[] = {0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x70, 0x71};
 
 // TODO: fix (u8*)text hack
 // Passes text to HuWinStrConvert with a value from a per-character table (purpose unknown).
-void func_800E2260_shared_board(s32 playerNo, char *text) {
+void MBPlayerNameCopy(s32 playerNo, char *text) {
     if (playerNo == CUR_PLAYER) {
         playerNo = GwSystem.current_player_index;
     }
@@ -537,31 +537,31 @@ void MBItemKoopaRKinokoExec(void) {
 }
 
 //file split starting here? functions kind of change the general idea of what they accomplish at this point
-extern Unk3* D_801010D0_shared_board;
-extern Unk3* D_801010D4_shared_board;
-extern Unk3* D_801010D8_shared_board;
-extern Unk3* D_801010DC_shared_board;
-extern Unk3* D_801010E0_shared_board;
-extern Unk3* D_801010E4_shared_board;
+extern Unk3* mbItemHelpWinUpper;
+extern Unk3* mbItemHelpWin;
+extern Unk3* mbItemHelpWinMid;
+extern Unk3* mbItemHelpWinLower;
+extern Unk3* mbItemHelpWin2;
+extern Unk3* mbItemHelpWinTop;
 
 static void MBItemHelpCreate(void) {
-    D_801010E4_shared_board = MBHelpWinCreate(0, 0x84, 0);
-    D_801010D0_shared_board = MBHelpWinCreate(0xE, 0x92, 0);
-    D_801010D4_shared_board = MBHelpWinCreate(4, 0xA0, 0);
-    D_801010D8_shared_board = MBHelpWinCreate(3, 0xAE, 0);
-    D_801010DC_shared_board = MBHelpWinCreate(0xB, 0xBC, 0);
-    D_801010E0_shared_board = MBHelpWinCreate(0xF, 0xCA, 0);
+    mbItemHelpWinTop = MBHelpWinCreate(0, 0x84, 0);
+    mbItemHelpWinUpper = MBHelpWinCreate(0xE, 0x92, 0);
+    mbItemHelpWin = MBHelpWinCreate(4, 0xA0, 0);
+    mbItemHelpWinMid = MBHelpWinCreate(3, 0xAE, 0);
+    mbItemHelpWinLower = MBHelpWinCreate(0xB, 0xBC, 0);
+    mbItemHelpWin2 = MBHelpWinCreate(0xF, 0xCA, 0);
 }
 
 static void sMBItemHelpKill(void) {
-    if (D_801010D0_shared_board != NULL) {
-        MBHelpWinKill(D_801010E4_shared_board);
-        MBHelpWinKill(D_801010D0_shared_board);
-        MBHelpWinKill(D_801010D4_shared_board);
-        MBHelpWinKill(D_801010D8_shared_board);
-        MBHelpWinKill(D_801010DC_shared_board);
-        MBHelpWinKill(D_801010E0_shared_board);
-        D_801010D0_shared_board = NULL;
+    if (mbItemHelpWinUpper != NULL) {
+        MBHelpWinKill(mbItemHelpWinTop);
+        MBHelpWinKill(mbItemHelpWinUpper);
+        MBHelpWinKill(mbItemHelpWin);
+        MBHelpWinKill(mbItemHelpWinMid);
+        MBHelpWinKill(mbItemHelpWinLower);
+        MBHelpWinKill(mbItemHelpWin2);
+        mbItemHelpWinUpper = NULL;
     }
 }
 
@@ -596,7 +596,7 @@ static void MBItemScaleEff(void) {
 static void MBItemScaleEffCreate(void) {
     if (MBItemFindEmpty(-1) != 0) {
         HuSprAttrReset(mbItemCursorGrpId, 0, 0x8000);
-        omAddPrcObj(MBItemScaleEff, 0x1005U, 0, 0)->user_data = &D_80102CB4_shared_board;
+        omAddPrcObj(MBItemScaleEff, 0x1005U, 0, 0)->user_data = &mbItemScaleEffNo;
     }
 }
 
@@ -636,19 +636,19 @@ static void MBItemSel(void) {
     comTimer = 20;
 
     mbItemSelNo = 0;
-    D_80102CB4_shared_board = 0;
+    mbItemScaleEffNo = 0;
 
     if (MBItemFindEmpty(-1) == 0) {
         HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
     } else {
-        omAddPrcObj(MBItemScaleEff, 0x1005, 0, 0)->user_data = &D_80102CB4_shared_board;
+        omAddPrcObj(MBItemScaleEff, 0x1005, 0, 0)->user_data = &mbItemScaleEffNo;
     }
 
-    MBStatusItemSprPosGet(GwSystem.current_player_index, D_80102CB4_shared_board, &pos[0], &pos[1]);
-    MBStatusItemPriSet(GwSystem.current_player_index, D_80102CB4_shared_board, ((GwSystem.current_player_index * 5) + 0x478F));
+    MBStatusItemSprPosGet(GwSystem.current_player_index, mbItemScaleEffNo, &pos[0], &pos[1]);
+    MBStatusItemPriSet(GwSystem.current_player_index, mbItemScaleEffNo, ((GwSystem.current_player_index * 5) + 0x478F));
     HuSprPosSet(mbItemCursorGrpId, 0,
-                        D_801010E8_shared_board[GwSystem.current_player_index][0] + pos[0],
-                        D_801010E8_shared_board[GwSystem.current_player_index][1] + pos[1]);
+                        mbItemSelPosTbl[GwSystem.current_player_index][0] + pos[0],
+                        mbItemSelPosTbl[GwSystem.current_player_index][1] + pos[1]);
 
     MBItemHelpCreate();
 
@@ -656,14 +656,14 @@ static void MBItemSel(void) {
         prevSelectedItemSlot = mbItemSelNo;
 
         if (GwPlayer[GwSystem.current_player_index].itemNo[0] != -1) {
-            if (D_800C9520_main[playerPadNo] & 0x200) {
+            if (ContBtnDown[playerPadNo] & 0x200) {
                 do {
                     if (--mbItemSelNo < 0)
                         mbItemSelNo = ARRAY_COUNT(GwPlayer->itemNo) - 1;
                 } while (GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] == -1);
             }
 
-            if ((D_800C9520_main[playerPadNo] & 0x100) || ((mbItemSelNo != D_80102CB0_shared_board) && (comTimer-- == 0) && (MBPlayerComCheck(playerNo) != 0))) {
+            if ((ContBtnDown[playerPadNo] & 0x100) || ((mbItemSelNo != mbItemSelComSlot) && (comTimer-- == 0) && (MBPlayerComCheck(playerNo) != 0))) {
                 comTimer = 20;
                 do {
                     if (++mbItemSelNo >= ARRAY_COUNT(GwPlayer->itemNo))
@@ -673,68 +673,68 @@ static void MBItemSel(void) {
 
             if (prevSelectedItemSlot != mbItemSelNo) {
                 HuAudFXPlay(1);
-                D_80102CB4_shared_board = mbItemSelNo;
+                mbItemScaleEffNo = mbItemSelNo;
                 MBStatusItemSprPosGet(GwSystem.current_player_index, mbItemSelNo, &pos[0], &pos[1]);
                 HuSprPosSet(mbItemCursorGrpId, 0,
-                                    D_801010E8_shared_board[GwSystem.current_player_index][0] + pos[0],
-                                    D_801010E8_shared_board[GwSystem.current_player_index][1] + pos[1]);
+                                    mbItemSelPosTbl[GwSystem.current_player_index][0] + pos[0],
+                                    mbItemSelPosTbl[GwSystem.current_player_index][1] + pos[1]);
                 MBStatusItemPriSet(GwSystem.current_player_index, prevSelectedItemSlot, ((GwSystem.current_player_index * 5) + 0x4790));
                 MBStatusItemPriSet(GwSystem.current_player_index, mbItemSelNo, ((GwSystem.current_player_index * 5) + 0x478F));
             }
         }
 
-        if ((D_800C9520_main[playerPadNo] & 0x8000) || ((MBPlayerComCheck(playerNo) != 0) && (D_80102CB0_shared_board == mbItemSelNo))) {
-            D_80102CB4_shared_board = -1;
+        if ((ContBtnDown[playerPadNo] & 0x8000) || ((MBPlayerComCheck(playerNo) != 0) && (mbItemSelComSlot == mbItemSelNo))) {
+            mbItemScaleEffNo = -1;
             sMBItemHelpKill();
             GwSystem.cur_player_used_item |= 1;
 
             if (MBItemFunctions[GwPlayer[playerNo].itemNo[mbItemSelNo] + 1]() == 0) {
                 MBItemHelpCreate();
                 GwSystem.cur_player_used_item &= ~1;
-                MBStatusItemPriSet(GwSystem.current_player_index, D_80102CB4_shared_board, ((GwSystem.current_player_index * 5) + 0x478F));
+                MBStatusItemPriSet(GwSystem.current_player_index, mbItemScaleEffNo, ((GwSystem.current_player_index * 5) + 0x478F));
                 HuSprPosSet(mbItemCursorGrpId, 0,
-                                    D_801010E8_shared_board[GwSystem.current_player_index][0] + pos[0],
-                                    D_801010E8_shared_board[GwSystem.current_player_index][1] + pos[1]);
+                                    mbItemSelPosTbl[GwSystem.current_player_index][0] + pos[0],
+                                    mbItemSelPosTbl[GwSystem.current_player_index][1] + pos[1]);
             } else {
                 break;
             }
         }
 
-        if (!(D_800C9520_main[playerPadNo] & 0x4000)) {
-            if (D_800C9520_main[playerPadNo] & 8) {
-                D_80102CB4_shared_board = -1;
+        if (!(ContBtnDown[playerPadNo] & 0x4000)) {
+            if (ContBtnDown[playerPadNo] & 8) {
+                mbItemScaleEffNo = -1;
                 HuPrcVSleep();
                 HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
                 sMBItemHelpKill();
                 MBItemDescExec(playerNo);
                 MBItemHelpCreate();
-                D_80102CB4_shared_board = mbItemSelNo;
+                mbItemScaleEffNo = mbItemSelNo;
                 MBItemScaleEffCreate();
             }
 
-            if (D_800C9520_main[playerPadNo] & 0x10) {
-                D_80102CB4_shared_board = -1;
+            if (ContBtnDown[playerPadNo] & 0x10) {
+                mbItemScaleEffNo = -1;
                 HuPrcVSleep();
                 HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
                 sMBItemHelpKill();
                 MBMapScrollExec(playerPadNo);
                 MBItemHelpCreate();
-                D_800CB99C_main = 1;
+                HuWinPauseF = 1;
                 omAllPause();
-                D_80102CB4_shared_board = mbItemSelNo;
+                mbItemScaleEffNo = mbItemSelNo;
                 MBItemScaleEffCreate();
             }
 
-            if (D_800C9520_main[playerPadNo] & 0x2000) {
-                D_80102CB4_shared_board = -1;
+            if (ContBtnDown[playerPadNo] & 0x2000) {
+                mbItemScaleEffNo = -1;
                 HuPrcVSleep();
                 HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
                 sMBItemHelpKill();
                 MBMapFullExec(playerPadNo);
                 MBItemHelpCreate();
-                D_800CB99C_main = 1;
+                HuWinPauseF = 1;
                 omAllPause();
-                D_80102CB4_shared_board = mbItemSelNo;
+                mbItemScaleEffNo = mbItemSelNo;
                 MBItemScaleEffCreate();
             }
 
@@ -745,7 +745,7 @@ static void MBItemSel(void) {
     }
 
     sMBItemHelpKill();
-    D_80102CB4_shared_board = -1;
+    mbItemScaleEffNo = -1;
     HuSprGrpKill(mbItemCursorGrpId);
     HuSprKill(cursorAnim);
 
@@ -765,9 +765,9 @@ void MBItemSelExec(s32 playerNo, s32 comSlot) {
 
     MBDiceBlockHide(playerNo);
     
-    D_800CB99C_main = 1;
+    HuWinPauseF = 1;
     omAllPause();
-    D_80102CB0_shared_board = comSlot;
+    mbItemSelComSlot = comSlot;
     parent = HuPrcCurrentGet();
     proc = omAddPrcObj(MBItemSel, 0x1005, 0x1000, 0);
     proc->user_data = (void*)playerNo;
@@ -775,7 +775,7 @@ void MBItemSelExec(s32 playerNo, s32 comSlot) {
     HuPrcChildLink(parent, proc);
     HuPrcChildWait();
     omAllResume();
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
     MBDiceBlockShow(playerNo);
     MBHelpBoardCreate();
 }
@@ -790,24 +790,24 @@ static void MBItemView(void) {
     MBStatusItemDispSetAll(1);
     MBStatusGrow(-1);
     mbItemSelNo = 0;
-    D_801010D4_shared_board = MBHelpWinCreate(4, 0xA0, 0);
-    D_801010E0_shared_board = MBHelpWinCreate(0xF, 0xAE, 0);
+    mbItemHelpWin = MBHelpWinCreate(4, 0xA0, 0);
+    mbItemHelpWin2 = MBHelpWinCreate(0xF, 0xAE, 0);
     while (1) {
-        if ((D_800C9520_main[padNo] & B_BUTTON)) {
+        if ((ContBtnDown[padNo] & B_BUTTON)) {
             break;
         }
-        if (D_800C9520_main[padNo] & U_CBUTTONS) {
-            MBHelpWinKill(D_801010D4_shared_board);
-            MBHelpWinKill(D_801010E0_shared_board);
+        if (ContBtnDown[padNo] & U_CBUTTONS) {
+            MBHelpWinKill(mbItemHelpWin);
+            MBHelpWinKill(mbItemHelpWin2);
             MBItemDescExec(playerIdx);
-            D_801010D4_shared_board = MBHelpWinCreate(4, 0xA0, 0);
-            D_801010E0_shared_board = MBHelpWinCreate(0xF, 0xAE, 0);
+            mbItemHelpWin = MBHelpWinCreate(4, 0xA0, 0);
+            mbItemHelpWin2 = MBHelpWinCreate(0xF, 0xAE, 0);
         }
         HuPrcVSleep();      
     }
 
-    MBHelpWinKill(D_801010D4_shared_board);
-    MBHelpWinKill(D_801010E0_shared_board);
+    MBHelpWinKill(mbItemHelpWin);
+    MBHelpWinKill(mbItemHelpWin2);
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
@@ -819,7 +819,7 @@ void MBItemViewExec(s32 playerNo) {
     Process* parent;
     Process* proc;
 
-    D_800CB99C_main = 1;
+    HuWinPauseF = 1;
     omAllPause();
     parent = HuPrcCurrentGet();
     proc = omAddPrcObj(MBItemView, 0x1005, 0, 0);
@@ -828,7 +828,7 @@ void MBItemViewExec(s32 playerNo) {
     HuPrcChildLink(parent, proc);
     HuPrcChildWait();
     omAllResume();
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
 }
 
 // Item description window; C left and right page through all items.
@@ -852,41 +852,41 @@ static void MBItemDesc(void) {
     }
     
     HuWinMesRangeSizeGet(size, 0x3E00, 0x3E0A);
-    winId = HuWinPortraitCreate(D_80101148_shared_board[savedItemID], 0xA0 - (size[0] / 2), 0x3C, size[0], size[1], 0);
+    winId = HuWinPortraitCreate(mbItemNameMesTbl[savedItemID], 0xA0 - (size[0] / 2), 0x3C, size[0], size[1], 0);
     HuWinBGColSet(winId, 1, 0xBC, 0xE7);
-    HuWinMesSet(winId, D_801010F8_shared_board[savedItemID], -1, -1);
+    HuWinMesSet(winId, mbItemDescMesTbl[savedItemID], -1, -1);
     HuWinPortraitOpen(winId);
-    D_801010D4_shared_board = MBHelpWinCreate(0x10, 0xA0, 0);
-    D_801010D8_shared_board = MBHelpWinCreate(0x11, 0xAE, 0);
-    D_801010DC_shared_board = MBHelpWinCreate(4, 0xBC, 0);
+    mbItemHelpWin = MBHelpWinCreate(0x10, 0xA0, 0);
+    mbItemHelpWinMid = MBHelpWinCreate(0x11, 0xAE, 0);
+    mbItemHelpWinLower = MBHelpWinCreate(4, 0xBC, 0);
     
     while (1) {
-        if ((D_800C9520_main[padNo] & B_BUTTON)) {
+        if ((ContBtnDown[padNo] & B_BUTTON)) {
             break;
         }
-        if (D_800D0590_main[padNo] & R_CBUTTONS) {
+        if (ContBtnRep[padNo] & R_CBUTTONS) {
             savedItemID++;
             savedItemID %= 20;
             HuWinMesClear(winId);
-            HuWinMesSet(winId, D_801010F8_shared_board[savedItemID], -1, -1);
-            HuWinPortraitChange(winId, D_80101148_shared_board[savedItemID]);
+            HuWinMesSet(winId, mbItemDescMesTbl[savedItemID], -1, -1);
+            HuWinPortraitChange(winId, mbItemNameMesTbl[savedItemID]);
         }
-        if (D_800D0590_main[padNo] & L_CBUTTONS) {
+        if (ContBtnRep[padNo] & L_CBUTTONS) {
             savedItemID -= 1;
             if (savedItemID < 0) {
                 savedItemID = 19;
             }
             HuWinMesClear(winId);
-            HuWinMesSet(winId, D_801010F8_shared_board[savedItemID], -1, -1);
-            HuWinPortraitChange(winId, D_80101148_shared_board[savedItemID]);
+            HuWinMesSet(winId, mbItemDescMesTbl[savedItemID], -1, -1);
+            HuWinPortraitChange(winId, mbItemNameMesTbl[savedItemID]);
         }
         HuPrcVSleep();
              
     }
 
-    MBHelpWinKill(D_801010D4_shared_board);
-    MBHelpWinKill(D_801010D8_shared_board);
-    MBHelpWinKill(D_801010DC_shared_board);
+    MBHelpWinKill(mbItemHelpWin);
+    MBHelpWinKill(mbItemHelpWinMid);
+    MBHelpWinKill(mbItemHelpWinLower);
     HuWinPortraitClose(winId, 0);
     HuWinKill(winId);
     omDelPrcObj(NULL);
@@ -1072,7 +1072,7 @@ void MBItemSelNoSet(s32 slotNo) {
 }
 
 // For every player, clear rev flags 0x46 and set 0x28, and set the slow dice bit.
-void func_800E4A94_shared_board(void) {
+void MBPoisonKinokoAllSet(void) {
     GW_PLAYER* player;
     GW_PLAYER* player2;
     s32 i;
@@ -1087,7 +1087,7 @@ void func_800E4A94_shared_board(void) {
 }
 
 // For every player, clear rev flags 0x26 and set 0xD0.
-void func_800E4B18_shared_board(void) {
+void MBReverseKinokoAllSet(void) {
     GW_PLAYER* player;
     s32 i;
 
@@ -1099,32 +1099,32 @@ void func_800E4B18_shared_board(void) {
 }
 
 void MBTelopInit(void) {
-    D_80102D34_shared_board = -1;
-    D_80102D36_shared_board = 0;
-    D_80102D38_shared_board = -1;
-    D_80102D3A_shared_board[0] = D_80102D3A_shared_board[1] = -1;
-    D_80102D40_shared_board = NULL;
-    D_80102D44_shared_board = NULL;
+    mbTelopStrNo = -1;
+    mbTelopStat = 0;
+    mbTelopPlayerSprGrp = -1;
+    mbTelopPlayerSprRes[0] = mbTelopPlayerSprRes[1] = -1;
+    mbTelopPlayerObj = NULL;
+    mbTelopLast5Obj = NULL;
 }
 
 void MBTelopClose(void) {
-    if (D_80102D36_shared_board & 0x20) {
-        GMesKillAllSpr(D_80102CC0_shared_board);
+    if (mbTelopStat & 0x20) {
+        GMesKillAllSpr(mbTelopMgTypeStr);
     }
-    if (D_80102D36_shared_board & 0x10) {
-        HuSprGrpKill(D_80102D38_shared_board);
-        HuSprKill(D_80102D3A_shared_board[0]);
-        HuSprKill(D_80102D3A_shared_board[1]);
+    if (mbTelopStat & 0x10) {
+        HuSprGrpKill(mbTelopPlayerSprGrp);
+        HuSprKill(mbTelopPlayerSprRes[0]);
+        HuSprKill(mbTelopPlayerSprRes[1]);
     }
-    if (D_80102D40_shared_board != NULL) {
-        omDelObj(D_80102D40_shared_board);
-        D_80102D40_shared_board = NULL;
+    if (mbTelopPlayerObj != NULL) {
+        omDelObj(mbTelopPlayerObj);
+        mbTelopPlayerObj = NULL;
     }
-    if (D_80102D44_shared_board != NULL) {
-        omDelObj(D_80102D44_shared_board);
-        D_80102D44_shared_board = NULL;
+    if (mbTelopLast5Obj != NULL) {
+        omDelObj(mbTelopLast5Obj);
+        mbTelopLast5Obj = NULL;
     }
-    D_80102D36_shared_board &= ~(0x20 | 0x10);
+    mbTelopStat &= ~(0x20 | 0x10);
 }
 
 
@@ -1137,7 +1137,7 @@ static void MBTelopLast5Main(omObjData *obj) {
         obj->rot.x += 30.0f;
         scale = sindf(obj->rot.x) * 0.5f + 1.0f;
         obj->scale.x = scale;
-        HuSprScaleSet(D_80102D48_shared_board[0], 0, scale, scale);
+        HuSprScaleSet(mbTelopLast5SprGrp[0], 0, scale, scale);
         if (obj->rot.x >= 360.0f) {
             obj->rot.x -= 360.0f;
         }
@@ -1147,14 +1147,14 @@ static void MBTelopLast5Main(omObjData *obj) {
 
     case 2:
         for (i = 0; i < 2; i++) {
-            if (D_80102D4C_shared_board[i] != -1) {
-                HuSprKill(D_80102D4C_shared_board[i]);
+            if (mbTelopSprRes[i] != -1) {
+                HuSprKill(mbTelopSprRes[i]);
             }
-            if (D_80102D48_shared_board[i] != -1) {
-                HuSprGrpKill(D_80102D48_shared_board[i]);
+            if (mbTelopLast5SprGrp[i] != -1) {
+                HuSprGrpKill(mbTelopLast5SprGrp[i]);
             }
         }
-        D_80102D44_shared_board = 0;
+        mbTelopLast5Obj = 0;
         omDelObj(obj);
         break;
     }
@@ -1172,7 +1172,7 @@ static void MBTelopPlayerMain(omObjData* obj) {
     switch (obj->work[0]) {
     case 0:
         obj->scale.x += 0.2f;
-        HuSprScaleSet(D_80102D38_shared_board, 0, obj->scale.x, obj->scale.x);
+        HuSprScaleSet(mbTelopPlayerSprGrp, 0, obj->scale.x, obj->scale.x);
         if (obj->scale.x >= 1.0f) {
             obj->work[0] = 1;
             obj->work[1] = 0xC;
@@ -1192,7 +1192,7 @@ static void MBTelopPlayerMain(omObjData* obj) {
         
         if (!(GwPlayer[obj->work[3]].stat & 1)) {
             if (!(obj->rot.y <= 0.0f)) {
-                if (!(D_800D5558_main[GwPlayer[obj->work[3]].pad] & (A_BUTTON | B_BUTTON))) {
+                if (!(HuPadBtnDown[GwPlayer[obj->work[3]].pad] & (A_BUTTON | B_BUTTON))) {
                     return;
                 }
             }
@@ -1202,31 +1202,31 @@ static void MBTelopPlayerMain(omObjData* obj) {
 
     case 2:
         obj->scale.x += 0.2f;
-        HuSprScaleSet(D_80102D38_shared_board, 0, obj->scale.x, obj->scale.x);
-        HuSprAlphaSet(D_80102D38_shared_board, 0, (2.0f - obj->scale.x) * 256.0f);
+        HuSprScaleSet(mbTelopPlayerSprGrp, 0, obj->scale.x, obj->scale.x);
+        HuSprAlphaSet(mbTelopPlayerSprGrp, 0, (2.0f - obj->scale.x) * 256.0f);
         if (obj->scale.x >= 2.0f) {
             obj->work[0] = 3;
             return;
         }
         break;
     case 3:
-        HuSprGrpKill(D_80102D38_shared_board);
-        HuSprKill(D_80102D3A_shared_board[0]);
-        D_80102D38_shared_board = -1;
-        D_80102D3A_shared_board[0] = -1;
-        if (D_80102D44_shared_board != NULL) {
+        HuSprGrpKill(mbTelopPlayerSprGrp);
+        HuSprKill(mbTelopPlayerSprRes[0]);
+        mbTelopPlayerSprGrp = -1;
+        mbTelopPlayerSprRes[0] = -1;
+        if (mbTelopLast5Obj != NULL) {
             for (i = 0; i < 2; i++) {
-                if (D_80102D4C_shared_board[i] != -1) {
-                    HuSprKill(D_80102D4C_shared_board[i]);
+                if (mbTelopSprRes[i] != -1) {
+                    HuSprKill(mbTelopSprRes[i]);
                 }
-                if (D_80102D48_shared_board[i] != -1) {
-                    HuSprGrpKill(D_80102D48_shared_board[i]);
+                if (mbTelopLast5SprGrp[i] != -1) {
+                    HuSprGrpKill(mbTelopLast5SprGrp[i]);
                 }
             }
-            omDelObj(D_80102D44_shared_board);
-            D_80102D44_shared_board = NULL;
+            omDelObj(mbTelopLast5Obj);
+            mbTelopLast5Obj = NULL;
         }
-        D_80102D40_shared_board = 0;
+        mbTelopPlayerObj = 0;
         omDelObj(obj);
         break;
     }
@@ -1241,7 +1241,7 @@ static void MBTelopMgTypeMain(omObjData *obj) {
             HuAudFXPlay(0x206);
         }
     } else {
-        HuVecCopyXYZ(&D_80102D54_shared_board->scale,
+        HuVecCopyXYZ(&mbTelopMgTypeModel->scale,
                      obj->trans.z, 1.0f, 1.0f);
         obj->trans.z += 0.12f;
         if (obj->trans.z > 1.0f) {
@@ -1263,13 +1263,13 @@ static void MBTelopMgTypeMain(omObjData *obj) {
         }
     }
 
-    HuSprPosSet(D_80102CE0_shared_board[D_80102D34_shared_board],
+    HuSprPosSet(mbTelopMgTypeSprPosTbl[mbTelopStrNo],
         0,
         (obj->rot.x + 80.0f),
-        (D_80102D58_shared_board + 2.0f * sindf(obj->rot.z)));
+        (mbTelopMgTypeY + 2.0f * sindf(obj->rot.z)));
 
-    for (i = 1; D_8010118C_shared_board[obj->work[0]] >= i; i++) {
-        HuSprAlphaSet(D_80102CE0_shared_board[D_80102D34_shared_board], i, (obj->scale.x * 256.0f));
+    for (i = 1; mbTelopMgTypeSprNumTbl[obj->work[0]] >= i; i++) {
+        HuSprAlphaSet(mbTelopMgTypeSprPosTbl[mbTelopStrNo], i, (obj->scale.x * 256.0f));
     }
 }
 
@@ -1277,66 +1277,66 @@ static void MBTelopMgTypeMain(omObjData *obj) {
 static void MBTelopLast5Create(void) {
     omObjData *obj;
     void *data;
-    TelopLast5Frames frames = D_80102250_shared_board;
+    TelopLast5Frames frames = mbTelopLast5FrameTbl;
 
     obj = omAddObj(-0x8000, 0, 0, -1, MBTelopLast5Main);
-    D_80102D44_shared_board = obj;
+    mbTelopLast5Obj = obj;
     obj->rot.x = 0.0f;
 
-    if (D_80102D50_shared_board == 0) {
-        D_80102D48_shared_board[0] = HuSprGrpCreate(1, 0);
+    if (mbTelopTurnsLeft == 0) {
+        mbTelopLast5SprGrp[0] = HuSprGrpCreate(1, 0);
         data = DataRead(0x1301E0);
-        D_80102D4C_shared_board[0] = HuSprResRead(data);
+        mbTelopSprRes[0] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80102D48_shared_board[0], 0,
-                            D_80102D4C_shared_board[0], 0);
-        HuSprPriSet(D_80102D48_shared_board[0], 0, 0x10);
-        HuSprAttrSet(D_80102D48_shared_board[0], 0, 0x1000);
-        HuSprPosSet(D_80102D48_shared_board[0], 0, 0xA0, 0x32);
-        D_80102D4C_shared_board[1] = -1;
-        D_80102D48_shared_board[1] = -1;
+        HuSprResSet(mbTelopLast5SprGrp[0], 0,
+                            mbTelopSprRes[0], 0);
+        HuSprPriSet(mbTelopLast5SprGrp[0], 0, 0x10);
+        HuSprAttrSet(mbTelopLast5SprGrp[0], 0, 0x1000);
+        HuSprPosSet(mbTelopLast5SprGrp[0], 0, 0xA0, 0x32);
+        mbTelopSprRes[1] = -1;
+        mbTelopLast5SprGrp[1] = -1;
         obj->work[0] = 1;
         return;
     }
 
-    D_80102D48_shared_board[0] = HuSprGrpCreate(1, 0);
+    mbTelopLast5SprGrp[0] = HuSprGrpCreate(1, 0);
     data = DataRead(0x1301DF);
-    D_80102D4C_shared_board[0] = HuSprResRead(data);
+    mbTelopSprRes[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80102D48_shared_board[0], 0,
-                        D_80102D4C_shared_board[0],
-                        frames.frame[D_80102D50_shared_board]);
-    HuSprPriSet(D_80102D48_shared_board[0], 0, 0x10);
-    HuSprAttrSet(D_80102D48_shared_board[0], 0, 0x1000);
-    HuSprPosSet(D_80102D48_shared_board[0], 0, 0xA0, 0x32);
+    HuSprResSet(mbTelopLast5SprGrp[0], 0,
+                        mbTelopSprRes[0],
+                        frames.frame[mbTelopTurnsLeft]);
+    HuSprPriSet(mbTelopLast5SprGrp[0], 0, 0x10);
+    HuSprAttrSet(mbTelopLast5SprGrp[0], 0, 0x1000);
+    HuSprPosSet(mbTelopLast5SprGrp[0], 0, 0xA0, 0x32);
 
-    D_80102D48_shared_board[1] = HuSprGrpCreate(1, 0);
+    mbTelopLast5SprGrp[1] = HuSprGrpCreate(1, 0);
     data = DataRead(0x1301DE);
-    D_80102D4C_shared_board[1] = HuSprResRead(data);
+    mbTelopSprRes[1] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80102D48_shared_board[1], 0,
-                        D_80102D4C_shared_board[1], 0);
-    HuSprPriSet(D_80102D48_shared_board[1], 0, 0x11);
-    HuSprAttrSet(D_80102D48_shared_board[1], 0, 0x1000);
-    HuSprPosSet(D_80102D48_shared_board[1], 0, 0xA0, 0x32);
+    HuSprResSet(mbTelopLast5SprGrp[1], 0,
+                        mbTelopSprRes[1], 0);
+    HuSprPriSet(mbTelopLast5SprGrp[1], 0, 0x11);
+    HuSprAttrSet(mbTelopLast5SprGrp[1], 0, 0x1000);
+    HuSprPosSet(mbTelopLast5SprGrp[1], 0, 0xA0, 0x32);
     obj->work[0] = 0;
 }
 
 static void MBTelopPlayerCreate(s32 playerNo) {
     omObjData* obj;
     void* data;
-    TelopPlayerFiles files = D_8010225C_shared_board;
+    TelopPlayerFiles files = mbTelopPlayerFileTbl;
 
-    D_80102D38_shared_board = HuSprGrpCreate(1U, 0);
+    mbTelopPlayerSprGrp = HuSprGrpCreate(1U, 0);
     data = DataRead(files.fileNum[GwPlayer[playerNo].chr] | 0x130000);
-    D_80102D3A_shared_board[0] = HuSprResRead(data);
+    mbTelopPlayerSprRes[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80102D38_shared_board, 0, D_80102D3A_shared_board[0], 0);
-    HuSprPriSet(D_80102D38_shared_board, 0, 0x10);
-    HuSprAttrSet(D_80102D38_shared_board, 0, 0x1000);
-    HuSprPosSet(D_80102D38_shared_board, 0, 0xA0, 0x78);
+    HuSprResSet(mbTelopPlayerSprGrp, 0, mbTelopPlayerSprRes[0], 0);
+    HuSprPriSet(mbTelopPlayerSprGrp, 0, 0x10);
+    HuSprAttrSet(mbTelopPlayerSprGrp, 0, 0x1000);
+    HuSprPosSet(mbTelopPlayerSprGrp, 0, 0xA0, 0x78);
     obj = omAddObj(-0x8000, 0U, 0U, -1, MBTelopPlayerMain);
-    D_80102D40_shared_board = obj;
+    mbTelopPlayerObj = obj;
     
     obj->scale.x = 0;
     obj->rot.x = 180.0f;
@@ -1345,7 +1345,7 @@ static void MBTelopPlayerCreate(s32 playerNo) {
     obj->work[0] = 0;
     obj->work[1] = 12;
     
-    if (D_80102D44_shared_board != 0) {
+    if (mbTelopLast5Obj != 0) {
         obj->work[1] = 24;
     }
     obj->work[3] = playerNo;
@@ -1355,16 +1355,16 @@ static void MBTelopPlayerCreate(s32 playerNo) {
 }
 
 s32 MBTelopPlayerCheck(void) {
-    return D_80102D36_shared_board & 4;
+    return mbTelopStat & 4;
 }
 
 void MBTelopPlayerKill(void) {
-    HuSprGrpKill(D_80102D38_shared_board);
-    HuSprKill(D_80102D3A_shared_board[0]);
-    HuSprKill(D_80102D3A_shared_board[1]);
-    omDelObj(D_80102D40_shared_board);
-    D_80102D40_shared_board = 0;
-    D_80102D36_shared_board &= ~(0x20 | 0x10 | 0x08 | 0x04);
+    HuSprGrpKill(mbTelopPlayerSprGrp);
+    HuSprKill(mbTelopPlayerSprRes[0]);
+    HuSprKill(mbTelopPlayerSprRes[1]);
+    omDelObj(mbTelopPlayerObj);
+    mbTelopPlayerObj = 0;
+    mbTelopStat &= ~(0x20 | 0x10 | 0x08 | 0x04);
 }
 
 // Show the minigame type banner and build the matching roulette list.
@@ -1375,39 +1375,39 @@ void MBTelopMgTypeCreate(s32 typeNo, u32 delay) {
     s32 i;
     s32 type;
 
-    if (!(D_80102D36_shared_board & 4) && ((type = MBStatusMgTypeGet(), (((~type == 0) | (typeNo != 0)) == 0)) || (type = typeNo + 2, (typeNo != 0)))) {
+    if (!(mbTelopStat & 4) && ((type = MBStatusMgTypeGet(), (((~type == 0) | (typeNo != 0)) == 0)) || (type = typeNo + 2, (typeNo != 0)))) {
         modelObj = MBModelFileCreate(0x130204, -1, 1.8f, 0, 0);
-        D_80102D54_shared_board = modelObj;
+        mbTelopMgTypeModel = modelObj;
         Hu3DModelAttrChange(modelObj->omObj1->model[0], 0x180, 0);
-        Hu3DModelTaskModeSet(D_80102D54_shared_board->omObj1->model[0], 0x1800U);
-        Hu3DModelRemakeStatic(D_80102D54_shared_board->omObj1->model[0]);
-        MBModelTempAllocFree(D_80102D54_shared_board);
-        HuVecCopy3F(&D_80102D54_shared_board->coords, &D_8010125C_shared_board);
-        HuVecCopyXYZ(&D_80102D54_shared_board->scale, 0.0f, 1.0f, 1.0f);
-        D_80102D54_shared_board->coords.y += 56.0f;
-        D_80102D34_shared_board = GMesStrCreateFirst(D_80102CC0_shared_board, D_80101170_shared_board[type], 0, 0, 0U);
-        MBCamera3Dto2D(&D_80102D54_shared_board->coords, screenPos);
-        D_80102D58_shared_board = (screenPos[1] - 14.0f);
-        D_80102D58_shared_board = D_80102D58_shared_board + ((1.3f - MBCameraZoomGet()) * 50.0f);
-        HuSprPosSet(D_80102CE0_shared_board[D_80102D34_shared_board], 0, (D_80101194_shared_board[type] + 0x50), D_80102D58_shared_board);
+        Hu3DModelTaskModeSet(mbTelopMgTypeModel->omObj1->model[0], 0x1800U);
+        Hu3DModelRemakeStatic(mbTelopMgTypeModel->omObj1->model[0]);
+        MBModelTempAllocFree(mbTelopMgTypeModel);
+        HuVecCopy3F(&mbTelopMgTypeModel->coords, &mbCameraPos3D);
+        HuVecCopyXYZ(&mbTelopMgTypeModel->scale, 0.0f, 1.0f, 1.0f);
+        mbTelopMgTypeModel->coords.y += 56.0f;
+        mbTelopStrNo = GMesStrCreateFirst(mbTelopMgTypeStr, D_80101170_shared_board[type], 0, 0, 0U);
+        MBCamera3Dto2D(&mbTelopMgTypeModel->coords, screenPos);
+        mbTelopMgTypeY = (screenPos[1] - 14.0f);
+        mbTelopMgTypeY = mbTelopMgTypeY + ((1.3f - MBCameraZoomGet()) * 50.0f);
+        HuSprPosSet(mbTelopMgTypeSprPosTbl[mbTelopStrNo], 0, (mbTelopMgTypeOfsTbl[type] + 0x50), mbTelopMgTypeY);
         
-        for (i = 1; D_8010118C_shared_board[type] >= i; i++) {
-            HuSprAlphaSet(D_80102CE0_shared_board[D_80102D34_shared_board], i, 0);
+        for (i = 1; mbTelopMgTypeSprNumTbl[type] >= i; i++) {
+            HuSprAlphaSet(mbTelopMgTypeSprPosTbl[mbTelopStrNo], i, 0);
         }
         
         obj = omAddObj(-0x8000, 0, 0, -1, MBTelopMgTypeMain);
-        D_80102D40_shared_board = obj;
+        mbTelopPlayerObj = obj;
         obj->scale.x = 0.0f;
         obj->trans.x = 400.0f;
         obj->trans.z = 0.0f;
-        obj->rot.x = D_80101194_shared_board[type];
+        obj->rot.x = mbTelopMgTypeOfsTbl[type];
         obj->rot.y = 0.0f;
         obj->rot.z = 0.0f;
         obj->work[0] = type;
-        obj->work[1] = D_80102D34_shared_board;
+        obj->work[1] = mbTelopStrNo;
         obj->work[2] = delay + 8;
         obj->work[3] = delay;
-        D_80102D36_shared_board = 38;
+        mbTelopStat = 38;
         if (type >= 3) {
             MBMgCallListCreate(type - 3);
         } else {
@@ -1417,15 +1417,15 @@ void MBTelopMgTypeCreate(s32 typeNo, u32 delay) {
 }
 
 s32 MBTelopMgTypeStatGet(void) {
-    return D_80102D36_shared_board & (8 | 4);
+    return mbTelopStat & (8 | 4);
 }
 
 void MBTelopMgTypeKill(void) {
-    MBModelKill(D_80102D54_shared_board);
-    omDelObj(D_80102D40_shared_board);
-    D_80102D40_shared_board = NULL;
-    GMesKillAllSpr(D_80102CC0_shared_board);
-    D_80102D36_shared_board &= ~(0x20 | 0x10 | 0x08 | 0x04);
+    MBModelKill(mbTelopMgTypeModel);
+    omDelObj(mbTelopPlayerObj);
+    mbTelopPlayerObj = NULL;
+    GMesKillAllSpr(mbTelopMgTypeStr);
+    mbTelopStat &= ~(0x20 | 0x10 | 0x08 | 0x04);
 }
 
 static void MBTelopMain(void) {
@@ -1440,7 +1440,7 @@ static void MBTelopMain(void) {
             HuAudFXPlay(0x10C);
             if (data->playerNo == 0) {
                 s32 turnsRemaining = GwSystem.total_turns - GwSystem.current_turn;
-                D_80102D50_shared_board = turnsRemaining;
+                mbTelopTurnsLeft = turnsRemaining;
                 if (turnsRemaining >= 0) {
                     if (turnsRemaining < 5) {
                         MBTelopLast5Create();
@@ -1453,7 +1453,7 @@ static void MBTelopMain(void) {
             data->state++;
             break;
         case 1:
-            if (D_80102D38_shared_board == -1) {
+            if (mbTelopPlayerSprGrp == -1) {
                 omDelPrcObj(NULL);
             }
             break;
@@ -1477,9 +1477,9 @@ Process* MBTelopCreate(s32 playerNo) {
 
 static void MBGuideCameraCreate(void) {
     Hu3DCamSetPerspective(1, 40.0f, 80.0f, 8000.0f);
-    Hu3DCamSetPositionOrientation(1, &D_80102D60_shared_board, &D_80102D6C_shared_board, &D_80102D78_shared_board);
+    Hu3DCamSetPositionOrientation(1, &mbGuideCameraPos, &mbGuideCameraAt, &mbGuideCameraUp);
     Hu3DCamUpdateMtx(1);
-    CameraViewportSet(1, &D_80102D84_shared_board, &D_80102D90_shared_board);
+    CameraViewportSet(1, &mbGuideViewportScale, &mbGuideViewportTrans);
 }
 
 static void MBGuideMain(void) {
@@ -1540,26 +1540,26 @@ UnkMBGuideData* MBGuideCreate(u32* motionList, s32 ofsY) {
 
         guide->spriteGroup = 0x69;
 
-        D_80102D60_shared_board.x = zero;
-        D_80102D60_shared_board.y = zero;
-        D_80102D60_shared_board.z = 120.0f;
+        mbGuideCameraPos.x = zero;
+        mbGuideCameraPos.y = zero;
+        mbGuideCameraPos.z = 120.0f;
 
-        D_80102D6C_shared_board.x = zero;
-        D_80102D6C_shared_board.y = zero;
-        D_80102D6C_shared_board.z = zero;
+        mbGuideCameraAt.x = zero;
+        mbGuideCameraAt.y = zero;
+        mbGuideCameraAt.z = zero;
 
-        D_80102D78_shared_board.x = zero;
-        D_80102D78_shared_board.y = one;
-        D_80102D78_shared_board.z = zero;
+        mbGuideCameraUp.x = zero;
+        mbGuideCameraUp.y = one;
+        mbGuideCameraUp.z = zero;
 
-        D_80102D84_shared_board.x = 1280.0f;
-        D_80102D84_shared_board.y = 960.0f;
-        D_80102D84_shared_board.z = 511.0f;
+        mbGuideViewportScale.x = 1280.0f;
+        mbGuideViewportScale.y = 960.0f;
+        mbGuideViewportScale.z = 511.0f;
 
-        D_80102D90_shared_board.x = 240.0f;
-        D_80102D90_shared_board.y =
+        mbGuideViewportTrans.x = 240.0f;
+        mbGuideViewportTrans.y =
             (f32)guide->spriteGroup * 4.0f + 480.0f;
-        D_80102D90_shared_board.z = 511.5f;
+        mbGuideViewportTrans.z = 511.5f;
 
         MBGuideCameraCreate();
 

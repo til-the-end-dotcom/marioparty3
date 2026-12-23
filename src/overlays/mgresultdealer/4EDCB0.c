@@ -35,7 +35,7 @@ typedef struct MrdlSprData {
     /* 0x14 */ u8 pad2[4];
 } MrdlSprData;
 
-extern MrdlSprModelEntry *D_800CBB60_main;
+extern MrdlSprModelEntry *HmfSprData;
 s16 HmfSprModelLink(s16, s32);
 void Hu3DModelObjAllAttrChange(s16, s32, s32);
 
@@ -50,31 +50,31 @@ void mgresultdealer_CoinsCreate(void) {
     data = DataRead(0x210026);
     mgresultdealer_CoinModel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgresultdealer_CoinModel].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(HmfSprData[mgresultdealer_CoinModel].model, 0x70000000, 0x70000000);
     for (i = 0; i < 40; i++) {
         mgresultdealer_Coins[i].active = 0;
         mgresultdealer_Coins[i].spr = HmfSprModelLink(mgresultdealer_CoinModel, 8);
         mgresultdealer_Coins[i].timer = 0;
-        obj->model[i + 1] = D_800CBB60_main[mgresultdealer_Coins[i].spr].model;
+        obj->model[i + 1] = HmfSprData[mgresultdealer_Coins[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 1], 1);
         Hu3DMotionSpeedSet(obj->model[i + 1], 2.0f);
-        Hu3DModelScaleSet(D_800CBB60_main[i + 1].model, 1.5f, 1.5f, 1.5f);
+        Hu3DModelScaleSet(HmfSprData[i + 1].model, 1.5f, 1.5f, 1.5f);
     }
     data = DataRead(0xC);
     mgresultdealer_CoinModel2 = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgresultdealer_CoinModel2].model, 0x70000000, 0x70000000);
-    Hu3DModelScaleSet(D_800CBB60_main[mgresultdealer_CoinModel2].model, 1.0f, 1.0f, 1.0f);
+    Hu3DModelObjAllAttrChange(HmfSprData[mgresultdealer_CoinModel2].model, 0x70000000, 0x70000000);
+    Hu3DModelScaleSet(HmfSprData[mgresultdealer_CoinModel2].model, 1.0f, 1.0f, 1.0f);
     for (i = 0; i < 40; i++) {
         mgresultdealer_Coins2[i].active = 0;
         mgresultdealer_Coins2[i].spr = HmfSprModelLink(mgresultdealer_CoinModel2, 8);
         mgresultdealer_Coins2[i].timer = 0;
-        obj->model[i + 41] = D_800CBB60_main[mgresultdealer_Coins2[i].spr].model;
+        obj->model[i + 41] = HmfSprData[mgresultdealer_Coins2[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 41], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 41], 1);
         Hu3DMotionSpeedSet(obj->model[i + 41], 1.0f);
-        Hu3DModelScaleSet(D_800CBB60_main[i + 41].model, 3.0f, 3.0f, 3.0f);
+        Hu3DModelScaleSet(HmfSprData[i + 41].model, 3.0f, 3.0f, 3.0f);
     }
     obj->model[0] = -1;
     mgresultdealer_CoinsOnF = 0;
@@ -122,7 +122,7 @@ void mgresultdealer_CoinsUpdate(omObjData *obj) {
             if (mgresultdealer_CoinTimer % mgresultdealer_CoinInterval != 0) {
                 continue;
             }
-            spr = &D_800CBB60_main[mgresultdealer_Coins[i].spr];
+            spr = &HmfSprData[mgresultdealer_Coins[i].spr];
             sd = &HuAnimDataTbl[spr->data];
             anim = &sd->anims[spr->anim];
             Hu3DModelAttrChange(obj->model[i + 1], 4, 0);

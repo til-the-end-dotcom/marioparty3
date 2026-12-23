@@ -4,31 +4,31 @@
 extern s32 iceRinkRisk_ShellActive[];
 extern s32 iceRinkRisk_ShellCount;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec iceRinkRisk_Player0Pos;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec iceRinkRisk_Player1Pos;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec iceRinkRisk_Player2Pos;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec iceRinkRisk_Player3Pos;
 
-extern omObjData *D_800EC1C0_minigame[];
+extern omObjData *MgFloorObjs[];
 
 void MgShadowConform(s16, s32);
 
-extern omObjData *D_800EBE70_minigame[];
+extern omObjData *MgItemObjs[];
 extern s32 iceRinkRisk_FinishAnimF;
 
-extern s16 D_800EB736_minigame;
-extern Vec D_800EC298_minigame[];
+extern s16 MgWallHitNum;
+extern Vec MgWallNormals[];
 f32 HuVecDot3F(Vec *, Vec *);
 
 s32 omCameraViewAdd(void);
@@ -48,20 +48,20 @@ void iceRinkRisk_Player1Init(omObjData *obj);
 void iceRinkRisk_Player2Init(omObjData *obj);
 void iceRinkRisk_Player3Init(omObjData *obj);
 void iceRinkRisk_ShellCreate(omObjData *obj);
-extern s32 D_800EB77C_minigame;
-extern s16 D_800EB930_minigame;
-extern s16 D_800EB932_minigame;
-extern u16 D_800EBE28_minigame;
-extern u8 D_800EBEB0_minigame[];
-extern u16 D_800EC1B8_minigame;
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern s32 MgFallSpeedStart;
+extern s16 MgFlowMusicNo;
+extern s16 MgFlowMusicTime;
+extern u16 MgFloorObjNum;
+extern u8 MgFaceList[];
+extern u16 MgItemNum;
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 extern u8 iceRinkRisk_FlowData[];
 extern Vec iceRinkRisk_CameraCenter;
 extern Vec iceRinkRisk_CameraRot;
 
-extern f32 D_800EBE2C_minigame;
-extern f32 D_800EC5D8_minigame;
+extern f32 MgPushX;
+extern f32 MgPushZ;
 void MgPlayerPushAdd(f32, f32, f32);
 void iceRinkRisk_ShellBounce(omObjData *, f32, f32);
 
@@ -69,10 +69,10 @@ f32 HuAngleWrap(f32);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 void MgObjTransSet(omObjData *, f32, f32, f32);
 f32 iceRinkRisk_ShellMove(omObjData *, f32, f32, f32);
-extern f32 D_800EB720_minigame;
-extern f32 D_800EB72C_minigame;
-extern f32 D_800EBE2C_minigame;
-extern f32 D_800EC5D8_minigame;
+extern f32 MgVelYMax;
+extern f32 MgFallAccel;
+extern f32 MgPushX;
+extern f32 MgPushZ;
 extern f32 iceRinkRisk_ShellRoll[];
 
 // Set up the screen, lights, objects and the minigame intro.
@@ -81,7 +81,7 @@ void iceRinkRisk_Init(void) {
     s16 sprite;
 
     Hu3DAnimInit(50);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
+    Hu3DGridHitListInit(MgFaceList, 64);
     HmfSprInit(32);
     omInitObjMan(50, 0);
     omSysObjInit();
@@ -92,21 +92,21 @@ void iceRinkRisk_Init(void) {
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 41.539f, 80.0f, 13000.0f);
     HmfLightDirSet(1, -79.0f, -10.0f, 89.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     MgPhysicsInit();
     MgShadowTypeSet(1);
-    D_800EB77C_minigame = 0;
-    MgStageObjSet(D_800EBE28_minigame);
-    D_800EC1C0_minigame[D_800EBE28_minigame++] = omAddObj(1, 10, 0, -1, iceRinkRisk_StageCreate);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player0Init);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player1Init);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player2Init);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player3Init);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
+    MgFallSpeedStart = 0;
+    MgStageObjSet(MgFloorObjNum);
+    MgFloorObjs[MgFloorObjNum++] = omAddObj(1, 10, 0, -1, iceRinkRisk_StageCreate);
+    MgPlayerObjs[MgPlayerNum++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player0Init);
+    MgPlayerObjs[MgPlayerNum++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player1Init);
+    MgPlayerObjs[MgPlayerNum++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player2Init);
+    MgPlayerObjs[MgPlayerNum++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player3Init);
+    MgItemObjs[MgItemNum++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
+    MgItemObjs[MgItemNum++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
+    MgItemObjs[MgItemNum++] = omAddObj(2, 4, 0, -1, iceRinkRisk_ShellCreate);
     iceRinkRisk_CameraRot.x = 0.0f;
     iceRinkRisk_CameraRot.y = 18.995f;
     iceRinkRisk_CameraRot.z = -31.245f;
@@ -121,8 +121,8 @@ void iceRinkRisk_Init(void) {
     CZoom *= 1.25f;
     WipeCreateIn(0xFF, 16);
     MgFlowInit(iceRinkRisk_FlowData);
-    D_800EB930_minigame = 53;
-    D_800EB932_minigame = 20;
+    MgFlowMusicNo = 53;
+    MgFlowMusicTime = 20;
 }
 
 // Leave the minigame once the screen has faded out.
@@ -145,7 +145,7 @@ void iceRinkRisk_ShellStopAll(void) {
     s32 i;
 
     for (i = 0; i < iceRinkRisk_ShellCount; i++) {
-        obj = D_800EBE70_minigame[i];
+        obj = MgItemObjs[i];
         // swap the shell and its shadow for a white puff
         Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DMotionTimeSet(obj->model[2], 0.0f);
@@ -204,8 +204,8 @@ u16 MgFlowTimeGet(void);
 void MgFlowStateSet(s32);
 u8 MgFlowUpdate(void);
 s32 MgPlayerMotionForce(omObjData *, u16);
-extern u8 D_800D6A90_main;
-extern s16 D_800EB934_minigame;
+extern u8 omAllPauseF;
+extern s16 mgWinMesF;
 extern s32 iceRinkRisk_PlayerAlive[];
 extern s8 iceRinkRisk_WinnerCount;
 extern s8 iceRinkRisk_Winners[];
@@ -229,7 +229,7 @@ void iceRinkRisk_Main(omObjData *obj) {
     s32 j;
     u16 time;
 
-    if (omPauseChk() + D_800D6A90_main != 0) {
+    if (omPauseChk() + omAllPauseF != 0) {
         return;
     }
     for (i = 0; i < 4; i++) {
@@ -275,21 +275,21 @@ void iceRinkRisk_Main(omObjData *obj) {
             }
             for (i = 0; i < 4; i++) {
                 if (iceRinkRisk_PlayerAlive[i] == 1) {
-                    player = D_800EC598_minigame[i];
+                    player = MgPlayerObjs[i];
                     // turn the survivors to face the front (angle 0)
                     ((IceRinkPlayerWork *)player->data)->angle *= 0.8f;
                 }
             }
             break;
         case 4:
-            if (D_800EB934_minigame == 1) {
+            if (mgWinMesF == 1) {
                 for (i = 0; i < 4; i++) {
                     if (iceRinkRisk_PlayerAlive[i] == 1) {
-                        player = D_800EC598_minigame[i];
+                        player = MgPlayerObjs[i];
                         work = player->data;
                         MgPlayerMotionForce(player, 13);
                         GwPlayer[work->player].bonusCoin += 10;
-                        CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
+                        CharVoicePlay(CharModelFileTbl[GwPlayer[work->player].chr][0] | 0x2F);
                     }
                 }
             }
@@ -299,10 +299,10 @@ void iceRinkRisk_Main(omObjData *obj) {
             obj->func = iceRinkRisk_ExitMain;
             break;
     }
-    for (i = 0; i < D_800EC280_minigame; i++) {
-        ((IceRinkPlayerWork *)D_800EC598_minigame[i]->data)->rotY = CRot.y;
+    for (i = 0; i < MgPlayerNum; i++) {
+        ((IceRinkPlayerWork *)MgPlayerObjs[i]->data)->rotY = CRot.y;
     }
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
@@ -321,16 +321,16 @@ void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgObjCircleInSet(omObjData *, f32, f32);
-void func_800E1468_minigame(omObjData *);
-void func_800E147C_minigame(omObjData *);
-extern f32 D_800EB73C_minigame;
+void MgObjNoBounceSet(omObjData *);
+void MgObjTiltStandSet(omObjData *);
+extern f32 MgAccelDiv;
 void iceRinkRisk_Main(omObjData *);
 
 // Load the rink.
 void iceRinkRisk_StageCreate(omObjData *obj) {
     IceRinkMgWork *work;
 
-    D_800EB73C_minigame = 20.0f;
+    MgAccelDiv = 20.0f;
     obj->model[0] = ModelRead(0x3A0001, 0x80019);
     obj->model[1] = ModelRead3(8, 0x88D);
     obj->model[2] = ModelRead3(8, 0x88D);
@@ -345,12 +345,12 @@ void iceRinkRisk_StageCreate(omObjData *obj) {
     memset(work, 0, 0xB4);
     obj->func = iceRinkRisk_Main;
     work->unk03 = 1;
-    func_800E147C_minigame(obj);
+    MgObjTiltStandSet(obj);
     MgObjCircleInSet(obj, 100.0f, 500.0f);
     MgFloorSlowdownSet(obj, 0.1f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorGripSet(obj, MgAccelDiv);
     MgFloorTiltScaleSet(obj, 25.0f);
-    func_800E1468_minigame(obj);
+    MgObjNoBounceSet(obj);
     work->unk04 = 0;
     obj->scale.x = obj->scale.z = 1.25f;
     Hu3DModelScaleSet(obj->model[1], 0.75f, 0.75f, 0.75f);
@@ -423,8 +423,8 @@ typedef struct IceRinkSkaterWork {
 
 extern s32 iceRinkRisk_PlayerAlive[];
 extern s32 iceRinkRisk_HitF[];
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB760_minigame;
+extern f32 MgJumpSpeed;
+extern f32 MgSpeedMax;
 u8 MgFlowStateGet(void);
 s32 MgPlayerMotionForce(omObjData *, u16);
 void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
@@ -455,9 +455,9 @@ s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other) {
         HuAudFXPlayPlayerChecked(0x3D4, work->player);
         CharFXPlayPlayer(0x286, work->player);
         MgPlayerMotionForce(obj, 0x26);
-        work->velY = -D_800EB744_minigame;
+        work->velY = -MgJumpSpeed;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
-        work->speed = D_800EB760_minigame * 0.8f;
+        work->speed = MgSpeedMax * 0.8f;
         Hu3DModelAttrChange(obj->model[1], 4, 4);
         MgPlayerEffectPlay(obj, 7, x, y, z, 0, 0);
         iceRinkRisk_PlayerAlive[work->player] = 0;
@@ -470,9 +470,9 @@ s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other) {
 }
 
 extern s32 iceRinkRisk_KnockedOutF[];
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB748_minigame;
-extern f32 D_800EB774_minigame;
+extern f32 MgJumpSpeed;
+extern f32 MgGravity;
+extern f32 MgFallTimeMax;
 
 // A player who was hit flies off the rink.
 void iceRinkRisk_PlayerKnockOutMain(omObjData *obj) {
@@ -483,16 +483,16 @@ void iceRinkRisk_PlayerKnockOutMain(omObjData *obj) {
     f32 fall;
 
     if (iceRinkRisk_KnockedOutF[work->player] == 0) {
-        if (work->velY != -D_800EB744_minigame) {
-            work->velY = -D_800EB744_minigame;
+        if (work->velY != -MgJumpSpeed) {
+            work->velY = -MgJumpSpeed;
         }
     }
     fall = work->velY;
-    if (fall > D_800EB774_minigame) {
-        fall = D_800EB774_minigame;
+    if (fall > MgFallTimeMax) {
+        fall = MgFallTimeMax;
     }
     y += fall * fall * (work->velY >= 0.0f ? -35.0f : 35.0f);
-    work->velY += D_800EB748_minigame * 0.5f;
+    work->velY += MgGravity * 0.5f;
     x += sindf(work->angle) * work->speed;
     z += cosdf(work->angle) * work->speed;
     if (HuSqrtf(x * x + y * y + z * z) > 2000.0f) {
@@ -512,8 +512,8 @@ extern u8 iceRinkRisk_StickXSaved;
 extern u8 iceRinkRisk_StickYSaved;
 extern s32 iceRinkRisk_PlayerAlive[];
 extern s32 iceRinkRisk_HitF[];
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB760_minigame;
+extern f32 MgJumpSpeed;
+extern f32 MgSpeedMax;
 s32 MgPlayerMotionForce(omObjData *, u16);
 void iceRinkRisk_PlayerKnockOutMain(omObjData *);
 
@@ -522,10 +522,10 @@ s32 iceRinkRisk_PlayerAfterMove(omObjData *obj) {
     IceRinkSkaterWork *work = obj->data;
 
     if (GwPlayer[work->player].stat & 1) {
-        D_800D5558_main[work->pad] = iceRinkRisk_ButtonDownSaved;
-        D_800CDA7C_main[work->pad] = iceRinkRisk_ButtonHeldSaved;
-        D_800CBB6E_main[work->pad] = iceRinkRisk_StickXSaved;
-        D_800D20A1_main[work->pad] = iceRinkRisk_StickYSaved;
+        HuPadBtnDown[work->pad] = iceRinkRisk_ButtonDownSaved;
+        HuPadBtn[work->pad] = iceRinkRisk_ButtonHeldSaved;
+        HuPadStkX[work->pad] = iceRinkRisk_StickXSaved;
+        HuPadStkY[work->pad] = iceRinkRisk_StickYSaved;
     }
     if (obj->trans.y < -2000.0f) {
         obj->func = NULL;
@@ -533,9 +533,9 @@ s32 iceRinkRisk_PlayerAfterMove(omObjData *obj) {
     }
     if (iceRinkRisk_HitF[work->player] == 1) {
         MgPlayerMotionForce(obj, 0x26);
-        work->velY = -D_800EB744_minigame;
+        work->velY = -MgJumpSpeed;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
-        work->speed = D_800EB760_minigame * 0.8f;
+        work->speed = MgSpeedMax * 0.8f;
         Hu3DModelAttrChange(obj->model[1], 4, 4);
         iceRinkRisk_PlayerAlive[work->player] = 0;
         obj->func = iceRinkRisk_PlayerKnockOutMain;
@@ -583,24 +583,24 @@ s32 iceRinkRisk_ComControl(omObjData *obj) {
     player = work->player;
     pad = work->pad;
     if ((u8)MgFlowStateGet() != 2 || (GwPlayer[player].stat & 1)) {
-        iceRinkRisk_ButtonDown = D_800D5558_main[pad];
-        iceRinkRisk_ButtonHeld = (u16)D_800CDA7C_main[pad];
-        iceRinkRisk_StickX = D_800CBB6E_main[pad];
-        iceRinkRisk_StickY = D_800D20A1_main[pad];
-        D_800D20A1_main[pad] = 0;
-        D_800CBB6E_main[pad] = 0;
-        D_800D5558_main[pad] = 0;
-        D_800CDA7C_main[pad] = 0;
+        iceRinkRisk_ButtonDown = HuPadBtnDown[pad];
+        iceRinkRisk_ButtonHeld = (u16)HuPadBtn[pad];
+        iceRinkRisk_StickX = HuPadStkX[pad];
+        iceRinkRisk_StickY = HuPadStkY[pad];
+        HuPadStkY[pad] = 0;
+        HuPadStkX[pad] = 0;
+        HuPadBtnDown[pad] = 0;
+        HuPadBtn[pad] = 0;
         level = GwPlayer[work->player].cpu_difficulty;
         if (work->velY != 1000.0f) {
-            D_800CBB6E_main[pad] = iceRinkRisk_ComStick[player][0];
-            D_800D20A1_main[pad] = iceRinkRisk_ComStick[player][1];
-            D_800CDA7C_main[pad] |= 0x8000;
+            HuPadStkX[pad] = iceRinkRisk_ComStick[player][0];
+            HuPadStkY[pad] = iceRinkRisk_ComStick[player][1];
+            HuPadBtn[pad] |= 0x8000;
         } else {
             bestDist = 20000.0f;
             nearest = -1;
             for (i = 0; i < iceRinkRisk_ShellCount; i++) {
-                other = D_800EBE70_minigame[i];
+                other = MgItemObjs[i];
                 dx = obj->trans.x - other->trans.x;
                 dy = obj->trans.y - other->trans.y;
                 dz = obj->trans.z - other->trans.z;
@@ -611,16 +611,16 @@ s32 iceRinkRisk_ComControl(omObjData *obj) {
                 }
             }
             if (bestDist < iceRinkRisk_ComDodgeDist[level] + 150.0f) {
-                other = D_800EBE70_minigame[nearest];
+                other = MgItemObjs[nearest];
                 dir.x = obj->trans.x - other->trans.x;
                 dir.y = 0.0f;
                 dir.z = obj->trans.z - other->trans.z;
                 HuVecNormalizeCheck(&dir);
-                D_800CBB6E_main[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
-                D_800D20A1_main[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
-                D_800D5558_main[pad] |= 0x8000;
+                HuPadStkX[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
+                HuPadStkY[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
+                HuPadBtnDown[pad] |= 0x8000;
             } else if (bestDist < 400.0f) {
-                other = D_800EBE70_minigame[nearest];
+                other = MgItemObjs[nearest];
                 dx = obj->trans.x;
                 dz = obj->trans.z;
                 dist = HuSqrtf(dx * dx + dz * dz);
@@ -641,8 +641,8 @@ s32 iceRinkRisk_ComControl(omObjData *obj) {
                 dir.y = 0.0f;
                 dir.z = dz - obj->trans.z;
                 HuVecNormalizeCheck(&dir);
-                D_800CBB6E_main[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
-                D_800D20A1_main[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
+                HuPadStkX[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
+                HuPadStkY[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
             } else {
                 dx = obj->trans.x;
                 dz = obj->trans.z;
@@ -651,20 +651,20 @@ s32 iceRinkRisk_ComControl(omObjData *obj) {
                     dir.y = 0.0f;
                     dir.z = -obj->trans.z;
                     HuVecNormalizeCheck(&dir);
-                    D_800CBB6E_main[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
-                    D_800D20A1_main[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
+                    HuPadStkX[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
+                    HuPadStkY[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
                 }
             }
         }
-        iceRinkRisk_ComStick[player][0] = D_800CBB6E_main[pad];
-        iceRinkRisk_ComStick[player][1] = D_800D20A1_main[pad];
+        iceRinkRisk_ComStick[player][0] = HuPadStkX[pad];
+        iceRinkRisk_ComStick[player][1] = HuPadStkY[pad];
     }
     return 1;
 }
 
 // Create player 0.
 void iceRinkRisk_Player0Init(omObjData *obj) {
-    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[0].chr][0], D_800A178C_main[GwPlayer[0].chr][2], 0);
+    iceRinkRisk_PlayerCreate(obj, CharModelFileTbl[GwPlayer[0].chr][0], CharModelFileTbl[GwPlayer[0].chr][2], 0);
     obj->trans.x = iceRinkRisk_Player0Pos.x;
     obj->trans.y = iceRinkRisk_Player0Pos.y;
     obj->trans.z = iceRinkRisk_Player0Pos.z;
@@ -672,7 +672,7 @@ void iceRinkRisk_Player0Init(omObjData *obj) {
 
 // Create player 1.
 void iceRinkRisk_Player1Init(omObjData *obj) {
-    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[1].chr][0], D_800A178C_main[GwPlayer[1].chr][2], 1);
+    iceRinkRisk_PlayerCreate(obj, CharModelFileTbl[GwPlayer[1].chr][0], CharModelFileTbl[GwPlayer[1].chr][2], 1);
     obj->trans.x = iceRinkRisk_Player1Pos.x;
     obj->trans.y = iceRinkRisk_Player1Pos.y;
     obj->trans.z = iceRinkRisk_Player1Pos.z;
@@ -680,7 +680,7 @@ void iceRinkRisk_Player1Init(omObjData *obj) {
 
 // Create player 2.
 void iceRinkRisk_Player2Init(omObjData *obj) {
-    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[2].chr][0], D_800A178C_main[GwPlayer[2].chr][2], 2);
+    iceRinkRisk_PlayerCreate(obj, CharModelFileTbl[GwPlayer[2].chr][0], CharModelFileTbl[GwPlayer[2].chr][2], 2);
     obj->trans.x = iceRinkRisk_Player2Pos.x;
     obj->trans.y = iceRinkRisk_Player2Pos.y;
     obj->trans.z = iceRinkRisk_Player2Pos.z;
@@ -688,7 +688,7 @@ void iceRinkRisk_Player2Init(omObjData *obj) {
 
 // Create player 3.
 void iceRinkRisk_Player3Init(omObjData *obj) {
-    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[3].chr][0], D_800A178C_main[GwPlayer[3].chr][2], 3);
+    iceRinkRisk_PlayerCreate(obj, CharModelFileTbl[GwPlayer[3].chr][0], CharModelFileTbl[GwPlayer[3].chr][2], 3);
     obj->trans.x = iceRinkRisk_Player3Pos.x;
     obj->trans.y = iceRinkRisk_Player3Pos.y;
     obj->trans.z = iceRinkRisk_Player3Pos.z;
@@ -773,7 +773,7 @@ void iceRinkRisk_ShellMain(omObjData *obj) {
     if (iceRinkRisk_ShellActive[work->slot] == 0) {
         return;
     }
-    D_800EBE2C_minigame = D_800EC5D8_minigame = 0.0f;
+    MgPushX = MgPushZ = 0.0f;
     x = obj->trans.x;
     y = obj->trans.y;
     z = obj->trans.z;
@@ -785,9 +785,9 @@ void iceRinkRisk_ShellMain(omObjData *obj) {
     z += cosdf(angle) * work->speed;
     if (work->velY != 1000.0f) {
         y += work->velY * work->velY * (work->velY >= 0.0f ? -35.0f : 35.0f);
-        work->velY += D_800EB72C_minigame;
-        if (work->velY > D_800EB720_minigame) {
-            work->velY = D_800EB720_minigame;
+        work->velY += MgFallAccel;
+        if (work->velY > MgVelYMax) {
+            work->velY = MgVelYMax;
         }
         ground = iceRinkRisk_ShellMove(obj, x, y, z);
         if (y < ground) {
@@ -802,8 +802,8 @@ void iceRinkRisk_ShellMain(omObjData *obj) {
                     work->velY = 1000.0f;
                 }
                 for (i = 0; i < 4; i++) {
-                    if (iceRinkRisk_PlayerAlive[((IceRinkPlayerWork *)D_800EC598_minigame[i])->player] == 1) {
-                        omVibrate(((IceRinkPlayerWork *)D_800EC598_minigame[i])->player, 2, 3, 10);
+                    if (iceRinkRisk_PlayerAlive[((IceRinkPlayerWork *)MgPlayerObjs[i])->player] == 1) {
+                        omVibrate(((IceRinkPlayerWork *)MgPlayerObjs[i])->player, 2, 3, 10);
                     }
                 }
             }
@@ -811,7 +811,7 @@ void iceRinkRisk_ShellMain(omObjData *obj) {
     } else {
         y = iceRinkRisk_ShellMove(obj, x, y, z);
     }
-    MgObjTransSet(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
+    MgObjTransSet(obj, x + MgPushX, y, z + MgPushZ);
     iceRinkRisk_ShellRoll[work->slot] += work->speed / 5.0f;
     iceRinkRisk_ShellRoll[work->slot] = HuAngleWrap(iceRinkRisk_ShellRoll[work->slot]);
     HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, iceRinkRisk_ShellRoll[work->slot], 0.0f);
@@ -897,7 +897,7 @@ f32 iceRinkRisk_FloorHeightGet(omObjData *obj, s32 unused, Vec *dir) {
     f32 value;
 
     work->floorBox = 0;
-    stage = D_800EC1C0_minigame[0]->data;
+    stage = MgFloorObjs[0]->data;
     value = stage->floorY;
     dir->x = 0.0f;
     dir->y = 1.0f;
@@ -919,11 +919,11 @@ void iceRinkRisk_ShellCollide(omObjData *obj, f32 x, f32 y, f32 z) {
 
     for (i = 0; i < iceRinkRisk_ShellCount; i++) {
         if (i != work->slot) {
-            target = D_800EBE70_minigame[i];
+            target = MgItemObjs[i];
             other = target->data;
-            dx = target->trans.x - (x + D_800EBE2C_minigame);
+            dx = target->trans.x - (x + MgPushX);
             dy = target->trans.y - y;
-            dz = target->trans.z - (z + D_800EC5D8_minigame);
+            dz = target->trans.z - (z + MgPushZ);
             dist = HuSqrtf(dx * dx + dy * dy + dz * dz) - 2.0f * work->radius;
             if (dist < 0.0f) {
                 still = work->velY == 0.0f; // unused, but gcc only hoists the 0.0f above out of the loop with it
@@ -940,10 +940,10 @@ void iceRinkRisk_ShellCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     }
 }
 
-extern f32 D_800EBE2C_minigame;
-extern f32 D_800EC5D8_minigame;
-extern f32 D_800EC240_minigame[];
-extern f32 D_800EBE30_minigame[];
+extern f32 MgPushX;
+extern f32 MgPushZ;
+extern f32 MgObjMtx[];
+extern f32 MgObjMtxInv[];
 void MgCircleInCollide(omObjData *, f32 *);
 void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
 void MgMtxRotVec(f32 *, Vec *);
@@ -961,18 +961,18 @@ void iceRinkRisk_ShellWallCheck(omObjData *obj, f32 *pos) {
     center[1] = work->height / 2.0f + pos[1];
     center[2] = pos[2];
     center[3] = pos[3];
-    D_800EB736_minigame = 0;
-    target = D_800EC1C0_minigame[0];
+    MgWallHitNum = 0;
+    target = MgFloorObjs[0];
     local[0] = world[0] = pos[0];
     local[1] = world[1] = work->height / 2.0f + pos[1];
     local[2] = world[2] = pos[2];
     local[3] = center[3] = pos[3];
-    MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, local, target);
-    local[0] += D_800EBE2C_minigame;
-    local[1] += D_800EC5D8_minigame;
+    MgObjMtxInvGet(MgObjMtx, MgObjMtxInv, local, target);
+    local[0] += MgPushX;
+    local[1] += MgPushZ;
     MgCircleInCollide(target, local);
-    if (D_800EB736_minigame != 0) {
-        MgMtxRotVec(D_800EC240_minigame, D_800EC298_minigame);
+    if (MgWallHitNum != 0) {
+        MgMtxRotVec(MgObjMtx, MgWallNormals);
     }
     iceRinkRisk_WallBounce(obj);
 }
@@ -985,12 +985,12 @@ void iceRinkRisk_WallBounce(omObjData *obj) {
     Vec out;
     f32 dot;
 
-    if (D_800EB736_minigame != 0) {
+    if (MgWallHitNum != 0) {
         work = obj->data;
         HuAudFXPlay(0x3D2);
-        normal.x = D_800EC298_minigame[0].x;
+        normal.x = MgWallNormals[0].x;
         normal.y = dir.y = 0.0f;
-        normal.z = D_800EC298_minigame[0].z;
+        normal.z = MgWallNormals[0].z;
         dir.x = sindf(work->angle + 180.0f);
         dir.z = cosdf(work->angle + 180.0f);
         dot = HuVecDot3F(&normal, &dir);

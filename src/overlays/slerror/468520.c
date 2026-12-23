@@ -18,13 +18,13 @@ void slError_Main(void) {
     u16 num;
     u16 i;
 
-    if (D_800D20EC_main & 0x10) {
+    if (SLErrorStat & 0x10) {
         omOvlGotoEx(0x58, 0, 0x81);
         omOvlKill();
         HuPrcVSleep();
     }
     HuWinInit();
-    if (D_800D20EC_main == 0xF) {
+    if (SLErrorStat == 0xF) {
         num = 1;
         slError_SprSlot[0] = slot = InitEspriteSlot(slError_SprId[0] = espFileLoad(0x200000), 0, 1);
         espPosSet(slot, 0xA0, 0x78);
@@ -34,19 +34,19 @@ void slError_Main(void) {
         espDispOff(slot);
     } else {
         num = 0;
-        if (D_800D20EC_main & 8) {
+        if (SLErrorStat & 8) {
             SLE_ADD(0x200004, 0);
             num = 1;
         }
-        if (D_800D20EC_main & 1) {
+        if (SLErrorStat & 1) {
             SLE_ADD(0x200001, num);
             num++;
         }
-        if (D_800D20EC_main & 2) {
+        if (SLErrorStat & 2) {
             SLE_ADD(0x200002, num);
             num++;
         }
-        if (D_800D20EC_main & 4) {
+        if (SLErrorStat & 4) {
             SLE_ADD(0x200003, num);
             num++;
         }
@@ -59,7 +59,7 @@ void slError_Main(void) {
         }
         do {
             HuPrcVSleep();
-        } while ((D_800D5558_main[0] | D_800D5558_main[1] | D_800D5558_main[2] | D_800D5558_main[3]) == 0);
+        } while ((HuPadBtnDown[0] | HuPadBtnDown[1] | HuPadBtnDown[2] | HuPadBtnDown[3]) == 0);
         WipeCreateOut(0xB, 8);
         while (WipeStatGet() != 0) {
             HuPrcVSleep();

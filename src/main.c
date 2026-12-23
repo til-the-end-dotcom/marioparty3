@@ -26,16 +26,16 @@
 
 // }
 
-extern s32 D_800A08B0_main;
-extern void *D_800A1240_main[3];
+extern s32 Hu3DDrawCnt;
+extern void *HuFrameBufTbl[3];
 extern void *D_800A124C_main[4]; //TODO: is this correct size?
 extern void *D_800A125C_main;
 extern s32 D_800A12A0_main;
-extern u8 D_800CCF52_main;
-extern OSMesgQueue D_800CCF38_main;
-extern OSMesgQueue D_800CCF60_main;
-extern s32 D_800D1F70_main;
-extern u32 D_800D2094_main;
+extern u8 omVideoModeCur;
+extern OSMesgQueue HuGameThreadMesgQ;
+extern OSMesgQueue gameThreadMesgQ;
+extern s32 Hu3DModelFrameCnt;
+extern u32 nnRetraceCount;
 
 extern void GameBootProc(void);
 void InitScheduler(s32, s32);
@@ -85,9 +85,9 @@ void HuMainThread() {
     HuMemHeapInitPerm((void *)0x80140000, 0x1A0000);
     HuMemHeapInitTemp((void *)0x80128000, 0x18000);
 
-    D_800CCF52_main = 3;
+    omVideoModeCur = 3;
 
-    HuGfxInit(D_800A1240_main, 3, 2, (void*)&D_800A124C_main, (void*)&D_800A125C_main);
+    HuGfxInit(HuFrameBufTbl, 3, 2, (void*)&D_800A124C_main, (void*)&D_800A125C_main);
 
     if (osTvType == TV_TYPE_PAL) {
         while (TRUE) {}
@@ -105,11 +105,11 @@ void HuMainThread() {
     HuPrcSysInit();
 
     msgTempVar = &intrMesgBuf[4];
-    osCreateMesgQueue(&D_800CCF38_main, msgTempVar, INTR_MESG_BUF_SIZE);
-    AddSchedulerClient((void*)&intrMesgBuf, &D_800CCF38_main, 1); //TODO: (void*) cast
+    osCreateMesgQueue(&HuGameThreadMesgQ, msgTempVar, INTR_MESG_BUF_SIZE);
+    AddSchedulerClient((void*)&intrMesgBuf, &HuGameThreadMesgQ, 1); //TODO: (void*) cast
     msgTempVar = &otherMesgBuf[4];
-    osCreateMesgQueue(&D_800CCF60_main, msgTempVar, OTHER_MESG_BUF_SIZE);
-    AddSchedulerClient((void*)&otherMesgBuf, &D_800CCF60_main, 2); //TODO: (void*) cast
+    osCreateMesgQueue(&gameThreadMesgQ, msgTempVar, OTHER_MESG_BUF_SIZE);
+    AddSchedulerClient((void*)&otherMesgBuf, &gameThreadMesgQ, 2); //TODO: (void*) cast
 
     FlushController();
     osViSetSpecialFeatures(2);
@@ -117,30 +117,30 @@ void HuMainThread() {
     HuPrcCreate(GameBootProc, 1, 0, 0);
 
     while (!stopLooping) {
-        if (osRecvMesg(&D_800CCF60_main, &msg, OS_MESG_NOBLOCK) != -1) {
+        if (osRecvMesg(&gameThreadMesgQ, &msg, OS_MESG_NOBLOCK) != -1) {
 
-            if (D_800D2094_main) // Mysteriously helpful, courtesy permuter.
+            if (nnRetraceCount) // Mysteriously helpful, courtesy permuter.
             {}
 
             break;
         }
 
-        osRecvMesg(&D_800CCF38_main, &msg, OS_MESG_BLOCK);
+        osRecvMesg(&HuGameThreadMesgQ, &msg, OS_MESG_BLOCK);
         switch ((s32)msg) {
             case 1: {
                 s32 prevCount;
                 s16 profile;
 
-                if (D_800D2094_main - lastRetrace >= 2) {
-                    lastRetrace = D_800D2094_main;
-                    if (D_800A12A0_main < D_800CCF52_main) {
+                if (nnRetraceCount - lastRetrace >= 2) {
+                    lastRetrace = nnRetraceCount;
+                    if (D_800A12A0_main < omVideoModeCur) {
                         HuProfGfxReset();
                         profile = HuProfGfxSampleStart(0xC8, 0, 0);
                         FlushController();
                         ContDataUpdate();
-                        prevCount = D_800A08B0_main;
+                        prevCount = Hu3DDrawCnt;
                         HuPrcCall(1);
-                        if (prevCount != D_800A08B0_main) {
+                        if (prevCount != Hu3DDrawCnt) {
                             D_800A12A0_main++;
                         }
                         HuProfGfxSampleEnd(profile);
@@ -151,7 +151,7 @@ void HuMainThread() {
 
             case 777:
                 D_800A12A0_main--;
-                D_800D1F70_main++;
+                Hu3DModelFrameCnt++;
                 break;
 
             case 2:
@@ -168,6 +168,6 @@ spinloop:
 void HuFrameBufferClear(s16 count) {
     s16 i = 0;
     for (i = 0; i < count; i++) {
-        memset(*(&D_800A1240_main[i]), 0, 0x25800); // one 320x240 16 bit buffer
+        memset(*(&HuFrameBufTbl[i]), 0, 0x25800); // one 320x240 16 bit buffer
     }
 }

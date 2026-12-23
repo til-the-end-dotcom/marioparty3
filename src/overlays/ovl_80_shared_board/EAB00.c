@@ -76,7 +76,7 @@ static void sMBArrowSelProc(void) {
                 if (work->unk_0C >= 0) {
                     HuAudFXPlay(3);
                     mbCameraBtnF = 0;
-                    D_800D51F8_main = 0;
+                    mbBranchHelpF = 0;
                     timer = 30;
                 }
                 break;
@@ -162,8 +162,8 @@ static void sMBArrowSelPadProc(void) {
     while (run) {
         HuPrcVSleep();
 
-        stick.x = D_800CBB6E_main[work->unkE];
-        stick.z = D_800D20A1_main[work->unkE];
+        stick.x = HuPadStkX[work->unkE];
+        stick.z = HuPadStkY[work->unkE];
         stick.z = -stick.z;
         stick.y = 0.0f;
 
@@ -183,7 +183,7 @@ static void sMBArrowSelPadProc(void) {
             }
         }
 
-        if ((D_800C9520_main[work->unkE] & 0x8000) && (sel >= 0)) {
+        if ((ContBtnDown[work->unkE] & 0x8000) && (sel >= 0)) {
             sel = -4;
             MBArrowSelMesgSend(work, sel);
             run = 0;

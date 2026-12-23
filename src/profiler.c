@@ -25,11 +25,11 @@ typedef struct
 OSTime HuProfSampleEnd(ProfSampleBuff *buffer, s16 sampleIdx);
 
 extern u8 D_8008F1C0_main;
-extern ProfTaskConfig D_800B246E_main;
-extern ProfTaskConfig D_800B24F6_main;
-extern OSMesgQueue D_800B2578_main;
+extern ProfTaskConfig HuProfGfxBarPos;
+extern ProfTaskConfig HuProfRspBarPos;
+extern OSMesgQueue HuProfMesgQ;
 extern void *D_800B2590_main;
-extern OSMesg D_800B25A0_main;
+extern OSMesg HuProfTask;
 extern s32 D_800B25A4_main;
 extern u8 *D_800B25A8_main;
 extern s32 D_800B25AC_main;
@@ -43,40 +43,40 @@ extern s32 D_800B25D4_main;
 extern s32 D_800B25DC_main;
 extern OSMesgQueue *D_800B25E0_main;
 extern s32 D_800B25E4_main;
-extern Gfx D_800B25F0_main[];
+extern Gfx HuProfGfxBuf[];
 extern s32 *gUCodeAddresses;
 extern long long int rspbootTextStart[];
 
 // Sets up the profiler's graphics task and message queue. The x/y pairs are stored for the two
 // sample buffers (probably bar positions).
 void HuProfInit(s16 ucodeNo, s16 gfxX, s16 gfxY, s16 intX, u16 intY) {
-    D_800B246E_main.unk0 = gfxX;
-    D_800B246E_main.unk2 = gfxY;
-    D_800B24F6_main.unk0 = intX;
-    D_800B24F6_main.unk2 = intY;
-    D_800B25E0_main = &D_800B2578_main;
+    HuProfGfxBarPos.unk0 = gfxX;
+    HuProfGfxBarPos.unk2 = gfxY;
+    HuProfRspBarPos.unk0 = intX;
+    HuProfRspBarPos.unk2 = intY;
+    D_800B25E0_main = &HuProfMesgQ;
     D_800B25E4_main = 0;
-    D_800B25A0_main = (OSMesg)1;
+    HuProfTask = (OSMesg)1;
     D_800B25A4_main = 2;
     D_800B25A8_main = (u8 *)&rspbootTextStart;
     D_800B25AC_main = (u32)&rspbootTextEnd - (u32)&rspbootTextStart;
     D_800B25B4_main = 0x1000;
     D_800B25BC_main = 0x800;
     D_800B25C4_main = 0x400;
-    D_800B25D0_main = (u8 *)&D_800B25F0_main;
+    D_800B25D0_main = (u8 *)&HuProfGfxBuf;
     D_800B25D4_main = 0;
     D_800B25DC_main = 0xC00;
     D_800B25B0_main = gUCodeAddresses[ucodeNo * 2];
     D_800B25B8_main = gUCodeAddresses[(ucodeNo * 2) | 1];
-    osCreateMesgQueue(&D_800B2578_main, &D_800B2590_main, 3);
+    osCreateMesgQueue(&HuProfMesgQ, &D_800B2590_main, 3);
 }
 
-extern u32 D_800B2574_main;
+extern u32 HuProfRspTime;
 
 // Notes the time and waits for the profiler's task to finish.
 void HuProfRecordAwaitRsp(void) {
-    D_800B2574_main = (u32)osGetTime();
-    while (osRecvMesg(&D_800B2578_main, NULL, 0) == 0)
+    HuProfRspTime = (u32)osGetTime();
+    while (osRecvMesg(&HuProfMesgQ, NULL, 0) == 0)
         ;
 }
 
@@ -103,19 +103,19 @@ OSTime HuProfSampleEnd(ProfSampleBuff *buffer, s16 sampleIdx) {
     return buffer->endTimes[sampleIdx] - buffer->startTimes[sampleIdx];
 }
 
-extern ProfSampleBuff D_800B2468_main;
+extern ProfSampleBuff HuProfSampleBuf;
 
 // Starts a sample in the first buffer.
 s16 HuProfGfxSampleStart(u8 red, u8 green, u8 blue) {
-    return HuProfRecordSample(&D_800B2468_main, red, green, blue);
+    return HuProfRecordSample(&HuProfSampleBuf, red, green, blue);
 }
 
 // Ends a sample in the first buffer.
 void HuProfGfxSampleEnd(s16 sampleIdx) {
-    HuProfSampleEnd(&D_800B2468_main, sampleIdx);
+    HuProfSampleEnd(&HuProfSampleBuf, sampleIdx);
 }
 
-extern ProfSampleBuff D_800B24F0_main;
+extern ProfSampleBuff HuProfIntSampleBuf;
 
 // Starts a sample in the second buffer with interrupts off.
 s16 HuProfIntSampleStart(u8 red, u8 green, u8 blue) {
@@ -123,7 +123,7 @@ s16 HuProfIntSampleStart(u8 red, u8 green, u8 blue) {
     u32 mask;
 
     mask = osSetIntMask(1U);
-    sampleIdx = HuProfRecordSample(&D_800B24F0_main, red, green, blue);
+    sampleIdx = HuProfRecordSample(&HuProfIntSampleBuf, red, green, blue);
     osSetIntMask(mask);
     return sampleIdx;
 }
@@ -133,7 +133,7 @@ void HuProfIntSampleEnd(s16 sampleIdx) {
     u32 mask;
 
     mask = osSetIntMask(1U);
-    HuProfSampleEnd(&D_800B24F0_main, sampleIdx);
+    HuProfSampleEnd(&HuProfIntSampleBuf, sampleIdx);
     osSetIntMask(mask);
 }
 
@@ -145,18 +145,18 @@ void HuProfGfxReset(void) {
 
     D_800B246C_main = 0;
     mask = osSetIntMask(1U);
-    D_800B2468_main.unk0 = D_800B2574_main;
+    HuProfSampleBuf.unk0 = HuProfRspTime;
     osSetIntMask(mask);
 }
 
-extern ProfSampleBuff D_800B23E0_main;
+extern ProfSampleBuff HuProfSampleBufDisp;
 
 // Copies the first buffer for display.
 void HuProfGfxCopy(void) {
     u32 mask;
 
     mask = osSetIntMask(1);
-    bcopy(&D_800B2468_main, &D_800B23E0_main, sizeof(ProfSampleBuff));
+    bcopy(&HuProfSampleBuf, &HuProfSampleBufDisp, sizeof(ProfSampleBuff));
     osSetIntMask(mask);
 }
 
@@ -164,9 +164,9 @@ extern s16 D_800B24F4_main;
 
 // Empties the second buffer and stamps the frame time.
 void HuProfIntReset(void) {
-    // D_800B24F0_main.sampleCount = 0;
+    // HuProfIntSampleBuf.sampleCount = 0;
     D_800B24F4_main = 0;
-    D_800B24F0_main.unk0 = D_800B2574_main;
+    HuProfIntSampleBuf.unk0 = HuProfRspTime;
 }
 
 // Empty.
@@ -185,7 +185,7 @@ extern s32 D_800B25D8_main;
 extern s32 D_800B25F4_main;
 extern s32 D_800B25FC_main;
 extern s32 D_800B2604_main;
-extern OSMesgQueue D_800CC3C0_main;
+extern OSMesgQueue HuSchedTaskMesgQ;
 extern u64 *gThread3Stack;
 extern s32 gThreadOutStack;
 extern s32 gThreadOutStackSize;
@@ -193,7 +193,7 @@ extern s32 gThreadYieldStack;
 
 // Builds the profiler's display list and hands it to the scheduler.
 void HuProfDraw(void) {
-    Gfx *gfx = D_800B25F0_main;
+    Gfx *gfx = HuProfGfxBuf;
 
     D_800B25C0_main = gThread3Stack;
     D_800B25D8_main = gThreadYieldStack;
@@ -202,9 +202,9 @@ void HuProfDraw(void) {
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_FILL);
     gDPSetRenderMode(gfx++, G_RM_NOOP, G_RM_NOOP2);
-    gfx = HuProfBarsDraw(&D_800B23E0_main, gfx, 0);
-    gfx = HuProfBarsDraw(&D_800B24F0_main, gfx, 2);
+    gfx = HuProfBarsDraw(&HuProfSampleBufDisp, gfx, 0);
+    gfx = HuProfBarsDraw(&HuProfIntSampleBuf, gfx, 2);
     gDPFullSync(gfx++);
     gSPEndDisplayList(gfx++);
-    osJamMesg(&D_800CC3C0_main, &D_800B25A0_main, 0);
+    osJamMesg(&HuSchedTaskMesgQ, &HuProfTask, 0);
 }

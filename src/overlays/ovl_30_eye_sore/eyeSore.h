@@ -229,10 +229,10 @@ typedef struct EyeSoreHazardSlot {
     /* 0x28 */ char unk28[0x5C];
 } EyeSoreHazardSlot; // sizeof 0x84
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 extern EyeSorePoolSlot eyeSore_Pool[50];
 extern s8 eyeSore_GamePhase;
 extern s16 eyeSore_Timer;
@@ -247,9 +247,9 @@ extern s16 eyeSore_StepSounds[];
 extern s32 eyeSore_CameraSetF;
 extern s32 eyeSore_FaceData[4][2];
 extern s16 eyeSore_FaceAnims[4];
-extern s16 D_800EBE28_minigame;
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
+extern s16 MgFloorObjNum;
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
 extern const s16 eyeSore_PreloadChars[];
 extern s32 eyeSore_VoiceBanks[];
 extern EyeSoreHazard eyeSore_Hazards[];
@@ -267,7 +267,7 @@ extern s16 eyeSore_ShadowModel;
 extern f32 eyeSore_BurstScales[];
 extern u8 eyeSore_RingOffsets[];
 extern s8 eyeSore_HopSteps[];
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u16 eyeSore_FaceFiles[][2];
 extern s16 eyeSore_RingModel[];
 extern s32 eyeSore_FacePartNames[];

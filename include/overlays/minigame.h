@@ -112,10 +112,10 @@ void MgFlowStateNext(void);
 void MgFlowResultDelaySet(s32);
 u8 MgFlowUpdate(void);
 
-extern s16 D_800EBE28_minigame;
-extern s16 D_800EC1B8_minigame;
-extern omObjData *D_800EC1C0_minigame[];
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern s16 MgFloorObjNum;
+extern s16 MgItemNum;
+extern omObjData *MgFloorObjs[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 
 #endif

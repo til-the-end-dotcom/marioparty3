@@ -24,8 +24,8 @@ typedef struct {
     u32 pifstatus;
 } UnkEepPifRam;
 
-extern UnkEepPifRam D_800D0470_main;
-extern u8 D_800D1F58_main;
+extern UnkEepPifRam __osEepPifRam;
+extern u8 __osContLastCmd;
 extern s32 D_800D2004_main;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
@@ -36,7 +36,7 @@ void __osPackEepWriteData(u8 address, u8 *buffer);
 s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
     s32 ret = 0;
     u16 type;
-    u8 *ptr = (u8 *)&D_800D0470_main.ramarray;
+    u8 *ptr = (u8 *)&__osEepPifRam.ramarray;
     __OSContEepromFormat eepromformat;
     OSContStatus sdata;
     u8 temp[8];
@@ -72,10 +72,10 @@ s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
         __osEepStatus(mq, &sdata);
     }
     __osPackEepWriteData(address, buffer);
-    ret = __osSiRawStartDma(OS_WRITE, &D_800D0470_main);
+    ret = __osSiRawStartDma(OS_WRITE, &__osEepPifRam);
     osRecvMesg(mq, NULL, OS_MESG_BLOCK);
-    ret = __osSiRawStartDma(OS_READ, &D_800D0470_main);
-    D_800D1F58_main = 5;
+    ret = __osSiRawStartDma(OS_READ, &__osEepPifRam);
+    __osContLastCmd = 5;
     osRecvMesg(mq, NULL, OS_MESG_BLOCK);
     ptr += 4;
     eepromformat = *(__OSContEepromFormat *)ptr;
@@ -85,11 +85,11 @@ s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
 }
 
 void __osPackEepWriteData(u8 address, u8 *buffer) {
-    u8 *ptr = (u8 *)&D_800D0470_main.ramarray;
+    u8 *ptr = (u8 *)&__osEepPifRam.ramarray;
     __OSContEepromFormat eepromformat;
     int i;
 
-    D_800D0470_main.pifstatus = 1;
+    __osEepPifRam.pifstatus = 1;
     eepromformat.txsize = 10;
     eepromformat.rxsize = 1;
     eepromformat.cmd = 5;
@@ -108,14 +108,14 @@ void __osPackEepWriteData(u8 address, u8 *buffer) {
 s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data) {
     s32 ret = 0;
     int i;
-    u8 *ptr = (u8 *)D_800D0470_main.ramarray;
+    u8 *ptr = (u8 *)__osEepPifRam.ramarray;
     __OSContRequesFormat requestformat;
 
     for (i = 0; i < 16; i++) {
-        D_800D0470_main.ramarray[i] = 0;
+        __osEepPifRam.ramarray[i] = 0;
     }
-    D_800D0470_main.pifstatus = 1;
-    ptr = (u8 *)D_800D0470_main.ramarray;
+    __osEepPifRam.pifstatus = 1;
+    ptr = (u8 *)__osEepPifRam.ramarray;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }
@@ -130,15 +130,15 @@ s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data) {
     *(__OSContRequesFormat *)ptr = requestformat;
     ptr += sizeof(__OSContRequesFormat);
     *ptr = 0xFE;
-    ret = __osSiRawStartDma(OS_WRITE, &D_800D0470_main);
+    ret = __osSiRawStartDma(OS_WRITE, &__osEepPifRam);
     osRecvMesg(mq, NULL, OS_MESG_BLOCK);
-    D_800D1F58_main = 0xFE;
-    ret = __osSiRawStartDma(OS_READ, &D_800D0470_main);
+    __osContLastCmd = 0xFE;
+    ret = __osSiRawStartDma(OS_READ, &__osEepPifRam);
     osRecvMesg(mq, NULL, OS_MESG_BLOCK);
     if (ret != 0) {
         return ret;
     }
-    ptr = (u8 *)&D_800D0470_main;
+    ptr = (u8 *)&__osEepPifRam;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }

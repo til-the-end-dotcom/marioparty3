@@ -64,7 +64,7 @@ typedef struct PPRects {
     PPRect r[2];
 } PPRects;
 
-extern PPSprSlot *D_800CD1DC_main;
+extern PPSprSlot *espData;
 extern Gfx *gMainGfxPos;
 extern Gfx pickingPanic_HudDl[];
 extern u16 pickingPanic_DispenserTimers[];

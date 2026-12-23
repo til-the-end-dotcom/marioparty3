@@ -3,8 +3,8 @@
 #include "game/camera.h"
 
 // Shared code that has no names yet.
-extern u8 D_800D1FF0_main;
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNum;
+extern u8 Hu3DBufNo;
 extern Gfx *gMainGfxPos;
 void omCameraInit(u8 arg0);
 s32 omCameraViewAdd(void);
@@ -126,7 +126,7 @@ M201LineModel *m201_CreateLineModel(s32 r, s32 g, s32 b) {
 
     line = HuMemAlloc(sizeof(M201LineModel));
     line->model = Hu3DDisplayListModelCreate(0x1080, NULL, 4);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         line->vtxBuf[i] = HuMemAlloc(0x200);
         line->gfxBuf[i] = HuMemAlloc(0x400);
     }
@@ -143,8 +143,8 @@ void m201_DrawLine(M201LineModel *line, Vec *point, u16 count) {
     s16 i;
 
     if (line != NULL) {
-        vtx = line->vtxBuf[D_800D2008_main];
-        gfx = line->gfxBuf[D_800D2008_main];
+        vtx = line->vtxBuf[Hu3DBufNo];
+        gfx = line->gfxBuf[Hu3DBufNo];
         if (count < 2) {
             osSyncPrintf("Line Count err %d\n", count);
         }
@@ -190,7 +190,7 @@ void m201_KillLineModel(M201LineModel *line) {
     s16 i;
 
     Hu3DModelKill(line->model);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         HuMemDelayedFree(line->vtxBuf[i]);
         HuMemDelayedFree(line->gfxBuf[i]);
     }

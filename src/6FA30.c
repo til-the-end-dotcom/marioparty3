@@ -96,12 +96,12 @@ typedef struct UnkDelay6F470_s {
 
 void init_lpfilter(UnkLowPass6F470 *lp);
 
-extern s32 D_800A2890_main[];
-extern s32 D_800A28F8_main[];
-extern s32 D_800A2980_main[];
-extern s32 D_800A29A8_main[];
-extern s32 D_800A29D0_main[];
-extern s32 D_800A29F8_main[];
+extern s32 SMALLROOM_PARAMS[];
+extern s32 BIGROOM_PARAMS[];
+extern s32 ECHO_PARAMS[];
+extern s32 CHORUS_PARAMS[];
+extern s32 FLANGE_PARAMS[];
+extern s32 NULL_PARAMS[];
 Acmd *n_loadOutputBuffer(UnkReverb6F470 *r, struct UnkDelay6F470_s *d, s32 buff, Acmd *p);
 Acmd *n_saveBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p);
 Acmd *n_filterBuffer(UnkLowPass6F470 *lp, s32 buff, Acmd *p);
@@ -133,7 +133,7 @@ Acmd *n_loadBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *
 // Run all delay sections over this frame and write the result back to the main buffer.
 Acmd *n_alFxPull(s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
-    UnkReverb6F470 *r = ((UnkAuxBus6F470 *)D_800A2884_main->mainBus)->fx;
+    UnkReverb6F470 *r = ((UnkAuxBus6F470 *)n_syn->mainBus)->fx;
     s16 i, buff1, buff2, input, output;
     s16 *in_ptr, *out_ptr, *prev_out_ptr = 0;
     UnkDelay6F470 *d;
@@ -227,7 +227,7 @@ s32 n_alFxParamHdl(void *filter, s32 paramID, void *param) {
             f->delay[s].gain = (s16)val;
             break;
         case 5:
-            f->delay[s].rsinc = ((((f32)val) / 1000) * 2.0) / D_800A2884_main->outputRate;
+            f->delay[s].rsinc = ((((f32)val) / 1000) * 2.0) / n_syn->outputRate;
             break;
         case 6:
             f->delay[s].rsgain = (((f32)val) / 173123.404906676) * (f->delay[s].output - f->delay[s].input);

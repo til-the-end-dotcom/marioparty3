@@ -377,7 +377,7 @@ void sweetSurprise_UpdateChoice(omObjData *obj) {
             GMesCreate(0x1A, 10, 156, 56);
             sweetSurprise_Countdown = 10;
             sweetSurprise_CountdownFrames = 0;
-            D_800D6A58_main = 0;
+            omPauseDisableF = 0;
             sweetSurprise_ChoosingF = 1;
             sweetSurprise_ChoiceStep++;
             break;
@@ -385,15 +385,15 @@ void sweetSurprise_UpdateChoice(omObjData *obj) {
             if (sweetSurprise_ChoiceRepeatTimer <= 0) {
                 switch (sweetSurprise_Game.comF) {
                     case 0:
-                        if (D_800D20A1_main[sweetSurprise_Game.port] < -64 && sweetSurprise_Choice != 1) {
+                        if (HuPadStkY[sweetSurprise_Game.port] < -64 && sweetSurprise_Choice != 1) {
                             input = 1;
                             sweetSurprise_ChoiceRepeatTimer = 5;
                         }
-                        if (D_800D20A1_main[sweetSurprise_Game.port] > 64 && sweetSurprise_Choice != 0) {
+                        if (HuPadStkY[sweetSurprise_Game.port] > 64 && sweetSurprise_Choice != 0) {
                             input = -1;
                             sweetSurprise_ChoiceRepeatTimer = 5;
                         }
-                        if (D_800D5558_main[sweetSurprise_Game.port] & 0x8000) {
+                        if (HuPadBtnDown[sweetSurprise_Game.port] & 0x8000) {
                             input = 10;
                         }
                         break;
@@ -438,7 +438,7 @@ void sweetSurprise_UpdateChoice(omObjData *obj) {
             }
             break;
         case 2:
-            D_800D6A58_main = 1;
+            omPauseDisableF = 1;
             GMesTimerEnd();
             obj->func = sweetSurprise_UpdateIntro;
             break;
@@ -497,7 +497,7 @@ void sweetSurprise_RunContest(omObjData *obj) {
                     sweetSurprise_GongPulseF = 1;
                 }
             }
-            if (HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk02].unk02) {
+            if (HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk02].unk02) {
                 sweetSurprise_ContestStep++;
             }
             break;
@@ -623,7 +623,7 @@ void sweetSurprise_Exit(void) {
 
 // Leaves when practice is quit.
 void sweetSurprise_WatchPracticeEnd(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         obj->func = sweetSurprise_PayAndLeave;
     }
 }
@@ -1565,7 +1565,7 @@ void sweetSurprise_WaitWindow(s16 window, s16 port, s16 comF) {
         }
         switch (comF) {
             case 0:
-                if (D_800D5558_main[port] & 0x8000) {
+                if (HuPadBtnDown[port] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
                 }
                 break;

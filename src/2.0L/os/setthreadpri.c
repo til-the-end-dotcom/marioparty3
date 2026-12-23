@@ -3,7 +3,7 @@
 #include "PR/os_internal.h"
 
 extern OSThread *__osRunningThread;
-extern OSThread *D_800A2DB8_main;
+extern OSThread *__osRunQueue;
 void __osDequeueThread(OSThread **queue, OSThread *t);
 void __osEnqueueThread(OSThread **queue, OSThread *t);
 void __osEnqueueAndYield(OSThread **queue);
@@ -20,9 +20,9 @@ void osSetThreadPri(OSThread *t, OSPri pri) {
             __osDequeueThread(t->queue, t);
             __osEnqueueThread(t->queue, t);
         }
-        if (__osRunningThread->priority < D_800A2DB8_main->priority) {
+        if (__osRunningThread->priority < __osRunQueue->priority) {
             __osRunningThread->state = OS_STATE_RUNNABLE;
-            __osEnqueueAndYield(&D_800A2DB8_main);
+            __osEnqueueAndYield(&__osRunQueue);
         }
     }
     __osRestoreInt(saveMask);

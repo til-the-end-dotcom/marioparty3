@@ -2,8 +2,8 @@
 
 #include "PR/os_internal.h"
 
-extern u32 D_800CB898_main;
-extern OSTime D_800CE2B8_main;
+extern u32 __osBaseCounter;
+extern OSTime __osCurrentTime;
 
 OSTime osGetTime(void) {
     u32 tmptime;
@@ -13,8 +13,8 @@ OSTime osGetTime(void) {
 
     saveMask = __osDisableInt();
     tmptime = osGetCount();
-    elapseCount = tmptime - D_800CB898_main;
-    currentCount = D_800CE2B8_main;
+    elapseCount = tmptime - __osBaseCounter;
+    currentCount = __osCurrentTime;
     __osRestoreInt(saveMask);
     return currentCount + elapseCount;
 }

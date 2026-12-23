@@ -1,24 +1,24 @@
 #include "common.h"
 
-extern u32 D_800A2A70_main;
+extern u32 __osPiAccessQueueEnabled;
 extern OSMesg D_800C3940_main[];
-extern OSMesgQueue D_800D0550_main;
+extern OSMesgQueue __osPiAccessQueue;
 
 inline void __osPiCrateAccessQueue(void) {
-    D_800A2A70_main = 1;
-    osCreateMesgQueue(&D_800D0550_main, D_800C3940_main, 1);
-    osSendMesg(&D_800D0550_main, NULL, OS_MESG_NOBLOCK);
+    __osPiAccessQueueEnabled = 1;
+    osCreateMesgQueue(&__osPiAccessQueue, D_800C3940_main, 1);
+    osSendMesg(&__osPiAccessQueue, NULL, OS_MESG_NOBLOCK);
 }
 
 void __osPiGetAccess(void) {
     OSMesg dummyMesg;
 
-    if (!D_800A2A70_main) {
+    if (!__osPiAccessQueueEnabled) {
         __osPiCrateAccessQueue();
     }
-    osRecvMesg(&D_800D0550_main, &dummyMesg, OS_MESG_BLOCK);
+    osRecvMesg(&__osPiAccessQueue, &dummyMesg, OS_MESG_BLOCK);
 }
 
 void __osPiRelAccess(void) {
-    osSendMesg(&D_800D0550_main, NULL, OS_MESG_NOBLOCK);
+    osSendMesg(&__osPiAccessQueue, NULL, OS_MESG_NOBLOCK);
 }

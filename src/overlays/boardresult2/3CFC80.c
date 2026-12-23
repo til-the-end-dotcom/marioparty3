@@ -1,7 +1,7 @@
 #include "common.h"
 #include "boardResult2.h"
 
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 void boardResult2_ExitAfterFade(omObjData *);
 
@@ -868,7 +868,7 @@ void boardResult2_Main(void) {
                     if (helpWinB == 0) {
                         helpWinB = MBDHelpWinCreate(0x17, 0xC8, 0xCF, 1);
                     }
-                    if (D_800C9520_main[GwPlayer[i].pad] & 0x1000) {
+                    if (ContBtnDown[GwPlayer[i].pad] & 0x1000) {
                         statsF = 1;
                         boardResult2_PlaceHide();
                         boardResult2_StatsShow();
@@ -880,24 +880,24 @@ void boardResult2_Main(void) {
                             MgPlayerIndexGet(helpWinB);
                             helpWinB = 0;
                         }
-                    } else if (D_800C9520_main[GwPlayer[i].pad] & 0x8000) {
+                    } else if (ContBtnDown[GwPlayer[i].pad] & 0x8000) {
                         goto end;
                     }
                 } else {
                     oldCursor = boardResult2_StatsCursor;
                     oldTop = boardResult2_StatsTop;
-                    if (D_800C9520_main[GwPlayer[i].pad] & 0x1000) {
+                    if (ContBtnDown[GwPlayer[i].pad] & 0x1000) {
                         statsF = 0;
                         boardResult2_StatsHide();
                         boardResult2_PlaceShow();
-                    } else if (D_800D0590_main[GwPlayer[i].pad] & 0x100) {
+                    } else if (ContBtnRep[GwPlayer[i].pad] & 0x100) {
                         if (++boardResult2_StatsCursor >= 4) {
                             boardResult2_StatsCursor = 3;
                             if (++boardResult2_StatsTop >= 10) {
                                 boardResult2_StatsTop = 9;
                             }
                         }
-                    } else if (D_800D0590_main[GwPlayer[i].pad] & 0x200) {
+                    } else if (ContBtnRep[GwPlayer[i].pad] & 0x200) {
                         if (--boardResult2_StatsCursor < 0) {
                             boardResult2_StatsCursor = 0;
                             if (--boardResult2_StatsTop < 0) {
@@ -941,7 +941,7 @@ end:
     boardResult2_PlaceSpritesKill();
     boardResult2_StatsSpritesKill();
     MBDSprSetKill(boardResult2_BackSprite);
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -959,7 +959,7 @@ void boardResult2_ExitAfterFade(omObjData *obj) {
 
 // Start the exit when the main process asks for it.
 void boardResult2_WatchEnd(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         obj->func = boardResult2_ExitAfterFade;
     }
 }

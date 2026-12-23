@@ -49,22 +49,22 @@ typedef struct MgStoryWinWork {
     /* 0x140 */ s16 countFade;
 } MgStoryWinWork; // sizeof 0x144
 
-extern MgStoryWinSprDef D_800EB950_minigame[15];
-extern s32 D_800EB9C8_minigame[];
-extern s32 D_800EB9E4_minigame[];
-extern s32 D_800EB9FC_minigame[];
-extern s32 D_800EBA14_minigame[];
-extern s32 D_800EBA24_minigame[];
-extern u8 D_800EBA40_minigame[];
-extern u8 D_800EBA4C_minigame[];
-extern u8 D_800EBA58_minigame[][3];
-extern MgStoryWinRect D_800EBA70_minigame[];
-extern u8 D_800EBAF4_minigame[];
-extern s16 D_800D6B62_main;
+extern MgStoryWinSprDef MgStoryWinSprTbl[15];
+extern s32 MgStoryMarkSprTbl[];
+extern s32 MgStoryCharSprTbl[];
+extern s32 MgStoryCharMesTbl[];
+extern s32 MgStoryLevelMesTbl[];
+extern s32 MgStoryRankMesTbl[];
+extern u8 MgStoryRank4ColTbl[];
+extern u8 MgStoryRank3ColTbl[];
+extern u8 MgStoryRankColTbl[][3];
+extern MgStoryWinRect MgStoryWinRectTbl[];
+extern u8 MgStoryStagePageTbl[];
+extern s16 HuWinPri;
 
 void MgStorySprInit(s16, s16, s16, s16, s16, s16);
 s16 MgStoryPageShow(s16, MgStoryWinWork *);
-extern s32 D_800EBABC_minigame[];
+extern s32 MgStoryPageMesTbl[];
 s16 MgStoryRankTotalGet(s16 player);
 void HuWinMesTPLvlSet(s16, s16);
 
@@ -95,9 +95,9 @@ void MgStorySprInit(s16 group, s16 index, s16 spr, s16 prio, s16 x, s16 y) {
     HuSprPosSet(group, index, x, y);
 }
 
-extern u8 D_800EBAD4_minigame[];
-extern u8 D_800EBACC_minigame[];
-extern MgStoryWinPos D_800EBAA0_minigame[];
+extern u8 MgStoryPage1Stages[];
+extern u8 MgStoryPage0Stages[];
+extern MgStoryWinPos MgStoryMarkPosTbl[];
 
 // Places the rank marks for stages 'start' to 'end'.
 s16 MgStoryMarksSet(u8 *marks, s16 secondPage, s16 start, s16 end, MgStoryWinSpr *stageSpr, MgStoryWinSpr *rankSpr, MgStoryWinWork *w) {
@@ -113,7 +113,7 @@ s16 MgStoryMarksSet(u8 *marks, s16 secondPage, s16 start, s16 end, MgStoryWinSpr
     s16 ret;
     s16 m;
 
-    order = (secondPage) ? D_800EBAD4_minigame : D_800EBACC_minigame;
+    order = (secondPage) ? MgStoryPage1Stages : MgStoryPage0Stages;
     grp = w->grp;
     spr = (u16 *)w->markSprs;
     x0 = w->param->x;
@@ -128,7 +128,7 @@ s16 MgStoryMarksSet(u8 *marks, s16 secondPage, s16 start, s16 end, MgStoryWinSpr
         stageSpr->fade = 1;
         stageSpr->shownF = 1;
         s = spr[(s16)m];
-        rankSpr->pos = D_800EBAA0_minigame[i];
+        rankSpr->pos = MgStoryMarkPosTbl[i];
         x = x0 + rankSpr->pos.x;
         y = y0 + rankSpr->pos.y;
         MgStorySprInit(grp, i + 0x10, s, 0x4B0, x, y);
@@ -200,7 +200,7 @@ s16 MgStoryPageShow(s16 page, MgStoryWinWork *w) {
     u8 *marks;
 
     HuWinMesClear(w->win[4]);
-    HuWinMesSet(w->win[4], D_800EBABC_minigame[page], -2, -1);
+    HuWinMesSet(w->win[4], MgStoryPageMesTbl[page], -2, -1);
     w->winFade[4] = 1;
     if (page < 2) {
         second = 0;
@@ -292,8 +292,8 @@ void MgStoryResultProc(void) {
             hasKind = 1;
             kind = MgStoryRankTotalGet(param->index);
             mess[0] = 0x6101;
-            mess[2] = D_800EBA14_minigame[GwStory.unk5E[param->index]];
-            mess[3] = D_800EBA24_minigame[kind];
+            mess[2] = MgStoryLevelMesTbl[GwStory.unk5E[param->index]];
+            mess[3] = MgStoryRankMesTbl[kind];
             work->playerNo = param->index;
             break;
         case 1:
@@ -301,30 +301,30 @@ void MgStoryResultProc(void) {
             hasKind = 1;
             kind = MgStoryRankTotalGet(-1);
             mess[0] = 0x6101;
-            mess[2] = D_800EBA14_minigame[GwStory.unk2];
-            mess[3] = D_800EBA24_minigame[kind];
+            mess[2] = MgStoryLevelMesTbl[GwStory.unk2];
+            mess[3] = MgStoryRankMesTbl[kind];
             work->playerNo = -1;
             break;
         case 2:
             param->index = GwStory.unk1;
             mess[0] = 0x6100;
-            mess[2] = D_800EBA14_minigame[GwStory.unk2];
+            mess[2] = MgStoryLevelMesTbl[GwStory.unk2];
             work->playerNo = -1;
             if (GwStory.unk0 == 12) {
                 hasKind = 1;
                 kind = MgStoryRankTotalGet(-1);
                 page = 2;
                 shownPage = 2;
-                mess[3] = D_800EBA24_minigame[kind];
+                mess[3] = MgStoryRankMesTbl[kind];
             } else {
-                page = D_800EBAF4_minigame[GwStory.unk0];
+                page = MgStoryStagePageTbl[GwStory.unk0];
                 shownPage = page;
             }
             break;
     }
-    mess[1] = D_800EB9FC_minigame[param->index];
+    mess[1] = MgStoryCharMesTbl[param->index];
     grp = HuSprGrpCreate(23, 0);
-    for (j = 0, def = D_800EB950_minigame, e = work->spr, i = 0; i < 15U; i++, j++, def++, e++) {
+    for (j = 0, def = MgStoryWinSprTbl, e = work->spr, i = 0; i < 15U; i++, j++, def++, e++) {
         prio = 0x4B0;
         spr = espFileLoad(def->file);
         e->spr = spr;
@@ -341,7 +341,7 @@ void MgStoryResultProc(void) {
     HuSprAlphaSet(grp, 1, 0xFF);
     work->spr[1].maxAlpha = 0xFF;
     work->grp = grp;
-    spr = espFileLoad(D_800EB9E4_minigame[param->index]);
+    spr = espFileLoad(MgStoryCharSprTbl[param->index]);
     work->spr[15].spr = spr;
     work->spr[15].pos.x = -96;
     work->spr[15].pos.y = -74;
@@ -349,7 +349,7 @@ void MgStoryResultProc(void) {
     y = param->y - 74;
     MgStorySprInit(grp, 15, spr, 0x4B0, x, y);
     for (p = work->markSprs, i = 0; i < 4; i++, p++) {
-        *p = espFileLoad(D_800EB9C8_minigame[i]);
+        *p = espFileLoad(MgStoryMarkSprTbl[i]);
     }
     work->countGrp = HuSprGrpCreate(13, 0);
     work->countSpr = espFileLoad(0x15001D);
@@ -358,14 +358,14 @@ void MgStoryResultProc(void) {
         tx = param->x + (s16)(i * 12 - 24);
         MgStorySprInit(work->countGrp, i, work->countSpr, 0x4B0, tx, y);
     }
-    D_800D6B62_main = 400;
+    HuWinPri = 400;
     win = work->win;
     p = work->winFade;
     x = param->x;
     y = param->y;
     for (i = 0; i < 6U; i++, win++, p++) {
-        *win = HuWinCreate(x + D_800EBA70_minigame[i].x, y + D_800EBA70_minigame[i].y,
-                                  D_800EBA70_minigame[i].w, D_800EBA70_minigame[i].h, 0, 12);
+        *win = HuWinCreate(x + MgStoryWinRectTbl[i].x, y + MgStoryWinRectTbl[i].y,
+                                  MgStoryWinRectTbl[i].w, MgStoryWinRectTbl[i].h, 0, 12);
         HuWinMesSpeedSet(*win, 0);
         HuWinBGTPLvlSet(*win, 0);
         HuWinMesPalSet(*win, 2, 0xFF, 0, 0);
@@ -386,7 +386,7 @@ void MgStoryResultProc(void) {
     if (hasKind) {
         HuWinMesSet(win[3], mess[3], -1, -1);
         work->winFade[3] = 1;
-        HuWinMesPalSet(win[3], 7, D_800EBA58_minigame[kind][0], D_800EBA58_minigame[kind][1], D_800EBA58_minigame[kind][2]);
+        HuWinMesPalSet(win[3], 7, MgStoryRankColTbl[kind][0], MgStoryRankColTbl[kind][1], MgStoryRankColTbl[kind][2]);
     }
     HuWinMesSet(win[5], 0x6111, -1, -1);
     MgStoryPageShow(page, work);
@@ -459,12 +459,12 @@ void MgStoryResultProc(void) {
                         speed2 = 0x24;
                         if (kind == 4) {
                             colAnim = 1;
-                            tbl = D_800EBA40_minigame;
+                            tbl = MgStoryRank4ColTbl;
                             tblStart = tbl;
                             period = 6;
                         } else if (kind == 3) {
                             colAnim = 1;
-                            tbl = D_800EBA4C_minigame;
+                            tbl = MgStoryRank3ColTbl;
                             tblStart = tbl;
                             period = 8;
                         }
@@ -688,9 +688,9 @@ void MgStoryResultWait(Process *process, s16 state) {
     }
 }
 
-extern u8 D_800EBAE4_minigame[];
-extern u8 D_800EBADC_minigame[];
-extern u8 D_800EBAEC_minigame[];
+extern u8 MgStoryFinalPointTbl[];
+extern u8 MgStoryMarkPointTbl[];
+extern u8 MgStoryRankLimitTbl[];
 
 // Overall rank (0 to 4) from the points of all stage ranks, or -1 if not all stages are done.
 s16 MgStoryRankTotalGet(s16 player) {
@@ -716,7 +716,7 @@ s16 MgStoryRankTotalGet(s16 player) {
     if (*rank > 4) {
         *rank = 4;
     }
-    sum = D_800EBAE4_minigame[*rank];
+    sum = MgStoryFinalPointTbl[*rank];
     for (i = 0; i < 12; i++, marks++) {
         if (*marks == 0) {
             return -1;
@@ -724,17 +724,17 @@ s16 MgStoryRankTotalGet(s16 player) {
         if (*marks > 4) {
             *marks = 4;
         }
-        sum += D_800EBADC_minigame[*marks];
+        sum += MgStoryMarkPointTbl[*marks];
     }
     for (j = 0; j < 4; j++) {
-        if (sum < D_800EBAEC_minigame[j]) {
+        if (sum < MgStoryRankLimitTbl[j]) {
             break;
         }
     }
     return j;
 }
 
-extern s16 D_800EBAF0_minigame;
+extern s16 MgStoryPadNo;
 void espTPLvlSet(u16, s32);
 void espAttrSet(u16, s32);
 void espScaleSet(u16, f32, f32);
@@ -826,24 +826,24 @@ void MgStoryNextAskProc(void) {
     angle = 0;
     speed = 0;
     while (1) {
-        if (D_800D5558_main[D_800EBAF0_minigame] & 0x4000) {
+        if (HuPadBtnDown[MgStoryPadNo] & 0x4000) {
             HuAudFXPlay(4);
             *result = -2;
             break;
         }
-        if (D_800D5558_main[D_800EBAF0_minigame] & 0x1000) {
+        if (HuPadBtnDown[MgStoryPadNo] & 0x1000) {
             HuAudFXPlay(2);
             *result = -1;
             break;
         }
         if (MgStoryResultParamGet(process) == 0) {
-            if ((D_800D5558_main[D_800EBAF0_minigame] & 0x100) || D_800CBB6E_main[D_800EBAF0_minigame] > 30) {
+            if ((HuPadBtnDown[MgStoryPadNo] & 0x100) || HuPadStkX[MgStoryPadNo] > 30) {
                 HuAudFXPlay(1);
                 MgStoryResultParamSet(process, 3);
                 angle = 180;
                 speed = -22;
                 side = 1;
-            } else if ((D_800D5558_main[D_800EBAF0_minigame] & 0x200) || D_800CBB6E_main[D_800EBAF0_minigame] < -30) {
+            } else if ((HuPadBtnDown[MgStoryPadNo] & 0x200) || HuPadStkX[MgStoryPadNo] < -30) {
                 HuAudFXPlay(1);
                 MgStoryResultParamSet(process, 4);
                 angle = 180;
@@ -909,7 +909,7 @@ void MgStoryNextGoto(void) {
     GW_PLAYER *player;
     GW_PLAYER *tmp;
 
-    switch (D_800EBAF4_minigame[GwStory.unk0]) {
+    switch (MgStoryStagePageTbl[GwStory.unk0]) {
         case 0:
             _ClearFlag(0x28);
             _ClearFlag(0);

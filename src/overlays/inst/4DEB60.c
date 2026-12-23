@@ -354,9 +354,9 @@ void inst_StartMinigame(void) {
     }
 }
 
-// When practice is quit (D_800D530C_main), wipe out and leave.
+// When practice is quit (omSysExitReq), wipe out and leave.
 void inst_CheckExitRequest(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (inst_exitStarted == 0) {
             WipeCreateOut(0, 0x14);
             inst_exitStarted = 1;
@@ -448,8 +448,8 @@ extern const u8 inst_itemWeightsB[][5];
 extern const s8 inst_itemWeightColumnB[][3];
 extern const s8 inst_itemOdds[2][5];
 extern const s8 inst_charFavoriteItem[];
-extern u16 D_800A11D0_main[];
-extern s16 D_800A11DC_main[];
+extern u16 mgItemTbl[];
+extern s16 mgItemOddsTbl[];
 s32 BoardGetTurnTier(s32);
 s32 BoardPlayerRankCalc(s32);
 
@@ -485,7 +485,7 @@ void inst_ChooseItems(void) {
             }
         }
         for (i = 0; i < 5; i++) {
-            D_800A11D0_main[i] = inst_itemChoices[i];
+            mgItemTbl[i] = inst_itemChoices[i];
         }
         return;
     }
@@ -525,12 +525,12 @@ void inst_ChooseItems(void) {
             }
         }
         for (i = 0; i < 5; i++) {
-            D_800A11D0_main[i] = inst_itemChoices[i];
+            mgItemTbl[i] = inst_itemChoices[i];
         }
         item = inst_charFavoriteItem[GwPlayer[inst_playerOrder[0]].chr];
         found = -1;
         for (i = 0; i < 5; i++) {
-            if (item == D_800A11D0_main[i]) {
+            if (item == mgItemTbl[i]) {
                 found = i;
                 break;
             }
@@ -538,20 +538,20 @@ void inst_ChooseItems(void) {
         if (found >= 0) {
             for (i = 0, j = 0; i < 5; i++) {
                 if (i == found) {
-                    D_800A11DC_main[i] = inst_itemOdds[1][4];
+                    mgItemOddsTbl[i] = inst_itemOdds[1][4];
                 } else {
-                    D_800A11DC_main[i] = inst_itemOdds[1][j];
+                    mgItemOddsTbl[i] = inst_itemOdds[1][j];
                     j++;
                 }
             }
         } else {
             for (i = 0; i < 5; i++) {
-                D_800A11DC_main[i] = inst_itemOdds[0][i];
+                mgItemOddsTbl[i] = inst_itemOdds[0][i];
             }
         }
     } else {
         for (i = 0; i < 5; i++) {
-            inst_itemChoices[i] = D_800A11D0_main[i];
+            inst_itemChoices[i] = mgItemTbl[i];
         }
     }
 }

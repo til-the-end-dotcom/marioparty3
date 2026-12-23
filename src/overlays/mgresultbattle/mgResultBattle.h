@@ -4,7 +4,7 @@
 // Battle minigame results (overlay mgresultbattle).
 //
 // The players stand in finishing order. A Goomba with a sack flies over and drops each one's share
-// of the pot (D_800CC698_main) as coins. Alone in each place, first gets 70% and second 30%; tied
+// of the pot (mbBattleCoinNum) as coins. Alone in each place, first gets 70% and second 30%; tied
 // players change the shares (see mgResultBattle_ShareTbl). Any coins left over by rounding then go
 // to one player picked at random, weighted 10, 20, 30, 40 from first to last place. The coins are
 // added (at most 999) and the overlay returns.
@@ -54,16 +54,16 @@ extern u16 mgResultBattle_DigitSlot[][3];
 extern omObjData *mgResultBattle_StandObj;
 extern s8 mgResultBattle_State;
 extern s32 mgResultBattle_Timer;
-extern u16 D_800CC698_main;
+extern u16 mbBattleCoinNum;
 extern const f32 mgResultBattle_ShareTbl[][4];
 extern const s8 mgResultBattle_ShareDivF[];
 extern s32 mgResultBattle_Leftover;
 extern MRBPlayerObj mgResultBattle_PlayerObj[4];
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern void (*mgResultBattle_PlayerState)();
 extern const char mgResultBattle_HookName[];
 extern MrbSpark mgResultBattle_Coins[40];
-extern MrbSprModelEntry *D_800CBB60_main;
+extern MrbSprModelEntry *HmfSprData;
 extern omObjData *mgResultBattle_CoinObj;
 extern void (*mgResultBattle_CoinState)(omObjData *);
 extern const s32 mgResultBattle_StandModelFiles[];

@@ -7,7 +7,7 @@
 
 // The computer player's decision trees.
 
-extern s32 (*D_80102BC4_shared_board)(void);
+extern s32 (*mbComItemDecideHook)(void);
 extern s32 D_80102BC0_shared_board;
 extern s16 D_80102BC2_shared_board;
 extern s16 D_80100D50_shared_board[];
@@ -263,12 +263,12 @@ s16 MBComTreeExec(DecisionTreeNonLeafNode *tree) {
 
 // Set the current board's function for choosing the computer player's item.
 void MBComItemDecideHookSet(s32 (*func)(void)) {
-    D_80102BC4_shared_board = func;
+    mbComItemDecideHook = func;
 }
 
 // Ask the board which item the computer player should use.
 s32 MBComItemDecide(void) {
-    return D_80102BC4_shared_board();
+    return mbComItemDecideHook();
 }
 
 // Set the player that tree condition 15 looks at.

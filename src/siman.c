@@ -10,12 +10,12 @@
 // Create the SI queues and start the SI thread.
 // TODO: find the SI thread stack size.
 void InitSI(void) {
-    D_800BD7B0_main = NULL;
-    D_800BD7B4_main = NULL;
-    osCreateMesgQueue(&D_800CE1A0_main, &D_800BCD00_main, 32);
-    osSetEventMesg(OS_EVENT_SI, &D_800CE1A0_main, (OSMesg)32);
-    osCreateMesgQueue(&D_800D1220_main, &D_800BCD80_main, 32);
-    osCreateThread(&D_800BCE00_main, 0x14, SIProc, NULL, &D_800BD7B0_main, HOS_PRIORITY_SIMGR);
+    siClientList = NULL;
+    siClientListHead = NULL;
+    osCreateMesgQueue(&siEventMesgQ, &D_800BCD00_main, 32);
+    osSetEventMesg(OS_EVENT_SI, &siEventMesgQ, (OSMesg)32);
+    osCreateMesgQueue(&HuSiMesgQ, &D_800BCD80_main, 32);
+    osCreateThread(&D_800BCE00_main, 0x14, SIProc, NULL, &siClientList, HOS_PRIORITY_SIMGR);
     osStartThread(&D_800BCE00_main);
 }
 
@@ -23,9 +23,9 @@ void InitSI(void) {
 functionListEntry **GetSIClientListTable(functionListEntry *entry) {
     switch (entry->type) {
         case 0:
-            return &D_800BD7B0_main;
+            return &siClientList;
         case 1:
-            return &D_800BD7B4_main;
+            return &siClientListHead;
         default:
             return NULL;
     }
@@ -65,7 +65,7 @@ void AddSIClient(functionListEntry *entry, s16 type, void *func) {
     entry->type = type;
 
     osCreateMesgQueue(&mq, &msgBuffer, OS_MESG_BLOCK);
-    osSendMesg(&D_800D1220_main, &msgOut, OS_MESG_BLOCK);
+    osSendMesg(&HuSiMesgQ, &msgOut, OS_MESG_BLOCK);
     osRecvMesg(&mq, NULL, 1);
 }
 
@@ -108,7 +108,7 @@ void RemoveSIClient(void *entry) {
     msgOut.recvQueue = &mq;
 
     osCreateMesgQueue(&mq, &msgBuffer, 1);
-    osSendMesg(&D_800D1220_main, &msgOut, OS_MESG_BLOCK);
+    osSendMesg(&HuSiMesgQ, &msgOut, OS_MESG_BLOCK);
     osRecvMesg(&mq, NULL, OS_MESG_BLOCK);
 }
 
@@ -119,10 +119,10 @@ void CallSIClient(s16 type) {
     funcList = NULL;
     switch (type) {
         case 0:
-            funcList = D_800BD7B0_main;
+            funcList = siClientList;
             break;
         case 1:
-            funcList = D_800BD7B4_main;
+            funcList = siClientListHead;
             break;
     }
     if (funcList != NULL) {
@@ -137,10 +137,10 @@ void CallSIClient(s16 type) {
 void SIProc(void *unused) {
     unkMesgWrapper client;
 
-    AddSchedulerClient(&client, &D_800D1220_main, 3);
+    AddSchedulerClient(&client, &HuSiMesgQ, 3);
 
     while (TRUE) {
-        osRecvMesg(&D_800D1220_main, (OSMesg *)&client.unkMsg, OS_MESG_BLOCK);
+        osRecvMesg(&HuSiMesgQ, (OSMesg *)&client.unkMsg, OS_MESG_BLOCK);
         switch ((s32)client.unkMsg) {
             case 1:
                 CallSIClient((s16)0);
@@ -170,7 +170,7 @@ s32 RequestSIFunction(unkMesg *siMessg, void *func, void *arg, s32 type) {
     siMessg->arg = arg;
     siMessg->recvQueue = &msgQueue;
     osCreateMesgQueue(&msgQueue, &tmpMsg, 1);
-    osSendMesg(&D_800D1220_main, siMessg, OS_MESG_BLOCK);
+    osSendMesg(&HuSiMesgQ, siMessg, OS_MESG_BLOCK);
     switch (type) {
         case 0:
             siMessg->ret = 0;

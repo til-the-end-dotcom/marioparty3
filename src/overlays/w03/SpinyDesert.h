@@ -33,7 +33,7 @@
 //   MBMapFullIconPosAdd  adds a map icon at a fixed position
 //   MBArrowSelSpacesCreate  opens the path choice arrows
 //   MBArrowSelWait  returns the path chosen
-//   func_800EF0D8_shared_board  picks a random player, weighted by rank
+//   MBPlayerRandGet  picks a random player, weighted by rank
 //   MBDiceNumberKill / MBDiceNumberDisp  hide / show a player's turn display
 
 // Work data of MB3_GambleGuyEffect.
@@ -106,7 +106,7 @@ typedef struct W03WarpWork {
     /* 0x04 */ s32 slot;
 } W03WarpWork;
 
-extern omObjData *D_800CE194_main;
+extern omObjData *omPracticeQuitObj;
 extern RectF mb3_OpCameraScissor;
 extern event_table_entry mb3_CommonEventTbl[];
 extern event_table_entry mb3_TeresaEventTbl[];
@@ -172,7 +172,7 @@ extern s16 mb3ev_PhoneWaveSprId;
 extern s32 mb3ev_PhoneWaveAngle[];
 extern Vec2f mb3ev_RobItemStartPos[];
 extern Vec2f mb3ev_RobItemEndPos[];
-extern u32 *D_80101734_shared_board[];
+extern u32 *mbCharMotTbl[];
 extern Unk3 *mb3_BranchStickHelp;
 extern Unk3 *mb3_BranchBtnHelp;
 extern Unk3 *mb3_BranchItemHelp;
@@ -221,11 +221,11 @@ extern Object *mb3ev_After5Model;
 extern Vec2f mb3ev_ItemStartPos[4];
 extern Vec2f mb3ev_ItemUsePos[4];
 extern DecisionTreeNonLeafNode mb3ev_KeyDropComTree[1];
-extern u8 D_800CB99C_main;
-extern s32 D_8010197C_shared_board[];
+extern u8 HuWinPauseF;
+extern s32 mbItemSprFileTbl[];
 extern u8 mb3ev_TeresaCoinByTurn[6][3];
 extern u8 mb3ev_TeresaCoinCutByPress[14][3];
-extern u16 D_800C9520_main[];
+extern u16 ContBtnDown[];
 extern Object *mb3ev_LuckyCharmModel;
 extern s32 mb3ev_GameGuyTarget;
 extern GameGuyReward mb3ev_GameGuyReward[7];
@@ -236,15 +236,15 @@ extern s32 mb3_TeresaComRankPct[3];
 extern u8 mb3_TeresaResultTbl[8];
 extern Object *mb3ev_TeresaCoinModel;
 extern s32 mb3ev_StarStolenF;
-extern D_800CCF58_main_Struct *D_800CCF58_main;
+extern D_800CCF58_main_Struct *Hu3DMotionData;
 extern HmfModel *HmfModelData;
 extern s8 *mb3_ComShopItemOdds[8];
 extern u8 *mb3_ComShopItemPrio[8];
 extern DecisionTreeNonLeafNode *mb3_ComShopKeyTree[2];
 extern DecisionTreeNonLeafNode *mb3_ComShopExtraTree[2];
-extern u8 D_80100F94_shared_board[];
+extern u8 mbShopItemPriceTbl[];
 extern const VecTbl8 mb3ev_SparkleDir;
-extern s16 D_800CDBC8_main;
+extern s16 HuAudSeqId;
 extern const f64 mb3ev_ItemScaleOfs;
 extern u32 mb3_BankMotTbl[2];
 extern DecisionTreeNonLeafNode mb3_KoopaKardComTree[2];
@@ -329,9 +329,9 @@ void MBStatusItemPriSet(s32 playerNo, s32 itemNo, u16 priority);
 void MBStatusItemSprKill(s32 playerIndex);
 void MBStatusItemTPLvlSet(s32 playerNo, s32 itemNo, s16 tpLvl);
 void MBWinInsertOpen(s32 mesNo, char *str0, u32 str1, u32 str2, u32 str3, u32 str4);
-void func_800E2260_shared_board(s32 playerNo, char *text);
+void MBPlayerNameCopy(s32 playerNo, char *text);
 void MBWinWaitForPlayer(s32 playerNo);
-s32 func_800EF0D8_shared_board(s32 notCurrentF);
+s32 MBPlayerRandGet(s32 notCurrentF);
 s32 MBCameraStopCheck(void);
 Unk3 *MBHelpWinCreate(s16 type, s16 y, u8 hideable);
 void MBHelpWinKill(Unk3 *work);
@@ -342,7 +342,7 @@ s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY);
 void MBModelTempAllocFree(Object* object);
 s32 MBWinComWaitGet(void);
 s32 MBMasuEventCall(s16 spaceIdx, s16 type);
-s16 func_800FF834_shared_board(void);
+s16 MBExitTypeGet(void);
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 void MBStatusItemScaleSet(s32 playerNo, s32 itemNo, f32 xScale, f32 yScale);
 void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y);

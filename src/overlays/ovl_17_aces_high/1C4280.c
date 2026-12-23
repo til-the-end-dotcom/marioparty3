@@ -91,8 +91,8 @@ typedef struct AcesHighRect {
     f32 x1;
     f32 y1;
 } AcesHighRect;
-extern s16 D_800EB930_minigame;
-extern s16 D_800EB932_minigame;
+extern s16 MgFlowMusicNo;
+extern s16 MgFlowMusicTime;
 extern u8 acesHigh_FlowData[];
 extern AcesHighRect acesHigh_Scissors[4];
 extern AcesHighRect acesHigh_Viewports[4];
@@ -277,8 +277,8 @@ void acesHigh_OvlEntry(void) {
     omSetStatBit(obj, 0xA0);
     omSetStatBit(acesHigh_SkyObj, 0x100);
     MgFlowInit(acesHigh_FlowData);
-    D_800EB930_minigame = 50;
-    D_800EB932_minigame = 10;
+    MgFlowMusicNo = 50;
+    MgFlowMusicTime = 10;
     omMakeGroup(0, 4);
     acesHigh_PlaneObjs = omGetGroupMemberList(0);
     for (i = 0; i < 4; i++) {
@@ -376,14 +376,14 @@ void acesHigh_SkyCreate(omObjData *obj) {
     obj->func = acesHigh_SkyUpdate;
 }
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 extern f32 acesHigh_WindTimer[];
 extern f32 acesHigh_WindYaw;
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 
 // Scroll the wind texture.
 void acesHigh_SkyUpdate(omObjData *obj) {
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         acesHigh_WindTimer[0] += 2.0f;
         acesHigh_WindYaw -= 0.0f;
         if (acesHigh_WindYaw < 0.0f) {
@@ -592,10 +592,10 @@ void acesHigh_PropellerDraw(omObjData *obj) {
 void acesHigh_PlaneDebugMove(omObjData *obj) {
     AcesHighPlane *work = obj->data;
 
-    if (D_800CDA7C_main[0] & 0x200) {
+    if (HuPadBtn[0] & 0x200) {
         obj->rot.y -= 2.0f;
     }
-    if (D_800CDA7C_main[0] & 0x100) {
+    if (HuPadBtn[0] & 0x100) {
         obj->rot.y += 2.0f;
     }
     if (obj->rot.y < 0.0f) {
@@ -604,16 +604,16 @@ void acesHigh_PlaneDebugMove(omObjData *obj) {
     if (obj->rot.y >= 360.0f) {
         obj->rot.y -= 360.0f;
     }
-    if (D_800CDA7C_main[0] & 0x800) {
+    if (HuPadBtn[0] & 0x800) {
         work->pitch += 2.0f;
     }
-    if (D_800CDA7C_main[0] & 0x400) {
+    if (HuPadBtn[0] & 0x400) {
         work->pitch -= 2.0f;
     }
-    if (D_800CDA7C_main[0] & 2) {
+    if (HuPadBtn[0] & 2) {
         work->roll -= 2.0f;
     }
-    if (D_800CDA7C_main[0] & 1) {
+    if (HuPadBtn[0] & 1) {
         work->roll += 2.0f;
     }
     acesHigh_PlaneDraw(obj);
@@ -870,10 +870,10 @@ void acesHigh_PlaneUpdate(omObjData *obj) {
             }
         } else {
             pad = GwPlayer[work->player].pad;
-            stickX = D_800CBB6E_main[pad];
-            stickY = D_800D20A1_main[pad];
-            press = D_800D5558_main[pad];
-            hold = D_800CDA7C_main[pad];
+            stickX = HuPadStkX[pad];
+            stickY = HuPadStkY[pad];
+            press = HuPadBtnDown[pad];
+            hold = HuPadBtn[pad];
         }
     } else {
         hold = 0;

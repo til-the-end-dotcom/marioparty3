@@ -191,28 +191,28 @@ typedef struct StageWork {
 //   func_800E1304/1310/131C_minigame           set surface values of a stage object
 
 // Shared variables. Their meanings are read from the shared code.
-extern s32 D_800A178C_main[][6]; // Per character model data numbers.
+extern s32 CharModelFileTbl[][6]; // Per character model data numbers.
 extern s32 D_800A1794_main[][6]; // The same table, two columns further on.
-extern u8 D_800D6A90_main;
-extern u16 D_800D530C_main;      // 1 means leave the minigame now.
-extern f32 D_800EB724_minigame;  // Highest speed of a moving object.
-extern f32 D_800EB73C_minigame;  // A surface value for the stage objects.
-extern f32 D_800EB744_minigame;  // Jump speed.
-extern f32 D_800EB748_minigame;  // Gravity.
-extern f32 D_800EB774_minigame;  // Highest fall speed.
-extern s32 D_800EB77C_minigame;
-extern s16 D_800EB930_minigame;  // Music to play.
-extern s16 D_800EB932_minigame;  // Frame of STAGE_START at which the music starts.
-extern s16 D_800EB934_minigame;  // 1 on the frame the winner message appears.
-extern s16 D_800EBE28_minigame;  // Number of stage objects.
-extern omObjData *D_800EC1C0_minigame[]; // Stage objects.
-extern s16 D_800EC1B8_minigame;  // Number of boulders.
-extern omObjData *D_800EBE70_minigame[]; // The boulders.
-extern s16 D_800EC280_minigame;  // Number of runners.
-extern omObjData *D_800EC598_minigame[]; // The runners.
-extern u8 D_800EBEB0_minigame[];
-extern u16 D_800EC288_minigame;  // Not zero keeps a blinking player from becoming solid again.
-extern Vec D_800EC298_minigame[]; // Normals of the walls hit this frame.
+extern u8 omAllPauseF;
+extern u16 omSysExitReq;      // 1 means leave the minigame now.
+extern f32 mgObjSpeedMax;  // Highest speed of a moving object.
+extern f32 MgAccelDiv;  // A surface value for the stage objects.
+extern f32 MgJumpSpeed;  // Jump speed.
+extern f32 MgGravity;  // Gravity.
+extern f32 MgFallTimeMax;  // Highest fall speed.
+extern s32 MgFallSpeedStart;
+extern s16 MgFlowMusicNo;  // Music to play.
+extern s16 MgFlowMusicTime;  // Frame of STAGE_START at which the music starts.
+extern s16 mgWinMesF;  // 1 on the frame the winner message appears.
+extern s16 MgFloorObjNum;  // Number of stage objects.
+extern omObjData *MgFloorObjs[]; // Stage objects.
+extern s16 MgItemNum;  // Number of boulders.
+extern omObjData *MgItemObjs[]; // The boulders.
+extern s16 MgPlayerNum;  // Number of runners.
+extern omObjData *MgPlayerObjs[]; // The runners.
+extern u8 MgFaceList[];
+extern u16 mgBlinkHoldCnt;  // Not zero keeps a blinking player from becoming solid again.
+extern Vec MgWallNormals[]; // Normals of the walls hit this frame.
 
 // Data
 extern s32 boulderBall_boulderStates[];
@@ -280,8 +280,8 @@ void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgObjFlagSet(omObjData *, s32, s32);
-void func_800E1468_minigame(omObjData *);
-void func_800E147C_minigame(omObjData *);
+void MgObjNoBounceSet(omObjData *);
+void MgObjTiltStandSet(omObjData *);
 void MgStageObjSet(u16);
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void func_800E1804_minigame(void);

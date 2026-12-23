@@ -50,7 +50,7 @@ void *HuMemAllocTag(s32 size, s16 tag) {
     newBlk->tag = tag;
     newBlk->size = alignedSize;
     newBlk->data = data;
-    newBlk->creationFrame = D_800D20AC_main;
+    newBlk->creationFrame = Hu3DFrameCnt;
 
     return newBlk->data;
 }
@@ -113,7 +113,7 @@ void HuMemDelayedFree(void *data) {
     }
 
     block->tag = TAG_DELAYED_FREE;
-    block->framesLeft = D_800D1FF0_main + 1;
+    block->framesLeft = Hu3DBufNum + 1;
 
     ++D_800C993C_main;
 }
@@ -126,7 +126,7 @@ void HuMemDelayedFreeAllWithTag(s16 tag) {
     while (block != gLastMallocBlock) {
         if (block->tag == tag) {
             block->tag = TAG_DELAYED_FREE;
-            block->framesLeft = D_800D1FF0_main + 1;
+            block->framesLeft = Hu3DBufNum + 1;
             ++D_800C993C_main;
         }
         block = block->next;
@@ -204,7 +204,7 @@ void HuMemSetTag(void *data, s16 tag) {
 }
 
 // there's a messed up file split somewhere...the next string is in hmfman.c
-extern const char D_800A6BB8_main[];
+extern const char HuMemDebugFmt[];
 
 s32 HuMemDebugCheck(void) {
     HuMallocHeader *block;
@@ -217,27 +217,27 @@ s32 HuMemDebugCheck(void) {
     size = 0;
     count = 0;
     while (block != gLastMallocBlock) {
-        D_800C9950_main[count] = block->data;
+        HuMemDebugTbl[count] = block->data;
         size += block->size;
         block = block->next;
         count++;
     }
 
-    if ((D_800A08A2_main != 0) && (D_800A08A2_main != count)) {
+    if ((HuMemDebugCnt != 0) && (HuMemDebugCnt != count)) {
         for (i = 0; i < count; i++) {
-            for (j = 0; j < D_800A08A2_main; j++) {
-                if (D_800D2140_main[j] == D_800C9950_main[i])
+            for (j = 0; j < HuMemDebugCnt; j++) {
+                if (D_800D2140_main[j] == HuMemDebugTbl[i])
                     break;
             }
-            if (j == D_800A08A2_main) {
-                osSyncPrintf(D_800A6BB8_main, D_800C9950_main[i]);
+            if (j == HuMemDebugCnt) {
+                osSyncPrintf(HuMemDebugFmt, HuMemDebugTbl[i]);
             }
         }
     }
 
-    D_800A08A2_main = count;
+    HuMemDebugCnt = count;
     for (i = 0; i < count; i++) {
-        D_800D2140_main[i] = D_800C9950_main[i];
+        D_800D2140_main[i] = HuMemDebugTbl[i];
     }
     return size;
 }

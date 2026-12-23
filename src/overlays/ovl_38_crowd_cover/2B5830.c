@@ -58,7 +58,7 @@ extern CrowdCoverPerson crowdCover_Crowd[];
 extern s16 crowdCover_CrowdCount;
 extern s16 crowdCover_TimeLeft;
 extern s16 crowdCover_WalkFrames[][13];
-extern D_800CCF58_main_Struct *D_800CCF58_main;
+extern D_800CCF58_main_Struct *Hu3DMotionData;
 u32 crowdCover_RandomGet(void);
 f32 crowdCover_Atan2Deg(f32, f32);
 f32 crowdCover_DistGet(Vec *, Vec *);
@@ -110,25 +110,25 @@ void crowdCover_MtxInvert(f32 (*)[4], f32 (*)[4]);
 
 s32 crowdCover_BillboardDLBuild(CrowdCoverBillboard *);
 
-extern s16 D_800EBE28_minigame;
-extern omObjData *D_800EC1C0_minigame[];
+extern s16 MgFloorObjNum;
+extern omObjData *MgFloorObjs[];
 extern u8 D_800CE20A_main;
 extern s16 crowdCover_Variant;
 extern s16 crowdCover_Step;
 void crowdCover_StageInit(omObjData *);
 
-extern void *D_800C9530_main[];
+extern void *HuSprResTbl[];
 
 void MgPhysicsInit(void);
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
 void crowdCover_PlayerInit(omObjData *);
 
 extern s32 crowdCover_BillboardMax;
 extern void *crowdCover_DrawBuffer[];
 void crowdCover_BillboardKill(s16);
 
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
@@ -140,7 +140,7 @@ void crowdCover_OvlEntry(void) {
     s32 n;
 
     Hu3DAnimInit(1);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     omInitObjMan(0x10, 0);
     omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
@@ -221,15 +221,14 @@ void crowdCover_MtxInvert(HuMtx4F src, HuMtx4F dst) {
     }
 }
 
-void func_8007DFE0_main(f32 mf[4][4], f32 x, f32 y, f32 z);
 
 // Find where a point in the field appears on screen.
 void crowdCover_ScreenPosGet(Vec *pos, Vec *out) {
     f32 mf[4][4];
     f32 z;
 
-    func_8007DFE0_main(mf, pos->x, pos->y, pos->z);
-    func_8007DE20_main(mf, crowdCover_ViewMtx, mf);
+    guTranslateF(mf, pos->x, pos->y, pos->z);
+    guMtxCatF(mf, crowdCover_ViewMtx, mf);
     z = fabs(mf[3][2] * crowdCover_FovTan);
     if (z != 0.0) {
         out->x = mf[3][0] * 160.0f / z / 1.3333333333333333;
@@ -257,8 +256,8 @@ void crowdCover_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
     sx = px * 1.3333333333333333 / 320.0;
     py = -((2.0f * y * t) / 240.0f);
 
-    func_8007DFE0_main(mf, sx, py, z);
-    func_8007DE20_main(mf, crowdCover_ViewMtxInv, mf);
+    guTranslateF(mf, sx, py, z);
+    guMtxCatF(mf, crowdCover_ViewMtxInv, mf);
     out->x = mf[3][0];
     out->y = mf[3][1];
     out->z = mf[3][2];
@@ -266,10 +265,10 @@ void crowdCover_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
 
 // Create the main object and pick the variant.
 void crowdCover_MainCreate(void) {
-    D_800EBE28_minigame = 0;
+    MgFloorObjNum = 0;
     MgStageObjSet(0);
     crowdCover_Variant = D_800CE20A_main;
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, crowdCover_StageInit);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(5, 1, 0, -1, crowdCover_StageInit);
     crowdCover_Step = CROWD_STEP_INIT;
 }
 
@@ -371,14 +370,14 @@ typedef struct CrowdCoverShortTable {
     s16 v[3];
 } CrowdCoverShortTable;
 
-#define CROWD_PLAYER(n) (((CrowdCoverPlayerObj *)D_800EC598_minigame[n]->data)->player)
+#define CROWD_PLAYER(n) (((CrowdCoverPlayerObj *)MgPlayerObjs[n]->data)->player)
 
 extern s16 crowdCover_PictureAlpha;
 extern s16 crowdCover_MusicWait;
 extern s32 crowdCover_ResultWait;
 extern s32 crowdCover_Winner;
 extern s32 crowdCover_WrongChoice;
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 void crowdCover_BillboardDraw();
 extern s8 HmfPauseF;
 void crowdCover_BillboardKillAll(void);
@@ -525,7 +524,7 @@ void crowdCover_Main(omObjData *obj) {
             crowdCover_BillboardKillAll();
             break;
     }
-    if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    if (omSysExitReq == 1 && WipeStatGet() == 0) {
         crowdCover_ResultWait = 0;
         crowdCover_Step = CROWD_STEP_FADE;
     }
@@ -536,9 +535,9 @@ void crowdCover_PlayersCreate(void) {
     s32 i;
 
     MgPhysicsInit();
-    D_800EC280_minigame = 0;
+    MgPlayerNum = 0;
     for (i = 0; i < 2; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, crowdCover_PlayerInit);
+        MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 11, 50, -1, crowdCover_PlayerInit);
     }
 }
 
@@ -554,7 +553,7 @@ typedef struct CrowdCoverModelTable {
     s16 v[3];
 } CrowdCoverModelTable;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u8 crowdCover_SideNo;
 extern s16 crowdCover_PlayerPos[][3];
 extern f32 crowdCover_PlayerAngle[];
@@ -591,8 +590,8 @@ void crowdCover_PlayerInit(omObjData *obj) {
     }
     player = i;
     chr = GwPlayer[player].chr;
-    chrDir = D_800A178C_main[chr][0];
-    modelFile = D_800A178C_main[chr][2];
+    chrDir = CharModelFileTbl[chr][0];
+    modelFile = CharModelFileTbl[chr][2];
     MgShadowTypeSet(1);
     crowdCover_PlayerWorkInit(obj, chrDir, modelFile, player, 0x2C9);
     data = obj->data;
@@ -785,7 +784,7 @@ void crowdCover_PlayerMain(omObjData *obj) {
             break;
         case CROWD_STEP_PLAY:
             if (info->isCom == 0) {
-                buttons = D_800D5558_main[padNo];
+                buttons = HuPadBtnDown[padNo];
             } else {
                 buttons = crowdCover_ComInput(obj);
             }
@@ -822,7 +821,7 @@ void crowdCover_PlayerMain(omObjData *obj) {
             } else if (info->choice != 0) {
                 rot = 0.0f;
                 MgPlayerMotionSet(obj, 0x27);
-                if (HmfModelData[obj->model[0]].unk40 == D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0) {
+                if (HmfModelData[obj->model[0]].unk40 == Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0) {
                     omVibrate((s8)work->playerNo, 2, 3, 10);
                 }
             }
@@ -1117,7 +1116,7 @@ void crowdCover_CrowdUpdate(omObjData *obj) {
                 break;
             case CROWD_STATE_BURST:
                 frame = person->wobble;
-                if (HmfModelData[frame].unk40 >= D_800CCF58_main[HmfModelData[frame].unk02].unk02) {
+                if (HmfModelData[frame].unk40 >= Hu3DMotionData[HmfModelData[frame].unk02].unk02) {
                     Hu3DModelKill(frame);
                     person->state = CROWD_STATE_GONE;
                 }
@@ -1540,7 +1539,7 @@ s16 crowdCover_BillboardCreate(s16 sprite, s32 flags) {
         return -1;
     }
     work = &crowdCover_Billboard[id];
-    work->sprite = D_800C9530_main[sprite];
+    work->sprite = HuSprResTbl[sprite];
     work->attr = flags;
     work->mode = 7;
     img = ((CrowdCoverSprite *)work->sprite)->image;
@@ -1664,7 +1663,7 @@ void crowdCover_BillboardSpriteChange(s16 id, s16 sprite) {
     s32 j;
 
     work = &crowdCover_Billboard[id];
-    work->sprite = D_800C9530_main[sprite];
+    work->sprite = HuSprResTbl[sprite];
     img = ((CrowdCoverSprite *)work->sprite)->image;
     HuMemFree(work->vtx);
     HuMemFree(work->dl);
@@ -1776,7 +1775,7 @@ void crowdCover_BillboardSpriteSet(s16 id, s16 sprite) {
 
     if (id != -1) {
         work = &crowdCover_Billboard[id];
-        work->sprite = D_800C9530_main[sprite];
+        work->sprite = HuSprResTbl[sprite];
         work->alpha = 0x100;
         work->r = work->g = work->b = 0xFF;
         work->time = 0;
@@ -2171,7 +2170,6 @@ typedef struct CrowdCoverSortNode {
 extern CrowdCoverSortNode crowdCover_SortList;
 extern CrowdCoverSortNode crowdCover_XluSortList;
 
-void func_8007DE20_main(void *, void *, void *);
 
 // Sort the visible billboards by depth.
 void crowdCover_BillboardSort(CrowdCoverDrawCam *cam, void *view) {
@@ -2215,8 +2213,8 @@ void crowdCover_BillboardSort(CrowdCoverDrawCam *cam, void *view) {
         if (node->pos.z < zmin || zmax < node->pos.z) {
             continue;
         }
-        func_8007DFE0_main(mtx, node->pos.x, node->pos.y, node->pos.z);
-        func_8007DE20_main(mtx, view, mtx);
+        guTranslateF(mtx, node->pos.x, node->pos.y, node->pos.z);
+        guMtxCatF(mtx, view, mtx);
         node->depth = mtx[3][2];
         z = node->depth;
         if (z > 0.0) {
@@ -2472,7 +2470,7 @@ Gfx *crowdCover_BillboardDLAdd(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f
         case 4:
             break;
     }
-    func_8007DE20_main(mf, m, m);
+    guMtxCatF(mf, m, m);
     guMtxF2L(m, mtx);
     PGD_W(0xE7000000, 0);
     PGD_W(0xDA380003, osVirtualToPhysical(mtx));

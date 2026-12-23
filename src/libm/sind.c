@@ -1,8 +1,8 @@
 #include "libm.h"
 
-f64 D_800C94F0_main;
+f64 HuCosSignF64;
 
-/* sin in degrees, as cosd. Also leaves the sign of the cosine in D_800C94F0. */
+/* sin in degrees, as cosd. Also leaves the sign of the cosine in HuCosSignF64. */
 f64 sind(f64 angle) {
     f64 term = 1;
     f64 wholeAngle;
@@ -26,9 +26,9 @@ f64 sind(f64 angle) {
     }
 
     if (angle < 90.0 || 270.0 < angle) {
-        D_800C94F0_main = 1.0;
+        HuCosSignF64 = 1.0;
     } else {
-        D_800C94F0_main = -1.0;
+        HuCosSignF64 = -1.0;
     }
 
     if (180.0 < angle) {
@@ -46,23 +46,23 @@ f64 sind(f64 angle) {
     fraction = angle - wholeAngle;
     fraction *= M_DTOR;
 
-    sinTbl = D_800A49A0_main[index];
+    sinTbl = HuSinTblF64[index];
     result = sinTbl;
-    cosTbl = D_800A49A0_main[90 - index];
+    cosTbl = HuSinTblF64[90 - index];
 
     termsRemaining = 8;
     termIndex = 0;
     do {
-        term = D_800A4380_main[9 - termsRemaining] * (term * fraction);
-        if (-D_800C94E0_main <= term && term <= D_800C94E0_main) {
+        term = HuTrigInvTbl[9 - termsRemaining] * (term * fraction);
+        if (-HuTrigTolerance <= term && term <= HuTrigTolerance) {
             break;
         }
         if (toggle) {
-            wholeAngle = D_800A4350_main[termIndex] ? term * cosTbl : -term * cosTbl;
+            wholeAngle = HuCosdSignTbl[termIndex] ? term * cosTbl : -term * cosTbl;
             result += wholeAngle;
             toggle = 0;
         } else {
-            wholeAngle = D_800A4350_main[termIndex] ? term * sinTbl : -term * sinTbl;
+            wholeAngle = HuCosdSignTbl[termIndex] ? term * sinTbl : -term * sinTbl;
             result += wholeAngle;
             toggle = 1;
         }

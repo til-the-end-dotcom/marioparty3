@@ -8,7 +8,7 @@ extern s8 mgresultdealer_PlayerNo[];
 extern MgResultDealerHost mgresultdealer_ActorProc;
 extern s16 mgresultdealer_PlayerMotionIds[][2];
 u8 HuSprAnimDataLoad(s32);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 
 
 void espAttrSet(u16, u16);
@@ -24,7 +24,7 @@ void mgresultdealer_ActorsCreate(void) {
     obj = omAddObj(0x14, 8, 5, -1, NULL);
     mgresultdealer_ActorProc.obj = obj;
     chr = GwPlayer[mgresultdealer_PlayerNo[0]].chr;
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     Hu3DModelCameraSet(obj->model[0], 1);
     obj->model[1] = ModelRead3(0x83, 0x2B9);

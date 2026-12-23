@@ -21,31 +21,31 @@ typedef struct MinigamePhysDebugWork {
     /* 0xCC */ f32 throwScale;
 } MinigamePhysDebugWork;
 
-extern u8 D_800EB73B_minigame;
-extern f32 D_800EB73C_minigame;
-extern f32 D_800EB740_minigame;
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB748_minigame;
-extern f32 D_800EB74C_minigame;
-extern f32 D_800EB750_minigame;
-extern f32 D_800EB754_minigame;
-extern f32 D_800EB758_minigame;
-extern f32 D_800EB75C_minigame;
-extern f32 D_800EB760_minigame;
-extern f32 D_800EB764_minigame;
-extern f32 D_800EB768_minigame;
-extern f32 D_800EB76C_minigame;
-extern s8 D_800EB780_minigame;
-extern u16 D_800EC280_minigame;
-extern omObjData *D_800EC598_minigame[];
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
+extern u8 MgCameraHomingF;
+extern f32 MgAccelDiv;
+extern f32 MgFriction;
+extern f32 MgJumpSpeed;
+extern f32 MgGravity;
+extern f32 MgAirStickDiv;
+extern f32 MgTurnDiv;
+extern f32 MgPlayerRadiusDebug;
+extern f32 MgPlayerReachDebug;
+extern f32 MgStickSpeedDiv;
+extern f32 MgSpeedMax;
+extern f32 MgSpeedRun;
+extern f32 MgSpeedWalk;
+extern f32 MgSpeedSlow;
+extern s8 MgDebugCursor;
+extern u16 MgPlayerNum;
+extern omObjData *MgPlayerObjs[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
 extern s32 fontcolor;
 
-extern Vec D_800EBDD0_minigame;
+extern Vec MgPlayerPrevPos;
 
-extern s16 D_800EB736_minigame;
-extern Vec D_800EC298_minigame[];
+extern s16 MgWallHitNum;
+extern Vec MgWallNormals[];
 void HuVecNormalizeCheck(Vec *);
 
 typedef struct MinigameFloorSelectWork {
@@ -54,10 +54,10 @@ typedef struct MinigameFloorSelectWork {
 } MinigameFloorSelectWork;
 
 typedef Vec MinigameE048CEntry;
-extern MinigameE048CEntry D_800EBEB8_minigame[];
+extern MinigameE048CEntry MgWallHitPos[];
 
-extern f32 D_800EBE2C_minigame;
-extern f32 D_800EC5D8_minigame;
+extern f32 MgPushX;
+extern f32 MgPushZ;
 
 typedef struct MinigameVtx16 {
     /* 0x00 */ s16 x;
@@ -72,9 +72,9 @@ typedef struct MinigameSphere {
 
 f32 MgEdgeSideGet(f32, f32, f32, MinigameVtx16 *, MinigameVtx16 *, Vec *);
 
-extern f32 D_800EB76C_minigame;
-extern f32 D_800EB768_minigame;
-extern f32 D_800EB764_minigame;
+extern f32 MgSpeedSlow;
+extern f32 MgSpeedWalk;
+extern f32 MgSpeedRun;
 
 typedef struct MinigamePhysWork {
     /* 0x00 */ u8 hitFlags[0x34];
@@ -134,12 +134,12 @@ typedef struct MinigameTopWork {
     /* 0x98 */ f32 height;
 } MinigameTopWork;
 
-extern f32 D_800EC240_minigame[];
+extern f32 MgObjMtx[];
 void MgMtxMultVecY(f32 *, Vec *);
 
-extern omObjData *D_800EBE70_minigame[];
-extern u16 D_800EC1B8_minigame;
-extern u16 D_800EC288_minigame;
+extern omObjData *MgItemObjs[];
+extern u16 MgItemNum;
+extern u16 mgBlinkHoldCnt;
 f32 Hu3DMotionShiftTimeGet(s16);
 void MgPlayerGrab(omObjData *, omObjData *);
 s32 MgPlayerCanHitCheck(omObjData *, omObjData *);
@@ -158,7 +158,7 @@ f32 MgTopCollide(omObjData *obj, MinigamePhysWork *work, f32 y) {
             v.y = bottom;
             v.z = 0.0f;
             if (obj->trans.x != 0.0f || obj->trans.y != 0.0f || obj->trans.z != 0.0f || obj->rot.x != 0.0f || obj->rot.y != 0.0f || obj->rot.z != 0.0f) {
-                MgMtxMultVecY(D_800EC240_minigame, &v);
+                MgMtxMultVecY(MgObjMtx, &v);
             }
             work->ceilingY = v.y;
             work->headBox = data->attr;
@@ -190,13 +190,13 @@ typedef struct MinigameSurfaceWork {
     /* 0x0C */ f32 grip;
 } MinigameSurfaceWork;
 
-extern u8 D_800EB734_minigame;
-extern s8 D_800EB738_minigame;
-extern u16 D_800EBE28_minigame;
-extern f32 D_800EBE30_minigame[];
-extern s32 D_800EBEB0_minigame[];
-extern omObjData *D_800EC1C0_minigame[];
-extern f32 D_800EC240_minigame[];
+extern u8 MgStageObjNo;
+extern s8 MgFloorHitNo;
+extern u16 MgFloorObjNum;
+extern f32 MgObjMtxInv[];
+extern s32 MgFaceList[];
+extern omObjData *MgFloorObjs[];
+extern f32 MgObjMtx[];
 void HuVecFaceNormal(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
 f32 HuFaceHeightGet(f32, f32, f32, MinigameVtx16 *, s16 *);
 void Hu3DGridHitCheck(s16, void *, void *, f32 *);
@@ -284,10 +284,10 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
 
     local[3] = 10.0f;
     work->floorBox = -1;
-    for (i = 0; i < D_800EBE28_minigame; i++) {
-        target = D_800EC1C0_minigame[i];
+    for (i = 0; i < MgFloorObjNum; i++) {
+        target = MgFloorObjs[i];
         floor = target->data;
-        if (i == D_800EB734_minigame) {
+        if (i == MgStageObjNo) {
             continue;
         }
         if (work->hitFlags[i] & 1) {
@@ -296,7 +296,7 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
         local[0] = x;
         local[1] = y;
         local[2] = z;
-        MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, local, target);
+        MgObjMtxInvGet(MgObjMtx, MgObjMtxInv, local, target);
         if ((floor->flags & 4) && !MgAreaCheck(HmfModelData[target->model[0]].hmf->unk60, local)) {
             continue;
         }
@@ -307,22 +307,22 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
             height = MgTopCollide(target, work, local[1]);
             if (target->trans.x != 0.0f || target->trans.y != 0.0f || target->trans.z != 0.0f || target->rot.x != 0.0f || target->rot.y != 0.0f || target->rot.z != 0.0f) {
                 local[1] = height;
-                MgMtxMultVecY(D_800EC240_minigame, (Vec *)local);
+                MgMtxMultVecY(MgObjMtx, (Vec *)local);
                 height = local[1];
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    work->floorBox = D_800EB738_minigame = i;
+                    work->floorBox = MgFloorHitNo = i;
                     if (normal != NULL) {
                         normal->z = normal->x = 0.0f;
                         normal->y = 1.0f;
-                        MgMtxRotVec(D_800EC240_minigame, normal);
+                        MgMtxRotVec(MgObjMtx, normal);
                         HuVecNormalizeCheck(normal);
                     }
                 }
             } else {
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    D_800EB738_minigame = i;
+                    MgFloorHitNo = i;
                     work->floorBox = i;
                     if (normal != NULL) {
                         normal->x = 0.0f;
@@ -333,22 +333,22 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
             }
         } else {
             verts = HmfModelData[target->model[0]].hmf->unk50;
-            Hu3DGridHitCheck(target->model[0], D_800EBEB0_minigame, MgFaceCallInsideCheck, local);
-            for (face = Hu3DGridHitListNext(D_800EBEB0_minigame); face != NULL; face = Hu3DGridHitListNext(D_800EBEB0_minigame)) {
+            Hu3DGridHitCheck(target->model[0], MgFaceList, MgFaceCallInsideCheck, local);
+            for (face = Hu3DGridHitListNext(MgFaceList); face != NULL; face = Hu3DGridHitListNext(MgFaceList)) {
                 rotated = 0;
                 if (target->trans.x != 0.0f || target->trans.y != 0.0f || target->trans.z != 0.0f || target->rot.x != 0.0f || target->rot.y != 0.0f || target->rot.z != 0.0f) {
                     v.x = x;
                     v.y = y + 101.23f;
                     v.z = z;
-                    MgMtxMultVec(D_800EBE30_minigame, &v);
+                    MgMtxMultVec(MgObjMtxInv, &v);
                     dir.x = v.x - local[0];
                     dir.y = v.y - local[1];
                     dir.z = v.z - local[2];
                     HuVecNormalizeCheck(&dir);
                     MgTriHeightGet(local[0], local[1], local[2], verts, face, &dir, local);
-                    MgMtxMultVecY(D_800EC240_minigame, (Vec *)local);
+                    MgMtxMultVecY(MgObjMtx, (Vec *)local);
                     HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], &dir);
-                    MgMtxRotVec(D_800EC240_minigame, &dir);
+                    MgMtxRotVec(MgObjMtx, &dir);
                     height = MgTopBounce(target, work, local[1], y, &dir);
                     rotated = 1;
                 } else {
@@ -356,7 +356,7 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
                 }
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    D_800EB738_minigame = i;
+                    MgFloorHitNo = i;
                     work->floorBox = i;
                     if (normal != NULL) {
                         HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], normal);
@@ -364,7 +364,7 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
                             v.x = normal->x;
                             v.y = normal->y;
                             v.z = normal->z;
-                            MgMtxRotVec(D_800EC240_minigame, &v);
+                            MgMtxRotVec(MgObjMtx, &v);
                             normal->x = v.x;
                             normal->y = v.y;
                             normal->z = v.z;
@@ -378,7 +378,7 @@ f32 MgFloorHeightGet(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
     return top;
 }
 
-extern f32 D_800EB778_minigame;
+extern f32 mgAirSpeedScaleDef;
 f32 MgFloorHeightGet(omObjData *, f32, f32, f32, Vec *);
 f32 MgFloorHeightSelect(omObjData *, f32);
 
@@ -415,8 +415,8 @@ f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
         power = speed * scale;
     }
     power *= rate;
-    nx = x + sindf(work->angle) * power + D_800EBE2C_minigame;
-    nz = z + cosdf(work->angle) * power + D_800EC5D8_minigame;
+    nx = x + sindf(work->angle) * power + MgPushX;
+    nz = z + cosdf(work->angle) * power + MgPushZ;
     ceiling = -65536.0f;
     top = -65536.0f;
     if (MgPlayerPlayerCollide(obj, nx, y, nz) != 2) {
@@ -438,17 +438,17 @@ f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
         pos[3] = work->radius;
         MgPlayerWallCheck(obj, pos, 0.0f);
         MgPlayerPushFace(obj);
-        pos[0] = nx + D_800EBE2C_minigame;
+        pos[0] = nx + MgPushX;
         pos[1] = y;
-        pos[2] = nz + D_800EC5D8_minigame;
-        if (!(work->hitFlags[D_800EB734_minigame] & 1)) {
-            floor = D_800EC1C0_minigame[D_800EB734_minigame]->data;
+        pos[2] = nz + MgPushZ;
+        if (!(work->hitFlags[MgStageObjNo] & 1)) {
+            floor = MgFloorObjs[MgStageObjNo]->data;
             if (floor->flags & 0x7A) {
                 if (MgPlayerAreaCheck(pos, floor) == 1) {
                     height = floor->floorY;
                     if (height > top && height < y + 150.0f) {
                         top = height;
-                        D_800EB738_minigame = D_800EB734_minigame;
+                        MgFloorHitNo = MgStageObjNo;
                         if (top > ceiling && ceiling < y + 35.0f) {
                             ceiling = top;
                             faceNormal.x = 0.0f;
@@ -459,29 +459,29 @@ f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
                     }
                 }
             } else {
-                model = D_800EC1C0_minigame[D_800EB734_minigame]->model[0];
+                model = MgFloorObjs[MgStageObjNo]->model[0];
                 verts = HmfModelData[model].hmf->unk50;
-                Hu3DGridHitCheck(model, D_800EBEB0_minigame, MgFaceCallInsideCheck, pos);
-                face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+                Hu3DGridHitCheck(model, MgFaceList, MgFaceCallInsideCheck, pos);
+                face = Hu3DGridHitListNext(MgFaceList);
                 while (face != NULL) {
-                    height = HuFaceHeightGet(nx + D_800EBE2C_minigame, y, nz + D_800EC5D8_minigame, verts, face);
+                    height = HuFaceHeightGet(nx + MgPushX, y, nz + MgPushZ, verts, face);
                     if (height > top && height < y + 150.0f) {
                         top = height;
-                        D_800EB738_minigame = D_800EB734_minigame;
+                        MgFloorHitNo = MgStageObjNo;
                     }
                     if (height > ceiling && ceiling < y + 35.0f) {
                         ceiling = height;
                         HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], &faceNormal);
                         normal = &faceNormal;
                     }
-                    face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+                    face = Hu3DGridHitListNext(MgFaceList);
                 }
                 if (top == -65536.0f) {
                     top = -65536.0f;
                 }
             }
         }
-        height = MgFloorHeightGet(obj, nx + D_800EBE2C_minigame, y, nz + D_800EC5D8_minigame, &wallNormal);
+        height = MgFloorHeightGet(obj, nx + MgPushX, y, nz + MgPushZ, &wallNormal);
         if (height > top && height < y + 150.0f) {
             top = height;
         } else {
@@ -493,7 +493,7 @@ f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
         }
         if (top == -65536.0f) {
             ceiling = -65536.0f;
-            work->airSpeedScale = D_800EB778_minigame;
+            work->airSpeedScale = mgAirSpeedScaleDef;
             if (work->velY < 0.0f) {
                 work->velY = 0.0f;
             }
@@ -503,11 +503,11 @@ f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
                 MgPlayerFallStart(obj, y);
             }
         } else if (top > y) {
-            work->floorBox = D_800EB738_minigame;
+            work->floorBox = MgFloorHitNo;
             y = MgFloorHeightSelect(obj, top);
             work->velY = 1000.0f;
             work->flags &= ~8;
-            if (work->hitFlags[D_800EB738_minigame] & 8) {
+            if (work->hitFlags[MgFloorHitNo] & 8) {
                 func_800E1810_minigame();
             }
         } else {
@@ -518,9 +518,9 @@ f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
             }
         }
     } else {
-        pos[0] = nx + D_800EBE2C_minigame;
+        pos[0] = nx + MgPushX;
         pos[1] = y;
-        pos[2] = nz + D_800EC5D8_minigame;
+        pos[2] = nz + MgPushZ;
         pos[3] = work->radius;
         MgPlayerWallCheck(obj, pos, 0.0f);
     }
@@ -533,7 +533,7 @@ f32 MgFloorFallCheck(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
     return y;
 }
 
-extern f32 D_800EB77C_minigame;
+extern f32 MgFallSpeedStart;
 double fabs(double);
 f32 MgFloorHeightGet(omObjData *, f32, f32, f32, Vec *);
 f32 MgFloorHeightSelect(omObjData *, f32);
@@ -573,13 +573,13 @@ f32 MgFloorStandCheck(omObjData *obj, f32 angle, f32 x, f32 y, f32 z) {
         power = speed * rate;
     }
     if (fabs(work->push.x) > 1.0) {
-        D_800EBE2C_minigame += work->push.x;
+        MgPushX += work->push.x;
     }
     if (fabs(work->push.z) > 1.0) {
-        D_800EC5D8_minigame += work->push.z;
+        MgPushZ += work->push.z;
     }
-    nx = x + sindf(angle) * power + D_800EBE2C_minigame;
-    nz = z + cosdf(angle) * power + D_800EC5D8_minigame;
+    nx = x + sindf(angle) * power + MgPushX;
+    nz = z + cosdf(angle) * power + MgPushZ;
     ceiling = -65536.0f;
     top = -65536.0f;
     if (MgPlayerPlayerCollide(obj, nx, y, nz) != 2) {
@@ -593,23 +593,23 @@ f32 MgFloorStandCheck(omObjData *obj, f32 angle, f32 x, f32 y, f32 z) {
         }
         nx = x + sindf(angle) * power;
         nz = z + cosdf(angle) * power;
-        pos[0] = nx + D_800EBE2C_minigame;
+        pos[0] = nx + MgPushX;
         pos[1] = y;
-        pos[2] = nz + D_800EC5D8_minigame;
+        pos[2] = nz + MgPushZ;
         pos[3] = work->radius;
         MgPlayerWallCheck(obj, pos, 0.0f);
         MgPlayerPushFace(obj);
-        pos[0] = nx + D_800EBE2C_minigame;
+        pos[0] = nx + MgPushX;
         pos[1] = y;
-        pos[2] = nz + D_800EC5D8_minigame;
-        if (!(work->hitFlags[D_800EB734_minigame] & 1)) {
-            floor = D_800EC1C0_minigame[D_800EB734_minigame]->data;
+        pos[2] = nz + MgPushZ;
+        if (!(work->hitFlags[MgStageObjNo] & 1)) {
+            floor = MgFloorObjs[MgStageObjNo]->data;
             if (floor->flags & 0x7A) {
                 if (MgPlayerAreaCheck(pos, floor) == 1) {
                     height = floor->floorY;
                     if (height > top && height < y + 150.0f) {
                         top = height;
-                        index = D_800EB734_minigame;
+                        index = MgStageObjNo;
                         if (top > ceiling && ceiling < y + 35.0f) {
                             ceiling = top;
                             faceNormal.x = 0.0f;
@@ -620,31 +620,31 @@ f32 MgFloorStandCheck(omObjData *obj, f32 angle, f32 x, f32 y, f32 z) {
                     }
                 }
             } else {
-                model = D_800EC1C0_minigame[D_800EB734_minigame]->model[0];
+                model = MgFloorObjs[MgStageObjNo]->model[0];
                 verts = HmfModelData[model].hmf->unk50;
-                Hu3DGridHitCheck(model, D_800EBEB0_minigame, MgFaceCallInsideCheck, pos);
-                face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+                Hu3DGridHitCheck(model, MgFaceList, MgFaceCallInsideCheck, pos);
+                face = Hu3DGridHitListNext(MgFaceList);
                 while (face != NULL) {
                     height = HuFaceHeightGet(nx, y, nz, verts, face);
                     if (height > top) {
                         top = height;
-                        index = D_800EB734_minigame;
+                        index = MgStageObjNo;
                     }
                     if (height > ceiling && ceiling < y + 35.0f) {
                         ceiling = height;
                         HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], &faceNormal);
                         normal = &faceNormal;
                     }
-                    face = Hu3DGridHitListNext(D_800EBEB0_minigame);
+                    face = Hu3DGridHitListNext(MgFaceList);
                 }
                 if (top == -65536.0f) {
                     top = -65536.0f;
                 }
             }
         }
-        height = MgFloorHeightGet(obj, nx + D_800EBE2C_minigame, y, nz + D_800EC5D8_minigame, &wallNormal);
+        height = MgFloorHeightGet(obj, nx + MgPushX, y, nz + MgPushZ, &wallNormal);
         if (height > top && height < y + 35.0f) {
-            index = D_800EB738_minigame;
+            index = MgFloorHitNo;
             top = height;
         } else {
             if (height < y + 150.0f && height > y + 35.0f) {
@@ -670,15 +670,15 @@ f32 MgFloorStandCheck(omObjData *obj, f32 angle, f32 x, f32 y, f32 z) {
             }
         } else {
             MgPlayerMotionSet(obj, 6);
-            work->velY = D_800EB77C_minigame;
+            work->velY = MgFallSpeedStart;
             work->floorBox = -1;
             MgPlayerSePlay(work, 13);
             return 65536.0f;
         }
     } else {
-        pos[0] = nx + D_800EBE2C_minigame;
+        pos[0] = nx + MgPushX;
         pos[1] = y;
-        pos[2] = nz + D_800EC5D8_minigame;
+        pos[2] = nz + MgPushZ;
         pos[3] = work->radius;
         MgPlayerWallCheck(obj, pos, 0.0f);
     }
@@ -686,7 +686,7 @@ f32 MgFloorStandCheck(omObjData *obj, f32 angle, f32 x, f32 y, f32 z) {
         MgPlayerShadowUpdate(obj, nx, y, nz, ceiling, normal);
     }
     if (work->floorBox >= 0) {
-        standing = D_800EC1C0_minigame[work->floorBox]->data;
+        standing = MgFloorObjs[work->floorBox]->data;
         work->push.x = normal->x * standing->scale;
         work->push.y = normal->y;
         work->push.z = normal->z * standing->scale;
@@ -730,7 +730,7 @@ s32 MgTriInsideCheck(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
     return (x * normal.x + y * normal.y + z * normal.z < 0.0f) ? -1 : 1;
 }
 
-s32 func_800DA054_minigame(ball, indices, verts)
+s32 MgSphereFaceHitSide(ball, indices, verts)
 MinigameSphere *ball;
 s16 *indices;
 MinigameVtx16 *verts;
@@ -867,11 +867,11 @@ s32 MgFaceInsideCheckXZ(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
 void MgPlayerSePlay(MinigamePhysWork *, s32);
 f32 MgDirDot(f32, f32, f32, f32);
 s32 MgPlayerMotionSet(omObjData *, u16);
-extern f32 D_800EB770_minigame;
-extern u8 D_800EB735_minigame;
-extern u16 D_800EC1B8_minigame;
-extern u16 D_800EC288_minigame;
-extern omObjData *D_800EBE70_minigame[];
+extern f32 MgSpeedStop;
+extern u8 MgKnockbackF;
+extern u16 MgItemNum;
+extern u16 mgBlinkHoldCnt;
+extern omObjData *MgItemObjs[];
 void MgItemGet(omObjData *, omObjData *);
 void MgPlayerPushAdd(f32 x, f32 z, f32 speed);
 void MgPlayerSePlay2(MinigamePhysWork *, s32);
@@ -906,15 +906,15 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     x += sindf(work->angle) * power;
     z += cosdf(work->angle) * power;
     work->punchF = 0;
-    for (i = 0; i < D_800EC1B8_minigame; i++) {
-        other = D_800EBE70_minigame[i];
+    for (i = 0; i < MgItemNum; i++) {
+        other = MgItemObjs[i];
         w = other->data;
         if (w->unk54 == 0) {
             continue;
         }
-        dx = other->trans.x - (x + D_800EBE2C_minigame);
+        dx = other->trans.x - (x + MgPushX);
         dy = other->trans.y - y;
-        dz = other->trans.z - (z + D_800EC5D8_minigame);
+        dz = other->trans.z - (z + MgPushZ);
         flat = 100.0f;
         if (w->height != 0.0f && other->trans.y <= y && y <= other->trans.y + w->height) {
             flat = HuSqrtf(dx * dx + dz * dz) - (radius + w->radius);
@@ -929,36 +929,36 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                     if (!(work->flags & 0x200)) {
                         flat = MgDirDot(sindf(work->angle), cosdf(work->angle), dx, dz);
                         if (work->flags & 0x10) {
-                            MgPlayerThrow(obj, D_800EB768_minigame);
+                            MgPlayerThrow(obj, MgSpeedWalk);
                         }
                         if (flat > 0.0f) {
                             MgPlayerMotionSet(obj, 9);
-                            work->speed = -D_800EB760_minigame;
+                            work->speed = -MgSpeedMax;
                         } else {
                             MgPlayerMotionSet(obj, 0xA);
-                            work->speed = D_800EB760_minigame;
+                            work->speed = MgSpeedMax;
                         }
-                        work->velY = -D_800EB744_minigame * 0.7f;
+                        work->velY = -MgJumpSpeed * 0.7f;
                         work->noHitTimer = 0x69;
                         MgPlayerEffectPlay(obj, 5, other->trans.x, y, other->trans.z, 0.0f, atan2df(dx, dz) + 180.0f);
                         MgPlayerSePlay(work, 8);
                         omVibrate(work->player, 0x14, 0, 0x14);
                     }
                 } else {
-                    D_800EC288_minigame++;
+                    mgBlinkHoldCnt++;
                 }
             } else if (w->flags & 0x20) {
                 if (!(w->flags & 0x10)) {
                     dist = HuSqrtf(dx * dx + dy * dy + dz * dz) - (w->radius + work->radius);
                     if (dist < 0.0f) {
                         if (w->velY < 1000.0f) {
-                            w->velY = -D_800EB744_minigame * 0.6f;
+                            w->velY = -MgJumpSpeed * 0.6f;
                             if (MgDirDot(sindf(w->angle), cosdf(w->angle), dx, dz) < 0.0f) {
-                                w->speed = -D_800EB76C_minigame;
+                                w->speed = -MgSpeedSlow;
                             } else {
-                                w->speed = D_800EB76C_minigame;
+                                w->speed = MgSpeedSlow;
                             }
-                        } else if (w->speed == D_800EB770_minigame) {
+                        } else if (w->speed == MgSpeedStop) {
                             if (work->velY != 1000.0f) {
                                 MgPlayerStumble(obj, dx, dz);
                                 MgPlayerSePlay2(work, 9);
@@ -975,7 +975,7 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                     }
                 }
             } else if (work->noHitTimer != 0) {
-                D_800EC288_minigame++;
+                mgBlinkHoldCnt++;
             } else {
                 MgItemGet(obj, other);
             }
@@ -985,15 +985,15 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     if (work->flags & 0x400) {
         return 0;
     }
-    for (i = 0; i < D_800EC280_minigame; i++) {
-        other = D_800EC598_minigame[i];
+    for (i = 0; i < MgPlayerNum; i++) {
+        other = MgPlayerObjs[i];
         w = other->data;
         if (work == w) {
             continue;
         }
-        dx = other->trans.x - (x + D_800EBE2C_minigame);
+        dx = other->trans.x - (x + MgPushX);
         dy = other->trans.y + w->radius - y;
-        dz = other->trans.z - (z + D_800EC5D8_minigame);
+        dz = other->trans.z - (z + MgPushZ);
         if (w->flags & 0x400) {
             continue;
         }
@@ -1010,15 +1010,15 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                                     MgPlayerSquashStart(other, 1);
                                     MgPlayerMotionSet(other, 0x1E);
                                     if (w->flags & 0x10) {
-                                        MgPlayerThrow(other, D_800EB76C_minigame);
+                                        MgPlayerThrow(other, MgSpeedSlow);
                                     }
                                 }
                                 w->velY = work->velY;
-                                w->speed = D_800EB770_minigame;
+                                w->speed = MgSpeedStop;
                                 MgPlayerStumble(obj, dx, dz);
                                 MgPlayerSePlay2(work, 9);
                             } else {
-                                if (D_800EB735_minigame == 1) {
+                                if (MgKnockbackF == 1) {
                                     MgPlayerKnockbackPair(obj, other);
                                 } else {
                                     MgPlayerPushAdd(dx, dz, HuSqrtf(dx * dx + dz * dz) - (w->radius + work->radius));
@@ -1030,17 +1030,17 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                                 if (!(w->flags & 0x200)) {
                                     MgPlayerEffectPlay(obj, 6, x, y, z, -90.0f, 0.0f);
                                     if (w->flags & 0x10) {
-                                        MgPlayerThrow(other, D_800EB76C_minigame);
+                                        MgPlayerThrow(other, MgSpeedSlow);
                                     }
                                 }
                                 if (w->velY < 0.0f) {
                                     w->velY = 0.0f;
                                 }
-                                w->speed = D_800EB770_minigame;
+                                w->speed = MgSpeedStop;
                                 MgPlayerStumble(obj, dx, dz);
                                 MgPlayerSePlay2(work, 9);
                             } else {
-                                if (D_800EB735_minigame == 1) {
+                                if (MgKnockbackF == 1) {
                                     MgPlayerKnockbackPair(obj, other);
                                 } else {
                                     MgPlayerPushAdd(dx, dz, HuSqrtf(dx * dx + dz * dz) - (w->radius + work->radius));
@@ -1063,7 +1063,7 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                                     MgPlayerSquashStart(other, 2);
                                 }
                                 if (w->flags & 0x10) {
-                                    MgPlayerThrow(other, D_800EB76C_minigame);
+                                    MgPlayerThrow(other, MgSpeedSlow);
                                 }
                             }
                             MgPlayerStumble(obj, dx, dz);
@@ -1073,7 +1073,7 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                             return 2;
                         }
                         MgPlayerStumble(obj, dx, dz);
-                        work->velY = -D_800EB744_minigame * 0.6f;
+                        work->velY = -MgJumpSpeed * 0.6f;
                         work->speed = work->speed * 0.5;
                         MgPlayerSePlay2(work, 9);
                         omVibrate(work->player, 2, 3, 10);
@@ -1081,7 +1081,7 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                     }
                 } else if (work->velY != 1000.0f && w->velY != 1000.0f) {
                     if (work->noHitTimer != 0 || w->noHitTimer != 0) {
-                        if (D_800EB735_minigame == 1) {
+                        if (MgKnockbackF == 1) {
                             MgPlayerKnockbackPair(obj, other);
                             omVibrate(work->player, 2, 3, 10);
                             return 0;
@@ -1100,7 +1100,7 @@ s32 MgPlayerPlayerCollide(omObjData *obj, f32 x, f32 y, f32 z) {
                     MgPlayerSePlay2(work, 9);
                 }
             } else if (flat < 0.0f) {
-                if (D_800EB735_minigame == 1) {
+                if (MgKnockbackF == 1) {
                     MgPlayerKnockbackPair(obj, other);
                 } else {
                     MgPlayerPushAdd(dx, dz, flat);
@@ -1134,10 +1134,10 @@ void MgPlayerPushFace(omObjData *obj) {
     f32 max = work->radius;
     f32 rot;
 
-    if (HuSqrtf(D_800EBE2C_minigame * D_800EBE2C_minigame + D_800EC5D8_minigame * D_800EC5D8_minigame) > max || fabs(D_800EBE2C_minigame) > max || fabs(D_800EC5D8_minigame) > max) {
+    if (HuSqrtf(MgPushX * MgPushX + MgPushZ * MgPushZ) > max || fabs(MgPushX) > max || fabs(MgPushZ) > max) {
         rot = work->rot;
-        D_800EBE2C_minigame = -sindf(rot) * work->speed;
-        D_800EC5D8_minigame = -cosdf(rot) * work->speed;
+        MgPushX = -sindf(rot) * work->speed;
+        MgPushZ = -cosdf(rot) * work->speed;
     }
 }
 
@@ -1168,12 +1168,12 @@ s32 MgMeshWallCollide(omObjData *obj, s16 *indices, MinigameVtx16 *verts, Miniga
     s32 side;
     s32 result;
 
-    center.pos.x = start.pos.x = ball->pos.x + D_800EBE2C_minigame;
+    center.pos.x = start.pos.x = ball->pos.x + MgPushX;
     center.pos.y = start.pos.y = ball->pos.y;
-    center.pos.z = start.pos.z = ball->pos.z + D_800EC5D8_minigame;
+    center.pos.z = start.pos.z = ball->pos.z + MgPushZ;
     start.radius = ball->radius;
     face = indices - 1;
-    side = func_800DA054_minigame(&start, face);
+    side = MgSphereFaceHitSide(&start, face);
     if (side == 0) {
         return 0;
     }
@@ -1205,16 +1205,16 @@ s32 MgMeshWallCollide(omObjData *obj, s16 *indices, MinigameVtx16 *verts, Miniga
     }
     if (result == 1) {
         MgWallPosSet(hit.x, hit.y, hit.z);
-        HuVecFaceNormal(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &D_800EC298_minigame[D_800EB736_minigame]);
-        D_800EB736_minigame++;
+        HuVecFaceNormal(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &MgWallNormals[MgWallHitNum]);
+        MgWallHitNum++;
         dx = hit.x - center.pos.x;
         dz = hit.z - center.pos.z;
         speed = start.radius - HuSqrtf(dx * dx + dz * dz);
         if (side > 0) {
-            if (MgTriInsideCheck(&D_800EBDD0_minigame, indices - 1, verts) < 0) {
-                dir.x = D_800EBDD0_minigame.x - center.pos.x;
-                dir.y = D_800EBDD0_minigame.y - center.pos.y;
-                dir.z = D_800EBDD0_minigame.z - center.pos.z;
+            if (MgTriInsideCheck(&MgPlayerPrevPos, indices - 1, verts) < 0) {
+                dir.x = MgPlayerPrevPos.x - center.pos.x;
+                dir.y = MgPlayerPrevPos.y - center.pos.y;
+                dir.z = MgPlayerPrevPos.z - center.pos.z;
                 HuVecNormalizeCheck(&dir);
                 if (MgFaceInsideCheck(&center.pos, indices - 1, verts, &dir) == result) {
                     speed = HuSqrtf(dx * dx + dz * dz) + start.radius;
@@ -1235,8 +1235,8 @@ s32 MgTriInsideCheck(Vec *, s16 *, MinigameVtx16 *);
 void MgPlayerPushAdd(f32 x, f32 z, f32 speed);
 void MgWallPosSet(f32 x, f32 y, f32 z);
 
-extern f32 D_800EC240_minigame[];
-extern f32 D_800EBE30_minigame[];
+extern f32 MgObjMtx[];
+extern f32 MgObjMtxInv[];
 void MgMtxMultVec(f32 *, MinigameE048CEntry *);
 
 // Same, for a mesh with a transform.
@@ -1254,12 +1254,12 @@ s32 MgMeshWallCollideMtx(omObjData *obj, s16 *indices, MinigameVtx16 *verts, Min
     s32 side;
     s32 result;
 
-    center.pos.x = start.pos.x = path->pos.x + D_800EBE2C_minigame;
+    center.pos.x = start.pos.x = path->pos.x + MgPushX;
     center.pos.y = start.pos.y = path->pos.y;
-    center.pos.z = start.pos.z = path->pos.z + D_800EC5D8_minigame;
+    center.pos.z = start.pos.z = path->pos.z + MgPushZ;
     start.radius = center.radius = path->radius;
     face = indices - 1;
-    side = func_800DA054_minigame(&start, face);
+    side = MgSphereFaceHitSide(&start, face);
     if (side == 0) {
         return 0;
     }
@@ -1290,21 +1290,21 @@ s32 MgMeshWallCollideMtx(omObjData *obj, s16 *indices, MinigameVtx16 *verts, Min
         result = ColTriangleNearest(tri, &center.pos, start.radius, &hit);
     }
     if (result == 1) {
-        center.pos.x = path[1].pos.x + D_800EBE2C_minigame;
+        center.pos.x = path[1].pos.x + MgPushX;
         center.pos.y = path[1].pos.y;
-        center.pos.z = path[1].pos.z + D_800EC5D8_minigame;
-        MgMtxMultVec(D_800EC240_minigame, &hit);
+        center.pos.z = path[1].pos.z + MgPushZ;
+        MgMtxMultVec(MgObjMtx, &hit);
         MgWallPosSet(hit.x, hit.y, hit.z);
-        HuVecFaceNormal(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &D_800EC298_minigame[D_800EB736_minigame]);
-        D_800EB736_minigame++;
+        HuVecFaceNormal(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &MgWallNormals[MgWallHitNum]);
+        MgWallHitNum++;
         dx = hit.x - center.pos.x;
         dz = hit.z - center.pos.z;
         speed = start.radius - HuSqrtf(dx * dx + dz * dz);
         if (side > 0) {
-            start.pos.x = D_800EBDD0_minigame.x;
-            start.pos.y = D_800EBDD0_minigame.y;
-            start.pos.z = D_800EBDD0_minigame.z;
-            MgMtxMultVec(D_800EBE30_minigame, &start.pos);
+            start.pos.x = MgPlayerPrevPos.x;
+            start.pos.y = MgPlayerPrevPos.y;
+            start.pos.z = MgPlayerPrevPos.z;
+            MgMtxMultVec(MgObjMtxInv, &start.pos);
             if (MgTriInsideCheck(&start.pos, indices - 1, verts) < 0) {
                 dir.x = start.pos.x - center.pos.x;
                 dir.y = start.pos.y - center.pos.y;
@@ -1336,7 +1336,7 @@ typedef struct MinigameBoxWork {
     /* 0xAC */ f32 z1;
 } MinigameBoxWork;
 
-extern f32 D_800EC240_minigame[];
+extern f32 MgObjMtx[];
 void MgWallPosSet(f32 x, f32 y, f32 z);
 void MgWallNormalSet(f32 x, f32 y, f32 z);
 void MgPlayerPushAdd(f32 x, f32 z, f32 speed);
@@ -1344,7 +1344,7 @@ void MgMtxMultVec(f32 *, MinigameE048CEntry *);
 
 // Collides with a box-shaped object.
 void MgBoxCollide(omObjData *obj, f32 *pos, f32 *world) {
-    s32 i = D_800EB736_minigame;
+    s32 i = MgWallHitNum;
     MinigameBoxWork *work = obj->data;
     f32 x = work->x0 + pos[3];
     f32 z = work->z0 + pos[3];
@@ -1355,52 +1355,52 @@ void MgBoxCollide(omObjData *obj, f32 *pos, f32 *world) {
     if (pos[0] <= x) {
         MgWallPosSet(work->x0, pos[1], pos[2]);
         MgWallNormalSet(1.0f, 0.0f, 0.0f);
-        D_800EB736_minigame++;
+        MgWallHitNum++;
     }
     if (pos[0] >= minX) {
         MgWallPosSet(work->x1, pos[1], pos[2]);
         MgWallNormalSet(-1.0f, 0.0f, 0.0f);
-        D_800EB736_minigame++;
+        MgWallHitNum++;
     }
     if (pos[2] <= z) {
         MgWallPosSet(pos[0], pos[1], work->z0);
         MgWallNormalSet(0.0f, 0.0f, 1.0f);
-        D_800EB736_minigame++;
+        MgWallHitNum++;
     }
     if (pos[2] >= minZ) {
         MgWallPosSet(pos[0], pos[1], work->z1);
         MgWallNormalSet(0.0f, 0.0f, -1.0f);
-        D_800EB736_minigame++;
+        MgWallHitNum++;
     }
-    if (i == D_800EB736_minigame) {
+    if (i == MgWallHitNum) {
         half = pos[3] * 0.5f;
         if (pos[0] <= x - half) {
             MgWallPosSet(work->x0, pos[1], pos[2]);
             MgWallNormalSet(1.0f, 0.0f, 0.0f);
-            D_800EB736_minigame++;
+            MgWallHitNum++;
         }
         if (pos[0] >= minX + half) {
             MgWallPosSet(work->x1, pos[1], pos[2]);
             MgWallNormalSet(-1.0f, 0.0f, 0.0f);
-            D_800EB736_minigame++;
+            MgWallHitNum++;
         }
         if (pos[2] <= z - half) {
             MgWallPosSet(pos[0], pos[1], work->z0);
             MgWallNormalSet(0.0f, 0.0f, 1.0f);
-            D_800EB736_minigame++;
+            MgWallHitNum++;
         }
         if (pos[2] >= minZ + half) {
             MgWallPosSet(pos[0], pos[1], work->z1);
             MgWallNormalSet(0.0f, 0.0f, -1.0f);
-            D_800EB736_minigame++;
+            MgWallHitNum++;
         }
     }
-    for (; i < D_800EB736_minigame; i++) {
-        x = D_800EBEB8_minigame[i].x - pos[0];
-        z = D_800EBEB8_minigame[i].z - pos[2];
+    for (; i < MgWallHitNum; i++) {
+        x = MgWallHitPos[i].x - pos[0];
+        z = MgWallHitPos[i].z - pos[2];
         MgPlayerPushAdd(-x, -z, pos[3] - HuSqrtf(x * x + z * z));
         if (obj->trans.x != 0.0f || obj->trans.y != 0.0f || obj->trans.z != 0.0f || obj->rot.x != 0.0f || obj->rot.y != 0.0f || obj->rot.z != 0.0f) {
-            MgMtxMultVec(D_800EC240_minigame, &D_800EBEB8_minigame[i]);
+            MgMtxMultVec(MgObjMtx, &MgWallHitPos[i]);
         }
     }
 }
@@ -1421,7 +1421,7 @@ void MgCircleInCollide(omObjData *obj, f32 *pos) {
         HuVecNormalizeCheck(&dir);
         MgWallPosSet(pos[0] * dir.x, pos[1], pos[2] * dir.z);
         MgWallNormalSet(-pos[0], 0.0f, -pos[2]);
-        D_800EB736_minigame++;
+        MgWallHitNum++;
     }
 }
 
@@ -1443,7 +1443,7 @@ void MgCylinderCollide(omObjData *obj, f32 *pos, f32 half) {
             HuVecNormalizeCheck(&dir);
             MgWallPosSet(-pos[0] * dir.x, pos[1], -pos[2] * dir.z);
             MgWallNormalSet(pos[0], 0.0f, pos[2]);
-            D_800EB736_minigame++;
+            MgWallHitNum++;
         }
     }
 }
@@ -1463,7 +1463,7 @@ s32 MgBoxTouchCheck(f32 *pos, MinigameBoxWork *work) {
             if (HuSqrtf(dx * dx + dz * dz) - pos[3] < 0.0f) {
                 MgWallPosSet(work->x0, y, work->z0);
                 MgWallNormalSet(x - work->x0, 0.0f, z - work->z0);
-                D_800EB736_minigame++;
+                MgWallHitNum++;
                 return 0;
             }
         } else if (z >= work->z1) {
@@ -1471,7 +1471,7 @@ s32 MgBoxTouchCheck(f32 *pos, MinigameBoxWork *work) {
             if (HuSqrtf(dx * dx + dz * dz) - pos[3] < 0.0f) {
                 MgWallPosSet(work->x0, y, work->z1);
                 MgWallNormalSet(x - work->x0, 0.0f, z - work->z1);
-                D_800EB736_minigame++;
+                MgWallHitNum++;
                 return 0;
             }
         }
@@ -1482,7 +1482,7 @@ s32 MgBoxTouchCheck(f32 *pos, MinigameBoxWork *work) {
             if (HuSqrtf(dx * dx + dz * dz) - pos[3] < 0.0f) {
                 MgWallPosSet(work->x1, y, work->z0);
                 MgWallNormalSet(x - work->x1, 0.0f, z - work->z0);
-                D_800EB736_minigame++;
+                MgWallHitNum++;
                 return 0;
             }
         } else if (z >= work->z1) {
@@ -1490,7 +1490,7 @@ s32 MgBoxTouchCheck(f32 *pos, MinigameBoxWork *work) {
             if (HuSqrtf(dx * dx + dz * dz) - pos[3] < 0.0f) {
                 MgWallPosSet(work->x1, y, work->z1);
                 MgWallNormalSet(x - work->x1, 0.0f, z - work->z1);
-                D_800EB736_minigame++;
+                MgWallHitNum++;
                 return 0;
             }
         }
@@ -1498,7 +1498,7 @@ s32 MgBoxTouchCheck(f32 *pos, MinigameBoxWork *work) {
     return 1;
 }
 
-extern f32 D_800EC240_minigame[];
+extern f32 MgObjMtx[];
 void MgWallPosSet(f32 x, f32 y, f32 z);
 void MgWallNormalSet(f32 x, f32 y, f32 z);
 void MgPlayerPushAdd(f32 x, f32 z, f32 speed);
@@ -1507,7 +1507,7 @@ s32 MgBoxTouchCheck(f32 *, MinigameBoxWork *);
 
 // Pushes a player out of a box's sides.
 void MgBoxWallCollide(omObjData *obj, f32 *pos, f32 *world, f32 height) {
-    s32 i = D_800EB736_minigame;
+    s32 i = MgWallHitNum;
     MinigameBoxWork *work = obj->data;
     f32 x = pos[0];
     f32 z = pos[2];
@@ -1533,7 +1533,7 @@ void MgBoxWallCollide(omObjData *obj, f32 *pos, f32 *world, f32 height) {
                         }
                         MgWallPosSet(edgeX, pos[1], pos[2]);
                         MgWallNormalSet(-1.0f, 0.0f, 0.0f);
-                        D_800EB736_minigame++;
+                        MgWallHitNum++;
                     }
                 } else if (x <= maxX && x >= work->x1) {
                     if (work->z0 <= pos[2] && pos[2] <= work->z1) {
@@ -1543,7 +1543,7 @@ void MgBoxWallCollide(omObjData *obj, f32 *pos, f32 *world, f32 height) {
                         }
                         MgWallPosSet(edgeX, pos[1], pos[2]);
                         MgWallNormalSet(1.0f, 0.0f, 0.0f);
-                        D_800EB736_minigame++;
+                        MgWallHitNum++;
                     }
                 } else if (minZ <= z && z <= work->z0) {
                     if (work->x0 <= pos[0] && pos[0] <= work->x1) {
@@ -1553,7 +1553,7 @@ void MgBoxWallCollide(omObjData *obj, f32 *pos, f32 *world, f32 height) {
                         }
                         MgWallPosSet(pos[0], pos[1], edgeZ);
                         MgWallNormalSet(0.0f, 0.0f, -1.0f);
-                        D_800EB736_minigame++;
+                        MgWallHitNum++;
                     }
                 } else if (z <= maxZ && z >= work->z1) {
                     if (work->x0 <= pos[0] && pos[0] <= work->x1) {
@@ -1563,16 +1563,16 @@ void MgBoxWallCollide(omObjData *obj, f32 *pos, f32 *world, f32 height) {
                         }
                         MgWallPosSet(pos[0], pos[1], edgeZ);
                         MgWallNormalSet(0.0f, 0.0f, 1.0f);
-                        D_800EB736_minigame++;
+                        MgWallHitNum++;
                     }
                 }
             }
-            for (; i < D_800EB736_minigame; i++) {
+            for (; i < MgWallHitNum; i++) {
                 if (obj->trans.x != 0.0f || obj->trans.y != 0.0f || obj->trans.z != 0.0f || obj->rot.x != 0.0f || obj->rot.y != 0.0f || obj->rot.z != 0.0f) {
-                    MgMtxMultVec(D_800EC240_minigame, &D_800EBEB8_minigame[i]);
+                    MgMtxMultVec(MgObjMtx, &MgWallHitPos[i]);
                 }
-                minX = D_800EBEB8_minigame[i].x - world[0];
-                minZ = D_800EBEB8_minigame[i].z - world[2];
+                minX = MgWallHitPos[i].x - world[0];
+                minZ = MgWallHitPos[i].z - world[2];
                 MgPlayerPushAdd(minX, minZ, HuSqrtf(minX * minX + minZ * minZ) - pos[3]);
             }
         }
@@ -1593,7 +1593,7 @@ void MgPlayerBump(omObjData *obj, Vec *pos, f32 speed) {
     f32 rate;
     s32 i;
 
-    if (D_800EB736_minigame != 0) {
+    if (MgWallHitNum != 0) {
         work = obj->data;
         if (work->unk52 == 0) {
             cur = work->speed;
@@ -1609,24 +1609,24 @@ void MgPlayerBump(omObjData *obj, Vec *pos, f32 speed) {
         if (work->velY != 1000.0f) {
             power *= work->airSpeedScale;
         }
-        for (i = 0; i < D_800EB736_minigame; i++) {
-            dx = D_800EBEB8_minigame[i].x - pos->x;
-            dy = D_800EBEB8_minigame[i].y - pos->y;
-            dz = D_800EBEB8_minigame[i].z - pos->z;
+        for (i = 0; i < MgWallHitNum; i++) {
+            dx = MgWallHitPos[i].x - pos->x;
+            dy = MgWallHitPos[i].y - pos->y;
+            dz = MgWallHitPos[i].z - pos->z;
             HuSqrtf(dx * dx + dy * dy + dz * dz);
-            vx = sindf(work->angle) * power + D_800EBE2C_minigame;
-            vz = cosdf(work->angle) * power + D_800EC5D8_minigame;
-            if (MgDirDot(vx, vz, dx, dz) > 0.9f && work->velY != 1000.0f && work->speed > D_800EB764_minigame) {
+            vx = sindf(work->angle) * power + MgPushX;
+            vz = cosdf(work->angle) * power + MgPushZ;
+            if (MgDirDot(vx, vz, dx, dz) > 0.9f && work->velY != 1000.0f && work->speed > MgSpeedRun) {
                 limit = work->speed;
                 if (work->flags & 6) {
                     limit *= 0.6f;
                 }
                 limit *= work->airSpeedScale * work->speedScale * 0.98f;
-                if (HuSqrtf(D_800EBE2C_minigame * D_800EBE2C_minigame + D_800EC5D8_minigame * D_800EC5D8_minigame) < limit) {
+                if (HuSqrtf(MgPushX * MgPushX + MgPushZ * MgPushZ) < limit) {
                     if (work->flags & 8) {
-                        work->speed = -D_800EB760_minigame;
+                        work->speed = -MgSpeedMax;
                     } else {
-                        work->speed = -D_800EB76C_minigame;
+                        work->speed = -MgSpeedSlow;
                     }
                     MgPlayerMotionSet(obj, 0x1E);
                     MgPlayerSePlay(work, 7);
@@ -1644,7 +1644,7 @@ void MgPlayerBump(omObjData *obj, Vec *pos, f32 speed) {
     }
 }
 
-extern s8 D_800EC286_minigame;
+extern s8 MgWallHitAttr;
 void MgCircleInCollide(omObjData *, f32 *);
 void MgCylinderCollide(omObjData *, f32 *, f32);
 s32 MgMeshWallCollide(omObjData *, s16 *, MinigameVtx16 *, MinigameSphere *);
@@ -1667,82 +1667,82 @@ s8 MgPlayerWallCheck(omObjData *obj, f32 *pos, f32 speed) {
     center[1] = work->height / 2.0f + pos[1];
     center[2] = pos[2];
     center[3] = pos[3];
-    D_800EC286_minigame = -1;
-    D_800EB736_minigame = 0;
+    MgWallHitAttr = -1;
+    MgWallHitNum = 0;
     count = 0;
-    if (!(work->hitFlags[D_800EB734_minigame] & 1)) {
-        target = D_800EC1C0_minigame[D_800EB734_minigame];
+    if (!(work->hitFlags[MgStageObjNo] & 1)) {
+        target = MgFloorObjs[MgStageObjNo];
         wall = target->data;
         if (wall->flags & 8) {
-            center[0] += D_800EBE2C_minigame;
-            center[1] += D_800EC5D8_minigame;
+            center[0] += MgPushX;
+            center[1] += MgPushZ;
             MgBoxCollide(target, center, center);
         } else if (wall->flags & 0x10) {
-            center[0] += D_800EBE2C_minigame;
-            center[1] += D_800EC5D8_minigame;
+            center[0] += MgPushX;
+            center[1] += MgPushZ;
             MgBoxWallCollide(target, center, center, work->height / 2.0f);
         } else if (wall->flags & 0x20) {
-            center[0] += D_800EBE2C_minigame;
-            center[1] += D_800EC5D8_minigame;
+            center[0] += MgPushX;
+            center[1] += MgPushZ;
             MgCircleInCollide(target, center);
         } else if (wall->flags & 0x40) {
-            center[0] += D_800EBE2C_minigame;
-            center[1] += D_800EC5D8_minigame;
+            center[0] += MgPushX;
+            center[1] += MgPushZ;
             MgCylinderCollide(target, center, work->height / 2.0f);
         } else if (!(wall->flags & 2)) {
-            Hu3DGridHitCheck(D_800EC1C0_minigame[D_800EB734_minigame]->model[0], D_800EBEB0_minigame, MgMeshWallCollide, center);
+            Hu3DGridHitCheck(MgFloorObjs[MgStageObjNo]->model[0], MgFaceList, MgMeshWallCollide, center);
         }
-        if (count != D_800EB736_minigame) {
-            D_800EC286_minigame = wall->attr;
+        if (count != MgWallHitNum) {
+            MgWallHitAttr = wall->attr;
         }
     }
-    for (i = 0; i < D_800EBE28_minigame; i++) {
-        target = D_800EC1C0_minigame[i];
+    for (i = 0; i < MgFloorObjNum; i++) {
+        target = MgFloorObjs[i];
         wall = target->data;
-        if (i == D_800EB734_minigame || (wall->flags & 2) || (work->hitFlags[i] & 1)) {
+        if (i == MgStageObjNo || (wall->flags & 2) || (work->hitFlags[i] & 1)) {
             continue;
         }
-        count = D_800EB736_minigame;
+        count = MgWallHitNum;
         local[0] = world[0] = pos[0];
         local[1] = world[1] = work->height / 2.0f + pos[1];
         local[2] = world[2] = pos[2];
         local[3] = center[3] = pos[3];
-        MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, local, target);
+        MgObjMtxInvGet(MgObjMtx, MgObjMtxInv, local, target);
         if ((wall->flags & 4) && !MgAreaCheckMargin(HmfModelData[target->model[0]].hmf->unk60, local, work->radius)) {
             continue;
         }
         if (wall->flags & 8) {
-            local[0] += D_800EBE2C_minigame;
-            local[1] += D_800EC5D8_minigame;
+            local[0] += MgPushX;
+            local[1] += MgPushZ;
             MgBoxCollide(target, local, world);
         } else if (wall->flags & 0x10) {
-            local[0] += D_800EBE2C_minigame;
-            local[1] += D_800EC5D8_minigame;
+            local[0] += MgPushX;
+            local[1] += MgPushZ;
             MgBoxWallCollide(target, local, world, work->height / 2.0f);
         } else if (wall->flags & 0x20) {
-            local[0] += D_800EBE2C_minigame;
-            local[1] += D_800EC5D8_minigame;
+            local[0] += MgPushX;
+            local[1] += MgPushZ;
             MgCircleInCollide(target, local);
         } else if (wall->flags & 0x40) {
-            local[0] += D_800EBE2C_minigame;
-            local[1] += D_800EC5D8_minigame;
+            local[0] += MgPushX;
+            local[1] += MgPushZ;
             MgCylinderCollide(target, local, work->height / 2.0f);
         } else {
-            Hu3DGridHitCheck(D_800EC1C0_minigame[i]->model[0], D_800EBEB0_minigame, MgMeshWallCollideMtx, local);
+            Hu3DGridHitCheck(MgFloorObjs[i]->model[0], MgFaceList, MgMeshWallCollideMtx, local);
         }
-        if (count != D_800EB736_minigame) {
-            D_800EC286_minigame = wall->attr;
-            MgMtxRotVec(D_800EC240_minigame, &D_800EC298_minigame[D_800EB736_minigame - 1]);
+        if (count != MgWallHitNum) {
+            MgWallHitAttr = wall->attr;
+            MgMtxRotVec(MgObjMtx, &MgWallNormals[MgWallHitNum - 1]);
         }
     }
-    center[0] = pos[0] + D_800EBE2C_minigame;
+    center[0] = pos[0] + MgPushX;
     center[1] = work->height / 2.0f + pos[1];
-    center[2] = pos[2] + D_800EC5D8_minigame;
+    center[2] = pos[2] + MgPushZ;
     center[3] = pos[3];
-    if (MgWallBumpCheck(D_800EC286_minigame) == 1) {
+    if (MgWallBumpCheck(MgWallHitAttr) == 1) {
         MgPlayerBump(obj, (Vec *)center, speed);
     }
-    return D_800EC286_minigame;
+    return MgWallHitAttr;
 }
 
 // Tilts a fast-moving player to the floor normal.
@@ -1753,7 +1753,7 @@ void MgPlayerTiltUpdate(omObjData *obj, Vec *normal) {
     f32 tiltX;
     f32 tiltZ;
 
-    if (work->speed > D_800EB764_minigame) {
+    if (work->speed > MgSpeedRun) {
         angleX = -(atan2df(normal->y, normal->z) - 90.0f);
         angleZ = atan2df(normal->y, normal->x) - 90.0f;
         tiltX = work->tiltX;
@@ -1794,16 +1794,16 @@ void MgPlayerTiltUpdate(omObjData *obj, Vec *normal) {
 
 // Remembers the position at the start of the frame.
 void MgPlayerPosSave(omObjData *obj) {
-    D_800EBDD0_minigame.x = obj->trans.x;
-    D_800EBDD0_minigame.y = obj->trans.y;
-    D_800EBDD0_minigame.z = obj->trans.z;
+    MgPlayerPrevPos.x = obj->trans.x;
+    MgPlayerPrevPos.y = obj->trans.y;
+    MgPlayerPrevPos.z = obj->trans.z;
 }
 
-extern u16 D_800EC288_minigame;
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
-extern f32 D_800EB770_minigame;
-extern f32 D_800EB774_minigame;
+extern u16 mgBlinkHoldCnt;
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
+extern f32 MgSpeedStop;
+extern f32 MgFallTimeMax;
 f32 HuAngleWrap(f32);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 f32 MgPlayerSpeedStepGet(f32);
@@ -1865,16 +1865,16 @@ void MgPlayerMain(omObjData *obj) {
     MgPlayerPosSave(obj);
     model = obj->model[0];
     startFall = work->velY;
-    D_800EC5D8_minigame = 0.0f;
-    D_800EBE2C_minigame = 0.0f;
-    D_800EC288_minigame = 0;
-    D_800EC286_minigame = work->wallAttr = -1;
+    MgPushZ = 0.0f;
+    MgPushX = 0.0f;
+    mgBlinkHoldCnt = 0;
+    MgWallHitAttr = work->wallAttr = -1;
     if (work->startFunc != NULL) {
         work->startFunc(obj);
     }
     if (MgFlowStateGet() == 2 && pad >= 0 && !(work->flags & 1)) {
-        stickX = D_800CBB6E_main[pad];
-        stickY = D_800D20A1_main[pad];
+        stickX = HuPadStkX[pad];
+        stickY = HuPadStkY[pad];
         if (stickX > 60) {
             stickX = 60;
         }
@@ -1889,8 +1889,8 @@ void MgPlayerMain(omObjData *obj) {
         }
         MgStickClamp(&stickX, &stickY);
         if (!(work->flags & 6)) {
-            buttons = D_800D5558_main[pad];
-            held = D_800CDA7C_main[pad];
+            buttons = HuPadBtnDown[pad];
+            held = HuPadBtn[pad];
         } else {
             held = 0;
             buttons = 0;
@@ -1912,18 +1912,18 @@ void MgPlayerMain(omObjData *obj) {
         } else {
             f32 fall = work->velY;
 
-            if (fall > D_800EB774_minigame) {
-                fall = D_800EB774_minigame;
+            if (fall > MgFallTimeMax) {
+                fall = MgFallTimeMax;
             }
             newY = y + FALL_STEP(fall);
-            work->velY += D_800EB748_minigame;
+            work->velY += MgGravity;
             if (MgPlayerMotionSet(obj, 6) == 1) {
                 MgPlayerSePlay(work, 3);
                 state = 0;
             }
             y = MgFloorFallCheck(obj, x, newY, z, y);
             if (work->velY == 1000.0f) {
-                other = D_800EC1C0_minigame[work->floorBox];
+                other = MgFloorObjs[work->floorBox];
                 if (((MinigameSurfaceWork *)other->data)->type == 2) {
                     MgPlayerSink(obj, x, other->trans.y, z);
                 }
@@ -1942,19 +1942,19 @@ void MgPlayerMain(omObjData *obj) {
         }
         left = work->dizzyTimer - 0x34;
         if (left < 0) {
-            work->speed = D_800EB770_minigame;
+            work->speed = MgSpeedStop;
             obj->rot.y = 0.0f;
         } else {
             obj->rot.y = HuAngleWrap(work->dizzyTimer * 45.0f);
-            if (work->speed < D_800EB770_minigame) {
-                work->speed += D_800EB740_minigame * 0.2f;
-                if (work->speed >= D_800EB770_minigame) {
-                    work->speed = D_800EB770_minigame;
+            if (work->speed < MgSpeedStop) {
+                work->speed += MgFriction * 0.2f;
+                if (work->speed >= MgSpeedStop) {
+                    work->speed = MgSpeedStop;
                 }
-            } else if (work->speed >= D_800EB770_minigame) {
-                work->speed += -D_800EB740_minigame * 0.2f;
-                if (work->speed <= D_800EB770_minigame) {
-                    work->speed = D_800EB770_minigame;
+            } else if (work->speed >= MgSpeedStop) {
+                work->speed += -MgFriction * 0.2f;
+                if (work->speed <= MgSpeedStop) {
+                    work->speed = MgSpeedStop;
                 }
             }
         }
@@ -1969,7 +1969,7 @@ void MgPlayerMain(omObjData *obj) {
             if (buttons & 0x8000) {
                 MgPlayerButtonA(obj, work);
             }
-        } else if (work->speed == D_800EB770_minigame) {
+        } else if (work->speed == MgSpeedStop) {
             if (flags & 0x400) {
                 MgPlayerMotionSet(obj, 0x21);
             } else if (flags & 0x10) {
@@ -1981,26 +1981,26 @@ void MgPlayerMain(omObjData *obj) {
             } else {
                 MgPlayerMotionSet(obj, 0);
             }
-        } else if (work->speed < D_800EB770_minigame) {
-            work->speed += D_800EB740_minigame * 2.0f;
-            if (work->speed >= D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+        } else if (work->speed < MgSpeedStop) {
+            work->speed += MgFriction * 2.0f;
+            if (work->speed >= MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
-        } else if (work->speed >= D_800EB770_minigame) {
-            work->speed += -D_800EB740_minigame * 2.0f;
-            if (work->speed <= D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+        } else if (work->speed >= MgSpeedStop) {
+            work->speed += -MgFriction * 2.0f;
+            if (work->speed <= MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
         }
         fall = work->velY;
         if (fall == 1000.0f) {
             if (flags & 0x10) {
-                if (work->speed > D_800EB760_minigame) {
-                    work->angle += -(f32)stickX / D_800EB750_minigame;
+                if (work->speed > MgSpeedMax) {
+                    work->angle += -(f32)stickX / MgTurnDiv;
                 } else {
-                    f32 step = work->speed <= D_800EB76C_minigame ? D_800EB76C_minigame : work->speed;
+                    f32 step = work->speed <= MgSpeedSlow ? MgSpeedSlow : work->speed;
 
-                    work->angle += -(stickX / D_800EB750_minigame) * (step / D_800EB760_minigame);
+                    work->angle += -(stickX / MgTurnDiv) * (step / MgSpeedMax);
                 }
             }
             newY = MgFloorStandCheck(obj, work->angle, x, y, z);
@@ -2008,14 +2008,14 @@ void MgPlayerMain(omObjData *obj) {
                 y = newY;
             }
         } else {
-            if (fall > D_800EB774_minigame) {
-                fall = D_800EB774_minigame;
+            if (fall > MgFallTimeMax) {
+                fall = MgFallTimeMax;
             }
             newY = y + FALL_STEP(fall);
-            work->velY += D_800EB748_minigame;
+            work->velY += MgGravity;
             y = MgFloorFallCheck(obj, x, newY, z, y);
             if (work->velY == 1000.0f) {
-                other = D_800EC1C0_minigame[work->floorBox];
+                other = MgFloorObjs[work->floorBox];
                 if (((MinigameSurfaceWork *)other->data)->type == 2) {
                     MgPlayerSink(obj, x, other->trans.y, z);
                 } else if (flags & 0x10) {
@@ -2041,23 +2041,23 @@ void MgPlayerMain(omObjData *obj) {
             work->angle += 25.0f;
             if (frame >= 14.0f) {
                 MgPlayerMotionSet(obj, 1);
-                work->speed = D_800EB76C_minigame;
+                work->speed = MgSpeedSlow;
                 MgPlayerSePlay(work, 1);
             }
         } else if (frame >= 10.0f) {
-            if (STICK_MOVED && work->speed < D_800EB76C_minigame) {
+            if (STICK_MOVED && work->speed < MgSpeedSlow) {
                 if (MgDirDot(stickX, -stickY, sindf(work->angle), cosdf(work->angle)) < 0.0f) {
                     MgPlayerMotionSet(obj, 0x20);
                 }
             }
-            if (frame >= 15.0f && work->speed < D_800EB76C_minigame) {
+            if (frame >= 15.0f && work->speed < MgSpeedSlow) {
                 if (STICK_MOVED) {
-                    if (work->speed < D_800EB76C_minigame) {
+                    if (work->speed < MgSpeedSlow) {
                         if (MgDirDot(stickX, -stickY, sindf(work->angle), cosdf(work->angle)) < 0.0f) {
                             MgPlayerMotionSet(obj, 0x20);
                         } else {
                             MgPlayerMotionSet(obj, 2);
-                            work->speed = D_800EB764_minigame;
+                            work->speed = MgSpeedRun;
                             MgPlayerSePlay(work, 1);
                         }
                     }
@@ -2067,20 +2067,20 @@ void MgPlayerMain(omObjData *obj) {
             }
         }
         if (work->floorBox >= 0) {
-            step = ((MinigameSurfaceWork *)D_800EC1C0_minigame[work->floorBox]->data)->slowdown;
+            step = ((MinigameSurfaceWork *)MgFloorObjs[work->floorBox]->data)->slowdown;
         } else {
-            step = D_800EB740_minigame;
+            step = MgFriction;
         }
         step *= 2.0f;
-        if (work->speed < D_800EB770_minigame) {
+        if (work->speed < MgSpeedStop) {
             work->speed += step;
-            if (work->speed >= D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+            if (work->speed >= MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
-        } else if (work->speed >= D_800EB770_minigame) {
+        } else if (work->speed >= MgSpeedStop) {
             work->speed -= step;
-            if (work->speed <= D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+            if (work->speed <= MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
         }
         newY = MgFloorStandCheck(obj, work->angle, x, y, z);
@@ -2105,20 +2105,20 @@ void MgPlayerMain(omObjData *obj) {
         fall = work->velY;
         if (!(flags & 0x300)) {
             if (((frame > 5.0f) & (frame < 7.0f)) && !(held & 0x8000) && (!(work->flags & 8) & (fall < 0.0f))) {
-                work->velY = -D_800EB744_minigame * 0.2f;
+                work->velY = -MgJumpSpeed * 0.2f;
             }
             if (STICK_MOVED) {
                 f32 len;
 
-                D_800EBE2C_minigame = stickX / D_800EB74C_minigame * work->speedScale;
-                D_800EC5D8_minigame = -(f32)stickY / D_800EB74C_minigame * work->speedScale;
-                len = HuSqrtf(D_800EBE2C_minigame * D_800EBE2C_minigame + D_800EC5D8_minigame * D_800EC5D8_minigame);
-                angle = atan2df(D_800EBE2C_minigame, D_800EC5D8_minigame) + work->cameraYaw;
-                D_800EBE2C_minigame = sindf(angle) * len;
-                D_800EC5D8_minigame = cosdf(angle) * len;
+                MgPushX = stickX / MgAirStickDiv * work->speedScale;
+                MgPushZ = -(f32)stickY / MgAirStickDiv * work->speedScale;
+                len = HuSqrtf(MgPushX * MgPushX + MgPushZ * MgPushZ);
+                angle = atan2df(MgPushX, MgPushZ) + work->cameraYaw;
+                MgPushX = sindf(angle) * len;
+                MgPushZ = cosdf(angle) * len;
                 if (work->flags & 8) {
-                    D_800EBE2C_minigame *= 0.2f;
-                    D_800EC5D8_minigame *= 0.2f;
+                    MgPushX *= 0.2f;
+                    MgPushZ *= 0.2f;
                 }
             }
             if (buttons & 0x4000) {
@@ -2127,21 +2127,21 @@ void MgPlayerMain(omObjData *obj) {
             if ((buttons & 0x2000) && !(work->flags & 8)) {
                 MgPlayerHipDrop(obj, work);
             }
-            if (fall > D_800EB774_minigame) {
-                fall = D_800EB774_minigame;
+            if (fall > MgFallTimeMax) {
+                fall = MgFallTimeMax;
             }
             newY = y + FALL_STEP(fall);
-            work->velY += D_800EB748_minigame;
+            work->velY += MgGravity;
         } else {
-            if (fall > D_800EB774_minigame) {
-                fall = D_800EB774_minigame;
+            if (fall > MgFallTimeMax) {
+                fall = MgFallTimeMax;
             }
             if (frame > 26.0f) {
                 newY = y + FALL_STEP(fall);
-                work->velY += D_800EB748_minigame * 2.0f;
+                work->velY += MgGravity * 2.0f;
             } else if (flags & 0x100) {
                 newY = y + FALL_STEP(fall);
-                work->velY += D_800EB748_minigame / 2.0f;
+                work->velY += MgGravity / 2.0f;
             } else {
                 newY = y;
             }
@@ -2151,7 +2151,7 @@ void MgPlayerMain(omObjData *obj) {
         }
         y = MgFloorFallCheck(obj, x, newY, z, y);
         if (work->velY == 1000.0f) {
-            other = D_800EC1C0_minigame[work->floorBox];
+            other = MgFloorObjs[work->floorBox];
             floor = other->data;
             if (floor->type == 2) {
                 MgPlayerSink(obj, x, other->trans.y, z);
@@ -2169,15 +2169,15 @@ void MgPlayerMain(omObjData *obj) {
     } else if (flags & 0xC0) {
         MgPlayerActionUpdateCall(obj, flags, x, y, z);
         if (work->velY == 1000.0f) {
-            if (work->speed < D_800EB770_minigame) {
-                work->speed += D_800EB740_minigame * 2.0f;
-                if (work->speed > D_800EB770_minigame) {
-                    work->speed = D_800EB770_minigame;
+            if (work->speed < MgSpeedStop) {
+                work->speed += MgFriction * 2.0f;
+                if (work->speed > MgSpeedStop) {
+                    work->speed = MgSpeedStop;
                 }
-            } else if (work->speed > D_800EB770_minigame) {
-                work->speed += -D_800EB740_minigame * 2.0f;
-                if (work->speed < D_800EB770_minigame) {
-                    work->speed = D_800EB770_minigame;
+            } else if (work->speed > MgSpeedStop) {
+                work->speed += -MgFriction * 2.0f;
+                if (work->speed < MgSpeedStop) {
+                    work->speed = MgSpeedStop;
                 }
             }
             newY = MgFloorStandCheck(obj, work->angle, x, y, z);
@@ -2188,8 +2188,8 @@ void MgPlayerMain(omObjData *obj) {
             f32 frame;
             f32 fall = work->velY;
 
-            if (fall > D_800EB774_minigame) {
-                fall = D_800EB774_minigame;
+            if (fall > MgFallTimeMax) {
+                fall = MgFallTimeMax;
             }
             frame = Hu3DMotionShiftTimeGet(model);
             if (frame == -1.0f) {
@@ -2197,22 +2197,22 @@ void MgPlayerMain(omObjData *obj) {
             }
             newY = y + FALL_STEP(fall);
             if (frame > 30.0f) {
-                work->velY += D_800EB748_minigame * 2.0f;
+                work->velY += MgGravity * 2.0f;
             } else {
-                work->velY += D_800EB748_minigame / 2.0f;
+                work->velY += MgGravity / 2.0f;
             }
             y = MgFloorFallCheck(obj, x, newY, z, y);
             if (work->velY == 1000.0f) {
-                other = D_800EC1C0_minigame[work->floorBox];
+                other = MgFloorObjs[work->floorBox];
                 if (((MinigameSurfaceWork *)other->data)->type == 2) {
                     MgPlayerSink(obj, x, other->trans.y, z);
                 } else if (abs(stickX) < 8 && abs(stickY) < 8) {
-                    work->speed = D_800EB770_minigame;
+                    work->speed = MgSpeedStop;
                     MgPlayerMotionSet(obj, 0x15);
                     MgPlayerSePlay(work, 4);
                 } else {
                     MgPlayerMotionSet(obj, 1);
-                    work->speed = D_800EB768_minigame;
+                    work->speed = MgSpeedWalk;
                     MgPlayerSePlay(work, 1);
                 }
             }
@@ -2223,14 +2223,14 @@ void MgPlayerMain(omObjData *obj) {
         s16 dirX = packed >> 16;
         s16 dirY = packed;
 
-        speed = HuSqrtf(dirX * dirX + dirY * dirY) / D_800EB75C_minigame;
+        speed = HuSqrtf(dirX * dirX + dirY * dirY) / MgStickSpeedDiv;
         if (work->floorBox >= 0) {
-            MinigameSurfaceWork *surface = D_800EC1C0_minigame[work->floorBox]->data;
+            MinigameSurfaceWork *surface = MgFloorObjs[work->floorBox]->data;
 
             if (surface->grip != 0.0f) {
                 work->speed += speed / surface->grip;
             } else {
-                work->speed += speed / D_800EB73C_minigame;
+                work->speed += speed / MgAccelDiv;
             }
             if (stickX | stickY) {
                 work->speed -= surface->slowdown;
@@ -2238,19 +2238,19 @@ void MgPlayerMain(omObjData *obj) {
                 work->speed += -surface->slowdown * 3.0f;
             }
         } else {
-            work->speed += speed / D_800EB73C_minigame;
+            work->speed += speed / MgAccelDiv;
             if (stickX | stickY) {
-                work->speed -= D_800EB740_minigame;
+                work->speed -= MgFriction;
             } else {
-                work->speed += -D_800EB740_minigame * 3.0f;
+                work->speed += -MgFriction * 3.0f;
             }
         }
         speed = MgPlayerSpeedStepGet(speed);
         if (work->speed > speed) {
             work->speed = speed;
         }
-        if (work->speed < D_800EB770_minigame) {
-            work->speed = D_800EB770_minigame;
+        if (work->speed < MgSpeedStop) {
+            work->speed = MgSpeedStop;
         }
         if (abs(dirX) >= 9 || abs(dirY) >= 9) {
             work->angle = atan2df(dirX, -dirY) + work->cameraYaw;
@@ -2268,9 +2268,9 @@ void MgPlayerMain(omObjData *obj) {
                     f32 dy = stickY - dirY;
 
                     if (HuSqrtf(dx * dx + dy * dy) > 65.0f) {
-                        if (fabs(work->speed) >= D_800EB764_minigame) {
+                        if (fabs(work->speed) >= MgSpeedRun) {
                             MgPlayerMotionSet(obj, 0x11);
-                            work->speed = D_800EB768_minigame;
+                            work->speed = MgSpeedWalk;
                             MgPlayerSePlay(work, 2);
                             fxX = x + sindf(work->angle) * 70.0f;
                             fxZ = z + cosdf(work->angle) * 70.0f;
@@ -2278,16 +2278,16 @@ void MgPlayerMain(omObjData *obj) {
                                                    work->angle + 180.0f);
                         }
                     } else if (HuSqrtf(dirX * dirX + dirY * dirY) > 43.0f && abs(stickX) < 8 && abs(stickY) < 8) {
-                        if (fabs(work->speed) >= D_800EB764_minigame) {
+                        if (fabs(work->speed) >= MgSpeedRun) {
                             MgPlayerMotionSet(obj, 0x11);
-                            work->speed = D_800EB768_minigame;
+                            work->speed = MgSpeedWalk;
                             MgPlayerSePlay(work, 2);
                             fxX = x + sindf(work->angle) * 70.0f;
                             fxZ = z + cosdf(work->angle) * 70.0f;
                             MgPlayerEffectPlay(obj, 4, fxX, y, fxZ, 0.0f,
                                                    work->angle + 180.0f);
                         }
-                    } else if (work->speed == D_800EB770_minigame) {
+                    } else if (work->speed == MgSpeedStop) {
                         work->spinCount = 0;
                         MgPlayerMotionSet(obj, 0);
                         if (work->soundState > 0) {
@@ -2296,7 +2296,7 @@ void MgPlayerMain(omObjData *obj) {
                             }
                             work->soundState = -1;
                         }
-                    } else if (speed > D_800EB764_minigame) {
+                    } else if (speed > MgSpeedRun) {
                         s16 turn;
 
                         state = 2;
@@ -2340,7 +2340,7 @@ void MgPlayerMain(omObjData *obj) {
                         if (work->runFrames > 200) {
                             work->runFrames = 200;
                         }
-                        if (work->push.x > D_800EB768_minigame || work->push.z > D_800EB768_minigame) {
+                        if (work->push.x > MgSpeedWalk || work->push.z > MgSpeedWalk) {
                             fxX = x - sindf(work->angle) * 20.0f;
                             fxZ = z - cosdf(work->angle) * 20.0f;
                             MgPlayerEffectPlay(obj, 3, fxX, y, fxZ, 0.0f, work->angle);
@@ -2364,21 +2364,21 @@ void MgPlayerMain(omObjData *obj) {
             }
         }
     } else if (flags & 0x20000) {
-        omObjData *ground = D_800EC1C0_minigame[work->floorBox];
+        omObjData *ground = MgFloorObjs[work->floorBox];
 
         y -= 20.0f;
         if (y < ground->trans.y - 75.0f) {
             y = ground->trans.y - 75.0f;
         }
-        if (work->speed > D_800EB770_minigame) {
-            work->speed -= D_800EB740_minigame;
-            if (work->speed <= D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+        if (work->speed > MgSpeedStop) {
+            work->speed -= MgFriction;
+            if (work->speed <= MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
-        } else if (work->speed < D_800EB770_minigame) {
-            work->speed += D_800EB740_minigame;
-            if (work->speed >= D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+        } else if (work->speed < MgSpeedStop) {
+            work->speed += MgFriction;
+            if (work->speed >= MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
         }
         if (obj->model[2] != 0) {
@@ -2391,15 +2391,15 @@ void MgPlayerMain(omObjData *obj) {
         } else {
             MgPlayerSwingRoundUpdate(obj, x, y, z);
         }
-        if (work->speed < D_800EB770_minigame) {
-            work->speed += D_800EB740_minigame * 2.0f;
-            if (work->speed > D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+        if (work->speed < MgSpeedStop) {
+            work->speed += MgFriction * 2.0f;
+            if (work->speed > MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
-        } else if (work->speed > D_800EB770_minigame) {
-            work->speed += -D_800EB740_minigame * 2.0f;
-            if (work->speed < D_800EB770_minigame) {
-                work->speed = D_800EB770_minigame;
+        } else if (work->speed > MgSpeedStop) {
+            work->speed += -MgFriction * 2.0f;
+            if (work->speed < MgSpeedStop) {
+                work->speed = MgSpeedStop;
             }
         }
         newY = MgFloorStandCheck(obj, work->angle, x, y, z);
@@ -2407,7 +2407,7 @@ void MgPlayerMain(omObjData *obj) {
             y = newY;
         }
     } else if (flags & 0x1000) {
-        work->speed = D_800EB770_minigame;
+        work->speed = MgSpeedStop;
     } else if (flags & 0x200000) {
         if (work->moveFunc != NULL) {
             work->moveFunc(obj, &x, &y, &z);
@@ -2423,8 +2423,8 @@ void MgPlayerMain(omObjData *obj) {
     } else {
         speed *= work->speedScale;
     }
-    x += sindf(work->angle) * speed + D_800EBE2C_minigame;
-    z += cosdf(work->angle) * speed + D_800EC5D8_minigame;
+    x += sindf(work->angle) * speed + MgPushX;
+    z += cosdf(work->angle) * speed + MgPushZ;
     HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, work->angle, 0.0f);
     MgObjTransSet(obj, x, y, z);
     if (work->endFunc != NULL) {
@@ -2442,25 +2442,25 @@ void MgPlayerPushAdd(f32 x, f32 z, f32 speed) {
     dir.y = 0.0f;
     dir.z = z;
     HuVecNormalizeCheck(&dir);
-    D_800EBE2C_minigame += speed * dir.x;
-    D_800EC5D8_minigame += speed * dir.z;
+    MgPushX += speed * dir.x;
+    MgPushZ += speed * dir.z;
 }
 
 // Rounds a speed up to one of the fixed walk speeds.
 f32 MgPlayerSpeedStepGet(f32 speed) {
-    if (speed < D_800EB76C_minigame) {
-        return D_800EB76C_minigame;
+    if (speed < MgSpeedSlow) {
+        return MgSpeedSlow;
     }
-    if (speed < D_800EB768_minigame) {
-        return D_800EB768_minigame;
+    if (speed < MgSpeedWalk) {
+        return MgSpeedWalk;
     }
-    if (speed < D_800EB764_minigame) {
-        return D_800EB764_minigame;
+    if (speed < MgSpeedRun) {
+        return MgSpeedRun;
     }
     return speed;
 }
 
-extern f32 D_800EB770_minigame;
+extern f32 MgSpeedStop;
 s32 MgPlayerMotionSet(omObjData *, u16);
 void HmfSprRestart(s16);
 void HmfSprAttrChange(s16, s32, s32);
@@ -2477,7 +2477,7 @@ void MgPlayerSink(omObjData *obj, f32 x, f32 y, f32 z) {
     HmfSprRestart(spr);
     HmfSprAttrChange(spr, 4, 4);
     Hu3DModelPosSet(obj->model[2], x, y, z);
-    work->speed = D_800EB770_minigame;
+    work->speed = MgSpeedStop;
     func_800E1810_minigame();
 }
 
@@ -2492,7 +2492,7 @@ void MgPlayerHitDownUpdate(omObjData *obj) {
         frame = HmfModelData[obj->model[0]].unk40;
     }
     if ((frame >= 28.0f) & (frame <= 29.0f)) {
-        MgPlayerThrow(obj, (work->speed + D_800EB768_minigame) * work->throwScale);
+        MgPlayerThrow(obj, (work->speed + MgSpeedWalk) * work->throwScale);
     }
 }
 
@@ -2522,7 +2522,7 @@ void MgPlayerPunchHitCheck(omObjData *obj, f32 x, f32 y, f32 z) {
         return;
     }
     if (work->noHitTimer != 0) {
-        D_800EC288_minigame++;
+        mgBlinkHoldCnt++;
         return;
     }
     if (work->flags & 0x400) {
@@ -2534,8 +2534,8 @@ void MgPlayerPunchHitCheck(omObjData *obj, f32 x, f32 y, f32 z) {
     py = y;
     pz = z + cosdf(angle) * dist;
     work->punchF = 1;
-    for (i = 0; i < D_800EC280_minigame; i++) {
-        other = D_800EC598_minigame[i];
+    for (i = 0; i < MgPlayerNum; i++) {
+        other = MgPlayerObjs[i];
         otherWork = other->data;
         if (otherWork->stateBits & 0x8C00) {
             continue;
@@ -2563,8 +2563,8 @@ void MgPlayerPunchHitCheck(omObjData *obj, f32 x, f32 y, f32 z) {
         }
     }
     if (!(work->flags & 0x17)) {
-        for (i = 0; i < D_800EC1B8_minigame; i++) {
-            other = D_800EBE70_minigame[i];
+        for (i = 0; i < MgItemNum; i++) {
+            other = MgItemObjs[i];
             otherWork = other->data;
             if (!(otherWork->flags & 0x20)) {
                 continue;
@@ -2573,7 +2573,7 @@ void MgPlayerPunchHitCheck(omObjData *obj, f32 x, f32 y, f32 z) {
                 continue;
             }
             if (work->noHitTimer != 0) {
-                D_800EC288_minigame++;
+                mgBlinkHoldCnt++;
                 continue;
             }
             dx = other->trans.x - px;
@@ -2592,28 +2592,28 @@ void MgPlayerPunchHitCheck(omObjData *obj, f32 x, f32 y, f32 z) {
     pos[1] = py;
     pos[2] = cosdf(angle) * work->radius + obj->trans.z;
     pos[3] = work->reach;
-    work->wallAttr = MgPlayerWallCheck(obj, pos, -D_800EB760_minigame);
-    if (D_800EB736_minigame != 0 && MgWallBumpCheck(D_800EC286_minigame) == 1) {
-        frame = atan2df(D_800EBEB8_minigame[0].x - obj->trans.x, D_800EBEB8_minigame[0].z - obj->trans.z);
+    work->wallAttr = MgPlayerWallCheck(obj, pos, -MgSpeedMax);
+    if (MgWallHitNum != 0 && MgWallBumpCheck(MgWallHitAttr) == 1) {
+        frame = atan2df(MgWallHitPos[0].x - obj->trans.x, MgWallHitPos[0].z - obj->trans.z);
         MgPlayerEffectPlay(obj, 6, px, py, pz, 0.0f, frame + 180.0f);
     }
-    D_800EB736_minigame = 0;
-    D_800EBE2C_minigame = D_800EC5D8_minigame = 0.0f;
+    MgWallHitNum = 0;
+    MgPushX = MgPushZ = 0.0f;
 }
 
 // Stores the current wall's normal.
 void MgWallNormalSet(f32 x, f32 y, f32 z) {
-    D_800EC298_minigame[D_800EB736_minigame].x = x;
-    D_800EC298_minigame[D_800EB736_minigame].y = y;
-    D_800EC298_minigame[D_800EB736_minigame].z = z;
-    HuVecNormalizeCheck(&D_800EC298_minigame[D_800EB736_minigame]);
+    MgWallNormals[MgWallHitNum].x = x;
+    MgWallNormals[MgWallHitNum].y = y;
+    MgWallNormals[MgWallHitNum].z = z;
+    HuVecNormalizeCheck(&MgWallNormals[MgWallHitNum]);
 }
 
 // Stores the current wall's contact point.
 void MgWallPosSet(f32 x, f32 y, f32 z) {
-    D_800EBEB8_minigame[D_800EB736_minigame].x = x;
-    D_800EBEB8_minigame[D_800EB736_minigame].y = y;
-    D_800EBEB8_minigame[D_800EB736_minigame].z = z;
+    MgWallHitPos[MgWallHitNum].x = x;
+    MgWallHitPos[MgWallHitNum].y = y;
+    MgWallHitPos[MgWallHitNum].z = z;
 }
 
 // Debug camera and physics value controls.
@@ -2625,190 +2625,190 @@ void MgDebugCamera(omObjData *obj, s32 player) {
     if (player != 0) {
         return;
     }
-    if (D_800CDA7C_main[player] & 0x10) {
+    if (HuPadBtn[player] & 0x10) {
         CZoom -= 20.0f;
     }
-    if (D_800CDA7C_main[player] & 0x20) {
+    if (HuPadBtn[player] & 0x20) {
         CZoom += 20.0f;
     }
-    if (D_800CDA7C_main[player] & 8) {
+    if (HuPadBtn[player] & 8) {
         CRot.x += 0.3f;
     }
-    if (D_800CDA7C_main[player] & 4) {
+    if (HuPadBtn[player] & 4) {
         CRot.x -= 0.3f;
     }
-    if (D_800CDA7C_main[player] & 1) {
+    if (HuPadBtn[player] & 1) {
         CRot.y += 1.0f;
     }
-    if (D_800CDA7C_main[player] & 2) {
+    if (HuPadBtn[player] & 2) {
         CRot.y -= 1.0f;
     }
-    if (D_800D5558_main[player] & 0x800) {
-        D_800EB780_minigame--;
-    } else if (D_800D5558_main[player] & 0x400) {
-        D_800EB780_minigame++;
+    if (HuPadBtnDown[player] & 0x800) {
+        MgDebugCursor--;
+    } else if (HuPadBtnDown[player] & 0x400) {
+        MgDebugCursor++;
     }
-    if (D_800EB780_minigame < 0) {
-        D_800EB780_minigame = 0;
+    if (MgDebugCursor < 0) {
+        MgDebugCursor = 0;
     }
-    if (D_800EB780_minigame > 0) {
-        D_800EB780_minigame = 0;
+    if (MgDebugCursor > 0) {
+        MgDebugCursor = 0;
     }
-    switch (D_800EB780_minigame) {
+    switch (MgDebugCursor) {
         case 0:
-            if (D_800D5558_main[player] & 0x300) {
-                if (D_800EB73B_minigame != 0) {
-                    D_800EB73B_minigame = 0;
+            if (HuPadBtnDown[player] & 0x300) {
+                if (MgCameraHomingF != 0) {
+                    MgCameraHomingF = 0;
                 } else {
-                    D_800EB73B_minigame = 1;
+                    MgCameraHomingF = 1;
                 }
             }
             break;
         case 2:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB73C_minigame += 0.1f;
+            if (HuPadBtn[player] & 0x100) {
+                MgAccelDiv += 0.1f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB73C_minigame -= 0.1f;
+            if (HuPadBtn[player] & 0x200) {
+                MgAccelDiv -= 0.1f;
             }
-            if (D_800EB73C_minigame > 50.0f) {
-                D_800EB73C_minigame = 50.0f;
+            if (MgAccelDiv > 50.0f) {
+                MgAccelDiv = 50.0f;
             }
-            if (D_800EB73C_minigame < 1.0f) {
-                D_800EB73C_minigame = 1.0f;
+            if (MgAccelDiv < 1.0f) {
+                MgAccelDiv = 1.0f;
             }
             break;
         case 3:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB740_minigame += 0.001f;
+            if (HuPadBtn[player] & 0x100) {
+                MgFriction += 0.001f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB740_minigame -= 0.001f;
+            if (HuPadBtn[player] & 0x200) {
+                MgFriction -= 0.001f;
             }
-            if (D_800EB740_minigame > 0.999f) {
-                D_800EB740_minigame = 0.999f;
+            if (MgFriction > 0.999f) {
+                MgFriction = 0.999f;
             }
-            if (D_800EB740_minigame < 0.001f) {
-                D_800EB740_minigame = 0.001f;
+            if (MgFriction < 0.001f) {
+                MgFriction = 0.001f;
             }
             break;
         case 4:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB744_minigame += 0.01f;
+            if (HuPadBtn[player] & 0x100) {
+                MgJumpSpeed += 0.01f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB744_minigame -= 0.01f;
+            if (HuPadBtn[player] & 0x200) {
+                MgJumpSpeed -= 0.01f;
             }
-            if (D_800EB744_minigame > 2.0f) {
-                D_800EB744_minigame = 2.0f;
+            if (MgJumpSpeed > 2.0f) {
+                MgJumpSpeed = 2.0f;
             }
-            if (D_800EB744_minigame < 0.7f) {
-                D_800EB744_minigame = 0.7f;
+            if (MgJumpSpeed < 0.7f) {
+                MgJumpSpeed = 0.7f;
             }
             break;
         case 5:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB748_minigame += 0.001f;
+            if (HuPadBtn[player] & 0x100) {
+                MgGravity += 0.001f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB748_minigame -= 0.001f;
+            if (HuPadBtn[player] & 0x200) {
+                MgGravity -= 0.001f;
             }
-            if (D_800EB748_minigame > 0.2f) {
-                D_800EB748_minigame = 0.2f;
+            if (MgGravity > 0.2f) {
+                MgGravity = 0.2f;
             }
-            if (D_800EB748_minigame < 0.01f) {
-                D_800EB748_minigame = 0.01f;
+            if (MgGravity < 0.01f) {
+                MgGravity = 0.01f;
             }
             break;
         case 6:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB74C_minigame += 0.1f;
+            if (HuPadBtn[player] & 0x100) {
+                MgAirStickDiv += 0.1f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB74C_minigame -= 0.1f;
+            if (HuPadBtn[player] & 0x200) {
+                MgAirStickDiv -= 0.1f;
             }
-            if (D_800EB74C_minigame > 30.0f) {
-                D_800EB74C_minigame = 30.0f;
+            if (MgAirStickDiv > 30.0f) {
+                MgAirStickDiv = 30.0f;
             }
-            if (D_800EB74C_minigame < 0.0f) {
-                D_800EB74C_minigame = 0.0f;
+            if (MgAirStickDiv < 0.0f) {
+                MgAirStickDiv = 0.0f;
             }
             break;
         case 7:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB750_minigame += 0.1f;
+            if (HuPadBtn[player] & 0x100) {
+                MgTurnDiv += 0.1f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB750_minigame -= 0.1f;
+            if (HuPadBtn[player] & 0x200) {
+                MgTurnDiv -= 0.1f;
             }
-            if (D_800EB750_minigame > 100.0f) {
-                D_800EB750_minigame = 100.0f;
+            if (MgTurnDiv > 100.0f) {
+                MgTurnDiv = 100.0f;
             }
-            if (D_800EB750_minigame < 20.0f) {
-                D_800EB750_minigame = 20.0f;
+            if (MgTurnDiv < 20.0f) {
+                MgTurnDiv = 20.0f;
             }
             break;
         case 8:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB760_minigame += 0.1f;
+            if (HuPadBtn[player] & 0x100) {
+                MgSpeedMax += 0.1f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB760_minigame -= 0.1f;
+            if (HuPadBtn[player] & 0x200) {
+                MgSpeedMax -= 0.1f;
             }
-            if (D_800EB760_minigame > 30.0f) {
-                D_800EB760_minigame = 30.0f;
+            if (MgSpeedMax > 30.0f) {
+                MgSpeedMax = 30.0f;
             }
-            if (D_800EB760_minigame < 10.0f) {
-                D_800EB760_minigame = 10.0f;
+            if (MgSpeedMax < 10.0f) {
+                MgSpeedMax = 10.0f;
             }
-            D_800EB76C_minigame = D_800EB760_minigame / 4.0f;
-            D_800EB768_minigame = D_800EB760_minigame / 2.0f;
-            D_800EB764_minigame = D_800EB76C_minigame * 3.0f;
-            D_800EB75C_minigame = 60.0f / D_800EB760_minigame;
+            MgSpeedSlow = MgSpeedMax / 4.0f;
+            MgSpeedWalk = MgSpeedMax / 2.0f;
+            MgSpeedRun = MgSpeedSlow * 3.0f;
+            MgStickSpeedDiv = 60.0f / MgSpeedMax;
             break;
         case 9:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB754_minigame += 0.1f;
+            if (HuPadBtn[player] & 0x100) {
+                MgPlayerRadiusDebug += 0.1f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB754_minigame -= 0.1f;
+            if (HuPadBtn[player] & 0x200) {
+                MgPlayerRadiusDebug -= 0.1f;
             }
-            if (D_800EB754_minigame > 100.0f) {
-                D_800EB754_minigame = 100.0f;
+            if (MgPlayerRadiusDebug > 100.0f) {
+                MgPlayerRadiusDebug = 100.0f;
             }
-            if (D_800EB754_minigame < 40.0f) {
-                D_800EB754_minigame = 40.0f;
+            if (MgPlayerRadiusDebug < 40.0f) {
+                MgPlayerRadiusDebug = 40.0f;
             }
-            for (i = 0; i < D_800EC280_minigame; i++) {
-                work = D_800EC598_minigame[i]->data;
-                work->radius = D_800EB754_minigame;
+            for (i = 0; i < MgPlayerNum; i++) {
+                work = MgPlayerObjs[i]->data;
+                work->radius = MgPlayerRadiusDebug;
             }
             break;
         case 10:
-            if (D_800CDA7C_main[player] & 0x100) {
-                D_800EB758_minigame += 0.1f;
+            if (HuPadBtn[player] & 0x100) {
+                MgPlayerReachDebug += 0.1f;
             }
-            if (D_800CDA7C_main[player] & 0x200) {
-                D_800EB758_minigame -= 0.1f;
+            if (HuPadBtn[player] & 0x200) {
+                MgPlayerReachDebug -= 0.1f;
             }
-            if (D_800EB758_minigame > 100.0f) {
-                D_800EB758_minigame = 100.0f;
+            if (MgPlayerReachDebug > 100.0f) {
+                MgPlayerReachDebug = 100.0f;
             }
-            if (D_800EB758_minigame < 10.0f) {
-                D_800EB758_minigame = 40.0f;
+            if (MgPlayerReachDebug < 10.0f) {
+                MgPlayerReachDebug = 40.0f;
             }
-            for (i = 0; i < D_800EC280_minigame; i++) {
-                work = D_800EC598_minigame[i]->data;
-                work->reach = D_800EB758_minigame;
+            for (i = 0; i < MgPlayerNum; i++) {
+                work = MgPlayerObjs[i]->data;
+                work->reach = MgPlayerReachDebug;
             }
             break;
     }
     fontcolor = 15;
-    sprintf(D_800D5218_main, "*");
-    print8(16, (D_800EB780_minigame + 2) * 8, D_800D5218_main);
-    sprintf(D_800D5218_main, "CAMERA :[%s]", D_800EB73B_minigame ? "HOMING" : "LOCK");
-    print8(24, 16, D_800D5218_main);
-    if (D_800EB73B_minigame) {
+    sprintf(omDbgStrBuf, "*");
+    print8(16, (MgDebugCursor + 2) * 8, omDbgStrBuf);
+    sprintf(omDbgStrBuf, "CAMERA :[%s]", MgCameraHomingF ? "HOMING" : "LOCK");
+    print8(24, 16, omDbgStrBuf);
+    if (MgCameraHomingF) {
         y = HmfModelData[obj->model[1]].pos.y;
         if (y != Center.y) {
             y = Center.y + (y - Center.y) / 20.0f;

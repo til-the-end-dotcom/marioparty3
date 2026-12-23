@@ -3,9 +3,9 @@
 
 void threeDoorMonty_MainInit(omObjData *obj);
 void threeDoorMonty_ViewInit(void);
-extern s16 D_800EBE28_minigame;
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
+extern s16 MgFloorObjNum;
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
 extern const s16 threeDoorMonty_SoundList[];
 
 void threeDoorMonty_TimeDigitInit(omObjData *);
@@ -45,10 +45,10 @@ extern u8 threeDoorMonty_Step;
 
 void threeDoorMonty_ObjectSetup(void);
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void threeDoorMonty_ExitWait(omObjData *obj);
 
@@ -136,10 +136,10 @@ void threeDoorMonty_SlotsInit(void) {
 
 // Clear a computer player's controller input.
 void threeDoorMonty_ComPadClear(s32 player) {
-    D_800CDA7C_main[GwPlayer[player].pad] = 0;
-    D_800D5558_main[GwPlayer[player].pad] = 0;
-    D_800CBB6E_main[GwPlayer[player].pad] = 0;
-    D_800D20A1_main[GwPlayer[player].pad] = 0;
+    HuPadBtn[GwPlayer[player].pad] = 0;
+    HuPadBtnDown[GwPlayer[player].pad] = 0;
+    HuPadStkX[GwPlayer[player].pad] = 0;
+    HuPadStkY[GwPlayer[player].pad] = 0;
 }
 
 // Debug print of a camera zoom and angle.
@@ -166,57 +166,57 @@ void threeDoorMonty_CameraDebug(s32 cameraNo) {
         osSyncPrintf("\n ConNo False! \n");
         return;
     }
-    if (D_800CDA7C_main[no] & 0x400) {
+    if (HuPadBtn[no] & 0x400) {
         for (i = 0; i < 3; i++) {
             CRotM[i].x = threeDoorMonty_AngleAdd(CRotM[i].x, 1.0f);
         }
     }
-    if (D_800CDA7C_main[no] & 0x800) {
+    if (HuPadBtn[no] & 0x800) {
         for (i = 0; i < 3; i++) {
             CRotM[i].x = threeDoorMonty_AngleAdd(CRotM[i].x, -1.0f);
         }
     }
-    if (D_800CDA7C_main[no] & 0x200) {
+    if (HuPadBtn[no] & 0x200) {
         for (i = 0; i < 3; i++) {
             CRotM[i].y = threeDoorMonty_AngleAdd(CRotM[i].y, 1.0f);
         }
     }
-    if (D_800CDA7C_main[no] & 0x100) {
+    if (HuPadBtn[no] & 0x100) {
         for (i = 0; i < 3; i++) {
             CRotM[i].y = threeDoorMonty_AngleAdd(CRotM[i].y, -1.0f);
         }
     }
-    if ((u16)D_800CDA7C_main[no] & 0x8000) {
+    if ((u16)HuPadBtn[no] & 0x8000) {
         for (i = 0; i < 3; i++) {
             CZoomM[i] += 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 0x4000) {
+    if (HuPadBtn[no] & 0x4000) {
         for (i = 0; i < 3; i++) {
             CZoomM[i] -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 2) {
+    if (HuPadBtn[no] & 2) {
         for (i = 0; i < 3; i++) {
             CenterM[i].x -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 1) {
+    if (HuPadBtn[no] & 1) {
         for (i = 0; i < 3; i++) {
             CenterM[i].x += 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 8) {
+    if (HuPadBtn[no] & 8) {
         for (i = 0; i < 3; i++) {
             CenterM[i].y += 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 4) {
+    if (HuPadBtn[no] & 4) {
         for (i = 0; i < 3; i++) {
             CenterM[i].y -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 0x2000) {
+    if (HuPadBtn[no] & 0x2000) {
         osSyncPrintf("\n");
         for (i = 0; i < 3; i++) {
             osSyncPrintf("CameraNo / %d   Zoom / %f\n", i, CZoomM[i]);
@@ -514,7 +514,7 @@ typedef struct ThreeDoorScroll {
     /* 0x18 */ f32 scroll;
 } ThreeDoorScroll;
 extern ThreeDoorScroll threeDoorMonty_Water;
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 u16 omPauseChk(void);
 void Hu3DModelObjTexScrollSet(s16 model, f32 scroll, s32 arg2, u16 arg3, u16 arg4, char *name, s32 arg6);
 
@@ -522,7 +522,7 @@ void Hu3DModelObjTexScrollSet(s16 model, f32 scroll, s32 arg2, u16 arg3, u16 arg
 void threeDoorMonty_WaterUpdate(omObjData *obj) {
     ThreeDoorScroll *scroll = &threeDoorMonty_Water;
 
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         threeDoorMonty_WaterScroll += 0.05f;
     }
     Hu3DModelObjTexScrollSet(obj->model[0], scroll->scroll, 0, threeDoorMonty_WaterAnim[0], threeDoorMonty_WaterAnim[1], "dammy-castle_ground1_2", 0);
@@ -1159,7 +1159,7 @@ void threeDoorMonty_PictureUpdate(omObjData *obj) {
                 }
                 threeDoorMonty_DoorSoundCount = 3;
             }
-            if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
                 threeDoorMonty_StepDone = 5;
             }
             break;
@@ -1369,21 +1369,21 @@ void threeDoorMonty_ComButtonSet(omObjData *obj) {
     if (press != 0) {
         switch (action) {
             case 0:
-                D_800D5558_main[obj->work[3]] |= 0x2000;
+                HuPadBtnDown[obj->work[3]] |= 0x2000;
                 break;
             case 1:
-                D_800D5558_main[obj->work[3]] |= 0x4000;
+                HuPadBtnDown[obj->work[3]] |= 0x4000;
                 break;
             case 2:
-                D_800D5558_main[obj->work[3]] |= 0x8000;
+                HuPadBtnDown[obj->work[3]] |= 0x8000;
                 break;
             default:
                 if (door == 0) {
-                    D_800D5558_main[obj->work[3]] |= 0x2000;
+                    HuPadBtnDown[obj->work[3]] |= 0x2000;
                 } else if (door == 1) {
-                    D_800D5558_main[obj->work[3]] |= 0x4000;
+                    HuPadBtnDown[obj->work[3]] |= 0x4000;
                 } else if (door == 2) {
-                    D_800D5558_main[obj->work[3]] |= 0x8000;
+                    HuPadBtnDown[obj->work[3]] |= 0x8000;
                 }
                 break;
         }
@@ -1406,7 +1406,7 @@ void threeDoorMonty_PlayerChoose(omObjData *obj) {
         }
     }
     if (player->door == -1) {
-        if (D_800D5558_main[obj->work[3]] & 0x8000) {
+        if (HuPadBtnDown[obj->work[3]] & 0x8000) {
             player->time = (s16)threeDoorMonty_ElapsedTime >= 34 ? threeDoorMonty_ElapsedTime - (u8)(rand8() % 3) * 10 : threeDoorMonty_ElapsedTime;
             threeDoorMonty_MotionShift(obj, 4, 0, 3, 0, &player->motion);
             Hu3DModelAttrChange(obj->model[2], 4, 0);
@@ -1414,7 +1414,7 @@ void threeDoorMonty_PlayerChoose(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[4], 4, 4);
             player->door = 2;
         }
-        if (D_800D5558_main[obj->work[3]] & 0x4000) {
+        if (HuPadBtnDown[obj->work[3]] & 0x4000) {
             player->time = (s16)threeDoorMonty_ElapsedTime >= 34 ? threeDoorMonty_ElapsedTime - (u8)(rand8() % 3) * 10 : threeDoorMonty_ElapsedTime;
             threeDoorMonty_MotionShift(obj, 4, 0, 3, 0, &player->motion);
             Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -1422,7 +1422,7 @@ void threeDoorMonty_PlayerChoose(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[4], 4, 4);
             player->door = 1;
         }
-        if (D_800D5558_main[obj->work[3]] & 0x2000) {
+        if (HuPadBtnDown[obj->work[3]] & 0x2000) {
             player->time = (s16)threeDoorMonty_ElapsedTime >= 34 ? threeDoorMonty_ElapsedTime - (u8)(rand8() % 3) * 10 : threeDoorMonty_ElapsedTime;
             threeDoorMonty_MotionShift(obj, 4, 0, 3, 0, &player->motion);
             Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -1585,7 +1585,7 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                                 CharFXPlayPlayer(0x286, obj->work[0]);
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
-                            if (player->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                                 player->outKind = 10;
                             }
                         }
@@ -1600,7 +1600,7 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                                 CharFXPlayPlayer(0x286, obj->work[0]);
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
-                            if (player->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                                 player->outKind = 10;
                             }
                         }
@@ -1671,7 +1671,7 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
                         check:
-                            if (player->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                                 player->outKind = 10;
                             }
                         }
@@ -1692,7 +1692,7 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
 }
 
 void Hu3DModelHookSet(s16, s16, char *);
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 threeDoorMonty_SignModelFile[];
 
 // Load one player's character, shadow and signs.
@@ -1701,7 +1701,7 @@ void threeDoorMonty_PlayerInit(omObjData *obj) {
     s8 chr = GwPlayer[obj->work[0]].chr;
     s16 i;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2A9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2A9);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
@@ -2092,7 +2092,7 @@ void threeDoorMonty_ExitWait(omObjData *obj) {
 
 // Leave early when asked to.
 void threeDoorMonty_QuitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = threeDoorMonty_ExitWait;
         HuAudSeqFadeOut(30);
@@ -2135,7 +2135,7 @@ void threeDoorMonty_MainUpdate(omObjData *obj) {
             if ((u8)threeDoorMonty_StepDone == 3) {
                 threeDoorMonty_StepSet(4);
                 threeDoorMonty_RevealState = 0;
-                D_800D6A58_main = 1;
+                omPauseDisableF = 1;
             } else {
                 threeDoorMonty_StepTime++;
             }
@@ -2159,7 +2159,7 @@ void threeDoorMonty_MainUpdate(omObjData *obj) {
                 threeDoorMonty_AllChosen = 0;
                 GMesTimerEnd();
                 threeDoorMonty_StepSet(7);
-                D_800D6A58_main = 0;
+                omPauseDisableF = 0;
             } else {
                 threeDoorMonty_StepTime--;
                 threeDoorMonty_ElapsedTime += 33;
@@ -2322,9 +2322,9 @@ void threeDoorMonty_ObjectSetup(void) {
     HmfLightDirSet(1, 0.0f, 90.0f, 560.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, 0.0f, 90.0f, 560.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(threeDoorMonty_SoundList, 0);
     GMesPreload(threeDoorMonty_SoundList, 1);
     omAddObj(0x3E8, 0, 0, -1, threeDoorMonty_MainInit);

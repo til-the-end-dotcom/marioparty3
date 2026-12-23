@@ -65,10 +65,10 @@ void pipeCleaners_ClearFrames(void) {
 
 // Clears one player's controller input.
 void pipeCleaners_ClearInput(s32 playerNo) {
-    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
-    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
-    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
-    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
+    HuPadBtn[GwPlayer[playerNo].pad] = 0;
+    HuPadBtnDown[GwPlayer[playerNo].pad] = 0;
+    HuPadStkX[GwPlayer[playerNo].pad] = 0;
+    HuPadStkY[GwPlayer[playerNo].pad] = 0;
 }
 
 // Keeps the two screen frame sprites in place.
@@ -124,7 +124,7 @@ void pipeCleaners_CreateScenery(void) {
 void pipeCleaners_ShowBurst(s32 index) {
     s16 id = pipeCleaners_BurstModels[index];
 
-    Hu3DModelAttrChange(D_800CBB60_main[id].model, 4, 0);
+    Hu3DModelAttrChange(HmfSprData[id].model, 4, 0);
     HmfSprAttrChange(id, 1, 0);
 }
 
@@ -143,12 +143,12 @@ void pipeCleaners_InitBurst(omObjData *obj) {
     id = HmfSprModelCreate((void *)-1, 0x2A4, 16);
     HmfSprColorSet(id, 255, 255, 255);
     HmfSprAttrChange(id, 1, 1);
-    D_800CBB60_main[(s16)id].unk02 = tex;
-    Hu3DModelAttrChange(D_800CBB60_main[(s16)id].model, 4, 4);
-    Hu3DModelPosSet(D_800CBB60_main[(s16)id].model, -60.0f, 180.0f, 0.0f);
-    Hu3DModelScaleSet(D_800CBB60_main[(s16)id].model, 3.0f, 3.0f, 3.0f);
-    Hu3DMotionAttrChange(D_800CBB60_main[(s16)id].model, 2, 2);
-    Hu3DModelCameraSet(D_800CBB60_main[(s16)id].model, 1 << obj->work[0]);
+    HmfSprData[(s16)id].unk02 = tex;
+    Hu3DModelAttrChange(HmfSprData[(s16)id].model, 4, 4);
+    Hu3DModelPosSet(HmfSprData[(s16)id].model, -60.0f, 180.0f, 0.0f);
+    Hu3DModelScaleSet(HmfSprData[(s16)id].model, 3.0f, 3.0f, 3.0f);
+    Hu3DMotionAttrChange(HmfSprData[(s16)id].model, 2, 2);
+    Hu3DModelCameraSet(HmfSprData[(s16)id].model, 1 << obj->work[0]);
     *slot = id;
     obj->func = pipeCleaners_UpdateBurst;
 }
@@ -226,17 +226,17 @@ void pipeCleaners_CreateHitEffects(void) {
 void pipeCleaners_ComPress(omObjData *obj, s32 dir) {
     dir &= 3;
     if (dir == 0) {
-        D_800D5558_main[GwPlayer[obj->work[0]].pad] = 0x4000;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = 60;
+        HuPadBtnDown[GwPlayer[obj->work[0]].pad] = 0x4000;
+        HuPadStkY[GwPlayer[obj->work[0]].pad] = 60;
     } else if (dir == 1) {
-        D_800D5558_main[GwPlayer[obj->work[0]].pad] = 0x8000;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = 60;
+        HuPadBtnDown[GwPlayer[obj->work[0]].pad] = 0x8000;
+        HuPadStkY[GwPlayer[obj->work[0]].pad] = 60;
     } else if (dir == 2) {
-        D_800D5558_main[GwPlayer[obj->work[0]].pad] = 0x4000;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -60;
+        HuPadBtnDown[GwPlayer[obj->work[0]].pad] = 0x4000;
+        HuPadStkY[GwPlayer[obj->work[0]].pad] = -60;
     } else if (dir == 3) {
-        D_800D5558_main[GwPlayer[obj->work[0]].pad] = 0x8000;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -60;
+        HuPadBtnDown[GwPlayer[obj->work[0]].pad] = 0x8000;
+        HuPadStkY[GwPlayer[obj->work[0]].pad] = -60;
     }
 }
 
@@ -416,7 +416,7 @@ void pipeCleaners_HideBucket(omObjData *obj, PipeCleanersPlayer *player) {
 
 // Win motion, voice and face.
 void pipeCleaners_PlayWin(PipeCleanersPlayer *player) {
-    s32 voice = D_800A178C_main[GwPlayer[player->obj->work[0]].chr][0];
+    s32 voice = CharModelFileTbl[GwPlayer[player->obj->work[0]].chr][0];
 
     pipeCleaners_SetMotion(player->obj, 5);
     Hu3DMotionAttrChange(player->obj->model[0], 2, 2);
@@ -439,16 +439,16 @@ void pipeCleaners_PlayLose(PipeCleanersPlayer *player) {
 void pipeCleaners_CheckSwing(omObjData *obj) {
     PipeCleanersPlayer *player = &pipeCleaners_Players[obj->work[0]];
 
-    if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] > 50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000)) {
+    if (HuPadStkY[GwPlayer[obj->work[0]].pad] > 50 && (HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x8000)) {
         pipeCleaners_SetMotion(obj, 1);
         player->state = 2;
-    } else if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] < -50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000)) {
+    } else if (HuPadStkY[GwPlayer[obj->work[0]].pad] < -50 && (HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x8000)) {
         pipeCleaners_SetMotion(obj, 3);
         player->state = 4;
-    } else if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] > 50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000)) {
+    } else if (HuPadStkY[GwPlayer[obj->work[0]].pad] > 50 && (HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x4000)) {
         pipeCleaners_SetMotion(obj, 2);
         player->state = 1;
-    } else if (D_800D20A1_main[GwPlayer[obj->work[0]].pad] < -50 && (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000)) {
+    } else if (HuPadStkY[GwPlayer[obj->work[0]].pad] < -50 && (HuPadBtnDown[GwPlayer[obj->work[0]].pad] & 0x4000)) {
         pipeCleaners_SetMotion(obj, 4);
         player->state = 3;
     }
@@ -531,7 +531,7 @@ void pipeCleaners_UpdateSwing(omObjData *obj) {
 void pipeCleaners_UpdateWinPose(omObjData *obj) {
     s16 model = obj->model[0];
 
-    if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02 - 2) {
+    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02 - 2) {
         Hu3DMotionAttrChange(model, 1, 1);
     }
 }
@@ -540,7 +540,7 @@ void pipeCleaners_UpdateWinPose(omObjData *obj) {
 void pipeCleaners_UpdateLosePose(omObjData *obj) {
     s16 model = obj->model[0];
 
-    if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02 - 2) {
+    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02 - 2) {
         Hu3DMotionAttrChange(model, 1, 1);
     }
 }
@@ -607,7 +607,7 @@ void pipeCleaners_InitPlayer(omObjData *obj) {
     player->unused18 = 0;
     player->bucketPos.x = player->bucketPos.y = player->bucketPos.z = 0.0f;
     chr = GwPlayer[obj->work[0]].chr;
-    body = D_800A178C_main[(u16)chr][0];
+    body = CharModelFileTbl[(u16)chr][0];
     obj->model[0] = ModelRead3(body | D_800A1794_main[(u16)chr][0], 0x2A9);
     for (i = 0; i < 3; i++) {
         pipeCleaners_FaceData[obj->work[0]][i] = DataRead(body | pipeCleaners_FaceFiles[(u16)chr][i]);
@@ -1336,7 +1336,7 @@ void pipeCleaners_WaitExitFade(omObjData *obj) {
 
 // Fades out when practice is quit.
 void pipeCleaners_CheckPracticeQuit(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = pipeCleaners_WaitExitFade;
         HuAudSeqFadeOut(30);
@@ -1464,9 +1464,9 @@ void pipeCleaners_Init(void) {
     HmfLightDirSet(1, 0.0f, 90.0f, 560.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, 0.0f, 90.0f, 560.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(pipeCleaners_PreloadChars, 0);
     GMesPreload(pipeCleaners_PreloadChars, 1);
     omAddObj(0x3E8, 0, 0, -1, pipeCleaners_InitGame);

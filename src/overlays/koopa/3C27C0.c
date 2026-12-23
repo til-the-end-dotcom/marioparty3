@@ -32,7 +32,7 @@ extern char koopaEvent_NumStr[];
 
 extern u8 koopaEvent_BoardNo;
 extern s32 koopaEvent_PlayerNo;
-extern u32 D_800D2094_main;
+extern u32 nnRetraceCount;
 extern s32 koopaEvent_Unused;
 extern omObjData *koopaEvent_RouletteObj;
 extern s16 koopaEvent_Window[5][5];
@@ -164,9 +164,9 @@ void koopaEvent_OverlayMain(void) {
 
 // Play the roulette tick, at most once every four frames.
 void koopaEvent_CursorFXPlay(void) {
-    if (D_800D2094_main >= (koopaEvent_CursorFXTime + 4)) {
+    if (nnRetraceCount >= (koopaEvent_CursorFXTime + 4)) {
         HuAudFXPlay(0x104);
-        koopaEvent_CursorFXTime = D_800D2094_main;
+        koopaEvent_CursorFXTime = nnRetraceCount;
     }
 }
 
@@ -240,7 +240,7 @@ void koopaEvent_RouletteUpdate(omObjData *obj) {
             if (obj->trans.z == 0.0f) {
                 if (GwPlayer[koopaEvent_PlayerNo].stat & 1) {
                     obj->trans.z = 1.0f;
-                } else if (D_800C9520_main[GwPlayer[koopaEvent_PlayerNo].pad] & 0x8000) {
+                } else if (ContBtnDown[GwPlayer[koopaEvent_PlayerNo].pad] & 0x8000) {
                     obj->trans.z = 1.0f;
                 }
                 if (obj->trans.z == 1.0f && koopaEvent_HelpWin != NULL) {
@@ -1048,7 +1048,7 @@ s32 koopaEvent_SlowAll(void) {
     MBWinOpen(0x420F);
     MBWinWaitForPlayer(koopaEvent_PlayerNo);
     MBWinCloseKill();
-    func_800E4A94_shared_board();
+    MBPoisonKinokoAllSet();
     return 0;
 }
 
@@ -1064,7 +1064,7 @@ s32 koopaEvent_ReverseAll(void) {
     MBWinOpen(0x420F);
     MBWinWaitForPlayer(koopaEvent_PlayerNo);
     MBWinCloseKill();
-    func_800E4B18_shared_board();
+    MBReverseKinokoAllSet();
     return 0;
 }
 
@@ -1292,7 +1292,7 @@ void koopaEvent_Main(void) {
         MBMotionShiftSet(koopaEvent_Model, 3, 0, 5, 2);
     }
     HuPrcSleep(20);
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -1313,7 +1313,7 @@ void koopaEvent_ExitAfterFade(void) {
 
 // Start the fade out when the event asks for it.
 void koopaEvent_WatchEnd(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeCreateOut(3, 20);
         HuAudSeqFadeOut(60);
         obj->func = (void *)koopaEvent_ExitAfterFade;

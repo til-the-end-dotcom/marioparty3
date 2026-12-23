@@ -37,11 +37,11 @@ void storyDebug_DrawMemDump(void) {
     fontcolor = 15;
 
     for (i = 0; i < 16 && (i * 8) < ARRAY_COUNT(storyDebug_MemDumpBuf); i++) {
-        sprintf(D_800D5218_main, "%3X:", offset);
-        print8(40, (i * 10 + 48), D_800D5218_main);
+        sprintf(omDbgStrBuf, "%3X:", offset);
+        print8(40, (i * 10 + 48), omDbgStrBuf);
         for (j = 0; j < 8; j++) {
-            sprintf(D_800D5218_main, "%02X", storyDebug_MemDumpBuf[offset + j]);
-            print8((j * 24 + 80), (i * 10 + 48), D_800D5218_main);
+            sprintf(omDbgStrBuf, "%02X", storyDebug_MemDumpBuf[offset + j]);
+            print8((j * 24 + 80), (i * 10 + 48), omDbgStrBuf);
         }
         offset += 8;
     }
@@ -57,7 +57,7 @@ void storyDebug_PlayerViewProc(void) {
     SLLoadDuel();
     while (1) {
         HuPrcVSleep();
-        if (D_800D5558_main[0] & 0x8000) {
+        if (HuPadBtnDown[0] & 0x8000) {
             firstPlayer = (firstPlayer == 0) ? 2 : 0;
         }
 
@@ -121,9 +121,9 @@ void storyDebug_DrawPlayer(s16 playerIndex) {
     INCREMENT_TEXT_Y_POSITION();
 }
 
-// Leaves the overlay when D_800D530C_main is set.
+// Leaves the overlay when omSysExitReq is set.
 void storyDebug_CheckExit(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         omOvlReturnEx(1);
     }
 }
@@ -137,7 +137,7 @@ void storyDebug_StoryViewProc(void) {
     while (1) {
         HuPrcVSleep();
         storyDebug_DrawStory();
-        if (D_800D5558_main[0] & 0x8000) {
+        if (HuPadBtnDown[0] & 0x8000) {
             for (j = 0; j < ARRAY_COUNT(GwStory.unk3); j++) {
                 GwStory.unk3[j] = 0;
             }

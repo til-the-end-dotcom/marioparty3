@@ -2,19 +2,19 @@
 #include "stackedDeck.h"
 
 void stackedDeck_InitPlayer(omObjData *);
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 
 void MgFlowInit(void *);
 void stackedDeck_InitGame(omObjData *obj);
 void stackedDeck_InitViews(void);
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
 extern s32 stackedDeck_FlowData;
 extern const s16 stackedDeck_PreloadChars[];
 
-extern omObjData *D_800EC1C0_minigame[];
-extern u16 D_800EBE28_minigame;
-extern f32 D_800EB73C_minigame;
+extern omObjData *MgFloorObjs[];
+extern u16 MgFloorObjNum;
+extern f32 MgAccelDiv;
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
@@ -36,7 +36,7 @@ typedef struct StackedDeckPlayerData {
     /* 0xEC */ s32 unkEC;
 } StackedDeckPlayerData;
 
-extern f32 D_800EB744_minigame;
+extern f32 MgJumpSpeed;
 extern s32 stackedDeck_charVoiceBanks[];
 extern s16 stackedDeck_launchSfxPlayed;
 extern s16 stackedDeck_phaseTimer;
@@ -141,10 +141,10 @@ extern u8 stackedDeck_phase;
 
 void stackedDeck_InitEnvironment(void);
 
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
 
 void stackedDeck_WaitExitWipeOut(omObjData *obj);
 
@@ -271,10 +271,10 @@ void stackedDeck_InitWork(void) {
 
 // Clear a player's controller input for this frame.
 void stackedDeck_ClearPadInput(s32 player) {
-    D_800CDA7C_main[GwPlayer[player].pad] = 0;
-    D_800D5558_main[GwPlayer[player].pad] = 0;
-    D_800CBB6E_main[GwPlayer[player].pad] = 0;
-    D_800D20A1_main[GwPlayer[player].pad] = 0;
+    HuPadBtn[GwPlayer[player].pad] = 0;
+    HuPadBtnDown[GwPlayer[player].pad] = 0;
+    HuPadStkX[GwPlayer[player].pad] = 0;
+    HuPadStkY[GwPlayer[player].pad] = 0;
 }
 
 // Debug: print a zoom and rotation worked out from two points. Nothing in this overlay calls it.
@@ -301,57 +301,57 @@ void stackedDeck_DebugCameraControl(s32 conNo) {
         osSyncPrintf("\n ConNo False! \n");
         return;
     }
-    if (D_800CDA7C_main[no] & 0x400) {
+    if (HuPadBtn[no] & 0x400) {
         for (i = 0; i < 1; i++) {
             CRotM[i].x = stackedDeck_AddAngle(CRotM[i].x, 1.0f);
         }
     }
-    if (D_800CDA7C_main[no] & 0x800) {
+    if (HuPadBtn[no] & 0x800) {
         for (i = 0; i < 1; i++) {
             CRotM[i].x = stackedDeck_AddAngle(CRotM[i].x, -1.0f);
         }
     }
-    if (D_800CDA7C_main[no] & 0x200) {
+    if (HuPadBtn[no] & 0x200) {
         for (i = 0; i < 1; i++) {
             CRotM[i].y = stackedDeck_AddAngle(CRotM[i].y, 1.0f);
         }
     }
-    if (D_800CDA7C_main[no] & 0x100) {
+    if (HuPadBtn[no] & 0x100) {
         for (i = 0; i < 1; i++) {
             CRotM[i].y = stackedDeck_AddAngle(CRotM[i].y, -1.0f);
         }
     }
-    if ((u16)D_800CDA7C_main[no] & 0x8000) {
+    if ((u16)HuPadBtn[no] & 0x8000) {
         for (i = 0; i < 1; i++) {
             CZoomM[i] += 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 0x4000) {
+    if (HuPadBtn[no] & 0x4000) {
         for (i = 0; i < 1; i++) {
             CZoomM[i] -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 2) {
+    if (HuPadBtn[no] & 2) {
         for (i = 0; i < 1; i++) {
             CenterM[i].x -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 1) {
+    if (HuPadBtn[no] & 1) {
         for (i = 0; i < 1; i++) {
             CenterM[i].x += 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 8) {
+    if (HuPadBtn[no] & 8) {
         for (i = 0; i < 1; i++) {
             CenterM[i].y += 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 4) {
+    if (HuPadBtn[no] & 4) {
         for (i = 0; i < 1; i++) {
             CenterM[i].y -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[no] & 0x2000) {
+    if (HuPadBtn[no] & 0x2000) {
         osSyncPrintf("\n");
         for (i = 0; i < 1; i++) {
             osSyncPrintf("CameraNo / %d   Zoom / %f\n", i, CZoomM[i]);
@@ -453,7 +453,7 @@ void stackedDeck_UpdateStageArea(void) {
 void stackedDeck_InitStageArea(omObjData *obj) {
     StackedDeckInitWork *work;
 
-    D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
+    MgFloorObjs[MgFloorObjNum++] = obj;
     work = HuMemAllocTag(sizeof(StackedDeckInitWork), 0x7918);
     obj->data = work;
     memset(work, 0, sizeof(StackedDeckInitWork));
@@ -461,8 +461,8 @@ void stackedDeck_InitStageArea(omObjData *obj) {
     work->unk04 = 0;
     MgFloorTiltScaleSet(obj, 20.0f);
     MgFloorSlowdownSet(obj, 0.5f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
-    MgObjBoxSet(D_800EC1C0_minigame[0], 1.0f, -5060.0f, -5000.0f, 5060.0f, 5000.0f);
+    MgFloorGripSet(obj, MgAccelDiv);
+    MgObjBoxSet(MgFloorObjs[0], 1.0f, -5060.0f, -5000.0f, 5060.0f, 5000.0f);
     obj->func = (void (*)(omObjData *))stackedDeck_UpdateStageArea;
 }
 
@@ -526,12 +526,12 @@ void stackedDeck_UpdateComStick(omObjData *obj) {
     }
     cardObj = stackedDeck_cards[cpu->target].obj;
     stackedDeck_CalcStepToward(cardObj->trans.x, cardObj->trans.z, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
-    D_800CBB6E_main[obj->work[3]] = stickX;
-    D_800D20A1_main[obj->work[3]] = -stickY;
+    HuPadStkX[obj->work[3]] = stickX;
+    HuPadStkY[obj->work[3]] = -stickY;
     if (cardObj->trans.x - 45.0f <= obj->trans.x && obj->trans.x <= cardObj->trans.x + 45.0f) {
         if (cardObj->trans.z - 67.5f <= obj->trans.z && obj->trans.z <= cardObj->trans.z + 67.5f) {
-            D_800D5558_main[obj->work[3]] |= 0x8000;
-            D_800D5558_main[obj->work[3]] |= 0x2000;
+            HuPadBtnDown[obj->work[3]] |= 0x8000;
+            HuPadBtnDown[obj->work[3]] |= 0x2000;
         }
     }
 }
@@ -624,16 +624,16 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
         case 4:
             if (obj->work[1] == 0) {
                 if (obj->trans.x > 0.0f) {
-                    D_800CBB6E_main[obj->work[3]] = -60;
+                    HuPadStkX[obj->work[3]] = -60;
                 } else if (obj->trans.z > 800.0f) {
-                    D_800D20A1_main[obj->work[3]] = 60;
+                    HuPadStkY[obj->work[3]] = 60;
                 }
                 if (obj->trans.z <= 800.0f) {
                     stackedDeck_finishedPhase = 4;
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
                 if ((obj->work[1] - 1) * 140.0f < obj->trans.x) {
-                    D_800CBB6E_main[obj->work[3]] = -60;
+                    HuPadStkX[obj->work[3]] = -60;
                 } else {
                     obj->trans.x = (obj->work[1] - 1) * 140.0f;
                     data->facing = 180.0f;
@@ -644,7 +644,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
             if (obj->work[1] != 0) {
                 if (stackedDeck_lastInLine >= obj->work[1]) {
                     if ((obj->work[1] - 1) * 140.0f < obj->trans.x) {
-                        D_800CBB6E_main[obj->work[3]] = -60;
+                        HuPadStkX[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 1) * 140.0f;
                         data->facing = 180.0f;
@@ -655,16 +655,16 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
         case 13:
             if (obj->work[1] == 0) {
                 if (obj->trans.x > 0.0f) {
-                    D_800CBB6E_main[obj->work[3]] = -60;
+                    HuPadStkX[obj->work[3]] = -60;
                 } else if (obj->trans.z > 800.0f) {
-                    D_800D20A1_main[obj->work[3]] = 60;
+                    HuPadStkY[obj->work[3]] = 60;
                 }
                 if (obj->trans.z <= 800.0f) {
                     stackedDeck_finishedPhase = 13;
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
                 if ((obj->work[1] - 1) * 140.0f < obj->trans.x) {
-                    D_800CBB6E_main[obj->work[3]] = -60;
+                    HuPadStkX[obj->work[3]] = -60;
                 } else {
                     obj->trans.x = (obj->work[1] - 1) * 140.0f;
                     data->facing = 180.0f;
@@ -685,7 +685,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 } else if (stackedDeck_lastInLine >= obj->work[1]) {
                     stackedDeck_ClearPadInput(obj->work[0]);
                     if ((obj->work[1] - 1) * 140.0f < obj->trans.x) {
-                        D_800CBB6E_main[obj->work[3]] = -60;
+                        HuPadStkX[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 1) * 140.0f;
                         data->facing = 180.0f;
@@ -705,7 +705,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 }
                 if (data->unk50 == 0x80 || (cardObj->trans.x - 90.0f < obj->trans.x && obj->trans.x < cardObj->trans.x + 90.0f && cardObj->trans.z - 135.0f < obj->trans.z && obj->trans.z < cardObj->trans.z + 135.0f && card->flipped == 1 && stackedDeck_pickerJumped == 0)) {
                     MgPlayerMotionSet(obj, 0);
-                    D_800D5558_main[obj->work[3]] |= 0x8000;
+                    HuPadBtnDown[obj->work[3]] |= 0x8000;
                     stackedDeck_pickerJumped = 1;
                 }
             }
@@ -722,28 +722,28 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 }
                 if (obj->trans.x >= -175.0f && obj->trans.x <= 175.0f) {
                     if (obj->trans.x < -20.0f) {
-                        D_800CBB6E_main[obj->work[3]] = 60;
+                        HuPadStkX[obj->work[3]] = 60;
                     } else if (obj->trans.x > 20.0f) {
-                        D_800CBB6E_main[obj->work[3]] = -60;
+                        HuPadStkX[obj->work[3]] = -60;
                     }
                 }
                 if (obj->trans.x < -175.0f) {
                     if (obj->trans.x < -370.0f) {
-                        D_800CBB6E_main[obj->work[3]] = 60;
+                        HuPadStkX[obj->work[3]] = 60;
                     } else if (obj->trans.x > -330.0f) {
-                        D_800CBB6E_main[obj->work[3]] = -60;
+                        HuPadStkX[obj->work[3]] = -60;
                     }
                 }
                 if (obj->trans.x > 175.0f) {
                     if (obj->trans.x < 330.0f) {
-                        D_800CBB6E_main[obj->work[3]] = 60;
+                        HuPadStkX[obj->work[3]] = 60;
                     } else if (obj->trans.x > 370.0f) {
-                        D_800CBB6E_main[obj->work[3]] = -60;
+                        HuPadStkX[obj->work[3]] = -60;
                     }
                 }
             } else if (stackedDeck_lastInLine >= obj->work[1]) {
                 if ((obj->work[1] - 1) * 140.0f < obj->trans.x) {
-                    D_800CBB6E_main[obj->work[3]] = -60;
+                    HuPadStkX[obj->work[3]] = -60;
                 } else {
                     obj->trans.x = (obj->work[1] - 1) * 140.0f;
                     data->facing = 180.0f;
@@ -761,7 +761,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             slot->motion = 39;
                         }
                         if (slot->motion == 39) {
-                            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                                 slot->step = 1;
                                 slot->motion = 0;
                             }
@@ -770,8 +770,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                     case 1:
                         if (stackedDeck_lastInLine >= 2) {
                             stackedDeck_CalcStepToward((stackedDeck_lastInLine - 1) * 140.0f, 800.0f, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
-                            D_800CBB6E_main[obj->work[3]] = stickX;
-                            D_800D20A1_main[obj->work[3]] = -stickY;
+                            HuPadStkX[obj->work[3]] = stickX;
+                            HuPadStkY[obj->work[3]] = -stickY;
                             if ((stackedDeck_lastInLine - 1) * 140.0f - 10.0f < obj->trans.x && obj->trans.x < (stackedDeck_lastInLine - 1) * 140.0f + 10.0f) {
                                 slot->step = 2;
                                 data->speed = 0;
@@ -779,8 +779,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             }
                         } else {
                             stackedDeck_CalcStepToward(stackedDeck_lastInLine * 140.0f, 800.0f, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
-                            D_800CBB6E_main[obj->work[3]] = stickX;
-                            D_800D20A1_main[obj->work[3]] = -stickY;
+                            HuPadStkX[obj->work[3]] = stickX;
+                            HuPadStkY[obj->work[3]] = -stickY;
                             if (stackedDeck_lastInLine * 140.0f - 10.0f < obj->trans.x && obj->trans.x < stackedDeck_lastInLine * 140.0f + 10.0f) {
                                 slot->step = 2;
                                 data->speed = 0;
@@ -790,11 +790,11 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         break;
                     case 2:
                         if (obj->trans.z < 1100.0f) {
-                            D_800D20A1_main[obj->work[3]] = -60;
+                            HuPadStkY[obj->work[3]] = -60;
                         } else {
                             obj->trans.z = 1100.0f;
                             if ((stackedDeck_lastInLine - 1) * 140.0f < obj->trans.x) {
-                                D_800CBB6E_main[obj->work[3]] = -60;
+                                HuPadStkX[obj->work[3]] = -60;
                             } else {
                                 data->speed = 0;
                                 obj->trans.x = (stackedDeck_lastInLine - 1) * 140.0f;
@@ -835,10 +835,10 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 if (otherObj->trans.x > 60.0f) {
                     if (obj->work[1] == 1) {
                         if (obj->trans.z > 800.0f) {
-                            D_800D20A1_main[obj->work[3]] = 60;
+                            HuPadStkY[obj->work[3]] = 60;
                         }
                     } else if ((obj->work[1] - 2) * 140.0f < obj->trans.x) {
-                        D_800CBB6E_main[obj->work[3]] = -60;
+                        HuPadStkX[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 2) * 140.0f;
                         data->facing = 180.0f;
@@ -868,7 +868,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             slot->motion = 40;
                         }
                         if (slot->motion == 40) {
-                            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                                 slot->step = 1;
                                 slot->motion = 0;
                                 obj->motion[43] = obj->motion[2];
@@ -883,8 +883,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         } else {
                             stackedDeck_CalcStepToward(150.0f, 1600.0f, obj->trans.x, obj->trans.z, &stickX, &stickY, 60.0f);
                         }
-                        D_800CBB6E_main[obj->work[3]] = stickX;
-                        D_800D20A1_main[obj->work[3]] = -stickY;
+                        HuPadStkX[obj->work[3]] = stickX;
+                        HuPadStkY[obj->work[3]] = -stickY;
                         if (obj->trans.z > 1500.0f) {
                             obj->trans.z = 3000.0f;
                             obj->motion[2] = obj->motion[43];
@@ -904,7 +904,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             slot->motion = 40;
                         }
                         if (slot->motion == 40) {
-                            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                                 slot->step = 1;
                                 slot->motion = 0;
                                 obj->motion[43] = obj->motion[2];
@@ -942,8 +942,8 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         }
                         break;
                     case 2:
-                        D_800CBB6E_main[obj->work[3]] = slot->panicStickX;
-                        D_800D20A1_main[obj->work[3]] = slot->panicStickY;
+                        HuPadStkX[obj->work[3]] = slot->panicStickX;
+                        HuPadStkY[obj->work[3]] = slot->panicStickY;
                         if (obj->trans.z > 1500.0f || obj->trans.x < -1000.0f || obj->trans.x > 1000.0f) {
                             obj->trans.z = 3000.0f;
                             obj->motion[2] = obj->motion[43];
@@ -996,7 +996,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                         break;
                     case 1:
                         if (obj->trans.z > 1100.0f) {
-                            D_800D20A1_main[obj->work[3]] = 60;
+                            HuPadStkY[obj->work[3]] = 60;
                         } else {
                             data->speed = 0;
                             obj->trans.z = 1100.0f;
@@ -1097,10 +1097,10 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                 if (other->step > 0) {
                     if (obj->work[1] == 1) {
                         if (obj->trans.z > 800.0f) {
-                            D_800D20A1_main[obj->work[3]] = 60;
+                            HuPadStkY[obj->work[3]] = 60;
                         }
                     } else if ((obj->work[1] - 2) * 140.0f < obj->trans.x) {
-                        D_800CBB6E_main[obj->work[3]] = -60;
+                        HuPadStkX[obj->work[3]] = -60;
                     } else {
                         obj->trans.x = (obj->work[1] - 2) * 140.0f;
                         data->facing = 180.0f;
@@ -1275,9 +1275,9 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
             break;
     }
     if (stackedDeck_phase == 7) {
-        D_800EB744_minigame = 1.7f;
+        MgJumpSpeed = 1.7f;
     } else {
-        D_800EB744_minigame = 1.3f;
+        MgJumpSpeed = 1.3f;
     }
     if (stackedDeck_lastInLine < obj->work[1]) {
         stackedDeck_ClearPadInput(obj->work[0]);
@@ -1293,7 +1293,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
     }
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 D_800EBE24_minigame;
 void MgPhysicsInit(void);
 void MgPlayerCreate(omObjData *, s32, s32, u16, s32, s32);
@@ -1306,8 +1306,8 @@ void stackedDeck_InitPlayer(omObjData *obj) {
     s32 values[4];
     StackedDeckPlayer *slot = &stackedDeck_players[obj->work[0]];
     u16 chr = GwPlayer[obj->work[0]].chr;
-    s32 model = D_800A178C_main[chr][0];
-    s32 motion = D_800A178C_main[chr][1];
+    s32 model = CharModelFileTbl[chr][0];
+    s32 motion = CharModelFileTbl[chr][1];
     StackedDeckPlayerData *data;
     omObjData *player;
     StackedDeckPlayer *other;
@@ -1442,8 +1442,8 @@ void stackedDeck_CreatePlayers(void) {
         obj->work[0] = type;
         obj->work[3] = GwPlayer[type].pad;
         slot->obj = obj;
-        D_800EC598_minigame[(u16)D_800EC280_minigame] = obj;
-        D_800EC280_minigame++;
+        MgPlayerObjs[(u16)MgPlayerNum] = obj;
+        MgPlayerNum++;
     }
 }
 
@@ -2854,7 +2854,7 @@ typedef struct StackedSpr24 {
     /* 0x00 */ s16 model;
     /* 0x02 */ char unk02[0x22];
 } StackedSpr24;
-extern StackedSpr24 *D_800CBB60_main;
+extern StackedSpr24 *HmfSprData;
 void HmfSprAttrChange(s16, s32, s32);
 void HmfSprAlphaSet(s16, s32);
 void HmfSprColorSet(s16, s32, s32, s32);
@@ -2868,7 +2868,7 @@ void stackedDeck_InitPoofEffect(omObjData *obj) {
     data = DataRead(0xB);
     spr = HmfSprModelCreate(data, 0x2A0, 8);
     DataClose(data);
-    obj->model[0] = D_800CBB60_main[(u16)spr].model;
+    obj->model[0] = HmfSprData[(u16)spr].model;
     stackedDeck_poofSpriteModel = spr;
     HmfSprAttrChange(spr, 1, 1);
     HmfSprColorSet(stackedDeck_poofSpriteModel, 200, 200, 200);
@@ -2939,7 +2939,7 @@ void stackedDeck_InitHitEffect(omObjData *obj) {
     data = DataRead(0x4B0001);
     spr = HmfSprModelCreate(data, 0x2A0, 8);
     DataClose(data);
-    obj->model[0] = D_800CBB60_main[(u16)spr].model;
+    obj->model[0] = HmfSprData[(u16)spr].model;
     stackedDeck_hitSpriteModel = spr;
     HmfSprAttrChange(spr, 2, 0);
     HmfSprFrameSet(stackedDeck_hitSpriteModel, 0);
@@ -3151,7 +3151,7 @@ void stackedDeck_WaitExitWipeOut(omObjData *obj) {
 
 // When practice is quit, start the wipe out.
 void stackedDeck_CheckExitRequest(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = stackedDeck_WaitExitWipeOut;
         HuAudSeqFadeOut(30);
@@ -3435,9 +3435,9 @@ void stackedDeck_InitEnvironment(void) {
     HmfLightDirSet(1, 0.0f, 90.0f, 560.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, 0.0f, 90.0f, 560.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(stackedDeck_PreloadChars, 0);
     GMesPreload(stackedDeck_PreloadChars, 1);
     omAddObj(0x3E8, 0, 0, -1, stackedDeck_InitGame);

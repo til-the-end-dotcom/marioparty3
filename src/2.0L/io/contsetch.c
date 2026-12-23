@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 D_800CE204;
-extern u8 D_800D1F58_main;
+extern u8 __osContLastCmd;
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
 
@@ -16,7 +16,7 @@ s32 osContSetCh(u8 ch) {
     } else {
         D_800CE204 = ch;
     }
-    D_800D1F58_main = CONT_CMD_END;
+    __osContLastCmd = CONT_CMD_END;
     __osSiRelAccess();
     return ret;
 }

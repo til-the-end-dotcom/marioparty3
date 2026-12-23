@@ -17,7 +17,7 @@ s16 MBTotalStarGet(void);
 s16 MBRandCheck100(s8 percent);
 s16 MBTurnRemain(void);
 s16 MBPadStickTiltCheck(s16 padNo, f32 min);
-void func_800ECF9C_shared_board(s16 index);
+void MBWinComWaitSpeedSet(s16 index);
 Process* MBVecTurnCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 Process* MBVecSpinCreate(Vec* from, Vec* to, Vec* out, s32 frames);
 void MBPlayerTurnMasu(s16 playerNo, s32 frames, s16 masuAbsIndex);
@@ -27,7 +27,7 @@ Process* MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed);
 void MBMoveMasuSet(s16 playerNo, s16 link, s16 idx);
 void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx);
 void MBMoveBackMasuSet(s16 playerNo, s16 link, s16 idx);
-s32 func_800EDA58_shared_board(void);
+s32 MBStarGetExitCheck(void);
 Process* MBModelFloatCreate(Object* model, f32 speed, f32 range);
 
 #endif //_ovl_80_1006F0

@@ -2,8 +2,8 @@
 #include "overlays/minigame.h"
 #include "eatsaPizza.h"
 
-extern s16 D_800EBE28_minigame;
-extern omObjData *D_800EC1C0_minigame[];
+extern s16 MgFloorObjNum;
+extern omObjData *MgFloorObjs[];
 void MgStageObjSet(s32);
 void eatsaPizza_BackCreate(omObjData *);
 void eatsaPizza_PizzaCreate(omObjData *);
@@ -17,7 +17,7 @@ void eatsaPizza_MtxInvert(f32 (*)[4], f32 (*)[4]);
 
 void eatsaPizza_PlayerInit(omObjData *);
 
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
@@ -42,7 +42,7 @@ void eatsaPizza_OvlEntry(void) {
     u8 cam;
 
     Hu3DAnimInit(1);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     omInitObjMan(0x10, 0);
     omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
@@ -116,16 +116,14 @@ void eatsaPizza_MtxInvert(HuMtx4F src, HuMtx4F dst) {
     }
 }
 
-void func_8007DFE0_main(void *, f32, f32, f32);
-void func_8007DE20_main(void *, void *, void *);
 
 // Screen position, from the middle, of a point in the world.
 void eatsaPizza_WorldToScreen(Vec *in, Vec2f *out) {
     f32 mtx[4][4];
     f32 s;
 
-    func_8007DFE0_main(mtx, in->x, in->y, in->z);
-    func_8007DE20_main(mtx, eatsaPizza_ViewMtx, mtx);
+    guTranslateF(mtx, in->x, in->y, in->z);
+    guMtxCatF(mtx, eatsaPizza_ViewMtx, mtx);
     s = __builtin_fabs(mtx[3][2] * eatsaPizza_FovTan);
     if (s != 0.0) {
         out->x = mtx[3][0] * 160.0f / s / 1.3333334f;
@@ -134,8 +132,6 @@ void eatsaPizza_WorldToScreen(Vec *in, Vec2f *out) {
 }
 
 extern f32 eatsaPizza_ViewZ;
-void func_8007DFE0_main(void *, f32, f32, f32);
-void func_8007DE20_main(void *, void *, void *);
 
 // World position of a point on the screen, given from the middle.
 void eatsaPizza_ScreenToWorld(f32 x, f32 y, f32 z, Vec *out) {
@@ -146,8 +142,8 @@ void eatsaPizza_ScreenToWorld(f32 x, f32 y, f32 z, Vec *out) {
     d = z + eatsaPizza_ViewZ;
     s = __builtin_fabsf(d * eatsaPizza_FovTan);
     x = 2.0f * x * s * 1.3333334f;
-    func_8007DFE0_main(mtx, x / 320.0f, -(2.0f * y * s / 240.0f), d);
-    func_8007DE20_main(mtx, eatsaPizza_ViewInvMtx, mtx);
+    guTranslateF(mtx, x / 320.0f, -(2.0f * y * s / 240.0f), d);
+    guMtxCatF(mtx, eatsaPizza_ViewInvMtx, mtx);
     out->x = mtx[3][0];
     out->y = mtx[3][1];
     out->z = mtx[3][2];
@@ -158,9 +154,9 @@ void eatsaPizza_PlayersCreate(void) {
     s32 i;
 
     MgPhysicsInit();
-    D_800EC280_minigame = 0;
+    MgPlayerNum = 0;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, eatsaPizza_PlayerInit);
+        MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 11, 50, -1, eatsaPizza_PlayerInit);
     }
 }
 
@@ -230,7 +226,7 @@ typedef struct PizzaPos {
     s16 z;
 } PizzaPos;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u8 eatsaPizza_PlayerOrder[][2];
 extern u8 eatsaPizza_PlayerNo;
 extern u8 eatsaPizza_SideCount[];
@@ -253,8 +249,8 @@ void eatsaPizza_PlayerInit(omObjData *obj) {
     player = eatsaPizza_PlayerOrder[eatsaPizza_PlayerNo][0];
     group = GwPlayer[player].group;
     chr = GwPlayer[player].chr;
-    m0 = D_800A178C_main[chr][0];
-    m1 = D_800A178C_main[chr][1];
+    m0 = CharModelFileTbl[chr][0];
+    m1 = CharModelFileTbl[chr][1];
     MgShadowTypeSet(1);
     eatsaPizza_PlayerDataAlloc(obj, m0, m1, player, 0x2D9);
     data = obj->data;
@@ -441,10 +437,10 @@ void eatsaPizza_PlayerUpdate(omObjData *obj) {
                 MgPlayerMotionSet(obj, 16);
             }
             if (c->com == 0) {
-                stick = MgStickSmooth(obj, D_800CBB6E_main[pad], D_800D20A1_main[pad]);
+                stick = MgStickSmooth(obj, HuPadStkX[pad], HuPadStkY[pad]);
                 sx = stick >> 16;
                 sy = stick;
-                btn = D_800D5558_main[pad];
+                btn = HuPadBtnDown[pad];
                 c->prevCol = c->col;
                 c->prevRow = c->row;
             } else {
@@ -766,7 +762,7 @@ void eatsaPizza_PlayerPush(omObjData *obj) {
     size = cur->radius;
     for (i = 0, j = 0; i < 4; i++, j++) {
         if (data->player != j) {
-            eatsaPizza_PlayerDataGet(D_800EC598_minigame[i], (func_800E1BA8_minigame_ObjData **)&otherData, (s32 *)&other);
+            eatsaPizza_PlayerDataGet(MgPlayerObjs[i], (func_800E1BA8_minigame_ObjData **)&otherData, (s32 *)&other);
             dx = other->x - cur->x;
             dy = other->y - cur->y;
             otherSize = other->radius;
@@ -1006,10 +1002,10 @@ void eatsaPizza_PlayerDataGet(omObjData *obj, func_800E1BA8_minigame_ObjData **w
 
 // Create the background and pizza objects.
 void eatsaPizza_GameObjsCreate(void) {
-    D_800EBE28_minigame = 0;
+    MgFloorObjNum = 0;
     MgStageObjSet(0);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, eatsaPizza_BackCreate);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, eatsaPizza_PizzaCreate);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(5, 1, 0, -1, eatsaPizza_BackCreate);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(5, 1, 0, -1, eatsaPizza_PizzaCreate);
     eatsaPizza_State = EATSA_INTRO;
 }
 
@@ -1079,7 +1075,7 @@ extern u16 eatsaPizza_TimeLeft;
 extern s32 eatsaPizza_WinSide;
 extern s16 eatsaPizza_SeqTimer;
 extern s32 eatsaPizza_StartToppings[];
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 // Messages, timer and result.
 void eatsaPizza_GameUpdate(omObjData *obj) {
@@ -1179,7 +1175,7 @@ void eatsaPizza_GameUpdate(omObjData *obj) {
             omOvlReturnEx(1);
             break;
     }
-    if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    if (omSysExitReq == 1 && WipeStatGet() == 0) {
         eatsaPizza_State = EATSA_FADE;
     }
 }

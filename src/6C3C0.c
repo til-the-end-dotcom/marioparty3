@@ -50,7 +50,7 @@ typedef struct UnkSynth6C3C0 {
     /* 0x58 */ s32 sv_first;
 } UnkSynth6C3C0;
 
-#define n_syn ((UnkSynth6C3C0 *)D_800A2884_main)
+#define synth ((UnkSynth6C3C0 *)n_syn)
 
 void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 void *n_alSynAllocFX(s16 bus, ALSynConfig *c, ALHeap *hp);
@@ -67,57 +67,57 @@ void n_alSynNew(ALSynConfig *c) {
     UnkParam6C3C0 *params;
     UnkParam6C3C0 *paramPtr;
 
-    n_syn->head = NULL;
-    n_syn->seqp1 = NULL;
-    n_syn->seqp2 = NULL;
-    n_syn->sndp = NULL;
-    n_syn->numPVoices = c->maxPVoices;
-    n_syn->curSamples = 0;
-    n_syn->paramSamples = 0;
-    n_syn->outputRate = c->outputRate;
-    n_syn->maxOutSamples = 0xB8;
-    n_syn->dma = c->dmaproc;
-    n_syn->sv_dramout = 0;
-    n_syn->sv_first = 1;
+    synth->head = NULL;
+    synth->seqp1 = NULL;
+    synth->seqp2 = NULL;
+    synth->sndp = NULL;
+    synth->numPVoices = c->maxPVoices;
+    synth->curSamples = 0;
+    synth->paramSamples = 0;
+    synth->outputRate = c->outputRate;
+    synth->maxOutSamples = 0xB8;
+    synth->dma = c->dmaproc;
+    synth->sv_dramout = 0;
+    synth->sv_first = 1;
 
-    n_syn->auxBus = alHeapDBAlloc(0, 0, hp, 1, 0x44);
-    n_syn->auxBus->sourceCount = 0;
-    n_syn->auxBus->maxSources = c->maxPVoices;
-    n_syn->auxBus->sources = alHeapDBAlloc(0, 0, hp, c->maxPVoices, sizeof(void *));
+    synth->auxBus = alHeapDBAlloc(0, 0, hp, 1, 0x44);
+    synth->auxBus->sourceCount = 0;
+    synth->auxBus->maxSources = c->maxPVoices;
+    synth->auxBus->sources = alHeapDBAlloc(0, 0, hp, c->maxPVoices, sizeof(void *));
 
-    n_syn->mainBus = alHeapDBAlloc(0, 0, hp, 1, 0x14);
+    synth->mainBus = alHeapDBAlloc(0, 0, hp, 1, 0x14);
 
     if (c->fxType != AL_FX_NONE) {
-        n_syn->auxBus->fx = n_alSynAllocFX(0, c, hp);
-        n_syn->mainBus->handler = n_alFxPull;
+        synth->auxBus->fx = n_alSynAllocFX(0, c, hp);
+        synth->mainBus->handler = n_alFxPull;
     } else {
-        n_syn->mainBus->handler = n_alAuxBusPull;
+        synth->mainBus->handler = n_alAuxBusPull;
     }
 
-    n_syn->pFreeList.next = 0;
-    n_syn->pFreeList.prev = 0;
-    n_syn->pLameList.next = 0;
-    n_syn->pLameList.prev = 0;
-    n_syn->pAllocList.next = 0;
-    n_syn->pAllocList.prev = 0;
+    synth->pFreeList.next = 0;
+    synth->pFreeList.prev = 0;
+    synth->pLameList.next = 0;
+    synth->pLameList.prev = 0;
+    synth->pAllocList.next = 0;
+    synth->pAllocList.prev = 0;
 
     pvoices = alHeapDBAlloc(0, 0, hp, c->maxPVoices, 0x8C);
     for (i = 0; i < c->maxPVoices; i++) {
         pv = &pvoices[i];
-        alLink((ALLink *)pv, &n_syn->pFreeList);
+        alLink((ALLink *)pv, &synth->pFreeList);
         pv->vvoice = 0;
-        n_alN_PVoiceNew(pv, n_syn->dma, hp);
-        n_syn->auxBus->sources[n_syn->auxBus->sourceCount++] = pv;
+        n_alN_PVoiceNew(pv, synth->dma, hp);
+        synth->auxBus->sources[synth->auxBus->sourceCount++] = pv;
     }
 
     params = alHeapDBAlloc(0, 0, hp, c->maxUpdates, sizeof(UnkParam6C3C0));
-    n_syn->paramList = 0;
+    synth->paramList = 0;
     for (i = 0; i < c->maxUpdates; i++) {
         paramPtr = &params[i];
-        paramPtr->next = n_syn->paramList;
-        n_syn->paramList = paramPtr;
+        paramPtr->next = synth->paramList;
+        synth->paramList = paramPtr;
     }
-    n_syn->heap = hp;
+    synth->heap = hp;
 }
 
 s32 n_nextSampleTime(ALPlayer **client);
@@ -133,28 +133,28 @@ Acmd *n_alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     s32 nOut;
     s16 *lOutBuf = outBuf;
 
-    if (n_syn->head == NULL) {
+    if (synth->head == NULL) {
         *cmdLen = 0;
         return cmdList;
     }
 
-    for (n_syn->paramSamples = n_nextSampleTime(&client);
-         n_syn->paramSamples - n_syn->curSamples < outLen;
-         n_syn->paramSamples = n_nextSampleTime(&client)) {
-        n_syn->paramSamples &= ~0xF;
+    for (synth->paramSamples = n_nextSampleTime(&client);
+         synth->paramSamples - synth->curSamples < outLen;
+         synth->paramSamples = n_nextSampleTime(&client)) {
+        synth->paramSamples &= ~0xF;
         client->samplesLeft += n_timeToSamplesNoRound((*client->handler)(client));
     }
 
-    n_syn->paramSamples &= ~0xF;
+    synth->paramSamples &= ~0xF;
 
     while (outLen > 0) {
-        nOut = MIN(n_syn->maxOutSamples, outLen);
+        nOut = MIN(synth->maxOutSamples, outLen);
         cmdPtr = cmdlEnd;
-        n_syn->sv_dramout = (s32)lOutBuf;
-        cmdlEnd = n_alSavePull(n_syn->curSamples, cmdPtr);
+        synth->sv_dramout = (s32)lOutBuf;
+        cmdlEnd = n_alSavePull(synth->curSamples, cmdPtr);
         outLen -= nOut;
         lOutBuf += nOut << 1;
-        n_syn->curSamples += nOut;
+        synth->curSamples += nOut;
     }
     *cmdLen = (s32)(cmdlEnd - cmdList);
     n_collectPVoices();
@@ -165,9 +165,9 @@ Acmd *n_alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
 ALLink *n_allocParam(void) {
     ALLink *p = NULL;
 
-    if (D_800A2884_main->unk_38 != NULL) {
-        p = D_800A2884_main->unk_38;
-        D_800A2884_main->unk_38 = p->next;
+    if (n_syn->unk_38 != NULL) {
+        p = n_syn->unk_38;
+        n_syn->unk_38 = p->next;
         p->next = NULL;
     }
     return p;
@@ -175,29 +175,29 @@ ALLink *n_allocParam(void) {
 
 // libultra audio: returns a parameter block to the free list.
 void n_freeParam(ALLink *p) {
-    p->next = D_800A2884_main->unk_38;
-    D_800A2884_main->unk_38 = p;
+    p->next = n_syn->unk_38;
+    n_syn->unk_38 = p;
 }
 
 // libultra audio: moves finished voices back to the free list.
 void n_collectPVoices(void) {
     ALLink *dl;
 
-    while ((dl = D_800A2884_main->unk_20.next) != NULL) {
+    while ((dl = n_syn->unk_20.next) != NULL) {
         alUnlink(dl);
-        alLink(dl, (ALLink *)D_800A2884_main->unk_10);
+        alLink(dl, (ALLink *)n_syn->unk_10);
     }
 }
 
 // libultra audio: queues a voice to be collected.
 void n_freePVoice(ALLink *pvoice) {
     alUnlink(pvoice);
-    alLink(pvoice, &D_800A2884_main->unk_20);
+    alLink(pvoice, &n_syn->unk_20);
 }
 
 // libultra audio: converts microseconds to samples.
 inline s32 n_timeToSamplesNoRound(s32 micros) {
-    f32 tmp = ((f32)micros) * D_800A2884_main->outputRate / 1000000.0 + 0.5;
+    f32 tmp = ((f32)micros) * n_syn->outputRate / 1000000.0 + 0.5;
 
     return (s32)tmp;
 }
@@ -213,23 +213,23 @@ s32 n_nextSampleTime(ALPlayer **client) {
     s32 d;
 
     *client = NULL;
-    if (n_syn->sndp != NULL) {
-        d = n_syn->sndp->samplesLeft - n_syn->curSamples;
+    if (synth->sndp != NULL) {
+        d = synth->sndp->samplesLeft - synth->curSamples;
         if (d < pDelta) {
-            *client = n_syn->sndp;
+            *client = synth->sndp;
             pDelta = d;
         }
     }
-    if (n_syn->seqp1 != NULL) {
-        d = n_syn->seqp1->samplesLeft - n_syn->curSamples;
+    if (synth->seqp1 != NULL) {
+        d = synth->seqp1->samplesLeft - synth->curSamples;
         if (d < pDelta) {
-            *client = n_syn->seqp1;
+            *client = synth->seqp1;
             pDelta = d;
         }
     }
-    if (n_syn->seqp2 != NULL) {
-        if (n_syn->seqp2->samplesLeft - n_syn->curSamples < pDelta) {
-            *client = n_syn->seqp2;
+    if (synth->seqp2 != NULL) {
+        if (synth->seqp2->samplesLeft - synth->curSamples < pDelta) {
+            *client = synth->seqp2;
         }
     }
     return (*client)->samplesLeft;

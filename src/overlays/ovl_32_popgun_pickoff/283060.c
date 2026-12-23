@@ -3,7 +3,7 @@
 void guLookAtF(f32 (*)[4], f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void MgPhysicsInit(void);
-extern u16 D_800EC280_minigame;
+extern u16 MgPlayerNum;
 extern s16 popgunPickoff_ItemSprites[];
 s16 popgunPickoff_SpriteDataLoad(s32 arg0);
 void popgunPickoff_PlayerInit(omObjData *);
@@ -63,7 +63,7 @@ extern PopgunPickoffTarget popgunPickoff_Targets[];
 extern s16 popgunPickoff_HitSprite;
 extern s16 popgunPickoff_SpawnTimer;
 extern s16 popgunPickoff_SpawnCount;
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 u8 popgunPickoff_PenaltyCreate(s16 x, s16 y);
 u32 popgunPickoff_RandomGet(void);
 f32 popgunPickoff_DistGet(Vec *a, Vec *b);
@@ -145,19 +145,19 @@ void popgunPickoff_MtxInvert(f32 (*)[4], f32 (*)[4]);
 
 s32 popgunPickoff_BillboardDLBuild(PopgunPickoffBillboard *);
 
-extern s16 D_800EBE28_minigame;
-extern omObjData *D_800EC1C0_minigame[];
+extern s16 MgFloorObjNum;
+extern omObjData *MgFloorObjs[];
 extern s16 popgunPickoff_Step;
 extern s16 popgunPickoff_Score[3];
 void popgunPickoff_StageInit(omObjData *);
 
-extern void *D_800C9530_main[];
+extern void *HuSprResTbl[];
 
 extern s32 popgunPickoff_BillboardMax;
 extern void *popgunPickoff_DrawBuffer[];
 void popgunPickoff_BillboardKill(s16);
 
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
@@ -190,7 +190,7 @@ void popgunPickoff_OvlEntry(void) {
     u8 cam;
 
     Hu3DAnimInit(1);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     omInitObjMan(0x10, 0);
     omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
@@ -265,15 +265,14 @@ void popgunPickoff_MtxInvert(HuMtx4F src, HuMtx4F dst) {
     }
 }
 
-void func_8007DFE0_main(f32 mf[4][4], f32 x, f32 y, f32 z);
 
 // Find where a point in the stall appears on screen.
 void popgunPickoff_ScreenPosGet(Vec *pos, Vec *out) {
     f32 mf[4][4];
     f32 z;
 
-    func_8007DFE0_main(mf, pos->x, pos->y, pos->z);
-    func_8007DE20_main(mf, popgunPickoff_ViewMtx, mf);
+    guTranslateF(mf, pos->x, pos->y, pos->z);
+    guMtxCatF(mf, popgunPickoff_ViewMtx, mf);
     z = fabs(mf[3][2] * popgunPickoff_FovTan);
     if (z != 0.0) {
         out->x = mf[3][0] * 160.0f / z / 1.3333333333333333;
@@ -301,8 +300,8 @@ void popgunPickoff_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
     sx = px * 1.3333333333333333 / 320.0;
     py = -((2.0f * y * t) / 240.0f);
 
-    func_8007DFE0_main(mf, sx, py, z);
-    func_8007DE20_main(mf, popgunPickoff_ViewMtxInv, mf);
+    guTranslateF(mf, sx, py, z);
+    guMtxCatF(mf, popgunPickoff_ViewMtxInv, mf);
     out->x = mf[3][0];
     out->y = mf[3][1];
     out->z = mf[3][2];
@@ -310,9 +309,9 @@ void popgunPickoff_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
 
 // Create the main object and clear the scores.
 void popgunPickoff_MainCreate(void) {
-    D_800EBE28_minigame = 0;
+    MgFloorObjNum = 0;
     MgStageObjSet(0);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 10, 0, -1, popgunPickoff_StageInit);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(5, 10, 0, -1, popgunPickoff_StageInit);
     popgunPickoff_Step = POPGUN_STEP_INIT;
     popgunPickoff_Score[0] = popgunPickoff_Score[1] = 0;
 }
@@ -422,8 +421,8 @@ void popgunPickoff_StageInit(omObjData *obj) {
     HuSprColorAlphaSet(popgunPickoff_HudGroups[0], 1, 0, 0, 0, 0xC2);
     HuSprPosSet(popgunPickoff_HudGroups[0], 0, 60, 48);
     HuSprPosSet(popgunPickoff_HudGroups[0], 1, 260, 48);
-    popgunPickoff_HudSprites[5] = popgunPickoff_SpriteDataLoad(faceFiles.v[((PopgunPickoffPlayerObj *)D_800EC598_minigame[0]->data)->player->chr] | 0x210000);
-    popgunPickoff_HudSprites[6] = popgunPickoff_SpriteDataLoad(faceFiles.v[((PopgunPickoffPlayerObj *)D_800EC598_minigame[1]->data)->player->chr] | 0x210000);
+    popgunPickoff_HudSprites[5] = popgunPickoff_SpriteDataLoad(faceFiles.v[((PopgunPickoffPlayerObj *)MgPlayerObjs[0]->data)->player->chr] | 0x210000);
+    popgunPickoff_HudSprites[6] = popgunPickoff_SpriteDataLoad(faceFiles.v[((PopgunPickoffPlayerObj *)MgPlayerObjs[1]->data)->player->chr] | 0x210000);
     popgunPickoff_HudGroups[4] = popgunPickoff_SpriteGroupMake(popgunPickoff_HudSprites[5], 2);
     HuSprResSet(popgunPickoff_HudGroups[4], 1, popgunPickoff_HudSprites[6], 0);
     HuSprAttrSet(popgunPickoff_HudGroups[4], 0, 0x1000);
@@ -511,16 +510,16 @@ void popgunPickoff_Main(omObjData *obj) {
             } else if (popgunPickoff_ShotsFlying == 0) {
                 if (popgunPickoff_Score[0] > popgunPickoff_Score[1]) {
                     popgunPickoff_Winner = 0;
-                    ((PopgunPickoffPlayerObj *)D_800EC598_minigame[0]->data)->player->won = 1;
-                    ((PopgunPickoffPlayerObj *)D_800EC598_minigame[1]->data)->player->won = 0;
+                    ((PopgunPickoffPlayerObj *)MgPlayerObjs[0]->data)->player->won = 1;
+                    ((PopgunPickoffPlayerObj *)MgPlayerObjs[1]->data)->player->won = 0;
                 } else if (popgunPickoff_Score[0] < popgunPickoff_Score[1]) {
                     popgunPickoff_Winner = 1;
-                    ((PopgunPickoffPlayerObj *)D_800EC598_minigame[0]->data)->player->won = 0;
-                    ((PopgunPickoffPlayerObj *)D_800EC598_minigame[1]->data)->player->won = 1;
+                    ((PopgunPickoffPlayerObj *)MgPlayerObjs[0]->data)->player->won = 0;
+                    ((PopgunPickoffPlayerObj *)MgPlayerObjs[1]->data)->player->won = 1;
                 } else {
                     popgunPickoff_Winner = -1;
-                    ((PopgunPickoffPlayerObj *)D_800EC598_minigame[0]->data)->player->won =
-                        ((PopgunPickoffPlayerObj *)D_800EC598_minigame[1]->data)->player->won = 0;
+                    ((PopgunPickoffPlayerObj *)MgPlayerObjs[0]->data)->player->won =
+                        ((PopgunPickoffPlayerObj *)MgPlayerObjs[1]->data)->player->won = 0;
                 }
                 popgunPickoff_ResultWait = 15;
                 popgunPickoff_Step++;
@@ -532,7 +531,7 @@ void popgunPickoff_Main(omObjData *obj) {
                     GMesCreate(0x20);
                     HuAudSeqPlay(0x6C);
                 } else {
-                    GMesCreate(0x16, ((PopgunPickoffPlayerObj *)D_800EC598_minigame[popgunPickoff_Winner]->data)->player->chr);
+                    GMesCreate(0x16, ((PopgunPickoffPlayerObj *)MgPlayerObjs[popgunPickoff_Winner]->data)->player->chr);
                     HuAudSeqPlay(0x67);
                 }
                 popgunPickoff_ResultWait = 15;
@@ -570,7 +569,7 @@ void popgunPickoff_Main(omObjData *obj) {
         HuSprImageSet(popgunPickoff_HudGroups[2], i * 3 + 1, (s16)((s16)(popgunPickoff_Score[i] / 10) % 10));
         HuSprImageSet(popgunPickoff_HudGroups[2], i * 3 + 2, (s16)(popgunPickoff_Score[i] / 100));
     }
-    if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    if (omSysExitReq == 1 && WipeStatGet() == 0) {
         popgunPickoff_Step = POPGUN_STEP_FADE;
     }
 }
@@ -625,7 +624,7 @@ void popgunPickoff_PlayUpdate(omObjData *obj) {
                             tgt->penaltySprite = popgunPickoff_PenaltyCreate(tgt->screenX, tgt->screenY) & 0xFF;
                             popgunPickoff_BillboardColorSet(tgt->billboard, -1, 0, 0, 0x100);
                             HuAudFXPlay(0x498);
-                            omVibrate(((PopgunPickoffPlayerObj *)D_800EC598_minigame[shot->player]->data)->player->playerNo, 10, 0, 10);
+                            omVibrate(((PopgunPickoffPlayerObj *)MgPlayerObjs[shot->player]->data)->player->playerNo, 10, 0, 10);
                             tgt->hitsLeft = 0;
                             tgt->state++;
                         }
@@ -761,9 +760,9 @@ void popgunPickoff_PlayersCreate(void) {
     popgunPickoff_ItemSprites[0] = popgunPickoff_SpriteDataLoad(0x530002);
     popgunPickoff_ItemSprites[1] = popgunPickoff_SpriteDataLoad(0x530003);
     popgunPickoff_ItemSprites[8] = popgunPickoff_SpriteDataLoad(0x530006);
-    D_800EC280_minigame = 0;
+    MgPlayerNum = 0;
     for (i = 0; i < 2; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, popgunPickoff_PlayerInit);
+        MgPlayerObjs[MgPlayerNum++] = omAddObj(2, 11, 50, -1, popgunPickoff_PlayerInit);
     }
 }
 
@@ -813,7 +812,7 @@ typedef struct PopgunPickoffSetupObj {
     /* 0x158 */ PopgunPickoffPlayerSetup *player;
 } PopgunPickoffSetupObj;
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u8 popgunPickoff_SideNo;
 extern s16 popgunPickoff_PlayerPos[][3];
 extern f32 popgunPickoff_PlayerAngle[];
@@ -859,8 +858,8 @@ void popgunPickoff_PlayerInit(omObjData *obj) {
     }
     player = i;
     chr = GwPlayer[player].chr;
-    chrDir = D_800A178C_main[chr][0];
-    modelFile = D_800A178C_main[chr][2];
+    chrDir = CharModelFileTbl[chr][0];
+    modelFile = CharModelFileTbl[chr][2];
     MgShadowTypeSet(1);
     popgunPickoff_PlayerWorkInit(obj, chrDir, modelFile, player, 0x2C9);
     data = obj->data;
@@ -1029,9 +1028,9 @@ void popgunPickoff_PlayerMain(omObjData *obj) {
             break;
         case POPGUN_STEP_PLAY:
             if (player->isCom == 0) {
-                stickX = D_800CBB6E_main[pad];
-                stickY = D_800D20A1_main[pad];
-                button = D_800D5558_main[pad];
+                stickX = HuPadStkX[pad];
+                stickY = HuPadStkY[pad];
+                button = HuPadBtnDown[pad];
                 if (stickY >= 24) {
                     target = 1;
                 } else if (stickY < -23) {
@@ -1541,7 +1540,7 @@ s32 popgunPickoff_BillboardCreate(s16 index, s32 flags) {
         return -1;
     }
     work = &popgunPickoff_Billboard[id];
-    work->sprite = D_800C9530_main[index];
+    work->sprite = HuSprResTbl[index];
     work->attr = flags;
     work->mode = 7;
     img = ((PopgunPickoffSprite *)work->sprite)->image;
@@ -1665,7 +1664,7 @@ void popgunPickoff_BillboardSpriteChange(s16 id, s16 index) {
     s32 j;
 
     work = &popgunPickoff_Billboard[id];
-    work->sprite = D_800C9530_main[index];
+    work->sprite = HuSprResTbl[index];
     img = ((PopgunPickoffSprite *)work->sprite)->image;
     HuMemFree(work->vtx);
     HuMemFree(work->dl);
@@ -1777,7 +1776,7 @@ void popgunPickoff_BillboardSpriteSet(s16 id, s16 index) {
 
     if (id != -1) {
         work = &popgunPickoff_Billboard[id];
-        work->sprite = D_800C9530_main[index];
+        work->sprite = HuSprResTbl[index];
         work->r = work->g = work->b = 0xFF;
         work->alpha = 0xFF;
         work->time = 0;
@@ -2168,7 +2167,6 @@ typedef struct PopgunPickoffSortNode {
 extern PopgunPickoffSortNode popgunPickoff_SortList;
 extern PopgunPickoffSortNode popgunPickoff_XluSortList;
 
-void func_8007DE20_main(void *, void *, void *);
 
 // Sort the visible billboards by depth.
 void popgunPickoff_BillboardSort(PopgunPickoffDrawCam *cam, void *view) {
@@ -2212,8 +2210,8 @@ void popgunPickoff_BillboardSort(PopgunPickoffDrawCam *cam, void *view) {
         if (node->pos.z < zmin || zmax < node->pos.z) {
             continue;
         }
-        func_8007DFE0_main(mtx, node->pos.x, node->pos.y, node->pos.z);
-        func_8007DE20_main(mtx, view, mtx);
+        guTranslateF(mtx, node->pos.x, node->pos.y, node->pos.z);
+        guMtxCatF(mtx, view, mtx);
         node->depth = mtx[3][2];
         z = node->depth;
         if (z > 0.0) {
@@ -2469,7 +2467,7 @@ Gfx *popgunPickoff_BillboardDLAdd(Gfx *gfx, PopgunPickoffDrawNode *node, void *v
         case 4:
             break;
     }
-    func_8007DE20_main(mf, m, m);
+    guMtxCatF(mf, m, m);
     guMtxF2L(m, mtx);
     PGD_W(0xDA380003, osVirtualToPhysical(mtx));
     PGD_W(0xDB060030, entry->seg);

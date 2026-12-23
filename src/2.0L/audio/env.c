@@ -1,7 +1,7 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
-extern s16 D_800A2C20_main[];
+extern s16 alEqPowerTbl[];
 Acmd *_pullSubFrame(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
 f32 _getVol(f32 ivol, s32 samples, s16 ratem, u16 ratel);
 void __freeParam(ALParam *param);
@@ -73,15 +73,15 @@ Acmd *alEnvmixerPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Ac
                 tmp = ((s32)param->volume * (s32)param->volume) >> 15;
                 e->volume = (s16)tmp;
                 e->pan = param->pan;
-                e->dryamt = D_800A2C20_main[param->fxMix];
-                e->wetamt = D_800A2C20_main[128 - param->fxMix - 1];
+                e->dryamt = alEqPowerTbl[param->fxMix];
+                e->wetamt = alEqPowerTbl[128 - param->fxMix - 1];
 
                 if (param->samples) {
                     e->cvolL = 1;
                     e->cvolR = 1;
                 } else {
-                    e->cvolL = (e->volume * D_800A2C20_main[e->pan]) >> 15;
-                    e->cvolR = (e->volume * D_800A2C20_main[128 - e->pan - 1]) >> 15;
+                    e->cvolL = (e->volume * alEqPowerTbl[e->pan]) >> 15;
+                    e->cvolR = (e->volume * alEqPowerTbl[128 - e->pan - 1]) >> 15;
                 }
 
                 if (f->source) {
@@ -101,8 +101,8 @@ Acmd *alEnvmixerPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Ac
                 ptr = _pullSubFrame(e, &inp, &loutp, samples, sampleOffset, ptr);
 
                 if (e->delta >= e->segEnd) {
-                    e->ltgt = (e->volume * D_800A2C20_main[e->pan]) >> 15;
-                    e->rtgt = (e->volume * D_800A2C20_main[128 - e->pan - 1]) >> 15;
+                    e->ltgt = (e->volume * alEqPowerTbl[e->pan]) >> 15;
+                    e->rtgt = (e->volume * alEqPowerTbl[128 - e->pan - 1]) >> 15;
                     e->delta = e->segEnd;
                     e->cvolL = e->ltgt;
                     e->cvolR = e->rtgt;
@@ -131,8 +131,8 @@ Acmd *alEnvmixerPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Ac
                 }
 
                 if (e->ctrlList->type == AL_FILTER_SET_FXAMT) {
-                    e->dryamt = D_800A2C20_main[e->ctrlList->data.i];
-                    e->wetamt = D_800A2C20_main[128 - e->ctrlList->data.i - 1];
+                    e->dryamt = alEqPowerTbl[e->ctrlList->data.i];
+                    e->wetamt = alEqPowerTbl[128 - e->ctrlList->data.i - 1];
                 }
 
                 e->first = 1;
@@ -247,9 +247,9 @@ Acmd *_pullSubFrame(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleO
     if (e->first) {
         e->first = 0;
 
-        e->ltgt = (e->volume * D_800A2C20_main[e->pan]) >> 15;
+        e->ltgt = (e->volume * alEqPowerTbl[e->pan]) >> 15;
         e->lratm = _getRate((f64)e->cvolL, (f64)e->ltgt, e->segEnd, &(e->lratl));
-        e->rtgt = (e->volume * D_800A2C20_main[128 - e->pan - 1]) >> 15;
+        e->rtgt = (e->volume * alEqPowerTbl[128 - e->pan - 1]) >> 15;
         e->rratm = _getRate((f64)e->cvolR, (f64)e->rtgt, e->segEnd, &(e->rratl));
 
         aSetVolume(ptr++, A_VOL | A_LEFT, e->cvolL, 0, 0);

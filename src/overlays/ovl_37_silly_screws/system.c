@@ -22,7 +22,7 @@ typedef struct {
     /* 0x04 */ char unk04[0x14];
 } D_800CCF58_main_Struct; // Size 0x18
 
-extern D_800CCF58_main_Struct *D_800CCF58_main; // esprite
+extern D_800CCF58_main_Struct *Hu3DMotionData; // esprite
 
 // LOCAL
 
@@ -338,7 +338,7 @@ void m255_UpdateAnimModels(void) {
         hmfModel = &HmfModelData[animModel->modelId];
         switch (animModel->state) {
             default:
-                if (D_800CCF58_main[hmfModel->unk02].unk02 <= hmfModel->unk40) {
+                if (Hu3DMotionData[hmfModel->unk02].unk02 <= hmfModel->unk40) {
                     hmfModel->unk40 = 0.0f;
                     if (hmfModel->hmf->unk98 != NULL) {
                         hmfModel->hmf->unk98->unk08 = 0;

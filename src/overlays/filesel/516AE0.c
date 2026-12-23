@@ -50,7 +50,7 @@ typedef struct FileselModel {
 void filesel_WinMesSet(s32, u32);
 void HuMemDelayedFree(s32);
 
-extern u16 D_800D1244_main;
+extern u16 HuPadBtnRep;
 extern FileselWin filesel_WinTbl[];
 extern s16 filesel_SprResTbl[];
 extern s16 filesel_BackSprRes;

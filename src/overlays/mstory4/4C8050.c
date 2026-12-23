@@ -313,7 +313,7 @@ typedef struct MStory4CastA {
     /* 0x14 */ s32 voiceHandle;
 } MStory4CastA; // sizeof 0x18
 extern MStory4CastA mstory4_CastWaluigi[];
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern s32 mstory4_PlayerMotionListWaluigi1[];
 extern s32 mstory4_PlayerMotionListWaluigi2[];
 extern s32 mstory4_PlayerMotionListWaluigi3[];
@@ -705,7 +705,7 @@ void mstory4_SceneEnding(void) {
 void mstory4_IdleStepEnding(void) {
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern const s32 mstory4_PlayerMotionListEnding1[];
 extern const s32 mstory4_PlayerMotionListEnding2[];
 extern s16 mstory4_PlayerFaceAnimsEnding[5];
@@ -724,7 +724,7 @@ void mstory4_PlayerProcEnding(void) {
     mstory4_CastEnding[0].flags = 0;
     mstory4_CastEnding[0].voiceOn = 0;
     chr = GwStory.unk1;
-    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory4_StageModelEnding);
     if (GwStory.unk1 == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
@@ -1359,7 +1359,7 @@ void mstory4_ScriptStep1(omObjData *self) {
     Hu3DMotionAttrChange(tumble->model[1], 2, off);
     Hu3DMotionAttrChange(tumble->model[1], 4, 4);
     Hu3DMotionShiftSet(model, HmfModelData[player->motion[9]].unk02, 0, 10, 0);
-    Hu3DMotionTimeSet(tumble->model[1], D_800CCF58_main[HmfModelData[tumble->model[1]].unk02].unk02);
+    Hu3DMotionTimeSet(tumble->model[1], Hu3DMotionData[HmfModelData[tumble->model[1]].unk02].unk02);
     y = 0.0f;
     do {
         t = HmfModelData[tumble->model[1]].unk40;
@@ -1441,7 +1441,7 @@ void mstory4_ScriptStep1(omObjData *self) {
     mstory4_ScriptDotsCreate();
     mstory4_ScriptBoardShow();
     HuPrcSleep(150);
-    while (D_800D5558_main[zero] == 0) {
+    while (HuPadBtnDown[zero] == 0) {
         HuPrcVSleep();
     }
     mstory4_ExitRequest();
@@ -1701,60 +1701,60 @@ const char mstory4_TargetZFormat[16] = "INTERZ :[%f]";
 // Developer aid: move the camera with the first controller.
 void mstory4_DebugCameraControl(void) {
     while (TRUE) {
-        if (D_800CDA7C_main[0] & 0x2000) {
-            if (D_800CDA7C_main[0] & 0x100) {
+        if (HuPadBtn[0] & 0x2000) {
+            if (HuPadBtn[0] & 0x100) {
                 mstory4_CameraEye.x -= 10.0f;
             }
-            if (D_800CDA7C_main[0] & 0x200) {
+            if (HuPadBtn[0] & 0x200) {
                 mstory4_CameraEye.x += 10.0f;
             }
         } else {
-            if (D_800CDA7C_main[0] & 0x800) {
+            if (HuPadBtn[0] & 0x800) {
                 mstory4_CameraEye.z -= 10.0f;
             }
-            if (D_800CDA7C_main[0] & 0x400) {
+            if (HuPadBtn[0] & 0x400) {
                 mstory4_CameraEye.z += 10.0f;
             }
-            if (D_800CDA7C_main[0] & 0x100) {
+            if (HuPadBtn[0] & 0x100) {
                 mstory4_CameraEye.y -= 10.0f;
             }
-            if (D_800CDA7C_main[0] & 0x200) {
+            if (HuPadBtn[0] & 0x200) {
                 mstory4_CameraEye.y += 10.0f;
             }
         }
-        if (D_800CDA7C_main[0] & 0x2000) {
-            if (D_800CDA7C_main[0] & 1) {
+        if (HuPadBtn[0] & 0x2000) {
+            if (HuPadBtn[0] & 1) {
                 mstory4_CameraTarget.x -= 10.0f;
             }
-            if (D_800CDA7C_main[0] & 2) {
+            if (HuPadBtn[0] & 2) {
                 mstory4_CameraTarget.x += 10.0f;
             }
         } else {
-            if (D_800CDA7C_main[0] & 8) {
+            if (HuPadBtn[0] & 8) {
                 mstory4_CameraTarget.z -= 10.0f;
             }
-            if (D_800CDA7C_main[0] & 4) {
+            if (HuPadBtn[0] & 4) {
                 mstory4_CameraTarget.z += 10.0f;
             }
-            if (D_800CDA7C_main[0] & 1) {
+            if (HuPadBtn[0] & 1) {
                 mstory4_CameraTarget.y -= 10.0f;
             }
-            if (D_800CDA7C_main[0] & 2) {
+            if (HuPadBtn[0] & 2) {
                 mstory4_CameraTarget.y += 10.0f;
             }
         }
-        sprintf(D_800D5218_main, mstory4_EyeXFormat, mstory4_CameraEye.x);
-        print8(24, 128, D_800D5218_main);
-        sprintf(D_800D5218_main, mstory4_EyeYFormat, mstory4_CameraEye.y);
-        print8(24, 136, D_800D5218_main);
-        sprintf(D_800D5218_main, mstory4_EyeZFormat, mstory4_CameraEye.z);
-        print8(24, 144, D_800D5218_main);
-        sprintf(D_800D5218_main, mstory4_TargetXFormat, mstory4_CameraTarget.x);
-        print8(24, 160, D_800D5218_main);
-        sprintf(D_800D5218_main, mstory4_TargetYFormat, mstory4_CameraTarget.y);
-        print8(24, 168, D_800D5218_main);
-        sprintf(D_800D5218_main, mstory4_TargetZFormat, mstory4_CameraTarget.z);
-        print8(24, 176, D_800D5218_main);
+        sprintf(omDbgStrBuf, mstory4_EyeXFormat, mstory4_CameraEye.x);
+        print8(24, 128, omDbgStrBuf);
+        sprintf(omDbgStrBuf, mstory4_EyeYFormat, mstory4_CameraEye.y);
+        print8(24, 136, omDbgStrBuf);
+        sprintf(omDbgStrBuf, mstory4_EyeZFormat, mstory4_CameraEye.z);
+        print8(24, 144, omDbgStrBuf);
+        sprintf(omDbgStrBuf, mstory4_TargetXFormat, mstory4_CameraTarget.x);
+        print8(24, 160, omDbgStrBuf);
+        sprintf(omDbgStrBuf, mstory4_TargetYFormat, mstory4_CameraTarget.y);
+        print8(24, 168, omDbgStrBuf);
+        sprintf(omDbgStrBuf, mstory4_TargetZFormat, mstory4_CameraTarget.z);
+        print8(24, 176, omDbgStrBuf);
         HuPrcVSleep();
     }
 }

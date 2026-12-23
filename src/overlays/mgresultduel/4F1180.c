@@ -40,7 +40,7 @@ void mgResultDuel_LeftProc(void) {
     obj = omAddObj(0x14, 5, 8, -1, NULL);
     mgResultDuel_Left.unk_00 = obj;
     chr = GwPlayer[mgResultDuel_PlayerNo[0]].chr;
-    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2B9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], -460.0f, 0.0f, 2300.0f);
     obj->model[2] = ModelRead3(9, 0x2B9);
@@ -140,7 +140,7 @@ void mgResultDuel_RightProc(void) {
     obj = omAddObj(0x14, 5, 8, -1, NULL);
     mgResultDuel_Right.unk_00 = obj;
     chr = GwPlayer[mgResultDuel_RightPlayerNo].chr;
-    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2B9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], 460.0f, 0.0f, 2300.0f);
     obj->model[2] = ModelRead3(9, 0x2B9);
@@ -264,7 +264,7 @@ void mgResultDuel_WaitMotionThenPay(omObjData *obj) {
 
     model = obj->model[1];
     time = HmfModelData[model].unk40;
-    end = D_800CCF58_main[HmfModelData[model].unk02].unk02;
+    end = Hu3DMotionData[HmfModelData[model].unk02].unk02;
     while (end <= time) {
         HuPrcVSleep();
     }
@@ -291,31 +291,31 @@ void mgResultDuel_CoinProc(void) {
     data = DataRead(0x210026);
     mgResultDuel_CoinSprModel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgResultDuel_CoinSprModel].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(HmfSprData[mgResultDuel_CoinSprModel].model, 0x70000000, 0x70000000);
     for (i = 0; i < 20; i++) {
         mgResultDuel_Coins[i].active = 0;
         mgResultDuel_Coins[i].spr = HmfSprModelLink(mgResultDuel_CoinSprModel, 8);
         mgResultDuel_Coins[i].timer = 0;
-        obj->model[i + 1] = D_800CBB60_main[mgResultDuel_Coins[i].spr].model;
+        obj->model[i + 1] = HmfSprData[mgResultDuel_Coins[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 1], 1);
         Hu3DMotionSpeedSet(obj->model[i + 1], 2.0f);
-        Hu3DModelScaleSet(D_800CBB60_main[i + 1].model, 1.5f, 1.5f, 1.5f);
+        Hu3DModelScaleSet(HmfSprData[i + 1].model, 1.5f, 1.5f, 1.5f);
     }
     data = DataRead(0xC);
     mgResultDuel_SparkSprModel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgResultDuel_SparkSprModel].model, 0x70000000, 0x70000000);
-    Hu3DModelScaleSet(D_800CBB60_main[mgResultDuel_SparkSprModel].model, 1.0f, 1.0f, 1.0f);
+    Hu3DModelObjAllAttrChange(HmfSprData[mgResultDuel_SparkSprModel].model, 0x70000000, 0x70000000);
+    Hu3DModelScaleSet(HmfSprData[mgResultDuel_SparkSprModel].model, 1.0f, 1.0f, 1.0f);
     for (i = 0; i < 20; i++) {
         mgResultDuel_Sparks[i].active = 0;
         mgResultDuel_Sparks[i].spr = HmfSprModelLink(mgResultDuel_SparkSprModel, 8);
         mgResultDuel_Sparks[i].timer = 0;
-        obj->model[i + 21] = D_800CBB60_main[mgResultDuel_Sparks[i].spr].model;
+        obj->model[i + 21] = HmfSprData[mgResultDuel_Sparks[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 21], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 21], 1);
         Hu3DMotionSpeedSet(obj->model[i + 21], 1.0f);
-        Hu3DModelScaleSet(D_800CBB60_main[i + 21].model, 3.0f, 3.0f, 3.0f);
+        Hu3DModelScaleSet(HmfSprData[i + 21].model, 3.0f, 3.0f, 3.0f);
     }
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
@@ -392,7 +392,7 @@ void mgResultDuel_UpdateCoins(omObjData *obj) {
         madeNum = 0;
         for (i = 0; i < 20; i++) {
             if (mgResultDuel_Coins[i].active != 1 && mgResultDuel_CoinFrame % mgResultDuel_CoinInterval == 0) {
-                spr = &D_800CBB60_main[mgResultDuel_Coins[i].spr];
+                spr = &HmfSprData[mgResultDuel_Coins[i].spr];
                 bank = &HuAnimDataTbl[spr->unk2];
                 anim = &bank->anims[spr->unk6];
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);

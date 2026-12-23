@@ -8,8 +8,8 @@ typedef struct MsPlayerWork {
     /* 0x12 */ s16 cmd;
 } MsPlayerWork;
 
-extern u8 D_800D20B8_main[][3];
-extern u8 D_800D5570_main[][3];
+extern u8 HuTexAnimCharSlot[][3];
+extern u8 HuCharTexAnimTbl[][3];
 extern s16 msetup_ShadowModel;
 extern s32 msetup_CharModelTbl[];
 extern u8 msetup_CharTexAnimFlagTbl[];
@@ -197,9 +197,9 @@ typedef struct MsetupSparkleCount {
     /* 0x3A */ s16 num;
 } MsetupSparkleCount;
 
-extern TextWindow *D_800CC69C_main;
+extern TextWindow *HuWinData;
 
-extern s8 D_800CBB6E_main[];
+extern s8 HuPadStkX[];
 
 void msetup_SparkleEmitterSet(omObjData *obj, s16 index, s16 value, f32 x, f32 y, f32 z);
 extern omObjData *msetup_SparkleObj;
@@ -463,7 +463,7 @@ s32 msetup_MesWait(void) {
     while (HuWinStatGet(msetup_MesWin) != 0) {
         HuPrcVSleep();
     }
-    if (D_800CC69C_main[msetup_MesWin].unk_30 != 0) {
+    if (HuWinData[msetup_MesWin].unk_30 != 0) {
         return HuWinChoiceWait(msetup_MesWin, 0, 0);
     }
     return 0;
@@ -474,7 +474,7 @@ s32 msetup_MesWaitChoice1(void) {
     while (HuWinStatGet(msetup_MesWin) != 0) {
         HuPrcVSleep();
     }
-    if (D_800CC69C_main[msetup_MesWin].unk_30 != 0) {
+    if (HuWinData[msetup_MesWin].unk_30 != 0) {
         return HuWinChoiceWait(msetup_MesWin, 1, 0);
     }
     return 0;
@@ -504,7 +504,7 @@ void msetup_MesAttrChange(s32 set, s32 reset) {
 
 // Read the button value of the current window.
 s16 msetup_MesKeyGet(void) {
-    return D_800CC69C_main[msetup_MesWin].unkA8;
+    return HuWinData[msetup_MesWin].unkA8;
 }
 
 typedef struct MsetupPlayer {
@@ -846,7 +846,7 @@ void msetup_PlayerProc(void) {
                 break;
         }
         if (playing) {
-            if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+            if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
                 Hu3DMotionShiftSet(model, motion[3], 0, 30, 2);
                 playing = 0;
             }
@@ -891,10 +891,10 @@ void msetup_PlayerProc(void) {
             HuSprKill(spr[i]);
         }
     }
-    if (D_800D20B8_main[chr][1] != 0xFF) {
-        HmfAnimKill(D_800D20B8_main[chr][1]);
-        HmfAnimKill(D_800D5570_main[chr][1]);
-        D_800D20B8_main[chr][1] = 0xFF;
+    if (HuTexAnimCharSlot[chr][1] != 0xFF) {
+        HmfAnimKill(HuTexAnimCharSlot[chr][1]);
+        HmfAnimKill(HuCharTexAnimTbl[chr][1]);
+        HuTexAnimCharSlot[chr][1] = 0xFF;
     }
     Hu3DModelKill(model);
     Hu3DModelKill(link);

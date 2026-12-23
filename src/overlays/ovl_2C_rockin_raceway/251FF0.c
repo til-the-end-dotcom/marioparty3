@@ -15,7 +15,7 @@ typedef struct {
     u8 b;
     u8 a;
 } RGBA;
-extern u8 D_800D2008_main;
+extern u8 Hu3DBufNo;
 
 typedef struct RacewayCarFrame {
     /* 0x00 */ f32 x;
@@ -90,7 +90,7 @@ typedef union RockinRacewayWord {
     u32 rgba;
 } RockinRacewayWord;
 
-extern omObjData *D_800EC1C0_minigame[];
+extern omObjData *MgFloorObjs[];
 typedef struct RacewaySprFiles {
     /* 0x00 */ s16 frame;
     /* 0x02 */ s16 gauge;
@@ -108,7 +108,7 @@ void rockinRaceway_OrderBoardUpdate(s16 *, void *, s32);
 void rockinRaceway_TimeBoardUpdate(s16 *, void *, s32);
 
 void rockinRaceway_CourseCreate(omObjData *);
-extern u16 D_800EBE28_minigame;
+extern u16 MgFloorObjNum;
 
 typedef struct RacewaySfxEntry {
     /* 0x00 */ s16 sfxId;
@@ -132,12 +132,12 @@ void rockinRaceway_CameraInit(void);
 void rockinRaceway_HistoryInit(void);
 extern s32 rockinRaceway_Flag10Set;
 
-extern u8 D_800D1FF0_main;
+extern u8 Hu3DBufNum;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
 s32 rockinRaceway_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32 scale, u16 x, u16 y);
 extern Gfx rockinRaceway_SprModelSetupDl[];
-extern s16 D_800CDD6A_main;
+extern s16 Hu3DMallocTag;
 extern HmfModel *HmfModelData;
 
 void rockinRaceway_CameraPointAdd(Vec *, f32);
@@ -265,7 +265,7 @@ void rockinRaceway_RacerSpark(RacewaySpinState *state);
 s32 rockinRaceway_SparkStart(Vec *pos, Vec *vel, Vec *scale, f32 speed);
 
 u32 rockinRaceway_ObjGetData(omObjData *);
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 extern s32 rockinRaceway_FinishSegTbl[];
 
 extern s32 rockinRaceway_FrameCount;
@@ -278,8 +278,8 @@ extern s16 rockinRaceway_NewRecord;
 extern s16 rockinRaceway_CloseFinish;
 s32 omCameraViewAdd(void);
 void rockinRaceway_MainCreate(omObjData *obj);
-extern s16 D_800EC280_minigame;
-extern s16 D_800EC1B8_minigame;
+extern s16 MgPlayerNum;
+extern s16 MgItemNum;
 extern omObjData *rockinRaceway_MainObj;
 extern const s16 rockinRaceway_StartText[];
 extern const s16 rockinRaceway_FinishText[];
@@ -303,7 +303,7 @@ typedef struct RacewayVtxQuad {
 s32 rockinRaceway_SfxQueueAdd(s32 sfxId, s32 delay, s32 kind, s32 playerNo);
 void rockinRaceway_BoostFxStart(f32 x, f32 y, f32 z);
 
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 void rockinRaceway_PanelsCheck(void);
 
 extern u16 rockinRaceway_TrackPanelPointTbl[][2];
@@ -366,7 +366,7 @@ typedef union RacewayMtx {
     } s;
 } RacewayMtx;
 #define RR_FIX(m, r, c) ((s32)(((m).s.i[r][c] << 16) | (m).s.f[r][c]) >> 16)
-extern s16 D_800D418E_main;
+extern s16 Hu3DCamBufNo;
 void HuMtxTrans(Mtx *m, f32 x, f32 y, f32 z);
 void guMtxCatL(Mtx *m, Mtx *n, Mtx *res);
 
@@ -401,9 +401,9 @@ void rockinRaceway_OvlEntry(void) {
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 6000.0f);
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
-    D_800EC1B8_minigame = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
+    MgItemNum = 0;
     rockinRaceway_FrameCount = 0;
     rockinRaceway_StateFrame = 0;
     D_80111AD4_rockin_raceway = 0;
@@ -465,7 +465,7 @@ typedef struct RacewayMesWin {
     /* 0x04 */ f32 y;
     /* 0x08 */ char unk08[0x6C];
 } RacewayMesWin; // sizeof 0x74
-extern RacewayMesWin D_800CD360_main[];
+extern RacewayMesWin rockinRaceway_MesWinTbl[];
 extern RacewayCamParam rockinRaceway_OpeningView1;
 extern RacewayCamParam rockinRaceway_OpeningView2;
 extern RacewayCamParam rockinRaceway_OpeningView3;
@@ -607,8 +607,8 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
             }
             if (rockinRaceway_TimeLeft == 900) {
                 mesNo = GMesCreate(0x1A, 0x1E, 0x9C, 0x38);
-                D_800CD360_main[mesNo].x = 156.0f;
-                D_800CD360_main[mesNo].y = 56.0f;
+                rockinRaceway_MesWinTbl[mesNo].x = 156.0f;
+                rockinRaceway_MesWinTbl[mesNo].y = 56.0f;
             } else if (rockinRaceway_TimeLeft < 900) {
                 GMesTimerValueSet((rockinRaceway_TimeLeft + 29) / 30);
                 if (rockinRaceway_TimeLeft == 0) {
@@ -622,10 +622,10 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                 RR_CAM(rockinRaceway_FinishView, 10);
                 rockinRaceway_CamEaseType = 2;
                 if (rockinRaceway_Winner != -1) {
-                    leadObj = D_800EC598_minigame[rockinRaceway_RaceOrder[0]];
+                    leadObj = MgPlayerObjs[rockinRaceway_RaceOrder[0]];
                     lead = RR_PLAYER(leadObj);
                     for (i = 1; i < 4; i++) {
-                        otherObj = D_800EC598_minigame[rockinRaceway_RaceOrder[i]];
+                        otherObj = MgPlayerObjs[rockinRaceway_RaceOrder[i]];
                         other = RR_PLAYER(otherObj);
                         if (other->state == 1) {
                             continue;
@@ -645,7 +645,7 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                     }
                 }
                 for (i = 0; i < 4; i++) {
-                    lead = RR_PLAYER(D_800EC598_minigame[i]);
+                    lead = RR_PLAYER(MgPlayerObjs[i]);
                     if (lead->sfxNoA != -1) {
                         HuAudFXStop(lead->sfxNoA);
                         lead->sfxNoA = -1;
@@ -674,7 +674,7 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
         case 4:
             if (rockinRaceway_StateFrame >= 15) {
                 if (rockinRaceway_Winner != -1) {
-                    GwPlayer[RR_PLAYER(D_800EC598_minigame[rockinRaceway_Winner])->playerNo].bonusCoin += 10;
+                    GwPlayer[RR_PLAYER(MgPlayerObjs[rockinRaceway_Winner])->playerNo].bonusCoin += 10;
                     if (rockinRaceway_CloseFinish != 0) {
                         rockinRaceway_BoostFxPause();
                         rockinRaceway_SparksPause();
@@ -761,7 +761,7 @@ void rockinRaceway_MainUpdate(omObjData *obj) {
                     break;
                 case 2:
                     if (rockinRaceway_Winner != -1) {
-                        lead = RR_PLAYER(D_800EC598_minigame[rockinRaceway_Winner]);
+                        lead = RR_PLAYER(MgPlayerObjs[rockinRaceway_Winner]);
                         GMesCreate(0x16, (u16)lead->chr);
                         if (rockinRaceway_NewRecord == 0) {
                             HuAudSeqPlay(0x65);
@@ -823,14 +823,14 @@ void rockinRaceway_ExitOverlay(void) {
 
 extern s32 rockinRaceway_ExitTimer;
 
-// Fade out and leave when D_800D530C_main is 1.
+// Fade out and leave when omSysExitReq is 1.
 void rockinRaceway_ExitCheck(omObjData *obj) {
     if (rockinRaceway_ExitTimer != 0) {
         if (rockinRaceway_ExitTimer == 1) {
             obj->func = (omObjFunc)rockinRaceway_ExitOverlay;
         }
         rockinRaceway_ExitTimer--;
-    } else if (D_800D530C_main == 1 && WipeStatGet() == 0) {
+    } else if (omSysExitReq == 1 && WipeStatGet() == 0) {
         rockinRaceway_ExitTimer = 16;
         WipeCreateOut(0, rockinRaceway_ExitTimer);
         HuAudSeqFadeOut(rockinRaceway_ExitTimer);
@@ -879,9 +879,9 @@ void rockinRaceway_RacersInit(void) {
             racer->laneStart = 0.0f;
         }
         rockinRaceway_GaugeCreate(racer->lane, racer->chr);
-        D_800EC598_minigame[(u16)D_800EC280_minigame] = omAddObj(i + 0x10, 10, 60, -1, rockinRaceway_RacerCreate);
-        rockinRaceway_ObjSetData(D_800EC598_minigame[(u16)D_800EC280_minigame], (u32)&rockinRaceway_Racers[i]);
-        D_800EC280_minigame++;
+        MgPlayerObjs[(u16)MgPlayerNum] = omAddObj(i + 0x10, 10, 60, -1, rockinRaceway_RacerCreate);
+        rockinRaceway_ObjSetData(MgPlayerObjs[(u16)MgPlayerNum], (u32)&rockinRaceway_Racers[i]);
+        MgPlayerNum++;
     }
 }
 
@@ -1116,7 +1116,7 @@ void rockinRaceway_CpuInput(omObjData *obj) {
             if (racer->cpuRest == 0) {
                 racer->cpuRest = 0;
             } else {
-                D_800D5558_main[racer->pad] = 0;
+                HuPadBtnDown[racer->pad] = 0;
                 return;
             }
         } else {
@@ -1145,9 +1145,9 @@ void rockinRaceway_CpuInput(omObjData *obj) {
     }
     if (press) {
         if (racer->button == 0x8000) {
-            D_800D5558_main[racer->pad] = 0x8000;
+            HuPadBtnDown[racer->pad] = 0x8000;
         } else {
-            D_800D5558_main[racer->pad] = 0x6000;
+            HuPadBtnDown[racer->pad] = 0x6000;
         }
     }
 }
@@ -1156,12 +1156,12 @@ extern f32 rockinRaceway_AccelTbl[];
 
 // Speed up and use stamina on a correct press, which alternates A with B or Z.
 void rockinRaceway_RacerPaddle(RacewayRacer *racer) {
-    if (D_800D5558_main[racer->pad] & racer->button) {
+    if (HuPadBtnDown[racer->pad] & racer->button) {
         racer->speed += rockinRaceway_AccelTbl[racer->rank] * 0.1f;
         if (racer->speed >= 1.0f) {
             racer->speed = 1.0f;
         }
-        if (D_800D5558_main[racer->pad] == 0x8000) {
+        if (HuPadBtnDown[racer->pad] == 0x8000) {
             racer->button = 0x6000;
         } else {
             racer->button = 0x8000;
@@ -1269,7 +1269,7 @@ void rockinRaceway_AfterImageSave(s32 slot, s32 holdTime) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        obj = D_800EC598_minigame[i];
+        obj = MgPlayerObjs[i];
         racer = (RacewayRacer *)rockinRaceway_ObjGetData(obj);
         images = &rockinRaceway_AfterImages[slot];
         if (images->entry[racer->playerNo].saved == 0) {
@@ -1308,11 +1308,11 @@ void rockinRaceway_RanksUpdate(s32 *order) {
     s32 swap;
 
     for (i = 0; i < 4; i++) {
-        racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
+        racer = (RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[i]);
         rank[i].no = i;
         rank[i].segment = racer->segment;
         rank[i].lane = racer->lane;
-        rank[i].x = D_800EC598_minigame[i]->trans.x + racer->noseLength;
+        rank[i].x = MgPlayerObjs[i]->trans.x + racer->noseLength;
         rank[i].ratio = racer->ratio;
         rank[i].frontDist = racer->frontDist;
     }
@@ -1341,7 +1341,7 @@ void rockinRaceway_RanksUpdate(s32 *order) {
         }
     }
     for (i = 0; i < 4; i++) {
-        racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
+        racer = (RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[i]);
         for (j = 0; j < 4; j++) {
             if (rank[j].no == i) {
                 break;
@@ -1353,7 +1353,7 @@ void rockinRaceway_RanksUpdate(s32 *order) {
         racer->rank = j;
     }
     for (i = 0; i < 4; i++) {
-        order[i] = ((RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[rank[i].no]))->playerNo;
+        order[i] = ((RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[rank[i].no]))->playerNo;
     }
 }
 
@@ -1363,17 +1363,17 @@ s32 rockinRaceway_WinnerGet(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
+        racer = (RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[i]);
         if (racer->segment < rockinRaceway_FinishSegTbl[racer->lane] - 1) {
             continue;
         }
-        if (D_800EC598_minigame[i]->trans.x + racer->noseLength >= 340.000009536743164) {
+        if (MgPlayerObjs[i]->trans.x + racer->noseLength >= 340.000009536743164) {
             break;
         }
     }
     if (i < 4) {
         for (i = 0; i < 4; i++) {
-            if (((RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]))->rank == 0) {
+            if (((RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[i]))->rank == 0) {
                 return i;
             }
         }
@@ -1459,12 +1459,12 @@ void rockinRaceway_PanelsUpdate(omObjData *obj) {
     s16 hide;
     s32 i;
 
-    if (omPauseChk() + D_800D6A90_main == 0 && rockinRaceway_State == 2) {
+    if (omPauseChk() + omAllPauseF == 0 && rockinRaceway_State == 2) {
         rockinRaceway_PanelsCheck();
     }
     for (i = 0, panel = rockinRaceway_Panels; i < 8; i++, panel++) {
         if (panel->active != 0) {
-            if (omPauseChk() + D_800D6A90_main == 0 && rockinRaceway_State == 2) {
+            if (omPauseChk() + omAllPauseF == 0 && rockinRaceway_State == 2) {
                 if (++panel->toggleTimer >= panel->togglePeriod) {
                     panel->toggleTimer = 0;
                     panel->kind ^= 1;
@@ -1533,7 +1533,7 @@ void rockinRaceway_PanelsCheck(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
+        racer = (RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[i]);
         switch (rockinRaceway_PanelTake(&racer->pos)) {
             case 0:
                 racer->state = 2;
@@ -1613,7 +1613,7 @@ void rockinRaceway_BoostFxUpdate(omObjData *obj) {
             model = obj->model[i];
             if (model != -1) {
                 m = &HmfModelData[model];
-                if (!(m->unk18 & 4) && D_800CCF58_main[m->unk02].unk02 <= m->unk40) {
+                if (!(m->unk18 & 4) && Hu3DMotionData[m->unk02].unk02 <= m->unk40) {
                     m->unk18 |= 4;
                     m->unk40 = 0.0f;
                 }
@@ -1928,7 +1928,7 @@ void rockinRaceway_SparksResume(void) {
 void rockinRaceway_CourseAdd(void) {
     omObjData *obj = omAddObj(1, 24, 0, -1, rockinRaceway_CourseCreate);
 
-    D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
+    MgFloorObjs[MgFloorObjNum++] = obj;
 }
 
 // Load the course, the race order and time board pictures and the frame, then fade in.
@@ -1980,14 +1980,14 @@ void rockinRaceway_CourseUpdate(void) {
 
 // Show the race order on the course's board.
 void rockinRaceway_OrderBoardSet(s32 order) {
-    omObjData *obj = D_800EC1C0_minigame[0];
+    omObjData *obj = MgFloorObjs[0];
 
     rockinRaceway_OrderBoardUpdate(&obj->model[3], HuSprResGet(rockinRaceway_SprFiles->orderFaces), order);
 }
 
 // Show the time and record on the course's board.
 void rockinRaceway_TimeBoardSet(s32 times) {
-    omObjData *obj = D_800EC1C0_minigame[0];
+    omObjData *obj = MgFloorObjs[0];
 
     rockinRaceway_TimeBoardUpdate(&obj->model[7], HuSprResGet(rockinRaceway_SprFiles->digits), times);
 }
@@ -2287,7 +2287,7 @@ void rockinRaceway_GaugeSet(s16 index, s16 gauge, u16 state) {
     }
     switch (state) {
         case 1:
-            if ((rockinRaceway_StateFrame & 1) && omPauseChk() + D_800D6A90_main == 0) {
+            if ((rockinRaceway_StateFrame & 1) && omPauseChk() + omAllPauseF == 0) {
                 HuSprAttrSet(group, 0, 0x8000);
             } else {
                 HuSprAttrReset(group, 0, 0x8000);
@@ -2448,7 +2448,7 @@ void rockinRaceway_CameraInit(void) {
     rockinRaceway_CamMoveTimer = 0;
     rockinRaceway_CamMoveObj = omAddObj(0x1F, 0, 0, -1, rockinRaceway_CameraMoveUpdate);
     cam = gCameraList;
-    for (i = 1; i < D_800D1FF0_main; i++) {
+    for (i = 1; i < Hu3DBufNum; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
         cam->viewports[i].vp.vscale[1] = cam->viewports[0].vp.vscale[1];
         cam->viewports[i].vp.vscale[2] = cam->viewports[0].vp.vscale[2];
@@ -2473,13 +2473,13 @@ void rockinRaceway_CameraDebug(void) {
     spd = 1.0f;
     switch (rockinRaceway_CamTestMode) {
         case 1:
-            if ((u16)D_800CDA7C_main[0] & 0x8000) {
+            if ((u16)HuPadBtn[0] & 0x8000) {
                 spd = 8.0f;
             }
-            if (D_800CDA7C_main[0] & 0x4000) {
+            if (HuPadBtn[0] & 0x4000) {
                 spd = 0.5f;
             }
-            if (D_800D5558_main[0] & 0x1000) {
+            if (HuPadBtnDown[0] & 0x1000) {
                 Center.x = 0.0f;
                 Center.y = 191.2f;
                 Center.z = 0.2f;
@@ -2488,30 +2488,30 @@ void rockinRaceway_CameraDebug(void) {
                 CRot.z = 0.0f;
                 CZoom = 1069.0f;
             } else {
-                v[3] = (f32)D_800D20A1_main[0] * 0.125 * spd;
-                v[4] = (f32)D_800CBB6E_main[0] * 0.125 * spd;
-                if (D_800CDA7C_main[0] & 0x200) {
+                v[3] = (f32)HuPadStkY[0] * 0.125 * spd;
+                v[4] = (f32)HuPadStkX[0] * 0.125 * spd;
+                if (HuPadBtn[0] & 0x200) {
                     v[0] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 0x100) {
+                if (HuPadBtn[0] & 0x100) {
                     v[0] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 0x800) {
+                if (HuPadBtn[0] & 0x800) {
                     v[2] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 0x400) {
+                if (HuPadBtn[0] & 0x400) {
                     v[2] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 8) {
+                if (HuPadBtn[0] & 8) {
                     v[1] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 4) {
+                if (HuPadBtn[0] & 4) {
                     v[1] = -(2.0 * spd);
                 }
-                if (D_800CDA7C_main[0] & 1) {
+                if (HuPadBtn[0] & 1) {
                     v[6] = 2.0 * spd;
                 }
-                if (D_800CDA7C_main[0] & 2) {
+                if (HuPadBtn[0] & 2) {
                     v[6] = -(2.0 * spd);
                 }
                 v[0] += Center.x;
@@ -2523,44 +2523,44 @@ void rockinRaceway_CameraDebug(void) {
                 v[6] += CZoom;
                 rockinRaceway_CameraMoveTo(v[0], v[1], v[2], v[3], v[4], v[5], v[6], 1);
             }
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE");
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE");
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 104, omDbgStrBuf);
             D_800EBE24_minigame = 0;
             break;
         case 2:
-            if ((D_800CDA7C_main[0] & 0x100) || (D_800CDA7C_main[0] & 1)) {
+            if ((HuPadBtn[0] & 0x100) || (HuPadBtn[0] & 1)) {
                 rockinRaceway_CamTestTextX++;
             }
-            if (D_800CDA7C_main[0] & 0x202) {
+            if (HuPadBtn[0] & 0x202) {
                 rockinRaceway_CamTestTextX--;
             }
-            if (D_800CDA7C_main[0] & 0x404) {
+            if (HuPadBtn[0] & 0x404) {
                 rockinRaceway_CamTestTextY++;
             }
-            if (D_800CDA7C_main[0] & 0x808) {
+            if (HuPadBtn[0] & 0x808) {
                 rockinRaceway_CamTestTextY--;
             }
             fontcolor = 8;
-            sprintf(D_800D5218_main, "CAMERA TEST_MODE ");
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 80, D_800D5218_main);
-            sprintf(D_800D5218_main, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 88, D_800D5218_main);
-            sprintf(D_800D5218_main, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 96, D_800D5218_main);
-            sprintf(D_800D5218_main, " ZOOM   %3.3f ", CZoom);
-            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 104, D_800D5218_main);
+            sprintf(omDbgStrBuf, "CAMERA TEST_MODE ");
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 80, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " CENTER X>%3.3f Y>%3.3f Z>%3.3f ", Center.x, Center.y, Center.z);
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 88, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ROT    X>%3.3f Y>%3.3f Z>%3.3f ", CRot.x, CRot.y, CRot.z);
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 96, omDbgStrBuf);
+            sprintf(omDbgStrBuf, " ZOOM   %3.3f ", CZoom);
+            print8(rockinRaceway_CamTestTextX + 20, rockinRaceway_CamTestTextY + 104, omDbgStrBuf);
             break;
         default:
             D_800EBE24_minigame = 1;
             break;
     }
-    if (D_800D5558_main[0] & 0x10) {
+    if (HuPadBtnDown[0] & 0x10) {
         if (rockinRaceway_CamTestMode & 1) {
             osSyncPrintf("CAMERA TEST_MODE \n");
             osSyncPrintf(" CENTER X>%3.3f Y>%3.3f Z>%3.3f \n", Center.x, Center.y, Center.z);
@@ -2759,7 +2759,7 @@ void rockinRaceway_CameraFollowCreate(void) {
     rockinRaceway_CamPoints = HuMemAllocTag(0x100, 0x7918);
     rockinRaceway_CamFollowObj = omAddObj(0x1F, 0, 0, -1, rockinRaceway_CameraFollowUpdate);
     cam = gCameraList;
-    for (i = 1; i < D_800D1FF0_main; i++) {
+    for (i = 1; i < Hu3DBufNum; i++) {
         cam->viewports[i].vp.vscale[0] = cam->viewports[0].vp.vscale[0];
         cam->viewports[i].vp.vscale[1] = cam->viewports[0].vp.vscale[1];
         cam->viewports[i].vp.vscale[2] = cam->viewports[0].vp.vscale[2];
@@ -2947,11 +2947,11 @@ void rockinRaceway_ScreenPosGet(s32 cam, Vec *pos, f32 *screen, f32 *ratio) {
     z /= c;
     w = __builtin_fabsf(z);
     if (w != 0.0) {
-        sx = camera->viewports[D_800D418E_main].vp.vscale[0] / 4.0 * x / w / (4.0f / 3.0f);
-        sy = camera->viewports[D_800D418E_main].vp.vscale[1] / 4.0 * -y / w;
+        sx = camera->viewports[Hu3DCamBufNo].vp.vscale[0] / 4.0 * x / w / (4.0f / 3.0f);
+        sy = camera->viewports[Hu3DCamBufNo].vp.vscale[1] / 4.0 * -y / w;
         if (screen != NULL) {
-            screen[0] = (s16)(sx + camera->viewports[D_800D418E_main].vp.vtrans[0] * 0.25f);
-            screen[1] = (s16)(sy + camera->viewports[D_800D418E_main].vp.vtrans[1] * 0.25f);
+            screen[0] = (s16)(sx + camera->viewports[Hu3DCamBufNo].vp.vtrans[0] * 0.25f);
+            screen[1] = (s16)(sy + camera->viewports[Hu3DCamBufNo].vp.vtrans[1] * 0.25f);
             screen[2] = w;
         }
         if (ratio != NULL) {
@@ -2987,17 +2987,17 @@ void rockinRaceway_HistoryRecord(void) {
         frame->order[i] = rockinRaceway_RaceOrder[i];
     }
     for (i = 0; i < 4; i++) {
-        racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[i]);
+        racer = (RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[i]);
         car = &frame->cars[i];
-        car->x = D_800EC598_minigame[i]->trans.x;
-        car->y = D_800EC598_minigame[i]->trans.y;
-        car->z = D_800EC598_minigame[i]->trans.z;
-        car->rotX = D_800EC598_minigame[i]->rot.x;
-        car->rotY = D_800EC598_minigame[i]->rot.y;
-        car->rotZ = D_800EC598_minigame[i]->rot.z;
-        car->scale.x = D_800EC598_minigame[i]->scale.x;
-        car->scale.y = D_800EC598_minigame[i]->scale.y;
-        car->scale.z = D_800EC598_minigame[i]->scale.z;
+        car->x = MgPlayerObjs[i]->trans.x;
+        car->y = MgPlayerObjs[i]->trans.y;
+        car->z = MgPlayerObjs[i]->trans.z;
+        car->rotX = MgPlayerObjs[i]->rot.x;
+        car->rotY = MgPlayerObjs[i]->rot.y;
+        car->rotZ = MgPlayerObjs[i]->rot.z;
+        car->scale.x = MgPlayerObjs[i]->scale.x;
+        car->scale.y = MgPlayerObjs[i]->scale.y;
+        car->scale.z = MgPlayerObjs[i]->scale.z;
         car->speed = racer->speed;
         car->bobAngle = racer->bobAngle;
     }
@@ -3100,7 +3100,7 @@ void rockinRaceway_ReplayShow(s32 no) {
     rockinRaceway_TimeBoardSet((s32)times);
     for (i = 0; i < 4; i++) {
         car = &frame->cars[i];
-        obj = D_800EC598_minigame[i];
+        obj = MgPlayerObjs[i];
         if (no - 1 < 0) {
             prev = car;
         } else {
@@ -3132,7 +3132,7 @@ void rockinRaceway_ReplayShow(s32 no) {
                     prevFrame = rockinRaceway_HistoryGet(no - (j + 3));
                     prev2 = &prevFrame->cars[i];
                 }
-                model = &HmfModelData[D_800EC598_minigame[i]->model[j + 3]];
+                model = &HmfModelData[MgPlayerObjs[i]->model[j + 3]];
                 if (rockinRaceway_AfterImages[j].entry[i].saved != 0) {
                     if (rockinRaceway_AfterImages[j].entry[i].holdTime != 0) {
                         model->pos.x = rockinRaceway_AfterImages[j].entry[i].trans.x;
@@ -3234,7 +3234,7 @@ void rockinRaceway_ReplayAdjust(s32 winner) {
         }
     }
     for (j = 0; j < 4; j++) {
-        racer = (RacewayRacer *)rockinRaceway_ObjGetData(D_800EC598_minigame[j]);
+        racer = (RacewayRacer *)rockinRaceway_ObjGetData(MgPlayerObjs[j]);
         if (winner == j) {
             racer->dist += 200.0 * 0.1f;
         } else {
@@ -3492,7 +3492,7 @@ s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     hmf = HmfModelData[id].hmf;
     hmf->unk60->unk50 |= 0x71010000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    hmf->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     rockinRaceway_SprModelGfxBuild(spr, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(rockinRaceway_SprModelSetupDl));
     gDPPipeSync(gfx++);
@@ -3569,7 +3569,7 @@ s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
     bcopy(buf, hmf->unk3C->unk14, size);
     HuMemFree(buf);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
@@ -3580,7 +3580,7 @@ s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return id;
 }
 
@@ -3597,10 +3597,10 @@ s32 rockinRaceway_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *co
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
-    dst->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    dst->unk3C = HuMemAllocTag(0x18, Hu3DMallocTag);
     dst->unk3C->unk10 = src->unk3C->unk10;
     dst->unk3C->unk14 = src->unk3C->unk14;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
@@ -3611,7 +3611,7 @@ s32 rockinRaceway_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *co
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    dst->unk3C->unk00[0] = dst->unk3C->unk00[D_800D2008_main + 1];
+    dst->unk3C->unk00[0] = dst->unk3C->unk00[Hu3DBufNo + 1];
     return id;
 }
 
@@ -3620,7 +3620,7 @@ void rockinRaceway_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u16
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
-    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
+    Gfx *gfx = buf->unk00[Hu3DBufNo + 1];
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
@@ -3704,7 +3704,7 @@ s32 rockinRaceway_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32
         }
     }
     vtx = vtxStart;
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
         dst = &hmf->unk44[i]->v;
         src = &vtx->v;
@@ -3731,8 +3731,8 @@ s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad 
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01000000;
     HuMemFree(hmf->unk3C);
-    hmf->unk3C = (HmfModelData_Unk64_Unk3C_Struct *)HuMemAllocTag(0x18, D_800CDD6A_main);
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    hmf->unk3C = (HmfModelData_Unk64_Unk3C_Struct *)HuMemAllocTag(0x18, Hu3DMallocTag);
+    for (i = 0; i < Hu3DBufNum; i++) {
         hmf->unk44[i] = (Vtx *)HuMemAllocTag(0x40, hmf->unk0E);
         *(RacewayVtxQuad *)hmf->unk44[i] = *quad;
     }
@@ -3813,7 +3813,7 @@ s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad 
     bcopy(buf, hmf->unk3C->unk14, size);
     HuMemFree(buf);
 
-    for (i = 0; i < D_800D1FF0_main; i++) {
+    for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = (Gfx *)HuMemAllocTag(0x200, hmf->unk0E);
         gDPPipeSync(gfx++);
         gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
@@ -3824,7 +3824,7 @@ s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad 
         gDPPipeSync(gfx++);
         gSPEndDisplayList(gfx++);
     }
-    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[Hu3DBufNo + 1];
     return model;
 }
 

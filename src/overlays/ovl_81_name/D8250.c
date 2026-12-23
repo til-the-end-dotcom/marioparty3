@@ -15,7 +15,7 @@ extern u32 mbdPlayerMotionFileTbl[];
 extern u8 mbdPlayerModelTbl[];
 extern s16 mbdPauseWinSize[];
 extern s32 mbdPauseMesConfirm;
-extern s8 D_800A176D_main;
+extern s8 omKeepSoundF;
 extern s16 mbdGuideFlag;
 extern s16 D_800D10F2_main;
 extern s16 mbdGuideShownF;
@@ -27,12 +27,12 @@ extern s8 mbdPauseComIconTbl[];
 extern s16 mbdPauseCursorXTbl[];
 extern s16 mbdPauseCursorYTbl[];
 extern s16 mbdPauseCursorMoveTbl[][4];
-extern u16 D_800C9520_main[];
+extern u16 ContBtnDown[];
 extern s16 mbdPauseArg;
 extern s32 mbdPauseTurnNumF;
 extern s16 mbdPauseWinId1;
 extern s16 mbdPauseWinId2;
-extern u16 D_800D5558_main[];
+extern u16 HuPadBtnDown[];
 extern u8 mbdPauseColorTbl[][3];
 extern s32 mbdPauseColorNo;
 extern s32 mbdPauseMesExplainTbl[];
@@ -156,10 +156,10 @@ void sMBDPauseNumSprSet(UnkBoard8 *set, s16 member, s16 value, s16 x, u16 y) {
     s32 i;
 
     data = DataRead(0x13008A);
-    sprintf(D_800D5218_main, "%2d", value);
+    sprintf(omDbgStrBuf, "%2d", value);
 
     for (i = 0; i < 2; i++) {
-        digit = D_800D5218_main[i];
+        digit = omDbgStrBuf[i];
         set->model[member] = HuSprResRead(data);
         if (digit != 0x20) {
             HuSprResSet(set->spriteGroup, member, set->model[member], digit - 0x30);
@@ -251,10 +251,10 @@ s16 MBDPauseMainScrExec(s32 padNo) {
 
     while (1) {
         HuPrcVSleep();
-        if (D_800D5558_main[padNo] & 0x8000) {
+        if (HuPadBtnDown[padNo] & 0x8000) {
             next = 4;
             break;
-        } else if (D_800D5558_main[padNo] & 0x1000) {
+        } else if (HuPadBtnDown[padNo] & 0x1000) {
             next = 0;
             break;
         }
@@ -494,12 +494,12 @@ s16 sMBDPauseWinInputGet(void) {
     s16 winId;
 
     result = 0;
-    winId = D_800CC69C_main->unk64;
-    while (D_800CC69C_main[winId].unk64 != -1) {
-        if (D_800CC69C_main[winId].unk_38 & 0x40) {
-            result |= (u8)D_800CC69C_main[winId].unk20; // TODO: why required cast?
+    winId = HuWinData->unk64;
+    while (HuWinData[winId].unk64 != -1) {
+        if (HuWinData[winId].unk_38 & 0x40) {
+            result |= (u8)HuWinData[winId].unk20; // TODO: why required cast?
         }
-        winId = D_800CC69C_main[winId].unk64;
+        winId = HuWinData[winId].unk64;
     }
 
     if (GwSystem.playMode & 4) {
@@ -662,36 +662,36 @@ static s32 MBDPauseOptionExec(s32 padNo) {
         while (1) {
             HuPrcVSleep();
 
-            if (D_800D0590_main[padNo] & 0x200) {
+            if (ContBtnRep[padNo] & 0x200) {
                 sel--;
                 if ((sel == 3) || (sel == -1)) {
                     sel += 4;
                 }
             }
-            if (D_800D0590_main[padNo] & 0x100) {
+            if (ContBtnRep[padNo] & 0x100) {
                 sel++;
                 if ((sel == 4) || (sel == 8)) {
                     sel -= 4;
                 }
             }
-            if (D_800D0590_main[padNo] & 0x800) {
+            if (ContBtnRep[padNo] & 0x800) {
                 sel -= 4;
                 if (sel < 0) {
                     sel += 8;
                 }
             }
-            if (D_800D0590_main[padNo] & 0x400) {
+            if (ContBtnRep[padNo] & 0x400) {
                 sel += 4;
                 if (sel >= 8) {
                     sel -= 8;
                 }
             }
 
-            if (D_800C9520_main[padNo] & 0x8000) {
+            if (ContBtnDown[padNo] & 0x8000) {
                 HuAudFXPlay(2);
                 break;
             }
-            if (D_800C9520_main[padNo] & 0x4000) {
+            if (ContBtnDown[padNo] & 0x4000) {
                 HuAudFXPlay(4);
                 sel = -1;
                 break;
@@ -1081,20 +1081,20 @@ static s32 MBDPausePadCfgExec(s32 padNo) {
         HuPrcVSleep();
 
         dir = -1;
-        if (D_800C9520_main[padNo] & 0x800)
+        if (ContBtnDown[padNo] & 0x800)
             dir = 0;
-        if (D_800C9520_main[padNo] & 0x400)
+        if (ContBtnDown[padNo] & 0x400)
             dir = 1;
-        if (D_800C9520_main[padNo] & 0x200)
+        if (ContBtnDown[padNo] & 0x200)
             dir = 2;
-        if (D_800C9520_main[padNo] & 0x100)
+        if (ContBtnDown[padNo] & 0x100)
             dir = 3;
 
         if (dir != -1) {
             sel += mbdPauseCursorMoveTbl[sel][dir];
             sMBDPausePadCursorPosSet(cursor, sel);
             HuAudFXPlay(1);
-        } else if (D_800D5558_main[padNo] & 0x8000) {
+        } else if (HuPadBtnDown[padNo] & 0x8000) {
             HuAudFXPlay(2);
             player = MBDGetPlayerStruct(sel);
             sMBDPausePadFlashSet(1);
@@ -1108,7 +1108,7 @@ static s32 MBDPausePadCfgExec(s32 padNo) {
                     MBDPauseDlgMesSet(mbdGuideData->amount, 0x5113);
                 }
 
-                if (D_800C9520_main[padNo] & 0x200) {
+                if (ContBtnDown[padNo] & 0x200) {
                     if ((i != 4) || (diff == 0)) {
                         i = sMBDPausePadNextGet(player, -1);
                         if (i == 4) {
@@ -1119,7 +1119,7 @@ static s32 MBDPausePadCfgExec(s32 padNo) {
                     }
                     MBDPlayerComLevelSet(sel, diff);
                     HuAudFXPlay(1);
-                } else if (D_800C9520_main[padNo] & 0x100) {
+                } else if (ContBtnDown[padNo] & 0x100) {
                     if (_CheckFlag(0x2D) != 0) {
                         if ((i != 4) || (diff == 3)) {
                             i = sMBDPausePadNextGet(player, 1);
@@ -1159,12 +1159,12 @@ static s32 MBDPausePadCfgExec(s32 padNo) {
                     }
                 }
 
-                if (D_800C9520_main[padNo] & 0x8000) {
+                if (ContBtnDown[padNo] & 0x8000) {
                     HuAudFXPlay(2);
                     MBDPlayerComLevelSet(sel, diff);
                     break;
                 }
-                if (D_800C9520_main[padNo] & 0x4000) {
+                if (ContBtnDown[padNo] & 0x4000) {
                     HuAudFXPlay(4);
                     break;
                 }
@@ -1173,7 +1173,7 @@ static s32 MBDPausePadCfgExec(s32 padNo) {
             sMBDPausePadFlashSet(0);
             HuPrcVSleep();
         }
-    } while (!(D_800D5558_main[padNo] & 0x4000));
+    } while (!(HuPadBtnDown[padNo] & 0x4000));
 
     HuAudFXPlay(4);
     omDelPrcObj(proc);
@@ -1259,7 +1259,7 @@ void MBDPauseCreate(s32 padNo) {
     s32 i;
 
     MBDMasuSprDispOff();
-    D_800CB99C_main = 1;
+    HuWinPauseF = 1;
     omAllPause();
     quitF = _CheckFlag(0x20) != 0;
 
@@ -1294,7 +1294,7 @@ void MBDPauseCreate(s32 padNo) {
         MBDMgCallHisInit();
     }
     if (mbdGuideShownF != 0) {
-        D_800A176D_main = 0;
+        omKeepSoundF = 0;
         HuAudSeqFadeOut(0x5A);
         if (D_800C9930_main != -1) {
             HuSndMusFadeOut(D_800C9930_main, 0x5A);
@@ -1315,7 +1315,7 @@ void MBDPauseCreate(s32 padNo) {
         HuPrcVSleep();
     }
     omAllResume();
-    D_800CB99C_main = 0;
+    HuWinPauseF = 0;
     MBDMasuSprDispOn();
 }
 

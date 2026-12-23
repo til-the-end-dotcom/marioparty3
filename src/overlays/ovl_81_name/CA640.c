@@ -180,7 +180,7 @@ void MBDTelopPlayerMain(omObjData *obj) {
                 }
                 if (i != 4) {
                     for (i = 0; i < 4; i++) {
-                        if (!(GwPlayer[i].stat & 1) && (D_800D5558_main[GwPlayer[i].pad] & (A_BUTTON | B_BUTTON))) {
+                        if (!(GwPlayer[i].stat & 1) && (HuPadBtnDown[GwPlayer[i].pad] & (A_BUTTON | B_BUTTON))) {
                             obj->work[0] = 2;
                         }
                     }
@@ -206,7 +206,7 @@ void MBDTelopPlayerMain(omObjData *obj) {
 
             if (!(GwPlayer[obj->work[3]].stat & 1)) {
                 if (!(obj->rot.y <= 0.0f)) {
-                    if (!(D_800D5558_main[GwPlayer[obj->work[3]].pad] & (A_BUTTON | B_BUTTON))) {
+                    if (!(HuPadBtnDown[GwPlayer[obj->work[3]].pad] & (A_BUTTON | B_BUTTON))) {
                         return;
                     }
                 }

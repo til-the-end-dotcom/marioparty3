@@ -1,9 +1,9 @@
 #include "common.h"
 
 extern u32 *D_800C93D0_main;
-extern u32 D_800C93D4_main;
-extern u32 *D_800C9450_main;
-extern u32 D_800C9454_main;
+extern u32 __rmonTempBreakInst1;
+extern u32 *rmonTempBreakAddr;
+extern u32 __rmonTempBreakInst2;
 
 typedef struct {
     s32 length;
@@ -27,7 +27,7 @@ typedef struct {
     s32 pad;
 } KKBkptEvent_;
 
-extern BreakInfo_ D_800C9458_main[];
+extern BreakInfo_ __rmonBreakTbl[];
 u32 __rmonReadWordAt(u32 *addr);
 void __rmonWriteWordTo(u32 *addr, u32 val);
 void __rmonSendReply(void *reply, u32 replyLen, u32 replyType);
@@ -53,9 +53,9 @@ int __rmonSetBreak(KKHdrCB_ *req) {
     KKBkptReply_ reply;
 
     if (req->method == 1) {
-        breakBase = D_800C9458_main;
-        whichBreak = &D_800C9458_main[1];
-        lastBreak = &D_800C9458_main[16];
+        breakBase = __rmonBreakTbl;
+        whichBreak = &__rmonBreakTbl[1];
+        lastBreak = &__rmonBreakTbl[16];
     } else {
         breakBase = (BreakInfo_ *)&D_800C93D0_main;
         whichBreak = &((BreakInfo_ *)&D_800C93D0_main)[1];
@@ -107,7 +107,7 @@ int __rmonClearBreak(KKHdrCB_ *req) {
         return -2;
     }
     if (req->method == 1) {
-        whichBreak = &D_800C9458_main[request->breakpoint];
+        whichBreak = &__rmonBreakTbl[request->breakpoint];
         if (whichBreak->breakAddress == NULL) {
             return -2;
         }
@@ -205,17 +205,17 @@ u32 __rmonGetBranchTarget(int method, int thread, char *addr) {
 u32 __rmonGetBranchTarget(int method, int thread, char *addr);
 
 static inline void __rmonSetTempBreak(u32 *addr1, u32 *addr2) {
-    D_800C93D4_main = *addr1;
+    __rmonTempBreakInst1 = *addr1;
     *addr1 = 0x40D;
     osWritebackDCache(addr1, 4);
     osInvalICache(addr1, 4);
     D_800C93D0_main = addr1;
     if (addr2 != NULL) {
-        D_800C9454_main = *addr2;
+        __rmonTempBreakInst2 = *addr2;
         *addr2 = 0x40D;
         osWritebackDCache(addr2, 4);
         osInvalICache(addr2, 4);
-        D_800C9450_main = addr2;
+        rmonTempBreakAddr = addr2;
     }
 }
 
@@ -286,20 +286,20 @@ void __rmonHitBreak(void) {
     if (D_800C93D0_main != NULL) {
         inst = *D_800C93D0_main;
         if ((inst & 0xFC00003F) == 0xD) {
-            *D_800C93D0_main = D_800C93D4_main;
+            *D_800C93D0_main = __rmonTempBreakInst1;
             osWritebackDCache(D_800C93D0_main, 4);
             osInvalICache(D_800C93D0_main, 4);
         }
         D_800C93D0_main = NULL;
     }
-    if (D_800C9450_main != NULL) {
-        inst = *D_800C9450_main;
+    if (rmonTempBreakAddr != NULL) {
+        inst = *rmonTempBreakAddr;
         if ((inst & 0xFC00003F) == 0xD) {
-            *D_800C9450_main = D_800C9454_main;
-            osWritebackDCache(D_800C9450_main, 4);
-            osInvalICache(D_800C9450_main, 4);
+            *rmonTempBreakAddr = __rmonTempBreakInst2;
+            osWritebackDCache(rmonTempBreakAddr, 4);
+            osInvalICache(rmonTempBreakAddr, 4);
         }
-        D_800C9450_main = NULL;
+        rmonTempBreakAddr = NULL;
     }
     __rmonStopUserThreads(0);
     rmonFindFaultedThreads();

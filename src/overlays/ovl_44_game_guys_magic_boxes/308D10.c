@@ -8,7 +8,7 @@ extern s16 magicBoxes_StartMesNo;
 
 void magicBoxes_Setup(void);
 
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 
 void magicBoxes_ExitStart(omObjData *);
 
@@ -902,13 +902,13 @@ void magicBoxes_ChooseUpdate(void) {
             break;
         case 1:
             if (magicBoxes_PlayerInfo[3] == 0) {
-                if (D_800CBB6E_main[magicBoxes_PlayerInfo[1]] > 64) {
+                if (HuPadStkX[magicBoxes_PlayerInfo[1]] > 64) {
                     move = 1;
                 }
-                if (D_800CBB6E_main[magicBoxes_PlayerPad[0]] < -64) {
+                if (HuPadStkX[magicBoxes_PlayerPad[0]] < -64) {
                     move = 2;
                 }
-                if ((u16)D_800CDA7C_main[magicBoxes_PlayerPad[0]] & 0x8000) {
+                if ((u16)HuPadBtn[magicBoxes_PlayerPad[0]] & 0x8000) {
                     decided = 1;
                 }
                 if (move == 1) {
@@ -979,7 +979,7 @@ void magicBoxes_ChooseUpdate(void) {
                 magicBoxes_Won = 0;
             }
             HuAudFXPlay(3);
-            D_800D6A58_main = 1;
+            omPauseDisableF = 1;
             GMesTimerEnd();
             magicBoxes_State = 9;
             magicBoxes_ChooseState = 0;
@@ -1448,9 +1448,9 @@ void magicBoxes_ExitWait(void) {
     }
 }
 
-// Start the exit when D_800D530C_main is 1.
+// Start the exit when omSysExitReq is 1.
 void magicBoxes_ExitWatch(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         obj->func = magicBoxes_ExitStart;
     }
 }
@@ -1700,7 +1700,7 @@ void magicBoxes_WindowWait(s16 win, s16 pad, s16 com) {
         }
         switch (com) {
             case 0:
-                if (D_800D5558_main[pad] & 0x8000) {
+                if (HuPadBtnDown[pad] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
                 }
                 break;

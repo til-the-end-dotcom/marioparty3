@@ -65,7 +65,7 @@ typedef struct {
     u8 buffer[1];
 } KKBufferEventRM_;
 
-extern u8 D_800D1250_main[];
+extern u8 rmonReplyBuf[];
 int __osRdbSend(u8 *buf, int size, u32 type);
 void __rmonSendHeader(KKHdrLP_ *block, u32 blockSize, u32 type);
 void __rmonSendData(char *block, unsigned int blockSize);
@@ -74,7 +74,7 @@ int __rmonReadMem(KKHdrLP_ *req) {
     char *cPtr;
     char *blockStart;
     KKReadRequest_ *request = (KKReadRequest_ *)req;
-    KKBufferEventRM_ *reply = (KKBufferEventRM_ *)D_800D1250_main;
+    KKBufferEventRM_ *reply = (KKBufferEventRM_ *)rmonReplyBuf;
     int sent;
     int dataSize;
 
@@ -205,13 +205,13 @@ typedef struct {
     s32 object;
 } KKObjectRequestEN_;
 
-extern u8 D_800D1250_main[];
-extern const char D_800A8900_main[];
-extern const char D_800A8908_main[];
+extern u8 rmonReplyBuf[];
+extern const char __rmonExeName2[];
+extern const char __rmonExeName1[];
 
 int __rmonGetExeName(KKHdrEN_ *req) {
     KKObjectRequestEN_ *request = (KKObjectRequestEN_ *)req;
-    KKBufferEvent_ *reply = (KKBufferEvent_ *)D_800D1250_main;
+    KKBufferEvent_ *reply = (KKBufferEvent_ *)rmonReplyBuf;
     char *cPtr;
     const char *nameptr;
 
@@ -220,11 +220,11 @@ int __rmonGetExeName(KKHdrEN_ *req) {
     reply->object = request->object;
     cPtr = reply->buffer;
     if (req->method == 1) {
-        nameptr = D_800A8900_main;
+        nameptr = __rmonExeName2;
         while ((*cPtr++ = *nameptr++) != 0) {
         }
     } else {
-        nameptr = D_800A8908_main;
+        nameptr = __rmonExeName1;
         while ((*cPtr++ = *nameptr++) != 0) {
         }
     }
@@ -232,9 +232,9 @@ int __rmonGetExeName(KKHdrEN_ *req) {
     return 0;
 }
 
-const char D_800A8900_main[] = { 105, 109, 101, 109, 0, 0, 0, 0 };
+const char __rmonExeName2[] = { 105, 109, 101, 109, 0, 0, 0, 0 };
 
-const char D_800A8908_main[] = { 114, 109, 111, 110, 0, 0, 0, 0 };
+const char __rmonExeName1[] = { 114, 109, 111, 110, 0, 0, 0, 0 };
 
 typedef struct {
     s32 length;
@@ -288,7 +288,7 @@ typedef struct {
 
 int __rmonGetRegions(KKHdrLP_ *req) {
     KKObjectRequest_ *request = (KKObjectRequest_ *)req;
-    KKRegionEvent_ *reply = (KKRegionEvent_ *)D_800D1250_main;
+    KKRegionEvent_ *reply = (KKRegionEvent_ *)rmonReplyBuf;
     int numRegions;
 
     numRegions = (req->method == 1) ? 2 : 6;

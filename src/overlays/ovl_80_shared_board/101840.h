@@ -25,7 +25,7 @@ s32 MBPlayerResultScoreGet(s32 playerNo); //unused
 s32 MBRand(f32 num);
 void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum);
 void MBGuideFaceSet(Object* object, s32 dataNum);
-s32 func_800EF0D8_shared_board(s32 notCurrentF);
+s32 MBPlayerRandGet(s32 notCurrentF);
 s32 MBPauseMesNumGet(s32 mesNo);
 void MBPauseCreate(s32 padNo);
 

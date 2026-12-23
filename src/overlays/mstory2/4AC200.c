@@ -172,7 +172,7 @@ extern s32 mstory2_RivalObjPeach;
 void mstory2_ObjFace(omObjData *obj, omObjData *target);
 void mstory2_SceneSetup(void);
 void mstory2_ObjMoveToEx(omObjData *, Vec *, s32, s32);
-extern u16 D_800D530C_main;
+extern u16 omSysExitReq;
 void mstory2_ExitStart(omObjData *);
 void mstory2_ObjRotTo(omObjData *, Vec *, s32);
 extern s32 mstory2_StampCardStamp;
@@ -870,7 +870,7 @@ void mstory2_ScriptMainPeach(void) {
 typedef struct MsMotTbl {
     s32 v[8][3];
 } MsMotTbl;
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern char *mstory2_PlayerFaceNamesPeach[];
 extern s16 mstory2_PlayerFaceAnimPeach[3];
 extern void (*mstory2_PlayerStepFuncPeach)(omObjData *);
@@ -899,7 +899,7 @@ void mstory2_PlayerProcPeach(void) {
     mstory2_ActorsPeach[0].func = mstory2_IdleStepPeach;
     mstory2_ActorsPeach[0].voiceOn = 0;
     mstory2_ActorsPeach[0].voiceSe = 0x1F;
-    obj->model[1] = ModelRead3(D_800A178C_main[mstory2_PlayerChrPeach][0] | D_800A178C_main[mstory2_PlayerChrPeach][2], 0x2A9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[mstory2_PlayerChrPeach][0] | CharModelFileTbl[mstory2_PlayerChrPeach][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory2_ModelRootPeach);
     obj->model[3] = ModelRead3(0x1D000A, 0x2B9);
     obj->model[4] = ModelRead3(0x83, 0x2B9);
@@ -991,14 +991,14 @@ void mstory2_PlayerActAPeach(omObjData *obj) {
     Hu3DMotionCopy(model, obj->motion[4]);
     Hu3DMotionAttrChange(model, 4, 4);
     Hu3DMotionSpeedSet(model, 2.0f);
-    Hu3DMotionTimeSet(model, D_800CCF58_main[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
     do {
         frame = HmfModelData[model].unk40;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionCopy(model, obj->motion[3]);
     Hu3DMotionAttrChange(model, 4, 4);
-    Hu3DMotionTimeSet(model, D_800CCF58_main[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
     do {
         frame = HmfModelData[model].unk40;
         HuPrcVSleep();

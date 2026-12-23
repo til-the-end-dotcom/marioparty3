@@ -65,10 +65,10 @@ void hideAndSneak_StageWorkClear(void) {
 
 // Clear a player's controller readings.
 void hideAndSneak_PadClear(s32 player) {
-    D_800CDA7C_main[GwPlayer[player].pad] = 0;
-    D_800D5558_main[GwPlayer[player].pad] = 0;
-    D_800CBB6E_main[GwPlayer[player].pad] = 0;
-    D_800D20A1_main[GwPlayer[player].pad] = 0;
+    HuPadBtn[GwPlayer[player].pad] = 0;
+    HuPadBtnDown[GwPlayer[player].pad] = 0;
+    HuPadStkX[GwPlayer[player].pad] = 0;
+    HuPadStkY[GwPlayer[player].pad] = 0;
 }
 
 // Set the drawing mode for solid icons.
@@ -148,57 +148,57 @@ void hideAndSneak_DebugCameraMove(s32 contNo) {
         osSyncPrintf("\n ConNo False! \n");
         return;
     }
-    if (D_800CDA7C_main[conNo] & 0x400) {
+    if (HuPadBtn[conNo] & 0x400) {
         for (i = 0; i < 2; i++) {
             CRotM[i].x = hideAndSneak_AngleAdd(CRotM[i].x, 1.0f);
         }
     }
-    if (D_800CDA7C_main[GwPlayer[0].pad] & 0x800) {
+    if (HuPadBtn[GwPlayer[0].pad] & 0x800) {
         for (i = 0; i < 2; i++) {
             CRotM[i].x = hideAndSneak_AngleAdd(CRotM[i].x, -1.0f);
         }
     }
-    if (D_800CDA7C_main[conNo] & 0x200) {
+    if (HuPadBtn[conNo] & 0x200) {
         for (i = 0; i < 2; i++) {
             CRotM[i].y = hideAndSneak_AngleAdd(CRotM[i].y, 1.0f);
         }
     }
-    if (D_800CDA7C_main[conNo] & 0x100) {
+    if (HuPadBtn[conNo] & 0x100) {
         for (i = 0; i < 2; i++) {
             CRotM[i].y = hideAndSneak_AngleAdd(CRotM[i].y, -1.0f);
         }
     }
-    if ((u16)D_800CDA7C_main[conNo] & 0x8000) {
+    if ((u16)HuPadBtn[conNo] & 0x8000) {
         for (i = 0; i < 2; i++) {
             CZoomM[i] += 10.0f;
         }
     }
-    if (D_800CDA7C_main[conNo] & 0x4000) {
+    if (HuPadBtn[conNo] & 0x4000) {
         for (i = 0; i < 2; i++) {
             CZoomM[i] -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[conNo] & 2) {
+    if (HuPadBtn[conNo] & 2) {
         for (i = 0; i < 2; i++) {
             CenterM[i].x -= 10.0f;
         }
     }
-    if (D_800CDA7C_main[conNo] & 1) {
+    if (HuPadBtn[conNo] & 1) {
         for (i = 0; i < 2; i++) {
             CenterM[i].x += 10.0f;
         }
     }
-    if (D_800CDA7C_main[conNo] & 8) {
+    if (HuPadBtn[conNo] & 8) {
         for (i = 0; i < 2; i++) {
             CenterM[i].y += 10.0f;
         }
     }
-    if (D_800CDA7C_main[conNo] & 4) {
+    if (HuPadBtn[conNo] & 4) {
         for (i = 0; i < 2; i++) {
             CenterM[i].y -= 10.0f;
         }
     }
-    if (D_800D5558_main[conNo] & 0x2000) {
+    if (HuPadBtnDown[conNo] & 0x2000) {
         osSyncPrintf("\n");
         for (i = 0; i < 2; i++) {
             osSyncPrintf("CameraNo / %d   Zoom / %f\n", i, CZoomM[i]);
@@ -337,7 +337,7 @@ s8 hideAndSneak_CpuSeekerStick(omObjData *obj) {
                 cpu->state++;
                 break;
             case 1:
-                D_800CBB6E_main[obj->work[3]] = cpu->stick;
+                HuPadStkX[obj->work[3]] = cpu->stick;
                 if (++cpu->timer >= cpu->duration) {
                     if (++cpu->turns >= cpu->maxTurns) {
                         cpu->state = 2;
@@ -350,9 +350,9 @@ s8 hideAndSneak_CpuSeekerStick(omObjData *obj) {
                 break;
             case 2:
                 if (obj->trans.x > hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][cpu->target]) {
-                    D_800CBB6E_main[obj->work[3]] = -20;
+                    HuPadStkX[obj->work[3]] = -20;
                 } else if (obj->trans.x < hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][cpu->target]) {
-                    D_800CBB6E_main[obj->work[3]] = 20;
+                    HuPadStkX[obj->work[3]] = 20;
                 } else if (obj->trans.x == hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][cpu->target]) {
                     cpu->state = 0;
                     return 1;
@@ -407,12 +407,12 @@ void hideAndSneak_SeekerUpdate(omObjData *obj) {
                     break;
                 }
                 st->cpuPress = hideAndSneak_CpuSeekerStick(obj);
-                if (st->walkDir <= 0 && D_800CBB6E_main[(s16)pad] < -10 && -((hideAndSneak_SpotsLeft - 1) * 65) < obj->trans.x) {
+                if (st->walkDir <= 0 && HuPadStkX[(s16)pad] < -10 && -((hideAndSneak_SpotsLeft - 1) * 65) < obj->trans.x) {
                     st->walkDir = 1;
                     obj->rot.y = 270.0f;
                     hideAndSneak_SeekerMotionSet(obj, 1);
                 }
-                if (st->walkDir >= 0 && D_800CBB6E_main[(s16)pad] > 10 && obj->trans.x < (hideAndSneak_SpotsLeft - 1) * 65) {
+                if (st->walkDir >= 0 && HuPadStkX[(s16)pad] > 10 && obj->trans.x < (hideAndSneak_SpotsLeft - 1) * 65) {
                     st->walkDir = -1;
                     obj->rot.y = 90.0f;
                     hideAndSneak_SeekerMotionSet(obj, 1);
@@ -422,7 +422,7 @@ void hideAndSneak_SeekerUpdate(omObjData *obj) {
                     if ((hideAndSneak_SpotsLeft == 4 && ABS(pos) == 195) ||
                         (hideAndSneak_SpotsLeft == 3 && ABS(pos) == 130) ||
                         (hideAndSneak_SpotsLeft == 2 && ABS(pos) == 65) ||
-                        ABS(D_800CBB6E_main[(s16)pad]) < 11) {
+                        ABS(HuPadStkX[(s16)pad]) < 11) {
                         if (hideAndSneak_TurnToward(obj, 0.0f)) {
                             hideAndSneak_SeekerMotionSet(obj, 1);
                         } else {
@@ -432,7 +432,7 @@ void hideAndSneak_SeekerUpdate(omObjData *obj) {
                 }
                 for (i = 0; i < 4; i++) {
                     if (pos == hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][i]) {
-                        if ((D_800D5558_main[(s16)pad] & 0x8000) || st->cpuPress != 0) {
+                        if ((HuPadBtnDown[(s16)pad] & 0x8000) || st->cpuPress != 0) {
                             hideAndSneak_ChosenSpot = hideAndSneak_SwitchOrder[i];
                             hideAndSneak_DoneFlags = 1;
                             st->walkDir = 0;
@@ -561,7 +561,7 @@ void hideAndSneak_SeekerInit(omObjData *obj) {
     u16 chr = GwPlayer[obj->work[0]].chr;
     HideSneakCpu *cpu;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 0x14));
@@ -1419,8 +1419,8 @@ void hideAndSneak_HiderSpotChoose(omObjData *obj) {
             entry->spot = list[hideAndSneak_Rand(count)];
         }
     } else {
-        x = D_800CBB6E_main[pad];
-        y = D_800D20A1_main[pad];
+        x = HuPadStkX[pad];
+        y = HuPadStkY[pad];
         if (abs(x) > 10 || abs(y) > 10) {
             if (abs(x) > abs(y)) {
                 if (x < 0 && hideAndSneak_SpotInPlay[0] != 0) {
@@ -1661,7 +1661,7 @@ void hideAndSneak_HiderInit(omObjData *obj) {
     HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
     u16 chr = GwPlayer[obj->work[0]].chr;
 
-    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][3], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 2));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 0x79));
@@ -1810,7 +1810,7 @@ void hideAndSneak_SpotUpdate(omObjData *obj) {
                     if (++entry->spot > 20) {
                         hideAndSneak_SpotCoverMode = 2;
                     }
-                } else if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
+                } else if ((omPauseChk() & 0xFFFF) + omAllPauseF == 0) {
                     entry->state -= 4;
                 }
             }
@@ -1821,7 +1821,7 @@ void hideAndSneak_SpotUpdate(omObjData *obj) {
                 hideAndSneak_CoverSeState = 1;
             }
             if (entry->state > -0x40) {
-                if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
+                if ((omPauseChk() & 0xFFFF) + omAllPauseF == 0) {
                     entry->state -= 4;
                 }
             } else {
@@ -1835,7 +1835,7 @@ void hideAndSneak_SpotUpdate(omObjData *obj) {
             }
             if (hideAndSneak_SpotInPlay[i] != 0) {
                 if (entry->state < 0) {
-                    if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
+                    if ((omPauseChk() & 0xFFFF) + omAllPauseF == 0) {
                         entry->state += 4;
                     }
                 } else {
@@ -2230,7 +2230,7 @@ void hideAndSneak_ExitWait(omObjData *obj) {
 
 // When practice is quit, fade out and leave.
 void hideAndSneak_QuitCheck(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = hideAndSneak_ExitWait;
         HuAudSeqFadeOut(30);
@@ -2363,9 +2363,9 @@ void hideAndSneak_ObjectSetup(void) {
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, 0.0f, 0.0f, 100.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     GMesPreload(hideAndSneak_SoundFiles, 0);
     GMesPreload(hideAndSneak_SoundFiles, 1);
     omAddObj(0x5DC, 0, 0, -1, hideAndSneak_GameInit);

@@ -27,9 +27,9 @@ static void sMBDebugComboProc(void) {
     work = HuPrcCurrentGet()->user_data;
 
     for (;; HuPrcVSleep()) {
-        if (*D_800D5558_main == 0) {
+        if (*HuPadBtnDown == 0) {
             continue;
-        } else if (*D_800D5558_main != work->unk_04[work->unk_08]) {
+        } else if (*HuPadBtnDown != work->unk_04[work->unk_08]) {
             work->unk_08 = 0;
             continue;
         } else if (work->unk_04[++work->unk_08] == 0) {
@@ -76,11 +76,11 @@ void func_800DA948_shared_board(void) {
 // Print which spaces hold the hidden star block (KMS) and hidden coin block (KMC).
 void MBDebugKakusiMasuPrint(s32 x, s16 y) {
 
-    sprintf(D_800D5218_main, "KMS: %d", kakusiMasuStar);
+    sprintf(omDbgStrBuf, "KMS: %d", kakusiMasuStar);
     x = (x * 8) & 0xFFF8;
-    sMBDebugPrint(x, (y * 8), D_800D5218_main, 0xF, 9);
-    sprintf(D_800D5218_main, "KMC: %d\0", kakusiMasuCoin);
-    sMBDebugPrint(x, ((y + 1) * 8), D_800D5218_main, 0xF, 9);
+    sMBDebugPrint(x, (y * 8), omDbgStrBuf, 0xF, 9);
+    sprintf(omDbgStrBuf, "KMC: %d\0", kakusiMasuCoin);
+    sMBDebugPrint(x, ((y + 1) * 8), omDbgStrBuf, 0xF, 9);
 }
 
 void func_800DAA14_shared_board(void) {

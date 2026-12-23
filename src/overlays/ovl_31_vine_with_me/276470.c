@@ -35,17 +35,17 @@ f32 cosdf(f32);
 f32 sindf(f32);
 
 // esprite
-extern D_800CD1DC_main_Struct *D_800CD1DC_main;
+extern D_800CD1DC_main_Struct *espData;
 
 // pad
-extern u16 D_800D5558_main[];
+extern u16 HuPadBtnDown[];
 
 // save
 s32 _CheckFlag(s32);
 
 // unknown
-extern u8 D_800CD280_main;
-extern u16 D_800D530C_main;
+extern u8 Hu3DBGColorF;
+extern u16 omSysExitReq;
 
 extern Gfx *gMainGfxPos;
 
@@ -203,7 +203,7 @@ void vineWithMe_Init(void) {
     HmfSprInit(0x20);
     omInitObjMan(50, 0);
     omSysObjInit();
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     omCameraInit(2);
     omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 120.0f);
@@ -329,10 +329,10 @@ void vineWithMe_Main(omObjData *obj) {
         case 5:
             break;
         case 0:
-            if (vineWithMe_StateTime == 1 && vineWithMe_ExitF == 0 && D_800D530C_main == 0) {
+            if (vineWithMe_StateTime == 1 && vineWithMe_ExitF == 0 && omSysExitReq == 0) {
                 vineWithMe_SeId = HuAudFXPlay(0x495);
             }
-            if (vineWithMe_StateTime == 28 && vineWithMe_ExitF == 0 && D_800D530C_main == 0) {
+            if (vineWithMe_StateTime == 28 && vineWithMe_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqPlay(0x30);
             }
             if (vineWithMe_StateTime == 30) {
@@ -426,17 +426,17 @@ void vineWithMe_Main(omObjData *obj) {
             break;
     }
     // TODO: why 2U?
-    if (_CheckFlag(0xF) && D_800D530C_main == 0 && vineWithMe_ExitTime == 0 && vineWithMe_State == (u32)VW_STATE_PLAY) {
+    if (_CheckFlag(0xF) && omSysExitReq == 0 && vineWithMe_ExitTime == 0 && vineWithMe_State == (u32)VW_STATE_PLAY) {
         for (side = 0; side < 2; side++) {
-            if (vineWithMe_Swinger[side]->cpuLevel == -1 && (D_800D5558_main[vineWithMe_Swinger[side]->pad] & 0x10)) {
+            if (vineWithMe_Swinger[side]->cpuLevel == -1 && (HuPadBtnDown[vineWithMe_Swinger[side]->pad] & 0x10)) {
                 vineWithMe_ExitTime = 1;
             }
         }
     }
-    if (vineWithMe_ExitF == 0 && D_800D530C_main == 0 && vineWithMe_ExitTime == 0) {
+    if (vineWithMe_ExitF == 0 && omSysExitReq == 0 && vineWithMe_ExitTime == 0) {
         return;
     }
-    if (D_800D530C_main != 0 && vineWithMe_ExitTime == 0) {
+    if (omSysExitReq != 0 && vineWithMe_ExitTime == 0) {
         vineWithMe_ExitTime = 1;
     }
     if (vineWithMe_ExitTime != 0) {
@@ -850,7 +850,7 @@ void vineWithMe_BackDraw(void) {
         } else {
             spriteId = &tbl[3];
         }
-        sp = HuSprGet(D_800CD1DC_main[*spriteId].unk04, 0);
+        sp = HuSprGet(espData[*spriteId].unk04, 0);
         img = &sp->unk_84->unk00[sp->unk_90];
         if (i != 20) {
             gDPLoadTLUT_pal256(gMainGfxPos++, sp->unk_84->unk0C);
@@ -911,7 +911,7 @@ void vineWithMe_BackDraw(void) {
     }
     if (endTile[0] != 0 || endTile[1] != 0) {
         i = 3;
-        sp = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.sprites[14]].unk04, 0);
+        sp = HuSprGet(espData[vineWithMe_SprData.sprites[14]].unk04, 0);
         img = &sp->unk_84->unk00[sp->unk_90];
         gDPLoadTLUT_pal256(gMainGfxPos++, sp->unk_84->unk0C);
         for (r = 0; r < stripNum.v[i]; r++) {
@@ -944,7 +944,7 @@ void vineWithMe_BackDraw(void) {
         }
     }
     if (vineWithMe_State < 3 || vineWithMe_Winner >= 2) {
-        sp = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.sprites[15]].unk04, 0);
+        sp = HuSprGet(espData[vineWithMe_SprData.sprites[15]].unk04, 0);
         img = &sp->unk_84->unk00[sp->unk_90];
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
         i = 3;
@@ -996,7 +996,7 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     }
     gSPDisplayList(gMainGfxPos++, vineWithMe_GfxInitDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
-    spr = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.sprites[16]].unk04, 0);
+    spr = HuSprGet(espData[vineWithMe_SprData.sprites[16]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
     gDPSetRenderMode(gMainGfxPos++, G_RM_AA_TEX_EDGE, G_RM_AA_TEX_EDGE2);
@@ -1038,7 +1038,7 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
             }
         }
     }
-    spr = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.sprites[5]].unk04, 0);
+    spr = HuSprGet(espData[vineWithMe_SprData.sprites[5]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
     gDPSetRenderMode(gMainGfxPos++, G_RM_AA_OPA_SURF, G_RM_AA_OPA_SURF2);
@@ -1069,7 +1069,7 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     for (side = 0; side < 2; side++) {
         faceX = (vineWithMe_ProgressX[side] * (1.0 - vineWithMe_ProgressBlend[side] / 20.0) + vineWithMe_ProgressNextX[side] * (vineWithMe_ProgressBlend[side] / 20.0)) * 14.0 + 32.0;
-        spr = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.sprites[6 + vineWithMe_Swinger[side]->chr]].unk04, 0);
+        spr = HuSprGet(espData[vineWithMe_SprData.sprites[6 + vineWithMe_Swinger[side]->chr]].unk04, 0);
         tex = faceTex = &spr->unk_84->unk00[spr->unk_90];
         if (vineWithMe_Swinger[side]->chr == 7) {
             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
@@ -1092,7 +1092,7 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     }
     gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
     if (vineWithMe_State >= VW_STATE_FINISH && vineWithMe_Winner < 2) {
-        spr = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.sprites[15]].unk04, 0);
+        spr = HuSprGet(espData[vineWithMe_SprData.sprites[15]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
         for (row = 0; row < 4; row++) {
@@ -1520,7 +1520,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                             }
                         }
                     }
-                } else if (letGo != -1 && (D_800D5558_main[swinger->pad] & 0x8000)) {
+                } else if (letGo != -1 && (HuPadBtnDown[swinger->pad] & 0x8000)) {
                     letGo = 1;
                 }
             }

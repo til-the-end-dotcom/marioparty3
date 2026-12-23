@@ -1204,7 +1204,7 @@ void boardResult_RunCeremony(void) {
                             if (timer[j] <= 0) {
                                 goto hit;
                             }
-                        } else if (D_800C9520_main[GwPlayer[j].pad] & 0x8000) {
+                        } else if (ContBtnDown[GwPlayer[j].pad] & 0x8000) {
                         hit:
                             st[j] = 2;
                             MBDMotionSet(GwPlayer[j].player_obj, 3, 0);
@@ -1448,7 +1448,7 @@ void boardResult_RunCeremony(void) {
     if (i != 4) {
         while (TRUE) {
             for (i = 0; i < 4; i++) {
-                if (!(GwPlayer[i].stat & 1) && (D_800C9520_main[GwPlayer[i].pad] & 0xD000)) {
+                if (!(GwPlayer[i].stat & 1) && (ContBtnDown[GwPlayer[i].pad] & 0xD000)) {
                     break;
                 }
             }
@@ -1466,7 +1466,7 @@ void boardResult_RunCeremony(void) {
 void boardResult_Main(void) {
     boardResult_PlayOpening();
     boardResult_RunCeremony();
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -1505,7 +1505,7 @@ void boardResult_Exit(void) {
 
 // Fades out once leaving is asked for.
 void boardResult_WatchEnd(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeCreateOut(2, 20);
         HuSndSeFadeOutAll(40);
         obj->func = boardResult_Exit;

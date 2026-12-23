@@ -3,8 +3,8 @@
 #include "common.h"
 #include "game/camera.h"
 
-extern u8 D_80097660_main;
-extern u8 D_80097661_main;
+extern u8 omCameraNum;
+extern u8 omCameraViewNum;
 extern s32 D_800CE178_main; // TODO: type correctly
 void Hu3DGridDrawView(void *, struct HmfModel *);
 
@@ -12,23 +12,23 @@ typedef struct UnkC1F0 {
     char unk_00[0x18];
 } UnkC1F0;
 
-extern UnkC1F0 D_800D04B8_main[];
+extern UnkC1F0 omOutViewData[];
 
 // Sets up count cameras and gives the first a 45 degree field of view.
 void omCameraInit(u8 count) {
-    D_80097660_main = count;
-    Hu3DCamInit(D_80097660_main);
+    omCameraNum = count;
+    Hu3DCamInit(omCameraNum);
     gCameraList[0].fov[0] = 45.0f;
-    D_80097661_main = 0;
+    omCameraViewNum = 0;
 }
 
 // Registers the next camera's drawing callback and returns its index.
 s32 omCameraViewAdd(void) {
     s32 camNo;
 
-    camNo = D_80097661_main;
-    Hu3DCamModelHookSet(D_80097661_main, &Hu3DGridDrawView, &D_800CE178_main);
-    D_80097661_main++;
+    camNo = omCameraViewNum;
+    Hu3DCamModelHookSet(omCameraViewNum, &Hu3DGridDrawView, &D_800CE178_main);
+    omCameraViewNum++;
     return camNo;
 }
 
@@ -36,14 +36,14 @@ s32 omCameraViewAdd(void) {
 void omCameraInitMulti(s32 count) {
     s32 i;
 
-    D_80097660_main = count;
-    Hu3DCamInit(D_80097660_main);
+    omCameraNum = count;
+    Hu3DCamInit(omCameraNum);
 
-    for (i = 0; i < D_80097660_main; i++) {
+    for (i = 0; i < omCameraNum; i++) {
         gCameraList[i].fov[0] = 45.0f;
     }
 
-    D_80097661_main = 0;
+    omCameraViewNum = 0;
 }
 
 // Registers drawing callbacks for count cameras and returns the camera count used.
@@ -51,9 +51,9 @@ s32 omCameraViewAddMulti(s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        Hu3DCamModelHookSet(i, &Hu3DGridDrawView, &D_800D04B8_main[i]);
-        D_80097661_main++;
+        Hu3DCamModelHookSet(i, &Hu3DGridDrawView, &omOutViewData[i]);
+        omCameraViewNum++;
     }
 
-    return D_80097661_main;
+    return omCameraViewNum;
 }

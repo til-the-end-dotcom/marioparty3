@@ -97,7 +97,7 @@ typedef struct ModeselModelSlot {
     /* 0x02 */ s16 motion;
     /* 0x04 */ char unk_04[0x28];
 } ModeselModelSlot; // sizeof 0x2C
-extern s8 D_800D2132_main;
+extern s8 pauseInfoDispF;
 void Hu3DFrameStepSet(f32);
 
 // Clear the sprite, model and window tables.
@@ -396,7 +396,7 @@ void modesel_ModelMotionTimeSet(s32 index, u32 frame) {
 
 // Wait for a model's motion to end.
 void modesel_ModelMotionWait(s32 index) {
-    while (HmfModelData[modesel_ModelTbl[index].model].unk40 != D_800CCF58_main[HmfModelData[modesel_ModelTbl[index].model].unk02].unk02) {
+    while (HmfModelData[modesel_ModelTbl[index].model].unk40 != Hu3DMotionData[HmfModelData[modesel_ModelTbl[index].model].unk02].unk02) {
         HuPrcVSleep();
     }
 }
@@ -405,7 +405,7 @@ void modesel_ModelMotionWait(s32 index) {
 s32 modesel_ModelMotionEndCheck(s32 index) {
     s16 model = modesel_ModelTbl[index].model;
 
-    if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         return 1;
     }
     return 0;
@@ -710,7 +710,7 @@ void modesel_WinMesWait(s32 index) {
 void modesel_PadWait(s32 buttons) {
     do {
         HuPrcVSleep();
-    } while (!(buttons & *D_800D5558_main));
+    } while (!(buttons & *HuPadBtnDown));
 }
 
 // Set the attribute of a window.
@@ -732,11 +732,11 @@ u16 modesel_DebugAdjust(s32 value) {
 
     HuPrcSleep(3);
     while (TRUE) {
-        if (D_800D5558_main[0] & 0xD010) {
+        if (HuPadBtnDown[0] & 0xD010) {
             sprintf(buf, "\n%d\n", value);
             break;
         }
-        if (D_800D5558_main[0] & 0x2000) {
+        if (HuPadBtnDown[0] & 0x2000) {
             cam = *(ModeselDebugCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
             sprintf(buf, "POS:%4.2f,%4.2f,%4.2f", cam->pos.x, cam->pos.y, cam->pos.z);
             print8(16, 180, buf);
@@ -750,7 +750,7 @@ u16 modesel_DebugAdjust(s32 value) {
         }
         HuPrcVSleep();
     }
-    return D_800D5558_main[0];
+    return HuPadBtnDown[0];
 }
 
 // Give the connected controllers to the players.
@@ -843,7 +843,7 @@ void modesel_MainProc(void) {
         modesel_RecordChr = 5;
     }
     Hu3DBGColorSet(0, 0x40, 0x40);
-    D_800CD280_main = 0;
+    Hu3DBGColorF = 0;
     modesel_StarStateClear();
     modesel_RecordRead();
     modesel_ModelsCreate();
@@ -1004,7 +1004,7 @@ void modesel_MainProc(void) {
     }
     modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
     mode = modesel_ChoiceRun();
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     if (mode == 16) {
         WipeColorSet(0xFF, 0xFF, 0xFF);
     }
@@ -1495,8 +1495,8 @@ omObjData *modesel_CameraTurnStart(s32 choice, s32 frames) {
 
 // Turn a tilt of the stick into a button press, once per tilt
 s32 modesel_StickButtonsGet(s32 pad) {
-    int sx = D_800CBB6E_main[pad];
-    int sy = D_800D20A1_main[pad];
+    int sx = HuPadStkX[pad];
+    int sy = HuPadStkY[pad];
     s32 ax;
     s32 ay;
     s32 dir;
@@ -2223,7 +2223,7 @@ u32 modesel_ChoiceRun(void) {
     Hu3DCamDetach(0);
     modesel_CameraMoveStart(sel, 7);
     while (TRUE) {
-        btn = D_800D5558_main[0];
+        btn = HuPadBtnDown[0];
         btn |= modesel_StickButtonsGet(0);
         if (btn & 0x8000) {
             ret = modesel_ChoiceExec(sel, btn);
@@ -2651,7 +2651,7 @@ s32 modesel_ContinueChoice(void) {
     while (TRUE) {
         modesel_SprPosSet(1, x, y);
         HuPrcVSleep();
-        btn = D_800D5558_main[0];
+        btn = HuPadBtnDown[0];
         btn |= modesel_StickButtonsGet(0);
         if (btn & 0x8000) {
             break;
@@ -2672,7 +2672,7 @@ s32 modesel_ContinueChoice(void) {
 }
 
 void MgStoryNextAskProc(void);
-extern s16 D_800EBAF0_minigame;
+extern s16 MgStoryPadNo;
 void RepeatVibrator(s16 contId, s16 onTime, s16 offTime, s16 duration);
 
 // Carry out the chosen menu entry
@@ -2696,7 +2696,7 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
             modesel_WinDispOff(0);
             modesel_SprDispOff(1);
             modesel_PanelSprDispOff();
-            D_800EBAF0_minigame = 0;
+            MgStoryPadNo = 0;
             chr = modesel_RecordChrLo;
             HuPrcVSleep();
             if (MgStoryRankTotalGet(chr) < 0) {
@@ -3726,14 +3726,14 @@ void modesel_GuideRun(void) {
     HuWinMesPalSet(modesel_ExtraWinIds[0], 4, 0, 0xFF, 0);
     HuWinMesPalSet(modesel_ExtraWinIds[0], 6, 0xFF, 0xFF, 0x80);
     while (TRUE) {
-        if (D_800D5558_main[0] & 0x4000) {
+        if (HuPadBtnDown[0] & 0x4000) {
             break;
         }
-        if (D_800C9520_main[0] & 0x200) {
+        if (ContBtnDown[0] & 0x200) {
             modesel_SprDispOffExec(4);
             modesel_SprDispOnExec(5);
             modesel_WinMesSet(1, 0x5F01);
-        } else if (D_800D5546_main[0] & 0x100) {
+        } else if (ContBtn[0] & 0x100) {
             modesel_SprDispOnExec(4);
             modesel_SprDispOffExec(5);
             modesel_WinMesSet(1, 0x5F02);

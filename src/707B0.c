@@ -8,7 +8,7 @@ struct N_PVoice_s {
     /* 0x88 */ s32 offset;
 };
 
-extern N_ALSynth *D_800A2884_main;
+extern N_ALSynth *n_syn;
 ALParam *n_allocParam(void);
 s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 void n_freePVoice(struct N_PVoice_s *pvoice);
@@ -23,7 +23,7 @@ void n_alSynFreeVoice(N_ALVoice *voice) {
             if (!update) {
                 return;
             }
-            update->delta = D_800A2884_main->paramSamples + voice->pvoice->offset;
+            update->delta = n_syn->paramSamples + voice->pvoice->offset;
             update->type = AL_FILTER_FREE_VOICE;
             update->pvoice = (struct PVoice_s *)voice->pvoice;
             n_alEnvmixerParam(voice->pvoice, AL_FILTER_ADD_UPDATE, update);

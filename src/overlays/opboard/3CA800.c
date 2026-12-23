@@ -206,7 +206,7 @@ void opBoard_CheckSkip(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (!(GwPlayer[i].stat & 1) && (D_800C9520_main[GwPlayer[i].pad] & 0x1000)) {
+        if (!(GwPlayer[i].stat & 1) && (ContBtnDown[GwPlayer[i].pad] & 0x1000)) {
             break;
         }
     }
@@ -407,7 +407,7 @@ void opBoard_ExecTurnOrder(void) {
         for (i = 0; i < 4; i++) {
             comWait[i]--;
             if (diceValue[i] == 1) {
-                if ((GwPlayer[i].stat & 1) ? comWait[i] <= 0 : (D_800C9520_main[GwPlayer[i].pad] & 0x8000)) {
+                if ((GwPlayer[i].stat & 1) ? comWait[i] <= 0 : (ContBtnDown[GwPlayer[i].pad] & 0x8000)) {
                     diceValue[i] = 2;
                     MBMotionSet(opBoard_Players[i]->player_obj, 2, 0);
                     MBMotionEndShiftSet(opBoard_Players[i]->player_obj, -1, 2);
@@ -931,7 +931,7 @@ void opBoard_MainProc(void) {
     HuPrcChildLink(HuPrcCurrentGet(), opBoard_IntroProc);
     HuPrcChildWait();
     opBoard_ExecExplanation();
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -950,9 +950,9 @@ void opBoard_ExitAfterFade(void) {
     }
 }
 
-// Waits for D_800D530C_main, then starts the fade.
+// Waits for omSysExitReq, then starts the fade.
 void opBoard_CheckExit(omObjData *exitObj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeCreateOut(2, 20);
         HuAudSeqFadeOut(60);
         exitObj->func = (void *)opBoard_ExitAfterFade;

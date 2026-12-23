@@ -83,7 +83,7 @@ typedef struct FileselModel {
 void filesel_WinMesSet(s32, u32);
 void HuMemDelayedFree(s32);
 
-extern u16 D_800D1244_main;
+extern u16 HuPadBtnRep;
 extern FileselWin filesel_WinTbl[];
 typedef struct FileselSprite {
     /* 0x00 */ s16 id;
@@ -152,10 +152,10 @@ void filesel_SprBankSet(s32, u16, u16);
 void filesel_SprAttrSet(s32, u16);
 
 
-extern s8 D_800D09A9_main;
+extern s8 GwFileNo;
 extern u8 D_800CE20A_main;
-extern u16 D_800D5558_main[];
-void func_800465DC_main(s32);
+extern u16 HuPadBtnDown[];
+void HuModeSelByte1Set(s32);
 void func_800465F4_main(s32);
 void SLWriteCommonBlock(void);
 void filesel_BackCreate(s32 fileId);
@@ -456,7 +456,7 @@ void filesel_ModelMotionTimeSet(s32 index, u32 frame) {
 
 // Wait for a model's motion to end.
 void filesel_ModelMotionWait(s32 index) {
-    while (HmfModelData[filesel_ModelTbl[index].model].unk40 != D_800CCF58_main[HmfModelData[filesel_ModelTbl[index].model].unk02].unk02) {
+    while (HmfModelData[filesel_ModelTbl[index].model].unk40 != Hu3DMotionData[HmfModelData[filesel_ModelTbl[index].model].unk02].unk02) {
         HuPrcVSleep();
     }
 }
@@ -465,7 +465,7 @@ void filesel_ModelMotionWait(s32 index) {
 s32 filesel_ModelMotionEndCheck(s32 index) {
     s16 model = filesel_ModelTbl[index].model;
 
-    if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
         return 1;
     }
     return 0;
@@ -771,7 +771,7 @@ void filesel_WinMesWait(s32 index) {
 void filesel_PadWait(s32 buttons) {
     do {
         HuPrcVSleep();
-    } while (!(buttons & *D_800D5558_main));
+    } while (!(buttons & *HuPadBtnDown));
 }
 
 // Set the attribute of a window
@@ -793,11 +793,11 @@ u16 filesel_DebugAdjust(s32 value) {
 
     HuPrcSleep(3);
     while (TRUE) {
-        if (D_800D5558_main[0] & 0xD010) {
+        if (HuPadBtnDown[0] & 0xD010) {
             sprintf(buf, "\n%d\n", value);
             break;
         }
-        if (D_800D5558_main[0] & 0x2000) {
+        if (HuPadBtnDown[0] & 0x2000) {
             cam = *(FileselDebugCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
             sprintf(buf, "POS:%4.2f,%4.2f,%4.2f", cam->pos.x, cam->pos.y, cam->pos.z);
             print8(16, 180, buf);
@@ -811,7 +811,7 @@ u16 filesel_DebugAdjust(s32 value) {
         }
         HuPrcVSleep();
     }
-    return D_800D5558_main[0];
+    return HuPadBtnDown[0];
 }
 
 // Give the connected controllers to the players.
@@ -849,7 +849,7 @@ void filesel_PadAssign(void) {
 
 // Stop the sound when B is pressed
 void filesel_MusicStopCheck(void) {
-    if (*D_800D5558_main & 0x4000) {
+    if (*HuPadBtnDown & 0x4000) {
         Hu3DBGColorSet(0xFF, 0, 0);
     }
 }
@@ -952,10 +952,10 @@ void filesel_MainProc(void) {
         filesel_StoryRecordDispOn(file);
         filesel_PartyRecordDispOn(file);
         while (TRUE) {
-            if (D_800D5558_main[0] & 0x8000) {
+            if (HuPadBtnDown[0] & 0x8000) {
                 break;
             }
-            if (D_800D5558_main[0] & 0x4000) {
+            if (HuPadBtnDown[0] & 0x4000) {
                 break;
             }
             HuPrcVSleep();
@@ -985,7 +985,7 @@ void filesel_MainProc(void) {
         filesel_PartyRecordSprKill();
         HuPrcVSleep();
     }
-    slot = &D_800D09A9_main;
+    slot = &GwFileNo;
     *slot = sel;
     func_800465F4_main(0);
     *slot = sel;
@@ -1010,12 +1010,12 @@ void filesel_MainProc(void) {
     omOvlKill();
     switch (result) {
         case 0:
-            func_800465DC_main(1);
+            HuModeSelByte1Set(1);
             omOvlCallEx(0x77, 1, 0x91);
             filesel_StoryFlagCheck();
             break;
         case 1:
-            func_800465DC_main(0);
+            HuModeSelByte1Set(0);
             filesel_StoryFlagCheck();
             if (_CheckFlag(0x28) != 0) {
                 omOvlCallEx(0x77, 0, 0x81);
@@ -1038,7 +1038,7 @@ void filesel_MainProc(void) {
             break;
         case 2:
             filesel_StoryFlagCheck();
-            func_800465DC_main(0);
+            HuModeSelByte1Set(0);
             his2 = &omovlhis[++omovlhisidx];
             his2->overlayID = 0x7A;
             his2->event = 0;
@@ -1543,12 +1543,12 @@ u32 filesel_FileSelectLoop(s32 option) {
     unkValue = SAVE_VALID;
 
     while (1) {
-        pressedInput = D_800D1244_main;
+        pressedInput = HuPadBtnRep;
         stickButtons = filesel_StickButtonsGet(0);
         if (stickButtons != -1) {
             pressedInput |= stickButtons;
         }
-        if (D_800D5558_main[0] & A_BUTTON) {
+        if (HuPadBtnDown[0] & A_BUTTON) {
             switch (selectedOption) {
                 case OPTION_FILE0:
                     RepeatVibrator(0, 5, 0, 5);
@@ -1573,7 +1573,7 @@ u32 filesel_FileSelectLoop(s32 option) {
             }
             return selectedOption;
         }
-        if ((D_800D5558_main[0] & B_BUTTON)) {
+        if ((HuPadBtnDown[0] & B_BUTTON)) {
             if (selectedOption > OPTION_MAX) {
                 goto checkIfCursorIndexChanged;
             }
@@ -1738,15 +1738,15 @@ s32 filesel_ChoiceMenu(s32 cur, s32 f0, s32 f1, s32 f2) {
         filesel_CursorPosSet(0x12, cur);
         filesel_CursorStub(0x12, -(timer / 8));
         timer = (timer < 20) ? timer + 1 : 0;
-        btn = D_800D1244_main;
+        btn = HuPadBtnRep;
         pad = filesel_StickButtonsGet(0);
         if (pad != -1) {
             btn |= pad;
         }
-        if (D_800D5558_main[0] & 0x4000) {
+        if (HuPadBtnDown[0] & 0x4000) {
             return -1;
         }
-        if (D_800D5558_main[0] & 0x8000) {
+        if (HuPadBtnDown[0] & 0x8000) {
             HuAudFXPlay(3);
             if (flags[cur] == 1) {
                 break;
@@ -1943,12 +1943,12 @@ void filesel_EraseRun(void) {
         filesel_CursorPosSet(0x12, cur);
         filesel_CursorStub(0x12, -(timer / 8));
         timer = (timer < 20) ? timer + 1 : 0;
-        btn = D_800D1244_main;
+        btn = HuPadBtnRep;
         pad = filesel_StickButtonsGet(0);
         if (pad != -1) {
             btn |= pad;
         }
-        if (D_800D5558_main[0] & 0x8000) {
+        if (HuPadBtnDown[0] & 0x8000) {
             if (filesel_Files[cur].valid == 0x91) {
                 HuAudFXPlay(3);
                 filesel_SprDispOffExec(0x12);
@@ -2031,7 +2031,7 @@ void filesel_EraseRun(void) {
                 filesel_WinMesSet(4, 0x2A08);
                 break;
             }
-        } else if (D_800D5558_main[0] & 0x4000) {
+        } else if (HuPadBtnDown[0] & 0x4000) {
             if (filesel_UsedFileCount() == 0) {
                 filesel_WinMesSet(4, 0x2A04);
             } else {
@@ -2612,7 +2612,7 @@ s32 filesel_KeyModeUpdate(s32 btn) {
         filesel_KeyMarkShowB(filesel_Keyboard.next);
         return 0;
     }
-    if (D_800D5558_main[0] & 0x8000) {
+    if (HuPadBtnDown[0] & 0x8000) {
         switch (filesel_Keyboard.next) {
             case 7:
             case 8:
@@ -2655,7 +2655,7 @@ s32 filesel_KeyModeUpdate(s32 btn) {
         filesel_KeyMarkShow(filesel_Keyboard.mode);
         return 0;
     }
-    if (D_800D5558_main[0] & 0x4000) {
+    if (HuPadBtnDown[0] & 0x4000) {
         filesel_Keyboard.name[filesel_Keyboard.len] = 0;
         if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
@@ -2807,7 +2807,7 @@ s32 filesel_KeyInputA(s32 btn) {
         filesel_KeyCursorShow();
         return 0;
     }
-    if (D_800D5558_main[0] & 0x8000) {
+    if (HuPadBtnDown[0] & 0x8000) {
         if (filesel_Keyboard.len < 5) {
             HuAudFXPlay(0x2EE);
             filesel_Keyboard.name[filesel_Keyboard.len] = filesel_CharGet(filesel_Keyboard.col, filesel_Keyboard.row);
@@ -2826,7 +2826,7 @@ s32 filesel_KeyInputA(s32 btn) {
         }
         return 0;
     }
-    if (D_800D5558_main[0] & 0x4000) {
+    if (HuPadBtnDown[0] & 0x4000) {
         filesel_Keyboard.name[filesel_Keyboard.len] = 0;
         if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
@@ -2934,7 +2934,7 @@ s32 filesel_KeyInputB(s32 btn) {
         filesel_KeyCursorShow();
         return 0;
     }
-    if (D_800D5558_main[0] & 0x8000) {
+    if (HuPadBtnDown[0] & 0x8000) {
         if (filesel_Keyboard.len < 5) {
             HuAudFXPlay(0x2EE);
             filesel_Keyboard.name[filesel_Keyboard.len] = filesel_CharGetB(filesel_Keyboard.col, filesel_Keyboard.row);
@@ -2953,7 +2953,7 @@ s32 filesel_KeyInputB(s32 btn) {
         }
         return 0;
     }
-    if (D_800D5558_main[0] & 0x4000) {
+    if (HuPadBtnDown[0] & 0x4000) {
         filesel_Keyboard.name[filesel_Keyboard.len] = 0;
         if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
@@ -3061,7 +3061,7 @@ s32 filesel_KeyInputC(s32 btn) {
         filesel_KeyCursorShow();
         return 0;
     }
-    if (D_800D5558_main[0] & 0x8000) {
+    if (HuPadBtnDown[0] & 0x8000) {
         if (filesel_Keyboard.len < 5) {
             HuAudFXPlay(0x2EE);
             filesel_Keyboard.name[filesel_Keyboard.len] = filesel_CharGetC(filesel_Keyboard.col, filesel_Keyboard.row);
@@ -3080,7 +3080,7 @@ s32 filesel_KeyInputC(s32 btn) {
         }
         return 0;
     }
-    if (D_800D5558_main[0] & 0x4000) {
+    if (HuPadBtnDown[0] & 0x4000) {
         filesel_Keyboard.name[filesel_Keyboard.len] = 0;
         if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
@@ -3169,7 +3169,7 @@ s32 filesel_NameEntryLoop(s32 slot) {
     while (TRUE) {
         prevMode = filesel_Keyboard.mode; // never used, but the read is needed to match
         prev = filesel_Keyboard.next;
-        btn = D_800D1244_main;
+        btn = HuPadBtnRep;
         btn |= filesel_StickDirGet(0);
         if (filesel_Keyboard.active != 0) {
             btn = filesel_KeyModeUpdate(btn);
@@ -3249,16 +3249,16 @@ s32 filesel_StartModeSelect(s32 file) {
     filesel_WinMesSet(4, 0x2A0E);
     while (TRUE) {
         HuPrcVSleep();
-        btn = D_800D1244_main;
+        btn = HuPadBtnRep;
         pad = filesel_StickButtonsGet(0);
         if (pad != -1) {
             btn |= pad;
         }
-        if (D_800D5558_main[0] & 0x4000) {
+        if (HuPadBtnDown[0] & 0x4000) {
             ret = -1;
             break;
         }
-        if (D_800D5558_main[0] & 0x8000) {
+        if (HuPadBtnDown[0] & 0x8000) {
             filesel_SprDispOffExecB(0x12);
             if (sel == 0) {
                 HuAudFXPlay(3);
@@ -3784,21 +3784,21 @@ void filesel_CameraProc(void) {
     while (TRUE) {
         if (filesel_CameraMode == -1 || filesel_CameraMode == 0) {
             if (filesel_CameraMode == 0) {
-                if ((u16)D_800CDA7C_main[0] & 0x2000) {
-                    CZoom += D_800D20A1_main[0];
+                if ((u16)HuPadBtn[0] & 0x2000) {
+                    CZoom += HuPadStkY[0];
                     if (CZoom < 100.0f) {
                         CZoom = 100.0f;
                     } else if (CZoom > 8000.0f) {
                         CZoom = 8000.0f;
                     }
                 } else {
-                    CRot.x += D_800D20A1_main[0] * 0.1f;
+                    CRot.x += HuPadStkY[0] * 0.1f;
                     if (CRot.x < 0.0f) {
                         CRot.x += 360.0f;
                     } else if (CRot.x >= 360.0f) {
                         CRot.x -= 360.0f;
                     }
-                    CRot.y += D_800CBB6E_main[0] * 0.1f;
+                    CRot.y += HuPadStkX[0] * 0.1f;
                     if (CRot.y < 0.0f) {
                         CRot.y += 360.0f;
                     } else if (CRot.y >= 360.0f) {
@@ -3831,13 +3831,13 @@ void filesel_CameraProc(void) {
             filesel_CameraUp.z = FC_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
         } else {
             if (filesel_CameraMode != 1) {
-                filesel_ViewPos.y += D_800D20A1_main[0];
+                filesel_ViewPos.y += HuPadStkY[0];
                 if (filesel_ViewPos.z < -2000.0f) {
                     filesel_ViewPos.z = -2000.0f;
                 } else if (filesel_ViewPos.z > 2000.0f) {
                     filesel_ViewPos.z = 2000.0f;
                 }
-                filesel_ViewPos.x += D_800CBB6E_main[0];
+                filesel_ViewPos.x += HuPadStkX[0];
                 if (filesel_ViewPos.x < -2000.0f) {
                     filesel_ViewPos.x = -2000.0f;
                 } else if (filesel_ViewPos.x > 2000.0f) {
@@ -4656,8 +4656,8 @@ void filesel_StickClear(void) {
 
 // Get the direction the stick is held
 s32 filesel_StickDirGet(s32 pad) {
-    int sx = D_800CBB6E_main[pad];
-    int sy = D_800D20A1_main[pad];
+    int sx = HuPadStkX[pad];
+    int sy = HuPadStkY[pad];
     s32 ax;
     s32 ay;
     s32 dir;
@@ -4681,8 +4681,8 @@ s32 filesel_StickDirGet(s32 pad) {
 
 // Turn a tilt of the stick into a button press, once per tilt
 s32 filesel_StickButtonsGet(s32 pad) {
-    int sx = D_800CBB6E_main[pad];
-    int sy = D_800D20A1_main[pad];
+    int sx = HuPadStkX[pad];
+    int sy = HuPadStkY[pad];
     s32 ax;
     s32 ay;
     s32 dir;
@@ -4705,7 +4705,7 @@ s32 filesel_StickButtonsGet(s32 pad) {
     return filesel_StickHeld;
 }
 
-extern s8 D_800D09A9_main;
+extern s8 GwFileNo;
 
 // Read the three save files
 void filesel_FilesRead(void) {
@@ -4715,7 +4715,7 @@ void filesel_FilesRead(void) {
     for (i = 0; (s32)i < 3; i++) {
         SLCurBoxNoSet(i);
         SLLoadCommon();
-        if (GwCommon.unk_00 == 0x91 && (u8)D_800D09A9_main == i) {
+        if (GwCommon.unk_00 == 0x91 && (u8)GwFileNo == i) {
             *(s32 *)filesel_Files[2].lastFileNo = i;
         }
         filesel_FileInfoClear(i);
@@ -4821,7 +4821,7 @@ void filesel_FileInfoRead(u32 file) {
     filesel_DuelSummaryRead(file);
 }
 
-extern u8 D_800D20EC_main;
+extern u8 SLErrorStat;
 
 // Clear a file's name, then copy it from the loaded save unless that save is marked as bad.
 void filesel_FileInfoClear(s32 file) {
@@ -4845,7 +4845,7 @@ void filesel_FileInfoClear(s32 file) {
             mask = 7;
             break;
     }
-    if ((*(s32 *)&filesel_FileErrorF[file] = (D_800D20EC_main & mask) != 0)) {
+    if ((*(s32 *)&filesel_FileErrorF[file] = (SLErrorStat & mask) != 0)) {
         for (i = 0; i < 10; i++) {
             filesel_Files[file].name[i] = 0;
         }
@@ -4894,14 +4894,14 @@ s32 filesel_FileNameGet(s32 file, u8 *out) {
     return i;
 }
 
-extern s8 D_800D09A9_main;
+extern s8 GwFileNo;
 
 // Write a file's name to the save
 void filesel_FileNameSave(u32 file) {
     SLCurBoxNoSet(file);
     SLLoadCommon();
     bcopy(filesel_Files[file].name, &GwCommon.flag[9], 10);
-    D_800D09A9_main = file;
+    GwFileNo = file;
     SLSaveCommon(1);
 }
 

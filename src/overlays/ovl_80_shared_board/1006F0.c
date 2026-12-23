@@ -15,7 +15,7 @@ typedef struct UnkProcess {
     /* 0x1C */ s32 interpolationTime;
 } UnkProcess;
 
-extern s32 D_80101490_shared_board[];
+extern s32 mbWinComWaitTbl[];
 
 void MBMasuPosGet(s16 playerNo, s16 spaceIdx, Vec* out) {
     SpaceData* space = MBMasuGet(spaceIdx);
@@ -164,9 +164,9 @@ s32 MBPadStickTiltCheck(s16 padNo, f32 min) {
     Vec stick;
     s32 tilted;
 
-    stick.x = D_800CBB6E_main[padNo];
+    stick.x = HuPadStkX[padNo];
     stick.y = 0.0f;
-    stick.z = D_800D20A1_main[padNo];
+    stick.z = HuPadStkY[padNo];
     
     if (!(min <= HuVecGetLength3F(&stick))) {
         tilted = 0;
@@ -177,8 +177,8 @@ s32 MBPadStickTiltCheck(s16 padNo, f32 min) {
 }
 
 // Set the computer player's message wait from a small table.
-void func_800ECF9C_shared_board(s16 index) {
-    MBWinComWaitSet(D_80101490_shared_board[index]);
+void MBWinComWaitSpeedSet(s16 index) {
+    MBWinComWaitSet(mbWinComWaitTbl[index]);
 }
 
 typedef struct UnkVecStruct {
@@ -439,7 +439,7 @@ void MBMoveBackMasuSet(s16 playerNo, s16 link, s16 idx) {
 // Called when a player has got the Star. Marks its space as no longer the Star space and sets
 // flag 0xE, which makes the board pick the next one when it is set up again. If the Star moves
 // (flag 3), goes on to the board's event 4, the view of the new place, and returns 1.
-s32 func_800EDA58_shared_board(void) {
+s32 MBStarGetExitCheck(void) {
     s32 ret = 0;
 
     GWBoardFlagSet(GwSystem.unk_0E);

@@ -119,9 +119,9 @@ void m212_ResetFunc();
 extern const s16 m212_PreloadCharsA[];
 extern const s16 m212_PreloadCharsB[];
 extern const s16 m212_PreloadCharsC[];
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
-extern s16 D_800EBE28_minigame;
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
+extern s16 MgFloorObjNum;
 void m212_InitState(void);
 void m212_CreateMinigame(omObjData *obj);
 void m212_CheckExitRequest(omObjData *obj);
@@ -144,7 +144,7 @@ typedef struct BroadsideFuncCtx {
     /* 0x3C */ BroadsideAnimData *data;
     /* 0x40 */ void (*func)(BroadsideFuncGroup *, struct BroadsideFuncCtx *);
 } BroadsideFuncCtx;
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 omObjData *CharVoicePlay(u32);
 void MgPlayerMotionSet(omObjData *, u16);
 
@@ -187,12 +187,12 @@ typedef struct BroadsideFuncState {
 void m212_AlignAngles(f32 *, f32 *);
 extern s16 m212_showResultPose;
 extern u8 D_800CB8B1_main[];
-extern u8 D_800D6A90_main;
-extern s16 D_800CDA7C_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
-extern omObjData *D_800EC1C0_minigame[];
-extern omObjData *D_800EC598_minigame[];
+extern u8 omAllPauseF;
+extern s16 HuPadBtn[];
+extern s8 HuPadStkX[];
+extern s8 HuPadStkY[];
+extern omObjData *MgFloorObjs[];
+extern omObjData *MgPlayerObjs[];
 extern f32 m212_lavaSwayAngle;
 extern f32 m212_lavaScroll;
 extern f32 m212_lavaPulseAngle;
@@ -295,9 +295,9 @@ void m212_InitEnvironment(void) {
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 6000.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     m212_CreateSystem();
     m212_InitState();
     omAddObj(1000, 0, 0, -1, m212_CreateMinigame);
@@ -339,7 +339,7 @@ void m212_InitState(void) {
 
 // When practice is quit, start the wipe out.
 void m212_CheckExitRequest(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 20);
         obj->func = m212_WaitExitWipeOut;
     }
@@ -385,9 +385,9 @@ void m212_CreateMinigame(omObjData *obj) {
     m212_SetFunc(0, 0, NULL, m212_InitCamera, 0);
     obj->work[1] = 1;
     m212_InitFuncGroup(obj, obj->work[1], 0, 6);
-    D_800EC1C0_minigame[0] = omAddObj(10, 1, 0, -1, m212_InitStage);
-    D_800EC1C0_minigame[1] = omAddObj(10, 1, 0, -1, m212_InitLava);
-    omSetStatBit(D_800EC1C0_minigame[1], 0xA0);
+    MgFloorObjs[0] = omAddObj(10, 1, 0, -1, m212_InitStage);
+    MgFloorObjs[1] = omAddObj(10, 1, 0, -1, m212_InitLava);
+    omSetStatBit(MgFloorObjs[1], 0xA0);
     count[0] = count[1] = 0;
     for (i = 0; i < 4; i++) {
         if (D_800CB8B1_main[i] >= 2 || count[0] >= 3 || count[1] >= 3) {
@@ -407,7 +407,7 @@ void m212_CreateMinigame(omObjData *obj) {
         team->members[team->count++] = i;
     }
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[i] = omAddObj(300, 9, 41, -1, m212_InitPlayer);
+        MgPlayerObjs[i] = omAddObj(300, 9, 41, -1, m212_InitPlayer);
     }
     m212_stage->flags = 1;
     m212_stage->timer = 900.0f;
@@ -594,7 +594,7 @@ void m212_UpdateLava(omObjData *obj) {
     Hu3DModelTexScrollSet(obj->model[0], sindf(m212_lavaSwayAngle) * 15.0f, -m212_lavaScroll, 64, 64);
     Hu3DModelPrimColorSet(obj->model[0], cosdf(m212_lavaPulseAngle) * 32.0f + 32.0f, 0, 0, cosdf(m212_lavaPulseAngle) * 32.0f + 32.0f);
     Hu3DModelEnvColorSet(obj->model[0], 64, 32, 32, 0);
-    if (omPauseChk() + D_800D6A90_main == 0) {
+    if (omPauseChk() + omAllPauseF == 0) {
         m212_lavaSwayAngle += 0.5f;
         if (m212_lavaSwayAngle >= 360.0f) {
             m212_lavaSwayAngle -= 360.0f;
@@ -631,12 +631,12 @@ void m212_InitPlayer(omObjData *obj) {
     s32 group = 0x2B9;
     s16 i;
 
-    obj->work[0] = (u16)D_800EC280_minigame;
-    obj->work[1] = (u16)D_800EC280_minigame + 3;
+    obj->work[0] = (u16)MgPlayerNum;
+    obj->work[1] = (u16)MgPlayerNum + 3;
     player = &m212_players[obj->work[0]];
     player->chr = GwPlayer[obj->work[0]].chr;
-    model = D_800A178C_main[player->chr][0];
-    motion = D_800A178C_main[player->chr][1];
+    model = CharModelFileTbl[player->chr][0];
+    motion = CharModelFileTbl[player->chr][1];
     MgPlayerCreate(obj, model, motion, obj->work[0], group, group);
     obj->trans.z = 200.0f;
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(player->chr, 0), 1, 0);
@@ -659,7 +659,7 @@ void m212_InitPlayer(omObjData *obj) {
     player->aimRot = player->orbitRot + 180.0f;
     obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-    D_800EC280_minigame++;
+    MgPlayerNum++;
     for (i = 0; i < 3; i++) {
         player->slots[i].mover = HuMemAllocTag(sizeof(BroadsideBall), 0x7918);
         m212_InitMover(player->slots[i].mover, 6, 40.0f, player->slots[i].model);
@@ -1084,9 +1084,9 @@ void m212_UpdateComInput(BroadsideFuncGroup *group, BroadsideComCtx *ctx) {
         ctx->aimTimer = 30;
         ctx->started = 1;
     }
-    D_800CBB6E_main[player->pad] = 0;
-    D_800D20A1_main[player->pad] = 0;
-    D_800CDA7C_main[player->pad] = 0;
+    HuPadStkX[player->pad] = 0;
+    HuPadStkY[player->pad] = 0;
+    HuPadBtn[player->pad] = 0;
     player->aHeld = 0;
     dx = model->pos.x - obj->trans.x;
     dz = model->pos.z - obj->trans.z;
@@ -1128,7 +1128,7 @@ void m212_UpdateComInput(BroadsideFuncGroup *group, BroadsideComCtx *ctx) {
             }
             if (rand16() % (ctx->shootOdds + 1) == 0 && m212_CheckShotBlocked(obj, player) == 0) {
                 button = 0x8000;
-                D_800CDA7C_main[player->pad] = button;
+                HuPadBtn[player->pad] = button;
             }
             break;
         case 2:
@@ -1144,7 +1144,7 @@ void m212_UpdateComInput(BroadsideFuncGroup *group, BroadsideComCtx *ctx) {
                 if (--ctx->timer > 0) {
                     if (rand16() % (ctx->shootOdds + 1) == 0) {
                         button = 0x8000;
-                        D_800CDA7C_main[player->pad] = button;
+                        HuPadBtn[player->pad] = button;
                     }
                 } else {
                     ctx->state = 0;
@@ -1194,7 +1194,7 @@ void m212_UpdateCannonInput(BroadsideFuncGroup *group, BroadsideFuncState *ctx) 
         if (--player->cooldown < 0) {
             player->cooldown = 0;
         }
-        if ((u16)D_800CDA7C_main[player->pad] & 0x8000) {
+        if ((u16)HuPadBtn[player->pad] & 0x8000) {
             if (player->cooldown == 0 && player->aHeld == 0) {
                 player->aHeld = 1;
                 shot = m212_GetFreeShot(player);
@@ -1215,8 +1215,8 @@ void m212_UpdateCannonInput(BroadsideFuncGroup *group, BroadsideFuncState *ctx) 
         } else {
             player->aHeld = 0;
         }
-        stickX = D_800CBB6E_main[player->pad];
-        stickY = D_800D20A1_main[player->pad];
+        stickX = HuPadStkX[player->pad];
+        stickY = HuPadStkY[player->pad];
         if ((stickX == 0.0f) & (stickY == 0.0f)) {
             if (player->sfxOn != 0) {
                 player->sfxOn = 0;
@@ -1457,13 +1457,13 @@ void m212_UpdatePlayerAnimation(BroadsideFuncGroup *groupCtx, BroadsideFuncCtx *
     omObjData *object = groupCtx->object;
     HmfModel *model = &HmfModelData[object->model[0]];
 
-    if (D_800CCF58_main[model->unk02].unk02 - 1 <= model->unk40) {
+    if (Hu3DMotionData[model->unk02].unk02 - 1 <= model->unk40) {
         data->updateAnimation = TRUE;
     }
     if (data->updateAnimation) {
         MgPlayerMotionSet(object, data->state);
         if (data->state == 13) {
-            CharVoicePlay(D_800A178C_main[GwPlayer[object->work[0]].chr][0] | 0x2F);
+            CharVoicePlay(CharModelFileTbl[GwPlayer[object->work[0]].chr][0] | 0x2F);
         }
         data->updateAnimation = FALSE;
         if (data->nextState != -1) {

@@ -56,7 +56,7 @@ void MgPlayerMotionSwap(omObjData *, s32, s32);
 s16 MotionModelRead(s32);
 s16 HuSprAnimDataLoad(s32);
 
-extern D_800CCF58_main_Struct *D_800CCF58_main;
+extern D_800CCF58_main_Struct *Hu3DMotionData;
 
 // Current motion number.
 s32 MgPlayerMotionGet(omObjData *obj) {
@@ -167,7 +167,7 @@ void MgModelMotionRewind(u8 mdl) {
 
     if (mdl != 0) {
         frame = HmfModelData[mdl].unk40;
-        if (frame >= D_800CCF58_main[HmfModelData[mdl].unk02].unk02) {
+        if (frame >= Hu3DMotionData[HmfModelData[mdl].unk02].unk02) {
             Hu3DModelAttrChange(mdl, 4, 4);
         }
     }
@@ -195,7 +195,7 @@ void MgPlayerEffectPlay(omObjData *obj, u8 part, f32 x, f32 y, f32 z, f32 rx, f3
     }
     if (mdl != 0) {
         frame = HmfModelData[mdl].unk40;
-        if (frame >= D_800CCF58_main[HmfModelData[mdl].unk02].unk02) {
+        if (frame >= Hu3DMotionData[HmfModelData[mdl].unk02].unk02) {
             if (HmfModelData[mdl].hmf->unk98 != NULL) {
                 HmfModelData[mdl].hmf->unk98->unk08 = 0.0f;
             }
@@ -249,7 +249,7 @@ void MgPlayerMotionUpdate(omObjData *obj) {
                 blend = work->motionLength / 5.0f;
             } else {
                 motion = HmfModelData[obj->motion[change->motionNo] & 0x3FFF].unk02;
-                work->motionLength = D_800CCF58_main[HmfModelData[obj->motion[change->motionNo] & 0x3FFF].unk02].unk02;
+                work->motionLength = Hu3DMotionData[HmfModelData[obj->motion[change->motionNo] & 0x3FFF].unk02].unk02;
                 blend = work->motionLength / 5.0f;
             }
             if (change->attr & 1) {
@@ -284,7 +284,7 @@ void MgPlayerMotionUpdate(omObjData *obj) {
     }
 }
 
-extern u16 D_800EC288_minigame;
+extern u16 mgBlinkHoldCnt;
 void Hu3DMotionNext(HmfModel *, u16);
 void MgPlayerSquashStart(omObjData *, u8);
 
@@ -362,7 +362,7 @@ void MgPlayerSquashUpdate(omObjData *obj) {
         time = work->blinkTime;
         work->blinkTime--;
         if (work->blinkTime == 0) {
-            if (D_800EC288_minigame != 0) {
+            if (mgBlinkHoldCnt != 0) {
                 work->blinkTime = time;
             } else {
                 work->blinkFrame = 1;
@@ -559,8 +559,8 @@ s16 MgPlayerMotionSeFind(omObjData *obj, s32 dataNum) {
     return HuSprAnimDataLoad(dataNum);
 }
 
-extern s32 D_800EB820_minigame[][7];
-extern s32 D_800A178C_main[][6];
+extern s32 mgCharMotFileTbl[][7];
+extern s32 CharModelFileTbl[][6];
 
 // Registers a motion with a per-character resource (best guess).
 void MgPlayerMotionRegisterChr(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 param, s32 resNo) {
@@ -577,7 +577,7 @@ void MgPlayerMotionRegisterChr(omObjData *obj, u16 index, s32 dataNum, s16 attr,
         entry->unk00 = attr;
         entry->unk02 = param;
         chr = GwPlayer[data->unk59].chr;
-        file = D_800EB820_minigame[chr][(s16)resNo] | D_800A178C_main[chr][0];
+        file = mgCharMotFileTbl[chr][(s16)resNo] | CharModelFileTbl[chr][0];
         entry->unk04 = MgPlayerMotionSeFind(obj, file);
         entry->unk08 = file;
     }
@@ -598,7 +598,7 @@ void MgPlayerMotionRegisterChrData(omObjData *obj, u16 index, s32 dataNum, s32 a
         entry->unk00 = attr | 4;
         entry->unk02 = param;
         chr = GwPlayer[data->unk59].chr;
-        file = D_800EB820_minigame[chr][(s16)resNo] | D_800A178C_main[chr][0];
+        file = mgCharMotFileTbl[chr][(s16)resNo] | CharModelFileTbl[chr][0];
         entry->unk04 = MgPlayerMotionSeFind(obj, file);
         entry->unk08 = file;
     }

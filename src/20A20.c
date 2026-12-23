@@ -7,8 +7,8 @@
 // A face entry is one u16, whose top two bits are the corner count minus 2, followed by vertex numbers.
 // The grid is centered on the model origin in x and z.
 
-extern s16 D_800B19E0_main;
-extern s16 D_800B19E2_main;
+extern s16 Hu3DAnimGridMax;
+extern s16 Hu3DGridNum;
 
 void *HuMemAllocTag(s32 size, s16 tag);
 typedef struct Hu3DAnim {
@@ -24,21 +24,21 @@ typedef struct Hu3DAnim {
 } Hu3DAnim; // size: 0x24
 
 extern Hu3DAnim *Hu3DGridTbl;
-extern s16 *D_800B19E8_main;
-extern s16 D_800B19E4_main;
+extern s16 *Hu3DAnimFreeTbl;
+extern s16 Hu3DGridHead;
 void HuVecFaceNormal(s16 *a, s16 *b, s16 *c, Vec *out);
 
 void Hu3DAnimInit(s16 count) {
     s32 i;
 
-    D_800B19E2_main = 0;
+    Hu3DGridNum = 0;
     Hu3DGridTbl = HuMemAllocTag(count * 36, 0x55F0);
-    D_800B19E0_main = count;
-    D_800B19E8_main = HuMemAllocTag(count * 2, 0x55F0);
+    Hu3DAnimGridMax = count;
+    Hu3DAnimFreeTbl = HuMemAllocTag(count * 2, 0x55F0);
     for (i = 0; i < count; i++) {
-        D_800B19E8_main[i] = i + 1;
+        Hu3DAnimFreeTbl[i] = i + 1;
     }
-    D_800B19E4_main = 0;
+    Hu3DGridHead = 0;
 }
 
 // True if the grid has as many columns as rows.
@@ -67,11 +67,11 @@ s16 Hu3DGridCreate(s16 model) {
         f32 f;
     } u;
 
-    if (D_800B19E2_main == D_800B19E0_main) {
+    if (Hu3DGridNum == Hu3DAnimGridMax) {
         return -1;
     }
-    id = D_800B19E4_main;
-    D_800B19E4_main = D_800B19E8_main[id];
+    id = Hu3DGridHead;
+    Hu3DGridHead = Hu3DAnimFreeTbl[id];
     p = (u8 *)HmfModelData[model].hmf->unk38;
     size = ((p[4] << 24) | (p[5] << 16) | (p[6] << 8) | p[7]) - 0x10;
     grid = &Hu3DGridTbl[id];
@@ -104,7 +104,7 @@ s16 Hu3DGridCreate(s16 model) {
         *dst++ = (p[0] << 8) | p[1];
         p += 2;
     }
-    D_800B19E2_main++;
+    Hu3DGridNum++;
     return id;
 }
 
@@ -222,15 +222,14 @@ typedef struct UnkHmfXform20A20 {
     /* 0x20 */ Vec scale;
 } UnkHmfXform20A20;
 
-extern s32 D_800C9940_main;
-extern HuCamera *D_800D10F4_main;
-extern s16 D_800D418E_main;
+extern s32 Hu3DModelAttrCur;
+extern HuCamera *Hu3DCameraCur;
+extern s16 Hu3DCamBufNo;
 extern Mtx *MTXBuf;
 extern s16 MTXBufNum;
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-void func_8007DE20_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 void Hu3DObjQueue(HmfData *, s16, Mtx *, Mtx *);
 
 // Build the map's matrix from the camera, the model's position, rotation and scale, and its root
@@ -239,8 +238,8 @@ void Hu3DGridMtxMake(HmfModel *model, f32 (*mf)[4]) {
     f32 tmp[4][4];
     UnkHmfXform20A20 *xf;
 
-    D_800C9940_main = model->unk18;
-    guMtxL2F(mf, &D_800D10F4_main->mtxs[D_800D418E_main].lookAtMtx);
+    Hu3DModelAttrCur = model->unk18;
+    guMtxL2F(mf, &Hu3DCameraCur->mtxs[Hu3DCamBufNo].lookAtMtx);
     if (model->pos.x != 0.0f || model->pos.y != 0.0f || model->pos.z != 0.0f) {
         Hu3DMtxTransApply((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);
     }
@@ -262,7 +261,7 @@ void Hu3DGridMtxMake(HmfModel *model, f32 (*mf)[4]) {
     if (xf->scale.x != 1.0f || xf->scale.y != 1.0f || xf->scale.z != 1.0f) {
         Hu3DMtxScaleApply(tmp, xf->scale.x, xf->scale.y, xf->scale.z);
     }
-    func_8007DE20_main(tmp, mf, mf);
+    guMtxCatF(tmp, mf, mf);
     guMtxF2L(mf, &MTXBuf[MTXBufNum]);
 }
 
@@ -553,24 +552,24 @@ void Hu3DGridDrawCircle(UnkSphere20A20 *area, HmfModel *model) {
 // Free all grid data.
 void Hu3DGridKillAll(void) {
     HuMemFreeAllWithTag(0x55F0);
-    D_800B19E0_main = 0;
-    D_800B19E2_main = 0;
+    Hu3DAnimGridMax = 0;
+    Hu3DGridNum = 0;
 }
 
 // Free one grid and return its slot to the free list.
 void Hu3DGridKill(s16 grid) {
     Hu3DAnim *data;
 
-    if (D_800B19E2_main != 0) {
+    if (Hu3DGridNum != 0) {
         data = &Hu3DGridTbl[grid];
         HuMemFree(data->unk20);
         HuMemFree(data->unk14);
         HuMemFree(data->unk18);
         HuMemFree(data->unk1C);
         HuMemFree(data->unk10);
-        D_800B19E2_main--;
-        D_800B19E8_main[grid] = D_800B19E4_main;
-        D_800B19E4_main = grid;
+        Hu3DGridNum--;
+        Hu3DAnimFreeTbl[grid] = Hu3DGridHead;
+        Hu3DGridHead = grid;
     }
 }
 

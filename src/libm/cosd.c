@@ -39,23 +39,23 @@ f64 cosd(f64 angle) {
     index = (s32)wholeAngle;
     fraction = angle - wholeAngle;
     fraction *= M_DTOR;
-    sinTbl = D_800A49A0_main[index];
-    cosTbl = D_800A49A0_main[90 - index];
+    sinTbl = HuSinTblF64[index];
+    cosTbl = HuSinTblF64[90 - index];
     result = cosTbl;
 
     termsRemaining = 8;
     termIndex = 1;
     do {
-        term = D_800A4380_main[9 - termsRemaining] * (term * fraction);
-        if (-D_800C94E0_main <= term && term <= D_800C94E0_main) {
+        term = HuTrigInvTbl[9 - termsRemaining] * (term * fraction);
+        if (-HuTrigTolerance <= term && term <= HuTrigTolerance) {
             break;
         }
         if (toggle) {
-            wholeAngle = D_800A4350_main[termIndex] ? term * sinTbl : -term * sinTbl;
+            wholeAngle = HuCosdSignTbl[termIndex] ? term * sinTbl : -term * sinTbl;
             result += wholeAngle;
             toggle = 0;
         } else {
-            wholeAngle = D_800A4350_main[termIndex] ? term * cosTbl : -term * cosTbl;
+            wholeAngle = HuCosdSignTbl[termIndex] ? term * cosTbl : -term * cosTbl;
             result += wholeAngle;
             toggle = 1;
         }

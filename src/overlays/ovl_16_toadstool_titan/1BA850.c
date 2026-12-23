@@ -19,13 +19,13 @@ void toadstoolTitan_Player0Init(omObjData *);
 void toadstoolTitan_Player1Init(omObjData *);
 void toadstoolTitan_Player2Init(omObjData *);
 void toadstoolTitan_Player3Init(omObjData *);
-extern u8 D_800CD6A6_main;
-extern f32 D_800EB73C_minigame;
-extern f32 D_800EB760_minigame;
-extern f32 D_800EB764_minigame;
-extern f32 D_800EB768_minigame;
-extern f32 D_800EB76C_minigame;
-extern u8 D_800EBEB0_minigame[];
+extern u8 Hu3DCameraNo;
+extern f32 MgAccelDiv;
+extern f32 MgSpeedMax;
+extern f32 MgSpeedRun;
+extern f32 MgSpeedWalk;
+extern f32 MgSpeedSlow;
+extern u8 MgFaceList[];
 extern const s16 toadstoolTitan_PreloadChars[];
 extern u8 toadstoolTitan_UnusedF591[];
 extern MgFlowData toadstoolTitan_FlowData;
@@ -41,7 +41,7 @@ extern Vec toadstoolTitan_CameraRot;
 extern f32 toadstoolTitan_CameraZoom;
 extern Vec toadstoolTitan_CameraCenter;
 
-extern omObjData *D_800D6A40_main;
+extern omObjData *HuAudFadeObj;
 extern f32 toadstoolTitan_BgmPos;
 
 // Set up the screen, lights, objects and the minigame intro.
@@ -49,24 +49,24 @@ void toadstoolTitan_Init(void) {
     s32 i;
 
     Hu3DAnimInit(50);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(32);
     omInitObjMan(100, 0);
     omSysObjInit();
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     omCameraInit(1);
-    D_800CD6A6_main = omCameraViewAdd();
-    ScissorSet(D_800CD6A6_main, 0.0f, 0.0f, 320.0f, 240.0f);
-    ViewportSet(D_800CD6A6_main, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    Hu3DCameraNo = omCameraViewAdd();
+    ScissorSet(Hu3DCameraNo, 0.0f, 0.0f, 320.0f, 240.0f);
+    ViewportSet(Hu3DCameraNo, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     MgPhysicsInit();
-    D_800EB73C_minigame = 15.0f;
-    D_800EB760_minigame = 18.0f;
-    D_800EB764_minigame = 13.5f;
-    D_800EB768_minigame = 9.0f;
-    D_800EB76C_minigame = 4.5f;
+    MgAccelDiv = 15.0f;
+    MgSpeedMax = 18.0f;
+    MgSpeedRun = 13.5f;
+    MgSpeedWalk = 9.0f;
+    MgSpeedSlow = 4.5f;
     MgShadowTypeSet(1);
     HmfLightMaxSet(2);
     HmfLightDirSet(0, 0.0f, 73.0f, 95.0f);
@@ -76,16 +76,16 @@ void toadstoolTitan_Init(void) {
     HmfLightDirSet(2, 0.0f, 95.0f, 55.0f);
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     omAddObj(0, 0, 0, -1, toadstoolTitan_Setup);
-    MgStageObjSet((u16)D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = toadstoolTitan_StageObj = omAddObj(4, 58, 58, -1, toadstoolTitan_ObjectCreate);
+    MgStageObjSet((u16)MgFloorObjNum);
+    MgFloorObjs[(u16)MgFloorObjNum++] = toadstoolTitan_StageObj = omAddObj(4, 58, 58, -1, toadstoolTitan_ObjectCreate);
     omSetStatBit(toadstoolTitan_StageObj, 0xA0);
     for (i = 0; i < 9; i++) {
-        D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = toadstoolTitan_BlockObj[i] = omAddObj(2, 2, 2, -1, toadstoolTitan_BlockCreate);
+        MgFloorObjs[(u16)MgFloorObjNum++] = toadstoolTitan_BlockObj[i] = omAddObj(2, 2, 2, -1, toadstoolTitan_BlockCreate);
     }
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[0] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player0Init);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[1] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player1Init);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[2] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player2Init);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[3] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player3Init);
+    MgPlayerObjs[(u16)MgPlayerNum++] = toadstoolTitan_PlayerObj[0] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player0Init);
+    MgPlayerObjs[(u16)MgPlayerNum++] = toadstoolTitan_PlayerObj[1] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player1Init);
+    MgPlayerObjs[(u16)MgPlayerNum++] = toadstoolTitan_PlayerObj[2] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player2Init);
+    MgPlayerObjs[(u16)MgPlayerNum++] = toadstoolTitan_PlayerObj[3] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player3Init);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, toadstoolTitan_CameraMain), 0xA0);
     WipeCreateIn(0xFF, 30);
     GMesPreload(toadstoolTitan_PreloadChars, 1);
@@ -216,7 +216,7 @@ typedef struct TitanChrTbl {
     s32 v[8];
 } TitanChrTbl;
 const TitanChrTbl toadstoolTitan_ChrTbl = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
-extern s16 D_800D037E_main;
+extern s16 HuAudSubSeqId;
 void toadstoolTitan_BgmTimeSet(void);
 void CharVoicePlay(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
@@ -248,7 +248,7 @@ void toadstoolTitan_Main(void) {
             }
             break;
         case TT_STATE_START:
-            if (toadstoolTitan_StateTime == 0x3D && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x3D && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqPlay(0x38);
                 toadstoolTitan_Music.unk00 = 1;
             }
@@ -291,7 +291,7 @@ void toadstoolTitan_Main(void) {
                 toadstoolTitan_Result.unk12 = toadstoolTitan_Player[toadstoolTitan_Winner]->player;
                 GwPlayer[toadstoolTitan_Player[toadstoolTitan_Winner]->player].bonusCoin = 10;
                 toadstoolTitan_Music.unk00 = 0;
-                if (toadstoolTitan_Music.unk01 != 0 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+                if (toadstoolTitan_Music.unk01 != 0 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                     HuAudSubSeqVolFadeOut(0x3C);
                     toadstoolTitan_Music.unk01 = 0;
                 }
@@ -311,15 +311,15 @@ void toadstoolTitan_Main(void) {
                 toadstoolTitan_Result.unk1C = 0x5A;
                 toadstoolTitan_Result.unk1E = 0x90;
                 toadstoolTitan_Music.unk00 = 0;
-                if (toadstoolTitan_Music.unk01 != 0 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+                if (toadstoolTitan_Music.unk01 != 0 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                     HuAudSubSeqVolFadeOut(0x3C);
                     toadstoolTitan_Music.unk01 = 0;
                 }
             }
-            if (toadstoolTitan_StateTime == 0x40 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x40 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqStop();
             }
-            if (toadstoolTitan_StateTime == 0x43 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x43 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqVolFadeIn(3);
             }
             if (MgFlowStateGet() == 4) {
@@ -328,10 +328,10 @@ void toadstoolTitan_Main(void) {
             }
             break;
         case TT_STATE_CELEBRATE:
-            if (toadstoolTitan_StateTime == 0x18 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x18 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqStop();
             }
-            if (toadstoolTitan_StateTime == 0x1B && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x1B && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqVolFadeIn(3);
             }
             if (toadstoolTitan_StateTime == 0x1D && toadstoolTitan_ItemState == 9) {
@@ -343,7 +343,7 @@ void toadstoolTitan_Main(void) {
                 MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[toadstoolTitan_Winner], 0xD,
                                        HuCharDataIdGet(toadstoolTitan_Player[toadstoolTitan_Winner]->chr, (rand8() & 1) ? 0x2F : 0x30), 1, 0x78);
                 CharVoicePlay(toadstoolTitan_Player[toadstoolTitan_Winner]->winMotion);
-                HuSndMusStop(D_800D037E_main);
+                HuSndMusStop(HuAudSubSeqId);
             }
             if (toadstoolTitan_StateTime == 0x1E && toadstoolTitan_ItemState == 9) {
                 MgPlayerMotionSet(toadstoolTitan_PlayerObj[toadstoolTitan_Winner], 0xD);
@@ -354,7 +354,7 @@ void toadstoolTitan_Main(void) {
                     for (i = 0; i < 4; i++) {
                         MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[i], 0xE, HuCharDataIdGet(toadstoolTitan_Player[i]->chr, 0x3A), 1, 0x78);
                     }
-                    HuSndMusStop(D_800D037E_main);
+                    HuSndMusStop(HuAudSubSeqId);
                 }
                 if (toadstoolTitan_State == TT_STATE_DRAW_WAIT && toadstoolTitan_StateTime >= 2) {
                     for (i = 0; i < 4; i++) {
@@ -379,8 +379,8 @@ void toadstoolTitan_Main(void) {
             }
             break;
     }
-    if (toadstoolTitan_ExitF != 0 || D_800D530C_main != 0) {
-        if (D_800D530C_main != 0) {
+    if (toadstoolTitan_ExitF != 0 || omSysExitReq != 0) {
+        if (omSysExitReq != 0) {
             if (toadstoolTitan_ExitTime == 0) {
                 WipeCreateOut(0, 0x14);
                 HuAudSeqFadeOut(0x14);
@@ -388,21 +388,21 @@ void toadstoolTitan_Main(void) {
                 HuAudFXFadeOutAll(0x14);
             }
             toadstoolTitan_ExitTime++;
-            if (toadstoolTitan_ExitTime == 0x15 && D_800D6A40_main != NULL) {
-                HuSndMusStop(D_800CDBC8_main);
-                HuSndMusStop(D_800D037E_main);
+            if (toadstoolTitan_ExitTime == 0x15 && HuAudFadeObj != NULL) {
+                HuSndMusStop(HuAudSeqId);
+                HuSndMusStop(HuAudSubSeqId);
             }
-            if (toadstoolTitan_ExitTime == 0x17 && D_800D6A40_main != NULL && toadstoolTitan_BgmPos != -1.0f) {
-                HuSndMusVolSet(D_800CDBC8_main, toadstoolTitan_BgmPos);
+            if (toadstoolTitan_ExitTime == 0x17 && HuAudFadeObj != NULL && toadstoolTitan_BgmPos != -1.0f) {
+                HuSndMusVolSet(HuAudSeqId, toadstoolTitan_BgmPos);
             }
             if (toadstoolTitan_ExitTime >= 0x19) {
-                HuSndMusStop(D_800CDBC8_main);
-                HuSndMusStop(D_800D037E_main);
+                HuSndMusStop(HuAudSeqId);
+                HuSndMusStop(HuAudSubSeqId);
                 omOvlReturnEx(1);
             }
         } else {
-            HuSndMusStop(D_800CDBC8_main);
-            HuSndMusStop(D_800D037E_main);
+            HuSndMusStop(HuAudSeqId);
+            HuSndMusStop(HuAudSubSeqId);
             omOvlReturnEx(1);
         }
     }
@@ -412,9 +412,9 @@ void toadstoolTitan_Main(void) {
 void toadstoolTitan_BgmTimeSet(void) {
     ToadstoolTitanWork *work;
 
-    if (D_800D6A40_main != NULL) {
-        work = D_800D6A40_main->data;
-        toadstoolTitan_BgmPos = work->unk24 = work->unk2C = HuSndMusVolGet(D_800CDBC8_main);
+    if (HuAudFadeObj != NULL) {
+        work = HuAudFadeObj->data;
+        toadstoolTitan_BgmPos = work->unk24 = work->unk2C = HuSndMusVolGet(HuAudSeqId);
     }
 }
 
@@ -466,7 +466,7 @@ void toadstoolTitan_BlockCreate(omObjData *obj) {
 extern s16 toadstoolTitan_SprIds[];
 extern s16 toadstoolTitan_AnimIds[];
 void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
-void func_800E1468_minigame(omObjData *);
+void MgObjNoBounceSet(omObjData *);
 void toadstoolTitan_PlayMain(omObjData *);
 
 // Model data of a model number.
@@ -489,7 +489,7 @@ void toadstoolTitan_ObjectCreate(omObjData *obj) {
     MgObjBoxSet(obj, 0.0f, -475.0f, -425.0f, 475.0f, 425.0f);
     MgFloorSlowdownSet(obj, 1.0f);
     MgFloorGripSet(obj, 6.0f);
-    func_800E1468_minigame(obj);
+    MgObjNoBounceSet(obj);
     work->unk4 = 0;
     for (i = 0; i < 1; i++) {
         toadstoolTitan_AnimIds[i] = espFileLoad(files[i]);
@@ -573,9 +573,9 @@ typedef struct TitanPlWork {
 typedef struct TitanBytes8 {
     u8 v[8];
 } TitanBytes8;
-extern u8 D_800D6A90_main;
-extern s16 D_800D418E_main;
-extern s16 D_800CDBC8_main;
+extern u8 omAllPauseF;
+extern s16 Hu3DCamBufNo;
+extern s16 HuAudSeqId;
 extern f32 toadstoolTitan_ViewLeft;
 extern f32 toadstoolTitan_ViewTop;
 extern f32 toadstoolTitan_ViewRight;
@@ -742,7 +742,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                     (s32)((toadstoolTitan_ViewLeft + toadstoolTitan_ViewRight) / 2.0 * 4.0),
                     (s32)((toadstoolTitan_ViewTop + toadstoolTitan_ViewBottom) / 2.0 * 4.0), 511.0f);
     } else if (toadstoolTitan_ShakeTime != 0 && toadstoolTitan_ShakeTime < 13) {
-        if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+        if ((u16)omPauseChk() + omAllPauseF == 0) {
             shakeDir = toadstoolTitan_ShakeAngle + (rand8() / 255.0) * 30.0 - 15.0;
         } else {
             shakeDir = toadstoolTitan_ShakeAngle;
@@ -752,15 +752,15 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
         toadstoolTitan_ViewTop = (s16)(cosdf(shakeDir) * 0.5 * ((toadstoolTitan_ShakeTime % 2) == 0 ? toadstoolTitan_ShakeTime : -toadstoolTitan_ShakeTime));
         toadstoolTitan_ViewBottom = toadstoolTitan_ViewTop + 240.0f;
         v = toadstoolTitan_ShakeTime;
-        toadstoolTitan_ShakeTime = ((u16)omPauseChk() + D_800D6A90_main == 0) ? v - 1 : v;
+        toadstoolTitan_ShakeTime = ((u16)omPauseChk() + omAllPauseF == 0) ? v - 1 : v;
         ViewportSet(0, 640.0f, 480.0f, 511.0f,
                     (s32)((toadstoolTitan_ViewLeft + toadstoolTitan_ViewRight) / 2.0 * 4.0),
                     (s32)((toadstoolTitan_ViewTop + toadstoolTitan_ViewBottom) / 2.0 * 4.0), 511.0f);
     } else if (toadstoolTitan_ShakeTime == 13) {
-        toadstoolTitan_ShakeTime -= ((u16)omPauseChk() + D_800D6A90_main == 0) ? 1 : 0;
+        toadstoolTitan_ShakeTime -= ((u16)omPauseChk() + omAllPauseF == 0) ? 1 : 0;
     }
     toadstoolTitan_BackDraw(toadstoolTitan_ViewLeft, toadstoolTitan_ViewTop, toadstoolTitan_ViewRight, toadstoolTitan_ViewBottom);
-    if ((u16)omPauseChk() + D_800D6A90_main != 0) {
+    if ((u16)omPauseChk() + omAllPauseF != 0) {
         return;
     }
     toadstoolTitan_ItemTime++;
@@ -875,7 +875,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 toadstoolTitan_ItemTime = 0;
                 Hu3DModelAttrChange(toadstoolTitan_StageObj->model[1], 4, 4);
                 Hu3DModelAttrChange(toadstoolTitan_StageObj->model[56], 4, 4);
-                HuSndMusVolSet(D_800CDBC8_main, toadstoolTitan_BgmPos);
+                HuSndMusVolSet(HuAudSeqId, toadstoolTitan_BgmPos);
                 break;
             }
             if (toadstoolTitan_ItemTime == 35) {
@@ -1013,7 +1013,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             }
             if (toadstoolTitan_ItemTime == 1) {
                 toadstoolTitan_StarTime = 1;
-                if (toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+                if (toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                     HuAudSeqVolFadeOut(0x5A);
                     toadstoolTitan_Music.unk00 = 0;
                 }
@@ -1063,8 +1063,8 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 toadstoolTitan_ItemState = 5;
                 toadstoolTitan_ItemTime = (toadstoolTitan_State != 2) ? 150 : 0;
                 Hu3DModelTaskModeSet(toadstoolTitan_PlayerObj[toadstoolTitan_GiantPlayerNo]->model[0], 0x400);
-                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
-                    HuSndMusPause(D_800CDBC8_main);
+                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
+                    HuSndMusPause(HuAudSeqId);
                     HuAudSubSeqPlay(0x45);
                     toadstoolTitan_GiantMusicF = 1;
                 }
@@ -1076,7 +1076,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 ((TitanPlWork *)toadstoolTitan_PlayerObj[toadstoolTitan_GiantPlayerNo]->data)->unk50 &= ~0x400;
                 toadstoolTitan_ItemState = 6;
                 toadstoolTitan_ItemTime = 0;
-                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
+                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0) {
                     HuAudSubSeqVolFadeOut(0x28);
                     toadstoolTitan_GiantMusicF = 0;
                 }
@@ -1168,9 +1168,9 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 }
                 toadstoolTitan_BlockPuffTime = 1;
                 HuAudFXPlay(0x3A9);
-                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0 && toadstoolTitan_Music.unk00 == 0) {
-                    HuSndMusStop(D_800D037E_main);
-                    HuSndMusResume(D_800CDBC8_main, 0);
+                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && omSysExitReq == 0 && toadstoolTitan_Music.unk00 == 0) {
+                    HuSndMusStop(HuAudSubSeqId);
+                    HuSndMusResume(HuAudSeqId, 0);
                     HuAudSeqVolFadeIn(0x23);
                     toadstoolTitan_Music.unk00 = 1;
                 }
@@ -1274,7 +1274,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
     }
     if (toadstoolTitan_StarTime != 0 && toadstoolTitan_StarFadeTime == 0) {
         HuCamera *camera = gCameraList;
-        HuCamMtxs *cam = &camera->mtxs[D_800D418E_main];
+        HuCamMtxs *cam = &camera->mtxs[Hu3DCamBufNo];
         f32 mtx[4][4];
 
         toadstoolTitan_StarRadius = toadstoolTitan_StarFlashScale = 0.0f;
@@ -1422,7 +1422,7 @@ typedef struct TitanSprGrp {
     /* 0x04 */ s16 unk04;
     /* 0x06 */ char unk06[0x1E];
 } TitanSprGrp;
-extern TitanSprGrp *D_800CD1DC_main;
+extern TitanSprGrp *espData;
 extern Gfx *gMainGfxPos;
 extern Gfx toadstoolTitan_BackDl[];
 
@@ -1455,7 +1455,7 @@ void toadstoolTitan_BackDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
     dtdy = 1.0 / sy * 1024.0;
     gSPDisplayList(gMainGfxPos++, toadstoolTitan_BackDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
-    spr = HuSprGet(D_800CD1DC_main[toadstoolTitan_SprIds[0]].unk04, 0);
+    spr = HuSprGet(espData[toadstoolTitan_SprIds[0]].unk04, 0);
     img = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
     for (j = 0; j < 6; j++) {
@@ -1560,7 +1560,7 @@ void toadstoolTitan_PlayerCreate(omObjData *obj, s32 file0, s32 file3, u16 no, f
     MgPlayerHitFlagSet(obj, 0, 2);
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 /* toadstoolTitan_StartPos is declared above toadstoolTitan_Setup */
 void toadstoolTitan_PlayerCreate(omObjData *obj, s32 file0, s32 file3, u16 no, f32 x, f32 y, f32 z);
 void toadstoolTitan_PlayerMain(omObjData *);
@@ -1570,8 +1570,8 @@ void toadstoolTitan_Player0Init(omObjData *obj) {
     s32 file0;
     s32 file3;
 
-    file3 = D_800A178C_main[toadstoolTitan_Player[0]->chr][3];
-    file0 = D_800A178C_main[toadstoolTitan_Player[0]->chr][0];
+    file3 = CharModelFileTbl[toadstoolTitan_Player[0]->chr][3];
+    file0 = CharModelFileTbl[toadstoolTitan_Player[0]->chr][0];
     toadstoolTitan_PlayerCreate(obj, file0, file3, 0, (toadstoolTitan_StartPos[0] >> 1) ? -400.0f : 400.0f, 800.0f, (toadstoolTitan_StartPos[0] & 1) ? -350.0f : 350.0f);
     obj->func = toadstoolTitan_PlayerMain;
 }
@@ -1585,8 +1585,8 @@ void toadstoolTitan_Player1Init(omObjData *obj) {
     s32 file3;
 
     // ChrPtr is the pointer to the second player entry, StartSide the second start position
-    file3 = D_800A178C_main[*toadstoolTitan_ChrPtr][3];
-    file0 = D_800A178C_main[*toadstoolTitan_ChrPtr][0];
+    file3 = CharModelFileTbl[*toadstoolTitan_ChrPtr][3];
+    file0 = CharModelFileTbl[*toadstoolTitan_ChrPtr][0];
     toadstoolTitan_PlayerCreate(obj, file0, file3, 1, (toadstoolTitan_StartSide >> 1) ? -400.0f : 400.0f, 800.0f, (toadstoolTitan_StartSide & 1) ? -350.0f : 350.0f);
     obj->func = toadstoolTitan_PlayerMain;
 }
@@ -1596,8 +1596,8 @@ void toadstoolTitan_Player2Init(omObjData *obj) {
     s32 file0;
     s32 file3;
 
-    file3 = D_800A178C_main[*(&toadstoolTitan_ChrPtr)[1]][3];
-    file0 = D_800A178C_main[*(&toadstoolTitan_ChrPtr)[1]][0];
+    file3 = CharModelFileTbl[*(&toadstoolTitan_ChrPtr)[1]][3];
+    file0 = CharModelFileTbl[*(&toadstoolTitan_ChrPtr)[1]][0];
     toadstoolTitan_PlayerCreate(obj, file0, file3, 2, ((&toadstoolTitan_StartSide)[1] >> 1) ? -400.0f : 400.0f, 800.0f, ((&toadstoolTitan_StartSide)[1] & 1) ? -350.0f : 350.0f);
     obj->func = toadstoolTitan_PlayerMain;
 }
@@ -1607,8 +1607,8 @@ void toadstoolTitan_Player3Init(omObjData *obj) {
     s32 file0;
     s32 file3;
 
-    file3 = D_800A178C_main[*(&toadstoolTitan_ChrPtr)[2]][3];
-    file0 = D_800A178C_main[*(&toadstoolTitan_ChrPtr)[2]][0];
+    file3 = CharModelFileTbl[*(&toadstoolTitan_ChrPtr)[2]][3];
+    file0 = CharModelFileTbl[*(&toadstoolTitan_ChrPtr)[2]][0];
     toadstoolTitan_PlayerCreate(obj, file0, file3, 3, ((&toadstoolTitan_StartSide)[2] >> 1) ? -400.0f : 400.0f, 800.0f, ((&toadstoolTitan_StartSide)[2] & 1) ? -350.0f : 350.0f);
     obj->func = toadstoolTitan_PlayerMain;
 }
@@ -1675,14 +1675,14 @@ extern f32 toadstoolTitan_ComAimOfsX[];
 extern f32 toadstoolTitan_ComAimOfsZ[];
 extern f32 toadstoolTitan_GiantChargeAngle;
 extern s16 toadstoolTitan_MotionTime[];
-extern f32 D_800EB75C_minigame;
-extern s16 D_800D1244_main[];
-extern s16 D_800D056A_main[];
-extern s16 D_800D1382_main[];
-extern s8 D_800D20A1_main[];
-extern s8 D_800CBB6E_main[];
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[4];
+extern f32 MgStickSpeedDiv;
+extern s16 HuPadBtnRep[];
+extern s16 HuPadStkXAccum[];
+extern s16 HuPadStkYAccum[];
+extern s8 HuPadStkY[];
+extern s8 HuPadStkX[];
+extern s16 HuPadBtn[];
+extern u16 HuPadBtnDown[4];
 
 #define TITAN_DEC(a) a[idx] -= (a[idx] > 0) ? 1 : 0;
 
@@ -1721,22 +1721,22 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
             status[i] = (toadstoolTitan_PlayerObj[i]->trans.y <= 0.0f) ? 1 : (toadstoolTitan_PlayerStateTbl[i] != 0) * 2;
         }
     }
-    saveHeld = D_800CDA7C_main[pl->pad];
-    savePressed = D_800D5558_main[pl->pad];
-    saveD1244 = D_800D1244_main[pl->pad];
-    saveStickX = D_800CBB6E_main[pl->pad];
-    saveStickY = D_800D20A1_main[pl->pad];
-    saveD056A = D_800D056A_main[pl->pad];
-    saveD1382 = D_800D1382_main[pl->pad];
+    saveHeld = HuPadBtn[pl->pad];
+    savePressed = HuPadBtnDown[pl->pad];
+    saveD1244 = HuPadBtnRep[pl->pad];
+    saveStickX = HuPadStkX[pl->pad];
+    saveStickY = HuPadStkY[pl->pad];
+    saveD056A = HuPadStkXAccum[pl->pad];
+    saveD1382 = HuPadStkYAccum[pl->pad];
     if (pl->difficulty != -1) {
         tbl = toadstoolTitan_ComParamTbl;
-        D_800CDA7C_main[pl->pad] = 0;
-        D_800D5558_main[pl->pad] = 0;
-        D_800D1244_main[pl->pad] = 0;
-        D_800CBB6E_main[pl->pad] = 0;
-        D_800D20A1_main[pl->pad] = 0;
-        D_800D056A_main[pl->pad] = 0;
-        D_800D1382_main[pl->pad] = 0;
+        HuPadBtn[pl->pad] = 0;
+        HuPadBtnDown[pl->pad] = 0;
+        HuPadBtnRep[pl->pad] = 0;
+        HuPadStkX[pl->pad] = 0;
+        HuPadStkY[pl->pad] = 0;
+        HuPadStkXAccum[pl->pad] = 0;
+        HuPadStkYAccum[pl->pad] = 0;
         if (toadstoolTitan_PlayerStateTbl[idx] != 0) {
             toadstoolTitan_ComState[idx] = 13;
         }
@@ -1792,11 +1792,11 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                 dx = toadstoolTitan_BlockObj[toadstoolTitan_ComTarget[idx]]->trans.x - obj->trans.x;
                 dz = toadstoolTitan_BlockObj[toadstoolTitan_ComTarget[idx]]->trans.z - obj->trans.z;
                 len = TITAN_LEN(dx, dz, 16777216.0f);
-                D_800CBB6E_main[pl->pad] = dx / len * ((len > 33.0f) ? 1.0 : len / 33.0) * TITAN_TBL(10);
-                D_800D20A1_main[pl->pad] = -(dz / len * ((len > 33.0f) ?: len / 33.0) * TITAN_TBL(10));
+                HuPadStkX[pl->pad] = dx / len * ((len > 33.0f) ? 1.0 : len / 33.0) * TITAN_TBL(10);
+                HuPadStkY[pl->pad] = -(dz / len * ((len > 33.0f) ?: len / 33.0) * TITAN_TBL(10));
                 if (obj->trans.y > 375.0f && work->unk38 == 1000.0f) {
-                    D_800CBB6E_main[pl->pad] = 0;
-                    D_800D20A1_main[pl->pad] = 66;
+                    HuPadStkX[pl->pad] = 0;
+                    HuPadStkY[pl->pad] = 66;
                 }
                 if (toadstoolTitan_ComState[idx] == 3 && toadstoolTitan_ComWait[idx] == 0 && obj->trans.y <= 0.0f) {
                     toadstoolTitan_ComState[idx] = 2;
@@ -1807,7 +1807,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                             break;
                         case 1:
                             toadstoolTitan_ComState[idx] = 3;
-                            D_800D5558_main[pl->pad] |= 0x8000U;
+                            HuPadBtnDown[pl->pad] |= 0x8000U;
                             toadstoolTitan_ComWait[idx] = TITAN_RAND(4);
                             break;
                         case 2:
@@ -1817,7 +1817,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                     }
                 }
                 if (toadstoolTitan_ComState[idx] == 3) {
-                    D_800CDA7C_main[pl->pad] |= 0x8000U;
+                    HuPadBtn[pl->pad] |= 0x8000U;
                 }
                 TITAN_DEC(toadstoolTitan_ComWait);
                 if (toadstoolTitan_BlockState[toadstoolTitan_ComTarget[idx]] == 0) {
@@ -1876,8 +1876,8 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                 dx = toadstoolTitan_PlayerObj[(s16)(toadstoolTitan_ComTarget[idx] % 4)]->trans.x - obj->trans.x + ((toadstoolTitan_ComTarget[idx] >= 4) ? toadstoolTitan_ComAimOfsX[idx] : 0.0f);
                 dz = toadstoolTitan_PlayerObj[(s16)(toadstoolTitan_ComTarget[idx] % 4)]->trans.z - obj->trans.z + ((toadstoolTitan_ComTarget[idx] >= 4) ? toadstoolTitan_ComAimOfsZ[idx] : 0.0f);
                 len = TITAN_LEN(dx, dz, 16777216.0f);
-                D_800CBB6E_main[pl->pad] = dx / len * ((len > 33.0f) ? 66.0f : 2.0f * len);
-                D_800D20A1_main[pl->pad] = -(dz / len * ((len > 33.0f) ? 66.0f : 2.0f * len));
+                HuPadStkX[pl->pad] = dx / len * ((len > 33.0f) ? 66.0f : 2.0f * len);
+                HuPadStkY[pl->pad] = -(dz / len * ((len > 33.0f) ? 66.0f : 2.0f * len));
                 if (toadstoolTitan_ComState[idx] == 5 && toadstoolTitan_ComWait[idx] <= 0 && toadstoolTitan_GiantChargeF != 0) {
                     toadstoolTitan_ComState[idx] = 6;
                     toadstoolTitan_ComWait[idx] = 0;
@@ -1984,9 +1984,9 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                 dx = ((toadstoolTitan_ComTarget[idx] < 2) ? -400.0f : 400.0f) - obj->trans.x;
                 dz = (((toadstoolTitan_ComTarget[idx] + 1) % 4 < 2) ? -350.0f : 350.0f) - obj->trans.z;
                 len = TITAN_LEN(dx, dz, 16777216.0f);
-                D_800CBB6E_main[pl->pad] = dx / len * ((len > 70.0f) ? 70.0f : (len > 35.0f) ? len
+                HuPadStkX[pl->pad] = dx / len * ((len > 70.0f) ? 70.0f : (len > 35.0f) ? len
                                                                                              : 0.0f);
-                D_800D20A1_main[pl->pad] = -(dz / len * ((len > 70.0f) ? 70.0f : (len > 35.0f) ? len
+                HuPadStkY[pl->pad] = -(dz / len * ((len > 70.0f) ? 70.0f : (len > 35.0f) ? len
                                                                                                : 0.0f));
                 if (toadstoolTitan_GiantChargeF != 0) {
                     TITAN_DEC(toadstoolTitan_ComWait);
@@ -2011,7 +2011,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                     }
                 }
                 if (work->unk38 != 1000.0f) {
-                    D_800CDA7C_main[pl->pad] |= 0x8000U;
+                    HuPadBtn[pl->pad] |= 0x8000U;
                 } else if (toadstoolTitan_HumanCount != 0 && TITAN_RAND(16) >= 32) {
                     TitanCtlWork *ow;
                     f32 x0;
@@ -2036,9 +2036,9 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                     vz1 = cosdf(ow->unk3C) * ow->unk40;
                     for (; n < 6; n++) {
                         if ((x0 - x1) * (x0 - x1) + (z0 - z1) * (z0 - z1) < 22500.0f) {
-                            D_800CDA7C_main[pl->pad] |= 0x8000U;
-                            D_800D5558_main[pl->pad] |= 0x8000U;
-                            D_800D1244_main[pl->pad] |= 0x8000U;
+                            HuPadBtn[pl->pad] |= 0x8000U;
+                            HuPadBtnDown[pl->pad] |= 0x8000U;
+                            HuPadBtnRep[pl->pad] |= 0x8000U;
                             break;
                         }
                         x0 += vx0;
@@ -2061,8 +2061,8 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                 dx = HmfModelData[toadstoolTitan_StageObj->model[1]].pos.x - obj->trans.x;
                 dz = HmfModelData[toadstoolTitan_StageObj->model[1]].pos.z - obj->trans.z;
                 len = TITAN_LEN(dx, dz, 16777216.0f);
-                D_800CBB6E_main[pl->pad] = dx / len * ((len > 33.0f) ? 1.0 : len / 33.0) * TITAN_TBL(10);
-                D_800D20A1_main[pl->pad] = -(dz / len * ((len > 33.0f) ?: len / 33.0) * TITAN_TBL(10));
+                HuPadStkX[pl->pad] = dx / len * ((len > 33.0f) ? 1.0 : len / 33.0) * TITAN_TBL(10);
+                HuPadStkY[pl->pad] = -(dz / len * ((len > 33.0f) ?: len / 33.0) * TITAN_TBL(10));
                 if (toadstoolTitan_ComState[idx] == 12 && toadstoolTitan_ComWait[idx] == 0 && obj->trans.y <= 0.0f) {
                     toadstoolTitan_ComState[idx] = 11;
                     toadstoolTitan_ComWait[idx] = 0;
@@ -2074,44 +2074,44 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                     }
                     if (ok == 1) {
                         toadstoolTitan_ComState[idx] = 12;
-                        D_800D5558_main[pl->pad] |= 0x8000U;
+                        HuPadBtnDown[pl->pad] |= 0x8000U;
                         toadstoolTitan_ComWait[idx] = TITAN_RAND(4);
                     }
                 }
                 if (toadstoolTitan_ComState[idx] == 12) {
-                    D_800CDA7C_main[pl->pad] |= 0x8000U;
+                    HuPadBtn[pl->pad] |= 0x8000U;
                 }
                 TITAN_DEC(toadstoolTitan_ComWait);
                 break;
         }
-        D_800D056A_main[pl->pad] = D_800CBB6E_main[pl->pad] * 2;
-        D_800D1382_main[pl->pad] = D_800D20A1_main[pl->pad] * 2;
+        HuPadStkXAccum[pl->pad] = HuPadStkX[pl->pad] * 2;
+        HuPadStkYAccum[pl->pad] = HuPadStkY[pl->pad] * 2;
     }
     if (toadstoolTitan_ItemState == 3 && toadstoolTitan_GiantPlayerNo == idx) {
-        D_800CDA7C_main[pl->pad] = 0;
-        D_800D5558_main[pl->pad] = 0;
-        D_800D1244_main[pl->pad] = 0;
-        D_800CBB6E_main[pl->pad] = 0;
-        D_800D20A1_main[pl->pad] = 0;
-        D_800D056A_main[pl->pad] = 0;
-        D_800D1382_main[pl->pad] = 0;
+        HuPadBtn[pl->pad] = 0;
+        HuPadBtnDown[pl->pad] = 0;
+        HuPadBtnRep[pl->pad] = 0;
+        HuPadStkX[pl->pad] = 0;
+        HuPadStkY[pl->pad] = 0;
+        HuPadStkXAccum[pl->pad] = 0;
+        HuPadStkYAccum[pl->pad] = 0;
     } else if (toadstoolTitan_ItemState == 5 && toadstoolTitan_GiantPlayerNo == idx) {
-        D_800CDA7C_main[pl->pad] = 0;
-        D_800D5558_main[pl->pad] = 0;
-        D_800D1244_main[pl->pad] = 0;
+        HuPadBtn[pl->pad] = 0;
+        HuPadBtnDown[pl->pad] = 0;
+        HuPadBtnRep[pl->pad] = 0;
     }
     if (toadstoolTitan_ItemState == 5 && toadstoolTitan_GiantPlayerNo == idx) {
-        D_800EB73C_minigame = 30.0f;
-        D_800EB75C_minigame = 1.6666666f;
+        MgAccelDiv = 30.0f;
+        MgStickSpeedDiv = 1.6666666f;
         {
             f32 walk = 18.0f;
             f32 slow;
 
-            D_800EB760_minigame = 36.0f;
-            D_800EB764_minigame = 27.0f;
+            MgSpeedMax = 36.0f;
+            MgSpeedRun = 27.0f;
             slow = 9.0f;
-            D_800EB768_minigame = walk;
-            D_800EB76C_minigame = slow;
+            MgSpeedWalk = walk;
+            MgSpeedSlow = slow;
         }
     }
     if (toadstoolTitan_ItemState == 5 && toadstoolTitan_GiantPlayerNo == idx) {
@@ -2119,24 +2119,24 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
             f32 ang;
 
             toadstoolTitan_GiantChargeF = 1;
-            if (D_800CBB6E_main[pl->pad] * D_800CBB6E_main[pl->pad] + D_800D20A1_main[pl->pad] * D_800D20A1_main[pl->pad] >= 1601) {
-                if (D_800CBB6E_main[pl->pad] == 0) {
+            if (HuPadStkX[pl->pad] * HuPadStkX[pl->pad] + HuPadStkY[pl->pad] * HuPadStkY[pl->pad] >= 1601) {
+                if (HuPadStkX[pl->pad] == 0) {
                     ang = 0.0f;
-                    if (D_800D20A1_main[pl->pad] >= 0) {
+                    if (HuPadStkY[pl->pad] >= 0) {
                         ang = 180.0f;
                     }
                 } else {
-                    ang = atan2df(D_800CBB6E_main[pl->pad], -D_800D20A1_main[pl->pad]);
+                    ang = atan2df(HuPadStkX[pl->pad], -HuPadStkY[pl->pad]);
                 }
                 work->unk3C = ang;
             }
             toadstoolTitan_GiantChargeAngle = work->unk3C;
         }
         if (toadstoolTitan_GiantChargeF != 0) {
-            D_800CBB6E_main[pl->pad] = sindf(toadstoolTitan_GiantChargeAngle) * 63.0f + (s8)(D_800CBB6E_main[pl->pad] / 6);
-            D_800D20A1_main[pl->pad] = cosdf(toadstoolTitan_GiantChargeAngle) * -63.0f + (s8)(D_800D20A1_main[pl->pad] / 6);
-            D_800D056A_main[pl->pad] = D_800CBB6E_main[pl->pad] * 2;
-            D_800D1382_main[pl->pad] = D_800D20A1_main[pl->pad] * 2;
+            HuPadStkX[pl->pad] = sindf(toadstoolTitan_GiantChargeAngle) * 63.0f + (s8)(HuPadStkX[pl->pad] / 6);
+            HuPadStkY[pl->pad] = cosdf(toadstoolTitan_GiantChargeAngle) * -63.0f + (s8)(HuPadStkY[pl->pad] / 6);
+            HuPadStkXAccum[pl->pad] = HuPadStkX[pl->pad] * 2;
+            HuPadStkYAccum[pl->pad] = HuPadStkY[pl->pad] * 2;
         }
     } else if (toadstoolTitan_ItemState != 5) {
         toadstoolTitan_GiantChargeF = 0;
@@ -2148,10 +2148,10 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
         ow->unk50 |= 0x200;
     }
     if (toadstoolTitan_State >= 3 && work->floorBox == -1) {
-        D_800CBB6E_main[pl->pad] = (u8)rand8() % 40;
-        D_800D20A1_main[pl->pad] = (u8)rand8() % 40;
-        D_800D056A_main[pl->pad] = D_800CBB6E_main[pl->pad] * 2;
-        D_800D1382_main[pl->pad] = D_800D20A1_main[pl->pad] * 2;
+        HuPadStkX[pl->pad] = (u8)rand8() % 40;
+        HuPadStkY[pl->pad] = (u8)rand8() % 40;
+        HuPadStkXAccum[pl->pad] = HuPadStkX[pl->pad] * 2;
+        HuPadStkYAccum[pl->pad] = HuPadStkY[pl->pad] * 2;
     }
     if (work->floorBox >= 5 && work->floorBox <= 6 && obj->trans.z > 330.0f) {
         obj->trans.z = 330.0f;
@@ -2186,7 +2186,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                                                                                           : obj->trans.x;
             obj->trans.z = (obj->trans.z <= -350.0f) ? -350.0f : (obj->trans.z >= 350.0f) ? 350.0f
                                                                                           : obj->trans.z;
-            work->unk40 = -D_800EB768_minigame;
+            work->unk40 = -MgSpeedWalk;
             MgPlayerMotionSet(obj, 0x1E);
             omVibrate(work->unk59, 20, 0, 20);
             for (i = 0; i < 4; i++) {
@@ -2200,19 +2200,19 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
             HuAudFXPlay(0x3AA);
         }
     }
-    D_800EB73C_minigame = 15.0f;
-    D_800EB75C_minigame = 3.3333333f;
-    D_800EB760_minigame = 18.0f;
-    D_800EB764_minigame = 13.5f;
-    D_800EB768_minigame = 9.0f;
-    D_800EB76C_minigame = 4.5f;
-    D_800CDA7C_main[pl->pad] = saveHeld;
-    D_800D5558_main[pl->pad] = savePressed;
-    D_800D1244_main[pl->pad] = saveD1244;
-    D_800CBB6E_main[pl->pad] = saveStickX;
-    D_800D20A1_main[pl->pad] = saveStickY;
-    D_800D056A_main[pl->pad] = saveD056A;
-    D_800D1382_main[pl->pad] = saveD1382;
+    MgAccelDiv = 15.0f;
+    MgStickSpeedDiv = 3.3333333f;
+    MgSpeedMax = 18.0f;
+    MgSpeedRun = 13.5f;
+    MgSpeedWalk = 9.0f;
+    MgSpeedSlow = 4.5f;
+    HuPadBtn[pl->pad] = saveHeld;
+    HuPadBtnDown[pl->pad] = savePressed;
+    HuPadBtnRep[pl->pad] = saveD1244;
+    HuPadStkX[pl->pad] = saveStickX;
+    HuPadStkY[pl->pad] = saveStickY;
+    HuPadStkXAccum[pl->pad] = saveD056A;
+    HuPadStkYAccum[pl->pad] = saveD1382;
     if (toadstoolTitan_PlayerStateTbl[idx] >= 60) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
     }

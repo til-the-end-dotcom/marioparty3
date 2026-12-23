@@ -3,7 +3,7 @@
 
 // Save data error screen (overlay slerror).
 //
-// Shows one picture for each problem flagged in D_800D20EC_main, waits for a button after each,
+// Shows one picture for each problem flagged in SLErrorStat, waits for a button after each,
 // then goes to overlay 0x58.
 //
 // Shared functions used (meanings inferred from use):
@@ -14,7 +14,7 @@
 #include "common.h"
 
 extern OvlEntrypoint slError_OverlayEntryTbl;
-extern u8 D_800D20EC_main;
+extern u8 SLErrorStat;
 extern s16 slError_SprId[];
 extern s16 slError_SprSlot[];
 

@@ -114,7 +114,7 @@ void inst_ToadJumpIn(omObjData *obj) {
 void inst_ToadLand(omObjData *obj) {
     s16 model = obj->model[0];
 
-    if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+    if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
         Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
         inst_OpenWindow();
         inst_toadFunc = inst_ToadIdle;

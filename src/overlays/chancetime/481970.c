@@ -274,9 +274,9 @@ void chancetime_CameraInit(void) {
     CZoom = 100.0f;
 }
 
-// When D_800D530C_main is set, wipe out and leave.
+// When omSysExitReq is set, wipe out and leave.
 void chancetime_CheckExitRequest(void) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (chancetime_exitStarted == 0) {
             WipeCreateOut(0, 20);
             chancetime_exitStarted = 1;

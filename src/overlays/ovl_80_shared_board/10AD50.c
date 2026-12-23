@@ -11,17 +11,17 @@
 // The item space: Toad or Baby Bowser comes down, the player answers a question and
 // is given up to three items.
 
-extern Object *D_80105620_shared_board;
-extern Object *D_80105624_shared_board;
-extern Object* D_80105628_shared_board;
+extern Object *mbItemMasuModel;
+extern Object *mbItemMasuObj;
+extern Object* mbItemMasuGiveModel;
 
 extern s32 mbItemMasuGiveTbl[3];
 extern s32 D_80105634_shared_board; //TODO: fake symbol
 extern s32 D_80105638_shared_board; //TODO: fake symbol
-extern f32 D_80105650_shared_board;
+extern f32 mbItemMasuSpinAngle;
 extern s32 mbItemMasuToadF;
-extern s32 D_80105658_shared_board;
-extern s32 D_8010565C_shared_board;
+extern s32 mbItemMasuParticle;
+extern s32 mbItemMasuRareItem;
 
 static void sMBItemMasuToadNone(void);
 static void sMBItemMasuToadThree(void);
@@ -100,28 +100,28 @@ void (*D_80101AF8_shared_board[])(void) = {
     sMBItemMasuKoopaNone
 };
 
-s32 D_80101B10_shared_board[] = {
+s32 mbItemMasuToadMesTbl[] = {
     0x00003C03, 0x00003C04, 0x00003C05, 0x00003C06, 0x00003C07
 };
 
-s32 D_80101B24_shared_board[] = {
+s32 mbItemMasuKoopaMesTbl[] = {
     0x00003C15, 0x00003C16, 0x00003C17,
     0x00003C18, 0x00003C19, 0x00003C1A
 };
 
 static void sMBItemMasuFloatMain(omObjData *obj) {
-    D_80105620_shared_board->coords.y = -sindf(obj->rot.x) * 3.0f;
-    D_80105624_shared_board->coords.y = -sindf(obj->rot.x) * 3.0f;
+    mbItemMasuModel->coords.y = -sindf(obj->rot.x) * 3.0f;
+    mbItemMasuObj->coords.y = -sindf(obj->rot.x) * 3.0f;
     obj->rot.x += 3.0f;
 }
 
 static void sMBItemMasuSpinMain(omObjData *obj) {
-    D_80105650_shared_board += 20.0f;
-    if (D_80105650_shared_board >= 360.0f) {
-        D_80105650_shared_board -= 360.0f;
+    mbItemMasuSpinAngle += 20.0f;
+    if (mbItemMasuSpinAngle >= 360.0f) {
+        mbItemMasuSpinAngle -= 360.0f;
     }
 
-    HuMtxRotZF(&HmfModelData[D_80105628_shared_board->omObj1->model[0]].mtx, D_80105650_shared_board);
+    HuMtxRotZF(&HmfModelData[mbItemMasuGiveModel->omObj1->model[0]].mtx, mbItemMasuSpinAngle);
 }
 
 // Let the player (or the computer) pick an entry of the open choice window. enableTbl
@@ -227,7 +227,7 @@ void sMBItemMasuRarePick(void) {
     }
 
     D_80105634_shared_board = -1;
-    D_8010565C_shared_board = itemID;
+    mbItemMasuRareItem = itemID;
 }
 #else
 // TODO: cleanup this jank function
@@ -253,7 +253,7 @@ void sMBItemMasuRarePick(void) {
     }
 
     D_80105634_shared_board = -1;
-    D_8010565C_shared_board = itemID;
+    mbItemMasuRareItem = itemID;
 }
 #endif
 
@@ -305,22 +305,22 @@ void sMBItemMasuItemGive(s32 rareF) {
 
     while ((MBItemFindEmpty(playerNo) != ITEM_NONE) && (mbItemMasuGiveTbl[giveNo] != -1)) {
         if (mbItemMasuToadF != 0) {
-            D_80105628_shared_board = MBModelCreate(0x22, NULL);
+            mbItemMasuGiveModel = MBModelCreate(0x22, NULL);
         } else {
-            D_80105628_shared_board = MBModelFileCreate(0xB0036, -1, 1.0f, 0, 0);
+            mbItemMasuGiveModel = MBModelFileCreate(0xB0036, -1, 1.0f, 0, 0);
         }
-        Hu3DModelAttrChange(D_80105628_shared_board->omObj1->model[0], 0x180, 0);
-        Hu3DModelTaskModeSet(D_80105628_shared_board->omObj1->model[0], 0x1800);
-        Hu3DModelRemakeStatic(D_80105628_shared_board->omObj1->model[0]);
-        HuVecCopy3F(&D_80105628_shared_board->coords, &player->player_obj->coords);
-        D_80105628_shared_board->coords.y += 25.0f;
-        MBCamera3Dto2D(&D_80105628_shared_board->coords, screenPos);
+        Hu3DModelAttrChange(mbItemMasuGiveModel->omObj1->model[0], 0x180, 0);
+        Hu3DModelTaskModeSet(mbItemMasuGiveModel->omObj1->model[0], 0x1800);
+        Hu3DModelRemakeStatic(mbItemMasuGiveModel->omObj1->model[0]);
+        HuVecCopy3F(&mbItemMasuGiveModel->coords, &player->player_obj->coords);
+        mbItemMasuGiveModel->coords.y += 25.0f;
+        MBCamera3Dto2D(&mbItemMasuGiveModel->coords, screenPos);
         HuAudFXPlay(0x143);
-        D_80105650_shared_board = 0;
+        mbItemMasuSpinAngle = 0;
 
         obj = omAddObj(0x1F4, 0, 0, -1, sMBItemMasuSpinMain);
         for (scale = 1.0f; scale < maxScale; scale += 0.5) {
-            HuVecCopyXYZ(&D_80105628_shared_board->scale, scale, scale, scale);
+            HuVecCopyXYZ(&mbItemMasuGiveModel->scale, scale, scale, scale);
             HuPrcVSleep();
         }
 
@@ -329,7 +329,7 @@ void sMBItemMasuItemGive(s32 rareF) {
         HuAudFXPlay(0x11C);
         itemId = mbItemMasuGiveTbl[giveNo++];
         sprite = MBSprSetCreate(1, 0);
-        data = DataRead(D_8010197C_shared_board[itemId]);
+        data = DataRead(mbItemSprFileTbl[itemId]);
         sprite->model[0] = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(sprite->spriteGroup, 0, sprite->model[0], 0);
@@ -346,7 +346,7 @@ void sMBItemMasuItemGive(s32 rareF) {
         HuSprAlphaSet(sprite->spriteGroup, 0, 0xFF);
 
         if (rareF == 1) {
-            MBDlgWinInsertCreateY(-1, 0x3C0D, D_80101A94_shared_board[D_8010565C_shared_board], 0, 0, 0, 0, 0x8C);
+            MBDlgWinInsertCreateY(-1, 0x3C0D, D_80101A94_shared_board[mbItemMasuRareItem], 0, 0, 0, 0, 0x8C);
             MBDlgWinClose();
             MBDlgWinKill();
         }
@@ -363,12 +363,12 @@ void sMBItemMasuItemGive(s32 rareF) {
         MBStatusItemSprKill(playerNo);
 
         for (; scale >= 1.0f; scale -= 0.5) {
-            HuVecCopyXYZ(&D_80105628_shared_board->scale, scale, scale, scale);
+            HuVecCopyXYZ(&mbItemMasuGiveModel->scale, scale, scale, scale);
             HuPrcVSleep();
         }
 
         omDelObj(obj);
-        MBModelKill(D_80105628_shared_board);
+        MBModelKill(mbItemMasuGiveModel);
     }
 
     MBStatusShrink(-1);
@@ -484,34 +484,34 @@ static void sMBItemMasuProc(void) {
     player = MBPlayerGet(CUR_PLAYER);
 
     if (mbItemMasuToadF != 0) {
-        D_80105620_shared_board = MBModelCreate(9, NULL);
-        D_80105624_shared_board = MBModelFileCreate(0x1301C8, -1, 1.0f, 0, 0);
-        D_80105658_shared_board = HuParticleEmitterCreate(0xB0004, 0xAA9);
+        mbItemMasuModel = MBModelCreate(9, NULL);
+        mbItemMasuObj = MBModelFileCreate(0x1301C8, -1, 1.0f, 0, 0);
+        mbItemMasuParticle = HuParticleEmitterCreate(0xB0004, 0xAA9);
         HuAudFXPlay(0x119);
     } else {
-        D_80105620_shared_board = MBModelCreate(0x39, NULL);
-        D_80105624_shared_board = MBModelFileCreate(0x130203, -1, 1.0f, 0, 0);
-        D_80105658_shared_board = HuParticleEmitterCreate(0xB0005, 0xAA9);
+        mbItemMasuModel = MBModelCreate(0x39, NULL);
+        mbItemMasuObj = MBModelFileCreate(0x130203, -1, 1.0f, 0, 0);
+        mbItemMasuParticle = HuParticleEmitterCreate(0xB0005, 0xAA9);
         HuAudFXPlay(0x11A);
     }
 
-    Hu3DModelCameraSet(D_80105658_shared_board, 1);
-    HuParticleEmitterParamSet(D_80105658_shared_board, 1.0f, 20.0f, 1.0f);
-    HuParticleEmitterWidthSet(D_80105658_shared_board, 15.0f);
-    MBModelTempAllocFree(D_80105620_shared_board);
-    D_80105620_shared_board->flags |= 1;
-    MBModelTempAllocFree(D_80105624_shared_board);
-    HuVecCopy3F(&D_80105620_shared_board->coords, &player->player_obj->coords);
-    HuVecCopy3F(&D_80105624_shared_board->coords, &player->player_obj->coords);
+    Hu3DModelCameraSet(mbItemMasuParticle, 1);
+    HuParticleEmitterParamSet(mbItemMasuParticle, 1.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(mbItemMasuParticle, 15.0f);
+    MBModelTempAllocFree(mbItemMasuModel);
+    mbItemMasuModel->flags |= 1;
+    MBModelTempAllocFree(mbItemMasuObj);
+    HuVecCopy3F(&mbItemMasuModel->coords, &player->player_obj->coords);
+    HuVecCopy3F(&mbItemMasuObj->coords, &player->player_obj->coords);
 
-    D_80105620_shared_board->velocity.x = 120.0f;
-    D_80105624_shared_board->velocity.x = 120.0f;
+    mbItemMasuModel->velocity.x = 120.0f;
+    mbItemMasuObj->velocity.x = 120.0f;
 
-    while (D_80105620_shared_board->velocity.x > 50.0f) {
-        HuParticleEmitterPosSet(D_80105658_shared_board, D_80105620_shared_board->coords.x, D_80105620_shared_board->velocity.x - 10.0f, D_80105620_shared_board->coords.z);
+    while (mbItemMasuModel->velocity.x > 50.0f) {
+        HuParticleEmitterPosSet(mbItemMasuParticle, mbItemMasuModel->coords.x, mbItemMasuModel->velocity.x - 10.0f, mbItemMasuModel->coords.z);
         HuPrcVSleep();
-        D_80105620_shared_board->velocity.x -= 2.0f;
-        D_80105624_shared_board->velocity.x -= 2.0f;
+        mbItemMasuModel->velocity.x -= 2.0f;
+        mbItemMasuObj->velocity.x -= 2.0f;
     }
 
     floatObj = omAddObj(0x1F4, 0, 0, -1, sMBItemMasuFloatMain);
@@ -521,7 +521,7 @@ static void sMBItemMasuProc(void) {
     if (mbItemMasuToadF != 0) {
         HuAudFXPlay(0x298);
         MBDlgWinExec(CHAR_TOAD, 0x3C02);
-        MBDlgWinCreate(CHAR_TOAD, D_80101B10_shared_board[MBRand(ARRAY_COUNT(D_80101B10_shared_board))]);
+        MBDlgWinCreate(CHAR_TOAD, mbItemMasuToadMesTbl[MBRand(ARRAY_COUNT(mbItemMasuToadMesTbl))]);
         if (player->stat & PLAYER_IS_CPU) {
             range = 3.0f;
             comSteps = MBRand(range) + 1;
@@ -529,7 +529,7 @@ static void sMBItemMasuProc(void) {
     } else {
         HuAudFXPlay(0x2A0);
         MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C14);
-        MBDlgWinCreate(CHAR_BABY_BOWSER, D_80101B24_shared_board[MBRand(ARRAY_COUNT(D_80101B24_shared_board))]);
+        MBDlgWinCreate(CHAR_BABY_BOWSER, mbItemMasuKoopaMesTbl[MBRand(ARRAY_COUNT(mbItemMasuKoopaMesTbl))]);
         if (player->stat & PLAYER_IS_CPU) {
             range = 2.0f;
             comSteps = MBRand(range) + 1;
@@ -616,16 +616,16 @@ static void sMBItemMasuProc(void) {
     dispatch_func();
     omDelObj(floatObj);
 
-    while (D_80105620_shared_board->velocity.x < 120.0f) {
-        HuParticleEmitterPosSet(D_80105658_shared_board, D_80105620_shared_board->coords.x, D_80105620_shared_board->velocity.x - 10.0f, D_80105620_shared_board->coords.z);
+    while (mbItemMasuModel->velocity.x < 120.0f) {
+        HuParticleEmitterPosSet(mbItemMasuParticle, mbItemMasuModel->coords.x, mbItemMasuModel->velocity.x - 10.0f, mbItemMasuModel->coords.z);
         HuPrcVSleep();
-        D_80105620_shared_board->velocity.x += 4.0f;
-        D_80105624_shared_board->velocity.x += 4.0f;
+        mbItemMasuModel->velocity.x += 4.0f;
+        mbItemMasuObj->velocity.x += 4.0f;
     }
 
-    HuParticleEmitterKill(D_80105658_shared_board);
-    MBModelKill(D_80105620_shared_board);
-    MBModelKill(D_80105624_shared_board);
+    HuParticleEmitterKill(mbItemMasuParticle);
+    MBModelKill(mbItemMasuModel);
+    MBModelKill(mbItemMasuObj);
 }
 
 void MBItemMasuToadExec(void) {

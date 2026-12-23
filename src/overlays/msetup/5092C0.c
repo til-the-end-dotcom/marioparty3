@@ -187,9 +187,9 @@ typedef struct MsetupSparkleCount {
     /* 0x3A */ s16 num;
 } MsetupSparkleCount;
 
-extern TextWindow *D_800CC69C_main;
+extern TextWindow *HuWinData;
 
-extern s8 D_800CBB6E_main[];
+extern s8 HuPadStkX[];
 
 typedef struct MsetupMpAttr {
     /* 0x00 */ char unk00[3];
@@ -330,8 +330,8 @@ s16 msetup_CursorMoveGet(MsCurPos *pos, u8 *buf, s32 a2, s16 a3, s16 pad, s16 bt
     s16 dx;
     s16 dy;
 
-    dx = -D_800CBB6E_main[pad];
-    dy = D_800D20A1_main[pad];
+    dx = -HuPadStkX[pad];
+    dy = HuPadStkY[pad];
     if (btn & 0x200) {
         if (dx < 30) {
             dx = 100;
@@ -355,9 +355,9 @@ s16 msetup_CursorMoveGet(MsCurPos *pos, u8 *buf, s32 a2, s16 a3, s16 pad, s16 bt
 
 // Held buttons of a pad, with the stick added as direction bits.
 s16 msetup_PadDirGet(s16 pad) {
-    u16 buttons = D_800CDA7C_main[pad];
-    s8 stickY = D_800D20A1_main[pad];
-    s8 stickX = D_800CBB6E_main[pad];
+    u16 buttons = HuPadBtn[pad];
+    s8 stickY = HuPadStkY[pad];
+    s8 stickX = HuPadStkX[pad];
 
     if (stickX > 30) {
         buttons |= 0x100;

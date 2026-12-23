@@ -5,7 +5,7 @@
 
 // Controller rumble for board events.
 
-extern s8 D_80101E80_shared_board[];
+extern s8 mbVibrateTimeTbl[];
 
 // Rumble a player's controller with one of six preset patterns.
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength) {
@@ -53,7 +53,7 @@ UnkVibrateProcess* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s
     s16 period;
     UnkVibrateProcess* work;
 
-    period = D_80101E80_shared_board[vibrateStrength] + sleepTime;
+    period = mbVibrateTimeTbl[vibrateStrength] + sleepTime;
     work = HuMemMemoryAllocTemp(sizeof(UnkVibrateProcess));
     if (work != NULL) {
         work->playerNo = playerNo;

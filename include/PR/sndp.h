@@ -35,6 +35,6 @@ typedef struct AudioManager_s {
     /* 0x4C */ s32 outputRate;
 } AudioManager;
 
-extern AudioManager *D_800A2884_main;
+extern AudioManager *n_syn;
 
 #endif

@@ -2,7 +2,7 @@
 
 extern u32 D_800A3FD0_main;
 extern u32 D_800A3FD4_main;
-extern s32 D_800A3FDC_main;
+extern s32 __mspPutCnt;
 
 static inline void msp_waitwrite(char c) {
     u32 data;
@@ -29,15 +29,15 @@ void *msp_proutSyncPrintf(void *arg, const char *str, int count) {
         switch (c) {
             case '\n':
                 *p++ = '\n';
-                D_800A3FDC_main = 0;
+                __mspPutCnt = 0;
                 break;
             case '\t':
                 do {
                     *p++ = ' ';
-                } while (++D_800A3FDC_main & 7);
+                } while (++__mspPutCnt & 7);
                 break;
             default:
-                D_800A3FDC_main++;
+                __mspPutCnt++;
                 *p++ = c;
                 break;
         }

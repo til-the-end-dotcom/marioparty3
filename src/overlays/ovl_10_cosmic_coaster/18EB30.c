@@ -306,7 +306,7 @@ void cosmicCoaster_RockBreakUpdate(omObjData *obj) {
 
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, depth->z - obj->trans.z);
     obj->motion = NULL;
-    if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+    if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
         Hu3DModelKill(obj->model[0]);
         cosmicCoaster_CourseObj->model[obj->work[0]] = -1;
         omDelObj(obj);
@@ -357,7 +357,7 @@ void cosmicCoaster_WideRockBreakUpdate(omObjData *obj) {
 
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, depth->z - obj->trans.z);
     obj->motion = NULL;
-    if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+    if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
         Hu3DModelKill(obj->model[0]);
         cosmicCoaster_CourseObj->model[obj->work[0]] = -1;
         omDelObj(obj);

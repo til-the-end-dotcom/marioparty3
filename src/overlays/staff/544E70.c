@@ -963,7 +963,7 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             actor->parts[0] = part;
             actor->step = def->param;
             Hu3DMotionAttrChange(part, -1, 2);
-            Hu3DMotionTimeSet(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
+            Hu3DMotionTimeSet(part, Hu3DMotionData[HmfModelData[part].unk02].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
             Hu3DModelRotSet(model, -15.0f, 80.0f, 0.0f);
             Hu3DModelRotSet(part, -15.0f, -80.0f, 0.0f);
@@ -973,7 +973,7 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             actor->parts[0] = part;
             actor->step = def->param;
             Hu3DMotionAttrChange(part, -1, 2);
-            Hu3DMotionTimeSet(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
+            Hu3DMotionTimeSet(part, Hu3DMotionData[HmfModelData[part].unk02].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
             Hu3DModelRotSet(model, 0.0f, -30.0f, 0.0f);
             Hu3DModelRotSet(part, 0.0f, 30.0f, 0.0f);

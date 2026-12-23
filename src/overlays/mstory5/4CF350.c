@@ -266,7 +266,7 @@ void mstory5_MainUpdate(omObjData *obj) {
             break;
         case 2:
             if (mstory5_SeenF == 1) {
-                if (D_800D5558_main[mstory5_ControllerNo] & 0x1000) {
+                if (HuPadBtnDown[mstory5_ControllerNo] & 0x1000) {
                     next++;
                 }
             }
@@ -289,7 +289,7 @@ void mstory5_MainUpdate(omObjData *obj) {
 
 // Fade out and leave when another part of the game asks for it.
 void mstory5_ExitWatch(omObjData *obj) {
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         if (mstory5_ExitStartedF == 0) {
             WipeCreateOut(2, 20);
             HuAudSeqFadeOut(30);
@@ -314,7 +314,7 @@ void mstory5_DoorOpen(void) {
 void mstory5_DoorHoldOpen(void) {
     Hu3DMotionAttrChange(mstory5_DoorModel, 4, 4);
     Hu3DMotionAttrChange(mstory5_DoorModel, 1, 0);
-    Hu3DMotionTimeSet((s32)mstory5_DoorModel, (f32)D_800CCF58_main[HmfModelData[mstory5_DoorModel].unk02].unk02);
+    Hu3DMotionTimeSet((s32)mstory5_DoorModel, (f32)Hu3DMotionData[HmfModelData[mstory5_DoorModel].unk02].unk02);
 }
 
 // Create the backdrop: a picture of Peach's castle courtyard and a door model.
@@ -763,7 +763,7 @@ s32 mstory5_MotionEndCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             ret = -1;
         }
     }
@@ -1164,7 +1164,7 @@ void mstory5_SceneMario(void) {
 void mstory5_IdleStepMario(void) {
 }
 
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern const s32 mstory5_PlayerMotionFiles5Mario[];
 extern const s32 mstory5_PlayerMotionFiles6Mario[];
 extern const s32 mstory5_PlayerMotionFiles7Mario[];
@@ -1185,7 +1185,7 @@ void mstory5_PlayerProcMario(void) {
     mstory5_ActorsMario[0].flags = 0;
     mstory5_ActorsMario[0].voiceOn = 0;
     chr = GwStory.unk1;
-    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory5_ShadowModelMario);
     if (GwStory.unk1 == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
@@ -1351,14 +1351,14 @@ void mstory5_PlayerStepMario1(omObjData *obj) {
     Hu3DMotionCopy(model, obj->motion[5]);
     Hu3DMotionAttrChange(model, 4, 4);
     Hu3DMotionSpeedSet(model, 2.0f);
-    Hu3DMotionTimeSet(model, D_800CCF58_main[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
     do {
         frame = HmfModelData[model].unk40;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionCopy(model, obj->motion[6]);
     Hu3DMotionAttrChange(model, 4, 4);
-    Hu3DMotionTimeSet(model, D_800CCF58_main[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
     do {
         frame = HmfModelData[model].unk40;
         HuPrcVSleep();

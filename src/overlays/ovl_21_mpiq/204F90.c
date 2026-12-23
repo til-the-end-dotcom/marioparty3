@@ -6,7 +6,7 @@
         mpiq_Answer = (answer);                                                                            \
         MgPlayerMotionSwap(obj, 0x26, 0);                                                                  \
         MgPlayerMotionForce(obj, 0x27);                                                                     \
-        while (HmfModelData[obj->model[0]].unk40 < D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) { \
+        while (HmfModelData[obj->model[0]].unk40 < Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) { \
             HuPrcVSleep();                                                                                     \
         }                                                                                                      \
         MgPlayerMotionForce(obj, 0x28);                                                                     \
@@ -23,7 +23,7 @@ void mpiq_OverlayMain(void) {
 
     omInitObjMan(40, 20);
     Hu3DAnimInit(16);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(0x40);
     CharVoiceInit();
     omSysObjInit();
@@ -34,10 +34,10 @@ void mpiq_OverlayMain(void) {
     Hu3DBGColorSet(0, 0, 0);
     MgFlowInit(mpiq_FlowData);
     WipeCreateIn(0xFF, 16);
-    D_800EBE28_minigame = 0;
-    D_800EC280_minigame = 0;
+    MgFloorObjNum = 0;
+    MgPlayerNum = 0;
     MgPhysicsInit();
-    D_800EB774_minigame = 1.0f;
+    MgFallTimeMax = 1.0f;
     mpiq_EndlessF = 0;
     mpiq_EndlessNextQuestion = 0x3A;
     MgShadowTypeSet(1);
@@ -65,13 +65,13 @@ void mpiq_OverlayMain(void) {
     mpiq_Unused9B8 = 0;
     mpiq_Unused9BA = 0;
     D_800EBE24_minigame = 0;
-    D_800EB930_minigame = 49;
-    D_800EB932_minigame = 60;
+    MgFlowMusicNo = 49;
+    MgFlowMusicTime = 60;
 }
 
 // Gives the winner to the game flow, pays 10 coins and leaves.
 void mpiq_UpdateFlow(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         HuAudFXStopAll();
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
@@ -166,9 +166,9 @@ void mpiq_InitPlayer(s32 objAddr, s32 player) {
     s32 k1;
     s32 k2;
 
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = obj;
-    m0 = D_800A178C_main[GwPlayer[player].chr][0];
-    m1 = D_800A178C_main[GwPlayer[player].chr][1];
+    MgPlayerObjs[(u16)MgPlayerNum++] = obj;
+    m0 = CharModelFileTbl[GwPlayer[player].chr][0];
+    m1 = CharModelFileTbl[GwPlayer[player].chr][1];
     k1 = 0x20AB9;
     k2 = 0x20A99;
     MgPlayerCreate(obj, m0, m1, (u16)player, k1, k2);
@@ -212,15 +212,15 @@ void mpiq_UpdatePlayer(omObjData *obj) {
     f32 x = obj->trans.x;
     f32 z = obj->trans.z;
 
-    D_800CBB6E_main[work->pad] = 0;
-    D_800D20A1_main[work->pad] = 0;
+    HuPadStkX[work->pad] = 0;
+    HuPadStkY[work->pad] = 0;
     if (mpiq_OutFlags[work->player] & 1) {
-        D_800CDA7C_main[work->pad] = 0;
-        D_800D5558_main[work->pad] = 0;
+        HuPadBtn[work->pad] = 0;
+        HuPadBtnDown[work->pad] = 0;
     }
     if (mpiq_JumpLockedF == 1 && !(GwPlayer[work->player].stat & 1)) {
-        D_800CDA7C_main[work->pad] &= 0x7FFF;
-        D_800D5558_main[work->pad] &= 0x7FFF;
+        HuPadBtn[work->pad] &= 0x7FFF;
+        HuPadBtnDown[work->pad] &= 0x7FFF;
     }
     MgPlayerMain(obj);
     work->unused60 = 0;
@@ -297,7 +297,7 @@ void mpiq_PlanCom(s32 player) {
 
 // Presses the COM's buttons when its delays run out.
 void mpiq_PressCom(s32 player) {
-    MpiqPlayerData *work = D_800EC598_minigame[player]->data;
+    MpiqPlayerData *work = MgPlayerObjs[player]->data;
 
     if (mpiq_OutFlags[player] & 1) {
         return;
@@ -305,14 +305,14 @@ void mpiq_PressCom(s32 player) {
     if (mpiq_JumpLockedF == 0 && mpiq_ComPlans[player].jumpDelay != 0) {
         mpiq_ComPlans[player].jumpDelay--;
         if (mpiq_ComPlans[player].jumpDelay == 0) {
-            D_800CDA7C_main[work->pad] |= 0x8000;
-            D_800D5558_main[work->pad] |= 0x8000;
+            HuPadBtn[work->pad] |= 0x8000;
+            HuPadBtnDown[work->pad] |= 0x8000;
         }
     } else if (player == mpiq_Answerer && mpiq_ComPlans[player].pressDelay != 0) {
         mpiq_ComPlans[player].pressDelay--;
         if (mpiq_ComPlans[player].pressDelay == 0) {
-            D_800CDA7C_main[work->pad] |= mpiq_ComPlans[player].button;
-            D_800D5558_main[work->pad] |= mpiq_ComPlans[player].button;
+            HuPadBtn[work->pad] |= mpiq_ComPlans[player].button;
+            HuPadBtnDown[work->pad] |= mpiq_ComPlans[player].button;
         }
     }
 }
@@ -331,8 +331,8 @@ void mpiq_CreateScreen(void) {
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    MgStageObjSet(D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
+    MgStageObjSet(MgFloorObjNum);
+    MgFloorObjs[(u16)MgFloorObjNum++] = obj;
     memset(obj->data, 0, sizeof(MpiqActorWork));
     work->unk03 = 1;
     work->unk08 = 0.5f;
@@ -463,7 +463,7 @@ void mpiq_CreatePlatforms(void) {
         in[1] = 180.0f;
         Hu3DCamScreenTo3D(0, CZoom, in, out);
         omSetTra(obj, out[0], 0.0f, 0.0f);
-        D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
+        MgFloorObjs[(u16)MgFloorObjNum++] = obj;
         memset(obj->data, 0, sizeof(MpiqActorWork));
         work->unk03 = 1;
         work->unk08 = 0.5f;
@@ -581,7 +581,7 @@ void mpiq_UpdateBlock(omObjData *obj) {
         if (--work->timer == 12) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
         }
-        if (HmfModelData[obj->model[2]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[2]].unk02].unk02) {
+        if (HmfModelData[obj->model[2]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[2]].unk02].unk02) {
             Hu3DModelAttrChange(obj->model[2], 4, 4);
             work->flags &= ~0x10;
         }
@@ -598,21 +598,21 @@ void mpiq_UpdateBlock(omObjData *obj) {
             work->flags &= ~0x20;
         }
     }
-    if (mpiq_IsTouching(obj, D_800EC598_minigame[mpiq_Answerer]) != 0) {
+    if (mpiq_IsTouching(obj, MgPlayerObjs[mpiq_Answerer]) != 0) {
         if (work->flags & 3) {
             if (work->hitF == 0) {
                 HuAudFXPlayPlayer(0x411, mpiq_AnswererLow);
                 work->hitF = 1;
             }
-            MgPlayerSquashStart(D_800EC598_minigame[mpiq_Answerer], 1);
+            MgPlayerSquashStart(MgPlayerObjs[mpiq_Answerer], 1);
             omVibrate(mpiq_AnswererLow, 20, 0, 20);
         } else if (mpiq_JumpLockedF == 0) {
             Hu3DMotionAttrChange(obj->model[0], 4, 0);
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
-            MgPlayerMotionSwap(D_800EC598_minigame[mpiq_Answerer], 0x26, 0);
+            MgPlayerMotionSwap(MgPlayerObjs[mpiq_Answerer], 0x26, 0);
             mpiq_JumpLockedF = 1;
             for (i = 0; i < 4; i++) {
-                MgPlayerFallSpeedSet(D_800EC598_minigame[i], 1000.0f);
+                MgPlayerFallSpeedSet(MgPlayerObjs[i], 1000.0f);
             }
             work->flags |= 0x20;
             work->timer = 7;
@@ -681,7 +681,7 @@ void mpiq_UpdateImpact(omObjData *obj) {
 
     if (*flags & 1) {
         model = obj->model[0];
-        if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
             Hu3DModelAttrChange(model, 4, 4);
             *flags &= ~1;
         }
@@ -717,7 +717,7 @@ void mpiq_UpdateDizzy(void) {
 // Shows the effect over a player's head.
 void mpiq_ShowDizzy(s32 player) {
     MpiqHeightTable heights = mpiq_HeadHeights;
-    omObjData *playerObj = D_800EC598_minigame[player];
+    omObjData *playerObj = MgPlayerObjs[player];
     s32 chr = GwPlayer[player].chr;
     f32 x = playerObj->trans.x;
     f32 y = playerObj->trans.y + heights.height[chr];
@@ -864,7 +864,7 @@ void mpiq_UpdateHost(omObjData *obj) {
 
     omSetRot(obj, 0.0f, work->angle, 0.0f);
     if (work->flags & 1) {
-        if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
+        if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 10, 0);
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
             work->flags &= ~1;
@@ -967,8 +967,8 @@ void mpiq_ComInputProcess(void) {
     while (TRUE) {
         for (i = 0; i < 4; i++) {
             if (GwPlayer[i].stat & 1) {
-                D_800CDA7C_main[GwPlayer[i].pad] &= 0x1FFF;
-                D_800D5558_main[GwPlayer[i].pad] &= 0x1FFF;
+                HuPadBtn[GwPlayer[i].pad] &= 0x1FFF;
+                HuPadBtnDown[GwPlayer[i].pad] &= 0x1FFF;
             }
             if ((MgFlowStateGet() & 0xFF) == 2 && (GwPlayer[i].stat & 1)) {
                 mpiq_PressCom(i);
@@ -1028,9 +1028,9 @@ void mpiq_ReadAnswerProcess(void) {
     u16 pad;
 
     while (TRUE) {
-        obj = D_800EC598_minigame[mpiq_Answerer];
+        obj = MgPlayerObjs[mpiq_Answerer];
         if (mpiq_JumpLockedF == 1 && mpiq_Answer == -1 && (mpiq_QuizFlags & 4) && mpiq_IsPlayerGrounded(mpiq_Answerer) != 0) {
-            pad = D_800D5558_main[GwPlayer[mpiq_Answerer].pad];
+            pad = HuPadBtnDown[GwPlayer[mpiq_Answerer].pad];
             work = mpiq_AnswerMark->data;
             pos.x = obj->trans.x;
             pos.y = obj->trans.y;
@@ -1836,7 +1836,7 @@ void mpiq_QuizProcess(void) {
                 HuWinKill(mpiq_Window);
                 mpiq_Window = -1;
                 mpiq_StopBlockMotion(mpiq_Answerer);
-                obj = D_800EC598_minigame[mpiq_Answerer];
+                obj = MgPlayerObjs[mpiq_Answerer];
                 work = mpiq_Host->data;
                 if (mpiq_Answer == mpiq_RightChoices[round]) {
                     HuAudFXPlayPlayer(0x40E, mpiq_Answerer);
@@ -1875,7 +1875,7 @@ void mpiq_QuizProcess(void) {
             }
             cnt = 0;
             for (i = 0; i < 4; i++) {
-                obj = D_800EC598_minigame[i];
+                obj = MgPlayerObjs[i];
                 if (mpiq_OutFlags[i] & 1) {
                     timer[i]--;
                     if (round == 9) {
@@ -1892,7 +1892,7 @@ void mpiq_QuizProcess(void) {
                 HuPrcSleep(30);
             }
             for (i = 0; i < 4; i++) {
-                obj = D_800EC598_minigame[i];
+                obj = MgPlayerObjs[i];
                 if ((mpiq_OutFlags[i] & 1) && timer[i] == 0) {
                     MgPlayerMotionForce(obj, 0);
                     mpiq_OutFlags[i] &= ~1;
@@ -1939,19 +1939,19 @@ void mpiq_QuizProcess(void) {
     mpiq_TurnHost(2);
     for (i = 0; i < 16; i++) {
         for (round = 0; round < 4; round++) {
-            D_800EC598_minigame[round]->rot.y = i * 12 + 180.0f;
+            MgPlayerObjs[round]->rot.y = i * 12 + 180.0f;
         }
         HuPrcVSleep();
     }
-    while (D_800EB934_minigame != 1) {
+    while (mgWinMesF != 1) {
         HuPrcVSleep();
     }
     for (round = 0; round < 4; round++) {
         if (round == mpiq_Winner) {
-            MgPlayerMotionForce(D_800EC598_minigame[round], 0xD);
-            CharVoicePlay(D_800A178C_main[GwPlayer[round].chr][0] | 0x2F);
+            MgPlayerMotionForce(MgPlayerObjs[round], 0xD);
+            CharVoicePlay(CharModelFileTbl[GwPlayer[round].chr][0] | 0x2F);
         } else {
-            MgPlayerMotionForce(D_800EC598_minigame[round], 0xE);
+            MgPlayerMotionForce(MgPlayerObjs[round], 0xE);
         }
     }
     omDelPrcObj(NULL);
@@ -1967,7 +1967,7 @@ void mpiq_BuzzProcess(void) {
     while (!(mpiq_QuizFlags & 2)) {
         count = 0;
         for (i = 0; i < 4; i++) {
-            if (!(mpiq_OutFlags[i] & 1) && (D_800D5558_main[GwPlayer[i].pad] & 0x8000)) {
+            if (!(mpiq_OutFlags[i] & 1) && (HuPadBtnDown[GwPlayer[i].pad] & 0x8000)) {
                 players[count] = i;
                 count++;
                 mask = ~0x10;
@@ -1996,7 +1996,7 @@ void mpiq_UpdateBuzz(omObjData *obj) {
         count = 0;
         for (i = 0; i < 4; i++) {
             mask = ~0x10;
-            if (D_800D5558_main[GwPlayer[i].pad] & 0x8000) {
+            if (HuPadBtnDown[GwPlayer[i].pad] & 0x8000) {
                 players[count] = i;
                 count++;
                 mpiq_QuizFlags = (mpiq_QuizFlags & mask) | 4;
@@ -2185,7 +2185,7 @@ void mpiq_CountdownProcess(void) {
     if (mpiq_SecondsLeft == 0) {
         mpiq_QuizFlags = flags & ~0x34;
         for (i = 0; i < 4; i++) {
-            MgPlayerFallSpeedSet(D_800EC598_minigame[i], 1000.0f);
+            MgPlayerFallSpeedSet(MgPlayerObjs[i], 1000.0f);
         }
     }
     GMesTimerEnd();
@@ -2196,7 +2196,7 @@ void mpiq_CountdownProcess(void) {
 s32 mpiq_IsPlayerGrounded(s32 index) {
     s32 result = 0;
 
-    if (D_800EC598_minigame[index]->trans.y == mpiq_Platforms[index]->trans.y) {
+    if (MgPlayerObjs[index]->trans.y == mpiq_Platforms[index]->trans.y) {
         result = 1;
     }
     return result;
@@ -2217,14 +2217,14 @@ void mpiq_UpdateEndlessLabel(omObjData *obj) {
 
     if (++*timer & 0x10) {
         fontcolor = 15;
-        sprintf(D_800D5218_main, "ENDLESS");
-        print8(232, 16, D_800D5218_main);
+        sprintf(omDbgStrBuf, "ENDLESS");
+        print8(232, 16, omDbgStrBuf);
     }
 }
 
 // Hides the message window while paused.
 void mpiq_HideWindowOnPause(void) {
-    if (((omPauseChk() & 0xFFFF) + D_800D6A90_main) != 0) {
+    if (((omPauseChk() & 0xFFFF) + omAllPauseF) != 0) {
         if (mpiq_Window != -1) {
             HuWinDispOff(mpiq_Window);
         }
@@ -2236,6 +2236,6 @@ void mpiq_HideWindowOnPause(void) {
 // Prints a debug error message. Nothing calls it.
 void mpiq_PrintMotionError(void) {
     fontcolor = 0xF;
-    sprintf(D_800D5218_main, "MOTION ERROR! WINNER=%d\n", mpiq_Winner);
-    print8(0x20U, 0xB0U, D_800D5218_main);
+    sprintf(omDbgStrBuf, "MOTION ERROR! WINNER=%d\n", mpiq_Winner);
+    print8(0x20U, 0xB0U, omDbgStrBuf);
 }

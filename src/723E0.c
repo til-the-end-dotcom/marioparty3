@@ -127,14 +127,14 @@ typedef struct UnkSynth723E0 {
     /* 0x3C */ UnkBusFilter723E0 *mainBus;
 } UnkSynth723E0;
 
-extern UnkSynth723E0 *D_800A2884_main;
+extern UnkSynth723E0 *n_syn;
 
 // libultra alMainBusPull: mix the effect buses into the output.
 Acmd *n_alMainBusPull(s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
 
     aClearBuffer(ptr++, 0x4E0, 0x2E0);
-    ptr = (D_800A2884_main->mainBus->handler)(sampleOffset, ptr);
+    ptr = (n_syn->mainBus->handler)(sampleOffset, ptr);
     aMix(ptr++, 0, 0x7FFF, 0x7C0, 0x4E0);
     aMix(ptr++, 0, 0x7FFF, 0x930, 0x650);
     return ptr;

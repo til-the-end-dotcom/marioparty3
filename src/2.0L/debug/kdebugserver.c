@@ -54,8 +54,8 @@ void send(u8 *s, u32 n) {
     }
 }
 
-extern u32 D_800A4020_main;
-extern u8 D_800C4CC0_main[];
+extern u32 __kdbBufNum;
+extern u8 kdebugRecvBuf[];
 extern OSThread *__osRunningThread;
 
 static inline u32 string_to_u32(u8 *s) {
@@ -74,15 +74,15 @@ void kdebugserver(rdbPacket_ packet) {
     u32 length;
 
     for (i = 0; i < 3; i++) {
-        D_800C4CC0_main[D_800A4020_main++] = packet.buf[i];
+        kdebugRecvBuf[__kdbBufNum++] = packet.buf[i];
     }
-    if (D_800C4CC0_main[0] == 2) {
+    if (kdebugRecvBuf[0] == 2) {
         send((u8 *)&__osRunningThread->context, sizeof(__OSThreadContext));
-        D_800A4020_main = 0;
-    } else if (D_800A4020_main >= 9 && D_800C4CC0_main[0] == 1) {
-        addr = string_to_u32(&D_800C4CC0_main[1]);
-        length = string_to_u32(&D_800C4CC0_main[5]);
+        __kdbBufNum = 0;
+    } else if (__kdbBufNum >= 9 && kdebugRecvBuf[0] == 1) {
+        addr = string_to_u32(&kdebugRecvBuf[1]);
+        length = string_to_u32(&kdebugRecvBuf[5]);
         send((u8 *)addr, length);
-        D_800A4020_main = 0;
+        __kdbBufNum = 0;
     }
 }

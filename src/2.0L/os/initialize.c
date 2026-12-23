@@ -32,8 +32,8 @@ typedef struct {
 } __osExceptionVector;
 
 extern __osExceptionVector __osExceptionPreamble[];
-extern u64 D_800A3FA0_main;
-extern u32 D_800A3FA8_main;
+extern u64 __osClockRate;
+extern u32 osViClock;
 extern s32 D_8000030C;
 extern u8 D_8000031C[];
 extern s32 D_80000300;
@@ -66,16 +66,16 @@ void __osInitialize_common(void) {
     __createSpeedParam();
     osUnmapTLBAll();
     osMapTLBRdb();
-    D_800A3FA0_main = D_800A3FA0_main * 3 / 4;
+    __osClockRate = __osClockRate * 3 / 4;
     if (D_8000030C == 0) {
         bzero(D_8000031C, 0x40);
     }
     if (D_80000300 == 0) {
-        D_800A3FA8_main = 49656530;
+        osViClock = 49656530;
     } else if (D_80000300 == 2) {
-        D_800A3FA8_main = 48628316;
+        osViClock = 48628316;
     } else {
-        D_800A3FA8_main = 48681812;
+        osViClock = 48681812;
     }
     if (__osGetCause() & 0x1000) {
         while (TRUE) {

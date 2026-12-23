@@ -3,14 +3,14 @@
 // The thread scheduler: one thread handles the video, SP and DP interrupts, one runs audio tasks and one
 // graphics tasks. Clients get a message on each retrace.
 
-extern OSMesgQueue D_800BBAC8_main;
+extern OSMesgQueue nnResetMesgQ;
 extern OSMesg D_800BBAE0_main[];
-extern s32 D_800CCF2C_main;
+extern s32 nnResetF;
 
 // Create the queue for the reset button event.
 void InitSchedulerEvent(void) {
-    osCreateMesgQueue(&D_800BBAC8_main, D_800BBAE0_main, 8);
-    osSetEventMesg(OS_EVENT_PRENMI, &D_800BBAC8_main, (OSMesg)0x29D);
+    osCreateMesgQueue(&nnResetMesgQ, D_800BBAE0_main, 8);
+    osSetEventMesg(OS_EVENT_PRENMI, &nnResetMesgQ, (OSMesg)0x29D);
 }
 
 typedef struct SchedClient {
@@ -25,28 +25,28 @@ typedef struct ScTask {
     /* 0x44 */ OSMesg msg;
 } ScTask;
 
-extern s32 D_800D2094_main;
+extern s32 nnRetraceCount;
 extern u32 D_800CE210_main;
-extern u32 D_800CE2C8_main;
-extern SchedClient *D_800BBAC0_main;
+extern u32 nnRetraceRate;
+extern SchedClient *HuSchedClientList;
 extern ScTask *D_800BCC80_main;
-extern ScTask *D_800BCC84_main;
-extern s32 D_800BCC88_main;
-extern s32 D_800BCCB0_main;
-extern OSMesgQueue D_800BBB00_main;
+extern ScTask *nnGfxTaskCur;
+extern s32 nnGfxDoneMesg;
+extern s32 nnGfxBusyF;
+extern OSMesgQueue HuSchedSpMesgQ;
 extern OSMesg D_800BBB18_main[];
-extern OSMesgQueue D_800BBB38_main;
+extern OSMesgQueue nnRdpMesgQ;
 extern OSMesg D_800BBB50_main[];
-extern OSMesgQueue D_800CC3C0_main;
+extern OSMesgQueue HuSchedTaskMesgQ;
 extern OSMesg D_800BCC90_main[];
 extern OSMesgQueue D_800BCCB8_main;
 extern OSMesg D_800BCCD0_main[];
-extern OSMesgQueue D_800CC3A0_main;
+extern OSMesgQueue nnAudioTaskMesgQ;
 extern OSMesg D_800BCCD8_main[];
 extern OSViMode D_800A2E00_main[];
-extern OSThread D_800BBB70_main;
-extern OSThread D_800BC120_main;
-extern OSThread D_800BC6D0_main;
+extern OSThread nnEventThread;
+extern OSThread nnAudioThread;
+extern OSThread nnGfxThread;
 extern s32 _osPreNMI;
 extern u8 nnScAudioStackEnd[];
 void EventHandler(void);
@@ -55,35 +55,35 @@ void ScExecuteGraphics(void);
 
 // Set up the video mode, message queues and the three scheduler threads.
 void InitScheduler(u8 mode, u8 retrace) {
-    D_800CE2C8_main = retrace;
-    D_800CCF2C_main = 0;
+    nnRetraceRate = retrace;
+    nnResetF = 0;
     D_800CE210_main = 0;
-    D_800D2094_main = 0;
-    D_800BBAC0_main = NULL;
+    nnRetraceCount = 0;
+    HuSchedClientList = NULL;
     D_800BCC80_main = NULL;
-    D_800BCC84_main = NULL;
-    D_800BCC88_main = 0;
-    D_800BCCB0_main = 0;
+    nnGfxTaskCur = NULL;
+    nnGfxDoneMesg = 0;
+    nnGfxBusyF = 0;
     osCreateViManager(OS_PRIORITY_VIMGR);
     osViSetMode(&D_800A2E00_main[mode]);
     osViSetYScale(1.0f);
     osViBlack(1);
-    osCreateMesgQueue(&D_800BBB00_main, D_800BBB18_main, 8);
-    osCreateMesgQueue(&D_800BBB38_main, D_800BBB50_main, 8);
-    osCreateMesgQueue(&D_800CC3C0_main, D_800BCC90_main, 8);
+    osCreateMesgQueue(&HuSchedSpMesgQ, D_800BBB18_main, 8);
+    osCreateMesgQueue(&nnRdpMesgQ, D_800BBB50_main, 8);
+    osCreateMesgQueue(&HuSchedTaskMesgQ, D_800BCC90_main, 8);
     osCreateMesgQueue(&D_800BCCB8_main, D_800BCCD0_main, 1);
-    osCreateMesgQueue(&D_800CC3A0_main, D_800BCCD8_main, 8);
-    osViSetEvent(&D_800BBAC8_main, (OSMesg)0x29A, retrace);
-    osSetEventMesg(OS_EVENT_SP, &D_800BBB00_main, (OSMesg)0x29B);
-    osSetEventMesg(OS_EVENT_DP, &D_800BBB38_main, (OSMesg)0x29C);
-    osCreateThread(&D_800BBB70_main, 0x13, (void (*)(void *))EventHandler, NULL, &D_800BC120_main, 0x78);
-    osStartThread(&D_800BBB70_main);
+    osCreateMesgQueue(&nnAudioTaskMesgQ, D_800BCCD8_main, 8);
+    osViSetEvent(&nnResetMesgQ, (OSMesg)0x29A, retrace);
+    osSetEventMesg(OS_EVENT_SP, &HuSchedSpMesgQ, (OSMesg)0x29B);
+    osSetEventMesg(OS_EVENT_DP, &nnRdpMesgQ, (OSMesg)0x29C);
+    osCreateThread(&nnEventThread, 0x13, (void (*)(void *))EventHandler, NULL, &nnAudioThread, 0x78);
+    osStartThread(&nnEventThread);
     while (_osPreNMI != 0) {
     }
-    osCreateThread(&D_800BC120_main, 0x12, (void (*)(void *))ScExecuteAudio, NULL, nnScAudioStackEnd, 0x6F);
-    osStartThread(&D_800BC120_main);
-    osCreateThread(&D_800BC6D0_main, 0x11, (void (*)(void *))ScExecuteGraphics, NULL, &D_800BCC80_main, 0x65);
-    osStartThread(&D_800BC6D0_main);
+    osCreateThread(&nnAudioThread, 0x12, (void (*)(void *))ScExecuteAudio, NULL, nnScAudioStackEnd, 0x6F);
+    osStartThread(&nnAudioThread);
+    osCreateThread(&nnGfxThread, 0x11, (void (*)(void *))ScExecuteGraphics, NULL, &D_800BCC80_main, 0x65);
+    osStartThread(&nnGfxThread);
 }
 
 
@@ -91,13 +91,13 @@ void InitScheduler(u8 mode, u8 retrace) {
 void AddSchedulerClient(SchedClient *c, OSMesgQueue *mq, s32 mask) {
     OSIntMask prevMask = osSetIntMask(1);
 
-    c->next = D_800BBAC0_main;
+    c->next = HuSchedClientList;
     c->mq = mq;
     c->mask = mask;
-    D_800BBAC0_main = c;
+    HuSchedClientList = c;
     osSetIntMask(prevMask);
     if (mask & 2) {
-        if (D_800CCF2C_main) {
+        if (nnResetF) {
             osSendMesg(mq, (OSMesg)2, OS_MESG_NOBLOCK);
         }
     }
@@ -109,14 +109,14 @@ void RemoveSchedulerClient(SchedClient *c) {
     SchedClient *prev;
     s32 mask = osSetIntMask(1);
 
-    client = D_800BBAC0_main;
+    client = HuSchedClientList;
     prev = NULL;
     while (client != NULL) {
         if (client == c) {
             if (prev != NULL) {
                 prev->next = c->next;
             } else {
-                D_800BBAC0_main = c->next;
+                HuSchedClientList = c->next;
             }
             break;
         }
@@ -129,7 +129,7 @@ void RemoveSchedulerClient(SchedClient *c) {
 void EventBroadcast(s32 event) {
     SchedClient *client;
 
-    for (client = D_800BBAC0_main; client != NULL; client = client->next) {
+    for (client = HuSchedClientList; client != NULL; client = client->next) {
         if (event & client->mask) {
             osSendMesg(client->mq, (OSMesg)event, OS_MESG_NOBLOCK);
         }
@@ -144,15 +144,15 @@ void EventHandler(void) {
     OSMesg msg;
 
     while (1) {
-        osRecvMesg(&D_800BBAC8_main, &msg, OS_MESG_BLOCK);
+        osRecvMesg(&nnResetMesgQ, &msg, OS_MESG_BLOCK);
         switch ((s32)msg) {
             case 0x29A:
-                D_800D2094_main++;
+                nnRetraceCount++;
                 HuProfRecordAwaitRsp();
                 EventBroadcast(1);
-                if (D_800CCF2C_main != 0) {
+                if (nnResetF != 0) {
                     D_800CE210_main++;
-                    if (D_800CE210_main >= 10 / D_800CE2C8_main) {
+                    if (D_800CE210_main >= 10 / nnRetraceRate) {
                         osAfterPreNMI();
                     }
                 }
@@ -162,7 +162,7 @@ void EventHandler(void) {
                 osViBlack(1);
                 EventBroadcast(2);
                 PRENMICallbackVibrator();
-                D_800CCF2C_main = 1;
+                nnResetF = 1;
                 break;
         }
     }
@@ -181,16 +181,16 @@ void ScExecuteAudio(void) {
     AddSchedulerClient(&client, &mq, 1);
     while (TRUE) {
         osRecvMesg(&mq, NULL, OS_MESG_BLOCK);
-        if (osRecvMesg(&D_800CC3A0_main, (OSMesg *)&task, OS_MESG_NOBLOCK) != 0) {
+        if (osRecvMesg(&nnAudioTaskMesgQ, (OSMesg *)&task, OS_MESG_NOBLOCK) != 0) {
             continue;
         }
         osWritebackDCacheAll();
         yieldFlag = 0;
-        gfxTask = D_800BCC84_main;
-        if (gfxTask != NULL && D_800BCC88_main == 0) {
+        gfxTask = nnGfxTaskCur;
+        if (gfxTask != NULL && nnGfxDoneMesg == 0) {
             osSpTaskYield();
             yieldFlag = 2;
-            osRecvMesg(&D_800BBB00_main, NULL, OS_MESG_BLOCK);
+            osRecvMesg(&HuSchedSpMesgQ, NULL, OS_MESG_BLOCK);
             if (osSpTaskYielded(&gfxTask->list)) {
                 yieldFlag = 1;
             }
@@ -198,9 +198,9 @@ void ScExecuteAudio(void) {
         D_800BCC80_main = task;
         osSpTaskLoad(&task->list);
         osSpTaskStartGo(&task->list);
-        osRecvMesg(&D_800BBB00_main, NULL, OS_MESG_BLOCK);
+        osRecvMesg(&HuSchedSpMesgQ, NULL, OS_MESG_BLOCK);
         D_800BCC80_main = NULL;
-        if (D_800BCCB0_main) {
+        if (nnGfxBusyF) {
             osSendMesg(&D_800BCCB8_main, NULL, OS_MESG_BLOCK);
         }
         switch (yieldFlag) {
@@ -209,7 +209,7 @@ void ScExecuteAudio(void) {
                 osSpTaskStartGo(&gfxTask->list);
                 break;
             case 2:
-                osSendMesg(&D_800BBB00_main, (OSMesg)0x29B, OS_MESG_BLOCK);
+                osSendMesg(&HuSchedSpMesgQ, (OSMesg)0x29B, OS_MESG_BLOCK);
                 break;
         }
         osSendMesg(task->msgQ, task->msg, OS_MESG_BLOCK);
@@ -227,29 +227,29 @@ void ScExecuteGraphics(void) {
     s16 id2;
 
     while (TRUE) {
-        osRecvMesg(&D_800CC3C0_main, (OSMesg *)&task, OS_MESG_BLOCK);
+        osRecvMesg(&HuSchedTaskMesgQ, (OSMesg *)&task, OS_MESG_BLOCK);
         osWritebackDCacheAll();
         mask = osSetIntMask(OS_IM_NONE);
         if (D_800BCC80_main != NULL) {
-            D_800BCCB0_main = 1;
+            nnGfxBusyF = 1;
             osSetIntMask(mask);
             osRecvMesg(&D_800BCCB8_main, NULL, OS_MESG_BLOCK);
             mask = osSetIntMask(OS_IM_NONE);
-            D_800BCCB0_main = 0;
+            nnGfxBusyF = 0;
         }
-        D_800BCC84_main = task;
+        nnGfxTaskCur = task;
         osSpTaskLoad(&task->list);
         osSpTaskStartGo(&task->list);
         osSetIntMask(mask);
         id1 = HuProfIntSampleStart(0, 0, 0xFF);
         id2 = HuProfIntSampleStart(0, 0xFF, 0);
-        osRecvMesg(&D_800BBB00_main, (OSMesg *)&D_800BCC88_main, OS_MESG_BLOCK);
+        osRecvMesg(&HuSchedSpMesgQ, (OSMesg *)&nnGfxDoneMesg, OS_MESG_BLOCK);
         HuProfIntSampleEnd(id1);
         mask = osSetIntMask(OS_IM_NONE);
-        D_800BCC84_main = NULL;
-        D_800BCC88_main = 0;
+        nnGfxTaskCur = NULL;
+        nnGfxDoneMesg = 0;
         osSetIntMask(mask);
-        osRecvMesg(&D_800BBB38_main, NULL, OS_MESG_BLOCK);
+        osRecvMesg(&nnRdpMesgQ, NULL, OS_MESG_BLOCK);
         HuProfIntSampleEnd(id2);
         osSendMesg(task->msgQ, task->msg, OS_MESG_BLOCK);
         if ((s32)task->msg & 1) {

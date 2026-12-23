@@ -7,7 +7,7 @@ void treadmillGrill_OverlayMain(void) {
     u8 cam;
 
     Hu3DAnimInit(50);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(32);
     omInitObjMan(30, 0);
     omSysObjInit();
@@ -17,38 +17,38 @@ void treadmillGrill_OverlayMain(void) {
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 20.0f, 80.0f, 8000.0f);
     HmfLightDirSet(1, -35.0f, -114.0f, -3.0f);
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     MgPhysicsInit();
-    D_800EB77C_minigame = 0;
+    MgFallSpeedStart = 0;
     MgShadowTypeSet(0);
-    MgStageObjSet(D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 1, 0, -1, treadmillGrill_InitCamera);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 16, 0, -1, treadmillGrill_InitStage);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer1);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer2);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer3);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer4);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgStageObjSet(MgFloorObjNum);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(1, 1, 0, -1, treadmillGrill_InitCamera);
+    MgFloorObjs[(u16)MgFloorObjNum++] = omAddObj(1, 16, 0, -1, treadmillGrill_InitStage);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer1);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer2);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer3);
+    MgPlayerObjs[(u16)MgPlayerNum++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer4);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    MgItemObjs[(u16)MgItemNum++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    D_800EB73C_minigame = 10.0f;
+    MgAccelDiv = 10.0f;
     WipeCreateIn(0xFF, 16);
     MgFlowInit(&treadmillGrill_FlowData);
-    D_800EB930_minigame = 53;
-    D_800EB932_minigame = 20;
+    MgFlowMusicNo = 53;
+    MgFlowMusicTime = 20;
     HmfLightDirSet(1, 86.0f, 45.0f, 74.0f);
     treadmillGrill_LoadFireballModels();
 }
@@ -68,8 +68,8 @@ void treadmillGrill_UpdateIntro(omObjData *obj) {
 
     if (WipeStatGet() == 0) {
         treadmillGrill_SetRimPositions(obj);
-        for (i = 0; i < (u16)D_800EC1B8_minigame; i++) {
-            part = D_800EBE70_minigame[i];
+        for (i = 0; i < (u16)MgItemNum; i++) {
+            part = MgItemObjs[i];
             part->trans.x = treadmillGrill_RimPositions[i].x;
             part->trans.y = treadmillGrill_RimPositions[i].y;
             part->trans.z = treadmillGrill_RimPositions[i].z;
@@ -114,11 +114,11 @@ void treadmillGrill_UpdateJudge(omObjData *obj) {
     omObjData *player;
     TGPlayerWork *work;
 
-    if (omPauseChk() + D_800D6A90_main != 0) {
+    if (omPauseChk() + omAllPauseF != 0) {
         return;
     }
     alive = 0;
-    for (i = 0; i < D_800EC280_minigame; i++) {
+    for (i = 0; i < MgPlayerNum; i++) {
         if (treadmillGrill_OutF[i] == 0) {
             alive++;
             winner = i;
@@ -144,20 +144,20 @@ void treadmillGrill_UpdateJudge(omObjData *obj) {
             }
             break;
         case 4:
-            if (D_800EB934_minigame == 1) {
+            if (mgWinMesF == 1) {
                 if ((u8)treadmillGrill_FlowData.resultType == 4) {
                     for (i = 0; i < 4; i++) {
-                        player = D_800EC598_minigame[i];
+                        player = MgPlayerObjs[i];
                         if (treadmillGrill_OutF[i] == 0) {
                             MgPlayerMotionForce(player, 0xE);
                         }
                     }
                 } else {
-                    player = D_800EC598_minigame[winner];
+                    player = MgPlayerObjs[winner];
                     MgPlayerMotionForce(player, 0xD);
                     work = player->data;
                     GwPlayer[work->player].bonusCoin += 10;
-                    CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
+                    CharVoicePlay(CharModelFileTbl[GwPlayer[work->player].chr][0] | 0x2F);
                 }
             }
             break;
@@ -166,10 +166,10 @@ void treadmillGrill_UpdateJudge(omObjData *obj) {
             obj->func = treadmillGrill_ExitAfterFade;
             break;
     }
-    for (i = 0; i < D_800EC280_minigame; i++) {
-        ((TGPlayerWork *)D_800EC598_minigame[i]->data)->camDir = CRot.y;
+    for (i = 0; i < MgPlayerNum; i++) {
+        ((TGPlayerWork *)MgPlayerObjs[i]->data)->camDir = CRot.y;
     }
-    if (D_800D530C_main == 1) {
+    if (omSysExitReq == 1) {
         WipeCreateOut(0, 0x14);
         HuAudSeqFadeOut(0x1E);
         HuAudFXFadeOutAll(0x1E);
@@ -200,10 +200,10 @@ void treadmillGrill_InitCamera(omObjData *obj) {
     Center.x = 0.0f;
     Center.y = 50.0f;
     Center.z = -350.0f;
-    func_800E147C_minigame(obj);
+    MgObjTiltStandSet(obj);
     MgObjBoxSet(obj, 0.0f, -1500.0f, -1500.0f, 1500.0f, 1500.0f);
     MgFloorSlowdownSet(obj, 0.2f);
-    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorGripSet(obj, MgAccelDiv);
     MgFloorTiltScaleSet(obj, 25.0f);
     work->unused04 = 0;
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
@@ -216,8 +216,8 @@ void treadmillGrill_InitCamera(omObjData *obj) {
 void treadmillGrill_InitStage(omObjData *obj) {
     TreadmillStageWork *work;
 
-    D_800D51FC_main = 1.0f;
-    D_800D5410_main = 1.0f;
+    Hu3DAmbColScale = 1.0f;
+    Hu3DMatColScale = 1.0f;
     obj->model[0] = ModelRead(0x360000, 0xAA9);
     obj->model[1] = ModelRead(0x360001, 0xAA9);
     obj->model[2] = ModelRead(0x360000, 0xAA9);
@@ -227,8 +227,8 @@ void treadmillGrill_InitStage(omObjData *obj) {
     obj->model[6] = ModelRead(0x360003, 0xA99);
     obj->model[7] = ModelRead(0x360004, 0xA99);
     obj->model[8] = ModelRead(0x360004, 0xA99);
-    D_800D51FC_main = 1.0f;
-    D_800D5410_main = 1.0f;
+    Hu3DAmbColScale = 1.0f;
+    Hu3DMatColScale = 1.0f;
     obj->model[9] = ModelRead(0x360006, 0x299);
     obj->model[10] = treadmillGrill_FireballModels[treadmillGrill_NextModel++];
     obj->model[11] = treadmillGrill_FireballModels[treadmillGrill_NextModel++];
@@ -274,7 +274,7 @@ void treadmillGrill_InitStage(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, -300.0f);
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, -600.0f);
     Hu3DModelPosSet(obj->model[3], 0.0f, 0.0f, -900.0f);
-    func_800E147C_minigame(obj);
+    MgObjTiltStandSet(obj);
     MgFloorSlowdownSet(obj, 0.3f);
     MgFloorTiltScaleSet(obj, 15.0f);
     MgObjScaleSet(obj, 1.0f, 1.0f, 1.0f);
@@ -298,13 +298,13 @@ void treadmillGrill_InitPlayer(omObjData *obj, s32 dirFile, s32 modelFile, s32 p
     s32 attr;
 
     attr = 0xA99;
-    D_800D51FC_main = 1.0f;
-    D_800D5410_main = 1.0f;
+    Hu3DAmbColScale = 1.0f;
+    Hu3DMatColScale = 1.0f;
     MgPlayerCreate(obj, dirFile, modelFile, playerNo, attr, attr);
     work = obj->data;
     chr = GwPlayer[work->player].chr;
-    D_800D51FC_main = 1.0f;
-    D_800D5410_main = 1.0f;
+    Hu3DAmbColScale = 1.0f;
+    Hu3DMatColScale = 1.0f;
     obj->model[3] = ModelRead3(3, 0x89D);
     obj->model[4] = ModelRead3(4, 0x89D);
     obj->model[6] = ModelRead3(5, 0x89D);
@@ -380,7 +380,7 @@ void treadmillGrill_CheckPlayerOut(omObjData *obj) {
             treadmillGrill_OutF[player] = 1;
             MgPlayerMotionForce(obj, 0x26);
             work->flags |= 0x400;
-            work->fallPhase = -D_800EB744_minigame;
+            work->fallPhase = -MgJumpSpeed;
             Hu3DModelAttrChange(obj->model[1], 4, 4);
             HuAudFXPlayPlayerChecked(0x39D, work->player);
             CharFXPlayPlayer(0x286, work->player);
@@ -388,10 +388,10 @@ void treadmillGrill_CheckPlayerOut(omObjData *obj) {
         }
     }
     if (GwPlayer[work->player].stat & 1) {
-        D_800D5558_main[work->pad] = treadmillGrill_ComSavePressed;
-        D_800CDA7C_main[work->pad] = treadmillGrill_ComSaveHeld;
-        D_800CBB6E_main[work->pad] = treadmillGrill_ComSaveStickX;
-        D_800D20A1_main[work->pad] = treadmillGrill_ComSaveStickY;
+        HuPadBtnDown[work->pad] = treadmillGrill_ComSavePressed;
+        HuPadBtn[work->pad] = treadmillGrill_ComSaveHeld;
+        HuPadStkX[work->pad] = treadmillGrill_ComSaveStickX;
+        HuPadStkY[work->pad] = treadmillGrill_ComSaveStickY;
     }
 }
 
@@ -400,7 +400,7 @@ const char treadmillGrill_EyesPartName[] = "c201_000-eyes";
 // Jumping and falling, landing on the belt or the ground with its sound.
 void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
     TGPlayerWork *work = obj->data;
-    omObjData *stage = D_800EC1C0_minigame[1];
+    omObjData *stage = MgFloorObjs[1];
     TGStageBounds *bounds;
     f32 phase;
     s32 sound;
@@ -418,15 +418,15 @@ void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
     work->dir = atan2df(*x - stage->trans.x, *z - stage->trans.z);
     work->speed = 25.0f;
     phase = work->fallPhase;
-    if (phase > D_800EB774_minigame) {
-        phase = D_800EB774_minigame;
+    if (phase > MgFallTimeMax) {
+        phase = MgFallTimeMax;
     }
     phaseSq = phase * phase;
     *y += work->fallPhase >= 0.0f ? phaseSq * -35.0f : phaseSq * 35.0f;
     // z is checked against maxX as well. maxZ is not used here.
     if (*x > bounds->minX && *x < bounds->maxX && *z > bounds->minZ && *z < bounds->maxX) {
         if (*y <= bounds->floorY) {
-            work->fallPhase = -D_800EB744_minigame;
+            work->fallPhase = -MgJumpSpeed;
             *y = bounds->floorY;
             switch (treadmillGrill_LandCount[work->player]) {
                 case 0:
@@ -450,7 +450,7 @@ void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
             treadmillGrill_LandCount[work->player]++;
         }
     } else if (*y <= 0.0f) {
-        work->fallPhase = -D_800EB744_minigame;
+        work->fallPhase = -MgJumpSpeed;
         *y = 0.0f;
         switch (treadmillGrill_LandCount[work->player]) {
             case 0:
@@ -473,7 +473,7 @@ void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
         HuAudFXPlayPlayerChecked(sound, work->player);
         treadmillGrill_LandCount[work->player]++;
     }
-    work->fallPhase += D_800EB748_minigame * 0.6f;
+    work->fallPhase += MgGravity * 0.6f;
     treadmillGrill_UpdateDust(obj, *x, *y, *z);
 }
 
@@ -514,35 +514,35 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
         work->dir = work->dir * 0.8f;
     }
     if (GwPlayer[work->player].stat & 1) {
-        treadmillGrill_ComSavePressed = D_800D5558_main[pad];
-        treadmillGrill_ComSaveHeld = D_800CDA7C_main[pad] & 0xFFFF;
-        treadmillGrill_ComSaveStickX = D_800CBB6E_main[pad];
-        treadmillGrill_ComSaveStickY = D_800D20A1_main[pad];
-        D_800D20A1_main[pad] = 0;
-        D_800CBB6E_main[pad] = 0;
-        D_800D5558_main[pad] = 0;
-        D_800CDA7C_main[pad] = 0;
+        treadmillGrill_ComSavePressed = HuPadBtnDown[pad];
+        treadmillGrill_ComSaveHeld = HuPadBtn[pad] & 0xFFFF;
+        treadmillGrill_ComSaveStickX = HuPadStkX[pad];
+        treadmillGrill_ComSaveStickY = HuPadStkY[pad];
+        HuPadStkY[pad] = 0;
+        HuPadStkX[pad] = 0;
+        HuPadBtnDown[pad] = 0;
+        HuPadBtn[pad] = 0;
         if (treadmillGrill_OutF[player] != 1) {
-            stage = D_800EC1C0_minigame[1];
+            stage = MgFloorObjs[1];
             bounds = stage->data;
             difficulty = GwPlayer[work->player].cpu_difficulty;
             treadmillGrill_GetLaneAt(obj->trans.x, obj->trans.z);
-            D_800D20A1_main[pad] = 0;
-            D_800CBB6E_main[pad] = 0;
-            D_800D5558_main[pad] = 0;
+            HuPadStkY[pad] = 0;
+            HuPadStkX[pad] = 0;
+            HuPadBtnDown[pad] = 0;
             margin = treadmillGrill_Widths[0] / 3.0f;
             if (treadmillGrill_ComAction[player] == 0x20 && work->fallPhase != 1000.0f) {
-                D_800CBB6E_main[pad] = treadmillGrill_ComStick[player][0];
-                D_800D20A1_main[pad] = treadmillGrill_ComStick[player][1];
-                D_800CDA7C_main[pad] |= 0x8000;
+                HuPadStkX[pad] = treadmillGrill_ComStick[player][0];
+                HuPadStkY[pad] = treadmillGrill_ComStick[player][1];
+                HuPadBtn[pad] |= 0x8000;
                 for (i = 0; i < 4; i++) {
                     if (treadmillGrill_OutF[i] != 1)
                         if (i != player) {
-                            other = D_800EC598_minigame[i];
+                            other = MgPlayerObjs[i];
                             x = other->trans.x - obj->trans.x;
                             z = other->trans.z - obj->trans.z;
                             if (HuSqrtf(x * x + z * z) < 2.0f * work->radius) {
-                                D_800D5558_main[pad] |= 0x2000;
+                                HuPadBtnDown[pad] |= 0x2000;
                             }
                         }
                 }
@@ -569,29 +569,29 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                 }
                 edgeAction = 0;
                 if (x < f) {
-                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[difficulty] * 60.0f;
+                    HuPadStkX[pad] = treadmillGrill_ComStickScale[difficulty] * 60.0f;
                     edgeAction = 4;
-                    treadmillGrill_ComStick[player][0] = D_800CBB6E_main[pad];
+                    treadmillGrill_ComStick[player][0] = HuPadStkX[pad];
                 } else if (maxX < x) {
-                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[difficulty] * -60.0f;
+                    HuPadStkX[pad] = treadmillGrill_ComStickScale[difficulty] * -60.0f;
                     edgeAction = 4;
-                    treadmillGrill_ComStick[player][0] = D_800CBB6E_main[pad];
+                    treadmillGrill_ComStick[player][0] = HuPadStkX[pad];
                 }
                 if (z < minZ) {
-                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[difficulty] * -60.0f;
+                    HuPadStkY[pad] = treadmillGrill_ComStickScale[difficulty] * -60.0f;
                     edgeAction = 8;
-                    treadmillGrill_ComStick[player][1] = D_800D20A1_main[pad];
+                    treadmillGrill_ComStick[player][1] = HuPadStkY[pad];
                 } else if (maxZ < z) {
-                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[difficulty] * 60.0f;
+                    HuPadStkY[pad] = treadmillGrill_ComStickScale[difficulty] * 60.0f;
                     edgeAction = 8;
-                    treadmillGrill_ComStick[player][1] = D_800D20A1_main[pad];
+                    treadmillGrill_ComStick[player][1] = HuPadStkY[pad];
                 }
                 if (edgeAction != 0) {
                     treadmillGrill_ComAction[player] = edgeAction;
                     if (treadmillGrill_ComTimer[player] > 60) {
                         f = treadmillGrill_ComChance[difficulty] / 4.0f;
                         if ((f32)(rand8() & 0xFF) <= f) {
-                            D_800D5558_main[pad] |= 0x8000;
+                            HuPadBtnDown[pad] |= 0x8000;
                             treadmillGrill_ComAction[player] = 0x20;
                             treadmillGrill_ComTimer[player] = 0;
                         }
@@ -649,8 +649,8 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                             move.z = obj->trans.z - treadmillGrill_FireballPos[bestIdx].z;
                             HuVecNormalizeCheck(&move);
                         }
-                        D_800CBB6E_main[pad] = move.x * 60.0f * treadmillGrill_ComStickScale[difficulty];
-                        D_800D20A1_main[pad] = -move.z * 60.0f * treadmillGrill_ComStickScale[difficulty];
+                        HuPadStkX[pad] = move.x * 60.0f * treadmillGrill_ComStickScale[difficulty];
+                        HuPadStkY[pad] = -move.z * 60.0f * treadmillGrill_ComStickScale[difficulty];
                         treadmillGrill_ComAction[player] = 2;
                     } else {
                         bestIdx = -1;
@@ -659,7 +659,7 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                             for (i = 0; i < 4; i++) {
                                 if (treadmillGrill_OutF[i] != 1)
                                     if (i != player) {
-                                        other = D_800EC598_minigame[i];
+                                        other = MgPlayerObjs[i];
                                         x = obj->trans.x - other->trans.x;
                                         dy = obj->trans.y - other->trans.y;
                                         z = obj->trans.z - other->trans.z;
@@ -671,21 +671,21 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                                         if (dy < 2.0f * work->radius + 80.0f) {
                                             rot = work->dir;
                                             if (MgDirDot(x, z, sindf(rot), cosdf(rot)) < -0.8f) {
-                                                D_800D5558_main[pad] = 0x4000;
+                                                HuPadBtnDown[pad] = 0x4000;
                                                 treadmillGrill_ComAction[player] = 0x10;
                                                 break;
                                             }
                                         }
                                     }
                             }
-                            if (bestIdx != -1 && D_800D5558_main[pad] == 0) {
-                                other = D_800EC598_minigame[bestIdx];
+                            if (bestIdx != -1 && HuPadBtnDown[pad] == 0) {
+                                other = MgPlayerObjs[bestIdx];
                                 move.x = obj->trans.x - other->trans.x;
                                 move.y = 0.0f;
                                 move.z = obj->trans.z - other->trans.z;
                                 HuVecNormalizeCheck(&move);
-                                D_800CBB6E_main[pad] = -move.x * 60.0f * treadmillGrill_ComStickScale[difficulty];
-                                D_800D20A1_main[pad] = move.z * 60.0f * treadmillGrill_ComStickScale[difficulty];
+                                HuPadStkX[pad] = -move.x * 60.0f * treadmillGrill_ComStickScale[difficulty];
+                                HuPadStkY[pad] = move.z * 60.0f * treadmillGrill_ComStickScale[difficulty];
                                 treadmillGrill_ComAction[player] = 0x10;
                             }
                         }
@@ -695,7 +695,7 @@ void treadmillGrill_UpdateComInput(omObjData *obj) {
                                 if (treadmillGrill_ComTimer[player] > 60) {
                                     f = treadmillGrill_ComChance[difficulty] / 4.0f;
                                     if ((f32)(rand8() & 0xFF) <= f) {
-                                        D_800D5558_main[pad] |= 0x8000;
+                                        HuPadBtnDown[pad] |= 0x8000;
                                         treadmillGrill_ComAction[player] = 0x20;
                                         treadmillGrill_ComTimer[player] = 0;
                                     }
@@ -720,8 +720,8 @@ void treadmillGrill_InitPlayer1(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[0].chr;
-    s32 modelFile = D_800A1790_main[chr][0];
-    s32 dirFile = D_800A178C_main[chr][0];
+    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 0, 0, 250.0f, -500.0f);
     ext = obj->data;
@@ -738,8 +738,8 @@ void treadmillGrill_InitPlayer2(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[1].chr;
-    s32 modelFile = D_800A1790_main[chr][0];
-    s32 dirFile = D_800A178C_main[chr][0];
+    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 1, 0, 250.0f, -300.0f);
     ext = obj->data;
@@ -758,8 +758,8 @@ void treadmillGrill_InitPlayer3(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[2].chr;
-    s32 modelFile = D_800A1790_main[chr][0];
-    s32 dirFile = D_800A178C_main[chr][0];
+    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 2, 0, 250.0f, -300.0f);
     ext = obj->data;
@@ -778,8 +778,8 @@ void treadmillGrill_InitPlayer4(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[3].chr;
-    s32 modelFile = D_800A1790_main[chr][0];
-    s32 dirFile = D_800A178C_main[chr][0];
+    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 3, 0, 250.0f, -300.0f);
     ext = obj->data;
@@ -800,8 +800,8 @@ void treadmillGrill_LoadFireballModels(void) {
     s32 i;
     s16 model;
 
-    D_800D51FC_main = 1.0f;
-    D_800D5410_main = 1.0f;
+    Hu3DAmbColScale = 1.0f;
+    Hu3DMatColScale = 1.0f;
     // 0xA008A is a fireball with eyes
     data = DataRead(0xA008A);
     treadmillGrill_FireballModels[0] = Hu3DModelCreate(data, 0xAC1);
@@ -833,8 +833,8 @@ void treadmillGrill_LoadFireballModels(void) {
         treadmillGrill_FireballModels[i] = model;
     }
     HuMemMemoryFreePerm(data);
-    D_800D51FC_main = 1.0f;
-    D_800D5410_main = 1.0f;
+    Hu3DAmbColScale = 1.0f;
+    Hu3DMatColScale = 1.0f;
 }
 
 // Grows and ends the dust puffs started behind a player.
@@ -899,7 +899,7 @@ void treadmillGrill_InitRimObj(omObjData *obj) {
 
 // Moves an edge fireball along the edge and makes it pulse.
 void treadmillGrill_UpdateRimObj(omObjData *obj) {
-    omObjData *player = D_800EC1C0_minigame[1];
+    omObjData *player = MgFloorObjs[1];
     TreadmillRimWork *work = obj->data;
     f32 scale;
 
@@ -924,7 +924,7 @@ void treadmillGrill_SetRimPositions(omObjData *obj) {
     f32 width;
 
     width = 2.0f * (treadmillGrill_Widths[0] + 600.0f) + 2000.0f;
-    step = width / ((u16)D_800EC1B8_minigame - 1);
+    step = width / ((u16)MgItemNum - 1);
     treadmillGrill_RimPath[0].x = sindf(treadmillGrill_RimPhase) * (step / 2.0f) + obj->trans.x + 0.0f;
     treadmillGrill_RimPath[0].y = 50.0f;
     treadmillGrill_RimPath[0].z = 350.0f;
@@ -1134,7 +1134,7 @@ void treadmillGrill_UpdateStage(omObjData *obj) {
     Hu3DModelTexScrollSet(obj->model[2], treadmillGrill_BeltScroll[2], 0.0f, 0x20, 0x40);
     Hu3DModelTexScrollSet(obj->model[3], treadmillGrill_BeltScroll[3], 0.0f, 0x20, 0x40);
     treadmillGrill_SetBeltWidth(obj);
-    if (omPauseChk() + D_800D6A90_main != 0) {
+    if (omPauseChk() + omAllPauseF != 0) {
         return;
     }
     if (MgFlowStateGet() == 0) {
@@ -1176,15 +1176,15 @@ void treadmillGrill_UpdateStage(omObjData *obj) {
             if (++treadmillGrill_ShrinkWait == 300) {
                 treadmillGrill_StartShrink();
                 for (i = 0; i < 4; i++) {
-                    work = D_800EC598_minigame[i]->data;
+                    work = MgPlayerObjs[i]->data;
                     if (treadmillGrill_OutF[i] == 0) {
                         omVibrate(work->player, 20, 0, 20);
                     }
                 }
             }
         }
-        for (i = 0; i < D_800EC280_minigame; i++) {
-            player = D_800EC598_minigame[i];
+        for (i = 0; i < MgPlayerNum; i++) {
+            player = MgPlayerObjs[i];
             work = player->data;
             if (treadmillGrill_OutF[i] == 0 && work->floorBox == 1) {
                 lane = treadmillGrill_GetLaneAt(player->trans.x, player->trans.z);
@@ -1358,7 +1358,7 @@ void treadmillGrill_SetBeltWidth(omObjData *obj) {
             group = &hmf->groups[j];
             if (group->kind == 0x7F) {
                 for (k = 0; k < group->count; k++) {
-                    dst = &hmf->drawVerts[D_800D2008_main][group->vert[k]];
+                    dst = &hmf->drawVerts[Hu3DBufNo][group->vert[k]];
                     src = &hmf->verts[group->vert[k]];
                     if (src->x > 0) {
                         dst->x = treadmillGrill_Widths[i] * 0.5f;
@@ -1368,7 +1368,7 @@ void treadmillGrill_SetBeltWidth(omObjData *obj) {
                 }
             } else {
                 for (k = 0; k < group->count; k++) {
-                    dst = &hmf->drawVerts[D_800D2008_main][group->vert[k]];
+                    dst = &hmf->drawVerts[Hu3DBufNo][group->vert[k]];
                     src = &hmf->verts[group->vert[k]];
                     dst->x = src->x * scale;
                 }

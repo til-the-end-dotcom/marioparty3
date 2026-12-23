@@ -865,7 +865,7 @@ void duelResult_PlayResults(void) {
                 n = 0;
                 while (TRUE) {
                     for (i = 0; i < 2; i++) {
-                        if (!(GwPlayer[i].stat & 1) && (D_800C9520_main[GwPlayer[i].pad] & 0xC000)) {
+                        if (!(GwPlayer[i].stat & 1) && (ContBtnDown[GwPlayer[i].pad] & 0xC000)) {
                             break;
                         }
                     }
@@ -1144,7 +1144,7 @@ void duelResult_PlayResults(void) {
     if (i != 2) {
         while (TRUE) {
             for (i = 0; i < 2; i++) {
-                if (!(GwPlayer[i].stat & 1) && (D_800C9520_main[GwPlayer[i].pad] & 0xD000)) {
+                if (!(GwPlayer[i].stat & 1) && (ContBtnDown[GwPlayer[i].pad] & 0xD000)) {
                     break;
                 }
             }
@@ -1162,7 +1162,7 @@ void duelResult_PlayResults(void) {
 void duelResult_MainProc(void) {
     duelResult_PlayOpening();
     duelResult_PlayResults();
-    D_800D530C_main = 1;
+    omSysExitReq = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -1203,7 +1203,7 @@ void duelResult_UpdateExit(void) {
 
 // Waits for the results to finish, then fades out.
 void duelResult_UpdateWatchEnd(omObjData *obj) {
-    if (D_800D530C_main != 0) {
+    if (omSysExitReq != 0) {
         WipeCreateOut(2, 20);
         HuSndSeFadeOutAll(40);
         obj->func = duelResult_UpdateExit;

@@ -69,7 +69,7 @@ typedef struct BeatSprInfo {
     /* 0x06 */ s16 cel;
     /* 0x08 */ char unk08[0x1C];
 } BeatSprInfo; // sizeof 0x24
-extern BeatSprInfo *D_800CBB60_main;
+extern BeatSprInfo *HmfSprData;
 
 typedef struct BeatSprOffset {
     /* 0x00 */ s16 x;
@@ -118,13 +118,13 @@ void HuSprPosSet(s16 group, s16 member, s16 arg2, s16 arg3);
 extern s16 theBeatGoesOn_BackGrp;
 
 extern s16 theBeatGoesOn_HitFxModels[];
-extern omObjData *D_800EC598_minigame[];
+extern omObjData *MgPlayerObjs[];
 extern omObjData *theBeatGoesOn_DrummerObj;
-extern u8 D_800EBEB0_minigame[];
+extern u8 MgFaceList[];
 extern s8 theBeatGoesOn_StartOrderNo;
-extern s16 D_800EBE28_minigame;
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
+extern s16 MgFloorObjNum;
+extern s16 MgItemNum;
+extern s16 MgPlayerNum;
 extern BeatGoesOnFlowData theBeatGoesOn_FlowData;
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
@@ -157,10 +157,10 @@ void HmfSprFrameSet(s16, s32);
 void theBeatGoesOn_DancerUpdate(omObjData *);
 
 extern s8 theBeatGoesOn_DancerPose;
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 void theBeatGoesOn_TorchPlace(omObjData *obj);
 Vec *theBeatGoesOn_DirGet(Vec *out, Vec *a, Vec *b);
-#define BG_ANIM_DONE(mdl) (HmfModelData[mdl].unk40 >= D_800CCF58_main[HmfModelData[mdl].unk02].unk02 - 2.0f)
+#define BG_ANIM_DONE(mdl) (HmfModelData[mdl].unk40 >= Hu3DMotionData[HmfModelData[mdl].unk02].unk02 - 2.0f)
 
 extern s32 theBeatGoesOn_BackY;
 extern u16 theBeatGoesOn_RowSprites[2];
@@ -180,13 +180,13 @@ void theBeatGoesOn_OvlEntry(void) {
     u16 model;
 
     Hu3DAnimInit(32);
-    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(MgFaceList, 0x40);
     HmfSprInit(0x40);
     omInitObjMan(32, 0);
     omSysObjInit();
-    D_800EC1B8_minigame = 0;
-    D_800EC280_minigame = 0;
-    D_800EBE28_minigame = 0;
+    MgItemNum = 0;
+    MgPlayerNum = 0;
+    MgFloorObjNum = 0;
     func_800E1804_minigame();
     theBeatGoesOn_CameraSet();
     theBeatGoesOn_FlowDataInit(&theBeatGoesOn_FlowData);
@@ -210,7 +210,7 @@ void theBeatGoesOn_OvlEntry(void) {
     omSetStatBit(obj, 0xA0);
     theBeatGoesOn_StartOrderNo = (rand8() & 0xFF) * 3U >> 5;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[i] = omAddObj(2, 7, 10, -1, theBeatGoesOn_PlayerInit);
+        MgPlayerObjs[i] = omAddObj(2, 7, 10, -1, theBeatGoesOn_PlayerInit);
     }
     for (i = 0; i < 5; i++) {
         omSetStatBit(omAddObj(3, 4, 2, -1, theBeatGoesOn_DancerInit), 0xA0);
@@ -371,8 +371,8 @@ void theBeatGoesOn_CameraToDrummer(f32 frames) {
     HuSprPosSet(theBeatGoesOn_BackGrp, 0, 160, screen.y + -50.0f);
 }
 
-extern u8 D_800D6A90_main;
-extern u16 D_800A1906_main;
+extern u8 omAllPauseF;
+extern u16 HuAudStat;
 extern s32 theBeatGoesOn_ExitTimer;
 extern s32 theBeatGoesOn_ResultTimer;
 extern s8 theBeatGoesOn_QuitF;
@@ -390,12 +390,12 @@ void theBeatGoesOn_GameUpdate(omObjData *gameObj) {
     omObjData *obj;
     s32 i;
 
-    if (omPauseChk() + D_800D6A90_main != 0) {
+    if (omPauseChk() + omAllPauseF != 0) {
         return;
     }
-    if (theBeatGoesOn_QuitF == 0 && D_800D530C_main == 1) {
+    if (theBeatGoesOn_QuitF == 0 && omSysExitReq == 1) {
         HuAudFXStopAll();
-        if (!(D_800A1906_main & 4)) {
+        if (!(HuAudStat & 4)) {
             HuAudSeqFadeOut(30);
         } else {
             HuAudSeqStop();
@@ -421,7 +421,7 @@ void theBeatGoesOn_GameUpdate(omObjData *gameObj) {
             if (theBeatGoesOn_ResultTimer == 0) {
                 HuAudFXFadeOutAll(30);
                 if (theBeatGoesOn_FlowResult[0] == 0) {
-                    obj = D_800EC598_minigame[theBeatGoesOn_FlowResult[0x12]];
+                    obj = MgPlayerObjs[theBeatGoesOn_FlowResult[0x12]];
                     Hu3DModelAttrChange(obj->model[3], 4, 4);
                     Hu3DModelAttrChange(obj->model[4], 4, 4);
                     Hu3DModelAttrChange(obj->model[5], 4, 4);
@@ -429,7 +429,7 @@ void theBeatGoesOn_GameUpdate(omObjData *gameObj) {
             } else if (theBeatGoesOn_ResultTimer == 30) {
                 if (theBeatGoesOn_FlowResult[0] == 4) {
                     for (i = 0; i < 4; i++) {
-                        obj = D_800EC598_minigame[i];
+                        obj = MgPlayerObjs[i];
                         if (obj->work[0] == PLAYER_OUT) {
                             Hu3DModelAttrChange(obj->model[6], 4, 4);
                         } else {
@@ -461,7 +461,7 @@ void theBeatGoesOn_GameUpdate(omObjData *gameObj) {
         case 5:
             if (theBeatGoesOn_ExitTimer == 0) {
                 WipeCreateOut(0, 20);
-            } else if (WipeStatGet() == 0 && !(D_800A1906_main & 4)) {
+            } else if (WipeStatGet() == 0 && !(HuAudStat & 4)) {
                 omOvlReturnEx(1);
             }
             theBeatGoesOn_ExitTimer++;
@@ -493,7 +493,7 @@ void theBeatGoesOn_DancerInit(omObjData *obj) {
         model = HmfSprModelLink(theBeatGoesOn_DancerCalmSpr, 0x10);
     }
     HmfSprFrameSet(model, theBeatGoesOn_DancerNo & 7);
-    work->info = &D_800CBB60_main[model];
+    work->info = &HmfSprData[model];
     obj->model[1] = work->info->model;
     obj->trans.x = sindf(theBeatGoesOn_DancerNo * 45.0f - 90.0f) * 160.0f;
     obj->trans.y = 40.0f;
@@ -505,14 +505,14 @@ void theBeatGoesOn_DancerInit(omObjData *obj) {
     } else {
         model = HmfSprModelLink(theBeatGoesOn_DancerReadySpr, 0x10);
     }
-    obj->model[0] = D_800CBB60_main[model].model;
+    obj->model[0] = HmfSprData[model].model;
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     if (theBeatGoesOn_DancerNo == 0) {
         model = theBeatGoesOn_DancerThrowSpr = SprModelRead(0x410002, 0, 0x10);
     } else {
         model = HmfSprModelLink(theBeatGoesOn_DancerThrowSpr, 0x10);
     }
-    obj->model[2] = D_800CBB60_main[model].model;
+    obj->model[2] = HmfSprData[model].model;
     Hu3DModelAttrChange(obj->model[2], 4, 4);
     model = obj->model[3] = ModelRead3(0x410003, 0xAA9);
     if (theBeatGoesOn_DancerNo == 0) {
@@ -605,7 +605,7 @@ void theBeatGoesOn_DancerUpdate(omObjData *obj) {
             work->angle = 0.0f;
             break;
         case DANCER_THROW:
-            if ((u16)omPauseChk() + D_800D6A90_main != 0) {
+            if ((u16)omPauseChk() + omAllPauseF != 0) {
                 break;
             }
             if (work->timer < work->delay) {
@@ -647,11 +647,11 @@ void theBeatGoesOn_DancerUpdate(omObjData *obj) {
                 work->timer = 29;
                 if (work->id == 4) {
                     for (i = 0; i < 4; i++) {
-                        if (D_800EC598_minigame[i]->work[0] == PLAYER_WAIT_TORCHES) {
+                        if (MgPlayerObjs[i]->work[0] == PLAYER_WAIT_TORCHES) {
                             break;
                         }
                     }
-                    D_800EC598_minigame[i]->work[0] = PLAYER_KNOCKED;
+                    MgPlayerObjs[i]->work[0] = PLAYER_KNOCKED;
                 }
             } else if (work->timer > work->delay + 28) {
                 work->pos.y -= 2.0f;
@@ -826,7 +826,7 @@ void theBeatGoesOn_DrummerUpdate(omObjData *obj) {
             }
             cnt->noteTimer++;
         }
-        if (HmfModelData[obj->model[0]].unk40 == D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f) {
+        if (HmfModelData[obj->model[0]].unk40 == Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f) {
             if (obj->work[0] == DRUMMER_PLAY_A) {
                 Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[1], 1.0f);
@@ -919,7 +919,7 @@ typedef struct BeatSetupData {
 typedef struct BeatPosTbl {
     Vec v[4];
 } BeatPosTbl;
-extern s32 D_800A178C_main[][6];
+extern s32 CharModelFileTbl[][6];
 extern u8 theBeatGoesOn_StartSpotOrders[][4];
 extern const BeatPosTbl theBeatGoesOn_LilyPadSpots;
 extern s8 theBeatGoesOn_PlayerNo;
@@ -937,8 +937,8 @@ void theBeatGoesOn_PlayerInit(omObjData *obj) {
     s32 m3;
 
     chr = GwPlayer[theBeatGoesOn_PlayerNo].chr;
-    m0 = D_800A178C_main[chr][0];
-    m3 = D_800A178C_main[chr][3];
+    m0 = CharModelFileTbl[chr][0];
+    m3 = CharModelFileTbl[chr][3];
     MgShadowTypeSet(1);
     MgPlayerCreate(obj, m0, m3, (u16)theBeatGoesOn_PlayerNo, 0x2C9, 0x2D9);
     data = obj->data;
@@ -1021,11 +1021,11 @@ extern s8 theBeatGoesOn_AllCheerF;
 extern s32 theBeatGoesOn_MoveTimer;
 extern f32 theBeatGoesOn_KnockAngle;
 extern u8 theBeatGoesOn_FlowResult[];
-extern s16 D_800EB934_minigame;
+extern s16 mgWinMesF;
 omObjData *CharVoicePlay(u32);
 #define BG_FABS(x) ((x) > 0.0f ? (x) : 0.0f - (x))
 #define BG_ABS(x) ((x) < 0 ? -(x) : (x))
-extern u16 D_800A1906_main;
+extern u16 HuAudStat;
 void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, s32);
 void MgFlowStateSet(s8);
 s32 theBeatGoesOn_PlayerButtonGet(BeatGoesOnObjData *);
@@ -1053,11 +1053,11 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
         return;
     }
     i = 0;
-    if (D_800EC598_minigame[0]->work[0] != PLAYER_MOVE_ROUND && D_800EC598_minigame[1]->work[0] != PLAYER_MOVE_ROUND && D_800EC598_minigame[2]->work[0] != PLAYER_MOVE_ROUND && D_800EC598_minigame[3]->work[0] != PLAYER_MOVE_ROUND) {
+    if (MgPlayerObjs[0]->work[0] != PLAYER_MOVE_ROUND && MgPlayerObjs[1]->work[0] != PLAYER_MOVE_ROUND && MgPlayerObjs[2]->work[0] != PLAYER_MOVE_ROUND && MgPlayerObjs[3]->work[0] != PLAYER_MOVE_ROUND) {
         theBeatGoesOn_MovingF = 0;
     } else {
         for (i = 0; i < 4; i++) {
-            if (D_800EC598_minigame[i]->work[0] == PLAYER_MOVE_ROUND) {
+            if (MgPlayerObjs[i]->work[0] == PLAYER_MOVE_ROUND) {
                 theBeatGoesOn_MovingF = 1;
                 break;
             }
@@ -1176,7 +1176,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     }
                 }
                 if (obj->work[1] == 5 || obj->work[1] == 3 || obj->work[1] == 4) {
-                    if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                         obj->work[1] = 0;
@@ -1198,7 +1198,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 break;
             case PLAYER_NOTE_DONE:
                 theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
-                if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[1] = 0;
@@ -1208,16 +1208,16 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     if (theBeatGoesOn_SequenceLength == theBeatGoesOn_SequenceStep) {
                         if (theBeatGoesOn_SequenceLength + 1 == 16) {
                             for (i = 0; i < 4; i++) {
-                                o = D_800EC598_minigame[i];
+                                o = MgPlayerObjs[i];
                                 if (o->work[0] != PLAYER_OUT) {
                                     o->work[0] = PLAYER_ALL_PASSED;
                                     tm->timer = 0;
                                 }
                             }
                         } else {
-                            if (obj->work[1] == 0 || !(HmfModelData[obj->model[0]].unk40 < D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f)) {
+                            if (obj->work[1] == 0 || !(HmfModelData[obj->model[0]].unk40 < Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f)) {
                                 for (i = 0; i < 4; i++) {
-                                    o = D_800EC598_minigame[i];
+                                    o = MgPlayerObjs[i];
                                     if (o->work[0] != PLAYER_OUT) {
                                         o->work[0] = PLAYER_MOVE_ROUND;
                                         theBeatGoesOn_KnockedF = 0;
@@ -1250,7 +1250,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 obj->work[0] = PLAYER_WAIT_TORCHES;
                 break;
             case PLAYER_WAIT_TORCHES:
-                if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                     Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 } else if (HmfModelData[obj->model[0]].unk40 == 10.0f) {
                     Hu3DModelAttrChange(obj->model[3], 4, 4);
@@ -1274,10 +1274,10 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                         Hu3DModelAttrChange(theBeatGoesOn_HitFxModels[i], 4, 4);
                     }
                     for (i = 0; i < 4; i++) {
-                        if (obj == D_800EC598_minigame[i]) {
+                        if (obj == MgPlayerObjs[i]) {
                             obj->work[0] = PLAYER_OUT;
                         } else {
-                            o = D_800EC598_minigame[i];
+                            o = MgPlayerObjs[i];
                             if (o->work[0] != PLAYER_OUT) {
                                 o->work[0] = PLAYER_MOVE_ROUND;
                                 theBeatGoesOn_KnockedF = 1;
@@ -1300,7 +1300,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     omVibrate(d->playerNo, 2, 2, 20);
                 } else if (obj->trans.x < -200.0f && theBeatGoesOn_PlayersLeft == 1) {
                     for (i = 0; i < 4; i++) {
-                        if (D_800EC598_minigame[i]->work[0] == PLAYER_STEP_UP) {
+                        if (MgPlayerObjs[i]->work[0] == PLAYER_STEP_UP) {
                             theBeatGoesOn_FlowResult[0] = 0;
                             theBeatGoesOn_FlowResult[0x12] = i;
                             theBeatGoesOn_FlowResult[0x13] = 0xFF;
@@ -1343,7 +1343,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     break;
                 }
                 if (tm->timer == 30) {
-                    if (theBeatGoesOn_PlayersLeft >= 2 && !(D_800A1906_main & 2)) {
+                    if (theBeatGoesOn_PlayersLeft >= 2 && !(HuAudStat & 2)) {
                         HuAudSeqPlay(0x40);
                     }
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
@@ -1435,7 +1435,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 break;
             case PLAYER_WINNER:
                 MgFlowStateSet(4);
-                if (D_800EB934_minigame != 0) {
+                if (mgWinMesF != 0) {
                     HuCharTexAnimLoad(obj->model[0], 1, GwPlayer[d->playerNo].chr, HuCharDataIdGet(GwPlayer[d->playerNo].chr, 0xA5));
                     switch (GwPlayer[d->playerNo].chr) {
                         case 0:
@@ -1476,7 +1476,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
             case PLAYER_ALL_PASSED:
                 theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
                 if (obj->work[1] == 3 || obj->work[1] == 4 || obj->work[1] == 5) {
-                    if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                         Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -1488,10 +1488,10 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 }
                 if (theBeatGoesOn_AllCheerF != 0 && tm->timer == 60) {
                     for (i = 0; i < 4; i++) {
-                        if (D_800EC598_minigame[i]->work[1] == 0) {
-                            Hu3DMotionShiftSet(D_800EC598_minigame[i]->model[0], HmfModelData[D_800EC598_minigame[i]->motion[9]].unk02, 0, 1, 2);
-                            Hu3DMotionSpeedSet(D_800EC598_minigame[i]->model[0], 1.0f);
-                            D_800EC598_minigame[i]->work[1] = 2;
+                        if (MgPlayerObjs[i]->work[1] == 0) {
+                            Hu3DMotionShiftSet(MgPlayerObjs[i]->model[0], HmfModelData[MgPlayerObjs[i]->motion[9]].unk02, 0, 1, 2);
+                            Hu3DMotionSpeedSet(MgPlayerObjs[i]->model[0], 1.0f);
+                            MgPlayerObjs[i]->work[1] = 2;
                         }
                     }
                     theBeatGoesOn_AllCheerF = 0;
@@ -1502,7 +1502,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     MgFlowStateSet(3);
                 } else {
                     if (tm->timer > 60) {
-                        if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                        if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                             Hu3DMotionAttrChange(obj->model[0], 2, 1);
                         }
                     }
@@ -1523,7 +1523,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 theBeatGoesOn_CameraPullBack(240.0f);
                 break;
             case PLAYER_CHEER:
-                if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                     Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 }
                 break;
@@ -1538,7 +1538,7 @@ s32 theBeatGoesOn_PlayerButtonGet(BeatGoesOnObjData *data) {
     u8 roll;
 
     if (!(GwPlayer[data->playerNo].stat & 1)) {
-        return D_800D5558_main[data->pad];
+        return HuPadBtnDown[data->pad];
     }
     if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength && (u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0) {
         button = theBeatGoesOn_NoteRandom(theBeatGoesOn_SequenceStep);
@@ -1615,7 +1615,7 @@ void theBeatGoesOn_NoteShow(u16 button) {
 void theBeatGoesOn_DrumHitUpdate(omObjData *obj, s8 *button) {
     BeatGoesOnObjData *data = obj->data;
 
-    if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f && obj->work[2] == 0) {
+    if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f && obj->work[2] == 0) {
         if (obj->work[0] == PLAYER_NOTE_DONE) {
             omVibrate(data->playerNo, 5, 0, 5);
         } else if (obj->work[0] == PLAYER_MISS) {
@@ -1735,11 +1735,11 @@ void theBeatGoesOn_WaterInit(omObjData *obj) {
 }
 
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
-extern u8 D_800D6A90_main;
+extern u8 omAllPauseF;
 
 // Scroll the water.
 void theBeatGoesOn_WaterUpdate(omObjData *obj) {
-    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + omAllPauseF == 0) {
         theBeatGoesOn_WaterScroll += 0.2f;
     }
     Hu3DModelObjTexScrollSet(obj->model[0], 0.0f, theBeatGoesOn_WaterScroll, theBeatGoesOn_WaterTexSize.w, theBeatGoesOn_WaterTexSize.h, "m232_001c-cube7", 0);
@@ -1864,7 +1864,7 @@ void theBeatGoesOn_BarUpdate(omObjData *obj) {
     f32 scale;
     f32 scale2;
 
-    if (omPauseChk() + D_800D6A90_main != 0) {
+    if (omPauseChk() + omAllPauseF != 0) {
         espDispOff(theBeatGoesOn_CursorSprite);
         espDispOff(theBeatGoesOn_NewNoteSprite);
         espDispOff(theBeatGoesOn_MissSprite);

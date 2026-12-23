@@ -95,7 +95,7 @@ extern const ThwompF4 thwompPull_WinJumpShiftZ;
 extern const ThwompS8 thwompPull_ChrIndexTbl;
 
 void Hu3DMotionBakeKill(s32);
-extern s16 D_800EB934_minigame;
+extern s16 mgWinMesF;
 extern ThwompResult thwompPull_Result;
 extern u32 thwompPull_WinJumpTimer;
 extern f32 thwompPull_WinX[3];
@@ -163,7 +163,7 @@ void thwompPull_OvlEntry(void) {
     HmfSprInit(0x20);
     omInitObjMan(50, 0);
     omSysObjInit();
-    D_800CD280_main = 1;
+    Hu3DBGColorF = 1;
     omCameraInit(2);
     omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 140.0f, 240.0f);
@@ -284,7 +284,7 @@ void thwompPull_GameUpdate(void) {
     MgFlowUpdate();
     switch (thwompPull_State) {
         case THWOMP_INTRO:
-            if (thwompPull_StateTimer == 1 && thwompPull_ExitF == 0 && D_800D530C_main == 0) {
+            if (thwompPull_StateTimer == 1 && thwompPull_ExitF == 0 && omSysExitReq == 0) {
                 HuAudFXPlay(0x335);
             }
             if (MgFlowStateGet() == 1) {
@@ -293,7 +293,7 @@ void thwompPull_GameUpdate(void) {
             }
             break;
         case THWOMP_START:
-            if (thwompPull_StateTimer == 31 && thwompPull_ExitF == 0 && D_800D530C_main == 0) {
+            if (thwompPull_StateTimer == 31 && thwompPull_ExitF == 0 && omSysExitReq == 0) {
                 HuAudSeqPlay(0x2E);
             }
             if (MgFlowStateGet() == 2) {
@@ -406,7 +406,7 @@ void thwompPull_GameUpdate(void) {
                     thwompPull_WinJumpTimer += (thwompPull_WinJumpTimer != 99);
                 }
             }
-            if (D_800EB934_minigame != 0) {
+            if (mgWinMesF != 0) {
                 chrFaceTbl = thwompPull_ChrIndexTbl;
 
                 if (thwompPull_WinSide == SIDE_SOLO) {
@@ -458,17 +458,17 @@ void thwompPull_GameUpdate(void) {
             }
             break;
     }
-    if (_CheckFlag(0xF) && D_800D530C_main == 0 && thwompPull_QuitTimer == 0 && thwompPull_State == 2U) {
+    if (_CheckFlag(0xF) && omSysExitReq == 0 && thwompPull_QuitTimer == 0 && thwompPull_State == 2U) {
         for (j = 0; j < 2; j++) {
-            if (thwompPull_Players[j]->cpuLevel == -1 && (D_800D5558_main[thwompPull_Players[j]->pad] & 0x10)) {
+            if (thwompPull_Players[j]->cpuLevel == -1 && (HuPadBtnDown[thwompPull_Players[j]->pad] & 0x10)) {
                 thwompPull_QuitTimer = 1;
             }
         }
     }
-    if (thwompPull_ExitF == 0 && D_800D530C_main == 0 && thwompPull_QuitTimer == 0) {
+    if (thwompPull_ExitF == 0 && omSysExitReq == 0 && thwompPull_QuitTimer == 0) {
         return;
     }
-    if (D_800D530C_main != 0 && thwompPull_QuitTimer == 0) {
+    if (omSysExitReq != 0 && thwompPull_QuitTimer == 0) {
         thwompPull_QuitTimer = 1;
     }
     if (thwompPull_QuitTimer != 0) {
@@ -720,7 +720,7 @@ typedef struct ThwompSprSlot {
     /* 0x04 */ s16 unk04;
     /* 0x06 */ char unk06[0x1E];
 } ThwompSprSlot; // sizeof 0x24
-extern ThwompSprSlot *D_800CD1DC_main;
+extern ThwompSprSlot *espData;
 extern Gfx thwompPull_SprSetupDl[];
 extern Gfx *gMainGfxPos;
 
@@ -771,7 +771,7 @@ void thwompPull_ViewDraw(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
     }
     gSPDisplayList(gMainGfxPos++, thwompPull_SprSetupDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
-    spr = HuSprGet(D_800CD1DC_main[thwompPull_Sprites[0]].unk04, 0);
+    spr = HuSprGet(espData[thwompPull_Sprites[0]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
     for (row = 0; row < 3; row++) {
@@ -830,7 +830,7 @@ void thwompPull_ProgressDraw(Gfx **unusedGfx, s32 unused1, s32 unused2) {
     }
     gSPDisplayList(gMainGfxPos++, thwompPull_SprSetupDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
-    spr = HuSprGet(D_800CD1DC_main[thwompPull_Sprites[1]].unk04, 0);
+    spr = HuSprGet(espData[thwompPull_Sprites[1]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
     gDPSetRenderMode(gMainGfxPos++, G_RM_AA_OPA_SURF, G_RM_AA_OPA_SURF2);
@@ -857,7 +857,7 @@ void thwompPull_ProgressDraw(Gfx **unusedGfx, s32 unused1, s32 unused2) {
         f32 right;
         f32 step;
 
-        spr = HuSprGet(D_800CD1DC_main[thwompPull_Sprites[thwompPull_Players[index]->chr + 2]].unk04, 0);
+        spr = HuSprGet(espData[thwompPull_Sprites[thwompPull_Players[index]->chr + 2]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         if (thwompPull_Players[index]->chr == 7) {
             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
@@ -1221,7 +1221,7 @@ void thwompPull_SideUpdate(omObjData *unused) {
             thwompPull_CpuTimer[k] = cpuTbl[0][thwompPull_Players[k]->cpuLevel] + rand8() % cpuTbl[1][thwompPull_Players[k]->cpuLevel];
         }
     }
-    D_800CD280_main = (thwompPull_State < 2 || thwompPull_ZoomRate > 0.0f);
+    Hu3DBGColorF = (thwompPull_State < 2 || thwompPull_ZoomRate > 0.0f);
     // Lane 0 is the single player, lane 1 the team.
     for (side = 0; side < 2; side++) {
         obj = thwompPull_SideObjs[side];
@@ -1229,7 +1229,7 @@ void thwompPull_SideUpdate(omObjData *unused) {
             for (i = side; i < side * 3 + 1; i++) {
                 press[i][k] = thwompPull_StunTimer[i] == 0 && thwompPull_State == THWOMP_PLAY &&
                               ((thwompPull_Players[i]->cpuLevel == -1)
-                                   ? (D_800D5558_main[thwompPull_Players[i]->pad] & buttons[k]) != 0
+                                   ? (HuPadBtnDown[thwompPull_Players[i]->pad] & buttons[k]) != 0
                                    : (thwompPull_CpuMissF[i] != 0 && k == TP_CUR(side) && thwompPull_PressF[side] == 1 &&
                                       thwompPull_PressTimer[side] == 18));
             }

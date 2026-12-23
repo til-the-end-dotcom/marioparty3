@@ -8,7 +8,7 @@ struct N_PVoice_s {
     /* 0x88 */ s32 offset;
 };
 
-extern N_ALSynth *D_800A2884_main;
+extern N_ALSynth *n_syn;
 ALParam *n_allocParam(void);
 s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 s32 n_timeToSamples(ALMicroTime t);
@@ -22,7 +22,7 @@ void n_alSynSetVol(N_ALVoice *v, s16 volume, ALMicroTime t) {
         if (!update) {
             return;
         }
-        update->delta = D_800A2884_main->paramSamples + v->pvoice->offset;
+        update->delta = n_syn->paramSamples + v->pvoice->offset;
         update->type = AL_FILTER_SET_VOLUME;
         update->data.i = volume;
         update->moredata.i = n_timeToSamples(t);

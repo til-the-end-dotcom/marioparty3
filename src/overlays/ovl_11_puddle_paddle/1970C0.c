@@ -56,10 +56,10 @@ void puddlePaddle_UpdateSprites(void);
 void puddlePaddle_UpdateAnimModels(void);
 void puddlePaddle_UpdateBillModels(void);
 void puddlePaddle_MakeIdentityMtx(HuMtx4F);
-typedef struct PuddlePaddleF410Arg {
+typedef struct PuddlePaddleFuncRef {
     /* 0x00 */ char unk00[5];
     /* 0x05 */ s8 index;
-} PuddlePaddleF410Arg;
+} PuddlePaddleFuncRef;
 void puddlePaddle_ResetFunc(s8 id, void *entry);
 typedef struct PuddlePaddleAnimModel {
     /* 0x00 */ s8 active;
@@ -86,7 +86,7 @@ typedef struct PuddleTrail {
     /* 0x24 */ f32 unk24;
     /* 0x28 */ s16 unk28;
 } PuddleTrail;
-s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 extern Gfx puddlePaddle_BillModelInitGfx[];
 extern s16 D_800CDD6A_main;
 extern u8 D_800D1FF0_main;
@@ -95,15 +95,15 @@ extern void *HuMemAllocTag(s32 size, s16 tag);
 extern u8 D_800D1FF0_main;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 void puddlePaddle_CreateSystem(void);
-void *puddlePaddle_InitFuncGroup(omObjData *obj, s8 id, s16 arg2, s16 arg3);
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
-s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr);
+void *puddlePaddle_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs);
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag);
+s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 animFlag, s32 attr);
 void puddlePaddle_SetSpriteDispOn(s16 id, s32 x, s32 y);
-s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5);
+s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 animSpeed, s16 id, s32 flags, s32 modelAttr);
 s16 puddlePaddle_SetBillModel(s32 dir, s32 file, s16 delay, s16 id, s32 flags);
-void *puddlePaddle_InitFuncGroup(omObjData *obj, s8 id, s16 arg2, s16 arg3);
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+void *puddlePaddle_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs);
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag);
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag);
 void puddlePaddle_AlignAngles(f32 *a, f32 *b);
 s16 puddlePaddle_FindAnimModel(s16 id);
 s32 puddlePaddle_SetAnimModelDispOn(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 scale, f32 speed);
@@ -197,25 +197,25 @@ typedef struct PuddleBufEntry {
 } PuddleBufEntry; // sizeof 0x44
 
 // Add a function to a group.
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4) {
-    PuddlePaddleBuf *entry = &puddlePaddle_FuncGroups[id];
-    PuddleBufEntry *buf = entry->buf;
-    s16 count = entry->count;
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag) {
+    PuddlePaddleBuf *group = &puddlePaddle_FuncGroups[groupId];
+    PuddleBufEntry *slot = group->buf;
+    s16 count = group->count;
     s16 i;
 
-    for (i = 0; i < count; i++, buf++) {
-        if (buf->active == 0) {
-            buf->active = 1;
-            buf->prio = arg1;
-            buf->index = i;
-            buf->tag = arg4;
-            buf->state = 0;
-            buf->data = arg2;
-            buf->func = arg3;
+    for (i = 0; i < count; i++, slot++) {
+        if (slot->active == 0) {
+            slot->active = 1;
+            slot->prio = prio;
+            slot->index = i;
+            slot->tag = tag;
+            slot->state = 0;
+            slot->data = data;
+            slot->func = func;
             break;
         }
     }
-    entry->dirty = 1;
+    group->dirty = 1;
     return i;
 }
 
@@ -266,10 +266,10 @@ void puddlePaddle_UpdateFuncGroup(s8 groupId) {
 }
 
 // Rebuild a group's run order.
-void puddlePaddle_SortFuncGroup(PuddlePaddleBuf *pb) {
-    PuddleSortNode *nodes = pb->nodes;
-    PuddleBufEntry *e = pb->buf;
-    s16 n;
+void puddlePaddle_SortFuncGroup(PuddlePaddleBuf *group) {
+    PuddleSortNode *nodes = group->nodes;
+    PuddleBufEntry *func = group->buf;
+    s16 used;
     s16 last;
     s16 i;
     s16 j;
@@ -277,10 +277,10 @@ void puddlePaddle_SortFuncGroup(PuddlePaddleBuf *pb) {
     s16 found;
 
     nodes[0].next = -1;
-    n = 1;
+    used = 1;
     last = 0;
-    for (i = 0; i < pb->count; i++, e++) {
-        if (e->active == 0) {
+    for (i = 0; i < group->count; i++, func++) {
+        if (func->active == 0) {
             continue;
         }
         prev = last;
@@ -288,34 +288,34 @@ void puddlePaddle_SortFuncGroup(PuddlePaddleBuf *pb) {
         j = 0;
         while (nodes[j].next != -1) {
             j = nodes[j].next;
-            if (e->prio < nodes[j].key) {
+            if (func->prio < nodes[j].key) {
                 prev = j;
                 found = 1;
                 break;
             }
         }
-        nodes[n].index = i;
-        nodes[n].key = e->prio;
+        nodes[used].index = i;
+        nodes[used].key = func->prio;
         if (found) {
-            nodes[n].next = nodes[nodes[prev].prev].next;
-            nodes[n].prev = nodes[prev].prev;
-            nodes[nodes[prev].prev].next = n;
-            nodes[nodes[n].next].prev = n;
+            nodes[used].next = nodes[nodes[prev].prev].next;
+            nodes[used].prev = nodes[prev].prev;
+            nodes[nodes[prev].prev].next = used;
+            nodes[nodes[used].next].prev = used;
         } else {
-            nodes[n].next = nodes[prev].next;
-            nodes[n].prev = prev;
-            nodes[prev].next = n;
-            last = n;
+            nodes[used].next = nodes[prev].next;
+            nodes[used].prev = prev;
+            nodes[prev].next = used;
+            last = used;
         }
-        n++;
+        used++;
     }
-    pb->dirty = 0;
+    group->dirty = 0;
 }
 
 void puddlePaddle_SetSpriteDispOff(s16 id);
 
 // Create a sprite, hidden. Returns its index.
-s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
+s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 animFlag, s32 attr) {
     PuddlePaddleSprite *sprite;
     HuSprite *spriteData;
     s16 i;
@@ -329,14 +329,14 @@ s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
             HuSprAttrReset(sprite->sprite, 0, -1);
             HuSprResSet(sprite->sprite, 0, sprite->sprFile, 0);
             HuSprAttrSet(sprite->sprite, 0, attr);
-            HuSprAnmModeSet(sprite->sprite, 0, arg3);
+            HuSprAnmModeSet(sprite->sprite, 0, animFlag);
             HuSprPriSet(sprite->sprite, 0, prio);
             HuSprImageSet(sprite->sprite, 0, 0);
             HuSprAnmSpeedSet(sprite->sprite, 0, 1.0f);
             HuSprScaleSet(sprite->sprite, 0, 1.0f, 1.0f);
             HuSprPosSet(sprite->sprite, 0, 100, 100);
             spriteData = HuSprGet(sprite->sprite, 0);
-            if (arg3 == 0) {
+            if (animFlag == 0) {
                 sprite->frameCount = 99;
             } else {
                 sprite->frameCount = spriteData->unk_84->unk10;
@@ -390,14 +390,14 @@ void puddlePaddle_UpdateSprites(void) {
 }
 
 // Load an animated model, hidden. Returns its index.
-s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5) {
+s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 animSpeed, s16 id, s32 flags, s32 modelAttr) {
     PuddlePaddleAnimModel *entry = puddlePaddle_AnimModels;
     HmfModel *model;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
         if (entry->active == 0) {
-            entry->model = ModelRead3((dir << 16) | file, arg5);
+            entry->model = ModelRead3((dir << 16) | file, modelAttr);
             Hu3DModelAttrChange(entry->model, 4, 4);
             model = &HmfModelData[entry->model];
             model->unk40 = 0.0f;
@@ -406,8 +406,8 @@ s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32
                 model->hmf->unk98->unk08 = 0;
             }
             entry->id = id;
-            entry->flags = arg4;
-            entry->animSpeed = arg2;
+            entry->flags = flags;
+            entry->animSpeed = animSpeed;
             entry->playState = -1;
             entry->active = 1;
             break;
@@ -417,7 +417,7 @@ s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32
 }
 
 // Add a linked copy of an animated model, hidden.
-s16 puddlePaddle_LinkAnimModel(s16 link, f32 arg1, s16 id, s32 arg3) {
+s16 puddlePaddle_LinkAnimModel(s16 link, f32 animSpeed, s16 id, s32 flags) {
     PuddlePaddleAnimModel *entry = puddlePaddle_AnimModels;
     HmfModel *model;
     s16 i;
@@ -433,8 +433,8 @@ s16 puddlePaddle_LinkAnimModel(s16 link, f32 arg1, s16 id, s32 arg3) {
                 model->hmf->unk98->unk08 = 0;
             }
             entry->id = id;
-            entry->flags = arg3;
-            entry->animSpeed = arg1;
+            entry->flags = flags;
+            entry->animSpeed = animSpeed;
             entry->playState = -1;
             entry->active = 1;
             break;
@@ -536,8 +536,8 @@ void puddlePaddle_UpdateAnimModels(void) {
     }
 }
 
-s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1);
-s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1);
+s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha);
+s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha);
 
 // Create a billboard model in a free slot.
 s16 puddlePaddle_SetBillModel(s32 dir, s32 file, s16 delay, s16 id, s32 flags) {
@@ -644,7 +644,7 @@ HmfModel *puddlePaddle_GetBillModelData(s16 index) {
     return &HmfModelData[puddlePaddle_BillModels[index].model];
 }
 
-void puddlePaddle_BillModelFrameSet(u16 model, HuSprite_Unk84_Struct *spr, u16 frame);
+void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame);
 
 // Turn the shown billboards to the camera and step their animation.
 void puddlePaddle_UpdateBillModels(void) {
@@ -692,7 +692,7 @@ void puddlePaddle_UpdateBillModels(void) {
 }
 
 // Make a still billboard model, drawing the image as a stack of strips.
-s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
+s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -706,7 +706,7 @@ s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     model = Hu3DDisplayListModelCreate(0x4C1, start, 4);
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
-    strips = puddlePaddle_BillModelVtxSet(arg0, hmf, 1.0f, 0, 0x64);
+    strips = puddlePaddle_BillModelVtxSet(image, hmf, 1.0f, 0, 0x64);
     gSPDisplayList(gfx++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
@@ -723,17 +723,17 @@ s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
     gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
-    gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
+    gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     gDPPipeSync(gfx++);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
+    if (image->unk1A >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
         stripBytes = 0x800;
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, arg0->unk0C);
+        if (image->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
         } else {
-            gDPLoadTLUT_pal256(gfx++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->unk0C);
         }
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
@@ -741,9 +741,9 @@ s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     }
     gDPPipeSync(gfx++);
     for (i = 0; i < strips; i++) {
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk08 + stripBytes * i));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk08 + stripBytes * i));
         gDPLoadTextureBlock(gfx++, 0x02000000, G_IM_FMT_CI, G_IM_SIZ_8b,
-                            arg0->unk00->unk04, arg0->unk00->unk06 / strips, 0,
+                            image->unk00->unk04, image->unk00->unk06 / strips, 0,
                             G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                             G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPPipeSync(gfx++);
@@ -763,7 +763,7 @@ s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
 }
 
 // Make a billboard model drawn as one quad, whose image can be changed.
-s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
+s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -778,7 +778,7 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
     hmf->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
-    puddlePaddle_BillModelVtxSet(arg0, hmf, 1.0f, 0, 0x1E);
+    puddlePaddle_BillModelVtxSet(image, hmf, 1.0f, 0, 0x1E);
     gSPDisplayList(gfx++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
@@ -794,50 +794,50 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (arg0->unk1A >= 2) {
+    if (image->unk1A >= 2) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
-        gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
+        gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     } else {
-        if (arg0->unk18 & 0x8000) {
+        if (image->unk18 & 0x8000) {
             gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
         } else {
             gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
         }
-        gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
+        gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     }
     gDPPipeSync(gfx++);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
+    if (image->unk1A >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, arg0->unk0C);
+        if (image->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
         } else {
-            gDPLoadTLUT_pal256(gfx++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->unk0C);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (arg0->unk18 & 0x8000) ? 4 : 0;
+        fmt = (image->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (image->unk18 & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                   image->unk00->unk04, image->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -857,7 +857,7 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     for (i = 0; i < D_800D1FF0_main; i++) {
         gfx = *(hmf->unk3C->unk00 + (i + 1)) = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gSPEndDisplayList(gfx++);
     }
@@ -866,7 +866,7 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *arg0, f32 arg1) {
 }
 
 // Make a billboard model whose image and color can be changed.
-s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
+s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) {
     HmfData *hmf;
     Gfx *start;
     Gfx *gfx;
@@ -881,7 +881,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
     hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    puddlePaddle_BillModelVtxSet(arg0, hmf, 1.0f, 0, 0);
+    puddlePaddle_BillModelVtxSet(image, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(puddlePaddle_BillModelInitGfx));
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
@@ -897,7 +897,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (arg0->unk18 & 0x8000) {
+    if (image->unk18 & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -911,36 +911,36 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     start = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
+    if (image->unk1A >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, arg0->unk0C);
+        if (image->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
         } else {
-            gDPLoadTLUT_pal256(gfx++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->unk0C);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (arg0->unk18 & 0x8000) ? 4 : 0;
+        fmt = (image->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (image->unk18 & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                   image->unk00->unk04, image->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -960,9 +960,9 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     for (i = 0; i < D_800D1FF0_main; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
-        gDPSetPrimColor(gfx++, 0, 0, arg1->r, arg1->g, arg1->b, arg1->a);
+        gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk14));
         gDPPipeSync(gfx++);
@@ -973,21 +973,21 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
 }
 
 // Show a given frame on a billboard model.
-void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2) {
+void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     Gfx *gfx = hmf->unk3C->unk00[D_800D2008_main + 1];
 
     hmf->unk3C->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPPipeSync(&gfx[3]);
     gSPEndDisplayList(&gfx[4]);
 }
 
 // Show a given frame on a billboard model in a given color.
-void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
@@ -995,9 +995,9 @@ void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *arg
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
-    gDPSetPrimColor(&gfx[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
+    gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
     gSPDisplayList(&gfx[5], osVirtualToPhysical(hmf->unk3C->unk14));
     gDPPipeSync(&gfx[6]);
@@ -1005,7 +1005,7 @@ void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *arg
 }
 
 // Build the vertices for a billboard model. Returns the number of strips the image needs.
-s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
+s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxBuf;
     Vtx *vtx;
     Vtx_t *dst;
@@ -1013,29 +1013,29 @@ s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32
     s32 stripMax;
     s32 width;
     s32 height;
-    s32 sp24;
+    s32 drawW;
     s32 drawH;
     s32 bytes;
     s32 strips;
-    s32 sp2C;
+    s32 stripH;
     s32 stripDrawH;
     s32 vtxCount;
     s32 i;
     s32 j;
 
-    if (arg0->unk1A >= 2) {
+    if (image->unk1A >= 2) {
         stripMax = 0x800;
     } else {
         stripMax = 0x1000;
     }
-    width = arg0->unk00->unk04;
-    height = arg0->unk00->unk06;
-    sp24 = (f64)(width * 0x64) * arg2 / 32.0;
-    drawH = (f64)(height * 0x64) * arg2 / 32.0;
-    if ((arg0->unk18 & 0xFFF) == 4) {
+    width = image->unk00->unk04;
+    height = image->unk00->unk06;
+    drawW = (f64)(width * 0x64) * scale / 32.0;
+    drawH = (f64)(height * 0x64) * scale / 32.0;
+    if ((image->unk18 & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * arg0->unk18;
+        bytes = width * height * image->unk18;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;
@@ -1043,31 +1043,31 @@ s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32
     if (strips <= 0) {
         strips = 1;
     }
-    sp2C = height / strips;
+    stripH = height / strips;
     stripDrawH = drawH / strips;
     vtxCount = strips * 4;
-    vtxBuf = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
+    vtxBuf = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
     memset(vtxBuf, 0, vtxCount * sizeof(Vtx));
     for (i = 0; i < strips; i++, vtx += 4) {
-        vtx[0].v.ob[0] = (s32)(sp24 * 0.5);
+        vtx[0].v.ob[0] = (s32)(drawW * 0.5);
         vtx[0].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * i);
         vtx[0].v.tc[0] = (width - 1) * 64;
         vtx[0].v.tc[1] = 0;
-        vtx[1].v.ob[0] = (s32)(sp24 * 0.5);
+        vtx[1].v.ob[0] = (s32)(drawW * 0.5);
         vtx[1].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * (i + 1));
         vtx[1].v.tc[0] = (width - 1) * 64;
-        vtx[1].v.tc[1] = (sp2C - 1) * 64;
-        vtx[2].v.ob[0] = (s32) - (sp24 * 0.5);
+        vtx[1].v.tc[1] = (stripH - 1) * 64;
+        vtx[2].v.ob[0] = (s32) - (drawW * 0.5);
         vtx[2].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * i);
         vtx[2].v.tc[0] = 0;
         vtx[2].v.tc[1] = 0;
-        vtx[3].v.ob[0] = (s32) - (sp24 * 0.5);
+        vtx[3].v.ob[0] = (s32) - (drawW * 0.5);
         vtx[3].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * (i + 1));
         vtx[3].v.tc[0] = 0;
-        vtx[3].v.tc[1] = (sp2C - 1) * 64;
+        vtx[3].v.tc[1] = (stripH - 1) * 64;
         for (j = 0; j < 4; j++) {
-            vtx[j].v.ob[0] += arg3;
-            vtx[j].v.ob[1] += arg4;
+            vtx[j].v.ob[0] += offsetX;
+            vtx[j].v.ob[1] += offsetY;
             vtx[j].v.ob[2] = 0;
             vtx[j].v.flag = 0;
             vtx[j].v.cn[3] = 0xFF;
@@ -1076,8 +1076,8 @@ s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32
     }
     vtx = vtxBuf;
     for (i = 0; i < D_800D1FF0_main; i++) {
-        arg1->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
-        dst = &arg1->unk44[i]->v;
+        hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
+        dst = &hmf->unk44[i]->v;
         src = &vtx->v;
         for (j = 0; j < vtxCount; j++) {
             *(dst++) = *(src++);
@@ -1087,9 +1087,9 @@ s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32
     return strips;
 }
 
-// Remove the function whose work is passed in.
-void puddlePaddle_ResetCurrentFunc(s32 unused, PuddlePaddleF410Arg *arg) {
-    puddlePaddle_ResetFunc(arg->index, arg);
+// // Remove the function whose work is passed in, using its tag as the group number.
+void puddlePaddle_ResetCurrentFunc(s32 unused, PuddlePaddleFuncRef *entry) {
+    puddlePaddle_ResetFunc(entry->index, entry);
 }
 
 // Returns 0.
@@ -1622,8 +1622,8 @@ void puddlePaddle_MakeRandPermutation(s16 *out, s16 n) {
 }
 
 // Copy the model's position, rotation and scale to the object.
-void puddlePaddle_SyncWithModel(s32 arg0) {
-    omObjData *obj = (omObjData *)arg0;
+void puddlePaddle_SyncWithModel(s32 objPtr) {
+    omObjData *obj = (omObjData *)objPtr;
     HmfModel *model = &HmfModelData[obj->model[0]];
 
     obj->scale.x = model->scale.x;

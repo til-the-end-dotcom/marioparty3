@@ -3,17 +3,17 @@
 
 // Etch 'n' Catch (overlay etch_n_catch). Two teams of two.
 //
-// A dropper lands on each half of the field and leaves a critter behind. The players then
-// draw lines on the ground with their team's color by moving around. A catch counts when
-// the line around the critter is made by both partners, one bit each in the line mask. A
-// line that runs over the critter is erased there. Lines also fade out after a while. The
-// first team to 5 catches wins, or else the team with more when the game ends. Each
-// winner gets 10 coins.
+// A giant stamp (the "dropper" in the names; its model is called "stump") lands on each half of the
+// field and leaves a Toad behind (the "critter"). The players then draw lines on the ground with
+// their team's color by moving around. A catch counts when the line around the Toad is made by both
+// partners, one bit each in the line mask. A line that runs over the Toad is erased there. Lines
+// also fade out after a while. The first team to 5 catches wins, or else the team with more when
+// the game ends. Each winner gets 10 coins.
 //
-// The drawing is a paletted image laid over the field (etchNCatch_Canvas). A palette index
-// of 8 is one team's line, 1 the other's, 0x22 the field border and 0x21 a temporary mark
-// of the fill that tests whether the critter is closed in. etchNCatch_LineMasks keeps,
-// for each block of 2 by 2 pixels, which players drew there.
+// The drawing is a paletted image laid over the field (etchNCatch_Canvas). A palette index of 8 is
+// the left team's blue line, 1 the right team's red one, 0x22 the field border and 0x21 a temporary
+// mark of the fill that tests whether the Toad is closed in. etchNCatch_LineMasks keeps, for each
+// block of 2 by 2 pixels, which players drew there.
 //
 // Unnamed shared functions used (meanings inferred from use):
 //   func_8001Cxxx_main     model flags and motions (flag 4 hides a model)
@@ -56,21 +56,21 @@ typedef struct EtchNCatchPointList {
 } EtchNCatchPointList;
 
 typedef struct EtchNCatchFlowData {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
+    /* 0x00 */ u8 unk_00;      // flow state
+    /* 0x01 */ u8 unk_01;      // start/finish message type
+    /* 0x02 */ u8 unk_02;      // timer mode
+    /* 0x03 */ u8 unk_03;      // time display
     /* 0x04 */ u8 unk_04;
     /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;
+    /* 0x06 */ u8 unk_06;      // result type: 1 a team wins, 4 draw
     /* 0x07 */ char unk_07;
-    /* 0x08 */ s32 unk_08[4];
-    /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ s16 unk_1E;
-    /* 0x20 */ s16 unk_20;
-    /* 0x22 */ s16 unk_22;
-    /* 0x24 */ s16 unk_24;
+    /* 0x08 */ s32 unk_08[4];  // gauges
+    /* 0x18 */ u8 unk_18[4];   // winners, 0xFF none
+    /* 0x1C */ s16 unk_1C;     // open delay
+    /* 0x1E */ s16 unk_1E;     // timer, in frames (30 a second)
+    /* 0x20 */ s16 unk_20;     // time limit
+    /* 0x22 */ s16 unk_22;     // finish delay
+    /* 0x24 */ s16 unk_24;     // close delay
 } EtchNCatchFlowData;
 
 typedef struct EtchNCatchBoundsData {
@@ -271,8 +271,8 @@ s32 MgPlayerStateGet(omObjData *);
 void etchNCatch_AddPoint(EtchNCatchPointList *list, EtchNCatchPoint *node);
 void etchNCatch_RemovePoint(EtchNCatchPoint **head, EtchNCatchPoint *node);
 void etchNCatch_UpdateCom(omObjData *obj);
-void etchNCatch_LimitTurn(EtchNCatchPlayerData *w);
-s32 etchNCatch_TouchesLine(EtchNCatchPen *pad);
+void etchNCatch_LimitTurn(EtchNCatchPlayerData *work);
+s32 etchNCatch_TouchesLine(EtchNCatchPen *pen);
 s32 etchNCatch_IsCritterCaught(s16 x, s16 y);
 u8 etchNCatch_ReadPixel(s16 x, s16 y);
 void etchNCatch_PaintPixel(s16 x, s16 y, u8 color);
@@ -298,7 +298,7 @@ void espImageSet(u16, s8);
 void MgObjFlagSet(omObjData *, s32, f32);
 void etchNCatch_OverlayMain(void);
 void etchNCatch_InitFlowData(EtchNCatchFlowData *info);
-s32 etchNCatch_IsOutsideArea(f32 x, f32 z, u8 *work);
+s32 etchNCatch_IsOutsideArea(f32 x, f32 z, u8 *penBytes);
 void etchNCatch_ClearFillMarks(u8 **end, u8 *cell, u8 **cur, s32 count);
 u8 *etchNCatch_GetPixel(s16 x, s16 y);
 

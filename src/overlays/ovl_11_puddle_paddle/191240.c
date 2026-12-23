@@ -85,10 +85,10 @@ void puddlePaddle_UpdateBillModels(void);
 
 void puddlePaddle_MakeIdentityMtx(HuMtx4F);
 
-typedef struct PuddlePaddleF410Arg {
+typedef struct PuddlePaddleFuncRef {
     /* 0x00 */ char unk00[5];
     /* 0x05 */ s8 index;
-} PuddlePaddleF410Arg;
+} PuddlePaddleFuncRef;
 void puddlePaddle_ResetFunc(s8 id, void *entry);
 
 typedef struct PuddleExitWork {
@@ -124,10 +124,8 @@ typedef struct PuddleTrail {
     /* 0x28 */ s16 unk28;
 } PuddleTrail;
 
-s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 extern Gfx puddlePaddle_BillModelInitGfx[];
-extern Gfx D_801135A0_motor_rooter[];
-s16 func_80110A00_motor_rooter(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
 
 extern s16 D_800CDD6A_main;
 extern u8 D_800D1FF0_main;
@@ -292,11 +290,11 @@ void puddlePaddle_StageInit(omObjData *obj);
 void puddlePaddle_WaterInit(omObjData *obj);
 void puddlePaddle_PlayerInit(omObjData *obj);
 void puddlePaddle_RaftInit(omObjData *obj);
-void puddlePaddle_SetCamera(void *arg0, void *entry);
+void puddlePaddle_SetCamera(void *group, void *entry);
 void puddlePaddle_StartSequence();
 void puddlePaddle_UpdateScoreDisplay(void);
-void *puddlePaddle_InitFuncGroup(omObjData *obj, s8 id, s16 arg2, s16 arg3);
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+void *puddlePaddle_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs);
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag);
 
 // Sort the players into their two teams, create the stage, players and rafts and start the fade in.
 void puddlePaddle_MainInit(omObjData *obj) {
@@ -315,6 +313,7 @@ void puddlePaddle_MainInit(omObjData *obj) {
     for (i = 0; i < 4; i++) {
         ((PuddlePaddlePlayer *)puddlePaddle_Players)[i].team = GwPlayer[i].group;
         team = &((PuddlePaddleTeam *)puddlePaddle_Teams)[((PuddlePaddlePlayer *)puddlePaddle_Players)[i].team];
+        // blink holds the player's seat on the raft (0 or 1) until it is used for blinking
         ((PuddlePaddlePlayer *)puddlePaddle_Players)[i].blink = team->count;
         team->player[team->count++] = i;
     }
@@ -384,34 +383,35 @@ extern PuddlePaddleItemTable puddlePaddle_ItemTypes;
 extern PuddleSprModel24 *D_800CBB60_main;
 u16 HmfSprModelLink(s16 arg0, u16 arg1);
 s16 HuParticleBurstCreate(s32 arg0, s16 arg1);
-s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr);
+s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 animFlag, s32 attr);
 void puddlePaddle_SetSpriteDispOn(s16 id, s32 x, s32 y);
-s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5);
+s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 animSpeed, s16 id, s32 flags, s32 modelAttr);
 s16 puddlePaddle_SetBillModel(s32 dir, s32 file, s16 delay, s16 id, s32 flags);
 void puddlePaddle_TurnThrower();
 void puddlePaddle_ThrowWait();
 void puddlePaddle_ThrowItems();
 void puddlePaddle_UpdateItems();
-void puddlePaddle_StageUpdate(s32 arg0);
+void puddlePaddle_StageUpdate(s32 objPtr);
 
 // Create the thrower, the items and the score display.
 void puddlePaddle_StageInit(omObjData *obj) {
-    PuddleChrFiles chrFiles = puddlePaddle_FaceSprFiles;
-    PuddleDataFiles dataFiles = puddlePaddle_ItemSprFiles;
+    PuddleChrFiles faceFiles = puddlePaddle_FaceSprFiles;
+    PuddleDataFiles itemFiles = puddlePaddle_ItemSprFiles;
     PuddlePaddleItemTable counts = puddlePaddle_ItemCounts;
-    PuddlePaddleItemTable kinds = puddlePaddle_ItemTypes;
+    PuddlePaddleItemTable types = puddlePaddle_ItemTypes;
     PuddleModelList *list;
-    PuddlePaddleItem *slot;
+    PuddlePaddleItem *unusedSlot;
     void *data;
     s16 sprModel;
     s16 model;
-    s16 base;
+    s16 first;
     s16 i;
     s16 j;
     s16 id;
 
     obj->work[1] = 2;
     list = *(PuddleModelList **)puddlePaddle_InitFuncGroup(obj, obj->work[1], 6, 6);
+    // 0xA0117 is the thrower, a Hammer Bro by its textures
     list->models[0] = ModelRead3(0xA0117, 0x2D9);
     list->models[1] = ModelRead3(0x320000, 0x2D9);
     list->models[2] = ModelRead3(9, 0x2D9);
@@ -427,13 +427,13 @@ void puddlePaddle_StageInit(omObjData *obj) {
     puddlePaddle_Work->sparkle = HuParticleBurstCreate(0x6A9, 4);
 
     sprModel = 0;
-    base = 0;
+    first = 0;
     for (i = 0; i < 3; i++) {
-        for (j = base; j < base + counts.v[i]; j++) {
-            ((PuddlePaddleItem *)puddlePaddle_Work->items)[j].type = kinds.v[i];
+        for (j = first; j < first + counts.v[i]; j++) {
+            ((PuddlePaddleItem *)puddlePaddle_Work->items)[j].type = types.v[i];
             ((PuddlePaddleItem *)puddlePaddle_Work->items)[j].radius = 50.0f;
-            if (j == base) {
-                data = DataRead(dataFiles.file[i]);
+            if (j == first) {
+                data = DataRead(itemFiles.file[i]);
                 model = sprModel = HmfSprModelCreate(data, 0x9D, 0);
                 DataClose(data);
             } else {
@@ -442,7 +442,7 @@ void puddlePaddle_StageInit(omObjData *obj) {
             ((PuddlePaddleItem *)puddlePaddle_Work->items)[j].model = D_800CBB60_main[model].model;
             Hu3DModelScaleSet(D_800CBB60_main[model].model, 3.0f, 3.0f, 1.0f);
         }
-        base += counts.v[i];
+        first += counts.v[i];
     }
     for (i = 0; i < 14; i++) {
         puddlePaddle_SetAnimModel(50, 3, 1.0f, 0, 0, 0x499);
@@ -467,7 +467,7 @@ void puddlePaddle_StageInit(omObjData *obj) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
             puddlePaddle_SetSpriteDispOn(
-                puddlePaddle_SetSprite(0xEF, 33, chrFiles.file[GwPlayer[((PuddlePaddleTeam *)puddlePaddle_Teams)[i].player[j]].chr], 0, 0),
+                puddlePaddle_SetSprite(0xEF, 33, faceFiles.file[GwPlayer[((PuddlePaddleTeam *)puddlePaddle_Teams)[i].player[j]].chr], 0, 0),
                 (s16)(i * 160 + 40 + j * 18), 32);
         }
     }
@@ -487,9 +487,9 @@ void puddlePaddle_StageInit(omObjData *obj) {
 }
 
 // Run the thrower's functions.
-void puddlePaddle_StageUpdate(s32 arg0) {
+void puddlePaddle_StageUpdate(s32 objPtr) {
     puddlePaddle_UpdateFuncGroup(2);
-    puddlePaddle_SyncWithModel(arg0);
+    puddlePaddle_SyncWithModel(objPtr);
 }
 
 void puddlePaddle_WaterUpdate(omObjData *obj);
@@ -588,19 +588,19 @@ extern u16 D_800EC280_minigame;
 extern s32 D_800A178C_main[][6];
 s16 Hu3DObjIndexGet(HmfData *, char *);
 void puddlePaddle_AttachHandModel(s16 src, s16 dst, u16 id);
-void puddlePaddle_SetPlayerMotion(PuddlePaddleMotion *arg0, s16 arg1, u8 arg2);
+void puddlePaddle_SetPlayerMotion(PuddlePaddleMotion *player, s16 motion, u8 change);
 void puddlePaddle_PlayerPaddle();
 void puddlePaddle_UpdatePlayerMotion();
 void puddlePaddle_PlayerUpdate(omObjData *obj);
 
 // Create a player's model and hand models and place the player on the team's raft.
 void puddlePaddle_PlayerInit(omObjData *obj) {
-    PuddleFileList files = puddlePaddle_HandModelFiles1;
-    PuddleFileList files2 = puddlePaddle_HandModelFiles2;
-    s32 attr = 0x2B9;
-    PuddleNameTable names = puddlePaddle_HandNodeNames;
-    f32 ang[2] = { 0.0f, 180.0f };
-    PuddleVec2 pos = puddlePaddle_RaftStartPos;
+    PuddleFileList oarHandFiles = puddlePaddle_HandModelFiles1;
+    PuddleFileList oarHandFiles2 = puddlePaddle_HandModelFiles2;
+    s32 modelAttr = 0x2B9;
+    PuddleNameTable handNodes = puddlePaddle_HandNodeNames;
+    f32 seatAngles[2] = { 0.0f, 180.0f };
+    PuddleVec2 raftPos = puddlePaddle_RaftStartPos;
     f32 x;
     PuddlePaddlePlayer *pl;
     s16 id;
@@ -614,12 +614,14 @@ void puddlePaddle_PlayerInit(omObjData *obj) {
     pl->chr = GwPlayer[obj->work[0]].chr;
     model = D_800A178C_main[pl->chr][0];
     motion = D_800A178C_main[pl->chr][1];
-    MgPlayerCreate(obj, model, motion, (u16)obj->work[0], attr, attr);
-    obj->model[9] = id = ModelRead3(files.file[pl->chr] | 0x320000, attr);
-    puddlePaddle_HandNodeNo = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][0]);
+    MgPlayerCreate(obj, model, motion, (u16)obj->work[0], modelAttr, modelAttr);
+    // Hands holding an oar replace the character's own hands (their texture is named "owl",
+    // probably the Japanese for oar).
+    obj->model[9] = id = ModelRead3(oarHandFiles.file[pl->chr] | 0x320000, modelAttr);
+    puddlePaddle_HandNodeNo = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, handNodes.name[pl->chr][0]);
     puddlePaddle_AttachHandModel(id, obj->model[0], puddlePaddle_HandNodeNo);
-    obj->model[10] = id = ModelRead3(files2.file[pl->chr] | 0x320000, attr);
-    puddlePaddle_HandNodeNo = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][1]);
+    obj->model[10] = id = ModelRead3(oarHandFiles2.file[pl->chr] | 0x320000, modelAttr);
+    puddlePaddle_HandNodeNo = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, handNodes.name[pl->chr][1]);
     puddlePaddle_AttachHandModel(id, obj->model[0], puddlePaddle_HandNodeNo);
     obj->trans.z = 200.0f;
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(pl->chr, 0x98), 0, 0);
@@ -633,15 +635,15 @@ void puddlePaddle_PlayerInit(omObjData *obj) {
     puddlePaddle_SetPlayerMotion((PuddlePaddleMotion *)pl, 0, 1);
     MgPlayerMotionSet(obj, 0);
     pl->nextMotion = -1;
-    pl->seatAngle = ang[pl->blink];
+    pl->seatAngle = seatAngles[pl->blink];
     angle = pl->seatAngle + ((PuddlePaddleTeam *)puddlePaddle_Teams)[pl->team].angle;
     if (angle > 360.0f) {
         angle -= 360.0f;
     }
-    x = pos.v[pl->team].x + sindf(angle) * 20.0f * 5.0f * 0.7f;
+    x = raftPos.v[pl->team].x + sindf(angle) * 20.0f * 5.0f * 0.7f;
     Hu3DModelPosSet(obj->model[0], x,
-                    pos.v[pl->team].y + 37.0f,
-                    pos.v[pl->team].z + cosdf(angle) * 20.0f * 5.0f * 0.7f);
+                    raftPos.v[pl->team].y + 37.0f,
+                    raftPos.v[pl->team].z + cosdf(angle) * 20.0f * 5.0f * 0.7f);
     pl->player = ((PuddleMgSetup *)obj->data)->player;
     pl->flags = 1;
     pl->coins = 0;
@@ -662,8 +664,8 @@ void puddlePaddle_PlayerUpdate(omObjData *obj) {
     puddlePaddle_SyncWithModel((s32)obj);
 }
 
-void *puddlePaddle_InitFuncGroup(omObjData *obj, s8 id, s16 arg2, s16 arg3);
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+void *puddlePaddle_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs);
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag);
 void puddlePaddle_MoveRafts();
 void puddlePaddle_UpdateRiders();
 void puddlePaddle_CollideRafts();
@@ -672,16 +674,16 @@ void puddlePaddle_RaftUpdate(omObjData *obj);
 
 // Create the two rafts.
 void puddlePaddle_RaftInit(omObjData *obj) {
-    s32 attr = 0x99;
-    PuddleVec2 pos = puddlePaddle_RaftStartPos;
+    s32 modelAttr = 0x99;
+    PuddleVec2 raftPos = puddlePaddle_RaftStartPos;
     PuddleModelList *list;
     s16 i;
 
     obj->work[1] = 7;
     list = *(PuddleModelList **)puddlePaddle_InitFuncGroup(obj, obj->work[1], 2, 6);
     for (i = 0; i < 2; i++) {
-        list->models[i] = ModelRead3(0x320002, attr);
-        Hu3DModelPosSet(list->models[i], pos.v[i].x, pos.v[i].y, pos.v[i].z);
+        list->models[i] = ModelRead3(0x320002, modelAttr);
+        Hu3DModelPosSet(list->models[i], raftPos.v[i].x, raftPos.v[i].y, raftPos.v[i].z);
     }
     puddlePaddle_SetFunc(obj->work[1], 0xFF, 0, (s32)puddlePaddle_MoveRafts, 0);
     puddlePaddle_SetFunc(obj->work[1], 0xFFF, 0, (s32)puddlePaddle_UpdateRiders, 0);
@@ -699,7 +701,7 @@ void puddlePaddle_RaftUpdate(omObjData *obj) {
 }
 
 // Set the camera once.
-void puddlePaddle_SetCamera(void *arg0, void *entry) {
+void puddlePaddle_SetCamera(void *group, void *entry) {
     Center.x = 0.0f;
     Center.y = 280.0f;
     Center.z = 102.0f;
@@ -740,7 +742,7 @@ typedef struct PuddleObjRef {
     /* 0x00 */ omObjData *obj;
 } PuddleObjRef;
 
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag);
 
 typedef struct PuddleStartWork {
     /* 0x00 */ char unk00[4];
@@ -776,7 +778,7 @@ extern s16 puddlePaddle_GoShown;
 extern s16 puddlePaddle_MusicStarted;
 void puddlePaddle_UpdateTimer();
 void puddlePaddle_SetCpuControl(void);
-s16 puddlePaddle_SetFunc(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
+s16 puddlePaddle_SetFunc(s8 groupId, s32 prio, s32 data, s32 func, s8 tag);
 
 // Show the start message, then start the game and the computer players.
 void puddlePaddle_StartSequence(PuddleObjRef *ref, PuddleTimerWork *work) {
@@ -813,11 +815,11 @@ void puddlePaddle_StartSequence(PuddleObjRef *ref, PuddleTimerWork *work) {
 
 extern s16 puddlePaddle_FinishShown;
 void puddlePaddle_ExitOnWipeOut(omObjData *obj, PuddleExitWork *work);
-void puddlePaddle_SetPlayerMotion(PuddlePaddleMotion *arg0, s16 arg1, u8 arg2);
+void puddlePaddle_SetPlayerMotion(PuddlePaddleMotion *player, s16 motion, u8 change);
 
 // Winning poses for the players who got coins, and the music to match.
 void puddlePaddle_ShowResult(PuddleObjRef *ref, PuddleTimerWork *work) {
-    s16 hit[2];
+    s16 won[2];
     s16 i;
     s16 j;
 
@@ -829,8 +831,8 @@ void puddlePaddle_ShowResult(PuddleObjRef *ref, PuddleTimerWork *work) {
     }
     switch ((s16)++work->timer) {
         case 15:
-            hit[1] = 0;
-            hit[0] = 0;
+            won[1] = 0;
+            won[0] = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 2; j++) {
                     if (((PuddlePaddlePlayer *)puddlePaddle_Players)[((PuddlePaddleTeam *)puddlePaddle_Teams)[i].player[j]].coins != 0) {
@@ -838,13 +840,13 @@ void puddlePaddle_ShowResult(PuddleObjRef *ref, PuddleTimerWork *work) {
                         HuAudFXPlayPlayerChecked(GwPlayer[((PuddlePaddleTeam *)puddlePaddle_Teams)[i].player[j]].chr + 0x290, ((PuddlePaddleTeam *)puddlePaddle_Teams)[i].player[j]);
                         ((PuddlePaddlePlayer *)puddlePaddle_Players)[((PuddlePaddleTeam *)puddlePaddle_Teams)[i].player[j]].finalPose = -1;
                         ((PuddlePaddlePlayer *)puddlePaddle_Players)[((PuddlePaddleTeam *)puddlePaddle_Teams)[i].player[j]].nextMotion = -1;
-                        hit[i] = 1;
+                        won[i] = 1;
                     }
                 }
             }
-            if (hit[0] && hit[1]) {
+            if (won[0] && won[1]) {
                 HuAudSeqPlay(0x66);
-            } else if (hit[0] || hit[1]) {
+            } else if (won[0] || won[1]) {
                 HuAudSeqPlay(0x65);
             } else {
                 HuAudSeqPlay(0x6C);
@@ -995,14 +997,14 @@ void puddlePaddle_ThrowItems(PuddleObjModelRef *ref) {
     s16 type;
     s16 retry;
     f32 angle;
-    f32 speed;
-    f32 y;
+    f32 pitch;
+    f32 frame;
 
     if (puddlePaddle_Work->throwing == 0) {
         return;
     }
-    y = HmfModelData[obj->model[0]].unk40;
-    if ((y >= 30.0f) & (y <= 35.0f)) {
+    frame = HmfModelData[obj->model[0]].unk40;
+    if ((frame >= 30.0f) & (frame <= 35.0f)) {
         puddlePaddle_Work->throwing = 0;
         count = rand16() % 3 + 2;
         for (i = 0; i < count; i++) {
@@ -1011,7 +1013,7 @@ void puddlePaddle_ThrowItems(PuddleObjModelRef *ref) {
             } else {
                 kind = 65;
             }
-            speed = rand16() % 41 + 30;
+            pitch = rand16() % 41 + 30;
             do {
                 if (i == 0) {
                     angle = angles[i] = HmfModelData[ref->model[0]].rot.y;
@@ -1036,7 +1038,7 @@ void puddlePaddle_ThrowItems(PuddleObjModelRef *ref) {
             } else if (kind < 101) {
                 type = 2;
             }
-            puddlePaddle_LaunchItem(puddlePaddle_FindFreeItem(type), type, angle, speed, ref->model[0]);
+            puddlePaddle_LaunchItem(puddlePaddle_FindFreeItem(type), type, angle, pitch, ref->model[0]);
         }
     }
 }
@@ -1333,7 +1335,7 @@ typedef struct PuddleRowCtrl {
 } PuddleRowCtrl;
 
 // Turn A presses into paddle power and the stick into a steering direction.
-void puddlePaddle_PlayerPaddle(void *arg0, PuddleRowCtrl *ctrl) {
+void puddlePaddle_PlayerPaddle(void *group, PuddleRowCtrl *ctrl) {
     PuddleRowPlayer *p = ctrl->player;
     s16 stick;
     char pad[8]; // unused; needed for the 0x20 stack frame
@@ -1398,39 +1400,39 @@ typedef struct PuddleWorkRef {
 } PuddleWorkRef;
 
 // Change the player's motion when asked or when the last one ends.
-void puddlePaddle_UpdatePlayerMotion(PuddleObjRef *ref, PuddleWorkRef *arg1) {
-    PuddlePaddleMotion *work = arg1->work;
+void puddlePaddle_UpdatePlayerMotion(PuddleObjRef *ref, PuddleWorkRef *ctrl) {
+    PuddlePaddleMotion *player = ctrl->work;
     omObjData *obj = ref->obj;
     HmfModel *model = &HmfModelData[obj->model[0]];
 
-    if (work->finalPose != 1) {
+    if (player->finalPose != 1) {
         if (D_800CCF58_main[model->unk02].unk02 - 1 <= model->unk40) {
-            work->changeMotion = 1;
+            player->changeMotion = 1;
         }
-        if (work->changeMotion != 0) {
-            MgPlayerMotionSet(obj, work->motionNo);
-            work->changeMotion = 0;
-            if (work->finalPose == -1) {
-                work->finalPose = 1;
+        if (player->changeMotion != 0) {
+            MgPlayerMotionSet(obj, player->motionNo);
+            player->changeMotion = 0;
+            if (player->finalPose == -1) {
+                player->finalPose = 1;
             }
-            if (work->nextMotion != -1) {
-                work->motionNo = work->nextMotion;
-                work->nextMotion = -1;
+            if (player->nextMotion != -1) {
+                player->motionNo = player->nextMotion;
+                player->nextMotion = -1;
             }
         }
     }
 }
 
 // Change the player's motion now.
-void puddlePaddle_SetPlayerMotion(PuddlePaddleMotion *arg0, s16 arg1, u8 arg2) {
-    arg0->changeMotion = arg2;
-    arg0->startMotion = arg1;
-    arg0->motionNo = arg1;
+void puddlePaddle_SetPlayerMotion(PuddlePaddleMotion *player, s16 motion, u8 change) {
+    player->changeMotion = change;
+    player->startMotion = motion;
+    player->motionNo = motion;
 }
 
 // Set the motion to use after the current one.
-void puddlePaddle_SetNextMotion(PuddlePaddleMotion *arg0, s16 arg1) {
-    arg0->nextMotion = arg1;
+void puddlePaddle_SetNextMotion(PuddlePaddleMotion *player, s16 motion) {
+    player->nextMotion = motion;
 }
 
 typedef struct PuddleTeamCtrl {
@@ -1504,6 +1506,7 @@ void puddlePaddle_CpuSteer(PuddleObjModelRef *ref, PuddleTeamCtrl *ctrl) {
     if (angle > 360.0f) {
         angle -= 360.0f;
     }
+    // diff is reused for the raft's heading and the heading to the item
     diff.x = model[0]->rot.y;
     diff.y = angle;
     puddlePaddle_AlignAngles(&diff.x, &diff.y);

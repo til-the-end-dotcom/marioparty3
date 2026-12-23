@@ -15,6 +15,8 @@
 // logJam_State: -1 wait, 0 fade in, 1 "start" message, 2 play, 3 "finish" message, 4 show the
 // winners, 5 wait for the message, 6 fade out, 7 leave.
 //
+// Players are numbered by slot: two per team, with role 0 the tosser and 1 the chopper.
+//
 // Player states of the tosser: 0 start a toss, 1 pick up a log, 2 wait for the toss button,
 // 3 throw it and walk back, 4 wrong button. Of the chopper: 5 wait, 6 get ready, 7 wait for a
 // button, 8 swing, 9 wrong button, 10 after a chop, 11 after a mistake, 12 after swinging at

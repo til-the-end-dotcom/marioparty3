@@ -7,7 +7,8 @@
 // Board results, two players (overlay duelresult2).
 //
 // The two player version of the boardresult2 overlay, used with players 0 and 1. It shows each
-// player's result, and Start switches to the statistics pages and back. A leaves.
+// player's result, and Start switches to the statistics pages and back. A leaves from the
+// results. When both players are computer-controlled it leaves by itself after 60 frames.
 
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;

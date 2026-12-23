@@ -44,7 +44,8 @@ s32 MBDRand(f32);
 void boardResult2_Main(void);
 extern s32 boardResult2_TumbleReaction[16];
 
-// Overlay entry point.
+// Overlay entry point. Also picks a random face for Tumble for each statistic, never the same
+// twice in a row.
 void boardResult2_OverlayMain(void) {
     u32 i;
 
@@ -123,18 +124,18 @@ BoardResultSprites *MBDSprSetCreate(s16, s16);
 
 // Create the sprites of the places screen.
 void boardResult2_PlaceSpritesCreate(void) {
-    BoardResult2Arr4 xs;
-    BoardResult2Files files;
-    BoardResult2Arr8 chars;
-    BoardResult2Arr4 xs2;
+    BoardResult2Arr4 columnX;
+    BoardResult2Files nameFiles;
+    BoardResult2Arr8 chrFiles;
+    BoardResult2Arr4 rowX;
     void *data;
     s32 i;
     s32 j;
 
-    xs = boardResult2_ColumnX;
-    files = boardResult2_NameFiles;
-    chars = boardResult2_PlaceChrFiles;
-    xs2 = boardResult2_PlaceRowX;
+    columnX = boardResult2_ColumnX;
+    nameFiles = boardResult2_NameFiles;
+    chrFiles = boardResult2_PlaceChrFiles;
+    rowX = boardResult2_PlaceRowX;
     boardResult2_ColumnSprite = MBDSprSetCreate(4, 0);
     data = DataRead(0x130030);
     boardResult2_ColumnSprite->sprites[0] = HuSprResRead(data);
@@ -143,7 +144,7 @@ void boardResult2_PlaceSpritesCreate(void) {
         HuSprResSet(boardResult2_ColumnSprite->group, j, boardResult2_ColumnSprite->sprites[0], 0);
         HuSprPriSet(boardResult2_ColumnSprite->group, j, 0x63);
         HuSprAttrSet(boardResult2_ColumnSprite->group, j, 0x4000);
-        HuSprPosSet(boardResult2_ColumnSprite->group, j, xs.v[j], 0x68);
+        HuSprPosSet(boardResult2_ColumnSprite->group, j, columnX.v[j], 0x68);
     }
     boardResult2_LabelSprite = MBDSprSetCreate(1, 0);
     data = DataRead(0x130031);
@@ -156,22 +157,22 @@ void boardResult2_PlaceSpritesCreate(void) {
     for (i = 0; i < 4; i++) {
         boardResult2_PlaceRow[i] = MBDSprSetCreate(10, 2);
         for (j = 0; j < 3; j++) {
-            data = DataRead(files.v[i][j]);
+            data = DataRead(nameFiles.v[i][j]);
             boardResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
             DataClose(data);
             HuSprResSet(boardResult2_PlaceRow[i]->group, j + 1, boardResult2_PlaceRow[i]->sprites[j + 1], 0);
             HuSprPriSet(boardResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
             HuSprAttrSet(boardResult2_PlaceRow[i]->group, j + 1, 0x4000);
-            HuSprPosSet(boardResult2_PlaceRow[i]->group, j + 1, xs2.v[j], 0);
+            HuSprPosSet(boardResult2_PlaceRow[i]->group, j + 1, rowX.v[j], 0);
         }
-        data = DataRead(chars.v[GwPlayer[kakusiMasuItemHis[i]].chr]);
+        data = DataRead(chrFiles.v[GwPlayer[kakusiMasuItemHis[i]].chr]);
         j = 4;
         boardResult2_PlaceRow[i]->sprites[4] = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(boardResult2_PlaceRow[i]->group, 4, boardResult2_PlaceRow[i]->sprites[4], 0);
         HuSprPriSet(boardResult2_PlaceRow[i]->group, 4, 0x5F);
         HuSprAttrSet(boardResult2_PlaceRow[i]->group, 4, 0x4000);
-        HuSprPosSet(boardResult2_PlaceRow[i]->group, 4, xs2.v[3], 1);
+        HuSprPosSet(boardResult2_PlaceRow[i]->group, 4, rowX.v[3], 1);
         if (GwPlayer[kakusiMasuItemHis[i]].star >= 10) {
             data = DataRead(0xC0086);
             boardResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
@@ -310,13 +311,15 @@ void boardResult2_PlaceShow(void) {
         }                                                    \
         break;
 
-// Bit for each place with the highest value of a statistic; none if all tie.
-s32 boardResult2_StatBestMaskGet(u32 arg0) {
+// Bit for each place with the highest value of a statistic; none if all tie. kind picks the
+// statistic, in the order of the cases below: stars, coins, Mini-Game coins, most coins held,
+// then the number of spaces of each kind landed on.
+s32 boardResult2_StatBestMaskGet(u32 kind) {
     s32 i;
     s32 max;
     s32 mask = 0;
 
-    switch (arg0) {
+    switch (kind) {
         BR2_CASE(0, star)
         BR2_CASE(1, coin)
         BR2_CASE(2, gamePrize)
@@ -346,104 +349,104 @@ extern s32 boardResult2_StatsCursor;
 // Draw the four statistics on screen and the cursor.
 void boardResult2_StatsPageDraw(void) {
     u8 buf[8];
-    s32 offs[5] = { 0, -30, -25, -20, -15 };
-    GW_PLAYER *pl;
+    s32 xOffsets[5] = { 0, -30, -25, -20, -15 };
+    GW_PLAYER *player;
     s32 i;
-    s32 k;
-    s32 p;
+    s32 row;
+    s32 place;
     s32 j;
     s32 digits;
-    s32 val;
+    s32 value;
     s32 mask;
 
     for (i = 0; i < 13; i++) {
         HuSprAttrSet(boardResult2_StatLabelSprite->group, i, 0x8000);
     }
-    for (i = boardResult2_StatsTop, k = 0; i < boardResult2_StatsTop + 4; i++, k++) {
+    for (i = boardResult2_StatsTop, row = 0; i < boardResult2_StatsTop + 4; i++, row++) {
         HuSprAttrReset(boardResult2_StatLabelSprite->group, i, 0x8000);
-        HuSprPosSet(boardResult2_StatLabelSprite->group, i, k * 44 + 145, 52);
+        HuSprPosSet(boardResult2_StatLabelSprite->group, i, row * 44 + 145, 52);
     }
     for (i = 0; i < 64; i++) {
         HuSprAttrSet(boardResult2_DigitSprite->group, i, 0x8000);
     }
-    for (i = boardResult2_StatsTop, k = 0; i < boardResult2_StatsTop + 4; i++, k++) {
-        for (p = 0; p < 4; p++) {
-            pl = MBDGetPlayerStruct(kakusiMasuItemHis[p]);
+    for (i = boardResult2_StatsTop, row = 0; i < boardResult2_StatsTop + 4; i++, row++) {
+        for (place = 0; place < 4; place++) {
+            player = MBDGetPlayerStruct(kakusiMasuItemHis[place]);
             digits = 1;
             mask = boardResult2_StatBestMaskGet(i);
-            val = 1;
+            value = 1;
             switch (i) {
                 case 0:
-                    val = pl->star;
+                    value = player->star;
                     digits = 2;
                     break;
                 case 1:
-                    val = pl->coin;
+                    value = player->coin;
                     digits = 3;
                     break;
                 case 2:
-                    val = pl->gamePrize;
-                    if (val >= 1000) {
-                        val = 999;
+                    value = player->gamePrize;
+                    if (value >= 1000) {
+                        value = 999;
                     }
                     digits = 3;
                     break;
                 case 3:
-                    val = pl->coinPrize;
+                    value = player->coinPrize;
                     digits = 3;
                     break;
                 case 4:
-                    val = pl->stats.prize.bluePrize;
+                    value = player->stats.prize.bluePrize;
                     digits = 2;
                     break;
                 case 5:
-                    val = pl->stats.prize.redPrize;
+                    value = player->stats.prize.redPrize;
                     digits = 2;
                     break;
                 case 6:
-                    val = pl->stats.prize.hatenaPrize;
+                    value = player->stats.prize.hatenaPrize;
                     digits = 2;
                     break;
                 case 7:
-                    val = pl->stats.prize.eventPrize;
+                    value = player->stats.prize.eventPrize;
                     digits = 2;
                     break;
                 case 8:
-                    val = pl->stats.prize.kupaPrize;
+                    value = player->stats.prize.kupaPrize;
                     digits = 2;
                     break;
                 case 9:
-                    val = pl->stats.prize.battlePrize;
+                    value = player->stats.prize.battlePrize;
                     digits = 2;
                     break;
                 case 10:
-                    val = pl->stats.prize.itemPrize;
+                    value = player->stats.prize.itemPrize;
                     digits = 2;
                     break;
                 case 11:
-                    val = pl->stats.prize.bankPrize;
+                    value = player->stats.prize.bankPrize;
                     digits = 2;
                     break;
                 case 12:
-                    val = pl->stats.prize.gamblePrize;
+                    value = player->stats.prize.gamblePrize;
                     digits = 2;
                     break;
             }
-            sprintf((char *)buf, "%4d", val);
+            sprintf((char *)buf, "%4d", value);
             for (j = 0; j < 4; j++) {
                 if (buf[j] == ' ') {
-                    HuSprAttrSet(boardResult2_DigitSprite->group, k * 16 + p * 4 + j, 0x8000);
+                    HuSprAttrSet(boardResult2_DigitSprite->group, row * 16 + place * 4 + j, 0x8000);
                     continue;
                 }
-                if (mask & (1 << p)) {
-                    HuSprResSet(boardResult2_DigitSprite->group, k * 16 + p * 4 + j, boardResult2_DigitSprite->sprites[1], 0);
+                if (mask & (1 << place)) {
+                    HuSprResSet(boardResult2_DigitSprite->group, row * 16 + place * 4 + j, boardResult2_DigitSprite->sprites[1], 0);
                 } else {
-                    HuSprResSet(boardResult2_DigitSprite->group, k * 16 + p * 4 + j, boardResult2_DigitSprite->sprites[0], 0);
+                    HuSprResSet(boardResult2_DigitSprite->group, row * 16 + place * 4 + j, boardResult2_DigitSprite->sprites[0], 0);
                 }
-                HuSprAttrReset(boardResult2_DigitSprite->group, k * 16 + p * 4 + j, 0x8000);
-                HuSprPosSet(boardResult2_DigitSprite->group, k * 16 + p * 4 + j, k * 44 + (s16)(j * 10 + 145) + offs[digits], p * 22 + 73);
-                HuSprAnmSet(boardResult2_DigitSprite->group, k * 16 + p * 4 + j, buf[j] - '0', 0);
-                HuSprAnmModeSet(boardResult2_DigitSprite->group, k * 16 + p * 4 + j, 1);
+                HuSprAttrReset(boardResult2_DigitSprite->group, row * 16 + place * 4 + j, 0x8000);
+                HuSprPosSet(boardResult2_DigitSprite->group, row * 16 + place * 4 + j, row * 44 + (s16)(j * 10 + 145) + xOffsets[digits], place * 22 + 73);
+                HuSprAnmSet(boardResult2_DigitSprite->group, row * 16 + place * 4 + j, buf[j] - '0', 0);
+                HuSprAnmModeSet(boardResult2_DigitSprite->group, row * 16 + place * 4 + j, 1);
             }
         }
     }
@@ -474,12 +477,12 @@ s16 boardResult2_LoadFaceMotion(s32);
 
 // Create the sprites and Tumble of the statistics pages.
 void boardResult2_StatsSpritesCreate(void) {
-    BoardResult2Arr4 names = { { 0x130047, 0x130048, 0x130049, 0x13004A } };
+    BoardResult2Arr4 rowFiles = { { 0x130047, 0x130048, 0x130049, 0x13004A } };
     BoardResult2Arr6 boards = { { 0x130069, 0x13006A, 0x13006B, 0x13006C, 0x13006D, 0x13006E } };
-    BoardResult2Arr8 chars = { { 0x210008, 0x210009, 0x21000A, 0x21000B, 0x21000C, 0x21000D, 0x21000E, 0x21000F } };
-    BoardResult2Arr8 chars2 = { { 0x1301D5, 0x1301D6, 0x1301D7, 0x1301D8, 0x1301D9, 0x1301DA, 0x1301DB, 0x1301DC } };
-    BoardResult2Arr4 lengths = { { 0x130072, 0x130073, 0x130074, 0x130075 } };
-    BoardResult2Arr13 nums = {
+    BoardResult2Arr8 iconFiles = { { 0x210008, 0x210009, 0x21000A, 0x21000B, 0x21000C, 0x21000D, 0x21000E, 0x21000F } };
+    BoardResult2Arr8 nameFiles = { { 0x1301D5, 0x1301D6, 0x1301D7, 0x1301D8, 0x1301D9, 0x1301DA, 0x1301DB, 0x1301DC } };
+    BoardResult2Arr4 turnFiles = { { 0x130072, 0x130073, 0x130074, 0x130075 } };
+    BoardResult2Arr13 labelFiles = {
         {
             0x13004D, 0x13004E, 0x13004F, 0x130050, 0x130051, 0x130052, 0x130053, 0x130054, 0x130055,
             0x130056, 0x130057, 0x130058, 0x130059,
@@ -507,7 +510,7 @@ void boardResult2_StatsSpritesCreate(void) {
     if (GwSystem.playMode & 4) {
         data = DataRead(0x13007C);
     } else {
-        data = DataRead(lengths.v[GwSystem.current_game_length]);
+        data = DataRead(turnFiles.v[GwSystem.current_game_length]);
     }
     boardResult2_LengthSprite->sprites[1] = HuSprResRead(data);
     DataClose(data);
@@ -525,21 +528,21 @@ void boardResult2_StatsSpritesCreate(void) {
     HuSprPosSet(boardResult2_HeaderSprite->group, 0, 0xDA, 0x33);
     for (i = 0; i < 4; i++) {
         boardResult2_StatsRow[i] = MBDSprSetCreate(10, 2);
-        data = DataRead(names.v[i]);
+        data = DataRead(rowFiles.v[i]);
         boardResult2_StatsRow[i]->sprites[1] = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(boardResult2_StatsRow[i]->group, 1, boardResult2_StatsRow[i]->sprites[1], 0);
         HuSprPriSet(boardResult2_StatsRow[i]->group, 1, 0x62);
         HuSprAttrSet(boardResult2_StatsRow[i]->group, 1, 0x4000);
         HuSprPosSet(boardResult2_StatsRow[i]->group, 1, 0xAC, 0);
-        data = DataRead(chars.v[GwPlayer[kakusiMasuItemHis[i]].chr]);
+        data = DataRead(iconFiles.v[GwPlayer[kakusiMasuItemHis[i]].chr]);
         boardResult2_StatsRow[i]->sprites[2] = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(boardResult2_StatsRow[i]->group, 2, boardResult2_StatsRow[i]->sprites[2], 0);
         HuSprPriSet(boardResult2_StatsRow[i]->group, 2, 0x61);
         HuSprAttrSet(boardResult2_StatsRow[i]->group, 2, 0x4000);
         HuSprPosSet(boardResult2_StatsRow[i]->group, 2, 0x24, 1);
-        data = DataRead(chars2.v[GwPlayer[kakusiMasuItemHis[i]].chr]);
+        data = DataRead(nameFiles.v[GwPlayer[kakusiMasuItemHis[i]].chr]);
         boardResult2_StatsRow[i]->sprites[3] = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(boardResult2_StatsRow[i]->group, 3, boardResult2_StatsRow[i]->sprites[3], 0);
@@ -563,7 +566,7 @@ void boardResult2_StatsSpritesCreate(void) {
     HuSprAttrSet(boardResult2_ArrowSprite->group, 0, 1);
     boardResult2_StatLabelSprite = MBDSprSetCreate(13, 0);
     for (i = 0; i < 13; i++) {
-        data = DataRead(nums.v[i]);
+        data = DataRead(labelFiles.v[i]);
         boardResult2_StatLabelSprite->sprites[i] = HuSprResRead(data);
         DataClose(data);
         HuSprResSet(boardResult2_StatLabelSprite->group, i, boardResult2_StatLabelSprite->sprites[i], 0);
@@ -764,7 +767,8 @@ void boardResult2_StatsShow(void);
 void boardResult2_PlaceSpritesKill(void);
 void boardResult2_StatsSpritesKill(void);
 void boardResult2_StatsPageDraw(void);
-// Process: show the places and the statistics until A is pressed.
+// Process: show the results and the statistics until A is pressed on the results. In story mode
+// the music keeps playing when a computer player won.
 void boardResult2_Main(void) {
     void *data;
     Process *proc;
@@ -772,16 +776,16 @@ void boardResult2_Main(void) {
     s32 i;
     s32 allCom;
     s32 timer;
-    s32 mode;
-    s32 win1;
-    s32 win2;
-    s32 oldRow;
-    s32 oldPage;
+    s32 statsF;
+    s32 helpWinA;
+    s32 helpWinB;
+    s32 oldCursor;
+    s32 oldTop;
     f32 t;
     f32 amp;
 
-    win1 = 0;
-    win2 = 0;
+    helpWinA = 0;
+    helpWinB = 0;
     boardResult2_BackSprite = MBDSprSetCreate(6, 0);
     data = DataRead(0x13002F);
     boardResult2_BackSprite->sprites[0] = HuSprResRead(data);
@@ -792,7 +796,7 @@ void boardResult2_Main(void) {
         HuSprAttrSet(boardResult2_BackSprite->group, i, 0x4000);
         HuSprPosSet(boardResult2_BackSprite->group, i, (i / 2) * 128 + 64, (i & 1) * 128 + 64);
     }
-    mode = 0;
+    statsF = 0;
     boardResult2_PlaceSpritesCreate();
     boardResult2_StatsSpritesCreate();
     boardResult2_StatsMessageShow();
@@ -846,44 +850,44 @@ void boardResult2_Main(void) {
             if (--timer == 0) {
                 break;
             }
-            if (win1 == 0) {
-                win1 = MBDHelpWinCreate(0x16, 0x3C, 0xCF, 1);
+            if (helpWinA == 0) {
+                helpWinA = MBDHelpWinCreate(0x16, 0x3C, 0xCF, 1);
             }
-            if (win2 == 0) {
-                win2 = MBDHelpWinCreate(0x17, 0xC8, 0xCF, 1);
+            if (helpWinB == 0) {
+                helpWinB = MBDHelpWinCreate(0x17, 0xC8, 0xCF, 1);
             }
         } else {
             for (i = 0; i < 4; i++) {
                 if (MBDPlayerComCheck(i) != 0) {
                     continue;
                 }
-                if (mode == 0) {
-                    if (win1 == 0) {
-                        win1 = MBDHelpWinCreate(0x16, 0x3C, 0xCF, 1);
+                if (statsF == 0) {
+                    if (helpWinA == 0) {
+                        helpWinA = MBDHelpWinCreate(0x16, 0x3C, 0xCF, 1);
                     }
-                    if (win2 == 0) {
-                        win2 = MBDHelpWinCreate(0x17, 0xC8, 0xCF, 1);
+                    if (helpWinB == 0) {
+                        helpWinB = MBDHelpWinCreate(0x17, 0xC8, 0xCF, 1);
                     }
                     if (D_800C9520_main[GwPlayer[i].pad] & 0x1000) {
-                        mode = 1;
+                        statsF = 1;
                         boardResult2_PlaceHide();
                         boardResult2_StatsShow();
-                        if (win1 != 0) {
-                            MgPlayerIndexGet(win1);
-                            win1 = 0;
+                        if (helpWinA != 0) {
+                            MgPlayerIndexGet(helpWinA);
+                            helpWinA = 0;
                         }
-                        if (win2 != 0) {
-                            MgPlayerIndexGet(win2);
-                            win2 = 0;
+                        if (helpWinB != 0) {
+                            MgPlayerIndexGet(helpWinB);
+                            helpWinB = 0;
                         }
                     } else if (D_800C9520_main[GwPlayer[i].pad] & 0x8000) {
                         goto end;
                     }
                 } else {
-                    oldRow = boardResult2_StatsCursor;
-                    oldPage = boardResult2_StatsTop;
+                    oldCursor = boardResult2_StatsCursor;
+                    oldTop = boardResult2_StatsTop;
                     if (D_800C9520_main[GwPlayer[i].pad] & 0x1000) {
-                        mode = 0;
+                        statsF = 0;
                         boardResult2_StatsHide();
                         boardResult2_PlaceShow();
                     } else if (D_800D0590_main[GwPlayer[i].pad] & 0x100) {
@@ -901,13 +905,13 @@ void boardResult2_Main(void) {
                             }
                         }
                     }
-                    if (boardResult2_StatsCursor != oldRow || boardResult2_StatsTop != oldPage) {
+                    if (boardResult2_StatsCursor != oldCursor || boardResult2_StatsTop != oldTop) {
                         boardResult2_StatsMessageShow();
                         boardResult2_StatsPageDraw();
                     }
                 }
             }
-            if (mode == 1) {
+            if (statsF == 1) {
                 if (boardResult2_StatsTop == 0 && boardResult2_StatsCursor == 0) {
                     HuSprAttrSet(boardResult2_ArrowSprite->group, 0, 0x8000);
                 } else {
@@ -923,11 +927,11 @@ void boardResult2_Main(void) {
         HuPrcVSleep();
     }
 end:
-    if (win1 != 0) {
-        MgPlayerIndexGet(win1);
+    if (helpWinA != 0) {
+        MgPlayerIndexGet(helpWinA);
     }
-    if (win2 != 0) {
-        MgPlayerIndexGet(win2);
+    if (helpWinB != 0) {
+        MgPlayerIndexGet(helpWinB);
     }
     if (!(GwSystem.playMode & 4) || (GwPlayer[kakusiMasuItemHis[0]].stat & 1)) {
         HuAudSeqFadeOut(60);
@@ -944,7 +948,7 @@ end:
 }
 
 // Free everything and leave once the fade has finished.
-void boardResult2_ExitAfterFade(omObjData *arg0) {
+void boardResult2_ExitAfterFade(omObjData *obj) {
     if (WipeStatGet() == 0) {
         boardResult2_CloseView();
         boardResult2_BoardSystemsClose();
@@ -954,9 +958,9 @@ void boardResult2_ExitAfterFade(omObjData *arg0) {
 }
 
 // Start the exit when the main process asks for it.
-void boardResult2_WatchEnd(omObjData *arg0) {
+void boardResult2_WatchEnd(omObjData *obj) {
     if (D_800D530C_main != 0) {
-        arg0->func = boardResult2_ExitAfterFade;
+        obj->func = boardResult2_ExitAfterFade;
     }
 }
 

@@ -159,7 +159,7 @@ extern const DuelSfx12 duel01_RouletteSfxTbl;
 extern s32 duel01_StartPartnerId;
 extern s32 duel01_MesWinFlashF;
 void MBDArrayShuffle(u8 *, s32);
-void MgPlayerIndexGet(s32);
+void MBDHelpWinKill(s32);
 s32 MBDPlayerComCheck(s32);
 s32 duel01_CpuPartnerSelect(void);
 void duel01_MesWinFlashProc(void);
@@ -417,8 +417,8 @@ void duel01_GameInit(void) {
     omOvlReturnEx(1);
 }
 
-// Get the direction sideways from a vector.
-void duel01_VecSideDirGet(s32 from, s32 to, unkStruct01 *dir) {
+// Get the direction from one point to another, turned by 15 degrees.
+void duel01_VecTurnedDirGet(s32 from, s32 to, unkStruct01 *dir) {
     f32 angle;
 
     MBDVecDirGet(from, to, dir);
@@ -819,7 +819,7 @@ void duel01_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel01_VecSideDirGet((s32)&defenderObj->coords, (s32)&spark->coords, (unkStruct01 *)&spark->rot);
+                duel01_VecTurnedDirGet((s32)&defenderObj->coords, (s32)&spark->coords, (unkStruct01 *)&spark->rot);
                 duel01_ModelShow(spark, &defenderObj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel01_SparkleFile);
@@ -830,7 +830,7 @@ void duel01_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel01_VecSideDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, (unkStruct01 *)&spark->rot);
+                duel01_VecTurnedDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, (unkStruct01 *)&spark->rot);
                 duel01_ModelShow(spark, &player->player_obj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel01_SparkleFile);
@@ -2082,13 +2082,13 @@ void duel01_PieceKill(void) {
     HmfSprClose();
 }
 
-// Show all the pieces.
-void duel01_PieceDispOn(void) {
+// Start sending out new pieces.
+void duel01_PieceEmitOn(void) {
     duel01_PieceObj->work[0] = 1;
 }
 
-// Hide all the pieces.
-void duel01_PieceDispOff(void) {
+// Stop sending out new pieces. Those already out finish their flight.
+void duel01_PieceEmitOff(void) {
     duel01_PieceObj->work[0] = 0;
 }
 
@@ -2183,7 +2183,7 @@ void duel01_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
             MBDMotionSet(duel01_BankModel, 1, 0);
             HuPrcSleep(30);
             duel01_PieceCreate();
-            duel01_PieceDispOn();
+            duel01_PieceEmitOn();
             HuAudFXPlay(0x1E4);
             if (hitFlags & 8) {
                 duel01_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 50);
@@ -2200,7 +2200,7 @@ void duel01_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
                 }
             }
             HuPrcSleep(30);
-            duel01_PieceDispOff();
+            duel01_PieceEmitOff();
             while ((s16)duel01_PieceActiveCheck() != 0) {
                 HuPrcVSleep();
             }
@@ -3456,7 +3456,7 @@ void duel01_RouletteProc(void) {
     }
     HuPrcSleep(30);
     duel01_StartPartnerId = order[i];
-    MgPlayerIndexGet(handle);
+    MBDHelpWinKill(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
     }
@@ -4225,8 +4225,8 @@ void duel01_StarRestoreEventExec(void) {
     GwPlayer[GwSystem.current_player_index].star = 5;
 }
 
-// Redraw the map view and put the partners back.
-void duel01_MapViewRefresh(void) {
+// Swap the places of the two players, then put their partners back beside them.
+void duel01_PlayerSwapExec(void) {
     MBDItemWarpBlockSwapInit();
     MBDPlayerTurnSwapOther();
     MBDItemWarpBlockSwapCreate();
@@ -4278,7 +4278,7 @@ void duel01_WarpEventExec(void) {
 void MBDMasuItemOwnerChange(s32, s16);
 void MBDDlgWinClose(void);
 void MBDDlgWinKill(void);
-extern s32 D_80101200_shared_board[];
+extern s32 mbdCharNameMesTbl[];
 
 // Host event: every space the other player owns goes to the current player.
 void duel01_HostSpaceTakeExec(void) {
@@ -4334,7 +4334,7 @@ void duel01_HostSpaceTakeExec(void) {
     MBDModelKill(model);
     HuPrcSleep(15);
     HuAudFXPlay(0x159);
-    MBDDlgWinInsertCreate(0x16, 0x1F2B, D_80101200_shared_board[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreate(0x16, 0x1F2B, mbdCharNameMesTbl[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDHostBobStop();
@@ -6119,7 +6119,7 @@ void duel01_LinkRule1(void) {
     }
 }
 
-// Check whether the first gate is open.
+// Open the first gate if the player is about to move to its space.
 void duel01_GateOpen0Check(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -6157,7 +6157,7 @@ void duel01_GatePass0Check(void) {
     }
 }
 
-// Check whether the second gate is open.
+// Open the second gate if the player is about to move to its space.
 void duel01_GateOpen1Check(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -6257,7 +6257,7 @@ void duel01_EventStub(s8 *link, s8 *idx) {
 
 GW_PLAYER *MBDGetPlayerStruct(s32);
 
-// Return the opponent's position if they are on the next space.
+// Return the direction of the attack (0, 1 or 3) if the opponent is on the next space, -1 if not.
 s32 duel01_OpponentAheadGet(void) {
     s32 link;
     s32 idx;

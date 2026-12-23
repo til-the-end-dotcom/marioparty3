@@ -427,7 +427,7 @@ extern u8 mb4ev_CoinDiffSteps[8];
 extern Object *mb4ev_TeresaCoinModel;
 extern s32 mb4ev_StarGetInBooEventF;
 void Hu3DModelFaceReverse(s16 modelId);
-void MBDDebugComboKill(Object *obj, Vec *pos, s32 frames);
+void MBModelTurnCreate(Object *obj, Vec *pos, s32 frames);
 
 extern s8 *mb4_ComShopItemOdds[8];
 extern u8 *mb4_ComShopItemPrio[8];
@@ -3505,7 +3505,7 @@ void MB4_BooExec(void) {
     space = MBMasuGet(spaceId);
     spaceId = camMasu;
     if (spaceId != -1) {
-        MBDDebugComboKill(boo, &space->coords, 5);
+        MBModelTurnCreate(boo, &space->coords, 5);
         MBPlayerTurnMasu(-1, 5, spaceId);
         HuPrcSleep(5);
         process = HuPrcCurrentGet();

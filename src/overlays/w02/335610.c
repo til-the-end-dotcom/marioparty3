@@ -177,7 +177,7 @@ typedef BranchLink BranchPair[2];
 typedef s16 SpaceTriple[3];
 
 void Hu3DModelFaceReverse(s16 modelId);
-void MBDDebugComboKill(Object *obj, Vec *pos, s32 frames);
+void MBModelTurnCreate(Object *obj, Vec *pos, s32 frames);
 
 f32 MBVecAngleGet(Vec *vec);
 
@@ -3202,7 +3202,7 @@ void MB2Ev_Teresa(void) {
     space = MBMasuGet(spaceId);
     spaceId = camMasu;
     if (spaceId != -1) {
-        MBDDebugComboKill(boo, &space->coords, 5);
+        MBModelTurnCreate(boo, &space->coords, 5);
         MBPlayerTurnMasu(-1, 5, spaceId);
         HuPrcSleep(5);
         process = HuPrcCurrentGet();

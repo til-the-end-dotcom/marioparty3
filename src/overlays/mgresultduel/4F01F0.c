@@ -81,7 +81,7 @@ done:
     Hu3DCamInit(1);
     MBDBackArchiveInit(D_128CC60);
     MBDBackLoad(0x17);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     coins[0] = GwPlayer[MRD_ORD[0]].gameCoin + GwPlayer[MRD_ORD[0]].bonusCoin;
     coins[1] = GwPlayer[MRD_ORD[1]].gameCoin + GwPlayer[MRD_ORD[1]].bonusCoin;
     if (coins[0] >= coins[1]) {

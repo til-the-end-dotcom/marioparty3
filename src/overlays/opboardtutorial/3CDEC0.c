@@ -377,7 +377,6 @@ void opBoardTutorial_TumbleHop(Object *tumble) {
 extern s32 D_80100D90_shared_board;
 extern Object *opBoardTutorial_Tumble;
 extern s16 opBoardTutorial_TumbleMotion[7];
-void *MgPlayerMotionLoad(s32, s32, s32);
 void MBDiceValForceSet(s32, s32);
 void opBoardTutorial_SortPlayersByTurn(void);
 
@@ -407,7 +406,7 @@ void opBoardTutorial_PlayTurnOrder(void) {
     HuWinStyledOpen(opBoardTutorial_MessageWindow, 1);
     MBWinAllPadInputWait(opBoardTutorial_MessageWindow);
     HuWinStyledClose(opBoardTutorial_MessageWindow, 1);
-    helpWin = MgPlayerMotionLoad(2, 0xBE, 1);
+    helpWin = MBHelpWinCreate(2, 0xBE, 1);
     for (i = 0; i < 4; i++) {
         switch (i) {
             case 0:

@@ -248,7 +248,7 @@ void chancetime_PairBlow(omObjData *obj) {
     }
 }
 
-// Blow the trumpets again. Only PairBlowAgain selects it.
+// Blow the trumpets again. Only PairBlowAgainSet selects it.
 void chancetime_PairBlowAgainStart(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[5], 1, 1);
     Hu3DMotionAttrChange(obj->model[6], 1, 1);

@@ -360,7 +360,7 @@ s32 MB1Ev_YesNoChoiceGet(DecisionTreeNonLeafNode *arg0, s32 arg1);
 void MB3_LuckyCharmFly(void);
 s32 MB3_ComShopEnterCalc(void);
 void Hu3DModelFaceReverse(s16 modelId);
-void MBDDebugComboKill(Object *obj, Vec *pos, s32 frames);
+void MBModelTurnCreate(Object *obj, Vec *pos, s32 frames);
 void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY);
 void MBModelDispOn(Object *);
 void MB3_MillenniumStarCreate(s16 place);

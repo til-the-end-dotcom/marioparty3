@@ -24,7 +24,7 @@ void MBDHostKill(void);
 void MBDHostBobStart(void);
 void MBDHostBobStop(void);
 void MBDHostLowerQuiet(s32);
-void sMBDWarpCameraProc(void);
+void sMBDWarpHostLightProc(void);
 void sMBDWarpLightProc(void);
 void MBDPlayerMakeWay(s32, s32);
 
@@ -226,8 +226,8 @@ s16 MBDItemWarpBlockSwapPlayerGet(void) {
     return mbdWarpSwapPlayer1;
 }
 
-// Move the camera during the warp.
-void sMBDWarpCameraProc(void) {
+// Run the host's light effect during the warp.
+void sMBDWarpHostLightProc(void) {
     MBDHostLightAnim(1);
     HuPrcSleep(-1);
 }
@@ -268,7 +268,7 @@ void sMBDWarpOutProc(void) {
     MBDHostCreate(&playerObj->coords);
     MBDHostLowerQuiet(1);
     MBDHostBobStart();
-    cameraProc = omAddPrcObj(sMBDWarpCameraProc, 10, 0, 0);
+    cameraProc = omAddPrcObj(sMBDWarpHostLightProc, 10, 0, 0);
     HuPrcSleep(10);
     HuAudFXPlay(0x1F7);
     effect = MBDModelCreate(0x1F, NULL);

@@ -26,7 +26,7 @@ extern const DuelSfx12 duel10_RouletteSfxTbl;
 extern s32 duel10_StartPartnerId;
 extern s32 duel10_MesWinFlashF;
 void MBDArrayShuffle(u8 *, s32);
-void MgPlayerIndexGet(s32);
+void MBDHelpWinKill(s32);
 s32 MBDPlayerComCheck(s32);
 extern s32 duel10_PauseAllowedF;
 void duel10_MesWinFlashProc(void);
@@ -136,7 +136,7 @@ extern s32 mbdPartnerResultF;
 extern s32 mbdPartnerAttackedF;
 extern s16 mbdWinId;
 extern void (*mbdCoinScatterFunc)(void);
-void MgStoryPage1Stages(s32);
+void MBDMesSpeedLevelSet(s32);
 void MBDCameraZoomSet(f32);
 u16 MBDCameraPos3DSet(Vec *);
 Process *MBDCameraZoomMotStart(f32);
@@ -281,7 +281,7 @@ void MBDMapScrollExec(u8);
 
 extern s16 mbBranchHelpF;
 extern s32 duel10_HelpWin1;
-void MgPlayerIndexGet(s32);
+void MBDHelpWinKill(s32);
 extern s32 duel10_HelpWin2;
 extern s32 duel10_HelpWin3;
 extern s32 duel10_HelpWin4;
@@ -375,7 +375,7 @@ void duel10_BankCoinUpdate(void);
 void duel10_BankObjMain(void);
 
 s16 MBDMasuLinkMasuIdGet(u16, u16);
-void MgPlayerMotionLoopSet(s8, s32);
+void MBDCoinChangeStatusCreate(s8, s32);
 void MBDMasuItemAdd(s16, s8);
 void MBDDlgWinExecCenter(s32);
 s32 MBDLandingFeeGet(void);
@@ -413,10 +413,10 @@ void duel10_BranchHelpCreate(void) {
 void duel10_BranchHelpKill(void) {
     mbCameraBtnF = 0;
     mbBranchHelpF = 0;
-    MgPlayerIndexGet(duel10_HelpWin1);
-    MgPlayerIndexGet(duel10_HelpWin2);
-    MgPlayerIndexGet(duel10_HelpWin3);
-    MgPlayerIndexGet(duel10_HelpWin4);
+    MBDHelpWinKill(duel10_HelpWin1);
+    MBDHelpWinKill(duel10_HelpWin2);
+    MBDHelpWinKill(duel10_HelpWin3);
+    MBDHelpWinKill(duel10_HelpWin4);
 }
 
 // Make this the current map and go to overlay 0x5A.
@@ -467,8 +467,8 @@ void duel10_GameInit(void) {
 }
 
 
-// Get the direction sideways from a vector.
-void duel10_VecSideDirGet(s32 from, s32 to, Vec *dir) {
+// Get the direction from one point to another, turned by 15 degrees.
+void duel10_VecTurnedDirGet(s32 from, s32 to, Vec *dir) {
     f32 angle;
 
     MBDVecDirGet(from, to, dir);
@@ -878,7 +878,7 @@ void duel10_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel10_VecSideDirGet((s32)&defenderObj->coords, (s32)&spark->coords, &spark->rot);
+                duel10_VecTurnedDirGet((s32)&defenderObj->coords, (s32)&spark->coords, &spark->rot);
                 duel10_ModelShow(spark, &defenderObj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel10_SparkleFile);
@@ -889,7 +889,7 @@ void duel10_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel10_VecSideDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, &spark->rot);
+                duel10_VecTurnedDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, &spark->rot);
                 duel10_ModelShow(spark, &player->player_obj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel10_SparkleFile);
@@ -2155,14 +2155,14 @@ void duel10_PieceKill(void) {
 }
 
 
-// Show all the pieces.
-void duel10_PieceDispOn(void) {
+// Start sending out new pieces.
+void duel10_PieceEmitOn(void) {
     duel10_PieceObj->work[0] = 1;
 }
 
 
-// Hide all the pieces.
-void duel10_PieceDispOff(void) {
+// Stop sending out new pieces. Those already out finish their flight.
+void duel10_PieceEmitOff(void) {
     duel10_PieceObj->work[0] = 0;
 }
 
@@ -2258,7 +2258,7 @@ void duel10_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
             MBDMotionSet(duel10_BankModel, 1, 0);
             HuPrcSleep(30);
             duel10_PieceCreate();
-            duel10_PieceDispOn();
+            duel10_PieceEmitOn();
             HuAudFXPlay(0x1E4);
             if (hitFlags & 8) {
                 duel10_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 50);
@@ -2275,7 +2275,7 @@ void duel10_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
                 }
             }
             HuPrcSleep(30);
-            duel10_PieceDispOff();
+            duel10_PieceEmitOff();
             while ((s16)duel10_PieceActiveCheck() != 0) {
                 HuPrcVSleep();
             }
@@ -3329,7 +3329,7 @@ void duel10_SpaceLandExec(void) {
                 MBDCoinChangeCreate(system->current_player_index, -coins);
                 MBDCoinTakeCreate(system->current_player_index, -coins);
                 HuPrcSleep(30);
-                MgPlayerMotionLoopSet(system->current_player_index ^ 1, coins);
+                MBDCoinChangeStatusCreate(system->current_player_index ^ 1, coins);
                 MBDCoinTakeCreate((s8)(system->current_player_index ^ 1), coins);
                 HuPrcSleep(30);
             }
@@ -3785,7 +3785,7 @@ void duel10_TutorialProc(void) {
     process = HuPrcCurrentGet();
     duel10_SavedMesSpeed = GwSystem.message_speed;
     GwSystem.message_speed = 1;
-    MgStoryPage1Stages(1);
+    MBDMesSpeedLevelSet(1);
     MBDCameraFocusModeSet(1);
     MBDPlayerMakeWay(0, 1);
     MBDPlayerMakeWay(1, 1);
@@ -4632,7 +4632,7 @@ void duel10_RouletteProc(void) {
     }
     HuPrcSleep(30);
     duel10_StartPartnerId = order[i];
-    MgPlayerIndexGet(handle);
+    MBDHelpWinKill(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
     }

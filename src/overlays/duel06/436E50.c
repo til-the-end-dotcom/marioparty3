@@ -37,10 +37,10 @@ void duel06_BranchHelpCreate(void) {
 void duel06_BranchHelpKill(void) {
     mbCameraBtnF = 0;
     mbBranchHelpF = 0;
-    MgPlayerIndexGet(duel06_HelpWin1);
-    MgPlayerIndexGet(duel06_HelpWin2);
-    MgPlayerIndexGet(duel06_HelpWin3);
-    MgPlayerIndexGet(duel06_HelpWin4);
+    MBDHelpWinKill(duel06_HelpWin1);
+    MBDHelpWinKill(duel06_HelpWin2);
+    MBDHelpWinKill(duel06_HelpWin3);
+    MBDHelpWinKill(duel06_HelpWin4);
 }
 
 // Make this the current map and go to overlay 0x5A.
@@ -76,8 +76,8 @@ void duel06_GameInit(void) {
 }
 
 
-// Get the direction sideways from a vector.
-void duel06_VecSideDirGet(s32 from, s32 to, Vec *dir) {
+// Get the direction from one point to another, turned by 15 degrees.
+void duel06_VecTurnedDirGet(s32 from, s32 to, Vec *dir) {
     f32 angle;
 
     MBDVecDirGet(from, to, dir);
@@ -479,7 +479,7 @@ void duel06_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel06_VecSideDirGet((s32)&defenderObj->coords, (s32)&spark->coords, &spark->rot);
+                duel06_VecTurnedDirGet((s32)&defenderObj->coords, (s32)&spark->coords, &spark->rot);
                 duel06_ModelShow(spark, &defenderObj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel06_SparkleFile);
@@ -490,7 +490,7 @@ void duel06_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel06_VecSideDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, &spark->rot);
+                duel06_VecTurnedDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, &spark->rot);
                 duel06_ModelShow(spark, &player->player_obj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel06_SparkleFile);
@@ -1730,14 +1730,14 @@ void duel06_PieceKill(void) {
 }
 
 
-// Show all the pieces.
-void duel06_PieceDispOn(void) {
+// Start sending out new pieces.
+void duel06_PieceEmitOn(void) {
     duel06_PieceObj->work[0] = 1;
 }
 
 
-// Hide all the pieces.
-void duel06_PieceDispOff(void) {
+// Stop sending out new pieces. Those already out finish their flight.
+void duel06_PieceEmitOff(void) {
     duel06_PieceObj->work[0] = 0;
 }
 
@@ -1833,7 +1833,7 @@ void duel06_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
             MBDMotionSet(duel06_BankModel, 1, 0);
             HuPrcSleep(30);
             duel06_PieceCreate();
-            duel06_PieceDispOn();
+            duel06_PieceEmitOn();
             HuAudFXPlay(0x1E4);
             if (hitFlags & 8) {
                 duel06_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 50);
@@ -1850,7 +1850,7 @@ void duel06_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
                 }
             }
             HuPrcSleep(30);
-            duel06_PieceDispOff();
+            duel06_PieceEmitOff();
             while ((s16)duel06_PieceActiveCheck() != 0) {
                 HuPrcVSleep();
             }
@@ -3119,7 +3119,7 @@ void duel06_RouletteProc(void) {
     }
     HuPrcSleep(30);
     duel06_StartPartnerId = order[i];
-    MgPlayerIndexGet(handle);
+    MBDHelpWinKill(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
     }
@@ -3892,8 +3892,8 @@ void duel06_StarRestoreEventExec(void) {
 }
 
 
-// Redraw the map view and put the partners back.
-void duel06_MapViewRefresh(void) {
+// Swap the places of the two players, then put their partners back beside them.
+void duel06_PlayerSwapExec(void) {
     MBDItemWarpBlockSwapInit();
     MBDPlayerTurnSwapOther();
     MBDItemWarpBlockSwapCreate();
@@ -3999,7 +3999,7 @@ void duel06_HostSpaceTakeExec(void) {
     MBDModelKill(model);
     HuPrcSleep(15);
     HuAudFXPlay(0x159);
-    MBDDlgWinInsertCreate(0x16, 0x1F2B, D_80101200_shared_board[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreate(0x16, 0x1F2B, mbdCharNameMesTbl[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDHostBobStop();

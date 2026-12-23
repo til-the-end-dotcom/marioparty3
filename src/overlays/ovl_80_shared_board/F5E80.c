@@ -595,8 +595,8 @@ static void MBItemScaleEffCreate(void) {
     }
 }
 
-// The item menu: move the cursor, A uses the item, B leaves, and C buttons open
-// item descriptions or the map.
+// The item menu: move the cursor, A uses the item, B leaves, C-Up opens the item
+// descriptions, R the map and Z the overhead map.
 static void MBItemSel(void) {
     f32 pos[2];
     s32 cursorAnim;

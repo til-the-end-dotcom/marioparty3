@@ -1441,7 +1441,7 @@ typedef struct SnowballStart {
 } SnowballStart; // sizeof 0xC
 extern SnowballStart snowballSummit_StartPos[];
 extern s32 snowballSummit_StartSpot;
-extern s32 treadmillGrill_CharMotTbl[][6];
+extern s32 CharFileNoTbl[][6];
 
 // Load one player's character and set up their values.
 void snowballSummit_PlayerCreate(omObjData *obj) {
@@ -1449,7 +1449,7 @@ void snowballSummit_PlayerCreate(omObjData *obj) {
     SnowballSummitPlayer *player;
 
     chr = GwPlayer[obj->work[0]].chr;
-    obj->model[0] = ModelRead3(CharModelFileTbl[(u16)chr][0] | treadmillGrill_CharMotTbl[(u16)chr][0], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[(u16)chr][0] | CharFileNoTbl[(u16)chr][0], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 0x89));
@@ -1984,7 +1984,7 @@ void snowballSummit_MainPlayStart(omObjData *obj) {
     obj->func = snowballSummit_MainPlay;
 }
 
-// Start the music and wait for the "start" message.
+// Once the "start" message is done, start the music and the play.
 void snowballSummit_MainStartWait(omObjData *obj) {
     if (GMesStatGet() == 0 || (GMesStatGet() & 2)) {
         obj->func = snowballSummit_MainPlayStart;

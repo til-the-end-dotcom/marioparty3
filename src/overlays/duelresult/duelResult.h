@@ -243,7 +243,7 @@ extern Vec duelResult_PathPoints[];
 extern s32 duelResult_GuideCreateArg;
 extern s32 duelResult_CloudsLeavingF;
 extern f32 duelResult_CloudSpeed;
-extern u32 D_80101200_shared_board[];
+extern u32 mbdCharNameMesTbl[];
 extern s32 duelResult_OpeningMotionFiles[];
 extern u32 duelResult_ResultMotionFiles[];
 extern s32 *duelResult_OpeningMotionTables[];

@@ -580,7 +580,7 @@ static OverlayBgEntry *sMBBackTileGet(u16 tileNo) {
     return slot;
 }
 
-// Request the 8 x 6 tiles around the view.
+// Request the 6 x 6 tiles around the view.
 static void sMBBackTileUpdate(void) {
     s32 tileX;
     s32 tileY;
@@ -843,7 +843,7 @@ Process* MBCameraZoomMotStart(f32 zoom) {
     return mbCameraZoomProc;
 }
 
-static void sMBCameraZoomEaseProc(void) {
+static void sMBCameraZoomStepProc(void) {
     f32 target;
     f32 diff;
     f32 step;
@@ -869,7 +869,7 @@ static void sMBCameraZoomEaseProc(void) {
     omDelPrcObj(NULL);
 }
 
-Process* MBCameraZoomEaseStart(f32 zoom) {
+Process* MBCameraZoomStepStart(f32 zoom) {
     Process* proc;
     f32* data;
 
@@ -877,7 +877,7 @@ Process* MBCameraZoomEaseStart(f32 zoom) {
         omDelPrcObj(mbCameraZoomProc);
     }
 
-    proc = omAddPrcObj(sMBCameraZoomEaseProc, 1, 0, 0x40);
+    proc = omAddPrcObj(sMBCameraZoomStepProc, 1, 0, 0x40);
     mbCameraZoomProc = proc;
     data = HuMemMemoryAlloc(proc->heap, 0x10);
     mbCameraZoomProc->user_data = data;

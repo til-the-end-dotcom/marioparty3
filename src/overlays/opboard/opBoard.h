@@ -118,7 +118,6 @@ void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo);
 void MBModelTempAllocFree(Object* object);
 void MBBackTPLvlSet(u8 tpLvl);
 void HuParticleFlagSet(s16, s32, s32);
-void *MgPlayerMotionLoad(s32, s32, s32);
 s32 opBoard_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z);
 void opBoard_ExecTurnOrder(void);
 SplinePath *opBoard_CreateSplinePath(Vec *pts, s16 flags);

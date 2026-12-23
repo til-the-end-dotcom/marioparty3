@@ -1057,7 +1057,7 @@ void bounceNTrounce_WaitEndWalk(omObjData *obj) {
     }
 }
 
-// Moves toward the end spot while pushing away players in contact.
+// Pushes away players in contact, and moves toward the end spot on each such contact.
 void bounceNTrounce_UpdateEndWalk(omObjData *obj) {
     BounceEndView *work = obj->data;
     BounceKnockData *knock;

@@ -194,7 +194,7 @@ void storyResult_StageResultProc(void) {
     storyResult_BackBoardF = 1;
     MBDBackArchiveInit(D_128CC60);
     MBDBackLoad(storyResult_StageBackList[GwStory.stage]);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     if (GwStory.stage == 12) {
         bg = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
         espAttrSet(bg, 0x4000);
@@ -571,7 +571,7 @@ void storyResult_RecordScreenProc(void) {
     storyResult_BackBoardF = 1;
     MBDBackArchiveInit(hvq_data_ROM_START);
     MBDBackLoad(0x20);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     storyResult_ExitWipeType = 0xB;
     WipeCreateIn(0xB, 0x10);
     while (WipeStatGet() != 0) {

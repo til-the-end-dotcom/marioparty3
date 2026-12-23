@@ -397,7 +397,7 @@ void opBoard_ExecTurnOrder(void) {
     }
     MBDiceTurnOrderSet();
     HuPrcSleep(20);
-    helpWin = MgPlayerMotionLoad(2, 0xBE, 1);
+    helpWin = MBHelpWinCreate(2, 0xBE, 1);
     for (i = 0; i < 4; i++) {
         diceValue[i] = 1;
         hitTimer[i] = 0;

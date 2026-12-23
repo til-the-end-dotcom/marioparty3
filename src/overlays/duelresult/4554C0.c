@@ -684,7 +684,7 @@ void duelResult_PlayResults(void) {
     charHeight = duelResult_CharHeights;
     MBDBackKill();
     MBDBackLoad(1);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     for (i = 0; i < 2; i++) {
         duelResult_Players[i] = MBDGetPlayerStruct(i);
         MBDPlayerModelCreate(i, (u32 *)duelResult_ResultMotionTables[GwPlayer[i].chr], 2);
@@ -1057,7 +1057,7 @@ void duelResult_PlayResults(void) {
     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&prize->coords, &duelResult_PathPoints[6 + kakusiMasuItemHis[0]], &prize->coords, 60));
     MBDPlayerPosMoveCreate(&duelResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, &duelResult_PathPoints[6 + kakusiMasuItemHis[0]], &duelResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, 60);
     HuPrcChildWait();
-    MBDDlgWinInsertCreateAny(-1, 0x2006, D_80101200_shared_board[GwPlayer[kakusiMasuItemHis[0]].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x2006, mbdCharNameMesTbl[GwPlayer[kakusiMasuItemHis[0]].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     for (i = 0; i < 2; i++) {
@@ -1095,7 +1095,7 @@ void duelResult_PlayResults(void) {
         i++;
         HuPrcVSleep();
     }
-    MBDCameraRangeSet(100.0f, 20000.0f);
+    MBDCameraNearFarSet(100.0f, 20000.0f);
     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&duelResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, &duelResult_PathPoints[16 + GwPlayer[kakusiMasuItemHis[0]].chr], &duelResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, 30));
     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&prize->coords, &duelResult_PathPoints[16 + GwPlayer[kakusiMasuItemHis[0]].chr], &prize->coords, 30));
     HuPrcChildWait();
@@ -1233,7 +1233,7 @@ void duelResult_InitScene(void) {
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     MBDBackArchiveInit(hvq_data_ROM_START);
     MBDBackLoad(0);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
 }
 
 // Frees the background.

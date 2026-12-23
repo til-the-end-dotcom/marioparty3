@@ -1044,7 +1044,7 @@ void spotlightSwim_SwimmerUpdate(omObjData *obj) {
 }
 
 extern s32 CharModelFileTbl[][6];
-extern s32 treadmillGrill_CharMotTbl[][6];
+extern s32 CharFileNoTbl[][6];
 extern s8 spotlightSwim_DiveRestTime;
 extern s16 spotlightSwim_Unused;
 extern f32 spotlightSwim_SwimSpeedDiv;
@@ -1064,7 +1064,7 @@ void spotlightSwim_SwimmerCreate(omObjData *obj) {
 
     chr = GwPlayer[obj->work[0]].chr;
     obj->work[1] = (u16)chr;
-    obj->model[0] = ModelRead3(CharModelFileTbl[(u16)chr][0] | treadmillGrill_CharMotTbl[(u16)chr][0], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[(u16)chr][0] | CharFileNoTbl[(u16)chr][0], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 9));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x60));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 0x61));
@@ -1563,7 +1563,7 @@ void spotlightSwim_LamperUpdate(omObjData *obj) {
 }
 
 extern s32 CharModelFileTbl[][6];
-extern s32 treadmillGrill_CharMotTbl[][6];
+extern s32 CharFileNoTbl[][6];
 extern s8 spotlightSwim_LaneOrderTbl[][3];
 extern s8 spotlightSwim_LamperState[];
 extern f32 spotlightSwim_LamperX[];
@@ -1580,7 +1580,7 @@ void spotlightSwim_LamperCreate(omObjData *obj) {
     slot = (s8)obj->work[1];
     index = slot;
     chr = GwPlayer[obj->work[0]].chr;
-    obj->model[0] = ModelRead3(CharModelFileTbl[(u16)chr][0] | treadmillGrill_CharMotTbl[(u16)chr][0], 0x2B9);
+    obj->model[0] = ModelRead3(CharModelFileTbl[(u16)chr][0] | CharFileNoTbl[(u16)chr][0], 0x2B9);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0x5C));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x5B));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 0x5A));

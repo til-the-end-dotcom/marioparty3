@@ -235,7 +235,8 @@ void m257_UpdateFuncGroup(s8 groupId) {
     }
 }
 
-// Rebuild a group's run order, higher priority first.
+// Rebuild a group's run order. Each function goes right after the first one with a lower
+// priority, or to the front if there is none.
 void m257_SortFuncGroup(FuncGroup *group) {
     FuncOrder *order = group->order;
     FuncContext *currCtx = group->funcCtx;

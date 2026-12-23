@@ -8,7 +8,7 @@ typedef struct OpDuelPart {
     /* 0x0C */ char unk0C[0xC];
     /* 0x18 */ f32 unk18;
 } OpDuelPart;
-extern u32 D_80101200_shared_board[];
+extern u32 mbdCharNameMesTbl[];
 extern u8 D_80101960[];
 void HuParticleFlagSet(s16, s32, s32);
 OpDuelPart *Hu3DModelObjGroupGet(s16, char *);
@@ -451,7 +451,7 @@ void opduel_BoardScene(void) {
     bgFiles = opduel_BackFiles;
     MBDBackKill();
     MBDBackLoad(bgFiles.file[GwSystem.current_board_index]);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     opduel_HostModel = MBDModelCreate(0x3B, &opduel_HostMotionFiles);
     HuAuraCreateDefault(opduel_HostModel->omObj1->model[0]);
     HuVecCopy3F(&opduel_HostModel->coords, &opduel_HostPos);
@@ -551,7 +551,7 @@ void opduel_BoardScene(void) {
     MBDVecForwardSet(&dirs[0]);
     MBDVecTurnCreate(&opduel_Players[0]->player_obj->rot, &dirs[0], &opduel_Players[0]->player_obj->rot, 10);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateAny(-1, 0x2707, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x2707, mbdCharNameMesTbl[GwPlayer[0].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
@@ -568,7 +568,7 @@ void opduel_BoardScene(void) {
     MBDVecForwardSet(&dirs[1]);
     MBDVecTurnCreate(&opduel_Players[1]->player_obj->rot, &dirs[1], &opduel_Players[1]->player_obj->rot, 10);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateAny(-1, 0x2708, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x2708, mbdCharNameMesTbl[GwPlayer[1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
@@ -744,13 +744,13 @@ spin:
     MBDMotionSet(opduel_HostModel, -1, 2);
     if (picked == 0) {
         MBDMotionSet(opduel_HostModel, 0, 2);
-        MBDDlgWinInsertCreateAny(-1, 0x270C, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
+        MBDDlgWinInsertCreateAny(-1, 0x270C, mbdCharNameMesTbl[GwPlayer[0].chr], 0, 0, 0, 0);
         MBDDlgWinClose();
         MBDDlgWinKill();
         MBDMotionSet(opduel_HostModel, -1, 2);
     } else {
         MBDMotionSet(opduel_HostModel, 0, 2);
-        MBDDlgWinInsertCreateAny(-1, 0x270C, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+        MBDDlgWinInsertCreateAny(-1, 0x270C, mbdCharNameMesTbl[GwPlayer[1].chr], 0, 0, 0, 0);
         MBDDlgWinClose();
         MBDDlgWinKill();
         MBDMotionSet(opduel_HostModel, -1, 2);
@@ -797,7 +797,7 @@ spin:
     HuPrcSleep(10);
     MBDMotionSet(opduel_Players[0]->player_obj, 0, 2);
     MBDMotionSet(opduel_HostModel, 0, 2);
-    MBDDlgWinInsertCreateAny(-1, 0x270D, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x270D, mbdCharNameMesTbl[GwPlayer[1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionSet(opduel_HostModel, -1, 2);
@@ -911,8 +911,8 @@ spin:
             }
             HuPrcVSleep();
         }
-        MgPlayerIndexGet(helpWinA);
-        MgPlayerIndexGet(helpWinB);
+        MBDHelpWinKill(helpWinA);
+        MBDHelpWinKill(helpWinB);
         MBDMotionSet(opduel_PartnerModels[0], 0, 2);
         MBDMotionSet(opduel_PartnerModels[1], 0, 2);
         MBDVecDirGet(&opduel_PartnerModels[0]->coords, &opduel_ChoiceTarget[(choice[0] - 1) * 2], &opduel_PartnerModels[0]->rot);

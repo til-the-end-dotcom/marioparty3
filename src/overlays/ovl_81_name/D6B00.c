@@ -417,7 +417,7 @@ void MBDPlayerAcceptWait(void) {
 }
 
 // Nothing calls this.
-// Wait for a human to press A or B (half a second if all are computers).
+// Wait for a human to press A or B (30 frames if all are computers).
 void MBDPlayerAcceptWaitMes(void) {
     s32 i;
 

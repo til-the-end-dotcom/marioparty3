@@ -729,8 +729,8 @@ void crazyCogs_CpuFindTarget(omObjData *obj) {
     }
 }
 
-// Computer solo player: turn the gear one way or the other at random. Once a Bill from above or
-// from a side launcher has been noted, start looking for a target instead.
+// Computer solo player: turn the gear one way or the other at random. Once a Bill from above
+// has been noted, start looking for a target instead.
 void crazyCogs_CpuRandomSwitch(omObjData *obj) {
     CrazyCogsObj *ai = &crazyCogs_SoloSlot;
     s8 cog = crazyCogs_CpuBillQueueTbl[crazyCogs_CpuQueueReadNo];

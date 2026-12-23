@@ -1342,7 +1342,8 @@ void slotSynch_UpdateReels(omObjData *obj) {
     }
 }
 
-// Whether a player's head hit a spinning reel. If so, stop it. Returns the player or -1.
+// Find the player whose head hit a reel from below, stop their jump and return their number,
+// or -1 if there is none. The caller stops the reel.
 s16 slotSynch_CheckReelHit(s16 index) {
     SlotSynchReel *reel = &slotSynch_Reels[index];
     omObjData *obj;

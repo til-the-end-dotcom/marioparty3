@@ -2068,7 +2068,7 @@ extern const MessageTable mb6ev_BombMesTbl;
 extern const MasuIdTable mb6ev_WarpHoleDestMasu;
 
 void Hu3DModelFaceReverse(s16 arg0);
-void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
+void MBModelTurnCreate(Object *arg0, Vec *arg1, s32 arg2);
 void MB6Ev_RandomMasuPick(void);
 void MB6_BombKill(void);
 
@@ -5630,7 +5630,7 @@ void MB6Ev_Teresa(void) {
     space = MBMasuGet(spaceId);
     spaceId = camMasu;
     if (spaceId != -1) {
-        MBDDebugComboKill(teresaMdl, &space->coords, 5);
+        MBModelTurnCreate(teresaMdl, &space->coords, 5);
         MBPlayerTurnMasu(-1, 5, spaceId);
         HuPrcSleep(5);
         process = HuPrcCurrentGet();

@@ -136,7 +136,7 @@ typedef struct TreadmillPos {
 } TreadmillPos; // sizeof 8
 
 extern s32 CharModelFileTbl[][6];
-extern s32 treadmillGrill_CharMotTbl[][6];
+extern s32 CharFileNoTbl[][6];
 extern Vec treadmillGrill_StartPositions[];
 extern f32 treadmillGrill_UnusedAccel[];
 extern f32 treadmillGrill_BeltSpeed[];

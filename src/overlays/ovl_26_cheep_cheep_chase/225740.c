@@ -197,7 +197,7 @@ extern s16 cheepCheepChase_DrawState;
 void cheepCheepChase_CourseUpdate(void);
 void cheepCheepChase_CourseInit(CheepProc *);
 void cheepCheepChase_CourseExtend(CheepProc *);
-void cheepCheepChase_BowserHide(CheepProc *);
+void cheepCheepChase_StartPieceHide(CheepProc *);
 
 extern f32 cheepCheepChase_BobAngle;
 void cheepCheepChase_ObstacleRowPlace(omObjData *, s16);
@@ -408,7 +408,7 @@ void cheepCheepChase_CourseCreate(omObjData *obj) {
     obj->model[6] = ModelRead3(0x470008, 0x9D);
     cheepCheepChase_ProcAdd(2, 0, obj->model[6], 0, 0, cheepCheepChase_CourseInit, 0, 1);
     cheepCheepChase_ProcAdd(2, 1, -1, 0, 0, cheepCheepChase_CourseExtend, 0, 1);
-    cheepCheepChase_ProcAdd(2, 0, -1, 1, 0, cheepCheepChase_BowserHide, 1, 0);
+    cheepCheepChase_ProcAdd(2, 0, -1, 1, 0, cheepCheepChase_StartPieceHide, 1, 0);
     obj->func = (void (*)(omObjData *))cheepCheepChase_CourseUpdate;
 }
 
@@ -1199,8 +1199,8 @@ void cheepCheepChase_CourseExtend(CheepProc *work) {
     }
 }
 
-// Show the Bowser model at the start only while the camera is near it.
-void cheepCheepChase_BowserHide(CheepProc *work) {
+// Show the first piece of the river only while the camera is near it, then hide it and Bowser.
+void cheepCheepChase_StartPieceHide(CheepProc *work) {
     CheepCoursePiece *piece = cheepCheepChase_Work->pieces;
     HmfModel *model = &HmfModelData[piece->model];
 

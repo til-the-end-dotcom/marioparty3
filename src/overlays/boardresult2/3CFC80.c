@@ -753,7 +753,7 @@ void boardResult2_TitleDropIn(void) {
 
 extern BoardResultSprites *boardResult2_BackSprite;
 s32 MBDHelpWinCreate(s32, s32, s32, s32);
-void MgPlayerIndexGet(s32);
+void MBDHelpWinKill(s32);
 s32 MBDPlayerComCheck(s16);
 void boardResult2_PlaceRowSlideIn(void);
 void boardResult2_TitleDropIn(void);
@@ -873,11 +873,11 @@ void boardResult2_Main(void) {
                         boardResult2_PlaceHide();
                         boardResult2_StatsShow();
                         if (helpWinA != 0) {
-                            MgPlayerIndexGet(helpWinA);
+                            MBDHelpWinKill(helpWinA);
                             helpWinA = 0;
                         }
                         if (helpWinB != 0) {
-                            MgPlayerIndexGet(helpWinB);
+                            MBDHelpWinKill(helpWinB);
                             helpWinB = 0;
                         }
                     } else if (ContBtnDown[GwPlayer[i].pad] & 0x8000) {
@@ -928,10 +928,10 @@ void boardResult2_Main(void) {
     }
 end:
     if (helpWinA != 0) {
-        MgPlayerIndexGet(helpWinA);
+        MBDHelpWinKill(helpWinA);
     }
     if (helpWinB != 0) {
-        MgPlayerIndexGet(helpWinB);
+        MBDHelpWinKill(helpWinB);
     }
     if (!(GwSystem.playMode & 4) || (GwPlayer[kakusiMasuItemHis[0]].stat & 1)) {
         HuAudSeqFadeOut(60);

@@ -87,7 +87,7 @@ void MBDGuideKill(UnkMBGuideData *guide);
 void sMBDPauseGuideMove(UnkMBGuideData *guide, s16 targetY);
 Process *MBDPauseMesCreate(s32 mesList, s32 helpF, s32 winId);
 void sMBDPauseMesKill(Process *proc);
-s16 sMBDPauseWinInputGet(void);
+s16 sMBDPauseWinStatGet(void);
 void sMBDPauseOptionSprSet(UnkBoard8 *set, s32 option);
 
 // Set up an object's eye animation and keep its handle, animation and character in the object's
@@ -488,8 +488,9 @@ s16 MBDPauseQuitMesCreate(s32 mess, s16 y) {
     return window;
 }
 
-// Read the input for a pause window.
-s16 sMBDPauseWinInputGet(void) {
+// Combine the states of the windows that keep updating while paused; nonzero if one is busy.
+// Always 1 in Story Mode.
+s16 sMBDPauseWinStatGet(void) {
     s16 result;
     s16 winId;
 
@@ -587,7 +588,7 @@ static s32 MBDPauseOptionExec(s32 padNo) {
         for (i = 0; i < 8; i++) {
             switch (i) {
                 case 0:
-                    if ((sMBDPauseWinInputGet()) != 0) {
+                    if ((sMBDPauseWinStatGet()) != 0) {
                         dataNum = mbdPauseMesQuit3;
                     } else {
                         dataNum = mbdPauseMesTurnTbl[0];
@@ -711,7 +712,7 @@ static s32 MBDPauseOptionExec(s32 padNo) {
 
         switch (sel) {
             case 0:
-                if ((sMBDPauseWinInputGet()) == 0) {
+                if ((sMBDPauseWinStatGet()) == 0) {
                     ret = 2;
                 }
                 break;

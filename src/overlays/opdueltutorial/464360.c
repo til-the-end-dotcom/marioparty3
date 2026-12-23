@@ -349,7 +349,7 @@ void opDuelTutorial_ExecExplanation(void) {
 
     MBDBackKill();
     MBDBackLoad(0x17);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     opDuelTutorial_Tumble = MBDModelCreate(0x3E, NULL);
     HuVecCopy3F(&opDuelTutorial_Tumble->coords, &opDuelTutorial_TumblePos);
     HuVecCopyXYZ(&opDuelTutorial_Tumble->scale, 0.6f, 0.6f, 0.6f);
@@ -662,8 +662,8 @@ void opDuelTutorial_ExecExplanation(void) {
         HuPrcSleep(20);
         choice[0] = 1;
         choice[1] = 2;
-        MgPlayerIndexGet(helpWinA);
-        MgPlayerIndexGet(helpWinB);
+        MBDHelpWinKill(helpWinA);
+        MBDHelpWinKill(helpWinB);
         MBDMotionSet(opDuelTutorial_Partners[0], 0, 2);
         MBDMotionSet(opDuelTutorial_Partners[1], 0, 2);
         MBDVecDirGet(&opDuelTutorial_Partners[0]->coords, &opDuelTutorial_PartnerSlotPos[(choice[0] - 1) * 2], &opDuelTutorial_Partners[0]->rot);

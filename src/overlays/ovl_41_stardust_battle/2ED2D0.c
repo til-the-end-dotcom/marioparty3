@@ -1060,7 +1060,7 @@ void stardustBattle_PlayerAdd(void) {
 }
 
 extern s32 CharModelFileTbl[][6];
-extern s32 treadmillGrill_CharMotTbl[][6];
+extern s32 CharFileNoTbl[][6];
 extern s32 D_800A1794_main[][6];
 extern s32 stardustBattle_ChrFileTbl[];
 extern s32 stardustBattle_WinMotionTbl[];
@@ -1133,7 +1133,7 @@ void stardustBattle_PlayerCreate(omObjData *obj) {
     work->isCom = GwPlayer[player].stat & 1;
     work->difficulty = GwPlayer[player].cpu_difficulty;
     charData = CharModelFileTbl[chr][0];
-    modelFile = treadmillGrill_CharMotTbl[chr][0];
+    modelFile = CharFileNoTbl[chr][0];
     altModelFile = D_800A1794_main[chr][0];
     MgPlayerCreate(obj, charData, modelFile, (u16)player, 0x699, 0x1699);
     chara = obj->data;

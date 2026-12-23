@@ -813,7 +813,7 @@ void duelResult2_StatsMessageShow(void) {
 extern BoardResultSprites *duelResult2_BackSprite;
 s32 MBDPlayerComCheck(s16);
 s32 MBDHelpWinCreate(s32, s32, s32, s32);
-void MgPlayerIndexGet(s32);
+void MBDHelpWinKill(s32);
 void MBDSprSetKill(BoardResultSprites *);
 void duelResult2_StatsShow(void);
 void duelResult2_StatsMessageShow(void);
@@ -898,11 +898,11 @@ void duelResult2_Main(void) {
                         duelResult2_PlaceHide();
                         duelResult2_StatsShow();
                         if (helpWinA != 0) {
-                            MgPlayerIndexGet(helpWinA);
+                            MBDHelpWinKill(helpWinA);
                             helpWinA = 0;
                         }
                         if (helpWinB != 0) {
-                            MgPlayerIndexGet(helpWinB);
+                            MBDHelpWinKill(helpWinB);
                             helpWinB = 0;
                         }
                     } else if (ContBtnDown[GwPlayer[i].pad] & 0x8000) {
@@ -953,10 +953,10 @@ void duelResult2_Main(void) {
     }
 end:
     if (helpWinA != 0) {
-        MgPlayerIndexGet(helpWinA);
+        MBDHelpWinKill(helpWinA);
     }
     if (helpWinB != 0) {
-        MgPlayerIndexGet(helpWinB);
+        MBDHelpWinKill(helpWinB);
     }
     if (!(GwSystem.playMode & 4) || kakusiMasuItemHis[2] == -1 || (GwPlayer[kakusiMasuItemHis[0]].stat & 1)) {
         HuAudSeqFadeOut(60);

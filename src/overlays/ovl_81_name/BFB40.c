@@ -19,8 +19,8 @@ typedef struct NameObjectTail {
     /* 0x48 */ s16 unk48;
 } NameObjectTail; // sizeof 0x4C
 
-extern f32 mbdShadowHeightMax;
-extern f32 mbdModelShadowScaleBase;
+extern f32 mbdModelScaleBase;
+extern f32 mbdModelShadowHeight;
 extern Object *mbdModelHead;
 
 extern s16 mbdMotionUseTbl[128];
@@ -284,7 +284,7 @@ Object *MBDModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadow
 
 // Sets a multiplier applied to every model's scale.
 void MBDModelScaleBaseSet(f32 scale) {
-    mbdShadowHeightMax = scale;
+    mbdModelScaleBase = scale;
 }
 
 // Per-frame update of a model object.
@@ -322,14 +322,14 @@ void sMBDModelMain(omObjData *omObj) {
     omObj->trans.x = obj->coords.x;
     omObj->trans.y = obj->coords.y + obj->velocity.x;
     omObj->trans.z = obj->coords.z;
-    omObj->scale.x = obj->scale.x * work->scale * MBDBackMdlScaleGet() * mbdShadowHeightMax;
-    omObj->scale.y = obj->scale.y * work->scale * MBDBackMdlScaleGet() * mbdShadowHeightMax;
-    omObj->scale.z = obj->scale.z * work->scale * MBDBackMdlScaleGet() * mbdShadowHeightMax;
+    omObj->scale.x = obj->scale.x * work->scale * MBDBackMdlScaleGet() * mbdModelScaleBase;
+    omObj->scale.y = obj->scale.y * work->scale * MBDBackMdlScaleGet() * mbdModelScaleBase;
+    omObj->scale.z = obj->scale.z * work->scale * MBDBackMdlScaleGet() * mbdModelScaleBase;
 }
 
 // Sets the model height at which its shadow has shrunk to nothing.
 void MBDModelShadowHeightSet(f32 height) {
-    mbdModelShadowScaleBase = height;
+    mbdModelShadowHeight = height;
 }
 
 f32 MBDBackMdlScaleGet(void);
@@ -348,7 +348,7 @@ void sMBDModelShadowMain(omObjData *obj) {
         shrink = 0.0f;
     } else {
         if (object->velocity.x != 0.0f) {
-            shrink = 1.0f - (object->velocity.x / mbdModelShadowScaleBase);
+            shrink = 1.0f - (object->velocity.x / mbdModelShadowHeight);
             if (shrink <= 0.0f) {
                 shrink = 0.0f;
             }
@@ -357,9 +357,9 @@ void sMBDModelShadowMain(omObjData *obj) {
             }
         }
     }
-    obj->scale.x = shrink * object->scale.x * work->scale * MBDBackMdlScaleGet() * mbdShadowHeightMax;
+    obj->scale.x = shrink * object->scale.x * work->scale * MBDBackMdlScaleGet() * mbdModelScaleBase;
     obj->scale.y = MBDBackMdlScaleGet();
-    obj->scale.z = shrink * object->scale.z * work->scale * MBDBackMdlScaleGet() * mbdShadowHeightMax;
+    obj->scale.z = shrink * object->scale.z * work->scale * MBDBackMdlScaleGet() * mbdModelScaleBase;
     obj->trans.x = object->coords.x;
     obj->trans.y = object->coords.y;
     obj->trans.z = object->coords.z;

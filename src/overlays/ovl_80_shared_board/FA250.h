@@ -18,7 +18,7 @@ f32 MBBackMdlScaleGet(void);
 f32 MBCameraZoomGet(void);
 void MBCameraZoomSet(f32 zoom);
 Process* MBCameraZoomMotStart(f32 zoom);
-Process* MBCameraZoomEaseStart(f32 zoom);
+Process* MBCameraZoomStepStart(f32 zoom);
 void MBCameraProcKill(void);
 void MBCameraNearFarSet(f32 nearZ, f32 farZ);
 void MBCameraScrollDivSet(f32 div);

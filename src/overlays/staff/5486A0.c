@@ -658,7 +658,7 @@ void staff_CastSceneProc(void) {
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     MBDBackArchiveInit(hvq_data_ROM_START);
     MBDBackLoad(0x20);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     MBDBackScaleProcKill();
     staff_CameraFixedF = 1;
     staff_CameraFixedEye.x = 350.0f;

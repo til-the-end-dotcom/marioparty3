@@ -44,7 +44,7 @@ extern Vec majinLamp_Cam1Target;
 extern Vec majinLamp_Cam1Up;
 extern s16 majinLamp_FollowPosF;
 extern s16 majinLamp_FollowRotF;
-extern s16 majinLamp_SwayF;
+extern s16 majinLamp_BobF;
 extern f32 majinLamp_RideHeight;
 extern Object *majinLamp_Genie;
 extern GW_PLAYER *majinLamp_Player;

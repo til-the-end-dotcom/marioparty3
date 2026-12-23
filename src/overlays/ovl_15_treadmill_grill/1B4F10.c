@@ -352,7 +352,7 @@ s32 treadmillGrill_ReturnTrue(void) {
     return 1;
 }
 
-// Puts a player out when they touch a fireball.
+// Puts a player out when they touch a fireball or are no longer over a belt.
 // Also feeds a COM player's input back.
 void treadmillGrill_CheckPlayerOut(omObjData *obj) {
     TGPlayerWork *work = obj->data;
@@ -720,7 +720,7 @@ void treadmillGrill_InitPlayer1(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[0].chr;
-    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 modelFile = CharFileNoTbl[chr][0];
     s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 0, 0, 250.0f, -500.0f);
@@ -738,7 +738,7 @@ void treadmillGrill_InitPlayer2(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[1].chr;
-    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 modelFile = CharFileNoTbl[chr][0];
     s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 1, 0, 250.0f, -300.0f);
@@ -758,7 +758,7 @@ void treadmillGrill_InitPlayer3(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[2].chr;
-    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 modelFile = CharFileNoTbl[chr][0];
     s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 2, 0, 250.0f, -300.0f);
@@ -778,7 +778,7 @@ void treadmillGrill_InitPlayer4(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[3].chr;
-    s32 modelFile = treadmillGrill_CharMotTbl[chr][0];
+    s32 modelFile = CharFileNoTbl[chr][0];
     s32 dirFile = CharModelFileTbl[chr][0];
 
     treadmillGrill_InitPlayer(obj, dirFile, modelFile, 3, 0, 250.0f, -300.0f);

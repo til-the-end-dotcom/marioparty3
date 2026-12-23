@@ -60,7 +60,7 @@ void MBDMapScrollExec(u8);
 
 extern s16 mbBranchHelpF;
 extern s32 duel04_HelpWin1;
-void MgPlayerIndexGet(s32);
+void MBDHelpWinKill(s32);
 extern s32 duel04_HelpWin2;
 extern s32 duel04_HelpWin3;
 extern s32 duel04_HelpWin4;
@@ -194,7 +194,7 @@ extern const DuelSfx12 duel04_RouletteSfxTbl;
 extern s32 duel04_StartPartnerId;
 extern s32 duel04_MesWinFlashF;
 void MBDArrayShuffle(u8 *, s32);
-void MgPlayerIndexGet(s32);
+void MBDHelpWinKill(s32);
 s32 MBDPlayerComCheck(s32);
 s32 duel04_CpuPartnerSelect(void);
 void duel04_MesWinFlashProc(void);
@@ -411,10 +411,10 @@ void duel04_BranchHelpCreate(void) {
 void duel04_BranchHelpKill(void) {
     mbCameraBtnF = 0;
     mbBranchHelpF = 0;
-    MgPlayerIndexGet(duel04_HelpWin1);
-    MgPlayerIndexGet(duel04_HelpWin2);
-    MgPlayerIndexGet(duel04_HelpWin3);
-    MgPlayerIndexGet(duel04_HelpWin4);
+    MBDHelpWinKill(duel04_HelpWin1);
+    MBDHelpWinKill(duel04_HelpWin2);
+    MBDHelpWinKill(duel04_HelpWin3);
+    MBDHelpWinKill(duel04_HelpWin4);
 }
 
 // Make this the current map and go to overlay 0x5A.
@@ -449,8 +449,8 @@ void duel04_GameInit(void) {
 }
 
 
-// Get the direction sideways from a vector.
-void duel04_VecSideDirGet(s32 from, s32 to, Vec *dir) {
+// Get the direction from one point to another, turned by 15 degrees.
+void duel04_VecTurnedDirGet(s32 from, s32 to, Vec *dir) {
     f32 angle;
 
     MBDVecDirGet(from, to, dir);
@@ -860,7 +860,7 @@ void duel04_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel04_VecSideDirGet((s32)&defenderObj->coords, (s32)&spark->coords, &spark->rot);
+                duel04_VecTurnedDirGet((s32)&defenderObj->coords, (s32)&spark->coords, &spark->rot);
                 duel04_ModelShow(spark, &defenderObj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel04_SparkleFile);
@@ -871,7 +871,7 @@ void duel04_KoopaAttackExec(s32 playerIndex, s32 enemyIndex, Object *attackerObj
             HuVecMulScalar(&mid, 0.5f, &mid);
             MBDModelAnimCreate(0x4A, &mid, NULL, 2.0f);
             if (level == 1) {
-                duel04_VecSideDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, &spark->rot);
+                duel04_VecTurnedDirGet((s32)&player->player_obj->coords, (s32)&spark->coords, &spark->rot);
                 duel04_ModelShow(spark, &player->player_obj->coords);
             } else {
                 effect = MBDPtclModelCreate(0xB0025, duel04_SparkleFile);
@@ -2139,14 +2139,14 @@ void duel04_PieceKill(void) {
 }
 
 
-// Show all the pieces.
-void duel04_PieceDispOn(void) {
+// Start sending out new pieces.
+void duel04_PieceEmitOn(void) {
     duel04_PieceObj->work[0] = 1;
 }
 
 
-// Hide all the pieces.
-void duel04_PieceDispOff(void) {
+// Stop sending out new pieces. Those already out finish their flight.
+void duel04_PieceEmitOff(void) {
     duel04_PieceObj->work[0] = 0;
 }
 
@@ -2242,7 +2242,7 @@ void duel04_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
             MBDMotionSet(duel04_BankModel, 1, 0);
             HuPrcSleep(30);
             duel04_PieceCreate();
-            duel04_PieceDispOn();
+            duel04_PieceEmitOn();
             HuAudFXPlay(0x1E4);
             if (hitFlags & 8) {
                 duel04_PartnerHopCreate((s32)player, (s32)defenderObj, 0, 50);
@@ -2259,7 +2259,7 @@ void duel04_BabyBowserAttackExec(s32 playerIndex, s32 enemyIndex, Object *attack
                 }
             }
             HuPrcSleep(30);
-            duel04_PieceDispOff();
+            duel04_PieceEmitOff();
             while ((s16)duel04_PieceActiveCheck() != 0) {
                 HuPrcVSleep();
             }
@@ -3522,7 +3522,7 @@ void duel04_RouletteProc(void) {
     }
     HuPrcSleep(30);
     duel04_StartPartnerId = order[i];
-    MgPlayerIndexGet(handle);
+    MBDHelpWinKill(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
     }
@@ -4298,8 +4298,8 @@ void duel04_StarRestoreEventExec(void) {
 }
 
 
-// Redraw the map view and put the partners back.
-void duel04_MapViewRefresh(void) {
+// Swap the places of the two players, then put their partners back beside them.
+void duel04_PlayerSwapExec(void) {
     MBDItemWarpBlockSwapInit();
     MBDPlayerTurnSwapOther();
     MBDItemWarpBlockSwapCreate();
@@ -4353,7 +4353,7 @@ void duel04_WarpEventExec(void) {
 void MBDMasuItemOwnerChange(s32, s16);
 void MBDDlgWinClose(void);
 void MBDDlgWinKill(void);
-extern s32 D_80101200_shared_board[];
+extern s32 mbdCharNameMesTbl[];
 
 
 // Host event: every space the other player owns goes to the current player.
@@ -4410,7 +4410,7 @@ void duel04_HostSpaceTakeExec(void) {
     MBDModelKill(model);
     HuPrcSleep(15);
     HuAudFXPlay(0x159);
-    MBDDlgWinInsertCreate(0x16, 0x1F2B, D_80101200_shared_board[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreate(0x16, 0x1F2B, mbdCharNameMesTbl[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDHostBobStop();

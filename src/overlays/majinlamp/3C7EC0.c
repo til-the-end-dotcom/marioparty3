@@ -288,10 +288,10 @@ void majinLamp_ScrollBackground(omObjData *scroll) {
     }
 }
 
-// While SwayF is set, sways the genie from side to side. While FollowPosF is set, keeps the
+// While BobF is set, moves the genie gently up and down. While FollowPosF is set, keeps the
 // player on top of it, and while FollowRotF is set, turns the player the same way.
 void majinLamp_UpdateRide(MajinLampBob *ride) {
-    if (majinLamp_SwayF != 0) {
+    if (majinLamp_BobF != 0) {
         majinLamp_Genie->velocity.x = sindf(ride->angle) * 30.0f;
         ride->angle += 2.0f;
         if (ride->angle >= 360.0f) {
@@ -360,7 +360,7 @@ void majinLamp_ExecArrival(void) {
     MBPlayerMotionShiftSet(majinLamp_PlayerNo, -1, 0, 10, 2);
     HuPrcSleep(15);
     MBDlgResultWinExec(0x3A17);
-    majinLamp_SwayF = 0;
+    majinLamp_BobF = 0;
     speed = 20.0f;
     while (majinLamp_Genie->velocity.x < 1000.0f) {
         majinLamp_Genie->velocity.x += speed;
@@ -368,7 +368,7 @@ void majinLamp_ExecArrival(void) {
         HuPrcVSleep();
     }
     HuVecCopyXYZ(&majinLamp_Genie->coords, -1600.0f, -100.0f, 1600.0f);
-    majinLamp_SwayF = 1;
+    majinLamp_BobF = 1;
     HuMtxRotXF(HmfModelData[majinLamp_Genie->omObj1->model[0]].mtx, 60.0f);
     majinLamp_Genie->rot.x = sindf(45.0f);
     majinLamp_Genie->rot.z = cosdf(45.0f);

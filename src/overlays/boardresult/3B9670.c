@@ -46,8 +46,8 @@ void boardResult_OverlayMain(void) {
     MBDChoicePlayerNumSet(4);
 }
 
-// Sways the Millennium Star from side to side.
-void boardResult_UpdateStarSway(omObjData *obj) {
+// Moves the Millennium Star gently up and down.
+void boardResult_UpdateStarBob(omObjData *obj) {
     boardResult_MillenniumStar->velocity.x = sindf(obj->rot.x) * obj->rot.z;
     obj->rot.x += obj->rot.y;
     if (obj->rot.x >= 360.0f) {
@@ -123,7 +123,7 @@ void boardResult_PlayOpening(void) {
     HuAuraCreateDefault(boardResult_MillenniumStar->omObj1->model[0]);
     MBDModelTempAllocFree(boardResult_MillenniumStar);
     HuVecCopy3F(&boardResult_MillenniumStar->coords, &boardResult_StarOpeningPos);
-    o = omAddObj(0x1000, 0, 0, -1, boardResult_UpdateStarSway);
+    o = omAddObj(0x1000, 0, 0, -1, boardResult_UpdateStarBob);
     o->rot.y = 10.0f;
     o->rot.z = 20.0f;
     model = ModelRead3(0x13015B, 0x4026A9);
@@ -298,8 +298,8 @@ void boardResult_UpdateCloudScroll(omObjData *obj) {
     }
 }
 
-// Sways the players' platforms until told to stop.
-void boardResult_UpdatePlatformSway(omObjData *obj) {
+// Spins the players' platforms until told to stop.
+void boardResult_UpdatePlatformSpin(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -676,7 +676,7 @@ void boardResult_AwardBonusStars(s16 sparkle) {
     }
     for (i = 0, j = 0; i < 4; i++) {
         if (flags[i]) {
-            nameMes[j++] = D_80101200_shared_board[GwPlayer[i].chr];
+            nameMes[j++] = mbdCharNameMesTbl[GwPlayer[i].chr];
         }
     }
     for (; j < 4; j++) {
@@ -735,7 +735,7 @@ void boardResult_AwardBonusStars(s16 sparkle) {
     }
     for (i = 0, j = 0; i < 4; i++) {
         if (flags[i]) {
-            nameMes[j++] = D_80101200_shared_board[GwPlayer[i].chr];
+            nameMes[j++] = mbdCharNameMesTbl[GwPlayer[i].chr];
         }
     }
     for (; j < 4; j++) {
@@ -794,7 +794,7 @@ void boardResult_AwardBonusStars(s16 sparkle) {
     }
     for (i = 0, j = 0; i < 4; i++) {
         if (flags[i]) {
-            nameMes[j++] = D_80101200_shared_board[GwPlayer[i].chr];
+            nameMes[j++] = mbdCharNameMesTbl[GwPlayer[i].chr];
         }
     }
     for (; j < 4; j++) {
@@ -969,8 +969,8 @@ void boardResult_RunCeremony(void) {
     s32 k;
     omObjData *cloudScroll;
     s16 sparkle;
-    omObjData *platformSway;
-    omObjData *starSway;
+    omObjData *platformSpin;
+    omObjData *starBob;
     omObjData *arcObj;
     Object *obj;
     Process *dropProc;
@@ -983,7 +983,7 @@ void boardResult_RunCeremony(void) {
     charHeights = boardResult_CharHeights;
     MBDBackKill();
     MBDBackLoad(1);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
     for (i = 0; i < 4; i++) {
         boardResult_Players[i] = MBDGetPlayerStruct(i);
         MBDPlayerModelCreate(i, (u32 *)boardResult_CeremonyMotions[GwPlayer[i].chr], 2);
@@ -1035,7 +1035,7 @@ void boardResult_RunCeremony(void) {
             HmfModelData[boardResult_Platforms[i]->omObj1->model[0]].mtx[15] = 1.0f;
         MBDModelTempAllocFree(boardResult_Platforms[i]);
     }
-    platformSway = omAddObj(0x1000, 0, 0, -1, boardResult_UpdatePlatformSway);
+    platformSpin = omAddObj(0x1000, 0, 0, -1, boardResult_UpdatePlatformSpin);
     boardResult_Guide = MBDModelCreate(0x3E, &boardResult_GuideMotionList);
     boardResult_Guide->flags |= 1;
     HuVecCopy3F(&boardResult_Guide->coords, &boardResult_GuideStartPos);
@@ -1079,7 +1079,7 @@ void boardResult_RunCeremony(void) {
         }
     }
     HuParticleFlagSet(sparkle, 1, 0);
-    platformSway->work[0] = 1;
+    platformSpin->work[0] = 1;
     MBDMotionSet(boardResult_Guide, 1, 0);
     HuPrcSleep(22);
     boardResult_SetGuideFace(boardResult_Guide->omObj1->model[0], boardResult_GuideFaces[0]);
@@ -1165,7 +1165,7 @@ void boardResult_RunCeremony(void) {
         tieMessages = boardResult_TieMessages;
         for (j = 0, n = 0; j < 4; j++) {
             if (rank[j] == i) {
-                msg[n++] = D_80101200_shared_board[GwPlayer[j].chr];
+                msg[n++] = mbdCharNameMesTbl[GwPlayer[j].chr];
             }
         }
         for (j = n; j < 4; j++) {
@@ -1248,7 +1248,7 @@ void boardResult_RunCeremony(void) {
                 }
             }
         }
-        msg[0] = D_80101200_shared_board[GwPlayer[order[0]].chr];
+        msg[0] = mbdCharNameMesTbl[GwPlayer[order[0]].chr];
         if (score[i] == 2 || score[i] == 4) {
             rank[order[1]] = i + 1;
             if (score[i] == 4) {
@@ -1284,9 +1284,9 @@ void boardResult_RunCeremony(void) {
         }
         HuPrcVSleep();
     }
-    starSway = omAddObj(0x1000, 0, 0, -1, boardResult_UpdateStarSway);
-    starSway->rot.y = 30.0f;
-    starSway->rot.z = 10.0f;
+    starBob = omAddObj(0x1000, 0, 0, -1, boardResult_UpdateStarBob);
+    starBob->rot.y = 30.0f;
+    starBob->rot.z = 10.0f;
     HuAudFXPlay(0x159);
     MBDDlgWinExecAny(-1, 0x1417);
     st[0] = 0xFF;
@@ -1317,7 +1317,7 @@ void boardResult_RunCeremony(void) {
     }
     cloudProc = omAddPrcObj(boardResult_MoveClouds, 0x1000, 0, 0);
     voice = HuAudFXPlay(0x16E);
-    omDelObj(starSway);
+    omDelObj(starBob);
     for (i = 0; i < 4; i++) {
         MBDMotionShiftSet(boardResult_Players[i]->player_obj, 6, 0, 5, 2);
         MBDPlayerPosMoveCreate(&boardResult_Players[i]->player_obj->coords, &boardResult_RevealStartPos[i], &boardResult_Players[i]->player_obj->coords, 20);
@@ -1331,9 +1331,9 @@ void boardResult_RunCeremony(void) {
         }
         HuPrcVSleep();
     }
-    starSway = omAddObj(0x1000, 0, 0, -1, boardResult_UpdateStarSway);
-    starSway->rot.y = 30.0f;
-    starSway->rot.z = 10.0f;
+    starBob = omAddObj(0x1000, 0, 0, -1, boardResult_UpdateStarBob);
+    starBob->rot.y = 30.0f;
+    starBob->rot.z = 10.0f;
     for (i = 0; i < 4; i++) {
         count[i] = 2;
     }
@@ -1361,7 +1361,7 @@ void boardResult_RunCeremony(void) {
                     HuAudFXStop(voice);
                     CharFXPlayPlayer(0x286, st[i]);
                     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&boardResult_Players[st[i]]->player_obj->coords, &boardResult_OutPos[st[i]], &boardResult_Players[st[i]]->player_obj->coords, 10));
-                    starSway->rot.y += 40.0f;
+                    starBob->rot.y += 40.0f;
                     boardResult_CloudSpeed += 30.0f;
                 }
             }
@@ -1371,14 +1371,14 @@ void boardResult_RunCeremony(void) {
             break;
         }
     }
-    MBDDlgWinInsertCreateAny(-1, 0x1418, D_80101200_shared_board[GwPlayer[kakusiMasuItemHis[0]].chr], 0, 0, 0, 0);
+    MBDDlgWinInsertCreateAny(-1, 0x1418, mbdCharNameMesTbl[GwPlayer[kakusiMasuItemHis[0]].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
     MBDMotionShiftSet(boardResult_Players[kakusiMasuItemHis[0]]->player_obj, -1, 0, 10, 2);
     boardResult_StopCloudsF = 1;
     while (boardResult_CloudSpeed > 50.0f) {
         boardResult_CloudSpeed -= 6.0f;
-        starSway->rot.y -= 10.0f;
+        starBob->rot.y -= 10.0f;
         HuPrcVSleep();
     }
     HuSndSeFadeOutAll(60);
@@ -1403,7 +1403,7 @@ void boardResult_RunCeremony(void) {
         i++;
         HuPrcVSleep();
     }
-    MBDCameraRangeSet(100.0f, 20000.0f);
+    MBDCameraNearFarSet(100.0f, 20000.0f);
     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&boardResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, &boardResult_WinnerPos[GwPlayer[kakusiMasuItemHis[0]].chr], &boardResult_Players[kakusiMasuItemHis[0]]->player_obj->coords, 20));
     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&boardResult_Platforms[3 - kakusiMasuItemHis[0]]->coords, &boardResult_WinnerPos[GwPlayer[kakusiMasuItemHis[0]].chr], &boardResult_Platforms[3 - kakusiMasuItemHis[0]]->coords, 20));
     HuPrcChildWait();
@@ -1535,7 +1535,7 @@ void boardResult_InitView(void) {
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     MBDBackArchiveInit(hvq_data_ROM_START);
     MBDBackLoad(0);
-    MBDCameraRangeSet(1000.0f, 10000.0f);
+    MBDCameraNearFarSet(1000.0f, 10000.0f);
 }
 
 // Closes the background.

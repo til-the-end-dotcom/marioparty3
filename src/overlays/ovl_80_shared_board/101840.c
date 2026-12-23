@@ -940,7 +940,7 @@ static s16 MBPauseQuitMesCreate(s32 mesNo, s16 y) {
     return winId;
 }
 
-static s16 sMBPauseWinInputGet(void) {
+static s16 sMBPauseWinStatGet(void) {
     s16 flags;
     s16 idx;
 
@@ -1038,7 +1038,7 @@ static s32 MBPauseOptionExec(s32 padNo) {
         for (i = 0; i < 8; i++) {
             switch (i) {
             case 0:
-                if ((sMBPauseWinInputGet()) != 0) {
+                if ((sMBPauseWinStatGet()) != 0) {
                     dataNum = D_8010159C_shared_board;
                 } else {
                     dataNum = D_80101540_shared_board[0];
@@ -1161,7 +1161,7 @@ static s32 MBPauseOptionExec(s32 padNo) {
     
         switch (sel) {
         case 0:
-            if ((sMBPauseWinInputGet()) == 0) {
+            if ((sMBPauseWinStatGet()) == 0) {
                 ret = 2;
             }
             break;

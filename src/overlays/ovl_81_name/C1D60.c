@@ -497,8 +497,8 @@ void MBDDiceBlockDispOff(s32 player) {
     }
 }
 
-// Remove the dice number drawn over the block.
-void MBDDiceBlockNumberKill(s32 playerNo) {
+// Hide the dice block and stop drawing its number.
+void MBDDiceBlockHide(s32 playerNo) {
     mbdDiceDispF = 0;
     MBDDiceBlockDispOff(playerNo);
 }

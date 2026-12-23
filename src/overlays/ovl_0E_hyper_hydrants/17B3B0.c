@@ -1594,7 +1594,8 @@ void hyperHydrants_FlameJumpOut(omObjData *obj) {
 extern s8 hyperHydrants_FlameSpawnedF[];
 void hyperHydrants_FlameRespawn(omObjData *);
 
-// A flame drifts around its half; an empty slot gets a new flame once a second.
+// A flame drifts around its half; an empty slot gets a new flame each time the play timer
+// reaches a multiple of 60 frames.
 void hyperHydrants_FlameRoam(omObjData *obj) {
     HyperHydrantsFlame *work = obj->data;
     Vec pos;

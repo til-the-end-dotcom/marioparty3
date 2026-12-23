@@ -171,7 +171,6 @@ void koopaEvent_CursorFXPlay(void) {
 }
 
 extern u8 koopaEvent_KindList[];
-void *MgPlayerMotionLoad(s32, s32, s32);
 
 // Slide the roulette in, spin it, stop it and slide it out. work[0] is the state, work[1] the lit
 // window, work[2] the window it stops on and work[3] a countdown. scale.x is the speed in windows
@@ -204,7 +203,7 @@ void koopaEvent_RouletteUpdate(omObjData *obj) {
             }
             if (obj->trans.y >= 288.0f) {
                 koopaEvent_CursorFXPlay();
-                koopaEvent_HelpWin = MgPlayerMotionLoad(0x17, 0xC8, 1);
+                koopaEvent_HelpWin = MBHelpWinCreate(0x17, 0xC8, 1);
                 obj->work[0] = 1;
                 obj->scale.x = 0.5f;
                 obj->scale.z = -1.0f;

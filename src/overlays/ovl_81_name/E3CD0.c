@@ -134,7 +134,7 @@ s32 MBDGameModeGet(void) {
     return mbGameMode;
 }
 
-// Let a human player who is not busy play their character's voice with the R button.
+// Let a human player who is not busy play their character's voice with the L button.
 void sMBDPlayerVoiceProc(omObjData *obj) {
     s32 *args = HuPrcCurrentGet()->user_data;
 

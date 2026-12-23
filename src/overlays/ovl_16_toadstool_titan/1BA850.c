@@ -42,7 +42,7 @@ extern f32 toadstoolTitan_CameraZoom;
 extern Vec toadstoolTitan_CameraCenter;
 
 extern omObjData *HuAudFadeObj;
-extern f32 toadstoolTitan_BgmPos;
+extern f32 toadstoolTitan_BgmVol;
 
 // Set up the screen, lights, objects and the minigame intro.
 void toadstoolTitan_Init(void) {
@@ -157,7 +157,7 @@ void toadstoolTitan_Setup(omObjData *obj) {
     toadstoolTitan_ShakeTime = 0;
     toadstoolTitan_HumanCount = 0;
     toadstoolTitan_Music.unk00 = toadstoolTitan_Music.unk01 = 0;
-    toadstoolTitan_BgmPos = -1.0f;
+    toadstoolTitan_BgmVol = -1.0f;
     for (i = 0; i < 4; i++) {
         toadstoolTitan_Player[i] = &toadstoolTitan_PlayerData[i];
         bzero(toadstoolTitan_Player[i], sizeof(TitanPlayerEntry));
@@ -217,7 +217,7 @@ typedef struct TitanChrTbl {
 } TitanChrTbl;
 const TitanChrTbl toadstoolTitan_ChrTbl = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
 extern s16 HuAudSubSeqId;
-void toadstoolTitan_BgmTimeSet(void);
+void toadstoolTitan_BgmVolSave(void);
 void CharVoicePlay(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 
@@ -259,7 +259,7 @@ void toadstoolTitan_Main(void) {
             break;
         case TT_STATE_PLAY:
             if (toadstoolTitan_StateTime == 1) {
-                toadstoolTitan_BgmTimeSet();
+                toadstoolTitan_BgmVolSave();
             }
             if (toadstoolTitan_Winner == 5) {
                 if (MgFlowStateGet() == 3) {
@@ -393,8 +393,8 @@ void toadstoolTitan_Main(void) {
                 HuSndMusStop(HuAudSeqId);
                 HuSndMusStop(HuAudSubSeqId);
             }
-            if (toadstoolTitan_ExitTime == 0x17 && HuAudFadeObj != NULL && toadstoolTitan_BgmPos != -1.0f) {
-                HuSndMusVolSet(HuAudSeqId, toadstoolTitan_BgmPos);
+            if (toadstoolTitan_ExitTime == 0x17 && HuAudFadeObj != NULL && toadstoolTitan_BgmVol != -1.0f) {
+                HuSndMusVolSet(HuAudSeqId, toadstoolTitan_BgmVol);
             }
             if (toadstoolTitan_ExitTime >= 0x19) {
                 HuSndMusStop(HuAudSeqId);
@@ -409,13 +409,13 @@ void toadstoolTitan_Main(void) {
     }
 }
 
-// Remember the music position when play starts.
-void toadstoolTitan_BgmTimeSet(void) {
+// Remember the music volume when play starts.
+void toadstoolTitan_BgmVolSave(void) {
     ToadstoolTitanWork *work;
 
     if (HuAudFadeObj != NULL) {
         work = HuAudFadeObj->data;
-        toadstoolTitan_BgmPos = work->unk24 = work->unk2C = HuSndMusVolGet(HuAudSeqId);
+        toadstoolTitan_BgmVol = work->unk24 = work->unk2C = HuSndMusVolGet(HuAudSeqId);
     }
 }
 
@@ -876,7 +876,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 toadstoolTitan_ItemTime = 0;
                 Hu3DModelAttrChange(toadstoolTitan_StageObj->model[1], 4, 4);
                 Hu3DModelAttrChange(toadstoolTitan_StageObj->model[56], 4, 4);
-                HuSndMusVolSet(HuAudSeqId, toadstoolTitan_BgmPos);
+                HuSndMusVolSet(HuAudSeqId, toadstoolTitan_BgmVol);
                 break;
             }
             if (toadstoolTitan_ItemTime == 35) {

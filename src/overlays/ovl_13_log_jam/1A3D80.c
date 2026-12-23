@@ -2876,7 +2876,7 @@ void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 fram
     gSPEndDisplayList(&gfx[7]);
 }
 
-// Build the vertices and display list for one sprite model frame.
+// Build the vertices for one sprite model frame. Returns how many strips the picture is cut into.
 s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxStart;
     Vtx *vtx;

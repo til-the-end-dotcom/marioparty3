@@ -32,8 +32,8 @@ extern u32 mbdBackFileAddr;
 extern s32* mbdBackFileOfsTbl;
 extern u32* mbdBackTileOfsTbl;
 extern UnkModelStruct* mbdBackModelWork;
-extern f32 mbdCameraRangeZ;
-extern f32 mbdCameraRangeX;
+extern f32 mbdCameraFarZ;
+extern f32 mbdCameraNearZ;
 extern u8* mbdBackFrameBuf;
 extern u16 mbdBackDirtyF;
 extern s16 mbdBackTileX;
@@ -160,8 +160,8 @@ void MBDBackCreate(s32 backNo, s32 scaleF) {
     MBDCameraZoomSpeedSet(1.0f);
     MBDBackTPLvlSet(0xFF);
     MBDCameraSpeedSet(-1.0f);
-    mbdCameraRangeZ = 0.0f;
-    mbdCameraRangeX = 0.0f;
+    mbdCameraFarZ = 0.0f;
+    mbdCameraNearZ = 0.0f;
     MBDCameraZoomSet(1.0f);
 }
 
@@ -543,7 +543,7 @@ OverlayBgEntry *sMBDBackTileGet(u16 tileNo) {
     return slot;
 }
 
-// Request the 8 x 6 tiles around the view.
+// Request the 6 x 6 tiles around the view.
 static void sMBDBackTileUpdate(void) {
     s32 tileX;
     s32 tileY;
@@ -764,7 +764,7 @@ void MBDCameraZoomSet(f32 zoom) {
     mbdCameraZoom = zoom;
 }
 
-// Zoom the camera at a steady speed.
+// Zoom the camera, moving a quarter of the remaining way each frame.
 static void sMBDCameraZoomProc(void) {
     f32 target;
     f32 diff;
@@ -800,7 +800,7 @@ static void sMBDCameraZoomProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start a steady camera zoom.
+// Start a camera zoom that slows down as it gets close.
 Process* MBDCameraZoomMotStart(f32 zoom) {
     Process* unused;
     f32* work;
@@ -816,8 +816,8 @@ Process* MBDCameraZoomMotStart(f32 zoom) {
     return mbdBackScaleProc2;
 }
 
-// Zoom the camera with easing.
-static void sMBDCameraZoomEaseProc(void) {
+// Zoom the camera in five equal steps.
+static void sMBDCameraZoomStepProc(void) {
     f32 target;
     f32 diff;
     f32 unused1;
@@ -845,8 +845,8 @@ static void sMBDCameraZoomEaseProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start an eased camera zoom.
-Process* MBDCameraZoomEaseStart(f32 zoom) {
+// Start a camera zoom of five equal steps.
+Process* MBDCameraZoomStepStart(f32 zoom) {
     Process* proc;
     f32* work;
 
@@ -854,7 +854,7 @@ Process* MBDCameraZoomEaseStart(f32 zoom) {
         omDelPrcObj(mbdBackScaleProc2);
     }
 
-    proc = omAddPrcObj(sMBDCameraZoomEaseProc, 1, 0, 0x40);
+    proc = omAddPrcObj(sMBDCameraZoomStepProc, 1, 0, 0x40);
     mbdBackScaleProc2 = proc;
     work = HuMemMemoryAlloc(proc->heap, 0x10);
     mbdBackScaleProc2->user_data = work;
@@ -917,10 +917,10 @@ static void sMBDCameraProcKill(void) {
     MBDBackScaleProcKill();
 }
 
-// Set how far the camera may scroll.
-void MBDCameraRangeSet(f32 nearZ, f32 farZ) {
-    mbdCameraRangeX = nearZ;
-    mbdCameraRangeZ = farZ;
+// Set the camera's near and far clip distances. 0 lets the game choose them.
+void MBDCameraNearFarSet(f32 nearZ, f32 farZ) {
+    mbdCameraNearZ = nearZ;
+    mbdCameraFarZ = farZ;
 }
 
 // Every frame: set up the camera and scroll the view toward its target.
@@ -937,8 +937,8 @@ void sMBDCameraProc(void) {
 
     while (1) {
         camDist = HuVecDistance(&mbdBackCamOfs1, &mbdBackCamOfs2);
-        farZ = mbdCameraRangeZ;
-        if ((farZ == 0.0f) || (nearZ = mbdCameraRangeX, (nearZ == 0.0f))) {
+        farZ = mbdCameraFarZ;
+        if ((farZ == 0.0f) || (nearZ = mbdCameraNearZ, (nearZ == 0.0f))) {
             farZ = camDist + 1000.0f;
             nearZ = farZ - 2000.0f;
         }

@@ -3034,7 +3034,7 @@ static void MBMain(void) {
                             goto spaceDone;
                         }
 
-                        // Toad, Koopa Troopa, or most often an item minigame
+                        // Toad, Baby Bowser, or most often an item minigame
                         itemRoll = MBRand(5.0f);
 
                         switch (itemRoll) {
@@ -3042,7 +3042,7 @@ static void MBMain(void) {
                                 MBItemMasuToadExec(); // Toad
                                 goto spaceDone;
                             case 1:
-                                MBItemMasuKoopaExec(); // Koopa Troopa
+                                MBItemMasuKoopaExec(); // Baby Bowser
                                 goto spaceDone;
                             default:
                                 // Item minigame
@@ -3361,7 +3361,7 @@ static void MBMain(void) {
                     if (system->minigame_index >= 0) {
                         mbGameMode = 0;
 
-                        // Determine minigame type
+                        // After the minigame: 3 is the next turn, 0x23 the end of the game
                         if (system->total_turns >= 0 && system->current_turn >= system->total_turns) {
                             if (GwSystem.wackyWatchUsedState == WATCH_USED) {
                                 mbExitReq = 3;

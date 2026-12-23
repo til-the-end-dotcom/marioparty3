@@ -454,7 +454,7 @@ void duelResult_CreateSpiralFirework(void) {
     work->startZ = 0;
 }
 
-// Two circling points that shed coloured sparks.
+// Two circling points that shed colored sparks.
 void duelResult_SpiralFireworkProc(void) {
     s16 rot[2];
     Vec pos[2];

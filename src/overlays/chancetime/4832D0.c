@@ -1254,7 +1254,7 @@ s32 chancetime_IntroDoneCheck(void) {
 }
 
 // Turn the left one of the pair to 45 degrees.
-void chancetime_PairFaceCentre(void) {
+void chancetime_PairFaceCenter(void) {
     omObjData *obj = chancetime_pair.obj;
 
     chancetime_RotateOverTimeXYZ(obj, 0.0f, 45.0f, 0.0f, 10);

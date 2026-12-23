@@ -28,7 +28,7 @@ extern s8 chancetime_machineFalling;
 extern void (*chancetime_reelsFunc)();
 void chancetime_MachineDrop(void);
 
-typedef struct ChFlag28 {
+typedef struct ChanceReel {
     /* 0x00 */ s8 state; // 0 idle, 1 stop asked, 2 stopping, 3 stopped, 4 spinning
     /* 0x04 */ f32 speed;
     /* 0x08 */ f32 pos;
@@ -38,10 +38,10 @@ typedef struct ChFlag28 {
     /* 0x14 */ s16 faceAnim[3];
     /* 0x1A */ s8 count;
     /* 0x1B */ s8 item[13];
-} ChFlag28; // sizeof 0x28
+} ChanceReel; // sizeof 0x28
 extern s32 chancetime_reelsStarted;
 extern s32 chancetime_reelSoundOn[];
-extern ChFlag28 chancetime_reels[];
+extern ChanceReel chancetime_reels[];
 extern s32 chancetime_reelSounds[3];
 
 typedef struct ChanceTimePos {
@@ -57,7 +57,7 @@ s32 chancetime_PairHopDoneCheck(void);
 s32 MBWinComWaitGet(void);
 void chancetime_PairRest(void);
 void chancetime_PairTalk(void);
-void chancetime_PairFaceCentre(void);
+void chancetime_PairFaceCenter(void);
 void chancetime_OpeningDone(void);
 extern s32 chancetime_window;
 
@@ -457,7 +457,7 @@ const ChanceReelSpeed chancetime_reelSpeeds[3] = { { 10.0f, 10.0f }, { 20.0f, 20
 
 // Spin, stop and read out the three reels.
 void chancetime_UpdateReels(omObjData *obj) {
-    ChFlag28 *reel;
+    ChanceReel *reel;
     s16 pos;
     s16 next;
     s8 i;
@@ -1065,7 +1065,7 @@ void chancetime_OpeningMessage(void) {
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
     chancetime_PairTalk();
-    chancetime_PairFaceCentre();
+    chancetime_PairFaceCenter();
     HuAudFXPlay(0x298);
     HuWinMesSet(chancetime_window, 0x1B00, -1, -1);
     HuWinStyledOpen(chancetime_window, 1);

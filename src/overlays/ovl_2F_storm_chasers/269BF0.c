@@ -328,7 +328,8 @@ f32 stormChasers_Atan(f32 x) {
 #define ST_IS_ZERO(x) (((x) <= 0.002f) & ((x) >= -0.002f))
 #define ST_WRAP360(x) ((x) >= 360.0f ? (x) - 360.0f : ((x) < 0.0f ? (x) + 360.0f : (x)))
 
-// Distance, pitch and yaw from one point to another.
+// Distance (out->x) and yaw in degrees (out->z) from one point to another. A pitch is worked out
+// too but not stored.
 void stormChasers_VecToPolar(Vec *from, Vec *to, Vec *out) {
     Vec d;
     Vec a;

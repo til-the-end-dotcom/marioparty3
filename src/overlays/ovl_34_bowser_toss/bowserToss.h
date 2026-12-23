@@ -45,7 +45,7 @@ typedef struct BowserTossThrower {
     /* 0x00 */ s16 id;
     /* 0x02 */ s16 lost;
     /* 0x04 */ f32 score;
-    /* 0x08 */ s32 flags;
+    /* 0x08 */ s32 time; // frames in the current wait
     /* 0x0C */ s16 state;
     /* 0x0E */ s16 pressCount;
     /* 0x10 */ s16 spinSound;
@@ -127,7 +127,7 @@ typedef struct BowserTossCamTrack {
     /* 0x00 */ BowserTossCamKey keys[2];
     /* 0x48 */ s32 time;
     /* 0x4C */ s32 duration;
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 moving;
 } BowserTossCamTrack; // sizeof 0x54
 
 typedef struct BowserTossInit {
@@ -145,7 +145,7 @@ typedef struct BowserTossInit {
     /* 0x60 */ char pad60[4];
 } BowserTossInit;
 
-typedef struct BowserTossSplash {
+typedef struct BowserTossDust {
     /* 0x00 */ u16 active;
     /* 0x02 */ s16 model;
     /* 0x04 */ f32 frame;
@@ -153,18 +153,18 @@ typedef struct BowserTossSplash {
     /* 0x0C */ Vec pos;
     /* 0x18 */ Vec vel;
     /* 0x24 */ Vec scale;
-} BowserTossSplash;
+} BowserTossDust;
 
 typedef struct BowserTossSprites {
-    /* 0x00 */ s16 unk00[1];
-    /* 0x02 */ s16 gauge[3];
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 sprite;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
+    /* 0x00 */ s16 signSprite[1]; // the sky sprites are indexed from here
+    /* 0x02 */ s16 sky[3];
+    /* 0x08 */ s16 borderSprite;
+    /* 0x0A */ s16 dustSprite;
+    /* 0x0C */ s16 digitSprite;
+    /* 0x0E */ s16 missSprite;
+    /* 0x10 */ s16 unitSprite;
+    /* 0x12 */ s16 recordDigitSprite;
+    /* 0x14 */ s16 recordUnitSprite;
 } BowserTossSprites;
 
 typedef struct BowserTossSkyTile {

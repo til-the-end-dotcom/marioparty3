@@ -28,7 +28,7 @@ extern omObjData *D_800EC1C0_minigame[];
 void bowserToss_MainUpdate(omObjData *);
 void bowserToss_SkySpritesCreate(void);
 void bowserToss_MetersCreate(void);
-void bowserToss_SplashCreate(void);
+void bowserToss_DustCreate(void);
 void bowserToss_SceneryCreate(void);
 void bowserToss_BowsersCreate(void);
 void bowserToss_ThrowersCreate(void);
@@ -56,14 +56,14 @@ void bowserToss_BowserUpdate(omObjData *);
 extern omObjData *bowserToss_BowserObj;
 
 void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *billboard, u16 frame, RGBA *color);
-extern BowserTossSplash *bowserToss_Splash;
+extern BowserTossDust *bowserToss_Dust;
 extern BowserTossSprites *bowserToss_Sprites;
-extern omObjData *bowserToss_SplashObj;
-extern RGBA bowserToss_SplashColor;
+extern omObjData *bowserToss_DustObj;
+extern RGBA bowserToss_DustColor;
 
 s32 bowserToss_SpriteDataLoad(s32 dataNum);
 s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8 animate);
-void bowserToss_SplashUpdate(omObjData *);
+void bowserToss_DustUpdate(omObjData *);
 s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *, u16, RGBA *);
 
 extern s16 D_800EC1B8_minigame;
@@ -119,7 +119,7 @@ extern s32 bowserToss_DebugX;
 extern s32 bowserToss_DebugY;
 extern s32 fontcolor;
 
-extern s16 bowserToss_WaterModelTbl[][5];
+extern s16 bowserToss_GroundModelTbl[][5];
 extern RGBA bowserToss_SignNumberColor;
 void Hu3DModelAttrChange(s16, s32, s32);
 void bowserToss_SkyUpdate(s16, Vec *, Vec *);
@@ -178,7 +178,7 @@ void bowserToss_Start(omObjData *obj) {
     obj->func = bowserToss_MainUpdate;
     bowserToss_SkySpritesCreate();
     bowserToss_MetersCreate();
-    bowserToss_SplashCreate();
+    bowserToss_DustCreate();
     bowserToss_SceneryCreate();
     bowserToss_BowsersCreate();
     bowserToss_ThrowersCreate();
@@ -308,7 +308,7 @@ void bowserToss_MainUpdate(omObjData *obj) {
                     bowserToss_Step = 11;
                 } else {
                     omObjData *winner;
-                    BowserTossBowser *player;
+                    BowserTossBowser *bowser;
                     f32 x;
                     f32 y;
                     f32 zoom;
@@ -330,9 +330,9 @@ void bowserToss_MainUpdate(omObjData *obj) {
                         bowserToss_Step = 10;
                     }
                     winner = D_800EC598_minigame[bowserToss_Winner];
-                    player = (BowserTossBowser *)bowserToss_Bowser + bowserToss_Winner;
+                    bowser = (BowserTossBowser *)bowserToss_Bowser + bowserToss_Winner;
                     bowserToss_WorkPtrGet(winner);
-                    x = winner->trans.x * 0.5f + player->pos.x * 0.5f;
+                    x = winner->trans.x * 0.5f + bowser->pos.x * 0.5f;
                     if (winner->trans.x != 0.0f) {
                         y = winner->trans.y * 0.5f + 100.0;
                     } else {
@@ -495,9 +495,9 @@ void bowserToss_ThrowerInit(omObjData *obj) {
     BowserTossCharData *data;
     s32 voice;
     s16 chr;
-    s32 model;
-    s32 kind;
-    s32 motion;
+    s32 charDir;
+    s32 extraModelFile;
+    s32 modelFile;
     f32 f;
     s16 player = thrower->player;
 
@@ -505,16 +505,16 @@ void bowserToss_ThrowerInit(omObjData *obj) {
     thrower->pad = GwPlayer[player].pad;
     thrower->isCpu = GwPlayer[player].stat & 1;
     thrower->level = GwPlayer[player].cpu_difficulty;
-    model = D_800A178C_main[chr][0];
-    motion = D_800A178C_main[chr][1];
-    kind = D_800A178C_main[chr][2];
-    MgPlayerCreate(obj, model, motion, player, 0x289, 0x299);
+    charDir = D_800A178C_main[chr][0];
+    modelFile = D_800A178C_main[chr][1];
+    extraModelFile = D_800A178C_main[chr][2];
+    MgPlayerCreate(obj, charDir, modelFile, player, 0x289, 0x299);
     data = obj->data;
     data->unk50 &= ~1;
     data->unkEC = 0;
     obj->model[3] = ModelRead3(3, 0x68D);
     obj->model[4] = ModelRead3(4, 0x68D);
-    obj->model[10] = ModelRead3(model | kind, 0x2AD);
+    obj->model[10] = ModelRead3(charDir | extraModelFile, 0x2AD);
     Hu3DModelCameraSet(obj->model[0], 1 << thrower->id);
     Hu3DModelCameraSet(obj->model[1], 1 << thrower->id);
     Hu3DModelCameraSet(obj->model[10], 1 << thrower->id);
@@ -544,7 +544,7 @@ void bowserToss_ThrowerInit(omObjData *obj) {
     f = thrower->jumpSpeedY = thrower->jumpSpeedX = thrower->score;
     thrower->pressCount = 0;
     thrower->lost = -1;
-    thrower->flags = 0;
+    thrower->time = 0;
     thrower->unused50 = 0;
     thrower->aimFrame = f;
     thrower->state = 0;
@@ -563,7 +563,7 @@ s32 MgStickSmooth(omObjData *, s16, s16);
 u8 MgFlowStateGet(void);
 void MgPlayerMotionUpdate(omObjData *);
 void bowserToss_ComInput(omObjData *obj);
-s32 bowserToss_SplashSpawn(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer);
+s32 bowserToss_DustSpawn(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer);
 
 // Run one thrower: spin, let go and react.
 void bowserToss_ThrowerUpdate(omObjData *obj) {
@@ -571,7 +571,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
     Vec vel = { 0.0f, 0.0f, 0.0f };
     Vec scale = { 0.0f, 0.0f, 0.0f };
     BowserTossThrower *thrower = (BowserTossThrower *)bowserToss_WorkPtrGet(obj);
-    BowserTossBowser *player = (BowserTossBowser *)bowserToss_BowserGet(thrower->id);
+    BowserTossBowser *bowser = (BowserTossBowser *)bowserToss_BowserGet(thrower->id);
     BowserTossCharData *data = obj->data;
     HmfModel *model = &HmfModelData[obj->model[0]];
     f32 x;
@@ -584,8 +584,8 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
     switch (MgFlowStateGet()) {
         case 0:
             if (thrower->state == 0) {
-                if ((f32)thrower->flags >= 30.0f) {
-                    thrower->flags = 0;
+                if ((f32)thrower->time >= 30.0f) {
+                    thrower->time = 0;
                     thrower->state = 1;
                 }
             } else if (bowserToss_Thrower[0].state > 0 && bowserToss_Thrower[1].state > 0 && bowserToss_Signal <= 0) {
@@ -663,7 +663,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         model->unk58 = 0.0f;
                     }
                     thrower->spinSpeed -= 0.075f;
-                    r = (1.0 - player->power) * 2.0;
+                    r = (1.0 - bowser->power) * 2.0;
                     if (r < 1.0f) {
                         r = 1.0f;
                     } else if (r > 2.0f) {
@@ -681,7 +681,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                             vel.z = cosdf(obj->rot.y) * 20.0 * 0.2f;
                             vel.y = 0.0f;
                             scale.x = scale.y = scale.z = 0.5f;
-                            bowserToss_SplashSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
+                            bowserToss_DustSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
                         }
                     }
                     if (thrower->spinSpeed >= 45.0f) {
@@ -700,14 +700,14 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                     if (obj->rot.y >= 360.0f) {
                         obj->rot.y -= 360.0f;
                     }
-                    player->power = thrower->spinSpeed / 45.0f;
-                    if (player->power >= 1.0f) {
-                        player->power = 1.0f;
-                    } else if (player->power < 0.0f) {
-                        player->power = 0.0f;
+                    bowser->power = thrower->spinSpeed / 45.0f;
+                    if (bowser->power >= 1.0f) {
+                        bowser->power = 1.0f;
+                    } else if (bowser->power < 0.0f) {
+                        bowser->power = 0.0f;
                     }
                     if (thrower->spinSound != -1) {
-                        pitch = (1.0 - player->power) * -3600.0;
+                        pitch = (1.0 - bowser->power) * -3600.0;
                         if (obj->rot.y <= 180.0f) {
                             r = obj->rot.y - 90.0f;
                         } else {
@@ -716,11 +716,11 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         pitch += r * (1.0f / 90.0f) * 400.0f;
                         HuAudFXPitchSet(thrower->spinSound, (s16)pitch);
                     }
-                    player->aim = (model->unk58 - thrower->aimMin) / thrower->aimRange;
-                    if (player->aim >= 1.0f) {
-                        player->aim = 1.0f;
-                    } else if (player->aim < 0.0f) {
-                        player->aim = 0.0f;
+                    bowser->aim = (model->unk58 - thrower->aimMin) / thrower->aimRange;
+                    if (bowser->aim >= 1.0f) {
+                        bowser->aim = 1.0f;
+                    } else if (bowser->aim < 0.0f) {
+                        bowser->aim = 0.0f;
                     }
                     break;
                 case 3:
@@ -747,17 +747,17 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         if (model->unk44 >= 1.0f) {
                             model->unk44 = 1.0f;
                         }
-                        player->power = thrower->spinSpeed / 45.0f;
-                        if (player->power >= 1.0f) {
-                            player->power = 1.0f;
-                        } else if (player->power < 0.0f) {
-                            player->power = 0.0f;
+                        bowser->power = thrower->spinSpeed / 45.0f;
+                        if (bowser->power >= 1.0f) {
+                            bowser->power = 1.0f;
+                        } else if (bowser->power < 0.0f) {
+                            bowser->power = 0.0f;
                         }
-                        player->aim = (model->unk58 - thrower->aimMin) / thrower->aimRange;
-                        if (player->aim >= 1.0f) {
-                            player->aim = 1.0f;
-                        } else if (player->aim < 0.0f) {
-                            player->aim = 0.0f;
+                        bowser->aim = (model->unk58 - thrower->aimMin) / thrower->aimRange;
+                        if (bowser->aim >= 1.0f) {
+                            bowser->aim = 1.0f;
+                        } else if (bowser->aim < 0.0f) {
+                            bowser->aim = 0.0f;
                         }
                         if (thrower->spinSpeed >= 45.0f) {
                             thrower->spinSpeed = 45.0f;
@@ -765,7 +765,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                             thrower->spinSpeed = 3.0f;
                         }
                         if (thrower->spinSound != -1) {
-                            pitch = (1.0 - player->power) * -3600.0;
+                            pitch = (1.0 - bowser->power) * -3600.0;
                             if (obj->rot.y <= 180.0f) {
                                 r = obj->rot.y - 90.0f;
                             } else {
@@ -779,8 +779,8 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                             obj->rot.y -= 720.0f;
                         }
                         if (obj->rot.y >= 450.0f) {
-                            player->state = 1;
-                            player->time = model->unk58;
+                            bowser->state = 1;
+                            bowser->time = model->unk58;
                             if (thrower->spinSound != -1) {
                                 HuAudFXStop(thrower->spinSound);
                             }
@@ -807,11 +807,11 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         if (thrower->spinSpeed <= 0.1f) {
                             thrower->spinSpeed = 0.0f;
                             thrower->state = 5;
-                            thrower->flags = 0;
+                            thrower->time = 0;
                         }
                     } else {
                         thrower->state = 5;
-                        thrower->flags = 0;
+                        thrower->time = 0;
                     }
                     break;
                 case 5:
@@ -837,7 +837,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         d = (thrower->score - 400.0) / 400.0;
                         thrower->jumpSpeedX = (d + 1.0) * (0.3f * 30.0);
                     } else {
-                        obj->trans.x = player->pos.x - 500.0;
+                        obj->trans.x = bowser->pos.x - 500.0;
                         obj->trans.y = 700.0f;
                         MgPlayerMotionSet(obj, 3);
                         thrower->jumpSpeedY = 0.0f;
@@ -876,7 +876,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                     if (thrower->holding != 0) {
                         MgPlayerMotionSet(obj, 0);
                         HmfModelData[obj->model[0]].unk06 = 0xFF;
-                        player->state = 3;
+                        bowser->state = 3;
                         thrower->holding = 0;
                     }
                     obj->rot.y = bowserToss_AngleApproach(0.0f, obj->rot.y, 10.0f);
@@ -922,7 +922,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
         thrower->motionReset = 0;
         thrower->blendTime = 0;
     }
-    thrower->flags++;
+    thrower->time++;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
 }
 
@@ -955,7 +955,7 @@ void bowserToss_ComInput(omObjData *obj) {
         case 2:
             D_800D20A1_main[thrower->pad] = thrower->comStickTilt * 60.0f;
             ratio = thrower->spinSpeed / 45.0f;
-            if ((thrower->flags & 1) && ratio < thrower->comSpinRatio) {
+            if ((thrower->time & 1) && ratio < thrower->comSpinRatio) {
                 D_800D5558_main[thrower->pad] |= 0x8000;
             }
             break;
@@ -1072,7 +1072,7 @@ void Hu3DModelHookSet(s16, s16, char *);
 
 // Load one Bowser and record the path of the thrower's hand.
 void bowserToss_BowserInit(s16 index) {
-    BowserTossBowser *player = ((BowserTossBowser *)bowserToss_Bowser) + index;
+    BowserTossBowser *bowser = ((BowserTossBowser *)bowserToss_Bowser) + index;
     HmfModel *model;
     u8 saved02;
     u8 saved06;
@@ -1080,41 +1080,41 @@ void bowserToss_BowserInit(s16 index) {
     D_800CCF58_main_Struct *motion;
     s16 bit;
 
-    player->obj = D_800EC598_minigame[index];
-    player->state = 0;
-    bowserToss_WorkPtrGet(player->obj);
-    model = &HmfModelData[player->obj->model[0]];
+    bowser->obj = D_800EC598_minigame[index];
+    bowser->state = 0;
+    bowserToss_WorkPtrGet(bowser->obj);
+    model = &HmfModelData[bowser->obj->model[0]];
     saved02 = model->unk02;
     saved06 = model->unk06;
-    model->unk02 = player->obj->motion[4];
-    model->unk06 = player->obj->motion[6];
-    player->anim = bowserToss_HookAnimCreate(player->obj->model[0], 1, "item_hook", 1, 0);
+    model->unk02 = bowser->obj->motion[4];
+    model->unk06 = bowser->obj->motion[6];
+    bowser->anim = bowserToss_HookAnimCreate(bowser->obj->model[0], 1, "item_hook", 1, 0);
     model->unk02 = saved02;
     model->unk06 = saved06;
-    motion = &D_800CCF58_main[player->obj->motion[6]];
+    motion = &D_800CCF58_main[bowser->obj->motion[6]];
     size = ((s16)(1 + motion->unk02)) * 64;
-    player->frames = HuMemAllocTag(size, 0x7918);
-    memset(player->frames, 0, size);
-    memcpy(player->frames, player->anim->frameData, size);
-    bowserToss_HookAnimFree((BowserTossBuffers *)player->anim);
-    player->anim = 0;
+    bowser->frames = HuMemAllocTag(size, 0x7918);
+    memset(bowser->frames, 0, size);
+    memcpy(bowser->frames, bowser->anim->frameData, size);
+    bowserToss_HookAnimFree((BowserTossBuffers *)bowser->anim);
+    bowser->anim = 0;
     if (index == 0) {
-        player->model = ModelRead3(0x550000, 0x299);
-        player->flyModel = ModelRead3(0x550005, 0x29D);
-        player->shadow = ModelRead3(0, 0x299);
-        Hu3DModelScaleSet(player->shadow, 1.3f, 1.3f, 1.3f);
+        bowser->model = ModelRead3(0x550000, 0x299);
+        bowser->flyModel = ModelRead3(0x550005, 0x29D);
+        bowser->shadow = ModelRead3(0, 0x299);
+        Hu3DModelScaleSet(bowser->shadow, 1.3f, 1.3f, 1.3f);
     } else {
-        player->model = Hu3DModelLink(((BowserTossBowser *)bowserToss_Bowser)->model);
-        player->flyModel = Hu3DModelLink(((BowserTossBowser *)bowserToss_Bowser)->flyModel);
-        player->shadow = Hu3DModelLink(((BowserTossBowser *)bowserToss_Bowser)->shadow);
-        Hu3DModelScaleSet(player->shadow, 1.3f, 1.3f, 1.3f);
+        bowser->model = Hu3DModelLink(((BowserTossBowser *)bowserToss_Bowser)->model);
+        bowser->flyModel = Hu3DModelLink(((BowserTossBowser *)bowserToss_Bowser)->flyModel);
+        bowser->shadow = Hu3DModelLink(((BowserTossBowser *)bowserToss_Bowser)->shadow);
+        Hu3DModelScaleSet(bowser->shadow, 1.3f, 1.3f, 1.3f);
     }
-    Hu3DModelAttrChange(player->model, 0x4000, 0x4000);
-    Hu3DModelHookSet(player->model, player->obj->model[0], "item_hook");
+    Hu3DModelAttrChange(bowser->model, 0x4000, 0x4000);
+    Hu3DModelHookSet(bowser->model, bowser->obj->model[0], "item_hook");
     bit = 1 << index;
-    Hu3DModelCameraSet(player->model, bit);
-    Hu3DModelCameraSet(player->flyModel, bit);
-    Hu3DModelCameraSet(player->shadow, bit);
+    Hu3DModelCameraSet(bowser->model, bit);
+    Hu3DModelCameraSet(bowser->flyModel, bit);
+    Hu3DModelCameraSet(bowser->shadow, bit);
 }
 
 // Get the work of one Bowser.
@@ -1130,20 +1130,20 @@ s16 bowserToss_FallTimeGet(f32 x, f32 y, f32 z, f32 vy);
 f32 bowserToss_Lerp(f32, f32, f32);
 extern Vec bowserToss_LowerCenterMin;
 
-#define SPLASH_RAND() ((f32)(u8)(rand8() % 100) * 0.01)
+#define DUST_RAND() ((f32)(u8)(rand8() % 100) * 0.01)
 
-#define SPLASH_POS()                                            \
+#define DUST_POS()                                            \
     do {                                                        \
-        pos.x = player->pos.x + 100.0f - SPLASH_RAND() * 200.0; \
-        pos.z = player->pos.z + SPLASH_RAND() * 200.0 * 0.5;    \
+        pos.x = bowser->pos.x + 100.0f - DUST_RAND() * 200.0; \
+        pos.z = bowser->pos.z + DUST_RAND() * 200.0 * 0.5;    \
         pos.y = 0.0f;                                           \
     } while (0)
 
-#define SPLASH_VEL(pitch, power)                   \
+#define DUST_VEL(pitch, power)                   \
     {                                              \
         rotX = pitch;                              \
-        rotY = SPLASH_RAND() * 360.0;              \
-        speed = SPLASH_RAND() * (power) + (power); \
+        rotY = DUST_RAND() * 360.0;              \
+        speed = DUST_RAND() * (power) + (power); \
         vel.x = sindf(rotY) * cosdf(rotX) * speed; \
         vel.y = -sindf(rotX) * speed;              \
         vel.z = cosdf(rotY) * cosdf(rotX) * speed; \
@@ -1157,7 +1157,7 @@ void bowserToss_BowserUpdate(omObjData *obj) {
     Vec pos;
     Vec vel;
     Vec scale;
-    BowserTossBowser *player;
+    BowserTossBowser *bowser;
     BowserTossThrower *thrower;
     HmfModel *model;
     s32 i;
@@ -1169,75 +1169,75 @@ void bowserToss_BowserUpdate(omObjData *obj) {
     f32 speed;
     f32 limit;
 
-    for (i = 0, player = (BowserTossBowser *)bowserToss_Bowser; i < 2; i++, player++) {
-        thrower = (BowserTossThrower *)bowserToss_WorkPtrGet(player->obj);
-        model = &HmfModelData[player->obj->model[0]];
-        obj->trans.x = player->obj->trans.x;
-        obj->trans.y = player->obj->trans.y;
-        obj->trans.z = player->obj->trans.z;
-        obj->rot.x = player->obj->rot.x;
-        obj->rot.y = player->obj->rot.y;
-        obj->rot.z = player->obj->rot.z;
-        obj->scale.x = player->obj->scale.x;
-        obj->scale.y = player->obj->scale.y;
-        obj->scale.z = player->obj->scale.z;
-        switch (player->state) {
+    for (i = 0, bowser = (BowserTossBowser *)bowserToss_Bowser; i < 2; i++, bowser++) {
+        thrower = (BowserTossThrower *)bowserToss_WorkPtrGet(bowser->obj);
+        model = &HmfModelData[bowser->obj->model[0]];
+        obj->trans.x = bowser->obj->trans.x;
+        obj->trans.y = bowser->obj->trans.y;
+        obj->trans.z = bowser->obj->trans.z;
+        obj->rot.x = bowser->obj->rot.x;
+        obj->rot.y = bowser->obj->rot.y;
+        obj->rot.z = bowser->obj->rot.z;
+        obj->scale.x = bowser->obj->scale.x;
+        obj->scale.y = bowser->obj->scale.y;
+        obj->scale.z = bowser->obj->scale.z;
+        switch (bowser->state) {
             case 0:
-                if (player->frames != NULL) {
+                if (bowser->frames != NULL) {
                     bowserToss_ThrowerMtxGet(obj, obj->rot.y, (Mtx *)world);
-                    bowserToss_HandMtxGet(player, hook[0], model->unk58);
+                    bowserToss_HandMtxGet(bowser, hook[0], model->unk58);
                     if (model->unk06 != 0xFF) {
                         Hu3DMtxCat(hook, world, mtx);
                     } else {
                         Hu3DMtxCopy(mtx, world);
                     }
                     Hu3DMtxTransApply((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
-                    player->pos.x = mtx[3][0];
-                    player->pos.z = mtx[3][2];
+                    bowser->pos.x = mtx[3][0];
+                    bowser->pos.z = mtx[3][2];
                 }
                 break;
             case 1:
-                Hu3DModelAttrChange(player->model, 0x4000, 0);
+                Hu3DModelAttrChange(bowser->model, 0x4000, 0);
                 bowserToss_ThrowerMtxGet(obj, 90.0f, (Mtx *)world);
-                bowserToss_HandMtxGet(player, hook[0], model->unk58);
+                bowserToss_HandMtxGet(bowser, hook[0], model->unk58);
                 Hu3DMtxCat(hook, world, mtx);
                 Hu3DMtxTransApply((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
-                player->pos.x = mtx[3][0];
-                player->pos.y = mtx[3][1];
-                player->pos.z = mtx[3][2];
-                player->rot.x = 360.0f - player->aim * 85.0f;
-                player->rot.y = 90.0f;
-                player->rot.z = 0.0f;
-                Hu3DModelAttrChange(player->model, 4, 4);
-                Hu3DModelAttrChange(player->flyModel, 4, 0);
-                player->vel.x = fabs(cosdf(player->rot.x)) * player->power * (0.95f * 80.0);
-                player->vel.y = fabs(sindf(player->rot.x)) * player->power * (0.95f * 80.0);
-                player->vel.z = 0.0f;
-                player->pos.x += player->vel.x;
-                player->pos.y += player->vel.y;
-                player->flyPitch = 0;
-                player->fallTime = bowserToss_FallTimeGet(player->pos.x, player->pos.y, player->vel.x, player->vel.y);
-                player->flySound = HuAudFXPlayPlayer(0x4A7, thrower->id);
-                if (player->flySound != -1) {
-                    HuAudFXPitchSet(player->flySound, player->flyPitch);
+                bowser->pos.x = mtx[3][0];
+                bowser->pos.y = mtx[3][1];
+                bowser->pos.z = mtx[3][2];
+                bowser->rot.x = 360.0f - bowser->aim * 85.0f;
+                bowser->rot.y = 90.0f;
+                bowser->rot.z = 0.0f;
+                Hu3DModelAttrChange(bowser->model, 4, 4);
+                Hu3DModelAttrChange(bowser->flyModel, 4, 0);
+                bowser->vel.x = fabs(cosdf(bowser->rot.x)) * bowser->power * (0.95f * 80.0);
+                bowser->vel.y = fabs(sindf(bowser->rot.x)) * bowser->power * (0.95f * 80.0);
+                bowser->vel.z = 0.0f;
+                bowser->pos.x += bowser->vel.x;
+                bowser->pos.y += bowser->vel.y;
+                bowser->flyPitch = 0;
+                bowser->fallTime = bowserToss_FallTimeGet(bowser->pos.x, bowser->pos.y, bowser->vel.x, bowser->vel.y);
+                bowser->flySound = HuAudFXPlayPlayer(0x4A7, thrower->id);
+                if (bowser->flySound != -1) {
+                    HuAudFXPitchSet(bowser->flySound, bowser->flyPitch);
                 }
-                player->state = 2;
-                player->time = 0;
+                bowser->state = 2;
+                bowser->time = 0;
                 break;
             case 2:
-                player->pos.x += player->vel.x;
-                player->pos.y += player->vel.y;
-                player->vel.y -= 0.65332f;
-                if (player->vel.y < -250.0) {
-                    player->vel.y = -250.0f;
+                bowser->pos.x += bowser->vel.x;
+                bowser->pos.y += bowser->vel.y;
+                bowser->vel.y -= 0.65332f;
+                if (bowser->vel.y < -250.0) {
+                    bowser->vel.y = -250.0f;
                 }
-                if (player->time < 20) {
-                    t = player->time / 20.0f;
-                    CenterM[i].x = bowserToss_Lerp(t, Center.x, player->pos.x);
-                    CenterM[i].y = bowserToss_Lerp(t, Center.y, player->pos.y);
+                if (bowser->time < 20) {
+                    t = bowser->time / 20.0f;
+                    CenterM[i].x = bowserToss_Lerp(t, Center.x, bowser->pos.x);
+                    CenterM[i].y = bowserToss_Lerp(t, Center.y, bowser->pos.y);
                 } else {
-                    CenterM[i].x = player->pos.x;
-                    CenterM[i].y = player->pos.y;
+                    CenterM[i].x = bowser->pos.x;
+                    CenterM[i].y = bowser->pos.y;
                 }
                 if (CenterM[i].x < Center.x) {
                     CenterM[i].x = Center.x;
@@ -1251,108 +1251,108 @@ void bowserToss_BowserUpdate(omObjData *obj) {
                         CenterM[i].y = bowserToss_LowerCenterMin.y;
                     }
                 }
-                player->rot.x = atan2df(-player->vel.y, player->vel.x);
-                player->rot.z += player->power * 10.0f;
-                if (player->rot.z >= 360.0f) {
-                    player->rot.z -= 360.0f;
+                bowser->rot.x = atan2df(-bowser->vel.y, bowser->vel.x);
+                bowser->rot.z += bowser->power * 10.0f;
+                if (bowser->rot.z >= 360.0f) {
+                    bowser->rot.z -= 360.0f;
                 }
-                limit = -(fabs(player->vel.y) / 250.0 * 100.0);
-                if (player->pos.y <= limit + 10.0) {
-                    player->pos.y = limit + 10.0;
-                    player->unused0E = 0;
-                    player->time = 0;
-                    thrower->score = player->pos.x;
+                limit = -(fabs(bowser->vel.y) / 250.0 * 100.0);
+                if (bowser->pos.y <= limit + 10.0) {
+                    bowser->pos.y = limit + 10.0;
+                    bowser->unused0E = 0;
+                    bowser->time = 0;
+                    thrower->score = bowser->pos.x;
                     scale.x = scale.y = scale.z = 1.0f;
-                    n = fabs(player->vel.y) / 250.0 * 8.0 + 8.0;
+                    n = fabs(bowser->vel.y) / 250.0 * 8.0 + 8.0;
                     for (j = 0; j < n; j++) {
-                        SPLASH_POS();
-                        SPLASH_VEL(-(SPLASH_RAND() * 90.0), 0.1f * 50.0);
-                        bowserToss_SplashSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
+                        DUST_POS();
+                        DUST_VEL(-(DUST_RAND() * 90.0), 0.1f * 50.0);
+                        bowserToss_DustSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
                     }
-                    if (player->flySound != -1) {
-                        HuAudFXStop(player->flySound);
+                    if (bowser->flySound != -1) {
+                        HuAudFXStop(bowser->flySound);
                     }
-                    player->flySound = -1;
+                    bowser->flySound = -1;
                     HuAudFXPlayPlayer(0x4A8, thrower->id);
                     omVibrate(thrower->player, 20, 0, 20);
-                    if (player->power < 0.4f) {
-                        player->state = 7;
+                    if (bowser->power < 0.4f) {
+                        bowser->state = 7;
                     } else {
-                        if (fabs(player->vel.x) < fabs(player->vel.y) * 2.0) {
-                            player->bobHeight = 50.0f;
+                        if (fabs(bowser->vel.x) < fabs(bowser->vel.y) * 2.0) {
+                            bowser->bobHeight = 50.0f;
                         } else {
-                            player->bobHeight = player->power / 0.4f * 50.0;
+                            bowser->bobHeight = bowser->power / 0.4f * 50.0;
                         }
-                        player->bobBaseY = CenterM[i].y;
-                        player->state = 6;
+                        bowser->bobBaseY = CenterM[i].y;
+                        bowser->state = 6;
                     }
                 } else {
-                    if (player->vel.y > 0.0f) {
-                        player->flyPitch += 10;
+                    if (bowser->vel.y > 0.0f) {
+                        bowser->flyPitch += 10;
                     } else {
-                        player->flyPitch -= 10;
+                        bowser->flyPitch -= 10;
                     }
-                    if (player->flyPitch > 1200) {
-                        player->flyPitch = 1200;
-                    } else if (player->flyPitch < 0) {
-                        player->flyPitch = 0;
+                    if (bowser->flyPitch > 1200) {
+                        bowser->flyPitch = 1200;
+                    } else if (bowser->flyPitch < 0) {
+                        bowser->flyPitch = 0;
                     }
-                    if (player->flySound != -1) {
-                        HuAudFXPitchSet(player->flySound, player->flyPitch);
+                    if (bowser->flySound != -1) {
+                        HuAudFXPitchSet(bowser->flySound, bowser->flyPitch);
                     }
                 }
                 break;
             case 3:
-                Hu3DModelAttrChange(player->model, 0x4000, 0);
+                Hu3DModelAttrChange(bowser->model, 0x4000, 0);
                 bowserToss_ThrowerMtxGet(obj, 90.0f, (Mtx *)world);
-                bowserToss_HandMtxGet(player, hook[0], 0.0f);
+                bowserToss_HandMtxGet(bowser, hook[0], 0.0f);
                 Hu3DMtxCat(hook, world, mtx);
                 Hu3DMtxTransApply((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
-                player->pos.x = mtx[3][0];
-                player->pos.y = mtx[3][1];
-                player->pos.z = mtx[3][2];
-                player->rot.x = 45.0f;
-                player->rot.y = 90.0f;
-                player->rot.z = 0.0f;
-                Hu3DModelAttrChange(player->model, 4, 4);
-                Hu3DModelAttrChange(player->flyModel, 4, 0);
-                player->vel.y = 0.0f;
-                player->state = 4;
+                bowser->pos.x = mtx[3][0];
+                bowser->pos.y = mtx[3][1];
+                bowser->pos.z = mtx[3][2];
+                bowser->rot.x = 45.0f;
+                bowser->rot.y = 90.0f;
+                bowser->rot.z = 0.0f;
+                Hu3DModelAttrChange(bowser->model, 4, 4);
+                Hu3DModelAttrChange(bowser->flyModel, 4, 0);
+                bowser->vel.y = 0.0f;
+                bowser->state = 4;
             case 4:
-                player->vel.y -= 1.95996f;
-                if (player->vel.y < -250.0) {
-                    player->vel.y = -250.0f;
+                bowser->vel.y -= 1.95996f;
+                if (bowser->vel.y < -250.0) {
+                    bowser->vel.y = -250.0f;
                 }
-                player->pos.y += player->vel.y;
-                limit = -(fabs(player->vel.y) / 250.0 * 100.0);
-                if (player->pos.y <= limit + 10.0) {
-                    player->pos.y = limit + 10.0;
+                bowser->pos.y += bowser->vel.y;
+                limit = -(fabs(bowser->vel.y) / 250.0 * 100.0);
+                if (bowser->pos.y <= limit + 10.0) {
+                    bowser->pos.y = limit + 10.0;
                     scale.x = scale.y = scale.z = 1.0f;
                     for (j = 0; j < 5; j++) {
-                        SPLASH_POS();
-                        SPLASH_VEL(-(SPLASH_RAND() * 90.0), 0.1f * 50.0);
-                        bowserToss_SplashSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
+                        DUST_POS();
+                        DUST_VEL(-(DUST_RAND() * 90.0), 0.1f * 50.0);
+                        bowserToss_DustSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
                     }
                     HuAudFXPlayPlayer(0x4A8, thrower->id);
-                    player->state = 9;
+                    bowser->state = 9;
                 }
                 break;
             case 5:
-                player->rot.x = bowserToss_AngleApproach(0.0f, player->rot.x, 5.0f);
-                if (player->rot.x <= 0.0f) {
-                    player->state = 9;
-                    player->time = 0;
+                bowser->rot.x = bowserToss_AngleApproach(0.0f, bowser->rot.x, 5.0f);
+                if (bowser->rot.x <= 0.0f) {
+                    bowser->state = 9;
+                    bowser->time = 0;
                 }
                 break;
             case 6:
-                player->state = 8;
-                player->time = 0;
+                bowser->state = 8;
+                bowser->time = 0;
                 break;
             case 7:
-                player->vel.x *= 0.8f;
-                player->pos.x += player->vel.x;
-                CenterM[i].x = player->pos.x;
-                CenterM[i].y = player->pos.y;
+                bowser->vel.x *= 0.8f;
+                bowser->pos.x += bowser->vel.x;
+                CenterM[i].x = bowser->pos.x;
+                CenterM[i].y = bowser->pos.y;
                 if (CenterM[i].x < Center.x) {
                     CenterM[i].x = Center.x;
                 }
@@ -1365,48 +1365,48 @@ void bowserToss_BowserUpdate(omObjData *obj) {
                         CenterM[i].y = bowserToss_LowerCenterMin.y;
                     }
                 }
-                pos.x = player->pos.x;
+                pos.x = bowser->pos.x;
                 pos.y = 0.0f;
-                pos.z = player->pos.z;
-                SPLASH_VEL(SPLASH_RAND() * 180.0, 0.14f * 50.0);
+                pos.z = bowser->pos.z;
+                DUST_VEL(DUST_RAND() * 180.0, 0.14f * 50.0);
                 scale.x = scale.y = scale.z = 1.0f;
-                bowserToss_SplashSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
-                if (player->vel.x <= 10.0) {
-                    player->state = 9;
-                    player->time = 0;
+                bowserToss_DustSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
+                if (bowser->vel.x <= 10.0) {
+                    bowser->state = 9;
+                    bowser->time = 0;
                 }
                 break;
             case 8:
-                SPLASH_POS();
-                SPLASH_VEL(-(SPLASH_RAND() * 90.0), 0.1f * 50.0);
+                DUST_POS();
+                DUST_VEL(-(DUST_RAND() * 90.0), 0.1f * 50.0);
                 scale.x = scale.y = scale.z = 1.0f;
-                bowserToss_SplashSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
-                if (player->time >= 6.0f) {
-                    player->state = 9;
-                    player->time = 0;
+                bowserToss_DustSpawn(&pos, &vel, &scale, 1.0f, thrower->id);
+                if (bowser->time >= 6.0f) {
+                    bowser->state = 9;
+                    bowser->time = 0;
                 }
                 break;
             case 9:
                 break;
         }
-        if (player->bobHeight >= 0.1f) {
-            CenterM[i].y = player->bobHeight * 0.5f + player->bobBaseY + sindf(player->bobAngle) * player->bobHeight;
-            player->bobAngle += player->bobSpeed;
-            if (player->bobAngle >= 360.0f) {
-                player->bobAngle -= 360.0f;
+        if (bowser->bobHeight >= 0.1f) {
+            CenterM[i].y = bowser->bobHeight * 0.5f + bowser->bobBaseY + sindf(bowser->bobAngle) * bowser->bobHeight;
+            bowser->bobAngle += bowser->bobSpeed;
+            if (bowser->bobAngle >= 360.0f) {
+                bowser->bobAngle -= 360.0f;
             }
-            player->bobHeight -= 0.15f * 50.0;
+            bowser->bobHeight -= 0.15f * 50.0;
         }
-        Hu3DModelPosSet(player->model, player->pos.x, player->pos.y, player->pos.z);
-        Hu3DModelRotSet(player->model, player->rot.x, player->rot.y, 0.0f);
-        HuMtxIdentF((Mtx *)HmfModelData[player->model].mtx);
-        Hu3DMtxRotApply((Mtx *)HmfModelData[player->model].mtx, 0.0f, 0.0f, player->rot.z);
-        Hu3DModelPosSet(player->flyModel, player->pos.x, player->pos.y, player->pos.z);
-        Hu3DModelRotSet(player->flyModel, player->rot.x, player->rot.y, 0.0f);
-        HuMtxIdentF((Mtx *)HmfModelData[player->flyModel].mtx);
-        Hu3DMtxRotApply((Mtx *)HmfModelData[player->flyModel].mtx, 0.0f, 0.0f, player->rot.z);
-        Hu3DModelPosSet(player->shadow, player->pos.x, 0.0f, player->pos.z);
-        player->time++;
+        Hu3DModelPosSet(bowser->model, bowser->pos.x, bowser->pos.y, bowser->pos.z);
+        Hu3DModelRotSet(bowser->model, bowser->rot.x, bowser->rot.y, 0.0f);
+        HuMtxIdentF((Mtx *)HmfModelData[bowser->model].mtx);
+        Hu3DMtxRotApply((Mtx *)HmfModelData[bowser->model].mtx, 0.0f, 0.0f, bowser->rot.z);
+        Hu3DModelPosSet(bowser->flyModel, bowser->pos.x, bowser->pos.y, bowser->pos.z);
+        Hu3DModelRotSet(bowser->flyModel, bowser->rot.x, bowser->rot.y, 0.0f);
+        HuMtxIdentF((Mtx *)HmfModelData[bowser->flyModel].mtx);
+        Hu3DMtxRotApply((Mtx *)HmfModelData[bowser->flyModel].mtx, 0.0f, 0.0f, bowser->rot.z);
+        Hu3DModelPosSet(bowser->shadow, bowser->pos.x, 0.0f, bowser->pos.z);
+        bowser->time++;
     }
 }
 
@@ -1446,11 +1446,11 @@ void bowserToss_HandMtxGet(BowserTossBowser *anim, f32 *out, f32 time) {
 
 // 1 when neither Bowser is moving.
 s16 bowserToss_BowsersLanded(void) {
-    BowserTossBowser *player;
+    BowserTossBowser *bowser;
     s32 i;
 
-    for (i = 0, player = (BowserTossBowser *)bowserToss_Bowser; i < 2; i++, player++) {
-        if (player->state == 0 || player->state == 9) {
+    for (i = 0, bowser = (BowserTossBowser *)bowserToss_Bowser; i < 2; i++, bowser++) {
+        if (bowser->state == 0 || bowser->state == 9) {
             continue;
         }
         return 0;
@@ -1458,7 +1458,7 @@ s16 bowserToss_BowsersLanded(void) {
     return 1;
 }
 
-// Number of frames until a Bowser hits the water.
+// Number of frames until a Bowser hits the ground.
 s16 bowserToss_FallTimeGet(f32 x, f32 y, f32 z, f32 vy) {
     s16 n = 0;
     f32 limit;
@@ -1477,118 +1477,118 @@ s16 bowserToss_FallTimeGet(f32 x, f32 y, f32 z, f32 vy) {
     return n;
 }
 
-// Create the water splashes.
-void bowserToss_SplashCreate(void) {
+// Create the dust puffs.
+void bowserToss_DustCreate(void) {
     HuSprite_Unk84_Struct *spr;
     HmfModel *hmf;
-    BowserTossSplash *spark;
+    BowserTossDust *dust;
     s16 sprite;
     s32 i;
 
     sprite = bowserToss_SpriteDataLoad(11);
-    bowserToss_Sprites->sprite = sprite;
+    bowserToss_Sprites->dustSprite = sprite;
     spr = HuSprResGet(sprite);
-    bowserToss_SplashObj = omAddObj(30, 0, 0, -1, bowserToss_SplashUpdate);
-    bowserToss_Splash = spark = HuMemAllocTag(0x600, 31000);
-    for (i = 0; i < 32; i++, spark++) {
+    bowserToss_DustObj = omAddObj(30, 0, 0, -1, bowserToss_DustUpdate);
+    bowserToss_Dust = dust = HuMemAllocTag(0x600, 31000);
+    for (i = 0; i < 32; i++, dust++) {
         if (i == 0) {
-            spark->model = bowserToss_BillboardCreate(spr, &bowserToss_SplashColor, 0);
+            dust->model = bowserToss_BillboardCreate(spr, &bowserToss_DustColor, 0);
         } else {
-            spark->model = bowserToss_BillboardLink(spr, bowserToss_Splash->model, &bowserToss_SplashColor);
+            dust->model = bowserToss_BillboardLink(spr, bowserToss_Dust->model, &bowserToss_DustColor);
         }
-        spark->active = 0;
-        spark->frame = spark->speed = 0.0f;
-        spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
-        spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
-        spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
-        Hu3DModelAttrChange(spark->model, 4, 4);
-        hmf = &HmfModelData[spark->model];
+        dust->active = 0;
+        dust->frame = dust->speed = 0.0f;
+        dust->pos.x = dust->pos.y = dust->pos.z = 0.0f;
+        dust->vel.x = dust->vel.y = dust->vel.z = 0.0f;
+        dust->scale.x = dust->scale.y = dust->scale.z = 0.0f;
+        Hu3DModelAttrChange(dust->model, 4, 4);
+        hmf = &HmfModelData[dust->model];
         hmf->unk40 = 0.0f;
     }
 }
 
-// Move and animate the splashes.
-void bowserToss_SplashUpdate(omObjData *obj) {
+// Move and animate the dust puffs.
+void bowserToss_DustUpdate(omObjData *obj) {
     HuSprite_Unk84_Struct *spr;
-    BowserTossSplash *spark;
+    BowserTossDust *dust;
     HmfModel *hmf;
     s32 i;
 
-    spr = HuSprResGet(bowserToss_Sprites->sprite);
-    spark = bowserToss_Splash;
-    for (i = 0; i < 32; i++, spark++) {
-        if (spark->active == 0) {
+    spr = HuSprResGet(bowserToss_Sprites->dustSprite);
+    dust = bowserToss_Dust;
+    for (i = 0; i < 32; i++, dust++) {
+        if (dust->active == 0) {
             continue;
         }
-        hmf = &HmfModelData[spark->model];
+        hmf = &HmfModelData[dust->model];
         if (hmf->unk18 & 4) {
             continue;
         }
-        spark->pos.x += spark->vel.x;
-        spark->pos.y += spark->vel.y;
-        spark->pos.z += spark->vel.z;
-        hmf->pos.x = spark->pos.x;
-        hmf->pos.y = spark->pos.y;
-        hmf->pos.z = spark->pos.z;
-        hmf->scale.x = spark->scale.x;
-        hmf->scale.y = spark->scale.y;
-        hmf->scale.z = spark->scale.z;
-        bowserToss_BillboardFrameSet(spark->model, spr, (s32)spark->frame, &bowserToss_SplashColor);
-        spark->frame += spark->speed;
-        if ((s32)spark->frame >= spr->unk10) {
-            spark->active = 0;
-            spark->frame = 0.0f;
+        dust->pos.x += dust->vel.x;
+        dust->pos.y += dust->vel.y;
+        dust->pos.z += dust->vel.z;
+        hmf->pos.x = dust->pos.x;
+        hmf->pos.y = dust->pos.y;
+        hmf->pos.z = dust->pos.z;
+        hmf->scale.x = dust->scale.x;
+        hmf->scale.y = dust->scale.y;
+        hmf->scale.z = dust->scale.z;
+        bowserToss_BillboardFrameSet(dust->model, spr, (s32)dust->frame, &bowserToss_DustColor);
+        dust->frame += dust->speed;
+        if ((s32)dust->frame >= spr->unk10) {
+            dust->active = 0;
+            dust->frame = 0.0f;
             hmf->unk18 |= 4;
         }
     }
 }
 
-// Start one splash.
-s32 bowserToss_SplashSpawn(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer) {
-    HuSprite_Unk84_Struct *spr = HuSprResGet(bowserToss_Sprites->sprite);
-    BowserTossSplash *spark;
+// Start one dust puff.
+s32 bowserToss_DustSpawn(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer) {
+    HuSprite_Unk84_Struct *spr = HuSprResGet(bowserToss_Sprites->dustSprite);
+    BowserTossDust *dust;
     HmfModel *model;
     s32 i;
 
-    for (i = 0, spark = bowserToss_Splash; i < 32; i++, spark++) {
-        if (spark->active != 0) {
+    for (i = 0, dust = bowserToss_Dust; i < 32; i++, dust++) {
+        if (dust->active != 0) {
             continue;
         }
-        spark->active = 1;
-        model = &HmfModelData[spark->model];
+        dust->active = 1;
+        model = &HmfModelData[dust->model];
         if (pos != NULL) {
-            spark->pos.x = pos->x;
-            spark->pos.y = pos->y;
-            spark->pos.z = pos->z;
+            dust->pos.x = pos->x;
+            dust->pos.y = pos->y;
+            dust->pos.z = pos->z;
         } else {
-            spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
+            dust->pos.x = dust->pos.y = dust->pos.z = 0.0f;
         }
         if (vel != NULL) {
-            spark->vel.x = vel->x;
-            spark->vel.y = vel->y;
-            spark->vel.z = vel->z;
+            dust->vel.x = vel->x;
+            dust->vel.y = vel->y;
+            dust->vel.z = vel->z;
         } else {
-            spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
+            dust->vel.x = dust->vel.y = dust->vel.z = 0.0f;
         }
         if (scale != NULL) {
-            spark->scale.x = scale->x;
-            spark->scale.y = scale->y;
-            spark->scale.z = scale->z;
+            dust->scale.x = scale->x;
+            dust->scale.y = scale->y;
+            dust->scale.z = scale->z;
         } else {
-            spark->scale.x = spark->scale.y = spark->scale.z = 1.0f;
+            dust->scale.x = dust->scale.y = dust->scale.z = 1.0f;
         }
-        spark->speed = speed;
-        spark->frame = 0.0f;
-        bowserToss_BillboardFrameSet(spark->model, spr, 0, &bowserToss_SplashColor);
-        Hu3DModelAttrChange(spark->model, 4, 0);
-        Hu3DModelCameraSet(spark->model, 1 << layer);
+        dust->speed = speed;
+        dust->frame = 0.0f;
+        bowserToss_BillboardFrameSet(dust->model, spr, 0, &bowserToss_DustColor);
+        Hu3DModelAttrChange(dust->model, 4, 0);
+        Hu3DModelCameraSet(dust->model, 1 << layer);
         model->unk40 = 0.0f;
-        model->pos.x = spark->pos.x;
-        model->pos.y = spark->pos.y;
-        model->pos.z = spark->pos.z;
-        model->scale.x = spark->scale.x;
-        model->scale.y = spark->scale.y;
-        model->scale.z = spark->scale.z;
+        model->pos.x = dust->pos.x;
+        model->pos.y = dust->pos.y;
+        model->pos.z = dust->pos.z;
+        model->scale.x = dust->scale.x;
+        model->scale.y = dust->scale.y;
+        model->scale.z = dust->scale.z;
         return i;
     }
     return -1;
@@ -1610,8 +1610,8 @@ void bowserToss_SceneryInit(omObjData *obj) {
     s32 i;
     s32 j;
 
-    *bowserToss_Sprites->unk00 = bowserToss_SpriteDataLoad(0x550006);
-    spr = HuSprResGet(*bowserToss_Sprites->unk00);
+    *bowserToss_Sprites->signSprite = bowserToss_SpriteDataLoad(0x550006);
+    spr = HuSprResGet(*bowserToss_Sprites->signSprite);
     for (i = 0; i < 2; i++) {
         base = i * 14;
         n = 0;
@@ -1654,9 +1654,9 @@ void bowserToss_SceneryInit(omObjData *obj) {
             Hu3DModelCameraSet(obj->model[j], 1 << i);
         }
     }
-    bowserToss_Sprites->unk08 = bowserToss_SpriteDataLoad(0x55000A);
+    bowserToss_Sprites->borderSprite = bowserToss_SpriteDataLoad(0x55000A);
     group = HuSprGrpCreate(1, 0);
-    HuSprResSet(group, 0, bowserToss_Sprites->unk08, 0);
+    HuSprResSet(group, 0, bowserToss_Sprites->borderSprite, 0);
     HuSprPosSet(group, 0, 0xA0, 0x78);
     HuSprAnmModeSet(group, 0, 0);
     HuSprImageSet(group, 0, 0);
@@ -1664,19 +1664,19 @@ void bowserToss_SceneryInit(omObjData *obj) {
     obj->func = bowserToss_SceneryUpdate;
 }
 
-// Which water tile a view is over.
+// Which ground tile a view is over.
 static inline s32 BowserTossCellGet(f32 x) {
     return (x - 955.695037841796875) / 704.502487182617188 - 2.0;
 }
 
-// Show one water tile and place it.
+// Show one ground tile and place it.
 static inline void BowserTossTileShow(omObjData *obj, s32 idx, s32 odd, s32 j, s16 cell) {
-    Hu3DModelAttrChange(obj->model[idx + bowserToss_WaterModelTbl[odd][j]], 4, 0);
-    Hu3DModelPosSet(obj->model[idx + bowserToss_WaterModelTbl[odd][j]], cell * 704.502487182617188 + 955.695037841796875, 0.0f, 0.0f);
+    Hu3DModelAttrChange(obj->model[idx + bowserToss_GroundModelTbl[odd][j]], 4, 0);
+    Hu3DModelPosSet(obj->model[idx + bowserToss_GroundModelTbl[odd][j]], cell * 704.502487182617188 + 955.695037841796875, 0.0f, 0.0f);
 }
 // Place the scenery around each camera.
 void bowserToss_SceneryUpdate(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr = HuSprResGet(*bowserToss_Sprites->unk00);
+    HuSprite_Unk84_Struct *spr = HuSprResGet(*bowserToss_Sprites->signSprite);
     s16 cell;
     s32 base;
     s32 k;
@@ -1703,7 +1703,7 @@ void bowserToss_SceneryUpdate(omObjData *obj) {
             cell = n + j;
 
             if (CenterM[i].x == Center.x) {
-                Hu3DModelAttrChange(obj->model[base + k + bowserToss_WaterModelTbl[odd][j]], 4, 4);
+                Hu3DModelAttrChange(obj->model[base + k + bowserToss_GroundModelTbl[odd][j]], 4, 4);
             } else {
                 BowserTossTileShow(obj, base + k, odd, j, cell);
             }
@@ -1748,13 +1748,13 @@ s32 bowserToss_SpriteDataLoad(s32 dataNum) {
     return sprData & 0xFFFF;
 }
 
-typedef struct BowserTossGaugeRect {
+typedef struct BowserTossSkyRect {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
     /* 0x04 */ u16 w;
     /* 0x06 */ u16 h;
-} BowserTossGaugeRect;
-extern BowserTossGaugeRect bowserToss_SkyRect[2];
+} BowserTossSkyRect;
+extern BowserTossSkyRect bowserToss_SkyRect[2];
 extern s16 bowserToss_SkyGroup[2];
 void HuSprScissorSet(s16, s16, u16, u16, u16, u16);
 
@@ -1764,13 +1764,13 @@ void bowserToss_SkySpritesCreate(void) {
     s32 j;
     s32 group;
 
-    bowserToss_Sprites->gauge[0] = bowserToss_SpriteDataLoad(0x550007);
-    bowserToss_Sprites->gauge[1] = bowserToss_SpriteDataLoad(0x550008);
-    bowserToss_Sprites->gauge[2] = bowserToss_SpriteDataLoad(0x550009);
+    bowserToss_Sprites->sky[0] = bowserToss_SpriteDataLoad(0x550007);
+    bowserToss_Sprites->sky[1] = bowserToss_SpriteDataLoad(0x550008);
+    bowserToss_Sprites->sky[2] = bowserToss_SpriteDataLoad(0x550009);
     for (i = 0; i < 2; i++) {
         bowserToss_SkyGroup[i] = group = HuSprGrpCreate(4, 0);
         for (j = 0; j < 4; j++) {
-            HuSprResSet(group, j, bowserToss_Sprites->gauge[0], 0);
+            HuSprResSet(group, j, bowserToss_Sprites->sky[0], 0);
             HuSprPosSet(group, j, bowserToss_SkyRect[i].x, bowserToss_SkyRect[i].y);
             HuSprAnmModeSet(group, j, 0);
             HuSprImageSet(group, j, 0);
@@ -1824,10 +1824,10 @@ void bowserToss_SkyUpdate(s16 no, Vec *center, Vec *rot) {
     }
     tile = &bowserToss_SkyTileTbl[row];
     HuSprPosSet(group, 0, x, y);
-    HuSprResSet(group, 0, *(tile->sprite + bowserToss_Sprites->unk00), tile->frame);
+    HuSprResSet(group, 0, *(tile->sprite + bowserToss_Sprites->signSprite), tile->frame);
     HuSprImageSet(group, 0, tile->frame);
     HuSprPosSet(group, 1, x + signX * 320.0f, y);
-    HuSprResSet(group, 1, *(tile->sprite + bowserToss_Sprites->unk00), tile->frame);
+    HuSprResSet(group, 1, *(tile->sprite + bowserToss_Sprites->signSprite), tile->frame);
     HuSprImageSet(group, 1, tile->frame);
     if (signY >= 0.0f) {
         row++;
@@ -1841,10 +1841,10 @@ void bowserToss_SkyUpdate(s16 no, Vec *center, Vec *rot) {
     }
     tile = &bowserToss_SkyTileTbl[row];
     HuSprPosSet(group, 2, x, y - signY * 120.0f);
-    HuSprResSet(group, 2, *(tile->sprite + bowserToss_Sprites->unk00), tile->frame);
+    HuSprResSet(group, 2, *(tile->sprite + bowserToss_Sprites->signSprite), tile->frame);
     HuSprImageSet(group, 2, tile->frame);
     HuSprPosSet(group, 3, x + signX * 320.0f, y - signY * 120.0f);
-    HuSprResSet(group, 3, *(tile->sprite + bowserToss_Sprites->unk00), tile->frame);
+    HuSprResSet(group, 3, *(tile->sprite + bowserToss_Sprites->signSprite), tile->frame);
     HuSprImageSet(group, 3, tile->frame);
 }
 void bowserToss_MetersUpdate(void);
@@ -1856,17 +1856,17 @@ void bowserToss_MetersCreate(void) {
     s32 i;
     s32 j;
 
-    bowserToss_Sprites->unk0C = bowserToss_SpriteDataLoad(0x31);
-    bowserToss_Sprites->unk0E = bowserToss_SpriteDataLoad(0x55000B);
-    bowserToss_Sprites->unk10 = bowserToss_SpriteDataLoad(0x55000C);
-    spr = HuSprResGet(bowserToss_Sprites->unk10);
+    bowserToss_Sprites->digitSprite = bowserToss_SpriteDataLoad(0x31);
+    bowserToss_Sprites->missSprite = bowserToss_SpriteDataLoad(0x55000B);
+    bowserToss_Sprites->unitSprite = bowserToss_SpriteDataLoad(0x55000C);
+    spr = HuSprResGet(bowserToss_Sprites->unitSprite);
     for (i = 0; i < spr->unk10; i++) {
         spr->unk00[i].unk08 = 8;
         spr->unk00[i].unk0A = 8;
     }
-    bowserToss_Sprites->unk12 = bowserToss_SpriteDataLoad(0x32);
-    bowserToss_Sprites->unk14 = bowserToss_SpriteDataLoad(0x55000D);
-    spr = HuSprResGet(bowserToss_Sprites->unk14);
+    bowserToss_Sprites->recordDigitSprite = bowserToss_SpriteDataLoad(0x32);
+    bowserToss_Sprites->recordUnitSprite = bowserToss_SpriteDataLoad(0x55000D);
+    spr = HuSprResGet(bowserToss_Sprites->recordUnitSprite);
     for (i = 0; i < spr->unk10; i++) {
         spr->unk00[i].unk08 = 8;
         spr->unk00[i].unk0A = 8;
@@ -1890,25 +1890,25 @@ void bowserToss_MetersCreate(void) {
                 case 3:
                 case 7:
                     if (i != 2) {
-                        HuSprResSet(entry->group, j, bowserToss_Sprites->unk0C, 0);
+                        HuSprResSet(entry->group, j, bowserToss_Sprites->digitSprite, 0);
                     } else {
-                        HuSprResSet(entry->group, j, bowserToss_Sprites->unk12, 0);
+                        HuSprResSet(entry->group, j, bowserToss_Sprites->recordDigitSprite, 0);
                     }
                     HuSprScaleSet(entry->group, j, 1.2f, 1.2f);
                     break;
                 case 4:
                 case 5:
                     if (i != 2) {
-                        HuSprResSet(entry->group, j, bowserToss_Sprites->unk10, 0);
+                        HuSprResSet(entry->group, j, bowserToss_Sprites->unitSprite, 0);
                     } else {
-                        HuSprResSet(entry->group, j, bowserToss_Sprites->unk14, 0);
+                        HuSprResSet(entry->group, j, bowserToss_Sprites->recordUnitSprite, 0);
                     }
                     if (i != 2 && j == 5) {
                         HuSprScaleSet(entry->group, j, 0.88f, 0.88f);
                     }
                     break;
                 default:
-                    HuSprResSet(entry->group, j, bowserToss_Sprites->unk0E, 0);
+                    HuSprResSet(entry->group, j, bowserToss_Sprites->missSprite, 0);
                     HuSprScaleSet(entry->group, j, 0.75f, 0.75f);
                     break;
             }
@@ -2205,7 +2205,7 @@ void bowserToss_CameraInit(void) {
         CZoomM[i] = CZoom;
         bowserToss_CameraKeyStore(i, 0);
         bowserToss_CameraKeyStore(i, 1);
-        track->time = track->duration = track->unk_50 = 0;
+        track->time = track->duration = track->moving = 0;
         camera = &gCameraList[i];
         for (j = 0; j < D_800D1FF0_main; j++) {
             camera->viewports[j].vp.vscale[0] = camera->screenScale.x;
@@ -2360,7 +2360,7 @@ void bowserToss_CameraUpdate(omObjData *obj) {
         rot = &CRotM[i];
         if (track->duration <= 0) {
             bowserToss_CameraApply(i);
-            track->unk_50 = 0;
+            track->moving = 0;
             continue;
         }
         if (track->time == 0) {
@@ -2402,7 +2402,7 @@ void bowserToss_CameraUpdate(omObjData *obj) {
         } else if (rot->z < 0.0) {
             rot->z += 360.0;
         }
-        track->unk_50 = 1;
+        track->moving = 1;
         bowserToss_CameraApply(i);
     }
 }

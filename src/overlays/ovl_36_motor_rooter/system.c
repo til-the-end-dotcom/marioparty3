@@ -59,9 +59,9 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s8 state;
     /* 0x01 */ u8 groupId;
-    /* 0x02 */ u8 unk02;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ s16 unk06;
+    /* 0x02 */ u8 image;
+    /* 0x04 */ u16 frameCount;
+    /* 0x06 */ s16 alpha;
 } SpriteData; // Size 8
 
 #define ANIMMDL_ATTR_DISPON 1
@@ -233,11 +233,11 @@ s16 m254_SetSprite(u16 prio, s32 dir, s32 file, u16 animFlag, s32 attr) {
     sprite = m254_sprites;
     for (i = 0; i < SPRITES_MAX; i++, sprite++) {
         if (sprite->state == SPRITE_STATE_NOTSET) {
-            sprite->unk02 = espFileLoad((dir << 16) | file);
+            sprite->image = espFileLoad((dir << 16) | file);
             sprite->groupId = HuSprGrpCreate(1, 0);
-            sprite->unk06 = 0xFF;
+            sprite->alpha = 0xFF;
             HuSprAttrReset(sprite->groupId, 0, -1);
-            HuSprResSet(sprite->groupId, 0, sprite->unk02, 0);
+            HuSprResSet(sprite->groupId, 0, sprite->image, 0);
             HuSprAttrSet(sprite->groupId, 0, attr);
             HuSprAnmModeSet(sprite->groupId, 0, animFlag);
             HuSprPriSet(sprite->groupId, 0, prio);
@@ -247,9 +247,9 @@ s16 m254_SetSprite(u16 prio, s32 dir, s32 file, u16 animFlag, s32 attr) {
             HuSprPosSet(sprite->groupId, 0, 100, 100);
             huSprite = HuSprGet(sprite->groupId, 0);
             if (animFlag == 0) {
-                sprite->unk04 = 99;
+                sprite->frameCount = 99;
             } else {
-                sprite->unk04 = huSprite->unk_84->unk10;
+                sprite->frameCount = huSprite->unk_84->unk10;
             }
             sprite->state = SPRITE_STATE_VISIBLE;
             m254_SetSpriteDispOff(i);
@@ -290,7 +290,7 @@ void m254_UpdateSprites(void) {
     for (i = 0; i < SPRITES_MAX; i++, sprite++) {
         switch (sprite->state) {
             case SPRITE_STATE_VISIBLE:
-                if (HuSprGet(sprite->groupId, 0)->unk_90 + 1 >= sprite->unk04) {
+                if (HuSprGet(sprite->groupId, 0)->unk_90 + 1 >= sprite->frameCount) {
                     HuSprAttrSet(sprite->groupId, 0, 0x8000);
                     HuSprImageSet(sprite->groupId, 0, 0);
                 }
@@ -300,7 +300,7 @@ void m254_UpdateSprites(void) {
 }
 
 // Load an animated model, hidden. Returns its index.
-s32 m254_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
+s32 m254_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 modelAttr) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
     s16 i;
@@ -308,7 +308,7 @@ s32 m254_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     animModel = m254_animModels;
     for (i = 0; i < ANIMMDL_MAX; i++, animModel++) {
         if (!animModel->set) {
-            animModel->modelId = ModelRead3((dir << 16) | file, arg4);
+            animModel->modelId = ModelRead3((dir << 16) | file, modelAttr);
             Hu3DModelAttrChange(animModel->modelId, 4, 4);
             hmfModel = &HmfModelData[animModel->modelId];
             hmfModel->unk40 = 0.0f;

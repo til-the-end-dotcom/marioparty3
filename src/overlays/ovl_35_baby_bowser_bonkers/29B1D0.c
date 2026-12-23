@@ -1,24 +1,24 @@
 #include "common.h"
 #include "babyBowserBonkers.h"
 
-typedef struct UnkBabyBowserBonkers {
+typedef struct BonkersScore {
     /* 0x00 */ s16 faceSprite;
     /* 0x02 */ s16 group;
     /* 0x04 */ s16 x;
     /* 0x06 */ s16 y;
-    /* 0x08 */ s16 offset[2];
+    /* 0x08 */ s16 digitX[2];
     /* 0x0C */ s16 shown;
     /* 0x0E */ s16 score;
-    /* 0x10 */ s16 timer;
-} UnkBabyBowserBonkers; // sizeof 0x12
+    /* 0x10 */ s16 bounceTimer;
+} BonkersScore; // sizeof 0x12
 
-extern UnkBabyBowserBonkers *babyBowserBonkers_Scores;
+extern BonkersScore *babyBowserBonkers_Scores;
 
 f32 babyBowserBonkers_AngleStep(f32, f32, f32);
 f32 babyBowserBonkers_AngleLerp(f32 a, f32 b, f32 c);
 
 // A Baby Bowser doll. Several functions view the same record through their own struct.
-typedef struct BonkersEntry {
+typedef struct BonkersDoll {
     /* 0x00 */ s16 id;
     /* 0x02 */ s16 model;
     /* 0x04 */ s16 solid;
@@ -36,8 +36,8 @@ typedef struct BonkersEntry {
     /* 0x24 */ f32 height;
     /* 0x28 */ void (*prev)();
     /* 0x2C */ void (*func)();
-} BonkersEntry;
-extern BonkersEntry *babyBowserBonkers_Dolls;
+} BonkersDoll;
+extern BonkersDoll *babyBowserBonkers_Dolls;
 
 typedef union BonkersColor {
     struct {
@@ -67,8 +67,8 @@ void babyBowserBonkers_WavesShuffle(void);
 
 // MgFlowData, the start and finish message control.
 typedef struct BonkersMgHeader {
-    /* 0x00 */ u8 unk00; // state
-    /* 0x01 */ u8 unk01; // type of start and finish messages
+    /* 0x00 */ u8 state;
+    /* 0x01 */ u8 messageType; // of the start and finish messages
     /* 0x02 */ char unk02[0x26];
 } BonkersMgHeader; // size 0x28
 extern u16 D_800EC280_minigame;
@@ -163,12 +163,12 @@ s32 MgPlayerMotionForce(omObjData *, u16);
 void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, f32, f32);
 extern f32 D_800EB760_minigame;
 
-extern BonkersEntry *babyBowserBonkers_SortedDolls[];
-BonkersEntry *babyBowserBonkers_DollGet(s32);
-void babyBowserBonkers_DollsSortByDist(f32, f32, BonkersEntry **);
+extern BonkersDoll *babyBowserBonkers_SortedDolls[];
+BonkersDoll *babyBowserBonkers_DollGet(s32);
+void babyBowserBonkers_DollsSortByDist(f32, f32, BonkersDoll **);
 s32 babyBowserBonkers_DollTimeLeft(s32);
-s32 babyBowserBonkers_DollPickUp(BonkersEntry **, s32, s32);
-s32 babyBowserBonkers_DollPickSolid(BonkersEntry **, s32, s32);
+s32 babyBowserBonkers_DollPickUp(BonkersDoll **, s32, s32);
+s32 babyBowserBonkers_DollPickSolid(BonkersDoll **, s32, s32);
 s32 babyBowserBonkers_CharIsHigh(omObjData *);
 
 // Set up the managers, view, lights and variables.
@@ -200,7 +200,7 @@ void babyBowserBonkers_OvlEntry(void) {
     babyBowserBonkers_Winner = -1;
     babyBowserBonkers_GameObj = omAddObj(0x20, 0, 0, -1, babyBowserBonkers_GameInit);
     memset(&babyBowserBonkers_FlowData, 0, 0x28);
-    babyBowserBonkers_FlowData.unk01 = 4;
+    babyBowserBonkers_FlowData.messageType = 4;
     MgFlowInit(&babyBowserBonkers_FlowData);
     GMesPreload(babyBowserBonkers_PreloadChars, 1);
     GMesPreload(babyBowserBonkers_PreloadChars2, 1);
@@ -223,7 +223,7 @@ const s16 babyBowserBonkers_PreloadChars[] = { -32142, -32141, -32160, -32143, -
 
 const s16 babyBowserBonkers_PreloadChars2[] = { -32155, -32152, -32147, -32152, -32142, -32153, 0, 0, 0, 0 };
 
-typedef struct BonkersPlayer50 {
+typedef struct BonkersChar {
     /* 0x00 */ s16 index;
     /* 0x02 */ s16 score;
     /* 0x04 */ s16 state;
@@ -249,14 +249,14 @@ typedef struct BonkersPlayer50 {
     /* 0x48 */ f32 landZ;
     /* 0x4C */ s16 effectNo;
     /* 0x4E */ char unk4E[2];
-} BonkersPlayer50; // sizeof 0x50
+} BonkersChar; // sizeof 0x50
 
 // Run the states: intro, 30 seconds of dolls, result, leave.
 void babyBowserBonkers_GameMain(omObjData *obj) {
-    BonkersPlayer50 *entry1;
-    BonkersPlayer50 *entry2;
-    BonkersPlayer50 *other1;
-    BonkersPlayer50 *other2;
+    BonkersChar *char1;
+    BonkersChar *char2;
+    BonkersChar *pusher1;
+    BonkersChar *pusher2;
     s32 i;
     s32 row;
     s32 done = 0;
@@ -347,31 +347,31 @@ void babyBowserBonkers_GameMain(omObjData *obj) {
             break;
         case BONKERS_RESULT:
             if (babyBowserBonkers_StateTimer >= 15) {
-                entry1 = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[0]);
-                entry2 = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[1]);
-                if (entry1->score > entry2->score) {
-                    GMesCreate(0x16, entry1->chr);
-                    GwPlayer[entry1->player].bonusCoin += 10;
-                    babyBowserBonkers_Winner = entry1->chr;
+                char1 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[0]);
+                char2 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[1]);
+                if (char1->score > char2->score) {
+                    GMesCreate(0x16, char1->chr);
+                    GwPlayer[char1->player].bonusCoin += 10;
+                    babyBowserBonkers_Winner = char1->chr;
                     babyBowserBonkers_WaveNo = 0x8C;
-                    entry1->state = PLAYER_WON;
-                    entry2->state = PLAYER_LOST;
+                    char1->state = PLAYER_WON;
+                    char2->state = PLAYER_LOST;
                     HuAudSeqPlay(0x67);
                     babyBowserBonkers_CameraMoveTo(D_800EC598_minigame[0]->trans.x, D_800EC598_minigame[0]->trans.y + 50.0, D_800EC598_minigame[0]->trans.z, 65535.0f, 65535.0f, 65535.0f, 600.0f, 30);
-                } else if (entry1->score < entry2->score) {
-                    GMesCreate(0x16, entry2->chr);
-                    GwPlayer[entry2->player].bonusCoin += 10;
-                    babyBowserBonkers_Winner = entry2->chr;
+                } else if (char1->score < char2->score) {
+                    GMesCreate(0x16, char2->chr);
+                    GwPlayer[char2->player].bonusCoin += 10;
+                    babyBowserBonkers_Winner = char2->chr;
                     babyBowserBonkers_WaveNo = 0x8C;
-                    entry1->state = PLAYER_LOST;
-                    entry2->state = PLAYER_WON;
+                    char1->state = PLAYER_LOST;
+                    char2->state = PLAYER_WON;
                     HuAudSeqPlay(0x67);
                     babyBowserBonkers_CameraMoveTo(D_800EC598_minigame[1]->trans.x, D_800EC598_minigame[1]->trans.y + 50.0, D_800EC598_minigame[1]->trans.z, 65535.0f, 65535.0f, 65535.0f, 600.0f, 30);
                 } else {
                     GMesCreate(0x20);
                     babyBowserBonkers_WaveNo = 0x90;
                     HuAudSeqPlay(0x6C);
-                    entry1->state = entry2->state = PLAYER_LOST;
+                    char1->state = char2->state = PLAYER_LOST;
                 }
                 MgFlowStateSet(4);
                 babyBowserBonkers_StateTimer = 0;
@@ -399,10 +399,10 @@ void babyBowserBonkers_GameMain(omObjData *obj) {
             }
             break;
     }
-    other1 = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[babyBowserBonkers_PushFirst]);
-    other2 = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[(s16)(babyBowserBonkers_PushFirst ^ 1)]);
+    pusher1 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[babyBowserBonkers_PushFirst]);
+    pusher2 = (BonkersChar *)babyBowserBonkers_ObjGetData(D_800EC598_minigame[(s16)(babyBowserBonkers_PushFirst ^ 1)]);
     babyBowserBonkers_CharsPush(D_800EC598_minigame[babyBowserBonkers_PushFirst], D_800EC598_minigame[babyBowserBonkers_PushFirst ^ 1],
-                                      &other1->delta, &other2->delta, 0);
+                                      &pusher1->delta, &pusher2->delta, 0);
     babyBowserBonkers_PushFirst ^= 1;
     babyBowserBonkers_QuitCheck(obj);
     babyBowserBonkers_FrameCount++;
@@ -432,7 +432,7 @@ void babyBowserBonkers_QuitCheck(omObjData *obj) {
     }
 }
 
-extern BonkersPlayer50 *babyBowserBonkers_Players;
+extern BonkersChar *babyBowserBonkers_Players;
 extern s32 babyBowserBonkers_PlayerNos[4];
 extern Vec babyBowserBonkers_StartPos[];
 extern omObjData *D_800EC598_minigame[];
@@ -447,7 +447,7 @@ void babyBowserBonkers_ObjSetData(omObjData *, u32);
 // Create the two players' characters.
 void babyBowserBonkers_CharsCreate(void) {
     s32 chosen[2];
-    BonkersPlayer50 *entry;
+    BonkersChar *entry;
     s32 i;
     s32 j;
     s32 k;
@@ -491,24 +491,24 @@ void babyBowserBonkers_CharsCreate(void) {
 
 // Load one character's models and animations.
 void babyBowserBonkers_CharInit(omObjData *obj) {
-    BonkersPlayer50 *entry = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(obj);
+    BonkersChar *entry = (BonkersChar *)babyBowserBonkers_ObjGetData(obj);
     BonkersCharWork *work;
-    s32 voice;
+    s32 winAnim;
     s16 player = entry->player;
     s16 chr;
-    s32 model;
-    s32 motion;
-    s32 kind;
+    s32 charDir;
+    s32 modelFile;
+    s32 extraModelFile;
     s16 i;
 
     entry->chr = (chr = GwPlayer[player].chr);
     entry->pad = GwPlayer[player].pad;
     entry->cpuF = GwPlayer[player].stat & 1;
     entry->level = GwPlayer[player].cpu_difficulty;
-    model = D_800A178C_main[chr][0];
-    motion = D_800A178C_main[chr][1];
-    kind = D_800A178C_main[chr][2];
-    MgPlayerCreate(obj, model, motion, player, 0x289, 0x299);
+    charDir = D_800A178C_main[chr][0];
+    modelFile = D_800A178C_main[chr][1];
+    extraModelFile = D_800A178C_main[chr][2];
+    MgPlayerCreate(obj, charDir, modelFile, player, 0x289, 0x299);
     work = obj->data;
     work->flags &= ~1;
     work->unusedEC = 0;
@@ -517,7 +517,7 @@ void babyBowserBonkers_CharInit(omObjData *obj) {
     for (i = 0; i < 3; i++) {
         obj->model[i + 7] = ModelRead3(8, 0x68D);
     }
-    obj->model[13] = ModelRead3(model | kind, 0x28D);
+    obj->model[13] = ModelRead3(charDir | extraModelFile, 0x28D);
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
     MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
     MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
@@ -530,9 +530,9 @@ void babyBowserBonkers_CharInit(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
     MgPlayerMotionRegister(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
     MgPlayerMotionRegisterData(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
-    voice = rand8() & 1;
-    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, babyBowserBonkers_WinAnims[voice]), 1, 120);
-    entry->voice = babyBowserBonkers_ChrVoiceBase[chr] | babyBowserBonkers_WinAnims[voice];
+    winAnim = rand8() & 1;
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, babyBowserBonkers_WinAnims[winAnim]), 1, 120);
+    entry->voice = babyBowserBonkers_ChrVoiceBase[chr] | babyBowserBonkers_WinAnims[winAnim];
     MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, babyBowserBonkers_LoseAnims[rand8() & 1]), 1, 120);
     MgPlayerMotionSet(obj, 0);
     MgPlayerHitFlagSet(obj, 0, 2);
@@ -554,7 +554,7 @@ void babyBowserBonkers_CharInit(omObjData *obj) {
 
 // Move and animate one character.
 void babyBowserBonkers_CharMain(omObjData *obj) {
-    BonkersPlayer50 *entry = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(obj);
+    BonkersChar *entry = (BonkersChar *)babyBowserBonkers_ObjGetData(obj);
     BonkersCharWork *work = obj->data;
     f32 rotY;
 
@@ -603,30 +603,30 @@ void babyBowserBonkers_CharMain(omObjData *obj) {
 
 // Set the stick and A button for a CPU player.
 void babyBowserBonkers_CpuInput(omObjData *obj) {
-    BonkersPlayer50 *entry = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(obj);
+    BonkersChar *entry = (BonkersChar *)babyBowserBonkers_ObjGetData(obj);
     BonkersCharWork *work = obj->data;
-    BonkersEntry *block;
+    BonkersDoll *doll;
     HmfModel *model;
     f32 dx;
     f32 dz;
     f32 dist;
     f32 speed;
-    s32 ready;
-    s32 max;
+    s32 restsNow;
+    s32 pickFrom;
     s32 i;
 
     D_800CDA7C_main[entry->pad] = D_800D5558_main[entry->pad] = 0;
     D_800CBB6E_main[entry->pad] = 0;
     D_800D20A1_main[entry->pad] = 0;
     if (babyBowserBonkers_TimeLeft >= 450) {
-        ready = entry->restScore / 2 <= entry->score;
+        restsNow = entry->restScore / 2 <= entry->score;
     } else {
-        ready = entry->restScore <= entry->score;
+        restsNow = entry->restScore <= entry->score;
     }
     if (work->speedY != 1000.0f) {
         entry->jumpScore = entry->score;
     }
-    if (entry->jumpScore < entry->score && (ready || entry->level == 0)) {
+    if (entry->jumpScore < entry->score && (restsNow || entry->level == 0)) {
         dx = entry->landX - obj->trans.x;
         dz = entry->landX - obj->trans.z; // the game uses landX here too
         dist = sqrtf(dx * dx + dz * dz);
@@ -646,7 +646,7 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
         D_800D5558_main[entry->pad] = 0;
         return;
     }
-    if (ready) {
+    if (restsNow) {
         if (entry->restTimer != 0) {
             D_800CBB6E_main[entry->pad] = 0;
             D_800D20A1_main[entry->pad] = 0;
@@ -668,21 +668,21 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
         }
     }
     if (entry->target != -1) {
-        block = babyBowserBonkers_DollGet(entry->target);
-        if (block == NULL) {
+        doll = babyBowserBonkers_DollGet(entry->target);
+        if (doll == NULL) {
             entry->target = -1;
             return;
         }
-        model = &HmfModelData[block->model];
+        model = &HmfModelData[doll->model];
         dx = model->pos.x - obj->trans.x;
         dz = model->pos.z - obj->trans.z;
         dist = sqrtf(dx * dx + dz * dz);
-        if (dist < 150.0 && dist > 50.0 && entry->targetTimer >= 12 - entry->level * 2 && babyBowserBonkers_CharIsHigh(obj) == 0 && block->solid != 0) {
+        if (dist < 150.0 && dist > 50.0 && entry->targetTimer >= 12 - entry->level * 2 && babyBowserBonkers_CharIsHigh(obj) == 0 && doll->solid != 0) {
             D_800D5558_main[entry->pad] |= 0x8000;
         }
         if (work->speedY != 1000.0f) {
             D_800CDA7C_main[entry->pad] |= 0x8000;
-        } else if ((babyBowserBonkers_DollTimeLeft(block->id) < 15.0f && entry->targetTimer >= entry->retargetTime && entry->jumpDist <= dist) || (ready && !(rand8() & 15))) {
+        } else if ((babyBowserBonkers_DollTimeLeft(doll->id) < 15.0f && entry->targetTimer >= entry->retargetTime && entry->jumpDist <= dist) || (restsNow && !(rand8() & 15))) {
             babyBowserBonkers_DollsSortByDist(obj->trans.x, obj->trans.z, babyBowserBonkers_SortedDolls);
             for (i = 0; i < 14; i++) {
                 if (babyBowserBonkers_DollTimeLeft(babyBowserBonkers_SortedDolls[i]->id) >= 225) {
@@ -693,13 +693,13 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
                     dx2 = model->pos.x - obj->trans.x;
                     dz2 = model->pos.z - obj->trans.z;
                     if (sqrtf(dx2 * dx2 + dz2 * dz2) <= entry->jumpDist) {
-                        entry->target = i;
+                        entry->target = i; // the place in the sorted list, not the doll's number
                         return;
                     }
                 }
             }
         }
-        if (block->state != DOLL_SQUASHED && block->state != DOLL_VANISHING && (block->solid != 0 || babyBowserBonkers_CharIsHigh(obj) != 0)) {
+        if (doll->state != DOLL_SQUASHED && doll->state != DOLL_VANISHING && (doll->solid != 0 || babyBowserBonkers_CharIsHigh(obj) != 0)) {
             if (dist != 0.0f) {
                 dx /= dist;
                 dz /= dist;
@@ -732,13 +732,13 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
         }
     } else {
         babyBowserBonkers_DollsSortByDist(obj->trans.x, obj->trans.z, babyBowserBonkers_SortedDolls);
-        max = 7 - (s32)(entry->level * 1.5f);
-        if (max <= 0) {
-            max = 1;
+        pickFrom = 7 - (s32)(entry->level * 1.5f);
+        if (pickFrom <= 0) {
+            pickFrom = 1;
         }
-        entry->target = babyBowserBonkers_DollPickUp(babyBowserBonkers_SortedDolls, max, (s16)(entry->index ^ 1));
+        entry->target = babyBowserBonkers_DollPickUp(babyBowserBonkers_SortedDolls, pickFrom, (s16)(entry->index ^ 1));
         if (entry->target == -1) {
-            entry->target = babyBowserBonkers_DollPickSolid(babyBowserBonkers_SortedDolls, max, (s16)(entry->index ^ 1));
+            entry->target = babyBowserBonkers_DollPickSolid(babyBowserBonkers_SortedDolls, pickFrom, (s16)(entry->index ^ 1));
         }
         entry->retargetTime = 39.0f - entry->level * 7.5f;
         entry->targetTimer = 0;
@@ -747,17 +747,17 @@ void babyBowserBonkers_CpuInput(omObjData *obj) {
 }
 
 u32 babyBowserBonkers_ObjGetData(omObjData *obj);
-typedef struct BonkersWork4C {
+typedef struct BonkersStompView {
     /* 0x00 */ s16 index;
     /* 0x02 */ s16 score;
     /* 0x04 */ char unk04[0x40];
     /* 0x44 */ f32 landX;
     /* 0x48 */ f32 landZ;
-} BonkersWork4C;
+} BonkersStompView;
 
 // Count a stomp and remember where it happened.
 void babyBowserBonkers_CharScore(omObjData *obj, f32 landX, f32 landZ) {
-    BonkersWork4C *work = (BonkersWork4C *)babyBowserBonkers_ObjGetData(obj);
+    BonkersStompView *work = (BonkersStompView *)babyBowserBonkers_ObjGetData(obj);
 
     work->score++;
     work->landX = landX;
@@ -984,7 +984,7 @@ s32 babyBowserBonkers_ZoneGet(f32 x, f32 z) {
 
 // Allocate the dolls and add their objects.
 void babyBowserBonkers_DollsCreate(void) {
-    BonkersEntry *entries = HuMemAllocTag(0x2A0, 31000);
+    BonkersDoll *entries = HuMemAllocTag(0x2A0, 31000);
 
     babyBowserBonkers_Dolls = entries;
     memset(entries, 0, 0x2A0);
@@ -994,11 +994,11 @@ void babyBowserBonkers_DollsCreate(void) {
 
 extern Vec babyBowserBonkers_DollPos[];
 void babyBowserBonkers_DollsMain(void);
-void babyBowserBonkers_DollHidden(BonkersEntry *entry);
+void babyBowserBonkers_DollHidden(BonkersDoll *entry);
 
 // Load the doll model and place all 14.
 void babyBowserBonkers_DollsInit(omObjData *obj) {
-    BonkersEntry *entry;
+    BonkersDoll *entry;
     s32 i;
 
     obj->func = babyBowserBonkers_DollsMain;
@@ -1031,7 +1031,7 @@ void babyBowserBonkers_DollsInit(omObjData *obj) {
 
 s16 babyBowserBonkers_DollStompCheck();
 void babyBowserBonkers_DollSquash();
-typedef struct BonkersUpd {
+typedef struct BonkersDollUpdateView {
     /* 0x00 */ char pad0[2];
     /* 0x02 */ s16 model;
     /* 0x04 */ s16 solid;
@@ -1045,11 +1045,11 @@ typedef struct BonkersUpd {
     /* 0x24 */ f32 height;
     /* 0x28 */ void (*prev)();
     /* 0x2C */ void (*func)();
-} BonkersUpd;
+} BonkersDollUpdateView;
 
 // Run each doll's state and check for stomps.
 void babyBowserBonkers_DollsMain(void) {
-    BonkersUpd *e = (BonkersUpd *)babyBowserBonkers_Dolls;
+    BonkersDollUpdateView *e = (BonkersDollUpdateView *)babyBowserBonkers_Dolls;
     HmfModel *m;
     s32 i;
 
@@ -1079,12 +1079,12 @@ void babyBowserBonkers_DollsMain(void) {
 }
 
 // Bounce a character off a doll; returns who landed on it or -1.
-s16 babyBowserBonkers_DollStompCheck(BonkersUpd *block) {
+s16 babyBowserBonkers_DollStompCheck(BonkersDollUpdateView *doll) {
     s16 order[12];
     HmfModel *model;
     omObjData *obj;
     BonkersCharWork *work;
-    BonkersPlayer50 *entry;
+    BonkersChar *entry;
     f32 dx;
     f32 dz;
     f32 dist;
@@ -1105,24 +1105,24 @@ s16 babyBowserBonkers_DollStompCheck(BonkersUpd *block) {
             order[i] = D_800EC280_minigame - i - 1;
         }
     }
-    model = &HmfModelData[block->model];
+    model = &HmfModelData[doll->model];
     for (i = 0; i < D_800EC280_minigame; i++) {
         obj = D_800EC598_minigame[order[i]];
         work = obj->data;
-        entry = (BonkersPlayer50 *)babyBowserBonkers_ObjGetData(obj);
+        entry = (BonkersChar *)babyBowserBonkers_ObjGetData(obj);
         dx = obj->trans.x - model->pos.x;
         dz = obj->trans.z - model->pos.z;
         dist = sqrtf(dx * dx + dz * dz);
-        reach = work->radius + block->radius;
+        reach = work->radius + doll->radius;
         if (obj->trans.y + work->height < model->pos.y) {
             continue;
         }
-        if (block->height * model->scale.y + model->pos.y < obj->trans.y) {
+        if (doll->height * model->scale.y + model->pos.y < obj->trans.y) {
             continue;
         }
         if (dist < reach) {
             if (work->speedY == 1000.0f) {
-                obj->trans.y = block->height * 1.2f + model->pos.y;
+                obj->trans.y = doll->height * 1.2f + model->pos.y;
                 MgPlayerMotionForce(obj, 6);
                 work->speedY = -D_800EB744_minigame;
                 work->flags &= ~0x80;
@@ -1136,7 +1136,7 @@ s16 babyBowserBonkers_DollStompCheck(BonkersUpd *block) {
                 babyBowserBonkers_CharScore(obj, model->pos.x, model->pos.z);
                 return order[i];
             } else {
-                obj->trans.y = block->height * 1.2f + model->pos.y;
+                obj->trans.y = doll->height * 1.2f + model->pos.y;
                 pad = GwPlayer[order[i]].pad;
                 rawX = D_800CBB6E_main[pad];
                 stickX = rawX;
@@ -1180,7 +1180,7 @@ s16 babyBowserBonkers_DollStompCheck(BonkersUpd *block) {
 }
 
 // Keep the doll under the floor.
-void babyBowserBonkers_DollHidden(BonkersEntry *entry) {
+void babyBowserBonkers_DollHidden(BonkersDoll *entry) {
     HmfModel *model = &HmfModelData[entry->model];
 
     entry->state = DOLL_HIDDEN;
@@ -1190,10 +1190,10 @@ void babyBowserBonkers_DollHidden(BonkersEntry *entry) {
     model->unk18 |= 4;
 }
 
-void babyBowserBonkers_DollUp(BonkersEntry *entry);
+void babyBowserBonkers_DollUp(BonkersDoll *entry);
 
 // The doll comes up.
-void babyBowserBonkers_DollRise(BonkersEntry *entry) {
+void babyBowserBonkers_DollRise(BonkersDoll *entry) {
     HmfModel *model = &HmfModelData[entry->model];
     f32 t;
     f32 scale;
@@ -1230,7 +1230,7 @@ void babyBowserBonkers_DollRise(BonkersEntry *entry) {
 }
 
 // The doll waits, sometimes twisting.
-void babyBowserBonkers_DollUp(BonkersEntry *entry) {
+void babyBowserBonkers_DollUp(BonkersDoll *entry) {
     HmfModel *model = &HmfModelData[entry->model];
 
     entry->state = DOLL_UP;
@@ -1260,7 +1260,7 @@ void babyBowserBonkers_DollUp(BonkersEntry *entry) {
     }
 }
 
-typedef struct BonkersEntryC {
+typedef struct BonkersDollSinkView {
     char pad0[2];
     s16 model;
     s16 solid;
@@ -1272,10 +1272,10 @@ typedef struct BonkersEntryC {
     f32 riseY;
     char pad1C[0x10];
     void (*func)();
-} BonkersEntryC;
+} BonkersDollSinkView;
 
 // The doll goes back down.
-void babyBowserBonkers_DollSink(BonkersEntryC *entry) {
+void babyBowserBonkers_DollSink(BonkersDollSinkView *entry) {
     HmfModel *model = &HmfModelData[entry->model];
     f32 t;
     f32 scale;
@@ -1303,7 +1303,7 @@ void babyBowserBonkers_DollSink(BonkersEntryC *entry) {
     }
 }
 
-typedef struct BonkersBlock {
+typedef struct BonkersDollSquashView {
     char pad0[2];
     s16 model;
     s16 solid;
@@ -1314,18 +1314,18 @@ typedef struct BonkersBlock {
     f32 riseY;
     char pad1C[0x10];
     void (*func)();
-} BonkersBlock;
-void babyBowserBonkers_DollVanish(BonkersBlock *block);
+} BonkersDollSquashView;
+void babyBowserBonkers_DollVanish(BonkersDollSquashView *block);
 
 // A stomped doll is squashed flat.
-void babyBowserBonkers_DollSquash(BonkersBlock *block) {
-    HmfModel *model = &HmfModelData[block->model];
+void babyBowserBonkers_DollSquash(BonkersDollSquashView *doll) {
+    HmfModel *model = &HmfModelData[doll->model];
     f32 t;
 
-    block->state = DOLL_SQUASHED;
-    block->solid = 0;
-    block->riseY = 110.0f;
-    t = 1.0f - block->timer / 5.0f;
+    doll->state = DOLL_SQUASHED;
+    doll->solid = 0;
+    doll->riseY = 110.0f;
+    t = 1.0f - doll->timer / 5.0f;
     if (t <= 0.0f) {
         t = 0.0f;
     }
@@ -1333,32 +1333,32 @@ void babyBowserBonkers_DollSquash(BonkersBlock *block) {
     model->scale.z = 1.0f;
     model->scale.y = 0.4f - t * 0.35f;
     model->unk44 = 0.0f;
-    if (block->timer >= 15.0f) {
-        block->timer = 0;
-        block->func = babyBowserBonkers_DollVanish;
+    if (doll->timer >= 15.0f) {
+        doll->timer = 0;
+        doll->func = babyBowserBonkers_DollVanish;
     }
 }
 
 // A squashed doll shrinks away.
-void babyBowserBonkers_DollVanish(BonkersBlock *block) {
-    HmfModel *model = &HmfModelData[block->model];
+void babyBowserBonkers_DollVanish(BonkersDollSquashView *doll) {
+    HmfModel *model = &HmfModelData[doll->model];
 
-    block->state = DOLL_VANISHING;
-    block->solid = 0;
-    block->riseY -= 110.0f / 12.0f;
+    doll->state = DOLL_VANISHING;
+    doll->solid = 0;
+    doll->riseY -= 110.0f / 12.0f;
     model->scale.x = model->scale.z -= 0.2f;
     if (model->scale.x <= 0.1f) {
         model->scale.x = model->scale.z = 0.0f;
     }
-    if (block->riseY <= 0.0f) {
+    if (doll->riseY <= 0.0f) {
         model->unk18 |= 4;
         model->scale.y = 1.0f;
-        block->timer = 0;
-        block->func = babyBowserBonkers_DollHidden;
+        doll->timer = 0;
+        doll->func = babyBowserBonkers_DollHidden;
     }
 }
 
-typedef struct BonkersStart {
+typedef struct BonkersDollPopUpView {
     /* 0x00 */ char pad0[2];
     /* 0x02 */ s16 model;
     /* 0x04 */ char pad4[2];
@@ -1372,12 +1372,12 @@ typedef struct BonkersStart {
     /* 0x14 */ s32 twistAngle;
     /* 0x18 */ char pad18[0x14];
     /* 0x2C */ void (*func)();
-} BonkersStart; // sizeof 0x30
+} BonkersDollPopUpView; // sizeof 0x30
 void babyBowserBonkers_DollRise();
 
 // Raise a hidden doll; returns -1 if it cannot.
 s32 babyBowserBonkers_DollPopUp(s32 index, s16 riseFrames, s16 upFrames) {
-    BonkersStart *e;
+    BonkersDollPopUpView *e;
     HmfModel *model;
 
     if (index >= 14) {
@@ -1386,7 +1386,7 @@ s32 babyBowserBonkers_DollPopUp(s32 index, s16 riseFrames, s16 upFrames) {
     if (index < 0) {
         return -1;
     }
-    e = (BonkersStart *)&babyBowserBonkers_Dolls[index];
+    e = (BonkersDollPopUpView *)&babyBowserBonkers_Dolls[index];
     model = &HmfModelData[e->model];
     if (e->state != DOLL_HIDDEN) {
         return -1;
@@ -1408,7 +1408,7 @@ s32 babyBowserBonkers_DollPopUp(s32 index, s16 riseFrames, s16 upFrames) {
 }
 
 // Get a doll by number.
-BonkersEntry *babyBowserBonkers_DollGet(s32 index) {
+BonkersDoll *babyBowserBonkers_DollGet(s32 index) {
     if (index >= 14) {
         return NULL;
     }
@@ -1419,12 +1419,12 @@ BonkersEntry *babyBowserBonkers_DollGet(s32 index) {
 }
 
 // List the dolls from nearest to farthest.
-void babyBowserBonkers_DollsSortByDist(f32 x, f32 z, BonkersEntry **list) {
+void babyBowserBonkers_DollsSortByDist(f32 x, f32 z, BonkersDoll **list) {
     s32 i;
     s32 j;
     HmfModel *a;
     HmfModel *b;
-    BonkersEntry *tmp;
+    BonkersDoll *tmp;
     f32 dist;
     f32 dx;
     f32 dz;
@@ -1451,7 +1451,7 @@ void babyBowserBonkers_DollsSortByDist(f32 x, f32 z, BonkersEntry **list) {
 }
 
 // Test if a doll will stay up for some frames.
-s32 babyBowserBonkers_DollIsUpFor(BonkersEntry *entry, s32 time) {
+s32 babyBowserBonkers_DollIsUpFor(BonkersDoll *entry, s32 time) {
     if (entry->bonkedBy != 0) {
         switch (entry->state) {
             case DOLL_RISING:
@@ -1468,7 +1468,7 @@ s32 babyBowserBonkers_DollIsUpFor(BonkersEntry *entry, s32 time) {
 
 // Frames a doll has left.
 s32 babyBowserBonkers_DollTimeLeft(s32 index) {
-    BonkersEntry *entry = &babyBowserBonkers_Dolls[index];
+    BonkersDoll *entry = &babyBowserBonkers_Dolls[index];
 
     if (entry->bonkedBy != 0) {
         switch (entry->state) {
@@ -1483,14 +1483,14 @@ s32 babyBowserBonkers_DollTimeLeft(s32 index) {
 }
 
 // Pick a random near doll that stays up, away from the other player.
-s32 babyBowserBonkers_DollPickUp(BonkersEntry **entries, s32 max, s32 player) {
+s32 babyBowserBonkers_DollPickUp(BonkersDoll **entries, s32 max, s32 otherIndex) {
     s32 ids[16];
     s32 zone;
     s32 i;
     s32 count;
     HmfModel *model;
 
-    zone = babyBowserBonkers_ZoneGet(D_800EC598_minigame[player]->trans.x, D_800EC598_minigame[player]->trans.z);
+    zone = babyBowserBonkers_ZoneGet(D_800EC598_minigame[otherIndex]->trans.x, D_800EC598_minigame[otherIndex]->trans.z);
     for (i = 0, count = 0; i < 14; i++) {
         model = &HmfModelData[entries[i]->model];
         if (babyBowserBonkers_DollIsUpFor(entries[i], 9) == 0) {
@@ -1511,14 +1511,14 @@ s32 babyBowserBonkers_DollPickUp(BonkersEntry **entries, s32 max, s32 player) {
 }
 
 // Pick a random near solid doll, away from the other player.
-s32 babyBowserBonkers_DollPickSolid(BonkersEntry **entries, s32 max, s32 player) {
+s32 babyBowserBonkers_DollPickSolid(BonkersDoll **entries, s32 max, s32 otherIndex) {
     s32 ids[16];
     s32 zone;
     s32 i;
     s32 count;
     HmfModel *model;
 
-    zone = babyBowserBonkers_ZoneGet(D_800EC598_minigame[player]->trans.x, D_800EC598_minigame[player]->trans.z);
+    zone = babyBowserBonkers_ZoneGet(D_800EC598_minigame[otherIndex]->trans.x, D_800EC598_minigame[otherIndex]->trans.z);
     for (i = 0, count = 0; i < 14; i++) {
         model = &HmfModelData[entries[i]->model];
         if (entries[i]->solid == 0) {
@@ -1541,7 +1541,7 @@ s32 babyBowserBonkers_DollPickSolid(BonkersEntry **entries, s32 max, s32 player)
 // Test if every doll is hidden.
 s32 babyBowserBonkers_DollsAllHidden(void) {
     s32 i;
-    BonkersEntry *entry;
+    BonkersDoll *entry;
 
     for (i = 0, entry = babyBowserBonkers_Dolls; i < 14; i++, entry++) {
         if (entry->state != DOLL_HIDDEN) {
@@ -1596,7 +1596,7 @@ void babyBowserBonkers_ScoreInit(s32 index, s32 chr);
 
 // Create the two score displays.
 void babyBowserBonkers_ScoresCreate(void) {
-    UnkBabyBowserBonkers *entry;
+    BonkersScore *entry;
     s32 i;
 
     babyBowserBonkers_ScoreSprites = HuMemAllocTag(0x20, 0x7918);
@@ -1604,7 +1604,7 @@ void babyBowserBonkers_ScoresCreate(void) {
     babyBowserBonkers_ScoreSprites[0] = babyBowserBonkers_SpriteLoad(0x31);
     babyBowserBonkers_ScoreSprites[1] = babyBowserBonkers_SpriteLoad(0x560004);
     for (i = 0, entry = babyBowserBonkers_Scores; i < 2; i++, entry++) {
-        memset(entry, 0, sizeof(UnkBabyBowserBonkers));
+        memset(entry, 0, sizeof(BonkersScore));
         babyBowserBonkers_ScoreInit(i, GwPlayer[babyBowserBonkers_Players[i].player].chr);
     }
     omAddObj(30, 0, 0, -1, babyBowserBonkers_ScoresMain);
@@ -1613,7 +1613,7 @@ void babyBowserBonkers_ScoresCreate(void) {
 // Count up and bounce the score digits.
 void babyBowserBonkers_ScoresMain(omObjData *obj) {
     u16 digit[2];
-    UnkBabyBowserBonkers *entry;
+    BonkersScore *entry;
     s16 i;
     f32 scale;
 
@@ -1628,27 +1628,27 @@ void babyBowserBonkers_ScoresMain(omObjData *obj) {
         }
         HuSprImageSet(entry->group, 0, (s16)digit[0]);
         HuSprImageSet(entry->group, 1, (s16)digit[1]);
-        if (entry->shown < entry->score && entry->timer == 0) {
-            entry->timer = 12;
+        if (entry->shown < entry->score && entry->bounceTimer == 0) {
+            entry->bounceTimer = 12;
             entry->shown++;
             if (entry->shown == 10) {
                 HuSprAttrReset(entry->group, 0, 0x8000);
             }
         }
-        scale = sindf(entry->timer / 12.0f * 180.0f) * 0.5f + 1.0f;
-        HuSprPosSet(entry->group, 0, entry->x + entry->offset[0] * scale, entry->y);
-        HuSprPosSet(entry->group, 1, entry->x + entry->offset[1] * scale, entry->y);
+        scale = sindf(entry->bounceTimer / 12.0f * 180.0f) * 0.5f + 1.0f;
+        HuSprPosSet(entry->group, 0, entry->x + entry->digitX[0] * scale, entry->y);
+        HuSprPosSet(entry->group, 1, entry->x + entry->digitX[1] * scale, entry->y);
         HuSprScaleSet(entry->group, 0, scale, scale);
         HuSprScaleSet(entry->group, 1, scale, scale);
-        if (entry->timer != 0) {
-            entry->timer--;
+        if (entry->bounceTimer != 0) {
+            entry->bounceTimer--;
         }
     }
 }
 
 // Create one player's face, box and digits.
 void babyBowserBonkers_ScoreInit(s32 index, s32 chr) {
-    UnkBabyBowserBonkers *entry = &babyBowserBonkers_Scores[index];
+    BonkersScore *entry = &babyBowserBonkers_Scores[index];
     s32 group;
     s16 x;
     s32 y;
@@ -1663,16 +1663,16 @@ void babyBowserBonkers_ScoreInit(s32 index, s32 chr) {
     y = 30;
     entry->x = x + 8;
     entry->y = y;
-    entry->offset[0] = -6;
-    entry->offset[1] = 6;
-    entry->shown = entry->score = entry->timer = 0;
+    entry->digitX[0] = -6;
+    entry->digitX[1] = 6;
+    entry->shown = entry->score = entry->bounceTimer = 0;
     for (i = 0; i < 4; i++) {
         switch (i) {
             case 0:
                 HuSprAttrSet(group, i, 0x8000);
             case 1:
                 HuSprResSet(group, i, babyBowserBonkers_ScoreSprites[0], 0);
-                HuSprPosSet(group, i, entry->x + entry->offset[i], y);
+                HuSprPosSet(group, i, entry->x + entry->digitX[i], y);
                 break;
             case 2:
                 HuSprResSet(group, i, entry->faceSprite, 0);
@@ -1694,7 +1694,7 @@ void babyBowserBonkers_ScoreInit(s32 index, s32 chr) {
 
 // Set the score a display counts up to.
 void babyBowserBonkers_ScoreSet(s32 player, s16 score) {
-    UnkBabyBowserBonkers *hud = &babyBowserBonkers_Scores[player];
+    BonkersScore *hud = &babyBowserBonkers_Scores[player];
 
     hud->score = score;
 }
@@ -2018,20 +2018,20 @@ void babyBowserBonkers_CameraApply(s32 camIndex) {
 }
 
 // Signed difference of two angles.
-f32 babyBowserBonkers_AngleDiff(f32 a, f32 b) {
+f32 babyBowserBonkers_AngleDiff(f32 target, f32 current) {
     f32 diff;
 
-    if (a >= 360.0f) {
-        a -= 360.0f;
-    } else if (a < 0.0f) {
-        a += 360.0f;
+    if (target >= 360.0f) {
+        target -= 360.0f;
+    } else if (target < 0.0f) {
+        target += 360.0f;
     }
-    if (b >= 360.0f) {
-        b -= 360.0f;
-    } else if (b < 0.0f) {
-        b += 360.0f;
+    if (current >= 360.0f) {
+        current -= 360.0f;
+    } else if (current < 0.0f) {
+        current += 360.0f;
     }
-    diff = a - b;
+    diff = target - current;
     if (diff <= -180.0f) {
         diff += 360.0f;
     } else if (diff >= 180.0f) {
@@ -2043,22 +2043,22 @@ f32 babyBowserBonkers_AngleDiff(f32 a, f32 b) {
 f64 fmod(f64, f64);
 
 // Turn one angle toward another by at most a step.
-f32 babyBowserBonkers_AngleStep(f32 a, f32 b, f32 step) {
+f32 babyBowserBonkers_AngleStep(f32 target, f32 current, f32 step) {
     f32 d;
     f32 r;
     f64 t;
 
-    if (a >= 360.0) {
-        a -= 360.0;
-    } else if (a < 0.0) {
-        a += 360.0;
+    if (target >= 360.0) {
+        target -= 360.0;
+    } else if (target < 0.0) {
+        target += 360.0;
     }
-    if (b >= 360.0) {
-        b -= 360.0;
-    } else if (b < 0.0) {
-        b += 360.0;
+    if (current >= 360.0) {
+        current -= 360.0;
+    } else if (current < 0.0) {
+        current += 360.0;
     }
-    d = fmod(a - b + 360.0, 360.0);
+    d = fmod(target - current + 360.0, 360.0);
     if (d < 180.0) {
         if (d <= step) {
             r = d;
@@ -2073,7 +2073,7 @@ f32 babyBowserBonkers_AngleStep(f32 a, f32 b, f32 step) {
             r = -step;
         }
     }
-    r += b;
+    r += current;
     if (r >= 360.0) {
         r -= 360.0;
     } else if (r < 0.0) {
@@ -2088,16 +2088,16 @@ f32 babyBowserBonkers_Lerp(f32 t, f32 from, f32 to) {
 }
 
 // Blend between two angles.
-f32 babyBowserBonkers_AngleLerp(f32 a, f32 b, f32 c) {
-    return babyBowserBonkers_AngleStep(c, b, __builtin_fabsf(babyBowserBonkers_AngleDiff(c, b) * a));
+f32 babyBowserBonkers_AngleLerp(f32 t, f32 from, f32 to) {
+    return babyBowserBonkers_AngleStep(to, from, __builtin_fabsf(babyBowserBonkers_AngleDiff(to, from) * t));
 }
 
 // Store a pointer in an object's work bytes.
-void babyBowserBonkers_ObjSetData(omObjData *obj, u32 color) {
-    obj->work[0] = color >> 24;
-    obj->work[1] = (color >> 16) & 0xFF;
-    obj->work[2] = (color >> 8) & 0xFF;
-    obj->work[3] = color & 0xFF;
+void babyBowserBonkers_ObjSetData(omObjData *obj, u32 value) {
+    obj->work[0] = value >> 24;
+    obj->work[1] = (value >> 16) & 0xFF;
+    obj->work[2] = (value >> 8) & 0xFF;
+    obj->work[3] = value & 0xFF;
 }
 
 // Read that pointer back.

@@ -41,7 +41,7 @@ typedef struct {
 } PlayerView; // Size 0xF4
 
 typedef struct {
-    /* 0x00 */ s8 count[0x10];
+    /* 0x00 */ s8 count[0x10]; // 0 to 6: how many of each object exist; later the burst timers, 4 a side
     /* 0x10 */ s16 effectTimer[8];
     /* 0x20 */ f32 timerStop;
     /* 0x24 */ char unk24[0xC];

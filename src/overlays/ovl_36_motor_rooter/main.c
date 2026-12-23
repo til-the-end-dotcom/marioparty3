@@ -93,7 +93,7 @@ typedef struct MotorAnimData {
     /* 0x04 */ char unk04[0x2E];
     /* 0x32 */ s8 updateAnimation;
     /* 0x33 */ char unk33;
-    /* 0x34 */ s16 state;
+    /* 0x34 */ s16 motion;
 } MotorAnimData;
 extern s32 D_800A178C_main[][6];
 typedef struct MotorMotionInfo {
@@ -104,16 +104,16 @@ typedef struct MotorMotionInfo {
 extern MotorMotionInfo *D_800CCF58_main;
 omObjData *CharVoicePlayPanPlayer(u32, s16, s16);
 
-typedef struct MotorRooterReels {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 sprite[21];
+typedef struct MotorWallAnimView {
+    /* 0x00 */ omObjData *wallObj;
+    /* 0x04 */ s16 wallSprites[21];
     /* 0x2E */ char unk2E[0x18];
-    /* 0x46 */ s16 frame[3];
-} MotorRooterReels;
-typedef struct MotorRooterReelOwner {
+    /* 0x46 */ s16 slotFrame[3];
+} MotorWallAnimView;
+typedef struct MotorWallAnimContext {
     /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ MotorRooterReels *reels;
-} MotorRooterReelOwner;
+    /* 0x3C */ MotorWallAnimView *view;
+} MotorWallAnimContext;
 void m254_BillModelFrameSet(u16 modelId, void *image, u16 frame);
 void *HuSprResGet(s16 arg0);
 
@@ -121,16 +121,16 @@ extern s16 m254_winState;
 extern s16 m254_drawState;
 void m254_ExitOnWipeOut(MotorRooterExitWork *work);
 
-typedef struct MotorRooterEngine {
+typedef struct MotorBoostView {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ u32 flags;
     /* 0x0C */ char unk0C[4];
     /* 0x10 */ f32 speed;
-    /* 0x14 */ s8 gear;
+    /* 0x14 */ s8 boostLevel;
     /* 0x15 */ char unk15[0x13];
-    /* 0x28 */ s16 gearState[18];
-    /* 0x4C */ s16 timer;
-} MotorRooterEngine;
+    /* 0x28 */ s16 gaugeFade[18];
+    /* 0x4C */ s16 boostTimer;
+} MotorBoostView;
 extern s16 m254_engineSe;
 extern s16 m254_engineSePitch[];
 extern s16 m254_boostTime[];
@@ -170,7 +170,7 @@ s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
 void m254_ExecWinner(FuncContext *ctx);
 
 typedef struct MotorSprite {
-    /* 0x00 */ s8 unk00;
+    /* 0x00 */ s8 state;
     /* 0x01 */ u8 groupId;
     /* 0x02 */ char unk02[4];
     /* 0x06 */ s16 alpha;
@@ -375,7 +375,7 @@ void *HuSprResGet(s16);
 s16 m254_CreateFrameBillModel(void *, f32);
 void m254_SetWallGaps(PlayerView *view, s16 col);
 void m254_PlaceWall(FuncContext *ctx);
-void m254_AnimateWalls(MotorRooterReelOwner *owner);
+void m254_AnimateWalls(MotorWallAnimContext *owner);
 void m254_UpdateWallHits(FuncContext *ctx);
 void m254_UpdateWalls(omObjData *object);
 
@@ -486,7 +486,7 @@ typedef struct MotorSetupSlot {
 } MotorSetupSlot;
 typedef struct MotorSetupData {
     /* 0x00 */ char unk00[0x57];
-    /* 0x57 */ s8 pad;
+    /* 0x57 */ s8 padId;
 } MotorSetupData;
 void m254_UpdatePlayer(omObjData *);
 void m254_CheckSteerInput(FuncContext *ctx);
@@ -538,7 +538,7 @@ void m254_InitPlayer(omObjData *object) {
     D_800EC280_minigame++;
     data = object->data;
     ((MotorSetupSlot *)m254_players)[object->work[0]].flags = 1;
-    ((MotorSetupSlot *)m254_players)[object->work[0]].padId = data->pad;
+    ((MotorSetupSlot *)m254_players)[object->work[0]].padId = data->padId;
     ((MotorSetupSlot *)m254_players)[object->work[0]].lane = 0;
     ((MotorSetupSlot *)m254_players)[object->work[0]].boostLevel = 1;
     cam = 2;
@@ -1152,17 +1152,17 @@ void m254_PlaceWall(FuncContext *ctx) {
 }
 
 // Step the wall pieces through their animation.
-void m254_AnimateWalls(MotorRooterReelOwner *owner) {
-    MotorRooterReels *reels = owner->reels;
-    omObjData *obj = reels->obj;
+void m254_AnimateWalls(MotorWallAnimContext *ctx) {
+    MotorWallAnimView *view = ctx->view;
+    omObjData *obj = view->wallObj;
     s16 row;
     s16 col;
 
     for (row = 0; row < 3; row++) {
         for (col = 0; col < 7; col++) {
-            m254_BillModelFrameSet(obj->model[row * 7 + col], HuSprResGet(reels->sprite[row * 7 + col]), reels->frame[row]);
+            m254_BillModelFrameSet(obj->model[row * 7 + col], HuSprResGet(view->wallSprites[row * 7 + col]), view->slotFrame[row]);
         }
-        reels->frame[row] = (reels->frame[row] + 1 >= 5) ? 0 : reels->frame[row] + 1;
+        view->slotFrame[row] = (view->slotFrame[row] + 1 >= 5) ? 0 : view->slotFrame[row] + 1;
     }
 }
 
@@ -1372,14 +1372,17 @@ extern u16 D_800CDA7C_main[];
 extern s16 m254_controlType;
 
 // Computer input: steer toward the next wall's opening or the next item.
+// work.s8 by difficulty: [2] and [4] frames before a turn toward a gap or an item, [3] how much
+// the look-ahead for walls varies, [5] how far it looks for items, [6] one turn in [6]+1 toward an
+// item goes the wrong way, [7] it ignores items one frame in [7]+1.
 void m254_UpdateComInput(FuncContext *ctx) {
     m254_Player *car = ctx->data;
     omObjData *obj = car->object;
     PlayerView *view = &m254_minigame->views[obj->work[0]];
     s32 player = obj->work[0];
     s16 best = 0;
-    s32 value;
-    s32 value2;
+    s32 itemPos;
+    s32 itemNo;
     s32 unused[28];
     s16 nearest;
     s16 dist;
@@ -1484,9 +1487,9 @@ void m254_UpdateComInput(FuncContext *ctx) {
         if (rand16() % (ctx->work.s8[7] + 1) != 0) {
             nearest = 999;
             for (i = 0; i < 15; i++) {
-                index = value2 = view->modelItem[i];
-                if (car->pathIndex < (dist = value = m254_minigame->itemPos[value2])) {
-                    if (value < nearest) {
+                index = itemNo = view->modelItem[i];
+                if (car->pathIndex < (dist = itemPos = m254_minigame->itemPos[itemNo])) {
+                    if (itemPos < nearest) {
                         nearest = dist;
                         best = index;
                     }
@@ -1817,32 +1820,32 @@ void m254_TurnLane(FuncContext *ctx) {
 
 // Reach starting speed, then lose a boost level when its timer runs out.
 void m254_UpdateBoost(FuncContext *ctx) {
-    MotorRooterEngine *engine = ctx->data;
+    MotorBoostView *player = ctx->data;
 
-    if (engine->flags & 0x11) {
+    if (player->flags & 0x11) {
         return;
     }
-    if (engine->flags & 0x100) {
-        if (engine->speed < 20.0f) {
-            engine->speed += engine->speed;
-            if (engine->speed > 20.0f) {
-                engine->speed = 20.0f;
+    if (player->flags & 0x100) {
+        if (player->speed < 20.0f) {
+            player->speed += player->speed;
+            if (player->speed > 20.0f) {
+                player->speed = 20.0f;
             }
         } else {
-            HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[engine->gear]);
-            engine->flags &= ~0x100;
+            HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[player->boostLevel]);
+            player->flags &= ~0x100;
         }
     } else {
-        engine->timer++;
-        if (engine->timer > m254_boostTime[engine->gear]) {
-            engine->timer = 0;
-            if (engine->gear - 1 > 0) {
-                engine->gear--;
-                engine->gearState[engine->gear] = 2;
-                engine->speed -= 4.0f;
+        player->boostTimer++;
+        if (player->boostTimer > m254_boostTime[player->boostLevel]) {
+            player->boostTimer = 0;
+            if (player->boostLevel - 1 > 0) {
+                player->boostLevel--;
+                player->gaugeFade[player->boostLevel] = 2;
+                player->speed -= 4.0f;
             }
             HuAudFXVolSet(m254_engineSe, 0x40);
-            HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[engine->gear]);
+            HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[player->boostLevel]);
         }
     }
 }
@@ -1857,9 +1860,9 @@ void m254_UpdatePlayerAnimation(FuncContext *ctx) {
         data->updateAnimation = TRUE;
     }
     if (data->updateAnimation) {
-        MgPlayerMotionSet(object, data->state);
+        MgPlayerMotionSet(object, data->motion);
         data->updateAnimation = FALSE;
-        if (data->state == 13) {
+        if (data->motion == 13) {
             CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m254_playerId[object->work[0]]].chr][0] | 0x2F, -1, 0);
         }
     }
@@ -2222,15 +2225,15 @@ MotorPathPose m254_GetPathPose(s16 index, f32 dist) {
 }
 
 // Add a wall of a random type at a path point.
-void m254_AddWall(s16 x, s32 lane) {
-    u16 n = m254_wallCount;
+void m254_AddWall(s16 pathIndex, s32 lane) {
+    u16 wallNo = m254_wallCount;
     s16 y;
 
-    if (x >= m254_finishIndex) {
+    if (pathIndex >= m254_finishIndex) {
         return;
     }
-    if ((s16)n < 10) {
-        m254_minigame->views[0].wallPos[(s16)n] = m254_minigame->views[1].wallPos[(s16)n] = x;
+    if ((s16)wallNo < 10) {
+        m254_minigame->views[0].wallPos[(s16)wallNo] = m254_minigame->views[1].wallPos[(s16)wallNo] = pathIndex;
         y = lane + 4;
         while (y < 0) {
             y += 8;
@@ -2238,8 +2241,8 @@ void m254_AddWall(s16 x, s32 lane) {
         while (y >= 8) {
             y -= 8;
         }
-        m254_minigame->views[0].wallLane[(s16)n] = m254_minigame->views[1].wallLane[(s16)n] = y;
-        m254_minigame->views[0].wallType[(s16)n] = m254_minigame->views[1].wallType[(s16)n] = ((rand8() << 8) | rand8()) % 3 + 1;
+        m254_minigame->views[0].wallLane[(s16)wallNo] = m254_minigame->views[1].wallLane[(s16)wallNo] = y;
+        m254_minigame->views[0].wallType[(s16)wallNo] = m254_minigame->views[1].wallType[(s16)wallNo] = ((rand8() << 8) | rand8()) % 3 + 1;
         m254_wallCount++;
     }
 }
@@ -2248,32 +2251,32 @@ void m254_AddItem(s16 x, s16 lane);
 
 // Lay out random patterns of items along the course, with walls between them.
 void m254_GenerateCourse(s32 unusedArg) {
-    s16 perm[8];
-    s16 used[10];
+    s16 lanes[8];
+    s16 sectionWalls[10];
     s16 step;
-    s16 x;
+    s16 pathIndex;
     s16 lane;
-    s16 next;
+    s16 wallLane;
     s16 pick;
     s16 count;
     s16 i;
     s16 j;
     s16 k;
     s16 idx;
-    s32 chance;
+    s32 wallChance;
 
     for (k = 0; k < 10; k++) {
-        used[k] = 0;
+        sectionWalls[k] = 0;
     }
     step = (m254_finishIndex - 10) / 10;
     lane = 0;
-    x = 5;
+    pathIndex = 5;
 
     while (TRUE) {
-        if (x >= m254_finishIndex || m254_itemCount >= 100) {
+        if (pathIndex >= m254_finishIndex || m254_itemCount >= 100) {
             return;
         }
-        next = -1;
+        wallLane = -1;
         pick = rand16() % 14;
         switch (pick) {
             case 0:
@@ -2281,11 +2284,11 @@ void m254_GenerateCourse(s32 unusedArg) {
                 lane = rand16() % 8;
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
-                    m254_AddItem(x, lane);
-                    x += 2;
+                    m254_AddItem(pathIndex, lane);
+                    pathIndex += 2;
                 }
-                next = lane + 4;
-                chance = 70;
+                wallLane = lane + 4;
+                wallChance = 70;
                 break;
             case 2:
             case 3:
@@ -2293,23 +2296,23 @@ void m254_GenerateCourse(s32 unusedArg) {
                 lane = rand16() % 8;
                 count = rand16() % 2 + 3;
                 for (i = 0; i < count; i++) {
-                    m254_AddItem(x, lane);
+                    m254_AddItem(pathIndex, lane);
                     lane += (rand16() % 2) ? -1 : 1;
-                    x += 6;
+                    pathIndex += 6;
                 }
-                chance = 25;
+                wallChance = 25;
                 break;
             case 5:
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
                     lane = rand16() % 8;
                     for (j = 0; j < 2; j++) {
-                        m254_AddItem(x, lane + j * 4);
+                        m254_AddItem(pathIndex, lane + j * 4);
                     }
-                    x += 8;
+                    pathIndex += 8;
                 }
-                next = lane;
-                chance = 25;
+                wallLane = lane;
+                wallChance = 25;
                 break;
             case 6:
             case 7:
@@ -2318,84 +2321,84 @@ void m254_GenerateCourse(s32 unusedArg) {
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
                     for (j = 0; j < 2; j++) {
-                        m254_AddItem(x, lane + j * 4);
+                        m254_AddItem(pathIndex, lane + j * 4);
                     }
                     lane += k;
-                    x += 7;
+                    pathIndex += 7;
                 }
-                next = lane;
-                chance = 25;
+                wallLane = lane;
+                wallChance = 25;
                 break;
             case 8:
                 count = rand16() % 2 + 1;
                 for (i = 0; i < count; i++) {
-                    m254_MakeRandPermutation(perm, 8);
+                    m254_MakeRandPermutation(lanes, 8);
                     for (j = 0; j < 3; j++) {
-                        m254_AddItem(x, perm[j]);
+                        m254_AddItem(pathIndex, lanes[j]);
                     }
-                    x += 9;
+                    pathIndex += 9;
                 }
-                chance = 50;
+                wallChance = 50;
                 break;
             case 9:
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
                     lane = rand16() % 8;
                     for (j = 0; j < 3; j++) {
-                        m254_AddItem(x, lane);
+                        m254_AddItem(pathIndex, lane);
                         lane += 3;
                     }
-                    x += 7;
+                    pathIndex += 7;
                 }
-                chance = 50;
+                wallChance = 50;
                 break;
             case 10:
                 lane = rand16() % 8;
                 count = rand16() % 2 + 1;
-                m254_AddItem(x, lane);
-                x += 2;
+                m254_AddItem(pathIndex, lane);
+                pathIndex += 2;
                 for (i = 0; i < count; i++) {
                     for (j = 0; j < 2; j++) {
-                        m254_AddItem(x, lane + j * 4);
+                        m254_AddItem(pathIndex, lane + j * 4);
                     }
-                    x += 2;
+                    pathIndex += 2;
                 }
-                next = lane + 4;
-                chance = 100;
+                wallLane = lane + 4;
+                wallChance = 100;
                 break;
             default:
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
                     lane = rand16() % 8;
-                    m254_AddItem(x, lane);
-                    x += 9;
+                    m254_AddItem(pathIndex, lane);
+                    pathIndex += 9;
                 }
-                chance = 50;
+                wallChance = 50;
                 break;
         }
 
-        used[0] = 1;
-        idx = (x - 10) / step;
-        if (rand16() % 101 < chance && used[idx] == 0) {
-            if (next == -1) {
+        sectionWalls[0] = 1;
+        idx = (pathIndex - 10) / step;
+        if (rand16() % 101 < wallChance && sectionWalls[idx] == 0) {
+            if (wallLane == -1) {
                 lane = rand16() % 8;
             } else {
-                lane = next;
+                lane = wallLane;
             }
-            used[idx]++;
+            sectionWalls[idx]++;
             k = 0;
-            if ((s16)m254_wallCount > 0 && x - m254_minigame->views[0].wallPos[(s16)m254_wallCount - 1] < 5) {
-                m254_AddWall(x, (s16)(m254_minigame->views[0].wallLane[(s16)m254_wallCount - 1] + 2));
+            if ((s16)m254_wallCount > 0 && pathIndex - m254_minigame->views[0].wallPos[(s16)m254_wallCount - 1] < 5) {
+                m254_AddWall(pathIndex, (s16)(m254_minigame->views[0].wallLane[(s16)m254_wallCount - 1] + 2));
             } else {
-                m254_AddWall(x - k, lane);
+                m254_AddWall(pathIndex - k, lane);
             }
             for (i = 0; i < idx; i++) {
-                if (used[i] == 0) {
-                    used[idx] = 0;
-                    used[i]++;
+                if (sectionWalls[i] == 0) {
+                    sectionWalls[idx] = 0;
+                    sectionWalls[i]++;
                 }
             }
-            x += rand16() % 5 + 4;
+            pathIndex += rand16() % 5 + 4;
         }
     }
 }
@@ -2403,14 +2406,14 @@ void m254_GenerateCourse(s32 unusedArg) {
 extern s16 m254_itemCount;
 
 // Add an item at a path point and lane, if there is room.
-void m254_AddItem(s16 x, s16 lane) {
-    if (x >= m254_finishIndex) {
+void m254_AddItem(s16 pathIndex, s16 lane) {
+    if (pathIndex >= m254_finishIndex) {
         return;
     }
     if (m254_itemCount >= 100) {
         return;
     }
-    if (m254_itemCount >= 16 && x - m254_minigame->itemPos[m254_itemCount - 15] < m254_minigame->viewRange) {
+    if (m254_itemCount >= 16 && pathIndex - m254_minigame->itemPos[m254_itemCount - 15] < m254_minigame->viewRange) {
         return;
     }
     while (lane < 0) {
@@ -2419,7 +2422,7 @@ void m254_AddItem(s16 x, s16 lane) {
     while (lane >= 8) {
         lane -= 8;
     }
-    m254_minigame->itemPos[m254_itemCount] = x;
+    m254_minigame->itemPos[m254_itemCount] = pathIndex;
     m254_minigame->itemLane[m254_itemCount++] = lane;
 }
 

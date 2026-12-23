@@ -1,94 +1,87 @@
 #include "common.h"
+#include "dorrieDip.h"
 
-typedef struct {
+typedef struct DorrieDipBowserWork {
     /* 0x00 */ Vec pos;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-} func_80108128_dorrie_dip_ObjData;
+    /* 0x0C */ f32 fallSpeed;
+    /* 0x10 */ f32 rotY;
+    /* 0x14 */ s32 flags;
+    /* 0x18 */ f32 shadowScale;
+    /* 0x1C */ f32 shadowY;
+} DorrieDipBowserWork;
 
-extern omObjData *D_8010A234_dorrie_dip;
+extern omObjData *dorrieDip_BowserObj;
 
-typedef struct UnkBabyBowserBonkers {
-    /* 0x00 */ char unk_00[0xE];
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ char unk_10[2];
-} UnkBabyBowserBonkers; // sizeof 0x12
+extern s32 dorrieDip_SparkleFlags;
 
-extern UnkBabyBowserBonkers *D_8010BCAC_baby_bowser_bonkers;
+void dorrieDip_ItemsDrop(void);
 
-extern s32 D_8010A250_dorrie_dip;
+void dorrieDip_DipProc(void);
 
-void func_80107D08_dorrie_dip(void);
+void dorrieDip_CameraZoomProc(void);
 
-void func_80106BEC_dorrie_dip(void);
+void dorrieDip_DropProc(void);
 
-void func_801074F8_dorrie_dip(void);
+void dorrieDip_BowserReactProc(void);
 
-void func_80108174_dorrie_dip(void);
+void dorrieDip_TimeUpProc(void);
 
-void func_801081D4_dorrie_dip(void);
+void dorrieDip_WaitButtonProc(void);
 
-void func_80108484_dorrie_dip(void);
+void dorrieDip_TimerProc(void);
 
-void func_801086A4_dorrie_dip(void);
+void dorrieDip_ResultProc(void);
 
-void func_8010872C_dorrie_dip(void);
+void dorrieDip_ItemFlyProc(void);
 
-void func_801090F0_dorrie_dip(void);
-
-void func_8010930C_dorrie_dip(void);
-
-void func_80109738_dorrie_dip(void);
+void dorrieDip_SparkleProc(void);
 
 void HuSprResKillAll(void);
 
-typedef struct DorrieDipFishData {
+typedef struct DorrieDipSpraysWork {
     /* 0x00 */ f32 x[6];
     /* 0x18 */ f32 y[6];
     /* 0x30 */ f32 z[6];
     /* 0x48 */ f32 scaleX[6];
     /* 0x60 */ s32 flags[6];
-} DorrieDipFishData;
+} DorrieDipSpraysWork;
 
-typedef struct DorrieDipAngleData {
+typedef struct DorrieDipRaftsWork {
     /* 0x00 */ u32 flags[6];
     /* 0x18 */ f32 angle[6];
-    /* 0x30 */ f32 unk30[6];
-} DorrieDipAngleData;
-extern omObjData *D_8010A260_dorrie_dip;
-extern omObjData *D_8010A230_dorrie_dip;
-extern f32 D_8010A22C_dorrie_dip;
+    /* 0x30 */ f32 speed[6];
+} DorrieDipRaftsWork;
+extern omObjData *dorrieDip_SpraysObj;
+extern omObjData *dorrieDip_RaftsObj;
+extern f32 dorrieDip_WaterHeight;
 
-extern s32 D_8010A200_dorrie_dip;
-void func_80107EE0_dorrie_dip(omObjData *);
+extern s32 dorrieDip_BowserRaft;
+void dorrieDip_BowserUpdate(omObjData *);
 
-typedef struct DorrieDipFishWork {
+typedef struct DorrieDipItemsWork {
     /* 0x00 */ f32 x[5];
-    /* 0x14 */ f32 dist[5];
+    /* 0x14 */ f32 y[5];
     /* 0x28 */ f32 z[5];
-    /* 0x3C */ f32 timer[5];
-    /* 0x50 */ f32 scale[5];
-    /* 0x64 */ f32 unk64[5];
-    /* 0x78 */ f32 unk78[5];
-    /* 0x8C */ f32 unk8C[5];
+    /* 0x3C */ f32 fallSpeed[5];
+    /* 0x50 */ f32 shadowScale[5];
+    /* 0x64 */ f32 shadowY[5];
+    /* 0x78 */ f32 bobAngle[5];
+    /* 0x8C */ f32 bobY[5];
     /* 0xA0 */ u32 flags[5];
-    /* 0xB4 */ s32 slot[5];
-} DorrieDipFishWork; // sizeof 0xC8
-extern omObjData *D_8010A23C_dorrie_dip;
+    /* 0xB4 */ s32 raft[5];
+} DorrieDipItemsWork; // sizeof 0xC8
+extern omObjData *dorrieDip_ItemsObj;
 
-extern s32 D_8010A1FC_dorrie_dip;
-void func_80106E14_dorrie_dip(omObjData *obj, s32 player);
+extern s32 dorrieDip_PlayerNo;
+void dorrieDip_CharaInit(omObjData *obj, s32 player);
 
-extern omObjData *D_8010A238_dorrie_dip;
-typedef struct DorrieDipFlags {
+extern omObjData *dorrieDip_DorrieObj;
+typedef struct DorrieDipFlagsWork {
     /* 0x00 */ u32 flags;
-} DorrieDipFlags;
+} DorrieDipFlagsWork;
 
 s32 omCameraViewAdd(void);
-extern s32 D_8010A1F4_dorrie_dip;
+extern s32 dorrieDip_Camera;
 
 void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
@@ -96,59 +89,60 @@ void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
-extern f32 D_8010A244_dorrie_dip;
+extern f32 dorrieDip_BobAngle;
 
-extern s32 D_8010A220_dorrie_dip;
-void func_80106668_dorrie_dip(omObjData *);
+extern s32 dorrieDip_GrabbedRaft;
+void dorrieDip_DorrieUpdate(omObjData *);
 
-typedef struct DorriePlayerWork {
+typedef struct DorrieDipCharaWork {
     /* 0x00 */ char unk00[0x3C];
     /* 0x3C */ f32 rotY;
     /* 0x40 */ char unk40[0x10];
-    /* 0x50 */ u16 unk50;
+    /* 0x50 */ u16 status;
     /* 0x52 */ char unk52[5];
     /* 0x57 */ s8 pad;
     /* 0x58 */ char unk58;
     /* 0x59 */ s8 player;
     /* 0x5A */ char unk5A[2];
-    /* 0x5C */ s32 unk5C;
+    /* 0x5C */ s32 action;
     /* 0x60 */ s32 unk60;
-} DorriePlayerWork;
-extern u8 D_8010A1F8_dorrie_dip;
-extern s32 D_8010A240_dorrie_dip;
-void func_80109F00_dorrie_dip(void);
+} DorrieDipCharaWork;
+extern u8 dorrieDip_TurnState;
+extern s32 dorrieDip_DipStartedF;
+void dorrieDip_CpuInput(void);
 void MgPlayerMain(omObjData *);
 
 extern f32 D_800EB774_minigame;
 extern u16 D_800EBE28_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern s16 D_800EC280_minigame;
-extern u8 D_8010A040_dorrie_dip[];
+// MgFlowData: byte 0 state, byte 1 type of start and finish messages, byte 6 result type.
+extern u8 dorrieDip_FlowData[];
 void Hu3DGridHitListInit(void *, s32);
 void MgPhysicsInit(void);
 void MgFlowInit(void *);
-void func_80105B44_dorrie_dip(f32, f32, f32, f32, f32, f32, f32);
-void func_80105C7C_dorrie_dip(omObjData *);
-void func_8010601C_dorrie_dip(void);
-void func_80106538_dorrie_dip(void);
-void func_80106DB8_dorrie_dip(s32);
-void func_80107690_dorrie_dip(void);
-void func_80107D58_dorrie_dip(void);
-void func_80108800_dorrie_dip(void);
-void func_80108B98_dorrie_dip(void);
-void func_80109520_dorrie_dip(void);
-void func_801096F0_dorrie_dip(void);
-void func_80109978_dorrie_dip(void);
-void func_80109B28_dorrie_dip(void);
+void dorrieDip_CameraInit(f32, f32, f32, f32, f32, f32, f32);
+void dorrieDip_GameMain(omObjData *);
+void dorrieDip_RaftsCreate(void);
+void dorrieDip_DorrieCreate(void);
+void dorrieDip_CharaCreate(s32);
+void dorrieDip_ItemsCreate(void);
+void dorrieDip_BowserCreate(void);
+void dorrieDip_LakeCreate(void);
+void dorrieDip_PuffsCreate(void);
+void dorrieDip_SparklesCreate(void);
+void dorrieDip_SparkleStart(void);
+void dorrieDip_CpuChoose(void);
+void dorrieDip_SpraysCreate(void);
 
-extern s32 D_8010A208_dorrie_dip[];
-extern omObjData *D_8010A224_dorrie_dip;
+extern s32 dorrieDip_RaftItems[];
+extern omObjData *dorrieDip_LakeObj;
 void CharVoicePlay(s32);
 s32 MgPlayerMotionForce(omObjData *, u16);
-void func_80106210_dorrie_dip(omObjData *);
-void func_80108EA0_dorrie_dip(s32);
+void dorrieDip_RaftsUpdate(omObjData *);
+void dorrieDip_RaftVanish(s32);
 
-extern s16 D_8010A1FA_dorrie_dip;
+extern s16 dorrieDip_ItemSprite;
 void *HuMemAllocTag(s32 size, s16 tag);
 void MgFlowStateSet(s32);
 
@@ -160,9 +154,10 @@ typedef struct DorrieDipState {
     /* 0x08 */ s32 active;
 } DorrieDipState;
 extern u16 D_800A11DC_main[];
-extern DorrieDipState D_8010A254_dorrie_dip;
+extern DorrieDipState dorrieDip_CpuPlan;
 
-void func_801059A0_dorrie_dip(void) {
+// Set up the managers, camera, objects and the player.
+void dorrieDip_OvlEntry(void) {
     omObjData *obj;
 
     omInitObjMan(30, 10);
@@ -172,35 +167,36 @@ void func_801059A0_dorrie_dip(void) {
     omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(obj, 0xA0);
-    func_80105B44_dorrie_dip(500.0f, 345.0f, 0.0f, 0.0f, 0.0f, 190.0f, 0.0f);
+    dorrieDip_CameraInit(500.0f, 345.0f, 0.0f, 0.0f, 0.0f, 190.0f, 0.0f);
     omOutView(obj);
     Hu3DBGColorSet(0, 0, 0);
-    MgFlowInit(D_8010A040_dorrie_dip);
+    MgFlowInit(dorrieDip_FlowData);
     D_800EBE28_minigame = 0;
     D_800EC280_minigame = 0;
     MgPhysicsInit();
     D_800EB774_minigame = 1.0f;
     WipeCreateIn(0xFF, 16);
-    func_80108800_dorrie_dip();
-    omAddObj(80, 0, 0, -1, func_80105C7C_dorrie_dip);
-    func_8010601C_dorrie_dip();
-    func_80106538_dorrie_dip();
-    omAddObj(4, 10, 60, -1, (void (*)(omObjData *))func_80106DB8_dorrie_dip);
-    func_80107690_dorrie_dip();
-    func_80107D58_dorrie_dip();
-    func_80108B98_dorrie_dip();
-    func_80109520_dorrie_dip();
-    func_801096F0_dorrie_dip();
-    func_80109978_dorrie_dip();
-    func_80109B28_dorrie_dip();
-    D_8010A1F8_dorrie_dip = 0;
+    dorrieDip_LakeCreate();
+    omAddObj(80, 0, 0, -1, dorrieDip_GameMain);
+    dorrieDip_RaftsCreate();
+    dorrieDip_DorrieCreate();
+    omAddObj(4, 10, 60, -1, (void (*)(omObjData *))dorrieDip_CharaCreate);
+    dorrieDip_ItemsCreate();
+    dorrieDip_BowserCreate();
+    dorrieDip_PuffsCreate();
+    dorrieDip_SparklesCreate();
+    dorrieDip_SparkleStart();
+    dorrieDip_CpuChoose();
+    dorrieDip_SpraysCreate();
+    dorrieDip_TurnState = DIP_TURN_WAITING;
 }
 
-void func_80105B44_dorrie_dip(f32 zoom, f32 rotX, f32 rotY, f32 rotZ, f32 x, f32 y, f32 z) {
+// Set up the view and camera.
+void dorrieDip_CameraInit(f32 zoom, f32 rotX, f32 rotY, f32 rotZ, f32 x, f32 y, f32 z) {
     omCameraInit(1);
-    D_8010A1F4_dorrie_dip = omCameraViewAdd();
-    ScissorSet((u8)D_8010A1F4_dorrie_dip, 0.0f, 0.0f, 320.0f, 240.0f);
-    ViewportSet((u8)D_8010A1F4_dorrie_dip, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    dorrieDip_Camera = omCameraViewAdd();
+    ScissorSet((u8)dorrieDip_Camera, 0.0f, 0.0f, 320.0f, 240.0f);
+    ViewportSet((u8)dorrieDip_Camera, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     CZoom = zoom;
     CRot.x = rotX;
     CRot.y = rotY;
@@ -208,30 +204,31 @@ void func_80105B44_dorrie_dip(f32 zoom, f32 rotX, f32 rotY, f32 rotZ, f32 x, f32
     Center.x = x;
     Center.y = y;
     Center.z = z;
-    Hu3DCamSetPerspective((s16)D_8010A1F4_dorrie_dip, 41.5f, 80.0f, 8000.0f);
+    Hu3DCamSetPerspective((s16)dorrieDip_Camera, 41.5f, 80.0f, 8000.0f);
 }
 
 extern u16 D_800D530C_main;
-extern s8 D_8010A046_dorrie_dip;
-extern s32 D_8010A068_dorrie_dip;
-extern s32 D_8010A06C_dorrie_dip;
-extern s32 D_8010A208_dorrie_dip[6];
+extern s8 dorrieDip_FlowResultType;
+extern s32 dorrieDip_NextSoundA;
+extern s32 dorrieDip_NextSoundB;
+extern s32 dorrieDip_RaftItems[6];
 void HuAudFXStopAll(void);
 u8 MgFlowUpdate(omObjData *);
 u16 MgFlowTimeGet(void);
-void func_80105FD0_dorrie_dip(void);
-void func_80106D50_dorrie_dip(void);
-void func_801074CC_dorrie_dip(void);
-void func_80108148_dorrie_dip(void);
-void func_801081A8_dorrie_dip(void);
-void func_80108458_dorrie_dip(void);
-void func_80108678_dorrie_dip(void);
-void func_80108700_dorrie_dip(void);
-void func_80108EA0_dorrie_dip(s32);
-void func_801090C4_dorrie_dip(void);
-void func_801092E0_dorrie_dip(void);
+void dorrieDip_OvlExit(void);
+void dorrieDip_IntroStart(void);
+void dorrieDip_CameraZoomStart(void);
+void dorrieDip_DropStart(void);
+void dorrieDip_BowserReactStart(void);
+void dorrieDip_TimeUpStart(void);
+void dorrieDip_WaitButtonStart(void);
+void dorrieDip_TimerStart(void);
+void dorrieDip_RaftVanish(s32);
+void dorrieDip_ResultStart(void);
+void dorrieDip_ItemFlyStart(void);
 
-void func_80105C7C_dorrie_dip(omObjData *obj) {
+// Follow the message flow: intro, one dip, result, leave.
+void dorrieDip_GameMain(omObjData *obj) {
     s32 i;
 
     if (D_800D530C_main != 0) {
@@ -242,75 +239,76 @@ void func_80105C7C_dorrie_dip(omObjData *obj) {
     switch (MgFlowUpdate(obj)) {
         case 0:
             if (MgFlowTimeGet() == 30) {
-                func_801074CC_dorrie_dip();
+                dorrieDip_CameraZoomStart();
             }
             if (MgFlowTimeGet() == 60) {
-                func_80108148_dorrie_dip();
+                dorrieDip_DropStart();
             }
             if (MgFlowTimeGet() == 120) {
-                func_80106D50_dorrie_dip();
+                dorrieDip_IntroStart();
             }
-            if (D_8010A068_dorrie_dip == MgFlowTimeGet()) {
-                if (D_8010A068_dorrie_dip == 1) {
+            if (dorrieDip_NextSoundA == MgFlowTimeGet()) {
+                if (dorrieDip_NextSoundA == 1) {
                     HuAudSeqPlay(0x44);
                 }
                 HuAudFXPlay(0x4E7);
-                D_8010A068_dorrie_dip += 30 + (rand8() >> 3);
+                dorrieDip_NextSoundA += 30 + (rand8() >> 3);
             }
-            if (D_8010A06C_dorrie_dip == MgFlowTimeGet()) {
+            if (dorrieDip_NextSoundB == MgFlowTimeGet()) {
                 HuAudFXPlay(0x4E8);
-                D_8010A06C_dorrie_dip += 30 + (rand8() >> 3);
+                dorrieDip_NextSoundB += 30 + (rand8() >> 3);
             }
             break;
         case 1:
             break;
         case 2:
             if (MgFlowTimeGet() == 0) {
-                func_80108700_dorrie_dip();
-                func_80108678_dorrie_dip();
+                dorrieDip_TimerStart();
+                dorrieDip_WaitButtonStart();
             }
             break;
         case 3:
             if (MgFlowTimeGet() == 1) {
-                if (D_8010A1F8_dorrie_dip == 2) {
-                    func_80108458_dorrie_dip();
+                if (dorrieDip_TurnState == DIP_TURN_TIME_UP) {
+                    dorrieDip_TimeUpStart();
                 } else {
-                    func_801081A8_dorrie_dip();
+                    dorrieDip_BowserReactStart();
                     for (i = 0; i < 6; i++) {
-                        if (i != D_8010A220_dorrie_dip) {
-                            func_80108EA0_dorrie_dip(i);
+                        if (i != dorrieDip_GrabbedRaft) {
+                            dorrieDip_RaftVanish(i);
                         }
                     }
                 }
-                if (D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 17) {
-                    D_8010A046_dorrie_dip = 5;
+                if (dorrieDip_GrabbedRaft != -1 && dorrieDip_RaftItems[dorrieDip_GrabbedRaft] != DIP_ITEM_BOWSER) {
+                    dorrieDip_FlowResultType = 5;
                 } else {
-                    D_8010A046_dorrie_dip = 7;
+                    dorrieDip_FlowResultType = 7;
                 }
             }
-            if (MgFlowTimeGet() == 15 && D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 17) {
-                func_80108EA0_dorrie_dip(D_8010A220_dorrie_dip);
-                func_801092E0_dorrie_dip();
+            if (MgFlowTimeGet() == 15 && dorrieDip_GrabbedRaft != -1 && dorrieDip_RaftItems[dorrieDip_GrabbedRaft] != DIP_ITEM_BOWSER) {
+                dorrieDip_RaftVanish(dorrieDip_GrabbedRaft);
+                dorrieDip_ItemFlyStart();
             }
             break;
         case 4:
             if (MgFlowTimeGet() == 1) {
-                func_801090C4_dorrie_dip();
+                dorrieDip_ResultStart();
             }
             break;
         case 5:
-            if (D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 17) {
-                GwPlayer[D_8010A1FC_dorrie_dip].bonusCoin = D_8010A208_dorrie_dip[D_8010A220_dorrie_dip];
+            if (dorrieDip_GrabbedRaft != -1 && dorrieDip_RaftItems[dorrieDip_GrabbedRaft] != DIP_ITEM_BOWSER) {
+                GwPlayer[dorrieDip_PlayerNo].bonusCoin = dorrieDip_RaftItems[dorrieDip_GrabbedRaft];
             } else {
-                GwPlayer[D_8010A1FC_dorrie_dip].bonusCoin = -1;
+                GwPlayer[dorrieDip_PlayerNo].bonusCoin = -1;
             }
             WipeCreateOut(0, 20);
-            obj->func = (omObjFunc)func_80105FD0_dorrie_dip;
+            obj->func = (omObjFunc)dorrieDip_OvlExit;
             break;
     }
 }
 
-void func_80105FD0_dorrie_dip(void) {
+// Fade the sound out and leave.
+void dorrieDip_OvlExit(void) {
     HuAudFXFadeOutAll(30);
     if (WipeStatGet() == 0) {
         HuWinAllKill();
@@ -320,20 +318,21 @@ void func_80105FD0_dorrie_dip(void) {
     }
 }
 
-void func_8010601C_dorrie_dip(void) {
+// Create the six rafts and their ripples.
+void dorrieDip_RaftsCreate(void) {
     s32 tag = 0x699;
     s32 tag2 = 0x69D;
     omObjData *obj;
-    DorrieDipAngleData *angles;
+    DorrieDipRaftsWork *angles;
     s32 i;
 
-    obj = omAddObj(0xFA, 12, 0, -1, func_80106210_dorrie_dip);
-    D_8010A230_dorrie_dip = obj;
-    angles = obj->data = HuMemAllocTag(sizeof(DorrieDipAngleData), 31000);
+    obj = omAddObj(0xFA, 12, 0, -1, dorrieDip_RaftsUpdate);
+    dorrieDip_RaftsObj = obj;
+    angles = obj->data = HuMemAllocTag(sizeof(DorrieDipRaftsWork), 31000);
     for (i = 0; i < 6; i++) {
         angles->flags[i] = 0;
         angles->angle[i] = i * 60.0f;
-        angles->unk30[i] = 0.0f;
+        angles->speed[i] = 0.0f;
         if (i == 0) {
             obj->model[0] = ModelRead3(0x5F0002, tag);
             omSetRot(obj, 0.0f, angles->angle[0], 0.0f);
@@ -354,8 +353,9 @@ void func_8010601C_dorrie_dip(void) {
     }
 }
 
-void func_80106210_dorrie_dip(omObjData *obj) {
-    DorrieDipAngleData *angles = obj->data;
+// Place the rafts on the ring and turn them.
+void dorrieDip_RaftsUpdate(omObjData *obj) {
+    DorrieDipRaftsWork *angles = obj->data;
     s32 i;
     f32 x;
     f32 y;
@@ -363,7 +363,7 @@ void func_80106210_dorrie_dip(omObjData *obj) {
 
     for (i = 0; i < 6; i++) {
         x = sindf(angles->angle[i]) * 450.0f;
-        y = D_8010A22C_dorrie_dip;
+        y = dorrieDip_WaterHeight;
         z = cosdf(angles->angle[i]) * 450.0f;
         if (i == 0) {
             omSetTra(obj, x, y, z);
@@ -378,45 +378,47 @@ void func_80106210_dorrie_dip(omObjData *obj) {
         Hu3DModelRotSet(obj->model[i + 6], 0.0f, angles->angle[i], 0.0f);
     }
     for (i = 0; i < 6; i++) {
-        if (angles->flags[i] & 1) {
-            angles->angle[i] -= angles->unk30[i];
+        if (angles->flags[i] & DIP_RAFT_TURNING) {
+            angles->angle[i] -= angles->speed[i];
             if (angles->angle[i] <= 0.0f) {
                 angles->angle[i] += 360.0f;
             }
-            angles->unk30[i] += 0.2f;
-            if (angles->unk30[i] > 4.8f) {
-                angles->unk30[i] = 4.8f;
+            angles->speed[i] += 0.2f;
+            if (angles->speed[i] > 4.8f) {
+                angles->speed[i] = 4.8f;
             }
-            if (angles->unk30[i] >= 4.0f && angles->unk30[i] < 4.2f) {
-                Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[i + 6], 4, 0);
-                Hu3DMotionAttrChange(D_8010A230_dorrie_dip->model[i + 6], 2, 2);
+            if (angles->speed[i] >= 4.0f && angles->speed[i] < 4.2f) {
+                Hu3DModelAttrChange(dorrieDip_RaftsObj->model[i + 6], 4, 0);
+                Hu3DMotionAttrChange(dorrieDip_RaftsObj->model[i + 6], 2, 2);
             }
         }
     }
 }
 
-void func_801064FC_dorrie_dip(void) {
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
+// Set the rafts turning.
+void dorrieDip_RaftsStart(void) {
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        angles->flags[i] |= 1;
+        angles->flags[i] |= DIP_RAFT_TURNING;
     }
 }
 
-typedef struct DorrieDipWork {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ Vec pos;
-    /* 0x10 */ s32 unk10;
-} DorrieDipWork;
+typedef struct DorrieDipHeadWork {
+    /* 0x00 */ s32 flags;
+    /* 0x04 */ Vec mouth;
+    /* 0x10 */ s32 dipFrames;
+} DorrieDipHeadWork;
 
-void func_80106538_dorrie_dip(void) {
+// Create Dorrie.
+void dorrieDip_DorrieCreate(void) {
     omObjData *obj;
-    DorrieDipWork *work;
+    DorrieDipHeadWork *work;
 
-    obj = omAddObj(0xFF, 1, 5, -1, func_80106668_dorrie_dip);
-    obj->data = HuMemAllocTag(sizeof(DorrieDipWork), 31000);
-    D_8010A238_dorrie_dip = obj;
+    obj = omAddObj(0xFF, 1, 5, -1, dorrieDip_DorrieUpdate);
+    obj->data = HuMemAllocTag(sizeof(DorrieDipHeadWork), 31000);
+    dorrieDip_DorrieObj = obj;
     work = obj->data;
     obj->model[0] = ModelRead3(0x5F0005, 0x699);
     MotionRead(obj, 0, 0x5F0006);
@@ -426,126 +428,131 @@ void func_80106538_dorrie_dip(void) {
     MotionRead(obj, 4, 0x5F000A);
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    work->unk00 = 0;
-    work->unk10 = 0;
-    D_8010A220_dorrie_dip = -1;
+    work->flags = 0;
+    work->dipFrames = 0;
+    dorrieDip_GrabbedRaft = -1;
     omSetRot(obj, 0.0f, 270.0f, 0.0f);
 }
 
-extern s16 D_8010A1FE_dorrie_dip;
+extern s16 dorrieDip_RumblePad;
 void Hu3DModelHookSet(s16, s16, char *);
-void func_80108A74_dorrie_dip(s16, char *, s16, Vec *);
-void func_8010971C_dorrie_dip(void);
-void func_80109E1C_dorrie_dip(s32);
+void dorrieDip_PartPosGet(s16, char *, s16, Vec *);
+void dorrieDip_SparkleStop(void);
+void dorrieDip_SprayStart(s32);
 
-void func_80106668_dorrie_dip(omObjData *obj) {
+// Grab the raft under Dorrie's head; play the opening motion.
+void dorrieDip_DorrieUpdate(omObjData *obj) {
     Vec pos;
-    DorrieDipWork *work = obj->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
-    DorrieDipFishWork *fish = D_8010A23C_dorrie_dip->data;
-    func_80108128_dorrie_dip_ObjData *other = D_8010A234_dorrie_dip->data;
+    DorrieDipHeadWork *work = obj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipItemsWork *fish = dorrieDip_ItemsObj->data;
+    DorrieDipBowserWork *other = dorrieDip_BowserObj->data;
     s32 i;
     s32 slot;
     f32 time;
 
-    if (work->unk00 & 2) {
-        if (HmfModelData[obj->model[0]].unk40 == 50.0f && work->pos.y < 20.0f && D_8010A220_dorrie_dip == -1 && work->unk10 < 15) {
-            if (work->unk10 == 0) {
+    if (work->flags & DIP_DORRIE_DIPPING) {
+        if (HmfModelData[obj->model[0]].unk40 == 50.0f && work->mouth.y < 20.0f && dorrieDip_GrabbedRaft == -1 && work->dipFrames < 15) {
+            if (work->dipFrames == 0) {
                 Hu3DMotionAttrChange(obj->model[0], 8, 8);
             }
             for (i = 0; i < 6; i++) {
                 if (angles->angle[i] >= 265.0f && angles->angle[i] < 275.0f) {
-                    D_8010A220_dorrie_dip = i;
-                    omVibrate(D_8010A1FE_dorrie_dip, 10, 0, 10);
+                    dorrieDip_GrabbedRaft = i;
+                    omVibrate(dorrieDip_RumblePad, 10, 0, 10);
                     break;
                 }
             }
-            if (D_8010A220_dorrie_dip != -1) {
-                Hu3DModelHookSet(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip], obj->model[0], "item_hook");
-                Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip], 0x4000, 0x4000);
-                Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip + 6], 4, 4);
-                angles->flags[D_8010A220_dorrie_dip] &= ~1;
+            if (dorrieDip_GrabbedRaft != -1) {
+                Hu3DModelHookSet(dorrieDip_RaftsObj->model[dorrieDip_GrabbedRaft], obj->model[0], "item_hook");
+                Hu3DModelAttrChange(dorrieDip_RaftsObj->model[dorrieDip_GrabbedRaft], 0x4000, 0x4000);
+                Hu3DModelAttrChange(dorrieDip_RaftsObj->model[dorrieDip_GrabbedRaft + 6], 4, 4);
+                angles->flags[dorrieDip_GrabbedRaft] &= ~DIP_RAFT_TURNING;
                 Hu3DMotionAttrChange(obj->model[0], 8, 0);
-                if (D_8010A220_dorrie_dip == D_8010A200_dorrie_dip) {
-                    other->unk14 |= 4;
+                if (dorrieDip_GrabbedRaft == dorrieDip_BowserRaft) {
+                    other->flags |= DIP_BOWSER_GRABBED;
                 } else {
                     slot = -1;
                     for (i = 0; i < 5; i++) {
-                        if (fish->slot[i] == D_8010A220_dorrie_dip) {
+                        if (fish->raft[i] == dorrieDip_GrabbedRaft) {
                             slot = i;
                         }
                     }
-                    fish->flags[slot] |= 4;
+                    fish->flags[slot] |= DIP_ITEM_GRABBED;
                     HuAudFXPlay(0x4E6);
                 }
             }
-            if (++work->unk10 == 15) {
+            if (++work->dipFrames == 15) {
                 Hu3DMotionAttrChange(obj->model[0], 8, 0);
             }
         }
     }
-    if (work->unk00 & 4) {
+    if (work->flags & DIP_DORRIE_INTRO) {
         time = HmfModelData[obj->model[0]].unk40;
         if ((time >= 28.0f) & (time < 30.0f)) {
             HuAudFXPlay(0x4E3);
         }
         if (time >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
-            work->unk00 &= ~4;
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[0]].unk02, 0, 10, 0);
+            work->flags &= ~DIP_DORRIE_INTRO;
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[0]].unk02, 0, 10, 0);
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
         }
         if (HmfModelData[obj->model[0]].unk40 == 50.0f) {
-            Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 8, 0);
-            Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 2, 2);
-            func_8010971C_dorrie_dip();
-            func_801064FC_dorrie_dip();
+            Hu3DMotionAttrChange(dorrieDip_LakeObj->model[1], 8, 0);
+            Hu3DMotionAttrChange(dorrieDip_LakeObj->model[1], 2, 2);
+            dorrieDip_SparkleStop();
+            dorrieDip_RaftsStart();
             for (i = 0; i < 6; i++) {
-                func_80109E1C_dorrie_dip(i);
+                dorrieDip_SprayStart(i);
             }
         }
     }
-    func_80108A74_dorrie_dip(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
-    work->pos.x = pos.x;
-    work->pos.y = pos.y;
-    work->pos.z = pos.z;
+    dorrieDip_PartPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
+    work->mouth.x = pos.x;
+    work->mouth.y = pos.y;
+    work->mouth.z = pos.z;
 }
 
-void func_80106BC0_dorrie_dip(void) {
-    omAddPrcObj(func_80106BEC_dorrie_dip, 80, 0, 0);
+// Start the dip.
+void dorrieDip_DipStart(void) {
+    omAddPrcObj(dorrieDip_DipProc, 80, 0, 0);
 }
 
-void func_80106BEC_dorrie_dip(void) {
-    DorrieDipFlags *work = D_8010A238_dorrie_dip->data;
+// Dorrie dips the head once, then the flow moves on.
+void dorrieDip_DipProc(void) {
+    DorrieDipFlagsWork *work = dorrieDip_DorrieObj->data;
 
-    Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[1]].unk02, 0, 10, 0);
-    work->flags |= 2;
-    while (HmfModelData[D_8010A238_dorrie_dip->model[0]].unk40 < D_800CCF58_main[HmfModelData[D_8010A238_dorrie_dip->model[0]].unk02].unk02) {
+    Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[1]].unk02, 0, 10, 0);
+    work->flags |= DIP_DORRIE_DIPPING;
+    while (HmfModelData[dorrieDip_DorrieObj->model[0]].unk40 < D_800CCF58_main[HmfModelData[dorrieDip_DorrieObj->model[0]].unk02].unk02) {
         HuPrcVSleep();
     }
-    Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[0]].unk02, 0, 10, 0);
-    Hu3DMotionAttrChange(D_8010A238_dorrie_dip->model[0], 2, 2);
-    work->flags &= ~2;
+    Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[0]].unk02, 0, 10, 0);
+    Hu3DMotionAttrChange(dorrieDip_DorrieObj->model[0], 2, 2);
+    work->flags &= ~DIP_DORRIE_DIPPING;
     MgFlowStateSet(3);
     omDelPrcObj(NULL);
 }
 
-void func_80106D50_dorrie_dip(void) {
-    omObjData *obj = D_8010A238_dorrie_dip;
+// Play Dorrie's opening motion.
+void dorrieDip_IntroStart(void) {
+    omObjData *obj = dorrieDip_DorrieObj;
 
-    ((DorrieDipFlags *)obj->data)->flags |= 4;
+    ((DorrieDipFlagsWork *)obj->data)->flags |= DIP_DORRIE_INTRO;
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
 }
 
-void func_80106DB8_dorrie_dip(s32 arg0) {
+// Find the player and create the character.
+void dorrieDip_CharaCreate(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
         if (GwPlayer[i].group == 0) {
-            D_8010A1FC_dorrie_dip = i;
+            dorrieDip_PlayerNo = i;
             break;
         }
     }
-    func_80106E14_dorrie_dip(arg0, D_8010A1FC_dorrie_dip);
+    dorrieDip_CharaInit(arg0, dorrieDip_PlayerNo);
 }
 
 typedef struct DorrieMotTbl {
@@ -553,30 +560,31 @@ typedef struct DorrieMotTbl {
 } DorrieMotTbl;
 typedef struct DorrieSetupData {
     /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ f32 unk3C;
+    /* 0x3C */ f32 rotY;
 } DorrieSetupData;
 extern s32 D_800A178C_main[][6];
-extern const DorrieMotTbl D_8010A094_dorrie_dip;
-extern const DorrieMotTbl D_8010A0B4_dorrie_dip;
-extern const DorrieMotTbl D_8010A0D4_dorrie_dip;
-extern const DorrieMotTbl D_8010A0F4_dorrie_dip;
-extern const DorrieMotTbl D_8010A114_dorrie_dip;
-extern const DorrieMotTbl D_8010A134_dorrie_dip;
-extern const DorrieMotTbl D_8010A154_dorrie_dip;
-extern const DorrieMotTbl D_8010A174_dorrie_dip;
+extern const DorrieMotTbl dorrieDip_IdleMots;
+extern const DorrieMotTbl dorrieDip_JumpMots;
+extern const DorrieMotTbl dorrieDip_PoundMots;
+extern const DorrieMotTbl dorrieDip_LoseMots;
+extern const DorrieMotTbl dorrieDip_WinMots;
+extern const DorrieMotTbl dorrieDip_LandMots;
+extern const DorrieMotTbl dorrieDip_FallMots;
+extern const DorrieMotTbl dorrieDip_TurnMots;
 extern omObjData *D_800EC598_minigame[];
-void func_80107360_dorrie_dip(omObjData *);
+void dorrieDip_CharaUpdate(omObjData *);
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
-void func_80106E14_dorrie_dip(omObjData *obj, s32 player) {
-    DorrieMotTbl t0 = D_8010A094_dorrie_dip;
-    DorrieMotTbl t1 = D_8010A0B4_dorrie_dip;
-    DorrieMotTbl t2 = D_8010A0D4_dorrie_dip;
-    DorrieMotTbl t3 = D_8010A0F4_dorrie_dip;
-    DorrieMotTbl t4 = D_8010A114_dorrie_dip;
-    DorrieMotTbl t5 = D_8010A134_dorrie_dip;
-    DorrieMotTbl t6 = D_8010A154_dorrie_dip;
-    DorrieMotTbl t7 = D_8010A174_dorrie_dip;
+// Load the character and put it on Dorrie's head.
+void dorrieDip_CharaInit(omObjData *obj, s32 player) {
+    DorrieMotTbl t0 = dorrieDip_IdleMots;
+    DorrieMotTbl t1 = dorrieDip_JumpMots;
+    DorrieMotTbl t2 = dorrieDip_PoundMots;
+    DorrieMotTbl t3 = dorrieDip_LoseMots;
+    DorrieMotTbl t4 = dorrieDip_WinMots;
+    DorrieMotTbl t5 = dorrieDip_LandMots;
+    DorrieMotTbl t6 = dorrieDip_FallMots;
+    DorrieMotTbl t7 = dorrieDip_TurnMots;
     DorrieSetupData *data;
     s32 chr;
     s32 m0;
@@ -603,19 +611,20 @@ void func_80106E14_dorrie_dip(omObjData *obj, s32 player) {
     MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, t6.v[chr]), 1, 0x1D);
     MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, t7.v[chr]), 0, 0);
     omSetTra(obj, 50.0f, 133.0f, 0.0f);
-    data->unk3C = 270.0f;
+    data->rotY = 270.0f;
     MgPlayerHitFlagSet(obj, 0, 2);
     MgPlayerHitFlagSet(obj, 1, 2);
     MgPlayerHitFlagSet(obj, 2, 2);
     MgPlayerHitFlagSet(obj, 3, 2);
     MgPlayerHitFlagSet(obj, 4, 2);
     MgPlayerMotionSet(obj, 0);
-    D_8010A240_dorrie_dip = 0;
-    obj->func = func_80107360_dorrie_dip;
+    dorrieDip_DipStartedF = 0;
+    obj->func = dorrieDip_CharaUpdate;
 }
 
-void func_80107360_dorrie_dip(omObjData *obj) {
-    DorriePlayerWork *work = obj->data;
+// Move the character; a ground pound starts the dip.
+void dorrieDip_CharaUpdate(omObjData *obj) {
+    DorrieDipCharaWork *work = obj->data;
     f32 x = obj->trans.x;
     f32 z = obj->trans.z;
 
@@ -626,14 +635,14 @@ void func_80107360_dorrie_dip(omObjData *obj) {
         D_800D5558_main[work->pad] = 0;
     }
     if ((MgFlowStateGet() & 0xFF) == 2 && (GwPlayer[work->player].stat & 1)) {
-        func_80109F00_dorrie_dip();
+        dorrieDip_CpuInput();
     }
     MgPlayerMain(obj);
-    if (work->unk5C == 0x200) {
-        D_8010A1F8_dorrie_dip = 3;
-        if (work->unk5C == 0x200 && work->unk50 == 0x80 && !(D_8010A240_dorrie_dip & 1)) {
-            D_8010A240_dorrie_dip |= 1;
-            func_80106BC0_dorrie_dip();
+    if (work->action == 0x200) {
+        dorrieDip_TurnState = DIP_TURN_POUNDED;
+        if (work->action == 0x200 && work->status == 0x80 && !(dorrieDip_DipStartedF & 1)) {
+            dorrieDip_DipStartedF |= 1;
+            dorrieDip_DipStart();
         }
     }
     work->unk60 = 0;
@@ -641,11 +650,13 @@ void func_80107360_dorrie_dip(omObjData *obj) {
     obj->trans.z = z;
 }
 
-void func_801074CC_dorrie_dip(void) {
-    omAddPrcObj(func_801074F8_dorrie_dip, 80, 0, 0);
+// Start the opening camera move.
+void dorrieDip_CameraZoomStart(void) {
+    omAddPrcObj(dorrieDip_CameraZoomProc, 80, 0, 0);
 }
 
-void func_801074F8_dorrie_dip(void) {
+// Move the camera out to the playing view.
+void dorrieDip_CameraZoomProc(void) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
@@ -678,52 +689,53 @@ typedef struct DorrieDipSprModel {
 
 extern u16 D_800A11D0_main[];
 extern DorrieDipSprModel *D_800CBB60_main;
-extern const DorrieDipFileTable D_8010A194_dorrie_dip;
-extern s32 D_8010A208_dorrie_dip[6];
-void func_801079D4_dorrie_dip(omObjData *);
+extern const DorrieDipFileTable dorrieDip_ItemFiles;
+extern s32 dorrieDip_RaftItems[6];
+void dorrieDip_ItemsUpdate(omObjData *);
 
-void func_80107690_dorrie_dip(void) {
+// Choose Baby Bowser's raft and put an item above the other five.
+void dorrieDip_ItemsCreate(void) {
     s32 unused[16];
-    DorrieDipFileTable files = D_8010A194_dorrie_dip;
+    DorrieDipFileTable files = dorrieDip_ItemFiles;
     omObjData *obj;
-    DorrieDipFishWork *work;
-    DorrieDipAngleData *angles;
+    DorrieDipItemsWork *work;
+    DorrieDipRaftsWork *angles;
     void *data;
     s32 spr;
     s32 n;
     s32 i;
 
-    obj = omAddObj(0xFE, 10, 0, -1, func_801079D4_dorrie_dip);
-    obj->data = HuMemAllocTag(sizeof(DorrieDipFishWork), 31000);
-    D_8010A23C_dorrie_dip = obj;
+    obj = omAddObj(0xFE, 10, 0, -1, dorrieDip_ItemsUpdate);
+    obj->data = HuMemAllocTag(sizeof(DorrieDipItemsWork), 31000);
+    dorrieDip_ItemsObj = obj;
     work = obj->data;
-    angles = D_8010A230_dorrie_dip->data;
+    angles = dorrieDip_RaftsObj->data;
     for (i = 0; i < 16; i++) {
         unused[i] = 0;
     }
-    D_8010A200_dorrie_dip = (u8)(rand8() % 6);
-    D_8010A208_dorrie_dip[D_8010A200_dorrie_dip] = 17;
+    dorrieDip_BowserRaft = (u8)(rand8() % 6);
+    dorrieDip_RaftItems[dorrieDip_BowserRaft] = DIP_ITEM_BOWSER;
     n = 0;
     for (i = 0; i < 6; i++) {
-        if (i != D_8010A200_dorrie_dip) {
-            D_8010A208_dorrie_dip[i] = D_800A11D0_main[n];
-            data = DataRead(files.file[D_8010A208_dorrie_dip[i]] | 0x210000);
+        if (i != dorrieDip_BowserRaft) {
+            dorrieDip_RaftItems[i] = D_800A11D0_main[n];
+            data = DataRead(files.file[dorrieDip_RaftItems[i]] | 0x210000);
             spr = HmfSprModelCreate(data, 0xA99, 8);
             DataClose(data);
             obj->model[n] = D_800CBB60_main[(s16)spr].model;
             Hu3DModelObjAllAttrChange(obj->model[n], 0x70000000, 0x70000000);
             work->x[n] = sindf(angles->angle[i]) * 450.0f;
-            work->dist[n] = 1500.0f;
+            work->y[n] = 1500.0f;
             work->z[n] = cosdf(angles->angle[i]) * 450.0f;
-            work->slot[n] = i;
-            work->unk64[n] = 30.0f;
-            work->unk8C[n] = 0.0f;
-            work->unk78[n] = 0.0f;
+            work->raft[n] = i;
+            work->shadowY[n] = 30.0f;
+            work->bobY[n] = 0.0f;
+            work->bobAngle[n] = 0.0f;
             if (n == 0) {
-                omSetTra(obj, work->x[0], work->dist[0], work->z[0]);
+                omSetTra(obj, work->x[0], work->y[0], work->z[0]);
                 omSetSca(obj, 3.0f, 3.0f, 3.0f);
             } else {
-                Hu3DModelPosSet(obj->model[n], work->x[n], work->dist[n], work->z[n]);
+                Hu3DModelPosSet(obj->model[n], work->x[n], work->y[n], work->z[n]);
                 Hu3DModelScaleSet(obj->model[n], 3.0f, 3.0f, 3.0f);
             }
             work->flags[n] = 0;
@@ -737,179 +749,188 @@ void func_80107690_dorrie_dip(void) {
     }
 }
 
-void func_801079D4_dorrie_dip(omObjData *obj) {
-    DorrieDipFishWork *work = obj->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
-    DorrieDipWork *base = D_8010A238_dorrie_dip->data;
+// Drop, carry or float each item and its shadow.
+void dorrieDip_ItemsUpdate(omObjData *obj) {
+    DorrieDipItemsWork *work = obj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipHeadWork *base = dorrieDip_DorrieObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
         if (i == 0) {
-            omSetTra(obj, work->x[i], work->dist[i], work->z[i]);
+            omSetTra(obj, work->x[i], work->y[i], work->z[i]);
         } else {
-            Hu3DModelPosSet(obj->model[i], work->x[i], work->dist[i], work->z[i]);
+            Hu3DModelPosSet(obj->model[i], work->x[i], work->y[i], work->z[i]);
         }
-        Hu3DModelPosSet(obj->model[i + 5], work->x[i], work->unk64[i], work->z[i]);
-        if (work->flags[i] & 4) {
-            work->scale[i] = 1.0f;
+        Hu3DModelPosSet(obj->model[i + 5], work->x[i], work->shadowY[i], work->z[i]);
+        if (work->flags[i] & DIP_ITEM_GRABBED) {
+            work->shadowScale[i] = 1.0f;
         } else {
-            work->scale[i] = (1440.0f - work->dist[i]) / 1440.0f;
+            work->shadowScale[i] = (1440.0f - work->y[i]) / 1440.0f;
         }
-        Hu3DModelScaleSet(obj->model[i + 5], work->scale[i], 1.0f, work->scale[i]);
-        if (work->flags[i] & 1) {
-            work->x[i] = sindf(angles->angle[work->slot[i]]) * 450.0f;
-            work->dist[i] = D_8010A22C_dorrie_dip + 60.0f;
-            work->z[i] = cosdf(angles->angle[work->slot[i]]) * 450.0f;
+        Hu3DModelScaleSet(obj->model[i + 5], work->shadowScale[i], 1.0f, work->shadowScale[i]);
+        if (work->flags[i] & DIP_ITEM_ON_RAFT) {
+            work->x[i] = sindf(angles->angle[work->raft[i]]) * 450.0f;
+            work->y[i] = dorrieDip_WaterHeight + 60.0f;
+            work->z[i] = cosdf(angles->angle[work->raft[i]]) * 450.0f;
         }
-        if (work->flags[i] & 2) {
-            work->dist[i] += work->timer[i];
-            work->timer[i] -= 3.0f;
-            if (work->dist[i] <= 60.0f) {
-                work->dist[i] = 60.0f;
-                work->flags[i] &= ~2;
-                work->flags[i] |= 1;
+        if (work->flags[i] & DIP_ITEM_FALLING) {
+            work->y[i] += work->fallSpeed[i];
+            work->fallSpeed[i] -= 3.0f;
+            if (work->y[i] <= 60.0f) {
+                work->y[i] = 60.0f;
+                work->flags[i] &= ~DIP_ITEM_FALLING;
+                work->flags[i] |= DIP_ITEM_ON_RAFT;
             }
         }
-        if (work->flags[i] & 4) {
-            work->x[i] = base->pos.x;
-            work->dist[i] = base->pos.y + 80.0f;
-            work->z[i] = base->pos.z;
-            work->unk64[i] = base->pos.y + 30.0f;
+        if (work->flags[i] & DIP_ITEM_GRABBED) {
+            work->x[i] = base->mouth.x;
+            work->y[i] = base->mouth.y + 80.0f;
+            work->z[i] = base->mouth.z;
+            work->shadowY[i] = base->mouth.y + 30.0f;
         }
-        if (work->flags[i] & 8) {
-            work->dist[i] = sindf(work->unk78[i]) * 50.0f + work->unk8C[i];
-            work->unk78[i] += 5.0f;
-            if (work->unk78[i] >= 360.0f) {
-                work->unk78[i] -= 360.0f;
+        if (work->flags[i] & DIP_ITEM_FLYING) {
+            work->y[i] = sindf(work->bobAngle[i]) * 50.0f + work->bobY[i];
+            work->bobAngle[i] += 5.0f;
+            if (work->bobAngle[i] >= 360.0f) {
+                work->bobAngle[i] -= 360.0f;
             }
-            HuParticleEmitterPosSet(D_8010A1FA_dorrie_dip, work->x[i], work->dist[i], work->z[i]);
+            HuParticleEmitterPosSet(dorrieDip_ItemSprite, work->x[i], work->y[i], work->z[i]);
         }
     }
 }
 
-void func_80107D08_dorrie_dip(void) {
-    DorrieDipFishWork *work = D_8010A23C_dorrie_dip->data;
+// Start the items falling onto the rafts.
+void dorrieDip_ItemsDrop(void) {
+    DorrieDipItemsWork *work = dorrieDip_ItemsObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        work->flags[i] |= 2;
-        work->timer[i] = 0.0f;
-        work->dist[i] = 1500.0f;
+        work->flags[i] |= DIP_ITEM_FALLING;
+        work->fallSpeed[i] = 0.0f;
+        work->y[i] = 1500.0f;
     }
 }
 
-void func_80107D58_dorrie_dip(void) {
-    omObjData *obj = omAddObj(0xFE, 2, 3, -1, func_80107EE0_dorrie_dip);
-    func_80108128_dorrie_dip_ObjData *work;
-    DorrieDipAngleData *angles;
+// Create Baby Bowser above the chosen raft.
+void dorrieDip_BowserCreate(void) {
+    omObjData *obj = omAddObj(0xFE, 2, 3, -1, dorrieDip_BowserUpdate);
+    DorrieDipBowserWork *work;
+    DorrieDipRaftsWork *angles;
 
-    obj->data = HuMemAllocTag(sizeof(func_80108128_dorrie_dip_ObjData), 0x7918);
-    D_8010A234_dorrie_dip = obj;
+    obj->data = HuMemAllocTag(sizeof(DorrieDipBowserWork), 0x7918);
+    dorrieDip_BowserObj = obj;
     work = obj->data;
-    angles = D_8010A230_dorrie_dip->data;
+    angles = dorrieDip_RaftsObj->data;
     obj->model[0] = ModelRead3(0xA00EE, 0x4B9);
     obj->model[1] = ModelRead3(9, 0x4A9);
     MotionRead(obj, 0, 0xA00EF);
     MotionRead(obj, 1, 0xA00F6);
     MotionRead(obj, 2, 0xA00F1);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    work->pos.x = sindf(angles->angle[D_8010A200_dorrie_dip]) * 450.0f;
+    work->pos.x = sindf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
     work->pos.y = 1500.0f;
-    work->pos.z = cosdf(angles->angle[D_8010A200_dorrie_dip]) * 450.0f;
-    work->unk1C = 30.0f;
-    work->unk10 = 0.0f;
-    work->unk14 = 0;
+    work->pos.z = cosdf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
+    work->shadowY = 30.0f;
+    work->rotY = 0.0f;
+    work->flags = 0;
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
 }
 
-void func_80107EE0_dorrie_dip(omObjData *obj) {
-    func_80108128_dorrie_dip_ObjData *work = obj->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
-    DorrieDipWork *base = D_8010A238_dorrie_dip->data;
+// Drop, ride or be carried, with a shadow.
+void dorrieDip_BowserUpdate(omObjData *obj) {
+    DorrieDipBowserWork *work = obj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipHeadWork *base = dorrieDip_DorrieObj->data;
 
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
-    omSetRot(obj, 0.0f, work->unk10, 0.0f);
-    Hu3DModelPosSet(obj->model[1], work->pos.x, work->unk1C, work->pos.z);
-    if (work->unk14 & 4) {
-        work->unk18 = 1.0f;
+    omSetRot(obj, 0.0f, work->rotY, 0.0f);
+    Hu3DModelPosSet(obj->model[1], work->pos.x, work->shadowY, work->pos.z);
+    if (work->flags & DIP_BOWSER_GRABBED) {
+        work->shadowScale = 1.0f;
     } else {
-        work->unk18 = (1440.0f - work->pos.y) / 1440.0f;
+        work->shadowScale = (1440.0f - work->pos.y) / 1440.0f;
     }
-    Hu3DModelScaleSet(obj->model[1], work->unk18, 1.0f, work->unk18);
-    if (work->unk14 & 2) {
-        work->pos.x = sindf(angles->angle[D_8010A200_dorrie_dip]) * 450.0f;
+    Hu3DModelScaleSet(obj->model[1], work->shadowScale, 1.0f, work->shadowScale);
+    if (work->flags & DIP_BOWSER_ON_RAFT) {
+        work->pos.x = sindf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
         work->pos.y = 50.0f;
-        work->pos.z = cosdf(angles->angle[D_8010A200_dorrie_dip]) * 450.0f;
-        work->unk10 = angles->angle[D_8010A200_dorrie_dip];
+        work->pos.z = cosdf(angles->angle[dorrieDip_BowserRaft]) * 450.0f;
+        work->rotY = angles->angle[dorrieDip_BowserRaft];
     }
-    if (work->unk14 & 1) {
-        work->pos.y += work->unk0C;
-        work->unk0C -= 3.0f;
-        work->unk10 = angles->angle[D_8010A200_dorrie_dip];
+    if (work->flags & DIP_BOWSER_FALLING) {
+        work->pos.y += work->fallSpeed;
+        work->fallSpeed -= 3.0f;
+        work->rotY = angles->angle[dorrieDip_BowserRaft];
         if (work->pos.y <= 60.0f) {
             work->pos.y = 60.0f;
-            work->unk14 &= ~1;
-            work->unk14 |= 2;
+            work->flags &= ~DIP_BOWSER_FALLING;
+            work->flags |= DIP_BOWSER_ON_RAFT;
         }
     }
-    if (work->unk14 & 4) {
-        work->pos.x = base->pos.x;
-        work->pos.y = base->pos.y + 60.0f;
-        work->pos.z = base->pos.z;
-        work->unk1C = base->pos.y + 30.0f;
+    if (work->flags & DIP_BOWSER_GRABBED) {
+        work->pos.x = base->mouth.x;
+        work->pos.y = base->mouth.y + 60.0f;
+        work->pos.z = base->mouth.z;
+        work->shadowY = base->mouth.y + 30.0f;
     }
 }
 
-void func_80108128_dorrie_dip(void) {
-    func_80108128_dorrie_dip_ObjData *temp_data = D_8010A234_dorrie_dip->data;
+// Start Baby Bowser falling onto the raft.
+void dorrieDip_BowserDrop(void) {
+    DorrieDipBowserWork *temp_data = dorrieDip_BowserObj->data;
 
-    temp_data->unk14 |= 1;
-    temp_data->unk0C = 0.0f;
+    temp_data->flags |= DIP_BOWSER_FALLING;
+    temp_data->fallSpeed = 0.0f;
 }
 
-void func_80108148_dorrie_dip(void) {
-    omAddPrcObj(func_80108174_dorrie_dip, 80, 0, 0);
+// Start the items and Baby Bowser falling.
+void dorrieDip_DropStart(void) {
+    omAddPrcObj(dorrieDip_DropProc, 80, 0, 0);
 }
 
-void func_80108174_dorrie_dip(void) {
-    func_80107D08_dorrie_dip();
+// Drop the items, then Baby Bowser.
+void dorrieDip_DropProc(void) {
+    dorrieDip_ItemsDrop();
     HuPrcSleep(0x1E);
-    func_80108128_dorrie_dip();
+    dorrieDip_BowserDrop();
     omDelPrcObj(NULL);
 }
 
-void func_801081A8_dorrie_dip(void) {
-    omAddPrcObj(func_801081D4_dorrie_dip, 80, 0, 0);
+// Start Baby Bowser's reaction to the dip.
+void dorrieDip_BowserReactStart(void) {
+    omAddPrcObj(dorrieDip_BowserReactProc, 80, 0, 0);
 }
 
-void func_801081D4_dorrie_dip(void) {
-    func_80108128_dorrie_dip_ObjData *work = D_8010A234_dorrie_dip->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
+// Laugh if picked up, else jump away off the raft.
+void dorrieDip_BowserReactProc(void) {
+    DorrieDipBowserWork *work = dorrieDip_BowserObj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
     f32 radius;
     f32 speed;
     s32 falling;
 
-    work->unk14 &= ~2;
-    if (D_8010A220_dorrie_dip == D_8010A200_dorrie_dip) {
-        while (work->unk10 != 0.0f) {
-            work->unk10 += 9.0f;
-            if (work->unk10 >= 360.0f) {
-                work->unk10 = 0.0f;
+    work->flags &= ~DIP_BOWSER_ON_RAFT;
+    if (dorrieDip_GrabbedRaft == dorrieDip_BowserRaft) {
+        while (work->rotY != 0.0f) {
+            work->rotY += 9.0f;
+            if (work->rotY >= 360.0f) {
+                work->rotY = 0.0f;
             }
             HuPrcVSleep();
         }
-        Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
-        Hu3DMotionAttrChange(D_8010A234_dorrie_dip->model[0], 2, 2);
+        Hu3DMotionCopy(dorrieDip_BowserObj->model[0], dorrieDip_BowserObj->motion[1]);
+        Hu3DMotionAttrChange(dorrieDip_BowserObj->model[0], 2, 2);
         HuAudFXPlay(0x4E2);
         omDelPrcObj(NULL);
     }
     radius = 450.0f;
     speed = 90.0f;
     falling = 0;
-    work->unk10 = angles->angle[D_8010A200_dorrie_dip];
-    Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
+    work->rotY = angles->angle[dorrieDip_BowserRaft];
+    Hu3DMotionCopy(dorrieDip_BowserObj->model[0], dorrieDip_BowserObj->motion[1]);
     do {
-        work->pos.x = radius * sindf(angles->angle[D_8010A200_dorrie_dip]);
+        work->pos.x = radius * sindf(angles->angle[dorrieDip_BowserRaft]);
         work->pos.y += speed;
         speed -= 10.0f;
         radius += 30.0f;
@@ -917,77 +938,81 @@ void func_801081D4_dorrie_dip(void) {
             work->pos.y = 80.0f;
             if (falling == 0) {
                 falling = 1;
-                Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[2]);
-                Hu3DMotionAttrChange(D_8010A234_dorrie_dip->model[0], 2, 2);
+                Hu3DMotionCopy(dorrieDip_BowserObj->model[0], dorrieDip_BowserObj->motion[2]);
+                Hu3DMotionAttrChange(dorrieDip_BowserObj->model[0], 2, 2);
             }
         }
-        work->pos.z = radius * cosdf(angles->angle[D_8010A200_dorrie_dip]);
+        work->pos.z = radius * cosdf(angles->angle[dorrieDip_BowserRaft]);
         HuPrcVSleep();
     } while (radius < 1050.0f);
     omDelPrcObj(NULL);
 }
 
-void func_80108458_dorrie_dip(void) {
-    omAddPrcObj(func_80108484_dorrie_dip, 80, 0, 0);
+// Start the end for running out of time.
+void dorrieDip_TimeUpStart(void) {
+    omAddPrcObj(dorrieDip_TimeUpProc, 80, 0, 0);
 }
 
-const DorrieMotTbl D_8010A094_dorrie_dip = { { 0, 0, 0, 0, 0, 0, 0, 0 } };
+const DorrieMotTbl dorrieDip_IdleMots = { { 0, 0, 0, 0, 0, 0, 0, 0 } };
 
-const DorrieMotTbl D_8010A0B4_dorrie_dip = { { 4, 4, 4, 4, 4, 4, 4, 4 } };
+const DorrieMotTbl dorrieDip_JumpMots = { { 4, 4, 4, 4, 4, 4, 4, 4 } };
 
-const DorrieMotTbl D_8010A0D4_dorrie_dip = { { 31, 31, 31, 31, 31, 31, 31, 31 } };
+const DorrieMotTbl dorrieDip_PoundMots = { { 31, 31, 31, 31, 31, 31, 31, 31 } };
 
-const DorrieMotTbl D_8010A0F4_dorrie_dip = { { 54, 54, 54, 54, 54, 54, 54, 54 } };
+const DorrieMotTbl dorrieDip_LoseMots = { { 54, 54, 54, 54, 54, 54, 54, 54 } };
 
-const DorrieMotTbl D_8010A114_dorrie_dip = { { 53, 53, 53, 53, 53, 53, 53, 53 } };
+const DorrieMotTbl dorrieDip_WinMots = { { 53, 53, 53, 53, 53, 53, 53, 53 } };
 
-const DorrieMotTbl D_8010A134_dorrie_dip = { { 15, 15, 15, 15, 15, 15, 15, 15 } };
+const DorrieMotTbl dorrieDip_LandMots = { { 15, 15, 15, 15, 15, 15, 15, 15 } };
 
-const DorrieMotTbl D_8010A154_dorrie_dip = { { 6, 6, 6, 6, 6, 6, 6, 6 } };
+const DorrieMotTbl dorrieDip_FallMots = { { 6, 6, 6, 6, 6, 6, 6, 6 } };
 
-const DorrieMotTbl D_8010A174_dorrie_dip = { { 156, 156, 156, 156, 156, 156, 156, 156 } };
+const DorrieMotTbl dorrieDip_TurnMots = { { 156, 156, 156, 156, 156, 156, 156, 156 } };
 
-const DorrieDipFileTable D_8010A194_dorrie_dip = { { 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60 } };
+const DorrieDipFileTable dorrieDip_ItemFiles = { { 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60 } };
 
-void func_80108484_dorrie_dip(void) {
-    func_80108128_dorrie_dip_ObjData *work = D_8010A234_dorrie_dip->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
+// Clear the rafts and let Baby Bowser gloat.
+void dorrieDip_TimeUpProc(void) {
+    DorrieDipBowserWork *work = dorrieDip_BowserObj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
     s32 i;
     f32 speed;
 
     for (i = 0; i < 6; i++) {
-        angles->flags[i] &= ~1;
-        Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[i + 6], 4, 4);
-        if (i != D_8010A200_dorrie_dip) {
-            func_80108EA0_dorrie_dip(i);
+        angles->flags[i] &= ~DIP_RAFT_TURNING;
+        Hu3DModelAttrChange(dorrieDip_RaftsObj->model[i + 6], 4, 4);
+        if (i != dorrieDip_BowserRaft) {
+            dorrieDip_RaftVanish(i);
         }
     }
-    Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 1, 1);
-    func_801096F0_dorrie_dip();
-    work->unk14 &= ~2;
-    speed = work->unk10 >= 180.0 ? 9.0f : -9.0f;
-    while (work->unk10 != 0.0f) {
-        work->unk10 += speed;
-        if (work->unk10 >= 360.0f) {
-            work->unk10 = 0.0f;
+    Hu3DMotionAttrChange(dorrieDip_LakeObj->model[1], 1, 1);
+    dorrieDip_SparkleStart();
+    work->flags &= ~DIP_BOWSER_ON_RAFT;
+    speed = work->rotY >= 180.0 ? 9.0f : -9.0f;
+    while (work->rotY != 0.0f) {
+        work->rotY += speed;
+        if (work->rotY >= 360.0f) {
+            work->rotY = 0.0f;
         }
-        if (work->unk10 < 0.0f) {
-            work->unk10 = 0.0f;
+        if (work->rotY < 0.0f) {
+            work->rotY = 0.0f;
         }
         HuPrcVSleep();
     }
-    Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
-    Hu3DMotionAttrChange(D_8010A234_dorrie_dip->model[0], 2, 2);
+    Hu3DMotionCopy(dorrieDip_BowserObj->model[0], dorrieDip_BowserObj->motion[1]);
+    Hu3DMotionAttrChange(dorrieDip_BowserObj->model[0], 2, 2);
     omDelPrcObj(NULL);
 }
 
-void func_80108678_dorrie_dip(void) {
-    omAddPrcObj(func_801086A4_dorrie_dip, 80, 0, 0);
+// Start waiting for the player's A press.
+void dorrieDip_WaitButtonStart(void) {
+    omAddPrcObj(dorrieDip_WaitButtonProc, 80, 0, 0);
 }
 
-void func_801086A4_dorrie_dip(void) {
+// Wait for the player to press A; the result is not used.
+void dorrieDip_WaitButtonProc(void) {
     while (TRUE) {
-        if (D_800D5558_main[D_8010A1FC_dorrie_dip] & 0x8000) {
+        if (D_800D5558_main[dorrieDip_PlayerNo] & 0x8000) {
             break;
         }
         HuPrcVSleep();
@@ -995,13 +1020,15 @@ void func_801086A4_dorrie_dip(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80108700_dorrie_dip(void) {
-    omAddPrcObj(func_8010872C_dorrie_dip, 80, 0, 0);
+// Start the countdown.
+void dorrieDip_TimerStart(void) {
+    omAddPrcObj(dorrieDip_TimerProc, 80, 0, 0);
 }
 
 void GMesPosSet(s16, f32, f32);
 
-void func_8010872C_dorrie_dip(void) {
+// Count 10 seconds and end the turn if there was no ground pound.
+void dorrieDip_TimerProc(void) {
     s32 sec = 10;
     s32 frames = 30;
 
@@ -1017,8 +1044,8 @@ void func_8010872C_dorrie_dip(void) {
             break;
         }
     } while (sec > 0);
-    if (D_8010A1F8_dorrie_dip == 0) {
-        D_8010A1F8_dorrie_dip = 2;
+    if (dorrieDip_TurnState == DIP_TURN_WAITING) {
+        dorrieDip_TurnState = DIP_TURN_TIME_UP;
         MgFlowStateSet(3);
     }
     GMesTimerEnd();
@@ -1026,39 +1053,40 @@ void func_8010872C_dorrie_dip(void) {
 }
 
 
-typedef struct DorrieDipDorrieWork {
+typedef struct DorrieDipLakeWork {
     /* 0x00 */ char unk00[3];
     /* 0x03 */ u8 unk03;
     /* 0x04 */ u8 unk04;
     /* 0x05 */ char unk05[3];
     /* 0x08 */ f32 unk08;
     /* 0x0C */ char unk0C[0xA8];
-} DorrieDipDorrieWork; // sizeof 0xB4
+} DorrieDipLakeWork; // sizeof 0xB4
 
-extern f32 D_8010A1F0_dorrie_dip;
+extern f32 dorrieDip_LakeUnused;
 extern omObjData *D_800EC1C0_minigame[];
-void func_8010898C_dorrie_dip(omObjData *obj);
+void dorrieDip_LakeUpdate(omObjData *obj);
 void MgStageObjSet(u16);
 void MgObjFlagSet(omObjData *, s32, f32);
 
-void func_80108800_dorrie_dip(void) {
-    omObjData *obj = omAddObj(0xFF, 4, 0, -1, func_8010898C_dorrie_dip);
-    DorrieDipDorrieWork *work;
+// Create the lake, its effects and Dorrie's head as the floor.
+void dorrieDip_LakeCreate(void) {
+    omObjData *obj = omAddObj(0xFF, 4, 0, -1, dorrieDip_LakeUpdate);
+    DorrieDipLakeWork *work;
 
-    D_8010A224_dorrie_dip = obj;
-    work = HuMemAllocTag(sizeof(DorrieDipDorrieWork), 31000);
+    dorrieDip_LakeObj = obj;
+    work = HuMemAllocTag(sizeof(DorrieDipLakeWork), 31000);
     obj->data = work;
     obj->model[0] = ModelRead(0x5F0000, 0x699);
     obj->model[1] = ModelRead(0x5F0001, 0x699);
     obj->model[2] = ModelRead(0x5F0003, 0x699);
     obj->model[3] = ModelRead(0x5F0004, 0x699);
-    D_8010A1F0_dorrie_dip = 1.0f;
+    dorrieDip_LakeUnused = 1.0f;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     MgStageObjSet(D_800EBE28_minigame);
     D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
-    memset(obj->data, 0, sizeof(DorrieDipDorrieWork));
+    memset(obj->data, 0, sizeof(DorrieDipLakeWork));
     work->unk03 = 1;
     work->unk08 = 0.5f;
     work->unk04 = 0;
@@ -1066,21 +1094,23 @@ void func_80108800_dorrie_dip(void) {
     Hu3DMotionAttrChange(obj->model[1], 8, 8);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     omSetTra(obj, 0.0f, 13.0f, 0.0f);
-    D_8010A244_dorrie_dip = 0.0f;
+    dorrieDip_BobAngle = 0.0f;
 }
 
 
-void func_8010898C_dorrie_dip(omObjData *obj) {
-    D_8010A22C_dorrie_dip = sindf(D_8010A244_dorrie_dip) * 10.0f - 10.0f;
-    D_8010A244_dorrie_dip += 5.0f;
-    if (D_8010A244_dorrie_dip >= 360.0f) {
-        D_8010A244_dorrie_dip -= 360.0f;
+// Bob the water and the rafts.
+void dorrieDip_LakeUpdate(omObjData *obj) {
+    dorrieDip_WaterHeight = sindf(dorrieDip_BobAngle) * 10.0f - 10.0f;
+    dorrieDip_BobAngle += 5.0f;
+    if (dorrieDip_BobAngle >= 360.0f) {
+        dorrieDip_BobAngle -= 360.0f;
     }
-    HmfModelData[obj->model[1]].pos.y = D_8010A22C_dorrie_dip;
-    HmfModelData[obj->model[3]].pos.y = D_8010A22C_dorrie_dip + 5.0f;
+    HmfModelData[obj->model[1]].pos.y = dorrieDip_WaterHeight;
+    HmfModelData[obj->model[3]].pos.y = dorrieDip_WaterHeight + 5.0f;
 }
 
-void func_80108A74_dorrie_dip(s16 model, char *name, s16 part, Vec *out) {
+// World position of a named part of a model.
+void dorrieDip_PartPosGet(s16 model, char *name, s16 part, Vec *out) {
     f32 xform[4][4];
     f32 world[4][4];
     f32 local[4][4];
@@ -1098,23 +1128,24 @@ void func_80108A74_dorrie_dip(s16 model, char *name, s16 part, Vec *out) {
     out->z = world[0][2] + world[1][2] + world[2][2] + world[3][2];
 }
 
-void func_80108C6C_dorrie_dip(omObjData *);
-extern omObjData *D_8010A248_dorrie_dip;
-typedef struct DorrieDip8B98Work {
+void dorrieDip_PuffsUpdate(omObjData *);
+extern omObjData *dorrieDip_PuffsObj;
+typedef struct DorrieDipPuffsWork {
     /* 0x00 */ f32 x[6];
     /* 0x18 */ f32 y[6];
     /* 0x30 */ f32 z[6];
-    /* 0x48 */ s32 unk48[6];
-} DorrieDip8B98Work;
+    /* 0x48 */ s32 flags[6];
+} DorrieDipPuffsWork;
 
-void func_80108B98_dorrie_dip(void) {
+// Create the six puffs.
+void dorrieDip_PuffsCreate(void) {
     s32 tag = 0xA3D;
     omObjData *obj;
-    DorrieDip8B98Work *work;
+    DorrieDipPuffsWork *work;
     s32 i;
 
-    obj = omAddObj(255, 6, 0, -1, func_80108C6C_dorrie_dip);
-    D_8010A248_dorrie_dip = obj;
+    obj = omAddObj(255, 6, 0, -1, dorrieDip_PuffsUpdate);
+    dorrieDip_PuffsObj = obj;
     work = obj->data = HuMemAllocTag(0x60, 31000);
     for (i = 0; i < 6; i++) {
         if (i == 0) {
@@ -1122,13 +1153,14 @@ void func_80108B98_dorrie_dip(void) {
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
         }
-        work->unk48[i] = 0;
+        work->flags[i] = 0;
     }
 }
 
-void func_80108C6C_dorrie_dip(omObjData *obj) {
-    DorrieDip8B98Work *work = obj->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
+// Keep the puffs on the rafts and hide finished ones.
+void dorrieDip_PuffsUpdate(omObjData *obj) {
+    DorrieDipPuffsWork *work = obj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
     s32 i;
     f32 x;
     f32 z;
@@ -1148,61 +1180,64 @@ void func_80108C6C_dorrie_dip(omObjData *obj) {
             Hu3DModelRotSet(obj->model[i], CRot.x, 0.0f, 0.0f);
             Hu3DModelScaleSet(obj->model[i], 1.5f, 1.5f, 1.5f);
         }
-        if (work->unk48[i] & 1) {
+        if (work->flags[i] & 1) {
             if (D_800CCF58_main[HmfModelData[obj->model[i]].unk02].unk02 <= HmfModelData[obj->model[i]].unk40) {
                 Hu3DModelAttrChange(obj->model[i], 4, 4);
-                work->unk48[i] &= ~1;
+                work->flags[i] &= ~1;
             }
         }
     }
 }
 
-void func_80108EA0_dorrie_dip(s32 index) {
-    DorrieDip8B98Work *effect = D_8010A248_dorrie_dip->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
-    DorrieDipFishWork *fish = D_8010A23C_dorrie_dip->data;
-    DorrieDipWork *base = D_8010A238_dorrie_dip->data;
+// Remove a raft and its item in a puff.
+void dorrieDip_RaftVanish(s32 index) {
+    DorrieDipPuffsWork *effect = dorrieDip_PuffsObj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
+    DorrieDipItemsWork *fish = dorrieDip_ItemsObj->data;
+    DorrieDipHeadWork *base = dorrieDip_DorrieObj->data;
     s32 slot;
     s32 i;
     f32 x;
     f32 z;
 
-    Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[index], 4, 4);
-    Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[index + 6], 4, 4);
+    Hu3DModelAttrChange(dorrieDip_RaftsObj->model[index], 4, 4);
+    Hu3DModelAttrChange(dorrieDip_RaftsObj->model[index + 6], 4, 4);
     slot = -1;
     for (i = 0; i < 5; i++) {
-        if (fish->slot[i] == index) {
+        if (fish->raft[i] == index) {
             slot = i;
         }
     }
     if (slot != -1) {
-        if (index != D_8010A220_dorrie_dip) {
-            Hu3DModelAttrChange(D_8010A23C_dorrie_dip->model[slot], 4, 4);
+        if (index != dorrieDip_GrabbedRaft) {
+            Hu3DModelAttrChange(dorrieDip_ItemsObj->model[slot], 4, 4);
         }
-        Hu3DModelAttrChange(D_8010A23C_dorrie_dip->model[slot + 5], 4, 4);
+        Hu3DModelAttrChange(dorrieDip_ItemsObj->model[slot + 5], 4, 4);
     }
     x = sindf(angles->angle[index]) * 450.0f;
     z = cosdf(angles->angle[index]) * 450.0f;
     effect->x[index] = x;
     effect->y[index] = 50.0f;
     effect->z[index] = z;
-    if (index == D_8010A220_dorrie_dip) {
-        effect->x[index] = base->pos.x;
-        effect->y[index] = base->pos.y;
-        effect->z[index] = base->pos.z;
+    if (index == dorrieDip_GrabbedRaft) {
+        effect->x[index] = base->mouth.x;
+        effect->y[index] = base->mouth.y;
+        effect->z[index] = base->mouth.z;
     }
-    angles->flags[index] &= ~1;
-    effect->unk48[index] |= 1;
-    Hu3DModelAttrChange(D_8010A248_dorrie_dip->model[index], 4, 0);
-    Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 1, 1);
+    angles->flags[index] &= ~DIP_RAFT_TURNING;
+    effect->flags[index] |= 1;
+    Hu3DModelAttrChange(dorrieDip_PuffsObj->model[index], 4, 0);
+    Hu3DMotionAttrChange(dorrieDip_LakeObj->model[1], 1, 1);
 }
 
-void func_801090C4_dorrie_dip(void) {
-    omAddPrcObj(func_801090F0_dorrie_dip, 80, 0, 0);
+// Start the character's reaction.
+void dorrieDip_ResultStart(void) {
+    omAddPrcObj(dorrieDip_ResultProc, 80, 0, 0);
 }
 
-void func_801090F0_dorrie_dip(void) {
-    DorriePlayerWork *work = D_800EC598_minigame[0]->data;
+// The character turns and cheers or sulks.
+void dorrieDip_ResultProc(void) {
+    DorrieDipCharaWork *work = D_800EC598_minigame[0]->data;
     s32 i;
 
     MgPlayerMotionForce(D_800EC598_minigame[0], 0x26);
@@ -1210,9 +1245,9 @@ void func_801090F0_dorrie_dip(void) {
         work->rotY = i * 90.0f / 10.0f + 270.0f;
         HuPrcVSleep();
     }
-    if (D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 0x11) {
+    if (dorrieDip_GrabbedRaft != -1 && dorrieDip_RaftItems[dorrieDip_GrabbedRaft] != DIP_ITEM_BOWSER) {
         MgPlayerMotionForce(D_800EC598_minigame[0], 0xD);
-        Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[4]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[4]].unk02, 0, 10, 0);
         CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x35);
         for (i = 0; i < 60; i++) {
             HuPrcVSleep();
@@ -1220,20 +1255,22 @@ void func_801090F0_dorrie_dip(void) {
         HuAudFXPlay(0x4E4);
     } else {
         MgPlayerMotionForce(D_800EC598_minigame[0], 0xE);
-        if (D_8010A220_dorrie_dip == -1) {
-            Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[3]].unk02, 0, 10, 0);
+        if (dorrieDip_GrabbedRaft == -1) {
+            Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[3]].unk02, 0, 10, 0);
         }
     }
     omDelPrcObj(NULL);
 }
 
-void func_801092E0_dorrie_dip(void) {
-    omAddPrcObj(func_8010930C_dorrie_dip, 80, 0, 0);
+// Start the item's flight to the player.
+void dorrieDip_ItemFlyStart(void) {
+    omAddPrcObj(dorrieDip_ItemFlyProc, 80, 0, 0);
 }
 
-void func_8010930C_dorrie_dip(void) {
-    DorrieDipFishWork *work;
-    DorrieDipWork *base;
+// The item arcs from Dorrie's mouth to the player.
+void dorrieDip_ItemFlyProc(void) {
+    DorrieDipItemsWork *work;
+    DorrieDipHeadWork *base;
     s32 index;
     s32 i;
     f32 stepX;
@@ -1242,31 +1279,31 @@ void func_8010930C_dorrie_dip(void) {
     f32 angle;
 
     HuAudFXPlay(0x19);
-    work = D_8010A23C_dorrie_dip->data;
-    base = D_8010A238_dorrie_dip->data;
-    D_8010A1FA_dorrie_dip = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    work = dorrieDip_ItemsObj->data;
+    base = dorrieDip_DorrieObj->data;
+    dorrieDip_ItemSprite = HuParticleEmitterCreate(0xB0004, 0x6A9);
     index = -1;
     for (i = 0; i < 5; i++) {
-        if (work->slot[i] == D_8010A220_dorrie_dip) {
+        if (work->raft[i] == dorrieDip_GrabbedRaft) {
             index = i;
         }
     }
     if (index == -1) {
         osSyncPrintf("!!\n");
     }
-    work->flags[index] &= ~4;
-    work->flags[index] &= ~1;
-    work->flags[index] |= 8;
-    stepX = D_800EC598_minigame[0]->trans.x - base->pos.x;
-    stepZ = D_800EC598_minigame[0]->trans.z - base->pos.z;
-    y = work->dist[index];
+    work->flags[index] &= ~DIP_ITEM_GRABBED;
+    work->flags[index] &= ~DIP_ITEM_ON_RAFT;
+    work->flags[index] |= DIP_ITEM_FLYING;
+    stepX = D_800EC598_minigame[0]->trans.x - base->mouth.x;
+    stepZ = D_800EC598_minigame[0]->trans.z - base->mouth.z;
+    y = work->y[index];
     for (i = 0; i < 30; i++) {
         work->x[index] += stepX / 30.0f;
         angle = i * 180.0f / 30.0f;
-        work->unk8C[index] = sindf(angle) * 400.0f + y;
+        work->bobY[index] = sindf(angle) * 400.0f + y;
         if (angle > 90.0f) {
-            if (work->unk8C[index] < D_800EC598_minigame[0]->trans.y + 300.0f) {
-                work->unk8C[index] = D_800EC598_minigame[0]->trans.y + 300.0f;
+            if (work->bobY[index] < D_800EC598_minigame[0]->trans.y + 300.0f) {
+                work->bobY[index] = D_800EC598_minigame[0]->trans.y + 300.0f;
             }
         }
         work->z[index] += stepZ / 30.0f;
@@ -1275,17 +1312,18 @@ void func_8010930C_dorrie_dip(void) {
     omDelPrcObj(NULL);
 }
 
-void func_801095FC_dorrie_dip(omObjData *);
-extern omObjData *D_8010A24C_dorrie_dip;
+void dorrieDip_SparklesUpdate(omObjData *);
+extern omObjData *dorrieDip_SparklesObj;
 
-void func_80109520_dorrie_dip(void) {
+// Create the water sparkles.
+void dorrieDip_SparklesCreate(void) {
     s32 tag = 0x69D;
     omObjData *obj;
     s32 *flags;
     s32 i;
 
-    obj = omAddObj(255, 9, 0, -1, func_801095FC_dorrie_dip);
-    D_8010A24C_dorrie_dip = obj;
+    obj = omAddObj(255, 9, 0, -1, dorrieDip_SparklesUpdate);
+    dorrieDip_SparklesObj = obj;
     flags = obj->data = HuMemAllocTag(0x24, 31000);
     for (i = 0; i < 9; i++) {
         if (i == 0) {
@@ -1295,10 +1333,11 @@ void func_80109520_dorrie_dip(void) {
         }
         flags[i] = 0;
     }
-    D_8010A250_dorrie_dip = 0;
+    dorrieDip_SparkleFlags = 0;
 }
 
-void func_801095FC_dorrie_dip(omObjData *obj) {
+// Hide finished sparkles.
+void dorrieDip_SparklesUpdate(omObjData *obj) {
     s32 *flags = obj->data;
     s32 i;
 
@@ -1312,16 +1351,19 @@ void func_801095FC_dorrie_dip(omObjData *obj) {
     }
 }
 
-void func_801096F0_dorrie_dip(void) {
-    omAddPrcObj(func_80109738_dorrie_dip, 80, 0, 0);
+// Start the random sparkles.
+void dorrieDip_SparkleStart(void) {
+    omAddPrcObj(dorrieDip_SparkleProc, 80, 0, 0);
 }
 
-void func_8010971C_dorrie_dip(void) {
-    D_8010A250_dorrie_dip &= ~2;
+// Stop the random sparkles.
+void dorrieDip_SparkleStop(void) {
+    dorrieDip_SparkleFlags &= ~2;
 }
 
-void func_80109738_dorrie_dip(void) {
-    s32 *flags = D_8010A24C_dorrie_dip->data;
+// Show a sparkle at a random spot now and then.
+void dorrieDip_SparkleProc(void) {
+    s32 *flags = dorrieDip_SparklesObj->data;
     s32 index;
     s32 i;
     s32 angle;
@@ -1329,8 +1371,8 @@ void func_80109738_dorrie_dip(void) {
     f32 x;
     f32 z;
 
-    D_8010A250_dorrie_dip |= 2;
-    while (D_8010A250_dorrie_dip & 2) {
+    dorrieDip_SparkleFlags |= 2;
+    while (dorrieDip_SparkleFlags & 2) {
         if ((rand8() & 0xF) == 0) {
             index = -1;
             for (i = 0; i < 9; i++) {
@@ -1346,12 +1388,12 @@ void func_80109738_dorrie_dip(void) {
                 x = dist * sindf(angle);
                 z = dist * cosdf(angle);
                 if (index == 0) {
-                    omSetTra(D_8010A24C_dorrie_dip, x, 0.0f, z);
+                    omSetTra(dorrieDip_SparklesObj, x, 0.0f, z);
                 } else {
-                    Hu3DModelPosSet(D_8010A24C_dorrie_dip->model[index], x, 0.0f, z);
+                    Hu3DModelPosSet(dorrieDip_SparklesObj->model[index], x, 0.0f, z);
                 }
-                Hu3DModelAttrChange(D_8010A24C_dorrie_dip->model[index], 4, 0);
-                Hu3DMotionTimeSet(D_8010A24C_dorrie_dip->model[index], 0.0f);
+                Hu3DModelAttrChange(dorrieDip_SparklesObj->model[index], 4, 0);
+                Hu3DMotionTimeSet(dorrieDip_SparklesObj->model[index], 0.0f);
             }
         }
         HuPrcVSleep();
@@ -1359,7 +1401,8 @@ void func_80109738_dorrie_dip(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80109978_dorrie_dip(void) {
+// Pick the raft a CPU player aims for.
+void dorrieDip_CpuChoose(void) {
     s32 roll;
     s32 kind;
     s32 total;
@@ -1378,47 +1421,48 @@ void func_80109978_dorrie_dip(void) {
     }
     slot = 0;
     for (i = 0; i < 6; i++) {
-        if (D_8010A208_dorrie_dip[i] == kind) {
+        if (dorrieDip_RaftItems[i] == kind) {
             slot = i;
         }
     }
     roll = (u8)((rand8() & 0xFF) % 100);
-    switch (GwPlayer[D_8010A1FC_dorrie_dip].cpu_difficulty) {
+    switch (GwPlayer[dorrieDip_PlayerNo].cpu_difficulty) {
         case 0:
             if (roll < 20) {
-                slot = D_8010A200_dorrie_dip;
+                slot = dorrieDip_BowserRaft;
             }
             break;
         case 1:
             if (roll < 15) {
-                slot = D_8010A200_dorrie_dip;
+                slot = dorrieDip_BowserRaft;
             }
             break;
         case 2:
             if (roll < 10) {
-                slot = D_8010A200_dorrie_dip;
+                slot = dorrieDip_BowserRaft;
             }
             break;
         case 3:
             if (roll < 5) {
-                slot = D_8010A200_dorrie_dip;
+                slot = dorrieDip_BowserRaft;
             }
             break;
     }
-    D_8010A254_dorrie_dip.timer = 8;
-    D_8010A254_dorrie_dip.index = slot;
-    D_8010A254_dorrie_dip.active = 0;
+    dorrieDip_CpuPlan.timer = 8;
+    dorrieDip_CpuPlan.index = slot;
+    dorrieDip_CpuPlan.active = 0;
 }
 
-void func_80109C14_dorrie_dip(omObjData *);
-void func_80109B28_dorrie_dip(void) {
+void dorrieDip_SpraysUpdate(omObjData *);
+// Create the water sprays behind the rafts.
+void dorrieDip_SpraysCreate(void) {
     s32 tag = 0x6BD;
     omObjData *obj;
-    DorrieDipFishData *work;
+    DorrieDipSpraysWork *work;
     s32 i;
 
-    obj = omAddObj(255, 6, 0, -1, func_80109C14_dorrie_dip);
-    D_8010A260_dorrie_dip = obj;
+    obj = omAddObj(255, 6, 0, -1, dorrieDip_SpraysUpdate);
+    dorrieDip_SpraysObj = obj;
     work = obj->data = HuMemAllocTag(0x78, 31000);
     for (i = 0; i < 6; i++) {
         if (i == 0) {
@@ -1431,9 +1475,10 @@ void func_80109B28_dorrie_dip(void) {
     }
 }
 
-void func_80109C14_dorrie_dip(omObjData *obj) {
-    DorrieDipFishData *work = obj->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
+// Keep the sprays with their rafts and shrink them as the rafts slow.
+void dorrieDip_SpraysUpdate(omObjData *obj) {
+    DorrieDipSpraysWork *work = obj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -1447,43 +1492,45 @@ void func_80109C14_dorrie_dip(omObjData *obj) {
             Hu3DModelScaleSet(obj->model[i], work->scaleX[i], 1.0f, 1.0f);
         }
         if (work->flags[i] & 1) {
-            work->scaleX[i] = (4.8f - angles->unk30[i]) / 4.8f;
+            work->scaleX[i] = (4.8f - angles->speed[i]) / 4.8f;
             if (work->scaleX[i] == 0.0f) {
                 Hu3DModelAttrChange(obj->model[i], 4, 4);
                 work->flags[i] &= ~1;
             }
         }
         work->x[i] = sindf(angles->angle[i]) * 450.0f;
-        work->y[i] = D_8010A22C_dorrie_dip;
+        work->y[i] = dorrieDip_WaterHeight;
         work->z[i] = cosdf(angles->angle[i]) * 450.0f;
     }
 }
 
-void func_80109E1C_dorrie_dip(s32 index) {
-    DorrieDipFishData *fish = D_8010A260_dorrie_dip->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
+// Start one raft's spray.
+void dorrieDip_SprayStart(s32 index) {
+    DorrieDipSpraysWork *fish = dorrieDip_SpraysObj->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
 
     fish->flags[index] |= 1;
     fish->x[index] = sindf(angles->angle[index]) * 450.0f;
-    fish->y[index] = D_8010A22C_dorrie_dip;
+    fish->y[index] = dorrieDip_WaterHeight;
     fish->z[index] = cosdf(angles->angle[index]) * 450.0f;
-    Hu3DModelAttrChange(D_8010A260_dorrie_dip->model[index], 4, 0);
-    Hu3DMotionAttrChange(D_8010A260_dorrie_dip->model[index], 2, 2);
+    Hu3DModelAttrChange(dorrieDip_SpraysObj->model[index], 4, 0);
+    Hu3DMotionAttrChange(dorrieDip_SpraysObj->model[index], 2, 2);
 }
 
-void func_80109F00_dorrie_dip(void) {
-    DorriePlayerWork *work = D_800EC598_minigame[0]->data;
-    DorrieDipAngleData *angles = D_8010A230_dorrie_dip->data;
+// Jump when the chosen raft comes round, then ground pound.
+void dorrieDip_CpuInput(void) {
+    DorrieDipCharaWork *work = D_800EC598_minigame[0]->data;
+    DorrieDipRaftsWork *angles = dorrieDip_RaftsObj->data;
 
-    if (D_8010A254_dorrie_dip.active == 0) {
-        if (angles->angle[D_8010A254_dorrie_dip.index] >= 175.0f && angles->angle[D_8010A254_dorrie_dip.index] < 185.0f) {
+    if (dorrieDip_CpuPlan.active == 0) {
+        if (angles->angle[dorrieDip_CpuPlan.index] >= 175.0f && angles->angle[dorrieDip_CpuPlan.index] < 185.0f) {
             D_800CDA7C_main[work->pad] |= 0x8000;
             D_800D5558_main[work->pad] |= 0x8000;
-            D_8010A254_dorrie_dip.active++;
+            dorrieDip_CpuPlan.active++;
         }
     }
-    if (D_8010A254_dorrie_dip.active != 0) {
-        if (--D_8010A254_dorrie_dip.timer == 0) {
+    if (dorrieDip_CpuPlan.active != 0) {
+        if (--dorrieDip_CpuPlan.timer == 0) {
             D_800CDA7C_main[work->pad] |= 0x2000;
             D_800D5558_main[work->pad] |= 0x2000;
         }

@@ -600,7 +600,7 @@ void Hu3DMtxCat(f32 *, f32 (*)[4], f32 (*)[4]);
 HuSprite_Unk84_Unk00_Struct *tidalToss_SprImageGet(s16 sprite, s16 index);
 
 // Build the water mesh once, then draw it with the waves.
-void tidalToss_WaterDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
+void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
     f32 mf2[4][4];
     f32 mf[4][4];
     Vtx_t save;
@@ -847,7 +847,7 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
     gDPSetAlphaDither(gfx++, G_AD_PATTERN);
     gDPSetBlendColor(gfx++, 0, 0, 0, 0);
     gDPSetAlphaCompare(gfx++, G_AC_THRESHOLD);
-    guMtxL2F(mf, (Mtx *)(arg1 + 0x40));
+    guMtxL2F(mf, (Mtx *)(camera + 0x40));
     Hu3DMtxTransApply((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);
     Hu3DMtxRotApply(mf, model->rot.x, model->rot.y, model->rot.z);
     Hu3DMtxScaleApply(mf, model->scale.x, model->scale.y, model->scale.z);
@@ -1147,10 +1147,10 @@ void tidalToss_PlayerInit(omObjData *obj) {
     tidalToss_InitNo++;
 }
 
-void MgPlayerFallSpeedSet(omObjData *arg0, f32 arg1);
-void MgPlayerRadiusSet(omObjData *arg0, f32 arg1);
-void MgPlayerHeightSet(omObjData *arg0, f32 arg1);
-void MgPlayerPunchReachSet(omObjData *arg0, f32 arg1);
+void MgPlayerFallSpeedSet(omObjData *obj, f32 value);
+void MgPlayerRadiusSet(omObjData *obj, f32 value);
+void MgPlayerHeightSet(omObjData *obj, f32 value);
+void MgPlayerPunchReachSet(omObjData *obj, f32 value);
 
 // Allocate and set up one player's work data.
 void tidalToss_PlayerWorkInit(omObjData *obj, u32 file, s32 index, u16 player, u16 attr) {

@@ -82,7 +82,8 @@ s32 Hu3DMotionBake(s32, s32);
 void Hu3DMotionBakeSet(s32, s32, s16);
 void HmfAnimHide(HmfData *);
 
-// Local initializers whose rodata gcc shares with thwompPull_SideCreate; copied as structs until that function is C.
+// Tables whose data gcc shares with initializers in thwompPull_SideCreate, so they are copied as
+// structs.
 typedef struct {
     f32 v[4];
 } ThwompF4;
@@ -270,9 +271,9 @@ const ThwompS8 thwompPull_ChrIndexTbl = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
 // Run the stages of the game, give the coins to the winners and leave the overlay.
 void thwompPull_GameUpdate(void) {
     s32 k;
-    ThwompF4 dx;
-    ThwompF4 dz;
-    ThwompS8 sp38;
+    ThwompF4 shiftX;
+    ThwompF4 shiftZ;
+    ThwompS8 chrFaceTbl;
     omObjData *obj;
     s32 i;
     s8 n;
@@ -362,13 +363,13 @@ void thwompPull_GameUpdate(void) {
                     } else if (thwompPull_WinJumpTimer > 0 && thwompPull_WinJumpTimer < 100) {
                         for (i = 0; i < thwompPull_WinSide * 2 + 1; i++) {
                             if (thwompPull_WinJumpTimer < 5) {
-                                dx = thwompPull_WinJumpShiftX;
-                                dz = thwompPull_WinJumpShiftZ;
+                                shiftX = thwompPull_WinJumpShiftX;
+                                shiftZ = thwompPull_WinJumpShiftZ;
 
-                                thwompPull_PlayerY[thwompPull_WinSide + i] += dx.v[thwompPull_WinSide + i] / 4.0;
-                                thwompPull_PlayerZ[thwompPull_WinSide + i] += dz.v[thwompPull_WinSide + i] / 4.0;
+                                thwompPull_PlayerY[thwompPull_WinSide + i] += shiftX.v[thwompPull_WinSide + i] / 4.0;
+                                thwompPull_PlayerZ[thwompPull_WinSide + i] += shiftZ.v[thwompPull_WinSide + i] / 4.0;
                                 if (thwompPull_WinSide == SIDE_TEAM && i == 0) {
-                                    thwompPull_PlayerZ[thwompPull_WinSide + i] = dz.v[thwompPull_WinSide + i];
+                                    thwompPull_PlayerZ[thwompPull_WinSide + i] = shiftZ.v[thwompPull_WinSide + i];
                                 }
                             }
                             thwompPull_WinX[i] += thwompPull_WinVelX[i];
@@ -406,10 +407,10 @@ void thwompPull_GameUpdate(void) {
                 }
             }
             if (D_800EB934_minigame != 0) {
-                sp38 = thwompPull_ChrIndexTbl;
+                chrFaceTbl = thwompPull_ChrIndexTbl;
 
                 if (thwompPull_WinSide == SIDE_SOLO) {
-                    HuCharTexAnimStart(thwompPull_SideObjs[0]->model[39], 1, sp38.v[thwompPull_Players[0]->chr],
+                    HuCharTexAnimStart(thwompPull_SideObjs[0]->model[39], 1, chrFaceTbl.v[thwompPull_Players[0]->chr],
                                        thwompPull_Players[0]->mouthAnim);
                     Hu3DMotionCopy(thwompPull_SideObjs[0]->model[39], thwompPull_SideObjs[0]->motion[9]);
                     Hu3DMotionAttrChange(thwompPull_SideObjs[0]->model[39], 3, 0);
@@ -417,7 +418,7 @@ void thwompPull_GameUpdate(void) {
                 } else if (thwompPull_WinSide == SIDE_TEAM) {
                     for (k = 0; k < 3; k++) {
                         HuCharTexAnimStart(thwompPull_TeamObj->model[k + 39], 1,
-                                           sp38.v[thwompPull_Players[k + 1]->chr], thwompPull_Players[k + 1]->mouthAnim);
+                                           chrFaceTbl.v[thwompPull_Players[k + 1]->chr], thwompPull_Players[k + 1]->mouthAnim);
                         Hu3DMotionCopy(thwompPull_TeamObj->model[k + 39], thwompPull_TeamObj->motion[k + 9]);
                         Hu3DMotionAttrChange(thwompPull_TeamObj->model[k + 39], 3, 0);
                         CharVoicePlayPanPlayer(thwompPull_Players[k + 1]->winVoice, -1, thwompPull_Players[k + 1]->playerNo);
@@ -552,7 +553,8 @@ void thwompPull_ViewUpdate(void) {
         Hu3DCamSetPerspective(0, 65.0f, 500.0f, 3000.0f);
         Hu3DCamSetPerspective(1, 65.0f, 500.0f, 3000.0f);
     }
-    // reading the side index through D_8010F564 keeps gcc from reusing this load below
+    // Reading thwompPull_WinSide as an offset from thwompPull_ShakeFrames keeps gcc from reusing this
+    // load below.
     if (thwompPull_ZoomRate > 0.0f && ((s8 *)&thwompPull_ShakeFrames)[2] < 2) {
         p = thwompPull_ZoomRate;
         inv = 1.0f - p;
@@ -808,7 +810,7 @@ void thwompPull_ViewDraw(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
 }
 
 // Draw callback: the middle bar with a head icon for how far each side has come.
-void thwompPull_ProgressDraw(Gfx **gfx, s32 arg1, s32 arg2) {
+void thwompPull_ProgressDraw(Gfx **unusedGfx, s32 unused1, s32 unused2) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
     s32 offset = 0;
@@ -902,17 +904,17 @@ void thwompPull_SoloSideInit(omObjData *obj) {
 }
 
 // Build the lane of the team.
-void thwompPull_TeamSideInit(omObjData *arg0) {
-    thwompPull_SideCreate(arg0, 1);
-    arg0->func = NULL;
+void thwompPull_TeamSideInit(omObjData *obj) {
+    thwompPull_SideCreate(obj, 1);
+    obj->func = NULL;
 }
 
 // Create the players, Thwomps, ropes, road and snowman of one lane.
-void thwompPull_SideCreate(omObjData *obj, s32 arg1) {
-    s8 side = arg1;
-    s32 dirTbl[8] = { 2, 3, 7, 4, 5, 6, 8, 9 };
-    s32 bodyTbl[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 3 };
-    s32 handTbl[8] = { 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 1 };
+void thwompPull_SideCreate(omObjData *obj, s32 sideNo) {
+    s8 side = sideNo;
+    s32 modelDirs[8] = { 2, 3, 7, 4, 5, 6, 8, 9 };
+    s32 bodyFiles[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 3 };
+    s32 jumpFiles[8] = { 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 1 };
     ThwompS8 motTbl = thwompPull_ChrIndexTbl;
     s32 animTbl[2][8] = {
         { 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0x1B },
@@ -925,12 +927,12 @@ void thwompPull_SideCreate(omObjData *obj, s32 arg1) {
     attr = 0x8B9;
     for (i = 0; i < ((side != 0) ? 3 : 1); i++) {
         chr = thwompPull_Players[side + i]->chr;
-        obj->model[i + 1] = ModelRead3((dirTbl[chr] << 16) | bodyTbl[chr], attr);
+        obj->model[i + 1] = ModelRead3((modelDirs[chr] << 16) | bodyFiles[chr], attr);
         Hu3DModelCameraSet(obj->model[i + 1], (side != 0) ? 2 : 1);
-        obj->model[i + 39] = ModelRead3((dirTbl[chr] << 16) | handTbl[chr], 0x8AD);
+        obj->model[i + 39] = ModelRead3((modelDirs[chr] << 16) | jumpFiles[chr], 0x8AD);
         Hu3DModelCameraSet(obj->model[i + 39], (side != 0) ? 2 : 1);
-        thwompPull_Players[side + i]->eyeAnim = HuCharTexAnimLoad(obj->model[i + 39], 1, motTbl.v[chr], (dirTbl[chr] << 16) | animTbl[0][chr]);
-        thwompPull_Players[side + i]->mouthAnim = ((s16(*)(s32))HuSprAnimDataLoad)((dirTbl[chr] << 16) | animTbl[1][chr]);
+        thwompPull_Players[side + i]->eyeAnim = HuCharTexAnimLoad(obj->model[i + 39], 1, motTbl.v[chr], (modelDirs[chr] << 16) | animTbl[0][chr]);
+        thwompPull_Players[side + i]->mouthAnim = ((s16(*)(s32))HuSprAnimDataLoad)((modelDirs[chr] << 16) | animTbl[1][chr]);
         HmfAnimHide(HmfModelData[obj->model[i + 39]].hmf);
         Hu3DModelDynamicFree(obj->model[i + 39]);
         thwompPull_Players[side + i]->winVoice = (rand8() & 1) ? 0x2F : 0x30;
@@ -940,7 +942,7 @@ void thwompPull_SideCreate(omObjData *obj, s32 arg1) {
         MotionRead(obj, i + 12, HuCharDataIdGet(chr, 4));
         MotionRead(obj, i + 15, HuCharDataIdGet(chr, 0x1F));
         MotionRead(obj, i + 9, HuCharDataIdGet(chr, thwompPull_Players[side + i]->winVoice));
-        thwompPull_Players[side + i]->winVoice |= dirTbl[chr] << 16;
+        thwompPull_Players[side + i]->winVoice |= modelDirs[chr] << 16;
         thwompPull_PlayerX[side + i] = (side != 0) ? (1 - i) * 125 : 0.0f;
         thwompPull_PlayerY[side + i] = 25.0f;
         thwompPull_PlayerZ[side + i] = (side != 0) ? -((i % 2) * 20) : 0.0f;
@@ -1159,19 +1161,21 @@ void thwompPull_ModelTimeSet(s16 model, s16 frame) {
 #define TP_CUR(side) thwompPull_ButtonOrder[side][thwompPull_OrderStep[side]]
 
 // One frame of both lanes: button presses, movement, snowballs, Thwomps and road.
-void thwompPull_SideUpdate(omObjData *arg0) {
+void thwompPull_SideUpdate(omObjData *unused) {
     s32 press[4][3];
-    s32 btn[3] = { 0x8000, 0x4000, 0x2000 };
-    s16 ai[5][4] = {
+    s32 buttons[3] = { 0x8000, 0x4000, 0x2000 };
+    // By computer level: frames before a press and the random extra, the 1 in N chance of a wrong
+    // button (N is the third row), then the same two delays after a wrong button.
+    s16 cpuTbl[5][4] = {
         { 17, 15, 13, 14 },
         { 5, 3, 2, 1 },
         { 1006, 1012, 1030, 1024 },
         { 12, 12, 8, 2 },
         { 5, 5, 6, 1 },
     };
-    u8 lit[3];
+    u8 shown[3];
     omObjData *obj;
-    ThwompHookMot *mot;
+    ThwompHookMot *hook;
     s32 side;
     s32 k;
     s32 i;
@@ -1205,6 +1209,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
     f32 vy;
     f32 vz;
 
+    // First frame: pick the button order and the computer players' delays.
     if (thwompPull_FrameCount == 0) {
         for (k = 0; k < 2; k++) {
             thwompPull_ButtonOrder[k][0] = rand8() % 3;
@@ -1212,21 +1217,22 @@ void thwompPull_SideUpdate(omObjData *arg0) {
             thwompPull_ButtonOrder[k][2] = 3 - (thwompPull_ButtonOrder[k][0] + thwompPull_ButtonOrder[k][1]);
         }
         for (k = 0; k < 4; k++) {
-            thwompPull_CpuTimer[k] = ai[0][thwompPull_Players[k]->cpuLevel] + rand8() % ai[1][thwompPull_Players[k]->cpuLevel];
+            thwompPull_CpuTimer[k] = cpuTbl[0][thwompPull_Players[k]->cpuLevel] + rand8() % cpuTbl[1][thwompPull_Players[k]->cpuLevel];
         }
     }
     D_800CD280_main = (thwompPull_State < 2 || thwompPull_ZoomRate > 0.0f);
+    // Lane 0 is the single player, lane 1 the team.
     for (side = 0; side < 2; side++) {
         obj = thwompPull_SideObjs[side];
         for (k = 0; k < 3; k++) {
             for (i = side; i < side * 3 + 1; i++) {
                 press[i][k] = thwompPull_StunTimer[i] == 0 && thwompPull_State == THWOMP_PLAY &&
                               ((thwompPull_Players[i]->cpuLevel == -1)
-                                   ? (D_800D5558_main[thwompPull_Players[i]->pad] & btn[k]) != 0
+                                   ? (D_800D5558_main[thwompPull_Players[i]->pad] & buttons[k]) != 0
                                    : (thwompPull_CpuMissF[i] != 0 && k == TP_CUR(side) && thwompPull_PressF[side] == 1 &&
                                       thwompPull_PressTimer[side] == 18));
             }
-            lit[k] = (HmfModelData[obj->model[TP_CUR(side) + 30]].unk18 & 4) != 0;
+            shown[k] = (HmfModelData[obj->model[TP_CUR(side) + 30]].unk18 & 4) != 0;
             Hu3DModelAttrChange(obj->model[k + 30], 4, 4);
         }
         thwompPull_PressTimer[side]++;
@@ -1237,7 +1243,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
         if (thwompPull_PressF[side] == 0 &&
             thwompPull_MissTimer[side][0] + thwompPull_MissTimer[side][1] + thwompPull_MissTimer[side][2] == 0) {
             if (thwompPull_State == THWOMP_PLAY && thwompPull_StunTimer[(side == 0) ? 0 : TP_CUR(side) + 1] == 0) {
-                if (lit[TP_CUR(side)] != 0) {
+                if (shown[TP_CUR(side)] != 0) {
                     TP_SE(side, 0x33E);
                 }
                 Hu3DModelAttrChange(obj->model[TP_CUR(side) + 30], 4, 0);
@@ -1249,8 +1255,8 @@ void thwompPull_SideUpdate(omObjData *arg0) {
             thwompPull_CpuTimer[i] -= (thwompPull_CpuTimer[i] > 0 && thwompPull_StunTimer[i] == 0 && thwompPull_State == THWOMP_PLAY);
             if ((thwompPull_Players[i]->cpuLevel == -1) ? (press[i][TP_CUR(side)] != 0) : (thwompPull_CpuTimer[i] <= 0)) {
                 press[i][TP_CUR(side)] = 0;
-                thwompPull_CpuTimer[i] = ai[0][thwompPull_Players[i]->cpuLevel] + rand8() % ai[1][thwompPull_Players[i]->cpuLevel];
-                thwompPull_CpuMissF[i] = (rand8() % ai[2][thwompPull_Players[i]->cpuLevel]) == 1;
+                thwompPull_CpuTimer[i] = cpuTbl[0][thwompPull_Players[i]->cpuLevel] + rand8() % cpuTbl[1][thwompPull_Players[i]->cpuLevel];
+                thwompPull_CpuMissF[i] = (rand8() % cpuTbl[2][thwompPull_Players[i]->cpuLevel]) == 1;
                 thwompPull_PressF[side] = 1;
                 thwompPull_PressTimer[side] = 0;
                 thwompPull_StepTimer[side] = 1;
@@ -1267,7 +1273,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
             }
             if (thwompPull_PressF[side] == 0 && thwompPull_State == THWOMP_PLAY &&
                 thwompPull_StunTimer[(side == 0) ? 0 : TP_CUR(side) + 1] == 0) {
-                if (lit[TP_CUR(side)] != 0) {
+                if (shown[TP_CUR(side)] != 0) {
                     TP_SE(side, 0x33E);
                 }
                 Hu3DModelAttrChange(obj->model[TP_CUR(side) + 30], 4, 0);
@@ -1287,12 +1293,14 @@ void thwompPull_SideUpdate(omObjData *arg0) {
                         TP_SE(side, 0x338);
                         if (thwompPull_Players[i]->cpuLevel != -1) {
                             thwompPull_CpuMissF[i] = 0;
-                            thwompPull_CpuTimer[i] = ai[3][thwompPull_Players[i]->cpuLevel] + rand8() % ai[4][thwompPull_Players[i]->cpuLevel];
+                            thwompPull_CpuTimer[i] = cpuTbl[3][thwompPull_Players[i]->cpuLevel] + rand8() % cpuTbl[4][thwompPull_Players[i]->cpuLevel];
                         }
                     }
                 }
             }
         }
+        // Choose when in each 90 frames the snowman throws. There are no throws near the start or in a
+        // part of every 3000 units of road.
         d = -thwompPull_PullZ[side];
         if (d <= 1500.0f || ((s32)d - 1000) % 3000 < 500) {
             f32 g = thwompPull_PullZ[side];
@@ -1313,6 +1321,8 @@ void thwompPull_SideUpdate(omObjData *arg0) {
                 Hu3DModelTPLvlSet(obj->model[35], 0xFF);
             }
         }
+        // The snowball: wind up, fly, then break against the Thwomps or the road. Players near the
+        // place where it breaks are stunned.
         if (thwompPull_ThrowTimer[side] != 0) {
             if (thwompPull_ThrowTimer[side] < 16) {
                 Hu3DMotionBakeSet(obj->model[33], thwompPull_SnowmanAnims[0], thwompPull_ThrowTimer[side] * 2 - 2);
@@ -1344,11 +1354,11 @@ void thwompPull_SideUpdate(omObjData *arg0) {
                 Hu3DMotionBakeSet(obj->model[33], thwompPull_SnowmanAnims[1], (thwompPull_ThrowTimer[side] - 16) * 2);
             }
             if (thwompPull_ThrowTimer[side] < 26) {
-                mot = Hu3DModelObjGroupGet(obj->model[33], "srowman-item_fook");
-                mot->unk24 = mot->unk20 = mot->unk1C = 0.25f;
-                mot->unk4 = 300.0f;
-                mot->unkC = mot->unk8 = 150.0f;
-                mot->unk4C = 0;
+                hook = Hu3DModelObjGroupGet(obj->model[33], "srowman-item_fook");
+                hook->unk24 = hook->unk20 = hook->unk1C = 0.25f;
+                hook->unk4 = 300.0f;
+                hook->unkC = hook->unk8 = 150.0f;
+                hook->unk4C = 0;
             }
             if (thwompPull_ThrowTimer[side] == 26) {
                 thwompPull_BallState[side] = BALL_FLYING;
@@ -1467,6 +1477,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
                 omVibrate(thwompPull_Players[3]->playerNo, 10, 0, 10);
             }
         }
+        // Haul the sled after a correct press.
         thwompPull_PullZ[side] -= (thwompPull_StepTimer[side] != 0 &&
                                          thwompPull_MissTimer[side][0] + thwompPull_MissTimer[side][1] + thwompPull_MissTimer[side][2] == 0) *
                                         450 / 20.0;
@@ -1557,6 +1568,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
                                ((thwompPull_StunTimer[k + side] & 1) && !(thwompPull_WinSide == side && thwompPull_ZoomRate != 0.0f)) ? 4 : 0);
         }
         if (side == 1) {
+            // First lane past the goal wins; a tie is settled at random.
             k = rand8() & 1;
             if (thwompPull_PullZ[k] <= -10210.0f) {
                 w = k;
@@ -1589,6 +1601,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
             }
         }
         for (k = 0; k < side * 2 + 1; k++) {
+            // Place the players, shifted to suit the motion being played and the character.
             HmfModel *hm = &HmfModelData[obj->model[1]];
             f32 a2;
             f32 b2;
@@ -1621,6 +1634,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
         for (k = 0; k < 3; k++) {
             f32 g2;
 
+            // Stretch each rope from its player to its Thwomp.
             x = thwompPull_PlayerX[side + side * k];
             y = thwompPull_PlayerY[side + side * k] + 75.0f - ((thwompPull_WinSide == SIDE_SOLO) ? thwompPull_ZoomRate * 105.0f : 0.0f);
             z = thwompPull_PlayerZ[side + side * k] - 50.0f;
@@ -1662,6 +1676,7 @@ void thwompPull_SideUpdate(omObjData *arg0) {
         Hu3DModelAttrChange(obj->model[23], 4, 4);
         Hu3DModelAttrChange(obj->model[33], 4, 4);
         for (k = 0; k < 4; k++) {
+            // Lay out the road sections ahead and the snowman beside them.
             f32 dd = thwompPull_PullZ[side] - 3000.0f;
             f32 ff = dd / 1000.0f;
 

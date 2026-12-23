@@ -63,6 +63,9 @@ typedef struct RiverRaidersWaterView {
     /* 0x18 */ f32 scroll;
 } RiverRaidersWaterView;
 
+// steer: 0 none, 1 toward negative X, 2 toward positive X.
+// pose (riders): 0 straight, 1 steering to positive X, 2 to negative X, 3 stunned. The driver
+// only uses 0 (normal) and 1 (stunned).
 typedef struct RiverRaidersRider {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 steer;
@@ -84,6 +87,8 @@ typedef struct RiverRaidersRider {
 } RiverRaidersRider; /* size 0x84 */
 
 // A floating item: a coin, a big pickup or an obstacle. Same size as a rider.
+// state: 0 not in play, 1 floating. An obstacle that has been run into goes 2, 3 (start the
+// breaking motion), 4 (breaking and fading).
 typedef struct RiverRaidersItem {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s16 state;

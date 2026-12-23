@@ -33,8 +33,8 @@ extern s16 eatsaPizza_ToppingsLeft[];
 extern s16 eatsaPizza_PizzaPixels[2];
 void eatsaPizza_CrumbUpdate(void);
 
-struct EatsaPizzaTopping;
-s16 eatsaPizza_CrumbSpawn(u16 color, struct EatsaPizzaTopping *topping);
+struct EatsaPizzaCrumbSrc;
+s16 eatsaPizza_CrumbSpawn(u16 color, struct EatsaPizzaCrumbSrc *topping);
 
 // Entry point: set up a top-down screen, the players and the pizza.
 void eatsaPizza_OvlEntry(void) {
@@ -212,7 +212,7 @@ typedef struct PizzaSetupWork {
     /* 0x0A0 */ f32 unkA0;
     /* 0x0A4 */ f32 unkA4;
     /* 0x0A8 */ char unkA8[4];
-    /* 0x0AC */ f32 unkAC;
+    /* 0x0AC */ f32 scale;    // model scale, by character model
     /* 0x0B0 */ char unkB0[4];
     /* 0x0B4 */ f32 unkB4;
     /* 0x0B8 */ char unkB8[0x14];
@@ -264,7 +264,7 @@ void eatsaPizza_PlayerInit(omObjData *obj) {
     obj->rot.x = 90.0f;
     obj->rot.z = eatsaPizza_StartRots[group * 2 + eatsaPizza_SideCount[group]];
     data->angle = obj->rot.z + 180.0;
-    obj->scale.x = obj->scale.y = obj->scale.z = data->unkAC * 0.15;
+    obj->scale.x = obj->scale.y = obj->scale.z = data->scale * 0.15;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
@@ -345,14 +345,14 @@ void eatsaPizza_PlayerDataAlloc(omObjData *obj, u32 file, s32 index, u16 player,
     MgPlayerFallSpeedSet(obj, 1000.0f);
     switch (file >> 16) {
         case 6:
-            work->unkAC = 0.8f;
+            work->scale = 0.8f;
             break;
         case 5:
-            work->unkAC = 0.9f;
+            work->scale = 0.9f;
             break;
         case 4:
         default:
-            work->unkAC = 1.0f;
+            work->scale = 1.0f;
             break;
     }
 }
@@ -365,7 +365,7 @@ typedef struct PizzaCursor {
     /* 0x10 */ f32 prevY;
     /* 0x14 */ f32 angle;
     /* 0x18 */ f32 comAngle;
-    /* 0x1C */ char unk1C[4];
+    /* 0x1C */ char unk1C[4];   // radius
     /* 0x20 */ s16 col;
     /* 0x22 */ s16 row;
     /* 0x24 */ s16 prevCol;
@@ -391,7 +391,7 @@ typedef struct PizzaPlayerWork {
     /* 0x058 */ char unk58;
     /* 0x059 */ s8 player;
     /* 0x05A */ char unk5A[0x8E];
-    /* 0x0E8 */ void *unkE8;
+    /* 0x0E8 */ void *motion;
     /* 0x0EC */ char unkEC[0x6C];
     /* 0x158 */ PizzaCursor *cursor;
 } PizzaPlayerWork;
@@ -535,7 +535,7 @@ void eatsaPizza_PlayerUpdate(omObjData *obj) {
             break;
         case EATSA_FADE:
             if (w != NULL) {
-                HuMemFree(w->unkE8);
+                HuMemFree(w->motion);
                 HuMemFree(w->cursor);
                 HuMemFree(w);
                 obj->data = NULL;
@@ -596,7 +596,7 @@ extern s16 eatsaPizza_ToppingSpr[];
 extern s16 eatsaPizza_CellToppings[][5][7];
 u32 eatsaPizza_Rand(void);
 void *eatsaPizza_SprBmpGet(s16, s16);
-void eatsaPizza_PlayerDataGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2);
+void eatsaPizza_PlayerDataGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, s32 *cursorOut);
 f32 atan2df(f32 y, f32 x);
 int abs(int);
 
@@ -634,7 +634,9 @@ u16 eatsaPizza_CpuPlay(omObjData *obj) {
     found = 0;
     best = 65536.0f;
     eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    // Press A now and then; higher difficulty presses more often.
     ret = ((s32)eatsaPizza_Rand() % (9 - cur->dif * 2) == 0) << 15;
+    // Turn away after being pushed for a few frames.
     if (cur->pushedFrames >= 4) {
         a = cur->comAngle + 60.0 - (s32)((eatsaPizza_Rand() & 1) * 120);
         if (a > 360.0) {
@@ -666,6 +668,8 @@ u16 eatsaPizza_CpuPlay(omObjData *obj) {
     }
     col = cur->prevCol;
     row = cur->prevRow;
+    // Head for the nearest topping pixel in the current cell, or else pick the closest
+    // cell with toppings that the teammate has not chosen.
     if (eatsaPizza_CellToppings[cur->side][col][row] != 0) {
         // The do-while is needed to match (register allocation).
         do {
@@ -986,18 +990,18 @@ s32 eatsaPizza_PlayerBite(omObjData *obj) {
         }
     }
     if (ret != 0) {
-        eatsaPizza_CrumbSpawn(color, (struct EatsaPizzaTopping *)cur);
+        eatsaPizza_CrumbSpawn(color, (struct EatsaPizzaCrumbSrc *)cur);
         ret = (ret & 0x8000) ? 3 : 2;
     }
     return ret;
 }
 
 // Return a player object's data and its cursor.
-void eatsaPizza_PlayerDataGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
+void eatsaPizza_PlayerDataGet(omObjData *obj, func_800E1BA8_minigame_ObjData **workOut, s32 *cursorOut) {
+    func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    *arg1 = temp_data;
-    *arg2 = temp_data->unk158;
+    *workOut = work;
+    *cursorOut = work->unk158;
 }
 
 // Create the background and pizza objects.
@@ -1011,7 +1015,7 @@ void eatsaPizza_GameObjsCreate(void) {
 
 extern s16 eatsaPizza_BackSpr;
 extern s16 eatsaPizza_BackGrp[];
-s16 eatsaPizza_SprFileRead(s32 arg0);
+s16 eatsaPizza_SprFileRead(s32 file);
 s16 eatsaPizza_SprGrpMake(s16 sprite, s16 count);
 void eatsaPizza_GameUpdate(omObjData *);
 
@@ -1205,8 +1209,8 @@ void eatsaPizza_CrumbUpdate(void) {
 extern s16 eatsaPizza_CrumbGrp;
 extern s16 eatsaPizza_CrumbUsedF[16];
 
-// Start a crumb burst in a free slot.
-s16 eatsaPizza_CrumbCreate(s16 id, s16 x, s16 y, f32 scale) {
+// Start a crumb burst in a free slot, turned to the given angle.
+s16 eatsaPizza_CrumbCreate(s16 id, s16 x, s16 y, f32 angle) {
     s16 grp;
     s32 i;
 
@@ -1226,21 +1230,21 @@ s16 eatsaPizza_CrumbCreate(s16 id, s16 x, s16 y, f32 scale) {
     HuSprResSet(grp, i, id, 0);
     HuSprAnmModeSet(grp, i, 2);
     HuSprPosSet(grp, i, x, y);
-    HuSprZRotSet(grp, i, scale);
+    HuSprZRotSet(grp, i, angle);
     HuSprAttrReset(grp, i, 0x8000);
     return i;
 }
 
-typedef struct EatsaPizzaTopping {
+typedef struct EatsaPizzaCrumbSrc {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ char unk08[0xC];
-    /* 0x14 */ f32 scale;
-} EatsaPizzaTopping;
+    /* 0x14 */ f32 angle;
+} EatsaPizzaCrumbSrc; // the start of a player's cursor
 extern s16 eatsaPizza_CrumbSpr;
 
 // Crumbs at the player in the color of what was eaten.
-s16 eatsaPizza_CrumbSpawn(u16 color, EatsaPizzaTopping *topping) {
+s16 eatsaPizza_CrumbSpawn(u16 color, EatsaPizzaCrumbSrc *cursor) {
     s32 group;
     s32 member;
     s32 r;
@@ -1248,7 +1252,7 @@ s16 eatsaPizza_CrumbSpawn(u16 color, EatsaPizzaTopping *topping) {
     s32 b;
 
     group = eatsaPizza_CrumbGrp;
-    member = eatsaPizza_CrumbCreate(eatsaPizza_CrumbSpr, topping->x + 160.0, (s32)(topping->y + 120.0), topping->scale);
+    member = eatsaPizza_CrumbCreate(eatsaPizza_CrumbSpr, cursor->x + 160.0, (s32)(cursor->y + 120.0), cursor->angle);
     if (member == -1) {
         return -1;
     }
@@ -1262,23 +1266,23 @@ s16 eatsaPizza_CrumbSpawn(u16 color, EatsaPizzaTopping *topping) {
 
 // Random number from 0 to 0xFFFF.
 u32 eatsaPizza_Rand(void) {
-    u32 temp_v0;
+    u32 value;
 
     eatsaPizza_RandSeed = (eatsaPizza_RandSeed * 0x41C64E6D) + 0x3039;
-    temp_v0 = (rand8() & 0xFF) + eatsaPizza_RandSeed;
-    eatsaPizza_RandSeed = temp_v0;
-    return temp_v0 >> 0x10;
+    value = (rand8() & 0xFF) + eatsaPizza_RandSeed;
+    eatsaPizza_RandSeed = value;
+    return value >> 0x10;
 }
 
 // Load a sprite from a file.
-s16 eatsaPizza_SprFileRead(s32 arg0) {
-    s16 temp_s0;
-    void *temp_v0;
+s16 eatsaPizza_SprFileRead(s32 file) {
+    s16 sprite;
+    void *data;
 
-    temp_v0 = DataRead(arg0);
-    temp_s0 = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
-    return temp_s0;
+    data = DataRead(file);
+    sprite = HuSprResRead(data);
+    DataClose(data);
+    return sprite;
 }
 
 // Make a sprite group with copies of one sprite.

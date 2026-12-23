@@ -481,7 +481,8 @@ extern s32 staff_PathPointList[];
 extern s32 staff_PathPointList2[];
 PathInfo *staff_PathCreate(Vec *pts, s16 flags);
 
-// Process: fly the model 0xA015F in along one path and out along another.
+// Process: fly the figure of light from the Story Mode ending (model 0xA015F, a body with eyes and
+// a rainbow aura) in along one path and out along another.
 void staff_PathModelProc(void) {
     f32 t;
     s16 *state = HuPrcCurrentGet()->user_data;

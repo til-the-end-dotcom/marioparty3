@@ -835,6 +835,7 @@ void mstory4_TumbleProcEnding(void) {
     Hu3DModelScaleSet(obj->model[5], 2.0f, 2.0f, 2.0f);
     Hu3DMotionAttrChange(obj->model[5], 2, 2);
     Hu3DMotionSpeedSet(obj->model[5], 0.5f);
+    // The light inside Tumble: a figure with eyes and a rainbow aura
     obj->model[6] = ModelRead3(0xA015F, 0x2A9);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
     Hu3DMotionAttrChange(obj->model[6], 2, 2);

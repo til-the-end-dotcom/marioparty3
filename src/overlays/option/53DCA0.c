@@ -964,7 +964,7 @@ u16 option_DebugAdjust(s32 value) {
             break;
         }
         if (HuPadBtnDown[0] & 0x2000) {
-            cam = *(Option2DebugCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
+            cam = *(Option2DebugCam **)((u8 *)HmfModelData[gCameraList->modelNo].hmf + 0xBC);
             sprintf(buf, "POS:%4.2f,%4.2f,%4.2f", cam->pos.x, cam->pos.y, cam->pos.z);
             print8(16, 180, buf);
             sprintf(buf, "A T:%4.2f,%4.2f,%4.2f", cam->at.x, cam->at.y, cam->at.z);

@@ -637,7 +637,7 @@ s32 mgmode_SeriesResume(void) {
             if (HuWinAttrGet(mgmode_MesWin) & 8) {
                 HuWinPortraitOpen(mgmode_MesWin);
             }
-            if (!(HuWinData[mgmode_MesWin].unkA8 & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
+            if (!(HuWinData[mgmode_MesWin].btn & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
                 HuWinMesSet(mgmode_MesWin, 0x580B, -1, -1);
                 if (HuWinAttrGet(mgmode_MesWin) & 8) {
                     HuWinPortraitOpen(mgmode_MesWin);

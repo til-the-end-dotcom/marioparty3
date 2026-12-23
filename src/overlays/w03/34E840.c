@@ -245,7 +245,7 @@ void MB3Ev_StarMapView(void) {
     mb3ev_MillenniumStarInProc = proc;
     proc->user_data = target;
     HuPrcSleep(30);
-    HuWinData[guide->winId].unk20 = 1;
+    HuWinData[guide->winId].stat = 1;
     HuPrcVSleep();
     HuWinStyledOpen(guide->winId, 1);
     MBWinAnyInputTextWait(guide->winId);
@@ -268,7 +268,7 @@ void MB3Ev_StarMapView(void) {
     mb3ev_MillenniumStarInProc = proc;
     proc->user_data = target;
     HuPrcSleep(30);
-    HuWinData[guide->winId].unk20 = 1;
+    HuWinData[guide->winId].stat = 1;
     HuPrcVSleep();
     HuWinStyledOpen(guide->winId, 1);
     MBWinAnyInputTextWait(guide->winId);

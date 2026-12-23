@@ -182,7 +182,7 @@ void mgmode_SceneSetup(void) {
     _SetFlag(0x1C);
     D_800CE20A_main = 0;
     m = &HmfModelData[HuSprHookModelId];
-    m->unk00 = (m->unk00 & 0xF9) | 3;
+    m->layer = (m->layer & 0xF9) | 3;
     Hu3DModelCameraSet(HuSprHookModelId, 1);
     mgmode_GameGuyRoomOpenF = 0;
     mgmode_TypeHasThreeF = 0;

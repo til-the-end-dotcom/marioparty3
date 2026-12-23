@@ -737,7 +737,7 @@ u16 modesel_DebugAdjust(s32 value) {
             break;
         }
         if (HuPadBtnDown[0] & 0x2000) {
-            cam = *(ModeselDebugCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
+            cam = *(ModeselDebugCam **)((u8 *)HmfModelData[gCameraList->modelNo].hmf + 0xBC);
             sprintf(buf, "POS:%4.2f,%4.2f,%4.2f", cam->pos.x, cam->pos.y, cam->pos.z);
             print8(16, 180, buf);
             sprintf(buf, "A T:%4.2f,%4.2f,%4.2f", cam->at.x, cam->at.y, cam->at.z);
@@ -1215,7 +1215,7 @@ s32 modesel_CameraModelGet(Vec *pos, Vec *at, Vec *up) {
     f32 cz;
     f32 a;
 
-    cam = *(ModeselUpCam **)((u8 *)HmfModelData[gCameraList->unk4].hmf + 0xBC);
+    cam = *(ModeselUpCam **)((u8 *)HmfModelData[gCameraList->modelNo].hmf + 0xBC);
     pos->x = cam->pos.x;
     pos->y = cam->pos.y;
     pos->z = cam->pos.z;

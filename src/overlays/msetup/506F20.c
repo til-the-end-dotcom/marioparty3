@@ -463,7 +463,7 @@ s32 msetup_MesWait(void) {
     while (HuWinStatGet(msetup_MesWin) != 0) {
         HuPrcVSleep();
     }
-    if (HuWinData[msetup_MesWin].unk_30 != 0) {
+    if (HuWinData[msetup_MesWin].choiceNum != 0) {
         return HuWinChoiceWait(msetup_MesWin, 0, 0);
     }
     return 0;
@@ -474,7 +474,7 @@ s32 msetup_MesWaitChoice1(void) {
     while (HuWinStatGet(msetup_MesWin) != 0) {
         HuPrcVSleep();
     }
-    if (HuWinData[msetup_MesWin].unk_30 != 0) {
+    if (HuWinData[msetup_MesWin].choiceNum != 0) {
         return HuWinChoiceWait(msetup_MesWin, 1, 0);
     }
     return 0;
@@ -504,7 +504,7 @@ void msetup_MesAttrChange(s32 set, s32 reset) {
 
 // Read the button value of the current window.
 s16 msetup_MesKeyGet(void) {
-    return HuWinData[msetup_MesWin].unkA8;
+    return HuWinData[msetup_MesWin].btn;
 }
 
 typedef struct MsetupPlayer {

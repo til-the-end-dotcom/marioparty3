@@ -494,12 +494,12 @@ s16 sMBDPauseWinInputGet(void) {
     s16 winId;
 
     result = 0;
-    winId = HuWinData->unk64;
-    while (HuWinData[winId].unk64 != -1) {
-        if (HuWinData[winId].unk_38 & 0x40) {
-            result |= (u8)HuWinData[winId].unk20; // TODO: why required cast?
+    winId = HuWinData->next;
+    while (HuWinData[winId].next != -1) {
+        if (HuWinData[winId].attr & 0x40) {
+            result |= (u8)HuWinData[winId].stat; // TODO: why required cast?
         }
-        winId = HuWinData[winId].unk64;
+        winId = HuWinData[winId].next;
     }
 
     if (GwSystem.playMode & 4) {

@@ -502,7 +502,7 @@ s32 option_CameraGet(Vec *pos, Vec *at, Vec *up) {
         HuVecCopy3F(up, (Vec *)((u8 *)flag - 0x18));
         return 0;
     }
-    hmf = HmfModelData[gCameraList->unk4].hmf;
+    hmf = HmfModelData[gCameraList->modelNo].hmf;
     if (hmf == NULL || *(OptionUpCam **)((u8 *)hmf + 0xBC) == NULL) {
         while (TRUE) {
             HuPrcVSleep();

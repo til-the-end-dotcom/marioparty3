@@ -38,15 +38,15 @@ typedef struct DiceInstance {
 
 typedef struct UnkDiceRelated {
     /* 0x00 */ s16        unk_00;
-    /* 0x02 */ s8         predecidedRollValue[DICE_TOTAL];   // forced roll values, indexed by unk_08
-    /* 0x05 */ s8         rollValue[DICE_TOTAL];   // rolled values, indexed by unk_08
+    /* 0x02 */ s8         predecidedRollValue[DICE_TOTAL];   // forced roll values, indexed by rollValueIdx
+    /* 0x05 */ s8         rollValue[DICE_TOTAL];   // rolled values, indexed by rollValueIdx
     /* 0x08 */ s8         rollValueIdx;      // current roll index (0-2)
     /* 0x09 */ s8         nextType;
     /* 0x0A */ s8         type;      // dice mode; 5 = blank face
     /* 0x0B */ s8         keepSprF;
     /* 0x0C */ s8         animUseNum;
     /* 0x0D */ s8         unk_0D;
-    /* 0x0E */ s16        sprites[DICE_TOTAL];   // sprite groups, indexed by unk_08
+    /* 0x0E */ s16        sprites[DICE_TOTAL];   // sprite groups, indexed by rollValueIdx
     /* 0x14 */ s16        numAnim;
     /* 0x16 */ s16        modelId;      // model/anim handle, -1 = none
     /* 0x18 */ s16        unk_18;      // model/anim handle, -1 = none

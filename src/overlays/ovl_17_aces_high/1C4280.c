@@ -1110,7 +1110,7 @@ void acesHigh_PlaneFall(omObjData *obj) {
                 Hu3DModelAttrChange(obj->model[3], 4, 4);
                 work->cameraObj->func = acesHigh_CameraTopView;
                 model = acesHigh_SkyObj->model[3];
-                Hu3DModelCameraSet(model, HmfModelData[model].unk01 & ~acesHigh_PlaneBits[work->player]);
+                Hu3DModelCameraSet(model, HmfModelData[model].cameraMask & ~acesHigh_PlaneBits[work->player]);
             }
             break;
     }

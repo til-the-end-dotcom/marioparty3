@@ -6,7 +6,7 @@
 //  3. Texture animations on character models (HuTexAnimCharSlot[chr][variant]).
 //  4. Matrix and curve math. Angles are in degrees.
 //
-// HmfSpr flags (unk10): 1 paused, 2 stop on the last frame, 4 hide when finished,
+// HmfSpr flags (attr): 1 paused, 2 stop on the last frame, 4 hide when finished,
 // 0x18 texture filter, 0x40 color fade, 0x80 hide at the next update, 0x100 no depth compare.
 // An animation loops when its last frame has duration -1 and flag 2 is clear.
 
@@ -29,7 +29,7 @@ typedef struct UnkStruct_800CBB60 {
     /* 0x0A */ s16 unk0A;
     /* 0x0C */ s16 unk0C;
     /* 0x0E */ s16 unk0E;
-    /* 0x10 */ u16 unk10;
+    /* 0x10 */ u16 attr;
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;
@@ -52,13 +52,13 @@ extern u16 HmfSprMax;
 void HmfSprAttrChange(s16, s32, s32);
 
 typedef struct UnkStruct_800D1714 {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk8[2];
-    /* 0x0A */ u8 unkA;
-    /* 0x0B */ u8 unkB;
+    /* 0x0A */ u8 flags;
+    /* 0x0B */ u8 speed;
 } UnkStruct_800D1714; // size: 0xC
 
 extern UnkStruct_800D1714 *HmfAnimTbl;
@@ -187,7 +187,7 @@ s32 HmfSprModelCreate(void *data, s32 model, u16 attr) {
         index = -1;
     }
     HmfSprData[i].unk02 = index;
-    HmfSprData[i].unk10 = attr;
+    HmfSprData[i].attr = attr;
     HmfSprData[i].unk12 = HmfSprData[i].unk13 = HmfSprData[i].unk14 = HmfSprData[i].unk15 = 0xFF;
     HmfSprData[i].unk08 = HmfSprData[i].unk0A = 0;
     HmfSprData[i].unk06 = HmfSprData[i].unk04 = 0;
@@ -208,7 +208,7 @@ u16 HmfSprModelLink(s16 spr, u16 flags) {
 void HmfSprAttrChange(s16 spr, s32 clearBits, s32 setBits) {
     UnkStruct_800CBB60 *p = &HmfSprData[spr];
 
-    p->unk10 = setBits | (p->unk10 & ~clearBits);
+    p->attr = setBits | (p->attr & ~clearBits);
 }
 
 // Set the current frame.
@@ -254,7 +254,7 @@ void HmfSprRestart(s16 spr) {
 
     p->unk0A = 0;
     p->unk04 = 0;
-    p->unk10 &= 0xFF7F;
+    p->attr &= 0xFF7F;
     Hu3DModelAttrChange(p->unk00, 4, 0);
 }
 
@@ -322,9 +322,9 @@ void HmfSprExec(s32 steps) {
         if (p->unk02 == 0xFFFF) {
             continue;
         }
-        if (p->unk10 & 0x80) {
+        if (p->attr & 0x80) {
             Hu3DModelAttrChange(p->unk00, 4, 4);
-            p->unk10 &= 0xFF7F;
+            p->attr &= 0xFF7F;
             continue;
         }
         hmf = HmfModelData[p->unk00].hmf;
@@ -332,7 +332,7 @@ void HmfSprExec(s32 steps) {
         anim = &HuAnimDataTbl[p->unk02];
         entry = &anim->unk10[p->unk06];
         gDPSetCycleType(HmfSprGfxP++, G_CYC_1CYCLE);
-        if (p->unk10 & 0x40) {
+        if (p->attr & 0x40) {
             if (p->unk20 != 0) {
                 key = (u8 *)p->unk20;
                 for (; *key != 0xFF; key += 5) {
@@ -368,7 +368,7 @@ void HmfSprExec(s32 steps) {
                 gDPSetCombine(HmfSprGfxP++, 0x119623, 0xFF2FFFFF);
             }
             hmf->unk60->unk50 |= 0x10000;
-            if (p->unk10 & 0x100) {
+            if (p->attr & 0x100) {
                 gDPSetRenderMode(HmfSprGfxP++, 0x5041C8, 0);
             } else {
                 gDPSetRenderMode(HmfSprGfxP++, 0x5049D8, 0);
@@ -377,7 +377,7 @@ void HmfSprExec(s32 steps) {
             gDPSetBlendColor(HmfSprGfxP++, 0, 0, 0, 1);
             gDPSetPrimColor(HmfSprGfxP++, 0, 0, p->unk13, p->unk14, p->unk15, p->unk12);
         } else if (p->unk12 == 0xFF) {
-            if (p->unk10 & 0x100) {
+            if (p->attr & 0x100) {
                 gDPSetRenderMode(HmfSprGfxP++, 0x553048, 0);
             } else {
                 gDPSetRenderMode(HmfSprGfxP++, 0x553078, 0);
@@ -388,14 +388,14 @@ void HmfSprExec(s32 steps) {
             gDPSetAlphaCompare(HmfSprGfxP++, G_AC_THRESHOLD);
             gDPSetBlendColor(HmfSprGfxP++, 0, 0, 0, 1);
             gDPSetPrimColor(HmfSprGfxP++, 0, 0, 0, 0, 0, p->unk12);
-            if (p->unk10 & 0x100) {
+            if (p->attr & 0x100) {
                 gDPSetRenderMode(HmfSprGfxP++, 0x5041C8, 0);
             } else {
                 gDPSetRenderMode(HmfSprGfxP++, 0x5049D8, 0);
             }
             gDPSetCombine(HmfSprGfxP++, 0x121624, 0xFF2FFFFF);
         }
-        gDPSetTextureFilter(HmfSprGfxP++, D_800A0624_main[(p->unk10 & 0x18) >> 3]);
+        gDPSetTextureFilter(HmfSprGfxP++, D_800A0624_main[(p->attr & 0x18) >> 3]);
         gSPClearGeometryMode(HmfSprGfxP++, G_LIGHTING | G_CULL_BACK);
         gSPSetGeometryMode(HmfSprGfxP++, G_ZBUFFER);
         tex = &anim->unk0C[entry->unk4[p->unk04].unk0];
@@ -466,7 +466,7 @@ void HmfSprExec(s32 steps) {
         HmfSprVtxP->n.a = 255;
         HmfSprVtxP++;
         gSPEndDisplayList(HmfSprGfxP++);
-        if (!(p->unk10 & 1) && (HmfPauseF == 0 || (HmfModelData[p->unk00].attr & 0x8000))) {
+        if (!(p->attr & 1) && (HmfPauseF == 0 || (HmfModelData[p->unk00].attr & 0x8000))) {
             for (j = 0; j < steps; j++) {
                 p->unk08++;
                 p->unk0A++;
@@ -474,10 +474,10 @@ void HmfSprExec(s32 steps) {
                     p->unk04++;
                     p->unk08 = 0;
                     if (entry->unk0 <= p->unk04) {
-                        if (p->unk10 & 4) {
-                            p->unk10 |= 0x80;
+                        if (p->attr & 4) {
+                            p->attr |= 0x80;
                         }
-                        if ((p->unk10 & 2) || entry->unk4[p->unk04 - 1].unk2 != -1) {
+                        if ((p->attr & 2) || entry->unk4[p->unk04 - 1].unk2 != -1) {
                             p->unk04--;
                             p->unk0A--;
                             break;
@@ -805,7 +805,7 @@ s16 HuCharTexAnimLoad(s16 model, s16 variant, s16 chr, s32 dataNum) {
     HuCharTexAnimTbl[chr][variant] = anim;
     HmfAnimFlagSet((s16)anim, 1, 1);
     DataClose(data);
-    frame = HmfAnimTbl[(s16)anim].unk0;
+    frame = HmfAnimTbl[(s16)anim].dataNo;
     HuTexAnimCharSlot[chr][variant] = HmfAnimLink(HmfModelData[model].hmf, anim, 0, HuTexAnimNameTbl[chr + variant * 16]);
     Hu3DModelRemakeStatic(model);
     return frame;
@@ -821,11 +821,11 @@ void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
         } else {
             HmfAnimShow(HmfModelData[modelId].hmf);
             p = &HmfAnimTbl[HuTexAnimCharSlot[chr][variant]];
-            p->unk0 = anim;
-            p->unk4 = 0;
-            p->unkA = 0;
-            p->unk6 = 0;
-            p->unk2 = 0;
+            p->dataNo = anim;
+            p->bank = 0;
+            p->flags = 0;
+            p->time = 0;
+            p->frame = 0;
         }
     }
 }
@@ -834,8 +834,8 @@ void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
 void HuCharTexAnimTimeSet(s32 unused, s16 variant, s16 chr, s16 key, s16 time) {
     UnkStruct_800D1714 *p = &HmfAnimTbl[HuTexAnimCharSlot[chr][variant]];
 
-    p->unk2 = key;
-    p->unk6 = time;
+    p->frame = key;
+    p->time = time;
 }
 
 // Load sprite animation data. Returns its index.

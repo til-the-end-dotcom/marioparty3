@@ -16,7 +16,7 @@ typedef struct {
 typedef struct HuCamera {
     /* 0x000 */ u16 perspNorm;
     /* 0x002 */ s16 unk2;
-    /* 0x004 */ s16 unk4;
+    /* 0x004 */ s16 modelNo;
     /* 0x008 */ f32 unk8;
     /* 0x00C */ f32 unkC;
     /* 0x010 */ Vec pos;
@@ -32,10 +32,10 @@ typedef struct HuCamera {
     /* 0x094 */ f32 screenTop;
     /* 0x098 */ f32 screenRight;
     /* 0x09C */ f32 screenBottom;
-    /* 0x0A0 */ void (*unkA0)(void*, struct HmfModel*); // TODO: unsure about first arg type.
-    /* 0x0A4 */ void* unkA4;
-    /* 0x0A8 */ void (*unkA8)(s16);
-    /* 0x0AC */ void (*unkAC)(s16);
+    /* 0x0A0 */ void (*modelHook)(void*, struct HmfModel*); // TODO: unsure about first arg type.
+    /* 0x0A4 */ void* modelHookData;
+    /* 0x0A8 */ void (*preDrawHook)(s16);
+    /* 0x0AC */ void (*postDrawHook)(s16);
     /* 0x0B0 */ HuCamMtxs mtxs[3];
 } HuCamera; //0x230 in size?
 

@@ -6,10 +6,10 @@
 
 // Text windows (message boxes).
 // HuWinData holds 16 TextWindow slots. Slots 0 and 1 are the head and tail of a linked
-// list (unk62 previous, unk64 next), so callers get ids 2 to 15. unk5E == -1 means free.
+// list (prev, next), so callers get ids 2 to 15. listPri == -1 means free.
 // HuWinProc is the process that prints and updates every window each frame.
 //
-// State (unk20): 0 done, 1 printing, 2 waiting for a button at a 0xFF code, 5 choosing,
+// State (stat): 0 done, 1 printing, 2 waiting for a button at a 0xFF code, 5 choosing,
 // 6 page full, waiting for a button (the page is cleared when it is pressed).
 //
 // Text control codes read by HuWinMesProc:
@@ -17,14 +17,14 @@
 //   15/0x16 outline on and off, 0x10/0x1A/0x20 spaces, 0x11-0x15 insert string 0 to 4,
 //   0x17 short line, 0x18 skip the next byte, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a button.
 //
-// Flag bits (unk_38): 1 choice cannot be cancelled, 2 input comes from the scripted queue,
+// Flag bits (attr): 1 choice cannot be cancelled, 2 input comes from the scripted queue,
 // 4 a new page is printed over the old text instead of clearing it, 8 hidden, 0x10 ignore the
 // button while in state 2 (not when the page is full), 0x20 quiet, 0x40 keep updating while paused,
 // 0x80 bold, 0x100 text buffer already flipped this frame, 0x200 a button was accepted,
 // 0x400 frozen, 0x4000 window is shown, 0x20000 outlined text, 0x40000 do not wait when a line
 // break fills the page, 0x80000 fixed width.
 //
-// Sprite group members (unk_6E): 0 background, 1 text, 2 choice cursor, 3 "next" arrow,
+// Sprite group members (sprSlots): 0 background, 1 text, 2 choice cursor, 3 "next" arrow,
 // 4-11 added images, 12-21 icons in the text. Entries 22 to 27 of the array are cursor
 // animation state, not sprites.
 
@@ -82,15 +82,15 @@ void HuWinInit(void) {
         HuWinData = HuMemMemoryAllocTemp(sizeof(TextWindow) * WINDOWS_MAX);
 
         for (i = 0; i < WINDOWS_MAX; i++) {
-            HuWinData[i].unk5E = -1;
+            HuWinData[i].listPri = -1;
         }
 
-        HuWinData[0].unk62 = -1;
-        HuWinData[0].unk64 = 1;
-        HuWinData[0].unk5E = 0;
-        HuWinData[1].unk62 = 0;
-        HuWinData[1].unk64 = -1;
-        HuWinData[1].unk5E = -0x218;
+        HuWinData[0].prev = -1;
+        HuWinData[0].next = 1;
+        HuWinData[0].listPri = 0;
+        HuWinData[1].prev = 0;
+        HuWinData[1].next = -1;
+        HuWinData[1].listPri = -0x218;
         HuWinComKeyReadIdx = 0;
         HuWinComKeyWriteIdx = 0;
         HuWinPri = 0x2710;
@@ -168,7 +168,7 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
     s32 hh;
 
     for (winId = 2; winId < 16; winId++) {
-        if (HuWinData[winId].unk5E == -1) {
+        if (HuWinData[winId].listPri == -1) {
             break;
         }
     }
@@ -179,81 +179,81 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
         w++;
     }
     window = &HuWinData[winId];
-    window->unk64 = 1;
-    window->unk62 = HuWinData[1].unk62;
-    window->unk5E = 0x7D00;
-    HuWinData[HuWinData[1].unk62].unk64 = winId;
-    HuWinData[1].unk62 = winId;
-    window->unk40 = w;
-    window->unk42 = h;
+    window->next = 1;
+    window->prev = HuWinData[1].prev;
+    window->listPri = 0x7D00;
+    HuWinData[HuWinData[1].prev].next = winId;
+    HuWinData[1].prev = winId;
+    window->w = w;
+    window->h = h;
     if (flags & 2) {
-        window->unk3C = (320 - w) / 2;
-        window->unk3E = (240 - h) / 2;
+        window->x = (320 - w) / 2;
+        window->y = (240 - h) / 2;
     } else if (!(flags & 4)) {
         if (x + w > 0x128) {
-            window->unk3C = 0x128 - w;
+            window->x = 0x128 - w;
         } else {
-            window->unk3C = x;
+            window->x = x;
         }
         if (y + h > 0xE0) {
-            window->unk3E = 0xE0 - h;
+            window->y = 0xE0 - h;
         } else {
-            window->unk3E = y;
+            window->y = y;
         }
     } else {
-        window->unk3C = x;
-        window->unk3E = y;
+        window->x = x;
+        window->y = y;
     }
-    window->unk44 = (w + 15) & 0xFFF0;
-    window->unk46 = h + 16;
-    window->unkEC = window->unkF0 = 1.0f;
-    window->unk4C = window->unk4E = window->unk54 = window->unk56 = 4;
-    window->unk50 = w - 8;
-    window->unk52 = h - 8;
-    window->unk20 = 0;
-    window->unk22 = 7;
-    window->unk23 = 7;
-    window->unk_33 = 0;
-    window->unk25 = window->unk26 = 1;
-    window->unk27 = 10;
-    window->unk28 = 12;
-    window->unk_29 = 0;
-    window->unk_2A = 2;
-    window->unk58 = window->unk40 - window->unk27 - 4;
-    window->unk5A = window->unk42 - window->unk28;
-    window->unk48 = window->unk4A = 0;
-    window->unk2D = D_800A2154_main[0];
-    window->unk2E = D_800A2154_main[1];
-    window->unk2F = D_800A2154_main[2];
-    window->unk21 = 15;
-    window->unk_31 = window->unk_32 = 0;
-    window->unk_38 = 0;
-    window->unkD0 = NULL;
-    window->unkA6 = 0;
-    window->unkAC = -1;
-    window->unk_35 = 12;
+    window->bufW = (w + 15) & 0xFFF0;
+    window->bufH = h + 16;
+    window->scaleX = window->scaleY = 1.0f;
+    window->textX = window->textY = window->cursorX = window->cursorY = 4;
+    window->textW = w - 8;
+    window->textH = h - 8;
+    window->stat = 0;
+    window->color = 7;
+    window->defaultColor = 7;
+    window->outlineColor = 0;
+    window->speed = window->charTime = 1;
+    window->charW = 10;
+    window->charH = 12;
+    window->spaceX = 0;
+    window->spaceY = 2;
+    window->arrowX = window->w - window->charW - 4;
+    window->arrowY = window->h - window->charH;
+    window->centerX = window->centerY = 0;
+    window->bgR = D_800A2154_main[0];
+    window->bgG = D_800A2154_main[1];
+    window->bgB = D_800A2154_main[2];
+    window->padMask = 15;
+    window->choiceNo = window->choiceStart = 0;
+    window->attr = 0;
+    window->mesBuf = NULL;
+    window->advanceBtn = 0;
+    window->insertNo = -1;
+    window->tabWidth = 12;
     for (i = 0; i < 5; i++) {
-        window->unk_B8[i] = NULL;
-        window->unk_B2[i] = -1;
+        window->insertMes[i] = NULL;
+        window->insertColors[i] = -1;
     }
-    window->unkE0[0] = NULL;
-    window->unk6A = -1;
-    window->unk24 = 0;
+    window->textPixels[0] = NULL;
+    window->cursorSprRes = -1;
+    window->bufNo = 0;
     for (i = 0; i < 0x16; i++) {
-        window->unk_6E[i] = (i < 3) ? 0 : -1;
+        window->sprSlots[i] = (i < 3) ? 0 : -1;
     }
-    window->unk_6E[0x16] = 0;
-    window->unk66 = HuSprResRead(D_800D4084_main);
-    window->unk68 = HuSprResRead(D_800CE2C4_main);
-    window->unk_6C = grp = HuSprGrpCreate(0x16, 5);
+    window->sprSlots[0x16] = 0;
+    window->bgSprRes = HuSprResRead(D_800D4084_main);
+    window->textSprRes = HuSprResRead(D_800CE2C4_main);
+    window->sprGrp = grp = HuSprGrpCreate(0x16, 5);
     HuSprAlphaSet(grp, 0, 0x100);
     HuSprAttrReset(grp, 0, 0xFFFF);
     HuSprAttrSet(grp, 0, 0x1009000);
-    HuSprResSet(grp, 0, window->unk66, 0);
+    HuSprResSet(grp, 0, window->bgSprRes, 0);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprParentSet(grp, 0, -1);
-    HuSprPosSet(grp, 0, window->unk3C, window->unk3E);
-    HuSprColorSet(window->unk_6C, 0, 0x40, 0x20, 0xB0);
+    HuSprPosSet(grp, 0, window->x, window->y);
+    HuSprColorSet(window->sprGrp, 0, 0x40, 0x20, 0xB0);
     sprite = HuSprGet(grp, 0);
     if (!(flags & 8)) {
         sprite->res->images[0].width = w;
@@ -262,13 +262,13 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
         ww = w;
         hh = h;
         size = ww * hh / 2;
-        sprite->res->images[0].pixels = window->unkDC = HuMemAlloc(size);
-        memset(window->unkDC, 0xFF, size);
+        sprite->res->images[0].pixels = window->bgPixels = HuMemAlloc(size);
+        memset(window->bgPixels, 0xFF, size);
         if (!(flags & 1)) {
             if (flags & 0x10) {
-                HuWinFrameRound(window->unkDC, ww, hh);
+                HuWinFrameRound(window->bgPixels, ww, hh);
             } else {
-                HuWinFrameDraw(window->unkDC, w, h);
+                HuWinFrameDraw(window->bgPixels, w, h);
             }
         }
         HuSprAlphaSet(grp, 0, 100);
@@ -282,7 +282,7 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
     HuSprAlphaSet(grp, 1, 0x100);
     HuSprAttrReset(grp, 1, 0xFFFF);
     HuSprAttrSet(grp, 1, 0x1009000);
-    HuSprResSet(grp, 1, window->unk68, 0);
+    HuSprResSet(grp, 1, window->textSprRes, 0);
     HuSprAnmModeSet(grp, 1, 0);
     HuSprPosSet(grp, 1, 0, 0);
     HuSprParentSet(grp, 1, 0);
@@ -291,9 +291,9 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
         HuSprPriSet(grp, i, HuWinPri);
     }
     HuSprPriSet(grp, 2, HuWinPri - 1);
-    window->unk60 = HuWinPri;
+    window->prio = HuWinPri;
     HuWinPri -= 0x20;
-    window->unkAA = 0x138;
+    window->sfxId = 0x138;
     return winId;
 }
 
@@ -380,39 +380,39 @@ void HuWinMesSet(s16 win, s32 mess, s16 x, s16 y) {
     TextWindow *window = &HuWinData[win];
     s16 width;
 
-    if (window->unkD0 != NULL && window->unkD4 != 0) {
-        HuStrFree(window->unkD0);
+    if (window->mesBuf != NULL && window->mesFreeF != 0) {
+        HuStrFree(window->mesBuf);
     }
-    if (window->unk20 == 2) {
+    if (window->stat == 2) {
         HuWinArrowDispOff(win);
     }
-    window->unk5C = 1;
+    window->timer = 1;
     if ((u32)mess > 0x80000000) {
-        window->unkD4 = 0;
-        window->unkCC = (u8 *)mess;
+        window->mesFreeF = 0;
+        window->mesPtr = (u8 *)mess;
     } else {
-        window->unkD4 = 1;
-        window->unkCC = window->unkD0 = HuStrRead(mess);
+        window->mesFreeF = 1;
+        window->mesPtr = window->mesBuf = HuStrRead(mess);
     }
     if (x >= 0) {
-        window->unk54 = x;
+        window->cursorX = x;
     } else if (x == -2) {
-        if (window->unk_38 & 0x40000) {
+        if (window->attr & 0x40000) {
             HuWinSizeIgnoreBreaks2();
         }
-        width = HuWinMesWidthGet((s32)window->unkCC);
+        width = HuWinMesWidthGet((s32)window->mesPtr);
         HuWinSizeBreakIgnoreF = 0;
-        window->unk54 = (window->unk40 - width) / 2;
-        window->unk_38 |= 0x800;
+        window->cursorX = (window->w - width) / 2;
+        window->attr |= 0x800;
     }
     if (y >= 0) {
-        window->unk56 = y;
+        window->cursorY = y;
     } else if (y == -2) {
-        window->unk56 = (window->unk42 - 0xC) / 2;
-        window->unk_38 |= 0x1000;
+        window->cursorY = (window->h - 0xC) / 2;
+        window->attr |= 0x1000;
     }
-    window->unk20 = 1;
-    window->unk_30 = 0;
+    window->stat = 1;
+    window->choiceNum = 0;
 }
 
 // Length of a string.
@@ -437,35 +437,35 @@ s16 HuWinMesWidthGet(s32 mess) {
 void HuWinAttrChange(s16 winId, s32 clearBits, s32 setBits) {
     TextWindow *window = &HuWinData[winId];
 
-    window->unk_38 = setBits | (window->unk_38 & ~clearBits);
+    window->attr = setBits | (window->attr & ~clearBits);
     if (setBits & 0x20) {
-        window->unkAA = 0;
+        window->sfxId = 0;
     }
 }
 
 // Read the window flags.
 s32 HuWinAttrGet(s16 winId) {
-    return (s32)HuWinData[winId].unk_38;
+    return (s32)HuWinData[winId].attr;
 }
 
 // Set one of the five strings that codes 0x11 to 0x15 insert.
 void HuWinInsertMesSet(s16 winId, u32 mess, s8 slot) {
     TextWindow *window = &HuWinData[winId];
 
-    if (window->unk_B8[slot] != 0) {
-        if (window->usingStringIDBool[slot] != 0) {
-            HuStrFree(window->unk_B8[slot]);
+    if (window->insertMes[slot] != 0) {
+        if (window->insertFreeF[slot] != 0) {
+            HuStrFree(window->insertMes[slot]);
         }
     }
     // pointer check
     if (0x80000000 < mess) {
-        window->usingStringIDBool[slot] = 0;
-        window->unk_B8[slot] = (char *)mess;
+        window->insertFreeF[slot] = 0;
+        window->insertMes[slot] = (char *)mess;
     } else {
-        window->usingStringIDBool[slot] = 1;
-        window->unk_B8[slot] = HuStrRead(mess);
+        window->insertFreeF[slot] = 1;
+        window->insertMes[slot] = HuStrRead(mess);
     }
-    window->unk_B2[slot] = -1;
+    window->insertColors[slot] = -1;
 }
 
 // Add an image to a window at x, y. Returns its sprite slot (4 to 11), or -1.
@@ -476,7 +476,7 @@ s16 HuWinSprAdd(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
     s16 i;
 
     for (i = 4; i < 0xC; i++) {
-        if (window->unk_6E[i] != -1) {
+        if (window->sprSlots[i] != -1) {
             continue;
         }
         break;
@@ -487,32 +487,32 @@ s16 HuWinSprAdd(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
 
     data = DataRead(dataId);
     fileId = HuSprResRead(data);
-    window->unk_6E[i] = fileId;
+    window->sprSlots[i] = fileId;
     HuMemMemoryFreePerm(data);
-    HuSprResSet(window->unk_6C, i, fileId, bank);
-    HuSprPosSet(window->unk_6C, i, x, y);
-    HuSprParentSet(window->unk_6C, i, 0);
+    HuSprResSet(window->sprGrp, i, fileId, bank);
+    HuSprPosSet(window->sprGrp, i, x, y);
+    HuSprParentSet(window->sprGrp, i, 0);
     return i;
 }
 
 // Remove an added image.
 void HuWinSprKill(s16 winId, s16 slot) {
     HuSprKill(HuWinSprIdGet(winId, slot));
-    HuWinData[winId].unk_6E[slot] = -1;
+    HuWinData[winId].sprSlots[slot] = -1;
 }
 
 // Add an image that is also a choice.
 s16 HuWinChoiceSprAdd(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
     TextWindow *window = &HuWinData[winId];
     s16 slot = HuWinSprAdd(winId, dataId, x, y, bank);
-    TextWindowUnkF4 *choice = &window->unkF4[window->unk_30];
+    TextWindowUnkF4 *choice = &window->choices[window->choiceNum];
 
-    choice->unk02 = x;
-    choice->unk04 = y;
-    choice->unk06 = 0;
-    choice->unk08 = 0;
-    choice->unk00 = 1;
-    window->unk_30++;
+    choice->x = x;
+    choice->y = y;
+    choice->w = 0;
+    choice->h = 0;
+    choice->stat = 1;
+    window->choiceNum++;
     return slot;
 }
 
@@ -525,7 +525,7 @@ TextWindow *HuWinGet(s16 winId) {
 s16 HuWinSprIdGet(s16 winId, s16 slot) {
     TextWindow *window = &HuWinData[winId];
 
-    return window->unk_6E[slot];
+    return window->sprSlots[slot];
 }
 
 // Move a window.
@@ -534,9 +534,9 @@ void HuWinPosSet(s16 winId, s16 x, s16 y) {
 
     window = &HuWinData[winId];
 
-    HuSprPosSet(window->unk_6C, 0, x, y);
-    window->unk3C = x;
-    window->unk3E = y;
+    HuSprPosSet(window->sprGrp, 0, x, y);
+    window->x = x;
+    window->y = y;
 }
 
 // Scale the whole window.
@@ -544,10 +544,10 @@ void HuWinScaleSet(s16 winId, f32 x, f32 y) {
     TextWindow *window = &HuWinData[winId];
     s16 i;
 
-    window->unkEC = x;
-    window->unkF0 = y;
+    window->scaleX = x;
+    window->scaleY = y;
     for (i = 0; i < 22; i++) {
-        HuSprScaleSet(window->unk_6C, i, x, y);
+        HuSprScaleSet(window->sprGrp, i, x, y);
     }
 }
 
@@ -556,13 +556,13 @@ void HuWinFrameScaleSet(s16 winId, f32 x, f32 y) {
     TextWindow *window = &HuWinData[winId];
     s16 i;
 
-    window->unkEC = x;
-    window->unkF0 = y;
+    window->scaleX = x;
+    window->scaleY = y;
     for (i = 0; i < 4; i++) {
-        HuSprScaleSet(window->unk_6C, i, x, y);
+        HuSprScaleSet(window->sprGrp, i, x, y);
     }
     for (i = 12; i < 22; i++) {
-        HuSprScaleSet(window->unk_6C, i, x, y);
+        HuSprScaleSet(window->sprGrp, i, x, y);
     }
 }
 
@@ -572,12 +572,12 @@ void HuWinCenterPointSet(s16 winId, s16 x, s16 y) {
     HuSprite *sprite;
     s16 i;
 
-    window->unk48 = x;
-    window->unk4A = y;
-    sprite = HuSprGet(window->unk_6C, 0);
+    window->centerX = x;
+    window->centerY = y;
+    sprite = HuSprGet(window->sprGrp, 0);
     sprite->res->images->centerX = x;
     sprite->res->images->centerY = y;
-    sprite = HuSprGet(window->unk_6C, 1);
+    sprite = HuSprGet(window->sprGrp, 1);
     for (i = 0; i < sprite->res->animNum; i++) {
         sprite->res->images[i].centerX = x;
         sprite->res->images[i].centerY = y;
@@ -589,15 +589,15 @@ void HuWinZRotSet(s16 winId, f32 degrees) {
     TextWindow *window;
 
     window = &HuWinData[winId];
-    HuSprZRotSet(window->unk_6C, 0, degrees);
+    HuSprZRotSet(window->sprGrp, 0, degrees);
 }
 
 // Set the text speed: frames per character. 0 prints at once.
 void HuWinMesSpeedSet(s16 winId, s32 speed) {
     TextWindow *window = &HuWinData[winId];
 
-    window->unk25 = speed;
-    window->unk26 = speed;
+    window->speed = speed;
+    window->charTime = speed;
 }
 
 // Set the draw priority of the window.
@@ -605,12 +605,12 @@ void HuWinPriSet(s16 winId, s32 priority) {
     TextWindow *window = &HuWinData[winId];
     s16 i;
 
-    window->unk60 = priority;
+    window->prio = priority;
     for (i = 0; i < 22; i++) {
-        HuSprPriSet(window->unk_6C, i, priority);
+        HuSprPriSet(window->sprGrp, i, priority);
     }
-    if (window->unk6A != -1) {
-        HuSprPriSet(window->unk_6C, 2, priority - 1);
+    if (window->cursorSprRes != -1) {
+        HuSprPriSet(window->sprGrp, 2, priority - 1);
     }
 }
 
@@ -621,11 +621,11 @@ void HuWinBGTPLvlSet(s16 winId, s16 alpha) {
     window = &HuWinData[winId];
 
     if (alpha == 0) {
-        HuSprAttrSet(window->unk_6C, 0, 0x8000);
+        HuSprAttrSet(window->sprGrp, 0, 0x8000);
     } else {
-        HuSprAttrReset(window->unk_6C, 0, 0x8000);
+        HuSprAttrReset(window->sprGrp, 0, 0x8000);
     }
-    HuSprAlphaSet(window->unk_6C, 0, alpha & 0xFFFF);
+    HuSprAlphaSet(window->sprGrp, 0, alpha & 0xFFFF);
 }
 
 // Set the opacity of the text and its icons.
@@ -633,10 +633,10 @@ void HuWinMesTPLvlSet(s16 winId, s32 alpha) {
     TextWindow *window = &HuWinData[winId];
     s16 i;
 
-    HuSprAlphaSet(window->unk_6C, 1, alpha);
+    HuSprAlphaSet(window->sprGrp, 1, alpha);
     for (i = 12; i < 22; i++) {
-        if (window->unk_6E[i] != -1) {
-            HuSprAlphaSet(window->unk_6C, i, alpha);
+        if (window->sprSlots[i] != -1) {
+            HuSprAlphaSet(window->sprGrp, i, alpha);
         }
     }
 }
@@ -645,19 +645,19 @@ void HuWinMesTPLvlSet(s16 winId, s32 alpha) {
 void HuWinMesColSet(s16 winId, s32 color) {
     TextWindow *window = &HuWinData[winId];
 
-    window->unk22 = color;
-    window->unk23 = color;
+    window->color = color;
+    window->defaultColor = color;
 }
 
 // Change one text palette color (palette entry color + 1).
 void HuWinMesPalSet(s16 winId, u8 color, u8 r, u8 g, u8 b) {
     TextWindow *window = &HuWinData[winId];
-    HuSprite *sprite = HuSprGet(window->unk_6C, 1);
+    HuSprite *sprite = HuSprGet(window->sprGrp, 1);
     void *buf;
 
-    window->unk_00[color + 1] = ((r << 8) & 0xF800) | ((g << 3) & 0x7C0) | ((b >> 2) & 0x3E) | 1;
+    window->palette[color + 1] = ((r << 8) & 0xF800) | ((g << 3) & 0x7C0) | ((b >> 2) & 0x3E) | 1;
     buf = HuMemAlloc(0x20);
-    bcopy(window->unk_00, buf, 0x20);
+    bcopy(window->palette, buf, 0x20);
     HuMemDelayedFree(sprite->res->palette);
     sprite->res->palette = buf;
 }
@@ -678,214 +678,214 @@ s32 HuWinMesProc(s16 winId) {
     s16 w;
     u8 c;
 
-    if ((u8)window->unk25 == 0xFF) {
+    if ((u8)window->speed == 0xFF) {
         return 1;
     }
-    while (window->unk5C >= (u8)window->unk26) {
-        while (*window->unkCC < 0x21) {
-            if (*window->unkCC == 0) {
-                if (window->unkAC >= 0) {
-                    if (window->unk_B2[window->unkAC] != -1) {
-                        window->unk22 = window->unk_B2[5];
+    while (window->timer >= (u8)window->charTime) {
+        while (*window->mesPtr < 0x21) {
+            if (*window->mesPtr == 0) {
+                if (window->insertNo >= 0) {
+                    if (window->insertColors[window->insertNo] != -1) {
+                        window->color = window->insertColors[5];
                     }
-                    window->unkAC = -1;
-                    window->unkCC = window->unkD8;
+                    window->insertNo = -1;
+                    window->mesPtr = window->mesReturnPtr;
                     continue;
                 }
-                if (window->unkD4 != 0) {
-                    HuStrFree(window->unkD0);
+                if (window->mesFreeF != 0) {
+                    HuStrFree(window->mesBuf);
                 }
-                window->unkD0 = NULL;
-                window->unk20 = 0;
+                window->mesBuf = NULL;
+                window->stat = 0;
                 return 0;
             }
-            if (*window->unkCC < 9) {
-                if (window->unkAC == -1 && skipColor != 0) {
+            if (*window->mesPtr < 9) {
+                if (window->insertNo == -1 && skipColor != 0) {
                     skipColor--;
                 } else {
-                    window->unk22 = *window->unkCC - 1;
+                    window->color = *window->mesPtr - 1;
                     skipColor = 0;
-                    if (window->unkAC != -1) {
-                        skipColor = (window->unkCC[1] == 0) * 2;
+                    if (window->insertNo != -1) {
+                        skipColor = (window->mesPtr[1] == 0) * 2;
                     }
                 }
             }
-            if (*window->unkCC >= 0x11 && *window->unkCC <= 0x15) {
-                window->unkAC = *window->unkCC - 0x11;
-                if (window->unk_B8[window->unkAC] != NULL) {
-                    window->unkCC++;
-                    window->unkD8 = window->unkCC;
-                    window->unkCC = window->unk_B8[window->unkAC];
-                    if (window->unk_B2[window->unkAC] != -1) {
-                        window->unk_B2[5] = window->unk22;
-                        window->unk22 = window->unk_B2[window->unkAC];
+            if (*window->mesPtr >= 0x11 && *window->mesPtr <= 0x15) {
+                window->insertNo = *window->mesPtr - 0x11;
+                if (window->insertMes[window->insertNo] != NULL) {
+                    window->mesPtr++;
+                    window->mesReturnPtr = window->mesPtr;
+                    window->mesPtr = window->insertMes[window->insertNo];
+                    if (window->insertColors[window->insertNo] != -1) {
+                        window->insertColors[5] = window->color;
+                        window->color = window->insertColors[window->insertNo];
                     }
                     continue;
                 }
-                window->unkAC = -1;
+                window->insertNo = -1;
             }
-            if (window->unk_38 & 4) {
-                p = window->unkCC;
+            if (window->attr & 4) {
+                p = window->mesPtr;
                 if (*p == 0x10 || *p == 0x20 || *p == 0x1A) {
-                    if (*window->unkCC == 0x1A) {
-                        *window->unkCC = 0x60;
+                    if (*window->mesPtr == 0x1A) {
+                        *window->mesPtr = 0x60;
                     } else {
-                        *window->unkCC = 0x40;
+                        *window->mesPtr = 0x40;
                     }
                     break;
                 }
             }
-            switch (*window->unkCC) {
+            switch (*window->mesPtr) {
             case 0x10:
             case 0x1A:
             case 0x20:
-                if (gLanguageIndex == 1 || *window->unkCC == 0x1A || (window->unk_38 & 0x80000)) {
-                    window->unk_34 = 10;
+                if (gLanguageIndex == 1 || *window->mesPtr == 0x1A || (window->attr & 0x80000)) {
+                    window->lastCharW = 10;
                 } else {
-                    window->unk_34 = 4;
+                    window->lastCharW = 4;
                 }
-                window->unkCC++;
+                window->mesPtr++;
                 if (HuWinCursorAdvance(window) == 0) {
-                    window->unk20 = 6;
+                    window->stat = 6;
                     HuWinArrowDispOn(winId);
                     return 1;
                 }
                 continue;
             case 10:
-                if (!(window->unk_38 & 0x40000) && HuWinNewLine(window) == 0 && window->unkCC[1] != 0) {
-                    window->unk20 = 6;
+                if (!(window->attr & 0x40000) && HuWinNewLine(window) == 0 && window->mesPtr[1] != 0) {
+                    window->stat = 6;
                     HuWinArrowDispOn(winId);
-                    window->unkCC++;
+                    window->mesPtr++;
                     return 1;
                 }
                 break;
             case 0x17:
-                if (!(window->unk_38 & 0x40000) && HuWinNewLineHalf(window) == 0) {
-                    window->unkCC++;
+                if (!(window->attr & 0x40000) && HuWinNewLineHalf(window) == 0) {
+                    window->mesPtr++;
                     return 1;
                 }
                 break;
             case 11:
-                if (window->unk_38 & 4) {
+                if (window->attr & 4) {
                     HuWinCursorReset(window);
-                } else if (window->unkAC < 0 && !(window->unk_38 & 0x1800)) {
+                } else if (window->insertNo < 0 && !(window->attr & 0x1800)) {
                     HuWinPageClear(window);
                 }
                 break;
             case 12:
-                choice = &window->unkF4[window->unk_30];
-                choice->unk02 = window->unk54 - window->unk48;
-                choice->unk04 = window->unk56 - window->unk4A;
-                window->unk26 = 0;
-                window->unk5C = 0;
+                choice = &window->choices[window->choiceNum];
+                choice->x = window->cursorX - window->centerX;
+                choice->y = window->cursorY - window->centerY;
+                window->charTime = 0;
+                window->timer = 0;
                 break;
             case 13:
-                choice = &window->unkF4[window->unk_30];
-                choice->unk06 = window->unk54 - choice->unk02;
-                choice->unk08 = window->unk56 - choice->unk04 + window->unk28;
-                choice->unk00 = 0;
-                window->unk26 = window->unk25;
-                window->unk_30++;
-                if (window->unk_30 >= 0x18) {
+                choice = &window->choices[window->choiceNum];
+                choice->w = window->cursorX - choice->x;
+                choice->h = window->cursorY - choice->y + window->charH;
+                choice->stat = 0;
+                window->charTime = window->speed;
+                window->choiceNum++;
+                if (window->choiceNum >= 0x18) {
                     osSyncPrintf("Select Max Over!\n");
-                    window->unk_30--;
+                    window->choiceNum--;
                 }
                 break;
             case 14:
-                x = window->unk54 - window->unk4C;
-                w = (x + window->unk_35) / window->unk_35 * window->unk_35;
-                if (w < window->unk50) {
-                    window->unk54 = w + window->unk4C;
+                x = window->cursorX - window->textX;
+                w = (x + window->tabWidth) / window->tabWidth * window->tabWidth;
+                if (w < window->textW) {
+                    window->cursorX = w + window->textX;
                 }
                 break;
             case 15:
-                window->unk_38 |= 0x20000;
+                window->attr |= 0x20000;
                 break;
             case 0x16:
-                window->unk_38 &= ~0x20000;
+                window->attr &= ~0x20000;
                 break;
             case 0x18:
-                window->unkCC++;
+                window->mesPtr++;
                 break;
             case 0x19:
-                if (window->unkAC == -1 && skipColor != 0) {
+                if (window->insertNo == -1 && skipColor != 0) {
                     skipColor--;
                 } else {
-                    window->unk22 = window->unk23;
+                    window->color = window->defaultColor;
                 }
                 break;
             }
-            window->unkCC++;
+            window->mesPtr++;
         }
-        if (*window->unkCC >= 0x21 && *window->unkCC < 0x30) {
-            x = window->unk_29 + HuWinIconAdd(winId, *window->unkCC - 0x21);
-            window->unkCC++;
+        if (*window->mesPtr >= 0x21 && *window->mesPtr < 0x30) {
+            x = window->spaceX + HuWinIconAdd(winId, *window->mesPtr - 0x21);
+            window->mesPtr++;
             if (HuWinCursorMove(window, x) == 0) {
-                window->unk20 = 6;
+                window->stat = 6;
                 HuWinArrowDispOn(winId);
                 return 1;
             }
             continue;
         }
-        if (*window->unkCC == 0xFF) {
-            window->unk20 = 2;
+        if (*window->mesPtr == 0xFF) {
+            window->stat = 2;
             HuWinArrowDispOn(winId);
-            window->unkCC++;
+            window->mesPtr++;
             return 1;
         }
-        window->unk5C -= (u8)window->unk26;
-        if (window->unk56 + window->unk28 > window->unk4E + window->unk52) {
-            window->unk20 = 6;
+        window->timer -= (u8)window->charTime;
+        if (window->cursorY + window->charH > window->textY + window->textH) {
+            window->stat = 6;
             HuWinArrowDispOn(winId);
             return 1;
         }
-        if (*window->unkCC >= 0x30) {
-            if ((window->unk_38 & 0x10000) && *window->unkCC >= 0x30 && *window->unkCC <= 0x39) {
-                *window->unkCC += 0x70;
+        if (*window->mesPtr >= 0x30) {
+            if ((window->attr & 0x10000) && *window->mesPtr >= 0x30 && *window->mesPtr <= 0x39) {
+                *window->mesPtr += 0x70;
             }
-            if (window->unk_38 & 0x80) {
-                if ((u8)window->unk22 != 0) {
-                    HuWinCharDraw(winId, *window->unkCC, 0, window->unk54 + 2, window->unk56 + 1);
+            if (window->attr & 0x80) {
+                if ((u8)window->color != 0) {
+                    HuWinCharDraw(winId, *window->mesPtr, 0, window->cursorX + 2, window->cursorY + 1);
                 }
-                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
-                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54 + 1, window->unk56);
-            } else if (window->unk_38 & 0x20000) {
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 - 1);
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 + 1);
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54 + 1, window->unk56);
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54 - 1, window->unk56);
-                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                HuWinCharDraw(winId, *window->mesPtr, window->color, window->cursorX, window->cursorY);
+                HuWinCharDraw(winId, *window->mesPtr, window->color, window->cursorX + 1, window->cursorY);
+            } else if (window->attr & 0x20000) {
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->cursorX, window->cursorY - 1);
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->cursorX, window->cursorY + 1);
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->cursorX + 1, window->cursorY);
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->cursorX - 1, window->cursorY);
+                HuWinCharDraw(winId, *window->mesPtr, window->color, window->cursorX, window->cursorY);
             } else {
-                if ((u8)window->unk22 != 0) {
-                    HuWinCharDraw(winId, *window->unkCC, 0, window->unk54 + 1, window->unk56 + 1);
+                if ((u8)window->color != 0) {
+                    HuWinCharDraw(winId, *window->mesPtr, 0, window->cursorX + 1, window->cursorY + 1);
                 }
-                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                HuWinCharDraw(winId, *window->mesPtr, window->color, window->cursorX, window->cursorY);
             }
         }
-        window->unkCC++;
-        if (*window->unkCC >= 0x80 && *window->unkCC <= 0x81) {
-            if (window->unk_38 & 0x20000) {
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56 - 2);
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56);
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 4, window->unk56 - 1);
-                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 2, window->unk56 - 1);
-            } else if ((u8)window->unk22 != 0) {
-                HuWinCharDraw(winId, *window->unkCC, 0, window->unk27 + window->unk54 - 2, window->unk56);
+        window->mesPtr++;
+        if (*window->mesPtr >= 0x80 && *window->mesPtr <= 0x81) {
+            if (window->attr & 0x20000) {
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->charW + window->cursorX - 3, window->cursorY - 2);
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->charW + window->cursorX - 3, window->cursorY);
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->charW + window->cursorX - 4, window->cursorY - 1);
+                HuWinCharDraw(winId, *window->mesPtr, window->outlineColor, window->charW + window->cursorX - 2, window->cursorY - 1);
+            } else if ((u8)window->color != 0) {
+                HuWinCharDraw(winId, *window->mesPtr, 0, window->charW + window->cursorX - 2, window->cursorY);
             }
-            HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk27 + window->unk54 - 3, window->unk56 - 1);
-            window->unkCC++;
+            HuWinCharDraw(winId, *window->mesPtr, window->color, window->charW + window->cursorX - 3, window->cursorY - 1);
+            window->mesPtr++;
         }
         if (HuWinCursorAdvance(window) == 0) {
             return 1;
         }
     }
-    window->unk5C++;
+    window->timer++;
     return 1;
 }
 
 // Move the cursor past the last character, wrapping if needed.
 s32 HuWinCursorAdvance(TextWindow *window) {
-    return HuWinCursorMove(window, window->unk_34 + window->unk_29);
+    return HuWinCursorMove(window, window->lastCharW + window->spaceX);
 }
 
 // Move the cursor right, then start a new line if the next character does not fit.
@@ -893,15 +893,15 @@ s32 HuWinCursorMove(TextWindow *window, s32 advance) {
     s32 nextWidth;
 
     D_800D209C_main = (s16)advance;
-    window->unk54 = advance + window->unk54;
+    window->cursorX = advance + window->cursorX;
     if (gLanguageIndex == LANGUAGE_JAPANESE) {
-        nextWidth = window->unk27;
-    } else if (window->unk_38 & 0x80000) {
+        nextWidth = window->charW;
+    } else if (window->attr & 0x80000) {
         nextWidth = 10;
     } else {
-        nextWidth = HuWinCharWidthTbl[*window->unkCC];
+        nextWidth = HuWinCharWidthTbl[*window->mesPtr];
     }
-    if (nextWidth + window->unk54 > window->unk4C + window->unk50 && *window->unkCC >= 0x20) {
+    if (nextWidth + window->cursorX > window->textX + window->textW && *window->mesPtr >= 0x20) {
         return HuWinNewLine(window);
     }
     return 1;
@@ -909,16 +909,16 @@ s32 HuWinCursorMove(TextWindow *window, s32 advance) {
 
 // Start a new line. Returns false if the page is full.
 s32 HuWinNewLine(TextWindow *window) {
-    window->unk54 = window->unk4C;
-    window->unk56 += window->unk28 + window->unk_2A;
-    return window->unk56 + window->unk28 <= window->unk4E + window->unk52;
+    window->cursorX = window->textX;
+    window->cursorY += window->charH + window->spaceY;
+    return window->cursorY + window->charH <= window->textY + window->textH;
 }
 
 // Start a new short line. Returns false if the page is full.
 s32 HuWinNewLineHalf(TextWindow *window) {
-    window->unk54 = window->unk4C;
-    window->unk56 += (window->unk28 >> 2) + window->unk_2A;
-    return window->unk56 + window->unk28 <= window->unk4E + window->unk52;
+    window->cursorX = window->textX;
+    window->cursorY += (window->charH >> 2) + window->spaceY;
+    return window->cursorY + window->charH <= window->textY + window->textH;
 }
 
 // Clear the text of the current page.
@@ -927,8 +927,8 @@ void HuWinPageClear(TextWindow *window) {
 
     HuWinBufferCopy(window);
     buf = HuWinBufferGet(((u32)window - (u32)HuWinData) / sizeof(TextWindow));
-    if (window->unkE0[0] != NULL) {
-        memset(buf, 0, window->unk44 * window->unk46 / 2);
+    if (window->textPixels[0] != NULL) {
+        memset(buf, 0, window->bufW * window->bufH / 2);
     }
     HuWinCursorReset(window);
 }
@@ -937,14 +937,14 @@ void HuWinPageClear(TextWindow *window) {
 void HuWinCursorReset(TextWindow *window) {
     s16 i;
 
-    window->unk54 = window->unk4C;
-    window->unk56 = window->unk4E;
-    window->unk_30 = 0;
-    window->unk_6E[22] = 0;
+    window->cursorX = window->textX;
+    window->cursorY = window->textY;
+    window->choiceNum = 0;
+    window->sprSlots[22] = 0;
     for (i = 12; i < 22; i++) {
-        if (window->unk_6E[i] != -1) {
-            HuSprAttrSet(window->unk_6C, i, 0x8000);
-            window->unk_6E[i] = -1;
+        if (window->sprSlots[i] != -1) {
+            HuSprAttrSet(window->sprGrp, i, 0x8000);
+            window->sprSlots[i] = -1;
         }
     }
 }
@@ -953,13 +953,13 @@ void HuWinCursorReset(TextWindow *window) {
 void HuWinArrowDispOn(s16 winId) {
     TextWindow *window = &HuWinData[winId];
 
-    HuSprResSet(window->unk_6C, 3, HuWinNextArrowSprRes, 0);
-    HuSprAttrReset(window->unk_6C, 3, 0xFFFF);
-    HuSprAttrSet(window->unk_6C, 3, 0x1000000);
-    HuSprPriSet(window->unk_6C, 3, window->unk60 - 1);
-    HuSprPosSet(window->unk_6C, 3, window->unk58 - window->unk48, window->unk5A - window->unk4A);
-    if (window->unk_38 & 8) {
-        HuSprAttrSet(window->unk_6C, 3, 0x8000);
+    HuSprResSet(window->sprGrp, 3, HuWinNextArrowSprRes, 0);
+    HuSprAttrReset(window->sprGrp, 3, 0xFFFF);
+    HuSprAttrSet(window->sprGrp, 3, 0x1000000);
+    HuSprPriSet(window->sprGrp, 3, window->prio - 1);
+    HuSprPosSet(window->sprGrp, 3, window->arrowX - window->centerX, window->arrowY - window->centerY);
+    if (window->attr & 8) {
+        HuSprAttrSet(window->sprGrp, 3, 0x8000);
     }
 }
 
@@ -967,7 +967,7 @@ void HuWinArrowDispOn(s16 winId) {
 void HuWinArrowDispOff(s16 winId) {
     TextWindow *window = &HuWinData[winId];
 
-    HuSprAttrSet(window->unk_6C, 3, 0x8000);
+    HuSprAttrSet(window->sprGrp, 3, 0x8000);
 }
 
 typedef struct UnkWinIconTbl {
@@ -990,7 +990,7 @@ s32 HuWinIconAdd(s16 winId, s16 icon) {
 
     fileId = HuWinIconSprTbl[icon];
     if (fileId == -1) {
-        if (window->unk_38 & 0x2000) {
+        if (window->attr & 0x2000) {
             data = DataRead(HuWinIconTbl[icon].file);
         } else {
             data = DataRead(HuWinIconTbl[icon].fileAlt);
@@ -999,7 +999,7 @@ s32 HuWinIconAdd(s16 winId, s16 icon) {
         HuMemMemoryFreePerm(data);
     }
     for (i = 0xC; i < 0x16; i++) {
-        if (window->unk_6E[i] != -1) {
+        if (window->sprSlots[i] != -1) {
             continue;
         }
         break;
@@ -1007,22 +1007,22 @@ s32 HuWinIconAdd(s16 winId, s16 icon) {
     if (i >= 0x16) {
         return 0;
     }
-    window->unk_6E[i] = fileId;
-    HuSprAttrSet(window->unk_6C, i, 0x1000);
-    HuSprResSet(window->unk_6C, i, fileId, HuWinIconTbl[icon].unk8);
-    HuSprPosSet(window->unk_6C, i, window->unk54 - window->unk48, window->unk56 - window->unk4A);
-    HuSprParentSet(window->unk_6C, i, 0);
-    if ((u8)window->unk22 == 0) {
-        HuSprColorSet(window->unk_6C, i, 0, 0, 0);
-    } else if (window->unk_38 & 0x2000) {
-        HuSprColorSet(window->unk_6C, i, 0x61, 0x61, 0xF8);
+    window->sprSlots[i] = fileId;
+    HuSprAttrSet(window->sprGrp, i, 0x1000);
+    HuSprResSet(window->sprGrp, i, fileId, HuWinIconTbl[icon].unk8);
+    HuSprPosSet(window->sprGrp, i, window->cursorX - window->centerX, window->cursorY - window->centerY);
+    HuSprParentSet(window->sprGrp, i, 0);
+    if ((u8)window->color == 0) {
+        HuSprColorSet(window->sprGrp, i, 0, 0, 0);
+    } else if (window->attr & 0x2000) {
+        HuSprColorSet(window->sprGrp, i, 0x61, 0x61, 0xF8);
     } else {
-        HuSprColorSet(window->unk_6C, i, 0x38, 0xF8, 0x25);
+        HuSprColorSet(window->sprGrp, i, 0x38, 0xF8, 0x25);
     }
-    if (window->unk_38 & 8) {
-        HuSprAttrSet(window->unk_6C, i, 0x8000);
+    if (window->attr & 8) {
+        HuSprAttrSet(window->sprGrp, i, 0x8000);
     } else {
-        HuSprAttrReset(window->unk_6C, i, 0x8000);
+        HuSprAttrReset(window->sprGrp, i, 0x8000);
     }
     return HuWinIconTbl[icon].unk9;
 }
@@ -1077,16 +1077,16 @@ void HuWinCharDraw(s16 winId, u8 ch, u8 color, s16 x, s16 y) {
     rows = 12;
     rowBytes = 5;
     width = 10;
-    if (gLanguageIndex != LANGUAGE_JAPANESE && !(window->unk_38 & 0x80000)) {
+    if (gLanguageIndex != LANGUAGE_JAPANESE && !(window->attr & 0x80000)) {
         width = HuWinCharWidthTbl[temp];
     }
-    window->unk_34 = width;
-    if (((window->unk_38 >> 2) & 1) && ch != 0x80 && ch != 0x81 && color == 0) {
-        HuWinCharErase(winId, x - 1, y - 2, width + (window->unk_29 + 3), 14);
+    window->lastCharW = width;
+    if (((window->attr >> 2) & 1) && ch != 0x80 && ch != 0x81 && color == 0) {
+        HuWinCharErase(winId, x - 1, y - 2, width + (window->spaceX + 3), 14);
     }
-    temp = (s32)buf + (x + y * window->unk44) / 2;
-    stride = window->unk44 / 2;
-    bg = window->unk_33 + 1;
+    temp = (s32)buf + (x + y * window->bufW) / 2;
+    stride = window->bufW / 2;
+    bg = window->outlineColor + 1;
     bgHi = (bg << 4) & 0xF0;
     color++;
     if (x & 1) {
@@ -1141,22 +1141,22 @@ void HuWinCharErase(s16 winId, s16 x, s16 y, s16 w, s16 h) {
     if (x < 0) {
         x = 0;
     }
-    if (window->unkE0[0] != NULL) {
-        p = (u8 *)HuWinBufferGet(winId) + (x + y * window->unk44) / 2;
+    if (window->textPixels[0] != NULL) {
+        p = (u8 *)HuWinBufferGet(winId) + (x + y * window->bufW) / 2;
         if (x & 1) {
             for (i = 0; i < h; i++) {
                 for (j = 0; j < w / 2; j++) {
                     p[j] &= 0xF0;
                     p[j + 1] &= 0xF;
                 }
-                p += window->unk44 / 2;
+                p += window->bufW / 2;
             }
         } else {
             for (i = 0; i < h; i++) {
                 for (j = 0; j < w / 2; j++) {
                     p[j] = 0;
                 }
-                p += window->unk44 / 2;
+                p += window->bufW / 2;
             }
         }
     }
@@ -1165,45 +1165,45 @@ void HuWinCharErase(s16 winId, s16 x, s16 y, s16 w, s16 h) {
 // Get the text buffer being drawn. The three buffers are allocated on first use.
 void *HuWinBufferGet(s16 winId) {
     TextWindow *window = &HuWinData[winId];
-    s16 sprId = window->unk_6C;
+    s16 sprId = window->sprGrp;
     HuSprite *sprite;
     s16 w;
     s16 h;
     s16 i;
 
-    if (window->unkE0[0] != NULL) {
-        return HuSprGet(sprId, 1)->res->images[window->unk24].pixels;
+    if (window->textPixels[0] != NULL) {
+        return HuSprGet(sprId, 1)->res->images[window->bufNo].pixels;
     } else {
-        w = window->unk44;
-        h = window->unk46;
+        w = window->bufW;
+        h = window->bufH;
         sprite = HuSprGet(sprId, 1);
         for (i = 0; i < 3; i++) {
             HuMemFree(sprite->res->images[i].pixels);
             sprite->res->images[i].width = w;
-            sprite->res->images[i].height = window->unk42;
-            sprite->res->images[i].pixels = window->unkE0[i] = HuMemAlloc(w * h / 2);
-            memset(window->unkE0[i], 0, w * h / 2);
+            sprite->res->images[i].height = window->h;
+            sprite->res->images[i].pixels = window->textPixels[i] = HuMemAlloc(w * h / 2);
+            memset(window->textPixels[i], 0, w * h / 2);
         }
         HuMemFree(sprite->res->palette);
         sprite->res->palette = HuMemAlloc(0x20);
         bcopy(window, sprite->res->palette, 0x20);
-        if (!(window->unk_38 & 8)) {
+        if (!(window->attr & 8)) {
             HuSprAttrReset(sprId, 1, 0x8000);
         }
     }
-    return sprite->res->images[window->unk24].pixels;
+    return sprite->res->images[window->bufNo].pixels;
 }
 
 // Show the buffer just drawn and move on to the next one.
 void HuWinBufferFlip(s16 winId) {
     TextWindow *window = &HuWinData[winId];
 
-    HuSprImageSet(window->unk_6C, 1, window->unk24);
-    window->unk24++;
-    if (window->unk24 >= 3) {
-        window->unk24 = 0;
+    HuSprImageSet(window->sprGrp, 1, window->bufNo);
+    window->bufNo++;
+    if (window->bufNo >= 3) {
+        window->bufNo = 0;
     }
-    window->unk_38 &= ~0x100;
+    window->attr &= ~0x100;
 }
 
 // Carry the previous text into the current buffer before drawing.
@@ -1215,15 +1215,15 @@ void HuWinBufferSync(s16 winId) {
 void HuWinBufferCopy(TextWindow *window) {
     u8 prevBuf;
 
-    if (window->unk24 != 0) {
-        prevBuf = window->unk24 - 1;
+    if (window->bufNo != 0) {
+        prevBuf = window->bufNo - 1;
     } else {
         prevBuf = 2;
     }
-    if (!(window->unk_38 & 0x100)) {
-        window->unk_38 |= 0x100;
-        if (window->unkE0[0] != NULL) {
-            bcopy(window->unkE0[prevBuf], window->unkE0[window->unk24], window->unk44 * window->unk46 / 2);
+    if (!(window->attr & 0x100)) {
+        window->attr |= 0x100;
+        if (window->textPixels[0] != NULL) {
+            bcopy(window->textPixels[prevBuf], window->textPixels[window->bufNo], window->bufW * window->bufH / 2);
         }
     }
 }
@@ -1242,50 +1242,50 @@ void HuWinProc(void) {
 
     while (TRUE) {
         HuPrcVSleep();
-        winId = HuWinData[0].unk64;
-        while (HuWinData[winId].unk64 != -1) {
+        winId = HuWinData[0].next;
+        while (HuWinData[winId].next != -1) {
             window = &HuWinData[winId];
-            if ((window->unk_38 & 0x400) || ((HuWinPauseF == 0 || (window->unk_38 & 0x40)) && omPauseChk() + omAllPauseF != 0)) {
-                if (window->unk_38 & 0x100) {
+            if ((window->attr & 0x400) || ((HuWinPauseF == 0 || (window->attr & 0x40)) && omPauseChk() + omAllPauseF != 0)) {
+                if (window->attr & 0x100) {
                     HuWinBufferFlip(winId);
                 }
-                winId = HuWinData[winId].unk64;
+                winId = HuWinData[winId].next;
                 continue;
             }
-            window->unk_38 &= ~0x200;
-            switch (window->unk20) {
+            window->attr &= ~0x200;
+            switch (window->stat) {
                 case 1:
                     HuWinMesProc(winId);
                     break;
                 case 2:
                 case 6:
-                    if (!(window->unk_38 & 0x10) || window->unk20 == 6) {
+                    if (!(window->attr & 0x10) || window->stat == 6) {
                         btn = HuWinPadButtonGet(window);
-                        if ((btn & 0xC000) || (btn & window->unkA6)) {
-                            if (window->unkAA != -1) {
-                                HuAudFXPlay(window->unkAA);
+                        if ((btn & 0xC000) || (btn & window->advanceBtn)) {
+                            if (window->sfxId != -1) {
+                                HuAudFXPlay(window->sfxId);
                             }
-                            if (window->unk20 == 6) {
+                            if (window->stat == 6) {
                                 HuWinMesClear(winId);
                             }
-                            window->unk20 = 1;
-                            window->unk_38 |= 0x200;
-                            window->unkA8 = btn;
+                            window->stat = 1;
+                            window->attr |= 0x200;
+                            window->btn = btn;
                             HuWinArrowDispOff(winId);
                         }
                     }
                     break;
                 case 5:
                     if (HuWinChoiceProc(winId) == 0) {
-                        window->unk20 = 0;
+                        window->stat = 0;
                     }
                     break;
             }
-            if (window->unk_38 & 0x100) {
+            if (window->attr & 0x100) {
                 HuWinBufferFlip(winId);
             }
-            HuWinCursorProc(window, &window->unkF4[window->unk_31]);
-            winId = HuWinData[winId].unk64;
+            HuWinCursorProc(window, &window->choices[window->choiceNo]);
+            winId = HuWinData[winId].next;
         }
     }
 }
@@ -1296,19 +1296,19 @@ s16 HuWinStatGet(s16 winId) {
     s16 flags = 0;
 
     if (winId != -1) {
-        return HuWinData[winId].unk20;
+        return HuWinData[winId].stat;
     }
-    other = HuWinData[0].unk64;
-    while (HuWinData[other].unk64 != -1) {
-        flags |= HuWinData[other].unk20;
-        other = HuWinData[other].unk64;
+    other = HuWinData[0].next;
+    while (HuWinData[other].next != -1) {
+        flags |= HuWinData[other].stat;
+        other = HuWinData[other].next;
     }
     return flags;
 }
 
 // Set the tab width of a window.
 void HuWinTabSet(s16 winId, s16 width) {
-    HuWinData[winId].unk_35 = width;
+    HuWinData[winId].tabWidth = width;
 }
 
 // Let the player pick a choice and wait. Returns its number, -1 if cancelled or if
@@ -1317,35 +1317,35 @@ s32 HuWinChoiceWait(s16 winId, s16 initial, s32 noCancel) {
     TextWindow *window = &HuWinData[winId];
     void *data;
 
-    if (window->unk_30 == 0) {
+    if (window->choiceNum == 0) {
         return -1;
     }
-    if (window->unk6A == -1) {
+    if (window->cursorSprRes == -1) {
         data = DataRead(0x30);
-        window->unk6A = HuSprResRead(data);
+        window->cursorSprRes = HuSprResRead(data);
         HuMemMemoryFreePerm(data);
-        HuSprResSet(window->unk_6C, 2, window->unk6A, 0);
-        HuSprAlphaSet(window->unk_6C, 2, 0x100);
-        HuSprAttrReset(window->unk_6C, 2, 0xFFFF);
-        HuSprAttrSet(window->unk_6C, 2, 0x1009000);
-        HuSprPriSet(window->unk_6C, 2, window->unk60 - 1);
+        HuSprResSet(window->sprGrp, 2, window->cursorSprRes, 0);
+        HuSprAlphaSet(window->sprGrp, 2, 0x100);
+        HuSprAttrReset(window->sprGrp, 2, 0xFFFF);
+        HuSprAttrSet(window->sprGrp, 2, 0x1009000);
+        HuSprPriSet(window->sprGrp, 2, window->prio - 1);
     }
     if (noCancel != 0) {
-        window->unk_38 |= 1;
+        window->attr |= 1;
     }
-    window->unk_31 = initial;
-    window->unk20 = 5;
-    window->unk_6E[22] = 1;
-    window->unk_6E[27] = 0;
+    window->choiceNo = initial;
+    window->stat = 5;
+    window->sprSlots[22] = 1;
+    window->sprSlots[27] = 0;
     while (HuWinStatGet(winId) == 5) {
         HuPrcVSleep();
     }
-    return window->unk_31;
+    return window->choiceNo;
 }
 
 #define SET_CHOICE(window, no)                            \
     do {                                                  \
-        (window)->unk_31 = (window)->unk_32 = (no);       \
+        (window)->choiceNo = (window)->choiceStart = (no);       \
     } while (0)
 
 // Handle input while choosing: move to the nearest choice in the pressed direction,
@@ -1368,10 +1368,10 @@ s32 HuWinChoiceProc(s16 winId) {
     f32 f;
     s32 temp; // entry address, then flags
 
-    cur = window->unk_31;
+    cur = window->choiceNo;
     sel = cur;
     dir = -1;
-    if (window->unk_6E[22] != 3) {
+    if (window->sprSlots[22] != 3) {
         btn = HuWinPadButtonGet(window);
     } else {
         btn = 0;
@@ -1388,21 +1388,21 @@ s32 HuWinChoiceProc(s16 winId) {
     if (btn & 0x400) {
         dir = 3;
     }
-    cx = window->unkF4[cur].unk02;
-    cy = window->unkF4[cur].unk04;
+    cx = window->choices[cur].x;
+    cy = window->choices[cur].y;
     dist2 = dist = 100000.0f;
-    count = window->unk_30;
+    count = window->choiceNum;
     switch (dir) {
     case 0:
         for (i = 0; i < count; i++) {
-            if (i != cur && window->unkF4[i].unk04 == cy && window->unkF4[i].unk02 < cx) {
+            if (i != cur && window->choices[i].y == cy && window->choices[i].x < cx) {
                 break;
             }
         }
         if (i != count) {
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 == cy && window->unkF4[i].unk02 < cx) {
-                    f = cx - window->unkF4[i].unk02;
+                if (i != cur && window->choices[i].y == cy && window->choices[i].x < cx) {
+                    f = cx - window->choices[i].x;
                     if (f < dist) {
                         dist = f;
                         sel = i;
@@ -1412,8 +1412,8 @@ s32 HuWinChoiceProc(s16 winId) {
         } else {
             best = -1000;
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 == cy && window->unkF4[i].unk02 > best) {
-                    best = window->unkF4[i].unk02;
+                if (i != cur && window->choices[i].y == cy && window->choices[i].x > best) {
+                    best = window->choices[i].x;
                     sel = i;
                 }
             }
@@ -1421,20 +1421,20 @@ s32 HuWinChoiceProc(s16 winId) {
         break;
     case 1:
         for (i = 0; i < count; i++) {
-            if (i != cur && window->unkF4[i].unk04 < cy) {
+            if (i != cur && window->choices[i].y < cy) {
                 break;
             }
         }
         if (i != count) {
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 < cy) {
-                    d = cy - window->unkF4[i].unk04;
+                if (i != cur && window->choices[i].y < cy) {
+                    d = cy - window->choices[i].y;
                     f = d;
                     if (f <= dist) {
                         if (f < dist) {
                             dist2 = 100000.0f;
                         }
-                        d2 = cx - window->unkF4[i].unk02;
+                        d2 = cx - window->choices[i].x;
                         f = (s16)(d2 * d2);
                         if (f < dist2) {
                             dist = d;
@@ -1447,14 +1447,14 @@ s32 HuWinChoiceProc(s16 winId) {
         } else {
             best = -1000;
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 > best) {
-                    best = window->unkF4[i].unk04;
+                if (i != cur && window->choices[i].y > best) {
+                    best = window->choices[i].y;
                 }
             }
             dist2 = 100000.0f;
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 == best) {
-                    d2 = cx - window->unkF4[i].unk02;
+                if (i != cur && window->choices[i].y == best) {
+                    d2 = cx - window->choices[i].x;
                     f = (s16)(d2 * d2);
                     if (f < dist2) {
                         dist2 = f;
@@ -1466,14 +1466,14 @@ s32 HuWinChoiceProc(s16 winId) {
         break;
     case 2:
         for (i = 0; i < count; i++) {
-            if (i != cur && window->unkF4[i].unk04 == cy && cx < window->unkF4[i].unk02) {
+            if (i != cur && window->choices[i].y == cy && cx < window->choices[i].x) {
                 break;
             }
         }
         if (i != count) {
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 == cy && cx < window->unkF4[i].unk02) {
-                    f = window->unkF4[i].unk02 - cx;
+                if (i != cur && window->choices[i].y == cy && cx < window->choices[i].x) {
+                    f = window->choices[i].x - cx;
                     if (f < dist) {
                         dist = f;
                         sel = i;
@@ -1483,8 +1483,8 @@ s32 HuWinChoiceProc(s16 winId) {
         } else {
             best = 1000;
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 == cy && window->unkF4[i].unk02 < best) {
-                    best = window->unkF4[i].unk02;
+                if (i != cur && window->choices[i].y == cy && window->choices[i].x < best) {
+                    best = window->choices[i].x;
                     sel = i;
                 }
             }
@@ -1492,20 +1492,20 @@ s32 HuWinChoiceProc(s16 winId) {
         break;
     case 3:
         for (i = 0; i < count; i++) {
-            if (i != cur && cy < window->unkF4[i].unk04) {
+            if (i != cur && cy < window->choices[i].y) {
                 break;
             }
         }
         if (i != count) {
             for (i = 0; i < count; i++) {
-                if (i != cur && cy < window->unkF4[i].unk04) {
-                    d = window->unkF4[i].unk04 - cy;
+                if (i != cur && cy < window->choices[i].y) {
+                    d = window->choices[i].y - cy;
                     f = d;
                     if (f <= dist) {
                         if (f < dist) {
                             dist2 = 100000.0f;
                         }
-                        d2 = cx - window->unkF4[i].unk02;
+                        d2 = cx - window->choices[i].x;
                         f = (s16)(d2 * d2);
                         if (f < dist2) {
                             dist = d;
@@ -1518,14 +1518,14 @@ s32 HuWinChoiceProc(s16 winId) {
         } else {
             best = 1000;
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 < best) {
-                    best = window->unkF4[i].unk04;
+                if (i != cur && window->choices[i].y < best) {
+                    best = window->choices[i].y;
                 }
             }
             dist2 = 100000.0f;
             for (i = 0; i < count; i++) {
-                if (i != cur && window->unkF4[i].unk04 == best) {
-                    d2 = cx - window->unkF4[i].unk02;
+                if (i != cur && window->choices[i].y == best) {
+                    d2 = cx - window->choices[i].x;
                     f = (s16)(d2 * d2);
                     if (f < dist2) {
                         dist2 = f;
@@ -1536,28 +1536,28 @@ s32 HuWinChoiceProc(s16 winId) {
         }
         break;
     }
-    if (window->unk_31 != sel) {
-        temp = (s32)&window->unkF4[window->unk_31];
+    if (window->choiceNo != sel) {
+        temp = (s32)&window->choices[window->choiceNo];
         SET_CHOICE(window, sel);
-        window->unk_6E[22] = 3;
-        window->unk_6E[23] = ((TextWindowUnkF4 *)temp)->unk02 - 12;
-        window->unk_6E[24] = ((TextWindowUnkF4 *)temp)->unk04 + 8;
-        temp = (s32)&window->unkF4[sel];
-        window->unk_6E[25] = ((TextWindowUnkF4 *)temp)->unk02 - 12;
-        window->unk_6E[26] = ((TextWindowUnkF4 *)temp)->unk04 + 8;
-        window->unk_6E[27] = 0;
-        if (window->unk_38 & 0x20) {
+        window->sprSlots[22] = 3;
+        window->sprSlots[23] = ((TextWindowUnkF4 *)temp)->x - 12;
+        window->sprSlots[24] = ((TextWindowUnkF4 *)temp)->y + 8;
+        temp = (s32)&window->choices[sel];
+        window->sprSlots[25] = ((TextWindowUnkF4 *)temp)->x - 12;
+        window->sprSlots[26] = ((TextWindowUnkF4 *)temp)->y + 8;
+        window->sprSlots[27] = 0;
+        if (window->attr & 0x20) {
             HuAudFXPlay(0);
         } else {
             HuAudFXPlay(1);
         }
     }
-    temp = window->unk_38;
+    temp = window->attr;
     i = !(temp & 1) << 14;
     if (btn & 0x8000) {
-        if (window->unkF4[window->unk_31].unk00 == 2) {
-            if (window->unkAA != -1) {
-                if (window->unk_38 & 0x20) {
+        if (window->choices[window->choiceNo].stat == 2) {
+            if (window->sfxId != -1) {
+                if (window->attr & 0x20) {
                     HuAudFXPlay(0);
                 } else {
                     HuAudFXPlay(5);
@@ -1565,34 +1565,34 @@ s32 HuWinChoiceProc(s16 winId) {
             }
             return 1;
         } else {
-            window->unk_6E[22] = 4;
-            window->unk_6E[27] = 0;
-            if (window->unkAA != -1) {
-                if (window->unk_38 & 0x20) {
+            window->sprSlots[22] = 4;
+            window->sprSlots[27] = 0;
+            if (window->sfxId != -1) {
+                if (window->attr & 0x20) {
                     HuAudFXPlay(0);
                 } else {
                     HuAudFXPlay(3);
                 }
             }
-            window->unk_38 |= 0x200;
-            window->unkA8 = btn;
+            window->attr |= 0x200;
+            window->btn = btn;
             return 0;
         }
-    } else if ((btn & i) || (btn & window->unkA6)) {
-        window->unk_6E[22] = 0;
-        window->unk_6E[27] = 0;
-        window->unk_31 = -1;
+    } else if ((btn & i) || (btn & window->advanceBtn)) {
+        window->sprSlots[22] = 0;
+        window->sprSlots[27] = 0;
+        window->choiceNo = -1;
         if (btn & i) {
-            if (window->unkAA != -1) {
-                if (window->unk_38 & 0x20) {
+            if (window->sfxId != -1) {
+                if (window->attr & 0x20) {
                     HuAudFXPlay(0);
                 } else {
                     HuAudFXPlay(4);
                 }
             }
         }
-        window->unk_38 |= 0x200;
-        window->unkA8 = btn;
+        window->attr |= 0x200;
+        window->btn = btn;
         return 0;
     }
     return 1;
@@ -1611,83 +1611,83 @@ void HuWinCursorProc(TextWindow *window, TextWindowUnkF4 *choice) {
     f32 y;
 
     sy = 1.0f;
-    x = choice->unk02 - 12;
-    y = choice->unk04 + 8;
+    x = choice->x - 12;
+    y = choice->y + 8;
     sx = sy;
-    switch (window->unk_6E[22]) {
+    switch (window->sprSlots[22]) {
         case 0:
-            if (window->unk6A == -1) {
+            if (window->cursorSprRes == -1) {
                 return;
             }
-            HuSprAttrSet(window->unk_6C, 2, 0x8000);
+            HuSprAttrSet(window->sprGrp, 2, 0x8000);
             return;
         case 1:
-            if (window->unk_38 & 0x8000) {
-                window->unk_6E[27] = 0;
-                window->unk_6E[22] = 2;
+            if (window->attr & 0x8000) {
+                window->sprSlots[27] = 0;
+                window->sprSlots[22] = 2;
             } else {
-                sy = window->unk_6E[27] / 8.0f;
-                window->unk_6E[27]++;
+                sy = window->sprSlots[27] / 8.0f;
+                window->sprSlots[27]++;
                 sx = sy;
-                if (window->unk_6E[27] >= 8) {
-                    window->unk_6E[27] = 0;
-                    window->unk_6E[22] = 2;
+                if (window->sprSlots[27] >= 8) {
+                    window->sprSlots[27] = 0;
+                    window->sprSlots[22] = 2;
                 }
             }
             break;
         case 3:
-            window->unk_6E[27]++;
-            dx = window->unk_6E[25] - window->unk_6E[23];
-            dy = window->unk_6E[26] - window->unk_6E[24];
+            window->sprSlots[27]++;
+            dx = window->sprSlots[25] - window->sprSlots[23];
+            dy = window->sprSlots[26] - window->sprSlots[24];
             len = HuSqrtf(dx * dx + dy * dy);
-            ox = dx / len * 10.0f * window->unk_6E[27];
-            oy = dy / len * 10.0f * window->unk_6E[27];
-            dx = window->unk_6E[23] + ox - window->unk_6E[25];
-            dy = window->unk_6E[24] + oy - window->unk_6E[26];
+            ox = dx / len * 10.0f * window->sprSlots[27];
+            oy = dy / len * 10.0f * window->sprSlots[27];
+            dx = window->sprSlots[23] + ox - window->sprSlots[25];
+            dy = window->sprSlots[24] + oy - window->sprSlots[26];
             if (dx * dx + dy * dy < 100.0f) {
-                x = window->unk_6E[25];
-                y = window->unk_6E[26];
-                window->unk_6E[27] = 0;
-                window->unk_6E[22] = 2;
+                x = window->sprSlots[25];
+                y = window->sprSlots[26];
+                window->sprSlots[27] = 0;
+                window->sprSlots[22] = 2;
             } else {
-                x = window->unk_6E[23] + ox;
-                y = window->unk_6E[24] + oy;
+                x = window->sprSlots[23] + ox;
+                y = window->sprSlots[24] + oy;
             }
             break;
         case 2:
-            window->unk_6E[27] = window->unk_6E[27] + 10.0f;
-            if (window->unk_6E[27] >= 181) {
-                window->unk_6E[27] = 0;
+            window->sprSlots[27] = window->sprSlots[27] + 10.0f;
+            if (window->sprSlots[27] >= 181) {
+                window->sprSlots[27] = 0;
             }
-            x += sindf(window->unk_6E[27]) * 4.0f;
+            x += sindf(window->sprSlots[27]) * 4.0f;
             break;
         case 4:
-            if (window->unk_38 & 0x8000) {
+            if (window->attr & 0x8000) {
                 sy = 0.0f;
-            } else if (window->unk_6E[27] >= 11) {
+            } else if (window->sprSlots[27] >= 11) {
                 sy = 1.3333334f;
             } else {
-                sy = ++window->unk_6E[27] / 30.0f + 1.0f;
+                sy = ++window->sprSlots[27] / 30.0f + 1.0f;
             }
             sx = sy;
             break;
         case 5:
-            if (--window->unk_6E[27] == 0) {
-                window->unk_6E[27] = 0;
-                window->unk_6E[22] = 2;
+            if (--window->sprSlots[27] == 0) {
+                window->sprSlots[27] = 0;
+                window->sprSlots[22] = 2;
             }
             break;
     }
     if (sx == 0.0f || sy == 0.0f) {
-        HuSprAttrSet(window->unk_6C, 2, 0x8000);
+        HuSprAttrSet(window->sprGrp, 2, 0x8000);
         return;
     }
     dy = 0.8f;
     dx = sx * dy;
-    HuSprScaleSet(window->unk_6C, 2, dx * window->unkEC, (dy = sy * dy) * window->unkF0);
-    HuSprPosSet(window->unk_6C, 2, dx = x / dx * window->unkEC, dy = y / dy * window->unkF0);
-    if (!(window->unk_38 & 8)) {
-        HuSprAttrReset(window->unk_6C, 2, 0x8000);
+    HuSprScaleSet(window->sprGrp, 2, dx * window->scaleX, (dy = sy * dy) * window->scaleY);
+    HuSprPosSet(window->sprGrp, 2, dx = x / dx * window->scaleX, dy = y / dy * window->scaleY);
+    if (!(window->attr & 8)) {
+        HuSprAttrReset(window->sprGrp, 2, 0x8000);
     }
 }
 
@@ -1696,28 +1696,28 @@ void HuWinKill(s16 winId) {
     TextWindow *window = &HuWinData[winId];
     s16 i;
 
-    if (window->unkD0 != NULL && window->unkD4 != 0) {
-        HuStrFree(window->unkD0);
+    if (window->mesBuf != NULL && window->mesFreeF != 0) {
+        HuStrFree(window->mesBuf);
     }
     for (i = 0; i < 5; i++) {
-        if (window->unk_B8[i] != NULL && window->usingStringIDBool[i] != 0) {
-            HuStrFree(window->unk_B8[i]);
+        if (window->insertMes[i] != NULL && window->insertFreeF[i] != 0) {
+            HuStrFree(window->insertMes[i]);
         }
     }
-    HuSprGrpKill(window->unk_6C);
-    HuSprKill(window->unk66);
-    HuSprKill(window->unk68);
+    HuSprGrpKill(window->sprGrp);
+    HuSprKill(window->bgSprRes);
+    HuSprKill(window->textSprRes);
     for (i = 4; i < 12; i++) {
-        if (window->unk_6E[i] != -1) {
+        if (window->sprSlots[i] != -1) {
             HuSprKill(HuWinSprIdGet(winId, i));
         }
     }
-    if (window->unk6A != -1) {
-        HuSprKill(window->unk6A);
+    if (window->cursorSprRes != -1) {
+        HuSprKill(window->cursorSprRes);
     }
-    window->unk5E = -1;
-    HuWinData[window->unk64].unk62 = window->unk62;
-    HuWinData[window->unk62].unk64 = window->unk64;
+    window->listPri = -1;
+    HuWinData[window->next].prev = window->prev;
+    HuWinData[window->prev].next = window->next;
     HuWinPri += 0x20;
 }
 
@@ -1726,7 +1726,7 @@ void HuWinAllKill(void) {
     s16 i;
 
     if (HuWinInitF != 0) {
-        for (i = HuWinData[0].unk64; HuWinData[i].unk64 != -1; i = HuWinData[i].unk64) {
+        for (i = HuWinData[0].next; HuWinData[i].next != -1; i = HuWinData[i].next) {
             HuWinKill(i);
         }
         DataCloseTemp(HuWinFontData);
@@ -1813,32 +1813,32 @@ s16 HuWinPadButtonGet(TextWindow *window) {
     u16 buf[4];
     s16 btns = 0;
 
-    if (window->unk_38 & 2) {
+    if (window->attr & 2) {
         HuWinComKeyRead(buf);
     }
-    if (window->unk21 & 1) {
-        if (window->unk_38 & 2) {
+    if (window->padMask & 1) {
+        if (window->attr & 2) {
             btns |= buf[0];
         } else {
             btns |= (ContBtnRep[0] & 0x3FFF) | (ContBtnDown[0] & 0xC000);
         }
     }
-    if (window->unk21 & 2) {
-        if (window->unk_38 & 2) {
+    if (window->padMask & 2) {
+        if (window->attr & 2) {
             btns |= buf[1];
         } else {
             btns |= (ContBtnRep[1] & 0x3FFF) | (ContBtnDown[1] & 0xC000);
         }
     }
-    if (window->unk21 & 4) {
-        if (window->unk_38 & 2) {
+    if (window->padMask & 4) {
+        if (window->attr & 2) {
             btns |= buf[2];
         } else {
             btns |= (ContBtnRep[2] & 0x3FFF) | (ContBtnDown[2] & 0xC000);
         }
     }
-    if (window->unk21 & 8) {
-        if (window->unk_38 & 2) {
+    if (window->padMask & 8) {
+        if (window->attr & 2) {
             btns |= buf[3];
         } else {
             btns |= (ContBtnRep[3] & 0x3FFF) | (ContBtnDown[3] & 0xC000);
@@ -1891,11 +1891,11 @@ void HuWinBGColSet(s16 winId, u8 r, u8 g, u8 b) {
     s16 cb;
     u16 c;
 
-    window->unk2D = r;
-    window->unk2E = g;
-    window->unk2F = b;
-    HuSprColorSet(window->unk_6C, 0, r, g, b);
-    sprite = HuSprGet(window->unk_6C, 1);
+    window->bgR = r;
+    window->bgG = g;
+    window->bgB = b;
+    HuSprColorSet(window->sprGrp, 0, r, g, b);
+    sprite = HuSprGet(window->sprGrp, 1);
     for (i = 0; i < 7; i++) {
         c = D_800A2186_main[i];
         cr = ((c >> 8) & 0xF8) * 0.3f + r * 0.7f;
@@ -1910,10 +1910,10 @@ void HuWinBGColSet(s16 winId, u8 r, u8 g, u8 b) {
         if (cb >= 256) {
             cb = 255;
         }
-        window->unk_00[i + 9] = ((cr << 8) & ~0x7FF) | ((cg << 3) & 0x7C0) | ((cb >> 2) & 0x3E) | 1;
+        window->palette[i + 9] = ((cr << 8) & ~0x7FF) | ((cg << 3) & 0x7C0) | ((cb >> 2) & 0x3E) | 1;
     }
     buf = HuMemAlloc(0x20);
-    bcopy(window->unk_00, buf, 0x20);
+    bcopy(window->palette, buf, 0x20);
     HuMemDelayedFree(sprite->res->palette);
     sprite->res->palette = buf;
 }
@@ -1922,7 +1922,7 @@ void HuWinBGColSet(s16 winId, u8 r, u8 g, u8 b) {
 void HuWinPadMaskSet(s16 winId, s16 padMask) {
     TextWindow *window = &HuWinData[winId];
 
-    window->unk21 = (window->unk21 & 0xF0) | padMask;
+    window->padMask = (window->padMask & 0xF0) | padMask;
 }
 
 // Hide a window.
@@ -1930,18 +1930,18 @@ void HuWinDispOff(s16 winId) {
     TextWindow *window = &HuWinData[winId];
     s16 i;
 
-    HuSprAttrSet(window->unk_6C, 0, 0x8000);
-    HuSprAttrSet(window->unk_6C, 1, 0x8000);
+    HuSprAttrSet(window->sprGrp, 0, 0x8000);
+    HuSprAttrSet(window->sprGrp, 1, 0x8000);
     for (i = 4; i < 0x16; i++) {
-        if (window->unk_6E[i] != -1) {
-            HuSprAttrSet(window->unk_6C, i, 0x8000);
+        if (window->sprSlots[i] != -1) {
+            HuSprAttrSet(window->sprGrp, i, 0x8000);
         }
     }
-    if (window->unk6A != -1) {
-        HuSprAttrSet(window->unk_6C, 2, 0x8000);
+    if (window->cursorSprRes != -1) {
+        HuSprAttrSet(window->sprGrp, 2, 0x8000);
     }
-    if (window->unk20 & 2) {
-        HuSprAttrSet(window->unk_6C, 3, 0x8000);
+    if (window->stat & 2) {
+        HuSprAttrSet(window->sprGrp, 3, 0x8000);
     }
     HuWinAttrChange(winId, 0x4008, 8);
 }
@@ -1951,18 +1951,18 @@ void HuWinDispOn(s16 winId) {
     TextWindow *window = &HuWinData[winId];
     s16 i;
 
-    HuSprAttrReset(window->unk_6C, 0, 0x8000);
-    HuSprAttrReset(window->unk_6C, 1, 0x8000);
+    HuSprAttrReset(window->sprGrp, 0, 0x8000);
+    HuSprAttrReset(window->sprGrp, 1, 0x8000);
     for (i = 4; i < 0x16; i++) {
-        if (window->unk_6E[i] != -1) {
-            HuSprAttrReset(window->unk_6C, i, 0x8000);
+        if (window->sprSlots[i] != -1) {
+            HuSprAttrReset(window->sprGrp, i, 0x8000);
         }
     }
-    if (window->unk6A != -1) {
-        HuSprAttrReset(window->unk_6C, 2, 0x8000);
+    if (window->cursorSprRes != -1) {
+        HuSprAttrReset(window->sprGrp, 2, 0x8000);
     }
-    if (window->unk20 & 2) {
-        HuSprAttrReset(window->unk_6C, 3, 0x8000);
+    if (window->stat & 2) {
+        HuSprAttrReset(window->sprGrp, 3, 0x8000);
     }
     HuWinAttrChange(winId, 0x4008, 0x4000);
 }
@@ -1974,9 +1974,9 @@ void HuWinInputLockSet(s16 winId, s32 lock) {
 
     window = &HuWinData[winId];
     if (lock != 0) {
-        window->unk_38 |= 0x10;
+        window->attr |= 0x10;
     } else {
-        window->unk_38 &= ~0x10;
+        window->attr &= ~0x10;
     }
 }
 
@@ -1984,7 +1984,7 @@ void HuWinInputLockSet(s16 winId, s32 lock) {
 void HuWinChoiceDisable(s32 winId, s16 choice) {
     TextWindow *window = &HuWinData[winId];
 
-    window->unkF4[choice].unk00 = 2;
+    window->choices[choice].stat = 2;
 }
 
 // Does nothing.
@@ -1996,7 +1996,7 @@ void HuWinStub(s16 obj) {
 
 // Number of the selected choice.
 s16 HuWinChoiceNoGet(s32 winId) {
-    return HuWinData[winId].unk_31;
+    return HuWinData[winId].choiceNo;
 }
 
 // Copy a string without its line breaks.
@@ -2016,7 +2016,7 @@ void HuWinInsertMesSetStrip(s16 winId, u32 mess, s8 slot) {
     TextWindow *window = &HuWinData[winId];
 
     HuWinInsertMesSet(winId, mess, slot);
-    HuWinStrStripBreaks(window->unk_B8[slot], window->unk_B8[slot]);
+    HuWinStrStripBreaks(window->insertMes[slot], window->insertMes[slot]);
 }
 
 // Record the width of an insert string for later measuring.
@@ -2055,7 +2055,7 @@ void HuWinInsertMesSizeSetStrip(u8 *mess, s16 slot) {
 
 // Give an insert string its own text color.
 void HuWinInsertMesColSet(s16 winId, s16 slot, s8 color) {
-    HuWinData[winId].unk_B2[slot] = color;
+    HuWinData[winId].insertColors[slot] = color;
 }
 
 // Set the tab width used when measuring.
@@ -2299,7 +2299,7 @@ void HuWinSizeIgnoreBreaks2() {
 void HuWinAdvanceButtonSet(s32 winId, s16 buttons) {
     TextWindow *window = &HuWinData[winId];
 
-    window->unkA6 = buttons;
+    window->advanceBtn = buttons;
 }
 
 typedef struct UnkWinStyle {
@@ -2307,14 +2307,14 @@ typedef struct UnkWinStyle {
     /* 0x04 */ u32 img1;
     /* 0x08 */ s16 w;
     /* 0x0A */ s16 h;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ u8 unk19;
+    /* 0x0C */ s16 textX;
+    /* 0x0E */ s16 textY;
+    /* 0x10 */ s16 textW;
+    /* 0x12 */ s16 textH;
+    /* 0x14 */ s16 centerX;
+    /* 0x16 */ s16 centerY;
+    /* 0x18 */ u8 color;
+    /* 0x19 */ u8 sprAttr;
 } UnkWinStyle; // size: 0x1C
 
 extern UnkWinStyle D_800A2384_main[];
@@ -2335,46 +2335,46 @@ s32 HuWinStyledCreate(s32 x, s32 y, s32 type) {
     HuWinMesPalSet(winId, 5, 0, 0xB0, 0xC0);
     HuWinMesPalSet(winId, 6, 0xFF, 0xAD, 0);
     window = &HuWinData[winId];
-    window->unk54 = window->unk4C = style->unk0C;
-    window->unk56 = window->unk4E = style->unk0E;
-    window->unk50 = style->unk10;
-    window->unk52 = style->unk12;
-    HuWinCenterPointSet(winId, style->unk14, style->unk16);
-    window->unk58 = window->unk54 + style->unk10 - window->unk27;
-    window->unk5A = window->unk56 + style->unk12 - window->unk28;
-    window->unk_33 = 7;
+    window->cursorX = window->textX = style->textX;
+    window->cursorY = window->textY = style->textY;
+    window->textW = style->textW;
+    window->textH = style->textH;
+    HuWinCenterPointSet(winId, style->centerX, style->centerY);
+    window->arrowX = window->cursorX + style->textW - window->charW;
+    window->arrowY = window->cursorY + style->textH - window->charH;
+    window->outlineColor = 7;
     HuWinMesPalSet(winId, 7, 0x40, 0x40, 0x40);
     if (type == 5) {
-        window->unk_29 = 0;
+        window->spaceX = 0;
     }
     slot = HuWinSprAdd(winId, style->img0, 0, 0, 0);
-    window->unk274 = slot;
-    HuSprPriSet(window->unk_6C, slot, 15000);
-    HuSprPosSet(window->unk_6C, slot, 0, 0);
-    HuSprScaleSet(window->unk_6C, slot, 0.0f, 0.0f);
-    HuSprAttrSet(window->unk_6C, slot, style->unk19);
-    sprite = HuSprGet(window->unk_6C, slot);
-    sprite->res->images->centerX = style->unk14;
-    sprite->res->images->centerY = style->unk16;
+    window->imageSlot = slot;
+    HuSprPriSet(window->sprGrp, slot, 15000);
+    HuSprPosSet(window->sprGrp, slot, 0, 0);
+    HuSprScaleSet(window->sprGrp, slot, 0.0f, 0.0f);
+    HuSprAttrSet(window->sprGrp, slot, style->sprAttr);
+    sprite = HuSprGet(window->sprGrp, slot);
+    sprite->res->images->centerX = style->centerX;
+    sprite->res->images->centerY = style->centerY;
     if (style->img1 != 0) {
         slot = HuWinSprAdd(winId, style->img1, 0, 0, 0);
-        window->unk276 = slot;
-        HuSprAlphaSet(window->unk_6C, slot, 0xFF);
-        HuSprPriSet(window->unk_6C, slot, 15001);
-        HuSprPosSet(window->unk_6C, slot, 0, 0);
-        HuSprScaleSet(window->unk_6C, slot, 0.0f, 0.0f);
-        HuSprColorSet(window->unk_6C, slot, 0x1B, 0x1B, 0xFF);
-        HuSprAttrSet(window->unk_6C, slot, style->unk19 | 0x1000);
-        sprite = HuSprGet(window->unk_6C, slot);
-        sprite->res->images->centerX = style->unk14;
-        sprite->res->images->centerY = style->unk16;
+        window->imageSlot2 = slot;
+        HuSprAlphaSet(window->sprGrp, slot, 0xFF);
+        HuSprPriSet(window->sprGrp, slot, 15001);
+        HuSprPosSet(window->sprGrp, slot, 0, 0);
+        HuSprScaleSet(window->sprGrp, slot, 0.0f, 0.0f);
+        HuSprColorSet(window->sprGrp, slot, 0x1B, 0x1B, 0xFF);
+        HuSprAttrSet(window->sprGrp, slot, style->sprAttr | 0x1000);
+        sprite = HuSprGet(window->sprGrp, slot);
+        sprite->res->images->centerX = style->centerX;
+        sprite->res->images->centerY = style->centerY;
     } else {
-        window->unk276 = 0;
+        window->imageSlot2 = 0;
     }
-    window->unk_38 |= 0x2000;
+    window->attr |= 0x2000;
     HuWinBGTPLvlSet(winId, 0);
     HuWinMesPalFirstSet(winId, 0xC0, 0xC0, 0xC0);
-    HuWinMesColSet(winId, style->unk18);
+    HuWinMesColSet(winId, style->color);
     HuWinBGColSet(winId, 0xFF, 0xFF, 0xFF);
     HuWinScaleSet(winId, 0.0f, 0.0f);
     return winId;
@@ -2388,27 +2388,27 @@ void HuWinStyledOpen(s32 winId, s32 playSe) {
     s16 i;
     f32 scale;
 
-    if (!(window->unk_38 & 0x4000)) {
+    if (!(window->attr & 0x4000)) {
         HuWinInputLockSet(winId, 1);
         if (playSe) {
-            if (window->unk_38 & 0x20) {
+            if (window->attr & 0x20) {
                 HuAudFXPlay(0);
             } else {
                 HuAudFXPlay(0x11D);
             }
         }
         for (i = 0; i < 10; i++) {
-            scale = sindf(i * 10.0f) * ((f32)(window->unk40 + 4) / window->unk40);
-            HuSprScaleSet(window->unk_6C, window->unk274, scale, scale);
+            scale = sindf(i * 10.0f) * ((f32)(window->w + 4) / window->w);
+            HuSprScaleSet(window->sprGrp, window->imageSlot, scale, scale);
             HuWinScaleSet(winId, scale, scale);
-            if (window->unk276 != 0) {
-                HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
+            if (window->imageSlot2 != 0) {
+                HuSprScaleSet(window->sprGrp, window->imageSlot2, scale, scale);
             }
             HuPrcVSleep();
         }
-        HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
-        if (window->unk276 != 0) {
-            HuSprScaleSet(window->unk_6C, window->unk276, 1.0f, 1.0f);
+        HuSprScaleSet(window->sprGrp, window->imageSlot, 1.0f, 1.0f);
+        if (window->imageSlot2 != 0) {
+            HuSprScaleSet(window->sprGrp, window->imageSlot2, 1.0f, 1.0f);
         }
         HuWinScaleSet(winId, 1.0f, 1.0f);
         HuWinInputLockSet(winId, 0);
@@ -2422,9 +2422,9 @@ void HuWinStyledDispOn(s32 winId) {
     TextWindow *window = &HuWinData[winId];
 
     HuWinInputLockSet(winId, 1);
-    HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
-    if (window->unk276 != 0) {
-        HuSprScaleSet(window->unk_6C, window->unk276, 1.0f, 1.0f);
+    HuSprScaleSet(window->sprGrp, window->imageSlot, 1.0f, 1.0f);
+    if (window->imageSlot2 != 0) {
+        HuSprScaleSet(window->sprGrp, window->imageSlot2, 1.0f, 1.0f);
     }
     HuWinScaleSet(winId, 1.0f, 1.0f);
     HuWinInputLockSet(winId, 0);
@@ -2436,27 +2436,27 @@ void HuWinStyledClose(s32 winId, s32 playSe) {
     TextWindow *window = &HuWinData[winId];
     f32 scale = 1.0f;
 
-    if (window->unk_38 & 0x4000) {
+    if (window->attr & 0x4000) {
         HuWinInputLockSet(winId, 1);
         if (playSe) {
-            if (window->unk_38 & 0x20) {
+            if (window->attr & 0x20) {
                 HuAudFXPlay(0);
             } else {
                 HuAudFXPlay(0x137);
             }
         }
         while (scale > 0.0f) {
-            HuSprScaleSet(window->unk_6C, window->unk274, scale, scale);
-            if (window->unk276 != 0) {
-                HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
+            HuSprScaleSet(window->sprGrp, window->imageSlot, scale, scale);
+            if (window->imageSlot2 != 0) {
+                HuSprScaleSet(window->sprGrp, window->imageSlot2, scale, scale);
             }
             HuWinScaleSet(winId, scale, scale);
             scale -= 0.1f;
             HuPrcVSleep();
         }
-        HuSprScaleSet(window->unk_6C, window->unk274, scale, scale);
-        if (window->unk276 != 0) {
-            HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
+        HuSprScaleSet(window->sprGrp, window->imageSlot, scale, scale);
+        if (window->imageSlot2 != 0) {
+            HuSprScaleSet(window->sprGrp, window->imageSlot2, scale, scale);
         }
         HuWinScaleSet(winId, scale, scale);
         HuWinInputLockSet(winId, 0);
@@ -2468,10 +2468,10 @@ void HuWinStyledClose(s32 winId, s32 playSe) {
 void HuWinStyledTPLvlSet(s32 winId, u8 alpha) {
     TextWindow *window = &HuWinData[winId];
 
-    HuSprAttrSet(window->unk_6C, window->unk274, 0x1000);
-    HuSprAlphaSet(window->unk_6C, window->unk274, alpha);
-    if (window->unk276 != 0) {
-        HuSprAlphaSet(window->unk_6C, window->unk276, alpha);
+    HuSprAttrSet(window->sprGrp, window->imageSlot, 0x1000);
+    HuSprAlphaSet(window->sprGrp, window->imageSlot, alpha);
+    if (window->imageSlot2 != 0) {
+        HuSprAlphaSet(window->sprGrp, window->imageSlot2, alpha);
     }
 }
 
@@ -2485,9 +2485,9 @@ void HuWinStyledPriSet(s16 winId, s32 priority) {
     TextWindow *window = &HuWinData[winId];
 
     HuWinPriSet(winId, (s16)priority);
-    HuSprPriSet(window->unk_6C, window->unk274, priority + 1);
-    if (window->unk276 != 0) {
-        HuSprPriSet(window->unk_6C, window->unk276, priority + 2);
+    HuSprPriSet(window->sprGrp, window->imageSlot, priority + 1);
+    if (window->imageSlot2 != 0) {
+        HuSprPriSet(window->sprGrp, window->imageSlot2, priority + 2);
     }
 }
 
@@ -2505,15 +2505,15 @@ s32 HuWinPortraitCreate(s16 portrait, s32 x, s32 y, s32 width, s32 height, u16 f
     HuWinMesSpeedSet(winId, 0);
     window = &HuWinData[winId];
     HuWinCenterPointSet(winId, fullWidth / 2, height / 2);
-    HuWinPosSet(winId, (window->unk3C + fullWidth / 2), (window->unk3E + height / 2));
-    window->unk276 = portrait;
+    HuWinPosSet(winId, (window->x + fullWidth / 2), (window->y + height / 2));
+    window->imageSlot2 = portrait;
 
     if (portrait != -1) {
-        window->unk274 = HuWinSprAdd(winId, HuWinPortraitTbl[portrait], (0x18 - window->unk48), (0x18 - window->unk4A), 0);
+        window->imageSlot = HuWinSprAdd(winId, HuWinPortraitTbl[portrait], (0x18 - window->centerX), (0x18 - window->centerY), 0);
     }
 
-    window->unk54 = 6;
-    window->unk4C = 6;
+    window->cursorX = 6;
+    window->textX = 6;
     HuWinBGTPLvlSet(winId, 0xD0);
     HuWinMesPalSet(winId, 1, 0x40, 0xF0, 0xFF);
     HuWinBGColSet(winId, 0x40, 0x20, 0xB0);
@@ -2529,12 +2529,12 @@ void HuWinPortraitOpen(s16 winId) {
     s16 i;
 
     HuWinInputLockSet(winId, 1);
-    if (window->unk276 != -1) {
-        HuSprScaleSet(window->unk_6C, window->unk274, 0.0f, 0.0f);
+    if (window->imageSlot2 != -1) {
+        HuSprScaleSet(window->sprGrp, window->imageSlot, 0.0f, 0.0f);
     }
     HuWinDispOn(winId);
     for (i = 1; i < 6; i++) {
-        HuWinFrameScaleSet(winId, 1.0f - cosdf(i * 18.0f), 2.0f / window->unk42);
+        HuWinFrameScaleSet(winId, 1.0f - cosdf(i * 18.0f), 2.0f / window->h);
         HuPrcVSleep();
     }
     for (i = 1; i < 4; i++) {
@@ -2542,9 +2542,9 @@ void HuWinPortraitOpen(s16 winId) {
         HuPrcVSleep();
     }
     HuWinFrameScaleSet(winId, 1.0f, 1.0f);
-    if (window->unk276 != -1) {
-        HuSprPosSet(window->unk_6C, window->unk274, 0x18 - window->unk48, 0x18 - window->unk4A);
-        HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
+    if (window->imageSlot2 != -1) {
+        HuSprPosSet(window->sprGrp, window->imageSlot, 0x18 - window->centerX, 0x18 - window->centerY);
+        HuSprScaleSet(window->sprGrp, window->imageSlot, 1.0f, 1.0f);
         HuWinPortraitWipe(winId, 1);
     }
     HuWinInputLockSet(winId, 0);
@@ -2571,7 +2571,7 @@ void HuWinPortraitWipe(s16 winId, s32 open) {
 
     window = &HuWinData[winId];
     i = 0;
-    sprite = HuSprGet(window->unk_6C, window->unk274);
+    sprite = HuSprGet(window->sprGrp, window->imageSlot);
     src = sprite->res->images->pixels;
     for (i = 0; i < 3; i++) {
         bufs[i] = HuMemAllocTag(0x640, 0x7918);
@@ -2632,11 +2632,11 @@ void HuWinPortraitChange(s16 winId, s16 portrait) {
     window = &HuWinData[winId];
     HuWinInputLockSet(winId, 1);
     HuWinPortraitWipe(winId, 0);
-    HuWinSprKill(winId, window->unk274);
-    slot = HuWinSprAdd(winId, HuWinPortraitTbl[portrait], 0x18 - window->unk48, 0x18 - window->unk4A, 0);
-    window->unk274 = slot;
-    HuSprPosSet(window->unk_6C, slot, 0x18 - window->unk48, 0x18 - window->unk4A);
-    HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
+    HuWinSprKill(winId, window->imageSlot);
+    slot = HuWinSprAdd(winId, HuWinPortraitTbl[portrait], 0x18 - window->centerX, 0x18 - window->centerY, 0);
+    window->imageSlot = slot;
+    HuSprPosSet(window->sprGrp, slot, 0x18 - window->centerX, 0x18 - window->centerY);
+    HuSprScaleSet(window->sprGrp, window->imageSlot, 1.0f, 1.0f);
     HuWinPortraitWipe(winId, 1);
     HuWinInputLockSet(winId, 0);
 }

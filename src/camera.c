@@ -5,7 +5,7 @@
 #include "types.h"
 
 // The 3D cameras. There are 6 slots; each keeps a matrix set per frame buffer, a viewport and a scissor box.
-// A camera can follow a camera that is animated inside a loaded model (field unk4 is that model's id).
+// A camera can follow a camera that is animated inside a loaded model (modelNo is that model's id).
 
 typedef struct Vec2f {
     /* 0x00 */ f32 x;
@@ -44,12 +44,12 @@ void Hu3DCamInit(u32 mode) {
         gCameraList[cam].fov[1] = 80.0f;
         gCameraList[cam].fov[2] = 8000.0f;
         gCameraList[cam].unk2 = 0;
-        gCameraList[cam].unk4 = -1;
+        gCameraList[cam].modelNo = -1;
         CameraViewportSet(cam, &D_800A0554_main, &D_800A0590_main);
         CameraScissorSet(cam, &D_800A05CC_main);
-        gCameraList[cam].unkA0 = NULL;
-        gCameraList[cam].unkA8 = NULL;
-        gCameraList[cam].unkAC = NULL;
+        gCameraList[cam].modelHook = NULL;
+        gCameraList[cam].preDrawHook = NULL;
+        gCameraList[cam].postDrawHook = NULL;
         for (buf = 0; buf < Hu3DBufNum; buf++) {
             HuMtxIdent(&gCameraList[cam].mtxs[buf].perspMtx);
             HuMtxIdent(&gCameraList[cam].mtxs[buf].lookAtMtx);
@@ -138,18 +138,18 @@ void Hu3DCamScissorApply(s16 camIndex, Gfx **dispList) {
 // Store a callback, taking a model, and its argument in the camera.
 void Hu3DCamModelHookSet(s16 camIndex, void (*func)(void *, struct HmfModel *), void *data) {
     HuCamera *camera = &gCameraList[camIndex];
-    camera->unkA0 = func;
-    camera->unkA4 = data;
+    camera->modelHook = func;
+    camera->modelHookData = data;
 }
 
-// Store a callback in the camera's unkA8 slot.
-void Hu3DCamHookA8Set(s16 camIndex, void (*func)(s32)) {
-    gCameraList[camIndex].unkA8 = func;
+// Set a function to call before the camera's view is drawn.
+void Hu3DCamPreDrawHookSet(s16 camIndex, void (*func)(s32)) {
+    gCameraList[camIndex].preDrawHook = func;
 }
 
-// Store a callback in the camera's unkAC slot.
-void Hu3DCamHookACSet(s16 camIndex, void (*func)(s32)) {
-    gCameraList[camIndex].unkAC = func;
+// Set a function to call after the camera's view is drawn.
+void Hu3DCamPostDrawHookSet(s16 camIndex, void (*func)(s32)) {
+    gCameraList[camIndex].postDrawHook = func;
 }
 
 // World position to screen coordinates, for a full screen 320x240 view.
@@ -282,7 +282,7 @@ void Hu3DCamMotionApply(s16 cam) {
     f32 angle;
 
     camera = &gCameraList[cam];
-    hmf = HmfModelData[camera->unk4].hmf;
+    hmf = HmfModelData[camera->modelNo].hmf;
     if (hmf == NULL) {
         return;
     }
@@ -318,10 +318,10 @@ void Hu3DCamMotionApply(s16 cam) {
 
 // Make a camera follow the camera inside a model.
 void Hu3DCamAttach(s16 model, s16 cam) {
-    gCameraList[cam].unk4 = model;
+    gCameraList[cam].modelNo = model;
 }
 
 // Stop a camera following a model.
 void Hu3DCamDetach(s16 cam) {
-    gCameraList[cam].unk4 = -1;
+    gCameraList[cam].modelNo = -1;
 }

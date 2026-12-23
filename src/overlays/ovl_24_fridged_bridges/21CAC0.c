@@ -180,11 +180,11 @@ void fridgedBridges_GridDraw(FridgedDrawSet *set, HmfModel *model) {
     f32 sizeZ;
 
     cone = &set->cone.fov;
-    model->hmf->unkD0 = (s32)model->unkB4;
-    if (model->unkB4 != 0) {
-        HmfLightLocalExec(model->unkB4);
+    model->hmf->unkD0 = (s32)model->light;
+    if (model->light != 0) {
+        HmfLightLocalExec(model->light);
     }
-    id = model->unk10;
+    id = model->gridNo;
     fridgedBridges_ModelMtxSet(model, mf);
     guMtxIdentF(ident);
     x0 = Hu3DGridTbl[id].numX * Hu3DGridTbl[id].sizeX / 2.0f + set->cone.x + sindf(set->cone.rot) * cone[2];

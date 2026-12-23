@@ -530,7 +530,7 @@ u16 inst_StartPressedCheck(u16 mask, s16 timer) {
 void inst_PageMarkSet(u8 page) {
     TextWindow *window = &HuWinData[inst_window.window];
 
-    HuSprResSet(window->unk_6C, inst_window.pageMark, window->unk_6E[inst_window.pageMark], page);
+    HuSprResSet(window->sprGrp, inst_window.pageMark, window->sprSlots[inst_window.pageMark], page);
 }
 
 // Set the character names in the window and who may control it.
@@ -623,14 +623,14 @@ void inst_RulesShow(void) {
 
     if (inst_starting != 1) {
         inst_PracticeLabelHide();
-        HuSprAttrReset(window->unk_6C, inst_window.pageMark, 0x8000);
+        HuSprAttrReset(window->sprGrp, inst_window.pageMark, 0x8000);
         for (i = 0; i < 3; i++) {
             if (i != 1) {
-                HuSprAttrReset(window->unk_6C, inst_window.rulesSprites[i], 0x8000);
+                HuSprAttrReset(window->sprGrp, inst_window.rulesSprites[i], 0x8000);
             }
         }
         for (i = 0; i < 2; i++) {
-            HuSprAttrSet(window->unk_6C, inst_window.practiceSprites[i], 0x8000);
+            HuSprAttrSet(window->sprGrp, inst_window.practiceSprites[i], 0x8000);
         }
         inst_pageMes = inst_pageInfo->page1Mes;
         if (inst_minigameType == 4 && inst_hostType != 2) {
@@ -653,12 +653,12 @@ void inst_PracticeShow(void) {
     if (inst_starting != 1) {
         inst_PracticeLabelShow();
         for (i = 0; i < 2; i++) {
-            HuSprAttrReset(window->unk_6C, inst_window.practiceSprites[i], 0x8000);
+            HuSprAttrReset(window->sprGrp, inst_window.practiceSprites[i], 0x8000);
         }
-        HuSprAttrSet(window->unk_6C, inst_window.pageMark, 0x8000);
+        HuSprAttrSet(window->sprGrp, inst_window.pageMark, 0x8000);
         for (i = 0; i < 3; i++) {
             if (i != 1) {
-                HuSprAttrSet(window->unk_6C, inst_window.rulesSprites[i], 0x8000);
+                HuSprAttrSet(window->sprGrp, inst_window.rulesSprites[i], 0x8000);
             }
         }
         switch (inst_minigameNo) {

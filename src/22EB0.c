@@ -3626,11 +3626,11 @@ void Hu3DMotionColorNext(HmfData *hmf, f32 step) {
 // Advance the motion time forwards, wrapping or stopping at the end.
 void Hu3DMotionTimeForward(HmfData *hmf, f32 step) {
     hmf->unkA0 += step * Hu3DMotSpeed;
-    if (hmf->unkA0 >= hmf->unk8C->unk02) {
+    if (hmf->unkA0 >= hmf->unk8C->length) {
         if (Hu3DMotLoopF != 0) {
             hmf->unkA0 = 0.0f;
         } else {
-            hmf->unkA0 = hmf->unk8C->unk02;
+            hmf->unkA0 = hmf->unk8C->length;
         }
     }
 }
@@ -3640,7 +3640,7 @@ void Hu3DMotionTimeBack(HmfData *hmf, f32 step) {
     hmf->unkA0 -= step * Hu3DMotSpeed;
     if (hmf->unkA0 < 0.0f) {
         if (Hu3DMotLoopF != 0) {
-            hmf->unkA0 = hmf->unk8C->unk02;
+            hmf->unkA0 = hmf->unk8C->length;
         } else {
             hmf->unkA0 = 0.0f;
         }
@@ -3653,17 +3653,17 @@ f32 Hu3DMotionTimeNext(HmfModelData_Unk64_Unk8C_Struct *motion, u16 flags, f32 c
     if (!(flags & 9)) {
         if (!(flags & 4)) {
             cur += speed;
-            if (motion->unk02 <= cur) {
+            if (motion->length <= cur) {
                 if (flags & 2) {
                     return start;
                 }
-                return motion->unk02;
+                return motion->length;
             }
         } else {
             cur -= speed;
             if (cur < start) {
                 if (flags & 2) {
-                    return motion->unk02 - speed;
+                    return motion->length - speed;
                 }
                 return start;
             }
@@ -3679,7 +3679,7 @@ void Hu3DMotionTimeStart(HmfData *hmf) {
 
 // Set the motion time to one before the end.
 void Hu3DMotionTimeEnd(HmfData *hmf) {
-    hmf->unkA0 = hmf->unk8C->unk02 - 1;
+    hmf->unkA0 = hmf->unk8C->length - 1;
 }
 
 // Motion time as an integer.

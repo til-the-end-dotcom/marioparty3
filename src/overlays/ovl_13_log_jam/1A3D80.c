@@ -2556,7 +2556,7 @@ u32 logJam_PtrGet(omObjData *obj) {
 
 typedef struct LogJamMotionInfo {
     /* 0x00 */ u16 flags;
-    /* 0x02 */ u16 frame;
+    /* 0x02 */ u16 start;
     /* 0x04 */ char unk04[8];
 } LogJamMotionInfo;
 
@@ -2577,7 +2577,7 @@ void logJam_MotionShift(omObjData *obj, s16 motion, s32 blend) {
     } else {
         model->nextMotionAttr = 0;
     }
-    model->nextMotionLength = info->frame;
+    model->nextMotionStart = info->start;
 }
 
 // Blend to another motion, starting at a given frame.
@@ -2590,7 +2590,7 @@ void logJam_MotionShiftAt(omObjData *obj, s16 motion, s16 frame) {
 
 typedef struct LogJamKey {
     u16 flags;
-    u16 len;
+    u16 start;
     char pad4[8];
 } LogJamKey;
 typedef struct LogJamMotWork {
@@ -2606,7 +2606,7 @@ void logJam_MotionSet(omObjData *obj, s16 index, s16 frame) {
     m->motionNo = ((u8 *)&obj->motion[index])[1];
     m->motionSpeed = 1.0f;
     m->motionTime = 1.0f;
-    m->motionLength = 1.0f;
+    m->motionStart = 1.0f;
     m->nextMotionNo = 0xFF;
     m->motionTime = frame;
     key = &((LogJamMotWork *)obj->data)->keys[index];
@@ -2615,7 +2615,7 @@ void logJam_MotionSet(omObjData *obj, s16 index, s16 frame) {
     } else {
         m->motionAttr = 0;
     }
-    m->motionLength = key->len;
+    m->motionStart = key->start;
 }
 
 // Freeze the current motion.
@@ -2640,7 +2640,7 @@ void logJam_MotionShiftCheck(omObjData *obj) {
             m->motionNo = m->nextMotionNo;
             m->motionTime = m->nextMotionTime;
             m->motionAttr = m->nextMotionAttr;
-            m->motionLength = m->nextMotionLength;
+            m->motionStart = m->nextMotionStart;
             m->nextMotionNo = 0xFF;
             m->motionSpeed = 1.0f;
         }

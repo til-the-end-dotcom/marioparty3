@@ -138,7 +138,7 @@ static void sMBWinInputExec(s32 winId, s32 playerNo, s32 textF) {
         while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
             HuPrcVSleep();
         }
-        HuWinData[winId].unk20 = 7;
+        HuWinData[winId].stat = 7;
     }
     HuWinComKeyReset();
 }
@@ -195,7 +195,7 @@ static void sMBWinPairInputExec(s32 winId, s32 playerNo1, s32 playerNo2, s32 tex
         while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
             HuPrcVSleep();
         }
-        HuWinData[winId].unk20 = 7;
+        HuWinData[winId].stat = 7;
     }
     HuWinComKeyReset();
 }
@@ -240,7 +240,7 @@ static void sMBWinAnyInputExec(s32 winId, s32 textF) {
             while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
                 HuPrcVSleep();
             }
-            HuWinData[winId].unk20 = 7;
+            HuWinData[winId].stat = 7;
         }
     } else {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -261,7 +261,7 @@ static void sMBWinAnyInputExec(s32 winId, s32 textF) {
             while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
                 HuPrcVSleep();
             }
-            HuWinData[winId].unk20 = 7;
+            HuWinData[winId].stat = 7;
         }
     }
     HuWinComKeyReset();
@@ -944,12 +944,12 @@ static s16 sMBPauseWinInputGet(void) {
     s16 idx;
 
     flags = 0;
-    idx = HuWinData->unk64;
-    while (HuWinData[idx].unk64 != -1) {
-        if (HuWinData[idx].unk_38 & 0x40) {
-            flags |= (u8)HuWinData[idx].unk20; //TODO: why required cast?
+    idx = HuWinData->next;
+    while (HuWinData[idx].next != -1) {
+        if (HuWinData[idx].attr & 0x40) {
+            flags |= (u8)HuWinData[idx].stat; //TODO: why required cast?
         }
-        idx = HuWinData[idx].unk64;
+        idx = HuWinData[idx].next;
     }
 
     if (GwSystem.playMode & 4) {

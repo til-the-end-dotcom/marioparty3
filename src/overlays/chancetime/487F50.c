@@ -653,7 +653,7 @@ void chancetime_TradeProc(void) {
     obj = omAddObj(20, 21, 0, -1, NULL);
     chancetime_tradeObj = obj;
     model = &HmfModelData[D_800D10F2_main];
-    model->unk00 = (model->unk00 & 0xF9) | 3;
+    model->layer = (model->layer & 0xF9) | 3;
     Hu3DModelCameraSet(D_800D10F2_main, 2);
     sprite = espFileLoad(0x210026);
     for (i = 0; i < 20; i++) {

@@ -8,18 +8,18 @@
 // - HuAnimDataTbl: 32 animation data sets (images plus banks of timed frames),
 // - HmfAnimTbl: 128 animation players. A model texture whose slot number has no 0x80 bit shows
 //   the current frame of that player instead of its own image.
-// Player fields: unk0 data set (-1 = free), unk2 frame, unk4 bank, unk6 time and unkB speed (both in
-// sixteenths of a frame), unkA flags (1 = paused, 2 = no looping, 4 = set from a motion, not ticked).
+// Player fields: dataNo is the data set (-1 = free), time and speed are in sixteenths of a frame, and
+// flags are 1 = paused, 2 = no looping, 4 = set from a motion, not ticked.
 // A frame duration of -1 makes the player loop back to the first frame.
 
 typedef struct UnkStruct_800D1714 {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
+    /* 0x00 */ s16 dataNo;
+    /* 0x02 */ s16 frame;
+    /* 0x04 */ s16 bank;
+    /* 0x06 */ s16 time;
     /* 0x08 */ char unk8[2];
-    /* 0x0A */ u8 unkA;
-    /* 0x0B */ u8 unkB;
+    /* 0x0A */ u8 flags;
+    /* 0x0B */ u8 speed;
 } UnkStruct_800D1714; // size: 0xC
 
 typedef struct UnkStruct_800D408C_Frame {
@@ -194,7 +194,7 @@ void HuTexRelease(HmfData *hmf) {
         }
         for (j = 0; j < 128; j++) {
             other = HmfModelData[j].hmf;
-            if (other == NULL || (u8)HmfModelData[j].unk00 != 0 || hmf == other) {
+            if (other == NULL || (u8)HmfModelData[j].layer != 0 || hmf == other) {
                 continue;
             }
             if (other->unk84 == NULL) {
@@ -473,7 +473,7 @@ void HuTexAnimInit(void) {
 
     HmfAnimTbl = HuMemAlloc(0x600);
     for (i = 0; i < 0x80; i++) {
-        HmfAnimTbl[i].unk0 = -1;
+        HmfAnimTbl[i].dataNo = -1;
     }
     HuAnimDataInit();
 }
@@ -502,19 +502,19 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 bankArg, char *name) {
         return -1;
     }
     for (j = 0; j < 128; j++) {
-        if (HmfAnimTbl[j].unk0 == -1) {
+        if (HmfAnimTbl[j].dataNo == -1) {
             break;
         }
     }
     if (j == 128) {
         return -1;
     }
-    HmfAnimTbl[j].unk0 = HuAnimDataRead(data);
-    HmfAnimTbl[j].unk4 = bank;
-    HmfAnimTbl[j].unk2 = 0;
-    HmfAnimTbl[j].unk6 = 0;
-    HmfAnimTbl[j].unkB = 0x10;
-    HmfAnimTbl[j].unkA = 0;
+    HmfAnimTbl[j].dataNo = HuAnimDataRead(data);
+    HmfAnimTbl[j].bank = bank;
+    HmfAnimTbl[j].frame = 0;
+    HmfAnimTbl[j].time = 0;
+    HmfAnimTbl[j].speed = 0x10;
+    HmfAnimTbl[j].flags = 0;
     tex = &HuTexTbl[i];
     if (hmf != (HmfData *)-1) {
         for (i = 0; i < hmf->unk12; i++) {
@@ -524,7 +524,7 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 bankArg, char *name) {
         }
     } else {
         for (k = 0; k < 128; k++) {
-            if (HmfModelData[k].hmf != NULL && (u8)HmfModelData[k].unk00 == 0) {
+            if (HmfModelData[k].hmf != NULL && (u8)HmfModelData[k].layer == 0) {
                 hmf = HmfModelData[k].hmf;
                 for (i = 0; i < hmf->unk12; i++) {
                     if ((void *)hmf->unk84[i].unkC == tex) {
@@ -563,13 +563,13 @@ s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
         return -1;
     }
     p = &HmfAnimTbl[idx];
-    p->unk0 = HmfAnimTbl[srcPlayer].unk0;
-    p->unk4 = bank;
-    p->unkA = 0;
-    p->unk6 = 0;
-    p->unk2 = 0;
-    p->unkB = 16;
-    HuAnimDataTbl[p->unk0].unk08++;
+    p->dataNo = HmfAnimTbl[srcPlayer].dataNo;
+    p->bank = bank;
+    p->flags = 0;
+    p->time = 0;
+    p->frame = 0;
+    p->speed = 16;
+    HuAnimDataTbl[p->dataNo].unk08++;
     entry = &HuTexTbl[i];
     if (hmf != (HmfData *)-1) {
         for (i = 0; i < hmf->unk12; i++) {
@@ -579,7 +579,7 @@ s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
         }
     } else {
         for (j = 0; j < 128; j++) {
-            if (HmfModelData[j].hmf != NULL && (u8)HmfModelData[j].unk00 == 0) {
+            if (HmfModelData[j].hmf != NULL && (u8)HmfModelData[j].layer == 0) {
                 hmf = HmfModelData[j].hmf;
                 for (i = 0; i < hmf->unk12; i++) {
                     if (hmf->unk84[i].unkC == (HmfData_Unk84_Entry2 *)entry) {
@@ -800,16 +800,16 @@ s16 HuAnimDataRead(void *fileData) {
 void HmfAnimFlagSet(s16 player, s32 clearBits, s32 setBits) {
     UnkStruct_800D1714 *p = &HmfAnimTbl[player];
 
-    p->unkA = setBits | (p->unkA & ~clearBits);
+    p->flags = setBits | (p->flags & ~clearBits);
 }
 
 // Switch the player to another frame bank, from its first frame.
 void HmfAnimBankSet(s32 player, u8 bank) {
     UnkStruct_800D1714 *p = &HmfAnimTbl[(s16)player];
 
-    p->unk4 = bank;
-    p->unk2 = 0;
-    p->unk6 = 0;
+    p->bank = bank;
+    p->frame = 0;
+    p->time = 0;
 }
 
 // Jump to a frame of the current bank and reset the speed to normal.
@@ -817,19 +817,19 @@ void HmfAnimFrameSet(s32 player, u8 frame) {
     UnkStruct_800D1714 *p = &HmfAnimTbl[(s16)player];
     UnkStruct_800D408C_Entry *e;
 
-    p->unk2 = frame;
-    e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
+    p->frame = frame;
+    e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
     if (e->unk0 <= frame) {
-        p->unk2 = frame % e->unk0;
+        p->frame = frame % e->unk0;
     }
-    p->unk6 = 0;
-    p->unkB = 16;
+    p->time = 0;
+    p->speed = 16;
 }
 
 // Return the number of frames in the player's current bank.
 u8 HmfAnimFrameCountGet(s16 player) {
     UnkStruct_800D1714 *p = &HmfAnimTbl[player];
-    UnkStruct_800D408C_Entry *e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
+    UnkStruct_800D408C_Entry *e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
 
     return e->unk0;
 }
@@ -843,25 +843,25 @@ void HmfAnimExec(u16 ticks) {
     UnkStruct_800D408C_Entry *e;
 
     for (i = 0; i < 0x80; i++) {
-        if (HmfAnimTbl[i].unk0 == -1 || (HmfAnimTbl[i].unkA & 4)) {
+        if (HmfAnimTbl[i].dataNo == -1 || (HmfAnimTbl[i].flags & 4)) {
             continue;
         }
         p = &HmfAnimTbl[i];
-        if (p->unkA & 1) {
+        if (p->flags & 1) {
             continue;
         }
-        e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
+        e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
         for (j = 0; j < ticks; j++) {
-            p->unk6 += p->unkB;
-            while (p->unk6 >= e->unk4[p->unk2].unk2 * 16) {
-                p->unk6 -= e->unk4[p->unk2].unk2 * 16;
-                p->unk2++;
-                if (e->unk0 <= p->unk2) {
-                    if ((p->unkA & 2) || e->unk4[p->unk2 - 1].unk2 != -1) {
-                        p->unk2--;
+            p->time += p->speed;
+            while (p->time >= e->unk4[p->frame].unk2 * 16) {
+                p->time -= e->unk4[p->frame].unk2 * 16;
+                p->frame++;
+                if (e->unk0 <= p->frame) {
+                    if ((p->flags & 2) || e->unk4[p->frame - 1].unk2 != -1) {
+                        p->frame--;
                     } else {
-                        p->unk2 = 0;
-                        p->unk6 = 0;
+                        p->frame = 0;
+                        p->time = 0;
                     }
                 }
             }
@@ -871,16 +871,16 @@ void HmfAnimExec(u16 ticks) {
 
 // Set a player's speed (1.0 is normal).
 void HmfAnimSpeedSet(s16 player, f32 speed) {
-    HmfAnimTbl[player].unkB = speed * 16.0f;
+    HmfAnimTbl[player].speed = speed * 16.0f;
 }
 
 // Free a player and release its animation data.
 void HmfAnimKill(s16 player) {
     UnkStruct_800D1714 *p = &HmfAnimTbl[player];
 
-    if (p->unk0 != -1) {
-        HuAnimDataRelease(p->unk0);
-        p->unk0 = -1;
+    if (p->dataNo != -1) {
+        HuAnimDataRelease(p->dataNo);
+        p->dataNo = -1;
     }
 }
 
@@ -913,7 +913,7 @@ void HmfAnimKillAll(void) {
         }
     }
     for (i = 0; i < 128; i++) {
-        HmfAnimTbl[i].unk0 = -1;
+        HmfAnimTbl[i].dataNo = -1;
     }
 }
 
@@ -994,16 +994,16 @@ void HmfAnimSetSegments(UnkStruct_80033694 *hmf) {
         }
         no = hmf->unk84[i].unk9;
         if (!(no & 0x80)) {
-            if (HmfAnimTbl[no].unk0 != -1) {
+            if (HmfAnimTbl[no].dataNo != -1) {
                 p = &HmfAnimTbl[no];
-                set = HmfAnimTbl[no].unk0;
-                e = &HuAnimDataTbl[set].unk10[p->unk4];
-                frame = e->unk4[p->unk2].unk0;
+                set = HmfAnimTbl[no].dataNo;
+                e = &HuAnimDataTbl[set].unk10[p->bank];
+                frame = e->unk4[p->frame].unk0;
                 anim = &HuAnimDataTbl[set];
                 set = frame;
                 if (set != -1) {
                     gSPSegment(gMainGfxPos++, hmf->unk84[i].unk3, osVirtualToPhysical(anim->unk0C[set].unk10));
-                    if (HuAnimDataTbl[p->unk0].unk14 != 0) {
+                    if (HuAnimDataTbl[p->dataNo].unk14 != 0) {
                         gSPSegment(gMainGfxPos++, hmf->unk84[i].unk4, osVirtualToPhysical(anim->unk0C[set].unkC));
                     }
                     continue;
@@ -1117,13 +1117,13 @@ s32 HmfMotionTexSetup(UnkMtnHmf *hmf) {
                     break;
                 }
                 players[count] = player;
-                HmfAnimTbl[player].unk0 = HuAnimDataFromTrack((s32)hmf, track);
-                HmfAnimTbl[player].unk4 = 0;
-                HmfAnimTbl[player].unk2 = 0;
-                HmfAnimTbl[player].unk6 = 0;
-                HmfAnimTbl[player].unkB = 0x10;
-                HmfAnimTbl[player].unkA = 4;
-                HuAnimDataTbl[HmfAnimTbl[player].unk0].unk08 = 1;
+                HmfAnimTbl[player].dataNo = HuAnimDataFromTrack((s32)hmf, track);
+                HmfAnimTbl[player].bank = 0;
+                HmfAnimTbl[player].frame = 0;
+                HmfAnimTbl[player].time = 0;
+                HmfAnimTbl[player].speed = 0x10;
+                HmfAnimTbl[player].flags = 4;
+                HuAnimDataTbl[HmfAnimTbl[player].dataNo].unk08 = 1;
                 ref = &hmf->unk84[(track[2] << 8) + track[3]];
                 id = ref->unkC->unk22;
                 for (k = 0; k < 128; k++) {
@@ -1220,7 +1220,7 @@ s16 HmfAnimAlloc(void) {
     s16 i;
 
     for (i = 0; i < 0x80; i++) {
-        if (HmfAnimTbl[i].unk0 == -1) {
+        if (HmfAnimTbl[i].dataNo == -1) {
             return i;
         }
     }
@@ -1245,24 +1245,24 @@ void HmfAnimTimeSet(s16 player, s16 count) {
     UnkStruct_800D408C_Entry *e;
     s16 j;
 
-    if (HmfAnimTbl[player].unk0 == -1) {
+    if (HmfAnimTbl[player].dataNo == -1) {
         return;
     }
     p = &HmfAnimTbl[player];
-    e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
-    p->unk2 = 0;
-    p->unk6 = 0;
+    e = &HuAnimDataTbl[p->dataNo].unk10[p->bank];
+    p->frame = 0;
+    p->time = 0;
     for (j = 0; j < count; j++) {
-        p->unk6++;
-        while (p->unk6 >= e->unk4[p->unk2].unk2) {
-            p->unk6 -= e->unk4[p->unk2].unk2;
-            p->unk2++;
-            if (e->unk0 <= p->unk2) {
-                if ((p->unkA & 2) || e->unk4[p->unk2 - 1].unk2 != -1) {
-                    p->unk2--;
+        p->time++;
+        while (p->time >= e->unk4[p->frame].unk2) {
+            p->time -= e->unk4[p->frame].unk2;
+            p->frame++;
+            if (e->unk0 <= p->frame) {
+                if ((p->flags & 2) || e->unk4[p->frame - 1].unk2 != -1) {
+                    p->frame--;
                 } else {
-                    p->unk2 = 0;
-                    p->unk6 = 0;
+                    p->frame = 0;
+                    p->time = 0;
                 }
             }
         }

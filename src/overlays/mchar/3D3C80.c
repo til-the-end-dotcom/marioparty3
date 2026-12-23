@@ -475,8 +475,8 @@ void mChar_Control(void) {
             model->motionAttr |= 4;
         }
         model->motionAttr &= ~1;
-        model->motionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->motionNo], model->motionAttr, model->motionTime, model->motionLength, 2.0f * model->motionSpeed);
-        model->nextMotionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->nextMotionNo], model->nextMotionAttr, model->nextMotionTime, model->nextMotionLength, 2.0f * model->unk50);
+        model->motionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->motionNo], model->motionAttr, model->motionTime, model->motionStart, 2.0f * model->motionSpeed);
+        model->nextMotionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->nextMotionNo], model->nextMotionAttr, model->nextMotionTime, model->nextMotionStart, 2.0f * model->nextMotionSpeed);
         model->motionAttr = (model->motionAttr & ~4) | 1;
     }
     if (((u16)HuPadBtn[0] & 0x30) == 0x30) {

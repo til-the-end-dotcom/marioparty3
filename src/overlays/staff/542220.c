@@ -124,7 +124,7 @@ void staff_PadSetupInit(void);
 void staff_CreditsProc(void);
 
 // Set up the camera and lights, then start the credits. Events 0 to 5 choose the firework
-// picture; 6 and up use the picture for GwStory.unk1 and are the credits after Story Mode, which
+// picture; 6 and up use the picture for GwStory.chr and are the credits after Story Mode, which
 // cannot be skipped.
 void staff_OvlEntry(void) {
     Hu3DCamInit(1);

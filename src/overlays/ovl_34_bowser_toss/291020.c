@@ -530,7 +530,7 @@ void bowserToss_ThrowerInit(omObjData *obj) {
     MgPlayerMotionSet(obj, 5);
     HmfModelData[obj->model[0]].motionNo = obj->motion[5];
     Hu3DMotionOverlaySet(obj->model[0], obj->motion[6], 1);
-    HmfModelData[obj->model[0]].unk5C = 0.0f;
+    HmfModelData[obj->model[0]].layerMotionSpeed = 0.0f;
     HmfModelData[obj->model[0]].layerMotionTime = 0.0f;
     thrower->aimMin = bowserToss_AimMin[chr];
     thrower->aimMax = bowserToss_AimMax[chr];
@@ -609,7 +609,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                                 thrower->spinSpeed = 3.0f;
                             }
                             thrower->spinning = 1;
-                            model->unk5C = 0.0f;
+                            model->layerMotionSpeed = 0.0f;
                             thrower->state = 2;
                             thrower->spinSound = HuAudFXPlayPlayer(0x4A6, thrower->id);
                         } else {
@@ -917,7 +917,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
         }
         if (thrower->motionReset != 0) {
             model->motionSpeed = 0.0f;
-            model->unk50 = 0.0f;
+            model->nextMotionSpeed = 0.0f;
         }
         thrower->motionReset = 0;
         thrower->blendTime = 0;

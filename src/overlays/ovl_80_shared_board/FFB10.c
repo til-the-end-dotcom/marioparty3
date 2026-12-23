@@ -288,20 +288,20 @@ void MBDlgWinInsertCreateYAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 s
 }
 
 void MBDlgWinNextWait(void) {
-    HuWinData[mbDlgWinId].unk20 = 1;
+    HuWinData[mbDlgWinId].stat = 1;
     HuPrcVSleep();
     sMBDlgWinTextWait(mbDlgWinId, GwSystem.current_player_index);
 }
 
 void MBDlgWinNextWaitAny(void) {
     mbWinAnyPlayerF = 1;
-    HuWinData[mbDlgWinId].unk20 = 1;
+    HuWinData[mbDlgWinId].stat = 1;
     HuPrcVSleep();
     sMBDlgWinTextWait(mbDlgWinId, GwSystem.current_player_index);
     mbWinAnyPlayerF = 0;
 }
 
-// Sets a value applied to later windows (window field unk_35, meaning unknown).
+// Set the tab width given to later windows.
 void MBDlgWinTabWidthSet(s32 value) {
     mbDlgWinTabSize = value;
 }

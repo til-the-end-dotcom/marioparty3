@@ -1157,7 +1157,7 @@ void awfulTower_PlayerMain(omObjData *obj) {
                 if (j == 14) {
                     Hu3DModelPosSet(awfulTower_StageObj->model[20], floorColumn[j] * 150 - 150, awfulTower_FloorY[j], 0.0f);
                     Hu3DModelAttrChange(awfulTower_StageObj->model[20], 4, 0);
-                    HmfModelData[awfulTower_StageObj->model[20]].unk01 |= ((s32 *)awfulTower_ViewMask)[lane];
+                    HmfModelData[awfulTower_StageObj->model[20]].cameraMask |= ((s32 *)awfulTower_ViewMask)[lane];
                 } else {
                     Hu3DModelPosSet(awfulTower_FloorObj[lane][k]->model[groupCount[k] + 1], floorColumn[j] * 150 - 150, awfulTower_FloorY[j], 0.0f);
                     Hu3DModelAttrChange(awfulTower_FloorObj[lane][k]->model[groupCount[k] + 1], 4, 0);

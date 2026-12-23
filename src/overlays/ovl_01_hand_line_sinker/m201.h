@@ -63,7 +63,7 @@ enum {
     LURE_REELING = 1
 };
 
-// Set in obj->unk10 to tell a player object that something happened.
+// Set in obj->signals to tell a player object that something happened.
 #define SIGNAL_HIT 1  // Fisher: the lure reached full depth. Fish: it was hooked.
 #define SIGNAL_DONE 2 // The lure is back at the rod.
 
@@ -196,7 +196,7 @@ typedef struct M201EffectWork {
 //   Hu3DMotionShiftSet(model, motion, ...)     blend into a motion over a number of frames
 //   Hu3DModelAttrChange(model, mask, value)     change model attributes
 //   Hu3DModelHookSet(model, parent, name)    attach a model to a named part of another
-//   omSetObjFlagBit(obj, flags)             set flags in obj->unk10
+//   omSetObjFlagBit(obj, flags)             set flags in obj->signals
 //   HuAudFXPlayPlayerChecked, CharFXPlayPlayer     play a sound for a player
 //   MgFlowStateGet, MgFlowStateSet   get and set the minigame stage
 

@@ -259,7 +259,7 @@ void MgPlayerMotionUpdate(omObjData *obj) {
                 HuCharTexAnimStart(work->voiceModelNo, work->voiceMotionNo, chr, change->voiceNo);
             }
             Hu3DMotionShiftSet(model, motion, 0, blend, attr);
-            HmfModelData[model].nextMotionLength = change->unk0C;
+            HmfModelData[model].nextMotionStart = change->unk0C;
             if (work->flags & 0x100) {
                 MgPlayerMotionTexSet(obj);
             }

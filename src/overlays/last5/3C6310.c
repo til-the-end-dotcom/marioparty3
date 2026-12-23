@@ -62,7 +62,7 @@ s16 Last5_WinCreate(Last5Size *size, s16 x, s16 y) {
 
 // Wait for the current player to answer the window.
 void Last5_WinPromptWait(s16 window) {
-    HuWinData[window].unk20 = 1;
+    HuWinData[window].stat = 1;
     HuPrcVSleep();
     MBWinAnyInputTextWait(window);
 }

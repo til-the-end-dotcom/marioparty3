@@ -280,7 +280,7 @@ void MBDDlgWinInsertCreateYAny(s16 portrait, s32 mesNo, u32 str0, u32 str1, u32 
 
 // Wait for the current player to answer.
 void MBDDlgWinPromptWait(void) {
-    HuWinData[mbdDlgWinId].unk20 = 1;
+    HuWinData[mbdDlgWinId].stat = 1;
     HuPrcVSleep();
     sMBDDlgWinTextWait(mbdDlgWinId, GwSystem.current_player_index);
 }
@@ -288,13 +288,13 @@ void MBDDlgWinPromptWait(void) {
 // Same, for a window any player can close.
 void MBDDlgWinPromptWaitAny(void) {
     mbdWinAnyPlayerF = 1;
-    HuWinData[mbdDlgWinId].unk20 = 1;
+    HuWinData[mbdDlgWinId].stat = 1;
     HuPrcVSleep();
     sMBDDlgWinTextWait(mbdDlgWinId, GwSystem.current_player_index);
     mbdWinAnyPlayerF = 0;
 }
 
-// Sets a value applied to later windows (window field unk_35, meaning unknown).
+// Set the voice of the speaker for later windows.
 void MBDDlgWinSpeakerSet(s16 voice) {
     mbdDlgWinSpeakerVoice = voice;
 }

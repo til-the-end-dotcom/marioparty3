@@ -107,7 +107,7 @@ void sMBDWinInputExec(s32 winId, s32 playerNo, s32 textF) {
         while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
             HuPrcVSleep();
         }
-        HuWinData[winId].unk20 = 7;
+        HuWinData[winId].stat = 7;
     }
     HuWinComKeyReset();
 }
@@ -166,7 +166,7 @@ void sMBDWinPairInputExec(s32 winId, s32 playerNo1, s32 playerNo2, s32 textF) {
         while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
             HuPrcVSleep();
         }
-        HuWinData[winId].unk20 = 7;
+        HuWinData[winId].stat = 7;
     }
     HuWinComKeyReset();
 }
@@ -218,7 +218,7 @@ void sMBDWinAnyInputExec(s32 winId, s32 textF) {
             while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
                 HuPrcVSleep();
             }
-            HuWinData[winId].unk20 = 7;
+            HuWinData[winId].stat = 7;
         }
     } else {
         for (i = 0; i < mbdChoicePlayerNum; i++) {
@@ -239,7 +239,7 @@ void sMBDWinAnyInputExec(s32 winId, s32 textF) {
             while ((HuWinStatGet(winId) != 0) && !(HuWinAttrGet(winId) & 0x200)) {
                 HuPrcVSleep();
             }
-            HuWinData[winId].unk20 = 7;
+            HuWinData[winId].stat = 7;
         }
     }
     HuWinComKeyReset();

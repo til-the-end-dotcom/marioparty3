@@ -11,15 +11,15 @@
 // the loaded geometry (HmfData), which several slots can share.
 //
 // HmfModel fields used here:
-//   unk00  bit 0: drawn by a hook or display list. Bits 1-2: draw layer. For each camera, layer 0 is
-//          drawn before the models, 2 along with them and 1 after them. Layer 3 is drawn once, last.
-//   unk01  camera mask. unk18 attribute bits (4 hidden, 0x8000 animates while paused,
-//          0x4000 hooked to another model's object, 0x40000 ignores the camera view).
-//   unk02  motion, unk40 its time, unk44 its speed, unk48 its start, unk03 its attributes.
-//   unk04  motion being blended to, unk4C/50/54/05 as above. unk0C/0E blend length and timer.
-//   unk06  second (overlay) motion, unk58/5C/60/07 as above.
-//   unk09  the other slot of a level-of-detail pair, unk14 the switch distance.
-//   unk70  draw hook. unkB4 the model's own light.
+//   layer      bit 0: drawn by a hook or display list. Bits 1-2: draw layer. For each camera, layer 0
+//              is drawn before the models, 2 along with them and 1 after them. Layer 3 is drawn once,
+//              last.
+//   attr       4 hidden, 0x8000 animates while paused, 0x4000 hooked to another model's object,
+//              0x40000 ignores the camera view.
+//   motion...  the motion being played: number, attributes, time, speed and start.
+//   next...    the motion being blended to. blendLength and blendTime are the length and timer.
+//   layerMotion...  a second motion played on top of the first.
+//   lodModelNo      the other slot of a level-of-detail pair, used from lodDistance on.
 
 s32 Hu3DModelRebuild(HmfData *);
 extern s32 D_800A0530_main;
@@ -151,7 +151,7 @@ s16 Hu3DModelCreate(u8 *data, u32 attr) {
     Hu3DModelMemTag = 10000 + modelId * 2;
     Hu3DMallocTag = 10001 + modelId * 2;
     modelP = &HmfModelData[modelId];
-    modelP->unk08 = 0xFF;
+    modelP->vtxAnmNo = 0xFF;
     hmf = modelP->hmf = HuMemAlloc(sizeof(HmfData));
     hmf->unk0E = Hu3DModelMemTag;
     if (data[0] == 'M' && data[1] == 'T') {
@@ -176,15 +176,15 @@ s16 Hu3DModelCreate(u8 *data, u32 attr) {
             } else {
                 modelP->motionNo = 0xFF;
             }
-            modelP->unk08 = HuVtxAnmCreate(data, motData);
+            modelP->vtxAnmNo = HuVtxAnmCreate(data, motData);
         }
     } else {
         Hmfload(hmf, data, attr);
         if (hmf->unk38 != 0) {
             HuMemSetTag(hmf->unk50, Hu3DMallocTag);
-            modelP->unk10 = Hu3DGridCreate(modelId);
+            modelP->gridNo = Hu3DGridCreate(modelId);
         } else {
-            modelP->unk10 = -1;
+            modelP->gridNo = -1;
         }
         hmf->unk00 = (attr >> 10) & 7;
         modelP->attr = attr;
@@ -222,25 +222,25 @@ skip:
     }
     modelP->motionTime =
         modelP->motionAttr =
-            modelP->motionLength =
+            modelP->motionStart =
                 modelP->nextMotionTime =
                     modelP->nextMotionAttr =
-                        modelP->nextMotionLength =
+                        modelP->nextMotionStart =
                             modelP->layerMotionTime =
-                                modelP->unk07 =
-                                    modelP->unk60 = 0;
-    modelP->unk5C = 1.0f;
-    modelP->unk50 = 1.0f;
+                                modelP->layerMotionAttr =
+                                    modelP->layerMotionStart = 0;
+    modelP->layerMotionSpeed = 1.0f;
+    modelP->nextMotionSpeed = 1.0f;
     modelP->motionSpeed = 1.0f;
     modelP->layerMotionNo = -1;
     modelP->nextMotionNo = -1;
-    modelP->unk09 = -1;
+    modelP->lodModelNo = -1;
     modelP->pos.x = modelP->pos.y = modelP->pos.z = 0.0f;
     modelP->rot.x = modelP->rot.y = modelP->rot.z = 0.0f;
     modelP->scale.x = modelP->scale.y = modelP->scale.z = 1.0f;
-    modelP->unk01 = -1;
-    modelP->unk00 = 0;
-    modelP->unkB4 = 0;
+    modelP->cameraMask = -1;
+    modelP->layer = 0;
+    modelP->light = 0;
     HuMtxIdentF(modelP->mtx);
     Hu3DModelCreateNum++;
     return modelId;
@@ -263,31 +263,31 @@ s32 Hu3DModelLink(s16 linkMdlId) {
     modelP = &HmfModelData[modelId];
     modelP->hmf = HmfModelData[linkMdlId].hmf;
     modelP->attr = HmfModelData[linkMdlId].attr;
-    modelP->unk00 = HmfModelData[linkMdlId].unk00;
-    modelP->unk10 = HmfModelData[linkMdlId].unk10;
+    modelP->layer = HmfModelData[linkMdlId].layer;
+    modelP->gridNo = HmfModelData[linkMdlId].gridNo;
     modelP->motionNo = HmfModelData[linkMdlId].motionNo;
     modelP->hmf->unk0B++;
     modelP->motionTime =
         modelP->motionAttr =
-            modelP->motionLength =
+            modelP->motionStart =
                 modelP->nextMotionTime =
                     modelP->nextMotionAttr =
-                        modelP->nextMotionLength =
+                        modelP->nextMotionStart =
                             modelP->layerMotionTime =
-                                modelP->unk07 =
-                                    modelP->unk60 = 0;
-    modelP->unk5C = 1.0f;
-    modelP->unk50 = 1.0f;
+                                modelP->layerMotionAttr =
+                                    modelP->layerMotionStart = 0;
+    modelP->layerMotionSpeed = 1.0f;
+    modelP->nextMotionSpeed = 1.0f;
     modelP->motionSpeed = 1.0f;
     modelP->layerMotionNo = -1;
     modelP->nextMotionNo = -1;
-    modelP->unk09 = -1;
-    modelP->unk08 = -1;
-    modelP->unkB4 = 0;
+    modelP->lodModelNo = -1;
+    modelP->vtxAnmNo = -1;
+    modelP->light = 0;
     modelP->pos.x = modelP->pos.y = modelP->pos.z = 0.0f;
     modelP->rot.x = modelP->rot.y = modelP->rot.z = 0.0f;
     modelP->scale.x = modelP->scale.y = modelP->scale.z = 1.0f;
-    modelP->unk01 = -1;
+    modelP->cameraMask = -1;
     HuMtxIdentF(modelP->mtx);
     Hu3DModelCreateNum++;
     return modelId;
@@ -320,22 +320,22 @@ s32 Hu3DDisplayListModelCreate(s32 modelAttr, void *dl, s32 mode) {
     hmf->unk3C = dl;
     hmf->unk0B = 1;
     hmf->unk00 = ((u32)modelAttr >> 10) & 7;
-    modelP->unk70 = 0;
+    modelP->drawHook = 0;
     modelP->hmf->unk98 = NULL;
-    modelP->unk08 = 0xFF;
+    modelP->vtxAnmNo = 0xFF;
     modelP->attr = modelAttr | 1;
     modelP->motionTime =
         modelP->motionAttr =
-            modelP->motionLength =
+            modelP->motionStart =
                 modelP->nextMotionTime =
                     modelP->nextMotionAttr =
-                        modelP->nextMotionLength = 0;
-    modelP->unk50 = 1.0f;
+                        modelP->nextMotionStart = 0;
+    modelP->nextMotionSpeed = 1.0f;
     modelP->motionSpeed = 1.0f;
     modelP->nextMotionNo = -1;
     modelP->motionNo = -1;
-    modelP->unk09 = -1;
-    modelP->unkB4 = 0;
+    modelP->lodModelNo = -1;
+    modelP->light = 0;
     modelP->pos.x = modelP->pos.y = modelP->pos.z = 0.0f;
     modelP->rot.x = modelP->rot.y = modelP->rot.z = 0.0f;
     modelP->scale.x = modelP->scale.y = modelP->scale.z = 1.0f;
@@ -361,13 +361,13 @@ s32 Hu3DDisplayListModelCreate(s32 modelAttr, void *dl, s32 mode) {
             hmf->unk60->unk48 = hmf->unk60->unk4A = hmf->unk60->unk4C = -0x8000;
         case 0:
         case 2:
-            modelP->unk01 = -1;
+            modelP->cameraMask = -1;
             break;
         case 6:
-            modelP->unk01 = 0;
+            modelP->cameraMask = 0;
             break;
     }
-    modelP->unk00 = mode | 1;
+    modelP->layer = mode | 1;
     Hu3DModelCreateNum++;
     return modelId;
 }
@@ -379,7 +379,7 @@ s16 Hu3DModelLinkLayer(s16 linkMdlId, s8 typeBits) {
     if (modelId < 0) {
         return -1;
     }
-    HmfModelData[modelId].unk00 = typeBits;
+    HmfModelData[modelId].layer = typeBits;
     return modelId;
 }
 
@@ -387,13 +387,13 @@ s16 Hu3DModelLinkLayer(s16 linkMdlId, s8 typeBits) {
 void Hu3DModelLayerSet(s16 modelId, u8 layerBits) {
     HmfModel *model = &HmfModelData[modelId];
 
-    u8 flags = (model->unk00 & 0xF9) | 1;
+    u8 flags = (model->layer & 0xF9) | 1;
 
-    model->unk00 = layerBits | flags;
+    model->layer = layerBits | flags;
     if (layerBits == 6) {
-        model->unk01 = 0;
+        model->cameraMask = 0;
     } else {
-        model->unk01 = 0xFF;
+        model->cameraMask = 0xFF;
     }
 }
 
@@ -402,7 +402,7 @@ s16 Hu3DHookFuncCreate(s32 attr, void (*hook)(Gfx **, s32, s32), u8 mode) {
     s16 modelId = Hu3DDisplayListModelCreate(attr, NULL, mode);
     HmfModel *model = &HmfModelData[modelId];
 
-    model->unk70 = hook;
+    model->drawHook = hook;
     return modelId;
 }
 
@@ -419,20 +419,20 @@ void Hu3DModelKill(s16 modelId) {
         return;
     }
     Hu3DModelCreateNum--;
-    if (HmfModelData[modelId].unk09 != 0xFF && HmfModelData[modelId].unk14 != 0.0f) {
-        hmf = HmfModelData[modelId].unk6C;
+    if (HmfModelData[modelId].lodModelNo != 0xFF && HmfModelData[modelId].lodDistance != 0.0f) {
+        hmf = HmfModelData[modelId].lodHmf;
     } else {
         hmf = HmfModelData[modelId].hmf;
     }
     HmfModelData[modelId].hmf = NULL;
-    if (HmfModelData[modelId].unk00 & 1) {
+    if (HmfModelData[modelId].layer & 1) {
         if (--hmf->unk0B == 0) {
             HuMemDelayedFreeAllWithTag(hmf->unk0E);
             HuMemDelayedFreeAllWithTag(hmf->unk0E + 1);
         }
         return;
     }
-    if ((u8)HmfModelData[modelId].unk00 != 0) {
+    if ((u8)HmfModelData[modelId].layer != 0) {
         return;
     }
     if (--hmf->unk0B != 0) {
@@ -440,8 +440,8 @@ void Hu3DModelKill(s16 modelId) {
     }
     if (hmf->unkBC != NULL) {
         for (i = 0; i < 6; i++) {
-            if (gCameraList[i].unk4 == modelId) {
-                gCameraList[i].unk4 = -1;
+            if (gCameraList[i].modelNo == modelId) {
+                gCameraList[i].modelNo = -1;
                 break;
             }
         }
@@ -450,10 +450,10 @@ void Hu3DModelKill(s16 modelId) {
     HuMemDelayedFreeAllWithTag(hmf->unk0E + 1);
     HuTexRelease(hmf);
     if (hmf->unk38 != 0) {
-        Hu3DGridKill(HmfModelData[modelId].unk10);
+        Hu3DGridKill(HmfModelData[modelId].gridNo);
     }
-    if (HmfModelData[modelId].unk08 != 0xFF) {
-        HuVtxAnmKill(HmfModelData[modelId].unk08);
+    if (HmfModelData[modelId].vtxAnmNo != 0xFF) {
+        HuVtxAnmKill(HmfModelData[modelId].vtxAnmNo);
     }
     if (hmf->unkC8 != NULL) {
         for (i = 0; i < hmf->unk2A; i++) {
@@ -557,8 +557,8 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
         Hu3DSortNumTbl[0] = Hu3DSortNumTbl[1] = Hu3DSortNumTbl[2] = Hu3DSortNumTbl[3] = 0;
         for (i = 0; i < 128; i++) {
             model = &HmfModelData[i];
-            if (model->hmf != NULL && !(model->attr & 4) && (u8)model->unk00 != 0) {
-                type = ((u8)model->unk00 & 6) >> 1;
+            if (model->hmf != NULL && !(model->attr & 4) && (u8)model->layer != 0) {
+                type = ((u8)model->layer & 6) >> 1;
                 Hu3DLayerModelTbl[type][Hu3DSortNumTbl[type]] = i;
                 Hu3DSortNumTbl[type]++;
             }
@@ -576,7 +576,7 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
             Hu3DCameraCur = &gCameraList[Hu3DCameraNo];
             Hu3DCamMtxP = (s32)&Hu3DCameraCur->mtxs[Hu3DCamBufNo];
             gfx = gMainGfxPos;
-            if (Hu3DCameraCur->unk4 != -1) {
+            if (Hu3DCameraCur->modelNo != -1) {
                 Hu3DCamMotionApply(Hu3DCameraNo);
             }
             Hu3DCamDisplayListSet(Hu3DCameraNo, &gMainGfxPos);
@@ -589,8 +589,8 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                 gSPDisplayList(gMainGfxPos++, extraDl);
             }
             Hu3DCamScissorApply(Hu3DCameraNo, &gMainGfxPos);
-            if (Hu3DCameraCur->unkA8 != NULL) {
-                Hu3DCameraCur->unkA8(Hu3DCameraNo);
+            if (Hu3DCameraCur->preDrawHook != NULL) {
+                Hu3DCameraCur->preDrawHook(Hu3DCameraNo);
             }
             if (Hu3DLayerHookTbl[0] != 0) {
                 ((void (*)(Gfx **, s32, s16))Hu3DLayerHookTbl[0])(&gMainGfxPos, Hu3DCamMtxP, Hu3DCameraNo);
@@ -615,17 +615,17 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                 if (Hu3DCameraNo == 0) {
                     hmf->unk0C = 0;
                 }
-                if ((model->attr & 4) || !(model->unk01 & mask)) {
+                if ((model->attr & 4) || !(model->cameraMask & mask)) {
                     continue;
                 }
-                if ((u8)model->unk00 != 0 && ((u8)model->unk00 & 6) != 4) {
+                if ((u8)model->layer != 0 && ((u8)model->layer & 6) != 4) {
                     continue;
                 }
-                if (hmf->unk38 != 0 && Hu3DCameraCur->unkA0 != NULL) {
-                    Hu3DCameraCur->unkA0(Hu3DCameraCur->unkA4, model);
+                if (hmf->unk38 != 0 && Hu3DCameraCur->modelHook != NULL) {
+                    Hu3DCameraCur->modelHook(Hu3DCameraCur->modelHookData, model);
                     continue;
                 }
-                if (model->unk09 != 0xFF) {
+                if (model->lodModelNo != 0xFF) {
                     Hu3DModelLodUpdate(i);
                 }
                 if (model->attr & 0x1000000) {
@@ -636,7 +636,7 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                     HuParticleDraw(i, bc->unk00);
                 }
                 hmf->unk0A = 1;
-                hmf->unk01 = model->unk00;
+                hmf->unk01 = model->layer;
                 Hu3DModelAttrCur = model->attr;
                 if (!(model->attr & 0x40000)) {
                     guMtxL2F(mf, &((HuCamMtxs *)Hu3DCamMtxP)->lookAtMtx);
@@ -678,9 +678,9 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                         HuMtxIdentF(scaleMtx);
                     }
                 }
-                hmf->unkD0 = (s32)model->unkB4;
-                if (model->unkB4 != NULL) {
-                    HmfLightLocalExec(model->unkB4);
+                hmf->unkD0 = (s32)model->light;
+                if (model->light != NULL) {
+                    HmfLightLocalExec(model->light);
                 }
                 if (model->motionNo != 0xFF) {
                     hmf->unk8C = (HmfModelData_Unk64_Unk8C_Struct *)&Hu3DMotionData[model->motionNo];
@@ -703,7 +703,7 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                                 model->motionNo = model->nextMotionNo;
                                 model->motionTime = model->nextMotionTime;
                                 model->motionAttr = model->nextMotionAttr;
-                                model->motionLength = model->nextMotionLength;
+                                model->motionStart = model->nextMotionStart;
                                 model->nextMotionNo = 0xFF;
                             }
                         } else {
@@ -716,13 +716,13 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                     hmf->unk8C = hmf->unk90 = hmf->unk94 = NULL;
                 }
                 if (Hu3DModelAttrCur & 0x4000) {
-                    linkIdx = model->unk68->unk00;
-                    objIdx = model->unk0A;
-                    HuMtxL2F(&mtx, Hu3DSortEntryTbl[Hu3DSortList[linkIdx][model->unk68->unk60[objIdx].unk1D].idx].unk44);
+                    linkIdx = model->hookHmf->unk00;
+                    objIdx = model->hookObjNo;
+                    HuMtxL2F(&mtx, Hu3DSortEntryTbl[Hu3DSortList[linkIdx][model->hookHmf->unk60[objIdx].unk1D].idx].unk44);
                 }
                 Hu3DModelDraw(hmf, &mtx, scaleMtx);
                 hmf->unk0C++;
-                if (model->unk08 != 0xFF || hmf->unkB4 != 0) {
+                if (model->vtxAnmNo != 0xFF || hmf->unkB4 != 0) {
                     HuVtxAnmExec(model, model->motionTime);
                 }
                 if (hmf->unk98 != NULL) {
@@ -735,8 +735,8 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
             extraDl = 0;
             HuProfGfxSampleEnd(perfId);
             gfx = Hu3DSortListDraw(Hu3DCameraNo, gfx, gfx2);
-            if (Hu3DCameraCur->unkAC != NULL) {
-                Hu3DCameraCur->unkAC(Hu3DCameraNo);
+            if (Hu3DCameraCur->postDrawHook != NULL) {
+                Hu3DCameraCur->postDrawHook(Hu3DCameraNo);
             }
         }
         for (i = 0; i < 128; i++) {
@@ -751,7 +751,7 @@ void Hu3DExec(void **frameBuffers, u16 frames) {
                 continue;
             }
             Hu3DMotionNext(model, frames);
-            if (model->hmf->unk98 != NULL && (u8)model->unk00 == 0) {
+            if (model->hmf->unk98 != NULL && (u8)model->layer == 0) {
                 model->hmf->unk98->unk08 = model->motionTime;
             }
         }
@@ -779,7 +779,7 @@ Gfx *Hu3DLayerDraw(Gfx *taskStart, s16 layer, u16 cameraMask) {
     for (i = 0; i < Hu3DSortNumTbl[layer]; i++) {
         HmfModel *model = &HmfModelData[Hu3DLayerModelTbl[layer][i]];
 
-        if (!(model->unk01 & cameraMask) && cameraMask != 0) {
+        if (!(model->cameraMask & cameraMask) && cameraMask != 0) {
             continue;
         }
         D_800CD2F6_main = Hu3DLayerModelTbl[layer][i];
@@ -790,8 +790,8 @@ Gfx *Hu3DLayerDraw(Gfx *taskStart, s16 layer, u16 cameraMask) {
             Hu3DSortCameraNo = model->hmf->unk00;
             taskStart = gMainGfxPos;
         }
-        if (model->unk70 != NULL) {
-            model->unk70(&gMainGfxPos, Hu3DCamMtxP, (s32)Hu3DCameraCur);
+        if (model->drawHook != NULL) {
+            model->drawHook(&gMainGfxPos, Hu3DCamMtxP, (s32)Hu3DCameraCur);
         } else if (model->hmf->unk3C != NULL) {
             gSPDisplayList(gMainGfxPos++, model->hmf->unk3C);
         }
@@ -943,7 +943,7 @@ void Hu3DMotionCopy(s16 modelId, s16 srcId) {
 
     model->motionNo = HmfModelData[srcId].motionNo;
     model->motionAttr = 0;
-    model->motionLength = model->motionTime = 0.0f;
+    model->motionStart = model->motionTime = 0.0f;
     model->motionSpeed = 1.0f;
     model->nextMotionNo = 0xFF;
 }
@@ -957,14 +957,14 @@ void Hu3DMotionShiftSet(s16 modelId, s16 motion, s16 start, s16 blendTime, s16 a
         model->motionNo = model->nextMotionNo;
         model->motionTime = model->nextMotionTime;
         model->motionAttr = model->nextMotionAttr;
-        model->motionLength = model->nextMotionLength;
+        model->motionStart = model->nextMotionStart;
     }
     model->nextMotionNo = (u8)motion;
     model->nextMotionTime = start;
     model->blendTime = (u16)0;
     model->blendLength = blendTime;
     model->nextMotionAttr = (u8)attr;
-    model->nextMotionLength = 0.0f;
+    model->nextMotionStart = 0.0f;
 }
 
 // Set the motion time, capped at the motion length.
@@ -1022,7 +1022,7 @@ void Hu3DMotionAttrChange(s16 modelId, s16 clearBits, s16 setBits) {
 // Set which cameras draw the model.
 void Hu3DModelCameraSet(s16 modelId, s16 cameraMask) {
     if (modelId >= 0 && HmfModelData[modelId].hmf != NULL) {
-        HmfModelData[modelId].unk01 = cameraMask;
+        HmfModelData[modelId].cameraMask = cameraMask;
     }
 }
 
@@ -1647,9 +1647,9 @@ void Hu3DMotionOverlaySet(s16 modelId, u8 motion, s8 attr) {
     HmfModel *model = &HmfModelData[modelId];
 
     model->layerMotionNo = motion;
-    model->unk60 = model->layerMotionTime = 0.0f;
-    model->unk07 = attr;
-    model->unk5C = 1.0f;
+    model->layerMotionStart = model->layerMotionTime = 0.0f;
+    model->layerMotionAttr = attr;
+    model->layerMotionSpeed = 1.0f;
 }
 
 // Turn fog on with a range and color.
@@ -1672,8 +1672,8 @@ void Hu3DModelHookSet(s16 modelId, s16 parentId, const char *objName) {
     HmfData *hmf = HmfModelData[parentId].hmf;
     s16 objIdx = Hu3DObjIndexGet(hmf, objName);
 
-    HmfModelData[modelId].unk68 = hmf;
-    HmfModelData[modelId].unk0A = objIdx;
+    HmfModelData[modelId].hookHmf = hmf;
+    HmfModelData[modelId].hookObjNo = objIdx;
 }
 
 // Set the model's extra texture by name (hmf->unk9C).
@@ -1687,12 +1687,12 @@ f32 Hu3DMotionTimeNext(HmfModelData_Unk64_Unk8C_Struct *motion, u16 flags, f32 c
 
 // Advance the motion, blend target and overlay motion times.
 void Hu3DMotionNext(HmfModel *model, u16 frames) {
-    model->motionTime = Hu3DMotionTimeNext((HmfModelData_Unk64_Unk8C_Struct *)&Hu3DMotionData[model->motionNo], model->motionAttr, model->motionTime, model->motionLength, frames * model->motionSpeed);
+    model->motionTime = Hu3DMotionTimeNext((HmfModelData_Unk64_Unk8C_Struct *)&Hu3DMotionData[model->motionNo], model->motionAttr, model->motionTime, model->motionStart, frames * model->motionSpeed);
     if (model->nextMotionNo != 0xFF) {
-        model->nextMotionTime = Hu3DMotionTimeNext((HmfModelData_Unk64_Unk8C_Struct *)&Hu3DMotionData[model->nextMotionNo], model->nextMotionAttr, model->nextMotionTime, model->nextMotionLength, frames * model->unk50);
+        model->nextMotionTime = Hu3DMotionTimeNext((HmfModelData_Unk64_Unk8C_Struct *)&Hu3DMotionData[model->nextMotionNo], model->nextMotionAttr, model->nextMotionTime, model->nextMotionStart, frames * model->nextMotionSpeed);
     }
     if (model->layerMotionNo != 0xFF) {
-        model->layerMotionTime = Hu3DMotionTimeNext((HmfModelData_Unk64_Unk8C_Struct *)&Hu3DMotionData[model->layerMotionNo], (u8)model->unk07, model->layerMotionTime, model->unk60, (f32)frames * model->unk5C);
+        model->layerMotionTime = Hu3DMotionTimeNext((HmfModelData_Unk64_Unk8C_Struct *)&Hu3DMotionData[model->layerMotionNo], (u8)model->layerMotionAttr, model->layerMotionTime, model->layerMotionStart, (f32)frames * model->layerMotionSpeed);
     }
 }
 
@@ -1737,7 +1737,7 @@ void Hu3DMotionSet(s16 modelId, s16 motion) {
     model = &HmfModelData[modelId];
     model->motionNo = motion;
     model->motionAttr = 0;
-    model->motionLength =
+    model->motionStart =
         model->motionTime = 0.0f;
     model->motionSpeed = 1.0f;
     model->nextMotionNo = 0xFF;
@@ -1766,7 +1766,7 @@ void Hu3DMotionAttrSetMulti(s16 modelId, s16 flags, s32 clearBits, s16 setBits) 
             model->nextMotionAttr = (model->nextMotionAttr & ~clearBits) | setBits;
         }
         if ((flags & 4) && model->layerMotionNo != 0xFF) {
-            model->unk07 = setBits | (model->unk07 & ~clearBits);
+            model->layerMotionAttr = setBits | (model->layerMotionAttr & ~clearBits);
         }
     }
 }
@@ -1775,13 +1775,13 @@ void Hu3DMotionAttrSetMulti(s16 modelId, s16 flags, s32 clearBits, s16 setBits) 
 void Hu3DModelLodSet(s16 modelId, s16 nearId, f32 distance) {
     HmfModel *model = &HmfModelData[modelId];
 
-    model->unk09 = nearId;
-    model->unk6C = model->hmf;
-    model->unk14 = distance;
+    model->lodModelNo = nearId;
+    model->lodHmf = model->hmf;
+    model->lodDistance = distance;
     model = &HmfModelData[nearId];
-    model->unk09 = modelId;
-    model->unk6C = NULL;
-    model->unk14 = 0;
+    model->lodModelNo = modelId;
+    model->lodHmf = NULL;
+    model->lodDistance = 0;
     model->attr |= 4;
 }
 
@@ -1796,24 +1796,24 @@ void Hu3DModelLodUpdate(s16 modelId) {
     dx = Hu3DCameraCur->pos.x - model->pos.x;
     dy = Hu3DCameraCur->pos.y - model->pos.y;
     dz = Hu3DCameraCur->pos.z - model->pos.z;
-    if (model->unk14 < HuSqrtf(dx * dx + dy * dy + dz * dz)) {
-        hmf = model->unk6C;
+    if (model->lodDistance < HuSqrtf(dx * dx + dy * dy + dz * dz)) {
+        hmf = model->lodHmf;
     } else {
-        hmf = HmfModelData[model->unk09].hmf;
+        hmf = HmfModelData[model->lodModelNo].hmf;
     }
     if (hmf != model->hmf) {
         model->hmf = hmf;
         for (i = 0; i < 128; i++) {
             if (HmfModelData[i].hmf == NULL && !(HmfModelData[i].attr & 4)) {
                 if (HmfModelData[i].attr & 0x4000) {
-                    if (model->hmf == HmfModelData[i].unk68 || HmfModelData[model->unk09].hmf == HmfModelData[i].unk68) {
-                        HmfModelData[i].unk68 = hmf;
+                    if (model->hmf == HmfModelData[i].hookHmf || HmfModelData[model->lodModelNo].hmf == HmfModelData[i].hookHmf) {
+                        HmfModelData[i].hookHmf = hmf;
                     }
                 }
             }
         }
     }
-    HmfModelData[model->unk09].attr |= 4;
+    HmfModelData[model->lodModelNo].attr |= 4;
 }
 
 // True while the model is using the near geometry.
@@ -1821,7 +1821,7 @@ s32 Hu3DModelLodNearCheck(s16 modelId) {
     HmfModel *model;
 
     model = &HmfModelData[modelId];
-    return (s32)model->hmf == (s32)HmfModelData[model->unk09].hmf;
+    return (s32)model->hmf == (s32)HmfModelData[model->lodModelNo].hmf;
 }
 
 // Choose which clip ratio setting is used.
@@ -1862,10 +1862,10 @@ void Hu3DLayerHookSet(s16 slot, void *hook) {
     Hu3DLayerHookTbl[slot] = (s32)hook;
 }
 
-// Copy another model's motion and unk08.
+// Copy another model's motion and vertex animation.
 void Hu3DMotionCopyAll(s16 modelId, s16 srcId) {
     Hu3DMotionCopy(modelId, srcId);
-    HmfModelData[modelId].unk08 = HmfModelData[srcId].unk08;
+    HmfModelData[modelId].vtxAnmNo = HmfModelData[srcId].vtxAnmNo;
 }
 
 // Set the opacity of every object in the model.
@@ -1897,13 +1897,13 @@ void Hu3DModelLightCreate(s16 modelId, u8 type) {
     HmfModel *light;
 
     model = &HmfModelData[modelId];
-    if (model->unkB4 == NULL) {
+    if (model->light == NULL) {
         light = HuMemAllocTag(0x38, Hu3DMallocTag);
-        model->unkB4 = light;
+        model->light = light;
         light->motionAttr = type;
         light->motionNo = 0x40;
-        light->unk01 = 0x40;
-        light->unk00 = (s8)0x40U;
+        light->cameraMask = 0x40;
+        light->layer = (s8)0x40U;
         light->layerMotionNo = 0x64;
         light->nextMotionAttr = 0x64;
         light->nextMotionNo = 0x64;
@@ -1914,10 +1914,10 @@ void Hu3DModelLightCreate(s16 modelId, u8 type) {
 void Hu3DModelLightColorSet(s16 modelId, s8 r, s8 g, s8 b) {
     HmfModel *light;
 
-    light = HmfModelData[modelId].unkB4;
+    light = HmfModelData[modelId].light;
     if (light != NULL) {
-        light->unk00 = r;
-        light->unk01 = g;
+        light->layer = r;
+        light->cameraMask = g;
         light->motionNo = b;
     }
 }
@@ -1927,8 +1927,8 @@ void Hu3DModelLightDirSet(s16 modelId, f32 x, f32 y, f32 z) {
     HmfModel *light;
     f32 length;
 
-    if (HmfModelData[modelId].unkB4 != NULL) {
-        light = HmfModelData[modelId].unkB4;
+    if (HmfModelData[modelId].light != NULL) {
+        light = HmfModelData[modelId].light;
         length = HuSqrtf(x * x + y * y + z * z);
         if (length != 0.0f) {
             light->nextMotionNo = (s32)(x / length * 120.0f);

@@ -2,8 +2,8 @@
 
 // Grid maps: a large model cut into cells so that only the cells near the view are drawn and only the
 // faces near an object are tested. (The type is called Hu3DAnim, but what is read here is a grid.)
-// Grid fields: unk00 columns, unk04 rows, unk08 and unk0C cell width and depth, unk14/unk18/unk1C three
-// layers of part numbers per cell (-1 = none), unk20 per-cell face list (offset, count), unk10 face data.
+// Grid fields: unk14, unk18 and unk1C are three layers of part numbers per cell (-1 = none), and
+// cellFaces is the face list of each cell (offset, count).
 // A face entry is one u16, whose top two bits are the corner count minus 2, followed by vertex numbers.
 // The grid is centered on the model origin in x and z.
 
@@ -12,15 +12,15 @@ extern s16 Hu3DGridNum;
 
 void *HuMemAllocTag(s32 size, s16 tag);
 typedef struct Hu3DAnim {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ void *unk10;
+    /* 0x00 */ s32 cols;
+    /* 0x04 */ s32 rows;
+    /* 0x08 */ f32 cellW;
+    /* 0x0C */ f32 cellD;
+    /* 0x10 */ void *faceData;
     /* 0x14 */ s16 *unk14;
     /* 0x18 */ s16 *unk18;
     /* 0x1C */ s16 *unk1C;
-    /* 0x20 */ void *unk20;
+    /* 0x20 */ void *cellFaces;
 } Hu3DAnim; // size: 0x24
 
 extern Hu3DAnim *Hu3DGridTbl;
@@ -43,7 +43,7 @@ void Hu3DAnimInit(s16 count) {
 
 // True if the grid has as many columns as rows.
 s32 Hu3DGridIsSquare(s16 grid) {
-    return Hu3DGridTbl[grid].unk00 == Hu3DGridTbl[grid].unk04;
+    return Hu3DGridTbl[grid].cols == Hu3DGridTbl[grid].rows;
 }
 
 typedef struct UnkAnimKey {
@@ -75,22 +75,22 @@ s16 Hu3DGridCreate(s16 model) {
     p = (u8 *)HmfModelData[model].hmf->unk38;
     size = ((p[4] << 24) | (p[5] << 16) | (p[6] << 8) | p[7]) - 0x10;
     grid = &Hu3DGridTbl[id];
-    grid->unk00 = (p[8] << 8) | p[9];
-    grid->unk04 = (p[10] << 8) | p[11];
+    grid->cols = (p[8] << 8) | p[9];
+    grid->rows = (p[10] << 8) | p[11];
     u.i = (p[16] << 24) | (p[17] << 16) | (p[18] << 8) | p[19];
-    grid->unk08 = u.f;
+    grid->cellW = u.f;
     u.i = (p[20] << 24) | (p[21] << 16) | (p[22] << 8) | p[23];
-    grid->unk0C = u.f;
-    cell = grid->unk20 = HuMemAllocTag(grid->unk00 * 8 * grid->unk04, 0x55F0);
+    grid->cellD = u.f;
+    cell = grid->cellFaces = HuMemAllocTag(grid->cols * 8 * grid->rows, 0x55F0);
     p += 0x18;
-    grid->unk14 = HuMemAllocTag(grid->unk00 * 2 * grid->unk04, 0x55F0);
-    grid->unk18 = HuMemAllocTag(grid->unk00 * 2 * grid->unk04, 0x55F0);
-    grid->unk1C = HuMemAllocTag(grid->unk00 * 2 * grid->unk04, 0x55F0);
-    for (i = 0; i < grid->unk04; i++) {
-        for (j = 0; j < grid->unk00; j++) {
-            grid->unk14[i * grid->unk00 + j] = (p[0] << 8) | p[1];
-            grid->unk18[i * grid->unk00 + j] = (p[2] << 8) | p[3];
-            grid->unk1C[i * grid->unk00 + j] = (p[4] << 8) | p[5];
+    grid->unk14 = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
+    grid->unk18 = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
+    grid->unk1C = HuMemAllocTag(grid->cols * 2 * grid->rows, 0x55F0);
+    for (i = 0; i < grid->rows; i++) {
+        for (j = 0; j < grid->cols; j++) {
+            grid->unk14[i * grid->cols + j] = (p[0] << 8) | p[1];
+            grid->unk18[i * grid->cols + j] = (p[2] << 8) | p[3];
+            grid->unk1C[i * grid->cols + j] = (p[4] << 8) | p[5];
             cell->unk00 = (p[6] << 24) | (p[7] << 16) | (p[8] << 8) | p[9];
             cell->unk04 = (p[10] << 8) | p[11];
             p += 12;
@@ -98,8 +98,8 @@ s16 Hu3DGridCreate(s16 model) {
             size -= 12;
         }
     }
-    grid->unk10 = HuMemAllocTag(size, 0x55F0);
-    dst = grid->unk10;
+    grid->faceData = HuMemAllocTag(size, 0x55F0);
+    dst = grid->faceData;
     for (k = 0; k < size; k += 2) {
         *dst++ = (p[0] << 8) | p[1];
         p += 2;
@@ -290,16 +290,16 @@ void Hu3DGridDrawRange(UnkCam20A20 *cam, HmfModel *model) {
     s32 n;
 
     range = cam->range;
-    model->hmf->unkD0 = (s32)model->unkB4;
-    if (model->unkB4 != NULL) {
-        HmfLightLocalExec(model->unkB4);
+    model->hmf->unkD0 = (s32)model->light;
+    if (model->light != NULL) {
+        HmfLightLocalExec(model->light);
     }
-    id = model->unk10;
+    id = model->gridNo;
     Hu3DGridMtxMake(model, mf);
     guMtxIdentF(ident);
-    x = (Hu3DGridTbl[id].unk00 * Hu3DGridTbl[id].unk08 / 2.0f + cam->x + model->pos.x - sindf(cam->rot) * 2.0f * Hu3DGridTbl[id].unk08) / Hu3DGridTbl[id].unk08;
+    x = (Hu3DGridTbl[id].cols * Hu3DGridTbl[id].cellW / 2.0f + cam->x + model->pos.x - sindf(cam->rot) * 2.0f * Hu3DGridTbl[id].cellW) / Hu3DGridTbl[id].cellW;
     x = abs(x);
-    z = (Hu3DGridTbl[id].unk04 * Hu3DGridTbl[id].unk0C / 2.0f + cam->z + model->pos.z - cosdf(cam->rot) * 2.0f * Hu3DGridTbl[id].unk0C) / Hu3DGridTbl[id].unk0C;
+    z = (Hu3DGridTbl[id].rows * Hu3DGridTbl[id].cellD / 2.0f + cam->z + model->pos.z - cosdf(cam->rot) * 2.0f * Hu3DGridTbl[id].cellD) / Hu3DGridTbl[id].cellD;
     z = abs(z);
     x0 = x - range[0];
     x1 = x + range[0] + 1;
@@ -311,15 +311,15 @@ void Hu3DGridDrawRange(UnkCam20A20 *cam, HmfModel *model) {
     if (z0 < 0) {
         z0 = 0;
     }
-    if (Hu3DGridTbl[id].unk00 < x1) {
-        x1 = Hu3DGridTbl[id].unk00;
+    if (Hu3DGridTbl[id].cols < x1) {
+        x1 = Hu3DGridTbl[id].cols;
     }
-    if (Hu3DGridTbl[id].unk04 < z1) {
-        z1 = Hu3DGridTbl[id].unk04;
+    if (Hu3DGridTbl[id].rows < z1) {
+        z1 = Hu3DGridTbl[id].rows;
     }
     for (z = z0; z < z1; z++) {
         for (x = x0; x < x1; x++) {
-            idx = z * Hu3DGridTbl[id].unk00 + x;
+            idx = z * Hu3DGridTbl[id].cols + x;
             n = Hu3DGridTbl[id].unk14[idx];
             if (n != -1) {
                 Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
@@ -378,29 +378,29 @@ void Hu3DGridDrawView(UnkCone20A20 *view, HmfModel *model) {
     f32 z1;
 
     cone = &view->fov;
-    model->hmf->unkD0 = (s32)model->unkB4;
-    if (model->unkB4 != NULL) {
-        HmfLightLocalExec(model->unkB4);
+    model->hmf->unkD0 = (s32)model->light;
+    if (model->light != NULL) {
+        HmfLightLocalExec(model->light);
     }
-    id = model->unk10;
+    id = model->gridNo;
     Hu3DGridMtxMake(model, mf);
     guMtxIdentF(ident);
-    x0 = Hu3DGridTbl[id].unk00 * Hu3DGridTbl[id].unk08 / 2.0f + view->x + sindf(view->rot) * cone[2];
-    z0 = Hu3DGridTbl[id].unk04 * Hu3DGridTbl[id].unk0C / 2.0f + view->z + cosdf(view->rot) * cone[2];
+    x0 = Hu3DGridTbl[id].cols * Hu3DGridTbl[id].cellW / 2.0f + view->x + sindf(view->rot) * cone[2];
+    z0 = Hu3DGridTbl[id].rows * Hu3DGridTbl[id].cellD / 2.0f + view->z + cosdf(view->rot) * cone[2];
     tri[0].y = tri[1].y = tri[2].y = 0;
-    CLAMP_S16(tri[0].x, Hu3DGridTbl[id].unk00 * Hu3DGridTbl[id].unk08 / 2.0f + view->x + sindf(view->rot) * cone[2]);
-    CLAMP_S16(tri[0].z, Hu3DGridTbl[id].unk04 * Hu3DGridTbl[id].unk0C / 2.0f + view->z + cosdf(view->rot) * cone[2]);
+    CLAMP_S16(tri[0].x, Hu3DGridTbl[id].cols * Hu3DGridTbl[id].cellW / 2.0f + view->x + sindf(view->rot) * cone[2]);
+    CLAMP_S16(tri[0].z, Hu3DGridTbl[id].rows * Hu3DGridTbl[id].cellD / 2.0f + view->z + cosdf(view->rot) * cone[2]);
     CLAMP_S16(tri[1].x, tri[0].x - sindf(cone[0] / 2.0f + view->rot) * cone[1]);
     CLAMP_S16(tri[1].z, tri[0].z - cosdf(cone[0] / 2.0f + view->rot) * cone[1]);
     CLAMP_S16(tri[2].x, tri[0].x - sindf(view->rot - cone[0] / 2.0f) * cone[1]);
     CLAMP_S16(tri[2].z, tri[0].z - cosdf(view->rot - cone[0] / 2.0f) * cone[1]);
-    for (i = 0; i < Hu3DGridTbl[id].unk04; i++) {
-        z0 = i * Hu3DGridTbl[id].unk0C + model->pos.z;
-        z1 = z0 + Hu3DGridTbl[id].unk0C;
-        for (j = 0; j < Hu3DGridTbl[id].unk00; j++) {
-            idx = i * Hu3DGridTbl[id].unk00 + j;
-            x0 = j * Hu3DGridTbl[id].unk08 + model->pos.x;
-            x1 = x0 + Hu3DGridTbl[id].unk08;
+    for (i = 0; i < Hu3DGridTbl[id].rows; i++) {
+        z0 = i * Hu3DGridTbl[id].cellD + model->pos.z;
+        z1 = z0 + Hu3DGridTbl[id].cellD;
+        for (j = 0; j < Hu3DGridTbl[id].cols; j++) {
+            idx = i * Hu3DGridTbl[id].cols + j;
+            x0 = j * Hu3DGridTbl[id].cellW + model->pos.x;
+            x1 = x0 + Hu3DGridTbl[id].cellW;
             n = Hu3DGridTbl[id].unk14[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
@@ -502,35 +502,35 @@ void Hu3DGridDrawCircle(UnkSphere20A20 *area, HmfModel *model) {
     f32 dx;
 
     r = &area->r;
-    model->hmf->unkD0 = (s32)model->unkB4;
-    if (model->unkB4 != NULL) {
-        HmfLightLocalExec(model->unkB4);
+    model->hmf->unkD0 = (s32)model->light;
+    if (model->light != NULL) {
+        HmfLightLocalExec(model->light);
     }
-    id = model->unk10;
+    id = model->gridNo;
     Hu3DGridMtxMake(model, mf);
     guMtxIdentF(ident);
-    x0 = (area->x - *r + Hu3DGridTbl[id].unk00 * Hu3DGridTbl[id].unk08 / 2.0f) / Hu3DGridTbl[id].unk08;
-    x1 = (area->x + *r + Hu3DGridTbl[id].unk00 * Hu3DGridTbl[id].unk08 / 2.0f) / Hu3DGridTbl[id].unk08;
-    z0 = (area->z - *r + Hu3DGridTbl[id].unk04 * Hu3DGridTbl[id].unk0C / 2.0f) / Hu3DGridTbl[id].unk0C;
-    z1 = (area->z + *r + Hu3DGridTbl[id].unk04 * Hu3DGridTbl[id].unk0C / 2.0f) / Hu3DGridTbl[id].unk0C;
+    x0 = (area->x - *r + Hu3DGridTbl[id].cols * Hu3DGridTbl[id].cellW / 2.0f) / Hu3DGridTbl[id].cellW;
+    x1 = (area->x + *r + Hu3DGridTbl[id].cols * Hu3DGridTbl[id].cellW / 2.0f) / Hu3DGridTbl[id].cellW;
+    z0 = (area->z - *r + Hu3DGridTbl[id].rows * Hu3DGridTbl[id].cellD / 2.0f) / Hu3DGridTbl[id].cellD;
+    z1 = (area->z + *r + Hu3DGridTbl[id].rows * Hu3DGridTbl[id].cellD / 2.0f) / Hu3DGridTbl[id].cellD;
     if (x0 < 0) {
         x0 = 0;
     }
     if (z0 < 0) {
         z0 = 0;
     }
-    if (Hu3DGridTbl[id].unk00 < x1) {
-        x1 = Hu3DGridTbl[id].unk00;
+    if (Hu3DGridTbl[id].cols < x1) {
+        x1 = Hu3DGridTbl[id].cols;
     }
-    if (Hu3DGridTbl[id].unk04 < z1) {
-        z1 = Hu3DGridTbl[id].unk04;
+    if (Hu3DGridTbl[id].rows < z1) {
+        z1 = Hu3DGridTbl[id].rows;
     }
     for (z = z0; z < z1; z++) {
-        dz = z * Hu3DGridTbl[id].unk0C + model->pos.z + Hu3DGridTbl[id].unk0C / 2.0f - (Hu3DGridTbl[id].unk04 * Hu3DGridTbl[id].unk0C / 2.0f + area->z);
+        dz = z * Hu3DGridTbl[id].cellD + model->pos.z + Hu3DGridTbl[id].cellD / 2.0f - (Hu3DGridTbl[id].rows * Hu3DGridTbl[id].cellD / 2.0f + area->z);
         for (x = x0; x < x1; x++) {
-            dx = x * Hu3DGridTbl[id].unk08 + model->pos.x + Hu3DGridTbl[id].unk08 / 2.0f - (Hu3DGridTbl[id].unk00 * Hu3DGridTbl[id].unk08 / 2.0f + area->x);
+            dx = x * Hu3DGridTbl[id].cellW + model->pos.x + Hu3DGridTbl[id].cellW / 2.0f - (Hu3DGridTbl[id].cols * Hu3DGridTbl[id].cellW / 2.0f + area->x);
             if (HuSqrtf(dx * dx + dz * dz) < *r) {
-                idx = z * Hu3DGridTbl[id].unk00 + x;
+                idx = z * Hu3DGridTbl[id].cols + x;
                 n = Hu3DGridTbl[id].unk14[idx];
                 if (n != -1) {
                     Hu3DObjQueue(model->hmf, n, (Mtx *)&MTXBuf[MTXBufNum], (Mtx *)mf);
@@ -562,11 +562,11 @@ void Hu3DGridKill(s16 grid) {
 
     if (Hu3DGridNum != 0) {
         data = &Hu3DGridTbl[grid];
-        HuMemFree(data->unk20);
+        HuMemFree(data->cellFaces);
         HuMemFree(data->unk14);
         HuMemFree(data->unk18);
         HuMemFree(data->unk1C);
-        HuMemFree(data->unk10);
+        HuMemFree(data->faceData);
         Hu3DGridNum--;
         Hu3DAnimFreeTbl[grid] = Hu3DGridHead;
         Hu3DGridHead = grid;
@@ -614,29 +614,29 @@ void Hu3DGridHitCheck(s16 model, UnkList_800221CC *list, Hu3DAnimHitFunc func, U
     list->unk06 = 0;
     list->unk04 = 0;
     hmf = HmfModelData[model].hmf;
-    grid = &Hu3DGridTbl[HmfModelData[model].unk10];
-    x = (grid->unk00 * grid->unk08 / 2.0f + target->pos.x) / grid->unk08;
-    z = (grid->unk04 * grid->unk0C / 2.0f + target->pos.z) / grid->unk0C;
+    grid = &Hu3DGridTbl[HmfModelData[model].gridNo];
+    x = (grid->cols * grid->cellW / 2.0f + target->pos.x) / grid->cellW;
+    z = (grid->rows * grid->cellD / 2.0f + target->pos.z) / grid->cellD;
     x0 = x - 1;
     x1 = x + 2;
     z0 = z - 1;
     z1 = z + 2;
     x0 = (x0 < 0) ? 0 : x0;
     z0 = (z0 < 0) ? 0 : z0;
-    if (grid->unk00 < x1) {
-        x1 = grid->unk00;
+    if (grid->cols < x1) {
+        x1 = grid->cols;
     }
-    if (grid->unk04 < z1) {
-        z1 = grid->unk04;
+    if (grid->rows < z1) {
+        z1 = grid->rows;
     }
     out = list->unk00;
     for (z = z0; z < z1; z++) {
         for (x = x0; x < x1; x++) {
-            cell = &((Hu3DAnimCell *)grid->unk20)[z * grid->unk00 + x];
+            cell = &((Hu3DAnimCell *)grid->cellFaces)[z * grid->cols + x];
             if (cell->count == 0) {
                 continue;
             }
-            p = (u16 *)grid->unk10 + cell->offset;
+            p = (u16 *)grid->faceData + cell->offset;
             for (i = 0; i < cell->count; i++) {
                 if (func((*p >> 14) + 2, (s16 *)(p + 1), hmf->unk50, target)) {
                     *out++ = p;

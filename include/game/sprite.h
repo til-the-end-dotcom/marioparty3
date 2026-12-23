@@ -45,7 +45,7 @@ typedef struct {
     /* 0x1A */ u16 palColorNum;
 } HuSprite_Unk84_Struct; // Size 0x1C
 
-// Cel-animation playback state. Embedded in HuSprite at offset 0x68 (unk_68);
+// Cel-animation playback state. Embedded in HuSprite at offset 0x68 (anm);
 // the animation functions receive a pointer to this region.
 typedef struct HuSprAnm {
     /* 0x00 */ HuSprite_Unk84_Struct *res; // texture descriptor

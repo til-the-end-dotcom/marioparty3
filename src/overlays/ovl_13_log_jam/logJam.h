@@ -22,9 +22,6 @@
 // button, 8 swing, 9 wrong button, 10 after a chop, 11 after a mistake, 12 after swinging at
 // nothing. Both: 13 to 17 are the end of the game (put the log down, jump, react).
 //
-// The HmfModel fields used here: unk02 motion, unk03 motion flags, unk04 next motion (0xFF none),
-// unk0C length and unk0E time of the blend, unk18 flags (4 hides it), unk40 frame, unk44 speed.
-//
 // Computer players write pad input in logJam_ComTosserInput and logJam_ComChopperInput.
 
 typedef struct LogJamTally {

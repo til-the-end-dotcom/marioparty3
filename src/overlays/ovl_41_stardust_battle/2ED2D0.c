@@ -1352,7 +1352,7 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                 if (model->layerMotionNo == obj->motion[0x26] && (HuPadBtnDown[work->pad] & 0x4000)) {
                     if (chara->unk5C != 0x40) {
                         Hu3DMotionOverlaySet(obj->model[0], obj->motion[0x27], 0);
-                        model->unk5C = 2.0f;
+                        model->layerMotionSpeed = 2.0f;
                     }
                 } else if (model->layerMotionNo == obj->motion[0x27]) {
                     if (model->layerMotionTime >= Hu3DMotionData[model->layerMotionNo].unk02 * 0.5f) {
@@ -1672,10 +1672,10 @@ void stardustBattle_MirrorEnter(omObjData *obj) {
     dst->motionSpeed = 0.0f;
     dst->nextMotionNo = src->nextMotionNo;
     dst->nextMotionTime = src->nextMotionTime;
-    dst->unk50 = 0.0f;
+    dst->nextMotionSpeed = 0.0f;
     dst->layerMotionNo = src->layerMotionNo;
     dst->layerMotionTime = src->layerMotionTime;
-    dst->unk5C = 0.0f;
+    dst->layerMotionSpeed = 0.0f;
     dst->blendLength = src->blendLength;
     dst->blendTime = src->blendTime;
     guMtxIdentF((void *)dst->mtx);
@@ -1704,10 +1704,10 @@ void stardustBattle_MirrorMove(omObjData *obj) {
         dst->motionSpeed = 0.0f;
         dst->nextMotionNo = src->nextMotionNo;
         dst->nextMotionTime = src->nextMotionTime;
-        dst->unk50 = 0.0f;
+        dst->nextMotionSpeed = 0.0f;
         dst->layerMotionNo = src->layerMotionNo;
         dst->layerMotionTime = src->layerMotionTime;
-        dst->unk5C = 0.0f;
+        dst->layerMotionSpeed = 0.0f;
         dst->blendLength = src->blendLength;
         dst->blendTime = src->blendTime;
     }
@@ -2824,7 +2824,7 @@ void stardustBattle_BossMotionPlay(s32 motion, s32 start, s32 end, s32 attr) {
         model = &HmfModelData[obj->model[0]];
         Hu3DMotionCopy(obj->model[0], obj->motion[(s16)motion]);
         model->motionTime = (s16)start;
-        model->motionLength = (s16)end;
+        model->motionStart = (s16)end;
         model->motionAttr = attr;
     }
 }

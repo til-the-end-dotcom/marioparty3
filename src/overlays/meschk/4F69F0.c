@@ -141,21 +141,21 @@ void mesChk_ViewMessages(void) {
             while (HuWinStatGet(mesWin) != 0) {
                 HuPrcVSleep();
             }
-            if (HuWinData[mesWin].unk_30 != 0) {
+            if (HuWinData[mesWin].choiceNum != 0) {
                 HuWinChoiceWait(mesWin, 0, 0);
             } else if (noWaitF == 0) {
                 while (!(HuPadBtnDown[0] & 0xC03F)) {
                     HuPrcVSleep();
                 }
             }
-            if ((HuWinData[mesWin].unkA8 & 0x4000) || (HuPadBtnDown[0] & 0x4000)) {
+            if ((HuWinData[mesWin].btn & 0x4000) || (HuPadBtnDown[0] & 0x4000)) {
                 if (entry->start < mesNum) {
                     mesNum -= 2;
                 } else {
                     mesNum -= 1;
                 }
             }
-            if ((HuWinData[mesWin].unkA8 & 8) || (HuPadBtnDown[0] & 8)) {
+            if ((HuWinData[mesWin].btn & 8) || (HuPadBtnDown[0] & 8)) {
                 if (group != 0) {
                     group -= 2;
                 } else {
@@ -163,10 +163,10 @@ void mesChk_ViewMessages(void) {
                 }
                 break;
             }
-            if ((HuWinData[mesWin].unkA8 & 4) || (HuPadBtnDown[0] & 4)) {
+            if ((HuWinData[mesWin].btn & 4) || (HuPadBtnDown[0] & 4)) {
                 break;
             }
-            if ((HuWinData[mesWin].unkA8 & 2) || (HuPadBtnDown[0] & 2)) {
+            if ((HuWinData[mesWin].btn & 2) || (HuPadBtnDown[0] & 2)) {
                 if (group - 5 >= 0) {
                     group -= 6;
                 } else {
@@ -174,7 +174,7 @@ void mesChk_ViewMessages(void) {
                 }
                 break;
             }
-            if ((HuWinData[mesWin].unkA8 & 1) || (HuPadBtnDown[0] & 1)) {
+            if ((HuWinData[mesWin].btn & 1) || (HuPadBtnDown[0] & 1)) {
                 if (group + 5 < groupNum) {
                     group += 4;
                 } else {
@@ -189,7 +189,7 @@ void mesChk_ViewMessages(void) {
             mesNum++;
         }
         HuWinKill(mesWin);
-        HuWinData[mesWin].unkA8 = 0;
+        HuWinData[mesWin].btn = 0;
         group++;
         if (group >= groupNum) {
             group--;

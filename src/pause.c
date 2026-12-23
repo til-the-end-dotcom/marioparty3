@@ -216,8 +216,8 @@ s16 PauseInfoWindowCreate(s16 x, s16 y) {
     win = HuWinCreate(x, y, 0xC8, 0x3C, 0, 0);
     HuWinPriSet(win, 0);
     window = &HuWinData[win];
-    window->unk_29 = 0;
-    window->unk_2A = 1;
+    window->spaceX = 0;
+    window->spaceY = 1;
     HuWinMesSpeedSet(win, 0);
     HuWinBGTPLvlSet(win, 0xD0);
     HuWinBGColSet(win, 0x30, 0x40, 0x80);

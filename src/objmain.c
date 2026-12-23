@@ -525,7 +525,7 @@ omObjData *omGetGroupMember(s16 group, u16 idx) {
     return omgroup[group].objs[idx];
 }
 
-// Set bits in unk10 of every member of a group.
+// Set signal bits in every member of a group.
 void omSetGroupFlagBit(s16 group, u32 bits) {
     omObjGroup *grp = &omgroup[group];
     s32 i;
@@ -537,12 +537,12 @@ void omSetGroupFlagBit(s16 group, u32 bits) {
     }
 }
 
-// Set bits in unk10 of one group member.
+// Set signal bits in one group member.
 void omSetMemberFlagBit(s16 group, u16 idx, s32 bits) {
     omgroup[group].objs[idx]->signals |= bits;
 }
 
-// Set bits in an object's unk10.
+// Set an object's signal bits.
 void omSetObjFlagBit(omObjData *obj, s32 bits) {
     obj->signals |= bits;
 }

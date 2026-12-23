@@ -57,7 +57,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ char unk00[2];
-    /* 0x02 */ s16 unk02;
+    /* 0x02 */ s16 length;
     /* 0x04 */ char unk04[0x14];
 } HmfModelData_Unk64_Unk8C_Struct;
 
@@ -229,41 +229,41 @@ typedef struct {
 } HmfModelData_UnkBC_Struct; // size: 0x5C
 
 typedef struct HmfModel {
-    /* 0x00 */ s8 unk00;
-    /* 0x01 */ u8 unk01;
+    /* 0x00 */ s8 layer;
+    /* 0x01 */ u8 cameraMask;
     /* 0x02 */ u8 motionNo;
     /* 0x03 */ u8 motionAttr;
     /* 0x04 */ u8 nextMotionNo;
     /* 0x05 */ u8 nextMotionAttr;
     /* 0x06 */ u8 layerMotionNo;
-    /* 0x07 */ s8 unk07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u8 unk0A;
+    /* 0x07 */ s8 layerMotionAttr;
+    /* 0x08 */ u8 vtxAnmNo;
+    /* 0x09 */ u8 lodModelNo;
+    /* 0x0A */ u8 hookObjNo;
     /* 0x0C */ s16 blendLength;
     /* 0x0E */ s16 blendTime;
-    /* 0x10 */ s16 unk10;
+    /* 0x10 */ s16 gridNo;
     /* 0x12 */ char unk12[2];
-    /* 0x14 */ f32 unk14;
+    /* 0x14 */ f32 lodDistance;
     /* 0x18 */ s32 attr;
     /* 0x1C */ Vec pos;
     /* 0x28 */ Vec rot;
     /* 0x34 */ Vec scale;
     /* 0x40 */ f32 motionTime;
     /* 0x44 */ f32 motionSpeed;
-    /* 0x48 */ f32 motionLength;
+    /* 0x48 */ f32 motionStart;
     /* 0x4C */ f32 nextMotionTime;
-    /* 0x50 */ f32 unk50;
-    /* 0x54 */ f32 nextMotionLength;
+    /* 0x50 */ f32 nextMotionSpeed;
+    /* 0x54 */ f32 nextMotionStart;
     /* 0x58 */ f32 layerMotionTime;
-    /* 0x5C */ f32 unk5C;
-    /* 0x60 */ f32 unk60;
+    /* 0x5C */ f32 layerMotionSpeed;
+    /* 0x60 */ f32 layerMotionStart;
     /* 0x64 */ HmfData* hmf;
-    /* 0x68 */ HmfData* unk68;
-    /* 0x6C */ HmfData* unk6C;
-    /* 0x70 */ void (*unk70)(Gfx**, s32, s32);
+    /* 0x68 */ HmfData* hookHmf;
+    /* 0x6C */ HmfData* lodHmf;
+    /* 0x70 */ void (*drawHook)(Gfx**, s32, s32);
     /* 0x74 */ f32 mtx[16];
-    /* 0xB4 */ struct HmfModel* unkB4;
+    /* 0xB4 */ struct HmfModel* light;
     /* 0xB8 */ char unkB8[4];
     /* 0xBC */ HmfModelData_UnkBC_Struct* unkBC;
 } HmfModel; // Size 0xC0

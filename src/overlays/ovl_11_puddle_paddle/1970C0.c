@@ -1087,7 +1087,7 @@ s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32
     return strips;
 }
 
-// // Remove the function whose work is passed in, using its tag as the group number.
+// Remove the function whose work is passed in, using its tag as the group number.
 void puddlePaddle_ResetCurrentFunc(s32 unused, PuddlePaddleFuncRef *entry) {
     puddlePaddle_ResetFunc(entry->index, entry);
 }

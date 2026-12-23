@@ -295,7 +295,7 @@ void etchNCatch_InitPlayer(omObjData *obj) {
     headZ = cosdf(work->rot) * 65.0f * 0.75f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x - headX, 0.0f, obj->trans.z - headZ);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    //     // model[2] is the pen the player rides: blue for the left team, red for the right
+    // model[2] is the pen the player rides: blue for the left team, red for the right
     if (pen->color == 8) {
         obj->model[2] = ModelRead3(0x330000, 0xAB9);
     } else {
@@ -1253,7 +1253,7 @@ void etchNCatch_UpdateInkPuff(EtchNCatchPoint *node) {
 // Loads a critter, its ground marker and burst models.
 void etchNCatch_InitCritter(omObjData *obj) {
     EtchNCatchCritterData *work;
-    //     // 0xA0000 is Toad
+    // 0xA0000 is Toad
     s32 file = 0xA0000;
     s32 i;
 
@@ -1670,7 +1670,7 @@ void etchNCatch_InitDropper(omObjData *obj) {
     }
     obj->trans.y = 800.0f;
     obj->trans.z = etchNCatch_DropSpots[0].z;
-    //     // model[0] is the stamp, model[1] the smoke ring of its landing
+    // model[0] is the stamp, model[1] the smoke ring of its landing
     obj->model[0] = ModelRead3(0x330002, 0x8B9);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     obj->model[1] = ModelRead3(0x330008, 0x89D);

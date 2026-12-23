@@ -559,7 +559,7 @@ void logJam_PlayerInit(omObjData *obj) {
     data->flags &= ~1;
     data->unkEC = 0;
     if (work->role == 1) {
-        //         // 0x340000 is the chopper's axe ("ono")
+        // 0x340000 is the chopper's axe ("ono")
         obj->model[2] = ModelRead3(0x340000, 0xB9);
         Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
         Hu3DModelHookSet(obj->model[2], obj->model[0], logJam_HookName);
@@ -1089,7 +1089,7 @@ void logJam_ChopperUpdate(omObjData *obj, LogJamTeamWork *team) {
             break;
         case 13:
             logJam_HookWorldMtxGet(obj, (s32)logJam_HookName, (s32)mtx);
-            //             // at the end the axe is thrown toward the other team's stump
+            // at the end the axe is thrown toward the other team's stump
             team->flyingModel = obj->model[2];
             if (team->flyingModel != -1) {
                 HuMtxIdentF((Mtx *)HmfModelData[team->flyingModel].mtx);
@@ -1674,7 +1674,7 @@ void logJam_BgInit(omObjData *obj) {
     s16 i;
     s16 j;
 
-    //     // two stumps ("kirikabu") and two bundles of firewood ("makitaba")
+    // two stumps ("kirikabu") and two bundles of firewood ("makitaba")
     model = ModelRead3(0x340001, 0xA9);
     obj->model[1] = model;
     Hu3DModelPosSet(model, -100.0f, 0.0f, 115.0f);
@@ -2524,7 +2524,7 @@ f32 logJam_AngleLerp(f32 t, f32 from, f32 to) {
     return logJam_AngleApproach(to, from, __builtin_fabsf(logJam_AngleDiff(to, from) * t));
 }
 
-// // Move a value toward a goal by a step. Within one step of the goal the goal is returned.
+// Move a value toward a goal by a step. Within one step of the goal the goal is returned.
 f32 logJam_Approach(f32 goal, f32 value, f32 step) {
     if (__builtin_fabs(goal - value) < step) {
         return goal;

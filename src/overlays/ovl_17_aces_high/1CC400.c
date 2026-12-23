@@ -1,5 +1,7 @@
 #include "common.h"
+#include "acesHigh.h"
 
-void func_8010DB20_aces_high(void) {
+// Leave the minigame.
+void acesHigh_OvlExit(void) {
     omOvlReturnEx(1);
 }

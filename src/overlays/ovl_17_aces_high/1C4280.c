@@ -1,211 +1,212 @@
 #include "common.h"
+#include "acesHigh.h"
 double fabs(double);
 
-extern omObjData *D_8010DE5C_aces_high;
-extern u16 D_8010DE88_aces_high;
-extern s16 D_8010DE96_aces_high;
+extern omObjData *acesHigh_StartObj;
+extern u16 acesHigh_StartStep;
+extern s16 acesHigh_EngineSound;
 
-typedef struct AcesHighPlaneData {
+typedef struct AcesHighPlaneView {
     /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 camera;
+    /* 0x02 */ u16 player;
     /* 0x04 */ char unk04[0x20];
     /* 0x24 */ u16 shotsLeft;
     /* 0x26 */ char unk26[0x12];
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 unk3C;
+    /* 0x38 */ f32 pitch;
+    /* 0x3C */ f32 roll;
     /* 0x40 */ char unk40[4];
-    /* 0x44 */ f32 unk44;
+    /* 0x44 */ f32 shakeRoll;
     /* 0x48 */ char unk48[4];
-    /* 0x4C */ u16 lod;
+    /* 0x4C */ u16 throttle;
     /* 0x4E */ char unk4E[0x42];
-    /* 0x90 */ u16 visible;
-} AcesHighPlaneData;
-extern u8 D_8010DB58_aces_high;
-extern u16 D_8010DCB0_aces_high;
-extern u16 D_8010DCB2_aces_high;
-void func_8010AD4C_aces_high(omObjData *);
-void func_8010CFF8_aces_high(void);
-u16 func_8010D1D8_aces_high(u16);
-extern Vec D_8010DEA8_aces_high;
-extern Vec D_8010DEB4_aces_high;
-extern Vec D_8010DEC0_aces_high;
+    /* 0x90 */ u16 visibleF;
+} AcesHighPlaneView;
+extern u8 acesHigh_FlowWinner;
+extern u16 acesHigh_FinishedF;
+extern u16 acesHigh_FinishWait;
+void acesHigh_CameraWinnerStart(omObjData *);
+void acesHigh_WinnerJudge(void);
+u16 acesHigh_WinnerScreenGrow(u16);
+extern Vec acesHigh_FixedCamPos;
+extern Vec acesHigh_FixedCamAt;
+extern Vec acesHigh_FixedCamUp;
 
-extern omObjData *D_8010DE60_aces_high;
-extern s16 D_8010DE8C_aces_high;
-extern s16 D_8010DE8E_aces_high;
-extern s16 D_8010DE90_aces_high;
-void func_80105E84_aces_high(omObjData *);
+extern omObjData *acesHigh_FinishObj;
+extern s16 acesHigh_PlanesLeft;
+extern s16 acesHigh_WinnerNo;
+extern s16 acesHigh_JudgedF;
+void acesHigh_GameUpdate(omObjData *);
 
 typedef struct AcesHighSprWork {
     /* 0x00 */ char unk00[0x28];
-    /* 0x28 */ u16 sprites[2];
+    /* 0x28 */ u16 hitMarks[2];
 } AcesHighSprWork;
-extern omObjData **D_8010DE68_aces_high;
+extern omObjData **acesHigh_PlaneObjs;
 
-extern omObjData *D_8010DE80_aces_high;
-extern u16 D_8010DF20_aces_high;
-void func_8010CA6C_aces_high(omObjData *);
+extern omObjData *acesHigh_MapObj;
+extern u16 acesHigh_MapSprite;
+void acesHigh_MapUpdate(omObjData *);
 
-typedef struct AcesHigh74 {
+typedef struct AcesHighAlarm {
     char pad[0x54];
-    s32 unk54;
-} AcesHigh74;
-typedef struct AcesHighWork74 {
+    s32 on;
+} AcesHighAlarm;
+typedef struct AcesHighAlarmOwner {
     char pad[0x74];
-    AcesHigh74 *unk74;
-} AcesHighWork74;
-extern omObjData **D_8010DE70_aces_high[];
+    AcesHighAlarm *alarmObj;
+} AcesHighAlarmOwner;
+extern omObjData **acesHigh_ShotObjs[];
 void omSetObjFlagBit(omObjData *, s32);
 
-typedef struct AhCamWork {
+typedef struct AcesHighCamPlane {
     char pad0[2];
-    u16 cam;
+    u16 player;
     char pad4[0x88];
-    f32 rotY;
-} AhCamWork;
+    f32 startYaw;
+} AcesHighCamPlane;
 
-typedef struct AhPlaneState {
-    u16 state;
-    u16 camera;
-} AhPlaneState;
+typedef struct AcesHighWeaponHead {
+    u16 missileF;
+    u16 player;
+} AcesHighWeaponHead;
 
 void omMakeGroup(u16, s32);
 omObjData **omGetGroupMemberList(s16);
-void func_8010B760_aces_high(omObjData *obj);
-extern omObjData *D_8010DE6C_aces_high;
-extern s32 D_8010DC90_aces_high[];
-extern u16 D_8010DED0_aces_high[];
-extern s16 D_8010DEF8_aces_high[];
+void acesHigh_WeaponCollide(omObjData *obj);
+extern omObjData *acesHigh_ShotModelObj;
+extern s32 acesHigh_ShotModelTbl[];
+extern u16 acesHigh_BlastUsedF[];
+extern s16 acesHigh_BlastModels[];
 
-typedef struct AhCamFollow {
+typedef struct AcesHighCamTarget {
     /* 0x00 */ char pad0[2];
-    /* 0x02 */ u16 cam;
+    /* 0x02 */ u16 player;
     /* 0x04 */ omObjData *target;
-} AhCamFollow;
+} AcesHighCamTarget;
 
-void func_80105E44_aces_high(omObjData *);
-typedef struct AcesRect {
+void acesHigh_GameStateInit(omObjData *);
+typedef struct AcesHighRect {
     f32 x0;
     f32 y0;
     f32 x1;
     f32 y1;
-} AcesRect;
+} AcesHighRect;
 extern s16 D_800EB930_minigame;
 extern s16 D_800EB932_minigame;
-extern u8 D_8010DB40_aces_high[];
-extern AcesRect D_8010DB70_aces_high[4];
-extern AcesRect D_8010DBB0_aces_high[4];
-extern Vec D_8010DBF0_aces_high;
-extern omObjData *D_8010DE64_aces_high;
-extern omObjData *D_8010DE84_aces_high;
-extern Vec D_8010DE98_aces_high;
-extern s16 D_8010DEA4_aces_high;
-extern s16 D_8010DEA6_aces_high;
+extern u8 acesHigh_FlowData[];
+extern AcesHighRect acesHigh_Scissors[4];
+extern AcesHighRect acesHigh_Viewports[4];
+extern Vec acesHigh_BgColorInit;
+extern omObjData *acesHigh_SkyObj;
+extern omObjData *acesHigh_CameraObj;
+extern Vec acesHigh_BgColor;
+extern s16 acesHigh_AlarmSpr;
+extern s16 acesHigh_LockMarkSpr;
 void HmfLightStatSet(s32, s32, s32);
 void omCameraViewAddMulti(s32);
 void MgFlowInit(void *);
-void func_80105FC8_aces_high(omObjData *);
-void func_801062DC_aces_high(omObjData *);
-void func_8010B618_aces_high(void);
-void func_8010C9DC_aces_high(void);
+void acesHigh_SkyCreate(omObjData *);
+void acesHigh_PlaneInit(omObjData *);
+void acesHigh_WeaponsCreate(void);
+void acesHigh_MapCreate(void);
 
-typedef struct AcesHighAIWork {
-    /* 0x00 */ u16 unk00;
+typedef struct AcesHighPlane {
+    /* 0x00 */ u16 status;
     /* 0x02 */ u16 player;
-    /* 0x04 */ omObjData *unk04;
+    /* 0x04 */ omObjData *cameraObj;
     /* 0x08 */ f32 speed;
-    /* 0x0C */ s16 unk0C;
+    /* 0x0C */ s16 victoryBoostF;
     /* 0x0E */ char unk0E[2];
     /* 0x10 */ Vec dir;
-    /* 0x1C */ u16 unk1C;
-    /* 0x1E */ u16 unk1E;
-    /* 0x20 */ u16 unk20;
+    /* 0x1C */ u16 mapIcon;
+    /* 0x1E */ u16 mapMissileIcon;
+    /* 0x20 */ u16 shotWait;
     /* 0x22 */ char unk22[2];
-    /* 0x24 */ u16 unk24;
-    /* 0x26 */ s16 unk26;
-    /* 0x28 */ u16 sprites[2];
-    /* 0x2C */ s16 unk2C;
-    /* 0x2E */ u16 unk2E;
-    /* 0x30 */ u16 unk30;
-    /* 0x32 */ s16 unk32;
-    /* 0x34 */ s16 unk34;
-    /* 0x36 */ s16 unk36;
+    /* 0x24 */ u16 shotsLeft;
+    /* 0x26 */ s16 hitsLeft;
+    /* 0x28 */ u16 hitMarks[2];
+    /* 0x2C */ s16 alarmSound;
+    /* 0x2E */ u16 alarmSprite;
+    /* 0x30 */ u16 lockSprite;
+    /* 0x32 */ s16 steerDir;
+    /* 0x34 */ s16 steerFlipF;
+    /* 0x36 */ s16 splashF;
     /* 0x38 */ f32 pitch;
     /* 0x3C */ f32 roll;
     /* 0x40 */ f32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
-    /* 0x4C */ u16 unk4C;
-    /* 0x4E */ u16 unk4E;
-    /* 0x50 */ u16 unk50;
-    /* 0x52 */ u16 unk52;
-    /* 0x54 */ u16 unk54;
-    /* 0x56 */ u16 unk56;
-    /* 0x58 */ u16 unk58;
+    /* 0x44 */ f32 shakeRoll;
+    /* 0x48 */ f32 climbSpeed;
+    /* 0x4C */ u16 throttle;
+    /* 0x4E */ u16 timer;
+    /* 0x50 */ u16 blinkTimer;
+    /* 0x52 */ u16 holdTime;
+    /* 0x54 */ u16 missileReadyF;
+    /* 0x56 */ u16 missileShownF;
+    /* 0x58 */ u16 aimShownF;
     /* 0x5A */ char unk5A[2];
-    /* 0x5C */ f32 unk5C;
-    /* 0x60 */ f32 unk60;
-    /* 0x64 */ f32 unk64;
-    /* 0x68 */ f32 unk68;
-    /* 0x6C */ omObjData *unk6C;
-    /* 0x70 */ s16 unk70;
+    /* 0x5C */ f32 slideDist;
+    /* 0x60 */ f32 slideX;
+    /* 0x64 */ f32 slideZ;
+    /* 0x68 */ f32 slideY;
+    /* 0x6C */ omObjData *missileObj;
+    /* 0x70 */ s16 incoming;
     /* 0x72 */ char unk72[2];
-    /* 0x74 */ omObjData *unk74;
-    /* 0x78 */ omObjData *unk78;
-    /* 0x7C */ f32 unk7C;
-    /* 0x80 */ f32 unk80;
-    /* 0x84 */ f32 unk84;
-    /* 0x88 */ u16 unk88;
+    /* 0x74 */ omObjData *alarmObj;
+    /* 0x78 */ omObjData *lockObj;
+    /* 0x7C */ f32 pitchInput;
+    /* 0x80 */ f32 rollInput;
+    /* 0x84 */ f32 rollRate;
+    /* 0x88 */ u16 introStep;
     /* 0x8A */ char unk8A[2];
-    /* 0x8C */ f32 unk8C;
-    /* 0x90 */ u16 unk90;
-    /* 0x92 */ u16 state;
-    /* 0x94 */ u16 prevState;
+    /* 0x8C */ f32 startYaw;
+    /* 0x90 */ u16 visibleF;
+    /* 0x92 */ u16 cpuState;
+    /* 0x94 */ u16 cpuPrevState;
     /* 0x96 */ char unk96[2];
     /* 0x98 */ omObjData *target;
-    /* 0x9C */ Vec unk9C;
-    /* 0xA8 */ f32 unkA8;
-    /* 0xAC */ u16 unkAC;
-    /* 0xAE */ u16 unkAE;
-    /* 0xB0 */ u16 unkB0;
+    /* 0x9C */ Vec goal;
+    /* 0xA8 */ f32 turnBackAngle;
+    /* 0xAC */ u16 aimTime;
+    /* 0xAE */ u16 aimingF;
+    /* 0xB0 */ u16 planTimer;
     /* 0xB2 */ char unkB2[0xE];
-} AcesHighAIWork; // sizeof 0xC0
+} AcesHighPlane; // sizeof 0xC0
 
-s32 func_8010951C_aces_high(omObjData *, Vec *, f32, f32, s8 *, s8 *);
-void func_80109928_aces_high(omObjData *);
-s16 func_80109EEC_aces_high(omObjData *, f32, omObjData **, omObjData **, f32 *);
-f32 func_8010A0F0_aces_high(omObjData *);
-void func_8010A214_aces_high(omObjData *);
-void func_8010B26C_aces_high(omObjData *);
-void func_801071D4_aces_high(omObjData *);
-void func_8010B4BC_aces_high(omObjData *);
-void func_801061E0_aces_high(omObjData *);
-void func_801068F4_aces_high(omObjData *);
-void func_80106B70_aces_high(omObjData *);
-void func_8010843C_aces_high(omObjData *);
-void func_80107654_aces_high(omObjData *);
-void func_8010ACE0_aces_high(omObjData *);
-void func_8010B0E8_aces_high(omObjData *);
+s32 acesHigh_CpuSteer(omObjData *, Vec *, f32, f32, s8 *, s8 *);
+void acesHigh_CpuPlan(omObjData *);
+s16 acesHigh_TargetsFind(omObjData *, f32, omObjData **, omObjData **, f32 *);
+f32 acesHigh_MissileDistGet(omObjData *);
+void acesHigh_CpuEvade(omObjData *);
+void acesHigh_CameraFixedCreate(omObjData *);
+void acesHigh_PlaneVictoryFly(omObjData *);
+void acesHigh_CameraFixedLook(omObjData *);
+void acesHigh_SkyUpdate(omObjData *);
+void acesHigh_PlaneDraw(omObjData *);
+void acesHigh_PropellerDraw(omObjData *);
+void acesHigh_MissileSlideIn(omObjData *);
+void acesHigh_PlaneUpdate(omObjData *);
+void acesHigh_CameraTopView(omObjData *);
+void acesHigh_CameraWinnerHold(omObjData *);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
-extern u16 D_8010DB68_aces_high[];
+extern u16 acesHigh_PlaneBits[];
 
 void HuTexSizeGet(char *, u16 *);
-extern u16 D_8010DE50_aces_high[2];
-extern f32 D_8010DE54_aces_high[2];
-extern s16 D_8010DE92_aces_high;
-extern s16 D_8010DE94_aces_high;
+extern u16 acesHigh_WindTexSize[2];
+extern f32 acesHigh_WindScroll[2];
+extern s16 acesHigh_SplitLineH;
+extern s16 acesHigh_SplitLineV;
 
 typedef struct AcesHighShot {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
+    /* 0x00 */ u16 missileF;
+    /* 0x02 */ u16 state;
     /* 0x04 */ f32 speed;
     /* 0x08 */ f32 range;
     /* 0x0C */ f32 radius;
     /* 0x10 */ Vec dir;
     /* 0x1C */ omObjData *owner;
     /* 0x20 */ s16 slot;
-    /* 0x22 */ u16 model;
+    /* 0x22 */ u16 blastModel;
     /* 0x24 */ u16 timer;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ char unk28[0x10];
@@ -217,22 +218,23 @@ void espDispOn(u16);
 s16 HuAudFXPlayPlayerChecked(s16, s16);
 
 void MgFlowStateSet(s32);
-void func_8010A51C_aces_high(omObjData *);
-void func_8010AADC_aces_high(omObjData *);
+void acesHigh_CameraFollow(omObjData *);
+void acesHigh_CameraZoomIn(omObjData *);
 
-void func_8010BD84_aces_high(omObjData *);
+void acesHigh_ShotUpdate(omObjData *);
 
 void espZRotSet(u16, f32);
 void espTPLvlSet(u16, s16);
 
-typedef struct AcesVec2 {
+typedef struct AcesHighPoint {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
-} AcesVec2;
-extern AcesVec2 D_8010DCB4_aces_high;
-extern AcesVec2 D_8010DCBC_aces_high[];
+} AcesHighPoint;
+extern AcesHighPoint acesHigh_SplitPos;
+extern AcesHighPoint acesHigh_SplitGoalTbl[];
 
-void func_801059A0_aces_high(void) {
+// Entry point: four way split screen, lights, the sky, the planes and the weapons.
+void acesHigh_OvlEntry(void) {
     omObjData *obj;
     s32 i;
 
@@ -249,20 +251,20 @@ void func_801059A0_aces_high(void) {
         CenterM[i].y = 0.0f;
         CenterM[i].z = 0.0f;
         Hu3DCamSetPerspective(i, 90.0f, 80.0f, 14000.0f);
-        ScissorSet(i, D_8010DB70_aces_high[i].x0, D_8010DB70_aces_high[i].y0, D_8010DB70_aces_high[i].x1, D_8010DB70_aces_high[i].y1);
-        ViewportSet(i, D_8010DBB0_aces_high[i].x0, D_8010DBB0_aces_high[i].y0, 511.0f, D_8010DBB0_aces_high[i].x1, D_8010DBB0_aces_high[i].y1, 511.0f);
+        ScissorSet(i, acesHigh_Scissors[i].x0, acesHigh_Scissors[i].y0, acesHigh_Scissors[i].x1, acesHigh_Scissors[i].y1);
+        ViewportSet(i, acesHigh_Viewports[i].x0, acesHigh_Viewports[i].y0, 511.0f, acesHigh_Viewports[i].x1, acesHigh_Viewports[i].y1, 511.0f);
     }
     {
         omObjData *cam = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
 
-        D_8010DE84_aces_high = cam;
+        acesHigh_CameraObj = cam;
         cam->work[0] = 4;
         omSetStatBit(cam, 0xA0);
     }
-    D_8010DE98_aces_high.x = D_8010DBF0_aces_high.x;
-    D_8010DE98_aces_high.y = D_8010DBF0_aces_high.y;
-    D_8010DE98_aces_high.z = D_8010DBF0_aces_high.z;
-    Hu3DBGColorSet((u8)D_8010DE98_aces_high.x, (u8)D_8010DE98_aces_high.y, (u8)D_8010DE98_aces_high.z);
+    acesHigh_BgColor.x = acesHigh_BgColorInit.x;
+    acesHigh_BgColor.y = acesHigh_BgColorInit.y;
+    acesHigh_BgColor.z = acesHigh_BgColorInit.z;
+    Hu3DBGColorSet((u8)acesHigh_BgColor.x, (u8)acesHigh_BgColor.y, (u8)acesHigh_BgColor.z);
     HmfLightMaxSet(3);
     HmfLightColorSet(1, 0x40, 0x40, 0x60);
     HmfLightDirSet(1, 3.0f, 89.0f, 80.0f);
@@ -270,81 +272,84 @@ void func_801059A0_aces_high(void) {
     HmfLightColorSet(3, 0, 0, 0);
     HmfLightDirSet(3, -115.0f, 6.0f, -33.0f);
     HmfLightStatSet(2, 1, 1);
-    omAddObj(0, 0, 0, -1, func_80105E44_aces_high);
-    obj = D_8010DE64_aces_high = omAddObj(10, 4, 0, -1, func_80105FC8_aces_high);
+    omAddObj(0, 0, 0, -1, acesHigh_GameStateInit);
+    obj = acesHigh_SkyObj = omAddObj(10, 4, 0, -1, acesHigh_SkyCreate);
     omSetStatBit(obj, 0xA0);
-    omSetStatBit(D_8010DE64_aces_high, 0x100);
-    MgFlowInit(D_8010DB40_aces_high);
+    omSetStatBit(acesHigh_SkyObj, 0x100);
+    MgFlowInit(acesHigh_FlowData);
     D_800EB930_minigame = 50;
     D_800EB932_minigame = 10;
     omMakeGroup(0, 4);
-    D_8010DE68_aces_high = omGetGroupMemberList(0);
+    acesHigh_PlaneObjs = omGetGroupMemberList(0);
     for (i = 0; i < 4; i++) {
-        omAddObj(20, 7, 0, 0, func_801062DC_aces_high)->work[0] = i;
+        omAddObj(20, 7, 0, 0, acesHigh_PlaneInit)->work[0] = i;
     }
-    func_8010C9DC_aces_high();
-    func_8010B618_aces_high();
-    D_8010DEA4_aces_high = espFileLoad(0x380027);
-    D_8010DEA6_aces_high = espFileLoad(0x380028);
+    acesHigh_MapCreate();
+    acesHigh_WeaponsCreate();
+    acesHigh_AlarmSpr = espFileLoad(0x380027);
+    acesHigh_LockMarkSpr = espFileLoad(0x380028);
 }
 
-void func_80105E44_aces_high(omObjData *obj) {
-    D_8010DE60_aces_high = 0;
-    D_8010DE5C_aces_high = 0;
-    D_8010DE8C_aces_high = 4;
-    D_8010DE8E_aces_high = -1;
-    D_8010DE90_aces_high = 0;
-    obj->func = func_80105E84_aces_high;
+// Reset the start, finish and winner variables.
+void acesHigh_GameStateInit(omObjData *obj) {
+    acesHigh_FinishObj = 0;
+    acesHigh_StartObj = 0;
+    acesHigh_PlanesLeft = 4;
+    acesHigh_WinnerNo = -1;
+    acesHigh_JudgedF = 0;
+    obj->func = acesHigh_GameUpdate;
 }
 
-extern u16 D_8010DC08_aces_high;
-extern s16 D_8010DE8A_aces_high;
-extern s16 D_8010DE8C_aces_high;
-extern s16 D_8010DE96_aces_high;
+extern u16 acesHigh_ExitF;
+extern s16 acesHigh_FinishStep;
+extern s16 acesHigh_PlanesLeft;
+extern s16 acesHigh_EngineSound;
 u8 MgFlowUpdate(void);
 void MgFlowStateSet(s32);
-void func_8010CD88_aces_high(omObjData *);
-void func_8010CE5C_aces_high(omObjData *);
-void func_8010DB20_aces_high(void);
+void acesHigh_StartUpdate(omObjData *);
+void acesHigh_FinishUpdate(omObjData *);
+void acesHigh_OvlExit(void);
 
-void func_80105E84_aces_high(omObjData *obj) {
-    if (D_8010DC08_aces_high == 0) {
+// Start the intro, end when one plane is left, then run the finish and leave.
+void acesHigh_GameUpdate(omObjData *obj) {
+    if (acesHigh_ExitF == 0) {
         switch (MgFlowUpdate()) {
             case 0:
-                if (D_8010DE5C_aces_high == NULL) {
-                    D_8010DE88_aces_high = 0;
-                    D_8010DE5C_aces_high = omAddObj(4, 0, 0, -1, func_8010CD88_aces_high);
+                if (acesHigh_StartObj == NULL) {
+                    acesHigh_StartStep = 0;
+                    acesHigh_StartObj = omAddObj(4, 0, 0, -1, acesHigh_StartUpdate);
                 }
                 break;
             case 1:
                 break;
             case 2:
-                if (D_8010DE8C_aces_high < 2) {
+                if (acesHigh_PlanesLeft < 2) {
                     MgFlowStateSet(3);
                 }
                 break;
             case 3:
-                if (D_8010DE60_aces_high == NULL) {
-                    D_8010DE8A_aces_high = 0;
-                    D_8010DE60_aces_high = omAddObj(4, 0, 0, -1, func_8010CE5C_aces_high);
+                if (acesHigh_FinishObj == NULL) {
+                    acesHigh_FinishStep = 0;
+                    acesHigh_FinishObj = omAddObj(4, 0, 0, -1, acesHigh_FinishUpdate);
                 }
                 break;
             case 4:
                 break;
             case 5:
                 WipeCreateOut(0, 20);
-                HuAudFXStop(D_8010DE96_aces_high);
+                HuAudFXStop(acesHigh_EngineSound);
                 HuAudSeqFadeOut(30);
                 HuAudFXFadeOutAll(30);
-                D_8010DC08_aces_high = 1;
+                acesHigh_ExitF = 1;
                 break;
         }
     } else if (WipeStatGet() == 0) {
-        func_8010DB20_aces_high();
+        acesHigh_OvlExit();
     }
 }
 
-void func_80105FC8_aces_high(omObjData *obj) {
+// Load the sea of clouds, the sky and the wind, and the split screen lines.
+void acesHigh_SkyCreate(omObjData *obj) {
     u16 sprite;
 
     obj->model[0] = ModelRead3(0x38000A, 0x6D9);
@@ -359,34 +364,35 @@ void func_80105FC8_aces_high(omObjData *obj) {
     HmfModelData[obj->model[3]].hmf->unk84->unk0[2] = 0;
     Hu3DModelRemakeStatic(obj->model[3]);
     Hu3DModelDynamicFree(obj->model[3]);
-    D_8010DE92_aces_high = sprite = InitEspriteSlot(espFileLoad(0x38001E), 0, 0);
+    acesHigh_SplitLineH = sprite = InitEspriteSlot(espFileLoad(0x38001E), 0, 0);
     espPosSet(sprite, 160, 120);
     espPriSet(sprite, 0x8096);
-    D_8010DE94_aces_high = sprite = InitEspriteSlot(espFileLoad(0x38001F), 0, 0);
+    acesHigh_SplitLineV = sprite = InitEspriteSlot(espFileLoad(0x38001F), 0, 0);
     espPosSet(sprite, 160, 120);
     espPriSet(sprite, 0x8096);
-    D_8010DE54_aces_high[0] = D_8010DE54_aces_high[1] = 0.0f;
-    HuTexSizeGet("m223_03kaze_IA88", D_8010DE50_aces_high);
+    acesHigh_WindScroll[0] = acesHigh_WindScroll[1] = 0.0f;
+    HuTexSizeGet("m223_03kaze_IA88", acesHigh_WindTexSize);
     Hu3DModelVtxBufferCopy(obj->model[3]);
-    obj->func = func_801061E0_aces_high;
+    obj->func = acesHigh_SkyUpdate;
 }
 
 extern u8 D_800D6A90_main;
-extern f32 D_8010DE58_aces_high[];
-extern f32 D_8010DC0C_aces_high;
+extern f32 acesHigh_WindTimer[];
+extern f32 acesHigh_WindYaw;
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 
-void func_801061E0_aces_high(omObjData *obj) {
+// Scroll the wind texture.
+void acesHigh_SkyUpdate(omObjData *obj) {
     if (omPauseChk() + D_800D6A90_main == 0) {
-        D_8010DE58_aces_high[0] += 2.0f;
-        D_8010DC0C_aces_high -= 0.0f;
-        if (D_8010DC0C_aces_high < 0.0f) {
-            D_8010DC0C_aces_high += 360.0f;
+        acesHigh_WindTimer[0] += 2.0f;
+        acesHigh_WindYaw -= 0.0f;
+        if (acesHigh_WindYaw < 0.0f) {
+            acesHigh_WindYaw += 360.0f;
         }
     }
-    Hu3DModelObjTexScrollSet(obj->model[3], D_8010DE54_aces_high[0], D_8010DE54_aces_high[1], D_8010DE50_aces_high[0],
-                       D_8010DE50_aces_high[1], "m223_4-cyl11", 0);
-    Hu3DModelRotSet(obj->model[3], 0.0f, D_8010DC0C_aces_high, 0.0f);
+    Hu3DModelObjTexScrollSet(obj->model[3], acesHigh_WindScroll[0], acesHigh_WindScroll[1], acesHigh_WindTexSize[0],
+                       acesHigh_WindTexSize[1], "m223_4-cyl11", 0);
+    Hu3DModelRotSet(obj->model[3], 0.0f, acesHigh_WindYaw, 0.0f);
 }
 
 typedef struct AcesHighSpritePos {
@@ -394,28 +400,29 @@ typedef struct AcesHighSpritePos {
     /* 0x02 */ s16 y;
 } AcesHighSpritePos;
 
-extern s32 D_8010DC10_aces_high[];
-extern s32 D_8010DC30_aces_high[];
-extern AcesHighSpritePos D_8010DC50_aces_high[][2];
-extern AcesHighSpritePos D_8010DC70_aces_high[];
-extern f32 D_8010DC80_aces_high[];
-void func_80106EC0_aces_high(omObjData *);
-void func_8010A9D4_aces_high(omObjData *);
-void func_8010D6D4_aces_high(omObjData *);
-void func_8010D994_aces_high(omObjData *);
+extern s32 acesHigh_PlaneModelTbl[];
+extern s32 acesHigh_MapIconTbl[];
+extern AcesHighSpritePos acesHigh_HitMarkPos[][2];
+extern AcesHighSpritePos acesHigh_LockMarkPos[];
+extern f32 acesHigh_StartAngles[];
+void acesHigh_PlaneIntro(omObjData *);
+void acesHigh_CameraIntro(omObjData *);
+void acesHigh_AlarmUpdate(omObjData *);
+void acesHigh_LockMarkUpdate(omObjData *);
 
-void func_801062DC_aces_high(omObjData *obj) {
-    AcesHighAIWork *work;
+// Create one player's plane, its icons and its camera.
+void acesHigh_PlaneInit(omObjData *obj) {
+    AcesHighPlane *work;
     u16 player = obj->work[0];
     s8 chr;
     s16 file;
     s16 sprite;
     s16 i;
 
-    work = obj->data = HuMemAllocTag(sizeof(AcesHighAIWork), 0x7918);
+    work = obj->data = HuMemAllocTag(sizeof(AcesHighPlane), 0x7918);
     work->player = player;
     chr = GwPlayer[player].chr;
-    obj->model[0] = ModelRead3(D_8010DC10_aces_high[chr], 0x6B9);
+    obj->model[0] = ModelRead3(acesHigh_PlaneModelTbl[chr], 0x6B9);
     if (player == 0) {
         obj->model[1] = ModelRead3(0x380008, 0x6D9);
         obj->model[2] = ModelRead3(0x380009, 0x6D9);
@@ -424,12 +431,12 @@ void func_801062DC_aces_high(omObjData *obj) {
         obj->model[5] = ModelRead3(0x380023, 0x6D9);
         obj->model[6] = ModelRead3(0x380024, 0x6D9);
     } else {
-        obj->model[1] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[1]);
-        obj->model[2] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[2]);
-        obj->model[3] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[3]);
-        obj->model[4] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[4]);
-        obj->model[5] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[5]);
-        obj->model[6] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[6]);
+        obj->model[1] = Hu3DModelLink(acesHigh_PlaneObjs[0]->model[1]);
+        obj->model[2] = Hu3DModelLink(acesHigh_PlaneObjs[0]->model[2]);
+        obj->model[3] = Hu3DModelLink(acesHigh_PlaneObjs[0]->model[3]);
+        obj->model[4] = Hu3DModelLink(acesHigh_PlaneObjs[0]->model[4]);
+        obj->model[5] = Hu3DModelLink(acesHigh_PlaneObjs[0]->model[5]);
+        obj->model[6] = Hu3DModelLink(acesHigh_PlaneObjs[0]->model[6]);
     }
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     Hu3DModelObjAllAttrChange(obj->model[3], 0x70000000, 0x70000000);
@@ -439,111 +446,113 @@ void func_801062DC_aces_high(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[6], 3, 2);
     Hu3DModelAttrChange(obj->model[4], 4, 4);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
-    omSetTra(obj, sindf(D_8010DC80_aces_high[player]) * 1150.0f, -250.0f, cosdf(D_8010DC80_aces_high[player]) * 1150.0f);
+    omSetTra(obj, sindf(acesHigh_StartAngles[player]) * 1150.0f, -250.0f, cosdf(acesHigh_StartAngles[player]) * 1150.0f);
     omSetRot(obj, 0.0f, atan2df(-obj->trans.x, -obj->trans.z), 0.0f);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
-    file = espFileLoad(D_8010DC30_aces_high[chr]);
-    work->unk1C = InitEspriteSlot(file, 0, 0);
-    work->unk1E = InitEspriteSlot(file, 0, 0);
-    espDispOff(work->unk1E);
+    file = espFileLoad(acesHigh_MapIconTbl[chr]);
+    work->mapIcon = InitEspriteSlot(file, 0, 0);
+    work->mapMissileIcon = InitEspriteSlot(file, 0, 0);
+    espDispOff(work->mapMissileIcon);
     file = espFileLoad(0x38001D);
     for (i = 0; i < 2; i++) {
-        work->sprites[i] = InitEspriteSlot(file, 0, 0);
-        espPosSet(work->sprites[i], D_8010DC50_aces_high[player][i].x, D_8010DC50_aces_high[player][i].y);
+        work->hitMarks[i] = InitEspriteSlot(file, 0, 0);
+        espPosSet(work->hitMarks[i], acesHigh_HitMarkPos[player][i].x, acesHigh_HitMarkPos[player][i].y);
     }
-    work->unk2E = sprite = InitEspriteSlot(D_8010DEA4_aces_high, 0, 0);
+    work->alarmSprite = sprite = InitEspriteSlot(acesHigh_AlarmSpr, 0, 0);
     espPriSet(sprite, 0x80C8);
     espDispOff(sprite);
-    sprite = InitEspriteSlot(D_8010DEA6_aces_high, 0, 0);
-    work->unk30 = sprite;
+    sprite = InitEspriteSlot(acesHigh_LockMarkSpr, 0, 0);
+    work->lockSprite = sprite;
     espPriSet(sprite, 0x80C8);
-    espPosSet(sprite, D_8010DC70_aces_high[player].x, D_8010DC70_aces_high[player].y);
+    espPosSet(sprite, acesHigh_LockMarkPos[player].x, acesHigh_LockMarkPos[player].y);
     espDispOff(sprite);
-    work->unk0C = 0;
+    work->victoryBoostF = 0;
     work->roll = 0.0f;
     work->pitch = 0.0f;
     work->unk40 = 0.0f;
-    work->unk32 = 0;
-    work->unk34 = 0;
-    work->unk20 = 0;
-    work->unk24 = 4;
-    work->unk00 = 0;
-    work->unk26 = 2;
-    work->unk2C = -1;
-    work->unk36 = 0;
-    work->unk52 = 0;
-    work->unk54 = 1;
-    work->unk56 = 1;
-    work->unk58 = 0;
-    work->unk4C = 1;
-    work->unk6C = NULL;
-    work->unk5C = 0.0f;
-    work->unk60 = 0.0f;
-    work->unk68 = 0.0f;
-    work->unk64 = 0.0f;
+    work->steerDir = 0;
+    work->steerFlipF = 0;
+    work->shotWait = 0;
+    work->shotsLeft = 4;
+    work->status = PLANE_FLYING;
+    work->hitsLeft = 2;
+    work->alarmSound = -1;
+    work->splashF = 0;
+    work->holdTime = 0;
+    work->missileReadyF = 1;
+    work->missileShownF = 1;
+    work->aimShownF = 0;
+    work->throttle = 1;
+    work->missileObj = NULL;
+    work->slideDist = 0.0f;
+    work->slideX = 0.0f;
+    work->slideY = 0.0f;
+    work->slideZ = 0.0f;
     work->speed = 27.777777f;
     work->dir.x = sindf(obj->rot.y);
     work->dir.y = 0.0f;
     work->dir.z = cosdf(obj->rot.y);
-    work->unk88 = 0;
-    work->unk44 = 0.0f;
-    work->unk90 = 1;
-    work->unk8C = obj->rot.y;
-    work->prevState = 0;
-    work->state = 0;
-    work->unkAE = 0;
-    work->unk70 = 0;
-    work->unk74 = omAddObj(60, 0, 0, -1, func_8010D6D4_aces_high);
-    work->unk74->work[2] = 0;
-    work->unk74->work[3] = (u32)obj;
-    work->unk78 = omAddObj(60, 0, 0, -1, func_8010D994_aces_high);
-    work->unk78->work[0] = (u32)obj;
-    work->unk78->work[1] = 0;
-    work->unk78->scale.x = 0.0f;
+    work->introStep = 0;
+    work->shakeRoll = 0.0f;
+    work->visibleF = 1;
+    work->startYaw = obj->rot.y;
+    work->cpuPrevState = PILOT_PLAN;
+    work->cpuState = PILOT_PLAN;
+    work->aimingF = 0;
+    work->incoming = 0;
+    work->alarmObj = omAddObj(60, 0, 0, -1, acesHigh_AlarmUpdate);
+    work->alarmObj->work[2] = 0;
+    work->alarmObj->work[3] = (u32)obj;
+    work->lockObj = omAddObj(60, 0, 0, -1, acesHigh_LockMarkUpdate);
+    work->lockObj->work[0] = (u32)obj;
+    work->lockObj->work[1] = 0;
+    work->lockObj->scale.x = 0.0f;
     obj->work[0] = 30;
-    work->unk04 = omAddObj(50, 0, 0, -1, func_8010A9D4_aces_high);
-    work->unk04->work[0] = 1;
-    work->unk04->work[1] = (u32)obj;
-    obj->func = func_80106EC0_aces_high;
+    work->cameraObj = omAddObj(50, 0, 0, -1, acesHigh_CameraIntro);
+    work->cameraObj->work[0] = 1;
+    work->cameraObj->work[1] = (u32)obj;
+    obj->func = acesHigh_PlaneIntro;
 }
 
-void func_801068F4_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = obj->data;
+// Set the angles of the plane and its missile.
+void acesHigh_PlaneDraw(omObjData *obj) {
+    AcesHighPlane *work = obj->data;
 
-    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
+    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, work->pitch, 0.0f, work->roll + work->shakeRoll);
     omSetRot(obj, 0.0f, obj->rot.y, 0.0f);
-    if (work->unk90 == 0) {
+    if (work->visibleF == 0) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
     } else {
         Hu3DModelAttrChange(obj->model[0], 4, 0);
     }
-    if (work->unk56 == 1) {
-        Hu3DModelPosSet(obj->model[1], obj->trans.x + work->unk60, obj->trans.y + work->unk68, obj->trans.z + work->unk64);
-        HuMtxRotXYZF(HmfModelData[obj->model[1]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
+    if (work->missileShownF == 1) {
+        Hu3DModelPosSet(obj->model[1], obj->trans.x + work->slideX, obj->trans.y + work->slideY, obj->trans.z + work->slideZ);
+        HuMtxRotXYZF(HmfModelData[obj->model[1]].mtx, work->pitch, 0.0f, work->roll + work->shakeRoll);
         Hu3DModelRotSet(obj->model[1], 0.0f, obj->rot.y, 0.0f);
-        Hu3DModelPosSet(obj->model[2], obj->trans.x + work->unk60, obj->trans.y + work->unk68, obj->trans.z + work->unk64);
-        HuMtxRotXYZF(HmfModelData[obj->model[2]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
+        Hu3DModelPosSet(obj->model[2], obj->trans.x + work->slideX, obj->trans.y + work->slideY, obj->trans.z + work->slideZ);
+        HuMtxRotXYZF(HmfModelData[obj->model[2]].mtx, work->pitch, 0.0f, work->roll + work->shakeRoll);
         Hu3DModelRotSet(obj->model[2], 0.0f, obj->rot.y, 0.0f);
-        if (work->unk58 == 0) {
+        if (work->aimShownF == 0) {
             Hu3DModelAttrChange(obj->model[2], 4, 4);
             Hu3DModelAttrChange(obj->model[1], 4, 0);
         } else {
             Hu3DModelAttrChange(obj->model[1], 4, 4);
             Hu3DModelAttrChange(obj->model[2], 4, 0);
         }
-        if (work->unk90 == 0) {
+        if (work->visibleF == 0) {
             Hu3DModelAttrChange(obj->model[1], 4, 4);
             Hu3DModelAttrChange(obj->model[2], 4, 4);
         }
     }
 }
 
-void func_80106B70_aces_high(omObjData *obj) {
-    AcesHighPlaneData *data = obj->data;
+// Show the propeller model for the current speed.
+void acesHigh_PropellerDraw(omObjData *obj) {
+    AcesHighPlaneView *data = obj->data;
     s16 model;
 
-    switch (data->lod) {
+    switch (data->throttle) {
         case 0:
             model = obj->model[4];
             Hu3DModelAttrChange(obj->model[5], 4, 4);
@@ -569,18 +578,19 @@ void func_80106B70_aces_high(omObjData *obj) {
     if (model >= 0) {
         Hu3DModelAttrChange(model, 4, 0);
         Hu3DModelPosSet(model, obj->trans.x, obj->trans.y, obj->trans.z);
-        HuMtxRotXYZF(HmfModelData[model].mtx, data->unk38, 0.0f, data->unk3C + data->unk44);
+        HuMtxRotXYZF(HmfModelData[model].mtx, data->pitch, 0.0f, data->roll + data->shakeRoll);
         Hu3DModelRotSet(model, 0.0f, obj->rot.y, 0.0f);
     }
-    if (data->visible == 0) {
+    if (data->visibleF == 0) {
         Hu3DModelAttrChange(obj->model[4], 4, 4);
         Hu3DModelAttrChange(obj->model[5], 4, 4);
         Hu3DModelAttrChange(obj->model[6], 4, 4);
     }
 }
 
-void func_80106D2C_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = obj->data;
+// Unused test controls that turn a plane in place.
+void acesHigh_PlaneDebugMove(omObjData *obj) {
+    AcesHighPlane *work = obj->data;
 
     if (D_800CDA7C_main[0] & 0x200) {
         obj->rot.y -= 2.0f;
@@ -606,30 +616,31 @@ void func_80106D2C_aces_high(omObjData *obj) {
     if (D_800CDA7C_main[0] & 1) {
         work->roll += 2.0f;
     }
-    func_801068F4_aces_high(obj);
-    func_80106B70_aces_high(obj);
+    acesHigh_PlaneDraw(obj);
+    acesHigh_PropellerDraw(obj);
 }
 
-void func_80106EC0_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = obj->data;
+// Opening flip before the player takes control.
+void acesHigh_PlaneIntro(omObjData *obj) {
+    AcesHighPlane *work = obj->data;
 
     if (obj->work[0] != 0) {
         obj->work[0]--;
     } else {
-        switch (work->unk88) {
+        switch (work->introStep) {
             case 0:
                 work->pitch -= 4.0f;
                 if (work->pitch <= -90.0f) {
                     work->pitch += 180.0f;
                     work->roll += 180.0f;
                     obj->rot.y += 180.0f;
-                    work->unk88 = 1;
+                    work->introStep = 1;
                 }
                 break;
             case 1:
                 work->pitch -= 4.0f;
                 if (work->pitch <= 0.0f) {
-                    work->unk88 = 2;
+                    work->introStep = 2;
                 }
                 break;
             case 2:
@@ -638,7 +649,7 @@ void func_80106EC0_aces_high(omObjData *obj) {
                 if (work->pitch >= 90.0f) {
                     work->pitch = 90.0f;
                     work->roll = 0.0f;
-                    work->unk88 = 3;
+                    work->introStep = 3;
                 }
                 break;
             case 3:
@@ -646,10 +657,10 @@ void func_80106EC0_aces_high(omObjData *obj) {
                 if (work->pitch <= 0.0f) {
                     work->pitch = 0.0f;
                     obj->work[1] = 30;
-                    work->unk04->func = func_8010AADC_aces_high;
-                    work->unk04->work[2] = 0;
-                    work->unk04->scale.x = CRotM[work->player].x;
-                    work->unk88 = 4;
+                    work->cameraObj->func = acesHigh_CameraZoomIn;
+                    work->cameraObj->work[2] = 0;
+                    work->cameraObj->scale.x = CRotM[work->player].x;
+                    work->introStep = 4;
                     if (work->player == 3) {
                         MgFlowStateSet(1);
                     }
@@ -657,8 +668,8 @@ void func_80106EC0_aces_high(omObjData *obj) {
                 break;
             case 4:
                 if (--obj->work[1] == 0) {
-                    work->unk04->func = func_8010A51C_aces_high;
-                    obj->func = func_80107654_aces_high;
+                    work->cameraObj->func = acesHigh_CameraFollow;
+                    obj->func = acesHigh_PlaneUpdate;
                 }
                 break;
         }
@@ -669,22 +680,23 @@ void func_80106EC0_aces_high(omObjData *obj) {
     obj->trans.x += work->dir.x * work->speed;
     obj->trans.y += work->dir.y * work->speed;
     obj->trans.z += work->dir.z * work->speed;
-    func_801068F4_aces_high(obj);
-    func_80106B70_aces_high(obj);
+    acesHigh_PlaneDraw(obj);
+    acesHigh_PropellerDraw(obj);
 }
 
-void func_8010862C_aces_high(omObjData *);
-void func_801088A4_aces_high(omObjData *, s8 *, s8 *, u16 *, u16 *);
+void acesHigh_PlaneBump(omObjData *);
+void acesHigh_CpuControl(omObjData *, s8 *, s8 *, u16 *, u16 *);
 
-void func_801071D4_aces_high(omObjData *obj) {
+// The winner flies with the CPU stick after the finish.
+void acesHigh_PlaneVictoryFly(omObjData *obj) {
     s8 stickX;
     s8 stickY;
     u16 press;
     u16 hold;
-    AcesHighAIWork *work = obj->data;
+    AcesHighPlane *work = obj->data;
     f32 value;
 
-    func_801088A4_aces_high(obj, &stickX, &stickY, &press, &hold);
+    acesHigh_CpuControl(obj, &stickX, &stickY, &press, &hold);
     hold = 0;
     press = 0;
     if (stickX > 70) {
@@ -703,50 +715,50 @@ void func_801071D4_aces_high(omObjData *obj) {
     if (value < work->pitch) {
         if (value - work->pitch < -10.0f) {
             work->pitch -= 10.0f;
-            work->unk7C = -10.0f;
+            work->pitchInput = -10.0f;
         } else {
             work->pitch = value;
-            work->unk7C = value;
+            work->pitchInput = value;
         }
     } else {
         if (value - work->pitch > 10.0f) {
             work->pitch += 10.0f;
-            work->unk7C = 10.0f;
+            work->pitchInput = 10.0f;
         } else {
             work->pitch = value;
-            work->unk7C = value;
+            work->pitchInput = value;
         }
     }
     value = stickX / 70.0f * 60.0f;
     if (value < work->roll) {
         if (value - work->roll < -10.0f) {
             work->roll -= 10.0f;
-            work->unk80 = -10.0f;
+            work->rollInput = -10.0f;
         } else {
             work->roll = value;
-            work->unk80 = value;
+            work->rollInput = value;
         }
     } else {
         if (value - work->roll > 10.0f) {
             work->roll += 10.0f;
-            work->unk80 = 10.0f;
+            work->rollInput = 10.0f;
         } else {
             work->roll = value;
-            work->unk80 = value;
+            work->rollInput = value;
         }
     }
-    work->unk84 = work->unk80 / 30.0f;
+    work->rollRate = work->rollInput / 30.0f;
     if (hold & 0x4000) {
         value = 16.666666f;
-        work->unk4C = 0;
+        work->throttle = 0;
     } else if (hold & 0x8000) {
         value = 41.666664f;
-        work->unk4C = 2;
+        work->throttle = 2;
     } else {
         value = 27.777777f;
-        work->unk4C = 1;
+        work->throttle = 1;
     }
-    if (work->unk0C == 1) {
+    if (work->victoryBoostF == 1) {
         value *= 2.0f;
     }
     if (work->speed > value) {
@@ -761,11 +773,11 @@ void func_801071D4_aces_high(omObjData *obj) {
         }
     }
     if (stickX == 0) {
-        work->unk32 = 0;
+        work->steerDir = 0;
     } else if (stickX < 0) {
-        work->unk32 = 1;
+        work->steerDir = 1;
     } else {
-        work->unk32 = 2;
+        work->steerDir = 2;
     }
     obj->rot.y -= work->roll / 30.0f;
     if (obj->rot.y >= 360.0f) {
@@ -780,26 +792,27 @@ void func_801071D4_aces_high(omObjData *obj) {
     obj->trans.x += work->dir.x * work->speed;
     obj->trans.y += work->dir.y * work->speed;
     obj->trans.z += work->dir.z * work->speed;
-    func_8010862C_aces_high(obj);
-    func_801068F4_aces_high(obj);
-    func_80106B70_aces_high(obj);
+    acesHigh_PlaneBump(obj);
+    acesHigh_PlaneDraw(obj);
+    acesHigh_PropellerDraw(obj);
 }
 
-void func_80107F98_aces_high(omObjData *);
-void func_801081A8_aces_high(omObjData *);
-void func_8010862C_aces_high(omObjData *);
-void func_801088A4_aces_high(omObjData *, s8 *, s8 *, u16 *, u16 *);
-void func_8010A884_aces_high(omObjData *);
-void func_8010B9F4_aces_high(omObjData *);
-void func_8010BF3C_aces_high(omObjData *);
+void acesHigh_PlaneTurnBack(omObjData *);
+void acesHigh_PlaneFall(omObjData *);
+void acesHigh_PlaneBump(omObjData *);
+void acesHigh_CpuControl(omObjData *, s8 *, s8 *, u16 *, u16 *);
+void acesHigh_CameraPosGet(omObjData *);
+void acesHigh_ShotFire(omObjData *);
+void acesHigh_MissileFire(omObjData *);
 
-void func_80107654_aces_high(omObjData *obj) {
+// Per frame: steer, change speed, fire, take hits and turn back at the edge.
+void acesHigh_PlaneUpdate(omObjData *obj) {
     f32 shake[4] = { 10.0f, 0.0f, -10.0f, 0.0f };
     s8 stickX;
     s8 stickY;
     u16 press;
     u16 hold;
-    AcesHighAIWork *work = obj->data;
+    AcesHighPlane *work = obj->data;
     s32 flags = obj->unk10;
     s32 mode;
     s8 pad;
@@ -809,48 +822,48 @@ void func_80107654_aces_high(omObjData *obj) {
     obj->unk10 = 0;
     if (flags & 1) {
         HuAudFXPlayPlayer(0x3AF, work->player);
-        work->unk26--;
-        espDispOff(work->sprites[work->unk26]);
-        if (work->unk26 == 0) {
-            work->unk00 = 4;
-            work->unk4E = 45;
-            work->unk4C = 3;
-            work->unk58 = 0;
-            func_8010A884_aces_high(obj);
+        work->hitsLeft--;
+        espDispOff(work->hitMarks[work->hitsLeft]);
+        if (work->hitsLeft == 0) {
+            work->status = PLANE_SHOT_DOWN;
+            work->timer = 45;
+            work->throttle = 3;
+            work->aimShownF = 0;
+            acesHigh_CameraPosGet(obj);
             Hu3DModelAttrChange(obj->model[3], 4, 0);
             Hu3DMotionAttrChange(obj->model[3], 3, 2);
             Hu3DMotionTimeSet(obj->model[3], 0.0f);
             Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
-            D_8010DE8C_aces_high--;
+            acesHigh_PlanesLeft--;
             work->target = NULL;
             HuAudFXPlay(0x3B0);
-            obj->func = func_801081A8_aces_high;
+            obj->func = acesHigh_PlaneFall;
             omVibrate(work->player, 30, 0, 30);
             CharFXPlayPlayer(0x286, work->player);
             return;
         }
-        work->unk00 = 3;
-        work->unk50 = 30;
+        work->status = PLANE_HIT;
+        work->blinkTimer = 30;
         omVibrate(work->player, 20, 0, 20);
         CharFXPlayPlayer(0x2AB, work->player);
     }
     if (flags & 2) {
-        work->unk56 = 1;
-        work->unk5C = 50.0f;
+        work->missileShownF = 1;
+        work->slideDist = 50.0f;
         Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
     if (flags & 4) {
-        work->unk74->work[0] = 45;
-        work->unk74->work[1] = 6;
-        work->unk74->work[2] = 1;
+        work->alarmObj->work[0] = 45;
+        work->alarmObj->work[1] = 6;
+        work->alarmObj->work[2] = 1;
     }
-    func_8010843C_aces_high(obj);
+    acesHigh_MissileSlideIn(obj);
     mode = MgFlowStateGet() & 0xFF;
     if (mode == 2 || mode == 3 || (MgFlowStateGet() & 0xFF) == 4) {
         com = GwPlayer[work->player].stat & 1;
         com |= (s16)mode == 3;
         if (com || (s16)mode == 4) {
-            func_801088A4_aces_high(obj, &stickX, &stickY, &press, &hold);
+            acesHigh_CpuControl(obj, &stickX, &stickY, &press, &hold);
             if (mode == 3 || mode == 4) {
                 hold = 0;
                 press = 0;
@@ -884,48 +897,48 @@ void func_80107654_aces_high(omObjData *obj) {
     if (value < work->pitch) {
         if (value - work->pitch < -10.0f) {
             work->pitch -= 10.0f;
-            work->unk7C = -10.0f;
+            work->pitchInput = -10.0f;
         } else {
             work->pitch = value;
-            work->unk7C = value;
+            work->pitchInput = value;
         }
     } else {
         if (value - work->pitch > 10.0f) {
             work->pitch += 10.0f;
-            work->unk7C = 10.0f;
+            work->pitchInput = 10.0f;
         } else {
             work->pitch = value;
-            work->unk7C = value;
+            work->pitchInput = value;
         }
     }
     value = stickX / 70.0f * 60.0f;
     if (value < work->roll) {
         if (value - work->roll < -10.0f) {
             work->roll -= 10.0f;
-            work->unk80 = -10.0f;
+            work->rollInput = -10.0f;
         } else {
             work->roll = value;
-            work->unk80 = value;
+            work->rollInput = value;
         }
     } else {
         if (value - work->roll > 10.0f) {
             work->roll += 10.0f;
-            work->unk80 = 10.0f;
+            work->rollInput = 10.0f;
         } else {
             work->roll = value;
-            work->unk80 = value;
+            work->rollInput = value;
         }
     }
-    work->unk84 = work->unk80 / 30.0f;
+    work->rollRate = work->rollInput / 30.0f;
     if (hold & 0x4000) {
         value = 16.666666f;
-        work->unk4C = 0;
+        work->throttle = 0;
     } else if (hold & 0x8000) {
         value = 41.666664f;
-        work->unk4C = 2;
+        work->throttle = 2;
     } else {
         value = 27.777777f;
-        work->unk4C = 1;
+        work->throttle = 1;
     }
     if (work->speed > value) {
         work->speed -= 2.0f;
@@ -939,11 +952,11 @@ void func_80107654_aces_high(omObjData *obj) {
         }
     }
     if (stickX == 0) {
-        work->unk32 = 0;
+        work->steerDir = 0;
     } else if (stickX < 0) {
-        work->unk32 = 1;
+        work->steerDir = 1;
     } else {
-        work->unk32 = 2;
+        work->steerDir = 2;
     }
     obj->rot.y -= work->roll / 30.0f;
     if (obj->rot.y >= 360.0f) {
@@ -964,78 +977,79 @@ void func_80107654_aces_high(omObjData *obj) {
     if (obj->trans.y > 500.0f) {
         obj->trans.y = 500.0f;
     }
-    work->unk44 = 0.0f;
-    if (work->unk00 == 3) {
-        if (work->unk50 == 0) {
-            work->unk90 = 1;
-            work->unk00 = 0;
+    work->shakeRoll = 0.0f;
+    if (work->status == PLANE_HIT) {
+        if (work->blinkTimer == 0) {
+            work->visibleF = 1;
+            work->status = PLANE_FLYING;
         } else {
-            work->unk50--;
-            if (work->unk50 & 1) {
-                work->unk90 = 0;
+            work->blinkTimer--;
+            if (work->blinkTimer & 1) {
+                work->visibleF = 0;
             } else {
-                work->unk90 = 1;
+                work->visibleF = 1;
             }
-            work->unk44 = shake[work->unk50 & 3];
+            work->shakeRoll = shake[work->blinkTimer & 3];
         }
     }
-    func_8010862C_aces_high(obj);
-    func_801068F4_aces_high(obj);
-    func_80106B70_aces_high(obj);
+    acesHigh_PlaneBump(obj);
+    acesHigh_PlaneDraw(obj);
+    acesHigh_PropellerDraw(obj);
     if (hold & 0x2000) {
-        if (work->unk54 == 1) {
-            work->unk52++;
-            if (work->unk52 >= 30) {
-                work->unk58 ^= 1;
+        if (work->missileReadyF == 1) {
+            work->holdTime++;
+            if (work->holdTime >= 30) {
+                work->aimShownF ^= 1;
             }
         }
     } else {
-        if (work->unk52 >= 30 && work->unk54 == 1) {
-            func_8010BF3C_aces_high(obj);
+        if (work->holdTime >= 30 && work->missileReadyF == 1) {
+            acesHigh_MissileFire(obj);
             HuAudFXPlayPlayer(0x3B2, work->player);
         }
-        work->unk52 = 0;
-        work->unk58 = 0;
+        work->holdTime = 0;
+        work->aimShownF = 0;
     }
-    if (work->unk20 == 0) {
-        if ((press & 0x2000) && work->unk24 != 0) {
-            func_8010B9F4_aces_high(obj);
+    if (work->shotWait == 0) {
+        if ((press & 0x2000) && work->shotsLeft != 0) {
+            acesHigh_ShotFire(obj);
             HuAudFXPlayPlayer(0x3AD, work->player);
         }
     } else {
-        work->unk20--;
+        work->shotWait--;
     }
     if (HuSqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z) >= 3950.0f) {
-        work->unk00 = 1;
-        work->unk48 = (500.0f - obj->trans.y) / 45.0f;
-        work->unk4E = 45;
-        work->unk52 = 0;
-        work->state = 0;
-        obj->func = func_80107F98_aces_high;
+        work->status = PLANE_OUT_OF_BOUNDS;
+        work->climbSpeed = (500.0f - obj->trans.y) / 45.0f;
+        work->timer = 45;
+        work->holdTime = 0;
+        work->cpuState = PILOT_PLAN;
+        obj->func = acesHigh_PlaneTurnBack;
     }
 }
 
-void func_80107F98_aces_high(omObjData *obj) {
+// Spin around and come back after flying out of bounds.
+void acesHigh_PlaneTurnBack(omObjData *obj) {
     s32 flags = obj->unk10;
-    AcesHighAIWork *work;
+    AcesHighPlane *work;
     f32 angle;
 
     obj->unk10 = 0;
     work = obj->data;
     if (flags & 2) {
-        work->unk56 = 1;
-        work->unk5C = 50.0f;
+        work->missileShownF = 1;
+        work->slideDist = 50.0f;
         Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
     if (flags & 4) {
-        work->unk74->work[0] = 45;
-        work->unk74->work[1] = 6;
-        work->unk74->work[2] = 1;
+        work->alarmObj->work[0] = 45;
+        work->alarmObj->work[1] = 6;
+        work->alarmObj->work[2] = 1;
     }
     angle = atan2df(-obj->trans.x, -obj->trans.z);
-    work->unk58 = 0;
-    switch (work->unk00) {
-        case 1:
+    work->aimShownF = 0;
+    switch (work->status) {
+        case PLANE_OUT_OF_BOUNDS:
             work->pitch -= 15.0f;
             if (work->pitch < -90.0f) {
                 work->pitch = -90.0f;
@@ -1044,58 +1058,59 @@ void func_80107F98_aces_high(omObjData *obj) {
             if (obj->rot.y >= 360.0f) {
                 obj->rot.y -= 360.0f;
             }
-            obj->trans.y += work->unk48;
-            if (--work->unk4E == 0) {
+            obj->trans.y += work->climbSpeed;
+            if (--work->timer == 0) {
                 obj->trans.y = 500.0f;
                 obj->rot.y = angle;
                 work->roll = 0.0f;
-                work->unk00 = 2;
-                work->unk90 = 1;
-            } else if (work->unk4E & 1) {
-                work->unk90 = 0;
+                work->status = PLANE_RETURNING;
+                work->visibleF = 1;
+            } else if (work->timer & 1) {
+                work->visibleF = 0;
             } else {
-                work->unk90 = 1;
+                work->visibleF = 1;
             }
             break;
-        case 2:
+        case PLANE_RETURNING:
             work->pitch += 15.0f;
             if (work->pitch >= 0.0f) {
                 work->pitch = 0.0f;
-                work->unk00 = 0;
-                obj->func = func_80107654_aces_high;
+                work->status = PLANE_FLYING;
+                obj->func = acesHigh_PlaneUpdate;
             }
-            work->unk90 = 1;
+            work->visibleF = 1;
             break;
     }
-    func_8010843C_aces_high(obj);
-    func_801068F4_aces_high(obj);
-    func_80106B70_aces_high(obj);
+    acesHigh_MissileSlideIn(obj);
+    acesHigh_PlaneDraw(obj);
+    acesHigh_PropellerDraw(obj);
 }
 
-void func_801081A8_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = obj->data;
+// A shot down plane dives into the clouds.
+void acesHigh_PlaneFall(omObjData *obj) {
+    AcesHighPlane *work = obj->data;
     s16 model;
 
-    switch (work->unk00) {
-        case 4:
+    switch (work->status) {
+        case PLANE_SHOT_DOWN:
             work->pitch += 10.0f;
             if (work->pitch >= 90.0f) {
                 work->pitch = 90.0f;
-                work->unk00 = 5;
+                work->status = PLANE_FALLING;
             }
             break;
-        case 5:
-            if (work->unk36 == 0 && obj->trans.y < -1000.0f) {
-                work->unk36 = 1;
+        case PLANE_FALLING:
+            if (work->splashF == 0 && obj->trans.y < -1000.0f) {
+                work->splashF = 1;
             }
             if (obj->trans.y < -3000.0f) {
-                work->unk00 = 6;
+                work->status = PLANE_GONE;
                 obj->func = NULL;
-                work->unk90 = 0;
+                work->visibleF = 0;
                 Hu3DModelAttrChange(obj->model[3], 4, 4);
-                work->unk04->func = func_8010ACE0_aces_high;
-                model = D_8010DE64_aces_high->model[3];
-                Hu3DModelCameraSet(model, HmfModelData[model].unk01 & ~D_8010DB68_aces_high[work->player]);
+                work->cameraObj->func = acesHigh_CameraTopView;
+                model = acesHigh_SkyObj->model[3];
+                Hu3DModelCameraSet(model, HmfModelData[model].unk01 & ~acesHigh_PlaneBits[work->player]);
             }
             break;
     }
@@ -1105,59 +1120,62 @@ void func_801081A8_aces_high(omObjData *obj) {
     obj->trans.x += work->dir.x * work->speed;
     obj->trans.y += work->dir.y * work->speed;
     obj->trans.z += work->dir.z * work->speed;
-    func_8010843C_aces_high(obj);
-    func_801068F4_aces_high(obj);
-    func_80106B70_aces_high(obj);
+    acesHigh_MissileSlideIn(obj);
+    acesHigh_PlaneDraw(obj);
+    acesHigh_PropellerDraw(obj);
     Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
-    work->unk74->work[2] = 0;
-    work->unk78->work[1] = 0;
-    espDispOff(work->unk2E);
-    espDispOff(work->unk30);
-    if (work->unk2C != -1) {
-        HuAudFXStop(work->unk2C);
-        work->unk2C = -1;
+    work->alarmObj->work[2] = 0;
+    work->lockObj->work[1] = 0;
+    espDispOff(work->alarmSprite);
+    espDispOff(work->lockSprite);
+    if (work->alarmSound != -1) {
+        HuAudFXStop(work->alarmSound);
+        work->alarmSound = -1;
     }
 }
 
-void func_8010843C_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = obj->data;
+// Slide a new missile into place under the plane.
+void acesHigh_MissileSlideIn(omObjData *obj) {
+    AcesHighPlane *work = obj->data;
     f32 side;
     f32 up;
 
-    if (work->unk5C > 0.0f) {
-        work->unk5C -= 10.0f;
+    if (work->slideDist > 0.0f) {
+        work->slideDist -= 10.0f;
         side = -sindf(work->roll);
         up = sindf(work->pitch);
-        work->unk60 = side * cosdf(-obj->rot.y) - up * sindf(-obj->rot.y);
-        work->unk64 = side * sindf(-obj->rot.y) + up * cosdf(-obj->rot.y);
-        work->unk68 = 1.0f - HuSqrtf(work->unk60 * work->unk60 + work->unk64 * work->unk64);
-        work->unk60 *= work->unk5C;
-        work->unk68 *= work->unk5C;
-        work->unk64 *= work->unk5C;
-        if (work->unk5C <= 0.0f) {
-            work->unk5C = 0.0f;
-            work->unk54 = 1;
-            work->unk52 = 0;
+        work->slideX = side * cosdf(-obj->rot.y) - up * sindf(-obj->rot.y);
+        work->slideZ = side * sindf(-obj->rot.y) + up * cosdf(-obj->rot.y);
+        work->slideY = 1.0f - HuSqrtf(work->slideX * work->slideX + work->slideZ * work->slideZ);
+        work->slideX *= work->slideDist;
+        work->slideY *= work->slideDist;
+        work->slideZ *= work->slideDist;
+        if (work->slideDist <= 0.0f) {
+            work->slideDist = 0.0f;
+            work->missileReadyF = 1;
+            work->holdTime = 0;
         }
     }
 }
 
-void func_801085B0_aces_high(void) {
+// Hide every player's two hit marks.
+void acesHigh_HitMarksHide(void) {
     AcesHighSprWork *work;
     s32 i;
     s32 j;
 
     for (i = 0; i < 4; i++) {
-        work = D_8010DE68_aces_high[i]->data;
+        work = acesHigh_PlaneObjs[i]->data;
         for (j = 0; j < 2; j++) {
-            espDispOff(work->sprites[j]);
+            espDispOff(work->hitMarks[j]);
         }
     }
 }
 
-void func_8010862C_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = obj->data;
-    AcesHighAIWork *otherWork;
+// Move a plane away if it overlaps another.
+void acesHigh_PlaneBump(omObjData *obj) {
+    AcesHighPlane *work = obj->data;
+    AcesHighPlane *otherWork;
     omObjData *other;
     u16 step = 0;
     s32 i;
@@ -1170,12 +1188,12 @@ void func_8010862C_aces_high(omObjData *obj) {
             if (i == work->player) {
                 continue;
             }
-            other = D_8010DE68_aces_high[i];
+            other = acesHigh_PlaneObjs[i];
             otherWork = other->data;
-            if ((otherWork->unk00 == 6) | (otherWork->unk00 == 1)) {
+            if ((otherWork->status == PLANE_GONE) | (otherWork->status == PLANE_OUT_OF_BOUNDS)) {
                 continue;
             }
-            if (otherWork->unk00 == 3) {
+            if (otherWork->status == PLANE_HIT) {
                 continue;
             }
             dist = HuSqrtf((obj->trans.x - other->trans.x) * (obj->trans.x - other->trans.x) +
@@ -1220,8 +1238,9 @@ void func_8010862C_aces_high(omObjData *obj) {
     } while (step < 4);
 }
 
-void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *arg4) {
-    AcesHighAIWork *work;
+// Make the CPU's stick and buttons for its current plan.
+void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *arg4) {
+    AcesHighPlane *work;
     omObjData *target;
     u16 state;
     f32 farDist;
@@ -1279,8 +1298,8 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
             brakeDist = 1200.0f;
             break;
     }
-    state = work->state;
-    if ((HuSqrtf(arg0->trans.x * arg0->trans.x + arg0->trans.z * arg0->trans.z) > 3150.0f) & (state != 2) && state != 5 && state != 6) {
+    state = work->cpuState;
+    if ((HuSqrtf(arg0->trans.x * arg0->trans.x + arg0->trans.z * arg0->trans.z) > 3150.0f) & (state != PILOT_TURN_BACK) && state != PILOT_TO_CENTER && state != PILOT_VICTORY) {
         angle = atan2df(arg0->trans.x, arg0->trans.z);
         if (angle < 0.0f) {
             angle += 360.0f;
@@ -1291,21 +1310,21 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
         }
         diff = rot - angle;
         if (fabs(diff) < 75.0) {
-            work->prevState = work->state;
-            work->state = 2;
-            work->unkA8 = angle - 180.0f;
-            if (work->unkA8 < 0.0f) {
-                work->unkA8 += 360.0f;
+            work->cpuPrevState = work->cpuState;
+            work->cpuState = PILOT_TURN_BACK;
+            work->turnBackAngle = angle - 180.0f;
+            if (work->turnBackAngle < 0.0f) {
+                work->turnBackAngle += 360.0f;
             }
         }
     }
-    if (state == 0) {
-        func_80109928_aces_high(arg0);
+    if (state == PILOT_PLAN) {
+        acesHigh_CpuPlan(arg0);
     }
     switch (state) {
-        case 1:
+        case PILOT_CHASE:
             target = work->target;
-            if (*(u16 *)target->data != 4 && *(u16 *)target->data != 5 && *(u16 *)target->data != 6) {
+            if (*(u16 *)target->data != PLANE_SHOT_DOWN && *(u16 *)target->data != PLANE_FALLING && *(u16 *)target->data != PLANE_GONE) {
                 dist = HuSqrtf((target->trans.x - arg0->trans.x) * (target->trans.x - arg0->trans.x) + (target->trans.z - arg0->trans.z) * (target->trans.z - arg0->trans.z)) * 0.8f;
                 if (dist > 1500.0f) {
                     dist = 1500.0f;
@@ -1317,7 +1336,7 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
                 pos.z = cosdf(target->rot.y - 180.0f) * dist + target->trans.z;
                 pos.y = target->trans.y;
                 dist = HuSqrtf((arg0->trans.x - target->trans.x) * (arg0->trans.x - target->trans.x) + (arg0->trans.y - target->trans.y) * (arg0->trans.y - target->trans.y) + (arg0->trans.z - target->trans.z) * (arg0->trans.z - target->trans.z));
-                flags = func_8010951C_aces_high(arg0, &pos, turnRate, 60.0f, arg1, arg2);
+                flags = acesHigh_CpuSteer(arg0, &pos, turnRate, 60.0f, arg1, arg2);
                 if (dist < 2400.0f) {
                     *arg3 |= 0x2000;
                 }
@@ -1327,20 +1346,20 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
                 if ((dist < nearDist && !(flags & 0x8000)) || (flags & 0x4000)) {
                     *arg4 |= 0x4000;
                 }
-                if (--work->unkB0 == 0) {
-                    work->state = 0;
-                    work->unk34 = 0;
+                if (--work->planTimer == 0) {
+                    work->cpuState = PILOT_PLAN;
+                    work->steerFlipF = 0;
                 }
             } else {
-                work->state = 0;
-                work->unk34 = 0;
+                work->cpuState = PILOT_PLAN;
+                work->steerFlipF = 0;
             }
             break;
-        case 3:
+        case PILOT_MISSILE:
             target = work->target;
-            if (*(u16 *)target->data == 4 || *(u16 *)target->data == 5 || *(u16 *)target->data == 6 || work->unkAE == 0) {
-                work->state = 0;
-                work->unk34 = 0;
+            if (*(u16 *)target->data == PLANE_SHOT_DOWN || *(u16 *)target->data == PLANE_FALLING || *(u16 *)target->data == PLANE_GONE || work->aimingF == 0) {
+                work->cpuState = PILOT_PLAN;
+                work->steerFlipF = 0;
                 break;
             }
             dist = HuSqrtf((target->trans.x - arg0->trans.x) * (target->trans.x - arg0->trans.x) + (target->trans.z - arg0->trans.z) * (target->trans.z - arg0->trans.z)) * 0.8f;
@@ -1354,7 +1373,7 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
             pos.z = cosdf(target->rot.y - 180.0f) * dist + target->trans.z;
             pos.y = target->trans.y;
             dist = HuSqrtf((arg0->trans.x - target->trans.x) * (arg0->trans.x - target->trans.x) + (arg0->trans.y - target->trans.y) * (arg0->trans.y - target->trans.y) + (arg0->trans.z - target->trans.z) * (arg0->trans.z - target->trans.z));
-            flags = func_8010951C_aces_high(arg0, &pos, turnRate, 60.0f, arg1, arg2);
+            flags = acesHigh_CpuSteer(arg0, &pos, turnRate, 60.0f, arg1, arg2);
             if ((farDist < dist && !(flags & 0x4000)) || (flags & 0x8000)) {
                 *arg4 |= 0x8000;
             }
@@ -1362,10 +1381,10 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
                 *arg4 |= 0x4000;
             }
             break;
-        case 4:
-            pos = work->unk9C;
-            dist = HuSqrtf((arg0->trans.x - work->unk9C.x) * (arg0->trans.x - work->unk9C.x) + (arg0->trans.y - work->unk9C.y) * (arg0->trans.y - work->unk9C.y) + (arg0->trans.z - work->unk9C.z) * (arg0->trans.z - work->unk9C.z));
-            flags = func_8010951C_aces_high(arg0, &pos, turnRate, 20.0f, arg1, arg2);
+        case PILOT_WANDER:
+            pos = work->goal;
+            dist = HuSqrtf((arg0->trans.x - work->goal.x) * (arg0->trans.x - work->goal.x) + (arg0->trans.y - work->goal.y) * (arg0->trans.y - work->goal.y) + (arg0->trans.z - work->goal.z) * (arg0->trans.z - work->goal.z));
+            flags = acesHigh_CpuSteer(arg0, &pos, turnRate, 20.0f, arg1, arg2);
             if ((farDist < dist && !(flags & 0x4000)) || (flags & 0x8000)) {
                 *arg4 |= 0x8000;
             }
@@ -1373,21 +1392,21 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
                 *arg4 |= 0x4000;
             }
             if (dist < 100.0f) {
-                work->state = 0;
+                work->cpuState = PILOT_PLAN;
             }
-            if (--work->unkB0 == 0) {
-                work->state = 0;
+            if (--work->planTimer == 0) {
+                work->cpuState = PILOT_PLAN;
             }
             break;
-        case 2:
-            angle = work->unkA8;
+        case PILOT_TURN_BACK:
+            angle = work->turnBackAngle;
             rot = arg0->rot.y;
             if (rot < 0.0f) {
                 rot += 360.0f;
             }
             diff = rot - angle;
             if (fabs(diff) < 5.0) {
-                work->state = work->prevState;
+                work->cpuState = work->cpuPrevState;
             } else {
                 if (fabs(diff) > 35.0) {
                     turn = 70.0f;
@@ -1410,10 +1429,10 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
                 }
             }
             break;
-        case 5:
-            pos = work->unk9C;
-            dist = HuSqrtf((arg0->trans.x - work->unk9C.x) * (arg0->trans.x - work->unk9C.x) + (arg0->trans.y - work->unk9C.y) * (arg0->trans.y - work->unk9C.y) + (arg0->trans.z - work->unk9C.z) * (arg0->trans.z - work->unk9C.z));
-            flags = func_8010951C_aces_high(arg0, &pos, 3.0f, 20.0f, arg1, arg2);
+        case PILOT_TO_CENTER:
+            pos = work->goal;
+            dist = HuSqrtf((arg0->trans.x - work->goal.x) * (arg0->trans.x - work->goal.x) + (arg0->trans.y - work->goal.y) * (arg0->trans.y - work->goal.y) + (arg0->trans.z - work->goal.z) * (arg0->trans.z - work->goal.z));
+            flags = acesHigh_CpuSteer(arg0, &pos, 3.0f, 20.0f, arg1, arg2);
             if ((farDist < dist && !(flags & 0x4000)) || (flags & 0x8000)) {
                 *arg4 |= 0x8000;
             }
@@ -1421,53 +1440,54 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
                 *arg4 |= 0x4000;
             }
             if ((MgFlowStateGet() & 0xFF) == 4) {
-                work->state = 6;
-                func_8010B26C_aces_high(arg0);
-                work->unk04->func = func_8010B4BC_aces_high;
-                arg0->func = func_801071D4_aces_high;
-                work->unk4E = 25;
+                work->cpuState = PILOT_VICTORY;
+                acesHigh_CameraFixedCreate(arg0);
+                work->cameraObj->func = acesHigh_CameraFixedLook;
+                arg0->func = acesHigh_PlaneVictoryFly;
+                work->timer = 25;
             }
             break;
-        case 6:
-            if (work->unk4E != 0) {
+        case PILOT_VICTORY:
+            if (work->timer != 0) {
                 *arg2 = -45;
                 *arg1 = -65;
-                work->unk4E--;
+                work->timer--;
             } else {
                 *arg2 = -70;
-                work->unk0C = 1;
+                work->victoryBoostF = 1;
             }
             *arg4 |= 0x8000;
             break;
     }
-    if (state != 5 && state != 6) {
-        if (func_80109EEC_aces_high(arg0, lookDist, targets, &found, &foundDist) != 0) {
+    if (state != PILOT_TO_CENTER && state != PILOT_VICTORY) {
+        if (acesHigh_TargetsFind(arg0, lookDist, targets, &found, &foundDist) != 0) {
             if (foundDist <= 2750.0f) {
                 *arg3 |= 0x2000;
             }
-            if (work->state == 1 && foundDist < 1000.0f) {
-                work->unkB0 = (u8)(rand8() % 181) + 60;
-                work->state = 1;
+            if (work->cpuState == PILOT_CHASE && foundDist < 1000.0f) {
+                work->planTimer = (u8)(rand8() % 181) + 60;
+                work->cpuState = PILOT_CHASE;
                 work->target = found;
             }
         }
-        if (work->unk70 != 0 && func_8010A0F0_aces_high(arg0) < brakeDist) {
+        if (work->incoming != 0 && acesHigh_MissileDistGet(arg0) < brakeDist) {
             *arg4 = (*arg4 & ~0x4000) | 0x8000;
         }
-        if (work->unkAE != 0) {
-            if (work->unk52 < work->unkAC) {
+        if (work->aimingF != 0) {
+            if (work->holdTime < work->aimTime) {
                 *arg4 |= 0x2000;
             } else {
-                work->unkAE = 0;
+                work->aimingF = 0;
             }
         }
-        func_8010A214_aces_high(arg0);
+        acesHigh_CpuEvade(arg0);
     }
 }
 
-s32 func_8010951C_aces_high(omObjData *obj, Vec *target, f32 yawLimit, f32 pitchLimit, s8 *stickX, s8 *stickY) {
-    AcesHighAIWork *work = obj->data;
-    AcesHighAIWork *other;
+// Stick toward a point; returns B or A to brake or speed up.
+s32 acesHigh_CpuSteer(omObjData *obj, Vec *target, f32 yawLimit, f32 pitchLimit, s8 *stickX, s8 *stickY) {
+    AcesHighPlane *work = obj->data;
+    AcesHighPlane *other;
     f32 scale;
     f32 angle;
     f32 rot;
@@ -1516,12 +1536,12 @@ s32 func_8010951C_aces_high(omObjData *obj, Vec *target, f32 yawLimit, f32 pitch
         } else {
             *stickX = -value;
         }
-        if ((work->state == 1) | (work->state == 3)) {
+        if ((work->cpuState == PILOT_CHASE) | (work->cpuState == PILOT_MISSILE)) {
             other = work->target->data;
-            if (other->unk32 == work->unk32 && other->unk34 == 0 && (u8)(rand8() % 10) < 5) {
-                work->unk34 ^= 1;
+            if (other->steerDir == work->steerDir && other->steerFlipF == 0 && (u8)(rand8() % 10) < 5) {
+                work->steerFlipF ^= 1;
             }
-            if (work->unk34 != 0) {
+            if (work->steerFlipF != 0) {
                 *stickX = -*stickX;
             }
         }
@@ -1545,15 +1565,16 @@ s32 func_8010951C_aces_high(omObjData *obj, Vec *target, f32 yawLimit, f32 pitch
     return buttons;
 }
 
-void func_80109928_aces_high(omObjData *obj) {
+// Choose to chase a plane or to wander to a random point.
+void acesHigh_CpuPlan(omObjData *obj) {
     u16 choices[4][8] = {
         { 4, 1, 4, 1, 1, 4, 1, 1 },
         { 4, 1, 1, 1, 1, 4, 1, 1 },
         { 4, 1, 1, 1, 1, 1, 1, 1 },
         { 4, 1, 1, 1, 1, 1, 1, 1 }
     };
-    AcesHighAIWork *work = obj->data;
-    AcesHighAIWork *otherWork;
+    AcesHighPlane *work = obj->data;
+    AcesHighPlane *otherWork;
     omObjData *other;
     f32 angle;
     f32 dist;
@@ -1576,46 +1597,46 @@ void func_80109928_aces_high(omObjData *obj) {
             chance = 4;
             break;
     }
-    if (D_8010DE8C_aces_high == 2) {
+    if (acesHigh_PlanesLeft == 2) {
         chance *= 2;
     }
     done = 0;
     choice = choices[GwPlayer[work->player].cpu_difficulty][rand8() & 7];
     while (done == 0) {
         switch (choice) {
-            case 1:
+            case PILOT_CHASE:
                 for (i = 0; i < 4; i++) {
                     if (i != work->player) {
-                        other = D_8010DE68_aces_high[i];
+                        other = acesHigh_PlaneObjs[i];
                         otherWork = other->data;
-                        if ((otherWork->unk00 == 6) | (otherWork->unk00 == 4)) {
+                        if ((otherWork->status == PLANE_GONE) | (otherWork->status == PLANE_SHOT_DOWN)) {
                             continue;
                         }
-                        if ((otherWork->unk00 == 5) | (otherWork->unk00 == 1)) {
+                        if ((otherWork->status == PLANE_FALLING) | (otherWork->status == PLANE_OUT_OF_BOUNDS)) {
                             continue;
                         }
                         break;
                     }
                 }
                 if (i == 4) {
-                    choice = 4;
+                    choice = PILOT_WANDER;
                 } else {
                     work->target = other;
-                    if (work->unk54 == 1 && (u8)(rand8() % 10) < chance) {
-                        work->unkAC = (u8)(rand8() & 0xF) + 30;
-                        work->unkAE = 1;
-                        work->state = 3;
+                    if (work->missileReadyF == 1 && (u8)(rand8() % 10) < chance) {
+                        work->aimTime = (u8)(rand8() & 0xF) + 30;
+                        work->aimingF = 1;
+                        work->cpuState = PILOT_MISSILE;
                         done = 1;
                     } else {
-                        work->unkB0 = (u8)(rand8() % 181) + 60;
-                        work->state = 1;
+                        work->planTimer = (u8)(rand8() % 181) + 60;
+                        work->cpuState = PILOT_CHASE;
                         done = 1;
                     }
                 }
                 break;
-            case 4:
-                if (D_8010DE8C_aces_high == 2 && (u8)(rand8() % 10) < 2) {
-                    choice = 1;
+            case PILOT_WANDER:
+                if (acesHigh_PlanesLeft == 2 && (u8)(rand8() % 10) < 2) {
+                    choice = PILOT_CHASE;
                 } else {
                     angle = atan2df(obj->trans.x, obj->trans.z) - 180.0f;
                     if (angle < 0.0f) {
@@ -1625,11 +1646,11 @@ void func_80109928_aces_high(omObjData *obj) {
                     angle += rand8() * rand8() % 900 - 450.0f;
                     angle /= 10.0f;
                     dist = rand8() * rand8() % 2750 + 200.0f;
-                    work->unk9C.x = sindf(angle) * dist;
-                    work->unk9C.z = cosdf(angle) * dist;
-                    work->unk9C.y = rand8() * rand8() % 1000 + -500.0f;
-                    work->state = 4;
-                    work->unkB0 = (u8)(rand8() % 121) + 60;
+                    work->goal.x = sindf(angle) * dist;
+                    work->goal.z = cosdf(angle) * dist;
+                    work->goal.y = rand8() * rand8() % 1000 + -500.0f;
+                    work->cpuState = PILOT_WANDER;
+                    work->planTimer = (u8)(rand8() % 121) + 60;
                     done = 1;
                 }
                 break;
@@ -1637,9 +1658,10 @@ void func_80109928_aces_high(omObjData *obj) {
     }
 }
 
-s16 func_80109EEC_aces_high(omObjData *obj, f32 fov, omObjData **list, omObjData **nearest, f32 *nearestDist) {
+// List the enemy planes ahead and find the nearest.
+s16 acesHigh_TargetsFind(omObjData *obj, f32 fov, omObjData **list, omObjData **nearest, f32 *nearestDist) {
     s16 count = 0;
-    AcesHighAIWork *work = obj->data;
+    AcesHighPlane *work = obj->data;
     omObjData *other;
     u16 state;
     f32 angle;
@@ -1652,12 +1674,12 @@ s16 func_80109EEC_aces_high(omObjData *obj, f32 fov, omObjData **list, omObjData
     *nearest = NULL;
     for (i = 0; i < 4; i++) {
         if (work->player != i) {
-            other = D_8010DE68_aces_high[i];
-            state = ((AcesHighAIWork *)other->data)->unk00;
-            if ((state == 6) | (state == 4)) {
+            other = acesHigh_PlaneObjs[i];
+            state = ((AcesHighPlane *)other->data)->status;
+            if ((state == PLANE_GONE) | (state == PLANE_SHOT_DOWN)) {
                 continue;
             }
-            if ((state == 5) | (state == 1)) {
+            if ((state == PLANE_FALLING) | (state == PLANE_OUT_OF_BOUNDS)) {
                 continue;
             }
             angle = atan2df(other->trans.x - obj->trans.x, other->trans.z - obj->trans.z);
@@ -1680,8 +1702,9 @@ s16 func_80109EEC_aces_high(omObjData *obj, f32 fov, omObjData **list, omObjData
     return count;
 }
 
-f32 func_8010A0F0_aces_high(omObjData *obj) {
-    AhPlaneState *plane = obj->data;
+// Distance to the nearest enemy missile.
+f32 acesHigh_MissileDistGet(omObjData *obj) {
+    AcesHighWeaponHead *plane = obj->data;
     f32 best = 1e7f;
     f32 dist;
     omObjData **list;
@@ -1690,11 +1713,11 @@ f32 func_8010A0F0_aces_high(omObjData *obj) {
     s32 j;
 
     for (i = 0; i < 4; i++) {
-        if (i != plane->camera) {
-            list = D_8010DE70_aces_high[i];
+        if (i != plane->player) {
+            list = acesHigh_ShotObjs[i];
             for (j = 0; j < 5; j++) {
                 other = list[j];
-                if (other != NULL && ((AhPlaneState *)other->data)->state == 1) {
+                if (other != NULL && ((AcesHighWeaponHead *)other->data)->missileF == 1) {
                     dist = HuSqrtf((other->trans.x - obj->trans.x) * (other->trans.x - obj->trans.x) +
                                    (other->trans.y - obj->trans.y) * (other->trans.y - obj->trans.y) +
                                    (other->trans.z - obj->trans.z) * (other->trans.z - obj->trans.z));
@@ -1708,14 +1731,15 @@ f32 func_8010A0F0_aces_high(omObjData *obj) {
     return best;
 }
 
-void func_8010A214_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = obj->data;
+// A chased CPU may break off to a random point.
+void acesHigh_CpuEvade(omObjData *obj) {
+    AcesHighPlane *work = obj->data;
     s32 i;
     f32 angle;
     f32 dist;
 
     for (i = 0; i < 4; i++) {
-        if (((AcesHighAIWork *)D_8010DE68_aces_high[i]->data)->target == obj && work->state != 4 && (u8)(rand8() % 10) < 5) {
+        if (((AcesHighPlane *)acesHigh_PlaneObjs[i]->data)->target == obj && work->cpuState != PILOT_WANDER && (u8)(rand8() % 10) < 5) {
             work->target = NULL;
             angle = atan2df(obj->trans.x, obj->trans.z) - 180.0f;
             if (angle < 0.0f) {
@@ -1725,24 +1749,25 @@ void func_8010A214_aces_high(omObjData *obj) {
             angle += rand8() * rand8() % 900 - 450.0f;
             angle /= 10.0f;
             dist = rand8() * rand8() % 2750 + 200.0f;
-            work->unk9C.x = sindf(angle) * dist;
-            work->unk9C.z = cosdf(angle) * dist;
-            work->unk9C.y = rand8() * rand8() % 1000 + -500.0f;
-            work->state = 4;
-            work->unkB0 = (u8)(rand8() % 121) + 60;
+            work->goal.x = sindf(angle) * dist;
+            work->goal.z = cosdf(angle) * dist;
+            work->goal.y = rand8() * rand8() % 1000 + -500.0f;
+            work->cpuState = PILOT_WANDER;
+            work->planTimer = (u8)(rand8() % 121) + 60;
         }
     }
 }
 
-void func_8010A51C_aces_high(omObjData *obj) {
+// Chase camera behind a plane, pulling back as it speeds up.
+void acesHigh_CameraFollow(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[1];
-    AcesHighAIWork *work = plane->data;
+    AcesHighPlane *work = plane->data;
     f32 x;
     f32 y;
     f32 z;
     f32 zoom;
 
-    if (work->unk00 != 4 && work->unk00 != 5) {
+    if (work->status != PLANE_SHOT_DOWN && work->status != PLANE_FALLING) {
         zoom = plane->rot.y - 180.0f;
         CRotM[work->player].y = zoom;
         zoom = plane->trans.y * 0.06f;
@@ -1779,34 +1804,37 @@ void func_8010A51C_aces_high(omObjData *obj) {
     }
 }
 
-void func_8010A884_aces_high(omObjData *obj) {
-    AhCamFollow *work = obj->data;
-    f32 rx = CRotM[work->cam].x;
-    f32 ry = CRotM[work->cam].y;
+// World position of a player's camera.
+void acesHigh_CameraPosGet(omObjData *obj) {
+    AcesHighCamTarget *work = obj->data;
+    f32 rx = CRotM[work->player].x;
+    f32 ry = CRotM[work->player].y;
 
-    work->target->trans.x = CenterM[work->cam].x + sindf(ry) * cosdf(rx) * CZoomM[work->cam];
-    work->target->trans.y = CenterM[work->cam].y + -sindf(rx) * CZoomM[work->cam];
-    work->target->trans.z = CenterM[work->cam].z + cosdf(ry) * cosdf(rx) * CZoomM[work->cam];
+    work->target->trans.x = CenterM[work->player].x + sindf(ry) * cosdf(rx) * CZoomM[work->player];
+    work->target->trans.y = CenterM[work->player].y + -sindf(rx) * CZoomM[work->player];
+    work->target->trans.z = CenterM[work->player].z + cosdf(ry) * cosdf(rx) * CZoomM[work->player];
 }
 
-void func_8010A9D4_aces_high(omObjData *obj) {
+// Camera beside the plane during the opening.
+void acesHigh_CameraIntro(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[1];
-    AhCamWork *work = plane->data;
+    AcesHighCamPlane *work = plane->data;
 
     f32 pitch = (plane->trans.y - -250.0f) * 0.08f;
 
-    CRotM[work->cam].x = pitch;
-    CRotM[work->cam].z = 0.0f;
-    CRotM[work->cam].y = work->rotY;
-    CenterM[work->cam].x = plane->trans.x;
-    CenterM[work->cam].y = 0.0f;
-    CenterM[work->cam].z = plane->trans.z;
-    CZoomM[work->cam] = 650.0f;
+    CRotM[work->player].x = pitch;
+    CRotM[work->player].z = 0.0f;
+    CRotM[work->player].y = work->startYaw;
+    CenterM[work->player].x = plane->trans.x;
+    CenterM[work->player].y = 0.0f;
+    CenterM[work->player].z = plane->trans.z;
+    CZoomM[work->player] = 650.0f;
 }
 
-void func_8010AADC_aces_high(omObjData *obj) {
+// Move from the opening view to the chase view.
+void acesHigh_CameraZoomIn(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[1];
-    AcesHighAIWork *work = plane->data;
+    AcesHighPlane *work = plane->data;
 
     obj->work[2]++;
     CRotM[work->player].x += (plane->trans.y * 0.06f - obj->scale.x) / 30.0f;
@@ -1816,34 +1844,37 @@ void func_8010AADC_aces_high(omObjData *obj) {
     CZoomM[work->player] += 11.666667f;
 }
 
-void func_8010ACE0_aces_high(omObjData *obj) {
+// Look down from above after being shot down.
+void acesHigh_CameraTopView(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[1];
-    AhCamWork *work = plane->data;
+    AcesHighCamPlane *work = plane->data;
 
-    CenterM[work->cam].y = 0.0f;
-    CZoomM[work->cam] = 2700.0f;
-    CRotM[work->cam].x = 90.0f;
+    CenterM[work->player].y = 0.0f;
+    CZoomM[work->player] = 2700.0f;
+    CRotM[work->player].x = 90.0f;
 }
 
-void func_8010AE30_aces_high(omObjData *obj);
+void acesHigh_CameraWinnerSwing(omObjData *obj);
 
-void func_8010AD4C_aces_high(omObjData *obj) {
-    AhCamFollow *work = obj->data;
+// Set up the swing around the winner.
+void acesHigh_CameraWinnerStart(omObjData *obj) {
+    AcesHighCamTarget *work = obj->data;
     omObjData *target = work->target;
 
     target->scale.x = -180.0f;
-    target->trans.x = (-10.0f - CRotM[work->cam].x) / 60.0f;
-    target->trans.y = CRotM[work->cam].x;
+    target->trans.x = (-10.0f - CRotM[work->player].x) / 60.0f;
+    target->trans.y = CRotM[work->player].x;
     target->scale.y = -4.5f;
-    target->scale.z = (750.0f - CZoomM[work->cam]) / 60.0f;
-    target->trans.z = CZoomM[work->cam];
+    target->scale.z = (750.0f - CZoomM[work->player]) / 60.0f;
+    target->trans.z = CZoomM[work->player];
     target->work[2] = 0;
-    target->func = func_8010AE30_aces_high;
+    target->func = acesHigh_CameraWinnerSwing;
 }
 
-void func_8010AE30_aces_high(omObjData *obj) {
+// Swing around the winner to look from behind.
+void acesHigh_CameraWinnerSwing(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[1];
-    AcesHighAIWork *work = plane->data;
+    AcesHighPlane *work = plane->data;
     f32 rotX;
     f32 rotY;
     f32 x;
@@ -1865,7 +1896,7 @@ void func_8010AE30_aces_high(omObjData *obj) {
         z = plane->trans.z + cosdf(plane->rot.y) * 30.0f;
         y = plane->trans.y + 100.0f;
         zoom = 750.0f;
-        obj->func = func_8010B0E8_aces_high;
+        obj->func = acesHigh_CameraWinnerHold;
     }
 
     CRotM[work->player].y = rotY;
@@ -1876,89 +1907,95 @@ void func_8010AE30_aces_high(omObjData *obj) {
     CZoomM[work->player] = zoom;
 }
 
-void func_8010B0E8_aces_high(omObjData *obj) {
+// Stay close behind the winner.
+void acesHigh_CameraWinnerHold(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[1];
-    AhCamWork *work = plane->data;
+    AcesHighCamPlane *work = plane->data;
     f32 ry = plane->rot.y;
     f32 x;
     f32 y;
     f32 z;
     f32 zoom;
 
-    CRotM[work->cam].y = ry;
-    CRotM[work->cam].x = -10.0f;
+    CRotM[work->player].y = ry;
+    CRotM[work->player].x = -10.0f;
     x = plane->trans.x + sindf(plane->rot.y) * 30.0f;
     z = plane->trans.z + cosdf(plane->rot.y) * 30.0f;
     y = plane->trans.y + 100.0f;
-    CenterM[work->cam].x = x;
-    CenterM[work->cam].y = y;
-    CenterM[work->cam].z = z;
+    CenterM[work->player].x = x;
+    CenterM[work->player].y = y;
+    CenterM[work->player].z = z;
     zoom = 750.0f;
-    CZoomM[work->cam] = zoom;
+    CZoomM[work->player] = zoom;
 }
 
-void func_8010B224_aces_high(omObjData *obj) {
-    Hu3DCamSetPositionOrientation((s16)obj->work[0], &D_8010DEA8_aces_high, &D_8010DEB4_aces_high, &D_8010DEC0_aces_high);
+// Apply the fixed camera.
+void acesHigh_CameraFixedSet(omObjData *obj) {
+    Hu3DCamSetPositionOrientation((s16)obj->work[0], &acesHigh_FixedCamPos, &acesHigh_FixedCamAt, &acesHigh_FixedCamUp);
     Hu3DCamUpdateMtx((s16)obj->work[0]);
 }
 
-void func_8010B26C_aces_high(omObjData *obj) {
-    AcesHighPlaneData *data = obj->data;
-    f32 rx = CRotM[data->camera].x;
-    f32 ry = CRotM[data->camera].y;
+// Freeze the camera where it is.
+void acesHigh_CameraFixedCreate(omObjData *obj) {
+    AcesHighPlaneView *data = obj->data;
+    f32 rx = CRotM[data->player].x;
+    f32 ry = CRotM[data->player].y;
     omObjData *cam;
 
-    D_8010DEA8_aces_high.x = CenterM[data->camera].x + sindf(ry) * cosdf(rx) * CZoomM[data->camera];
-    D_8010DEA8_aces_high.y = CenterM[data->camera].y + -sindf(rx) * CZoomM[data->camera];
-    D_8010DEA8_aces_high.z = CenterM[data->camera].z + cosdf(ry) * cosdf(rx) * CZoomM[data->camera];
-    D_8010DEB4_aces_high.x = CenterM[data->camera].x;
-    D_8010DEB4_aces_high.y = CenterM[data->camera].y;
-    D_8010DEB4_aces_high.z = CenterM[data->camera].z;
-    D_8010DEC0_aces_high.x = sindf(ry) * sindf(rx);
-    D_8010DEC0_aces_high.y = cosdf(rx);
-    D_8010DEC0_aces_high.z = cosdf(ry) * sindf(rx);
-    omDelObj(D_8010DE84_aces_high);
-    cam = omAddObj(0x7FDA, 0, 0, -1, func_8010B224_aces_high);
-    D_8010DE84_aces_high = cam;
-    cam->work[0] = data->camera;
+    acesHigh_FixedCamPos.x = CenterM[data->player].x + sindf(ry) * cosdf(rx) * CZoomM[data->player];
+    acesHigh_FixedCamPos.y = CenterM[data->player].y + -sindf(rx) * CZoomM[data->player];
+    acesHigh_FixedCamPos.z = CenterM[data->player].z + cosdf(ry) * cosdf(rx) * CZoomM[data->player];
+    acesHigh_FixedCamAt.x = CenterM[data->player].x;
+    acesHigh_FixedCamAt.y = CenterM[data->player].y;
+    acesHigh_FixedCamAt.z = CenterM[data->player].z;
+    acesHigh_FixedCamUp.x = sindf(ry) * sindf(rx);
+    acesHigh_FixedCamUp.y = cosdf(rx);
+    acesHigh_FixedCamUp.z = cosdf(ry) * sindf(rx);
+    omDelObj(acesHigh_CameraObj);
+    cam = omAddObj(0x7FDA, 0, 0, -1, acesHigh_CameraFixedSet);
+    acesHigh_CameraObj = cam;
+    cam->work[0] = data->player;
     omSetStatBit(cam, 0xA0);
 }
 
-void func_8010B4BC_aces_high(omObjData *obj) {
+// The frozen camera turns to watch the plane fly off.
+void acesHigh_CameraFixedLook(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[1];
-    AcesHighPlaneData *data = plane->data;
+    AcesHighPlaneView *data = plane->data;
     f32 rx;
     f32 ry;
 
-    D_8010DEB4_aces_high.x = sindf(plane->rot.y) * 30.0f + plane->trans.x;
-    D_8010DEB4_aces_high.z = cosdf(plane->rot.y) * 30.0f + plane->trans.z;
-    D_8010DEB4_aces_high.y = plane->trans.y + 100.0f;
-    CRotM[data->camera].y = atan2df(plane->trans.x - D_8010DEA8_aces_high.x, plane->trans.z - D_8010DEA8_aces_high.z);
-    rx = CRotM[data->camera].x;
-    ry = CRotM[data->camera].y;
-    D_8010DEC0_aces_high.x = sindf(ry) * sindf(rx);
-    D_8010DEC0_aces_high.y = cosdf(rx);
-    D_8010DEC0_aces_high.z = cosdf(ry) * sindf(rx);
+    acesHigh_FixedCamAt.x = sindf(plane->rot.y) * 30.0f + plane->trans.x;
+    acesHigh_FixedCamAt.z = cosdf(plane->rot.y) * 30.0f + plane->trans.z;
+    acesHigh_FixedCamAt.y = plane->trans.y + 100.0f;
+    CRotM[data->player].y = atan2df(plane->trans.x - acesHigh_FixedCamPos.x, plane->trans.z - acesHigh_FixedCamPos.z);
+    rx = CRotM[data->player].x;
+    ry = CRotM[data->player].y;
+    acesHigh_FixedCamUp.x = sindf(ry) * sindf(rx);
+    acesHigh_FixedCamUp.y = cosdf(rx);
+    acesHigh_FixedCamUp.z = cosdf(ry) * sindf(rx);
 }
 
-void func_8010B618_aces_high(void) {
+// Load the shot and blast models.
+void acesHigh_WeaponsCreate(void) {
     s32 i;
 
-    D_8010DE6C_aces_high = omAddObj(28, 4, 0, -1, func_8010B760_aces_high);
+    acesHigh_ShotModelObj = omAddObj(28, 4, 0, -1, acesHigh_WeaponCollide);
     for (i = 0; i < 4; i++) {
-        D_8010DE6C_aces_high->model[i] = ModelRead3(D_8010DC90_aces_high[GwPlayer[i].chr], 0xADD);
+        acesHigh_ShotModelObj->model[i] = ModelRead3(acesHigh_ShotModelTbl[GwPlayer[i].chr], 0xADD);
     }
     for (i = 0; i < 20; i++) {
-        D_8010DED0_aces_high[i] = 0;
-        D_8010DEF8_aces_high[i] = ModelRead3(0x380020, 0xADD);
+        acesHigh_BlastUsedF[i] = 0;
+        acesHigh_BlastModels[i] = ModelRead3(0x380020, 0xADD);
     }
     for (i = 0; i < 4; i++) {
         omMakeGroup(i + 1, 5);
-        D_8010DE70_aces_high[i] = omGetGroupMemberList(i + 1);
+        acesHigh_ShotObjs[i] = omGetGroupMemberList(i + 1);
     }
 }
 
-void func_8010B760_aces_high(omObjData *obj) {
+// Hit planes with shots and missiles, and blow up weapons that touch.
+void acesHigh_WeaponCollide(omObjData *obj) {
     omObjData **shots;
     omObjData **others;
     omObjData *shot;
@@ -1973,20 +2010,20 @@ void func_8010B760_aces_high(omObjData *obj) {
 
     if ((MgFlowStateGet() & 0xFF) == 2) {
         for (i = 0; i < 4; i++) {
-            shots = D_8010DE70_aces_high[i];
+            shots = acesHigh_ShotObjs[i];
             for (j = 0; j < 5; j++) {
                 if (shots[j] == NULL) {
                     continue;
                 }
                 shot = shots[j];
                 work = shot->data;
-                if (work->unk02 == 1) {
+                if (work->state == 1) {
                     continue;
                 }
                 for (k = 0; k < 4; k++) {
                     if (k != i) {
-                        other = D_8010DE68_aces_high[k];
-                        if (((AcesHighAIWork *)other->data)->unk00 == 0) {
+                        other = acesHigh_PlaneObjs[k];
+                        if (((AcesHighPlane *)other->data)->status == PLANE_FLYING) {
                             dist = HuSqrtf((other->trans.x - shot->trans.x) * (other->trans.x - shot->trans.x) +
                                            (other->trans.y - shot->trans.y) * (other->trans.y - shot->trans.y) +
                                            (other->trans.z - shot->trans.z) * (other->trans.z - shot->trans.z));
@@ -1999,7 +2036,7 @@ void func_8010B760_aces_high(omObjData *obj) {
                 }
                 for (k = 0; k < 4; k++) {
                     if (k != i) {
-                        others = D_8010DE70_aces_high[k];
+                        others = acesHigh_ShotObjs[k];
                         for (l = 0; l < 5; l++) {
                             other = others[l];
                             if (other == NULL) {
@@ -2007,7 +2044,7 @@ void func_8010B760_aces_high(omObjData *obj) {
                             }
                             if (other != shot) {
                                 otherWork = other->data;
-                                if (otherWork->unk02 != 1) {
+                                if (otherWork->state != 1) {
                                     dist = HuSqrtf((shot->trans.x - other->trans.x) * (shot->trans.x - other->trans.x) +
                                                    (shot->trans.y - other->trans.y) * (shot->trans.y - other->trans.y) +
                                                    (shot->trans.z - other->trans.z) * (shot->trans.z - other->trans.z));
@@ -2025,8 +2062,9 @@ void func_8010B760_aces_high(omObjData *obj) {
     }
 }
 
-void func_8010B9F4_aces_high(omObjData *obj) {
-    AcesHighAIWork *work;
+// Fire a shot forward.
+void acesHigh_ShotFire(omObjData *obj) {
+    AcesHighPlane *work;
     AcesHighShot *shot;
     omObjData *shotObj;
     Vec dir;
@@ -2037,17 +2075,17 @@ void func_8010B9F4_aces_high(omObjData *obj) {
 
     if ((MgFlowStateGet() & 0xFF) == 2) {
         work = obj->data;
-        work->unk20 = 10;
-        work->unk24--;
+        work->shotWait = 10;
+        work->shotsLeft--;
         player = work->player;
-        shotObj = omAddObj(28, 1, 0, player + 1, func_8010BD84_aces_high);
+        shotObj = omAddObj(28, 1, 0, player + 1, acesHigh_ShotUpdate);
         shot = shotObj->data = HuMemAllocTag(sizeof(AcesHighShot), 0x7918);
-        shotObj->model[0] = Hu3DModelLink(D_8010DE6C_aces_high->model[player]);
+        shotObj->model[0] = Hu3DModelLink(acesHigh_ShotModelObj->model[player]);
         Hu3DModelAttrChange(shotObj->model[0], 4, 0);
-        shot->unk00 = 0;
+        shot->missileF = 0;
         shot->speed = work->speed + 27.777777f;
         dir = work->dir;
-        rot = obj->rot.y - work->unk80;
+        rot = obj->rot.y - work->rollInput;
         shot->dir.y = -sindf(work->pitch) * 0.5f;
         shot->dir.x = sindf(rot) * (1.0 - fabs(shot->dir.y));
         shot->dir.z = cosdf(rot) * (1.0 - fabs(shot->dir.y));
@@ -2059,12 +2097,12 @@ void func_8010B9F4_aces_high(omObjData *obj) {
         shot->dir.y /= len;
         shot->dir.z /= len;
         shot->owner = obj;
-        shot->unk02 = 0;
+        shot->state = 0;
         shot->range = 2400.0f;
         shot->radius = 30.0f;
         shot->unk26 = 0;
         for (i = 0; i < 20; i++) {
-            if (D_8010DED0_aces_high[i] == 0) {
+            if (acesHigh_BlastUsedF[i] == 0) {
                 break;
             }
         }
@@ -2072,50 +2110,52 @@ void func_8010B9F4_aces_high(omObjData *obj) {
             shot->slot = -1;
         } else {
             shot->slot = i;
-            shot->model = D_8010DEF8_aces_high[i];
-            D_8010DED0_aces_high[i] = 1;
+            shot->blastModel = acesHigh_BlastModels[i];
+            acesHigh_BlastUsedF[i] = 1;
         }
         omSetTra(shotObj, obj->trans.x, obj->trans.y, obj->trans.z);
     }
 }
 
-void func_8010BCC4_aces_high(void) {
+// Blow up every weapon and turn the alarms off.
+void acesHigh_WeaponsClear(void) {
     omObjData **list;
-    AcesHighWork74 *new_var;
+    AcesHighAlarmOwner *owner;
     s32 i;
     s32 j;
     for (i = 0; i < 4; i++) {
-        list = D_8010DE70_aces_high[i];
+        list = acesHigh_ShotObjs[i];
         for (j = 0; j < 5; j++) {
             if (list[j] != NULL) {
                 omSetObjFlagBit(list[j], 1);
             }
         }
 
-        new_var = (AcesHighWork74 *)D_8010DE68_aces_high[i]->data;
+        owner = (AcesHighAlarmOwner *)acesHigh_PlaneObjs[i]->data;
         for (j = 0; j < 4; j++) {
-            new_var->unk74->unk54 = 0;
+            owner->alarmObj->on = 0;
         }
     }
 }
 
-void func_8010BD84_aces_high(omObjData *obj) {
+// Fly a shot until it runs out of range or explodes.
+void acesHigh_ShotUpdate(omObjData *obj) {
     AcesHighShot *shot = obj->data;
-    AcesHighPlaneData *owner;
+    AcesHighPlaneView *owner;
     u32 flags = obj->unk10;
 
     obj->unk10 = 0;
     if (flags & 1) {
-        shot->unk02 = 1;
-        Hu3DModelAttrChange(shot->model, 4, 0);
-        Hu3DMotionAttrChange(shot->model, 3, 0);
-        Hu3DMotionTimeSet(shot->model, 0.0f);
-        Hu3DModelPosSet(shot->model, obj->trans.x, obj->trans.y, obj->trans.z);
+        shot->state = 1;
+        Hu3DModelAttrChange(shot->blastModel, 4, 0);
+        Hu3DMotionAttrChange(shot->blastModel, 3, 0);
+        Hu3DMotionTimeSet(shot->blastModel, 0.0f);
+        Hu3DModelPosSet(shot->blastModel, obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelKill(obj->model[0]);
         shot->timer = 30;
         shot->radius = 50.0f;
     }
-    switch (shot->unk02) {
+    switch (shot->state) {
         case 0:
             obj->trans.x += shot->dir.x * shot->speed;
             obj->trans.y += shot->dir.y * shot->speed;
@@ -2123,14 +2163,14 @@ void func_8010BD84_aces_high(omObjData *obj) {
             shot->range -= shot->speed;
             if (shot->range < 0.0f) {
                 owner = shot->owner->data;
-                HuAudFXPlayPlayer(0x3AE, owner->camera);
+                HuAudFXPlayPlayer(0x3AE, owner->player);
                 omSetObjFlagBit(obj, 1);
             }
             break;
         case 1:
             if (shot->timer == 0) {
-                Hu3DModelAttrChange(shot->model, 4, 4);
-                D_8010DED0_aces_high[shot->slot] = 0;
+                Hu3DModelAttrChange(shot->blastModel, 4, 4);
+                acesHigh_BlastUsedF[shot->slot] = 0;
                 owner = shot->owner->data;
                 owner->shotsLeft++;
                 omDelObj(obj);
@@ -2141,54 +2181,55 @@ void func_8010BD84_aces_high(omObjData *obj) {
     }
 }
 
-typedef struct AcesHighStatus {
+typedef struct AcesHighLockMark {
     /* 0x00 */ char unk00[0x50];
-    /* 0x50 */ s32 unk50;
-} AcesHighStatus;
+    /* 0x50 */ s32 popStep;
+} AcesHighLockMark;
 
-typedef struct AcesHighFireData {
-    /* 0x00 */ u16 state;
+typedef struct AcesHighLauncher {
+    /* 0x00 */ u16 status;
     /* 0x02 */ u16 player;
-    /* 0x04 */ char unk04[0xC];
-    /* 0x10 */ Vec unk10;
-    /* 0x1C */ char unk1C[0x1C];
-    /* 0x38 */ f32 unk38;
+    /* 0x04 */ char cameraObj[0xC];
+    /* 0x10 */ Vec dir;
+    /* 0x1C */ char mapIcon[0x1C];
+    /* 0x38 */ f32 pitch;
     /* 0x3C */ char unk3C[0x18];
-    /* 0x54 */ s16 unk54;
-    /* 0x56 */ s16 unk56;
-    /* 0x58 */ s16 unk58;
+    /* 0x54 */ s16 missileReadyF;
+    /* 0x56 */ s16 missileShownF;
+    /* 0x58 */ s16 aimShownF;
     /* 0x5A */ char unk5A[0x12];
-    /* 0x6C */ omObjData *missile;
-    /* 0x70 */ u16 unk70;
-    /* 0x74 */ char unk74[4];
-    /* 0x78 */ AcesHighStatus *unk78;
-} AcesHighFireData;
+    /* 0x6C */ omObjData *missileObj;
+    /* 0x70 */ u16 incoming;
+    /* 0x74 */ char alarmObj[4];
+    /* 0x78 */ AcesHighLockMark *lockObj;
+} AcesHighLauncher;
 
-typedef struct AcesHighMissileData {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ Vec unk10;
+typedef struct AcesHighMissile {
+    /* 0x00 */ s16 missileF;
+    /* 0x02 */ u16 state;
+    /* 0x04 */ f32 speed;
+    /* 0x08 */ f32 range;
+    /* 0x0C */ f32 radius;
+    /* 0x10 */ Vec dir;
     /* 0x1C */ omObjData *owner;
     /* 0x20 */ s16 slot;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ u16 unk24;
+    /* 0x22 */ s16 blastModel;
+    /* 0x24 */ u16 timer;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ omObjData *target;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ u16 unk34;
-    /* 0x36 */ u16 unk36;
-} AcesHighMissileData;
+    /* 0x2C */ f32 pitch;
+    /* 0x30 */ f32 yaw;
+    /* 0x34 */ u16 lockDelay;
+    /* 0x36 */ u16 steerWait;
+} AcesHighMissile;
 
-void func_8010C288_aces_high(omObjData *);
+void acesHigh_MissileUpdate(omObjData *);
 
-void func_8010BF3C_aces_high(omObjData *obj) {
-    AcesHighFireData *work = obj->data;
-    AcesHighFireData *other;
-    AcesHighMissileData *data;
+// Launch a homing missile at the nearest enemy.
+void acesHigh_MissileFire(omObjData *obj) {
+    AcesHighLauncher *work = obj->data;
+    AcesHighLauncher *other;
+    AcesHighMissile *data;
     omObjData *missile;
     omObjData *target;
     f32 best;
@@ -2198,13 +2239,13 @@ void func_8010BF3C_aces_high(omObjData *obj) {
 
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    work->unk58 = 0;
+    work->aimShownF = 0;
     if ((MgFlowStateGet() & 0xFF) == 2) {
-        work->unk56 = 0;
-        work->unk54 = 0;
-        missile = omAddObj(0x1C, 1, 0, work->player + 1, func_8010C288_aces_high);
-        work->missile = missile;
-        missile->data = HuMemAllocTag(sizeof(AcesHighMissileData), 0x7918);
+        work->missileShownF = 0;
+        work->missileReadyF = 0;
+        missile = omAddObj(0x1C, 1, 0, work->player + 1, acesHigh_MissileUpdate);
+        work->missileObj = missile;
+        missile->data = HuMemAllocTag(sizeof(AcesHighMissile), 0x7918);
         missile->model[0] = obj->model[1];
         missile->trans.x = obj->trans.x;
         missile->trans.y = obj->trans.y;
@@ -2213,23 +2254,23 @@ void func_8010BF3C_aces_high(omObjData *obj) {
         missile->rot.y = obj->rot.y;
         missile->rot.z = obj->rot.z;
         data = missile->data;
-        data->unk00 = 1;
-        data->unk04 = 52.777775f;
-        data->unk10 = work->unk10;
+        data->missileF = 1;
+        data->speed = 52.777775f;
+        data->dir = work->dir;
         data->owner = obj;
-        data->unk02 = 0;
-        data->unk08 = 7900.0f;
-        data->unk0C = 35.0f;
+        data->state = 0;
+        data->range = 7900.0f;
+        data->radius = 35.0f;
         data->unk26 = 0;
-        data->unk2C = work->unk38;
-        data->unk30 = obj->rot.y;
-        if (data->unk2C < 0.0f) {
-            data->unk2C += 360.0f;
+        data->pitch = work->pitch;
+        data->yaw = obj->rot.y;
+        if (data->pitch < 0.0f) {
+            data->pitch += 360.0f;
         }
-        data->unk34 = 20;
-        data->unk36 = 0;
+        data->lockDelay = 20;
+        data->steerWait = 0;
         for (i = 0; i < 20; i++) {
-            if (D_8010DED0_aces_high[i] == 0) {
+            if (acesHigh_BlastUsedF[i] == 0) {
                 break;
             }
         }
@@ -2237,8 +2278,8 @@ void func_8010BF3C_aces_high(omObjData *obj) {
             data->slot = -1;
         } else {
             data->slot = i;
-            data->unk22 = D_8010DEF8_aces_high[i];
-            D_8010DED0_aces_high[i] = 1;
+            data->blastModel = acesHigh_BlastModels[i];
+            acesHigh_BlastUsedF[i] = 1;
         }
         best = 1000000.0f;
         data->target = NULL;
@@ -2246,12 +2287,12 @@ void func_8010BF3C_aces_high(omObjData *obj) {
             if (i == work->player) {
                 continue;
             }
-            target = D_8010DE68_aces_high[i];
+            target = acesHigh_PlaneObjs[i];
             other = target->data;
-            if (other->state == 4 || other->state == 5) {
+            if (other->status == PLANE_SHOT_DOWN || other->status == PLANE_FALLING) {
                 continue;
             }
-            if (other->state == 6) {
+            if (other->status == PLANE_GONE) {
                 continue;
             }
             dist = HuSqrtf((obj->trans.x - target->trans.x) * (obj->trans.x - target->trans.x) + (obj->trans.y - target->trans.y) * (obj->trans.y - target->trans.y) + (obj->trans.z - target->trans.z) * (obj->trans.z - target->trans.z));
@@ -2262,17 +2303,18 @@ void func_8010BF3C_aces_high(omObjData *obj) {
         }
         if (data->target != NULL) {
             other = data->target->data;
-            other->unk70++;
+            other->incoming++;
             omSetObjFlagBit(data->target, 4);
-            other->unk78->unk50 = 1;
+            other->lockObj->popStep = 1;
         }
         omVibrate(work->player, 10, 0, 10);
     }
 }
 
-void func_8010C288_aces_high(omObjData *obj) {
-    AcesHighMissileData *work = obj->data;
-    AcesHighFireData *other;
+// Turn a missile toward its target until it hits or runs out.
+void acesHigh_MissileUpdate(omObjData *obj) {
+    AcesHighMissile *work = obj->data;
+    AcesHighLauncher *other;
     s32 flags = obj->unk10;
     f32 angle;
     f32 turnX;
@@ -2284,31 +2326,31 @@ void func_8010C288_aces_high(omObjData *obj) {
 
     obj->unk10 = 0;
     if (flags & 1) {
-        work->unk02 = 1;
-        Hu3DModelAttrChange(work->unk22, 4, 0);
-        Hu3DMotionAttrChange(work->unk22, 3, 0);
-        Hu3DMotionTimeSet(work->unk22, 0.0f);
-        Hu3DModelPosSet(work->unk22, obj->trans.x, obj->trans.y, obj->trans.z);
+        work->state = 1;
+        Hu3DModelAttrChange(work->blastModel, 4, 0);
+        Hu3DMotionAttrChange(work->blastModel, 3, 0);
+        Hu3DMotionTimeSet(work->blastModel, 0.0f);
+        Hu3DModelPosSet(work->blastModel, obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        work->unk24 = 30;
-        work->unk0C = 50.0f;
+        work->timer = 30;
+        work->radius = 50.0f;
         other = work->owner->data;
-        other->missile = NULL;
+        other->missileObj = NULL;
         if (work->target != NULL) {
             other = work->target->data;
-            other->unk70--;
-            if ((s16)other->unk70 < 0) {
-                other->unk70 = 0;
+            other->incoming--;
+            if ((s16)other->incoming < 0) {
+                other->incoming = 0;
             }
         }
     }
-    switch (work->unk02) {
+    switch (work->state) {
         case 0:
             if (work->target != NULL) {
                 other = work->target->data;
-                if (other->state == 4 || other->state == 5) {
+                if (other->status == PLANE_SHOT_DOWN || other->status == PLANE_FALLING) {
                     work->target = NULL;
-                } else if (other->state == 6) {
+                } else if (other->status == PLANE_GONE) {
                     work->target = NULL;
                 } else {
                     angle = atan2df(work->target->trans.x - obj->trans.x, work->target->trans.z - obj->trans.z);
@@ -2326,7 +2368,7 @@ void func_8010C288_aces_high(omObjData *obj) {
                     if (turnX < -90.0f) {
                         turnX = -180.0f - turnX;
                     }
-                    turnY = angle - work->unk30;
+                    turnY = angle - work->yaw;
                     len = HuSqrtf(turnX * turnX + turnY * turnY);
                     if (len != 0.0f) {
                         len = 1.0f / len;
@@ -2335,28 +2377,28 @@ void func_8010C288_aces_high(omObjData *obj) {
                     } else {
                         turnY = turnX = 3.5f;
                     }
-                    diff = angle - work->unk30;
+                    diff = angle - work->yaw;
                     if (diff < 0.0f) {
                         diff += 360.0f;
                     }
                     if (diff < 180.0f) {
                         if (turnY < diff) {
-                            work->unk30 += turnY;
+                            work->yaw += turnY;
                         } else {
-                            work->unk30 = angle;
+                            work->yaw = angle;
                         }
                     } else {
                         if (turnY < 360.0f - diff) {
-                            work->unk30 -= turnY;
+                            work->yaw -= turnY;
                         } else {
-                            work->unk30 = angle;
+                            work->yaw = angle;
                         }
                     }
-                    if (work->unk30 < 0.0f) {
-                        work->unk30 += 360.0f;
+                    if (work->yaw < 0.0f) {
+                        work->yaw += 360.0f;
                     }
-                    if (work->unk30 >= 360.0f) {
-                        work->unk30 -= 360.0f;
+                    if (work->yaw >= 360.0f) {
+                        work->yaw -= 360.0f;
                     }
                     if (work->target->trans.y == obj->trans.y) {
                         angle = 0.0f;
@@ -2375,80 +2417,82 @@ void func_8010C288_aces_high(omObjData *obj) {
                     if (angle >= 360.0f) {
                         angle -= 360.0f;
                     }
-                    diff = angle - work->unk2C;
+                    diff = angle - work->pitch;
                     if (diff < 0.0f) {
                         diff += 360.0f;
                     }
                     if (diff < 180.0f) {
                         if (turnX < diff) {
-                            work->unk2C += turnX;
+                            work->pitch += turnX;
                         } else {
-                            work->unk2C = angle;
+                            work->pitch = angle;
                         }
                     } else {
                         if (turnX < 360.0f - diff) {
-                            work->unk2C -= turnX;
+                            work->pitch -= turnX;
                         } else {
-                            work->unk2C = angle;
+                            work->pitch = angle;
                         }
                     }
-                    if (work->unk2C < 0.0f) {
-                        work->unk2C += 360.0f;
+                    if (work->pitch < 0.0f) {
+                        work->pitch += 360.0f;
                     }
-                    if (work->unk2C >= 360.0f) {
-                        work->unk2C -= 360.0f;
+                    if (work->pitch >= 360.0f) {
+                        work->pitch -= 360.0f;
                     }
-                    if (work->unk34 == 0) {
-                        if (work->unk36 == 0) {
-                            work->unk10.y = sindf(work->unk2C);
-                            work->unk10.x = sindf(work->unk30) * (1.0 - fabs(work->unk10.y));
-                            work->unk10.z = cosdf(work->unk30) * (1.0 - fabs(work->unk10.y));
-                            work->unk36 = 2;
+                    if (work->lockDelay == 0) {
+                        if (work->steerWait == 0) {
+                            work->dir.y = sindf(work->pitch);
+                            work->dir.x = sindf(work->yaw) * (1.0 - fabs(work->dir.y));
+                            work->dir.z = cosdf(work->yaw) * (1.0 - fabs(work->dir.y));
+                            work->steerWait = 2;
                         } else {
-                            work->unk36--;
+                            work->steerWait--;
                         }
                     } else {
-                        work->unk34--;
+                        work->lockDelay--;
                     }
                 }
             }
-            obj->trans.x += work->unk10.x * work->unk04;
-            obj->trans.y += work->unk10.y * work->unk04;
-            obj->trans.z += work->unk10.z * work->unk04;
-            HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, -work->unk2C, 0.0f, 0.0f);
-            obj->rot.y = work->unk30;
-            work->unk08 -= work->unk04;
-            if (work->unk08 < 0.0f) {
+            obj->trans.x += work->dir.x * work->speed;
+            obj->trans.y += work->dir.y * work->speed;
+            obj->trans.z += work->dir.z * work->speed;
+            HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, -work->pitch, 0.0f, 0.0f);
+            obj->rot.y = work->yaw;
+            work->range -= work->speed;
+            if (work->range < 0.0f) {
                 omSetObjFlagBit(obj, 1);
             }
             break;
         case 1:
-            if (work->unk24 == 0) {
-                Hu3DModelAttrChange(work->unk22, 4, 4);
-                D_8010DED0_aces_high[work->slot] = 0;
+            if (work->timer == 0) {
+                Hu3DModelAttrChange(work->blastModel, 4, 4);
+                acesHigh_BlastUsedF[work->slot] = 0;
                 omSetObjFlagBit(work->owner, 2);
                 omDelObj(obj);
             } else {
-                work->unk24--;
+                work->timer--;
             }
             break;
     }
 }
 
-void func_8010C9DC_aces_high(void) {
-    omObjData *obj = omAddObj(30, 0, 0, -1, func_8010CA6C_aces_high);
+// Create the map in the middle of the screen.
+void acesHigh_MapCreate(void) {
+    omObjData *obj = omAddObj(30, 0, 0, -1, acesHigh_MapUpdate);
 
-    D_8010DE80_aces_high = obj;
+    acesHigh_MapObj = obj;
     obj->work[0] = 1;
-    D_8010DF20_aces_high = InitEspriteSlot(espFileLoad(0x38001C), 0, 0);
-    espPosSet(D_8010DF20_aces_high, 160, 120);
-    espPriSet(D_8010DF20_aces_high, 0x8064);
+    acesHigh_MapSprite = InitEspriteSlot(espFileLoad(0x38001C), 0, 0);
+    espPosSet(acesHigh_MapSprite, 160, 120);
+    espPriSet(acesHigh_MapSprite, 0x8064);
 }
 
-void func_8010CA6C_aces_high(omObjData *obj) {
+// Draw each plane and missile on the map.
+void acesHigh_MapUpdate(omObjData *obj) {
     u16 order[4] = { 0, 1, 2, 3 };
     omObjData *plane;
-    AcesHighAIWork *work;
+    AcesHighPlane *work;
     f32 scale;
     s32 i;
     s32 j;
@@ -2458,17 +2502,17 @@ void func_8010CA6C_aces_high(omObjData *obj) {
 
     if (obj->work[0] == 0) {
         for (i = 0; i < 4; i++) {
-            work = D_8010DE68_aces_high[i]->data;
-            espDispOff(work->unk1C);
-            espDispOff(work->unk1E);
+            work = acesHigh_PlaneObjs[i]->data;
+            espDispOff(work->mapIcon);
+            espDispOff(work->mapMissileIcon);
         }
-        espDispOff(D_8010DF20_aces_high);
+        espDispOff(acesHigh_MapSprite);
         obj->func = NULL;
         return;
     }
     for (i = 0; i < 3; i++) {
         for (j = i + 1; j < 4; j++) {
-            if (D_8010DE68_aces_high[order[i]]->trans.y < D_8010DE68_aces_high[order[j]]->trans.y) {
+            if (acesHigh_PlaneObjs[order[i]]->trans.y < acesHigh_PlaneObjs[order[j]]->trans.y) {
                 temp = order[i];
                 order[i] = order[j];
                 order[j] = temp;
@@ -2476,41 +2520,42 @@ void func_8010CA6C_aces_high(omObjData *obj) {
         }
     }
     for (i = 0; i < 4; i++) {
-        plane = D_8010DE68_aces_high[order[i]];
+        plane = acesHigh_PlaneObjs[order[i]];
         work = plane->data;
         x = plane->trans.x * 0.005063291f + 160.0f;
         y = plane->trans.z * 0.005063291f + 120.0f;
-        espPosSet(work->unk1C, x, y);
+        espPosSet(work->mapIcon, x, y);
         scale = 1.0f + plane->trans.y / 500.0f * 0.25f;
-        espScaleSet(work->unk1C, scale, scale);
-        espPriSet(work->unk1C, (u16)(i + 0x8005));
-        espZRotSet(work->unk1C, plane->rot.y);
-        espTPLvlSet(work->unk1C, 0xC0);
-        if (work->unk6C != NULL) {
-            x = work->unk6C->trans.x * 0.005063291f + 160.0f;
-            y = work->unk6C->trans.z * 0.005063291f + 120.0f;
-            espPosSet(work->unk1E, x, y);
-            scale = 1.0f + work->unk6C->trans.y / 500.0f * 0.25f;
+        espScaleSet(work->mapIcon, scale, scale);
+        espPriSet(work->mapIcon, (u16)(i + 0x8005));
+        espZRotSet(work->mapIcon, plane->rot.y);
+        espTPLvlSet(work->mapIcon, 0xC0);
+        if (work->missileObj != NULL) {
+            x = work->missileObj->trans.x * 0.005063291f + 160.0f;
+            y = work->missileObj->trans.z * 0.005063291f + 120.0f;
+            espPosSet(work->mapMissileIcon, x, y);
+            scale = 1.0f + work->missileObj->trans.y / 500.0f * 0.25f;
             scale *= 0.5f;
-            espScaleSet(work->unk1E, scale, scale);
-            espZRotSet(work->unk1E, work->unk6C->rot.y);
-            espDispOn(work->unk1E);
+            espScaleSet(work->mapMissileIcon, scale, scale);
+            espZRotSet(work->mapMissileIcon, work->missileObj->rot.y);
+            espDispOn(work->mapMissileIcon);
         } else {
-            espDispOff(work->unk1E);
+            espDispOff(work->mapMissileIcon);
         }
     }
 }
 
-void func_8010CD88_aces_high(omObjData *arg0) {
-    switch (D_8010DE88_aces_high) { /* irregular */
+// Fade in and start the engine sound.
+void acesHigh_StartUpdate(omObjData *arg0) {
+    switch (acesHigh_StartStep) { /* irregular */
         case 0:
             WipeCreateIn(0xFF, 0x10);
-            D_8010DE88_aces_high = 1;
+            acesHigh_StartStep = 1;
             return;
         case 1:
             if (WipeStatGet() == 0) {
-                D_8010DE88_aces_high = 2;
-                D_8010DE96_aces_high = HuAudFXPlay(0x3AC);
+                acesHigh_StartStep = 2;
+                acesHigh_EngineSound = HuAudFXPlay(0x3AC);
                 HuAudFXPlay(0x3B3);
                 return;
             }
@@ -2518,108 +2563,111 @@ void func_8010CD88_aces_high(omObjData *arg0) {
         case 2:
             if ((MgFlowStateGet() & 0xFF) == 1) {
                 omDelObj(arg0);
-                D_8010DE5C_aces_high = 0;
+                acesHigh_StartObj = 0;
             }
             break;
     }
 }
 
-void func_8010CE5C_aces_high(omObjData *obj) {
-    switch ((u16)D_8010DE8A_aces_high) {
+// Clear the weapons, judge, then open the winner's view or call a draw.
+void acesHigh_FinishUpdate(omObjData *obj) {
+    switch ((u16)acesHigh_FinishStep) {
         case 0:
-            if (D_8010DCB0_aces_high == 0) {
-                D_8010DCB0_aces_high = 1;
-                D_8010DE80_aces_high->work[0] = 0;
-                func_8010BCC4_aces_high();
-                func_801085B0_aces_high();
-                HuAudFXStop(D_8010DE96_aces_high);
+            if (acesHigh_FinishedF == 0) {
+                acesHigh_FinishedF = 1;
+                acesHigh_MapObj->work[0] = 0;
+                acesHigh_WeaponsClear();
+                acesHigh_HitMarksHide();
+                HuAudFXStop(acesHigh_EngineSound);
             }
-            func_8010CFF8_aces_high();
-            if (D_8010DE90_aces_high != 0) {
-                if (D_8010DCB2_aces_high != 0) {
-                    D_8010DCB2_aces_high--;
-                } else if (D_8010DE8E_aces_high != -1) {
-                    D_8010DE8A_aces_high = 2;
-                    func_8010AD4C_aces_high(D_8010DE68_aces_high[D_8010DE8E_aces_high]);
+            acesHigh_WinnerJudge();
+            if (acesHigh_JudgedF != 0) {
+                if (acesHigh_FinishWait != 0) {
+                    acesHigh_FinishWait--;
+                } else if (acesHigh_WinnerNo != -1) {
+                    acesHigh_FinishStep = 2;
+                    acesHigh_CameraWinnerStart(acesHigh_PlaneObjs[acesHigh_WinnerNo]);
                     HuAudFXPlay(0x3B4);
                 } else {
                     MgFlowStateSet(4);
-                    D_8010DB40_aces_high[6] = 4;
-                    D_8010DE8A_aces_high = 1;
+                    acesHigh_FlowData[6] = 4; // resultType: draw
+                    acesHigh_FinishStep = 1;
                 }
             }
             break;
         case 1:
             break;
         case 2:
-            if (func_8010D1D8_aces_high(D_8010DE8E_aces_high) == 1) {
+            if (acesHigh_WinnerScreenGrow(acesHigh_WinnerNo) == 1) {
                 MgFlowStateSet(4);
-                D_8010DE8A_aces_high = 3;
-                D_8010DB58_aces_high = D_8010DE8E_aces_high;
-                GwPlayer[D_8010DE8E_aces_high].bonusCoin = 10;
-                CharFXPlayPlayer(0x28F, D_8010DE8E_aces_high);
+                acesHigh_FinishStep = 3;
+                acesHigh_FlowWinner = acesHigh_WinnerNo;
+                GwPlayer[acesHigh_WinnerNo].bonusCoin = 10;
+                CharFXPlayPlayer(0x28F, acesHigh_WinnerNo);
             }
             break;
     }
 }
 
-void func_8010CFF8_aces_high(void) {
+// The one flying plane with the most hit points wins.
+void acesHigh_WinnerJudge(void) {
     u16 alive[4];
     s32 i;
     s32 total = 0;
     u16 count = 0;
     s16 best = 0;
-    AcesHighAIWork *work;
+    AcesHighPlane *work;
     omObjData *plane;
     s16 score;
 
-    if (D_8010DE90_aces_high != 1) {
-        D_8010DE90_aces_high = 0;
+    if (acesHigh_JudgedF != 1) {
+        acesHigh_JudgedF = 0;
         for (i = 0; i < 4; i++) {
-            plane = D_8010DE68_aces_high[i];
+            plane = acesHigh_PlaneObjs[i];
             work = plane->data;
             total++;
-            if (work->unk00 != 4 && work->unk00 != 5 && work->unk00 != 6) {
+            if (work->status != PLANE_SHOT_DOWN && work->status != PLANE_FALLING && work->status != PLANE_GONE) {
                 alive[count++] = i;
             }
         }
         if (total == 4) {
-            D_8010DE90_aces_high = 1;
-            D_8010DE8E_aces_high = -1;
+            acesHigh_JudgedF = 1;
+            acesHigh_WinnerNo = -1;
             for (i = 0; i < count; i++) {
-                plane = D_8010DE68_aces_high[alive[i]];
+                plane = acesHigh_PlaneObjs[alive[i]];
                 work = plane->data;
-                score = work->unk26;
+                score = work->hitsLeft;
                 if (score > best) {
                     best = score;
                 }
             }
             for (i = 0; i < count; i++) {
-                plane = D_8010DE68_aces_high[alive[i]];
+                plane = acesHigh_PlaneObjs[alive[i]];
                 work = plane->data;
-                if (work->unk26 == best) {
-                    if (D_8010DE8E_aces_high != -1) {
-                        D_8010DE8E_aces_high = -1;
+                if (work->hitsLeft == best) {
+                    if (acesHigh_WinnerNo != -1) {
+                        acesHigh_WinnerNo = -1;
                         return;
                     }
-                    D_8010DE8E_aces_high = alive[i];
+                    acesHigh_WinnerNo = alive[i];
                 }
             }
-            if (count != 0 && D_8010DE8E_aces_high != -1) {
-                plane = D_8010DE68_aces_high[D_8010DE8E_aces_high];
+            if (count != 0 && acesHigh_WinnerNo != -1) {
+                plane = acesHigh_PlaneObjs[acesHigh_WinnerNo];
                 work = plane->data;
-                work->state = 5;
-                work->unk9C.x = 0.0f;
-                work->unk9C.y = 0.0f;
-                work->unk9C.z = 0.0f;
+                work->cpuState = PILOT_TO_CENTER;
+                work->goal.x = 0.0f;
+                work->goal.y = 0.0f;
+                work->goal.z = 0.0f;
             }
         }
     }
 }
 
-u16 func_8010D1D8_aces_high(u16 index) {
-    AcesRect *rect;
-    AcesRect *view;
+// Grow the winner's quarter to fill the screen; TRUE when done.
+u16 acesHigh_WinnerScreenGrow(u16 index) {
+    AcesHighRect *rect;
+    AcesHighRect *view;
 
     f32 angle;
     f32 dx;
@@ -2629,54 +2677,54 @@ u16 func_8010D1D8_aces_high(u16 index) {
     s16 centerX;
     s16 centerY;
 
-    angle = atan2df(D_8010DCBC_aces_high[index].x - D_8010DCB4_aces_high.x, D_8010DCBC_aces_high[index].y - D_8010DCB4_aces_high.y);
+    angle = atan2df(acesHigh_SplitGoalTbl[index].x - acesHigh_SplitPos.x, acesHigh_SplitGoalTbl[index].y - acesHigh_SplitPos.y);
     dx = sindf(angle) * 2.5f;
     dy = cosdf(angle) * 2.5f;
-    D_8010DCB4_aces_high.x += dx;
-    D_8010DCB4_aces_high.y += dy;
+    acesHigh_SplitPos.x += dx;
+    acesHigh_SplitPos.y += dy;
     if (dx < 0.0f) {
-        if (D_8010DCB4_aces_high.x < D_8010DCBC_aces_high[index].x) {
-            D_8010DCB4_aces_high.x = D_8010DCBC_aces_high[index].x;
+        if (acesHigh_SplitPos.x < acesHigh_SplitGoalTbl[index].x) {
+            acesHigh_SplitPos.x = acesHigh_SplitGoalTbl[index].x;
         }
     } else {
-        if (D_8010DCB4_aces_high.x > D_8010DCBC_aces_high[index].x) {
-            D_8010DCB4_aces_high.x = D_8010DCBC_aces_high[index].x;
+        if (acesHigh_SplitPos.x > acesHigh_SplitGoalTbl[index].x) {
+            acesHigh_SplitPos.x = acesHigh_SplitGoalTbl[index].x;
         }
     }
     if (dy < 0.0f) {
-        if (D_8010DCB4_aces_high.y < D_8010DCBC_aces_high[index].y) {
-            D_8010DCB4_aces_high.y = D_8010DCBC_aces_high[index].y;
+        if (acesHigh_SplitPos.y < acesHigh_SplitGoalTbl[index].y) {
+            acesHigh_SplitPos.y = acesHigh_SplitGoalTbl[index].y;
         }
     } else {
-        if (D_8010DCB4_aces_high.y > D_8010DCBC_aces_high[index].y) {
-            D_8010DCB4_aces_high.y = D_8010DCBC_aces_high[index].y;
+        if (acesHigh_SplitPos.y > acesHigh_SplitGoalTbl[index].y) {
+            acesHigh_SplitPos.y = acesHigh_SplitGoalTbl[index].y;
         }
     }
-    rect = D_8010DB70_aces_high;
-    rect->x1 = D_8010DCB4_aces_high.x - 1.0f;
-    rect->y1 = D_8010DCB4_aces_high.y - 1.0f;
+    rect = acesHigh_Scissors;
+    rect->x1 = acesHigh_SplitPos.x - 1.0f;
+    rect->y1 = acesHigh_SplitPos.y - 1.0f;
     ScissorSet(0, rect->x0, rect->y0, rect->x1, rect->y1);
     rect++;
-    rect->x0 = D_8010DCB4_aces_high.x + 1.0f;
-    rect->y1 = D_8010DCB4_aces_high.y - 1.0f;
+    rect->x0 = acesHigh_SplitPos.x + 1.0f;
+    rect->y1 = acesHigh_SplitPos.y - 1.0f;
     ScissorSet(1, rect->x0, rect->y0, rect->x1, rect->y1);
     rect++;
-    rect->x1 = D_8010DCB4_aces_high.x - 1.0f;
-    rect->y0 = D_8010DCB4_aces_high.y + 1.0f;
+    rect->x1 = acesHigh_SplitPos.x - 1.0f;
+    rect->y0 = acesHigh_SplitPos.y + 1.0f;
     ScissorSet(2, rect->x0, rect->y0, rect->x1, rect->y1);
     rect++;
-    rect->x0 = D_8010DCB4_aces_high.x + 1.0f;
-    rect->y0 = D_8010DCB4_aces_high.y + 1.0f;
+    rect->x0 = acesHigh_SplitPos.x + 1.0f;
+    rect->y0 = acesHigh_SplitPos.y + 1.0f;
     ScissorSet(3, rect->x0, rect->y0, rect->x1, rect->y1);
-    view = &D_8010DBB0_aces_high[index];
-    x = view->x0 + fabs(D_8010DCB4_aces_high.x - 160.0f) * 320.0 / 158.0;
-    y = view->y0 + fabs(D_8010DCB4_aces_high.y - 120.0f) * 240.0 / 118.0;
-    centerX = (D_8010DCB4_aces_high.x - 160.0f) * 320.0f / 158.0f + view->x1;
-    centerY = (D_8010DCB4_aces_high.y - 120.0f) * 240.0f / 158.0f + view->y1;
+    view = &acesHigh_Viewports[index];
+    x = view->x0 + fabs(acesHigh_SplitPos.x - 160.0f) * 320.0 / 158.0;
+    y = view->y0 + fabs(acesHigh_SplitPos.y - 120.0f) * 240.0 / 118.0;
+    centerX = (acesHigh_SplitPos.x - 160.0f) * 320.0f / 158.0f + view->x1;
+    centerY = (acesHigh_SplitPos.y - 120.0f) * 240.0f / 158.0f + view->y1;
     ViewportSet(index, x, y, 511.0f, centerX, centerY, 511.0f);
-    espPosSet(D_8010DE92_aces_high, 160, D_8010DCB4_aces_high.y);
-    espPosSet(D_8010DE94_aces_high, D_8010DCB4_aces_high.x, 120);
-    if (D_8010DCB4_aces_high.x == D_8010DCBC_aces_high[index].x && D_8010DCB4_aces_high.y == D_8010DCBC_aces_high[index].y) {
+    espPosSet(acesHigh_SplitLineH, 160, acesHigh_SplitPos.y);
+    espPosSet(acesHigh_SplitLineV, acesHigh_SplitPos.x, 120);
+    if (acesHigh_SplitPos.x == acesHigh_SplitGoalTbl[index].x && acesHigh_SplitPos.y == acesHigh_SplitGoalTbl[index].y) {
         return TRUE;
     }
     // No visible effect: both outcomes return FALSE. Keeps the viewport pointer in use, needed to match.
@@ -2686,9 +2734,10 @@ u16 func_8010D1D8_aces_high(u16 index) {
     return FALSE;
 }
 
-void func_8010D6D4_aces_high(omObjData *obj) {
+// Warning icon and sound while a missile is after the player.
+void acesHigh_AlarmUpdate(omObjData *obj) {
     omObjData *plane = (omObjData *)obj->work[3];
-    AcesHighAIWork *work = plane->data;
+    AcesHighPlane *work = plane->data;
     Vec pos;
     f32 screen[2];
     f32 scale;
@@ -2698,14 +2747,14 @@ void func_8010D6D4_aces_high(omObjData *obj) {
     f32 maxY;
 
     if (obj->work[2] == 0) {
-        espDispOff(work->unk2E);
-        if (work->unk2C != -1) {
-            HuAudFXStop(work->unk2C);
-            work->unk2C = -1;
+        espDispOff(work->alarmSprite);
+        if (work->alarmSound != -1) {
+            HuAudFXStop(work->alarmSound);
+            work->alarmSound = -1;
         }
         return;
     }
-    if (obj->work[0] != 0 && work->unk70 != 0) {
+    if (obj->work[0] != 0 && work->incoming != 0) {
         obj->work[0]--;
         if (obj->work[1] != 0) {
             scale = 1.2f;
@@ -2746,50 +2795,51 @@ void func_8010D6D4_aces_high(omObjData *obj) {
         if (screen[1] > maxY) {
             screen[1] = maxY;
         }
-        espPosSet(work->unk2E, screen[0], screen[1]);
-        espScaleSet(work->unk2E, scale, scale);
-        espDispOn(work->unk2E);
-        if (work->unk2C == -1) {
-            work->unk2C = HuAudFXPlayPlayerChecked(0x3B1, work->player);
+        espPosSet(work->alarmSprite, screen[0], screen[1]);
+        espScaleSet(work->alarmSprite, scale, scale);
+        espDispOn(work->alarmSprite);
+        if (work->alarmSound == -1) {
+            work->alarmSound = HuAudFXPlayPlayerChecked(0x3B1, work->player);
         }
     } else {
         obj->work[2] = 0;
     }
 }
 
-void func_8010D994_aces_high(omObjData *obj) {
-    AcesHighAIWork *work = ((omObjData *)obj->work[0])->data;
+// Pop up the locked on mark, and shrink it when no missile is left.
+void acesHigh_LockMarkUpdate(omObjData *obj) {
+    AcesHighPlane *work = ((omObjData *)obj->work[0])->data;
 
     if (obj->work[1] == 0) {
-        espDispOff(work->unk30);
+        espDispOff(work->lockSprite);
         return;
     }
     switch (obj->work[1]) {
         case 1:
             if (obj->scale.x < 1.0f) {
                 obj->scale.x += 0.2f;
-                espScaleSet(work->unk30, obj->scale.x, obj->scale.x);
+                espScaleSet(work->lockSprite, obj->scale.x, obj->scale.x);
             } else {
                 obj->scale.x = 1.0f;
-                espScaleSet(work->unk30, 1.0f, 1.0f);
+                espScaleSet(work->lockSprite, 1.0f, 1.0f);
                 obj->work[1] = 2;
             }
             /* fallthrough */
         case 2:
-            if (work->unk70 == 0) {
+            if (work->incoming == 0) {
                 obj->work[1] = 3;
             }
             break;
         case 3:
             if (obj->scale.x > 0.0f) {
                 obj->scale.x -= 0.200001f;
-                espScaleSet(work->unk30, obj->scale.x, obj->scale.x);
+                espScaleSet(work->lockSprite, obj->scale.x, obj->scale.x);
             } else {
                 obj->scale.x = 0.0f;
-                espScaleSet(work->unk30, obj->scale.x, obj->scale.x);
+                espScaleSet(work->lockSprite, obj->scale.x, obj->scale.x);
                 obj->work[1] = 0;
             }
             break;
     }
-    espDispOn(work->unk30);
+    espDispOn(work->lockSprite);
 }

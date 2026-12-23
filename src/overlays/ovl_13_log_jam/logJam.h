@@ -20,16 +20,19 @@
 // button, 8 swing, 9 wrong button, 10 after a chop, 11 after a mistake, 12 after swinging at
 // nothing. Both: 13 to 17 are the end of the game (put the log down, jump, react).
 //
+// The HmfModel fields used here: unk02 motion, unk03 motion flags, unk04 next motion (0xFF none),
+// unk0C length and unk0E time of the blend, unk18 flags (4 hides it), unk40 frame, unk44 speed.
+//
 // Computer players write pad input in logJam_ComTosserInput and logJam_ComChopperInput.
 
-typedef struct UnkLogJam0C {
+typedef struct LogJamTally {
     /* 0x00 */ s16 index;
     /* 0x02 */ s16 group;
     /* 0x04 */ s16 timer;
-    /* 0x06 */ s16 member;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 prev;
-} UnkLogJam0C; // sizeof 0xC
+    /* 0x06 */ s16 newMark;
+    /* 0x08 */ s16 score;
+    /* 0x0A */ s16 shownScore;
+} LogJamTally; // sizeof 0xC
 
 typedef struct {
     u8 r;
@@ -38,86 +41,86 @@ typedef struct {
     u8 a;
 } RGBA;
 
-typedef struct LogJamPlayerWork {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ void *unk04;
-    /* 0x08 */ void *unk08;
-    /* 0x0C */ void *unk0C;
+typedef struct LogJamTeamWork {
+    /* 0x00 */ void *tosser;
+    /* 0x04 */ void *chopper;
+    /* 0x08 */ void *tosserSlot;
+    /* 0x0C */ void *chopperSlot;
     /* 0x10 */ s16 side;
     /* 0x12 */ s16 score;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 entry;
-    /* 0x18 */ s16 unk18;
+    /* 0x14 */ s16 unused14;
+    /* 0x16 */ s16 log;
+    /* 0x18 */ s16 logKind;
     /* 0x1A */ s16 frame;
-    /* 0x1C */ s16 model;
-    /* 0x1E */ s16 unk1E;
+    /* 0x1C */ s16 flyingModel;
+    /* 0x1E */ s16 unused1E;
     /* 0x20 */ s16 timer;
     /* 0x22 */ char unk22[2];
     /* 0x24 */ Vec pos;
     /* 0x30 */ f32 rotX;
     /* 0x34 */ f32 rotY;
-    /* 0x38 */ f32 unk38;
+    /* 0x38 */ f32 rotZ;
     /* 0x3C */ f32 velY;
     /* 0x40 */ f32 rotXVel;
     /* 0x44 */ f32 rotYVel;
-} LogJamPlayerWork;
+} LogJamTeamWork;
 
 typedef struct LogJamSlot {
     /* 0x00 */ s16 index;
-    /* 0x02 */ s16 type;
+    /* 0x02 */ s16 role;
     /* 0x04 */ s16 side;
     /* 0x06 */ char unk06[2];
-    /* 0x08 */ s16 unk08;
+    /* 0x08 */ s16 state;
     /* 0x0A */ char unk0A[0xE];
     /* 0x18 */ s16 player;
     /* 0x1A */ char unk1A[0x1E];
 } LogJamSlot;
 
-typedef struct LogJamWorkC {
+typedef struct LogJamPlayerTimer {
     /* 0x00 */ char unk00[0xC];
     /* 0x0C */ u16 timer;
-} LogJamWorkC;
+} LogJamPlayerTimer;
 
-typedef struct LogJamEntry78 {
+typedef struct LogJamLog {
     /* 0x00 */ s16 id;
     /* 0x02 */ s16 model[3];
     /* 0x08 */ s16 active;
-    /* 0x0A */ s16 row;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
+    /* 0x0A */ s16 kind;
+    /* 0x0C */ s16 state;
+    /* 0x0E */ s16 timer;
     /* 0x10 */ Vec pos;
-    /* 0x1C */ Vec scale;
-    /* 0x28 */ Vec unk28;
+    /* 0x1C */ Vec rot;
+    /* 0x28 */ Vec vel;
     /* 0x34 */ struct {
         /* 0x34 */ s16 side;
-        /* 0x36 */ char unk02[0x1C];
-        /* 0x52 */ s16 timer;
-    } unk34;
+        /* 0x36 */ char pad36[0x1C];
+        /* 0x52 */ s16 step;
+    } half;
     /* 0x54 */ struct {
-        /* 0x54 */ f32 vel;
-        /* 0x58 */ f32 amp;
+        /* 0x54 */ f32 rotVel;
+        /* 0x58 */ f32 amplitude;
         /* 0x5C */ f32 decay;
         /* 0x60 */ f32 angle;
         /* 0x64 */ f32 speed;
-        /* 0x68 */ f32 base;
-        /* 0x6C */ char unk18[8];
-    } unk54;
-    /* 0x74 */ void (*unk74)(struct LogJamEntry78 *);
-} LogJamEntry78; // sizeof 0x78
+        /* 0x68 */ f32 restRot;
+        /* 0x6C */ char pad6C[8];
+    } rock;
+    /* 0x74 */ void (*func)(struct LogJamLog *);
+} LogJamLog; // sizeof 0x78
 
-typedef struct LogJamCpuParams {
+typedef struct LogJamPartnerView {
     /* 0x00 */ char unk00[0x1E];
-    /* 0x1E */ s16 mode;
-} LogJamCpuParams;
+    /* 0x1E */ s16 isCpu;
+} LogJamPartnerView;
 
-typedef struct LogJamCpuCtx {
+typedef struct LogJamComTeamView {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ LogJamCpuParams *params;
-    /* 0x0C */ LogJamCpuParams *params2;
+    /* 0x08 */ LogJamPartnerView *tosserSlot;
+    /* 0x0C */ LogJamPartnerView *chopperSlot;
     /* 0x10 */ char unk10[6];
-    /* 0x16 */ s16 forced;
-    /* 0x18 */ u16 forcedButton;
-} LogJamCpuCtx;
+    /* 0x16 */ s16 log;
+    /* 0x18 */ u16 logKind;
+} LogJamComTeamView;
 
 typedef struct LogJamCpuWork {
     /* 0x00 */ char unk00[8];
@@ -129,23 +132,23 @@ typedef struct LogJamCpuWork {
     /* 0x22 */ char unk22[2];
     /* 0x24 */ u16 button;
     /* 0x26 */ char unk26[2];
-    /* 0x28 */ s16 timer;
-    /* 0x2A */ s16 interval;
-    /* 0x2C */ u16 buttons;
-    /* 0x2E */ s16 streak;
-    /* 0x30 */ s16 maxStreak;
+    /* 0x28 */ s16 comTimer;
+    /* 0x2A */ s16 comInterval;
+    /* 0x2C */ u16 comButtons;
+    /* 0x2E */ s16 comWrongs;
+    /* 0x30 */ s16 comMaxWrongs;
 } LogJamCpuWork;
 
-typedef struct LogJamWork10 {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 digits;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ s16 sprite;
-    /* 0x0E */ s16 sprite2;
-} LogJamWork10;
+typedef struct LogJamSprites {
+    /* 0x00 */ s16 backSprite;
+    /* 0x02 */ s16 frontSprite;
+    /* 0x04 */ s16 cloudSprite;
+    /* 0x06 */ s16 tallySprite;
+    /* 0x08 */ s16 shadeSprite;
+    /* 0x0A */ s16 cloudShadeSprite;
+    /* 0x0C */ s16 puffSprite;
+    /* 0x0E */ s16 missSprite;
+} LogJamSprites;
 
 typedef struct LogJamMgInfo {
     /* 0x00 */ u8 unk00;

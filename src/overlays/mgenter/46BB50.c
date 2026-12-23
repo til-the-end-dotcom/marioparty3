@@ -3,36 +3,21 @@
 #include "malloc.h"
 #include "mallocblock.h"
 #include "PR/ultratypes.h"
+#include "mgEnter.h"
 
-typedef struct {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04; // gid?
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA; // x center
-    /* 0x0C */ s16 unkC; // y center
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ char unk18[4];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ char unk22[2];
-} D_800CD1DC_main_Struct; // Size 0x24
-extern s16 D_80109B40_mgenter;
-extern s16 D_80109B42_mgenter;
-extern u16 *D_80109B48_mgenter[3];
-extern void *D_80109B54_mgenter;
-extern s16 D_80109B44_mgenter;
+extern s16 mgEnter_PictureSprite;
+extern s16 mgEnter_PictureSlot;
+extern u16 *mgEnter_PictureBuffer[3];
+extern void *mgEnter_PictureDataOrig;
+extern s16 mgEnter_PictureBufferNo;
 extern D_800CD1DC_main_Struct *D_800CD1DC_main;
 
-extern f32 D_80109AB0_mgenter;
-extern f32 D_80109B64_mgenter;
-extern f32 D_80109B78_mgenter;
+extern f32 mgEnter_Fov;
+extern f32 mgEnter_Near;
+extern f32 mgEnter_Far;
 
-void func_80108A60_mgenter(void) {
+// Developer aid: move the camera with the second controller.
+void mgEnter_DebugCameraControl(void) {
     f32 rx;
     f32 ry;
     f32 spd;
@@ -42,7 +27,7 @@ void func_80108A60_mgenter(void) {
     if (D_800D5558_main[1] & 0x10) {
         osSyncPrintf("\t{\n\t{%4.1f,%4.1f,%4.1f},\n", CRot.x, CRot.y, CRot.z);
         osSyncPrintf("\t{%4.1f,%4.1f,%4.1f},\n", Center.x, Center.y, Center.z);
-        osSyncPrintf("\t%4.1f,%4.1f\n\t},\n", CZoom, D_80109AB0_mgenter);
+        osSyncPrintf("\t%4.1f,%4.1f\n\t},\n", CZoom, mgEnter_Fov);
     }
     if (D_800CDA7C_main[1] & 8) {
         CZoom = (D_800CDA7C_main[1] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
@@ -51,12 +36,12 @@ void func_80108A60_mgenter(void) {
         CZoom = (D_800CDA7C_main[1] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
     if (D_800CDA7C_main[1] & 2) {
-        D_80109AB0_mgenter += 1.0f;
+        mgEnter_Fov += 1.0f;
     }
     if (D_800CDA7C_main[1] & 1) {
-        D_80109AB0_mgenter -= 1.0f;
+        mgEnter_Fov -= 1.0f;
     }
-    Hu3DCamSetPerspective(0, D_80109AB0_mgenter, D_80109B64_mgenter, D_80109B78_mgenter);
+    Hu3DCamSetPerspective(0, mgEnter_Fov, mgEnter_Near, mgEnter_Far);
     rx = CRot.x;
     ry = CRot.y;
     spd = (D_800CDA7C_main[1] & 0x2000) ? 5.0f : 2.0f;
@@ -100,9 +85,9 @@ void func_80108A60_mgenter(void) {
     }
 }
 
-extern s8 D_80109AB4_mgenter;
-extern Vec D_80109B88_mgenter;
-extern Vec D_80109BA4_mgenter;
+extern s8 mgEnter_CameraMode;
+extern Vec mgEnter_FixedAt;
+extern Vec mgEnter_FixedPos;
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
@@ -113,7 +98,8 @@ extern f32 D_800CB890_main;
 #define MG_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-void func_80109020_mgenter(void) {
+// Process: set the view from the camera values.
+void mgEnter_CameraUpdate(void) {
     Vec pos;
     Vec at;
     Vec up;
@@ -129,7 +115,7 @@ void func_80109020_mgenter(void) {
     f32 len;
 
     while (TRUE) {
-        if (D_80109AB4_mgenter == 0) {
+        if (mgEnter_CameraMode == 0) {
             rx = CRot.x;
             ry = CRot.y;
             rz = CRot.z;
@@ -153,8 +139,8 @@ void func_80109020_mgenter(void) {
             up.y = MG_ROT_Y(dx, dy, dz, rz, ux, uy, uz);
             up.z = MG_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
         } else {
-            pos = D_80109BA4_mgenter;
-            at = D_80109B88_mgenter;
+            pos = mgEnter_FixedPos;
+            at = mgEnter_FixedAt;
             up.x = 0.0f;
             up.y = 1.0f;
             up.z = 0.0f;
@@ -171,23 +157,25 @@ void func_80109020_mgenter(void) {
     }
 }
 
-s16 func_801095F4_mgenter(void) {
+// Create the sprite that shows a mini-game picture.
+s16 mgEnter_PictureCreate(void) {
     s16 sprGrp;
     s16 i;
 
-    D_80109B40_mgenter = espFileLoad(0x12000E);
-    sprGrp = InitEspriteSlot(D_80109B40_mgenter, 0, 1);
-    D_80109B42_mgenter = sprGrp;
-    for (i = 0; i < ARRAY_COUNT(D_80109B48_mgenter); i++) {
-        D_80109B48_mgenter[i] = HuMemAllocTag(0x6000, 0x7918);
+    mgEnter_PictureSprite = espFileLoad(0x12000E);
+    sprGrp = InitEspriteSlot(mgEnter_PictureSprite, 0, 1);
+    mgEnter_PictureSlot = sprGrp;
+    for (i = 0; i < ARRAY_COUNT(mgEnter_PictureBuffer); i++) {
+        mgEnter_PictureBuffer[i] = HuMemAllocTag(0x6000, 0x7918);
     }
-    D_80109B54_mgenter = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
-    D_80109B44_mgenter = 0;
+    mgEnter_PictureDataOrig = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
+    mgEnter_PictureBufferNo = 0;
     espDispOff(sprGrp);
     return sprGrp;
 }
 
-void func_801096EC_mgenter(s16 arg0) {
+// Load and decode a mini-game picture.
+void mgEnter_PictureLoad(s16 arg0) {
     HvqImageHeader *imageData;
     HvqFileHeader *decodeData;
     u8 *workBuffer;
@@ -197,53 +185,55 @@ void func_801096EC_mgenter(s16 arg0) {
     hvqMpsInit1(0xFF);
     hvqMpsDecodeStart1(decodeData);
     workBuffer = HuMemMemoryAllocPerm(0xC00);
-    hvqMpsDecode1(imageData, D_80109B48_mgenter[D_80109B44_mgenter], 0x80, workBuffer);
+    hvqMpsDecode1(imageData, mgEnter_PictureBuffer[mgEnter_PictureBufferNo], 0x80, workBuffer);
     HuMemMemoryFreePerm(workBuffer);
     DataClose(imageData);
     DataClose(decodeData);
-    HuSprGet(D_800CD1DC_main[D_80109B42_mgenter].unk04, 0)->unk_84->unk00->unk00 =
-        D_80109B48_mgenter[D_80109B44_mgenter];
-    D_80109B44_mgenter++;
-    if (D_80109B44_mgenter >= ARRAY_COUNT(D_80109B48_mgenter)) {
-        D_80109B44_mgenter = 0;
+    HuSprGet(D_800CD1DC_main[mgEnter_PictureSlot].unk04, 0)->unk_84->unk00->unk00 =
+        mgEnter_PictureBuffer[mgEnter_PictureBufferNo];
+    mgEnter_PictureBufferNo++;
+    if (mgEnter_PictureBufferNo >= ARRAY_COUNT(mgEnter_PictureBuffer)) {
+        mgEnter_PictureBufferNo = 0;
     }
-    espDispOn(D_80109B42_mgenter);
+    espDispOn(mgEnter_PictureSlot);
 }
 
-void func_80109820_mgenter(void) {
+// Free the picture.
+void mgEnter_PictureKill(void) {
     s16 i;
 
-    HuSprGet(D_800CD1DC_main[D_80109B42_mgenter].unk04, 0)->unk_84->unk00->unk00 = D_80109B54_mgenter;
-    espKill(D_80109B42_mgenter);
-    HuSprKill(D_80109B40_mgenter);
-    for (i = 0; i < ARRAY_COUNT(D_80109B48_mgenter); i++) {
-        HuMemFree(D_80109B48_mgenter[i]);
+    HuSprGet(D_800CD1DC_main[mgEnter_PictureSlot].unk04, 0)->unk_84->unk00->unk00 = mgEnter_PictureDataOrig;
+    espKill(mgEnter_PictureSlot);
+    HuSprKill(mgEnter_PictureSprite);
+    for (i = 0; i < ARRAY_COUNT(mgEnter_PictureBuffer); i++) {
+        HuMemFree(mgEnter_PictureBuffer[i]);
     }
 }
 
-extern s16 D_80109B74_mgenter;
+extern s16 mgEnter_PadNo;
 
-void func_801098D8_mgenter(void) {
+// Make the D-pad act as the stick.
+void mgEnter_DpadToStick(void) {
     f32 y = 0.0f;
     f32 x = 0.0f;
     f32 len;
 
-    if (D_800CDA7C_main[D_80109B74_mgenter] & 0x200) {
+    if (D_800CDA7C_main[mgEnter_PadNo] & 0x200) {
         x -= 1.0f;
     }
-    if (D_800CDA7C_main[D_80109B74_mgenter] & 0x100) {
+    if (D_800CDA7C_main[mgEnter_PadNo] & 0x100) {
         x += 1.0f;
     }
-    if (D_800CDA7C_main[D_80109B74_mgenter] & 0x800) {
+    if (D_800CDA7C_main[mgEnter_PadNo] & 0x800) {
         y += 1.0f;
     }
-    if (D_800CDA7C_main[D_80109B74_mgenter] & 0x400) {
+    if (D_800CDA7C_main[mgEnter_PadNo] & 0x400) {
         y += -1.0f;
     }
     if (x == 0.0f && y == 0.0f) {
         return;
     }
     len = HuSqrtf(x * x + y * y);
-    D_800CBB6E_main[D_80109B74_mgenter] = x / len * 50.0f;
-    D_800D20A1_main[D_80109B74_mgenter] = y / len * 50.0f;
+    D_800CBB6E_main[mgEnter_PadNo] = x / len * 50.0f;
+    D_800D20A1_main[mgEnter_PadNo] = y / len * 50.0f;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "mgResultBoard.h"
 
 extern HmfModel *HmfModelData;
 typedef struct MotionLinkWork {
@@ -12,55 +13,45 @@ typedef struct MotionLinkWork {
 } MotionLinkWork; // sizeof 0xC
 extern MotionLinkWork *HmfAnimTbl;
 
-typedef struct UnkTemp { // is this just a copy of PlayerResult ?
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ char unk_01;
-    /* 0x02 */ s8 unk_02;
-    /* 0x03 */ s8 unk_03;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-} UnkTemp; // sizeof 0xC
 
-extern UnkTemp D_8010AFB0_mgresultboard[];
 
-void func_80108330_mgresultboard(omObjData *);
-void func_8010A4A0_mgresultboard(omObjData *);
+void mgResultBoard_FaceAnimate(omObjData *);
+void mgResultBoard_PlaceAnimate(omObjData *);
 
-typedef struct MgResultBoardSlot {
-    /* 0x00 */ u8 active;
+typedef struct MgResultDigit {
+    /* 0x00 */ u8 state;
     /* 0x01 */ char unk01;
     /* 0x02 */ s16 value;
-    /* 0x04 */ s16 timer;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-} MgResultBoardSlot; // sizeof 0xC
-extern MgResultBoardSlot D_8010AFE8_mgresultboard[];
+    /* 0x04 */ s16 nextValue;
+    /* 0x06 */ s16 front;
+    /* 0x08 */ s16 back;
+    /* 0x0A */ s16 gainF;
+} MgResultDigit; // sizeof 0xC
+extern MgResultDigit mgResultBoard_FaceCell[];
 
-extern MgResultBoardSlot D_8010AEA8_mgresultboard[][5];
+extern MgResultDigit mgResultBoard_DigitCell[][5];
 
-extern UnkTemp D_8010B048_mgresultboard[4];
-s32 func_8010A454_mgresultboard(s32, s8, s8);
+extern MgResultRank mgResultBoard_Ranking[4];
+s32 mgResultBoard_PlaceSet(s32, s8, s8);
 
-s32 func_80109744_mgresultboard(omObjData *, s8, s16);
-s32 func_80109DAC_mgresultboard(omObjData *, s8, s16);
+s32 mgResultBoard_StarSet(omObjData *, s8, s16);
+s32 mgResultBoard_CoinSet(omObjData *, s8, s16);
 
-const char D_8010AD40_mgresultboard[] = "ys04_04_DEF";
-extern Vec D_8010AB40_mgresultboard[4];
-extern u8 D_8010AD28_mgresultboard[][3];
-extern s32 D_8010ADB0_mgresultboard[8];
-extern s32 D_8010AAF8_mgresultboard;
-extern omObjData *D_8010AFA8_mgresultboard;
-extern void (*D_8010AFAC_mgresultboard)(omObjData *);
+const char mgResultBoard_FaceAnimName[] = "ys04_04_DEF";
+extern Vec mgResultBoard_FacePos[4];
+extern u8 mgResultBoard_FaceFrameList[][3];
+extern s32 mgResultBoard_FaceMotion[8];
+extern s32 mgResultBoard_StartF;
+extern omObjData *mgResultBoard_FaceObj;
+extern void (*mgResultBoard_FaceFunc)(omObjData *);
 void HmfAnimFlagSet(s16, s32, s32);
-void func_801080C4_mgresultboard(void);
-void func_80108150_mgresultboard(omObjData *);
-void func_801081CC_mgresultboard(omObjData *);
-void func_801081E8_mgresultboard(void);
+void mgResultBoard_FaceInit(void);
+void mgResultBoard_FaceStart(omObjData *);
+void mgResultBoard_FaceUpdate(omObjData *);
+void mgResultBoard_FaceKill(void);
 
-void func_80107D00_mgresultboard(void) {
+// Process: the character faces.
+void mgResultBoard_FaceProc(void) {
     omObjData *obj;
     u8 *mdl;
     void *data;
@@ -69,105 +60,112 @@ void func_80107D00_mgresultboard(void) {
 
     anim = 0;
     obj = omAddObj(20, 12, 0, -1, NULL);
-    D_8010AFA8_mgresultboard = obj;
+    mgResultBoard_FaceObj = obj;
     mdl = DataRead(0x180004);
     for (i = 0; i < 8; i++) {
         obj->model[i + 1] = Hu3DModelCreate(mdl, 0x2A0);
         Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
-        Hu3DModelPosSet(obj->model[i + 1], D_8010AB40_mgresultboard[i & 3].x, D_8010AB40_mgresultboard[i & 3].y, D_8010AB40_mgresultboard[i & 3].z);
+        Hu3DModelPosSet(obj->model[i + 1], mgResultBoard_FacePos[i & 3].x, mgResultBoard_FacePos[i & 3].y, mgResultBoard_FacePos[i & 3].z);
         Hu3DModelCameraSet(obj->model[i + 1], 2);
         if (i == 0) {
             data = DataRead(0x180008);
-            anim = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8010AD40_mgresultboard);
-            D_8010ADB0_mgresultboard[0] = anim;
+            anim = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mgResultBoard_FaceAnimName);
+            mgResultBoard_FaceMotion[0] = anim;
             HuMemMemoryFreePerm(data);
         } else {
-            D_8010ADB0_mgresultboard[i] = HmfAnimLink(HmfModelData[obj->model[i + 1]].hmf, anim, 0, D_8010AD40_mgresultboard);
+            mgResultBoard_FaceMotion[i] = HmfAnimLink(HmfModelData[obj->model[i + 1]].hmf, anim, 0, mgResultBoard_FaceAnimName);
         }
         Hu3DModelRemakeStatic(obj->model[i + 1]);
         Hu3DModelDynamicFree(obj->model[i + 1]);
-        HmfAnimFlagSet(D_8010ADB0_mgresultboard[i], 1, 1);
-        HmfAnimBankSet((s16)D_8010ADB0_mgresultboard[i], D_8010AD28_mgresultboard[i][0]);
+        HmfAnimFlagSet(mgResultBoard_FaceMotion[i], 1, 1);
+        HmfAnimBankSet((s16)mgResultBoard_FaceMotion[i], mgResultBoard_FaceFrameList[i][0]);
         if (i < 4) {
             Hu3DMotionTimeSet(obj->model[i + 1], 40.0f);
-            HmfAnimBankSet((s16)D_8010ADB0_mgresultboard[i], D_8010AD28_mgresultboard[D_8010B048_mgresultboard[i].unk_02][D_8010B048_mgresultboard[i].unk_03]);
+            HmfAnimBankSet((s16)mgResultBoard_FaceMotion[i], mgResultBoard_FaceFrameList[mgResultBoard_Ranking[i].character][mgResultBoard_Ranking[i].expression]);
         } else {
             Hu3DMotionTimeSet(obj->model[i + 1], 20.0f);
-            HmfAnimBankSet((s16)D_8010ADB0_mgresultboard[i], D_8010AD28_mgresultboard[D_8010B048_mgresultboard[rand8() & 3].unk_02][rand8() % 3]);
+            HmfAnimBankSet((s16)mgResultBoard_FaceMotion[i], mgResultBoard_FaceFrameList[mgResultBoard_Ranking[rand8() & 3].character][rand8() % 3]);
         }
     }
     HuMemMemoryFreePerm(mdl);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    func_801080C4_mgresultboard();
-    omPrcSetDestructor(0, func_801081E8_mgresultboard);
-    while (D_8010AAF8_mgresultboard == 0) {
+    mgResultBoard_FaceInit();
+    omPrcSetDestructor(0, mgResultBoard_FaceKill);
+    while (mgResultBoard_StartF == 0) {
         HuPrcVSleep();
     }
-    D_8010AFAC_mgresultboard = func_801081CC_mgresultboard;
-    func_80108150_mgresultboard(obj);
+    mgResultBoard_FaceFunc = mgResultBoard_FaceUpdate;
+    mgResultBoard_FaceStart(obj);
     while (TRUE) {
-        D_8010AFAC_mgresultboard(obj);
+        mgResultBoard_FaceFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_801080C4_mgresultboard(void) {
+// Reset the face pairs.
+void mgResultBoard_FaceInit(void) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        D_8010AFE8_mgresultboard[i].active = 0;
-        D_8010AFE8_mgresultboard[i].value = 0;
-        D_8010AFE8_mgresultboard[i].timer = -1;
-        D_8010AFE8_mgresultboard[i].unk06 = i;
-        D_8010AFE8_mgresultboard[i].unk08 = i + 4;
-        D_8010AFE8_mgresultboard[i].unk0A = 0;
+        mgResultBoard_FaceCell[i].state = 0;
+        mgResultBoard_FaceCell[i].value = 0;
+        mgResultBoard_FaceCell[i].nextValue = -1;
+        mgResultBoard_FaceCell[i].front = i;
+        mgResultBoard_FaceCell[i].back = i + 4;
+        mgResultBoard_FaceCell[i].gainF = 0;
     }
 }
 
-s32 func_801081F0_mgresultboard(omObjData *obj, s8 index, s8 row, s8 col);
+s32 mgResultBoard_FaceSet(omObjData *obj, s8 index, s8 row, s8 col);
 
-void func_80108150_mgresultboard(omObjData *obj) {
+// Put each row's player face in place.
+void mgResultBoard_FaceStart(omObjData *obj) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        func_801081F0_mgresultboard(obj, i, D_8010B048_mgresultboard[i].unk_02, D_8010B048_mgresultboard[i].unk_03);
+        mgResultBoard_FaceSet(obj, i, mgResultBoard_Ranking[i].character, mgResultBoard_Ranking[i].expression);
     }
 }
 
-void func_801081CC_mgresultboard(omObjData *arg0) {
-    func_80108330_mgresultboard(arg0);
+// Run the face turns.
+void mgResultBoard_FaceUpdate(omObjData *arg0) {
+    mgResultBoard_FaceAnimate(arg0);
 }
 
-void func_801081E8_mgresultboard(void) {
+// Nothing to free.
+void mgResultBoard_FaceKill(void) {
 }
 
-s32 func_801081F0_mgresultboard(omObjData *obj, s8 index, s8 row, s8 col) {
-    D_8010AFE8_mgresultboard[index].value = row * 3 + col;
-    D_8010AFE8_mgresultboard[index].timer = -1;
-    D_8010AFE8_mgresultboard[index].active = 0;
+// Set a row's face without turning.
+s32 mgResultBoard_FaceSet(omObjData *obj, s8 index, s8 row, s8 col) {
+    mgResultBoard_FaceCell[index].value = row * 3 + col;
+    mgResultBoard_FaceCell[index].nextValue = -1;
+    mgResultBoard_FaceCell[index].state = 0;
     return 1;
 }
 
-s32 func_80108250_mgresultboard(omObjData *obj, s8 index, s8 row, s8 col) {
-    if (D_8010AFE8_mgresultboard[index].timer >= 0) {
+// Turn a row's face to a new one. Returns 0 while still turning.
+s32 mgResultBoard_FaceTurn(omObjData *obj, s8 index, s8 row, s8 col) {
+    if (mgResultBoard_FaceCell[index].nextValue >= 0) {
         return 0;
     }
 
-    D_8010AFE8_mgresultboard[index].timer = row * 3 + col;
+    mgResultBoard_FaceCell[index].nextValue = row * 3 + col;
 
-    if (D_8010AFE8_mgresultboard[index].unk08 >= 0) {
-        Hu3DModelAttrChange(obj->model[D_8010AFE8_mgresultboard[index].unk08 + 1], 4, 0);
+    if (mgResultBoard_FaceCell[index].back >= 0) {
+        Hu3DModelAttrChange(obj->model[mgResultBoard_FaceCell[index].back + 1], 4, 0);
     }
 
-    D_8010AFE8_mgresultboard[index].active = 1;
+    mgResultBoard_FaceCell[index].state = 1;
     return 1;
 }
 
-extern f32 D_8010AAF4_mgresultboard;
+extern f32 mgResultBoard_Speed;
 
-void func_80108330_mgresultboard(omObjData *obj) {
+// Advance the face pairs.
+void mgResultBoard_FaceAnimate(omObjData *obj) {
     s16 model;
     s16 a;
     s16 b;
@@ -177,48 +175,48 @@ void func_80108330_mgresultboard(omObjData *obj) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        b = D_8010AFE8_mgresultboard[i].unk08;
-        a = D_8010AFE8_mgresultboard[i].unk06;
+        b = mgResultBoard_FaceCell[i].back;
+        a = mgResultBoard_FaceCell[i].front;
         model = obj->model[a + 1];
         cur = HmfModelData[model].unk40;
         len = D_800CCF58_main[HmfModelData[model].unk02].unk02;
-        switch ((s8)D_8010AFE8_mgresultboard[i].active) {
+        switch ((s8)mgResultBoard_FaceCell[i].state) {
             case 1:
                 if (a >= 0) {
                     Hu3DMotionAttrChange(model, 1, 0);
                     Hu3DModelAttrChange(obj->model[a + 1], 4, 0);
-                    Hu3DMotionSpeedSet(obj->model[a + 1], D_8010AAF4_mgresultboard);
+                    Hu3DMotionSpeedSet(obj->model[a + 1], mgResultBoard_Speed);
                 }
                 if (b >= 0) {
                     Hu3DMotionAttrChange(obj->model[b + 1], 1, 0);
                     Hu3DModelAttrChange(obj->model[b + 1], 4, 0);
-                    Hu3DMotionSpeedSet(obj->model[b + 1], D_8010AAF4_mgresultboard);
+                    Hu3DMotionSpeedSet(obj->model[b + 1], mgResultBoard_Speed);
                 }
-                if (D_8010AFE8_mgresultboard[i].timer >= 0) {
+                if (mgResultBoard_FaceCell[i].nextValue >= 0) {
                     if (cur >= len) {
-                        HmfAnimBankSet((s16)D_8010ADB0_mgresultboard[b], D_8010AFE8_mgresultboard[i].timer);
-                        D_8010AFE8_mgresultboard[i].value = D_8010AFE8_mgresultboard[i].timer;
-                        D_8010AFE8_mgresultboard[i].timer = -1;
+                        HmfAnimBankSet((s16)mgResultBoard_FaceMotion[b], mgResultBoard_FaceCell[i].nextValue);
+                        mgResultBoard_FaceCell[i].value = mgResultBoard_FaceCell[i].nextValue;
+                        mgResultBoard_FaceCell[i].nextValue = -1;
                         if (a >= 0) {
                             Hu3DMotionTimeSet(obj->model[a + 1], 0.0f);
                         }
                         if (b >= 0) {
                             Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
                         }
-                        tmp = D_8010AFE8_mgresultboard[i].unk06;
-                        D_8010AFE8_mgresultboard[i].unk06 = D_8010AFE8_mgresultboard[i].unk08;
-                        D_8010AFE8_mgresultboard[i].unk08 = tmp;
+                        tmp = mgResultBoard_FaceCell[i].front;
+                        mgResultBoard_FaceCell[i].front = mgResultBoard_FaceCell[i].back;
+                        mgResultBoard_FaceCell[i].back = tmp;
                     }
                     break;
                 }
-                D_8010AFE8_mgresultboard[i].active = 0;
+                mgResultBoard_FaceCell[i].state = 0;
             case 0:
                 if (cur >= len) {
                     if (a >= 0) {
                         Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
                         Hu3DMotionAttrChange(obj->model[b + 1], 1, 1);
                         Hu3DModelAttrChange(obj->model[b + 1], 4, 4);
-                        HmfAnimBankSet((s16)D_8010ADB0_mgresultboard[b], D_8010AFE8_mgresultboard[i].value);
+                        HmfAnimBankSet((s16)mgResultBoard_FaceMotion[b], mgResultBoard_FaceCell[i].value);
                     }
                     if (b >= 0) {
                         Hu3DMotionTimeSet(obj->model[a + 1], len);
@@ -230,103 +228,107 @@ void func_80108330_mgresultboard(omObjData *obj) {
     }
 }
 
-const char D_8010AD4C_mgresultboard[12] = "zero_DEF";
-extern Vec D_8010AB70_mgresultboard[8];
-extern Vec D_8010ABD0_mgresultboard[12];
-extern s32 D_8010ADD0_mgresultboard[40];
-extern s16 D_8010ADD2_mgresultboard;
-extern s32 D_8010AE70_mgresultboard[2];
-extern omObjData *D_8010AEA0_mgresultboard;
-extern void (*D_8010AEA4_mgresultboard)(omObjData *);
+const char mgResultBoard_DigitAnimName[12] = "zero_DEF";
+extern Vec mgResultBoard_StarDigitPos[8];
+extern Vec mgResultBoard_CoinDigitPos[12];
+extern s32 mgResultBoard_DigitMotion[40];
+extern s16 mgResultBoard_DigitMotion1;
+extern s32 mgResultBoard_DigitColorMotion[2];
+extern omObjData *mgResultBoard_DigitObj;
+extern void (*mgResultBoard_DigitFunc)(omObjData *);
 s16 ModelRead2(s32, s32);
 s16 HuAnimDataRead(void *);
-void func_80108BBC_mgresultboard(void);
-void func_80108BC4_mgresultboard(omObjData *obj);
-void func_80108C60_mgresultboard(omObjData *obj);
-void func_8010913C_mgresultboard(void);
-void func_80109144_mgresultboard(void);
+void mgResultBoard_DigitUpdate(void);
+void mgResultBoard_DigitStart(omObjData *obj);
+void mgResultBoard_DigitAnimate(omObjData *obj);
+void mgResultBoard_DigitKill(void);
+void mgResultBoard_DigitInit(void);
 
-void func_80108700_mgresultboard(void) {
+// Process: the star and coin digits.
+void mgResultBoard_DigitProc(void) {
     omObjData *obj;
     void *data;
     s32 i;
 
     obj = omAddObj(20, 50, 0, -1, NULL);
-    D_8010AEA0_mgresultboard = obj;
+    mgResultBoard_DigitObj = obj;
     obj->model[1] = ModelRead2(0x180000, 0x2A8);
     data = DataRead(0x180005);
-    D_8010ADD0_mgresultboard[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8010AD4C_mgresultboard);
+    mgResultBoard_DigitMotion[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mgResultBoard_DigitAnimName);
     HuMemMemoryFreePerm(data);
-    D_8010AE70_mgresultboard[0] = HmfAnimTbl[D_8010ADD0_mgresultboard[0]].unk_00;
+    mgResultBoard_DigitColorMotion[0] = HmfAnimTbl[mgResultBoard_DigitMotion[0]].unk_00;
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_8010ADD2_mgresultboard, 1, 1);
-    HmfAnimBankSet(D_8010ADD2_mgresultboard, 0);
+    HmfAnimFlagSet(mgResultBoard_DigitMotion1, 1, 1);
+    HmfAnimBankSet(mgResultBoard_DigitMotion1, 0);
     Hu3DModelCameraSet(obj->model[1], 2);
     data = DataRead(0x180006);
-    D_8010AE70_mgresultboard[1] = HuAnimDataRead(data);
+    mgResultBoard_DigitColorMotion[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0x180000);
     for (i = 1; i < 40; i++) {
         obj->model[i + 1] = Hu3DModelCreate(data, 0x2A0);
         Hu3DModelCameraSet(obj->model[i + 1], 2);
-        D_8010ADD0_mgresultboard[i] = HmfAnimLink(HmfModelData[obj->model[i + 1]].hmf, D_8010ADD2_mgresultboard, 0, D_8010AD4C_mgresultboard);
+        mgResultBoard_DigitMotion[i] = HmfAnimLink(HmfModelData[obj->model[i + 1]].hmf, mgResultBoard_DigitMotion1, 0, mgResultBoard_DigitAnimName);
         Hu3DModelRemakeStatic(obj->model[i + 1]);
         Hu3DModelDynamicFree(obj->model[i + 1]);
-        HmfAnimFlagSet(D_8010ADD0_mgresultboard[i], 1, 1);
-        HmfAnimBankSet((s16)D_8010ADD0_mgresultboard[i], 0);
+        HmfAnimFlagSet(mgResultBoard_DigitMotion[i], 1, 1);
+        HmfAnimBankSet((s16)mgResultBoard_DigitMotion[i], 0);
     }
     HuMemMemoryFreePerm(data);
     for (i = 0; i < 8; i++) {
-        Hu3DModelPosSet(obj->model[i + 1], D_8010AB70_mgresultboard[i].x, D_8010AB70_mgresultboard[i].y, D_8010AB70_mgresultboard[i].z);
+        Hu3DModelPosSet(obj->model[i + 1], mgResultBoard_StarDigitPos[i].x, mgResultBoard_StarDigitPos[i].y, mgResultBoard_StarDigitPos[i].z);
         Hu3DMotionTimeSet(obj->model[i + 1], 40.0f);
         Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
-        Hu3DModelPosSet(obj->model[i + 21], D_8010AB70_mgresultboard[i].x, D_8010AB70_mgresultboard[i].y, D_8010AB70_mgresultboard[i].z);
+        Hu3DModelPosSet(obj->model[i + 21], mgResultBoard_StarDigitPos[i].x, mgResultBoard_StarDigitPos[i].y, mgResultBoard_StarDigitPos[i].z);
         Hu3DMotionTimeSet(obj->model[i + 21], 20.0f);
         Hu3DMotionAttrChange(obj->model[i + 21], 2, 0);
     }
     for (i = 0; i < 12; i++) {
-        Hu3DModelPosSet(obj->model[i + 9], D_8010ABD0_mgresultboard[i].x, D_8010ABD0_mgresultboard[i].y, D_8010ABD0_mgresultboard[i].z);
+        Hu3DModelPosSet(obj->model[i + 9], mgResultBoard_CoinDigitPos[i].x, mgResultBoard_CoinDigitPos[i].y, mgResultBoard_CoinDigitPos[i].z);
         Hu3DMotionTimeSet(obj->model[i + 9], 40.0f);
         Hu3DMotionAttrChange(obj->model[i + 9], 2, 0);
-        Hu3DModelPosSet(obj->model[i + 29], D_8010ABD0_mgresultboard[i].x, D_8010ABD0_mgresultboard[i].y, D_8010ABD0_mgresultboard[i].z);
+        Hu3DModelPosSet(obj->model[i + 29], mgResultBoard_CoinDigitPos[i].x, mgResultBoard_CoinDigitPos[i].y, mgResultBoard_CoinDigitPos[i].z);
         Hu3DMotionTimeSet(obj->model[i + 29], 20.0f);
         Hu3DMotionAttrChange(obj->model[i + 29], 2, 0);
     }
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    func_80109144_mgresultboard();
-    omPrcSetDestructor(0, func_8010913C_mgresultboard);
-    while (D_8010AAF8_mgresultboard == 0) {
+    mgResultBoard_DigitInit();
+    omPrcSetDestructor(0, mgResultBoard_DigitKill);
+    while (mgResultBoard_StartF == 0) {
         HuPrcVSleep();
     }
-    D_8010AEA4_mgresultboard = (void (*)(omObjData *))func_80108BBC_mgresultboard;
-    func_80108BC4_mgresultboard(obj);
+    mgResultBoard_DigitFunc = (void (*)(omObjData *))mgResultBoard_DigitUpdate;
+    mgResultBoard_DigitStart(obj);
     while (TRUE) {
-        D_8010AEA4_mgresultboard(obj);
-        func_80108C60_mgresultboard(obj);
+        mgResultBoard_DigitFunc(obj);
+        mgResultBoard_DigitAnimate(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80108BBC_mgresultboard(void) {
+// Nothing to do per frame.
+void mgResultBoard_DigitUpdate(void) {
 }
 
-void func_80108BC4_mgresultboard(omObjData *obj) {
+// Put each row's stars and coins in place.
+void mgResultBoard_DigitStart(omObjData *obj) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        func_80109744_mgresultboard(obj, i, D_8010B048_mgresultboard[i].unk_04);
-        func_80109DAC_mgresultboard(obj, i, D_8010B048_mgresultboard[i].unk_06);
+        mgResultBoard_StarSet(obj, i, mgResultBoard_Ranking[i].star);
+        mgResultBoard_CoinSet(obj, i, mgResultBoard_Ranking[i].coin);
     }
 }
 
-extern s16 D_8010AE72_mgresultboard;
-extern s16 D_8010AE76_mgresultboard;
-void func_80109F30_mgresultboard(s16 model, s16 index, s16 motion);
+extern s16 mgResultBoard_DigitColorMotion1;
+extern s16 mgResultBoard_DigitColorMotion3;
+void mgResultBoard_DigitMotionSet(s16 model, s16 index, s16 motion);
 
-void func_80108C60_mgresultboard(omObjData *obj) {
+// Advance the digit pairs.
+void mgResultBoard_DigitAnimate(omObjData *obj) {
     s16 model;
     s16 a;
     s16 b;
@@ -338,46 +340,46 @@ void func_80108C60_mgresultboard(omObjData *obj) {
 
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 5; i++) {
-            b = D_8010AEA8_mgresultboard[j][i].unk08;
-            a = D_8010AEA8_mgresultboard[j][i].unk06;
+            b = mgResultBoard_DigitCell[j][i].back;
+            a = mgResultBoard_DigitCell[j][i].front;
             model = obj->model[a + 1];
             cur = HmfModelData[model].unk40;
             len = D_800CCF58_main[HmfModelData[model].unk02].unk02;
-            switch ((s8)D_8010AEA8_mgresultboard[j][i].active) {
+            switch ((s8)mgResultBoard_DigitCell[j][i].state) {
                 case 1:
                     if (a >= 0) {
                         Hu3DMotionAttrChange(model, 1, 0);
                         Hu3DModelAttrChange(obj->model[a + 1], 4, 0);
-                        Hu3DMotionSpeedSet(obj->model[a + 1], D_8010AAF4_mgresultboard);
+                        Hu3DMotionSpeedSet(obj->model[a + 1], mgResultBoard_Speed);
                     }
                     if (b >= 0) {
                         Hu3DMotionAttrChange(obj->model[b + 1], 1, 0);
                         Hu3DModelAttrChange(obj->model[b + 1], 4, 0);
-                        Hu3DMotionSpeedSet(obj->model[b + 1], D_8010AAF4_mgresultboard);
+                        Hu3DMotionSpeedSet(obj->model[b + 1], mgResultBoard_Speed);
                     }
-                    if (D_8010AEA8_mgresultboard[j][i].timer >= 0) {
+                    if (mgResultBoard_DigitCell[j][i].nextValue >= 0) {
                         if (cur >= len) {
-                            HmfAnimBankSet((s16)D_8010ADD0_mgresultboard[b], D_8010AEA8_mgresultboard[j][i].timer);
-                            D_8010AEA8_mgresultboard[j][i].value = D_8010AEA8_mgresultboard[j][i].timer;
-                            D_8010AEA8_mgresultboard[j][i].timer = -1;
+                            HmfAnimBankSet((s16)mgResultBoard_DigitMotion[b], mgResultBoard_DigitCell[j][i].nextValue);
+                            mgResultBoard_DigitCell[j][i].value = mgResultBoard_DigitCell[j][i].nextValue;
+                            mgResultBoard_DigitCell[j][i].nextValue = -1;
                             if (a >= 0) {
                                 Hu3DMotionTimeSet(obj->model[a + 1], 0.0f);
                             }
                             if (b >= 0) {
                                 Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
                             }
-                            tmp = D_8010AEA8_mgresultboard[j][i].unk06;
-                            D_8010AEA8_mgresultboard[j][i].unk06 = D_8010AEA8_mgresultboard[j][i].unk08;
-                            D_8010AEA8_mgresultboard[j][i].unk08 = tmp;
-                            if (D_8010AEA8_mgresultboard[j][i].unk0A == 0) {
-                                func_80109F30_mgresultboard(obj->model[b + 1], D_8010ADD0_mgresultboard[b], D_8010AE72_mgresultboard);
+                            tmp = mgResultBoard_DigitCell[j][i].front;
+                            mgResultBoard_DigitCell[j][i].front = mgResultBoard_DigitCell[j][i].back;
+                            mgResultBoard_DigitCell[j][i].back = tmp;
+                            if (mgResultBoard_DigitCell[j][i].gainF == 0) {
+                                mgResultBoard_DigitMotionSet(obj->model[b + 1], mgResultBoard_DigitMotion[b], mgResultBoard_DigitColorMotion1);
                             } else {
-                                func_80109F30_mgresultboard(obj->model[b + 1], D_8010ADD0_mgresultboard[b], D_8010AE76_mgresultboard);
+                                mgResultBoard_DigitMotionSet(obj->model[b + 1], mgResultBoard_DigitMotion[b], mgResultBoard_DigitColorMotion3);
                             }
                         }
                         break;
                     }
-                    D_8010AEA8_mgresultboard[j][i].active = 0;
+                    mgResultBoard_DigitCell[j][i].state = 0;
                 case 0:
                     if (cur >= len) {
                         if (b >= 0) {
@@ -386,7 +388,7 @@ void func_80108C60_mgresultboard(omObjData *obj) {
                             Hu3DModelAttrChange(obj->model[b + 1], 4, 4);
                         }
                         if (a >= 0) {
-                            HmfAnimBankSet((s16)D_8010ADD0_mgresultboard[a], D_8010AEA8_mgresultboard[j][i].value);
+                            HmfAnimBankSet((s16)mgResultBoard_DigitMotion[a], mgResultBoard_DigitCell[j][i].value);
                             Hu3DMotionTimeSet(obj->model[a + 1], len);
                             Hu3DMotionAttrChange(obj->model[a + 1], 1, 1);
                         }
@@ -397,43 +399,46 @@ void func_80108C60_mgresultboard(omObjData *obj) {
     }
 }
 
-void func_8010913C_mgresultboard(void) {
+// Nothing to free.
+void mgResultBoard_DigitKill(void) {
 }
 
-extern const u16 D_8010AD58_mgresultboard[][5];
+extern const u16 mgResultBoard_DigitCellList[][5];
 
-void func_80109144_mgresultboard(void) {
+// Reset the digit pairs.
+void mgResultBoard_DigitInit(void) {
     s8 i;
     s8 j;
     u16 x;
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 2; j++) {
-            D_8010AEA8_mgresultboard[i][j].active = 0;
-            D_8010AEA8_mgresultboard[i][j].value = 0;
-            D_8010AEA8_mgresultboard[i][j].timer = -1;
-            x = D_8010AD58_mgresultboard[i][j];
-            D_8010AEA8_mgresultboard[i][j].unk06 = x;
-            D_8010AEA8_mgresultboard[i][j].unk08 = x + 20;
-            D_8010AEA8_mgresultboard[i][j].unk0A = 0;
+            mgResultBoard_DigitCell[i][j].state = 0;
+            mgResultBoard_DigitCell[i][j].value = 0;
+            mgResultBoard_DigitCell[i][j].nextValue = -1;
+            x = mgResultBoard_DigitCellList[i][j];
+            mgResultBoard_DigitCell[i][j].front = x;
+            mgResultBoard_DigitCell[i][j].back = x + 20;
+            mgResultBoard_DigitCell[i][j].gainF = 0;
         }
         for (; j < 5; j++) {
-            D_8010AEA8_mgresultboard[i][j].active = 0;
-            D_8010AEA8_mgresultboard[i][j].value = 0;
-            D_8010AEA8_mgresultboard[i][j].timer = -1;
-            x = D_8010AD58_mgresultboard[i][j];
-            D_8010AEA8_mgresultboard[i][j].unk06 = x;
-            D_8010AEA8_mgresultboard[i][j].unk08 = x + 20;
-            D_8010AEA8_mgresultboard[i][j].unk0A = 0;
+            mgResultBoard_DigitCell[i][j].state = 0;
+            mgResultBoard_DigitCell[i][j].value = 0;
+            mgResultBoard_DigitCell[i][j].nextValue = -1;
+            x = mgResultBoard_DigitCellList[i][j];
+            mgResultBoard_DigitCell[i][j].front = x;
+            mgResultBoard_DigitCell[i][j].back = x + 20;
+            mgResultBoard_DigitCell[i][j].gainF = 0;
         }
     }
 }
 
-s32 func_801092E0_mgresultboard(omObjData *obj, s8 row, s16 n) {
+// Turn a row's two star digits (leading zero blank).
+s32 mgResultBoard_StarTurn(omObjData *obj, s8 row, s16 n) {
     s16 d[2];
     s8 i;
 
-    if (D_8010AEA8_mgresultboard[row][0].timer >= 0) {
+    if (mgResultBoard_DigitCell[row][0].nextValue >= 0) {
         return 0;
     }
     if (n >= 100) {
@@ -448,20 +453,21 @@ s32 func_801092E0_mgresultboard(omObjData *obj, s8 row, s16 n) {
         d[0] = 11;
     }
     for (i = 0; i < 2; i++) {
-        D_8010AEA8_mgresultboard[row][i].timer = d[i];
-        if (D_8010AEA8_mgresultboard[row][i].unk08 >= 0) {
-            Hu3DModelAttrChange(obj->model[D_8010AEA8_mgresultboard[row][i].unk08 + 1], 4, 0);
+        mgResultBoard_DigitCell[row][i].nextValue = d[i];
+        if (mgResultBoard_DigitCell[row][i].back >= 0) {
+            Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i].back + 1], 4, 0);
         }
-        D_8010AEA8_mgresultboard[row][i].active = 1;
+        mgResultBoard_DigitCell[row][i].state = 1;
     }
     return 1;
 }
 
-s32 func_80109498_mgresultboard(omObjData *obj, s8 row, s16 n) {
+// As above with the other blank motion. Unused.
+s32 mgResultBoard_StarGainTurn(omObjData *obj, s8 row, s16 n) {
     s16 d[2];
     s8 i;
 
-    if (D_8010AEA8_mgresultboard[row][0].timer >= 0) {
+    if (mgResultBoard_DigitCell[row][0].nextValue >= 0) {
         return 0;
     }
     if (n >= 100) {
@@ -476,37 +482,40 @@ s32 func_80109498_mgresultboard(omObjData *obj, s8 row, s16 n) {
         d[0] = 10;
     }
     for (i = 0; i < 2; i++) {
-        D_8010AEA8_mgresultboard[row][i].timer = d[i];
-        if (D_8010AEA8_mgresultboard[row][i].unk08 >= 0) {
-            Hu3DModelAttrChange(obj->model[D_8010AEA8_mgresultboard[row][i].unk08 + 1], 4, 0);
+        mgResultBoard_DigitCell[row][i].nextValue = d[i];
+        if (mgResultBoard_DigitCell[row][i].back >= 0) {
+            Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i].back + 1], 4, 0);
         }
-        D_8010AEA8_mgresultboard[row][i].active = 1;
+        mgResultBoard_DigitCell[row][i].state = 1;
     }
     return 1;
 }
 
-s32 func_80109650_mgresultboard(s32 unused, s8 row) {
+// Stop animating a row's star digits. Unused.
+s32 mgResultBoard_StarStop(s32 unused, s8 row) {
     s8 i;
 
-    if (D_8010AEA8_mgresultboard[row][0].timer >= 0) {
+    if (mgResultBoard_DigitCell[row][0].nextValue >= 0) {
         return 0;
     }
     for (i = 0; i < 2; i++) {
-        D_8010AEA8_mgresultboard[row][i].active = 0;
+        mgResultBoard_DigitCell[row][i].state = 0;
     }
     return 1;
 }
 
-s32 func_801096E0_mgresultboard(omObjData *obj, s8 row) {
+// Animate a row's star digits again. Unused.
+s32 mgResultBoard_StarStart(omObjData *obj, s8 row) {
     s8 i;
 
     for (i = 0; i < 2; i++) {
-        D_8010AEA8_mgresultboard[row][i].active = 1;
+        mgResultBoard_DigitCell[row][i].state = 1;
     }
     return 1;
 }
 
-s32 func_80109744_mgresultboard(omObjData *obj, s8 row, s16 n) {
+// Set a row's star digits without turning.
+s32 mgResultBoard_StarSet(omObjData *obj, s8 row, s16 n) {
     s16 d[2];
     s8 i;
 
@@ -522,18 +531,19 @@ s32 func_80109744_mgresultboard(omObjData *obj, s8 row, s16 n) {
         d[0] = 11;
     }
     for (i = 0; i < 2; i++) {
-        D_8010AEA8_mgresultboard[row][i].value = d[i];
-        D_8010AEA8_mgresultboard[row][i].timer = -1;
-        D_8010AEA8_mgresultboard[row][i].active = 0;
+        mgResultBoard_DigitCell[row][i].value = d[i];
+        mgResultBoard_DigitCell[row][i].nextValue = -1;
+        mgResultBoard_DigitCell[row][i].state = 0;
     }
     return 1;
 }
 
-s32 func_80109878_mgresultboard(omObjData *obj, s8 row, s16 n) {
+// Turn a row's three coin digits.
+s32 mgResultBoard_CoinTurn(omObjData *obj, s8 row, s16 n) {
     s16 d[3];
     s8 i;
 
-    if (D_8010AEA8_mgresultboard[row][2].timer >= 0) {
+    if (mgResultBoard_DigitCell[row][2].nextValue >= 0) {
         return 0;
     }
     if (n >= 1000) {
@@ -549,21 +559,22 @@ s32 func_80109878_mgresultboard(omObjData *obj, s8 row, s16 n) {
         d[0] = 11;
     }
     for (i = 0; i < 3; i++) {
-        D_8010AEA8_mgresultboard[row][i + 2].timer = d[i];
-        D_8010AEA8_mgresultboard[row][i + 2].active = 1;
-        if (D_8010AEA8_mgresultboard[row][i + 2].unk08 >= 0) {
-            Hu3DModelAttrChange(obj->model[D_8010AEA8_mgresultboard[row][i + 2].unk08 + 1], 4, 0);
+        mgResultBoard_DigitCell[row][i + 2].nextValue = d[i];
+        mgResultBoard_DigitCell[row][i + 2].state = 1;
+        if (mgResultBoard_DigitCell[row][i + 2].back >= 0) {
+            Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i + 2].back + 1], 4, 0);
         }
-        D_8010AEA8_mgresultboard[row][i + 2].unk0A = 0;
+        mgResultBoard_DigitCell[row][i + 2].gainF = 0;
     }
     return 1;
 }
 
-s32 func_80109A90_mgresultboard(omObjData *obj, s8 row, s16 n) {
+// Turn a row's three coin digits in the gain colour.
+s32 mgResultBoard_CoinGainTurn(omObjData *obj, s8 row, s16 n) {
     s16 d[3];
     s8 i;
 
-    if (D_8010AEA8_mgresultboard[row][2].timer >= 0) {
+    if (mgResultBoard_DigitCell[row][2].nextValue >= 0) {
         return 0;
     }
     if (n >= 1000) {
@@ -579,38 +590,41 @@ s32 func_80109A90_mgresultboard(omObjData *obj, s8 row, s16 n) {
         d[0] = 10;
     }
     for (i = 0; i < 3; i++) {
-        D_8010AEA8_mgresultboard[row][i + 2].timer = d[i];
-        D_8010AEA8_mgresultboard[row][i + 2].active = 1;
-        if (D_8010AEA8_mgresultboard[row][i + 2].unk08 >= 0) {
-            Hu3DModelAttrChange(obj->model[D_8010AEA8_mgresultboard[row][i + 2].unk08 + 1], 4, 0);
+        mgResultBoard_DigitCell[row][i + 2].nextValue = d[i];
+        mgResultBoard_DigitCell[row][i + 2].state = 1;
+        if (mgResultBoard_DigitCell[row][i + 2].back >= 0) {
+            Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i + 2].back + 1], 4, 0);
         }
-        D_8010AEA8_mgresultboard[row][i + 2].unk0A = 1;
+        mgResultBoard_DigitCell[row][i + 2].gainF = 1;
     }
     return 1;
 }
 
-s32 func_80109CB0_mgresultboard(omObjData *obj, s8 row) {
+// Stop animating a row's coin digits. Unused.
+s32 mgResultBoard_CoinStop(omObjData *obj, s8 row) {
     s8 i;
 
-    if (D_8010AEA8_mgresultboard[row][2].timer >= 0) {
+    if (mgResultBoard_DigitCell[row][2].nextValue >= 0) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        D_8010AEA8_mgresultboard[row][i + 2].active = 0;
+        mgResultBoard_DigitCell[row][i + 2].state = 0;
     }
     return 1;
 }
 
-s32 func_80109D44_mgresultboard(omObjData *obj, s8 row) {
+// Animate a row's coin digits again. Unused.
+s32 mgResultBoard_CoinStart(omObjData *obj, s8 row) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        D_8010AEA8_mgresultboard[row][i + 2].active = 1;
+        mgResultBoard_DigitCell[row][i + 2].state = 1;
     }
     return 1;
 }
 
-s32 func_80109DAC_mgresultboard(omObjData *obj, s8 row, s16 n) {
+// Set a row's coin digits without turning.
+s32 mgResultBoard_CoinSet(omObjData *obj, s8 row, s16 n) {
     s16 d[3];
     s8 i;
 
@@ -627,14 +641,15 @@ s32 func_80109DAC_mgresultboard(omObjData *obj, s8 row, s16 n) {
         d[0] = 11;
     }
     for (i = 0; i < 3; i++) {
-        D_8010AEA8_mgresultboard[row][i + 2].value = d[i];
-        D_8010AEA8_mgresultboard[row][i + 2].timer = -1;
-        D_8010AEA8_mgresultboard[row][i + 2].active = 0;
+        mgResultBoard_DigitCell[row][i + 2].value = d[i];
+        mgResultBoard_DigitCell[row][i + 2].nextValue = -1;
+        mgResultBoard_DigitCell[row][i + 2].state = 0;
     }
     return 1;
 }
 
-void func_80109F30_mgresultboard(s16 model, s16 index, s16 motion) {
+// Change a digit model's face motion, or stop it with -1.
+void mgResultBoard_DigitMotionSet(s16 model, s16 index, s16 motion) {
     MotionLinkWork *work;
 
     if (index >= 0) {
@@ -648,4 +663,4 @@ void func_80109F30_mgresultboard(s16 model, s16 index, s16 motion) {
     }
 }
 
-const u16 D_8010AD58_mgresultboard[][5] = { { 0, 1, 8, 9, 10 }, { 2, 3, 11, 12, 13 }, { 4, 5, 14, 15, 16 }, { 6, 7, 17, 18, 19 } };
+const u16 mgResultBoard_DigitCellList[][5] = { { 0, 1, 8, 9, 10 }, { 2, 3, 11, 12, 13 }, { 4, 5, 14, 15, 16 }, { 6, 7, 17, 18, 19 } };

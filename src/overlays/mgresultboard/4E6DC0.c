@@ -1,68 +1,60 @@
 #include "common.h"
 #include "../ovl_80_shared_board/105D50.h"
+#include "mgResultBoard.h"
 
-typedef struct PlayerResult {
-    /* 0x00 */ s8 idx;
-    /* 0x01 */ s8 unk_01;
-    /* 0x02 */ s8 unk_02;
-    /* 0x03 */ s8 unk_03;
-    /* 0x04 */ s16 score;
-    /* 0x06 */ s16 coin;
-    /* 0x08 */ s16 gameCoin;
-    /* 0x0A */ s16 bonusCoin;
-} PlayerResult; // sizeof 0x0C
-extern PlayerResult D_8010B018_mgresultboard[4];
-extern PlayerResult D_8010B048_mgresultboard[4];
-extern s8 D_8010AAFC_mgresultboard;
+extern MgResultRank mgResultBoard_OldRanking[4];
+extern MgResultRank mgResultBoard_Ranking[4];
+extern s8 mgResultBoard_ExitF;
 
 void espTPLvlSet(u16, u8);
 void espAttrSet(u16, u16);
 void espColorSet(u16, u8, u8, u8);
-void func_8010705C_mgresultboard(Gfx **, s32, s32);
-void func_80107B40_mgresultboard(void);
-void func_80107D00_mgresultboard(void);
-void func_80108700_mgresultboard(void);
-void func_8010A000_mgresultboard(void);
-void func_8010A930_mgresultboard(void);
-void func_80105C08_mgresultboard(void);
-void func_80105CE8_mgresultboard(omObjData *);
-void func_80106DE8_mgresultboard(void);
-void func_80106F40_mgresultboard(omObjData *);
-void func_80106FC8_mgresultboard(void);
-void func_80107188_mgresultboard(void);
-void func_80107234_mgresultboard(void);
+void mgResultBoard_DimDraw(Gfx **, s32, s32);
+void mgResultBoard_CoinIconProc(void);
+void mgResultBoard_FaceProc(void);
+void mgResultBoard_DigitProc(void);
+void mgResultBoard_PlaceProc(void);
+void mgResultBoard_StarIconProc(void);
+void mgResultBoard_SceneStart(void);
+void mgResultBoard_ResultsUpdate(omObjData *);
+void mgResultBoard_CameraInit(void);
+void mgResultBoard_ExitCheck(omObjData *);
+void mgResultBoard_BackInit(void);
+void mgResultBoard_FrameSpriteCreate(void);
+void mgResultBoard_RankingMake(void);
 void MBBackDataInit(u32);
 void MBBackCreate(s32, s32);
-void func_80107024_mgresultboard(void);
-extern const s32 D_8010AD0C_mgresultboard[];
+void mgResultBoard_DimCreate(void);
+extern const s32 mgResultBoard_BackList[];
 void MBBackClose(void);
 void MBBackKill(void);
-s32 func_80106A80_mgresultboard(s8);
-s32 func_80106C80_mgresultboard(s8);
-s32 func_80106D50_mgresultboard(s32, s32);
-s32 func_80106D88_mgresultboard(s32, s16);
-s32 func_80106DB8_mgresultboard(s8, s16);
-void func_80107650_mgresultboard(s32);
-void func_80107800_mgresultboard(s32);
-void func_801079B0_mgresultboard(s32);
-void func_80107A58_mgresultboard(void);
-s32 func_80109A90_mgresultboard(s32, s8, s16);
+s32 mgResultBoard_RowSpin(s8);
+s32 mgResultBoard_RowShow(s8);
+s32 mgResultBoard_PlaceShow(s32, s32);
+s32 mgResultBoard_CoinGainShow(s32, s16);
+s32 mgResultBoard_CoinTotalShow(s8, s16);
+void mgResultBoard_RowDim(s32);
+void mgResultBoard_RowLight(s32);
+void mgResultBoard_CountSoundStart(s32);
+void mgResultBoard_CountSoundStop(void);
+s32 mgResultBoard_CoinGainTurn(s32, s8, s16);
 
 typedef struct Unk {
     s32 unk_00;
 } Unk;
 
-extern Unk D_8010AEA0_mgresultboard; // unknown size
-extern u32 D_8010AAF0_mgresultboard;
-extern f32 D_8010AAF4_mgresultboard;
-extern s32 D_8010AAF8_mgresultboard;
-extern s32 D_8010AD90_mgresultboard;
-extern s8 D_8010AD94_mgresultboard;
-s32 func_8010A864_mgresultboard(omObjData *, s8, s8); /* extern */
-extern omObjData *D_8010AFE0_mgresultboard;
+extern Unk mgResultBoard_DigitObj; // unknown size
+extern u32 mgResultBoard_State;
+extern f32 mgResultBoard_Speed;
+extern s32 mgResultBoard_StartF;
+extern s32 mgResultBoard_Timer;
+extern s8 mgResultBoard_Counter;
+s32 mgResultBoard_PlaceTurn(omObjData *, s8, s8); /* extern */
+extern omObjData *mgResultBoard_PlaceObj;
 
 // updates mg star coins on results scene load
-void func_801059A0_mgresultboard(void) {
+// Set up the views, add up the coins won and start the scene.
+void mgResultBoard_OverlayMain(void) {
     omObjData *obj;
     s32 minigameType;
     s8 i;
@@ -90,37 +82,39 @@ void func_801059A0_mgresultboard(void) {
         }
     }
 
-    func_80107234_mgresultboard();
-    omAddPrcObj(func_80105C08_mgresultboard, 0x1001, 0x2000, 0);
-    omAddObj(0, 0, 0, -1, func_80105CE8_mgresultboard);
-    omAddObj(0, 0, 0, -1, func_80106F40_mgresultboard);
-    func_80106FC8_mgresultboard();
-    func_80107188_mgresultboard();
-    func_80106DE8_mgresultboard();
+    mgResultBoard_RankingMake();
+    omAddPrcObj(mgResultBoard_SceneStart, 0x1001, 0x2000, 0);
+    omAddObj(0, 0, 0, -1, mgResultBoard_ResultsUpdate);
+    omAddObj(0, 0, 0, -1, mgResultBoard_ExitCheck);
+    mgResultBoard_BackInit();
+    mgResultBoard_FrameSpriteCreate();
+    mgResultBoard_CameraInit();
 }
 
-void func_80105C08_mgresultboard(void) {
-    D_8010AAF8_mgresultboard = 0;
+// Process: start the model processes and fill in the rows.
+void mgResultBoard_SceneStart(void) {
+    mgResultBoard_StartF = 0;
     HuPrcSleep(2);
-    omAddPrcObj(func_8010A000_mgresultboard, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80107D00_mgresultboard, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80107B40_mgresultboard, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_8010A930_mgresultboard, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80108700_mgresultboard, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultBoard_PlaceProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultBoard_FaceProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultBoard_CoinIconProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultBoard_StarIconProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultBoard_DigitProc, 0x1001, 0x2000, 0);
     HuPrcVSleep();
-    func_80106C80_mgresultboard(0);
-    func_80106C80_mgresultboard(1);
-    func_80106C80_mgresultboard(2);
-    func_80106C80_mgresultboard(3);
-    D_8010AAF8_mgresultboard = 1;
+    mgResultBoard_RowShow(0);
+    mgResultBoard_RowShow(1);
+    mgResultBoard_RowShow(2);
+    mgResultBoard_RowShow(3);
+    mgResultBoard_StartF = 1;
     while (1) {
         HuPrcVSleep();
     }
 }
 
 // main state machine behind scoreboard and how it animates
-void func_80105CE8_mgresultboard(omObjData *arg0) {
-    PlayerResult *temp_v0_13;
+// Count the coins, add them to the totals and reorder the rows.
+void mgResultBoard_ResultsUpdate(omObjData *arg0) {
+    MgResultRank *temp_v0_13;
     s32 coinTotal;
     s32 currentCoin;
     s16 var_a1;
@@ -132,79 +126,79 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
     s32 var_s5;
     u32 state;
     s32 var_v1_3;
-    PlayerResult *temp_a0_5;
+    MgResultRank *temp_a0_5;
     s8 i;
     s8 playerIdx;
 
     var_s5 = 0;
-    state = D_8010AAF0_mgresultboard;
+    state = mgResultBoard_State;
     var_s3 = 0;
 
     switch (state) {
         case 0:
             HuAudSeqPlay(0x14);
-            D_8010AD90_mgresultboard = 0;
+            mgResultBoard_Timer = 0;
             state++;
             break;
         case 1:
-            if (D_8010AAF8_mgresultboard == 1) {
+            if (mgResultBoard_StartF == 1) {
                 WipeCreateIn(0xFF, 0x10);
                 state++;
             }
             break;
         case 2:
-            D_8010AD90_mgresultboard++;
-            if (D_8010AD90_mgresultboard >= 0x14) {
-                D_8010AD94_mgresultboard = 0;
-                D_8010AD90_mgresultboard = 0;
+            mgResultBoard_Timer++;
+            if (mgResultBoard_Timer >= 0x14) {
+                mgResultBoard_Counter = 0;
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
         case 3:
-            D_8010AD90_mgresultboard++;
-            if (D_8010AD90_mgresultboard >= ((s32)(40.0f / D_8010AAF4_mgresultboard) + (s32)(15.0f / D_8010AAF4_mgresultboard))) {
-                D_8010AD90_mgresultboard = 0;
-                D_8010AD94_mgresultboard = 0;
+            mgResultBoard_Timer++;
+            if (mgResultBoard_Timer >= ((s32)(40.0f / mgResultBoard_Speed) + (s32)(15.0f / mgResultBoard_Speed))) {
+                mgResultBoard_Timer = 0;
+                mgResultBoard_Counter = 0;
                 state++;
             }
             break;
         case 4:
-            D_8010AD94_mgresultboard = 0;
+            mgResultBoard_Counter = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                coinTotal = GwPlayer[D_8010B048_mgresultboard[i].idx].bonusCoin;
-                coinTotal += GwPlayer[D_8010B048_mgresultboard[i].idx].gameCoin;
+                coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin;
+                coinTotal += GwPlayer[mgResultBoard_Ranking[i].playerNo].gameCoin;
                 if (coinTotal <= 0) {
-                    D_8010AD94_mgresultboard++;
+                    mgResultBoard_Counter++;
                 }
             }
 
-            if (D_8010AD94_mgresultboard >= 4) {
-                D_8010AD90_mgresultboard = 0;
+            if (mgResultBoard_Counter >= 4) {
+                mgResultBoard_Timer = 0;
                 state = 0x10;
             } else {
-                D_8010AD94_mgresultboard = 0;
-                D_8010AD90_mgresultboard = 0;
+                mgResultBoard_Counter = 0;
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
         case 5:
             var_s3 = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                playerIdx = D_8010B048_mgresultboard[i].idx;
+                playerIdx = mgResultBoard_Ranking[i].playerNo;
                 coinTotal = GwPlayer[playerIdx].gameCoin;
                 coinTotal += GwPlayer[playerIdx].bonusCoin;
                 if (coinTotal > 0) {
                     var_s5++;
-                    var_s3 = func_80106D88_mgresultboard(i, ((((rand8()) << 8) | (rand8())) % 1000));
-                    func_80107800_mgresultboard(i);
+                    var_s3 = mgResultBoard_CoinGainShow(i, ((((rand8()) << 8) | (rand8())) % 1000));
+                    mgResultBoard_RowLight(i);
                 } else {
-                    func_80107650_mgresultboard(i);
+                    mgResultBoard_RowDim(i);
                 }
             }
 
             if (var_s3 == 1) {
-                if (++D_8010AD90_mgresultboard >= 2) {
-                    D_8010AD90_mgresultboard = 0;
+                if (++mgResultBoard_Timer >= 2) {
+                    mgResultBoard_Timer = 0;
                     state++;
                 }
             }
@@ -212,56 +206,56 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
         case 6:
             var_s3 = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                coinTotal = GwPlayer[D_8010B048_mgresultboard[i].idx].gameCoin;
-                coinTotal += GwPlayer[D_8010B048_mgresultboard[i].idx].bonusCoin;
+                coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].gameCoin;
+                coinTotal += GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin;
                 if (coinTotal > 0) {
-                    var_s3 = func_80106D88_mgresultboard(i, coinTotal);
-                    func_80107800_mgresultboard(i);
+                    var_s3 = mgResultBoard_CoinGainShow(i, coinTotal);
+                    mgResultBoard_RowLight(i);
                     var_s5++;
                 } else {
-                    func_80107650_mgresultboard(i);
+                    mgResultBoard_RowDim(i);
                 }
             }
 
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                coinTotal = GwPlayer[D_8010B048_mgresultboard[i].idx].bonusCoin;
+                coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin;
                 if (coinTotal >= 10) {
-                    func_80106D50_mgresultboard(i, 4);
+                    mgResultBoard_PlaceShow(i, 4);
                     var_s5++;
                 }
             }
             if (var_s3 == 1) {
-                D_8010AD90_mgresultboard = 0;
+                mgResultBoard_Timer = 0;
                 state++;
             }
 
             break;
         case 7:
-            D_8010AD90_mgresultboard++;
-            if (!(D_8010AD90_mgresultboard < ((s32)(40.0f / D_8010AAF4_mgresultboard) + (s32)(15.0f / D_8010AAF4_mgresultboard)))) {
-                D_8010AD90_mgresultboard = 0;
+            mgResultBoard_Timer++;
+            if (!(mgResultBoard_Timer < ((s32)(40.0f / mgResultBoard_Speed) + (s32)(15.0f / mgResultBoard_Speed)))) {
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
         case 8:
             var_s3 = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                coinTotal = GwPlayer[D_8010B048_mgresultboard[i].idx].gameCoin;
-                coinTotal += GwPlayer[D_8010B048_mgresultboard[i].idx].bonusCoin;
+                coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].gameCoin;
+                coinTotal += GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin;
                 if (coinTotal > 0) {
                     var_s5++;
-                    var_s3 = func_80106DB8_mgresultboard(i, ((((rand8()) << 8) | (rand8())) % 1000));
-                    func_80107800_mgresultboard(i);
+                    var_s3 = mgResultBoard_CoinTotalShow(i, ((((rand8()) << 8) | (rand8())) % 1000));
+                    mgResultBoard_RowLight(i);
 
                 } else {
-                    func_80107650_mgresultboard(i);
+                    mgResultBoard_RowDim(i);
                 }
             }
 
             if (var_s3 == 1) {
-                D_8010AD90_mgresultboard++;
-                if (D_8010AD90_mgresultboard >= 2) {
-                    D_8010AD90_mgresultboard = 0;
+                mgResultBoard_Timer++;
+                if (mgResultBoard_Timer >= 2) {
+                    mgResultBoard_Timer = 0;
                     state++;
                 }
                 break;
@@ -270,33 +264,33 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
         case 9:
             var_s3 = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                currentCoin = GwPlayer[D_8010B048_mgresultboard[i].idx].coin;
-                coinTotal = GwPlayer[D_8010B048_mgresultboard[i].idx].gameCoin;
-                if ((coinTotal += GwPlayer[D_8010B048_mgresultboard[i].idx].bonusCoin) > 0) {
-                    var_s3 = func_80106DB8_mgresultboard(i, currentCoin + coinTotal);
-                    func_80107800_mgresultboard(i);
+                currentCoin = GwPlayer[mgResultBoard_Ranking[i].playerNo].coin;
+                coinTotal = GwPlayer[mgResultBoard_Ranking[i].playerNo].gameCoin;
+                if ((coinTotal += GwPlayer[mgResultBoard_Ranking[i].playerNo].bonusCoin) > 0) {
+                    var_s3 = mgResultBoard_CoinTotalShow(i, currentCoin + coinTotal);
+                    mgResultBoard_RowLight(i);
                     var_s5++;
                 } else {
-                    func_80107650_mgresultboard(i);
+                    mgResultBoard_RowDim(i);
                 }
             }
 
             if (var_s3 == 1) {
-                D_8010AD90_mgresultboard = 0;
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
         case 10:
-            D_8010AD90_mgresultboard++;
-            if (!(D_8010AD90_mgresultboard < ((s32)(40.0f / D_8010AAF4_mgresultboard) + (s32)(15.0f / D_8010AAF4_mgresultboard)))) {
-                D_8010AD90_mgresultboard = 0;
+            mgResultBoard_Timer++;
+            if (!(mgResultBoard_Timer < ((s32)(40.0f / mgResultBoard_Speed) + (s32)(15.0f / mgResultBoard_Speed)))) {
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
         case 11:
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                D_8010B018_mgresultboard[i] = D_8010B048_mgresultboard[i];
-                playerIdx = D_8010B048_mgresultboard[i].idx;
+                mgResultBoard_OldRanking[i] = mgResultBoard_Ranking[i];
+                playerIdx = mgResultBoard_Ranking[i].playerNo;
                 currentCoin = GwPlayer[playerIdx].coin;
                 coinTotal = GwPlayer[playerIdx].gameCoin;
                 coinTotal += GwPlayer[playerIdx].bonusCoin;
@@ -310,29 +304,29 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
                 GwPlayer[playerIdx].bonusCoin = 0;
             }
             state++;
-            func_80107234_mgresultboard();
+            mgResultBoard_RankingMake();
             break;
         case 12:
-            D_8010AD94_mgresultboard = 0;
+            mgResultBoard_Counter = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
                 var_a0 = 0;
-                if (D_8010B048_mgresultboard[i].unk_01 != D_8010B018_mgresultboard[i].unk_01) {
-                    D_8010AD94_mgresultboard++;
+                if (mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place) {
+                    mgResultBoard_Counter++;
                     var_a0 = 1;
                 }
 
-                if (D_8010B048_mgresultboard[i].idx != D_8010B018_mgresultboard[i].idx) {
-                    D_8010AD94_mgresultboard++;
+                if (mgResultBoard_Ranking[i].playerNo != mgResultBoard_OldRanking[i].playerNo) {
+                    mgResultBoard_Counter++;
                     var_a0++;
                 }
 
-                if (D_8010B018_mgresultboard[i].bonusCoin >= 10) {
-                    D_8010AD94_mgresultboard++;
+                if (mgResultBoard_OldRanking[i].bonusCoin >= 10) {
+                    mgResultBoard_Counter++;
                     var_a0++;
                 }
 
                 if (var_a0 > 0) {
-                    playerIdx = D_8010B048_mgresultboard[i].idx; //??? why does this help so much
+                    playerIdx = mgResultBoard_Ranking[i].playerNo; //??? why does this help so much
                     if (GwPlayer[playerIdx].stat & 1) {
                         continue;
                     } else {
@@ -341,76 +335,76 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
                 }
             }
 
-            if (D_8010AD94_mgresultboard == 0) {
-                D_8010AD90_mgresultboard = 0;
+            if (mgResultBoard_Counter == 0) {
+                mgResultBoard_Timer = 0;
                 state = 0xF;
             } else {
-                D_8010AD94_mgresultboard = 0;
+                mgResultBoard_Counter = 0;
                 state++;
             }
             break;
         case 13:
             var_s3 = 0;
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                var_a1 = D_8010B048_mgresultboard[i].unk_01 != D_8010B018_mgresultboard[i].unk_01;
-                if (D_8010B048_mgresultboard[i].idx != D_8010B018_mgresultboard[i].idx) {
+                var_a1 = mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place;
+                if (mgResultBoard_Ranking[i].playerNo != mgResultBoard_OldRanking[i].playerNo) {
                     var_a1 = 1;
                 }
-                if (D_8010B018_mgresultboard[i].bonusCoin >= 10) {
+                if (mgResultBoard_OldRanking[i].bonusCoin >= 10) {
                     var_a1 = 1;
                 }
                 if (var_a1 == 1) {
-                    var_s3 = func_80106A80_mgresultboard(i);
-                    func_80107800_mgresultboard(i);
+                    var_s3 = mgResultBoard_RowSpin(i);
+                    mgResultBoard_RowLight(i);
                     var_s5 += 1;
                 } else {
-                    func_80107650_mgresultboard(i);
+                    mgResultBoard_RowDim(i);
                 }
             }
 
             if (var_s3 == 1) {
-                D_8010AD94_mgresultboard += 1;
+                mgResultBoard_Counter += 1;
             }
-            if (D_8010AD94_mgresultboard >= 2) {
-                D_8010AD94_mgresultboard = 0;
+            if (mgResultBoard_Counter >= 2) {
+                mgResultBoard_Counter = 0;
                 state++;
             }
             break;
         case 14:
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                var_a1 = D_8010B048_mgresultboard[i].unk_01 != D_8010B018_mgresultboard[i].unk_01;
-                if (D_8010B048_mgresultboard[i].idx != D_8010B018_mgresultboard[i].idx) {
+                var_a1 = mgResultBoard_Ranking[i].place != mgResultBoard_OldRanking[i].place;
+                if (mgResultBoard_Ranking[i].playerNo != mgResultBoard_OldRanking[i].playerNo) {
                     var_a1 = 1;
                 }
-                if (D_8010B018_mgresultboard[i].bonusCoin >= 10) {
+                if (mgResultBoard_OldRanking[i].bonusCoin >= 10) {
                     var_a1 = 1;
                 }
                 if (var_a1 == 1) {
-                    var_s3 = func_80106C80_mgresultboard(i);
-                    func_80107800_mgresultboard(i);
+                    var_s3 = mgResultBoard_RowShow(i);
+                    mgResultBoard_RowLight(i);
                     var_s5++;
                 }
             }
 
             if (var_s3 == 1) {
-                D_8010AD90_mgresultboard = 0;
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
         case 15:
-            D_8010AD90_mgresultboard++;
-            if (D_8010AD90_mgresultboard >= 30) {
+            mgResultBoard_Timer++;
+            if (mgResultBoard_Timer >= 30) {
                 for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                    func_80107800_mgresultboard(i);
+                    mgResultBoard_RowLight(i);
                 }
-                D_8010AD90_mgresultboard = 0;
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
         case 16:
-            D_8010AD90_mgresultboard++;
-            if (D_8010AD90_mgresultboard >= 40) {
-                D_8010AD90_mgresultboard = 0;
+            mgResultBoard_Timer++;
+            if (mgResultBoard_Timer >= 40) {
+                mgResultBoard_Timer = 0;
                 state++;
             }
             break;
@@ -433,12 +427,12 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
     }
 
     if (var_s5 > 0) {
-        func_801079B0_mgresultboard(var_s5);
+        mgResultBoard_CountSoundStart(var_s5);
     } else {
-        func_80107A58_mgresultboard();
+        mgResultBoard_CountSoundStop();
     }
 
-    D_8010AAF0_mgresultboard = state;
+    mgResultBoard_State = state;
     buttonPressed = 0;
     cpuCount = 0;
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -449,65 +443,71 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
         }
     }
 
-    D_8010AAF4_mgresultboard = ((buttonPressed & 0x8000) || (cpuCount >= 4)) ? 4.0f : 1.0f;
+    mgResultBoard_Speed = ((buttonPressed & 0x8000) || (cpuCount >= 4)) ? 4.0f : 1.0f;
 }
 
-s32 func_80108250_mgresultboard(s32, s32, s8, s8); /* extern */
-s32 func_801092E0_mgresultboard(s32, s32, s16);    /* extern */
-s32 func_80109878_mgresultboard(s32, s32, s16);    /* extern */
-extern s32 D_8010AFA8_mgresultboard;
+s32 mgResultBoard_FaceTurn(s32, s32, s8, s8); /* extern */
+s32 mgResultBoard_StarTurn(s32, s32, s16);    /* extern */
+s32 mgResultBoard_CoinTurn(s32, s32, s16);    /* extern */
+extern s32 mgResultBoard_FaceObj;
 
-s32 func_80106A80_mgresultboard(s8 arg0) {
+// Turn every part of a row, with random values until it has arrived.
+s32 mgResultBoard_RowSpin(s8 arg0) {
     u16 var_s0;
     s32 var_s3;
 
     var_s0 = rand16();
     var_s3 = 0;
 
-    if (func_8010A864_mgresultboard(D_8010AFE0_mgresultboard, arg0, var_s0 & 3) == 1) {
+    if (mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, arg0, var_s0 & 3) == 1) {
         var_s3 = 1;
         var_s0 = rand16();
     }
-    if (func_80108250_mgresultboard(D_8010AFA8_mgresultboard, arg0, D_8010B048_mgresultboard[var_s0 & 3].unk_02, ((var_s0 / 8) % 3)) == 1) {
+    if (mgResultBoard_FaceTurn(mgResultBoard_FaceObj, arg0, mgResultBoard_Ranking[var_s0 & 3].character, ((var_s0 / 8) % 3)) == 1) {
         var_s0 = rand16();
     }
-    if (func_801092E0_mgresultboard(D_8010AEA0_mgresultboard.unk_00, arg0, ((var_s0) % 100)) == 1) {
+    if (mgResultBoard_StarTurn(mgResultBoard_DigitObj.unk_00, arg0, ((var_s0) % 100)) == 1) {
         var_s0 = rand16();
     }
-    if (func_80109878_mgresultboard(D_8010AEA0_mgresultboard.unk_00, arg0, ((var_s0) % 1000)) == 1) {
+    if (mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, arg0, ((var_s0) % 1000)) == 1) {
         rand8();
         rand8();
     }
     return var_s3;
 }
 
-s32 func_80106C80_mgresultboard(s8 arg0) {
+// Turn every part of a row to the player's current values.
+s32 mgResultBoard_RowShow(s8 arg0) {
     s32 temp_s3;
 
-    temp_s3 = func_8010A864_mgresultboard(D_8010AFE0_mgresultboard, arg0, D_8010B048_mgresultboard[arg0].unk_01) == 1;
-    func_80108250_mgresultboard(D_8010AFA8_mgresultboard, arg0, D_8010B048_mgresultboard[arg0].unk_02, D_8010B048_mgresultboard[arg0].unk_03);
-    func_801092E0_mgresultboard(D_8010AEA0_mgresultboard.unk_00, arg0, D_8010B048_mgresultboard[arg0].score);
-    func_80109878_mgresultboard(D_8010AEA0_mgresultboard.unk_00, arg0, D_8010B048_mgresultboard[arg0].coin);
+    temp_s3 = mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, arg0, mgResultBoard_Ranking[arg0].place) == 1;
+    mgResultBoard_FaceTurn(mgResultBoard_FaceObj, arg0, mgResultBoard_Ranking[arg0].character, mgResultBoard_Ranking[arg0].expression);
+    mgResultBoard_StarTurn(mgResultBoard_DigitObj.unk_00, arg0, mgResultBoard_Ranking[arg0].star);
+    mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, arg0, mgResultBoard_Ranking[arg0].coin);
     return temp_s3;
 }
 
-s32 func_80106D50_mgresultboard(s32 arg0, s32 arg1) {
-    if (func_8010A864_mgresultboard(D_8010AFE0_mgresultboard, arg0, arg1) ^ 1) {
+// Turn a row's place to a value.
+s32 mgResultBoard_PlaceShow(s32 arg0, s32 arg1) {
+    if (mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, arg0, arg1) ^ 1) {
         return 0;
     } else {
         return 1;
     }
 }
 
-s32 func_80106D88_mgresultboard(s32 arg0, s16 arg1) {
-    return func_80109A90_mgresultboard(D_8010AEA0_mgresultboard.unk_00, arg0, arg1);
+// Turn a row's coin number to an amount won (other digit colour).
+s32 mgResultBoard_CoinGainShow(s32 arg0, s16 arg1) {
+    return mgResultBoard_CoinGainTurn(mgResultBoard_DigitObj.unk_00, arg0, arg1);
 }
 
-s32 func_80106DB8_mgresultboard(s8 arg0, s16 arg1) {
-    return func_80109878_mgresultboard(D_8010AEA0_mgresultboard.unk_00, arg0, arg1);
+// Turn a row's coin number to a total.
+s32 mgResultBoard_CoinTotalShow(s8 arg0, s16 arg1) {
+    return mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, arg0, arg1);
 }
 
-void func_80106DE8_mgresultboard(void) {
+// Set the four cameras.
+void mgResultBoard_CameraInit(void) {
     f32 fov = 30.0f;
     s8 i;
 
@@ -527,11 +527,12 @@ void func_80106DE8_mgresultboard(void) {
     }
 }
 
-void func_80106F40_mgresultboard(omObjData *arg0) {
+// Leave early if asked to quit.
+void mgResultBoard_ExitCheck(omObjData *arg0) {
     if (D_800D530C_main == 1) {
-        if (D_8010AAFC_mgresultboard == 0) {
+        if (mgResultBoard_ExitF == 0) {
             WipeCreateOut(0, 0x14);
-            D_8010AAFC_mgresultboard = 1;
+            mgResultBoard_ExitF = 1;
             return;
         }
         if (WipeStatGet() == 0) {
@@ -544,24 +545,27 @@ void func_80106F40_mgresultboard(omObjData *arg0) {
     }
 }
 
-void func_80106FC8_mgresultboard(void) {
+// Show the background of the current board and darken it.
+void mgResultBoard_BackInit(void) {
     GW_SYSTEM *system = &GwSystem;
 
     MBBackDataInit((u32)hvq_data_ROM_START);
 
     if (!(system->playMode & 2)) {
-        MBBackCreate(D_8010AD0C_mgresultboard[system->current_board_index], 0);
+        MBBackCreate(mgResultBoard_BackList[system->current_board_index], 0);
     } else {
         MBBackCreate(0x17, 0);
     }
-    func_80107024_mgresultboard();
+    mgResultBoard_DimCreate();
 }
 
-void func_80107024_mgresultboard(void) {
-    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_8010705C_mgresultboard, 2), 1);
+// Add the layer that darkens the background.
+void mgResultBoard_DimCreate(void) {
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, mgResultBoard_DimDraw, 2), 1);
 }
 
-void func_8010705C_mgresultboard(Gfx **dl, s32 arg1, s32 arg2) {
+// Draw a half-transparent black rectangle over the screen.
+void mgResultBoard_DimDraw(Gfx **dl, s32 arg1, s32 arg2) {
     Gfx *gfx = *dl;
 
     gDPPipeSync(gfx++);
@@ -578,7 +582,8 @@ void func_8010705C_mgresultboard(Gfx **dl, s32 arg1, s32 arg2) {
     *dl = gfx;
 }
 
-void func_80107188_mgresultboard(void) {
+// Create the two background sprites.
+void mgResultBoard_FrameSpriteCreate(void) {
     u16 temp_s0;
 
     temp_s0 = InitEspriteSlot(espFileLoad(0x18000A), 0, 0);
@@ -589,12 +594,13 @@ void func_80107188_mgresultboard(void) {
     espPosSet(InitEspriteSlot(espFileLoad(0x180009), 0, 0), 0xA0, 0x20);
 }
 
-extern const u8 D_8010AD24_mgresultboard[];
+extern const u8 mgResultBoard_PlaceExpression[];
 
-void func_80107234_mgresultboard(void) {
+// Sort the players by stars and coins and work out places.
+void mgResultBoard_RankingMake(void) {
     s32 rank[4];
     s32 score[2];
-    PlayerResult temp;
+    MgResultRank temp;
     s32 i;
     s32 j;
     s32 n;
@@ -602,45 +608,45 @@ void func_80107234_mgresultboard(void) {
     s32 count;
 
     for (i = 0; i < 4; i++) {
-        D_8010B048_mgresultboard[i].idx = i;
-        D_8010B048_mgresultboard[i].unk_01 = 0;
-        D_8010B048_mgresultboard[i].unk_03 = 0;
-        D_8010B048_mgresultboard[i].unk_02 = GwPlayer[i].chr;
-        D_8010B048_mgresultboard[i].score = GwPlayer[i].star;
-        D_8010B048_mgresultboard[i].coin = GwPlayer[i].coin;
-        D_8010B048_mgresultboard[i].gameCoin = GwPlayer[i].gameCoin;
-        D_8010B048_mgresultboard[i].gameCoin += GwPlayer[i].bonusCoin;
-        D_8010B048_mgresultboard[i].bonusCoin = GwPlayer[i].bonusCoin;
+        mgResultBoard_Ranking[i].playerNo = i;
+        mgResultBoard_Ranking[i].place = 0;
+        mgResultBoard_Ranking[i].expression = 0;
+        mgResultBoard_Ranking[i].character = GwPlayer[i].chr;
+        mgResultBoard_Ranking[i].star = GwPlayer[i].star;
+        mgResultBoard_Ranking[i].coin = GwPlayer[i].coin;
+        mgResultBoard_Ranking[i].gameCoin = GwPlayer[i].gameCoin;
+        mgResultBoard_Ranking[i].gameCoin += GwPlayer[i].bonusCoin;
+        mgResultBoard_Ranking[i].bonusCoin = GwPlayer[i].bonusCoin;
     }
     for (i = 0; i < 3; i++) {
         for (j = i + 1; j < 4; j++) {
-            score[0] = D_8010B048_mgresultboard[i].score * 1000 + D_8010B048_mgresultboard[i].coin;
-            score[1] = D_8010B048_mgresultboard[j].score * 1000 + D_8010B048_mgresultboard[j].coin;
+            score[0] = mgResultBoard_Ranking[i].star * 1000 + mgResultBoard_Ranking[i].coin;
+            score[1] = mgResultBoard_Ranking[j].star * 1000 + mgResultBoard_Ranking[j].coin;
             if (score[0] < score[1]) {
-                temp = D_8010B048_mgresultboard[i];
-                D_8010B048_mgresultboard[i] = D_8010B048_mgresultboard[j];
-                D_8010B048_mgresultboard[j] = temp;
-            } else if (score[0] == score[1] && D_8010B048_mgresultboard[i].idx > D_8010B048_mgresultboard[j].idx) {
-                temp = D_8010B048_mgresultboard[i];
-                D_8010B048_mgresultboard[i] = D_8010B048_mgresultboard[j];
-                D_8010B048_mgresultboard[j] = temp;
+                temp = mgResultBoard_Ranking[i];
+                mgResultBoard_Ranking[i] = mgResultBoard_Ranking[j];
+                mgResultBoard_Ranking[j] = temp;
+            } else if (score[0] == score[1] && mgResultBoard_Ranking[i].playerNo > mgResultBoard_Ranking[j].playerNo) {
+                temp = mgResultBoard_Ranking[i];
+                mgResultBoard_Ranking[i] = mgResultBoard_Ranking[j];
+                mgResultBoard_Ranking[j] = temp;
             }
         }
     }
     n = 0;
-    D_8010B048_mgresultboard[0].unk_01 = 0;
-    D_8010B048_mgresultboard[0].unk_03 = D_8010AD24_mgresultboard[0];
+    mgResultBoard_Ranking[0].place = 0;
+    mgResultBoard_Ranking[0].expression = mgResultBoard_PlaceExpression[0];
     for (i = 1; i < 4; i++) {
-        score[0] = D_8010B048_mgresultboard[i - 1].score * 1000 + D_8010B048_mgresultboard[i - 1].coin;
-        score[1] = D_8010B048_mgresultboard[i].score * 1000 + D_8010B048_mgresultboard[i].coin;
+        score[0] = mgResultBoard_Ranking[i - 1].star * 1000 + mgResultBoard_Ranking[i - 1].coin;
+        score[1] = mgResultBoard_Ranking[i].star * 1000 + mgResultBoard_Ranking[i].coin;
         n += score[0] != score[1];
-        D_8010B048_mgresultboard[i].unk_01 = n;
+        mgResultBoard_Ranking[i].place = n;
     }
     place = 0;
     count = 0;
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 4; i++) {
-            if (j == D_8010B048_mgresultboard[i].unk_01) {
+            if (j == mgResultBoard_Ranking[i].place) {
                 count++;
                 rank[i] = place;
             }
@@ -649,28 +655,29 @@ void func_80107234_mgresultboard(void) {
         count = 0;
     }
     for (i = 0; i < 4; i++) {
-        D_8010B048_mgresultboard[i].unk_01 = rank[i];
-        D_8010B048_mgresultboard[i].unk_03 = D_8010AD24_mgresultboard[rank[i]];
+        mgResultBoard_Ranking[i].place = rank[i];
+        mgResultBoard_Ranking[i].expression = mgResultBoard_PlaceExpression[rank[i]];
     }
 }
 
-extern omObjData *D_8010AFA0_mgresultboard;
-extern omObjData *D_8010AF98_mgresultboard;
+extern omObjData *mgResultBoard_StarIconObj;
+extern omObjData *mgResultBoard_CoinIconObj;
 
-void func_80107650_mgresultboard(s32 i) {
+// Set a row's models to the look used for a player who won nothing.
+void mgResultBoard_RowDim(s32 i) {
     omObjData *obj;
 
-    obj = D_8010AFE0_mgresultboard;
+    obj = mgResultBoard_PlaceObj;
     Hu3DModelCameraSet(obj->model[i + 1], 1);
     Hu3DModelCameraSet(obj->model[i + 5], 1);
-    obj = (omObjData *)D_8010AFA8_mgresultboard;
+    obj = (omObjData *)mgResultBoard_FaceObj;
     Hu3DModelCameraSet(obj->model[i + 1], 1);
     Hu3DModelCameraSet(obj->model[i + 5], 1);
-    obj = D_8010AFA0_mgresultboard;
+    obj = mgResultBoard_StarIconObj;
     Hu3DModelCameraSet(obj->model[i + 1], 1);
-    obj = D_8010AF98_mgresultboard;
+    obj = mgResultBoard_CoinIconObj;
     Hu3DModelCameraSet(obj->model[i + 1], 1);
-    obj = (omObjData *)D_8010AEA0_mgresultboard.unk_00;
+    obj = (omObjData *)mgResultBoard_DigitObj.unk_00;
     Hu3DModelCameraSet(obj->model[i * 2 + 1], 1);
     Hu3DModelCameraSet(obj->model[i * 2 + 2], 1);
     Hu3DModelCameraSet(obj->model[i * 2 + 21], 1);
@@ -683,20 +690,21 @@ void func_80107650_mgresultboard(s32 i) {
     Hu3DModelCameraSet(obj->model[i * 3 + 31], 1);
 }
 
-void func_80107800_mgresultboard(s32 i) {
+// Set a row's models back to the normal look.
+void mgResultBoard_RowLight(s32 i) {
     omObjData *obj;
 
-    obj = D_8010AFE0_mgresultboard;
+    obj = mgResultBoard_PlaceObj;
     Hu3DModelCameraSet(obj->model[i + 1], 2);
     Hu3DModelCameraSet(obj->model[i + 5], 2);
-    obj = (omObjData *)D_8010AFA8_mgresultboard;
+    obj = (omObjData *)mgResultBoard_FaceObj;
     Hu3DModelCameraSet(obj->model[i + 1], 2);
     Hu3DModelCameraSet(obj->model[i + 5], 2);
-    obj = D_8010AFA0_mgresultboard;
+    obj = mgResultBoard_StarIconObj;
     Hu3DModelCameraSet(obj->model[i + 1], 2);
-    obj = D_8010AF98_mgresultboard;
+    obj = mgResultBoard_CoinIconObj;
     Hu3DModelCameraSet(obj->model[i + 1], 2);
-    obj = (omObjData *)D_8010AEA0_mgresultboard.unk_00;
+    obj = (omObjData *)mgResultBoard_DigitObj.unk_00;
     Hu3DModelCameraSet(obj->model[i * 2 + 1], 2);
     Hu3DModelCameraSet(obj->model[i * 2 + 2], 2);
     Hu3DModelCameraSet(obj->model[i * 2 + 21], 2);
@@ -709,47 +717,49 @@ void func_80107800_mgresultboard(s32 i) {
     Hu3DModelCameraSet(obj->model[i * 3 + 31], 2);
 }
 
-extern s32 D_8010AB00_mgresultboard;
-extern s32 D_8010AB04_mgresultboard;
-extern s32 D_8010AB0C_mgresultboard;
-extern s16 D_8010AD96_mgresultboard;
-extern s16 D_8010AD98_mgresultboard;
+extern s32 mgResultBoard_CountSoundOn;
+extern s32 mgResultBoard_FastSoundOn;
+extern s32 mgResultBoard_CountSoundTimer;
+extern s16 mgResultBoard_CountSound;
+extern s16 mgResultBoard_FastSound;
 
-void func_801079B0_mgresultboard(s32 arg0) {
+// Start the counting sound (a faster one when sped up).
+void mgResultBoard_CountSoundStart(s32 arg0) {
     s32 *flag;
 
     if (arg0 > 0) {
-        if (D_8010AAF4_mgresultboard == 4.0f) {
-            flag = &D_8010AB00_mgresultboard;
+        if (mgResultBoard_Speed == 4.0f) {
+            flag = &mgResultBoard_CountSoundOn;
             if (*flag == 0) {
-                D_8010AD96_mgresultboard = HuAudFXPlay(0x11E);
+                mgResultBoard_CountSound = HuAudFXPlay(0x11E);
                 *flag = 1;
             }
         } else {
-            flag = &D_8010AB04_mgresultboard;
+            flag = &mgResultBoard_FastSoundOn;
             if (*flag == 0) {
-                D_8010AD98_mgresultboard = HuAudFXPlay(0x11F);
+                mgResultBoard_FastSound = HuAudFXPlay(0x11F);
                 *flag = 1;
             }
         }
     }
-    D_8010AB0C_mgresultboard = 0x14;
+    mgResultBoard_CountSoundTimer = 0x14;
 }
 
-void func_80107A58_mgresultboard(void) {
+// Stop the counting sound and play its ending.
+void mgResultBoard_CountSoundStop(void) {
     s32 i;
     s32 *flag;
 
-    if (D_8010AAF4_mgresultboard == 4.0f) {
-        D_8010AB0C_mgresultboard = 0;
+    if (mgResultBoard_Speed == 4.0f) {
+        mgResultBoard_CountSoundTimer = 0;
     }
-    if (D_8010AB0C_mgresultboard > 0) {
-        D_8010AB0C_mgresultboard--;
+    if (mgResultBoard_CountSoundTimer > 0) {
+        mgResultBoard_CountSoundTimer--;
     } else {
         for (i = 0; i < 3; i++) {
-            flag = &(&D_8010AB00_mgresultboard)[i];
+            flag = &(&mgResultBoard_CountSoundOn)[i];
             if (*flag == 1) {
-                HuAudFXStop((&D_8010AD96_mgresultboard)[i]);
+                HuAudFXStop((&mgResultBoard_CountSound)[i]);
                 *flag = 0;
                 HuAudFXPlay(0x15F);
             }
@@ -757,8 +767,8 @@ void func_80107A58_mgresultboard(void) {
     }
 }
 
-const s32 D_8010AD0C_mgresultboard[] = { 4, 7, 10, 13, 16, 19 };
+const s32 mgResultBoard_BackList[] = { 4, 7, 10, 13, 16, 19 };
 
-const u8 D_8010AD24_mgresultboard[] = { 1, 0, 0, 2 };
+const u8 mgResultBoard_PlaceExpression[] = { 1, 0, 0, 2 };
 
-const u32 D_8010AD28_mgresultboard[] = { 0x00010203, 0x04050607, 0x08090A0B, 0x0C0D0E0F, 0x10111213, 0x14151617 };
+const u32 mgResultBoard_FaceFrameList[] = { 0x00010203, 0x04050607, 0x08090A0B, 0x0C0D0E0F, 0x10111213, 0x14151617 };

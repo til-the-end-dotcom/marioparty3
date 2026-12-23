@@ -1,7 +1,9 @@
 #include "common.h"
+#include "mgEnter.h"
 
-extern OvlEntrypoint D_80109A80_mgenter;
+extern OvlEntrypoint mgEnter_EventTable;
 
-void func_801059A0_mgenter(void) {
-    ovlEventCall(&D_80109A80_mgenter, omovlevtno);
+// Overlay entry point.
+void mgEnter_OverlayMain(void) {
+    ovlEventCall(&mgEnter_EventTable, omovlevtno);
 }

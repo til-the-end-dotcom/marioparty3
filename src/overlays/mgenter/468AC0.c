@@ -1,38 +1,40 @@
 #include "common.h"
+#include "mgEnter.h"
 
-extern s16 D_80109B20_mgenter;
-extern s16 D_80109B34_mgenter;
-extern s16 D_80109B36_mgenter;
-extern s16 D_80109B38_mgenter;
-extern s16 D_80109B3A_mgenter;
+extern s16 mgEnter_ArrowsMoveF;
+extern s16 mgEnter_ArrowLeftX;
+extern s16 mgEnter_ArrowRightX;
+extern s16 mgEnter_ArrowLeftY;
+extern s16 mgEnter_ArrowRightY;
 
-extern u16 D_80109AA4_mgenter;
-extern s16 D_80109AA6_mgenter;
+extern u16 mgEnter_ExitF;
+extern s16 mgEnter_KeepMusic;
 extern u16 D_800D530C_main;
-void func_801089A0_mgenter(omObjData *obj);
+void mgEnter_ExitWait(omObjData *obj);
 
-void func_80109820_mgenter(void);
-extern s16 D_80109B76_mgenter;
-extern s16 D_80109B7C_mgenter;
-extern s16 D_80109B98_mgenter;
+void mgEnter_PictureKill(void);
+extern s16 mgEnter_MgOverlay;
+extern s16 mgEnter_ExitKind;
+extern s16 mgEnter_MgEvent;
 
 extern s16 D_800D1FE0_main;
-extern s16 D_80109B74_mgenter;
-extern s16 D_80109B2A_mgenter;
+extern s16 mgEnter_PadNo;
+extern s16 mgEnter_MgNo;
 extern u16 D_800A6D46_main[][10];
-extern s16 D_80109B2E_mgenter;
+extern s16 mgEnter_PictureCount;
 s16 MgOverlayNumGet(s32);
-void func_80105CD8_mgenter(void);
-void func_80106294_mgenter(void);
-void func_801079B4_mgenter(void);
-void func_80108934_mgenter(omObjData *obj);
-void func_80109020_mgenter(void);
+void mgEnter_ChoiceSequence(void);
+void mgEnter_Sequence(void);
+void mgEnter_BetSequence(void);
+void mgEnter_ExitCheck(omObjData *obj);
+void mgEnter_CameraUpdate(void);
 extern u16 D_800D1F36_main;
-extern f32 D_80109AB0_mgenter;
-extern f32 D_80109B64_mgenter;
-extern f32 D_80109B78_mgenter;
+extern f32 mgEnter_Fov;
+extern f32 mgEnter_Near;
+extern f32 mgEnter_Far;
 
-void func_801059D0_mgenter(void) {
+// Set up the screen and start the sequence for the chosen mini-game.
+void mgEnter_ScreenInit(void) {
     u32 n;
 
     Hu3DCamInit(1);
@@ -41,11 +43,11 @@ void func_801059D0_mgenter(void) {
     omInitObjMan(51, 25);
     HuWinInit();
     omSysObjInit();
-    omAddObj(10000, 0, 0, -1, func_80108934_mgenter);
+    omAddObj(10000, 0, 0, -1, mgEnter_ExitCheck);
     HmfLightMaxSet(1);
-    D_80109B78_mgenter = 8000.0f;
-    D_80109AB0_mgenter = 45.0f;
-    D_80109B64_mgenter = 80.0f;
+    mgEnter_Far = 8000.0f;
+    mgEnter_Fov = 45.0f;
+    mgEnter_Near = 80.0f;
     CRot.x = 354.0f;
     CRot.y = 0.0f;
     CRot.z = 0.0f;
@@ -54,26 +56,26 @@ void func_801059D0_mgenter(void) {
     Center.y = 260.0f;
     Center.z = 13.0f;
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
-    omPrcSetStatBit(omAddPrcObj(func_80109020_mgenter, 0x1100, 0x800, 0), 0xA0);
+    omPrcSetStatBit(omAddPrcObj(mgEnter_CameraUpdate, 0x1100, 0x800, 0), 0xA0);
     WipeCreateIn(0xFF, 16);
     D_800CD280_main = 1;
     Hu3DBGColorSet(0xFF, 0xFF, 0xFF);
-    D_80109B74_mgenter = D_800D1F36_main;
-    D_80109B7C_mgenter = 1;
-    D_80109B76_mgenter = MgOverlayNumGet(GwSystem.minigame_index);
-    D_80109B98_mgenter = 0;
-    D_80109B2A_mgenter = GwSystem.minigame_index - 1;
-    n = (D_800A6D46_main[D_80109B2A_mgenter][0] & 0x3800) >> 11;
-    D_80109B2E_mgenter = n + 1;
-    if (D_80109B2E_mgenter >= 2) {
-        D_80109B2E_mgenter = n;
+    mgEnter_PadNo = D_800D1F36_main;
+    mgEnter_ExitKind = 1;
+    mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
+    mgEnter_MgEvent = 0;
+    mgEnter_MgNo = GwSystem.minigame_index - 1;
+    n = (D_800A6D46_main[mgEnter_MgNo][0] & 0x3800) >> 11;
+    mgEnter_PictureCount = n + 1;
+    if (mgEnter_PictureCount >= 2) {
+        mgEnter_PictureCount = n;
     }
-    if (D_80109B2A_mgenter == 70) {
-        omAddPrcObj(func_80105CD8_mgenter, 0x3F00, 0x2000, 0);
-    } else if (D_80109B2A_mgenter == 30) {
-        omAddPrcObj(func_801079B4_mgenter, 0x3F00, 0x2000, 0);
+    if (mgEnter_MgNo == 70) {
+        omAddPrcObj(mgEnter_ChoiceSequence, 0x3F00, 0x2000, 0);
+    } else if (mgEnter_MgNo == 30) {
+        omAddPrcObj(mgEnter_BetSequence, 0x3F00, 0x2000, 0);
     } else {
-        omAddPrcObj(func_80106294_mgenter, 0x3F00, 0x2000, 0);
+        omAddPrcObj(mgEnter_Sequence, 0x3F00, 0x2000, 0);
     }
     if (D_800D1FE0_main != 0) {
         GwSystem.show_minigame_explanations = 1;
@@ -84,7 +86,8 @@ void func_801059D0_mgenter(void) {
     HuAudSeqPlay(8);
 }
 
-void func_80105C60_mgenter(void) {
+// Go straight on through the overlay call, without showing the screen.
+void mgEnter_ScreenSkip(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
     HmfSprInit(0x19);
@@ -95,126 +98,127 @@ void func_80105C60_mgenter(void) {
     D_800D1FE0_main++;
 }
 
-extern s16 D_80109B24_mgenter;
+extern s16 mgEnter_MessageState;
 extern s16 D_800A11E6_main;
-extern s16 D_80109B2C_mgenter;
-extern s16 D_80109B30_mgenter;
-extern s16 D_80109B28_mgenter;
-extern s16 D_80109B26_mgenter;
-extern s16 D_80109B22_mgenter;
-extern u16 D_80109B32_mgenter;
+extern s16 mgEnter_PictureNo;
+extern s16 mgEnter_PictureDir;
+extern s16 mgEnter_ChoiceState;
+extern s16 mgEnter_PictureState;
+extern s16 mgEnter_ArrowsShow;
+extern u16 mgEnter_ChoiceNo;
 extern s16 D_800CB890_main[];
 extern u8 D_800CE20A_main;
-void func_80108590_mgenter(void);
-void func_80106568_mgenter(void);
-void func_8010677C_mgenter(void);
-void func_80107F0C_mgenter(void);
-void func_80106BD0_mgenter(void);
-void func_80108560_mgenter(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-void func_801098D8_mgenter(void);
+void mgEnter_ArrowsUpdate(void);
+void mgEnter_MessageShow(void);
+void mgEnter_ChoiceNamesShow(void);
+void mgEnter_PictureShow(void);
+void mgEnter_ChoiceModelsShow(void);
+void mgEnter_ArrowsPosSet(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
+void mgEnter_DpadToStick(void);
 
-void func_80105CD8_mgenter(void) {
+// Process: the screen with three choices.
+void mgEnter_ChoiceSequence(void) {
     s16 size[2];
     s16 win;
     s32 ok;
 
-    D_80109B2C_mgenter = D_800A11E6_main;
-    if (D_80109B2C_mgenter < 0) {
-        D_80109B2C_mgenter = 0;
+    mgEnter_PictureNo = D_800A11E6_main;
+    if (mgEnter_PictureNo < 0) {
+        mgEnter_PictureNo = 0;
     }
-    D_80109B30_mgenter = 0;
-    D_80109B28_mgenter = -1;
-    omAddPrcObj(func_80108590_mgenter, 0x3F00, 0x800, 0);
-    omAddPrcObj(func_80106568_mgenter, 0x3F00, 0x800, 0);
-    omAddPrcObj(func_8010677C_mgenter, 0x3F00, 0x800, 0);
-    omAddPrcObj(func_80107F0C_mgenter, 0x3F00, 0x800, 0);
-    omAddPrcObj(func_80106BD0_mgenter, 0x3F00, 0x800, 0);
+    mgEnter_PictureDir = 0;
+    mgEnter_ChoiceState = -1;
+    omAddPrcObj(mgEnter_ArrowsUpdate, 0x3F00, 0x800, 0);
+    omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
+    omAddPrcObj(mgEnter_ChoiceNamesShow, 0x3F00, 0x800, 0);
+    omAddPrcObj(mgEnter_PictureShow, 0x3F00, 0x800, 0);
+    omAddPrcObj(mgEnter_ChoiceModelsShow, 0x3F00, 0x800, 0);
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    D_80109B24_mgenter = 0;
-    D_80109B26_mgenter = 0;
+    mgEnter_MessageState = 0;
+    mgEnter_PictureState = 0;
     HuPrcSleep(10);
     HuWinMesMaxSizeGet(3, size, 0x4600, 0x4601, 0x4603);
     win = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 180, size[0], size[1], 0);
     HuWinMesSpeedSet(win, 0);
     HuWinPortraitOpen(win);
-    D_80109B32_mgenter = 0;
+    mgEnter_ChoiceNo = 0;
     while (1) {
         HuWinMesSet(win, 0x4600, -1, -1);
         while (HuWinStatGet(win) != 0) {
             HuPrcVSleep();
         }
-        func_80108560_mgenter(0x3C, 0x6E, 0x104, 0x6E);
-        D_80109B22_mgenter = 1;
+        mgEnter_ArrowsPosSet(0x3C, 0x6E, 0x104, 0x6E);
+        mgEnter_ArrowsShow = 1;
         while (1) {
-            func_801098D8_mgenter();
-            if (D_800CBB6E_main[D_80109B74_mgenter] >= 31 || (D_800D5558_main[D_80109B74_mgenter] & 1)) {
+            mgEnter_DpadToStick();
+            if (D_800CBB6E_main[mgEnter_PadNo] >= 31 || (D_800D5558_main[mgEnter_PadNo] & 1)) {
                 HuAudFXPlay(1);
-                D_80109B30_mgenter = 1;
-                D_80109B22_mgenter = 0;
+                mgEnter_PictureDir = 1;
+                mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
-                D_80109B22_mgenter = 1;
-            } else if (D_800CBB6E_main[D_80109B74_mgenter] < -30 || (D_800D5558_main[D_80109B74_mgenter] & 2)) {
+                mgEnter_ArrowsShow = 1;
+            } else if (D_800CBB6E_main[mgEnter_PadNo] < -30 || (D_800D5558_main[mgEnter_PadNo] & 2)) {
                 HuAudFXPlay(1);
-                D_80109B30_mgenter = -1;
-                D_80109B22_mgenter = 0;
+                mgEnter_PictureDir = -1;
+                mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
-                D_80109B22_mgenter = 1;
+                mgEnter_ArrowsShow = 1;
             }
-            if (D_800D5558_main[D_80109B74_mgenter] & 0x8000) {
+            if (D_800D5558_main[mgEnter_PadNo] & 0x8000) {
                 HuAudFXPlay(2);
-                D_800A11E6_main = D_80109B2C_mgenter;
-                D_800CE20A_main = D_80109B2C_mgenter;
+                D_800A11E6_main = mgEnter_PictureNo;
+                D_800CE20A_main = mgEnter_PictureNo;
                 break;
             }
-            if (D_800D5558_main[D_80109B74_mgenter] & 0x4000) {
+            if (D_800D5558_main[mgEnter_PadNo] & 0x4000) {
                 HuAudFXPlay(4);
                 D_800A11E6_main = -1;
-                D_80109B7C_mgenter = 0;
-                D_80109AA4_mgenter = 1;
-                D_80109AA6_mgenter = 1;
+                mgEnter_ExitKind = 0;
+                mgEnter_ExitF = 1;
+                mgEnter_KeepMusic = 1;
                 while (1) {
                     HuPrcVSleep();
                 }
             }
             HuPrcVSleep();
         }
-        D_80109B22_mgenter = 0;
-        D_80109B26_mgenter = 1;
-        D_80109B28_mgenter = 0;
+        mgEnter_ArrowsShow = 0;
+        mgEnter_PictureState = 1;
+        mgEnter_ChoiceState = 0;
         HuPrcSleep(10);
-        func_80108560_mgenter(0x50, 0x9B, 0xF0, 0x9B);
-        D_80109B22_mgenter = 1;
+        mgEnter_ArrowsPosSet(0x50, 0x9B, 0xF0, 0x9B);
+        mgEnter_ArrowsShow = 1;
         HuWinMesSet(win, 0x4603, -1, -1);
         while (HuWinStatGet(win) != 0) {
             HuPrcVSleep();
         }
         while (1) {
-            func_801098D8_mgenter();
-            if (D_800CBB6E_main[D_80109B74_mgenter] >= 31 || (D_800D5558_main[D_80109B74_mgenter] & 1)) {
+            mgEnter_DpadToStick();
+            if (D_800CBB6E_main[mgEnter_PadNo] >= 31 || (D_800D5558_main[mgEnter_PadNo] & 1)) {
                 HuAudFXPlay(1);
-                if ((s16)++D_80109B32_mgenter >= 3) {
-                    D_80109B32_mgenter = 0;
+                if ((s16)++mgEnter_ChoiceNo >= 3) {
+                    mgEnter_ChoiceNo = 0;
                 }
-                D_80109B22_mgenter = 0;
+                mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
-                D_80109B22_mgenter = 1;
-            } else if (D_800CBB6E_main[D_80109B74_mgenter] < -30 || (D_800D5558_main[D_80109B74_mgenter] & 2)) {
+                mgEnter_ArrowsShow = 1;
+            } else if (D_800CBB6E_main[mgEnter_PadNo] < -30 || (D_800D5558_main[mgEnter_PadNo] & 2)) {
                 HuAudFXPlay(1);
-                if ((s16)--D_80109B32_mgenter < 0) {
-                    D_80109B32_mgenter = 2;
+                if ((s16)--mgEnter_ChoiceNo < 0) {
+                    mgEnter_ChoiceNo = 2;
                 }
-                D_80109B22_mgenter = 0;
+                mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
-                D_80109B22_mgenter = 1;
+                mgEnter_ArrowsShow = 1;
             }
-            if (D_800D5558_main[D_80109B74_mgenter] & 0x8000) {
+            if (D_800D5558_main[mgEnter_PadNo] & 0x8000) {
                 HuAudFXPlay(2);
                 ok = 1;
                 break;
             }
-            if (D_800D5558_main[D_80109B74_mgenter] & 0x4000) {
+            if (D_800D5558_main[mgEnter_PadNo] & 0x4000) {
                 HuAudFXPlay(4);
                 ok = 0;
                 break;
@@ -224,28 +228,29 @@ void func_80105CD8_mgenter(void) {
         if (ok) {
             break;
         }
-        D_80109B22_mgenter = 0;
-        D_80109B26_mgenter = 2;
-        D_80109B28_mgenter = 1;
+        mgEnter_ArrowsShow = 0;
+        mgEnter_PictureState = 2;
+        mgEnter_ChoiceState = 1;
         HuPrcSleep(10);
     }
     GwPlayer[0].group = 0;
-    D_800CB890_main[2] = D_80109B32_mgenter;
+    D_800CB890_main[2] = mgEnter_ChoiceNo;
     HuWinKill(win);
-    D_80109B7C_mgenter = 2;
-    D_80109B76_mgenter = MgOverlayNumGet(GwSystem.minigame_index);
-    D_80109B98_mgenter = 0;
-    D_80109AA4_mgenter = 1;
+    mgEnter_ExitKind = 2;
+    mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
+    mgEnter_MgEvent = 0;
+    mgEnter_ExitF = 1;
     while (1) {
         HuPrcVSleep();
     }
 }
 
-u16 func_801095F4_mgenter(void);
-void func_801096EC_mgenter(s32);
-void func_801087C0_mgenter(void);
+u16 mgEnter_PictureCreate(void);
+void mgEnter_PictureLoad(s32);
+void mgEnter_GroupsNumber(void);
 
-void func_80106294_mgenter(void) {
+// Process: the ordinary screen.
+void mgEnter_Sequence(void) {
     s16 size[2];
     u16 spr;
     s16 win;
@@ -253,14 +258,14 @@ void func_80106294_mgenter(void) {
     s16 btn;
 
     D_800A11E6_main = -1;
-    omAddPrcObj(func_80106568_mgenter, 0x3F00, 0x800, 0);
-    spr = func_801095F4_mgenter();
-    func_801096EC_mgenter(D_800A6D46_main[D_80109B2A_mgenter][0] & 0x7FF);
+    omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
+    spr = mgEnter_PictureCreate();
+    mgEnter_PictureLoad(D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF);
     espPosSet(spr, 0, -100);
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    D_80109B24_mgenter = 0;
+    mgEnter_MessageState = 0;
     for (i = 0; i < 11; i++) {
         espPosSet(spr, sindf(i * 9.0f) * 240.0f - 80.0f, 115);
         HuPrcVSleep();
@@ -274,28 +279,28 @@ void func_80106294_mgenter(void) {
         HuPrcVSleep();
     }
     while (1) {
-        btn = D_800D5558_main[D_80109B74_mgenter];
+        btn = D_800D5558_main[mgEnter_PadNo];
         if (btn & 0x8000) {
             HuAudFXPlay(2);
             break;
         }
         if (btn & 0x4000) {
             HuAudFXPlay(4);
-            D_80109B7C_mgenter = 0;
-            D_80109AA4_mgenter = 1;
-            D_80109AA6_mgenter = 1;
+            mgEnter_ExitKind = 0;
+            mgEnter_ExitF = 1;
+            mgEnter_KeepMusic = 1;
             while (1) {
                 HuPrcVSleep();
             }
         }
         HuPrcVSleep();
     }
-    func_801087C0_mgenter();
+    mgEnter_GroupsNumber();
     HuWinKill(win);
-    D_80109B7C_mgenter = 2;
-    D_80109B76_mgenter = MgOverlayNumGet(GwSystem.minigame_index);
-    D_80109B98_mgenter = 0;
-    D_80109AA4_mgenter = 1;
+    mgEnter_ExitKind = 2;
+    mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
+    mgEnter_MgEvent = 0;
+    mgEnter_ExitF = 1;
     while (1) {
         HuPrcVSleep();
     }
@@ -308,35 +313,37 @@ typedef struct MgEnterMes {
     /* 0x20 */ s16 group[0x2A];
 } MgEnterMes; // sizeof 0x74
 
-void func_80106710_mgenter(u8 *str);
+void mgEnter_ControlCodesStrip(u8 *str);
 
-void func_80106568_mgenter(void) {
+// Process: show the mini-game's text and slide it in.
+void mgEnter_MessageShow(void) {
     MgEnterMes mes;
     u8 *str;
     s16 sel;
     s16 i;
     f32 y;
 
-    str = HuStrRead(D_80109B2A_mgenter + 0x4700);
-    func_80106710_mgenter(str);
+    str = HuStrRead(mgEnter_MgNo + 0x4700);
+    mgEnter_ControlCodesStrip(str);
     sel = GMesStrCreateFirst((char *)&mes, (char *)str, 0, -1, -1);
     HuSprPosSet(mes.group[sel], 0, 0, -100);
     HuStrFree(str);
-    D_80109B24_mgenter = -1;
-    y = (D_80109B2E_mgenter != 1) ? 28.0f : 44.0f;
+    mgEnter_MessageState = -1;
+    y = (mgEnter_PictureCount != 1) ? 28.0f : 44.0f;
     while (TRUE) {
-        if (D_80109B24_mgenter == 0) {
+        if (mgEnter_MessageState == 0) {
             for (i = 0; i < 11; i++) {
                 HuSprPosSet(mes.group[sel], 0, sindf(i * 9.0f) * 160.0f, y);
                 HuPrcVSleep();
             }
-            D_80109B24_mgenter = -1;
+            mgEnter_MessageState = -1;
         }
         HuPrcVSleep();
     }
 }
 
-void func_80106710_mgenter(u8 *str) {
+// Remove control codes from a message.
+void mgEnter_ControlCodesStrip(u8 *str) {
     u8 *src = str;
 
     while (*src != 0) {
@@ -351,7 +358,8 @@ void func_80106710_mgenter(u8 *str) {
 
 s32 strlen(char *);
 
-void func_8010677C_mgenter(void) {
+// Process: show and scroll the names of the three choices.
+void mgEnter_ChoiceNamesShow(void) {
     MgEnterMes mes[3];
     u8 buf[32];
     u8 *str;
@@ -364,7 +372,7 @@ void func_8010677C_mgenter(void) {
     s16 j;
     f32 x;
 
-    cur = D_80109B2C_mgenter;
+    cur = mgEnter_PictureNo;
     for (i = 0; i < 3; i++) {
         str = HuStrRead(i + 0x4608);
         len = strlen((char *)str);
@@ -383,20 +391,20 @@ void func_8010677C_mgenter(void) {
         HuStrFree(str);
     }
     while (TRUE) {
-        if (D_80109B24_mgenter == 0) {
+        if (mgEnter_MessageState == 0) {
             for (i = 0; i < 11; i++) {
                 x = sindf(i * 9.0f) * 160.0f;
                 HuSprPosSet(mes[cur].group[sel], 0, x, 52);
                 HuPrcVSleep();
             }
         }
-        if (D_80109B30_mgenter != 0) {
+        if (mgEnter_PictureDir != 0) {
             for (i = 1; i < 6; i++) {
-                x = (1.0f - cosdf(i * 18.0f)) * 240.0f * D_80109B30_mgenter + 160.0f;
+                x = (1.0f - cosdf(i * 18.0f)) * 240.0f * mgEnter_PictureDir + 160.0f;
                 HuSprPosSet(mes[cur].group[sel], 0, x, 52);
                 HuPrcVSleep();
             }
-            cur += D_80109B30_mgenter;
+            cur += mgEnter_PictureDir;
             if (cur >= 3) {
                 cur = 0;
             }
@@ -404,7 +412,7 @@ void func_8010677C_mgenter(void) {
                 cur = 2;
             }
             for (i = 1; i < 6; i++) {
-                x = -(1.0f - sindf(i * 18.0f)) * 240.0f * D_80109B30_mgenter + 160.0f;
+                x = -(1.0f - sindf(i * 18.0f)) * 240.0f * mgEnter_PictureDir + 160.0f;
                 HuSprPosSet(mes[cur].group[sel], 0, x, 52);
                 HuPrcVSleep();
             }
@@ -421,12 +429,13 @@ typedef struct MgEnterHmfPart {
 typedef struct MgEnterIds {
     u8 v[3];
 } MgEnterIds;
-const MgEnterIds D_80109AC0_mgenter = { { 1, 0, 2 } };
-const MgEnterIds D_80109AC4_mgenter = { { 0, 2, 1 } };
+const MgEnterIds mgEnter_ChoiceNameOrder = { { 1, 0, 2 } };
+const MgEnterIds mgEnter_ChoiceModelOrder = { { 0, 2, 1 } };
 s16 Hu3DObjIndexGet(HmfData *, char *);
 s32 HuSign(f32);
 
-void func_80106BD0_mgenter(void) {
+// Process: turn the ring of three models.
+void mgEnter_ChoiceModelsShow(void) {
     s16 models[3];
     MgEnterMes mes[3];
     char buf[0x20];
@@ -448,8 +457,8 @@ void func_80106BD0_mgenter(void) {
     f32 alpha;
     f32 x;
 
-    mesIds = D_80109AC0_mgenter;
-    modelIds = D_80109AC4_mgenter;
+    mesIds = mgEnter_ChoiceNameOrder;
+    modelIds = mgEnter_ChoiceModelOrder;
     Hu3DFogSet(0x1F4, 0x226, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 3; i++) {
         model = models[i] = ModelRead3(modelIds.v[i] | 0x670000, 0x2BD);
@@ -482,13 +491,13 @@ void func_80106BD0_mgenter(void) {
         HuStrFree(str);
     }
     base = 0.0f;
-    prev = D_80109B32_mgenter;
+    prev = mgEnter_ChoiceNo;
     rot = 0.0f;
     while (TRUE) {
-        switch (D_80109B28_mgenter) {
+        switch (mgEnter_ChoiceState) {
             case 0:
-                base = (s16)D_80109B32_mgenter * 120;
-                prev = (s16)D_80109B32_mgenter;
+                base = (s16)mgEnter_ChoiceNo * 120;
+                prev = (s16)mgEnter_ChoiceNo;
                 for (j = 0; j < 3; j++) {
                     angle = j * 120;
                     angle += base;
@@ -504,8 +513,8 @@ void func_80106BD0_mgenter(void) {
                 }
                 for (i = 0; i < 6; i++) {
                     alpha = i * 51.0f;
-                    for (j = 0; j < mes[(s16)D_80109B32_mgenter].len; j++) {
-                        HuSprAlphaSet(mes[(s16)D_80109B32_mgenter].group[0], j + 1, alpha);
+                    for (j = 0; j < mes[(s16)mgEnter_ChoiceNo].len; j++) {
+                        HuSprAlphaSet(mes[(s16)mgEnter_ChoiceNo].group[0], j + 1, alpha);
                     }
                     HuPrcVSleep();
                 }
@@ -514,11 +523,11 @@ void func_80106BD0_mgenter(void) {
                 for (i = 0; i < 3; i++) {
                     Hu3DModelAttrChange(models[i], 4, 4);
                 }
-                Hu3DModelAttrChange(models[(s16)D_80109B32_mgenter], 4, 0);
+                Hu3DModelAttrChange(models[(s16)mgEnter_ChoiceNo], 4, 0);
                 for (i = 0; i < 6; i++) {
                     alpha = i * 51.0f;
-                    for (j = 0; j < mes[(s16)D_80109B32_mgenter].len; j++) {
-                        HuSprAlphaSet(mes[(s16)D_80109B32_mgenter].group[0], j + 1, 255.0f - alpha);
+                    for (j = 0; j < mes[(s16)mgEnter_ChoiceNo].len; j++) {
+                        HuSprAlphaSet(mes[(s16)mgEnter_ChoiceNo].group[0], j + 1, 255.0f - alpha);
                     }
                     HuPrcVSleep();
                 }
@@ -528,10 +537,10 @@ void func_80106BD0_mgenter(void) {
                 }
                 break;
         }
-        D_80109B28_mgenter = -1;
-        if ((s16)prev != (s16)D_80109B32_mgenter) {
-            dir = -HuSign((s16)prev - (s16)D_80109B32_mgenter);
-            if (((s16)D_80109B32_mgenter == 2 && (s16)prev == 0) || ((s16)D_80109B32_mgenter == 0 && (s16)prev == 2)) {
+        mgEnter_ChoiceState = -1;
+        if ((s16)prev != (s16)mgEnter_ChoiceNo) {
+            dir = -HuSign((s16)prev - (s16)mgEnter_ChoiceNo);
+            if (((s16)mgEnter_ChoiceNo == 2 && (s16)prev == 0) || ((s16)mgEnter_ChoiceNo == 0 && (s16)prev == 2)) {
                 dir = -dir;
             }
             for (i = 0; i < 3; i++) {
@@ -550,13 +559,13 @@ void func_80106BD0_mgenter(void) {
                 for (j = 0; j < mes[(s16)prev].len; j++) {
                     HuSprAlphaSet(mes[(s16)prev].group[0], j + 1, 255.0f - alpha);
                 }
-                for (j = 0; j < mes[(s16)D_80109B32_mgenter].len; j++) {
-                    HuSprAlphaSet(mes[(s16)D_80109B32_mgenter].group[0], j + 1, alpha);
+                for (j = 0; j < mes[(s16)mgEnter_ChoiceNo].len; j++) {
+                    HuSprAlphaSet(mes[(s16)mgEnter_ChoiceNo].group[0], j + 1, alpha);
                 }
                 rot += 3.0f;
                 HuPrcVSleep();
             }
-            prev = D_80109B32_mgenter;
+            prev = mgEnter_ChoiceNo;
             for (i = 0; i < 3; i++) {
                 if (HmfModelData[models[i]].pos.z > 0.0f) {
                     Hu3DModelAttrChange(models[i], 4, 0);
@@ -564,7 +573,7 @@ void func_80106BD0_mgenter(void) {
                     Hu3DModelAttrChange(models[i], 4, 4);
                 }
             }
-            base = (s16)D_80109B32_mgenter * 120;
+            base = (s16)mgEnter_ChoiceNo * 120;
         }
         for (j = 0; j < 3; j++) {
             HuMtxRotYF(HmfModelData[models[j]].mtx, rot);
@@ -574,7 +583,8 @@ void func_80106BD0_mgenter(void) {
     }
 }
 
-void func_801079B4_mgenter(void) {
+// Process: the screen that asks for a number of coins.
+void mgEnter_BetSequence(void) {
     s16 size[2];
     u8 buf[16];
     u16 spr;
@@ -587,14 +597,14 @@ void func_801079B4_mgenter(void) {
     s32 wrap;
 
     D_800A11E6_main = -1;
-    omAddPrcObj(func_80106568_mgenter, 0x3F00, 0x800, 0);
-    spr = func_801095F4_mgenter();
-    func_801096EC_mgenter(D_800A6D46_main[D_80109B2A_mgenter][0] & 0x7FF);
+    omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
+    spr = mgEnter_PictureCreate();
+    mgEnter_PictureLoad(D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF);
     espPosSet(spr, 0, -100);
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    D_80109B24_mgenter = 0;
+    mgEnter_MessageState = 0;
     for (i = 0; i < 11; i++) {
         espPosSet(spr, sindf(i * 9.0f) * 240.0f - 80.0f, 100);
         HuPrcVSleep();
@@ -612,14 +622,14 @@ void func_801079B4_mgenter(void) {
     HuWinPortraitOpen(win1);
     HuWinMesSet(win1, 0x4601, -1, -1);
     num = 100;
-    func_80107E5C_mgenter(win2, 100, buf);
+    mgEnter_BetNumberShow(win2, 100, buf);
     HuWinMesSet(win2, 0x4602, -1, -1);
     while (HuWinStatGet(win2)) {
         HuPrcVSleep();
     }
     HuWinPortraitOpen(win2);
     while (TRUE) {
-        btn = D_800D0590_main[D_80109B74_mgenter];
+        btn = D_800D0590_main[mgEnter_PadNo];
         if (btn & 0x800) {
             d = 100;
         } else {
@@ -636,39 +646,40 @@ void func_801079B4_mgenter(void) {
             num += d;
         }
         if (d != 0) {
-            func_80107E5C_mgenter(win2, num, buf);
+            mgEnter_BetNumberShow(win2, num, buf);
             HuWinMesSet(win2, 0x4602, -1, -1);
         }
-        btn = D_800D5558_main[D_80109B74_mgenter];
-        if ((s16)D_800D5558_main[D_80109B74_mgenter] & 0x8000) {
+        btn = D_800D5558_main[mgEnter_PadNo];
+        if ((s16)D_800D5558_main[mgEnter_PadNo] & 0x8000) {
             HuAudFXPlay(2);
             D_800CB890_main[2] = num;
             break;
         }
         if (btn & 0x4000) {
             HuAudFXPlay(4);
-            D_80109B7C_mgenter = 0;
-            D_80109AA4_mgenter = 1;
-            D_80109AA6_mgenter = 1;
+            mgEnter_ExitKind = 0;
+            mgEnter_ExitF = 1;
+            mgEnter_KeepMusic = 1;
             while (TRUE) {
                 HuPrcVSleep();
             }
         }
         HuPrcVSleep();
     }
-    func_801087C0_mgenter();
+    mgEnter_GroupsNumber();
     HuWinKill(win1);
     HuWinKill(win2);
-    D_80109B7C_mgenter = 2;
-    D_80109B76_mgenter = MgOverlayNumGet(GwSystem.minigame_index);
-    D_80109B98_mgenter = 0;
-    D_80109AA4_mgenter = 1;
+    mgEnter_ExitKind = 2;
+    mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
+    mgEnter_MgEvent = 0;
+    mgEnter_ExitF = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_80107E5C_mgenter(s16 win, s16 num, u8 *buf) {
+// Put the number into a window.
+void mgEnter_BetNumberShow(s16 win, s16 num, u8 *buf) {
     s16 i;
 
     sprintf((char *)buf, "%04d", num);
@@ -683,90 +694,93 @@ void func_80107E5C_mgenter(s16 win, s16 num, u8 *buf) {
     HuWinInsertMesSet(win, (u32)buf, 0);
 }
 
-extern f32 D_80109AA0_mgenter;
+extern f32 mgEnter_PictureY;
 void espScaleSet(u16, f32, f32);
 
-void func_80107F0C_mgenter(void) {
+// Process: slide, shrink and change the picture.
+void mgEnter_PictureShow(void) {
     u16 spr;
     s16 i;
     f32 s;
     f32 x;
 
-    D_80109B24_mgenter = -1;
-    spr = func_801095F4_mgenter();
-    func_801096EC_mgenter((s16)((D_800A6D46_main[D_80109B2A_mgenter][0] & 0x7FF) + D_80109B2C_mgenter * 2));
+    mgEnter_MessageState = -1;
+    spr = mgEnter_PictureCreate();
+    mgEnter_PictureLoad((s16)((D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF) + mgEnter_PictureNo * 2));
     espDispOff(spr);
-    D_80109B26_mgenter = -1;
+    mgEnter_PictureState = -1;
     while (1) {
-        switch (D_80109B26_mgenter) {
+        switch (mgEnter_PictureState) {
             case 0:
                 espDispOn(spr);
                 for (i = 0; i < 11; i++) {
                     x = sindf(i * 9.0f) * 240.0f - 80.0f;
-                    espPosSet(spr, x, D_80109AA0_mgenter);
+                    espPosSet(spr, x, mgEnter_PictureY);
                     HuPrcVSleep();
                 }
-                D_80109B26_mgenter = -1;
+                mgEnter_PictureState = -1;
                 break;
             case 1:
                 for (i = 1; i < 11; i++) {
                     s = sindf(i * 9.0f);
-                    D_80109AA0_mgenter = 115.0f - s * 35.0f;
-                    espPosSet(spr, 160, D_80109AA0_mgenter);
+                    mgEnter_PictureY = 115.0f - s * 35.0f;
+                    espPosSet(spr, 160, mgEnter_PictureY);
                     espScaleSet(spr, 1.0f - s * 0.2f, 1.0f - s * 0.2f);
                     s = 1.0f - s;
                     Hu3DFogSet((s16)(970.0f - s * 100.0f), (s16)(975.0f - s * 100.0f), 0xFF, 0xFF, 0xFF);
                     HuPrcVSleep();
                 }
-                D_80109B26_mgenter = -1;
+                mgEnter_PictureState = -1;
                 break;
             case 2:
                 for (i = 1; i < 11; i++) {
                     s = 1.0f - sindf(i * 9.0f);
-                    D_80109AA0_mgenter = 115.0f - s * 35.0f;
-                    espPosSet(spr, 160, D_80109AA0_mgenter);
+                    mgEnter_PictureY = 115.0f - s * 35.0f;
+                    espPosSet(spr, 160, mgEnter_PictureY);
                     espScaleSet(spr, 1.0f - s * 0.2f, 1.0f - s * 0.2f);
                     s = 1.0f - s;
                     Hu3DFogSet((s16)(970.0f - s * 100.0f), (s16)(975.0f - s * 100.0f), 0xFF, 0xFF, 0xFF);
                     HuPrcVSleep();
                 }
-                D_80109B26_mgenter = -1;
+                mgEnter_PictureState = -1;
                 break;
         }
-        if (D_80109B30_mgenter != 0) {
+        if (mgEnter_PictureDir != 0) {
             for (i = 1; i < 6; i++) {
-                x = (1.0f - cosdf(i * 18.0f)) * 240.0f * D_80109B30_mgenter + 160.0f;
-                espPosSet(spr, x, D_80109AA0_mgenter);
+                x = (1.0f - cosdf(i * 18.0f)) * 240.0f * mgEnter_PictureDir + 160.0f;
+                espPosSet(spr, x, mgEnter_PictureY);
                 HuPrcVSleep();
             }
-            D_80109B2C_mgenter += D_80109B30_mgenter;
-            if (D_80109B2C_mgenter >= D_80109B2E_mgenter) {
-                D_80109B2C_mgenter = 0;
+            mgEnter_PictureNo += mgEnter_PictureDir;
+            if (mgEnter_PictureNo >= mgEnter_PictureCount) {
+                mgEnter_PictureNo = 0;
             }
-            if (D_80109B2C_mgenter < 0) {
-                D_80109B2C_mgenter = D_80109B2E_mgenter - 1;
+            if (mgEnter_PictureNo < 0) {
+                mgEnter_PictureNo = mgEnter_PictureCount - 1;
             }
-            func_801096EC_mgenter((s16)((D_800A6D46_main[D_80109B2A_mgenter][0] & 0x7FF) + D_80109B2C_mgenter * 2));
+            mgEnter_PictureLoad((s16)((D_800A6D46_main[mgEnter_MgNo][0] & 0x7FF) + mgEnter_PictureNo * 2));
             for (i = 1; i < 6; i++) {
-                x = -(1.0f - sindf(i * 18.0f)) * 240.0f * D_80109B30_mgenter + 160.0f;
-                espPosSet(spr, x, D_80109AA0_mgenter);
+                x = -(1.0f - sindf(i * 18.0f)) * 240.0f * mgEnter_PictureDir + 160.0f;
+                espPosSet(spr, x, mgEnter_PictureY);
                 HuPrcVSleep();
             }
-            D_80109B30_mgenter = 0;
+            mgEnter_PictureDir = 0;
         }
         HuPrcVSleep();
     }
 }
 
-void func_80108560_mgenter(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    D_80109B34_mgenter = arg0;
-    D_80109B36_mgenter = arg2;
-    D_80109B38_mgenter = arg1;
-    D_80109B3A_mgenter = arg3;
-    D_80109B20_mgenter = 1;
+// Ask for the arrows to move.
+void mgEnter_ArrowsPosSet(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    mgEnter_ArrowLeftX = arg0;
+    mgEnter_ArrowRightX = arg2;
+    mgEnter_ArrowLeftY = arg1;
+    mgEnter_ArrowRightY = arg3;
+    mgEnter_ArrowsMoveF = 1;
 }
 
-void func_80108590_mgenter(void) {
+// Process: fade the two arrows in and out.
+void mgEnter_ArrowsUpdate(void) {
     s8 cur = 0;
     s16 active = 0;
     u16 spr1;
@@ -777,8 +791,8 @@ void func_80108590_mgenter(void) {
     s16 id1;
     s16 id2;
 
-    D_80109B22_mgenter = 0;
-    D_80109B20_mgenter = 0;
+    mgEnter_ArrowsShow = 0;
+    mgEnter_ArrowsMoveF = 0;
     id1 = espFileLoad(0x140012);
     id2 = espFileLoad(0x140013);
     spr1 = InitEspriteSlot(id1, 0, 1);
@@ -793,10 +807,10 @@ void func_80108590_mgenter(void) {
     delta = 0;
     while (1) {
         HuPrcVSleep();
-        if (cur != D_80109B22_mgenter) {
-            cur = D_80109B22_mgenter;
+        if (cur != mgEnter_ArrowsShow) {
+            cur = mgEnter_ArrowsShow;
             active = 1;
-            delta = (D_80109B22_mgenter != 0) ? 63 : -63;
+            delta = (mgEnter_ArrowsShow != 0) ? 63 : -63;
         }
         if (active) {
             prev = alpha;
@@ -820,16 +834,17 @@ void func_80108590_mgenter(void) {
                 espDispOff(spr2);
             }
         }
-        if (D_80109B20_mgenter != 0) {
-            espPosSet(spr1, D_80109B34_mgenter, D_80109B38_mgenter);
-            espPosSet(spr2, D_80109B36_mgenter, D_80109B3A_mgenter);
-            D_80109B20_mgenter = 0;
+        if (mgEnter_ArrowsMoveF != 0) {
+            espPosSet(spr1, mgEnter_ArrowLeftX, mgEnter_ArrowLeftY);
+            espPosSet(spr2, mgEnter_ArrowRightX, mgEnter_ArrowRightY);
+            mgEnter_ArrowsMoveF = 0;
         }
     }
 }
 
-void func_801087C0_mgenter(void) {
-    s16 type = D_800A6D44_main[D_80109B2A_mgenter].minigameType;
+// Number the team groups from 0 before the mini-game starts.
+void mgEnter_GroupsNumber(void) {
+    s16 type = D_800A6D44_main[mgEnter_MgNo].minigameType;
     s16 i;
 
     if (type == 1 || type == 2) {
@@ -859,29 +874,31 @@ void func_801087C0_mgenter(void) {
     }
 }
 
-void func_80108934_mgenter(omObjData *obj) {
-    if (D_80109AA4_mgenter != 0 || D_800D530C_main != 0) {
+// Start the fade out when the screen is done.
+void mgEnter_ExitCheck(omObjData *obj) {
+    if (mgEnter_ExitF != 0 || D_800D530C_main != 0) {
         WipeCreateOut(0, 8);
-        if (D_80109AA6_mgenter == 0) {
+        if (mgEnter_KeepMusic == 0) {
             HuAudSeqFadeOut(60);
         }
-        obj->func = func_801089A0_mgenter;
+        obj->func = mgEnter_ExitWait;
     }
 }
 
-void func_801089A0_mgenter(omObjData *obj) {
+// Return, or start the mini-game, after the fade.
+void mgEnter_ExitWait(omObjData *obj) {
     if (WipeStatGet() == 0) {
-        func_80109820_mgenter();
+        mgEnter_PictureKill();
         HuWinAllKill();
-        switch (D_80109B7C_mgenter) {
+        switch (mgEnter_ExitKind) {
             case 0:
                 omOvlReturnEx(1);
                 break;
             case 2:
-                omOvlCallEx(D_80109B76_mgenter, D_80109B98_mgenter, 0x111);
+                omOvlCallEx(mgEnter_MgOverlay, mgEnter_MgEvent, 0x111);
                 break;
             case 1:
-                omOvlGotoEx(D_80109B76_mgenter, D_80109B98_mgenter, 0x111);
+                omOvlGotoEx(mgEnter_MgOverlay, mgEnter_MgEvent, 0x111);
                 break;
         }
     }

@@ -1,19 +1,21 @@
 #include "common.h"
+#include "mgResultBoard.h"
 
-extern omObjData *D_8010AFA0_mgresultboard;
-extern void (*D_8010AFA4_mgresultboard)(omObjData *);
-extern s32 D_8010AAF8_mgresultboard;
-extern Vec D_8010AC90_mgresultboard[];
+extern omObjData *mgResultBoard_StarIconObj;
+extern void (*mgResultBoard_StarIconFunc)(omObjData *);
+extern s32 mgResultBoard_StartF;
+extern Vec mgResultBoard_StarIconPos[];
 s16 ModelRead2(s32, s32);
-void func_8010AADC_mgresultboard();
-void func_8010AAE4_mgresultboard(void);
+void mgResultBoard_StarIconUpdate();
+void mgResultBoard_StarIconKill(void);
 
-void func_8010A930_mgresultboard(void) {
+// Process: the star symbol of each row.
+void mgResultBoard_StarIconProc(void) {
     omObjData *obj;
     s32 i;
 
     obj = omAddObj(20, 12, 0, -1, NULL);
-    D_8010AFA0_mgresultboard = obj;
+    mgResultBoard_StarIconObj = obj;
     for (i = 0; i < 4; i++) {
         if (i == 0) {
             obj->model[1] = ModelRead2(0x180002, 0x2B9);
@@ -21,7 +23,7 @@ void func_8010A930_mgresultboard(void) {
             obj->model[i + 1] = Hu3DModelLink(obj->model[1]);
         }
         Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
-        Hu3DModelPosSet(obj->model[i + 1], D_8010AC90_mgresultboard[i].x, D_8010AC90_mgresultboard[i].y, D_8010AC90_mgresultboard[i].z);
+        Hu3DModelPosSet(obj->model[i + 1], mgResultBoard_StarIconPos[i].x, mgResultBoard_StarIconPos[i].y, mgResultBoard_StarIconPos[i].z);
         Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
         Hu3DModelCameraSet(obj->model[i + 1], 2);
         Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
@@ -29,19 +31,21 @@ void func_8010A930_mgresultboard(void) {
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    omPrcSetDestructor(0, func_8010AAE4_mgresultboard);
-    while (D_8010AAF8_mgresultboard == 0) {
+    omPrcSetDestructor(0, mgResultBoard_StarIconKill);
+    while (mgResultBoard_StartF == 0) {
         HuPrcVSleep();
     }
-    D_8010AFA4_mgresultboard = func_8010AADC_mgresultboard;
+    mgResultBoard_StarIconFunc = mgResultBoard_StarIconUpdate;
     while (TRUE) {
-        D_8010AFA4_mgresultboard(obj);
+        mgResultBoard_StarIconFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010AADC_mgresultboard(void) {
+// Nothing to do per frame.
+void mgResultBoard_StarIconUpdate(void) {
 }
 
-void func_8010AAE4_mgresultboard(void) {
+// Nothing to free.
+void mgResultBoard_StarIconKill(void) {
 }

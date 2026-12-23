@@ -11,7 +11,7 @@
 // The coins go to the players' game coins, so there is no winner check in this overlay.
 //
 // One function group per part: the thrower and items (2), each player (3 to 6) and the rafts (7).
-// D_80111658's state is 1 during the start message, 2 while playing and 4 once time is up.
+// puddlePaddle_Work->state is 1 during the start message, 2 while playing and 4 once time is up.
 // puddlePaddle_WaterPhase is stepped every frame but nothing else reads it.
 
 #endif

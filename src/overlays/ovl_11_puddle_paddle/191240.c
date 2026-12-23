@@ -1,5 +1,5 @@
 #include "common.h"
-#include "puddle_paddle.h"
+#include "puddlePaddle.h"
 
 typedef struct PuddlePaddleMotion {
     /* 0x00 */ char pad00[8];

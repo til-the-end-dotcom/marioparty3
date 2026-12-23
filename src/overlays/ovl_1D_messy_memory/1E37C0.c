@@ -1,45 +1,46 @@
 #include "common.h"
+#include "messyMemory.h"
 
-void func_8010B32C_messy_memory(omObjData *obj);
+void messyMemory_CursorInit(omObjData *obj);
 
-void func_8010C03C_messy_memory(omObjData *);
+void messyMemory_CharaInit(omObjData *);
 
-void func_801109BC_messy_memory(omObjData *obj);
-void func_80110D50_messy_memory(void);
+void messyMemory_GameStateInit(omObjData *obj);
+void messyMemory_ViewsSet(void);
 extern s16 D_800EBE28_minigame;
 extern s16 D_800EC1B8_minigame;
 extern s16 D_800EC280_minigame;
-extern const s16 D_801115F4_messy_memory[];
+extern const s16 messyMemory_PreloadChars[];
 
-void func_8010FA38_messy_memory(omObjData *obj);
+void messyMemory_ScoreInit(omObjData *obj);
 
-extern u8 D_80111678_messy_memory[4][10];
+extern u8 messyMemory_CpuKnows[4][10];
 
-typedef struct CoconutConkWork {
+typedef struct MessyMemoryActor {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
+    /* 0x04 */ s16 counter;
+    /* 0x06 */ s16 step;
+    /* 0x08 */ s16 piece;
+    /* 0x0A */ s16 spot;
+    /* 0x0C */ s16 spot2;
+    /* 0x0E */ s16 tries;
+    /* 0x10 */ s16 wait;
+    /* 0x12 */ s16 plan;
+    /* 0x14 */ s16 solved;
+    /* 0x16 */ s16 readyF;
+    /* 0x18 */ f32 scale;
+    /* 0x1C */ s32 targetX;
+    /* 0x20 */ s32 targetY;
+    /* 0x24 */ s32 moveX;
+    /* 0x28 */ s32 moveY;
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ Vec unk_44;
+    /* 0x38 */ s32 savedX;
+    /* 0x3C */ s32 savedY;
+    /* 0x40 */ s16 sprFile;
+    /* 0x42 */ s16 sprite;
+    /* 0x44 */ Vec pos;
     /* 0x50 */ Vec unk_50;
     /* 0x5C */ Vec unk_5C;
     /* 0x68 */ f32 unk_68;
@@ -47,31 +48,31 @@ typedef struct CoconutConkWork {
     /* 0x70 */ f32 unk_70;
     /* 0x74 */ f32 unk_74;
     /* 0x78 */ Vec unk_78;
-} CoconutConkWork; // sizeof 0x84
+} MessyMemoryActor; // sizeof 0x84
 
 omObjData *CharVoicePlay(u32 arg0);
-extern s16 D_80115D84_messy_memory[];
-extern s16 D_8011133C_messy_memory;
-extern s32 D_80110FC0_messy_memory[];
-f32 func_801059BC_messy_memory(f32 angle, f32 delta);
+extern s16 messyMemory_StepSounds[];
+extern s16 messyMemory_StepSound;
+extern s32 messyMemory_ChrVoiceTbl[];
+f32 messyMemory_AngleAdd(f32 angle, f32 delta);
 
-extern u8 D_80111630_messy_memory[];
-extern u8 D_80111639_messy_memory;
-extern u8 D_8011163B_messy_memory;
-extern s16 D_80111650_messy_memory;
-extern f32 D_80115D7C_messy_memory;
-extern s16 D_80115D8E_messy_memory;
+extern u8 messyMemory_Ranking[];
+extern u8 messyMemory_PulseDownF;
+extern u8 messyMemory_ResultKind;
+extern s16 messyMemory_RumbleTimer;
+extern f32 messyMemory_ScoreScale;
+extern s16 messyMemory_StateTimer;
 
-extern u8 D_80115D8C_messy_memory;
+extern u8 messyMemory_State;
 
-void func_80110EC4_messy_memory(void);
+void messyMemory_Init(void);
 
 extern s16 D_800CDA7C_main[];
 extern u16 D_800D5558_main[];
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
 
-void func_8010FD60_messy_memory(omObjData *obj);
+void messyMemory_ExitWait(omObjData *obj);
 
 typedef struct MessyFadeSlot84 {
     /* 0x00 */ omObjData *obj;
@@ -80,46 +81,54 @@ typedef struct MessyFadeSlot84 {
     /* 0x08 */ char unk08[0x7C];
 } MessyFadeSlot84; // sizeof 0x84
 
-extern MessyFadeSlot84 D_80113A94_messy_memory[];
-void func_8010F04C_messy_memory(omObjData *obj);
+extern MessyFadeSlot84 messyMemory_Veil[];
+void messyMemory_VeilInit(omObjData *obj);
 
-void func_80105B88_messy_memory(Gfx **);
+void messyMemory_DividersDraw(Gfx **);
 
-extern HuSprite_Unk84_Struct *D_80111654_messy_memory;
-extern HuSprite_Unk84_Struct *D_801116D8_messy_memory;
-extern omObjData *D_80111A9C_messy_memory;
+extern HuSprite_Unk84_Struct *messyMemory_LineSprH;
+extern HuSprite_Unk84_Struct *messyMemory_LineSprV;
+extern omObjData *messyMemory_DividersObj;
 
+// One object and its sprite. The fields from 0x04 to 0x18 are named for the hands; other
+// objects reuse them:
+//   hand (CPU): counter = how many toys it remembers on top of those it was sure of
+//   character:  counter = walking step, step = frames since the last footstep, piece = frames waited
+//   piece:      counter = 1 once scored, step = drop spot, piece = 1 once pushed sideways,
+//               scale = sideways speed, targetX = falling speed
+//   Toad, curtain: counter = frames waited, step = frames before the music starts
+//   score:      counter = digit shown, step = sounds played
 typedef struct MessyMemoryObjSlot {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
+    /* 0x04 */ s16 counter;
+    /* 0x06 */ s16 step;
+    /* 0x08 */ s16 piece;
+    /* 0x0A */ s16 spot;
+    /* 0x0C */ s16 spot2;
+    /* 0x0E */ s16 tries;
+    /* 0x10 */ s16 wait;
+    /* 0x12 */ s16 plan;
+    /* 0x14 */ s16 solved;
+    /* 0x16 */ s16 readyF;
+    /* 0x18 */ f32 scale;
+    /* 0x1C */ f32 targetX;
+    /* 0x20 */ f32 targetY;
+    /* 0x24 */ f32 moveX;
+    /* 0x28 */ f32 moveY;
     /* 0x2C */ char unk2C[0xC];
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ s16 unk40;
-    /* 0x42 */ u16 unk42;
+    /* 0x38 */ f32 savedX;
+    /* 0x3C */ f32 savedY;
+    /* 0x40 */ s16 sprFile;
+    /* 0x42 */ u16 sprite;
     /* 0x44 */ f32 x;
     /* 0x48 */ f32 y;
     /* 0x4C */ char unk4C[0x10];
-    /* 0x5C */ f32 unk5C;
-    /* 0x60 */ f32 unk60;
+    /* 0x5C */ f32 scaleX;
+    /* 0x60 */ f32 scaleY;
     /* 0x64 */ char unk64[0x20];
 } MessyMemoryObjSlot; // sizeof 0x84
-extern MessyMemoryObjSlot D_80111910_messy_memory[];
-extern MessyMemoryObjSlot D_80113B18_messy_memory[];
+extern MessyMemoryObjSlot messyMemory_Pictures[];
+extern MessyMemoryObjSlot messyMemory_Charas[];
 
 int abs(int);
 typedef struct MessyMemoryPos16 {
@@ -132,71 +141,73 @@ typedef struct MessyMemoryVec2 {
     /* 0x04 */ f32 y;
 } MessyMemoryVec2;
 
-extern MessyMemoryPos16 D_80110FE0_messy_memory[];
-extern MessyMemoryPos16 D_80110FF4_messy_memory[];
-extern MessyMemoryPos16 D_80111044_messy_memory[];
-extern MessyMemoryPos16 D_80111094_messy_memory[];
-extern MessyMemoryVec2 D_801110A4_messy_memory[];
-extern MessyMemoryVec2 D_80111298_messy_memory[];
-extern u8 D_80111638_messy_memory;
-extern u8 D_8011163A_messy_memory;
-extern f32 D_8011165C_messy_memory;
-extern u8 D_80111674_messy_memory;
-extern f32 D_801116A0_messy_memory;
-extern u8 D_801116A4_messy_memory[];
-extern u8 D_801116B0_messy_memory[];
-extern u8 D_801116E0_messy_memory[];
-extern MessyMemoryObjSlot D_80111700_messy_memory[];
-extern MessyMemoryObjSlot D_80112FC0_messy_memory[];
-extern f32 D_80115D20_messy_memory[][2];
-extern u8 D_80115D76_messy_memory[];
-extern u8 D_80115D90_messy_memory[];
-extern u8 D_80115D9A_messy_memory;
+extern MessyMemoryPos16 messyMemory_BoardOrigin[];
+extern MessyMemoryPos16 messyMemory_PictureSpots[];
+extern MessyMemoryPos16 messyMemory_BoardSpots[];
+extern MessyMemoryPos16 messyMemory_DropSpots[];
+extern MessyMemoryVec2 messyMemory_SpotSpread[];
+extern MessyMemoryVec2 messyMemory_CharaWalk[];
+extern u8 messyMemory_PiecesDealt;
+extern u8 messyMemory_CheckNo;
+extern f32 messyMemory_PictureScale;
+extern u8 messyMemory_PieceTotal;
+extern f32 messyMemory_PulseScale;
+extern u8 messyMemory_Answer[];
+extern u8 messyMemory_HeldF[];
+extern u8 messyMemory_SpotPiece[];
+extern MessyMemoryObjSlot messyMemory_Slots[];
+extern MessyMemoryObjSlot messyMemory_AnswerSlots[];
+extern f32 messyMemory_FlySpeed[][2];
+extern u8 messyMemory_Scores[];
+extern u8 messyMemory_PickedPieces[];
+extern u8 messyMemory_DoneState;
 void espAttrReset(u16, s32);
 void espScaleSet(u16, f32, f32);
-void func_801063FC_messy_memory(omObjData *obj);
-extern u8 D_80115D80_messy_memory[];
-extern CoconutConkWork D_801134E8_messy_memory[];
-extern CoconutConkWork D_80113884_messy_memory[];
-extern f32 D_80111600_messy_memory;
-extern s32 D_80111634_messy_memory;
-extern s32 D_8011163C_messy_memory;
-void func_8010F3DC_messy_memory(omObjData *obj);
+void messyMemory_PictureInit(omObjData *obj);
+extern u8 messyMemory_CurtainState[];
+extern MessyMemoryActor messyMemory_Toads[];
+extern MessyMemoryActor messyMemory_Curtains[];
+extern f32 messyMemory_CurtainFrames;
+extern s32 messyMemory_ShadowFile;
+extern s32 messyMemory_ToadModel;
+void messyMemory_CurtainInit(omObjData *obj);
 
-void func_8010F19C_messy_memory(omObjData *obj);
+void messyMemory_CurtainUpdate(omObjData *obj);
 
-extern f32 D_80111234_messy_memory[][4];
+extern f32 messyMemory_ToadRots[][4];
 void HuMtxTransF(f32 *, f32, f32, f32);
-void func_8010E654_messy_memory(omObjData *obj);
+void messyMemory_ToadUpdate(omObjData *obj);
 
-extern HuSprite_Unk84_Struct *D_80111660_messy_memory[];
-extern u8 D_80115D72_messy_memory[];
-extern u8 D_80111658_messy_memory[];
-extern s32 D_80111640_messy_memory[];
+extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern u8 messyMemory_CursorAlpha[];
+extern u8 messyMemory_CursorShownF[];
+extern s32 messyMemory_CursorFrame[];
 
-extern HuSprite_Unk84_Struct *D_80111660_messy_memory[];
-extern u8 D_80115D72_messy_memory[];
-extern u8 D_80111658_messy_memory[];
-extern s32 D_80111640_messy_memory[];
+extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern u8 messyMemory_CursorAlpha[];
+extern u8 messyMemory_CursorShownF[];
+extern s32 messyMemory_CursorFrame[];
 
-extern f32 D_80111228_messy_memory[][4];
-extern u8 D_80111675_messy_memory;
+extern f32 messyMemory_ToadPaths[][4];
+extern u8 messyMemory_VeilStep;
 
-extern HuSprite_Unk84_Struct *D_80111660_messy_memory[];
-extern u8 D_80111658_messy_memory[];
-void func_8010ACE4_messy_memory(omObjData *);
-void func_80106C60_messy_memory(omObjData *);
+extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern u8 messyMemory_CursorShownF[];
+void messyMemory_CpuUpdate(omObjData *);
+void messyMemory_CursorControl(omObjData *);
 
-extern HuSprite_Unk84_Struct *D_80111660_messy_memory[];
-extern u8 D_80115D72_messy_memory[];
-extern u8 D_80111658_messy_memory[];
-extern s32 D_80111640_messy_memory[];
+extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern u8 messyMemory_CursorAlpha[];
+extern u8 messyMemory_CursorShownF[];
+extern s32 messyMemory_CursorFrame[];
 
-void func_801059A0_messy_memory(void) {
-    func_80110EC4_messy_memory();
+// Entry point.
+void messyMemory_OvlEntry(void) {
+    messyMemory_Init();
 }
 
-f32 func_801059BC_messy_memory(f32 angle, f32 delta) {
+// Add to an angle and keep it from 0 to 360.
+f32 messyMemory_AngleAdd(f32 angle, f32 delta) {
     angle += delta;
     while (angle >= 360.0f) {
         angle -= 360.0f;
@@ -207,35 +218,36 @@ f32 func_801059BC_messy_memory(f32 angle, f32 delta) {
     return angle;
 }
 
-void func_80105A3C_messy_memory(void) {
-    CoconutConkWork *work;
+// Zero the object slots.
+void messyMemory_SlotsClear(void) {
+    MessyMemoryActor *work;
     u32 i;
 
-    for (i = 0, work = D_80111700_messy_memory; i < 136; i++, work++) {
+    for (i = 0, work = messyMemory_Slots; i < 136; i++, work++) {
         work->obj = NULL;
-        work->unk_04 = 0;
-        work->unk_06 = 0;
-        work->unk_08 = 0;
-        work->unk_0A = 0;
-        work->unk_0C = 0;
-        work->unk_0E = 0;
-        work->unk_10 = 0;
-        work->unk_12 = 0;
-        work->unk_14 = 0;
-        work->unk_16 = 0;
-        work->unk_18 = 0;
-        work->unk_1C = 0;
-        work->unk_20 = 0;
-        work->unk_24 = 0;
-        work->unk_28 = 0;
+        work->counter = 0;
+        work->step = 0;
+        work->piece = 0;
+        work->spot = 0;
+        work->spot2 = 0;
+        work->tries = 0;
+        work->wait = 0;
+        work->plan = 0;
+        work->solved = 0;
+        work->readyF = 0;
+        work->scale = 0;
+        work->targetX = 0;
+        work->targetY = 0;
+        work->moveX = 0;
+        work->moveY = 0;
         work->unk_2C = 0;
         work->unk_30 = 0;
         work->unk_34 = 0;
-        work->unk_38 = 0;
-        work->unk_3C = 0;
-        work->unk_40 = -1;
-        work->unk_42 = -1;
-        work->unk_44.x = work->unk_44.y = work->unk_44.z = 0.0f;
+        work->savedX = 0;
+        work->savedY = 0;
+        work->sprFile = -1;
+        work->sprite = -1;
+        work->pos.x = work->pos.y = work->pos.z = 0.0f;
         work->unk_50.x = work->unk_50.y = work->unk_50.z = 0.0f;
         work->unk_5C.x = work->unk_5C.y = work->unk_5C.z = 0.0f;
         work->unk_68 = 0.0f;
@@ -246,18 +258,21 @@ void func_80105A3C_messy_memory(void) {
     }
 }
 
-void func_80105B04_messy_memory(s32 arg0) {
+// Unused: clear a player's pad input.
+void messyMemory_PadClear(s32 arg0) {
     D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
     D_800D5558_main[GwPlayer[arg0].pad] = 0;
     D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
     D_800D20A1_main[GwPlayer[arg0].pad] = 0;
 }
 
-void func_80105B7C_messy_memory(u8 arg0) {
-    D_80115D8C_messy_memory = arg0;
+// Change the minigame state.
+void messyMemory_StateSet(u8 arg0) {
+    messyMemory_State = arg0;
 }
 
-void func_80105B88_messy_memory(Gfx **gfxp) {
+// Draw the lines between the four boards.
+void messyMemory_DividersDraw(Gfx **gfxp) {
     s32 y;
     s32 posX;
     s32 posY;
@@ -272,103 +287,107 @@ void func_80105B88_messy_memory(Gfx **gfxp) {
     gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, 255);
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gfx++, 0, D_80111654_messy_memory->unk0C);
+    gDPLoadTLUT_pal16(gfx++, 0, messyMemory_LineSprH->unk0C);
     posX = 0;
     for (y = 0, posY = 108; y < 24; y += 6) {
-        gDPLoadTextureTile_4b(gfx++, D_80111654_messy_memory->unk08, G_IM_FMT_CI, 320, 24, 0, y, 320, y + 6, 0, 0, 0, 0, 0, 0, 0);
+        gDPLoadTextureTile_4b(gfx++, messyMemory_LineSprH->unk08, G_IM_FMT_CI, 320, 24, 0, y, 320, y + 6, 0, 0, 0, 0, 0, 0, 0);
         gDPSetTileSize(gfx++, 0, 0, 0, 320 << 2, 6 << 2);
         gSPTextureRectangle(gfx++, posX << 2, (posY + y) << 2, (posX + 320) << 2, (posY + y + 6) << 2, 0, 0, 0, 1 << 10, 1 << 10);
     }
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gfx++, 0, D_801116D8_messy_memory->unk0C);
+    gDPLoadTLUT_pal16(gfx++, 0, messyMemory_LineSprV->unk0C);
     posX = 148;
     for (y = 0, posY = 0; y < 240; y += 16) {
-        gDPLoadTextureTile_4b(gfx++, D_801116D8_messy_memory->unk08, G_IM_FMT_CI, 24, 240, 0, y, 24, y + 16, 0, 0, 0, 0, 0, 0, 0);
+        gDPLoadTextureTile_4b(gfx++, messyMemory_LineSprV->unk08, G_IM_FMT_CI, 24, 240, 0, y, 24, y + 16, 0, 0, 0, 0, 0, 0, 0);
         gDPSetTileSize(gfx++, 0, 0, 0, 24 << 2, 16 << 2);
         gSPTextureRectangle(gfx++, posX << 2, (posY + y) << 2, (posX + 24) << 2, (posY + y + 16) << 2, 0, 0, 0, 1 << 10, 1 << 10);
     }
     *gfxp = gfx;
 }
 
-void func_801060E0_messy_memory(omObjData *obj) {
-    switch (D_80115D8C_messy_memory) {
-        case 8:
+// Show the lines while the players sort.
+void messyMemory_DividersUpdate(omObjData *obj) {
+    switch (messyMemory_State) {
+        case MEMORY_READY:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
             break;
-        case 12:
+        case MEMORY_SHOW_PICTURE:
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             break;
     }
 }
 
-void func_80106140_messy_memory(omObjData *obj) {
-    obj->model[0] = Hu3DHookFuncCreate(0, func_80105B88_messy_memory, 2);
+// Create the drawing callback for the lines.
+void messyMemory_DividersInit(omObjData *obj) {
+    obj->model[0] = Hu3DHookFuncCreate(0, messyMemory_DividersDraw, 2);
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
-    obj->func = func_801060E0_messy_memory;
+    obj->func = messyMemory_DividersUpdate;
 }
 
-void func_801061AC_messy_memory(void) {
+// Load the line images.
+void messyMemory_DividersCreate(void) {
     omObjData *obj;
 
-    D_80111654_messy_memory = HuSprResGet(espFileLoad(0x3E0002));
-    D_801116D8_messy_memory = HuSprResGet(espFileLoad(0x3E0004));
-    obj = omAddObj(200, 1, 0, -1, func_80106140_messy_memory);
+    messyMemory_LineSprH = HuSprResGet(espFileLoad(0x3E0002));
+    messyMemory_LineSprV = HuSprResGet(espFileLoad(0x3E0004));
+    obj = omAddObj(200, 1, 0, -1, messyMemory_DividersInit);
     obj->work[0] = 0;
-    D_80111A9C_messy_memory = obj;
+    messyMemory_DividersObj = obj;
 }
 
-const u32 D_801113F0_messy_memory[] = { 0x82638260, 0x82688272, 0x82780000 };
+const u32 messyMemory_NameDaisy[] = { 0x82638260, 0x82688272, 0x82780000 };
 
-const u32 D_801113FC_messy_memory[] = { 0x82768260, 0x826B8274, 0x82688266, 0x82680000 };
+const u32 messyMemory_NameWaluigi[] = { 0x82768260, 0x826B8274, 0x82688266, 0x82680000 };
 
-const u32 D_8011140C_messy_memory[] = { 0x8263826E, 0x826D826A, 0x82648278, 0 };
+const u32 messyMemory_NameDonkey[] = { 0x8263826E, 0x826D826A, 0x82648278, 0 };
 
-const u32 D_8011141C_messy_memory[] = { 0x82768260, 0x82718268, 0x826E0000 };
+const u32 messyMemory_NameWario[] = { 0x82768260, 0x82718268, 0x826E0000 };
 
-const u32 D_80111428_messy_memory[] = { 0x8278826E, 0x82728267, 0x82680000 };
+const u32 messyMemory_NameYoshi[] = { 0x8278826E, 0x82728267, 0x82680000 };
 
-const u32 D_80111434_messy_memory[] = { 0x826F8264, 0x82608262, 0x82670000 };
+const u32 messyMemory_NamePeach[] = { 0x826F8264, 0x82608262, 0x82670000 };
 
-const u32 D_80111440_messy_memory[] = { 0x826B8274, 0x82688266, 0x82680000 };
+const u32 messyMemory_NameLuigi[] = { 0x826B8274, 0x82688266, 0x82680000 };
 
-const u32 D_8011144C_messy_memory[] = { 0x826C8260, 0x82718268, 0x826E0000 };
+const u32 messyMemory_NameMario[] = { 0x826C8260, 0x82718268, 0x826E0000 };
 
-void func_8010622C_messy_memory(omObjData *obj) {
+// Shrink the picture away after the memorizing, and grow it back after.
+void messyMemory_PictureUpdate(omObjData *obj) {
     MessyMemoryObjSlot *slot;
     f32 scale;
 
-    switch (D_80115D8C_messy_memory) {
-        case 4:
+    switch (messyMemory_State) {
+        case MEMORY_DEAL:
             if (obj->work[0] == 0) {
-                espAttrReset(D_80111910_messy_memory[0].unk42, 0x4000);
+                espAttrReset(messyMemory_Pictures[0].sprite, 0x4000);
             }
             break;
-        case 5:
+        case MEMORY_HIDE_PICTURE:
             if (obj->work[0] == 0) {
-                slot = &D_80111910_messy_memory[0];
-                if (slot->unk04 == 0) {
+                slot = &messyMemory_Pictures[0];
+                if (slot->counter == 0) {
                     HuAudFXPlay(0x3F1);
-                    slot->unk04 = 1;
+                    slot->counter = 1;
                 }
-                slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
-                if (slot->unk5C <= 0.01 || slot->unk60 <= 0.01) {
-                    D_80115D9A_messy_memory = 5;
-                    espDispOff(slot->unk42);
+                slot->scaleX = slot->scaleY = messyMemory_PictureScale;
+                espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
+                if (slot->scaleX <= 0.01 || slot->scaleY <= 0.01) {
+                    messyMemory_DoneState = MEMORY_HIDE_PICTURE;
+                    espDispOff(slot->sprite);
                 }
             }
             break;
-        case 12:
+        case MEMORY_SHOW_PICTURE:
             if (obj->work[0] == 0) {
-                scale = D_8011165C_messy_memory;
-                D_80111910_messy_memory->unk60 = scale;
-                D_80111910_messy_memory->unk5C = scale;
-                espScaleSet(D_80111910_messy_memory->unk42, D_80111910_messy_memory->unk5C, D_80111910_messy_memory->unk60);
-                espDispOn(D_80111910_messy_memory->unk42);
-                espAttrSet(D_80111910_messy_memory->unk42, 0x4000);
-                if (D_80111910_messy_memory->unk5C >= 0.23f || D_80111910_messy_memory->unk60 >= 0.23f) {
-                    D_80115D9A_messy_memory = 12;
+                scale = messyMemory_PictureScale;
+                messyMemory_Pictures->scaleY = scale;
+                messyMemory_Pictures->scaleX = scale;
+                espScaleSet(messyMemory_Pictures->sprite, messyMemory_Pictures->scaleX, messyMemory_Pictures->scaleY);
+                espDispOn(messyMemory_Pictures->sprite);
+                espAttrSet(messyMemory_Pictures->sprite, 0x4000);
+                if (messyMemory_Pictures->scaleX >= 0.23f || messyMemory_Pictures->scaleY >= 0.23f) {
+                    messyMemory_DoneState = MEMORY_SHOW_PICTURE;
                 }
             }
             break;
@@ -376,46 +395,49 @@ void func_8010622C_messy_memory(omObjData *obj) {
 }
 
 void espAttrSet(u16, s32);
-void func_8010622C_messy_memory(omObjData *);
+void messyMemory_PictureUpdate(omObjData *);
 
-void func_801063FC_messy_memory(omObjData *obj) {
-    MessyMemoryObjSlot *slot = &D_80111910_messy_memory[obj->work[0]];
+// Create one of the two picture backgrounds.
+void messyMemory_PictureInit(omObjData *obj) {
+    MessyMemoryObjSlot *slot = &messyMemory_Pictures[obj->work[0]];
 
     if (obj->work[0] == 0) {
         slot->x = 160.0f;
         slot->y = 120.0f;
-        slot->unk40 = espFileLoad(0x3E0000);
-        slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-        espAttrSet(slot->unk42, 0x4000);
-        espPosSet(slot->unk42, slot->x, slot->y);
-        espPriSet(slot->unk42, 0x5555);
+        slot->sprFile = espFileLoad(0x3E0000);
+        slot->sprite = InitEspriteSlot(slot->sprFile, 0, 0);
+        espAttrSet(slot->sprite, 0x4000);
+        espPosSet(slot->sprite, slot->x, slot->y);
+        espPriSet(slot->sprite, 0x5555);
     }
     if (obj->work[0] == 1) {
         slot->x = 160.0f;
         slot->y = 120.0f;
-        slot->unk40 = espFileLoad(0x3E0001);
-        slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-        espAttrSet(slot->unk42, 0x4000);
-        espPosSet(slot->unk42, slot->x, slot->y);
-        espPriSet(slot->unk42, 0xFFFF);
+        slot->sprFile = espFileLoad(0x3E0001);
+        slot->sprite = InitEspriteSlot(slot->sprFile, 0, 0);
+        espAttrSet(slot->sprite, 0x4000);
+        espPosSet(slot->sprite, slot->x, slot->y);
+        espPriSet(slot->sprite, 0xFFFF);
     }
-    obj->func = func_8010622C_messy_memory;
+    obj->func = messyMemory_PictureUpdate;
 }
 
-void func_80106588_messy_memory(void) {
+// Create the picture backgrounds.
+void messyMemory_PicturesCreate(void) {
     u8 i;
     MessyMemoryObjSlot *slot;
     omObjData *obj;
 
     for (i = 0; i < 2; i++) {
-        slot = &D_80111910_messy_memory[i];
-        obj = omAddObj(950, 0, 0, -1, func_801063FC_messy_memory);
+        slot = &messyMemory_Pictures[i];
+        obj = omAddObj(950, 0, 0, -1, messyMemory_PictureInit);
         obj->work[0] = i;
         slot->obj = obj;
     }
 }
 
-Gfx **func_80106620_messy_memory(Gfx **gfxp) {
+// Draw mode for a solid sprite.
+Gfx **messyMemory_GfxSetupSolid(Gfx **gfxp) {
     Gfx *gfx;
     s32 mode = 0x200404;
 
@@ -433,7 +455,8 @@ Gfx **func_80106620_messy_memory(Gfx **gfxp) {
     return gfxp;
 }
 
-Gfx **func_80106704_messy_memory(Gfx **gfxp) {
+// Draw mode for a see through sprite.
+Gfx **messyMemory_GfxSetupClear(Gfx **gfxp) {
     Gfx *gfx;
     s32 mode = 0x200404;
 
@@ -450,7 +473,8 @@ Gfx **func_80106704_messy_memory(Gfx **gfxp) {
     return gfxp;
 }
 
-Gfx **func_801067D0_messy_memory(Gfx **gfx, u8 alpha) {
+// Set the opacity of a see through sprite.
+Gfx **messyMemory_GfxAlphaSet(Gfx **gfx, u8 alpha) {
     Gfx *g = *gfx;
 
     gDPSetPrimColor(g++, 0, 0, 255, 255, 255, alpha);
@@ -458,7 +482,8 @@ Gfx **func_801067D0_messy_memory(Gfx **gfx, u8 alpha) {
     return gfx;
 }
 
-void func_80106800_messy_memory(Gfx **gfxp, s32 arg1, s32 arg2) {
+// Draw the four hand cursors.
+void messyMemory_CursorsDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
     Gfx *gfx;
     MessyMemoryObjSlot *slot;
     omObjData *obj;
@@ -467,40 +492,41 @@ void func_80106800_messy_memory(Gfx **gfxp, s32 arg1, s32 arg2) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        slot = &D_80111700_messy_memory[i];
+        slot = &messyMemory_Slots[i];
         obj = slot->obj;
         if (obj->work[0] < 2) {
             cut = slot->y - 98.0f > 0.0f ? slot->y - 98.0f : 0;
         } else {
             cut = 0;
         }
-        cut *= slot->unk18;
-        if (D_80111658_messy_memory[obj->work[0]] != 0) {
-            if (D_80115D72_messy_memory[obj->work[0]] < 0xFF) {
-                gfxp = func_80106704_messy_memory(gfxp);
-                gfxp = func_801067D0_messy_memory(gfxp, D_80115D72_messy_memory[obj->work[0]]);
+        cut *= slot->scale;
+        if (messyMemory_CursorShownF[obj->work[0]] != 0) {
+            if (messyMemory_CursorAlpha[obj->work[0]] < 0xFF) {
+                gfxp = messyMemory_GfxSetupClear(gfxp);
+                gfxp = messyMemory_GfxAlphaSet(gfxp, messyMemory_CursorAlpha[obj->work[0]]);
             } else {
-                gfxp = func_80106620_messy_memory(gfxp);
+                gfxp = messyMemory_GfxSetupSolid(gfxp);
             }
             gfx = *gfxp;
             gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-            gDPLoadTLUT_pal16(gfx++, 0, D_80111660_messy_memory[obj->work[0]]->unk0C);
-            frame = &D_80111660_messy_memory[obj->work[0]]->unk00[D_80111640_messy_memory[obj->work[0]]];
+            gDPLoadTLUT_pal16(gfx++, 0, messyMemory_CursorSprs[obj->work[0]]->unk0C);
+            frame = &messyMemory_CursorSprs[obj->work[0]]->unk00[messyMemory_CursorFrame[obj->work[0]]];
             gDPLoadTextureTile_4b(gfx++, frame->unk00, G_IM_FMT_CI, 32, 32, 0, 0, 32, 32 - cut, 0, 0, 0, 0, 0, 0, 0);
             gDPSetTileSize(gfx++, 0, 0, 0, 32 << 2, (32 - cut) << 2);
-            gSPTextureRectangle(gfx++, (s32)(slot->x - 8.0f + 16.0f - slot->unk18 * 16.0f) << 2, (s32)(slot->y - 8.0f + 16.0f - slot->unk18 * 16.0f) << 2, (s32)(slot->x - 8.0f + 16.0f + slot->unk18 * 16.0f) << 2, (s32)(slot->y - 8.0f + 16.0f + slot->unk18 * 16.0f - cut) << 2, 0, 0, 0, (s32)(1024.0f / slot->unk18), (s32)(1024.0f / slot->unk18));
+            gSPTextureRectangle(gfx++, (s32)(slot->x - 8.0f + 16.0f - slot->scale * 16.0f) << 2, (s32)(slot->y - 8.0f + 16.0f - slot->scale * 16.0f) << 2, (s32)(slot->x - 8.0f + 16.0f + slot->scale * 16.0f) << 2, (s32)(slot->y - 8.0f + 16.0f + slot->scale * 16.0f - cut) << 2, 0, 0, 0, (s32)(1024.0f / slot->scale), (s32)(1024.0f / slot->scale));
             *gfxp = gfx;
         }
     }
 }
 
-extern s16 D_80111338_messy_memory;
-extern s16 D_8011133A_messy_memory;
-extern s32 D_80111640_messy_memory[];
-extern u8 D_80111670_messy_memory[];
-extern u8 D_80115D72_messy_memory[];
+extern s16 messyMemory_PickSound;
+extern s16 messyMemory_PlaceSound;
+extern s32 messyMemory_CursorFrame[];
+extern u8 messyMemory_HoldingF[];
+extern u8 messyMemory_CursorAlpha[];
 
-void func_80106C60_messy_memory(omObjData *obj) {
+// A player moves the hand, picks up and puts down pieces, and draws the curtain.
+void messyMemory_CursorControl(omObjData *obj) {
     MessyMemoryObjSlot *cur;
     MessyMemoryObjSlot *cell;
     MessyMemoryObjSlot *cell2;
@@ -518,52 +544,52 @@ void func_80106C60_messy_memory(omObjData *obj) {
     u8 free;
 
     pid = obj->work[0];
-    cur = &D_80111700_messy_memory[pid];
+    cur = &messyMemory_Slots[pid];
     if (D_800D5558_main[GwPlayer[pid].pad] & 0x2000) {
-        switch (D_80115D80_messy_memory[pid]) {
+        switch (messyMemory_CurtainState[pid]) {
             case 0:
-                D_80115D80_messy_memory[pid] = 1;
+                messyMemory_CurtainState[pid] = 1;
                 break;
             case 1:
-                D_80115D80_messy_memory[pid] = 2;
+                messyMemory_CurtainState[pid] = 2;
                 break;
         }
     }
-    if (D_80115D80_messy_memory[pid] != 0) {
+    if (messyMemory_CurtainState[pid] != 0) {
         return;
     }
     free = 1;
     hit = 0;
-    D_80115D72_messy_memory[obj->work[0]] = 0xFF;
+    messyMemory_CursorAlpha[obj->work[0]] = 0xFF;
     for (k = 0; k < 10; k++) {
-        a = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
+        a = messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x;
         if (a - 7.0f <= cur->x && cur->x <= a + 7.0f) {
-            b = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
+            b = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
             if (b - 15.0f <= cur->y && cur->y <= b + 6.0f) {
                 free = 0;
             }
         }
     }
     for (k = 10; k < 20; k++) {
-        a = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
+        a = messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x;
         if (a - 7.0f <= cur->x && cur->x <= a + 7.0f) {
-            b = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
+            b = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
             if (b - 7.0f <= cur->y && cur->y <= b + 6.0f) {
                 free = 0;
             }
         }
     }
-    if (D_80111670_messy_memory[pid] == 1) {
+    if (messyMemory_HoldingF[pid] == 1) {
         for (j = 0; j < 10; j++) {
             row = pid * 10 + 8;
-            cell = &D_80111700_messy_memory[j + row];
+            cell = &messyMemory_Slots[j + row];
             o = cell->obj;
             if (cur->x == cell->x && cur->y == cell->y) {
                 for (k = 0; k < 10; k++) {
-                    cell2 = &D_80111700_messy_memory[k + row];
+                    cell2 = &messyMemory_Slots[k + row];
                     if (o->work[1] * 10 + o->work[0] != cell2->obj->work[1] * 10 + cell2->obj->work[0]) {
                         for (m = 0; m < 20; m++) {
-                            if (D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x <= cell2->x && cell2->x <= D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x) {
+                            if (messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x <= cell2->x && cell2->x <= messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x) {
                                 if (m < 10) {
                                     if (cell2->x - 7.0f <= cur->x && cur->x <= cell2->x + 7.0f && cell2->y - 15.0f <= cur->y && cur->y <= cell2->y + 6.0f) {
                                         hit = 1;
@@ -581,31 +607,31 @@ void func_80106C60_messy_memory(omObjData *obj) {
         }
     }
     if (free | hit) {
-        D_80115D72_messy_memory[obj->work[0]] = 0x96;
+        messyMemory_CursorAlpha[obj->work[0]] = 0x96;
     }
     if (D_800D5558_main[GwPlayer[pid].pad] & 0x8000) {
-        switch (D_80111670_messy_memory[pid]) {
+        switch (messyMemory_HoldingF[pid]) {
             case 0:
                 for (j = 0; j < 10; j++) {
                     for (k = 0; k < 4; k++) {
                         idx = k * 10 + 8;
-                        cell = &D_80111700_messy_memory[j + idx];
+                        cell = &messyMemory_Slots[j + idx];
                         for (m = 0; m < 20; m++) {
-                            if (D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x <= cell->x && cell->x <= D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x) {
+                            if (messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x <= cell->x && cell->x <= messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x) {
                                 if (m < 10) {
                                     if (cell->x - 7.0f <= cur->x && cur->x <= cell->x + 7.0f && cell->y - 15.0f <= cur->y && cur->y <= cell->y + 6.0f) {
-                                        D_801116B0_messy_memory[k * 10 + j] = 1;
-                                        D_80111640_messy_memory[obj->work[0]] = 1;
-                                        HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
-                                        D_80111670_messy_memory[pid] = 1;
+                                        messyMemory_HeldF[k * 10 + j] = 1;
+                                        messyMemory_CursorFrame[obj->work[0]] = 1;
+                                        HuAudFXPlayPlayerChecked(messyMemory_PickSound, obj->work[0]);
+                                        messyMemory_HoldingF[pid] = 1;
                                         omVibrate(pid, 5, 0, 5);
                                     }
                                 } else {
                                     if (cell->x - 7.0f <= cur->x && cur->x <= cell->x + 7.0f && cell->y - 7.0f <= cur->y && cur->y <= cell->y + 6.0f) {
-                                        D_801116B0_messy_memory[k * 10 + j] = 1;
-                                        D_80111640_messy_memory[obj->work[0]] = 1;
-                                        HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
-                                        D_80111670_messy_memory[pid] = 1;
+                                        messyMemory_HeldF[k * 10 + j] = 1;
+                                        messyMemory_CursorFrame[obj->work[0]] = 1;
+                                        HuAudFXPlayPlayerChecked(messyMemory_PickSound, obj->work[0]);
+                                        messyMemory_HoldingF[pid] = 1;
                                         omVibrate(pid, 5, 0, 5);
                                     }
                                 }
@@ -618,14 +644,14 @@ void func_80106C60_messy_memory(omObjData *obj) {
                 hit = 0;
                 for (j = 0; j < 10; j++) {
                     row2 = pid * 10 + 8;
-                    cell = &D_80111700_messy_memory[j + row2];
+                    cell = &messyMemory_Slots[j + row2];
                     o = cell->obj;
                     if (cur->x == cell->x && cur->y == cell->y) {
                         for (k = 0; k < 10; k++) {
-                            cell2 = &D_80111700_messy_memory[k + row2];
+                            cell2 = &messyMemory_Slots[k + row2];
                             if (o->work[1] * 10 + o->work[0] != cell2->obj->work[1] * 10 + cell2->obj->work[0]) {
                                 for (m = 0; m < 20; m++) {
-                                    if (D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x <= cell2->x && cell2->x <= D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x) {
+                                    if (messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x <= cell2->x && cell2->x <= messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x) {
                                         if (m < 10) {
                                             if (cell2->x - 7.0f <= cur->x && cur->x <= cell2->x + 7.0f && cell2->y - 15.0f <= cur->y && cur->y <= cell2->y + 6.0f) {
                                                 hit = 1;
@@ -641,29 +667,29 @@ void func_80106C60_messy_memory(omObjData *obj) {
                         }
                         if (hit == 0) {
                             for (k = 0; k < 10; k++) {
-                                if (D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x - 7.0f <= cur->x && cur->x <= D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x + 7.0f) {
-                                    b = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
+                                if (messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x - 7.0f <= cur->x && cur->x <= messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x + 7.0f) {
+                                    b = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
                                     if (b - 15.0f <= cur->y && cur->y <= b + 6.0f) {
-                                        D_801116B0_messy_memory[obj->work[0] * 10 + j] = 0;
-                                        cell->x = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
-                                        cell->y = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
-                                        D_80111640_messy_memory[obj->work[0]] = 0;
-                                        HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                                        D_80111670_messy_memory[pid] = 0;
+                                        messyMemory_HeldF[obj->work[0] * 10 + j] = 0;
+                                        cell->x = messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x;
+                                        cell->y = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
+                                        messyMemory_CursorFrame[obj->work[0]] = 0;
+                                        HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                                        messyMemory_HoldingF[pid] = 0;
                                         omVibrate(pid, 2, 3, 10);
                                     }
                                 }
                             }
                             for (k = 10; k < 20; k++) {
-                                if (D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x - 7.0f <= cur->x && cur->x <= D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x + 7.0f) {
-                                    b = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
+                                if (messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x - 7.0f <= cur->x && cur->x <= messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x + 7.0f) {
+                                    b = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
                                     if (b - 7.0f <= cur->y && cur->y <= b + 6.0f) {
-                                        D_801116B0_messy_memory[obj->work[0] * 10 + j] = 0;
-                                        cell->x = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
-                                        cell->y = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
-                                        D_80111640_messy_memory[obj->work[0]] = 0;
-                                        HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                                        D_80111670_messy_memory[pid] = 0;
+                                        messyMemory_HeldF[obj->work[0] * 10 + j] = 0;
+                                        cell->x = messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x;
+                                        cell->y = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
+                                        messyMemory_CursorFrame[obj->work[0]] = 0;
+                                        HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                                        messyMemory_HoldingF[pid] = 0;
                                         omVibrate(pid, 2, 3, 10);
                                     }
                                 }
@@ -676,47 +702,48 @@ void func_80106C60_messy_memory(omObjData *obj) {
     }
     if (D_800CBB6E_main[GwPlayer[pid].pad] < -29) {
         cur->x -= 2.0f;
-        if (cur->x < D_80110FE0_messy_memory[pid].x + 30.0f) {
-            cur->x = D_80110FE0_messy_memory[pid].x + 30.0f;
+        if (cur->x < messyMemory_BoardOrigin[pid].x + 30.0f) {
+            cur->x = messyMemory_BoardOrigin[pid].x + 30.0f;
         }
     }
     if (D_800CBB6E_main[GwPlayer[pid].pad] >= 30) {
         cur->x += 2.0f;
-        if (D_80110FE0_messy_memory[pid].x + 140.0f < cur->x) {
-            cur->x = D_80110FE0_messy_memory[pid].x + 140.0f;
+        if (messyMemory_BoardOrigin[pid].x + 140.0f < cur->x) {
+            cur->x = messyMemory_BoardOrigin[pid].x + 140.0f;
         }
     }
     if (D_800D20A1_main[GwPlayer[pid].pad] >= 30) {
         cur->y -= 2.0f;
-        if (cur->y < D_80110FE0_messy_memory[pid].y + 20.0f) {
-            cur->y = D_80110FE0_messy_memory[pid].y + 20.0f;
+        if (cur->y < messyMemory_BoardOrigin[pid].y + 20.0f) {
+            cur->y = messyMemory_BoardOrigin[pid].y + 20.0f;
         }
     }
     if (D_800D20A1_main[GwPlayer[pid].pad] < -29) {
         cur->y += 2.0f;
-        if (D_80110FE0_messy_memory[pid].y + 108.0f < cur->y) {
-            cur->y = D_80110FE0_messy_memory[pid].y + 108.0f;
+        if (messyMemory_BoardOrigin[pid].y + 108.0f < cur->y) {
+            cur->y = messyMemory_BoardOrigin[pid].y + 108.0f;
         }
     }
 }
 
 #define MM_STEER(cur)                 \
-    cur->unk24 = 0.0f;                \
-    cur->unk28 = 0.0f;                \
-    if (cur->unk1C + 5.0f < cur->x) { \
-        cur->unk24 = 1.0f;            \
+    cur->moveX = 0.0f;                \
+    cur->moveY = 0.0f;                \
+    if (cur->targetX + 5.0f < cur->x) { \
+        cur->moveX = 1.0f;            \
     }                                 \
-    if (cur->x < cur->unk1C - 5.0f) { \
-        cur->unk24 = 2.0f;            \
+    if (cur->x < cur->targetX - 5.0f) { \
+        cur->moveX = 2.0f;            \
     }                                 \
-    if (cur->unk20 + 5.0f < cur->y) { \
-        cur->unk28 = 1.0f;            \
+    if (cur->targetY + 5.0f < cur->y) { \
+        cur->moveY = 1.0f;            \
     }                                 \
-    if (cur->y < cur->unk20 - 5.0f) { \
-        cur->unk28 = 2.0f;            \
+    if (cur->y < cur->targetY - 5.0f) { \
+        cur->moveY = 2.0f;            \
     }
 
-void func_80107C88_messy_memory(omObjData *obj, s32 player) {
+// The CPU remembers some pieces and sorts the rest with some mistakes.
+void messyMemory_CpuControl(omObjData *obj, s32 player) {
     MessyMemoryObjSlot *cur;
     MessyMemoryObjSlot *cell;
     MessyMemoryObjSlot *cell2;
@@ -734,130 +761,130 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
     s32 row;
 
     pid = obj->work[0];
-    cur = &D_80111700_messy_memory[pid];
-    if (cur->unk14 >= 7) {
-        if (cur->unk12 == 0) {
+    cur = &messyMemory_Slots[pid];
+    if (cur->solved >= 7) {
+        if (cur->plan == 0) {
             switch (GwPlayer[pid].cpu_difficulty) {
                 case 0:
                     if (rand8() < 30) {
-                        cur->unk12 = 1;
+                        cur->plan = 1;
                     }
                     break;
                 case 1:
                     if (rand8() < 20) {
-                        cur->unk12 = 1;
+                        cur->plan = 1;
                     }
                     break;
                 case 2:
                     if (rand8() < 20) {
-                        cur->unk12 = 1;
+                        cur->plan = 1;
                     }
                     break;
                 case 3:
                     if (rand8() < 30) {
-                        cur->unk12 = 1;
+                        cur->plan = 1;
                     }
                     break;
             }
         }
-        if (cur->unk12 == 2) {
-            if (D_80115D8E_messy_memory == 300 || D_80115D8E_messy_memory == 210) {
+        if (cur->plan == 2) {
+            if (messyMemory_StateTimer == 300 || messyMemory_StateTimer == 210) {
                 switch (GwPlayer[pid].cpu_difficulty) {
                     case 0:
                         if (rand8() < 250) {
-                            cur->unk12 = 3;
+                            cur->plan = 3;
                         }
                         break;
                     case 1:
                         if (rand8() < 200) {
-                            cur->unk12 = 3;
+                            cur->plan = 3;
                         }
                         break;
                     case 2:
                         if (rand8() < 150) {
-                            cur->unk12 = 3;
+                            cur->plan = 3;
                         }
                         break;
                     case 3:
                         if (rand8() < 50) {
-                            cur->unk12 = 3;
+                            cur->plan = 3;
                         }
                         break;
                 }
             }
         }
-        if (cur->unk12 == 5) {
+        if (cur->plan == 5) {
             switch (GwPlayer[pid].cpu_difficulty) {
                 case 0:
                     if (rand8() < 250) {
-                        cur->unk12 = 6;
+                        cur->plan = 6;
                     }
                     break;
                 case 1:
                     if (rand8() < 250) {
-                        cur->unk12 = 6;
+                        cur->plan = 6;
                     }
                     break;
                 case 2:
                     if (rand8() < 250) {
-                        cur->unk12 = 6;
+                        cur->plan = 6;
                     }
                     break;
                 case 3:
                     if (rand8() < 250) {
-                        cur->unk12 = 6;
+                        cur->plan = 6;
                     }
                     break;
             }
         }
     }
-    if (cur->unk12 == 1 || cur->unk12 == 3 || cur->unk12 == 6) {
-        switch (D_80115D80_messy_memory[pid]) {
+    if (cur->plan == 1 || cur->plan == 3 || cur->plan == 6) {
+        switch (messyMemory_CurtainState[pid]) {
             case 0:
-                D_80115D80_messy_memory[pid] = 1;
-                cur->unk12++;
-                cur->unk06 = 0;
+                messyMemory_CurtainState[pid] = 1;
+                cur->plan++;
+                cur->step = 0;
                 break;
             case 1:
-                D_80115D80_messy_memory[pid] = 2;
-                cur->unk12++;
-                cur->unk06 = 0;
+                messyMemory_CurtainState[pid] = 2;
+                cur->plan++;
+                cur->step = 0;
                 break;
         }
     }
-    if (D_80115D80_messy_memory[pid] != 0) {
+    if (messyMemory_CurtainState[pid] != 0) {
         return;
     }
     free = 1;
     hit = 0;
-    D_80115D72_messy_memory[obj->work[0]] = 0xFF;
+    messyMemory_CursorAlpha[obj->work[0]] = 0xFF;
     for (i = 0; i < 10; i++) {
-        a = D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[pid].x;
+        a = messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[pid].x;
         if (a - 7.0f <= cur->x && cur->x <= a + 7.0f) {
-            if (D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y - 15.0f <= cur->y && cur->y <= D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y + 6.0f) {
+            if (messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[pid].y - 15.0f <= cur->y && cur->y <= messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[pid].y + 6.0f) {
                 free = 0;
             }
         }
     }
     for (i = 10; i < 20; i++) {
-        a = D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[pid].x;
+        a = messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[pid].x;
         if (a - 7.0f <= cur->x && cur->x <= a + 7.0f) {
-            if (D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y - 7.0f <= cur->y && cur->y <= D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y + 6.0f) {
+            if (messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[pid].y - 7.0f <= cur->y && cur->y <= messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[pid].y + 6.0f) {
                 free = 0;
             }
         }
     }
-    if (D_80111670_messy_memory[pid] == 1) {
+    if (messyMemory_HoldingF[pid] == 1) {
         for (k = 0; k < 10; k++) {
             row = pid * 10 + 8;
-            cell = &D_80111700_messy_memory[k + row];
+            cell = &messyMemory_Slots[k + row];
             o = cell->obj;
             if (cur->x == cell->x && cur->y == cell->y) {
                 for (i = 0; i < 10; i++) {
-                    cell2 = &D_80111700_messy_memory[i + row];
+                    cell2 = &messyMemory_Slots[i + row];
                     if (o->work[1] * 10 + o->work[0] != cell2->obj->work[1] * 10 + cell2->obj->work[0]) {
                         for (m = 0; m < 20; m++) {
-                            if (D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x <= cell2->x && cell2->x <= D_80111044_messy_memory[m].x + D_80110FE0_messy_memory[pid].x) {
+                            if (messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x <= cell2->x && cell2->x <= messyMemory_BoardSpots[m].x + messyMemory_BoardOrigin[pid].x) {
                                 if (m < 10) {
                                     if (cell2->x - 7.0f <= cur->x && cur->x <= cell2->x + 7.0f && cell2->y - 15.0f <= cur->y && cur->y <= cell2->y + 6.0f) {
                                         hit = 1;
@@ -875,119 +902,119 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
         }
     }
     if (free | hit) {
-        D_80115D72_messy_memory[obj->work[0]] = 0x96;
+        messyMemory_CursorAlpha[obj->work[0]] = 0x96;
     }
-    if (cur->unk12 == 0) {
-        switch (cur->unk06) {
+    if (cur->plan == 0) {
+        switch (cur->step) {
             case 0:
                 r = rand8() % 10;
-                cell = &D_80111700_messy_memory[r + 8 + pid * 10];
-                if (D_80110FE0_messy_memory[pid].y + 80.0f < cell->y) {
-                    cur->unk08 = r;
-                    cur->unk1C = cell->x;
-                    cur->unk20 = cell->y;
-                    cur->unk06 = 1;
+                cell = &messyMemory_Slots[r + 8 + pid * 10];
+                if (messyMemory_BoardOrigin[pid].y + 80.0f < cell->y) {
+                    cur->piece = r;
+                    cur->targetX = cell->x;
+                    cur->targetY = cell->y;
+                    cur->step = 1;
                 }
-                if (cur->unk06 != 1 && D_80111678_messy_memory[pid][r] == 0 && D_80115D8E_messy_memory >= 451) {
-                    cur->unk08 = r;
-                    cur->unk1C = cell->x;
-                    cur->unk20 = cell->y;
-                    cur->unk06 = 10;
+                if (cur->step != 1 && messyMemory_CpuKnows[pid][r] == 0 && messyMemory_StateTimer >= 451) {
+                    cur->piece = r;
+                    cur->targetX = cell->x;
+                    cur->targetY = cell->y;
+                    cur->step = 10;
                 }
                 break;
             case 10:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
-                    cur->unk06 = 0;
+                    cur->step = 0;
                 }
                 break;
             case 9:
                 for (k = 0; k < 10; k++) {
-                    if (k != cur->unk08) {
-                        cell = &D_80111700_messy_memory[k + 8 + pid * 10];
-                        if (D_80110FE0_messy_memory[pid].y + 80.0f < cell->y) {
-                            cur->unk08 = k;
-                            cur->unk1C = cell->x;
-                            cur->unk20 = cell->y;
-                            cur->unk06 = 1;
+                    if (k != cur->piece) {
+                        cell = &messyMemory_Slots[k + 8 + pid * 10];
+                        if (messyMemory_BoardOrigin[pid].y + 80.0f < cell->y) {
+                            cur->piece = k;
+                            cur->targetX = cell->x;
+                            cur->targetY = cell->y;
+                            cur->step = 1;
                         }
                     }
                 }
-                if (cur->unk06 != 1) {
-                    cur->unk06 = 0;
+                if (cur->step != 1) {
+                    cur->step = 0;
                 }
                 break;
             case 1:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
-                    D_80111640_messy_memory[obj->work[0]] = 1;
-                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 1;
-                    if (D_80111678_messy_memory[pid][cur->unk08] == 1) {
-                        cur->unk06 = 2;
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 1;
+                    messyMemory_CursorFrame[obj->work[0]] = 1;
+                    HuAudFXPlayPlayerChecked(messyMemory_PickSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 1;
+                    if (messyMemory_CpuKnows[pid][cur->piece] == 1) {
+                        cur->step = 2;
                     } else {
-                        cur->unk06 = 3;
+                        cur->step = 3;
                     }
                 }
                 break;
             case 2:
-                o = D_80111700_messy_memory[cur->unk08 + 8 + pid * 10].obj;
+                o = messyMemory_Slots[cur->piece + 8 + pid * 10].obj;
                 for (k = 0; k < 10; k++) {
-                    if (D_801116A4_messy_memory[k] == o->work[0]) {
-                        cur->unk1C = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
-                        cur->unk20 = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
-                        cur->unk0A = k;
-                        cur->unk06 = 4;
+                    if (messyMemory_Answer[k] == o->work[0]) {
+                        cur->targetX = messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x;
+                        cur->targetY = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
+                        cur->spot = k;
+                        cur->step = 4;
                     }
                 }
                 break;
             case 3:
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
                 o = cell->obj;
                 r = rand8() % 10;
                 found = 0;
                 for (k = 0; k < 10; k++) {
-                    cell2 = &D_80111700_messy_memory[k + 8 + pid * 10];
-                    if (D_80111044_messy_memory[r].x + D_80110FE0_messy_memory[pid].x == cell2->x && D_80111044_messy_memory[r].y + D_80110FE0_messy_memory[pid].y == cell2->y) {
+                    cell2 = &messyMemory_Slots[k + 8 + pid * 10];
+                    if (messyMemory_BoardSpots[r].x + messyMemory_BoardOrigin[pid].x == cell2->x && messyMemory_BoardSpots[r].y + messyMemory_BoardOrigin[pid].y == cell2->y) {
                         found = 1;
                     }
                 }
                 for (k = 0; k < 10; k++) {
-                    if (D_80111678_messy_memory[pid][k] == 1 && D_801116A4_messy_memory[r] == k) {
+                    if (messyMemory_CpuKnows[pid][k] == 1 && messyMemory_Answer[r] == k) {
                         found = 1;
                     }
                 }
-                if (!found && D_801116A4_messy_memory[r] != o->work[0]) {
-                    cur->unk1C = D_80111044_messy_memory[r].x + D_80110FE0_messy_memory[pid].x;
-                    cur->unk20 = D_80111044_messy_memory[r].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk0A = r;
-                    cur->unk06 = 4;
-                    cur->unk0E = 0;
+                if (!found && messyMemory_Answer[r] != o->work[0]) {
+                    cur->targetX = messyMemory_BoardSpots[r].x + messyMemory_BoardOrigin[pid].x;
+                    cur->targetY = messyMemory_BoardSpots[r].y + messyMemory_BoardOrigin[pid].y;
+                    cur->spot = r;
+                    cur->step = 4;
+                    cur->tries = 0;
                 }
-                if (!found && D_801116A4_messy_memory[r] == o->work[0] && cur->unk14 >= 6) {
-                    cur->unk1C = D_80111044_messy_memory[10].x + D_80110FE0_messy_memory[pid].x;
-                    cur->unk20 = D_80111044_messy_memory[10].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk0A = r;
-                    cur->unk0C = 10;
-                    cur->unk06 = 5;
-                    cur->unk0E = 0;
+                if (!found && messyMemory_Answer[r] == o->work[0] && cur->solved >= 6) {
+                    cur->targetX = messyMemory_BoardSpots[10].x + messyMemory_BoardOrigin[pid].x;
+                    cur->targetY = messyMemory_BoardSpots[10].y + messyMemory_BoardOrigin[pid].y;
+                    cur->spot = r;
+                    cur->spot2 = 10;
+                    cur->step = 5;
+                    cur->tries = 0;
                 }
-                cur->unk0E++;
-                if (cur->unk0E >= 50) {
-                    cur->unk0E = 0;
-                    cur->unk06 = 9;
+                cur->tries++;
+                if (cur->tries >= 50) {
+                    cur->tries = 0;
+                    cur->step = 9;
                     for (i = 0; i < 20; i++) {
-                        if (D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[pid].x - 7.0f <= cur->x && cur->x <= D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[pid].x + 7.0f) {
-                            if (D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y - 7.0f <= cur->y && cur->y <= D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y + 6.0f) {
-                                D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
-                                cell->x = D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[pid].x;
-                                cell->y = D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y;
-                                D_80111640_messy_memory[obj->work[0]] = 0;
-                                HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                                D_80111670_messy_memory[pid] = 0;
+                        if (messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[pid].x - 7.0f <= cur->x && cur->x <= messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[pid].x + 7.0f) {
+                            if (messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[pid].y - 7.0f <= cur->y && cur->y <= messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[pid].y + 6.0f) {
+                                messyMemory_HeldF[pid * 10 + cur->piece] = 0;
+                                cell->x = messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[pid].x;
+                                cell->y = messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[pid].y;
+                                messyMemory_CursorFrame[obj->work[0]] = 0;
+                                HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                                messyMemory_HoldingF[pid] = 0;
                             }
                         }
                     }
@@ -995,273 +1022,273 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 break;
             case 4:
                 MM_STEER(cur);
-                if (D_80115D8E_messy_memory >= 151) {
+                if (messyMemory_StateTimer >= 151) {
                     switch (GwPlayer[pid].cpu_difficulty) {
                         case 0:
                             if (rand8() < 30) {
-                                cur->unk06 = 8;
+                                cur->step = 8;
                             }
                             break;
                         case 1:
                             if (rand8() < 7) {
-                                cur->unk06 = 8;
+                                cur->step = 8;
                             }
                             break;
                         case 2:
                             if (rand8() < 5) {
-                                cur->unk06 = 8;
+                                cur->step = 8;
                             }
                             break;
                         case 3:
                             if (rand8() < 3) {
-                                cur->unk06 = 8;
+                                cur->step = 8;
                             }
                             break;
                     }
                 }
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
-                if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
-                    D_80111640_messy_memory[obj->work[0]] = 0;
-                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 0;
-                    cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
-                    cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk06 = 0;
-                    cur->unk14++;
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
+                if (cur->targetX - 5.0f <= cur->x && cur->x <= cur->targetX + 5.0f && cur->targetY - 5.0f <= cur->y && cur->y <= cur->targetY + 5.0f) {
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 0;
+                    messyMemory_CursorFrame[obj->work[0]] = 0;
+                    HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 0;
+                    cell->x = messyMemory_BoardSpots[cur->spot].x + messyMemory_BoardOrigin[pid].x;
+                    cell->y = messyMemory_BoardSpots[cur->spot].y + messyMemory_BoardOrigin[pid].y;
+                    cur->step = 0;
+                    cur->solved++;
                 }
                 break;
             case 8:
-                cur->unk10++;
-                if (cur->unk10 % 10 == 0) {
-                    cur->unk24 = 0.0f;
-                    cur->unk28 = 0.0f;
+                cur->wait++;
+                if (cur->wait % 10 == 0) {
+                    cur->moveX = 0.0f;
+                    cur->moveY = 0.0f;
                     r = rand8();
                     if (r % 2 == 0) {
-                        cur->unk24 = 1.0f;
+                        cur->moveX = 1.0f;
                     }
                     if (r % 2 == 1) {
-                        cur->unk24 = 2.0f;
+                        cur->moveX = 2.0f;
                     }
                     if (r % 3 == 0) {
-                        cur->unk28 = 1.0f;
+                        cur->moveY = 1.0f;
                     }
                     if (r % 3 == 1) {
-                        cur->unk28 = 2.0f;
+                        cur->moveY = 2.0f;
                     }
                 }
-                if (cur->unk10 >= 31) {
-                    cur->unk10 = 0;
-                    cur->unk06 = 4;
+                if (cur->wait >= 31) {
+                    cur->wait = 0;
+                    cur->step = 4;
                 }
                 break;
             case 5:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
-                if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
-                    D_80111640_messy_memory[obj->work[0]] = 0;
-                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 0;
-                    cell->x = D_80111044_messy_memory[cur->unk0C].x + D_80110FE0_messy_memory[pid].x;
-                    cell->y = D_80111044_messy_memory[cur->unk0C].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk06 = 6;
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
+                if (cur->targetX - 5.0f <= cur->x && cur->x <= cur->targetX + 5.0f && cur->targetY - 5.0f <= cur->y && cur->y <= cur->targetY + 5.0f) {
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 0;
+                    messyMemory_CursorFrame[obj->work[0]] = 0;
+                    HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 0;
+                    cell->x = messyMemory_BoardSpots[cur->spot2].x + messyMemory_BoardOrigin[pid].x;
+                    cell->y = messyMemory_BoardSpots[cur->spot2].y + messyMemory_BoardOrigin[pid].y;
+                    cur->step = 6;
                 }
                 break;
             case 6:
                 r = rand8() % 10;
-                cell = &D_80111700_messy_memory[r + 8 + pid * 10];
-                if (cell->y < D_80110FE0_messy_memory[pid].y + 80.0f && D_80111678_messy_memory[pid][r] != 1) {
-                    cur->unk08 = r;
-                    cur->unk1C = cell->x;
-                    cur->unk20 = cell->y;
-                    cur->unk06 = 7;
+                cell = &messyMemory_Slots[r + 8 + pid * 10];
+                if (cell->y < messyMemory_BoardOrigin[pid].y + 80.0f && messyMemory_CpuKnows[pid][r] != 1) {
+                    cur->piece = r;
+                    cur->targetX = cell->x;
+                    cur->targetY = cell->y;
+                    cur->step = 7;
                 }
                 break;
             case 7:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
-                    D_80111640_messy_memory[obj->work[0]] = 1;
-                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 1;
-                    cur->unk1C = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
-                    cur->unk20 = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk06 = 4;
-                    cur->unk14--;
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 1;
+                    messyMemory_CursorFrame[obj->work[0]] = 1;
+                    HuAudFXPlayPlayerChecked(messyMemory_PickSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 1;
+                    cur->targetX = messyMemory_BoardSpots[cur->spot].x + messyMemory_BoardOrigin[pid].x;
+                    cur->targetY = messyMemory_BoardSpots[cur->spot].y + messyMemory_BoardOrigin[pid].y;
+                    cur->step = 4;
+                    cur->solved--;
                 }
                 break;
         }
     }
-    if (cur->unk12 == 4) {
-        switch (cur->unk06) {
+    if (cur->plan == 4) {
+        switch (cur->step) {
             case 0:
                 r = rand8() % 10;
-                cell = &D_80111700_messy_memory[r + 8 + pid * 10];
-                if (cell->y < D_80110FE0_messy_memory[pid].y + 80.0f) {
-                    cur->unk08 = r;
-                    cur->unk38 = cur->unk1C = cell->x;
-                    cur->unk3C = cur->unk20 = cell->y;
-                    cur->unk06 = 1;
+                cell = &messyMemory_Slots[r + 8 + pid * 10];
+                if (cell->y < messyMemory_BoardOrigin[pid].y + 80.0f) {
+                    cur->piece = r;
+                    cur->savedX = cur->targetX = cell->x;
+                    cur->savedY = cur->targetY = cell->y;
+                    cur->step = 1;
                 }
                 break;
             case 1:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
-                    D_80111640_messy_memory[obj->work[0]] = 1;
-                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 1;
-                    cur->unk14--;
-                    cur->unk06 = 2;
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 1;
+                    messyMemory_CursorFrame[obj->work[0]] = 1;
+                    HuAudFXPlayPlayerChecked(messyMemory_PickSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 1;
+                    cur->solved--;
+                    cur->step = 2;
                 }
                 break;
             case 2:
                 r = rand8() % 10;
-                cur->unk1C = D_80111044_messy_memory[r + 10].x + D_80110FE0_messy_memory[pid].x;
-                cur->unk20 = D_80111044_messy_memory[r + 10].y + D_80110FE0_messy_memory[pid].y;
-                cur->unk0A = r + 10;
-                cur->unk06 = 3;
+                cur->targetX = messyMemory_BoardSpots[r + 10].x + messyMemory_BoardOrigin[pid].x;
+                cur->targetY = messyMemory_BoardSpots[r + 10].y + messyMemory_BoardOrigin[pid].y;
+                cur->spot = r + 10;
+                cur->step = 3;
                 break;
             case 3:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
-                if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
-                    D_80111640_messy_memory[obj->work[0]] = 0;
-                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 0;
-                    cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
-                    cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk06 = 4;
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
+                if (cur->targetX - 5.0f <= cur->x && cur->x <= cur->targetX + 5.0f && cur->targetY - 5.0f <= cur->y && cur->y <= cur->targetY + 5.0f) {
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 0;
+                    messyMemory_CursorFrame[obj->work[0]] = 0;
+                    HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 0;
+                    cell->x = messyMemory_BoardSpots[cur->spot].x + messyMemory_BoardOrigin[pid].x;
+                    cell->y = messyMemory_BoardSpots[cur->spot].y + messyMemory_BoardOrigin[pid].y;
+                    cur->step = 4;
                 }
                 break;
             case 4:
                 r = rand8() % 10;
-                cell = &D_80111700_messy_memory[r + 8 + pid * 10];
-                if (cell->y < D_80110FE0_messy_memory[pid].y + 80.0f) {
-                    cur->unk08 = r;
-                    cur->unk1C = cell->x;
-                    cur->unk20 = cell->y;
-                    cur->unk06 = 5;
+                cell = &messyMemory_Slots[r + 8 + pid * 10];
+                if (cell->y < messyMemory_BoardOrigin[pid].y + 80.0f) {
+                    cur->piece = r;
+                    cur->targetX = cell->x;
+                    cur->targetY = cell->y;
+                    cur->step = 5;
                 }
                 break;
             case 5:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
-                    D_80111640_messy_memory[obj->work[0]] = 1;
-                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 1;
-                    cur->unk14--;
-                    cur->unk06 = 6;
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 1;
+                    messyMemory_CursorFrame[obj->work[0]] = 1;
+                    HuAudFXPlayPlayerChecked(messyMemory_PickSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 1;
+                    cur->solved--;
+                    cur->step = 6;
                 }
                 break;
             case 6:
                 for (k = 0; k < 10; k++) {
-                    if (cur->unk38 == D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x && cur->unk3C == D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y) {
-                        cur->unk1C = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
-                        cur->unk20 = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
-                        cur->unk0A = k;
-                        cur->unk06 = 7;
+                    if (cur->savedX == messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x && cur->savedY == messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y) {
+                        cur->targetX = messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x;
+                        cur->targetY = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
+                        cur->spot = k;
+                        cur->step = 7;
                     }
                 }
                 break;
             case 7:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
-                if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
-                    D_80111640_messy_memory[obj->work[0]] = 0;
-                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 0;
-                    cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
-                    cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk06 = 8;
-                    cur->unk14++;
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
+                if (cur->targetX - 5.0f <= cur->x && cur->x <= cur->targetX + 5.0f && cur->targetY - 5.0f <= cur->y && cur->y <= cur->targetY + 5.0f) {
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 0;
+                    messyMemory_CursorFrame[obj->work[0]] = 0;
+                    HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 0;
+                    cell->x = messyMemory_BoardSpots[cur->spot].x + messyMemory_BoardOrigin[pid].x;
+                    cell->y = messyMemory_BoardSpots[cur->spot].y + messyMemory_BoardOrigin[pid].y;
+                    cur->step = 8;
+                    cur->solved++;
                 }
                 break;
             case 8:
                 for (k = 0; k < 10; k++) {
-                    cell = &D_80111700_messy_memory[k + 8 + pid * 10];
-                    if (D_80110FE0_messy_memory[pid].y + 80.0f < cell->y) {
-                        cur->unk08 = k;
-                        cur->unk1C = cell->x;
-                        cur->unk20 = cell->y;
-                        cur->unk06 = 9;
+                    cell = &messyMemory_Slots[k + 8 + pid * 10];
+                    if (messyMemory_BoardOrigin[pid].y + 80.0f < cell->y) {
+                        cur->piece = k;
+                        cur->targetX = cell->x;
+                        cur->targetY = cell->y;
+                        cur->step = 9;
                     }
                 }
                 break;
             case 9:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
-                    D_80111640_messy_memory[obj->work[0]] = 1;
-                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 1;
-                    cur->unk06 = 10;
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 1;
+                    messyMemory_CursorFrame[obj->work[0]] = 1;
+                    HuAudFXPlayPlayerChecked(messyMemory_PickSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 1;
+                    cur->step = 10;
                 }
                 break;
             case 10:
                 for (k = 0; k < 10; k++) {
                     found = 0;
                     for (i = 0; i < 10; i++) {
-                        cell2 = &D_80111700_messy_memory[i + 8 + pid * 10];
-                        if (D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x == cell2->x && D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y == cell2->y) {
+                        cell2 = &messyMemory_Slots[i + 8 + pid * 10];
+                        if (messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x == cell2->x && messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y == cell2->y) {
                             found = 1;
                         }
                     }
                     if (!found) {
-                        cur->unk1C = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
-                        cur->unk20 = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
-                        cur->unk0A = k;
-                        cur->unk06 = 11;
+                        cur->targetX = messyMemory_BoardSpots[k].x + messyMemory_BoardOrigin[pid].x;
+                        cur->targetY = messyMemory_BoardSpots[k].y + messyMemory_BoardOrigin[pid].y;
+                        cur->spot = k;
+                        cur->step = 11;
                     }
                 }
                 break;
             case 11:
                 MM_STEER(cur);
-                cell = &D_80111700_messy_memory[cur->unk08 + 8 + pid * 10];
-                if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
-                    D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
-                    D_80111640_messy_memory[obj->work[0]] = 0;
-                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
-                    D_80111670_messy_memory[pid] = 0;
-                    cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
-                    cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
-                    cur->unk06 = 12;
-                    cur->unk14++;
-                    cur->unk12 = 5;
+                cell = &messyMemory_Slots[cur->piece + 8 + pid * 10];
+                if (cur->targetX - 5.0f <= cur->x && cur->x <= cur->targetX + 5.0f && cur->targetY - 5.0f <= cur->y && cur->y <= cur->targetY + 5.0f) {
+                    messyMemory_HeldF[pid * 10 + cur->piece] = 0;
+                    messyMemory_CursorFrame[obj->work[0]] = 0;
+                    HuAudFXPlayPlayerChecked(messyMemory_PlaceSound, obj->work[0]);
+                    messyMemory_HoldingF[pid] = 0;
+                    cell->x = messyMemory_BoardSpots[cur->spot].x + messyMemory_BoardOrigin[pid].x;
+                    cell->y = messyMemory_BoardSpots[cur->spot].y + messyMemory_BoardOrigin[pid].y;
+                    cur->step = 12;
+                    cur->solved++;
+                    cur->plan = 5;
                 }
                 break;
         }
     }
-    if (cur->unk24 == 1.0f) {
+    if (cur->moveX == 1.0f) {
         cur->x -= 2.0f;
-        if (cur->x < D_80110FE0_messy_memory[pid].x + 30.0f) {
-            cur->x = D_80110FE0_messy_memory[pid].x + 30.0f;
+        if (cur->x < messyMemory_BoardOrigin[pid].x + 30.0f) {
+            cur->x = messyMemory_BoardOrigin[pid].x + 30.0f;
         }
     }
-    if (cur->unk24 == 2.0f) {
+    if (cur->moveX == 2.0f) {
         cur->x += 2.0f;
-        if (D_80110FE0_messy_memory[pid].x + 140.0f < cur->x) {
-            cur->x = D_80110FE0_messy_memory[pid].x + 140.0f;
+        if (messyMemory_BoardOrigin[pid].x + 140.0f < cur->x) {
+            cur->x = messyMemory_BoardOrigin[pid].x + 140.0f;
         }
     }
-    if (cur->unk28 == 1.0f) {
+    if (cur->moveY == 1.0f) {
         cur->y -= 2.0f;
-        if (cur->y < D_80110FE0_messy_memory[pid].y + 20.0f) {
-            cur->y = D_80110FE0_messy_memory[pid].y + 20.0f;
+        if (cur->y < messyMemory_BoardOrigin[pid].y + 20.0f) {
+            cur->y = messyMemory_BoardOrigin[pid].y + 20.0f;
         }
     }
-    if (cur->unk28 == 2.0f) {
+    if (cur->moveY == 2.0f) {
         cur->y += 2.0f;
-        if (D_80110FE0_messy_memory[pid].y + 108.0f < cur->y) {
-            cur->y = D_80110FE0_messy_memory[pid].y + 108.0f;
+        if (messyMemory_BoardOrigin[pid].y + 108.0f < cur->y) {
+            cur->y = messyMemory_BoardOrigin[pid].y + 108.0f;
         }
     }
 }
@@ -1271,195 +1298,199 @@ typedef struct MessyMemoryObjWork {
     /* 0x02 */ u16 player;
 } MessyMemoryObjWork;
 
-void func_8010ACE4_messy_memory(omObjData *obj) {
+// Run the CPU hand while the players sort.
+void messyMemory_CpuUpdate(omObjData *obj) {
     MessyMemoryObjWork *work = OM_GET_WORK_PTR(obj, MessyMemoryObjWork);
     s32 player = work->player;
     s32 difficulty;
 
-    if (D_80115D8C_messy_memory == 9) {
+    if (messyMemory_State == MEMORY_SORT) {
         difficulty = GwPlayer[player].cpu_difficulty;
         if (difficulty < 4) {
             if (difficulty >= 0) {
-                func_80107C88_messy_memory(obj, player);
+                messyMemory_CpuControl(obj, player);
             }
         }
     }
 }
 
-void func_8010AD40_messy_memory(omObjData *obj) {
+// Show the hand, choose how much a CPU remembers, and move it.
+void messyMemory_CursorUpdate(omObjData *obj) {
     u16 player = obj->work[0];
-    MessyMemoryObjSlot *slot = &D_80111700_messy_memory[player];
+    MessyMemoryObjSlot *slot = &messyMemory_Slots[player];
     s8 count;
     s8 found;
     s8 i;
     s8 j;
     s8 r;
 
-    switch (D_80115D8C_messy_memory) {
-        case 8:
-            D_80111658_messy_memory[obj->work[0]] = 1;
-            slot->unk18 += 0.05;
-            if (slot->unk18 > 1.0f) {
-                slot->unk18 = 1.0f;
+    switch (messyMemory_State) {
+        case MEMORY_READY:
+            messyMemory_CursorShownF[obj->work[0]] = 1;
+            slot->scale += 0.05;
+            if (slot->scale > 1.0f) {
+                slot->scale = 1.0f;
             }
-            if ((GwPlayer[player].stat & 1) && slot->unk16 == 0) {
-                slot->unk16 = 1;
+            if ((GwPlayer[player].stat & 1) && slot->readyF == 0) {
+                slot->readyF = 1;
                 count = 0;
                 r = (rand8() & 0xFF) % 100;
                 if (GwPlayer[player].cpu_difficulty == 0) {
                     if (r >= 1 && r < 30) {
-                        slot->unk04 = 0;
+                        slot->counter = 0;
                     }
                     if (r >= 30 && r < 80) {
-                        slot->unk04 = 1;
+                        slot->counter = 1;
                     }
                     if (r >= 80 && r < 90) {
-                        slot->unk04 = 2;
+                        slot->counter = 2;
                     }
                     if (r >= 90 && r < 95) {
-                        slot->unk04 = 3;
+                        slot->counter = 3;
                     }
                     if (r >= 95 && r < 98) {
-                        slot->unk04 = 4;
+                        slot->counter = 4;
                     }
                     if (r >= 98 && r < 100) {
-                        slot->unk04 = 5;
+                        slot->counter = 5;
                     }
                 }
                 if (GwPlayer[player].cpu_difficulty == 1) {
                     if (r >= 1 && r < 10) {
-                        slot->unk04 = 0;
+                        slot->counter = 0;
                     }
                     if (r >= 10 && r < 40) {
-                        slot->unk04 = 1;
+                        slot->counter = 1;
                     }
                     if (r >= 40 && r < 65) {
-                        slot->unk04 = 2;
+                        slot->counter = 2;
                     }
                     if (r >= 65 && r < 85) {
-                        slot->unk04 = 3;
+                        slot->counter = 3;
                     }
                     if (r >= 85 && r < 95) {
-                        slot->unk04 = 4;
+                        slot->counter = 4;
                     }
                     if (r >= 95 && r < 100) {
-                        slot->unk04 = 5;
+                        slot->counter = 5;
                     }
                 }
                 if (GwPlayer[player].cpu_difficulty == 2) {
                     if (r >= 0 && r < 10) {
-                        slot->unk04 = 1;
+                        slot->counter = 1;
                     }
                     if (r >= 10 && r < 30) {
-                        slot->unk04 = 2;
+                        slot->counter = 2;
                     }
                     if (r >= 30 && r < 55) {
-                        slot->unk04 = 3;
+                        slot->counter = 3;
                     }
                     if (r >= 55 && r < 80) {
-                        slot->unk04 = 4;
+                        slot->counter = 4;
                     }
                     if (r >= 80 && r < 95) {
-                        slot->unk04 = 5;
+                        slot->counter = 5;
                     }
                     if (r >= 95 && r < 100) {
-                        slot->unk04 = 7;
+                        slot->counter = 7;
                     }
                 }
                 if (GwPlayer[player].cpu_difficulty == 3) {
                     if (r >= 1 && r < 5) {
-                        slot->unk04 = 2;
+                        slot->counter = 2;
                     }
                     if (r >= 5 && r < 15) {
-                        slot->unk04 = 3;
+                        slot->counter = 3;
                     }
                     if (r >= 15 && r < 30) {
-                        slot->unk04 = 4;
+                        slot->counter = 4;
                     }
                     if (r >= 30 && r < 80) {
-                        slot->unk04 = 5;
+                        slot->counter = 5;
                     }
                     if (r >= 80 && r < 100) {
-                        slot->unk04 = 7;
+                        slot->counter = 7;
                     }
                 }
                 for (j = 0; j < 10; j++) {
                     for (i = 0; i < 10; i++) {
-                        if (D_801116E0_messy_memory[i] == j) {
-                            D_80111678_messy_memory[player][D_801116E0_messy_memory[i]] = 1;
+                        if (messyMemory_SpotPiece[i] == j) {
+                            messyMemory_CpuKnows[player][messyMemory_SpotPiece[i]] = 1;
                         }
                     }
                 }
                 for (j = 9; j >= 0; j--) {
                     found = 0;
-                    if (count >= slot->unk04) {
+                    if (count >= slot->counter) {
                         break;
                     }
                     for (i = 0; i < 10; i++) {
-                        if (D_801116E0_messy_memory[i] == j) {
+                        if (messyMemory_SpotPiece[i] == j) {
                             found = 1;
                         }
                     }
                     if (found == 0) {
-                        if (D_80111678_messy_memory[player][j] != 1) {
-                            D_80111678_messy_memory[player][j] = 1;
+                        if (messyMemory_CpuKnows[player][j] != 1) {
+                            messyMemory_CpuKnows[player][j] = 1;
                             count++;
                         }
                     }
                 }
             }
             break;
-        case 9:
-            if (D_80115D8E_messy_memory > 0) {
+        case MEMORY_SORT:
+            if (messyMemory_StateTimer > 0) {
                 if (GwPlayer[player].stat & 1) {
-                    func_8010ACE4_messy_memory(obj);
+                    messyMemory_CpuUpdate(obj);
                 } else {
-                    func_80106C60_messy_memory(obj);
+                    messyMemory_CursorControl(obj);
                 }
             }
             break;
-        case 11:
-            slot->unk18 -= 0.03;
-            if (slot->unk18 <= 0.05f) {
-                slot->unk18 = 0.05f;
-                D_80111658_messy_memory[obj->work[0]] = 0;
+        case MEMORY_CURTAINS_OPEN:
+            slot->scale -= 0.03;
+            if (slot->scale <= 0.05f) {
+                slot->scale = 0.05f;
+                messyMemory_CursorShownF[obj->work[0]] = 0;
             }
             break;
     }
 }
 
-extern s32 D_801111EC_messy_memory[][2];
-extern HuSprite_Unk84_Struct *D_80111660_messy_memory[];
-extern u8 D_80115D72_messy_memory[];
-extern u8 D_80111658_messy_memory[];
-void func_80106800_messy_memory(Gfx **, s32, s32);
-void func_8010AD40_messy_memory(omObjData *);
+extern s32 messyMemory_CursorFiles[][2];
+extern HuSprite_Unk84_Struct *messyMemory_CursorSprs[];
+extern u8 messyMemory_CursorAlpha[];
+extern u8 messyMemory_CursorShownF[];
+void messyMemory_CursorsDraw(Gfx **, s32, s32);
+void messyMemory_CursorUpdate(omObjData *);
 
-void func_8010B32C_messy_memory(omObjData *obj) {
+// Create one player's hand.
+void messyMemory_CursorInit(omObjData *obj) {
     MessyMemoryObjSlot *slot;
     s16 i;
     s32 chr = GwPlayer[obj->work[0]].chr;
 
-    slot = &D_80111700_messy_memory[obj->work[0]];
+    slot = &messyMemory_Slots[obj->work[0]];
 
-    slot->unk40 = espFileLoad(D_801111EC_messy_memory[chr][0]);
-    D_80111660_messy_memory[obj->work[0]] = HuSprResGet(slot->unk40);
+    slot->sprFile = espFileLoad(messyMemory_CursorFiles[chr][0]);
+    messyMemory_CursorSprs[obj->work[0]] = HuSprResGet(slot->sprFile);
     for (i = 0; i < 4; i++) {
         if (obj->work[0] == i) {
-            slot->x = D_80110FE0_messy_memory[obj->work[0]].x + 88.0f;
-            slot->y = D_80110FE0_messy_memory[obj->work[0]].y + 63.0f;
+            slot->x = messyMemory_BoardOrigin[obj->work[0]].x + 88.0f;
+            slot->y = messyMemory_BoardOrigin[obj->work[0]].y + 63.0f;
         }
     }
-    slot->unk5C = slot->unk60 = slot->unk18 = 0.1f;
-    D_80115D72_messy_memory[obj->work[0]] = 0xFF;
-    D_80111658_messy_memory[obj->work[0]] = 0;
+    slot->scaleX = slot->scaleY = slot->scale = 0.1f;
+    messyMemory_CursorAlpha[obj->work[0]] = 0xFF;
+    messyMemory_CursorShownF[obj->work[0]] = 0;
     if (obj->work[0] == 3) {
-        Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80106800_messy_memory, 2), 1);
+        Hu3DModelCameraSet(Hu3DHookFuncCreate(0, messyMemory_CursorsDraw, 2), 1);
     }
-    obj->func = func_8010AD40_messy_memory;
+    obj->func = messyMemory_CursorUpdate;
 }
 
-void func_8010B4CC_messy_memory(void) {
+// Create the four hands.
+void messyMemory_CursorsCreate(void) {
     u16 type;
     s16 i;
     omObjData *obj;
@@ -1483,14 +1514,15 @@ void func_8010B4CC_messy_memory(void) {
                 type = 0;
                 break;
         }
-        slot = &D_80111700_messy_memory[i];
-        obj = omAddObj(150, 4, 1, -1, func_8010B32C_messy_memory);
+        slot = &messyMemory_Slots[i];
+        obj = omAddObj(150, 4, 1, -1, messyMemory_CursorInit);
         obj->work[0] = type;
         slot->obj = obj;
     }
 }
 
-void func_8010B5C8_messy_memory(omObjData *obj) {
+// The characters walk off, come back and react to the result.
+void messyMemory_CharaUpdate(omObjData *obj) {
     MessyMemoryObjSlot *slot;
     MessyMemoryObjSlot *s;
     HmfModel *m;
@@ -1499,70 +1531,70 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
     u16 player;
 
     player = obj->work[0];
-    slot = &D_80113B18_messy_memory[obj->work[0]];
-    switch (D_80115D8C_messy_memory) {
-        case 5:
+    slot = &messyMemory_Charas[obj->work[0]];
+    switch (messyMemory_State) {
+        case MEMORY_HIDE_PICTURE:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
             Hu3DModelAttrChange(obj->model[1], 4, 0);
             break;
-        case 6:
+        case MEMORY_CHARAS_LEAVE:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            switch (slot->unk04) {
+            switch (slot->counter) {
                 case 0:
                     Hu3DMotionCopy(obj->model[0], obj->motion[2]);
-                    slot->unk04 = 1;
+                    slot->counter = 1;
                     break;
                 case 1:
                     if (player == 0 || player == 2) {
-                        obj->rot.y = func_801059BC_messy_memory(obj->rot.y, 20.0f);
+                        obj->rot.y = messyMemory_AngleAdd(obj->rot.y, 20.0f);
                     } else {
-                        obj->rot.y = func_801059BC_messy_memory(obj->rot.y, -20.0f);
+                        obj->rot.y = messyMemory_AngleAdd(obj->rot.y, -20.0f);
                     }
                     if ((s16)obj->rot.y == 180) {
-                        slot->unk04 = 2;
+                        slot->counter = 2;
                         obj->rot.y = 180.0f;
                         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                     }
                     break;
                 case 2:
-                    slot->unk08++;
-                    if (slot->unk08 >= 5) {
-                        slot->unk04 = 3;
+                    slot->piece++;
+                    if (slot->piece >= 5) {
+                        slot->counter = 3;
                         Hu3DMotionCopy(obj->model[0], obj->motion[5]);
                         CharFXPlayPlayer(0x286, obj->work[0]);
                     }
                     break;
                 case 3:
                     if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                        slot->unk04 = 4;
+                        slot->counter = 4;
                         Hu3DMotionCopy(obj->model[0], obj->motion[2]);
                         Hu3DMotionAttrChange(obj->model[0], 2, 2);
                     }
                     break;
                 case 4:
                     if (player == 0 || player == 2) {
-                        obj->rot.y = func_801059BC_messy_memory(obj->rot.y, 15.0f);
+                        obj->rot.y = messyMemory_AngleAdd(obj->rot.y, 15.0f);
                     } else {
-                        obj->rot.y = func_801059BC_messy_memory(obj->rot.y, -15.0f);
+                        obj->rot.y = messyMemory_AngleAdd(obj->rot.y, -15.0f);
                     }
                     if ((s16)obj->rot.y == 90 || (s16)obj->rot.y == 270) {
-                        slot->unk04 = 5;
+                        slot->counter = 5;
                     }
                     break;
                 case 5:
-                    obj->trans.x -= D_80111298_messy_memory[player].x;
+                    obj->trans.x -= messyMemory_CharaWalk[player].x;
                     if (obj->work[0] == 3) {
                         found = 0;
                         for (i = 0; i < 4; i++) {
-                            s = &D_80113B18_messy_memory[i];
+                            s = &messyMemory_Charas[i];
                             if (abs((s32)s->obj->trans.x) < 651) {
                                 found = 1;
                             }
                         }
                         if (found == 0) {
-                            D_80115D9A_messy_memory = 6;
+                            messyMemory_DoneState = MEMORY_CHARAS_LEAVE;
                             for (i = 0; i < 4; i++) {
-                                s = &D_80113B18_messy_memory[i];
+                                s = &messyMemory_Charas[i];
                                 Hu3DModelAttrChange(s->obj->model[0], 4, 4);
                             }
                         }
@@ -1570,7 +1602,7 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
                     break;
             }
             break;
-        case 13:
+        case MEMORY_CHECK:
             switch (player) {
                 case 0:
                     obj->trans.x = -650.0f;
@@ -1600,78 +1632,78 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
             obj->rot.x = 0.0f;
             obj->rot.z = 0.0f;
             Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
-            slot->unk04 = 0;
+            slot->counter = 0;
             break;
-        case 14:
+        case MEMORY_CHARAS_ENTER:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            switch (slot->unk04) {
+            switch (slot->counter) {
                 case 0:
-                    obj->trans.x += D_80111298_messy_memory[player].x;
-                    if (slot->unk06 >= 8) {
-                        if (D_80115D84_messy_memory[obj->work[0]] != -1) {
-                            HuAudFXStop(D_80115D84_messy_memory[obj->work[0]]);
+                    obj->trans.x += messyMemory_CharaWalk[player].x;
+                    if (slot->step >= 8) {
+                        if (messyMemory_StepSounds[obj->work[0]] != -1) {
+                            HuAudFXStop(messyMemory_StepSounds[obj->work[0]]);
                         }
-                        D_80115D84_messy_memory[obj->work[0]] = CharFXPlayPlayer(D_8011133C_messy_memory, obj->work[0]);
-                        slot->unk06 = 0;
+                        messyMemory_StepSounds[obj->work[0]] = CharFXPlayPlayer(messyMemory_StepSound, obj->work[0]);
+                        slot->step = 0;
                     } else {
-                        slot->unk06++;
+                        slot->step++;
                     }
-                    if (abs((s32)obj->trans.x) <= abs((s32)D_80111298_messy_memory[player].y)) {
-                        obj->trans.x = D_80111298_messy_memory[player].y;
-                        slot->unk04 = 1;
+                    if (abs((s32)obj->trans.x) <= abs((s32)messyMemory_CharaWalk[player].y)) {
+                        obj->trans.x = messyMemory_CharaWalk[player].y;
+                        slot->counter = 1;
                         Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                     }
                     break;
                 case 1:
                     if (obj->rot.y >= 270.0f) {
-                        obj->rot.y = func_801059BC_messy_memory(obj->rot.y, 15.0f);
+                        obj->rot.y = messyMemory_AngleAdd(obj->rot.y, 15.0f);
                     } else if (obj->rot.y <= 90.0f) {
-                        obj->rot.y = func_801059BC_messy_memory(obj->rot.y, -15.0f);
+                        obj->rot.y = messyMemory_AngleAdd(obj->rot.y, -15.0f);
                     }
                     if ((s16)obj->rot.y == 0) {
-                        slot->unk04 = 2;
+                        slot->counter = 2;
                         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                         if (player == 3) {
-                            D_80115D9A_messy_memory = 14;
+                            messyMemory_DoneState = MEMORY_CHARAS_ENTER;
                         }
                     }
                     break;
             }
             break;
-        case 16:
-            if (D_80115D8E_messy_memory >= 0 && slot->unk04 == 2) {
-                if (D_8011163B_messy_memory == 0) {
-                    if (player == D_80111630_messy_memory[0]) {
+        case MEMORY_RESULT:
+            if (messyMemory_StateTimer >= 0 && slot->counter == 2) {
+                if (messyMemory_ResultKind == 0) {
+                    if (player == messyMemory_Ranking[0]) {
                         Hu3DMotionCopy(obj->model[0], obj->motion[3]);
-                        CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        CharVoicePlay((messyMemory_ChrVoiceTbl[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     } else {
                         Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                     }
                 }
-                if (D_8011163B_messy_memory == 1) {
-                    if (player == D_80111630_messy_memory[0] || player == D_80111630_messy_memory[1]) {
+                if (messyMemory_ResultKind == 1) {
+                    if (player == messyMemory_Ranking[0] || player == messyMemory_Ranking[1]) {
                         Hu3DMotionCopy(obj->model[0], obj->motion[3]);
-                        CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        CharVoicePlay((messyMemory_ChrVoiceTbl[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     } else {
                         Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                     }
                 }
-                if (D_8011163B_messy_memory == 2) {
-                    if (player == D_80111630_messy_memory[0] || player == D_80111630_messy_memory[1] || player == D_80111630_messy_memory[2]) {
+                if (messyMemory_ResultKind == 2) {
+                    if (player == messyMemory_Ranking[0] || player == messyMemory_Ranking[1] || player == messyMemory_Ranking[2]) {
                         Hu3DMotionCopy(obj->model[0], obj->motion[3]);
-                        CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        CharVoicePlay((messyMemory_ChrVoiceTbl[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     } else {
                         Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                     }
                 }
-                if (D_8011163B_messy_memory == 3) {
+                if (messyMemory_ResultKind == 3) {
                     Hu3DMotionCopy(obj->model[0], obj->motion[3]);
-                    CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                    CharVoicePlay((messyMemory_ChrVoiceTbl[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                 }
-                if (D_8011163B_messy_memory == 4) {
+                if (messyMemory_ResultKind == 4) {
                     Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                 }
-                slot->unk04 = 3;
+                slot->counter = 3;
             }
             break;
     }
@@ -1683,10 +1715,11 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
 }
 
 extern s32 D_800A178C_main[][6];
-extern Vec2f D_8011129C_messy_memory[];
+extern Vec2f messyMemory_CharaStartPos[];
 void HuMtxTransF(f32 *, f32, f32, f32);
 
-void func_8010C03C_messy_memory(omObjData *obj) {
+// Create one player's character.
+void messyMemory_CharaInit(omObjData *obj) {
     s32 player = obj->work[0];
     u16 pos = obj->work[0];
     s8 chr = GwPlayer[player].chr;
@@ -1711,13 +1744,13 @@ void func_8010C03C_messy_memory(omObjData *obj) {
     switch (pos) {
         case 0:
         case 1:
-            obj->trans.x = D_8011129C_messy_memory[pos].x;
+            obj->trans.x = messyMemory_CharaStartPos[pos].x;
             obj->trans.y = -180.0f;
             obj->trans.z = -1000.0f;
             break;
         case 2:
         case 3:
-            obj->trans.x = D_8011129C_messy_memory[pos].x;
+            obj->trans.x = messyMemory_CharaStartPos[pos].x;
             obj->trans.y = -435.0f;
             obj->trans.z = -610.0f;
             break;
@@ -1733,10 +1766,11 @@ void func_8010C03C_messy_memory(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
-    obj->func = func_8010B5C8_messy_memory;
+    obj->func = messyMemory_CharaUpdate;
 }
 
-void func_8010C37C_messy_memory(void) {
+// Create the four characters.
+void messyMemory_CharasCreate(void) {
     u16 type;
     s16 i;
     omObjData *obj;
@@ -1760,14 +1794,15 @@ void func_8010C37C_messy_memory(void) {
                 type = 0;
                 break;
         }
-        slot = &D_80113B18_messy_memory[i];
-        obj = omAddObj(850, 9, 60, -1, func_8010C03C_messy_memory);
+        slot = &messyMemory_Charas[i];
+        obj = omAddObj(850, 9, 60, -1, messyMemory_CharaInit);
         obj->work[0] = type;
         slot->obj = obj;
     }
 }
 
-void func_8010C478_messy_memory(omObjData *obj) {
+// Deal the pieces, hide the answer, carry held pieces and check them.
+void messyMemory_PieceUpdate(omObjData *obj) {
     MessyMemoryObjSlot *slot;
     MessyMemoryObjSlot *other;
     u8 i;
@@ -1782,94 +1817,94 @@ void func_8010C478_messy_memory(omObjData *obj) {
     MessyMemoryObjSlot *src;
 
     idx0 = obj->work[1] * 10 + 8;
-    slot = &D_80111700_messy_memory[idx0 + obj->work[0]];
-    switch (D_80115D8C_messy_memory) {
-        case 2:
-            D_80111674_messy_memory = 7;
+    slot = &messyMemory_Slots[idx0 + obj->work[0]];
+    switch (messyMemory_State) {
+        case MEMORY_TOADS_IN:
+            messyMemory_PieceTotal = 7;
             break;
-        case 3:
-            if (obj->work[1] == 4 && D_80115D90_messy_memory[obj->work[0]] == 10 && D_80111638_messy_memory < D_80111674_messy_memory) {
+        case MEMORY_TOADS_OUT:
+            if (obj->work[1] == 4 && messyMemory_PickedPieces[obj->work[0]] == 10 && messyMemory_PiecesDealt < messyMemory_PieceTotal) {
                 r = rand8() % 10;
-                if (r != D_80115D90_messy_memory[0] && r != D_80115D90_messy_memory[1] && r != D_80115D90_messy_memory[2] && r != D_80115D90_messy_memory[3] && r != D_80115D90_messy_memory[4] && r != D_80115D90_messy_memory[5] && r != D_80115D90_messy_memory[6] && r != D_80115D90_messy_memory[7] && r != D_80115D90_messy_memory[8] && r != D_80115D90_messy_memory[9]) {
-                    D_80115D90_messy_memory[obj->work[0]] = r;
-                    D_80111638_messy_memory++;
+                if (r != messyMemory_PickedPieces[0] && r != messyMemory_PickedPieces[1] && r != messyMemory_PickedPieces[2] && r != messyMemory_PickedPieces[3] && r != messyMemory_PickedPieces[4] && r != messyMemory_PickedPieces[5] && r != messyMemory_PickedPieces[6] && r != messyMemory_PickedPieces[7] && r != messyMemory_PickedPieces[8] && r != messyMemory_PickedPieces[9]) {
+                    messyMemory_PickedPieces[obj->work[0]] = r;
+                    messyMemory_PiecesDealt++;
                     for (i = 0; i < 10; i++) {
                         if (r == i) {
-                            slot->x = D_80110FF4_messy_memory[r + 10].x;
-                            slot->y = D_80110FF4_messy_memory[r + 10].y;
+                            slot->x = messyMemory_PictureSpots[r + 10].x;
+                            slot->y = messyMemory_PictureSpots[r + 10].y;
                         }
                     }
                 }
             }
-            if (D_80111638_messy_memory < D_80111674_messy_memory) {
+            if (messyMemory_PiecesDealt < messyMemory_PieceTotal) {
                 break;
             }
             if (obj->work[1] == 4) {
-                espPriSet(slot->unk42, 0x1111);
-                espPosSet(slot->unk42, slot->x, slot->y);
+                espPriSet(slot->sprite, 0x1111);
+                espPosSet(slot->sprite, slot->x, slot->y);
             }
             for (i = 0; i < 10; i++) {
                 u8 j;
 
-                slot = &D_80112FC0_messy_memory[i];
+                slot = &messyMemory_AnswerSlots[i];
                 obj = slot->obj;
                 for (j = 0; j < 20; j++) {
-                    if (slot->x == D_80110FF4_messy_memory[j].x && slot->y == D_80110FF4_messy_memory[j].y) {
-                        D_801116E0_messy_memory[j] = obj->work[0];
+                    if (slot->x == messyMemory_PictureSpots[j].x && slot->y == messyMemory_PictureSpots[j].y) {
+                        messyMemory_SpotPiece[j] = obj->work[0];
                     }
                 }
             }
             break;
-        case 4:
+        case MEMORY_DEAL:
             if (obj->work[1] == 4) {
-                espAttrReset(slot->unk42, 0x4000);
+                espAttrReset(slot->sprite, 0x4000);
             }
             if (obj->work[1] < 4) {
                 for (i = 0; i < 20; i++) {
-                    if (D_801116E0_messy_memory[i] == obj->work[0]) {
-                        slot->x = D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x;
-                        slot->y = D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y;
-                        espPosSet(slot->unk42, slot->x, slot->y);
-                        espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
+                    if (messyMemory_SpotPiece[i] == obj->work[0]) {
+                        slot->x = messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x;
+                        slot->y = messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y;
+                        espPosSet(slot->sprite, slot->x, slot->y);
+                        espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
                         if (i < 15) {
-                            espPriSet(slot->unk42, 0xDDDD);
+                            espPriSet(slot->sprite, 0xDDDD);
                         } else {
-                            espPriSet(slot->unk42, 0xBBBB);
+                            espPriSet(slot->sprite, 0xBBBB);
                         }
                     }
                 }
                 if (obj->work[1] * 10 + obj->work[0] == 39) {
-                    D_80115D9A_messy_memory = 4;
+                    messyMemory_DoneState = MEMORY_DEAL;
                 }
             }
             break;
-        case 5:
+        case MEMORY_HIDE_PICTURE:
             if (obj->work[1] == 4) {
                 idx5 = obj->work[0] + 48;
-                slot = &D_80111700_messy_memory[idx5];
+                slot = &messyMemory_Slots[idx5];
                 for (i = 0; i < 20; i++) {
-                    if (slot->x == D_80110FF4_messy_memory[i].x && slot->y == D_80110FF4_messy_memory[i].y) {
-                        D_80115D20_messy_memory[obj->work[0]][0] = D_801110A4_messy_memory[i].x * 2;
-                        D_80115D20_messy_memory[obj->work[0]][1] = D_801110A4_messy_memory[i].y * 2;
+                    if (slot->x == messyMemory_PictureSpots[i].x && slot->y == messyMemory_PictureSpots[i].y) {
+                        messyMemory_FlySpeed[obj->work[0]][0] = messyMemory_SpotSpread[i].x * 2;
+                        messyMemory_FlySpeed[obj->work[0]][1] = messyMemory_SpotSpread[i].y * 2;
                     }
                 }
-                slot->x += D_80115D20_messy_memory[obj->work[0]][0];
-                slot->y += D_80115D20_messy_memory[obj->work[0]][1];
-                espPosSet(slot->unk42, slot->x, slot->y);
-                slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
-                if (slot->unk5C <= 0.01 || slot->unk60 <= 0.01) {
-                    espDispOff(slot->unk42);
+                slot->x += messyMemory_FlySpeed[obj->work[0]][0];
+                slot->y += messyMemory_FlySpeed[obj->work[0]][1];
+                espPosSet(slot->sprite, slot->x, slot->y);
+                slot->scaleX = slot->scaleY = messyMemory_PictureScale;
+                espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
+                if (slot->scaleX <= 0.01 || slot->scaleY <= 0.01) {
+                    espDispOff(slot->sprite);
                     for (i = 0; i < 10; i++) {
-                        if (obj->work[0] == D_801116A4_messy_memory[i]) {
-                            slot->x = D_80110FF4_messy_memory[i].x;
-                            slot->y = D_80110FF4_messy_memory[i].y;
+                        if (obj->work[0] == messyMemory_Answer[i]) {
+                            slot->x = messyMemory_PictureSpots[i].x;
+                            slot->y = messyMemory_PictureSpots[i].y;
                         }
                     }
                     for (i = 0; i < 20; i++) {
-                        if (slot->x == D_80110FF4_messy_memory[i].x && slot->y == D_80110FF4_messy_memory[i].y) {
-                            D_80115D20_messy_memory[obj->work[0]][0] = -D_801110A4_messy_memory[i].x;
-                            D_80115D20_messy_memory[obj->work[0]][1] = -D_801110A4_messy_memory[i].y;
+                        if (slot->x == messyMemory_PictureSpots[i].x && slot->y == messyMemory_PictureSpots[i].y) {
+                            messyMemory_FlySpeed[obj->work[0]][0] = -messyMemory_SpotSpread[i].x;
+                            messyMemory_FlySpeed[obj->work[0]][1] = -messyMemory_SpotSpread[i].y;
                             slot->x = 160.0f;
                             slot->y = 120.0f;
                         }
@@ -1877,112 +1912,112 @@ void func_8010C478_messy_memory(omObjData *obj) {
                 }
             }
             break;
-        case 9:
+        case MEMORY_SORT:
             if (obj->work[1] < 4) {
-                switch (D_801116B0_messy_memory[obj->work[1] * 10 + obj->work[0]]) {
+                switch (messyMemory_HeldF[obj->work[1] * 10 + obj->work[0]]) {
                     case 0:
-                        espPriSet(slot->unk42, 0xDDDD);
+                        espPriSet(slot->sprite, 0xDDDD);
                         for (i = 15; i < 21; i++) {
-                            if (slot->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && slot->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
-                                espPriSet(slot->unk42, 0xBBBB);
+                            if (slot->x == messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x && slot->y == messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y) {
+                                espPriSet(slot->sprite, 0xBBBB);
                             }
                         }
                         break;
                     case 1:
-                        src = &D_80111700_messy_memory[obj->work[1]];
+                        src = &messyMemory_Slots[obj->work[1]];
                         slot->x = src->x;
                         slot->y = src->y;
-                        espPriSet(slot->unk42, 0xAAAA);
+                        espPriSet(slot->sprite, 0xAAAA);
                         break;
                 }
-                espPosSet(slot->unk42, slot->x, slot->y);
-                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
+                espPosSet(slot->sprite, slot->x, slot->y);
+                espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
             }
             break;
-        case 10:
+        case MEMORY_TIME_UP:
             if (obj->work[1] < 4) {
-                if (D_801116B0_messy_memory[obj->work[1] * 10 + obj->work[0]] == 1) {
+                if (messyMemory_HeldF[obj->work[1] * 10 + obj->work[0]] == 1) {
                     idx10 = obj->work[1] * 10 + 86;
-                    other = &D_80111700_messy_memory[idx10 + obj->work[0]];
-                    if (D_80110FE0_messy_memory[obj->work[1]].y + 93.0f <= slot->y) {
+                    other = &messyMemory_Slots[idx10 + obj->work[0]];
+                    if (messyMemory_BoardOrigin[obj->work[1]].y + 93.0f <= slot->y) {
                         for (i = 1; i < 4; i++) {
-                            d0 = abs((s32)(D_80110FE0_messy_memory[obj->work[1]].x + D_80111094_messy_memory[slot->unk06].x - slot->x));
-                            d1 = abs((s32)(D_80110FE0_messy_memory[obj->work[1]].x + D_80111094_messy_memory[i].x - slot->x));
+                            d0 = abs((s32)(messyMemory_BoardOrigin[obj->work[1]].x + messyMemory_DropSpots[slot->step].x - slot->x));
+                            d1 = abs((s32)(messyMemory_BoardOrigin[obj->work[1]].x + messyMemory_DropSpots[i].x - slot->x));
                             if (d1 < d0) {
-                                slot->unk06 = i;
+                                slot->step = i;
                             }
                         }
-                        slot->x = D_80110FE0_messy_memory[obj->work[1]].x + D_80111094_messy_memory[slot->unk06].x;
-                        slot->y = D_80110FE0_messy_memory[obj->work[1]].y + D_80111094_messy_memory[slot->unk06].y;
-                        espPriSet(other->unk42, 0xABBB);
+                        slot->x = messyMemory_BoardOrigin[obj->work[1]].x + messyMemory_DropSpots[slot->step].x;
+                        slot->y = messyMemory_BoardOrigin[obj->work[1]].y + messyMemory_DropSpots[slot->step].y;
+                        espPriSet(other->sprite, 0xABBB);
                     }
-                    if (slot->y < D_80110FE0_messy_memory[obj->work[1]].y + 93.0f) {
-                        if (slot->x <= D_80110FE0_messy_memory[obj->work[1]].x + 80.0f && slot->unk08 == 0) {
-                            slot->unk18 = 2.0f;
-                            slot->unk08 = 1;
+                    if (slot->y < messyMemory_BoardOrigin[obj->work[1]].y + 93.0f) {
+                        if (slot->x <= messyMemory_BoardOrigin[obj->work[1]].x + 80.0f && slot->piece == 0) {
+                            slot->scale = 2.0f;
+                            slot->piece = 1;
                         }
-                        if (D_80110FE0_messy_memory[obj->work[1]].x + 80.0f < slot->x && slot->unk08 == 0) {
-                            slot->unk18 = -2.0f;
-                            slot->unk08 = 1;
+                        if (messyMemory_BoardOrigin[obj->work[1]].x + 80.0f < slot->x && slot->piece == 0) {
+                            slot->scale = -2.0f;
+                            slot->piece = 1;
                         }
-                        slot->unk1C += 0.5f;
-                        slot->x += slot->unk18;
-                        slot->y += slot->unk1C;
-                        espPriSet(slot->unk42, 0xCDDD);
-                        espPriSet(other->unk42, 0xCDEE);
+                        slot->targetX += 0.5f;
+                        slot->x += slot->scale;
+                        slot->y += slot->targetX;
+                        espPriSet(slot->sprite, 0xCDDD);
+                        espPriSet(other->sprite, 0xCDEE);
                     }
-                    if (D_80110FE0_messy_memory[obj->work[1]].y + 93.0f <= slot->y) {
-                        D_801116B0_messy_memory[obj->work[1] * 10 + obj->work[0]] = 0;
-                        espDispOn(other->unk42);
-                        espPosSet(other->unk42, slot->x, slot->y + 1.0f);
+                    if (messyMemory_BoardOrigin[obj->work[1]].y + 93.0f <= slot->y) {
+                        messyMemory_HeldF[obj->work[1] * 10 + obj->work[0]] = 0;
+                        espDispOn(other->sprite);
+                        espPosSet(other->sprite, slot->x, slot->y + 1.0f);
                     }
                 }
                 found = 0;
                 for (i = 0; i < 40; i++) {
-                    if (D_801116B0_messy_memory[i] == 1) {
+                    if (messyMemory_HeldF[i] == 1) {
                         found = 1;
                     }
                 }
                 if (found == 0) {
-                    D_80115D9A_messy_memory = 10;
+                    messyMemory_DoneState = MEMORY_TIME_UP;
                 }
-                espPosSet(slot->unk42, slot->x, slot->y);
+                espPosSet(slot->sprite, slot->x, slot->y);
             }
             break;
-        case 11:
+        case MEMORY_CURTAINS_OPEN:
             if (obj->work[1] == 4) {
                 slot->x = 160.0f;
                 slot->y = 120.0f;
             }
             break;
-        case 12:
+        case MEMORY_SHOW_PICTURE:
             if (obj->work[1] == 4) {
                 idx = obj->work[0] + 48;
-                slot = &D_80111700_messy_memory[idx];
-                slot->x += D_80115D20_messy_memory[obj->work[0]][0];
-                slot->y += D_80115D20_messy_memory[obj->work[0]][1];
-                espPosSet(slot->unk42, slot->x, slot->y);
-                slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
-                espDispOn(slot->unk42);
+                slot = &messyMemory_Slots[idx];
+                slot->x += messyMemory_FlySpeed[obj->work[0]][0];
+                slot->y += messyMemory_FlySpeed[obj->work[0]][1];
+                espPosSet(slot->sprite, slot->x, slot->y);
+                slot->scaleX = slot->scaleY = messyMemory_PictureScale;
+                espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
+                espDispOn(slot->sprite);
             }
             break;
-        case 13:
+        case MEMORY_CHECK:
             if (obj->work[1] < 4) {
-                if (slot->y < D_80110FE0_messy_memory[obj->work[1]].y + 80.0f) {
-                    espPriSet(slot->unk42, 0xDDDD);
-                    if (D_801116A4_messy_memory[D_8011163A_messy_memory] == obj->work[0]) {
+                if (slot->y < messyMemory_BoardOrigin[obj->work[1]].y + 80.0f) {
+                    espPriSet(slot->sprite, 0xDDDD);
+                    if (messyMemory_Answer[messyMemory_CheckNo] == obj->work[0]) {
                         for (i = 0; i < 10; i++) {
-                            if (slot->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && slot->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
-                                D_801116E0_messy_memory[i] = obj->work[0];
-                                if (D_801116A4_messy_memory[i] == D_801116E0_messy_memory[i]) {
-                                    espPriSet(slot->unk42, 0x1111);
-                                    if (slot->unk04 == 0) {
-                                        D_80115D76_messy_memory[obj->work[1]]++;
-                                        slot->unk04 = 1;
+                            if (slot->x == messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x && slot->y == messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y) {
+                                messyMemory_SpotPiece[i] = obj->work[0];
+                                if (messyMemory_Answer[i] == messyMemory_SpotPiece[i]) {
+                                    espPriSet(slot->sprite, 0x1111);
+                                    if (slot->counter == 0) {
+                                        messyMemory_Scores[obj->work[1]]++;
+                                        slot->counter = 1;
                                     }
-                                    slot->unk5C = slot->unk60 = D_801116A0_messy_memory;
-                                    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
+                                    slot->scaleX = slot->scaleY = messyMemory_PulseScale;
+                                    espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
                                 }
                             }
                         }
@@ -1990,11 +2025,11 @@ void func_8010C478_messy_memory(omObjData *obj) {
                 }
             }
             if (obj->work[1] == 4) {
-                espPriSet(slot->unk42, 0x3333);
-                if (D_801116A4_messy_memory[D_8011163A_messy_memory] == obj->work[0]) {
-                    espPriSet(slot->unk42, 0x1111);
-                    slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
+                espPriSet(slot->sprite, 0x3333);
+                if (messyMemory_Answer[messyMemory_CheckNo] == obj->work[0]) {
+                    espPriSet(slot->sprite, 0x1111);
+                    slot->scaleX = slot->scaleY = messyMemory_PictureScale;
+                    espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
                 }
             }
             break;
@@ -2006,11 +2041,12 @@ typedef struct MessyMemorySprite {
     /* 0x04 */ s32 file;
 } MessyMemorySprite;
 
-extern MessyMemorySprite D_80111148_messy_memory[];
-extern MessyMemorySprite D_80111198_messy_memory[];
-extern s32 D_80111608_messy_memory[];
+extern MessyMemorySprite messyMemory_SmallPieceFiles[];
+extern MessyMemorySprite messyMemory_BigPieceFiles[];
+extern s32 messyMemory_PieceFiles[];
 
-void func_8010D55C_messy_memory(omObjData *obj) {
+// Create one piece sprite; row 4 is the picture to remember.
+void messyMemory_PieceInit(omObjData *obj) {
     MessyMemoryObjSlot *slot;
     s32 index;
     s16 i;
@@ -2018,33 +2054,33 @@ void func_8010D55C_messy_memory(omObjData *obj) {
 
     index = obj->work[1] * 10 + 8;
     index += obj->work[0];
-    slot = &D_80111700_messy_memory[index];
+    slot = &messyMemory_Slots[index];
     if (obj->work[1] == 0) {
         for (i = 0; i < 10; i++) {
             if (obj->work[0] == i) {
-                D_80111608_messy_memory[i] = espFileLoad((&D_80111148_messy_memory[i])->file);
+                messyMemory_PieceFiles[i] = espFileLoad((&messyMemory_SmallPieceFiles[i])->file);
             }
         }
     }
     if (obj->work[1] < 4) {
         for (i = 0; i < 11; i++) {
             if (i == obj->work[0]) {
-                slot->unk42 = InitEspriteSlot(D_80111608_messy_memory[i], 0, 0);
+                slot->sprite = InitEspriteSlot(messyMemory_PieceFiles[i], 0, 0);
             }
         }
     } else {
         for (i = 0; i < 10; i++) {
             if (obj->work[0] == i) {
-                slot->unk40 = espFileLoad((&D_80111198_messy_memory[i])->file);
-                slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
+                slot->sprFile = espFileLoad((&messyMemory_BigPieceFiles[i])->file);
+                slot->sprite = InitEspriteSlot(slot->sprFile, 0, 0);
             }
         }
     }
     if (obj->work[1] == 4) {
         n = rand8() % 10;
         while (1) {
-            if (n != D_80115D90_messy_memory[0] && n != D_80115D90_messy_memory[1] && n != D_80115D90_messy_memory[2] && n != D_80115D90_messy_memory[3] && n != D_80115D90_messy_memory[4] && n != D_80115D90_messy_memory[5] && n != D_80115D90_messy_memory[6] && n != D_80115D90_messy_memory[7] && n != D_80115D90_messy_memory[8]) {
-                D_80115D90_messy_memory[obj->work[0]] = n;
+            if (n != messyMemory_PickedPieces[0] && n != messyMemory_PickedPieces[1] && n != messyMemory_PickedPieces[2] && n != messyMemory_PickedPieces[3] && n != messyMemory_PickedPieces[4] && n != messyMemory_PickedPieces[5] && n != messyMemory_PickedPieces[6] && n != messyMemory_PickedPieces[7] && n != messyMemory_PickedPieces[8]) {
+                messyMemory_PickedPieces[obj->work[0]] = n;
                 break;
             }
             n++;
@@ -2054,26 +2090,27 @@ void func_8010D55C_messy_memory(omObjData *obj) {
         }
         for (i = 0; i < 10; i++) {
             if (n == i) {
-                slot->x = D_80110FF4_messy_memory[n].x;
-                slot->y = D_80110FF4_messy_memory[n].y;
-                D_801116A4_messy_memory[n] = obj->work[0];
+                slot->x = messyMemory_PictureSpots[n].x;
+                slot->y = messyMemory_PictureSpots[n].y;
+                messyMemory_Answer[n] = obj->work[0];
             }
         }
     }
-    slot->unk60 = slot->unk5C = 1.0f;
-    espAttrSet(slot->unk42, 0x5008);
-    espPosSet(slot->unk42, slot->x, slot->y);
-    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
-    espPriSet(slot->unk42, 0xDDDD);
+    slot->scaleY = slot->scaleX = 1.0f;
+    espAttrSet(slot->sprite, 0x5008);
+    espPosSet(slot->sprite, slot->x, slot->y);
+    espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
+    espPriSet(slot->sprite, 0xDDDD);
     if (obj->work[1] == 4) {
-        espPriSet(slot->unk42, 0x3333);
+        espPriSet(slot->sprite, 0x3333);
     }
-    obj->func = func_8010C478_messy_memory;
+    obj->func = messyMemory_PieceUpdate;
 }
 
-void func_8010D55C_messy_memory(omObjData *);
+void messyMemory_PieceInit(omObjData *);
 
-void func_8010D910_messy_memory(void) {
+// Create the picture's pieces and every player's set.
+void messyMemory_PiecesCreate(void) {
     omObjData *obj;
     MessyMemoryObjSlot *p;
     s16 i;
@@ -2084,8 +2121,8 @@ void func_8010D910_messy_memory(void) {
     for (j = 0; j < 5; j++) {
         for (i = 0; i < 10; i++) {
             row = j * 10 + 8;
-            p = &D_80111700_messy_memory[i + row];
-            obj = omAddObj(300, 0, 0, -1, func_8010D55C_messy_memory);
+            p = &messyMemory_Slots[i + row];
+            obj = omAddObj(300, 0, 0, -1, messyMemory_PieceInit);
             for (k = 0; k < 10; k++) {
                 if ((s16)(i % 10) == k) {
                     obj->work[0] = i;
@@ -2100,155 +2137,158 @@ void func_8010D910_messy_memory(void) {
 void espAttrReset(u16, s32);
 void espScaleSet(u16, f32, f32);
 
-void func_8010DA64_messy_memory(omObjData *obj) {
+// Keep a piece's shadow under it.
+void messyMemory_ShadowUpdate(omObjData *obj) {
     MessyMemoryObjSlot *slot;
     MessyMemoryObjSlot *cell;
     s16 i;
 
-    slot = &D_80111700_messy_memory[obj->work[0] + 86 + obj->work[1] * 10];
-    cell = &D_80111700_messy_memory[obj->work[0] + 8 + obj->work[1] * 10];
-    switch (D_80115D8C_messy_memory) {
-        case 3:
+    slot = &messyMemory_Slots[obj->work[0] + 86 + obj->work[1] * 10];
+    cell = &messyMemory_Slots[obj->work[0] + 8 + obj->work[1] * 10];
+    switch (messyMemory_State) {
+        case MEMORY_TOADS_OUT:
             if (obj->work[1] == 4) {
                 for (i = 0; i < 21; i++) {
-                    if (cell->x == D_80110FF4_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80110FF4_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
+                    if (cell->x == messyMemory_PictureSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x && cell->y == messyMemory_PictureSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        espDispOn(slot->unk42);
-                        espPosSet(slot->unk42, slot->x, slot->y + 2.0f);
+                        espDispOn(slot->sprite);
+                        espPosSet(slot->sprite, slot->x, slot->y + 2.0f);
                         if (i < 15) {
-                            espPriSet(slot->unk42, 0x4444);
+                            espPriSet(slot->sprite, 0x4444);
                         } else {
-                            espPriSet(slot->unk42, 0x2222);
+                            espPriSet(slot->sprite, 0x2222);
                         }
                     }
                 }
             }
             break;
-        case 4:
+        case MEMORY_DEAL:
             if (obj->work[1] == 4) {
-                espAttrReset(slot->unk42, 0x4000);
+                espAttrReset(slot->sprite, 0x4000);
             }
             break;
-        case 5:
+        case MEMORY_HIDE_PICTURE:
             if (obj->work[1] == 4) {
                 for (i = 0; i < 20; i++) {
-                    if (cell->x == D_80110FF4_messy_memory[i].x && cell->y == D_80110FF4_messy_memory[i].y) {
-                        D_80115D20_messy_memory[obj->work[0]][0] = D_801110A4_messy_memory[i].x * 2.0f;
-                        D_80115D20_messy_memory[obj->work[0]][1] = D_801110A4_messy_memory[i].y * 2.0f;
+                    if (cell->x == messyMemory_PictureSpots[i].x && cell->y == messyMemory_PictureSpots[i].y) {
+                        messyMemory_FlySpeed[obj->work[0]][0] = messyMemory_SpotSpread[i].x * 2.0f;
+                        messyMemory_FlySpeed[obj->work[0]][1] = messyMemory_SpotSpread[i].y * 2.0f;
                     }
                 }
-                slot->x += D_80115D20_messy_memory[obj->work[0]][0];
-                slot->y += D_80115D20_messy_memory[obj->work[0]][1];
-                espPosSet(slot->unk42, slot->x, slot->y + 2.0f);
-                slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
-                if (slot->unk5C <= 0.01 || slot->unk60 <= 0.01) {
-                    espDispOff(slot->unk42);
+                slot->x += messyMemory_FlySpeed[obj->work[0]][0];
+                slot->y += messyMemory_FlySpeed[obj->work[0]][1];
+                espPosSet(slot->sprite, slot->x, slot->y + 2.0f);
+                slot->scaleX = slot->scaleY = messyMemory_PictureScale;
+                espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
+                if (slot->scaleX <= 0.01 || slot->scaleY <= 0.01) {
+                    espDispOff(slot->sprite);
                 }
             }
             if (obj->work[1] < 4) {
                 for (i = 0; i < 21; i++) {
-                    if (cell->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
+                    if (cell->x == messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x && cell->y == messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        espDispOn(slot->unk42);
-                        espPosSet(slot->unk42, slot->x, slot->y + 1.0f);
-                        espDispOn(slot->unk42);
+                        espDispOn(slot->sprite);
+                        espPosSet(slot->sprite, slot->x, slot->y + 1.0f);
+                        espDispOn(slot->sprite);
                         if (i < 15) {
-                            espPriSet(slot->unk42, 0xEEEE);
+                            espPriSet(slot->sprite, 0xEEEE);
                         } else {
-                            espPriSet(slot->unk42, 0xCCCC);
+                            espPriSet(slot->sprite, 0xCCCC);
                         }
                     }
                 }
             }
             break;
-        case 8:
+        case MEMORY_READY:
             if (obj->work[1] < 4) {
                 for (i = 0; i < 21; i++) {
-                    if (cell->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
+                    if (cell->x == messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x && cell->y == messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        espDispOn(slot->unk42);
-                        espPosSet(slot->unk42, slot->x, slot->y + 1.0f);
-                        espDispOn(slot->unk42);
+                        espDispOn(slot->sprite);
+                        espPosSet(slot->sprite, slot->x, slot->y + 1.0f);
+                        espDispOn(slot->sprite);
                         if (i < 15) {
-                            espPriSet(slot->unk42, 0xEEEE);
+                            espPriSet(slot->sprite, 0xEEEE);
                         } else {
-                            espPriSet(slot->unk42, 0xCCCC);
+                            espPriSet(slot->sprite, 0xCCCC);
                         }
                     }
                 }
             }
             break;
-        case 9:
-        case 10:
-        case 11:
+        case MEMORY_SORT:
+        case MEMORY_TIME_UP:
+        case MEMORY_CURTAINS_OPEN:
             if (obj->work[1] < 4) {
                 for (i = 0; i < 21; i++) {
-                    if (cell->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
+                    if (cell->x == messyMemory_BoardSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x && cell->y == messyMemory_BoardSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        espDispOn(slot->unk42);
-                        espPosSet(slot->unk42, slot->x, slot->y + 1.0f);
+                        espDispOn(slot->sprite);
+                        espPosSet(slot->sprite, slot->x, slot->y + 1.0f);
                         if (i < 15) {
-                            espPriSet(slot->unk42, 0xEEEE);
+                            espPriSet(slot->sprite, 0xEEEE);
                         } else {
-                            espPriSet(slot->unk42, 0xCCCC);
+                            espPriSet(slot->sprite, 0xCCCC);
                         }
                     }
                 }
-                if (D_801116B0_messy_memory[obj->work[1] * 10 + obj->work[0]] == 1) {
-                    espDispOff(slot->unk42);
+                if (messyMemory_HeldF[obj->work[1] * 10 + obj->work[0]] == 1) {
+                    espDispOff(slot->sprite);
                 }
             }
             break;
-        case 12:
+        case MEMORY_SHOW_PICTURE:
             if (obj->work[1] < 4) {
-                espPriSet(slot->unk42, 0xEEEE);
+                espPriSet(slot->sprite, 0xEEEE);
             }
             break;
     }
 }
 
-void func_8010E29C_messy_memory(omObjData *obj) {
+// Create one piece's shadow.
+void messyMemory_ShadowInit(omObjData *obj) {
     s32 slotNo = obj->work[1] * 10 + 86;
-    MessyMemoryObjSlot *slot = &D_80111700_messy_memory[slotNo + obj->work[0]];
+    MessyMemoryObjSlot *slot = &messyMemory_Slots[slotNo + obj->work[0]];
     s32 cardNo = obj->work[1] * 10 + 8;
-    MessyMemoryObjSlot *card = &D_80111700_messy_memory[cardNo + obj->work[0]];
+    MessyMemoryObjSlot *card = &messyMemory_Slots[cardNo + obj->work[0]];
     s16 i;
 
     if (obj->work[0] == 0 && obj->work[1] == 0) {
-        D_80111634_messy_memory = espFileLoad(0x3E0003);
+        messyMemory_ShadowFile = espFileLoad(0x3E0003);
     }
-    slot->unk42 = InitEspriteSlot(D_80111634_messy_memory, 0, 0);
+    slot->sprite = InitEspriteSlot(messyMemory_ShadowFile, 0, 0);
     if (obj->work[1] == 4) {
-        slot->unk60 = slot->unk5C = 1.0f;
+        slot->scaleY = slot->scaleX = 1.0f;
     } else {
-        slot->unk60 = slot->unk5C = 0.5f;
+        slot->scaleY = slot->scaleX = 0.5f;
     }
-    espDispOff(slot->unk42);
-    espPriSet(slot->unk42, 0xEEEE);
+    espDispOff(slot->sprite);
+    espPriSet(slot->sprite, 0xEEEE);
     if (obj->work[1] == 4) {
         for (i = 0; i < 21; i++) {
-            if (card->x == D_80110FF4_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && card->y == D_80110FF4_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
+            if (card->x == messyMemory_PictureSpots[i].x + messyMemory_BoardOrigin[obj->work[1]].x && card->y == messyMemory_PictureSpots[i].y + messyMemory_BoardOrigin[obj->work[1]].y) {
                 slot->x = card->x;
                 slot->y = card->y;
-                espPriSet(slot->unk42, 0x4444);
-                espDispOn(slot->unk42);
-                espPosSet(slot->unk42, slot->x, slot->y + 2.0f);
+                espPriSet(slot->sprite, 0x4444);
+                espDispOn(slot->sprite);
+                espPosSet(slot->sprite, slot->x, slot->y + 2.0f);
             }
         }
     }
-    espAttrSet(slot->unk42, 0x5000);
-    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
-    obj->func = func_8010DA64_messy_memory;
+    espAttrSet(slot->sprite, 0x5000);
+    espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
+    obj->func = messyMemory_ShadowUpdate;
 }
 
-void func_8010E29C_messy_memory(omObjData *);
+void messyMemory_ShadowInit(omObjData *);
 
-void func_8010E500_messy_memory(void) {
+// Create the shadows.
+void messyMemory_ShadowsCreate(void) {
     omObjData *obj;
     MessyMemoryObjSlot *p;
     s16 i;
@@ -2259,8 +2299,8 @@ void func_8010E500_messy_memory(void) {
     for (j = 0; j < 5; j++) {
         for (i = 0; i < 10; i++) {
             row = j * 10 + 86;
-            p = &D_80111700_messy_memory[i + row];
-            obj = omAddObj(400, 0, 0, -1, func_8010E29C_messy_memory);
+            p = &messyMemory_Slots[i + row];
+            obj = omAddObj(400, 0, 0, -1, messyMemory_ShadowInit);
             for (k = 0; k < 10; k++) {
                 if ((s16)(i % 10) == k) {
                     obj->work[0] = i;
@@ -2272,32 +2312,33 @@ void func_8010E500_messy_memory(void) {
     }
 }
 
-void func_8010E654_messy_memory(omObjData *obj) {
-    CoconutConkWork *slot = &D_801134E8_messy_memory[obj->work[0]];
-    omObjData *base = D_801134E8_messy_memory[0].obj;
+// The Toads run in, pause and run out again.
+void messyMemory_ToadUpdate(omObjData *obj) {
+    MessyMemoryActor *slot = &messyMemory_Toads[obj->work[0]];
+    omObjData *base = messyMemory_Toads[0].obj;
 
-    switch (D_80115D8C_messy_memory) {
-        case 1:
+    switch (messyMemory_State) {
+        case MEMORY_COUNTDOWN:
             if (obj->work[0] == 0) {
-                if (slot->unk_06 == 48) {
+                if (slot->step == 48) {
                     HuAudFXPlay(0x3F0);
                     HuAudFXVolSet(HuAudFXPlay(0x298), 0x73);
                     HuAudSeqPlay(0x4F);
                 }
-                if (slot->unk_06 < 50) {
-                    slot->unk_06++;
+                if (slot->step < 50) {
+                    slot->step++;
                 }
             }
             break;
-        case 2:
-        case 3:
+        case MEMORY_TOADS_IN:
+        case MEMORY_TOADS_OUT:
             switch (obj->work[1]) {
                 case 0:
-                    obj->trans.z += D_80111228_messy_memory[obj->work[0]][0];
-                    obj->trans.x += D_80111228_messy_memory[obj->work[0]][1];
-                    if (obj->trans.z <= D_80111228_messy_memory[obj->work[0]][2]) {
+                    obj->trans.z += messyMemory_ToadPaths[obj->work[0]][0];
+                    obj->trans.x += messyMemory_ToadPaths[obj->work[0]][1];
+                    if (obj->trans.z <= messyMemory_ToadPaths[obj->work[0]][2]) {
                         obj->work[1] = 1;
-                        D_80111650_messy_memory = 1;
+                        messyMemory_RumbleTimer = 1;
                         if ((obj->work[0] == 4) | (obj->work[0] == 6)) {
                             Hu3DMotionCopy(obj->model[0], base->motion[3]);
                         } else {
@@ -2316,19 +2357,19 @@ void func_8010E654_messy_memory(omObjData *obj) {
                             HuAudFXVolSet(HuAudFXPlay(0x3EE), 0x73);
                         }
                     }
-                    slot->unk_04++;
-                    if (D_80115D8C_messy_memory == 2 && obj->work[0] == 2 && slot->unk_04 == 5) {
-                        D_80111675_messy_memory = 1;
+                    slot->counter++;
+                    if (messyMemory_State == MEMORY_TOADS_IN && obj->work[0] == 2 && slot->counter == 5) {
+                        messyMemory_VeilStep = 1;
                     }
-                    if (D_80115D8C_messy_memory == 2 && obj->work[0] == 6 && slot->unk_04 == 10) {
-                        D_80115D9A_messy_memory = 2;
+                    if (messyMemory_State == MEMORY_TOADS_IN && obj->work[0] == 6 && slot->counter == 10) {
+                        messyMemory_DoneState = MEMORY_TOADS_IN;
                     }
-                    if (obj->work[0] < 4 && slot->unk_04 >= 70) {
-                        slot->unk_04 = 0;
+                    if (obj->work[0] < 4 && slot->counter >= 70) {
+                        slot->counter = 0;
                         obj->work[1] = 2;
                     }
-                    if (obj->work[0] >= 4 && slot->unk_04 >= 20) {
-                        slot->unk_04 = 0;
+                    if (obj->work[0] >= 4 && slot->counter >= 20) {
+                        slot->counter = 0;
                         obj->work[1] = 2;
                         if (obj->work[0] == 4) {
                             HuAudFXPlay(0x3F2);
@@ -2336,23 +2377,23 @@ void func_8010E654_messy_memory(omObjData *obj) {
                     }
                     break;
                 case 2:
-                    obj->rot.y = func_801059BC_messy_memory(obj->rot.y, 180.0f);
+                    obj->rot.y = messyMemory_AngleAdd(obj->rot.y, 180.0f);
                     Hu3DMotionCopy(obj->model[0], base->motion[2]);
                     Hu3DMotionAttrChange(obj->model[0], 2, 2);
                     Hu3DMotionTimeSet(obj->model[0], 0.0f);
                     if (obj->work[0] == 2) {
-                        D_80111675_messy_memory = 2;
+                        messyMemory_VeilStep = 2;
                         HuAudFXVolSet(HuAudFXPlay(0x298), 0x73);
                     }
                     obj->work[1] = 3;
                     break;
                 case 3:
-                    obj->trans.z -= D_80111228_messy_memory[obj->work[0]][0];
-                    obj->trans.x -= D_80111228_messy_memory[obj->work[0]][1];
+                    obj->trans.z -= messyMemory_ToadPaths[obj->work[0]][0];
+                    obj->trans.x -= messyMemory_ToadPaths[obj->work[0]][1];
                     if (obj->trans.z >= 170.0f) {
                         obj->work[1] = 4;
                         if (obj->work[0] == 3) {
-                            D_80115D9A_messy_memory = 3;
+                            messyMemory_DoneState = MEMORY_TOADS_OUT;
                         }
                     }
                     if (obj->work[0] == 3 && obj->trans.z == -50.0f) {
@@ -2369,21 +2410,22 @@ void func_8010E654_messy_memory(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z + 0.0f);
 }
 
-void func_8010EBB0_messy_memory(omObjData *obj) {
+// Create one of the seven Toads.
+void messyMemory_ToadInit(omObjData *obj) {
     s32 no = obj->work[0];
-    omObjData *player = D_801134E8_messy_memory[0].obj;
+    omObjData *player = messyMemory_Toads[0].obj;
     u8 i;
 
     if (no == 0) {
         obj->model[0] = ModelRead3(0xA0000, 0xB9);
-        D_8011163C_messy_memory = obj->model[0];
+        messyMemory_ToadModel = obj->model[0];
         MotionRead(obj, 0, 0xA0001);
         MotionRead(obj, 1, 0xA0002);
         MotionRead(obj, 2, 0xA0006);
         MotionRead(obj, 3, 0xA0007);
         MotionRead(obj, 4, 0xA0009);
     } else {
-        obj->model[0] = Hu3DModelLink(D_8011163C_messy_memory);
+        obj->model[0] = Hu3DModelLink(messyMemory_ToadModel);
     }
     obj->model[1] = ModelRead(0, 0xA9);
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
@@ -2401,7 +2443,7 @@ void func_8010EBB0_messy_memory(omObjData *obj) {
         }
     }
     obj->rot.x = 0.0f;
-    obj->rot.y = D_80111234_messy_memory[obj->work[0]][0];
+    obj->rot.y = messyMemory_ToadRots[obj->work[0]][0];
     obj->rot.z = 0.0f;
     obj->scale.x = 0.8f;
     obj->scale.y = 0.8f;
@@ -2413,35 +2455,37 @@ void func_8010EBB0_messy_memory(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelCameraSet(obj->model[1], 2);
-    obj->func = func_8010E654_messy_memory;
+    obj->func = messyMemory_ToadUpdate;
 }
 
-void func_8010EBB0_messy_memory(omObjData *obj);
+void messyMemory_ToadInit(omObjData *obj);
 
-void func_8010EE6C_messy_memory(void) {
+// Create the Toads.
+void messyMemory_ToadsCreate(void) {
     s16 i;
-    CoconutConkWork *slot;
+    MessyMemoryActor *slot;
     omObjData *obj;
 
     for (i = 0; i < 7; i++) {
-        slot = &D_801134E8_messy_memory[i];
-        obj = omAddObj(500, 1, 10, -1, func_8010EBB0_messy_memory);
+        slot = &messyMemory_Toads[i];
+        obj = omAddObj(500, 1, 10, -1, messyMemory_ToadInit);
         obj->work[0] = i;
         slot->obj = obj;
     }
 }
 
-extern u8 D_80111675_messy_memory;
-extern s16 D_80115D70_messy_memory;
-void func_8010EF10_messy_memory(omObjData *obj) {
-    MessyFadeSlot84 *slot = &D_80113A94_messy_memory[obj->work[0]];
+extern u8 messyMemory_VeilStep;
+extern s16 messyMemory_VeilSoundF;
+// Fade in the veil over the picture while the Toads are there, then out.
+void messyMemory_VeilUpdate(omObjData *obj) {
+    MessyFadeSlot84 *slot = &messyMemory_Veil[obj->work[0]];
     s16 phase;
 
-    if ((phase = D_80115D8C_messy_memory) < 4 && phase > 1) {
-        if (D_80111675_messy_memory == 1) {
-            if (D_80115D70_messy_memory == 0) {
+    if ((phase = messyMemory_State) < MEMORY_DEAL && phase > MEMORY_COUNTDOWN) {
+        if (messyMemory_VeilStep == 1) {
+            if (messyMemory_VeilSoundF == 0) {
                 HuAudFXPlay(0x3E9);
-                D_80115D70_messy_memory = 1;
+                messyMemory_VeilSoundF = 1;
                 HuAudFXPlay(0x127);
             }
             Hu3DModelAttrChange(obj->model[0], 4, 0);
@@ -2451,21 +2495,22 @@ void func_8010EF10_messy_memory(omObjData *obj) {
                 slot->fade = 0xFF;
             }
         }
-        if (D_80111675_messy_memory == 2) {
+        if (messyMemory_VeilStep == 2) {
             Hu3DModelTPLvlSet(obj->model[0], slot->fade);
             slot->fade -= 10;
             if (slot->fade <= 0) {
                 slot->fade = 0;
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                D_80111650_messy_memory = 0;
+                messyMemory_RumbleTimer = 0;
             }
         }
     }
 }
 
-void func_8010EF10_messy_memory(omObjData *obj);
+void messyMemory_VeilUpdate(omObjData *obj);
 
-void func_8010F04C_messy_memory(omObjData *obj) {
+// Create the veil.
+void messyMemory_VeilInit(omObjData *obj) {
     obj->model[0] = ModelRead3(0x3E001C, 0xA9);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -2484,28 +2529,30 @@ void func_8010F04C_messy_memory(omObjData *obj) {
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelCameraSet(obj->model[0], 2);
-    obj->func = func_8010EF10_messy_memory;
+    obj->func = messyMemory_VeilUpdate;
 }
 
-void func_8010F15C_messy_memory(void) {
-    omObjData *obj = omAddObj(250, 1, 10, -1, func_8010F04C_messy_memory);
+// Add the veil object.
+void messyMemory_VeilCreate(void) {
+    omObjData *obj = omAddObj(250, 1, 10, -1, messyMemory_VeilInit);
 
     obj->work[0] = 0;
-    D_80113A94_messy_memory[0].obj = obj;
+    messyMemory_Veil[0].obj = obj;
 }
 
-void func_8010F19C_messy_memory(omObjData *obj) {
-    CoconutConkWork *work = &D_80113884_messy_memory[obj->work[0]];
+// Close or open a player's curtain.
+void messyMemory_CurtainUpdate(omObjData *obj) {
+    MessyMemoryActor *work = &messyMemory_Curtains[obj->work[0]];
 
-    switch (D_80115D8C_messy_memory) {
-        case 9:
-            switch (D_80115D80_messy_memory[obj->work[0]]) {
+    switch (messyMemory_State) {
+        case MEMORY_SORT:
+            switch (messyMemory_CurtainState[obj->work[0]]) {
                 case 2:
-                    if (HmfModelData[obj->model[0]].unk40 == D_80111600_messy_memory) {
+                    if (HmfModelData[obj->model[0]].unk40 == messyMemory_CurtainFrames) {
                         Hu3DMotionAttrChange(obj->model[0], 4, 4);
                     }
                     if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
-                        D_80115D80_messy_memory[obj->work[0]] = 0;
+                        messyMemory_CurtainState[obj->work[0]] = 0;
                     }
                     break;
                 case 1:
@@ -2516,27 +2563,28 @@ void func_8010F19C_messy_memory(omObjData *obj) {
                     break;
             }
             break;
-        case 11:
-            if (D_80115D80_messy_memory[obj->work[0]] == 1 || HmfModelData[obj->model[0]].unk40 == D_80111600_messy_memory) {
+        case MEMORY_CURTAINS_OPEN:
+            if (messyMemory_CurtainState[obj->work[0]] == 1 || HmfModelData[obj->model[0]].unk40 == messyMemory_CurtainFrames) {
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
-                D_80115D80_messy_memory[obj->work[0]] = 0;
+                messyMemory_CurtainState[obj->work[0]] = 0;
             }
             if (obj->work[0] == 3) {
-                work->unk_04++;
-                if (work->unk_04 > 50) {
-                    D_80115D9A_messy_memory = 11;
-                    work->unk_04 = 0;
+                work->counter++;
+                if (work->counter > 50) {
+                    messyMemory_DoneState = MEMORY_CURTAINS_OPEN;
+                    work->counter = 0;
                 }
             }
             break;
     }
 }
 
-void func_8010F3DC_messy_memory(omObjData *obj) {
+// Create one player's curtain.
+void messyMemory_CurtainInit(omObjData *obj) {
     obj->model[0] = ModelRead3(0x3E001A, 0xB9);
     MotionRead(obj, 0, 0x3E001B);
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-    D_80111600_messy_memory = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
+    messyMemory_CurtainFrames = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
     Hu3DMotionAttrChange(obj->model[0], 2, 1);
     switch (obj->work[0]) {
         case 0:
@@ -2573,17 +2621,18 @@ void func_8010F3DC_messy_memory(omObjData *obj) {
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelCameraSet(obj->model[0], 2);
-    obj->func = func_8010F19C_messy_memory;
+    obj->func = messyMemory_CurtainUpdate;
 }
 
-void func_8010F644_messy_memory(void) {
+// Create the four curtains.
+void messyMemory_CurtainsCreate(void) {
     s16 i;
-    CoconutConkWork *slot;
+    MessyMemoryActor *slot;
     omObjData *obj;
 
     for (i = 0; i < 4; i++) {
-        slot = &D_80113884_messy_memory[i];
-        obj = omAddObj(470, 1, 3, -1, func_8010F3DC_messy_memory);
+        slot = &messyMemory_Curtains[i];
+        obj = omAddObj(470, 1, 3, -1, messyMemory_CurtainInit);
         obj->work[0] = i;
         slot->obj = obj;
     }
@@ -2591,7 +2640,8 @@ void func_8010F644_messy_memory(void) {
 
 void espImageSet(u16, s16);
 
-void func_8010F6E8_messy_memory(omObjData *obj) {
+// Count and show each player's number of correct pieces.
+void messyMemory_ScoreUpdate(omObjData *obj) {
     MessyMemoryObjSlot *slot;
     s32 index;
     s32 last;
@@ -2599,100 +2649,102 @@ void func_8010F6E8_messy_memory(omObjData *obj) {
 
     index = obj->work[1] * 3 + 74;
     index += obj->work[0];
-    slot = &D_80111700_messy_memory[index];
-    switch (D_80115D8C_messy_memory) {
-        case 13:
-            if (obj->work[0] == 0 && obj->work[1] == 0 && slot->unk06 == 0) {
+    slot = &messyMemory_Slots[index];
+    switch (messyMemory_State) {
+        case MEMORY_CHECK:
+            if (obj->work[0] == 0 && obj->work[1] == 0 && slot->step == 0) {
                 HuAudFXPlay(0x3EC);
-                slot->unk06 = 1;
+                slot->step = 1;
             }
             break;
-        case 14:
-            slot->unk5C = slot->unk60 = D_80115D7C_messy_memory;
+        case MEMORY_CHARAS_ENTER:
+            slot->scaleX = slot->scaleY = messyMemory_ScoreScale;
             if (obj->work[0] == 1) {
-                espDispOn(slot->unk42);
-                slot->unk04++;
-                if (slot->unk04 >= 10) {
-                    slot->unk04 = 0;
+                espDispOn(slot->sprite);
+                slot->counter++;
+                if (slot->counter >= 10) {
+                    slot->counter = 0;
                 }
-                espImageSet(slot->unk42, slot->unk04);
+                espImageSet(slot->sprite, slot->counter);
             }
             if (obj->work[0] == 2) {
-                espDispOn(slot->unk42);
+                espDispOn(slot->sprite);
             }
             break;
-        case 15:
-            if (obj->work[0] == 0 && obj->work[1] == 0 && slot->unk06 == 1) {
+        case MEMORY_SCORES:
+            if (obj->work[0] == 0 && obj->work[1] == 0 && slot->step == 1) {
                 HuAudFXPlay(0x3ED);
-                slot->unk06 = 2;
+                slot->step = 2;
             }
             for (i = 0; i < 10; i++) {
-                if (D_80115D76_messy_memory[obj->work[1]] == i) {
-                    slot = &D_80111700_messy_memory[obj->work[1] * 3 + 75];
-                    espImageSet(slot->unk42, i);
+                if (messyMemory_Scores[obj->work[1]] == i) {
+                    slot = &messyMemory_Slots[obj->work[1] * 3 + 75];
+                    espImageSet(slot->sprite, i);
                 }
             }
-            if (D_80115D76_messy_memory[obj->work[1]] == 10) {
-                slot = &D_80111700_messy_memory[obj->work[1] * 3 + 74];
-                espDispOn(slot->unk42);
-                espImageSet(slot->unk42, 1);
-                slot = &D_80111700_messy_memory[obj->work[1] * 3 + 75];
-                espImageSet(slot->unk42, 0);
+            if (messyMemory_Scores[obj->work[1]] == 10) {
+                slot = &messyMemory_Slots[obj->work[1] * 3 + 74];
+                espDispOn(slot->sprite);
+                espImageSet(slot->sprite, 1);
+                slot = &messyMemory_Slots[obj->work[1] * 3 + 75];
+                espImageSet(slot->sprite, 0);
             }
             last = obj->work[1] * 3 + 74;
             last += obj->work[0];
-            slot = &D_80111700_messy_memory[last];
-            slot->unk5C = slot->unk60 = D_80115D7C_messy_memory;
-            if (slot->unk5C < 0.01f || slot->unk60 < 0.01f) {
-                slot->unk5C = slot->unk60 = 0.01f;
-                espDispOff(slot->unk42);
-                D_80115D9A_messy_memory = 15;
+            slot = &messyMemory_Slots[last];
+            slot->scaleX = slot->scaleY = messyMemory_ScoreScale;
+            if (slot->scaleX < 0.01f || slot->scaleY < 0.01f) {
+                slot->scaleX = slot->scaleY = 0.01f;
+                espDispOff(slot->sprite);
+                messyMemory_DoneState = MEMORY_SCORES;
             }
             break;
     }
-    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
-    espPosSet(slot->unk42, slot->x, slot->y);
+    espScaleSet(slot->sprite, slot->scaleX, slot->scaleY);
+    espPosSet(slot->sprite, slot->x, slot->y);
 }
 
 typedef struct MessyCardPosRow {
     Vec2f pos[3];
 } MessyCardPosRow;
-extern MessyCardPosRow D_801112B8_messy_memory[];
-void func_8010F6E8_messy_memory(omObjData *);
+extern MessyCardPosRow messyMemory_ScorePos[];
+void messyMemory_ScoreUpdate(omObjData *);
 
-void func_8010FA38_messy_memory(omObjData *obj) {
-    MessyMemoryObjSlot *slot = &D_80111700_messy_memory[obj->work[0] + 0x4A + obj->work[1] * 3];
+// Create one sprite of a score.
+void messyMemory_ScoreInit(omObjData *obj) {
+    MessyMemoryObjSlot *slot = &messyMemory_Slots[obj->work[0] + 0x4A + obj->work[1] * 3];
     Vec2f *pos;
     u8 i;
 
     switch (obj->work[0]) {
         case 0:
         case 1:
-            slot->unk40 = espFileLoad(0x2E);
-            slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-            espAttrSet(slot->unk42, 0x1000);
-            espPriSet(slot->unk42, 0);
+            slot->sprFile = espFileLoad(0x2E);
+            slot->sprite = InitEspriteSlot(slot->sprFile, 0, 0);
+            espAttrSet(slot->sprite, 0x1000);
+            espPriSet(slot->sprite, 0);
             break;
         case 2:
-            slot->unk40 = espFileLoad(0x3E0019);
-            slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-            espAttrSet(slot->unk42, 0x1000);
-            espPriSet(slot->unk42, 0x500);
+            slot->sprFile = espFileLoad(0x3E0019);
+            slot->sprite = InitEspriteSlot(slot->sprFile, 0, 0);
+            espAttrSet(slot->sprite, 0x1000);
+            espPriSet(slot->sprite, 0x500);
             break;
     }
     for (i = 0; i < 3; i++) {
         if (obj->work[0] == i) {
-            pos = D_801112B8_messy_memory[obj->work[1]].pos;
+            pos = messyMemory_ScorePos[obj->work[1]].pos;
             slot->x = pos[i].x;
-            pos = D_801112B8_messy_memory[obj->work[1]].pos; // the second load is required to match
+            pos = messyMemory_ScorePos[obj->work[1]].pos; // the second load is required to match
             slot->y = pos[i].y;
         }
     }
-    espDispOff(slot->unk42);
-    obj->func = func_8010F6E8_messy_memory;
+    espDispOff(slot->sprite);
+    obj->func = messyMemory_ScoreUpdate;
 }
 
-void func_8010FBB0_messy_memory(void) {
+// Create the score sprites.
+void messyMemory_ScoresCreate(void) {
     u8 i;
     u8 j;
     omObjData *obj;
@@ -2702,8 +2754,8 @@ void func_8010FBB0_messy_memory(void) {
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
             k = j + 74;
-            slot = &D_80111700_messy_memory[i * 3 + k].obj;
-            obj = omAddObj(900, 1, 10, -1, func_8010FA38_messy_memory);
+            slot = &messyMemory_Slots[i * 3 + k].obj;
+            obj = omAddObj(900, 1, 10, -1, messyMemory_ScoreInit);
             obj->work[0] = j;
             obj->work[1] = i;
             *slot = obj;
@@ -2711,7 +2763,8 @@ void func_8010FBB0_messy_memory(void) {
     }
 }
 
-void func_8010FC90_messy_memory(void) {
+// Set both cameras.
+void messyMemory_CamerasSet(void) {
     u32 i;
 
     for (i = 0; i < 2; i++) {
@@ -2725,226 +2778,230 @@ void func_8010FC90_messy_memory(void) {
     }
 }
 
-void func_8010FD3C_messy_memory(void) {
+// Black out and leave.
+void messyMemory_OvlExit(void) {
     osViBlack(0U);
     omOvlReturnEx(1);
 }
 
-void func_8010FD60_messy_memory(omObjData *obj) {
+// Leave once the screen is dark.
+void messyMemory_ExitWait(omObjData *obj) {
     if (WipeStatGet() == 0) {
-        obj->func = func_8010FD3C_messy_memory;
+        obj->func = messyMemory_OvlExit;
     }
 }
 
-void func_8010FD98_messy_memory(omObjData *obj) {
+// Fade out when the minigame is quit.
+void messyMemory_QuitCheck(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
-        obj->func = func_8010FD60_messy_memory;
+        obj->func = messyMemory_ExitWait;
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
     }
 }
 
-void func_8010FDF0_messy_memory(omObjData *arg0) {
+// Run the states from the countdown to the result.
+void messyMemory_GameUpdate(omObjData *arg0) {
     u8 chr[4];
     u8 i;
     u8 j;
     s32 coin;
 
-    switch (D_80115D8C_messy_memory) {
-        case 0:
-            if (D_80115D8E_messy_memory > 0) {
-                D_80115D8E_messy_memory--;
+    switch (messyMemory_State) {
+        case MEMORY_WAIT:
+            if (messyMemory_StateTimer > 0) {
+                messyMemory_StateTimer--;
             }
-            if (D_80115D8E_messy_memory < 91) {
-                GMesCreate(0x1A, D_80115D8E_messy_memory / 30, 0xA0, 0x1C);
-                D_80115D8E_messy_memory = 91;
-                func_80105B7C_messy_memory(1);
+            if (messyMemory_StateTimer < 91) {
+                GMesCreate(0x1A, messyMemory_StateTimer / 30, 0xA0, 0x1C);
+                messyMemory_StateTimer = 91;
+                messyMemory_StateSet(MEMORY_COUNTDOWN);
             }
             break;
-        case 1:
-            if (D_80115D8E_messy_memory > 0) {
-                D_80115D8E_messy_memory--;
-                if (D_80115D8E_messy_memory == 88) {
+        case MEMORY_COUNTDOWN:
+            if (messyMemory_StateTimer > 0) {
+                messyMemory_StateTimer--;
+                if (messyMemory_StateTimer == 88) {
                     HuAudFXPlay(8);
                 }
-                GMesTimerValueSet((D_80115D8E_messy_memory + 29) / 30);
+                GMesTimerValueSet((messyMemory_StateTimer + 29) / 30);
             } else {
                 GMesTimerEnd();
-                D_80115D8E_messy_memory = 0;
-                func_80105B7C_messy_memory(2);
+                messyMemory_StateTimer = 0;
+                messyMemory_StateSet(MEMORY_TOADS_IN);
             }
             break;
-        case 2:
-            if (D_80115D9A_messy_memory == 2) {
+        case MEMORY_TOADS_IN:
+            if (messyMemory_DoneState == MEMORY_TOADS_IN) {
                 for (i = 0; i < 10; i++) {
-                    D_80115D90_messy_memory[i] = 10;
+                    messyMemory_PickedPieces[i] = 10;
                 }
-                func_80105B7C_messy_memory(3);
+                messyMemory_StateSet(MEMORY_TOADS_OUT);
             }
             break;
-        case 3:
-            if (D_80115D9A_messy_memory == 3) {
-                func_80105B7C_messy_memory(4);
+        case MEMORY_TOADS_OUT:
+            if (messyMemory_DoneState == MEMORY_TOADS_OUT) {
+                messyMemory_StateSet(MEMORY_DEAL);
             }
             break;
-        case 4:
-            if (D_80115D9A_messy_memory == 4) {
-                func_80105B7C_messy_memory(5);
+        case MEMORY_DEAL:
+            if (messyMemory_DoneState == MEMORY_DEAL) {
+                messyMemory_StateSet(MEMORY_HIDE_PICTURE);
             }
             break;
-        case 5:
-            D_8011165C_messy_memory -= 0.02f;
-            if (D_80115D9A_messy_memory == 5) {
-                func_80105B7C_messy_memory(6);
+        case MEMORY_HIDE_PICTURE:
+            messyMemory_PictureScale -= 0.02f;
+            if (messyMemory_DoneState == MEMORY_HIDE_PICTURE) {
+                messyMemory_StateSet(MEMORY_CHARAS_LEAVE);
             }
             break;
-        case 6:
-            if (D_80115D9A_messy_memory == 6) {
-                func_80105B7C_messy_memory(8);
-                D_80115D8E_messy_memory = 0;
+        case MEMORY_CHARAS_LEAVE:
+            if (messyMemory_DoneState == MEMORY_CHARAS_LEAVE) {
+                messyMemory_StateSet(MEMORY_READY);
+                messyMemory_StateTimer = 0;
             }
             break;
-        case 7:
-            if (--D_80115D8E_messy_memory <= 0) {
-                func_80105B7C_messy_memory(8);
-                D_80115D8E_messy_memory = 0;
+        case MEMORY_PAUSE:
+            if (--messyMemory_StateTimer <= 0) {
+                messyMemory_StateSet(MEMORY_READY);
+                messyMemory_StateTimer = 0;
             }
             break;
-        case 8:
-            if (D_80115D8E_messy_memory == 0) {
+        case MEMORY_READY:
+            if (messyMemory_StateTimer == 0) {
                 GMesCreate(3);
-                D_80115D8E_messy_memory++;
-            } else if (D_80115D8E_messy_memory >= 43) {
+                messyMemory_StateTimer++;
+            } else if (messyMemory_StateTimer >= 43) {
                 HuAudSeqPlay(0x31);
             } else {
-                D_80115D8E_messy_memory++;
+                messyMemory_StateTimer++;
             }
             if (GMesStatGet() == 0) {
-                func_80105B7C_messy_memory(9);
+                messyMemory_StateSet(MEMORY_SORT);
                 GMesCreate(0x1A, 30, 0xA0, 0x1C);
-                D_80115D8E_messy_memory = 901;
+                messyMemory_StateTimer = 901;
             }
             break;
-        case 9:
-            if (D_80115D8E_messy_memory > 0) {
-                D_80115D8E_messy_memory--;
-                GMesTimerValueSet((D_80115D8E_messy_memory + 29) / 30);
+        case MEMORY_SORT:
+            if (messyMemory_StateTimer > 0) {
+                messyMemory_StateTimer--;
+                GMesTimerValueSet((messyMemory_StateTimer + 29) / 30);
             } else {
                 GMesTimerEnd();
-                func_80105B7C_messy_memory(10);
-                D_8011165C_messy_memory = 0.01f;
+                messyMemory_StateSet(MEMORY_TIME_UP);
+                messyMemory_PictureScale = 0.01f;
                 GMesCreate(0xE);
                 HuAudSeqFadeOut(120);
             }
             break;
-        case 10:
-            if (D_80115D9A_messy_memory == 10 && GMesStatGet() == 0) {
-                func_80105B7C_messy_memory(11);
+        case MEMORY_TIME_UP:
+            if (messyMemory_DoneState == MEMORY_TIME_UP && GMesStatGet() == 0) {
+                messyMemory_StateSet(MEMORY_CURTAINS_OPEN);
             }
             break;
-        case 11:
-            if (D_80115D9A_messy_memory == 11) {
-                func_80105B7C_messy_memory(12);
+        case MEMORY_CURTAINS_OPEN:
+            if (messyMemory_DoneState == MEMORY_CURTAINS_OPEN) {
+                messyMemory_StateSet(MEMORY_SHOW_PICTURE);
             }
             break;
-        case 12:
-            D_8011165C_messy_memory += 0.01f;
-            if (D_80115D9A_messy_memory == 12) {
-                func_80105B7C_messy_memory(13);
+        case MEMORY_SHOW_PICTURE:
+            messyMemory_PictureScale += 0.01f;
+            if (messyMemory_DoneState == MEMORY_SHOW_PICTURE) {
+                messyMemory_StateSet(MEMORY_CHECK);
             }
             break;
-        case 13:
-            if (D_80111639_messy_memory == 0) {
-                if (D_801116A0_messy_memory == 1.0f) {
+        case MEMORY_CHECK:
+            if (messyMemory_PulseDownF == 0) {
+                if (messyMemory_PulseScale == 1.0f) {
                     HuAudFXPlay(0x3EF);
                 }
-                D_8011165C_messy_memory += 0.1f;
-                D_801116A0_messy_memory += 0.05f;
-                if (D_801116A0_messy_memory >= 1.5f) {
-                    D_80111639_messy_memory = 1;
+                messyMemory_PictureScale += 0.1f;
+                messyMemory_PulseScale += 0.05f;
+                if (messyMemory_PulseScale >= 1.5f) {
+                    messyMemory_PulseDownF = 1;
                 }
             }
-            if (D_80111639_messy_memory == 1) {
-                D_8011165C_messy_memory -= 0.1f;
-                D_801116A0_messy_memory -= 0.05f;
-                if (D_801116A0_messy_memory <= 1.0f) {
-                    D_801116A0_messy_memory = 1.0f;
-                    D_8011163A_messy_memory++;
-                    D_80111639_messy_memory = 0;
-                    if (D_8011163A_messy_memory >= 10) {
+            if (messyMemory_PulseDownF == 1) {
+                messyMemory_PictureScale -= 0.1f;
+                messyMemory_PulseScale -= 0.05f;
+                if (messyMemory_PulseScale <= 1.0f) {
+                    messyMemory_PulseScale = 1.0f;
+                    messyMemory_CheckNo++;
+                    messyMemory_PulseDownF = 0;
+                    if (messyMemory_CheckNo >= 10) {
                         for (i = 0; i < 4; i++) {
-                            D_80111630_messy_memory[i] = i;
+                            messyMemory_Ranking[i] = i;
                         }
                         for (i = 0; i < 4; i++) {
                             for (j = 0; j < 3; j++) {
-                                if (D_80115D76_messy_memory[D_80111630_messy_memory[j]] < D_80115D76_messy_memory[D_80111630_messy_memory[j + 1]]) {
-                                    D_80111630_messy_memory[j] ^= D_80111630_messy_memory[j + 1] ^= D_80111630_messy_memory[j] ^= D_80111630_messy_memory[j + 1];
+                                if (messyMemory_Scores[messyMemory_Ranking[j]] < messyMemory_Scores[messyMemory_Ranking[j + 1]]) {
+                                    messyMemory_Ranking[j] ^= messyMemory_Ranking[j + 1] ^= messyMemory_Ranking[j] ^= messyMemory_Ranking[j + 1];
                                 }
                             }
                         }
                         for (i = 0; i < 3; i++) {
-                            if (D_80115D76_messy_memory[D_80111630_messy_memory[0]] == D_80115D76_messy_memory[D_80111630_messy_memory[i + 1]]) {
-                                D_8011163B_messy_memory++;
+                            if (messyMemory_Scores[messyMemory_Ranking[0]] == messyMemory_Scores[messyMemory_Ranking[i + 1]]) {
+                                messyMemory_ResultKind++;
                             }
                         }
-                        if (D_80115D76_messy_memory[D_80111630_messy_memory[0]] < 4) {
-                            D_8011163B_messy_memory = 4;
+                        if (messyMemory_Scores[messyMemory_Ranking[0]] < 4) {
+                            messyMemory_ResultKind = 4;
                         }
-                        D_80115D8E_messy_memory = 30;
-                        func_80105B7C_messy_memory(14);
+                        messyMemory_StateTimer = 30;
+                        messyMemory_StateSet(MEMORY_CHARAS_ENTER);
                     }
                 }
             }
             break;
-        case 14:
-            D_80115D7C_messy_memory += 0.05f;
-            if (D_80115D7C_messy_memory >= 1.0f) {
-                D_80115D7C_messy_memory = 1.0f;
+        case MEMORY_CHARAS_ENTER:
+            messyMemory_ScoreScale += 0.05f;
+            if (messyMemory_ScoreScale >= 1.0f) {
+                messyMemory_ScoreScale = 1.0f;
             }
-            if (D_80115D9A_messy_memory == 14) {
-                func_80105B7C_messy_memory(15);
-            }
-            break;
-        case 15:
-            if (--D_80115D8E_messy_memory < 0) {
-                D_80115D7C_messy_memory -= 0.045f;
-            }
-            if (D_80115D9A_messy_memory == 15) {
-                func_80105B7C_messy_memory(16);
-                D_80115D8E_messy_memory = -15;
+            if (messyMemory_DoneState == MEMORY_CHARAS_ENTER) {
+                messyMemory_StateSet(MEMORY_SCORES);
             }
             break;
-        case 16:
-            if (GMesStatGet() == 0 && D_80115D8E_messy_memory == 0) {
-                D_80115D8E_messy_memory = 1;
-                switch (D_8011163B_messy_memory) {
+        case MEMORY_SCORES:
+            if (--messyMemory_StateTimer < 0) {
+                messyMemory_ScoreScale -= 0.045f;
+            }
+            if (messyMemory_DoneState == MEMORY_SCORES) {
+                messyMemory_StateSet(MEMORY_RESULT);
+                messyMemory_StateTimer = -15;
+            }
+            break;
+        case MEMORY_RESULT:
+            if (GMesStatGet() == 0 && messyMemory_StateTimer == 0) {
+                messyMemory_StateTimer = 1;
+                switch (messyMemory_ResultKind) {
                     case 0:
-                        chr[0] = GwPlayer[D_80111630_messy_memory[0]].chr;
-                        GwPlayer[D_80111630_messy_memory[0]].bonusCoin = 10;
+                        chr[0] = GwPlayer[messyMemory_Ranking[0]].chr;
+                        GwPlayer[messyMemory_Ranking[0]].bonusCoin = 10;
                         GMesCreate(0x16, chr[0]);
                         HuAudSeqPlay(0x65);
                         break;
                     case 1:
                         for (i = 0; i < 2; i++) {
-                            chr[i] = GwPlayer[D_80111630_messy_memory[i]].chr;
-                            GwPlayer[D_80111630_messy_memory[i]].bonusCoin = coin = 10;
+                            chr[i] = GwPlayer[messyMemory_Ranking[i]].chr;
+                            GwPlayer[messyMemory_Ranking[i]].bonusCoin = coin = 10;
                         }
                         GMesCreate(0x1E, chr[0], chr[1], coin);
                         HuAudSeqPlay(0x66);
                         break;
                     case 2:
                         for (i = 0; i < 3; i++) {
-                            chr[i] = GwPlayer[D_80111630_messy_memory[i]].chr;
-                            GwPlayer[D_80111630_messy_memory[i]].bonusCoin = 10;
+                            chr[i] = GwPlayer[messyMemory_Ranking[i]].chr;
+                            GwPlayer[messyMemory_Ranking[i]].bonusCoin = 10;
                         }
                         GMesCreate(0x22, chr[0], chr[1], chr[2]);
                         HuAudSeqPlay(0x66);
                         break;
                     case 3:
                         for (i = 0; i < 4; i++) {
-                            chr[i] = GwPlayer[D_80111630_messy_memory[i]].chr;
-                            GwPlayer[D_80111630_messy_memory[i]].bonusCoin = 10;
+                            chr[i] = GwPlayer[messyMemory_Ranking[i]].chr;
+                            GwPlayer[messyMemory_Ranking[i]].bonusCoin = 10;
                         }
                         GMesCreate(0x23, chr[0], chr[1], chr[2], chr[3]);
                         HuAudSeqPlay(0x66);
@@ -2955,117 +3012,119 @@ void func_8010FDF0_messy_memory(omObjData *arg0) {
                         break;
                 }
             }
-            if (D_80115D8E_messy_memory > 0) {
+            if (messyMemory_StateTimer > 0) {
                 if (GMesStatGet() == 0) {
-                    func_80105B7C_messy_memory(17);
-                    D_80115D8E_messy_memory = 15;
+                    messyMemory_StateSet(MEMORY_EXIT);
+                    messyMemory_StateTimer = 15;
                 }
-            } else if (D_80115D8E_messy_memory < 0) {
-                D_80115D8E_messy_memory++;
+            } else if (messyMemory_StateTimer < 0) {
+                messyMemory_StateTimer++;
             }
             break;
-        case 17:
-            if (D_80115D8E_messy_memory > 0) {
-                D_80115D8E_messy_memory--;
+        case MEMORY_EXIT:
+            if (messyMemory_StateTimer > 0) {
+                messyMemory_StateTimer--;
             } else {
                 WipeCreateOut(0, 20);
-                arg0->func = func_8010FD60_messy_memory;
+                arg0->func = messyMemory_ExitWait;
             }
             break;
     }
-    if (D_80111650_messy_memory > 0) {
-        if (D_80111650_messy_memory % 5 == 1) {
+    if (messyMemory_RumbleTimer > 0) {
+        if (messyMemory_RumbleTimer % 5 == 1) {
             for (i = 0; i < 4; i++) {
                 if (!(GwPlayer[i].stat & 1)) {
                     omVibrate(i, 2, 3, 10);
                 }
             }
         }
-        D_80111650_messy_memory++;
+        messyMemory_RumbleTimer++;
     }
-    if (D_80111650_messy_memory > 30000) {
-        D_80111650_messy_memory = 1;
+    if (messyMemory_RumbleTimer > 30000) {
+        messyMemory_RumbleTimer = 1;
     }
 }
 
-extern s32 D_80111608_messy_memory[];
+extern s32 messyMemory_PieceFiles[];
 
-void func_801109BC_messy_memory(omObjData *obj) {
+// Clear the variables and create every object.
+void messyMemory_GameStateInit(omObjData *obj) {
     u8 i;
     u8 j;
 
-    D_80115D8E_messy_memory = 0x67;
-    D_80115D8C_messy_memory = 0;
-    D_80115D9A_messy_memory = 50;
-    D_80111638_messy_memory = 0;
-    D_801116A0_messy_memory = D_8011165C_messy_memory = 1.0f;
-    D_80111639_messy_memory = 0;
+    messyMemory_StateTimer = 0x67;
+    messyMemory_State = MEMORY_WAIT;
+    messyMemory_DoneState = 50;
+    messyMemory_PiecesDealt = 0;
+    messyMemory_PulseScale = messyMemory_PictureScale = 1.0f;
+    messyMemory_PulseDownF = 0;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 2; j++) {
-            D_80115D20_messy_memory[i][j] = 0.0f;
+            messyMemory_FlySpeed[i][j] = 0.0f;
         }
     }
     for (i = 0; i < 10; i++) {
-        D_801116A4_messy_memory[i] = 10;
+        messyMemory_Answer[i] = 10;
     }
     for (i = 0; i < 20; i++) {
-        D_801116E0_messy_memory[i] = 10;
+        messyMemory_SpotPiece[i] = 10;
     }
     for (i = 0; i < 4; i++) {
-        D_80115D76_messy_memory[i] = 0;
+        messyMemory_Scores[i] = 0;
     }
     for (i = 0; i < 10; i++) {
-        D_80115D90_messy_memory[i] = 10;
+        messyMemory_PickedPieces[i] = 10;
     }
     for (i = 0; i < 4; i++) {
-        D_80111670_messy_memory[i] = 0;
+        messyMemory_HoldingF[i] = 0;
     }
     for (i = 0; i < 40; i++) {
-        D_801116B0_messy_memory[i] = 0;
+        messyMemory_HeldF[i] = 0;
     }
-    D_8011163A_messy_memory = 0;
+    messyMemory_CheckNo = 0;
     for (i = 0; i < 4; i++) {
-        D_80115D80_messy_memory[i] = 0;
+        messyMemory_CurtainState[i] = 0;
     }
-    D_80111600_messy_memory = 0.0f;
+    messyMemory_CurtainFrames = 0.0f;
     for (i = 0; i < 4; i++) {
-        D_80111630_messy_memory[i] = 0;
+        messyMemory_Ranking[i] = 0;
     }
-    D_8011163B_messy_memory = 0;
-    D_80111675_messy_memory = 0;
-    D_80111674_messy_memory = 0;
+    messyMemory_ResultKind = 0;
+    messyMemory_VeilStep = 0;
+    messyMemory_PieceTotal = 0;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 10; j++) {
-            D_80111678_messy_memory[i][j] = 0;
+            messyMemory_CpuKnows[i][j] = 0;
         }
     }
-    D_80115D7C_messy_memory = 0.1f;
+    messyMemory_ScoreScale = 0.1f;
     for (i = 0; i < 10; i++) {
-        D_80111608_messy_memory[i] = 0;
+        messyMemory_PieceFiles[i] = 0;
     }
-    D_80111634_messy_memory = 0;
-    D_8011163C_messy_memory = 0;
+    messyMemory_ShadowFile = 0;
+    messyMemory_ToadModel = 0;
     for (i = 0; i < 4; i++) {
-        D_80115D84_messy_memory[i] = -1;
+        messyMemory_StepSounds[i] = -1;
     }
-    D_80115D70_messy_memory = 0;
-    D_80111650_messy_memory = 0;
-    func_8010FC90_messy_memory();
-    func_80106588_messy_memory();
-    func_801061AC_messy_memory();
-    func_8010B4CC_messy_memory();
-    func_8010D910_messy_memory();
-    func_8010EE6C_messy_memory();
-    func_8010F644_messy_memory();
-    func_8010F15C_messy_memory();
-    func_8010C37C_messy_memory();
-    func_8010FBB0_messy_memory();
-    func_8010E500_messy_memory();
+    messyMemory_VeilSoundF = 0;
+    messyMemory_RumbleTimer = 0;
+    messyMemory_CamerasSet();
+    messyMemory_PicturesCreate();
+    messyMemory_DividersCreate();
+    messyMemory_CursorsCreate();
+    messyMemory_PiecesCreate();
+    messyMemory_ToadsCreate();
+    messyMemory_CurtainsCreate();
+    messyMemory_VeilCreate();
+    messyMemory_CharasCreate();
+    messyMemory_ScoresCreate();
+    messyMemory_ShadowsCreate();
     WipeCreateIn(0xFF, 16);
-    obj->func = func_8010FDF0_messy_memory;
+    obj->func = messyMemory_GameUpdate;
 }
 
-void func_80110D48_messy_memory(void) {
+// Does nothing.
+void messyMemory_Empty(void) {
 }
 
 typedef struct CamViewDef {
@@ -3073,8 +3132,9 @@ typedef struct CamViewDef {
     /* 0x10 */ f32 viewport[6];
     /* 0x28 */ f32 fov;
 } CamViewDef; // sizeof 0x2C
-extern CamViewDef D_80111340_messy_memory[];
-void func_80110D50_messy_memory(void) {
+extern CamViewDef messyMemory_Views[];
+// Set up the two views.
+void messyMemory_ViewsSet(void) {
     omObjData *obj;
     s32 i;
 
@@ -3084,13 +3144,14 @@ void func_80110D50_messy_memory(void) {
     omCameraInit(2);
     omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
-        ScissorSet(i, D_80111340_messy_memory[i].scissor[0], D_80111340_messy_memory[i].scissor[1], D_80111340_messy_memory[i].scissor[2], D_80111340_messy_memory[i].scissor[3]);
-        ViewportSet(i, D_80111340_messy_memory[i].viewport[0], D_80111340_messy_memory[i].viewport[1], D_80111340_messy_memory[i].viewport[2], D_80111340_messy_memory[i].viewport[3], D_80111340_messy_memory[i].viewport[4], D_80111340_messy_memory[i].viewport[5]);
-        Hu3DCamSetPerspective(i, D_80111340_messy_memory[i].fov, 80.0f, 8000.0f);
+        ScissorSet(i, messyMemory_Views[i].scissor[0], messyMemory_Views[i].scissor[1], messyMemory_Views[i].scissor[2], messyMemory_Views[i].scissor[3]);
+        ViewportSet(i, messyMemory_Views[i].viewport[0], messyMemory_Views[i].viewport[1], messyMemory_Views[i].viewport[2], messyMemory_Views[i].viewport[3], messyMemory_Views[i].viewport[4], messyMemory_Views[i].viewport[5]);
+        Hu3DCamSetPerspective(i, messyMemory_Views[i].fov, 80.0f, 8000.0f);
     }
 }
 
-void func_80110EC4_messy_memory(void) {
+// Set up the managers, lights, views and main objects.
+void messyMemory_Init(void) {
     Hu3DAnimInit(50);
     HmfSprInit(32);
     omInitObjMan(150, 0);
@@ -3098,15 +3159,15 @@ void func_80110EC4_messy_memory(void) {
     HmfLightColorSet(0, 0x40, 0x40, 0x60);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 85.0f, 100.0f);
-    func_80110D50_messy_memory();
+    messyMemory_ViewsSet();
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    GMesPreload(D_801115F4_messy_memory, 0);
-    GMesPreload(D_801115F4_messy_memory, 1);
-    omAddObj(1000, 0, 0, -1, func_801109BC_messy_memory);
-    omAddObj(1000, 0, 0, -1, func_8010FD98_messy_memory);
-    func_80105A3C_messy_memory();
+    GMesPreload(messyMemory_PreloadChars, 0);
+    GMesPreload(messyMemory_PreloadChars, 1);
+    omAddObj(1000, 0, 0, -1, messyMemory_GameStateInit);
+    omAddObj(1000, 0, 0, -1, messyMemory_QuitCheck);
+    messyMemory_SlotsClear();
 }
 
-const s16 D_801115F4_messy_memory[] = { -32160, -32159, -32158, 0, 0, 0 };
+const s16 messyMemory_PreloadChars[] = { -32160, -32159, -32158, 0, 0, 0 };

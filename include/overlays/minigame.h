@@ -76,6 +76,8 @@ typedef struct {
 
 // Settings and results of a minigame, passed to MgFlowInit. Times are in frames, and -1 turns one off.
 // timerMode: 0 counts up to timeLimit, 1 counts down to 0, 2 stands still. timeDisplay: 0 nothing, 1 clock, 2 seconds.
+// timerMode acts on timer, unless timer is -1. With timeDisplay 1 the clock counts up and play ends at timeLimit.
+// If timeLimit is not -1, the last 30 seconds before it are also shown as a countdown.
 typedef struct {
     /* 0x00 */ u8 state;
     /* 0x01 */ s8 type;

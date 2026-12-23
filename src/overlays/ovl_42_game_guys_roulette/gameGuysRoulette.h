@@ -5,7 +5,8 @@
 //
 // One player bets on one of six areas of the wheel, then Game Guy rolls the ball. Area k
 // (0 to 5) covers 6 - k of the 21 slots. A win puts gameGuysRoulette_Payouts[k] in bonusCoin
-// and a loss puts 0. gameCoin is only read for the coin counter and written back unchanged.
+// and a loss puts 0. The game ends after that one roll. Betting is timed: when the time runs
+// out, the area under the cursor is taken. gameCoin is only read for the coin counter and written back unchanged.
 //
 // The winning slot is picked before the player bets. The ball's starting speed and slowing
 // are worked out so that it stops there.
@@ -215,7 +216,7 @@ void gameGuysRoulette_InitWindow(void);
 void gameGuysRoulette_CreateScene(omObjData *obj);
 void gameGuysRoulette_CheckExit(omObjData *obj);
 void gameGuysRoulette_InitWheel(void);
-void gameGuysRoulette_InitPlayerInfo(RoulettePlayerInfo *result);
+void gameGuysRoulette_InitPlayerInfo(RoulettePlayerInfo *info);
 void gameGuysRoulette_InitHud(omObjData *obj);
 void gameGuysRoulette_InitDealer(omObjData *obj);
 void gameGuysRoulette_InitWheelModel(omObjData *obj);
@@ -236,7 +237,7 @@ void gameGuysRoulette_UpdateStartMes(void);
 void gameGuysRoulette_UpdateSpin(void);
 void gameGuysRoulette_UpdateFinishMes(void);
 void gameGuysRoulette_UpdateResult(void);
-s16 gameGuysRoulette_AskChoice(s16 win, s16 player, s16 mode, s16 count);
+s16 gameGuysRoulette_AskChoice(s16 win, s16 pad, s16 isCom, s16 presses);
 void GMesDurationSet(s16, s32);
 void gameGuysRoulette_ExitAfterFade(void);
 void espScaleSet(u16, f32, f32);

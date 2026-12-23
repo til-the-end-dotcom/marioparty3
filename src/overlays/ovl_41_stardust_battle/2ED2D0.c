@@ -632,8 +632,8 @@ const s16 stardustBattle_FinishText[] = { -32155, -32152, -32147, -32152, -32142
 
 // The game's sequence: entrances, play, how it ended and the fade out.
 void stardustBattle_MainUpdate(omObjData *obj) {
-    StardustBossWork *ship = stardustBattle_Boss;
-    s32 sec;
+    StardustBossWork *boss = stardustBattle_Boss;
+    s32 secs;
 
     switch (stardustBattle_State) {
         case -1:
@@ -741,10 +741,10 @@ void stardustBattle_MainUpdate(omObjData *obj) {
             } else if (stardustBattle_PlayTime == 4499) {
                 GMesCreate(0x1A, 0x1F, 0x9C, 0x20);
             } else if (stardustBattle_PlayTime >= 4500) {
-                sec = 5400 - stardustBattle_PlayTime + 29;
-                GMesTimerValueSet(sec / 30);
+                secs = 5400 - stardustBattle_PlayTime + 29;
+                GMesTimerValueSet(secs / 30);
             }
-            if (stardustBattle_PlayTime >= 5400 || stardustBattle_PlayerHit != 0 || ship->hp <= 0) {
+            if (stardustBattle_PlayTime >= 5400 || stardustBattle_PlayerHit != 0 || boss->hp <= 0) {
                 GMesTimerEnd();
                 GMesCreate(0x14);
                 MgFlowStateSet(3);
@@ -752,14 +752,14 @@ void stardustBattle_MainUpdate(omObjData *obj) {
                 stardustBattle_StarsClear();
                 HuAudSeqFadeOut(0x78);
                 stardustBattle_PlayerExtraClear();
-                if (ship->hp <= 0) {
+                if (boss->hp <= 0) {
                     stardustBattle_Result = 0;
-                    sec = (5400 - stardustBattle_PlayTime + 29) / 30;
-                    if (sec >= 60) {
+                    secs = (5400 - stardustBattle_PlayTime + 29) / 30;
+                    if (secs >= 60) {
                         GwPlayer[((StardustPlayerAddView *)stardustBattle_Player)->player].bonusCoin = 3;
-                    } else if (sec >= 40) {
+                    } else if (secs >= 40) {
                         GwPlayer[((StardustPlayerAddView *)stardustBattle_Player)->player].bonusCoin = 2;
-                    } else if (sec >= 20) {
+                    } else if (secs >= 20) {
                         GwPlayer[((StardustPlayerAddView *)stardustBattle_Player)->player].bonusCoin = 1;
                     } else {
                         GwPlayer[((StardustPlayerAddView *)stardustBattle_Player)->player].bonusCoin = 0;
@@ -905,8 +905,8 @@ void stardustBattle_RecordWinUpdate(omObjData *obj) {
             stardustBattle_BossExitUpdate();
             if (stardustBattle_StateFrame >= 15) {
                 HuAudSeqPlay(0x6A);
-                stardustBattle_Player[2] = 13;
-                GMesCreate(0x16, stardustBattle_Player[18]);
+                stardustBattle_Player[2] = 13; // resultMotion: the win motion
+                GMesCreate(0x16, stardustBattle_Player[18]); // the message takes the chr
                 stardustBattle_StateFrame = 0;
                 stardustBattle_StateStep++;
             }
@@ -948,7 +948,7 @@ void stardustBattle_RecordLoseUpdate(omObjData *obj) {
     switch (stardustBattle_StateStep) {
         case 0:
             if (stardustBattle_BossStateGet() == 14) {
-                stardustBattle_Player[2] = 14;
+                stardustBattle_Player[2] = 14; // resultMotion: the lose motion
                 stardustBattle_BossNodStart();
                 stardustBattle_StateFrame = 0;
                 stardustBattle_StateStep++;
@@ -1119,10 +1119,10 @@ void stardustBattle_PlayerCreate(omObjData *obj) {
     StardustCharaWork *chara;
     s32 player;
     s16 chr;
-    s32 body;
-    s32 mid;
-    s32 pick;
-    s32 high;
+    s32 charData;
+    s32 modelFile;
+    s32 winPick;
+    s32 altModelFile;
     s32 pad[2];
 
     work = (StardustPlayerWork *)stardustBattle_ObjGetData(obj);
@@ -1132,17 +1132,17 @@ void stardustBattle_PlayerCreate(omObjData *obj) {
     work->pad = GwPlayer[player].pad;
     work->isCom = GwPlayer[player].stat & 1;
     work->difficulty = GwPlayer[player].cpu_difficulty;
-    body = D_800A178C_main[chr][0];
-    mid = D_800A1790_main[chr][0];
-    high = D_800A1794_main[chr][0];
-    MgPlayerCreate(obj, body, mid, (u16)player, 0x699, 0x1699);
+    charData = D_800A178C_main[chr][0];
+    modelFile = D_800A1790_main[chr][0];
+    altModelFile = D_800A1794_main[chr][0];
+    MgPlayerCreate(obj, charData, modelFile, (u16)player, 0x699, 0x1699);
     chara = obj->data;
     chara->flags &= ~1;
     chara->unkEC = 0;
     obj->model[3] = ModelRead3(3, 0x1E8D);
     obj->model[4] = ModelRead3(4, 0x1E8D);
     obj->model[10] = -1;
-    obj->model[9] = ModelRead3(body | high, 0x6BD);
+    obj->model[9] = ModelRead3(charData | altModelFile, 0x6BD);
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
     MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
     MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
@@ -1167,9 +1167,9 @@ void stardustBattle_PlayerCreate(omObjData *obj) {
     }
     MgPlayerMotionRegisterData(obj, 0x28, HuCharDataIdGet(chr, 0x6C), 0, 0);
     MgPlayerMotionRegisterData(obj, 0x29, HuCharDataIdGet(chr, 0x9B), 0, 0);
-    pick = rand8() & 1;
-    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, stardustBattle_WinMotionTbl[pick]), 1, 0x78);
-    work->winMotion = stardustBattle_ChrFileTbl[chr] | stardustBattle_WinMotionTbl[pick];
+    winPick = rand8() & 1;
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, stardustBattle_WinMotionTbl[winPick]), 1, 0x78);
+    work->winMotion = stardustBattle_ChrFileTbl[chr] | stardustBattle_WinMotionTbl[winPick];
     MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x39), 1, 0x3C);
     work->loseMotion = stardustBattle_ChrFileTbl[chr] | 0x39;
     MgPlayerMotionSet(obj, 0);
@@ -1271,7 +1271,7 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
     StardustPlayerWork *work = (StardustPlayerWork *)stardustBattle_ObjGetData(obj);
     HmfModel *model = &HmfModelData[obj->model[0]];
     StardustCharaWork *chara = obj->data;
-    StardustStar *p;
+    StardustStar *star;
     f32 rate;
     f32 x;
     f32 y;
@@ -1311,15 +1311,15 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                     } else if (rate > 1.0f) {
                         rate = 1.0f;
                     }
-                    p = stardustBattle_StarGet(work->heldStar);
-                    if (p != NULL) {
-                        x = stardustBattle_Lerp(rate, p->grabPos.x, mtx[3][0]);
-                        y = stardustBattle_Lerp(rate, p->grabPos.y, mtx[3][1]);
-                        z = stardustBattle_Lerp(rate, p->grabPos.z, mtx[3][2]);
+                    star = stardustBattle_StarGet(work->heldStar);
+                    if (star != NULL) {
+                        x = stardustBattle_Lerp(rate, star->grabPos.x, mtx[3][0]);
+                        y = stardustBattle_Lerp(rate, star->grabPos.y, mtx[3][1]);
+                        z = stardustBattle_Lerp(rate, star->grabPos.z, mtx[3][2]);
                         stardustBattle_Lerp(rate, 0.0f, chara->rotY);
                         stardustBattle_StarPosSet(work->heldStar, x, y, z);
                         mtx[3][0] = mtx[3][1] = mtx[3][2] = 0.0f;
-                        stardustBattle_MtxLerp(stardustBattle_IdentityMtx[0], mtx[0], HmfModelData[p->model[p->curModel]].mtx, rate);
+                        stardustBattle_MtxLerp(stardustBattle_IdentityMtx[0], mtx[0], HmfModelData[star->model[star->curModel]].mtx, rate);
                         stardustBattle_StarRotSet(work->heldStar, 0.0f, 0.0f, 0.0f);
                     } else {
                         stardustBattle_StarPosSet(work->heldStar, mtx[3][0], mtx[3][1], mtx[3][2]);
@@ -1329,10 +1329,10 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                     work->grabFrame++;
                 } else {
                     stardustBattle_StarPosSet(work->heldStar, mtx[3][0], mtx[3][1], mtx[3][2]);
-                    p = stardustBattle_StarGet(work->heldStar);
-                    if (p != NULL) {
+                    star = stardustBattle_StarGet(work->heldStar);
+                    if (star != NULL) {
                         mtx[3][0] = mtx[3][1] = mtx[3][2] = 0.0f;
-                        Hu3DMtxCopy((f32(*)[4])HmfModelData[p->model[p->curModel]].mtx, mtx);
+                        Hu3DMtxCopy((f32(*)[4])HmfModelData[star->model[star->curModel]].mtx, mtx);
                         stardustBattle_StarRotSet(work->heldStar, 0.0f, 0.0f, 0.0f);
                     } else {
                         stardustBattle_StarRotSet(work->heldStar, 0.0f, chara->rotY, 0.0f);
@@ -1365,9 +1365,9 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
         }
     } else {
         if (work->heldStar >= 0) {
-            p = stardustBattle_StarGet(work->heldStar);
-            if (p != NULL) {
-                Hu3DModelScaleSet(HuParticleBurstStart(stardustBattle_PuffFxNo, p->pos.x, p->pos.y, p->pos.z), 2.0f, 2.0f, 2.0f);
+            star = stardustBattle_StarGet(work->heldStar);
+            if (star != NULL) {
+                Hu3DModelScaleSet(HuParticleBurstStart(stardustBattle_PuffFxNo, star->pos.x, star->pos.y, star->pos.z), 2.0f, 2.0f, 2.0f);
                 stardustBattle_StarRemove(work->heldStar);
             }
             work->heldStar = -1;
@@ -1379,7 +1379,7 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
 }
 
 // Switch the player's behaviour to a stage's.
-void stardustBattle_PlayerStageSet(omObjData *obj, s16 mode) {
+void stardustBattle_PlayerStageSet(omObjData *obj, s16 stage) {
     StardustPlayerView *work;
 
     if (obj != NULL) {
@@ -1388,12 +1388,12 @@ void stardustBattle_PlayerStageSet(omObjData *obj, s16 mode) {
             work->exitFunc(obj);
             work->exitFunc = NULL;
         }
-        if (stardustBattle_StageEnterTbl[mode] != NULL) {
-            stardustBattle_StageEnterTbl[mode](obj);
+        if (stardustBattle_StageEnterTbl[stage] != NULL) {
+            stardustBattle_StageEnterTbl[stage](obj);
         }
-        work->inputFunc = stardustBattle_StageInputTbl[mode];
-        work->moveFunc = stardustBattle_StageMoveTbl[mode];
-        work->exitFunc = stardustBattle_StageExitTbl[mode];
+        work->inputFunc = stardustBattle_StageInputTbl[stage];
+        work->moveFunc = stardustBattle_StageMoveTbl[stage];
+        work->exitFunc = stardustBattle_StageExitTbl[stage];
     }
 }
 
@@ -1418,11 +1418,11 @@ s16 stardustBattle_PlayerModelSwap(s16 mode) {
 // Turn the player toward the boss.
 void stardustBattle_PlayerFaceBoss(f32 speed) {
     omObjData *player = D_800EC598_minigame[0];
-    StardustCharaWork *work = player->data;
+    StardustCharaWork *chara = player->data;
 
-    work->rotY = stardustBattle_AngleStep(
+    chara->rotY = stardustBattle_AngleStep(
         atan2df(stardustBattle_BossObj->trans.x - player->trans.x, stardustBattle_BossObj->trans.z - player->trans.z),
-        work->rotY, speed);
+        chara->rotY, speed);
 }
 
 // Start the player's entrance.
@@ -1528,22 +1528,22 @@ void stardustBattle_CameraFollowPlayer(omObjData *obj) {
 
 // Turn to the front if needed, then play the win or lose motion.
 void stardustBattle_PlayerResultMotion(omObjData *obj) {
-    StardustPlayerView *unk = stardustBattle_ObjGetData(D_800EC598_minigame[0]);
-    StardustResultView *work = obj->data;
+    StardustPlayerView *info = stardustBattle_ObjGetData(D_800EC598_minigame[0]);
+    StardustResultView *chara = obj->data;
 
-    if (unk->resultMotion != -1 && work->velY == 1000.0f && !(MgPlayerStateGet(obj) & 0x8C00)) {
-        if (unk->resultMotion == 13) {
-            if (stardustBattle_AngleDiff(0.0f, work->rotY) < 5.0f) {
-                work->rotY = 0.0f;
+    if (info->resultMotion != -1 && chara->velY == 1000.0f && !(MgPlayerStateGet(obj) & 0x8C00)) {
+        if (info->resultMotion == 13) {
+            if (stardustBattle_AngleDiff(0.0f, chara->rotY) < 5.0f) {
+                chara->rotY = 0.0f;
             } else {
-                work->rotY = stardustBattle_AngleStep(0.0f, work->rotY, 5.0f);
+                chara->rotY = stardustBattle_AngleStep(0.0f, chara->rotY, 5.0f);
                 return;
             }
         }
         HmfModelData[obj->model[0]].unk06 = 0xFF;
-        MgPlayerMotionForce(obj, unk->resultMotion);
-        CharVoicePlayPanPlayer((unk->resultMotion == 13) ? unk->winMotion : unk->loseMotion, -1, unk->playerNo);
-        unk->resultMotion = -1;
+        MgPlayerMotionForce(obj, info->resultMotion);
+        CharVoicePlayPanPlayer((info->resultMotion == 13) ? info->winMotion : info->loseMotion, -1, info->playerNo);
+        info->resultMotion = -1;
     }
 }
 
@@ -1753,14 +1753,14 @@ void stardustBattle_StageUpdate(omObjData *obj);
 // Load the sky and set the first stage.
 void stardustBattle_StageInit(omObjData *obj) {
     StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(obj);
-    u8 *cam;
+    u8 *data;
     HmfData *hmf;
 
-    cam = HuMemAllocTag(0xB4, 0x7918);
-    obj->data = cam;
-    memset(cam, 0, 0xB4);
-    cam[3] = 1;
-    cam[4] = 0;
+    data = HuMemAllocTag(0xB4, 0x7918);
+    obj->data = data;
+    memset(data, 0, 0xB4);
+    data[3] = 1;
+    data[4] = 0;
     MgFloorTiltScaleSet(obj, 20.0f);
     MgFloorSlowdownSet(obj, 1.0f);
     MgFloorGripSet(obj, 10.0f);
@@ -1860,7 +1860,7 @@ extern void (*stardustBattle_StageInitTbl[])(omObjData *);
 extern void (*stardustBattle_StageCleanupTbl[])(omObjData *);
 
 // Change to another stage.
-void stardustBattle_StageSet(s16 mode) {
+void stardustBattle_StageSet(s16 stage) {
     omObjData *obj;
     StardustStageWork *work;
 
@@ -1869,23 +1869,23 @@ void stardustBattle_StageSet(s16 mode) {
     }
     obj = D_800EC1C0_minigame[D_800EBE28_minigame - 1];
     work = (StardustStageWork *)stardustBattle_ObjGetData(obj);
-    if (work->stage != mode) {
-        stardustBattle_PlayerStageSet(D_800EC598_minigame[0], mode);
+    if (work->stage != stage) {
+        stardustBattle_PlayerStageSet(D_800EC598_minigame[0], stage);
         if (work->cleanup != NULL) {
             work->cleanup(obj);
             work->cleanup = NULL;
         }
-        work->stage = mode;
-        work->update = stardustBattle_StageInitTbl[mode];
-        work->cleanup = stardustBattle_StageCleanupTbl[mode];
+        work->stage = stage;
+        work->update = stardustBattle_StageInitTbl[stage];
+        work->cleanup = stardustBattle_StageCleanupTbl[stage];
         if (obj->model[0] != -1) {
             Hu3DModelKill(obj->model[0]);
         }
         if (obj->model[1] != -1) {
             Hu3DModelKill(obj->model[1]);
         }
-        obj->model[0] = ModelRead3(stardustBattle_StageSkyModelTbl[mode] | 0x620000, 0x699);
-        obj->model[1] = ModelRead3(stardustBattle_StageModelTbl[mode] | 0x620000, stardustBattle_StageModelAttrTbl[mode] | 0x299);
+        obj->model[0] = ModelRead3(stardustBattle_StageSkyModelTbl[stage] | 0x620000, 0x699);
+        obj->model[1] = ModelRead3(stardustBattle_StageModelTbl[stage] | 0x620000, stardustBattle_StageModelAttrTbl[stage] | 0x299);
         if (work->update != NULL) {
             work->update(obj);
         }
@@ -2151,15 +2151,15 @@ void stardustBattle_WaterStageExit(void *obj) {
 // Allocate the ripple list.
 void stardustBattle_WavesAlloc(omObjData *obj) {
     StardustStageWork *work = (StardustStageWork *)stardustBattle_ObjGetData(obj);
-    StardustWaveSlotView *particle;
+    StardustWaveSlotView *wave;
     s32 i;
 
     if (work->waves == NULL) {
         work->waves = HuMemAllocTag(64 * sizeof(StardustWaveSlotView), 31000);
-        particle = work->waves;
-        memset(particle, 0, 64 * sizeof(StardustWaveSlotView));
-        for (i = 0; i < 64; i++, particle++) {
-            particle->id = i;
+        wave = work->waves;
+        memset(wave, 0, 64 * sizeof(StardustWaveSlotView));
+        for (i = 0; i < 64; i++, wave++) {
+            wave->id = i;
         }
     }
 }
@@ -2937,7 +2937,7 @@ void stardustBattle_StarSlotsCreate(void) {
 }
 
 // Scatter new drop places; some follow the player.
-void stardustBattle_StarSlotsShuffle(s32 count, s32 active) {
+void stardustBattle_StarSlotsShuffle(s32 count, s32 aimedCount) {
     f32 angle[32];
     f32 dist[32];
     s32 order[32];
@@ -2952,7 +2952,7 @@ void stardustBattle_StarSlotsShuffle(s32 count, s32 active) {
 
     memset(slot, 0, 32 * sizeof(StardustSlot));
     buf->count = count;
-    buf->aimedNum = active;
+    buf->aimedNum = aimedCount;
     if (buf->count == 0) {
         return;
     }
@@ -3039,7 +3039,7 @@ Vec *stardustBattle_StarSlotGet(s16 index) {
 // Load the falling stars.
 void stardustBattle_StarsCreate(void) {
     StardustStarList *list;
-    StardustStar *effect;
+    StardustStar *star;
     s32 i;
 
     stardustBattle_Stars = list = HuMemAllocTag(0x10, 0x7918);
@@ -3049,43 +3049,43 @@ void stardustBattle_StarsCreate(void) {
     list->shadowModel = ModelRead3(0, 0x149D);
     list->glowAnim = ModelRead3(0x620008, 0x189D);
     list->count = 10;
-    list->stars = effect = HuMemAllocTag(0x4D8, 0x7918);
-    memset(effect, 0, list->count * sizeof(StardustStar));
-    for (i = 0; i < list->count; i++, effect++) {
-        effect->active = 0;
+    list->stars = star = HuMemAllocTag(0x4D8, 0x7918);
+    memset(star, 0, list->count * sizeof(StardustStar));
+    for (i = 0; i < list->count; i++, star++) {
+        star->active = 0;
         if (i == 0) {
-            effect->model[0] = list->starModel;
-            effect->shadow[0] = Hu3DModelLink(list->starModel);
-            effect->model[1] = list->blinkModel;
-            effect->shadow[1] = Hu3DModelLink(list->blinkModel);
-            effect->shadowModel = list->shadowModel;
+            star->model[0] = list->starModel;
+            star->shadow[0] = Hu3DModelLink(list->starModel);
+            star->model[1] = list->blinkModel;
+            star->shadow[1] = Hu3DModelLink(list->blinkModel);
+            star->shadowModel = list->shadowModel;
         } else {
-            effect->model[0] = Hu3DModelLink(list->starModel);
-            effect->shadow[0] = Hu3DModelLink(list->starModel);
-            effect->model[1] = Hu3DModelLink(list->blinkModel);
-            effect->shadow[1] = Hu3DModelLink(list->blinkModel);
-            effect->shadowModel = Hu3DModelLink(list->shadowModel);
+            star->model[0] = Hu3DModelLink(list->starModel);
+            star->shadow[0] = Hu3DModelLink(list->starModel);
+            star->model[1] = Hu3DModelLink(list->blinkModel);
+            star->shadow[1] = Hu3DModelLink(list->blinkModel);
+            star->shadowModel = Hu3DModelLink(list->shadowModel);
         }
-        Hu3DModelAttrChange(effect->model[0], 4, 4);
-        Hu3DModelAttrChange(effect->shadow[0], 4, 4);
-        Hu3DModelAttrChange(effect->model[1], 4, 4);
-        Hu3DModelAttrChange(effect->shadow[1], 4, 4);
-        Hu3DModelAttrChange(effect->shadowModel, 4, 4);
-        Hu3DMtxRotApply(HmfModelData[effect->shadow[0]].mtx, 180.0f, 0.0f, 0.0f);
-        Hu3DMtxRotApply(HmfModelData[effect->shadow[0]].mtx, 0.0f, 180.0f, 0.0f);
-        Hu3DMtxRotApply(HmfModelData[effect->shadow[1]].mtx, 180.0f, 0.0f, 0.0f);
-        Hu3DMtxRotApply(HmfModelData[effect->shadow[1]].mtx, 0.0f, 180.0f, 0.0f);
-        effect->glowModel = ModelRead3(0x620007, 0x189D);
-        Hu3DModelScaleSet(effect->glowModel, 0.75f, 0.75f, 0.75f);
-        Hu3DModelVtxBufferCopy(effect->glowModel);
-        effect->unk0E = 0;
-        effect->curModel = 0;
-        effect->bounces = 0;
-        effect->glow = effect->prevGlow = 0.0f;
-        effect->pitch = effect->yaw = effect->roll = 0.0f;
-        effect->timer = 0;
-        effect->state = 3;
-        effect->unk1A = -1;
+        Hu3DModelAttrChange(star->model[0], 4, 4);
+        Hu3DModelAttrChange(star->shadow[0], 4, 4);
+        Hu3DModelAttrChange(star->model[1], 4, 4);
+        Hu3DModelAttrChange(star->shadow[1], 4, 4);
+        Hu3DModelAttrChange(star->shadowModel, 4, 4);
+        Hu3DMtxRotApply(HmfModelData[star->shadow[0]].mtx, 180.0f, 0.0f, 0.0f);
+        Hu3DMtxRotApply(HmfModelData[star->shadow[0]].mtx, 0.0f, 180.0f, 0.0f);
+        Hu3DMtxRotApply(HmfModelData[star->shadow[1]].mtx, 180.0f, 0.0f, 0.0f);
+        Hu3DMtxRotApply(HmfModelData[star->shadow[1]].mtx, 0.0f, 180.0f, 0.0f);
+        star->glowModel = ModelRead3(0x620007, 0x189D);
+        Hu3DModelScaleSet(star->glowModel, 0.75f, 0.75f, 0.75f);
+        Hu3DModelVtxBufferCopy(star->glowModel);
+        star->unk0E = 0;
+        star->curModel = 0;
+        star->bounces = 0;
+        star->glow = star->prevGlow = 0.0f;
+        star->pitch = star->yaw = star->roll = 0.0f;
+        star->timer = 0;
+        star->state = 3;
+        star->unk1A = -1;
     }
     omSetStatBit(omAddObj(0x12, 0, 0, -1, stardustBattle_StarsUpdate), 0xA0);
 }
@@ -3379,26 +3379,26 @@ s16 stardustBattle_StarDrop(Vec *pos, f32 speed) {
 
 // Hide a star and free it.
 void stardustBattle_StarRemove(s16 index) {
-    StardustStarModelsView *e;
+    StardustStarModelsView *star;
 
     if (index < stardustBattle_Stars->count) {
-        e = (StardustStarModelsView *)&stardustBattle_Stars->stars[index];
-        if (e->active != 0) {
-            e->active = 0;
-            e->pos.x = e->rot.x = e->velX = 0.0f;
-            Hu3DModelAttrChange(e->model[0], 4, 4);
-            Hu3DModelAttrChange(e->model[1], 4, 4);
-            Hu3DModelAttrChange(e->model[2], 4, 4);
-            Hu3DModelAttrChange(e->model[3], 4, 4);
-            Hu3DModelAttrChange(e->model[4], 4, 4);
-            Hu3DModelAttrChange(e->model[5], 4, 4);
+        star = (StardustStarModelsView *)&stardustBattle_Stars->stars[index];
+        if (star->active != 0) {
+            star->active = 0;
+            star->pos.x = star->rot.x = star->velX = 0.0f;
+            Hu3DModelAttrChange(star->model[0], 4, 4);
+            Hu3DModelAttrChange(star->model[1], 4, 4);
+            Hu3DModelAttrChange(star->model[2], 4, 4);
+            Hu3DModelAttrChange(star->model[3], 4, 4);
+            Hu3DModelAttrChange(star->model[4], 4, 4);
+            Hu3DModelAttrChange(star->model[5], 4, 4);
         }
     }
 }
 
 // Pick up the nearest lying star in front of the player.
 s16 stardustBattle_StarGrab(omObjData *obj) {
-    StardustStar *effect;
+    StardustStar *star;
     StardustCharaWork *work;
     StardustStarList *list;
     f32 range;
@@ -3414,16 +3414,16 @@ s16 stardustBattle_StarGrab(omObjData *obj) {
         return -1;
     }
     list = stardustBattle_Stars;
-    effect = list->stars;
+    star = list->stars;
     work = obj->data;
     memset(stardustBattle_GrabList, 0, 0x50);
     count = 0;
     range = work->radius + 50.0 + 50.0;
     range *= range;
-    for (i = 0; i < list->count; i++, effect++) {
-        if (effect->active != 0 && effect->state == 3) {
-            dx = effect->pos.x - obj->trans.x;
-            dz = effect->pos.z - obj->trans.z;
+    for (i = 0; i < list->count; i++, star++) {
+        if (star->active != 0 && star->state == 3) {
+            dx = star->pos.x - obj->trans.x;
+            dz = star->pos.z - obj->trans.z;
             dist = dx * dx + dz * dz;
             angle = atan2df(dx, dz);
             if (dist < range && fabs(stardustBattle_AngleDiff(angle, work->rotY)) < 40.0) {
@@ -3437,7 +3437,7 @@ s16 stardustBattle_StarGrab(omObjData *obj) {
         return -1;
     }
     if (count == 1) {
-        effect = &list->stars[stardustBattle_GrabList[0].index];
+        star = &list->stars[stardustBattle_GrabList[0].index];
     } else {
         for (i = 0; i < count - 1; i++) {
             for (j = i + 1; j < count; j++) {
@@ -3448,16 +3448,16 @@ s16 stardustBattle_StarGrab(omObjData *obj) {
                 }
             }
         }
-        effect = &list->stars[stardustBattle_GrabList[0].index];
+        star = &list->stars[stardustBattle_GrabList[0].index];
     }
-    if (effect->active != 0) {
-        Hu3DModelAttrChange(effect->model[effect->curModel], 4, 0);
-        effect->grabPos.x = effect->pos.x;
-        effect->grabPos.y = effect->pos.y;
-        effect->grabPos.z = effect->pos.z;
+    if (star->active != 0) {
+        Hu3DModelAttrChange(star->model[star->curModel], 4, 0);
+        star->grabPos.x = star->pos.x;
+        star->grabPos.y = star->pos.y;
+        star->grabPos.z = star->pos.z;
         HuAudFXPlay(0x507);
-        effect->state = 4;
-        effect->timer = 0;
+        star->state = 4;
+        star->timer = 0;
     }
     return stardustBattle_GrabList[0].index;
 }
@@ -3465,30 +3465,30 @@ s16 stardustBattle_StarGrab(omObjData *obj) {
 // A star in use, or NULL.
 StardustStar *stardustBattle_StarGet(s16 index) {
     StardustStarList *list = stardustBattle_Stars;
-    StardustStar *effect;
+    StardustStar *star;
 
     if (index >= list->count) {
         return NULL;
     }
-    effect = &list->stars[index];
-    return effect->active ? effect : NULL;
+    star = &list->stars[index];
+    return star->active ? star : NULL;
 }
 
 // Throw a held star.
 void stardustBattle_StarThrow(s16 index) {
-    StardustStar *effect;
+    StardustStar *star;
 
     if (index < stardustBattle_Stars->count) {
-        effect = &stardustBattle_Stars->stars[index];
-        if (effect->active != 0) {
-            if (effect->state == 4) {
-                effect->state = 5;
-                effect->timer = 0;
-                guMtxIdentF((void *)HmfModelData[effect->model[effect->curModel]].mtx);
+        star = &stardustBattle_Stars->stars[index];
+        if (star->active != 0) {
+            if (star->state == 4) {
+                star->state = 5;
+                star->timer = 0;
+                guMtxIdentF((void *)HmfModelData[star->model[star->curModel]].mtx);
                 CharFXPlayPlayer(0xAF, 0);
-                effect->vel.x = sindf(effect->rot.y) * 31.9999992847442627;
-                effect->vel.z = cosdf(effect->rot.y) * 31.9999992847442627;
-                effect->vel.y = 10.0f;
+                star->vel.x = sindf(star->rot.y) * 31.9999992847442627;
+                star->vel.z = cosdf(star->rot.y) * 31.9999992847442627;
+                star->vel.y = 10.0f;
             } else {
                 stardustBattle_StarRemove(index);
             }
@@ -3498,28 +3498,28 @@ void stardustBattle_StarThrow(s16 index) {
 
 // Set a star's position.
 void stardustBattle_StarPosSet(s16 index, f32 x, f32 y, f32 z) {
-    StardustStar *effect;
+    StardustStar *star;
 
     if (index < stardustBattle_Stars->count) {
-        effect = &stardustBattle_Stars->stars[index];
-        if (effect->active != 0) {
-            effect->pos.x = x;
-            effect->pos.y = y;
-            effect->pos.z = z;
+        star = &stardustBattle_Stars->stars[index];
+        if (star->active != 0) {
+            star->pos.x = x;
+            star->pos.y = y;
+            star->pos.z = z;
         }
     }
 }
 
 // Set a star's rotation.
 void stardustBattle_StarRotSet(s16 index, f32 x, f32 y, f32 z) {
-    StardustStar *effect;
+    StardustStar *star;
 
     if (index < stardustBattle_Stars->count) {
-        effect = &stardustBattle_Stars->stars[index];
-        if (effect->active != 0) {
-            effect->rot.x = x;
-            effect->rot.y = y;
-            effect->rot.z = z;
+        star = &stardustBattle_Stars->stars[index];
+        if (star->active != 0) {
+            star->rot.x = x;
+            star->rot.y = y;
+            star->rot.z = z;
         }
     }
 }
@@ -3642,7 +3642,7 @@ s16 stardustBattle_StarHitCheck(omObjData *obj, s16 mode, Vec *out) {
 // Push the player out of lying stars and the boss.
 void stardustBattle_PlayerPushOut(omObjData *obj) {
     StardustStarList *list;
-    StardustStar *effect;
+    StardustStar *star;
     StardustCharaWork *work;
     f32 radius;
     f32 height;
@@ -3658,22 +3658,22 @@ void stardustBattle_PlayerPushOut(omObjData *obj) {
         return;
     }
     list = stardustBattle_Stars;
-    effect = list->stars;
+    star = list->stars;
     work = obj->data;
     radius = (work->radius + 50.0) * 0.7f;
     height = work->height * 0.7f;
     scale = radius * radius;
     retry = 16;
-    for (i = 0; i < list->count; i++, effect++) {
-        if (effect->active == 0) {
+    for (i = 0; i < list->count; i++, star++) {
+        if (star->active == 0) {
             continue;
         }
-        if (effect->state == 4 || effect->state == 5) {
+        if (star->state == 4 || star->state == 5) {
             continue;
         }
-        dx = effect->pos.x - obj->trans.x;
-        dy = effect->pos.y - obj->trans.y;
-        dz = effect->pos.z - obj->trans.z;
+        dx = star->pos.x - obj->trans.x;
+        dy = star->pos.y - obj->trans.y;
+        dz = star->pos.z - obj->trans.z;
         dist = dx * dx + dz * dz;
         if (dist < scale) {
             if (dy > -50.0 && dy < height) {
@@ -3684,11 +3684,11 @@ void stardustBattle_PlayerPushOut(omObjData *obj) {
                     dz = radius;
                     scale = 1.0f;
                 }
-                obj->trans.x = effect->pos.x - dx * scale;
-                obj->trans.z = effect->pos.z - dz * scale;
+                obj->trans.x = star->pos.x - dx * scale;
+                obj->trans.z = star->pos.z - dz * scale;
                 if (retry != 0) {
                     retry--;
-                    effect = list->stars;
+                    star = list->stars;
                     i = 0;
                 }
             }
@@ -3719,7 +3719,7 @@ void stardustBattle_PlayerPushOut(omObjData *obj) {
 // Puff away every star.
 void stardustBattle_StarsClear(void) {
     StardustStarList *list = stardustBattle_Stars;
-    StardustStar *e;
+    StardustStar *star;
     StardustStarList *starList;
     int i;
     i = stardustBattle_Stars != 0;
@@ -3727,9 +3727,9 @@ void stardustBattle_StarsClear(void) {
         do {
         } while (0);
         starList = list;
-        for (e = list->stars, i = 0; i < starList->count; i++, e++) {
-            if (e->active != 0) {
-                Hu3DModelScaleSet(HuParticleBurstStart(stardustBattle_PuffFxNo, e->pos.x, e->pos.y, e->pos.z), 2.0f, 2.0f, 2.0f);
+        for (star = list->stars, i = 0; i < starList->count; i++, star++) {
+            if (star->active != 0) {
+                Hu3DModelScaleSet(HuParticleBurstStart(stardustBattle_PuffFxNo, star->pos.x, star->pos.y, star->pos.z), 2.0f, 2.0f, 2.0f);
                 stardustBattle_StarRemove(i);
             }
         }
@@ -3891,7 +3891,7 @@ void stardustBattle_TimerSlideOut(s16 index) {
 // Load the landing effect's sprites.
 void stardustBattle_SparksCreate(void) {
     HuSprite_Unk84_Struct *spr;
-    HmfModel *hmf;
+    HmfModel *model;
     StardustSpark *spark;
     s16 sprite;
     s32 i;
@@ -3914,8 +3914,8 @@ void stardustBattle_SparksCreate(void) {
         spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
         Hu3DModelAttrChange(spark->model, 4, 4);
-        hmf = &HmfModelData[spark->model];
-        hmf->unk40 = 0.0f;
+        model = &HmfModelData[spark->model];
+        model->unk40 = 0.0f;
     }
 }
 
@@ -3923,7 +3923,7 @@ void stardustBattle_SparksCreate(void) {
 void stardustBattle_SparksUpdate(omObjData *obj) {
     HuSprite_Unk84_Struct *spr;
     StardustSpark *spark;
-    HmfModel *hmf;
+    HmfModel *model;
     s32 i;
 
     spr = HuSprResGet(stardustBattle_SprFiles->spark);
@@ -3932,25 +3932,25 @@ void stardustBattle_SparksUpdate(omObjData *obj) {
         if (spark->active == 0) {
             continue;
         }
-        hmf = &HmfModelData[spark->model];
-        if (hmf->unk18 & 4) {
+        model = &HmfModelData[spark->model];
+        if (model->unk18 & 4) {
             continue;
         }
         spark->pos.x += spark->vel.x;
         spark->pos.y += spark->vel.y;
         spark->pos.z += spark->vel.z;
-        hmf->pos.x = spark->pos.x;
-        hmf->pos.y = spark->pos.y;
-        hmf->pos.z = spark->pos.z;
-        hmf->scale.x = spark->scale.x;
-        hmf->scale.y = spark->scale.y;
-        hmf->scale.z = spark->scale.z;
+        model->pos.x = spark->pos.x;
+        model->pos.y = spark->pos.y;
+        model->pos.z = spark->pos.z;
+        model->scale.x = spark->scale.x;
+        model->scale.y = spark->scale.y;
+        model->scale.z = spark->scale.z;
         stardustBattle_SprModelFrameSet(spark->model, spr, (s32)spark->frame, &spark->color);
         spark->frame += spark->speed;
         if ((s32)spark->frame >= spr->unk10) {
             spark->active = 0;
             spark->frame = 0.0f;
-            hmf->unk18 |= 4;
+            model->unk18 |= 4;
         }
     }
 }
@@ -4057,13 +4057,13 @@ void stardustBattle_HitFxUpdate(omObjData *obj) {
 }
 
 // Show a free hit effect of one type.
-s32 stardustBattle_HitFxStart(Vec *pos, Vec *rot, f32 scale, s16 index) {
+s32 stardustBattle_HitFxStart(Vec *pos, Vec *rot, f32 scale, s16 type) {
     omObjData *obj = stardustBattle_HitFxObj;
     HmfModel *model;
     s32 max = 8;
     s32 i;
 
-    for (i = obj->work[index]; i < max && i < obj->work[index + 1]; i++) {
+    for (i = obj->work[type]; i < max && i < obj->work[type + 1]; i++) {
         model = &HmfModelData[obj->model[i]];
         if (model->unk18 & 4) {
             Hu3DModelAttrChange(obj->model[i], 4, 0);
@@ -4247,15 +4247,15 @@ void stardustBattle_RaysPosSet(f32 x, f32 y, f32 z) {
 
 // Turn on a number of rays.
 void stardustBattle_RaysShow(s16 count) {
-    StardustRayOnView *light = stardustBattle_Rays;
+    StardustRayOnView *ray = stardustBattle_Rays;
     s32 i;
 
-    if (light != NULL) {
-        for (i = 0; i < 16; i++, light++) {
+    if (ray != NULL) {
+        for (i = 0; i < 16; i++, ray++) {
             if (i < count) {
-                light->on = 1;
+                ray->on = 1;
             } else {
-                light->on = 0;
+                ray->on = 0;
             }
         }
     }

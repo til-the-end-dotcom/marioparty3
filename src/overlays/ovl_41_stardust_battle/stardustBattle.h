@@ -2,8 +2,10 @@
 #define STARDUSTBATTLE_H
 
 // Stardust Battle: one player against the Millennium Star. The Star drops stars; a player
-// hit by a falling one loses. One that has landed can be picked up and thrown back at it (B).
-// The player wins by taking all of its hit points (3, 6 or 9) within 3 minutes. Losing hit points
+// hit by a falling one loses (touching the Star only knocks the player back). One that has landed
+// can be picked up and thrown back at it (B). The game ends when the player is hit, the 3 minutes
+// run out or the Star has no hit points left; the player wins only by taking all of them
+// (3, 6 or 9). Losing hit points
 // changes the stage: a plain one, then water, then a mirror floor.
 //
 // With flag 0x1C set ("record mode") the time to win is compared with a saved record. On a win

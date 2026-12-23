@@ -88,7 +88,7 @@ void gameGuysRoulette_CreateScene(omObjData *obj) {
 }
 
 // Finds the betting player and copies their data.
-void gameGuysRoulette_InitPlayerInfo(RoulettePlayerInfo *result) {
+void gameGuysRoulette_InitPlayerInfo(RoulettePlayerInfo *info) {
     u8 i;
 
     for (i = 0; i < 4; i++) {
@@ -113,12 +113,12 @@ void gameGuysRoulette_InitPlayerInfo(RoulettePlayerInfo *result) {
             i = 0;
             break;
     }
-    result->player = i;
-    result->pad = GwPlayer[i].pad;
-    result->chr = GwPlayer[i].chr;
+    info->player = i;
+    info->pad = GwPlayer[i].pad;
+    info->chr = GwPlayer[i].chr;
     if (GwPlayer[i].stat & 1) {
-        result->isCom = 1;
-        result->difficulty = GwPlayer[i].cpu_difficulty;
+        info->isCom = 1;
+        info->difficulty = GwPlayer[i].cpu_difficulty;
         gameGuysRoulette_TextSpeed = GwCommon.unkA0;
         if (gameGuysRoulette_TextSpeed <= 0) {
             gameGuysRoulette_TextSpeed = 0;
@@ -126,10 +126,10 @@ void gameGuysRoulette_InitPlayerInfo(RoulettePlayerInfo *result) {
             gameGuysRoulette_TextSpeed = 2;
         }
     } else {
-        result->isCom = 0;
-        result->difficulty = 0;
+        info->isCom = 0;
+        info->difficulty = 0;
     }
-    result->coins = GwPlayer[i].gameCoin;
+    info->coins = GwPlayer[i].gameCoin;
 }
 
 // Picks the winning slot and works out the angles and the ball's speed.
@@ -198,9 +198,9 @@ void gameGuysRoulette_InitWheel(void) {
 
 // Creates the 2D sprites and coin digits.
 void gameGuysRoulette_InitHud(omObjData *obj) {
-    RouletteFiles6 files = gameGuysRoulette_ButtonFiles;
+    RouletteFiles6 buttonFiles = gameGuysRoulette_ButtonFiles;
     u8 chr = GwPlayer[gameGuysRoulette_PlayerInfo.player].chr;
-    RouletteFiles8 chrFiles = gameGuysRoulette_FaceFiles;
+    RouletteFiles8 faceFiles = gameGuysRoulette_FaceFiles;
     s16 anim;
     u8 i;
 
@@ -217,11 +217,11 @@ void gameGuysRoulette_InitHud(omObjData *obj) {
     gameGuysRoulette_SetSpriteParams(&gameGuysRoulette_PanelSpr, 800, 0xF2, 0x10, 0x36, 0x90, 1.0f, 1.0f);
     gameGuysRoulette_DrawSprite(&gameGuysRoulette_PanelSpr, 1);
     for (i = 0; i < 6; i++) {
-        gameGuysRoulette_LoadSprite((u8 *)&gameGuysRoulette_ButtonSprs[i], files.v[i] | 0x630000, 8);
+        gameGuysRoulette_LoadSprite((u8 *)&gameGuysRoulette_ButtonSprs[i], buttonFiles.v[i] | 0x630000, 8);
         gameGuysRoulette_SetSpriteParams(&gameGuysRoulette_ButtonSprs[i], 700, 0xF6, i * 22 + 22, 0x16, 0x16, 1.0f, 1.0f);
         gameGuysRoulette_DrawSprite(&gameGuysRoulette_ButtonSprs[i], 0);
     }
-    gameGuysRoulette_LoadSprite((u8 *)&gameGuysRoulette_FaceSpr, chrFiles.v[chr] | 0x210000, 8);
+    gameGuysRoulette_LoadSprite((u8 *)&gameGuysRoulette_FaceSpr, faceFiles.v[chr] | 0x210000, 8);
     gameGuysRoulette_SetSpriteParams(&gameGuysRoulette_FaceSpr, 600, 0xCE, 1, 0x2E, 0x2E, 1.0f, 1.0f);
     gameGuysRoulette_DrawSprite(&gameGuysRoulette_FaceSpr, 0);
     gameGuysRoulette_LoadSprite((u8 *)&gameGuysRoulette_CoinSpr, 0x21001A, 8);
@@ -258,7 +258,7 @@ void gameGuysRoulette_InitDealer(omObjData *obj) {
 
 // Creates the wheel and its six areas.
 void gameGuysRoulette_InitWheelModel(omObjData *obj) {
-    RouletteFiles6 files = gameGuysRoulette_AreaFiles;
+    RouletteFiles6 areaFiles = gameGuysRoulette_AreaFiles;
     u8 i;
 
     obj->model[0] = ModelRead3(0x63000D, 0x2B9);
@@ -266,7 +266,7 @@ void gameGuysRoulette_InitWheelModel(omObjData *obj) {
     omSetRot(obj, 15.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
     for (i = 1; i < 7; i++) {
-        obj->model[i] = ModelRead3(files.v[i - 1] | 0x630000, 0x2B9);
+        obj->model[i] = ModelRead3(areaFiles.v[i - 1] | 0x630000, 0x2B9);
         Hu3DModelPosSet(obj->model[i], 0.0f, 100.0f, 0.0f);
         Hu3DModelRotSet(obj->model[i], 15.0f, 0.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i], 1.0f, 1.0f, 1.0f);
@@ -276,9 +276,9 @@ void gameGuysRoulette_InitWheelModel(omObjData *obj) {
 
 // Creates the player's marker.
 void gameGuysRoulette_InitChip(omObjData *obj) {
-    RouletteModelTable table = gameGuysRoulette_ChipFiles;
+    RouletteModelTable chipFiles = gameGuysRoulette_ChipFiles;
 
-    obj->model[0] = ModelRead3(table.file[gameGuysRoulette_PlayerChr] | 0x210000, 0x2B9);
+    obj->model[0] = ModelRead3(chipFiles.file[gameGuysRoulette_PlayerChr] | 0x210000, 0x2B9);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 15.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
@@ -413,7 +413,7 @@ void gameGuysRoulette_ExplainProc(void) {
 
 // Waits for the message window, pressing through it for a COM player.
 void gameGuysRoulette_WaitMessage(s16 win) {
-    u8 mode;
+    u8 isCom;
     s16 i;
 
     HuWinComKeyReset();
@@ -421,8 +421,8 @@ void gameGuysRoulette_WaitMessage(s16 win) {
         if (HuWinStatGet(win) == 0) {
             break;
         }
-        mode = gameGuysRoulette_PlayerCom.isCom;
-        switch (mode) {
+        isCom = gameGuysRoulette_PlayerCom.isCom;
+        switch (isCom) {
             case 0:
                 if (D_800D5558_main[gameGuysRoulette_PlayerPad] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
@@ -447,27 +447,27 @@ void gameGuysRoulette_WaitMessage(s16 win) {
 
 // Moves the cursor between areas until confirmed or time runs out.
 void gameGuysRoulette_UpdateBet(void) {
-    u8 push = 0;
+    u8 confirm = 0;
     u8 dir = 0;
     u8 i;
-    s8 stick;
+    s8 stickY;
     f32 x;
     f32 y;
     f32 z;
-    f32 rotY;
-    f32 rotZ;
+    f32 tiltY;
+    f32 tiltZ;
 
     if (gameGuysRoulette_PlayerInfo.isCom == 0) {
-        push = D_800D5558_main[gameGuysRoulette_PlayerInfo.pad] >> 15;
-        stick = D_800D20A1_main[gameGuysRoulette_PlayerInfo.pad];
-        dir = stick > 64;
-        if (stick < -64) {
+        confirm = D_800D5558_main[gameGuysRoulette_PlayerInfo.pad] >> 15;
+        stickY = D_800D20A1_main[gameGuysRoulette_PlayerInfo.pad];
+        dir = stickY > 64;
+        if (stickY < -64) {
             dir = 2;
         }
     } else if (gameGuysRoulette_PlayerInfo.isCom == 1) {
         if (gameGuysRoulette_ComWait >= 16) {
             if (gameGuysRoulette_Choice == gameGuysRoulette_ComChoice) {
-                push = 1;
+                confirm = 1;
             } else {
                 dir = 2;
             }
@@ -482,7 +482,7 @@ void gameGuysRoulette_UpdateBet(void) {
         gameGuysRoulette_TimeLeft--;
         gameGuysRoulette_SecondTimer = 0;
         if (gameGuysRoulette_TimeLeft == 0) {
-            push = 1;
+            confirm = 1;
         }
     }
     GMesTimerValueSet(gameGuysRoulette_TimeLeft);
@@ -531,7 +531,7 @@ void gameGuysRoulette_UpdateBet(void) {
     if (gameGuysRoulette_PulseScale >= 1.5f || gameGuysRoulette_PulseScale <= 1.1f) {
         gameGuysRoulette_PulseDelta = -gameGuysRoulette_PulseDelta;
     }
-    if (push == 1) {
+    if (confirm == 1) {
         GMesTimerEnd();
         D_800D6A58_main = 1;
         HuAudFXPlay(3);
@@ -542,9 +542,9 @@ void gameGuysRoulette_UpdateBet(void) {
         x = cosdf(gameGuysRoulette_ChipAngles[gameGuysRoulette_Choice]) * 40.0f;
         y = 102.5f;
         z = sindf(gameGuysRoulette_ChipAngles[gameGuysRoulette_Choice]) * 40.0f;
-        rotY = y * cosdf(15.0f) - z * sindf(15.0f);
-        rotZ = y * sindf(15.0f) + z * cosdf(15.0f);
-        omSetTra(gameGuysRoulette_ChipObj, x, rotY + 100.0f, rotZ);
+        tiltY = y * cosdf(15.0f) - z * sindf(15.0f);
+        tiltZ = y * sindf(15.0f) + z * cosdf(15.0f);
+        omSetTra(gameGuysRoulette_ChipObj, x, tiltY + 100.0f, tiltZ);
         Hu3DModelCameraSet(gameGuysRoulette_ChipObj->model[0], 1);
         if (gameGuysRoulette_Choice == gameGuysRoulette_WinArea) {
             gameGuysRoulette_WinF = 1;
@@ -866,21 +866,21 @@ void gameGuysRoulette_DrawSprite(RouletteSprite *params, u8 show) {
 }
 
 // Feeds input to a message window question and returns the answer.
-s16 gameGuysRoulette_AskChoice(s16 win, s16 player, s16 mode, s16 count) {
+s16 gameGuysRoulette_AskChoice(s16 win, s16 pad, s16 isCom, s16 presses) {
     s16 buttons[4] = { 0, 0, 0, 0 };
     s16 padBits[4] = { 1, 2, 4, 8 };
     s16 i;
 
-    switch (mode) {
+    switch (isCom) {
         case 0:
-            buttons[player] = -1;
+            buttons[pad] = -1;
             HuWinAttrChange(win, 2, 0);
-            HuWinPadMaskSet(win, padBits[player]);
+            HuWinPadMaskSet(win, padBits[pad]);
             HuWinComKeyGet(buttons[0], buttons[1], buttons[2], buttons[3]);
             break;
         case 1:
-            for (i = 0; i < count; i++) {
-                buttons[player] = 0x400;
+            for (i = 0; i < presses; i++) {
+                buttons[pad] = 0x400;
                 HuWinComKeyWait(buttons[0], buttons[1], buttons[2], buttons[3], gameGuysRoulette_TextSpeeds[gameGuysRoulette_TextSpeed]);
             }
             HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, gameGuysRoulette_TextSpeeds[gameGuysRoulette_TextSpeed]);

@@ -5,7 +5,7 @@
 void gameGuysRoulette_InitSpots(s16 endX, s16 endY) {
     GameGuysSpeeds freqs = gameGuysRoulette_SpotFreqs;
     s16 i;
-    s32 sel;
+    s32 pattern;
 
     gameGuysRoulette_SpotCenterX = 160;
     gameGuysRoulette_SpotCenterY = 120;
@@ -13,13 +13,13 @@ void gameGuysRoulette_InitSpots(s16 endX, s16 endY) {
     gameGuysRoulette_SpotEndX = endX;
     gameGuysRoulette_SpotEndY = endY;
     i = 0;
-    sel = (u8)(rand8() % 3);
+    pattern = (u8)(rand8() % 3);
     for (; i < 3; i++) {
         gameGuysRoulette_Spots[i].active = 0;
-        gameGuysRoulette_Spots[i].freqX = freqs.v[sel][0];
-        gameGuysRoulette_Spots[i].freqY = freqs.v[sel][1];
+        gameGuysRoulette_Spots[i].freqX = freqs.v[pattern][0];
+        gameGuysRoulette_Spots[i].freqY = freqs.v[pattern][1];
         gameGuysRoulette_Spots[i].angleStep = 1.5f;
-        if (sel == 0) {
+        if (pattern == 0) {
             gameGuysRoulette_Spots[i].angleStep = 1.75f;
         }
         gameGuysRoulette_Spots[i].angle = i * 120;
@@ -51,7 +51,7 @@ void gameGuysRoulette_ResetSpots(void) {
 // One frame of the opening effect. Returns 1 when done.
 s32 gameGuysRoulette_UpdateSpots(void) {
     s16 i;
-    s16 idx;
+    s16 bufNo;
 
     if (WipeStatGet() == 1) {
         return 0;
@@ -160,11 +160,11 @@ s32 gameGuysRoulette_UpdateSpots(void) {
                                          gameGuysRoulette_Spots[0].y, gameGuysRoulette_Spots[0].radius,
                                          gameGuysRoulette_Spots[0].color);
     }
-    idx = gameGuysRoulette_MaskBufNo;
-    *gameGuysRoulette_ColorMask.win->unk_84[0] = gameGuysRoulette_ColorMask.buffers[idx];
-    *gameGuysRoulette_CoverMask.win->unk_84[0] = gameGuysRoulette_CoverMask.buffers[idx];
-    idx++;
-    gameGuysRoulette_MaskBufNo = idx % 3;
+    bufNo = gameGuysRoulette_MaskBufNo;
+    *gameGuysRoulette_ColorMask.win->unk_84[0] = gameGuysRoulette_ColorMask.buffers[bufNo];
+    *gameGuysRoulette_CoverMask.win->unk_84[0] = gameGuysRoulette_CoverMask.buffers[bufNo];
+    bufNo++;
+    gameGuysRoulette_MaskBufNo = bufNo % 3;
     gameGuysRoulette_SpotFrame++;
     return 0;
 }
@@ -266,27 +266,27 @@ void gameGuysRoulette_ClearMasks(void) {
 }
 
 // Clears the area around a spot.
-void gameGuysRoulette_EraseSquare(s16 active, s16 cx, s16 cy, s16 r) {
+void gameGuysRoulette_EraseSquare(s16 active, s16 cx, s16 cy, s16 radius) {
     s32 y;
     s32 x;
-    u8 *p;
-    u8 *q;
+    u8 *colorPtr;
+    u8 *coverPtr;
 
-    if ((active == 0) | (r < 1)) {
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    q = &gameGuysRoulette_CoverMask.buffers[gameGuysRoulette_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    for (y = cy - r; y < cy + r; y++) {
-        p += 159 - r;
-        q += 159 - r;
-        for (x = cx - r; x < cx + (1 + r); x += 2) {
+    colorPtr = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    coverPtr = &gameGuysRoulette_CoverMask.buffers[gameGuysRoulette_MaskBufNo][(cx + radius) / 2] + (-1 - radius + cy) * 160 + 1;
+    for (y = cy - radius; y < cy + radius; y++) {
+        colorPtr += 159 - radius;
+        coverPtr += 159 - radius;
+        for (x = cx - radius; x < cx + (1 + radius); x += 2) {
             if (((u32)x < 320) & (y >= 0) && y < 240) {
-                *p = 0;
-                *q = 0;
+                *colorPtr = 0;
+                *coverPtr = 0;
             }
-            p++;
-            q++;
+            colorPtr++;
+            coverPtr++;
         }
     }
 }
@@ -297,39 +297,39 @@ void gameGuysRoulette_DrawSpotFixed(s16 active, s16 cx, s16 cy, s16 color) {
 }
 
 // Draws a filled circle into the masks.
-void gameGuysRoulette_DrawSpot(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
-    s32 r2;
+void gameGuysRoulette_DrawSpot(s16 active, s16 cx, s16 cy, s16 radius, s16 color) {
+    s32 radiusSq;
     s32 y;
     s32 x;
     s32 x0;
     s32 half;
     s32 dy;
     s32 dx;
-    u8 *p;
-    u8 *q;
+    u8 *colorPtr;
+    u8 *coverPtr;
 
-    r2 = r * r;
-    if ((active == 0) | (r < 1)) {
+    radiusSq = radius * radius;
+    if ((active == 0) | (radius < 1)) {
         return;
     }
-    for (y = cy - r; y < cy + r; y++) {
-        p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][(cx - r) / 2] + y * 160;
-        q = &gameGuysRoulette_CoverMask.buffers[gameGuysRoulette_MaskBufNo][(cx - r) / 2] + y * 160;
+    for (y = cy - radius; y < cy + radius; y++) {
+        colorPtr = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][(cx - radius) / 2] + y * 160;
+        coverPtr = &gameGuysRoulette_CoverMask.buffers[gameGuysRoulette_MaskBufNo][(cx - radius) / 2] + y * 160;
         dy = (y - cy) * (y - cy);
-        for (x = cx - r; x < cx + r; x++) {
+        for (x = cx - radius; x < cx + radius; x++) {
             dx = (x - cx) * (x - cx);
-            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < r2) {
+            if (((u32)x < 320) & (y >= 0) && y < 240 && dx + dy < radiusSq) {
                 if (x & 1) {
-                    *p |= color;
-                    *q |= 1;
+                    *colorPtr |= color;
+                    *coverPtr |= 1;
                 } else {
-                    *p |= color << 4;
-                    *q |= 0x10;
+                    *colorPtr |= color << 4;
+                    *coverPtr |= 0x10;
                 }
             }
             if (x & 1) {
-                p++;
-                q++;
+                colorPtr++;
+                coverPtr++;
             }
         }
     }
@@ -340,7 +340,7 @@ void gameGuysRoulette_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
     s16 dx;
     s16 dy;
     s16 err;
-    u8 *p;
+    u8 *colorPtr;
 
     if (x0 > x1) {
         dx = x0 - x1;
@@ -361,11 +361,11 @@ void gameGuysRoulette_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0++;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][x0 / 2] + y0 * 160;
+                colorPtr = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *colorPtr |= 7;
                 } else {
-                    *p |= 0x70;
+                    *colorPtr |= 0x70;
                 }
             }
         }
@@ -377,11 +377,11 @@ void gameGuysRoulette_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0--;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][x0 / 2] + y0 * 160;
+                colorPtr = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
-                    *p |= 7;
+                    *colorPtr |= 7;
                 } else {
-                    *p |= 0x70;
+                    *colorPtr |= 0x70;
                 }
             }
         }

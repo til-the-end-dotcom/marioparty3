@@ -1,62 +1,62 @@
 #include "common.h"
 #include "game/vibrator.h"
 #include "filesel.h"
-void filesel_AnimFadeUpdate(void);
+void filesel_AnimWobbleUpdate(void);
 void filesel_AnimPulseUpdate(void);
 void filesel_KeyPosGet(s32, s32, s32, s16 *, s16 *);
 
-typedef struct FileselObjEntry {
+typedef struct FileselMove {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x04 */ s32 cnt;
+    /* 0x08 */ s32 dur;
     /* 0x0C */ char unk_0C[0x18];
-} FileselObjEntry; // sizeof 0x24
+} FileselMove; // sizeof 0x24
 
-typedef struct UnkFileSelect {
-    u8 unk_00;
-    u8 unk_01[0xB];
+typedef struct FileselFile {
+    u8 valid;
+    u8 name[0xB];
     char unk_0C[0x78];
-} UnkFileSelect; // sizeof 0x84
+} FileselFile; // sizeof 0x84
 
 
-#define UNK_VALUE 0x91
+#define SAVE_VALID 0x91
 
-typedef struct UnkFileSelect2 {
-    s16 unk_00;
-    u32 unk_04; // can be messageID or message pointer
-    void *unk_08;
-} UnkFileSelect2;
+typedef struct FileselWin {
+    s16 win;
+    u32 mesCopy; // can be messageID or message pointer
+    void *type;
+} FileselWin;
 
 
-typedef struct UnkFileSelect3 {
-    /* 0x00 */ s16 unk_00;
+typedef struct FileselSprState {
+    /* 0x00 */ s16 sprId;
     /* 0x02 */ char unk_02[2];
     /* 0x04 */ s32 x;
     /* 0x08 */ s32 y;
     /* 0x0C */ f32 scaleX;
     /* 0x10 */ f32 scaleY;
     /* 0x14 */ char unk_14[8];
-} UnkFileSelect3; // sizeof 0x1C
+} FileselSprState; // sizeof 0x1C
 
-typedef struct UnkFileSelect4 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+typedef struct FileselModel {
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 motion;
     /* 0x04 */ s32 pos[3];
     /* 0x10 */ Vec scale;
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
-} UnkFileSelect4; // sizeof 0x2C
+} FileselModel; // sizeof 0x2C
 
 void filesel_WinMesSet(s32, u32);
 void HuMemDelayedFree(s32);
 
 extern u16 D_800D1244_main;
-extern UnkFileSelect2 filesel_WinTbl[];
+extern FileselWin filesel_WinTbl[];
 extern s16 filesel_SprResTbl[];
 extern s16 filesel_BackSprRes;
 extern u16 filesel_BackSpr;
-extern UnkFileSelect3 filesel_SprTbl[];
-extern UnkFileSelect4 filesel_ModelTbl[];
+extern FileselSprState filesel_SprTbl[];
+extern FileselModel filesel_ModelTbl[];
 
 void filesel_SprFree(s32);
 void filesel_SprDispOnExec(s32);

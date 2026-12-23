@@ -1,13 +1,13 @@
 #include "common.h"
 
 typedef struct UnkMgMode4 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ u16 unk_02;
+    /* 0x00 */ s16 data;
+    /* 0x02 */ u16 spr;
 } UnkMgMode4;
 
 typedef struct MgmodeSprEntry {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ u16 unk_02;
+    /* 0x00 */ s16 data;
+    /* 0x02 */ u16 spr;
 } MgmodeSprEntry;
 void espScaleSet(u16, f32, f32);
 
@@ -74,13 +74,13 @@ MgmodeSprEntry *mgmode_SprSetCreate(MgmodeSprDef *defs) {
     }
     entries = HuMemAllocTag((count + 1) * sizeof(MgmodeSprEntry), 31000);
     for (i = 0; i < count; i++, defs++) {
-        entries[i].unk_00 = espFileLoad(defs->file);
-        entries[i].unk_02 = slot = InitEspriteSlot(entries[i].unk_00, 0, 1);
+        entries[i].data = espFileLoad(defs->file);
+        entries[i].spr = slot = InitEspriteSlot(entries[i].data, 0, 1);
         espPosSet(slot, defs->x, defs->y);
         espAttrReset(slot, 0xFFFF);
         espAttrSet(slot, defs->attr);
     }
-    entries[i].unk_00 = -1;
+    entries[i].data = -1;
     return entries;
 }
 
@@ -90,11 +90,11 @@ void mgmode_SprSetKill(MgmodeSprEntry *entries) {
     s16 i;
 
     for (i = 0; i < 64; i++) {
-        if (entry->unk_00 == -1) {
+        if (entry->data == -1) {
             break;
         }
-        espKill(entry->unk_02);
-        HuSprKill(entry->unk_00);
+        espKill(entry->spr);
+        HuSprKill(entry->data);
         entry++;
     }
     HuMemFree(entries);
@@ -102,46 +102,46 @@ void mgmode_SprSetKill(MgmodeSprEntry *entries) {
 
 // Move one sprite of a set.
 void mgmode_SprSetPos(MgmodeSprEntry *entries, s16 index, s16 x, s16 y) {
-    espPosSet(entries[index].unk_02, x, y);
+    espPosSet(entries[index].spr, x, y);
 }
 
 // Show one sprite of a set.
 void mgmode_SprSetDispOn(UnkMgMode4 *sprs, s16 index) {
-    espDispOn(sprs[index].unk_02);
+    espDispOn(sprs[index].spr);
 }
 
 // Hide one sprite of a set.
 void mgmode_SprSetDispOff(UnkMgMode4 *sprs, s16 index) {
-    espDispOff(sprs[index].unk_02);
+    espDispOff(sprs[index].spr);
 }
 
 // Set an attribute of one sprite of a set.
 void mgmode_SprSetAttrSet(UnkMgMode4 *sprs, s16 index, u16 attr) {
-    espAttrSet(sprs[index].unk_02, attr);
+    espAttrSet(sprs[index].spr, attr);
 }
 
 // Clear an attribute of one sprite of a set.
 void mgmode_SprSetAttrReset(UnkMgMode4 *sprs, s16 index, u16 attr) {
-    espAttrReset(sprs[index].unk_02, attr);
+    espAttrReset(sprs[index].spr, attr);
 }
 
 // Scale one sprite of a set.
 void mgmode_SprSetScale(MgmodeSprEntry *entries, s16 index, f32 x, f32 y) {
-    espScaleSet(entries[index].unk_02, x, y);
+    espScaleSet(entries[index].spr, x, y);
 }
 
 // Set how solid one sprite of a set is.
-void mgmode_SprSetTPLvl(MgmodeSprEntry *entries, s16 index, s16 arg2) {
-    espTPLvlSet(entries[index].unk_02, arg2);
+void mgmode_SprSetTPLvl(MgmodeSprEntry *entries, s16 index, s16 level) {
+    espTPLvlSet(entries[index].spr, level);
 }
 
 // Choose the picture of one sprite of a set.
-void mgmode_SprSetBank(MgmodeSprEntry *entries, s16 index, s16 arg2) {
-    espImageSet(entries[index].unk_02, arg2);
-    espAnimTypeSet(entries[index].unk_02, 0);
+void mgmode_SprSetBank(MgmodeSprEntry *entries, s16 index, s16 bank) {
+    espImageSet(entries[index].spr, bank);
+    espAnimTypeSet(entries[index].spr, 0);
 }
 
 // Set the drawing priority of one sprite of a set.
 void mgmode_SprSetPri(UnkMgMode4 *sprs, s16 index, u16 prio) {
-    espPriSet(sprs[index].unk_02, prio);
+    espPriSet(sprs[index].spr, prio);
 }

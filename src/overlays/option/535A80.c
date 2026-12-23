@@ -10,9 +10,9 @@ typedef struct OptWinRect {
 typedef struct OptRecPageMsgs {
     s32 v[6];
 } OptRecPageMsgs;
-extern s32 option_RecordsBChrs[8];
-extern OptWinRect option_RecordsBWinRects[6];
-extern const OptRecPageMsgs option_RecordsBMesIds;
+extern s32 option_DuelWinsChrs[8];
+extern OptWinRect option_DuelWinsWinRects[6];
+extern const OptRecPageMsgs option_DuelWinsMesIds;
 s32 option_StickButtonsGet(s32 pad);
 extern u8 D_800D09A8_main;
 extern Vec option_Screen1ViewPos1;
@@ -39,9 +39,9 @@ extern const Vec option_Screen1Point10;
 extern const Vec option_Screen1Point11;
 void option_CameraRotate(Vec *, Vec *, Vec *);
 omObjData *option_CameraEaseStart(Vec *, Vec *, s32);
-u32 option_SoundMenuShow(void);
+u32 option_HallMenuRun(void);
 void option_FollowStart(s32, s32);
-void option_Scene1Create(void);
+void option_HallSceneCreate(void);
 void option_SceneModelMotionShift(s32, s32, s32, s32, u16);
 typedef struct OptRecKinds {
     u8 v[10];
@@ -62,9 +62,9 @@ typedef struct OptionObjCtl {
     /* 0x04 */ s32 arg;
 } OptionObjCtl;
 extern OptionObjCtl option_Voice;
-void option_Start1(void);
-void option_Start2(void);
-void option_Start3(void);
+void option_HallStart(void);
+void option_SoundRoomStart(void);
+void option_RecordRoomStart(void);
 void option_FollowInit(void);
 void espDispOn(u16);
 void espDispOff(u16);
@@ -78,30 +78,30 @@ omObjData *option_CameraPanStart(Vec *pos, Vec *target, s32 time);
 extern s32 option_RumbleTimer;
 void option_RumbleUpdate(omObjData *);
 extern Process *option_MainProcess;
-void option_MainProc1(void);
-void option_MainProc2(void);
-void option_MainProc3(void);
+void option_HallProc(void);
+void option_SoundRoomProc(void);
+void option_RecordRoomProc(void);
 typedef struct OptionObjSlot {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ char unk_04[0x28];
 } OptionObjSlot; // sizeof 0x2C
 extern OptionObjSlot option_FollowObjs[2];
-typedef struct OptionModelTurn {
+typedef struct OptionFollow {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
     /* 0x18 */ Vec unk18;
     /* 0x24 */ s32 model;
     /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
-} OptionModelTurn;             // sizeof 0x2C
-extern OptionModelTurn option_Follow[2];
-typedef struct OptionPair {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
+} OptionFollow;             // sizeof 0x2C
+extern OptionFollow option_Follow[2];
+typedef struct OptionCursorHome {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
+    /* 0x08 */ s32 unused;
     /* 0x0C */ s32 counter;
-} OptionPair;
-extern OptionPair option_CursorBobState;
-void option_MenuCursorPosGetB(s32, s32 *, s32 *);
+} OptionCursorHome;
+extern OptionCursorHome option_CursorBobState;
+void option_SoundRoomCursorPosGet(s32, s32 *, s32 *);
 void option_CursorBob(s32);
 s32 HuSndSeStateGet(s32);
 void option_VoiceWait(omObjData *);
@@ -122,8 +122,8 @@ const char option_RecordFormat1[] = "%d";
 const char option_RecordFormat2[] = "%2d";
 const char option_RecordFormat4[] = "%4d";
 
-// Show a page of records and wait for the player.
-void option_RecordPageShow(s32 dataNum, s16 x, s16 arg2) {
+// Show the list of mini-game records until A or B is pressed.
+void option_MgRecordShow(s32 dataNum, s16 x, s16 centerY) {
     s16 win[10];
     u8 buf0[32];
     u8 buf1[32];
@@ -146,12 +146,12 @@ void option_RecordPageShow(s32 dataNum, s16 x, s16 arg2) {
     HuPrcSleep(3);
     spr = espFileLoad(dataNum);
     esp = InitEspriteSlot(spr, 0, 1);
-    espPosSet(esp, x, arg2);
+    espPosSet(esp, x, centerY);
     espPriSet(esp, 0x8000);
     espScaleSet(esp, 0.0f, 0.0f);
     for (i = 0; i < 10; i++) {
         y = i * 14 - 71;
-        win[i] = HuWinPortraitCreate(-1, x - 104, arg2 + y, 0xD5, 0x14, 0);
+        win[i] = HuWinPortraitCreate(-1, x - 104, centerY + y, 0xD5, 0x14, 0);
         HuWinBGTPLvlSet(win[i], 0);
     }
     cur = HuWinPortraitCreate(-1, 0, 0, 0xD2, 0xE, 1);
@@ -236,7 +236,7 @@ void option_RecordPageShow(s32 dataNum, s16 x, s16 arg2) {
         } else {
             HuWinMesSet(win[i], 0x4500, -1, -1);
         }
-        HuWinPosSet(cur, x, arg2 + (y2 = i * 14 - 62));
+        HuWinPosSet(cur, x, centerY + (y2 = i * 14 - 62));
         HuWinDispOn(cur);
         HuAudFXPlay(0x2E8);
         for (j = 1; j < 4; j++) {
@@ -264,25 +264,25 @@ void option_RecordPageShow(s32 dataNum, s16 x, s16 arg2) {
     HuSprKill(spr);
 }
 
-// Start the main process of the first screen.
-void option_Start1(void) {
+// Start the hall, the first screen.
+void option_HallStart(void) {
     option_TablesInit();
     option_SceneStateInit();
-    option_MainProcess = omAddPrcObj(option_MainProc1, 0x5000, 0x2000, 0);
+    option_MainProcess = omAddPrcObj(option_HallProc, 0x5000, 0x2000, 0);
 }
 
-// Start the main process of the second screen.
-void option_Start2(void) {
+// Start the sound room.
+void option_SoundRoomStart(void) {
     option_TablesInit();
     option_SceneStateInit();
-    option_MainProcess = omAddPrcObj(option_MainProc2, 0x5000, 0x2000, 0);
+    option_MainProcess = omAddPrcObj(option_SoundRoomProc, 0x5000, 0x2000, 0);
 }
 
-// Start the main process of the third screen.
-void option_Start3(void) {
+// Start the records room.
+void option_RecordRoomStart(void) {
     option_TablesInit();
     option_SceneStateInit();
-    option_MainProcess = omAddPrcObj(option_MainProc3, 0x5000, 0x2000, 0);
+    option_MainProcess = omAddPrcObj(option_RecordRoomProc, 0x5000, 0x2000, 0);
 }
 
 // Clear the menu tables and the sound state.
@@ -319,8 +319,9 @@ const Vec option_Screen1Point10 = { 0.0f, 228.72f, 50.0f };
 
 const Vec option_Screen1Point11 = { 0.0f, 228.72f, 1191.11f };
 
-// Run the first screen.
-void option_MainProc1(void) {
+// Run the hall: bring the camera in from wherever the player came from, then go on to the room
+// behind the chosen door, or leave.
+void option_HallProc(void) {
     Vec pos;
     Vec target;
     Vec v38, v48, v58;
@@ -333,7 +334,7 @@ void option_MainProc1(void) {
 
     ret = 1;
     Hu3DBGColorSet(0, 0x40, 0x40);
-    option_Scene1Create();
+    option_HallSceneCreate();
     option_FollowStart(0, 9);
     option_FollowStart(1, 10);
     switch (omovlevtno) {
@@ -412,7 +413,7 @@ void option_MainProc1(void) {
             HuPrcSleep(16);
             break;
     }
-    sel = option_SoundMenuShow();
+    sel = option_HallMenuRun();
     option_CursorDispOff(0);
     switch (sel) {
         case 0:
@@ -487,7 +488,7 @@ void option_MainProc1(void) {
     }
     ret = sel;
     option_FollowKill();
-    option_Scene1Kill();
+    option_HallSceneKill();
     HuWinAllKill();
     omOvlKill();
     switch (ret) {
@@ -518,16 +519,16 @@ void option_MainProc1(void) {
 
 s32 func_800465E8_main(void);
 void func_800465F4_main(s32);
-void option_ItemScreenPosGet(s32, s32);
+void option_HallCursorSet(s32, s32);
 s32 option_StickButtonsGet(s32);
-s32 option_ViewSelect(s32, s32);
-s32 option_ViewMoveInput(s32, s32);
+s32 option_HallDoorExec(s32, s32);
+s32 option_HallMove(s32, s32);
 omObjData *option_CameraArcStartA(Vec *, Vec *, s32);
 void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
 extern Vec option_SoundMenuMesIds[];
 
-// Show the help text for the sound or message menu.
-u32 option_SoundMenuShow(void) {
+// Let the player look around the hall and return the door they chose.
+u32 option_HallMenuRun(void) {
     Vec pos;
     s32 x;
     s32 y;
@@ -546,19 +547,19 @@ u32 option_SoundMenuShow(void) {
         option_HelpWinCreate(0, 0x4E02);
     }
     option_CursorDispOn(0);
-    option_ItemScreenPosGet(sel, 0);
+    option_HallCursorSet(sel, 0);
     p = option_SoundMenuMesIds;
     while (TRUE) {
         btn = D_800D5558_main[0];
         btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
-            ret = option_ViewSelect(sel, btn);
+            ret = option_HallDoorExec(sel, btn);
             if (ret != -1) {
                 sel = ret;
                 break;
             }
         } else if (btn & 0xF00) {
-            sel = option_ViewMoveInput(sel, btn);
+            sel = option_HallMove(sel, btn);
         } else if (btn & 0x4000) {
             option_CursorDispOff(0);
             option_HelpWinDispOff(0);
@@ -588,18 +589,18 @@ u32 option_SoundMenuShow(void) {
 
 // Put a cursor somewhere and remember the place.
 void option_CursorHomeSet(s32 slot, s32 x, s32 y) {
-    option_CursorBobState.unk00 = x;
-    option_CursorBobState.unk04 = y;
+    option_CursorBobState.x = x;
+    option_CursorBobState.y = y;
     option_SprPosSetB(slot, 0xA0, y);
 }
 
-// Make a cursor move a little around its place.
+// Put the cursor back on its place. A frame counter runs here but nothing moves with it.
 void option_CursorBob(s32 slot) {
     if (++option_CursorBobState.counter >= 21) {
         option_CursorBobState.counter = 0;
     }
-    option_CursorBobState.unk08 = 0;
-    option_SprPosSetB(slot, option_CursorBobState.unk00, option_CursorBobState.unk04);
+    option_CursorBobState.unused = 0;
+    option_SprPosSetB(slot, option_CursorBobState.x, option_CursorBobState.y);
 }
 
 // Get the screen position of a point for a given camera.
@@ -729,8 +730,8 @@ void option_MenuCursorPosGetA(s32 mode, s32 *x, s32 *y) {
     *y = posY;
 }
 
-// Point the camera at the chosen item.
-s32 option_ViewSelect(s32 sel, s32 btn) {
+// Move the camera up to the chosen door, or ask whether to leave (-1 if the answer is no).
+s32 option_HallDoorExec(s32 sel, s32 btn) {
     switch (sel) {
         case 0:
             option_CursorDispOff(0);
@@ -799,8 +800,8 @@ extern Vec option_ViewCamera4[];
 void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
 void option_ScreenPosGetFrom(Vec *, Vec *, Vec *, f32, f32, f32, s32 *, s32 *);
 
-// Handle left and right presses between the views.
-s32 option_ViewMoveInput(s32 state, s32 btn) {
+// Turn to the next door of the hall on left or right.
+s32 option_HallMove(s32 state, s32 btn) {
     Vec base;
     s32 x;
     s32 y;
@@ -903,8 +904,8 @@ s32 option_ViewMoveInput(s32 state, s32 btn) {
     return state;
 }
 
-// Get the screen position of an item.
-void option_ItemScreenPosGet(s32 sel, s32 unused) {
+// Put the cursor on a door of the hall.
+void option_HallCursorSet(s32 sel, s32 unused) {
     s32 x;
     s32 y;
     s32 i;
@@ -929,14 +930,14 @@ void option_ItemScreenPosGet(s32 sel, s32 unused) {
 }
 
 s32 option_StickButtonsGet(s32);
-s32 option_RoomItemExec(s32, s32);
-s32 option_RoomMoveInput(s32, s32);
-void option_MenuCursorSet(s32, s32);
+s32 option_SoundRoomExec(s32, s32);
+s32 option_SoundRoomMove(s32, s32);
+void option_SoundRoomCursorSet(s32, s32);
 extern Vec option_Menu2ViewA[];
 extern Vec option_Menu2ViewB[];
 
-// Run the menu of the second screen and return the choice.
-s32 option_MenuLoop2(void) {
+// Let the player walk around the sound room and return the way out they chose.
+s32 option_SoundRoomRun(void) {
     Vec pos;
     Vec at;
     s32 btn;
@@ -949,18 +950,18 @@ s32 option_MenuLoop2(void) {
     option_HelpWinMesWait(0);
     option_HelpWinMesSet(0, 0x4E06);
     option_CursorDispOn(0);
-    option_MenuCursorSet(0, 0);
+    option_SoundRoomCursorSet(0, 0);
     while (TRUE) {
         btn = D_800D5558_main[0];
         btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
-            ret = option_RoomItemExec(sel, btn);
+            ret = option_SoundRoomExec(sel, btn);
             if (ret != -1) {
                 sel = ret;
                 break;
             }
         } else if (btn & 0xF00) {
-            sel = option_RoomMoveInput(sel, btn);
+            sel = option_SoundRoomMove(sel, btn);
         } else if (btn & 0x4000) {
             option_CursorDispOff(0);
             option_HelpWinDispOff(0);
@@ -989,34 +990,34 @@ s32 option_MenuLoop2(void) {
             option_HelpWinMesSet(0, 0x4E0B);
             option_CursorDispOn(0);
         }
-        option_MenuCursorSet(sel, btn);
+        option_SoundRoomCursorSet(sel, btn);
         HuPrcVSleep();
     }
     option_HelpWinKill(0);
     return sel;
 }
 
-s32 option_MenuLoop2(void);
-void option_Scene2Kill(void);
+s32 option_SoundRoomRun(void);
+void option_SoundRoomSceneKill(void);
 void option_RumbleStart(void);
 extern Vec option_Screen2ViewPos1;
 extern Vec option_Screen2ViewTarget1;
 extern Vec option_Screen2ViewPos2;
 extern Vec option_Screen2ViewTarget2;
 
-// Run the second screen.
-void option_MainProc2(void) {
+// Run the sound room until the player walks out by one of its two doors.
+void option_SoundRoomProc(void) {
     Vec pos;
     Vec at;
     s32 sel;
     s32 ret;
 
     Hu3DBGColorSet(0, 0x40, 0x40);
-    option_Scene2Create();
+    option_SoundRoomSceneCreate();
     HuAudSeqPlay(0x4A);
     WipeCreateIn(11, 16);
     HuPrcSleep(16);
-    sel = option_MenuLoop2();
+    sel = option_SoundRoomRun();
     option_CursorDispOff(0);
     switch (sel) {
         case 4:
@@ -1071,7 +1072,7 @@ void option_MainProc2(void) {
             break;
     }
     ret = sel;
-    option_Scene2Kill();
+    option_SoundRoomSceneKill();
     HuWinAllKill();
     omOvlKill();
     switch (ret) {
@@ -1099,8 +1100,8 @@ void option_MainProc2(void) {
     }
 }
 
-// Get the cursor position of an entry.
-void option_MenuCursorPosGetB(s32 mode, s32 *x, s32 *y) {
+// Get the cursor position of a thing in the sound room.
+void option_SoundRoomCursorPosGet(s32 mode, s32 *x, s32 *y) {
     s32 posX = 160;
     s32 posY = 120;
 
@@ -1146,8 +1147,8 @@ void option_HelpWinDispOff(s32 slot);
 void option_CursorDispOn(s32 slot);
 void option_HelpWinDispOn(s32 slot);
 
-// Handle moving between the places in the room.
-s32 option_RoomMoveInput(s32 mode, s32 btn) {
+// Move to the next thing in the sound room on left or right.
+s32 option_SoundRoomMove(s32 mode, s32 btn) {
     Vec pos;
     Vec at;
     s32 x;
@@ -1167,7 +1168,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 option_SceneModelDispOn(6);
                 option_SceneModelDispOn(7);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(2, &tx, &ty);
+                option_SoundRoomCursorPosGet(2, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E0A);
             } else if (btn & 0x100) {
@@ -1179,7 +1180,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 option_SceneModelDispOn(6);
                 option_SceneModelDispOn(7);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(3, &tx, &ty);
+                option_SoundRoomCursorPosGet(3, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E09);
             }
@@ -1194,7 +1195,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 option_CursorDispOff(0);
                 option_HelpWinDispOff(0);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(4, &tx, &ty);
+                option_SoundRoomCursorPosGet(4, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
                 option_CursorDispOn(0);
@@ -1207,7 +1208,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 HuVecCopy3F(&at, &p[1]);
                 option_CameraArcStartA(&pos, &at, 8);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(0, &tx, &ty);
+                option_SoundRoomCursorPosGet(0, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E06);
                 option_SceneModelDispOff(6);
@@ -1222,7 +1223,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 HuVecCopy3F(&at, &p[1]);
                 option_CameraArcStartA(&pos, &at, 8);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(0, &tx, &ty);
+                option_SoundRoomCursorPosGet(0, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E06);
                 option_SceneModelDispOff(6);
@@ -1236,7 +1237,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 option_CursorDispOff(0);
                 option_HelpWinDispOff(0);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(5, &tx, &ty);
+                option_SoundRoomCursorPosGet(5, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
                 option_CursorDispOn(0);
@@ -1252,7 +1253,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 HuVecCopy3F(&at, &p[11]);
                 option_CameraArcStartA(&pos, &at, 8);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(5, &tx, &ty);
+                option_SoundRoomCursorPosGet(5, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E0B);
             } else if (btn & 0x100) {
@@ -1264,7 +1265,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 option_CursorDispOff(0);
                 option_HelpWinDispOff(0);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(2, &tx, &ty);
+                option_SoundRoomCursorPosGet(2, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
                 option_CursorDispOn(0);
@@ -1282,7 +1283,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 option_CursorDispOff(0);
                 option_HelpWinDispOff(0);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(3, &tx, &ty);
+                option_SoundRoomCursorPosGet(3, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
                 option_CursorDispOn(0);
@@ -1295,7 +1296,7 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
                 HuVecCopy3F(&at, &p[9]);
                 option_CameraArcStartA(&pos, &at, 8);
                 option_CursorPosGet(0, &x, &y);
-                option_MenuCursorPosGetB(4, &tx, &ty);
+                option_SoundRoomCursorPosGet(4, &tx, &ty);
                 option_SprMove(0, x, y, tx, ty, 8);
                 option_HelpWinMesSet(0, 0x4E0B);
             }
@@ -1307,15 +1308,16 @@ s32 option_RoomMoveInput(s32 mode, s32 btn) {
 void RepeatVibrator(s32, s32, s32, s32);
 void SLWriteCommonBlock(void);
 s16 option_SceneModelIdGet(s32);
-void option_ListMenuA(void);
-void option_ListMenuB(void);
+void option_VoiceTestRun(void);
+void option_MusicTestRun(void);
 extern Vec option_RoomItemView1[2];
 extern Vec option_RoomItemView2[2];
 extern Vec option_RoomItemView3[2];
 extern Vec option_RoomItemView4[2];
 
-// Carry out the chosen item.
-s32 option_RoomItemExec(s32 item, s32 btn) {
+// Use what the cursor is on: the sound setting (probably stereo or mono), the voice test, the
+// music test or a way out. Returns -1 to stay in the room.
+s32 option_SoundRoomExec(s32 item, s32 btn) {
     s32 ret = -1;
     s32 sel;
     s16 model;
@@ -1395,7 +1397,7 @@ s32 option_RoomItemExec(s32 item, s32 btn) {
                         option_SceneModelAttrSet(4, 2);
                     }
                 }
-                option_MenuCursorSet(item, 0);
+                option_SoundRoomCursorSet(item, 0);
             } while (sel == 0);
             option_HelpWinMesSet(0, 0x4E06);
             {
@@ -1419,7 +1421,7 @@ s32 option_RoomItemExec(s32 item, s32 btn) {
             option_SceneModelMotionWait(2);
             option_HelpWinDispOff(0);
             HuAudSeqVolSet(0x60);
-            option_ListMenuA();
+            option_VoiceTestRun();
             HuAudSeqVolSet(0x7F);
             option_CameraPanStart(&option_RoomItemView2[0], &option_RoomItemView2[1], 8);
             option_SceneModelFrameSet(2, 0x28);
@@ -1441,7 +1443,7 @@ s32 option_RoomItemExec(s32 item, s32 btn) {
             option_SceneModelMotionSet(3, 7);
             option_SceneModelAttrSet(3, 0);
             option_SceneModelMotionWait(3);
-            option_ListMenuB();
+            option_MusicTestRun();
             HuAudSeqPlay(0x4A);
             option_CameraPanStart(&option_RoomItemView4[0], &option_RoomItemView4[1], 8);
             option_SceneModelFrameSet(3, 0x28);
@@ -1475,12 +1477,12 @@ s32 option_RoomItemExec(s32 item, s32 btn) {
     return ret;
 }
 
-// Put the cursor on an entry.
-void option_MenuCursorSet(s32 item, s32 btn) {
+// Put the cursor on a thing in the sound room.
+void option_SoundRoomCursorSet(s32 item, s32 btn) {
     s32 x;
     s32 y;
 
-    option_MenuCursorPosGetB(item, &x, &y);
+    option_SoundRoomCursorPosGet(item, &x, &y);
     option_CursorHomeSet(0, x, y);
     option_CursorBob(0);
 }
@@ -1492,8 +1494,8 @@ extern Vec option_StateItemPos1;
 extern Vec option_StateItemPos2;
 extern Vec option_StateItemPos3;
 
-// Handle left and right presses between three states.
-s32 option_RoomStateInput(s32 state, s32 btn) {
+// Move to the next thing in the records room on left or right.
+s32 option_RecordRoomMove(s32 state, s32 btn) {
     Vec from;
     Vec to;
     Vec base;
@@ -1588,12 +1590,13 @@ s32 option_RoomStateInput(s32 state, s32 btn) {
     return state;
 }
 
-void option_RecordPagesA(s32, s16, s16);
-void option_RecordPagesB(s32, s16, s16);
+void option_BoardWinsShow(s32, s16, s16);
+void option_DuelWinsShow(s32, s16, s16);
 s16 option_SceneModelIdGet(s32);
 
-// Play the animation of the chosen action.
-s32 option_RoomActionExec(s32 sel, s32 btn) {
+// Use what the cursor is on: the board or duel win counts, the mini-game records or the exit.
+// Returns -1 to stay in the room.
+s32 option_RecordRoomExec(s32 sel, s32 btn) {
     Vec pos;
     Vec target;
     s16 model;
@@ -1619,14 +1622,14 @@ s32 option_RoomActionExec(s32 sel, s32 btn) {
                 option_CameraPanStart(&pos, &target, 0x14);
                 option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                option_RecordPagesA(0xE002E, 0xA0, 0x78);
+                option_BoardWinsShow(0xE002E, 0xA0, 0x78);
             } else if (res == 1) {
                 HuVecCopyXYZ(&pos, -195.0f, 160.0f, -595.0f);
                 HuVecCopyXYZ(&target, -195.0f, 160.0f, -680.0f);
                 option_CameraPanStart(&pos, &target, 0x14);
                 option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                option_RecordPagesB(0xE002E, 0xA0, 0x78);
+                option_DuelWinsShow(0xE002E, 0xA0, 0x78);
             }
             option_HelpWinMesSet(0, 0x4E10);
             option_CameraPanStart(&option_StateCamera1[0], &option_StateCamera1[1], 0x1E);
@@ -1655,7 +1658,7 @@ s32 option_RoomActionExec(s32 sel, s32 btn) {
                 option_CameraPanStart(&pos, &target, 0x14);
                 option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                option_RecordPageShow(0xE002D, 0xA0, 0x78);
+                option_MgRecordShow(0xE002D, 0xA0, 0x78);
             }
             option_HelpWinMesSet(0, 0x4E0E);
             option_CameraPanStart(&option_StateCamera2[0], &option_StateCamera2[1], 0x1E);
@@ -1701,8 +1704,8 @@ s32 option_RoomActionExec(s32 sel, s32 btn) {
     return ret;
 }
 
-// Get the cursor position for a view.
-void option_ViewCursorPosGet(s32 mode, s32 btn) {
+// Put the cursor on a thing in the records room.
+void option_RecordRoomCursorSet(s32 mode, s32 btn) {
     s32 x;
     s32 y;
     Vec *p;
@@ -1732,8 +1735,8 @@ end:
 s32 option_StickButtonsGet(s32);
 extern Vec option_Menu3View[];
 
-// Run the menu of the third screen and return the choice.
-s32 option_MenuLoop3(void) {
+// Let the player move around the records room until they choose to leave.
+s32 option_RecordRoomRun(void) {
     s32 x;
     s32 y;
     s32 btn;
@@ -1749,18 +1752,18 @@ s32 option_MenuLoop3(void) {
     option_ScreenPosGet(option_StateItemPos1.x, option_StateItemPos1.y, option_StateItemPos1.z, &x, &y);
     option_SprPosSetB(0, x, y);
     option_CursorDispOn(0);
-    option_ViewCursorPosGet(1, 0);
+    option_RecordRoomCursorSet(1, 0);
     while (TRUE) {
         btn = D_800D5558_main[0];
         btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
-            ret = option_RoomActionExec(sel, btn);
+            ret = option_RecordRoomExec(sel, btn);
             if (ret != -1) {
                 sel = ret;
                 break;
             }
         } else if (btn & 0xF00) {
-            sel = option_RoomStateInput(sel, btn);
+            sel = option_RecordRoomMove(sel, btn);
         } else if (btn & 0x4000) {
             option_CursorDispOff(0);
             option_HelpWinDispOff(0);
@@ -1784,34 +1787,34 @@ s32 option_MenuLoop3(void) {
             option_HelpWinMesSet(0, 0x4E12);
             option_CursorDispOn(0);
         }
-        option_ViewCursorPosGet(sel, btn);
+        option_RecordRoomCursorSet(sel, btn);
         HuPrcVSleep();
     }
     option_HelpWinKill(0);
     return sel;
 }
 
-s32 option_MenuLoop3(void);
-void option_Scene3Create(void);
-void option_Scene3Kill(void);
+s32 option_RecordRoomRun(void);
+void option_RecordRoomSceneCreate(void);
+void option_RecordRoomSceneKill(void);
 void option_RumbleStart(void);
 omObjData *option_CameraPanStart(Vec *, Vec *, s32);
 extern Vec option_Screen3ViewPos1;
 extern Vec option_Screen3ViewTarget1;
 
-// Run the third screen.
-void option_MainProc3(void) {
+// Run the records room until the player leaves.
+void option_RecordRoomProc(void) {
     Vec pos;
     Vec at;
     s32 sel;
     s32 ret;
 
     Hu3DBGColorSet(0, 0x40, 0x40);
-    option_Scene3Create();
+    option_RecordRoomSceneCreate();
     HuAudSeqVolSet(0x60);
     WipeCreateIn(11, 16);
     HuPrcSleep(16);
-    sel = option_MenuLoop3();
+    sel = option_RecordRoomRun();
     option_CursorDispOff(0);
     switch (sel) {
         case 3:
@@ -1847,7 +1850,7 @@ void option_MainProc3(void) {
             ret = sel;
             break;
     }
-    option_Scene3Kill();
+    option_RecordRoomSceneKill();
     HuWinAllKill();
     omOvlKill();
     switch (ret) {
@@ -1864,11 +1867,11 @@ void option_MainProc3(void) {
     }
 }
 
-extern s32 option_RecordsAChrs[8];
-extern OptWinRect option_RecordsAWinRects[6];
-const OptRecPageMsgs option_RecordsAMesIds = { { 20482, 20483, 20484, 20485, 20486, 20487 } };
-// Page through the first set of records.
-void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
+extern s32 option_BoardWinsChrs[8];
+extern OptWinRect option_BoardWinsWinRects[6];
+const OptRecPageMsgs option_BoardWinsMesIds = { { 20482, 20483, 20484, 20485, 20486, 20487 } };
+// Show how often each character has won on each board, one board to a page.
+void option_BoardWinsShow(s32 dataNum, s16 centerX, s16 y) {
     s16 win[12];
     s16 icon[8];
     s16 digit[16];
@@ -1878,7 +1881,7 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
     s16 iconSpr;
     s16 digitSpr;
     s32 sel = 0;
-    OptRecPageMsgs msgs = option_RecordsAMesIds;
+    OptRecPageMsgs msgs = option_BoardWinsMesIds;
     char buf[8];
     s32 page;
     s16 i;
@@ -1897,24 +1900,24 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
     HuPrcSleep(3);
     spr = espFileLoad(dataNum);
     esp = InitEspriteSlot(spr, 0, 1);
-    espPosSet(esp, arg1, y);
+    espPosSet(esp, centerX, y);
     espPriSet(esp, 0x8000);
     espScaleSet(esp, 0.0f, 0.0f);
     iconSpr = espFileLoad(0x1F0004);
     for (i = 0; i < 8; i++) {
         icon[i] = InitEspriteSlot(iconSpr, 0, 1);
-        espPosSet(icon[i], arg1 + i * 24 - 84, y + 12);
+        espPosSet(icon[i], centerX + i * 24 - 84, y + 12);
         espPriSet(icon[i], 0x8000);
         espScaleSet(icon[i], 1.0f, 1.0f);
         espAnimTypeSet(icon[i], 1);
-        espAnimFrameSet(icon[i], (u16)option_RecordsAChrs[i], 0);
+        espAnimFrameSet(icon[i], (u16)option_BoardWinsChrs[i], 0);
         espDispOff(icon[i]);
     }
     digitSpr = espFileLoad(0x1F0007);
     for (i = 0; i < 8; i++) {
         digit[i * 2] = InitEspriteSlot(digitSpr, 0, 1);
         digit[i * 2 + 1] = InitEspriteSlot(digitSpr, 0, 1);
-        x = arg1 + (s16)(i * 24 - 96);
+        x = centerX + (s16)(i * 24 - 96);
         espPosSet(digit[i * 2], x + 8, y + 26);
         espPosSet(digit[i * 2 + 1], x + 16, y + 26);
         espPriSet(digit[i * 2], 0x8000);
@@ -1923,11 +1926,11 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
         espScaleSet(digit[i * 2 + 1], 1.0f, 1.0f);
         espAnimTypeSet(digit[i * 2], 1);
         espAnimTypeSet(digit[i * 2 + 1], 1);
-        tens = (u8)(GwCommon.unk1F[page].count[option_RecordsAChrs[i]] / 10);
+        tens = (u8)(GwCommon.unk1F[page].count[option_BoardWinsChrs[i]] / 10);
         if (tens >= 10) {
             tens = 9;
         }
-        ones = (u8)(GwCommon.unk1F[page].count[option_RecordsAChrs[i]] % 10);
+        ones = (u8)(GwCommon.unk1F[page].count[option_BoardWinsChrs[i]] % 10);
         espAnimFrameSet(digit[i * 2], (u16)tens, 0);
         espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
         espDispOff(digit[i * 2]);
@@ -1942,19 +1945,19 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
         espScaleSet(esp, s, sindf(f * 9.0f));
         HuPrcVSleep();
     }
-    x0 = arg1 - 104;
+    x0 = centerX - 104;
     y0 = y - 71;
     while (TRUE) {
         n = 0;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsAWinRects[n].x, y0 + option_RecordsAWinRects[n].y, option_RecordsAWinRects[n].w, option_RecordsAWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_BoardWinsWinRects[n].x, y0 + option_BoardWinsWinRects[n].y, option_BoardWinsWinRects[n].w, option_BoardWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5000, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsAWinRects[n].x, y0 + option_RecordsAWinRects[n].y, option_RecordsAWinRects[n].w, option_RecordsAWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_BoardWinsWinRects[n].x, y0 + option_BoardWinsWinRects[n].y, option_BoardWinsWinRects[n].w, option_BoardWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], msgs.v[page], -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsAWinRects[n].x, y0 + option_RecordsAWinRects[n].y, option_RecordsAWinRects[n].w, option_RecordsAWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_BoardWinsWinRects[n].x, y0 + option_BoardWinsWinRects[n].y, option_BoardWinsWinRects[n].w, option_BoardWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         tens = GwCommon.unk1F[page].total;
         if (tens >= 100) {
@@ -1964,21 +1967,21 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
         HuWinInsertMesSet(win[n], (u32)buf, 0);
         HuWinMesSet(win[n], 0x500E, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsAWinRects[n].x, y0 + option_RecordsAWinRects[n].y, option_RecordsAWinRects[n].w, option_RecordsAWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_BoardWinsWinRects[n].x, y0 + option_BoardWinsWinRects[n].y, option_BoardWinsWinRects[n].w, option_BoardWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x500F, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsAWinRects[n].x, y0 + option_RecordsAWinRects[n].y, option_RecordsAWinRects[n].w, option_RecordsAWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_BoardWinsWinRects[n].x, y0 + option_BoardWinsWinRects[n].y, option_BoardWinsWinRects[n].w, option_BoardWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5010, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsAWinRects[n].x, y0 + option_RecordsAWinRects[n].y, option_RecordsAWinRects[n].w, option_RecordsAWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_BoardWinsWinRects[n].x, y0 + option_BoardWinsWinRects[n].y, option_BoardWinsWinRects[n].w, option_BoardWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5011, -1, -1);
         n++;
         for (i = 0; i < 4; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordsAWinRects[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_BoardWinsWinRects[i].y + 9.0f);
             HuWinDispOn(cur);
             HuAudFXPlay(0x2E8);
             for (j = 1; j < 4; j++) {
@@ -1992,16 +1995,16 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
         HuWinDispOn(cur);
         HuAudFXPlay(0x2E8);
         for (j = 1; j < 4; j++) {
-            HuWinPosSet(cur, arg1, y + 10);
+            HuWinPosSet(cur, centerX, y + 10);
             HuWinBGTPLvlSet(cur, (1.0f - j / 3.0f) * 256.0f);
             HuPrcVSleep();
         }
         for (i = 0; i < 8; i++) {
-            tens = (u8)(GwCommon.unk1F[page].count[option_RecordsAChrs[i]] / 10);
+            tens = (u8)(GwCommon.unk1F[page].count[option_BoardWinsChrs[i]] / 10);
             if (tens >= 10) {
                 tens = 9;
             }
-            ones = (u8)(GwCommon.unk1F[page].count[option_RecordsAChrs[i]] % 10);
+            ones = (u8)(GwCommon.unk1F[page].count[option_BoardWinsChrs[i]] % 10);
             espAnimFrameSet(digit[i * 2], (u16)tens, 0);
             espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
             espAnimTypeSet(digit[i * 2], 1);
@@ -2016,14 +2019,14 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
         HuWinDispOn(cur);
         HuAudFXPlay(0x2E8);
         for (j = 1; j < 4; j++) {
-            HuWinPosSet(cur, arg1, y + 25);
+            HuWinPosSet(cur, centerX, y + 25);
             HuWinBGTPLvlSet(cur, (1.0f - j / 3.0f) * 256.0f);
             HuPrcVSleep();
         }
         HuWinDispOff(cur);
         for (i = 4; i < n; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordsAWinRects[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_BoardWinsWinRects[i].y + 9.0f);
             HuWinDispOn(cur);
             HuAudFXPlay(0x2E8);
             for (j = 1; j < 4; j++) {
@@ -2095,8 +2098,8 @@ void option_RecordPagesA(s32 dataNum, s16 arg1, s16 y) {
     HuSprKill(spr);
 }
 
-// Page through the second set of records.
-void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
+// Show how often each character has won on each duel map, one map to a page.
+void option_DuelWinsShow(s32 dataNum, s16 centerX, s16 y) {
     s16 win[12];
     s16 icon[8];
     s16 digit[16];
@@ -2106,7 +2109,7 @@ void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
     s16 iconSpr;
     s16 digitSpr;
     s32 sel = 0;
-    OptRecPageMsgs msgs = option_RecordsBMesIds;
+    OptRecPageMsgs msgs = option_DuelWinsMesIds;
     char buf[8];
     s32 page = 0;
     s16 i;
@@ -2124,24 +2127,24 @@ void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
     HuPrcSleep(3);
     spr = espFileLoad(dataNum);
     esp = InitEspriteSlot(spr, 0, 1);
-    espPosSet(esp, arg1, y);
+    espPosSet(esp, centerX, y);
     espPriSet(esp, 0x8000);
     espScaleSet(esp, 0.0f, 0.0f);
     iconSpr = espFileLoad(0x1F0004);
     for (i = 0; i < 8; i++) {
         icon[i] = InitEspriteSlot(iconSpr, 0, 1);
-        espPosSet(icon[i], arg1 + i * 24 - 84, y + 12);
+        espPosSet(icon[i], centerX + i * 24 - 84, y + 12);
         espPriSet(icon[i], 0x8000);
         espScaleSet(icon[i], 1.0f, 1.0f);
         espAnimTypeSet(icon[i], 1);
-        espAnimFrameSet(icon[i], (u16)option_RecordsBChrs[i], 0);
+        espAnimFrameSet(icon[i], (u16)option_DuelWinsChrs[i], 0);
         espDispOff(icon[i]);
     }
     digitSpr = espFileLoad(0x1F0007);
     for (i = 0; i < 8; i++) {
         digit[i * 2] = InitEspriteSlot(digitSpr, 0, 1);
         digit[i * 2 + 1] = InitEspriteSlot(digitSpr, 0, 1);
-        x = arg1 + (s16)(i * 24 - 96);
+        x = centerX + (s16)(i * 24 - 96);
         espPosSet(digit[i * 2], x + 8, y + 26);
         espPosSet(digit[i * 2 + 1], x + 16, y + 26);
         espPriSet(digit[i * 2], 0x8000);
@@ -2150,11 +2153,11 @@ void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
         espScaleSet(digit[i * 2 + 1], 1.0f, 1.0f);
         espAnimTypeSet(digit[i * 2], 1);
         espAnimTypeSet(digit[i * 2 + 1], 1);
-        tens = (u8)(GwCommon.unk55[page].count[option_RecordsBChrs[i]] / 10);
+        tens = (u8)(GwCommon.unk55[page].count[option_DuelWinsChrs[i]] / 10);
         if (tens >= 10) {
             tens = 9;
         }
-        ones = (u8)(GwCommon.unk55[page].count[option_RecordsBChrs[i]] % 10);
+        ones = (u8)(GwCommon.unk55[page].count[option_DuelWinsChrs[i]] % 10);
         espAnimFrameSet(digit[i * 2], (u16)tens, 0);
         espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
         espDispOff(digit[i * 2]);
@@ -2169,19 +2172,19 @@ void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
         espScaleSet(esp, s, sindf(f * 9.0f));
         HuPrcVSleep();
     }
-    x0 = arg1 - 104;
+    x0 = centerX - 104;
     y0 = y - 71;
     while (TRUE) {
         n = 0;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsBWinRects[n].x, y0 + option_RecordsBWinRects[n].y, option_RecordsBWinRects[n].w, option_RecordsBWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_DuelWinsWinRects[n].x, y0 + option_DuelWinsWinRects[n].y, option_DuelWinsWinRects[n].w, option_DuelWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5001, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsBWinRects[n].x, y0 + option_RecordsBWinRects[n].y, option_RecordsBWinRects[n].w, option_RecordsBWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_DuelWinsWinRects[n].x, y0 + option_DuelWinsWinRects[n].y, option_DuelWinsWinRects[n].w, option_DuelWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], msgs.v[page], -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsBWinRects[n].x, y0 + option_RecordsBWinRects[n].y, option_RecordsBWinRects[n].w, option_RecordsBWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_DuelWinsWinRects[n].x, y0 + option_DuelWinsWinRects[n].y, option_DuelWinsWinRects[n].w, option_DuelWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         tens = GwCommon.unk55[page].total;
         if (tens >= 100) {
@@ -2191,21 +2194,21 @@ void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
         HuWinInsertMesSet(win[n], (u32)buf, 0);
         HuWinMesSet(win[n], 0x500E, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsBWinRects[n].x, y0 + option_RecordsBWinRects[n].y, option_RecordsBWinRects[n].w, option_RecordsBWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_DuelWinsWinRects[n].x, y0 + option_DuelWinsWinRects[n].y, option_DuelWinsWinRects[n].w, option_DuelWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x500F, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsBWinRects[n].x, y0 + option_RecordsBWinRects[n].y, option_RecordsBWinRects[n].w, option_RecordsBWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_DuelWinsWinRects[n].x, y0 + option_DuelWinsWinRects[n].y, option_DuelWinsWinRects[n].w, option_DuelWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5010, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordsBWinRects[n].x, y0 + option_RecordsBWinRects[n].y, option_RecordsBWinRects[n].w, option_RecordsBWinRects[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_DuelWinsWinRects[n].x, y0 + option_DuelWinsWinRects[n].y, option_DuelWinsWinRects[n].w, option_DuelWinsWinRects[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5011, -1, -1);
         n++;
         for (i = 0; i < 4; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordsBWinRects[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_DuelWinsWinRects[i].y + 9.0f);
             HuAudFXPlay(0x2E8);
             HuWinDispOn(cur);
             for (j = 1; j < 4; j++) {
@@ -2219,16 +2222,16 @@ void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
         HuWinDispOn(cur);
         HuAudFXPlay(0x2E8);
         for (j = 1; j < 4; j++) {
-            HuWinPosSet(cur, arg1, y + 10);
+            HuWinPosSet(cur, centerX, y + 10);
             HuWinBGTPLvlSet(cur, (1.0f - j / 3.0f) * 256.0f);
             HuPrcVSleep();
         }
         for (i = 0; i < 8; i++) {
-            tens = (u8)(GwCommon.unk55[page].count[option_RecordsBChrs[i]] / 10);
+            tens = (u8)(GwCommon.unk55[page].count[option_DuelWinsChrs[i]] / 10);
             if (tens >= 10) {
                 tens = 9;
             }
-            ones = (u8)(GwCommon.unk55[page].count[option_RecordsBChrs[i]] % 10);
+            ones = (u8)(GwCommon.unk55[page].count[option_DuelWinsChrs[i]] % 10);
             espAnimFrameSet(digit[i * 2], (u16)tens, 0);
             espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
             espAnimTypeSet(digit[i * 2], 1);
@@ -2243,14 +2246,14 @@ void option_RecordPagesB(s32 dataNum, s16 arg1, s16 y) {
         HuAudFXPlay(0x2E8);
         HuWinDispOn(cur);
         for (j = 1; j < 4; j++) {
-            HuWinPosSet(cur, arg1, y + 25);
+            HuWinPosSet(cur, centerX, y + 25);
             HuWinBGTPLvlSet(cur, (1.0f - j / 3.0f) * 256.0f);
             HuPrcVSleep();
         }
         HuWinDispOff(cur);
         for (i = 4; i < n; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordsBWinRects[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_DuelWinsWinRects[i].y + 9.0f);
             HuWinDispOn(cur);
             HuAudFXPlay(0x2E8);
             for (j = 1; j < 4; j++) {
@@ -2362,7 +2365,7 @@ typedef struct MusicTestTable {
 extern const MusicTestTable option_MusicTestList;
 extern u16 D_800D1244_main;
 void option_CursorSlide(s32, s32, s32, s32, s32);
-s32 option_MinigameCount(void);
+s32 option_MgMusicUnlockCheck(void);
 s32 option_ButtonsGet(s32 pad);
 s16 option_SceneModelIdGet(s32 slot);
 typedef struct SoundTestTable {
@@ -2374,8 +2377,8 @@ s32 option_VoiceCheck(void);
 omObjData *option_VoicePlay(s32 arg);
 s32 MgStoryRankTotalGet(s32);
 
-// Run the first scrolling list.
-void option_ListMenuA(void) {
+// Run the voice and sound effect test: left and right turn the page and A plays the line.
+void option_VoiceTestRun(void) {
     s16 win[13];
     SoundTestTable tbl;
     s16 titleWin;
@@ -2559,8 +2562,8 @@ void option_ListMenuA(void) {
     option_CursorDispOff(2);
 }
 
-// Run the second scrolling list.
-void option_ListMenuB(void) {
+// Run the music test: left and right turn the page and A plays the track.
+void option_MusicTestRun(void) {
     s16 win[13];
     MusicTestTable tbl;
     s16 titleWin;
@@ -2589,7 +2592,7 @@ void option_ListMenuB(void) {
     HuWinMesColSet(titleWin, 0);
     HuWinMesSet(titleWin, 0x5D01, -1, -1);
     HuWinDispOn(titleWin);
-    if (option_MinigameCount() != 0) {
+    if (option_MgMusicUnlockCheck() != 0) {
         tbl.page[2].entry[1].msg = 0x5D15;
         tbl.page[2].entry[1].fx = 0x4C;
     }
@@ -2800,7 +2803,7 @@ void option_FollowStart(s32 i, s32 model) {
     obj->work[0] = i;
 }
 
-const OptRecPageMsgs option_RecordsBMesIds = { { 20488, 20489, 20490, 20491, 20492, 20493 } };
+const OptRecPageMsgs option_DuelWinsMesIds = { { 20488, 20489, 20490, 20491, 20492, 20493 } };
 
 const SoundTestTable option_SoundTestList = {
     {
@@ -3300,8 +3303,9 @@ typedef struct OptMgEntry {
 } OptMgEntry;
 extern OptMgEntry minigameInfoTbl[];
 
-// Count the unlocked minigames of each type.
-s32 option_MinigameCount(void) {
+// Return 1 if at least three mini-games of one type (0 to 4) are unlocked. The music test uses
+// it to add a track.
+s32 option_MgMusicUnlockCheck(void) {
     s16 cnt[9];
     s16 i;
     s32 id;

@@ -57,7 +57,7 @@ extern s16 mgmode_PlayerMenuWin;
 void mgmode_SprSetKill(s32);
 
 extern s16 mgmode_TypeModels[];
-extern Vec mgmode_MonitorUvs[][25];
+extern Vec mgmode_MonitorSlotPos[][25];
 
 void mgmode_ExitUpdate(omObjData *);
 extern u8 mgmode_ExitRequestF;
@@ -92,7 +92,7 @@ void mgmode_BattleSetup(void);
 s32 mgmode_GoalCheck(void);
 void mgmode_SeriesSetup(void);
 void mgmode_CursorProc(void);
-void mgmode_FlagsRestore(void);
+void mgmode_CommonSave(void);
 void mgmode_DepthClear(Gfx **);
 void mgmode_ExitWatch(omObjData *);
 
@@ -170,7 +170,7 @@ void mgmode_SceneSetup(void) {
             }
         }
         if (i != 10) {
-            mgmode_FlagsRestore();
+            mgmode_CommonSave();
         }
     }
     for (i = 0; i < 10; i++) {
@@ -237,12 +237,12 @@ extern s16 mgmode_Models[];
 extern s16 mgmode_ExitEventNo;
 extern u8 mgmode_ViewNo;
 extern s16 mgmode_ExitOvlNo;
-extern u8 mgmode_FlagsSavedF;
+extern u8 mgmode_SaveRequestF;
 void mgmode_ModelsCreate(void *);
-void mgmode_ModelsAttach(void);
+void mgmode_RoomModelsSetup(void);
 void mgmode_FloatModelProc(void);
 s16 mgmode_UnlockNewsShow(void);
-void mgmode_CoinTotalSay(s32);
+void mgmode_FreePlayMenuRun(s32);
 void mgmode_TypeMenuOpen(void);
 void mgmode_ViewSet(s32);
 void mgmode_ViewMove(s32, s32, s32, s32);
@@ -266,7 +266,7 @@ void mgmode_SceneStart(void) {
 
     mgmode_Views = mgmode_RoomViews;
     mgmode_ModelsCreate(mgmode_RoomModelPoses);
-    mgmode_ModelsAttach();
+    mgmode_RoomModelsSetup();
     WipeCreateIn(11, 16);
     omAddPrcObj(mgmode_FloatModelProc, 0x3FF6, 0x1000, 0);
     HuWinMesRangeSizeGet(size, 0x5700, 0x570A);
@@ -331,7 +331,7 @@ void mgmode_SceneStart(void) {
         mgmode_UnlockNewsShow();
         if (omovlevtno == 0 && _CheckFlag(0x11) == 0) {
             _SetFlag(0x11);
-            mgmode_FlagsSavedF = 1;
+            mgmode_SaveRequestF = 1;
             if (mgmode_TypeCounts[0] + mgmode_TypeCounts[1] + mgmode_TypeCounts[2] + mgmode_TypeCounts[3] +
                     mgmode_TypeCounts[4] + mgmode_TypeCounts[5] + mgmode_TypeCounts[7] <
                 0x43) {
@@ -379,7 +379,7 @@ void mgmode_SceneStart(void) {
                     mgmode_CursorDispSet(0);
                     Hu3DMotionShiftSet(mgmode_Models[15], mgmode_RoomModelMotions[1], 0, 8, 2);
                     HuWinPortraitClose(mgmode_MesWin, 0);
-                    mgmode_CoinTotalSay(0);
+                    mgmode_FreePlayMenuRun(0);
                     Hu3DMotionShiftSet(mgmode_Models[15], mgmode_RoomModelMotions[0], 0, 8, 2);
                 } else if (D_800C9520_main[mgmode_ControllerNo] & 0x200) {
                     HuAudFXPlay(1);
@@ -525,7 +525,7 @@ void mgmode_SceneStart(void) {
                         mgmode_ViewMove(0x10, 20, 1, -1);
                         mgmode_ExitType = 0x80;
                         mgmode_ExitRequestF = 1;
-                        mgmode_FlagsSavedF = 1;
+                        mgmode_SaveRequestF = 1;
                         while (1) {
                             HuPrcVSleep();
                         }
@@ -634,7 +634,7 @@ s16 mgmode_UnlockNewsShow(void) {
     }
     HuWinPortraitClose(win, 0);
     HuWinKill(win);
-    mgmode_FlagsRestore();
+    mgmode_CommonSave();
     return count;
 }
 
@@ -691,8 +691,9 @@ typedef struct MgBoardPart {
     char pad30[0x38];
 } MgBoardPart;
 
-// Attach the extra models to their parts and set them up.
-void mgmode_ModelsAttach(void) {
+// Set up the room's textures and book animation, and find where each mini-game picture is on
+// the monitors: the centers of their faces, sorted left to right.
+void mgmode_RoomModelsSetup(void) {
     s16 order[20];
     Vec tmp;
     HmfData *hmf;
@@ -732,17 +733,17 @@ void mgmode_ModelsAttach(void) {
                 y += vtx[face->idx[j]].v.ob[1];
                 z += vtx[face->idx[j]].v.ob[2];
             }
-            mgmode_MonitorUvs[i][k].x = x / face->n;
-            mgmode_MonitorUvs[i][k].y = y / face->n;
-            mgmode_MonitorUvs[i][k].z = z / face->n;
+            mgmode_MonitorSlotPos[i][k].x = x / face->n;
+            mgmode_MonitorSlotPos[i][k].y = y / face->n;
+            mgmode_MonitorSlotPos[i][k].z = z / face->n;
             order[k] = k;
         }
         for (j = n - 1; j >= 0; j--) {
             for (f = 0; f < j; f++) {
-                if (mgmode_MonitorUvs[i][f].x > mgmode_MonitorUvs[i][f + 1].x) {
-                    tmp = mgmode_MonitorUvs[i][f];
-                    mgmode_MonitorUvs[i][f] = mgmode_MonitorUvs[i][f + 1];
-                    mgmode_MonitorUvs[i][f + 1] = tmp;
+                if (mgmode_MonitorSlotPos[i][f].x > mgmode_MonitorSlotPos[i][f + 1].x) {
+                    tmp = mgmode_MonitorSlotPos[i][f];
+                    mgmode_MonitorSlotPos[i][f] = mgmode_MonitorSlotPos[i][f + 1];
+                    mgmode_MonitorSlotPos[i][f + 1] = tmp;
                     t = order[f];
                     order[f] = order[f + 1];
                     order[f + 1] = t;
@@ -775,8 +776,8 @@ void mgmode_ModelsAttach(void) {
     Hu3DModelDynamicFree(model);
 }
 
-// Show a list of ten mini-game records.
-void mgmode_RecordListShow(s32 arg0, s16 arg1, s16 arg2) {
+// Show a list of ten mini-game records until A or B is pressed.
+void mgmode_RecordListShow(s32 dataNum, s16 centerX, s16 centerY) {
     s16 win[10];
     u8 buf0[32];
     u8 buf1[32];
@@ -797,14 +798,14 @@ void mgmode_RecordListShow(s32 arg0, s16 arg1, s16 arg2) {
     f32 s;
 
     HuPrcSleep(3);
-    spr = espFileLoad(arg0);
+    spr = espFileLoad(dataNum);
     esp = InitEspriteSlot(spr, 0, 1);
-    espPosSet(esp, arg1, arg2);
+    espPosSet(esp, centerX, centerY);
     espPriSet(esp, 0x8000);
     espScaleSet(esp, 0.0f, 0.0f);
     for (i = 0; i < 10; i++) {
         y = i * 14 - 71;
-        win[i] = HuWinPortraitCreate(-1, arg1 - 104, arg2 + y, 0xD5, 0x14, 0);
+        win[i] = HuWinPortraitCreate(-1, centerX - 104, centerY + y, 0xD5, 0x14, 0);
         HuWinBGTPLvlSet(win[i], 0);
     }
     cur = HuWinPortraitCreate(-1, 0, 0, 0xD2, 0xE, 1);
@@ -889,7 +890,7 @@ void mgmode_RecordListShow(s32 arg0, s16 arg1, s16 arg2) {
         } else {
             HuWinMesSet(win[i], 0x4500, -1, -1);
         }
-        HuWinPosSet(cur, arg1, arg2 + (y2 = i * 14 - 62));
+        HuWinPosSet(cur, centerX, centerY + (y2 = i * 14 - 62));
         HuWinDispOn(cur);
         HuAudFXPlay(0x2E8);
         for (j = 1; j < 4; j++) {
@@ -917,8 +918,9 @@ void mgmode_RecordListShow(s32 arg0, s16 arg1, s16 arg2) {
     HuSprKill(spr);
 }
 
-// Show how many mini-games there are in all.
-void mgmode_CoinTotalSay(s32 arg0) {
+// Say how many mini-games are unlocked (left out if skipCount is not 0), then run the choice
+// between picking a mini-game by type and looking at the records.
+void mgmode_FreePlayMenuRun(s32 skipCount) {
     s16 sum;
     s16 ret;
     s16 i;
@@ -931,7 +933,7 @@ void mgmode_CoinTotalSay(s32 arg0) {
     }
     sprintf(mgmode_NumberText, mgmode_NumberFormat, sum);
     HuWinInsertMesSet(mgmode_InfoWin, (u32)mgmode_NumberText, 0);
-    if (arg0 == 0) {
+    if (skipCount == 0) {
         HuWinMesSet(mgmode_InfoWin, 0x570B, -1, -1);
         HuWinPortraitOpen(mgmode_InfoWin);
         while (HuWinStatGet(mgmode_InfoWin) != 0) {
@@ -1087,13 +1089,13 @@ extern u16 D_800A6D46_main[];
 extern s32 D_800D1FDC_main;
 void espAttrSet(u16, u16);
 void mgmode_GameCursorMove(s16, s16);
-s16 mgmode_PlayerMenuOpen(s16);
+s16 mgmode_TeamMenuRun(s16);
 s32 mgmode_PictureCreate(void);
 void mgmode_PictureLoad(s32);
 void mgmode_PictureKill(void);
 void mgmode_CursorPlaceBlock(s32);
 void mgmode_GameCursorPlace(s16 mode, s16 slot);
-void mgmode_PlayerMenuClose(void);
+void mgmode_TeamMenuClose(void);
 
 #define MGS_VALID(id) ((id) != 0xFF && (id) < 0x48)
 #define MGS_ABS(x) ((x) < 0 ? -(x) : (x))
@@ -1116,7 +1118,7 @@ void mgmode_GameSelect(s16 mode) {
     kind = mgmode_ModeTypeTbl[mode][0];
     count = mgmode_TypeTotals[kind];
     for (i = 0; i < count; i++) {
-        pos = mgmode_MonitorUvs[mode][i];
+        pos = mgmode_MonitorSlotPos[mode][i];
         Hu3DCam3DToScreen(0, &pos, &scr);
         mgmode_GameScreenPos[i][0] = scr.x;
         mgmode_GameScreenPos[i][1] = scr.y;
@@ -1201,9 +1203,9 @@ void mgmode_GameSelect(s16 mode) {
             ok = 1;
             if (kind == 1 || kind == 2) {
                 mgmode_CursorDispSet(0);
-                ok = mgmode_PlayerMenuOpen(kind);
+                ok = mgmode_TeamMenuRun(kind);
                 if (ok == 0) {
-                    mgmode_PlayerMenuClose();
+                    mgmode_TeamMenuClose();
                     mgmode_CursorDispSet(1);
                     HuPrcSleep(5);
                 }
@@ -1215,7 +1217,7 @@ void mgmode_GameSelect(s16 mode) {
                 }
                 i = HuWinChoiceWait(win, 0, 0);
                 if (kind == 1 || kind == 2) {
-                    mgmode_PlayerMenuClose();
+                    mgmode_TeamMenuClose();
                 }
                 if (i == -1) {
                     mgmode_CursorDispSet(1);
@@ -1283,8 +1285,8 @@ void mgmode_GameCursorPlace(s16 mode, s16 slot) {
     len = HuSqrtf(x * x + z * z);
     x = x / len * 20.0f;
     z = z / len * 20.0f;
-    Hu3DModelPosSet(model, x + mgmode_MonitorUvs[mode][slot].x, mgmode_MonitorUvs[mode][slot].y - 3.0f,
-                    z + mgmode_MonitorUvs[mode][slot].z);
+    Hu3DModelPosSet(model, x + mgmode_MonitorSlotPos[mode][slot].x, mgmode_MonitorSlotPos[mode][slot].y - 3.0f,
+                    z + mgmode_MonitorSlotPos[mode][slot].z);
 }
 
 extern s16 mgmode_ExtraCursorModel;
@@ -1317,9 +1319,9 @@ void mgmode_GameCursorMove(s16 mode, s16 slot) {
     x = x / len * 20.0f;
     z = z / len * 20.0f;
     rot = 15.0f;
-    px = x + mgmode_MonitorUvs[mode][slot].x;
-    py = mgmode_MonitorUvs[mode][slot].y - 3.0f;
-    pz = z + mgmode_MonitorUvs[mode][slot].z;
+    px = x + mgmode_MonitorSlotPos[mode][slot].x;
+    py = mgmode_MonitorSlotPos[mode][slot].y - 3.0f;
+    pz = z + mgmode_MonitorSlotPos[mode][slot].z;
     endX = Center.x + sindf(CRot.y) * cosdf(CRot.x) * CZoom;
     endX -= 50.0f;
     endY = Center.y + -sindf(CRot.x) * CZoom;
@@ -1339,24 +1341,25 @@ void mgmode_GameCursorMove(s16 mode, s16 slot) {
     }
 }
 
-// Open the player settings menu.
-s16 mgmode_PlayerMenuOpen(s16 arg0) {
-    s8 *list;
+// Let the player arrange the teams, two against two, or one against three for type 2. Returns 0
+// if they cancel. TeamMenuClose removes the menu afterwards.
+s16 mgmode_TeamMenuRun(s16 type) {
+    s8 *orders;
     s16 i;
     s16 sel;
     s16 wait;
     s8 stick;
     s16 ret = 1;
 
-    if (arg0 == 2) {
+    if (type == 2) {
         mgmode_PlayerIconX = mgmode_PlayerMenuItemsTwo;
     } else {
         mgmode_PlayerIconX = mgmode_PlayerMenuItemsOther;
     }
-    if (arg0 == 2) {
-        list = mgmode_PlayerIconXTwo;
+    if (type == 2) {
+        orders = mgmode_PlayerIconXTwo;
     } else {
-        list = mgmode_PlayerIconXOther;
+        orders = mgmode_PlayerIconXOther;
     }
     for (i = 0; i < 4; i++) {
         mgmode_PlayerIconOrder[i] = i;
@@ -1369,7 +1372,7 @@ s16 mgmode_PlayerMenuOpen(s16 arg0) {
         mgmode_PlayerIconSprDefs[i].id = (GwPlayer[i].chr + 0x36) | 0x130000;
     }
     mgmode_PlayerIconSprDefs[4].id = 0x120012;
-    if (arg0 == 1) {
+    if (type == 1) {
         mgmode_PlayerIconSprDefs[5].id = 0x120012;
     } else {
         mgmode_PlayerIconSprDefs[5].id = 0x120011;
@@ -1390,19 +1393,19 @@ s16 mgmode_PlayerMenuOpen(s16 arg0) {
             HuAudFXPlay(1);
             if (D_800CBB6E_main[mgmode_ControllerNo] >= 31) {
                 sel++;
-                if (list[sel * 4] == -1) {
+                if (orders[sel * 4] == -1) {
                     sel = 0;
                 }
             } else {
                 sel--;
                 if (sel < 0) {
-                    for (i = 0; list[i * 4] != -1; i++) {
+                    for (i = 0; orders[i * 4] != -1; i++) {
                     }
                     sel = i - 1;
                 }
             }
             for (i = 0; i < 4; i++) {
-                mgmode_PlayerIconOrder[i] = list[sel * 4 + i];
+                mgmode_PlayerIconOrder[i] = orders[sel * 4 + i];
             }
             mgmode_PlayerIconsPlace(160, 134);
             wait = 10;
@@ -1410,7 +1413,7 @@ s16 mgmode_PlayerMenuOpen(s16 arg0) {
         }
         if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
             HuAudFXPlay(2);
-            if (arg0 == 2) {
+            if (type == 2) {
                 for (i = 0; i < 4; i++) {
                     GwPlayer[mgmode_PlayerIconOrder[i]].group = D_800CB8B1_main[mgmode_PlayerIconOrder[i]] = (i != 0);
                 }
@@ -1430,8 +1433,8 @@ s16 mgmode_PlayerMenuOpen(s16 arg0) {
     return ret;
 }
 
-// Close the player settings menu.
-void mgmode_PlayerMenuClose(void) {
+// Close the team menu.
+void mgmode_TeamMenuClose(void) {
     mgmode_SprSetKill(mgmode_PlayerIconSprs);
     HuWinPortraitClose(mgmode_PlayerMenuWin, 0);
     HuWinKill(mgmode_PlayerMenuWin);
@@ -1474,7 +1477,7 @@ void mgmode_PlayerFramePlace(s32 x, s16 y) {
 // with the top bit of their table flags set go in the first list, which is shown before the second.
 // Extra games: Stardust Battle once the story has been finished, Dizzy Dinghies once every ordinary
 // game is unlocked, and Mario's Puzzle Party Pro after 1000 coins in Game Guy's room.
-void mgmode_GameListsMake(s32 arg0) {
+void mgmode_GameListsMake(s32 forMatch) {
     s16 i;
     s16 type;
     s16 n;
@@ -1489,7 +1492,7 @@ void mgmode_GameListsMake(s32 arg0) {
         if (minigameInfoTbl[i].unk_00 == 0x70 || minigameInfoTbl[i].unk_00 == -1) {
             continue;
         }
-        if (arg0 != 0 && (i == 0x1B || i == 8 || i == 0x10)) {
+        if (forMatch != 0 && (i == 0x1B || i == 8 || i == 0x10)) {
             continue;
         }
         if (GWMgUnlockCheck(i) != 0) {
@@ -1725,8 +1728,8 @@ void mgmode_ExitUpdate(omObjData *obj) {
         return;
     }
     HuWinAllKill();
-    if (mgmode_FlagsSavedF != 0) {
-        mgmode_FlagsRestore();
+    if (mgmode_SaveRequestF != 0) {
+        mgmode_CommonSave();
     }
     mgmode_PictureKill();
     mgmode_ExitType &= 0xF;

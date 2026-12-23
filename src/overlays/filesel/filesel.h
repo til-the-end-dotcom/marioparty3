@@ -13,10 +13,10 @@ typedef struct FileselObjSlot {
 } FileselObjSlot; // sizeof 0x5C
 
 typedef struct FileselCursor {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
+    /* 0x00 */ s32 mode;
+    /* 0x04 */ s32 next;
+    /* 0x08 */ s32 col;
+    /* 0x0C */ s32 row;
 } FileselCursor;
 
 typedef struct FileselSlot5C {
@@ -26,10 +26,10 @@ typedef struct FileselSlot5C {
     /* 0x0C */ char unk0C[0x50];
 } FileselSlot5C; // sizeof 0x5C
 
-typedef struct FileselColorPair {
-    /* 0x00 */ u8 a;
-    /* 0x01 */ u8 b;
-} FileselColorPair;
+typedef struct FileselStoryBoard {
+    /* 0x00 */ u8 board;
+    /* 0x01 */ u8 flags;
+} FileselStoryBoard;
 
 typedef struct FileselNameState {
     /* 0x00 */ s32 active;
@@ -37,7 +37,7 @@ typedef struct FileselNameState {
     /* 0x08 */ s32 next;
     /* 0x0C */ s32 col;
     /* 0x10 */ s32 row;
-    /* 0x14 */ s32 unk14;
+    /* 0x14 */ s32 fadeCnt;
     /* 0x18 */ s16 name[0x20];
     /* 0x58 */ s32 len;
 } FileselNameState;
@@ -69,7 +69,7 @@ typedef struct FileselCamAnim {
 
 // Data
 extern FileselCamAnim filesel_CameraBlend;
-extern FileselColorPair filesel_StoryProgressTbl[];
+extern FileselStoryBoard filesel_StoryProgressTbl[];
 extern FileselCursor filesel_KeyCursor;
 extern FileselNameState filesel_Keyboard;
 extern FileselObjSlot filesel_AnimObj[];
@@ -92,14 +92,14 @@ extern Vec filesel_LeavePath[][2];
 extern Vec filesel_ViewPos;
 extern Vec filesel_ViewTarget;
 extern Vec filesel_ViewUp;
-extern const FileSelPts filesel_ConfirmPos;
+extern const FileSelPts filesel_StartModeCursorPos;
 extern const FileselBytes6 filesel_NumberOrder;
 extern const char filesel_EmptyMes[];
 extern const char filesel_EmptyName[];
 extern const char filesel_NumStr1[];
 extern const char filesel_NumStr2[];
 extern const char filesel_NumStr3[];
-extern const u8 filesel_ChapterIdTbl[];
+extern const u8 filesel_StorySceneTbl[];
 extern f32 filesel_CameraFar;
 extern f32 filesel_CameraFov;
 extern f32 filesel_CameraNear;
@@ -119,8 +119,8 @@ extern u8 (*filesel_CharTblB[])[2];
 extern u8 (*filesel_CharTblC[])[2];
 extern u8 filesel_NameBackup[0x20];
 
-// Functions
-s32 filesel_EmptyFileCount(void);
+// Count the files that hold a save.
+s32 filesel_UsedFileCount(void);
 void filesel_CursorPosSet(s32, u32);
 void filesel_CursorStub(s32, u32);
 void filesel_CursorMove(s32, u32);
@@ -147,22 +147,22 @@ void filesel_SceneSetup(void);
 void filesel_Start(void);
 s32 filesel_NameAsk(s32);
 omObjData *filesel_ModelEnterStart(s32, s32);
-u32 filesel_CursorFirstSet(void);
+u32 filesel_FileChoose(void);
 void filesel_TitleSprCreate(s32);
 void filesel_FileMarkPosSet(u32, s32);
 void filesel_FileInfoRead(u32);
 s32 filesel_FileNameGet(s32, u8 *);
 void filesel_NameSave(u8 *src);
 void filesel_NameRestore(void *dst);
-s32 filesel_NameDone(s32);
+s32 filesel_NameEntryLoop(s32);
 void filesel_CameraStart(void);
 void filesel_SceneCreate(void);
-void filesel_FileCursorCreate(void);
+void filesel_ButtonsCreate(void);
 void filesel_AnimClear(void);
 void filesel_HelpSlideIn(void);
-void filesel_FilesSlideIn(void);
-s32 filesel_NameWinSlideIn(void);
-void filesel_FileCursorKill(void);
+void filesel_ButtonsSlideIn(void);
+s32 filesel_FileSelect(void);
+void filesel_ButtonsKill(void);
 void filesel_StoryRecordSprCreate(s32);
 void filesel_PartyRecordSprCreate(s32);
 void filesel_FileLabelDispOff(s32);
@@ -170,7 +170,7 @@ omObjData *filesel_ModelPathStart(s32 index, f32 x, f32 y, f32 z, s32 dur);
 void filesel_FileLabelDispOn(s32);
 void filesel_StoryRecordDispOn(s32 file);
 void filesel_PartyRecordDispOn(s32 file);
-s32 filesel_NameDoneConfirm(s32 file);
+s32 filesel_StartModeSelect(s32 file);
 void filesel_StoryRecordDispOff(void);
 void filesel_PartyRecordDispOff(void);
 void filesel_StoryRecordSprKill(void);
@@ -180,9 +180,9 @@ omObjData *filesel_CameraBlendStart(u32 dur);
 void filesel_RumbleStart(void);
 void filesel_SceneKill(void);
 void filesel_StoryFlagCheck(void);
-void filesel_CopyCheck(void);
+void filesel_CopyRun(void);
 u32 filesel_FileSelectLoop(s32);
-s32 filesel_NameConfirm(s32);
+s32 filesel_NameChange(s32);
 void filesel_FileEraseAnim(s16);
 void filesel_KeyMarkShowB(s32);
 s32 filesel_NameLengthGet(u8 *);

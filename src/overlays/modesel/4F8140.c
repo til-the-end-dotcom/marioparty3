@@ -7,14 +7,14 @@ extern f32 modesel_MillenniumStarRot;
 extern ModeselCam modesel_CameraShake;
 extern ModeselCamMove modesel_CameraMove;
 
-typedef struct UnkModeSel3 {
+typedef struct ModeselStarRot {
     /* 0x00 */ union {
         s32 i;
         f32 f;
-    } unk_00; // s32 flag or f32 rotation
+    } angle; // s32 flag or f32 rotation
     /* 0x04 */ char unk_04[0x18];
-} UnkModeSel3; // sizeof 0x1C
-extern UnkModeSel3 modesel_StarRot[];
+} ModeselStarRot; // sizeof 0x1C
+extern ModeselStarRot modesel_StarRot[];
 
 ModeselMotion *Hu3DModelObjGroupGet(s16, char *);
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
@@ -25,8 +25,8 @@ typedef struct ModeselSprite {
 extern ModeselSprite modesel_SprResTbl[];
 extern s16 modesel_BackSprRes;
 extern u16 modesel_BackSpr;
-typedef struct UnkModeSel1 {
-    /* 0x00 */ s16 unk_00;
+typedef struct ModeselSprState {
+    /* 0x00 */ s16 sprId;
     /* 0x02 */ char unk_02[2];
     /* 0x04 */ s32 x;
     /* 0x08 */ s32 y;
@@ -35,24 +35,24 @@ typedef struct UnkModeSel1 {
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ u8 unk_18;
     /* 0x19 */ char unk_19[3];
-} UnkModeSel1; // sizeof 0x1C
-typedef struct UnkModeSel2 {
-    /* 0x00 */ s16 unk_00;
+} ModeselSprState; // sizeof 0x1C
+typedef struct ModeselWin {
+    /* 0x00 */ s16 win;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ char unk_08[4];
-} UnkModeSel2; // sizeof 0xC
-typedef struct UnkModeSel4 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ s32 mesCopy;
+    /* 0x08 */ char type[4];
+} ModeselWin; // sizeof 0xC
+typedef struct ModeselModel {
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 motion;
     /* 0x04 */ s32 pos[3];
     /* 0x10 */ Vec scale;
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
-} UnkModeSel4; // sizeof 0x2C
-extern UnkModeSel1 modesel_SprTbl[];
-extern UnkModeSel2 modesel_WinTbl[];
-extern UnkModeSel4 modesel_ModelTbl[];
+} ModeselModel; // sizeof 0x2C
+extern ModeselSprState modesel_SprTbl[];
+extern ModeselWin modesel_WinTbl[];
+extern ModeselModel modesel_ModelTbl[];
 void modesel_SprDispOnExec(s32);
 void modesel_SprDispOffExec(s32);
 void modesel_SprFree(s32);
@@ -93,8 +93,8 @@ s32 modesel_CameraModelGet(Vec *, Vec *, Vec *);
 void modesel_WinKill(s32);
 s32 GMesStrConvertCall(void *, void *);
 typedef struct ModeselModelSlot {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 motion;
     /* 0x04 */ char unk_04[0x28];
 } ModeselModelSlot; // sizeof 0x2C
 extern s8 D_800D2132_main;
@@ -113,7 +113,7 @@ void modesel_SprTblInit(void) {
 
     for (i = 0; i < 64; i++) {
         modesel_SprResTbl[i].id = -1;
-        modesel_SprTbl[i].unk_00 = -1;
+        modesel_SprTbl[i].sprId = -1;
         modesel_SprTbl[i].x = modesel_SprTbl[i].y = 0;
         modesel_SprTbl[i].scaleX = modesel_SprTbl[i].scaleY = 0.0f;
         modesel_SprTbl[i].unk_14 = 0.0f;
@@ -128,7 +128,7 @@ s16 modesel_SprResIdGet(s32 slot) {
 
 // Get the sprite of a slot.
 s16 modesel_SprIdGet(s32 slot) {
-    return modesel_SprTbl[slot].unk_00;
+    return modesel_SprTbl[slot].sprId;
 }
 
 // Load a sprite file into a resource slot.
@@ -146,16 +146,16 @@ void modesel_SprResKill(s32 index) {
 
 // Create a sprite from a resource slot, at the screen center.
 void modesel_SprCreate(s32 index, s32 sprite) {
-    modesel_SprTbl[index].unk_00 = InitEspriteSlot(modesel_SprResTbl[(s16)sprite].id, 0, 0);
+    modesel_SprTbl[index].sprId = InitEspriteSlot(modesel_SprResTbl[(s16)sprite].id, 0, 0);
     modesel_SprPosSet(index, 160, 120);
 }
 
 // Delete the sprite of a slot.
 void modesel_SprKill(s32 index) {
-    if (modesel_SprTbl[index].unk_00 != -1) {
-        espKill(modesel_SprTbl[index].unk_00);
+    if (modesel_SprTbl[index].sprId != -1) {
+        espKill(modesel_SprTbl[index].sprId);
     }
-    modesel_SprTbl[index].unk_00 = -1;
+    modesel_SprTbl[index].sprId = -1;
 }
 
 // Load a sprite file and create its sprite.
@@ -167,7 +167,7 @@ void modesel_SprLoadCreate(s32 slot, s32 dataNum) {
 // Load and create a sprite and set attribute 0x4000.
 void modesel_SprLoadCreateAttr(s32 index, s32 dataNum) {
     modesel_SprLoadCreate(index, dataNum);
-    espAttrSet(modesel_SprTbl[index].unk_00, 0x4000);
+    espAttrSet(modesel_SprTbl[index].sprId, 0x4000);
 }
 
 // Delete a sprite and free its file.
@@ -187,12 +187,12 @@ void modesel_SprFreeAll(void) {
 
 // Show the sprite of a slot.
 void modesel_SprDispOnExec(s32 slot) {
-    espDispOn(modesel_SprTbl[slot].unk_00);
+    espDispOn(modesel_SprTbl[slot].sprId);
 }
 
 // Hide the sprite of a slot.
 void modesel_SprDispOffExec(s32 slot) {
-    espDispOff(modesel_SprTbl[slot].unk_00);
+    espDispOff(modesel_SprTbl[slot].sprId);
 }
 
 // Show a sprite.
@@ -209,7 +209,7 @@ void modesel_SprDispOff(s32 slot) {
 void modesel_SprPosSet(s32 slot, s32 x, s32 y) {
     modesel_SprTbl[slot].x = x;
     modesel_SprTbl[slot].y = y;
-    espPosSet(modesel_SprTbl[slot].unk_00, x, y);
+    espPosSet(modesel_SprTbl[slot].sprId, x, y);
 }
 
 // Get the position of a sprite.
@@ -222,33 +222,33 @@ void modesel_SprPosGet(s32 slot, s32 *x, s32 *y) {
 void modesel_SprScaleSet(s32 slot, f32 x, f32 y) {
     modesel_SprTbl[slot].scaleX = x;
     modesel_SprTbl[slot].scaleY = y;
-    espScaleSet(modesel_SprTbl[slot].unk_00, x, y);
+    espScaleSet(modesel_SprTbl[slot].sprId, x, y);
 }
 
 // Set how solid a sprite is.
 void modesel_SprTPLvlSet(s32 slot, u16 level) {
-    espTPLvlSet(modesel_SprTbl[slot].unk_00, level);
+    espTPLvlSet(modesel_SprTbl[slot].sprId, level);
 }
 
 // Set attribute bits of a sprite.
 void modesel_SprAttrSet(s32 slot, u16 attr) {
-    espAttrSet(modesel_SprTbl[slot].unk_00, attr);
+    espAttrSet(modesel_SprTbl[slot].sprId, attr);
 }
 
 // Clear attribute bits of a sprite.
 void modesel_SprAttrReset(s32 slot, u16 attr) {
-    espAttrReset(modesel_SprTbl[slot].unk_00, attr);
+    espAttrReset(modesel_SprTbl[slot].sprId, attr);
 }
 
 // Set the draw priority of a sprite.
 void modesel_SprPriSet(s32 slot, u16 prio) {
-    espPriSet(modesel_SprTbl[slot].unk_00, prio);
+    espPriSet(modesel_SprTbl[slot].sprId, prio);
 }
 
 // Set the animation and frame of a sprite.
 void modesel_SprBankSet(s32 slot, u16 anim, u16 frame) {
-    espAnimTypeSet(modesel_SprTbl[slot].unk_00, 1);
-    espAnimFrameSet(modesel_SprTbl[slot].unk_00, anim, frame);
+    espAnimTypeSet(modesel_SprTbl[slot].sprId, 1);
+    espAnimFrameSet(modesel_SprTbl[slot].sprId, anim, frame);
 }
 
 // Clear the model table.
@@ -256,8 +256,8 @@ void modesel_ModelTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        modesel_ModelTbl[i].unk_00 = -1;
-        modesel_ModelTbl[i].unk_02 = -1;
+        modesel_ModelTbl[i].model = -1;
+        modesel_ModelTbl[i].motion = -1;
     }
 }
 
@@ -265,7 +265,7 @@ void modesel_ModelTblInit(void) {
 void modesel_ModelCreate(s32 slot, s32 dataNum, s32 attr) {
     s16 model = ModelRead3(dataNum, attr);
 
-    modesel_ModelTbl[slot].unk_00 = model;
+    modesel_ModelTbl[slot].model = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
@@ -279,19 +279,19 @@ void modesel_MotionCreate(s32 index, s32 dataNum, s32 motion) {
         motion = 0x6AD;
     }
     data = DataRead(dataNum);
-    modesel_ModelTbl[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
+    modesel_ModelTbl[index].motion = Hu3DMotionCreate(data, (s16)motion);
     DataClose(data);
 }
 
 // Free the model and motion of a slot.
 void modesel_ModelKill(s32 i) {
-    if (modesel_ModelTbl[i].unk_00 != -1) {
-        Hu3DModelKill(modesel_ModelTbl[i].unk_00);
-        modesel_ModelTbl[i].unk_00 = -1;
+    if (modesel_ModelTbl[i].model != -1) {
+        Hu3DModelKill(modesel_ModelTbl[i].model);
+        modesel_ModelTbl[i].model = -1;
     }
-    if (modesel_ModelTbl[i].unk_02 != -1) {
-        Hu3DMotionKill(modesel_ModelTbl[i].unk_02);
-        modesel_ModelTbl[i].unk_02 = -1;
+    if (modesel_ModelTbl[i].motion != -1) {
+        Hu3DMotionKill(modesel_ModelTbl[i].motion);
+        modesel_ModelTbl[i].motion = -1;
     }
 }
 
@@ -306,12 +306,12 @@ void modesel_ModelKillAll(void) {
 
 // Get the model of a slot.
 s16 modesel_ModelIdGet(s32 slot) {
-    return modesel_ModelTbl[slot].unk_00;
+    return modesel_ModelTbl[slot].model;
 }
 
 // Get the motion of a slot.
 s16 modesel_MotionIdGet(s32 slot) {
-    return modesel_ModelTbl[slot].unk_02;
+    return modesel_ModelTbl[slot].motion;
 }
 
 // Turn a model.
@@ -319,7 +319,7 @@ void modesel_ModelRotSet(s32 slot, f32 x, f32 y, f32 z) {
     modesel_ModelTbl[slot].rot.x = x;
     modesel_ModelTbl[slot].rot.y = y;
     modesel_ModelTbl[slot].rot.z = z;
-    Hu3DModelRotSet(modesel_ModelTbl[slot].unk_00, x, y, z);
+    Hu3DModelRotSet(modesel_ModelTbl[slot].model, x, y, z);
 }
 
 // Move a model.
@@ -327,7 +327,7 @@ void modesel_ModelPosSet(s32 slot, f32 x, f32 y, f32 z) {
     modesel_ModelTbl[slot].pos[0] = x;
     modesel_ModelTbl[slot].pos[1] = y;
     modesel_ModelTbl[slot].pos[2] = z;
-    Hu3DModelPosSet(modesel_ModelTbl[slot].unk_00, x, y, z);
+    Hu3DModelPosSet(modesel_ModelTbl[slot].model, x, y, z);
 }
 
 // Set the size of a model.
@@ -335,7 +335,7 @@ void modesel_ModelScaleSet(s32 slot, f32 x, f32 y, f32 z) {
     modesel_ModelTbl[slot].scale.x = x;
     modesel_ModelTbl[slot].scale.y = y;
     modesel_ModelTbl[slot].scale.z = z;
-    Hu3DModelScaleSet(modesel_ModelTbl[slot].unk_00, x, y, z);
+    Hu3DModelScaleSet(modesel_ModelTbl[slot].model, x, y, z);
 }
 
 // Get the position of a model.
@@ -361,49 +361,49 @@ void modesel_ModelScaleGet(s32 slot, f32 *x, f32 *y, f32 *z) {
 
 // Show a model.
 void modesel_ModelDispOn(s32 slot) {
-    Hu3DModelAttrChange(modesel_ModelTbl[slot].unk_00, 4, 4);
+    Hu3DModelAttrChange(modesel_ModelTbl[slot].model, 4, 4);
 }
 
 // Hide a model.
 void modesel_ModelDispOff(s32 slot) {
-    Hu3DModelAttrChange(modesel_ModelTbl[slot].unk_00, 4, 0);
+    Hu3DModelAttrChange(modesel_ModelTbl[slot].model, 4, 0);
 }
 
 // Set the playback attribute of a model's motion.
 void modesel_ModelAttrSet(s32 slot, s16 attr) {
-    Hu3DMotionAttrChange(modesel_ModelTbl[slot].unk_00, -1, attr);
+    Hu3DMotionAttrChange(modesel_ModelTbl[slot].model, -1, attr);
 }
 
 // Blend a model into another motion.
 void modesel_ModelMotionShift(s32 slot, s32 motion, s16 start, s16 end, s16 attr) {
-    Hu3DMotionShiftSet(modesel_ModelTbl[slot].unk_00, modesel_ModelTbl[motion].unk_02, start, end, attr);
+    Hu3DMotionShiftSet(modesel_ModelTbl[slot].model, modesel_ModelTbl[motion].motion, start, end, attr);
 }
 
 // Start a motion on a model.
 void modesel_ModelMotionSet(s32 slot, s16 motionSlot) {
-    Hu3DMotionAttrChange(modesel_ModelTbl[slot].unk_00, motionSlot, 0);
+    Hu3DMotionAttrChange(modesel_ModelTbl[slot].model, motionSlot, 0);
 }
 
 // Set the motion speed of a model.
 void modesel_ModelMotionSpeedSet(s32 slot, f32 speed) {
-    Hu3DMotionSpeedSet(modesel_ModelTbl[slot].unk_00, speed);
+    Hu3DMotionSpeedSet(modesel_ModelTbl[slot].model, speed);
 }
 
 // Jump to a frame of a model's motion.
 void modesel_ModelMotionTimeSet(s32 index, u32 frame) {
-    Hu3DMotionTimeSet(modesel_ModelTbl[index].unk_00, frame);
+    Hu3DMotionTimeSet(modesel_ModelTbl[index].model, frame);
 }
 
 // Wait for a model's motion to end.
 void modesel_ModelMotionWait(s32 index) {
-    while (HmfModelData[modesel_ModelTbl[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[modesel_ModelTbl[index].unk_00].unk02].unk02) {
+    while (HmfModelData[modesel_ModelTbl[index].model].unk40 != D_800CCF58_main[HmfModelData[modesel_ModelTbl[index].model].unk02].unk02) {
         HuPrcVSleep();
     }
 }
 
 // Return whether a model's motion has ended.
 s32 modesel_ModelMotionEndCheck(s32 index) {
-    s16 model = modesel_ModelTbl[index].unk_00;
+    s16 model = modesel_ModelTbl[index].model;
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
         return 1;
@@ -492,9 +492,9 @@ void modesel_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) 
             break;
     }
     if (ptr > 0x80000000) {
-        modesel_WinTbl[idx].unk_04 = ptr;
+        modesel_WinTbl[idx].mesCopy = ptr;
     }
-    modesel_WinTbl[idx].unk_00 = id;
+    modesel_WinTbl[idx].win = id;
 }
 
 // Create a message window.
@@ -614,24 +614,24 @@ void modesel_WinTblInit(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        modesel_WinTbl[i].unk_00 = -1;
-        modesel_WinTbl[i].unk_04 = 0;
+        modesel_WinTbl[i].win = -1;
+        modesel_WinTbl[i].mesCopy = 0;
     }
 }
 
 // Delete one window.
 void modesel_WinKill(s32 i) {
-    if (*(s32 *)modesel_WinTbl[i].unk_08 == 3) {
-        HuWinStyledClose(modesel_WinTbl[i].unk_00, 1);
-        HuWinStyledKill(modesel_WinTbl[i].unk_00);
+    if (*(s32 *)modesel_WinTbl[i].type == 3) {
+        HuWinStyledClose(modesel_WinTbl[i].win, 1);
+        HuWinStyledKill(modesel_WinTbl[i].win);
     } else {
-        HuWinDispOff(modesel_WinTbl[i].unk_00);
-        HuWinKill(modesel_WinTbl[i].unk_00);
-        modesel_WinTbl[i].unk_00 = -1;
+        HuWinDispOff(modesel_WinTbl[i].win);
+        HuWinKill(modesel_WinTbl[i].win);
+        modesel_WinTbl[i].win = -1;
     }
-    if (modesel_WinTbl[i].unk_04 != 0) {
-        HuMemDelayedFree(modesel_WinTbl[i].unk_04);
-        modesel_WinTbl[i].unk_04 = 0;
+    if (modesel_WinTbl[i].mesCopy != 0) {
+        HuMemDelayedFree(modesel_WinTbl[i].mesCopy);
+        modesel_WinTbl[i].mesCopy = 0;
     }
 }
 
@@ -640,7 +640,7 @@ void modesel_WinKillAll(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (modesel_WinTbl[i].unk_00 != -1) {
+        if (modesel_WinTbl[i].win != -1) {
             modesel_WinKill(i);
         }
     }
@@ -648,60 +648,60 @@ void modesel_WinKillAll(void) {
 
 // Set the size of a window.
 void modesel_WinScaleSet(s32 slot, f32 scaleX, f32 scaleY) {
-    HuWinScaleSet(modesel_WinTbl[slot].unk_00, scaleX, scaleY);
+    HuWinScaleSet(modesel_WinTbl[slot].win, scaleX, scaleY);
 }
 
 // Move a window.
 void modesel_WinPosSet(s32 slot, f32 x, f32 y) {
-    HuWinPosSet(modesel_WinTbl[slot].unk_00, (s16)(s32)x, (s16)(s32)y);
+    HuWinPosSet(modesel_WinTbl[slot].win, (s16)(s32)x, (s16)(s32)y);
 }
 
 // Show a window.
 void modesel_WinDispOn(s32 slot) {
-    HuWinDispOn(modesel_WinTbl[slot].unk_00);
+    HuWinDispOn(modesel_WinTbl[slot].win);
 }
 
 // Hide a window.
 void modesel_WinDispOff(s32 slot) {
-    HuWinDispOff(modesel_WinTbl[slot].unk_00);
+    HuWinDispOff(modesel_WinTbl[slot].win);
 }
 
 // Replace the text of a window.
 void modesel_WinMesSet(s32 slot, u32 mesNum) {
     u32 mes;
 
-    HuWinMesClear(modesel_WinTbl[slot].unk_00);
-    if (modesel_WinTbl[slot].unk_04 != 0) {
-        HuMemDelayedFree(modesel_WinTbl[slot].unk_04);
-        modesel_WinTbl[slot].unk_04 = 0;
+    HuWinMesClear(modesel_WinTbl[slot].win);
+    if (modesel_WinTbl[slot].mesCopy != 0) {
+        HuMemDelayedFree(modesel_WinTbl[slot].mesCopy);
+        modesel_WinTbl[slot].mesCopy = 0;
     }
 
     mes = modesel_MesDup(mesNum);
     // pointer check
     if (mes > 0x80000000U) {
-        modesel_WinTbl[slot].unk_04 = mes;
+        modesel_WinTbl[slot].mesCopy = mes;
     }
-    HuWinMesSet(modesel_WinTbl[slot].unk_00, mes, -1, -1);
+    HuWinMesSet(modesel_WinTbl[slot].win, mes, -1, -1);
 }
 
 // Set text that is inserted into a window's message.
 void modesel_WinMesInsert(s32 slot, s8 insertNo, s32 mesNum) {
-    HuWinInsertMesSetStrip(modesel_WinTbl[slot].unk_00, mesNum, insertNo);
+    HuWinInsertMesSetStrip(modesel_WinTbl[slot].win, mesNum, insertNo);
 }
 
 // Wait for and return the choice made in a window.
 s32 modesel_WinChoiceGet(s32 slot, s16 defaultChoice, s32 flags) {
-    return HuWinChoiceWait(modesel_WinTbl[slot].unk_00, defaultChoice, flags);
+    return HuWinChoiceWait(modesel_WinTbl[slot].win, defaultChoice, flags);
 }
 
 // Get the window of a slot.
 s16 modesel_WinIdGet(s32 slot) {
-    return modesel_WinTbl[slot].unk_00;
+    return modesel_WinTbl[slot].win;
 }
 
 // Wait until a window has printed its text.
 void modesel_WinMesWait(s32 index) {
-    while (HuWinStatGet(modesel_WinTbl[index].unk_00) != 0) {
+    while (HuWinStatGet(modesel_WinTbl[index].win) != 0) {
         HuPrcVSleep();
     }
 }
@@ -715,7 +715,7 @@ void modesel_PadWait(s32 buttons) {
 
 // Set the attribute of a window.
 void modesel_WinAttrSet(s32 slot, s16 attr) {
-    HuWinPriSet(modesel_WinTbl[slot].unk_00, attr);
+    HuWinPriSet(modesel_WinTbl[slot].win, attr);
 }
 
 typedef struct ModeselDebugCam {
@@ -811,10 +811,10 @@ void modesel_ModelMotionWait(s32);
 // Run the mode select menu
 void modesel_MainProc(void) {
     s32 i;
-    s32 ok;
+    s32 allTop;
     s32 sel;
     s32 j;
-    s32 flag;
+    s32 clearFlag;
     s16 seq;
     s16 model;
     u32 mode;
@@ -822,25 +822,25 @@ void modesel_MainProc(void) {
     s32 n;
     omOvlHisData *his;
 
-    modesel_MinigameMode = 0;
+    modesel_RecordChr = 0;
     for (i = 0; i < 6; i++) {
         if (MgStoryRankTotalGet(i) >= 0) {
-            modesel_MinigameMode = i;
+            modesel_RecordChr = i;
             break;
         }
     }
     if (_CheckFlag(0x21) != 0) {
-        modesel_MinigameMode = 0;
+        modesel_RecordChr = 0;
     } else if (_CheckFlag(0x22) != 0) {
-        modesel_MinigameMode = 1;
+        modesel_RecordChr = 1;
     } else if (_CheckFlag(0x23) != 0) {
-        modesel_MinigameMode = 2;
+        modesel_RecordChr = 2;
     } else if (_CheckFlag(0x24) != 0) {
-        modesel_MinigameMode = 3;
+        modesel_RecordChr = 3;
     } else if (_CheckFlag(0x25) != 0) {
-        modesel_MinigameMode = 4;
+        modesel_RecordChr = 4;
     } else if (_CheckFlag(0x26) != 0) {
-        modesel_MinigameMode = 5;
+        modesel_RecordChr = 5;
     }
     Hu3DBGColorSet(0, 0x40, 0x40);
     D_800CD280_main = 0;
@@ -884,11 +884,11 @@ void modesel_MainProc(void) {
         if (_CheckFlag(0x16) != 0) {
             goto show;
         }
-        flag = 0x17;
+        clearFlag = 0x17;
     } else {
-        flag = 0x28;
+        clearFlag = 0x28;
     }
-    if (_CheckFlag(flag) != 0) {
+    if (_CheckFlag(clearFlag) != 0) {
     show:
         modesel_ModelMotionTimeSet(5, 0);
         modesel_ModelMotionSet(5, 1);
@@ -934,12 +934,12 @@ void modesel_MainProc(void) {
                 modesel_WinMesSet(0, 0x311A);
                 modesel_WinMesInsert(0, 0, sel + 0x1C00);
                 modesel_WinMesWait(0);
-                ok = 1;
+                allTop = 1;
                 for (j = 0; j < 12; j++) {
-                    ok &= -(GwStory.unk10[sel][j] >= 4);
+                    allTop &= -(GwStory.unk10[sel][j] >= 4);
                 }
-                ok &= -(GwStory.unk58[sel] >= 4);
-                if (ok) {
+                allTop &= -(GwStory.unk58[sel] >= 4);
+                if (allTop) {
                     modesel_WinMesSet(0, 0x313B);
                     modesel_WinMesWait(0);
                     modesel_WinKill(0);
@@ -984,18 +984,18 @@ void modesel_MainProc(void) {
                 modesel_WinMesSet(0, 0x311A);
                 modesel_WinMesInsert(0, 0, sel + 0x1C00);
                 modesel_WinMesWait(0);
-                ok = 1;
+                allTop = 1;
                 for (j = 0; j < 12; j++) {
-                    ok &= -(GwStory.unk10[sel][j] >= 4);
+                    allTop &= -(GwStory.unk10[sel][j] >= 4);
                 }
-                ok &= -(GwStory.unk58[sel] >= 4);
-                if (ok) {
+                allTop &= -(GwStory.unk58[sel] >= 4);
+                if (allTop) {
                     modesel_WinMesSet(0, 0x313B);
                     modesel_WinMesWait(0);
                 }
                 modesel_WinKill(0);
             }
-            n = modesel_DataTblGet(GwStory.unk0);
+            n = modesel_StageBoardGet(GwStory.unk0);
             modesel_WinCreate(0, (s32)modesel_EmptyMes, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
             modesel_WinMesInsert(0, 0, n + 0x3127);
             modesel_WinMesSet(0, 0x3134);
@@ -1003,7 +1003,7 @@ void modesel_MainProc(void) {
         modesel_WinMesWait(0);
     }
     modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
-    mode = modesel_ModeHelpShow();
+    mode = modesel_ChoiceRun();
     D_800CD280_main = 1;
     if (mode == 16) {
         WipeColorSet(0xFF, 0xFF, 0xFF);
@@ -1022,7 +1022,7 @@ void modesel_MainProc(void) {
     omOvlKill();
     switch (mode) {
         case 0:
-            omOvlCallEx(0x7C, modesel_MinigameNo, 0x4000);
+            omOvlCallEx(0x7C, modesel_RecordChrLo, 0x4000);
             omOvlHisChg(1, 0x77, 0, 0x91);
             break;
         case 1:
@@ -1181,7 +1181,7 @@ void modesel_CameraPosGet(Vec *pos, Vec *target, Vec *up) {
 }
 
 // Copy the camera from the model to the game camera.
-void modesel_CameraUpdate(s32 arg0) {
+void modesel_CameraUpdate(s32 unused) {
     Vec pos;
     Vec target;
     Vec up;
@@ -1264,7 +1264,7 @@ void modesel_CameraMoveUpdate(omObjData *obj) {
 
     HuVecCopy3F(&from, &modesel_CameraMove.from);
     HuVecCopy3F(&to, &modesel_CameraMoveTarget);
-    t = (f32)modesel_CameraMove.unk4 / (f32)modesel_CameraMove.unk8;
+    t = (f32)modesel_CameraMove.cnt / (f32)modesel_CameraMove.dur;
     if (t < 0.0f) {
         t = 0.0f;
     }
@@ -1275,12 +1275,12 @@ void modesel_CameraMoveUpdate(omObjData *obj) {
     }
     HuVecCopyXYZ(&cur, (to.x - from.x) * s + from.x, (to.y - from.y) * s + from.y, (to.z - from.z) * s + from.z);
     modesel_CameraPosSet(&pos, &target, &up);
-    if (modesel_CameraMove.unk4 > modesel_CameraMove.unk8) {
+    if (modesel_CameraMove.cnt > modesel_CameraMove.dur) {
         omDelObj(obj);
         modesel_CameraPosGet(&pos, &to, &up);
         modesel_CameraMove.obj = NULL;
     } else {
-        modesel_CameraMove.unk4++;
+        modesel_CameraMove.cnt++;
         modesel_CameraPosGet(&pos, &cur, &up);
     }
 }
@@ -1308,9 +1308,9 @@ omObjData *modesel_CameraMoveStart(s32 choice, s32 frames) {
     obj->work[0] = 0;
     obj->work[1] = 0;
     modesel_CameraMove.obj = obj;
-    modesel_CameraMove.unk4 = 0;
-    modesel_CameraMove.unk8 = frames;
-    modesel_CameraMove.unkC = choice;
+    modesel_CameraMove.cnt = 0;
+    modesel_CameraMove.dur = frames;
+    modesel_CameraMove.choice = choice;
     modesel_CameraPosSet(&pos, &target, &up);
     HuVecCopyXYZ(&modesel_CameraMove.from, target.x, target.y, target.z);
     if (choice < 0) {
@@ -1332,7 +1332,7 @@ void modesel_CameraShakeUpdate(omObjData *obj) {
     f32 r;
     f32 d;
 
-    cnt = modesel_CameraShake.unk4;
+    cnt = modesel_CameraShake.cnt;
     HuVecCopy3F(&pos, &modesel_CameraShake.pos);
     HuVecCopy3F(&target, &modesel_CameraShake.target);
     if (cnt > 32) {
@@ -1340,8 +1340,8 @@ void modesel_CameraShakeUpdate(omObjData *obj) {
         modesel_CameraShake.obj = NULL;
         cnt = 0;
     } else {
-        modesel_CameraShake.unk8 = ~modesel_CameraShake.unk8;
-        if (modesel_CameraShake.unk8 != 0) {
+        modesel_CameraShake.flip = ~modesel_CameraShake.flip;
+        if (modesel_CameraShake.flip != 0) {
             r = rand8() & 0xFF;
         } else {
             r = -(f32)(rand8() & 0xFF);
@@ -1352,7 +1352,7 @@ void modesel_CameraShakeUpdate(omObjData *obj) {
         target.y += d;
     }
     modesel_CameraPosGet(&pos, &target, &modesel_CameraShake.up);
-    modesel_CameraShake.unk4 = cnt + 1;
+    modesel_CameraShake.cnt = cnt + 1;
 }
 
 // Stop the camera shake
@@ -1368,9 +1368,9 @@ void modesel_CameraShakeStop(void) {
 // Start the camera shake
 void modesel_CameraShakeStart(void) {
     modesel_CameraShake.obj = omAddObj(6, 0, 0, -1, modesel_CameraShakeUpdate);
-    modesel_CameraShake.unk4 = 0;
+    modesel_CameraShake.cnt = 0;
     modesel_CameraPosSet(&modesel_CameraShake.pos, &modesel_CameraShake.target, &modesel_CameraShake.up);
-    modesel_CameraShake.unk8 = 1;
+    modesel_CameraShake.flip = 1;
 }
 
 // Get the angle of the line between two points
@@ -1439,7 +1439,7 @@ void modesel_CameraTurnUpdate(omObjData *obj) {
     f32 len;
     f32 la;
 
-    t = (f32)modesel_CameraMove.unk4 / (f32)modesel_CameraMove.unk8;
+    t = (f32)modesel_CameraMove.cnt / (f32)modesel_CameraMove.dur;
     if (t < 0.0f) {
         t = 0.0f;
     }
@@ -1455,12 +1455,12 @@ void modesel_CameraTurnUpdate(omObjData *obj) {
     la = HuVecGetLength3F(&va);
     t = (HuVecGetLength3F(&vb) - la) * s + la;
     HuVecCopyXYZ(&target, t * dir.x + pos.x, (to.y - from.y) + from.y, t * dir.z + pos.z);
-    if (modesel_CameraMove.unk4 > modesel_CameraMove.unk8) {
+    if (modesel_CameraMove.cnt > modesel_CameraMove.dur) {
         omDelObj(obj);
         modesel_CameraPosGet(&pos, (Vec *)(&modesel_CameraMove + 1), &up);
         modesel_CameraMove.obj = NULL;
     } else {
-        modesel_CameraMove.unk4++;
+        modesel_CameraMove.cnt++;
         modesel_CameraPosGet(&pos, &target, &up);
     }
 }
@@ -1479,9 +1479,9 @@ omObjData *modesel_CameraTurnStart(s32 choice, s32 frames) {
     obj->work[0] = 0;
     obj->work[1] = 0;
     modesel_CameraMove.obj = obj;
-    modesel_CameraMove.unk4 = 0;
-    modesel_CameraMove.unk8 = frames;
-    modesel_CameraMove.unkC = choice;
+    modesel_CameraMove.cnt = 0;
+    modesel_CameraMove.dur = frames;
+    modesel_CameraMove.choice = choice;
     modesel_CameraPosSet(&pos, &target, &up);
     HuVecCopy3F(&modesel_CameraMove.from, &target);
     if (choice < 0) {
@@ -1525,8 +1525,8 @@ void modesel_StarStateClear(void) {
 
     for (i = 0; i < 3; i++) {
         modesel_StarState[i].unk08 = 0;
-        modesel_StarState[i].unk04 = 0;
-        modesel_StarState[i].unk00 = 0;
+        modesel_StarState[i].dur = 0;
+        modesel_StarState[i].cnt = 0;
     }
 }
 
@@ -1570,8 +1570,8 @@ omObjData *modesel_StarHoverStart(s32 idx) {
     modesel_StarObj[i].obj = obj;
     obj->work[0] = idx;
     obj->work[1] = rand8() & 0xFF;
-    modesel_StarState[i].unk00 = 0;
-    modesel_StarState[i].unk04 = 0;
+    modesel_StarState[i].cnt = 0;
+    modesel_StarState[i].dur = 0;
     return obj;
 }
 
@@ -1703,7 +1703,7 @@ void modesel_StarFallWait(omObjData *obj) {
     obj->work[1] = cnt;
 }
 
-// Bring a star back to its place while it spins
+// Keep a star spinning where its flight ended, for a moment, before it drops back in.
 void modesel_StarRiseUpdate(omObjData *obj) {
     Vec pos;
     s32 idx;
@@ -2126,8 +2126,8 @@ void modesel_ModelsKill(void) {
 }
 
 // Store a star's position and move its models there
-void modesel_StarPosApply(s32 star, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    modesel_StarPosSet(star, arg1, arg2, arg3, arg4);
+void modesel_StarPosApply(s32 star, f32 x, f32 y, f32 z, f32 h) {
+    modesel_StarPosSet(star, x, y, z, h);
     modesel_StarMtxUpdate(star);
 }
 
@@ -2143,7 +2143,7 @@ void modesel_StarPosSet(s32 idx, f32 x, f32 y, f32 z, f32 h) {
 
 // Set the spin angle of a star
 void modesel_StarRotSet(s32 star, s32 value) {
-    modesel_StarRot[star - 7].unk_00.i = value;
+    modesel_StarRot[star - 7].angle.i = value;
 }
 
 // Move the star and shadow models to the stored position
@@ -2153,10 +2153,10 @@ void modesel_StarMtxUpdate(s32 idx) {
 
     i = idx - 7;
     HuMtxTransF(modesel_Stars[i].star->mtx, modesel_Stars[i].x, modesel_Stars[i].y, modesel_Stars[i].z);
-    Hu3DMtxRotYApply((Mtx *)modesel_Stars[i].star->mtx, modesel_StarRot[i].unk_00.f);
+    Hu3DMtxRotYApply((Mtx *)modesel_Stars[i].star->mtx, modesel_StarRot[i].angle.f);
     y = (modesel_Stars[i].y > 8.0f) ? 4.0f : -200.0f;
     HuMtxTransF(modesel_Stars[i].kage->mtx, modesel_Stars[i].x, y, modesel_Stars[i].z);
-    Hu3DMtxRotYApply((Mtx *)modesel_Stars[i].kage->mtx, modesel_StarRot[i].unk_00.f);
+    Hu3DMtxRotYApply((Mtx *)modesel_Stars[i].kage->mtx, modesel_StarRot[i].angle.f);
 }
 
 // Turn a star by some degrees
@@ -2168,10 +2168,10 @@ void modesel_StarSpin(s32 idx, f32 speed) {
     if (speed > 360.0f) {
         speed = 360.0f;
     }
-    rot = speed + modesel_StarRot[i].unk_00.f;
-    modesel_StarRot[i].unk_00.f = rot;
+    rot = speed + modesel_StarRot[i].angle.f;
+    modesel_StarRot[i].angle.f = rot;
     if (rot > 360.0f) {
-        modesel_StarRot[i].unk_00.f = rot - 360.0f;
+        modesel_StarRot[i].angle.f = rot - 360.0f;
     }
 }
 
@@ -2188,12 +2188,13 @@ Process *modesel_CameraModelStart(void) {
     return omAddPrcObj(modesel_CameraProc, 0x5000, 0x2000, 0);
 }
 
-// Show the help message of the current choice
-u32 modesel_ModeHelpShow(void) {
+// Show the message for the current game, then run the cursor until a choice is carried out
+// (returns its result) or the player quits with B (returns 16).
+u32 modesel_ChoiceRun(void) {
     s32 sel;
     s32 ret;
     s32 btn;
-    s16 mdl;
+    s16 camModel;
     u32 mes;
 
     sel = 10;
@@ -2209,7 +2210,7 @@ u32 modesel_ModeHelpShow(void) {
         modesel_WinMesSet(0, 0x3106);
     } else if (GwStory.unk0 != 12) {
         sel = 7;
-        modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+        modesel_WinMesInsert(0, 0, modesel_StageBoardGet(GwStory.unk0) + 0x3127);
         modesel_WinMesSet(0, 0x3135);
         if (GwSystem.playMode & 1) {
             sel = 8;
@@ -2257,7 +2258,7 @@ u32 modesel_ModeHelpShow(void) {
             } else if (GwStory.unk0 == 12) {
                 modesel_WinMesSet(0, 0x3136);
             } else {
-                modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+                modesel_WinMesInsert(0, 0, modesel_StageBoardGet(GwStory.unk0) + 0x3127);
                 modesel_WinMesSet(0, 0x3134);
             }
             modesel_WinMesWait(0);
@@ -2285,11 +2286,11 @@ u32 modesel_ModeHelpShow(void) {
                 modesel_MillenniumStarLeaveStart(10);
             }
             HuPrcSleep(20);
-            mdl = modesel_ModelIdGet(12);
-            Hu3DCamAttach(mdl, 0);
-            Hu3DMotionTimeSet(mdl, 2.0f);
-            Hu3DMotionSpeedSet(mdl, 0.7f);
-            Hu3DMotionAttrChange(mdl, 3, 0);
+            camModel = modesel_ModelIdGet(12);
+            Hu3DCamAttach(camModel, 0);
+            Hu3DMotionTimeSet(camModel, 2.0f);
+            Hu3DMotionSpeedSet(camModel, 0.7f);
+            Hu3DMotionAttrChange(camModel, 3, 0);
             HuPrcSleep(20);
             HuAudFXPlay(0x2E1);
             modesel_ModelMotionSet(3, 3);
@@ -2313,11 +2314,11 @@ u32 modesel_ModeHelpShow(void) {
                 modesel_MillenniumStarObj = modesel_MillenniumStarLeaveStart(10);
             }
             HuPrcSleep(20);
-            mdl = modesel_ModelIdGet(11);
-            Hu3DCamAttach(mdl, 0);
-            Hu3DMotionTimeSet(mdl, 0.0f);
-            Hu3DMotionSpeedSet(mdl, 0.7f);
-            Hu3DMotionAttrChange(mdl, 3, 0);
+            camModel = modesel_ModelIdGet(11);
+            Hu3DCamAttach(camModel, 0);
+            Hu3DMotionTimeSet(camModel, 0.0f);
+            Hu3DMotionSpeedSet(camModel, 0.7f);
+            Hu3DMotionAttrChange(camModel, 3, 0);
             HuPrcSleep(50);
             modesel_RumbleStart();
             break;
@@ -2350,11 +2351,11 @@ u32 modesel_ModeHelpShow(void) {
             modesel_MillenniumStarHopStart();
             modesel_CameraMoveStart(-1, 20);
             HuPrcSleep(20);
-            mdl = modesel_ModelIdGet(11);
-            Hu3DCamAttach(mdl, 0);
-            Hu3DMotionTimeSet(mdl, 0.0f);
-            Hu3DMotionSpeedSet(mdl, 0.7f);
-            Hu3DMotionAttrChange(mdl, 3, 0);
+            camModel = modesel_ModelIdGet(11);
+            Hu3DCamAttach(camModel, 0);
+            Hu3DMotionTimeSet(camModel, 0.0f);
+            Hu3DMotionSpeedSet(camModel, 0.7f);
+            Hu3DMotionAttrChange(camModel, 3, 0);
             HuPrcSleep(50);
             modesel_RumbleStart();
             break;
@@ -2635,7 +2636,8 @@ void modesel_RecordSprKill(void) {
     modesel_SprFree(10);
 }
 
-// Ask which of two choices to take with the saved game panel up
+// Show both saved games and let the player pick the board game (left, returns 14) or the duel
+// (right, returns 15). Returns -1 on B.
 s32 modesel_ContinueChoice(void) {
     s32 x;
     s32 y;
@@ -2675,18 +2677,18 @@ void RepeatVibrator(s16 contId, s16 onTime, s16 offTime, s16 duration);
 
 // Carry out the chosen menu entry
 s32 modesel_ChoiceExec(s32 sel, s32 btn) {
-    s16 mg;
+    s16 chr;
     s32 ret;
-    s32 r;
+    s32 answer;
     s32 i;
     s32 j;
-    s32 k;
-    s32 n;
-    s32 b;
-    s32 max;
-    s32 best;
-    s32 msg;
-    s32 res;
+    s32 stage;
+    s32 board;
+    s32 map;
+    s32 topWins;
+    s32 topChr;
+    s32 boardMes;
+    s32 picked;
 
     ret = -1;
     switch (sel) {
@@ -2695,22 +2697,22 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
             modesel_SprDispOff(1);
             modesel_PanelSprDispOff();
             D_800EBAF0_minigame = 0;
-            mg = modesel_MinigameNo;
+            chr = modesel_RecordChrLo;
             HuPrcVSleep();
-            if (MgStoryRankTotalGet(mg) < 0) {
+            if (MgStoryRankTotalGet(chr) < 0) {
                 while (TRUE) {
                     HuPrcVSleep();
                 }
             }
-            omAddPrcObj(MgStoryNextAskProc, 0x4000, 0x800, 0)->user_data = &mg;
+            omAddPrcObj(MgStoryNextAskProc, 0x4000, 0x800, 0)->user_data = &chr;
             while (TRUE) {
-                if (mg == -3) {
+                if (chr == -3) {
                     break;
                 }
-                if (mg == -2) {
+                if (chr == -2) {
                     break;
                 }
-                if (mg == -1) {
+                if (chr == -1) {
                     ret = 0;
                     break;
                 }
@@ -2730,10 +2732,10 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
             if (func_800465D0_main() == 1) {
                 if (_CheckFlag(0x16) != 0 && _CheckFlag(0x17) != 0) {
                     modesel_WinMesSet(0, 0x3112);
-                    res = modesel_ContinueChoice();
-                    if (res != -1) {
+                    picked = modesel_ContinueChoice();
+                    if (picked != -1) {
                         ret = 5;
-                        if (res == 0xE) {
+                        if (picked == 0xE) {
                             ret = 8;
                         }
                         modesel_WinDispOff(0);
@@ -2944,70 +2946,70 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
                 if (func_800465D0_main() == 0) {
                     modesel_WinMesSet(0, 0x3137);
                     modesel_WinMesWait(0);
-                    r = modesel_WinChoiceGet(0, 1, 0);
-                    if (r == 0) {
+                    answer = modesel_WinChoiceGet(0, 1, 0);
+                    if (answer == 0) {
                         modesel_WinMesSet(0, 0x3138);
                         modesel_WinMesWait(0);
                         modesel_WinKill(0);
                         modesel_WinCreate(0, (s32)modesel_EmptyMes, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
                     }
-                    if (r == 1) {
+                    if (answer == 1) {
                         modesel_WinMesSet(0, 0x3139);
                         modesel_WinMesWait(0);
-                        r = modesel_WinChoiceGet(0, 1, 0);
-                        if (r == 0) {
-                            modesel_BackSceneCreate();
+                        answer = modesel_WinChoiceGet(0, 1, 0);
+                        if (answer == 0) {
+                            modesel_GuideRun();
                         }
-                        if (r == 1) {
+                        if (answer == 1) {
                             modesel_WinMesSet(0, 0x313A);
                             modesel_WinMesWait(0);
                         }
                     }
                     modesel_WinMesSet(0, 0x3122);
                 } else {
-                    best = -1;
-                    k = rand8() * (10.0f / 255.0f);
-                    n = modesel_DataTblGet(k);
-                    b = modesel_DataTblIdxGet(k);
-                    max = 0;
-                    if (modesel_DataTblSideGet(k) == 2) {
+                    topChr = -1;
+                    stage = rand8() * (10.0f / 255.0f);
+                    board = modesel_StageBoardGet(stage);
+                    map = modesel_StageMapGet(stage);
+                    topWins = 0;
+                    if (modesel_StageKindGet(stage) == 2) {
                         for (j = 0; j < 8; j++) {
-                            if (max < GwCommon.unk55[b].count[j]) {
-                                max = GwCommon.unk55[b].count[j];
-                                best = j;
+                            if (topWins < GwCommon.unk55[map].count[j]) {
+                                topWins = GwCommon.unk55[map].count[j];
+                                topChr = j;
                             }
                         }
                         for (j = 0; j < 8; j++) {
-                            if (GwCommon.unk55[b].count[j] == max) {
-                                if (best != j) {
-                                    best = -1;
+                            if (GwCommon.unk55[map].count[j] == topWins) {
+                                if (topChr != j) {
+                                    topChr = -1;
                                     break;
                                 }
                             }
                         }
                     } else {
                         for (j = 0; j < 8; j++) {
-                            if (max < GwCommon.unk1F[b].count[j]) {
-                                max = GwCommon.unk1F[b].count[j];
-                                best = j;
+                            if (topWins < GwCommon.unk1F[map].count[j]) {
+                                topWins = GwCommon.unk1F[map].count[j];
+                                topChr = j;
                             }
                         }
                         for (j = 0; j < 8; j++) {
-                            if (GwCommon.unk1F[b].count[j] == max) {
-                                if (best != j) {
-                                    best = -1;
+                            if (GwCommon.unk1F[map].count[j] == topWins) {
+                                if (topChr != j) {
+                                    topChr = -1;
                                     break;
                                 }
                             }
                         }
                     }
-                    msg = n + 0x3127;
-                    modesel_WinMesInsert(0, 0, msg);
+                    boardMes = board + 0x3127;
+                    modesel_WinMesInsert(0, 0, boardMes);
                     modesel_WinMesSet(0, 0x3125);
                     modesel_WinMesWait(0);
-                    if (best != -1) {
-                        modesel_WinMesInsert(0, 0, msg);
-                        modesel_WinMesInsert(0, 1, best + 0x1C00);
+                    if (topChr != -1) {
+                        modesel_WinMesInsert(0, 0, boardMes);
+                        modesel_WinMesInsert(0, 1, topChr + 0x1C00);
                         modesel_WinMesSet(0, 0x3126);
                         modesel_WinMesWait(0);
                     }
@@ -3028,19 +3030,19 @@ s32 modesel_ChoiceExec(s32 sel, s32 btn) {
 // Get the choice the cursor moves to for a button press
 s32 modesel_ChoiceNext(s32 cur, s32 btn) {
     s32 next;
-    s32 story;
+    s32 canContinue;
     s32 i;
     s32 mode;
 
     next = cur;
     mode = func_800465D0_main();
-    story = 0;
+    canContinue = 0;
     if (mode == 1) {
         if (_CheckFlag(0x16) || _CheckFlag(0x17)) {
-            story = 1;
+            canContinue = 1;
         }
     } else {
-        story = _CheckFlag(0x28);
+        canContinue = _CheckFlag(0x28);
     }
     switch (cur) {
         case 0:
@@ -3048,12 +3050,12 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
         case 2:
             if (btn & 0x200) {
                 do {
-                    modesel_MinigameMode = (modesel_MinigameMode - 1 < 0) ? 5 : modesel_MinigameMode - 1;
-                } while (MgStoryRankTotalGet(modesel_MinigameNo) < 0);
+                    modesel_RecordChr = (modesel_RecordChr - 1 < 0) ? 5 : modesel_RecordChr - 1;
+                } while (MgStoryRankTotalGet(modesel_RecordChrLo) < 0);
             } else if (btn & 0x100) {
                 do {
-                    modesel_MinigameMode = (modesel_MinigameMode + 1 < 6) ? modesel_MinigameMode + 1 : 0;
-                } while (MgStoryRankTotalGet(modesel_MinigameNo) < 0);
+                    modesel_RecordChr = (modesel_RecordChr + 1 < 6) ? modesel_RecordChr + 1 : 0;
+                } while (MgStoryRankTotalGet(modesel_RecordChrLo) < 0);
             } else if (btn & 0x400) {
                 next = 3;
             }
@@ -3071,7 +3073,7 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
                     next = (GwStory.unk0 == 12) ? 10 : 8;
                 }
             } else if (btn & 0x100) {
-                next = story ? 5 : 7;
+                next = canContinue ? 5 : 7;
             } else if (btn & 0x400) {
                 next = 9;
             }
@@ -3089,7 +3091,7 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
         case 6:
         case 7:
             if (btn & 0x800) {
-                if (story) {
+                if (canContinue) {
                     next = 5;
                 } else {
                     next = 9;
@@ -3128,7 +3130,7 @@ s32 modesel_ChoiceNext(s32 cur, s32 btn) {
                     next = (GwStory.unk0 != 12) ? 10 : 8;
                 }
             } else if (btn & 0x100) {
-                next = story ? 5 : 7;
+                next = canContinue ? 5 : 7;
             }
             break;
         case 10:
@@ -3167,7 +3169,7 @@ void modesel_ChoiceMesShow(s32 mode) {
         case 0:
         case 1:
         case 2:
-            n = MgStoryRankTotalGet(modesel_MinigameNo);
+            n = MgStoryRankTotalGet(modesel_RecordChrLo);
             if (n >= 0) {
                 rank = 4;
                 if (n < 5) {
@@ -3179,7 +3181,7 @@ void modesel_ChoiceMesShow(s32 mode) {
             n = rank;
             modesel_WinMesSet(0, 0x3114);
             modesel_WinMesInsert(0, 0, modesel_RankMesTbl[n]);
-            modesel_WinMesInsert(0, 1, modesel_MinigameMode + 0x1C00);
+            modesel_WinMesInsert(0, 1, modesel_RecordChr + 0x1C00);
             break;
         case 3:
             modesel_WinMesSet(0, 0x3107);
@@ -3192,7 +3194,7 @@ void modesel_ChoiceMesShow(s32 mode) {
             if (func_800465D0_main() == 1) {
                 modesel_WinMesSet(0, 0x3104);
             } else if ((GwSystem.playMode & 2) && GwStory.unk0 != 0xC) {
-                modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+                modesel_WinMesInsert(0, 0, modesel_StageBoardGet(GwStory.unk0) + 0x3127);
                 modesel_WinMesSet(0, 0x3135);
             } else {
                 modesel_WinMesSet(0, 0x3104);
@@ -3202,7 +3204,7 @@ void modesel_ChoiceMesShow(s32 mode) {
             if (func_800465D0_main() == 1) {
                 modesel_WinMesSet(0, 0x3103);
             } else if ((GwSystem.playMode & 1) && GwStory.unk0 != 0xC) {
-                modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+                modesel_WinMesInsert(0, 0, modesel_StageBoardGet(GwStory.unk0) + 0x3127);
                 modesel_WinMesSet(0, 0x3135);
             } else {
                 modesel_WinMesSet(0, 0x3103);
@@ -3233,7 +3235,7 @@ void modesel_ChoiceCameraStart(s32 sel) {
         case 0:
         case 1:
         case 2:
-            MgStoryRankTotalGet(modesel_MinigameNo);
+            MgStoryRankTotalGet(modesel_RecordChrLo);
             modesel_CursorMove(1, 2);
             break;
         case 3:
@@ -3279,11 +3281,11 @@ void modesel_CursorKill(void) {
 }
 
 // Put the cursor on a choice
-void modesel_CursorPosSet(s32 slot) {
+void modesel_CursorPosSet(s32 choice) {
     s32 x;
     s32 y;
 
-    modesel_CursorPosGet(slot, &x, &y);
+    modesel_CursorPosGet(choice, &x, &y);
     modesel_SprPosSet(1, x, y);
 }
 
@@ -3298,7 +3300,7 @@ void modesel_CursorPosGet(s32 sel, s32 *outX, s32 *outY) {
         case 0:
         case 1:
         case 2:
-            idx = modesel_MinigameMode + 8;
+            idx = modesel_RecordChr + 8;
             break;
         case 3:
             idx = 3;
@@ -3470,8 +3472,8 @@ void modesel_PulseStateClear(void) {
 
     for (i = 0; i < 21; i++) {
         modesel_PulseState[i].unk08 = 0;
-        modesel_PulseState[i].unk00 = 0;
-        modesel_PulseState[i].unk04 = 0;
+        modesel_PulseState[i].cnt = 0;
+        modesel_PulseState[i].dur = 0;
     }
 }
 
@@ -3500,14 +3502,14 @@ void modesel_PulseUpdate(omObjData *obj) {
 
     idx = obj->work[0];
     i = idx;
-    t = (f32)modesel_PulseState[idx].unk00 / modesel_PulseState[idx].unk04;
-    if (modesel_PulseState[idx].unk00 <= modesel_PulseState[idx].unk04 - 1) {
+    t = (f32)modesel_PulseState[idx].cnt / modesel_PulseState[idx].dur;
+    if (modesel_PulseState[idx].cnt <= modesel_PulseState[idx].dur - 1) {
         modesel_ModelPulse(idx, t);
-        modesel_PulseState[idx].unk00++;
+        modesel_PulseState[idx].cnt++;
     } else {
         modesel_ModelPulse(idx, t);
         modesel_PulseStop(i);
-        modesel_PulseState[idx].unk00 = 0;
+        modesel_PulseState[idx].cnt = 0;
     }
 }
 
@@ -3671,8 +3673,9 @@ void modesel_RumbleStart(void) {
     omAddObj(6, 0, 0, -1, modesel_RumbleUpdate);
 }
 
-// Create the background sprites
-void modesel_BackSceneCreate(void) {
+// Show a two-page explanation over a darkened screen. Left and right turn the page and B closes
+// it.
+void modesel_GuideRun(void) {
     u16 spr;
     s32 i;
 
@@ -3764,14 +3767,14 @@ s32 modesel_TrueGet(void) {
     return 1;
 }
 
-// Get a value from the first byte table
-s32 modesel_DataTblGet(s32 index) {
-    return modesel_ByteTbl[index];
+// Get the board or duel map number of a story stage (6 and up are duel maps).
+s32 modesel_StageBoardGet(s32 index) {
+    return modesel_StageBoardTbl[index];
 }
 
-// Get a table value reduced to the range 0 to 5
-s32 modesel_DataTblIdxGet(s32 index) {
-    s32 value = modesel_ByteTbl[index];
+// Get the map number of a story stage within its kind (0 to 5).
+s32 modesel_StageMapGet(s32 index) {
+    s32 value = modesel_StageBoardTbl[index];
 
     if (value >= 6) {
         value -= 6;
@@ -3779,9 +3782,9 @@ s32 modesel_DataTblIdxGet(s32 index) {
     return value;
 }
 
-// Return 1 or 2 depending on which half of the range a table value is in
-s32 modesel_DataTblSideGet(s32 index) {
-    s32 value = modesel_ByteTbl[index];
+// Return 1 if a story stage is played on a board, 2 if it is a duel.
+s32 modesel_StageKindGet(s32 index) {
+    s32 value = modesel_StageBoardTbl[index];
     s32 ret;
 
     if (value < 6) {

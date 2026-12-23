@@ -46,8 +46,8 @@ void mgmode_RuleSignHide(void);
 void mgmode_SprSetKill(s32);
 void mgmode_PlayersWalkOut(s16);
 s16 mgmode_RouletteShow(s16);
-s16 mgmode_PlayerMenuOpen(s16);
-void mgmode_PlayerMenuClose(void);
+s16 mgmode_TeamMenuRun(s16);
+void mgmode_TeamMenuClose(void);
 s16 mgmode_RuleRowsOpen(s32);
 void mgmode_RuleRowsClose(void);
 s16 mgmode_TypeRowsShow(s32);
@@ -115,7 +115,7 @@ s32 HuCharDataIdTableGet(s16, s32, s32);
 void Hu3DMtxRotApply(s32, f32, f32, f32);
 s32 Hu3DModelObjGroupGet(s16, void *);
 void Hu3DMtxCopy(s32, void *);
-void mgmode_RuleSelectOpen(void);
+void mgmode_MatchPlay(void);
 void mgmode_ModelsCreate(void *);
 void mgmode_ViewSet(s32);
 void mgmode_ViewMove(s32, s32, s32, s32);
@@ -125,9 +125,10 @@ void mgmode_CursorSpeedSet(s32);
 void mgmode_CursorPlaceSet(s32);
 void mgmode_CursorDispSet(s32);
 s16 mgmode_SparklesCreate(f32, f32, s32, f32);
-s32 mgmode_RouletteNext(void);
+s32 mgmode_MatchContinue(void);
 
-// Set up the play mode with windows and player models.
+// Set up and run the match room, where Game Guy takes the rules and then gives out mini-games
+// until a player or team has won enough of them.
 void mgmode_BattleSetup(void) {
     s16 size[2];
     s16 chr;
@@ -202,7 +203,7 @@ void mgmode_BattleSetup(void) {
         HuWinPortraitOpen(mgmode_MesWin);
     } else {
         mgmode_DepthClearF = 1;
-        if (mgmode_RouletteNext() == 0) {
+        if (mgmode_MatchContinue() == 0) {
             mgmode_ViewMove(5, 10, 1, -1);
             HuAudSeqPlay(0x4C);
             mgmode_CursorPlacesSet(mgmode_BattleCursorPlaces);
@@ -213,7 +214,7 @@ void mgmode_BattleSetup(void) {
         } else {
             HuWinPortraitOpen(mgmode_MesWin);
             HuAudSeqPlay(0x4C);
-            mgmode_RuleSelectOpen();
+            mgmode_MatchPlay();
         }
     }
     while (1) {
@@ -261,7 +262,7 @@ void mgmode_BattleSetup(void) {
                             HuPrcVSleep();
                         }
                     } else {
-                        mgmode_RuleSelectOpen();
+                        mgmode_MatchPlay();
                     }
                 } else {
                     flag = 0;
@@ -352,14 +353,15 @@ void mgmode_BattleSetup(void) {
     }
 }
 
-// Open the rule selection.
-void mgmode_RuleSelectOpen(void) {
+// Choose the rules of a match and start its first mini-game. Returns if the players back out
+// before it starts.
+void mgmode_MatchPlay(void) {
     HuWinMesSet(mgmode_MesWin, 0x5607, -1, -1);
     while (HuWinStatGet(mgmode_MesWin) != 0) {
         HuPrcVSleep();
     }
     mgmode_ViewMove(2, 10, 1, -1);
-    mgmode_RuleSignShow();
+    mgmode_MatchSetupRun();
     mgmode_ViewMove(5, 10, 1, -1);
     mgmode_CursorPlacesSet(mgmode_BattleCursorPlaces);
     mgmode_CursorJump(0);
@@ -370,8 +372,9 @@ void mgmode_RuleSelectOpen(void) {
     }
 }
 
-// Make the rule sign pop up with its entries.
-void mgmode_RuleSignShow(void) {
+// Pop up the rule sign and let the players choose the number of wins, the type of mini-game and
+// the teams, then start the first mini-game.
+void mgmode_MatchSetupRun(void) {
     s16 i;
     s16 state;
     s32 back;
@@ -443,8 +446,8 @@ void mgmode_RuleSignShow(void) {
                 while (HuWinStatGet(mgmode_MesWin) != 0) {
                     HuPrcVSleep();
                 }
-                r = mgmode_PlayerMenuOpen(D_800D4194_main);
-                mgmode_PlayerMenuClose();
+                r = mgmode_TeamMenuRun(D_800D4194_main);
+                mgmode_TeamMenuClose();
                 if (r == 0) {
                     back = 1;
                     state--;
@@ -533,8 +536,8 @@ void mgmode_RuleSignHide(void) {
     }
 }
 
-// Turn the three rows of the sign into view.
-s16 mgmode_RuleRowsOpen(s32 arg0) {
+// Show the three match lengths and let the player choose one; returns 0 to 2, or -1 to cancel.
+s16 mgmode_RuleRowsOpen(s32 back) {
     s16 i;
     s16 t;
     s16 k;
@@ -542,7 +545,7 @@ s16 mgmode_RuleRowsOpen(s32 arg0) {
     s16 r;
     f32 dy;
 
-    if (arg0 != 0) {
+    if (back != 0) {
         for (t = 1; t < 6; t++) {
             mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)((&omobjlast)[4] + 1), 1.0f, cosdf(t / 5.0f * 90.0f));
             HuPrcVSleep();
@@ -634,8 +637,9 @@ void mgmode_RuleRowsClose(void) {
     }
 }
 
-// Show one row for each usable mini-game type.
-s16 mgmode_TypeRowsShow(s32 arg0) {
+// Show a row for each type that has at least three mini-games and let the player choose;
+// returns an index into mgmode_UsableTypes, or -1 to cancel.
+s16 mgmode_TypeRowsShow(s32 back) {
     s16 i;
     s16 t;
     s16 k;
@@ -644,7 +648,7 @@ s16 mgmode_TypeRowsShow(s32 arg0) {
     f32 dy;
     Vec2f scr;
 
-    if (arg0 != 0) {
+    if (back != 0) {
         for (t = 1; t < 6; t++) {
             mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(D_800D4190_main.event + 4), 1.0f, cosdf(t / 5.0f * 90.0f));
             HuPrcVSleep();
@@ -798,8 +802,8 @@ typedef struct MgModeBone {
     /* 0x38 */ f32 unk38;
 } MgModeBone;
 
-// Move the player models to their places.
-void mgmode_PlayersWalkIn(s16 arg0) {
+// Walk the players in, lined up by team, while Game Guy turns his head to watch.
+void mgmode_PlayersWalkIn(s16 type) {
     Vec pos[4];
     Vec d[4];
     s16 grp[4];
@@ -818,7 +822,7 @@ void mgmode_PlayersWalkIn(s16 arg0) {
     MgModeBone *bone;
 
     ang = 0.0f;
-    n = (arg0 != 4) ? 4 : 2;
+    n = (type != 4) ? 4 : 2;
     for (i = 0; i < n; i++) {
         grp[i] = D_800D1720_main[0x800 + i];
     }
@@ -893,8 +897,8 @@ void mgmode_PlayersWalkIn(s16 arg0) {
     }
 }
 
-// Move the player models away from their places.
-void mgmode_PlayersWalkOut(s16 arg0) {
+// Walk the players out again.
+void mgmode_PlayersWalkOut(s16 type) {
     Vec pos[4];
     Vec d[4];
     f32 rot[4];
@@ -905,7 +909,7 @@ void mgmode_PlayersWalkOut(s16 arg0) {
     s16 *eff;
 
     n = 2;
-    if (arg0 != 4) {
+    if (type != 4) {
         n = 4;
     }
     for (i = 0; i < n; i++) {
@@ -955,7 +959,8 @@ void mgmode_PictureLoad(s32);
 void espAttrSet(u16, s32);
 void espTPLvlSet(u16, s16);
 
-// Show the picture of the mini-game.
+// Spin through the pictures of the mini-games of one type, then stop on the next one of the
+// shuffled list and return its number.
 s16 mgmode_RouletteShow(s16 mode) {
     u16 *tbl;
     s16 list[32];
@@ -1014,8 +1019,8 @@ extern s16 mgmode_RuleSignRandomSpr;
 extern s16 D_800CE298_main[];
 extern u16 D_800A6D46_main[];
 extern s16 omobjlast;
-extern u8 mgmode_TeamOrder[];
-extern u8 mgmode_TeamCount;
+extern u8 mgmode_Winners[];
+extern u8 mgmode_WinnerCount;
 extern s16 mgmode_TypeModels[];
 extern s16 mgmode_PlayerMotionTbl[][4];
 extern u8 mgmode_PlayerVoiceChrs[];
@@ -1031,12 +1036,12 @@ void mgmode_ViewSet(s32);
 void mgmode_TeamsOrder(s16);
 void mgmode_PlayersWalkOut(s16);
 s16 mgmode_RouletteShow(s16);
-s16 mgmode_EntrantsGet(s16);
+s16 mgmode_WinnersGet(s16);
 void mgmode_MarksCreate(void);
 s32 mgmode_MarksAward(void);
-void mgmode_MarksFlash(void);
-void mgmode_RowDimA(void);
-void mgmode_RowDimB(void);
+void mgmode_MarksKill(void);
+void mgmode_TypeRowShrink(void);
+void mgmode_GoalRowShrink(void);
 void mgmode_WinnerSparklesSet(s32);
 s32 mgmode_SprSetCreate(MgModeSpr *);
 void mgmode_SprSetPos(s32, s16, s32, s32);
@@ -1052,8 +1057,10 @@ void espAttrSet(u16, s32);
 void GMesPosSet(s16, f32, f32);
 void GMesKill(s16);
 
-// Move to the next mini-game in the list.
-s32 mgmode_RouletteNext(void) {
+// After a mini-game of a match, add the marks of the winners. Then start the next mini-game,
+// or, once someone has won enough, ask whether to play another match. Returns 1 to set up a
+// new match and 0 to go back to the room.
+s32 mgmode_MatchContinue(void) {
     s16 n;
     s16 i;
     s16 mes;
@@ -1090,11 +1097,11 @@ s32 mgmode_RouletteNext(void) {
         HuPrcVSleep();
     }
     mgmode_MarksCreate();
-    n = mgmode_EntrantsGet(D_800CE29C_main);
+    n = mgmode_WinnersGet(D_800CE29C_main);
     for (i = 0; i < n; i++) {
-        HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_TeamOrder[i]].chr + 0x1C00, i);
-        Hu3DMotionShiftSet(mgmode_TypeModels[mgmode_TeamOrder[i]], mgmode_PlayerMotionTbl[2][mgmode_TeamOrder[i]], 0, 8, 0);
-        CharVoicePlay((mgmode_PlayerVoiceChrs[GwPlayer[mgmode_TeamOrder[i]].chr] << 16) | 0x33);
+        HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_Winners[i]].chr + 0x1C00, i);
+        Hu3DMotionShiftSet(mgmode_TypeModels[mgmode_Winners[i]], mgmode_PlayerMotionTbl[2][mgmode_Winners[i]], 0, 8, 0);
+        CharVoicePlay((mgmode_PlayerVoiceChrs[GwPlayer[mgmode_Winners[i]].chr] << 16) | 0x33);
     }
     for (i = 0; i < 4; i++) {
         if (HmfModelData[mgmode_TypeModels[i]].unk04 == 0xFF) {
@@ -1120,10 +1127,10 @@ s32 mgmode_RouletteNext(void) {
     }
     HuWinPortraitOpen(mgmode_MesWin);
     if (mgmode_MarksAward() != 0) {
-        for (i = 0; i < mgmode_TeamCount; i++) {
-            HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_TeamOrder[i]].chr + 0x1C00, i);
+        for (i = 0; i < mgmode_WinnerCount; i++) {
+            HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_Winners[i]].chr + 0x1C00, i);
         }
-        switch (mgmode_TeamCount) {
+        switch (mgmode_WinnerCount) {
             case 1:
                 HuWinMesSet(mgmode_MesWin, 0x5614, -1, -1);
                 break;
@@ -1141,10 +1148,10 @@ s32 mgmode_RouletteNext(void) {
             HuPrcVSleep();
         }
         HuWinPortraitClose(mgmode_MesWin, 0);
-        if (mgmode_TeamCount != 4) {
-            for (i = 0; i < mgmode_TeamCount; i++) {
-                Hu3DMotionShiftSet(mgmode_TypeModels[mgmode_TeamOrder[i]], mgmode_PlayerMotionTbl[4][mgmode_TeamOrder[i]], 0, 8, 0);
-                HuAudFXPlayPlayer(GwPlayer[mgmode_TeamOrder[i]].chr + 0x27E, i);
+        if (mgmode_WinnerCount != 4) {
+            for (i = 0; i < mgmode_WinnerCount; i++) {
+                Hu3DMotionShiftSet(mgmode_TypeModels[mgmode_Winners[i]], mgmode_PlayerMotionTbl[4][mgmode_Winners[i]], 0, 8, 0);
+                HuAudFXPlayPlayer(GwPlayer[mgmode_Winners[i]].chr + 0x27E, i);
             }
             HuAudFXPlay(0x248);
             mgmode_WinnerSparklesSet(1);
@@ -1155,17 +1162,17 @@ s32 mgmode_RouletteNext(void) {
             }
         }
         sel = -1;
-        switch (mgmode_TeamCount) {
+        switch (mgmode_WinnerCount) {
             case 1:
-                sel = GMesCreate(0x16, GwPlayer[mgmode_TeamOrder[0]].chr);
+                sel = GMesCreate(0x16, GwPlayer[mgmode_Winners[0]].chr);
                 GMesPosSet(sel, 160.0f, 120.0f);
                 break;
             case 2:
-                sel = GMesCreate(0x1E, GwPlayer[mgmode_TeamOrder[0]].chr, GwPlayer[mgmode_TeamOrder[1]].chr);
+                sel = GMesCreate(0x1E, GwPlayer[mgmode_Winners[0]].chr, GwPlayer[mgmode_Winners[1]].chr);
                 break;
             case 3:
-                sel = GMesCreate(0x22, GwPlayer[mgmode_TeamOrder[0]].chr, GwPlayer[mgmode_TeamOrder[1]].chr,
-                                 GwPlayer[mgmode_TeamOrder[2]].chr);
+                sel = GMesCreate(0x22, GwPlayer[mgmode_Winners[0]].chr, GwPlayer[mgmode_Winners[1]].chr,
+                                 GwPlayer[mgmode_Winners[2]].chr);
                 break;
             case 4:
                 GMesCreate(0x20);
@@ -1193,12 +1200,12 @@ s32 mgmode_RouletteNext(void) {
         if (sel != -1) {
             GMesKill(sel);
         }
-        mgmode_MarksFlash();
+        mgmode_MarksKill();
         HuWinPortraitClose(mgmode_MesWin, 0);
         HuAudSeqFadeOut(60);
         mgmode_PlayersWalkOut(D_800D4194_main);
-        mgmode_RowDimA();
-        mgmode_RowDimB();
+        mgmode_TypeRowShrink();
+        mgmode_GoalRowShrink();
         mgmode_PictureKill();
         mgmode_RuleSignRandomSpr = -1;
         mgmode_RuleSignHide();
@@ -1216,7 +1223,7 @@ s32 mgmode_RouletteNext(void) {
     }
     HuWinMesSet(mgmode_MesWin, 0x560C, -1, -1);
     HuPrcSleep(10);
-    mgmode_MarksFlash();
+    mgmode_MarksKill();
     D_800CE29C_main = mgmode_RouletteShow(D_800D4194_main);
     HuPrcSleep(20);
     HuWinInsertMesSet(mgmode_MesWin, D_800CE29C_main + 0x4700, 0);
@@ -1240,8 +1247,8 @@ s32 mgmode_RouletteNext(void) {
         if ((s16)HuWinChoiceWait(mgmode_MesWin, 0, 0) == 0) {
             mgmode_PlayersWalkOut(D_800D4194_main);
             HuWinPortraitClose(mgmode_MesWin, 0);
-            mgmode_RowDimA();
-            mgmode_RowDimB();
+            mgmode_TypeRowShrink();
+            mgmode_GoalRowShrink();
             mgmode_PictureKill();
             mgmode_RuleSignRandomSpr = -1;
             mgmode_RuleSignHide();
@@ -1275,27 +1282,28 @@ s32 mgmode_RouletteNext(void) {
     }
 }
 
-// List the players who can play this mini-game and return how many.
-s16 mgmode_EntrantsGet(s16 mg) {
+// List the winners of the mini-game just played and return how many: the players who got at
+// least 10 coins, or for Battle games (type 3) those whose bonus coin count is 0.
+s16 mgmode_WinnersGet(s16 mg) {
     s16 i;
 
-    mgmode_TeamCount = 0;
+    mgmode_WinnerCount = 0;
     if (D_800A6D44_main[mg].minigameType != 3) {
         for (i = 0; i < 4; i++) {
             if (GwPlayer[i].bonusCoin + GwPlayer[i].gameCoin >= 10) {
-                mgmode_TeamOrder[mgmode_TeamCount] = i;
-                mgmode_TeamCount++;
+                mgmode_Winners[mgmode_WinnerCount] = i;
+                mgmode_WinnerCount++;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
             if (GwPlayer[i].bonusCoin == 0) {
-                mgmode_TeamOrder[mgmode_TeamCount] = i;
-                mgmode_TeamCount++;
+                mgmode_Winners[mgmode_WinnerCount] = i;
+                mgmode_WinnerCount++;
             }
         }
     }
-    return mgmode_TeamCount;
+    return mgmode_WinnerCount;
 }
 
 extern s16 mgmode_MarkPicData;
@@ -1322,7 +1330,7 @@ extern const f64 mgmode_FadeAlphaBack;
 extern const f64 mgmode_FadeStepsB;
 extern const f64 mgmode_FadeAlphaB;
 
-#define MGMODE_MODE ((&omobjlast)[4])
+#define MGMODE_GOAL ((&omobjlast)[4])
 
 // Create the sprites that show the players' scores.
 void mgmode_MarksCreate(void) {
@@ -1354,7 +1362,7 @@ void mgmode_MarksCreate(void) {
     switch (D_800D4190_main.event) {
         case 0:
         case 3:
-            mode = MGMODE_MODE;
+            mode = MGMODE_GOAL;
             for (i = 0; i < 4; i++, p++) {
                 p->id = mgmode_MarkPicTblSingle[mode];
                 p->x = 0xB4;
@@ -1367,13 +1375,13 @@ void mgmode_MarksCreate(void) {
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < D_800D03FC[i + 1]; j++) {
                     espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
-                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, i * 24 + 0x50);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_GOAL * 7 + j] + 0xB4, i * 24 + 0x50);
                     mgmode_MarkCount++;
                 }
             }
             break;
         case 1:
-            mode = MGMODE_MODE;
+            mode = MGMODE_GOAL;
             for (i = 0; i < 2; i++, p++) {
                 p->id = mgmode_MarkPicTblTeam[mode];
                 p->x = 0xB4;
@@ -1396,13 +1404,13 @@ void mgmode_MarksCreate(void) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < counts[i]; j++) {
                     espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
-                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, i * 48 + 0x5D);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_GOAL * 7 + j] + 0xB4, i * 48 + 0x5D);
                     mgmode_MarkCount++;
                 }
             }
             break;
         case 2:
-            mode = MGMODE_MODE;
+            mode = MGMODE_GOAL;
             p->id = mgmode_MarkPicTblSingle[mode];
             p->x = 0xB4;
             p->y = 0x50;
@@ -1432,13 +1440,13 @@ void mgmode_MarksCreate(void) {
                 }
                 for (j = 0; j < counts[i]; j++) {
                     espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
-                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, y);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_GOAL * 7 + j] + 0xB4, y);
                     mgmode_MarkCount++;
                 }
             }
             break;
         case 4:
-            mode = MGMODE_MODE;
+            mode = MGMODE_GOAL;
             for (i = 0; i < 2; i++, p++) {
                 p->id = mgmode_MarkPicTblSingle[mode];
                 p->x = 0xB4;
@@ -1454,14 +1462,14 @@ void mgmode_MarksCreate(void) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < D_800D03FC[i + 1]; j++) {
                     espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
-                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, i * 24 + 0x68);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_GOAL * 7 + j] + 0xB4, i * 24 + 0x68);
                     mgmode_MarkCount++;
                 }
             }
             break;
     }
     p = &mgmode_MarkSprDefs[5];
-    mode = MGMODE_MODE;
+    mode = MGMODE_GOAL;
     event = D_800D4190_main.event;
     for (i = 0; i < 4; i++, p++) {
         if (chars[i] != -1) {
@@ -1484,9 +1492,9 @@ void mgmode_MarksCreate(void) {
     }
     mgmode_MarkBackSprs = mgmode_SprSetCreate(mgmode_MarkSprDefs);
     mgmode_SprSetTPLvl(mgmode_MarkBackSprs, 0, 0);
-    if (MGMODE_MODE == 0) {
+    if (MGMODE_GOAL == 0) {
         sx = 8.6f;
-    } else if (MGMODE_MODE == 1) {
+    } else if (MGMODE_GOAL == 1) {
         sx = 12.8f;
     } else {
         sx = 17.0f;
@@ -1541,33 +1549,33 @@ s32 mgmode_MarksAward(void) {
     f32 scale;
 
     count = 0;
-    if (mgmode_TeamCount == 0) {
+    if (mgmode_WinnerCount == 0) {
         return 0;
     }
     switch (D_800D4190_main.event) {
         case 0:
         case 3:
-            for (i = 0; i < mgmode_TeamCount; i++) {
-                player = mgmode_TeamOrder[i];
+            for (i = 0; i < mgmode_WinnerCount; i++) {
+                player = mgmode_Winners[i];
                 sprites[i] = mgmode_MarkSprs[mgmode_MarkCount];
                 count++;
                 espDispOn(sprites[i]);
                 espPosSet(sprites[i],
-                                   mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                   mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4,
                                    player * 24 + 0x50);
                 mgmode_MarkCount += 1;
             }
             break;
         case 1:
             done = 0;
-            for (i = 0; i < mgmode_TeamCount; i++) {
-                player = mgmode_TeamOrder[i];
+            for (i = 0; i < mgmode_WinnerCount; i++) {
+                player = mgmode_Winners[i];
                 if (!((done >> D_800D1720_main[0x800 + player]) & 1)) {
                     done |= 1 << D_800D1720_main[0x800 + player];
                     sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
                     espDispOn(sprites[count]);
                     espPosSet(sprites[count],
-                                       mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                       mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4,
                                        D_800D1720_main[0x800 + player] * 48 + 0x5D);
                     count++;
                     mgmode_MarkCount++;
@@ -1576,8 +1584,8 @@ s32 mgmode_MarksAward(void) {
             break;
         case 2:
             done = 0;
-            for (i = 0; i < mgmode_TeamCount; i++) {
-                player = mgmode_TeamOrder[i];
+            for (i = 0; i < mgmode_WinnerCount; i++) {
+                player = mgmode_Winners[i];
                 if (!((done >> D_800D1720_main[0x800 + player]) & 1)) {
                     done |= 1 << D_800D1720_main[0x800 + player];
                     sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
@@ -1587,15 +1595,15 @@ s32 mgmode_MarksAward(void) {
                     }
                     espDispOn(sprites[count]);
                     espPosSet(sprites[count],
-                                       mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4, y);
+                                       mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4, y);
                     count++;
                     mgmode_MarkCount++;
                 }
             }
             break;
         case 4:
-            for (i = 0; i < mgmode_TeamCount; i++) {
-                player = mgmode_TeamOrder[i];
+            for (i = 0; i < mgmode_WinnerCount; i++) {
+                player = mgmode_Winners[i];
                 sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
                 /* No effect, but needed to match: y is not used in this case. */
                 y = 0x80;
@@ -1604,26 +1612,26 @@ s32 mgmode_MarksAward(void) {
                 }
                 espDispOn(sprites[count]);
                 espPosSet(sprites[count],
-                                   mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                   mgmode_MarkXTbl[MGMODE_GOAL * 7 + D_800D03FC[player + 1]] + 0xB4,
                                    player * 24 + 0x68);
                 count++;
                 mgmode_MarkCount++;
             }
             break;
     }
-    for (i = 0; i < mgmode_TeamCount; i++) {
-        D_800D03FC[mgmode_TeamOrder[i] + 1]++;
+    for (i = 0; i < mgmode_WinnerCount; i++) {
+        D_800D03FC[mgmode_Winners[i] + 1]++;
     }
-    for (i = 0, mgmode_TeamCount = 0; i < 4; i++) {
-        if (D_800D03FC[i + 1] >= mgmode_WinGoalTbl[MGMODE_MODE]) {
-            mgmode_TeamOrder[mgmode_TeamCount] = i;
-            mgmode_TeamCount++;
+    for (i = 0, mgmode_WinnerCount = 0; i < 4; i++) {
+        if (D_800D03FC[i + 1] >= mgmode_WinGoalTbl[MGMODE_GOAL]) {
+            mgmode_Winners[mgmode_WinnerCount] = i;
+            mgmode_WinnerCount++;
             if (!(GwPlayer[i].stat & 1)) {
                 RepeatVibrator(GwPlayer[i].pad, 10, 0, 10);
             }
         }
     }
-    if (mgmode_TeamCount != 0) {
+    if (mgmode_WinnerCount != 0) {
         HuAudFXPlay(0x24B);
     } else {
         HuAudFXPlay(0x24A);
@@ -1637,7 +1645,7 @@ s32 mgmode_MarksAward(void) {
         }
         HuPrcVSleep();
     }
-    return mgmode_TeamCount != 0;
+    return mgmode_WinnerCount != 0;
 }
 
 extern u8 mgmode_WinGoalTbl[];
@@ -1646,17 +1654,17 @@ extern u8 mgmode_WinGoalTbl[];
 s32 mgmode_GoalCheck(void) {
     s16 i;
 
-    mgmode_EntrantsGet(D_800CE298_main[2]);
-    for (i = 0; i < mgmode_TeamCount; i++) {
-        if (D_800D03FC[mgmode_TeamOrder[i] + 1] + 1 >= mgmode_WinGoalTbl[(&omobjlast)[4]]) {
+    mgmode_WinnersGet(D_800CE298_main[2]);
+    for (i = 0; i < mgmode_WinnerCount; i++) {
+        if (D_800D03FC[mgmode_Winners[i] + 1] + 1 >= mgmode_WinGoalTbl[(&omobjlast)[4]]) {
             return 1;
         }
     }
     return 0;
 }
 
-// Fade the score marks out and in.
-void mgmode_MarksFlash(void) {
+// Fade the score board out and delete it.
+void mgmode_MarksKill(void) {
     s16 i;
     s16 j;
 
@@ -1689,8 +1697,8 @@ void mgmode_MarksFlash(void) {
     HuSprKill(mgmode_MarkPicData);
 }
 
-// Shrink the chosen mini-game type's row.
-void mgmode_RowDimA(void) {
+// Shrink the sign's row for the mini-game type.
+void mgmode_TypeRowShrink(void) {
     s16 i;
 
     for (i = 0; i < 6; i++) {
@@ -1699,8 +1707,8 @@ void mgmode_RowDimA(void) {
     }
 }
 
-// Shrink another row.
-void mgmode_RowDimB(void) {
+// Shrink the sign's row for the number of wins.
+void mgmode_GoalRowShrink(void) {
     s16 i;
 
     for (i = 0; i < 6; i++) {
@@ -1727,12 +1735,12 @@ void mgmode_WinnerSparklesSet(s32 on) {
     for (g = 0; g < 4; g++) {
         for (i = 0; i < 4; i++) {
             if (g == grp[i]) {
-                for (j = 0; j < mgmode_TeamCount; j++) {
-                    if (mgmode_TeamOrder[j] == i) {
+                for (j = 0; j < mgmode_WinnerCount; j++) {
+                    if (mgmode_Winners[j] == i) {
                         break;
                     }
                 }
-                if (j != mgmode_TeamCount) {
+                if (j != mgmode_WinnerCount) {
                     if (on) {
                         mgmode_SparklesOn(k);
                     } else {

@@ -18,36 +18,36 @@ extern s16 opBackAnim;
 extern u16 opBackSpr;
 extern u16 opContErrorEspId;
 
-typedef struct UnkOpening0C {
-    /* 0x00 */ s16 unk_00;
+typedef struct OpWinSlot {
+    /* 0x00 */ s16 winId;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ char unk_08[4];
-} UnkOpening0C; // sizeof 0xC
+    /* 0x04 */ s32 mesCopy;
+    /* 0x08 */ char type[4];
+} OpWinSlot; // sizeof 0xC
 
-typedef struct UnkOpening1C {
-    /* 0x00 */ s16 unk_00;
+typedef struct OpEspSlot {
+    /* 0x00 */ s16 espId;
     /* 0x02 */ char unk_02[2];
     /* 0x04 */ s32 x;
     /* 0x08 */ s32 y;
     /* 0x0C */ f32 scaleX;
     /* 0x10 */ f32 scaleY;
     /* 0x14 */ char unk_14[8];
-} UnkOpening1C; // sizeof 0x1C
+} OpEspSlot; // sizeof 0x1C
 
-extern UnkOpening0C opWinSlot[];
-extern UnkOpening1C opEspSlot[];
+extern OpWinSlot opWinSlot[];
+extern OpEspSlot opEspSlot[];
 
-typedef struct UnkOpening2C {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+typedef struct OpModelSlot {
+    /* 0x00 */ s16 modelId;
+    /* 0x02 */ s16 motionId;
     /* 0x04 */ s32 pos[3];
     /* 0x10 */ Vec scale;
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
-} UnkOpening2C; // sizeof 0x2C
+} OpModelSlot; // sizeof 0x2C
 
-extern UnkOpening2C opModelSlot[];
+extern OpModelSlot opModelSlot[];
 
 void opCameraApply(void);
 
@@ -143,15 +143,15 @@ extern OpDemoObj opDemoObj[];
 
 typedef struct OpSwirlParticle {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ f32 riseAngle;
-    /* 0x08 */ f32 height;
+    /* 0x04 */ f32 life;
+    /* 0x08 */ f32 size;
     /* 0x0C */ Vec pos;
     /* 0x18 */ f32 angle;
     /* 0x1C */ f32 radiusSpeed;
     /* 0x20 */ f32 radius;
     /* 0x24 */ f32 angleSpeed;
-    /* 0x28 */ f32 yScale;
-    /* 0x2C */ f32 xzScale;
+    /* 0x28 */ f32 dirY;
+    /* 0x2C */ f32 dirXZ;
 } OpSwirlParticle; // size 0x30
 
 typedef struct OpSwirlWork {
@@ -161,7 +161,7 @@ typedef struct OpSwirlWork {
     /* 0x08 */ f32 duration;
     /* 0x0C */ f32 totalAngle;
     /* 0x10 */ f32 maxRadius;
-    /* 0x14 */ f32 riseSpeed;
+    /* 0x14 */ f32 lifeStep;
     /* 0x18 */ char unk18[4];
     /* 0x1C */ Vec center;
     /* 0x28 */ char unk28[0x30];

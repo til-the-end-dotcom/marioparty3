@@ -5,8 +5,11 @@
 // Millennium Star (model slot 10, file 0xA0122) floating in it.
 //
 // modesel_ChoiceExec carries out a choice. Its return value picks the screen to open next;
-// -1 stays in the menu. Choice 5 starts the board games: with saved games present, a panel
-// shows the saved board game on the left and the saved duel game on the right.
+// -1 stays in the menu. Choice 5 continues a saved game: with both saved, a panel shows
+// the board game on the left and the duel on the right.
+//
+// Choices 0 to 2 are the story records at the top, one per character: left and right pick the
+// character (modesel_RecordChr) and A shows that character's story result.
 //
 // Names with "Duel" are read from the saved duel game, the others from the saved board game.
 // In BoardTurns and DuelTurns, entry 0 is the current turn and entry 1 the number of turns
@@ -26,15 +29,15 @@ typedef struct ModeselObjC {
 } ModeselObjC; // sizeof 0xC
 
 typedef struct ModeselEntry18 {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
+    /* 0x00 */ s32 cnt;
+    /* 0x04 */ s32 dur;
     /* 0x08 */ s32 unk08;
     /* 0x0C */ char unk0C[0xC];
 } ModeselEntry18; // sizeof 0x18
 
 typedef struct ModeselEntryC {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
+    /* 0x00 */ s32 cnt;
+    /* 0x04 */ s32 dur;
     /* 0x08 */ s32 unk08;
 } ModeselEntryC; // sizeof 0xC
 
@@ -58,21 +61,21 @@ typedef struct ModeselStar {
     /* 0x0C */ f32 y;
     /* 0x10 */ f32 z;
     /* 0x14 */ f32 h;
-    /* 0x18 */ f32 rot; // also modesel_StarRot[].unk_00
+    /* 0x18 */ f32 rot; // also modesel_StarRot[].angle
 } ModeselStar;          // sizeof 0x1C
 
 typedef struct ModeselCamMove {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
+    /* 0x04 */ s32 cnt;
+    /* 0x08 */ s32 dur;
+    /* 0x0C */ s32 choice;
     /* 0x10 */ Vec from;
 } ModeselCamMove; // sizeof 0x1C
 
 typedef struct ModeselCam {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
+    /* 0x04 */ s32 cnt;
+    /* 0x08 */ s32 flip;
     /* 0x0C */ Vec pos;
     /* 0x18 */ Vec target;
     /* 0x24 */ Vec up;
@@ -103,11 +106,11 @@ extern f32 modesel_CameraFov;
 extern f32 modesel_CameraNear;
 extern omObjData *modesel_MillenniumStarObj;
 extern s16 modesel_ExtraWinIds[];
-extern s16 modesel_MinigameNo;
+extern s16 modesel_RecordChrLo;
 extern s32 modesel_BoardTurns[2];
 extern s32 modesel_DuelGameLength;
 extern s32 modesel_GameLength;
-extern s32 modesel_MinigameMode;
+extern s32 modesel_RecordChr;
 extern s32 modesel_PanelState[6];
 extern s32 modesel_PlayerChrs[];
 extern s32 modesel_PlayerComF[4];
@@ -120,7 +123,7 @@ extern s32 modesel_DuelTotalTurns;
 extern s32 modesel_DuelTurns[2];
 extern u16 modesel_HelpWinY;
 extern u8 modesel_ByteTbl2[];
-extern u8 modesel_ByteTbl[];
+extern u8 modesel_StageBoardTbl[];
 
 // Functions
 void modesel_SceneSetup(void);
@@ -158,8 +161,8 @@ Process *modesel_CameraModelStart(void);
 void modesel_PanelSprDispOff(void);
 omObjData *modesel_MillenniumStarHoverStart(s32);
 omObjData *modesel_MillenniumStarArriveStart(s32);
-s32 modesel_DataTblGet(s32);
-u32 modesel_ModeHelpShow(void);
+s32 modesel_StageBoardGet(s32);
+u32 modesel_ChoiceRun(void);
 void modesel_CameraModelStop(Process *);
 void modesel_PanelSprKill(void);
 void modesel_PulseStopAll(void);
@@ -174,9 +177,9 @@ void modesel_StarSettleUpdate(omObjData *);
 void modesel_StarSpin(s32, f32);
 void modesel_StarFallWait(omObjData *);
 f32 modesel_AngleOfVec(f32, f32);
-s32 modesel_DataTblIdxGet(s32);
-s32 modesel_DataTblSideGet(s32);
-void modesel_BackSceneCreate(void);
+s32 modesel_StageMapGet(s32);
+s32 modesel_StageKindGet(s32);
+void modesel_GuideRun(void);
 void modesel_ChoiceCameraStart(s32);
 void modesel_CursorMove(s32, s32);
 void modesel_PulseUpdate(omObjData *);

@@ -54,7 +54,7 @@ void Hu3DMtxRotApply(void *, f32, f32, f32);
 void mgmode_SeriesGameGuyIn(void);
 void mgmode_SeriesStart(void);
 void mgmode_SeriesGameGuyOut(void);
-s32 mgmode_SeriesNextShow(void);
+s32 mgmode_SeriesResume(void);
 void mgmode_PlayerWalkOut(void);
 void mgmode_NameInit(void);
 void mgmode_SpotlightInit(void);
@@ -148,7 +148,7 @@ void mgmode_SeriesSetup(void) {
         HuAudFXPlay(0x2A1);
     } else {
         mgmode_DepthClearF = 1;
-        if (mgmode_SeriesNextShow() != 0) {
+        if (mgmode_SeriesResume() != 0) {
             mgmode_SeriesStart();
             mgmode_PlayerWalkOut();
         }
@@ -443,11 +443,12 @@ void mgmode_SeriesGameGuyOut(void) {
 
 extern u16 empstrline;
 extern s16 mgmode_SeriesGameIds[];
-extern u8 mgmode_SeriesTypeLimit[];
+extern u8 mgmode_SeriesGameLimit[];
 extern u8 mgmode_SeriesFallbackList[];
 #define MGQ_LIST ((s16 *)&empstrline + 4)
 
-// Make a random list of eight mini-game types without repeats in a row.
+// Make a random order of eight games from Game Guy's four, never the same one twice in a row
+// and each no more often than its limit.
 void mgmode_SeriesListMake(void) {
     u8 cnt[4] = { 0, 0, 0, 0 };
     s16 i;
@@ -467,7 +468,7 @@ void mgmode_SeriesListMake(void) {
                 r = (u8)(rand8() & 3);
             } while (MGQ_LIST[i - 1] == r);
             cnt[r]++;
-            if (mgmode_SeriesTypeLimit[r] < cnt[r]) {
+            if (mgmode_SeriesGameLimit[r] < cnt[r]) {
                 break;
             }
             MGQ_LIST[i] = r;
@@ -497,7 +498,7 @@ extern s16 mgmode_PlayerLoseMotion;
 void espAttrSet(u16, s32);
 void espPosSet(u16 spriteId, s16 x, s16 y);
 void espPriSet(u16, s32);
-s32 mgmode_SeriesContinueAsk(void);
+s32 mgmode_SeriesQuitAsk(void);
 void mgmode_BoardPopUp(s32);
 void mgmode_PayoutShow(void);
 void mgmode_MotionEndWait(s16);
@@ -508,15 +509,16 @@ void mgmode_SpotlightShow(void);
 void mgmode_NameShow(s32, s32, s32);
 u16 mgmode_PictureCreate(void);
 void mgmode_PictureLoad(s32);
-void mgmode_FlagsRestore(void);
+void mgmode_CommonSave(void);
 void Hu3DModelAttrChange(s16 arg0, s32 arg1, s32 arg2);
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 s32 HuAudFXPlayPlayer(s16 arg0, s16 arg1);
 s32 HuWinAttrGet(s16);
 void HuWinInsertMesSet(s16 win_id, u32 arg1, s8 arg2);
 
-// Show the next mini-game of the series.
-s32 mgmode_SeriesNextShow(void) {
+// After a mini-game of the series, pay out the bet. Then end the visit (no coins left, or 1000
+// reached) or take the next bet. Returns 1 to start a new series.
+s32 mgmode_SeriesResume(void) {
     s16 first = 0;
     s16 i;
     s16 ret;
@@ -611,12 +613,12 @@ s32 mgmode_SeriesNextShow(void) {
         HuAudSeqFadeOut(60);
         mgmode_SeriesMusicStoppedF = 1;
         if (first != 0) {
-            mgmode_FlagsRestore();
+            mgmode_CommonSave();
             return 0;
         }
         return 0;
     } else {
-        if (!(D_800D5558_main[mgmode_ControllerNo] & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesContinueAsk() == 0)) {
+        if (!(D_800D5558_main[mgmode_ControllerNo] & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
             Hu3DMotionShiftSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], mgmode_PlayerStandMotion, 0, 10, 2);
             HuWinMesSet(mgmode_MesWin, 0x5809, -1, -1);
             while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -635,7 +637,7 @@ s32 mgmode_SeriesNextShow(void) {
             if (HuWinAttrGet(mgmode_MesWin) & 8) {
                 HuWinPortraitOpen(mgmode_MesWin);
             }
-            if (!(D_800CC69C_main[mgmode_MesWin].unkA8 & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesContinueAsk() == 0)) {
+            if (!(D_800CC69C_main[mgmode_MesWin].unkA8 & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesQuitAsk() == 0)) {
                 HuWinMesSet(mgmode_MesWin, 0x580B, -1, -1);
                 if (HuWinAttrGet(mgmode_MesWin) & 8) {
                     HuWinPortraitOpen(mgmode_MesWin);
@@ -644,7 +646,7 @@ s32 mgmode_SeriesNextShow(void) {
                 do {
                     D_800CB894_main = mgmode_BetInput();
                     if (D_800CB894_main < 0) {
-                        if (mgmode_SeriesContinueAsk() != 0) {
+                        if (mgmode_SeriesQuitAsk() != 0) {
                             goto cancel;
                         }
                         HuWinMesSet(mgmode_MesWin, 0x580B, -1, -1);
@@ -683,8 +685,8 @@ void HuWinKill(s16);
 s32 HuWinPortraitCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5);
 void HuWinPadMaskSet(s16, s16);
 
-// Ask whether to go on; return 1 to continue.
-s32 mgmode_SeriesContinueAsk(void) {
+// Ask whether to stop the series; returns 1 to stop.
+s32 mgmode_SeriesQuitAsk(void) {
     s16 size[2];
     s16 win;
     s16 ret;
@@ -993,7 +995,7 @@ void mgmode_PictureFadeOut(void) {
 extern s16 mgmode_BookDropPlayerMotion;
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 
-// Drop a book down to the player with a sparkle, the first time a series is completed (flag 0x1F).
+// Drop a book down to the player with a sparkle, the first time they reach 1000 coins (flag 0x1F).
 void mgmode_BookDropIn(void) {
     s16 model;
     s16 eff;
@@ -1176,8 +1178,8 @@ void mgmode_CoinsRowPlace(s16 x, s16 y, s16 val) {
 }
 
 // Write the number of coins.
-void mgmode_CoinsRowSet(s16 arg0) {
-    mgmode_NumberDraw(mgmode_SeriesSignSprs, 0x11, arg0, 4);
+void mgmode_CoinsRowSet(s16 coins) {
+    mgmode_NumberDraw(mgmode_SeriesSignSprs, 0x11, coins, 4);
 }
 
 // Hide the coin counter.
@@ -1192,10 +1194,10 @@ void mgmode_CoinsRowHide(void) {
 }
 
 // Create the small coin box.
-void mgmode_CoinBoxCreate(s32 arg0) {
+void mgmode_CoinBoxCreate(s32 coins) {
     if (mgmode_CoinBoxSprs == -1) {
         mgmode_CoinBoxSprs = mgmode_SprSetCreate(mgmode_CoinBoxSprDefs);
-        mgmode_CoinBoxSet(arg0);
+        mgmode_CoinBoxSet(coins);
     }
 }
 

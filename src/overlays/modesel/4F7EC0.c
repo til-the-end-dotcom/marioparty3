@@ -6,13 +6,13 @@ extern f32 modesel_MillenniumStarRot;
 extern ModeselCam modesel_CameraShake;
 extern ModeselCamMove modesel_CameraMove;
 
-typedef struct UnkModeSel3 {
+typedef struct ModeselStarRot {
     /* 0x00 */ union {
         s32 i;
         f32 f;
-    } unk_00; // s32 flag or f32 rotation
+    } angle; // s32 flag or f32 rotation
     /* 0x04 */ char unk_04[0x18];
-} UnkModeSel3; // sizeof 0x1C
+} ModeselStarRot; // sizeof 0x1C
 
 
 ModeselMotion *Hu3DModelObjGroupGet(s16, char *);
@@ -22,36 +22,36 @@ extern s16 modesel_SprResTbl[];
 extern s16 modesel_BackSprRes;
 extern u16 modesel_BackSpr;
 
-typedef struct UnkModeSel1 {
-    /* 0x00 */ s16 unk_00;
+typedef struct ModeselSprState {
+    /* 0x00 */ s16 sprId;
     /* 0x02 */ char unk_02[2];
     /* 0x04 */ s32 x;
     /* 0x08 */ s32 y;
     /* 0x0C */ f32 scaleX;
     /* 0x10 */ f32 scaleY;
     /* 0x14 */ char unk_14[8];
-} UnkModeSel1; // sizeof 0x1C
+} ModeselSprState; // sizeof 0x1C
 
-typedef struct UnkModeSel2 {
-    /* 0x00 */ s16 unk_00;
+typedef struct ModeselWin {
+    /* 0x00 */ s16 win;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ char unk_08[4];
-} UnkModeSel2; // sizeof 0xC
+    /* 0x04 */ s32 mesCopy;
+    /* 0x08 */ char type[4];
+} ModeselWin; // sizeof 0xC
 
 
-typedef struct UnkModeSel4 {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+typedef struct ModeselModel {
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 motion;
     /* 0x04 */ s32 pos[3];
     /* 0x10 */ Vec scale;
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
-} UnkModeSel4; // sizeof 0x2C
+} ModeselModel; // sizeof 0x2C
 
-extern UnkModeSel1 modesel_SprTbl[];
-extern UnkModeSel2 modesel_WinTbl[];
-extern UnkModeSel4 modesel_ModelTbl[];
+extern ModeselSprState modesel_SprTbl[];
+extern ModeselWin modesel_WinTbl[];
+extern ModeselModel modesel_ModelTbl[];
 
 void modesel_SprDispOnExec(s32);
 void modesel_SprDispOffExec(s32);
@@ -128,8 +128,8 @@ s32 GMesStrConvertCall(void *, void *);
 
 
 typedef struct ModeselModelSlot {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 motion;
     /* 0x04 */ char unk_04[0x28];
 } ModeselModelSlot; // sizeof 0x2C
 

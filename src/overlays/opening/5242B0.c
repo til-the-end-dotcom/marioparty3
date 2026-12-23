@@ -41,7 +41,8 @@ s32 opBtnStartCheck(void);
 s32 opDemoEndGet(void);
 void SLSaveCommon(s32);
 
-// Process: play the opening demo and leave when it ends or Start is pressed.
+// Process: play the opening demo. For the Story Mode intro, Start skips it only once it has been
+// seen before (flag 0x32), and it returns to the caller; otherwise it goes on to the title screen.
 void opDemoMain(void) {
     Process *cur;
     Process *child;
@@ -110,14 +111,15 @@ Process *opTitleSprCreate(void) {
     return process;
 }
 
-// Process: show the title screen and wait for a button.
+// Process: the title screen. Start goes to file select. After 0x1519 frames without it (or if the
+// demo finished flag is set), the opening logos are shown again (boot entry 1).
 void opTitleMain(void) {
     Process *cur;
     Process *child;
-    s32 i;
+    s32 frame;
 
     Hu3DBGColorSet(0, 0x40, 0x40);
-    i = 0;
+    frame = 0;
     opTitleSetup();
     cur = HuPrcCurrentGet();
     child = opTitleSprCreate();
@@ -145,12 +147,12 @@ void opTitleMain(void) {
                 HuPrcVSleep();
             }
         }
-        if (!HuPrcChildGet(cur) || opDemoEndGet() || i >= 0x1519) {
+        if (!HuPrcChildGet(cur) || opDemoEndGet() || frame >= 0x1519) {
             do {
             } while (0);
             break;
         }
-        i++;
+        frame++;
     } while (1);
     WipeCreateOut(0xB, 0x14);
     HuAudSeqFadeOut(0x14);

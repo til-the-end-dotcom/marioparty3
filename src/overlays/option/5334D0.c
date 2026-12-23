@@ -24,9 +24,9 @@ extern Vec option_Screen1Point10;
 extern Vec option_Screen1Point11;
 void option_CameraRotate(Vec *, Vec *, Vec *);
 void option_CameraEaseStart(Vec *, Vec *, s32);
-u32 option_SoundMenuShow(void);
+u32 option_HallMenuRun(void);
 void option_FollowStart(s32, s32);
-void option_Scene1Create(void);
+void option_HallSceneCreate(void);
 void option_SceneModelMotionShift(s32, s32, s32, s32, s32);
 
 typedef struct OptRecKinds {
@@ -57,36 +57,36 @@ extern s16 option_BackSprRes;
 extern u16 option_BackSpr;
 extern omObjData *option_CameraMove;
 
-typedef struct UnkOption0C {
-    /* 0x00 */ s16 unk_00;
+typedef struct OptionWin {
+    /* 0x00 */ s16 win;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ char unk_08[4];
-} UnkOption0C; // sizeof 0xC
+    /* 0x04 */ s32 mesCopy;
+    /* 0x08 */ char type[4];
+} OptionWin; // sizeof 0xC
 
-typedef struct UnkOption1C {
-    /* 0x00 */ s16 unk_00;
+typedef struct OptionSprState {
+    /* 0x00 */ s16 sprId;
     /* 0x02 */ char unk_02[2];
     /* 0x04 */ s32 x;
     /* 0x08 */ s32 y;
     /* 0x0C */ f32 scaleX;
     /* 0x10 */ f32 scaleY;
     /* 0x14 */ char unk_14[8];
-} UnkOption1C; // sizeof 0x1C
+} OptionSprState; // sizeof 0x1C
 
-extern UnkOption0C option_WinTbl[];
-extern UnkOption1C option_SprTbl[];
+extern OptionWin option_WinTbl[];
+extern OptionSprState option_SprTbl[];
 
-typedef struct UnkOption2C {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+typedef struct OptionModel {
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 motion;
     /* 0x04 */ s32 pos[3];
     /* 0x10 */ Vec scale;
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
-} UnkOption2C; // sizeof 0x2C
+} OptionModel; // sizeof 0x2C
 
-extern UnkOption2C option_ModelTbl[];
+extern OptionModel option_ModelTbl[];
 
 s16 option_ModelIdGet(s32);
 s16 option_MotionIdGet(s32);
@@ -134,11 +134,11 @@ void option_WinDispOff(s32);
 void option_WinMesWait(s32);
 
 void option_SceneSetup(void);
-void option_Start1(void);
+void option_HallStart(void);
 
-void option_Start2(void);
+void option_SoundRoomStart(void);
 
-void option_Start3(void);
+void option_RecordRoomStart(void);
 
 void option_FollowInit(void);
 
@@ -210,11 +210,11 @@ extern s32 option_RumbleTimer;
 void option_RumbleUpdate(omObjData *);
 
 extern Process *option_MainProcess;
-void option_MainProc1(void);
+void option_HallProc(void);
 
-void option_MainProc2(void);
+void option_SoundRoomProc(void);
 
-void option_MainProc3(void);
+void option_RecordRoomProc(void);
 
 extern Vec option_CameraVecs[3];
 
@@ -227,24 +227,24 @@ extern OptionObjSlot option_FollowObjs[2];
 
 void Hu3DCamMotionApply(s32);
 
-typedef struct OptionPair {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
+typedef struct OptionCursorHome {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
+    /* 0x08 */ s32 unused;
     /* 0x0C */ s32 counter;
-} OptionPair;
-extern OptionPair option_CursorBobState;
+} OptionCursorHome;
+extern OptionCursorHome option_CursorBobState;
 
-void option_MenuCursorPosGetB(s32, s32 *, s32 *);
+void option_SoundRoomCursorPosGet(s32, s32 *, s32 *);
 void option_CursorBob(s32);
 
 typedef struct OptionCameraState {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ char unk04[0x24];
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ s16 unk34;
+    /* 0x00 */ s32 proc;
+    /* 0x04 */ char savedView[0x24];
+    /* 0x28 */ f32 fov;
+    /* 0x2C */ f32 near;
+    /* 0x30 */ f32 far;
+    /* 0x34 */ s16 model;
     /* 0x36 */ char unk36[2];
     /* 0x38 */ s32 unk38;
 } OptionCameraState;

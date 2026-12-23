@@ -24,9 +24,9 @@ extern Vec option_Screen1Point10;
 extern Vec option_Screen1Point11;
 void option_CameraRotate(Vec *, Vec *, Vec *);
 omObjData *option_CameraEaseStart(Vec *, Vec *, s32);
-u32 option_SoundMenuShow(void);
+u32 option_HallMenuRun(void);
 void option_FollowStart(s32, s32);
-void option_Scene1Create(void);
+void option_HallSceneCreate(void);
 void option_SceneModelMotionShift(s32, s32, s32, s32, u16);
 typedef struct OptRecKinds {
     u8 v[10];
@@ -65,14 +65,14 @@ typedef struct OptionCamMove {
     /* 0x38 */ s32 duration;
 } OptionCamMove;
 extern OptionCamMove option_CameraMove;
-typedef struct UnkOption0C {
-    /* 0x00 */ s16 unk_00;
+typedef struct OptionWin {
+    /* 0x00 */ s16 win;
     /* 0x02 */ char unk_02[2];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ char unk_08[4];
-} UnkOption0C; // sizeof 0xC
-typedef struct UnkOption1C {
-    /* 0x00 */ s16 unk_00;
+    /* 0x04 */ s32 mesCopy;
+    /* 0x08 */ char type[4];
+} OptionWin; // sizeof 0xC
+typedef struct OptionSprState {
+    /* 0x00 */ s16 sprId;
     /* 0x02 */ char unk_02[2];
     /* 0x04 */ s32 x;
     /* 0x08 */ s32 y;
@@ -81,18 +81,18 @@ typedef struct UnkOption1C {
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ u8 unk_18;
     /* 0x19 */ char unk_19[3];
-} UnkOption1C; // sizeof 0x1C
-extern UnkOption0C option_WinTbl[];
-extern UnkOption1C option_SprTbl[];
-typedef struct UnkOption2C {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
+} OptionSprState; // sizeof 0x1C
+extern OptionWin option_WinTbl[];
+extern OptionSprState option_SprTbl[];
+typedef struct OptionModel {
+    /* 0x00 */ s16 model;
+    /* 0x02 */ s16 motion;
     /* 0x04 */ s32 pos[3];
     /* 0x10 */ Vec scale;
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
-} UnkOption2C; // sizeof 0x2C
-extern UnkOption2C option_ModelTbl[];
+} OptionModel; // sizeof 0x2C
+extern OptionModel option_ModelTbl[];
 s16 option_ModelIdGet(s32);
 s16 option_MotionIdGet(s32);
 void option_SprDispOnExec(s32);
@@ -117,11 +117,11 @@ void option_WinDispOn(s32);
 void option_WinDispOff(s32);
 void option_WinMesWait(s32);
 void option_SceneSetup(void);
-void option_Start1(void);
+void option_HallStart(void);
 void option_SceneSetup(void);
-void option_Start2(void);
+void option_SoundRoomStart(void);
 void option_SceneSetup(void);
-void option_Start3(void);
+void option_RecordRoomStart(void);
 void option_FollowInit(void);
 void option_CameraStateInit(void);
 void option_LibInit(void);
@@ -165,42 +165,42 @@ void option_WinCreate(s32, u32, s16, s16, s16, s16, s16);
 extern s32 option_RumbleTimer;
 void option_RumbleUpdate(omObjData *);
 extern Process *option_MainProcess;
-void option_MainProc1(void);
+void option_HallProc(void);
 extern Process *option_MainProcess;
-void option_MainProc2(void);
+void option_SoundRoomProc(void);
 extern Process *option_MainProcess;
-void option_MainProc3(void);
+void option_RecordRoomProc(void);
 extern Vec option_CameraVecs[3];
 typedef struct OptionObjSlot {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ char unk_04[0x28];
 } OptionObjSlot; // sizeof 0x2C
 extern OptionObjSlot option_FollowObjs[2];
-typedef struct OptionModelTurn {
+typedef struct OptionFollow {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
     /* 0x18 */ Vec unk18;
     /* 0x24 */ s32 model;
     /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
-} OptionModelTurn;             // sizeof 0x2C
-extern OptionModelTurn option_Follow[2];
+} OptionFollow;             // sizeof 0x2C
+extern OptionFollow option_Follow[2];
 void Hu3DCamMotionApply(s32);
-typedef struct OptionPair {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
+typedef struct OptionCursorHome {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
+    /* 0x08 */ s32 unused;
     /* 0x0C */ s32 counter;
-} OptionPair;
-extern OptionPair option_CursorBobState;
-void option_MenuCursorPosGetB(s32, s32 *, s32 *);
+} OptionCursorHome;
+extern OptionCursorHome option_CursorBobState;
+void option_SoundRoomCursorPosGet(s32, s32 *, s32 *);
 void option_CursorBob(s32);
 typedef struct OptionCameraState {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ char unk04[0x24];
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ s16 unk34;
+    /* 0x00 */ s32 proc;
+    /* 0x04 */ char savedView[0x24];
+    /* 0x28 */ f32 fov;
+    /* 0x2C */ f32 near;
+    /* 0x30 */ f32 far;
+    /* 0x34 */ s16 model;
     /* 0x36 */ char unk36[2];
     /* 0x38 */ s32 unk38;
 } OptionCameraState;
@@ -229,10 +229,10 @@ void option_AngleBlendA(Vec *, Vec *, f32, Vec *);
 void option_AngleBlendB(Vec *, Vec *, f32, Vec *);
 s32 func_800465E8_main(void);
 void func_800465F4_main(s32);
-void option_ItemScreenPosGet(s32, s32);
+void option_HallCursorSet(s32, s32);
 s32 option_StickButtonsGet(s32);
-s32 option_ViewSelect(s32, s32);
-s32 option_ViewMoveInput(s32, s32);
+s32 option_HallDoorExec(s32, s32);
+s32 option_HallMove(s32, s32);
 omObjData *option_CameraArcStartA(Vec *, Vec *, s32);
 void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
 extern Vec option_SoundMenuMesIds[];
@@ -250,13 +250,13 @@ extern Vec option_ViewCamera4[];
 void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
 void option_ScreenPosGetFrom(Vec *, Vec *, Vec *, f32, f32, f32, s32 *, s32 *);
 s32 option_StickButtonsGet(s32);
-s32 option_RoomItemExec(s32, s32);
-s32 option_RoomMoveInput(s32, s32);
-void option_MenuCursorSet(s32, s32);
+s32 option_SoundRoomExec(s32, s32);
+s32 option_SoundRoomMove(s32, s32);
+void option_SoundRoomCursorSet(s32, s32);
 extern Vec option_Menu2ViewA[];
 extern Vec option_Menu2ViewB[];
-s32 option_MenuLoop2(void);
-void option_Scene2Kill(void);
+s32 option_SoundRoomRun(void);
+void option_SoundRoomSceneKill(void);
 void option_RumbleStart(void);
 extern Vec option_Screen2ViewPos1;
 extern Vec option_Screen2ViewTarget1;
@@ -278,14 +278,14 @@ extern Vec option_StateTarget;
 extern Vec option_StateItemPos1;
 extern Vec option_StateItemPos2;
 extern Vec option_StateItemPos3;
-void option_RecordPagesA(s32, s16, s16);
-void option_RecordPagesB(s32, s16, s16);
+void option_BoardWinsShow(s32, s16, s16);
+void option_DuelWinsShow(s32, s16, s16);
 s16 option_SceneModelIdGet(s32);
 s32 option_StickButtonsGet(s32);
 extern Vec option_Menu3View[];
-s32 option_MenuLoop3(void);
-void option_Scene3Create(void);
-void option_Scene3Kill(void);
+s32 option_RecordRoomRun(void);
+void option_RecordRoomSceneCreate(void);
+void option_RecordRoomSceneKill(void);
 void option_RumbleStart(void);
 omObjData *option_CameraPanStart(Vec *, Vec *, s32);
 extern Vec option_Screen3ViewPos1;
@@ -304,7 +304,7 @@ typedef struct MusicTestTable {
 extern const MusicTestTable option_MusicTestList;
 extern u16 D_800D1244_main;
 void option_CursorSlide(s32, s32, s32, s32, s32);
-s32 option_MinigameCount(void);
+s32 option_MgMusicUnlockCheck(void);
 s32 option_ButtonsGet(s32 pad);
 s16 option_SceneModelIdGet(s32 slot);
 typedef struct SoundTestTable {
@@ -340,7 +340,7 @@ void option_SprTblInit(void) {
 
     for (i = 0; i < 64; i++) {
         option_SprResTbl[i].id = -1;
-        option_SprTbl[i].unk_00 = -1;
+        option_SprTbl[i].sprId = -1;
         option_SprTbl[i].x = option_SprTbl[i].y = 0;
         option_SprTbl[i].scaleX = option_SprTbl[i].scaleY = 0.0f;
         option_SprTbl[i].unk_14 = 0.0f;
@@ -355,7 +355,7 @@ s16 option_SprResIdGet(s32 slot) {
 
 // Get the sprite of a slot.
 s16 option_SprIdGet(s32 slot) {
-    return option_SprTbl[slot].unk_00;
+    return option_SprTbl[slot].sprId;
 }
 
 // Load a sprite file into a resource slot.
@@ -373,16 +373,16 @@ void option_SprResKill(s32 index) {
 
 // Create a sprite from a resource slot, at the screen center.
 void option_SprCreate(s32 index, s32 sprite) {
-    option_SprTbl[index].unk_00 = InitEspriteSlot(option_SprResTbl[(s16)sprite].id, 0, 0);
+    option_SprTbl[index].sprId = InitEspriteSlot(option_SprResTbl[(s16)sprite].id, 0, 0);
     option_SprPosSet(index, 160, 120);
 }
 
 // Delete the sprite of a slot.
 void option_SprKill(s32 index) {
-    if (option_SprTbl[index].unk_00 != -1) {
-        espKill(option_SprTbl[index].unk_00);
+    if (option_SprTbl[index].sprId != -1) {
+        espKill(option_SprTbl[index].sprId);
     }
-    option_SprTbl[index].unk_00 = -1;
+    option_SprTbl[index].sprId = -1;
 }
 
 // Load a sprite file and create its sprite.
@@ -394,7 +394,7 @@ void option_SprLoadCreate(s32 slot, s32 dataNum) {
 // Load and create a sprite and set attribute 0x4000.
 void option_SprLoadCreateAttr(s32 index, s32 dataNum) {
     option_SprLoadCreate(index, dataNum);
-    espAttrSet(option_SprTbl[index].unk_00, 0x4000);
+    espAttrSet(option_SprTbl[index].sprId, 0x4000);
 }
 
 // Delete a sprite and free its file.
@@ -414,12 +414,12 @@ void option_SprFreeAll(void) {
 
 // Show the sprite of a slot.
 void option_SprDispOnExec(s32 slot) {
-    espDispOn(option_SprTbl[slot].unk_00);
+    espDispOn(option_SprTbl[slot].sprId);
 }
 
 // Hide the sprite of a slot.
 void option_SprDispOffExec(s32 slot) {
-    espDispOff(option_SprTbl[slot].unk_00);
+    espDispOff(option_SprTbl[slot].sprId);
 }
 
 // Show a sprite.
@@ -436,7 +436,7 @@ void option_SprDispOffExecB(s32 slot) {
 void option_SprPosSet(s32 slot, s32 x, s32 y) {
     option_SprTbl[slot].x = x;
     option_SprTbl[slot].y = y;
-    espPosSet(option_SprTbl[slot].unk_00, x, y);
+    espPosSet(option_SprTbl[slot].sprId, x, y);
 }
 
 // Get the position of a sprite.
@@ -449,33 +449,33 @@ void option_SprPosGet(s32 slot, s32 *x, s32 *y) {
 void option_SprScaleSet(s32 slot, f32 x, f32 y) {
     option_SprTbl[slot].scaleX = x;
     option_SprTbl[slot].scaleY = y;
-    espScaleSet(option_SprTbl[slot].unk_00, x, y);
+    espScaleSet(option_SprTbl[slot].sprId, x, y);
 }
 
 // Set how solid a sprite is.
 void option_SprTPLvlSetB(s32 slot, u16 level) {
-    espTPLvlSet(option_SprTbl[slot].unk_00, (s16)level);
+    espTPLvlSet(option_SprTbl[slot].sprId, (s16)level);
 }
 
 // Set attribute bits of a sprite.
 void option_SprAttrSet(s32 slot, u16 attr) {
-    espAttrSet(option_SprTbl[slot].unk_00, attr);
+    espAttrSet(option_SprTbl[slot].sprId, attr);
 }
 
 // Clear attribute bits of a sprite.
 void option_SprAttrReset(s32 slot, u16 attr) {
-    espAttrReset(option_SprTbl[slot].unk_00, attr);
+    espAttrReset(option_SprTbl[slot].sprId, attr);
 }
 
 // Set the draw priority of a sprite.
 void option_SprPriSet(s32 slot, u16 prio) {
-    espPriSet(option_SprTbl[slot].unk_00, prio);
+    espPriSet(option_SprTbl[slot].sprId, prio);
 }
 
 // Set the animation and frame of a sprite.
 void option_SprBankSet(s32 slot, u16 anim, u16 frame) {
-    espAnimTypeSet(option_SprTbl[slot].unk_00, 1);
-    espAnimFrameSet(option_SprTbl[slot].unk_00, anim, frame);
+    espAnimTypeSet(option_SprTbl[slot].sprId, 1);
+    espAnimFrameSet(option_SprTbl[slot].sprId, anim, frame);
 }
 
 // Clear the model table.
@@ -483,8 +483,8 @@ void option_ModelTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        option_ModelTbl[i].unk_00 = -1;
-        option_ModelTbl[i].unk_02 = -1;
+        option_ModelTbl[i].model = -1;
+        option_ModelTbl[i].motion = -1;
     }
 }
 
@@ -492,7 +492,7 @@ void option_ModelTblInit(void) {
 void option_ModelCreate(s32 slot, s32 dataNum, s32 attr) {
     s16 model = ModelRead3(dataNum, attr);
 
-    option_ModelTbl[slot].unk_00 = model;
+    option_ModelTbl[slot].model = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
@@ -506,19 +506,19 @@ void option_MotionCreate(s32 index, s32 dataNum, s32 motion) {
         motion = 0x6AD;
     }
     data = DataRead(dataNum);
-    option_ModelTbl[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
+    option_ModelTbl[index].motion = Hu3DMotionCreate(data, (s16)motion);
     DataClose(data);
 }
 
 // Free the model and motion of a slot.
 void option_ModelKill(s32 i) {
-    if (option_ModelTbl[i].unk_00 != -1) {
-        Hu3DModelKill(option_ModelTbl[i].unk_00);
-        option_ModelTbl[i].unk_00 = -1;
+    if (option_ModelTbl[i].model != -1) {
+        Hu3DModelKill(option_ModelTbl[i].model);
+        option_ModelTbl[i].model = -1;
     }
-    if (option_ModelTbl[i].unk_02 != -1) {
-        Hu3DMotionKill(option_ModelTbl[i].unk_02);
-        option_ModelTbl[i].unk_02 = -1;
+    if (option_ModelTbl[i].motion != -1) {
+        Hu3DMotionKill(option_ModelTbl[i].motion);
+        option_ModelTbl[i].motion = -1;
     }
 }
 
@@ -533,12 +533,12 @@ void option_ModelKillAll(void) {
 
 // Get the model of a slot.
 s16 option_ModelIdGet(s32 slot) {
-    return option_ModelTbl[slot].unk_00;
+    return option_ModelTbl[slot].model;
 }
 
 // Get the motion of a slot.
 s16 option_MotionIdGet(s32 slot) {
-    return option_ModelTbl[slot].unk_02;
+    return option_ModelTbl[slot].motion;
 }
 
 // Turn a model.
@@ -546,7 +546,7 @@ void option_ModelRotSet(s32 slot, f32 x, f32 y, f32 z) {
     option_ModelTbl[slot].rot.x = x;
     option_ModelTbl[slot].rot.y = y;
     option_ModelTbl[slot].rot.z = z;
-    Hu3DModelRotSet(option_ModelTbl[slot].unk_00, x, y, z);
+    Hu3DModelRotSet(option_ModelTbl[slot].model, x, y, z);
 }
 
 // Move a model.
@@ -554,7 +554,7 @@ void option_ModelPosSet(s32 slot, f32 x, f32 y, f32 z) {
     option_ModelTbl[slot].pos[0] = x;
     option_ModelTbl[slot].pos[1] = y;
     option_ModelTbl[slot].pos[2] = z;
-    Hu3DModelPosSet(option_ModelTbl[slot].unk_00, x, y, z);
+    Hu3DModelPosSet(option_ModelTbl[slot].model, x, y, z);
 }
 
 // Set the size of a model.
@@ -562,7 +562,7 @@ void option_ModelScaleSet(s32 slot, f32 x, f32 y, f32 z) {
     option_ModelTbl[slot].scale.x = x;
     option_ModelTbl[slot].scale.y = y;
     option_ModelTbl[slot].scale.z = z;
-    Hu3DModelScaleSet(option_ModelTbl[slot].unk_00, x, y, z);
+    Hu3DModelScaleSet(option_ModelTbl[slot].model, x, y, z);
 }
 
 // Get the position of a model.
@@ -588,49 +588,49 @@ void option_ModelScaleGet(s32 slot, f32 *x, f32 *y, f32 *z) {
 
 // Show a model.
 void option_ModelDispOn(s32 slot) {
-    Hu3DModelAttrChange(option_ModelTbl[slot].unk_00, 4, 4);
+    Hu3DModelAttrChange(option_ModelTbl[slot].model, 4, 4);
 }
 
 // Hide a model.
 void option_ModelDispOff(s32 slot) {
-    Hu3DModelAttrChange(option_ModelTbl[slot].unk_00, 4, 0);
+    Hu3DModelAttrChange(option_ModelTbl[slot].model, 4, 0);
 }
 
 // Set the playback attribute of a model's motion.
 void option_ModelAttrSet(s32 slot, s32 attr) {
-    Hu3DMotionAttrChange(option_ModelTbl[slot].unk_00, -1, attr);
+    Hu3DMotionAttrChange(option_ModelTbl[slot].model, -1, attr);
 }
 
 // Blend a model into another motion.
 void option_ModelMotionShift(s32 slot, s32 motion, s16 start, s16 end, s16 attr) {
-    Hu3DMotionShiftSet(option_ModelTbl[slot].unk_00, option_ModelTbl[motion].unk_02, start, end, attr);
+    Hu3DMotionShiftSet(option_ModelTbl[slot].model, option_ModelTbl[motion].motion, start, end, attr);
 }
 
 // Start a motion on a model.
 void option_ModelMotionSet(s32 slot, s32 motionSlot) {
-    Hu3DMotionAttrChange(option_ModelTbl[slot].unk_00, motionSlot, 0);
+    Hu3DMotionAttrChange(option_ModelTbl[slot].model, motionSlot, 0);
 }
 
 // Set the motion speed of a model.
 void option_ModelMotionSpeedSet(s32 slot, f32 speed) {
-    Hu3DMotionSpeedSet(option_ModelTbl[slot].unk_00, speed);
+    Hu3DMotionSpeedSet(option_ModelTbl[slot].model, speed);
 }
 
 // Jump to a frame of a model's motion.
 void option_ModelMotionTimeSet(s32 index, s32 frame) {
-    Hu3DMotionTimeSet(option_ModelTbl[index].unk_00, (u32)frame);
+    Hu3DMotionTimeSet(option_ModelTbl[index].model, (u32)frame);
 }
 
 // Wait for a model's motion to end.
 void option_ModelMotionWait(s32 index) {
-    while (HmfModelData[option_ModelTbl[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[option_ModelTbl[index].unk_00].unk02].unk02) {
+    while (HmfModelData[option_ModelTbl[index].model].unk40 != D_800CCF58_main[HmfModelData[option_ModelTbl[index].model].unk02].unk02) {
         HuPrcVSleep();
     }
 }
 
 // Return whether a model's motion has ended.
 s32 option_ModelMotionEndCheck(s32 index) {
-    s16 model = option_ModelTbl[index].unk_00;
+    s16 model = option_ModelTbl[index].model;
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
         return 1;
@@ -719,9 +719,9 @@ void option_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
             break;
     }
     if (ptr > 0x80000000) {
-        option_WinTbl[idx].unk_04 = ptr;
+        option_WinTbl[idx].mesCopy = ptr;
     }
-    option_WinTbl[idx].unk_00 = id;
+    option_WinTbl[idx].win = id;
 }
 
 // Create a message window.
@@ -841,24 +841,24 @@ void option_WinTblInit(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        option_WinTbl[i].unk_00 = -1;
-        option_WinTbl[i].unk_04 = 0;
+        option_WinTbl[i].win = -1;
+        option_WinTbl[i].mesCopy = 0;
     }
 }
 
 // Delete one window.
 void option_WinKill(s32 i) {
-    if (*(s32 *)option_WinTbl[i].unk_08 == 3) {
-        HuWinStyledClose(option_WinTbl[i].unk_00, 1);
-        HuWinStyledKill(option_WinTbl[i].unk_00);
+    if (*(s32 *)option_WinTbl[i].type == 3) {
+        HuWinStyledClose(option_WinTbl[i].win, 1);
+        HuWinStyledKill(option_WinTbl[i].win);
     } else {
-        HuWinDispOff(option_WinTbl[i].unk_00);
-        HuWinKill(option_WinTbl[i].unk_00);
-        option_WinTbl[i].unk_00 = -1;
+        HuWinDispOff(option_WinTbl[i].win);
+        HuWinKill(option_WinTbl[i].win);
+        option_WinTbl[i].win = -1;
     }
-    if (option_WinTbl[i].unk_04 != 0) {
-        HuMemDelayedFree(option_WinTbl[i].unk_04);
-        option_WinTbl[i].unk_04 = 0;
+    if (option_WinTbl[i].mesCopy != 0) {
+        HuMemDelayedFree(option_WinTbl[i].mesCopy);
+        option_WinTbl[i].mesCopy = 0;
     }
 }
 
@@ -867,7 +867,7 @@ void option_WinKillAll(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (option_WinTbl[i].unk_00 != -1) {
+        if (option_WinTbl[i].win != -1) {
             option_WinKill(i);
         }
     }
@@ -875,60 +875,60 @@ void option_WinKillAll(void) {
 
 // Set the size of a window.
 void option_WinScaleSet(s32 slot, f32 scaleX, f32 scaleY) {
-    HuWinScaleSet(option_WinTbl[slot].unk_00, scaleX, scaleY);
+    HuWinScaleSet(option_WinTbl[slot].win, scaleX, scaleY);
 }
 
 // Move a window.
 void option_WinPosSet(s32 slot, f32 x, f32 y) {
-    HuWinPosSet(option_WinTbl[slot].unk_00, (s16)(s32)x, (s16)(s32)y);
+    HuWinPosSet(option_WinTbl[slot].win, (s16)(s32)x, (s16)(s32)y);
 }
 
 // Show a window.
 void option_WinDispOn(s32 slot) {
-    HuWinDispOn(option_WinTbl[slot].unk_00);
+    HuWinDispOn(option_WinTbl[slot].win);
 }
 
 // Hide a window.
 void option_WinDispOff(s32 slot) {
-    HuWinDispOff(option_WinTbl[slot].unk_00);
+    HuWinDispOff(option_WinTbl[slot].win);
 }
 
 // Replace the text of a window.
 void option_WinMesSet(s32 slot, u32 mesNum) {
     u32 mes;
 
-    HuWinMesClear(option_WinTbl[slot].unk_00);
-    if (option_WinTbl[slot].unk_04 != 0) {
-        HuMemDelayedFree(option_WinTbl[slot].unk_04);
-        option_WinTbl[slot].unk_04 = 0;
+    HuWinMesClear(option_WinTbl[slot].win);
+    if (option_WinTbl[slot].mesCopy != 0) {
+        HuMemDelayedFree(option_WinTbl[slot].mesCopy);
+        option_WinTbl[slot].mesCopy = 0;
     }
 
     mes = (u32)option_MesDup((void *)mesNum);
     // pointer check
     if (mes > 0x80000000U) {
-        option_WinTbl[slot].unk_04 = mes;
+        option_WinTbl[slot].mesCopy = mes;
     }
-    HuWinMesSet(option_WinTbl[slot].unk_00, mes, -1, -1);
+    HuWinMesSet(option_WinTbl[slot].win, mes, -1, -1);
 }
 
 // Set text that is inserted into a window's message.
 void option_WinMesInsert(s32 slot, s8 insertNo, s32 mesNum) {
-    HuWinInsertMesSetStrip(option_WinTbl[slot].unk_00, mesNum, insertNo);
+    HuWinInsertMesSetStrip(option_WinTbl[slot].win, mesNum, insertNo);
 }
 
 // Wait for the choice made in a window.
 void option_WinChoiceGet(s32 index, s32 defaultChoice, s32 flags) {
-    HuWinChoiceWait(option_WinTbl[index].unk_00, defaultChoice, flags);
+    HuWinChoiceWait(option_WinTbl[index].win, defaultChoice, flags);
 }
 
 // Get the window of a slot.
 s16 option_WinIdGet(s32 slot) {
-    return option_WinTbl[slot].unk_00;
+    return option_WinTbl[slot].win;
 }
 
 // Wait until a window has printed its text.
 void option_WinMesWait(s32 index) {
-    while (HuWinStatGet(option_WinTbl[index].unk_00) != 0) {
+    while (HuWinStatGet(option_WinTbl[index].win) != 0) {
         HuPrcVSleep();
     }
 }
@@ -942,7 +942,7 @@ void option_PadWait(s32 buttons) {
 
 // Set the attribute of a window.
 void option_WinAttrSet(s32 slot, s16 attr) {
-    HuWinPriSet(option_WinTbl[slot].unk_00, attr);
+    HuWinPriSet(option_WinTbl[slot].win, attr);
 }
 
 typedef struct Option2DebugCam {
@@ -1007,8 +1007,8 @@ void option_CursorCreate(void);
 extern const Vec option_Scene1CameraPos;
 extern const Vec option_Scene1CameraTarget;
 
-// Create the models of the first screen.
-void option_Scene1Create(void) {
+// Create the models and camera of the hall.
+void option_HallSceneCreate(void) {
     Vec pos;
     Vec at;
     Vec v0;
@@ -1050,8 +1050,8 @@ void option_Scene1Create(void) {
     option_CursorCreate();
 }
 
-// Delete the first screen's models, sprites and windows.
-void option_Scene1Kill(void) {
+// Delete the hall's models, sprites and windows.
+void option_HallSceneKill(void) {
     option_CursorKill();
     option_CameraModelStop();
     option_ModelKillAll();
@@ -1078,8 +1078,8 @@ void option_SceneModelMotionChange(s32 slot, s32 motion, s32 attr);
 extern const Vec option_Scene2CameraPos;
 extern const Vec option_Scene2CameraTarget;
 
-// Create the models of the second screen.
-void option_Scene2Create(void) {
+// Create the models, sprites and camera of the sound room.
+void option_SoundRoomSceneCreate(void) {
     Vec pos;
     Vec at;
     Vec v0;
@@ -1167,8 +1167,8 @@ void option_Scene2Create(void) {
     option_CursorCreate();
 }
 
-// Delete the second screen's models.
-void option_Scene2Kill(void) {
+// Delete the sound room's models, sprites and windows.
+void option_SoundRoomSceneKill(void) {
     option_CursorKill();
     option_CameraModelStop();
     option_ModelKill(0);
@@ -1197,8 +1197,8 @@ void HuCharTexAnimTimeSet(s16, s32, s32, s32, f32);
 extern const Vec option_Scene3CameraPos;
 extern const Vec option_Scene3CameraTarget;
 
-// Create the models of the third screen.
-void option_Scene3Create(void) {
+// Create the models and camera of the records room.
+void option_RecordRoomSceneCreate(void) {
     Vec pos;
     Vec at;
     Vec v0;
@@ -1241,8 +1241,8 @@ void option_Scene3Create(void) {
 
 void option_CursorKill(void);
 
-// Delete the third screen's models.
-void option_Scene3Kill(void) {
+// Delete the records room's models, sprites and windows.
+void option_RecordRoomSceneKill(void) {
     option_CursorKill();
     option_CameraModelStop();
     option_ModelKill(0);

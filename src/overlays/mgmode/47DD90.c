@@ -49,8 +49,8 @@ extern u8 mgmode_CursorPlaceBlockedF[];
 void SLSaveCommon(s32);
 
 typedef struct MgmodePair {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
+    /* 0x00 */ u16 x;
+    /* 0x02 */ u16 y;
 } MgmodePair;
 extern MgmodePair *mgmode_CursorPlaces;
 extern u16 mgmode_CursorX;
@@ -117,7 +117,7 @@ typedef struct CamData {
     Vec rot;
     Vec center;
     f32 zoom;
-    f32 unk_1C;
+    f32 fov;
 } CamData;
 
 extern f32 mgmode_CameraFov;
@@ -126,18 +126,19 @@ extern CamData *mgmode_Views;
 extern s8 mgmode_ViewNo;
 
 // Jump the camera to a stored view.
-void mgmode_ViewSet(s16 arg0) {
-    CRot = mgmode_Views[arg0].rot;
+void mgmode_ViewSet(s16 view) {
+    CRot = mgmode_Views[view].rot;
     mgmode_PrevRot = CRot;
 
-    Center = mgmode_Views[arg0].center;
-    CZoom = mgmode_Views[arg0].zoom;
+    Center = mgmode_Views[view].center;
+    CZoom = mgmode_Views[view].zoom;
 
-    mgmode_CameraFov = mgmode_Views[arg0].unk_1C;
-    mgmode_ViewNo = arg0;
+    mgmode_CameraFov = mgmode_Views[view].fov;
+    mgmode_ViewNo = view;
 }
 
-// Move the camera to a stored view.
+// Move the camera to a stored view. easeType 1 slows at the end, 2 eases both ends and anything
+// else is linear; callback is -1 for none.
 void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)(s16 *)) {
     Vec rotDelta;
     Vec centerDelta;
@@ -181,7 +182,7 @@ void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)
     centerDelta.y = center.y - Center.y;
     centerDelta.z = center.z - Center.z;
     zoomDelta = zoom - CZoom;
-    unkDelta = mgmode_Views[presetIdx].unk_1C - mgmode_CameraFov;
+    unkDelta = mgmode_Views[presetIdx].fov - mgmode_CameraFov;
     cbArg[1] = duration;
     unkStart = mgmode_CameraFov;
     centerStart = Center;
@@ -345,11 +346,11 @@ void mgmode_CursorProc(void) {
         HuPrcVSleep();
         if (mgmode_CursorDispF != 0) {
             if (prev != mgmode_CursorPlaceNo && mgmode_CursorPlaceNo != -1) {
-                if ((s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk00 != (s16)mgmode_CursorX || (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk02 != (s16)mgmode_CursorY) {
+                if ((s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].x != (s16)mgmode_CursorX || (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].y != (s16)mgmode_CursorY) {
                     x0 = mgmode_CursorX;
                     y0 = mgmode_CursorY;
-                    dx = mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk00 - mgmode_CursorX;
-                    dy = mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk02 - mgmode_CursorY;
+                    dx = mgmode_CursorPlaces[mgmode_CursorPlaceNo].x - mgmode_CursorX;
+                    dy = mgmode_CursorPlaces[mgmode_CursorPlaceNo].y - mgmode_CursorY;
                     for (i = 1; i <= mgmode_CursorSpeed; i++) {
                         s = sindf(90.0f / mgmode_CursorSpeed * i);
                         mgmode_CursorX = (s16)(x0 + dx * s);
@@ -399,8 +400,8 @@ void mgmode_CursorFadeProc(void) {
 
 // Put the cursor on a place.
 void mgmode_CursorJump(s16 index) {
-    mgmode_CursorX = mgmode_CursorPlaces[index].unk00;
-    mgmode_CursorY = mgmode_CursorPlaces[index].unk02;
+    mgmode_CursorX = mgmode_CursorPlaces[index].x;
+    mgmode_CursorY = mgmode_CursorPlaces[index].y;
     mgmode_CursorPlaceNo = index;
 }
 
@@ -409,29 +410,29 @@ void mgmode_CursorPlacesSet(MgmodePair *pairs) {
     s16 i;
 
     mgmode_CursorPlaces = pairs;
-    for (i = 0; (s16)pairs[i].unk00 != -1 || (s16)pairs[i].unk02 != -1; i++) {
+    for (i = 0; (s16)pairs[i].x != -1 || (s16)pairs[i].y != -1; i++) {
         mgmode_CursorPlaceBlockedF[i] = 0;
     }
 }
 
 // Set the cursor speed.
-void mgmode_CursorSpeedSet(s16 arg0) {
-    mgmode_CursorSpeed = arg0;
+void mgmode_CursorSpeedSet(s16 speed) {
+    mgmode_CursorSpeed = speed;
 }
 
 // Choose the place the cursor goes to.
-void mgmode_CursorPlaceSet(s16 arg0) {
-    mgmode_CursorPlaceNo = arg0;
+void mgmode_CursorPlaceSet(s16 place) {
+    mgmode_CursorPlaceNo = place;
 }
 
 // Show or hide the cursor.
-void mgmode_CursorDispSet(s16 arg0) {
-    mgmode_CursorDispF = arg0;
+void mgmode_CursorDispSet(s16 on) {
+    mgmode_CursorDispF = on;
 }
 
 // Stop the cursor from using a place.
-void mgmode_CursorPlaceBlock(s16 arg0) {
-    mgmode_CursorPlaceBlockedF[arg0] = 1;
+void mgmode_CursorPlaceBlock(s16 place) {
+    mgmode_CursorPlaceBlockedF[place] = 1;
 }
 
 // Find the nearest place in the pushed direction.
@@ -447,12 +448,12 @@ s16 mgmode_CursorNeighborFind(s16 dx, s16 dy) {
     f32 ny;
     f32 min;
 
-    for (i = 0; (s16)mgmode_CursorPlaces[i].unk00 != -1 || (s16)mgmode_CursorPlaces[i].unk02 != -1; i++) {
+    for (i = 0; (s16)mgmode_CursorPlaces[i].x != -1 || (s16)mgmode_CursorPlaces[i].y != -1; i++) {
         if (i == mgmode_CursorPlaceNo || mgmode_CursorPlaceBlockedF[i] != 0) {
             dist[i] = -1.0f;
         } else {
-            x = (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk00 - (s16)mgmode_CursorPlaces[i].unk00;
-            y = (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk02 - (s16)mgmode_CursorPlaces[i].unk02;
+            x = (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].x - (s16)mgmode_CursorPlaces[i].x;
+            y = (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].y - (s16)mgmode_CursorPlaces[i].y;
             dist[i] = HuSqrtf(x * x + y * y);
             d = dist[i];
             dir[i][0] = x / d;
@@ -462,7 +463,7 @@ s16 mgmode_CursorNeighborFind(s16 dx, s16 dy) {
     d = HuSqrtf(dx * dx + dy * dy);
     nx = dx / d;
     ny = dy / d;
-    for (i = 0; (s16)mgmode_CursorPlaces[i].unk00 != -1 || (s16)mgmode_CursorPlaces[i].unk02 != -1; i++) {
+    for (i = 0; (s16)mgmode_CursorPlaces[i].x != -1 || (s16)mgmode_CursorPlaces[i].y != -1; i++) {
         if (!(dist[i] < 0.0f)) {
             x = nx - dir[i][0];
             y = ny - dir[i][1];
@@ -473,7 +474,7 @@ s16 mgmode_CursorNeighborFind(s16 dx, s16 dy) {
     }
     min = 100000.0f;
     best = -1;
-    for (i = 0; (s16)mgmode_CursorPlaces[i].unk00 != -1 || (s16)mgmode_CursorPlaces[i].unk02 != -1; i++) {
+    for (i = 0; (s16)mgmode_CursorPlaces[i].x != -1 || (s16)mgmode_CursorPlaces[i].y != -1; i++) {
         if (!(dist[i] < 0.0f) && dist[i] < min) {
             min = dist[i];
             best = i;
@@ -491,11 +492,11 @@ void mgmode_ModelPosCopy(s16 dst, s16 src) {
 
 typedef struct MgModeFxWork {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ f32 unk08;
+    /* 0x08 */ f32 spread;
     /* 0x0C */ char unk0C[0x10];
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
+    /* 0x1C */ f32 x;
+    /* 0x20 */ f32 y;
+    /* 0x24 */ f32 z;
 } MgModeFxWork;
 extern s32 mgmode_SparkleModelFiles[];
 extern s16 mgmode_SparkleSetCount;
@@ -526,10 +527,10 @@ s16 mgmode_SparklesCreate(f32 x, f32 y, f32 z, f32 w) {
         Hu3DModelDynamicFree(model);
         HuParticleSetup(model, -1, 0, mgmode_SparklesMove);
         work = (MgModeFxWork *)HmfModelData[model].unkBC;
-        work->unk1C = x;
-        work->unk20 = y;
-        work->unk24 = z;
-        work->unk08 = w;
+        work->x = x;
+        work->y = y;
+        work->z = z;
+        work->spread = w;
         Hu3DModelAttrChange(model, 4, 4);
     }
     obj = omAddObj(10, 10, 10, -1, mgmode_SparklesUpdate);
@@ -539,13 +540,13 @@ s16 mgmode_SparklesCreate(f32 x, f32 y, f32 z, f32 w) {
 }
 
 // Turn on one player's sparkles.
-void mgmode_SparklesOn(s16 arg0) {
-    mgmode_SparklesOnF[arg0] = 1;
+void mgmode_SparklesOn(s16 set) {
+    mgmode_SparklesOnF[set] = 1;
 }
 
 // Turn off one player's sparkles.
-void mgmode_SparklesOff(s16 arg0) {
-    mgmode_SparklesOnF[arg0] = 0;
+void mgmode_SparklesOff(s16 set) {
+    mgmode_SparklesOnF[set] = 0;
 }
 
 extern s16 mgmode_SparkleTimers[];
@@ -597,13 +598,13 @@ void mgmode_SparklesSpawn(s16 model) {
     hmf = HmfModelData[model].hmf;
     w = (MgModeFxWork *)HmfModelData[model].unkBC;
     p = ((MgModeSparkState *)w)->sparks;
-    r = w->unk08;
+    r = w->spread;
     n = hmf->unk1A;
     for (i = 0; i < n; i++, p++) {
         if (p->pos.y <= 0.0f) {
-            p->pos.x = (((rand8() << 1) * r) >> 8) + w->unk1C - r;
-            p->pos.y = w->unk20;
-            p->pos.z = (((rand8() << 1) * r) >> 8) + w->unk24 - r;
+            p->pos.x = (((rand8() << 1) * r) >> 8) + w->x - r;
+            p->pos.y = w->y;
+            p->pos.z = (((rand8() << 1) * r) >> 8) + w->z - r;
             p->vel.x = (s32)((rand8() * 5u >> 7) - 5) / 2;
             p->vel.y = 0.0f;
             p->vel.z = (s32)((rand8() * 5u >> 7) - 5) / 2;
@@ -645,8 +646,8 @@ void mgmode_SparklesMove(s16 modelId) {
     }
 }
 
-// Reset the game flags when leaving.
-void mgmode_FlagsRestore(void) {
+// Save the common data (settings, records and flags).
+void mgmode_CommonSave(void) {
     _ClearFlag(0x1C);
     SLSaveCommon(1);
     _ClearFlag(0xD);

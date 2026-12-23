@@ -90,8 +90,8 @@ f32 threeDoorMonty_AngleAdd(f32 angle, f32 delta) {
 }
 
 // Random number below a limit.
-s32 threeDoorMonty_RandomRange(s32 arg0) {
-    return ((u32)((rand8() & 0xFF) * arg0) >> 8) & 0xFF;
+s32 threeDoorMonty_RandomRange(s32 max) {
+    return ((u32)((rand8() & 0xFF) * max) >> 8) & 0xFF;
 }
 
 // Clear the table of per-object work.
@@ -135,11 +135,11 @@ void threeDoorMonty_SlotsInit(void) {
 }
 
 // Clear a computer player's controller input.
-void threeDoorMonty_ComPadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void threeDoorMonty_ComPadClear(s32 player) {
+    D_800CDA7C_main[GwPlayer[player].pad] = 0;
+    D_800D5558_main[GwPlayer[player].pad] = 0;
+    D_800CBB6E_main[GwPlayer[player].pad] = 0;
+    D_800D20A1_main[GwPlayer[player].pad] = 0;
 }
 
 // Debug print of a camera zoom and angle.
@@ -158,11 +158,11 @@ void threeDoorMonty_CameraZoomPrint(f32 x0, f32 z0, f32 x1, f32 z1) {
 }
 
 // Debug control of the cameras with a controller.
-void threeDoorMonty_CameraDebug(s32 arg0) {
-    s16 no = arg0;
+void threeDoorMonty_CameraDebug(s32 cameraNo) {
+    s16 no = cameraNo;
     s16 i;
 
-    if ((u16)arg0 >= 4) {
+    if ((u16)cameraNo >= 4) {
         osSyncPrintf("\n ConNo False! \n");
         return;
     }
@@ -227,8 +227,8 @@ void threeDoorMonty_CameraDebug(s32 arg0) {
 }
 
 // Set the main step.
-void threeDoorMonty_StepSet(u8 arg0) {
-    threeDoorMonty_Step = arg0;
+void threeDoorMonty_StepSet(u8 step) {
+    threeDoorMonty_Step = step;
 }
 
 // Change an object's motion with a blend, if it is not already playing.
@@ -366,12 +366,12 @@ f32 threeDoorMonty_AngleApproach(f32 cur, f32 target, f32 step) {
 }
 
 // Move by the speed, then apply gravity.
-f32 threeDoorMonty_FallStep(f32 arg0, f32 *arg1, f32 arg2) {
-    f32 temp_f0;
+f32 threeDoorMonty_FallStep(f32 height, f32 *speed, f32 gravity) {
+    f32 oldSpeed;
 
-    temp_f0 = *arg1;
-    *arg1 = temp_f0 - arg2;
-    return arg0 + temp_f0;
+    oldSpeed = *speed;
+    *speed = oldSpeed - gravity;
+    return height + oldSpeed;
 }
 
 // Show a runner's face in the picture.

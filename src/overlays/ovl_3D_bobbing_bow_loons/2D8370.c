@@ -147,12 +147,12 @@ void bobbingBowLoons_Init(void) {
 
 // Set up the camera.
 void bobbingBowLoons_CameraInit(void) {
-    s16 temp_v0;
+    s16 cameraNo;
 
     omCameraInit(1U);
-    temp_v0 = omCameraViewAdd();
-    bobbingBowLoons_CameraNo = temp_v0;
-    Hu3DCamSetPerspective(temp_v0, 30.0f, 80.0f, 8000.0f);
+    cameraNo = omCameraViewAdd();
+    bobbingBowLoons_CameraNo = cameraNo;
+    Hu3DCamSetPerspective(cameraNo, 30.0f, 80.0f, 8000.0f);
     CZoom = 500.0f;
     CRot.x = 0.0f;
     CRot.y = 0.0f;

@@ -1118,8 +1118,8 @@ void bowserToss_BowserInit(s16 index) {
 }
 
 // Get the work of one Bowser.
-s32 bowserToss_BowserGet(s16 arg0) {
-    return (arg0 * 0x64) + bowserToss_Bowser;
+s32 bowserToss_BowserGet(s16 index) {
+    return (index * 0x64) + bowserToss_Bowser;
 }
 
 void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
@@ -1738,11 +1738,11 @@ void bowserToss_SceneryUpdate(omObjData *obj) {
 }
 
 // Load sprite data.
-s32 bowserToss_SpriteDataLoad(s32 arg0) {
+s32 bowserToss_SpriteDataLoad(s32 dataNum) {
     s16 sprData;
     void *data;
 
-    data = DataRead(arg0);
+    data = DataRead(dataNum);
     sprData = HuSprResRead(data);
     DataClose(data);
     return sprData & 0xFFFF;
@@ -2565,8 +2565,8 @@ f32 bowserToss_AngleApproach(f32 target, f32 current, f32 speed) {
 }
 
 // Blend between two values.
-f32 bowserToss_Lerp(f32 arg0, f32 arg1, f32 arg2) {
-    return arg1 + (arg0 * (arg2 - arg1));
+f32 bowserToss_Lerp(f32 t, f32 from, f32 to) {
+    return from + (t * (to - from));
 }
 
 // Blend between two angles.
@@ -2584,11 +2584,11 @@ void bowserToss_MtxLerp(f32 *from, f32 *to, f32 *out, f32 t) {
 }
 
 // Store a work pointer in an object.
-void bowserToss_WorkPtrSet(omObjData *arg0, u32 color) {
-    arg0->work[0] = color >> 24;
-    arg0->work[1] = (color >> 16) & 0xFF;
-    arg0->work[2] = (color >> 8) & 0xFF;
-    arg0->work[3] = color & 0xFF;
+void bowserToss_WorkPtrSet(omObjData *obj, u32 color) {
+    obj->work[0] = color >> 24;
+    obj->work[1] = (color >> 16) & 0xFF;
+    obj->work[2] = (color >> 8) & 0xFF;
+    obj->work[3] = color & 0xFF;
 }
 
 // Get the work pointer of an object.
@@ -2606,7 +2606,7 @@ s16 Hu3DObjIndexGet(HmfData *, void *);
 void bowserToss_HookAnimBake(s16, s16, BowserTossAnimBuf *, s16, s16, s16);
 
 // Record the path of a model's hook through a motion.
-BowserTossAnimBuf *bowserToss_HookAnimCreate(s16 model, s16 step, void *motion, s16 alt, s16 arg4) {
+BowserTossAnimBuf *bowserToss_HookAnimCreate(s16 model, s16 step, void *motion, s16 alt, s16 keepModel) {
     D_800CCF58_main_Struct *sprite;
     HmfData *hmf;
     s16 count;
@@ -2624,7 +2624,7 @@ BowserTossAnimBuf *bowserToss_HookAnimCreate(s16 model, s16 step, void *motion, 
     buf->keys = HuMemAlloc(hmf->unk16 * 2);
     buf->frames = sprite->unk02;
     buf->step = step;
-    bowserToss_HookAnimBake(model, step, buf, count, alt, arg4);
+    bowserToss_HookAnimBake(model, step, buf, count, alt, keepModel);
     return buf;
 }
 
@@ -2672,7 +2672,7 @@ void bowserToss_HookAnimFree(BowserTossBuffers *buffers) {
 }
 
 // Create a model that shows a sprite.
-s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2) {
+s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8 animate) {
     HmfData *hmf;
     Gfx *dlStart;
     Gfx *gfx;
@@ -2687,7 +2687,7 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2)
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
     hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    bowserToss_BillboardVtxCreate(arg0, hmf, 1.0f, 0, 0);
+    bowserToss_BillboardVtxCreate(billboard, hmf, 1.0f, 0, 0);
     gSPDisplayList(gfx++, osVirtualToPhysical(bowserToss_BillboardDL));
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
@@ -2702,12 +2702,12 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2)
     gDPSetAlphaCompare(gfx++, G_AC_NONE);
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
-    if (arg2) {
+    if (animate) {
         gDPSetRenderMode(gfx++, G_RM_AA_ZB_XLU_SURF, G_RM_NOOP2);
     } else {
         gDPSetRenderMode(gfx++, G_RM_ZB_CLD_SURF, G_RM_NOOP2);
     }
-    if (arg0->unk18 & 0x8000) {
+    if (billboard->unk18 & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -2721,36 +2721,36 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2)
     dlStart = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
+    if (billboard->unk1A >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, arg0->unk0C);
+        if (billboard->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, billboard->unk0C);
         } else {
-            gDPLoadTLUT_pal256(gfx++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, billboard->unk0C);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (arg0->unk18 & 0x8000) ? 4 : 0;
+        fmt = (billboard->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (billboard->unk18 & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                   billboard->unk00->unk04, billboard->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                billboard->unk00->unk04, billboard->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+                                billboard->unk00->unk04, billboard->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -2770,9 +2770,9 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2)
     for (i = 0; i < D_800D1FF0_main; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(billboard->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
-        gDPSetPrimColor(gfx++, 0, 0, arg1->r, arg1->g, arg1->b, arg1->a);
+        gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk14));
         gDPPipeSync(gfx++);
@@ -2783,8 +2783,8 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2)
 }
 
 // Create another model sharing a sprite model.
-s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2) {
-    HmfModel *model = &HmfModelData[arg1];
+s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *billboard, u16 modelId, RGBA *color) {
+    HmfModel *model = &HmfModelData[modelId];
     HmfData *src = model->hmf;
     s32 id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
     HmfData *dst = HmfModelData[id].hmf;
@@ -2799,9 +2799,9 @@ s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2) 
     for (i = 0; i < D_800D1FF0_main; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(billboard->unk00->unk00));
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk10));
-        gDPSetPrimColor(gfx++, 0, 0, arg2->r, arg2->g, arg2->b, arg2->a);
+        gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk14));
         gDPPipeSync(gfx++);
@@ -2812,7 +2812,7 @@ s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2) 
 }
 
 // Show one frame on a sprite model.
-void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *billboard, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
     HmfModelData_Unk64_Unk3C_Struct *lists = hmf->unk3C;
@@ -2820,9 +2820,9 @@ void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 
 
     lists->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(billboard->unk00[frame].unk00));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
-    gDPSetPrimColor(&gfx[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
+    gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
     gSPDisplayList(&gfx[5], osVirtualToPhysical(hmf->unk3C->unk14));
     gDPPipeSync(&gfx[6]);
@@ -2830,7 +2830,7 @@ void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 
 }
 
 // Make the vertices of a sprite model.
-s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
+s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *billboard, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxStart;
     Vtx *vtx;
     Vtx_t *dst;
@@ -2848,19 +2848,19 @@ s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f3
     s32 i;
     s32 j;
 
-    if (arg0->unk1A >= 2) {
+    if (billboard->unk1A >= 2) {
         tmemSize = 0x800;
     } else {
         tmemSize = 0x1000;
     }
-    width = arg0->unk00->unk04;
-    height = arg0->unk00->unk06;
-    quadW = width * 100.0 * arg2 / 32.0;
-    quadH = height * 100.0 * arg2 / 32.0;
-    if ((arg0->unk18 & 0xFFF) == 4) {
+    width = billboard->unk00->unk04;
+    height = billboard->unk00->unk06;
+    quadW = width * 100.0 * scale / 32.0;
+    quadH = height * 100.0 * scale / 32.0;
+    if ((billboard->unk18 & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * arg0->unk18;
+        bytes = width * height * billboard->unk18;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;
@@ -2871,7 +2871,7 @@ s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f3
     stripTexH = height / strips;
     stripH = quadH / strips;
     vtxCount = strips * 4;
-    vtxStart = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
+    vtxStart = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
     memset(vtxStart, 0, vtxCount * sizeof(Vtx));
     for (i = 0; i < strips; i++, vtx += 4) {
         vtx[0].v.ob[0] = (s32)(quadW * 0.5);
@@ -2891,8 +2891,8 @@ s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f3
         vtx[3].v.tc[0] = 0;
         vtx[3].v.tc[1] = (stripTexH - 1) * 64;
         for (j = 0; j < 4; j++) {
-            vtx[j].v.ob[0] += arg3;
-            vtx[j].v.ob[1] += arg4;
+            vtx[j].v.ob[0] += offsetX;
+            vtx[j].v.ob[1] += offsetY;
             vtx[j].v.ob[2] = 0;
             vtx[j].v.flag = 0;
             vtx[j].v.cn[3] = 0xFF;
@@ -2901,8 +2901,8 @@ s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f3
     }
     vtx = vtxStart;
     for (i = 0; i < D_800D1FF0_main; i++) {
-        arg1->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), arg1->unk0E);
-        dst = &arg1->unk44[i]->v;
+        hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
+        dst = &hmf->unk44[i]->v;
         src = &vtx->v;
         for (j = 0; j < vtxCount; j++) {
             *(dst++) = *(src++);

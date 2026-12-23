@@ -251,14 +251,14 @@ void waterWhirled_ExitUpdate(void) {
 }
 
 // Height of the water at a point, from two ring shaped waves.
-f32 waterWhirled_WaveHeightGet(f32 arg0, f32 arg1) {
+f32 waterWhirled_WaveHeightGet(f32 x, f32 z) {
     f32 z2;
     f32 x2;
     f32 waveA;
 
-    waveA = sindf((f32)((f64)((waterWhirled_WavePhaseA / waterWhirled_WavePeriodA) - (HuSqrtf((arg0 * arg0) + (arg1 * arg1)) / waterWhirled_WaveLengthA)) * 6.283185307179586)) * waterWhirled_WaveHeightA;
-    x2 = arg0 + 8000.0f;
-    z2 = arg1 + 5000.0f;
+    waveA = sindf((f32)((f64)((waterWhirled_WavePhaseA / waterWhirled_WavePeriodA) - (HuSqrtf((x * x) + (z * z)) / waterWhirled_WaveLengthA)) * 6.283185307179586)) * waterWhirled_WaveHeightA;
+    x2 = x + 8000.0f;
+    z2 = z + 5000.0f;
     return (waveA + (sindf((f32)((f64)((waterWhirled_WavePhaseB / waterWhirled_WavePeriodB) - (HuSqrtf((x2 * x2) + (z2 * z2)) / waterWhirled_WaveLengthB)) * 6.283185307179586)) * waterWhirled_WaveHeightB)) / 2.0f;
 }
 
@@ -721,23 +721,23 @@ void waterWhirled_BoatInit(omObjData *obj, u16 player) {
 }
 
 // Create player 1's boat.
-void waterWhirled_Boat1Init(s32 arg0) {
-    waterWhirled_BoatInit(arg0, 0);
+void waterWhirled_Boat1Init(s32 obj) {
+    waterWhirled_BoatInit(obj, 0);
 }
 
 // Create player 2's boat.
-void waterWhirled_Boat2Init(s32 arg0) {
-    waterWhirled_BoatInit(arg0, 1);
+void waterWhirled_Boat2Init(s32 obj) {
+    waterWhirled_BoatInit(obj, 1);
 }
 
 // Create player 3's boat.
-void waterWhirled_Boat3Init(s32 arg0) {
-    waterWhirled_BoatInit(arg0, 2);
+void waterWhirled_Boat3Init(s32 obj) {
+    waterWhirled_BoatInit(obj, 2);
 }
 
 // Create player 4's boat.
-void waterWhirled_Boat4Init(s32 arg0) {
-    waterWhirled_BoatInit(arg0, 3);
+void waterWhirled_Boat4Init(s32 obj) {
+    waterWhirled_BoatInit(obj, 3);
 }
 
 typedef struct WaterWhirledWakeData {

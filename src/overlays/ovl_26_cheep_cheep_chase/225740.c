@@ -2550,7 +2550,7 @@ void cheepCheepChase_Nothing(void) {
 }
 
 // Load a model into a free animated model slot, hidden.
-s32 cheepCheepChase_AnimModelCreate(s32 dir, s32 file, f32 freq, s32 arg4) {
+s32 cheepCheepChase_AnimModelCreate(s32 dir, s32 file, f32 freq, s32 attr) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
     s16 i;
@@ -2558,7 +2558,7 @@ s32 cheepCheepChase_AnimModelCreate(s32 dir, s32 file, f32 freq, s32 arg4) {
     animModel = cheepCheepChase_AnimModels;
     for (i = 0; i < ANIMMDL_MAX; i++, animModel++) {
         if (!animModel->set) {
-            animModel->modelId = ModelRead3((dir << 16) | file, arg4);
+            animModel->modelId = ModelRead3((dir << 16) | file, attr);
             Hu3DModelAttrChange(animModel->modelId, 4, 4);
             hmfModel = &HmfModelData[animModel->modelId];
             hmfModel->unk40 = 0.0f;

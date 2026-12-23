@@ -878,10 +878,10 @@ void dorrieDip_BowserUpdate(omObjData *obj) {
 
 // Start Baby Bowser falling onto the raft.
 void dorrieDip_BowserDrop(void) {
-    DorrieDipBowserWork *temp_data = dorrieDip_BowserObj->data;
+    DorrieDipBowserWork *work = dorrieDip_BowserObj->data;
 
-    temp_data->flags |= DIP_BOWSER_FALLING;
-    temp_data->fallSpeed = 0.0f;
+    work->flags |= DIP_BOWSER_FALLING;
+    work->fallSpeed = 0.0f;
 }
 
 // Start the items and Baby Bowser falling.

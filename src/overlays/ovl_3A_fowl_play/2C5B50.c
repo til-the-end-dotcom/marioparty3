@@ -1276,10 +1276,10 @@ u16 fowlPlay_ComInput(omObjData *obj) {
 
 // Get a player's two work areas.
 void fowlPlay_PlayerWorkGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
+    func_800E1BA8_minigame_ObjData *data = arg0->data;
 
-    *arg1 = temp_data;
-    *arg2 = temp_data->unk158;
+    *arg1 = data;
+    *arg2 = data->unk158;
 }
 
 // Create the chicken object.
@@ -1731,9 +1731,9 @@ f32 fowlPlay_VecNormalize(Vec *v) {
 f32 fowlPlay_LineNearestT(Vec *a, Vec *b, Vec *dir) {
     f32 len;
     f32 t;
-    float new_var;
-    new_var = b->x - a->x;
-    t = new_var * dir->x;
+    float dx;
+    dx = b->x - a->x;
+    t = dx * dir->x;
     t += (b->y - a->y) * dir->y;
     t += (b->z - a->z) * dir->z;
     len = -(((dir->x * dir->x) + (dir->y * dir->y)) + (dir->z * dir->z));

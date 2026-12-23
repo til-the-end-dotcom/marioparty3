@@ -147,14 +147,14 @@ void dizzyDinghies_ExitMain(void) {
 
 // Height of the water at a point.
 f32 dizzyDinghies_WaveHeightGet(f32 arg0, f32 arg1) {
-    f32 temp_f20;
-    f32 temp_f22;
-    f32 temp_f24;
+    f32 z2;
+    f32 x2;
+    f32 wave1;
 
-    temp_f24 = sindf((f32)((f64)((dizzyDinghies_Wave1Time / dizzyDinghies_Wave1Period) - (HuSqrtf((arg0 * arg0) + (arg1 * arg1)) / dizzyDinghies_Wave1Length)) * 6.283185307179586)) * dizzyDinghies_Wave1Height;
-    temp_f22 = arg0 + 8000.0f;
-    temp_f20 = arg1 + 5000.0f;
-    return (temp_f24 + (sindf((f32)((f64)((dizzyDinghies_Wave2Time / dizzyDinghies_Wave2Period) - (HuSqrtf((temp_f22 * temp_f22) + (temp_f20 * temp_f20)) / dizzyDinghies_Wave2Length)) * 6.283185307179586)) * dizzyDinghies_Wave2Height)) / 2.0f;
+    wave1 = sindf((f32)((f64)((dizzyDinghies_Wave1Time / dizzyDinghies_Wave1Period) - (HuSqrtf((arg0 * arg0) + (arg1 * arg1)) / dizzyDinghies_Wave1Length)) * 6.283185307179586)) * dizzyDinghies_Wave1Height;
+    x2 = arg0 + 8000.0f;
+    z2 = arg1 + 5000.0f;
+    return (wave1 + (sindf((f32)((f64)((dizzyDinghies_Wave2Time / dizzyDinghies_Wave2Period) - (HuSqrtf((x2 * x2) + (z2 * z2)) / dizzyDinghies_Wave2Length)) * 6.283185307179586)) * dizzyDinghies_Wave2Height)) / 2.0f;
 }
 
 extern u8 D_800D6A90_main;

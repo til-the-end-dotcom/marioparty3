@@ -756,12 +756,12 @@ typedef struct BonkersWork4C {
 } BonkersWork4C;
 
 // Count a stomp and remember where it happened.
-void babyBowserBonkers_CharScore(omObjData *obj, f32 arg1, f32 arg2) {
+void babyBowserBonkers_CharScore(omObjData *obj, f32 landX, f32 landZ) {
     BonkersWork4C *work = (BonkersWork4C *)babyBowserBonkers_ObjGetData(obj);
 
     work->score++;
-    work->landX = arg1;
-    work->landZ = arg2;
+    work->landX = landX;
+    work->landZ = landZ;
     babyBowserBonkers_ScoreSet(work->index, work->score);
 }
 
@@ -1376,7 +1376,7 @@ typedef struct BonkersStart {
 void babyBowserBonkers_DollRise();
 
 // Raise a hidden doll; returns -1 if it cannot.
-s32 babyBowserBonkers_DollPopUp(s32 index, s16 arg1, s16 arg2) {
+s32 babyBowserBonkers_DollPopUp(s32 index, s16 riseFrames, s16 upFrames) {
     BonkersStart *e;
     HmfModel *model;
 
@@ -1391,8 +1391,8 @@ s32 babyBowserBonkers_DollPopUp(s32 index, s16 arg1, s16 arg2) {
     if (e->state != DOLL_HIDDEN) {
         return -1;
     }
-    e->riseFrames = arg1;
-    e->upFrames = arg2;
+    e->riseFrames = riseFrames;
+    e->upFrames = upFrames;
     e->timer = 0;
     e->animDelay = 15;
     e->twistAngle = 0;
@@ -1580,11 +1580,11 @@ void babyBowserBonkers_WavesShuffle(void) {
 }
 
 // Load a sprite file.
-s32 babyBowserBonkers_SpriteLoad(s32 arg0) {
+s32 babyBowserBonkers_SpriteLoad(s32 dataNum) {
     s16 sprite;
     void *data;
 
-    data = DataRead(arg0);
+    data = DataRead(dataNum);
     sprite = HuSprResRead(data);
     DataClose(data);
     return sprite & 0xFFFF;
@@ -1693,10 +1693,10 @@ void babyBowserBonkers_ScoreInit(s32 index, s32 chr) {
 }
 
 // Set the score a display counts up to.
-void babyBowserBonkers_ScoreSet(s32 arg0, s16 arg1) {
-    UnkBabyBowserBonkers *hud = &babyBowserBonkers_Scores[arg0];
+void babyBowserBonkers_ScoreSet(s32 player, s16 score) {
+    UnkBabyBowserBonkers *hud = &babyBowserBonkers_Scores[player];
 
-    hud->score = arg1;
+    hud->score = score;
 }
 
 extern u8 D_800D1FF0_main;
@@ -2083,8 +2083,8 @@ f32 babyBowserBonkers_AngleStep(f32 a, f32 b, f32 step) {
 }
 
 // Linear blend.
-f32 babyBowserBonkers_Lerp(f32 arg0, f32 arg1, f32 arg2) {
-    return arg1 + (arg0 * (arg2 - arg1));
+f32 babyBowserBonkers_Lerp(f32 t, f32 from, f32 to) {
+    return from + (t * (to - from));
 }
 
 // Blend between two angles.
@@ -2093,11 +2093,11 @@ f32 babyBowserBonkers_AngleLerp(f32 a, f32 b, f32 c) {
 }
 
 // Store a pointer in an object's work bytes.
-void babyBowserBonkers_ObjSetData(omObjData *arg0, u32 color) {
-    arg0->work[0] = color >> 24;
-    arg0->work[1] = (color >> 16) & 0xFF;
-    arg0->work[2] = (color >> 8) & 0xFF;
-    arg0->work[3] = color & 0xFF;
+void babyBowserBonkers_ObjSetData(omObjData *obj, u32 color) {
+    obj->work[0] = color >> 24;
+    obj->work[1] = (color >> 16) & 0xFF;
+    obj->work[2] = (color >> 8) & 0xFF;
+    obj->work[3] = color & 0xFF;
 }
 
 // Read that pointer back.

@@ -188,24 +188,24 @@ void allFiredUp_FlowDataInit(MinigameSetupInfo *info) {
 
 // Look down on the arena from above.
 void allFiredUp_CameraSet(void) {
-    f32 temp_f20;
-    s16 temp_v0;
-    u8 temp_s1;
+    f32 zero;
+    s16 cameraNo;
+    u8 viewNo;
 
     Center.x = 0.0f;
     Center.y = 820.0f;
     Center.z = 650.0f;
     CRot.x = -45.0f;
-    temp_f20 = Center.x;
-    CRot.z = temp_f20;
-    CRot.y = temp_f20;
+    zero = Center.x;
+    CRot.z = zero;
+    CRot.y = zero;
     CZoom = 2100.0f;
     omCameraInit(1U);
-    temp_v0 = omCameraViewAdd();
-    temp_s1 = temp_v0 & 0xFF;
-    ScissorSet(temp_s1, temp_f20, temp_f20, 320.0f, 240.0f);
-    ViewportSet(temp_s1, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    Hu3DCamSetPerspective(temp_v0, 30.0f, 80.0f, 8000.0f);
+    cameraNo = omCameraViewAdd();
+    viewNo = cameraNo & 0xFF;
+    ScissorSet(viewNo, zero, zero, 320.0f, 240.0f);
+    ViewportSet(viewNo, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(cameraNo, 30.0f, 80.0f, 8000.0f);
 }
 
 extern s32 allFiredUp_ExitTimer;
@@ -1152,7 +1152,7 @@ typedef struct AllFiredUpAIData {
 void allFiredUp_CpuAimAroundRing(omObjData *, f32, s8);
 
 // CPU: move away from the fireballs and jump over them.
-void allFiredUp_CpuPlay(omObjData *arg0) {
+void allFiredUp_CpuPlay(omObjData *obj) {
     AllFiredUpAIData *data;
     AllFiredUpAIWork *ai;
     omObjData *other;
@@ -1177,8 +1177,8 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
     nearX = nearZ = 0.0f;
     hit = 0;
     jump = 0;
-    if (arg0->work[0] == PLAYER_IN) {
-        data = arg0->data;
+    if (obj->work[0] == PLAYER_IN) {
+        data = obj->data;
         ai = data->ai;
         switch (GwPlayer[data->player].cpu_difficulty) {
             case 3:
@@ -1209,8 +1209,8 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
         best = 1960000.0f;
         for (i = 0; i < allFiredUp_FireballCount; i++) {
             other = allFiredUp_Fireballs[i];
-            dx = other->trans.x - arg0->trans.x;
-            dz = other->trans.z - arg0->trans.z;
+            dx = other->trans.x - obj->trans.x;
+            dz = other->trans.z - obj->trans.z;
             d = dx * dx + dz * dz;
             if (d < best) {
                 nearX = other->trans.x;
@@ -1218,7 +1218,7 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
                 best = d;
             }
         }
-        len = HuSqrtf(arg0->trans.x * arg0->trans.x + arg0->trans.z * arg0->trans.z);
+        len = HuSqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
         tries = 0;
         do {
             if (ai->angle >= 360.0f) {
@@ -1249,8 +1249,8 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
                     } else {
                         range = 100.0f;
                     }
-                    dx = other->trans.x - arg0->trans.x;
-                    dz = other->trans.z - arg0->trans.z;
+                    dx = other->trans.x - obj->trans.x;
+                    dz = other->trans.z - obj->trans.z;
                     if (HuSqrtf(dx * dx + dz * dz) < range) {
                         if (jump == 1) {
                             if (other->trans.y > 0.0f) {
@@ -1268,8 +1268,8 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
                 } else {
                     range = 200.0f;
                 }
-                px = arg0->trans.x + s * range;
-                pz = arg0->trans.z + c * range;
+                px = obj->trans.x + s * range;
+                pz = obj->trans.z + c * range;
                 dx = other->trans.x - px;
                 dz = other->trans.z - pz;
                 if (HuSqrtf(dx * dx + dz * dz) < range) {
@@ -1278,8 +1278,8 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
                 }
             }
             if (hit == 0) {
-                px = arg0->trans.x + s * 50.0f;
-                pz = arg0->trans.z + c * 50.0f;
+                px = obj->trans.x + s * 50.0f;
+                pz = obj->trans.z + c * 50.0f;
                 if (!(px * px + pz * pz > 490000.0f)) {
                     break;
                 }
@@ -1287,57 +1287,57 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
             tries++;
             ai->angle += 0.022222222222222223;
         } while (tries < 8);
-        d = HuSqrtf(2.0f * (arg0->trans.x * arg0->trans.x));
+        d = HuSqrtf(2.0f * (obj->trans.x * obj->trans.x));
         if (allFiredUp_Phase == PHASE_GATHER) {
             if (allFiredUp_PhaseTimer < 21) {
-                ai->angle = atan2df(arg0->trans.x, arg0->trans.z);
+                ai->angle = atan2df(obj->trans.x, obj->trans.z);
             } else {
-                ai->angle = atan2df(arg0->trans.x - nearX, arg0->trans.z - nearZ);
+                ai->angle = atan2df(obj->trans.x - nearX, obj->trans.z - nearZ);
             }
         } else if (allFiredUp_Formation == FORMATION_RING && allFiredUp_Phase == PHASE_FORMATION) {
             if (allFiredUp_ReverseF != 0) {
                 if (allFiredUp_RingRadius > 350.0f) {
-                    if (AFU_ABS(arg0->trans.x) < 150.0f && AFU_ABS(arg0->trans.z) < 150.0f) {
+                    if (AFU_ABS(obj->trans.x) < 150.0f && AFU_ABS(obj->trans.z) < 150.0f) {
                         speed = 0;
-                        data->angle = atan2df(arg0->trans.x, arg0->trans.z);
+                        data->angle = atan2df(obj->trans.x, obj->trans.z);
                     } else {
-                        data->angle = ai->angle = atan2df(-arg0->trans.x, -arg0->trans.z);
+                        data->angle = ai->angle = atan2df(-obj->trans.x, -obj->trans.z);
                     }
                 } else {
-                    data->angle = ai->angle = atan2df(arg0->trans.x, arg0->trans.z);
+                    data->angle = ai->angle = atan2df(obj->trans.x, obj->trans.z);
                 }
             } else if (allFiredUp_RingRadius < 350.0f) {
-                data->angle = ai->angle = atan2df(arg0->trans.x, arg0->trans.z);
-            } else if (AFU_ABS(arg0->trans.x) < 150.0f && AFU_ABS(arg0->trans.z) < 150.0f) {
+                data->angle = ai->angle = atan2df(obj->trans.x, obj->trans.z);
+            } else if (AFU_ABS(obj->trans.x) < 150.0f && AFU_ABS(obj->trans.z) < 150.0f) {
                 speed = 0;
-                data->angle = atan2df(arg0->trans.x, arg0->trans.z);
+                data->angle = atan2df(obj->trans.x, obj->trans.z);
             } else {
-                data->angle = ai->angle = atan2df(-arg0->trans.x, -arg0->trans.z);
+                data->angle = ai->angle = atan2df(-obj->trans.x, -obj->trans.z);
             }
         } else if (allFiredUp_Phase == PHASE_SPREAD) {
             if (allFiredUp_Formation == FORMATION_CROSS || allFiredUp_Formation == FORMATION_ARCH) {
-                if (AFU_ABS(arg0->trans.z) < 200.0f) {
-                    if (arg0->trans.z < 0.0f) {
+                if (AFU_ABS(obj->trans.z) < 200.0f) {
+                    if (obj->trans.z < 0.0f) {
                         ai->angle = 180.0f;
                     } else {
                         ai->angle = 0.0f;
                     }
-                } else if (AFU_ABS(arg0->trans.x) < 200.0f) {
-                    if (arg0->trans.x < 0.0f) {
+                } else if (AFU_ABS(obj->trans.x) < 200.0f) {
+                    if (obj->trans.x < 0.0f) {
                         ai->angle = 270.0f;
                     } else {
                         ai->angle = 90.0f;
                     }
                 } else {
-                    ai->angle = atan2df(arg0->trans.x - nearX, arg0->trans.z - nearZ);
+                    ai->angle = atan2df(obj->trans.x - nearX, obj->trans.z - nearZ);
                 }
             }
         } else if (allFiredUp_Phase == PHASE_FORMATION) {
             if (allFiredUp_Formation == FORMATION_CROSS || allFiredUp_Formation == FORMATION_ARCH) {
-                allFiredUp_CpuAimAroundRing(arg0, d, jump);
+                allFiredUp_CpuAimAroundRing(obj, d, jump);
                 if (D_800EB76C_minigame <= data->unk40) {
-                    px = arg0->trans.x + sindf(data->angle) * 200.0f - nearX;
-                    pz = arg0->trans.z + cosdf(data->angle) * 200.0f - nearZ;
+                    px = obj->trans.x + sindf(data->angle) * 200.0f - nearX;
+                    pz = obj->trans.z + cosdf(data->angle) * 200.0f - nearZ;
                     if (px * px + pz * pz < 40000.0f) {
                         speed = 0;
                     }
@@ -1345,7 +1345,7 @@ void allFiredUp_CpuPlay(omObjData *arg0) {
             }
         } else {
             if (hit == 1) {
-                ai->angle = atan2df(arg0->trans.x - nearX, arg0->trans.z - nearZ);
+                ai->angle = atan2df(obj->trans.x - nearX, obj->trans.z - nearZ);
             }
             speed = speed * 0.8f;
         }

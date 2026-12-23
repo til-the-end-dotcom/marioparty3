@@ -221,11 +221,11 @@ Gfx **snowballSummit_GfxAlphaSet(Gfx **gfx, u8 alpha) {
 }
 
 // Clear a player's pad input.
-void snowballSummit_PadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void snowballSummit_PadClear(s32 player) {
+    D_800CDA7C_main[GwPlayer[player].pad] = 0;
+    D_800D5558_main[GwPlayer[player].pad] = 0;
+    D_800CBB6E_main[GwPlayer[player].pad] = 0;
+    D_800D20A1_main[GwPlayer[player].pad] = 0;
 }
 
 // Arc tangent in radians.
@@ -319,9 +319,9 @@ void snowballSummit_VecToPolar(s32 *arg0, Vec *to, s32 arg2) {
 }
 
 // Print debug text in a color.
-void snowballSummit_DebugPrint(s32 arg0, s32 arg1, s8 *arg2, s32 arg3) {
-    fontcolor = arg3 & 0xFFFF;
-    print8(arg0 & 0xFFFF, arg1 & 0xFFFF, arg2);
+void snowballSummit_DebugPrint(s32 x, s32 y, s8 *str, s32 color) {
+    fontcolor = color & 0xFFFF;
+    print8(x & 0xFFFF, y & 0xFFFF, str);
 }
 
 // Angle of an x and z offset, 0 to 360 degrees.
@@ -622,7 +622,7 @@ void snowballSummit_PuffsAdd(void) {
 }
 
 // Start a breaking snowball effect.
-void snowballSummit_BreakStart(omObjData *obj, s32 type, f32 speed, f32 angle, f32 arg4, f32 x, f32 y, f32 z) {
+void snowballSummit_BreakStart(omObjData *obj, s32 type, f32 speed, f32 angle, f32 maxScale, f32 x, f32 y, f32 z) {
     s32 i;
     SnowballSummitBreak *slot;
 
@@ -635,7 +635,7 @@ void snowballSummit_BreakStart(omObjData *obj, s32 type, f32 speed, f32 angle, f
             slot->obj->trans.z = z + obj->trans.z;
             slot->fadeRate = type;
             slot->growth = speed;
-            slot->maxScale = arg4;
+            slot->maxScale = maxScale;
             slot->startScale = angle;
             return;
         }
@@ -764,7 +764,7 @@ void snowballSummit_FlatVecToPolar(f32 x, f32 z, f32 x2, f32 z2, Vec *out) {
 }
 
 // Distance, pitch and yaw between two points.
-void snowballSummit_PolarGet(f32 x, f32 y, f32 z, f32 rotX, f32 rotY, f32 rotZ, s32 arg6) {
+void snowballSummit_PolarGet(f32 x, f32 y, f32 z, f32 rotX, f32 rotY, f32 rotZ, s32 out) {
     Vec rot;
     Vec pos;
 
@@ -774,7 +774,7 @@ void snowballSummit_PolarGet(f32 x, f32 y, f32 z, f32 rotX, f32 rotY, f32 rotZ, 
     rot.x = rotX;
     rot.y = rotY;
     rot.z = rotZ;
-    snowballSummit_VecToPolar((s32 *)&rot, &pos, arg6);
+    snowballSummit_VecToPolar((s32 *)&rot, &pos, out);
 }
 
 // Which way to turn to reach an angle: -1, 1, or 0 when close enough.

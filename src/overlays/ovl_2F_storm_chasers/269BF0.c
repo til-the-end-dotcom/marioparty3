@@ -345,11 +345,11 @@ Gfx **stormChasers_DrawAlphaSet(Gfx **gfx, u8 alpha) {
 }
 
 // Clear a player's controller input.
-void stormChasers_ComPadClear(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+void stormChasers_ComPadClear(s32 player) {
+    D_800CDA7C_main[GwPlayer[player].pad] = 0;
+    D_800D5558_main[GwPlayer[player].pad] = 0;
+    D_800CBB6E_main[GwPlayer[player].pad] = 0;
+    D_800D20A1_main[GwPlayer[player].pad] = 0;
 }
 
 // Arc tangent in radians.
@@ -441,9 +441,9 @@ void stormChasers_VecToPolar(Vec *from, Vec *to, Vec *out) {
 }
 
 // Print debug text in a color.
-void stormChasers_DebugPrint(s32 arg0, s32 arg1, s8 *arg2, s32 arg3) {
-    fontcolor = arg3 & 0xFFFF;
-    print8(arg0 & 0xFFFF, arg1 & 0xFFFF, arg2);
+void stormChasers_DebugPrint(s32 x, s32 y, s8 *str, s32 color) {
+    fontcolor = color & 0xFFFF;
+    print8(x & 0xFFFF, y & 0xFFFF, str);
 }
 
 // Angle of an x and z offset, 0 to 360 degrees.

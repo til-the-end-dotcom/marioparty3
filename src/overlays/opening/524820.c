@@ -1681,7 +1681,7 @@ void opDemoEvent(void) {
             HuVecCopyXYZ(&to, opViewScene2[0].x - 10.0f, opViewScene2[0].y + 40.0f, opViewScene2[0].z - 20.0f);
             to.y += (t - 0.5f) * 1600.0f * (t - 0.5f);
             r = opAngleGet(opViewScene2[0].x, opViewScene2[0].z, opViewScene2[1].x, opViewScene2[1].z);
-            /* No effect (r is recalculated below), but the leftover compares are needed to match. */
+            // No effect (r is recalculated below), but the leftover compares are needed to match.
             if (r < 0.0f) {
                 r += 360.0f;
             }

@@ -1597,8 +1597,9 @@ s32 MBKettouExec(GW_PLAYER *player, s32 happeningF) {
     while (1) {
         if (MBPlayerComCheck(-1) == 0) {
             // Player controlled input
-            if (ContBtnDown[GwPlayer[GwSystem.current_player_index].pad] & 0x8000) { //?
-                break;                                                                    // Player confirmed selection
+            if (ContBtnDown[GwPlayer[GwSystem.current_player_index].pad] & 0x8000) {
+                // Player confirmed selection
+                break;
             }
 
             if (ContBtnRep[GwPlayer[GwSystem.current_player_index].pad] & 0x800) {

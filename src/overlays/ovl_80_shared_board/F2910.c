@@ -81,7 +81,8 @@ extern MgCallRect D_80100E5C_shared_board;
 typedef struct MBMgCallHis {
     s16 unk_00;
     char unk_02[6];
-    s8 recentMinigames[MINIGAME_TYPE_END][PREV_MINIGAME_LIST_LENGTH]; /* recent minigames per player, up to 2 */
+    // recent minigames of each type
+    s8 recentMinigames[MINIGAME_TYPE_END][PREV_MINIGAME_LIST_LENGTH];
 } MBMgCallHis;
 
 typedef struct Unk800CC3DC {

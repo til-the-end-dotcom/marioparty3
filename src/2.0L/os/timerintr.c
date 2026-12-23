@@ -21,7 +21,7 @@ void __osTimerServicesInit(void) {
     __osTimerList->msg = 0;
 }
 
-extern OSThread *__osRunQueue;   // __osRunningThread
+extern OSThread *__osRunQueue;   // __osRunQueue
 extern OSMesgQueue D_800D41A8_main; // __osProfTimerQ
 extern OSProf *D_800CCF24_main;     // __osProfileList
 extern OSProf *D_800D4190_main;     // __osProfileListEnd

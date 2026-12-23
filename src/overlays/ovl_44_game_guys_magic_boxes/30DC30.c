@@ -1,39 +1,40 @@
 #include "common.h"
+#include "magicBoxes.h"
 
-typedef struct GameGuysMagicBoxesObj {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ s16 unk0C;
+typedef struct MagicBoxesSpot {
+    /* 0x00 */ s16 active;
+    /* 0x02 */ s16 color;
+    /* 0x04 */ s16 x;
+    /* 0x06 */ s16 y;
+    /* 0x08 */ s16 radius;
+    /* 0x0A */ s16 freqX;
+    /* 0x0C */ s16 freqY;
     /* 0x0E */ s16 unk0E;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-} GameGuysMagicBoxesObj;
+    /* 0x10 */ f32 angle;
+    /* 0x14 */ f32 speed;
+} MagicBoxesSpot;
 typedef struct GameGuysMagicBoxesSprite2 {
     /* 0x00 */ s16 sprite;
     /* 0x02 */ s16 unk_02;
 } GameGuysMagicBoxesSprite2;
-extern s16 D_8010C260_game_guys_magic_boxes;
-extern s16 D_8010C262_game_guys_magic_boxes;
-extern GameGuysMagicBoxesObj D_8010CA20_game_guys_magic_boxes[3];
-extern s16 D_8010CA68_game_guys_magic_boxes;
-extern s16 D_8010CA6A_game_guys_magic_boxes;
-extern s16 D_8010CA6C_game_guys_magic_boxes;
-extern s16 D_8010CA70_game_guys_magic_boxes;
-typedef struct GameGuysMagicBoxesHist {
-    /* 0x00 */ s16 unk00[4];
-    /* 0x08 */ s16 unk08[4];
-    /* 0x10 */ s16 unk10[4];
-    /* 0x18 */ s16 unk18[4];
-} GameGuysMagicBoxesHist;
-extern GameGuysMagicBoxesHist D_8010CA78_game_guys_magic_boxes[3];
-void func_8010B8B4_game_guys_magic_boxes(void);
-void func_8010BC00_game_guys_magic_boxes(s16, s16, s16, s16);
+extern s16 magicBoxes_SpotTimer;
+extern s16 magicBoxes_SpotStartY;
+extern MagicBoxesSpot magicBoxes_Spots[3];
+extern s16 magicBoxes_SpotCenterX;
+extern s16 magicBoxes_SpotCenterY;
+extern s16 magicBoxes_SpotRadius;
+extern s16 magicBoxes_SpotEndY;
+typedef struct MagicBoxesSpotHistory {
+    /* 0x00 */ s16 active[4];
+    /* 0x08 */ s16 x[4];
+    /* 0x10 */ s16 y[4];
+    /* 0x18 */ s16 radius[4];
+} MagicBoxesSpotHistory;
+extern MagicBoxesSpotHistory magicBoxes_SpotHistory[3];
+void magicBoxes_HideMasks(void);
+void magicBoxes_EraseSquare(s16, s16, s16, s16);
 
-void func_8010BD9C_game_guys_magic_boxes(s16, s16, s16, s16, s16);
+void magicBoxes_DrawSpot(s16, s16, s16, s16, s16);
 
 typedef struct GameGuysMagicBoxesSprite {
     /* 0x00 */ u8 *values[3];
@@ -44,207 +45,211 @@ typedef struct GameGuysMagicBoxesWindow {
     /* 0x00 */ char unk_00[0x84];
     /* 0x84 */ u8 ***unk_84;
 } GameGuysMagicBoxesWindow;
-typedef struct GameGuysMagicBoxesCanvas {
+typedef struct MagicBoxesMask {
     /* 0x00 */ GameGuysMagicBoxesWindow *win;
-    /* 0x04 */ u8 *values[3];
+    /* 0x04 */ u8 *bufs[3];
     /* 0x10 */ s16 sprite;
-    /* 0x12 */ s16 unk_12;
-} GameGuysMagicBoxesCanvas; // sizeof 0x14
-extern GameGuysMagicBoxesCanvas D_8010CAF8_game_guys_magic_boxes;
-extern GameGuysMagicBoxesCanvas D_8010CAE0_game_guys_magic_boxes;
-extern s16 D_8010CB0C_game_guys_magic_boxes;
-void func_8010BB70_game_guys_magic_boxes(void);
+    /* 0x12 */ s16 alpha;
+} MagicBoxesMask; // sizeof 0x14
+extern MagicBoxesMask magicBoxes_ColorMask;
+extern MagicBoxesMask magicBoxes_CoverMask;
+extern s16 magicBoxes_MaskBufNo;
+void magicBoxes_ClearMasks(void);
 
-typedef struct GameGuysSpeeds {
+typedef struct MagicBoxesSpotFreqs {
     /* 0x00 */ s16 v[3][2];
-} GameGuysSpeeds;
-extern const GameGuysSpeeds D_8010C5C0_game_guys_magic_boxes;
-extern s16 D_8010CA6E_game_guys_magic_boxes;
-void func_8010BA0C_game_guys_magic_boxes(void);
-void func_8010A8C0_game_guys_magic_boxes(s16 arg0, s16 arg1) {
-    GameGuysSpeeds speeds = D_8010C5C0_game_guys_magic_boxes;
+} MagicBoxesSpotFreqs;
+extern const MagicBoxesSpotFreqs magicBoxes_SpotFreqTbl;
+extern s16 magicBoxes_SpotEndX;
+void magicBoxes_InitMasks(void);
+// Set up the three spots of the opening effect, ending at x, y.
+void magicBoxes_InitSpots(s16 arg0, s16 arg1) {
+    MagicBoxesSpotFreqs speeds = magicBoxes_SpotFreqTbl;
     s16 i;
     s32 sel;
 
-    D_8010CA68_game_guys_magic_boxes = 160;
-    D_8010CA6A_game_guys_magic_boxes = 120;
-    D_8010CA6C_game_guys_magic_boxes = 95;
-    D_8010CA6E_game_guys_magic_boxes = arg0;
-    D_8010CA70_game_guys_magic_boxes = arg1;
+    magicBoxes_SpotCenterX = 160;
+    magicBoxes_SpotCenterY = 120;
+    magicBoxes_SpotRadius = 95;
+    magicBoxes_SpotEndX = arg0;
+    magicBoxes_SpotEndY = arg1;
     i = 0;
     sel = (u8)(rand8() % 3);
     for (; i < 3; i++) {
-        D_8010CA20_game_guys_magic_boxes[i].unk00 = 0;
-        D_8010CA20_game_guys_magic_boxes[i].unk0A = speeds.v[sel][0];
-        D_8010CA20_game_guys_magic_boxes[i].unk0C = speeds.v[sel][1];
-        D_8010CA20_game_guys_magic_boxes[i].unk14 = 1.5f;
+        magicBoxes_Spots[i].active = 0;
+        magicBoxes_Spots[i].freqX = speeds.v[sel][0];
+        magicBoxes_Spots[i].freqY = speeds.v[sel][1];
+        magicBoxes_Spots[i].speed = 1.5f;
         if (sel == 0) {
-            D_8010CA20_game_guys_magic_boxes[i].unk14 = 1.75f;
+            magicBoxes_Spots[i].speed = 1.75f;
         }
-        D_8010CA20_game_guys_magic_boxes[i].unk10 = i * 120;
-        D_8010CA20_game_guys_magic_boxes[i].unk04 = D_8010CA68_game_guys_magic_boxes + cosdf(D_8010CA20_game_guys_magic_boxes[i].unk0A * D_8010CA20_game_guys_magic_boxes[i].unk10) * D_8010CA6C_game_guys_magic_boxes;
-        D_8010CA20_game_guys_magic_boxes[i].unk06 = D_8010CA6A_game_guys_magic_boxes + sindf(D_8010CA20_game_guys_magic_boxes[i].unk0C * D_8010CA20_game_guys_magic_boxes[i].unk10) * D_8010CA6C_game_guys_magic_boxes;
-        D_8010CA20_game_guys_magic_boxes[i].unk08 = 0;
+        magicBoxes_Spots[i].angle = i * 120;
+        magicBoxes_Spots[i].x = magicBoxes_SpotCenterX + cosdf(magicBoxes_Spots[i].freqX * magicBoxes_Spots[i].angle) * magicBoxes_SpotRadius;
+        magicBoxes_Spots[i].y = magicBoxes_SpotCenterY + sindf(magicBoxes_Spots[i].freqY * magicBoxes_Spots[i].angle) * magicBoxes_SpotRadius;
+        magicBoxes_Spots[i].radius = 0;
     }
-    D_8010CA20_game_guys_magic_boxes[0].unk02 = 1;
-    D_8010CA20_game_guys_magic_boxes[1].unk02 = 2;
-    D_8010CA20_game_guys_magic_boxes[2].unk02 = 4;
-    D_8010CAF8_game_guys_magic_boxes.unk_12 = 0x80;
-    D_8010CAE0_game_guys_magic_boxes.unk_12 = 0x100;
-    func_8010BA0C_game_guys_magic_boxes();
-    func_8010BB70_game_guys_magic_boxes();
-    D_8010CB0C_game_guys_magic_boxes = 0;
+    magicBoxes_Spots[0].color = 1;
+    magicBoxes_Spots[1].color = 2;
+    magicBoxes_Spots[2].color = 4;
+    magicBoxes_ColorMask.alpha = 0x80;
+    magicBoxes_CoverMask.alpha = 0x100;
+    magicBoxes_InitMasks();
+    magicBoxes_ClearMasks();
+    magicBoxes_MaskBufNo = 0;
 }
 
-void func_8010AB8C_game_guys_magic_boxes(void) {
-    func_8010BB70_game_guys_magic_boxes();
-    D_8010CB0C_game_guys_magic_boxes = 0;
-    D_8010CAF8_game_guys_magic_boxes.unk_12 = 0;
-    HuSprAlphaSet(D_8010CAF8_game_guys_magic_boxes.sprite, 0, 0);
-    HuSprAttrReset(D_8010CAF8_game_guys_magic_boxes.sprite, 0, 0xFFFF);
-    HuSprAttrSet(D_8010CAF8_game_guys_magic_boxes.sprite, 0, 0x1000);
-    *D_8010CAF8_game_guys_magic_boxes.win->unk_84[0] = D_8010CAF8_game_guys_magic_boxes.values[D_8010CB0C_game_guys_magic_boxes];
+// Clear the masks. Nothing in this overlay calls it.
+void magicBoxes_ResetSpots(void) {
+    magicBoxes_ClearMasks();
+    magicBoxes_MaskBufNo = 0;
+    magicBoxes_ColorMask.alpha = 0;
+    HuSprAlphaSet(magicBoxes_ColorMask.sprite, 0, 0);
+    HuSprAttrReset(magicBoxes_ColorMask.sprite, 0, 0xFFFF);
+    HuSprAttrSet(magicBoxes_ColorMask.sprite, 0, 0x1000);
+    *magicBoxes_ColorMask.win->unk_84[0] = magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo];
 }
 
-void func_8010BD5C_game_guys_magic_boxes(s16, s16, s16, s16);
-s32 func_8010AC18_game_guys_magic_boxes(void) {
+void magicBoxes_DrawSpotFixed(s16, s16, s16, s16);
+// Run the opening spotlight effect; returns 1 when it is over.
+s32 magicBoxes_UpdateSpots(void) {
     s16 i;
     s16 idx;
 
     if (WipeStatGet() == 1) {
         return 0;
     }
-    if (D_8010C260_game_guys_magic_boxes >= 5) {
-        if (D_8010C260_game_guys_magic_boxes < 15) {
+    if (magicBoxes_SpotTimer >= 5) {
+        if (magicBoxes_SpotTimer < 15) {
             for (i = 0; i < 3; i++) {
-                D_8010CA20_game_guys_magic_boxes[i].unk00 = 1;
-                D_8010CA20_game_guys_magic_boxes[i].unk08 = sindf((D_8010C260_game_guys_magic_boxes - 5) * 9.0f) * 45.0f;
+                magicBoxes_Spots[i].active = 1;
+                magicBoxes_Spots[i].radius = sindf((magicBoxes_SpotTimer - 5) * 9.0f) * 45.0f;
             }
-        } else if (D_8010C260_game_guys_magic_boxes < 20) {
+        } else if (magicBoxes_SpotTimer < 20) {
             for (i = 0; i < 3; i++) {
-                D_8010CA20_game_guys_magic_boxes[i].unk08 = 45;
+                magicBoxes_Spots[i].radius = 45;
             }
-        } else if (D_8010C260_game_guys_magic_boxes < 47) {
+        } else if (magicBoxes_SpotTimer < 47) {
             for (i = 0; i < 3; i++) {
-                D_8010CA20_game_guys_magic_boxes[i].unk10 += D_8010CA20_game_guys_magic_boxes[i].unk14;
-                if (D_8010CA20_game_guys_magic_boxes[i].unk10 >= 360.0f) {
-                    D_8010CA20_game_guys_magic_boxes[i].unk10 -= 360.0f;
+                magicBoxes_Spots[i].angle += magicBoxes_Spots[i].speed;
+                if (magicBoxes_Spots[i].angle >= 360.0f) {
+                    magicBoxes_Spots[i].angle -= 360.0f;
                 }
-                if (D_8010CA20_game_guys_magic_boxes[i].unk10 < 0.0f) {
-                    D_8010CA20_game_guys_magic_boxes[i].unk10 += 360.0f;
+                if (magicBoxes_Spots[i].angle < 0.0f) {
+                    magicBoxes_Spots[i].angle += 360.0f;
                 }
-                D_8010CA20_game_guys_magic_boxes[i].unk04 = D_8010CA68_game_guys_magic_boxes + cosdf(D_8010CA20_game_guys_magic_boxes[i].unk0A * D_8010CA20_game_guys_magic_boxes[i].unk10) * D_8010CA6C_game_guys_magic_boxes;
-                D_8010CA20_game_guys_magic_boxes[i].unk06 = D_8010CA6A_game_guys_magic_boxes + sindf(D_8010CA20_game_guys_magic_boxes[i].unk0C * D_8010CA20_game_guys_magic_boxes[i].unk10) * D_8010CA6C_game_guys_magic_boxes;
+                magicBoxes_Spots[i].x = magicBoxes_SpotCenterX + cosdf(magicBoxes_Spots[i].freqX * magicBoxes_Spots[i].angle) * magicBoxes_SpotRadius;
+                magicBoxes_Spots[i].y = magicBoxes_SpotCenterY + sindf(magicBoxes_Spots[i].freqY * magicBoxes_Spots[i].angle) * magicBoxes_SpotRadius;
             }
-        } else if (D_8010C260_game_guys_magic_boxes < 80) {
-            if (D_8010CA6C_game_guys_magic_boxes > 0) {
-                D_8010CA6C_game_guys_magic_boxes -= 3;
-                if (D_8010CA6C_game_guys_magic_boxes <= 0) {
-                    D_8010CA6C_game_guys_magic_boxes = 0;
+        } else if (magicBoxes_SpotTimer < 80) {
+            if (magicBoxes_SpotRadius > 0) {
+                magicBoxes_SpotRadius -= 3;
+                if (magicBoxes_SpotRadius <= 0) {
+                    magicBoxes_SpotRadius = 0;
                 }
             }
-            D_8010CA6A_game_guys_magic_boxes = D_8010C262_game_guys_magic_boxes - sindf((D_8010C260_game_guys_magic_boxes - 47) * 2.7272727f) * (D_8010C262_game_guys_magic_boxes - D_8010CA70_game_guys_magic_boxes);
-            if (D_8010C260_game_guys_magic_boxes == 79) {
-                D_8010CA6A_game_guys_magic_boxes = D_8010CA70_game_guys_magic_boxes;
+            magicBoxes_SpotCenterY = magicBoxes_SpotStartY - sindf((magicBoxes_SpotTimer - 47) * 2.7272727f) * (magicBoxes_SpotStartY - magicBoxes_SpotEndY);
+            if (magicBoxes_SpotTimer == 79) {
+                magicBoxes_SpotCenterY = magicBoxes_SpotEndY;
             }
             for (i = 0; i < 3; i++) {
-                D_8010CA20_game_guys_magic_boxes[i].unk10 += D_8010CA20_game_guys_magic_boxes[i].unk14;
-                if (D_8010CA20_game_guys_magic_boxes[i].unk10 >= 360.0f) {
-                    D_8010CA20_game_guys_magic_boxes[i].unk10 -= 360.0f;
+                magicBoxes_Spots[i].angle += magicBoxes_Spots[i].speed;
+                if (magicBoxes_Spots[i].angle >= 360.0f) {
+                    magicBoxes_Spots[i].angle -= 360.0f;
                 }
-                if (D_8010CA20_game_guys_magic_boxes[i].unk10 < 0.0f) {
-                    D_8010CA20_game_guys_magic_boxes[i].unk10 += 360.0f;
+                if (magicBoxes_Spots[i].angle < 0.0f) {
+                    magicBoxes_Spots[i].angle += 360.0f;
                 }
-                D_8010CA20_game_guys_magic_boxes[i].unk04 = D_8010CA68_game_guys_magic_boxes + cosdf(D_8010CA20_game_guys_magic_boxes[i].unk0A * D_8010CA20_game_guys_magic_boxes[i].unk10) * D_8010CA6C_game_guys_magic_boxes;
-                D_8010CA20_game_guys_magic_boxes[i].unk06 = D_8010CA6A_game_guys_magic_boxes + sindf(D_8010CA20_game_guys_magic_boxes[i].unk0C * D_8010CA20_game_guys_magic_boxes[i].unk10) * D_8010CA6C_game_guys_magic_boxes;
+                magicBoxes_Spots[i].x = magicBoxes_SpotCenterX + cosdf(magicBoxes_Spots[i].freqX * magicBoxes_Spots[i].angle) * magicBoxes_SpotRadius;
+                magicBoxes_Spots[i].y = magicBoxes_SpotCenterY + sindf(magicBoxes_Spots[i].freqY * magicBoxes_Spots[i].angle) * magicBoxes_SpotRadius;
             }
-        } else if (D_8010C260_game_guys_magic_boxes < 90) {
+        } else if (magicBoxes_SpotTimer < 90) {
             for (i = 1; i < 3; i++) {
-                D_8010CA20_game_guys_magic_boxes[i].unk00 = 0;
+                magicBoxes_Spots[i].active = 0;
             }
-            D_8010CA20_game_guys_magic_boxes[0].unk02 = 7;
-        } else if (D_8010C260_game_guys_magic_boxes >= 120) {
-            func_8010B8B4_game_guys_magic_boxes();
+            magicBoxes_Spots[0].color = 7;
+        } else if (magicBoxes_SpotTimer >= 120) {
+            magicBoxes_HideMasks();
             return 1;
         } else {
-            D_8010CA20_game_guys_magic_boxes[0].unk08 = sindf((D_8010C260_game_guys_magic_boxes - 90) * 3.0f) * 50.0f + 45.0f;
-            D_8010CAF8_game_guys_magic_boxes.unk_12 = 128.0f - sindf((D_8010C260_game_guys_magic_boxes - 90) * 3.0f) * 128.0f;
-            D_8010CAE0_game_guys_magic_boxes.unk_12 = 256.0f - sindf((D_8010C260_game_guys_magic_boxes - 90) * 3.0f) * 256.0f;
+            magicBoxes_Spots[0].radius = sindf((magicBoxes_SpotTimer - 90) * 3.0f) * 50.0f + 45.0f;
+            magicBoxes_ColorMask.alpha = 128.0f - sindf((magicBoxes_SpotTimer - 90) * 3.0f) * 128.0f;
+            magicBoxes_CoverMask.alpha = 256.0f - sindf((magicBoxes_SpotTimer - 90) * 3.0f) * 256.0f;
         }
     }
-    if (D_8010C260_game_guys_magic_boxes == 15) {
+    if (magicBoxes_SpotTimer == 15) {
         HuAudFXPlay(0x52B);
     }
-    if (D_8010C260_game_guys_magic_boxes == 90) {
+    if (magicBoxes_SpotTimer == 90) {
         HuAudFXFadeOutAll(30);
         HuAudSeqPlay(0x43);
     }
-    if (D_8010C260_game_guys_magic_boxes == 115) {
+    if (magicBoxes_SpotTimer == 115) {
         HuAudFXPlay(0x2A1);
     }
-    if (D_8010CAF8_game_guys_magic_boxes.unk_12 <= 0) {
-        D_8010CAF8_game_guys_magic_boxes.unk_12 = 0;
+    if (magicBoxes_ColorMask.alpha <= 0) {
+        magicBoxes_ColorMask.alpha = 0;
     }
-    HuSprAlphaSet(D_8010CAF8_game_guys_magic_boxes.sprite, 0, D_8010CAF8_game_guys_magic_boxes.unk_12);
-    if (D_8010CAE0_game_guys_magic_boxes.unk_12 <= 0) {
-        D_8010CAE0_game_guys_magic_boxes.unk_12 = 0;
+    HuSprAlphaSet(magicBoxes_ColorMask.sprite, 0, magicBoxes_ColorMask.alpha);
+    if (magicBoxes_CoverMask.alpha <= 0) {
+        magicBoxes_CoverMask.alpha = 0;
     }
-    HuSprAlphaSet(D_8010CAE0_game_guys_magic_boxes.sprite, 0, D_8010CAE0_game_guys_magic_boxes.unk_12);
-    if (D_8010C260_game_guys_magic_boxes < 90) {
+    HuSprAlphaSet(magicBoxes_CoverMask.sprite, 0, magicBoxes_CoverMask.alpha);
+    if (magicBoxes_SpotTimer < 90) {
         for (i = 0; i < 3; i++) {
-            func_8010BC00_game_guys_magic_boxes(D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk00[i],
-                                                D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk08[i],
-                                                D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk10[i],
-                                                D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk18[i]);
-            D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk00[i] = D_8010CA20_game_guys_magic_boxes[i].unk00;
-            D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk08[i] = D_8010CA20_game_guys_magic_boxes[i].unk04;
-            D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk10[i] = D_8010CA20_game_guys_magic_boxes[i].unk06;
-            D_8010CA78_game_guys_magic_boxes[D_8010CB0C_game_guys_magic_boxes].unk18[i] = D_8010CA20_game_guys_magic_boxes[i].unk08;
+            magicBoxes_EraseSquare(magicBoxes_SpotHistory[magicBoxes_MaskBufNo].active[i],
+                                                magicBoxes_SpotHistory[magicBoxes_MaskBufNo].x[i],
+                                                magicBoxes_SpotHistory[magicBoxes_MaskBufNo].y[i],
+                                                magicBoxes_SpotHistory[magicBoxes_MaskBufNo].radius[i]);
+            magicBoxes_SpotHistory[magicBoxes_MaskBufNo].active[i] = magicBoxes_Spots[i].active;
+            magicBoxes_SpotHistory[magicBoxes_MaskBufNo].x[i] = magicBoxes_Spots[i].x;
+            magicBoxes_SpotHistory[magicBoxes_MaskBufNo].y[i] = magicBoxes_Spots[i].y;
+            magicBoxes_SpotHistory[magicBoxes_MaskBufNo].radius[i] = magicBoxes_Spots[i].radius;
         }
     }
-    if (D_8010C260_game_guys_magic_boxes < 20) {
+    if (magicBoxes_SpotTimer < 20) {
         for (i = 0; i < 3; i++) {
-            func_8010BD9C_game_guys_magic_boxes(D_8010CA20_game_guys_magic_boxes[i].unk00, D_8010CA20_game_guys_magic_boxes[i].unk04,
-                                                D_8010CA20_game_guys_magic_boxes[i].unk06, D_8010CA20_game_guys_magic_boxes[i].unk08,
-                                                D_8010CA20_game_guys_magic_boxes[i].unk02);
+            magicBoxes_DrawSpot(magicBoxes_Spots[i].active, magicBoxes_Spots[i].x,
+                                                magicBoxes_Spots[i].y, magicBoxes_Spots[i].radius,
+                                                magicBoxes_Spots[i].color);
         }
-    } else if (D_8010C260_game_guys_magic_boxes < 81) {
+    } else if (magicBoxes_SpotTimer < 81) {
         for (i = 0; i < 3; i++) {
-            func_8010BD5C_game_guys_magic_boxes(D_8010CA20_game_guys_magic_boxes[i].unk00, D_8010CA20_game_guys_magic_boxes[i].unk04,
-                                                D_8010CA20_game_guys_magic_boxes[i].unk06, D_8010CA20_game_guys_magic_boxes[i].unk02);
+            magicBoxes_DrawSpotFixed(magicBoxes_Spots[i].active, magicBoxes_Spots[i].x,
+                                                magicBoxes_Spots[i].y, magicBoxes_Spots[i].color);
         }
     } else {
-        func_8010BD9C_game_guys_magic_boxes(D_8010CA20_game_guys_magic_boxes[0].unk00, D_8010CA20_game_guys_magic_boxes[0].unk04,
-                                            D_8010CA20_game_guys_magic_boxes[0].unk06, D_8010CA20_game_guys_magic_boxes[0].unk08,
-                                            D_8010CA20_game_guys_magic_boxes[0].unk02);
+        magicBoxes_DrawSpot(magicBoxes_Spots[0].active, magicBoxes_Spots[0].x,
+                                            magicBoxes_Spots[0].y, magicBoxes_Spots[0].radius,
+                                            magicBoxes_Spots[0].color);
     }
-    idx = D_8010CB0C_game_guys_magic_boxes;
-    *D_8010CAF8_game_guys_magic_boxes.win->unk_84[0] = D_8010CAF8_game_guys_magic_boxes.values[idx];
-    *D_8010CAE0_game_guys_magic_boxes.win->unk_84[0] = D_8010CAE0_game_guys_magic_boxes.values[idx];
+    idx = magicBoxes_MaskBufNo;
+    *magicBoxes_ColorMask.win->unk_84[0] = magicBoxes_ColorMask.bufs[idx];
+    *magicBoxes_CoverMask.win->unk_84[0] = magicBoxes_CoverMask.bufs[idx];
     idx++;
-    D_8010CB0C_game_guys_magic_boxes = idx % 3;
-    D_8010C260_game_guys_magic_boxes++;
+    magicBoxes_MaskBufNo = idx % 3;
+    magicBoxes_SpotTimer++;
     return 0;
 }
 
-extern s16 D_8010C264_game_guys_magic_boxes;
-void func_8010BF94_game_guys_magic_boxes(s16 x0, s16 y0, s16 x1, s16 y1);
-s32 func_8010B700_game_guys_magic_boxes(s16 x) {
+extern s16 magicBoxes_LineWipeFrame;
+void magicBoxes_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1);
+// Line wipe effect around column x. Nothing in this overlay calls it.
+s32 magicBoxes_UpdateLineWipe(s16 x) {
     s16 i;
 
-    *D_8010CAF8_game_guys_magic_boxes.win->unk_84[0] = D_8010CAF8_game_guys_magic_boxes.values[0];
-    if (D_8010C264_game_guys_magic_boxes++ < 10) {
-        D_8010CAF8_game_guys_magic_boxes.unk_12 = 0;
-    } else if (D_8010C264_game_guys_magic_boxes < 30) {
-        D_8010CAF8_game_guys_magic_boxes.unk_12 = sindf((D_8010C264_game_guys_magic_boxes - 10) * 4.5f) * 128.0f;
-        HuSprAlphaSet(D_8010CAF8_game_guys_magic_boxes.sprite, 0, D_8010CAF8_game_guys_magic_boxes.unk_12);
-    } else if (D_8010C264_game_guys_magic_boxes >= 40) {
-        if (D_8010C264_game_guys_magic_boxes < 90) {
+    *magicBoxes_ColorMask.win->unk_84[0] = magicBoxes_ColorMask.bufs[0];
+    if (magicBoxes_LineWipeFrame++ < 10) {
+        magicBoxes_ColorMask.alpha = 0;
+    } else if (magicBoxes_LineWipeFrame < 30) {
+        magicBoxes_ColorMask.alpha = sindf((magicBoxes_LineWipeFrame - 10) * 4.5f) * 128.0f;
+        HuSprAlphaSet(magicBoxes_ColorMask.sprite, 0, magicBoxes_ColorMask.alpha);
+    } else if (magicBoxes_LineWipeFrame >= 40) {
+        if (magicBoxes_LineWipeFrame < 90) {
             for (i = 0; i < 5; i++) {
-                func_8010BF94_game_guys_magic_boxes(x, -100, x + (-40 + D_8010C264_game_guys_magic_boxes) + i, 240);
-                func_8010BF94_game_guys_magic_boxes(x, -100, x + (40 - D_8010C264_game_guys_magic_boxes) - i, 240);
+                magicBoxes_DrawLine(x, -100, x + (-40 + magicBoxes_LineWipeFrame) + i, 240);
+                magicBoxes_DrawLine(x, -100, x + (40 - magicBoxes_LineWipeFrame) - i, 240);
             }
-            D_8010C264_game_guys_magic_boxes += 4;
+            magicBoxes_LineWipeFrame += 4;
         } else {
             return 1;
         }
@@ -252,37 +257,40 @@ s32 func_8010B700_game_guys_magic_boxes(s16 x) {
     return 0;
 }
 
-void func_8010B8B4_game_guys_magic_boxes(void) {
-    HuSprAttrSet(D_8010CAF8_game_guys_magic_boxes.sprite, 0, 0x8000);
-    HuSprAttrSet(D_8010CAE0_game_guys_magic_boxes.sprite, 0, 0x8000);
-    *D_8010CAF8_game_guys_magic_boxes.win->unk_84[0] = D_8010CAF8_game_guys_magic_boxes.values[0];
-    *D_8010CAE0_game_guys_magic_boxes.win->unk_84[0] = D_8010CAE0_game_guys_magic_boxes.values[0];
+// Hide the two mask sprites.
+void magicBoxes_HideMasks(void) {
+    HuSprAttrSet(magicBoxes_ColorMask.sprite, 0, 0x8000);
+    HuSprAttrSet(magicBoxes_CoverMask.sprite, 0, 0x8000);
+    *magicBoxes_ColorMask.win->unk_84[0] = magicBoxes_ColorMask.bufs[0];
+    *magicBoxes_CoverMask.win->unk_84[0] = magicBoxes_CoverMask.bufs[0];
 }
 
-s16 func_8010B938_game_guys_magic_boxes(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s16 temp_s1;
-    s16 temp_v0;
+// Create a sprite in the middle of the screen.
+s16 magicBoxes_CreateScreenSprite(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 sprId;
+    s16 group;
 
-    temp_s1 = espFileLoad(arg0);
-    temp_v0 = HuSprGrpCreate(1U, 0U);
-    HuSprResSet(temp_v0, 0, temp_s1, 0U);
-    HuSprAttrReset(temp_v0, 0, 0xFFFF);
-    HuSprAttrSet(temp_v0, 0, arg1 | 0x1000);
-    HuSprPriSet(temp_v0, 0, arg2 & 0xFFFF);
-    HuSprPosSet(temp_v0, 0, 0xA0, 0x78);
-    HuSprAlphaSet(temp_v0, 0, arg3 & 0xFFFF);
-    return temp_v0;
+    sprId = espFileLoad(arg0);
+    group = HuSprGrpCreate(1U, 0U);
+    HuSprResSet(group, 0, sprId, 0U);
+    HuSprAttrReset(group, 0, 0xFFFF);
+    HuSprAttrSet(group, 0, arg1 | 0x1000);
+    HuSprPriSet(group, 0, arg2 & 0xFFFF);
+    HuSprPosSet(group, 0, 0xA0, 0x78);
+    HuSprAlphaSet(group, 0, arg3 & 0xFFFF);
+    return group;
 }
 
-void func_8010BA0C_game_guys_magic_boxes(void) {
+// Create the two mask sprites and their image buffers.
+void magicBoxes_InitMasks(void) {
     s16 *pal;
 
-    D_8010CAF8_game_guys_magic_boxes.sprite = func_8010B938_game_guys_magic_boxes(0x650005, 0, 10, 0x80);
-    D_8010CAF8_game_guys_magic_boxes.win = (GameGuysMagicBoxesWindow *)HuSprGet(D_8010CAF8_game_guys_magic_boxes.sprite, 0);
-    D_8010CAF8_game_guys_magic_boxes.values[0] = *D_8010CAF8_game_guys_magic_boxes.win->unk_84[0];
-    pal = (s16 *)D_8010CAF8_game_guys_magic_boxes.win->unk_84[3];
-    D_8010CAF8_game_guys_magic_boxes.values[1] = HuMemAllocTag(0x9600, 0x7918);
-    D_8010CAF8_game_guys_magic_boxes.values[2] = HuMemAllocTag(0x9600, 0x7918);
+    magicBoxes_ColorMask.sprite = magicBoxes_CreateScreenSprite(0x650005, 0, 10, 0x80);
+    magicBoxes_ColorMask.win = (GameGuysMagicBoxesWindow *)HuSprGet(magicBoxes_ColorMask.sprite, 0);
+    magicBoxes_ColorMask.bufs[0] = *magicBoxes_ColorMask.win->unk_84[0];
+    pal = (s16 *)magicBoxes_ColorMask.win->unk_84[3];
+    magicBoxes_ColorMask.bufs[1] = HuMemAllocTag(0x9600, 0x7918);
+    magicBoxes_ColorMask.bufs[2] = HuMemAllocTag(0x9600, 0x7918);
     pal[0] = 1;
     pal[1] = 0x3F;
     pal[2] = 0x7C1;
@@ -291,36 +299,38 @@ void func_8010BA0C_game_guys_magic_boxes(void) {
     pal[5] = -0x7C1;
     pal[6] = -0x3F;
     pal[7] = -2;
-    D_8010CAE0_game_guys_magic_boxes.sprite = func_8010B938_game_guys_magic_boxes(0x650005, 0, 10, 0x100);
-    D_8010CAE0_game_guys_magic_boxes.win = (GameGuysMagicBoxesWindow *)HuSprGet(D_8010CAE0_game_guys_magic_boxes.sprite, 0);
-    D_8010CAE0_game_guys_magic_boxes.values[0] = *D_8010CAE0_game_guys_magic_boxes.win->unk_84[0];
-    pal = (s16 *)D_8010CAE0_game_guys_magic_boxes.win->unk_84[3];
-    D_8010CAE0_game_guys_magic_boxes.values[1] = HuMemAllocTag(0x9600, 0x7918);
-    D_8010CAE0_game_guys_magic_boxes.values[2] = HuMemAllocTag(0x9600, 0x7918);
+    magicBoxes_CoverMask.sprite = magicBoxes_CreateScreenSprite(0x650005, 0, 10, 0x100);
+    magicBoxes_CoverMask.win = (GameGuysMagicBoxesWindow *)HuSprGet(magicBoxes_CoverMask.sprite, 0);
+    magicBoxes_CoverMask.bufs[0] = *magicBoxes_CoverMask.win->unk_84[0];
+    pal = (s16 *)magicBoxes_CoverMask.win->unk_84[3];
+    magicBoxes_CoverMask.bufs[1] = HuMemAllocTag(0x9600, 0x7918);
+    magicBoxes_CoverMask.bufs[2] = HuMemAllocTag(0x9600, 0x7918);
     pal[0] = 1;
     pal[1] = 0;
 }
 
-void func_8010BB70_game_guys_magic_boxes(void) {
+// Zero all the mask buffers.
+void magicBoxes_ClearMasks(void) {
     s32 i;
     s32 j;
     u8 *buf;
 
     for (i = 0; i < 3; i++) {
-        buf = D_8010CAF8_game_guys_magic_boxes.values[i];
+        buf = magicBoxes_ColorMask.bufs[i];
         for (j = 0; j < 0x9600; j++) {
             *buf++ = 0;
         }
     }
     for (i = 0; i < 3; i++) {
-        buf = D_8010CAE0_game_guys_magic_boxes.values[i];
+        buf = magicBoxes_CoverMask.bufs[i];
         for (j = 0; j < 0x9600; j++) {
             *buf++ = 0;
         }
     }
 }
 
-void func_8010BC00_game_guys_magic_boxes(s16 active, s16 cx, s16 cy, s16 r) {
+// Clear the area around a spot.
+void magicBoxes_EraseSquare(s16 active, s16 cx, s16 cy, s16 r) {
     s32 y;
     s32 x;
     u8 *p;
@@ -329,8 +339,8 @@ void func_8010BC00_game_guys_magic_boxes(s16 active, s16 cx, s16 cy, s16 r) {
     if ((active == 0) | (r < 1)) {
         return;
     }
-    p = &D_8010CAF8_game_guys_magic_boxes.values[D_8010CB0C_game_guys_magic_boxes][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    q = &D_8010CAE0_game_guys_magic_boxes.values[D_8010CB0C_game_guys_magic_boxes][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
+    p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
+    q = &magicBoxes_CoverMask.bufs[magicBoxes_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
     for (y = cy - r; y < cy + r; y++) {
         p += 159 - r;
         q += 159 - r;
@@ -345,11 +355,13 @@ void func_8010BC00_game_guys_magic_boxes(s16 active, s16 cx, s16 cy, s16 r) {
     }
 }
 
-void func_8010BD5C_game_guys_magic_boxes(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    func_8010BD9C_game_guys_magic_boxes(arg0, arg1, arg2, 0x2D, (s32)arg3);
+// Draw a spot of radius 45.
+void magicBoxes_DrawSpotFixed(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    magicBoxes_DrawSpot(arg0, arg1, arg2, 0x2D, (s32)arg3);
 }
 
-void func_8010BD9C_game_guys_magic_boxes(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
+// Draw a filled circle into the masks.
+void magicBoxes_DrawSpot(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
     s32 r2;
     s32 y;
     s32 x;
@@ -365,8 +377,8 @@ void func_8010BD9C_game_guys_magic_boxes(s16 active, s16 cx, s16 cy, s16 r, s16 
         return;
     }
     for (y = cy - r; y < cy + r; y++) {
-        p = &D_8010CAF8_game_guys_magic_boxes.values[D_8010CB0C_game_guys_magic_boxes][(cx - r) / 2] + y * 160;
-        q = &D_8010CAE0_game_guys_magic_boxes.values[D_8010CB0C_game_guys_magic_boxes][(cx - r) / 2] + y * 160;
+        p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][(cx - r) / 2] + y * 160;
+        q = &magicBoxes_CoverMask.bufs[magicBoxes_MaskBufNo][(cx - r) / 2] + y * 160;
         dy = (y - cy) * (y - cy);
         for (x = cx - r; x < cx + r; x++) {
             dx = (x - cx) * (x - cx);
@@ -387,7 +399,8 @@ void func_8010BD9C_game_guys_magic_boxes(s16 active, s16 cx, s16 cy, s16 r, s16 
     }
 }
 
-void func_8010BF94_game_guys_magic_boxes(s16 x0, s16 y0, s16 x1, s16 y1) {
+// Draw a line into the first mask.
+void magicBoxes_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
     s16 dx;
     s16 dy;
     s16 err;
@@ -412,7 +425,7 @@ void func_8010BF94_game_guys_magic_boxes(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0++;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &D_8010CAF8_game_guys_magic_boxes.values[D_8010CB0C_game_guys_magic_boxes][x0 / 2] + y0 * 160;
+                p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
                     *p |= 7;
                 } else {
@@ -428,7 +441,7 @@ void func_8010BF94_game_guys_magic_boxes(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0--;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &D_8010CAF8_game_guys_magic_boxes.values[D_8010CB0C_game_guys_magic_boxes][x0 / 2] + y0 * 160;
+                p = &magicBoxes_ColorMask.bufs[magicBoxes_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
                     *p |= 7;
                 } else {
@@ -439,10 +452,10 @@ void func_8010BF94_game_guys_magic_boxes(s16 x0, s16 y0, s16 x1, s16 y1) {
     }
 }
 
-const u32 D_8010C5A0_game_guys_magic_boxes[] = { 0x00020004, 0x00080000 };
+const u32 magicBoxes_MultiplierTbl[] = { 0x00020004, 0x00080000 };
 
-const u32 D_8010C5A8_game_guys_magic_boxes[] = { 0, 0 };
+const u32 magicBoxes_ChoiceKeyTbl[] = { 0, 0 };
 
-const u32 D_8010C5B0_game_guys_magic_boxes[] = { 0x00010002, 0x00040008, 0, 0 };
+const u32 magicBoxes_ChoiceBitTbl[] = { 0x00010002, 0x00040008, 0, 0 };
 
-const GameGuysSpeeds D_8010C5C0_game_guys_magic_boxes = { { { 10, 7 }, { 10, 8 }, { 10, 10 } } };
+const MagicBoxesSpotFreqs magicBoxes_SpotFreqTbl = { { { 10, 7 }, { 10, 8 }, { 10, 10 } } };

@@ -9,9 +9,10 @@
 //
 // Nine brick blocks hang over the floor, one in the middle and eight around it. The four players
 // jump into them from below to smash them. Two blocks hold a Super Mushroom. When one of those is
-// hit, the mushroom bounces around the floor and the first player to touch it becomes a giant for
-// a while. The giant charges in a straight line and knocks out the players it touches. Knocking
-// out all three wins 10 coins. If the time runs out first it is a draw.
+// hit, the other blocks vanish, and the mushroom moves over the floor and bounces off its edges.
+// The first player to touch it becomes a giant for 150 frames. The giant charges in a straight line
+// and knocks out the players it touches. Afterwards nine new blocks appear. The giant who leaves
+// nobody else in the game wins 10 coins. If the time runs out first it is a draw.
 //
 // toadstoolTitan_State is run by toadstoolTitan_Main (intro, start, play, finish, celebrate,
 // draw, time up, exit). toadstoolTitan_ItemState is the state of the mushroom, run by

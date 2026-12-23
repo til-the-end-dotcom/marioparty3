@@ -563,7 +563,7 @@ typedef struct TitanPlWork {
     /* 0x40 */ char unk40[0x10];
     /* 0x50 */ u16 unk50;
     /* 0x52 */ char unk52[4];
-    /* 0x56 */ u8 unk56;
+    /* 0x56 */ u8 headBox; // the block hit from below, 1 to 9; 0 none
     /* 0x57 */ char unk57[2];
     /* 0x59 */ s8 unk59;
     /* 0x5A */ char unk5A[0x6A];
@@ -797,8 +797,8 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 i %= 4;
                 work = toadstoolTitan_PlayerObj[i]->data;
                 if (toadstoolTitan_ItemState == 1 && toadstoolTitan_ItemTime < 4) {
-                    // unk56 is probably the number (1 to 9) of the block this player is hitting
-                    hitNo = work->unk56;
+                    // in the first moments no mushroom comes out: it moves to another block
+                    hitNo = work->headBox;
                     if (hitNo < 1 || hitNo > 9) {
                         continue;
                     }
@@ -810,14 +810,14 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                             s32 k1 = (c1 + v1) % 9;
 
                             if (toadstoolTitan_BlockState[k1] == 1) {
-                                toadstoolTitan_BlockState[(s8)work->unk56 - 1] = 1;
+                                toadstoolTitan_BlockState[(s8)work->headBox - 1] = 1;
                                 toadstoolTitan_BlockState[k1] = 2;
                                 break;
                             }
                         }
                     }
                 }
-                hitNo = work->unk56;
+                hitNo = work->headBox;
                 if (hitNo >= 1 && hitNo <= 9 && toadstoolTitan_BlockState[(s8)hitNo - 1] != 3) {
                     n = (s8)hitNo - 1;
                     if (toadstoolTitan_BlockState[n] == 2) {
@@ -1207,7 +1207,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
     }
     for (i = 0; i < 4; i++) {
         work = toadstoolTitan_PlayerObj[i]->data;
-        work->unk56 = 0;
+        work->headBox = 0;
         if (toadstoolTitan_PlayerStateTbl[i] != 0 && toadstoolTitan_PlayerStateTbl[i] < 60) {
             MgPlayerMotionSet(toadstoolTitan_PlayerObj[i], 0x12);
             HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk40 = 0.0f;

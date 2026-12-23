@@ -48,7 +48,6 @@ typedef struct ESprite {
 } ESprite;               // unknown size
 
 void MB1Ev_CrackSprProc(void);
-void func_8010BCA4_boardresult(void);
 void HuSprScissorSet(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16 arg5);
 
 // Starts a picture that spreads out from a point on screen (used when the ice breaks).

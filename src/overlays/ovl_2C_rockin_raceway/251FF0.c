@@ -1335,7 +1335,7 @@ typedef struct RacewayRank {
 // Sort the racers into race order.
 void rockinRaceway_RanksUpdate(s32 *order) {
     RacewayRank rank[4];
-    RacewayRank temp;
+    RacewayRank held;
     RacewayRacer *racer;
     s32 i;
     s32 j;
@@ -1354,9 +1354,9 @@ void rockinRaceway_RanksUpdate(s32 *order) {
     for (i = 0; i < 64; i++) {
         j = rand8() & 3;
         k = rand8() & 3;
-        temp = rank[j];
+        held = rank[j];
         rank[j] = rank[k];
-        rank[k] = temp;
+        rank[k] = held;
     }
     for (i = 0; i < 3; i++) {
         for (j = i + 1; j < 4; j++) {
@@ -1369,9 +1369,9 @@ void rockinRaceway_RanksUpdate(s32 *order) {
                 swap = 1;
             }
             if (swap) {
-                temp = rank[i];
+                held = rank[i];
                 rank[i] = rank[j];
-                rank[j] = temp;
+                rank[j] = held;
             }
         }
     }

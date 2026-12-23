@@ -239,7 +239,7 @@ void treadmillGrill_InitStage(omObjData *obj) {
     Hu3DMotionTrackOff(obj->model[10], HmfModelData[obj->model[10]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
     Hu3DMotionTrackOff(obj->model[11], HmfModelData[obj->model[11]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
     Hu3DMotionTrackOff(obj->model[12], HmfModelData[obj->model[12]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
-    // a round white picture drawn pulsing under each belt fireball, probably its glow
+    // the shadow under each belt fireball: its texture is named "kage", Japanese for shadow
     obj->model[13] = ModelRead(0x360007, 0xAC9);
     obj->model[14] = Hu3DModelLink(obj->model[13]);
     obj->model[15] = Hu3DModelLink(obj->model[13]);

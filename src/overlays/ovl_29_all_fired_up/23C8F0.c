@@ -895,6 +895,8 @@ void allFiredUp_PlayerUpdate(omObjData *obj) {
                             rank += (u16)allFiredUp_KnockOutTime[player->player] < (u16)allFiredUp_KnockOutTime[i];
                         }
                     }
+                    // bonusCoin holds the place here, not coins: the number of players who lasted
+                    // longer, so 0 for the winners
                     GwPlayer[player->player].bonusCoin = rank;
                     allFiredUp_PlaceSetF[player->player] = 1;
                 }
@@ -962,6 +964,7 @@ void allFiredUp_PlayerUpdate(omObjData *obj) {
                                 }
                             }
                             if (i == 3) {
+                                // all lasted the same time: nobody wins, so everyone gets last place
                                 for (i = 0; i < 4; i++) {
                                     GwPlayer[i].bonusCoin = 3;
                                 }

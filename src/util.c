@@ -1,3 +1,7 @@
+// Small helpers shared by the whole game: loading models, sprites and animations from the data
+// archive, the random number generator (rand8), overlay loading (OvlLoad) and camera scissor and
+// viewport setup.
+
 #include "common.h"
 #include "game/util.h"
 #include "game/camera.h"
@@ -25,24 +29,24 @@ extern RectF D_800975F0_main[];
 extern Vec D_80097560_main[];
 extern Vec D_800975A8_main[];
 
-// Reads a file from the data archive and creates a 3D model from it with flags arg1.
-u16 ModelRead(s32 arg0, s32 arg1) {
-    return Hu3DModelCreate(DataRead(arg0), arg1);
+// Reads a file from the data archive and creates a 3D model from it with the given flags.
+u16 ModelRead(s32 fileNo, s32 flags) {
+    return Hu3DModelCreate(DataRead(fileNo), flags);
 }
 
 // Identical to ModelRead.
-u16 ModelRead2(s32 arg0, s32 arg1) {
-    return Hu3DModelCreate(DataRead(arg0), arg1);
+u16 ModelRead2(s32 fileNo, s32 flags) {
+    return Hu3DModelCreate(DataRead(fileNo), flags);
 }
 
 // Identical to ModelRead.
-u16 ModelRead3(s32 arg0, s32 arg1) {
-    return Hu3DModelCreate(DataRead(arg0), arg1);
+u16 ModelRead3(s32 fileNo, s32 flags) {
+    return Hu3DModelCreate(DataRead(fileNo), flags);
 }
 
 // Creates a model with flags 0x1D. Used for motion files (see MotionRead).
-s16 MotionModelRead(s32 arg0) {
-    return Hu3DModelCreate(DataRead(arg0), 0x1D);
+s16 MotionModelRead(s32 fileNo) {
+    return Hu3DModelCreate(DataRead(fileNo), 0x1D);
 }
 
 // Linear congruential random number, 0-255.
@@ -52,36 +56,36 @@ u8 rand8(void) {
 }
 
 // Loads the chosen sections (text, data, bss) of an overlay from the mode overlay table.
-void OvlSectionLoad(s32 arg0, u8 sectionFlags) {
+void OvlSectionLoad(s32 overlayNo, u8 sectionFlags) {
     u8 *textVramEnd;
     u8 *textVramStart;
     u32 romStart;
     u8 *dataVramStart;
     u8 *dataVramEnd;
-    u8 *bss_end;
-    u8 *bss_start;
-    u8 *curBssAddr;
+    u8 *bssEnd;
+    u8 *bssStart;
+    u8 *dst;
     u8 *textStart;
-    u8 *tmp;
+    u8 *p;
 
 #ifdef MOD
-    romStart = mod_modeovltbl[arg0].romStart;
-    textVramStart = mod_modeovltbl[arg0].textVramStart;
-    textVramEnd = mod_modeovltbl[arg0].textVramEnd;
-    dataVramStart = mod_modeovltbl[arg0].dataVramStart;
-    dataVramEnd = mod_modeovltbl[arg0].dataVramEnd;
-    bss_start = mod_modeovltbl[arg0].bssVramStart;
-    bss_end = mod_modeovltbl[arg0].bssVramEnd;
-    textStart = mod_modeovltbl[arg0].vramStart;
+    romStart = mod_modeovltbl[overlayNo].romStart;
+    textVramStart = mod_modeovltbl[overlayNo].textVramStart;
+    textVramEnd = mod_modeovltbl[overlayNo].textVramEnd;
+    dataVramStart = mod_modeovltbl[overlayNo].dataVramStart;
+    dataVramEnd = mod_modeovltbl[overlayNo].dataVramEnd;
+    bssStart = mod_modeovltbl[overlayNo].bssVramStart;
+    bssEnd = mod_modeovltbl[overlayNo].bssVramEnd;
+    textStart = mod_modeovltbl[overlayNo].vramStart;
 #else
-    romStart = _modeovltbl[arg0].romStart;
-    textVramStart = _modeovltbl[arg0].textVramStart;
-    textVramEnd = _modeovltbl[arg0].textVramEnd;
-    dataVramStart = _modeovltbl[arg0].dataVramStart;
-    dataVramEnd = _modeovltbl[arg0].dataVramEnd;
-    bss_start = _modeovltbl[arg0].bssVramStart;
-    bss_end = _modeovltbl[arg0].bssVramEnd;
-    textStart = _modeovltbl[arg0].vramStart;
+    romStart = _modeovltbl[overlayNo].romStart;
+    textVramStart = _modeovltbl[overlayNo].textVramStart;
+    textVramEnd = _modeovltbl[overlayNo].textVramEnd;
+    dataVramStart = _modeovltbl[overlayNo].dataVramStart;
+    dataVramEnd = _modeovltbl[overlayNo].dataVramEnd;
+    bssStart = _modeovltbl[overlayNo].bssVramStart;
+    bssEnd = _modeovltbl[overlayNo].bssVramEnd;
+    textStart = _modeovltbl[overlayNo].vramStart;
 #endif
 
     if (sectionFlags & HAS_TEXT_SECTION) {
@@ -91,113 +95,113 @@ void OvlSectionLoad(s32 arg0, u8 sectionFlags) {
         dmaReadOvl(romStart + (textVramEnd - textVramStart), dataVramStart, dataVramEnd - dataVramStart);
     }
     if (sectionFlags & HAS_BSS_SECTION) {
-        curBssAddr = tmp = bss_start;
-        while (tmp < bss_end) {
-            *curBssAddr++ = 0;
-            tmp++;
+        dst = p = bssStart;
+        while (p < bssEnd) {
+            *dst++ = 0;
+            p++;
         }
     }
 }
 
 // Copies in an overlay and clears its bss region.
 void OvlLoad(s32 overlayIndex) {
-    u32 rom_start;
-    u32 rom_end;
-    u8 *bss_start;
-    u8 *bss_end;
-    u8 *curBssAddr;
+    u32 romStart;
+    u32 romEnd;
+    u8 *bssStart;
+    u8 *bssEnd;
+    u8 *dst;
 
 #ifdef MOD
-    rom_start = mod_ovltbl[overlayIndex].romStart;
-    rom_end = mod_ovltbl[overlayIndex].romEnd;
-    bss_start = mod_ovltbl[overlayIndex].bssVramStart;
-    bss_end = mod_ovltbl[overlayIndex].bssVramEnd;
-    dmaReadOvl(rom_start, mod_ovltbl[overlayIndex].vramStart, rom_end - rom_start);
+    romStart = mod_ovltbl[overlayIndex].romStart;
+    romEnd = mod_ovltbl[overlayIndex].romEnd;
+    bssStart = mod_ovltbl[overlayIndex].bssVramStart;
+    bssEnd = mod_ovltbl[overlayIndex].bssVramEnd;
+    dmaReadOvl(romStart, mod_ovltbl[overlayIndex].vramStart, romEnd - romStart);
 #else
-    rom_start = _ovltbl[overlayIndex].romStart;
-    rom_end = _ovltbl[overlayIndex].romEnd;
-    bss_start = _ovltbl[overlayIndex].bssVramStart;
-    bss_end = _ovltbl[overlayIndex].bssVramEnd;
-    dmaReadOvl(rom_start, _ovltbl[overlayIndex].vramStart, rom_end - rom_start);
+    romStart = _ovltbl[overlayIndex].romStart;
+    romEnd = _ovltbl[overlayIndex].romEnd;
+    bssStart = _ovltbl[overlayIndex].bssVramStart;
+    bssEnd = _ovltbl[overlayIndex].bssVramEnd;
+    dmaReadOvl(romStart, _ovltbl[overlayIndex].vramStart, romEnd - romStart);
 #endif
 
-    curBssAddr = bss_start;
-    while (bss_start < bss_end) {
-        *curBssAddr++ = 0;
-        bss_start++;
+    dst = bssStart;
+    while (bssStart < bssEnd) {
+        *dst++ = 0;
+        bssStart++;
     }
 
     D_800962F0_main = 0;
 }
 
 // Stores and applies a camera's scissor rectangle.
-void ScissorSet(u8 camIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    D_800975F0_main[camIndex].x1 = arg1;
-    D_800975F0_main[camIndex].y1 = arg2;
-    D_800975F0_main[camIndex].x2 = arg3;
-    D_800975F0_main[camIndex].y2 = arg4;
+void ScissorSet(u8 camIndex, f32 x1, f32 y1, f32 x2, f32 y2) {
+    D_800975F0_main[camIndex].x1 = x1;
+    D_800975F0_main[camIndex].y1 = y1;
+    D_800975F0_main[camIndex].x2 = x2;
+    D_800975F0_main[camIndex].y2 = y2;
     CameraScissorSet(camIndex, &D_800975F0_main[camIndex]);
 }
 
 // Stores and applies a camera's viewport scale and translation.
-void ViewportSet(u8 camIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    D_80097560_main[camIndex].x = arg1;
-    D_80097560_main[camIndex].y = arg2;
-    D_80097560_main[camIndex].z = arg3;
+void ViewportSet(u8 camIndex, f32 scaleX, f32 scaleY, f32 scaleZ, f32 transX, f32 transY, f32 transZ) {
+    D_80097560_main[camIndex].x = scaleX;
+    D_80097560_main[camIndex].y = scaleY;
+    D_80097560_main[camIndex].z = scaleZ;
 
-    D_800975A8_main[camIndex].x = arg4;
-    D_800975A8_main[camIndex].y = arg5;
-    D_800975A8_main[camIndex].z = arg6;
+    D_800975A8_main[camIndex].x = transX;
+    D_800975A8_main[camIndex].y = transY;
+    D_800975A8_main[camIndex].z = transZ;
 
     CameraViewportSet(camIndex, &D_80097560_main[camIndex], &D_800975A8_main[camIndex]);
 }
 
-// Loads a motion file into slot arg1 of an object's motion list.
-void MotionRead(omObjData *arg0, u16 arg1, s32 arg2) {
-    s16 temp_v0;
+// Loads a motion file into the given slot of an object's motion list.
+void MotionRead(omObjData *obj, u16 motionNo, s32 fileNo) {
+    s16 motion;
 
-    temp_v0 = MotionModelRead(arg2);
-    if ((temp_v0 >= 0)) {
-        arg0->motion[arg1] = temp_v0;
+    motion = MotionModelRead(fileNo);
+    if ((motion >= 0)) {
+        obj->motion[motionNo] = motion;
     }
 }
 
 // Hands out controller numbers in order. Returns -1 when all connected controllers are taken.
 // The count restarts when an overlay is loaded.
 s8 PadNumAlloc(void) {
-    s8 temp_v1;
+    s8 padNo;
 
     if (gNumOfControllers > D_800962F0_main) {
-        temp_v1 = D_800962F0_main++;
+        padNo = D_800962F0_main++;
     } else {
-        temp_v1 = -1;
+        padNo = -1;
     }
-    return temp_v1;
+    return padNo;
 }
 
 // Creates a sprite model from a data file, then frees the file.
-u16 SprModelRead(s32 arg0, s32 arg1, u8 arg2) {
-    s32 temp_s0;
-    void *temp_v0;
+u16 SprModelRead(s32 fileNo, s32 flags, u8 type) {
+    s32 model;
+    void *data;
 
-    temp_v0 = DataRead(arg0);
-    temp_s0 = HmfSprModelCreate(temp_v0, arg1, arg2);
-    HuMemMemoryFreePerm(temp_v0);
-    return temp_s0;
+    data = DataRead(fileNo);
+    model = HmfSprModelCreate(data, flags, type);
+    HuMemMemoryFreePerm(data);
+    return model;
 }
 
 // Creates an animation from a data file, then frees the file.
-s16 HmfAnimRead(HmfData* arg0, s32 arg1, char* arg2) {
-    s32 temp_s0;
-    void *temp_v0;
+s16 HmfAnimRead(HmfData* hmf, s32 fileNo, char* name) {
+    s32 anim;
+    void *data;
 
-    temp_v0 = DataRead(arg1);
-    temp_s0 = HmfAnimCreate(arg0, temp_v0, 0, arg2);
-    HuMemMemoryFreePerm(temp_v0);
-    return temp_s0;
+    data = DataRead(fileNo);
+    anim = HmfAnimCreate(hmf, data, 0, name);
+    HuMemMemoryFreePerm(data);
+    return anim;
 }
 
 // Creates a model from a file read into memory with tag 0x7918.
-s16 ModelReadTemp(s32 arg0) {
-    return Hu3DModelCreate(DataReadNum(arg0, 0x7918), 0);
+s16 ModelReadTemp(s32 fileNo) {
+    return Hu3DModelCreate(DataReadNum(fileNo, 0x7918), 0);
 }

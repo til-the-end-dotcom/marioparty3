@@ -1,3 +1,7 @@
+// Directional lights for the 3D models: up to eight global lights, plus lights stored with a model.
+// Each camera gets its own light list per frame buffer. Start with HmfLightInit, then
+// HmfLightColorSet, HmfLightDirSet and HmfLightExec.
+
 #include "game/hmflight.h"
 #include "game/camera.h"
 #include "game/hmfman.h"
@@ -16,40 +20,40 @@ typedef struct {
     /* 0x01 */ s8 g;
     /* 0x02 */ s8 b;
     /* 0x03 */ u8 stat;
-    /* 0x04 */ s8 unk04;
-    /* 0x05 */ s8 unk05;
-    /* 0x06 */ s8 unk06;
-} UnkLightData_unk02; // Size 7
+    /* 0x04 */ s8 dirX;
+    /* 0x05 */ s8 dirY;
+    /* 0x06 */ s8 dirZ;
+} HmfLightParam; // Size 7
 
 typedef struct {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ UnkLightData_unk02 unk02[8];
+    /* 0x00 */ s16 maxNo;
+    /* 0x02 */ HmfLightParam params[8];
     /* 0x3A */ char unk3A[6];
-    /* 0x40 */ Light unk40[3][8][8];
-} UnkLightData; // Size 0xC40
+    /* 0x40 */ Light lights[3][8][8];
+} HmfLightWork; // Size 0xC40
 
 extern Light *D_800CB8A8_main;
 extern s16 D_800CC0B4_main;
-extern UnkLightData *D_800CE1D4_main;
+extern HmfLightWork *D_800CE1D4_main;
 extern u8 D_800D2008_main;
 
 // Allocates the light work and sets eight gray default lights.
 void HmfLightInit(void) {
-    s16 var_a1;
+    s16 i;
 
     if (D_800CE1D4_main == NULL) {
-        D_800CE1D4_main = HuMemAlloc(sizeof(UnkLightData));
+        D_800CE1D4_main = HuMemAlloc(sizeof(HmfLightWork));
     }
-    for (var_a1 = 0; var_a1 < 8; var_a1++) {
-        D_800CE1D4_main->unk02[var_a1].stat = 0;
-        D_800CE1D4_main->unk02[var_a1].r =
-            D_800CE1D4_main->unk02[var_a1].g =
-                D_800CE1D4_main->unk02[var_a1].b = 0x40;
-        D_800CE1D4_main->unk02[var_a1].unk04 =
-            D_800CE1D4_main->unk02[var_a1].unk05 = 0;
-        D_800CE1D4_main->unk02[var_a1].unk06 = 100;
+    for (i = 0; i < 8; i++) {
+        D_800CE1D4_main->params[i].stat = 0;
+        D_800CE1D4_main->params[i].r =
+            D_800CE1D4_main->params[i].g =
+                D_800CE1D4_main->params[i].b = 0x40;
+        D_800CE1D4_main->params[i].dirX =
+            D_800CE1D4_main->params[i].dirY = 0;
+        D_800CE1D4_main->params[i].dirZ = 100;
     }
-    D_800CE1D4_main->unk00 = 1;
+    D_800CE1D4_main->maxNo = 1;
     HmfHiliteLightSet(1);
 }
 
@@ -58,141 +62,141 @@ void HmfLightClose(void) {
 }
 
 // Fills a camera's light list. Lights with stat bit 1 have their direction turned into view space.
-void HmfLightExec(s16 arg0) {
-    s16 var_s1;
+void HmfLightExec(s16 camNo) {
+    s16 i;
 
-    D_800CB8A8_main = D_800CE1D4_main->unk40[D_800D2008_main][arg0];
-    for (var_s1 = 0; var_s1 < D_800CE1D4_main->unk00 + 1; var_s1++) {
-        Light *temp_s0 = &D_800CB8A8_main[var_s1];
+    D_800CB8A8_main = D_800CE1D4_main->lights[D_800D2008_main][camNo];
+    for (i = 0; i < D_800CE1D4_main->maxNo + 1; i++) {
+        Light *light = &D_800CB8A8_main[i];
 
-        temp_s0->l.col[0] = temp_s0->l.colc[0] = D_800CE1D4_main->unk02[var_s1].r;
-        temp_s0->l.col[1] = temp_s0->l.colc[1] = D_800CE1D4_main->unk02[var_s1].g;
-        temp_s0->l.col[2] = temp_s0->l.colc[2] = D_800CE1D4_main->unk02[var_s1].b;
-        if (D_800CE1D4_main->unk02[var_s1].stat & 1) {
-            f32 sp10[4][4];
-            f32 temp_f24 = D_800CE1D4_main->unk02[var_s1].unk04;
-            f32 temp_f26 = D_800CE1D4_main->unk02[var_s1].unk05;
-            f32 temp_f28 = D_800CE1D4_main->unk02[var_s1].unk06;
-            f32 temp_f22;
-            f32 temp_f20;
-            f32 temp_f24_2;
-            f32 temp_f0;
+        light->l.col[0] = light->l.colc[0] = D_800CE1D4_main->params[i].r;
+        light->l.col[1] = light->l.colc[1] = D_800CE1D4_main->params[i].g;
+        light->l.col[2] = light->l.colc[2] = D_800CE1D4_main->params[i].b;
+        if (D_800CE1D4_main->params[i].stat & 1) {
+            f32 viewMtx[4][4];
+            f32 x = D_800CE1D4_main->params[i].dirX;
+            f32 y = D_800CE1D4_main->params[i].dirY;
+            f32 z = D_800CE1D4_main->params[i].dirZ;
+            f32 viewX;
+            f32 viewY;
+            f32 viewZ;
+            f32 len;
 
-            guMtxL2F(sp10, &D_800D0444_main->lookAtMtx);
-            temp_f22 = temp_f24 * sp10[0][0] + temp_f26 * sp10[1][0] + temp_f28 * sp10[2][0];
-            temp_f20 = temp_f24 * sp10[0][1] + temp_f26 * sp10[1][1] + temp_f28 * sp10[2][1];
-            temp_f24_2 = temp_f24 * sp10[0][2] + temp_f26 * sp10[1][2] + temp_f28 * sp10[2][2];
-            temp_f0 = temp_f22 * temp_f22 + temp_f20 * temp_f20 + temp_f24_2 * temp_f24_2;
-            temp_f0 = HuSqrtf(temp_f0);
-            temp_s0->l.dir[0] = (temp_f22 / temp_f0) * 120.0f;
-            temp_s0->l.dir[1] = (temp_f20 / temp_f0) * 120.0f;
-            temp_s0->l.dir[2] = (temp_f24_2 / temp_f0) * 120.0f;
+            guMtxL2F(viewMtx, &D_800D0444_main->lookAtMtx);
+            viewX = x * viewMtx[0][0] + y * viewMtx[1][0] + z * viewMtx[2][0];
+            viewY = x * viewMtx[0][1] + y * viewMtx[1][1] + z * viewMtx[2][1];
+            viewZ = x * viewMtx[0][2] + y * viewMtx[1][2] + z * viewMtx[2][2];
+            len = viewX * viewX + viewY * viewY + viewZ * viewZ;
+            len = HuSqrtf(len);
+            light->l.dir[0] = (viewX / len) * 120.0f;
+            light->l.dir[1] = (viewY / len) * 120.0f;
+            light->l.dir[2] = (viewZ / len) * 120.0f;
         } else {
-            temp_s0->l.dir[0] = D_800CE1D4_main->unk02[var_s1].unk04;
-            temp_s0->l.dir[1] = D_800CE1D4_main->unk02[var_s1].unk05;
-            temp_s0->l.dir[2] = D_800CE1D4_main->unk02[var_s1].unk06;
+            light->l.dir[0] = D_800CE1D4_main->params[i].dirX;
+            light->l.dir[1] = D_800CE1D4_main->params[i].dirY;
+            light->l.dir[2] = D_800CE1D4_main->params[i].dirZ;
         }
     }
 }
 
 // Writes the light colors into camera 0's list.
 void HmfLightReset(void) {
-    s16 var_a3;
+    s16 i;
 
-    D_800CB8A8_main = D_800CE1D4_main->unk40[D_800D2008_main][0];
-    for (var_a3 = 0; var_a3 < D_800CE1D4_main->unk00 + 1; var_a3++) {
-        D_800CB8A8_main[var_a3].l.col[0] = D_800CB8A8_main[var_a3].l.colc[0] = D_800CE1D4_main->unk02[var_a3].r;
-        D_800CB8A8_main[var_a3].l.col[1] = D_800CB8A8_main[var_a3].l.colc[1] = D_800CE1D4_main->unk02[var_a3].g;
-        D_800CB8A8_main[var_a3].l.col[2] = D_800CB8A8_main[var_a3].l.colc[2] = D_800CE1D4_main->unk02[var_a3].b;
+    D_800CB8A8_main = D_800CE1D4_main->lights[D_800D2008_main][0];
+    for (i = 0; i < D_800CE1D4_main->maxNo + 1; i++) {
+        D_800CB8A8_main[i].l.col[0] = D_800CB8A8_main[i].l.colc[0] = D_800CE1D4_main->params[i].r;
+        D_800CB8A8_main[i].l.col[1] = D_800CB8A8_main[i].l.colc[1] = D_800CE1D4_main->params[i].g;
+        D_800CB8A8_main[i].l.col[2] = D_800CB8A8_main[i].l.colc[2] = D_800CE1D4_main->params[i].b;
     }
 }
 
 // Sets the number of directional lights (7 at most).
-void HmfLightMaxSet(s16 arg0) {
-    if (arg0 >= 8) {
-        arg0 = 7;
+void HmfLightMaxSet(s16 num) {
+    if (num >= 8) {
+        num = 7;
     }
-    D_800CE1D4_main->unk00 = arg0;
+    D_800CE1D4_main->maxNo = num;
 }
 
 // Clears then sets status bits of a light.
-void HmfLightStatSet(s16 arg0, u8 arg1, u8 arg2) {
-    if (D_800CE1D4_main->unk00 >= arg0) {
-        D_800CE1D4_main->unk02[arg0].stat &= ~arg1;
-        D_800CE1D4_main->unk02[arg0].stat |= arg2;
+void HmfLightStatSet(s16 lightNo, u8 clear, u8 set) {
+    if (D_800CE1D4_main->maxNo >= lightNo) {
+        D_800CE1D4_main->params[lightNo].stat &= ~clear;
+        D_800CE1D4_main->params[lightNo].stat |= set;
     }
 }
 
 // Sets a light's color.
-void HmfLightColorSet(s16 arg0, u8 arg1, u8 arg2, u8 arg3) {
-    if (D_800CE1D4_main->unk00 >= arg0) {
-        D_800CE1D4_main->unk02[arg0].r = arg1;
-        D_800CE1D4_main->unk02[arg0].g = arg2;
-        D_800CE1D4_main->unk02[arg0].b = arg3;
+void HmfLightColorSet(s16 lightNo, u8 r, u8 g, u8 b) {
+    if (D_800CE1D4_main->maxNo >= lightNo) {
+        D_800CE1D4_main->params[lightNo].r = r;
+        D_800CE1D4_main->params[lightNo].g = g;
+        D_800CE1D4_main->params[lightNo].b = b;
     }
 }
 
 // Sets a light's direction, scaled to length 120.
-void HmfLightDirSet(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    if (D_800CE1D4_main->unk00 >= arg0) {
-        f32 temp_f0 = arg1 * arg1 + arg2 * arg2 + arg3 * arg3;
+void HmfLightDirSet(s16 lightNo, f32 x, f32 y, f32 z) {
+    if (D_800CE1D4_main->maxNo >= lightNo) {
+        f32 len = x * x + y * y + z * z;
 
-        temp_f0 = HuSqrtf(temp_f0);
-        D_800CE1D4_main->unk02[arg0].unk04 = (arg1 / temp_f0) * 120.0f;
-        D_800CE1D4_main->unk02[arg0].unk05 = (arg2 / temp_f0) * 120.0f;
-        D_800CE1D4_main->unk02[arg0].unk06 = (arg3 / temp_f0) * 120.0f;
+        len = HuSqrtf(len);
+        D_800CE1D4_main->params[lightNo].dirX = (x / len) * 120.0f;
+        D_800CE1D4_main->params[lightNo].dirY = (y / len) * 120.0f;
+        D_800CE1D4_main->params[lightNo].dirZ = (z / len) * 120.0f;
     }
 }
 
 // The same direction and color setup for one light that belongs to a model.
-void HmfLightLocalExec(HmfData_UnkD0 *arg0) {
-    Light *temp_s0 = &arg0->unk08[D_800D2008_main];
+void HmfLightLocalExec(HmfData_UnkD0 *modelLight) {
+    Light *light = &modelLight->unk08[D_800D2008_main];
 
-    temp_s0->l.col[0] = temp_s0->l.colc[0] = arg0->unk00;
-    temp_s0->l.col[1] = temp_s0->l.colc[1] = arg0->unk01;
-    temp_s0->l.col[2] = temp_s0->l.colc[2] = arg0->unk02;
-    if (arg0->unk03 & 1) {
-        f32 sp10[4][4];
-        f32 temp_f22 = arg0->unk04;
-        f32 temp_f26 = arg0->unk05;
-        f32 temp_f28 = arg0->unk06;
-        f32 temp_f24;
-        f32 temp_f20;
-        f32 temp_f22_2;
-        f32 temp_f0;
+    light->l.col[0] = light->l.colc[0] = modelLight->unk00;
+    light->l.col[1] = light->l.colc[1] = modelLight->unk01;
+    light->l.col[2] = light->l.colc[2] = modelLight->unk02;
+    if (modelLight->unk03 & 1) {
+        f32 viewMtx[4][4];
+        f32 x = modelLight->unk04;
+        f32 y = modelLight->unk05;
+        f32 z = modelLight->unk06;
+        f32 viewX;
+        f32 viewY;
+        f32 viewZ;
+        f32 len;
 
-        guMtxL2F(sp10, &D_800D0444_main->lookAtMtx);
-        temp_f24 = temp_f22 * sp10[0][0] + temp_f26 * sp10[1][0] + temp_f28 * sp10[2][0];
-        temp_f20 = temp_f22 * sp10[0][1] + temp_f26 * sp10[1][1] + temp_f28 * sp10[2][1];
-        temp_f22_2 = temp_f22 * sp10[0][2] + temp_f26 * sp10[1][2] + temp_f28 * sp10[2][2];
-        temp_f0 = temp_f24 * temp_f24 + temp_f20 * temp_f20 + temp_f22_2 * temp_f22_2;
-        temp_f0 = HuSqrtf(temp_f0);
-        temp_s0->l.dir[0] = (temp_f24 / temp_f0) * 120.0f;
-        temp_s0->l.dir[1] = (temp_f20 / temp_f0) * 120.0f;
-        temp_s0->l.dir[2] = (temp_f22_2 / temp_f0) * 120.0f;
+        guMtxL2F(viewMtx, &D_800D0444_main->lookAtMtx);
+        viewX = x * viewMtx[0][0] + y * viewMtx[1][0] + z * viewMtx[2][0];
+        viewY = x * viewMtx[0][1] + y * viewMtx[1][1] + z * viewMtx[2][1];
+        viewZ = x * viewMtx[0][2] + y * viewMtx[1][2] + z * viewMtx[2][2];
+        len = viewX * viewX + viewY * viewY + viewZ * viewZ;
+        len = HuSqrtf(len);
+        light->l.dir[0] = (viewX / len) * 120.0f;
+        light->l.dir[1] = (viewY / len) * 120.0f;
+        light->l.dir[2] = (viewZ / len) * 120.0f;
     } else {
-        temp_s0->l.dir[0] = arg0->unk04;
-        temp_s0->l.dir[1] = arg0->unk05;
-        temp_s0->l.dir[2] = arg0->unk06;
+        light->l.dir[0] = modelLight->unk04;
+        light->l.dir[1] = modelLight->unk05;
+        light->l.dir[2] = modelLight->unk06;
     }
 }
 
-// Copies a model's lights into the global lights starting at arg1. Returns how many.
-s16 HmfModelLightSet(s16 arg0, s16 arg1) {
-    HmfData *temp_v0_2 = HmfModelData[arg0].hmf;
-    UnkLightData_unk02 *temp_s5 = temp_v0_2->unkC0;
-    s16 temp_v0 = temp_v0_2->unk20;
-    s16 var_s2;
+// Copies a model's lights into the global lights starting at firstNo. Returns how many.
+s16 HmfModelLightSet(s16 modelNo, s16 firstNo) {
+    HmfData *hmf = HmfModelData[modelNo].hmf;
+    HmfLightParam *src = hmf->unkC0;
+    s16 num = hmf->unk20;
+    s16 i;
 
-    for (var_s2 = 0; var_s2 < temp_v0; var_s2++) {
-        HmfLightColorSet(arg1 + var_s2, temp_s5[var_s2].r, temp_s5[var_s2].g, temp_s5[var_s2].b);
-        HmfLightDirSet(arg1 + var_s2, temp_s5[var_s2].unk04, temp_s5[var_s2].unk05, temp_s5[var_s2].unk06);
-        HmfLightStatSet(arg1 + var_s2, 1, temp_s5[var_s2].stat);
+    for (i = 0; i < num; i++) {
+        HmfLightColorSet(firstNo + i, src[i].r, src[i].g, src[i].b);
+        HmfLightDirSet(firstNo + i, src[i].dirX, src[i].dirY, src[i].dirZ);
+        HmfLightStatSet(firstNo + i, 1, src[i].stat);
     }
-    return temp_v0;
+    return num;
 }
 
 // Selects the light that model highlights are calculated from.
-void HmfHiliteLightSet(s16 arg0) {
-    D_800CC0B4_main = arg0;
+void HmfHiliteLightSet(s16 lightNo) {
+    D_800CC0B4_main = lightNo;
 }

@@ -1,3 +1,7 @@
+// Screen transitions (wipes) and the saved screen pictures they use. Overlays call WipeCreateOut to
+// cover the screen and WipeCreateIn to uncover it, then wait on WipeStatGet. WipeExecAlways draws
+// the current type each frame; each type has its own "in" and "out" function below.
+
 #include "game/wipe.h"
 #include "include_asm.h"
 
@@ -23,10 +27,10 @@ extern f32 D_800D0A3C_main;
 extern f32 D_800D51F4_main;
 extern void *D_800D1F80_main[8];
 extern Gfx D_800A2728_main[];
-void WipeBlocksDraw(Gfx **dl, f32 arg1);
-void WipeScreenCapture(Gfx **dl, s32 arg1);
-void *WipeMaskRead(s32 arg0);
-void WipeMaskDraw(s32 arg0, f32 arg1, f32 arg2);
+void WipeBlocksDraw(Gfx **dl, f32 progress);
+void WipeScreenCapture(Gfx **dl, s32 img);
+void *WipeMaskRead(s32 fileNo);
+void WipeMaskDraw(s32 dlPtr, f32 progress, f32 alpha);
 void WipeBandsDraw(Gfx **dl, f32 progress);
 void GMesInit(void);
 void WipeImageDraw(Gfx **, s32);
@@ -49,19 +53,19 @@ void WipeInit(void) {
 
 void GMesExec(Gfx **dl);
 void WipeCaptureDraw(Gfx **dl);
-void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2);
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused);
 s32 WipeFadeIn(Gfx **dl);
 s32 WipeCrossFadeIn(Gfx **dl);
-s32 WipeIrisIn(s32 arg0);
-s32 WipeBlocksIn(s32 arg0);
-s32 WipeShapeIn(s32 arg0);
+s32 WipeIrisIn(s32 dl);
+s32 WipeBlocksIn(s32 dl);
+s32 WipeShapeIn(s32 dl);
 s32 WipeBandsIn(Gfx **dl);
 s32 WipeFadeOut(Gfx **dl);
 s32 WipeCrossFadeOut(Gfx **dl);
-s32 WipeIrisOut(s32 arg0);
-s32 WipeBlocksOut(s32 arg0);
-s32 WipeShapeOut(s32 arg0);
-s32 WipeBandsOut(Gfx **dl, s32 arg1);
+s32 WipeIrisOut(s32 dl);
+s32 WipeBlocksOut(s32 dl);
+s32 WipeShapeOut(s32 dl);
+s32 WipeBandsOut(Gfx **dl, s32 fileNo);
 
 // Draws the current transition each frame. State 1 is wiping in, 2 wiping out, 3 screen fully covered.
 // Types: 0 and 3-10 bands (3-10 with a picture), 1 iris, 2 spreading blocks, 11 color fade,
@@ -233,10 +237,10 @@ s32 WipeStatGet(void) {
 }
 
 // Sets the transition color. It goes back to black after a wipe in.
-void WipeColorSet(u8 arg0, u8 arg1, u8 arg2) {
-    D_800CDA74_main = arg0;
-    D_800D0598_main = arg1;
-    D_800D212E_main = arg2;
+void WipeColorSet(u8 r, u8 g, u8 b) {
+    D_800CDA74_main = r;
+    D_800D0598_main = g;
+    D_800D212E_main = b;
 }
 
 // Allocates a buffer that is freed when the wipe in finishes (8 at most).
@@ -254,7 +258,7 @@ void *WipeMalloc(u32 size) {
     return D_800D1F80_main[i] = HuMemMemoryAllocPerm(size);
 }
 
-void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2);
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused);
 
 // Color fade from covered to clear.
 s32 WipeFadeIn(Gfx **dl) {
@@ -268,7 +272,7 @@ s32 WipeFadeIn(Gfx **dl) {
     return 1;
 }
 
-void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2);
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused);
 
 // Color fade from clear to covered.
 s32 WipeFadeOut(Gfx **dl) {
@@ -283,7 +287,7 @@ s32 WipeFadeOut(Gfx **dl) {
 }
 
 // Fills the screen with the transition color at the given alpha.
-void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2) {
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *unused) {
     gSPDisplayList((*dl)++, D_800A26D8_main);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetCombineMode((*dl)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
@@ -355,7 +359,7 @@ void WipeCaptureDraw(Gfx **dl) {
     WipeImageDraw(dl, D_800D5550_main);
 }
 
-void HuGfxLoadTile(Gfx **dl, s32 img, s32 arg2, s32 arg3, s32 width, s32 height, s32 uls, s32 ult,
+void HuGfxLoadTile(Gfx **dl, s32 img, s32 fmt, s32 siz, s32 width, s32 height, s32 uls, s32 ult,
                         s32 lrs, s32 lrt, s32 pal, s32 cms, s32 cmt, s32 masks, s32 maskt, s32 shifts, s32 shiftt);
 
 // Draws a 320x240 16-bit image to the screen in 64x16 tiles.
@@ -425,14 +429,14 @@ s32 WipeShrinkScreen(Gfx **dl) {
 
 
 // Iris transition opening up.
-s32 WipeIrisIn(s32 arg0) {
+s32 WipeIrisIn(s32 dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
         WipeMaskRead(13);
     }
-    WipeMaskDraw(arg0, D_800D51F4_main / D_800D0A3C_main, 1.0f);
+    WipeMaskDraw(dl, D_800D51F4_main / D_800D0A3C_main, 1.0f);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -440,7 +444,7 @@ s32 WipeIrisIn(s32 arg0) {
 }
 
 // Iris transition closing.
-s32 WipeIrisOut(s32 arg0) {
+s32 WipeIrisOut(s32 dl) {
     f32 t;
 
     if (D_800D0A3C_main == 0.0f) {
@@ -450,16 +454,16 @@ s32 WipeIrisOut(s32 arg0) {
         WipeMaskRead(13);
     }
     t = (1.0f - D_800D51F4_main / D_800D0A3C_main) * 1.1f;
-    WipeMaskDraw(arg0, t, 1.0f);
+    WipeMaskDraw(dl, t, 1.0f);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
     return 1;
 }
 
-// Loads a mask picture from data file arg0 and records its size.
-void *WipeMaskRead(s32 arg0) {
-    u8 *data = DataRead(arg0);
+// Loads a mask picture from data file fileNo and records its size.
+void *WipeMaskRead(s32 fileNo) {
+    u8 *data = DataRead(fileNo);
     u8 *p = data + (data[2] << 8) + data[3];
 
     D_800D1F5C_main[0] = (p[4] << 8) + p[5];
@@ -472,8 +476,8 @@ void *WipeMaskRead(s32 arg0) {
 }
 
 // Draws the mask centered at the size given by progress (1.0 = 320 wide) and fills the area outside it.
-void WipeMaskDraw(s32 arg0, f32 progress, f32 alpha) {
-    Gfx **dl = (Gfx **)arg0;
+void WipeMaskDraw(s32 dlPtr, f32 progress, f32 alpha) {
+    Gfx **dl = (Gfx **)dlPtr;
     s16 x0;
     s16 y0;
     s16 x1;
@@ -526,14 +530,14 @@ void WipeMaskDraw(s32 arg0, f32 progress, f32 alpha) {
 }
 
 // Spreading blocks transition, uncovering.
-s32 WipeBlocksIn(s32 arg0) {
+s32 WipeBlocksIn(s32 dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f && D_800D1F60_main == 0) {
         WipeMaskRead(23);
     }
-    WipeBlocksDraw((Gfx **)arg0, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
+    WipeBlocksDraw((Gfx **)dl, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -542,11 +546,11 @@ s32 WipeBlocksIn(s32 arg0) {
 
 #define WIPE_TEX_MASK(n) ((n) < 3 ? 1 : (n) < 5 ? 2 : (n) < 9 ? 3 : (n) < 17 ? 4 : (n) < 33 ? 5 : (n) < 65 ? 6 : (n) < 129 ? 7 : (n) < 257 ? 8 : 9)
 
-// Draws squares spreading out from the center in a diamond, as far as arg1 (0 to 1) says.
-void WipeBlocksDraw(Gfx **dl, f32 arg1) {
+// Draws squares spreading out from the center in a diamond, as far as progress (0 to 1) says.
+void WipeBlocksDraw(Gfx **dl, f32 progress) {
     s16 i;
     f32 alpha;
-    f32 a;
+    f32 primAlpha;
 
     gSPDisplayList((*dl)++, D_800A26D8_main);
     gDPSetAlphaCompare((*dl)++, G_AC_THRESHOLD);
@@ -556,16 +560,16 @@ void WipeBlocksDraw(Gfx **dl, f32 arg1) {
                           WIPE_TEX_MASK(D_800D1F5C_main[0]), WIPE_TEX_MASK(D_800D1F5C_main[1]), G_TX_NOLOD, G_TX_NOLOD);
     gDPSetRenderMode((*dl)++, 0x005041C8, 0);
     gDPSetCombine((*dl)++, 0xFFB3FF, 0xFF65FEFF);
-    alpha = arg1 * 1.2f * 255.0f - 51.0f;
+    alpha = progress * 1.2f * 255.0f - 51.0f;
     if (alpha > 255.0f) {
         alpha = 255.0f;
     }
     for (i = 0; i < 6; i++) {
-        a = alpha;
+        primAlpha = alpha;
         if (alpha < 0.0f) {
-            a = 0.0f;
+            primAlpha = 0.0f;
         }
-        gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, a);
+        gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, primAlpha);
         alpha += 8.0f;
         if (alpha > 255.0f) {
             alpha = 255.0f;
@@ -589,16 +593,16 @@ void WipeBlocksDraw(Gfx **dl, f32 arg1) {
     }
     gDPPipeSync((*dl)++);
     gDPSetCombine((*dl)++, 0xFFFFFF, 0xFFFDF6FB);
-    alpha = arg1 * 1.4f * 255.0f - 102.0f;
+    alpha = progress * 1.4f * 255.0f - 102.0f;
     if (alpha > 255.0f) {
         alpha = 255.0f;
     }
     for (i = 0; i < 6; i++) {
-        a = alpha;
+        primAlpha = alpha;
         if (alpha < 0.0f) {
-            a = 0.0f;
+            primAlpha = 0.0f;
         }
-        gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, a);
+        gDPSetPrimColor((*dl)++, 0, 0, D_800CDA74_main, D_800D0598_main, D_800D212E_main, primAlpha);
         alpha += 16.0f;
         if (alpha > 255.0f) {
             alpha = 255.0f;
@@ -620,14 +624,14 @@ void WipeBlocksDraw(Gfx **dl, f32 arg1) {
 
 
 // Spreading blocks transition, covering.
-s32 WipeBlocksOut(s32 arg0) {
+s32 WipeBlocksOut(s32 dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
         WipeMaskRead(23);
     }
-    WipeBlocksDraw((Gfx **)arg0, 1.0f / D_800D0A3C_main * D_800D51F4_main);
+    WipeBlocksDraw((Gfx **)dl, 1.0f / D_800D0A3C_main * D_800D51F4_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -899,14 +903,14 @@ void WipeBandsDraw(Gfx **dl, f32 progress) {
 
 #undef WIPE_EMIT
 
-// Bands transition, covering. arg1 is the picture's data file (0 = none).
-s32 WipeBandsOut(Gfx **dl, s32 arg1) {
+// Bands transition, covering. fileNo is the picture's data file (0 = none).
+s32 WipeBandsOut(Gfx **dl, s32 fileNo) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
-        if (arg1 != 0) {
-            WipeMaskRead(arg1);
+        if (fileNo != 0) {
+            WipeMaskRead(fileNo);
         } else {
             D_800D1F60_main = 0;
         }
@@ -919,7 +923,7 @@ s32 WipeBandsOut(Gfx **dl, s32 arg1) {
 }
 
 // Uncovers the screen: grows a mask shape to twice the screen size and fades it out over the second half.
-s32 WipeShapeIn(s32 arg0) {
+s32 WipeShapeIn(s32 dl) {
     f32 half;
     f32 scale;
     f32 alpha;
@@ -937,7 +941,7 @@ s32 WipeShapeIn(s32 arg0) {
     } else {
         alpha = 1.0f;
     }
-    WipeMaskDraw(arg0, scale, alpha);
+    WipeMaskDraw(dl, scale, alpha);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -945,7 +949,7 @@ s32 WipeShapeIn(s32 arg0) {
 }
 
 // Covers the screen: shrinks a mask shape from twice the screen size, fading it in over the first half.
-s32 WipeShapeOut(s32 arg0) {
+s32 WipeShapeOut(s32 dl) {
     f32 half;
     f32 scale;
     f32 alpha;
@@ -963,7 +967,7 @@ s32 WipeShapeOut(s32 arg0) {
     } else {
         alpha = 1.0f;
     }
-    WipeMaskDraw(arg0, scale, alpha);
+    WipeMaskDraw(dl, scale, alpha);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }

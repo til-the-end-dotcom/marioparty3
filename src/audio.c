@@ -1,18 +1,22 @@
+// The game's own layer over the sound library: the main and second music sequences, sound effects
+// and character voices, fades and pauses, plus copying of pad input and rumble. Start with
+// HuAudInit (setup), HuAudSeqPlay and HuAudFXPlay. The fades run in HuAudFadeProc.
+
 #include "game/audio.h"
 #include "game/vibrator.h"
 #include "common.h" // TODO: remove.
 
 typedef struct {
-    /* 0x00 */ s32 unk00;
+    /* 0x00 */ s32 flags;
     /* 0x04 */ char unk04[4];
-    /* 0x08 */ s32 unk08;
+    /* 0x08 */ s32 group;
     /* 0x0C */ char unk0C[0x1D];
-} UnkAudStruct; // Size unknown (min: 0x29, max: 0x30)
+} SfxPlayParams; // Size unknown (min: 0x29, max: 0x30)
 
 void HuSndConfigSet(str800D5298 *);
 s32 HuSndMusStart(s32);
 s32 HuSndSePlay(s32);
-s32 HuSndSePlayEx(s16, UnkAudStruct *);
+s32 HuSndSePlayEx(s16, SfxPlayParams *);
 void HuSndSePitchSet(s16, s16);
 void HuSndSePanSet(s16, s16);
 void HuSndSeStop(s16);
@@ -25,30 +29,30 @@ void HuSndMusMasterVolSet(s8);
 extern u16 D_800A1906_main;
 extern s16 D_800CE218_main[];
 typedef struct {
-    /* 0x00 */ f32 *unk00;
-    /* 0x04 */ f32 *unk04;
-    /* 0x08 */ f32 *unk08;
-    /* 0x0C */ f32 *unk0C;
-    /* 0x10 */ u8 *unk10;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s16 unk1A;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ s16 unk34;
-} UnkStruct_800D6A40_5C;
+    /* 0x00 */ f32 *fxVol;
+    /* 0x04 */ f32 *fxStep;
+    /* 0x08 */ f32 *pauseVol;
+    /* 0x0C */ f32 *pauseStep;
+    /* 0x10 */ u8 *fxFlags;
+    /* 0x14 */ s16 seqFadeF;
+    /* 0x16 */ s16 subFadeF;
+    /* 0x18 */ s16 seqFadeTime;
+    /* 0x1A */ s16 subFadeTime;
+    /* 0x1C */ f32 seqStep;
+    /* 0x20 */ f32 subStep;
+    /* 0x24 */ f32 seqFullVol;
+    /* 0x28 */ f32 subFullVol;
+    /* 0x2C */ f32 seqVol;
+    /* 0x30 */ f32 subVol;
+    /* 0x34 */ s16 resumeTime;
+} AudFadeWork;
 
 typedef struct {
     /* 0x00 */ char unk00[0x5C];
-    /* 0x5C */ UnkStruct_800D6A40_5C *unk5C;
-} UnkStruct_800D6A40;
+    /* 0x5C */ AudFadeWork *work;
+} AudFadeObj;
 
-extern UnkStruct_800D6A40 *D_800D6A40_main;
+extern AudFadeObj *D_800D6A40_main;
 extern s8 D_800D6A4C_main[];
 extern s8 D_800D123C_main[];
 extern s16 D_800CCF7C_main[];
@@ -108,105 +112,105 @@ s16 HuAudSubSeqPlay(s16 musId) {
     D_800A1906_main &= ~(0x10 | 0x80);
     D_800D037E_main = HuSndMusStart(musId);
     if (D_800D6A40_main != NULL) {
-        D_800D6A40_main->unk5C->unk34 = -1;
+        D_800D6A40_main->work->resumeTime = -1;
     }
     return D_800D037E_main;
 }
 
-// Fade the main music back in over arg0 frames once the second sequence has finished.
-void HuAudSubSeqResumeSet(s32 arg0) {
+// Fade the main music back in over the given frames once the second sequence has finished.
+void HuAudSubSeqResumeSet(s32 frames) {
     if (D_800D6A40_main != NULL) {
-        D_800D6A40_main->unk5C->unk34 = arg0;
+        D_800D6A40_main->work->resumeTime = frames;
     }
 }
 
-// Fades the main music to silence over arg0 frames without stopping it (0 = at once).
-void HuAudSeqVolFadeOut(s16 arg0) {
-    UnkStruct_800D6A40_5C *p;
+// Fades the main music to silence over the given frames without stopping it (0 = at once).
+void HuAudSeqVolFadeOut(s16 frames) {
+    AudFadeWork *work;
     f32 vol;
 
     if (D_800D6A40_main != NULL) {
-        p = D_800D6A40_main->unk5C;
+        work = D_800D6A40_main->work;
         vol = HuSndMusVolGet(D_800CDBC8_main);
-        p->unk2C = vol;
-        p->unk24 = vol;
-        p->unk18 = arg0;
-        if (arg0 == 0) {
-            p->unk1C = -vol;
-            p->unk2C = 0.0f;
+        work->seqVol = vol;
+        work->seqFullVol = vol;
+        work->seqFadeTime = frames;
+        if (frames == 0) {
+            work->seqStep = -vol;
+            work->seqVol = 0.0f;
             HuSndMusVolSet(D_800CDBC8_main, 0);
         } else {
-            p->unk1C = -vol / arg0;
-            p->unk14 = 1;
+            work->seqStep = -vol / frames;
+            work->seqFadeF = 1;
         }
     }
 }
 
 // Fades the main music back to the volume it had before HuAudSeqVolFadeOut (0 = at once).
-void HuAudSeqVolFadeIn(s16 arg0) {
-    UnkStruct_800D6A40_5C *p;
+void HuAudSeqVolFadeIn(s16 frames) {
+    AudFadeWork *work;
 
     if (D_800D6A40_main != NULL) {
-        p = D_800D6A40_main->unk5C;
-        if (arg0 == 0) {
-            p->unk2C = p->unk24;
-            HuSndMusVolSet(D_800CDBC8_main, p->unk24);
+        work = D_800D6A40_main->work;
+        if (frames == 0) {
+            work->seqVol = work->seqFullVol;
+            HuSndMusVolSet(D_800CDBC8_main, work->seqFullVol);
         } else {
-            if (arg0 < 0) {
-                p->unk1C = -p->unk1C;
+            if (frames < 0) {
+                work->seqStep = -work->seqStep;
             } else {
-                p->unk1C = p->unk24 / arg0;
+                work->seqStep = work->seqFullVol / frames;
             }
-            p->unk14 = 1;
+            work->seqFadeF = 1;
         }
     }
 }
 
 // Same as HuAudSeqVolFadeOut for the second sequence.
-void HuAudSubSeqVolFadeOut(s16 arg0) {
-    UnkStruct_800D6A40_5C *p;
+void HuAudSubSeqVolFadeOut(s16 frames) {
+    AudFadeWork *work;
     f32 vol;
 
     if (D_800D6A40_main != NULL) {
-        p = D_800D6A40_main->unk5C;
+        work = D_800D6A40_main->work;
         vol = HuSndMusVolGet(D_800D037E_main);
-        p->unk30 = vol;
-        p->unk28 = vol;
-        p->unk1A = arg0;
-        if (arg0 == 0) {
-            p->unk20 = -vol;
-            p->unk30 = 0.0f;
+        work->subVol = vol;
+        work->subFullVol = vol;
+        work->subFadeTime = frames;
+        if (frames == 0) {
+            work->subStep = -vol;
+            work->subVol = 0.0f;
             HuSndMusVolSet(D_800D037E_main, 0);
         } else {
-            p->unk20 = -vol / arg0;
-            p->unk16 = 1;
+            work->subStep = -vol / frames;
+            work->subFadeF = 1;
         }
     }
 }
 
 // Same as HuAudSeqVolFadeIn for the second sequence.
-void HuAudSubSeqVolFadeIn(s16 arg0) {
-    UnkStruct_800D6A40_5C *p;
+void HuAudSubSeqVolFadeIn(s16 frames) {
+    AudFadeWork *work;
 
     if (D_800D6A40_main != NULL) {
-        p = D_800D6A40_main->unk5C;
-        if (arg0 == 0) {
-            p->unk30 = p->unk28;
-            HuSndMusVolSet(D_800D037E_main, p->unk28);
+        work = D_800D6A40_main->work;
+        if (frames == 0) {
+            work->subVol = work->subFullVol;
+            HuSndMusVolSet(D_800D037E_main, work->subFullVol);
         } else {
-            if (arg0 < 0) {
-                p->unk20 = -p->unk20;
+            if (frames < 0) {
+                work->subStep = -work->subStep;
             } else {
-                p->unk20 = p->unk28 / arg0;
+                work->subStep = work->subFullVol / frames;
             }
-            p->unk16 = 1;
+            work->subFadeF = 1;
         }
     }
 }
 
 // Starts the second sequence muted, remembering full volume so it can be faded in.
-void HuAudSubSeqPlaySilent(s32 arg0) {
-    HuAudSubSeqPlay((s32)(s16)arg0);
+void HuAudSubSeqPlaySilent(s32 musId) {
+    HuAudSubSeqPlay((s32)(s16)musId);
     HuSndMusVolSet(D_800D037E_main, 0x7F);
     HuAudSubSeqVolFadeOut(0);
 }
@@ -227,19 +231,19 @@ void HuAudSeqFadeOut(s16 speed) {
 }
 
 // Sets the main music volume.
-void HuAudSeqVolSet(s8 arg0) {
-    HuSndMusVolSet(D_800CDBC8_main, (s32)arg0);
+void HuAudSeqVolSet(s8 vol) {
+    HuSndMusVolSet(D_800CDBC8_main, (s32)vol);
 }
 
 // Sets the volume applied to all sequences and cancels their fade outs.
-void HuAudSeqMasterVolSet(s8 arg0) {
-    HuSndMusMasterVolSet(arg0);
+void HuAudSeqMasterVolSet(s8 vol) {
+    HuSndMusMasterVolSet(vol);
     D_800A1906_main &= ~8;
 }
 
 // Sets the main music tempo in beats per minute.
-void HuAudSeqTempoSet(s16 arg0) {
-    HuSndMusTempoSet(D_800CDBC8_main, arg0);
+void HuAudSeqTempoSet(s16 bpm) {
+    HuSndMusTempoSet(D_800CDBC8_main, bpm);
 }
 
 // Returns the main music tempo in beats per minute.
@@ -259,30 +263,30 @@ s16 HuAudFXPlay(s16 seId) {
 }
 
 // Sets one channel's volume and remembers it.
-void HuAudFXVolSet(s16 arg0, s8 arg1) {
-    D_800CE218_main[arg0] = arg1;
-    HuSndSeVolSet(arg0, arg1);
+void HuAudFXVolSet(s16 channel, s8 vol) {
+    D_800CE218_main[channel] = vol;
+    HuSndSeVolSet(channel, vol);
 }
 
-// Fades out and stops every sound effect channel over arg0 frames.
-void HuAudFXFadeOutAll(s16 arg0) {
+// Fades out and stops every sound effect channel over the given frames.
+void HuAudFXFadeOutAll(s16 frames) {
     s32 i;
 
     if (D_800D6A40_main != 0) {
         for (i = 0; i < D_800A1910_main; i++) {
-            HuAudFXFadeOut(i, arg0);
+            HuAudFXFadeOut(i, frames);
         }
     }
 }
 
 // Sets every channel's volume.
-void HuAudFXVolSetAll(s8 arg0) {
+void HuAudFXVolSetAll(s8 vol) {
     s32 i;
 
     for (i = 0; i < D_800A1910_main; i++) {
-        D_800CE218_main[i] = arg0;
+        D_800CE218_main[i] = vol;
     }
-    HuSndSeMasterVolSet(arg0);
+    HuSndSeMasterVolSet(vol);
 }
 
 // Changes the pitch of a channel.
@@ -301,35 +305,35 @@ s16 CharFXPlay(s16 seId, u8 charNo) {
     return HuSndSePlay(seId + charNo + 1);
 }
 
-// Plays a sound on the channels reserved for player arg1.
-s32 HuAudFXPlayPlayer(s16 arg0, s16 arg1) {
-    UnkAudStruct sp10;
+// Plays a sound on the channels reserved for a player.
+s32 HuAudFXPlayPlayer(s16 seId, s16 player) {
+    SfxPlayParams params;
 
-    sp10.unk00 = 0x200;
-    sp10.unk08 = arg1 + 1;
-    return HuSndSePlayEx(arg0, &sp10);
+    params.flags = 0x200;
+    params.group = player + 1;
+    return HuSndSePlayEx(seId, &params);
 }
 
 // HuAudFXPlayPlayer, skipped when sound is disabled or the id is 0.
-s16 HuAudFXPlayPlayerChecked(s16 arg0, s16 arg1) {
+s16 HuAudFXPlayPlayerChecked(s16 seId, s16 player) {
     if (D_800A1902_main == 0) {
         return 0;
     }
-    if (arg0 == 0) {
+    if (seId == 0) {
         return 0;
     }
-    return HuAudFXPlayPlayer(arg0, arg1);
+    return HuAudFXPlayPlayer(seId, player);
 }
 
-// Plays player arg1's character voice on that player's channels.
-s16 CharFXPlayPlayer(s16 arg0, s16 arg1) {
+// Plays a player's character voice on that player's channels.
+s16 CharFXPlayPlayer(s16 seId, s16 player) {
     if (D_800A1902_main == 0) {
         return 0;
     }
-    if (arg0 == 0) {
+    if (seId == 0) {
         return 0;
     }
-    return HuAudFXPlayPlayer(arg0 + GwPlayer[arg1].chr + 1, arg1);
+    return HuAudFXPlayPlayer(seId + GwPlayer[player].chr + 1, player);
 }
 
 // Stops one channel.
@@ -342,24 +346,24 @@ void HuAudFXStopAll() {
     HuSndSeStop(-1);
 }
 
-// Stops the channel playing sound arg0. Returns the channel, or -1.
-s16 HuAudFXStopId(s16 arg0) {
-    s16 ret = HuSndSeChanFind(arg0);
+// Stops the channel playing a sound. Returns the channel, or -1.
+s16 HuAudFXStopId(s16 seId) {
+    s16 channel = HuSndSeChanFind(seId);
 
-    if (ret != -1) {
-        HuSndSeStop(ret);
+    if (channel != -1) {
+        HuSndSeStop(channel);
     }
-    return ret;
+    return channel;
 }
 
 // Sets the pan of every channel.
-void HuAudFXPanSetAll(s16 arg0) {
-    HuSndSePanSet(-1, arg0);
+void HuAudFXPanSetAll(s16 pan) {
+    HuSndSePanSet(-1, pan);
 }
 
 // Sets the pan of one channel.
-void HuAudFXPanSet(s16 arg0, s16 arg1) {
-    HuSndSePanSet(arg0, arg1);
+void HuAudFXPanSet(s16 channel, s16 pan) {
+    HuSndSePanSet(channel, pan);
 }
 
 // Updates the music status bits from the two sequence slots and fills D_800B23D0_main with -1.
@@ -391,34 +395,34 @@ void HuAudStateRefresh(void) {
     }
 }
 
-// Starts fading one channel out over arg1 frames; it is stopped at the end.
+// Starts fading one channel out over the given frames; it is stopped at the end.
 // The fade itself runs in HuAudFadeProc.
-void HuAudFXFadeOut(s16 arg0, s16 arg1) {
-    UnkStruct_800D6A40_5C *p;
+void HuAudFXFadeOut(s16 channel, s16 frames) {
+    AudFadeWork *work;
 
-    if (D_800D6A40_main != NULL && HuSndSeStateGet(arg0) != 0) {
-        p = D_800D6A40_main->unk5C;
-        p->unk10[arg0] |= 1;
-        p->unk00[arg0] = D_800CE218_main[arg0];
-        p->unk04[arg0] = D_800CE218_main[arg0] / (f32)arg1;
+    if (D_800D6A40_main != NULL && HuSndSeStateGet(channel) != 0) {
+        work = D_800D6A40_main->work;
+        work->fxFlags[channel] |= 1;
+        work->fxVol[channel] = D_800CE218_main[channel];
+        work->fxStep[channel] = D_800CE218_main[channel] / (f32)frames;
     }
 }
 
-// Fades every channel to silence over arg0 frames without stopping it.
-void HuAudFXPauseAll(s16 arg0) {
-    UnkStruct_800D6A40_5C *p;
+// Fades every channel to silence over the given frames without stopping it.
+void HuAudFXPauseAll(s16 frames) {
+    AudFadeWork *work;
     s32 i;
 
     if (D_800D6A40_main != NULL) {
-        p = D_800D6A40_main->unk5C;
+        work = D_800D6A40_main->work;
         for (i = 0; i < D_800A1910_main; i++) {
-            p->unk10[i] |= 6;
-            if (p->unk10[i] & 1) {
-                p->unk08[i] = p->unk00[i];
-                p->unk0C[i] = p->unk00[i] / arg0;
+            work->fxFlags[i] |= 6;
+            if (work->fxFlags[i] & 1) {
+                work->pauseVol[i] = work->fxVol[i];
+                work->pauseStep[i] = work->fxVol[i] / frames;
             } else {
-                p->unk08[i] = D_800CE218_main[i];
-                p->unk0C[i] = D_800CE218_main[i] / (f32)arg0;
+                work->pauseVol[i] = D_800CE218_main[i];
+                work->pauseStep[i] = D_800CE218_main[i] / (f32)frames;
             }
         }
     }
@@ -426,16 +430,16 @@ void HuAudFXPauseAll(s16 arg0) {
 
 // Cancels HuAudFXPauseAll and restores the channel volumes.
 void HuAudFXResumeAll(void) {
-    UnkStruct_800D6A40_5C *p;
+    AudFadeWork *work;
     s32 i;
     s16 vol;
 
     if (D_800D6A40_main != NULL) {
-        p = D_800D6A40_main->unk5C;
+        work = D_800D6A40_main->work;
         for (i = 0; i < D_800A1910_main; i++) {
-            p->unk10[i] &= ~6;
-            if (p->unk10[i] & 1) {
-                vol = p->unk00[i];
+            work->fxFlags[i] &= ~6;
+            if (work->fxFlags[i] & 1) {
+                vol = work->fxVol[i];
             } else {
                 vol = D_800CE218_main[i];
             }
@@ -464,17 +468,18 @@ void omVibrate(s16 player, s16 duration, s16 off, s16 on) {
     }
 }
 
+// Always returns 0.
 s32 func_8004B2C0_main() {
     return 0;
 }
 
 // Sets up the sound system with the music and sound banks, in stereo or mono.
 void HuAudInit(void) {
-    str800D5298 *temp;
+    str800D5298 *config;
 
     HuSndConfigCopy(&D_800D5298_main);
-    temp = &D_800D5298_main;
-    temp->unk28 = 1; //?
+    config = &D_800D5298_main;
+    config->unk28 = 1; //?
     D_800D5298_main.unk8 = audio_mbf0_ROM_START;
     D_800D5298_main.unkC = audio_sbf0_ROM_START;
     HuSndConfigSet(&D_800D5298_main);

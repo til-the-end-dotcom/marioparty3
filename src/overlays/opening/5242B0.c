@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern Process *D_80114EA0_opening;
-extern s32 D_80114EA4_opening;
+extern Process *opMainProc;
+extern s32 opDemoEndF;
 
 void opDemoEndReset(void);
 void opDemoEvent(void);
@@ -9,20 +9,24 @@ void opDemoMain(void);
 void opTitleMain(void);
 void opTitleSprMain(void);
 
+// Reset the demo state before an event.
 void opEventInit(void) {
     opDemoEndReset();
 }
 
+// Start the title screen process.
 void opTitleCreate(void) {
     opEventInit();
-    D_80114EA0_opening = omAddPrcObj(opTitleMain, 0x5000, 0x800, 0);
+    opMainProc = omAddPrcObj(opTitleMain, 0x5000, 0x800, 0);
 }
 
+// Start the opening demo process.
 void opDemoCreate(void) {
     opEventInit();
-    D_80114EA0_opening = omAddPrcObj(opDemoMain, 0x5000, 0x800, 0);
+    opMainProc = omAddPrcObj(opDemoMain, 0x5000, 0x800, 0);
 }
 
+// Start the demo's story process as a child process.
 Process *opDemoEventCreate(void) {
     Process *parent = HuPrcCurrentGet();
     Process *process = omAddPrcObj(opDemoEvent, 0x5000, 0x2000, 0);
@@ -37,6 +41,7 @@ s32 opBtnStartCheck(void);
 s32 opDemoEndGet(void);
 void SLSaveCommon(s32);
 
+// Process: play the opening demo and leave when it ends or Start is pressed.
 void opDemoMain(void) {
     Process *cur;
     Process *child;
@@ -96,7 +101,8 @@ exit:
     }
 }
 
-Process *func_80105F68_opening(void) {
+// Start the process for the title screen sprites.
+Process *opTitleSprCreate(void) {
     Process *parent = HuPrcCurrentGet();
     Process *process = omAddPrcObj(opTitleSprMain, 0x5000, 0x2000, 0);
 
@@ -104,6 +110,7 @@ Process *func_80105F68_opening(void) {
     return process;
 }
 
+// Process: show the title screen and wait for a button.
 void opTitleMain(void) {
     Process *cur;
     Process *child;
@@ -113,7 +120,7 @@ void opTitleMain(void) {
     i = 0;
     opTitleSetup();
     cur = HuPrcCurrentGet();
-    child = func_80105F68_opening();
+    child = opTitleSprCreate();
     WipeColorSet(0xFF, 0xFF, 0xFF);
     WipeCreateIn(0xB, 0x10);
     HuPrcSleep(0x10);
@@ -163,6 +170,7 @@ void opTitleMain(void) {
     }
 }
 
+// Check whether any connected controller pressed Start.
 s32 opBtnStartCheck(void) {
     if (GWContErrorGet() == 1) {
         return (D_800D5558_main[0] >> 12) & 1;
@@ -170,14 +178,17 @@ s32 opBtnStartCheck(void) {
     return 0;
 }
 
+// Clear the demo finished flag.
 void opDemoEndReset(void) {
-    D_80114EA4_opening = 0;
+    opDemoEndF = 0;
 }
 
+// Set the demo finished flag.
 void opDemoEndSet(s32 arg0) {
-    D_80114EA4_opening = arg0;
+    opDemoEndF = arg0;
 }
 
+// Read the demo finished flag.
 s32 opDemoEndGet(void) {
-    return D_80114EA4_opening;
+    return opDemoEndF;
 }

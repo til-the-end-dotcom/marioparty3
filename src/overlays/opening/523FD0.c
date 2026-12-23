@@ -1,22 +1,22 @@
 #include "common.h"
 #include "../ovl_80_shared_board/FA250.h"
 
-void func_801061F0_opening(void);
-void func_80110B90_opening(void);
-void func_80110F48_opening(void);
-void func_80112944_opening(void);
+void opSystemsInit(void);
+void opShakeInit(void);
+void opCameraInit(void);
+void opDemoObjSlotInit(void);
 void opContErrorCreate(void);
 
-extern Vec D_80114BB8_opening;
-extern Vec D_80114BC4_opening;
-extern RectF D_80114BD0_opening;
-extern s32 D_80117338_opening;
-extern s32 D_80114EA4_opening;
-extern s16 D_801155B0_opening[];
-extern s32 D_80114BE0_opening;
-extern s16 D_801171B0_opening;
-extern u16 D_801171B2_opening;
-extern u16 D_80117752_opening;
+extern Vec opShakeViewEye;
+extern Vec opShakeViewTarget;
+extern RectF opScissorRect;
+extern s32 opShake;
+extern s32 opDemoEndF;
+extern s16 opAnimSlot[];
+extern s32 opRandSeed;
+extern s16 opBackAnim;
+extern u16 opBackSpr;
+extern u16 opContErrorEspId;
 extern omObjData *D_80117374_opening;
 
 typedef struct UnkOpening0C {
@@ -36,8 +36,8 @@ typedef struct UnkOpening1C {
     /* 0x14 */ char unk_14[8];
 } UnkOpening1C; // sizeof 0x1C
 
-extern UnkOpening0C D_801171B8_opening[];
-extern UnkOpening1C D_80114EB0_opening[];
+extern UnkOpening0C opWinSlot[];
+extern UnkOpening1C opEspSlot[];
 
 typedef struct UnkOpening2C {
     /* 0x00 */ s16 unk_00;
@@ -48,9 +48,9 @@ typedef struct UnkOpening2C {
     /* 0x28 */ char unk_28[4];
 } UnkOpening2C; // sizeof 0x2C
 
-extern UnkOpening2C D_80115630_opening[];
+extern UnkOpening2C opModelSlot[];
 
-void func_8011105C_opening(void);
+void opCameraApply(void);
 
 void opModelKillAll(void);
 
@@ -65,12 +65,12 @@ void opObjectInit(void);
 
 void opTitleCreate(void);
 
-void func_8010621C_opening(void);
-void func_801067D4_opening(void);
-void func_80107A4C_opening(void);
+void opSprSlotInit(void);
+void opModelSlotInit(void);
+void opWinTblInit(void);
 
-void func_80107B74_opening(void);
-void func_80110B9C_opening(void);
+void opWinKillAll(void);
+void opShakeKill(void);
 void opContErrorKill(void);
 void opDemoObjKillAll(void);
 void opWipeKill(s32);
@@ -110,11 +110,11 @@ void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 
-void func_80107140_opening(s32, s32, s32, s32, s32, s32, s32);
+void opWinCreate(s32, s32, s32, s32, s32, s32, s32);
 
 void opEspCreate(s32, s16);
 
-extern Vec D_80117350_opening[3];
+extern Vec opCamera[3];
 
 void opDemoObjKill(s32);
 
@@ -122,7 +122,7 @@ void opModelKill(s32);
 
 void opSprKill(s32);
 
-extern Process *D_80114EA0_opening;
+extern Process *opMainProc;
 void opEventInit(void);
 void opDemoMain(void);
 
@@ -140,7 +140,7 @@ typedef struct OpDemoObj {
     /* 0x12 */ char unk_12[0x2A];
 } OpDemoObj; // sizeof 0x3C
 
-extern OpDemoObj D_80117388_opening[];
+extern OpDemoObj opDemoObj[];
 
 typedef struct OpSwirlParticle {
     /* 0x00 */ char unk00[4];
@@ -169,7 +169,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-void func_80107A90_opening(s32);
+void opWinKill(s32);
 
 s32 GMesStrConvertCall(void *, void *);
 
@@ -181,11 +181,12 @@ typedef struct OpeningSprSlot {
 extern OpeningSprSlot D_800D20B8_main[];
 extern OpeningSprSlot D_800D5570_main[];
 
-void func_80111028_opening(void);
-void func_80111090_opening(void);
+void opCameraStop(void);
+void opCameraMain(void);
 
-extern OvlEntrypoint D_80114B50_opening[];
+extern OvlEntrypoint opOvlEventTbl[];
 
-void func_801059A0_opening(void) {
-    ovlEventCall(D_80114B50_opening, omovlevtno);
+// Overlay entry point: run the event that was asked for.
+void opOvlEntry(void) {
+    ovlEventCall(opOvlEventTbl, omovlevtno);
 }

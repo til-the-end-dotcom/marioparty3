@@ -95,7 +95,7 @@ s16 storyResult_SavedGradeCount(void) {
 
 void SLSaveStoryNoCopy(s32);
 
-// Copy the current grades aside and mark the game as cleared.
+// Save the story in progress: copy the current grades aside and set the flag that such a save exists.
 void storyResult_StorySaveCopy(void) {
     s32 i;
 
@@ -1413,7 +1413,7 @@ extern u8 storyResult_GradeScoreList[];
 extern u8 storyResult_OverallScoreList[];
 extern u8 storyResult_OverallLimitList[];
 
-// Work out the overall grade from the twelve stage grades, or -1 if not finished.
+// Work out the overall grade from the twelve stage grades and the last battle's, or -1 if not finished.
 s16 storyResult_OverallGradeGet(s16 player) {
     u8 *rank;
     u8 *marks;

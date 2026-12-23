@@ -7,8 +7,8 @@
 // Story Mode results (overlay storyresult).
 //
 // Shown after each Story Mode stage. It checks that the player's character won, gives the stage
-// a grade from 1 to 4 and shows the grade chart. The twelve stage grades add up to an overall
-// grade, and the chart can be saved as the character's record.
+// a grade from 1 to 4 and shows the grade chart. The twelve stage grades and the grade of the last
+// battle add up to an overall grade, and the chart can be saved as the character's record.
 
 typedef struct StoryResultPos {
     s16 x;

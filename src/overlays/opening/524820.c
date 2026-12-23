@@ -1,15 +1,21 @@
+// Title screen and opening demo (overlay opening).
+//
+// The opening demo tells the story before the title screen: characters, the Star Stamps and
+// effects are placed and moved by small helpers built around numbered slots for sprites,
+// models, windows and effect objects. The same overlay runs the title screen.
+
 #include "common.h"
 #include "../ovl_80_shared_board/FA250.h"
 
-void func_801061F0_opening(void);
-void func_80110B90_opening(void);
-void func_80110F48_opening(void);
-void func_80112944_opening(void);
+void opSystemsInit(void);
+void opShakeInit(void);
+void opCameraInit(void);
+void opDemoObjSlotInit(void);
 void opContErrorCreate(void);
 
-extern Vec D_80114BB8_opening;
-extern Vec D_80114BC4_opening;
-extern RectF D_80114BD0_opening;
+extern Vec opShakeViewEye;
+extern Vec opShakeViewTarget;
+extern RectF opScissorRect;
 typedef struct {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ f32 unk04;
@@ -18,22 +24,22 @@ typedef struct {
     /* 0x10 */ s32 unk10;
 } OpUnkTask;
 
-extern OpUnkTask D_80117338_opening;
-extern s32 D_80114EA4_opening;
+extern OpUnkTask opShake;
+extern s32 opDemoEndF;
 typedef struct OpeningSprite {
     /* 0x00 */ s16 id;
 } OpeningSprite;
 
-extern OpeningSprite D_801155B0_opening[];
-extern s32 D_80114BE0_opening;
-extern s16 D_801171B0_opening;
-extern u16 D_801171B2_opening;
+extern OpeningSprite opAnimSlot[];
+extern s32 opRandSeed;
+extern s16 opBackAnim;
+extern u16 opBackSpr;
 typedef struct {
     /* 0x00 */ s16 sprite;
     /* 0x02 */ u16 esprite;
 } OpContError;
 
-extern OpContError D_80117750_opening;
+extern OpContError opContErrorEsp;
 
 typedef struct UnkOpening0C {
     /* 0x00 */ s16 unk_00;
@@ -54,8 +60,8 @@ typedef struct UnkOpening1C {
     /* 0x19 */ char unk_19[3];
 } UnkOpening1C; // sizeof 0x1C
 
-extern UnkOpening0C D_801171B8_opening[];
-extern UnkOpening1C D_80114EB0_opening[];
+extern UnkOpening0C opWinSlot[];
+extern UnkOpening1C opEspSlot[];
 
 typedef struct UnkOpening2C {
     /* 0x00 */ s16 unk_00;
@@ -66,9 +72,9 @@ typedef struct UnkOpening2C {
     /* 0x28 */ char unk_28[4];
 } UnkOpening2C; // sizeof 0x2C
 
-extern UnkOpening2C D_80115630_opening[];
+extern UnkOpening2C opModelSlot[];
 
-void func_8011105C_opening(void);
+void opCameraApply(void);
 
 void opModelKillAll(void);
 
@@ -84,12 +90,12 @@ void opObjectInit(void);
 void opObjectInit(void);
 void opTitleCreate(void);
 
-void func_8010621C_opening(void);
-void func_801067D4_opening(void);
-void func_80107A4C_opening(void);
+void opSprSlotInit(void);
+void opModelSlotInit(void);
+void opWinTblInit(void);
 
-void func_80107B74_opening(void);
-void func_80110B9C_opening(void);
+void opWinKillAll(void);
+void opShakeKill(void);
 void opContErrorKill(void);
 void opDemoObjKillAll(void);
 void opWipeKill(s32 index);
@@ -129,7 +135,7 @@ void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 
-void func_80107140_opening(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type);
+void opWinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type);
 
 void opEspCreate(s32 index, s16 sprite);
 
@@ -140,7 +146,7 @@ typedef struct {
     /* 0x24 */ omObjData *obj;
 } OpCamera;
 
-extern OpCamera D_80117350_opening;
+extern OpCamera opCamera;
 
 void opDemoObjKill(s32 index);
 
@@ -148,11 +154,11 @@ void opModelKill(s32 index);
 
 void opSprKill(s32 arg0);
 
-extern Process *D_80114EA0_opening;
+extern Process *opMainProc;
 void opEventInit(void);
 void opDemoMain(void);
 
-extern Process *D_80114EA0_opening;
+extern Process *opMainProc;
 void opEventInit(void);
 void opTitleMain(void);
 
@@ -214,7 +220,7 @@ typedef struct OpDemoObj {
     } u;
 } OpDemoObj; // sizeof 0x3C
 
-extern OpDemoObj D_80117388_opening[];
+extern OpDemoObj opDemoObj[];
 
 typedef struct OpSwirlParticle {
     /* 0x00 */ char unk00[4];
@@ -243,7 +249,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-void func_80107A90_opening(s32 index);
+void opWinKill(s32 index);
 
 s32 GMesStrConvertCall(void *, void *);
 
@@ -255,8 +261,8 @@ typedef struct OpeningSprSlot {
 extern OpeningSprSlot D_800D20B8_main[];
 extern OpeningSprSlot D_800D5570_main[];
 
-void func_80111028_opening(void);
-void func_80111090_opening(void);
+void opCameraStop(void);
+void opCameraMain(void);
 
 typedef struct {
     /* 0x00 */ s32 x;
@@ -265,26 +271,26 @@ typedef struct {
     /* 0x0C */ s32 color;
 } OpDemoSprPos;
 
-extern Vec D_80114B70_opening[];
-extern Vec D_80114B88_opening[];
-extern Vec D_80114BA0_opening;
-extern Vec D_80114BAC_opening;
+extern Vec opViewScene1[];
+extern Vec opViewScene2[];
+extern Vec opDemoBasePos;
+extern Vec opDemoCameraTarget;
 OpMtxObj *Hu3DModelObjGroupGet(s16 model, s32 arg1);
-void func_80110D8C_opening(s32 arg0, f32 arg1);
-void func_80110FB0_opening(Vec *pos, Vec *target);
-void func_801110AC_opening(f32 *posX, f32 *posY, f32 *posZ, f32 *targetX, f32 *targetY, f32 *targetZ);
-void func_801110F0_opening(f32 posX, f32 posY, f32 posZ, f32 targetX, f32 targetY, f32 targetZ);
-f32 func_80111164_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-f32 func_801111AC_opening(f32 current, f32 target, f32 step);
-f32 func_80111490_opening(f32 current, f32 x, f32 z, f32 rate);
-void func_80111580_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
-void func_80111C08_opening(void);
-u32 func_80111C30_opening(u32 arg0);
-void func_80112BA0_opening(s32 index, s32 model, s32 motion, s32 altMotion, s32 time, s32 maxTime);
-void func_80112D30_opening(s32 index, s32 model, s32 time, s32 maxTime);
-void func_801139B0_opening(s32 index, s32 model, Vec *from, Vec *pos, s32 arg4, s32 arg5);
-void func_80114150_opening(s32 index, f32 x, f32 y, f32 z, s32 maxTime);
-void func_80114250_opening(s32 index, s32 model, f32 x, f32 y, f32 z);
+void opShakeStart(s32 arg0, f32 arg1);
+void opCameraStart(Vec *pos, Vec *target);
+void opCameraGet(f32 *posX, f32 *posY, f32 *posZ, f32 *targetX, f32 *targetY, f32 *targetZ);
+void opCameraSet(f32 posX, f32 posY, f32 posZ, f32 targetX, f32 targetY, f32 targetZ);
+f32 opAngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+f32 opAngleStep(f32 current, f32 target, f32 step);
+f32 opAngleBlend(f32 current, f32 x, f32 z, f32 rate);
+void opDemoLightShow(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
+void opRandUpdate(void);
+u32 opRandMod(u32 arg0);
+void opDemoMotionCycleCreate(s32 index, s32 model, s32 motion, s32 altMotion, s32 time, s32 maxTime);
+void opDemoMotionReplayCreate(s32 index, s32 model, s32 time, s32 maxTime);
+void opDemoFlyInCreate(s32 index, s32 model, Vec *from, Vec *pos, s32 arg4, s32 arg5);
+void opDemoFlyOutStart(s32 index, f32 x, f32 y, f32 z, s32 maxTime);
+void opDemoWanderCreate(s32 index, s32 model, f32 x, f32 y, f32 z);
 void opContErrorDispOn(void);
 void opDemoCharCreate(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
 void opDemoEndSet(s32 arg0);
@@ -299,7 +305,7 @@ void opWipeWhiteInCreate(s32 arg0, s32 arg1);
 void opWipeWhiteOutCreate(s32 arg0, s32 arg1);
 f32 sindf(f32 angle);
 f32 cosdf(f32 angle);
-f32 func_8011124C_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+f32 opCameraOrbitStep(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 void Hu3DMtxCopy(Mtx *, Mtx *);
 void espColorSet(u16, s32, s32, s32);
 void opSprPosSet(s32 arg0, s32 x, s32 y);
@@ -308,78 +314,90 @@ void HuMtxTransF(Mtx *, f32, f32, f32);
 
 typedef s16 (*OptionDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*OptionDraw4)(u32, s16, s16, s16);
-s16 func_8010738C_opening(s32, s16, s16, s16, s16);
-s16 func_801074D8_opening(s32, s16, s16, s16, s16);
-s16 func_80107640_opening(s32, s16, s16, s16, s16);
-s16 func_801077E8_opening(s32, s16, s16);
-s16 func_801078B4_opening(s32, s16, s16);
-s16 func_80107980_opening(s32, s16, s16);
+s16 opWinType0Create(s32, s16, s16, s16, s16);
+s16 opWinType1Create(s32, s16, s16, s16, s16);
+s16 opWinType2Create(s32, s16, s16, s16, s16);
+s16 opWinHelpCreate(s32, s16, s16);
+s16 opWinHelpCreateB(s32, s16, s16);
+s16 opWinChoiceCreate(s32, s16, s16);
 
-void func_801061F0_opening(void) {
-    func_8010621C_opening();
-    func_801067D4_opening();
-    func_80107A4C_opening();
+// Clear the sprite, model and window tables.
+void opSystemsInit(void) {
+    opSprSlotInit();
+    opModelSlotInit();
+    opWinTblInit();
 }
 
-void func_8010621C_opening(void) {
+// Clear the sprite and animation tables.
+void opSprSlotInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        D_801155B0_opening[i].id = -1;
-        D_80114EB0_opening[i].unk_00 = -1;
-        D_80114EB0_opening[i].x = D_80114EB0_opening[i].y = 0;
-        D_80114EB0_opening[i].scaleX = D_80114EB0_opening[i].scaleY = 0.0f;
-        D_80114EB0_opening[i].unk_14 = 0.0f;
-        D_80114EB0_opening[i].alpha = 255;
+        opAnimSlot[i].id = -1;
+        opEspSlot[i].unk_00 = -1;
+        opEspSlot[i].x = opEspSlot[i].y = 0;
+        opEspSlot[i].scaleX = opEspSlot[i].scaleY = 0.0f;
+        opEspSlot[i].unk_14 = 0.0f;
+        opEspSlot[i].alpha = 255;
     }
 }
 
+// Get the animation number held in a slot.
 s16 opAnimIdGet(s32 arg0) {
-    return D_801155B0_opening[arg0].id;
+    return opAnimSlot[arg0].id;
 }
 
+// Get the sprite number held in a slot.
 s16 opEspIdGet(s32 arg0) {
-    return D_80114EB0_opening[arg0].unk_00;
+    return opEspSlot[arg0].unk_00;
 }
 
+// Load an animation into a slot.
 void opAnimCreate(s32 arg0, s32 arg1) {
-    D_801155B0_opening[arg0].id = espFileLoad(arg1);
+    opAnimSlot[arg0].id = espFileLoad(arg1);
 }
 
+// Free an animation slot.
 void opAnimKill(s32 index) {
-    if (D_801155B0_opening[index].id != -1) {
-        HuSprKill(D_801155B0_opening[index].id);
+    if (opAnimSlot[index].id != -1) {
+        HuSprKill(opAnimSlot[index].id);
     }
-    D_801155B0_opening[index].id = -1;
+    opAnimSlot[index].id = -1;
 }
 
+// Create a sprite in a slot.
 void opEspCreate(s32 index, s16 sprite) {
-    D_80114EB0_opening[index].unk_00 = InitEspriteSlot(D_801155B0_opening[sprite].id, 0, 0);
+    opEspSlot[index].unk_00 = InitEspriteSlot(opAnimSlot[sprite].id, 0, 0);
     opSprPosSet(index, 160, 120);
 }
 
+// Free a sprite slot.
 void opEspKill(s32 index) {
-    if (D_80114EB0_opening[index].unk_00 != -1) {
-        espKill(D_80114EB0_opening[index].unk_00);
+    if (opEspSlot[index].unk_00 != -1) {
+        espKill(opEspSlot[index].unk_00);
     }
-    D_80114EB0_opening[index].unk_00 = -1;
+    opEspSlot[index].unk_00 = -1;
 }
 
+// Load a picture and create its sprite.
 void opSprCreate(s32 arg0, s32 arg1) {
     opAnimCreate(arg0, arg1);
     opEspCreate(arg0, arg0);
 }
 
+// Create a background sprite.
 void opSprBGCreate(s32 index, s32 arg1) {
     opSprCreate(index, arg1);
-    espAttrSet(D_80114EB0_opening[index].unk_00, 0x4000);
+    espAttrSet(opEspSlot[index].unk_00, 0x4000);
 }
 
+// Free a sprite and its picture.
 void opSprKill(s32 arg0) {
     opEspKill(arg0);
     opAnimKill(arg0);
 }
 
+// Free every sprite.
 void opSprKillAll(void) {
     s32 i;
 
@@ -388,78 +406,93 @@ void opSprKillAll(void) {
     }
 }
 
+// Show a sprite.
 void opSprDispOn(s32 arg0) {
-    espDispOn(D_80114EB0_opening[arg0].unk_00);
+    espDispOn(opEspSlot[arg0].unk_00);
 }
 
+// Hide a sprite.
 void opSprDispOff(s32 arg0) {
-    espDispOff(D_80114EB0_opening[arg0].unk_00);
+    espDispOff(opEspSlot[arg0].unk_00);
 }
 
+// Show a background sprite.
 void opSprBGDispOn(s32 arg0) {
     opSprDispOn(arg0);
 }
 
+// Hide a background sprite.
 void opSprBGDispOff(s32 arg0) {
     opSprDispOff(arg0);
 }
 
+// Move a sprite.
 void opSprPosSet(s32 arg0, s32 x, s32 y) {
-    D_80114EB0_opening[arg0].x = x;
-    D_80114EB0_opening[arg0].y = y;
-    espPosSet(D_80114EB0_opening[arg0].unk_00, x, y);
+    opEspSlot[arg0].x = x;
+    opEspSlot[arg0].y = y;
+    espPosSet(opEspSlot[arg0].unk_00, x, y);
 }
 
+// Get a sprite's position.
 void opSprPosGet(s32 arg0, s32 *x, s32 *y) {
-    *x = D_80114EB0_opening[arg0].x;
-    *y = D_80114EB0_opening[arg0].y;
+    *x = opEspSlot[arg0].x;
+    *y = opEspSlot[arg0].y;
 }
 
+// Scale a sprite.
 void opSprScaleSet(s32 arg0, f32 x, f32 y) {
-    D_80114EB0_opening[arg0].scaleX = x;
-    D_80114EB0_opening[arg0].scaleY = y;
-    espScaleSet(D_80114EB0_opening[arg0].unk_00, x, y);
+    opEspSlot[arg0].scaleX = x;
+    opEspSlot[arg0].scaleY = y;
+    espScaleSet(opEspSlot[arg0].unk_00, x, y);
 }
 
+// Set a sprite's transparency.
 void opSprAlphaSet(s32 arg0, u16 arg1) {
-    espTPLvlSet(D_80114EB0_opening[arg0].unk_00, arg1);
+    espTPLvlSet(opEspSlot[arg0].unk_00, arg1);
 }
 
+// Set sprite flags.
 void opSprAttrSet(s32 arg0, u16 arg1) {
-    espAttrSet(D_80114EB0_opening[arg0].unk_00, arg1);
+    espAttrSet(opEspSlot[arg0].unk_00, arg1);
 }
 
+// Clear sprite flags.
 void opSprAttrReset(s32 arg0, u16 arg1) {
-    espAttrReset(D_80114EB0_opening[arg0].unk_00, arg1);
+    espAttrReset(opEspSlot[arg0].unk_00, arg1);
 }
 
-void func_80106734_opening(s32 arg0, u16 arg1) {
-    espPriSet(D_80114EB0_opening[arg0].unk_00, arg1);
+// Set the drawing priority of a sprite.
+void opEspPrioSet(s32 arg0, u16 arg1) {
+    espPriSet(opEspSlot[arg0].unk_00, arg1);
 }
 
-void func_80106768_opening(s32 arg0, u16 arg1, u16 arg2) {
-    espAnimTypeSet(D_80114EB0_opening[arg0].unk_00, 1);
-    espAnimFrameSet(D_80114EB0_opening[arg0].unk_00, arg1, arg2);
+// Set the animation and frame of a sprite.
+void opEspBankSet(s32 arg0, u16 arg1, u16 arg2) {
+    espAnimTypeSet(opEspSlot[arg0].unk_00, 1);
+    espAnimFrameSet(opEspSlot[arg0].unk_00, arg1, arg2);
 }
 
-void func_801067D4_opening(void) {
+// Clear the model table.
+void opModelSlotInit(void) {
     s32 i;
 
     for (i = 0; i < 160; i++) {
-        D_80115630_opening[i].unk_00 = -1;
-        D_80115630_opening[i].unk_02 = -1;
+        opModelSlot[i].unk_00 = -1;
+        opModelSlot[i].unk_02 = -1;
     }
 }
 
+// Load a model into a slot.
 void opModelCreate(s32 arg0, s32 arg1, s32 arg2) {
     s16 model = ModelRead3(arg1, arg2);
 
-    D_80115630_opening[arg0].unk_00 = model;
+    opModelSlot[arg0].unk_00 = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
 }
 
+// Load a motion into a slot.
 void opMotionCreate(s32 index, s32 dataNum, s32 motion) {
     void *data;
 
@@ -467,21 +500,23 @@ void opMotionCreate(s32 index, s32 dataNum, s32 motion) {
         motion = 0x6AD;
     }
     data = DataRead(dataNum);
-    D_80115630_opening[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
+    opModelSlot[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
     DataClose(data);
 }
 
+// Free a model slot.
 void opModelKill(s32 index) {
-    if (D_80115630_opening[index].unk_00 != -1) {
-        Hu3DModelKill(D_80115630_opening[index].unk_00);
-        D_80115630_opening[index].unk_00 = -1;
+    if (opModelSlot[index].unk_00 != -1) {
+        Hu3DModelKill(opModelSlot[index].unk_00);
+        opModelSlot[index].unk_00 = -1;
     }
-    if (D_80115630_opening[index].unk_02 != -1) {
-        Hu3DMotionKill(D_80115630_opening[index].unk_02);
-        D_80115630_opening[index].unk_02 = -1;
+    if (opModelSlot[index].unk_02 != -1) {
+        Hu3DMotionKill(opModelSlot[index].unk_02);
+        opModelSlot[index].unk_02 = -1;
     }
 }
 
+// Free every model.
 void opModelKillAll(void) {
     s32 i;
 
@@ -490,89 +525,106 @@ void opModelKillAll(void) {
     }
 }
 
+// Get the model number held in a slot.
 s16 opModelIdGet(s32 arg0) {
-    return D_80115630_opening[arg0].unk_00;
+    return opModelSlot[arg0].unk_00;
 }
 
+// Get the motion number held in a slot.
 s16 opMotionIdGet(s32 arg0) {
-    return D_80115630_opening[arg0].unk_02;
+    return opModelSlot[arg0].unk_02;
 }
 
+// Turn a model.
 void opModelRotSet(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80115630_opening[arg0].rot.x = x;
-    D_80115630_opening[arg0].rot.y = y;
-    D_80115630_opening[arg0].rot.z = z;
-    Hu3DModelRotSet(D_80115630_opening[arg0].unk_00, x, y, z);
+    opModelSlot[arg0].rot.x = x;
+    opModelSlot[arg0].rot.y = y;
+    opModelSlot[arg0].rot.z = z;
+    Hu3DModelRotSet(opModelSlot[arg0].unk_00, x, y, z);
 }
 
+// Move a model.
 void opModelPosSet(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80115630_opening[arg0].pos[0] = x;
-    D_80115630_opening[arg0].pos[1] = y;
-    D_80115630_opening[arg0].pos[2] = z;
-    Hu3DModelPosSet(D_80115630_opening[arg0].unk_00, x, y, z);
+    opModelSlot[arg0].pos[0] = x;
+    opModelSlot[arg0].pos[1] = y;
+    opModelSlot[arg0].pos[2] = z;
+    Hu3DModelPosSet(opModelSlot[arg0].unk_00, x, y, z);
 }
 
+// Scale a model.
 void opModelScaleSet(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80115630_opening[arg0].scale.x = x;
-    D_80115630_opening[arg0].scale.y = y;
-    D_80115630_opening[arg0].scale.z = z;
-    Hu3DModelScaleSet(D_80115630_opening[arg0].unk_00, x, y, z);
+    opModelSlot[arg0].scale.x = x;
+    opModelSlot[arg0].scale.y = y;
+    opModelSlot[arg0].scale.z = z;
+    Hu3DModelScaleSet(opModelSlot[arg0].unk_00, x, y, z);
 }
 
+// Get a model's position.
 void opModelPosGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80115630_opening[arg0].pos[0];
-    *y = D_80115630_opening[arg0].pos[1];
-    *z = D_80115630_opening[arg0].pos[2];
+    *x = opModelSlot[arg0].pos[0];
+    *y = opModelSlot[arg0].pos[1];
+    *z = opModelSlot[arg0].pos[2];
 }
 
+// Get a model's angles.
 void opModelRotGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80115630_opening[arg0].rot.x;
-    *y = D_80115630_opening[arg0].rot.y;
-    *z = D_80115630_opening[arg0].rot.z;
+    *x = opModelSlot[arg0].rot.x;
+    *y = opModelSlot[arg0].rot.y;
+    *z = opModelSlot[arg0].rot.z;
 }
 
+// Get a model's scale.
 void opModelScaleGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80115630_opening[arg0].scale.x;
-    *y = D_80115630_opening[arg0].scale.y;
-    *z = D_80115630_opening[arg0].scale.z;
+    *x = opModelSlot[arg0].scale.x;
+    *y = opModelSlot[arg0].scale.y;
+    *z = opModelSlot[arg0].scale.z;
 }
 
+// Hide a model.
 void opModelDispOff(s32 arg0) {
-    Hu3DModelAttrChange(D_80115630_opening[arg0].unk_00, 4, 4);
+    Hu3DModelAttrChange(opModelSlot[arg0].unk_00, 4, 4);
 }
 
+// Show a model.
 void opModelDispOn(s32 arg0) {
-    Hu3DModelAttrChange(D_80115630_opening[arg0].unk_00, 4, 0);
+    Hu3DModelAttrChange(opModelSlot[arg0].unk_00, 4, 0);
 }
 
+// Set animation flags on a model.
 void opMotionFlagSet(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(D_80115630_opening[arg0].unk_00, -1, arg1);
+    Hu3DMotionAttrChange(opModelSlot[arg0].unk_00, -1, arg1);
 }
 
+// Blend a model into another motion.
 void opMotionShiftSet(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
-    Hu3DMotionShiftSet(D_80115630_opening[arg0].unk_00, D_80115630_opening[motion].unk_02, arg2, arg3, arg4);
+    Hu3DMotionShiftSet(opModelSlot[arg0].unk_00, opModelSlot[motion].unk_02, arg2, arg3, arg4);
 }
 
-void func_80106DD0_opening(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(D_80115630_opening[arg0].unk_00, arg1, 0);
+// Set animation flags on a model.
+void opModelFlagSet(s32 arg0, s16 arg1) {
+    Hu3DMotionAttrChange(opModelSlot[arg0].unk_00, arg1, 0);
 }
 
+// Set a model's animation speed.
 void opMotionSpeedSet(s32 arg0, f32 speed) {
-    Hu3DMotionSpeedSet(D_80115630_opening[arg0].unk_00, speed);
+    Hu3DMotionSpeedSet(opModelSlot[arg0].unk_00, speed);
 }
 
+// Set a model's animation frame.
 void opMotionTimeSet(s32 index, u32 frame) {
-    Hu3DMotionTimeSet(D_80115630_opening[index].unk_00, frame);
+    Hu3DMotionTimeSet(opModelSlot[index].unk_00, frame);
 }
 
+// Wait until a model's motion has finished.
 void opMotionEndWait(s32 index) {
-    while (HmfModelData[D_80115630_opening[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[D_80115630_opening[index].unk_00].unk02].unk02) {
+    while (HmfModelData[opModelSlot[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[opModelSlot[index].unk_00].unk02].unk02) {
         HuPrcVSleep();
     }
 }
 
+// Check whether a model's motion has finished.
 s32 opMotionEndCheck(s32 index) {
-    s16 model = D_80115630_opening[index].unk_00;
+    s16 model = opModelSlot[index].unk_00;
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
         return 1;
@@ -580,6 +632,7 @@ s32 opMotionEndCheck(s32 index) {
     return 0;
 }
 
+// Give a model a motion.
 void opMotionSet(s32 index, s32 motion, s16 attr) {
     s16 model = opModelIdGet(index);
     s16 motionId = opMotionIdGet(motion);
@@ -588,19 +641,22 @@ void opMotionSet(s32 index, s32 motion, s16 attr) {
     Hu3DMotionAttrChange(model, -1, attr);
 }
 
-void func_80107048_opening(s32 fileId) {
-    D_801171B0_opening = espFileLoad(fileId);
-    D_801171B2_opening = InitEspriteSlot(D_801171B0_opening, 0, 0);
-    espAttrSet(D_801171B2_opening, 0x4000);
-    espPosSet(D_801171B2_opening, 160, 120);
+// Show a full screen background picture.
+void opBackCreate(s32 fileId) {
+    opBackAnim = espFileLoad(fileId);
+    opBackSpr = InitEspriteSlot(opBackAnim, 0, 0);
+    espAttrSet(opBackSpr, 0x4000);
+    espPosSet(opBackSpr, 160, 120);
 }
 
-void func_801070AC_opening(void) {
-    espKill(D_801171B2_opening);
-    HuSprKill(D_801171B0_opening);
+// Remove the background picture.
+void opBackKill(void) {
+    espKill(opBackSpr);
+    HuSprKill(opBackAnim);
 }
 
-void *func_801070D8_opening(void *data) {
+// Copy a message out of the message data if it is a message number.
+void *opMesDup(void *data) {
     u8 buf[0x100];
     s32 size;
     void *copy;
@@ -614,47 +670,49 @@ void *func_801070D8_opening(void *data) {
     return data;
 }
 
-void func_80107140_opening(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
+// Create a window of one of several types with its text.
+void opWinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
     u32 ptr;
     s16 id;
 
     switch (type) {
         case 1:
-            ptr = func_801070D8_opening(data);
-            id = ((OptionDraw6)func_801074D8_opening)(ptr, x, y, w, h, type);
+            ptr = opMesDup(data);
+            id = ((OptionDraw6)opWinType1Create)(ptr, x, y, w, h, type);
             break;
         case 2:
-            ptr = func_801070D8_opening(data);
-            id = ((OptionDraw6)func_80107640_opening)(ptr, x, y, w, h, type);
+            ptr = opMesDup(data);
+            id = ((OptionDraw6)opWinType2Create)(ptr, x, y, w, h, type);
             break;
         case 3:
-            ptr = func_801070D8_opening(data);
-            id = ((OptionDraw4)func_801077E8_opening)(ptr, x, y, type);
+            ptr = opMesDup(data);
+            id = ((OptionDraw4)opWinHelpCreate)(ptr, x, y, type);
             break;
         case 4:
             /* This single-pass loop has no effect of its own; it is needed to match. */
             do {
-                ptr = func_801070D8_opening(data);
-                id = ((OptionDraw4)func_801078B4_opening)(ptr, x, y, type);
+                ptr = opMesDup(data);
+                id = ((OptionDraw4)opWinHelpCreateB)(ptr, x, y, type);
             } while (0);
             break;
         case 5:
-            ptr = func_801070D8_opening(data);
-            id = ((OptionDraw4)func_80107980_opening)(ptr, x, y, type);
+            ptr = opMesDup(data);
+            id = ((OptionDraw4)opWinChoiceCreate)(ptr, x, y, type);
             break;
         case 0:
         default:
-            ptr = func_801070D8_opening(data);
-            id = ((OptionDraw6)func_8010738C_opening)(ptr, x, y, w, h, type);
+            ptr = opMesDup(data);
+            id = ((OptionDraw6)opWinType0Create)(ptr, x, y, w, h, type);
             break;
     }
     if (ptr > 0x80000000) {
-        D_801171B8_opening[idx].unk_04 = ptr;
+        opWinSlot[idx].unk_04 = ptr;
     }
-    D_801171B8_opening[idx].unk_00 = id;
+    opWinSlot[idx].unk_00 = id;
 }
 
-s16 func_8010738C_opening(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window.
+s16 opWinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -675,7 +733,8 @@ s16 func_8010738C_opening(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_801074D8_opening(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the second style.
+s16 opWinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
@@ -697,7 +756,8 @@ s16 func_801074D8_opening(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_80107640_opening(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the third style.
+s16 opWinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -721,7 +781,8 @@ s16 func_80107640_opening(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_801077E8_opening(s32 arg0, s16 arg1, s16 arg2) {
+// Create a help window with colored button icons.
+s16 opWinHelpCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -734,7 +795,8 @@ s16 func_801077E8_opening(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_801078B4_opening(s32 arg0, s16 arg1, s16 arg2) {
+// Create a second style of help window.
+s16 opWinHelpCreateB(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
@@ -747,7 +809,8 @@ s16 func_801078B4_opening(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_80107980_opening(s32 arg0, s16 arg1, s16 arg2) {
+// Create a window with choices.
+s16 opWinChoiceCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -760,99 +823,113 @@ s16 func_80107980_opening(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-void func_80107A4C_opening(void) {
+// Clear the window table.
+void opWinTblInit(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        D_801171B8_opening[i].unk_00 = -1;
-        D_801171B8_opening[i].unk_04 = 0;
+        opWinSlot[i].unk_00 = -1;
+        opWinSlot[i].unk_04 = 0;
     }
 }
 
-void func_80107A90_opening(s32 index) {
-    if (D_801171B8_opening[index].unk_08 == 3) {
-        HuWinStyledClose(D_801171B8_opening[index].unk_00, 1);
-        HuWinStyledKill(D_801171B8_opening[index].unk_00);
+// Delete one window.
+void opWinKill(s32 index) {
+    if (opWinSlot[index].unk_08 == 3) {
+        HuWinStyledClose(opWinSlot[index].unk_00, 1);
+        HuWinStyledKill(opWinSlot[index].unk_00);
     } else {
-        HuWinDispOff(D_801171B8_opening[index].unk_00);
-        HuWinKill(D_801171B8_opening[index].unk_00);
-        D_801171B8_opening[index].unk_00 = -1;
+        HuWinDispOff(opWinSlot[index].unk_00);
+        HuWinKill(opWinSlot[index].unk_00);
+        opWinSlot[index].unk_00 = -1;
     }
-    if (D_801171B8_opening[index].unk_04 != 0) {
-        HuMemDelayedFree((void *)D_801171B8_opening[index].unk_04);
-        D_801171B8_opening[index].unk_04 = 0;
+    if (opWinSlot[index].unk_04 != 0) {
+        HuMemDelayedFree((void *)opWinSlot[index].unk_04);
+        opWinSlot[index].unk_04 = 0;
     }
 }
 
-void func_80107B74_opening(void) {
+// Delete every window.
+void opWinKillAll(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (D_801171B8_opening[i].unk_00 != -1) {
-            func_80107A90_opening(i);
+        if (opWinSlot[i].unk_00 != -1) {
+            opWinKill(i);
         }
     }
 }
 
-void func_80107BD8_opening(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinScaleSet(D_801171B8_opening[arg0].unk_00, arg1, arg2);
+// Set the size scale of a window.
+void opWinScaleSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinScaleSet(opWinSlot[arg0].unk_00, arg1, arg2);
 }
 
-void func_80107C08_opening(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinPosSet(D_801171B8_opening[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
+// Move a window.
+void opWinPosSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinPosSet(opWinSlot[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
 }
 
-void func_80107C70_opening(s32 arg0) {
-    HuWinDispOn(D_801171B8_opening[arg0].unk_00);
+// Show a window.
+void opWinDispOn(s32 arg0) {
+    HuWinDispOn(opWinSlot[arg0].unk_00);
 }
 
-void func_80107CA0_opening(s32 arg0) {
-    HuWinDispOff(D_801171B8_opening[arg0].unk_00);
+// Hide a window.
+void opWinDispOff(s32 arg0) {
+    HuWinDispOff(opWinSlot[arg0].unk_00);
 }
 
-void func_80107CD0_opening(s32 arg0, u32 arg1) {
+// Replace the text of a window.
+void opWinMesSet(s32 arg0, u32 arg1) {
     u32 temp_v0;
 
-    HuWinMesClear(D_801171B8_opening[arg0].unk_00);
-    if (D_801171B8_opening[arg0].unk_04 != 0) {
-        HuMemDelayedFree(D_801171B8_opening[arg0].unk_04);
-        D_801171B8_opening[arg0].unk_04 = 0;
+    HuWinMesClear(opWinSlot[arg0].unk_00);
+    if (opWinSlot[arg0].unk_04 != 0) {
+        HuMemDelayedFree(opWinSlot[arg0].unk_04);
+        opWinSlot[arg0].unk_04 = 0;
     }
 
-    temp_v0 = func_801070D8_opening(arg1);
+    temp_v0 = opMesDup(arg1);
     // pointer check
     if (temp_v0 > 0x80000000U) {
-        D_801171B8_opening[arg0].unk_04 = temp_v0;
+        opWinSlot[arg0].unk_04 = temp_v0;
     }
-    HuWinMesSet(D_801171B8_opening[arg0].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(opWinSlot[arg0].unk_00, temp_v0, -1, -1);
 }
 
-void func_80107D9C_opening(s32 arg0, s8 arg1, s32 arg2) {
-    HuWinInsertMesSetStrip(D_801171B8_opening[arg0].unk_00, arg2, arg1);
+// Set a string to be inserted into a window's text.
+void opWinInsertMesSet(s32 arg0, s8 arg1, s32 arg2) {
+    HuWinInsertMesSetStrip(opWinSlot[arg0].unk_00, arg2, arg1);
 }
 
-void func_80107DD8_opening(s32 arg0, s16 arg1, s32 arg2) {
-    HuWinChoiceWait(D_801171B8_opening[arg0].unk_00, arg1, arg2);
+// Wait for a choice to be made in a window.
+void opWinChoiceWait(s32 arg0, s16 arg1, s32 arg2) {
+    HuWinChoiceWait(opWinSlot[arg0].unk_00, arg1, arg2);
 }
 
-s16 func_80107E10_opening(s32 arg0) {
-    return D_801171B8_opening[arg0].unk_00;
+// Get the game window number of a table entry.
+s16 opWinIdGet(s32 arg0) {
+    return opWinSlot[arg0].unk_00;
 }
 
-void func_80107E2C_opening(s32 index) {
-    while (HuWinStatGet(D_801171B8_opening[index].unk_00) != 0) {
+// Wait until a window has printed its text.
+void opWinMesWait(s32 index) {
+    while (HuWinStatGet(opWinSlot[index].unk_00) != 0) {
         HuPrcVSleep();
     }
 }
 
-void func_80107E80_opening(s32 arg0) {
+// Wait until one of the given buttons is pressed.
+void opPadWait(s32 arg0) {
     do {
         HuPrcVSleep();
     } while (!(arg0 & *D_800D5558_main));
 }
 
-void func_80107EBC_opening(s32 arg0, s16 arg1) {
-    HuWinPriSet(D_801171B8_opening[arg0].unk_00, arg1);
+// Set the drawing priority of a window.
+void opWinPriSet(s32 arg0, s16 arg1) {
+    HuWinPriSet(opWinSlot[arg0].unk_00, arg1);
 }
 
 typedef struct OpeningDebugCam {
@@ -862,7 +939,8 @@ typedef struct OpeningDebugCam {
     /* 0x20 */ Vec up;
 } OpeningDebugCam;
 
-u16 func_80107EF4_opening(s32 arg0) {
+// Developer aid: print a number and camera values until a button is pressed.
+u16 opDebugWait(s32 arg0) {
     char buf[256];
     OpeningDebugCam *cam;
 
@@ -889,21 +967,24 @@ u16 func_80107EF4_opening(s32 arg0) {
     return D_800D5558_main[0];
 }
 
+// Set up the tables, camera and background for the demo.
 void opDemoEventSetup(void) {
-    func_801061F0_opening();
-    func_80110F48_opening();
-    CameraViewportSet(0, &D_80114BB8_opening, &D_80114BC4_opening);
-    CameraScissorSet(0, &D_80114BD0_opening);
+    opSystemsInit();
+    opCameraInit();
+    CameraViewportSet(0, &opShakeViewEye, &opShakeViewTarget);
+    CameraScissorSet(0, &opScissorRect);
     MBBackDataInit((u32)hvq_data_ROM_START);
-    func_80112944_opening();
-    func_80110B90_opening();
+    opDemoObjSlotInit();
+    opShakeInit();
     opContErrorCreate();
 }
 
-void func_80108118_opening(s32 arg0, s32 arg1) {
-    func_80107140_opening(arg0, arg1, 0xA0, 0xC2, 0, 0, 4);
+// Create the message window at the bottom of the screen.
+void opWinMesCreate(s32 arg0, s32 arg1) {
+    opWinCreate(arg0, arg1, 0xA0, 0xC2, 0, 0, 4);
 }
 
+// Create the sprites used by the demo.
 static inline void opDemoSprInit(void) {
     OpDemoSprPos pos[10] = {
         { 20, 20, 3, 0xFFFFFF00 },
@@ -919,7 +1000,7 @@ static inline void opDemoSprInit(void) {
     };
     s32 i;
 
-    func_80111C08_opening();
+    opRandUpdate();
     for (i = 0; i < 10; i++) {
         if (i == 0) {
             opSprBGCreate(0, 0xF0009);
@@ -929,11 +1010,11 @@ static inline void opDemoSprInit(void) {
             if (i & 1) {
                 opEspCreate(i, 0);
                 opSprAttrSet(i, 0x4000);
-                func_80106768_opening(i, 0, func_80111C30_opening(6));
+                opEspBankSet(i, 0, opRandMod(6));
             } else {
                 opEspCreate(i, 1);
                 opSprAttrSet(i, 0x4000);
-                func_80106768_opening(i, 0, func_80111C30_opening(6));
+                opEspBankSet(i, 0, opRandMod(6));
             }
         }
         opSprPosSet(i, pos[i].x, pos[i].y);
@@ -941,6 +1022,7 @@ static inline void opDemoSprInit(void) {
     }
 }
 
+// The opening demo itself: the story told before the title screen, scene by scene.
 void opDemoEvent(void) {
     s32 isDemo;
     s32 i;
@@ -974,31 +1056,31 @@ void opDemoEvent(void) {
         Vec camPos = { 600.0f, 80.0f, 800.0f };
         Vec camTarget = { 0.0f, 0.0f, -100.0f };
         MBCameraProcKill();
-        func_80110FB0_opening(&camPos, &camTarget);
+        opCameraStart(&camPos, &camTarget);
     }
     if (isDemo != 0) {
-        func_80108118_opening(0, 0x5A00);
-        func_80107CD0_opening(0, 0x4D01);
-        func_80107E2C_opening(0);
+        opWinMesCreate(0, 0x5A00);
+        opWinMesSet(0, 0x4D01);
+        opWinMesWait(0);
     } else {
-        func_80108118_opening(0, 0x5A00);
-        func_80107CD0_opening(0, 0x4D00);
+        opWinMesCreate(0, 0x5A00);
+        opWinMesSet(0, 0x4D00);
         opSleep(0x3C);
     }
     if (isDemo != 0) {
         HuAudFXPlay(0x235);
     }
-    func_80111580_opening(0.0f, 0.0f, 0.0f, 0.0f);
+    opDemoLightShow(0.0f, 0.0f, 0.0f, 0.0f);
     {
         Vec camPos = { 0.0f, 0.0f, 2000.0f };
         Vec camTarget = { 0.0f, 0.0f, 0.0f };
-        func_80110FB0_opening(&camPos, &camTarget);
+        opCameraStart(&camPos, &camTarget);
     }
     opModelDispOn(0xB);
     if (isDemo != 0) {
         HuAudFXPlay(0x236);
     }
-    func_80106DD0_opening(0xB, 3);
+    opModelFlagSet(0xB, 3);
     opMotionEndWait(0xB);
     if (isDemo != 0) {
         HuAudFXPlay(0x237);
@@ -1021,22 +1103,22 @@ void opDemoEvent(void) {
     opWipeWhiteInCreate(0xF, 0x10);
     HuPrcSleep(0x10);
     HuPrcSleep(0x14);
-    func_80107C70_opening(0);
+    opWinDispOn(0);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D03);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D03);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D02);
+        opWinMesSet(0, 0x4D02);
         opSleep(0x78);
     }
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D05);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D05);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D04);
+        opWinMesSet(0, 0x4D04);
         opSleep(0x78);
     }
-    func_80107CD0_opening(0, 0x4D06);
+    opWinMesSet(0, 0x4D06);
     opDemoObjKill(0);
     {
         Vec from, to, pos;
@@ -1050,13 +1132,13 @@ void opDemoEvent(void) {
         ang = 0.0f;
         opMotionShiftSet(0xB, 0x6E, 4, 4, 2);
         if (isDemo != 0) {
-            func_80107CD0_opening(0, 0x4D07);
-            func_80107E2C_opening(0);
+            opWinMesSet(0, 0x4D07);
+            opWinMesWait(0);
         } else {
-            func_80107CD0_opening(0, 0x4D06);
+            opWinMesSet(0, 0x4D06);
             opSleep(0x78);
         }
-        func_80107CA0_opening(0);
+        opWinDispOff(0);
         opMotionFlagSet(0xB, 1);
         if (isDemo != 0) {
             HuAudFXPlay(0x238);
@@ -1078,12 +1160,12 @@ void opDemoEvent(void) {
         Hu3DMtxCopy((Mtx *)&hmf->mtx, &mtx);
     }
     HuPrcSleep(0x10);
-    func_80107C70_opening(0);
+    opWinDispOn(0);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D09);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D09);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D08);
+        opWinMesSet(0, 0x4D08);
         opSleep(0x3C);
     }
     opWipeOutCreate(0xF, 0x14);
@@ -1092,7 +1174,7 @@ void opDemoEvent(void) {
     }
     HuAudFXFadeOutAll(0x17);
     HuPrcSleep(0x17);
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     for (i = 0; i < 0xA; i++) {
         opSprKill(i);
     }
@@ -1101,7 +1183,7 @@ void opDemoEvent(void) {
     MBBackLoad(0x20);
     MBCameraProcKill();
     Hu3DCamSetPerspective(0, 40.0f, 500.0f, 8000.0f);
-    func_80110FB0_opening(&D_80114B70_opening[0], &D_80114B70_opening[1]);
+    opCameraStart(&opViewScene1[0], &opViewScene1[1]);
     opModelDispOff(0xB);
     {
         s16 model;
@@ -1166,7 +1248,7 @@ void opDemoEvent(void) {
     opModelPosSet(0xA, -430.0f, 60.0f, 2605.0f);
     opModelScaleSet(0xA, 0.3f, 0.3f, 0.3f);
     opMotionFlagSet(0xA, 2);
-    func_80114250_opening(0xC, 0xA, -340.0f, 60.0f, 2555.0f);
+    opDemoWanderCreate(0xC, 0xA, -340.0f, 60.0f, 2555.0f);
     opModelCreate(0x1A, 0xB0001, 0x6A9);
     opModelPosSet(0x1A, -400.0f, 25.0f, 2650.0f);
     opModelScaleSet(0x1A, 1.8f, 1.0f, 1.8f);
@@ -1177,7 +1259,7 @@ void opDemoEvent(void) {
     opModelPosSet(0x1B, 0.0f, 100.0f, 100.0f);
     opModelScaleSet(0x1B, 0.3f, 0.3f, 0.3f);
     opMotionFlagSet(0x1B, 2);
-    func_80114250_opening(0xB, 0x1B, -340.0f, 80.0f, 3100.0f);
+    opDemoWanderCreate(0xB, 0x1B, -340.0f, 80.0f, 3100.0f);
     opMotionCreate(0x28, 0x20000, 0);
     opMotionCreate(0x29, 0x20001, 0);
     opMotionCreate(0x2A, 0xF000B, 0);
@@ -1240,12 +1322,12 @@ void opDemoEvent(void) {
         HuAudSeqPlay(0x3A);
     }
     HuPrcSleep(0x1E);
-    func_80107C70_opening(0);
+    opWinDispOn(0);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D0B);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D0B);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D0A);
+        opWinMesSet(0, 0x4D0A);
         opSleep(0x3C);
     }
     opMotionShiftSet(0, 0x2B, 4, 4, 0);
@@ -1253,13 +1335,13 @@ void opDemoEvent(void) {
     opMotionShiftSet(0, 0x32, 4, 4, 2);
     HuPrcSleep(0x14);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D0D);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D0D);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D0C);
+        opWinMesSet(0, 0x4D0C);
         opSleep(0x1C);
     }
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     {
         Vec from, to, pos;
         s32 i;
@@ -1276,16 +1358,16 @@ void opDemoEvent(void) {
             if (i == 0xE) {
                 opModelDispOn(0x1A);
                 opMotionTimeSet(0x1A, 0);
-                func_80106DD0_opening(0x1A, 1);
+                opModelFlagSet(0x1A, 1);
             }
         }
         if (isDemo != 0) {
             HuAudFXPlay(0x239);
         }
         time = 0x28;
-        func_80114150_opening(0xB, -1580.0f, 600.0f, 3430.0f, time);
-        func_80114150_opening(0xC, -780.0f, 590.0f, 3430.0f, time);
-        func_80110D8C_opening(0xC, 4.0f);
+        opDemoFlyOutStart(0xB, -1580.0f, 600.0f, 3430.0f, time);
+        opDemoFlyOutStart(0xC, -780.0f, 590.0f, 3430.0f, time);
+        opShakeStart(0xC, 4.0f);
         opMotionShiftSet(0, 0x2C, 4, 4, 2);
         if (isDemo != 0) {
             HuAudFXPlay(0x287);
@@ -1382,8 +1464,8 @@ void opDemoEvent(void) {
         for (i = 0x37; i < 0x79; i++) {
             t = (f32)i * 0.008333334f;
             if (i == 100) {
-                func_80107C70_opening(0);
-                func_80107CD0_opening(0, 0x4D0E);
+                opWinDispOn(0);
+                opWinMesSet(0, 0x4D0E);
             }
             HuVecCopyXYZ(&from, 1519.0f, 0.0f, 2700.0f);
             HuVecCopyXYZ(&to, 62.5f, 0.0f, 2775.0f);
@@ -1391,41 +1473,41 @@ void opDemoEvent(void) {
             opModelPosSet(0, pos.x, pos.y, pos.z);
             opModelPosSet(0x20, pos.x, 0.0f, pos.z);
             HuVecCopyXYZ(&to, -580.0f, 60.0f, 2580.0f);
-            opModelRotSet(0, 0.0f, func_80111164_opening(pos.x, pos.z, to.x, to.z), 0.0f);
+            opModelRotSet(0, 0.0f, opAngleGet(pos.x, pos.z, to.x, to.z), 0.0f);
             HuVecCopyXYZ(&from, -850.0f, 0.0f, 3920.5f);
             HuVecCopyXYZ(&to, -300.0f, 0.0f, 2920.5f);
             HuVecCopyXYZ(&pos, ((to.x - from.x) * t) + from.x, ((to.y - from.y) * t) + from.y, ((to.z - from.z) * t) + from.z);
             opModelPosSet(1, pos.x, pos.y, pos.z);
             opModelPosSet(0x21, pos.x, 0.0f, pos.z);
-            opModelRotSet(1, 0.0f, func_80111164_opening(pos.x, pos.z, (to.x - from.x) + pos.x, (to.z - from.z) + pos.z), 0.0f);
+            opModelRotSet(1, 0.0f, opAngleGet(pos.x, pos.z, (to.x - from.x) + pos.x, (to.z - from.z) + pos.z), 0.0f);
             HuVecCopyXYZ(&from, 1640.0f, 0.0f, 2680.0f);
             HuVecCopyXYZ(&to, 120.0f, 0.0f, 2505.0f);
             HuVecCopyXYZ(&pos, ((to.x - from.x) * t) + from.x, ((to.y - from.y) * t) + from.y, ((to.z - from.z) * t) + from.z);
             opModelPosSet(2, pos.x, pos.y, pos.z);
             opModelPosSet(0x22, pos.x, 0.0f, pos.z);
             HuVecCopyXYZ(&to, -580.0f, 60.0f, 2580.0f);
-            opModelRotSet(2, 0.0f, func_80111164_opening(pos.x, pos.z, to.x, to.z), 0.0f);
+            opModelRotSet(2, 0.0f, opAngleGet(pos.x, pos.z, to.x, to.z), 0.0f);
             HuVecCopyXYZ(&from, 1740.0f, 0.0f, 2680.0f);
             HuVecCopyXYZ(&to, 240.0f, 0.0f, 2680.0f);
             HuVecCopyXYZ(&pos, ((to.x - from.x) * t) + from.x, ((to.y - from.y) * t) + from.y, ((to.z - from.z) * t) + from.z);
             opModelPosSet(3, pos.x, pos.y, pos.z);
             opModelPosSet(0x23, pos.x, 0.0f, pos.z);
             HuVecCopyXYZ(&to, -580.0f, 60.0f, 2580.0f);
-            opModelRotSet(3, 0.0f, func_80111164_opening(pos.x, pos.z, to.x, to.z), 0.0f);
+            opModelRotSet(3, 0.0f, opAngleGet(pos.x, pos.z, to.x, to.z), 0.0f);
             HuVecCopyXYZ(&from, 960.0f, 0.0f, 3360.0f);
             HuVecCopyXYZ(&to, -190.0f, 0.0f, 2775.0f);
             HuVecCopyXYZ(&pos, ((to.x - from.x) * t) + from.x, ((to.y - from.y) * t) + from.y, ((to.z - from.z) * t) + from.z);
             opModelPosSet(4, pos.x, pos.y, pos.z);
             opModelPosSet(0x24, pos.x, 0.0f, pos.z);
             HuVecCopyXYZ(&to, -580.0f, 60.0f, 2580.0f);
-            opModelRotSet(4, 0.0f, func_80111164_opening(pos.x, pos.z, to.x, to.z), 0.0f);
+            opModelRotSet(4, 0.0f, opAngleGet(pos.x, pos.z, to.x, to.z), 0.0f);
             HuVecCopyXYZ(&from, 1160.0f, 0.0f, 3310.0f);
             HuVecCopyXYZ(&to, -140.0f, 0.0f, 2575.0f);
             HuVecCopyXYZ(&pos, ((to.x - from.x) * t) + from.x, ((to.y - from.y) * t) + from.y, ((to.z - from.z) * t) + from.z);
             opModelPosSet(5, pos.x, pos.y, pos.z);
             opModelPosSet(0x25, pos.x, pos.y, pos.z);
             HuVecCopyXYZ(&to, -580.0f, 60.0f, 2580.0f);
-            opModelRotSet(5, 0.0f, func_80111164_opening(pos.x, pos.z, to.x, to.z), 0.0f);
+            opModelRotSet(5, 0.0f, opAngleGet(pos.x, pos.z, to.x, to.z), 0.0f);
             HuPrcVSleep();
         }
         opMotionSpeedSet(0, 1.0f);
@@ -1449,18 +1531,18 @@ void opDemoEvent(void) {
         for (j = 0; j < 9; j++) {
             f32 rate = (f32)j * 0.125f;
 
-            opModelRotSet(1, 0.0f, func_8011124C_opening(to.x - from.x, to.z - from.z, guidePos.x - from.x, guidePos.z - from.z, rate), 0.0f);
+            opModelRotSet(1, 0.0f, opCameraOrbitStep(to.x - from.x, to.z - from.z, guidePos.x - from.x, guidePos.z - from.z, rate), 0.0f);
             HuPrcVSleep();
         }
         opMotionShiftSet(1, 0x3A, 4, 4, 2);
         if (isDemo != 0) {
-            func_80107CD0_opening(0, 0x4D0F);
-            func_80107E2C_opening(0);
+            opWinMesSet(0, 0x4D0F);
+            opWinMesWait(0);
         } else {
-            func_80107CD0_opening(0, 0x4D0E);
+            opWinMesSet(0, 0x4D0E);
             opSleep(0x5A);
         }
-        func_80107CA0_opening(0);
+        opWinDispOff(0);
         HuPrcSleep(0x14);
         opMotionShiftSet(0, 0x33, 4, 4, 2);
         opMotionShiftSet(2, 0x46, 4, 4, 2);
@@ -1472,23 +1554,23 @@ void opDemoEvent(void) {
             opModelPosGet(4, &to.x, &to.y, &to.z);
             opModelPosGet(0, &from.x, &from.y, &from.z);
             opModelRotGet(0, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(0, 0.0f, func_80111490_opening(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
+            opModelRotSet(0, 0.0f, opAngleBlend(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
             opModelPosGet(3, &to.x, &to.y, &to.z);
             opModelPosGet(2, &from.x, &from.y, &from.z);
             opModelRotGet(2, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(2, 0.0f, func_80111490_opening(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
+            opModelRotSet(2, 0.0f, opAngleBlend(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
             opModelPosGet(2, &to.x, &to.y, &to.z);
             opModelPosGet(3, &from.x, &from.y, &from.z);
             opModelRotGet(3, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(3, 0.0f, func_80111490_opening(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
+            opModelRotSet(3, 0.0f, opAngleBlend(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
             opModelPosGet(0, &to.x, &to.y, &to.z);
             opModelPosGet(4, &from.x, &from.y, &from.z);
             opModelRotGet(4, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(4, 0.0f, func_80111490_opening(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
+            opModelRotSet(4, 0.0f, opAngleBlend(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
             HuVecCopyXYZ(&to, -60.0f, 0.0f, 2775.0f);
             opModelPosGet(5, &from.x, &from.y, &from.z);
             opModelRotGet(5, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(5, 0.0f, func_80111490_opening(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
+            opModelRotSet(5, 0.0f, opAngleBlend(pos.y, to.x - from.x, to.z - from.z, t), 0.0f);
             HuPrcVSleep();
         }
     }
@@ -1510,14 +1592,14 @@ void opDemoEvent(void) {
     HuPrcSleep(4);
     opMotionShiftSet(5, 0x5A, 8, 8, 2);
     HuPrcSleep(0x14);
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     HuPrcSleep(0x1E);
-    func_80107C70_opening(0);
+    opWinDispOn(0);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D11);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D11);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D10);
+        opWinMesSet(0, 0x4D10);
         opSleep(0x64);
     }
     HuPrcSleep(0xA);
@@ -1534,12 +1616,12 @@ void opDemoEvent(void) {
     opModelKill(0x32);
     opModelKill(0x34);
     HuPrcSleep(3);
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     MBBackKill();
     MBBackLoad(0x21);
     MBCameraProcKill();
     Hu3DCamSetPerspective(0, 40.0f, 500.0f, 8000.0f);
-    func_80110FB0_opening(&D_80114B88_opening[0], &D_80114B88_opening[1]);
+    opCameraStart(&opViewScene2[0], &opViewScene2[1]);
     opModelCreate(0xC, 0xA0089, 0x6A9);
     opModelPosSet(0xC, 4340.0f, 4720.0f, 5925.0f);
     opModelScaleSet(0xC, 1.0f, 1.0f, 1.0f);
@@ -1573,13 +1655,13 @@ void opDemoEvent(void) {
             t = (f32)i * 0.008333334f;
             t = sindf(t * 90.0f);
             if (i == 0x21) {
-                func_80107C70_opening(0);
-                func_80107CD0_opening(0, 0x4D12);
+                opWinDispOn(0);
+                opWinMesSet(0, 0x4D12);
             }
             HuVecCopyXYZ(&from, 4340.0f, 4420.0f, 5925.0f);
-            HuVecCopyXYZ(&to, D_80114B88_opening[0].x - 10.0f, D_80114B88_opening[0].y + 40.0f, D_80114B88_opening[0].z - 20.0f);
+            HuVecCopyXYZ(&to, opViewScene2[0].x - 10.0f, opViewScene2[0].y + 40.0f, opViewScene2[0].z - 20.0f);
             to.y += (t - 0.5f) * 1600.0f * (t - 0.5f);
-            r = func_80111164_opening(D_80114B88_opening[0].x, D_80114B88_opening[0].z, D_80114B88_opening[1].x, D_80114B88_opening[1].z);
+            r = opAngleGet(opViewScene2[0].x, opViewScene2[0].z, opViewScene2[1].x, opViewScene2[1].z);
             /* No effect (r is recalculated below), but the leftover compares are needed to match. */
             if (r < 0.0f) {
                 r += 360.0f;
@@ -1588,7 +1670,7 @@ void opDemoEvent(void) {
                 r *= (t < 0.5f) ? 0.0f : t;
             }
             HuVecCopyXYZ(&pos, ((to.x - from.x) * t) + from.x, ((to.y - from.y) * t) + from.y, ((to.z - from.z) * t) + from.z);
-            r = func_80111164_opening(D_80114B88_opening[0].x, D_80114B88_opening[0].z, to.x, to.z);
+            r = opAngleGet(opViewScene2[0].x, opViewScene2[0].z, to.x, to.z);
             opModelRotSet(0xC, 0.0f, r, 0.0f);
             opModelRotSet(0xD, 0.0f, r, 0.0f);
             opModelPosSet(0xC, pos.x, pos.y, pos.z);
@@ -1597,13 +1679,13 @@ void opDemoEvent(void) {
         }
     }
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D13);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D13);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D12);
+        opWinMesSet(0, 0x4D12);
         opSleep(0x28);
     }
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     opModelDispOff(0xC);
     opModelDispOff(0xD);
     opModelDispOff(0xE);
@@ -1611,7 +1693,7 @@ void opDemoEvent(void) {
     MBBackLoad(0x20);
     MBCameraProcKill();
     Hu3DCamSetPerspective(0, 40.0f, 500.0f, 8000.0f);
-    func_80110FB0_opening(&D_80114B70_opening[0], &D_80114B70_opening[1]);
+    opCameraStart(&opViewScene1[0], &opViewScene1[1]);
     opModelCreate(6, 0xF0006, 0x6A9);
     {
         Vec pos;
@@ -1672,7 +1754,7 @@ void opDemoEvent(void) {
         opModelDispOff(0x1E);
         HuVecCopyXYZ(&from, 800.0f, 400.0f, 2320.0f);
         HuVecCopyXYZ(&to, -880.0f, 400.0f, 3231.5f);
-        rot = func_80111164_opening(from.x, from.z, to.x, to.z);
+        rot = opAngleGet(from.x, from.z, to.x, to.z);
         opModelRotSet(0xC, 0.0f, rot, 0.0f);
         opModelRotSet(0xD, 0.0f, rot, 0.0f);
         for (i = 0; i < 0x68; i += 2) {
@@ -1688,7 +1770,7 @@ void opDemoEvent(void) {
             opModelScaleSet(0x1E, 0.5f, 0.5f, 0.5f);
             opModelPosGet(0, &from.x, &from.y, &from.z);
             opModelRotGet(0, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
@@ -1696,39 +1778,39 @@ void opDemoEvent(void) {
             opModelRotSet(0, 0.0f, rot, 0.0f);
             opModelPosGet(2, &from.x, &from.y, &from.z);
             opModelRotGet(2, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(2, 0.0f, rot, 0.0f);
             opModelPosGet(3, &from.x, &from.y, &from.z);
             opModelRotGet(3, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(3, 0.0f, rot, 0.0f);
             opModelPosGet(4, &from.x, &from.y, &from.z);
             opModelRotGet(4, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(4, 0.0f, rot, 0.0f);
             opModelPosGet(5, &from.x, &from.y, &from.z);
             opModelRotGet(5, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(5, 0.0f, rot, 0.0f);
             HuPrcVSleep();
             if (i == 0x2C) {
@@ -1763,7 +1845,7 @@ void opDemoEvent(void) {
         opModelRotGet(0xE, &rotX2, &rotY2, &rotZ2);
         for (i = 0x68, j = 0; i < 0xA0; i += 2, j++) {
             if (j == 0x14) {
-                func_80106DD0_opening(0xE, 1);
+                opModelFlagSet(0xE, 1);
                 if (isDemo != 0) {
                     HuAudFXPlay(0x23B);
                 }
@@ -1772,7 +1854,7 @@ void opDemoEvent(void) {
             t = (t > 1.0f) ? 1.0f : t;
             HuVecCopyXYZ(&pos, itemPos.x, (t * t * (97.5f - itemPos.y)) + itemPos.y, itemPos.z);
             opModelPosSet(0xE, pos.x, pos.y, pos.z);
-            rotY2 = func_80111490_opening(rotY2, -(D_80114B70_opening[0].x - pos.x), -(D_80114B70_opening[0].z - pos.z), t);
+            rotY2 = opAngleBlend(rotY2, -(opViewScene1[0].x - pos.x), -(opViewScene1[0].z - pos.z), t);
             opModelRotSet(0xE, 0.0f, rotY2, 0.0f);
             opModelPosSet(0x1E, pos.x, 0.0f, pos.z);
             {
@@ -1793,55 +1875,55 @@ void opDemoEvent(void) {
             HuVecCopyXYZ(&pos, ((to.x - from.x) * 0.5f) + from.x, ((to.y - from.y) * 0.5f) + from.y, ((to.z - from.z) * 0.5f) + from.z);
             opModelPosGet(0, &from.x, &from.y, &from.z);
             opModelRotGet(0, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(0, 0.0f, rot, 0.0f);
             opModelPosGet(2, &from.x, &from.y, &from.z);
             opModelRotGet(2, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(2, 0.0f, rot, 0.0f);
             opModelPosGet(3, &from.x, &from.y, &from.z);
             opModelRotGet(3, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(3, 0.0f, rot, 0.0f);
             opModelPosGet(4, &from.x, &from.y, &from.z);
             opModelRotGet(4, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(4, 0.0f, rot, 0.0f);
             opModelPosGet(5, &from.x, &from.y, &from.z);
             opModelRotGet(5, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(5, 0.0f, rot, 0.0f);
             HuPrcVSleep();
         }
         for (i = 0xA0; i < 0xF1; i += 2, j++) {
             t = (f32)j * 0.05f;
             if (j == 0x14) {
-                func_80106DD0_opening(0xE, 1);
+                opModelFlagSet(0xE, 1);
                 if (isDemo != 0) {
                     HuAudFXPlay(0x23B);
                 }
@@ -1851,7 +1933,7 @@ void opDemoEvent(void) {
             }
             HuVecCopyXYZ(&pos, itemPos.x, (t * t * (97.5f - itemPos.y)) + itemPos.y, itemPos.z);
             opModelPosSet(0xE, pos.x, pos.y, pos.z);
-            rotY2 = func_80111490_opening(rotY2, -(D_80114B70_opening[0].x - pos.x), -(D_80114B70_opening[0].z - pos.z), t);
+            rotY2 = opAngleBlend(rotY2, -(opViewScene1[0].x - pos.x), -(opViewScene1[0].z - pos.z), t);
             opModelRotSet(0xE, 0.0f, rotY2, 0.0f);
             opModelPosSet(0x1E, pos.x, 0.0f, pos.z);
             {
@@ -1871,48 +1953,48 @@ void opDemoEvent(void) {
             opModelPosSet(0xD, pos.x, pos.y, pos.z);
             opModelPosGet(0, &from.x, &from.y, &from.z);
             opModelRotGet(0, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(0, 0.0f, rot, 0.0f);
             opModelPosGet(2, &from.x, &from.y, &from.z);
             opModelRotGet(2, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(2, 0.0f, rot, 0.0f);
             opModelPosGet(3, &from.x, &from.y, &from.z);
             opModelRotGet(3, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 5.0f);
+            rot = opAngleStep(rotY, rot, 5.0f);
             opModelRotSet(3, 0.0f, rot, 0.0f);
             opModelPosGet(4, &from.x, &from.y, &from.z);
             opModelRotGet(4, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 9.0f);
+            rot = opAngleStep(rotY, rot, 9.0f);
             opModelRotSet(4, 0.0f, rot, 0.0f);
             opModelPosGet(5, &from.x, &from.y, &from.z);
             opModelRotGet(5, &to.x, &rotY, &to.z);
-            r = func_80111164_opening(from.x, from.z, pos.x, pos.z);
+            r = opAngleGet(from.x, from.z, pos.x, pos.z);
             rot = r;
             if (r < 0.0f) {
                 rot = r + 360.0f;
             }
-            rot = func_801111AC_opening(rotY, rot, 9.0f);
+            rot = opAngleStep(rotY, rot, 9.0f);
             opModelRotSet(5, 0.0f, rot, 0.0f);
             HuPrcVSleep();
         }
@@ -1935,24 +2017,24 @@ void opDemoEvent(void) {
             opModelScaleSet(0x1E, 1.0f, 1.0f, 1.0f);
             opModelPosGet(0, &from.x, &from.y, &from.z);
             opModelRotGet(0, &to.x, &rot, &to.z);
-            rot = func_80111490_opening(rot, pos.x - from.x, pos.z - from.z, t);
+            rot = opAngleBlend(rot, pos.x - from.x, pos.z - from.z, t);
             opModelRotSet(0, 0.0f, rot, 0.0f);
             opModelPosGet(2, &from.x, &from.y, &from.z);
             opModelRotGet(2, &to.x, &rot, &to.z);
-            rot = func_80111490_opening(rot, pos.x - from.x, pos.z - from.z, t);
+            rot = opAngleBlend(rot, pos.x - from.x, pos.z - from.z, t);
             opModelRotSet(2, 0.0f, rot, 0.0f);
             opModelPosGet(3, &from.x, &from.y, &from.z);
             opModelRotGet(3, &to.x, &rot, &to.z);
-            rot = func_80111490_opening(rot, pos.x - from.x, pos.z - from.z, t);
+            rot = opAngleBlend(rot, pos.x - from.x, pos.z - from.z, t);
             opModelRotSet(3, 0.0f, rot, 0.0f);
             t = (t + t > 1.0f) ? 1.0f : t + t;
             opModelPosGet(4, &from.x, &from.y, &from.z);
             opModelRotGet(4, &to.x, &rot, &to.z);
-            rot = func_80111490_opening(rot, pos.x - from.x, pos.z - from.z, t);
+            rot = opAngleBlend(rot, pos.x - from.x, pos.z - from.z, t);
             opModelRotSet(4, 0.0f, rot, 0.0f);
             opModelPosGet(5, &from.x, &from.y, &from.z);
             opModelRotGet(5, &to.x, &rot, &to.z);
-            rot = func_80111490_opening(rot, pos.x - from.x, pos.z - from.z, t);
+            rot = opAngleBlend(rot, pos.x - from.x, pos.z - from.z, t);
             opModelRotSet(5, 0.0f, rot, 0.0f);
             HuPrcVSleep();
         }
@@ -1981,7 +2063,7 @@ void opDemoEvent(void) {
         opModelPosGet(0, &pos.x, &pos.y, &pos.z);
         for (i = 1; i < 9; i++) {
             t = (f32)i * 0.125f;
-            charRot.y = func_80111490_opening(charRot.y, D_80114B70_opening[0].x - pos.x, D_80114B70_opening[0].z - pos.z, t);
+            charRot.y = opAngleBlend(charRot.y, opViewScene1[0].x - pos.x, opViewScene1[0].z - pos.z, t);
             HuPrcVSleep();
         }
         if (isDemo != 0) {
@@ -1992,14 +2074,14 @@ void opDemoEvent(void) {
         opMotionShiftSet(4, 0x56, 8, 8, 0);
         opMotionEndWait(4);
         opMotionShiftSet(4, 0x50, 8, 8, 2);
-        func_80107C70_opening(0);
-        func_80107CD0_opening(0, 0x4D14);
+        opWinDispOn(0);
+        opWinMesSet(0, 0x4D14);
         opMotionEndWait(0);
         opMotionShiftSet(0, 0x2F, 4, 4, 2);
         opMotionShiftSet(5, 0x59, 8, 8, 2);
         opModelPosGet(5, &from.x, &from.y, &from.z);
         opModelPosGet(0xE, &to.x, &to.y, &to.z);
-        r = func_80111164_opening(D_80114B70_opening[0].x, D_80114B70_opening[0].z, to.x, to.z);
+        r = opAngleGet(opViewScene1[0].x, opViewScene1[0].z, to.x, to.z);
         to.x = ((cosdf(r) * 60.0f) + to.x + (sindf(r) * 60.0f)) - 30.0f;
         to.z = (to.z - (sindf(r) * 60.0f)) + (cosdf(r) * 60.0f);
         to.y = from.y;
@@ -2014,7 +2096,7 @@ void opDemoEvent(void) {
             opModelPosSet(0x25, pos.x, pos.y, pos.z);
             if (i < 5) {
                 rate = t * 0.25f;
-                opModelRotSet(5, 0.0f, func_80111490_opening(charRot.y, to.x - pos.x, (to.z + 10.0f) - pos.z, rate), 0.0f);
+                opModelRotSet(5, 0.0f, opAngleBlend(charRot.y, to.x - pos.x, (to.z + 10.0f) - pos.z, rate), 0.0f);
             }
             HuPrcVSleep();
         }
@@ -2023,7 +2105,7 @@ void opDemoEvent(void) {
         opModelRotGet(5, &charRot.x, &charRot.y, &charRot.z);
         for (i = 0; i < 8; i++) {
             t = (f32)i * 0.125f;
-            opModelRotSet(5, 0.0f, func_80111490_opening(charRot.y, to.x - pos.x, (to.z + 10.0f) - pos.z, t), 0.0f);
+            opModelRotSet(5, 0.0f, opAngleBlend(charRot.y, to.x - pos.x, (to.z + 10.0f) - pos.z, t), 0.0f);
             HuPrcVSleep();
         }
         opMotionShiftSet(5, 0x58, 4, 4, 2);
@@ -2049,20 +2131,20 @@ void opDemoEvent(void) {
     }
     opMotionShiftSet(5, 0x5F, 4, 4, 2);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D15);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D15);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D14);
+        opWinMesSet(0, 0x4D14);
         opSleep(0x50);
     }
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     HuPrcSleep(0x32);
-    func_80107C70_opening(0);
+    opWinDispOn(0);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D17);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D17);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D16);
+        opWinMesSet(0, 0x4D16);
         opSleep(0x3C);
     }
     {
@@ -2074,13 +2156,13 @@ void opDemoEvent(void) {
         opModelCreate(0x1C, 0xF0007, 0x2A9);
         opModelPosSet(0x1C, -580.0f, 60.0f, 2580.0f);
         opModelPosGet(0, &charPos.x, &charPos.y, &charPos.z);
-        opModelRotSet(0x1C, 0.0f, func_80111164_opening(charPos.x, charPos.z, D_80114B70_opening[0].x, D_80114B70_opening[0].z), 0.0f);
+        opModelRotSet(0x1C, 0.0f, opAngleGet(charPos.x, charPos.z, opViewScene1[0].x, opViewScene1[0].z), 0.0f);
         opModelScaleSet(0x1C, 1.0f, 1.0f, 1.0f);
         opModelDispOff(0x1C);
         opMotionShiftSet(1, 0x3C, 4, 4, 0);
         HuPrcSleep(4);
         opModelDispOn(0x1C);
-        func_80106DD0_opening(0x1C, 1);
+        opModelFlagSet(0x1C, 1);
         opMotionTimeSet(0x1C, 0);
         if (isDemo != 0) {
             HuAudFXPlay(0x236);
@@ -2100,15 +2182,15 @@ void opDemoEvent(void) {
         for (i = 0; i < 9; i++) {
             t = (f32)i * 0.125f;
             opModelPosGet(0, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(0, 0.0f, func_80111490_opening(rot[0], target.x - pos.x, target.z - pos.z, t), 0.0f);
+            opModelRotSet(0, 0.0f, opAngleBlend(rot[0], target.x - pos.x, target.z - pos.z, t), 0.0f);
             opModelPosGet(2, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(2, 0.0f, func_80111490_opening(rot[2], target.x - pos.x, target.z - pos.z, t), 0.0f);
+            opModelRotSet(2, 0.0f, opAngleBlend(rot[2], target.x - pos.x, target.z - pos.z, t), 0.0f);
             opModelPosGet(3, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(3, 0.0f, func_80111490_opening(rot[3], target.x - pos.x, target.z - pos.z, t), 0.0f);
+            opModelRotSet(3, 0.0f, opAngleBlend(rot[3], target.x - pos.x, target.z - pos.z, t), 0.0f);
             opModelPosGet(4, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(4, 0.0f, func_80111490_opening(rot[4], target.x - pos.x, target.z - pos.z, t), 0.0f);
+            opModelRotSet(4, 0.0f, opAngleBlend(rot[4], target.x - pos.x, target.z - pos.z, t), 0.0f);
             opModelPosGet(5, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(5, 0.0f, func_80111490_opening(rot[5], target.x - pos.x, target.z - pos.z, t), 0.0f);
+            opModelRotSet(5, 0.0f, opAngleBlend(rot[5], target.x - pos.x, target.z - pos.z, t), 0.0f);
             opModelPosSet(5, pos.x - (t * 7.5f), pos.y, pos.z);
             HuPrcVSleep();
         }
@@ -2163,7 +2245,7 @@ void opDemoEvent(void) {
     MBBackLoad(0x22);
     MBCameraProcKill();
     Hu3DCamSetPerspective(0, 40.0f, 500.0f, 8000.0f);
-    func_80110FB0_opening(&D_80114B70_opening[0], &D_80114B70_opening[1]);
+    opCameraStart(&opViewScene1[0], &opViewScene1[1]);
     opModelKill(0xC);
     opModelKill(0xD);
     opModelKill(0xE);
@@ -2191,16 +2273,16 @@ void opDemoEvent(void) {
         obj->unk1C.x = obj->unk1C.y = obj->unk1C.z = obj->unk40.x = obj->unk40.y = obj->unk40.z = 0.0f;
         opModelPosGet(3, &charPos.x, &charPos.y, &charPos.z);
         opModelRotGet(3, &charRot.x, &charRot.y, &charRot.z);
-        r = func_80111164_opening(D_80114B70_opening[0].x, D_80114B70_opening[0].z, charPos.x, charPos.z);
+        r = opAngleGet(opViewScene1[0].x, opViewScene1[0].z, charPos.x, charPos.z);
         objPos.x = (sindf(r) * 100.0f) + (cosdf(r) * -160.0f) + charPos.x;
         objPos.y = 0.0f;
         objPos.z = (cosdf(r) * -100.0f) + (sindf(r) * -160.0f) + charPos.z;
         opModelPosSet(0x12, objPos.x, objPos.y, objPos.z);
         opModelPosGet(3, &charPos.x, &charPos.y, &charPos.z);
         opModelPosGet(0x12, &target.x, &target.y, &target.z);
-        opModelRotSet(3, 0.0f, func_80111164_opening(charPos.x, charPos.z, target.x, target.z), 0.0f);
-        func_80112BA0_opening(0, 3, 0x4B, 0x48, 0, 0x26);
-        func_80112D30_opening(1, 0x12, 8, 0x33);
+        opModelRotSet(3, 0.0f, opAngleGet(charPos.x, charPos.z, target.x, target.z), 0.0f);
+        opDemoMotionCycleCreate(0, 3, 0x4B, 0x48, 0, 0x26);
+        opDemoMotionReplayCreate(1, 0x12, 8, 0x33);
     }
     opModelCreate(0x13, 0xF0008, 0x6A9);
     opModelPosSet(0x13, 344.0f, 0.0f, 2900.0f);
@@ -2212,16 +2294,16 @@ void opDemoEvent(void) {
         f32 r;
         opModelPosGet(1, &charPos.x, &charPos.y, &charPos.z);
         opModelRotGet(1, &charRot.x, &charRot.y, &charRot.z);
-        r = func_80111164_opening(D_80114B70_opening[0].x, D_80114B70_opening[0].z, charPos.x, charPos.z);
+        r = opAngleGet(opViewScene1[0].x, opViewScene1[0].z, charPos.x, charPos.z);
         objPos.x = (sindf(r) * 125.0f) + (cosdf(r) * -100.0f) + charPos.x;
         objPos.y = 0.0f;
         objPos.z = (cosdf(r) * -125.0f) + (sindf(r) * -100.0f) + charPos.z;
         opModelPosSet(0x13, objPos.x, objPos.y, objPos.z);
         opModelPosGet(1, &charPos.x, &charPos.y, &charPos.z);
         opModelPosGet(0x13, &target.x, &target.y, &target.z);
-        opModelRotSet(1, 0.0f, func_80111164_opening(charPos.x, charPos.z, target.x, target.z), 0.0f);
-        func_80112BA0_opening(2, 1, 0x3B, 0x38, 0x2C, 0x28);
-        func_80112D30_opening(3, 0x13, 0, 0x58);
+        opModelRotSet(1, 0.0f, opAngleGet(charPos.x, charPos.z, target.x, target.z), 0.0f);
+        opDemoMotionCycleCreate(2, 1, 0x3B, 0x38, 0x2C, 0x28);
+        opDemoMotionReplayCreate(3, 0x13, 0, 0x58);
     }
     Hu3DModelAttrChange(opModelIdGet(0xF), 0x4000, 0);
     opModelDispOff(0xF);
@@ -2237,7 +2319,7 @@ void opDemoEvent(void) {
     }
     opModelDispOff(0x27);
     opMotionCreate(0x6B, 0xF001C, 0);
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     opMotionSet(0, 0x30, 2);
     opMotionSet(2, 0x44, 2);
     opMotionSet(3, 0x48, 2);
@@ -2248,17 +2330,17 @@ void opDemoEvent(void) {
     if (isDemo != 0) {
         HuAudSeqPlay(0x3B);
     }
-    func_80107CD0_opening(0, 0x4D18);
+    opWinMesSet(0, 0x4D18);
     HuPrcSleep(0x28);
-    func_80107C70_opening(0);
+    opWinDispOn(0);
     if (isDemo != 0) {
-        func_80107CD0_opening(0, 0x4D19);
-        func_80107E2C_opening(0);
+        opWinMesSet(0, 0x4D19);
+        opWinMesWait(0);
     } else {
-        func_80107CD0_opening(0, 0x4D18);
+        opWinMesSet(0, 0x4D18);
         opSleep(0x78);
     }
-    func_80107CA0_opening(0);
+    opWinDispOff(0);
     opModelDispOn(0xF);
     opModelDispOn(0x27);
     opMotionShiftSet(0xF, 0x69, 4, 4, 2);
@@ -2271,8 +2353,8 @@ void opDemoEvent(void) {
         f32 d;
         f32 ofs;
         s32 i;
-        func_801110AC_opening(&camPos.x, &camPos.y, &camPos.z, &camTarget.x, &camTarget.y, &camTarget.z);
-        r = func_80111164_opening(camTarget.x, camTarget.z, camPos.x, camPos.z);
+        opCameraGet(&camPos.x, &camPos.y, &camPos.z, &camTarget.x, &camTarget.y, &camTarget.z);
+        r = opAngleGet(camTarget.x, camTarget.z, camPos.x, camPos.z);
         from.y = 150.0f;
         from.x = (sindf(r) * -600.0f) + camPos.x;
         from.z = (cosdf(r) * -600.0f) + camPos.z;
@@ -2293,7 +2375,7 @@ void opDemoEvent(void) {
 
                 opModelScaleSet(0x27, scale, 1.0f, scale);
             }
-            opModelRotSet(0xF, 0.0f, func_80111164_opening(pos.x, pos.z, D_80114B70_opening[0].x, D_80114B70_opening[0].z), 0.0f);
+            opModelRotSet(0xF, 0.0f, opAngleGet(pos.x, pos.z, opViewScene1[0].x, opViewScene1[0].z), 0.0f);
             HuPrcVSleep();
         }
         HuPrcSleep(8);
@@ -2318,17 +2400,17 @@ void opDemoEvent(void) {
         for (i = 0; i < 9; i++) {
             t = (f32)i * 0.125f;
             opModelPosGet(0, &from.x, &from.y, &from.z);
-            opModelRotSet(0, 0.0f, func_80111490_opening(rot[0], pos.x - from.x, pos.z - from.z, t), 0.0f);
+            opModelRotSet(0, 0.0f, opAngleBlend(rot[0], pos.x - from.x, pos.z - from.z, t), 0.0f);
             opModelPosGet(1, &from.x, &from.y, &from.z);
-            opModelRotSet(1, 0.0f, func_80111490_opening(rot[1], pos.x - from.x, pos.z - from.z, t), 0.0f);
+            opModelRotSet(1, 0.0f, opAngleBlend(rot[1], pos.x - from.x, pos.z - from.z, t), 0.0f);
             opModelPosGet(2, &from.x, &from.y, &from.z);
-            opModelRotSet(2, 0.0f, func_80111490_opening(rot[2], pos.x - from.x, pos.z - from.z, t), 0.0f);
+            opModelRotSet(2, 0.0f, opAngleBlend(rot[2], pos.x - from.x, pos.z - from.z, t), 0.0f);
             opModelPosGet(3, &from.x, &from.y, &from.z);
-            opModelRotSet(3, 0.0f, func_80111490_opening(rot[3], pos.x - from.x, pos.z - from.z, t), 0.0f);
+            opModelRotSet(3, 0.0f, opAngleBlend(rot[3], pos.x - from.x, pos.z - from.z, t), 0.0f);
             opModelPosGet(4, &from.x, &from.y, &from.z);
-            opModelRotSet(4, 0.0f, func_80111490_opening(rot[4], pos.x - from.x, pos.z - from.z, t), 0.0f);
+            opModelRotSet(4, 0.0f, opAngleBlend(rot[4], pos.x - from.x, pos.z - from.z, t), 0.0f);
             opModelPosGet(5, &from.x, &from.y, &from.z);
-            opModelRotSet(5, 0.0f, func_80111490_opening(rot[5], pos.x - from.x, pos.z - from.z, t), 0.0f);
+            opModelRotSet(5, 0.0f, opAngleBlend(rot[5], pos.x - from.x, pos.z - from.z, t), 0.0f);
             HuPrcVSleep();
         }
         opMotionShiftSet(0, 0x28, 4, 4, 2);
@@ -2417,7 +2499,7 @@ void opDemoEvent(void) {
             }
             t = sindf(t * 90.0f);
             HuVecCopyXYZ(&guidePos, (t * (to.x - from.x)) + from.x, (t * (to.y - from.y)) + from.y, (t * (to.z - from.z)) + from.z);
-            r = func_80111164_opening(D_80114B70_opening[0].x, D_80114B70_opening[0].z, from.x, from.z);
+            r = opAngleGet(opViewScene1[0].x, opViewScene1[0].z, from.x, from.z);
             d = sindf(t * 90.0f) - 0.5f;
             ofs = ((-d * d) + 0.25f) * 4.0f;
             guidePos.x = (ofs * ((ofs * 20.0f * 5.0f * sindf(r)) + (cosdf(r) * 300.0f))) + guidePos.x;
@@ -2427,19 +2509,19 @@ void opDemoEvent(void) {
             opModelPosSet(0x27, guidePos.x, 0.0f, guidePos.z);
             s = (1200.0f - guidePos.y) * 0.00083333335f;
             opModelScaleSet(0x27, s, 1.0f, s);
-            opModelRotSet(0xF, 0.0f, func_80111164_opening(guidePos.x, guidePos.z, D_80114B70_opening[0].x, D_80114B70_opening[0].z), 0.0f);
+            opModelRotSet(0xF, 0.0f, opAngleGet(guidePos.x, guidePos.z, opViewScene1[0].x, opViewScene1[0].z), 0.0f);
             opModelPosGet(0, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(0, 0.0f, func_80111164_opening(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
+            opModelRotSet(0, 0.0f, opAngleGet(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
             opModelPosGet(1, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(1, 0.0f, func_80111164_opening(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
+            opModelRotSet(1, 0.0f, opAngleGet(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
             opModelPosGet(2, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(2, 0.0f, func_80111164_opening(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
+            opModelRotSet(2, 0.0f, opAngleGet(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
             opModelPosGet(3, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(3, 0.0f, func_80111164_opening(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
+            opModelRotSet(3, 0.0f, opAngleGet(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
             opModelPosGet(4, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(4, 0.0f, func_80111164_opening(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
+            opModelRotSet(4, 0.0f, opAngleGet(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
             opModelPosGet(5, &pos.x, &pos.y, &pos.z);
-            opModelRotSet(5, 0.0f, func_80111164_opening(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
+            opModelRotSet(5, 0.0f, opAngleGet(pos.x, pos.z, guidePos.x, guidePos.z), 0.0f);
             HuPrcVSleep();
         }
     }
@@ -2504,14 +2586,14 @@ void opDemoEvent(void) {
     MBBackKill();
     {
         Vec camPos, camOfs, basePos, camTarget;
-        HuVecCopy3F(&basePos, &D_80114BA0_opening);
-        HuVecCopy3F(&camTarget, &D_80114BAC_opening);
+        HuVecCopy3F(&basePos, &opDemoBasePos);
+        HuVecCopy3F(&camTarget, &opDemoCameraTarget);
         HuVecCopyXYZ(&camOfs, basePos.x - camTarget.x, basePos.y - camTarget.y, basePos.z - camTarget.z);
         camPos.x = (cosdf(315.0f) * camOfs.x) + camTarget.x + (sindf(315.0f) * camOfs.z);
         camPos.y = camTarget.y + camOfs.y;
         camPos.z = (camTarget.z - (sindf(315.0f) * camOfs.x)) + (cosdf(315.0f) * camOfs.z);
-        func_801110F0_opening(camPos.x, camPos.y, camPos.z, camTarget.x, camTarget.y, camTarget.z);
-        func_80110FB0_opening(&camPos, &D_80114BAC_opening);
+        opCameraSet(camPos.x, camPos.y, camPos.z, camTarget.x, camTarget.y, camTarget.z);
+        opCameraStart(&camPos, &opDemoCameraTarget);
     }
     Hu3DCamSetPerspective(0, 40.0f, 80.0f, 8000.0f);
     opModelKill(0xF);
@@ -2612,7 +2694,7 @@ void opDemoEvent(void) {
         Vec from, to, pos;
         f32 t, r, s;
         s32 i;
-        func_801110AC_opening(&camPos.x, &camPos.y, &camPos.z, &camTarget.x, &camTarget.y, &camTarget.z);
+        opCameraGet(&camPos.x, &camPos.y, &camPos.z, &camTarget.x, &camTarget.y, &camTarget.z);
         HuVecCopyXYZ(&camOfs, camPos.x - camTarget.x, camPos.y - camTarget.y, camPos.z - camTarget.z);
         for (i = 0; i < 0x1F; i++) {
             t = (f32)i * 0.016393442f;
@@ -2620,7 +2702,7 @@ void opDemoEvent(void) {
             camPos.x = ((t * 0.4f + 0.6f) * ((cosdf(t * 45.0f) * camOfs.x) + (sindf(t * 45.0f) * camOfs.z))) + camTarget.x;
             camPos.y = ((t * 0.4f + 0.6f) * -150.0f) + camTarget.y + camOfs.y;
             camPos.z = ((t * 0.4f + 0.6f) * ((-camOfs.x * sindf(t * 45.0f)) + (cosdf(t * 45.0f) * camOfs.z))) + camTarget.z;
-            func_801110F0_opening(camPos.x, camPos.y, camPos.z, camTarget.x, camTarget.y, camTarget.z);
+            opCameraSet(camPos.x, camPos.y, camPos.z, camTarget.x, camTarget.y, camTarget.z);
             HuPrcVSleep();
         }
         opModelDispOn(0xB);
@@ -2644,12 +2726,12 @@ void opDemoEvent(void) {
                 camPos.y = ((t * 0.4f + 0.6f) * -150.0f) + camTarget.y + camOfs.y;
                 camPos.z = ((t * 0.4f + 0.6f) * ((-camOfs.x * sindf(t * 45.0f)) + (cosdf(t * 45.0f) * camOfs.z))) + camTarget.z;
 
-                func_801110F0_opening(camPos.x, camPos.y, camPos.z, camTarget.x, camTarget.y, camTarget.z);
+                opCameraSet(camPos.x, camPos.y, camPos.z, camTarget.x, camTarget.y, camTarget.z);
             }
             HuPrcVSleep();
         }
         HuPrcSleep(0x14);
-        func_80106DD0_opening(0xB, 3);
+        opModelFlagSet(0xB, 3);
         opMotionEndWait(0xB);
         if (isDemo != 0) {
             HuAudFXPlay(0x159);
@@ -2657,22 +2739,22 @@ void opDemoEvent(void) {
         opMotionSet(0xB, 0x6E, 2);
         opDemoStarWaitCreate(0, 0xB, pos.x, pos.y, pos.z, 50.0f, 0x1E);
         HuPrcSleep(0x14);
-        func_80107C70_opening(0);
+        opWinDispOn(0);
         if (isDemo != 0) {
-            func_80107CD0_opening(0, 0x4D1B);
-            func_80107E2C_opening(0);
+            opWinMesSet(0, 0x4D1B);
+            opWinMesWait(0);
         } else {
-            func_80107CD0_opening(0, 0x4D1A);
+            opWinMesSet(0, 0x4D1A);
             opSleep(0x3C);
         }
         if (isDemo != 0) {
-            func_80107CD0_opening(0, 0x4D1D);
-            func_80107E2C_opening(0);
+            opWinMesSet(0, 0x4D1D);
+            opWinMesWait(0);
         } else {
-            func_80107CD0_opening(0, 0x4D1C);
+            opWinMesSet(0, 0x4D1C);
             opSleep(0x78);
         }
-        func_80107CA0_opening(0);
+        opWinDispOff(0);
     }
     {
         Vec from, to, pos;
@@ -2695,7 +2777,7 @@ void opDemoEvent(void) {
             opModelPosSet(0x1B, -215.0f, 168.0f, pos.z + 20.0f);
             opModelScaleSet(0x1B, 1.0f, 1.0f, 1.0f);
             opMotionTimeSet(0x1B, 0);
-            func_80106DD0_opening(0x1B, 1);
+            opModelFlagSet(0x1B, 1);
             if (isDemo != 0) {
                 HuAudFXPlay(0x241);
             }
@@ -2709,12 +2791,12 @@ void opDemoEvent(void) {
                 opDemoStarWaitCreate(6, 0x10, -190.0f, 268.0f, pos.z, 25.0f, 0x32);
                 opMotionEndWait(0x1B);
                 opModelDispOff(0x1B);
-                func_80107C70_opening(0);
+                opWinDispOn(0);
                 if (isDemo != 0) {
-                    func_80107CD0_opening(0, 0x4D1E);
-                    func_80107E2C_opening(0);
+                    opWinMesSet(0, 0x4D1E);
+                    opWinMesWait(0);
                 }
-                func_80107CA0_opening(0);
+                opWinDispOff(0);
                 opDemoObjKill(6);
                 HuPrcSleep(1);
                 opModelPosGet(0x10, &starPos.x, &starPos.y, &starPos.z);
@@ -2742,12 +2824,12 @@ void opDemoEvent(void) {
                 opModelDispOn(0x10);
                 HuPrcSleep(1);
                 opDemoStarWaitCreate(6, 0x10, starPos.x, starPos.y, starPos.z, 25.0f, 0x32);
-                func_80107C70_opening(0);
+                opWinDispOn(0);
                 if (isDemo != 0) {
-                    func_80107CD0_opening(0, 0x4D1F);
-                    func_80107E2C_opening(0);
+                    opWinMesSet(0, 0x4D1F);
+                    opWinMesWait(0);
                 }
-                func_80107CA0_opening(0);
+                opWinDispOff(0);
                 opDemoObjKill(6);
                 HuPrcSleep(1);
                 opModelPosGet(0x10, &starPos.x, &starPos.y, &starPos.z);
@@ -2755,7 +2837,7 @@ void opDemoEvent(void) {
                 opModelDispOn(0x1B);
                 opModelScaleSet(0x1B, 1.0f, 1.0f, 1.0f);
                 opMotionTimeSet(0x1B, 4);
-                func_80106DD0_opening(0x1B, 1);
+                opModelFlagSet(0x1B, 1);
                 if (isDemo != 0) {
                     HuAudFXPlay(0x242);
                 }
@@ -2769,16 +2851,16 @@ void opDemoEvent(void) {
             }
         }
         HuPrcSleep(0x24);
-        func_80107C70_opening(0);
+        opWinDispOn(0);
         if (isDemo != 0) {
-            func_80107CD0_opening(0, 0x4D22);
-            func_80107E2C_opening(0);
+            opWinMesSet(0, 0x4D22);
+            opWinMesWait(0);
         } else {
-            func_80107CD0_opening(0, 0x4D21);
+            opWinMesSet(0, 0x4D21);
             opSleep(0x3C);
         }
         opMotionShiftSet(0xB, 0x6F, 4, 4, 2);
-        func_80107CA0_opening(0);
+        opWinDispOff(0);
         opDemoObjKill(0);
         HuPrcSleep(1);
         opModelPosGet(0xB, &from.x, &from.y, &from.z);
@@ -2828,7 +2910,7 @@ void opDemoEvent(void) {
         opModelScaleSet(0x1B, 1.8f, 1.0f, 1.8f);
         opModelDispOn(0x1B);
         opMotionTimeSet(0x1B, 0);
-        func_80106DD0_opening(0x1B, 1);
+        opModelFlagSet(0x1B, 1);
         opModelDispOn(0x1D);
         opModelDispOn(0x1E);
         opModelDispOn(0x1F);
@@ -2836,11 +2918,11 @@ void opDemoEvent(void) {
             Vec basePos, starPos;
             HuVecCopyXYZ(&basePos, 0.0f, 0.0f, 300.0f);
             HuVecCopyXYZ(&starPos, 250.0f, 25.0f, 355.0f);
-            func_801139B0_opening(8, 0x1D, &basePos, &starPos, "star_red", "red_kage");
+            opDemoFlyInCreate(8, 0x1D, &basePos, &starPos, "star_red", "red_kage");
             HuVecCopyXYZ(&starPos, -250.0f, 25.0f, 355.0f);
-            func_801139B0_opening(9, 0x1E, &basePos, &starPos, "star_blue", "blue_kage");
+            opDemoFlyInCreate(9, 0x1E, &basePos, &starPos, "star_blue", "blue_kage");
             HuVecCopyXYZ(&starPos, 0.0f, 25.0f, 70.0f);
-            func_801139B0_opening(0xA, 0x1F, &basePos, &starPos, "star_yellow", "yellow_kage");
+            opDemoFlyInCreate(0xA, 0x1F, &basePos, &starPos, "star_yellow", "yellow_kage");
         }
         opModelDispOn(9);
         opModelDispOff(0x14);
@@ -2873,7 +2955,7 @@ void opDemoEvent(void) {
     MBBackLoad(0x22);
     MBCameraProcKill();
     Hu3DCamSetPerspective(0, 40.0f, 500.0f, 8000.0f);
-    func_80110FB0_opening(&D_80114B70_opening[0], &D_80114B70_opening[1]);
+    opCameraStart(&opViewScene1[0], &opViewScene1[1]);
     HuAuraKill(opModelIdGet(0xB));
     opDemoObjKill(8);
     opDemoObjKill(9);
@@ -2919,25 +3001,25 @@ void opDemoEvent(void) {
         HuVecCopyXYZ(&pos, ((to.x - from.x) * t) + from.x, ((to.y - from.y) * t) + from.y, ((to.z - from.z) * t) + from.z);
         opModelPosSet(0x11, pos.x, pos.y, pos.z);
         opModelPosSet(0x20, pos.x, pos.y, pos.z);
-        rotY = func_80111164_opening(pos.x, pos.z, D_80114B70_opening[0].x, D_80114B70_opening[0].z);
+        rotY = opAngleGet(pos.x, pos.z, opViewScene1[0].x, opViewScene1[0].z);
         opModelRotSet(0x11, 0.0f, rotY, 0.0f);
         opMotionShiftSet(0x11, 0x71, 8, 8, 2);
         HuPrcSleep(0xA);
         if (isDemo != 0) {
             HuAudFXPlay(0x2A0);
         }
-        func_80107C70_opening(0);
-        func_80107CD0_opening(0, 0x4D25);
+        opWinDispOn(0);
+        opWinMesSet(0, 0x4D25);
         HuPrcSleep(0x12);
         opMotionSpeedSet(0x11, 1.4f);
         for (i = 0; i < 8; i++) {
             t = (f32)i * 0.125f;
             opModelPosGet(0x11, &pos.x, &pos.y, &pos.z);
-            rot = func_80111490_opening(rotY, to.x - pos.x, to.z - pos.z, t);
+            rot = opAngleBlend(rotY, to.x - pos.x, to.z - pos.z, t);
             opModelRotSet(0x11, 0.0f, rot, 0.0f);
             HuPrcVSleep();
         }
-        rotY = func_80111164_opening(from.x, from.z, to.x, to.z);
+        rotY = opAngleGet(from.x, from.z, to.x, to.z);
         rot = rotY;
         opModelRotSet(0x11, 0.0f, rot, 0.0f);
         for (i = 0x25; i < 0x3D; i++) {
@@ -2952,26 +3034,26 @@ void opDemoEvent(void) {
         for (i = 0; i < 0x10; i++) {
             t = (f32)i * 0.0625f;
             opModelPosGet(0x11, &pos.x, &pos.y, &pos.z);
-            rot = func_80111490_opening(rotY, D_80114B70_opening[0].x - pos.x, D_80114B70_opening[0].z - pos.z, t);
+            rot = opAngleBlend(rotY, opViewScene1[0].x - pos.x, opViewScene1[0].z - pos.z, t);
             opModelRotSet(0x11, 0.0f, rot, 0.0f);
             HuPrcVSleep();
         }
         opModelPosGet(0x11, &pos.x, &pos.y, &pos.z);
         if (isDemo != 0) {
-            func_80107CD0_opening(0, 0x4D26);
-            func_80107E2C_opening(0);
+            opWinMesSet(0, 0x4D26);
+            opWinMesWait(0);
         } else {
-            func_80107CD0_opening(0, 0x4D25);
+            opWinMesSet(0, 0x4D25);
             HuPrcSleep(0x46);
         }
-        func_80107CA0_opening(0);
+        opWinDispOff(0);
         opModelPosGet(0x11, &from.x, &from.y, &from.z);
         HuVecCopyXYZ(&to, 800.0f, 0.0f, 3030.0f);
         opModelRotGet(0x11, &rot, &rotY, &rot);
         for (i = 0; i < 0x10; i++) {
             t = (f32)i * 0.0625f;
             opModelPosGet(0x11, &pos.x, &pos.y, &pos.z);
-            rot = func_80111490_opening(rotY, to.x - pos.x, to.z - pos.z, t);
+            rot = opAngleBlend(rotY, to.x - pos.x, to.z - pos.z, t);
             opModelRotSet(0x11, 0.0f, rot, 0.0f);
             HuPrcVSleep();
         }
@@ -2999,10 +3081,11 @@ void opDemoEvent(void) {
     }
 }
 
+// Free the windows, effects, models and sprites of the demo.
 void opDemoEventKill(void) {
-    func_80107B74_opening();
+    opWinKillAll();
     opContErrorKill();
-    func_80110B9C_opening();
+    opShakeKill();
     opWipeKill(0xF);
     opDemoObjKillAll();
     opDemoModelKill();
@@ -3010,58 +3093,63 @@ void opDemoEventKill(void) {
     MBBackKill();
 }
 
-void func_80110B90_opening(void) {
-    D_80117338_opening.obj = NULL;
+// Mark that no camera shake is running.
+void opShakeInit(void) {
+    opShake.obj = NULL;
 }
 
-void func_80110B9C_opening(void) {
-    OpUnkTask *task = &D_80117338_opening;
+// Stop the camera shake and restore the view.
+void opShakeKill(void) {
+    OpUnkTask *task = &opShake;
 
     if (task->obj != NULL) {
-        CameraViewportSet(0, &D_80114BB8_opening, &D_80114BC4_opening);
+        CameraViewportSet(0, &opShakeViewEye, &opShakeViewTarget);
         MBCameraOffsetSet(0, 0);
         omDelObj(task->obj);
     }
-    D_80117338_opening.obj = NULL;
+    opShake.obj = NULL;
 }
 
 void MBCameraOffsetSet(s16 arg0, s16 arg1);
 
-void func_80110C04_opening(omObjData *obj) {
+// Shake the view a little less each frame.
+void opShakeMain(omObjData *obj) {
     f32 shake;
     f32 offset;
     Vec at;
 
-    D_80117338_opening.unk10 = ~D_80117338_opening.unk10;
-    if (D_80117338_opening.unk10 != 0) {
+    opShake.unk10 = ~opShake.unk10;
+    if (opShake.unk10 != 0) {
         shake = rand8();
     } else {
         shake = -(f32)rand8();
     }
     shake *= 0.003921569f;
-    shake *= (1.0f - D_80117338_opening.unk08 * 0.125f) * 0.8f + 0.2f;
-    offset = shake * D_80117338_opening.unk04;
-    HuVecCopy3F(&at, &D_80114BC4_opening);
+    shake *= (1.0f - opShake.unk08 * 0.125f) * 0.8f + 0.2f;
+    offset = shake * opShake.unk04;
+    HuVecCopy3F(&at, &opShakeViewTarget);
     at.y = offset + offset + at.y;
-    CameraViewportSet(0, &D_80114BB8_opening, &at);
+    CameraViewportSet(0, &opShakeViewEye, &at);
     MBCameraOffsetSet(0, -offset);
-    if (++D_80117338_opening.unk08 > D_80117338_opening.unk0C) {
-        CameraViewportSet(0, &D_80114BB8_opening, &D_80114BC4_opening);
+    if (++opShake.unk08 > opShake.unk0C) {
+        CameraViewportSet(0, &opShakeViewEye, &opShakeViewTarget);
         MBCameraOffsetSet(0, 0);
-        func_80110B9C_opening();
+        opShakeKill();
     }
 }
 
-void func_80110C04_opening(omObjData *obj);
+void opShakeMain(omObjData *obj);
 
-void func_80110D8C_opening(s32 arg0, f32 arg1) {
-    D_80117338_opening.unk08 = 0;
-    D_80117338_opening.unk0C = arg0;
-    D_80117338_opening.unk04 = arg1;
-    D_80117338_opening.unk10 = 1;
-    D_80117338_opening.obj = omAddObj(6, 0, 0, -1, func_80110C04_opening);
+// Start a camera shake of a given length and strength.
+void opShakeStart(s32 arg0, f32 arg1) {
+    opShake.unk08 = 0;
+    opShake.unk0C = arg0;
+    opShake.unk04 = arg1;
+    opShake.unk10 = 1;
+    opShake.obj = omAddObj(6, 0, 0, -1, opShakeMain);
 }
 
+// Create a character model at a position.
 void opDemoCharCreate(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
     opModelCreate(index, dataNum, 0x6A9);
     opModelPosSet(index, x, y, z);
@@ -3070,6 +3158,7 @@ void opDemoCharCreate(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
     opMotionFlagSet(index, 2);
 }
 
+// Create a shadow model.
 void opDemoShadowCreate(s32 index, f32 x, f32 y, f32 z) {
     opModelCreate(index, 9, 0x229);
     opModelPosSet(index, x, y, z);
@@ -3077,63 +3166,74 @@ void opDemoShadowCreate(s32 index, f32 x, f32 y, f32 z) {
     opModelScaleSet(index, 1.0f, 1.0f, 1.0f);
 }
 
+// Free the demo's models.
 void opDemoModelKill(void) {
     opModelKillAll();
 }
 
+// Free the demo's sprites.
 void opDemoSprKill(void) {
     opSprKillAll();
 }
 
-void func_80110F48_opening(void) {
-    D_80117350_opening.obj = NULL;
-    HuVecCopyXYZ(&D_80117350_opening.pos, 350.0f, 190.0f, 3770.0f);
-    HuVecCopyXYZ(&D_80117350_opening.target, -1000.0f, 130.0f, 450.0f);
-    HuVecCopyXYZ(&D_80117350_opening.up, 0.0f, 1.0f, 0.0f);
+// Set the default camera position, target and up direction.
+void opCameraInit(void) {
+    opCamera.obj = NULL;
+    HuVecCopyXYZ(&opCamera.pos, 350.0f, 190.0f, 3770.0f);
+    HuVecCopyXYZ(&opCamera.target, -1000.0f, 130.0f, 450.0f);
+    HuVecCopyXYZ(&opCamera.up, 0.0f, 1.0f, 0.0f);
 }
 
-void func_80110FB0_opening(Vec *pos, Vec *target) {
-    func_80111028_opening();
-    HuVecCopy3F(&D_80117350_opening.pos, pos);
-    HuVecCopy3F(&D_80117350_opening.target, target);
-    D_80117350_opening.obj = omAddObj(6, 0, 0, -1, func_80111090_opening);
+// Set the camera and start applying it every frame.
+void opCameraStart(Vec *pos, Vec *target) {
+    opCameraStop();
+    HuVecCopy3F(&opCamera.pos, pos);
+    HuVecCopy3F(&opCamera.target, target);
+    opCamera.obj = omAddObj(6, 0, 0, -1, opCameraMain);
 }
 
-void func_80111028_opening(void) {
-    if (D_80117350_opening.obj != NULL) {
-        omDelObj(D_80117350_opening.obj);
+// Stop applying the camera.
+void opCameraStop(void) {
+    if (opCamera.obj != NULL) {
+        omDelObj(opCamera.obj);
     }
-    D_80117350_opening.obj = NULL;
+    opCamera.obj = NULL;
 }
 
-void func_8011105C_opening(void) {
-    Hu3DCamSetPositionOrientation(0, &D_80117350_opening.pos, &D_80117350_opening.target, &D_80117350_opening.up);
+// Point the game camera from the stored values.
+void opCameraApply(void) {
+    Hu3DCamSetPositionOrientation(0, &opCamera.pos, &opCamera.target, &opCamera.up);
     Hu3DCamUpdateMtx(0);
 }
 
-void func_80111090_opening(void) {
-    func_8011105C_opening();
+// Apply the camera each frame.
+void opCameraMain(void) {
+    opCameraApply();
 }
 
-void func_801110AC_opening(f32 *posX, f32 *posY, f32 *posZ, f32 *targetX, f32 *targetY, f32 *targetZ) {
-    *posX = D_80117350_opening.pos.x;
-    *posY = D_80117350_opening.pos.y;
-    *posZ = D_80117350_opening.pos.z;
-    *targetX = D_80117350_opening.target.x;
-    *targetY = D_80117350_opening.target.y;
-    *targetZ = D_80117350_opening.target.z;
+// Read the camera position and target.
+void opCameraGet(f32 *posX, f32 *posY, f32 *posZ, f32 *targetX, f32 *targetY, f32 *targetZ) {
+    *posX = opCamera.pos.x;
+    *posY = opCamera.pos.y;
+    *posZ = opCamera.pos.z;
+    *targetX = opCamera.target.x;
+    *targetY = opCamera.target.y;
+    *targetZ = opCamera.target.z;
 }
 
-void func_801110F0_opening(f32 posX, f32 posY, f32 posZ, f32 targetX, f32 targetY, f32 targetZ) {
-    HuVecCopyXYZ(&D_80117350_opening.pos, posX, posY, posZ);
-    HuVecCopyXYZ(&D_80117350_opening.target, targetX, targetY, targetZ);
+// Set the camera position and target.
+void opCameraSet(f32 posX, f32 posY, f32 posZ, f32 targetX, f32 targetY, f32 targetZ) {
+    HuVecCopyXYZ(&opCamera.pos, posX, posY, posZ);
+    HuVecCopyXYZ(&opCamera.target, targetX, targetY, targetZ);
 }
 
-f32 func_80111164_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+// Angle from one point to another, in degrees.
+f32 opAngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     return -(atan2df(arg3 - arg1, arg2 - arg0) - 90.0f);
 }
 
-f32 func_801111AC_opening(f32 current, f32 target, f32 step) {
+// Turn an angle toward a target angle by at most a step.
+f32 opAngleStep(f32 current, f32 target, f32 step) {
     f32 diff = target - current;
 
     diff = (diff < 0.0f) ? diff + 360.0f : diff;
@@ -3149,16 +3249,17 @@ f32 func_801111AC_opening(f32 current, f32 target, f32 step) {
     return current + step;
 }
 
-f32 func_8011124C_opening(f32 fromX, f32 fromZ, f32 toX, f32 toZ, f32 rate) {
+// Move a point around the origin toward another by a step.
+f32 opCameraOrbitStep(f32 fromX, f32 fromZ, f32 toX, f32 toZ, f32 rate) {
     f32 from;
     f32 to;
     f32 angle;
 
-    from = func_80111164_opening(0.0f, 0.0f, fromX, fromZ);
+    from = opAngleGet(0.0f, 0.0f, fromX, fromZ);
     if (from < 0.0f) {
         from += 360.0f;
     }
-    to = func_80111164_opening(0.0f, 0.0f, toX, toZ);
+    to = opAngleGet(0.0f, 0.0f, toX, toZ);
     if (to < 0.0f) {
         to += 360.0f;
     }
@@ -3188,8 +3289,9 @@ f32 func_8011124C_opening(f32 fromX, f32 fromZ, f32 toX, f32 toZ, f32 rate) {
     return angle;
 }
 
-f32 func_80111490_opening(f32 current, f32 x, f32 z, f32 rate) {
-    f32 diff = func_80111164_opening(0.0f, 0.0f, x, z);
+// Turn an angle part of the way toward a direction.
+f32 opAngleBlend(f32 current, f32 x, f32 z, f32 rate) {
+    f32 diff = opAngleGet(0.0f, 0.0f, x, z);
 
     if (diff < 0.0f) {
         diff += 360.0f;
@@ -3202,12 +3304,13 @@ f32 func_80111490_opening(f32 current, f32 x, f32 z, f32 rate) {
     return diff * rate + current;
 }
 
-s16 func_80111984_opening(s32 arg0, s32 arg1);
-s32 func_80111DDC_opening(s16 model, f32 x, f32 y, f32 z, f32 height);
+s16 opSwirlCreate(s32 arg0, s32 arg1);
+s32 opSwirlPlace(s16 model, f32 x, f32 y, f32 z, f32 height);
 
-void func_80111580_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    s16 model1 = func_80111984_opening(0x110012, 0x689);
-    s16 model2 = func_80111984_opening(0x110012, 0x689);
+// Effect: two clouds of particles around a point while the window closes.
+void opDemoLightShow(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+    s16 model1 = opSwirlCreate(0x110012, 0x689);
+    s16 model2 = opSwirlCreate(0x110012, 0x689);
     Vec pos;
     f32 t;
     f32 angle;
@@ -3217,7 +3320,7 @@ void func_80111580_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     HuVecCopyXYZ(&pos, 0, 0, 0);
     for (i = 0; i < 120; i++) {
         if (i == 90) {
-            func_80107CA0_opening(0);
+            opWinDispOff(0);
         }
         // Going through t is needed to match (keeps 1.0f in a register).
         t = 120.0f;
@@ -3229,10 +3332,10 @@ void func_80111580_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         pos.x = t * 100.0f * sindf(angle);
         pos.y = 40.0f - pos.x * 0.2f - t * 120.0f * cosdf(angle);
         pos.z = t * 800.0f * cosdf(angle) + -200.0f;
-        func_80111DDC_opening(model1, pos.x, pos.y, pos.z, size);
-        func_80111DDC_opening(model1, pos.x, pos.y, pos.z, size);
-        func_80111DDC_opening(model2, pos.x, pos.y, pos.z, size);
-        func_80111DDC_opening(model2, pos.x, pos.y, pos.z, size);
+        opSwirlPlace(model1, pos.x, pos.y, pos.z, size);
+        opSwirlPlace(model1, pos.x, pos.y, pos.z, size);
+        opSwirlPlace(model2, pos.x, pos.y, pos.z, size);
+        opSwirlPlace(model2, pos.x, pos.y, pos.z, size);
         HuPrcVSleep();
     }
     HuPrcSleep(30);
@@ -3240,11 +3343,12 @@ void func_80111580_opening(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     Hu3DModelKill(model2);
 }
 
-extern Vec D_80117378_opening;
-extern s32 D_80117384_opening;
-void func_80111F58_opening(s16 model);
+extern Vec opSwirlSize;
+extern s32 opSwirlNum;
+void opSwirlHook(s16 model);
 
-s16 func_801117D4_opening(s32 arg0, s32 arg1) {
+// Prepare a model as a cloud of swirling particles.
+s16 opSwirlSetup(s32 arg0, s32 arg1) {
     s16 model;
     HmfData *hmf;
     OpSwirlWork *work;
@@ -3254,15 +3358,15 @@ s16 func_801117D4_opening(s32 arg0, s32 arg1) {
     f32 angleSpeed;
     s16 i;
 
-    HuVecCopyXYZ(&D_80117378_opening, 0.0f, 0.0f, 0.0f);
-    D_80117384_opening = 0;
+    HuVecCopyXYZ(&opSwirlSize, 0.0f, 0.0f, 0.0f);
+    opSwirlNum = 0;
     model = ModelRead3(arg0, arg1);
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_80111F58_opening);
+    HuParticleSetup(model, -1, 0, opSwirlHook);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -3284,9 +3388,10 @@ s16 func_801117D4_opening(s32 arg0, s32 arg1) {
     return model;
 }
 
-void func_80112120_opening(s16 model);
+void opSwirlFadeSet(s16 model);
 
-s16 func_80111984_opening(s32 arg0, s32 arg1) {
+// Create a particle model and prepare it.
+s16 opSwirlCreate(s32 arg0, s32 arg1) {
     s16 model;
     HmfData *hmf;
     OpSwirlWork *work;
@@ -3296,15 +3401,15 @@ s16 func_80111984_opening(s32 arg0, s32 arg1) {
     f32 angleSpeed;
     s16 i;
 
-    HuVecCopyXYZ(&D_80117378_opening, 0.0f, 0.0f, 0.0f);
-    D_80117384_opening = 0;
+    HuVecCopyXYZ(&opSwirlSize, 0.0f, 0.0f, 0.0f);
+    opSwirlNum = 0;
     model = ModelRead3(arg0, arg1);
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_80112120_opening);
+    HuParticleSetup(model, -1, 0, opSwirlFadeSet);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -3326,7 +3431,8 @@ s16 func_80111984_opening(s32 arg0, s32 arg1) {
     return model;
 }
 
-s32 func_80111B34_opening(u32 seed) {
+// Step the overlay's own random number generator. A seed of 0 is replaced with a new one.
+s32 opRandStep(u32 seed) {
     u32 hi;
     u32 lo;
 
@@ -3341,19 +3447,22 @@ s32 func_80111B34_opening(u32 seed) {
     return seed - lo * 16807;
 }
 
-void func_80111C08_opening(void) {
-    D_80114BE0_opening = func_80111B34_opening(D_80114BE0_opening);
+// Step the random number generator once.
+void opRandUpdate(void) {
+    opRandSeed = opRandStep(opRandSeed);
 }
 
-u32 func_80111C30_opening(u32 arg0) {
-    s32 temp_v0;
+// Random number from 0 to max - 1.
+u32 opRandMod(u32 arg0) {
+    s32 next;
 
-    temp_v0 = func_80111B34_opening(D_80114BE0_opening);
-    D_80114BE0_opening = temp_v0;
-    return (u32)(temp_v0 & 0x7FFFFFFF) % arg0;
+    next = opRandStep(opRandSeed);
+    opRandSeed = next;
+    return (u32)(next & 0x7FFFFFFF) % arg0;
 }
 
-s32 func_80111C88_opening(s16 model, f32 x, f32 y, f32 z) {
+// Particle update: particles rise and swirl, restarting when done.
+s32 opSwirlRiseHook(s16 model, f32 x, f32 y, f32 z) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
@@ -3365,9 +3474,9 @@ s32 func_80111C88_opening(s16 model, f32 x, f32 y, f32 z) {
     work->center.z = z;
     for (i = 0; i < hmf->unk1A; i++, particle++) {
         if (particle->riseAngle >= 180.0f) {
-            particle->angle = func_80111C30_opening(360);
+            particle->angle = opRandMod(360);
             particle->radius = work->maxRadius / 10.0f;
-            angle = (f32)func_80111C30_opening(150) - 75.0f;
+            angle = (f32)opRandMod(150) - 75.0f;
             particle->yScale = sindf(angle);
             particle->xzScale = cosdf(angle);
             particle->height = 0.0f;
@@ -3378,17 +3487,18 @@ s32 func_80111C88_opening(s16 model, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-extern Vec D_80117378_opening;
+extern Vec opSwirlSize;
 
-s32 func_80111DDC_opening(s16 model, f32 x, f32 y, f32 z, f32 height) {
+// Move the swirl to a point and give every particle a size.
+s32 opSwirlPlace(s16 model, f32 x, f32 y, f32 z, f32 height) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work;
     OpSwirlParticle *particle;
     s16 i;
 
-    D_80117378_opening.x = x;
-    D_80117378_opening.y = x;
-    D_80117378_opening.z = x;
+    opSwirlSize.x = x;
+    opSwirlSize.y = x;
+    opSwirlSize.z = x;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
     work->center.x = x;
@@ -3397,9 +3507,9 @@ s32 func_80111DDC_opening(s16 model, f32 x, f32 y, f32 z, f32 height) {
     for (i = 0; i < hmf->unk1A; i++, particle++) {
         if (particle->riseAngle >= 180.0f) {
             particle->riseAngle = 0.0f;
-            particle->angleSpeed = sindf(func_80111C30_opening(360));
-            particle->yScale = sindf(func_80111C30_opening(360));
-            particle->xzScale = sindf(func_80111C30_opening(360));
+            particle->angleSpeed = sindf(opRandMod(360));
+            particle->yScale = sindf(opRandMod(360));
+            particle->xzScale = sindf(opRandMod(360));
             particle->pos.x = work->center.x;
             particle->pos.z = work->center.z;
             particle->pos.y = work->center.y;
@@ -3410,7 +3520,8 @@ s32 func_80111DDC_opening(s16 model, f32 x, f32 y, f32 z, f32 height) {
     return 0;
 }
 
-void func_80111F58_opening(s16 model) {
+// Particle update: move the live particles outward along their circles.
+void opSwirlHook(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
@@ -3441,7 +3552,8 @@ void func_80111F58_opening(s16 model) {
     work->frame++;
 }
 
-void func_80112120_opening(s16 model) {
+// Fade the first particles of a swirl.
+void opSwirlFadeSet(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     HmfModelData_UnkBC_Struct *bc = HmfModelData[model].unkBC;
     HmfModelData_UnkBC_Unk58_Struct *particle = bc->unk58;
@@ -3467,18 +3579,19 @@ void func_80112120_opening(s16 model) {
 
 void espColorSet(u16, s32, s32, s32);
 
+// Set up the title screen's camera, models and sprites.
 void opTitleSetup(void) {
     u16 id;
 
-    func_801061F0_opening();
-    func_80110F48_opening();
+    opSystemsInit();
+    opCameraInit();
     opContErrorCreate();
-    func_80112944_opening();
+    opDemoObjSlotInit();
     {
         Vec pos = { 600.0f, 80.0f, 800.0f };
         Vec target = { 0.0f, 0.0f, -100.0f };
 
-        func_80110FB0_opening(&pos, &target);
+        opCameraStart(&pos, &target);
     }
     opSprBGCreate(0, 0x100000);
     opSprPosSet(0, 160, 120);
@@ -3517,6 +3630,7 @@ void opTitleSetup(void) {
 void opContErrorDispOn(void);
 void opContErrorDispOff(void);
 
+// Process: bring in the title logo and blink the start prompt.
 void opTitleSprMain(void) {
     s32 i;
     f32 alpha;
@@ -3571,12 +3685,12 @@ void opTitleSprMain(void) {
     opSprAlphaSet(0, 0);
     opSprBGDispOn(4);
     opSprBGDispOn(5);
-    func_80106768_opening(4, 0, 0);
-    func_80106768_opening(5, 0, 0);
+    opEspBankSet(4, 0, 0);
+    opEspBankSet(5, 0, 0);
     opSprAlphaSet(4, 0);
     opSprAlphaSet(5, 0);
-    espAnimTypeSet(D_80114EB0_opening[4].unk_00, 0);
-    espAnimTypeSet(D_80114EB0_opening[5].unk_00, 0);
+    espAnimTypeSet(opEspSlot[4].unk_00, 0);
+    espAnimTypeSet(opEspSlot[5].unk_00, 0);
     for (i = 0; i < 9; i++) {
         HuPrcVSleep();
         opSprAlphaSet(4, i * 32);
@@ -3584,8 +3698,8 @@ void opTitleSprMain(void) {
     }
     opSprAlphaSet(4, 0x100);
     opSprAlphaSet(5, 0x100);
-    espAnimTypeSet(D_80114EB0_opening[4].unk_00, 1);
-    espAnimTypeSet(D_80114EB0_opening[5].unk_00, 1);
+    espAnimTypeSet(opEspSlot[4].unk_00, 1);
+    espAnimTypeSet(opEspSlot[5].unk_00, 1);
     opContErrorDispOn();
     HuPrcSleep(780);
     opContErrorDispOff();
@@ -3595,6 +3709,7 @@ void opTitleSprMain(void) {
     }
 }
 
+// Free the title screen's sprites.
 void opTitleKill(void) {
     opSprKill(5);
     opSprKill(4);
@@ -3608,14 +3723,16 @@ void opTitleKill(void) {
     opDemoSprKill();
 }
 
-void func_80112944_opening(void) {
+// Clear the table of demo effect objects.
+void opDemoObjSlotInit(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        D_80117388_opening[i].obj = NULL;
+        opDemoObj[i].obj = NULL;
     }
 }
 
+// Delete every demo effect object.
 void opDemoObjKillAll(void) {
     s32 i;
 
@@ -3624,46 +3741,50 @@ void opDemoObjKillAll(void) {
     }
 }
 
+// Delete one demo effect object.
 void opDemoObjKill(s32 index) {
-    if (D_80117388_opening[index].obj != NULL) {
-        omDelObj(D_80117388_opening[index].obj);
+    if (opDemoObj[index].obj != NULL) {
+        omDelObj(opDemoObj[index].obj);
     }
-    D_80117388_opening[index].obj = NULL;
+    opDemoObj[index].obj = NULL;
 }
 
+// Create a demo effect object that runs a function each frame.
 void opDemoObjCreate(s32 index, void (*func)(omObjData *)) {
     omObjData *obj;
 
     opDemoObjKill(index);
     obj = omAddObj(6, 0, 0, -1, func);
-    D_80117388_opening[index].obj = obj;
+    opDemoObj[index].obj = obj;
     obj->work[0] = index;
 }
 
-void func_80112A74_opening(omObjData *obj) {
+// Switch a model between two motions on a timer.
+void opDemoMotionCycleMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 model = D_80117388_opening[index].u.mot.model;
+    s32 model = opDemoObj[index].u.mot.model;
 
-    if (D_80117388_opening[index].time < 0) {
+    if (opDemoObj[index].time < 0) {
         if (opMotionEndCheck(model)) {
-            opMotionShiftSet(model, D_80117388_opening[index].u.mot.altMotion, 4, 4, 2);
-            D_80117388_opening[index].time = 0;
+            opMotionShiftSet(model, opDemoObj[index].u.mot.altMotion, 4, 4, 2);
+            opDemoObj[index].time = 0;
         }
-    } else if (D_80117388_opening[index].time >= D_80117388_opening[index].maxTime) {
-        opMotionShiftSet(model, D_80117388_opening[index].u.mot.motion, 4, 4, 0);
-        D_80117388_opening[index].time = -1;
+    } else if (opDemoObj[index].time >= opDemoObj[index].maxTime) {
+        opMotionShiftSet(model, opDemoObj[index].u.mot.motion, 4, 4, 0);
+        opDemoObj[index].time = -1;
     } else {
-        D_80117388_opening[index].time++;
+        opDemoObj[index].time++;
     }
 }
 
-void func_80112BA0_opening(s32 index, s32 model, s32 motion, s32 altMotion, s32 time, s32 maxTime) {
-    opDemoObjCreate(index, func_80112A74_opening);
-    D_80117388_opening[index].u.mot.model = model;
-    D_80117388_opening[index].u.mot.motion = motion;
-    D_80117388_opening[index].u.mot.altMotion = altMotion;
-    D_80117388_opening[index].maxTime = maxTime;
-    D_80117388_opening[index].time = time;
+// Start switching a model between two motions.
+void opDemoMotionCycleCreate(s32 index, s32 model, s32 motion, s32 altMotion, s32 time, s32 maxTime) {
+    opDemoObjCreate(index, opDemoMotionCycleMain);
+    opDemoObj[index].u.mot.model = model;
+    opDemoObj[index].u.mot.motion = motion;
+    opDemoObj[index].u.mot.altMotion = altMotion;
+    opDemoObj[index].maxTime = maxTime;
+    opDemoObj[index].time = time;
     if (time >= 0) {
         opMotionSet(model, motion, 0);
         opMotionTimeSet(model, time);
@@ -3673,24 +3794,26 @@ void func_80112BA0_opening(s32 index, s32 model, s32 motion, s32 altMotion, s32 
     }
 }
 
-void func_80112C8C_opening(omObjData *obj) {
+// Restart a model's motion every so many frames.
+void opDemoMotionReplayMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 model = D_80117388_opening[index].u.model;
+    s32 model = opDemoObj[index].u.model;
 
-    if (D_80117388_opening[index].time >= D_80117388_opening[index].maxTime) {
+    if (opDemoObj[index].time >= opDemoObj[index].maxTime) {
         opMotionTimeSet(model, 0);
-        D_80117388_opening[index].time = 0;
+        opDemoObj[index].time = 0;
     } else {
-        D_80117388_opening[index].time++;
+        opDemoObj[index].time++;
     }
 }
 
-void func_80112D30_opening(s32 index, s32 model, s32 time, s32 maxTime) {
-    opDemoObjCreate(index, func_80112C8C_opening);
-    D_80117388_opening[index].u.model = model;
-    D_80117388_opening[index].time = time;
-    D_80117388_opening[index].maxTime = maxTime;
-    func_80106DD0_opening(model, 3);
+// Start replaying a model's motion.
+void opDemoMotionReplayCreate(s32 index, s32 model, s32 time, s32 maxTime) {
+    opDemoObjCreate(index, opDemoMotionReplayMain);
+    opDemoObj[index].u.model = model;
+    opDemoObj[index].time = time;
+    opDemoObj[index].maxTime = maxTime;
+    opModelFlagSet(model, 3);
     if (time > 0) {
         opMotionTimeSet(model, time);
     } else {
@@ -3698,139 +3821,147 @@ void func_80112D30_opening(s32 index, s32 model, s32 time, s32 maxTime) {
     }
 }
 
+// Effect: a model shrinks away in a burst of particles.
 void opDemoOutEffMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 model = D_80117388_opening[index].u.model;
+    s32 model = opDemoObj[index].u.model;
     s32 model2 = model + 0x20;
-    u16 sprite = D_80117388_opening[index].u.eff.sprite;
-    f32 scale = D_80117388_opening[index].u.eff.scale;
+    u16 sprite = opDemoObj[index].u.eff.sprite;
+    f32 scale = opDemoObj[index].u.eff.scale;
     Vec pos;
 
-    HuVecCopy3F(&pos, &D_80117388_opening[index].u.eff.pos);
-    if (D_80117388_opening[index].time >= 40) {
+    HuVecCopy3F(&pos, &opDemoObj[index].u.eff.pos);
+    if (opDemoObj[index].time >= 40) {
         Hu3DModelKill(sprite);
-        D_80117388_opening[index].time = 0;
+        opDemoObj[index].time = 0;
         opDemoObjKill(index);
-    } else if (D_80117388_opening[index].time >= 20) {
+    } else if (opDemoObj[index].time >= 20) {
         opModelScaleSet(model, 1.0f, 1.0f, 1.0f);
         opModelScaleSet(model2, 3.0f, 1.0f, 3.0f);
         opModelDispOff(model);
         opModelDispOff(model2);
-        D_80117388_opening[index].time++;
+        opDemoObj[index].time++;
     } else {
         scale -= 0.14285715f;
         if (scale <= 0.0f) {
             scale = 0.0f;
         }
-        func_80111C88_opening(sprite, pos.x, pos.y, pos.z);
+        opSwirlRiseHook(sprite, pos.x, pos.y, pos.z);
         opModelScaleSet(model, scale, 1.0f, scale);
         opModelScaleSet(model2, scale, 1.0f, scale);
-        D_80117388_opening[index].u.eff.scale = scale;
-        D_80117388_opening[index].time++;
+        opDemoObj[index].u.eff.scale = scale;
+        opDemoObj[index].time++;
     }
 }
 
 void opDemoOutEffMain(omObjData *obj);
-s16 func_801117D4_opening(s32 arg0, s32 arg1);
+s16 opSwirlSetup(s32 arg0, s32 arg1);
 
+// Start the disappearing effect on a model.
 void opDemoOutEffCreate(s32 index, s32 model) {
     Vec pos;
     s16 sprite;
 
     opDemoObjCreate(index, opDemoOutEffMain);
-    sprite = func_801117D4_opening(0x110012, 0x689);
-    D_80117388_opening[index].u.model = model;
-    D_80117388_opening[index].u.eff.sprite = sprite;
+    sprite = opSwirlSetup(0x110012, 0x689);
+    opDemoObj[index].u.model = model;
+    opDemoObj[index].u.eff.sprite = sprite;
     opModelPosGet(model, &pos.x, &pos.y, &pos.z);
     pos.y += 60.0f;
-    HuVecCopy3F(&D_80117388_opening[index].u.eff.pos, &pos);
-    D_80117388_opening[index].u.eff.scale = 1.0f;
-    D_80117388_opening[index].time = 0;
+    HuVecCopy3F(&opDemoObj[index].u.eff.pos, &pos);
+    opDemoObj[index].u.eff.scale = 1.0f;
+    opDemoObj[index].time = 0;
 }
 
+// Effect: the guide appears in a swirl of particles.
 void opDemoGuideInEffMain(omObjData *obj) {
     s8 index = obj->work[0];
-    u16 sprite = D_80117388_opening[index].u.eff.sprite;
-    f32 scale = D_80117388_opening[index].u.eff.scale;
+    u16 sprite = opDemoObj[index].u.eff.sprite;
+    f32 scale = opDemoObj[index].u.eff.scale;
     Vec pos;
 
-    HuVecCopy3F(&pos, &D_80117388_opening[index].u.eff.pos);
-    if (D_80117388_opening[index].time >= 80) {
+    HuVecCopy3F(&pos, &opDemoObj[index].u.eff.pos);
+    if (opDemoObj[index].time >= 80) {
         Hu3DModelKill(sprite);
-        D_80117388_opening[index].time = 0;
+        opDemoObj[index].time = 0;
         opDemoObjKill(index);
-    } else if (D_80117388_opening[index].time >= 50) {
-        D_80117388_opening[index].time++;
+    } else if (opDemoObj[index].time >= 50) {
+        opDemoObj[index].time++;
     } else {
         scale -= 0.14285715f;
         if (scale <= 0.0f) {
             scale = 0.0f;
         }
-        func_80111C88_opening(sprite, pos.x, pos.y + 25.0f, pos.z);
-        D_80117388_opening[index].u.eff.scale = scale;
-        D_80117388_opening[index].time++;
+        opSwirlRiseHook(sprite, pos.x, pos.y + 25.0f, pos.z);
+        opDemoObj[index].u.eff.scale = scale;
+        opDemoObj[index].time++;
     }
 }
 
 void opDemoGuideInEffMain(omObjData *obj);
 
+// Start the guide's appearing effect.
 void opDemoGuideInEffCreate(s32 index, s32 model) {
     Vec pos;
     s16 sprite;
 
     opDemoObjCreate(index, opDemoGuideInEffMain);
-    sprite = func_801117D4_opening(0x110012, 0x689);
-    D_80117388_opening[index].u.model = model;
-    D_80117388_opening[index].u.eff.sprite = sprite;
+    sprite = opSwirlSetup(0x110012, 0x689);
+    opDemoObj[index].u.model = model;
+    opDemoObj[index].u.eff.sprite = sprite;
     opModelPosGet(model, &pos.x, &pos.y, &pos.z);
     pos.y += 60.0f;
-    HuVecCopy3F(&D_80117388_opening[index].u.eff.pos, &pos);
-    D_80117388_opening[index].u.eff.scale = 1.0f;
-    D_80117388_opening[index].time = 0;
+    HuVecCopy3F(&opDemoObj[index].u.eff.pos, &pos);
+    opDemoObj[index].u.eff.scale = 1.0f;
+    opDemoObj[index].time = 0;
 }
 
+// Make a star float while it waits.
 void opDemoStarWaitMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 model = D_80117388_opening[index].u.model;
+    s32 model = opDemoObj[index].u.model;
     f32 step;
     f32 angle;
     f32 offset;
     Vec pos;
 
-    step = 1.0f / D_80117388_opening[index].maxTime;
-    angle = step * 360.0f + D_80117388_opening[index].u.star.angle;
+    step = 1.0f / opDemoObj[index].maxTime;
+    angle = step * 360.0f + opDemoObj[index].u.star.angle;
     if (angle > 360.0f) {
         angle -= 360.0f;
     }
-    D_80117388_opening[index].u.star.angle = angle;
-    offset = sindf(angle) * D_80117388_opening[index].u.star.speed;
-    HuVecCopy3F(&pos, &D_80117388_opening[index].u.star.pos);
+    opDemoObj[index].u.star.angle = angle;
+    offset = sindf(angle) * opDemoObj[index].u.star.speed;
+    HuVecCopy3F(&pos, &opDemoObj[index].u.star.pos);
     opModelPosSet(model, pos.x, offset + pos.y, pos.z);
 }
 
+// Start the floating star.
 void opDemoStarWaitCreate(s32 index, s32 model, f32 x, f32 y, f32 z, f32 speed, s32 maxTime) {
     opDemoObjCreate(index, opDemoStarWaitMain);
-    D_80117388_opening[index].u.model = model;
-    HuVecCopyXYZ(&D_80117388_opening[index].u.star.pos, x, y, z);
-    D_80117388_opening[index].u.star.speed = speed;
-    D_80117388_opening[index].u.star.angle = 0;
-    D_80117388_opening[index].time = 0;
-    D_80117388_opening[index].maxTime = maxTime;
+    opDemoObj[index].u.model = model;
+    HuVecCopyXYZ(&opDemoObj[index].u.star.pos, x, y, z);
+    opDemoObj[index].u.star.speed = speed;
+    opDemoObj[index].u.star.angle = 0;
+    opDemoObj[index].time = 0;
+    opDemoObj[index].maxTime = maxTime;
 }
 
 void HuMtxTransF(Mtx *mtx, f32 x, f32 y, f32 z);
 void Hu3DMtxScaleApply(Mtx *mtx, f32 x, f32 y, f32 z);
 
-void func_801134FC_opening(s32 index, Vec *pos1, Vec *pos2, f32 scale, f32 rot) {
-    HuMtxTransF(&D_80117388_opening[index].u.pair.obj1->mtx, pos1->x, pos1->y, pos1->z);
-    Hu3DMtxScaleApply(&D_80117388_opening[index].u.pair.obj1->mtx, scale, 1.0f, scale);
-    Hu3DMtxRotYApply(&D_80117388_opening[index].u.pair.obj1->mtx, rot);
-    HuMtxTransF(&D_80117388_opening[index].u.pair.obj2->mtx, pos2->x, pos2->y + 4.0f, pos2->z);
-    Hu3DMtxScaleApply(&D_80117388_opening[index].u.pair.obj2->mtx, scale, 1.0f, scale);
-    Hu3DMtxRotYApply(&D_80117388_opening[index].u.pair.obj2->mtx, rot);
+// Place and scale the two flat objects under a floating model.
+void opDemoShadowPosSet(s32 index, Vec *pos1, Vec *pos2, f32 scale, f32 rot) {
+    HuMtxTransF(&opDemoObj[index].u.pair.obj1->mtx, pos1->x, pos1->y, pos1->z);
+    Hu3DMtxScaleApply(&opDemoObj[index].u.pair.obj1->mtx, scale, 1.0f, scale);
+    Hu3DMtxRotYApply(&opDemoObj[index].u.pair.obj1->mtx, rot);
+    HuMtxTransF(&opDemoObj[index].u.pair.obj2->mtx, pos2->x, pos2->y + 4.0f, pos2->z);
+    Hu3DMtxScaleApply(&opDemoObj[index].u.pair.obj2->mtx, scale, 1.0f, scale);
+    Hu3DMtxRotYApply(&opDemoObj[index].u.pair.obj2->mtx, rot);
 }
 
-void func_8011361C_opening(omObjData *obj) {
+// Make a model float up and down.
+void opDemoHoverMain(omObjData *obj) {
     s8 index = obj->work[0];
     f32 step;
     f32 angle;
@@ -3838,23 +3969,24 @@ void func_8011361C_opening(omObjData *obj) {
     Vec pos1;
     Vec pos2;
 
-    step = 1.0f / D_80117388_opening[index].maxTime;
-    angle = step * 360.0f + D_80117388_opening[index].u.pair.angle;
+    step = 1.0f / opDemoObj[index].maxTime;
+    angle = step * 360.0f + opDemoObj[index].u.pair.angle;
     if (angle > 360.0f) {
         angle -= 360.0f;
     }
-    D_80117388_opening[index].u.pair.angle = angle;
-    offset = sindf(angle) * D_80117388_opening[index].u.pair.height;
-    HuVecCopy3F(&pos1, &D_80117388_opening[index].u.pair.pos);
+    opDemoObj[index].u.pair.angle = angle;
+    offset = sindf(angle) * opDemoObj[index].u.pair.height;
+    HuVecCopy3F(&pos1, &opDemoObj[index].u.pair.pos);
     pos1.y += offset;
-    HuVecCopy3F(&pos2, &D_80117388_opening[index].u.pair.pos);
+    HuVecCopy3F(&pos2, &opDemoObj[index].u.pair.pos);
     pos2.y = 0;
-    func_801134FC_opening(index, &pos1, &pos2, 1.0f, 0);
+    opDemoShadowPosSet(index, &pos1, &pos2, 1.0f, 0);
 }
 
-void func_8011373C_opening(omObjData *obj) {
+// Move a model along its path to its place.
+void opDemoFlyInMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 model = D_80117388_opening[index].u.pair.model;
+    s32 model = opDemoObj[index].u.pair.model;
     Vec start;
     Vec end;
     Vec pos;
@@ -3862,81 +3994,84 @@ void func_8011373C_opening(omObjData *obj) {
     Vec pos2;
     f32 t;
 
-    HuVecCopy3F(&start, &D_80117388_opening[index].u.pair.from);
-    HuVecCopy3F(&end, &D_80117388_opening[index].u.pair.pos);
-    t = 1.0f / D_80117388_opening[index].maxTime * D_80117388_opening[index].time;
+    HuVecCopy3F(&start, &opDemoObj[index].u.pair.from);
+    HuVecCopy3F(&end, &opDemoObj[index].u.pair.pos);
+    t = 1.0f / opDemoObj[index].maxTime * opDemoObj[index].time;
     HuVecCopyXYZ(&pos, t * (end.x - start.x) + start.x,
                  t * (end.y - start.y) + start.y + (0.25 - (t - 0.5f) * (t - 0.5f)) * 4.0 * 5.0 * 20.0,
                  t * (end.z - start.z) + start.z);
-    HuVecCopy3F(&start, &D_80117388_opening[index].u.pair.from);
+    HuVecCopy3F(&start, &opDemoObj[index].u.pair.from);
     opModelPosSet(model, 0.0f, 0.0f, 0.0f);
     HuVecCopyXYZ(&pos1, pos.x, pos.y, pos.z);
     HuVecCopyXYZ(&pos2, pos.x, 0.0f, pos.z);
-    func_801134FC_opening(index, &pos1, &pos2, t * 0.8 + 0.2f, 0.0f);
-    if (D_80117388_opening[index].time >= D_80117388_opening[index].maxTime) {
-        D_80117388_opening[index].time = 0;
-        obj->func = func_8011361C_opening;
+    opDemoShadowPosSet(index, &pos1, &pos2, t * 0.8 + 0.2f, 0.0f);
+    if (opDemoObj[index].time >= opDemoObj[index].maxTime) {
+        opDemoObj[index].time = 0;
+        obj->func = opDemoHoverMain;
     } else {
-        D_80117388_opening[index].time++;
+        opDemoObj[index].time++;
     }
 }
 
-void func_8011373C_opening(omObjData *obj);
+void opDemoFlyInMain(omObjData *obj);
 OpMtxObj *Hu3DModelObjGroupGet(s16 model, s32 arg1);
 
-void func_801139B0_opening(s32 index, s32 model, Vec *from, Vec *pos, s32 arg4, s32 arg5) {
+// Start a model flying to its place.
+void opDemoFlyInCreate(s32 index, s32 model, Vec *from, Vec *pos, s32 arg4, s32 arg5) {
     s16 modelId;
 
-    opDemoObjCreate(index, func_8011373C_opening);
-    D_80117388_opening[index].u.pair.model = model;
-    HuVecCopy3F(&D_80117388_opening[index].u.pair.from, from);
-    HuVecCopy3F(&D_80117388_opening[index].u.pair.pos, pos);
-    D_80117388_opening[index].u.pair.height = 12.0f;
-    D_80117388_opening[index].u.pair.angle = 0;
-    D_80117388_opening[index].time = 0;
-    D_80117388_opening[index].maxTime = 20;
+    opDemoObjCreate(index, opDemoFlyInMain);
+    opDemoObj[index].u.pair.model = model;
+    HuVecCopy3F(&opDemoObj[index].u.pair.from, from);
+    HuVecCopy3F(&opDemoObj[index].u.pair.pos, pos);
+    opDemoObj[index].u.pair.height = 12.0f;
+    opDemoObj[index].u.pair.angle = 0;
+    opDemoObj[index].time = 0;
+    opDemoObj[index].maxTime = 20;
     modelId = opModelIdGet(model);
-    D_80117388_opening[index].u.pair.obj1 = Hu3DModelObjGroupGet(modelId, arg4);
-    D_80117388_opening[index].u.pair.obj2 = Hu3DModelObjGroupGet(modelId, arg5);
-    func_8011373C_opening(D_80117388_opening[index].obj);
+    opDemoObj[index].u.pair.obj1 = Hu3DModelObjGroupGet(modelId, arg4);
+    opDemoObj[index].u.pair.obj2 = Hu3DModelObjGroupGet(modelId, arg5);
+    opDemoFlyInMain(opDemoObj[index].obj);
 }
 
-void func_80113AE8_opening(omObjData *obj) {
+// Let a model drift around its start point.
+void opDemoWanderMain(omObjData *obj) {
     Vec cur;
     Vec next;
     s8 index = obj->work[0];
-    s32 model = D_80117388_opening[index].u.move.model;
-    s32 time = D_80117388_opening[index].time;
-    f32 angleX = D_80117388_opening[index].u.move.unk28.x;
-    f32 angleY = D_80117388_opening[index].u.move.unk28.y;
-    f32 angleZ = D_80117388_opening[index].u.move.unk28.z;
+    s32 model = opDemoObj[index].u.move.model;
+    s32 time = opDemoObj[index].time;
+    f32 angleX = opDemoObj[index].u.move.unk28.x;
+    f32 angleY = opDemoObj[index].u.move.unk28.y;
+    f32 angleZ = opDemoObj[index].u.move.unk28.z;
 
-    cur.x = sindf(angleX) * 65.0f + D_80117388_opening[index].u.move.start.x;
-    cur.y = (sindf(angleY) + 1.0f) * 20.0f + D_80117388_opening[index].u.move.start.y;
-    cur.z = cosdf(angleZ) * 11.0f + D_80117388_opening[index].u.move.start.z;
+    cur.x = sindf(angleX) * 65.0f + opDemoObj[index].u.move.start.x;
+    cur.y = (sindf(angleY) + 1.0f) * 20.0f + opDemoObj[index].u.move.start.y;
+    cur.z = cosdf(angleZ) * 11.0f + opDemoObj[index].u.move.start.z;
     angleX = (angleX + 1.45f < 360.0f) ? angleX + 1.45f : angleX - 360.0f + 1.45f;
     angleY = (angleY + 13.99f < 360.0f) ? angleY + 13.99f : angleY - 360.0f + 13.99f;
     angleZ = (angleZ + 0.8f < 360.0f) ? angleZ + 0.8f : angleZ - 360.0f + 0.8f;
-    next.x = D_80117388_opening[index].u.move.start.x + sindf(angleX) * 65.0f;
-    next.y = (sindf(angleY) + 1.0f) * 20.0f + D_80117388_opening[index].u.move.start.y;
-    next.z = cosdf(angleZ) * 11.0f + D_80117388_opening[index].u.move.start.z;
+    next.x = opDemoObj[index].u.move.start.x + sindf(angleX) * 65.0f;
+    next.y = (sindf(angleY) + 1.0f) * 20.0f + opDemoObj[index].u.move.start.y;
+    next.z = cosdf(angleZ) * 11.0f + opDemoObj[index].u.move.start.z;
     opModelPosSet(model, next.x, next.y, next.z);
-    opModelRotSet(model, 0.0f, func_80111164_opening(cur.x, cur.z, next.x, next.z), 0.0f);
+    opModelRotSet(model, 0.0f, opAngleGet(cur.x, cur.z, next.x, next.z), 0.0f);
     time++;
     if (time > 256) {
         time = 0;
     }
-    D_80117388_opening[index].time = time;
-    D_80117388_opening[index].u.move.unk28.x = angleX + (rand8() & 7) * 0.3f;
-    D_80117388_opening[index].u.move.unk28.y = angleY + (rand8() & 3) * 0.3f;
-    D_80117388_opening[index].u.move.unk28.z = angleZ;
+    opDemoObj[index].time = time;
+    opDemoObj[index].u.move.unk28.x = angleX + (rand8() & 7) * 0.3f;
+    opDemoObj[index].u.move.unk28.y = angleY + (rand8() & 3) * 0.3f;
+    opDemoObj[index].u.move.unk28.z = angleZ;
 }
 
-void func_80113E8C_opening(omObjData *obj) {
+// Move a drifting model to its end point.
+void opDemoFlyOutMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 model = D_80117388_opening[index].u.move.model;
-    s32 time = D_80117388_opening[index].time;
-    f32 t = 1.0f / D_80117388_opening[index].maxTime * D_80117388_opening[index].time;
+    s32 model = opDemoObj[index].u.move.model;
+    s32 time = opDemoObj[index].time;
+    f32 t = 1.0f / opDemoObj[index].maxTime * opDemoObj[index].time;
     Vec start;
     Vec end;
     Vec pos;
@@ -3946,89 +4081,94 @@ void func_80113E8C_opening(omObjData *obj) {
 
     time++;
     if (t < 1.0f) {
-        HuVecCopyXYZ(&start, D_80117388_opening[index].u.move.start.x, D_80117388_opening[index].u.move.start.y, D_80117388_opening[index].u.move.start.z);
-        HuVecCopyXYZ(&end, D_80117388_opening[index].u.move.end.x, D_80117388_opening[index].u.move.end.y, D_80117388_opening[index].u.move.end.z);
-        a = D_80117388_opening[index].u.move.unk28.x;
-        angle = D_80117388_opening[index].u.move.unk28.y;
-        c = D_80117388_opening[index].u.move.unk28.z;
+        HuVecCopyXYZ(&start, opDemoObj[index].u.move.start.x, opDemoObj[index].u.move.start.y, opDemoObj[index].u.move.start.z);
+        HuVecCopyXYZ(&end, opDemoObj[index].u.move.end.x, opDemoObj[index].u.move.end.y, opDemoObj[index].u.move.end.z);
+        a = opDemoObj[index].u.move.unk28.x;
+        angle = opDemoObj[index].u.move.unk28.y;
+        c = opDemoObj[index].u.move.unk28.z;
         pos.x = (end.x - start.x) * t + start.x;
         pos.y = (end.y - start.y) * t + start.y;
         pos.z = (end.z - start.z) * t + start.z;
         angle = (angle + 13.99f < 360.0f) ? angle + 13.99f : angle - 360.0f + 13.99f;
         pos.y += (sindf(angle) + 1.0f) * 20.0f;
         opModelPosSet(model, pos.x, pos.y, pos.z);
-        opModelRotSet(model, 0.0f, func_80111164_opening(pos.x, pos.z, end.x, end.z), 0.0f);
-        D_80117388_opening[index].time = time;
-        D_80117388_opening[index].u.move.unk28.x = a;
-        D_80117388_opening[index].u.move.unk28.y = angle;
-        D_80117388_opening[index].u.move.unk28.z = c;
+        opModelRotSet(model, 0.0f, opAngleGet(pos.x, pos.z, end.x, end.z), 0.0f);
+        opDemoObj[index].time = time;
+        opDemoObj[index].u.move.unk28.x = a;
+        opDemoObj[index].u.move.unk28.y = angle;
+        opDemoObj[index].u.move.unk28.z = c;
     } else {
         opDemoObjKill(index);
     }
-    D_80117388_opening[index].time = time;
+    opDemoObj[index].time = time;
 }
 
-void func_80113E8C_opening(omObjData *obj);
+void opDemoFlyOutMain(omObjData *obj);
 
-void func_80114150_opening(s32 index, f32 x, f32 y, f32 z, s32 maxTime) {
+// Send a drifting model toward a new point.
+void opDemoFlyOutStart(s32 index, f32 x, f32 y, f32 z, s32 maxTime) {
     Vec pos;
 
-    opModelPosGet(D_80117388_opening[index].u.model, &pos.x, &pos.y, &pos.z);
-    HuVecCopy3F(&D_80117388_opening[index].u.move.start, &pos);
-    HuVecCopyXYZ(&D_80117388_opening[index].u.move.end, x, y, z);
-    D_80117388_opening[index].u.move.unk28.x = 0;
-    D_80117388_opening[index].u.move.unk28.y = 0;
-    D_80117388_opening[index].u.move.unk28.z = 0;
-    D_80117388_opening[index].obj->func = func_80113E8C_opening;
-    D_80117388_opening[index].time = 0;
-    D_80117388_opening[index].maxTime = maxTime;
+    opModelPosGet(opDemoObj[index].u.model, &pos.x, &pos.y, &pos.z);
+    HuVecCopy3F(&opDemoObj[index].u.move.start, &pos);
+    HuVecCopyXYZ(&opDemoObj[index].u.move.end, x, y, z);
+    opDemoObj[index].u.move.unk28.x = 0;
+    opDemoObj[index].u.move.unk28.y = 0;
+    opDemoObj[index].u.move.unk28.z = 0;
+    opDemoObj[index].obj->func = opDemoFlyOutMain;
+    opDemoObj[index].time = 0;
+    opDemoObj[index].maxTime = maxTime;
 }
 
-void func_80113AE8_opening(omObjData *obj);
+void opDemoWanderMain(omObjData *obj);
 
-void func_80114250_opening(s32 index, s32 model, f32 x, f32 y, f32 z) {
-    opDemoObjCreate(index, func_80113AE8_opening);
-    D_80117388_opening[index].time = 0;
-    D_80117388_opening[index].maxTime = 20;
-    D_80117388_opening[index].u.move.model = model;
-    D_80117388_opening[index].u.move.unk28.x = D_80117388_opening[index].u.move.unk28.y =
-        D_80117388_opening[index].u.move.unk28.z = 0.0f;
-    D_80117388_opening[index].u.move.unk28.x = rand8();
-    D_80117388_opening[index].u.move.unk28.y = rand8();
-    D_80117388_opening[index].u.move.start.x = x;
-    D_80117388_opening[index].u.move.start.y = y;
-    D_80117388_opening[index].u.move.start.z = z;
-    func_80113AE8_opening(D_80117388_opening[index].obj);
+// Start a model drifting.
+void opDemoWanderCreate(s32 index, s32 model, f32 x, f32 y, f32 z) {
+    opDemoObjCreate(index, opDemoWanderMain);
+    opDemoObj[index].time = 0;
+    opDemoObj[index].maxTime = 20;
+    opDemoObj[index].u.move.model = model;
+    opDemoObj[index].u.move.unk28.x = opDemoObj[index].u.move.unk28.y =
+        opDemoObj[index].u.move.unk28.z = 0.0f;
+    opDemoObj[index].u.move.unk28.x = rand8();
+    opDemoObj[index].u.move.unk28.y = rand8();
+    opDemoObj[index].u.move.start.x = x;
+    opDemoObj[index].u.move.start.y = y;
+    opDemoObj[index].u.move.start.z = z;
+    opDemoWanderMain(opDemoObj[index].obj);
 }
 
-extern Gfx D_80114BE8_opening[];
+extern Gfx opWipeDL[];
 
+// Draw the fade rectangle.
 void opWipeDraw(Gfx **gfx, s32 arg1, s32 arg2) {
-    if (D_80117388_opening[15].u.color[3] != 0) {
-        gSPDisplayList((*gfx)++, D_80114BE8_opening);
+    if (opDemoObj[15].u.color[3] != 0) {
+        gSPDisplayList((*gfx)++, opWipeDL);
         gDPSetRenderMode((*gfx)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
         gDPSetCombineMode((*gfx)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
-        gDPSetPrimColor((*gfx)++, 0, 0, D_80117388_opening[15].u.color[0], D_80117388_opening[15].u.color[1],
-                        D_80117388_opening[15].u.color[2], D_80117388_opening[15].u.color[3]);
+        gDPSetPrimColor((*gfx)++, 0, 0, opDemoObj[15].u.color[0], opDemoObj[15].u.color[1],
+                        opDemoObj[15].u.color[2], opDemoObj[15].u.color[3]);
         gDPFillRectangle((*gfx)++, 0, 0, 320, 240);
     }
 }
 
+// Set the color of the fade.
 void opWipeColorSet(s32 index, u8 r, u8 g, u8 b, u8 a) {
-    D_80117388_opening[index].u.color[0] = r;
-    D_80117388_opening[index].u.color[2] = b;
-    D_80117388_opening[index].u.color[1] = g;
-    D_80117388_opening[index].u.color[3] = a;
+    opDemoObj[index].u.color[0] = r;
+    opDemoObj[index].u.color[2] = b;
+    opDemoObj[index].u.color[1] = g;
+    opDemoObj[index].u.color[3] = a;
 }
 
 void opWipeKill(s32 index);
+// Fade in, then remove the fade.
 void opWipeInMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 time = D_80117388_opening[index].time;
-    s32 maxTime = D_80117388_opening[index].maxTime;
-    u8 r = D_80117388_opening[index].u.color[0];
-    u8 g = D_80117388_opening[index].u.color[2];
-    u8 b = D_80117388_opening[index].u.color[1];
+    s32 time = opDemoObj[index].time;
+    s32 maxTime = opDemoObj[index].maxTime;
+    u8 r = opDemoObj[index].u.color[0];
+    u8 g = opDemoObj[index].u.color[2];
+    u8 b = opDemoObj[index].u.color[1];
     f32 t;
 
     if (time >= maxTime) {
@@ -4036,32 +4176,34 @@ void opWipeInMain(omObjData *obj) {
         opWipeKill(index);
     } else {
         t = 1.0f / maxTime * (maxTime - time);
-        D_80117388_opening[index].time++;
+        opDemoObj[index].time++;
     }
     opWipeColorSet(index, r, g, b, t * 255.0f);
 }
 
+// Fade out.
 void opWipeOutMain(omObjData *obj) {
     s8 index = obj->work[0];
-    s32 time = D_80117388_opening[index].time;
-    s32 maxTime = D_80117388_opening[index].maxTime;
-    u8 r = D_80117388_opening[index].u.color[0];
-    u8 g = D_80117388_opening[index].u.color[2];
-    u8 b = D_80117388_opening[index].u.color[1];
+    s32 time = opDemoObj[index].time;
+    s32 maxTime = opDemoObj[index].maxTime;
+    u8 r = opDemoObj[index].u.color[0];
+    u8 g = opDemoObj[index].u.color[2];
+    u8 b = opDemoObj[index].u.color[1];
     f32 t;
 
     if (time >= maxTime) {
         t = 1.0f;
     } else {
         t = 1.0f / maxTime * time;
-        D_80117388_opening[index].time++;
+        opDemoObj[index].time++;
     }
     opWipeColorSet(index, r, g, b, t * 255.0f);
 }
 
+// Remove the fade.
 void opWipeKill(s32 index) {
-    if (D_80117388_opening[index].obj != NULL) {
-        Hu3DModelKill(D_80117388_opening[index].u.eff.sprite);
+    if (opDemoObj[index].obj != NULL) {
+        Hu3DModelKill(opDemoObj[index].u.eff.sprite);
         opDemoObjKill(index);
     }
 }
@@ -4070,39 +4212,44 @@ void opWipeInMain(omObjData *obj);
 void opDemoObjCreate(s32 index, void (*func)(omObjData *));
 void opWipeDraw(Gfx **gfx, s32 arg1, s32 arg2);
 
+// Start a fade in.
 void opWipeInCreate(s32 index, s32 maxTime) {
     opWipeKill(index);
     opDemoObjCreate(index, opWipeInMain);
-    D_80117388_opening[index].u.eff.sprite = Hu3DHookFuncCreate(0, opWipeDraw, 6);
+    opDemoObj[index].u.eff.sprite = Hu3DHookFuncCreate(0, opWipeDraw, 6);
     opWipeColorSet(index, 0, 0, 0, 255);
-    D_80117388_opening[index].time = 0;
-    D_80117388_opening[index].maxTime = maxTime;
+    opDemoObj[index].time = 0;
+    opDemoObj[index].maxTime = maxTime;
 }
 
 void opWipeOutMain(omObjData *obj);
 void opDemoObjCreate(s32 index, void (*func)(omObjData *));
 void opWipeDraw(Gfx **gfx, s32 arg1, s32 arg2);
 
+// Start a fade out.
 void opWipeOutCreate(s32 index, s32 maxTime) {
     opWipeKill(index);
     opDemoObjCreate(index, opWipeOutMain);
-    D_80117388_opening[index].u.eff.sprite = Hu3DHookFuncCreate(0, opWipeDraw, 6);
+    opDemoObj[index].u.eff.sprite = Hu3DHookFuncCreate(0, opWipeDraw, 6);
     opWipeColorSet(index, 0, 0, 0, 255);
-    D_80117388_opening[index].time = 0;
-    D_80117388_opening[index].maxTime = maxTime;
+    opDemoObj[index].time = 0;
+    opDemoObj[index].maxTime = maxTime;
 }
 
+// Start a fade in from white.
 void opWipeWhiteInCreate(s32 arg0, s32 arg1) {
     opWipeInCreate(arg0, arg1);
     opWipeColorSet(arg0, 255, 255, 255, 255);
 }
 
+// Start a fade out to white.
 void opWipeWhiteOutCreate(s32 arg0, s32 arg1) {
     opWipeOutCreate(arg0, arg1);
     opWipeColorSet(arg0, 255, 255, 255, 255);
 }
 
-void func_801149A4_opening(s32 index) {
+// Free the two animations loaded in a slot.
+void opAnimSlotKill(s32 index) {
     if (D_800D20B8_main[index].id != 0xFF) {
         HmfAnimKill(D_800D20B8_main[index].id);
         HmfAnimKill(D_800D5570_main[index].id);
@@ -4110,40 +4257,45 @@ void func_801149A4_opening(s32 index) {
     }
 }
 
+// Wait a number of frames.
 void opSleep(s32 arg0) {
     HuPrcSleep(arg0);
 }
 
+// Create the controller error picture if a controller is missing.
 void opContErrorCreate(void) {
     if (GWContErrorGet() == 0) {
-        D_80117750_opening.sprite = espFileLoad(0x100005);
-        D_80117750_opening.esprite = InitEspriteSlot(D_80117750_opening.sprite, 0, 1);
-        espPosSet(D_80117750_opening.esprite, 160, 168);
-        espPriSet(D_80117750_opening.esprite, 0);
-        espDispOff(D_80117750_opening.esprite);
+        opContErrorEsp.sprite = espFileLoad(0x100005);
+        opContErrorEsp.esprite = InitEspriteSlot(opContErrorEsp.sprite, 0, 1);
+        espPosSet(opContErrorEsp.esprite, 160, 168);
+        espPriSet(opContErrorEsp.esprite, 0);
+        espDispOff(opContErrorEsp.esprite);
     }
 }
 
+// Show the controller error picture.
 void opContErrorDispOn(void) {
     if (GWContErrorGet() == 0) {
-        espDispOn(D_80117750_opening.esprite);
+        espDispOn(opContErrorEsp.esprite);
     }
 }
 
+// Hide the controller error picture.
 void opContErrorDispOff(void) {
     if (GWContErrorGet() == 0) {
-        espDispOff(D_80117750_opening.esprite);
+        espDispOff(opContErrorEsp.esprite);
     }
 }
 
-extern u16 D_80117752_opening;
+extern u16 opContErrorEspId;
 
+// Free the controller error picture.
 void opContErrorKill(void) {
     u16 *id;
     s16 *spr;
 
     if (GWContErrorGet() == 0) {
-        id = &D_80117752_opening;
+        id = &opContErrorEspId;
         spr = (s16 *)id - 1;
         espKill(*id);
         HuSprKill(*spr);

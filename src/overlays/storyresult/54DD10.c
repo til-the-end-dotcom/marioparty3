@@ -241,12 +241,12 @@ void storyResult_RandUpdate(void) {
 }
 
 // Random number from 0 to max - 1.
-u32 storyResult_RandMod(u32 arg0) {
+u32 storyResult_RandMod(u32 max) {
     s32 next;
 
     next = storyResult_RandStep(storyResult_RandSeed);
     storyResult_RandSeed = next;
-    return (u32)(next & 0x7FFFFFFF) % arg0;
+    return (u32)(next & 0x7FFFFFFF) % max;
 }
 
 

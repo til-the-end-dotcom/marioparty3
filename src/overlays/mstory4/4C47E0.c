@@ -532,9 +532,9 @@ void mstory4_PathEvalWaluigi(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory4_PathFreeWaluigi(UnkBufferHeader *arg0) {
-    HuMemFree(arg0->unk_0C);
-    HuMemFree(arg0);
+void mstory4_PathFreeWaluigi(UnkBufferHeader *path) {
+    HuMemFree(path->unk_0C);
+    HuMemFree(path);
 }
 
 // Start the processes of the Waluigi scene.
@@ -857,14 +857,14 @@ void mstory4_PlayerStep2Waluigi(omObjData *obj) {
 }
 
 // The player's character turns to a set angle.
-void mstory4_PlayerStep3Waluigi(omObjData *arg0) {
-    mstory4_ObjRotTo(arg0, &mstory4_PlayerRotWaluigi6, 10);
+void mstory4_PlayerStep3Waluigi(omObjData *obj) {
+    mstory4_ObjRotTo(obj, &mstory4_PlayerRotWaluigi6, 10);
     mstory4_PlayerStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
 // The player's character turns to a second set angle.
-void mstory4_PlayerStep4Waluigi(omObjData *arg0) {
-    mstory4_ObjRotTo(arg0, &mstory4_PlayerRotWaluigi7, 10);
+void mstory4_PlayerStep4Waluigi(omObjData *obj) {
+    mstory4_ObjRotTo(obj, &mstory4_PlayerRotWaluigi7, 10);
     mstory4_PlayerStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
@@ -978,11 +978,11 @@ void mstory4_TumbleStep1Waluigi(omObjData *obj) {
 }
 
 // Tumble turns, moves away and is hidden.
-void mstory4_TumbleStep2Waluigi(omObjData *arg0) {
-    mstory4_ObjRotTo(arg0, &mstory4_TumbleRotWaluigi10, 10);
-    mstory4_ObjMoveTo(arg0, &mstory4_TumblePosWaluigi3, 50);
-    Hu3DModelAttrChange(arg0->model[1], 4, 4);
-    Hu3DModelAttrChange(arg0->model[2], 4, 4);
+void mstory4_TumbleStep2Waluigi(omObjData *obj) {
+    mstory4_ObjRotTo(obj, &mstory4_TumbleRotWaluigi10, 10);
+    mstory4_ObjMoveTo(obj, &mstory4_TumblePosWaluigi3, 50);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
     mstory4_TumbleStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
@@ -1198,8 +1198,8 @@ void mstory4_StarStep1Waluigi(omObjData *obj) {
 }
 
 // The Millennium Star turns to a new angle.
-void mstory4_StarStep2Waluigi(omObjData *arg0) {
-    mstory4_ObjRotTo(arg0, &mstory4_StarRotWaluigi2, 20);
+void mstory4_StarStep2Waluigi(omObjData *obj) {
+    mstory4_ObjRotTo(obj, &mstory4_StarRotWaluigi2, 20);
     mstory4_StarStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
@@ -1333,15 +1333,15 @@ void mstory4_StampStep1Waluigi(omObjData *obj) {
 }
 
 // Turn one character toward another.
-void mstory4_ObjFaceWaluigi(omObjData *arg0, omObjData *arg1) {
+void mstory4_ObjFaceWaluigi(omObjData *obj, omObjData *target) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
     Vec diff;
     s32 i;
 
-    models[0] = arg0->model[1];
-    models[1] = arg1->model[1];
+    models[0] = obj->model[1];
+    models[1] = target->model[1];
     for (i = 0; i < 2; i++) {
         pos[i].x = HmfModelData[models[i]].pos.x;
         pos[i].y = HmfModelData[models[i]].pos.y;
@@ -1358,16 +1358,16 @@ void mstory4_ObjFaceWaluigi(omObjData *arg0, omObjData *arg1) {
 }
 
 // Start a character voice.
-void mstory4_VoiceStartWaluigi(s32 arg0, s32 arg1) {
-    if (mstory4_VoiceWaluigi[arg0].active == 0) {
-        mstory4_VoiceWaluigi[arg0].active = 1;
-        *(s32 *)mstory4_VoiceWaluigi[arg0].unk04 = arg1;
-        switch (arg0) {
+void mstory4_VoiceStartWaluigi(s32 voiceNo, s32 seId) {
+    if (mstory4_VoiceWaluigi[voiceNo].active == 0) {
+        mstory4_VoiceWaluigi[voiceNo].active = 1;
+        *(s32 *)mstory4_VoiceWaluigi[voiceNo].unk04 = seId;
+        switch (voiceNo) {
             case 0:
-                *(s32 *)&mstory4_VoiceWaluigi[arg0].unk04[4] = CharFXPlay(arg1, GwStory.unk1);
+                *(s32 *)&mstory4_VoiceWaluigi[voiceNo].unk04[4] = CharFXPlay(seId, GwStory.unk1);
                 break;
             case 2:
-                *(s32 *)&mstory4_VoiceWaluigi[arg0].unk04[4] = CharFXPlay(arg1, 6);
+                *(s32 *)&mstory4_VoiceWaluigi[voiceNo].unk04[4] = CharFXPlay(seId, 6);
                 break;
         }
     }

@@ -69,15 +69,15 @@ typedef struct SplinePath {
 struct UnkBufferHeader;
 extern Vec mstory2_ScriptMainDKPathPoints[];
 extern Vec mstory2_ScriptMainDKPathPoints2[];
-extern Vec D_8011BC08_mstory2;
-extern Vec D_8011BC14_mstory2;
-extern Vec D_8011BC20_mstory2;
-extern Vec D_8011BC2C_mstory2;
-extern Vec D_8011BC5C_mstory2;
-extern Vec D_8011BC68_mstory2;
-extern Vec D_8011BC74_mstory2;
+extern Vec mstory2_Rot1;
+extern Vec mstory2_Rot2;
+extern Vec mstory2_Rot3;
+extern Vec mstory2_Rot4;
+extern Vec mstory2_Rot5;
+extern Vec mstory2_Rot6;
+extern Vec mstory2_Rot7;
 extern s16 mstory2_ScriptFaceAnimDK[];
-extern s16 D_8011C904_mstory2;
+extern s16 mstory2_ScriptFaceAnimIdDK;
 extern s16 mstory2_ScriptFaceSlotDK;
 extern u8 mstory2_RivalVoiceChrDK;
 void HuParticleFlagSet(s16, s32, s32);
@@ -116,15 +116,15 @@ typedef struct MStory2Cast {
 } MStory2Cast; // sizeof 0x14
 extern Vec mstory2_ScriptMainYoshiPathPoints[];
 extern Vec mstory2_ScriptMainYoshiPathPoints2[];
-extern Vec D_8011BAE8_mstory2;
-extern Vec D_8011BAF4_mstory2;
-extern Vec D_8011BB00_mstory2;
-extern Vec D_8011BB0C_mstory2;
-extern Vec D_8011BB3C_mstory2;
-extern Vec D_8011BB48_mstory2;
-extern Vec D_8011BB54_mstory2;
+extern Vec mstory2_RotYoshi1;
+extern Vec mstory2_RotYoshi2;
+extern Vec mstory2_RotYoshi3;
+extern Vec mstory2_RotYoshi4;
+extern Vec mstory2_RotYoshi5;
+extern Vec mstory2_RotYoshi6;
+extern Vec mstory2_RotYoshi7;
 extern s16 mstory2_ScriptFaceAnimYoshi[];
-extern s16 D_8011C824_mstory2;
+extern s16 mstory2_ScriptFaceAnimIdYoshi;
 extern s16 mstory2_ScriptFaceSlotYoshi;
 extern u8 mstory2_RivalVoiceChrYoshi;
 struct UnkBufferHeader *mstory2_PathCreateSceneWario(Vec *, s16);
@@ -233,7 +233,7 @@ extern struct {
     s32 unk8;
     s32 unkC;
 } mstory2_StarActorWario;
-extern s16 D_8011C748_mstory2;
+extern s16 mstory2_StarFloatStopFWario;
 
 extern struct {
     omObjData *obj;
@@ -241,7 +241,7 @@ extern struct {
     s32 unk8;
     s32 unkC;
 } mstory2_StarActorYoshi;
-extern s16 D_8011C828_mstory2;
+extern s16 mstory2_StarFloatStopFYoshi;
 
 extern struct {
     omObjData *obj;
@@ -249,10 +249,10 @@ extern struct {
     s32 unk8;
     s32 unkC;
 } mstory2_StarActorDK;
-extern s16 D_8011C908_mstory2;
+extern s16 mstory2_StarFloatStopFDK;
 
 extern omObjData *mstory2_StarActorPeach;
-extern s16 D_8011C9E8_mstory2;
+extern s16 mstory2_StarFloatStopFPeach;
 
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
@@ -375,7 +375,7 @@ void mstory2_PlayerOrderMake(void) {
 
 extern const s32 mstory2_OpponentFlags[];
 extern void (*const mstory2_SceneFuncs[])(void);
-extern s16 D_8011B944_mstory2;
+extern s16 mstory2_DebugEnabledF;
 extern s16 mstory2_ControllerNo;
 void mstory2_MainUpdate(omObjData *obj);
 void mstory2_ExitWatch();
@@ -396,7 +396,7 @@ void mstory2_SceneSetup(void) {
     mstory2_TransitionCreate();
     if (mstory2_PlayerCoins != 0) {
         if (_CheckFlag(mstory2_OpponentFlags[mstory2_PlayerCoins]) != 0) {
-            D_8011B944_mstory2 = 1;
+            mstory2_DebugEnabledF = 1;
         } else {
             _SetFlag(mstory2_OpponentFlags[mstory2_PlayerCoins]);
         }
@@ -440,7 +440,7 @@ void mstory2_MainUpdate(omObjData *obj) {
             }
             break;
         case 2:
-            if (mstory2_PlayerCoins != 0 && D_8011B944_mstory2 == 1 && (D_800D5558_main[mstory2_ControllerNo] & 0x1000)) {
+            if (mstory2_PlayerCoins != 0 && mstory2_DebugEnabledF == 1 && (D_800D5558_main[mstory2_ControllerNo] & 0x1000)) {
                 next++;
             }
             break;
@@ -600,8 +600,8 @@ void mstory2_TransitionCreate(void) {
 }
 
 // Start the picture that points out one of the places.
-void mstory2_MapShowStart(s32 arg0) {
-    mstory2_MapShowPlace = arg0;
+void mstory2_MapShowStart(s32 place) {
+    mstory2_MapShowPlace = place;
     mstory2_MapShowDoneF = 0;
     omAddPrcObj(mstory2_MapShowProc, 0x1000, 0x800, 0);
 }
@@ -771,8 +771,8 @@ void mstory2_ModelFaceSet(s16 model, s16 index, s16 motion) {
 }
 
 // Move a character to a point.
-void mstory2_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2) {
-    mstory2_ObjMoveToEx(arg0, arg1, arg2, 1);
+void mstory2_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames) {
+    mstory2_ObjMoveToEx(obj, goal, frames, 1);
 }
 
 // Move a character to a point, with a flag.
@@ -816,23 +816,23 @@ void mstory2_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
 }
 
 // Move a character to a point.
-void mstory2_ObjMoveToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+void mstory2_ObjMoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory2_ObjMoveTo(arg0, &pos, arg4);
+    mstory2_ObjMoveTo(obj, &pos, frames);
 }
 
 // Move a character to a point, with a flag.
-void mstory2_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5) {
+void mstory2_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory2_ObjMoveToEx(obj, &pos, arg4, arg5);
+    mstory2_ObjMoveToEx(obj, &pos, frames, turn);
 }
 
 // Turn a character to a rotation.
@@ -863,13 +863,13 @@ void mstory2_ObjRotTo(omObjData *obj, Vec *rot, s32 frames) {
 }
 
 // Turn a character to a rotation.
-void mstory2_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+void mstory2_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory2_ObjRotTo(arg0, &pos, arg4);
+    mstory2_ObjRotTo(obj, &pos, frames);
 }
 
 // Wait for a motion to finish.

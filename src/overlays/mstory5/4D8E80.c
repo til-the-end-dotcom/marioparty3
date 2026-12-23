@@ -115,11 +115,11 @@ extern void (*mstory5_StarStepFuncPeach)(void);
 extern void (*mstory5_TumbleStepFuncMario)();
 s32 mstory5_MotionEndCheck(s16 model);
 extern s16 mstory5_TumbleFaceSlotPeach;
-extern s16 D_801154EE_mstory5;
+extern s16 mstory5_TumbleFaceAnimIdPeach_3;
 extern void (*mstory5_TumbleStepFuncPeach)(void);
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 void espAttrSet(u16, u16);
-extern s32 D_80114824_mstory5;
+extern s32 mstory5_StarFloatFPeach;
 extern struct {
     omObjData *obj;
     void (*func)();
@@ -133,7 +133,7 @@ extern Vec mstory5_CameraPos;
 extern Vec mstory5_CameraTarget;
 extern Vec mstory5_CameraUp;
 extern HmfModel *HmfModelData;
-extern s32 D_801151B4_mstory5;
+extern s32 mstory5_ControllerNo;
 typedef struct MStory5Actor {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(omObjData *);
@@ -142,13 +142,13 @@ typedef struct MStory5Actor {
 } MStory5Actor;
 extern MStory5Actor mstory5_ScriptAActorMario;
 extern MStory5Actor mstory5_ScriptBActorMario;
-extern s32 D_80115258_mstory5[];
+extern s32 mstory5_SceneFlags[];
 extern void (*mstory5_ScriptAStepFuncMario)(void);
-extern s8 D_80114738_mstory5;
+extern s8 mstory5_ExitStartedF;
 void SLSaveCommon(s32);
 extern void (*mstory5_DaisyStepFuncMario)(void);
 extern void (*mstory5_ScriptBStepFuncMario)(void);
-extern s32 D_80114734_mstory5;
+extern s32 mstory5_DebugEnabledF;
 void mstory5_MainUpdate(omObjData *obj);
 void mstory5_ExitWatch(omObjData *obj);
 void mstory5_TransitionCreate(void);
@@ -220,7 +220,7 @@ void mstory5_ScriptStepMario6(omObjData *obj);
 void mstory5_VoiceStartMario(s32, s32);
 void mstory5_VoiceStopMario(s32);
 void mstory5_StampFaceMario1(s32 arg0);
-extern s16 D_80115386_mstory5[];
+extern s16 mstory5_PlayerFaceMotionMario[];
 extern struct {
     omObjData *obj;
     void (*func)();
@@ -230,12 +230,12 @@ extern struct {
 extern Vec mstory5_TumblePosMario;
 extern Vec mstory5_TumbleStartPosMario;
 extern s32 mstory5_TumbleFaceAnimMario[4];
-extern s16 D_80115372_mstory5;
+extern s16 mstory5_TumbleFaceAnimIdMario_1;
 extern s16 mstory5_TumbleFaceSlotMario;
 s16 HuAnimDataRead(void *);
 void HmfAnimFlagSet(s16, s32, s32);
 void mstory5_TumbleIdleMario1(void);
-extern s16 D_80115376_mstory5;
+extern s16 mstory5_TumbleFaceAnimIdMario_2;
 void mstory5_StampStepMario1(omObjData *);
 extern Vec mstory5_TumbleStepMario1Dest;
 extern Vec mstory5_TumbleStepMario1Rot2;
@@ -252,8 +252,8 @@ void mstory5_StarStepMario6();
 void mstory5_PlayerStepMario3();
 void mstory5_PlayerStepMario1();
 void mstory5_IdleStepMario();
-extern s16 D_8011537A_mstory5;
-extern s16 D_80114770_mstory5;
+extern s16 mstory5_TumbleFaceAnimIdMario_3;
+extern s16 mstory5_StarFloatStopFMario;
 extern Vec mstory5_TumbleStepMario4Rot;
 extern Vec mstory5_TumbleStepMario4Rot2;
 extern Vec mstory5_TumbleStepMario4Rot3;
@@ -263,7 +263,7 @@ extern Vec mstory5_TumbleStepMario4Dest;
 extern Vec mstory5_TumbleStepMario4Dest2;
 extern Vec mstory5_TumbleStepMario4Dest3;
 extern Vec mstory5_TumbleStepMario4Dest4;
-extern s16 D_8011537E_mstory5;
+extern s16 mstory5_TumbleFaceAnimIdMario_4;
 void mstory5_StampStepMario2();
 void mstory5_ScriptStepMario2();
 void mstory5_ScriptStepMario7(void);
@@ -326,7 +326,7 @@ extern Vec mstory5_BabyBowserCopyStartPosMario;
 void mstory5_BabyBowserCopyIdleMario1();
 extern Vec mstory5_StarPosMario;
 extern Vec mstory5_StarStartPosMario;
-extern s32 D_80114774_mstory5;
+extern s32 mstory5_StarFloatFMario;
 void mstory5_StarIdleMario1();
 void Hu3DModelObjReplace(s16, char *, s16, char *);
 typedef struct MStory5F3 {
@@ -343,13 +343,13 @@ extern struct {
 extern Vec mstory5_StampPosMario;
 extern Vec mstory5_StampStartPosMario;
 extern s32 mstory5_StampFilesMario[];
-extern s16 D_80115366_mstory5;
+extern s16 mstory5_CameraModelMario;
 void mstory5_StampIdleMario1();
 extern Vec mstory5_StampStepMarioPathPoints2[];
 extern Vec mstory5_StampStepMarioPathPoints3[];
 void mstory5_ObjJump(omObjData *, f32, s32);
 void mstory5_ScriptStepMario5(void);
-extern s16 D_80115384_mstory5;
+extern s16 mstory5_PlayerFaceMotionLastMario;
 void HuCharTexAnimStart(s16, s16, s16, s16);
 extern Vec mstory5_ScriptStepMario7Dest;
 extern Vec mstory5_ScriptStepMario8Dest;
@@ -737,8 +737,8 @@ void mstory5_BowserStepPeach1(omObjData *obj);
 void mstory5_StarStepPeach1(omObjData *obj);
 void mstory5_VoiceStartPeach(s32, s32);
 void mstory5_VoiceStopPeach(s32);
-extern s16 D_801154DA_mstory5;
-extern s16 D_801154E0_mstory5[];
+extern s16 mstory5_CameraModelPeach;
+extern s16 mstory5_PlayerFaceMotionPeach[];
 
 // The long middle of the Peach scene, led by the player's character: it moves between set spots,
 // turns, plays motions and sounds, and carries on the conversation.
@@ -756,7 +756,7 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
     static const Vec mstory5_PlayerStepPeach1Rot5 = { 0.0f, 20.0f, 0.0f };
     static const Vec mstory5_PlayerStepPeach1Rot6 = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory5_PlayerStepPeach1Rot7 = { 0.0f, -26.565f, 0.0f };
-    static const char D_80114E9C_mstory5[] = "item_hook";
+    static const char mstory5_ItemHookName[] = "item_hook";
     omObjData *obj1;
     s16 model;
     s32 se;
@@ -773,7 +773,7 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
     HuPrcSleep(10);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0x4000);
-    Hu3DModelHookSet(obj->model[3], model, (char *)D_80114E9C_mstory5);
+    Hu3DModelHookSet(obj->model[3], model, (char *)mstory5_ItemHookName);
     Hu3DModelAttrChange(obj->model[3], 4, 0);
     mstory5_MotionEndWait(model);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].unk02, 0, 10, 0);
@@ -782,11 +782,11 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(mstory5_ActorsPeach[7].obj->model[1], 4, 4);
-    Hu3DModelAttrChange(D_801154DA_mstory5, 4, 4);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, (char *)D_80114E9C_mstory5, 0x1B, 0x45);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, (char *)D_80114E9C_mstory5, 0x1B, 0x46);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, (char *)D_80114E9C_mstory5, 0x1B, 0x47);
-    motion = Hu3DModelObjGroupGet(model, (char *)D_80114E9C_mstory5);
+    Hu3DModelAttrChange(mstory5_CameraModelPeach, 4, 4);
+    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, (char *)mstory5_ItemHookName, 0x1B, 0x45);
+    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, (char *)mstory5_ItemHookName, 0x1B, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, (char *)mstory5_ItemHookName, 0x1B, 0x47);
+    motion = Hu3DModelObjGroupGet(model, (char *)mstory5_ItemHookName);
     for (i = 0; i < 10; i++) {
         scale = sindf(i * 18.0f) * 0.8 + 1.0;
         motion->scale.x = scale;
@@ -797,9 +797,9 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
         motion->scale2.z = scale;
         HuPrcVSleep();
     }
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, (char *)D_80114E9C_mstory5, 0x1B, 0x47);
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, (char *)D_80114E9C_mstory5, 0x1B, 0x46);
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, (char *)D_80114E9C_mstory5, 0x1B, 0x45);
+    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, (char *)mstory5_ItemHookName, 0x1B, 0x47);
+    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, (char *)mstory5_ItemHookName, 0x1B, 0x46);
+    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, (char *)mstory5_ItemHookName, 0x1B, 0x45);
     mstory5_MapShowStart(3);
     while (mstory5_MapShowDoneGet() == 0) {
         HuPrcVSleep();
@@ -831,7 +831,7 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
     mstory5_ObjRotTo(obj, (Vec *)&mstory5_PlayerStepPeach1Rot, 10);
     HuAudSeqPlay(0x72);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_801154E0_mstory5[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory5_PlayerFaceMotionPeach[0]);
     mstory5_MotionEndWait(model);
     se = CharFXPlay(0x262, GwStory.unk1);
     HuPrcSleep(30);
@@ -844,14 +844,14 @@ void mstory5_PlayerStepPeach1(omObjData *obj) {
     HuAudFXStop(se);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_801154E0_mstory5[1]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory5_PlayerFaceMotionPeach[1]);
     mstory5_ObjRotTo(obj1, (Vec *)&mstory5_PlayerStepPeach1Rot6, 3);
     mstory5_ObjMoveToEx(obj1, (Vec *)&mstory5_PlayerStepPeach1Dest5, 10, 0);
     mstory5_MotionEndWait(model);
     HuAudSeqPlay(0x26);
     mstory5_ObjRotTo(obj, (Vec *)&mstory5_PlayerStepPeach1Rot2, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_801154E0_mstory5[-2]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory5_PlayerFaceMotionPeach[-2]);
     HuAudFXPlay(0x159);
     Hu3DMotionShiftSet(mstory5_ActorsPeach[6].obj->model[1], HmfModelData[mstory5_ActorsPeach[6].obj->motion[1]].unk02, 0, 10, 2);
     mstory5_MesWinShow();
@@ -948,7 +948,7 @@ extern struct {
 extern Vec mstory5_TumblePosPeach;
 extern const Vec mstory5_TumbleStartPosPeach;
 extern s32 mstory5_TumbleFaceAnimPeach[3];
-extern s16 D_801154E6_mstory5;
+extern s16 mstory5_TumbleFaceAnimIdPeach_1;
 void mstory5_TumbleIdlePeach1(void);
 // Create Tumble and run its steps.
 void mstory5_TumbleProcPeach(void) {
@@ -978,9 +978,9 @@ void mstory5_TumbleProcPeach(void) {
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_801154E6_mstory5, 1, 0);
-    HmfAnimBankSet(D_801154E6_mstory5, 0);
-    mstory5_TumbleFaceSlotPeach = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801154E6_mstory5, 0, "c204n_0_DEF");
+    HmfAnimFlagSet(mstory5_TumbleFaceAnimIdPeach_1, 1, 0);
+    HmfAnimBankSet(mstory5_TumbleFaceAnimIdPeach_1, 0);
+    mstory5_TumbleFaceSlotPeach = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory5_TumbleFaceAnimIdPeach_1, 0, "c204n_0_DEF");
     mstory5_TumbleFaceAnimPeach[0] = HmfAnimTbl[mstory5_TumbleFaceAnimPeach[0]].unk_00;
     data = DataRead(0xA0080);
     mstory5_TumbleFaceAnimPeach[1] = HuAnimDataRead(data);
@@ -988,7 +988,7 @@ void mstory5_TumbleProcPeach(void) {
     data = DataRead(0xA0083);
     mstory5_TumbleFaceAnimPeach[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, D_801154E6_mstory5);
+    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, mstory5_TumbleFaceAnimIdPeach_1);
     omPrcSetDestructor(0, mstory5_TumbleIdlePeach1);
     mstory5_TumbleActorPeach.func = mstory5_IdleStepPeach;
     while (TRUE) {
@@ -1013,7 +1013,7 @@ extern const Vec mstory5_TumbleStepPeach1Dest;
 extern const Vec mstory5_TumbleStepPeach1Dest2;
 extern const Vec mstory5_TumbleStepPeach1Rot7;
 extern const Vec mstory5_TumbleStepPeach1Rot8;
-extern s16 D_801154EA_mstory5;
+extern s16 mstory5_TumbleFaceAnimIdPeach_2;
 void mstory5_StarStepPeach2();
 void mstory5_StampStepPeach1();
 const Vec mstory5_TumbleStepPeach1Rot9 = { 10.0f, 378.9f, 0.0f };
@@ -1032,11 +1032,11 @@ void mstory5_TumbleStepPeach1(omObjData *obj) {
     mstory5_ObjMoveTo(obj, &mstory5_TumbleStepPeach1Dest, 15);
     mstory5_ActorsPeach[0].func = (void (*)(void))mstory5_PlayerStepPeach3;
     mstory5_ObjRotTo(obj, &mstory5_TumbleStepPeach1Rot2, 10);
-    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, D_801154EA_mstory5);
+    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, mstory5_TumbleFaceAnimIdPeach_2);
     mstory5_MesWinShow();
     mstory5_MesSay(mstory5_IsPlayerChr(2) == 0 ? 0x5A3C : 0x5B2F);
     mstory5_MesWinHide();
-    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, D_801154E6_mstory5);
+    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, mstory5_TumbleFaceAnimIdPeach_1);
     mstory5_ObjRotToXYZ(mstory5_ActorsPeach[0].obj, 0.0f, 162.4744f, 0.0f, 10);
     mstory5_ObjRotTo(mstory5_ActorsPeach[6].obj, &mstory5_TumbleStepPeach1Rot7, 10);
     mstory5_ObjRotTo(obj, &mstory5_TumbleStepPeach1Rot3, 20);
@@ -1097,7 +1097,7 @@ void mstory5_TumbleStepPeach3(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelPosSet(model, base.x, y + base.y, base.z);
-    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, D_801154EE_mstory5);
+    mstory5_ModelFaceSet(obj->model[1], mstory5_TumbleFaceSlotPeach, mstory5_TumbleFaceAnimIdPeach_3);
     mstory5_TumbleStepFuncPeach = mstory5_IdleStepPeach;
 }
 
@@ -1217,8 +1217,8 @@ typedef struct MStory5Spark {
     /* 0x04 */ Vec pos;
     /* 0x10 */ Vec vel;
 } MStory5Spark; // sizeof 0x1C
-extern MStory5Spark D_801154F8_mstory5[16];
-extern omObjData *D_80115460_mstory5;
+extern MStory5Spark mstory5_Pos[16];
+extern omObjData *mstory5_SparkObj;
 typedef struct SprModelEntry {
     /* 0x00 */ u16 model;
     /* 0x02 */ u8 pad[0x22];
@@ -1240,7 +1240,7 @@ void mstory5_SparkProcPeach(void) {
     f32 s;
 
     obj = omAddObj(0x14, 0x14, 1, -1, NULL);
-    D_80115460_mstory5 = obj;
+    mstory5_SparkObj = obj;
     for (i = 0; i < 16; i++) {
         if (i == 0) {
             data = DataRead(0x1D0036);
@@ -1261,40 +1261,40 @@ void mstory5_SparkProcPeach(void) {
         Hu3DMotionAttrChange(model, 2, 2);
         Hu3DModelAttrChange(model, 4, 4);
         obj->model[i + 1] = model;
-        D_801154F8_mstory5[i].t = -10.0f;
-        D_801154F8_mstory5[i].pos.x = 0.0f;
-        D_801154F8_mstory5[i].pos.y = 0.0f;
-        D_801154F8_mstory5[i].pos.z = 0.0f;
-        D_801154F8_mstory5[i].vel.x = 0.0f;
-        D_801154F8_mstory5[i].vel.y = 0.0f;
-        D_801154F8_mstory5[i].vel.z = 0.0f;
+        mstory5_Pos[i].t = -10.0f;
+        mstory5_Pos[i].pos.x = 0.0f;
+        mstory5_Pos[i].pos.y = 0.0f;
+        mstory5_Pos[i].pos.z = 0.0f;
+        mstory5_Pos[i].vel.x = 0.0f;
+        mstory5_Pos[i].vel.y = 0.0f;
+        mstory5_Pos[i].vel.z = 0.0f;
     }
     mstory5_ActorStepFuncPeach = mstory5_IdleStepPeach;
     while (TRUE) {
         ((void (*)(omObjData *))mstory5_ActorStepFuncPeach)(obj);
         for (i = 0; i < 16; i++) {
-            if (D_801154F8_mstory5[i].t < 0.0f) {
+            if (mstory5_Pos[i].t < 0.0f) {
                 continue;
             }
             Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-            s = D_801154F8_mstory5[i].t / 40.0f * 3.0f + 1.0f;
+            s = mstory5_Pos[i].t / 40.0f * 3.0f + 1.0f;
             Hu3DModelScaleSet(obj->model[i + 1], s, s, s);
-            Hu3DModelPosSet(obj->model[i + 1], D_801154F8_mstory5[i].pos.x, D_801154F8_mstory5[i].pos.y, D_801154F8_mstory5[i].pos.z);
-            D_801154F8_mstory5[i].pos.x += D_801154F8_mstory5[i].vel.x;
-            D_801154F8_mstory5[i].pos.y += D_801154F8_mstory5[i].vel.y;
-            D_801154F8_mstory5[i].pos.z += D_801154F8_mstory5[i].vel.z;
-            D_801154F8_mstory5[i].t++;
-            if (D_801154F8_mstory5[i].t >= 40.0f) {
+            Hu3DModelPosSet(obj->model[i + 1], mstory5_Pos[i].pos.x, mstory5_Pos[i].pos.y, mstory5_Pos[i].pos.z);
+            mstory5_Pos[i].pos.x += mstory5_Pos[i].vel.x;
+            mstory5_Pos[i].pos.y += mstory5_Pos[i].vel.y;
+            mstory5_Pos[i].pos.z += mstory5_Pos[i].vel.z;
+            mstory5_Pos[i].t++;
+            if (mstory5_Pos[i].t >= 40.0f) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
-                D_801154F8_mstory5[i].t = -10.0f;
+                mstory5_Pos[i].t = -10.0f;
             }
         }
         HuPrcVSleep();
     }
 }
 
-extern s32 D_80114820_mstory5;
-extern omObjData *D_801153E8_mstory5;
+extern s32 mstory5_SparkTimer;
+extern omObjData *mstory5_SparkSourceObj;
 // Every third frame, send out a new particle from a point in front of a moving model.
 void mstory5_SparkStepPeach1(void) {
     omObjData *obj;
@@ -1305,9 +1305,9 @@ void mstory5_SparkStepPeach1(void) {
     s32 i;
     s16 mdl;
 
-    if (D_80114820_mstory5 >= 3) {
-        D_80114820_mstory5 = 0;
-        obj = D_801153E8_mstory5;
+    if (mstory5_SparkTimer >= 3) {
+        mstory5_SparkTimer = 0;
+        obj = mstory5_SparkSourceObj;
         mdl = obj->model[1];
         pos.x = HmfModelData[mdl].pos.x;
         pos.y = HmfModelData[mdl].pos.y;
@@ -1316,23 +1316,23 @@ void mstory5_SparkStepPeach1(void) {
         rot.y = HmfModelData[mdl].rot.y;
         rot.z = HmfModelData[mdl].rot.z;
         for (i = 0; i < 16; i++) {
-            if (D_801154F8_mstory5[i].t < 0.0f) {
+            if (mstory5_Pos[i].t < 0.0f) {
                 off.x = 0.0f;
                 off.y = 150.0f;
                 off.z = 300.0f;
-                D_801154F8_mstory5[i].pos.x = cosdf(rot.y) * off.x + pos.x - sindf(rot.y) * off.z;
-                D_801154F8_mstory5[i].pos.y = pos.y + off.y;
-                D_801154F8_mstory5[i].pos.z = sindf(rot.y) * off.x + pos.z + cosdf(rot.y) * off.z;
-                D_801154F8_mstory5[i].vel.x = sindf(rot.y) * 5.0f;
-                D_801154F8_mstory5[i].vel.y = cosdf(120.0f) * 5.0f;
-                D_801154F8_mstory5[i].vel.z = cosdf(rot.y) * 5.0f;
-                D_801154F8_mstory5[i].t = 0.0f;
+                mstory5_Pos[i].pos.x = cosdf(rot.y) * off.x + pos.x - sindf(rot.y) * off.z;
+                mstory5_Pos[i].pos.y = pos.y + off.y;
+                mstory5_Pos[i].pos.z = sindf(rot.y) * off.x + pos.z + cosdf(rot.y) * off.z;
+                mstory5_Pos[i].vel.x = sindf(rot.y) * 5.0f;
+                mstory5_Pos[i].vel.y = cosdf(120.0f) * 5.0f;
+                mstory5_Pos[i].vel.z = cosdf(rot.y) * 5.0f;
+                mstory5_Pos[i].t = 0.0f;
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 break;
             }
         }
     }
-    D_80114820_mstory5++;
+    mstory5_SparkTimer++;
 }
 
 extern const Vec mstory5_BowserStartPosPeach;
@@ -1675,7 +1675,7 @@ void mstory5_StarProcPeach(void) {
     Hu3DModelPosSet(obj->model[2], mstory5_StarPosPeach.x, -5.0f, mstory5_StarPosPeach.z);
     omPrcSetDestructor(0, mstory5_StarIdlePeach1);
     mstory5_StarActorPeach.func = mstory5_IdleStepPeach;
-    D_80114824_mstory5 = 1;
+    mstory5_StarFloatFPeach = 1;
     while (1) {
         mstory5_StarActorPeach.func(obj);
         HuPrcVSleep();
@@ -1729,7 +1729,7 @@ extern const Vec mstory5_StarStepPeach1Rot;
 extern const Vec mstory5_StarStepPeach1Rot2;
 extern const Vec mstory5_StarStepPeach1Rot3;
 extern const Vec mstory5_StarStepPeach1Rot4;
-extern s32 D_801153F0_mstory5;
+extern s32 mstory5_BowserSignalPeach;
 // The Millennium Star moves aside, shifts place on Bowser's signals and is hidden.
 void mstory5_StarStepPeach1(omObjData *obj) {
     static const Vec mstory5_StarStepPeach1Dest3 = { 250.0f, 0.0f, 150.0f };
@@ -1737,16 +1737,16 @@ void mstory5_StarStepPeach1(omObjData *obj) {
 
     mstory5_ObjRotTo(obj, &mstory5_StarStepPeach1Rot, 20);
     mstory5_ObjMoveTo(obj, (Vec *)&mstory5_StarStepPeach1Dest3, 20);
-    while (!(D_801153F0_mstory5 & 2)) {
+    while (!(mstory5_BowserSignalPeach & 2)) {
         HuPrcVSleep();
     }
     mstory5_ObjMoveToEx(obj, &mstory5_StarStepPeach1Dest, 30, 0);
-    while (!(D_801153F0_mstory5 & 0x10)) {
+    while (!(mstory5_BowserSignalPeach & 0x10)) {
         HuPrcVSleep();
     }
     HuPrcSleep(10);
     mstory5_ObjRotTo(obj, &mstory5_StarStepPeach1Rot4, 40);
-    while (!(D_801153F0_mstory5 & 1)) {
+    while (!(mstory5_BowserSignalPeach & 1)) {
         HuPrcVSleep();
     }
     HuPrcSleep(20);
@@ -1773,7 +1773,7 @@ void mstory5_StarFloatPeach1(void) {
     Vec pos;
     f32 y;
 
-    if (D_80114824_mstory5 != 0) {
+    if (mstory5_StarFloatFPeach != 0) {
         model = mstory5_StarActorPeach.obj->model[1];
         pos.y = HmfModelData[model].pos.y;
         while (TRUE) {
@@ -1819,11 +1819,11 @@ void mstory5_StampProcPeach(void) {
     mstory5_StampPosPeach = mstory5_StampStartPosPeach;
     Hu3DModelPosSet(obj->model[1], mstory5_StampPosPeach.x, mstory5_StampPosPeach.y, mstory5_StampPosPeach.z);
     obj_2 = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    D_801154DA_mstory5 = obj_2;
+    mstory5_CameraModelPeach = obj_2;
     HuParticleEmitterParamSet(obj_2, 4.0f, 20.0f, 4.0f);
-    HuParticleEmitterWidthSet(D_801154DA_mstory5, 60.0f);
-    HuParticleFlagSet(D_801154DA_mstory5, 1, 0);
-    Hu3DModelAttrChange(D_801154DA_mstory5, 4, 4);
+    HuParticleEmitterWidthSet(mstory5_CameraModelPeach, 60.0f);
+    HuParticleFlagSet(mstory5_CameraModelPeach, 1, 0);
+    Hu3DModelAttrChange(mstory5_CameraModelPeach, 4, 4);
     omPrcSetDestructor(0, mstory5_StampIdlePeach1);
     mstory5_StampActorPeach.func = mstory5_IdleStepPeach;
     while (1) {
@@ -1858,14 +1858,14 @@ void mstory5_StampStepPeach1(omObjData *obj) {
     path[0] = (SplinePath *)mstory5_ScriptPathCreateMario1(mstory5_StampStepPeachPathPoints, 0);
     path[1] = (SplinePath *)mstory5_ScriptPathCreateMario1(mstory5_StampStepPeachPathPoints2, 0);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
-    Hu3DModelAttrChange(D_801154DA_mstory5, 4, 0);
-    HuParticleFlagSet(D_801154DA_mstory5, 1, 1);
+    Hu3DModelAttrChange(mstory5_CameraModelPeach, 4, 0);
+    HuParticleFlagSet(mstory5_CameraModelPeach, 1, 1);
     HuAudFXPlay(0x215);
     for (i = 0; i < 50; i++) {
         t = i * 0.02f;
         mstory5_ScriptPathEvalMario1(path[0], t * t, &pos);
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
-        HuParticleEmitterPosSet(D_801154DA_mstory5, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory5_CameraModelPeach, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     HuPrcSleep(40);
@@ -1882,11 +1882,11 @@ void mstory5_StampStepPeach1(omObjData *obj) {
         rot -= 24.0f;
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
         Hu3DModelRotSet(obj->model[1], 0.0f, rot, 0.0f);
-        HuParticleEmitterPosSet(D_801154DA_mstory5, pos.x, pos.y - 40.0f, pos.z);
+        HuParticleEmitterPosSet(mstory5_CameraModelPeach, pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
-    Hu3DModelAttrChange(D_801154DA_mstory5, 4, 4);
+    Hu3DModelAttrChange(mstory5_CameraModelPeach, 4, 4);
     HuAudFXPlay(0x21A);
     mstory5_ScriptPathFreeMario1((UnkBufferHeader *)path[0]);
     mstory5_ScriptPathFreeMario1((UnkBufferHeader *)path[1]);

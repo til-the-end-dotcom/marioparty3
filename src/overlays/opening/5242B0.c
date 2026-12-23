@@ -184,8 +184,8 @@ void opDemoEndReset(void) {
 }
 
 // Set the demo finished flag.
-void opDemoEndSet(s32 arg0) {
-    opDemoEndF = arg0;
+void opDemoEndSet(s32 value) {
+    opDemoEndF = value;
 }
 
 // Read the demo finished flag.

@@ -284,9 +284,9 @@ void mstory1_PathEvalYoshi(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory1_PathFreeYoshi(UnkBufferHeader *arg0) {
-    HuMemFree(arg0->unk_0C);
-    HuMemFree(arg0);
+void mstory1_PathFreeYoshi(UnkBufferHeader *path) {
+    HuMemFree(path->unk_0C);
+    HuMemFree(path);
 }
 
 // Start the processes of the Yoshi scene.
@@ -587,14 +587,14 @@ void mstory1_PlayerStep2Yoshi(omObjData *obj) {
 }
 
 // The player's character turns to a set angle.
-void mstory1_PlayerStep3Yoshi(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn7Yoshi, 10);
+void mstory1_PlayerStep3Yoshi(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_PlayerTurn7Yoshi, 10);
     mstory1_PlayerStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
 // The player's character turns to a second set angle.
-void mstory1_PlayerStep4Yoshi(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn8Yoshi, 10);
+void mstory1_PlayerStep4Yoshi(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_PlayerTurn8Yoshi, 10);
     mstory1_PlayerStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
@@ -727,11 +727,11 @@ void mstory1_TumbleStep1Yoshi(omObjData *obj) {
 }
 
 // Tumble turns, moves away and is hidden.
-void mstory1_TumbleStep2Yoshi(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_TumbleTurn10Yoshi, 10);
-    mstory1_ObjMoveTo(arg0, &mstory1_TumbleGoal3Yoshi, 50);
-    Hu3DModelAttrChange(arg0->model[1], 4, 4);
-    Hu3DModelAttrChange(arg0->model[2], 4, 4);
+void mstory1_TumbleStep2Yoshi(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_TumbleTurn10Yoshi, 10);
+    mstory1_ObjMoveTo(obj, &mstory1_TumbleGoal3Yoshi, 50);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
     mstory1_TumbleStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
@@ -1277,8 +1277,8 @@ void mstory1_StarStep1Yoshi(omObjData *obj) {
 }
 
 // The Millennium Star turns to a new angle.
-void mstory1_StarStep2Yoshi(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_StarTurn2Yoshi, 20);
+void mstory1_StarStep2Yoshi(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_StarTurn2Yoshi, 20);
     mstory1_StarStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
@@ -1412,15 +1412,15 @@ void mstory1_StampStep1Yoshi(omObjData *obj) {
 }
 
 // Turn one character toward another.
-void mstory1_ObjFaceYoshi(omObjData *arg0, omObjData *arg1) {
+void mstory1_ObjFaceYoshi(omObjData *obj, omObjData *target) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
     Vec diff;
     s32 i;
 
-    models[0] = arg0->model[1];
-    models[1] = arg1->model[1];
+    models[0] = obj->model[1];
+    models[1] = target->model[1];
     for (i = 0; i < 2; i++) {
         pos[i].x = HmfModelData[models[i]].pos.x;
         pos[i].y = HmfModelData[models[i]].pos.y;

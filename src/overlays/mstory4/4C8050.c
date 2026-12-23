@@ -681,9 +681,9 @@ void mstory4_PathEvalEnding(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory4_PathFreeEnding(UnkBufferHeader *arg0) {
-    HuMemFree(arg0->unk_0C);
-    HuMemFree(arg0);
+void mstory4_PathFreeEnding(UnkBufferHeader *path) {
+    HuMemFree(path->unk_0C);
+    HuMemFree(path);
 }
 
 // Start the processes of the ending.
@@ -1081,15 +1081,15 @@ void mstory4_ModelFloatEnding(void) {
 }
 
 // Turn one character toward another.
-void mstory4_ObjFaceEnding(omObjData *arg0, omObjData *arg1) {
+void mstory4_ObjFaceEnding(omObjData *obj, omObjData *target) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
     Vec diff;
     s32 i;
 
-    models[0] = arg0->model[1];
-    models[1] = arg1->model[1];
+    models[0] = obj->model[1];
+    models[1] = target->model[1];
     for (i = 0; i < 2; i++) {
         pos[i].x = HmfModelData[models[i]].pos.x;
         pos[i].y = HmfModelData[models[i]].pos.y;
@@ -1609,18 +1609,18 @@ void mstory4_LetterSpriteCreate(void) {
 }
 
 // Show quarter-screen sprites.
-void mstory4_QuadSpriteShow(s32 arg0) {
-    espDispOn(mstory4_LetterSpr[arg0]);
+void mstory4_QuadSpriteShow(s32 index) {
+    espDispOn(mstory4_LetterSpr[index]);
 }
 
 // Hide quarter-screen sprites.
-void mstory4_QuadSpriteHide(s32 arg0) {
-    espDispOff(mstory4_LetterSpr[arg0]);
+void mstory4_QuadSpriteHide(s32 index) {
+    espDispOff(mstory4_LetterSpr[index]);
 }
 
 // Set the transparency of the quarter-screen sprites.
-void mstory4_QuadSpriteAlphaSet(s32 index, s16 arg1) {
-    espTPLvlSet(mstory4_LetterSpr[index], arg1);
+void mstory4_QuadSpriteAlphaSet(s32 index, s16 level) {
+    espTPLvlSet(mstory4_LetterSpr[index], level);
 }
 
 // Free all the picture sprites.
@@ -2027,7 +2027,7 @@ void mstory4_WinnerSpriteCreate(void) {
 }
 
 // Create a particle emitter and its object.
-s16 mstory4_ParticleCreate(s32 arg0, s32 arg1) {
+s16 mstory4_ParticleCreate(s32 dataNum, s32 attr) {
     omObjData *obj;
     s16 modelId;
     HmfModelData_UnkBC_Struct *setup;
@@ -2035,7 +2035,7 @@ s16 mstory4_ParticleCreate(s32 arg0, s32 arg1) {
 
     obj = omAddObj(1000, 0, 0, -1, mstory4_ParticleObjUpdate);
 
-    modelId = mstory4_ParticleModelCreate(arg0, arg1);
+    modelId = mstory4_ParticleModelCreate(dataNum, attr);
     obj->work[0] = modelId;
 
     setup = HmfModelData[modelId].unkBC;
@@ -2077,8 +2077,8 @@ void mstory4_ParticleRangeSet(s16 model, f32 value) {
 }
 
 // Set the display setting of an emitter model.
-void mstory4_ParticleLayerSet(s16 arg0) {
-    HuParticleFlagSet(arg0, 5, 4);
+void mstory4_ParticleLayerSet(s16 model) {
+    HuParticleFlagSet(model, 5, 4);
 }
 
 // Emit from an emitter and delete it when its particles are gone.
@@ -2187,7 +2187,7 @@ void mstory4_ParticleSpeedSet(s16 modelId, f32 x, f32 y, f32 z) {
 }
 
 // Create the model of an emitter with all particles off.
-s16 mstory4_ParticleModelCreate(s32 arg0, s32 arg1) {
+s16 mstory4_ParticleModelCreate(s32 dataNum, s32 attr) {
     s16 modelId;
     s16 i;
     f32 zero;
@@ -2196,7 +2196,7 @@ s16 mstory4_ParticleModelCreate(s32 arg0, s32 arg1) {
     u8 *hmfData;
     u8 *entry;
 
-    modelId = mstory4_ParticleHmfCreate(arg0, arg1);
+    modelId = mstory4_ParticleHmfCreate(dataNum, attr);
     HuParticleSetup(modelId, -1, 0, mstory4_ParticleHook);
 
     hmfData = (u8 *)HmfModelData[modelId].hmf;
@@ -2250,10 +2250,10 @@ void mstory4_ParticleHook(s16 model) {
 }
 
 // Create the particle model itself.
-s16 mstory4_ParticleHmfCreate(s32 arg0, s32 arg1) {
+s16 mstory4_ParticleHmfCreate(s32 dataNum, s32 attr) {
     s16 modelId;
 
-    modelId = ModelRead3(arg0, arg1);
+    modelId = ModelRead3(dataNum, attr);
     Hu3DModelPosSet(modelId, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(modelId, 0x20000, 0x20000);
     Hu3DModelRemakeStatic(modelId);
@@ -2301,7 +2301,7 @@ void mstory4_TumbleStep5Ending(omObjData *obj) {
 }
 
 // Start one firework at a position.
-void mstory4_FireworkCreate(f32 x, f32 y, f32 z, s16 arg3) {
+void mstory4_FireworkCreate(f32 x, f32 y, f32 z, s16 time) {
     Process *process = omAddPrcObj(mstory4_FireworkProc, 0x3F00, 0x2000, 0);
     MStory4PosWork *work = HuMemAllocTag(sizeof(MStory4PosWork), 0x7918);
 
@@ -2309,7 +2309,7 @@ void mstory4_FireworkCreate(f32 x, f32 y, f32 z, s16 arg3) {
     work->pos.x = x;
     work->pos.y = y;
     work->pos.z = z;
-    work->unk_02 = arg3;
+    work->unk_02 = time;
     work->unk_00 = 0;
 }
 
@@ -2503,12 +2503,12 @@ void mstory4_FireworkHook(s16 model) {
 }
 
 // Start a character voice.
-void mstory4_VoiceStartEnding(s32 arg0, s32 arg1) {
-    if (mstory4_VoiceEnding[arg0].active == 0) {
-        mstory4_VoiceEnding[arg0].active = 1;
-        *(s32 *)mstory4_VoiceEnding[arg0].unk04 = arg1;
-        if (arg0 == 0) {
-            mstory4_VoiceHandle = CharFXPlay(arg1, GwStory.unk1);
+void mstory4_VoiceStartEnding(s32 voiceNo, s32 seId) {
+    if (mstory4_VoiceEnding[voiceNo].active == 0) {
+        mstory4_VoiceEnding[voiceNo].active = 1;
+        *(s32 *)mstory4_VoiceEnding[voiceNo].unk04 = seId;
+        if (voiceNo == 0) {
+            mstory4_VoiceHandle = CharFXPlay(seId, GwStory.unk1);
         }
     }
 }

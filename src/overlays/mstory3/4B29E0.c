@@ -420,8 +420,8 @@ void mstory3_TransitionCreate(void) {
 }
 
 // Start the picture that points out one of the places.
-void mstory3_MapShowStart(s32 arg0) {
-    mstory3_MapShowPlace = arg0;
+void mstory3_MapShowStart(s32 place) {
+    mstory3_MapShowPlace = place;
     mstory3_MapShowDoneF = 0;
     omAddPrcObj(mstory3_MapShowProc, 0x1000, 0x800, 0);
 }
@@ -592,8 +592,8 @@ void mstory3_ModelFaceSet(s16 model, s16 index, s16 motion) {
 }
 
 // Move a character to a point.
-void mstory3_ObjMoveTo(omObjData *obj, Vec *arg1, s32 arg2) {
-    mstory3_ObjMoveToEx(obj, arg1, arg2, 1);
+void mstory3_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames) {
+    mstory3_ObjMoveToEx(obj, goal, frames, 1);
 }
 
 // Move a character to a point, with a flag.
@@ -637,23 +637,23 @@ void mstory3_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
 }
 
 // Move a character to a point.
-void mstory3_ObjMoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4) {
+void mstory3_ObjMoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory3_ObjMoveTo(obj, &pos, arg4);
+    mstory3_ObjMoveTo(obj, &pos, frames);
 }
 
 // Move a character to a point, with a flag.
-void mstory3_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5) {
+void mstory3_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory3_ObjMoveToEx(obj, &pos, arg4, arg5);
+    mstory3_ObjMoveToEx(obj, &pos, frames, turn);
 }
 
 // Turn a character to a rotation.
@@ -684,13 +684,13 @@ void mstory3_ObjRotTo(omObjData *obj, Vec *rot, s32 frames) {
 }
 
 // Turn a character to a rotation.
-void mstory3_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4) {
+void mstory3_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory3_ObjRotTo(obj, &pos, arg4);
+    mstory3_ObjRotTo(obj, &pos, frames);
 }
 
 // Wait for a motion to finish.

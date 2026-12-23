@@ -350,9 +350,9 @@ void mstory1_PathEvalWario(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory1_PathFreeWario(UnkBufferHeader *arg0) {
-    HuMemFree(arg0->unk_0C);
-    HuMemFree(arg0);
+void mstory1_PathFreeWario(UnkBufferHeader *path) {
+    HuMemFree(path->unk_0C);
+    HuMemFree(path);
 }
 
 // Start the processes of the Wario scene.
@@ -647,14 +647,14 @@ void mstory1_PlayerStep2Wario(omObjData *obj) {
 }
 
 // The player's character turns to a set angle.
-void mstory1_PlayerStep3Wario(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn7Wario, 10);
+void mstory1_PlayerStep3Wario(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_PlayerTurn7Wario, 10);
     mstory1_PlayerStepFuncWario = mstory1_IdleStepWario;
 }
 
 // The player's character turns to a second set angle.
-void mstory1_PlayerStep4Wario(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn8Wario, 10);
+void mstory1_PlayerStep4Wario(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_PlayerTurn8Wario, 10);
     mstory1_PlayerStepFuncWario = mstory1_IdleStepWario;
 }
 
@@ -791,11 +791,11 @@ void mstory1_TumbleStep1Wario(omObjData *obj) {
 }
 
 // Tumble turns, moves away and is hidden.
-void mstory1_TumbleStep2Wario(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_TumbleTurn10Wario, 10);
-    mstory1_ObjMoveTo(arg0, &mstory1_TumbleGoal3Wario, 50);
-    Hu3DModelAttrChange(arg0->model[1], 4, 4);
-    Hu3DModelAttrChange(arg0->model[2], 4, 4);
+void mstory1_TumbleStep2Wario(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_TumbleTurn10Wario, 10);
+    mstory1_ObjMoveTo(obj, &mstory1_TumbleGoal3Wario, 50);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
     mstory1_TumbleStepFuncWario = mstory1_IdleStepWario;
 }
 
@@ -1355,8 +1355,8 @@ void mstory1_StarStep1Wario(omObjData *obj) {
 }
 
 // The Millennium Star turns to a new angle.
-void mstory1_StarStep2Wario(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_StarTurn2Wario, 20);
+void mstory1_StarStep2Wario(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_StarTurn2Wario, 20);
     mstory1_StarStepFuncWario = mstory1_IdleStepWario;
 }
 
@@ -1490,15 +1490,15 @@ void mstory1_StampStep1Wario(omObjData *obj) {
 }
 
 // Turn one character toward another.
-void mstory1_ObjFaceWario(omObjData *arg0, omObjData *arg1) {
+void mstory1_ObjFaceWario(omObjData *obj, omObjData *target) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
     Vec diff;
     s32 i;
 
-    models[0] = arg0->model[1];
-    models[1] = arg1->model[1];
+    models[0] = obj->model[1];
+    models[1] = target->model[1];
     for (i = 0; i < 2; i++) {
         pos[i].x = HmfModelData[models[i]].pos.x;
         pos[i].y = HmfModelData[models[i]].pos.y;

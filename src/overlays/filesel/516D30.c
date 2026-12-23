@@ -182,18 +182,18 @@ void filesel_SprTblInit(void) {
 }
 
 // Get the loaded sprite resource of a slot.
-s16 filesel_SprResIdGet(s32 arg0) {
-    return filesel_SprResTbl[arg0].id;
+s16 filesel_SprResIdGet(s32 slot) {
+    return filesel_SprResTbl[slot].id;
 }
 
 // Get the sprite of a slot.
-s16 filesel_SprIdGet(s32 arg0) {
-    return filesel_SprTbl[arg0].unk_00;
+s16 filesel_SprIdGet(s32 slot) {
+    return filesel_SprTbl[slot].unk_00;
 }
 
 // Load a sprite file into a resource slot.
-void filesel_SprResLoad(s32 arg0, s32 arg1) {
-    filesel_SprResTbl[arg0].id = espFileLoad(arg1);
+void filesel_SprResLoad(s32 slot, s32 dataNum) {
+    filesel_SprResTbl[slot].id = espFileLoad(dataNum);
 }
 
 // Free a sprite resource slot.
@@ -219,21 +219,21 @@ void filesel_SprKill(s32 index) {
 }
 
 // Load a sprite file and create its sprite.
-void filesel_SprLoadCreate(s32 arg0, s32 arg1) {
-    filesel_SprResLoad(arg0, arg1);
-    filesel_SprCreate(arg0, (s16)arg0);
+void filesel_SprLoadCreate(s32 slot, s32 dataNum) {
+    filesel_SprResLoad(slot, dataNum);
+    filesel_SprCreate(slot, (s16)slot);
 }
 
 // Load and create a sprite and set attribute 0x4000.
-void filesel_SprLoadCreateAttr(s32 index, s32 arg1) {
-    filesel_SprLoadCreate(index, arg1);
+void filesel_SprLoadCreateAttr(s32 index, s32 dataNum) {
+    filesel_SprLoadCreate(index, dataNum);
     espAttrSet(filesel_SprTbl[index].unk_00, 0x4000);
 }
 
 // Delete a sprite and free its file.
-void filesel_SprFree(s32 arg0) {
-    filesel_SprKill(arg0);
-    filesel_SprResKill(arg0);
+void filesel_SprFree(s32 slot) {
+    filesel_SprKill(slot);
+    filesel_SprResKill(slot);
 }
 
 // Delete every sprite and free its file.
@@ -246,69 +246,69 @@ void filesel_SprFreeAll(void) {
 }
 
 // Show the sprite of a slot.
-void filesel_SprDispOnExec(s32 arg0) {
-    espDispOn(filesel_SprTbl[arg0].unk_00);
+void filesel_SprDispOnExec(s32 slot) {
+    espDispOn(filesel_SprTbl[slot].unk_00);
 }
 
 // Hide the sprite of a slot.
-void filesel_SprDispOffExec(s32 arg0) {
-    espDispOff(filesel_SprTbl[arg0].unk_00);
+void filesel_SprDispOffExec(s32 slot) {
+    espDispOff(filesel_SprTbl[slot].unk_00);
 }
 
 // Show a sprite.
-void filesel_SprDispOn(s32 arg0) {
-    filesel_SprDispOnExec(arg0);
+void filesel_SprDispOn(s32 slot) {
+    filesel_SprDispOnExec(slot);
 }
 
 // Hide the sprite of a slot
-void filesel_SprDispOffExecB(s32 arg0) {
-    filesel_SprDispOffExec(arg0);
+void filesel_SprDispOffExecB(s32 slot) {
+    filesel_SprDispOffExec(slot);
 }
 
 // Move a sprite.
-void filesel_SprPosSet(s32 arg0, s32 x, s32 y) {
-    filesel_SprTbl[arg0].x = x;
-    filesel_SprTbl[arg0].y = y;
-    espPosSet(filesel_SprTbl[arg0].unk_00, x, y);
+void filesel_SprPosSet(s32 slot, s32 x, s32 y) {
+    filesel_SprTbl[slot].x = x;
+    filesel_SprTbl[slot].y = y;
+    espPosSet(filesel_SprTbl[slot].unk_00, x, y);
 }
 
 // Get the position of a sprite.
-void filesel_SprPosGet(s32 arg0, s32 *x, s32 *y) {
-    *x = filesel_SprTbl[arg0].x;
-    *y = filesel_SprTbl[arg0].y;
+void filesel_SprPosGet(s32 slot, s32 *x, s32 *y) {
+    *x = filesel_SprTbl[slot].x;
+    *y = filesel_SprTbl[slot].y;
 }
 
 // Set the size of a sprite.
-void filesel_SprScaleSet(s32 arg0, f32 x, f32 y) {
-    filesel_SprTbl[arg0].scaleX = x;
-    filesel_SprTbl[arg0].scaleY = y;
-    espScaleSet(filesel_SprTbl[arg0].unk_00, x, y);
+void filesel_SprScaleSet(s32 slot, f32 x, f32 y) {
+    filesel_SprTbl[slot].scaleX = x;
+    filesel_SprTbl[slot].scaleY = y;
+    espScaleSet(filesel_SprTbl[slot].unk_00, x, y);
 }
 
 // Set how solid a sprite is.
-void filesel_SprTPLvlSet(s32 arg0, s16 arg1) {
-    espTPLvlSet(filesel_SprTbl[arg0].unk_00, arg1);
+void filesel_SprTPLvlSet(s32 slot, s16 level) {
+    espTPLvlSet(filesel_SprTbl[slot].unk_00, level);
 }
 
 // Set attribute bits of a sprite.
-void filesel_SprAttrSet(s32 arg0, u16 arg1) {
-    espAttrSet(filesel_SprTbl[arg0].unk_00, arg1);
+void filesel_SprAttrSet(s32 slot, u16 attr) {
+    espAttrSet(filesel_SprTbl[slot].unk_00, attr);
 }
 
 // Clear attribute bits of a sprite.
-void filesel_SprAttrReset(s32 arg0, u16 arg1) {
-    espAttrReset(filesel_SprTbl[arg0].unk_00, arg1);
+void filesel_SprAttrReset(s32 slot, u16 attr) {
+    espAttrReset(filesel_SprTbl[slot].unk_00, attr);
 }
 
 // Set the draw priority of a sprite.
-void filesel_SprPriSet(s32 arg0, u16 arg1) {
-    espPriSet(filesel_SprTbl[arg0].unk_00, arg1);
+void filesel_SprPriSet(s32 slot, u16 prio) {
+    espPriSet(filesel_SprTbl[slot].unk_00, prio);
 }
 
 // Set the animation and frame of a sprite.
-void filesel_SprBankSet(s32 arg0, u16 arg1, u16 arg2) {
-    espAnimTypeSet(filesel_SprTbl[arg0].unk_00, 1);
-    espAnimFrameSet(filesel_SprTbl[arg0].unk_00, arg1, arg2);
+void filesel_SprBankSet(s32 slot, u16 anim, u16 frame) {
+    espAnimTypeSet(filesel_SprTbl[slot].unk_00, 1);
+    espAnimFrameSet(filesel_SprTbl[slot].unk_00, anim, frame);
 }
 
 // Clear the model table.
@@ -322,10 +322,10 @@ void filesel_ModelTblInit(void) {
 }
 
 // Load a model into a slot and reset its position.
-void filesel_ModelCreate(s32 arg0, s32 arg1, s32 arg2) {
-    s16 model = ModelRead3(arg1, arg2);
+void filesel_ModelCreate(s32 slot, s32 dataNum, s32 attr) {
+    s16 model = ModelRead3(dataNum, attr);
 
-    filesel_ModelTbl[arg0].unk_00 = model;
+    filesel_ModelTbl[slot].unk_00 = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
@@ -365,88 +365,88 @@ void filesel_ModelKillAll(void) {
 }
 
 // Get the model of a slot
-s16 filesel_ModelIdGet(s32 arg0) {
-    return filesel_ModelTbl[arg0].unk_00;
+s16 filesel_ModelIdGet(s32 slot) {
+    return filesel_ModelTbl[slot].unk_00;
 }
 
 // Get the motion of a slot
-s16 filesel_MotionIdGet(s32 arg0) {
-    return filesel_ModelTbl[arg0].unk_02;
+s16 filesel_MotionIdGet(s32 slot) {
+    return filesel_ModelTbl[slot].unk_02;
 }
 
 // Turn a model.
-void filesel_ModelRotSet(s32 arg0, f32 x, f32 y, f32 z) {
-    filesel_ModelTbl[arg0].rot.x = x;
-    filesel_ModelTbl[arg0].rot.y = y;
-    filesel_ModelTbl[arg0].rot.z = z;
-    Hu3DModelRotSet(filesel_ModelTbl[arg0].unk_00, x, y, z);
+void filesel_ModelRotSet(s32 slot, f32 x, f32 y, f32 z) {
+    filesel_ModelTbl[slot].rot.x = x;
+    filesel_ModelTbl[slot].rot.y = y;
+    filesel_ModelTbl[slot].rot.z = z;
+    Hu3DModelRotSet(filesel_ModelTbl[slot].unk_00, x, y, z);
 }
 
 // Move a model.
-void filesel_ModelPosSet(s32 arg0, f32 x, f32 y, f32 z) {
-    filesel_ModelTbl[arg0].pos[0] = x;
-    filesel_ModelTbl[arg0].pos[1] = y;
-    filesel_ModelTbl[arg0].pos[2] = z;
-    Hu3DModelPosSet(filesel_ModelTbl[arg0].unk_00, x, y, z);
+void filesel_ModelPosSet(s32 slot, f32 x, f32 y, f32 z) {
+    filesel_ModelTbl[slot].pos[0] = x;
+    filesel_ModelTbl[slot].pos[1] = y;
+    filesel_ModelTbl[slot].pos[2] = z;
+    Hu3DModelPosSet(filesel_ModelTbl[slot].unk_00, x, y, z);
 }
 
 // Set the size of a model.
-void filesel_ModelScaleSet(s32 arg0, f32 x, f32 y, f32 z) {
-    filesel_ModelTbl[arg0].scale.x = x;
-    filesel_ModelTbl[arg0].scale.y = y;
-    filesel_ModelTbl[arg0].scale.z = z;
-    Hu3DModelScaleSet(filesel_ModelTbl[arg0].unk_00, x, y, z);
+void filesel_ModelScaleSet(s32 slot, f32 x, f32 y, f32 z) {
+    filesel_ModelTbl[slot].scale.x = x;
+    filesel_ModelTbl[slot].scale.y = y;
+    filesel_ModelTbl[slot].scale.z = z;
+    Hu3DModelScaleSet(filesel_ModelTbl[slot].unk_00, x, y, z);
 }
 
 // Get the position of a model.
-void filesel_ModelPosGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = filesel_ModelTbl[arg0].pos[0];
-    *y = filesel_ModelTbl[arg0].pos[1];
-    *z = filesel_ModelTbl[arg0].pos[2];
+void filesel_ModelPosGet(s32 slot, f32 *x, f32 *y, f32 *z) {
+    *x = filesel_ModelTbl[slot].pos[0];
+    *y = filesel_ModelTbl[slot].pos[1];
+    *z = filesel_ModelTbl[slot].pos[2];
 }
 
 // Get the rotation of a model.
-void filesel_ModelRotGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = filesel_ModelTbl[arg0].rot.x;
-    *y = filesel_ModelTbl[arg0].rot.y;
-    *z = filesel_ModelTbl[arg0].rot.z;
+void filesel_ModelRotGet(s32 slot, f32 *x, f32 *y, f32 *z) {
+    *x = filesel_ModelTbl[slot].rot.x;
+    *y = filesel_ModelTbl[slot].rot.y;
+    *z = filesel_ModelTbl[slot].rot.z;
 }
 
 // Get the size of a model.
-void filesel_ModelScaleGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = filesel_ModelTbl[arg0].scale.x;
-    *y = filesel_ModelTbl[arg0].scale.y;
-    *z = filesel_ModelTbl[arg0].scale.z;
+void filesel_ModelScaleGet(s32 slot, f32 *x, f32 *y, f32 *z) {
+    *x = filesel_ModelTbl[slot].scale.x;
+    *y = filesel_ModelTbl[slot].scale.y;
+    *z = filesel_ModelTbl[slot].scale.z;
 }
 
 // Show a model.
-void filesel_ModelDispOn(s32 arg0) {
-    Hu3DModelAttrChange(filesel_ModelTbl[arg0].unk_00, 4, 4);
+void filesel_ModelDispOn(s32 slot) {
+    Hu3DModelAttrChange(filesel_ModelTbl[slot].unk_00, 4, 4);
 }
 
 // Hide a model.
-void filesel_ModelDispOff(s32 arg0) {
-    Hu3DModelAttrChange(filesel_ModelTbl[arg0].unk_00, 4, 0);
+void filesel_ModelDispOff(s32 slot) {
+    Hu3DModelAttrChange(filesel_ModelTbl[slot].unk_00, 4, 0);
 }
 
 // Set the playback attribute of a model's motion.
-void filesel_ModelAttrSet(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(filesel_ModelTbl[arg0].unk_00, -1, arg1);
+void filesel_ModelAttrSet(s32 slot, s16 attr) {
+    Hu3DMotionAttrChange(filesel_ModelTbl[slot].unk_00, -1, attr);
 }
 
 // Blend a model into another motion.
-void filesel_ModelMotionShift(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
-    Hu3DMotionShiftSet(filesel_ModelTbl[arg0].unk_00, filesel_ModelTbl[motion].unk_02, arg2, arg3, arg4);
+void filesel_ModelMotionShift(s32 slot, s32 motion, s16 start, s16 end, s16 attr) {
+    Hu3DMotionShiftSet(filesel_ModelTbl[slot].unk_00, filesel_ModelTbl[motion].unk_02, start, end, attr);
 }
 
 // Start a motion on a model.
-void filesel_ModelMotionSet(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(filesel_ModelTbl[arg0].unk_00, arg1, 0);
+void filesel_ModelMotionSet(s32 slot, s16 motionSlot) {
+    Hu3DMotionAttrChange(filesel_ModelTbl[slot].unk_00, motionSlot, 0);
 }
 
 // Set the motion speed of a model.
-void filesel_ModelMotionSpeedSet(s32 arg0, f32 speed) {
-    Hu3DMotionSpeedSet(filesel_ModelTbl[arg0].unk_00, speed);
+void filesel_ModelMotionSpeedSet(s32 slot, f32 speed) {
+    Hu3DMotionSpeedSet(filesel_ModelTbl[slot].unk_00, speed);
 }
 
 // Jump to a frame of a model's motion.
@@ -559,10 +559,10 @@ void filesel_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) 
 }
 
 // Create a message window.
-s16 filesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+s16 filesel_WinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
     s16 temp_v0;
 
-    temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
+    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
     HuWinAttrChange(temp_v0, -1, 0x11);
     HuWinMesSpeedSet(temp_v0, 0);
     HuWinBGTPLvlSet(temp_v0, 0xFF);
@@ -576,15 +576,15 @@ s16 filesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
     HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
+    HuWinMesSet(temp_v0, mesNum, -1, -1);
     return temp_v0;
 }
 
 // Create a message window of the second style.
-s16 filesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+s16 filesel_WinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
     s16 temp_v0;
 
-    temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
+    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)4);
     HuWinAttrChange(temp_v0, -1, 0x11);
     HuWinMesSpeedSet(temp_v0, 0);
     HuWinBGTPLvlSet(temp_v0, 0xFF);
@@ -599,15 +599,15 @@ s16 filesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
     HuWinMesColSet(temp_v0, 1);
     HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
+    HuWinMesSet(temp_v0, mesNum, -1, -1);
     return temp_v0;
 }
 
 // Create a message window of the third style.
-s16 filesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+s16 filesel_WinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
     s16 temp_v0;
 
-    temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
+    temp_v0 = HuWinCreate(x, y, width, height, 0, (s16)8);
     HuWinAttrChange(temp_v0, -1, 0x11);
     HuWinMesSpeedSet(temp_v0, 0);
     HuWinStub(temp_v0);
@@ -624,49 +624,49 @@ s16 filesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     HuWinBGColSet(temp_v0, 0xFF, 0xFF, 0xFF);
     HuWinMesColSet(temp_v0, 6);
     HuWinMesClear(temp_v0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
+    HuWinMesSet(temp_v0, mesNum, -1, -1);
     return temp_v0;
 }
 
 // Create a help window with colored button icons.
-s16 filesel_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2) {
+s16 filesel_WinHelpCreate(s32 mesNum, s16 x, s16 y) {
     s16 temp_v0;
 
-    temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
+    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
     HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
     HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
     HuWinStyledOpen(temp_v0, 1);
     HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
+    HuWinMesSet(temp_v0, mesNum, -1, -1);
     return temp_v0;
 }
 
 // Create a second style of help window.
-s16 filesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2) {
+s16 filesel_WinHelpCreateB(s32 mesNum, s16 x, s16 y) {
     s16 temp_v0;
 
-    temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
+    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x14);
     HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
     HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
     HuWinStyledOpen(temp_v0, 0);
     HuWinPadMaskSet(temp_v0, 1);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
+    HuWinMesSet(temp_v0, mesNum, -1, -1);
     return temp_v0;
 }
 
 // Create a window with choices.
-s16 filesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2) {
+s16 filesel_WinChoiceCreate(s32 mesNum, s16 x, s16 y) {
     s16 temp_v0;
 
-    temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
+    temp_v0 = HuWinStyledCreate((s32)x, (s32)y, 0x13);
     HuWinMesPalSet(temp_v0, 2, 0xFF, 0x40, 0x40);
     HuWinMesPalSet(temp_v0, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(temp_v0, 6, 0xFF, 0xFF, 0x40);
     HuWinPadMaskSet(temp_v0, 1);
     HuWinStyledOpen(temp_v0, 0);
-    HuWinMesSet(temp_v0, arg0, -1, -1);
+    HuWinMesSet(temp_v0, mesNum, -1, -1);
     return temp_v0;
 }
 
@@ -708,56 +708,56 @@ void filesel_WinKillAll(void) {
 }
 
 // Set the size of a window.
-void filesel_WinScaleSet(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinScaleSet(filesel_WinTbl[arg0].unk_00, arg1, arg2);
+void filesel_WinScaleSet(s32 slot, f32 scaleX, f32 scaleY) {
+    HuWinScaleSet(filesel_WinTbl[slot].unk_00, scaleX, scaleY);
 }
 
 // Move a window.
-void filesel_WinPosSet(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinPosSet(filesel_WinTbl[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
+void filesel_WinPosSet(s32 slot, f32 x, f32 y) {
+    HuWinPosSet(filesel_WinTbl[slot].unk_00, (s16)(s32)x, (s16)(s32)y);
 }
 
 // Show a window.
-void filesel_WinDispOn(s32 arg0) {
-    HuWinDispOn(filesel_WinTbl[arg0].unk_00);
+void filesel_WinDispOn(s32 slot) {
+    HuWinDispOn(filesel_WinTbl[slot].unk_00);
 }
 
 // Hide a window.
-void filesel_WinDispOff(s32 arg0) {
-    HuWinDispOff(filesel_WinTbl[arg0].unk_00);
+void filesel_WinDispOff(s32 slot) {
+    HuWinDispOff(filesel_WinTbl[slot].unk_00);
 }
 
 // Replace the text of a window.
-void filesel_WinMesSet(s32 arg0, u32 arg1) {
+void filesel_WinMesSet(s32 slot, u32 mesNum) {
     u32 temp_v0;
 
-    HuWinMesClear(filesel_WinTbl[arg0].unk_00);
-    if (filesel_WinTbl[arg0].unk_04 != 0) {
-        HuMemDelayedFree(filesel_WinTbl[arg0].unk_04);
-        filesel_WinTbl[arg0].unk_04 = 0;
+    HuWinMesClear(filesel_WinTbl[slot].unk_00);
+    if (filesel_WinTbl[slot].unk_04 != 0) {
+        HuMemDelayedFree(filesel_WinTbl[slot].unk_04);
+        filesel_WinTbl[slot].unk_04 = 0;
     }
 
-    temp_v0 = filesel_MesDup(arg1);
+    temp_v0 = filesel_MesDup(mesNum);
     // pointer check
     if (temp_v0 > 0x80000000U) {
-        filesel_WinTbl[arg0].unk_04 = temp_v0;
+        filesel_WinTbl[slot].unk_04 = temp_v0;
     }
-    HuWinMesSet(filesel_WinTbl[arg0].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(filesel_WinTbl[slot].unk_00, temp_v0, -1, -1);
 }
 
 // Set text that is inserted into a window's message.
-void filesel_WinMesInsert(s32 arg0, s8 arg1, s32 arg2) {
-    HuWinInsertMesSetStrip(filesel_WinTbl[arg0].unk_00, arg2, arg1);
+void filesel_WinMesInsert(s32 slot, s8 insertNo, s32 mesNum) {
+    HuWinInsertMesSetStrip(filesel_WinTbl[slot].unk_00, mesNum, insertNo);
 }
 
 // Wait for the choice made in a window
-void filesel_WinChoiceGet(s32 arg0, s16 arg1, s32 arg2) {
-    HuWinChoiceWait(filesel_WinTbl[arg0].unk_00, arg1, arg2);
+void filesel_WinChoiceGet(s32 slot, s16 defaultChoice, s32 flags) {
+    HuWinChoiceWait(filesel_WinTbl[slot].unk_00, defaultChoice, flags);
 }
 
 // Get the window of a slot
-s16 filesel_WinIdGet(s32 arg0) {
-    return filesel_WinTbl[arg0].unk_00;
+s16 filesel_WinIdGet(s32 slot) {
+    return filesel_WinTbl[slot].unk_00;
 }
 
 // Wait until a window has printed its text.
@@ -768,15 +768,15 @@ void filesel_WinMesWait(s32 index) {
 }
 
 // Wait until one of the given buttons is pressed.
-void filesel_PadWait(s32 arg0) {
+void filesel_PadWait(s32 buttons) {
     do {
         HuPrcVSleep();
-    } while (!(arg0 & *D_800D5558_main));
+    } while (!(buttons & *D_800D5558_main));
 }
 
 // Set the attribute of a window
-void filesel_WinAttrSet(s32 arg0, s16 arg1) {
-    HuWinPriSet(filesel_WinTbl[arg0].unk_00, (s32)arg1);
+void filesel_WinAttrSet(s32 slot, s16 attr) {
+    HuWinPriSet(filesel_WinTbl[slot].unk_00, (s32)attr);
 }
 
 typedef struct FileselDebugCam {
@@ -787,14 +787,14 @@ typedef struct FileselDebugCam {
 } FileselDebugCam;
 
 // Debug: move a value or the camera with the controller and print it.
-u16 filesel_DebugAdjust(s32 arg0) {
+u16 filesel_DebugAdjust(s32 value) {
     char buf[256];
     FileselDebugCam *cam;
 
     HuPrcSleep(3);
     while (TRUE) {
         if (D_800D5558_main[0] & 0xD010) {
-            sprintf(buf, "\n%d\n", arg0);
+            sprintf(buf, "\n%d\n", value);
             break;
         }
         if (D_800D5558_main[0] & 0x2000) {
@@ -806,7 +806,7 @@ u16 filesel_DebugAdjust(s32 arg0) {
             sprintf(buf, "U P:%4.2f,%4.2f,%4.2f", cam->up.x, cam->up.y, cam->up.z);
             print8(16, 200, buf);
         } else {
-            sprintf(buf, "%d", arg0);
+            sprintf(buf, "%d", value);
             print8(16, 220, buf);
         }
         HuPrcVSleep();

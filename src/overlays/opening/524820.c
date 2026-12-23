@@ -343,18 +343,18 @@ void opSprSlotInit(void) {
 }
 
 // Get the animation number held in a slot.
-s16 opAnimIdGet(s32 arg0) {
-    return opAnimSlot[arg0].id;
+s16 opAnimIdGet(s32 slot) {
+    return opAnimSlot[slot].id;
 }
 
 // Get the sprite number held in a slot.
-s16 opEspIdGet(s32 arg0) {
-    return opEspSlot[arg0].unk_00;
+s16 opEspIdGet(s32 slot) {
+    return opEspSlot[slot].unk_00;
 }
 
 // Load an animation into a slot.
-void opAnimCreate(s32 arg0, s32 arg1) {
-    opAnimSlot[arg0].id = espFileLoad(arg1);
+void opAnimCreate(s32 slot, s32 dataNum) {
+    opAnimSlot[slot].id = espFileLoad(dataNum);
 }
 
 // Free an animation slot.
@@ -380,9 +380,9 @@ void opEspKill(s32 index) {
 }
 
 // Load a picture and create its sprite.
-void opSprCreate(s32 arg0, s32 arg1) {
-    opAnimCreate(arg0, arg1);
-    opEspCreate(arg0, arg0);
+void opSprCreate(s32 slot, s32 dataNum) {
+    opAnimCreate(slot, dataNum);
+    opEspCreate(slot, slot);
 }
 
 // Create a background sprite.
@@ -392,9 +392,9 @@ void opSprBGCreate(s32 index, s32 arg1) {
 }
 
 // Free a sprite and its picture.
-void opSprKill(s32 arg0) {
-    opEspKill(arg0);
-    opAnimKill(arg0);
+void opSprKill(s32 slot) {
+    opEspKill(slot);
+    opAnimKill(slot);
 }
 
 // Free every sprite.
@@ -407,69 +407,69 @@ void opSprKillAll(void) {
 }
 
 // Show a sprite.
-void opSprDispOn(s32 arg0) {
-    espDispOn(opEspSlot[arg0].unk_00);
+void opSprDispOn(s32 slot) {
+    espDispOn(opEspSlot[slot].unk_00);
 }
 
 // Hide a sprite.
-void opSprDispOff(s32 arg0) {
-    espDispOff(opEspSlot[arg0].unk_00);
+void opSprDispOff(s32 slot) {
+    espDispOff(opEspSlot[slot].unk_00);
 }
 
 // Show a background sprite.
-void opSprBGDispOn(s32 arg0) {
-    opSprDispOn(arg0);
+void opSprBGDispOn(s32 slot) {
+    opSprDispOn(slot);
 }
 
 // Hide a background sprite.
-void opSprBGDispOff(s32 arg0) {
-    opSprDispOff(arg0);
+void opSprBGDispOff(s32 slot) {
+    opSprDispOff(slot);
 }
 
 // Move a sprite.
-void opSprPosSet(s32 arg0, s32 x, s32 y) {
-    opEspSlot[arg0].x = x;
-    opEspSlot[arg0].y = y;
-    espPosSet(opEspSlot[arg0].unk_00, x, y);
+void opSprPosSet(s32 slot, s32 x, s32 y) {
+    opEspSlot[slot].x = x;
+    opEspSlot[slot].y = y;
+    espPosSet(opEspSlot[slot].unk_00, x, y);
 }
 
 // Get a sprite's position.
-void opSprPosGet(s32 arg0, s32 *x, s32 *y) {
-    *x = opEspSlot[arg0].x;
-    *y = opEspSlot[arg0].y;
+void opSprPosGet(s32 slot, s32 *x, s32 *y) {
+    *x = opEspSlot[slot].x;
+    *y = opEspSlot[slot].y;
 }
 
 // Scale a sprite.
-void opSprScaleSet(s32 arg0, f32 x, f32 y) {
-    opEspSlot[arg0].scaleX = x;
-    opEspSlot[arg0].scaleY = y;
-    espScaleSet(opEspSlot[arg0].unk_00, x, y);
+void opSprScaleSet(s32 slot, f32 x, f32 y) {
+    opEspSlot[slot].scaleX = x;
+    opEspSlot[slot].scaleY = y;
+    espScaleSet(opEspSlot[slot].unk_00, x, y);
 }
 
 // Set a sprite's transparency.
-void opSprAlphaSet(s32 arg0, u16 arg1) {
-    espTPLvlSet(opEspSlot[arg0].unk_00, arg1);
+void opSprAlphaSet(s32 slot, u16 level) {
+    espTPLvlSet(opEspSlot[slot].unk_00, level);
 }
 
 // Set sprite flags.
-void opSprAttrSet(s32 arg0, u16 arg1) {
-    espAttrSet(opEspSlot[arg0].unk_00, arg1);
+void opSprAttrSet(s32 slot, u16 attr) {
+    espAttrSet(opEspSlot[slot].unk_00, attr);
 }
 
 // Clear sprite flags.
-void opSprAttrReset(s32 arg0, u16 arg1) {
-    espAttrReset(opEspSlot[arg0].unk_00, arg1);
+void opSprAttrReset(s32 slot, u16 attr) {
+    espAttrReset(opEspSlot[slot].unk_00, attr);
 }
 
 // Set the drawing priority of a sprite.
-void opEspPrioSet(s32 arg0, u16 arg1) {
-    espPriSet(opEspSlot[arg0].unk_00, arg1);
+void opEspPrioSet(s32 slot, u16 prio) {
+    espPriSet(opEspSlot[slot].unk_00, prio);
 }
 
 // Set the animation and frame of a sprite.
-void opEspBankSet(s32 arg0, u16 arg1, u16 arg2) {
-    espAnimTypeSet(opEspSlot[arg0].unk_00, 1);
-    espAnimFrameSet(opEspSlot[arg0].unk_00, arg1, arg2);
+void opEspBankSet(s32 slot, u16 anim, u16 frame) {
+    espAnimTypeSet(opEspSlot[slot].unk_00, 1);
+    espAnimFrameSet(opEspSlot[slot].unk_00, anim, frame);
 }
 
 // Clear the model table.
@@ -483,10 +483,10 @@ void opModelSlotInit(void) {
 }
 
 // Load a model into a slot.
-void opModelCreate(s32 arg0, s32 arg1, s32 arg2) {
-    s16 model = ModelRead3(arg1, arg2);
+void opModelCreate(s32 slot, s32 dataNum, s32 attr) {
+    s16 model = ModelRead3(dataNum, attr);
 
-    opModelSlot[arg0].unk_00 = model;
+    opModelSlot[slot].unk_00 = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
@@ -526,88 +526,88 @@ void opModelKillAll(void) {
 }
 
 // Get the model number held in a slot.
-s16 opModelIdGet(s32 arg0) {
-    return opModelSlot[arg0].unk_00;
+s16 opModelIdGet(s32 slot) {
+    return opModelSlot[slot].unk_00;
 }
 
 // Get the motion number held in a slot.
-s16 opMotionIdGet(s32 arg0) {
-    return opModelSlot[arg0].unk_02;
+s16 opMotionIdGet(s32 slot) {
+    return opModelSlot[slot].unk_02;
 }
 
 // Turn a model.
-void opModelRotSet(s32 arg0, f32 x, f32 y, f32 z) {
-    opModelSlot[arg0].rot.x = x;
-    opModelSlot[arg0].rot.y = y;
-    opModelSlot[arg0].rot.z = z;
-    Hu3DModelRotSet(opModelSlot[arg0].unk_00, x, y, z);
+void opModelRotSet(s32 slot, f32 x, f32 y, f32 z) {
+    opModelSlot[slot].rot.x = x;
+    opModelSlot[slot].rot.y = y;
+    opModelSlot[slot].rot.z = z;
+    Hu3DModelRotSet(opModelSlot[slot].unk_00, x, y, z);
 }
 
 // Move a model.
-void opModelPosSet(s32 arg0, f32 x, f32 y, f32 z) {
-    opModelSlot[arg0].pos[0] = x;
-    opModelSlot[arg0].pos[1] = y;
-    opModelSlot[arg0].pos[2] = z;
-    Hu3DModelPosSet(opModelSlot[arg0].unk_00, x, y, z);
+void opModelPosSet(s32 slot, f32 x, f32 y, f32 z) {
+    opModelSlot[slot].pos[0] = x;
+    opModelSlot[slot].pos[1] = y;
+    opModelSlot[slot].pos[2] = z;
+    Hu3DModelPosSet(opModelSlot[slot].unk_00, x, y, z);
 }
 
 // Scale a model.
-void opModelScaleSet(s32 arg0, f32 x, f32 y, f32 z) {
-    opModelSlot[arg0].scale.x = x;
-    opModelSlot[arg0].scale.y = y;
-    opModelSlot[arg0].scale.z = z;
-    Hu3DModelScaleSet(opModelSlot[arg0].unk_00, x, y, z);
+void opModelScaleSet(s32 slot, f32 x, f32 y, f32 z) {
+    opModelSlot[slot].scale.x = x;
+    opModelSlot[slot].scale.y = y;
+    opModelSlot[slot].scale.z = z;
+    Hu3DModelScaleSet(opModelSlot[slot].unk_00, x, y, z);
 }
 
 // Get a model's position.
-void opModelPosGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = opModelSlot[arg0].pos[0];
-    *y = opModelSlot[arg0].pos[1];
-    *z = opModelSlot[arg0].pos[2];
+void opModelPosGet(s32 slot, f32 *x, f32 *y, f32 *z) {
+    *x = opModelSlot[slot].pos[0];
+    *y = opModelSlot[slot].pos[1];
+    *z = opModelSlot[slot].pos[2];
 }
 
 // Get a model's angles.
-void opModelRotGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = opModelSlot[arg0].rot.x;
-    *y = opModelSlot[arg0].rot.y;
-    *z = opModelSlot[arg0].rot.z;
+void opModelRotGet(s32 slot, f32 *x, f32 *y, f32 *z) {
+    *x = opModelSlot[slot].rot.x;
+    *y = opModelSlot[slot].rot.y;
+    *z = opModelSlot[slot].rot.z;
 }
 
 // Get a model's scale.
-void opModelScaleGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = opModelSlot[arg0].scale.x;
-    *y = opModelSlot[arg0].scale.y;
-    *z = opModelSlot[arg0].scale.z;
+void opModelScaleGet(s32 slot, f32 *x, f32 *y, f32 *z) {
+    *x = opModelSlot[slot].scale.x;
+    *y = opModelSlot[slot].scale.y;
+    *z = opModelSlot[slot].scale.z;
 }
 
 // Hide a model.
-void opModelDispOff(s32 arg0) {
-    Hu3DModelAttrChange(opModelSlot[arg0].unk_00, 4, 4);
+void opModelDispOff(s32 slot) {
+    Hu3DModelAttrChange(opModelSlot[slot].unk_00, 4, 4);
 }
 
 // Show a model.
-void opModelDispOn(s32 arg0) {
-    Hu3DModelAttrChange(opModelSlot[arg0].unk_00, 4, 0);
+void opModelDispOn(s32 slot) {
+    Hu3DModelAttrChange(opModelSlot[slot].unk_00, 4, 0);
 }
 
 // Set animation flags on a model.
-void opMotionFlagSet(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(opModelSlot[arg0].unk_00, -1, arg1);
+void opMotionFlagSet(s32 slot, s16 attr) {
+    Hu3DMotionAttrChange(opModelSlot[slot].unk_00, -1, attr);
 }
 
 // Blend a model into another motion.
-void opMotionShiftSet(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
-    Hu3DMotionShiftSet(opModelSlot[arg0].unk_00, opModelSlot[motion].unk_02, arg2, arg3, arg4);
+void opMotionShiftSet(s32 slot, s32 motion, s16 start, s16 end, s16 attr) {
+    Hu3DMotionShiftSet(opModelSlot[slot].unk_00, opModelSlot[motion].unk_02, start, end, attr);
 }
 
 // Set animation flags on a model.
-void opModelFlagSet(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(opModelSlot[arg0].unk_00, arg1, 0);
+void opModelFlagSet(s32 slot, s16 attr) {
+    Hu3DMotionAttrChange(opModelSlot[slot].unk_00, attr, 0);
 }
 
 // Set a model's animation speed.
-void opMotionSpeedSet(s32 arg0, f32 speed) {
-    Hu3DMotionSpeedSet(opModelSlot[arg0].unk_00, speed);
+void opMotionSpeedSet(s32 slot, f32 speed) {
+    Hu3DMotionSpeedSet(opModelSlot[slot].unk_00, speed);
 }
 
 // Set a model's animation frame.
@@ -712,10 +712,10 @@ void opWinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
 }
 
 // Create a message window.
-s16 opWinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+s16 opWinType0Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
     s16 win;
 
-    win = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
     HuWinAttrChange(win, -1, 0x11);
     HuWinMesSpeedSet(win, 0);
     HuWinBGTPLvlSet(win, 0xFF);
@@ -729,15 +729,15 @@ s16 opWinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
     HuWinMesClear(win);
-    HuWinMesSet(win, arg0, -1, -1);
+    HuWinMesSet(win, mesNum, -1, -1);
     return win;
 }
 
 // Create a message window of the second style.
-s16 opWinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+s16 opWinType1Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
     s16 win;
 
-    win = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
+    win = HuWinCreate(x, y, width, height, 0, (s16)4);
     HuWinAttrChange(win, -1, 0x11);
     HuWinMesSpeedSet(win, 0);
     HuWinBGTPLvlSet(win, 0xFF);
@@ -752,15 +752,15 @@ s16 opWinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
     HuWinMesColSet(win, 1);
     HuWinMesClear(win);
-    HuWinMesSet(win, arg0, -1, -1);
+    HuWinMesSet(win, mesNum, -1, -1);
     return win;
 }
 
 // Create a message window of the third style.
-s16 opWinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+s16 opWinType2Create(s32 mesNum, s16 x, s16 y, s16 width, s16 height) {
     s16 win;
 
-    win = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
+    win = HuWinCreate(x, y, width, height, 0, (s16)8);
     HuWinAttrChange(win, -1, 0x11);
     HuWinMesSpeedSet(win, 0);
     HuWinStub(win);
@@ -777,49 +777,49 @@ s16 opWinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     HuWinBGColSet(win, 0xFF, 0xFF, 0xFF);
     HuWinMesColSet(win, 6);
     HuWinMesClear(win);
-    HuWinMesSet(win, arg0, -1, -1);
+    HuWinMesSet(win, mesNum, -1, -1);
     return win;
 }
 
 // Create a help window with colored button icons.
-s16 opWinHelpCreate(s32 arg0, s16 arg1, s16 arg2) {
+s16 opWinHelpCreate(s32 mesNum, s16 x, s16 y) {
     s16 win;
 
-    win = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
     HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
     HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
     HuWinStyledOpen(win, 1);
     HuWinPadMaskSet(win, 1);
-    HuWinMesSet(win, arg0, -1, -1);
+    HuWinMesSet(win, mesNum, -1, -1);
     return win;
 }
 
 // Create a second style of help window.
-s16 opWinHelpCreateB(s32 arg0, s16 arg1, s16 arg2) {
+s16 opWinHelpCreateB(s32 mesNum, s16 x, s16 y) {
     s16 win;
 
-    win = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x14);
     HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
     HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
     HuWinStyledOpen(win, 0);
     HuWinPadMaskSet(win, 1);
-    HuWinMesSet(win, arg0, -1, -1);
+    HuWinMesSet(win, mesNum, -1, -1);
     return win;
 }
 
 // Create a window with choices.
-s16 opWinChoiceCreate(s32 arg0, s16 arg1, s16 arg2) {
+s16 opWinChoiceCreate(s32 mesNum, s16 x, s16 y) {
     s16 win;
 
-    win = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
+    win = HuWinStyledCreate((s32)x, (s32)y, 0x13);
     HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
     HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
     HuWinPadMaskSet(win, 1);
     HuWinStyledOpen(win, 0);
-    HuWinMesSet(win, arg0, -1, -1);
+    HuWinMesSet(win, mesNum, -1, -1);
     return win;
 }
 
@@ -861,56 +861,56 @@ void opWinKillAll(void) {
 }
 
 // Set the size scale of a window.
-void opWinScaleSet(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinScaleSet(opWinSlot[arg0].unk_00, arg1, arg2);
+void opWinScaleSet(s32 slot, f32 scaleX, f32 scaleY) {
+    HuWinScaleSet(opWinSlot[slot].unk_00, scaleX, scaleY);
 }
 
 // Move a window.
-void opWinPosSet(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinPosSet(opWinSlot[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
+void opWinPosSet(s32 slot, f32 x, f32 y) {
+    HuWinPosSet(opWinSlot[slot].unk_00, (s16)(s32)x, (s16)(s32)y);
 }
 
 // Show a window.
-void opWinDispOn(s32 arg0) {
-    HuWinDispOn(opWinSlot[arg0].unk_00);
+void opWinDispOn(s32 slot) {
+    HuWinDispOn(opWinSlot[slot].unk_00);
 }
 
 // Hide a window.
-void opWinDispOff(s32 arg0) {
-    HuWinDispOff(opWinSlot[arg0].unk_00);
+void opWinDispOff(s32 slot) {
+    HuWinDispOff(opWinSlot[slot].unk_00);
 }
 
 // Replace the text of a window.
-void opWinMesSet(s32 arg0, u32 arg1) {
+void opWinMesSet(s32 slot, u32 mesNum) {
     u32 win;
 
-    HuWinMesClear(opWinSlot[arg0].unk_00);
-    if (opWinSlot[arg0].unk_04 != 0) {
-        HuMemDelayedFree(opWinSlot[arg0].unk_04);
-        opWinSlot[arg0].unk_04 = 0;
+    HuWinMesClear(opWinSlot[slot].unk_00);
+    if (opWinSlot[slot].unk_04 != 0) {
+        HuMemDelayedFree(opWinSlot[slot].unk_04);
+        opWinSlot[slot].unk_04 = 0;
     }
 
-    win = opMesDup(arg1);
+    win = opMesDup(mesNum);
     // pointer check
     if (win > 0x80000000U) {
-        opWinSlot[arg0].unk_04 = win;
+        opWinSlot[slot].unk_04 = win;
     }
-    HuWinMesSet(opWinSlot[arg0].unk_00, win, -1, -1);
+    HuWinMesSet(opWinSlot[slot].unk_00, win, -1, -1);
 }
 
 // Set a string to be inserted into a window's text.
-void opWinInsertMesSet(s32 arg0, s8 arg1, s32 arg2) {
-    HuWinInsertMesSetStrip(opWinSlot[arg0].unk_00, arg2, arg1);
+void opWinInsertMesSet(s32 slot, s8 insertNo, s32 mesNum) {
+    HuWinInsertMesSetStrip(opWinSlot[slot].unk_00, mesNum, insertNo);
 }
 
 // Wait for a choice to be made in a window.
-void opWinChoiceWait(s32 arg0, s16 arg1, s32 arg2) {
-    HuWinChoiceWait(opWinSlot[arg0].unk_00, arg1, arg2);
+void opWinChoiceWait(s32 slot, s16 defaultChoice, s32 flags) {
+    HuWinChoiceWait(opWinSlot[slot].unk_00, defaultChoice, flags);
 }
 
 // Get the game window number of a table entry.
-s16 opWinIdGet(s32 arg0) {
-    return opWinSlot[arg0].unk_00;
+s16 opWinIdGet(s32 slot) {
+    return opWinSlot[slot].unk_00;
 }
 
 // Wait until a window has printed its text.
@@ -921,15 +921,15 @@ void opWinMesWait(s32 index) {
 }
 
 // Wait until one of the given buttons is pressed.
-void opPadWait(s32 arg0) {
+void opPadWait(s32 buttons) {
     do {
         HuPrcVSleep();
-    } while (!(arg0 & *D_800D5558_main));
+    } while (!(buttons & *D_800D5558_main));
 }
 
 // Set the drawing priority of a window.
-void opWinPriSet(s32 arg0, s16 arg1) {
-    HuWinPriSet(opWinSlot[arg0].unk_00, arg1);
+void opWinPriSet(s32 slot, s16 prio) {
+    HuWinPriSet(opWinSlot[slot].unk_00, prio);
 }
 
 typedef struct OpeningDebugCam {
@@ -940,14 +940,14 @@ typedef struct OpeningDebugCam {
 } OpeningDebugCam;
 
 // Developer aid: print a number and camera values until a button is pressed.
-u16 opDebugWait(s32 arg0) {
+u16 opDebugWait(s32 value) {
     char buf[256];
     OpeningDebugCam *cam;
 
     HuPrcSleep(3);
     while (TRUE) {
         if (D_800D5558_main[0] & 0xD010) {
-            sprintf(buf, "\n%d\n", arg0);
+            sprintf(buf, "\n%d\n", value);
             break;
         }
         if (D_800D5558_main[0] & 0x2000) {
@@ -959,7 +959,7 @@ u16 opDebugWait(s32 arg0) {
             sprintf(buf, "U P:%4.2f,%4.2f,%4.2f", cam->up.x, cam->up.y, cam->up.z);
             print8(16, 200, buf);
         } else {
-            sprintf(buf, "%d", arg0);
+            sprintf(buf, "%d", value);
             print8(16, 220, buf);
         }
         HuPrcVSleep();
@@ -980,8 +980,8 @@ void opDemoEventSetup(void) {
 }
 
 // Create the message window at the bottom of the screen.
-void opWinMesCreate(s32 arg0, s32 arg1) {
-    opWinCreate(arg0, arg1, 0xA0, 0xC2, 0, 0, 4);
+void opWinMesCreate(s32 slot, s32 mesNum) {
+    opWinCreate(slot, mesNum, 0xA0, 0xC2, 0, 0, 4);
 }
 
 // Create the sprites used by the demo.
@@ -1040,6 +1040,7 @@ void opDemoEvent(void) {
         HuAudSeqPlay(0x39);
     }
     HuAudFXPlay(0x234);
+    // Scene 1, background 0x1F: a model (0xF0007) plays its motion with a burst of light, and the screen goes white.
     MBBackLoad(0x1F);
     MBCameraNearFarSet(10.0f, 10000.0f);
     opModelCreate(0xB, 0xF0007, 0x2A9);
@@ -1088,6 +1089,7 @@ void opDemoEvent(void) {
     opWipeWhiteOutCreate(0xF, 0x14);
     HuPrcSleep(0x32);
     opModelKill(0xB);
+    // The Millennium Star (model 0xA0122) appears, floats and speaks.
     opModelCreate(0xB, 0xA0122, 0x2A9);
     opModelPosSet(0xB, 0.0f, 0.0f, 0.0f);
     opModelRotSet(0xB, 0.0f, 0.0f, 0.0f);
@@ -1120,6 +1122,7 @@ void opDemoEvent(void) {
     }
     opWinMesSet(0, 0x4D06);
     opDemoObjKill(0);
+    // The Star changes motion, then falls away off screen, spinning.
     {
         Vec from, to, pos;
         Mtx mtx;
@@ -1179,6 +1182,7 @@ void opDemoEvent(void) {
         opSprKill(i);
     }
     opModelKill(0x6E);
+    // Scene 2, background 0x20: set up the six playable characters, their shadows and the other models.
     MBBackKill();
     MBBackLoad(0x20);
     MBCameraProcKill();
@@ -1312,6 +1316,7 @@ void opDemoEvent(void) {
     opMotionFlagSet(0xB, 1);
     opMotionTimeSet(0xB, 1);
     opMotionSet(0, 0x2A, 2);
+    // Fade in. Mario speaks.
     opWipeInCreate(0xF, 0x10);
     HuPrcSleep(8);
     if (isDemo == 0) {
@@ -1341,6 +1346,7 @@ void opDemoEvent(void) {
         opWinMesSet(0, 0x4D0C);
         opSleep(0x1C);
     }
+    // The Star flies in along a curve, the view shakes, and Mario and the objects beside him are thrown off tumbling.
     opWinDispOff(0);
     {
         Vec from, to, pos;
@@ -1429,6 +1435,7 @@ void opDemoEvent(void) {
         });
     }
     HuPrcSleep(0x14);
+    // Mario and the other five characters move to new places while the talk goes on.
     opModelKill(0x1A);
     HuPrcSleep(3);
     opMotionShiftSet(0, 0x34, 4, 4, 2);
@@ -1617,6 +1624,7 @@ void opDemoEvent(void) {
     opModelKill(0x34);
     HuPrcSleep(3);
     opWinDispOff(0);
+    // Scene 3, background 0x21: a new set of models (0xA0089 is Lakitu) and two messages.
     MBBackKill();
     MBBackLoad(0x21);
     MBCameraProcKill();
@@ -1689,6 +1697,7 @@ void opDemoEvent(void) {
     opModelDispOff(0xC);
     opModelDispOff(0xD);
     opModelDispOff(0xE);
+    // Scene 4, background 0x20 again: the longest sequence, with the characters moving in several timed loops.
     MBBackKill();
     MBBackLoad(0x20);
     MBCameraProcKill();
@@ -2241,6 +2250,7 @@ void opDemoEvent(void) {
     opModelKill(0x1C);
     opModelKill(0x1D);
     opModelKill(0x1E);
+    // Scene 5, background 0x22: the guide appears in a swirl of particles, then the six characters vanish one by one.
     MBBackKill();
     MBBackLoad(0x22);
     MBCameraProcKill();
@@ -2583,6 +2593,7 @@ void opDemoEvent(void) {
     D_800CD280_main = 1;
     opWipeWhiteOutCreate(0xF, 0x14);
     HuPrcSleep(0x14);
+    // Scene 6: the stamp card (model 0x1D000A) and the models from directory 0xD; the Star returns and speaks.
     MBBackKill();
     {
         Vec camPos, camOfs, basePos, camTarget;
@@ -2951,6 +2962,7 @@ void opDemoEvent(void) {
         }
     }
     D_800CD280_main = 1;
+    // Last scene, background 0x22: Baby Bowser (model 0xA00EE) appears and speaks, then the demo is marked finished.
     MBBackKill();
     MBBackLoad(0x22);
     MBCameraProcKill();
@@ -3141,10 +3153,10 @@ void opShakeMain(omObjData *obj) {
 void opShakeMain(omObjData *obj);
 
 // Start a camera shake of a given length and strength.
-void opShakeStart(s32 arg0, f32 arg1) {
+void opShakeStart(s32 frames, f32 strength) {
     opShake.unk08 = 0;
-    opShake.unk0C = arg0;
-    opShake.unk04 = arg1;
+    opShake.unk0C = frames;
+    opShake.unk04 = strength;
     opShake.unk10 = 1;
     opShake.obj = omAddObj(6, 0, 0, -1, opShakeMain);
 }
@@ -3228,8 +3240,8 @@ void opCameraSet(f32 posX, f32 posY, f32 posZ, f32 targetX, f32 targetY, f32 tar
 }
 
 // Angle from one point to another, in degrees.
-f32 opAngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    return -(atan2df(arg3 - arg1, arg2 - arg0) - 90.0f);
+f32 opAngleGet(f32 fromX, f32 fromZ, f32 toX, f32 toZ) {
+    return -(atan2df(toZ - fromZ, toX - fromX) - 90.0f);
 }
 
 // Turn an angle toward a target angle by at most a step.
@@ -3391,7 +3403,7 @@ s16 opSwirlSetup(s32 arg0, s32 arg1) {
 void opSwirlFadeSet(s16 model);
 
 // Create a particle model and prepare it.
-s16 opSwirlCreate(s32 arg0, s32 arg1) {
+s16 opSwirlCreate(s32 dataNum, s32 attr) {
     s16 model;
     HmfData *hmf;
     OpSwirlWork *work;
@@ -3403,7 +3415,7 @@ s16 opSwirlCreate(s32 arg0, s32 arg1) {
 
     HuVecCopyXYZ(&opSwirlSize, 0.0f, 0.0f, 0.0f);
     opSwirlNum = 0;
-    model = ModelRead3(arg0, arg1);
+    model = ModelRead3(dataNum, attr);
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     Hu3DModelRemakeStatic(model);
@@ -4237,15 +4249,15 @@ void opWipeOutCreate(s32 index, s32 maxTime) {
 }
 
 // Start a fade in from white.
-void opWipeWhiteInCreate(s32 arg0, s32 arg1) {
-    opWipeInCreate(arg0, arg1);
-    opWipeColorSet(arg0, 255, 255, 255, 255);
+void opWipeWhiteInCreate(s32 slot, s32 maxTime) {
+    opWipeInCreate(slot, maxTime);
+    opWipeColorSet(slot, 255, 255, 255, 255);
 }
 
 // Start a fade out to white.
-void opWipeWhiteOutCreate(s32 arg0, s32 arg1) {
-    opWipeOutCreate(arg0, arg1);
-    opWipeColorSet(arg0, 255, 255, 255, 255);
+void opWipeWhiteOutCreate(s32 slot, s32 maxTime) {
+    opWipeOutCreate(slot, maxTime);
+    opWipeColorSet(slot, 255, 255, 255, 255);
 }
 
 // Free the two animations loaded in a slot.
@@ -4258,8 +4270,8 @@ void opAnimSlotKill(s32 index) {
 }
 
 // Wait a number of frames.
-void opSleep(s32 arg0) {
-    HuPrcSleep(arg0);
+void opSleep(s32 frames) {
+    HuPrcSleep(frames);
 }
 
 // Create the controller error picture if a controller is missing.

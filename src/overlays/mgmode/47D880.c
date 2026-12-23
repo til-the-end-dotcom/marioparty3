@@ -106,23 +106,23 @@ void mgmode_SprSetPos(MgmodeSprEntry *entries, s16 index, s16 x, s16 y) {
 }
 
 // Show one sprite of a set.
-void mgmode_SprSetDispOn(UnkMgMode4 *arg0, s16 arg1) {
-    espDispOn(arg0[arg1].unk_02);
+void mgmode_SprSetDispOn(UnkMgMode4 *sprs, s16 index) {
+    espDispOn(sprs[index].unk_02);
 }
 
 // Hide one sprite of a set.
-void mgmode_SprSetDispOff(UnkMgMode4 *arg0, s16 arg1) {
-    espDispOff(arg0[arg1].unk_02);
+void mgmode_SprSetDispOff(UnkMgMode4 *sprs, s16 index) {
+    espDispOff(sprs[index].unk_02);
 }
 
 // Set an attribute of one sprite of a set.
-void mgmode_SprSetAttrSet(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
-    espAttrSet(arg0[arg1].unk_02, arg2);
+void mgmode_SprSetAttrSet(UnkMgMode4 *sprs, s16 index, u16 attr) {
+    espAttrSet(sprs[index].unk_02, attr);
 }
 
 // Clear an attribute of one sprite of a set.
-void mgmode_SprSetAttrReset(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
-    espAttrReset(arg0[arg1].unk_02, arg2);
+void mgmode_SprSetAttrReset(UnkMgMode4 *sprs, s16 index, u16 attr) {
+    espAttrReset(sprs[index].unk_02, attr);
 }
 
 // Scale one sprite of a set.
@@ -142,6 +142,6 @@ void mgmode_SprSetBank(MgmodeSprEntry *entries, s16 index, s16 arg2) {
 }
 
 // Set the drawing priority of one sprite of a set.
-void mgmode_SprSetPri(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
-    espPriSet(arg0[arg1].unk_02, arg2);
+void mgmode_SprSetPri(UnkMgMode4 *sprs, s16 index, u16 prio) {
+    espPriSet(sprs[index].unk_02, prio);
 }

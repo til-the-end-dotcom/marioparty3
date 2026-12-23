@@ -74,13 +74,13 @@ s16 mgmode_PictureCreate(void) {
 }
 
 // Load and decode a mini-game picture.
-void mgmode_PictureLoad(s16 arg0) {
+void mgmode_PictureLoad(s16 fileNo) {
     HvqImageHeader *imageData;
     HvqFileHeader *decodeData;
     u8 *workBuffer;
 
-    imageData = DataRead(arg0 | 0x170000);
-    decodeData = DataRead((arg0 + 1) | 0x170000);
+    imageData = DataRead(fileNo | 0x170000);
+    decodeData = DataRead((fileNo + 1) | 0x170000);
     hvqMpsInit1(0xFF);
     hvqMpsDecodeStart1(decodeData);
     workBuffer = HuMemMemoryAllocPerm(0xC00);
@@ -234,23 +234,23 @@ void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)
 #ifdef NON_MATCHING
 f32 atan2df(f32, f32);
 // Work out the view values from an eye and a target point.
-void mgmode_CameraFromPoints(Vec *arg0, Vec *arg1) {
+void mgmode_CameraFromPoints(Vec *eye, Vec *target) {
     f32 temp_f0;
     f32 temp_f22;
     f32 temp_f24;
     f32 temp_f26;
     f32 temp_f28;
 
-    temp_f22 = arg0->x - arg1->x;
-    temp_f28 = arg0->y - arg1->y;
-    temp_f24 = arg0->z - arg1->z;
+    temp_f22 = eye->x - target->x;
+    temp_f28 = eye->y - target->y;
+    temp_f24 = eye->z - target->z;
     CZoom = HuSqrtf((temp_f22 * temp_f22) + (temp_f28 * temp_f28) + (temp_f24 * temp_f24));
     temp_f0 = atan2df(temp_f24, temp_f22);
     CRot.y = -(temp_f0 - 90.0f);
     temp_f26 = cosdf(-temp_f0);
     CRot.x = -atan2df(temp_f28, (temp_f22 * temp_f26) + (temp_f24 * -sindf(-temp_f0)));
     CRot.z = 0.0f;
-    Center = *arg1;
+    Center = *target;
 }
 #else
 // Work out the view values from an eye and a target point.

@@ -280,9 +280,9 @@ void mstory1_PathEvalDk(SplinePath *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory1_PathFreeDk(UnkBufferHeader *arg0) {
-    HuMemFree(arg0->unk_0C);
-    HuMemFree(arg0);
+void mstory1_PathFreeDk(UnkBufferHeader *path) {
+    HuMemFree(path->unk_0C);
+    HuMemFree(path);
 }
 
 // Start the processes of the Donkey Kong scene.
@@ -605,14 +605,14 @@ void mstory1_PlayerStep2Dk(omObjData *obj) {
 }
 
 // The player's character turns to a set angle.
-void mstory1_PlayerStep3Dk(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn8Dk, 10);
+void mstory1_PlayerStep3Dk(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_PlayerTurn8Dk, 10);
     mstory1_PlayerStepFuncDk = mstory1_IdleStepDk;
 }
 
 // The player's character turns to a second set angle.
-void mstory1_PlayerStep4Dk(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_PlayerTurn9Dk, 10);
+void mstory1_PlayerStep4Dk(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_PlayerTurn9Dk, 10);
     mstory1_PlayerStepFuncDk = mstory1_IdleStepDk;
 }
 
@@ -1258,8 +1258,8 @@ void mstory1_StarStep1Dk(omObjData *obj) {
 }
 
 // The Millennium Star turns to a new angle.
-void mstory1_StarStep2Dk(omObjData *arg0) {
-    mstory1_ObjRotTo(arg0, &mstory1_StarTurn3Dk, 20);
+void mstory1_StarStep2Dk(omObjData *obj) {
+    mstory1_ObjRotTo(obj, &mstory1_StarTurn3Dk, 20);
     mstory1_StarStepFuncDk = mstory1_IdleStepDk;
 }
 
@@ -1392,15 +1392,15 @@ void mstory1_StampStep1Dk(omObjData *obj) {
 }
 
 // Turn one character toward another.
-void mstory1_ObjFaceDk(omObjData *arg0, omObjData *arg1) {
+void mstory1_ObjFaceDk(omObjData *obj, omObjData *target) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
     Vec diff;
     s32 i;
 
-    models[0] = arg0->model[1];
-    models[1] = arg1->model[1];
+    models[0] = obj->model[1];
+    models[1] = target->model[1];
     for (i = 0; i < 2; i++) {
         pos[i].x = HmfModelData[models[i]].pos.x;
         pos[i].y = HmfModelData[models[i]].pos.y;

@@ -9,7 +9,7 @@ extern f32 mstory2_EndTumbleHopPhase;
 extern f32 mstory2_EndStarBobAngle;
 extern f32 mstory2_EndStarBobY;
 extern f32 mstory2_EndStarPosY;
-extern s32 D_8011CA2C_mstory2;
+extern s32 mstory2_EndStarFloatStopF;
 extern s16 mstory2_ModelRootEnd;
 void mstory2_EndScriptProc(void);
 void mstory2_EndTumbleProc();
@@ -21,7 +21,7 @@ void mstory2_MesWinCreate(void);
 s16 mstory2_MesChoiceGet(void);
 void mstory2_EndAnswerA(void);
 void mstory2_EndAnswerB(void);
-extern s16 D_8011CA78_mstory2;
+extern s16 mstory2_EndAnswerAFaceAnimId_2;
 extern s16 mstory2_EndAnswerAFaceSlotEnd;
 void mstory2_ModelFaceSet(s16, s16, s16);
 void mstory2_ExitSetA(void);
@@ -132,7 +132,7 @@ void mstory2_EndAsk(omObjData *obj) {
     }
 }
 
-extern s16 D_8011CA76_mstory2;
+extern s16 mstory2_EndAnswerAFaceAnimId_1;
 void mstory2_EndTumbleUpdate(omObjData *);
 void mstory2_ExitSetB(void);
 
@@ -140,7 +140,7 @@ void mstory2_ExitSetB(void);
 void mstory2_EndAnswerA(void) {
     Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[3]].unk02, 0, 10, 2);
     Hu3DMotionShiftSet(mstory2_ActorsPeach[12].obj->model[1], HmfModelData[mstory2_ActorsPeach[12].obj->motion[0]].unk02, 0, 10, 0);
-    mstory2_ModelFaceSet(mstory2_ActorsPeach[12].obj->model[1], mstory2_EndAnswerAFaceSlotEnd, D_8011CA76_mstory2);
+    mstory2_ModelFaceSet(mstory2_ActorsPeach[12].obj->model[1], mstory2_EndAnswerAFaceSlotEnd, mstory2_EndAnswerAFaceAnimId_1);
     mstory2_ActorsPeach[12].func = mstory2_EndTumbleUpdate;
     mstory2_ActorsPeach[12].state = 1;
     mstory2_MesWinShow();
@@ -175,7 +175,7 @@ void mstory2_EndAnswerA(void) {
 
 // Lines for the second answer.
 void mstory2_EndAnswerB(void) {
-    mstory2_ModelFaceSet(mstory2_ActorsPeach[12].obj->model[1], mstory2_EndAnswerAFaceSlotEnd, D_8011CA78_mstory2);
+    mstory2_ModelFaceSet(mstory2_ActorsPeach[12].obj->model[1], mstory2_EndAnswerAFaceSlotEnd, mstory2_EndAnswerAFaceAnimId_2);
     HuPrcSleep(20);
     Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[2]].unk02, 0, 10, 2);
     mstory2_MesWinShow();
@@ -309,7 +309,7 @@ void mstory2_EndStarUpdate(omObjData *obj) {
     if (mstory2_EndStarBobAngle >= 360.0f) {
         mstory2_EndStarBobAngle -= 360.0f;
     }
-    if (D_8011CA2C_mstory2 != 1) {
+    if (mstory2_EndStarFloatStopF != 1) {
         Hu3DModelPosSet(obj->model[1], 0.0f, mstory2_EndStarBobY + 225.0f, 400.0f);
     }
 }

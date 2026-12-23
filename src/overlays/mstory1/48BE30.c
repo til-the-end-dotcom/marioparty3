@@ -243,8 +243,8 @@ void mstory1_ExitSetA(void) {
 }
 
 // Start the picture that points out one of the places.
-void mstory1_MapShowStart(s32 arg0) {
-    mstory1_MapShowPlace = arg0;
+void mstory1_MapShowStart(s32 place) {
+    mstory1_MapShowPlace = place;
     mstory1_MapShowDoneF = 0;
     omAddPrcObj(mstory1_MapShowProc, 0x1000, 0x800, 0);
 }
@@ -445,8 +445,8 @@ void mstory1_MesSay(s32 mesNo) {
 }
 
 // Show a message without waiting.
-void mstory1_MesStart(s32 arg0) {
-    HuWinMesSet(mstory1_MesWin, arg0, -1, -1);
+void mstory1_MesStart(s32 mesNum) {
+    HuWinMesSet(mstory1_MesWin, mesNum, -1, -1);
 }
 
 // Wait for the message to finish.
@@ -457,13 +457,13 @@ void mstory1_MesWait(void) {
 }
 
 // Returns -1 if the story mode player is the given character, else 0.
-s32 mstory1_IsPlayerChr(s32 arg0) {
-    return -(arg0 == GwStory.unk1);
+s32 mstory1_IsPlayerChr(s32 chr) {
+    return -(chr == GwStory.unk1);
 }
 
 // Move a character to a point.
-void mstory1_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2) {
-    mstory1_ObjMoveToEx(arg0, arg1, arg2, 1);
+void mstory1_ObjMoveTo(omObjData *obj, Vec *goal, s32 frames) {
+    mstory1_ObjMoveToEx(obj, goal, frames, 1);
 }
 
 // Move a character to a point, with a flag.
@@ -507,8 +507,8 @@ void mstory1_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
 }
 
 // Move a character to a point, second way.
-void mstory1_ObjMoveToB(omObjData *arg0, Vec *arg1, s32 arg2) {
-    mstory1_ObjMoveToBEx(arg0, arg1, arg2, 1);
+void mstory1_ObjMoveToB(omObjData *obj, Vec *goal, s32 frames) {
+    mstory1_ObjMoveToBEx(obj, goal, frames, 1);
 }
 
 // Move a character to a point, second way with a flag.
@@ -549,43 +549,43 @@ void mstory1_ObjMoveToBEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
 }
 
 // Move a character to a point.
-void mstory1_ObjMoveToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+void mstory1_ObjMoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory1_ObjMoveTo(arg0, &pos, arg4);
+    mstory1_ObjMoveTo(obj, &pos, frames);
 }
 
 // Move a character to a point, with a flag.
-void mstory1_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5) {
+void mstory1_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory1_ObjMoveToEx(obj, &pos, arg4, arg5);
+    mstory1_ObjMoveToEx(obj, &pos, frames, turn);
 }
 
 // Move a character to a point, second way.
-void mstory1_ObjMoveToBXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+void mstory1_ObjMoveToBXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory1_ObjMoveToB(arg0, &pos, arg4);
+    mstory1_ObjMoveToB(obj, &pos, frames);
 }
 
 // Move a character to a point, second way with a flag.
-void mstory1_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5) {
+void mstory1_ObjMoveToBXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 frames, s32 turn) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory1_ObjMoveToBEx(obj, &pos, arg4, arg5);
+    mstory1_ObjMoveToBEx(obj, &pos, frames, turn);
 }
 
 // Turn a character to a rotation over some frames.
@@ -616,13 +616,13 @@ void mstory1_ObjRotTo(omObjData *obj, Vec *rot, s32 frames) {
 }
 
 // Turn a character to a rotation given as three numbers.
-void mstory1_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+void mstory1_ObjRotToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    mstory1_ObjRotTo(arg0, &pos, arg4);
+    mstory1_ObjRotTo(obj, &pos, frames);
 }
 
 // Wait for a motion to finish.

@@ -412,9 +412,9 @@ void mstory3_PathEval(struct UnkBufferHeader *sp, f32 t, Vec *out) {
 }
 
 // Free a path.
-void mstory3_PathFree(UnkBufferHeader *arg0) {
-    HuMemFree(arg0->unk_0C);
-    HuMemFree(arg0);
+void mstory3_PathFree(UnkBufferHeader *path) {
+    HuMemFree(path->unk_0C);
+    HuMemFree(path);
 }
 
 // Start the scene with Mario (Luigi if the player is Mario).

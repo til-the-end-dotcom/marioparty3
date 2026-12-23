@@ -1200,8 +1200,8 @@ void mgmode_CoinBoxCreate(s32 arg0) {
 }
 
 // Write the coins in the small box.
-void mgmode_CoinBoxSet(s16 arg0) {
-    mgmode_NumberDraw(mgmode_CoinBoxSprs, 2, arg0, 4);
+void mgmode_CoinBoxSet(s16 coins) {
+    mgmode_NumberDraw(mgmode_CoinBoxSprs, 2, coins, 4);
 }
 
 

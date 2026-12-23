@@ -1217,7 +1217,7 @@ typedef struct MStory5Spark {
     /* 0x04 */ Vec pos;
     /* 0x10 */ Vec vel;
 } MStory5Spark; // sizeof 0x1C
-extern MStory5Spark mstory5_Pos[16];
+extern MStory5Spark mstory5_SparksPeach[16];
 extern omObjData *mstory5_SparkObj;
 typedef struct SprModelEntry {
     /* 0x00 */ u16 model;
@@ -1261,32 +1261,32 @@ void mstory5_SparkProcPeach(void) {
         Hu3DMotionAttrChange(model, 2, 2);
         Hu3DModelAttrChange(model, 4, 4);
         obj->model[i + 1] = model;
-        mstory5_Pos[i].t = -10.0f;
-        mstory5_Pos[i].pos.x = 0.0f;
-        mstory5_Pos[i].pos.y = 0.0f;
-        mstory5_Pos[i].pos.z = 0.0f;
-        mstory5_Pos[i].vel.x = 0.0f;
-        mstory5_Pos[i].vel.y = 0.0f;
-        mstory5_Pos[i].vel.z = 0.0f;
+        mstory5_SparksPeach[i].t = -10.0f;
+        mstory5_SparksPeach[i].pos.x = 0.0f;
+        mstory5_SparksPeach[i].pos.y = 0.0f;
+        mstory5_SparksPeach[i].pos.z = 0.0f;
+        mstory5_SparksPeach[i].vel.x = 0.0f;
+        mstory5_SparksPeach[i].vel.y = 0.0f;
+        mstory5_SparksPeach[i].vel.z = 0.0f;
     }
     mstory5_ActorStepFuncPeach = mstory5_IdleStepPeach;
     while (TRUE) {
         ((void (*)(omObjData *))mstory5_ActorStepFuncPeach)(obj);
         for (i = 0; i < 16; i++) {
-            if (mstory5_Pos[i].t < 0.0f) {
+            if (mstory5_SparksPeach[i].t < 0.0f) {
                 continue;
             }
             Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-            s = mstory5_Pos[i].t / 40.0f * 3.0f + 1.0f;
+            s = mstory5_SparksPeach[i].t / 40.0f * 3.0f + 1.0f;
             Hu3DModelScaleSet(obj->model[i + 1], s, s, s);
-            Hu3DModelPosSet(obj->model[i + 1], mstory5_Pos[i].pos.x, mstory5_Pos[i].pos.y, mstory5_Pos[i].pos.z);
-            mstory5_Pos[i].pos.x += mstory5_Pos[i].vel.x;
-            mstory5_Pos[i].pos.y += mstory5_Pos[i].vel.y;
-            mstory5_Pos[i].pos.z += mstory5_Pos[i].vel.z;
-            mstory5_Pos[i].t++;
-            if (mstory5_Pos[i].t >= 40.0f) {
+            Hu3DModelPosSet(obj->model[i + 1], mstory5_SparksPeach[i].pos.x, mstory5_SparksPeach[i].pos.y, mstory5_SparksPeach[i].pos.z);
+            mstory5_SparksPeach[i].pos.x += mstory5_SparksPeach[i].vel.x;
+            mstory5_SparksPeach[i].pos.y += mstory5_SparksPeach[i].vel.y;
+            mstory5_SparksPeach[i].pos.z += mstory5_SparksPeach[i].vel.z;
+            mstory5_SparksPeach[i].t++;
+            if (mstory5_SparksPeach[i].t >= 40.0f) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
-                mstory5_Pos[i].t = -10.0f;
+                mstory5_SparksPeach[i].t = -10.0f;
             }
         }
         HuPrcVSleep();
@@ -1316,17 +1316,17 @@ void mstory5_SparkStepPeach1(void) {
         rot.y = HmfModelData[mdl].rot.y;
         rot.z = HmfModelData[mdl].rot.z;
         for (i = 0; i < 16; i++) {
-            if (mstory5_Pos[i].t < 0.0f) {
+            if (mstory5_SparksPeach[i].t < 0.0f) {
                 off.x = 0.0f;
                 off.y = 150.0f;
                 off.z = 300.0f;
-                mstory5_Pos[i].pos.x = cosdf(rot.y) * off.x + pos.x - sindf(rot.y) * off.z;
-                mstory5_Pos[i].pos.y = pos.y + off.y;
-                mstory5_Pos[i].pos.z = sindf(rot.y) * off.x + pos.z + cosdf(rot.y) * off.z;
-                mstory5_Pos[i].vel.x = sindf(rot.y) * 5.0f;
-                mstory5_Pos[i].vel.y = cosdf(120.0f) * 5.0f;
-                mstory5_Pos[i].vel.z = cosdf(rot.y) * 5.0f;
-                mstory5_Pos[i].t = 0.0f;
+                mstory5_SparksPeach[i].pos.x = cosdf(rot.y) * off.x + pos.x - sindf(rot.y) * off.z;
+                mstory5_SparksPeach[i].pos.y = pos.y + off.y;
+                mstory5_SparksPeach[i].pos.z = sindf(rot.y) * off.x + pos.z + cosdf(rot.y) * off.z;
+                mstory5_SparksPeach[i].vel.x = sindf(rot.y) * 5.0f;
+                mstory5_SparksPeach[i].vel.y = cosdf(120.0f) * 5.0f;
+                mstory5_SparksPeach[i].vel.z = cosdf(rot.y) * 5.0f;
+                mstory5_SparksPeach[i].t = 0.0f;
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 break;
             }

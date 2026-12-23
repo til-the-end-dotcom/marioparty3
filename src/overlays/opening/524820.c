@@ -1040,7 +1040,8 @@ void opDemoEvent(void) {
         HuAudSeqPlay(0x39);
     }
     HuAudFXPlay(0x234);
-    // Scene 1, background 0x1F: a model (0xF0007) plays its motion with a burst of light, and the screen goes white.
+    // Scene 1, background 0x1F: a model (0xF0007) plays its motion with a burst of light,
+    // and the screen goes white.
     MBBackLoad(0x1F);
     MBCameraNearFarSet(10.0f, 10000.0f);
     opModelCreate(0xB, 0xF0007, 0x2A9);
@@ -1182,7 +1183,8 @@ void opDemoEvent(void) {
         opSprKill(i);
     }
     opModelKill(0x6E);
-    // Scene 2, background 0x20: set up the six playable characters, their shadows and the other models.
+    // Scene 2, background 0x20: set up the six playable characters, their shadows and the
+    // other models.
     MBBackKill();
     MBBackLoad(0x20);
     MBCameraProcKill();
@@ -1346,7 +1348,8 @@ void opDemoEvent(void) {
         opWinMesSet(0, 0x4D0C);
         opSleep(0x1C);
     }
-    // The Star flies in along a curve, the view shakes, and Mario and the objects beside him are thrown off tumbling.
+    // The Star flies in along a curve, the view shakes, and Mario and the objects beside him
+    // are thrown off tumbling.
     opWinDispOff(0);
     {
         Vec from, to, pos;
@@ -1697,7 +1700,8 @@ void opDemoEvent(void) {
     opModelDispOff(0xC);
     opModelDispOff(0xD);
     opModelDispOff(0xE);
-    // Scene 4, background 0x20 again: the longest sequence, with the characters moving in several timed loops.
+    // Scene 4, background 0x20 again: the longest sequence, with the characters moving in
+    // several timed loops.
     MBBackKill();
     MBBackLoad(0x20);
     MBCameraProcKill();
@@ -2250,7 +2254,8 @@ void opDemoEvent(void) {
     opModelKill(0x1C);
     opModelKill(0x1D);
     opModelKill(0x1E);
-    // Scene 5, background 0x22: the guide appears in a swirl of particles, then the six characters vanish one by one.
+    // Scene 5, background 0x22: Tumble (model 0xA0075) appears in a swirl of particles, then
+    // the six characters vanish one by one.
     MBBackKill();
     MBBackLoad(0x22);
     MBCameraProcKill();
@@ -2593,7 +2598,8 @@ void opDemoEvent(void) {
     D_800CD280_main = 1;
     opWipeWhiteOutCreate(0xF, 0x14);
     HuPrcSleep(0x14);
-    // Scene 6: the stamp card (model 0x1D000A) and the models from directory 0xD; the Star returns and speaks.
+    // Scene 6: the stamp card (model 0x1D000A) and the models from directory 0xD; the Star
+    // returns and speaks.
     MBBackKill();
     {
         Vec camPos, camOfs, basePos, camTarget;
@@ -2962,7 +2968,8 @@ void opDemoEvent(void) {
         }
     }
     D_800CD280_main = 1;
-    // Last scene, background 0x22: Baby Bowser (model 0xA00EE) appears and speaks, then the demo is marked finished.
+    // Last scene, background 0x22: Baby Bowser (model 0xA00EE) appears and speaks, then the
+    // demo is marked finished.
     MBBackKill();
     MBBackLoad(0x22);
     MBCameraProcKill();

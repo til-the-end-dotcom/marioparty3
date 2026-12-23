@@ -1,16 +1,17 @@
 #include "common.h"
 
 // Shared minigame code: loose objects (items) that fall, slide, collide and get picked up.
+// Item kinds 3 to 6 are coins worth 1, 3, 2 and 5.
 
 typedef struct {
     /* 0x00 */ char unk00[0x84];
-    /* 0x84 */ s32 unk84[9];
-} func_800D861C_minigame_Struct;
+    /* 0x84 */ s32 params[9];
+} MinigameItemParams;
 
-typedef struct MinigameScrollWork {
+typedef struct MinigameItemPhysWork {
     /* 0x00 */ u8 hitFlags[0x34];
     /* 0x34 */ f32 height;
-    /* 0x38 */ f32 unk38;
+    /* 0x38 */ f32 velY;
     /* 0x3C */ f32 angle;
     /* 0x40 */ f32 speed;
     /* 0x44 */ char unk44[4];
@@ -18,13 +19,13 @@ typedef struct MinigameScrollWork {
     /* 0x4C */ char unk4C[4];
     /* 0x50 */ u16 flags;
     /* 0x52 */ u8 unk52;
-    /* 0x53 */ s8 target;
-    /* 0x54 */ u8 unk54;
+    /* 0x53 */ s8 floorNo;
+    /* 0x54 */ u8 aliveF;
     /* 0x55 */ char unk55[3];
-    /* 0x58 */ f32 unk58;
-    /* 0x5C */ f32 unk5C;
-    /* 0x60 */ f32 unk60;
-    /* 0x64 */ f32 unk64;
+    /* 0x58 */ f32 rideScale;
+    /* 0x5C */ f32 rideX;
+    /* 0x60 */ f32 rideY;
+    /* 0x64 */ f32 rideZ;
     /* 0x68 */ char unk68[0x10];
     /* 0x78 */ s32 timer;
     /* 0x7C */ s32 limit;
@@ -37,16 +38,16 @@ typedef struct MinigameScrollWork {
     /* 0x98 */ s32 (*hitFunc)(omObjData *);
     /* 0x9C */ s32 (*followFunc)(omObjData *);
     /* 0xA0 */ s32 (*timerFunc)(omObjData *);
-} MinigameScrollWork;
+} MinigameItemPhysWork;
 
-typedef struct MinigameTargetWork {
+typedef struct MinigameItemFloorWork {
     /* 0x00 */ char unk00[6];
     /* 0x06 */ u16 flags;
     /* 0x08 */ f32 speed;
     /* 0x0C */ char unk0C[4];
     /* 0x10 */ f32 scale;
     /* 0x14 */ f32 floorY;
-} MinigameTargetWork;
+} MinigameItemFloorWork;
 
 extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
@@ -57,9 +58,9 @@ typedef struct MinigameItemWork {
     /* 0x25 */ char unk25[0x2D];
     /* 0x52 */ u8 kind;
     /* 0x53 */ char unk53;
-    /* 0x54 */ s8 unk54;
+    /* 0x54 */ s8 aliveF;
     /* 0x55 */ char unk55[0x23];
-    /* 0x78 */ s32 unk78;
+    /* 0x78 */ s32 timer;
     /* 0x7C */ char unk7C[0x28];
     /* 0xA4 */ s32 (*getFunc)(omObjData *, omObjData *);
 } MinigameItemWork;
@@ -75,7 +76,7 @@ extern f32 D_800EB72C_minigame;
 extern Vec D_800EBDC0_minigame;
 void HmfSprAttrChange(s16, s32, s32);
 void MgObjTransSet(omObjData *, f32, f32, f32);
-void MgItemPushAdd(MinigameScrollWork *);
+void MgItemPushAdd(MinigameItemPhysWork *);
 void MgItemSpeedUpdate(omObjData *);
 void MgItemAngleUpdate(omObjData *);
 void MgItemTimerUpdate(omObjData *);
@@ -93,7 +94,7 @@ void MgPlayerPushAdd(f32, f32, f32);
 
 // Per-frame update of one loose object: push, move, land, end.
 void MgItemMain(omObjData *obj) {
-    MinigameScrollWork *work = obj->data;
+    MinigameItemPhysWork *work = obj->data;
     s32 result = 0;
     f32 x;
     f32 y;
@@ -115,11 +116,11 @@ void MgItemMain(omObjData *obj) {
         x += sindf(angle) * work->speed;
         z += cosdf(angle) * work->speed;
         MgItemPushAdd(work);
-        if (work->unk38 != 1000.0f) {
-            y += work->unk38 * work->unk38 * (work->unk38 >= 0.0f ? -35.0f : 35.0f);
-            work->unk38 += D_800EB72C_minigame;
-            if (work->unk38 > D_800EB720_minigame) {
-                work->unk38 = D_800EB720_minigame;
+        if (work->velY != 1000.0f) {
+            y += work->velY * work->velY * (work->velY >= 0.0f ? -35.0f : 35.0f);
+            work->velY += D_800EB72C_minigame;
+            if (work->velY > D_800EB720_minigame) {
+                work->velY = D_800EB720_minigame;
             }
             floorY = MgItemCollide(obj, x, y, z);
             if (y < floorY) {
@@ -128,9 +129,9 @@ void MgItemMain(omObjData *obj) {
                 }
                 y = floorY;
                 if (result != 1) {
-                    work->unk38 = -work->unk38 * 0.7f;
-                    if (work->unk38 >= -0.4f) {
-                        work->unk38 = 1000.0f;
+                    work->velY = -work->velY * 0.7f;
+                    if (work->velY >= -0.4f) {
+                        work->velY = 1000.0f;
                     }
                     MgItemSpeedUpdate(obj);
                 }
@@ -154,7 +155,7 @@ void MgItemWallCheck(omObjData *, f32 *);
 
 // Collides with other objects and walls, then returns the floor height.
 f32 MgItemCollide(omObjData *obj, f32 x, f32 y, f32 z) {
-    MinigameScrollWork *work = obj->data;
+    MinigameItemPhysWork *work = obj->data;
     f32 v[4];
 
     v[0] = x;
@@ -168,23 +169,24 @@ f32 MgItemCollide(omObjData *obj, f32 x, f32 y, f32 z) {
 
 void MgItemTiltUpdate(omObjData *obj, Vec *vel);
 
-// Takes on the movement of the player it is standing on and tilts to match (best guess).
+// An item on a floor object moves along with that floor's slope, and tilts if the floor has
+// flag 0x400.
 void MgItemRideUpdate(omObjData *obj, Vec *vel) {
-    MinigameScrollWork *work = obj->data;
-    MinigameTargetWork *target;
+    MinigameItemPhysWork *work = obj->data;
+    MinigameItemFloorWork *target;
 
-    if (work->target >= 0 && work->unk38 == 1000.0f) {
-        target = D_800EC1C0_minigame[work->target]->data;
-        work->unk5C = vel->x * target->scale;
-        work->unk60 = vel->y;
-        work->unk64 = vel->z * target->scale;
+    if (work->floorNo >= 0 && work->velY == 1000.0f) {
+        target = D_800EC1C0_minigame[work->floorNo]->data;
+        work->rideX = vel->x * target->scale;
+        work->rideY = vel->y;
+        work->rideZ = vel->z * target->scale;
         if (target->flags & 0x400) {
             MgItemTiltUpdate(obj, vel);
         }
     } else {
-        work->unk5C = 0.0f;
-        work->unk60 = 0.0f;
-        work->unk64 = 0.0f;
+        work->rideX = 0.0f;
+        work->rideY = 0.0f;
+        work->rideZ = 0.0f;
     }
 }
 
@@ -229,28 +231,28 @@ void MgItemTiltUpdate(omObjData *obj, Vec *vel) {
     obj->rot.z = work->tilt.z;
 }
 
-// Adds the object's own velocity to this frame's movement.
-void MgItemPushAdd(MinigameScrollWork *work) {
-    if (fabs(work->unk5C) > 1.0) {
-        D_800EBE2C_minigame += work->unk5C * work->unk58;
+// Adds the floor's movement to this frame's movement.
+void MgItemPushAdd(MinigameItemPhysWork *work) {
+    if (fabs(work->rideX) > 1.0) {
+        D_800EBE2C_minigame += work->rideX * work->rideScale;
     }
-    if (fabs(work->unk64) > 1.0) {
-        D_800EC5D8_minigame += work->unk64 * work->unk58;
+    if (fabs(work->rideZ) > 1.0) {
+        D_800EC5D8_minigame += work->rideZ * work->rideScale;
     }
 }
 
-// Updates speed from the floor it follows, unless speedFunc takes over (best guess).
+// Slows the item by the friction of the floor it is on, unless speedFunc takes over.
 void MgItemSpeedUpdate(omObjData *obj) {
-    MinigameScrollWork *work = obj->data;
-    MinigameTargetWork *target;
+    MinigameItemPhysWork *work = obj->data;
+    MinigameItemFloorWork *target;
 
-    if (work->target == -1) {
+    if (work->floorNo == -1) {
         return;
     }
     if (work->speedFunc != NULL && work->speedFunc(obj) == 1) {
         return;
     }
-    target = D_800EC1C0_minigame[work->target]->data;
+    target = D_800EC1C0_minigame[work->floorNo]->data;
     if (target->speed != 0.0f) {
         work->speed = work->speed - target->speed;
     } else {
@@ -266,7 +268,7 @@ void MgItemSpeedUpdate(omObjData *obj) {
 
 // Turns the object to face its movement.
 void MgItemAngleUpdate(omObjData *obj) {
-    MinigameScrollWork *work = obj->data;
+    MinigameItemPhysWork *work = obj->data;
     Vec dir;
 
     if (work->angleFunc != NULL && work->angleFunc(obj) == 1) {
@@ -286,15 +288,15 @@ void MgItemShadowUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 floorY, Vec *no
 
 // Finds the floor under the object and updates its shadow.
 f32 MgItemFloorCheck(omObjData *obj, Vec *pos) {
-    MinigameScrollWork *work = obj->data;
+    MinigameItemPhysWork *work = obj->data;
     f32 y = pos->y;
     Vec normal;
     f32 floorY = MgItemFloorHeightGet(obj, pos, &normal);
     f32 result = floorY;
 
     if (result < y - work->height || y + work->height <= result) {
-        if (work->unk38 == 1000.0f) {
-            work->unk38 = 0.0f;
+        if (work->velY == 1000.0f) {
+            work->velY = 0.0f;
         }
         result = y;
     }
@@ -306,7 +308,7 @@ void MgShadowConform(s16, Vec *);
 
 // Draws the shadow, smaller the higher the object is.
 void MgItemShadowUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, Vec *normal) {
-    MinigameScrollWork *work = obj->data;
+    MinigameItemPhysWork *work = obj->data;
     f32 scale = 1.0f;
     f32 dy;
 
@@ -318,7 +320,7 @@ void MgItemShadowUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, Vec *no
             } else {
                 scale = 1.0 - fabs(dy) / 1000.0;
             }
-            work->target = -1;
+            work->floorNo = -1;
         }
         Hu3DModelPosSet(obj->model[1], x, ground + 5.0f, z);
         Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
@@ -341,7 +343,7 @@ void MgMtxRotVec(f32 *, Vec *);
 void MgMtxMultVec(f32 *, Vec *);
 void MgMtxMultVecY(f32 *, Vec *);
 s32 MgAreaCheck(HmfModelData_Unk64_Unk60_Struct *, Vec *);
-s32 MgPlayerAreaCheck(Vec *, MinigameTargetWork *);
+s32 MgPlayerAreaCheck(Vec *, MinigameItemFloorWork *);
 
 // Height and normal of the floor under a point.
 f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
@@ -349,8 +351,8 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
     f32 unused[8];
     Vec v;
     Vec dir;
-    MinigameScrollWork *work;
-    MinigameTargetWork *floor;
+    MinigameItemPhysWork *work;
+    MinigameItemFloorWork *floor;
     omObjData *target;
     s16(*verts)[3];
     s16 *face;
@@ -365,7 +367,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
 
     work = obj->data;
     top = -65536.0f;
-    work->target = -1;
+    work->floorNo = -1;
     for (i = 0; i < D_800EBE28_minigame; i++) {
         target = D_800EC1C0_minigame[i];
         floor = target->data;
@@ -390,7 +392,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
                 height = local.y;
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    work->target = i;
+                    work->floorNo = i;
                     if (normal != NULL) {
                         v.x = 0.0f;
                         v.y = 1.0f;
@@ -405,7 +407,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
             } else {
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    work->target = i;
+                    work->floorNo = i;
                     if (normal != NULL) {
                         normal->x = 0.0f;
                         normal->y = 1.0f;
@@ -438,7 +440,7 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
                 }
                 if (height >= top && height < y + 150.0f) {
                     top = height;
-                    work->target = i;
+                    work->floorNo = i;
                     if (normal != NULL) {
                         HuVecFaceNormal(verts[face[1]], verts[face[2]], verts[face[3]], normal);
                         if (rotated == 1) {
@@ -463,8 +465,8 @@ f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
 
 // Pushes apart from other objects.
 void MgItemObjPush(omObjData *obj, f32 x, f32 y, f32 z) {
-    MinigameScrollWork *work = obj->data;
-    MinigameScrollWork *other;
+    MinigameItemPhysWork *work = obj->data;
+    MinigameItemPhysWork *other;
     omObjData *target;
     f32 dx;
     f32 dz;
@@ -480,7 +482,7 @@ void MgItemObjPush(omObjData *obj, f32 x, f32 y, f32 z) {
             dist = HuSqrtf(dx * dx + dz * dz) - (work->radius + other->radius);
             /* This single-pass loop has no effect of its own; it is needed to match. */
             do {
-                if (dist < 0.0f && work->unk38 == 1000.0f && other->unk38 == 1000.0f) {
+                if (dist < 0.0f && work->velY == 1000.0f && other->velY == 1000.0f) {
                     MgPlayerPushAdd(dx, dz, dist);
                 }
             } while (0);
@@ -581,7 +583,7 @@ f32 HuVecDot3F(Vec *, Vec *);
 
 // Reflects the movement off the last wall hit.
 void MgItemWallBounce(omObjData *obj) {
-    MinigameScrollWork *work;
+    MinigameItemPhysWork *work;
     Vec normal;
     Vec dir;
     Vec out;
@@ -609,7 +611,7 @@ void MgItemWallBounce(omObjData *obj) {
 
 // Counts the object's lifetime.
 void MgItemTimerUpdate(omObjData *obj) {
-    MinigameScrollWork *work = obj->data;
+    MinigameItemPhysWork *work = obj->data;
     s32 left;
 
     work->timer++;
@@ -628,7 +630,7 @@ void MgItemTimerUpdate(omObjData *obj) {
                     break;
             }
             if (work->limit <= work->timer) {
-                work->unk54 = 0;
+                work->aliveF = 0;
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DModelAttrChange(obj->model[1], 4, 4);
             }
@@ -672,8 +674,8 @@ void MgItemGet(omObjData *playerObj, omObjData *obj) {
                 omVibrate(player->player, 2, 3, 10);
                 break;
         }
-        work->unk54 = 0;
-        work->unk78 = 0;
+        work->aliveF = 0;
+        work->timer = 0;
         Hu3DModelAttrChange(obj->model[0], 4, 4);
         Hu3DModelAttrChange(obj->model[1], 4, 4);
     }
@@ -681,22 +683,22 @@ void MgItemGet(omObjData *playerObj, omObjData *obj) {
 
 typedef struct MinigameItemInitWork {
     /* 0x00 */ char unk00[0x24];
-    /* 0x24 */ u8 unk24;
+    /* 0x24 */ u8 sprite;
     /* 0x25 */ char unk25[0xF];
-    /* 0x34 */ f32 unk34;
+    /* 0x34 */ f32 height;
     /* 0x38 */ char unk38[4];
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
+    /* 0x3C */ s32 angle;
+    /* 0x40 */ s32 speed;
     /* 0x44 */ s32 unk44;
-    /* 0x48 */ f32 unk48;
+    /* 0x48 */ f32 radius;
     /* 0x4C */ char unk4C[4];
-    /* 0x50 */ s16 unk50;
+    /* 0x50 */ s16 flags;
     /* 0x52 */ s8 kind;
     /* 0x53 */ char unk53[0x25];
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
+    /* 0x78 */ s32 timer;
+    /* 0x7C */ s32 limit;
     /* 0x80 */ char unk80[4];
-    /* 0x84 */ s32 unk84[9];
+    /* 0x84 */ s32 params[9];
     /* 0xA8 */ void *unkA8;
 } MinigameItemInitWork; // sizeof 0xAC
 extern u8 D_800EB739_minigame;
@@ -723,8 +725,8 @@ void MgItemCreate(omObjData *obj, s32 kind) {
     if (kind == 3) {
         MgObjSpriteModelSet(obj, 10, 0x689, 8);
         MgObjSpriteModelAdd(obj, 3, 12, anim | 0x400, 8);
-        HmfSprAlphaSet(work->unk24, 240);
-        HmfSprColorSet(work->unk24, 255, 255, 134);
+        HmfSprAlphaSet(work->sprite, 240);
+        HmfSprColorSet(work->sprite, 255, 255, 134);
     }
     if (D_800EB739_minigame == 0) {
         obj->model[1] = ModelRead2(0, anim);
@@ -732,29 +734,29 @@ void MgItemCreate(omObjData *obj, s32 kind) {
         obj->model[1] = ModelRead2(9, anim);
     }
     work->unk44 = 0;
-    work->unk48 = 20.0f;
-    work->unk34 = 50.0f;
-    work->unk3C = 0;
-    work->unk78 = 0;
+    work->radius = 20.0f;
+    work->height = 50.0f;
+    work->angle = 0;
+    work->timer = 0;
     work->kind = kind;
-    work->unk7C = 300;
-    work->unk50 = 0;
-    work->unk40 = 0;
+    work->limit = 300;
+    work->flags = 0;
+    work->speed = 0;
     MgObjScaleSet(obj, 2.0f, 2.0f, 2.0f);
     for (i = 0; i < 9; i++) {
-        work->unk84[i] = 0;
+        work->params[i] = 0;
     }
 }
 
 // Sets an object flying when its holder lets it go (best guess).
 void MgItemThrow(omObjData *src, omObjData *dst) {
-    MinigameScrollWork *dstWork = dst->data;
-    MinigameScrollWork *srcWork = src->data;
+    MinigameItemPhysWork *dstWork = dst->data;
+    MinigameItemPhysWork *srcWork = src->data;
 
     if (dstWork->followFunc != NULL && dstWork->followFunc(src) == 1) {
         return;
     }
-    dstWork->unk38 = -D_800EB744_minigame * 0.6f;
+    dstWork->velY = -D_800EB744_minigame * 0.6f;
     dstWork->angle = srcWork->angle;
     dstWork->speed = srcWork->speed;
     if (dstWork->speed < D_800EB760_minigame) {
@@ -767,8 +769,8 @@ void MgItemThrow(omObjData *src, omObjData *dst) {
 }
 
 // Stores one value in the object's table (best guess).
-void MgItemParamSet(func_800D861C_minigame_Struct *arg0, s32 arg1, s32 arg2) {
-    if (arg1 < ARRAY_COUNT(arg0->unk84)) {
-        arg0->unk84[arg1] = arg2;
+void MgItemParamSet(MinigameItemParams *item, s32 index, s32 value) {
+    if (index < ARRAY_COUNT(item->params)) {
+        item->params[index] = value;
     }
 }

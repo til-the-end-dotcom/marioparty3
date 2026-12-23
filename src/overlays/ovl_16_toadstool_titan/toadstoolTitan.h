@@ -7,17 +7,24 @@
 
 // Toadstool Titan (overlay toadstool_titan).
 //
-// Four players jump on a ring of toadstools. One toadstool sets off the big mushroom item: the
-// player who triggered it grows into a giant for a while and can flatten the others. The round
-// goes on until there is a winner or the time runs out.
+// Nine brick blocks hang over the floor, one in the middle and eight around it. The four players
+// jump into them from below to smash them. Two blocks hold a Super Mushroom. When one of those is
+// hit, the mushroom bounces around the floor and the first player to touch it becomes a giant for
+// a while. The giant charges in a straight line and knocks out the players it touches. Knocking
+// out all three wins 10 coins. If the time runs out first it is a draw.
 //
 // toadstoolTitan_State is run by toadstoolTitan_Main (intro, start, play, finish, celebrate,
-// draw, time up, exit). toadstoolTitan_ItemState (0 to 9) is the state of the mushroom item,
-// run by toadstoolTitan_PlayMain: 0 opening, 1 toadstools can be pressed, 2 the right one was
-// pressed, 3 the player grows, 4 growing, 5 giant, 6 shrinking, 7 reset, 9 round over.
+// draw, time up, exit). toadstoolTitan_ItemState is the state of the mushroom, run by
+// toadstoolTitan_PlayMain: 0 opening, 1 blocks can be hit, 2 a mushroom block was hit and the
+// mushroom is on its way, 3 a player caught it, 4 growing, 5 giant, 6 shrinking, 7 the blocks
+// come back, 9 round over.
 //
-// toadstoolTitan_StoolState (one per toadstool): 0 down, 1 up, 2 the one that triggers the
-// item, 3 pressed.
+// toadstoolTitan_BlockState (one per block): 0 gone, 1 there, 2 holds a mushroom, 3 the mushroom
+// block that was hit.
+//
+// toadstoolTitan_ComState (one per computer player): 0 and 1 choose a block, 2 walk to it,
+// 3 jump; as the giant 4 choose a player, 5 chase, 6 charge; against the giant 7 wait, 8 go to a
+// corner, 9 the same while the giant charges; 10 wait, 11 and 12 go after the mushroom; 13 out.
 
 typedef struct ToadstoolTitanWork {
     /* 0x00 */ char unk00[0x24];

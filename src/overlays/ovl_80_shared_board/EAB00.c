@@ -36,7 +36,7 @@ static void sMBArrowSelProc(void) {
 
     timer = -1;
     work = HuPrcCurrentGet()->user_data;
-    sel = work->unk_0C;
+    sel = work->selected;
     angle = 0.0f;
     delay = 0;
 
@@ -45,11 +45,11 @@ static void sMBArrowSelProc(void) {
 
         if (timer < 0) {
             if (delay == 0) {
-                ret = osRecvMesg(&work->unk10, (OSMesg *)&mesg, 0);
+                ret = osRecvMesg(&work->mesgQueue, (OSMesg *)&mesg, 0);
                 if (ret == -1) {
                     mesg = ret;
                 }
-                if (work->unk_00 & 1) {
+                if (work->flags & 1) {
                     delay = 8;
                 }
             } else {
@@ -61,19 +61,19 @@ static void sMBArrowSelProc(void) {
             case -1:
                 break;
             case -2:
-                work->unk_0C++;
-                if (work->unk_0C >= work->unk_02) {
-                    work->unk_0C = 0;
+                work->selected++;
+                if (work->selected >= work->num) {
+                    work->selected = 0;
                 }
                 break;
             case -3:
-                work->unk_0C--;
-                if (work->unk_0C < 0) {
-                    work->unk_0C = work->unk_02 - 1;
+                work->selected--;
+                if (work->selected < 0) {
+                    work->selected = work->num - 1;
                 }
                 break;
             case -4:
-                if (work->unk_0C >= 0) {
+                if (work->selected >= 0) {
                     HuAudFXPlay(3);
                     mbCameraBtnF = 0;
                     mbBranchHelpF = 0;
@@ -82,26 +82,26 @@ static void sMBArrowSelProc(void) {
                 break;
             case -5:
                 HuAudFXPlay(4);
-                work->unk_0C = -1;
+                work->selected = -1;
                 timer = 0;
                 break;
             case -6:
-                work->unk_0C = -1;
+                work->selected = -1;
                 break;
             default:
-                if (mesg < work->unk_02) {
-                    work->unk_0C = mesg;
+                if (mesg < work->num) {
+                    work->selected = mesg;
                 }
                 break;
             }
 
-            if (sel != work->unk_0C) {
+            if (sel != work->selected) {
                 HuAudFXPlay(1);
                 if (sel >= 0) {
                     HuVecCopyXYZ(&MBArrowSelArrowGet(work, sel)->obj->scale, 1.0f, 1.0f, 1.0f);
                     angle = 0.0f;
                 }
-                sel = work->unk_0C;
+                sel = work->selected;
             }
         }
 
@@ -125,7 +125,7 @@ static void sMBArrowSelProc(void) {
         if (timer > 0) {
             timer--;
             scaleZ = timer * (1.0f / 30.0f);
-            for (i = 0; i < work->unk_02; i++) {
+            for (i = 0; i < work->num; i++) {
                 if (i != sel) {
                     scale = &MBArrowSelArrowGet(work, i)->obj->scale;
                     HuVecMulScalar(scale, scaleZ, scale);
@@ -139,7 +139,7 @@ static void sMBArrowSelProc(void) {
 // Send a message to the selector. Returns -1 if it is not running.
 s32 MBArrowSelMesgSend(UnkEA790Struct* sel, s32 mesg) {
     if (sel->proc != NULL) {
-        return osSendMesg(&sel->unk10, (void* ) mesg, 0);
+        return osSendMesg(&sel->mesgQueue, (void* ) mesg, 0);
     }
     return - 1;
 }
@@ -157,18 +157,18 @@ static void sMBArrowSelPadProc(void) {
     run = 1;
     work = HuPrcCurrentGet()->user_data;
     player = work->player;
-    sel = work->unk_0C;
+    sel = work->selected;
 
     while (run) {
         HuPrcVSleep();
 
-        stick.x = HuPadStkX[work->unkE];
-        stick.z = HuPadStkY[work->unkE];
+        stick.x = HuPadStkX[work->pad];
+        stick.z = HuPadStkY[work->pad];
         stick.z = -stick.z;
         stick.y = 0.0f;
 
-        if (MBPadStickTiltCheck(work->unkE, 40.0f) != 0) {
-            for (i = 0; i < work->unk_02; i++) {
+        if (MBPadStickTiltCheck(work->pad, 40.0f) != 0) {
+            for (i = 0; i < work->num; i++) {
                 HuVecSubtract(&diff,
                               &MBArrowSelArrowGet(work, i)->obj->coords,
                               &player->player_obj->coords);
@@ -183,7 +183,7 @@ static void sMBArrowSelPadProc(void) {
             }
         }
 
-        if ((ContBtnDown[work->unkE] & 0x8000) && (sel >= 0)) {
+        if ((ContBtnDown[work->pad] & 0x8000) && (sel >= 0)) {
             sel = -4;
             MBArrowSelMesgSend(work, sel);
             run = 0;
@@ -203,14 +203,14 @@ s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 flags) {
         proc = omAddPrcObj(sMBArrowSelProc, 0xEFFF, 0x1000, 0);
         sel->proc = proc;
         proc->user_data = sel;
-        osCreateMesgQueue(&sel->unk10, &sel->unk28, 0x10);
-        sel->unk_00 = flags | sel->unk_00;
+        osCreateMesgQueue(&sel->mesgQueue, &sel->mesgBuf, 0x10);
+        sel->flags = flags | sel->flags;
         player = MBPlayerGet(playerNo);
         if (player->stat & 1) {
-            sel->unk_00 |= 1;
+            sel->flags |= 1;
             MBArrowSelMesgSend(sel, -1);
         } else {
-            sel->unkE = player->pad;
+            sel->pad = player->pad;
             omAddPrcObj(sMBArrowSelPadProc, 0xEFFF, 0x1000, 0)->user_data = sel;
         }
         return player->stat & 1;
@@ -225,7 +225,7 @@ s32 MBArrowSelWait(UnkEA790Struct* sel) {
         HuPrcChildWait();
         sel->proc = NULL;
     }
-    return sel->unk_0C;
+    return sel->selected;
 }
 
 // Put the arrow a set distance from one point towards another, facing that way.

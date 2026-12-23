@@ -963,7 +963,7 @@ void boulderBall_ShowResultDust(omObjData *obj) {
                 // Use a dust model that has not played yet, or else the furthest along.
                 oldestFrame = 0.0f;
                 for (i = 0; i < 4; i++) {
-                    modelFrame = HmfModelData[obj->model[i + 2]].unk40;
+                    modelFrame = HmfModelData[obj->model[i + 2]].motionTime;
                     if (modelFrame == 0.0f) {
                         slot = i;
                         break;
@@ -1118,7 +1118,7 @@ s32 boulderBall_LandBoulder(omObjData *obj) {
         slot = 0;
         oldestFrame = 0.0f;
         for (i = 0; i < 4; i++) {
-            modelFrame = HmfModelData[obj->model[i + 2]].unk40;
+            modelFrame = HmfModelData[obj->model[i + 2]].motionTime;
             if (modelFrame == 0.0f) {
                 slot = i;
                 break;

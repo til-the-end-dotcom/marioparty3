@@ -241,15 +241,15 @@ void duelResult_BuildPictureBurst(s16 model, u32 file) {
     grp = HuSprGrpCreate(1, 0);
     HuSprResSet(grp, 0, spr, 0);
     sp = HuSprGet(grp, 0);
-    pix = ((DuelResultTex *)sp->unk_84->unk00)->data;
-    w = ((DuelResultTex *)sp->unk_84->unk00)->w;
-    h = ((DuelResultTex *)sp->unk_84->unk00)->h;
+    pix = ((DuelResultTex *)sp->res->images)->data;
+    w = ((DuelResultTex *)sp->res->images)->w;
+    h = ((DuelResultTex *)sp->res->images)->h;
     for (i = 0, n = 0; i < w * h; i++) {
         if (*pix++ == 0xFFFF) {
             n++;
         }
     }
-    pix = ((DuelResultTex *)sp->unk_84->unk00)->data;
+    pix = ((DuelResultTex *)sp->res->images)->data;
     bc = (DuelResultBC *)HmfModelData[model].unkBC;
     cnt = HmfModelData[model].hmf->unk1A;
     p = bc->particles;

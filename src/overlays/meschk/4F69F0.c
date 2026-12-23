@@ -232,7 +232,7 @@ void mesChk_BackModelProc(void) {
             break;
         }
         Hu3DMotionBakeSet(model, handle, frame);
-        if (frame >= Hu3DMotionData[HmfModelData[motion].unk02].unk02) {
+        if (frame >= Hu3DMotionData[HmfModelData[motion].motionNo].unk02) {
             frame = 0;
         }
         frame += 2;

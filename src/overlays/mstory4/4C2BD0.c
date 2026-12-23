@@ -437,7 +437,7 @@ void mstory4_DoorOpen(void) {
 void mstory4_DoorHoldOpen(void) {
     Hu3DMotionAttrChange(mstory4_DoorModel, 4, 4);
     Hu3DMotionAttrChange(mstory4_DoorModel, 1, 0);
-    Hu3DMotionTimeSet((s32)mstory4_DoorModel, (f32)Hu3DMotionData[HmfModelData[mstory4_DoorModel].unk02].unk02);
+    Hu3DMotionTimeSet((s32)mstory4_DoorModel, (f32)Hu3DMotionData[HmfModelData[mstory4_DoorModel].motionNo].unk02);
 }
 
 // Create the backdrop: a picture of Peach's castle courtyard and a door model.
@@ -679,7 +679,7 @@ void mstory4_ModelFaceSet(s16 model, s16 index, s16 motion) {
 void mstory4_MesWinCreate(void) {
     mstory4_MesWin = HuWinStyledCreate(160, 194, 20);
     HuWinPadMaskSet(mstory4_MesWin, 1 << mstory4_PadNo);
-    HuWinInsertMesSet(mstory4_MesWin, GwStory.unk1 + 0x1C00, 0);
+    HuWinInsertMesSet(mstory4_MesWin, GwStory.chr + 0x1C00, 0);
 }
 
 // Open the message window.
@@ -715,7 +715,7 @@ void mstory4_MesWait(void) {
 
 // Returns -1 if the story mode player is the given character, else 0.
 s32 mstory4_IsPlayerChr(s32 chr) {
-    return -(chr == GwStory.unk1);
+    return -(chr == GwStory.chr);
 }
 
 // Move a character to a point, turned the way it goes, with its shadow on the ground.
@@ -899,7 +899,7 @@ s32 mstory4_MotionEndCheck(s16 model) {
     r = Hu3DMotionShiftTimeGet(model);
     ret = 0;
     if (r == -1.0f) {
-        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
             ret = -1;
         }
     }

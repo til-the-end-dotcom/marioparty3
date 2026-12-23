@@ -798,7 +798,7 @@ void endOfTheLine_UpdateOpeningCart(omObjData *obj) {
             work->riderRot.y = 0.0f;
         }
     } else if (work->riderRot.y == 0.0f && work->anim != 3 && work->launchedF == 0) {
-        Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[8]].unk02, 0, 6, 2);
+        Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[8]].motionNo, 0, 6, 2);
         Hu3DMotionSpeedSet(obj->model[2], 1.0f);
         work->anim = 3;
     }
@@ -808,7 +808,7 @@ void endOfTheLine_UpdateOpeningCart(omObjData *obj) {
         work->launchedF = 1;
         work->riderSpeedY = 80.0f;
         work->creakTimer = 10000;
-        Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[4]].unk02, 0, 6, 2);
+        Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[4]].motionNo, 0, 6, 2);
         Hu3DModelAttrChange(obj->model[5], 4, 0);
         Hu3DModelScaleSet(obj->model[5], 1.8f, 1.8f, 1.8f);
         work->flashTimer = 7;
@@ -918,7 +918,7 @@ void endOfTheLine_UpdateRiderLanding(omObjData *obj) {
             if (work->waitTimer == 0) {
                 work->waitTimer = 30;
                 Hu3DMotionSpeedSet(obj->model[2], 2.0f);
-                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[7]].unk02, 0, 6, 0);
+                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[7]].motionNo, 0, 6, 0);
                 work->step = 4;
             } else {
                 work->waitTimer--;
@@ -928,7 +928,7 @@ void endOfTheLine_UpdateRiderLanding(omObjData *obj) {
             if (work->waitTimer == 0) {
                 work->waitTimer = 20;
                 Hu3DMotionSpeedSet(obj->model[2], 1.0f);
-                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[8]].unk02, 0, 6, 0);
+                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[8]].motionNo, 0, 6, 0);
                 work->step = 5;
             } else {
                 work->waitTimer--;
@@ -936,7 +936,7 @@ void endOfTheLine_UpdateRiderLanding(omObjData *obj) {
             break;
         case 5:
             if (work->waitTimer == 0) {
-                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[9]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[9]].motionNo, 0, 6, 2);
                 work->anim = 0;
                 orbit = work->cameraObj->data;
                 orbit->timer = 20;
@@ -1021,7 +1021,7 @@ void endOfTheLine_UpdateCart(omObjData *obj) {
         espDispOff(work->otherArrowSpr[0]);
         espDispOff(work->otherArrowSpr[1]);
         if (work->anim == 0) {
-            Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[10]].unk02, 0, 6, 0);
+            Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[10]].motionNo, 0, 6, 0);
             work->anim = 1;
             work->animTimer = 20;
         }
@@ -1105,7 +1105,7 @@ void endOfTheLine_UpdateCart(omObjData *obj) {
         }
     } else if (work->anim == 2) {
         if (work->animTimer == 0) {
-            Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[9]].unk02, 0, 12, 2);
+            Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[9]].motionNo, 0, 12, 2);
             work->anim = 0;
         } else {
             work->animTimer--;
@@ -1125,7 +1125,7 @@ void endOfTheLine_UpdateCart(omObjData *obj) {
     }
     if (work->anim == 1) {
         if (work->animTimer == 0) {
-            Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[0]].unk02, 0, 15, 2);
+            Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[0]].motionNo, 0, 15, 2);
             work->anim = 4;
         } else {
             work->animTimer--;
@@ -1277,7 +1277,7 @@ void endOfTheLine_UpdateStopping(omObjData *obj) {
             }
             endOfTheLine_ShowStopPuff(obj);
             if (endOfTheLine_DrawF == 0) {
-                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[1]].motionNo, 0, 6, 2);
                 work->step = 8;
                 obj->func = endOfTheLine_UpdateRiderTurn;
             } else {
@@ -1294,7 +1294,7 @@ void endOfTheLine_UpdateRiderTurn(omObjData *obj) {
     work->faceAngle -= 5.0f;
     if (work->faceAngle < 65.0f) {
         work->faceAngle = 65.0f;
-        Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
+        Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[0]].motionNo, 0, 6, 2);
         work->anim = 9;
         obj->func = NULL;
     }
@@ -1308,13 +1308,13 @@ void endOfTheLine_SetWinner(void) {
 
     endOfTheLine_FlowWinner = rider->playerNo;
     GwPlayer[rider->playerNo].bonusCoin = 10;
-    Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[2]].unk02, 0, 6, 0);
+    Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[2]].motionNo, 0, 6, 0);
     CharVoicePlayPanPlayer(CharModelFileTbl[GwPlayer[rider->playerNo].chr][0] | 0x2F, -1, 0);
 }
 
 // Starts the draw pose.
 void endOfTheLine_SetDrawPose(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[3]].unk02, 0, 6, 0);
+    Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[3]].motionNo, 0, 6, 0);
     obj->func = NULL;
     MgFlowStateSet(4);
 }

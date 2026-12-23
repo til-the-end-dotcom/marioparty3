@@ -535,8 +535,8 @@ void lockedOut_DoorPush(omObjData *obj) {
         if (!door->active) {
             continue;
         }
-        size = Hu3DMotionData[HmfModelData[door->model].unk02].unk02;
-        radius = HmfModelData[door->model].unk40 * 175.0 / size + 50.0;
+        size = Hu3DMotionData[HmfModelData[door->model].motionNo].unk02;
+        radius = HmfModelData[door->model].motionTime * 175.0 / size + 50.0;
         pos.x = door->pos.x - 86.5;
         pos.y = door->pos.y;
         pos.z = door->pos.z;
@@ -818,7 +818,7 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
 
     data = obj->data;
     player = (LockedOutPlayer *)data->unk158;
-    pad = (u8)data->unk57;
+    pad = (u8)data->padNo;
     hit = 0;
     if (lockedOut_State != LOCKED_PLAY) {
         HuPadStkY[(u8)pad] = 0;
@@ -856,7 +856,7 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
             break;
         case LOCKED_ROUND_WIPE:
             if (player->passedF == 0 && player->timer == 0) {
-                HuAudFXPlayPlayer(player->chr + 0x287, data->unk59);
+                HuAudFXPlayPlayer(player->chr + 0x287, data->playerNo);
                 player->timer = 1;
             }
             if (WipeStatGet() == 0) {
@@ -870,8 +870,8 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
                 obj->trans.x = lockedOut_RoundSpots[lockedOut_PlayerNo].x;
                 obj->trans.y = lockedOut_RoundSpots[lockedOut_PlayerNo].y;
                 obj->trans.z = lockedOut_RoundSpots[lockedOut_PlayerNo++].z;
-                data->unk3C = 180.0f;
-                data->unk40 = 0;
+                data->angle = 180.0f;
+                data->speed = 0;
                 data->unk50 &= ~0x200;
                 player->passedF = 0;
                 player->door = 0;
@@ -881,17 +881,17 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
             }
             break;
         case LOCKED_ROUND_BEGIN:
-            data->unk3C = 180.0f;
+            data->angle = 180.0f;
             break;
         case LOCKED_WINNER:
             if (player->passedF != 0) {
                 if (player->timer == 0) {
                     player->timer = 1;
-                    HuAudFXPlayPlayer(0x3D7, data->unk59);
+                    HuAudFXPlayPlayer(0x3D7, data->playerNo);
                 }
                 Hu3DMotionSpeedSet(lockedOut_Doors[player->door].model, 1.0f);
                 lockedOut_Doors[player->door].active = 1;
-                data->unk3C = 0.0f;
+                data->angle = 0.0f;
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             }
             if (player->state != PLAYER_ROUND_END) {
@@ -907,13 +907,13 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
         case LOCKED_RESULT:
             if (player->passedF == 1) {
                 CharVoicePlay(player->winVoice);
-                GwPlayer[data->unk59].bonusCoin += 10;
-                GwPlayer[data->unk59].bonusCoin = player->place;
+                GwPlayer[data->playerNo].bonusCoin += 10;
+                GwPlayer[data->playerNo].bonusCoin = player->place;
                 MgPlayerMotionSet(obj, 13);
                 HuCharTexAnimStart(obj->model[0], 2, chrIndex.v[player->chr], player->eyeAnim);
                 player->passedF++;
             } else if (player->passedF == 0) {
-                GwPlayer[data->unk59].bonusCoin = player->place;
+                GwPlayer[data->playerNo].bonusCoin = player->place;
                 player->passedF--;
             }
             break;
@@ -935,7 +935,7 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
     if (player->heldKey != 0) {
         HuPadBtnDown[pad] &= 0xBFFF;
     } else {
-        HmfModelData[obj->model[0]].unk06 = 0xFF;
+        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
     }
     door = &lockedOut_Doors[player->door];
     switch (player->state) {
@@ -945,9 +945,9 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
                 HuPadStkX[(u8)pad] = 0;
                 HuPadBtnDown[(u8)pad] = 0;
                 HuPadBtn[(u8)pad] = 0;
-                data->unk40 = 0;
-                frame = HmfModelData[obj->model[0]].unk40;
-                if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+                data->speed = 0;
+                frame = HmfModelData[obj->model[0]].motionTime;
+                if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
                     player->grabF = 0;
                     if (player->heldKey != 0) {
                         Hu3DMotionOverlaySet(obj->model[0], obj->motion[38], 0);
@@ -982,7 +982,7 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
                         keyObj = lockedOut_KeyObjsPrev[player->heldKey];
                         key = keyObj->data;
                         if (key->color == lockedOut_DoorColor) {
-                            if (!(lockedOut_DistGet(&obj->trans, &lockedOut_Doors[i].pos) > data->unk48 + 20.0)) {
+                            if (!(lockedOut_DistGet(&obj->trans, &lockedOut_Doors[i].pos) > data->radius + 20.0)) {
                                 Hu3DModelAttrChange(lockedOut_Doors[i].model, 4, 0);
                                 Hu3DModelAttrChange(lockedOut_Doors[i].panelModel, 4, 4);
                                 hit = 1;
@@ -1008,54 +1008,54 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
             pos.x = -610.5f;
             pos.y = 0.0f;
             pos.z = -607.0f;
-            if (lockedOut_DistGet(&pos, &obj->trans) <= data->unk48 + 90.0) {
+            if (lockedOut_DistGet(&pos, &obj->trans) <= data->radius + 90.0) {
                 angle = lockedOut_AngleGet(pos.x - obj->trans.x, pos.z - obj->trans.z);
-                obj->trans.x = pos.x - (data->unk48 + 90.0) * sindf(angle);
-                obj->trans.z = pos.z - (data->unk48 + 90.0) * cosdf(angle);
+                obj->trans.x = pos.x - (data->radius + 90.0) * sindf(angle);
+                obj->trans.z = pos.z - (data->radius + 90.0) * cosdf(angle);
             }
             pos.x = 610.5f;
             pos.y = 0.0f;
             pos.z = -607.0f;
-            if (lockedOut_DistGet(&pos, &obj->trans) <= data->unk48 + 80.0) {
+            if (lockedOut_DistGet(&pos, &obj->trans) <= data->radius + 80.0) {
                 angle = lockedOut_AngleGet(pos.x - obj->trans.x, pos.z - obj->trans.z);
-                obj->trans.x = pos.x - (data->unk48 + 90.0) * sindf(angle);
-                obj->trans.z = pos.z - (data->unk48 + 90.0) * cosdf(angle);
+                obj->trans.x = pos.x - (data->radius + 90.0) * sindf(angle);
+                obj->trans.z = pos.z - (data->radius + 90.0) * cosdf(angle);
             }
             break;
         case PLAYER_TO_DOOR:
             MgPlayerMotionSet(obj, 1);
-            data->unk3C = 180.0f;
-            angle = lockedOut_AngleGet(obj->trans.x - (door->pos.x + data->unk48 * 1.75), obj->trans.z - (door->pos.z + data->unk48 * 1.4));
+            data->angle = 180.0f;
+            angle = lockedOut_AngleGet(obj->trans.x - (door->pos.x + data->radius * 1.75), obj->trans.z - (door->pos.z + data->radius * 1.4));
             obj->trans.x = player->pos.x - sindf(angle) * 4.0;
             obj->trans.z = player->pos.z - cosdf(angle) * 4.0;
-            pos.x = door->pos.x + data->unk48 * 1.75;
+            pos.x = door->pos.x + data->radius * 1.75;
             pos.y = door->pos.y;
-            pos.z = door->pos.z + data->unk48 * 1.4;
+            pos.z = door->pos.z + data->radius * 1.4;
             if (lockedOut_DistGet(&obj->trans, &pos) < 5.0) {
                 Hu3DMotionSpeedSet(door->model, 0.5f);
-                HuAudFXPlayPlayer(0x3D7, data->unk59);
+                HuAudFXPlayPlayer(0x3D7, data->playerNo);
                 door->active = 1;
-                data->unk3C = 180.0f;
+                data->angle = 180.0f;
                 player->state++;
             }
             break;
         case PLAYER_OPEN_DOOR:
-            if (data->unk3C < 250.0) {
-                data->unk3C += 6.0;
+            if (data->angle < 250.0) {
+                data->angle += 6.0;
             } else {
                 MgPlayerMotionSet(obj, 0);
             }
-            if (HmfModelData[door->model].unk40 >= Hu3DMotionData[HmfModelData[door->model].unk02].unk02) {
+            if (HmfModelData[door->model].motionTime >= Hu3DMotionData[HmfModelData[door->model].motionNo].unk02) {
                 player->state++;
                 player->timer = 30;
             }
             break;
         case PLAYER_GO_THROUGH:
             MgPlayerMotionSet(obj, 1);
-            if (data->unk3C > 180.0) {
-                data->unk3C += -3.0;
+            if (data->angle > 180.0) {
+                data->angle += -3.0;
             }
-            angle = data->unk3C;
+            angle = data->angle;
             if (player->chr == 4 || player->chr == 5) {
                 radius = 10.2f;
             } else {
@@ -1064,16 +1064,16 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
             obj->trans.x = radius * sindf(angle) + player->pos.x;
             obj->trans.z = radius * cosdf(angle) + player->pos.z;
             if (--player->timer == 0) {
-                HuAudFXPlayPlayer(0x3D8, data->unk59);
+                HuAudFXPlayPlayer(0x3D8, data->playerNo);
                 player->state++;
             }
             break;
         case PLAYER_CLOSE_DOOR:
             Hu3DMotionSpeedSet(door->model, 0.0f);
-            Hu3DMotionTimeSet((s16)door->model, HmfModelData[door->model].unk40 - 1.5);
-            if (HmfModelData[door->model].unk40 < 0.0) {
+            Hu3DMotionTimeSet((s16)door->model, HmfModelData[door->model].motionTime - 1.5);
+            if (HmfModelData[door->model].motionTime < 0.0) {
                 Hu3DMotionTimeSet((s16)door->model, 0.0f);
-                omVibrate(data->unk59, 2, 3, 10);
+                omVibrate(data->playerNo, 2, 3, 10);
                 door->active = 0;
                 player->state++;
             }
@@ -1089,7 +1089,7 @@ void lockedOut_PlayerUpdate(omObjData *obj) {
     }
     player->flags = flags;
     if (player->state != PLAYER_RUN) {
-        HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, data->unk3C, 0.0f);
+        HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, data->angle, 0.0f);
         MgPlayerMotionUpdate(obj);
         MgPlayerSquashUpdate(obj);
     }
@@ -1101,7 +1101,7 @@ void lockedOut_EffectSpawn(omObjData *obj, f32 x, f32 y, f32 z) {
     s32 i;
 
     for (i = 9; i < 12; i++) {
-        if (HmfModelData[obj->model[i]].unk18 & 4) {
+        if (HmfModelData[obj->model[i]].attr & 4) {
             MgPlayerEffectPlay(obj, i, x, y, z, 0, 0);
             break;
         }
@@ -1139,7 +1139,7 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
     u16 buttons;
 
     lockedOut_PlayerDataGet(obj, &data, (s32 *)&player);
-    pad = data->unk57;
+    pad = data->padNo;
     MgPlayerStateGet(obj);
     switch (player->cpuStep) {
         case 0:
@@ -1170,7 +1170,7 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
             if (key->state == KEY_HELD) {
                 holder = key->holder;
                 angle = lockedOut_AngleGet(holder->trans.x - obj->trans.x, holder->trans.z - obj->trans.z);
-                if (lockedOut_DistGet(&obj->trans, &holder->trans) < data->unk48 * 2.2 + data->unk64) {
+                if (lockedOut_DistGet(&obj->trans, &holder->trans) < data->radius * 2.2 + data->punchReach) {
                     HuPadBtnDown[pad] |= 0x4000;
                 }
                 for (i = 0; i < lockedOut_KeyNo; i++) {
@@ -1187,7 +1187,7 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
                 break;
             } else {
                 angle = lockedOut_AngleGet(keyObj->trans.x - obj->trans.x, keyObj->trans.z - obj->trans.z);
-                if (lockedOut_DistGet(&obj->trans, &keyObj->trans) <= data->unk48 + key->radius + 2.0 && fabs(angle - data->unk3C) < 40.0) {
+                if (lockedOut_DistGet(&obj->trans, &keyObj->trans) <= data->radius + key->radius + 2.0 && fabs(angle - data->angle) < 40.0) {
                     HuPadBtnDown[pad] |= 0x8000;
                 }
             }
@@ -1412,7 +1412,7 @@ void lockedOut_KeyCollide(omObjData *obj, u8 isPlayer, u8 grab) {
     }
     if (isPlayer) {
         lockedOut_PlayerDataGet(obj, &data, (s32 *)&extra);
-        radius = data->unk48;
+        radius = data->radius;
     } else {
         selfKey = obj->data;
         radius = selfKey->radius;
@@ -1422,10 +1422,10 @@ void lockedOut_KeyCollide(omObjData *obj, u8 isPlayer, u8 grab) {
         keyObj = lockedOut_KeyObjsPrev[extra->heldKey];
         key = keyObj->data;
         Hu3DModelAttrChange(keyObj->model[0], 0x4000, 0);
-        key->velX = sindf(data->unk3C) * 4.0;
+        key->velX = sindf(data->angle) * 4.0;
         key->velY = 15.0f;
-        key->velZ = cosdf(data->unk3C) * 4.0;
-        lockedOut_HookPosGet(obj->model[0], "item_hook", (s16)HmfModelData[obj->model[0]].unk40, &pos);
+        key->velZ = cosdf(data->angle) * 4.0;
+        lockedOut_HookPosGet(obj->model[0], "item_hook", (s16)HmfModelData[obj->model[0]].motionTime, &pos);
         keyObj->trans.x = key->velX * 20.0f + pos.x;
         keyObj->trans.y = pos.y + 50.0;
         keyObj->trans.z = key->velZ * 20.0f + pos.z;
@@ -1454,7 +1454,7 @@ void lockedOut_KeyCollide(omObjData *obj, u8 isPlayer, u8 grab) {
             keyObj->trans.z = obj->trans.z - (radius + key->radius) * cosdf(pushAngle);
         }
         if (grab && extra->heldKey == 0 && key->grabbableF != 0) {
-            angle -= data->unk3C;
+            angle -= data->angle;
             while (angle < -180.0) {
                 angle += 360.0;
             }
@@ -1464,7 +1464,7 @@ void lockedOut_KeyCollide(omObjData *obj, u8 isPlayer, u8 grab) {
             if (fabs(angle) < 45.0) {
                 Hu3DModelHookSet(keyObj->model[0], obj->model[0], "item_hook");
                 Hu3DModelAttrChange(keyObj->model[0], 0x4000, 0x4000);
-                HuAudFXPlayPlayer(0x3D6, data->unk59);
+                HuAudFXPlayPlayer(0x3D6, data->playerNo);
                 extra->heldKey = i + 1;
                 key->state = KEY_HELD;
                 key->grabbableF = 0;
@@ -1571,5 +1571,5 @@ s16 lockedOut_SprGrpMake(s16 sprite, s16 count) {
 
 // A sprite's picture entry.
 HuSprite_Unk84_Unk00_Struct *lockedOut_SprBmpGet(s16 sprite, s16 index) {
-    return &HuSprResGet(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->images[index];
 }

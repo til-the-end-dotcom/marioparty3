@@ -256,13 +256,13 @@ s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 unused, s16 flags) {
     HuSprColorSet(window->unk_6C, 0, 0x40, 0x20, 0xB0);
     sprite = HuSprGet(grp, 0);
     if (!(flags & 8)) {
-        sprite->unk_84->unk00[0].unk04 = w;
-        sprite->unk_84->unk00[0].unk06 = h;
-        HuMemFree(sprite->unk_84->unk00[0].unk00);
+        sprite->res->images[0].width = w;
+        sprite->res->images[0].height = h;
+        HuMemFree(sprite->res->images[0].pixels);
         ww = w;
         hh = h;
         size = ww * hh / 2;
-        sprite->unk_84->unk00[0].unk00 = window->unkDC = HuMemAlloc(size);
+        sprite->res->images[0].pixels = window->unkDC = HuMemAlloc(size);
         memset(window->unkDC, 0xFF, size);
         if (!(flags & 1)) {
             if (flags & 0x10) {
@@ -575,12 +575,12 @@ void HuWinCenterPointSet(s16 winId, s16 x, s16 y) {
     window->unk48 = x;
     window->unk4A = y;
     sprite = HuSprGet(window->unk_6C, 0);
-    sprite->unk_84->unk00->unk08 = x;
-    sprite->unk_84->unk00->unk0A = y;
+    sprite->res->images->centerX = x;
+    sprite->res->images->centerY = y;
     sprite = HuSprGet(window->unk_6C, 1);
-    for (i = 0; i < sprite->unk_84->unk12; i++) {
-        sprite->unk_84->unk00[i].unk08 = x;
-        sprite->unk_84->unk00[i].unk0A = y;
+    for (i = 0; i < sprite->res->animNum; i++) {
+        sprite->res->images[i].centerX = x;
+        sprite->res->images[i].centerY = y;
     }
 }
 
@@ -658,8 +658,8 @@ void HuWinMesPalSet(s16 winId, u8 color, u8 r, u8 g, u8 b) {
     window->unk_00[color + 1] = ((r << 8) & 0xF800) | ((g << 3) & 0x7C0) | ((b >> 2) & 0x3E) | 1;
     buf = HuMemAlloc(0x20);
     bcopy(window->unk_00, buf, 0x20);
-    HuMemDelayedFree(sprite->unk_84->unk0C);
-    sprite->unk_84->unk0C = buf;
+    HuMemDelayedFree(sprite->res->palette);
+    sprite->res->palette = buf;
 }
 
 // Change the first text palette color.
@@ -1172,26 +1172,26 @@ void *HuWinBufferGet(s16 winId) {
     s16 i;
 
     if (window->unkE0[0] != NULL) {
-        return HuSprGet(sprId, 1)->unk_84->unk00[window->unk24].unk00;
+        return HuSprGet(sprId, 1)->res->images[window->unk24].pixels;
     } else {
         w = window->unk44;
         h = window->unk46;
         sprite = HuSprGet(sprId, 1);
         for (i = 0; i < 3; i++) {
-            HuMemFree(sprite->unk_84->unk00[i].unk00);
-            sprite->unk_84->unk00[i].unk04 = w;
-            sprite->unk_84->unk00[i].unk06 = window->unk42;
-            sprite->unk_84->unk00[i].unk00 = window->unkE0[i] = HuMemAlloc(w * h / 2);
+            HuMemFree(sprite->res->images[i].pixels);
+            sprite->res->images[i].width = w;
+            sprite->res->images[i].height = window->unk42;
+            sprite->res->images[i].pixels = window->unkE0[i] = HuMemAlloc(w * h / 2);
             memset(window->unkE0[i], 0, w * h / 2);
         }
-        HuMemFree(sprite->unk_84->unk0C);
-        sprite->unk_84->unk0C = HuMemAlloc(0x20);
-        bcopy(window, sprite->unk_84->unk0C, 0x20);
+        HuMemFree(sprite->res->palette);
+        sprite->res->palette = HuMemAlloc(0x20);
+        bcopy(window, sprite->res->palette, 0x20);
         if (!(window->unk_38 & 8)) {
             HuSprAttrReset(sprId, 1, 0x8000);
         }
     }
-    return sprite->unk_84->unk00[window->unk24].unk00;
+    return sprite->res->images[window->unk24].pixels;
 }
 
 // Show the buffer just drawn and move on to the next one.
@@ -1914,8 +1914,8 @@ void HuWinBGColSet(s16 winId, u8 r, u8 g, u8 b) {
     }
     buf = HuMemAlloc(0x20);
     bcopy(window->unk_00, buf, 0x20);
-    HuMemDelayedFree(sprite->unk_84->unk0C);
-    sprite->unk_84->unk0C = buf;
+    HuMemDelayedFree(sprite->res->palette);
+    sprite->res->palette = buf;
 }
 
 // Choose which controllers can answer a window (bit per port).
@@ -2354,8 +2354,8 @@ s32 HuWinStyledCreate(s32 x, s32 y, s32 type) {
     HuSprScaleSet(window->unk_6C, slot, 0.0f, 0.0f);
     HuSprAttrSet(window->unk_6C, slot, style->unk19);
     sprite = HuSprGet(window->unk_6C, slot);
-    sprite->unk_84->unk00->unk08 = style->unk14;
-    sprite->unk_84->unk00->unk0A = style->unk16;
+    sprite->res->images->centerX = style->unk14;
+    sprite->res->images->centerY = style->unk16;
     if (style->img1 != 0) {
         slot = HuWinSprAdd(winId, style->img1, 0, 0, 0);
         window->unk276 = slot;
@@ -2366,8 +2366,8 @@ s32 HuWinStyledCreate(s32 x, s32 y, s32 type) {
         HuSprColorSet(window->unk_6C, slot, 0x1B, 0x1B, 0xFF);
         HuSprAttrSet(window->unk_6C, slot, style->unk19 | 0x1000);
         sprite = HuSprGet(window->unk_6C, slot);
-        sprite->unk_84->unk00->unk08 = style->unk14;
-        sprite->unk_84->unk00->unk0A = style->unk16;
+        sprite->res->images->centerX = style->unk14;
+        sprite->res->images->centerY = style->unk16;
     } else {
         window->unk276 = 0;
     }
@@ -2572,14 +2572,14 @@ void HuWinPortraitWipe(s16 winId, s32 open) {
     window = &HuWinData[winId];
     i = 0;
     sprite = HuSprGet(window->unk_6C, window->unk274);
-    src = sprite->unk_84->unk00->unk00;
+    src = sprite->res->images->pixels;
     for (i = 0; i < 3; i++) {
         bufs[i] = HuMemAllocTag(0x640, 0x7918);
         memset(bufs[i], 0, 0x640);
     }
-    pal = sprite->unk_84->unk0C;
+    pal = sprite->res->palette;
     pal++;
-    for (clear = 0; clear < sprite->unk_84->unk1A; clear++, pal += 2) {
+    for (clear = 0; clear < sprite->res->palColorNum; clear++, pal += 2) {
         if (!(*pal & 1)) {
             break;
         }
@@ -2615,13 +2615,13 @@ void HuWinPortraitWipe(s16 winId, s32 open) {
                 dst++;
             }
         }
-        sprite->unk_84->unk00->unk00 = bufs[Hu3DBufNo];
+        sprite->res->images->pixels = bufs[Hu3DBufNo];
         HuPrcVSleep();
     }
     for (i = 0; i < 3; i++) {
         HuMemDelayedFree(bufs[i]);
     }
-    sprite->unk_84->unk00->unk00 = src;
+    sprite->res->images->pixels = src;
 }
 
 // Change the portrait, wiping the old one out and the new one in.

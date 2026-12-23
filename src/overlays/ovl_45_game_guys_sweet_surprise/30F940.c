@@ -497,7 +497,7 @@ void sweetSurprise_RunContest(omObjData *obj) {
                     sweetSurprise_GongPulseF = 1;
                 }
             }
-            if (HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk02].unk02) {
+            if (HmfModelData[sweetSurprise_GameGuyObj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[sweetSurprise_GameGuyObj->model[0]].motionNo].unk02) {
                 sweetSurprise_ContestStep++;
             }
             break;
@@ -1051,7 +1051,7 @@ void sweetSurprise_UpdateGameGuy(omObjData *obj) {
         switch (sweetSurprise_GameGuyMotion) {
             case 0:
             case 2:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_GameGuyMotion]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_GameGuyMotion]].motionNo, 0, 30, 2);
                 break;
             case 1:
             case 3:
@@ -1148,7 +1148,7 @@ void sweetSurprise_UpdateLeftChomp(omObjData *obj) {
     if (sweetSurprise_LeftShownMotion != sweetSurprise_LeftMotion) {
         if (sweetSurprise_LeftMotion < 4) {
             if (sweetSurprise_LeftMotion >= 0) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_LeftMotion]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_LeftMotion]].motionNo, 0, 30, 2);
             }
         }
         sweetSurprise_LeftShownMotion = sweetSurprise_LeftMotion;
@@ -1171,11 +1171,11 @@ void sweetSurprise_UpdateLeftChomp(omObjData *obj) {
             }
         }
         if (sweetSurprise_LeftMotion == 2) {
-            if (HmfModelData[obj->model[0]].unk40 == 4.0f) {
+            if (HmfModelData[obj->model[0]].motionTime == 4.0f) {
                 HuAudFXPlay(0x53A);
             }
         } else if (sweetSurprise_LeftMotion == 3) {
-            if (HmfModelData[obj->model[0]].unk40 == 8.0f) {
+            if (HmfModelData[obj->model[0]].motionTime == 8.0f) {
                 HuAudFXPlay(0x53A);
             }
         }
@@ -1293,7 +1293,7 @@ void sweetSurprise_UpdateRightChomp(omObjData *obj) {
     if (sweetSurprise_RightShownMotion != sweetSurprise_RightMotion) {
         if (sweetSurprise_RightMotion < 4) {
             if (sweetSurprise_RightMotion >= 0) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_RightMotion]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_RightMotion]].motionNo, 0, 30, 2);
             }
         }
         sweetSurprise_RightShownMotion = sweetSurprise_RightMotion;
@@ -1316,11 +1316,11 @@ void sweetSurprise_UpdateRightChomp(omObjData *obj) {
             }
         }
         if (sweetSurprise_RightMotion == 2) {
-            if (HmfModelData[obj->model[0]].unk40 == 4.0f) {
+            if (HmfModelData[obj->model[0]].motionTime == 4.0f) {
                 HuAudFXPlay(0x53B);
             }
         } else if (sweetSurprise_RightMotion == 3) {
-            if (HmfModelData[obj->model[0]].unk40 == 8.0f) {
+            if (HmfModelData[obj->model[0]].motionTime == 8.0f) {
                 HuAudFXPlay(0x53B);
             }
         }

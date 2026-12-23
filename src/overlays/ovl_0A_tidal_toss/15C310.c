@@ -492,8 +492,8 @@ void tidalToss_Main(void) {
         }
         sprGrp = &tidalToss_CloudSprGrp;
         spr = HuSprGet(*sprGrp, i);
-        spr->unk_48 = cloud->posX;
-        spr->unk_4C = cloud->posY;
+        spr->posX = cloud->posX;
+        spr->posY = cloud->posY;
         scaleX = cloud->scaleX + sindf(cloud->phaseX * 6.0) * 0.1;
         HuSprScaleSet(*sprGrp, i, scaleX, cloud->scaleY - sindf(cloud->phaseX * 6.0) * 0.1);
     }
@@ -692,7 +692,7 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
                 }
                 start = 0;
                 cnt = 0;
-                lim = tidalToss_VtxBatchSize[((u32)model->unk18 & 0x1C00) >> 10];
+                lim = tidalToss_VtxBatchSize[((u32)model->attr & 0x1C00) >> 10];
                 node = tidalToss_FaceList;
                 for (i = 0; i < grp->nface; i++) {
                     node = node->next;
@@ -772,7 +772,7 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
                 buf = gfx = HuMemAlloc(0x1400);
                 start = 0;
                 nf = 0;
-                lim2 = tidalToss_VtxBatchSize[((u32)model->unk18 & 0x1C00) >> 10];
+                lim2 = tidalToss_VtxBatchSize[((u32)model->attr & 0x1C00) >> 10];
                 maxv = 0;
                 flush = 0;
                 node = tidalToss_FaceList;
@@ -854,15 +854,15 @@ void tidalToss_WaterDraw(Gfx **gfxp, s32 camera, s32 arg2) {
     gSPMatrix(gfx++, osVirtualToPhysical(&tidalToss_WaterMtx[Hu3DBufNo]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     tex = tidalToss_SprImageGet(tidalToss_WaterSprFile, 0);
     tlut = HuSprResGet(tidalToss_WaterSprFile);
-    gDPLoadTLUT_pal16(gfx++, 0, tlut->unk0C);
+    gDPLoadTLUT_pal16(gfx++, 0, tlut->palette);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadMultiBlock_4b(gfx++, tex->unk00, 0, G_TX_RENDERTILE, G_IM_FMT_CI, tex->unk04, tex->unk06, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
-    gDPLoadMultiBlock_4b(gfx++, tex->unk00, 0, 1, G_IM_FMT_CI, tex->unk04, tex->unk06, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadMultiBlock_4b(gfx++, tex->pixels, 0, G_TX_RENDERTILE, G_IM_FMT_CI, tex->width, tex->height, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+    gDPLoadMultiBlock_4b(gfx++, tex->pixels, 0, 1, G_IM_FMT_CI, tex->width, tex->height, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     if (HmfPauseF == 0) {
         tidalToss_WaterScroll += 1.0;
     }
-    gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, (s32)(tidalToss_WaterScroll * 1.5 + 7.25) & 0x1FF, (tex->unk04 - 1) << G_TEXTURE_IMAGE_FRAC, (tex->unk06 - 1) << G_TEXTURE_IMAGE_FRAC);
-    gDPSetTileSize(gfx++, 1, 16, (s32)tidalToss_WaterScroll & 0x1FF, (tex->unk04 - 1) << G_TEXTURE_IMAGE_FRAC, (tex->unk06 - 1) << G_TEXTURE_IMAGE_FRAC);
+    gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, (s32)(tidalToss_WaterScroll * 1.5 + 7.25) & 0x1FF, (tex->width - 1) << G_TEXTURE_IMAGE_FRAC, (tex->height - 1) << G_TEXTURE_IMAGE_FRAC);
+    gDPSetTileSize(gfx++, 1, 16, (s32)tidalToss_WaterScroll & 0x1FF, (tex->width - 1) << G_TEXTURE_IMAGE_FRAC, (tex->height - 1) << G_TEXTURE_IMAGE_FRAC);
     gDPSetRenderMode(gfx++, 0x0C1849D8, 0);
     gDPSetCombine(gfx++, 0x11FE04, 0x2FFD79F8);
     gDPSetPrimColor(gfx++, 0, 0, 0x80, 0x80, 0x80, 0xB0);
@@ -1226,7 +1226,7 @@ u16 tidalToss_ComSoloInput(omObjData *obj);
 void tidalToss_SoloPlayerMain(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
     TidalTossAi *ai = (TidalTossAi *)work->unk158;
-    u8 pad = work->unk57;
+    u8 pad = work->padNo;
     u16 input;
     f32 y;
 
@@ -1256,7 +1256,7 @@ void tidalToss_SoloPlayerMain(omObjData *obj) {
             if (ai->result == 1) {
                 MgPlayerMotionSet(obj, 13);
                 CharVoicePlay(ai->voice);
-                GwPlayer[work->unk59].bonusCoin += 10;
+                GwPlayer[work->playerNo].bonusCoin += 10;
                 ai->result++;
             } else if (ai->result == 0) {
                 MgPlayerMotionSet(obj, 14);
@@ -1319,7 +1319,7 @@ void tidalToss_EffectStart(omObjData *obj, f32 x, f32 y, f32 z) {
     s32 i;
 
     for (i = 9; i < 12; i++) {
-        if (HmfModelData[obj->model[i]].unk18 & 4) {
+        if (HmfModelData[obj->model[i]].attr & 4) {
             MgPlayerEffectPlay(obj, i, x, y, z, 0, 0);
             break;
         }
@@ -1542,7 +1542,7 @@ void tidalToss_RingPlayerMain(omObjData *obj) {
     sub->prevInput = btn;
     for (i = 9; i < 12; i++) {
         model = obj->model[i];
-        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
             Hu3DModelAttrChange(model, 4, 4);
         }
     }
@@ -1560,7 +1560,7 @@ u16 tidalToss_ComSoloInput(omObjData *obj) {
     u16 btn;
 
     tidalToss_PlayerPtrsGet(obj, &work, &ai);
-    pad = work->unk57;
+    pad = work->padNo;
     input = MgPlayerStateGet(obj);
     switch (ai->state) {
         case 1:
@@ -1628,7 +1628,7 @@ u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
     f64 diff;
 
     tidalToss_PlayerPtrsGet(obj, &data, &ai);
-    pad = (s8)(u8)data->unk57;
+    pad = (s8)(u8)data->padNo;
     input = MgPlayerStateGet(obj);
     for (wave = tidalToss_Waves, i = 0; i < 8; i++, wave++) {
         if (wave->type == 0) {
@@ -1747,5 +1747,5 @@ s16 tidalToss_SprGrpCreate(s16 sprite, s16 count) {
 
 // Get an image of a sprite.
 HuSprite_Unk84_Unk00_Struct *tidalToss_SprImageGet(s16 sprite, s16 index) {
-    return &HuSprResGet(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->images[index];
 }

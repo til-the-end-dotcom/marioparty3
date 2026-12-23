@@ -597,7 +597,7 @@ void cosmicCoaster_CartUpdate(omObjData *obj) {
             }
         } else {
             data->visible[i] = 1;
-            Hu3DMotionShiftSet(obj->model[i + 3], HmfModelData[obj->motion[i + 2]].unk02, 0, 6, 0);
+            Hu3DMotionShiftSet(obj->model[i + 3], HmfModelData[obj->motion[i + 2]].motionNo, 0, 6, 0);
         }
         if (data->visible[i] != 0) {
             Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
@@ -774,8 +774,8 @@ void cosmicCoaster_CartGoalUpdate(omObjData *obj) {
         case 6:
             cosmicCoaster_OtherCart = cosmicCoaster_CartObj[cosmicCoaster_Winner ^ 1];
             for (i = 0; i < 2; i++) {
-                Hu3DMotionShiftSet(obj->model[i + 3], HmfModelData[obj->motion[i + 10]].unk02, 0, 6, 0);
-                Hu3DMotionShiftSet(cosmicCoaster_OtherCart->model[i + 3], HmfModelData[cosmicCoaster_OtherCart->motion[i + 12]].unk02, 0, 6, 0);
+                Hu3DMotionShiftSet(obj->model[i + 3], HmfModelData[obj->motion[i + 10]].motionNo, 0, 6, 0);
+                Hu3DMotionShiftSet(cosmicCoaster_OtherCart->model[i + 3], HmfModelData[cosmicCoaster_OtherCart->motion[i + 12]].motionNo, 0, 6, 0);
                 CharVoicePlay(CharModelFileTbl[GwPlayer[data->player[0]].chr][0] | 0x2F);
                 CharVoicePlay(CharModelFileTbl[GwPlayer[data->player[1]].chr][0] | 0x2F);
             }

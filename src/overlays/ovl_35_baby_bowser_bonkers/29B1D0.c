@@ -1066,8 +1066,8 @@ void babyBowserBonkers_DollsMain(void) {
                 e->func = babyBowserBonkers_DollSquash;
             }
         }
-        if (m->unk44 < 0.0f && m->unk40 + m->unk44 <= 0.0f) {
-            m->unk44 = 0.0f;
+        if (m->motionSpeed < 0.0f && m->motionTime + m->motionSpeed <= 0.0f) {
+            m->motionSpeed = 0.0f;
         }
         if (e->prev == e->func) {
             e->timer++;
@@ -1187,7 +1187,7 @@ void babyBowserBonkers_DollHidden(BonkersDoll *entry) {
     entry->solid = 0;
     entry->bonkedBy = -1;
     entry->riseY = 0.0f;
-    model->unk18 |= 4;
+    model->attr |= 4;
 }
 
 void babyBowserBonkers_DollUp(BonkersDoll *entry);
@@ -1214,11 +1214,11 @@ void babyBowserBonkers_DollRise(BonkersDoll *entry) {
     } else {
         entry->solid = 1;
     }
-    if (entry->animDelay != 0 && entry->timer >= 7 && model->unk44 == 0.0f) {
+    if (entry->animDelay != 0 && entry->timer >= 7 && model->motionSpeed == 0.0f) {
         entry->animDelay--;
         if (entry->animDelay <= 0) {
-            model->unk44 = 1.0f;
-            model->unk40 = 0.0f;
+            model->motionSpeed = 1.0f;
+            model->motionTime = 0.0f;
         } else {
             entry->timer--;
         }
@@ -1250,9 +1250,9 @@ void babyBowserBonkers_DollUp(BonkersDoll *entry) {
             model->rot.y = -(sindf((f32)entry->timer / (f32)entry->upFrames * 720.0f) * entry->twistAngle);
             break;
     }
-    if (entry->timer >= entry->upFrames - 7 && model->unk44 >= 0.0f) {
-        model->unk44 = -1.5f;
-        model->unk40 = 30.0f;
+    if (entry->timer >= entry->upFrames - 7 && model->motionSpeed >= 0.0f) {
+        model->motionSpeed = -1.5f;
+        model->motionTime = 30.0f;
     }
     if (entry->timer >= entry->upFrames) {
         entry->timer = 0;
@@ -1297,7 +1297,7 @@ void babyBowserBonkers_DollSink(BonkersDollSinkView *entry) {
         entry->solid = 1;
     }
     if (t >= 1.0f) {
-        model->unk18 |= 4;
+        model->attr |= 4;
         entry->timer = 0;
         entry->func = babyBowserBonkers_DollHidden;
     }
@@ -1332,7 +1332,7 @@ void babyBowserBonkers_DollSquash(BonkersDollSquashView *doll) {
     model->scale.x = 1.0f;
     model->scale.z = 1.0f;
     model->scale.y = 0.4f - t * 0.35f;
-    model->unk44 = 0.0f;
+    model->motionSpeed = 0.0f;
     if (doll->timer >= 15.0f) {
         doll->timer = 0;
         doll->func = babyBowserBonkers_DollVanish;
@@ -1351,7 +1351,7 @@ void babyBowserBonkers_DollVanish(BonkersDollSquashView *doll) {
         model->scale.x = model->scale.z = 0.0f;
     }
     if (doll->riseY <= 0.0f) {
-        model->unk18 |= 4;
+        model->attr |= 4;
         model->scale.y = 1.0f;
         doll->timer = 0;
         doll->func = babyBowserBonkers_DollHidden;
@@ -1402,8 +1402,8 @@ s32 babyBowserBonkers_DollPopUp(s32 index, s16 riseFrames, s16 upFrames) {
         e->twist = 0;
     }
     e->func = babyBowserBonkers_DollRise;
-    model->unk18 &= ~4;
-    model->unk40 = model->unk44 = model->rot.x = model->rot.y = model->rot.z = 0.0f;
+    model->attr &= ~4;
+    model->motionTime = model->motionSpeed = model->rot.x = model->rot.y = model->rot.z = 0.0f;
     return index;
 }
 

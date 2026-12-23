@@ -161,7 +161,7 @@ void duelResult_PlayOpening(void) {
     HuPrcSleep(52);
     Hu3DMotionAttrChange(model, 0, 1);
     m = duelResult_Host->omObj1->model[0];
-    Hu3DMotionTrackOff(m, HmfModelData[m].unk02, "l_mayu", 0x4C, 0x47);
+    Hu3DMotionTrackOff(m, HmfModelData[m].motionNo, "l_mayu", 0x4C, 0x47);
     part = Hu3DModelObjGroupGet(duelResult_Host->omObj1->model[0], "l_mayu");
     for (i = 0; i < 30; i += 2) {
         part->unk18 = i;
@@ -169,7 +169,7 @@ void duelResult_PlayOpening(void) {
     }
     HuAudFXPlay(0x174);
     m = duelResult_Host->omObj1->model[0];
-    Hu3DMotionTrackOff(m, HmfModelData[m].unk02, "hige", 0x17, 0x46);
+    Hu3DMotionTrackOff(m, HmfModelData[m].motionNo, "hige", 0x17, 0x46);
     part = Hu3DModelObjGroupGet(duelResult_Host->omObj1->model[0], "hige");
     base = part->unk08;
     for (i = 0; i < 30; i += 2) {

@@ -1428,7 +1428,7 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
             option_SceneModelMotionSet(2, 7);
             option_SceneModelAttrSet(2, 4);
             model = option_SceneModelIdGet(2);
-            while (HmfModelData[model].unk40 != 0.0f) {
+            while (HmfModelData[model].motionTime != 0.0f) {
                 HuPrcVSleep();
             }
             option_HelpWinDispOn(0);
@@ -1453,7 +1453,7 @@ s32 option_SoundRoomExec(s32 item, s32 btn) {
             ret++;
             ret--;
             model = option_SceneModelIdGet(3);
-            while (HmfModelData[model].unk40 != 0.0f) {
+            while (HmfModelData[model].motionTime != 0.0f) {
                 HuPrcVSleep();
             }
             option_HelpWinDispOn(0);
@@ -1638,7 +1638,7 @@ s32 option_RecordRoomExec(s32 sel, s32 btn) {
             option_SceneModelAttrSet(4, 4);
             HuPrcSleep(0x1E);
             model = option_SceneModelIdGet(4);
-            while (HmfModelData[model].unk40 != 0.0f) {
+            while (HmfModelData[model].motionTime != 0.0f) {
                 HuPrcVSleep();
             }
             option_HelpWinDispOn(0);
@@ -1667,7 +1667,7 @@ s32 option_RecordRoomExec(s32 sel, s32 btn) {
             option_SceneModelAttrSet(5, 4);
             HuPrcSleep(0x1E);
             model = option_SceneModelIdGet(5);
-            while (HmfModelData[model].unk40 != 0.0f) {
+            while (HmfModelData[model].motionTime != 0.0f) {
                 HuPrcVSleep();
             }
             option_HelpWinDispOn(0);

@@ -338,10 +338,10 @@ void mstory1_PlayerProcYoshi(void) {
     mstory1_CastYoshi[0].obj = obj;
     mstory1_CastYoshi[0].flags = 0;
     mstory1_CastYoshi[0].voiceOn = 0;
-    chr = GwStory.unk1;
+    chr = GwStory.chr;
     obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory1_StageModelYoshi);
-    if (GwStory.unk1 == 5) {
+    if (GwStory.chr == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
     }
     obj->model[3] = ModelRead3(0x1D000A, 0x2B9);
@@ -364,7 +364,7 @@ void mstory1_PlayerProcYoshi(void) {
     mstory1_PlayerFaceYoshi[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
     mstory1_PlayerFaceYoshi[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
     Hu3DModelDynamicFree(obj->model[1]);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceYoshi[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory1_PlayerFaceYoshi[0]);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -469,24 +469,24 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     HuPrcSleep(20);
     model = obj->model[1];
     HuPrcSleep(50);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory1_ObjRotToXYZ(obj, 0.0f, 110.0f, 0.0f, 10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].motionNo, 0, 10, 0);
     HuPrcSleep(10);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0x4000);
     Hu3DModelHookSet(obj->model[3], model, "item_hook");
     Hu3DModelAttrChange(obj->model[3], 4, 0);
     mstory1_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
     while (!(mstory1_CastYoshi[7].flags & 1)) {
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(mstory1_CastYoshi[7].obj->model[1], 4, 4);
     Hu3DModelAttrChange(mstory1_SparkleModelYoshi, 4, 4);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x45);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x47);
     part = Hu3DModelObjGroupGet(model, "item_hook");
     for (i = 0; i < 10; i++) {
         scale = sindf(i * 18.0f) * 0.8 + 1.0;
@@ -498,9 +498,9 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
         part->scale2.z = scale;
         HuPrcVSleep();
     }
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
+    Hu3DMotionTrackOn(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x47);
+    Hu3DMotionTrackOn(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x46);
+    Hu3DMotionTrackOn(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x45);
     mstory1_StampCardStart(1);
     while (mstory1_StampCardDoneGet() == 0) {
         HuPrcVSleep();
@@ -512,29 +512,29 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     Hu3DMotionCopy(model, obj->motion[5]);
     Hu3DMotionAttrChange(model, 4, 4);
     Hu3DMotionSpeedSet(model, 2.0f);
-    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].motionNo].unk02);
     do {
-        frame = HmfModelData[model].unk40;
+        frame = HmfModelData[model].motionTime;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionCopy(model, obj->motion[6]);
     Hu3DMotionAttrChange(model, 4, 4);
-    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].motionNo].unk02);
     do {
-        frame = HmfModelData[model].unk40;
+        frame = HmfModelData[model].motionTime;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionSpeedSet(model, 1.0f);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     HuAudSeqFadeOut(20);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].motionNo, 0, 10, 0);
     mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn1Yoshi, 10);
     HuAudSeqPlay(0x72);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Yoshi[0]);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].motionNo, 0, 10, 0);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory1_PlayerFaceFrom2Yoshi[0]);
     mstory1_MotionEndWait(model);
-    voice = CharFXPlay(0x262, GwStory.unk1);
+    voice = CharFXPlay(0x262, GwStory.chr);
     HuPrcSleep(30);
     star = mstory1_CastYoshi[6].obj;
     mstory1_ObjRotTo(star, (Vec *)&mstory1_PlayerTurn2Yoshi, 3);
@@ -544,28 +544,28 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     HuAudFXPlay(0x219);
     HuAudFXStop(voice);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Yoshi[1]);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].motionNo, 0, 10, 0);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory1_PlayerFaceFrom2Yoshi[1]);
     mstory1_ObjRotTo(star, (Vec *)&mstory1_PlayerTurn4Yoshi, 3);
     mstory1_ObjMoveToEx(star, (Vec *)&mstory1_PlayerGoal2Yoshi, 10, 0);
     mstory1_MotionEndWait(model);
     HuAudSeqPlay(0x26);
     mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn5Yoshi, 10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Yoshi[-2]);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory1_PlayerFaceFrom2Yoshi[-2]);
     HuAudFXPlay(0x159);
-    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[1]].motionNo, 0, 10, 2);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(3) == 0 ? 0x5A26 : 0x5B17);
     mstory1_MesWinHide();
-    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[0]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[8]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[0]].motionNo, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[8]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
     mstory1_CastYoshi[6].func = (void (*)(void))mstory1_StarStep1Yoshi;
     mstory1_CastYoshi[1].func = (void (*)(void))mstory1_TumbleStep2Yoshi;
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].motionNo, 0, 10, 2);
     mstory1_CastYoshi[3].func = (void (*)(void))mstory1_BowserStep1Yoshi;
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].motionNo, 0, 10, 2);
     mstory1_VoiceStartYoshi(0, 0x1F);
     mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn6Yoshi, 10);
     mstory1_ObjMoveTo(obj, (Vec *)&mstory1_PlayerGoal3Yoshi, 50);
@@ -579,10 +579,10 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
 void mstory1_PlayerStep2Yoshi(omObjData *obj) {
     s16 model = obj->model[1];
 
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[9]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[9]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
     HuPrcSleep(80);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory1_PlayerStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
@@ -707,15 +707,15 @@ void mstory1_TumbleStep1Yoshi(omObjData *obj) {
     mstory1_ObjRotToXYZ(mstory1_CastYoshi[0].obj, 0.0f, 162.4744f, 0.0f, 10);
     mstory1_ObjRotTo(mstory1_CastYoshi[6].obj, &mstory1_TumbleTurn4Yoshi, 10);
     mstory1_ObjRotTo(obj, &mstory1_TumbleTurn5Yoshi, 20);
-    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[1]].motionNo, 0, 10, 2);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(3) == 0 ? 0x5A24 : 0x5B15);
     mstory1_MesWinHide();
-    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[0]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(mstory1_CastYoshi[6].obj, &mstory1_TumbleTurn6Yoshi, 10);
     mstory1_CastYoshi[7].func = (void (*)(void))mstory1_StampStep1Yoshi;
     mstory1_ObjRotTo(obj, &mstory1_TumbleTurn7Yoshi, 20);
-    Hu3DMotionShiftSet(mstory1_CastYoshi[0].obj->model[1], HmfModelData[mstory1_CastYoshi[0].obj->motion[10]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory1_CastYoshi[0].obj->model[1], HmfModelData[mstory1_CastYoshi[0].obj->motion[10]].motionNo, 0, 10, 2);
     while (!(mstory1_CastYoshi[7].flags & 2)) {
         HuPrcVSleep();
     }
@@ -859,7 +859,7 @@ void mstory1_RivalStep1Yoshi(omObjData *obj) {
     } else {
         CharFXPlay(0x286, 1);
     }
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
     mstory1_VoiceStartYoshi(2, 40);
     mstory1_ObjMoveTo(obj, (Vec *)&mstory1_RivalGoal1Yoshi, 40);
     mstory1_VoiceStopYoshi(2);
@@ -943,19 +943,19 @@ void mstory1_BowserStep1Yoshi(omObjData *obj) {
     mstory1_CastYoshi[4].func = (void (*)(void))mstory1_BabyBowserStep1Yoshi;
     mstory1_CastYoshi[5].func = (void (*)(void))mstory1_BabyBowserCopyStep1Yoshi;
     mstory1_ObjMoveTo(obj, &mstory1_BowserGoal1Yoshi, 60);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BowserTurn1Yoshi, 20);
     HuAudFXPlay(0x29C);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(3) == 0 ? 0x5A28 : 0x5B19);
     mstory1_MesWinHide();
     mstory1_CastYoshi[3].flags |= 1;
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
     HuPrcSleep(30);
     while (!(mstory1_CastYoshi[4].flags & 1)) {
         HuPrcVSleep();
     }
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BowserTurn2Yoshi, 10);
     mstory1_CastYoshi[3].flags |= 2;
     while (!(mstory1_CastYoshi[5].flags & 1)) {
@@ -964,15 +964,15 @@ void mstory1_BowserStep1Yoshi(omObjData *obj) {
     mstory1_ObjRotTo(obj, &mstory1_BowserTurn3Yoshi, 10);
     HuPrcSleep(20);
     mstory1_ObjRotTo(obj, &mstory1_BowserTurn1Yoshi, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     HuAudFXPlay(0x29E);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(3) == 0 ? 0x5A2B : 0x5B1C);
     mstory1_MesWinHide();
     mstory1_CastYoshi[3].flags |= 4;
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
     HuPrcSleep(40);
     mstory1_CastYoshi[3].flags |= 8;
     HuPrcSleep(20);
@@ -1047,27 +1047,27 @@ void mstory1_BabyBowserStep1Yoshi(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     mstory1_ObjMoveTo(obj, &mstory1_BabyBowserGoal1Yoshi, 30);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn1Yoshi, 10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     while (!(mstory1_CastYoshi[3].flags & 1)) {
         HuPrcVSleep();
     }
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn2Yoshi, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn3Yoshi, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn1Yoshi, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserTurn4Yoshi, 10);
     HuAudFXPlay(0x2A0);
     mstory1_MesWinShow();
@@ -1078,7 +1078,7 @@ void mstory1_BabyBowserStep1Yoshi(omObjData *obj) {
         HuPrcVSleep();
     }
     while (TRUE) {
-        Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].motionNo, 0, 10, 0);
         mstory1_MotionEndWait(model);
     }
 }
@@ -1145,27 +1145,27 @@ void mstory1_BabyBowserCopyStep1Yoshi(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     mstory1_ObjMoveTo(obj, &mstory1_BabyBowserCopyGoal1Yoshi, 30);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn1Yoshi, 10);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].motionNo, 0, 10, 2);
     while (!(mstory1_CastYoshi[3].flags & 1)) {
         HuPrcVSleep();
     }
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[2]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[2]].motionNo, 0, 10, 0);
     mstory1_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn2Yoshi, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn3Yoshi, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].motionNo, 0, 10, 2);
     mstory1_ObjRotTo(obj, &mstory1_BabyBowserCopyTurn1Yoshi, 5);
-    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].motionNo, 0, 10, 2);
     while (!(mstory1_CastYoshi[3].flags & 2)) {
         HuPrcVSleep();
     }
@@ -1178,7 +1178,7 @@ void mstory1_BabyBowserCopyStep1Yoshi(omObjData *obj) {
         HuPrcVSleep();
     }
     while (TRUE) {
-        Hu3DMotionShiftSet(model, HmfModelData[other->motion[2]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[other->motion[2]].motionNo, 0, 10, 0);
         mstory1_MotionEndWait(model);
     }
 }
@@ -1387,11 +1387,11 @@ void mstory1_StampStep1Yoshi(omObjData *obj) {
     }
     HuPrcSleep(40);
     star = mstory1_StarScriptYoshi.obj;
-    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[2]].motionNo, 0, 10, 0);
     HuPrcSleep(20);
     ((MsObjSlot *)&mstory1_StarScriptYoshi)[1].flags |= 2;
     HuAudFXPlay(0x218);
-    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[0]].motionNo, 0, 10, 2);
     rot = 0.0f;
     for (i = 0; i < 120; i++) {
         t = i * (1.0f / 120.0f);
@@ -1451,7 +1451,7 @@ void mstory1_VoiceStartYoshi(s32 idx, s32 se) {
         mstory1_CastYoshi[idx].voiceSe = se;
         switch (idx) {
             case 0:
-                mstory1_CastYoshi[idx].voiceHandle = CharFXPlay(se, GwStory.unk1);
+                mstory1_CastYoshi[idx].voiceHandle = CharFXPlay(se, GwStory.chr);
                 break;
             case 2:
                 if (mstory1_IsPlayerChr(3) == 0) {
@@ -1502,11 +1502,11 @@ void mstory1_VoiceProcYoshi(void) {
 
     while (TRUE) {
         for (i = 0; i < 8; i++) {
-            if (mstory1_CastYoshi[i].voiceOn == 1 && HmfModelData[mstory1_CastYoshi[i].obj->model[1]].unk40 == 0.0f) {
+            if (mstory1_CastYoshi[i].voiceOn == 1 && HmfModelData[mstory1_CastYoshi[i].obj->model[1]].motionTime == 0.0f) {
                 se = mstory1_CastYoshi[i].voiceSe;
                 switch (i) {
                     case 0:
-                        mstory1_CastYoshi[i].voiceHandle = CharFXPlay(se, GwStory.unk1);
+                        mstory1_CastYoshi[i].voiceHandle = CharFXPlay(se, GwStory.chr);
                         break;
                     case 2:
                         if (mstory1_IsPlayerChr(3) == 0) {

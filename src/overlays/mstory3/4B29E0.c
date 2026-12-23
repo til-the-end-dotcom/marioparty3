@@ -366,7 +366,7 @@ void mstory3_MesSay(s32 mesNo) {
 // Show a message with the character name filled in.
 void mstory3_MesSayName(s32 mess) {
     HuWinMesSet(mstory3_MesWin, mess, -1, -1);
-    HuWinInsertMesSet(mstory3_MesWin, GwStory.unk1 + 0x1C00, 0);
+    HuWinInsertMesSet(mstory3_MesWin, GwStory.chr + 0x1C00, 0);
     while (HuWinStatGet(mstory3_MesWin) != 0) {
         HuPrcVSleep();
     }
@@ -399,7 +399,7 @@ void mstory3_DoorOpen(void) {
 void mstory3_DoorHoldOpen(void) {
     Hu3DMotionAttrChange(mstory3_DoorModel, 4, 4);
     Hu3DMotionAttrChange(mstory3_DoorModel, 1, 0);
-    Hu3DMotionTimeSet((s32)mstory3_DoorModel, HmfModelData[mstory3_DoorModel].unk40);
+    Hu3DMotionTimeSet((s32)mstory3_DoorModel, HmfModelData[mstory3_DoorModel].motionTime);
 }
 
 // Turn and tip the door model over a few frames.
@@ -715,7 +715,7 @@ s32 mstory3_MotionEndCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
             ret = -1;
         }
     }

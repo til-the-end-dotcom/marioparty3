@@ -234,7 +234,7 @@ void threeDoorMonty_StepSet(u8 step) {
 // Change an object's motion with a blend, if it is not already playing.
 void threeDoorMonty_MotionShift(omObjData *obj, s16 motion, s16 start, s16 end, s16 attr, s16 *current) {
     if (*current != motion) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
         *current = motion;
     }
 }
@@ -401,14 +401,14 @@ void threeDoorMonty_BackDraw1(Gfx **gfxp, s32 arg1, s32 arg2) {
     gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, 255);
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gfx++, threeDoorMonty_BackSprite1->unk0C);
+    gDPLoadTLUT_pal256(gfx++, threeDoorMonty_BackSprite1->palette);
     i = 0;
     y = 49;
     row = 0;
     x = 0;
     for (; i < 0xBF; i += 4) {
         i -= row >= 12;
-        gDPLoadTextureTile(gfx++, threeDoorMonty_BackSprite1->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
+        gDPLoadTextureTile(gfx++, threeDoorMonty_BackSprite1->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 320 << 2, 4 << 2);
         gSPTextureRectangle(gfx++, x << 2, (y + i) << 2, (x + 320) << 2, (y + i + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -436,14 +436,14 @@ void threeDoorMonty_BackDraw2(Gfx **gfxp, s32 arg1, s32 arg2) {
     gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, 255);
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gfx++, threeDoorMonty_BackSprite2->unk0C);
+    gDPLoadTLUT_pal256(gfx++, threeDoorMonty_BackSprite2->palette);
     i = 0;
     y = 0;
     row = 0;
     x = 0;
     for (; i < 0x33; i += 4, row++) {
         i -= row >= 12;
-        gDPLoadTextureTile(gfx++, threeDoorMonty_BackSprite2->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
+        gDPLoadTextureTile(gfx++, threeDoorMonty_BackSprite2->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 320 << 2, 4 << 2);
         gSPTextureRectangle(gfx++, x << 2, (y + i) << 2, (x + 320) << 2, (y + i + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -467,8 +467,8 @@ void threeDoorMonty_BackDraw3(Gfx **gfxp, s32 arg1, s32 arg2) {
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
     for (i = 0; i < 2; i++) {
-        gDPLoadTLUT_pal16(gfx++, 0, threeDoorMonty_BackSprite3[i]->unk0C);
-        gDPLoadTextureTile_4b(gfx++, threeDoorMonty_BackSprite3[i]->unk08, G_IM_FMT_CI, 8, 0, 0, 0, 8, 32, 0,
+        gDPLoadTLUT_pal16(gfx++, 0, threeDoorMonty_BackSprite3[i]->palette);
+        gDPLoadTextureTile_4b(gfx++, threeDoorMonty_BackSprite3[i]->firstPixels, G_IM_FMT_CI, 8, 0, 0, 0, 8, 32, 0,
                               G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 8 << 2, 32 << 2);
         gSPTextureRectangle(gfx++, threeDoorMonty_BackStripPos[i][0] << 2, threeDoorMonty_BackStripPos[i][1] << 2, (threeDoorMonty_BackStripPos[i][0] + 8) << 2, (threeDoorMonty_BackStripPos[i][1] + 32) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -1137,15 +1137,15 @@ void threeDoorMonty_PictureUpdate(omObjData *obj) {
             break;
         case 5:
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-            if (HmfModelData[obj->model[0]].unk40 >= 60.0f && threeDoorMonty_DoorSoundCount == 0) {
+            if (HmfModelData[obj->model[0]].motionTime >= 60.0f && threeDoorMonty_DoorSoundCount == 0) {
                 HuAudFXPlay(0x453);
                 threeDoorMonty_DoorSoundCount = 1;
             }
-            if (HmfModelData[obj->model[0]].unk40 >= 120.0f && threeDoorMonty_DoorSoundCount == 1) {
+            if (HmfModelData[obj->model[0]].motionTime >= 120.0f && threeDoorMonty_DoorSoundCount == 1) {
                 HuAudFXPlay(0x453);
                 threeDoorMonty_DoorSoundCount = 2;
             }
-            if (HmfModelData[obj->model[0]].unk40 >= 180.0f && threeDoorMonty_DoorSoundCount == 2) {
+            if (HmfModelData[obj->model[0]].motionTime >= 180.0f && threeDoorMonty_DoorSoundCount == 2) {
                 switch (threeDoorMonty_TargetRunner) {
                     case 0:
                         HuAudFXPlay(0x455);
@@ -1159,7 +1159,7 @@ void threeDoorMonty_PictureUpdate(omObjData *obj) {
                 }
                 threeDoorMonty_DoorSoundCount = 3;
             }
-            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+            if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
                 threeDoorMonty_StepDone = 5;
             }
             break;
@@ -1585,7 +1585,7 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                                 CharFXPlayPlayer(0x286, obj->work[0]);
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
-                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
                                 player->outKind = 10;
                             }
                         }
@@ -1600,7 +1600,7 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                                 CharFXPlayPlayer(0x286, obj->work[0]);
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
-                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
                                 player->outKind = 10;
                             }
                         }
@@ -1671,7 +1671,7 @@ void threeDoorMonty_PlayerUpdate(omObjData *obj) {
                                 threeDoorMonty_VoicePlayed[obj->work[0]] = 1;
                             }
                         check:
-                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (player->motion == 6 && Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
                                 player->outKind = 10;
                             }
                         }

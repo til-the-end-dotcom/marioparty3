@@ -722,11 +722,11 @@ void magicBoxes_ChestsDrop(void) {
             } else {
                 magicBoxes_LandTimer++;
             }
-            if (HmfModelData[magicBoxes_ToadChestObj->model[0]].unk40 < 0.0f) {
+            if (HmfModelData[magicBoxes_ToadChestObj->model[0]].motionTime < 0.0f) {
                 Hu3DMotionSpeedSet(magicBoxes_ToadChestObj->model[0], 0.0f);
                 magicBoxes_DropState = 6;
             }
-            if (HmfModelData[magicBoxes_BowserChestObj->model[0]].unk40 < 0.0f) {
+            if (HmfModelData[magicBoxes_BowserChestObj->model[0]].motionTime < 0.0f) {
                 Hu3DMotionSpeedSet(magicBoxes_BowserChestObj->model[0], 0.0f);
                 magicBoxes_DropState = 6;
             }
@@ -1367,19 +1367,19 @@ void magicBoxes_CurtainUpdate(omObjData *obj) {
 // Change Game Guy's motion when asked.
 void magicBoxes_GameGuyUpdate(omObjData *obj) {
     if (magicBoxes_GameGuyShownMotion != magicBoxes_GameGuyMotion) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_GameGuyMotion]].unk02, 0, 4, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_GameGuyMotion]].motionNo, 0, 4, 2);
         magicBoxes_GameGuyShownMotion = magicBoxes_GameGuyMotion;
     }
-    D_8010C9CC_game_guys_magic_boxes = HmfModelData[obj->model[0]].unk40 / 2.0f;
+    D_8010C9CC_game_guys_magic_boxes = HmfModelData[obj->model[0]].motionTime / 2.0f;
 }
 
 // Change Toad's motion when asked and follow Toad's place.
 void magicBoxes_ToadUpdate(omObjData *obj) {
     if (magicBoxes_ToadShownMotion != magicBoxes_ToadMotion) {
         if (magicBoxes_ToadMotion != 3) {
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_ToadMotion]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_ToadMotion]].motionNo, 0, 10, 2);
         } else {
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_ToadMotion]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_ToadMotion]].motionNo, 0, 10, 0);
         }
         magicBoxes_ToadShownMotion = magicBoxes_ToadMotion;
     }
@@ -1400,9 +1400,9 @@ void magicBoxes_ToadChestUpdate(omObjData *obj) {
 void magicBoxes_BabyBowserUpdate(omObjData *obj) {
     if (magicBoxes_BowserShownMotion != magicBoxes_BowserMotion) {
         if (magicBoxes_BowserMotion != 4) {
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_BowserMotion]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_BowserMotion]].motionNo, 0, 10, 2);
         } else {
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_BowserMotion]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[magicBoxes_BowserMotion]].motionNo, 0, 10, 0);
         }
         magicBoxes_BowserShownMotion = magicBoxes_BowserMotion;
     }

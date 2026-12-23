@@ -623,7 +623,7 @@ void option_ModelMotionTimeSet(s32 index, s32 frame) {
 
 // Wait for a model's motion to end.
 void option_ModelMotionWait(s32 index) {
-    while (HmfModelData[option_ModelTbl[index].model].unk40 != Hu3DMotionData[HmfModelData[option_ModelTbl[index].model].unk02].unk02) {
+    while (HmfModelData[option_ModelTbl[index].model].motionTime != Hu3DMotionData[HmfModelData[option_ModelTbl[index].model].motionNo].unk02) {
         HuPrcVSleep();
     }
 }
@@ -632,7 +632,7 @@ void option_ModelMotionWait(s32 index) {
 s32 option_ModelMotionEndCheck(s32 index) {
     s16 model = option_ModelTbl[index].model;
 
-    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].motionTime == Hu3DMotionData[HmfModelData[model].motionNo].unk02) {
         return 1;
     }
     return 0;

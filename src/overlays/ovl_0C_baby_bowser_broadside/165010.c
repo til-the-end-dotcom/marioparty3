@@ -506,9 +506,9 @@ void m212_InitStage(omObjData *obj) {
     Hu3DModelPosSet(group->modelIds[3], 0.0f, 455.00003f, 0.0f);
     Hu3DModelPosSet(group->modelIds[4], 0.0f, 455.00003f, 0.0f);
     Hu3DModelPosSet(group->modelIds[5], 0.0f, 450.0f, 0.0f);
-    HmfModelData[group->modelIds[3]].unk44 = 0.0f;
+    HmfModelData[group->modelIds[3]].motionSpeed = 0.0f;
     for (i = 0; i < 4; i++) {
-        HmfModelData[m212_players[i].model].unk44 = 0.0f;
+        HmfModelData[m212_players[i].model].motionSpeed = 0.0f;
     }
 
     tag |= 0x400;
@@ -1009,8 +1009,8 @@ void m212_WobbleTarget(void) {
 
 // Play a model's animation from the start.
 void m212_RestartModelAnim(s16 model) {
-    HmfModelData[model].unk44 = 1.0f;
-    HmfModelData[model].unk40 = 0.0f;
+    HmfModelData[model].motionSpeed = 1.0f;
+    HmfModelData[model].motionTime = 0.0f;
 }
 
 // Rock the target away from the direction of a shot.
@@ -1457,7 +1457,7 @@ void m212_UpdatePlayerAnimation(BroadsideFuncGroup *groupCtx, BroadsideFuncCtx *
     omObjData *object = groupCtx->object;
     HmfModel *model = &HmfModelData[object->model[0]];
 
-    if (Hu3DMotionData[model->unk02].unk02 - 1 <= model->unk40) {
+    if (Hu3DMotionData[model->motionNo].unk02 - 1 <= model->motionTime) {
         data->updateAnimation = TRUE;
     }
     if (data->updateAnimation) {

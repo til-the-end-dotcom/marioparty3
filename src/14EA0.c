@@ -197,7 +197,7 @@ s32 HmfSprModelCreate(void *data, s32 model, u16 attr) {
 
 // Make a second HmfSpr model that shares another's animation.
 u16 HmfSprModelLink(s16 spr, u16 flags) {
-    s16 id = HmfSprModelCreate((void *)-1, HmfModelData[HmfSprData[spr].unk00].unk18, flags);
+    s16 id = HmfSprModelCreate((void *)-1, HmfModelData[HmfSprData[spr].unk00].attr, flags);
 
     HmfSprData[id].unk02 = HmfSprData[spr].unk02;
     HuAnimDataTbl[(s16)HmfSprData[id].unk02].unk08++;
@@ -316,7 +316,7 @@ void HmfSprExec(s32 steps) {
             continue;
         }
         p = &HmfSprData[i];
-        if (HmfModelData[p->unk00].unk18 & 4) {
+        if (HmfModelData[p->unk00].attr & 4) {
             continue;
         }
         if (p->unk02 == 0xFFFF) {
@@ -466,7 +466,7 @@ void HmfSprExec(s32 steps) {
         HmfSprVtxP->n.a = 255;
         HmfSprVtxP++;
         gSPEndDisplayList(HmfSprGfxP++);
-        if (!(p->unk10 & 1) && (HmfPauseF == 0 || (HmfModelData[p->unk00].unk18 & 0x8000))) {
+        if (!(p->unk10 & 1) && (HmfPauseF == 0 || (HmfModelData[p->unk00].attr & 0x8000))) {
             for (j = 0; j < steps; j++) {
                 p->unk08++;
                 p->unk0A++;
@@ -521,7 +521,7 @@ void HmfSprClose(void) {
 // Bake the model's current motion into matrices, one set every step frames.
 UnkStruct_80016784 *Hu3DMotionBake(s16 modelId, s16 step) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].motionNo];
     UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
 
     bake->unk08 = HuMemMemoryAllocPerm(((motion->unk02 + step) / step) * (s32)sizeof(Mtx) * hmf->unk16);
@@ -535,7 +535,7 @@ UnkStruct_80016784 *Hu3DMotionBake(s16 modelId, s16 step) {
 // Bake the motion for one named object only.
 UnkStruct_80016784 *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].motionNo];
     s32 objIdx = Hu3DObjIndexGet(hmf, objName);
     UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
 
@@ -550,7 +550,7 @@ UnkStruct_80016784 *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
 // Fill a baked table by stepping through the motion.
 void Hu3DMotionBakeMain(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 objIdx) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].motionNo];
     s16 i;
 
     Hu3DMtxBakeBuf = bake->unk08;
@@ -568,7 +568,7 @@ void Hu3DMotionBakeMain(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 obj
 void Hu3DMotionObjMtxGet(s16 modelId, s16 frame, s32 objName, void *out) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     s32 objIdx = Hu3DObjIndexGet(hmf, objName);
-    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].unk02];
+    D_800CCF58_main_Struct *motion = &Hu3DMotionData[HmfModelData[modelId].motionNo];
     s16 buf[4];
 
     Hu3DMtxBakeBuf = out;
@@ -651,7 +651,7 @@ void Hu3DMotionBakeSet(s16 modelId, UnkStruct_80016784 *bake, s16 frame) {
         frame = 0;
     }
     hmf = HmfModelData[modelId].hmf;
-    HmfModelData[modelId].unk02 = 0xFF;
+    HmfModelData[modelId].motionNo = 0xFF;
     idx = hmf->unk16 * (frame / bake->unk02);
     Hu3DMtxBakeNum = 0;
     Hu3DMtxBakeBuf = (Mtx *)bake->unk08 + idx;

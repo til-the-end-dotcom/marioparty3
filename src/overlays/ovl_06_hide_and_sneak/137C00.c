@@ -221,7 +221,7 @@ void hideAndSneak_MotionSet(omObjData *obj, u16 motion, s16 attr) {
 
 // Blend a character into another motion.
 void hideAndSneak_MotionShift(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
 }
 
 // Turn 10 degrees toward an angle. Returns 0 once there.
@@ -1924,8 +1924,8 @@ void hideAndSneak_IconDraw(Gfx **gfxp, s32 unused1, s32 unused2) {
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
     for (i = 0; i < 4; i++) {
         if (hideAndSneak_Icons[i].hidden == 0) {
-            gDPLoadTLUT_pal16(gfx++, 0, hideAndSneak_IconSprites[i]->unk0C);
-            gDPLoadTextureTile_4b(gfx++, hideAndSneak_IconSprites[i]->unk08, G_IM_FMT_CI, 32, 32, 0, 0, 32, 32, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTLUT_pal16(gfx++, 0, hideAndSneak_IconSprites[i]->palette);
+            gDPLoadTextureTile_4b(gfx++, hideAndSneak_IconSprites[i]->firstPixels, G_IM_FMT_CI, 32, 32, 0, 0, 32, 32, 0, 0, 0, 0, 0, 0, 0);
             gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 32 << 2, 32 << 2);
             gSPTextureRectangle(gfx++, hideAndSneak_Icons[i].x << 2, hideAndSneak_Icons[i].y << 2, (hideAndSneak_Icons[i].x + 32) << 2, (hideAndSneak_Icons[i].y + 32) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
         }
@@ -2101,7 +2101,7 @@ void hideAndSneak_RoundUpdate(void) {
             }
             break;
         case 2:
-            if ((s32)HmfModelData[obj->model[0]].unk40 >= 60) {
+            if ((s32)HmfModelData[obj->model[0]].motionTime >= 60) {
                 Hu3DMotionTimeSet(obj->model[0], 60.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 if (hideAndSneak_PhaseTimer > 0) {
@@ -2116,7 +2116,7 @@ void hideAndSneak_RoundUpdate(void) {
             }
             break;
         case 3:
-            if ((s32)HmfModelData[obj->model[0]].unk40 <= 0) {
+            if ((s32)HmfModelData[obj->model[0]].motionTime <= 0) {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -2140,7 +2140,7 @@ void hideAndSneak_RoundUpdate(void) {
             }
             break;
         case 4:
-            if ((s32)HmfModelData[obj->model[0]].unk40 <= 0) {
+            if ((s32)HmfModelData[obj->model[0]].motionTime <= 0) {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -2170,7 +2170,7 @@ void hideAndSneak_RoundUpdate(void) {
             }
             break;
         case 6:
-            if ((s32)HmfModelData[obj->model[0]].unk40 <= 0) {
+            if ((s32)HmfModelData[obj->model[0]].motionTime <= 0) {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);

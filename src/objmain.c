@@ -140,7 +140,7 @@ void omInitObjMan(s16 numOfObjs, s32 numOfPrcs) {
         obj->next = -1;
         obj->prev = -1;
         obj->prio = -1;
-        obj->unk10 = 0;
+        obj->signals = 0;
         obj->rot.x =
             obj->rot.y =
                 obj->rot.z = 0.0f;
@@ -294,7 +294,7 @@ omObjData *omAddObj(s16 prio, u16 mdlcnt, u16 mtncnt, s16 group, omObjFunc func)
     }
 
     object->stat = 4;
-    object->unk10 = 0;
+    object->signals = 0;
     object->func = func;
     object->work[0] = object->work[1] = object->work[2] = object->work[3] = 0;
     omnextidx = object->next_idx;
@@ -532,19 +532,19 @@ void omSetGroupFlagBit(s16 group, u32 bits) {
 
     for (i = 0; i < grp->max_objs; i++) {
         if (grp->objs[i] != NULL) {
-            grp->objs[i]->unk10 |= bits;
+            grp->objs[i]->signals |= bits;
         }
     }
 }
 
 // Set bits in unk10 of one group member.
 void omSetMemberFlagBit(s16 group, u16 idx, s32 bits) {
-    omgroup[group].objs[idx]->unk10 |= bits;
+    omgroup[group].objs[idx]->signals |= bits;
 }
 
 // Set bits in an object's unk10.
 void omSetObjFlagBit(omObjData *obj, s32 bits) {
-    obj->unk10 |= bits;
+    obj->signals |= bits;
 }
 
 // Start a process that the object manager tracks, so it ends with the overlay.

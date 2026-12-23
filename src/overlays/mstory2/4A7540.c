@@ -692,7 +692,7 @@ void mstory2_PathFreeDK(UnkBufferHeader *path) {
 // Start the scene with DK.
 void mstory2_SceneDK(void) {
 
-    mstory2_PlayerChrDK = GwStory.unk1;
+    mstory2_PlayerChrDK = GwStory.chr;
     if (mstory2_PlayerChrDK == 5) {
         mstory2_RivalChrDK = 1;
     } else {
@@ -725,10 +725,10 @@ void mstory2_VoiceProcDK(void) {
     s32 vol;
 
     while (TRUE) {
-        if (mstory2_ActorsDK[0].voiceOn == 1 && HmfModelData[mstory2_ActorsDK[0].obj->model[1]].unk40 == 0.0f) {
+        if (mstory2_ActorsDK[0].voiceOn == 1 && HmfModelData[mstory2_ActorsDK[0].obj->model[1]].motionTime == 0.0f) {
             CharFXPlay(mstory2_ActorsDK[0].voiceSe, mstory2_PlayerVoiceChrDK);
         }
-        if (mstory2_ActorsDK[1].voiceOn == 1 && HmfModelData[mstory2_ActorsDK[1].obj->model[1]].unk40 == 0.0f) {
+        if (mstory2_ActorsDK[1].voiceOn == 1 && HmfModelData[mstory2_ActorsDK[1].obj->model[1]].motionTime == 0.0f) {
             se = CharFXPlay(mstory2_ActorsDK[1].voiceSe, mstory2_RivalVoiceChrDK);
             z = HmfModelData[mstory2_ActorsDK[1].obj->model[1]].pos.z;
             if (z <= 0.0f) {
@@ -776,7 +776,7 @@ void mstory2_ScriptOpenDK(omObjData *obj) {
     mstory2_ObjRotTo(mstory2_ActorsDK[3].obj, &pos.v[0], 10);
     mstory2_ObjRotTo(mstory2_ActorsDK[2].obj, &pos.v[1], 10);
     HuAudFXPlay(0x159);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_MesWinShow();
     if (mstory2_PlayerChrDK != 5) {
         mstory2_MesSayName(0x5A2D);
@@ -784,7 +784,7 @@ void mstory2_ScriptOpenDK(omObjData *obj) {
         mstory2_MesSay(0x5B1E);
     }
     mstory2_MesWinHide();
-    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[0]].motionNo, 0, 10, 2);
     mstory2_ObjRotTo(mstory2_ActorsDK[3].obj, &pos.v[2], 10);
     mstory2_ObjRotTo(mstory2_ActorsDK[2].obj, &pos.v[3], 10);
     mstory2_ActorsDK[5].func = mstory2_ScriptMainDK;
@@ -814,7 +814,7 @@ void mstory2_ScriptMainDK(void) {
     path[0] = mstory2_PathCreateDK(mstory2_ScriptMainDKPathPoints, 0);
     for (i = 0; i < 40.0f; i++) {
         if (i == 30) {
-            Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[9]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[9]].motionNo, 0, 10, 2);
         }
         t = i * 0.025f;
         mstory2_PathEvalDK(path[0], t * t, &pos);
@@ -873,37 +873,37 @@ void mstory2_ScriptMainDK(void) {
     mstory2_ActorsDK[1].voiceOn = 1;
     mstory2_ActorsDK[1].voiceSe = 40;
     Hu3DMotionSpeedSet(mstory2_ActorsDK[0].obj->model[1], 0.25f);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[10]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[10]].motionNo, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[2]].motionNo, 0, 10, 2);
     mstory2_ObjMoveArc(mstory2_ActorsDK[1].obj, (Vec *)spots, 180, 1);
     mstory2_ActorsDK[1].voiceOn = 0;
-    Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].motionNo, 0, 10, 2);
     Hu3DMotionSpeedSet(mstory2_ActorsDK[0].obj->model[1], 1.0f);
     mstory2_ModelFaceSet(mstory2_ActorsDK[2].obj->model[1], mstory2_TumbleFaceSlotDK, mstory2_TumbleFaceAnimDK[0]);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[3]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[3]].motionNo, 0, 10, 2);
     HuPrcSleep(60);
     mstory2_ModelFaceSet(mstory2_ActorsDK[2].obj->model[1], mstory2_TumbleFaceSlotDK, mstory2_TumbleFaceAnimDK[0]);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].motionNo, 0, 10, 2);
     mstory2_ObjRotTo(mstory2_ActorsDK[1].obj, &mstory2_Rot2, 10);
     if (mstory2_PlayerChrDK != 5) {
         mstory2_ObjMoveToEx(mstory2_ActorsDK[2].obj, (Vec *)spots[3], 15, 0);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].motionNo, 0, 10, 2);
         mstory2_ObjRotTo(mstory2_ActorsDK[1].obj, &mstory2_Rot5, 10);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].unk02, 0, 10, 2);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].motionNo, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].motionNo, 0, 10, 0);
         HuPrcSleep(10);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[2]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[2]].motionNo, 0, 10, 2);
         mstory2_MotionEndWait(mstory2_ActorsDK[1].obj->model[1]);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].motionNo, 0, 10, 0);
         mstory2_MotionEndWait(mstory2_ActorsDK[1].obj->model[1]);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].unk02, 0, 10, 2);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[0]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].motionNo, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[0]].motionNo, 0, 10, 2);
         mstory2_ActorsDK[2].func = mstory2_IdleStepDK;
         mstory2_ObjMoveTo(mstory2_ActorsDK[2].obj, (Vec *)spots[4], 8);
         mstory2_ObjRotTo(mstory2_ActorsDK[2].obj, &mstory2_Rot3, 10);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].motionNo, 0, 10, 2);
         mstory2_ObjRotTo(mstory2_ActorsDK[1].obj, &mstory2_Rot2, 5);
-        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].motionNo, 0, 10, 2);
         mstory2_ActorsDK[3].func = mstory2_IdleStepDK;
         mstory2_ActorsDK[0].func = mstory2_IdleStepDK;
         mstory2_ObjRotTo(mstory2_ActorsDK[3].obj, &mstory2_Rot6, 5);
@@ -914,25 +914,25 @@ void mstory2_ScriptMainDK(void) {
     } else {
         for (i = 0; i < 2; i++) {
             mstory2_ObjMoveToEx(mstory2_ActorsDK[2].obj, (Vec *)spots[3], 15, 0);
-            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].motionNo, 0, 10, 2);
             mstory2_ObjRotTo(mstory2_ActorsDK[1].obj, &mstory2_Rot5, 10);
-            Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].unk02, 0, 10, 2);
-            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].motionNo, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].motionNo, 0, 10, 0);
             HuPrcSleep(10);
-            Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[2]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[2]].motionNo, 0, 10, 2);
             mstory2_MotionEndWait(mstory2_ActorsDK[1].obj->model[1]);
             if (i == 0) {
-                Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].unk02, 0, 10, 0);
+                Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[5]].motionNo, 0, 10, 0);
                 mstory2_MotionEndWait(mstory2_ActorsDK[1].obj->model[1]);
             }
-            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].unk02, 0, 10, 2);
-            Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[0]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].motionNo, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[0]].motionNo, 0, 10, 2);
             mstory2_ActorsDK[2].func = mstory2_IdleStepDK;
             mstory2_ObjMoveTo(mstory2_ActorsDK[2].obj, (Vec *)spots[4], 8);
             mstory2_ObjRotTo(mstory2_ActorsDK[2].obj, &mstory2_Rot3, 10);
-            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].motionNo, 0, 10, 2);
             mstory2_ObjRotTo(mstory2_ActorsDK[1].obj, &mstory2_Rot2, 5);
-            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[0]].motionNo, 0, 10, 2);
             mstory2_ActorsDK[3].func = mstory2_IdleStepDK;
             mstory2_ActorsDK[0].func = mstory2_IdleStepDK;
             mstory2_ObjRotTo(mstory2_ActorsDK[3].obj, &mstory2_Rot6, 5);
@@ -941,13 +941,13 @@ void mstory2_ScriptMainDK(void) {
             mstory2_ActorsDK[1].func = mstory2_RivalActDK;
             mstory2_MesSay(i + 0x5B1F);
             mstory2_MesWinHide();
-            Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[8]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[8]].motionNo, 0, 10, 0);
             mstory2_MotionEndWait(mstory2_ActorsDK[0].obj->model[1]);
         }
         mstory2_MotionEndWait(mstory2_ActorsDK[1].obj->model[1]);
     }
-    Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[0].obj->model[1], HmfModelData[mstory2_ActorsDK[0].obj->motion[0]].motionNo, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ActorsDK[1].func = mstory2_RivalStepUpDK;
     mstory2_ActorsDK[2].func = mstory2_TumbleDescendDK;
     mstory2_ActorsDK[3].func = mstory2_StarTurnADK;
@@ -965,7 +965,7 @@ void mstory2_ScriptMainDK(void) {
     HuParticleFlagSet(mstory2_ActorsDK[4].obj->model[2], 1, 0);
     HuPrcSleep(5);
     mstory2_ModelFaceSet(mstory2_ActorsDK[2].obj->model[1], mstory2_TumbleFaceSlotDK, mstory2_TumbleFaceAnimIdDK);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ActorsDK[2].func = mstory2_TumbleFacePlayerDK;
     HuPrcSleep(10);
     mstory2_ObjMoveTo(mstory2_ActorsDK[2].obj, (Vec *)spots[5], 60);
@@ -995,11 +995,11 @@ void mstory2_ScriptMainDK(void) {
         HuPrcVSleep();
     }
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_MesWinShow();
     mstory2_MesSay(mstory2_PlayerChrDK != 5 ? 0x5A30 : 0x5B22);
     mstory2_MesWinHide();
-    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[3].obj->model[1], HmfModelData[mstory2_ActorsDK[3].obj->motion[0]].motionNo, 0, 10, 2);
     mstory2_ActorsDK[0].func = mstory2_PlayerMoveBDK;
     mstory2_ActorsDK[1].func = mstory2_RivalMoveBDK;
     while (TRUE) {
@@ -1063,7 +1063,7 @@ void mstory2_PlayerProcDK(void) {
     MotionRead(obj, 8, motions.v[mstory2_PlayerChrDK][2] | 0x1D0000);
     MotionRead(obj, 9, HuCharDataIdGet(mstory2_PlayerChrDK, 0x9B));
     MotionRead(obj, 10, HuCharDataIdGet(mstory2_PlayerChrDK, 0x9C));
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     Hu3DModelPosSet(obj->model[1], -120.0f, 0.0f, 480.0f);
     Hu3DModelPosSet(obj->model[2], -120.0f, -5.0f, 480.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 162.4f, 0.0f);
@@ -1122,9 +1122,9 @@ void mstory2_PlayerHoldCardDK(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0x4000);
     Hu3DModelHookSet(obj->model[3], obj->model[1], hook);
     Hu3DModelAttrChange(obj->model[3], 4, 0);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].motionNo, 0, 10, 0);
     mstory2_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].motionNo, 0, 10, 0);
     mstory2_MotionEndWait(model);
     mstory2_ActorsDK[0].func = mstory2_IdleStepDK;
     mstory2_ActorsDK[0].state = 1;
@@ -1139,20 +1139,20 @@ void mstory2_PlayerActADK(omObjData *obj) {
     Hu3DMotionCopy(model, obj->motion[4]);
     Hu3DMotionAttrChange(model, 4, 4);
     Hu3DMotionSpeedSet(model, 2.0f);
-    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].motionNo].unk02);
     do {
-        frame = HmfModelData[model].unk40;
+        frame = HmfModelData[model].motionTime;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionCopy(model, obj->motion[3]);
     Hu3DMotionAttrChange(model, 4, 4);
-    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].motionNo].unk02);
     do {
-        frame = HmfModelData[model].unk40;
+        frame = HmfModelData[model].motionTime;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionSpeedSet(model, 1.0f);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     mstory2_ActorsDK[0].func = mstory2_PlayerFaceRivalDK;
@@ -1169,15 +1169,15 @@ extern s16 mstory2_RivalFaceSlotDK;
 
 // Step forward, change the player's and the rival's faces, and play a motion on each.
 void mstory2_PlayerStepUpDK(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ActorsDK[0].voiceOn = 1;
     mstory2_ActorsDK[0].voiceSe = 31;
     mstory2_ObjStepForward(obj, 3.5f, 15);
     mstory2_ModelFaceSet(obj->model[1], mstory2_PlayerFaceSlotDK, mstory2_PlayerFaceAnimIdDK);
     mstory2_ModelFaceSet(mstory2_ActorsDK[1].obj->model[1], mstory2_RivalFaceSlotDK, mstory2_RivalFaceAnimIdDK);
     mstory2_ActorsDK[0].voiceOn = 0;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[4]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].motionNo, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[4]].motionNo, 0, 10, 2);
     mstory2_ActorsDK[0].func = mstory2_IdleStepDK;
 }
 
@@ -1191,12 +1191,12 @@ void mstory2_PlayerMoveADK(omObjData *obj) {
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelPosSet(obj->model[4], HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, HmfModelData[obj->model[1]].pos.z);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].motionNo, 0, 10, 0);
     mstory2_ObjMoveTo(obj, &start, 10);
     mstory2_MotionEndWait(obj->model[1]);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ObjRotTo(obj, &end, 10);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory2_ModelFaceSet(obj->model[1], mstory2_PlayerFaceSlotDK, mstory2_PlayerFaceAnimDK[0]);
     mstory2_ActorsDK[0].func = mstory2_IdleStepDK;
 }
@@ -1208,11 +1208,11 @@ void mstory2_PlayerMoveBDK(omObjData *obj) {
     Vec end = mstory2_PlayerMoveBDKDest;
     Vec start = { HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, 1200.0f };
 
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ObjRotTo(obj, &end, 10);
     mstory2_ActorsDK[2].func = mstory2_TumbleSettleDK;
     HuAudFXPlayPlayerChecked(mstory2_PlayerChrDK + 0x275, 0);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].motionNo, 0, 10, 0);
     mstory2_MotionEndWait(obj->model[1]);
     mstory2_ActorsDK[0].state = 10;
     while (TRUE) {
@@ -1223,7 +1223,7 @@ void mstory2_PlayerMoveBDK(omObjData *obj) {
     }
     mstory2_ActorsDK[0].voiceOn = 1;
     mstory2_ActorsDK[0].voiceSe = 0x28;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
     mstory2_ObjMoveTo(obj, &start, 60);
     mstory2_ActorsDK[0].voiceOn = 0;
@@ -1321,10 +1321,10 @@ void mstory2_PlayerStepUpDK(omObjData *obj);
 void mstory2_RivalStepUpDK(omObjData *obj) {
     mstory2_ActorsDK[1].voiceOn = 1;
     mstory2_ActorsDK[1].voiceSe = 31;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ObjStepForward(obj, 4.5f, 15);
     mstory2_ActorsDK[1].voiceOn = 0;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory2_ActorsDK[1].func = mstory2_IdleStepDK;
     mstory2_ActorsDK[0].func = mstory2_PlayerStepUpDK;
 }
@@ -1339,12 +1339,12 @@ void mstory2_RivalMoveADK(omObjData *obj) {
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelPosSet(obj->model[3], HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, HmfModelData[obj->model[1]].pos.z);
     Hu3DModelAttrChange(obj->model[3], 4, 0);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].motionNo, 0, 10, 0);
     mstory2_ObjMoveTo(obj, &start, 10);
     mstory2_MotionEndWait(obj->model[1]);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ObjRotTo(obj, &end, 10);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory2_ModelFaceSet(obj->model[1], mstory2_RivalFaceSlotDK, mstory2_RivalFaceAnimDK[0]);
     mstory2_ActorsDK[1].func = mstory2_IdleStepDK;
 }
@@ -1355,10 +1355,10 @@ void mstory2_RivalMoveBDK(omObjData *obj) {
     Vec end = mstory2_PlayerMoveBDKDest;
     Vec start = { HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, 1200.0f };
 
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_ObjRotTo(obj, &end, 10);
     HuAudFXPlayPlayerChecked(mstory2_RivalChrDK + 0x275, 1);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].motionNo, 0, 10, 0);
     mstory2_MotionEndWait(obj->model[1]);
     mstory2_ActorsDK[1].state = 10;
     while (TRUE) {
@@ -1369,7 +1369,7 @@ void mstory2_RivalMoveBDK(omObjData *obj) {
     }
     mstory2_ActorsDK[1].voiceOn = 1;
     mstory2_ActorsDK[1].voiceSe = 0x28;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
     HuPrcSleep(10);
     mstory2_ObjMoveTo(obj, &start, 60);
     mstory2_ActorsDK[1].voiceOn = 0;
@@ -1380,7 +1380,7 @@ void mstory2_RivalMoveBDK(omObjData *obj) {
 void mstory2_RivalActDK(omObjData *obj) {
     omObjData *rival = mstory2_RivalObjDK;
 
-    Hu3DMotionShiftSet(rival->model[1], HmfModelData[rival->motion[9]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(rival->model[1], HmfModelData[rival->motion[9]].motionNo, 0, 10, 0);
     mstory2_MotionEndWait(obj->model[1]);
     mstory2_RivalStepFuncDK = mstory2_IdleStepDK;
 }
@@ -1463,7 +1463,7 @@ void mstory2_TumbleMoveToDK(omObjData *obj) {
     HuPrcSleep(10);
     mstory2_ObjRotTo(obj, &end, 5);
     mstory2_ModelFaceSet(model, mstory2_TumbleFaceSlotDK, mstory2_TumbleFaceAnimDK[0]);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[8]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[1].obj->model[1], HmfModelData[mstory2_ActorsDK[1].obj->motion[8]].motionNo, 0, 10, 0);
     wait = 35;
     if (mstory2_PlayerChrDK != 5) {
         wait = 30;
@@ -1507,7 +1507,7 @@ void mstory2_TumbleMoveAwayDK(omObjData *obj) {
     pos.y = HmfModelData[model].pos.y;
     pos.z = HmfModelData[model].pos.z;
     mstory2_ModelFaceSet(model, mstory2_TumbleFaceSlotDK, mstory2_TumbleFaceAnimDK[1]);
-    Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsDK[2].obj->model[1], HmfModelData[mstory2_ActorsDK[2].obj->motion[0]].motionNo, 0, 10, 2);
     for (i = 0; i < 15; i++) {
         y = sindf(i * 12.000001f) * 80.0f;
         HmfModelData[model].pos.y = y + pos.y;

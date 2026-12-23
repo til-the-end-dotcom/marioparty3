@@ -936,7 +936,7 @@ void m257_ExecPlayerJump(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
     animFrame = Hu3DMotionShiftTimeGet(object->model[0]);
     if (animFrame == -1.0f) {
-        animFrame = HmfModelData[object->model[0]].unk40;
+        animFrame = HmfModelData[object->model[0]].motionTime;
     }
     if (animFrame > 5.0f && animFrame < 7.0f && !(HuPadBtn[player->padId] & A_BUTTON)) {
         player->accelY = -0.294f;
@@ -1155,7 +1155,7 @@ void m257_UpdatePlayerAnimation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     omObjData *object = groupCtx->object;
     HmfModel *model = &HmfModelData[object->model[0]];
 
-    if (Hu3DMotionData[model->unk02].unk02 - 1 <= model->unk40) {
+    if (Hu3DMotionData[model->motionNo].unk02 - 1 <= model->motionTime) {
         player->updateAnimation = TRUE;
     }
     if (player->updateAnimation) {

@@ -2035,7 +2035,7 @@ void MgPlayerMain(omObjData *obj) {
         MgStickSmooth(obj, stickX, stickY);
         frame = Hu3DMotionShiftTimeGet(model);
         if (frame == -1.0f) {
-            frame = HmfModelData[model].unk40;
+            frame = HmfModelData[model].motionTime;
         }
         if (flags & 0x4000) {
             work->angle += 25.0f;
@@ -2100,7 +2100,7 @@ void MgPlayerMain(omObjData *obj) {
 
         frame = Hu3DMotionShiftTimeGet(model);
         if (frame == -1.0f) {
-            frame = HmfModelData[model].unk40;
+            frame = HmfModelData[model].motionTime;
         }
         fall = work->velY;
         if (!(flags & 0x300)) {
@@ -2193,7 +2193,7 @@ void MgPlayerMain(omObjData *obj) {
             }
             frame = Hu3DMotionShiftTimeGet(model);
             if (frame == -1.0f) {
-                frame = HmfModelData[model].unk40;
+                frame = HmfModelData[model].motionTime;
             }
             newY = y + FALL_STEP(fall);
             if (frame > 30.0f) {
@@ -2325,7 +2325,7 @@ void MgPlayerMain(omObjData *obj) {
                         } else {
                             f32 frame = Hu3DMotionShiftTimeGet(model);
                             if (frame == -1.0f) {
-                                frame = HmfModelData[model].unk40;
+                                frame = HmfModelData[model].motionTime;
                             }
                             if (frame == 0.0f) {
                                 MgPlayerSePlay2(work, 1);
@@ -2352,7 +2352,7 @@ void MgPlayerMain(omObjData *obj) {
                         } else {
                             f32 frame = Hu3DMotionShiftTimeGet(model);
                             if (frame == -1.0f) {
-                                frame = HmfModelData[model].unk40;
+                                frame = HmfModelData[model].motionTime;
                             }
                             if (frame == 0.0f) {
                                 MgPlayerSePlay2(work, 0);
@@ -2489,7 +2489,7 @@ void MgPlayerHitDownUpdate(omObjData *obj) {
     f32 frame = Hu3DMotionShiftTimeGet(obj->model[0]);
 
     if (frame == -1.0f) {
-        frame = HmfModelData[obj->model[0]].unk40;
+        frame = HmfModelData[obj->model[0]].motionTime;
     }
     if ((frame >= 28.0f) & (frame <= 29.0f)) {
         MgPlayerThrow(obj, (work->speed + MgSpeedWalk) * work->throwScale);
@@ -2516,7 +2516,7 @@ void MgPlayerPunchHitCheck(omObjData *obj, f32 x, f32 y, f32 z) {
 
     frame = Hu3DMotionShiftTimeGet(obj->model[0]);
     if (frame == -1.0f) {
-        frame = HmfModelData[obj->model[0]].unk40;
+        frame = HmfModelData[obj->model[0]].motionTime;
     }
     if ((frame < 16.0f) | (frame > 20.0f)) {
         return;

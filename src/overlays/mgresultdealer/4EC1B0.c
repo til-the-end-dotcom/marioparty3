@@ -112,14 +112,14 @@ void mgresultdealer_MainUpdate(omObjData *object) {
         case 7:
             step++;
             mgresultdealer_CoinsStart((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier);
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 30, 2);
             break;
         case 8:
             step += mgresultdealer_CoinsDoneCheck() == 1;
             break;
         case 9:
             mgresultdealer_WinMotionSet();
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 30, 0);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 30, 0);
             CharFXPlayPlayer(0x274, mgresultdealer_PlayerNo);
             HuAudFXPlay(0x516);
             if ((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier >= 100) {
@@ -136,8 +136,8 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             mgresultdealer_SparkStart();
             break;
         case 10:
-            time = HmfModelData[obj->model[0]].unk40;
-            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
+            time = HmfModelData[obj->model[0]].motionTime;
+            if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= time) {
                 mgresultdealer_StepTimer = 0;
                 step = 15;
             }
@@ -159,13 +159,13 @@ void mgresultdealer_MainUpdate(omObjData *object) {
                 }
                 step++;
                 mgresultdealer_LoseMotionSet();
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 30, 0);
                 CharFXPlayPlayer(0x26B, mgresultdealer_PlayerNo);
             }
             break;
         case 14:
-            time = HmfModelData[obj->model[0]].unk40;
-            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
+            time = HmfModelData[obj->model[0]].motionTime;
+            if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= time) {
                 mgresultdealer_StepTimer = 0;
                 step++;
             }

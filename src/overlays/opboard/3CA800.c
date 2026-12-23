@@ -822,7 +822,7 @@ void opBoard_ExecExplanation(void) {
         s32 msg[6] = { 0x1800, 0x1802, 0x1804, 0x1806, 0x1808, 0x180A };
 
         MBMotionShiftSet(opBoard_SceneModel, 0, 0, 5, 2);
-        MBDlgWinInsertCreateAny(-1, msg[GwSystem.current_board_index], mbCharNameMesTbl[GwStory.unk1], 0, 0, 0, 0);
+        MBDlgWinInsertCreateAny(-1, msg[GwSystem.current_board_index], mbCharNameMesTbl[GwStory.chr], 0, 0, 0, 0);
         MBDlgWinNextWaitAny();
         MBDlgWinNextWaitAny();
         if (GwSystem.current_board_index == 5) {

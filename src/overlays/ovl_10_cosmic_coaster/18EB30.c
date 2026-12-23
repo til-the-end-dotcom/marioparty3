@@ -273,7 +273,7 @@ void cosmicCoaster_RockUpdate(omObjData *obj) {
 
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, depth->z - obj->trans.z);
     obj->motion = NULL;
-    if (obj->unk10 == 1) {
+    if (obj->signals == 1) {
         cosmicCoaster_ComTargetClear((s32)obj);
         Hu3DModelKill(obj->model[0]);
         slot = obj->work[0];
@@ -306,7 +306,7 @@ void cosmicCoaster_RockBreakUpdate(omObjData *obj) {
 
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, depth->z - obj->trans.z);
     obj->motion = NULL;
-    if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+    if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
         Hu3DModelKill(obj->model[0]);
         cosmicCoaster_CourseObj->model[obj->work[0]] = -1;
         omDelObj(obj);
@@ -324,7 +324,7 @@ void cosmicCoaster_WideRockUpdate(omObjData *obj) {
 
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, depth->z - obj->trans.z);
     obj->motion = NULL;
-    if (obj->unk10 == 1) {
+    if (obj->signals == 1) {
         cosmicCoaster_ComTargetClear((s32)obj);
         Hu3DModelKill(obj->model[0]);
         slot = obj->work[0];
@@ -357,7 +357,7 @@ void cosmicCoaster_WideRockBreakUpdate(omObjData *obj) {
 
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, depth->z - obj->trans.z);
     obj->motion = NULL;
-    if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+    if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
         Hu3DModelKill(obj->model[0]);
         cosmicCoaster_CourseObj->model[obj->work[0]] = -1;
         omDelObj(obj);
@@ -418,7 +418,7 @@ void cosmicCoaster_CoinUpdate(omObjData *obj) {
             }
         }
     }
-    if (depth->z - obj->trans.z >= 5900.0f || obj->unk10 == 1) {
+    if (depth->z - obj->trans.z >= 5900.0f || obj->signals == 1) {
         cosmicCoaster_ComTargetClear((s32)obj);
         Hu3DModelKill(obj->model[0]);
         cosmicCoaster_CourseObj->model[obj->work[0]] = -1;

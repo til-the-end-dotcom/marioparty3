@@ -256,7 +256,7 @@ void MBDPtclModelPosSet(s16 model, Vec *pos) {
 
 // Restart a motion once it reaches its end.
 void MBDModelMotionLoopReset(s32 mdl) {
-    if (HmfModelData[mdl].unk40 >= Hu3DMotionData[HmfModelData[mdl].unk02].unk02) {
+    if (HmfModelData[mdl].motionTime >= Hu3DMotionData[HmfModelData[mdl].motionNo].unk02) {
         Hu3DMotionTimeSet((s16)mdl, 0.0f);
         HuParticleFlagSet((s16)mdl, 4, 0);
         HuParticleCountSet((s16)mdl, 0);
@@ -265,7 +265,7 @@ void MBDModelMotionLoopReset(s32 mdl) {
 
 // Return 1 when the motion has reached its end.
 s32 MBDModelMotionDoneCheck(s32 model) {
-    if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+    if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
         return 1;
     }
     return 0;

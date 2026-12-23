@@ -2860,7 +2860,7 @@ void duel02_BankObjMain(void) {
 
     while (TRUE) {
         model = duel02_BankMapModel->omObj1->model[0];
-        Hu3DMotionTrackOff(model, HmfModelData[model].unk02, name, 0x4C, 0x46);
+        Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, name, 0x4C, 0x46);
         motion = Hu3DModelObjGroupGet(duel02_BankMapModel->omObj1->model[0], name);
         angle += duel02_SpinSpeed;
         if (angle >= 360.0f) {
@@ -2873,7 +2873,7 @@ void duel02_BankObjMain(void) {
 
 // Set the number on the bank from its coins (60 motion frames per coin).
 void duel02_BankCoinUpdate(void) {
-    Hu3DMotionTrackOff(duel02_BankMapModel->omObj1->model[0], HmfModelData[duel02_BankMapModel->omObj1->model[0]].unk02, duel02_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(duel02_BankMapModel->omObj1->model[0], HmfModelData[duel02_BankMapModel->omObj1->model[0]].motionNo, duel02_BankTexName, 0x4C, 0x46);
     Hu3DModelObjGroupGet(duel02_BankMapModel->omObj1->model[0], duel02_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
@@ -3160,7 +3160,7 @@ void duel02_MapCharAppearProc(void) {
 
     MBDMotionSet(duel02_MapObjModels[*index], 0, 4);
     // The original indexes HmfModelData by the comparison result, not the model id.
-    while (HmfModelData[duel02_MapObjModels[*index]->omObj1->model[0] != 0].unk40 != 0.0f) {
+    while (HmfModelData[duel02_MapObjModels[*index]->omObj1->model[0] != 0].motionTime != 0.0f) {
         HuPrcVSleep();
     }
     MBDMotionSet(duel02_MapObjModels[*index], -1, 2);
@@ -4149,7 +4149,7 @@ void duel02_BankEventExec(void) {
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&pos, &space->coords, &pos, 4.0f));
     MBDMotionSet(duel02_BankMapModel, 2, 0);
     model = duel02_BankMapModel->omObj1->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, duel02_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel02_BankTexName, 0x4C, 0x46);
     Hu3DMotionTrackOff(duel02_BankMapModel->omObj1->model[0], duel02_BankMapModel->omObj1->motion[2], duel02_BankTexName, 0x4C, 0x46);
     i = 0;
     Hu3DModelObjGroupGet(duel02_BankMapModel->omObj1->model[0], duel02_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
@@ -4164,7 +4164,7 @@ void duel02_BankEventExec(void) {
         HuPrcVSleep();
     }
     model = duel02_BankMapModel->omObj1->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, duel02_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel02_BankTexName, 0x4C, 0x46);
     mot = Hu3DModelObjGroupGet(duel02_BankMapModel->omObj1->model[0], duel02_BankTexName);
     mot->unk_14 = (GwSystem.bank_coins - 5) * 60;
     HuAudFXPlay(0x1C7);

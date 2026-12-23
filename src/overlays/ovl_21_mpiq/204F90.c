@@ -6,7 +6,7 @@
         mpiq_Answer = (answer);                                                                            \
         MgPlayerMotionSwap(obj, 0x26, 0);                                                                  \
         MgPlayerMotionForce(obj, 0x27);                                                                     \
-        while (HmfModelData[obj->model[0]].unk40 < Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) { \
+        while (HmfModelData[obj->model[0]].motionTime < Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) { \
             HuPrcVSleep();                                                                                     \
         }                                                                                                      \
         MgPlayerMotionForce(obj, 0x28);                                                                     \
@@ -581,7 +581,7 @@ void mpiq_UpdateBlock(omObjData *obj) {
         if (--work->timer == 12) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
         }
-        if (HmfModelData[obj->model[2]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[2]].unk02].unk02) {
+        if (HmfModelData[obj->model[2]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[2]].motionNo].unk02) {
             Hu3DModelAttrChange(obj->model[2], 4, 4);
             work->flags &= ~0x10;
         }
@@ -681,7 +681,7 @@ void mpiq_UpdateImpact(omObjData *obj) {
 
     if (*flags & 1) {
         model = obj->model[0];
-        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
             Hu3DModelAttrChange(model, 4, 4);
             *flags &= ~1;
         }
@@ -864,8 +864,8 @@ void mpiq_UpdateHost(omObjData *obj) {
 
     omSetRot(obj, 0.0f, work->angle, 0.0f);
     if (work->flags & 1) {
-        if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 10, 0);
+        if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 10, 0);
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
             work->flags &= ~1;
         }
@@ -1843,7 +1843,7 @@ void mpiq_QuizProcess(void) {
                     CharFXPlayPlayer(0x274, mpiq_Answerer);
                     espDispOn(mpiq_ResultSprites[0]);
                     MgPlayerMotionForce(obj, 0x29);
-                    Hu3DMotionShiftSet(*mpiq_Host->model, HmfModelData[mpiq_Host->motion[1]].unk02, 0, 10, 0);
+                    Hu3DMotionShiftSet(*mpiq_Host->model, HmfModelData[mpiq_Host->motion[1]].motionNo, 0, 10, 0);
                     work->flags |= 1;
                     HuPrcSleep(30);
                     if (mpiq_EndlessF == 0) {
@@ -1856,7 +1856,7 @@ void mpiq_QuizProcess(void) {
                     CharFXPlayPlayer(0x286, mpiq_Answerer);
                     espDispOn(mpiq_ResultSprites[1]);
                     MgPlayerMotionForce(obj, 0x2A);
-                    Hu3DMotionShiftSet(*mpiq_Host->model, HmfModelData[mpiq_Host->motion[2]].unk02, 0, 10, 0);
+                    Hu3DMotionShiftSet(*mpiq_Host->model, HmfModelData[mpiq_Host->motion[2]].motionNo, 0, 10, 0);
                     work->flags |= 1;
                     HuPrcSleep(30);
                     mpiq_DropBlock(mpiq_Answerer);

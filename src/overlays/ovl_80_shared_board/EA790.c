@@ -33,11 +33,11 @@ UnkEA790Struct* MBArrowSelCreate(void) {
     UnkEA790Struct* sel;
 
     sel = HuMemMemoryAllocTemp(sizeof(UnkEA790Struct));
-    sel->unk_00 = 0;
-    sel->unk_02 = 0;
-    sel->unk_04 = 0;
+    sel->flags = 0;
+    sel->num = 0;
+    sel->arrows = 0;
     sel->proc = NULL;
-    sel->unk_0C = 0;
+    sel->selected = 0;
     sel->player = NULL;
     return sel;
 }
@@ -47,12 +47,12 @@ void MBArrowSelKill(UnkEA790Struct* sel) {
     UnkBoard2** arrows;
     s32 i;
 
-    if (sel->unk_02 != 0) {
-        arrows = sel->unk_04;
-        for (i = 0; i < sel->unk_02; i++) {
+    if (sel->num != 0) {
+        arrows = sel->arrows;
+        for (i = 0; i < sel->num; i++) {
             sMBArrowKill(*arrows++);
         }
-        HuMemMemoryFreeTemp(sel->unk_04);
+        HuMemMemoryFreeTemp(sel->arrows);
     }
     
     if (sel->proc != NULL) {
@@ -69,11 +69,11 @@ void MBArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
     UnkBoard2 **src;
     s32 i;
 
-    newList = HuMemMemoryAllocTemp(++sel->unk_02 * sizeof(UnkBoard2 *));
+    newList = HuMemMemoryAllocTemp(++sel->num * sizeof(UnkBoard2 *));
     dst = newList;
-    if (sel->unk_04 != NULL) {
-        src = sel->unk_04;
-        for (i = 0; i < sel->unk_02 - 1; i++) {
+    if (sel->arrows != NULL) {
+        src = sel->arrows;
+        for (i = 0; i < sel->num - 1; i++) {
             *dst++ = *src++;
         }
     }
@@ -84,15 +84,15 @@ void MBArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
         *dst = arrow;
     }
 
-    if (sel->unk_04 != NULL) {
-        HuMemMemoryFreeTemp(sel->unk_04);
+    if (sel->arrows != NULL) {
+        HuMemMemoryFreeTemp(sel->arrows);
     }
     
-    sel->unk_04 = newList;
+    sel->arrows = newList;
 
     arrow->unk_00 = flags;
     if (flags & 1) {
-        sel->unk_0C = sel->unk_02 - 1;
+        sel->selected = sel->num - 1;
     }
 }
 
@@ -105,15 +105,15 @@ void MBArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
     s16 count;
     s32 i;
 
-    count = sel->unk_02;
+    count = sel->num;
     newList = NULL;
     if (count >= 2) {
         count--;
-        sel->unk_02 = count;
+        sel->num = count;
         newList = HuMemMemoryAllocTemp(count * sizeof(s32));
         dst = newList;
-        src = sel->unk_04;
-        for (i = 0; i <= sel->unk_02; i++) {
+        src = sel->arrows;
+        for (i = 0; i <= sel->num; i++) {
             if (*src == arrow) {
                 src++;
             } else {
@@ -123,15 +123,15 @@ void MBArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
             }
         }
     } else {
-        sel->unk_02 = 0;
+        sel->num = 0;
     }
 
-    if (sel->unk_04 != NULL) {
-        HuMemMemoryFreeTemp(sel->unk_04);
+    if (sel->arrows != NULL) {
+        HuMemMemoryFreeTemp(sel->arrows);
     }
-    sel->unk_04 = newList;
+    sel->arrows = newList;
 }
 
 UnkBoard2* MBArrowSelArrowGet(UnkEA790Struct* sel, s16 index) {
-    return sel->unk_04[index];
+    return sel->arrows[index];
 }

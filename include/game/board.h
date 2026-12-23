@@ -50,9 +50,9 @@ typedef struct DecisionTreeNonLeafNode {
 
 typedef struct UnkMBGuideData {
     Object* obj;
-    Process* unk_04;
-    s16 amount;
-    s16 spriteGroup;
+    Process* process;
+    s16 winId;
+    s16 x;
 } UnkMBGuideData; //sizeof 0x0C
 
 //very closely resembles UnkBoard5, but member at offset 0x08 must be s16 here instead of s32?
@@ -69,10 +69,10 @@ typedef struct UnkBoard8 {
 } UnkBoard8; //sizeof 0x20
 
 typedef struct UnkBoard {
-/* 0x00 */ s16 unk_00;
-/* 0x02 */ s16 unk_02;
-/* 0x04 */ Object* unk_04;
-/* 0x08 */ omObjData* unk_08;
+/* 0x00 */ s16 motionNo;
+/* 0x02 */ s16 attr;
+/* 0x04 */ Object* object;
+/* 0x08 */ omObjData* obj;
 } UnkBoard; //sizeof 0x0C
 
 typedef struct UnkBoard2 {
@@ -81,14 +81,14 @@ typedef struct UnkBoard2 {
 } UnkBoard2;
 
 typedef struct UnkEA790Struct {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ UnkBoard2** unk_04;
+    /* 0x00 */ s16 flags;
+    /* 0x02 */ s16 num;
+    /* 0x04 */ UnkBoard2** arrows;
     /* 0x08 */ Process* proc;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unkE;                            /* inferred */
-    /* 0x10 */ OSMesgQueue unk10;                   /* inferred */
-    /* 0x28 */ void* unk28;                         /* inferred */
+    /* 0x0C */ s16 selected;
+    /* 0x0E */ s16 pad;                            /* inferred */
+    /* 0x10 */ OSMesgQueue mesgQueue;                   /* inferred */
+    /* 0x28 */ void* mesgBuf;                         /* inferred */
     /* 0x2C */ char pad2C[0x3C];                    /* maybe part of unk28[0x10]? */
     /* 0x68 */ GW_PLAYER* player;
 } UnkEA790Struct;                                   /* size = 0x6C */
@@ -121,31 +121,31 @@ enum {
 
 typedef struct BoardStatus {
     /* 0x00 */ s8 uiUpdatePaused;
-    /* 0x01 */ s8 unk1;
-    /* 0x02 */ u8 unk2[2];
+    /* 0x01 */ s8 rankOverride;
+    /* 0x02 */ u8 popTimer[2];
     /* 0x04 */ u8 spaceType;
     /* 0x05 */ u8 uiVisible;
     /* 0x06 */ s8 prevStars;
     /* 0x07 */ s8 prevRank;
     /* 0x08 */ s16 prevCoins;
-    /* 0x0A */ s16 playerIndex;
+    /* 0x0A */ s16 sprGrp;
     /* 0x0C */ char unk_0C[2];
-    /* 0x0E */ s16 unkE;
+    /* 0x0E */ s16 moveFrames;
     /* 0x10 */ f32 xPos;
     /* 0x14 */ f32 yPos;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ omObjData* unk30;
+    /* 0x18 */ f32 targetX;
+    /* 0x1C */ f32 targetY;
+    /* 0x20 */ f32 speedX;
+    /* 0x24 */ f32 speedY;
+    /* 0x28 */ f32 accelX;
+    /* 0x2C */ f32 accelY;
+    /* 0x30 */ omObjData* pulseObj;
     /* 0x34 */ char pad34[2];
     /* 0x36 */ s16 unk_36;
     /* 0x38 */ char unk_38[2];
-    /* 0x3A */ s16 unk_3A;
+    /* 0x3A */ s16 numAnim;
     /* 0x3C */ char unk_3C[4];
-    /* 0x40 */ s16 unk_40[3];
+    /* 0x40 */ s16 itemAnim[3];
     /* 0x46 */ s16 unk_46;
     /* 0x48 */ char pad48[0x1E];
     /* 0x66 */ s16 counts[3]; //star count, coin count?
@@ -161,7 +161,7 @@ typedef struct UnkVibrateProcess {
 typedef struct UnkCoinThing {
 /* 0x00 */ u8 digits[3];
 /* 0x03 */ char unk_03[5];
-/* 0x08 */ s16 unk_08[2];
+/* 0x08 */ s16 counts[2];
 } UnkCoinThing;
 
 typedef struct HvqHeader {
@@ -175,9 +175,9 @@ typedef struct HvqHeader {
 } HvqHeader;
 
 typedef struct OverlayBgEntry {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ s16 unk2;
+    /* 0x00 */ u8 usedF;
+    /* 0x01 */ u8 animNo;
+    /* 0x02 */ s16 tileNo;
     /* 0x04 */ u16 *pixels;
     /* 0x08 */ HvqHeader *compressedData;
     /* 0x0C */ s32 compressedSize;
@@ -185,11 +185,11 @@ typedef struct OverlayBgEntry {
 } OverlayBgEntry; // sizeof 0x14
 
 typedef struct UnkBoard7 {
-    /* 0x00 */ s8  unk_00;
-    /* 0x01 */ s8  unk_01;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
+    /* 0x00 */ s8  flags;
+    /* 0x01 */ s8  parallax;
+    /* 0x02 */ s16 sprGrp;
+    /* 0x04 */ s16 anim;
+    /* 0x06 */ s16 tpLvl;
     /* 0x08 */ Vec pos;
     /* 0x14 */ Vec vel;
 } UnkBoard7; /* size 0x20 */

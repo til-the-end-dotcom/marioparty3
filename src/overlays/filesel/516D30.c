@@ -456,7 +456,7 @@ void filesel_ModelMotionTimeSet(s32 index, u32 frame) {
 
 // Wait for a model's motion to end.
 void filesel_ModelMotionWait(s32 index) {
-    while (HmfModelData[filesel_ModelTbl[index].model].unk40 != Hu3DMotionData[HmfModelData[filesel_ModelTbl[index].model].unk02].unk02) {
+    while (HmfModelData[filesel_ModelTbl[index].model].motionTime != Hu3DMotionData[HmfModelData[filesel_ModelTbl[index].model].motionNo].unk02) {
         HuPrcVSleep();
     }
 }
@@ -465,7 +465,7 @@ void filesel_ModelMotionWait(s32 index) {
 s32 filesel_ModelMotionEndCheck(s32 index) {
     s16 model = filesel_ModelTbl[index].model;
 
-    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].motionTime == Hu3DMotionData[HmfModelData[model].motionNo].unk02) {
         return 1;
     }
     return 0;
@@ -1022,7 +1022,7 @@ void filesel_MainProc(void) {
                 omOvlHisChg(1, 0x7A, 0, 0x81);
                 break;
             }
-            chapter = GwStory.unk0;
+            chapter = GwStory.stage;
             if (filesel_StorySceneTbl[chapter] != 0xFF) {
                 his = &omovlhis[++omovlhisidx];
                 his->overlayID = 0x7A;
@@ -4739,15 +4739,15 @@ void filesel_StorySummaryRead(s32 fileNo) {
     filesel_Files[fileNo].story.stage = 0;
     if (_CheckFlag(0x18) != 0) {
         filesel_StoryFlagCheck();
-        filesel_Files[fileNo].story.chr = GwStory.unk1;
-        filesel_Files[fileNo].story.stage = GwStory.unk0;
-        filesel_StoryProgressGet(GwStory.unk0, &boardNo, &boardFlags);
+        filesel_Files[fileNo].story.chr = GwStory.chr;
+        filesel_Files[fileNo].story.stage = GwStory.stage;
+        filesel_StoryProgressGet(GwStory.stage, &boardNo, &boardFlags);
         filesel_Files[fileNo].story.boardFlags = boardFlags;
         filesel_Files[fileNo].story.boardNo = boardNo;
         filesel_Files[fileNo].story.length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
         filesel_Files[fileNo].story.turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
         filesel_Files[fileNo].story.total = ((n = GwSystem.total_turns) < 100) ? n : 99;
-        filesel_Files[fileNo].story.difficulty = GwStory.unk2;
+        filesel_Files[fileNo].story.difficulty = GwStory.difficulty;
     }
 }
 
@@ -4968,7 +4968,7 @@ void filesel_StoryProgressGet(s32 index, u8 *outA, u8 *outB) {
 // Set a story flag if the story is at its start
 void filesel_StoryFlagCheck(void) {
     SLLoadStory();
-    if ((GwStory.unk0 == 0) && (_CheckFlag(0x18) != 0)) {
+    if ((GwStory.stage == 0) && (_CheckFlag(0x18) != 0)) {
         _SetFlag(0x28);
     }
 }

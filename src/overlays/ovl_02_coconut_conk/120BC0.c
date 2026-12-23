@@ -135,12 +135,12 @@ void coconutConk_DrawPanel(Gfx **gfxp, s32 unused1, s32 unused2) {
     gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, 255);
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gfx++, coconutConk_PanelImage->unk0C);
+    gDPLoadTLUT_pal256(gfx++, coconutConk_PanelImage->palette);
     i = 0;
     y = 128;
     x = 0;
     for (; i < 0x70; i += 4) {
-        gDPLoadTextureTile(gfx++, coconutConk_PanelImage->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
+        gDPLoadTextureTile(gfx++, coconutConk_PanelImage->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 320 << 2, 4 << 2);
         gSPTextureRectangle(gfx++, x << 2, (y + i) << 2, (x + 320) << 2, (y + i + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -291,7 +291,7 @@ void coconutConk_UpdateTree(omObjData *obj) {
             break;
         case 1:
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
+            if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 == HmfModelData[obj->model[0]].motionTime) {
                 slot->state = 0;
             }
             break;
@@ -752,7 +752,7 @@ void coconutConk_CheckSoloHit(omObjData *obj) {
         }
     }
     m = obj->model[6];
-    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+    if (Hu3DMotionData[HmfModelData[m].motionNo].unk02 <= HmfModelData[m].motionTime) {
         Hu3DModelAttrChange(m, 4, 4);
         Hu3DModelAttrChange(obj->model[7], 4, 0);
         Hu3DModelPosSet(obj->model[7], obj->trans.x, obj->trans.y + 50.0f, obj->trans.z + 40.0f);
@@ -902,7 +902,7 @@ void coconutConk_UpdateSolo(omObjData *obj) {
                     if (obj->trans.y <= 0.0f) {
                         obj->trans.y = 0.0f;
                         solo->introStep = 2;
-                        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 5, 0);
+                        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 5, 0);
                         CharVoicePlay((coconutConk_VoiceBanks[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     }
                     solo->alpha -= 9.0f;
@@ -911,11 +911,11 @@ void coconutConk_UpdateSolo(omObjData *obj) {
                     }
                     Hu3DModelTPLvlSet(obj->model[4], solo->alpha);
                     m = obj->model[4];
-                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].motionNo].unk02 <= HmfModelData[m].motionTime) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     m = obj->model[5];
-                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].motionNo].unk02 <= HmfModelData[m].motionTime) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     break;
@@ -926,11 +926,11 @@ void coconutConk_UpdateSolo(omObjData *obj) {
                     }
                     Hu3DModelTPLvlSet(obj->model[4], solo->alpha);
                     m = obj->model[4];
-                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].motionNo].unk02 <= HmfModelData[m].motionTime) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     m = obj->model[5];
-                    if (Hu3DMotionData[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
+                    if (Hu3DMotionData[HmfModelData[m].motionNo].unk02 <= HmfModelData[m].motionTime) {
                         Hu3DModelAttrChange(m, 4, 4);
                     }
                     break;
@@ -1192,7 +1192,7 @@ void coconutConk_CheckDrop(omObjData *obj) {
         HuPadStkY[obj->work[3]] = 0;
     }
     MgPlayerMain(obj);
-    if (HmfModelData[obj->model[7]].unk40 == 0.0f) {
+    if (HmfModelData[obj->model[7]].motionTime == 0.0f) {
         Hu3DModelAttrChange(obj->model[7], 4, 4);
     }
     if (playerData->action == 0x200) {

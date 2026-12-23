@@ -2836,7 +2836,7 @@ void duel01_BankObjMain(void) {
 
     while (TRUE) {
         model = duel01_BankMapModel->omObj1->model[0];
-        Hu3DMotionTrackOff(model, HmfModelData[model].unk02, name, 0x4C, 0x46);
+        Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, name, 0x4C, 0x46);
         motion = Hu3DModelObjGroupGet(duel01_BankMapModel->omObj1->model[0], name);
         angle += duel01_SpinSpeed;
         if (angle >= 360.0f) {
@@ -2849,7 +2849,7 @@ void duel01_BankObjMain(void) {
 
 // Set the number on the bank from its coins (60 motion frames per coin).
 void duel01_BankCoinUpdate(void) {
-    Hu3DMotionTrackOff(duel01_BankMapModel->omObj1->model[0], HmfModelData[duel01_BankMapModel->omObj1->model[0]].unk02, duel01_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(duel01_BankMapModel->omObj1->model[0], HmfModelData[duel01_BankMapModel->omObj1->model[0]].motionNo, duel01_BankTexName, 0x4C, 0x46);
     Hu3DModelObjGroupGet(duel01_BankMapModel->omObj1->model[0], duel01_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
@@ -4134,7 +4134,7 @@ void duel01_BankEventExec(void) {
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&pos, &space->coords, &pos, 4.0f));
     MBDMotionSet(duel01_BankMapModel, 2, 0);
     model = duel01_BankMapModel->omObj1->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, duel01_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel01_BankTexName, 0x4C, 0x46);
     Hu3DMotionTrackOff(duel01_BankMapModel->omObj1->model[0], duel01_BankMapModel->omObj1->motion[2], duel01_BankTexName, 0x4C, 0x46);
     i = 0;
     Hu3DModelObjGroupGet(duel01_BankMapModel->omObj1->model[0], duel01_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
@@ -4149,7 +4149,7 @@ void duel01_BankEventExec(void) {
         HuPrcVSleep();
     }
     model = duel01_BankMapModel->omObj1->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, duel01_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel01_BankTexName, 0x4C, 0x46);
     mot = Hu3DModelObjGroupGet(duel01_BankMapModel->omObj1->model[0], duel01_BankTexName);
     mot->unk_14 = (GwSystem.bank_coins - 5) * 60;
     HuAudFXPlay(0x1C7);

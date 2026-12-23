@@ -215,7 +215,7 @@ s16 m255_SetSprite(s32 dir, s32 file, u16 animFlag, s32 attr) {
             if (animFlag == 0) {
                 sprite->frameCount = 99;
             } else {
-                sprite->frameCount = hudSprite->unk_84->unk10;
+                sprite->frameCount = hudSprite->res->imageNum;
             }
             sprite->state = SPRITE_STATE_INVISIBLE;
             break;
@@ -255,7 +255,7 @@ void m255_UpdateSprites(void) {
     for (i = 0; i < SPRITES_MAX; i++, sprite++) {
         switch (sprite->state) {
             case SPRITE_STATE_VISIBLE:
-                if (HuSprGet(sprite->groupId, 0)->unk_90 + 1 >= sprite->frameCount) {
+                if (HuSprGet(sprite->groupId, 0)->imageNo + 1 >= sprite->frameCount) {
                     HuSprAttrSet(sprite->groupId, 0, 0x8000);
                     HuSprImageSet(sprite->groupId, 0, 0);
                 }
@@ -276,8 +276,8 @@ s32 m255_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 modelAttr) {
             animModel->modelId = ModelRead3((dir << 16) | file, modelAttr);
             Hu3DModelAttrChange(animModel->modelId, 4, 4);
             hmfModel = &HmfModelData[animModel->modelId];
-            hmfModel->unk40 = 0.0f;
-            hmfModel->unk44 = 0.0f;
+            hmfModel->motionTime = 0.0f;
+            hmfModel->motionSpeed = 0.0f;
             if (hmfModel->hmf->unk98 != NULL) {
                 hmfModel->hmf->unk98->unk08 = 0;
             }
@@ -304,7 +304,7 @@ s32 m255_SetAnimModelDispOn(s16 animModelId, f32 posX, f32 posY, f32 posZ, f32 r
     }
     animModel = &m255_animModels[animModelId];
     HmfModel = &HmfModelData[animModel->modelId];
-    if ((HmfModel->unk18 & 4) && animModel->state == ANIMMDL_STATE_INVISIBLE) {
+    if ((HmfModel->attr & 4) && animModel->state == ANIMMDL_STATE_INVISIBLE) {
         Hu3DModelPosSet(animModel->modelId, posX, posY, posZ);
         Hu3DModelRotSet(animModel->modelId, rotX, rotY, rotZ);
         Hu3DModelScaleSet(animModel->modelId, scale, scale, scale);
@@ -313,7 +313,7 @@ s32 m255_SetAnimModelDispOn(s16 animModelId, f32 posX, f32 posY, f32 posZ, f32 r
             animModel->state = ANIMMDL_STATE_ANIM;
             animModel->animStart = 0.0f;
             animModel->animTimer = 0.0f;
-            HmfModel->unk44 = animModel->freq;
+            HmfModel->motionSpeed = animModel->freq;
         } else {
             animModel->state = ANIMMDL_STATE_WAIT;
             animModel->animStart = animStart;
@@ -338,15 +338,15 @@ void m255_UpdateAnimModels(void) {
         hmfModel = &HmfModelData[animModel->modelId];
         switch (animModel->state) {
             default:
-                if (Hu3DMotionData[hmfModel->unk02].unk02 <= hmfModel->unk40) {
-                    hmfModel->unk40 = 0.0f;
+                if (Hu3DMotionData[hmfModel->motionNo].unk02 <= hmfModel->motionTime) {
+                    hmfModel->motionTime = 0.0f;
                     if (hmfModel->hmf->unk98 != NULL) {
                         hmfModel->hmf->unk98->unk08 = 0;
                     }
                     if (!(animModel->attr & ANIMMDL_ATTR_DISPON)) {
                         Hu3DModelAttrChange(animModel->modelId, 4, 4);
                         animModel->state = ANIMMDL_STATE_INVISIBLE;
-                        hmfModel->unk44 = 0.0f;
+                        hmfModel->motionSpeed = 0.0f;
                     }
                 }
                 break;
@@ -354,7 +354,7 @@ void m255_UpdateAnimModels(void) {
                 if (animModel->animStart <= animModel->animTimer++) {
                     Hu3DModelAttrChange(animModel->modelId, 4, 0);
                     animModel->state = ANIMMDL_STATE_ANIM;
-                    hmfModel->unk44 = animModel->freq;
+                    hmfModel->motionSpeed = animModel->freq;
                 }
                 break;
         }

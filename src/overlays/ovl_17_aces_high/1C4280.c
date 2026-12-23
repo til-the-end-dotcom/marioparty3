@@ -813,13 +813,13 @@ void acesHigh_PlaneUpdate(omObjData *obj) {
     u16 press;
     u16 hold;
     AcesHighPlane *work = obj->data;
-    s32 flags = obj->unk10;
+    s32 flags = obj->signals;
     s32 mode;
     s8 pad;
     s32 com;
     f32 value;
 
-    obj->unk10 = 0;
+    obj->signals = 0;
     if (flags & 1) {
         HuAudFXPlayPlayer(0x3AF, work->player);
         work->hitsLeft--;
@@ -1030,11 +1030,11 @@ void acesHigh_PlaneUpdate(omObjData *obj) {
 
 // Spin around and come back after flying out of bounds.
 void acesHigh_PlaneTurnBack(omObjData *obj) {
-    s32 flags = obj->unk10;
+    s32 flags = obj->signals;
     AcesHighPlane *work;
     f32 angle;
 
-    obj->unk10 = 0;
+    obj->signals = 0;
     work = obj->data;
     if (flags & 2) {
         work->missileShownF = 1;
@@ -2142,9 +2142,9 @@ void acesHigh_WeaponsClear(void) {
 void acesHigh_ShotUpdate(omObjData *obj) {
     AcesHighShot *shot = obj->data;
     AcesHighPlaneView *owner;
-    u32 flags = obj->unk10;
+    u32 flags = obj->signals;
 
-    obj->unk10 = 0;
+    obj->signals = 0;
     if (flags & 1) {
         shot->state = 1;
         Hu3DModelAttrChange(shot->blastModel, 4, 0);
@@ -2315,7 +2315,7 @@ void acesHigh_MissileFire(omObjData *obj) {
 void acesHigh_MissileUpdate(omObjData *obj) {
     AcesHighMissile *work = obj->data;
     AcesHighLauncher *other;
-    s32 flags = obj->unk10;
+    s32 flags = obj->signals;
     f32 angle;
     f32 pitchStep;
     f32 yawStep;
@@ -2324,7 +2324,7 @@ void acesHigh_MissileUpdate(omObjData *obj) {
     f32 len;
     f32 diff;
 
-    obj->unk10 = 0;
+    obj->signals = 0;
     if (flags & 1) {
         work->state = 1;
         Hu3DModelAttrChange(work->blastModel, 4, 0);

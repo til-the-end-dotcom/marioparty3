@@ -1239,7 +1239,7 @@ void lucky7_PlayerCreate(omObjData *obj) {
         for (i = 0; i < 10; i++) {
             MotionRead(obj, i, motion[i]);
         }
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 4, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 4, 2);
         for (i = 1; i < 4; i++) {
             obj->model[i] = ModelRead3(files[i], attr);
         }
@@ -1294,12 +1294,12 @@ void lucky7_PlayerUpdate(omObjData *obj) {
     if (lucky7_PlayerAnimShown != lucky7_PlayerAnim) {
         switch (lucky7_PlayerAnim) {
             case 4:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].unk02, 0, 10, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].motionNo, 0, 10, 0);
                 break;
             case 0:
             case 1:
             case 9:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].unk02, 0, 4, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].motionNo, 0, 4, 2);
                 break;
             case 2:
             case 3:
@@ -1314,10 +1314,10 @@ void lucky7_PlayerUpdate(omObjData *obj) {
                 CharVoicePlay(CharModelFileTbl[lucky7_Game.chr][0] | 0x36);
                 break;
             case 7:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].unk02, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].motionNo, 0, 10, 2);
                 break;
             case 8:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].unk02, 0, 30, 1);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_PlayerAnim]].motionNo, 0, 30, 1);
                 break;
         }
         lucky7_PlayerAnimShown = lucky7_PlayerAnim;
@@ -1457,13 +1457,13 @@ void lucky7_GuyUpdate(omObjData *obj) {
     if (lucky7_GuyAnimShown != lucky7_GuyAnim) {
         switch (lucky7_GuyAnim) {
             case 9:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_GuyAnim]].unk02, 0, 10, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_GuyAnim]].motionNo, 0, 10, 0);
                 break;
             case 0:
             case 3:
             case 5:
             case 8:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_GuyAnim]].unk02, 0, 4, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_GuyAnim]].motionNo, 0, 4, 2);
                 break;
             case 1:
             case 2:
@@ -1472,13 +1472,13 @@ void lucky7_GuyUpdate(omObjData *obj) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[lucky7_GuyAnim]);
                 break;
             case 6:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_GuyAnim]].unk02, 0, 15, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[lucky7_GuyAnim]].motionNo, 0, 15, 0);
                 break;
         }
         lucky7_GuyAnimShown = lucky7_GuyAnim;
     }
     if (lucky7_GuyMotionState == 3) {
-        if (lucky7_GuyAnim == 6 && HmfModelData[obj->model[0]].unk40 >= 30.0f) {
+        if (lucky7_GuyAnim == 6 && HmfModelData[obj->model[0]].motionTime >= 30.0f) {
             Hu3DMotionTimeSet(obj->model[0], 15.0f);
             lucky7_GuyAnimSpeed = 0;
             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
@@ -1488,7 +1488,7 @@ void lucky7_GuyUpdate(omObjData *obj) {
     if (lucky7_GuyMotionState == 4) {
         lucky7_GuyAnimSpeed = 1;
         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-        if (HmfModelData[obj->model[0]].unk40 == Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+        if (HmfModelData[obj->model[0]].motionTime == Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
             lucky7_GuyAnim = 0;
             lucky7_GuyMotionState = 0;
         }
@@ -1594,7 +1594,7 @@ void lucky7_GuyUpdate(omObjData *obj) {
     } else {
         Hu3DModelPosSet(obj->model[1], lucky7_GuyX, 5000.0f, -100.0f);
     }
-    lucky7_GuyFrame = (s16)HmfModelData[obj->model[0]].unk40 / 2;
+    lucky7_GuyFrame = (s16)HmfModelData[obj->model[0]].motionTime / 2;
     if (lucky7_GuyMotionState == 5) {
         if (obj->trans.z < 900.0f) {
             obj->trans.z += 100.0f;
@@ -1657,7 +1657,7 @@ void lucky7_SmokeCreate(omObjData *obj) {
 void lucky7_SmokeUpdate(omObjData *obj) {
     if ((u16)lucky7_SmokeStart == 1) {
         Hu3DModelCameraSet(obj->model[0], 1);
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
         lucky7_SmokeStart = 0;
         if (lucky7_PlayerSteps >= 8) {
             omSetTra(obj, lucky7_PlayerX, 125.0f, 0.0f);

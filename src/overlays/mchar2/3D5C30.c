@@ -128,14 +128,14 @@ void MChar2_Control(void) {
     if ((u16)ContBtnRep[1] & 0xC000) {
         model = &HmfModelData[mchar2_ModelId[mchar2_ModelIndex][mchar2_ModelPart]];
         if ((u16)ContBtnRep[1] & 0x4000) {
-            model->unk03 |= 4;
+            model->motionAttr |= 4;
         }
-        model->unk03 &= ~1;
-        model->unk40 = Hu3DMotionTimeNext(&Hu3DMotionData[model->unk02], model->unk03, model->unk40, model->unk48, 2.0f * model->unk44);
-        if (model->unk04 != 0xFF) {
-            model->unk4C = Hu3DMotionTimeNext(&Hu3DMotionData[model->unk04], model->unk05, model->unk4C, model->unk54, 2.0f * model->unk50);
+        model->motionAttr &= ~1;
+        model->motionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->motionNo], model->motionAttr, model->motionTime, model->motionLength, 2.0f * model->motionSpeed);
+        if (model->nextMotionNo != 0xFF) {
+            model->nextMotionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->nextMotionNo], model->nextMotionAttr, model->nextMotionTime, model->nextMotionLength, 2.0f * model->unk50);
         }
-        model->unk03 = (model->unk03 & ~4) | 1;
+        model->motionAttr = (model->motionAttr & ~4) | 1;
     }
     if (((u16)HuPadBtn[0] & 0x30) == 0x30) {
         mchar2_ExitF = 1;
@@ -154,7 +154,7 @@ void MChar2_Control(void) {
         print8(24, 198, mchar2_PrintBuf);
         sprintf(mchar2_PrintBuf, "ZOOM:  %3.3f", CZoom);
         print8(24, 206, mchar2_PrintBuf);
-        sprintf(mchar2_PrintBuf, "M_TIME:%d", (u16)(u32)model->unk40);
+        sprintf(mchar2_PrintBuf, "M_TIME:%d", (u16)(u32)model->motionTime);
         print8(24, 214, mchar2_PrintBuf);
     }
 }

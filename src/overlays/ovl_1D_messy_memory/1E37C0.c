@@ -289,18 +289,18 @@ void messyMemory_DividersDraw(Gfx **gfxp) {
     gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, 255);
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gfx++, 0, messyMemory_LineSprH->unk0C);
+    gDPLoadTLUT_pal16(gfx++, 0, messyMemory_LineSprH->palette);
     posX = 0;
     for (y = 0, posY = 108; y < 24; y += 6) {
-        gDPLoadTextureTile_4b(gfx++, messyMemory_LineSprH->unk08, G_IM_FMT_CI, 320, 24, 0, y, 320, y + 6, 0, 0, 0, 0, 0, 0, 0);
+        gDPLoadTextureTile_4b(gfx++, messyMemory_LineSprH->firstPixels, G_IM_FMT_CI, 320, 24, 0, y, 320, y + 6, 0, 0, 0, 0, 0, 0, 0);
         gDPSetTileSize(gfx++, 0, 0, 0, 320 << 2, 6 << 2);
         gSPTextureRectangle(gfx++, posX << 2, (posY + y) << 2, (posX + 320) << 2, (posY + y + 6) << 2, 0, 0, 0, 1 << 10, 1 << 10);
     }
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal16(gfx++, 0, messyMemory_LineSprV->unk0C);
+    gDPLoadTLUT_pal16(gfx++, 0, messyMemory_LineSprV->palette);
     posX = 148;
     for (y = 0, posY = 0; y < 240; y += 16) {
-        gDPLoadTextureTile_4b(gfx++, messyMemory_LineSprV->unk08, G_IM_FMT_CI, 24, 240, 0, y, 24, y + 16, 0, 0, 0, 0, 0, 0, 0);
+        gDPLoadTextureTile_4b(gfx++, messyMemory_LineSprV->firstPixels, G_IM_FMT_CI, 24, 240, 0, y, 24, y + 16, 0, 0, 0, 0, 0, 0, 0);
         gDPSetTileSize(gfx++, 0, 0, 0, 24 << 2, 16 << 2);
         gSPTextureRectangle(gfx++, posX << 2, (posY + y) << 2, (posX + 24) << 2, (posY + y + 16) << 2, 0, 0, 0, 1 << 10, 1 << 10);
     }
@@ -511,9 +511,9 @@ void messyMemory_CursorsDraw(Gfx **gfxp, s32 unused1, s32 unused2) {
             }
             gfx = *gfxp;
             gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-            gDPLoadTLUT_pal16(gfx++, 0, messyMemory_CursorSprs[obj->work[0]]->unk0C);
-            frame = &messyMemory_CursorSprs[obj->work[0]]->unk00[messyMemory_CursorFrame[obj->work[0]]];
-            gDPLoadTextureTile_4b(gfx++, frame->unk00, G_IM_FMT_CI, 32, 32, 0, 0, 32, 32 - cut, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTLUT_pal16(gfx++, 0, messyMemory_CursorSprs[obj->work[0]]->palette);
+            frame = &messyMemory_CursorSprs[obj->work[0]]->images[messyMemory_CursorFrame[obj->work[0]]];
+            gDPLoadTextureTile_4b(gfx++, frame->pixels, G_IM_FMT_CI, 32, 32, 0, 0, 32, 32 - cut, 0, 0, 0, 0, 0, 0, 0);
             gDPSetTileSize(gfx++, 0, 0, 0, 32 << 2, (32 - cut) << 2);
             gSPTextureRectangle(gfx++, (s32)(slot->x - 8.0f + 16.0f - slot->scale * 16.0f) << 2, (s32)(slot->y - 8.0f + 16.0f - slot->scale * 16.0f) << 2, (s32)(slot->x - 8.0f + 16.0f + slot->scale * 16.0f) << 2, (s32)(slot->y - 8.0f + 16.0f + slot->scale * 16.0f - cut) << 2, 0, 0, 0, (s32)(1024.0f / slot->scale), (s32)(1024.0f / slot->scale));
             *gfxp = gfx;
@@ -1567,7 +1567,7 @@ void messyMemory_CharaUpdate(omObjData *obj) {
                     }
                     break;
                 case 3:
-                    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                    if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
                         slot->counter = 4;
                         Hu3DMotionCopy(obj->model[0], obj->motion[2]);
                         Hu3DMotionAttrChange(obj->model[0], 2, 2);
@@ -2345,7 +2345,7 @@ void messyMemory_ToadUpdate(omObjData *obj) {
                             Hu3DMotionCopy(obj->model[0], base->motion[3]);
                         } else {
                             Hu3DMotionCopy(obj->model[0], base->motion[4]);
-                            if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+                            if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
                                 HuAudFXVolSet(HuAudFXPlay(0x3EE), 0x73);
                             }
                         }
@@ -2355,7 +2355,7 @@ void messyMemory_ToadUpdate(omObjData *obj) {
                     break;
                 case 1:
                     if ((obj->work[0] != 4) & (obj->work[0] != 6)) {
-                        if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+                        if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
                             HuAudFXVolSet(HuAudFXPlay(0x3EE), 0x73);
                         }
                     }
@@ -2550,15 +2550,15 @@ void messyMemory_CurtainUpdate(omObjData *obj) {
         case MEMORY_SORT:
             switch (messyMemory_CurtainState[obj->work[0]]) {
                 case 2:
-                    if (HmfModelData[obj->model[0]].unk40 == messyMemory_CurtainFrames) {
+                    if (HmfModelData[obj->model[0]].motionTime == messyMemory_CurtainFrames) {
                         Hu3DMotionAttrChange(obj->model[0], 4, 4);
                     }
-                    if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+                    if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
                         messyMemory_CurtainState[obj->work[0]] = 0;
                     }
                     break;
                 case 1:
-                    if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+                    if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
                         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                         Hu3DMotionAttrChange(obj->model[0], 2, 0);
                     }
@@ -2566,7 +2566,7 @@ void messyMemory_CurtainUpdate(omObjData *obj) {
             }
             break;
         case MEMORY_CURTAINS_OPEN:
-            if (messyMemory_CurtainState[obj->work[0]] == 1 || HmfModelData[obj->model[0]].unk40 == messyMemory_CurtainFrames) {
+            if (messyMemory_CurtainState[obj->work[0]] == 1 || HmfModelData[obj->model[0]].motionTime == messyMemory_CurtainFrames) {
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 messyMemory_CurtainState[obj->work[0]] = 0;
             }
@@ -2586,7 +2586,7 @@ void messyMemory_CurtainInit(omObjData *obj) {
     obj->model[0] = ModelRead3(0x3E001A, 0xB9);
     MotionRead(obj, 0, 0x3E001B);
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-    messyMemory_CurtainFrames = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
+    messyMemory_CurtainFrames = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02;
     Hu3DMotionAttrChange(obj->model[0], 2, 1);
     switch (obj->work[0]) {
         case 0:

@@ -461,9 +461,9 @@ static void sMBBackTileInit(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbBackTileTbl); i++, entry++) {
-        entry->unk0 = 0;
-        entry->unk1 = 0;
-        entry->unk2 = -1;
+        entry->usedF = 0;
+        entry->animNo = 0;
+        entry->tileNo = -1;
         entry->pixels = HuMemAlloc(0x1800);
         entry->compressedData = NULL;
     }
@@ -476,10 +476,10 @@ static void sMBBackTileUseReset(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbBackTileTbl); i++, entry++) {
-        if ((entry->compressedData == NULL) && (entry->unk0 == 0)) {
-            entry->unk2 = -1;
+        if ((entry->compressedData == NULL) && (entry->usedF == 0)) {
+            entry->tileNo = -1;
         }
-        entry->unk0 = 0;
+        entry->usedF = 0;
     }
 }
 
@@ -488,8 +488,8 @@ static void sMBBackTileClose(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbBackTileTbl); i++, entry++) {
-        entry->unk0 = 0;
-        entry->unk2 = -1;
+        entry->usedF = 0;
+        entry->tileNo = -1;
 
         if (entry->pixels != NULL) {
             HuMemFree(entry->pixels);
@@ -557,20 +557,20 @@ static OverlayBgEntry *sMBBackTileGet(u16 tileNo) {
     }
 
     for (i = 0; i < 36; i++, entry++) {
-        if (entry->unk2 == -1) {
+        if (entry->tileNo == -1) {
             slot = entry;
-        } else if (entry->unk2 == tileNo) {
-            if (entry->unk1 == bank) {
-                entry->unk0 = 1;
+        } else if (entry->tileNo == tileNo) {
+            if (entry->animNo == bank) {
+                entry->usedF = 1;
                 return entry;
             }
         }
     }
 
     if (slot != NULL) {
-        slot->unk0 = 1;
-        slot->unk2 = tileNo;
-        slot->unk1 = bank;
+        slot->usedF = 1;
+        slot->tileNo = tileNo;
+        slot->animNo = bank;
         slot->romAddr = sMBBackTileRomGet(tileNo);
         size = sMBBackTileSizeGet(tileNo);
         slot->compressedSize = size;
@@ -739,7 +739,7 @@ static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
 
             if (D_80101268_shared_board != 0 && D_8010126C_shared_board == 0xFF) {
                 for (i = 0; i < (mbBackAnimListTbl->num - 1) && i < 0x24; i++) {
-                    if (bgEntry->unk2 == mbBackTileDrawTbl[i].unk2) {
+                    if (bgEntry->tileNo == mbBackTileDrawTbl[i].tileNo) {
                         break;
                     }
                 }
@@ -758,7 +758,7 @@ static void sMBBackDraw(Gfx** gfx, s32 camNo, u8 skipF) {
 
             if (D_80101268_shared_board != 0 && D_8010126C_shared_board > 0 && D_8010126C_shared_board < 0xFF) {
                 for (i = 0; i < (mbBackAnimListTbl->num - 1) && i < 0x24; i++) {
-                    if (bgEntry->unk2 == mbBackTileDrawTbl[i].unk2) {
+                    if (bgEntry->tileNo == mbBackTileDrawTbl[i].tileNo) {
                         break;
                     }
                 }
@@ -1165,19 +1165,19 @@ static void sMBBoardSprMain(void) {
         for (i = 0; i < ARRAY_COUNT(mbBoardSprTbl); i++) {
             spr = &mbBoardSprTbl[i];
 
-            if (!(spr->unk_00 & 1)) {
+            if (!(spr->flags & 1)) {
                 continue;
             }
 
             MBCamera3Dto2D(&spr->pos, screenPos);
 
-            if (spr->unk_01 != 0) {
-                HuSprPosSet(spr->unk_02, 0, (mbBackScroll[0] / (f32)spr->unk_01) + screenPos[0], (mbBackScroll[1] / (f32)spr->unk_01) + screenPos[1]);
+            if (spr->parallax != 0) {
+                HuSprPosSet(spr->sprGrp, 0, (mbBackScroll[0] / (f32)spr->parallax) + screenPos[0], (mbBackScroll[1] / (f32)spr->parallax) + screenPos[1]);
             } else {
-                HuSprPosSet(spr->unk_02, 0, screenPos[0], screenPos[1]);
+                HuSprPosSet(spr->sprGrp, 0, screenPos[0], screenPos[1]);
             }
             
-            HuSprAlphaSet(spr->unk_02, 0, spr->unk_06);
+            HuSprAlphaSet(spr->sprGrp, 0, spr->tpLvl);
 
             if (spr->vel.x != 0.0f) {
                 maxX = MBBackMaxXGet();
@@ -1206,9 +1206,9 @@ static void sMBBoardSprMain(void) {
             }
 
             if (mbBoardSprDispF != 0) {
-                HuSprAttrReset(spr->unk_02, 0, 0x8000);
+                HuSprAttrReset(spr->sprGrp, 0, 0x8000);
             } else {
-                HuSprAttrSet(spr->unk_02, 0, 0x8000);
+                HuSprAttrSet(spr->sprGrp, 0, 0x8000);
             }
         }
         HuPrcVSleep();
@@ -1219,7 +1219,7 @@ void MBBoardSprInit(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbBoardSprTbl); i++) {
-        mbBoardSprTbl[i].unk_00 = 0;
+        mbBoardSprTbl[i].flags = 0;
     }
 
     mbBoardSprNum = 0;
@@ -1235,28 +1235,28 @@ s32 MBBoardSprCreate(s32 file, Vec *pos) {
 
     for (i = 0; i < ARRAY_COUNT(mbBoardSprTbl); i++) {
         spr = &mbBoardSprTbl[i];
-        if (spr->unk_00 & 1) {
+        if (spr->flags & 1) {
             continue;
         }
     
-        spr->unk_00 = 1;
-        spr->unk_06 = 0x100;
-        spr->unk_01 = 0;
+        spr->flags = 1;
+        spr->tpLvl = 0x100;
+        spr->parallax = 0;
     
         HuVecCopy3F(&spr->pos, pos);
         HuVecCopyXYZ(&spr->vel, 0, 0, 0);
     
-        spr->unk_02 = HuSprGrpCreate(1, 0);
+        spr->sprGrp = HuSprGrpCreate(1, 0);
     
         data = DataRead(file);
-        spr->unk_04 = HuSprResRead(data);
+        spr->anim = HuSprResRead(data);
         DataClose(data);
     
-        HuSprResSet(spr->unk_02, 0, spr->unk_04, 0);
-        HuSprAnmModeSet(spr->unk_02, 0, 1);
-        HuSprPriSet(spr->unk_02, 0, 0x8000);
-        HuSprAttrSet(spr->unk_02, 0, 0x9000);
-        HuSprScissorSet(spr->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprResSet(spr->sprGrp, 0, spr->anim, 0);
+        HuSprAnmModeSet(spr->sprGrp, 0, 1);
+        HuSprPriSet(spr->sprGrp, 0, 0x8000);
+        HuSprAttrSet(spr->sprGrp, 0, 0x9000);
+        HuSprScissorSet(spr->sprGrp, 0, 0x10, 0xC, 0x130, 0xE4);
     
         if (mbBoardSprNum == 0) {
             proc = omAddPrcObj(sMBBoardSprMain, 0x1001, 0, 0);
@@ -1276,25 +1276,25 @@ s32 MBBoardSprLinkCreate(s32 srcNo, Vec *pos) {
 
     for (i = 0; i < ARRAY_COUNT(mbBoardSprTbl); i++) {
         spr = &mbBoardSprTbl[i];
-        if (spr->unk_00 & 1) {
+        if (spr->flags & 1) {
             continue;
         }
 
-        spr->unk_00 = 3;
-        spr->unk_06 = 0x100;
-        spr->unk_01 = 0;
+        spr->flags = 3;
+        spr->tpLvl = 0x100;
+        spr->parallax = 0;
 
         HuVecCopy3F(&spr->pos, pos);
         HuVecCopyXYZ(&spr->vel, 0, 0, 0);
 
-        spr->unk_02 = HuSprGrpCreate(1, 0);
+        spr->sprGrp = HuSprGrpCreate(1, 0);
 
-        HuSprResSet(spr->unk_02, 0,
-                            mbBoardSprTbl[srcNo].unk_04, 0);
-        HuSprAnmModeSet(spr->unk_02, 0, 1);
-        HuSprPriSet(spr->unk_02, 0, 0x8000);
-        HuSprAttrSet(spr->unk_02, 0, 0x9000);
-        HuSprScissorSet(spr->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprResSet(spr->sprGrp, 0,
+                            mbBoardSprTbl[srcNo].anim, 0);
+        HuSprAnmModeSet(spr->sprGrp, 0, 1);
+        HuSprPriSet(spr->sprGrp, 0, 0x8000);
+        HuSprAttrSet(spr->sprGrp, 0, 0x9000);
+        HuSprScissorSet(spr->sprGrp, 0, 0x10, 0xC, 0x130, 0xE4);
 
         mbBoardSprNum++;
         return i;
@@ -1305,12 +1305,12 @@ s32 MBBoardSprLinkCreate(s32 srcNo, Vec *pos) {
 static void sMBBoardSprKill(s32 sprNo) {
     UnkBoard7* spr = &mbBoardSprTbl[sprNo];
 
-    if (spr->unk_00 & 1) {
-        if (!(spr->unk_00 & 2)) {
-            HuSprKill(spr->unk_04);
+    if (spr->flags & 1) {
+        if (!(spr->flags & 2)) {
+            HuSprKill(spr->anim);
         }
-        HuSprGrpKill(spr->unk_02);
-        spr->unk_00 = 0;
+        HuSprGrpKill(spr->sprGrp);
+        spr->flags = 0;
         mbBoardSprNum--;
         if (mbBoardSprNum == 0) {
             omDelPrcObj(mbBoardSprProc);
@@ -1328,15 +1328,15 @@ void MBBoardSprKillAll(void) {
 }
 
 void MBBoardSprParallaxSet(s32 sprNo, s8 div) {
-    mbBoardSprTbl[sprNo].unk_01 = div;
+    mbBoardSprTbl[sprNo].parallax = div;
 }
 
 void MBBoardSprTPLvlSet(s32 sprNo, s16 tpLvl) {
-    mbBoardSprTbl[sprNo].unk_06 = tpLvl;
+    mbBoardSprTbl[sprNo].tpLvl = tpLvl;
 }
 
 void MBBoardSprColorSet(s32 sprNo, RGB* color) {
-    HuSprColorSet(mbBoardSprTbl[sprNo].unk_02, 0, color->r, color->g, color->b);
+    HuSprColorSet(mbBoardSprTbl[sprNo].sprGrp, 0, color->r, color->g, color->b);
 }
 
 void MBBoardSprVelSet(s32 sprNo, Vec* vel) {

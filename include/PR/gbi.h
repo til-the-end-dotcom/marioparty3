@@ -1314,7 +1314,7 @@ typedef union {
 #define G_MWO_MATRIX_YX_YY_I	0x08
 #define G_MWO_MATRIX_YZ_YW_I	0x0c
 #define G_MWO_MATRIX_ZX_ZY_I	0x10
-#define G_MWO_MATRIX_ZZ_ZW_I	0x14
+#define G_MWO_MATRIX_ZW_I	0x14
 #define G_MWO_MATRIX_WX_WY_I	0x18
 #define G_MWO_MATRIX_WZ_WW_I	0x1c
 #define G_MWO_MATRIX_XX_XY_F	0x20
@@ -1322,7 +1322,7 @@ typedef union {
 #define G_MWO_MATRIX_YX_YY_F	0x28
 #define G_MWO_MATRIX_YZ_YW_F	0x2c
 #define G_MWO_MATRIX_ZX_ZY_F	0x30
-#define G_MWO_MATRIX_ZZ_ZW_F	0x34
+#define G_MWO_MATRIX_ZW_F	0x34
 #define G_MWO_MATRIX_WX_WY_F	0x38
 #define G_MWO_MATRIX_WZ_WW_F	0x3c
 #define G_MWO_POINT_RGBA	0x10

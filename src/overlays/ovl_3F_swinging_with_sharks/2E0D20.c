@@ -313,7 +313,7 @@ void swingingWithSharks_UpdatePlayerSplash(omObjData *obj) {
         Hu3DModelAttrChange(model, 4, 0);
         Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, 0.0f, swingingWithSharks_PlayerPos.z);
         if (swingingWithSharks_SplashTimer >= 91) {
-            if (HmfModelData[swingingWithSharks_Models[32]].unk40 != 0.0f) {
+            if (HmfModelData[swingingWithSharks_Models[32]].motionTime != 0.0f) {
                 return;
             }
             swingingWithSharks_SplashTimer = 0;
@@ -335,7 +335,7 @@ void swingingWithSharks_UpdatePlayerLand(omObjData *obj) {
     s16 model = swingingWithSharks_Models[32];
     HmfModel *landed;
 
-    if (HmfModelData[model].unk02 == swingingWithSharks_Motions[37] && HmfModelData[model].unk40 >= Hu3DMotionData[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].motionNo == swingingWithSharks_Motions[37] && HmfModelData[model].motionTime >= Hu3DMotionData[HmfModelData[model].motionNo].unk02) {
         Hu3DMotionShiftSet(model, swingingWithSharks_Motions[32], 0, 16, 2);
     }
     landed = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
@@ -873,7 +873,7 @@ void swingingWithSharks_CreateModels(SharksModelPose *poses) {
         model = ModelRead3(pose->file, pose->attr | 0x288);
         swingingWithSharks_Models[i] = model;
         swingingWithSharks_PlaceModel(poses, i, model);
-        swingingWithSharks_Motions[i] = HmfModelData[model].unk02;
+        swingingWithSharks_Motions[i] = HmfModelData[model].motionNo;
         if (swingingWithSharks_Motions[i] != -1) {
             Hu3DMotionAttrChange(model, -1, pose->motAttr);
         }
@@ -1029,7 +1029,7 @@ void swingingWithSharks_SwimPath(SharksPathPoint *keys, s16 model, f32 end) {
 // Turns Baby Bowser's head toward the player.
 void swingingWithSharks_UpdateHostHead(void) {
     s16 model = swingingWithSharks_Models[47];
-    s16 cur = HmfModelData[model].unk02;
+    s16 cur = HmfModelData[model].motionNo;
     HmfModel *player;
     HmfModel *host;
     SharksModelPart *head;
@@ -1039,7 +1039,7 @@ void swingingWithSharks_UpdateHostHead(void) {
     f32 dz;
 
     if (cur != swingingWithSharks_Motions[47]) {
-        Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x46);
+        Hu3DMotionTrackOn(model, HmfModelData[model].motionNo, "c162_000-atama", 0x4C, 0x46);
         return;
     }
     player = &HmfModelData[swingingWithSharks_Models[32]];
@@ -1048,10 +1048,10 @@ void swingingWithSharks_UpdateHostHead(void) {
     dy = player->pos.y - host->pos.y;
     dz = player->pos.z - host->pos.z;
     angle = atan2df(dx, dz);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "c162_000-atama", 0x4C, 0x46);
     head = Hu3DModelObjGroupGet(model, "c162_000-atama");
     head->unk14 = head->unk38 = angle - host->rot.y;
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x45);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "c162_000-atama", 0x4C, 0x45);
     head->unk10 = head->unk34 = -atan2df(dy, dz);
 }
 
@@ -1139,7 +1139,7 @@ void swingingWithSharks_UpdateWakes(void) {
     Hu3DModelScaleSet(model, scale, scale, scale);
     Hu3DModelTPLvlSet(model, 255.0f - swingingWithSharks_WakeTimer * 2.8333333f);
     swingingWithSharks_WakeTimer += 2;
-    if (swingingWithSharks_SceneState >= 3 && HmfModelData[swingingWithSharks_Models[47]].unk02 == swingingWithSharks_Motions[49]) {
+    if (swingingWithSharks_SceneState >= 3 && HmfModelData[swingingWithSharks_Models[47]].motionNo == swingingWithSharks_Motions[49]) {
         if (swingingWithSharks_WakeTimer > 90) {
             Hu3DModelAttrChange(model, 4, 4);
         }
@@ -1183,7 +1183,7 @@ void swingingWithSharks_UpdateHost(void) {
     f32 y;
     f32 z;
 
-    if (swingingWithSharks_SceneState >= 3 && HmfModelData[swingingWithSharks_Models[47]].unk02 == swingingWithSharks_Motions[49]) {
+    if (swingingWithSharks_SceneState >= 3 && HmfModelData[swingingWithSharks_Models[47]].motionNo == swingingWithSharks_Motions[49]) {
         if (swingingWithSharks_HostTimer == 0) {
     // the model number is used as an index into the table again, so this is not model 44
             Hu3DMotionShiftSet(swingingWithSharks_Models[model], swingingWithSharks_Motions[45], 0, 4, 2);

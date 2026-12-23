@@ -344,7 +344,7 @@ void hyperHydrants_PlayerInit(omObjData *obj) {
             obj->rot.y = 180.0f;
             obj->model[2] = ModelRead3(0x2F0004, 0xA99);
             Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
             Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z);
             Hu3DModelCameraSet(obj->model[0], 1);
             Hu3DModelCameraSet(obj->model[1], 1);
@@ -361,7 +361,7 @@ void hyperHydrants_PlayerInit(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[2], 0x10000, 0x10000);
             Hu3DModelPrimColorSet(obj->model[2], 0, 0, 0, 0);
             Hu3DModelEnvColorSet(obj->model[2], 0x10, 0x10, 0x10, 0);
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 1, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 1, 2);
             if ((modelDir >> 16) == 6) { // Donkey Kong stands further back
                 obj->trans.z -= 48.7f;
                 Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z + 48.7f);
@@ -380,7 +380,7 @@ void hyperHydrants_PlayerInit(omObjData *obj) {
             obj->rot.y = 180.0f;
             obj->model[2] = ModelRead3(0x2F0006, 0xA99);
             Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
             Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z);
             Hu3DModelCameraSet(obj->model[0], 2);
             Hu3DModelCameraSet(obj->model[1], 2);
@@ -397,7 +397,7 @@ void hyperHydrants_PlayerInit(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[2], 0x10000, 0x10000);
             Hu3DModelPrimColorSet(obj->model[2], 0, 0, 0, 0);
             Hu3DModelEnvColorSet(obj->model[2], 0x10, 0x10, 0x10, 0);
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 1, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 1, 2);
             if ((modelDir >> 16) == 6) { // Donkey Kong stands further back
                 obj->trans.z -= 48.7f;
                 Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z + 48.7f);
@@ -438,7 +438,7 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
     switch (MgFlowStateGet()) {
         case 0:
         case 1:
-            Hu3DMotionTimeSet(obj->model[2], HmfModelData[obj->model[0]].unk40);
+            Hu3DMotionTimeSet(obj->model[2], HmfModelData[obj->model[0]].motionTime);
             break;
         case 2:
             data = obj->data;
@@ -496,7 +496,7 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
                 HuAudFXStop((&hyperHydrants_LeftHoseSound)[side]);
                 HuAudFXStop((&hyperHydrants_LeftHoseSound)[side + 1]);
                 HuAudFXPlay(0x36B);
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 0x1E, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 0x1E, 2);
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
                 switch (GwPlayer[data->player].group) {
                     case 0:
@@ -544,7 +544,7 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
             if (mgWinMesF != 0) {
                 data = obj->data;
                 if (data->player == hyperHydrants_FlowData.unk_18[0] || data->player == hyperHydrants_FlowData.unk_18[1]) {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 0x1E, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 0x1E, 2);
                     switch (GwPlayer[data->player].chr) {
                         case 0:
                         default:
@@ -575,9 +575,9 @@ void hyperHydrants_PlayerUpdate(omObjData *obj) {
                     CharVoicePlay((voiceChr << 16) | 0x2F);
                     GwPlayer[data->player].bonusCoin += 10;
                 } else {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].unk02, 0, 0x1E, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].motionNo, 0, 0x1E, 2);
                 }
-            } else if (HmfModelData[obj->model[0]].unk40 >= 118.0f) {
+            } else if (HmfModelData[obj->model[0]].motionTime >= 118.0f) {
                 Hu3DMotionAttrChange(obj->model[0], 1, 1);
             }
             break;
@@ -603,8 +603,8 @@ void hyperHydrants_PumpUpdate(omObjData *obj) {
     pressedA = 0;
     data = obj->data;
     work = data->hydrant;
-    frame = HmfModelData[obj->model[0]].unk40;
-    lastFrame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
+    frame = HmfModelData[obj->model[0]].motionTime;
+    lastFrame = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02;
     side = (GwPlayer[data->player].group < 2) ^ 1;
     pressedBZ = 0;
     if (GwPlayer[data->player].stat & 1) {
@@ -659,12 +659,12 @@ void hyperHydrants_PumpUpdate(omObjData *obj) {
         }
     }
     if (pressedA) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, frame, 1, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, frame, 1, 2);
         work->stroke = PUMP_STROKE_A;
         hyperHydrants_SoundPlay(0x368, side, 1, data->player);
         work->lastButton = 0x8000;
     } else if (pressedBZ) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, frame, 1, 4);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, frame, 1, 4);
         work->stroke = PUMP_STROKE_B;
         hyperHydrants_SoundPlay(0x367, side, 1, data->player);
         work->lastButton = 0x4000;
@@ -1989,10 +1989,10 @@ void hyperHydrants_SpotlightCreate(omObjData *obj) {
             HuSprPosSet(hyperHydrants_MaskGrps[i], 0, 240, 120);
         }
         spr[i] = HuSprGet(hyperHydrants_MaskGrps[i], 0);
-        hyperHydrants_MaskPixels[i] = spr[i]->unk_84->unk00->unk00;
+        hyperHydrants_MaskPixels[i] = spr[i]->res->images->pixels;
     }
-    hyperHydrants_MaskWidth = spr[0]->unk_84->unk14;
-    hyperHydrants_MaskHeight = spr[0]->unk_84->unk16;
+    hyperHydrants_MaskWidth = spr[0]->res->width;
+    hyperHydrants_MaskHeight = spr[0]->res->height;
     hyperHydrants_MaskRadius = 35;
     scale = 35.0f / 255.0f;
     src = hyperHydrants_MaskPixels[0];

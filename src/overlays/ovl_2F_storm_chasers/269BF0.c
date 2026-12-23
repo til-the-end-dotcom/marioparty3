@@ -467,9 +467,9 @@ void stormChasers_BackdropDraw(Gfx **gfxp) {
         gfxp = stormChasers_DrawModeOpaqueSet(gfxp);
         gfx = *gfxp;
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        gDPLoadTLUT_pal256(gfx++, stormChasers_Backdrop.image->unk0C);
+        gDPLoadTLUT_pal256(gfx++, stormChasers_Backdrop.image->palette);
         for (y = 0; y < 0x6A; y += 2) {
-            gDPLoadTextureTile(gfx++, bg->image->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 240, 0, y, 320, y + 2, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTextureTile(gfx++, bg->image->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 240, 0, y, 320, y + 2, 0, 0, 0, 0, 0, 0, 0);
             gDPSetTileSize(gfx++, 0, 0, 0, 320 << 2, 2 << 2);
             gSPTextureRectangle(gfx++, 0, (y + 0x86) << 2, 320 << 2, (y + 0x88) << 2, 0, 0, 0, 1 << 10, 1 << 10);
         }
@@ -849,7 +849,7 @@ void stormChasers_MoleAct(omObjData *obj) {
                 mole->timer = (u8)(rand8() % 75) + 75;
                 mole->state = 0;
             } else {
-                if (HmfModelData[obj->model[2]].unk40 > 30.0f) {
+                if (HmfModelData[obj->model[2]].motionTime > 30.0f) {
                     mole->alpha -= 52;
                     if (mole->alpha < 0) {
                         mole->alpha = 255;
@@ -1038,11 +1038,11 @@ void stormChasers_PlantGrow(omObjData *obj) {
     f32 frame;
 
     if (player->rain != 0) {
-        frame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - player->place * 60;
+        frame = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - player->place * 60;
     } else {
-        frame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 180;
+        frame = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 180;
     }
-    if (HmfModelData[obj->model[0]].unk40 >= frame - 2.0f) {
+    if (HmfModelData[obj->model[0]].motionTime >= frame - 2.0f) {
         if (player->place == 0 && plant->sfxNo != -1) {
             HuAudFXStop(plant->sfxNo);
             plant->sfxNo = -1;
@@ -1401,7 +1401,7 @@ void stormChasers_PlayerThrowPlant(omObjData *obj) {
     StormChasersPlant *plant = &stormChasers_Plants[index];
 
     if (plant->wait != 0) {
-        HmfModelData[obj->model[0]].unk06 = 0xFF;
+        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
         Hu3DModelAttrChange(plant->obj->model[0], 0x4000, 0);
         plant->wait = 0;
         stormChasers_PuffStart(obj);
@@ -1495,7 +1495,7 @@ void stormChasers_PlayerUpdate(omObjData *obj) {
             stormChasers_ComPadClear(obj->work[0]);
             break;
     }
-    if (player->knockMotion == 1 && HmfModelData[obj->model[0]].unk40 >= 10.0f) {
+    if (player->knockMotion == 1 && HmfModelData[obj->model[0]].motionTime >= 10.0f) {
         Hu3DMotionAttrChange(obj->model[0], 1, 1);
         player->knockMotion = 2;
     }

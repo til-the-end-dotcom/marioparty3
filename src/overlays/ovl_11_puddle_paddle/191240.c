@@ -975,8 +975,8 @@ void puddlePaddle_ThrowWait(PuddleObjModelRef *ref, PuddleIdleWork *work) {
         /* the target converts the random wait through a float */
         work->wait = (f32)(((rand8() << 8) | rand8()) % 61 + 40);
     }
-    frame = HmfModelData[obj->model[0]].unk40;
-    if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+    frame = HmfModelData[obj->model[0]].motionTime;
+    if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
         Hu3DMotionCopy(*ref->model, obj->motion[0]);
         Hu3DMotionSpeedSet(*ref->model, 1.0f);
     }
@@ -1003,7 +1003,7 @@ void puddlePaddle_ThrowItems(PuddleObjModelRef *ref) {
     if (puddlePaddle_Work->throwing == 0) {
         return;
     }
-    frame = HmfModelData[obj->model[0]].unk40;
+    frame = HmfModelData[obj->model[0]].motionTime;
     if ((frame >= 30.0f) & (frame <= 35.0f)) {
         puddlePaddle_Work->throwing = 0;
         count = rand16() % 3 + 2;
@@ -1406,7 +1406,7 @@ void puddlePaddle_UpdatePlayerMotion(PuddleObjRef *ref, PuddleWorkRef *ctrl) {
     HmfModel *model = &HmfModelData[obj->model[0]];
 
     if (player->finalPose != 1) {
-        if (Hu3DMotionData[model->unk02].unk02 - 1 <= model->unk40) {
+        if (Hu3DMotionData[model->motionNo].unk02 - 1 <= model->motionTime) {
             player->changeMotion = 1;
         }
         if (player->changeMotion != 0) {
@@ -1580,7 +1580,7 @@ void puddlePaddle_UpdateRiders(PuddleObjModelRef *ref) {
             data = MgPlayerObjs[team->player[j]]->data;
             left = 0;
             right = 0;
-            if (model->unk40 == 20.0f) {
+            if (model->motionTime == 20.0f) {
                 if (data->motionNo == 0x26) {
                     left = 1;
                     right = 1;

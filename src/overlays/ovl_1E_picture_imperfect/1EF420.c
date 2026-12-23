@@ -331,24 +331,24 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
             MgPlayerMain(obj);
             break;
         case 2:
-            i = p->unk57;
+            i = p->padNo;
             HuPadStkY[i] = 0;
             HuPadStkX[i] = 0;
             if (omPauseChk() + omAllPauseF != 0) {
                 pictureImperfect_UpdatePick(obj);
                 break;
             }
-            if (GwPlayer[p->unk59].stat & 1) {
+            if (GwPlayer[p->playerNo].stat & 1) {
                 pictureImperfect_UpdateComInput(obj);
             }
-            if (w->blockHitF == 0 && w->doneF == 0 && p->unk38 != 1000.0f && 200.0f - p->unk34 <= obj->trans.y) {
-                id = HuAudFXPlayPlayerChecked(0x3F3, p->unk59);
-                if (p->unk59 & 1) {
+            if (w->blockHitF == 0 && w->doneF == 0 && p->velY != 1000.0f && 200.0f - p->height <= obj->trans.y) {
+                id = HuAudFXPlayPlayerChecked(0x3F3, p->playerNo);
+                if (p->playerNo & 1) {
                     HuAudFXPanSet(id, 0x5C);
                 } else {
                     HuAudFXPanSet(id, 0x20);
                 }
-                omVibrate(p->unk59, 2, 3, 10);
+                omVibrate(p->playerNo, 2, 3, 10);
                 MgPlayerEffectPlay(obj, 3, obj->trans.x, w->blockY - 25.0f, obj->trans.z, 180.0f, 0);
                 w->blockBounce = 0.0f;
                 w->blockHitF = 1;
@@ -383,12 +383,12 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                 Hu3DModelPosSet(obj->model[2], obj->trans.x, w->blockY, obj->trans.z);
             }
             if (w->doneF == 1 || w->points != 0) {
-                HuPadBtn[p->unk57] &= 0x7FFF;
-                HuPadBtnDown[p->unk57] &= 0x7FFF;
+                HuPadBtn[p->padNo] &= 0x7FFF;
+                HuPadBtnDown[p->padNo] &= 0x7FFF;
             }
-            pictureImperfect_UpdatePieceCycle(p->unk59);
+            pictureImperfect_UpdatePieceCycle(p->playerNo);
             pictureImperfect_UpdatePick(obj);
-            pictureImperfect_UpdatePointsPopup(w, p->unk59);
+            pictureImperfect_UpdatePointsPopup(w, p->playerNo);
             MgGravity = 0.7f;
             MgPlayerMain(obj);
             break;
@@ -400,11 +400,11 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
             }
             if (omPauseChk() + omAllPauseF == 0) {
                 if (w->points == 0) {
-                    pictureImperfect_HidePieces(w, p->unk59);
+                    pictureImperfect_HidePieces(w, p->playerNo);
                 }
                 switch (pictureImperfect_ResultState) {
                     case 1:
-                        pictureImperfect_UpdateTotalScore(w, p->unk59);
+                        pictureImperfect_UpdateTotalScore(w, p->playerNo);
                         break;
                     case 2:
                         for (i = 0; i < 4; i++) {
@@ -416,7 +416,7 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                             }
                         }
                         k = 0;
-                        if (p->unk59 == 3) {
+                        if (p->playerNo == 3) {
                             pictureImperfect_WinnerNum = 0;
                             for (i = 0; i < 4; i++) {
                                 w2 = (PictureImperfectWork *)((func_800E1BA8_minigame_ObjData *)MgPlayerObjs[i]->data)->unk158;
@@ -430,7 +430,7 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                         }
                         break;
                     case 8:
-                        if (p->unk59 == 3) {
+                        if (p->playerNo == 3) {
                             if (pictureImperfect_WinnerNum == 1) {
                                 pictureImperfect_FlowWinners[0] = pictureImperfect_Winners[0];
                             } else if (pictureImperfect_WinnerNum == 2) {
@@ -450,7 +450,7 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                                     pictureImperfect_Winners[2] = pictureImperfect_Winners[3] = -1;
                             }
                             pictureImperfect_ResultState = 16;
-                            if (p->unk59 == 3) {
+                            if (p->playerNo == 3) {
                                 MgFlowStateSet(4);
                             }
                         }
@@ -462,9 +462,9 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
         case 4:
             if (MgFlowTimeGet() == 12) {
                 if (pictureImperfect_ResultState == 16) {
-                    if (p->unk59 == pictureImperfect_Winners[0] || p->unk59 == pictureImperfect_Winners[1] || p->unk59 == pictureImperfect_Winners[2] || p->unk59 == pictureImperfect_Winners[3]) {
+                    if (p->playerNo == pictureImperfect_Winners[0] || p->playerNo == pictureImperfect_Winners[1] || p->playerNo == pictureImperfect_Winners[2] || p->playerNo == pictureImperfect_Winners[3]) {
                         MgPlayerMotionSet(obj, 13);
-                        switch (GwPlayer[p->unk59].chr) {
+                        switch (GwPlayer[p->playerNo].chr) {
                             case 0:
                             default:
                                 m = 2;
@@ -492,13 +492,13 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                                 break;
                         }
                         CharVoicePlay((m << 16) | 0x2F);
-                        GwPlayer[p->unk59].bonusCoin += 10;
+                        GwPlayer[p->playerNo].bonusCoin += 10;
                     } else {
                         MgPlayerMotionSet(obj, 14);
                     }
                     MgPlayerMain(obj);
                 }
-                if (p->unk59 == 3) {
+                if (p->playerNo == 3) {
                     if (pictureImperfect_WinnerNum == 1) {
                         GMesCreate(0x16, GwPlayer[pictureImperfect_FlowWinners[0]].chr);
                         HuAudSeqPlay(0x65);
@@ -545,7 +545,7 @@ void pictureImperfect_UpdateComInput(omObjData *obj) {
         w->comWait--;
         return;
     }
-    switch (GwPlayer[p->unk59].cpu_difficulty) {
+    switch (GwPlayer[p->playerNo].cpu_difficulty) {
         case 3:
             limit2 = 9;
             limit3 = 7;
@@ -575,26 +575,26 @@ void pictureImperfect_UpdateComInput(omObjData *obj) {
     roll = (rand8() * 25) >> 6;
     if (roll < limit4) {
         if (w->piece == 4) {
-            HuPadBtnDown[p->unk57] |= 0x8000;
+            HuPadBtnDown[p->padNo] |= 0x8000;
             w->comWait = ((rand8() * 15) >> 6) + 30;
         }
     } else if (roll < limit3) {
         if (w->piece == 3) {
-            HuPadBtnDown[p->unk57] |= 0x8000;
+            HuPadBtnDown[p->padNo] |= 0x8000;
             w->comWait = ((rand8() * 15) >> 6) + 30;
         }
     } else if (roll < limit2) {
         if (w->piece == 2) {
-            HuPadBtnDown[p->unk57] |= 0x8000;
+            HuPadBtnDown[p->padNo] |= 0x8000;
             w->comWait = ((rand8() * 15) >> 6) + 30;
         }
     } else if (roll < limit3) {
         if (w->piece == 1) {
-            HuPadBtnDown[p->unk57] |= 0x8000;
+            HuPadBtnDown[p->padNo] |= 0x8000;
             w->comWait = ((rand8() * 15) >> 6) + 30;
         }
     } else if (w->piece == 0) {
-        HuPadBtnDown[p->unk57] |= 0x8000;
+        HuPadBtnDown[p->padNo] |= 0x8000;
         w->comWait = ((rand8() * 15) >> 6) + 30;
     }
 }
@@ -651,7 +651,7 @@ void pictureImperfect_UpdatePieceCycle(s8 mode) {
 void pictureImperfect_UpdatePick(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *p = obj->data;
     PictureImperfectWork *w = (PictureImperfectWork *)p->unk158;
-    s8 player = p->unk59;
+    s8 player = p->playerNo;
     s16 flashSpeed;
     s16(*slots)[5];
     s8 i;
@@ -701,7 +701,7 @@ void pictureImperfect_UpdatePick(omObjData *obj) {
             flashSpeed = 4;
             break;
         default:
-            if (p->unk38 == 1000.0f) {
+            if (p->velY == 1000.0f) {
                 w->doneF = 1;
             }
             return;
@@ -725,7 +725,7 @@ void pictureImperfect_UpdatePick(omObjData *obj) {
             espDispOff(slots[player][i]);
         }
     }
-    if (HuPadBtnDown[p->unk57] & 0x8000) {
+    if (HuPadBtnDown[p->padNo] & 0x8000) {
         w->flashTimer = flashSpeed - 2;
         switch (w->piece) {
             case 0:

@@ -252,7 +252,7 @@ void gameGuysRoulette_InitDealer(omObjData *obj) {
     MotionRead(obj, 0U, 0xA0063);
     MotionRead(obj, 1U, 0xA0066);
     MotionRead(obj, 2U, 0xA0067);
-    Hu3DMotionShiftSet(*obj->model, (s16)HmfModelData[*obj->motion].unk02, 0, 0x1E, (s16)2);
+    Hu3DMotionShiftSet(*obj->model, (s16)HmfModelData[*obj->motion].motionNo, 0, 0x1E, (s16)2);
     obj->func = NULL;
 }
 
@@ -309,7 +309,7 @@ void gameGuysRoulette_InitBackground(omObjData *obj) {
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
     MotionRead(obj, 0U, 0x630014);
-    Hu3DMotionShiftSet(*obj->model, (s16)HmfModelData[*obj->motion].unk02, 0, 0x1E, (s16)2);
+    Hu3DMotionShiftSet(*obj->model, (s16)HmfModelData[*obj->motion].motionNo, 0, 0x1E, (s16)2);
     obj->func = NULL;
 }
 
@@ -603,14 +603,14 @@ void gameGuysRoulette_UpdateSpin(void) {
         Hu3DMotionCopy(gameGuysRoulette_DealerObj->model[0], gameGuysRoulette_DealerObj->motion[1]);
         gameGuysRoulette_ThrowStep = 1;
     } else if (gameGuysRoulette_ThrowStep == 1) {
-        if (gameGuysRoulette_BallThrownF == 0 && HmfModelData[gameGuysRoulette_DealerObj->model[0]].unk40 >= 30.0f) {
+        if (gameGuysRoulette_BallThrownF == 0 && HmfModelData[gameGuysRoulette_DealerObj->model[0]].motionTime >= 30.0f) {
             gameGuysRoulette_BallThrownF = 1;
-        } else if (gameGuysRoulette_BallThrownF == 1 && HmfModelData[gameGuysRoulette_DealerObj->model[0]].unk40 >= 64.0f) {
+        } else if (gameGuysRoulette_BallThrownF == 1 && HmfModelData[gameGuysRoulette_DealerObj->model[0]].motionTime >= 64.0f) {
             ((void (*)(s32, f32))Hu3DMotionTimeSet)(gameGuysRoulette_DealerObj->model[0], 64.0f);
             gameGuysRoulette_ThrowTimer++;
             if (gameGuysRoulette_ThrowTimer >= 40) {
                 HuAudSeqPlay(0x48);
-                Hu3DMotionShiftSet(gameGuysRoulette_DealerObj->model[0], HmfModelData[gameGuysRoulette_DealerObj->motion[2]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(gameGuysRoulette_DealerObj->model[0], HmfModelData[gameGuysRoulette_DealerObj->motion[2]].motionNo, 0, 30, 2);
                 gameGuysRoulette_ThrowStep = 2;
             }
         }
@@ -645,7 +645,7 @@ void gameGuysRoulette_UpdateSpin(void) {
                 HuAudFXPlay(0x518);
             }
             gameGuysRoulette_BallSpeed = 0.0f;
-            Hu3DMotionShiftSet(gameGuysRoulette_DealerObj->model[0], HmfModelData[gameGuysRoulette_DealerObj->motion[0]].unk02, 0, 30, 2);
+            Hu3DMotionShiftSet(gameGuysRoulette_DealerObj->model[0], HmfModelData[gameGuysRoulette_DealerObj->motion[0]].motionNo, 0, 30, 2);
             gameGuysRoulette_State = 10;
         }
     }

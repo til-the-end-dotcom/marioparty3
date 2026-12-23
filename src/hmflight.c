@@ -150,16 +150,16 @@ void HmfLightDirSet(s16 lightNo, f32 x, f32 y, f32 z) {
 
 // The same direction and color setup for one light that belongs to a model.
 void HmfLightLocalExec(HmfData_UnkD0 *modelLight) {
-    Light *light = &modelLight->unk08[Hu3DBufNo];
+    Light *light = &modelLight->light[Hu3DBufNo];
 
-    light->l.col[0] = light->l.colc[0] = modelLight->unk00;
-    light->l.col[1] = light->l.colc[1] = modelLight->unk01;
-    light->l.col[2] = light->l.colc[2] = modelLight->unk02;
-    if (modelLight->unk03 & 1) {
+    light->l.col[0] = light->l.colc[0] = modelLight->r;
+    light->l.col[1] = light->l.colc[1] = modelLight->g;
+    light->l.col[2] = light->l.colc[2] = modelLight->b;
+    if (modelLight->stat & 1) {
         f32 viewMtx[4][4];
-        f32 x = modelLight->unk04;
-        f32 y = modelLight->unk05;
-        f32 z = modelLight->unk06;
+        f32 x = modelLight->dirX;
+        f32 y = modelLight->dirY;
+        f32 z = modelLight->dirZ;
         f32 viewX;
         f32 viewY;
         f32 viewZ;
@@ -175,17 +175,17 @@ void HmfLightLocalExec(HmfData_UnkD0 *modelLight) {
         light->l.dir[1] = (viewY / len) * 120.0f;
         light->l.dir[2] = (viewZ / len) * 120.0f;
     } else {
-        light->l.dir[0] = modelLight->unk04;
-        light->l.dir[1] = modelLight->unk05;
-        light->l.dir[2] = modelLight->unk06;
+        light->l.dir[0] = modelLight->dirX;
+        light->l.dir[1] = modelLight->dirY;
+        light->l.dir[2] = modelLight->dirZ;
     }
 }
 
 // Copies a model's lights into the global lights starting at firstNo. Returns how many.
 s16 HmfModelLightSet(s16 modelNo, s16 firstNo) {
     HmfData *hmf = HmfModelData[modelNo].hmf;
-    HmfLightParam *src = hmf->unkC0;
-    s16 num = hmf->unk20;
+    HmfLightParam *src = hmf->lights;
+    s16 num = hmf->lightNum;
     s16 i;
 
     for (i = 0; i < num; i++) {

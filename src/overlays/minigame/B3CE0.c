@@ -192,14 +192,14 @@ void MgPlayerAngleSet(omObjData *obj, f32 angle) {
 void MgPlayerSpeedSet(omObjData *obj, s32 speed) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk40 = speed;
+    work->speed = speed;
 }
 
 // Setter for the vertical speed.
 void MgPlayerFallSpeedSet(omObjData *obj, f32 velY) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk38 = velY;
+    work->velY = velY;
 }
 
 // Sets work offset 0x44. Its use is unknown.
@@ -213,14 +213,14 @@ void func_800E12F8_minigame(omObjData *obj, f32 value) {
 void MgFloorSlowdownSet(omObjData *obj, s32 slowdown) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk08 = slowdown;
+    work->floorSlowdown = slowdown;
 }
 
 // Sets this floor's grip.
 void MgFloorGripSet(omObjData *obj, s32 grip) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk0C = grip;
+    work->floorGrip = grip;
 }
 
 // Sets how strongly this object tilts what stands on it.
@@ -234,21 +234,21 @@ void MgFloorTiltScaleSet(omObjData *obj, s32 tiltScale) {
 void MgPlayerRadiusSet(omObjData *obj, f32 radius) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk48 = radius;
+    work->radius = radius;
 }
 
 // Sets the player's collision height.
 void MgPlayerHeightSet(omObjData *obj, f32 height) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk34 = height;
+    work->height = height;
 }
 
 // Sets how far in front of the player a punch reaches.
 void MgPlayerPunchReachSet(omObjData *obj, f32 reach) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk64 = reach;
+    work->punchReach = reach;
 }
 
 // Sets work offset 0x68. Its use is unknown.
@@ -262,14 +262,14 @@ void func_800E134C_minigame(omObjData *obj, f32 value) {
 void MgPlayerHitReachSet(omObjData *obj, f32 reach) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk6C = reach;
+    work->hitReach = reach;
 }
 
 // Sets the radius of that attack.
 void MgPlayerHitRadiusSet(omObjData *obj, f32 radius) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk70 = radius;
+    work->hitRadius = radius;
 }
 
 // Sets collision flags on a floor or wall object. With flag 2 the object is a flat floor at the
@@ -312,8 +312,8 @@ void MgObjBoxWallSet(omObjData *obj, s32 top, s32 height, s32 x0, f32 z0, f32 x1
 void MgObjCircleInSet(omObjData *obj, s32 top, f32 radius) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk06 |= 0x20;
-    work->unk14 = top;
+    work->flags |= 0x20;
+    work->shapeTop = top;
     work->unk9C = radius;
 }
 
@@ -321,9 +321,9 @@ void MgObjCircleInSet(omObjData *obj, s32 top, f32 radius) {
 void MgObjCylinderSet(omObjData *obj, s32 top, f32 height, f32 radius) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk06 |= 0x40;
-    work->unk14 = top;
-    work->unk98 = height;
+    work->flags |= 0x40;
+    work->shapeTop = top;
+    work->shapeHeight = height;
     work->unk9C = radius;
 }
 
@@ -331,28 +331,28 @@ void MgObjCylinderSet(omObjData *obj, s32 top, f32 height, f32 radius) {
 void func_800E1440_minigame(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk06 |= 0x80;
+    work->flags |= 0x80;
 }
 
 // Also applies the model's own matrix to the object's collision (flag 0x100).
 void func_800E1454_minigame(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk06 |= 0x100;
+    work->flags |= 0x100;
 }
 
 // Players hitting this object are not bounced back (flag 0x200).
 void MgObjNoBounceSet(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk06 |= 0x200;
+    work->flags |= 0x200;
 }
 
 // Players and items on this object tilt to match its slope (flag 0x400).
 void MgObjTiltStandSet(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk06 |= 0x400;
+    work->flags |= 0x400;
 }
 
 // Sets which object is the stage. It is tested first for floors and walls.
@@ -407,8 +407,8 @@ s16 SprModelRead(s32, s32, s32);
 void MgObjSpriteModelSet(omObjData *obj, s32 dataNum, s32 sprArg, s32 sprAttr) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    work->unk55 = SprModelRead(dataNum, sprArg, sprAttr);
-    obj->model[0] = HmfSprData[work->unk55].model;
+    work->wallAttr = SprModelRead(dataNum, sprArg, sprAttr);
+    obj->model[0] = HmfSprData[work->wallAttr].model;
     Hu3DModelObjAllAttrChange(obj->model[0], 0x70000000, 0x70000000);
 }
 
@@ -424,7 +424,7 @@ void MgObjAnimModelSet(omObjData *obj, u8 index, s32 dataNum, s32 animFile, char
     obj->model[index] = ModelRead2(dataNum, attr);
     model = &HmfModelData[obj->model[index]];
     anim = HmfAnimRead(model->hmf, animFile, animName);
-    work->unk21[index] = anim;
+    work->spriteNos[index] = anim;
     Hu3DModelRemakeStatic(obj->model[index]);
     HmfAnimFlagSet(anim, 1, 1);
     HmfAnimFlagSet(anim, 2, 2);
@@ -439,7 +439,7 @@ void MgObjSpriteModelAdd(omObjData *obj, u8 index, s32 dataNum, s32 sprArg, s32 
     u8 spr = SprModelRead(dataNum, sprArg, sprAttr);
 
     obj->model[index] = HmfSprData[spr].model;
-    work->unk21[index] = spr;
+    work->spriteNos[index] = spr;
     Hu3DModelObjAllAttrChange(HmfSprData[spr].model, 0x70000000, 0x70000000);
     HmfSprAttrChange(spr, 4, 4);
 }
@@ -615,15 +615,15 @@ void MgPlayerCreate(omObjData *obj, u32 dataDir, s32 fileNum, u16 playerNo, s32 
         work->unkE8[i].unk04 = -1;
         work->unkE8[i].unk08 = -1;
     }
-    work->unk57 = GwPlayer[playerNo].pad;
+    work->padNo = GwPlayer[playerNo].pad;
     obj->func = MgPlayerMain;
     work->unk52 = 0;
-    work->unkB4 = 1.0f;
-    work->unk8C = 65536.0f;
+    work->speedScale = 1.0f;
+    work->ceilingY = 65536.0f;
     work->unkD0 = 0xFFFF;
-    work->unk4C = 0.5f;
-    work->unkCC = 1.0f;
-    work->unk60 = 0;
+    work->airSpeedScale = 0.5f;
+    work->throwScale = 1.0f;
+    work->cameraYaw = 0;
     MgPlayerRadiusSet(obj, 60.0f);
     MgPlayerHeightSet(obj, 150.0f);
     MgPlayerPunchReachSet(obj, 20.0f);
@@ -632,9 +632,9 @@ void MgPlayerCreate(omObjData *obj, u32 dataDir, s32 fileNum, u16 playerNo, s32 
     MgPlayerHitRadiusSet(obj, 40.0f);
     MgPlayerFallSpeedSet(obj, 1000.0f);
     work->unk9C = work->unkA0 = work->unkA4 = 0.0f;
-    work->unk59 = (s8)playerNo;
+    work->playerNo = (s8)playerNo;
     work->unkC3 = -1;
-    work->unkC4 = -1;
+    work->soundState = -1;
     work->unkB0 = 1.0f;
     switch (dataDir >> 16) {
         case 6:
@@ -651,20 +651,20 @@ void MgPlayerCreate(omObjData *obj, u32 dataDir, s32 fileNum, u16 playerNo, s32 
             break;
     }
     i = GwPlayer[playerNo].chr + 1;
-    MgPlayerSeTbl[work->unk59][0] = i + 0x1F;
-    MgPlayerSeTbl[work->unk59][1] = i + 0x28;
-    MgPlayerSeTbl[work->unk59][2] = i + 0x43;
-    MgPlayerSeTbl[work->unk59][3] = i + 0x3A;
-    MgPlayerSeTbl[work->unk59][4] = i + 0x31;
-    MgPlayerSeTbl[work->unk59][5] = i + 0x4C;
-    MgPlayerSeTbl[work->unk59][6] = i + 0x55;
-    MgPlayerSeTbl[work->unk59][7] = i + 0x9D;
-    MgPlayerSeTbl[work->unk59][8] = i + 0x94;
-    MgPlayerSeTbl[work->unk59][9] = i + 0xA6;
-    MgPlayerSeTbl[work->unk59][10] = i + 0x5E;
-    MgPlayerSeTbl[work->unk59][11] = i + 0x67;
-    MgPlayerSeTbl[work->unk59][12] = i + 0xAF;
-    MgPlayerSeTbl[work->unk59][13] = i + 0xB8;
+    MgPlayerSeTbl[work->playerNo][0] = i + 0x1F;
+    MgPlayerSeTbl[work->playerNo][1] = i + 0x28;
+    MgPlayerSeTbl[work->playerNo][2] = i + 0x43;
+    MgPlayerSeTbl[work->playerNo][3] = i + 0x3A;
+    MgPlayerSeTbl[work->playerNo][4] = i + 0x31;
+    MgPlayerSeTbl[work->playerNo][5] = i + 0x4C;
+    MgPlayerSeTbl[work->playerNo][6] = i + 0x55;
+    MgPlayerSeTbl[work->playerNo][7] = i + 0x9D;
+    MgPlayerSeTbl[work->playerNo][8] = i + 0x94;
+    MgPlayerSeTbl[work->playerNo][9] = i + 0xA6;
+    MgPlayerSeTbl[work->playerNo][10] = i + 0x5E;
+    MgPlayerSeTbl[work->playerNo][11] = i + 0x67;
+    MgPlayerSeTbl[work->playerNo][12] = i + 0xAF;
+    MgPlayerSeTbl[work->playerNo][13] = i + 0xB8;
 }
 
 extern s32 CharModelFileTbl[][6];
@@ -678,9 +678,9 @@ void MgPlayerMotionLoad(omObjData *obj, s32 modelNo, s32 motionNo) {
     s32 chr;
     s32 base;
 
-    work->unk5A = modelNo;
-    work->unk5B = motionNo;
-    chr = GwPlayer[work->unk59].chr;
+    work->voiceModelNo = modelNo;
+    work->voiceMotionNo = motionNo;
+    chr = GwPlayer[work->playerNo].chr;
     base = CharModelFileTbl[chr][0];
     HuCharTexAnimLoad(modelNo, motionNo, chr, base | HuCharDataIdTableGet(chr, motionNo, 0));
 }
@@ -910,7 +910,7 @@ void MgPlayerThrow(omObjData *obj, f32 unused) {
             work->flags &= ~0x150;
             heldWork->flags &= ~0x10;
             Hu3DModelAttrChange(held->model[0], 0x4000, 0);
-            HmfModelData[obj->model[0]].unk06 = 0xFF;
+            HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
             if (held->model[1] != 0) {
                 Hu3DModelAttrChange(held->model[1], 4, 0);
             }
@@ -957,7 +957,7 @@ s32 MgPlayerGrab(omObjData *obj, omObjData *other) {
 void MgPlayerGrabEnd(omObjData *obj) {
     MinigameE2E98Work *work = obj->data;
 
-    HmfModelData[obj->model[0]].unk06 = 0xFF;
+    HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
     work->flags &= ~0x100;
 }
 

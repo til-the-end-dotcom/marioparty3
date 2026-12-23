@@ -86,8 +86,8 @@ void ridiculousRelay_Init(void) {
     ridiculousRelay_FlowData.timerMode = 1;
     ridiculousRelay_FlowData.finishDelay = 45;
     ridiculousRelay_FlowData.closeDelay = 165;
-    ridiculousRelay_FlowData.unk04 = 0;
-    ridiculousRelay_FlowData.unk05 = 0;
+    ridiculousRelay_FlowData.newRecordF = 0;
+    ridiculousRelay_FlowData.gaugeType = 0;
     ridiculousRelay_FlowData.timeLimit = noLimit;
     MgFlowInit(&ridiculousRelay_FlowData);
 }
@@ -543,16 +543,16 @@ void ridiculousRelay_BackDraw(void) {
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     pic = 0;
     spr = HuSprGet(espData[slots[0]].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
+    tex = &spr->res->images[spr->imageNo];
     for (k = 0; k < 3; k++) {
         if (k == 0) {
             pic = 0;
             spr = HuSprGet(espData[slots[0]].unk04, 0);
-            tex = &spr->unk_84->unk00[spr->unk_90];
+            tex = &spr->res->images[spr->imageNo];
             if (pal256[0] != 0) {
-                gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+                gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
             } else {
-                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
             }
         }
         if (k == 1) {
@@ -589,9 +589,9 @@ void ridiculousRelay_BackDraw(void) {
                             }
                             pic = (m < 3) ? 1 : 5;
                             spr = HuSprGet(espData[slots[pic]].unk04, 0);
-                            tex = &spr->unk_84->unk00[spr->unk_90];
-                            gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
-                            gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 112, 0, (s32)y0, (s32)(x0 - 31.0f), (s32)y1, (s32)(x1 - 31.0f), 0,
+                            tex = &spr->res->images[spr->imageNo];
+                            gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
+                            gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 112, 0, (s32)y0, (s32)(x0 - 31.0f), (s32)y1, (s32)(x1 - 31.0f), 0,
                                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                             gSPScisTextureRectangle(gMainGfxPos++, xl, yl, xh, yh, 0, y0 * 32.0f, (x0 - 31.0f) * 32.0f, 1024, 1024);
                         }
@@ -612,11 +612,11 @@ void ridiculousRelay_BackDraw(void) {
                             pic = 0;
                         }
                         spr = HuSprGet(espData[slots[pic]].unk04, 0);
-                        tex = &spr->unk_84->unk00[spr->unk_90];
+                        tex = &spr->res->images[spr->imageNo];
                         if (pal256[pic] != 0) {
-                            gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+                            gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
                         } else {
-                            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+                            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
                         }
                     }
                     for (m = 0; m < 8; m++) {
@@ -635,13 +635,13 @@ void ridiculousRelay_BackDraw(void) {
                             if (k == 2) {
                                 x0 -= 34.0f;
                                 x1 -= 34.0f;
-                                gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
+                                gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
                                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                             } else if (pal256[pic] != 0) {
-                                gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
+                                gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
                                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                             } else {
-                                gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
+                                gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 320, 0, (s32)y0, (s32)x0, (s32)y1, (s32)x1, 0,
                                                       G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                             }
                             gSPScisTextureRectangle(gMainGfxPos++, xl, yl, xh, yh, 0, y0 * 32.0f, x0 * 32.0f, 1024, 1024);
@@ -663,9 +663,9 @@ void ridiculousRelay_BackDraw(void) {
                                                                                                                                 : 17]]
                                                    .unk04,
                                                0);
-                                tex = &spr->unk_84->unk00[spr->unk_90];
-                                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
-                                gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 10, 0, 0, 0, 10, 14, 0,
+                                tex = &spr->res->images[spr->imageNo];
+                                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
+                                gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 10, 0, 0, 0, 10, 14, 0,
                                                       G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                                 x = xs[(num / 100 * 100 == num - 50) ? j + 2 : j];
                                 y = ys[(num / 100 * 100 == num - 50) ? j + 2 : j];
@@ -695,8 +695,8 @@ void ridiculousRelay_BackDraw(void) {
             RR_RAW(gMainGfxPos++, 0xFCFF97FF, 0xFF2CFE7F);
         }
         spr = HuSprGet(espData[ridiculousRelay_SprIds[(j == 0) ? 6 : 7]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
-        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+        tex = &spr->res->images[spr->imageNo];
+        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         for (i = 0; i < 2; i++) {
             scroll = ridiculousRelay_BackScroll[j] + ridiculousRelay_SkyScroll + 640.0f;
             screenOfs = -(scroll - (s32)(scroll / 320.0f) * 320) + i * 320;
@@ -714,7 +714,7 @@ void ridiculousRelay_BackDraw(void) {
                 if (xl >= 0x500 || xh < 0) {
                     continue;
                 }
-                gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 320, 0, (s32)y0, 0, (s32)y1, (s32)x1, 0,
+                gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 320, 0, (s32)y0, 0, (s32)y1, (s32)x1, 0,
                                       G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                 gSPScisTextureRectangle(gMainGfxPos++, xl, yl, xh, yh, 0, y0 * 32.0f, v * 32.0f, 1024, 1024);
             }
@@ -762,8 +762,8 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
             RR_RAW(gMainGfxPos++, 0xFCFF97FF, 0xFF2CFE7F);
         }
         spr = HuSprGet(espData[ridiculousRelay_SprIds[i == 0 ? 6 : 7]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
-        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+        tex = &spr->res->images[spr->imageNo];
+        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         for (k = 0; k < 2; k++) {
             scroll = ridiculousRelay_CloudPhase * 16.0f + ridiculousRelay_BackScroll[i] + 640.0f;
             ofs = -(scroll - (s32)(scroll / 320.0f) * 320) + k * 320;
@@ -783,7 +783,7 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
                     continue;
                 }
                 {
-                    gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 320, 32, (s32)x0, 0, (s32)x1, (s32)h, 0,
+                    gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 320, 32, (s32)x0, 0, (s32)x1, (s32)h, 0,
                                           G_TX_NOMIRROR | G_TX_WRAP, G_TX_MIRROR, G_TX_NOMASK, 5, G_TX_NOLOD, G_TX_NOLOD);
                     gSPScisTextureRectangle(gMainGfxPos++, xl, yl, xh, yh, 0, x0 * 32.0f, v * 32.0f, 1024, 1024);
                 }
@@ -814,11 +814,11 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
             continue;
         }
         spr = HuSprGet(espData[ridiculousRelay_SprIds[i + 23]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
+        tex = &spr->res->images[spr->imageNo];
         if (i < 2 || i >= 6) {
-            gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, w, hh, 0, 0, w, hh, 0,
+            gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, w, hh, 0, 0, w, hh, 0,
                                   G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
             if (i >= 6) {
                 y = sindf((ridiculousRelay_FrameCount % 30) / 30.0 * 360.0) * 4.0f + 159.0f;
             } else {
@@ -837,9 +837,9 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
                                                : 34.0f;
                 h = (m == 0) ? 19.0f : (m == 1) ? 36.0f
                                                 : 49.0f;
-                gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 80, 50, 0, (s32)y, 80, (s32)h, 0,
+                gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 80, 50, 0, (s32)y, 80, (s32)h, 0,
                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-                gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+                gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
                 xl = x0 * 4.0f;
                 yl = (y * scale[i] + 134.0f + (1.0f - scale[i]) * 25.0f) * 4.0f;
                 xh = x1 * 4.0f;
@@ -852,18 +852,18 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
         }
     }
     spr = HuSprGet(espData[ridiculousRelay_SprIds[8]].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
-    gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+    tex = &spr->res->images[spr->imageNo];
+    gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
     gDPSetRenderMode(gMainGfxPos++, 0x552048, 0);
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_NONE);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0x00);
     for (j = 0; j < 6; j++) {
-        gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 28, j * 59, 0, j * 59 + 60, 28, 0,
+        gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 28, j * 59, 0, j * 59 + 60, 28, 0,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         x0 = j * 59;
         x1 = j * 59 + 60;
         x1 = (x1 > 320.0f) ? 320.0f : x1;
-        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         gSPScisTextureRectangle(gMainGfxPos++, (s32)(x0 * 4.0f), 106 * 4, (s32)(x1 * 4.0f), 134 * 4, 0, (s32)(x0 * 32.0f), 0, 1024, 1024);
     }
     RR_RAW(gMainGfxPos++, 0xFCFFFFFF, 0xFFFCF279);
@@ -872,17 +872,17 @@ void ridiculousRelay_BackGfxDraw(Gfx **unusedGfxp, s32 unused1, s32 unused2) {
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     for (i = 0; i < 4; i++) {
         spr = HuSprGet(espData[ridiculousRelay_SprIds[9 + ridiculousRelay_Runner[i]->chr]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
+        tex = &spr->res->images[spr->imageNo];
         if (ridiculousRelay_Runner[i]->chr == 7) {
-            gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
         } else {
-            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         }
         if (ridiculousRelay_Runner[i]->chr == 7) {
-            gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 18, 0, 0, 18, 18, 0,
+            gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 18, 0, 0, 18, 18, 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         } else {
-            gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 18, 18, 0, 0, 18, 18, 0,
+            gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 18, 18, 0, 0, 18, 18, 0,
                                   G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         }
         switch (i) {
@@ -1207,7 +1207,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
             Hu3DMotionTimeSet(o->model[0], 14.0f);
         }
         if (ridiculousRelay_FinishStep[0] == 203) {
-            Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[0]].unk02, 0, 30, 2);
+            Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[0]].motionNo, 0, 30, 2);
         }
         if (ridiculousRelay_FinishStep[0] < 200) {
             ridiculousRelay_SoloEndX += ridiculousRelay_SoloEndVelX;
@@ -1216,7 +1216,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
             if (ridiculousRelay_SoloEndY <= -20.0) {
                 ridiculousRelay_SoloEndY = -20.0f;
                 ridiculousRelay_FinishStep[0] = 200;
-                Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[6]].unk02, 10, 4, 0);
+                Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[6]].motionNo, 10, 4, 0);
             }
         } else if (ridiculousRelay_FinishStep[0] >= 215 && ridiculousRelay_WinTeam == 0) {
             ridiculousRelay_SoloEndRot = RR_DAMP(ridiculousRelay_SoloEndRot);
@@ -1530,7 +1530,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 ridiculousRelay_Pose = ridiculousRelay_ThrowStep[0];
                 ridiculousRelay_PoseTime = 0;
                 ridiculousRelay_PoseLength = 2;
-                Hu3DMotionShiftSet(o->model[1], HmfModelData[o->motion[ridiculousRelay_ThrowStep[0] + 7]].unk02, (ridiculousRelay_ThrowStep[0] == 3) ? 7 : 5, 4, 0);
+                Hu3DMotionShiftSet(o->model[1], HmfModelData[o->motion[ridiculousRelay_ThrowStep[0] + 7]].motionNo, (ridiculousRelay_ThrowStep[0] == 3) ? 7 : 5, 4, 0);
                 ridiculousRelay_ThrowStep[0]++;
                 ridiculousRelay_ThrowStep[0] %= 4;
                 if (ridiculousRelay_ThrowStep[0] == 0) {
@@ -1559,7 +1559,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 ridiculousRelay_Pose = 4;
                 ridiculousRelay_PoseTime = 0;
                 ridiculousRelay_PoseLength = 3;
-                Hu3DMotionShiftSet(o->model[1], HmfModelData[o->motion[11]].unk02, 0, 6, 0);
+                Hu3DMotionShiftSet(o->model[1], HmfModelData[o->motion[11]].motionNo, 0, 6, 0);
                 omVibrate(ridiculousRelay_Runner[2]->player, 10, 0, 10);
             }
         }
@@ -1606,7 +1606,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
             if (ridiculousRelay_Pose == 4) {
                 ridiculousRelay_Pose = prev;
                 ridiculousRelay_PoseLength = 10;
-                Hu3DMotionShiftSet(o->model[1], HmfModelData[o->motion[ridiculousRelay_Pose + 7]].unk02, 60, 20, 0);
+                Hu3DMotionShiftSet(o->model[1], HmfModelData[o->motion[ridiculousRelay_Pose + 7]].motionNo, 60, 20, 0);
             } else {
                 ridiculousRelay_PoseLength = 0;
             }
@@ -1628,7 +1628,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                 Hu3DMotionTimeSet(o->model[2], 0.0f);
             } else {
                 if (ridiculousRelay_AnimTime[0] == 50) {
-                    Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[2]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[2]].motionNo, 0, 6, 2);
                 }
                 {
                     s16 t = ridiculousRelay_AnimTime[0] - 2;
@@ -1774,11 +1774,11 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
                     ridiculousRelay_TeamEndY = -13.75f;
                     ridiculousRelay_FinishStep[1] = 100;
                 } else if (ridiculousRelay_TeamEndVelY < 0.0f && ridiculousRelay_TeamEndY + ridiculousRelay_TeamEndVelY <= -13.75) {
-                    Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[6]].unk02, 10, 4, 0);
+                    Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[6]].motionNo, 10, 4, 0);
                 }
             }
             if (ridiculousRelay_FinishStep[1] == 102) {
-                Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[0]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[0]].motionNo, 0, 30, 2);
             }
             if (ridiculousRelay_FinishStep[1] >= 115 && ridiculousRelay_WinTeam == 1) {
                 ridiculousRelay_TeamEndRot = RR_DAMP(ridiculousRelay_TeamEndRot);

@@ -160,7 +160,7 @@ extern s8 theBeatGoesOn_DancerPose;
 extern u8 omAllPauseF;
 void theBeatGoesOn_TorchPlace(omObjData *obj);
 Vec *theBeatGoesOn_DirGet(Vec *out, Vec *a, Vec *b);
-#define BG_ANIM_DONE(mdl) (HmfModelData[mdl].unk40 >= Hu3DMotionData[HmfModelData[mdl].unk02].unk02 - 2.0f)
+#define BG_ANIM_DONE(mdl) (HmfModelData[mdl].motionTime >= Hu3DMotionData[HmfModelData[mdl].motionNo].unk02 - 2.0f)
 
 extern s32 theBeatGoesOn_BackY;
 extern u16 theBeatGoesOn_RowSprites[2];
@@ -587,7 +587,7 @@ void theBeatGoesOn_DancerUpdate(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[2], 4, 4);
             Hu3DModelAttrChange(obj->model[3], 4, 0);
             if (BG_ANIM_DONE(obj->model[3])) {
-                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
             }
             work->timer = 0;
             theBeatGoesOn_TorchPlace(obj);
@@ -599,7 +599,7 @@ void theBeatGoesOn_DancerUpdate(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[1], 4, 4);
             Hu3DModelAttrChange(obj->model[2], 4, 4);
             if (BG_ANIM_DONE(obj->model[3])) {
-                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
             }
             theBeatGoesOn_TorchPlace(obj);
             work->angle = 0.0f;
@@ -619,7 +619,7 @@ void theBeatGoesOn_DancerUpdate(omObjData *obj) {
                 Hu3DModelAttrChange(obj->model[2], 4, 0);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DModelAttrChange(obj->model[1], 4, 4);
-                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].motionNo, 0, 1, 2);
                 work->timer++;
             } else if (work->timer < work->delay + 28) {
                 if (work->pos.y > -90.0f) {
@@ -700,7 +700,7 @@ void theBeatGoesOn_DrummerInit(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DMotionAttrChange(obj->model[2], 2, 2);
     Hu3DMotionAttrChange(obj->model[3], 2, 2);
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
     theBeatGoesOn_SequenceInit();
 }
 
@@ -775,21 +775,21 @@ void theBeatGoesOn_DrummerUpdate(omObjData *obj) {
         w->cursorOnF = 1;
         if (theBeatGoesOn_SequenceStep < 4 && cnt->noteTimer >= theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].len) {
             if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x8000) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 obj->work[0] = DRUMMER_PLAY_A;
                 w->aShownF[theBeatGoesOn_SequenceStep] = 1;
                 w->popF = 1;
                 w->popKind = 0x8000;
             } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x4000) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 obj->work[0] = DRUMMER_PLAY_B;
                 w->bShownF[theBeatGoesOn_SequenceStep] = 1;
                 w->popF = 1;
                 w->popKind = 0x4000;
             } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x2000) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 obj->work[0] = DRUMMER_PLAY_Z;
                 w->zShownF[theBeatGoesOn_SequenceStep] = 1;
@@ -802,7 +802,7 @@ void theBeatGoesOn_DrummerUpdate(omObjData *obj) {
             if (obj->work[0] != DRUMMER_IDLE) {
                 mdl = obj->model[0];
                 if (BG_ANIM_DONE(mdl)) {
-                    Hu3DMotionShiftSet(mdl, HmfModelData[obj->motion[0]].unk02, 10, 1, 2);
+                    Hu3DMotionShiftSet(mdl, HmfModelData[obj->motion[0]].motionNo, 10, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[0] = DRUMMER_IDLE;
                 }
@@ -826,17 +826,17 @@ void theBeatGoesOn_DrummerUpdate(omObjData *obj) {
             }
             cnt->noteTimer++;
         }
-        if (HmfModelData[obj->model[0]].unk40 == Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f) {
+        if (HmfModelData[obj->model[0]].motionTime == Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 / 2.0f) {
             if (obj->work[0] == DRUMMER_PLAY_A) {
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[1], 1.0f);
                 HuAudFXPlay(0x405);
             } else if (obj->work[0] == DRUMMER_PLAY_B) {
-                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[4]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[4]].motionNo, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[2], 1.0f);
                 HuAudFXPlay(0x406);
             } else if (obj->work[0] == DRUMMER_PLAY_Z) {
-                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[4]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[4]].motionNo, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[3], 1.0f);
                 HuAudFXPlay(0x407);
             }
@@ -986,7 +986,7 @@ void theBeatGoesOn_PlayerInit(omObjData *obj) {
     MotionRead(obj, 4, HuCharDataIdGet(chr, 0x57));
     MotionRead(obj, 5, HuCharDataIdGet(chr, 0x58));
     MotionRead(obj, 6, HuCharDataIdGet(chr, 0x1A));
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 0x1E, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 0x1E, 2);
     obj->work[1] = 0;
     obj->func = theBeatGoesOn_PlayerUpdate;
     theBeatGoesOn_PlayerNo++;
@@ -1119,7 +1119,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     btn = theBeatGoesOn_PlayerButtonGet(d);
                     if (obj->work[1] == 0 && (btn & 0xE000)) {
                         if ((u16)btn == 0x8000) {
-                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[5]].unk02, 0, 1, 2);
+                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[5]].motionNo, 0, 1, 2);
                             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             obj->work[1] = 5;
@@ -1137,7 +1137,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                                 w->popKind = 0x8000;
                             }
                         } else if ((u16)btn == 0x4000) {
-                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 1, 2);
+                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 1, 2);
                             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             obj->work[1] = 3;
@@ -1155,7 +1155,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                                 w->popKind = 0x4000;
                             }
                         } else if ((u16)btn == 0x2000) {
-                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].unk02, 0, 1, 2);
+                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].motionNo, 0, 1, 2);
                             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             obj->work[1] = 4;
@@ -1176,8 +1176,8 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     }
                 }
                 if (obj->work[1] == 5 || obj->work[1] == 3 || obj->work[1] == 4) {
-                    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
-                        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
+                    if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0f <= HmfModelData[obj->model[0]].motionTime) {
+                        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                         obj->work[1] = 0;
                     }
@@ -1198,8 +1198,8 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 break;
             case PLAYER_NOTE_DONE:
                 theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
-                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0f <= HmfModelData[obj->model[0]].motionTime) {
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[1] = 0;
                 }
@@ -1215,7 +1215,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                                 }
                             }
                         } else {
-                            if (obj->work[1] == 0 || !(HmfModelData[obj->model[0]].unk40 < Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f)) {
+                            if (obj->work[1] == 0 || !(HmfModelData[obj->model[0]].motionTime < Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0f)) {
                                 for (i = 0; i < 4; i++) {
                                     o = MgPlayerObjs[i];
                                     if (o->work[0] != PLAYER_OUT) {
@@ -1225,7 +1225,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                                         HuAudSeqStop();
                                     }
                                 }
-                                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[7]].unk02, 0, 1, 2);
+                                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[7]].motionNo, 0, 1, 2);
                                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                                 tm->timer = 0;
                                 theBeatGoesOn_SequenceStep = 0;
@@ -1241,7 +1241,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
             case PLAYER_MISS:
                 theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
                 MgPlayerEffectPlay(obj, 6, obj->trans.x, -50.0f, obj->trans.z + 50.0f, 90.0f, 0);
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 obj->work[1] = 2;
                 tm->timer = 0;
@@ -1250,17 +1250,17 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 obj->work[0] = PLAYER_WAIT_TORCHES;
                 break;
             case PLAYER_WAIT_TORCHES:
-                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0f <= HmfModelData[obj->model[0]].motionTime) {
                     Hu3DMotionAttrChange(obj->model[0], 2, 1);
-                } else if (HmfModelData[obj->model[0]].unk40 == 10.0f) {
+                } else if (HmfModelData[obj->model[0]].motionTime == 10.0f) {
                     Hu3DModelAttrChange(obj->model[3], 4, 4);
                     Hu3DModelAttrChange(obj->model[4], 4, 4);
                     Hu3DModelAttrChange(obj->model[5], 4, 4);
                     HuAudFXPlayPlayerChecked(0x40C, 0);
-                } else if (HmfModelData[obj->model[0]].unk40 == 20.0f) {
+                } else if (HmfModelData[obj->model[0]].motionTime == 20.0f) {
                     w->cursorOnF = 0;
                     theBeatGoesOn_BarClear();
-                } else if (HmfModelData[obj->model[0]].unk40 == 50.0f) {
+                } else if (HmfModelData[obj->model[0]].motionTime == 50.0f) {
                     theBeatGoesOn_DancerPose = DANCER_THROW;
                 }
                 theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
@@ -1293,7 +1293,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 }
                 theBeatGoesOn_HitFxUpdate(obj);
                 if (obj->trans.x == 0.0f) {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[6]].unk02, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[6]].motionNo, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     CharFXPlayPlayer(0x286, d->playerNo);
                     HuAudFXPlayPlayerChecked(0x409, 0);
@@ -1346,7 +1346,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     if (theBeatGoesOn_PlayersLeft >= 2 && !(HuAudStat & 2)) {
                         HuAudSeqPlay(0x40);
                     }
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[1] = 0;
                     tm->timer++;
@@ -1465,7 +1465,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                             break;
                     }
                     CharVoicePlay((chr << 16) | 0x2F);
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[1] = 1;
                     GwPlayer[d->playerNo].bonusCoin += 10;
@@ -1476,8 +1476,8 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
             case PLAYER_ALL_PASSED:
                 theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
                 if (obj->work[1] == 3 || obj->work[1] == 4 || obj->work[1] == 5) {
-                    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
-                        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
+                    if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0f <= HmfModelData[obj->model[0]].motionTime) {
+                        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                         Hu3DMotionTimeSet(obj->model[0], 0.0f);
                         obj->work[1] = 0;
@@ -1489,7 +1489,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 if (theBeatGoesOn_AllCheerF != 0 && tm->timer == 60) {
                     for (i = 0; i < 4; i++) {
                         if (MgPlayerObjs[i]->work[1] == 0) {
-                            Hu3DMotionShiftSet(MgPlayerObjs[i]->model[0], HmfModelData[MgPlayerObjs[i]->motion[9]].unk02, 0, 1, 2);
+                            Hu3DMotionShiftSet(MgPlayerObjs[i]->model[0], HmfModelData[MgPlayerObjs[i]->motion[9]].motionNo, 0, 1, 2);
                             Hu3DMotionSpeedSet(MgPlayerObjs[i]->model[0], 1.0f);
                             MgPlayerObjs[i]->work[1] = 2;
                         }
@@ -1502,7 +1502,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                     MgFlowStateSet(3);
                 } else {
                     if (tm->timer > 60) {
-                        if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                        if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0f <= HmfModelData[obj->model[0]].motionTime) {
                             Hu3DMotionAttrChange(obj->model[0], 2, 1);
                         }
                     }
@@ -1523,7 +1523,7 @@ void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
                 theBeatGoesOn_CameraPullBack(240.0f);
                 break;
             case PLAYER_CHEER:
-                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0f <= HmfModelData[obj->model[0]].motionTime) {
                     Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 }
                 break;
@@ -1615,7 +1615,7 @@ void theBeatGoesOn_NoteShow(u16 button) {
 void theBeatGoesOn_DrumHitUpdate(omObjData *obj, s8 *button) {
     BeatGoesOnObjData *data = obj->data;
 
-    if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f && obj->work[2] == 0) {
+    if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 / 2.0f && obj->work[2] == 0) {
         if (obj->work[0] == PLAYER_NOTE_DONE) {
             omVibrate(data->playerNo, 5, 0, 5);
         } else if (obj->work[0] == PLAYER_MISS) {
@@ -1624,7 +1624,7 @@ void theBeatGoesOn_DrumHitUpdate(omObjData *obj, s8 *button) {
         switch (*button) {
             case 1:
                 if (obj->work[1] == 5) {
-                    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[8]].unk02, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[8]].motionNo, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[3], 1.0f);
                     obj->work[2] = 1;
                     HuAudFXPlay(0x405);
@@ -1632,7 +1632,7 @@ void theBeatGoesOn_DrumHitUpdate(omObjData *obj, s8 *button) {
                 break;
             case 2:
                 if (obj->work[1] == 3) {
-                    Hu3DMotionShiftSet(obj->model[4], HmfModelData[obj->motion[8]].unk02, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[4], HmfModelData[obj->motion[8]].motionNo, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[4], 1.0f);
                     obj->work[2] = 1;
                     HuAudFXPlay(0x406);
@@ -1640,7 +1640,7 @@ void theBeatGoesOn_DrumHitUpdate(omObjData *obj, s8 *button) {
                 break;
             case 3:
                 if (obj->work[1] == 4) {
-                    Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[8]].unk02, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[8]].motionNo, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[5], 1.0f);
                     obj->work[2] = 1;
                     HuAudFXPlay(0x407);

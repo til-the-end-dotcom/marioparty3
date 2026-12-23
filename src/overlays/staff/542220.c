@@ -161,7 +161,7 @@ void staff_OvlEntry(void) {
     if (omovlevtno >= 0 && omovlevtno < 6) {
         staff_FireworkSetNo = omovlevtno;
     } else if (omovlevtno >= 6) {
-        staff_FireworkSetNo = GwStory.unk1;
+        staff_FireworkSetNo = GwStory.chr;
         staff_AfterStoryF = 1;
     }
     omAddPrcObj(staff_CreditsProc, 0x3F00, 0x1000, 0);
@@ -271,7 +271,7 @@ void staff_ModelListCreate(StaffModelDef *def, s16 *slot, s32 count) {
     for (i = 0; i < count; def++, i++, slot += 2) {
         model = slot[0] = ModelRead3(def->dataNum, def->attr);
         staff_ModelPlace(def, model);
-        slot[1] = HmfModelData[model].unk02;
+        slot[1] = HmfModelData[model].motionNo;
         if (slot[1] >= 0) {
             Hu3DMotionAttrChange(model, -1, def->motion);
         }

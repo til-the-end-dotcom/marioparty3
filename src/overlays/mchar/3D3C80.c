@@ -440,12 +440,12 @@ void mChar_Control(void) {
         }
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 0);
         other = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
-        other->unk02 = model->unk02;
-        other->unk40 = model->unk40;
-        other->unk03 = model->unk03;
-        other->unk4C = model->unk4C;
-        other->unk05 = model->unk05;
-        other->unk04 = model->unk04;
+        other->motionNo = model->motionNo;
+        other->motionTime = model->motionTime;
+        other->motionAttr = model->motionAttr;
+        other->nextMotionTime = model->nextMotionTime;
+        other->nextMotionAttr = model->nextMotionAttr;
+        other->nextMotionNo = model->nextMotionNo;
     }
     if (HuPadBtnDown[0] & 2) {
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
@@ -472,12 +472,12 @@ void mChar_Control(void) {
     if ((u16)ContBtnRep[1] & 0xC000) {
         model = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         if ((u16)ContBtnRep[1] & 0x4000) {
-            model->unk03 |= 4;
+            model->motionAttr |= 4;
         }
-        model->unk03 &= ~1;
-        model->unk40 = Hu3DMotionTimeNext(&Hu3DMotionData[model->unk02], model->unk03, model->unk40, model->unk48, 2.0f * model->unk44);
-        model->unk4C = Hu3DMotionTimeNext(&Hu3DMotionData[model->unk04], model->unk05, model->unk4C, model->unk54, 2.0f * model->unk50);
-        model->unk03 = (model->unk03 & ~4) | 1;
+        model->motionAttr &= ~1;
+        model->motionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->motionNo], model->motionAttr, model->motionTime, model->motionLength, 2.0f * model->motionSpeed);
+        model->nextMotionTime = Hu3DMotionTimeNext(&Hu3DMotionData[model->nextMotionNo], model->nextMotionAttr, model->nextMotionTime, model->nextMotionLength, 2.0f * model->unk50);
+        model->motionAttr = (model->motionAttr & ~4) | 1;
     }
     if (((u16)HuPadBtn[0] & 0x30) == 0x30) {
         mChar_ExitF = 1;
@@ -496,7 +496,7 @@ void mChar_Control(void) {
         print8(24, 198, mChar_PrintBuf);
         sprintf(mChar_PrintBuf, "ZOOM:  %3.3f", CZoom);
         print8(24, 206, mChar_PrintBuf);
-        sprintf(mChar_PrintBuf, "M_TIME:%d", (u16)(u32)model->unk40);
+        sprintf(mChar_PrintBuf, "M_TIME:%d", (u16)(u32)model->motionTime);
         print8(24, 214, mChar_PrintBuf);
     }
 }

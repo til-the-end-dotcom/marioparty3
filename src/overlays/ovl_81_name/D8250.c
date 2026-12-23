@@ -271,7 +271,7 @@ void sMBDPauseGuideMove(UnkMBGuideData *guide, s16 targetY) {
     s32 i;
     Object *obj;
     s16 step;
-    s16 y = guide->spriteGroup;
+    s16 y = guide->x;
 
     obj = guide->obj;
     obj->velocity.y = 4.0f;
@@ -279,7 +279,7 @@ void sMBDPauseGuideMove(UnkMBGuideData *guide, s16 targetY) {
     step = (targetY - y) / 14;
 
     for (i = 0; i < 14; i++) {
-        y = guide->spriteGroup;
+        y = guide->x;
         MBDGuidePosSet(guide, (y + step), 8);
         HuPrcVSleep();
     }
@@ -373,31 +373,31 @@ void MBDPauseMesMain(void) {
                 case 0x5102:
                     for (i = 0; i < 2; i++) {
                         if (GwPlayer[i].stat & 1) {
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5104), i);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5104), i);
                         } else {
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5103), i);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5103), i);
                         }
                     }
                     break;
 
                 case 0x5105:
                     if (system->show_minigame_explanations == 0) {
-                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5106), 0);
+                        HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5106), 0);
                     } else {
-                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5107), 0);
+                        HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5107), 0);
                     }
                     break;
 
                 case 0x5108:
                     switch (system->message_speed) {
                         case 0:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5109), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5109), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510A), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x510A), 0);
                             break;
                         case 2:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510B), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x510B), 0);
                             break;
                     }
                     break;
@@ -405,13 +405,13 @@ void MBDPauseMesMain(void) {
                 case 0x510C:
                     switch (system->save_mode) {
                         case 0:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510D), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x510D), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510E), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x510E), 0);
                             break;
                         case 2:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510F), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x510F), 0);
                             break;
                     }
                     break;
@@ -419,13 +419,13 @@ void MBDPauseMesMain(void) {
                 case 0x5121:
                     switch (system->walk_speed) {
                         case 0:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5122), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5122), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5123), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5123), 0);
                             break;
                         case 2:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5124), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5124), 0);
                             break;
                     }
                     break;
@@ -433,24 +433,24 @@ void MBDPauseMesMain(void) {
                 case 0x5127:
                     switch (system->show_com_minigames) {
                         case 0:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5128), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5128), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5129), 0);
+                            HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x5129), 0);
                             break;
                     }
                     break;
 
                 case 0x512C:
                     if (_CheckFlag(0x20) != 0) {
-                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x512B), 0);
+                        HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x512B), 0);
                     } else {
-                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x512A), 0);
+                        HuWinInsertMesSet(mbdGuideData->winId, MBDPauseMesNumGet(0x512A), 0);
                     }
                     break;
             }
 
-            MBDPauseDlgMesSet(mbdGuideData->amount, mes[prev]);
+            MBDPauseDlgMesSet(mbdGuideData->winId, mes[prev]);
         }
         HuPrcVSleep();
     }
@@ -635,14 +635,14 @@ static s32 MBDPauseOptionExec(s32 padNo) {
             HuPrcVSleep();
             mbdGuideData = MBDGuideCreate(0, 8);
             HuVecCopyXYZ(&mbdGuideData->obj->scale, 1.0f, 1.0f, 1.0f);
-            HuWinTabSet(mbdGuideData->amount, 0x2C);
+            HuWinTabSet(mbdGuideData->winId, 0x2C);
             MBDModelTempAllocFree(mbdGuideData->obj);
             Hu3DModelAttrChange(mbdGuideData->obj->omObj1->model[0], 0x8000, 0x8000);
             mbdGuideData->obj->flags |= 0x10;
             MBDGuidePosSet(mbdGuideData, 0x104, 8);
             sMBDPauseGuideMove(mbdGuideData, 0x69);
-            HuWinStyledPriSet(mbdGuideData->amount, 5);
-            HuWinStyledOpen(mbdGuideData->amount, 1);
+            HuWinStyledPriSet(mbdGuideData->winId, 5);
+            HuWinStyledOpen(mbdGuideData->winId, 1);
         }
 
         cursor = MBDSprSetCreate(1, 0);
@@ -774,7 +774,7 @@ static s32 MBDPauseOptionExec(s32 padNo) {
         case 0:
         case 1:
             if (mbdGuideData != NULL) {
-                HuWinStyledClose(mbdGuideData->amount, 1);
+                HuWinStyledClose(mbdGuideData->winId, 1);
                 sMBDPauseGuideMove(mbdGuideData, 0x104);
                 MBDGuideKill(mbdGuideData);
                 mbdGuideData = NULL;
@@ -1076,7 +1076,7 @@ static s32 MBDPausePadCfgExec(s32 padNo) {
     do {
         if (mess != 0x5112) {
             mess = 0x5112;
-            MBDPauseDlgMesSet(mbdGuideData->amount, 0x5112);
+            MBDPauseDlgMesSet(mbdGuideData->winId, 0x5112);
         }
         HuPrcVSleep();
 
@@ -1105,7 +1105,7 @@ static s32 MBDPausePadCfgExec(s32 padNo) {
                 HuPrcVSleep();
                 if (mess != 0x5113) {
                     mess = 0x5113;
-                    MBDPauseDlgMesSet(mbdGuideData->amount, 0x5113);
+                    MBDPauseDlgMesSet(mbdGuideData->winId, 0x5113);
                 }
 
                 if (ContBtnDown[padNo] & 0x200) {
@@ -1472,7 +1472,7 @@ void MBDPlayerModelCreate(s16 playerNo, u32 *motionList, s32 type) {
     }
 
     proc = omAddPrcObj(sMBDPlayerScaleProc, 0x5000, 0, 0);
-    player->unk_20 = proc;
+    player->scaleProc = proc;
     proc->user_data = player;
 }
 
@@ -1521,7 +1521,7 @@ void MBDPlayerModelKill(s16 playerNo) {
 
     player = MBDGetPlayerStruct((s32)playerNo);
     if (player->player_obj != NULL) {
-        proc = player->unk_20;
+        proc = player->scaleProc;
         if (proc != NULL) {
             omDelPrcObj((Process *)proc);
         }

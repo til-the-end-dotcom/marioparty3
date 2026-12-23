@@ -96,8 +96,8 @@ void toadstoolTitan_Init(void) {
     toadstoolTitan_FlowData.timerMode = 1;
     toadstoolTitan_FlowData.finishDelay = 60;
     toadstoolTitan_FlowData.closeDelay = 165;
-    toadstoolTitan_FlowData.unk04 = 0;
-    toadstoolTitan_FlowData.unk05 = 0;
+    toadstoolTitan_FlowData.newRecordF = 0;
+    toadstoolTitan_FlowData.gaugeType = 0;
     toadstoolTitan_FlowData.timeLimit = -1;
     MgFlowInit(&toadstoolTitan_FlowData);
 }
@@ -512,7 +512,7 @@ void toadstoolTitan_ObjectCreate(omObjData *obj) {
         obj->model[i + 26] = ModelRead3(0x1001F, 0x8BD);
         Hu3DModelScaleSet(obj->model[i + 26], 2.5f, 2.5f, 2.5f);
         Hu3DModelObjAllAttrChange(obj->model[i + 26], 0x70000000, 0x70000000);
-        TitanHmf(obj->model[i + 26])->unk44 = 1.55f;
+        TitanHmf(obj->model[i + 26])->motionSpeed = 1.55f;
     }
     // brick pieces and their shadows
     for (i = 0; i < 14; i++) {
@@ -822,7 +822,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                     n = (s8)hitNo - 1;
                     if (toadstoolTitan_BlockState[n] == 2) {
                         work->unk38 += 0.5;
-                        HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0E = HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0C;
+                        HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].blendTime = HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].blendLength;
                         toadstoolTitan_HitBlock = n;
                         for (j = 0; j < 9; j++) {
                             toadstoolTitan_BlockState[j] = toadstoolTitan_BlockState[j] != 0;
@@ -1210,10 +1210,10 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
         work->headBox = 0;
         if (toadstoolTitan_PlayerStateTbl[i] != 0 && toadstoolTitan_PlayerStateTbl[i] < 60) {
             MgPlayerMotionSet(toadstoolTitan_PlayerObj[i], 0x12);
-            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk40 = 0.0f;
-            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk44 = 0.0f;
+            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].motionTime = 0.0f;
+            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].motionSpeed = 0.0f;
             MgPlayerMotionUpdate(toadstoolTitan_PlayerObj[i]);
-            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0E = HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0C;
+            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].blendTime = HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].blendLength;
             MgPlayerSquashUpdate(toadstoolTitan_PlayerObj[i]);
             toadstoolTitan_PlayerObj[i]->trans.x += sindf(toadstoolTitan_PlayerObj[i]->rot.z) * -50.0f;
             toadstoolTitan_PlayerObj[i]->trans.y += cosdf(toadstoolTitan_PlayerObj[i]->rot.z) * 50.0f;
@@ -1456,8 +1456,8 @@ void toadstoolTitan_BackDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
     gSPDisplayList(gMainGfxPos++, toadstoolTitan_BackDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     spr = HuSprGet(espData[toadstoolTitan_SprIds[0]].unk04, 0);
-    img = &spr->unk_84->unk00[spr->unk_90];
-    gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+    img = &spr->res->images[spr->imageNo];
+    gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
     for (j = 0; j < 6; j++) {
         y = j * 40;
         y2 = y + 40.0f + ((j == 5) ? -0.75 : 1.0);
@@ -1474,7 +1474,7 @@ void toadstoolTitan_BackDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
             if (xh < 0 || yh < 0) {
                 continue;
             }
-            gDPLoadTextureTile(gMainGfxPos++, img->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 240, (s32)x, (s32)y, (s32)x2, (s32)y2, 0,
+            gDPLoadTextureTile(gMainGfxPos++, img->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 240, (s32)x, (s32)y, (s32)x2, (s32)y2, 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gSPScisTextureRectangle(gMainGfxPos++, xl, yl, xh, yh, G_TX_RENDERTILE, x * 32.0f, y * 32.0f, dsdx, dtdy);
         }
@@ -2162,8 +2162,8 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
     if ((toadstoolTitan_State != 0 || !(toadstoolTitan_StateTime >= 46 && toadstoolTitan_StateTime <= 54)) && ((toadstoolTitan_ItemState != 4 && toadstoolTitan_ItemState != 6) || toadstoolTitan_GiantPlayerNo != idx) && toadstoolTitan_PlayerStateTbl[idx] == 0) {
         MgPlayerMain(obj);
         toadstoolTitan_MotionTime[idx] = -1;
-    } else if (toadstoolTitan_MotionTime[idx] == -1 || toadstoolTitan_MotionTime[idx] > HmfModelData[obj->model[0]].unk40) {
-        toadstoolTitan_MotionTime[idx] = HmfModelData[obj->model[0]].unk40;
+    } else if (toadstoolTitan_MotionTime[idx] == -1 || toadstoolTitan_MotionTime[idx] > HmfModelData[obj->model[0]].motionTime) {
+        toadstoolTitan_MotionTime[idx] = HmfModelData[obj->model[0]].motionTime;
     } else {
         Hu3DMotionTimeSet(obj->model[0], toadstoolTitan_MotionTime[idx]);
     }

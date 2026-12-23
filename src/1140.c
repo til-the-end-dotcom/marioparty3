@@ -202,9 +202,9 @@ void HuSndHeaderConfigApply(AudioConfigView *cfg, s32 base) {
         p->unks4858[0] = cfg->unk26;
     }
     if (!(p->unk0 & 0x100)) {
-        p->unk2C = 0;
+        p->fxSettings = 0;
         if (cfg->unk1C != 0) {
-            p->unk2C = base + cfg->unk1C;
+            p->fxSettings = base + cfg->unk1C;
         }
     }
 }
@@ -223,21 +223,21 @@ s32 HuSndFxParamLoad(void) {
     s32 size;
     s32 n;
 
-    SndConfig.unk70 = SndConfig.unk74 = 0;
+    SndConfig.fxPresetNum = SndConfig.unk74 = 0;
     p->unk4 &= ~3;
     if (p->unk10 != NULL) {
         HuSndRomRead((s32)buf, (s32)p->unk10, 0x10, 0);
         if (buf[0] == 0x46584430) {
-            p->unk70 = ((u16 *)buf)[3];
+            p->fxPresetNum = ((u16 *)buf)[3];
         }
     }
     if (p->unk0 & 0x100) {
-        if (p->unk2C != 0) {
+        if (p->fxSettings != 0) {
             p->unk4 |= 3;
             return 0;
         }
-    } else if (p->unk2C != 0) {
-        src = p->unk2C;
+    } else if (p->fxSettings != 0) {
+        src = p->fxSettings;
         p->unk4 |= 1;
         goto load;
     }
@@ -256,11 +256,11 @@ load:
     buf[0] = ((u8 *)buf)[3];
     tmp = buf[0] << 5;
     size = tmp | 8;
-    if ((p->unk2C = (s32)HuSndAlloc(size)) == 0) {
+    if ((p->fxSettings = (s32)HuSndAlloc(size)) == 0) {
         return 2;
     }
-    HuSndRomRead(p->unk2C, src, size, 0);
-    ((s32 *)p->unk2C)[0] = ((u8 *)p->unk2C)[3];
+    HuSndRomRead(p->fxSettings, src, size, 0);
+    ((s32 *)p->fxSettings)[0] = ((u8 *)p->fxSettings)[3];
     return 0;
 }
 
@@ -604,7 +604,7 @@ void HuSndConfigCopy(str800D5298 *dst) {
 
 // Returns the number of reverb presets read from the FXD0 data.
 s16 HuSndFxPresetNumGet(void) {
-    return HuSndConfigGet()->unk70;
+    return HuSndConfigGet()->fxPresetNum;
 }
 
 // Returns the constant 0x660104.

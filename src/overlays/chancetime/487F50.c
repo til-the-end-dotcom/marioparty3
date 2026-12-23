@@ -212,10 +212,10 @@ void chancetime_ReelsProc(void) {
     HuSprAttrSet(group, 0, 0x8000);
     HuSprResSet(group, 0, anim, 0);
     chancetime_frameSprite = sprite = HuSprGet(group, 0);
-    chancetime_frameImage = sprite->unk_84->unk08;
-    chancetime_framePalette = sprite->unk_84->unk0C;
-    chancetime_frameSize.w = sprite->unk_84->unk14;
-    chancetime_frameSize.h = sprite->unk_84->unk16;
+    chancetime_frameImage = sprite->res->firstPixels;
+    chancetime_framePalette = sprite->res->palette;
+    chancetime_frameSize.w = sprite->res->width;
+    chancetime_frameSize.h = sprite->res->height;
     chancetime_frameDrawModel = Hu3DHookFuncCreate(0, chancetime_DrawMachineFrame, 2);
     Hu3DModelCameraSet(chancetime_frameDrawModel, 1);
 

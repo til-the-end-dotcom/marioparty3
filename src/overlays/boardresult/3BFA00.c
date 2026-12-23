@@ -241,15 +241,15 @@ void boardResult_SetBurstPicture(s16 model, u32 file) {
     grp = HuSprGrpCreate(1, 0);
     HuSprResSet(grp, 0, spr, 0);
     sp = HuSprGet(grp, 0);
-    pix = ((BoardResultImage *)sp->unk_84->unk00)->data;
-    w = ((BoardResultImage *)sp->unk_84->unk00)->w;
-    h = ((BoardResultImage *)sp->unk_84->unk00)->h;
+    pix = ((BoardResultImage *)sp->res->images)->data;
+    w = ((BoardResultImage *)sp->res->images)->w;
+    h = ((BoardResultImage *)sp->res->images)->h;
     for (i = 0, n = 0; i < w * h; i++) {
         if (*pix++ == 0xFFFF) {
             n++;
         }
     }
-    pix = ((BoardResultImage *)sp->unk_84->unk00)->data;
+    pix = ((BoardResultImage *)sp->res->images)->data;
     bc = (BoardResultEmitter *)HmfModelData[model].unkBC;
     cnt = HmfModelData[model].hmf->unk1A;
     p = bc->particles;

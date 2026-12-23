@@ -130,7 +130,7 @@ void chancetime_PlayerTurnToCamera(omObjData *obj) {
         chancetime_playerYaw = 0.0f;
         chancetime_entering = 0;
         chancetime_playerReady = done;
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 30, 2);
         Hu3DModelScaleSet(obj->model[3], 0.2f, 0.2f, 0.2f);
         Hu3DMotionAttrChange(obj->model[3], 2, 0);
         Hu3DMotionAttrChange(obj->model[3], 1, 1);
@@ -219,7 +219,7 @@ void chancetime_PlayerHitBlock(omObjData *obj) {
         }
         HuPrcVSleep();
     } while (TRUE);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 20, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].motionNo, 0, 20, 0);
     hit = 0;
     Hu3DMotionSpeedSet(obj->model[1], 3.0f);
     do {
@@ -237,7 +237,7 @@ void chancetime_PlayerHitBlock(omObjData *obj) {
         }
         HuPrcVSleep();
     } while (frame >= 0.0f);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 20, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].motionNo, 0, 20, 0);
     Hu3DMotionSpeedSet(obj->model[1], 3.0f);
     do {
         frame = Hu3DMotionShiftTimeGet(obj->model[1]);
@@ -246,7 +246,7 @@ void chancetime_PlayerHitBlock(omObjData *obj) {
     zero = 0.0f;
     Hu3DModelPosSet(obj->model[1], 180.0f, zero, -50.0f);
     Hu3DModelPosSet(obj->model[3], 180.0f, 220.0f, zero);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 20, 2);
     Hu3DMotionSpeedSet(obj->model[1], 1.0f);
     chancetime_hitDone = 1;
     chancetime_playerFunc = chancetime_PlayerIdle;
@@ -261,11 +261,11 @@ void chancetime_PlayerCheer(void) {
     HuAudFXPlay(0x502);
     CharFXPlay(0x274, GwPlayer[chancetime_playerOrder[0]].chr);
     HuCharTexAnimStart(obj->model[1], 2, GwPlayer[chancetime_playerOrder[0]].chr, chancetime_happyFaceAnim);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 30, 0);
     HuPrcSleep(30);
     do {
-        frame = HmfModelData[obj->model[1]].unk40;
-        end = Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02;
+        frame = HmfModelData[obj->model[1]].motionTime;
+        end = Hu3DMotionData[HmfModelData[obj->model[1]].motionNo].unk02;
         HuPrcVSleep();
     } while (frame < end);
 }
@@ -279,11 +279,11 @@ void chancetime_PlayerNeutralReact(void) {
     HuAudFXPlay(0x503);
     CharFXPlay(0x26B, GwPlayer[chancetime_playerOrder[0]].chr);
     HuCharTexAnimStart(obj->model[1], 2, GwPlayer[chancetime_playerOrder[0]].chr, chancetime_otherFaceAnim);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 30, 0);
     HuPrcSleep(30);
     do {
-        frame = HmfModelData[obj->model[1]].unk40;
-        end = Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02;
+        frame = HmfModelData[obj->model[1]].motionTime;
+        end = Hu3DMotionData[HmfModelData[obj->model[1]].motionNo].unk02;
         HuPrcVSleep();
     } while (frame < end);
 }
@@ -297,11 +297,11 @@ void chancetime_PlayerSad(void) {
     HuAudFXPlay(0x503);
     CharFXPlay(0x26B, GwPlayer[chancetime_playerOrder[0]].chr);
     HuCharTexAnimStart(obj->model[1], 2, GwPlayer[chancetime_playerOrder[0]].chr, chancetime_otherFaceAnim);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 30, 0);
     HuPrcSleep(30);
     do {
-        frame = HmfModelData[obj->model[1]].unk40;
-        end = Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02;
+        frame = HmfModelData[obj->model[1]].motionTime;
+        end = Hu3DMotionData[HmfModelData[obj->model[1]].motionNo].unk02;
         HuPrcVSleep();
     } while (frame < end);
 }

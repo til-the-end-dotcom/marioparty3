@@ -886,8 +886,8 @@ void pumpPumpAway_PumpAnimUpdate(omObjData *obj) {
     PumpPumpAwayPump *slot = &pumpPumpAway_Pump[obj->work[0]];
     PumpPumpAwayPlayer *player = &pumpPumpAway_Player[slot->player];
 
-    Hu3DMotionTimeSet(obj->model[0], HmfModelData[player->obj->model[0]].unk40);
-    if (player->pushNext != 0 && HmfModelData[obj->model[0]].unk40 <= 6.0f) {
+    Hu3DMotionTimeSet(obj->model[0], HmfModelData[player->obj->model[0]].motionTime);
+    if (player->pushNext != 0 && HmfModelData[obj->model[0]].motionTime <= 6.0f) {
         if (slot->timer != 0) {
             slot->timer--;
             return;
@@ -1017,7 +1017,7 @@ void pumpPumpAway_TankFillUpdate(omObjData *obj) {
             }
             break;
         case 1:
-            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 tank->step = 0;
@@ -1034,13 +1034,13 @@ void pumpPumpAway_TankStopUpdate(omObjData *obj) {
     PumpPumpAwayTank *tank = &pumpPumpAway_Tank[obj->work[0]];
 
     if (tank->step == 2) {
-        if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+        if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             tank->step = 3;
         }
     } else if (tank->step != 3) {
-        if (HmfModelData[obj->model[0]].unk40 != 0.0f) {
-            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+        if (HmfModelData[obj->model[0]].motionTime != 0.0f) {
+            if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                 Hu3DMotionAttrChange(obj->model[0], 2, 0);
                 tank->step = 2;
@@ -1436,7 +1436,7 @@ void pumpPumpAway_ParachuteSwingUpdate(omObjData *obj) {
             parachute->state = 3;
             break;
         case 3:
-            if (HmfModelData[obj->model[0]].unk40 >= 16.0f && pumpPumpAway_ParachuteSoundPlayed == 0) {
+            if (HmfModelData[obj->model[0]].motionTime >= 16.0f && pumpPumpAway_ParachuteSoundPlayed == 0) {
                 snd = HuAudFXPlay(0x363);
                 if (slot->obj->work[0] != 0) {
                     HuAudFXPanSet(snd, 0x60);
@@ -1646,16 +1646,16 @@ void pumpPumpAway_RocketEngineUpdate(omObjData *obj) {
             }
             break;
         case 2:
-            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2);
+                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2);
                 Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->engineLevel]);
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 slot->engineStep = 3;
             }
             break;
         case 3:
-            if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
+            if (HmfModelData[obj->model[0]].motionTime <= 2.0f) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 slot->engineStep = 0;
@@ -1670,16 +1670,16 @@ void pumpPumpAway_RocketSettleUpdate(omObjData *obj) {
 
     switch (slot->engineStep) {
         case 2:
-            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2);
+                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2);
                 Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->engineLevel]);
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 slot->engineStep = 3;
             }
             break;
         case 3:
-            if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
+            if (HmfModelData[obj->model[0]].motionTime <= 2.0f) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionAttrChange(obj->model[0], 4, 0);
@@ -2110,7 +2110,7 @@ void pumpPumpAway_ComPumpInput(omObjData *obj) {
 // Read a player's pump strokes and add to their fuel.
 void pumpPumpAway_PlayerPumpInput(omObjData *obj) {
     PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
-    f32 frame = HmfModelData[obj->model[0]].unk40;
+    f32 frame = HmfModelData[obj->model[0]].motionTime;
     s16 snd;
 
     if (player->pushNext != 0) {
@@ -2138,7 +2138,7 @@ void pumpPumpAway_PlayerPumpInput(omObjData *obj) {
             player->strokeFrame = frame;
         }
     } else {
-        if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+        if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
             if (player->fuel >= 6) {
                 player->fuel *= 0.97;
             }
@@ -2152,7 +2152,7 @@ void pumpPumpAway_PlayerPumpInput(omObjData *obj) {
             } else {
                 HuAudFXPanSet(snd, 0x20);
             }
-            if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+            if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
                 player->strokeFuel = (frame - player->strokeFrame) * 0.17;
             } else {
                 player->strokeFuel = (frame - player->strokeFrame) * 0.01;
@@ -2177,13 +2177,13 @@ void pumpPumpAway_PlayerPumpMotion(omObjData *obj) {
             Hu3DMotionAttrChange(obj->model[0], 4, 0);
         }
     } else if (player->pushNext != 0) {
-        if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
+        if (HmfModelData[obj->model[0]].motionTime <= 2.0f) {
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
         }
     } else {
         s16 model = obj->model[0];
 
-        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 - 2 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 - 2 <= HmfModelData[model].motionTime) {
             Hu3DMotionAttrChange(model, 1, 1);
         }
     }
@@ -2216,7 +2216,7 @@ void pumpPumpAway_PlayerTurnUpdate(omObjData *obj) {
             }
             obj->rot.y = 180.0f;
         case 1:
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 20, 2);
             slot->motionStep = 0;
             slot->motionSet = 0;
             break;
@@ -2230,7 +2230,7 @@ void pumpPumpAway_PlayerFlightUpdate(omObjData *obj) {
     PumpPumpAwayRocket *second;
 
     if (pumpPumpAway_Rocket[obj->work[1]].state == 99 && player->motionSet == 0) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].motionNo, 0, 30, 2);
         player->motionStep = 4;
         player->motionSet = 1;
     }
@@ -2300,7 +2300,7 @@ void pumpPumpAway_PlayerResultTurn(omObjData *obj) {
             angle = PP_WRAP360(obj->rot.y + 180.0f);
             if (angle >= 180.0f) {
                 obj->rot.y = 0.0f;
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 20, 2);
                 player->motionStep = 0;
                 player->motionSet = 9;
             }

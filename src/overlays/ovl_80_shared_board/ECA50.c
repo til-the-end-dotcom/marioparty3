@@ -161,8 +161,8 @@ Object *MBModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadowS
         Hu3DMotionAttrChange(mdlIdx, 2, 2);
         Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
-        if (HmfModelData[mdlIdx].unk02 != 0xFF) {
-            object->unk44 = MBMotionLock(HmfModelData[mdlIdx].unk02);
+        if (HmfModelData[mdlIdx].motionNo != 0xFF) {
+            object->unk44 = MBMotionLock(HmfModelData[mdlIdx].motionNo);
         }
 
         work = HuMemMemoryAllocTemp(sizeof(UnkObj));
@@ -320,8 +320,8 @@ Object *MBModelLinkCreate(Object *src) {
         Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
-        if (HmfModelData[mdlIdx].unk02 != 0xFF) {
-            object->unk44 = sMBMotionLink(HmfModelData[mdlIdx].unk02);
+        if (HmfModelData[mdlIdx].motionNo != 0xFF) {
+            object->unk44 = sMBMotionLink(HmfModelData[mdlIdx].motionNo);
         }
 
         work = HuMemMemoryAllocTemp(sizeof(UnkObj));
@@ -481,7 +481,7 @@ void MBMotionShiftSet(Object* object, s16 motionNo, s32 start, s32 blendTime, u1
 u16 MBMotionCheck(Object* object) {
     u16 ret = 0;
     
-    if (HmfModelData[object->omObj1->model[0]].unk40 == Hu3DMotionData[HmfModelData[object->omObj1->model[0]].unk02].unk02) {
+    if (HmfModelData[object->omObj1->model[0]].motionTime == Hu3DMotionData[HmfModelData[object->omObj1->model[0]].motionNo].unk02) {
         ret = 1;
     }
     return ret;
@@ -492,7 +492,7 @@ u16 MBMotionStartCheck(Object* object) {
     u16 ret;
 
     ret = 0;
-    if (HmfModelData[object->omObj1->model[0]].unk40 == 0.0f) {
+    if (HmfModelData[object->omObj1->model[0]].motionTime == 0.0f) {
         ret = 1;
     }
     return ret;

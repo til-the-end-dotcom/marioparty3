@@ -308,7 +308,7 @@ void m201_UpdateFisher(omObjData *obj) {
     f32 r;
     f32 dist;
 
-    flags = obj->unk10;
+    flags = obj->signals;
     data = obj->data;
     pad = GwPlayer[data->playerNo].pad;
     if (GwPlayer[data->playerNo].stat & 1) { // Computer player.
@@ -442,15 +442,15 @@ void m201_UpdateFisher(omObjData *obj) {
             break;
         case FISHER_FLYING: // Lure in the air: wait for it to land.
             if (flags & SIGNAL_HIT) {
-                obj->unk10 &= ~SIGNAL_HIT;
-                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_REEL]].unk02, 0, 6, 2);
+                obj->signals &= ~SIGNAL_HIT;
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_REEL]].motionNo, 0, 6, 2);
                 obj->work[0] = FISHER_REEL;
             }
             break;
         case FISHER_REEL: // Reeling in: the fisher can still turn, which moves the rod tip.
             lureWork = data->lure->data;
             if (flags & SIGNAL_DONE) { // The lure is back at the rod.
-                obj->unk10 &= ~SIGNAL_DONE;
+                obj->signals &= ~SIGNAL_DONE;
                 if (data->lure->work[1] == 1) { // Something was caught.
                     omSetObjFlagBit((s32)lureWork->caughtFish, SIGNAL_DONE);
                     obj->work[0] = FISHER_LAND;
@@ -500,7 +500,7 @@ void m201_UpdateFisher(omObjData *obj) {
             }
             break;
         case FISHER_LAND: // Landing a catch: wait for the animation to end.
-            if (Hu3DMotionData[HmfModelData[obj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[obj->model[FISHER_MODEL_BODY]].unk40) {
+            if (Hu3DMotionData[HmfModelData[obj->model[FISHER_MODEL_BODY]].motionNo].unk02 <= HmfModelData[obj->model[FISHER_MODEL_BODY]].motionTime) {
                 obj->work[0] = FISHER_WAIT;
                 Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
                 Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
@@ -790,9 +790,9 @@ void m201_UpdateFish(omObjData *obj) {
         stickX = 0;
         button = 0;
     }
-    flags = obj->unk10;
+    flags = obj->signals;
     if (flags & SIGNAL_HIT) { // Just hooked.
-        obj->unk10 = flags & ~SIGNAL_HIT;
+        obj->signals = flags & ~SIGNAL_HIT;
         obj->work[0] = FISH_HOOKED;
         data->comTimer = 0;
         data->comButton = 0;
@@ -859,7 +859,7 @@ void m201_UpdateFish(omObjData *obj) {
             break;
         case FISH_HOOKED: // On the hook.
             if (flags & SIGNAL_DONE) { // Pulled all the way in: count the catch.
-                obj->unk10 &= ~SIGNAL_DONE;
+                obj->signals &= ~SIGNAL_DONE;
                 obj->work[0] = FISH_THROWN;
                 m201_caughtCount++;
                 data->thrownAngle = atan2df(obj->trans.x - m201_fisherObj->trans.x, obj->trans.z - m201_fisherObj->trans.z) + 180.0f;
@@ -1178,7 +1178,7 @@ void m201_ExecIntro(omObjData *obj) {
         case 3:
             m201_cameraObj->work[1] = 1;
             if (m201_cameraObj->work[0] == 0) {
-                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_IDLE]].unk02, 0, 30, 3);
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_IDLE]].motionNo, 0, 30, 3);
                 omDelObj(m201_cameraObj);
                 m201_cameraObj = NULL;
                 omDelObj(m201_introObj);
@@ -1216,7 +1216,7 @@ void m201_ExecFisherWin(omObjData *obj) {
                 HuParticleEmitterTimerSet(effect, 0x10);
             }
             obj->work[1] = 2;
-            Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].unk02, 0, 6, 2);
+            Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].motionNo, 0, 6, 2);
             break;
         case 2: // Turn the fisher to face the camera.
             m201_fisherTurn = -m201_fisherObj->rot.y;
@@ -1244,7 +1244,7 @@ void m201_ExecFisherWin(omObjData *obj) {
             }
             if (fabs(m201_fisherObj->rot.y) < 0.0001f) {
                 m201_fisherObj->rot.y = 0.0f;
-                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_FACE_CAMERA]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_FACE_CAMERA]].motionNo, 0, 6, 2);
                 obj->work[1] = 3;
             }
             break;
@@ -1258,7 +1258,7 @@ void m201_ExecFisherWin(omObjData *obj) {
             if (m201_cameraObj->work[0] == 0) {
                 data = m201_fisherObj->data;
                 HuCharTexAnimStart(m201_fisherObj->model[FISHER_MODEL_BODY], 2, GwPlayer[data->playerNo].chr, m201_fisherObj->model[5]);
-                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_WIN]].unk02, 0, 8, 0);
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_WIN]].motionNo, 0, 8, 0);
                 CharVoicePlay(CharModelFileTbl[GwPlayer[data->playerNo].chr][0] | 0x2F);
                 omDelObj(m201_cameraObj);
                 m201_winners[0] = data->playerNo;
@@ -1377,7 +1377,7 @@ void m201_ExecFishWin(omObjData *obj) {
             }
             obj->work[1] = 5;
             Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY],
-                               HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].unk02, 0, 6, 2);
+                               HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].motionNo, 0, 6, 2);
             break;
         case 5: // Turn the fisher to face the camera.
             a = -m201_fisherObj->rot.y;
@@ -1406,12 +1406,12 @@ void m201_ExecFishWin(omObjData *obj) {
             if (fabs(m201_fisherObj->rot.y) < 0.0001f) {
                 HuAudFXPlay(GwPlayer[data->playerNo].chr + 0x287);
                 Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY],
-                                   HmfModelData[m201_fisherObj->motion[FISHER_MOTION_LOSE]].unk02, 0, 6, 0);
+                                   HmfModelData[m201_fisherObj->motion[FISHER_MOTION_LOSE]].motionNo, 0, 6, 0);
                 obj->work[1] = 6;
             }
             break;
         case 6: // Record the winners, start their jumps and frame them with the camera.
-            if (Hu3DMotionData[HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk40) {
+            if (Hu3DMotionData[HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].motionNo].unk02 <= HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].motionTime) {
                 min[1] = min[0] = 10000.0f;
                 max[1] = max[0] = -10000.0f;
                 for (i = 0; i < FISH_COUNT; i++) {
@@ -1535,7 +1535,7 @@ void m201_UpdateSplash(omObjData *obj) {
     if (work->parent != NULL) {
         omSetTra(obj, work->parent->trans.x + work->offset.x, work->parent->trans.y + work->offset.y, work->parent->trans.z + work->offset.z);
     }
-    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+    if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
         Hu3DModelAttrChange(obj->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
         m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);
@@ -1552,7 +1552,7 @@ void m201_UpdateDashTrail(omObjData *obj) {
         omSetTra(obj, target->trans.x + work->offset.x, target->trans.y + work->offset.y, target->trans.z + work->offset.z);
     }
     model = obj->model[0];
-    if (HmfModelData[model].unk40 >= Hu3DMotionData[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].motionTime >= Hu3DMotionData[HmfModelData[model].motionNo].unk02) {
         Hu3DModelAttrChange(model, MODEL_HIDDEN, MODEL_HIDDEN);
         m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);

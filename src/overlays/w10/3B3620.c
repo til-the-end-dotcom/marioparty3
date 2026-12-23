@@ -742,7 +742,7 @@ void w10_GuideMove(UnkMBGuideData *guide, s16 x) {
     s32 i;
     Object *obj;
     s16 step;
-    s16 curX = guide->spriteGroup;
+    s16 curX = guide->x;
 
     obj = guide->obj;
     obj->velocity.y = 4.0f;
@@ -750,7 +750,7 @@ void w10_GuideMove(UnkMBGuideData *guide, s16 x) {
     step = (x - curX) / 14;
 
     for (i = 0; i < 14; i++) {
-        curX = guide->spriteGroup;
+        curX = guide->x;
         MBGuidePosSet(guide, (curX + step), 0);
         HuPrcVSleep();
     }
@@ -1084,7 +1084,7 @@ void w10_PopupProc(void) {
     HuAudFXPlay(0x115);
     MBMotionSet(m1, -1, 4);
     Hu3DMotionSpeedSet(m1->omObj1->model[0], 1.2f);
-    Hu3DMotionTimeSet(m1->omObj1->model[0], Hu3DMotionData[HmfModelData[m1->omObj1->model[0]].unk02].unk02);
+    Hu3DMotionTimeSet(m1->omObj1->model[0], Hu3DMotionData[HmfModelData[m1->omObj1->model[0]].motionNo].unk02);
     while (!MBMotionStartCheck(m1)) {
         HuPrcVSleep();
     }
@@ -1539,13 +1539,13 @@ void w10_TutorialProc(void) {
     GwSystem.boardData.halfWordBytes[0] = 0;
     w10_PlayerComSet();
     w10_Guide = MBGuideCreate(0, 0);
-    HuWinMesPalSet(w10_Guide->amount, 4, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(w10_Guide->winId, 4, 0, 0xB0, 0xC0);
     HuVecCopyXYZ(&w10_Guide->obj->scale, 1.1f, 1.1f, 1.1f);
     w10_Guide->obj->coords.x -= 1.0f;
     w10_Guide->obj->coords.y -= 2.0f;
     MBGuideFaceCreate(w10_Guide->obj, 2, 0xF, w10_GuideFaceStartId);
     MBGuidePosSet(w10_Guide, 0x42, 0);
-    HuWinAttrChange(w10_Guide->amount, 0x40, 0x40);
+    HuWinAttrChange(w10_Guide->winId, 0x40, 0x40);
     w10_PlayerColorReset();
     w10_StatusColorUpdate();
     HuPrcSleep(3);
@@ -1774,7 +1774,7 @@ void w10_TutorialProc(void) {
         HuAudFXPlay(0x115);
         MBMotionSet(m1, -1, 4);
         Hu3DMotionSpeedSet(m1->omObj1->model[0], 1.2f);
-        Hu3DMotionTimeSet(m1->omObj1->model[0], Hu3DMotionData[HmfModelData[m1->omObj1->model[0]].unk02].unk02);
+        Hu3DMotionTimeSet(m1->omObj1->model[0], Hu3DMotionData[HmfModelData[m1->omObj1->model[0]].motionNo].unk02);
         while (!MBMotionStartCheck(m1)) {
             HuPrcVSleep();
         }
@@ -1882,7 +1882,7 @@ void w10_TutorialProc(void) {
         HuAudFXPlay(0x126);
         MBMotionSet(m2, -1, 4);
         Hu3DMotionSpeedSet(m2->omObj1->model[0], 1.2f);
-        Hu3DMotionTimeSet(m2->omObj1->model[0], Hu3DMotionData[HmfModelData[m2->omObj1->model[0]].unk02].unk02);
+        Hu3DMotionTimeSet(m2->omObj1->model[0], Hu3DMotionData[HmfModelData[m2->omObj1->model[0]].motionNo].unk02);
         while (!MBMotionStartCheck(m2)) {
             HuPrcVSleep();
         }

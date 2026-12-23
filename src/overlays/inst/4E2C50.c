@@ -147,8 +147,8 @@ void inst_GoombaIdle(void);
 void inst_GoombaLand(omObjData *obj) {
     s16 model = obj->model[0];
 
-    if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40 + 15.0f) {
-        Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+    if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime + 15.0f) {
+        Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 30, 2);
         inst_OpenWindow();
         inst_goombaFunc = (void (*)(omObjData *))inst_GoombaIdle;
     }

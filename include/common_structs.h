@@ -41,26 +41,26 @@ typedef struct UnkDiceRelated {
     /* 0x02 */ s8         predecidedRollValue[DICE_TOTAL];   // forced roll values, indexed by unk_08
     /* 0x05 */ s8         rollValue[DICE_TOTAL];   // rolled values, indexed by unk_08
     /* 0x08 */ s8         rollValueIdx;      // current roll index (0-2)
-    /* 0x09 */ s8         unk_09;
-    /* 0x0A */ s8         unk_0A;      // dice mode; 5 = blank face
-    /* 0x0B */ s8         unk_0B;
-    /* 0x0C */ s8         unk_0C;
+    /* 0x09 */ s8         nextType;
+    /* 0x0A */ s8         type;      // dice mode; 5 = blank face
+    /* 0x0B */ s8         keepSprF;
+    /* 0x0C */ s8         animUseNum;
     /* 0x0D */ s8         unk_0D;
     /* 0x0E */ s16        sprites[DICE_TOTAL];   // sprite groups, indexed by unk_08
-    /* 0x14 */ s16        unk_14;
-    /* 0x16 */ s16        unk_16;      // model/anim handle, -1 = none
+    /* 0x14 */ s16        numAnim;
+    /* 0x16 */ s16        modelId;      // model/anim handle, -1 = none
     /* 0x18 */ s16        unk_18;      // model/anim handle, -1 = none
-    /* 0x1A */ s16        unk_1A[6];   // sub-handles, -1 = none
+    /* 0x1A */ s16        faceAnim[6];   // sub-handles, -1 = none
     /* 0x26 */ s16        unk_26;      // handle, -1 = none
-    /* 0x28 */ s16        unk28;      // sound handle, -1 = none
-    /* 0x2A */ s16        unk2A;
-    /* 0x2C */ void      *unk_2C;      // DataRead blob
+    /* 0x28 */ s16        sfxId;      // sound handle, -1 = none
+    /* 0x2A */ s16        sfxPauseF;
+    /* 0x2C */ void      *faceData;      // DataRead blob
     /* 0x30 */ void      *unk_30;      // DataRead blob
-    /* 0x34 */ omObjData *dice;
+    /* 0x34 */ omObjData *blockObj;
     /* 0x38 */ omObjData *unk_38;
-    /* 0x3C */ omObjData *omObj;
-    /* 0x40 */ f32 unk40;                           /* inferred */
-    /* 0x44 */ f32 unk44;                           /* inferred */
+    /* 0x3C */ omObjData *numObj;
+    /* 0x40 */ f32 explodeTime;                           /* inferred */
+    /* 0x44 */ f32 explodeScale;                           /* inferred */
     /* 0x48 */ f32 unk48;                           /* inferred */
 } UnkDiceRelated;               /* size = 0x4C */
 
@@ -117,7 +117,7 @@ typedef struct str800D5298 {
     s32 unk18; // audio ram size?
     s32 unks1C24[3];
     s32 unk28;
-    s32 unk2C;
+    s32 fxSettings;
     s32 unks3040[4];
     s32 unk40;
     s32 unk44;
@@ -130,7 +130,7 @@ typedef struct str800D5298 {
     s32 unk64;
     s32 unk68;
     s32 unk6C;
-    s16 unk70;
+    s16 fxPresetNum;
     s16 unk72;
     s16 unk74;
 } str800D5298;

@@ -105,7 +105,7 @@ void merryGoChomp_SetMotion(omObjData *obj, u16 motion, s16 attr) {
 
 // Blends into one of an object's motions.
 void merryGoChomp_BlendMotion(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
 }
 
 // Step of at most max toward a point, and the heading there.
@@ -192,12 +192,12 @@ void merryGoChomp_DrawBackground(Gfx **gfxp, s32 unused1, s32 unused2) {
     gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, 255);
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gfx++, merryGoChomp_BackImage->unk0C);
+    gDPLoadTLUT_pal256(gfx++, merryGoChomp_BackImage->palette);
     i = 0;
     y = 180;
     x = 0;
     for (; i < 0x3C; i += 4) {
-        gDPLoadTextureTile(gfx++, merryGoChomp_BackImage->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
+        gDPLoadTextureTile(gfx++, merryGoChomp_BackImage->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 320 << 2, 4 << 2);
         gSPTextureRectangle(gfx++, x << 2, (y + i) << 2, (x + 320) << 2, (y + i + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -1329,7 +1329,7 @@ void merryGoChomp_UpdateChomp(omObjData *obj) {
                     obj->trans.z = cosdf(obj->rot.y) * 60.0f;
                 }
                 mdl = obj->model[0];
-                if ((u8)((s32)HmfModelData[mdl].unk40 - 25) < 5) {
+                if ((u8)((s32)HmfModelData[mdl].motionTime - 25) < 5) {
                     Hu3DMotionSpeedSet(mdl, 0.0f);
                 }
                 if (chomp->step == 10) {
@@ -1393,7 +1393,7 @@ void merryGoChomp_UpdateChomp(omObjData *obj) {
                     obj->trans.z = cosdf(obj->rot.y) * 60.0f;
                 }
                 mdl = obj->model[0];
-                if ((u8)((s32)HmfModelData[mdl].unk40 - 25) < 5) {
+                if ((u8)((s32)HmfModelData[mdl].motionTime - 25) < 5) {
                     Hu3DMotionSpeedSet(mdl, 0.0f);
                 }
                 if (chomp->step == 10) {

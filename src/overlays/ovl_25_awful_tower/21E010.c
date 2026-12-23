@@ -178,8 +178,8 @@ void awfulTower_Init(void) {
     awfulTower_FlowData.timerMode = 1;
     awfulTower_FlowData.finishDelay = 75;
     awfulTower_FlowData.closeDelay = 165;
-    awfulTower_FlowData.unk04 = 0;
-    awfulTower_FlowData.unk05 = 0;
+    awfulTower_FlowData.newRecordF = 0;
+    awfulTower_FlowData.gaugeType = 0;
     awfulTower_FlowData.timeLimit = -1;
     MgFlowInit(&awfulTower_FlowData);
     for (i = 0; i < 4; i++) {
@@ -387,7 +387,7 @@ void awfulTower_Main(void) {
                 Hu3DModelCameraSet(awfulTower_PlayerObj[awfulTower_Winner]->model[9], awfulTower_ViewMaskLow[awfulTower_Winner][0]);
                 Hu3DModelAttrChange(awfulTower_PlayerObj[awfulTower_Winner]->model[0], 4, 4);
                 Hu3DModelAttrChange(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 4, 0);
-                Hu3DMotionTimeSet(awfulTower_PlayerObj[awfulTower_Winner]->model[9], HmfModelData[awfulTower_PlayerObj[awfulTower_Winner]->model[0]].unk40);
+                Hu3DMotionTimeSet(awfulTower_PlayerObj[awfulTower_Winner]->model[9], HmfModelData[awfulTower_PlayerObj[awfulTower_Winner]->model[0]].motionTime);
                 Hu3DMotionAttrChange(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 2, 2);
                 HmfModelData[awfulTower_PlayerObj[awfulTower_Winner]->model[9]].pos.x = awfulTower_PlayerObj[awfulTower_Winner]->trans.x;
                 HmfModelData[awfulTower_PlayerObj[awfulTower_Winner]->model[9]].pos.y = awfulTower_PlayerObj[awfulTower_Winner]->trans.y;
@@ -774,20 +774,20 @@ void awfulTower_BackDraw(void) {
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     for (i = 3; i >= 0; i--) {
         spr = HuSprGet(espData[awfulTower_SprIds[order[i]]].unk04, 0);
-        img = &spr->unk_84->unk00[spr->unk_90];
+        img = &spr->res->images[spr->imageNo];
         for (j = 0; j < 9; j++) {
             top = j * 16;
             bot = (top + 17 > 130) ? 130 : top + 17;
             if (i != 0) {
-                gDPLoadTextureTile(gMainGfxPos++, (u8 *)img->unk00 + top * 114, G_IM_FMT_CI, G_IM_SIZ_8b, 114, 131,
+                gDPLoadTextureTile(gMainGfxPos++, (u8 *)img->pixels + top * 114, G_IM_FMT_CI, G_IM_SIZ_8b, 114, 131,
                                    0, 0, 114, bot - top, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-                gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+                gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
             } else {
-                gDPLoadTextureTile_4b(gMainGfxPos++, (u8 *)img->unk00 + top * 57, G_IM_FMT_CI, 114, 131,
+                gDPLoadTextureTile_4b(gMainGfxPos++, (u8 *)img->pixels + top * 57, G_IM_FMT_CI, 114, 131,
                                       0, 0, 114, bot - top, 0, G_TX_NOMIRROR | G_TX_CLAMP,
                                       G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
             }
             for (k = 0; k < 4; k++) {
                 p = drawOrder[k];
@@ -1204,8 +1204,8 @@ void awfulTower_PlayerMain(omObjData *obj) {
             awfulTower_ShotActiveF[lane] = 0.0f;
         }
     }
-    if (HmfModelData[obj->model[6]].unk40 >= 10.0f) {
-        HmfModelData[obj->model[6]].unk40 = 0.0f;
+    if (HmfModelData[obj->model[6]].motionTime >= 10.0f) {
+        HmfModelData[obj->model[6]].motionTime = 0.0f;
         Hu3DModelAttrChange(obj->model[6], 4, 4);
     }
     if (entry->cpuLevel != -1 || (awfulTower_Winner == lane && awfulTower_State == 3 && awfulTower_StateTime >= 50)) {

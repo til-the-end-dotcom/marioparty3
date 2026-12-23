@@ -1741,7 +1741,7 @@ s16 msetup_CpuLevelSelect(s32 data) {
     Hu3DModelPosSet(mdl, 0.0f, -300.0f, -280.0f);
     Hu3DMotionAttrChange(mdl, 1, 1);
     if (_CheckFlag(0x2D)) {
-        Hu3DMotionTimeSet(mdl, Hu3DMotionData[HmfModelData[mdl].unk02].unk02);
+        Hu3DMotionTimeSet(mdl, Hu3DMotionData[HmfModelData[mdl].motionNo].unk02);
         mode = 4;
     } else {
         Hu3DMotionTimeSet(mdl, 0.0f);

@@ -480,7 +480,7 @@ void etchNCatch_UpdatePlayer(omObjData *obj) {
     etchNCatch_CurPen->x = screen[0];
     etchNCatch_CurPen->y = screen[1];
     if (MgFlowStateGet() == 2) {
-        if (etchNCatch_CurPen->drawSeOnF == 0 && (work->flags & 4) && HmfModelData[obj->model[0]].unk40 == 0.0f) {
+        if (etchNCatch_CurPen->drawSeOnF == 0 && (work->flags & 4) && HmfModelData[obj->model[0]].motionTime == 0.0f) {
             etchNCatch_CurPen->drawSe = CharFXPlayPlayer(0x37F, work->player);
             if (etchNCatch_CurPen->color == 8) {
                 HuAudFXPanSet(etchNCatch_CurPen->drawSe, 0x20);
@@ -1273,7 +1273,7 @@ void etchNCatch_InitToad(omObjData *obj) {
     work->riseSpeed = 0.0f;
     MotionRead(obj, 2, file | 8);
     MotionRead(obj, 3, file);
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
     switch (work->side) {
         case 0:
             obj->trans.x = etchNCatch_DropSpots[0].x;
@@ -1381,7 +1381,7 @@ void etchNCatch_UpdateToad(omObjData *obj) {
                     HuAudFXPanSet(HuAudFXPlay(0x37E), 0x5F);
                 }
                 toad->scale = 1.0f;
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 toad->timer = 0;
                 toad->burstDist = 0;
@@ -1412,7 +1412,7 @@ void etchNCatch_UpdateToad(omObjData *obj) {
                     Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
                 }
             }
-            if (toad->timer >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f - 2.0f) {
+            if (toad->timer >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 / 2.0f - 2.0f) {
                 Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 obj->work[0] = 8;
                 toad->timer = 0;
@@ -1867,11 +1867,11 @@ void etchNCatch_InitCanvas(omObjData *obj) {
     etchNCatch_FillFronts[0] = HuMemAlloc(4000);
     etchNCatch_FillFronts[1] = HuMemAlloc(4000);
     sprite = HuSprGet(etchNCatch_CanvasGroup, 0);
-    pixel = *(u8 **)sprite->unk_84->unk00;
+    pixel = *(u8 **)sprite->res->images;
     etchNCatch_Canvas = (s32)pixel;
-    palette = (u16 *)sprite->unk_84->unk0C;
-    etchNCatch_CanvasWidth = sprite->unk_84->unk14;
-    etchNCatch_CanvasHeight = sprite->unk_84->unk16;
+    palette = (u16 *)sprite->res->palette;
+    etchNCatch_CanvasWidth = sprite->res->width;
+    etchNCatch_CanvasHeight = sprite->res->height;
     palette[0] = 0;
     palette[1] = 0xF801;
     palette[2] = 0xFC21;

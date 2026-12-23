@@ -308,7 +308,7 @@ void swingNSwipe_MainPlay(omObjData *obj) {
         swingNSwipe_DustState = 1;
         swingNSwipe_PlayerScript = 0;
         swingNSwipe_RunnerState = 0;
-        HmfModelData[swingNSwipe_PlayerObj->model[0]].unk06 = 0xFF;
+        HmfModelData[swingNSwipe_PlayerObj->model[0]].layerMotionNo = 0xFF;
         MgPlayerMotionSet(swingNSwipe_PlayerObj, 0);
         for (i = 0; i < 5; i++) {
             swingNSwipe_RunnerMotion[i] = 0;
@@ -440,7 +440,7 @@ void swingNSwipe_PlayerUpdate(omObjData *obj) {
 
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
-    if (swingNSwipe_Walking == 1 && HmfModelData[obj->model[0]].unk40 == 0.0f) {
+    if (swingNSwipe_Walking == 1 && HmfModelData[obj->model[0]].motionTime == 0.0f) {
         CharFXPlay(0x1F, GwPlayer[swingNSwipe_PlayerNo].chr);
     }
     MgPlayerMotionUpdate(obj);
@@ -520,7 +520,7 @@ void swingNSwipe_PlayerScriptUpdate(void) {
                 break;
             case 7:
             case 10:
-                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 == HmfModelData[obj->model[0]].motionTime) {
                     swingNSwipe_ScriptStep++;
                 }
                 break;
@@ -540,7 +540,7 @@ void swingNSwipe_PlayerScriptUpdate(void) {
                 swingNSwipe_ReturnStart.z = obj->trans.z;
                 swingNSwipe_ReturnTime = 1;
                 swingNSwipe_HopSpeed = -1.47f;
-                HmfModelData[obj->model[0]].unk06 = 0xFF;
+                HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
                 MgPlayerMotionSet(obj, 1);
                 swingNSwipe_ScriptStep++;
                 break;
@@ -712,7 +712,7 @@ void swingNSwipe_PlayerControl(void) {
             HuAudFXPlay(0x4F8);
             swingNSwipe_SwingSounded = 1;
         }
-        if (swingNSwipe_SwingTime >= 7 && HmfModelData[obj->model[0]].unk40 == 16.0f) {
+        if (swingNSwipe_SwingTime >= 7 && HmfModelData[obj->model[0]].motionTime == 16.0f) {
             swingNSwipe_SwingTime = 0;
             swingNSwipe_HammerX = cosdf(obj->rot.y - 90.0f) * 100.0f + obj->trans.x;
             swingNSwipe_HammerZ = obj->trans.z - sindf(obj->rot.y - 90.0f) * 100.0f;
@@ -735,7 +735,7 @@ void swingNSwipe_PlayerControl(void) {
         } else {
             swingNSwipe_SwingTime++;
         }
-        if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40 && swingNSwipe_SwingTime >= 7) {
+        if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 == HmfModelData[obj->model[0]].motionTime && swingNSwipe_SwingTime >= 7) {
             swingNSwipe_Swinging = 0;
             swingNSwipe_SwingTime = 0;
             swingNSwipe_SwingSounded = 0;
@@ -760,7 +760,7 @@ void swingNSwipe_PlayerControl(void) {
     }
     if ((moveX != 0.0f) | (moveY != 0.0f)) {
         if (swingNSwipe_Swinging == 0) {
-            if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+            if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
                 CharFXPlay(0x1F, GwPlayer[swingNSwipe_PlayerNo].chr);
             }
             Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
@@ -797,7 +797,7 @@ void swingNSwipe_RunnersCreate(omObjData *obj) {
     swingNSwipe_RunnerMotionFile[3] = swingNSwipe_MotionLoad(0xA010B);
     swingNSwipe_RunnerMotionFile[4] = swingNSwipe_MotionLoad(0xA010C);
     for (i = 0; i < 5; i++) {
-        Hu3DMotionShiftSet(swingNSwipe_Runner[i].model, HmfModelData[swingNSwipe_RunnerMotionFile[0]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(swingNSwipe_Runner[i].model, HmfModelData[swingNSwipe_RunnerMotionFile[0]].motionNo, 0, 30, 2);
     }
     swingNSwipe_RunnerState = 0;
     obj->func = swingNSwipe_RunnersUpdate;
@@ -815,7 +815,7 @@ void swingNSwipe_RunnersUpdate(omObjData *obj) {
                 case 1:
                 case 3:
                 case 4:
-                    Hu3DMotionShiftSet(swingNSwipe_Runner[i].model, HmfModelData[swingNSwipe_RunnerMotionFile[swingNSwipe_RunnerMotionShown[i]]].unk02, 0, 30, 2);
+                    Hu3DMotionShiftSet(swingNSwipe_Runner[i].model, HmfModelData[swingNSwipe_RunnerMotionFile[swingNSwipe_RunnerMotionShown[i]]].motionNo, 0, 30, 2);
                     break;
                 case 2:
                     Hu3DMotionCopy(swingNSwipe_Runner[i].model, swingNSwipe_RunnerMotionFile[swingNSwipe_RunnerMotionShown[i]]);
@@ -1339,7 +1339,7 @@ void swingNSwipe_BoxesShow(void) {
                 for (i = 0; i < 5; i++) {
                     Hu3DMotionSpeedSet(swingNSwipe_Box[i].model, -1.0f);
                 }
-                if (HmfModelData[swingNSwipe_Box[0].model].unk40 <= 0.0f) {
+                if (HmfModelData[swingNSwipe_Box[0].model].motionTime <= 0.0f) {
                     for (i = 0; i < 5; i++) {
                         Hu3DMotionSpeedSet(swingNSwipe_Box[i].model, 0.0f);
                         Hu3DMotionTimeSet(swingNSwipe_Box[i].model, 0.0f);
@@ -1415,7 +1415,7 @@ void swingNSwipe_BoxOpen(void) {
                 swingNSwipe_OpenStep++;
                 break;
             case 1:
-                if (Hu3DMotionData[HmfModelData[swingNSwipe_Box[box].model].unk02].unk02 == HmfModelData[swingNSwipe_Box[box].model].unk40) {
+                if (Hu3DMotionData[HmfModelData[swingNSwipe_Box[box].model].motionNo].unk02 == HmfModelData[swingNSwipe_Box[box].model].motionTime) {
                     HuAudFXPlay(0x4F3);
                     HuParticleFlagSet(swingNSwipe_Sparkle.model, 1, 1);
                     HuParticleEmitterParamSet(swingNSwipe_Sparkle.model, 5.0f, 20.0f, 10.0f);
@@ -1528,7 +1528,7 @@ void swingNSwipe_EffectsUpdate(omObjData *obj) {
         swingNSwipe_SmokeState = 2;
     }
     if (swingNSwipe_SmokeState == 2) {
-        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Smoke[0]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Smoke[0]].unk40) {
+        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Smoke[0]].motionNo].unk02 == HmfModelData[(s16)swingNSwipe_Smoke[0]].motionTime) {
             for (i = 0; i < 5; i++) {
                 if (i != (s16)swingNSwipe_HitRunner) {
                     Hu3DModelCameraSet(swingNSwipe_Smoke[i], 0);
@@ -1551,7 +1551,7 @@ void swingNSwipe_EffectsUpdate(omObjData *obj) {
         swingNSwipe_SparkleState = 2;
     } else if (swingNSwipe_SparkleState == 2) {
         i = swingNSwipe_HitRunner;
-        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Smoke[i]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Smoke[i]].unk40) {
+        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Smoke[i]].motionNo].unk02 == HmfModelData[(s16)swingNSwipe_Smoke[i]].motionTime) {
             Hu3DModelCameraSet(swingNSwipe_Smoke[i], 0);
         }
     }
@@ -1563,7 +1563,7 @@ void swingNSwipe_EffectsUpdate(omObjData *obj) {
         swingNSwipe_DustState = 2;
     }
     if (swingNSwipe_DustState == 2) {
-        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Effect[0]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Effect[0]].unk40) {
+        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Effect[0]].motionNo].unk02 == HmfModelData[(s16)swingNSwipe_Effect[0]].motionTime) {
             Hu3DModelCameraSet(swingNSwipe_Effect[0], 0);
         }
     }
@@ -1575,7 +1575,7 @@ void swingNSwipe_EffectsUpdate(omObjData *obj) {
         swingNSwipe_StarState = 2;
     }
     if (swingNSwipe_StarState == 2) {
-        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Effect[1]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Effect[1]].unk40) {
+        if (Hu3DMotionData[HmfModelData[(s16)swingNSwipe_Effect[1]].motionNo].unk02 == HmfModelData[(s16)swingNSwipe_Effect[1]].motionTime) {
             Hu3DModelCameraSet(swingNSwipe_Effect[1], 0);
         }
     }

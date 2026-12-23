@@ -255,7 +255,7 @@ void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo) {
     }
 
     proc = omAddPrcObj(sMBPlayerScaleProc, 0x5000, 0, 0);
-    player->unk_20 = proc;
+    player->scaleProc = proc;
     proc->user_data = player;
 }
 
@@ -285,8 +285,8 @@ void MBPlayerModelKill(s16 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     if (player->player_obj != NULL) {
-        if (player->unk_20 != NULL) {
-            omDelPrcObj(player->unk_20);
+        if (player->scaleProc != NULL) {
+            omDelPrcObj(player->scaleProc);
         }
         MBModelKill(player->player_obj);
         player->player_obj = NULL;

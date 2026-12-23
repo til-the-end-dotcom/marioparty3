@@ -1262,7 +1262,7 @@ void msetup_HookScreenPosGet(s16 mdl, char *name, Vec2f *out) {
     f32 mtx[4][4];
     Vec pos;
 
-    Hu3DMotionObjMtxGet(mdl, HmfModelData[mdl].unk40, name, mtx);
+    Hu3DMotionObjMtxGet(mdl, HmfModelData[mdl].motionTime, name, mtx);
     msetup_HookPosGet(mdl, &pos, mtx);
     Hu3DCam3DToScreen(0, &pos, out);
 }

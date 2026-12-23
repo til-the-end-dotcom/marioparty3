@@ -105,7 +105,7 @@ void GameBootProc(void) {
     HuAudConfig.unk0 = 0x70418F;
     HuAudConfig.unk10 = audio_fxd0_ROM_START;
     HuAudConfig.unk28 = 1;
-    HuAudConfig.unk2C = 0;
+    HuAudConfig.fxSettings = 0;
     HuAudConfig.unk14 = (void *)0x802E0000;
     HuAudConfig.unk18 = 0x80000;
     HuAudConfig.unk5C = 0x6E;

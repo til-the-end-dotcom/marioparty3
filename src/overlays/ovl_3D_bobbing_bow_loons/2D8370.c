@@ -294,7 +294,7 @@ void bobbingBowLoons_PlayerDraw(omObjData *obj) {
 void bobbingBowLoons_PlayerCheerStart(void) {
     u8 chr = GwPlayer[bobbingBowLoons_PlayerNo].chr;
 
-    Hu3DMotionShiftSet(bobbingBowLoons_PlayerObj->model[0], HmfModelData[bobbingBowLoons_PlayerObj->motion[1]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(bobbingBowLoons_PlayerObj->model[0], HmfModelData[bobbingBowLoons_PlayerObj->motion[1]].motionNo, 0, 10, 0);
     HuCharTexAnimStart(bobbingBowLoons_PlayerObj->model[0], 1, bobbingBowLoons_FaceIds[chr * 2], bobbingBowLoons_FaceHappy);
     CharVoicePlay((bobbingBowLoons_CharDirs[chr] << 16) | 0x6F);
 }
@@ -305,7 +305,7 @@ void bobbingBowLoons_PlayerFallStart(void) {
 
     Hu3DModelAttrChange(bobbingBowLoons_PlayerObj->model[0], 4, 4);
     Hu3DModelAttrChange(bobbingBowLoons_PlayerObj->model[3], 4, 0);
-    Hu3DMotionShiftSet(bobbingBowLoons_PlayerObj->model[3], HmfModelData[bobbingBowLoons_PlayerObj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(bobbingBowLoons_PlayerObj->model[3], HmfModelData[bobbingBowLoons_PlayerObj->motion[2]].motionNo, 0, 10, 0);
     Hu3DMotionAttrChange(bobbingBowLoons_PlayerObj->model[3], 2, 2);
     Hu3DModelObjReplace(bobbingBowLoons_PlayerObj->model[3], bobbingBowLoons_BoneNames[chr], bobbingBowLoons_PlayerObj->model[0], bobbingBowLoons_BoneNames[chr]);
     bobbingBowLoons_FallEffectStart();
@@ -419,7 +419,7 @@ void bobbingBowLoons_Main(omObjData *obj) {
             if (MgFlowTimeGet() == 1) {
                 HuAudSeqPlay(0x44);
             }
-            if (HmfModelData[bobbingBowLoons_PlayerObj->model[0]].unk40 == hitFrames[GwPlayer[bobbingBowLoons_PlayerNo].chr]) {
+            if (HmfModelData[bobbingBowLoons_PlayerObj->model[0]].motionTime == hitFrames[GwPlayer[bobbingBowLoons_PlayerNo].chr]) {
                 HuAudFXPlay(0x4DA);
             }
             if (MgFlowTimeGet() == 15) {
@@ -1153,7 +1153,7 @@ void bobbingBowLoons_BurstMain(omObjData *obj) {
     for (i = 1; i < 5; i++) {
         Hu3DModelPosSet(obj->model[i], pos->x[i], pos->y[i], pos->z[i]);
     }
-    if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+    if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
         for (i = 0; i < 5; i++) {
             Hu3DModelAttrChange(obj->model[i], 4, 4);
         }
@@ -1220,7 +1220,7 @@ void bobbingBowLoons_BabyBowserDraw(omObjData *obj) {
 
     omSetTra(obj, 370.0f, work[0], -70.0f);
     model = obj->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x45);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "c162_000-atama", 0x4C, 0x45);
     part = Hu3DModelObjGroupGet(model, "c162_000-atama");
     part[4] = work[1];
     part[13] = work[1];

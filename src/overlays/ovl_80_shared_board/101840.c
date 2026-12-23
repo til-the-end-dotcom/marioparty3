@@ -306,8 +306,8 @@ void MBMotionEndShiftInit(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbUnusedSlotTbl); i++) {
-        mbUnusedSlotTbl[i].unk_04 = NULL;
-        mbUnusedSlotTbl[i].unk_08 = NULL;
+        mbUnusedSlotTbl[i].object = NULL;
+        mbUnusedSlotTbl[i].obj = NULL;
     }
 }
 
@@ -318,9 +318,9 @@ void MBMotionEndShiftClose(void) {
 
     for (i = 0; i < ARRAY_COUNT(mbUnusedSlotTbl); i++) {
         slot = &mbUnusedSlotTbl[i];
-        if (slot->unk_08 != NULL) {
-            omDelObj(slot->unk_08);
-            slot->unk_08 = NULL;
+        if (slot->obj != NULL) {
+            omDelObj(slot->obj);
+            slot->obj = NULL;
         }
     }
 }
@@ -330,11 +330,11 @@ static void sMBMotionEndShiftMain(omObjData *obj) {
     UnkBoard *slot;
 
     slot = &mbUnusedSlotTbl[obj->work[0]];
-    if (HmfModelData[slot->unk_04->omObj1->model[0]].unk40 ==
-        Hu3DMotionData[HmfModelData[slot->unk_04->omObj1->model[0]].unk02].unk02) {
-        MBMotionShiftSet(slot->unk_04, slot->unk_00, 0, 0xA, slot->unk_02);
-        slot->unk_04 = NULL;
-        slot->unk_08 = NULL;
+    if (HmfModelData[slot->object->omObj1->model[0]].motionTime ==
+        Hu3DMotionData[HmfModelData[slot->object->omObj1->model[0]].motionNo].unk02) {
+        MBMotionShiftSet(slot->object, slot->motionNo, 0, 0xA, slot->attr);
+        slot->object = NULL;
+        slot->obj = NULL;
         omDelObj(obj);
     }
 }
@@ -348,18 +348,18 @@ u32 MBMotionEndShiftSet(Object *object, s16 motionNo, s16 attr) {
 
     for (i = 0; i < ARRAY_COUNT(mbUnusedSlotTbl); i++) {
         slot = &mbUnusedSlotTbl[i];
-        if (slot->unk_08 == NULL) {
+        if (slot->obj == NULL) {
             break;
         }
     }
 
     if (i != ARRAY_COUNT(mbUnusedSlotTbl)) {
         obj = omAddObj(0x2000, 0, 0, -1, sMBMotionEndShiftMain);
-        slot->unk_08 = obj;
+        slot->obj = obj;
         obj->work[0] = i;
-        slot->unk_04 = object;
-        slot->unk_00 = motionNo;
-        slot->unk_02 = attr;
+        slot->object = object;
+        slot->motionNo = motionNo;
+        slot->attr = attr;
         slotNo = i;
     } else {
         slotNo = -1;
@@ -727,7 +727,7 @@ static void sMBPauseGuideMove(UnkMBGuideData* guide, s16 x) {
     s32 i;
     Object* object;
     s16 step;
-    s16 curX = guide->spriteGroup;
+    s16 curX = guide->x;
     
     object = guide->obj;
     object->velocity.y = 4.0f;
@@ -735,7 +735,7 @@ static void sMBPauseGuideMove(UnkMBGuideData* guide, s16 x) {
     step = (x - curX) / 14;
 
     for (i = 0; i < 14; i++) {
-        curX = guide->spriteGroup;
+        curX = guide->x;
         MBGuidePosSet(guide, (curX + step), 8);
         HuPrcVSleep();        
     }
@@ -824,31 +824,31 @@ static void MBPauseMesMain(void) {
             case 0x5101:
                 for (i = 0; i < 4; i++) {
                     if (GwPlayer[i].stat & 1) {
-                        HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5104), i);
+                        HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5104), i);
                     } else {
-                        HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5103), i);
+                        HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5103), i);
                     }
                 }
                 break;
 
             case 0x5105:
                 if (system->show_minigame_explanations == 0) {
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5106), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5106), 0);
                 } else {
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5107), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5107), 0);
                 }
                 break;
 
             case 0x5108:
                 switch (system->message_speed) {
                 case 0:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5109), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5109), 0);
                     break;
                 case 1:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x510A), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x510A), 0);
                     break;
                 case 2:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x510B), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x510B), 0);
                     break;
                 }
                 break;
@@ -856,13 +856,13 @@ static void MBPauseMesMain(void) {
             case 0x510C:
                 switch (system->save_mode) {
                 case 0:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x510D), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x510D), 0);
                     break;
                 case 1:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x510E), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x510E), 0);
                     break;
                 case 2:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x510F), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x510F), 0);
                     break;
                 }
                 break;
@@ -870,13 +870,13 @@ static void MBPauseMesMain(void) {
             case 0x5121:
                 switch (system->walk_speed) {
                 case 0:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5122), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5122), 0);
                     break;
                 case 1:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5123), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5123), 0);
                     break;
                 case 2:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5124), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5124), 0);
                     break;
                 }
                 break;
@@ -884,24 +884,24 @@ static void MBPauseMesMain(void) {
             case 0x5127:
                 switch (system->show_com_minigames) {
                 case 0:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5128), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5128), 0);
                     break;
                 case 1:
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x5129), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x5129), 0);
                     break;
                 }
                 break;
 
             case 0x512C:
                 if (_CheckFlag(0x20) != 0) {
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x512B), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x512B), 0);
                 } else {
-                    HuWinInsertMesSet(mbPauseGuide->amount, MBPauseMesNumGet(0x512A), 0);
+                    HuWinInsertMesSet(mbPauseGuide->winId, MBPauseMesNumGet(0x512A), 0);
                 }
                 break;
             }
 
-            MBPauseDlgMesSet(mbPauseGuide->amount, mes[prevChoice]);
+            MBPauseDlgMesSet(mbPauseGuide->winId, mes[prevChoice]);
         }
         HuPrcVSleep();
     }
@@ -1084,14 +1084,14 @@ static s32 MBPauseOptionExec(s32 padNo) {
         if (mbPauseGuide == NULL) {
             HuPrcVSleep();
             mbPauseGuide = MBGuideCreate(0, 8);
-            HuWinTabSet(mbPauseGuide->amount, 0x2D);
+            HuWinTabSet(mbPauseGuide->winId, 0x2D);
             MBModelTempAllocFree(mbPauseGuide->obj);
             Hu3DModelAttrChange(mbPauseGuide->obj->omObj1->model[0], 0x8000, 0x8000);
             mbPauseGuide->obj->flags |= 0x10;
             MBGuidePosSet(mbPauseGuide, 0x104, 8);
             sMBPauseGuideMove(mbPauseGuide, 0x69);
-            HuWinStyledPriSet(mbPauseGuide->amount, 5);
-            HuWinStyledOpen(mbPauseGuide->amount, 1);
+            HuWinStyledPriSet(mbPauseGuide->winId, 5);
+            HuWinStyledOpen(mbPauseGuide->winId, 1);
         }
     
         cursor = MBSprSetCreate(1, 0);
@@ -1223,7 +1223,7 @@ static s32 MBPauseOptionExec(s32 padNo) {
     case 0:
     case 1:
         if (mbPauseGuide != NULL) {
-            HuWinStyledClose(mbPauseGuide->amount, 1);
+            HuWinStyledClose(mbPauseGuide->winId, 1);
             sMBPauseGuideMove(mbPauseGuide, 0x104);
             MBGuideKill(mbPauseGuide);
             mbPauseGuide = NULL;
@@ -1522,7 +1522,7 @@ static s32 MBPausePadCfgExec(s32 padNo) {
     do {
         if (mess != 0x5112) {
             mess = 0x5112;
-            MBPauseDlgMesSet(mbPauseGuide->amount, 0x5112);
+            MBPauseDlgMesSet(mbPauseGuide->winId, 0x5112);
         }
         HuPrcVSleep();
 
@@ -1547,7 +1547,7 @@ static s32 MBPausePadCfgExec(s32 padNo) {
                 HuPrcVSleep();
                 if (mess != 0x5113) {
                     mess = 0x5113;
-                    MBPauseDlgMesSet(mbPauseGuide->amount, 0x5113);
+                    MBPauseDlgMesSet(mbPauseGuide->winId, 0x5113);
                 }
 
                 if (ContBtnDown[padNo] & 0x200) {

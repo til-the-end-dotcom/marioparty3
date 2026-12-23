@@ -182,7 +182,7 @@ void pipeCleaners_UpdateHitEffect(omObjData *obj) {
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             *state = 2;
-        } else if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+        } else if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
             *state = 0;
@@ -357,11 +357,11 @@ void pipeCleaners_SetMotion(omObjData *obj, s32 mot) {
     u8 attr;
 
     if (mot == 0) {
-        attr = HmfModelData[obj->motion[0] & 0x3FFF].unk02;
+        attr = HmfModelData[obj->motion[0] & 0x3FFF].motionNo;
         Hu3DMotionOverlaySet(obj->model[0], attr, 2);
     } else {
         Hu3DMotionCopy(obj->model[0], obj->motion[mot]);
-        HmfModelData[obj->model[0]].unk06 = 0xFF;
+        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
     }
 }
 
@@ -504,7 +504,7 @@ void pipeCleaners_UpdateSwing(omObjData *obj) {
     f32 time;
 
     target = &pipeCleaners_Targets[obj->work[0] * 4 + (player->state - 1)];
-    time = HmfModelData[obj->model[0]].unk40;
+    time = HmfModelData[obj->model[0]].motionTime;
     if (time == 16.0f) {
         if (target->state != 0 && target->state != 4) {
             target->nextState = 4;
@@ -518,7 +518,7 @@ void pipeCleaners_UpdateSwing(omObjData *obj) {
                 omVibrate(obj->work[0], 10, 0, 10);
             }
         }
-    } else if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+    } else if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
         pipeCleaners_SetMotion(obj, 0);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -531,7 +531,7 @@ void pipeCleaners_UpdateSwing(omObjData *obj) {
 void pipeCleaners_UpdateWinPose(omObjData *obj) {
     s16 model = obj->model[0];
 
-    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02 - 2) {
+    if (HmfModelData[model].motionTime == Hu3DMotionData[HmfModelData[model].motionNo].unk02 - 2) {
         Hu3DMotionAttrChange(model, 1, 1);
     }
 }
@@ -540,7 +540,7 @@ void pipeCleaners_UpdateWinPose(omObjData *obj) {
 void pipeCleaners_UpdateLosePose(omObjData *obj) {
     s16 model = obj->model[0];
 
-    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02 - 2) {
+    if (HmfModelData[model].motionTime == Hu3DMotionData[HmfModelData[model].motionNo].unk02 - 2) {
         Hu3DMotionAttrChange(model, 1, 1);
     }
 }

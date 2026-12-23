@@ -585,10 +585,10 @@ void mstory4_PlayerProcWaluigi(void) {
     mstory4_CastWaluigi[0].obj = obj;
     mstory4_CastWaluigi[0].flags = 0;
     mstory4_CastWaluigi[0].voiceOn = 0;
-    chr = GwStory.unk1;
+    chr = GwStory.chr;
     obj->model[1] = ModelRead3(CharModelFileTbl[chr][0] | CharModelFileTbl[chr][2], 0x2A9);
     obj->model[2] = Hu3DModelLink(mstory4_StageModelWaluigi);
-    if (GwStory.unk1 == 5) {
+    if (GwStory.chr == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
     }
     obj->model[3] = ModelRead3(0x1D000A, 0x2B9);
@@ -614,7 +614,7 @@ void mstory4_PlayerProcWaluigi(void) {
     mstory4_PlayerFaceAnimsWaluigi[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
     mstory4_PlayerFaceAnimsWaluigi[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
     Hu3DModelDynamicFree(obj->model[1]);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigi[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory4_PlayerFaceAnimsWaluigi[0]);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -710,24 +710,24 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     obj1 = mstory4_TumbleCastWaluigi[2].obj;
     model = obj->model[1];
     HuPrcSleep(50);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
     mstory4_ObjRotToXYZ(obj, 0.0f, 110.0f, 0.0f, 10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[7]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[7]].motionNo, 0, 10, 0);
     HuPrcSleep(10);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0x4000);
     Hu3DModelHookSet(obj->model[3], model, "item_hook");
     Hu3DModelAttrChange(obj->model[3], 4, 0);
     mstory4_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[6]].motionNo, 0, 10, 0);
     mstory4_MotionEndWait(model);
     while (!(mstory4_TumbleCastWaluigi[3].flags & 1)) {
         HuPrcVSleep();
     }
     Hu3DModelAttrChange(mstory4_TumbleCastWaluigi[3].obj->model[1], 4, 4);
     Hu3DModelAttrChange(mstory4_SparkleModelWaluigi, 4, 4);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x45);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x47);
     motion = Hu3DModelObjGroupGet(model, "item_hook");
     for (i = 0; i < 10; i++) {
         scale = sindf(i * 18.0f) * 0.8 + 1.0;
@@ -739,9 +739,9 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
         motion->scale2.z = scale;
         HuPrcVSleep();
     }
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x47);
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x46);
-    Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "item_hook", 0x1B, 0x45);
+    Hu3DMotionTrackOn(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x47);
+    Hu3DMotionTrackOn(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x46);
+    Hu3DMotionTrackOn(model, HmfModelData[model].motionNo, "item_hook", 0x1B, 0x45);
     mstory4_StampCardStart(6);
     while (mstory4_StampCardDoneGet() == 0) {
         HuPrcVSleep();
@@ -759,29 +759,29 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     Hu3DMotionCopy(model, obj->motion[6]);
     Hu3DMotionAttrChange(model, 4, 4);
     Hu3DMotionSpeedSet(model, 2.0f);
-    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].motionNo].unk02);
     do {
-        frame = HmfModelData[model].unk40;
+        frame = HmfModelData[model].motionTime;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionCopy(model, obj->motion[7]);
     Hu3DMotionAttrChange(model, 4, 4);
-    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].unk02].unk02);
+    Hu3DMotionTimeSet(model, Hu3DMotionData[HmfModelData[model].motionNo].unk02);
     do {
-        frame = HmfModelData[model].unk40;
+        frame = HmfModelData[model].motionTime;
         HuPrcVSleep();
     } while (frame > 0.0f);
     Hu3DMotionSpeedSet(model, 1.0f);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     HuAudSeqFadeOut(20);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].motionNo, 0, 10, 0);
     mstory4_ObjRotTo(obj, (Vec *)&mstory4_PlayerRotWaluigi1, 10);
     HuAudSeqPlay(0x72);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigiFrom2[0]);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].motionNo, 0, 10, 0);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory4_PlayerFaceAnimsWaluigiFrom2[0]);
     mstory4_MotionEndWait(model);
-    CharFXPlay(0x262, GwStory.unk1);
+    CharFXPlay(0x262, GwStory.chr);
     HuPrcSleep(30);
     HuPrcSleep(60);
     mstory4_ObjRotTo(obj1, (Vec *)&mstory4_PlayerRotWaluigi5, 3);
@@ -790,56 +790,56 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
     mstory4_TumbleCastWaluigi[0].func = (void (*)(void))mstory4_TumbleStep3Waluigi;
     HuAudFXPlay(0x219);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigiFrom2[1]);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[5]].motionNo, 0, 10, 0);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory4_PlayerFaceAnimsWaluigiFrom2[1]);
     mstory4_ObjRotTo(obj1, (Vec *)&mstory4_PlayerRotWaluigi4, 3);
     mstory4_ObjMoveToEx(obj1, (Vec *)&mstory4_PlayerPosWaluigi2, 10, 0);
     mstory4_ObjRotToXYZ(obj0, 0.0f, 225.0f, 0.0f, 10);
     mstory4_MotionEndWait(model);
     HuAudSeqPlay(0x26);
     mstory4_ObjRotTo(obj, (Vec *)&mstory4_PlayerRotWaluigi2, 10);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     HuAudFXPlay(0x159);
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[2]].motionNo, 0, 10, 2);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A74);
     mstory4_MesWinHide();
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(50);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[11]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[11]].motionNo, 0, 10, 2);
     mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnimWaluigi);
     mstory4_ObjRotToXYZ(obj0, 0.0f, 225.0f, 0.0f, 10);
     HuPrcSleep(50);
     mstory4_ObjRotToXYZ(obj1, 30.0f, -20.0f, 0.0f, 10);
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[1]].motionNo, 0, 10, 2);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A76);
     mstory4_MesWinHide();
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[0]].motionNo, 0, 10, 2);
     mstory4_ObjRotToXYZ(obj1, 0.0f, 0.0f, 0.0f, 5);
     HuPrcSleep(50);
     HuAudSeqPlay(0x29);
     HuAudFXPlay(0x159);
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[3]].motionNo, 0, 10, 0);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A77);
     mstory4_MesWinHide();
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[0]].motionNo, 0, 10, 2);
     mstory4_TumbleCastWaluigi[0].func = mstory4_TumbleStep5Waluigi;
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[12]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[12]].motionNo, 0, 10, 0);
     mstory4_MotionEndWait(model);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[2]].motionNo, 0, 10, 2);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A78);
     mstory4_MesWinHide();
-    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj1->model[1], HmfModelData[obj1->motion[3]].motionNo, 0, 10, 0);
     mstory4_ObjRotToXYZ(obj1, 0.0f, 0.0f, 0.0f, 10);
     mstory4_ModelFaceSet(obj0->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnim4Waluigi);
     mstory4_TumbleCastWaluigi[0].func = (void (*)(void))mstory4_TumbleStep6Waluigi;
     mstory4_ObjRotToXYZ(obj, 0.0f, 0.0f, 0.0f, 10);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory4_PlayerFaceAnimsWaluigiFrom2[-1]);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.chr, mstory4_PlayerFaceAnimsWaluigiFrom2[-1]);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].motionNo, 0, 10, 0);
     mstory4_MotionEndWait(model);
     HuPrcSleep(30);
     mstory4_ExitRequest();
@@ -850,10 +850,10 @@ void mstory4_PlayerStep1Waluigi(omObjData *obj) {
 void mstory4_PlayerStep2Waluigi(omObjData *obj) {
     s16 model = obj->model[1];
 
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[10]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[10]].motionNo, 0, 10, 0);
     mstory4_MotionEndWait(model);
     HuPrcSleep(80);
-    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
     mstory4_PlayerStepFuncWaluigi = mstory4_IdleStepWaluigi;
 }
 
@@ -959,15 +959,15 @@ void mstory4_TumbleStep1Waluigi(omObjData *obj) {
     HuPrcSleep(20);
     mstory4_ObjRotTo(obj, &mstory4_TumbleRotWaluigi4, 10);
     mstory4_ObjRotTo(mstory4_CastWaluigi[3].obj, &mstory4_TumbleRotWaluigi8, 10);
-    Hu3DMotionShiftSet(mstory4_StarScriptWaluigi.obj->model[1], HmfModelData[mstory4_StarScriptWaluigi.obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory4_StarScriptWaluigi.obj->model[1], HmfModelData[mstory4_StarScriptWaluigi.obj->motion[1]].motionNo, 0, 10, 2);
     mstory4_MesWinShow();
     mstory4_MesSay(0x5A71);
     mstory4_MesWinHide();
-    Hu3DMotionShiftSet(mstory4_StarScriptWaluigi.obj->model[1], HmfModelData[mstory4_StarScriptWaluigi.obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory4_StarScriptWaluigi.obj->model[1], HmfModelData[mstory4_StarScriptWaluigi.obj->motion[0]].motionNo, 0, 10, 2);
     mstory4_ObjRotTo(mstory4_CastWaluigi[3].obj, &mstory4_TumbleRotWaluigi9, 10);
     mstory4_CastWaluigi[4].func = (void (*)(void))mstory4_StampStep1Waluigi;
     mstory4_ObjRotTo(obj, &mstory4_TumbleRotWaluigi1, 20);
-    Hu3DMotionShiftSet(mstory4_CastWaluigi[0].obj->model[1], HmfModelData[mstory4_CastWaluigi[0].obj->motion[13]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory4_CastWaluigi[0].obj->model[1], HmfModelData[mstory4_CastWaluigi[0].obj->motion[13]].motionNo, 0, 10, 2);
     while (!(mstory4_CastWaluigi[4].flags & 2)) {
         HuPrcVSleep();
     }
@@ -1133,7 +1133,7 @@ void mstory4_RivalStep1Waluigi(omObjData *obj) {
     mstory4_ModelFaceSet(mstory4_TumbleCastWaluigi[0].obj->model[1], mstory4_TumbleFaceSlotWaluigi, mstory4_TumbleFaceAnimWaluigi);
     mstory4_TumbleCastWaluigi[0].func = mstory4_TumbleStep1Waluigi;
     CharFXPlay(0x286, 6);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
     mstory4_VoiceStartWaluigi(2, 40);
     mstory4_ObjMoveTo(obj, (Vec *)&mstory4_RivalPosWaluigi_2, 40);
     mstory4_VoiceStopWaluigi(2);
@@ -1309,11 +1309,11 @@ void mstory4_StampStep1Waluigi(omObjData *obj) {
     }
     HuPrcSleep(40);
     star = mstory4_StarScriptWaluigi.obj;
-    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[3]].motionNo, 0, 10, 0);
     HuPrcSleep(20);
     ((MsObjSlot *)&mstory4_StarScriptWaluigi)[1].flags |= 2;
     HuAudFXPlay(0x218);
-    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(star->model[1], HmfModelData[star->motion[0]].motionNo, 0, 10, 2);
     rot = 0.0f;
     for (i = 0; i < 120; i++) {
         t = i * (1.0f / 120.0f);
@@ -1366,7 +1366,7 @@ void mstory4_VoiceStartWaluigi(s32 voiceNo, s32 seId) {
         *(s32 *)mstory4_VoiceWaluigi[voiceNo].unk04 = seId;
         switch (voiceNo) {
             case 0:
-                *(s32 *)&mstory4_VoiceWaluigi[voiceNo].unk04[4] = CharFXPlay(seId, GwStory.unk1);
+                *(s32 *)&mstory4_VoiceWaluigi[voiceNo].unk04[4] = CharFXPlay(seId, GwStory.chr);
                 break;
             case 2:
                 *(s32 *)&mstory4_VoiceWaluigi[voiceNo].unk04[4] = CharFXPlay(seId, 6);
@@ -1395,11 +1395,11 @@ void mstory4_VoiceProcWaluigi(void) {
 
     while (TRUE) {
         for (i = 0; i < 5; i++) {
-            if (mstory4_CastWaluigi[i].voiceOn == 1 && HmfModelData[mstory4_CastWaluigi[i].obj->model[1]].unk40 == 0.0f) {
+            if (mstory4_CastWaluigi[i].voiceOn == 1 && HmfModelData[mstory4_CastWaluigi[i].obj->model[1]].motionTime == 0.0f) {
                 se = mstory4_CastWaluigi[i].voiceSe;
                 switch (i) {
                     case 0:
-                        mstory4_CastWaluigi[i].voiceHandle = CharFXPlay(se, GwStory.unk1);
+                        mstory4_CastWaluigi[i].voiceHandle = CharFXPlay(se, GwStory.chr);
                         break;
                     case 2:
                         mstory4_CastWaluigi[i].voiceHandle = CharFXPlay(se, 6);

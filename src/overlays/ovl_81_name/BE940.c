@@ -87,11 +87,11 @@ void MBDArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
     UnkBoard2 **src;
     s32 i;
 
-    newList = HuMemMemoryAllocTemp(++sel->unk_02 * sizeof(UnkBoard2 *));
+    newList = HuMemMemoryAllocTemp(++sel->num * sizeof(UnkBoard2 *));
     dst = newList;
-    if (sel->unk_04 != NULL) {
-        src = sel->unk_04;
-        for (i = 0; i < sel->unk_02 - 1; i++) {
+    if (sel->arrows != NULL) {
+        src = sel->arrows;
+        for (i = 0; i < sel->num - 1; i++) {
             *dst++ = *src++;
         }
     }
@@ -102,15 +102,15 @@ void MBDArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
         *dst = arrow;
     }
 
-    if (sel->unk_04 != NULL) {
-        HuMemMemoryFreeTemp(sel->unk_04);
+    if (sel->arrows != NULL) {
+        HuMemMemoryFreeTemp(sel->arrows);
     }
     
-    sel->unk_04 = newList;
+    sel->arrows = newList;
 
     arrow->unk_00 = flags;
     if (flags & 1) {
-        sel->unk_0C = sel->unk_02 - 1;
+        sel->selected = sel->num - 1;
     }
 }
 
@@ -122,15 +122,15 @@ void MBDArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
     s16 count;
     s32 i;
 
-    count = sel->unk_02;
+    count = sel->num;
     newList = NULL;
     if (count >= 2) {
         count--;
-        sel->unk_02 = count;
+        sel->num = count;
         newList = HuMemMemoryAllocTemp(count * sizeof(s32));
         dst = newList;
-        src = sel->unk_04;
-        for (i = 0; i <= sel->unk_02; i++) {
+        src = sel->arrows;
+        for (i = 0; i <= sel->num; i++) {
             if (*src == arrow) {
                 src++;
             } else {
@@ -140,13 +140,13 @@ void MBDArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
             }
         }
     } else {
-        sel->unk_02 = 0;
+        sel->num = 0;
     }
 
-    if (sel->unk_04 != NULL) {
-        HuMemMemoryFreeTemp(sel->unk_04);
+    if (sel->arrows != NULL) {
+        HuMemMemoryFreeTemp(sel->arrows);
     }
-    sel->unk_04 = newList;
+    sel->arrows = newList;
 }
 
 // Return one of the selector's arrows. TODO: is sel typed correctly?

@@ -249,8 +249,8 @@ void vineWithMe_Init(void) {
     vineWithMe_FlowData.timerMode = 1;
     vineWithMe_FlowData.finishDelay = 60;
     vineWithMe_FlowData.closeDelay = 165;
-    vineWithMe_FlowData.unk04 = 0;
-    vineWithMe_FlowData.unk05 = 0;
+    vineWithMe_FlowData.newRecordF = 0;
+    vineWithMe_FlowData.gaugeType = 0;
     vineWithMe_FlowData.timeLimit = -1;
     MgFlowInit(&vineWithMe_FlowData);
 }
@@ -851,18 +851,18 @@ void vineWithMe_BackDraw(void) {
             spriteId = &tbl[3];
         }
         sp = HuSprGet(espData[*spriteId].unk04, 0);
-        img = &sp->unk_84->unk00[sp->unk_90];
+        img = &sp->res->images[sp->imageNo];
         if (i != 20) {
-            gDPLoadTLUT_pal256(gMainGfxPos++, sp->unk_84->unk0C);
+            gDPLoadTLUT_pal256(gMainGfxPos++, sp->res->palette);
         } else {
-            gDPLoadTLUT_pal16(gMainGfxPos++, 0, sp->unk_84->unk0C);
+            gDPLoadTLUT_pal16(gMainGfxPos++, 0, sp->res->palette);
         }
         for (r = 0; r < stripNum.v[i]; r++) {
             if (i != 20) {
-                gDPLoadTextureTile(gMainGfxPos++, img->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, layerWidth.v[i], 0, 0, r * stripHeight.v[i], layerWidth.v[i], r * stripHeight.v[i] + stripHeight.v[i], 0,
+                gDPLoadTextureTile(gMainGfxPos++, img->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, layerWidth.v[i], 0, 0, r * stripHeight.v[i], layerWidth.v[i], r * stripHeight.v[i] + stripHeight.v[i], 0,
                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             } else {
-                gDPLoadTextureTile_4b(gMainGfxPos++, img->unk00, G_IM_FMT_CI, layerWidth.v[i], 0, 0, r * stripHeight.v[i], layerWidth.v[i], r * stripHeight.v[i] + stripHeight.v[i], 0,
+                gDPLoadTextureTile_4b(gMainGfxPos++, img->pixels, G_IM_FMT_CI, layerWidth.v[i], 0, 0, r * stripHeight.v[i], layerWidth.v[i], r * stripHeight.v[i] + stripHeight.v[i], 0,
                                       G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             }
             for (j = 0; j < 2; j++) {
@@ -912,10 +912,10 @@ void vineWithMe_BackDraw(void) {
     if (endTile[0] != 0 || endTile[1] != 0) {
         i = 3;
         sp = HuSprGet(espData[vineWithMe_SprData.sprites[14]].unk04, 0);
-        img = &sp->unk_84->unk00[sp->unk_90];
-        gDPLoadTLUT_pal256(gMainGfxPos++, sp->unk_84->unk0C);
+        img = &sp->res->images[sp->imageNo];
+        gDPLoadTLUT_pal256(gMainGfxPos++, sp->res->palette);
         for (r = 0; r < stripNum.v[i]; r++) {
-            gDPLoadTextureTile(gMainGfxPos++, img->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 54, 0, 0, r * stripHeight.v[i], 54, r * stripHeight.v[i] + stripHeight.v[i], 0,
+            gDPLoadTextureTile(gMainGfxPos++, img->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 54, 0, 0, r * stripHeight.v[i], 54, r * stripHeight.v[i] + stripHeight.v[i], 0,
                                G_TX_MIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             for (j = 0; j < 2; j++) {
                 stripTop = r * stripHeight.v[i];
@@ -945,11 +945,11 @@ void vineWithMe_BackDraw(void) {
     }
     if (vineWithMe_State < 3 || vineWithMe_Winner >= 2) {
         sp = HuSprGet(espData[vineWithMe_SprData.sprites[15]].unk04, 0);
-        img = &sp->unk_84->unk00[sp->unk_90];
+        img = &sp->res->images[sp->imageNo];
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
         i = 3;
         for (r = 0; r < 4; r++) {
-            gDPLoadTextureTile(gMainGfxPos++, img->unk00, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 0, 0, r * 8, 64, r * 8 + 8 + (r != 3 ? 1 : 0), 0,
+            gDPLoadTextureTile(gMainGfxPos++, img->pixels, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 0, 0, r * 8, 64, r * 8 + 8 + (r != 3 ? 1 : 0), 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             d = -2;
             for (j = 0; j < 2; j++) {
@@ -997,8 +997,8 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     gSPDisplayList(gMainGfxPos++, vineWithMe_GfxInitDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     spr = HuSprGet(espData[vineWithMe_SprData.sprites[16]].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
-    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+    tex = &spr->res->images[spr->imageNo];
+    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
     gDPSetRenderMode(gMainGfxPos++, G_RM_AA_TEX_EDGE, G_RM_AA_TEX_EDGE2);
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
@@ -1014,7 +1014,7 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     for (row = 0; row < 3; row++) {
         s32 stripH = 15;
 
-        gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 124, 0, 0, row * stripH, 124, row * stripH + 15, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+        gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 124, 0, 0, row * stripH, 124, row * stripH + 15, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         for (half = 0; half < 2; half++) {
             s32 stripY = row * stripH;
 
@@ -1039,13 +1039,13 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
         }
     }
     spr = HuSprGet(espData[vineWithMe_SprData.sprites[5]].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
-    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+    tex = &spr->res->images[spr->imageNo];
+    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
     gDPSetRenderMode(gMainGfxPos++, G_RM_AA_OPA_SURF, G_RM_AA_OPA_SURF2);
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_NONE);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0x00);
     for (col = 0; col < 6; col++) {
-        gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 320, 0,
+        gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 320, 0,
                               col * 0x3B, 0, col * 0x3B + 0x3C, 0x22, 0,
                               G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         texX = col * 0x3B;
@@ -1053,7 +1053,7 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
         texRight = MIN(0x140, texRight);
         if ((s32)(texX * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX) < 0xA00) {
             if ((s32)(vineWithMe_ViewScale * 412.0f + vineWithMe_ViewOfsY) < 0x780) {
-                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+                gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
                 gSPScisTextureRectangle(gMainGfxPos++,
                                         (s32)(texX * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
                                         (s32)(vineWithMe_ViewScale * 412.0f + vineWithMe_ViewOfsY),
@@ -1070,17 +1070,17 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     for (side = 0; side < 2; side++) {
         faceX = (vineWithMe_ProgressX[side] * (1.0 - vineWithMe_ProgressBlend[side] / 20.0) + vineWithMe_ProgressNextX[side] * (vineWithMe_ProgressBlend[side] / 20.0)) * 14.0 + 32.0;
         spr = HuSprGet(espData[vineWithMe_SprData.sprites[6 + vineWithMe_Swinger[side]->chr]].unk04, 0);
-        tex = faceTex = &spr->unk_84->unk00[spr->unk_90];
+        tex = faceTex = &spr->res->images[spr->imageNo];
         if (vineWithMe_Swinger[side]->chr == 7) {
-            gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
         } else {
-            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         }
         if ((s32)(faceX * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX) < 0xA00 && (s32)((side * 64 + 0x1A0) * vineWithMe_ViewScale + vineWithMe_ViewOfsY) < 0x780) {
             if (vineWithMe_Swinger[side]->chr == 7) {
-                gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 0, 0, 0, 18, 18, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 0, 0, 0, 18, 18, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             } else {
-                gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 18, 0, 0, 0, 18, 18, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+                gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 18, 0, 0, 0, 18, 18, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             }
             gSPScisTextureRectangle(gMainGfxPos++,
                                     (s32)(faceX * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
@@ -1093,10 +1093,10 @@ void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
     if (vineWithMe_State >= VW_STATE_FINISH && vineWithMe_Winner < 2) {
         spr = HuSprGet(espData[vineWithMe_SprData.sprites[15]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
+        tex = &spr->res->images[spr->imageNo];
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
         for (row = 0; row < 4; row++) {
-            gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 0,
+            gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 0,
                                0, row * 8, 64, row * 8 + 8 + (row != 3), 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             for (halfNo = 0; halfNo < 2; halfNo++) {
@@ -1435,7 +1435,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
     if (vineWithMe_SwingPhase[side] == 1) {
         vineWithMe_HoldTime[side] += (vineWithMe_HoldTime[side] < 0xFF);
         if (vineWithMe_GrabLength[side] < vineWithMe_VineLengths[side][vineWithMe_CurVine[side]] && vineWithMe_GrabLength[side] + 0.4375 >= vineWithMe_VineLengths[side][vineWithMe_CurVine[side]]) {
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 4, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 4, 2);
         }
         vineWithMe_GrabLength[side] += 0.4375;
         if (vineWithMe_VineLengths[side][vineWithMe_CurVine[side]] <= vineWithMe_GrabLength[side]) {
@@ -1529,7 +1529,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                 vineWithMe_SwingPhase[side] = 0;
                 vineWithMe_FlySpeedX[side] = vineWithMe_ScrollSpeed[side] = (vineWithMe_GrabX[side] - vineWithMe_PrevGrabX[side]) * 1.25;
                 vineWithMe_FlySpeedY[side] = (vineWithMe_GrabY[side] - vineWithMe_PrevGrabY[side]) * 1.25;
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 7, letGo);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 7, letGo);
                 aimX = vineWithMe_GrabX[side];
                 aimY = vineWithMe_GrabY[side];
                 aimSpeedX = vineWithMe_FlySpeedX[side];
@@ -1556,7 +1556,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
         vineWithMe_GrabY[side] += 1.0;
         vineWithMe_FlySpeedX[side] = 10.0f;
         vineWithMe_FlySpeedY[side] = 30.0f;
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 4, 1);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 4, 1);
     }
     if (vineWithMe_SwingPhase[side] == 0) {
         if (vineWithMe_GrabY[side] <= -812.5 || vineWithMe_FallTime[side] > 0.0f) {
@@ -1663,7 +1663,7 @@ void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
                     Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                     Hu3DMotionTimeSet(obj->model[0], 8.0f);
                     Hu3DMotionAttrChange(obj->model[0], 3, 0);
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 0x14, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 0x14, 2);
                     if (vineWithMe_VinesPassed[side] < 8) {
                         Hu3DModelTaskModeSet(obj->model[0], 0);
                     }

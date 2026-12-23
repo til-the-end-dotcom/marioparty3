@@ -82,11 +82,11 @@ extern u16 storyResult_PadNo;
 
 // Count the grades in the saved copy of the chart.
 s16 storyResult_SavedGradeCount(void) {
-    s16 num = (u8)GwStory.unk_64[0xF] != 0;
+    s16 num = (u8)GwStory.savedCopy[0xF] != 0;
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        if ((u8)GwStory.unk_64[i + 3] != 0) {
+        if ((u8)GwStory.savedCopy[i + 3] != 0) {
             num++;
         }
     }
@@ -99,12 +99,12 @@ void SLSaveStoryNoCopy(s32);
 void storyResult_StorySaveCopy(void) {
     s32 i;
 
-    GwStory.unk_64[0] = GwStory.unk0;
-    GwStory.unk_64[1] = GwStory.unk1;
-    GwStory.unk_64[2] = GwStory.unk2;
-    GwStory.unk_64[15] = GwStory.unkF;
+    GwStory.savedCopy[0] = GwStory.stage;
+    GwStory.savedCopy[1] = GwStory.chr;
+    GwStory.savedCopy[2] = GwStory.difficulty;
+    GwStory.savedCopy[15] = GwStory.lastGrade;
     for (i = 0; i < 12; i++) {
-        GwStory.unk_64[i + 3] = GwStory.unk3[i];
+        GwStory.savedCopy[i + 3] = GwStory.grades[i];
     }
     _ClearFlag(0x28);
     _SetFlag(0x18);
@@ -122,10 +122,10 @@ s16 storyResult_RecordGradeCount(void) {
     s16 num;
     s32 i;
 
-    chr = GwStory.unk1;
-    num = GwStory.unk58[chr] != 0;
+    chr = GwStory.chr;
+    num = GwStory.recordLastGrade[chr] != 0;
     for (i = 0; i < 12; i++) {
-        if (GwStory.unk10[chr][i] != 0) {
+        if (GwStory.recordGrades[chr][i] != 0) {
             num++;
         }
     }
@@ -137,12 +137,12 @@ void storyResult_RecordSave(void) {
     s16 chr;
     s32 i;
 
-    chr = GwStory.unk1;
-    GwStory.unk58[chr] = GwStory.unkF;
+    chr = GwStory.chr;
+    GwStory.recordLastGrade[chr] = GwStory.lastGrade;
     for (i = 0; i < 12; i++) {
-        GwStory.unk10[chr][i] = GwStory.unk3[i];
+        GwStory.recordGrades[chr][i] = GwStory.grades[i];
     }
-    GwStory.unk5E[chr] = GwStory.unk2;
+    GwStory.recordDifficulty[chr] = GwStory.difficulty;
     _ClearFlag(0x28);
     if (_CheckFlag(0x20) != 0) {
         _SetFlag(0x29);
@@ -181,20 +181,20 @@ void storyResult_StageResultProc(void) {
     s32 ok;
 
     grade = storyResult_StageGradeGet();
-    if (GwStory.unk0 < 12) {
-        GwStory.unk3[GwStory.unk0] = grade;
+    if (GwStory.stage < 12) {
+        GwStory.grades[GwStory.stage] = grade;
     } else {
-        GwStory.unkF = grade;
+        GwStory.lastGrade = grade;
     }
     x = 0xA0;
     y = 0x78;
-    arg = storyResult_ChartCreate(2, GwStory.unk1)->user_data;
+    arg = storyResult_ChartCreate(2, GwStory.chr)->user_data;
     HuPrcVSleep();
     storyResult_BackBoardF = 1;
     MBDBackArchiveInit(D_128CC60);
-    MBDBackLoad(storyResult_StageBackList[GwStory.unk0]);
+    MBDBackLoad(storyResult_StageBackList[GwStory.stage]);
     MBDCameraRangeSet(1000.0f, 10000.0f);
-    if (GwStory.unk0 == 12) {
+    if (GwStory.stage == 12) {
         bg = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
         espAttrSet(bg, 0x4000);
         espPriSet(bg, 0xF001);
@@ -225,7 +225,7 @@ void storyResult_StageResultProc(void) {
     HuWinBGColSet(win, 0, 0, 0);
     HuWinMesColSet(win, 7);
     HuWinMesTPLvlSet(win, 0xFF);
-    if (GwStory.unk0 >= 12) {
+    if (GwStory.stage >= 12) {
         HuAudSeqPlay(0x26);
         storyResult_ExitSoundType = 0;
     }
@@ -242,13 +242,13 @@ void storyResult_StageResultProc(void) {
     while (arg->state != 0) {
         HuPrcVSleep();
     }
-    HuWinInsertMesSet(win, storyResult_StageNameMesList[GwStory.unk0], 0);
+    HuWinInsertMesSet(win, storyResult_StageNameMesList[GwStory.stage], 0);
     HuWinInsertMesSet(win, storyResult_GradeMesList[grade], 1);
     HuWinMesSet(win, 0x6126, -1, -1);
     while (HuWinStatGet(win) != 0) {
         HuPrcVSleep();
     }
-    if (GwStory.unk0 >= 12) {
+    if (GwStory.stage >= 12) {
         omOvlHisChg(0, 0x7D, 1, 0x4090);
         omovlhisidx++;
         storyResult_ExitType = 1;
@@ -256,18 +256,18 @@ void storyResult_StageResultProc(void) {
         storyResult_NextEvent = 0;
         D_800CE20A_main = 0xE;
     } else {
-        if (GwStory.unk0 == 11) {
+        if (GwStory.stage == 11) {
             _SetFlag(0x2F);
             _SetFlag(0x31);
-        } else if (GwStory.unk0 == 10) {
+        } else if (GwStory.stage == 10) {
             _SetFlag(0x2E);
             _SetFlag(0x30);
         }
-        GwStory.unk0++;
-        if (GwStory.unk0 >= 13) {
-            GwStory.unk0 = 12;
+        GwStory.stage++;
+        if (GwStory.stage >= 13) {
+            GwStory.stage = 12;
         }
-        if (storyResult_StageKindList[GwStory.unk0] == 1) {
+        if (storyResult_StageKindList[GwStory.stage] == 1) {
             GwSystem.playMode = 6;
         } else {
             GwSystem.playMode = 5;
@@ -275,7 +275,7 @@ void storyResult_StageResultProc(void) {
         storyResult_ExitType = 1;
         storyResult_NextOvl = 0x75;
         storyResult_NextEvent = 0;
-        D_800CE20A_main = storyResult_NextSceneList[GwStory.unk0];
+        D_800CE20A_main = storyResult_NextSceneList[GwStory.stage];
         while (TRUE) {
             arg->state = 10;
             do {
@@ -448,7 +448,7 @@ void storyResult_RecordProc(void) {
     }
     espDispOff(arrows[0]);
     espDispOff(arrows[1]);
-    if (GwStory.unk2 >= 2) {
+    if (GwStory.difficulty >= 2) {
         _SetFlag(0x2D);
     }
     _ClearFlag(0x28);
@@ -494,8 +494,8 @@ void storyResult_RecordProc(void) {
             if (ok) {
                 HuWinMesSet(win, 0x612C, -1, -1);
                 HuPrcVSleep();
-                if (GwStory.unk1 < 6) {
-                    _SetFlag(storyResult_CharRecordFlagList[GwStory.unk1]);
+                if (GwStory.chr < 6) {
+                    _SetFlag(storyResult_CharRecordFlagList[GwStory.chr]);
                 }
                 storyResult_RecordSave();
                 arg->state = 10;
@@ -622,33 +622,33 @@ void storyResult_DebugScreenProc(void) {
         HuPrcVSleep();
     }
     for (i = 0, v = 4; i < 12; i++) {
-        GwStory.unk3[i] = 4;
+        GwStory.grades[i] = 4;
         v++;
         if (v >= 5) {
             v = 1;
         }
     }
-    GwStory.unkF = 4;
-    GwStory.unk2 = 3;
-    GwStory.unk_64[2] = 1;
-    GwStory.unk_64[15] = 0;
-    GwStory.unk_64[1] = 4;
-    GwStory.unk_64[0] = 4;
+    GwStory.lastGrade = 4;
+    GwStory.difficulty = 3;
+    GwStory.savedCopy[2] = 1;
+    GwStory.savedCopy[15] = 0;
+    GwStory.savedCopy[1] = 4;
+    GwStory.savedCopy[0] = 4;
     for (i = 0, v = 4; i < 12; i++) {
-        if (i >= (u8)GwStory.unk_64[0]) {
+        if (i >= (u8)GwStory.savedCopy[0]) {
             v = 0;
         }
-        GwStory.unk_64[i + 3] = v;
+        GwStory.savedCopy[i + 3] = v;
         v++;
         if (v >= 5) {
             v = 1;
         }
     }
     for (j = 0; j < 6; j++) {
-        GwStory.unk5E[j] = j & 3;
-        GwStory.unk58[j] = 4;
+        GwStory.recordDifficulty[j] = j & 3;
+        GwStory.recordLastGrade[j] = 4;
         for (i = 0; i < 12; i++) {
-            GwStory.unk10[j][i] = 4;
+            GwStory.recordGrades[j][i] = 4;
         }
     }
     i = 0;
@@ -745,11 +745,11 @@ s16 storyResult_GradeTallyShow(StoryResultWork *w) {
         counts[i] = 0;
     }
     if (w->player < 0) {
-        lastGrade = GwStory.unkF;
-        marks = GwStory.unk3;
+        lastGrade = GwStory.lastGrade;
+        marks = GwStory.grades;
     } else {
-        lastGrade = GwStory.unk58[w->player];
-        marks = GwStory.unk10[w->player];
+        lastGrade = GwStory.recordLastGrade[w->player];
+        marks = GwStory.recordGrades[w->player];
     }
     if (lastGrade != 0) {
         counts[lastGrade - 1]++;
@@ -830,12 +830,12 @@ s16 storyResult_GradeTallyShowFor(s32 work, u8 lastGrade, u8 *marks) {
 
 // Show the grade counts of the character's record.
 s16 storyResult_GradeTallyShowRecord(s32 work) {
-    return storyResult_GradeTallyShowFor(work, GwStory.unk58[GwStory.unk1], GwStory.unk10[GwStory.unk1]);
+    return storyResult_GradeTallyShowFor(work, GwStory.recordLastGrade[GwStory.chr], GwStory.recordGrades[GwStory.chr]);
 }
 
 // Show the grade counts of the saved copy.
 s16 storyResult_GradeTallyShowSaved(s32 work) {
-    return storyResult_GradeTallyShowFor(work, (u8)GwStory.unk_64[0xF], (u8 *)&GwStory.unk_64[3]);
+    return storyResult_GradeTallyShowFor(work, (u8)GwStory.savedCopy[0xF], (u8 *)&GwStory.savedCopy[3]);
 }
 
 extern s32 storyResult_PageMesList[];
@@ -860,17 +860,17 @@ s16 storyResult_ChartPageShow(s16 page, StoryResultWork *w) {
             ent = &w->ent[8];
         }
         if (w->player < 0) {
-            marks = GwStory.unk3;
+            marks = GwStory.grades;
         } else {
-            marks = GwStory.unk10[w->player];
+            marks = GwStory.recordGrades[w->player];
         }
         next = &w->ent[0x10];
         ret = storyResult_GradeMarksShow(marks, duelPage, 0, 6, ent, next, w);
     } else if (page == 2) {
         if (w->player < 0) {
-            marks = &GwStory.unkF;
+            marks = &GwStory.lastGrade;
         } else {
-            marks = &GwStory.unk58[w->player];
+            marks = &GwStory.recordLastGrade[w->player];
         }
         ent = &w->ent[0xE];
         next = &w->ent[0x16];
@@ -953,16 +953,16 @@ void storyResult_ChartProc(void) {
             showColor = 1;
             colorIdx = storyResult_OverallGradeGet(arg->player);
             ids[0] = 0x6101;
-            ids[2] = storyResult_DifficultyMesList[GwStory.unk5E[arg->player]];
+            ids[2] = storyResult_DifficultyMesList[GwStory.recordDifficulty[arg->player]];
             ids[3] = storyResult_OverallGradeMesList[colorIdx];
             work->player = arg->player;
             break;
         case 1:
-            arg->player = GwStory.unk1;
+            arg->player = GwStory.chr;
             showColor = 1;
             colorIdx = storyResult_OverallGradeGet(-1);
             ids[0] = 0x6101;
-            ids[2] = storyResult_DifficultyMesList[GwStory.unk2];
+            ids[2] = storyResult_DifficultyMesList[GwStory.difficulty];
             ids[3] = storyResult_OverallGradeMesList[colorIdx];
             work->player = -1;
             break;
@@ -970,17 +970,17 @@ void storyResult_ChartProc(void) {
             if (storyResult_SavedGradeCount() != 0) {
                 hasPartner = 1;
             }
-            arg->player = GwStory.unk1;
+            arg->player = GwStory.chr;
             ids[0] = 0x6100;
-            ids[2] = storyResult_DifficultyMesList[GwStory.unk2];
+            ids[2] = storyResult_DifficultyMesList[GwStory.difficulty];
             work->player = -1;
             showColor = 1;
-            if (GwStory.unk0 == 0xC) {
+            if (GwStory.stage == 0xC) {
                 colorIdx = storyResult_OverallGradeGet(-1);
                 page = 2;
                 prevPage = 2;
             } else {
-                page = storyResult_StageKindList[GwStory.unk0];
+                page = storyResult_StageKindList[GwStory.stage];
                 prevPage = page;
             }
             break;
@@ -1019,7 +1019,7 @@ void storyResult_ChartProc(void) {
     py = arg->y - 0x4A;
     storyResult_SprMemberSet(grp, 15, spr, 0x4B0, px, py);
     if (hasPartner != 0) {
-        spr = espFileLoad(storyResult_CharSprList[((u8 *)GwStory.unk_64)[1]]);
+        spr = espFileLoad(storyResult_CharSprList[((u8 *)GwStory.savedCopy)[1]]);
         work->ent[23].spr = spr;
         work->ent[23].pos.x = -0x60;
         work->ent[23].pos.y = -0x4A;
@@ -1123,8 +1123,8 @@ void storyResult_ChartProc(void) {
                         id = ids[3];
                         c = colorIdx;
                     } else if (page == 4) {
-                        c = storyResult_OverallGradeGet(GwStory.unk1);
-                        HuWinMesSet(work->win[2], storyResult_DifficultyMesList[GwStory.unk5E[GwStory.unk1]], -1, -1);
+                        c = storyResult_OverallGradeGet(GwStory.chr);
+                        HuWinMesSet(work->win[2], storyResult_DifficultyMesList[GwStory.recordDifficulty[GwStory.chr]], -1, -1);
                         id = 0;
                         if (c < 0) {
                             HuWinMesSet(work->win[0], 0x6100, -1, -1);
@@ -1134,8 +1134,8 @@ void storyResult_ChartProc(void) {
                         }
                     } else if (page == 6) {
                         c = storyResult_OverallGradeGet(-2);
-                        HuWinMesSet(work->win[1], storyResult_CharNameMesList[((u8 *)GwStory.unk_64)[1]], -1, -1);
-                        HuWinMesSet(work->win[2], storyResult_DifficultyMesList[((u8 *)GwStory.unk_64)[2]], -1, -1);
+                        HuWinMesSet(work->win[1], storyResult_CharNameMesList[((u8 *)GwStory.savedCopy)[1]], -1, -1);
+                        HuWinMesSet(work->win[2], storyResult_DifficultyMesList[((u8 *)GwStory.savedCopy)[2]], -1, -1);
                         id = 0;
                         if (c < 0) {
                             HuWinMesSet(work->win[0], 0x6100, -1, -1);
@@ -1428,15 +1428,15 @@ s16 storyResult_OverallGradeGet(s16 player) {
     }
     if (player < 0) {
         if (player == -2) {
-            last = (u8 *)&GwStory.unk_64[15];
-            marks = (u8 *)&GwStory.unk_64[3];
+            last = (u8 *)&GwStory.savedCopy[15];
+            marks = (u8 *)&GwStory.savedCopy[3];
         } else {
-            last = &GwStory.unkF;
-            marks = GwStory.unk3;
+            last = &GwStory.lastGrade;
+            marks = GwStory.grades;
         }
     } else {
-        last = &GwStory.unk58[player];
-        marks = GwStory.unk10[player];
+        last = &GwStory.recordLastGrade[player];
+        marks = GwStory.recordGrades[player];
     }
     if (*last == 0) {
         return -1;
@@ -1584,12 +1584,12 @@ s16 storyResult_StageGradeGet(void) {
     s16 i;
     s16 ret;
 
-    mode = storyResult_StageKindList[GwStory.unk0];
+    mode = storyResult_StageKindList[GwStory.stage];
     n = 4;
     if (mode != 0) {
         n = 2;
     }
-    chr = GwStory.unk1;
+    chr = GwStory.chr;
     for (i = 0; i < n; i++) {
         if (GwPlayer[i].chr == chr) {
             break;

@@ -27,7 +27,7 @@ void mgResultBattle_StandProc(void) {
         Hu3DModelPosSet(obj->model[i + 1], mgResultBattle_PlacePos[i].x, mgResultBattle_PlacePos[i].y, mgResultBattle_PlacePos[i].z);
         Hu3DModelRotSet(obj->model[i + 1], 0.0f, mgResultBattle_StandRotY[i], 0.0f);
         Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-        Hu3DMotionTimeSet(obj->model[i + 1], Hu3DMotionData[HmfModelData[obj->model[i + 1]].unk02].unk02);
+        Hu3DMotionTimeSet(obj->model[i + 1], Hu3DMotionData[HmfModelData[obj->model[i + 1]].motionNo].unk02);
         Hu3DMotionAttrChange(obj->model[i + 1], 1, 1);
     }
     obj->trans.x = 0.0f;
@@ -63,7 +63,7 @@ void mgResultBattle_UpdateStands(omObjData *obj) {
 
     for (i = 0; i < 4; i++) {
         model = obj->model[i + 1];
-        Hu3DMotionObjMtxGet(model, HmfModelData[model].unk40, "chara", mtx);
+        Hu3DMotionObjMtxGet(model, HmfModelData[model].motionTime, "chara", mtx);
         Hu3DModelPosSet(mgResultBattle_PlayerObj[i].obj->model[1],
                         mtx[3][0] + mgResultBattle_PlacePos[i].x,
                         mtx[3][1] + mgResultBattle_PlacePos[i].y,

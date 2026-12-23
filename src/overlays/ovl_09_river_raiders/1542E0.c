@@ -277,25 +277,25 @@ void riverRaiders_UpdateRope(omObjData *obj) {
         if (riderObj->work[2] == obj->work[0]) {
             switch (rider->pose) {
                 case 0:
-                    frame = HmfModelData[riderObj->model[0]].unk40;
+                    frame = HmfModelData[riderObj->model[0]].motionTime;
                     x = -riverRaiders_RopeEndOffsets[0][0][frame / 2] * 5.0f + riderObj->trans.x;
                     y = riverRaiders_RopeEndOffsets[0][1][frame / 2] * 5.0f + riderObj->trans.y;
                     z = -riverRaiders_RopeEndOffsets[0][2][frame / 2] * 5.0f + riderObj->trans.z + 20.0f;
                     break;
                 case 1:
-                    frame = HmfModelData[riderObj->model[0]].unk40;
+                    frame = HmfModelData[riderObj->model[0]].motionTime;
                     x = -riverRaiders_RopeEndOffsets[1][0][frame / 2] * 5.0f + riderObj->trans.x;
                     y = riverRaiders_RopeEndOffsets[1][1][frame / 2] * 5.0f + riderObj->trans.y;
                     z = -riverRaiders_RopeEndOffsets[1][2][frame / 2] * 5.0f + riderObj->trans.z;
                     break;
                 case 2:
-                    frame = HmfModelData[riderObj->model[0]].unk40;
+                    frame = HmfModelData[riderObj->model[0]].motionTime;
                     x = -riverRaiders_RopeEndOffsets[2][0][frame / 2] * 5.0f + riderObj->trans.x;
                     y = riverRaiders_RopeEndOffsets[2][1][frame / 2] * 5.0f + riderObj->trans.y;
                     z = -riverRaiders_RopeEndOffsets[2][2][frame / 2] * 5.0f + riderObj->trans.z;
                     break;
                 case 3:
-                    frame = HmfModelData[riderObj->model[0]].unk40;
+                    frame = HmfModelData[riderObj->model[0]].motionTime;
                     x = -riverRaiders_RopeEndOffsets[3][0][frame / 2] * 5.0f + riderObj->trans.x;
                     y = riverRaiders_RopeEndOffsets[3][1][frame / 2] * 5.0f + riderObj->trans.y;
                     z = -riverRaiders_RopeEndOffsets[3][2][frame / 2] * 5.0f + riderObj->trans.z + 20.0f;
@@ -504,15 +504,15 @@ void riverRaiders_MoveDriver(omObjData *obj) {
             }
             if (driver->stunTimer < 31) {
                 if (driver->pose == 1) {
-                    Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
-                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
+                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
                     driver->pose = 0;
                 }
             } else {
                 riverRaiders_EnginePitch = -500;
                 if (driver->pose == 0) {
-                    Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[1]].unk02, 0, 1, 0);
-                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 1, 0);
+                    Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[1]].motionNo, 0, 1, 0);
+                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 1, 0);
                     driver->pose = 1;
                 }
             }
@@ -542,8 +542,8 @@ void riverRaiders_MoveDriver(omObjData *obj) {
             break;
         case 1:
             if (driver->pose == 1) {
-                Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
                 driver->pose = 0;
             }
             obj->rot.z = riverRaiders_AddAngle(obj->rot.z, 1.0f);
@@ -567,8 +567,8 @@ void riverRaiders_MoveDriver(omObjData *obj) {
             break;
         case 2:
             if (driver->pose == 1) {
-                Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].motionNo, 0, 1, 2);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 1, 2);
                 driver->pose = 0;
             }
             obj->rot.z = riverRaiders_AddAngle(obj->rot.z, -1.0f);
@@ -657,8 +657,8 @@ void riverRaiders_UpdateDriver(omObjData *obj) {
                 obj->rot.z = 0.0f;
             }
             if (driver->pose == 1) {
-                Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[5], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
                 driver->pose = 0;
             }
             if (riverRaiders_BoatTurnAngle[0] < 0.0f) {
@@ -1095,14 +1095,14 @@ void riverRaiders_MoveRider(omObjData *obj) {
         case 0:
             if (rider->stunTimer <= 0) {
                 if (rider->pose != 0) {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 10, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
+                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 10, 2);
                     rider->pose = 0;
                     rider->reach = 0;
                 }
             } else if (rider->pose != 3) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 10, 1);
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].unk02, 0, 10, 1);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 10, 1);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].motionNo, 0, 10, 1);
                 rider->pose = 3;
                 rider->reach = 0;
             }
@@ -1132,8 +1132,8 @@ void riverRaiders_MoveRider(omObjData *obj) {
             break;
         case 1:
             if (rider->pose != 2) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].motionNo, 0, 10, 2);
                 rider->pose = 2;
                 rider->reach = 0;
             }
@@ -1150,8 +1150,8 @@ void riverRaiders_MoveRider(omObjData *obj) {
             break;
         case 2:
             if (rider->pose != 1) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].motionNo, 0, 10, 2);
                 rider->pose = 1;
                 rider->reach = 0;
             }
@@ -1194,8 +1194,8 @@ void riverRaiders_UpdateRider(omObjData *obj) {
         case 3:
             rider->jumpSpeed = 10.0f;
             if (rider->pose != 0) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 10, 2);
                 rider->pose = 0;
             }
             if (riverRaiders_TurnAngles[obj->work[1]] < 0.0f) {
@@ -1218,8 +1218,8 @@ void riverRaiders_UpdateRider(omObjData *obj) {
                 switch (riverRaiders_DriftDir) {
                     case -1:
                         if (rider->pose != 2) {
-                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
-                            Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 10, 2);
+                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 10, 2);
+                            Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].motionNo, 0, 10, 2);
                             rider->pose = 2;
                         }
                         if (riverRaiders_HopDelay > 0) {
@@ -1234,8 +1234,8 @@ void riverRaiders_UpdateRider(omObjData *obj) {
                         break;
                     case 1:
                         if (rider->pose != 1) {
-                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-                            Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 10, 2);
+                            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 10, 2);
+                            Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].motionNo, 0, 10, 2);
                             rider->pose = 1;
                         }
                         if (riverRaiders_HopDelay > 0) {
@@ -1284,8 +1284,8 @@ void riverRaiders_UpdateRider(omObjData *obj) {
             }
             if (riverRaiders_RiderCoins == 0) {
                 if (rider->pose != 3) {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 10, 1);
-                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].unk02, 0, 10, 1);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 10, 1);
+                    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].motionNo, 0, 10, 1);
                     rider->pose = 3;
                 }
                 switch (riverRaiders_DriftDir) {
@@ -1825,8 +1825,8 @@ void riverRaiders_UpdateItem(omObjData *obj) {
                         Hu3DMotionAttrChange(obj->model[0], 2, 0);
                         break;
                     case 4:
-                        if (HmfModelData[obj->model[0]].unk40 >= 30.0f) {
-                            if (HmfModelData[obj->model[0]].unk40 == 30.0f) {
+                        if (HmfModelData[obj->model[0]].motionTime >= 30.0f) {
+                            if (HmfModelData[obj->model[0]].motionTime == 30.0f) {
                                 Hu3DModelColorChangeInit(obj->model[0]);
                             }
                             item->alpha -= 13;
@@ -1835,7 +1835,7 @@ void riverRaiders_UpdateItem(omObjData *obj) {
                             }
                             Hu3DModelTPLvlSet(obj->model[0], item->alpha);
                         }
-                        if (HmfModelData[obj->model[0]].unk40 == riverRaiders_BreakMotionLength) {
+                        if (HmfModelData[obj->model[0]].motionTime == riverRaiders_BreakMotionLength) {
                             item->state = 0;
                             Hu3DModelAttrChange(obj->model[0], 4, 4);
                         }
@@ -1913,7 +1913,7 @@ void riverRaiders_InitItem(omObjData *obj) {
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
             obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
             Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-            riverRaiders_BreakMotionLength = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
+            riverRaiders_BreakMotionLength = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02;
             break;
     }
     Hu3DModelAttrChange(obj->model[0], 4, 4);

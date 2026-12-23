@@ -1856,7 +1856,7 @@ void m254_UpdatePlayerAnimation(FuncContext *ctx) {
     omObjData *object = data->object;
     HmfModel *model = &HmfModelData[object->model[0]];
 
-    if (Hu3DMotionData[model->unk02].unk02 - 1 <= model->unk40) {
+    if (Hu3DMotionData[model->motionNo].unk02 - 1 <= model->motionTime) {
         data->updateAnimation = TRUE;
     }
     if (data->updateAnimation) {

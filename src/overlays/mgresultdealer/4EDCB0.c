@@ -254,7 +254,7 @@ void mgresultdealer_FadeCreate(void) {
     HuSprResSet(group, 0, sprite, 0);
     spr = HuSprGet(group, 0);
     mgresultdealer_PictureSpr = spr;
-    mgresultdealer_PictureData = spr->unk_84->unk00->unk00;
+    mgresultdealer_PictureData = spr->res->images->pixels;
     model = Hu3DHookFuncCreate(0, mgresultdealer_FadeDraw, 2);
     mgresultdealer_FadeModel = model;
     Hu3DModelCameraSet(model, 1);

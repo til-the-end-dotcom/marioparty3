@@ -156,11 +156,11 @@ s16 MgStoryMarkCountSet(MgStoryWinWork *w) {
         cnt[i] = 0;
     }
     if (w->playerNo < 0) {
-        rank = GwStory.unkF;
-        marks = GwStory.unk3;
+        rank = GwStory.lastGrade;
+        marks = GwStory.grades;
     } else {
-        rank = GwStory.unk58[w->playerNo];
-        marks = GwStory.unk10[w->playerNo];
+        rank = GwStory.recordLastGrade[w->playerNo];
+        marks = GwStory.recordGrades[w->playerNo];
     }
     if (rank != 0) {
         cnt[rank - 1]++;
@@ -210,18 +210,18 @@ s16 MgStoryPageShow(s16 page, MgStoryWinWork *w) {
             spr = &w->spr[8];
         }
         if (w->playerNo < 0) {
-            marks = GwStory.unk3;
+            marks = GwStory.grades;
         } else {
-            marks = GwStory.unk10[w->playerNo];
+            marks = GwStory.recordGrades[w->playerNo];
         }
         rankSpr = &w->spr[16];
         return MgStoryMarksSet(marks, second, 0, 6, spr, rankSpr, w);
     }
     if (page == 2) {
         if (w->playerNo < 0) {
-            marks = &GwStory.unkF;
+            marks = &GwStory.lastGrade;
         } else {
-            marks = &GwStory.unk58[w->playerNo];
+            marks = &GwStory.recordLastGrade[w->playerNo];
         }
         spr = &w->spr[14];
         rankSpr = &w->spr[22];
@@ -292,32 +292,32 @@ void MgStoryResultProc(void) {
             hasKind = 1;
             kind = MgStoryRankTotalGet(param->index);
             mess[0] = 0x6101;
-            mess[2] = MgStoryLevelMesTbl[GwStory.unk5E[param->index]];
+            mess[2] = MgStoryLevelMesTbl[GwStory.recordDifficulty[param->index]];
             mess[3] = MgStoryRankMesTbl[kind];
             work->playerNo = param->index;
             break;
         case 1:
-            param->index = GwStory.unk1;
+            param->index = GwStory.chr;
             hasKind = 1;
             kind = MgStoryRankTotalGet(-1);
             mess[0] = 0x6101;
-            mess[2] = MgStoryLevelMesTbl[GwStory.unk2];
+            mess[2] = MgStoryLevelMesTbl[GwStory.difficulty];
             mess[3] = MgStoryRankMesTbl[kind];
             work->playerNo = -1;
             break;
         case 2:
-            param->index = GwStory.unk1;
+            param->index = GwStory.chr;
             mess[0] = 0x6100;
-            mess[2] = MgStoryLevelMesTbl[GwStory.unk2];
+            mess[2] = MgStoryLevelMesTbl[GwStory.difficulty];
             work->playerNo = -1;
-            if (GwStory.unk0 == 12) {
+            if (GwStory.stage == 12) {
                 hasKind = 1;
                 kind = MgStoryRankTotalGet(-1);
                 page = 2;
                 shownPage = 2;
                 mess[3] = MgStoryRankMesTbl[kind];
             } else {
-                page = MgStoryStagePageTbl[GwStory.unk0];
+                page = MgStoryStagePageTbl[GwStory.stage];
                 shownPage = page;
             }
             break;
@@ -704,11 +704,11 @@ s16 MgStoryRankTotalGet(s16 player) {
         return -1;
     }
     if (player < 0) {
-        rank = &GwStory.unkF;
-        marks = GwStory.unk3;
+        rank = &GwStory.lastGrade;
+        marks = GwStory.grades;
     } else {
-        rank = &GwStory.unk58[player];
-        marks = GwStory.unk10[player];
+        rank = &GwStory.recordLastGrade[player];
+        marks = GwStory.recordGrades[player];
     }
     if (*rank == 0) {
         return -1;
@@ -800,7 +800,7 @@ void MgStoryNextAskProc(void) {
     }
     espAttrSet(arrow[1], 1);
     if (*result < 0) {
-        index = GwStory.unk1;
+        index = GwStory.chr;
     } else {
         index = *result;
     }
@@ -909,7 +909,7 @@ void MgStoryNextGoto(void) {
     GW_PLAYER *player;
     GW_PLAYER *tmp;
 
-    switch (MgStoryStagePageTbl[GwStory.unk0]) {
+    switch (MgStoryStagePageTbl[GwStory.stage]) {
         case 0:
             _ClearFlag(0x28);
             _ClearFlag(0);
@@ -938,11 +938,11 @@ void MgStoryNextGoto(void) {
             GwSystem.minigame_index = 0x42;
             GwSystem.show_minigame_explanations = 0;
             GwPlayer[0].group = 0;
-            GwPlayer[0].chr = GwStory.unk1;
-            GwPlayer[0].cpu_difficulty = GwStory.unk2;
+            GwPlayer[0].chr = GwStory.chr;
+            GwPlayer[0].cpu_difficulty = GwStory.difficulty;
             for (i = 1; i < 4; i++) {
                 GwPlayer[i].group = 1;
-                GwPlayer[i].cpu_difficulty = GwStory.unk2;
+                GwPlayer[i].cpu_difficulty = GwStory.difficulty;
                 GwPlayer[i].chr = 6;
             }
             count = 2;
@@ -953,7 +953,7 @@ void MgStoryNextGoto(void) {
     for (i = 0; i < count; i++) {
         GwPlayer[i].star = group;
         GwPlayer[i].coin = 0;
-        if (GwPlayer[i].chr == GwStory.unk1) {
+        if (GwPlayer[i].chr == GwStory.chr) {
             GwPlayer[i].stat = 0;
             if (swapF) {
                 swapF = 0;

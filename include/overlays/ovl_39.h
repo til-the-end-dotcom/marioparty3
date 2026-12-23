@@ -68,9 +68,9 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s8 state;
     /* 0x01 */ u8 groupId;
-    /* 0x02 */ u8 unk02;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ s16 unk06;
+    /* 0x02 */ u8 image;
+    /* 0x04 */ u16 frameCount;
+    /* 0x06 */ s16 alpha;
 } SpriteData; // Size 8
 
 #define ANIMMDL_ATTR_DISPON 1
@@ -98,7 +98,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s8 set;
     /* 0x04 */ s32 attr;
-    /* 0x08 */ u8 unk08;
+    /* 0x08 */ u8 image;
     /* 0x0A */ s16 modelId;
     /* 0x0C */ s16 duration;
     /* 0x0E */ s16 timer;

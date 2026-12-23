@@ -495,7 +495,7 @@ void eatsaPizza_PlayerUpdate(omObjData *obj) {
                 w->angle = cur;
                 c->angle = cur;
                 obj->rot.z = cur - 180.0;
-                if (HmfModelData[obj->model[0]].unk40 == 0.0) {
+                if (HmfModelData[obj->model[0]].motionTime == 0.0) {
                     hit = 1;
                 }
                 c->moveTimer = 4;
@@ -1194,7 +1194,7 @@ void eatsaPizza_CrumbUpdate(void) {
         if (eatsaPizza_CrumbUsedF[i] != 0) {
             sprite = HuSprGet(group, i);
             HuSprAnmFlagsGet(group, i);
-            if (sprite->unk_8A >= sprite->unk_84->unk10 - 1) {
+            if (sprite->animFrame >= sprite->res->imageNum - 1) {
                 HuSprAttrSet(group, i, 0x8000);
                 eatsaPizza_CrumbUsedF[i] = 0;
             }
@@ -1303,6 +1303,6 @@ s16 eatsaPizza_SprGrpMake(s16 sprite, s16 count) {
 void *eatsaPizza_SprBmpGet(s16 sprite, s16 index) {
     HuSprite_Unk84_Unk00_Struct *entry;
 
-    entry = &HuSprResGet(sprite)->unk00[index];
-    return entry->unk00;
+    entry = &HuSprResGet(sprite)->images[index];
+    return entry->pixels;
 }

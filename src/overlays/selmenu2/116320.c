@@ -84,7 +84,7 @@ void selMenu2_OverlayMain(void) {
     obj = omAddObj(10, 1, 0x50, -1, NULL);
     for (i = 0; i < 8; i++) {
         selMenu2_CharModels[i] = ModelRead3(CharModelFileTbl[i][0] | CharModelFileTbl[i][1], 0x69D);
-        HmfModelData[selMenu2_CharModels[i]].unk03 |= 2;
+        HmfModelData[selMenu2_CharModels[i]].motionAttr |= 2;
         MotionRead(obj, 0, HuCharDataIdGet(i, 0));
         selMenu2_IdleMotions[i] = obj->motion[0];
         MotionRead(obj, 1, HuCharDataIdGet(i, 0x2F));

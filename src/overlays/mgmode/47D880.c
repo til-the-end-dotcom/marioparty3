@@ -53,7 +53,7 @@ void mgmode_ModelsCreate(MgmodeModelPose *poses) {
         model = mgmode_Models[i] = ModelRead3(pose->file, pose->attr | 0x288);
         Hu3DModelCameraSet(model, 1);
         mgmode_ModelPoseSet(poses, i, model);
-        motion = mgmode_Motions[i] = HmfModelData[model].unk02;
+        motion = mgmode_Motions[i] = HmfModelData[model].motionNo;
         if (motion != -1) {
             Hu3DMotionAttrChange(model, -1, pose->motionAttr);
         }

@@ -528,10 +528,10 @@ void bowserToss_ThrowerInit(omObjData *obj) {
     thrower->voice = bowserToss_VoiceBase[chr] | bowserToss_VoiceMotion[voice];
     MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, bowserToss_LoseMotion[rand8() & 1]), 1, 120);
     MgPlayerMotionSet(obj, 5);
-    HmfModelData[obj->model[0]].unk02 = obj->motion[5];
+    HmfModelData[obj->model[0]].motionNo = obj->motion[5];
     Hu3DMotionOverlaySet(obj->model[0], obj->motion[6], 1);
     HmfModelData[obj->model[0]].unk5C = 0.0f;
-    HmfModelData[obj->model[0]].unk58 = 0.0f;
+    HmfModelData[obj->model[0]].layerMotionTime = 0.0f;
     thrower->aimMin = bowserToss_AimMin[chr];
     thrower->aimMax = bowserToss_AimMax[chr];
     thrower->aimRange = thrower->aimMax - thrower->aimMin;
@@ -650,17 +650,17 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         r = 1.0f;
                     }
                     thrower->aimFrame = r * thrower->aimRange + thrower->aimMin;
-                    if (model->unk04 == 0xFF) {
-                        d = model->unk58 - thrower->aimFrame;
+                    if (model->nextMotionNo == 0xFF) {
+                        d = model->layerMotionTime - thrower->aimFrame;
                         if (fabs(d) < 1.75) {
-                            model->unk58 = thrower->aimFrame;
+                            model->layerMotionTime = thrower->aimFrame;
                         } else if (d < 0.0f) {
-                            model->unk58 += 1.75f;
+                            model->layerMotionTime += 1.75f;
                         } else {
-                            model->unk58 -= 1.75f;
+                            model->layerMotionTime -= 1.75f;
                         }
                     } else {
-                        model->unk58 = 0.0f;
+                        model->layerMotionTime = 0.0f;
                     }
                     thrower->spinSpeed -= 0.075f;
                     r = (1.0 - bowser->power) * 2.0;
@@ -689,12 +689,12 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                     } else if (thrower->spinSpeed < 3.0f) {
                         thrower->spinSpeed = 3.0f;
                     }
-                    model->unk44 = thrower->spinSpeed * 10.0f / 45.0f;
-                    if (thrower->spinSpeed >= 0.5f && model->unk44 < 0.3f) {
-                        model->unk44 = 0.3f;
+                    model->motionSpeed = thrower->spinSpeed * 10.0f / 45.0f;
+                    if (thrower->spinSpeed >= 0.5f && model->motionSpeed < 0.3f) {
+                        model->motionSpeed = 0.3f;
                     }
-                    if (model->unk44 >= 1.0f) {
-                        model->unk44 = 1.0f;
+                    if (model->motionSpeed >= 1.0f) {
+                        model->motionSpeed = 1.0f;
                     }
                     obj->rot.y += thrower->spinSpeed;
                     if (obj->rot.y >= 360.0f) {
@@ -716,7 +716,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         pitch += r * (1.0f / 90.0f) * 400.0f;
                         HuAudFXPitchSet(thrower->spinSound, (s16)pitch);
                     }
-                    bowser->aim = (model->unk58 - thrower->aimMin) / thrower->aimRange;
+                    bowser->aim = (model->layerMotionTime - thrower->aimMin) / thrower->aimRange;
                     if (bowser->aim >= 1.0f) {
                         bowser->aim = 1.0f;
                     } else if (bowser->aim < 0.0f) {
@@ -728,24 +728,24 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         if (thrower->aimFrame < thrower->aimMin) {
                             thrower->aimFrame = thrower->aimMin;
                         }
-                        if (model->unk04 == 0xFF) {
-                            d = model->unk58 - thrower->aimFrame;
+                        if (model->nextMotionNo == 0xFF) {
+                            d = model->layerMotionTime - thrower->aimFrame;
                             if (fabs(d) < 1.75) {
-                                model->unk58 = thrower->aimFrame;
+                                model->layerMotionTime = thrower->aimFrame;
                             } else if (d < 0.0f) {
-                                model->unk58 += 1.75f;
+                                model->layerMotionTime += 1.75f;
                             } else {
-                                model->unk58 -= 1.75f;
+                                model->layerMotionTime -= 1.75f;
                             }
                         } else {
-                            model->unk58 = 0.0f;
+                            model->layerMotionTime = 0.0f;
                         }
-                        model->unk44 = thrower->spinSpeed * 10.0f / 45.0f;
-                        if (thrower->spinSpeed >= 0.5f && model->unk44 < 0.3f) {
-                            model->unk44 = 0.3f;
+                        model->motionSpeed = thrower->spinSpeed * 10.0f / 45.0f;
+                        if (thrower->spinSpeed >= 0.5f && model->motionSpeed < 0.3f) {
+                            model->motionSpeed = 0.3f;
                         }
-                        if (model->unk44 >= 1.0f) {
-                            model->unk44 = 1.0f;
+                        if (model->motionSpeed >= 1.0f) {
+                            model->motionSpeed = 1.0f;
                         }
                         bowser->power = thrower->spinSpeed / 45.0f;
                         if (bowser->power >= 1.0f) {
@@ -753,7 +753,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         } else if (bowser->power < 0.0f) {
                             bowser->power = 0.0f;
                         }
-                        bowser->aim = (model->unk58 - thrower->aimMin) / thrower->aimRange;
+                        bowser->aim = (model->layerMotionTime - thrower->aimMin) / thrower->aimRange;
                         if (bowser->aim >= 1.0f) {
                             bowser->aim = 1.0f;
                         } else if (bowser->aim < 0.0f) {
@@ -780,14 +780,14 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                         }
                         if (obj->rot.y >= 450.0f) {
                             bowser->state = 1;
-                            bowser->time = model->unk58;
+                            bowser->time = model->layerMotionTime;
                             if (thrower->spinSound != -1) {
                                 HuAudFXStop(thrower->spinSound);
                             }
                             thrower->spinSound = -1;
                             HuAudFXPlayPlayerChecked(thrower->chr + 0xB0, thrower->id);
                             MgPlayerMotionSet(obj, 0);
-                            HmfModelData[obj->model[0]].unk06 = 0xFF;
+                            HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
                             thrower->holding = 0;
                             thrower->state = 4;
                         }
@@ -875,7 +875,7 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
                 case 9:
                     if (thrower->holding != 0) {
                         MgPlayerMotionSet(obj, 0);
-                        HmfModelData[obj->model[0]].unk06 = 0xFF;
+                        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
                         bowser->state = 3;
                         thrower->holding = 0;
                     }
@@ -910,13 +910,13 @@ void bowserToss_ThrowerUpdate(omObjData *obj) {
     if ((thrower->blendTime != 0 || thrower->motionReset != 0) && data->unkD6 == 0) {
         model = &HmfModelData[obj->model[0]];
         if (thrower->blendTime != 0) {
-            model->unk0C = thrower->blendTime;
+            model->blendLength = thrower->blendTime;
         }
         if (thrower->blendTime == 1) {
-            model->unk0E = thrower->blendTime;
+            model->blendTime = thrower->blendTime;
         }
         if (thrower->motionReset != 0) {
-            model->unk44 = 0.0f;
+            model->motionSpeed = 0.0f;
             model->unk50 = 0.0f;
         }
         thrower->motionReset = 0;
@@ -1084,13 +1084,13 @@ void bowserToss_BowserInit(s16 index) {
     bowser->state = 0;
     bowserToss_WorkPtrGet(bowser->obj);
     model = &HmfModelData[bowser->obj->model[0]];
-    saved02 = model->unk02;
-    saved06 = model->unk06;
-    model->unk02 = bowser->obj->motion[4];
-    model->unk06 = bowser->obj->motion[6];
+    saved02 = model->motionNo;
+    saved06 = model->layerMotionNo;
+    model->motionNo = bowser->obj->motion[4];
+    model->layerMotionNo = bowser->obj->motion[6];
     bowser->anim = bowserToss_HookAnimCreate(bowser->obj->model[0], 1, "item_hook", 1, 0);
-    model->unk02 = saved02;
-    model->unk06 = saved06;
+    model->motionNo = saved02;
+    model->layerMotionNo = saved06;
     motion = &Hu3DMotionData[bowser->obj->motion[6]];
     size = ((s16)(1 + motion->unk02)) * 64;
     bowser->frames = HuMemAllocTag(size, 0x7918);
@@ -1185,8 +1185,8 @@ void bowserToss_BowserUpdate(omObjData *obj) {
             case 0:
                 if (bowser->frames != NULL) {
                     bowserToss_ThrowerMtxGet(obj, obj->rot.y, (Mtx *)world);
-                    bowserToss_HandMtxGet(bowser, hook[0], model->unk58);
-                    if (model->unk06 != 0xFF) {
+                    bowserToss_HandMtxGet(bowser, hook[0], model->layerMotionTime);
+                    if (model->layerMotionNo != 0xFF) {
                         Hu3DMtxCat(hook, world, mtx);
                     } else {
                         Hu3DMtxCopy(mtx, world);
@@ -1199,7 +1199,7 @@ void bowserToss_BowserUpdate(omObjData *obj) {
             case 1:
                 Hu3DModelAttrChange(bowser->model, 0x4000, 0);
                 bowserToss_ThrowerMtxGet(obj, 90.0f, (Mtx *)world);
-                bowserToss_HandMtxGet(bowser, hook[0], model->unk58);
+                bowserToss_HandMtxGet(bowser, hook[0], model->layerMotionTime);
                 Hu3DMtxCat(hook, world, mtx);
                 Hu3DMtxTransApply((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
                 bowser->pos.x = mtx[3][0];
@@ -1503,7 +1503,7 @@ void bowserToss_DustCreate(void) {
         dust->scale.x = dust->scale.y = dust->scale.z = 0.0f;
         Hu3DModelAttrChange(dust->model, 4, 4);
         hmf = &HmfModelData[dust->model];
-        hmf->unk40 = 0.0f;
+        hmf->motionTime = 0.0f;
     }
 }
 
@@ -1521,7 +1521,7 @@ void bowserToss_DustUpdate(omObjData *obj) {
             continue;
         }
         hmf = &HmfModelData[dust->model];
-        if (hmf->unk18 & 4) {
+        if (hmf->attr & 4) {
             continue;
         }
         dust->pos.x += dust->vel.x;
@@ -1535,10 +1535,10 @@ void bowserToss_DustUpdate(omObjData *obj) {
         hmf->scale.z = dust->scale.z;
         bowserToss_BillboardFrameSet(dust->model, spr, (s32)dust->frame, &bowserToss_DustColor);
         dust->frame += dust->speed;
-        if ((s32)dust->frame >= spr->unk10) {
+        if ((s32)dust->frame >= spr->imageNum) {
             dust->active = 0;
             dust->frame = 0.0f;
-            hmf->unk18 |= 4;
+            hmf->attr |= 4;
         }
     }
 }
@@ -1582,7 +1582,7 @@ s32 bowserToss_DustSpawn(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer) {
         bowserToss_BillboardFrameSet(dust->model, spr, 0, &bowserToss_DustColor);
         Hu3DModelAttrChange(dust->model, 4, 0);
         Hu3DModelCameraSet(dust->model, 1 << layer);
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
         model->pos.x = dust->pos.x;
         model->pos.y = dust->pos.y;
         model->pos.z = dust->pos.z;
@@ -1860,16 +1860,16 @@ void bowserToss_MetersCreate(void) {
     bowserToss_Sprites->missSprite = bowserToss_SpriteDataLoad(0x55000B);
     bowserToss_Sprites->unitSprite = bowserToss_SpriteDataLoad(0x55000C);
     spr = HuSprResGet(bowserToss_Sprites->unitSprite);
-    for (i = 0; i < spr->unk10; i++) {
-        spr->unk00[i].unk08 = 8;
-        spr->unk00[i].unk0A = 8;
+    for (i = 0; i < spr->imageNum; i++) {
+        spr->images[i].centerX = 8;
+        spr->images[i].centerY = 8;
     }
     bowserToss_Sprites->recordDigitSprite = bowserToss_SpriteDataLoad(0x32);
     bowserToss_Sprites->recordUnitSprite = bowserToss_SpriteDataLoad(0x55000D);
     spr = HuSprResGet(bowserToss_Sprites->recordUnitSprite);
-    for (i = 0; i < spr->unk10; i++) {
-        spr->unk00[i].unk08 = 8;
-        spr->unk00[i].unk0A = 8;
+    for (i = 0; i < spr->imageNum; i++) {
+        spr->images[i].centerX = 8;
+        spr->images[i].centerY = 8;
     }
     bowserToss_Meter = HuMemAllocTag(sizeof(BowserTossMeter) * 3, 0x7918);
     for (i = 0, entry = bowserToss_Meter; i < 3; i++, entry++) {
@@ -2613,9 +2613,9 @@ BowserTossAnimBuf *bowserToss_HookAnimCreate(s16 model, s16 step, void *motion, 
     BowserTossAnimBuf *buf;
 
     if (alt != 0) {
-        sprite = &Hu3DMotionData[HmfModelData[model].unk06];
+        sprite = &Hu3DMotionData[HmfModelData[model].layerMotionNo];
     } else {
-        sprite = &Hu3DMotionData[HmfModelData[model].unk02];
+        sprite = &Hu3DMotionData[HmfModelData[model].motionNo];
     }
     hmf = HmfModelData[model].hmf;
     count = Hu3DObjIndexGet(hmf, motion);
@@ -2639,8 +2639,8 @@ void Hu3DNodeMtxWalk(HmfData *, s32, s16);
 // Fill in the matrices of a hook path.
 void bowserToss_HookAnimBake(s16 model, s16 step, BowserTossAnimBuf *buf, s16 count, s16 alt, s16 frame) {
     HmfData *hmf = HmfModelData[model].hmf;
-    D_800CCF58_main_Struct *main = &Hu3DMotionData[HmfModelData[model].unk02];
-    D_800CCF58_main_Struct *sub = &Hu3DMotionData[HmfModelData[model].unk06];
+    D_800CCF58_main_Struct *main = &Hu3DMotionData[HmfModelData[model].motionNo];
+    D_800CCF58_main_Struct *sub = &Hu3DMotionData[HmfModelData[model].layerMotionNo];
     s16 i;
 
     Hu3DMtxBakeBuf = buf->frameData;
@@ -2707,7 +2707,7 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8
     } else {
         gDPSetRenderMode(gfx++, G_RM_ZB_CLD_SURF, G_RM_NOOP2);
     }
-    if (billboard->unk18 & 0x8000) {
+    if (billboard->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -2721,36 +2721,36 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8
     dlStart = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (billboard->unk1A >= 2) {
+    if (billboard->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (billboard->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, billboard->unk0C);
+        if (billboard->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, billboard->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, billboard->unk0C);
+            gDPLoadTLUT_pal256(gfx++, billboard->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (billboard->unk18 & 0x8000) ? 4 : 0;
+        fmt = (billboard->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (billboard->unk18 & 0xFFF) {
+    switch (billboard->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   billboard->unk00->unk04, billboard->unk00->unk06, 0,
+                                   billboard->images->width, billboard->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                billboard->unk00->unk04, billboard->unk00->unk06, 0,
+                                billboard->images->width, billboard->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                billboard->unk00->unk04, billboard->unk00->unk06, 0,
+                                billboard->images->width, billboard->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -2770,7 +2770,7 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(billboard->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(billboard->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -2786,7 +2786,7 @@ s32 bowserToss_BillboardCreate(HuSprite_Unk84_Struct *billboard, RGBA *color, u8
 s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *billboard, u16 modelId, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *src = model->hmf;
-    s32 id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
+    s32 id = Hu3DDisplayListModelCreate(model->attr, NULL, 4);
     HmfData *dst = HmfModelData[id].hmf;
     Gfx *gfx;
     s32 i;
@@ -2799,7 +2799,7 @@ s32 bowserToss_BillboardLink(HuSprite_Unk84_Struct *billboard, u16 modelId, RGBA
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(billboard->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(billboard->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -2820,7 +2820,7 @@ void bowserToss_BillboardFrameSet(u16 modelId, HuSprite_Unk84_Struct *billboard,
 
     lists->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(billboard->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(billboard->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
@@ -2848,19 +2848,19 @@ s32 bowserToss_BillboardVtxCreate(HuSprite_Unk84_Struct *billboard, HmfData *hmf
     s32 i;
     s32 j;
 
-    if (billboard->unk1A >= 2) {
+    if (billboard->palColorNum >= 2) {
         tmemSize = 0x800;
     } else {
         tmemSize = 0x1000;
     }
-    width = billboard->unk00->unk04;
-    height = billboard->unk00->unk06;
+    width = billboard->images->width;
+    height = billboard->images->height;
     quadW = width * 100.0 * scale / 32.0;
     quadH = height * 100.0 * scale / 32.0;
-    if ((billboard->unk18 & 0xFFF) == 4) {
+    if ((billboard->pixelBits & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * billboard->unk18;
+        bytes = width * height * billboard->pixelBits;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;

@@ -280,16 +280,16 @@ void msetup_TumbleEnter(MsetupMdlSlot *slots, MsetupAnimSlot *anim, s16 *motion)
     msetup_SparkleObj->work[0] = 0;
     HuAudFXPlay(0x135);
     Hu3DMotionAttrChange(m0, 2, 0);
-    while (HmfModelData[(s16)m0].unk40 < 40.0) {
+    while (HmfModelData[(s16)m0].motionTime < 40.0) {
         HuPrcVSleep();
     }
     Hu3DMotionCopy(m0, slots[2].mdl);
-    while (HmfModelData[(s16)m0].unk40 < 45.0) {
+    while (HmfModelData[(s16)m0].motionTime < 45.0) {
         HuPrcVSleep();
     }
     HuAudFXPlay(0x2A8);
     msetup_FaceMotionSet(m0, &anim->link, *motion);
-    while (HmfModelData[(s16)m0].unk40 < 80.0) {
+    while (HmfModelData[(s16)m0].motionTime < 80.0) {
         HuPrcVSleep();
     }
     Hu3DMotionSet(m0, slots[0].attr);
@@ -658,7 +658,7 @@ void msetup_PlayerProc(void) {
     pos = &w->pos;
     Hu3DModelPosSet(no, w->pos.x, w->pos.y, w->pos.z);
     Hu3DModelRotSet(no, 0.0f, w->rotY, 0.0f);
-    motion[3] = HmfModelData[no].unk02;
+    motion[3] = HmfModelData[no].motionNo;
     HuPrcVSleep();
     if (msetup_CharTexAnimFlagTbl[chr]) {
         HuCharTexAnimLoad(no, 1, chr, HuCharDataIdGet(chr, 0xA4));
@@ -834,7 +834,7 @@ void msetup_PlayerProc(void) {
                 break;
             case 17:
                 if (motion[0] >= 0) {
-                    Hu3DMotionShiftSet(model, HmfModelData[motion[0]].unk02, 0, 6, 0);
+                    Hu3DMotionShiftSet(model, HmfModelData[motion[0]].motionNo, 0, 6, 0);
                 }
                 w->cmd = 0;
                 playing = 1;
@@ -846,7 +846,7 @@ void msetup_PlayerProc(void) {
                 break;
         }
         if (playing) {
-            if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+            if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
                 Hu3DMotionShiftSet(model, motion[3], 0, 30, 2);
                 playing = 0;
             }

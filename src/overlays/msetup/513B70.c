@@ -18,8 +18,8 @@ void msetup_SprPos3DSet(s16 grp, s16 mem, s16 cam, f32 x, f32 y, f32 z, f32 scal
     c = &gCameraList[cam];
     d = HuSprPos3DSet(grp, mem, cam, x, y, z);
     if (d != 0.0) {
-        spr->unk_60 = c->viewports[Hu3DCamBufNo].vp.vscale[0] * scale / 4.0 / d / 1.3333333730697632;
-        spr->unk_64 = c->viewports[Hu3DCamBufNo].vp.vscale[1] * scale / 4.0 / d;
+        spr->depthScaleX = c->viewports[Hu3DCamBufNo].vp.vscale[0] * scale / 4.0 / d / 1.3333333730697632;
+        spr->depthScaleY = c->viewports[Hu3DCamBufNo].vp.vscale[1] * scale / 4.0 / d;
     }
 }
 
@@ -647,12 +647,12 @@ void msetup_StoryMain(void) {
                     state = -2;
                     chr = charSign.result;
                     if (chr < 6) {
-                        GwStory.unk1 = msetup_StoryCharTbl[(s16)chr];
-                        GwStory.unk2 = levelSign.result;
-                        GwStory.unk0 = 0;
-                        GwStory.unkF = 0;
+                        GwStory.chr = msetup_StoryCharTbl[(s16)chr];
+                        GwStory.difficulty = levelSign.result;
+                        GwStory.stage = 0;
+                        GwStory.lastGrade = 0;
                         for (i = 0; i < 12; i++) {
-                            GwStory.unk3[i] = 0;
+                            GwStory.grades[i] = 0;
                         }
                         GwSystem.playMode = 5;
                         if (miniSign.result == 1) {
@@ -663,12 +663,12 @@ void msetup_StoryMain(void) {
                         _ClearFlag(0x18);
                         _ClearFlag(0x28);
                         _ClearFlag(0);
-                        GwStory.unk_64[1] = GwStory.unk1;
-                        GwStory.unk_64[0] = 0;
-                        GwStory.unk_64[15] = 0;
-                        GwStory.unk_64[2] = GwStory.unk2;
+                        GwStory.savedCopy[1] = GwStory.chr;
+                        GwStory.savedCopy[0] = 0;
+                        GwStory.savedCopy[15] = 0;
+                        GwStory.savedCopy[2] = GwStory.difficulty;
                         for (i = 0; i < 12; i++) {
-                            GwStory.unk_64[3 + i] = 0;
+                            GwStory.savedCopy[3 + i] = 0;
                         }
                         SLSaveStory(1);
                     }

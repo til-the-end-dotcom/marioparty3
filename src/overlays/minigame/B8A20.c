@@ -70,38 +70,38 @@ void MgFlowInit(MgFlowData *flow) {
         MgTimerDigitsSet(1, MgRecordTime);
         MgTimerDigitsSet(0, 0);
     }
-    switch ((u8)MgFlowPtr->unk05 & 0xF0) {
+    switch ((u8)MgFlowPtr->gaugeType & 0xF0) {
         case 0x80:
-            MgGaugeInit(4, (u8)MgFlowPtr->unk05 & 0xF);
+            MgGaugeInit(4, (u8)MgFlowPtr->gaugeType & 0xF);
             MgGaugeRangeSet(0, 0, 100.0f);
             MgGaugePosSet(0, 0x18, 0x10, 0);
             MgGaugeDraw(0);
             MgGaugeRangeSet(1, 0, 100.0f);
-            MgGaugePosSet(1, 0x128 - ((u8)MgFlowPtr->unk05 & 0xF) * 10, 0x10, 0);
+            MgGaugePosSet(1, 0x128 - ((u8)MgFlowPtr->gaugeType & 0xF) * 10, 0x10, 0);
             MgGaugeDraw(1);
             MgGaugeRangeSet(2, 0, 100.0f);
             MgGaugePosSet(2, 0x18, 0xC8, 0);
             MgGaugeDraw(2);
             MgGaugeRangeSet(3, 0, 100.0f);
-            MgGaugePosSet(3, 0x128 - ((u8)MgFlowPtr->unk05 & 0xF) * 10, 0xC8, 0);
+            MgGaugePosSet(3, 0x128 - ((u8)MgFlowPtr->gaugeType & 0xF) * 10, 0xC8, 0);
             MgGaugeDraw(3);
             break;
         case 0x40:
-            MgGaugeInit(2, (u8)MgFlowPtr->unk05 & 0xF);
+            MgGaugeInit(2, (u8)MgFlowPtr->gaugeType & 0xF);
             MgGaugeRangeSet(0, 0, 100.0f);
             MgGaugePosSet(0, 0x18, 0x10, 0);
             MgGaugeDraw(0);
             MgGaugeRangeSet(1, 0, 100.0f);
-            MgGaugePosSet(1, 0x128 - ((u8)MgFlowPtr->unk05 & 0xF) * 10, 0x10, 0);
+            MgGaugePosSet(1, 0x128 - ((u8)MgFlowPtr->gaugeType & 0xF) * 10, 0x10, 0);
             MgGaugeDraw(1);
             break;
         case 0x20:
-            MgGaugeInit(2, (u8)MgFlowPtr->unk05 & 0xF);
+            MgGaugeInit(2, (u8)MgFlowPtr->gaugeType & 0xF);
             MgGaugeRangeSet(0, 0, 100.0f);
-            MgGaugePosSet(0, 0x128 - ((u8)MgFlowPtr->unk05 & 0xF) * 10, 0x10, 0);
+            MgGaugePosSet(0, 0x128 - ((u8)MgFlowPtr->gaugeType & 0xF) * 10, 0x10, 0);
             MgGaugeDraw(0);
             MgGaugeRangeSet(1, 0, 100.0f);
-            MgGaugePosSet(1, 0x128 - ((u8)MgFlowPtr->unk05 & 0xF) * 10, 0x82, 0);
+            MgGaugePosSet(1, 0x128 - ((u8)MgFlowPtr->gaugeType & 0xF) * 10, 0x82, 0);
             MgGaugeDraw(1);
             break;
     }
@@ -469,7 +469,7 @@ u8 MgFlowUpdate(void) {
             if (MgFlowFinishTime == 0) {
                 MgFlowPlayTime--;
                 if (MgFlowPlayTime * 2 < MgRecordTime) {
-                    MgFlowPtr->unk04 = 1;
+                    MgFlowPtr->newRecordF = 1;
                     ((void (*)(s16, u16))GWMgRecordSet)(MgRecordNo, MgFlowPlayTime * 2);
                     MgFlowPtr->closeDelay += 75.0;
                     MgNewRecordF = 1;
@@ -513,7 +513,7 @@ u8 MgFlowUpdate(void) {
             break;
         case 4:
             mgWinMesF = 0;
-            if (MgFlowResultTime == 0 && (u8)MgFlowPtr->unk04 == 1) {
+            if (MgFlowResultTime == 0 && (u8)MgFlowPtr->newRecordF == 1) {
                 MgFlowResultDelay = 75;
                 GMesCreate(0x1B);
             }
@@ -521,7 +521,7 @@ u8 MgFlowUpdate(void) {
                 switch ((u8)MgFlowPtr->resultType) {
                     case 0:
                         GMesCreate(0x16, GwPlayer[(u8)MgFlowPtr->winner].chr);
-                        if ((u8)MgFlowPtr->unk04 == 1) {
+                        if ((u8)MgFlowPtr->newRecordF == 1) {
                             HuAudSeqPlay(0x6A);
                         } else if ((u8)MgFlowPtr->type == 4) {
                             HuAudSeqPlay(0x67);
@@ -532,7 +532,7 @@ u8 MgFlowUpdate(void) {
                     case 1:
                         GMesCreate(0x1E, GwPlayer[(u8)MgFlowPtr->winner].chr,
                                    GwPlayer[(u8)MgFlowPtr->otherWinners[0]].chr);
-                        if ((u8)MgFlowPtr->unk04 == 1) {
+                        if ((u8)MgFlowPtr->newRecordF == 1) {
                             HuAudSeqPlay(0x6A);
                         } else {
                             HuAudSeqPlay(0x66);
@@ -588,7 +588,7 @@ u8 MgFlowUpdate(void) {
         case 5:
             break;
     }
-    switch ((u8)MgFlowPtr->unk05 & 0xF0) {
+    switch ((u8)MgFlowPtr->gaugeType & 0xF0) {
         case 0x80:
             MgGaugeValueSet(2, MgFlowPtr->gaugeValue2);
             MgGaugeValueSet(3, MgFlowPtr->gaugeValue3);

@@ -227,10 +227,10 @@ void HuScrollBgDraw(UnkStripDraw *bg) {
     f32 yEnd;
 
     spr = HuSprGet(bg->sprite, 0);
-    width = spr->unk_84->unk14;
-    height = spr->unk_84->unk16;
+    width = spr->res->width;
+    height = spr->res->height;
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+    gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
     ulx = bg->cam->screenLeft;
     uly = bg->cam->screenTop;
     lrx = bg->cam->screenRight;
@@ -255,7 +255,7 @@ void HuScrollBgDraw(UnkStripDraw *bg) {
             if (y1 < yEnd) {
                 step = y1 - y;
             }
-            gDPLoadTextureTile(gMainGfxPos++, spr->unk_84->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, width, height, 0, t, width,
+            gDPLoadTextureTile(gMainGfxPos++, spr->res->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, width, height, 0, t, width,
                                t + rows, 0, G_TX_WRAP, G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gSPScisTextureRectangle(gMainGfxPos++, (s32)(x0 * 4.0f), (s32)(y * 4.0f), (s32)(x1 * 4.0f),
                                     (s32)((y + step) * 4.0f), G_TX_RENDERTILE, 0, t << 5,

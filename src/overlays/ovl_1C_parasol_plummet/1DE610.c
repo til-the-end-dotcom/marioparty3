@@ -457,7 +457,7 @@ void parasolPlummet_ParasolOpen(omObjData *obj) {
     if (!(work->flags & 0x20)) {
         Hu3DMotionCopy(obj->model[0], obj->motion[1]);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[8]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[8]].motionNo, 0, 10, 2);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
         work->openF = 1;
         work->flags &= ~4;
@@ -474,7 +474,7 @@ void parasolPlummet_ParasolClose(omObjData *obj) {
     if (!(work->flags & 0x20)) {
         Hu3DMotionCopy(obj->model[0], obj->motion[2]);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[9]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[9]].motionNo, 0, 10, 2);
         work->openF = 0;
         work->tilt = 0;
         work->flags = (work->flags | 4) & ~8;
@@ -1524,7 +1524,7 @@ void parasolPlummet_ThrowerUpdate(omObjData *obj) {
             work->flags |= 2;
         }
         if (work->flags & 2) {
-            time = HmfModelData[obj->model[0]].unk40;
+            time = HmfModelData[obj->model[0]].motionTime;
             if (time >= 37.0f && time < 39.0f) {
                 parasolPlummet_ThrowFlag |= 1;
                 parasolPlummet_ThrowerNo = work->index;

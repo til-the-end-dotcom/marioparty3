@@ -228,12 +228,12 @@ s32 SLSaveStory(s32 flush) {
     u16 offset;
 
     if (D_800BBAB0_main != 0) {
-        GwStory.unk_64[0] = GwStory.unk0;
-        GwStory.unk_64[1] = GwStory.unk1;
-        GwStory.unk_64[2] = GwStory.unk2;
-        GwStory.unk_64[15] = GwStory.unkF;
+        GwStory.savedCopy[0] = GwStory.stage;
+        GwStory.savedCopy[1] = GwStory.chr;
+        GwStory.savedCopy[2] = GwStory.difficulty;
+        GwStory.savedCopy[15] = GwStory.lastGrade;
         for (i = 0; i < 12; i++) {
-            GwStory.unk_64[3 + i] = GwStory.unk3[i];
+            GwStory.savedCopy[3 + i] = GwStory.grades[i];
         }
         WriteEepromBoxBuf(SLCurBoxNo, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2, gEncodedSaveBuffer, SaveStoryStruct(&GwStory));
         SLSaveCommon(0);
@@ -344,12 +344,12 @@ s32 SLLoadStory(void) {
         }
         LoadSystemStruct2(HuEepromBuf + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2)), (u8 *)&GwSystem);
         LoadStoryStruct(HuEepromBuf + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2), (u8 *)&GwStory);
-        GwStory.unk0 = GwStory.unk_64[0];
-        GwStory.unk1 = GwStory.unk_64[1];
-        GwStory.unk2 = GwStory.unk_64[2];
-        GwStory.unkF = GwStory.unk_64[0xF];
+        GwStory.stage = GwStory.savedCopy[0];
+        GwStory.chr = GwStory.savedCopy[1];
+        GwStory.difficulty = GwStory.savedCopy[2];
+        GwStory.lastGrade = GwStory.savedCopy[0xF];
         for (i = 0; i < 12; i++) {
-            GwStory.unk3[i] = GwStory.unk_64[i + 3];
+            GwStory.grades[i] = GwStory.savedCopy[i + 3];
         }
         offset = SaveSizeStory + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2);
         for (i = 0; i < 4; i++) {

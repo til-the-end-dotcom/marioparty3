@@ -377,7 +377,7 @@ void mgResultBattle_StartPlayerReactions(void) {
         } else {
             motion = 2;
         }
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[motion]].unk02, 0, 20, 0);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[motion]].motionNo, 0, 20, 0);
     }
     mgResultBattle_PlayerState = mgResultBattle_UpdatePlayerWaitEnd;
 }
@@ -393,7 +393,7 @@ void mgResultBattle_UpdatePlayerWaitEnd(omObjData *obj) {
         HuPrcVSleep();
     }
     while (TRUE) {
-        if (Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02 <= HmfModelData[obj->model[1]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[1]].motionNo].unk02 <= HmfModelData[obj->model[1]].motionTime) {
             pressed = 0;
             for (t = 0; t < 40; t++) {
                 for (i = 0; i < 4; i++) {

@@ -212,8 +212,8 @@ void thwompPull_OvlEntry(void) {
     thwompPull_FlowData.timerMode = 1; // timerMode: counts down
     thwompPull_FlowData.finishDelay = 45; // finishDelay
     thwompPull_FlowData.closeDelay = 165; // closeDelay
-    thwompPull_FlowData.unk04 = 0;
-    thwompPull_FlowData.unk05 = 0;
+    thwompPull_FlowData.newRecordF = 0;
+    thwompPull_FlowData.gaugeType = 0;
     thwompPull_FlowData.timeLimit = n; // timeLimit: off (-1)
     MgFlowInit(&thwompPull_FlowData);
 }
@@ -358,7 +358,7 @@ void thwompPull_GameUpdate(void) {
                             Hu3DModelPosSet(obj->model[i + 39], thwompPull_WinX[i], thwompPull_WinY[i],
                                             thwompPull_WinZ[i]);
                             Hu3DModelRotSet(obj->model[i + 39], 0.0f, 0.0f, 0.0f);
-                            Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 15]].unk02, 8, 4, 1);
+                            Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 15]].motionNo, 8, 4, 1);
                         }
                     } else if (thwompPull_WinJumpTimer > 0 && thwompPull_WinJumpTimer < 100) {
                         for (i = 0; i < thwompPull_WinSide * 2 + 1; i++) {
@@ -384,7 +384,7 @@ void thwompPull_GameUpdate(void) {
                                 Hu3DModelTaskModeSet(obj->model[i + 42], 0x400);
                             }
                             if (thwompPull_WinJumpTimer == 1) {
-                                Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 12]].unk02, 14, 4, 0);
+                                Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 12]].motionNo, 14, 4, 0);
                             }
                         }
                         if (thwompPull_WinY[0] <= 0.0f) {
@@ -393,14 +393,14 @@ void thwompPull_GameUpdate(void) {
                             thwompPull_WinY[1] = 0.0f;
                             thwompPull_WinY[2] = 0.0f;
                             for (i = 0; i < thwompPull_WinSide * 2 + 1; i++) {
-                                Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 15]].unk02, 10, 4, 0);
+                                Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 15]].motionNo, 10, 4, 0);
                                 Hu3DModelPosSet(obj->model[i + 39], thwompPull_WinX[i], 0.0f, thwompPull_WinZ[i]);
                                 Hu3DModelPosSet(obj->model[i + 42], thwompPull_WinX[i], 0.0f, thwompPull_WinZ[i]);
                             }
                         }
                     } else if (thwompPull_WinJumpTimer == 102) {
                         for (i = 0; i < thwompPull_WinSide * 2 + 1; i++) {
-                            Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i]].unk02, 0, 30, 2);
+                            Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i]].motionNo, 0, 30, 2);
                         }
                     }
                     thwompPull_WinJumpTimer += (thwompPull_WinJumpTimer != 99);
@@ -772,8 +772,8 @@ void thwompPull_ViewDraw(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
     gSPDisplayList(gMainGfxPos++, thwompPull_SprSetupDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     spr = HuSprGet(espData[thwompPull_Sprites[0]].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
-    gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+    tex = &spr->res->images[spr->imageNo];
+    gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
     for (row = 0; row < 3; row++) {
         f32 top = row * 40;
         f32 bottom = top + 40.0f + (row == 2 ? -0.75 : 1.0);
@@ -782,7 +782,7 @@ void thwompPull_ViewDraw(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
             f32 left = col * 40;
             f32 right = left + 40.0f + (col < 3 ? 1.0f : 0.0f);
 
-            gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 160, 0, (s32)left, (s32)top, (s32)right, (s32)bottom, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 160, 0, (s32)left, (s32)top, (s32)right, (s32)bottom, 0, 0, 0, 0, 0, 0, 0);
             for (i = 0; i < 2; i++) {
                 s32 xl;
                 s32 yl;
@@ -831,19 +831,19 @@ void thwompPull_ProgressDraw(Gfx **unusedGfx, s32 unused1, s32 unused2) {
     gSPDisplayList(gMainGfxPos++, thwompPull_SprSetupDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     spr = HuSprGet(espData[thwompPull_Sprites[1]].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
-    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+    tex = &spr->res->images[spr->imageNo];
+    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
     gDPSetRenderMode(gMainGfxPos++, G_RM_AA_OPA_SURF, G_RM_AA_OPA_SURF2);
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_NONE);
     gDPSetBlendColor(gMainGfxPos++, 0, 0, 0, 0);
     for (i = 0; i < 4; i++) {
         f32 clip;
 
-        gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 40, 0, 0, i * 60, 40, i * 60 + 60, 0, 0, 0, 0, 0, 0, 0);
+        gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 40, 0, 0, i * 60, 40, i * 60 + 60, 0, 0, 0, 0, 0, 0, 0);
         y = i * 60;
         bottom = i * 60 + 61;
         bottom = bottom > 240.0f ? 240.0f : bottom;
-        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+        gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         gSPScisTextureRectangle(gMainGfxPos++, offset + 140 * 4, (s32)(y * 4.0f), offset + 180 * 4, (s32)(bottom * 4.0f), 0, 0, i * 60 * 32, 1 << 10, 1 << 10);
     }
     gDPSetCombineMode(gMainGfxPos++, G_CC_DECALRGBA, G_CC_DECALRGBA);
@@ -858,16 +858,16 @@ void thwompPull_ProgressDraw(Gfx **unusedGfx, s32 unused1, s32 unused2) {
         f32 step;
 
         spr = HuSprGet(espData[thwompPull_Sprites[thwompPull_Players[index]->chr + 2]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
+        tex = &spr->res->images[spr->imageNo];
         if (thwompPull_Players[index]->chr == 7) {
-            gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
         } else {
-            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         }
         if (thwompPull_Players[index]->chr == 7) {
-            gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 18, 0, 0, 18, 18, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 18, 0, 0, 18, 18, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 18, 18, 0, 0, 18, 18, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 18, 18, 0, 0, 18, 18, 0, 0, 0, 0, 0, 0, 0);
         }
         if (index > 0) {
             x = (3 - index) * 7 + 151;
@@ -1233,7 +1233,7 @@ void thwompPull_SideUpdate(omObjData *unused) {
                                    : (thwompPull_CpuMissF[i] != 0 && k == TP_CUR(side) && thwompPull_PressF[side] == 1 &&
                                       thwompPull_PressTimer[side] == 18));
             }
-            shown[k] = (HmfModelData[obj->model[TP_CUR(side) + 30]].unk18 & 4) != 0;
+            shown[k] = (HmfModelData[obj->model[TP_CUR(side) + 30]].attr & 4) != 0;
             Hu3DModelAttrChange(obj->model[k + 30], 4, 4);
         }
         thwompPull_PressTimer[side]++;
@@ -1283,7 +1283,7 @@ void thwompPull_SideUpdate(omObjData *unused) {
         for (i = side; i < side * 3 + 1; i++) {
             TP_DEC(thwompPull_ReachTimer[i]);
             if (thwompPull_ReachTimer[i] == 19) {
-                Hu3DMotionShiftSet(obj->model[i + 1 - side], HmfModelData[obj->motion[i + 3 - side]].unk02, 2, 1, 0);
+                Hu3DMotionShiftSet(obj->model[i + 1 - side], HmfModelData[obj->motion[i + 3 - side]].motionNo, 2, 1, 0);
             }
         }
         if (thwompPull_MissTimer[side][0] + thwompPull_MissTimer[side][1] + thwompPull_MissTimer[side][2] == 0) {
@@ -1311,7 +1311,7 @@ void thwompPull_SideUpdate(omObjData *unused) {
             thwompPull_ThrowFrame[side] = (k + thwompPull_FrameCount + (u8)(rand8() % 10) - 5) % 90;
         }
         if (thwompPull_FrameCount % 90 == thwompPull_ThrowFrame[side] && thwompPull_BallState[side] == BALL_NONE &&
-            thwompPull_State == THWOMP_PLAY && !(HmfModelData[obj->model[33]].unk18 & 4)) {
+            thwompPull_State == THWOMP_PLAY && !(HmfModelData[obj->model[33]].attr & 4)) {
             d = -thwompPull_PullZ[side];
             if (d >= 1500.0f && ((s32)d - 1000) % 3000 >= 500 && ((s32)d - 1000) % 3000 <= 2900) {
                 thwompPull_ThrowTimer[side] = 1;
@@ -1422,7 +1422,7 @@ void thwompPull_SideUpdate(omObjData *unused) {
                         if (w == 2 && thwompPull_State == THWOMP_PLAY) {
                             for (k = 0; k < side * 2 + 1; k++) {
                                 thwompPull_StunTimer[k + side] = 31;
-                                Hu3DMotionShiftSet(obj->model[k + 1], HmfModelData[obj->motion[k + 6]].unk02, 0, 14, 0);
+                                Hu3DMotionShiftSet(obj->model[k + 1], HmfModelData[obj->motion[k + 6]].motionNo, 0, 14, 0);
                                 omVibrate(thwompPull_Players[k + side]->playerNo, 20, 0, 20);
                             }
                         }
@@ -1560,7 +1560,7 @@ void thwompPull_SideUpdate(omObjData *unused) {
         }
         for (k = 0; k < side * 2 + 1; k++) {
             if (thwompPull_StunTimer[k + side] == 11) {
-                Hu3DMotionShiftSet(obj->model[k + 1], HmfModelData[obj->motion[k + 3]].unk02, 0, 20, 1);
+                Hu3DMotionShiftSet(obj->model[k + 1], HmfModelData[obj->motion[k + 3]].motionNo, 0, 20, 1);
             }
             TP_DEC(thwompPull_StunTimer[k + side]);
             Hu3DModelAttrChange(obj->model[k + 1], 4,
@@ -1610,24 +1610,24 @@ void thwompPull_SideUpdate(omObjData *unused) {
             f32 ofsA[8] = { 23.0f, 56.0f, 0.0f, 35.0f, 7.0f, 19.0f, 23.0f, 0.0f };
             f32 ofsB[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -40.0f, 0.0f, 0.0f };
 
-            if (hm->unk02 == HmfModelData[obj->motion[3]].unk02) {
+            if (hm->motionNo == HmfModelData[obj->motion[3]].motionNo) {
                 a2 = ofsA[thwompPull_Players[side + k]->chr];
-            } else if (hm->unk02 == HmfModelData[obj->motion[6]].unk02) {
+            } else if (hm->motionNo == HmfModelData[obj->motion[6]].motionNo) {
                 a2 = ofsB[thwompPull_Players[side + k]->chr];
             } else {
                 a2 = 0.0f;
             }
             b2 = a2;
-            if (hm->unk04 != 0xFF) {
-                if (hm->unk04 == HmfModelData[obj->motion[3]].unk02) {
+            if (hm->nextMotionNo != 0xFF) {
+                if (hm->nextMotionNo == HmfModelData[obj->motion[3]].motionNo) {
                     b2 = ofsA[thwompPull_Players[side + k]->chr];
-                } else if (hm->unk04 == HmfModelData[obj->motion[6]].unk02) {
+                } else if (hm->nextMotionNo == HmfModelData[obj->motion[6]].motionNo) {
                     b2 = ofsB[thwompPull_Players[side + k]->chr];
                 } else {
                     b2 = 0.0f;
                 }
             }
-            g = (hm->unk0E < hm->unk0C && hm->unk0C > 0) ? (f32)hm->unk0E / (f32)hm->unk0C : 1.0f;
+            g = (hm->blendTime < hm->blendLength && hm->blendLength > 0) ? (f32)hm->blendTime / (f32)hm->blendLength : 1.0f;
             g = a2 * (1.0f - g) + b2 * g;
             Hu3DModelPosSet(obj->model[k + 1], thwompPull_PlayerX[side + k], thwompPull_PlayerY[side + k],
                             g + thwompPull_PlayerZ[side + k]);

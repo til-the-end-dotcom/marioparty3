@@ -450,7 +450,7 @@ void heyBatterBatter_InitBatter(omObjData *obj) {
     omSetRot(obj, 0.0f, 180.0f, 0.0f);
     Hu3DModelPosSet(obj->model[2], -150.0f, 15.0f, 0.0f);
     GwPlayer[(s16)heyBatterBatter_BatterNo].bonusCoin = -1;
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 2, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 2, 2);
     heyBatterBatter_BatterMotion = 1;
     heyBatterBatter_BatterFaces[0] = HuCharTexAnimLoad(obj->model[0], 1, chr, HuCharDataIdGet(chr, 0xAA));
     heyBatterBatter_BatterFaces[1] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA4));
@@ -467,7 +467,7 @@ void heyBatterBatter_UpdateBatter(omObjData *obj) {
         switch (heyBatterBatter_BatterMotion) {
             case 0:
             case 1:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_BatterMotion]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_BatterMotion]].motionNo, 0, 30, 2);
                 break;
             case 2:
                 Hu3DMotionCopy(obj->model[0], obj->motion[2]);
@@ -478,18 +478,18 @@ void heyBatterBatter_UpdateBatter(omObjData *obj) {
                 CharVoicePlay(CharModelFileTbl[GwPlayer[heyBatterBatter_BatterNo].chr][0] | 0x38);
                 break;
             case 4:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_BatterMotion]].unk02, 0, 15, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_BatterMotion]].motionNo, 0, 15, 0);
                 break;
             case 5:
                 Hu3DMotionCopy(obj->model[0], obj->motion[4]);
-                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02);
+                Hu3DMotionTimeSet(obj->model[0], Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02);
                 Hu3DMotionSpeedSet(obj->model[0], -0.9f);
                 break;
             case 6:
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 break;
             case 7:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[5]].unk02, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[5]].motionNo, 0, 10, 2);
                 break;
             case 8:
                 Hu3DMotionCopy(obj->model[0], obj->motion[6]);
@@ -533,13 +533,13 @@ void heyBatterBatter_UpdateBatter(omObjData *obj) {
                 heyBatterBatter_BatterStep++;
                 break;
             case 1:
-                if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
+                if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 == HmfModelData[obj->model[0]].motionTime) {
                     heyBatterBatter_BatterMotion = 5;
                     heyBatterBatter_BatterStep++;
                 }
                 break;
             case 2:
-                if (HmfModelData[obj->model[0]].unk40 <= 3.0f) {
+                if (HmfModelData[obj->model[0]].motionTime <= 3.0f) {
                     heyBatterBatter_BatterMotion = 1;
                     Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                     Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -578,7 +578,7 @@ void heyBatterBatter_InitPitcher(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[1], 1);
     omSetTra(obj, 0.0f, 5.5f, -1000.0f);
     Hu3DModelPosSet(obj->model[2], 0.0f, 4.0f, -1000.0f);
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 2, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 2, 2);
     heyBatterBatter_PitcherMotion = 0;
     Hu3DModelCameraSet(obj->model[3], 0);
     Hu3DModelCameraSet(obj->model[4], 0);
@@ -593,22 +593,22 @@ void heyBatterBatter_UpdatePitcher(omObjData *obj) {
         switch (heyBatterBatter_PitcherMotion) {
             case 2:
             case 4:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].unk02, 0, 30, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].motionNo, 0, 30, 0);
                 break;
             case 0:
             case 1:
             case 3:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].motionNo, 0, 30, 2);
                 break;
             case 5:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].unk02, 0, 10, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].motionNo, 0, 10, 0);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 break;
         }
         heyBatterBatter_PrevPitcherMotion = heyBatterBatter_PitcherMotion;
     }
-    if (heyBatterBatter_ThrowF == 1 && HmfModelData[obj->model[0]].unk40 >= 26.0f) {
+    if (heyBatterBatter_ThrowF == 1 && HmfModelData[obj->model[0]].motionTime >= 26.0f) {
         HuAudFXPlay(0x4D1);
         Hu3DModelCameraSet(obj->model[1], 0);
         heyBatterBatter_BallState = 1;
@@ -903,7 +903,7 @@ void heyBatterBatter_UpdateBursts(omObjData *obj) {
         heyBatterBatter_BurstRequestF[0] = 0;
     }
     for (i = 0; i < 7; i++) {
-        if (Hu3DMotionData[HmfModelData[obj->model[i]].unk02].unk02 == HmfModelData[obj->model[i]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[i]].motionNo].unk02 == HmfModelData[obj->model[i]].motionTime) {
             Hu3DModelCameraSet(obj->model[i], 0);
         }
     }

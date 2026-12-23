@@ -137,8 +137,8 @@ void inst_IconsSkipTurn(omObjData *);
 void inst_IconsFollow(omObjData *obj) {
     omObjData *scene = inst_scene;
     HmfModel *model;
-    f32 last = Hu3DMotionData[HmfModelData[scene->model[0]].unk02].unk02;
-    f32 frame = HmfModelData[scene->model[0]].unk40;
+    f32 last = Hu3DMotionData[HmfModelData[scene->model[0]].motionNo].unk02;
+    f32 frame = HmfModelData[scene->model[0]].motionTime;
     InstNameList *list;
     s8 i;
 
@@ -225,7 +225,7 @@ void inst_IconsTurn(omObjData *obj) {
     s16 *count;
     s8 i;
 
-    len = Hu3DMotionData[HmfModelData[obj->model[5]].unk02].unk02 - 20.0f;
+    len = Hu3DMotionData[HmfModelData[obj->model[5]].motionNo].unk02 - 20.0f;
     count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
         HuMtxRotXF(rot, 1.0f / len * inst_cameraPitch);
@@ -372,7 +372,7 @@ void inst_IconsTurnBack(omObjData *obj) {
     s16 *count;
     s8 i;
 
-    len = Hu3DMotionData[HmfModelData[obj->model[5]].unk02].unk02 - 20.0f;
+    len = Hu3DMotionData[HmfModelData[obj->model[5]].motionNo].unk02 - 20.0f;
     count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
         HuMtxRotXF(rot, 1.0f / len * inst_cameraPitch);
@@ -409,7 +409,7 @@ void inst_IconsSkipTurn(omObjData *obj) {
     s16 *count;
     s32 i;
 
-    len = Hu3DMotionData[HmfModelData[obj->model[5]].unk02].unk02;
+    len = Hu3DMotionData[HmfModelData[obj->model[5]].motionNo].unk02;
     count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
         Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
@@ -417,7 +417,7 @@ void inst_IconsSkipTurn(omObjData *obj) {
         Hu3DMotionAttrChange(obj->model[i + 5], 1, 0);
     }
     count = inst_hookLists[inst_minigameType].itemHooks;
-    len = Hu3DMotionData[HmfModelData[obj->model[15]].unk02].unk02;
+    len = Hu3DMotionData[HmfModelData[obj->model[15]].motionNo].unk02;
     for (i = 0; i < *count; i++) {
         Hu3DModelAttrChange(obj->model[i + 15], 4, 0);
         Hu3DMotionTimeSet(obj->model[i + 15], len);

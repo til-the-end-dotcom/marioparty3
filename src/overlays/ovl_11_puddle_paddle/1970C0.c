@@ -339,7 +339,7 @@ s16 puddlePaddle_SetSprite(u16 prio, s32 dir, s32 file, u16 animFlag, s32 attr) 
             if (animFlag == 0) {
                 sprite->frameCount = 99;
             } else {
-                sprite->frameCount = spriteData->unk_84->unk10;
+                sprite->frameCount = spriteData->res->imageNum;
             }
             sprite->active = 2;
             puddlePaddle_SetSpriteDispOff(i);
@@ -380,7 +380,7 @@ void puddlePaddle_UpdateSprites(void) {
     for (i = 0; i < 20; i++, sprite++) {
         switch (sprite->active) {
             case 2:
-                if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->frameCount) {
+                if (HuSprGet(sprite->sprite, 0)->imageNo + 1 >= sprite->frameCount) {
                     HuSprAttrSet(sprite->sprite, 0, 0x8000);
                     HuSprImageSet(sprite->sprite, 0, 0);
                 }
@@ -400,8 +400,8 @@ s16 puddlePaddle_SetAnimModel(s16 dir, s32 file, f32 animSpeed, s16 id, s32 flag
             entry->model = ModelRead3((dir << 16) | file, modelAttr);
             Hu3DModelAttrChange(entry->model, 4, 4);
             model = &HmfModelData[entry->model];
-            model->unk40 = 0.0f;
-            model->unk44 = 0.0f;
+            model->motionTime = 0.0f;
+            model->motionSpeed = 0.0f;
             if (model->hmf->unk98 != NULL) {
                 model->hmf->unk98->unk08 = 0;
             }
@@ -427,8 +427,8 @@ s16 puddlePaddle_LinkAnimModel(s16 link, f32 animSpeed, s16 id, s32 flags) {
             entry->model = Hu3DModelLink(link);
             Hu3DModelAttrChange(entry->model, 4, 4);
             model = &HmfModelData[entry->model];
-            model->unk40 = 0.0f;
-            model->unk44 = 0.0f;
+            model->motionTime = 0.0f;
+            model->motionSpeed = 0.0f;
             if (model->hmf->unk98 != NULL) {
                 model->hmf->unk98->unk08 = 0;
             }
@@ -449,7 +449,7 @@ s16 puddlePaddle_FindAnimModel(s16 id) {
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->active != 0 && entry->id == id && (HmfModelData[entry->model].unk18 & 4) && entry->playState == -1) {
+        if (entry->active != 0 && entry->id == id && (HmfModelData[entry->model].attr & 4) && entry->playState == -1) {
             break;
         }
     }
@@ -472,7 +472,7 @@ s32 puddlePaddle_SetAnimModelDispOn(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 
     }
     entry = &puddlePaddle_AnimModels[index];
     model = &HmfModelData[entry->model];
-    if ((model->unk18 & 4) && entry->playState == -1) {
+    if ((model->attr & 4) && entry->playState == -1) {
         Hu3DModelPosSet(entry->model, x, y, z);
         Hu3DModelScaleSet(entry->model, scale, scale, scale);
         entry->rot.x = rx;
@@ -483,7 +483,7 @@ s32 puddlePaddle_SetAnimModelDispOn(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 
             entry->playState = 1;
             entry->startDelay = 0.0f;
             entry->delayTimer = 0.0f;
-            model->unk44 = entry->animSpeed;
+            model->motionSpeed = entry->animSpeed;
         } else {
             entry->playState = 0;
             entry->startDelay = speed;
@@ -513,15 +513,15 @@ void puddlePaddle_UpdateAnimModels(void) {
         model = &HmfModelData[entry->model];
         HuMtxRotXYZF(model->mtx, entry->rot.x, entry->rot.y, entry->rot.z);
         if (entry->playState != 0) {
-            if (model->unk40 >= Hu3DMotionData[HmfModelData[entry->model].unk02].unk02) {
-                model->unk40 = 0.0f;
+            if (model->motionTime >= Hu3DMotionData[HmfModelData[entry->model].motionNo].unk02) {
+                model->motionTime = 0.0f;
                 if (model->hmf->unk98 != NULL) {
                     model->hmf->unk98->unk08 = 0;
                 }
                 if (!(entry->flags & 1)) {
                     Hu3DModelAttrChange(entry->model, 4, 4);
                     entry->playState = -1;
-                    model->unk44 = 0.0f;
+                    model->motionSpeed = 0.0f;
                 }
             }
         } else {
@@ -530,7 +530,7 @@ void puddlePaddle_UpdateAnimModels(void) {
             if (time >= entry->startDelay) {
                 Hu3DModelAttrChange(entry->model, 4, 0);
                 entry->playState = 1;
-                model->unk44 = entry->animSpeed;
+                model->motionSpeed = entry->animSpeed;
             }
         }
     }
@@ -562,7 +562,7 @@ s16 puddlePaddle_SetBillModel(s32 dir, s32 file, s16 delay, s16 id, s32 flags) {
             entry->pz = &HmfModelData[entry->model].pos.z;
             entry->id = id;
             entry->flags = flags;
-            entry->frames = HuSprResGet(sprite)->unk10;
+            entry->frames = HuSprResGet(sprite)->imageNum;
             entry->frame = 0;
             entry->timer = 0;
             entry->delay = delay;
@@ -579,7 +579,7 @@ s16 puddlePaddle_FindBillModel(s16 id) {
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->active != 0 && entry->id == id && (HmfModelData[entry->model].unk18 & 4) && (entry->flags & 8)) {
+        if (entry->active != 0 && entry->id == id && (HmfModelData[entry->model].attr & 4) && (entry->flags & 8)) {
             break;
         }
     }
@@ -727,13 +727,13 @@ s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     gDPPipeSync(gfx++);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
         stripBytes = 0x800;
-        if (image->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
+        if (image->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, image->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->palette);
         }
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
@@ -741,9 +741,9 @@ s16 puddlePaddle_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     }
     gDPPipeSync(gfx++);
     for (i = 0; i < strips; i++) {
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk08 + stripBytes * i));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->firstPixels + stripBytes * i));
         gDPLoadTextureBlock(gfx++, 0x02000000, G_IM_FMT_CI, G_IM_SIZ_8b,
-                            image->unk00->unk04, image->unk00->unk06 / strips, 0,
+                            image->images->width, image->images->height / strips, 0,
                             G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                             G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPPipeSync(gfx++);
@@ -794,11 +794,11 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
         gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     } else {
-        if (image->unk18 & 0x8000) {
+        if (image->pixelBits & 0x8000) {
             gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
         } else {
             gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -808,36 +808,36 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     gDPPipeSync(gfx++);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (image->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
+        if (image->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, image->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (image->unk18 & 0x8000) ? 4 : 0;
+        fmt = (image->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (image->unk18 & 0xFFF) {
+    switch (image->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   image->unk00->unk04, image->unk00->unk06, 0,
+                                   image->images->width, image->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -857,7 +857,7 @@ s16 puddlePaddle_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = *(hmf->unk3C->unk00 + (i + 1)) = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gSPEndDisplayList(gfx++);
     }
@@ -897,7 +897,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (image->unk18 & 0x8000) {
+    if (image->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -911,36 +911,36 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
     start = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (image->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
+        if (image->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, image->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (image->unk18 & 0x8000) ? 4 : 0;
+        fmt = (image->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (image->unk18 & 0xFFF) {
+    switch (image->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   image->unk00->unk04, image->unk00->unk06, 0,
+                                   image->images->width, image->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -960,7 +960,7 @@ s16 puddlePaddle_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) 
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -980,7 +980,7 @@ void puddlePaddle_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u
 
     hmf->unk3C->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPPipeSync(&gfx[3]);
     gSPEndDisplayList(&gfx[4]);
@@ -995,7 +995,7 @@ void puddlePaddle_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *ima
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
@@ -1023,19 +1023,19 @@ s16 puddlePaddle_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32
     s32 i;
     s32 j;
 
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         stripMax = 0x800;
     } else {
         stripMax = 0x1000;
     }
-    width = image->unk00->unk04;
-    height = image->unk00->unk06;
+    width = image->images->width;
+    height = image->images->height;
     drawW = (f64)(width * 0x64) * scale / 32.0;
     drawH = (f64)(height * 0x64) * scale / 32.0;
-    if ((image->unk18 & 0xFFF) == 4) {
+    if ((image->pixelBits & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * image->unk18;
+        bytes = width * height * image->pixelBits;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;

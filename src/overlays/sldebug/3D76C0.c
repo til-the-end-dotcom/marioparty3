@@ -144,19 +144,19 @@ void sldebug_MenuDraw(omObjData *obj) {
             return;
         }
         if (sldebug_ExitReq != 0) {
-            GwStory.unk0 = sldebug_StoryNo;
+            GwStory.stage = sldebug_StoryNo;
             for (i = 0; i < 13; i++) {
                 if (i < sldebug_StoryNo) {
-                    GwStory.unk3[i] = 4;
+                    GwStory.grades[i] = 4;
                 } else {
-                    GwStory.unk3[i] = 0;
+                    GwStory.grades[i] = 0;
                 }
             }
             if (sldebug_StoryNo == 12) {
-                GwStory.unkF = 4;
+                GwStory.lastGrade = 4;
             }
-            GwStory.unk2 = sldebug_DiffNo;
-            GwStory.unk1 = sldebug_HeroNo;
+            GwStory.difficulty = sldebug_DiffNo;
+            GwStory.chr = sldebug_HeroNo;
             _ClearFlag(0x28);
             _SetFlag(0x18);
             GwSystem.playMode = 4;

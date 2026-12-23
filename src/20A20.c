@@ -238,7 +238,7 @@ void Hu3DGridMtxMake(HmfModel *model, f32 (*mf)[4]) {
     f32 tmp[4][4];
     UnkHmfXform20A20 *xf;
 
-    Hu3DModelAttrCur = model->unk18;
+    Hu3DModelAttrCur = model->attr;
     guMtxL2F(mf, &Hu3DCameraCur->mtxs[Hu3DCamBufNo].lookAtMtx);
     if (model->pos.x != 0.0f || model->pos.y != 0.0f || model->pos.z != 0.0f) {
         Hu3DMtxTransApply((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);

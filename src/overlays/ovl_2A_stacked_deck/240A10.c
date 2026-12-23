@@ -369,7 +369,7 @@ void stackedDeck_SetPhase(u8 phase) {
 // Blend a character into a motion, if it is not already playing it.
 void stackedDeck_SetCharacterMotion(omObjData *obj, s16 motion, s16 start, s16 end, s16 attr, s16 *current) {
     if (*current != motion) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
         *current = motion;
     }
 }
@@ -761,7 +761,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             slot->motion = 39;
                         }
                         if (slot->motion == 39) {
-                            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
                                 slot->step = 1;
                                 slot->motion = 0;
                             }
@@ -868,7 +868,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             slot->motion = 40;
                         }
                         if (slot->motion == 40) {
-                            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
                                 slot->step = 1;
                                 slot->motion = 0;
                                 obj->motion[43] = obj->motion[2];
@@ -904,7 +904,7 @@ void stackedDeck_UpdatePlayer(omObjData *obj) {
                             slot->motion = 40;
                         }
                         if (slot->motion == 40) {
-                            if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+                            if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
                                 slot->step = 1;
                                 slot->motion = 0;
                                 obj->motion[43] = obj->motion[2];

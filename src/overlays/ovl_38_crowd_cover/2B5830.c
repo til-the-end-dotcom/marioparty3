@@ -806,7 +806,7 @@ void crowdCover_PlayerMain(omObjData *obj) {
             } else {
                 MgPlayerMotionSet(obj, 0);
                 puff = obj->model[9];
-                crowdCover_HookPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
+                crowdCover_HookPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].motionTime, &pos);
                 Hu3DModelAttrChange(puff, 4, 0);
                 Hu3DModelPosSet(puff, pos.x, pos.y, pos.z + 10.0);
                 Hu3DModelScaleSet(puff, 0.4f, 0.4f, 0.4f);
@@ -821,7 +821,7 @@ void crowdCover_PlayerMain(omObjData *obj) {
             } else if (info->choice != 0) {
                 rot = 0.0f;
                 MgPlayerMotionSet(obj, 0x27);
-                if (HmfModelData[obj->model[0]].unk40 == Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2.0) {
+                if (HmfModelData[obj->model[0]].motionTime == Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2.0) {
                     omVibrate((s8)work->playerNo, 2, 3, 10);
                 }
             }
@@ -830,7 +830,7 @@ void crowdCover_PlayerMain(omObjData *obj) {
             if (info->resultStep == 0) {
                 if (info->choice != 0) {
                     puff = obj->model[9];
-                    crowdCover_HookPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
+                    crowdCover_HookPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].motionTime, &pos);
                     Hu3DModelAttrChange(puff, 4, 0);
                     Hu3DModelPosSet(puff, pos.x, pos.y, pos.z + 10.0);
                     Hu3DModelScaleSet(puff, 0.4f, 0.4f, 0.4f);
@@ -1116,7 +1116,7 @@ void crowdCover_CrowdUpdate(omObjData *obj) {
                 break;
             case CROWD_STATE_BURST:
                 frame = person->wobble;
-                if (HmfModelData[frame].unk40 >= Hu3DMotionData[HmfModelData[frame].unk02].unk02) {
+                if (HmfModelData[frame].motionTime >= Hu3DMotionData[HmfModelData[frame].motionNo].unk02) {
                     Hu3DModelKill(frame);
                     person->state = CROWD_STATE_GONE;
                 }
@@ -1312,7 +1312,7 @@ s16 crowdCover_SpriteGroupMake(s16 sprite, s16 count) {
 
 // Get one image of a sprite.
 HuSprite_Unk84_Unk00_Struct *crowdCover_SpriteImageGet(s16 sprite, s16 index) {
-    return &HuSprResGet(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->images[index];
 }
 
 // Allocate the billboards.

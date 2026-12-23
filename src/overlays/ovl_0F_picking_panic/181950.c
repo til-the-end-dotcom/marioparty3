@@ -81,8 +81,8 @@ void pickingPanic_OverlayMain(void) {
     pickingPanic_FlowData.timerMode = 1;
     pickingPanic_FlowData.finishDelay = 75;
     pickingPanic_FlowData.closeDelay = 165;
-    pickingPanic_FlowData.unk04 = 0;
-    pickingPanic_FlowData.unk05 = 0;
+    pickingPanic_FlowData.newRecordF = 0;
+    pickingPanic_FlowData.gaugeType = 0;
     pickingPanic_FlowData.timeLimit = -1;
     MgFlowInit(&pickingPanic_FlowData);
 }
@@ -503,13 +503,13 @@ void pickingPanic_DrawBackground(void) {
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     for (i = 0; i < 2; i++) {
         spr = HuSprGet(espData[pickingPanic_SprSlots[i == 0 ? 0 : 1]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
-        gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+        tex = &spr->res->images[spr->imageNo];
+        gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
         for (col = 0; col < 4; col++) {
             for (row = 0; row < 3; row++) {
                 w = (i == 1 && col == 3) ? 40 : 41;
                 h = (row == 2) ? 40 : 41;
-                gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, (i == 0) ? 161 : 160, 0,
+                gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, (i == 0) ? 161 : 160, 0,
                                    col * 40, row * 40, col * 40 + w, row * 40 + h, 0, G_TX_CLAMP, G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                 for (p = 0; p < 2; p++) {
@@ -570,10 +570,10 @@ void pickingPanic_DrawBackground(void) {
     }
     if (dispenserAnim[0] != 0.0f || dispenserAnim[1] != 0.0f) {
         spr = HuSprGet(espData[pickingPanic_SprSlots[4]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
-        gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+        tex = &spr->res->images[spr->imageNo];
+        gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
         for (row = 0; row < 4; row++) {
-            gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 64, 0,
+            gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 64, 0,
                                0, row * 24, 64, row * 24 + 24 + (row < 3 ? 1 : 0), 0, G_TX_CLAMP, G_TX_CLAMP,
                                G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             for (p = 0; p < 2; p++) {
@@ -596,18 +596,18 @@ void pickingPanic_DrawBackground(void) {
     }
     for (i = 0; i < 2; i++) {
         spr = HuSprGet(espData[pickingPanic_SprSlots[i == 0 ? 2 : 3]].unk04, 0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
+        tex = &spr->res->images[spr->imageNo];
         if (i == 0) {
-            gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
         }
         for (col = 0; col < 3; col++) {
             w = (i == 1 && col == 2) ? 32 : 39;
             if (i == 0) {
-                gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, (i == 0) ? 115 : 108, 0,
+                gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, (i == 0) ? 115 : 108, 0,
                                    col * 38, 0, col * 38 + w, 48, 0, G_TX_CLAMP, G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             } else {
-                gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_RGBA, G_IM_SIZ_16b, (i == 0) ? 115 : 108, 0,
+                gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_RGBA, G_IM_SIZ_16b, (i == 0) ? 115 : 108, 0,
                                    col * 38, 0, col * 38 + w, 48, 0, G_TX_CLAMP, G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             }
@@ -679,14 +679,14 @@ void pickingPanic_DrawHud(void) {
     gDPSetPrimColor(gMainGfxPos++, 0, 0, 0, 0, 0xDA, alpha * 0xD4 / 255);
     gDPSetCombine(gMainGfxPos++, 0xFF97FF, 0xFF2DFEFF);
     spr = HuSprGet(espData[pickingPanic_BoxSprSlot].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
+    tex = &spr->res->images[spr->imageNo];
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             gDPSetScissor(gMainGfxPos++, G_SC_NON_INTERLACE, 0, 0, 320, top);
         } else {
             gDPSetScissor(gMainGfxPos++, G_SC_NON_INTERLACE, 0, bot, 320, 240);
         }
-        gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_I, G_IM_SIZ_8b, 60, 0, 0, 0, 60, 22, 0, G_TX_CLAMP,
+        gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_I, G_IM_SIZ_8b, 60, 0, 0, 0, 60, 22, 0, G_TX_CLAMP,
                            G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gSPScisTextureRectangle_MP(gMainGfxPos++, 239 * 4, rects.r[k].v[4] << 2, 299 * 4, rects.r[k].v[5] << 2,
                                    G_TX_RENDERTILE, 0, 0, 1024, rects.r[k].v[6]);
@@ -707,11 +707,11 @@ void pickingPanic_DrawHud(void) {
                                                                                         : 5]]
                            .unk04,
                        0);
-        tex = &spr->unk_84->unk00[spr->unk_90];
+        tex = &spr->res->images[spr->imageNo];
         if (i < 2) {
-            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
         } else {
-            gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
+            gDPLoadTLUT_pal256(gMainGfxPos++, spr->res->palette);
         }
         for (k = 0; k < 2; k++) {
             if (k == 0) {
@@ -730,15 +730,15 @@ void pickingPanic_DrawHud(void) {
                     } else {
                         n = (u8)(pickingPanic_Scores[k] % 10);
                     }
-                    tex = &spr->unk_84->unk00[n];
+                    tex = &spr->res->images[n];
                 } else {
                     n = (i == 0) ? 16 : 12;
                 }
                 if (i < 2) {
-                    gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, n, 0, 0, 0, n, n, 0, G_TX_CLAMP,
+                    gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, n, 0, 0, 0, n, n, 0, G_TX_CLAMP,
                                           G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                 } else {
-                    gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 12, 0, 0, 0, 12, 12, 0,
+                    gDPLoadTextureTile(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, G_IM_SIZ_8b, 12, 0, 0, 0, 12, 12, 0,
                                        G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
                 }
                 if (i == 0) {
@@ -757,11 +757,11 @@ void pickingPanic_DrawHud(void) {
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xD0);
     gDPSetCombine(gMainGfxPos++, 0xFFFFFF, 0xFFFCF279);
     spr = HuSprGet(espData[pickingPanic_LineSprSlot].unk04, 0);
-    tex = &spr->unk_84->unk00[spr->unk_90];
+    tex = &spr->res->images[spr->imageNo];
     gDPSetScissor(gMainGfxPos++, G_SC_NON_INTERLACE, 0, 0, 320, 240);
-    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
+    gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->res->palette);
     gDPPipeSync(gMainGfxPos++);
-    gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 320, 0, 0, 0, 320, 6, 0, G_TX_CLAMP, G_TX_CLAMP,
+    gDPLoadTextureTile_4b(gMainGfxPos++, tex->pixels, G_IM_FMT_CI, 320, 0, 0, 0, 320, 6, 0, G_TX_CLAMP, G_TX_CLAMP,
                           G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     if (pickingPanic_SplitPos > 0.0f) {
         gSPScisTextureRectangle_MP(gMainGfxPos++, 0, (s32)(mid - 3.0f) * 4, 320 * 4, (s32)(mid + 3.0f) * 4,
@@ -1016,7 +1016,7 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
                     for (k = 0; k < 2; k++) {
                         Hu3DModelAttrChange(pickingPanic_PlayerObjs[j + k]->model[0], 4, 4);
                         Hu3DModelAttrChange(pickingPanic_PlayerObjs[j + k]->model[1], 4, 0);
-                        Hu3DMotionShiftSet(pickingPanic_PlayerObjs[j + k]->model[1], HmfModelData[pickingPanic_PlayerObjs[j + k]->motion[2]].unk02, 50, jumpFrames, 0);
+                        Hu3DMotionShiftSet(pickingPanic_PlayerObjs[j + k]->model[1], HmfModelData[pickingPanic_PlayerObjs[j + k]->motion[2]].motionNo, 50, jumpFrames, 0);
                     }
                 }
                 if (pickingPanic_JumpTimer >= 31 && pickingPanic_JumpTimer < 255) {
@@ -1040,7 +1040,7 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
                     Hu3DMotionAttrChange(pickingPanic_PlayerObjs[j + i]->model[1], 3, 0);
                 }
                 if (pickingPanic_JumpTimer == 26) {
-                    Hu3DMotionShiftSet(pickingPanic_PlayerObjs[j + i]->model[1], HmfModelData[pickingPanic_PlayerObjs[j + i]->motion[0]].unk02, 0, 20, 2);
+                    Hu3DMotionShiftSet(pickingPanic_PlayerObjs[j + i]->model[1], HmfModelData[pickingPanic_PlayerObjs[j + i]->motion[0]].motionNo, 0, 20, 2);
                 }
                 if (i == 1 && pickingPanic_JumpTimer < 255) {
                     if (pickingPanic_JumpTimer == 1) {
@@ -1056,8 +1056,8 @@ void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
             }
         }
     }
-    if (HmfModelData[pickingPanic_StageObj->model[team + 10]].unk40 >= 60.0f) {
-        HmfModelData[pickingPanic_StageObj->model[team + 10]].unk40 = 0.0f;
+    if (HmfModelData[pickingPanic_StageObj->model[team + 10]].motionTime >= 60.0f) {
+        HmfModelData[pickingPanic_StageObj->model[team + 10]].motionTime = 0.0f;
         Hu3DModelAttrChange(pickingPanic_StageObj->model[team + 10], 4, 4);
     }
     {

@@ -138,19 +138,19 @@ void storyDebug_StoryViewProc(void) {
         HuPrcVSleep();
         storyDebug_DrawStory();
         if (HuPadBtnDown[0] & 0x8000) {
-            for (j = 0; j < ARRAY_COUNT(GwStory.unk3); j++) {
-                GwStory.unk3[j] = 0;
+            for (j = 0; j < ARRAY_COUNT(GwStory.grades); j++) {
+                GwStory.grades[j] = 0;
             }
-            for (i = 0; i < ARRAY_COUNT_2D_ROWS(GwStory.unk10); i++) {
-                for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.unk10); j++) {
-                    GwStory.unk10[i][j] = 0;
+            for (i = 0; i < ARRAY_COUNT_2D_ROWS(GwStory.recordGrades); i++) {
+                for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.recordGrades); j++) {
+                    GwStory.recordGrades[i][j] = 0;
                 }
             }
-            for (j = 0; j < ARRAY_COUNT(GwStory.unk58); j++) {
-                GwStory.unk58[j] = 0;
+            for (j = 0; j < ARRAY_COUNT(GwStory.recordLastGrade); j++) {
+                GwStory.recordLastGrade[j] = 0;
             }
-            for (j = 0; j < ARRAY_COUNT(GwStory.unk5E); j++) {
-                GwStory.unk5E[j] = 0;
+            for (j = 0; j < ARRAY_COUNT(GwStory.recordDifficulty); j++) {
+                GwStory.recordDifficulty[j] = 0;
             }
             SLSaveStory(1);
         }
@@ -164,22 +164,22 @@ void storyDebug_DrawStory(void) {
     s16 i, j;
 
     fontcolor = 15;
-    sprintf(buffer, "INDEX:%2X,CHR:%2X,DIF:%2X,LAST:%2X", GwStory.unk0, GwStory.unk1, GwStory.unk2, GwStory.unkF);
+    sprintf(buffer, "INDEX:%2X,CHR:%2X,DIF:%2X,LAST:%2X", GwStory.stage, GwStory.chr, GwStory.difficulty, GwStory.lastGrade);
     print8(DEFAULT_X_POS, TextYPos, buffer);
     INCREMENT_TEXT_Y_POSITION();
 
     print8(DEFAULT_X_POS, TextYPos, "SC:");
     // iterate over first half of the array
-    for (j = 0; j < ARRAY_COUNT(GwStory.unk3) / 2; j++) {
-        sprintf(buffer, "%2X", GwStory.unk3[j]);
+    for (j = 0; j < ARRAY_COUNT(GwStory.grades) / 2; j++) {
+        sprintf(buffer, "%2X", GwStory.grades[j]);
         print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 
     INCREMENT_TEXT_Y_POSITION();
 
     // iterate over last half of the array
-    for (j = 0; j < ARRAY_COUNT(GwStory.unk3) / 2; j++) {
-        sprintf(buffer, "%2X", GwStory.unk3[j + 6]);
+    for (j = 0; j < ARRAY_COUNT(GwStory.grades) / 2; j++) {
+        sprintf(buffer, "%2X", GwStory.grades[j + 6]);
         print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 
@@ -187,18 +187,18 @@ void storyDebug_DrawStory(void) {
 
     print8(DEFAULT_X_POS, TextYPos, "HS:");
 
-    for (i = 0; i < ARRAY_COUNT_2D_ROWS(GwStory.unk10); i++) {
+    for (i = 0; i < ARRAY_COUNT_2D_ROWS(GwStory.recordGrades); i++) {
         // iterate over first half of array
-        for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.unk10) / 2; j++) {
-            sprintf(buffer, "%2X", GwStory.unk10[i][j]);
+        for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.recordGrades) / 2; j++) {
+            sprintf(buffer, "%2X", GwStory.recordGrades[i][j]);
             print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
         }
 
         INCREMENT_TEXT_Y_POSITION();
 
         // iterate over last half of array
-        for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.unk10) / 2; j++) {
-            sprintf(buffer, "%2X", GwStory.unk10[i][j + 6]);
+        for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.recordGrades) / 2; j++) {
+            sprintf(buffer, "%2X", GwStory.recordGrades[i][j + 6]);
             print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
         }
 
@@ -207,8 +207,8 @@ void storyDebug_DrawStory(void) {
 
     print8(DEFAULT_X_POS, TextYPos, "HL:");
 
-    for (j = 0; j < ARRAY_COUNT(GwStory.unk58); j++) {
-        sprintf(buffer, "%2X", GwStory.unk58[j]);
+    for (j = 0; j < ARRAY_COUNT(GwStory.recordLastGrade); j++) {
+        sprintf(buffer, "%2X", GwStory.recordLastGrade[j]);
         print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 
@@ -216,8 +216,8 @@ void storyDebug_DrawStory(void) {
 
     print8(DEFAULT_X_POS, TextYPos, "HD:");
 
-    for (j = 0; j < ARRAY_COUNT(GwStory.unk5E); j++) {
-        sprintf(buffer, "%2X", GwStory.unk5E[j]);
+    for (j = 0; j < ARRAY_COUNT(GwStory.recordDifficulty); j++) {
+        sprintf(buffer, "%2X", GwStory.recordDifficulty[j]);
         print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 

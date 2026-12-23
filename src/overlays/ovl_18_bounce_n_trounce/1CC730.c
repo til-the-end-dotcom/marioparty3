@@ -897,13 +897,13 @@ void bounceNTrounce_UpdateSquash(omObjData *obj) {
     BounceFallView *work = obj->data;
     f32 speed = work->animSpeed;
     f32 rate = Hu3DMotSpeed;
-    f32 frame = HmfModelData[obj->model[0]].unk40;
+    f32 frame = HmfModelData[obj->model[0]].motionTime;
 
     if (work->anim == 2) {
         frame += speed * work->animStep * rate;
-        if (frame > Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+        if (frame > Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
             work->animSpeed = -1.0f;
-            frame = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
+            frame = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02;
             work->anim = 4;
         }
     } else if (work->anim == 3) {
@@ -1042,7 +1042,7 @@ void bounceNTrounce_StartEndWalk(omObjData *obj) {
 
     work->state = 4;
     Hu3DModelAttrChange(obj->model[0], 4, 4);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 6, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 6, 0);
     obj->work[0] = 8;
     obj->func = bounceNTrounce_WaitEndWalk;
 }
@@ -1052,7 +1052,7 @@ void bounceNTrounce_WaitEndWalk(omObjData *obj) {
     if (obj->work[0] != 0) {
         obj->work[0]--;
     } else {
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 6, 2);
         obj->func = bounceNTrounce_UpdateEndWalk;
     }
 }
@@ -1518,7 +1518,7 @@ void bounceNTrounce_UpdateEnding(omObjData *obj) {
                 target = (omObjData *)((s32)target + (s32)list);
                 target = *(omObjData **)target;
                 if (((BouncePlayerWork *)target->data)->state == 4) {
-                    Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[5]].unk02, 0, 6, 0);
+                    Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[5]].motionNo, 0, 6, 0);
                 }
             }
             bounceNTrounce_EndingStep = 6;
@@ -1532,7 +1532,7 @@ void bounceNTrounce_UpdateEnding(omObjData *obj) {
             }
             bounceNTrounce_ZoomStep = (bounceNTrounce_ZoomTarget - CZoom) / 30.0f;
             target = bounceNTrounce_Players[bounceNTrounce_WinnerNo];
-            Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[2]].unk02, 0, 6, 0);
+            Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[2]].motionNo, 0, 6, 0);
             bounceNTrounce_EndingStep = 4;
             break;
         case 4:
@@ -1568,14 +1568,14 @@ void bounceNTrounce_UpdateEnding(omObjData *obj) {
                 }
                 Hu3DModelRotSet(player->model[1], player->rot.x, player->rot.y, player->rot.z);
                 if (fabs(player->rot.y - (CRot.y + 0.0f)) < 0.1f) {
-                    Hu3DMotionShiftSet(player->model[1], HmfModelData[player->motion[1]].unk02, 0, 6, 0);
+                    Hu3DMotionShiftSet(player->model[1], HmfModelData[player->motion[1]].motionNo, 0, 6, 0);
                     bounceNTrounce_WinnerTurnedF = 1;
                 }
             }
             break;
         case 5:
             target = bounceNTrounce_Players[bounceNTrounce_WinnerNo];
-            Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[4]].unk02, 0, 6, 0);
+            Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[4]].motionNo, 0, 6, 0);
             MgFlowStateSet(4);
             CharVoicePlay(CharModelFileTbl[GwPlayer[bounceNTrounce_WinnerNo].chr][0] | 0x2F);
             GwPlayer[bounceNTrounce_WinnerNo].bonusCoin = 10;

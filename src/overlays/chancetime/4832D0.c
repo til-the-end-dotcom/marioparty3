@@ -172,8 +172,8 @@ void chancetime_PairProc(void) {
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(obj->model[3], 0.0f, 0.0f, 0.0f);
     omPrcSetDestructor(0, chancetime_PairDestroy);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
-    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].motionNo, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].motionNo, 0, 30, 2);
     chancetime_pairFunc = chancetime_PairIdle;
     while (TRUE) {
         chancetime_pairFunc(obj);
@@ -214,7 +214,7 @@ void chancetime_PairTurnIn(omObjData *obj) {
         chancetime_turnAngle = 45.0f;
         Hu3DModelRotSet(obj->model[1], 0.0f, 45.0f, 0.0f);
         Hu3DModelRotSet(obj->model[3], 0.0f, -chancetime_turnAngle, 0.0f);
-        if (Hu3DMotionData[HmfModelData[obj->model[1]].unk02].unk02 <= HmfModelData[obj->model[1]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[1]].motionNo].unk02 <= HmfModelData[obj->model[1]].motionTime) {
             chancetime_pairFunc = chancetime_PairGetTrumpets;
             chancetime_turnAngle = 0.0f;
         }
@@ -224,9 +224,9 @@ void chancetime_PairBlow(omObjData *obj);
 
 // Show the trumpets. Part of the trumpet routine that nothing starts.
 void chancetime_PairGetTrumpets(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 30, 2);
     Hu3DMotionAttrChange(obj->model[5], 1, 0);
-    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[3]].motionNo, 0, 30, 2);
     Hu3DMotionAttrChange(obj->model[6], 1, 0);
     chancetime_pairFunc = chancetime_PairBlow;
 }
@@ -256,8 +256,8 @@ void chancetime_PairBlowAgainStart(omObjData *obj) {
     Hu3DMotionTimeSet(obj->model[6], 0.0f);
     Hu3DMotionAttrChange(obj->model[5], 2, 0);
     Hu3DMotionAttrChange(obj->model[6], 2, 0);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
-    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[2]].motionNo, 0, 30, 0);
     chancetime_pairFunc = (void (*)())chancetime_PairBlowAgain;
 }
 
@@ -275,8 +275,8 @@ void chancetime_PairBlowAgain(omObjData *obj) {
             chancetime_burstShown = 1;
         }
     if (frame < 0.0f) {
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
-        Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].motionNo, 0, 30, 2);
         chancetime_burstShown = 0;
         chancetime_FaceAnimSet(obj->model[1], chancetime_faceLinkLow, chancetime_faceAnim1Low);
         chancetime_pairFunc = chancetime_PairTurnOut;
@@ -300,7 +300,7 @@ void chancetime_PairTurnOut(omObjData *obj) {
     }
     Hu3DModelRotSet(obj->model[3], 0.0f, chancetime_turnBackAngleRight + -45.0f, 0.0f);
     if (done >= 2) {
-        Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].motionNo, 0, 30, 2);
         chancetime_turnBackAngleLeft = chancetime_turnBackAngleRight = 0.0f;
         chancetime_pairFunc = chancetime_PairSlideOut;
     }
@@ -322,8 +322,8 @@ void chancetime_PairSlideOut(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[3], 4, 4);
         Hu3DModelAttrChange(obj->model[4], 4, 4);
         chancetime_PlayerEnter();
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
-        Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].motionNo, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].motionNo, 0, 30, 2);
         chancetime_pairFunc = chancetime_PairIdle;
     }
 }
@@ -400,7 +400,7 @@ void chancetime_TrumpetBurst(omObjData *obj) {
     f32 angle;
     f32 time;
 
-    time = HmfModelData[obj->model[1]].unk40;
+    time = HmfModelData[obj->model[1]].motionTime;
     Hu3DMotionObjMtxGet(obj->model[1], time, chancetime_itemHookName, mtx);
     angle = -HmfModelData[obj->model[1]].rot.y;
     pos.x = cosdf(angle) * mtx[3][0] - sindf(angle) * mtx[3][2];
@@ -411,7 +411,7 @@ void chancetime_TrumpetBurst(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[7], 2, 0);
     Hu3DMotionAttrChange(obj->model[7], 1, 0);
     HmfSprFrameSet(chancetime_burstSprites[0], 0);
-    time = HmfModelData[obj->model[3]].unk40;
+    time = HmfModelData[obj->model[3]].motionTime;
     Hu3DMotionObjMtxGet(obj->model[3], time, chancetime_itemHookName, mtx);
     angle = -HmfModelData[obj->model[3]].rot.y;
     pos.x = cosdf(angle) * mtx[3][0] - sindf(angle) * mtx[3][2];
@@ -430,8 +430,8 @@ extern s32 chancetime_unusedFB08;
 void chancetime_PairRest(void) {
     omObjData *obj = chancetime_pair.obj;
 
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
-    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].motionNo, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].motionNo, 0, 30, 2);
     chancetime_unusedFB08 = 0;
     chancetime_pair.func = chancetime_PairIdle;
 }
@@ -443,8 +443,8 @@ void chancetime_PairTalk(void) {
     omObjData *obj = chancetime_pair.obj;
 
     chancetime_pair.func = chancetime_ActorIdle;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
-    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[4]].motionNo, 0, 30, 2);
 }
 
 // Restart a face animation on a model, or remove it.
@@ -489,7 +489,7 @@ void chancetime_Toad0Proc(void) {
     obj->model[2] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[2], chancetime_toad0Pos.x, chancetime_toad0Pos.y, chancetime_toad0Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 30, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
     chancetime_toads[0].func = (void (*)(void))chancetime_Toad0Intro;
     while (TRUE) {
@@ -517,34 +517,34 @@ void chancetime_Toad0Intro(omObjData *obj) {
     HuPrcSleep(2);
     y = HmfModelData[model].pos.y;
     for (j = 0; j < 3; j++) {
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
         for (i = 0; i < 9; i++) {
             HmfModelData[model].pos.y = y + sindf(i * 20.0f) * 50.0f;
             HuPrcVSleep();
         }
     }
     HmfModelData[model].pos.y = y;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(3);
     for (j = 0; j < 1; j++) {
         for (i = 0; i < 2; i++) {
-            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].motionNo, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
             chancetime_WaitMotionEnd(model);
         }
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[8]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[8]].motionNo, 0, 10, 0);
     HuPrcSleep(20);
     omAddPrcObj(chancetime_TitleProc, 0x1001, 0x2000, 0);
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
     pos.x = HmfModelData[model].pos.x;
     pos.y = HmfModelData[model].pos.y;
     pos.z = HmfModelData[model].pos.z;
@@ -568,7 +568,7 @@ void chancetime_Toad0Intro(omObjData *obj) {
     HmfModelData[obj->model[2]].pos.x = HmfModelData[model].pos.x;
     HmfModelData[obj->model[2]].pos.y = 0.0f;
     HmfModelData[obj->model[2]].pos.z = HmfModelData[model].pos.z;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[1]].motionNo, 0, 10, 2);
     chancetime_TurnAndWalk(obj, 0.0f, 0.0f, 500.0f, 5);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -596,7 +596,7 @@ void chancetime_Toad1Proc(void) {
     obj->model[2] = Hu3DModelLink(src->model[2]);
     Hu3DModelPosSet(obj->model[2], chancetime_toad1Pos.x, chancetime_toad1Pos.y, chancetime_toad1Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     chancetime_toads[1].func = (void (*)(void))chancetime_Toad1Intro;
     while (TRUE) {
@@ -621,32 +621,32 @@ void chancetime_Toad1Intro(omObjData *obj) {
     HuPrcSleep(4);
     y = HmfModelData[model].pos.y;
     for (j = 0; j < 3; j++) {
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
         for (i = 0; i < 9; i++) {
             HmfModelData[model].pos.y = y + sindf(i * 20.0f) * 50.0f;
             HuPrcVSleep();
         }
     }
     HmfModelData[model].pos.y = y;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(1);
     for (j = 0; j < 1; j++) {
         for (i = 0; i < 2; i++) {
-            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].motionNo, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
             chancetime_WaitMotionEnd(model);
         }
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].motionNo, 0, 10, 0);
     HuPrcSleep(50);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].motionNo, 0, 10, 2);
     chancetime_TurnAndWalk(obj, -400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -674,7 +674,7 @@ void chancetime_Toad2Proc(void) {
     obj->model[2] = Hu3DModelLink(src->model[2]);
     Hu3DModelPosSet(obj->model[2], chancetime_toad2Pos.x, chancetime_toad2Pos.y, chancetime_toad2Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     chancetime_toads[2].func = (void (*)(void))chancetime_Toad2Intro;
     while (TRUE) {
@@ -698,32 +698,32 @@ void chancetime_Toad2Intro(omObjData *obj) {
     HuPrcSleep(1);
     y = HmfModelData[model].pos.y;
     for (j = 0; j < 3; j++) {
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
         for (i = 0; i < 9; i++) {
             HmfModelData[model].pos.y = y + sindf(i * 20.0f) * 50.0f;
             HuPrcVSleep();
         }
     }
     HmfModelData[model].pos.y = y;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(4);
     for (j = 0; j < 1; j++) {
         for (i = 0; i < 2; i++) {
-            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].motionNo, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
             chancetime_WaitMotionEnd(model);
         }
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].motionNo, 0, 10, 0);
     HuPrcSleep(50);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].motionNo, 0, 10, 2);
     chancetime_TurnAndWalk(obj, -200.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -751,7 +751,7 @@ void chancetime_Toad3Proc(void) {
     obj->model[2] = Hu3DModelLink(src->model[2]);
     Hu3DModelPosSet(obj->model[2], chancetime_toad3Pos.x, chancetime_toad3Pos.y, chancetime_toad3Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     chancetime_toads[3].func = (void (*)(void))chancetime_Toad3Intro;
     while (TRUE) {
@@ -775,32 +775,32 @@ void chancetime_Toad3Intro(omObjData *obj) {
     HuPrcSleep(3);
     y = HmfModelData[model].pos.y;
     for (j = 0; j < 3; j++) {
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
         for (i = 0; i < 9; i++) {
             HmfModelData[model].pos.y = y + sindf(i * 20.0f) * 50.0f;
             HuPrcVSleep();
         }
     }
     HmfModelData[model].pos.y = y;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(2);
     for (j = 0; j < 1; j++) {
         for (i = 0; i < 2; i++) {
-            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].motionNo, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
             chancetime_WaitMotionEnd(model);
         }
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].motionNo, 0, 10, 0);
     HuPrcSleep(50);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].motionNo, 0, 10, 2);
     chancetime_TurnAndWalk(obj, 200.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -828,7 +828,7 @@ void chancetime_Toad4Proc(void) {
     obj->model[2] = Hu3DModelLink(src->model[2]);
     Hu3DModelPosSet(obj->model[2], chancetime_toad4Pos.x, chancetime_toad4Pos.y, chancetime_toad4Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     chancetime_toads[4].func = (void (*)(void))chancetime_Toad4Intro;
     while (TRUE) {
@@ -852,32 +852,32 @@ void chancetime_Toad4Intro(omObjData *obj) {
     HuPrcSleep(4);
     y = HmfModelData[model].pos.y;
     for (j = 0; j < 3; j++) {
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
         for (i = 0; i < 9; i++) {
             HmfModelData[model].pos.y = y + sindf(i * 20.0f) * 50.0f;
             HuPrcVSleep();
         }
     }
     HmfModelData[model].pos.y = y;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(1);
     for (j = 0; j < 1; j++) {
         for (i = 0; i < 2; i++) {
-            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].motionNo, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
             chancetime_WaitMotionEnd(model);
         }
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].motionNo, 0, 10, 0);
     HuPrcSleep(50);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].motionNo, 0, 10, 2);
     chancetime_TurnAndWalk(obj, 400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -924,32 +924,32 @@ void chancetime_Toad5Intro(omObjData *obj) {
     HuPrcSleep(3);
     y = HmfModelData[model].pos.y;
     for (j = 0; j < 3; j++) {
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
         for (i = 0; i < 9; i++) {
             HmfModelData[model].pos.y = y + sindf(i * 20.0f) * 50.0f;
             HuPrcVSleep();
         }
     }
     HmfModelData[model].pos.y = y;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(2);
     for (j = 0; j < 1; j++) {
         for (i = 0; i < 2; i++) {
-            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].motionNo, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
             chancetime_WaitMotionEnd(model);
         }
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].motionNo, 0, 10, 0);
     HuPrcSleep(42);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
     pos.x = HmfModelData[model].pos.x;
     pos.y = HmfModelData[model].pos.y;
     pos.z = HmfModelData[model].pos.z;
@@ -973,7 +973,7 @@ void chancetime_Toad5Intro(omObjData *obj) {
     HmfModelData[obj->model[2]].pos.x = HmfModelData[model].pos.x;
     HmfModelData[obj->model[2]].pos.y = 0.0f;
     HmfModelData[obj->model[2]].pos.z = HmfModelData[model].pos.z;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[5]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[5]].motionNo, 0, 10, 2);
     chancetime_introDone = 1;
     chancetime_toad5Func = chancetime_ActorIdle;
 }
@@ -1018,32 +1018,32 @@ void chancetime_Toad6Intro(omObjData *obj) {
     HuPrcSleep(4);
     y = HmfModelData[model].pos.y;
     for (j = 0; j < 3; j++) {
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
         for (i = 0; i < 9; i++) {
             HmfModelData[model].pos.y = y + sindf(i * 20.0f) * 50.0f;
             HuPrcVSleep();
         }
     }
     HmfModelData[model].pos.y = y;
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(1);
     for (j = 0; j < 1; j++) {
         for (i = 0; i < 2; i++) {
-            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].motionNo, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
             chancetime_WaitMotionEnd(model);
         }
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
-        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].motionNo, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
         chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].motionNo, 0, 10, 0);
     HuPrcSleep(42);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[12]].motionNo, 0, 10, 0);
     pos.x = HmfModelData[model].pos.x;
     pos.y = HmfModelData[model].pos.y;
     pos.z = HmfModelData[model].pos.z;
@@ -1067,7 +1067,7 @@ void chancetime_Toad6Intro(omObjData *obj) {
     HmfModelData[obj->model[2]].pos.x = HmfModelData[model].pos.x;
     HmfModelData[obj->model[2]].pos.y = 0.0f;
     HmfModelData[obj->model[2]].pos.z = HmfModelData[model].pos.z;
-    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].motionNo, 0, 10, 2);
     chancetime_TurnAndWalk(obj, 400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -1080,7 +1080,7 @@ s32 chancetime_MotionEndedCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
             ret = -1;
         }
     }

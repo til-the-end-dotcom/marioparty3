@@ -382,7 +382,7 @@ void crazyCogs_MotionSet(omObjData *obj, u16 motion, s16 attr) {
 // Play part of a motion.
 void crazyCogs_MotionSetRange(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
     if (motion < 10) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
     }
 }
 
@@ -1134,8 +1134,8 @@ void crazyCogs_PlayerBlownAway(omObjData *obj) {
             slot->startPos.y = obj->trans.y;
             slot->vars[PLAYER_STEP]++;
             MgPlayerMotionSet(obj, 0x12);
-            HmfModelData[obj->model[0]].unk40 = 0.0f;
-            HmfModelData[obj->model[0]].unk44 = 0.0f;
+            HmfModelData[obj->model[0]].motionTime = 0.0f;
+            HmfModelData[obj->model[0]].motionSpeed = 0.0f;
             crazyCogs_ComPadClear(obj->work[1]);
             MgPlayerMain(obj);
             HuAudFXStop((s16)(obj->work[3] * 2 + 2));
@@ -1243,8 +1243,8 @@ void crazyCogs_PlayerUpdate(omObjData *obj) {
             crazyCogs_IntroUpdate(obj);
         }
         if (crazyCogs_State == 3) {
-            data->unk3C = 0;
-            data->unk40 = 0;
+            data->angle = 0;
+            data->speed = 0;
         }
         if (crazyCogs_ResultPose > 0) {
             MgPlayerMotionSet(obj, 0xD);
@@ -1260,13 +1260,13 @@ void crazyCogs_PlayerUpdate(omObjData *obj) {
             case 1:
                 crazyCogs_PosRotate(&obj->trans.x, &obj->trans.z, -3.3f);
                 if (COGS_IABS(HuPadStkX[obj->work[3]]) < 20 && COGS_IABS(HuPadStkY[obj->work[3]]) < 20) {
-                    data->unk3C = crazyCogs_AngleAdd(data->unk3C, -3.3f);
+                    data->angle = crazyCogs_AngleAdd(data->angle, -3.3f);
                 }
                 break;
             case 2:
                 crazyCogs_PosRotate(&obj->trans.x, &obj->trans.z, 3.3f);
                 if (COGS_IABS(HuPadStkX[obj->work[3]]) < 20 && COGS_IABS(HuPadStkY[obj->work[3]]) < 20) {
-                    data->unk3C = crazyCogs_AngleAdd(data->unk3C, 3.3f);
+                    data->angle = crazyCogs_AngleAdd(data->angle, 3.3f);
                 }
                 break;
         }
@@ -1547,10 +1547,10 @@ void crazyCogs_BillHitCheck(omObjData *obj) {
         for (i = 0; i < 3; i++) {
             slot = &crazyCogs_PlayerSlots[i];
             data = slot->obj->data;
-            if (slot->vars[PLAYER_BLOWN_AWAY] == 0 && obj->trans.y <= data->unk34) {
+            if (slot->vars[PLAYER_BLOWN_AWAY] == 0 && obj->trans.y <= data->height) {
                 dx = obj->trans.x - slot->obj->trans.x;
                 dz = obj->trans.z - slot->obj->trans.z;
-                if (sqrtf(dx * dx + dz * dz) < data->unk48 + 40.0f) {
+                if (sqrtf(dx * dx + dz * dz) < data->radius + 40.0f) {
                     hits[count] = slot->obj->work[1];
                     count++;
                 }

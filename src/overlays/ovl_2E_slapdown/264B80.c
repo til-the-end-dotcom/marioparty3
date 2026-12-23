@@ -284,7 +284,7 @@ void slapdown_StateSet(u8 state) {
 // Play part of a motion if it is not already playing.
 void slapdown_MotionSetRange(omObjData *obj, s16 motion, s16 start, s16 end, s16 attr, s16 *current) {
     if (*current != motion) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
         *current = motion;
     }
 }
@@ -516,7 +516,7 @@ void slapdown_PlayerUpdate(omObjData *obj) {
                     }
                 }
                 for (i = 0; i < 4; i++) {
-                    if (players[i]->motion == 2 && HmfModelData[objs[i]->model[0]].unk40 >= 10.0f) {
+                    if (players[i]->motion == 2 && HmfModelData[objs[i]->model[0]].motionTime >= 10.0f) {
                         Hu3DMotionTimeSet(objs[i]->model[0], 9.0f);
                         Hu3DMotionSpeedSet(objs[i]->model[0], 0.0f);
                         if (players[i]->slapStep == 0) {

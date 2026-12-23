@@ -106,7 +106,7 @@ void eyeSore_SetMotion(omObjData *obj, u16 motion, s16 attr) {
 
 // Blends into one of an object's motions.
 void eyeSore_BlendMotion(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
 }
 
 // Gives a step toward a point, no longer than the maximum speed.

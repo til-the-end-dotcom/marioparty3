@@ -344,7 +344,7 @@ s16 m212_SetSprite(u16 prio, s32 dir, s32 file, u16 animated, s32 attr) {
             if (animated == 0) {
                 sprite->frameCount = 99;
             } else {
-                sprite->frameCount = hu->unk_84->unk10;
+                sprite->frameCount = hu->res->imageNum;
             }
             sprite->active = 2;
             m212_SetSpriteDispOff(i);
@@ -385,7 +385,7 @@ void m212_UpdateSprites(void) {
     for (i = 0; i < 14; i++, sprite++) {
         switch (sprite->active) {
             case 2:
-                if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->frameCount) {
+                if (HuSprGet(sprite->sprite, 0)->imageNo + 1 >= sprite->frameCount) {
                     HuSprAttrSet(sprite->sprite, 0, 0x8000);
                     HuSprImageSet(sprite->sprite, 0, 0);
                 }
@@ -405,8 +405,8 @@ s16 m212_SetAnimModel(s32 dir, s32 file, f32 speed, s16 number, s32 flags, s32 a
             entry->model = ModelRead3((dir << 16) | file, attr);
             Hu3DModelAttrChange(entry->model, 4, 4);
             m = &HmfModelData[entry->model];
-            m->unk40 = 0.0f;
-            m->unk44 = 0.0f;
+            m->motionTime = 0.0f;
+            m->motionSpeed = 0.0f;
             if (m->hmf->unk98 != NULL) {
                 m->hmf->unk98->unk08 = 0;
             }
@@ -432,8 +432,8 @@ s16 m212_LinkAnimModel(s16 model, f32 speed, s16 number, s32 flags) {
             entry->model = Hu3DModelLink(model);
             Hu3DModelAttrChange(entry->model, 4, 4);
             m = &HmfModelData[entry->model];
-            m->unk40 = 0.0f;
-            m->unk44 = 0.0f;
+            m->motionTime = 0.0f;
+            m->motionSpeed = 0.0f;
             if (m->hmf->unk98 != NULL) {
                 m->hmf->unk98->unk08 = 0;
             }
@@ -454,7 +454,7 @@ s32 m212_FindAnimModel(s16 number) {
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->set != 0 && entry->number == number && (HmfModelData[entry->model].unk18 & 4) && entry->state == -1) {
+        if (entry->set != 0 && entry->number == number && (HmfModelData[entry->model].attr & 4) && entry->state == -1) {
             goto found;
         }
     }
@@ -478,7 +478,7 @@ s32 m212_SetAnimModelDispOn(s16 id, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 
     }
     entry = &m212_animModels[id];
     m = &HmfModelData[entry->model];
-    if ((m->unk18 & 4) && entry->state == -1) {
+    if ((m->attr & 4) && entry->state == -1) {
         Hu3DModelPosSet(entry->model, posX, posY, posZ);
         Hu3DModelRotSet(entry->model, rotX, rotY, rotZ);
         Hu3DModelScaleSet(entry->model, scale, scale, scale);
@@ -487,7 +487,7 @@ s32 m212_SetAnimModelDispOn(s16 id, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 
             entry->state = 1;
             entry->delay = 0.0f;
             entry->timer = 0.0f;
-            m->unk44 = entry->speed;
+            m->motionSpeed = entry->speed;
         } else {
             entry->state = 0;
             entry->delay = delay;
@@ -510,21 +510,21 @@ void m212_UpdateAnimModels(void) {
         }
         m = &HmfModelData[entry->model];
         if (entry->state != 0) {
-            if (Hu3DMotionData[m->unk02].unk02 <= m->unk40) {
-                m->unk40 = 0.0f;
+            if (Hu3DMotionData[m->motionNo].unk02 <= m->motionTime) {
+                m->motionTime = 0.0f;
                 if (m->hmf->unk98 != NULL) {
                     m->hmf->unk98->unk08 = 0;
                 }
                 if (!(entry->flags & 1)) {
                     Hu3DModelAttrChange(entry->model, 4, 4);
                     entry->state = -1;
-                    m->unk44 = 0.0f;
+                    m->motionSpeed = 0.0f;
                 }
             }
         } else if (entry->delay <= entry->timer++) {
             Hu3DModelAttrChange(entry->model, 4, 0);
             entry->state = 1;
-            m->unk44 = entry->speed;
+            m->motionSpeed = entry->speed;
         }
     }
 }
@@ -556,7 +556,7 @@ s16 m212_SetBillModel(s32 dir, s32 file, s16 id, s32 attr) {
             entry->posZ = &HmfModelData[entry->model].pos.z;
             entry->id = id;
             entry->attr = attr;
-            entry->duration = HuSprResGet(sprite)->unk10;
+            entry->duration = HuSprResGet(sprite)->imageNum;
             entry->timer = 0;
             entry->set = 1;
             break;
@@ -571,7 +571,7 @@ s32 m212_FindBillModel(s16 number) {
     s16 i;
 
     for (i = 0; i < 8; i++, entry++) {
-        if (entry->set != 0 && entry->id == number && (HmfModelData[entry->model].unk18 & 4) && (entry->attr & 8)) {
+        if (entry->set != 0 && entry->id == number && (HmfModelData[entry->model].attr & 4) && (entry->attr & 8)) {
             goto found;
         }
     }
@@ -717,13 +717,13 @@ s16 m212_CreateStripBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
     gDPPipeSync(gfx++);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (anim->unk1A >= 2) {
+    if (anim->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
         stripBytes = 0x800;
-        if (anim->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, anim->unk0C);
+        if (anim->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, anim->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, anim->unk0C);
+            gDPLoadTLUT_pal256(gfx++, anim->palette);
         }
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
@@ -731,9 +731,9 @@ s16 m212_CreateStripBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
     }
     gDPPipeSync(gfx++);
     for (i = 0; i < strips; i++) {
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk08 + stripBytes * i));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->firstPixels + stripBytes * i));
         gDPLoadTextureBlock(gfx++, 0x02000000, G_IM_FMT_CI, G_IM_SIZ_8b,
-                            anim->unk00->unk04, anim->unk00->unk06 / strips, 0,
+                            anim->images->width, anim->images->height / strips, 0,
                             G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                             G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPPipeSync(gfx++);
@@ -784,11 +784,11 @@ s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (anim->unk1A >= 2) {
+    if (anim->palColorNum >= 2) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
         gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     } else {
-        if (anim->unk18 & 0x8000) {
+        if (anim->pixelBits & 0x8000) {
             gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
         } else {
             gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -798,36 +798,36 @@ s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
     gDPPipeSync(gfx++);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (anim->unk1A >= 2) {
+    if (anim->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (anim->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, anim->unk0C);
+        if (anim->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, anim->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, anim->unk0C);
+            gDPLoadTLUT_pal256(gfx++, anim->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (anim->unk18 & 0x8000) ? 4 : 0;
+        fmt = (anim->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (anim->unk18 & 0xFFF) {
+    switch (anim->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   anim->unk00->unk04, anim->unk00->unk06, 0,
+                                   anim->images->width, anim->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                anim->unk00->unk04, anim->unk00->unk06, 0,
+                                anim->images->width, anim->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                anim->unk00->unk04, anim->unk00->unk06, 0,
+                                anim->images->width, anim->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -847,7 +847,7 @@ s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = *(hmf->unk3C->unk00 + (i + 1)) = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gSPEndDisplayList(gfx++);
     }
@@ -887,7 +887,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (anim->unk18 & 0x8000) {
+    if (anim->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -901,36 +901,36 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
     start = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (anim->unk1A >= 2) {
+    if (anim->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (anim->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, anim->unk0C);
+        if (anim->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, anim->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, anim->unk0C);
+            gDPLoadTLUT_pal256(gfx++, anim->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (anim->unk18 & 0x8000) ? 4 : 0;
+        fmt = (anim->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (anim->unk18 & 0xFFF) {
+    switch (anim->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   anim->unk00->unk04, anim->unk00->unk06, 0,
+                                   anim->images->width, anim->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                anim->unk00->unk04, anim->unk00->unk06, 0,
+                                anim->images->width, anim->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                anim->unk00->unk04, anim->unk00->unk06, 0,
+                                anim->images->width, anim->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -950,7 +950,7 @@ s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -970,7 +970,7 @@ void m212_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 frame)
 
     hmf->unk3C->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(anim->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(anim->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPPipeSync(&gfx[3]);
     gSPEndDisplayList(&gfx[4]);
@@ -985,7 +985,7 @@ void m212_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 f
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(anim->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(anim->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
@@ -1013,19 +1013,19 @@ s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u
     s32 i;
     s32 j;
 
-    if (anim->unk1A >= 2) {
+    if (anim->palColorNum >= 2) {
         stripMax = 0x800;
     } else {
         stripMax = 0x1000;
     }
-    width = anim->unk00->unk04;
-    height = anim->unk00->unk06;
+    width = anim->images->width;
+    height = anim->images->height;
     drawW = (f64)(width * 0x64) * scale / 32.0;
     drawH = (f64)(height * 0x64) * scale / 32.0;
-    if ((anim->unk18 & 0xFFF) == 4) {
+    if ((anim->pixelBits & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * anim->unk18;
+        bytes = width * height * anim->pixelBits;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;

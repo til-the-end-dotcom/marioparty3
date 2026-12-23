@@ -244,10 +244,10 @@ void MgPlayerSwingDownUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
     s32 i;
 
     if (work->swingDownFunc == NULL || work->swingDownFunc(obj, &x, &y, &z) != 1) {
-        HmfModelData[obj->model[0]].unk06 = 0xFF;
+        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
         frame = Hu3DMotionShiftTimeGet(obj->model[0]);
         if (frame == -1.0f) {
-            frame = HmfModelData[obj->model[0]].unk40;
+            frame = HmfModelData[obj->model[0]].motionTime;
         }
         if (frame >= 30.0f && frame <= 50.0f) {
             x += sindf(work->angle) * (work->reach + work->radius);
@@ -284,10 +284,10 @@ void MgPlayerSwingRoundUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
     s32 i;
 
     if (work->swingRoundFunc == NULL || work->swingRoundFunc(obj, &x, &y, &z) != 1) {
-        HmfModelData[obj->model[0]].unk06 = 0xFF;
+        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
         frame = Hu3DMotionShiftTimeGet(obj->model[0]);
         if (frame == -1.0f) {
-            frame = HmfModelData[obj->model[0]].unk40;
+            frame = HmfModelData[obj->model[0]].motionTime;
         }
         if (frame >= 10.0f && frame <= 25.0f) {
             angle = work->angle - 90.0f + (frame - 10.0f) * 12.0f;

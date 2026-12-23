@@ -963,7 +963,7 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             actor->parts[0] = part;
             actor->step = def->param;
             Hu3DMotionAttrChange(part, -1, 2);
-            Hu3DMotionTimeSet(part, Hu3DMotionData[HmfModelData[part].unk02].unk02 * 0.5f);
+            Hu3DMotionTimeSet(part, Hu3DMotionData[HmfModelData[part].motionNo].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
             Hu3DModelRotSet(model, -15.0f, 80.0f, 0.0f);
             Hu3DModelRotSet(part, -15.0f, -80.0f, 0.0f);
@@ -973,7 +973,7 @@ StaffActorDef *staff_ActorDefApply(StaffActor *actor, StaffActorDef *def) {
             actor->parts[0] = part;
             actor->step = def->param;
             Hu3DMotionAttrChange(part, -1, 2);
-            Hu3DMotionTimeSet(part, Hu3DMotionData[HmfModelData[part].unk02].unk02 * 0.5f);
+            Hu3DMotionTimeSet(part, Hu3DMotionData[HmfModelData[part].motionNo].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
             Hu3DModelRotSet(model, 0.0f, -30.0f, 0.0f);
             Hu3DModelRotSet(part, 0.0f, 30.0f, 0.0f);
@@ -1299,9 +1299,9 @@ void staff_SprMemberMove(s16 group, s16 member, s16 dx, s16 dy) {
     HuSprite *sprite = grp->members[member];
 
     if (dx != 0 || dy != 0) {
-        grp->unk_0C = 1;
-        sprite->unk_48 += dx;
-        sprite->unk_4C += dy;
+        grp->dirtyF = 1;
+        sprite->posX += dx;
+        sprite->posY += dy;
     }
 }
 
@@ -1311,9 +1311,9 @@ void staff_SprMemberYSet(s16 group, s16 member, s16 value) {
     HuSprGrp *grp = HuSprGrpData[group];
     HuSprite *sprite = grp->members[member];
 
-    if (sprite->unk_4C != fvalue) {
-        grp->unk_0C = 1;
-        sprite->unk_4C = fvalue;
+    if (sprite->posY != fvalue) {
+        grp->dirtyF = 1;
+        sprite->posY = fvalue;
     }
 }
 

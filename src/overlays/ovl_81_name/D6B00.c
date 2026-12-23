@@ -294,9 +294,9 @@ void MBDMotionEndShiftKillAll(void) {
 
     for (i = 0; i < ARRAY_COUNT(mbdMotionEndShiftObjs); i++) {
         follow = &mbdMotionEndShiftObjs[i];
-        if (follow->unk_08 != NULL) {
-            omDelObj(follow->unk_08);
-            follow->unk_08 = NULL;
+        if (follow->obj != NULL) {
+            omDelObj(follow->obj);
+            follow->obj = NULL;
         }
     }
 }
@@ -306,11 +306,11 @@ void sMBDMotionEndShiftMain(omObjData *obj) {
     UnkBoard *follow;
 
     follow = &mbdMotionEndShiftObjs[obj->work[0]];
-    if (HmfModelData[follow->unk_04->omObj1->model[0]].unk40 ==
-        Hu3DMotionData[HmfModelData[follow->unk_04->omObj1->model[0]].unk02].unk02) {
-        MBDMotionShiftSet(follow->unk_04, follow->unk_00, 0, 0xA, (u16)follow->unk_02);
-        follow->unk_04 = NULL;
-        follow->unk_08 = NULL;
+    if (HmfModelData[follow->object->omObj1->model[0]].motionTime ==
+        Hu3DMotionData[HmfModelData[follow->object->omObj1->model[0]].motionNo].unk02) {
+        MBDMotionShiftSet(follow->object, follow->motionNo, 0, 0xA, (u16)follow->attr);
+        follow->object = NULL;
+        follow->obj = NULL;
         omDelObj(obj);
     }
 }
@@ -324,18 +324,18 @@ u32 MBDMotionEndShiftCreate(Object *model, s16 motion, s16 attr) {
 
     for (i = 0; i < ARRAY_COUNT(mbdMotionEndShiftObjs); i++) {
         follow = &mbdMotionEndShiftObjs[i];
-        if (follow->unk_08 == NULL) {
+        if (follow->obj == NULL) {
             break;
         }
     }
 
     if (i != ARRAY_COUNT(mbdMotionEndShiftObjs)) {
         obj = omAddObj(0x2000, 0, 0, -1, sMBDMotionEndShiftMain);
-        follow->unk_08 = obj;
+        follow->obj = obj;
         obj->work[0] = i;
-        follow->unk_04 = model;
-        follow->unk_00 = motion;
-        follow->unk_02 = attr;
+        follow->object = model;
+        follow->motionNo = motion;
+        follow->attr = attr;
         slot = i;
     } else {
         slot = -1;

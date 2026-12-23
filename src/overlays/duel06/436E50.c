@@ -2491,7 +2491,7 @@ void duel06_BankObjMain(void) {
 
     while (TRUE) {
         model = duel06_BankMapModel->omObj1->model[0];
-        Hu3DMotionTrackOff(model, HmfModelData[model].unk02, name, 0x4C, 0x46);
+        Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, name, 0x4C, 0x46);
         motion = Hu3DModelObjGroupGet(duel06_BankMapModel->omObj1->model[0], name);
         angle += duel06_SpinSpeed;
         if (angle >= 360.0f) {
@@ -2505,7 +2505,7 @@ void duel06_BankObjMain(void) {
 
 // Set the number on the bank from its coins (60 motion frames per coin).
 void duel06_BankCoinUpdate(void) {
-    Hu3DMotionTrackOff(duel06_BankMapModel->omObj1->model[0], HmfModelData[duel06_BankMapModel->omObj1->model[0]].unk02, duel06_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(duel06_BankMapModel->omObj1->model[0], HmfModelData[duel06_BankMapModel->omObj1->model[0]].motionNo, duel06_BankTexName, 0x4C, 0x46);
     Hu3DModelObjGroupGet(duel06_BankMapModel->omObj1->model[0], duel06_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
@@ -2791,7 +2791,7 @@ void duel06_DirSignsCreate(void) {
         duel06_DirSignCreate(i);
     }
     if (GwSystem.boardData.halfWordBytes[0] == 0) {
-        Hu3DMotionTimeSet(duel06_DirSignModels[0], Hu3DMotionData[HmfModelData[duel06_DirSignModels[0]].unk02].unk02);
+        Hu3DMotionTimeSet(duel06_DirSignModels[0], Hu3DMotionData[HmfModelData[duel06_DirSignModels[0]].motionNo].unk02);
     } else {
         Hu3DMotionTimeSet(duel06_DirSignModels[0], 0.0f);
     }
@@ -2802,12 +2802,12 @@ void duel06_DirSignsTurn(void) {
     HuAudFXPlay(0x1ED);
     if (GwSystem.boardData.halfWordBytes[0] != 0) {
         Hu3DMotionAttrChange(duel06_DirSignModels[0], 5, 0);
-        while (HmfModelData[duel06_DirSignModels[0]].unk40 != Hu3DMotionData[HmfModelData[duel06_DirSignModels[0]].unk02].unk02) {
+        while (HmfModelData[duel06_DirSignModels[0]].motionTime != Hu3DMotionData[HmfModelData[duel06_DirSignModels[0]].motionNo].unk02) {
             HuPrcVSleep();
         }
     } else {
         Hu3DMotionAttrChange(duel06_DirSignModels[0], 1, 4);
-        while (HmfModelData[duel06_DirSignModels[0]].unk40 != 0.0f) {
+        while (HmfModelData[duel06_DirSignModels[0]].motionTime != 0.0f) {
             HuPrcVSleep();
         }
     }
@@ -3799,7 +3799,7 @@ void duel06_BankEventExec(void) {
     HuPrcChildLink(HuPrcCurrentGet(), MBDPosMoveCreate(&pos, &space->coords, &pos, 4.0f));
     MBDMotionSet(duel06_BankMapModel, 2, 0);
     model = duel06_BankMapModel->omObj1->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, duel06_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel06_BankTexName, 0x4C, 0x46);
     Hu3DMotionTrackOff(duel06_BankMapModel->omObj1->model[0], duel06_BankMapModel->omObj1->motion[2], duel06_BankTexName, 0x4C, 0x46);
     i = 0;
     Hu3DModelObjGroupGet(duel06_BankMapModel->omObj1->model[0], duel06_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
@@ -3814,7 +3814,7 @@ void duel06_BankEventExec(void) {
         HuPrcVSleep();
     }
     model = duel06_BankMapModel->omObj1->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, duel06_BankTexName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, duel06_BankTexName, 0x4C, 0x46);
     mot = Hu3DModelObjGroupGet(duel06_BankMapModel->omObj1->model[0], duel06_BankTexName);
     mot->unk_14 = (GwSystem.bank_coins - 5) * 60;
     HuAudFXPlay(0x1C7);

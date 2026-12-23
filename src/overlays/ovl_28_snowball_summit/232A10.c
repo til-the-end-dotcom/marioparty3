@@ -370,17 +370,17 @@ void snowballSummit_BackdropDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
         gfxp = snowballSummit_GfxSetupOpaque(gfxp);
         gfx = *gfxp;
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        gDPLoadTLUT_pal256(gfx++, screens->left->unk0C);
+        gDPLoadTLUT_pal256(gfx++, screens->left->palette);
         for (y = 0; y < 110; y += 10) {
-            gDPLoadTextureTile(gfx++, screens->left->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 104, 110, 0, y, 104, y + 10, 0,
+            gDPLoadTextureTile(gfx++, screens->left->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, 104, 110, 0, y, 104, y + 10, 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 104 << 2, 10 << 2);
             gSPTextureRectangle(gfx++, 0 << 2, (y + 66) << 2, 104 << 2, (y + 76) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
         }
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        gDPLoadTLUT_pal256(gfx++, screens->right->unk0C);
+        gDPLoadTLUT_pal256(gfx++, screens->right->palette);
         for (y = 0; y < 110; y += 10) {
-            gDPLoadTextureTile(gfx++, screens->right->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 104, 110, 0, y, 104, y + 10, 0,
+            gDPLoadTextureTile(gfx++, screens->right->firstPixels, G_IM_FMT_CI, G_IM_SIZ_8b, 104, 110, 0, y, 104, y + 10, 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 104 << 2, 10 << 2);
             gSPTextureRectangle(gfx++, 216 << 2, (y + 66) << 2, 320 << 2, (y + 76) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -858,7 +858,7 @@ void snowballSummit_MotionSet(omObjData *obj, s32 motion) {
 void snowballSummit_MotionSetRange(omObjData *obj, s32 motion, s32 start, s32 end) {
     SnowballSummitPlayer *player = &snowballSummit_Player[obj->work[0]];
 
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, 2);
     player->motion = motion;
 }
 
@@ -1095,7 +1095,7 @@ void snowballSummit_PlayerMoveUpdate(omObjData *obj) {
             break;
         case 5:
         case 6:
-            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
                 snowballSummit_MotionSet(obj, 1);
             } else {
                 player->speed = 0.0f;
@@ -1164,7 +1164,7 @@ void snowballSummit_PlayerStopUpdate(omObjData *obj) {
             break;
         case 5:
         case 6:
-            if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+            if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
                 snowballSummit_MotionSet(obj, 0);
             }
             break;
@@ -1332,7 +1332,7 @@ void snowballSummit_PlayerKnockUpdate(omObjData *obj) {
         Hu3DMotionAttrChange(obj->model[0], 1, 0);
         player->hitStep = 3;
     } else if (player->hitStep == 3) {
-        if (HmfModelData[obj->model[0]].unk40 >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
+        if (HmfModelData[obj->model[0]].motionTime >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 - 2) {
             snowballSummit_MotionSet(obj, 0);
             player->hitStep = 0;
             player->knockStep = 0;

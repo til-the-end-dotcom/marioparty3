@@ -703,11 +703,11 @@ void duelResult2_StatsSpritesCreate(void) {
     duelResult2_Tumble = MBDGuideCreate(0, 8);
     MBDGuidePosSet(duelResult2_Tumble, 0x69, 8);
     HuVecCopyXYZ(&duelResult2_Tumble->obj->scale, 0.1f, 0.1f, 0.1f);
-    HuWinScaleSet(duelResult2_Tumble->amount, 1.0f, 1.0f);
-    HuWinAttrChange(duelResult2_Tumble->amount, 0x4000, 0x4000);
-    HuWinMesPalSet(duelResult2_Tumble->amount, 2, 0xFF, 0x60, 0x60);
-    HuWinMesPalSet(duelResult2_Tumble->amount, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(duelResult2_Tumble->amount, 6, 0x40, 0xFF, 0xFF);
+    HuWinScaleSet(duelResult2_Tumble->winId, 1.0f, 1.0f);
+    HuWinAttrChange(duelResult2_Tumble->winId, 0x4000, 0x4000);
+    HuWinMesPalSet(duelResult2_Tumble->winId, 2, 0xFF, 0x60, 0x60);
+    HuWinMesPalSet(duelResult2_Tumble->winId, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(duelResult2_Tumble->winId, 6, 0x40, 0xFF, 0xFF);
     MBDGuidePosSet(duelResult2_Tumble, 0x71, 8);
     duelResult2_TumbleMotion.v[0] = duelResult2_CreateTumbleFaceAnim(*duelResult2_Tumble->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
     duelResult2_TumbleMotion.v[1] = duelResult2_LoadFaceMotion(0xA007F);
@@ -761,7 +761,7 @@ void duelResult2_StatsHide(void) {
     }
     HuSprAttrSet(duelResult2_CursorSprite->group, 0, 0x8000);
     MBDModelDispOff(duelResult2_Tumble->obj);
-    HuWinDispOff(duelResult2_Tumble->amount);
+    HuWinDispOff(duelResult2_Tumble->winId);
 }
 
 void duelResult2_StatsPageDraw(void);
@@ -785,7 +785,7 @@ void duelResult2_StatsShow(void) {
     duelResult2_StatsPageDraw();
     HuSprAttrReset(duelResult2_CursorSprite->group, 0, 0x8000);
     MBDModelDispOn(duelResult2_Tumble->obj);
-    HuWinDispOn(duelResult2_Tumble->amount);
+    HuWinDispOn(duelResult2_Tumble->winId);
     if (duelResult2_StatsTop == 0 && duelResult2_StatsCursor == 0) {
         HuSprAttrSet(duelResult2_ArrowSprite->group, 0, 0x8000);
     }
@@ -803,8 +803,8 @@ void duelResult2_StatsMessageShow(void) {
     DuelResult2MsgTbl msg;
 
     msg = duelResult2_StatMessages;
-    HuWinMesClear(duelResult2_Tumble->amount);
-    HuWinMesSet(duelResult2_Tumble->amount, msg.v[duelResult2_StatsTop + duelResult2_StatsCursor], -1, -1);
+    HuWinMesClear(duelResult2_Tumble->winId);
+    HuWinMesSet(duelResult2_Tumble->winId, msg.v[duelResult2_StatsTop + duelResult2_StatsCursor], -1, -1);
     duelResult2_SetTumbleFace(*duelResult2_Tumble->obj->omObj1->model,
                                duelResult2_TumbleMotion.v[duelResult2_TumbleReaction[duelResult2_StatsTop + duelResult2_StatsCursor]]);
 }

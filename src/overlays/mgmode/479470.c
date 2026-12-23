@@ -290,7 +290,7 @@ void mgmode_SeriesSetup(void) {
                 }
                 break;
         }
-        if (HmfModelData[mgmode_Models[4]].unk02 != mgmode_GameGuyMotionB && HmfModelData[mgmode_Models[4]].unk04 != mgmode_GameGuyMotionB) {
+        if (HmfModelData[mgmode_Models[4]].motionNo != mgmode_GameGuyMotionB && HmfModelData[mgmode_Models[4]].nextMotionNo != mgmode_GameGuyMotionB) {
             Hu3DMotionShiftSet(mgmode_Models[4], mgmode_GameGuyMotionB, 0, 8, 2);
         }
     }
@@ -816,7 +816,7 @@ void mgmode_PayoutShow(void) {
 
 // Wait for a model's motion to finish.
 void mgmode_MotionEndWait(s16 i) {
-    while (Hu3DMotionShiftTimeGet(mgmode_Models[i]) != -1.0f || HmfModelData[mgmode_Models[i]].unk40 < Hu3DMotionData[HmfModelData[mgmode_Models[i]].unk02].unk02) {
+    while (Hu3DMotionShiftTimeGet(mgmode_Models[i]) != -1.0f || HmfModelData[mgmode_Models[i]].motionTime < Hu3DMotionData[HmfModelData[mgmode_Models[i]].motionNo].unk02) {
         HuPrcVSleep();
     }
 }
@@ -1312,11 +1312,11 @@ void mgmode_SpotlightInit(void) {
     HuSprPriSet(mgmode_SpotlightSpr, 0, 15);
     HuSprScaleSet(mgmode_SpotlightSpr, 0, 1.0f, 2.0f);
     spr = HuSprGet(mgmode_SpotlightSpr, 0);
-    HuMemFree(spr->unk_84->unk00->unk00);
+    HuMemFree(spr->res->images->pixels);
     mgmode_SpotlightBuffers[0] = HuMemAllocTag(0x4B00, 0x7918);
     mgmode_SpotlightBuffers[1] = HuMemAllocTag(0x4B00, 0x7918);
     mgmode_SpotlightBuffers[2] = HuMemAllocTag(0x4B00, 0x7918);
-    spr->unk_84->unk00->unk00 = mgmode_SpotlightBuffers[0];
+    spr->res->images->pixels = mgmode_SpotlightBuffers[0];
     mgmode_SpotlightClear();
 }
 
@@ -1377,5 +1377,5 @@ void mgmode_SpotlightDraw(f32 cx, f32 ang) {
         PIX_SET(((u8 *)mgmode_SpotlightBuffers[Hu3DBufNo]), y * 320, l, 4);
         PIX_SET(((u8 *)mgmode_SpotlightBuffers[Hu3DBufNo]), y * 320, r, 4);
     }
-    HuSprGet(mgmode_SpotlightSpr, 0)->unk_84->unk00->unk00 = mgmode_SpotlightBuffers[Hu3DBufNo];
+    HuSprGet(mgmode_SpotlightSpr, 0)->res->images->pixels = mgmode_SpotlightBuffers[Hu3DBufNo];
 }

@@ -8,57 +8,57 @@
 #define HUSPR_NONE -1
 
 typedef struct {
-    /* 0x00 */ void *unk00;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06;
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ u16 unk0A;
+    /* 0x00 */ void *pixels;
+    /* 0x04 */ u16 width;
+    /* 0x06 */ u16 height;
+    /* 0x08 */ u16 centerX;
+    /* 0x0A */ u16 centerY;
 } HuSprite_Unk84_Unk00_Struct; // Size 0xC
 
 // One frame of a cel animation (built by the cel-anm loader).
 typedef struct HuSprCelFrame {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u8 unk06;
+    /* 0x00 */ u16 imageNo;
+    /* 0x02 */ u16 time;
+    /* 0x04 */ u8 ofsX;
+    /* 0x05 */ u8 ofsY;
+    /* 0x06 */ u8 flip;
     /* 0x07 */ u8 unk07;
 } HuSprCelFrame; // Size 0x8
 
 // A cel within a cel animation: a count plus its frame table.
 typedef struct HuSprCelAnm {
-    /* 0x00 */ u16 unk00;
+    /* 0x00 */ u16 frameNum;
     /* 0x02 */ u16 unk02;
-    /* 0x04 */ HuSprCelFrame *unk04;
+    /* 0x04 */ HuSprCelFrame *frames;
 } HuSprCelAnm; // Size 0x8
 
 typedef struct {
-    /* 0x00 */ HuSprite_Unk84_Unk00_Struct *unk00;
-    /* 0x04 */ HuSprCelAnm **unk04;
-    /* 0x08 */ void *unk08;
-    /* 0x0C */ void *unk0C; // pal data?
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ u16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u16 unk1A;
+    /* 0x00 */ HuSprite_Unk84_Unk00_Struct *images;
+    /* 0x04 */ HuSprCelAnm **anims;
+    /* 0x08 */ void *firstPixels;
+    /* 0x0C */ void *palette; // pal data?
+    /* 0x10 */ u16 imageNum;
+    /* 0x12 */ u16 animNum;
+    /* 0x14 */ s16 width;
+    /* 0x16 */ s16 height;
+    /* 0x18 */ u16 pixelBits;
+    /* 0x1A */ u16 palColorNum;
 } HuSprite_Unk84_Struct; // Size 0x1C
 
 // Cel-animation playback state. Embedded in HuSprite at offset 0x68 (unk_68);
 // the animation functions receive a pointer to this region.
 typedef struct HuSprAnm {
-    /* 0x00 */ HuSprite_Unk84_Struct *unk00; // texture descriptor
-    /* 0x04 */ u8 unk04;                     // flags
-    /* 0x06 */ s16 unk06;                    // playback mode
-    /* 0x08 */ s16 unk08;                    // cel index
-    /* 0x0A */ s16 unk0A;                    // frame counter
-    /* 0x0C */ f32 unk0C;                    // time accumulator
-    /* 0x10 */ f32 unk10;                    // frame step
-    /* 0x14 */ s16 unk14;                    // current cel output
-    /* 0x16 */ u8 unk16;
-    /* 0x17 */ u8 unk17;
-    /* 0x18 */ u8 unk18;
+    /* 0x00 */ HuSprite_Unk84_Struct *res; // texture descriptor
+    /* 0x04 */ u8 flags;                     // flags
+    /* 0x06 */ s16 mode;                    // playback mode
+    /* 0x08 */ s16 animNo;                    // cel index
+    /* 0x0A */ s16 frame;                    // frame counter
+    /* 0x0C */ f32 time;                    // time accumulator
+    /* 0x10 */ f32 speed;                    // frame step
+    /* 0x14 */ s16 imageNo;                    // current cel output
+    /* 0x16 */ u8 flip;
+    /* 0x17 */ u8 ofsX;
+    /* 0x18 */ u8 ofsY;
 } HuSprAnm; // Size 0x1C
 
 // Loaded palette animation: tracks of timed color changes, and the starting palette (built by
@@ -71,95 +71,95 @@ typedef struct HuSprAnmEntry {
 
 typedef struct HuSprAnmDesc {
     /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;             // track count
-    /* 0x04 */ HuSprAnmEntry **unk04; // tracks
-    /* 0x08 */ u16 unk08;
-    /* 0x0C */ void *unk0C;
+    /* 0x02 */ u16 trackNum;             // track count
+    /* 0x04 */ HuSprAnmEntry **tracks; // tracks
+    /* 0x08 */ u16 palNum;
+    /* 0x0C */ void *pal;
 } HuSprAnmDesc; // Size 0x10
 
 typedef struct HuSprite {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ f32 unk_10;
+    /* 0x00 */ s16 memberNo;
+    /* 0x02 */ s16 memberNum;
+    /* 0x04 */ f32 x;
+    /* 0x08 */ f32 y;
+    /* 0x0C */ s16 animNo;
+    /* 0x0E */ s16 animMode;
+    /* 0x10 */ f32 animSpeed;
     /* 0x14 */ u16 prio;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ u16 unk_2C;
-    /* 0x2E */ s16 unk_2E;
+    /* 0x18 */ f32 scaleX;
+    /* 0x1C */ f32 scaleY;
+    /* 0x20 */ f32 rot;
+    /* 0x24 */ s32 drawAttr;
+    /* 0x28 */ u8 color[4];
+    /* 0x2C */ u16 alpha;
+    /* 0x2E */ s16 parent;
     /* 0x30 */ union {
         f32 f;
         s32 i;
-    } unk_30;
+    } texScaleX;
     /* 0x34 */ union {
         f32 f;
         s32 i;
-    } unk_34;
-    /* 0x38 */ u16 unk_38;
-    /* 0x3A */ u16 unk_3A;
-    /* 0x3C */ s16 unk_3C;
-    /* 0x3E */ s16 unk_3E;
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ HuSprAnm unk_68;
-    /* 0x84 */ HuSprite_Unk84_Struct *unk_84;
-    /* 0x88 */ s8 unk_88;
-    /* 0x8A */ s16 unk_8A;
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ s16 unk_90;
-    /* 0x92 */ s8 unk_92;
-    /* 0x93 */ u8 unk_93;
-    /* 0x94 */ u8 unk_94;
+    } texScaleY;
+    /* 0x38 */ u16 maskS;
+    /* 0x3A */ u16 maskT;
+    /* 0x3C */ s16 rectX0;
+    /* 0x3E */ s16 rectY0;
+    /* 0x40 */ s16 rectX1;
+    /* 0x42 */ s16 rectY1;
+    /* 0x44 */ s32 depth;
+    /* 0x48 */ f32 posX;
+    /* 0x4C */ f32 posY;
+    /* 0x50 */ f32 baseScaleX;
+    /* 0x54 */ f32 baseScaleY;
+    /* 0x58 */ f32 baseRot;
+    /* 0x5C */ s32 attr;
+    /* 0x60 */ f32 depthScaleX;
+    /* 0x64 */ f32 depthScaleY;
+    /* 0x68 */ HuSprAnm anm;
+    /* 0x84 */ HuSprite_Unk84_Struct *res;
+    /* 0x88 */ s8 animFlags;
+    /* 0x8A */ s16 animFrame;
+    /* 0x8C */ f32 animTime;
+    /* 0x90 */ s16 imageNo;
+    /* 0x92 */ s8 frameFlip;
+    /* 0x93 */ u8 frameOfsX;
+    /* 0x94 */ u8 frameOfsY;
     /* 0x95 */ char unk_95_pad[0x3];
-    /* 0x98 */ HuSprAnmDesc *unk_98;
-    /* 0x9C */ u16 unk_9C[0x10];
-    /* 0xBC */ s32 unk_BC[0x10];
+    /* 0x98 */ HuSprAnmDesc *palAnm;
+    /* 0x9C */ u16 palCel[0x10];
+    /* 0xBC */ s32 palTime[0x10];
     /* 0xFC */ union {
         f32 f;
         s32 i;
-    } unk_FC;
-    /* 0x100 */ s16 unk_100;
+    } palSpeed;
+    /* 0x100 */ s16 palBufNo;
     /* 0x102 */ char unk_102_pad[0x2];
-    /* 0x104 */ s32 unk_104;
-    /* 0x108 */ void *unk_108[3];
-    /* 0x114 */ s16 unk_114;
-    /* 0x116 */ s16 unk_116;
-    /* 0x118 */ struct HuSprite *unk_118; // next sprite in the priority-sorted draw list
-    /* 0x11C */ struct HuSprite *unk_11C; // previous sprite in the priority-sorted draw list
+    /* 0x104 */ s32 palCur;
+    /* 0x108 */ void *palBuf[3];
+    /* 0x114 */ s16 nextSibling;
+    /* 0x116 */ s16 firstChild;
+    /* 0x118 */ struct HuSprite *drawNext; // next sprite in the priority-sorted draw list
+    /* 0x11C */ struct HuSprite *drawPrev; // previous sprite in the priority-sorted draw list
     /* 0x120 */ s32 unk_120; // current buffer index
     /* 0x124 */ void *unk_124;
     /* 0x128 */ void *unk_128[3];
     /* 0x134 */ void *unk_134[3];
     /* 0x140 */ Mtx unk_140[3];
-    /* 0x200 */ s32 unk_200; // previous attr
-    /* 0x204 */ u16 unk_204;
-    /* 0x206 */ u16 unk_206;
-    /* 0x208 */ u16 unk_208;
-    /* 0x20A */ u16 unk_20A;
+    /* 0x200 */ s32 prevDrawAttr; // previous attr
+    /* 0x204 */ u16 scissorX0;
+    /* 0x206 */ u16 scissorY0;
+    /* 0x208 */ u16 scissorX1;
+    /* 0x20A */ u16 scissorY1;
     /* 0x20C */ char unk_20C_pad[0x4];
 } HuSprite; // Size 0x210
 
 typedef struct HuSprGrp {
     struct HuSprGrp *next;
     struct HuSprGrp *prev;
-    s16 unk_08;
-    u16 unk_0A;
-    s32 unk_0C;
+    s16 type;
+    u16 memberNum;
+    s32 dirtyF;
     HuSprite *members[4]; // unknown size
 } HuSprGrp;               // unknown size
 

@@ -262,7 +262,7 @@ void msetup_ModelsCreate(MsetupMdlPose *p) {
     for (i = 0; p->dataNum != -1; i++, p++) {
         m = msetup_ModelTbl[i] = ModelRead3(p->dataNum, p->attr);
         msetup_ModelPosSet(p, m);
-        msetup_ModelMotionTbl[i] = HmfModelData[m].unk02;
+        msetup_ModelMotionTbl[i] = HmfModelData[m].motionNo;
         if (msetup_ModelMotionTbl[i] != -1) {
             Hu3DMotionAttrChange(m, -1, p->unk0A);
         }
@@ -301,7 +301,7 @@ void msetup_ModelsCreateTo(MsetupMdlPose *p, MsetupMdlSlot *out, s32 n) {
     for (i = 0; i < n; p++, i++, out++) {
         m = out->mdl = ModelRead3(p->dataNum, p->attr);
         msetup_ModelPosSet(p, m);
-        out->attr = HmfModelData[m].unk02;
+        out->attr = HmfModelData[m].motionNo;
         if (out->attr >= 0) {
             Hu3DMotionAttrChange(m, -1, p->unk0A);
         }
@@ -1442,9 +1442,9 @@ void msetup_StoryPlayersSet(void) {
     u8 c;
     u32 a;
     u32 b;
-    GwSystem.current_board_index = msetup_StoryBoardTbl[GwStory.unk0];
+    GwSystem.current_board_index = msetup_StoryBoardTbl[GwStory.stage];
     GwSystem.current_game_length = 0;
-    isDuel = msetup_StoryDuelFlagTbl[GwStory.unk0];
+    isDuel = msetup_StoryDuelFlagTbl[GwStory.stage];
     star = 0;
     if (isDuel == 1) {
         GwSystem.total_turns = 20;
@@ -1452,14 +1452,14 @@ void msetup_StoryPlayersSet(void) {
     } else {
         GwSystem.total_turns = 15;
     }
-    GwPlayer[0].chr = GwStory.unk1;
+    GwPlayer[0].chr = GwStory.chr;
     GwPlayer[0].star = star;
     GwPlayer[0].pad = msetup_FirstPad;
     GwPlayer[0].cpu_difficulty = 1;
     GwPlayer[0].stat = 0;
     GwPlayer[0].coin = 0;
-    rival = msetup_StoryRivalTbl[GwStory.unk0];
-    if (rival == GwStory.unk1) {
+    rival = msetup_StoryRivalTbl[GwStory.stage];
+    if (rival == GwStory.chr) {
         rival = 1;
     }
     n = 0;
@@ -1467,14 +1467,14 @@ void msetup_StoryPlayersSet(void) {
         GwPlayer[1].chr = rival;
         GwPlayer[1].star = star;
         GwPlayer[1].pad = msetup_Pads[1];
-        GwPlayer[1].cpu_difficulty = GwStory.unk2;
+        GwPlayer[1].cpu_difficulty = GwStory.difficulty;
         GwPlayer[1].stat = 1;
         GwPlayer[1].coin = 0;
         return;
     }
     c = 0;
     do {
-        if (c != GwStory.unk1) {
+        if (c != GwStory.chr) {
             if (c != rival) {
                 others[n++] = c;
             }
@@ -1491,11 +1491,11 @@ void msetup_StoryPlayersSet(void) {
     }
 
     i = 1;
-    if (GwStory.unk0 >= 11) {
+    if (GwStory.stage >= 11) {
         GwPlayer[i].chr = rival;
         GwPlayer[i].star = star;
         GwPlayer[i].pad = msetup_Pads[i];
-        GwPlayer[i].cpu_difficulty = GwStory.unk2;
+        GwPlayer[i].cpu_difficulty = GwStory.difficulty;
         GwPlayer[i].stat = 1;
         GwPlayer[i].coin = 0;
         i++;
@@ -1504,7 +1504,7 @@ void msetup_StoryPlayersSet(void) {
         GwPlayer[i].chr = others[n];
         GwPlayer[i].star = star;
         GwPlayer[i].pad = msetup_Pads[i];
-        GwPlayer[i].cpu_difficulty = GwStory.unk2;
+        GwPlayer[i].cpu_difficulty = GwStory.difficulty;
         GwPlayer[i].stat = 1;
         GwPlayer[i].coin = 0;
     }
@@ -2024,7 +2024,7 @@ extern s32 msetup_StoryRoomStepTbl;
 void msetup_RoomStoryMain(void) {
     msetup_Chrs.humanNum = 1;
     msetup_Chrs.comNum = 3;
-    msetup_Chrs.chr = GwStory.unk1;
+    msetup_Chrs.chr = GwStory.chr;
     msetup_Chrs.cpuLevel0 = 0xFF;
     msetup_RoomMain(&msetup_StoryRoomStepTbl);
 }

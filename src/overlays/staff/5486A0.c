@@ -1219,15 +1219,15 @@ void staff_SetBurstPicture(s16 model, u32 file) {
     grp = HuSprGrpCreate(1, 0);
     HuSprResSet(grp, 0, spr, 0);
     sp = HuSprGet(grp, 0);
-    pix = ((StaffSprTex *)sp->unk_84->unk00)->data;
-    w = ((StaffSprTex *)sp->unk_84->unk00)->w;
-    h = ((StaffSprTex *)sp->unk_84->unk00)->h;
+    pix = ((StaffSprTex *)sp->res->images)->data;
+    w = ((StaffSprTex *)sp->res->images)->w;
+    h = ((StaffSprTex *)sp->res->images)->h;
     for (i = 0, n = 0; i < w * h; i++) {
         if (*pix++ == 0xFFFF) {
             n++;
         }
     }
-    pix = ((StaffSprTex *)sp->unk_84->unk00)->data;
+    pix = ((StaffSprTex *)sp->res->images)->data;
     bc = (StaffAimBC *)HmfModelData[model].unkBC;
     cnt = HmfModelData[model].hmf->unk1A;
     p = bc->particles;

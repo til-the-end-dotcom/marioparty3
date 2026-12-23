@@ -31,15 +31,15 @@ typedef struct GwCommon_s {
 } GW_COMMON; //sizeof 0xA4?
 
 typedef struct GW_STORY {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3[12];
-    /* 0x0F */ u8 unkF;
-    /* 0x10 */ u8 unk10[6][12];
-    /* 0x58 */ u8 unk58[6];
-    /* 0x5E */ u8 unk5E[6];
-    /* 0x64 */ char unk_64[0x10];
+    /* 0x00 */ u8 stage;
+    /* 0x01 */ u8 chr;
+    /* 0x02 */ u8 difficulty;
+    /* 0x03 */ u8 grades[12];
+    /* 0x0F */ u8 lastGrade;
+    /* 0x10 */ u8 recordGrades[6][12];
+    /* 0x58 */ u8 recordLastGrade[6];
+    /* 0x5E */ u8 recordDifficulty[6];
+    /* 0x64 */ char savedCopy[0x10];
 } GW_STORY; /* size = 0x74 */
 
 typedef struct GW_SYSTEM {
@@ -135,7 +135,7 @@ typedef struct GwPlayer_s {
 /* 0x1C */ u8 color;
 /* 0x1D */ u8 turn;
 /* 0x1E */ char unk_1E[2]; //likely padding
-/* 0x20 */ void* unk_20;
+/* 0x20 */ void* scaleProc;
 /* 0x24 */ Object* player_obj;
 /* 0x28 */ s16 gamePrize; //minigame star
 /* 0x2A */ s16 coinPrize; //coin star

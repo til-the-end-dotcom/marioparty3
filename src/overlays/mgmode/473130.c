@@ -347,7 +347,7 @@ void mgmode_BattleSetup(void) {
                 }
                 break;
         }
-        if (HmfModelData[(s16)mgmode_GameGuyModel].unk02 != mgmode_GameGuyMotionB && HmfModelData[(s16)mgmode_GameGuyModel].unk04 != mgmode_GameGuyMotionB) {
+        if (HmfModelData[(s16)mgmode_GameGuyModel].motionNo != mgmode_GameGuyMotionB && HmfModelData[(s16)mgmode_GameGuyModel].nextMotionNo != mgmode_GameGuyMotionB) {
             Hu3DMotionShiftSet(mgmode_GameGuyModel, mgmode_GameGuyMotionB, 0, 8, 2);
         }
     }
@@ -851,7 +851,7 @@ void mgmode_PlayersWalkIn(s16 type) {
         Hu3DModelRotSet(mdl[i], 0.0f, rot[i], 0.0f);
     }
     model = mgmode_GameGuyModel;
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c100_1-atama", 0x4C, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "c100_1-atama", 0x4C, 0x46);
     bone = (MgModeBone *)Hu3DModelObjGroupGet(model, "c100_1-atama");
     eff = mgmode_TeamModels;
     for (t = 0; t < 31; t++) {
@@ -1104,7 +1104,7 @@ s32 mgmode_MatchContinue(void) {
         CharVoicePlay((mgmode_PlayerVoiceChrs[GwPlayer[mgmode_Winners[i]].chr] << 16) | 0x33);
     }
     for (i = 0; i < 4; i++) {
-        if (HmfModelData[mgmode_TypeModels[i]].unk04 == 0xFF) {
+        if (HmfModelData[mgmode_TypeModels[i]].nextMotionNo == 0xFF) {
             Hu3DMotionShiftSet(mgmode_TypeModels[i], mgmode_PlayerMotionTbl[3][i], 0, 8, 0);
         }
     }
@@ -1157,7 +1157,7 @@ s32 mgmode_MatchContinue(void) {
             mgmode_WinnerSparklesSet(1);
         }
         for (i = 0; i < 4; i++) {
-            if (HmfModelData[mgmode_TypeModels[i]].unk04 == 0xFF) {
+            if (HmfModelData[mgmode_TypeModels[i]].nextMotionNo == 0xFF) {
                 Hu3DMotionShiftSet(mgmode_TypeModels[i], mgmode_PlayerMotionTbl[5][i], 0, 8, 0);
             }
         }

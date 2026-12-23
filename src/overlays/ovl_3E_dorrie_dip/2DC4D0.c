@@ -452,7 +452,7 @@ void dorrieDip_DorrieUpdate(omObjData *obj) {
     f32 frame;
 
     if (work->flags & DIP_DORRIE_DIPPING) {
-        if (HmfModelData[obj->model[0]].unk40 == 50.0f && work->mouth.y < 20.0f && dorrieDip_GrabbedRaft == -1 && work->dipFrames < 15) {
+        if (HmfModelData[obj->model[0]].motionTime == 50.0f && work->mouth.y < 20.0f && dorrieDip_GrabbedRaft == -1 && work->dipFrames < 15) {
             if (work->dipFrames == 0) {
                 Hu3DMotionAttrChange(obj->model[0], 8, 8);
             }
@@ -488,16 +488,16 @@ void dorrieDip_DorrieUpdate(omObjData *obj) {
         }
     }
     if (work->flags & DIP_DORRIE_INTRO) {
-        frame = HmfModelData[obj->model[0]].unk40;
+        frame = HmfModelData[obj->model[0]].motionTime;
         if ((frame >= 28.0f) & (frame < 30.0f)) {
             HuAudFXPlay(0x4E3);
         }
-        if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02) {
+        if (frame >= Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02) {
             work->flags &= ~DIP_DORRIE_INTRO;
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[0]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[0]].motionNo, 0, 10, 0);
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
         }
-        if (HmfModelData[obj->model[0]].unk40 == 50.0f) {
+        if (HmfModelData[obj->model[0]].motionTime == 50.0f) {
             Hu3DMotionAttrChange(dorrieDip_LakeObj->model[1], 8, 0);
             Hu3DMotionAttrChange(dorrieDip_LakeObj->model[1], 2, 2);
             dorrieDip_SparkleStop();
@@ -507,7 +507,7 @@ void dorrieDip_DorrieUpdate(omObjData *obj) {
             }
         }
     }
-    dorrieDip_PartPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
+    dorrieDip_PartPosGet(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].motionTime, &pos);
     work->mouth.x = pos.x;
     work->mouth.y = pos.y;
     work->mouth.z = pos.z;
@@ -522,12 +522,12 @@ void dorrieDip_DipStart(void) {
 void dorrieDip_DipProc(void) {
     DorrieDipFlagsWork *work = dorrieDip_DorrieObj->data;
 
-    Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[1]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[1]].motionNo, 0, 10, 0);
     work->flags |= DIP_DORRIE_DIPPING;
-    while (HmfModelData[dorrieDip_DorrieObj->model[0]].unk40 < Hu3DMotionData[HmfModelData[dorrieDip_DorrieObj->model[0]].unk02].unk02) {
+    while (HmfModelData[dorrieDip_DorrieObj->model[0]].motionTime < Hu3DMotionData[HmfModelData[dorrieDip_DorrieObj->model[0]].motionNo].unk02) {
         HuPrcVSleep();
     }
-    Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[0]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[0]].motionNo, 0, 10, 0);
     Hu3DMotionAttrChange(dorrieDip_DorrieObj->model[0], 2, 2);
     work->flags &= ~DIP_DORRIE_DIPPING;
     MgFlowStateSet(3);
@@ -539,7 +539,7 @@ void dorrieDip_IntroStart(void) {
     omObjData *obj = dorrieDip_DorrieObj;
 
     ((DorrieDipFlagsWork *)obj->data)->flags |= DIP_DORRIE_INTRO;
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 10, 0);
 }
 
 // Find the player and create the character.
@@ -1181,7 +1181,7 @@ void dorrieDip_PuffsUpdate(omObjData *obj) {
             Hu3DModelScaleSet(obj->model[i], 1.5f, 1.5f, 1.5f);
         }
         if (work->flags[i] & 1) {
-            if (Hu3DMotionData[HmfModelData[obj->model[i]].unk02].unk02 <= HmfModelData[obj->model[i]].unk40) {
+            if (Hu3DMotionData[HmfModelData[obj->model[i]].motionNo].unk02 <= HmfModelData[obj->model[i]].motionTime) {
                 Hu3DModelAttrChange(obj->model[i], 4, 4);
                 work->flags[i] &= ~1;
             }
@@ -1247,7 +1247,7 @@ void dorrieDip_ResultProc(void) {
     }
     if (dorrieDip_GrabbedRaft != -1 && dorrieDip_RaftItems[dorrieDip_GrabbedRaft] != DIP_ITEM_BOWSER) {
         MgPlayerMotionForce(MgPlayerObjs[0], 0xD);
-        Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[4]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[4]].motionNo, 0, 10, 0);
         CharVoicePlay(CharModelFileTbl[GwPlayer[work->player].chr][0] | 0x35);
         for (i = 0; i < 60; i++) {
             HuPrcVSleep();
@@ -1256,7 +1256,7 @@ void dorrieDip_ResultProc(void) {
     } else {
         MgPlayerMotionForce(MgPlayerObjs[0], 0xE);
         if (dorrieDip_GrabbedRaft == -1) {
-            Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[3]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(dorrieDip_DorrieObj->model[0], HmfModelData[dorrieDip_DorrieObj->motion[3]].motionNo, 0, 10, 0);
         }
     }
     omDelPrcObj(NULL);
@@ -1343,7 +1343,7 @@ void dorrieDip_SparklesUpdate(omObjData *obj) {
 
     for (i = 0; i < 9; i++) {
         if (flags[i] & 1) {
-            if (Hu3DMotionData[HmfModelData[obj->model[i]].unk02].unk02 <= HmfModelData[obj->model[i]].unk40) {
+            if (Hu3DMotionData[HmfModelData[obj->model[i]].motionNo].unk02 <= HmfModelData[obj->model[i]].motionTime) {
                 Hu3DModelAttrChange(obj->model[i], 4, 4);
                 flags[i] &= ~1;
             }

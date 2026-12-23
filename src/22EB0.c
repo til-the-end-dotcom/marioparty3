@@ -1185,7 +1185,7 @@ Gfx *Hu3DSortListDraw(s16 camera, Gfx *setup, Gfx *init) {
             Hu3DLightColorApply(&gMainGfxPos, numLights, (Hu3DLightColR << 24) + (Hu3DLightColG << 16) + (Hu3DLightColB << 8));
             Hu3DLightColorApply(&gMainGfxPos, 1, 0);
             if (entry->unk54) {
-                gSPLight(gMainGfxPos++, &((HmfData_UnkD0 *)hmf->unkD0)->unk08[Hu3DBufNo], 2);
+                gSPLight(gMainGfxPos++, &((HmfData_UnkD0 *)hmf->unkD0)->light[Hu3DBufNo], 2);
             }
             if (prev != entry->unk4C) {
                 prev = entry->unk4C;

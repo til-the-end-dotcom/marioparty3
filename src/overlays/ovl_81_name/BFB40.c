@@ -182,8 +182,8 @@ Object *MBDModelCreate(u8 type, s32 *dataPtr) {
         Hu3DMotionAttrChange(mdlIdx, 2, 2);
         Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
-        if (HmfModelData[mdlIdx].unk02 != 0xFF) {
-            ((NameObjectTail *)object)->unk46 = MBDMotionLock(HmfModelData[mdlIdx].unk02);
+        if (HmfModelData[mdlIdx].motionNo != 0xFF) {
+            ((NameObjectTail *)object)->unk46 = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
         }
 
         work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
@@ -249,8 +249,8 @@ Object *MBDModelFileCreate(s32 dataNum, s32 shadowDataNum, f32 scale, f32 shadow
         Hu3DMotionAttrChange(mdlIdx, 2, 2);
         Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
-        if (HmfModelData[mdlIdx].unk02 != 0xFF) {
-            object->unk46 = MBDMotionLock(HmfModelData[mdlIdx].unk02);
+        if (HmfModelData[mdlIdx].motionNo != 0xFF) {
+            object->unk46 = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
         }
 
         work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
@@ -393,8 +393,8 @@ void MBDModelChange(Object *object, u8 type) {
     Hu3DModelCameraSet(mdlIdx, 1);
     work = object->omObj1->data;
     work->scale = mbdModelFileTbl[object->unk8].scale;
-    if (HmfModelData[mdlIdx].unk02 != 0xFF) {
-        object->unk46 = MBDMotionLock(HmfModelData[mdlIdx].unk02);
+    if (HmfModelData[mdlIdx].motionNo != 0xFF) {
+        object->unk46 = MBDMotionLock(HmfModelData[mdlIdx].motionNo);
     } else {
         object->unk46 = -1;
     }
@@ -433,8 +433,8 @@ Object *MBDModelLinkCreate(Object *src) {
         Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
-        if (HmfModelData[mdlIdx].unk02 != 0xFF) {
-            ((NameObjectTail *)object)->unk46 = sMBDMotionLink(HmfModelData[mdlIdx].unk02);
+        if (HmfModelData[mdlIdx].motionNo != 0xFF) {
+            ((NameObjectTail *)object)->unk46 = sMBDMotionLink(HmfModelData[mdlIdx].motionNo);
         } else {
             ((NameObjectTail *)object)->unk46 = ((NameObjectTail *)src)->unk46;
         }
@@ -619,7 +619,7 @@ u16 MBDMotionCheck(Object *obj) {
     s16 model = obj->omObj1->model[0];
     u16 done = 0;
 
-    if (HmfModelData[model].unk40 == Hu3DMotionData[HmfModelData[model].unk02].unk02) {
+    if (HmfModelData[model].motionTime == Hu3DMotionData[HmfModelData[model].motionNo].unk02) {
         done = 1;
     }
     return done;
@@ -630,7 +630,7 @@ u16 MBDModelMotionStartCheck(Object *object) {
     u16 ret;
 
     ret = 0;
-    if (HmfModelData[object->omObj1->model[0]].unk40 == 0.0f) {
+    if (HmfModelData[object->omObj1->model[0]].motionTime == 0.0f) {
         ret = 1;
     }
     return ret;

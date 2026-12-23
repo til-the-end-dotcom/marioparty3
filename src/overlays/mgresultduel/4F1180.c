@@ -71,25 +71,25 @@ void mgResultDuel_LeftIdle(void) {
 
 // Motion played while the coins arrive.
 void mgResultDuel_LeftReady(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 30, 2);
     mgResultDuel_LeftState = mgResultDuel_LeftIdle;
 }
 
 // Win motion, then waits for it to end.
 void mgResultDuel_LeftWin(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 30, 0);
     mgResultDuel_LeftState = mgResultDuel_WaitMotionThenPay;
 }
 
 // Lose motion.
 void mgResultDuel_LeftLose(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 30, 0);
     mgResultDuel_LeftState = mgResultDuel_LeftIdle;
 }
 
 // Lose motion on a draw, then waits for it to end.
 void mgResultDuel_LeftDraw(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 30, 0);
     mgResultDuel_LeftState = mgResultDuel_WaitMotionThenPay;
 }
 
@@ -120,7 +120,7 @@ void mgResultDuel_LeftWalkIn(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 30, 2);
     mgResultDuel_LeftState = mgResultDuel_LeftIdle;
     if (mgResultDuel_WinSide != 2) {
         mgResultDuel_StartHostFlight();
@@ -171,19 +171,19 @@ void mgResultDuel_RightIdle(void) {
 
 // Motion played while the coins arrive.
 void mgResultDuel_RightReady(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 30, 2);
     mgResultDuel_RightState = mgResultDuel_RightIdle;
 }
 
 // Win motion, then waits for it to end.
 void mgResultDuel_RightWin(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].motionNo, 0, 30, 0);
     mgResultDuel_RightState = mgResultDuel_WaitMotionThenPay;
 }
 
 // Lose motion.
 void mgResultDuel_RightLose(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 30, 0);
     mgResultDuel_RightState = mgResultDuel_RightIdle;
 }
 
@@ -207,7 +207,7 @@ void mgResultDuel_RightWalkIn(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 30, 2);
     mgResultDuel_RightState = mgResultDuel_RightIdle;
 }
 
@@ -263,8 +263,8 @@ void mgResultDuel_WaitMotionThenPay(omObjData *obj) {
     f32 end;
 
     model = obj->model[1];
-    time = HmfModelData[model].unk40;
-    end = Hu3DMotionData[HmfModelData[model].unk02].unk02;
+    time = HmfModelData[model].motionTime;
+    end = Hu3DMotionData[HmfModelData[model].motionNo].unk02;
     while (end <= time) {
         HuPrcVSleep();
     }
@@ -617,7 +617,7 @@ void mgResultDuel_UpdateHostFlight(omObjData *obj) {
     Hu3DModelPosSet(obj->model[2], x, -0.5f, z);
     mgResultDuel_SetModelMotion(obj->model[1], mgResultDuel_HostAnimSlot, mgResultDuel_HostMotion1Low);
     HuPrcSleep(12);
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 10, 0);
     for (i = 0; i < 6; i++) {
         offsetY = sindf(i * 15.0f) * 120.0f;
         Hu3DModelPosSet(obj->model[1], x, pos[1] - offsetY, z);
@@ -628,7 +628,7 @@ void mgResultDuel_UpdateHostFlight(omObjData *obj) {
         HuPrcVSleep();
     }
     HuPrcSleep(2);
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 30, 2);
     for (i = 0; i < 12; i++) {
         offsetY = cosdf(i * 7.5f) * 120.0f;
         Hu3DModelPosSet(obj->model[1], x, pos[1] - offsetY, z);

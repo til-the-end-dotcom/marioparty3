@@ -1593,8 +1593,8 @@ void rockinRaceway_BoostFxCreate(void) {
         Hu3DModelObjAllAttrChange(obj->model[i], 0x600, 0x400);
         Hu3DModelScaleSet(obj->model[i], 1.0f, 1.0f, 1.0f);
         hmf = &HmfModelData[obj->model[i]];
-        hmf->unk40 = 0.0f;
-        hmf->unk44 = 1.0f;
+        hmf->motionTime = 0.0f;
+        hmf->motionSpeed = 1.0f;
         Hu3DModelAttrChange(obj->model[i], 4, 4);
     }
     rockinRaceway_BoostFxSaves = HuMemAllocTag(0x240, 31000);
@@ -1613,9 +1613,9 @@ void rockinRaceway_BoostFxUpdate(omObjData *obj) {
             model = obj->model[i];
             if (model != -1) {
                 m = &HmfModelData[model];
-                if (!(m->unk18 & 4) && Hu3DMotionData[m->unk02].unk02 <= m->unk40) {
-                    m->unk18 |= 4;
-                    m->unk40 = 0.0f;
+                if (!(m->attr & 4) && Hu3DMotionData[m->motionNo].unk02 <= m->motionTime) {
+                    m->attr |= 4;
+                    m->motionTime = 0.0f;
                 }
             }
         }
@@ -1636,7 +1636,7 @@ void rockinRaceway_BoostFxStart(f32 x, f32 y, f32 z) {
         model = fxObj->model[i];
         if (model != (-1)) {
             m = &HmfModelData[model];
-            if (m->unk18 & 4) {
+            if (m->attr & 4) {
                 m->pos.x = x;
                 m->pos.y = y;
                 m->pos.z = z;
@@ -1644,9 +1644,9 @@ void rockinRaceway_BoostFxStart(f32 x, f32 y, f32 z) {
                 m->rot.y = CRot.y;
                 fx = m;
                 m->rot.z = CRot.z;
-                m->unk18 &= ~4;
-                m->unk40 = 0.0f;
-                fx->unk44 = 1.5f;
+                m->attr &= ~4;
+                m->motionTime = 0.0f;
+                fx->motionSpeed = 1.5f;
                 return;
             }
         }
@@ -1667,9 +1667,9 @@ void rockinRaceway_BoostFxPause(void) {
             id = obj->model[i];
             if (id != -1) {
                 model = &HmfModelData[id];
-                save->attr = model->unk18;
-                save->motionTime = model->unk40;
-                save->motionSpeed = model->unk44;
+                save->attr = model->attr;
+                save->motionTime = model->motionTime;
+                save->motionSpeed = model->motionSpeed;
                 save->pos.x = model->pos.x;
                 save->pos.y = model->pos.y;
                 save->pos.z = model->pos.z;
@@ -1679,8 +1679,8 @@ void rockinRaceway_BoostFxPause(void) {
                 save->scale.x = model->scale.x;
                 save->scale.y = model->scale.y;
                 save->scale.z = model->scale.z;
-                model->unk18 |= 4;
-                model->unk40 = model->unk44 = 0.0f;
+                model->attr |= 4;
+                model->motionTime = model->motionSpeed = 0.0f;
             }
         }
         rockinRaceway_BoostFxPaused = 1;
@@ -1700,9 +1700,9 @@ void rockinRaceway_BoostFxResume(void) {
             id = obj->model[i];
             if (id != -1) {
                 model = &HmfModelData[id];
-                model->unk18 = save->attr;
-                model->unk40 = save->motionTime;
-                model->unk44 = save->motionSpeed;
+                model->attr = save->attr;
+                model->motionTime = save->motionTime;
+                model->motionSpeed = save->motionSpeed;
                 model->pos.x = save->pos.x;
                 model->pos.y = save->pos.y;
                 model->pos.z = save->pos.z;
@@ -1744,7 +1744,7 @@ void rockinRaceway_SparksCreate(void) {
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
         Hu3DModelAttrChange(spark->model, 4, 4);
         hmf = &HmfModelData[spark->model];
-        hmf->unk40 = 0.0f;
+        hmf->motionTime = 0.0f;
     }
     rockinRaceway_SparkSaves = HuMemAllocTag(0x340, 31000);
     memset(rockinRaceway_SparkSaves, 0, 0x340);
@@ -1768,7 +1768,7 @@ void rockinRaceway_SparksUpdate(omObjData *obj) {
             continue;
         }
         hmf = &HmfModelData[spark->model];
-        if (hmf->unk18 & 4) {
+        if (hmf->attr & 4) {
             continue;
         }
         spark->pos.x += spark->vel.x;
@@ -1782,10 +1782,10 @@ void rockinRaceway_SparksUpdate(omObjData *obj) {
         hmf->scale.z = spark->scale.z;
         rockinRaceway_SprModelFrameSet(spark->model, spr, (s32)spark->frame, &rockinRaceway_SparkColor);
         spark->frame += spark->frameSpeed;
-        if ((s32)spark->frame >= spr->unk10) {
+        if ((s32)spark->frame >= spr->imageNum) {
             spark->active = 0;
             spark->frame = 0.0f;
-            hmf->unk18 |= 4;
+            hmf->attr |= 4;
         }
     }
 }
@@ -1828,7 +1828,7 @@ s32 rockinRaceway_SparkStart(Vec *pos, Vec *vel, Vec *scale, f32 speed) {
         spark->frame = 0.0f;
         rockinRaceway_SprModelFrameSet(spark->model, spr, 0, &rockinRaceway_SparkColor);
         Hu3DModelAttrChange(spark->model, 4, 0);
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
         model->pos.x = spark->pos.x;
         model->pos.y = spark->pos.y;
         model->pos.z = spark->pos.z;
@@ -1870,8 +1870,8 @@ void rockinRaceway_SparksPause(void) {
             if (ref->model != -1) {
                 model = &HmfModelData[ref->model];
                 save->active = ref->active;
-                save->motionTime = model->unk40;
-                save->attr = model->unk18;
+                save->motionTime = model->motionTime;
+                save->attr = model->attr;
                 save->frame = ref->frame;
                 save->frameSpeed = ref->frameSpeed;
                 save->pos.x = model->pos.x;
@@ -1884,8 +1884,8 @@ void rockinRaceway_SparksPause(void) {
                 save->scale.y = model->scale.y;
                 save->scale.z = model->scale.z;
                 ref->active = 0;
-                model->unk18 |= 4;
-                model->unk40 = 0.0f;
+                model->attr |= 4;
+                model->motionTime = 0.0f;
             }
         }
         rockinRaceway_SparksPaused = 1;
@@ -1906,7 +1906,7 @@ void rockinRaceway_SparksResume(void) {
             if (ref->model != -1) {
                 model = &HmfModelData[ref->model];
                 ref->active = save->active;
-                model->unk18 = save->attr;
+                model->attr = save->attr;
                 ref->frame = save->frame;
                 ref->frameSpeed = save->frameSpeed;
                 model->pos.x = save->pos.x;
@@ -3005,8 +3005,8 @@ void rockinRaceway_HistoryRecord(void) {
     for (i = 1; i < 13; i++, fx++) {
         if (rockinRaceway_BoostFxObj->model[i] != -1) {
             model = &HmfModelData[rockinRaceway_BoostFxObj->model[i]];
-            fx->attr = model->unk18;
-            fx->motionTime = model->unk40;
+            fx->attr = model->attr;
+            fx->motionTime = model->motionTime;
             fx->unk08 = 0;
             fx->pos.x = model->pos.x;
             fx->pos.y = model->pos.y;
@@ -3025,8 +3025,8 @@ void rockinRaceway_HistoryRecord(void) {
         if (spark->model != -1) {
             model = &HmfModelData[spark->model];
             save->active = spark->active;
-            save->motionTime = (u32)model->unk40;
-            save->attr = model->unk18;
+            save->motionTime = (u32)model->motionTime;
+            save->attr = model->attr;
             save->frame = spark->frame;
             save->frameSpeed = spark->frameSpeed;
             save->pos.x = model->pos.x;
@@ -3170,9 +3170,9 @@ void rockinRaceway_ReplayShow(s32 no) {
     for (i = 1; i < 13; i++, fx++, prevFx++) {
         if (rockinRaceway_BoostFxObj->model[i] != -1) {
             model = &HmfModelData[rockinRaceway_BoostFxObj->model[i]];
-            model->unk18 = fx->attr;
-            model->unk40 = rockinRaceway_Lerp(t, prevFx->motionTime, fx->motionTime);
-            model->unk44 = 0.0f;
+            model->attr = fx->attr;
+            model->motionTime = rockinRaceway_Lerp(t, prevFx->motionTime, fx->motionTime);
+            model->motionSpeed = 0.0f;
             model->pos.x = fx->pos.x;
             model->pos.y = fx->pos.y;
             model->pos.z = fx->pos.z;
@@ -3191,7 +3191,7 @@ void rockinRaceway_ReplayShow(s32 no) {
         if (spark->model != -1) {
             model = &HmfModelData[spark->model];
             spark->active = save->active;
-            model->unk18 = save->attr;
+            model->attr = save->attr;
             spark->frame = save->frame;
             spark->frameSpeed = save->frameSpeed;
             rockinRaceway_SprModelFrameSet(spark->model, HuSprResGet(rockinRaceway_SprFiles->spark), spark->frame, &rockinRaceway_SparkColor);
@@ -3509,7 +3509,7 @@ s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (spr->unk18 & 0x8000) {
+    if (spr->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -3523,36 +3523,36 @@ s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     buf = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (spr->unk1A >= 2) {
+    if (spr->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (spr->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, spr->unk0C);
+        if (spr->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, spr->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, spr->unk0C);
+            gDPLoadTLUT_pal256(gfx++, spr->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (spr->unk18 & 0x8000) ? 4 : 0;
+        fmt = (spr->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (spr->unk18 & 0xFFF) {
+    switch (spr->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   spr->unk00->unk04, spr->unk00->unk06, 0,
+                                   spr->images->width, spr->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                spr->unk00->unk04, spr->unk00->unk06, 0,
+                                spr->images->width, spr->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                spr->unk00->unk04, spr->unk00->unk06, 0,
+                                spr->images->width, spr->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -3572,7 +3572,7 @@ s32 rockinRaceway_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -3593,7 +3593,7 @@ s32 rockinRaceway_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *co
     s32 id;
     s32 i;
 
-    id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
+    id = Hu3DDisplayListModelCreate(model->attr, NULL, 4);
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
@@ -3603,7 +3603,7 @@ s32 rockinRaceway_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *co
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -3624,7 +3624,7 @@ void rockinRaceway_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u16
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(spr->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(spr->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
@@ -3652,19 +3652,19 @@ s32 rockinRaceway_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f32
     s32 i;
     s32 j;
 
-    if (spr->unk1A >= 2) {
+    if (spr->palColorNum >= 2) {
         tmemSize = 0x800;
     } else {
         tmemSize = 0x1000;
     }
-    width = spr->unk00->unk04;
-    height = spr->unk00->unk06;
+    width = spr->images->width;
+    height = spr->images->height;
     quadW = width * 100.0 * scale / 32.0;
     quadH = height * 100.0 * scale / 32.0;
-    if ((spr->unk18 & 0xFFF) == 4) {
+    if ((spr->pixelBits & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * spr->unk18;
+        bytes = width * height * spr->pixelBits;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;
@@ -3751,7 +3751,7 @@ s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad 
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (spr->unk18 & 0x8000) {
+    if (spr->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -3767,36 +3767,36 @@ s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad 
     buf = gfx = (Gfx *)HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (spr->unk1A >= 2) {
+    if (spr->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (spr->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, spr->unk0C);
+        if (spr->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, spr->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, spr->unk0C);
+            gDPLoadTLUT_pal256(gfx++, spr->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (spr->unk18 & 0x8000) ? 4 : 0;
+        fmt = (spr->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (spr->unk18 & 0xFFF) {
+    switch (spr->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   spr->unk00->unk04, spr->unk00->unk06, 0,
+                                   spr->images->width, spr->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                spr->unk00->unk04, spr->unk00->unk06, 0,
+                                spr->images->width, spr->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                spr->unk00->unk04, spr->unk00->unk06, 0,
+                                spr->images->width, spr->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -3816,7 +3816,7 @@ s32 rockinRaceway_SprQuadModelCreate(HuSprite_Unk84_Struct *spr, RacewayVtxQuad 
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = (Gfx *)HuMemAllocTag(0x200, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
         gDPPipeSync(gfx++);

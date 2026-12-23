@@ -168,7 +168,7 @@ s16 mgEnter_PictureCreate(void) {
     for (i = 0; i < ARRAY_COUNT(mgEnter_PictureBuffer); i++) {
         mgEnter_PictureBuffer[i] = HuMemAllocTag(0x6000, 0x7918);
     }
-    mgEnter_PictureDataOrig = HuSprGet(espData[slot].unk04, 0)->unk_84->unk00->unk00;
+    mgEnter_PictureDataOrig = HuSprGet(espData[slot].unk04, 0)->res->images->pixels;
     mgEnter_PictureBufferNo = 0;
     espDispOff(slot);
     return slot;
@@ -189,7 +189,7 @@ void mgEnter_PictureLoad(s16 fileNo) {
     HuMemMemoryFreePerm(workBuffer);
     DataClose(imageData);
     DataClose(decodeData);
-    HuSprGet(espData[mgEnter_PictureSlot].unk04, 0)->unk_84->unk00->unk00 =
+    HuSprGet(espData[mgEnter_PictureSlot].unk04, 0)->res->images->pixels =
         mgEnter_PictureBuffer[mgEnter_PictureBufferNo];
     mgEnter_PictureBufferNo++;
     if (mgEnter_PictureBufferNo >= ARRAY_COUNT(mgEnter_PictureBuffer)) {
@@ -202,7 +202,7 @@ void mgEnter_PictureLoad(s16 fileNo) {
 void mgEnter_PictureKill(void) {
     s16 i;
 
-    HuSprGet(espData[mgEnter_PictureSlot].unk04, 0)->unk_84->unk00->unk00 = mgEnter_PictureDataOrig;
+    HuSprGet(espData[mgEnter_PictureSlot].unk04, 0)->res->images->pixels = mgEnter_PictureDataOrig;
     espKill(mgEnter_PictureSlot);
     HuSprKill(mgEnter_PictureSprite);
     for (i = 0; i < ARRAY_COUNT(mgEnter_PictureBuffer); i++) {

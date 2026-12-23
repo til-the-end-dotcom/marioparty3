@@ -576,7 +576,7 @@ void stardustBattle_OvlEntry(void) {
             stardustBattle_RecordTime = 4500;
         }
     }
-    switch ((GwSystem.playMode & 4) && _CheckFlag(0x1C) == 0 ? GwStory.unk2 : 2) {
+    switch ((GwSystem.playMode & 4) && _CheckFlag(0x1C) == 0 ? GwStory.difficulty : 2) {
         case 0:
             stardustBattle_BossMaxHp = 3;
             stardustBattle_StageHpTbl = stardustBattle_StageHpTbl3;
@@ -1210,7 +1210,7 @@ void stardustBattle_PlayerUpdate(omObjData *obj) {
     button = HuPadBtnDown[work->pad];
     stickX = HuPadStkX[work->pad];
     stickY = HuPadStkY[work->pad];
-    if (model->unk06 == obj->motion[0x27]) {
+    if (model->layerMotionNo == obj->motion[0x27]) {
         HuPadBtnDown[work->pad] = 0;
         HuPadStkX[work->pad] = HuPadStkY[work->pad] = 0;
     } else if (work->heldStar != -1) {
@@ -1282,8 +1282,8 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
         switch (work->heldStar) {
             case -1:
                 if (chara->unk5C == 0x40) {
-                    frame = HmfModelData[obj->model[0]].unk40;
-                    if (HmfModelData[obj->model[0]].unk04 == 0xFF) {
+                    frame = HmfModelData[obj->model[0]].motionTime;
+                    if (HmfModelData[obj->model[0]].nextMotionNo == 0xFF) {
                         if (frame < 10.0f || frame > 20.0f) {
                             break;
                         }
@@ -1297,8 +1297,8 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                 }
                 break;
             case -2:
-                if (model->unk58 >= Hu3DMotionData[model->unk06].unk02) {
-                    HmfModelData[obj->model[0]].unk06 = 0xFF;
+                if (model->layerMotionTime >= Hu3DMotionData[model->layerMotionNo].unk02) {
+                    HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
                     work->heldStar = -1;
                 }
                 break;
@@ -1338,9 +1338,9 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                         stardustBattle_StarRotSet(work->heldStar, 0.0f, chara->rotY, 0.0f);
                     }
                 }
-                if (work->carryAnimOn == 0 && model->unk06 != obj->motion[0x26]) {
+                if (work->carryAnimOn == 0 && model->layerMotionNo != obj->motion[0x26]) {
                     if (chara->unk5C == 0x40) {
-                        if ((s16)HmfModelData[obj->model[0]].unk40 >= 28) {
+                        if ((s16)HmfModelData[obj->model[0]].motionTime >= 28) {
                             Hu3DMotionOverlaySet(obj->model[0], obj->motion[0x26], 0);
                             work->carryAnimOn = 1;
                         }
@@ -1349,13 +1349,13 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
                         work->carryAnimOn = 1;
                     }
                 }
-                if (model->unk06 == obj->motion[0x26] && (HuPadBtnDown[work->pad] & 0x4000)) {
+                if (model->layerMotionNo == obj->motion[0x26] && (HuPadBtnDown[work->pad] & 0x4000)) {
                     if (chara->unk5C != 0x40) {
                         Hu3DMotionOverlaySet(obj->model[0], obj->motion[0x27], 0);
                         model->unk5C = 2.0f;
                     }
-                } else if (model->unk06 == obj->motion[0x27]) {
-                    if (model->unk58 >= Hu3DMotionData[model->unk06].unk02 * 0.5f) {
+                } else if (model->layerMotionNo == obj->motion[0x27]) {
+                    if (model->layerMotionTime >= Hu3DMotionData[model->layerMotionNo].unk02 * 0.5f) {
                         stardustBattle_StarRotSet(work->heldStar, 0.0f, chara->rotY, 0.0f);
                         stardustBattle_StarThrow(work->heldStar);
                         work->heldStar = -2;
@@ -1372,8 +1372,8 @@ void stardustBattle_PlayerStarUpdate(omObjData *obj, s16 busy) {
             }
             work->heldStar = -1;
         }
-        if (model->unk06 != 0xFF) {
-            HmfModelData[obj->model[0]].unk06 = 0xFF;
+        if (model->layerMotionNo != 0xFF) {
+            HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
         }
     }
 }
@@ -1540,7 +1540,7 @@ void stardustBattle_PlayerResultMotion(omObjData *obj) {
                 return;
             }
         }
-        HmfModelData[obj->model[0]].unk06 = 0xFF;
+        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
         MgPlayerMotionForce(obj, info->resultMotion);
         CharVoicePlayPanPlayer((info->resultMotion == 13) ? info->winMotion : info->loseMotion, -1, info->playerNo);
         info->resultMotion = -1;
@@ -1666,18 +1666,18 @@ void stardustBattle_MirrorEnter(omObjData *obj) {
     Hu3DModelRemakeStatic(obj->model[10]);
     Hu3DModelDynamicFree(obj->model[10]);
     dst = &HmfModelData[obj->model[10]];
-    work->savedMotion = dst->unk02;
-    dst->unk02 = src->unk02;
-    dst->unk40 = src->unk40;
-    dst->unk44 = 0.0f;
-    dst->unk04 = src->unk04;
-    dst->unk4C = src->unk4C;
+    work->savedMotion = dst->motionNo;
+    dst->motionNo = src->motionNo;
+    dst->motionTime = src->motionTime;
+    dst->motionSpeed = 0.0f;
+    dst->nextMotionNo = src->nextMotionNo;
+    dst->nextMotionTime = src->nextMotionTime;
     dst->unk50 = 0.0f;
-    dst->unk06 = src->unk06;
-    dst->unk58 = src->unk58;
+    dst->layerMotionNo = src->layerMotionNo;
+    dst->layerMotionTime = src->layerMotionTime;
     dst->unk5C = 0.0f;
-    dst->unk0C = src->unk0C;
-    dst->unk0E = src->unk0E;
+    dst->blendLength = src->blendLength;
+    dst->blendTime = src->blendTime;
     guMtxIdentF((void *)dst->mtx);
     Hu3DMtxScaleApply(dst->mtx, 1.0f, -1.0f, 1.0f);
 }
@@ -1699,17 +1699,17 @@ void stardustBattle_MirrorMove(omObjData *obj) {
         dst = &HmfModelData[obj->model[10]];
         Hu3DModelPosSet(obj->model[10], obj->trans.x, -obj->trans.y, obj->trans.z);
         Hu3DModelRotSet(obj->model[10], obj->rot.x, work->rotY, obj->rot.z);
-        dst->unk02 = src->unk02;
-        dst->unk40 = src->unk40;
-        dst->unk44 = 0.0f;
-        dst->unk04 = src->unk04;
-        dst->unk4C = src->unk4C;
+        dst->motionNo = src->motionNo;
+        dst->motionTime = src->motionTime;
+        dst->motionSpeed = 0.0f;
+        dst->nextMotionNo = src->nextMotionNo;
+        dst->nextMotionTime = src->nextMotionTime;
         dst->unk50 = 0.0f;
-        dst->unk06 = src->unk06;
-        dst->unk58 = src->unk58;
+        dst->layerMotionNo = src->layerMotionNo;
+        dst->layerMotionTime = src->layerMotionTime;
         dst->unk5C = 0.0f;
-        dst->unk0C = src->unk0C;
-        dst->unk0E = src->unk0E;
+        dst->blendLength = src->blendLength;
+        dst->blendTime = src->blendTime;
     }
 }
 
@@ -1718,9 +1718,9 @@ void stardustBattle_MirrorExit(omObjData *obj) {
     StardustPlayerView *work = stardustBattle_ObjGetData(obj);
     HmfModel *model = &HmfModelData[obj->model[10]];
 
-    model->unk02 = work->savedMotionLow;
-    model->unk04 = 0xFF;
-    model->unk06 = 0xFF;
+    model->motionNo = work->savedMotionLow;
+    model->nextMotionNo = 0xFF;
+    model->layerMotionNo = 0xFF;
     Hu3DModelKill(obj->model[10]);
     obj->model[10] = -1;
 }
@@ -2749,8 +2749,8 @@ void stardustBattle_BossUpdate(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, -obj->trans.y, obj->trans.z);
         Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
-        HmfModelData[obj->model[2]].unk02 = HmfModelData[obj->model[0]].unk02;
-        HmfModelData[obj->model[2]].unk40 = HmfModelData[obj->model[0]].unk40;
+        HmfModelData[obj->model[2]].motionNo = HmfModelData[obj->model[0]].motionNo;
+        HmfModelData[obj->model[2]].motionTime = HmfModelData[obj->model[0]].motionTime;
     } else {
         Hu3DModelAttrChange(obj->model[2], 4, 4);
     }
@@ -2823,9 +2823,9 @@ void stardustBattle_BossMotionPlay(s32 motion, s32 start, s32 end, s32 attr) {
         stardustBattle_ObjGetData(obj);
         model = &HmfModelData[obj->model[0]];
         Hu3DMotionCopy(obj->model[0], obj->motion[(s16)motion]);
-        model->unk40 = (s16)start;
-        model->unk48 = (s16)end;
-        model->unk03 = attr;
+        model->motionTime = (s16)start;
+        model->motionLength = (s16)end;
+        model->motionAttr = attr;
     }
 }
 
@@ -2837,7 +2837,7 @@ void stardustBattle_BossMotionSpeedSet(f32 value) {
     if (obj != NULL) {
         stardustBattle_ObjGetData(obj);
         model = &HmfModelData[obj->model[0]];
-        model->unk44 = value;
+        model->motionSpeed = value;
     }
 }
 
@@ -2850,7 +2850,7 @@ f32 stardustBattle_BossMotionSpeedGet(void) {
     if (obj != NULL) {
         stardustBattle_ObjGetData(obj);
         model = &HmfModelData[obj->model[0]];
-        ret = model->unk44;
+        ret = model->motionSpeed;
     } else {
         ret = 0.0f;
     }
@@ -2865,7 +2865,7 @@ void stardustBattle_BossMotionTimeSet(f32 value) {
     if (obj != NULL) {
         stardustBattle_ObjGetData(obj);
         model = &HmfModelData[obj->model[0]];
-        model->unk40 = value;
+        model->motionTime = value;
     }
 }
 
@@ -2878,7 +2878,7 @@ f32 stardustBattle_BossMotionTimeGet(void) {
     if (obj != NULL) {
         stardustBattle_ObjGetData(obj);
         model = &HmfModelData[obj->model[0]];
-        ret = model->unk40;
+        ret = model->motionTime;
     } else {
         ret = 0.0f;
     }
@@ -3915,7 +3915,7 @@ void stardustBattle_SparksCreate(void) {
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
         Hu3DModelAttrChange(spark->model, 4, 4);
         model = &HmfModelData[spark->model];
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
     }
 }
 
@@ -3933,7 +3933,7 @@ void stardustBattle_SparksUpdate(omObjData *obj) {
             continue;
         }
         model = &HmfModelData[spark->model];
-        if (model->unk18 & 4) {
+        if (model->attr & 4) {
             continue;
         }
         spark->pos.x += spark->vel.x;
@@ -3947,10 +3947,10 @@ void stardustBattle_SparksUpdate(omObjData *obj) {
         model->scale.z = spark->scale.z;
         stardustBattle_SprModelFrameSet(spark->model, spr, (s32)spark->frame, &spark->color);
         spark->frame += spark->speed;
-        if ((s32)spark->frame >= spr->unk10) {
+        if ((s32)spark->frame >= spr->imageNum) {
             spark->active = 0;
             spark->frame = 0.0f;
-            model->unk18 |= 4;
+            model->attr |= 4;
         }
     }
 }
@@ -3995,7 +3995,7 @@ s32 stardustBattle_SparkStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *c
         spark->frame = 0.0f;
         stardustBattle_SprModelFrameSet(spark->model, spr, 0, &spark->color);
         Hu3DModelAttrChange(spark->model, 4, 0);
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
         model->pos.x = spark->pos.x;
         model->pos.y = spark->pos.y;
         model->pos.z = spark->pos.z;
@@ -4027,8 +4027,8 @@ void stardustBattle_HitFxCreate(void) {
         obj->model[i] = ModelRead(stardustBattle_HitFxFileTbl[type], stardustBattle_HitFxAttrTbl[i / 16] | 0x99);
         Hu3DModelAttrChange(obj->model[i], 4, 4);
         model = &HmfModelData[obj->model[i]];
-        model->unk40 = 0.0f;
-        model->unk44 = 0.0f;
+        model->motionTime = 0.0f;
+        model->motionSpeed = 0.0f;
         if (model->hmf->unk98 != NULL) {
             model->hmf->unk98->unk08 = 0;
         }
@@ -4043,11 +4043,11 @@ void stardustBattle_HitFxUpdate(omObjData *obj) {
     for (i = 0; i < count; i++) {
         HmfModel *model = &HmfModelData[obj->model[i]];
 
-        if (!(model->unk18 & 4)) {
-            if (Hu3DMotionData[model->unk02].unk02 <= model->unk40) {
+        if (!(model->attr & 4)) {
+            if (Hu3DMotionData[model->motionNo].unk02 <= model->motionTime) {
                 Hu3DModelAttrChange(obj->model[i], 4, 4);
-                model->unk40 = 0;
-                model->unk44 = 0;
+                model->motionTime = 0;
+                model->motionSpeed = 0;
                 if (model->hmf->unk98 != NULL) {
                     model->hmf->unk98->unk08 = 0;
                 }
@@ -4065,7 +4065,7 @@ s32 stardustBattle_HitFxStart(Vec *pos, Vec *rot, f32 scale, s16 type) {
 
     for (i = obj->work[type]; i < max && i < obj->work[type + 1]; i++) {
         model = &HmfModelData[obj->model[i]];
-        if (model->unk18 & 4) {
+        if (model->attr & 4) {
             Hu3DModelAttrChange(obj->model[i], 4, 0);
             if (pos != NULL) {
                 model->pos.x = pos->x;
@@ -4093,7 +4093,7 @@ s32 stardustBattle_HitFxStart(Vec *pos, Vec *rot, f32 scale, s16 type) {
                 obj->scale.y = model->scale.y;
                 obj->scale.z = model->scale.z;
             }
-            model->unk44 = 1.0f;
+            model->motionSpeed = 1.0f;
             return i;
         }
     }
@@ -4751,27 +4751,27 @@ void stardustBattle_ModelPartMtxGet(s16 index, char *name, Mtx *mtx) {
     HmfModel *model = &HmfModelData[index];
     HmfData *hmf = model->hmf;
     s16 part = Hu3DObjIndexGet(hmf, name);
-    D_800CCF58_main_Struct *s = &Hu3DMotionData[HmfModelData[index].unk02];
+    D_800CCF58_main_Struct *s = &Hu3DMotionData[HmfModelData[index].motionNo];
     s16 buf[4];
 
     Hu3DMtxBakeBuf = mtx;
     Hu3DMtxBakeIdx = buf;
     Hu3DMtxBakeNum = 0;
-    if (model->unk06 != 0xFF) {
-        hmf->unk94 = (void *)&Hu3DMotionData[model->unk06];
-        hmf->unkAC = model->unk58;
+    if (model->layerMotionNo != 0xFF) {
+        hmf->unk94 = (void *)&Hu3DMotionData[model->layerMotionNo];
+        hmf->unkAC = model->layerMotionTime;
     } else {
         hmf->unk94 = NULL;
     }
-    if (model->unk04 != 0xFF && model->unk0C != 0) {
-        hmf->unk90 = (void *)&Hu3DMotionData[model->unk04];
-        hmf->unkA4 = model->unk4C;
-        hmf->unkA8 = (f32)model->unk0E / (f32)model->unk0C;
+    if (model->nextMotionNo != 0xFF && model->blendLength != 0) {
+        hmf->unk90 = (void *)&Hu3DMotionData[model->nextMotionNo];
+        hmf->unkA4 = model->nextMotionTime;
+        hmf->unkA8 = (f32)model->blendTime / (f32)model->blendLength;
     } else {
         hmf->unk90 = NULL;
     }
     guMtxIdentF(Hu3DMtxStack[0]);
-    Hu3DMotionExec(hmf, model->unk40, s, 1);
+    Hu3DMotionExec(hmf, model->motionTime, s, 1);
     if (hmf->unk90 != NULL) {
         Hu3DMotionBlendExec(hmf, hmf->unkA4, hmf->unkA8);
     }
@@ -4946,7 +4946,7 @@ s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_CLD_SURF, G_RM_NOOP2);
-    if (spr->unk18 & 0x8000) {
+    if (spr->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -4960,36 +4960,36 @@ s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     buf = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (spr->unk1A >= 2) {
+    if (spr->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (spr->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, spr->unk0C);
+        if (spr->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, spr->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, spr->unk0C);
+            gDPLoadTLUT_pal256(gfx++, spr->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (spr->unk18 & 0x8000) ? 4 : 0;
+        fmt = (spr->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (spr->unk18 & 0xFFF) {
+    switch (spr->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   spr->unk00->unk04, spr->unk00->unk06, 0,
+                                   spr->images->width, spr->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                spr->unk00->unk04, spr->unk00->unk06, 0,
+                                spr->images->width, spr->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                spr->unk00->unk04, spr->unk00->unk06, 0,
+                                spr->images->width, spr->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -5009,7 +5009,7 @@ s32 stardustBattle_SprModelCreate(HuSprite_Unk84_Struct *spr, RGBA *color) {
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -5030,7 +5030,7 @@ s32 stardustBattle_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *c
     s32 id;
     s32 i;
 
-    id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
+    id = Hu3DDisplayListModelCreate(model->attr, NULL, 4);
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
@@ -5040,7 +5040,7 @@ s32 stardustBattle_SprModelCopy(HuSprite_Unk84_Struct *spr, u16 modelId, RGBA *c
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(spr->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -5061,7 +5061,7 @@ void stardustBattle_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *spr, u1
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(spr->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(spr->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
@@ -5089,19 +5089,19 @@ s32 stardustBattle_SprModelGfxBuild(HuSprite_Unk84_Struct *spr, HmfData *hmf, f3
     s32 i;
     s32 j;
 
-    if (spr->unk1A >= 2) {
+    if (spr->palColorNum >= 2) {
         tmemSize = 0x800;
     } else {
         tmemSize = 0x1000;
     }
-    width = spr->unk00->unk04;
-    height = spr->unk00->unk06;
+    width = spr->images->width;
+    height = spr->images->height;
     quadW = width * 100.0 * scale / 32.0;
     quadH = height * 100.0 * scale / 32.0;
-    if ((spr->unk18 & 0xFFF) == 4) {
+    if ((spr->pixelBits & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * spr->unk18;
+        bytes = width * height * spr->pixelBits;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;

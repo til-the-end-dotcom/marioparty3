@@ -12,28 +12,28 @@ s32 HuSprOnScreenCheck(HuSprite *sprite) {
     f32 cosVal;
     f32 x0, y0, x1, y1;
 
-    cell = &sprite->unk_84->unk00[sprite->unk_90];
-    sinVal = sindf(sprite->unk_20);
-    cosVal = cosdf(sprite->unk_20);
-    if (!(sprite->unk_24 & 0x10000)) {
-        x0 = -cell->unk08 * sprite->unk_18;
-        y0 = -cell->unk0A * sprite->unk_1C;
-        x1 = (cell->unk04 - cell->unk08) * sprite->unk_18;
-        y1 = (cell->unk06 - cell->unk0A) * sprite->unk_1C;
+    cell = &sprite->res->images[sprite->imageNo];
+    sinVal = sindf(sprite->rot);
+    cosVal = cosdf(sprite->rot);
+    if (!(sprite->drawAttr & 0x10000)) {
+        x0 = -cell->centerX * sprite->scaleX;
+        y0 = -cell->centerY * sprite->scaleY;
+        x1 = (cell->width - cell->centerX) * sprite->scaleX;
+        y1 = (cell->height - cell->centerY) * sprite->scaleY;
     } else {
-        x0 = sprite->unk_3C;
-        y0 = sprite->unk_3E;
-        x1 = sprite->unk_40;
-        y1 = sprite->unk_42;
+        x0 = sprite->rectX0;
+        y0 = sprite->rectY0;
+        x1 = sprite->rectX1;
+        y1 = sprite->rectY1;
     }
-    HuSprCornerTbl[0] = cosVal * x0 + sinVal * y0 + sprite->unk_04;
-    HuSprCornerTbl[1] = -sinVal * x0 + cosVal * y0 + sprite->unk_08;
-    HuSprCornerTbl[2] = cosVal * x1 + sinVal * y0 + sprite->unk_04;
-    HuSprCornerTbl[3] = -sinVal * x1 + cosVal * y0 + sprite->unk_08;
-    HuSprCornerTbl[4] = cosVal * x1 + sinVal * y1 + sprite->unk_04;
-    HuSprCornerTbl[5] = -sinVal * x1 + cosVal * y1 + sprite->unk_08;
-    HuSprCornerTbl[6] = cosVal * x0 + sinVal * y1 + sprite->unk_04;
-    HuSprCornerTbl[7] = -sinVal * x0 + cosVal * y1 + sprite->unk_08;
+    HuSprCornerTbl[0] = cosVal * x0 + sinVal * y0 + sprite->x;
+    HuSprCornerTbl[1] = -sinVal * x0 + cosVal * y0 + sprite->y;
+    HuSprCornerTbl[2] = cosVal * x1 + sinVal * y0 + sprite->x;
+    HuSprCornerTbl[3] = -sinVal * x1 + cosVal * y0 + sprite->y;
+    HuSprCornerTbl[4] = cosVal * x1 + sinVal * y1 + sprite->x;
+    HuSprCornerTbl[5] = -sinVal * x1 + cosVal * y1 + sprite->y;
+    HuSprCornerTbl[6] = cosVal * x0 + sinVal * y1 + sprite->x;
+    HuSprCornerTbl[7] = -sinVal * x0 + cosVal * y1 + sprite->y;
     return HuSprQuadOnScreen(HuSprCornerTbl);
 }
 
@@ -153,31 +153,31 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
     Vtx *vtx;
 
     gfx = *gdl;
-    scaleX = sprite->unk_18;
-    scaleY = sprite->unk_1C;
-    if (sprite->unk_84 == NULL) {
+    scaleX = sprite->scaleX;
+    scaleY = sprite->scaleY;
+    if (sprite->res == NULL) {
         return;
     }
-    cel = &sprite->unk_84->unk00[sprite->unk_90];
+    cel = &sprite->res->images[sprite->imageNo];
     if ((scaleX <= 0.0f) | (scaleY <= 0.0f)) {
         return;
     }
     if (HuSprOnScreenCheck(sprite) == 0) {
         return;
     }
-    gDPSetScissor(gfx++, G_SC_NON_INTERLACE, sprite->unk_204, sprite->unk_206, sprite->unk_208, sprite->unk_20A);
-    switch (sprite->unk_84->unk18) {
+    gDPSetScissor(gfx++, G_SC_NON_INTERLACE, sprite->scissorX0, sprite->scissorY0, sprite->scissorX1, sprite->scissorY1);
+    switch (sprite->res->pixelBits) {
         case 4:
             HuSprTexSiz = G_IM_SIZ_4b;
-            if (sprite->unk_84->unk1A == 1) {
+            if (sprite->res->palColorNum == 1) {
                 HuSprTexFmt = G_IM_FMT_IA;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 HuSprTexFmt = G_IM_FMT_CI;
-                if (sprite->unk_98 != NULL) {
-                    gDPLoadTLUT_pal16(gfx++, 0, sprite->unk_104);
+                if (sprite->palAnm != NULL) {
+                    gDPLoadTLUT_pal16(gfx++, 0, sprite->palCur);
                 } else {
-                    gDPLoadTLUT_pal16(gfx++, 0, sprite->unk_84->unk0C);
+                    gDPLoadTLUT_pal16(gfx++, 0, sprite->res->palette);
                 }
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
                 HuSprTlutTmem = 0x80;
@@ -186,15 +186,15 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
             break;
         case 8:
             HuSprTexSiz = G_IM_SIZ_8b;
-            if (sprite->unk_84->unk1A == 1) {
+            if (sprite->res->palColorNum == 1) {
                 HuSprTexFmt = G_IM_FMT_IA;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 HuSprTexFmt = G_IM_FMT_CI;
-                if (sprite->unk_98 != NULL) {
-                    gDPLoadTLUT_pal256(gfx++, sprite->unk_104);
+                if (sprite->palAnm != NULL) {
+                    gDPLoadTLUT_pal256(gfx++, sprite->palCur);
                 } else {
-                    gDPLoadTLUT_pal256(gfx++, sprite->unk_84->unk0C);
+                    gDPLoadTLUT_pal256(gfx++, sprite->res->palette);
                 }
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
                 HuSprTlutTmem = 0x80;
@@ -203,7 +203,7 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
             break;
         case 16:
             HuSprTexSiz = G_IM_SIZ_16b;
-            if (sprite->unk_84->unk1A == 1) {
+            if (sprite->res->palColorNum == 1) {
                 HuSprTexFmt = G_IM_FMT_IA;
             } else {
                 HuSprTexFmt = G_IM_FMT_RGBA;
@@ -234,60 +234,60 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
             HuSprTexLoadType = 2;
             break;
     }
-    w = (((cel->unk04 << HuSprTexSiz) >> 4) << 4) >> HuSprTexSiz;
-    if (w < cel->unk04) {
+    w = (((cel->width << HuSprTexSiz) >> 4) << 4) >> HuSprTexSiz;
+    if (w < cel->width) {
         w += 16 >> HuSprTexSiz;
     }
     switch (HuSprTexFmt) {
         case G_IM_FMT_CI:
-            if ((0x1000 >> HuSprTexSiz) >= cel->unk06 * w) {
-                HuSprLineNum = cel->unk06;
+            if ((0x1000 >> HuSprTexSiz) >= cel->height * w) {
+                HuSprLineNum = cel->height;
             } else {
                 HuSprLineNum = (0x1000 >> HuSprTexSiz) / w;
             }
             break;
         case G_IM_FMT_I:
-            if (cel->unk06 * w <= 0x1000) {
-                HuSprLineNum = cel->unk06;
+            if (cel->height * w <= 0x1000) {
+                HuSprLineNum = cel->height;
             } else {
                 HuSprLineNum = 0x1000 / w;
             }
             break;
         default:
-            if ((0x2000 >> HuSprTexSiz) >= cel->unk06 * w) {
-                HuSprLineNum = cel->unk06;
+            if ((0x2000 >> HuSprTexSiz) >= cel->height * w) {
+                HuSprLineNum = cel->height;
             } else {
                 HuSprLineNum = (0x2000 >> HuSprTexSiz) / w;
             }
             break;
     }
-    HuSprStripNum = cel->unk06 / HuSprLineNum;
-    HuSprStripRemain = cel->unk06 - HuSprStripNum * HuSprLineNum;
-    if (cel->unk04 % (16 >> HuSprTexSiz) == 0 && ((cel->unk04 * HuSprLineNum) << HuSprTexSiz) <= 0x1000) {
-        idx = cel->unk04 >> D_800A1ED0_main[HuSprTexSiz];
+    HuSprStripNum = cel->height / HuSprLineNum;
+    HuSprStripRemain = cel->height - HuSprStripNum * HuSprLineNum;
+    if (cel->width % (16 >> HuSprTexSiz) == 0 && ((cel->width * HuSprLineNum) << HuSprTexSiz) <= 0x1000) {
+        idx = cel->width >> D_800A1ED0_main[HuSprTexSiz];
         if (D_800A1EE0_main[idx] >= HuSprLineNum || HuSprLineNum == D_800A2018_main[idx]) {
             HuSprTexLoadType++;
         }
     }
     gDPPipeSync(gfx++);
     gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, HuSprOtherModeShiftTbl[0], 2,
-                    (((u32)sprite->unk_24 >> 2) & 3) << HuSprOtherModeShiftTbl[0]);
+                    (((u32)sprite->drawAttr >> 2) & 3) << HuSprOtherModeShiftTbl[0]);
     gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, HuSprOtherModeShiftTbl[1], 2,
-                    ((((u32)sprite->unk_24 >> 4) ^ 3) & 3) << HuSprOtherModeShiftTbl[1]);
+                    ((((u32)sprite->drawAttr >> 4) ^ 3) & 3) << HuSprOtherModeShiftTbl[1]);
     gSPSetOtherMode(gfx++, G_SETOTHERMODE_H, HuSprOtherModeShiftTbl[2], 2,
-                    (((u32)sprite->unk_24 >> 6) & 3) << HuSprOtherModeShiftTbl[2]);
-    gSPSetOtherMode(gfx++, G_SETOTHERMODE_L, HuSprOtherModeShiftTbl[3], 2, D_800A1EC4_main[((u32)sprite->unk_24 >> 22) & 3]);
-    if (((u32)sprite->unk_24 >> 6) & 2) {
+                    (((u32)sprite->drawAttr >> 6) & 3) << HuSprOtherModeShiftTbl[2]);
+    gSPSetOtherMode(gfx++, G_SETOTHERMODE_L, HuSprOtherModeShiftTbl[3], 2, D_800A1EC4_main[((u32)sprite->drawAttr >> 22) & 3]);
+    if (((u32)sprite->drawAttr >> 6) & 2) {
         gDPSetRenderMode(gfx++, 0, 0);
         gDPSetCombine(gfx++, 0xFFFFFF, 0xFFFCF279);
         HuSprTexDsDx = 4;
     } else {
-        isI = (u16)sprite->unk_84->unk18 >> 15;
-        rm = (sprite->unk_24 & 0x4000000) ? Z_CMP | Z_UPD : 0;
-        switch (((u32)sprite->unk_24 >> 10) & 3) {
+        isI = (u16)sprite->res->pixelBits >> 15;
+        rm = (sprite->drawAttr & 0x4000000) ? Z_CMP | Z_UPD : 0;
+        switch (((u32)sprite->drawAttr >> 10) & 3) {
             case 0:
-                if (sprite->unk_24 & 0x1000) {
-                    if ((sprite->unk_2C == 0x100) & (isI == 0)) {
+                if (sprite->drawAttr & 0x1000) {
+                    if ((sprite->alpha == 0x100) & (isI == 0)) {
                         rm |= 0x0C087008;
                     } else {
                         rm |= 0x404240;
@@ -297,8 +297,8 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
                 }
                 break;
             case 1:
-                if (sprite->unk_24 & 0x1000) {
-                    if ((sprite->unk_2C == 0x100) & (isI == 0)) {
+                if (sprite->drawAttr & 0x1000) {
+                    if ((sprite->alpha == 0x100) & (isI == 0)) {
                         rm |= 0x443048;
                     } else {
                         rm |= 0x4041C8;
@@ -308,8 +308,8 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
                 }
                 break;
             case 2:
-                if (sprite->unk_24 & 0x1000) {
-                    if ((sprite->unk_2C == 0x100) & (isI == 0)) {
+                if (sprite->drawAttr & 0x1000) {
+                    if ((sprite->alpha == 0x100) & (isI == 0)) {
                         rm |= 0x443048;
                     } else {
                         rm |= 0x4041C8;
@@ -321,47 +321,47 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
         }
         gDPSetRenderMode(gfx++, rm, 0);
         if (isI) {
-            if (sprite->unk_2C == 0x100) {
+            if (sprite->alpha == 0x100) {
                 gDPSetCombine(gfx++, 0xFFFFFF, 0xFFFDF2F9);
             } else {
                 gDPSetCombine(gfx++, 0xFF97FF, 0xFF2DFEFF);
             }
-        } else if (sprite->unk_2C == 0x100) {
-            if (sprite->unk_24 & 0x2000000) {
+        } else if (sprite->alpha == 0x100) {
+            if (sprite->drawAttr & 0x2000000) {
                 gDPSetCombine(gfx++, 0x60FEC1, 0x33FDF2F9);
             } else {
                 gDPSetCombine(gfx++, 0xFFFFFF, 0xFFFCF279);
             }
-        } else if (sprite->unk_24 & 0x2000000) {
+        } else if (sprite->drawAttr & 0x2000000) {
             gDPSetCombine(gfx++, 0x6096C1, 0x332DFEFF);
         } else {
             gDPSetCombine(gfx++, 0xFF97FF, 0xFF2CFE7F);
         }
-        gDPSetPrimColor(gfx++, 0, 0, sprite->unk_28[0], sprite->unk_28[1], sprite->unk_28[2], sprite->unk_2C);
+        gDPSetPrimColor(gfx++, 0, 0, sprite->color[0], sprite->color[1], sprite->color[2], sprite->alpha);
         HuSprTexDsDx = 1;
     }
-    D_800BD850_main = ((u32)sprite->unk_24 >> 30) & 1;
-    gSPSegment(gfx++, 2, osVirtualToPhysical(cel->unk00));
+    D_800BD850_main = ((u32)sprite->drawAttr >> 30) & 1;
+    gSPSegment(gfx++, 2, osVirtualToPhysical(cel->pixels));
     if (D_800BD850_main != 0) {
-        if (sprite->unk_24 & 0x10000) {
-            ox = (sprite->unk_3C - sprite->unk_40) * cel->unk08 / cel->unk04;
-            oy = (sprite->unk_42 - sprite->unk_3E) * cel->unk0A / cel->unk06;
-            sprite->unk_04 = sprite->unk_3C + (sprite->unk_40 - sprite->unk_3C) * cel->unk08 / cel->unk04;
-            sprite->unk_08 = sprite->unk_3E + (sprite->unk_42 - sprite->unk_3E) * cel->unk0A / cel->unk06;
+        if (sprite->drawAttr & 0x10000) {
+            ox = (sprite->rectX0 - sprite->rectX1) * cel->centerX / cel->width;
+            oy = (sprite->rectY1 - sprite->rectY0) * cel->centerY / cel->height;
+            sprite->x = sprite->rectX0 + (sprite->rectX1 - sprite->rectX0) * cel->centerX / cel->width;
+            sprite->y = sprite->rectY0 + (sprite->rectY1 - sprite->rectY0) * cel->centerY / cel->height;
         } else {
-            ox = -cel->unk08;
-            oy = cel->unk0A;
+            ox = -cel->centerX;
+            oy = cel->centerY;
         }
         mf[0][2] = mf[0][3] = mf[1][2] = mf[1][3] = mf[2][0] = mf[2][1] = mf[2][3] = mf[3][2] = 0.0f;
         mf[2][2] = mf[3][3] = 1.0f;
-        HuMtx2DSet(mf, sprite->unk_04 - 160.0f, 120.0f - sprite->unk_08, sprite->unk_20);
+        HuMtx2DSet(mf, sprite->x - 160.0f, 120.0f - sprite->y, sprite->rot);
         Hu3DMtxScaleApply((Mtx *)mf, scaleX, scaleY, 1.0f);
         Hu3DMtxTransApply((Mtx *)mf, ox, oy, 0.0f);
         HuMtxF2L((Mtx *)mf, &sprite->unk_140[Hu3DBufNo]);
         gSPMatrix(gfx++, osVirtualToPhysical(&sprite->unk_140[Hu3DBufNo]), G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     }
-    if (sprite->unk_24 & 0x8000000) {
-        if (sprite->unk_24 & 0x10000000) {
+    if (sprite->drawAttr & 0x8000000) {
+        if (sprite->drawAttr & 0x10000000) {
             if (D_800BD850_main != 0) {
                 dl = HuSprDispTiled(HuSprDispListBuf, sprite, sprite->unk_134[sprite->unk_120],
                                         &sprite->unk_140[Hu3DBufNo], unused);
@@ -376,13 +376,13 @@ void HuSprDisp(Gfx **gdl, HuSprite *sprite, s32 unused) {
             if (++sprite->unk_120 >= 3) {
                 sprite->unk_120 = 0;
             }
-            sprite->unk_24 &= ~0x10000000;
+            sprite->drawAttr &= ~0x10000000;
         }
         gSPDisplayList(gfx++, sprite->unk_124);
     } else if (D_800BD850_main != 0) {
         vtx = HuSprVtxBufPtr;
         gfx = HuSprDispTiled(gfx, sprite, vtx, &sprite->unk_140[Hu3DBufNo], unused);
-        if (!(sprite->unk_24 & 0x2000)) {
+        if (!(sprite->drawAttr & 0x2000)) {
             HuSprVtxBufPtr = vtx + (HuSprStripNum + 2) * 2;
         } else {
             HuSprVtxBufPtr = vtx + (HuSprStripNum + 2) * 4;
@@ -429,28 +429,28 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
     t = 0.0f;
     texS = 0.0f;
     tStep = 0.0f;
-    cel = &sprite->unk_84->unk00[sprite->unk_90];
-    sx = sprite->unk_18;
-    sy = sprite->unk_1C;
+    cel = &sprite->res->images[sprite->imageNo];
+    sx = sprite->scaleX;
+    sy = sprite->scaleY;
     y = 0.0f;
     vtxBase = NULL;
     yStep = 0.0f;
-    if (sprite->unk_24 & 0x2000) {
+    if (sprite->drawAttr & 0x2000) {
         gDPSetCycleType(gfx++, G_CYC_2CYCLE);
         gDPPipeSync(gfx++);
         gDPSetCombine(gfx++, 0x2527FF, 0x1FFC9238);
         gDPSetRenderMode(gfx++, 0x0C1841C8, 0);
-        gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, sprite->unk_2C);
+        gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, sprite->alpha);
         HuSprStripNum *= 2;
         HuSprLineNum >>= 1;
     }
-    if ((sprite->unk_24 & 0x30000) == 0x30000) {
-        sprite->unk_30.f = (f32)(sprite->unk_40 - sprite->unk_3C) / (cel->unk04 * sx);
-        sprite->unk_34.f = (f32)(sprite->unk_42 - sprite->unk_3E) / (cel->unk06 * sy);
+    if ((sprite->drawAttr & 0x30000) == 0x30000) {
+        sprite->texScaleX.f = (f32)(sprite->rectX1 - sprite->rectX0) / (cel->width * sx);
+        sprite->texScaleY.f = (f32)(sprite->rectY1 - sprite->rectY0) / (cel->height * sy);
     }
-    if (sprite->unk_24 & 0x4000000) {
+    if (sprite->drawAttr & 0x4000000) {
         gDPSetDepthSource(gfx++, G_ZS_PRIM);
-        gDPSetPrimDepth(gfx++, sprite->unk_44, 0);
+        gDPSetPrimDepth(gfx++, sprite->depth, 0);
     }
     if (HuSprStripRemain != 0) {
         HuSprStripLoopNum = HuSprStripNum + 1;
@@ -460,19 +460,19 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
     if (D_800BD850_main != 0) {
         vtxBase = vtx;
         dirS = 0;
-        if (sprite->unk_24 & 1) {
-            x0 = cel->unk04 * 63.999;
+        if (sprite->drawAttr & 1) {
+            x0 = cel->width * 63.999;
             x1 = 0.0f;
         } else {
             x0 = 0.0f;
-            x1 = cel->unk04 * 63.999;
+            x1 = cel->width * 63.999;
             dirS = 1;
         }
-        if (sprite->unk_24 & 2) {
-            if (sprite->unk_24 & 0x10000) {
-                y0 = (f32)(sprite->unk_3E - sprite->unk_42) / sprite->unk_34.f;
+        if (sprite->drawAttr & 2) {
+            if (sprite->drawAttr & 0x10000) {
+                y0 = (f32)(sprite->rectY0 - sprite->rectY1) / sprite->texScaleY.f;
             } else {
-                y0 = -cel->unk06;
+                y0 = -cel->height;
             }
             dirT = -1;
         } else {
@@ -480,7 +480,7 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
             dirT = 1;
         }
         t = 0.0f;
-        rest = cel->unk06;
+        rest = cel->height;
         for (i = 0; i < HuSprStripNum + 2; i++) {
             if (rest < HuSprLineNum) {
                 h = rest;
@@ -488,12 +488,12 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
                 h = HuSprLineNum;
             }
             rest -= HuSprLineNum;
-            if (sprite->unk_24 & 0x10000) {
+            if (sprite->drawAttr & 0x10000) {
                 vtx[0].v.ob[0] = 0;
-                vtx[1].v.ob[0] = (f32)(sprite->unk_40 - sprite->unk_3C) / sprite->unk_30.f;
+                vtx[1].v.ob[0] = (f32)(sprite->rectX1 - sprite->rectX0) / sprite->texScaleX.f;
             } else {
-                vtx[0].v.ob[0] = -cel->unk04 * (sprite->unk_30.f - 1.0f) * (dirS ^ 1);
-                vtx[1].v.ob[0] = cel->unk04;
+                vtx[0].v.ob[0] = -cel->width * (sprite->texScaleX.f - 1.0f) * (dirS ^ 1);
+                vtx[1].v.ob[0] = cel->width;
             }
             vtx[0].v.ob[1] = vtx[1].v.ob[1] = y0;
             vtx[0].v.tc[0] = x0;
@@ -506,22 +506,22 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
                 vtx[j].v.cn[2] = 0;
                 vtx[j].v.cn[3] = 0xFF;
             }
-            if ((sprite->unk_24 & 0xC0000) && sprite->unk_38 != 0) {
-                vtx[1].v.ob[0] = vtx[1].v.ob[0] * sprite->unk_30.f;
-                vtx[0].v.tc[0] = vtx[0].v.tc[0] * sprite->unk_30.f;
-                vtx[1].v.tc[0] = vtx[1].v.tc[0] * sprite->unk_30.f;
+            if ((sprite->drawAttr & 0xC0000) && sprite->maskS != 0) {
+                vtx[1].v.ob[0] = vtx[1].v.ob[0] * sprite->texScaleX.f;
+                vtx[0].v.tc[0] = vtx[0].v.tc[0] * sprite->texScaleX.f;
+                vtx[1].v.tc[0] = vtx[1].v.tc[0] * sprite->texScaleX.f;
             }
-            if ((sprite->unk_24 & 0x300000) && sprite->unk_3A != 0) {
-                vtx[0].v.ob[1] = vtx[0].v.ob[1] * sprite->unk_34.f;
-                vtx[1].v.ob[1] = vtx[1].v.ob[1] * sprite->unk_34.f;
-                vtx[0].v.tc[1] = vtx[0].v.tc[1] * sprite->unk_34.f;
-                vtx[1].v.tc[1] = vtx[1].v.tc[1] * sprite->unk_34.f;
+            if ((sprite->drawAttr & 0x300000) && sprite->maskT != 0) {
+                vtx[0].v.ob[1] = vtx[0].v.ob[1] * sprite->texScaleY.f;
+                vtx[1].v.ob[1] = vtx[1].v.ob[1] * sprite->texScaleY.f;
+                vtx[0].v.tc[1] = vtx[0].v.tc[1] * sprite->texScaleY.f;
+                vtx[1].v.tc[1] = vtx[1].v.tc[1] * sprite->texScaleY.f;
             }
-            if (sprite->unk_24 & 0x10000) {
+            if (sprite->drawAttr & 0x10000) {
                 if (dirT < 0) {
-                    y0 += (f32)((sprite->unk_42 - sprite->unk_3E) * h / HuSprLineNum) / sprite->unk_34.f;
+                    y0 += (f32)((sprite->rectY1 - sprite->rectY0) * h / HuSprLineNum) / sprite->texScaleY.f;
                 } else {
-                    y0 += (f32)((sprite->unk_3E - sprite->unk_42) * h / HuSprLineNum) / sprite->unk_34.f;
+                    y0 += (f32)((sprite->rectY0 - sprite->rectY1) * h / HuSprLineNum) / sprite->texScaleY.f;
                 }
             } else {
                 y0 += -dirT * h;
@@ -530,28 +530,28 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
             t += h;
         }
     } else {
-        if (sprite->unk_24 & 0x10000) {
-            x0 = sprite->unk_3C;
-            x1 = sprite->unk_40;
-            y0 = sprite->unk_3E;
-            sx = (f32)(sprite->unk_40 - sprite->unk_3C) / cel->unk04;
-            sy = (f32)(sprite->unk_42 - sprite->unk_3E) / cel->unk06;
-            step = (sprite->unk_42 - sprite->unk_3E) / HuSprStripNum;
+        if (sprite->drawAttr & 0x10000) {
+            x0 = sprite->rectX0;
+            x1 = sprite->rectX1;
+            y0 = sprite->rectY0;
+            sx = (f32)(sprite->rectX1 - sprite->rectX0) / cel->width;
+            sy = (f32)(sprite->rectY1 - sprite->rectY0) / cel->height;
+            step = (sprite->rectY1 - sprite->rectY0) / HuSprStripNum;
         } else {
-            x0 = sprite->unk_04 - cel->unk08 * sx;
-            x1 = x0 + cel->unk04 * sx;
-            y0 = sprite->unk_08 - cel->unk0A * sy;
+            x0 = sprite->x - cel->centerX * sx;
+            x1 = x0 + cel->width * sx;
+            y0 = sprite->y - cel->centerY * sy;
             step = HuSprLineNum * sy;
         }
         dirS = -1;
-        if (sprite->unk_24 & 1) {
-            texS = cel->unk04 - 1;
+        if (sprite->drawAttr & 1) {
+            texS = cel->width - 1;
         } else {
             texS = 0.0f;
             dirS = 1;
         }
         dirT = -1;
-        if (sprite->unk_24 & 2) {
+        if (sprite->drawAttr & 2) {
             y = y0 + step * (HuSprStripNum - 1) + HuSprStripRemain * sy;
             yStep = -step;
             t = step / sy - 1.0f;
@@ -563,23 +563,23 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
         }
         tStep = step / sy;
     }
-    if (sprite->unk_24 & 0xC0000) {
-        masks = sprite->unk_38;
-        cms = (u32)sprite->unk_24 >> 18;
+    if (sprite->drawAttr & 0xC0000) {
+        masks = sprite->maskS;
+        cms = (u32)sprite->drawAttr >> 18;
         cms--;
     } else {
         masks = 0;
         cms = 0;
     }
-    if (sprite->unk_24 & 0x300000) {
-        maskt = sprite->unk_3A;
-        cmt = (u32)sprite->unk_24 >> 20;
+    if (sprite->drawAttr & 0x300000) {
+        maskt = sprite->maskT;
+        cmt = (u32)sprite->drawAttr >> 20;
         cmt--;
     } else {
         maskt = 0;
         cmt = 0;
     }
-    rest = cel->unk06;
+    rest = cel->height;
     for (i = 0; i < HuSprStripLoopNum; i++) {
         if (rest < HuSprLineNum) {
             h = rest;
@@ -587,7 +587,7 @@ Gfx *HuSprDispTiled(Gfx *gfx, HuSprite *sprite, Vtx *vtx, Mtx *mtx, s32 unused) 
             h = HuSprLineNum;
         }
         rest -= HuSprLineNum;
-        HuSprTexLoad(&gfx, sprite, h, 0, i * HuSprLineNum, cel->unk04 - 1, i * HuSprLineNum + h - 1, cms,
+        HuSprTexLoad(&gfx, sprite, h, 0, i * HuSprLineNum, cel->width - 1, i * HuSprLineNum + h - 1, cms,
                            cmt, masks, maskt);
         if (D_800BD850_main != 0) {
             gSPVertex(gfx++, &vtxBase[i * 2], 4, 0);
@@ -619,28 +619,28 @@ void HuSprTexLoad2(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u1
 // Load one piece of the cell's image, with the load command that fits its texel size.
 void HuSprTexLoad(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 cms,
                         u16 cmt, u16 masks, u16 maskt) {
-    HuSprite_Unk84_Unk00_Struct *cell = &sprite->unk_84->unk00[sprite->unk_90];
+    HuSprite_Unk84_Unk00_Struct *cell = &sprite->res->images[sprite->imageNo];
     Gfx *gfx = *gdl;
 
     switch (HuSprTexLoadType) {
         case 0:
-            gDPLoadTextureTile_4b(gfx++, 0x02000000, HuSprTexFmt, cell->unk04, height, uls, ult, lrs, lrt, 0, cms,
+            gDPLoadTextureTile_4b(gfx++, 0x02000000, HuSprTexFmt, cell->width, height, uls, ult, lrs, lrt, 0, cms,
                                   cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            HuGfxLoadBlock4b(&gfx, (u8 *)0x02000000, HuSprTexFmt, cell->unk04, height, uls, ult, lrs, lrt, 0,
+            HuGfxLoadBlock4b(&gfx, (u8 *)0x02000000, HuSprTexFmt, cell->width, height, uls, ult, lrs, lrt, 0,
                                cms, cmt, masks, maskt, 0, 0);
             break;
         case 2:
-            HuGfxLoadTile(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, cell->unk06, uls,
+            HuGfxLoadTile(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->width, cell->height, uls,
                                ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 3:
-            HuGfxLoadBlock(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, height, uls,
+            HuGfxLoadBlock(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->width, height, uls,
                                ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
     }
-    if (sprite->unk_24 & 0x2000) {
+    if (sprite->drawAttr & 0x2000) {
         HuSprTexLoad2(&gfx, sprite, height, uls, ult, lrs, lrt, cms, cmt, masks, maskt);
     }
     *gdl = gfx;
@@ -658,24 +658,24 @@ void HuGfxLoadBlock4bEx(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height, s32
 // Like HuSprTexLoad, for the second tile used by two-cycle sprites (sprite flag 0x2000).
 void HuSprTexLoad2(Gfx **gdl, HuSprite *sprite, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 cms,
                         u16 cmt, u16 masks, u16 maskt) {
-    HuSprite_Unk84_Unk00_Struct *cell = &sprite->unk_84->unk00[sprite->unk_90];
+    HuSprite_Unk84_Unk00_Struct *cell = &sprite->res->images[sprite->imageNo];
     Gfx *gfx = *gdl;
 
     switch (HuSprTexLoadType) {
         case 0:
-            gDPLoadMultiTile_4b(gfx++, 0x02000000, HuSprTlutTmem, 1, HuSprTexFmt, cell->unk04, height, uls, ult,
+            gDPLoadMultiTile_4b(gfx++, 0x02000000, HuSprTlutTmem, 1, HuSprTexFmt, cell->width, height, uls, ult,
                                 lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            HuGfxLoadBlock4bEx(&gfx, (u8 *)0x02000000, HuSprTexFmt, cell->unk04, height, uls, ult, lrs, lrt, 0,
+            HuGfxLoadBlock4bEx(&gfx, (u8 *)0x02000000, HuSprTexFmt, cell->width, height, uls, ult, lrs, lrt, 0,
                                cms, cmt, masks, maskt, 0, 0, 1, HuSprTlutTmem);
             break;
         case 2:
-            HuGfxLoadTileEx(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, cell->unk06, uls,
+            HuGfxLoadTileEx(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->width, cell->height, uls,
                                ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0, 1, HuSprTlutTmem);
             break;
         case 3:
-            HuGfxLoadBlockEx(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->unk04, height, uls,
+            HuGfxLoadBlockEx(&gfx, (void *)0x02000000, HuSprTexFmt, HuSprTexSiz, cell->width, height, uls,
                                ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0, 1, HuSprTlutTmem);
             break;
     }

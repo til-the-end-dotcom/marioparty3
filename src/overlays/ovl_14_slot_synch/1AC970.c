@@ -1650,7 +1650,7 @@ void slotSynch_InitPrizes(void) {
             for (j = 0; j < 4; j++) {
                 prize->model[j] = ModelRead3(slotSynch_PrizeModelTbl[j], 0x299);
                 Hu3DModelAttrChange(prize->model[j], 4, 4);
-                prize->anim[j][0] = HmfModelData[prize->model[j]].unk02;
+                prize->anim[j][0] = HmfModelData[prize->model[j]].motionNo;
                 prize->anim[j][1] = slotSynch_MotionLoad(slotSynch_PrizeLandMotionTbl[j]);
                 prize->anim[j][2] = slotSynch_MotionLoad(slotSynch_PrizeRunMotionTbl[j]);
             }
@@ -1748,8 +1748,8 @@ void slotSynch_UpdatePrizes(void) {
                 }
                 break;
             case 1:
-                if (hmf->unk44 == 0.0f && p->vy < 0.0f) {
-                    hmf->unk44 = 1.0f;
+                if (hmf->motionSpeed == 0.0f && p->vy < 0.0f) {
+                    hmf->motionSpeed = 1.0f;
                 }
                 if (p->teamNo == 0) {
                     p->pos.x += 1.4999999664723873;
@@ -1775,7 +1775,7 @@ void slotSynch_UpdatePrizes(void) {
             case 2:
                 if (p->timer >= 7.5f) {
                     Hu3DMotionShiftSet(model, p->anim[p->kind][2], 0, 5, 2);
-                    hmf->unk44 = slotSynch_PrizeRunAnimSpeedTbl[p->kind];
+                    hmf->motionSpeed = slotSynch_PrizeRunAnimSpeedTbl[p->kind];
                     p->speed = 0.0f;
                     p->timer = 0;
                     p->state++;
@@ -1867,11 +1867,11 @@ s16 slotSynch_CreatePrize(s16 teamNo, s16 kind) {
                 prize->state = 0;
                 model = prize->model[prize->kind];
                 Hu3DModelAttrChange(model, 4, 4);
-                HmfModelData[model].unk02 = prize->anim[prize->kind][1];
+                HmfModelData[model].motionNo = prize->anim[prize->kind][1];
                 hmf = &HmfModelData[model];
-                hmf->unk40 = 0.0f;
-                hmf->unk44 = 0.0f;
-                hmf->unk03 &= ~2;
+                hmf->motionTime = 0.0f;
+                hmf->motionSpeed = 0.0f;
+                hmf->motionAttr &= ~2;
             } else {
                 prize->state = 16;
             }
@@ -1923,7 +1923,7 @@ void slotSynch_KillPrizes(void) {
     if (prize != NULL) {
         for (i = 0; i < 5; i++, prize++) {
             for (j = 0; j < 4; j++) {
-                HmfModelData[prize->model[j]].unk02 = 0xFF;
+                HmfModelData[prize->model[j]].motionNo = 0xFF;
                 Hu3DModelKill(prize->model[j]);
                 Hu3DMotionKill(prize->anim[j].a);
                 Hu3DMotionKill(prize->anim[j].b);
@@ -1955,10 +1955,10 @@ void slotSynch_SprPosSet(s16 groupId, s16 spriteId, f32 x, f32 y) {
 
     group = HuSprGrpData[groupId];
     sprite = HuSprGet(groupId, spriteId);
-    if ((sprite->unk_48 != x) || (sprite->unk_4C != y)) {
-        group->unk_0C = 1;
-        sprite->unk_48 = x;
-        sprite->unk_4C = y;
+    if ((sprite->posX != x) || (sprite->posY != y)) {
+        group->dirtyF = 1;
+        sprite->posX = x;
+        sprite->posY = y;
     }
 }
 
@@ -2126,7 +2126,7 @@ void slotSynch_InitFx(void) {
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
         Hu3DModelAttrChange(spark->model, 4, 4);
         hmf = &HmfModelData[spark->model];
-        hmf->unk40 = 0.0f;
+        hmf->motionTime = 0.0f;
     }
 }
 
@@ -2146,7 +2146,7 @@ void slotSynch_UpdateFx(omObjData *obj) {
             continue;
         }
         hmf = &HmfModelData[spark->model];
-        if (hmf->unk18 & 4) {
+        if (hmf->attr & 4) {
             continue;
         }
         spark->pos.x += spark->vel.x;
@@ -2160,10 +2160,10 @@ void slotSynch_UpdateFx(omObjData *obj) {
         hmf->scale.z = spark->scale.z;
         slotSynch_SprModelFrameSet(spark->model, spr, (s32)spark->frame, &spark->color);
         spark->frame += spark->speed;
-        if ((s32)spark->frame >= spr->unk10) {
+        if ((s32)spark->frame >= spr->imageNum) {
             spark->active = 0;
             spark->frame = 0.0f;
-            hmf->unk18 |= 4;
+            hmf->attr |= 4;
         }
     }
 }
@@ -2228,7 +2228,7 @@ s32 slotSynch_CreateFx(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
         fx->frame = 0.0f;
         slotSynch_SprModelFrameSet(fx->model, spr, 0, (RGBA *)&fx->color);
         Hu3DModelAttrChange(fx->model, 4, 0);
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
         model->pos.x = fx->pos.x;
         model->pos.y = fx->pos.y;
         model->pos.z = fx->pos.z;
@@ -2695,7 +2695,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_ZB_CLD_SURF, G_RM_NOOP2);
-    if (image->unk18 & 0x8000) {
+    if (image->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -2709,36 +2709,36 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     start = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (image->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
+        if (image->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, image->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (image->unk18 & 0x8000) ? 4 : 0;
+        fmt = (image->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (image->unk18 & 0xFFF) {
+    switch (image->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   image->unk00->unk04, image->unk00->unk06, 0,
+                                   image->images->width, image->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -2758,7 +2758,7 @@ s32 slotSynch_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -2779,7 +2779,7 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *col
     s32 id;
     s32 i;
 
-    id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
+    id = Hu3DDisplayListModelCreate(model->attr, NULL, 4);
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
@@ -2789,7 +2789,7 @@ s32 slotSynch_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *col
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -2810,7 +2810,7 @@ void slotSynch_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 f
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
@@ -2838,19 +2838,19 @@ s32 slotSynch_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 s
     s32 i;
     s32 j;
 
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         tmemSize = 0x800;
     } else {
         tmemSize = 0x1000;
     }
-    width = image->unk00->unk04;
-    height = image->unk00->unk06;
+    width = image->images->width;
+    height = image->images->height;
     sp24 = width * 100.0 * scale / 32.0;
     quadH = height * 100.0 * scale / 32.0;
-    if ((image->unk18 & 0xFFF) == 4) {
+    if ((image->pixelBits & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * image->unk18;
+        bytes = width * height * image->pixelBits;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;

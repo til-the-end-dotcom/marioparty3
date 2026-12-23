@@ -209,7 +209,7 @@ void storyResult_ModelListCreate(StoryMdlDef *def, StoryMdl *out, s32 n) {
         out->mdl = ModelRead3(def->file, def->attr);
         mdl = out->mdl;
         storyResult_ModelPlace(def, mdl);
-        mot = HmfModelData[mdl].unk02;
+        mot = HmfModelData[mdl].motionNo;
         out->mot = mot;
         if (mot >= 0) {
             Hu3DMotionAttrChange(mdl, -1, def->motAttr);
@@ -503,22 +503,22 @@ s16 storyResult_StageWonCheck(void) {
     u16 winner;
 
     won = 0;
-    switch (storyResult_StageKindList[GwStory.unk0]) {
+    switch (storyResult_StageKindList[GwStory.stage]) {
         case 0:
-            if ((winner = kakusiMasuItemHis[0]) < 6 && GwStory.unk1 == GwPlayer[(s16)winner].chr) {
+            if ((winner = kakusiMasuItemHis[0]) < 6 && GwStory.chr == GwPlayer[(s16)winner].chr) {
                 won++;
             }
             break;
         case 1:
             if (((s16 *)kakusiMasuItemHis)[2] == 0) {
-                if ((winner = kakusiMasuItemHis[0]) < 6 && GwStory.unk1 == GwPlayer[(s16)winner].chr) {
+                if ((winner = kakusiMasuItemHis[0]) < 6 && GwStory.chr == GwPlayer[(s16)winner].chr) {
                     won++;
                 }
             }
             break;
         case 2:
             for (i = 0; i < 2; i++) {
-                if (GwPlayer[i].chr == GwStory.unk1) {
+                if (GwPlayer[i].chr == GwStory.chr) {
                     break;
                 }
             }

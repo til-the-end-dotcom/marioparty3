@@ -166,8 +166,8 @@ void MgModelMotionRewind(u8 mdl) {
     f32 frame;
 
     if (mdl != 0) {
-        frame = HmfModelData[mdl].unk40;
-        if (frame >= Hu3DMotionData[HmfModelData[mdl].unk02].unk02) {
+        frame = HmfModelData[mdl].motionTime;
+        if (frame >= Hu3DMotionData[HmfModelData[mdl].motionNo].unk02) {
             Hu3DModelAttrChange(mdl, 4, 4);
         }
     }
@@ -194,8 +194,8 @@ void MgPlayerEffectPlay(omObjData *obj, u8 part, f32 x, f32 y, f32 z, f32 rx, f3
         return;
     }
     if (mdl != 0) {
-        frame = HmfModelData[mdl].unk40;
-        if (frame >= Hu3DMotionData[HmfModelData[mdl].unk02].unk02) {
+        frame = HmfModelData[mdl].motionTime;
+        if (frame >= Hu3DMotionData[HmfModelData[mdl].motionNo].unk02) {
             if (HmfModelData[mdl].hmf->unk98 != NULL) {
                 HmfModelData[mdl].hmf->unk98->unk08 = 0.0f;
             }
@@ -220,7 +220,7 @@ void MgPlayerMotionTexSet(omObjData *obj) {
         model = obj->model[0];
         Hu3DMotionOverlaySet(model, id, flag);
     } else {
-        id = HmfModelData[obj->motion[22] & 0x3FFF].unk02;
+        id = HmfModelData[obj->motion[22] & 0x3FFF].motionNo;
         model = obj->model[0];
         Hu3DMotionOverlaySet(model, id, flag);
     }
@@ -248,8 +248,8 @@ void MgPlayerMotionUpdate(omObjData *obj) {
                 work->motionLength = Hu3DMotionMaxTimeGet(motion);
                 blend = work->motionLength / 5.0f;
             } else {
-                motion = HmfModelData[obj->motion[change->motionNo] & 0x3FFF].unk02;
-                work->motionLength = Hu3DMotionData[HmfModelData[obj->motion[change->motionNo] & 0x3FFF].unk02].unk02;
+                motion = HmfModelData[obj->motion[change->motionNo] & 0x3FFF].motionNo;
+                work->motionLength = Hu3DMotionData[HmfModelData[obj->motion[change->motionNo] & 0x3FFF].motionNo].unk02;
                 blend = work->motionLength / 5.0f;
             }
             if (change->attr & 1) {
@@ -259,7 +259,7 @@ void MgPlayerMotionUpdate(omObjData *obj) {
                 HuCharTexAnimStart(work->voiceModelNo, work->voiceMotionNo, chr, change->voiceNo);
             }
             Hu3DMotionShiftSet(model, motion, 0, blend, attr);
-            HmfModelData[model].unk54 = change->unk0C;
+            HmfModelData[model].nextMotionLength = change->unk0C;
             if (work->flags & 0x100) {
                 MgPlayerMotionTexSet(obj);
             }
@@ -272,7 +272,7 @@ void MgPlayerMotionUpdate(omObjData *obj) {
         }
         frame = Hu3DMotionShiftTimeGet(model);
         if (frame == -1.0f) {
-            frame = HmfModelData[model].unk40;
+            frame = HmfModelData[model].motionTime;
         }
         if (frame >= work->motionLength) {
             work->loopCount++;
@@ -576,7 +576,7 @@ void MgPlayerMotionRegisterChr(omObjData *obj, u16 index, s32 dataNum, s16 attr,
         entry = &data->unkE8[index];
         entry->unk00 = attr;
         entry->unk02 = param;
-        chr = GwPlayer[data->unk59].chr;
+        chr = GwPlayer[data->playerNo].chr;
         file = mgCharMotFileTbl[chr][(s16)resNo] | CharModelFileTbl[chr][0];
         entry->unk04 = MgPlayerMotionSeFind(obj, file);
         entry->unk08 = file;
@@ -597,7 +597,7 @@ void MgPlayerMotionRegisterChrData(omObjData *obj, u16 index, s32 dataNum, s32 a
         entry = &data->unkE8[index];
         entry->unk00 = attr | 4;
         entry->unk02 = param;
-        chr = GwPlayer[data->unk59].chr;
+        chr = GwPlayer[data->playerNo].chr;
         file = mgCharMotFileTbl[chr][(s16)resNo] | CharModelFileTbl[chr][0];
         entry->unk04 = MgPlayerMotionSeFind(obj, file);
         entry->unk08 = file;

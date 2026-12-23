@@ -114,14 +114,14 @@ void mstory2_EndAsk(omObjData *obj) {
     mstory2_MesWinShow();
     mstory2_MesSay(0x5A7F);
     mstory2_MesWinHide();
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(20);
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[1]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[1]].motionNo, 0, 10, 2);
     mstory2_MesWinShow();
     mstory2_MesSay(0x5A80);
     choice = mstory2_MesChoiceGet();
     mstory2_MesWinHide();
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].motionNo, 0, 10, 2);
     switch (choice) {
         case 0:
             mstory2_ActorsPeach[14].func = mstory2_EndAnswerA;
@@ -139,15 +139,15 @@ void mstory2_ExitRequestNextRound(void);
 // First answer: Tumble hops, then Tumble and the Millennium Star fly up out of sight and the
 // story goes on.
 void mstory2_EndAnswerA(void) {
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[3]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[12].obj->model[1], HmfModelData[mstory2_ActorsPeach[12].obj->motion[0]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[3]].motionNo, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[12].obj->model[1], HmfModelData[mstory2_ActorsPeach[12].obj->motion[0]].motionNo, 0, 10, 0);
     mstory2_ModelFaceSet(mstory2_ActorsPeach[12].obj->model[1], mstory2_EndTumbleFaceSlot, mstory2_EndTumbleFaceAnimIdA);
     mstory2_ActorsPeach[12].func = mstory2_EndTumbleUpdate;
     mstory2_ActorsPeach[12].state = 1;
     mstory2_MesWinShow();
     mstory2_MesSay(0x5A81);
     mstory2_MesWinHide();
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].motionNo, 0, 10, 2);
     mstory2_ActorsPeach[13].state = 1;
     mstory2_ActorsPeach[12].state = 2;
     HuPrcSleep(20);
@@ -178,11 +178,11 @@ void mstory2_EndAnswerA(void) {
 void mstory2_EndAnswerB(void) {
     mstory2_ModelFaceSet(mstory2_ActorsPeach[12].obj->model[1], mstory2_EndTumbleFaceSlot, mstory2_EndTumbleFaceAnimIdB);
     HuPrcSleep(20);
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[2]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[2]].motionNo, 0, 10, 2);
     mstory2_MesWinShow();
     mstory2_MesSay(0x5A82);
     mstory2_MesWinHide();
-    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory2_ActorsPeach[13].obj->model[1], HmfModelData[mstory2_ActorsPeach[13].obj->motion[0]].motionNo, 0, 10, 2);
     HuPrcSleep(30);
     mstory2_ExitRequest();
     mstory2_ActorsPeach[13].func = mstory2_EndIdle;
@@ -255,7 +255,7 @@ void mstory2_EndTumbleUpdate(omObjData *obj) {
         HmfModelData[obj->model[1]].pos.y += mstory2_EndTumbleHopPhase * mstory2_EndTumbleHopPhase * (mstory2_EndTumbleHopPhase >= 0.0f ? -8.75f : 8.75f);
         if (mstory2_EndTumbleHopPhase > 1.5f) {
             mstory2_EndTumbleHopPhase = 0.0f;
-            Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].motionNo, 0, 10, 2);
             mstory2_ActorsPeach[12].func = mstory2_EndIdle;
             mstory2_ActorsPeach[12].state = 3;
         } else {

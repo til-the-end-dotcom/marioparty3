@@ -322,9 +322,9 @@ void fridgedBridges_PlayerMove(omObjData *obj) {
         if (length > 2.5f) {
             if (data->motion != 2) {
                 if (GwPlayer[data->player].chr == 5 && data->carrying == 1) {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[8]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[8]].motionNo, 0, 6, 2);
                 } else {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].motionNo, 0, 6, 2);
                 }
                 data->motion = 2;
                 data->stepTimer = 0;
@@ -338,9 +338,9 @@ void fridgedBridges_PlayerMove(omObjData *obj) {
         } else {
             if (data->motion != 1) {
                 if (GwPlayer[data->player].chr == 5 && data->carrying == 1) {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 0, 6, 2);
                 } else {
-                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].motionNo, 0, 6, 2);
                 }
                 data->motion = 1;
                 data->stepTimer = 0;
@@ -357,9 +357,9 @@ void fridgedBridges_PlayerMove(omObjData *obj) {
         data->accelX = data->accelZ = 0.0f;
         if (data->motion != 0) {
             if (GwPlayer[data->player].chr == 5 && data->carrying == 1) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[7]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[7]].motionNo, 0, 6, 2);
             } else {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 6, 2);
             }
             data->motion = 0;
         }
@@ -558,7 +558,7 @@ void fridgedBridges_WinnerTurn(omObjData *obj) {
     }
     if (obj->rot.y < 0.0001f) {
         obj->work[0] = 1;
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 6, 2);
         obj->func = NULL;
     }
 }
@@ -580,7 +580,7 @@ void fridgedBridges_LoserPose(omObjData *obj) {
         Hu3DModelAttrChange(fridgedBridges_BridgesObj->model[data->player * 5], 0x4004, 4);
         fridgedBridges_PlayerMotionRestore(obj);
     }
-    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[6]].unk02, 0, 6, 0);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[6]].motionNo, 0, 6, 0);
     obj->func = NULL;
 }
 
@@ -798,7 +798,7 @@ void fridgedBridges_PiecePickup(omObjData *obj) {
         Hu3DMotionCopy(obj->model[0], motion);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
     } else {
-        Hu3DMotionOverlaySet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 2);
+        Hu3DMotionOverlaySet(obj->model[0], HmfModelData[obj->motion[3]].motionNo, 2);
     }
 }
 
@@ -846,7 +846,7 @@ void fridgedBridges_PlayerMotionRestore(omObjData *obj) {
         }
         Hu3DMotionCopy(obj->model[0], motion);
     } else {
-        HmfModelData[obj->model[0]].unk06 = 0xFF;
+        HmfModelData[obj->model[0]].layerMotionNo = 0xFF;
     }
 }
 
@@ -1107,7 +1107,7 @@ void fridgedBridges_Result(omObjData *obj) {
             model = winner->model[0];
             winner->model[0] = winner->model[4];
             winner->model[4] = model;
-            Hu3DMotionShiftSet(winner->model[0], HmfModelData[winner->motion[1]].unk02, 0, 6, 2);
+            Hu3DMotionShiftSet(winner->model[0], HmfModelData[winner->motion[1]].motionNo, 0, 6, 2);
             winner->rot.y = atan2df(fridgedBridges_WinnerPos[fridgedBridges_Winner].x - winner->trans.x,
                                     fridgedBridges_WinnerPos[fridgedBridges_Winner].z - winner->trans.z);
             fridgedBridges_ResultState = 1;
@@ -1157,7 +1157,7 @@ void fridgedBridges_Result(omObjData *obj) {
                                    GwPlayer[data->player].chr,
                                    fridgedBridges_PlayerObjs[fridgedBridges_Winner]->model[5]);
                 Hu3DMotionShiftSet(fridgedBridges_PlayerObjs[fridgedBridges_Winner]->model[0],
-                                   HmfModelData[fridgedBridges_PlayerObjs[fridgedBridges_Winner]->motion[5]].unk02, 0, 6, 0);
+                                   HmfModelData[fridgedBridges_PlayerObjs[fridgedBridges_Winner]->motion[5]].motionNo, 0, 6, 0);
                 CharVoicePlay(CharModelFileTbl[GwPlayer[fridgedBridges_Winner].chr][0] | 0x2F);
                 fridgedBridges_ResultState = 5;
                 for (i = 0; i < 4; i++) {

@@ -427,7 +427,7 @@ void mstory1_ModelFaceSet(s16 model, s16 faceLink, s16 motion) {
 void mstory1_MesWinCreate(void) {
     mstory1_MesWin = HuWinStyledCreate(160, 194, 20);
     HuWinPadMaskSet(mstory1_MesWin, 1 << mstory1_PadNo);
-    HuWinInsertMesSet(mstory1_MesWin, GwStory.unk1 + 0x1C00, 0);
+    HuWinInsertMesSet(mstory1_MesWin, GwStory.chr + 0x1C00, 0);
 }
 
 // Open the message window.
@@ -463,7 +463,7 @@ void mstory1_MesWait(void) {
 
 // Returns -1 if the story mode player is the given character, else 0.
 s32 mstory1_IsPlayerChr(s32 chr) {
-    return -(chr == GwStory.unk1);
+    return -(chr == GwStory.chr);
 }
 
 // Move a character to a point, turned the way it goes, with its shadow on the ground.
@@ -645,7 +645,7 @@ s32 mstory1_MotionEndCheck(s16 model) {
     s32 ret = 0;
 
     if (frame == -1.0f) {
-        if (Hu3DMotionData[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
+        if (Hu3DMotionData[HmfModelData[model].motionNo].unk02 <= HmfModelData[model].motionTime) {
             ret = -1;
         }
     }

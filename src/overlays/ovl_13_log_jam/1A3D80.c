@@ -742,14 +742,14 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
                     t = 1.0f;
                 }
                 obj->rot.y = logJam_AngleLerp(logJam_PlayerRotY[work->slot], 0.0f, t);
-                if (model->unk04 == 0xFF && model->unk40 >= 14.0f && model->unk02 == obj->motion[7]) {
+                if (model->nextMotionNo == 0xFF && model->motionTime >= 14.0f && model->motionNo == obj->motion[7]) {
                     work->button = (u8)(rand8() % 3);
                     Hu3DModelAttrChange(obj->model[work->button + 3], 4, 0);
                     work->step++;
                     work->timer = 0;
                 }
             } else {
-                if (model->unk04 == 0xFF && model->unk40 >= 29.0f && model->unk02 == obj->motion[7]) {
+                if (model->nextMotionNo == 0xFF && model->motionTime >= 29.0f && model->motionNo == obj->motion[7]) {
                     work->state = 2;
                     work->step = 0;
                     work->timer = 0;
@@ -777,8 +777,8 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
                     work->state = 3;
                 } else {
                     logJam_MotionSet(obj, 8, 0);
-                    model->unk40 = 0.0f;
-                    model->unk44 = 0.0f;
+                    model->motionTime = 0.0f;
+                    model->motionSpeed = 0.0f;
                     omVibrate(work->player, 2, 3, 10);
                     work->state = 4;
                 }
@@ -788,8 +788,8 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
             break;
         case 4:
             if (work->step == 0) {
-                model->unk40 += 2.0f;
-                if (model->unk40 >= 10.0f) {
+                model->motionTime += 2.0f;
+                if (model->motionTime >= 10.0f) {
                     pos.x = obj->trans.x;
                     pos.y = obj->trans.y + logJam_CharHeight[work->chr];
                     pos.z = obj->trans.z;
@@ -797,13 +797,13 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
                     work->step++;
                 }
             } else if (!(work->step & 1)) {
-                model->unk40 += 2.0f;
-                if (model->unk40 >= 6.0f) {
+                model->motionTime += 2.0f;
+                if (model->motionTime >= 6.0f) {
                     work->step++;
                 }
             } else {
-                model->unk40 -= 2.0f;
-                if (model->unk40 <= 0.0f) {
+                model->motionTime -= 2.0f;
+                if (model->motionTime <= 0.0f) {
                     if (work->step == 1 || work->step == 5 || work->step == 9) {
                         pos.x = obj->trans.x;
                         pos.y = obj->trans.y + logJam_CharHeight[work->chr];
@@ -815,7 +815,7 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
             }
             if (work->step >= 9) {
                 logJam_MotionStop(obj);
-                model->unk40 = 0.0f;
+                model->motionTime = 0.0f;
                 work->state = 2;
                 work->step = 0;
                 work->timer = 0;
@@ -823,8 +823,8 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
             break;
         case 3:
             if (work->step == 0) {
-                if (model->unk04 == 0xFF && model->unk02 == obj->motion[8]) {
-                    t = model->unk40 / 20.0f;
+                if (model->nextMotionNo == 0xFF && model->motionNo == obj->motion[8]) {
+                    t = model->motionTime / 20.0f;
                 }
                 if (t < 0.0f) {
                     t = 0.0f;
@@ -833,7 +833,7 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
                 }
                 obj->trans.x = logJam_Lerp(t, logJam_PlayerPos[work->slot].x, logJam_TossPos[work->slot].x);
                 obj->trans.z = logJam_Lerp(t, logJam_PlayerPos[work->slot].z, logJam_TossPos[work->slot].z);
-                if (model->unk04 == 0xFF && model->unk40 >= 19.0f && model->unk02 == obj->motion[8]) {
+                if (model->nextMotionNo == 0xFF && model->motionTime >= 19.0f && model->motionNo == obj->motion[8]) {
                     Hu3DModelAttrChange(obj->model[work->button + 3], 4, 4);
                     work->log = logJam_LogCreate(work->button, 0);
                     logJam_LogPosSet(work->log, logJam_StumpPos[team->side].x, logJam_StumpPos[team->side].y, logJam_StumpPos[team->side].z);
@@ -848,8 +848,8 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
                     work->timer = 0;
                 }
             } else {
-                if (model->unk04 == 0xFF && model->unk02 == obj->motion[8]) {
-                    t = (model->unk40 - 19.0f) / 20.0f;
+                if (model->nextMotionNo == 0xFF && model->motionNo == obj->motion[8]) {
+                    t = (model->motionTime - 19.0f) / 20.0f;
                 }
                 if (t < 0.0f) {
                     t = 0.0f;
@@ -858,7 +858,7 @@ void logJam_TosserUpdate(omObjData *obj, LogJamTeamWork *team) {
                 }
                 obj->trans.x = logJam_Lerp(t, logJam_TossPos[work->slot].x, logJam_PlayerPos[work->slot].x);
                 obj->trans.z = logJam_Lerp(t, logJam_TossPos[work->slot].z, logJam_PlayerPos[work->slot].z);
-                if (model->unk04 == 0xFF && model->unk40 >= 39.0f && model->unk02 == obj->motion[8]) {
+                if (model->nextMotionNo == 0xFF && model->motionTime >= 39.0f && model->motionNo == obj->motion[8]) {
                     logJam_MotionShift(obj, 0, 5);
                     work->state = 0;
                     work->step = 0;
@@ -962,7 +962,7 @@ void logJam_ChopperUpdate(omObjData *obj, LogJamTeamWork *team) {
             }
             break;
         case 6:
-            if (model->unk04 == 0xFF && model->unk40 >= 19.0f && model->unk02 == obj->motion[3]) {
+            if (model->nextMotionNo == 0xFF && model->motionTime >= 19.0f && model->motionNo == obj->motion[3]) {
                 work->state = 7;
                 work->step = 0;
                 work->timer = 0;
@@ -1003,7 +1003,7 @@ void logJam_ChopperUpdate(omObjData *obj, LogJamTeamWork *team) {
                 button = team->logKind;
             }
             endFrame = 9.0f;
-            if (model->unk04 == 0xFF && model->unk40 >= endFrame && model->unk02 == obj->motion[4]) {
+            if (model->nextMotionNo == 0xFF && model->motionTime >= endFrame && model->motionNo == obj->motion[4]) {
                 if (button == -1) {
                     HuAudFXPlayPlayerChecked(0x38C, work->player);
                     work->state = 12;
@@ -1042,7 +1042,7 @@ void logJam_ChopperUpdate(omObjData *obj, LogJamTeamWork *team) {
             }
             break;
         case 9:
-            if (model->unk04 == 0xFF && model->unk40 >= 8.0f && model->unk02 == obj->motion[5]) {
+            if (model->nextMotionNo == 0xFF && model->motionTime >= 8.0f && model->motionNo == obj->motion[5]) {
                 HuAudFXPlayPlayerChecked(0x38C, work->player);
                 work->state = 11;
                 work->step = 0;
@@ -1760,11 +1760,11 @@ void logJam_CloudUpdate(omObjData *obj) {
         HuSprScaleSet(cloud->group, 0, cloud->scaleX, cloud->scaleY);
         HuSprScaleSet(cloud->group, 1, cloud->scaleX, cloud->scaleY);
         spr = HuSprGet(cloud->group, 0);
-        spr->unk_48 = cloud->x;
-        spr->unk_4C = cloud->y;
+        spr->posX = cloud->x;
+        spr->posY = cloud->y;
         spr = HuSprGet(cloud->group, 1);
-        spr->unk_48 = cloud->x;
-        spr->unk_4C = cloud->y;
+        spr->posX = cloud->x;
+        spr->posY = cloud->y;
         cloud->angle += (u8)(rand8() % 7) + 2;
         if (cloud->angle >= 360) {
             cloud->angle -= 360;
@@ -1918,7 +1918,7 @@ void logJam_PuffInit(void) {
         fx->scale.x = fx->scale.y = fx->scale.z = 0.0f;
         Hu3DModelAttrChange(fx->model, 4, 4);
         model = &HmfModelData[fx->model];
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
     }
 }
 
@@ -1935,7 +1935,7 @@ void logJam_PuffUpdate(void) {
             continue;
         }
         model = &HmfModelData[fx->model];
-        if (model->unk18 & 4) {
+        if (model->attr & 4) {
             continue;
         }
         fx->pos.x += fx->vel.x;
@@ -1949,10 +1949,10 @@ void logJam_PuffUpdate(void) {
         model->scale.z = fx->scale.z;
         logJam_SprModelFrameSet(fx->model, spr, (s32)fx->frame, (RGBA *)&fx->color);
         fx->frame += fx->speed;
-        if ((s32)fx->frame >= spr->unk10) {
+        if ((s32)fx->frame >= spr->imageNum) {
             fx->active = 0;
             fx->frame = 0.0f;
-            model->unk18 |= 4;
+            model->attr |= 4;
         }
     }
 }
@@ -1997,7 +1997,7 @@ s32 logJam_PuffStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
         fx->frame = 0.0f;
         logJam_SprModelFrameSet(fx->model, spr, 0, (RGBA *)&fx->color);
         Hu3DModelAttrChange(fx->model, 4, 0);
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
         model->pos.x = fx->pos.x;
         model->pos.y = fx->pos.y;
         model->pos.z = fx->pos.z;
@@ -2036,7 +2036,7 @@ void logJam_MissFxInit(void) {
         fx->scale.x = fx->scale.y = fx->scale.z = 0.0f;
         Hu3DModelAttrChange(fx->model, 4, 4);
         model = &HmfModelData[fx->model];
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
     }
 }
 
@@ -2053,7 +2053,7 @@ void logJam_MissFxUpdate(void) {
             continue;
         }
         model = &HmfModelData[fx->model];
-        if (model->unk18 & 4) {
+        if (model->attr & 4) {
             continue;
         }
         fx->pos.x += fx->vel.x;
@@ -2067,10 +2067,10 @@ void logJam_MissFxUpdate(void) {
         model->scale.z = fx->scale.z;
         logJam_SprModelFrameSet(fx->model, spr, (s32)fx->frame, (RGBA *)&fx->color);
         fx->frame += fx->speed;
-        if ((s32)fx->frame >= spr->unk10) {
+        if ((s32)fx->frame >= spr->imageNum) {
             fx->active = 0;
             fx->frame = 0.0f;
-            model->unk18 |= 4;
+            model->attr |= 4;
         }
     }
 }
@@ -2119,7 +2119,7 @@ s32 logJam_MissFxStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
         fx->frame = 0.0f;
         logJam_SprModelFrameSet(fx->model, spr, 0, (RGBA *)&fx->color);
         Hu3DModelAttrChange(fx->model, 4, 0);
-        model->unk40 = 0.0f;
+        model->motionTime = 0.0f;
         model->pos.x = fx->pos.x;
         model->pos.y = fx->pos.y;
         model->pos.z = fx->pos.z;
@@ -2573,11 +2573,11 @@ void logJam_MotionShift(omObjData *obj, s16 motion, s32 blend) {
     Hu3DMotionShiftSet(obj->model[0], obj->motion[motion], 0, blend, 0);
     info = &((LogJamObjData *)obj->data)->motions[motion];
     if (info->flags & 1) {
-        model->unk05 = 2;
+        model->nextMotionAttr = 2;
     } else {
-        model->unk05 = 0;
+        model->nextMotionAttr = 0;
     }
-    model->unk54 = info->frame;
+    model->nextMotionLength = info->frame;
 }
 
 // Blend to another motion, starting at a given frame.
@@ -2585,7 +2585,7 @@ void logJam_MotionShiftAt(omObjData *obj, s16 motion, s16 frame) {
     HmfModel *model = &HmfModelData[obj->model[0]];
 
     logJam_MotionShift(obj, motion, 5);
-    model->unk4C = frame;
+    model->nextMotionTime = frame;
 }
 
 typedef struct LogJamKey {
@@ -2603,26 +2603,26 @@ void logJam_MotionSet(omObjData *obj, s16 index, s16 frame) {
     HmfModel *m = &HmfModelData[obj->model[0]];
     LogJamKey *key;
 
-    m->unk02 = ((u8 *)&obj->motion[index])[1];
-    m->unk44 = 1.0f;
-    m->unk40 = 1.0f;
-    m->unk48 = 1.0f;
-    m->unk04 = 0xFF;
-    m->unk40 = frame;
+    m->motionNo = ((u8 *)&obj->motion[index])[1];
+    m->motionSpeed = 1.0f;
+    m->motionTime = 1.0f;
+    m->motionLength = 1.0f;
+    m->nextMotionNo = 0xFF;
+    m->motionTime = frame;
     key = &((LogJamMotWork *)obj->data)->keys[index];
     if (key->flags & 1) {
-        m->unk03 = 2;
+        m->motionAttr = 2;
     } else {
-        m->unk03 = 0;
+        m->motionAttr = 0;
     }
-    m->unk48 = key->len;
+    m->motionLength = key->len;
 }
 
 // Freeze the current motion.
 void logJam_MotionStop(omObjData *obj) {
     HmfModel *model = &HmfModelData[obj->model[0]];
 
-    model->unk44 = 0.0f;
+    model->motionSpeed = 0.0f;
 }
 
 extern s8 HmfPauseF;
@@ -2632,17 +2632,17 @@ void logJam_MotionShiftCheck(omObjData *obj) {
     f32 frame = 0.0f;
     HmfModel *m = &HmfModelData[obj->model[0]];
 
-    if (m->unk04 != 0xFF) {
+    if (m->nextMotionNo != 0xFF) {
         if (HmfPauseF == 0) {
-            frame = m->unk0E + 2;
+            frame = m->blendTime + 2;
         }
-        if (m->unk0C <= frame) {
-            m->unk02 = m->unk04;
-            m->unk40 = m->unk4C;
-            m->unk03 = m->unk05;
-            m->unk48 = m->unk54;
-            m->unk04 = 0xFF;
-            m->unk44 = 1.0f;
+        if (m->blendLength <= frame) {
+            m->motionNo = m->nextMotionNo;
+            m->motionTime = m->nextMotionTime;
+            m->motionAttr = m->nextMotionAttr;
+            m->motionLength = m->nextMotionLength;
+            m->nextMotionNo = 0xFF;
+            m->motionSpeed = 1.0f;
         }
     }
 }
@@ -2669,27 +2669,27 @@ void logJam_HookMtxGet(s16 index, s32 nodeName, Mtx *mtx) {
     HmfModel *model = &HmfModelData[index];
     HmfData *hmf = model->hmf;
     s32 idx = Hu3DObjIndexGet(hmf, nodeName);
-    D_800CCF58_main_Struct *s = &Hu3DMotionData[HmfModelData[index].unk02];
+    D_800CCF58_main_Struct *s = &Hu3DMotionData[HmfModelData[index].motionNo];
     s16 buf[4];
 
     Hu3DMtxBakeBuf = mtx;
     Hu3DMtxBakeIdx = buf;
     Hu3DMtxBakeNum = 0;
-    if (model->unk06 != 0xFF) {
-        hmf->unk94 = (void *)&Hu3DMotionData[model->unk06];
-        hmf->unkAC = model->unk58;
+    if (model->layerMotionNo != 0xFF) {
+        hmf->unk94 = (void *)&Hu3DMotionData[model->layerMotionNo];
+        hmf->unkAC = model->layerMotionTime;
     } else {
         hmf->unk94 = NULL;
     }
-    if (model->unk04 != 0xFF && model->unk0C != 0) {
-        hmf->unk90 = (void *)&Hu3DMotionData[model->unk04];
-        hmf->unkA4 = model->unk4C;
-        hmf->unkA8 = (f32)model->unk0E / (f32)model->unk0C;
+    if (model->nextMotionNo != 0xFF && model->blendLength != 0) {
+        hmf->unk90 = (void *)&Hu3DMotionData[model->nextMotionNo];
+        hmf->unkA4 = model->nextMotionTime;
+        hmf->unkA8 = (f32)model->blendTime / (f32)model->blendLength;
     } else {
         hmf->unk90 = NULL;
     }
     guMtxIdentF(Hu3DMtxStack[0]);
-    Hu3DMotionExec(hmf, model->unk40, s, 1);
+    Hu3DMotionExec(hmf, model->motionTime, s, 1);
     if (hmf->unk90 != NULL) {
         Hu3DMotionBlendExec(hmf, hmf->unkA4, hmf->unkA8);
     }
@@ -2752,7 +2752,7 @@ s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
     gDPPipeSync(gfx++);
     gDPSetRenderMode(gfx++, G_RM_AA_ZB_XLU_SURF, G_RM_NOOP2);
-    if (image->unk18 & 0x8000) {
+    if (image->pixelBits & 0x8000) {
         gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
         gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
@@ -2766,36 +2766,36 @@ s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     start = gfx = HuMemAlloc(0x10000);
     gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTexturePersp(gfx++, G_TP_PERSP);
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        if (image->unk18 == 4) {
-            gDPLoadTLUT_pal16(gfx++, 0, image->unk0C);
+        if (image->pixelBits == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, image->palette);
         } else {
-            gDPLoadTLUT_pal256(gfx++, image->unk0C);
+            gDPLoadTLUT_pal256(gfx++, image->palette);
         }
         gDPPipeSync(gfx++);
         fmt = 2;
     } else {
         gDPSetTextureLUT(gfx++, G_TT_NONE);
         gDPPipeSync(gfx++);
-        fmt = (image->unk18 & 0x8000) ? 4 : 0;
+        fmt = (image->pixelBits & 0x8000) ? 4 : 0;
     }
-    switch (image->unk18 & 0xFFF) {
+    switch (image->pixelBits & 0xFFF) {
         case 4:
             gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
-                                   image->unk00->unk04, image->unk00->unk06, 0,
+                                   image->images->width, image->images->height, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
             gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
-                                image->unk00->unk04, image->unk00->unk06, 0,
+                                image->images->width, image->images->height, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
@@ -2815,7 +2815,7 @@ s32 logJam_SprModelCreate(HuSprite_Unk84_Struct *image, RGBA *color) {
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -2836,7 +2836,7 @@ s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color)
     s32 id;
     s32 i;
 
-    id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
+    id = Hu3DDisplayListModelCreate(model->attr, NULL, 4);
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
@@ -2846,7 +2846,7 @@ s32 logJam_SprModelCopy(HuSprite_Unk84_Struct *image, u16 srcModel, RGBA *color)
     for (i = 0; i < Hu3DBufNum; i++) {
         gfx = dst->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, dst->unk0E);
         gDPPipeSync(gfx++);
-        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(image->images->pixels));
         gSPDisplayList(gfx++, osVirtualToPhysical(dst->unk3C->unk10));
         gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
         gDPPipeSync(gfx++);
@@ -2867,7 +2867,7 @@ void logJam_SprModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 fram
 
     buf->unk00[0] = gfx;
     gDPPipeSync(&gfx[0]);
-    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(image->images[frame].pixels));
     gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
     gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
     gDPPipeSync(&gfx[4]);
@@ -2895,19 +2895,19 @@ s32 logJam_SprModelGfxBuild(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scal
     s32 i;
     s32 j;
 
-    if (image->unk1A >= 2) {
+    if (image->palColorNum >= 2) {
         tmemSize = 0x800;
     } else {
         tmemSize = 0x1000;
     }
-    width = image->unk00->unk04;
-    height = image->unk00->unk06;
+    width = image->images->width;
+    height = image->images->height;
     quadW = width * 100.0 * scale / 32.0;
     quadH = height * 100.0 * scale / 32.0;
-    if ((image->unk18 & 0xFFF) == 4) {
+    if ((image->pixelBits & 0xFFF) == 4) {
         bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        bytes = width * height * image->unk18;
+        bytes = width * height * image->pixelBits;
     }
     bytes = (bytes < 0) ? (bytes + 7) : bytes;
     bytes >>= 3;

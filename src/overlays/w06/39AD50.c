@@ -2266,16 +2266,16 @@ void MB6Ev_StarMapView(void) {
     MBCameraScrollDivSet(3.0f);
     MB6Ev_StarGuideJumpWait((omObjData **)data);
     HuWinMesSet(
-        data->amount,
+        data->winId,
         (loc->current_star_spawn == 0 && GWBoardFlagCheck(4) == 0)
             ? (((loc->current_board_index == 2) ? 0x5E09 : 0) | 0x5E00)
             : (((loc->current_board_index == 2) ? 0x5E09 : 0) | 0x5E01),
         -1, -1);
-    HuWinStyledOpen(data->amount, 1);
+    HuWinStyledOpen(data->winId, 1);
     HuAudFXPlay(0x2A7);
-    MBWinAnyInputTextWait(data->amount);
+    MBWinAnyInputTextWait(data->winId);
     MBMotionShiftSet(data->obj, -1, 0, 6, 2);
-    HuWinStyledClose(data->amount, 1);
+    HuWinStyledClose(data->winId, 1);
     Hu3DMotionClear(data->obj->omObj1->model[0]);
     if (loc->current_board_index != 2 || (rand8() & 1)) {
         space = MBMasuGet(mb6ev_StarGuideMasu[loc->star_spawn_indices[loc->current_star_spawn]]);
@@ -2298,11 +2298,11 @@ void MB6Ev_StarMapView(void) {
     } else {
         mb6ev_MillenniumStarInProc = 0;
     }
-    HuWinMesSet(data->amount, mb6ev_StarGuideMesTbl[idx], -1, -1);
-    HuWinStyledOpen(data->amount, 1);
-    MBWinAnyInputTextWait(data->amount);
+    HuWinMesSet(data->winId, mb6ev_StarGuideMesTbl[idx], -1, -1);
+    HuWinStyledOpen(data->winId, 1);
+    MBWinAnyInputTextWait(data->winId);
     MBMotionShiftSet(data->obj, -1, 0, 6, 2);
-    HuWinStyledClose(data->amount, 1);
+    HuWinStyledClose(data->winId, 1);
     HuAudSeqFadeOut(0x5A);
     HuPrcSleep(30);
     WipeCreateOut(2, 0x10);
@@ -4588,7 +4588,7 @@ void MB6Ev_BankMasu(void) {
     MBMotionSet(model, -1, 4);
     Hu3DMotionSpeedSet(model->omObj1->model[0], 1.2f);
     Hu3DMotionTimeSet(
-        model->omObj1->model[0], Hu3DMotionData[HmfModelData[model->omObj1->model[0]].unk02].unk02);
+        model->omObj1->model[0], Hu3DMotionData[HmfModelData[model->omObj1->model[0]].motionNo].unk02);
     while (MBMotionStartCheck(model) == 0) {
         HuPrcVSleep();
     }
@@ -5087,7 +5087,7 @@ end:
         MBMotionSet(model, -1, 4);
         Hu3DMotionSpeedSet(model->omObj1->model[0], 1.2f);
         Hu3DMotionTimeSet(
-            model->omObj1->model[0], Hu3DMotionData[HmfModelData[model->omObj1->model[0]].unk02].unk02);
+            model->omObj1->model[0], Hu3DMotionData[HmfModelData[model->omObj1->model[0]].motionNo].unk02);
         while (MBMotionStartCheck(model) == 0) {
             HuPrcVSleep();
         }
@@ -5933,7 +5933,7 @@ finishMenu:
         MBMotionSet(model, -1, 4);
         Hu3DMotionSpeedSet(model->omObj1->model[0], 1.2f);
         Hu3DMotionTimeSet(
-            model->omObj1->model[0], Hu3DMotionData[HmfModelData[model->omObj1->model[0]].unk02].unk02);
+            model->omObj1->model[0], Hu3DMotionData[HmfModelData[model->omObj1->model[0]].motionNo].unk02);
         while (MBMotionStartCheck(model) == 0) {
             HuPrcVSleep();
         }
@@ -7666,7 +7666,7 @@ void MB6Ev_ItemExchangeBox(void) {
             }
         }
         Hu3DMotionAttrChange(box->omObj1->model[0], 4, 4);
-        while (HmfModelData[box->omObj1->model[0]].unk40 != 0.0f) {
+        while (HmfModelData[box->omObj1->model[0]].motionTime != 0.0f) {
             HuPrcVSleep();
         }
         HuAudFXPlay(0x150);

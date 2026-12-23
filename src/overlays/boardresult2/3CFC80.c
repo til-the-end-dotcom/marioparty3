@@ -595,11 +595,11 @@ void boardResult2_StatsSpritesCreate(void) {
     boardResult2_Tumble = MBDGuideCreate(0, 8);
     MBDGuidePosSet(boardResult2_Tumble, 0x69, 8);
     HuVecCopyXYZ(&boardResult2_Tumble->obj->scale, 0.1f, 0.1f, 0.1f);
-    HuWinScaleSet(boardResult2_Tumble->amount, 1.0f, 1.0f);
-    HuWinAttrChange(boardResult2_Tumble->amount, 0x4000, 0x4000);
-    HuWinMesPalSet(boardResult2_Tumble->amount, 2, 0xFF, 0x60, 0x60);
-    HuWinMesPalSet(boardResult2_Tumble->amount, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(boardResult2_Tumble->amount, 6, 0x40, 0xFF, 0xFF);
+    HuWinScaleSet(boardResult2_Tumble->winId, 1.0f, 1.0f);
+    HuWinAttrChange(boardResult2_Tumble->winId, 0x4000, 0x4000);
+    HuWinMesPalSet(boardResult2_Tumble->winId, 2, 0xFF, 0x60, 0x60);
+    HuWinMesPalSet(boardResult2_Tumble->winId, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(boardResult2_Tumble->winId, 6, 0x40, 0xFF, 0xFF);
     MBDGuidePosSet(boardResult2_Tumble, 0x71, 8);
     boardResult2_TumbleMotion.v[0] = boardResult2_CreateTumbleFaceAnim(*boardResult2_Tumble->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
     boardResult2_TumbleMotion.v[1] = boardResult2_LoadFaceMotion(0xA007F);
@@ -655,7 +655,7 @@ void boardResult2_StatsHide(void) {
     }
     HuSprAttrSet(boardResult2_CursorSprite->group, 0, 0x8000);
     MBDModelDispOff(boardResult2_Tumble->obj);
-    HuWinDispOff(boardResult2_Tumble->amount);
+    HuWinDispOff(boardResult2_Tumble->winId);
 }
 
 void MBDModelDispOn(Object *);
@@ -680,7 +680,7 @@ void boardResult2_StatsShow(void) {
     boardResult2_StatsPageDraw();
     HuSprAttrReset(boardResult2_CursorSprite->group, 0, 0x8000);
     MBDModelDispOn(boardResult2_Tumble->obj);
-    HuWinDispOn(boardResult2_Tumble->amount);
+    HuWinDispOn(boardResult2_Tumble->winId);
     if (boardResult2_StatsTop == 0 && boardResult2_StatsCursor == 0) {
         HuSprAttrSet(boardResult2_ArrowSprite->group, 0, 0x8000);
     }
@@ -697,8 +697,8 @@ typedef struct BoardResult2MsgTbl {
 void boardResult2_StatsMessageShow(void) {
     BoardResult2MsgTbl msg = { { 6400, 6401, 6402, 6403, 6404, 6405, 6406, 6407, 6408, 6409, 6410, 6411, 6412 } };
 
-    HuWinMesClear(boardResult2_Tumble->amount);
-    HuWinMesSet(boardResult2_Tumble->amount, msg.v[boardResult2_StatsTop + boardResult2_StatsCursor], -1, -1);
+    HuWinMesClear(boardResult2_Tumble->winId);
+    HuWinMesSet(boardResult2_Tumble->winId, msg.v[boardResult2_StatsTop + boardResult2_StatsCursor], -1, -1);
     boardResult2_SetTumbleFace(*boardResult2_Tumble->obj->omObj1->model,
                                boardResult2_TumbleMotion.v[boardResult2_TumbleReaction[boardResult2_StatsTop + boardResult2_StatsCursor]]);
 }

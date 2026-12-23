@@ -487,7 +487,7 @@ void cheepCheepChase_SideCreate(omObjData *obj) {
     for (i = 1; i < 3; i++) {
         cheepCheepChase_SidePlace(obj->model[i]);
     }
-    cheepCheepChase_Work->sideMotionEnd = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
+    cheepCheepChase_Work->sideMotionEnd = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02;
     obj->func = cheepCheepChase_SideUpdate;
 }
 
@@ -510,8 +510,8 @@ void cheepCheepChase_SideUpdate(omObjData *obj) {
                 cheepCheepChase_Work->sidePieceNo++;
             }
         }
-        if (HmfModelData[obj->model[i]].unk40 >= cheepCheepChase_Work->sideMotionEnd) {
-            HmfModelData[obj->model[i]].unk40 = 0.0f;
+        if (HmfModelData[obj->model[i]].motionTime >= cheepCheepChase_Work->sideMotionEnd) {
+            HmfModelData[obj->model[i]].motionTime = 0.0f;
         }
     }
 }
@@ -632,7 +632,7 @@ void cheepCheepChase_PlayerCreate(omObjData *obj) {
     cheepCheepChase_Players[obj->work[0]].padNo = data->pad;
     cheepCheepChase_Players[obj->work[0]].mode = 0;
     cheepCheepChase_Players[obj->work[0]].baseY = tbl.v[GwPlayer[obj->work[0]].chr] * 20.0f * 5.0f;
-    cheepCheepChase_Players[obj->work[0]].surpriseMotionEnd = Hu3DMotionData[HmfModelData[obj->model[9]].unk02].unk02;
+    cheepCheepChase_Players[obj->work[0]].surpriseMotionEnd = Hu3DMotionData[HmfModelData[obj->model[9]].motionNo].unk02;
     cheepCheepChase_ProcAdd(obj->work[0] + 4, 9, obj->model[0], 0, 0, cheepCheepChase_PlayerMotionApply, 0, 0);
     cheepCheepChase_ProcAdd(obj->work[0] + 4, 8, obj->model[0], 1, 0, cheepCheepChase_ObstacleHitCheck, 1, 0);
     obj->func = cheepCheepChase_PlayerUpdate;
@@ -1158,8 +1158,8 @@ void cheepCheepChase_CourseInit(CheepProc *work) {
             Hu3DModelScaleSet(work->model, 1.4f, 1.4f, 1.4f);
             Hu3DModelPosSet(work->model, 0.0f, -100.0f, 0.0f);
             Hu3DModelAttrChange(work->model, 4, 0);
-            HmfModelData[work->model].unk44 = 0.0f;
-            HmfModelData[work->model].unk40 = 0.0f;
+            HmfModelData[work->model].motionSpeed = 0.0f;
+            HmfModelData[work->model].motionTime = 0.0f;
             cheepCheepChase_ProcKill(2, work);
             break;
     }
@@ -1247,12 +1247,12 @@ void cheepCheepChase_BowserAnim(CheepProc *work) {
     switch (work->step) {
         case 0:
             HuAudFXPlay(0x435);
-            work->params[0] = Hu3DMotionData[HmfModelData[work->model].unk02].unk02 - 1.0f;
-            m->unk44 = 1.0f;
+            work->params[0] = Hu3DMotionData[HmfModelData[work->model].motionNo].unk02 - 1.0f;
+            m->motionSpeed = 1.0f;
             work->step = 1;
             break;
         case 1:
-            if (HmfModelData[work->model].unk40 >= work->params[0]) {
+            if (HmfModelData[work->model].motionTime >= work->params[0]) {
                 cheepCheepChase_ProcKill(2, work);
             }
             break;
@@ -1396,7 +1396,7 @@ void cheepCheepChase_PlayerSurprised(CheepProc *work) {
                                 break;
                             case 1:
                                 if (cheepCheepChase_CalcLerp(&scale, (u8 *)&work->counters[2], 2.5f, 0.8f, 3.0f)) {
-                                    HmfModelData[obj->model[0]].unk44 = 0.75f;
+                                    HmfModelData[obj->model[0]].motionSpeed = 0.75f;
                                     work->counters[2] = 0;
                                     work->counters[3] = 2;
                                     Hu3DModelAttrChange(obj->model[9], 4, 4);
@@ -1415,7 +1415,7 @@ void cheepCheepChase_PlayerSurprised(CheepProc *work) {
             }
             if (work->counters[0] == 2) {
                 cheepCheepChase_MotionRequest(&cheepCheepChase_Players[obj->work[0]], 0x26, 1);
-                HmfModelData[obj->model[0]].unk44 = 1.0f;
+                HmfModelData[obj->model[0]].motionSpeed = 1.0f;
                 HmfModelData[obj->model[9]].rot.y = 0.0f;
                 cheepCheepChase_ProcKill(work->timer + 4, work);
                 cheepCheepChase_ProcAdd(obj->work[0] + 4, 4, obj->model[0], 0, 0, cheepCheepChase_PlayerEffects, 0, 0);
@@ -1457,7 +1457,7 @@ void cheepCheepChase_PlayerGoal(CheepProc *work) {
                 case 6:
                     if (++work->counters[3] >= 5) {
                         MgPlayerMotionSet(obj, 1);
-                        if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+                        if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
                             CharFXPlay(0x1F, GwPlayer[obj->work[0]].chr);
                         }
                         if (work->counters[2] == 0 && cheepCheepChase_CalcLerp(&obj->trans.y, (u8 *)&work->counters[0], data->baseY + 60.0, 210.0f, 20.0f)) {
@@ -1537,7 +1537,7 @@ void cheepCheepChase_CpuInput(CheepProc *work) {
             cheepCheepChase_ComPadClear(data->padNo);
             for (i = 0; i < 2; i++) {
                 obstacle = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
-                if (obstacle->cpuSeen == 0 && !(HmfModelData[obstacle->model].unk18 & 4)) {
+                if (obstacle->cpuSeen == 0 && !(HmfModelData[obstacle->model].attr & 4)) {
                     if (work->counters[0] == 0) {
                         if (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + obstacle->sway + 140.0 > obj->trans.z) {
                             dive = 1;
@@ -1605,7 +1605,7 @@ void cheepCheepChase_CpuInputAlt(CheepProc *work) {
             cheepCheepChase_ComPadClear(data->padNo);
             for (i = 0; i < 2; i++) {
                 obstacle = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
-                if (obstacle->cpuSeen == 0 && !(HmfModelData[obstacle->model].unk18 & 4)) {
+                if (obstacle->cpuSeen == 0 && !(HmfModelData[obstacle->model].attr & 4)) {
                     if (work->counters[0] == 0) {
                         if (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + obstacle->sway + 100.0f > obj->trans.z) {
                             dive = 1;
@@ -1777,7 +1777,7 @@ void cheepCheepChase_PlayerSwim(CheepProc *work) {
                 if (data->diving[0] == 0) {
                     work->counters[2] = 0;
                     obj->trans.z -= sindf(data->strokeAngle) * (data->strokeBoost + 6.0f);
-                    if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
+                    if (HmfModelData[obj->model[0]].motionTime == 0.0f) {
                         HuAudFXPlayPlayerChecked(GwPlayer[obj->work[0]].chr + 0x7A, obj->work[0] + 4);
                     }
                 } else {
@@ -1858,7 +1858,7 @@ void cheepCheepChase_PlayerMotionApply(CheepProc *work) {
             work->step = 1;
             break;
         case 1:
-            if (Hu3DMotionData[HmfModelData[work->model].unk02].unk02 - 1 <= model->unk40) {
+            if (Hu3DMotionData[HmfModelData[work->model].motionNo].unk02 - 1 <= model->motionTime) {
                 data->motionPending = TRUE;
             }
             if (data->motionPending) {
@@ -1927,13 +1927,13 @@ void cheepCheepChase_PlayerEffects(CheepProc *work) {
                             if (cheepCheepChase_CalcLerp(&scale, (u8 *)&work->counters[2], 3.0f, 0.8f, 3.0f)) {
                                 work->counters[2] = 0;
                                 work->counters[1] = 2;
-                                HmfModelData[obj->model[9]].unk44 = 1.0f;
+                                HmfModelData[obj->model[9]].motionSpeed = 1.0f;
                             }
                             break;
                         case 2:
                             scale = 1.2f;
-                            if (HmfModelData[obj->model[9]].unk40 >= data->surpriseMotionEnd) {
-                                HmfModelData[obj->model[9]].unk40 = 0.0f;
+                            if (HmfModelData[obj->model[9]].motionTime >= data->surpriseMotionEnd) {
+                                HmfModelData[obj->model[9]].motionTime = 0.0f;
                             }
                             break;
                     }
@@ -1942,8 +1942,8 @@ void cheepCheepChase_PlayerEffects(CheepProc *work) {
                 } else {
                     work->counters[1] = 0;
                     Hu3DModelAttrChange(obj->model[9], 4, 4);
-                    HmfModelData[obj->model[9]].unk44 = 0.0f;
-                    HmfModelData[obj->model[9]].unk40 = 0.0f;
+                    HmfModelData[obj->model[9]].motionSpeed = 0.0f;
+                    HmfModelData[obj->model[9]].motionTime = 0.0f;
                 }
             }
             break;
@@ -1969,7 +1969,7 @@ void cheepCheepChase_ObstacleHitCheck(CheepProc *work) {
     }
     for (i = 0; i < 2; i++) {
         obstacle = &cheepCheepChase_Work->obstacles[i * 4 + (s16)cheepCheepChase_LaneTbl[work->timer]];
-        if (obstacle->swept == 0 && !(HmfModelData[obstacle->model].unk18 & 4)) {
+        if (obstacle->swept == 0 && !(HmfModelData[obstacle->model].attr & 4)) {
             if (abs((s32)(obj->trans.z - (-(cheepCheepChase_Work->obstacleRows[obstacle->row] * 100) + obstacle->sway))) < 90.0) {
                 CharFXPlay(0x9D, GwPlayer[obj->work[0]].chr);
                 data->mode = 3;
@@ -2214,12 +2214,12 @@ void cheepCheepChase_BigFishMotionLoop(CheepProc *work) {
     if ((u16)omPauseChk() + omAllPauseF == 0) {
         switch (work->step) {
             case 0:
-                work->params[0] = Hu3DMotionData[HmfModelData[work->model].unk02].unk02;
+                work->params[0] = Hu3DMotionData[HmfModelData[work->model].motionNo].unk02;
                 work->step = 1;
                 break;
             case 1:
-                if (HmfModelData[work->model].unk40 >= work->params[0]) {
-                    HmfModelData[work->model].unk40 = 0.0f;
+                if (HmfModelData[work->model].motionTime >= work->params[0]) {
+                    HmfModelData[work->model].motionTime = 0.0f;
                 }
                 break;
             case 2: // done; the empty case is needed to match
@@ -2334,7 +2334,7 @@ void cheepCheepChase_ObstaclesSwallowed(CheepProc *work) {
         case 1:
             for (i = 0; i < 4; i++, obstacle++) {
                 model = &HmfModelData[obstacle->model];
-                if (!(model->unk18 & 4)) {
+                if (!(model->attr & 4)) {
                     active = 1;
                     if (i + work->arg == 0) {
                         if (work->flags[i] == 0) {
@@ -2555,8 +2555,8 @@ s32 cheepCheepChase_AnimModelCreate(s32 dir, s32 file, f32 freq, s32 attr) {
             animModel->modelId = ModelRead3((dir << 16) | file, attr);
             Hu3DModelAttrChange(animModel->modelId, 4, 4);
             hmfModel = &HmfModelData[animModel->modelId];
-            hmfModel->unk40 = 0.0f;
-            hmfModel->unk44 = 0.0f;
+            hmfModel->motionTime = 0.0f;
+            hmfModel->motionSpeed = 0.0f;
             if (hmfModel->hmf->unk98 != NULL) {
                 hmfModel->hmf->unk98->unk08 = 0;
             }
@@ -2582,7 +2582,7 @@ s32 cheepCheepChase_AnimModelStart(s16 animModelId, f32 posX, f32 posY, f32 posZ
     }
     animModel = &cheepCheepChase_AnimModels[animModelId];
     hmfModel = &HmfModelData[animModel->modelId];
-    if ((hmfModel->unk18 & 4) && animModel->state == ANIMMDL_STATE_INVISIBLE) {
+    if ((hmfModel->attr & 4) && animModel->state == ANIMMDL_STATE_INVISIBLE) {
         Hu3DModelPosSet(animModel->modelId, posX, posY, posZ);
         Hu3DModelRotSet(animModel->modelId, rotX, rotY, rotZ);
         Hu3DModelScaleSet(animModel->modelId, scale, scale, scale);
@@ -2591,7 +2591,7 @@ s32 cheepCheepChase_AnimModelStart(s16 animModelId, f32 posX, f32 posY, f32 posZ
             animModel->state = ANIMMDL_STATE_ANIM;
             animModel->animStart = 0.0f;
             animModel->animTimer = 0.0f;
-            hmfModel->unk44 = animModel->freq;
+            hmfModel->motionSpeed = animModel->freq;
         } else {
             animModel->state = ANIMMDL_STATE_WAIT;
             animModel->animStart = animStart;
@@ -2628,10 +2628,10 @@ void cheepCheepChase_AnimModelsUpdate(void) {
         }
         model = &HmfModelData[anim->model];
         if (anim->state != 0) {
-            if (Hu3DMotionData[model->unk02].unk02 <= model->unk40) {
+            if (Hu3DMotionData[model->motionNo].unk02 <= model->motionTime) {
                 Hu3DModelAttrChange(anim->model, 4, 4);
-                model->unk40 = 0.0f;
-                model->unk44 = 0.0f;
+                model->motionTime = 0.0f;
+                model->motionSpeed = 0.0f;
                 motion = model->hmf->unk98;
                 if (motion != NULL) {
                     motion->unk08 = 0;
@@ -2644,7 +2644,7 @@ void cheepCheepChase_AnimModelsUpdate(void) {
             if (anim->delay <= timer) {
                 Hu3DModelAttrChange(anim->model, 4, 0);
                 anim->state = 1;
-                model->unk44 = anim->speed;
+                model->motionSpeed = anim->speed;
             }
         }
     }

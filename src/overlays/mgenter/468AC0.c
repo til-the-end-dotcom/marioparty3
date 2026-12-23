@@ -464,7 +464,7 @@ void mgEnter_BoatModelsShow(void) {
         model = models[i] = ModelRead3(modelIds.v[i] | 0x670000, 0x2BD);
         Hu3DModelAttrChange(model, 4, 4);
         Hu3DMotionAttrChange(model, 1, 1);
-        Hu3DMotionTimeSet(model, (s16)Hu3DMotionData[HmfModelData[model].unk02].unk02 / 2);
+        Hu3DMotionTimeSet(model, (s16)Hu3DMotionData[HmfModelData[model].motionNo].unk02 / 2);
         angle = i * 120;
         x = sindf(angle) * 500.0f;
         Hu3DModelPosSet(model, x, 0.0f, cosdf(angle) * 500.0f);

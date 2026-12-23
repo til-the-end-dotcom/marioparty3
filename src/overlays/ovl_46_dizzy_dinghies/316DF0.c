@@ -1012,7 +1012,7 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
             dizzyDinghies_BounceSpeed = 0.0f;
         }
     }
-    frame = HmfModelData[obj->model[0]].unk40;
+    frame = HmfModelData[obj->model[0]].motionTime;
     absStick = stickX;
     if (absStick < 0) {
         absStick = -absStick;

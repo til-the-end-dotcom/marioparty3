@@ -178,8 +178,8 @@ void mgResultBoard_FaceAnimate(omObjData *obj) {
         back = mgResultBoard_FaceCell[i].back;
         front = mgResultBoard_FaceCell[i].front;
         model = obj->model[front + 1];
-        time = HmfModelData[model].unk40;
-        end = Hu3DMotionData[HmfModelData[model].unk02].unk02;
+        time = HmfModelData[model].motionTime;
+        end = Hu3DMotionData[HmfModelData[model].motionNo].unk02;
         switch ((s8)mgResultBoard_FaceCell[i].state) {
             case 1:
                 if (front >= 0) {
@@ -343,8 +343,8 @@ void mgResultBoard_DigitAnimate(omObjData *obj) {
             back = mgResultBoard_DigitCell[j][i].back;
             front = mgResultBoard_DigitCell[j][i].front;
             model = obj->model[front + 1];
-            time = HmfModelData[model].unk40;
-            end = Hu3DMotionData[HmfModelData[model].unk02].unk02;
+            time = HmfModelData[model].motionTime;
+            end = Hu3DMotionData[HmfModelData[model].motionNo].unk02;
             switch ((s8)mgResultBoard_DigitCell[j][i].state) {
                 case 1:
                     if (front >= 0) {

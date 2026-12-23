@@ -369,14 +369,14 @@ void popgunPickoff_StageInit(omObjData *obj) {
     popgunPickoff_BackGroups[1] = popgunPickoff_BillboardCreate(popgunPickoff_SpriteIds[1], 0x1808);
     popgunPickoff_BillboardPosSet(popgunPickoff_BackGroups[1], 0.0f, -70.0f, -400.0f);
     popgunPickoff_BillboardScaleSet(popgunPickoff_BackGroups[1], 3.0f, 3.0f, 1.0f);
-    popgunPickoff_BillboardCenterSet(popgunPickoff_BackGroups[1], backImage->unk04 * 0.5, backImage->unk06, 0.0f);
+    popgunPickoff_BillboardCenterSet(popgunPickoff_BackGroups[1], backImage->width * 0.5, backImage->height, 0.0f);
     popgunPickoff_BillboardModeSet(popgunPickoff_BackGroups[1], 0);
     popgunPickoff_SpriteIds[4] = popgunPickoff_SpriteDataLoad(0x530004);
     popgunPickoff_SpriteIds[5] = popgunPickoff_SpriteDataLoad(0x530005);
     for (i = 0; i < 9; i++) {
         tgt = &popgunPickoff_Targets[i];
-        in.x = tgt->pos.x = (windowPos.v[i][0] - backImage->unk04 * 0.5) * 3.0;
-        in.y = tgt->pos.y = (backImage->unk06 - windowPos.v[i][1]) * 3.0 + -70.0;
+        in.x = tgt->pos.x = (windowPos.v[i][0] - backImage->width * 0.5) * 3.0;
+        in.y = tgt->pos.y = (backImage->height - windowPos.v[i][1]) * 3.0 + -70.0;
         in.z = tgt->pos.z = -400.0f;
         popgunPickoff_ScreenPosGet(&in, &out);
         tgt->screenX = out.x;
@@ -1172,7 +1172,7 @@ s32 popgunPickoff_ShotFire(omObjData *obj, s32 window) {
         return 0;
     }
     shot = &popgunPickoff_Shots[i];
-    popgunPickoff_HookPosGet(obj->model[0], "item_hook", (s16)HmfModelData[obj->model[0]].unk40, &pos);
+    popgunPickoff_HookPosGet(obj->model[0], "item_hook", (s16)HmfModelData[obj->model[0]].motionTime, &pos);
     shot->pos.x = pos.x;
     shot->pos.y = pos.y;
     shot->pos.z = pos.z - 20.0f;
@@ -1314,7 +1314,7 @@ s16 popgunPickoff_SpriteGroupMake(s16 sprite, s16 count) {
 
 // Get one image of a sprite.
 HuSprite_Unk84_Unk00_Struct *popgunPickoff_SpriteImageGet(s16 sprite, s16 index) {
-    return &HuSprResGet(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->images[index];
 }
 
 // Allocate the billboards.

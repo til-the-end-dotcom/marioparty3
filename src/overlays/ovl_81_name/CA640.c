@@ -821,10 +821,10 @@ UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs) {
         matModel->mtx[0] = one;
 
         proc = omAddPrcObj(MBDGuideMain, 0x4000U, 0, 0);
-        guide->unk_04 = proc;
+        guide->process = proc;
         proc->user_data = guide;
 
-        guide->spriteGroup = 0x69;
+        guide->x = 0x69;
 
         mbdBackCamPos.x = zero;
         mbdBackCamPos.y = zero;
@@ -844,19 +844,19 @@ UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs) {
 
         mbdBackViewTrans.x = 240.0f;
         mbdBackViewTrans.y =
-            (f32)guide->spriteGroup * 4.0f + 480.0f;
+            (f32)guide->x * 4.0f + 480.0f;
         mbdBackViewTrans.z = 511.5f;
 
         MBDGuideCameraCreate();
 
         if (yOfs != 0) {
-            y = guide->spriteGroup;
+            y = guide->x;
             y = y + 0x5a + yOfs;
-            guide->amount = HuWinStyledCreate(0x5b, y, 0x11);
+            guide->winId = HuWinStyledCreate(0x5b, y, 0x11);
         } else {
-            y = guide->spriteGroup;
+            y = guide->x;
             y = y + 0x5a + yOfs;
-            guide->amount = HuWinStyledCreate(0x4b, y, 0x10);
+            guide->winId = HuWinStyledCreate(0x4b, y, 0x10);
         }
     }
     return guide;
@@ -866,8 +866,8 @@ UnkMBGuideData *MBDGuideCreate(u32 *unused0, s32 yOfs) {
 void MBDGuideKill(UnkMBGuideData *guide) {
     if (guide != NULL) {
         MBDModelKill(guide->obj);
-        omDelPrcObj(guide->unk_04);
-        HuWinStyledKill(guide->amount);
+        omDelPrcObj(guide->process);
+        HuWinStyledKill(guide->winId);
         HuMemMemoryFreeTemp(guide);
     }
 }
@@ -877,15 +877,15 @@ void MBDGuidePosSet(UnkMBGuideData *guide, s16 y, s16 yOfs) {
     s16 x;
     s16 base;
 
-    guide->spriteGroup = y;
+    guide->x = y;
     mbdBackViewHeight = (y * 4.0f) + 480.0f;
     if ((yOfs) != 0) {
         x = 0x5B;
         base = 0x50;
-        HuWinPosSet(guide->amount, x, guide->spriteGroup + (yOfs + base));
+        HuWinPosSet(guide->winId, x, guide->x + (yOfs + base));
     } else {
         x = 0x4B;
         base = 0x5A;
-        HuWinPosSet(guide->amount, x, guide->spriteGroup + (yOfs + base));
+        HuWinPosSet(guide->winId, x, guide->x + (yOfs + base));
     }
 }

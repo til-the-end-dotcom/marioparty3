@@ -81,10 +81,10 @@ void mariosPuzzleParty_BatchDraw(omObjData *obj) {
     if ((u16)omPauseChk() + omAllPauseF == 0) {
         for (i = 0; i < mariosPuzzleParty_BatchCount; i++, group++) {
             entry = group->entries;
-            anim = HuSprGet(group->group, 0)->unk_84;
-            image = anim->unk00->unk00;
-            h = anim->unk16;
-            w = anim->unk14;
+            anim = HuSprGet(group->group, 0)->res;
+            image = anim->images->pixels;
+            h = anim->height;
+            w = anim->width;
             gDPLoadTextureTile(gfx++, image, G_IM_FMT_RGBA, G_IM_SIZ_16b, w, h, 0, 0, w, h, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
             for (j = 0; j < group->count; j++, entry++) {
                 if (entry->active & 1) {

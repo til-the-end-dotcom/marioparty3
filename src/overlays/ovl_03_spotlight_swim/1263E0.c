@@ -243,7 +243,7 @@ void spotlightSwim_MotionSet(omObjData *obj, u16 motion, s16 attr) {
 // Start part of a motion.
 void spotlightSwim_MotionSetRange(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
     if (motion < 10) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
     }
 }
 

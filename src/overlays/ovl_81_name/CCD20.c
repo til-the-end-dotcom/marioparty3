@@ -429,8 +429,8 @@ static void sMBDBackTileInit(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, tile++) {
-        tile->unk0 = 0;
-        tile->unk2 = -1;
+        tile->usedF = 0;
+        tile->tileNo = -1;
         tile->pixels = HuMemAlloc(0x1800);
         tile->compressedData = NULL;
     }
@@ -444,10 +444,10 @@ static void sMBDBackTileUseReset(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, tile++) {
-        if ((tile->compressedData == NULL) && (tile->unk0 == 0)) {
-            tile->unk2 = -1;
+        if ((tile->compressedData == NULL) && (tile->usedF == 0)) {
+            tile->tileNo = -1;
         }
-        tile->unk0 = 0;
+        tile->usedF = 0;
     }
 }
 
@@ -457,8 +457,8 @@ static void sMBDBackTileClose(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, tile++) {
-        tile->unk0 = 0;
-        tile->unk2 = -1;
+        tile->usedF = 0;
+        tile->tileNo = -1;
 
         if (tile->pixels != NULL) {
             HuMemFree(tile->pixels);
@@ -523,17 +523,17 @@ OverlayBgEntry *sMBDBackTileGet(u16 tileNo) {
     entry = mbdBackTiles;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackTiles); i++, entry++) {
-        if (entry->unk2 == -1) {
+        if (entry->tileNo == -1) {
             slot = entry;
-        } else if (entry->unk2 == tileNo) {
-            entry->unk0 = 1;
+        } else if (entry->tileNo == tileNo) {
+            entry->usedF = 1;
             return entry;
         }
     }
 
     if (slot != NULL) {
-        slot->unk0 = 1;
-        slot->unk2 = tileNo;
+        slot->usedF = 1;
+        slot->tileNo = tileNo;
         slot->romAddr = sMBDBackTileRomGet(tileNo);
         size = sMBDBackTileSizeGet(tileNo);
         slot->compressedSize = size;
@@ -1163,19 +1163,19 @@ void sMBDBoardSprMain(void) {
         for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
             spr = &mbdBackDrawList[i];
 
-            if (!(spr->unk_00 & 1)) {
+            if (!(spr->flags & 1)) {
                 continue;
             }
 
             MBDCamera3Dto2D(&spr->pos, &pos);
 
-            if (spr->unk_01 != 0) {
-                HuSprPosSet(spr->unk_02, 0, (mbdBackSubPixel[0] / (f32)spr->unk_01) + pos.x, (mbdBackSubPixel[1] / (f32)spr->unk_01) + pos.y);
+            if (spr->parallax != 0) {
+                HuSprPosSet(spr->sprGrp, 0, (mbdBackSubPixel[0] / (f32)spr->parallax) + pos.x, (mbdBackSubPixel[1] / (f32)spr->parallax) + pos.y);
             } else {
-                HuSprPosSet(spr->unk_02, 0, pos.x, pos.y);
+                HuSprPosSet(spr->sprGrp, 0, pos.x, pos.y);
             }
             
-            HuSprAlphaSet(spr->unk_02, 0, spr->unk_06);
+            HuSprAlphaSet(spr->sprGrp, 0, spr->tpLvl);
 
             if (spr->vel.x != 0.0f) {
                 maxX = MBDBackMaxXGet();
@@ -1204,9 +1204,9 @@ void sMBDBoardSprMain(void) {
             }
 
             if (mbdBackDrawReq != 0) {
-                HuSprAttrReset(spr->unk_02, 0, 0x8000);
+                HuSprAttrReset(spr->sprGrp, 0, 0x8000);
             } else {
-                HuSprAttrSet(spr->unk_02, 0, 0x8000);
+                HuSprAttrSet(spr->sprGrp, 0, 0x8000);
             }
         }
         HuPrcVSleep();
@@ -1218,7 +1218,7 @@ void MBDBoardSprInit(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
-        mbdBackDrawList[i].unk_00 = 0;
+        mbdBackDrawList[i].flags = 0;
     }
 
     mbdBackDrawNum = 0;
@@ -1236,28 +1236,28 @@ s32 MBDBoardSprCreate(s32 file, Vec *pos) {
 
     for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
         spr = &mbdBackDrawList[i];
-        if (spr->unk_00 & 1) {
+        if (spr->flags & 1) {
             continue;
         }
     
-        spr->unk_00 = 1;
-        spr->unk_06 = 0x100;
-        spr->unk_01 = 0;
+        spr->flags = 1;
+        spr->tpLvl = 0x100;
+        spr->parallax = 0;
     
         HuVecCopy3F(&spr->pos, pos);
         HuVecCopyXYZ(&spr->vel, 0, 0, 0);
     
-        spr->unk_02 = HuSprGrpCreate(1, 0);
+        spr->sprGrp = HuSprGrpCreate(1, 0);
     
         data = DataRead(file);
-        spr->unk_04 = HuSprResRead(data);
+        spr->anim = HuSprResRead(data);
         DataClose(data);
     
-        HuSprResSet(spr->unk_02, 0, spr->unk_04, 0);
-        HuSprAnmModeSet(spr->unk_02, 0, 1);
-        HuSprPriSet(spr->unk_02, 0, 0x8000);
-        HuSprAttrSet(spr->unk_02, 0, 0x9000);
-        HuSprScissorSet(spr->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprResSet(spr->sprGrp, 0, spr->anim, 0);
+        HuSprAnmModeSet(spr->sprGrp, 0, 1);
+        HuSprPriSet(spr->sprGrp, 0, 0x8000);
+        HuSprAttrSet(spr->sprGrp, 0, 0x9000);
+        HuSprScissorSet(spr->sprGrp, 0, 0x10, 0xC, 0x130, 0xE4);
     
         if (mbdBackDrawNum == 0) {
             proc = omAddPrcObj(sMBDBoardSprMain, 0x1001, 0, 0);
@@ -1278,25 +1278,25 @@ s32 MBDBoardSprLinkCreate(s32 sprNo, Vec *pos) {
 
     for (i = 0; i < ARRAY_COUNT(mbdBackDrawList); i++) {
         spr = &mbdBackDrawList[i];
-        if (spr->unk_00 & 1) {
+        if (spr->flags & 1) {
             continue;
         }
 
-        spr->unk_00 = 3;
-        spr->unk_06 = 0x100;
-        spr->unk_01 = 0;
+        spr->flags = 3;
+        spr->tpLvl = 0x100;
+        spr->parallax = 0;
 
         HuVecCopy3F(&spr->pos, pos);
         HuVecCopyXYZ(&spr->vel, 0, 0, 0);
 
-        spr->unk_02 = HuSprGrpCreate(1, 0);
+        spr->sprGrp = HuSprGrpCreate(1, 0);
 
-        HuSprResSet(spr->unk_02, 0,
-                            mbdBackDrawList[sprNo].unk_04, 0);
-        HuSprAnmModeSet(spr->unk_02, 0, 1);
-        HuSprPriSet(spr->unk_02, 0, 0x8000);
-        HuSprAttrSet(spr->unk_02, 0, 0x9000);
-        HuSprScissorSet(spr->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprResSet(spr->sprGrp, 0,
+                            mbdBackDrawList[sprNo].anim, 0);
+        HuSprAnmModeSet(spr->sprGrp, 0, 1);
+        HuSprPriSet(spr->sprGrp, 0, 0x8000);
+        HuSprAttrSet(spr->sprGrp, 0, 0x9000);
+        HuSprScissorSet(spr->sprGrp, 0, 0x10, 0xC, 0x130, 0xE4);
 
         mbdBackDrawNum++;
         return i;
@@ -1308,12 +1308,12 @@ s32 MBDBoardSprLinkCreate(s32 sprNo, Vec *pos) {
 static void sMBDBoardSprKill(s32 sprNo) {
     UnkBoard7* spr = &mbdBackDrawList[sprNo];
 
-    if (spr->unk_00 & 1) {
-        if (!(spr->unk_00 & 2)) {
-            HuSprKill(spr->unk_04);
+    if (spr->flags & 1) {
+        if (!(spr->flags & 2)) {
+            HuSprKill(spr->anim);
         }
-        HuSprGrpKill(spr->unk_02);
-        spr->unk_00 = 0;
+        HuSprGrpKill(spr->sprGrp);
+        spr->flags = 0;
         mbdBackDrawNum--;
         if (mbdBackDrawNum == 0) {
             omDelPrcObj(mbdBackDrawProc);
@@ -1335,17 +1335,17 @@ void MBDBoardSprKillAll(void) {
 
 // Set how much a board sprite moves with the camera.
 void MBDBoardSprParallaxSet(s32 sprNo, s8 divisor) {
-    mbdBackDrawList[sprNo].unk_01 = divisor;
+    mbdBackDrawList[sprNo].parallax = divisor;
 }
 
 // Set a board sprite's transparency.
 void MBDBoardSprTPLvlSet(s32 sprNo, s16 level) {
-    mbdBackDrawList[sprNo].unk_06 = level;
+    mbdBackDrawList[sprNo].tpLvl = level;
 }
 
 // Set a board sprite's color.
 void MBDBoardSprColorSet(s32 sprNo, RGB* color) {
-    HuSprColorSet(mbdBackDrawList[sprNo].unk_02, 0, color->r, color->g, color->b);
+    HuSprColorSet(mbdBackDrawList[sprNo].sprGrp, 0, color->r, color->g, color->b);
 }
 
 // Set a board sprite's drift speed.

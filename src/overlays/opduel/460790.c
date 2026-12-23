@@ -821,7 +821,7 @@ spin:
     MBDMotionSet(opduel_HostModel, -1, 2);
     model = opduel_HostModel->omObj1->model[0];
     // Move the Millennium Star's left eyebrow, then shake its mustache.
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "l_mayu", 0x4C, 0x47);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "l_mayu", 0x4C, 0x47);
     facePart = Hu3DModelObjGroupGet(opduel_HostModel->omObj1->model[0], "l_mayu");
     for (i = 0; i < 30; i += 2) {
         facePart->unk18 = i;
@@ -830,7 +830,7 @@ spin:
     HuParticleFlagSet(opduel_Sparkle, 0, 1);
     HuAudFXPlay(0x174);
     model = opduel_HostModel->omObj1->model[0];
-    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "hige", 0x17, 0x46);
+    Hu3DMotionTrackOff(model, HmfModelData[model].motionNo, "hige", 0x17, 0x46);
     facePart = Hu3DModelObjGroupGet(opduel_HostModel->omObj1->model[0], "hige");
     baseVal = facePart->unk08;
     for (i = 0; i < 30; i += 2) {

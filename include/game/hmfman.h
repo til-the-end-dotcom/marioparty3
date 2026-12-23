@@ -129,15 +129,15 @@ typedef struct {
 } HmfData_Unk88_Entry; // size: 0xB
 
 typedef struct {
-    /* 0x00 */ s8 unk00; // UnkLightData_unk02?
-    /* 0x01 */ s8 unk01;
-    /* 0x02 */ s8 unk02;
-    /* 0x03 */ s8 unk03;
-    /* 0x04 */ s8 unk04;
-    /* 0x05 */ s8 unk05;
-    /* 0x06 */ s8 unk06;
+    /* 0x00 */ s8 r; // UnkLightData_unk02?
+    /* 0x01 */ s8 g;
+    /* 0x02 */ s8 b;
+    /* 0x03 */ s8 stat;
+    /* 0x04 */ s8 dirX;
+    /* 0x05 */ s8 dirY;
+    /* 0x06 */ s8 dirZ;
     /* 0x07 */ char unk07[1];
-    /* 0x08 */ Light unk08[1]; // length unknown
+    /* 0x08 */ Light light[1]; // length unknown
 } HmfData_UnkD0; // Size unknown
 
 typedef struct {
@@ -156,7 +156,7 @@ typedef struct {
     /* 0x1A */ s16 unk1A;
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
+    /* 0x20 */ s16 lightNum;
     /* 0x22 */ char unk22[6];
     /* 0x28 */ s16 unk28;
     /* 0x2A */ s16 unk2A;
@@ -190,7 +190,7 @@ typedef struct {
     /* 0xB4 */ s32 unkB4;
     /* 0xB8 */ char unkB8[4];
     /* 0xBC */ void *unkBC;
-    /* 0xC0 */ void* unkC0; // light data only?
+    /* 0xC0 */ void* lights; // light data only?
     /* 0xC4 */ void *unkC4;
     /* 0xC8 */ u8 *unkC8;
     /* 0xCC */ Gfx ***unkCC;
@@ -231,31 +231,31 @@ typedef struct {
 typedef struct HmfModel {
     /* 0x00 */ s8 unk00;
     /* 0x01 */ u8 unk01;
-    /* 0x02 */ u8 unk02;
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u8 unk06;
+    /* 0x02 */ u8 motionNo;
+    /* 0x03 */ u8 motionAttr;
+    /* 0x04 */ u8 nextMotionNo;
+    /* 0x05 */ u8 nextMotionAttr;
+    /* 0x06 */ u8 layerMotionNo;
     /* 0x07 */ s8 unk07;
     /* 0x08 */ u8 unk08;
     /* 0x09 */ u8 unk09;
     /* 0x0A */ u8 unk0A;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
+    /* 0x0C */ s16 blendLength;
+    /* 0x0E */ s16 blendTime;
     /* 0x10 */ s16 unk10;
     /* 0x12 */ char unk12[2];
     /* 0x14 */ f32 unk14;
-    /* 0x18 */ s32 unk18;
+    /* 0x18 */ s32 attr;
     /* 0x1C */ Vec pos;
     /* 0x28 */ Vec rot;
     /* 0x34 */ Vec scale;
-    /* 0x40 */ f32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
-    /* 0x4C */ f32 unk4C;
+    /* 0x40 */ f32 motionTime;
+    /* 0x44 */ f32 motionSpeed;
+    /* 0x48 */ f32 motionLength;
+    /* 0x4C */ f32 nextMotionTime;
     /* 0x50 */ f32 unk50;
-    /* 0x54 */ f32 unk54;
-    /* 0x58 */ f32 unk58;
+    /* 0x54 */ f32 nextMotionLength;
+    /* 0x58 */ f32 layerMotionTime;
     /* 0x5C */ f32 unk5C;
     /* 0x60 */ f32 unk60;
     /* 0x64 */ HmfData* hmf;

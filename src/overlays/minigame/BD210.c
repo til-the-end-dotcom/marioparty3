@@ -428,8 +428,8 @@ void MgModelObjUpdate(omObjData *obj) {
                 HuAudFXPlay(0);
                 break;
             case 2:
-                time = HmfModelData[model].unk40;
-                motion = HmfModelData[model].unk02;
+                time = HmfModelData[model].motionTime;
+                motion = HmfModelData[model].motionNo;
                 if (Hu3DMotionData[motion].unk02 <= time) {
                     work->state = 3;
                     part = work->parts;

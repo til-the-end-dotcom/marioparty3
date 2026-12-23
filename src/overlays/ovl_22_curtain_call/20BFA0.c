@@ -181,7 +181,7 @@ void curtainCall_MotionSet(omObjData *obj, u16 motion, s16 attr) {
 // Play part of a motion.
 void curtainCall_MotionSetRange(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
     if (motion < 10) {
-        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].motionNo, start, end, attr);
     }
 }
 
@@ -718,7 +718,7 @@ void curtainCall_PlayerOutUpdate(omObjData *obj) {
         if (curtainCall_FirstOut[0] == obj->work[0] || curtainCall_FirstOut[1] == (s8)curtainCall_Round) {
             curtainCall_PlayerMotionSet(obj, 7);
             slot->outMotionStep = 1000;
-        } else if (HmfModelData[lead->obj->model[0]].unk40 == 0.0f && slot->motion != 7) {
+        } else if (HmfModelData[lead->obj->model[0]].motionTime == 0.0f && slot->motion != 7) {
             curtainCall_MotionSet(obj, 7, 2);
             slot->motion = 7;
             slot->outMotionStep = 1000;
@@ -1590,7 +1590,7 @@ void curtainCall_RoundUpdate(void) {
             curtainCall_Phase = 1;
             break;
         case 1:
-            if ((s32)HmfModelData[obj->model[0]].unk40 <= 0) {
+            if ((s32)HmfModelData[obj->model[0]].motionTime <= 0) {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -1664,7 +1664,7 @@ void curtainCall_RoundUpdate(void) {
         case 5:
             curtainCall_QuestionDone();
             Hu3DMotionSpeedSet(obj->model[0], -1.0f);
-            if ((s32)HmfModelData[obj->model[0]].unk40 <= 0) {
+            if ((s32)HmfModelData[obj->model[0]].motionTime <= 0) {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -1727,7 +1727,7 @@ void curtainCall_RoundUpdate(void) {
             }
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            if ((s32)HmfModelData[obj->model[0]].unk40 >= 60) {
+            if ((s32)HmfModelData[obj->model[0]].motionTime >= 60) {
                 Hu3DMotionTimeSet(obj->model[0], 60.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 curtainCall_SoundDone = 0;

@@ -204,7 +204,7 @@ void inst_SceneTurn(omObjData *obj) {
     f32 angle;
     s32 i;
 
-    end = Hu3DMotionData[HmfModelData[obj->model[3]].unk02].unk02 - 25.0f;
+    end = Hu3DMotionData[HmfModelData[obj->model[3]].motionNo].unk02 - 25.0f;
     angle = inst_turnFrame / end * inst_cameraPitch;
     HmfModelData[obj->model[1]].rot.x = angle - 90.0f;
     HmfModelData[obj->model[2]].rot.x = angle;
@@ -424,8 +424,8 @@ s32 inst_SceneAnimDoneCheck(void) {
     f32 frame;
     s16 model = inst_scene.obj->model[0];
 
-    frame = HmfModelData[model].unk40;
-    if (frame >= Hu3DMotionData[HmfModelData[model].unk02].unk02) {
+    frame = HmfModelData[model].motionTime;
+    if (frame >= Hu3DMotionData[HmfModelData[model].motionNo].unk02) {
         return 1;
     }
     return 0;
@@ -459,7 +459,7 @@ extern s32 inst_turnBackFrame;
 
 // Tilt the screen and frame back.
 void inst_SceneTurnBack(omObjData *obj) {
-    f32 len = Hu3DMotionData[HmfModelData[obj->model[3]].unk02].unk02 - 25.0f;
+    f32 len = Hu3DMotionData[HmfModelData[obj->model[3]].motionNo].unk02 - 25.0f;
     f32 angle = inst_cameraPitch - inst_turnBackFrame / len * inst_cameraPitch;
 
     HmfModelData[obj->model[1]].rot.x = angle - 90.0f;
@@ -473,7 +473,7 @@ void inst_SceneTurnBack(omObjData *obj) {
 
 // Returns 1 when the scene model's animation is at its first frame.
 s32 inst_SceneAnimAtStartCheck(void) {
-    if (HmfModelData[inst_scene.obj->model[0]].unk40 == 0.0f) {
+    if (HmfModelData[inst_scene.obj->model[0]].motionTime == 0.0f) {
         return 1;
     }
     return 0;
@@ -494,7 +494,7 @@ void inst_SceneSkipIntro(omObjData *obj) {
     f32 end;
     s32 i;
 
-    end = Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02;
+    end = Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02;
     Hu3DMotionAttrChange(obj->model[0], 1, 0);
     Hu3DModelAttrChange(obj->model[0], 4, 0);
     Hu3DMotionTimeSet(obj->model[0], end);

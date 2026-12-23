@@ -67,7 +67,7 @@ s16 mgmode_PictureCreate(void) {
     for (i = 0; i < ARRAY_COUNT(mgmode_PictureBuffers); i++) {
         mgmode_PictureBuffers[i] = HuMemAllocTag(0x6000, 0x7918);
     }
-    mgmode_PictureImageBackup = HuSprGet(espData[sprGrp].unk04, 0)->unk_84->unk00->unk00;
+    mgmode_PictureImageBackup = HuSprGet(espData[sprGrp].unk04, 0)->res->images->pixels;
     mgmode_PictureBufferNo = 0;
     espDispOff(sprGrp);
     return sprGrp;
@@ -88,7 +88,7 @@ void mgmode_PictureLoad(s16 fileNo) {
     HuMemMemoryFreePerm(workBuffer);
     DataClose(imageData);
     DataClose(decodeData);
-    HuSprGet(espData[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
+    HuSprGet(espData[mgmode_PictureSpr].unk04, 0)->res->images->pixels =
         mgmode_PictureBuffers[mgmode_PictureBufferNo];
     mgmode_PictureBufferNo++;
     if (mgmode_PictureBufferNo >= ARRAY_COUNT(mgmode_PictureBuffers)) {
@@ -102,7 +102,7 @@ void mgmode_PictureKill(void) {
     s16 i;
 
     if (mgmode_PictureData != -1) {
-        HuSprGet(espData[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
+        HuSprGet(espData[mgmode_PictureSpr].unk04, 0)->res->images->pixels =
             mgmode_PictureImageBackup;
         espKill(mgmode_PictureSpr);
         HuSprKill(mgmode_PictureData);

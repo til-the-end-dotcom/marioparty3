@@ -258,8 +258,8 @@ void mgResultDuel_UpdateBankBurst(omObjData *obj) {
 
     scale = 0.9f;
     Hu3DModelScaleSet(obj->model[1], scale, scale, scale);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
-    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[1]].unk02);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].motionNo, 0, 30, 2);
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[1]].motionNo);
     HuAudFXPlay(0x20F);
     for (i = 0; i < 4; i++) {
         Hu3DModelScaleSet(obj->model[1], 0.9f, 0.9f - sindf(i * 22.5f) * 0.24f, 0.9f);
@@ -272,8 +272,8 @@ void mgResultDuel_UpdateBankBurst(omObjData *obj) {
     }
     Hu3DModelScaleSet(obj->model[1], 0.9f, 0.9f, 0.9f);
     HuAudFXPlay(0x20D);
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
-    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[3]].unk02);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 30, 2);
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[3]].motionNo);
     Hu3DMotionSpeedSet(obj->model[1], 2.0f);
     mgResultDuel_StartWinnerReady(mgResultDuel_WinSide);
     mgResultDuel_StartCoins(mgResultDuel_PrizeCoins, mgResultDuel_WinSide);
@@ -296,16 +296,16 @@ void mgResultDuel_StartBankSettle(void) {
 
 // Plays the bank back to rest.
 void mgResultDuel_UpdateBankSettle(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].motionNo, 0, 30, 0);
     Hu3DMotionAttrChange(obj->model[1], 2, 0);
     Hu3DMotionAttrChange(obj->model[1], 4, 4);
-    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[3]].unk02);
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[3]].motionNo);
     Hu3DMotionSpeedSet(obj->model[1], 1.0f);
-    while (HmfModelData[obj->model[1]].unk40 > 0.0f) {
+    while (HmfModelData[obj->model[1]].motionTime > 0.0f) {
         HuPrcVSleep();
     }
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
-    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[4]].unk02);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].motionNo, 0, 30, 2);
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[4]].motionNo);
     mgResultDuel_BankState = (void (*)(void))mgResultDuel_BankIdle;
 }
 
@@ -335,7 +335,7 @@ void mgResultDuel_UpdateBankCounter(omObjData *obj) {
 
 // Puts the counter texture on the bank's motions at the current value.
 void mgResultDuel_SetBankCounter(omObjData *obj, s32 motion) {
-    Hu3DMotionTrackOff(obj->model[1], HmfModelData[obj->model[1]].unk02, mgResultDuel_BellName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(obj->model[1], HmfModelData[obj->model[1]].motionNo, mgResultDuel_BellName, 0x4C, 0x46);
     if ((s16)motion >= 0) {
         Hu3DMotionTrackOff(obj->model[1], (s16)motion, mgResultDuel_BellName, 0x4C, 0x46);
     }

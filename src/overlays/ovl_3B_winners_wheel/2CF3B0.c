@@ -257,13 +257,13 @@ void winnersWheel_SwitchUpdate(omObjData *obj) {
     WwSwitchWork *work = obj->data;
 
     if (work->flags & 1) {
-        if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
             work->flags &= ~1;
             winnersWheel_SwitchRelease();
         }
     }
     if (work->flags & 2) {
-        if (HmfModelData[obj->model[0]].unk40 <= 0.0f) {
+        if (HmfModelData[obj->model[0]].motionTime <= 0.0f) {
             work->flags &= ~2;
             if (work->pressKind != 0) {
                 winnersWheel_SwitchSink();
@@ -624,7 +624,7 @@ void winnersWheel_CharaUpdate(omObjData *obj) {
     omSetSca(obj, work->scale, work->scale, work->scale);
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
     if (work->flags & 1) {
-        if (Hu3DMotionData[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
+        if (Hu3DMotionData[HmfModelData[obj->model[0]].motionNo].unk02 <= HmfModelData[obj->model[0]].motionTime) {
             Hu3DMotionAttrChange(obj->model[0], 4, 4);
             if (work->pressKind != 0) {
                 work->flags |= 2;
@@ -633,8 +633,8 @@ void winnersWheel_CharaUpdate(omObjData *obj) {
         }
     }
     if (work->flags & 2) {
-        if (HmfModelData[obj->model[0]].unk40 <= 0.0f) {
-            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+        if (HmfModelData[obj->model[0]].motionTime <= 0.0f) {
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].motionNo, 0, 30, 2);
             work->flags &= ~2;
         }
     }
@@ -647,7 +647,7 @@ void winnersWheel_CharaPress(s32 press) {
 
     work->flags |= 1;
     work->pressKind = press;
-    Hu3DMotionShiftSet(winnersWheel_CharaObj->model[0], HmfModelData[winnersWheel_CharaObj->motion[1]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_CharaObj->model[0], HmfModelData[winnersWheel_CharaObj->motion[1]].motionNo, 0, 10, 0);
     Hu3DMotionAttrChange(winnersWheel_CharaObj->model[0], 4, 0);
     HuAudFXPlay(0x4C9);
     winnersWheel_SwitchPress(press);
@@ -657,7 +657,7 @@ void winnersWheel_CharaPress(s32 press) {
 void winnersWheel_CharaCheer(void) {
     u8 chr = GwPlayer[winnersWheel_PlayerNo].chr;
 
-    Hu3DMotionShiftSet(winnersWheel_CharaObj->model[0], HmfModelData[winnersWheel_CharaObj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_CharaObj->model[0], HmfModelData[winnersWheel_CharaObj->motion[2]].motionNo, 0, 10, 0);
     HuCharTexAnimStart(winnersWheel_CharaObj->model[0], 1, winnersWheel_ChrFaceIds[chr * 2], winnersWheel_ChrFaceHappy);
     CharVoicePlay((winnersWheel_ChrModelDirs[chr] << 16) | 0x2F);
 }
@@ -668,7 +668,7 @@ extern s16 winnersWheel_ChrFaceSad;
 void winnersWheel_CharaSulk(void) {
     u8 chr = GwPlayer[winnersWheel_PlayerNo].chr;
 
-    Hu3DMotionShiftSet(winnersWheel_CharaObj->model[0], HmfModelData[winnersWheel_CharaObj->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_CharaObj->model[0], HmfModelData[winnersWheel_CharaObj->motion[3]].motionNo, 0, 10, 0);
     HuCharTexAnimStart(winnersWheel_CharaObj->model[0], 1, winnersWheel_ChrFaceIds[chr * 2], winnersWheel_ChrFaceSad);
 }
 
@@ -838,24 +838,24 @@ void winnersWheel_PiranhaUpdate(void) {
 
 // Play the plants' first motion.
 void winnersWheel_PiranhasIdle(void) {
-    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[0]->model[0], HmfModelData[winnersWheel_PiranhaObjs[0]->motion[0]].unk02, 0, 10, 0);
-    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[1]->model[0], HmfModelData[winnersWheel_PiranhaObjs[1]->motion[0]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[0]->model[0], HmfModelData[winnersWheel_PiranhaObjs[0]->motion[0]].motionNo, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[1]->model[0], HmfModelData[winnersWheel_PiranhaObjs[1]->motion[0]].motionNo, 0, 10, 0);
     Hu3DMotionAttrChange(winnersWheel_PiranhaObjs[0]->model[0], 2, 2);
     Hu3DMotionAttrChange(winnersWheel_PiranhaObjs[1]->model[0], 2, 2);
 }
 
 // Play the plants' motion for a prize.
 void winnersWheel_PiranhasCheer(void) {
-    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[0]->model[0], HmfModelData[winnersWheel_PiranhaObjs[0]->motion[2]].unk02, 0, 10, 0);
-    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[1]->model[0], HmfModelData[winnersWheel_PiranhaObjs[1]->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[0]->model[0], HmfModelData[winnersWheel_PiranhaObjs[0]->motion[2]].motionNo, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[1]->model[0], HmfModelData[winnersWheel_PiranhaObjs[1]->motion[2]].motionNo, 0, 10, 0);
     Hu3DMotionAttrChange(winnersWheel_PiranhaObjs[0]->model[0], 2, 2);
     Hu3DMotionAttrChange(winnersWheel_PiranhaObjs[1]->model[0], 2, 2);
 }
 
 // Play the plants' motion for Baby Bowser.
 void winnersWheel_PiranhasLaugh(void) {
-    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[0]->model[0], HmfModelData[winnersWheel_PiranhaObjs[0]->motion[3]].unk02, 0, 10, 0);
-    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[1]->model[0], HmfModelData[winnersWheel_PiranhaObjs[1]->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[0]->model[0], HmfModelData[winnersWheel_PiranhaObjs[0]->motion[3]].motionNo, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[1]->model[0], HmfModelData[winnersWheel_PiranhaObjs[1]->motion[3]].motionNo, 0, 10, 0);
 }
 
 // Create the 18 lights around the wheel.
@@ -1020,7 +1020,7 @@ void winnersWheel_IntroProc(void) {
         HuPrcVSleep();
     }
     for (i = 0; i < 2; i++) {
-        Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[i]->model[0], HmfModelData[winnersWheel_PiranhaObjs[i]->motion[4]].unk02, 0, 10, 0);
+        Hu3DMotionShiftSet(winnersWheel_PiranhaObjs[i]->model[0], HmfModelData[winnersWheel_PiranhaObjs[i]->motion[4]].motionNo, 0, 10, 0);
         Hu3DMotionAttrChange(winnersWheel_PiranhaObjs[i]->model[0], 2, 2);
     }
     winnersWheel_SwitchRise();
@@ -1493,7 +1493,7 @@ void winnersWheel_BowserJumpProc(void) {
     }
     HuAudFXPlay(0x4CF);
     MgFlowStateNext();
-    Hu3DMotionShiftSet(winnersWheel_BowserObj->model[0], HmfModelData[winnersWheel_BowserObj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(winnersWheel_BowserObj->model[0], HmfModelData[winnersWheel_BowserObj->motion[2]].motionNo, 0, 10, 0);
     Hu3DMotionAttrChange(winnersWheel_BowserObj->model[0], 2, 2);
     omDelPrcObj(NULL);
 }

@@ -2850,7 +2850,7 @@ void duel02_BoardResume(void) {
     MBDStart(1);
 }
 
-// Turn the screw part ("neji") of the bank in the middle of the map by duel02_SpinSpeed degrees a
+// Turn the screw part ("neji") of the bank by duel02_SpinSpeed degrees a
 // frame.
 void duel02_BankObjMain(void) {
     f32 angle = 0.0f;
@@ -2877,7 +2877,7 @@ void duel02_BankCoinUpdate(void) {
     Hu3DModelObjGroupGet(duel02_BankMapModel->omObj1->model[0], duel02_BankTexName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
-// Create the bank's object in the middle of the map.
+// Create the bank's object.
 void duel02_BankObjCreate(void) {
     Object *obj = MBDModelCreate(0x34, (s32)duel02_CoinModelFiles);
 
@@ -4125,7 +4125,7 @@ void duel02_TurnStartPartnerCheck(void) {
     }
 }
 
-// Passing the middle of the map: lower its counter by one. At 0 it opens, names a prize of 20, 30
+// Passing the bank: lower its counter by one. At 0 it opens, names a prize of 20, 30
 // or 40 (by turn), moves the other player and starts a minigame.
 void duel02_BankEventExec(void) {
     Vec pos;

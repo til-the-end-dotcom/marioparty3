@@ -77,18 +77,22 @@ void MBWinComWaitSet(s32 frames) {
     sMBWinComWaitNextSet(frames);
 }
 
+// Return the computer player's message wait set by MBWinComWaitSet. Boards read it at choices.
 s32 MBWinComWaitGet(void) {
     return mbWinComWaitSetting;
 }
 
+// Set the wait the computer player uses for its next button press. MBWinComWaitSet calls it.
 static void sMBWinComWaitNextSet(s32 frames) {
     mbWinComWait = frames;
 }
 
+// Wait for one player, or the computer for them, to answer a message window.
 void MBWinInputWait(s32 winId, s32 playerNo) {
     sMBWinInputExec(winId, playerNo, 0);
 }
 
+// Like MBWinInputWait, but also stop once the window has flag 0x200.
 void MBWinInputTextWait(s32 winId, s32 playerNo) {
     sMBWinInputExec(winId, playerNo, 1);
 }
@@ -143,10 +147,12 @@ static void sMBWinInputExec(s32 winId, s32 playerNo, s32 textF) {
     HuWinComKeyReset();
 }
 
+// Wait for either of two players to answer a message window. Not called by any C code.
 void MBWinPairInputWait(s32 winId, s32 playerNo1, s32 playerNo2) {
     sMBWinPairInputExec(winId, playerNo1, playerNo2, 0);
 }
 
+// Like MBWinPairInputWait, but also stop once the window has flag 0x200. Not called by any C code.
 void MBWinPairInputTextWait(s32 winId, s32 playerNo1, s32 playerNo2) {
     sMBWinPairInputExec(winId, playerNo1, playerNo2, 1);
 }
@@ -200,10 +206,13 @@ static void sMBWinPairInputExec(s32 winId, s32 playerNo1, s32 playerNo2, s32 tex
     HuWinComKeyReset();
 }
 
+// Wait for any human player to answer a message window.
 void MBWinAnyInputWait(s32 winId) {
     sMBWinAnyInputExec(winId, 0);
 }
 
+// Like MBWinAnyInputWait, but also stop once the window has flag 0x200. Used by the star map view
+// and the last five turns scene.
 void MBWinAnyInputTextWait(s32 winId) {
     sMBWinAnyInputExec(winId, 1);
 }
@@ -571,6 +580,7 @@ void MBGuideFaceCreate(Object *object, s16 variant, s16 chr, s32 dataNum) {
 void func_800EF068_shared_board(void) {
 }
 
+// Replace a guide's face animation with the given data. Used during guide scenes.
 void MBGuideFaceSet(Object* object, s32 dataNum) {
     HuAnimDataRelease(object->omObj1->work[0]);
     object->omObj1->work[0] = HuSprAnimDataLoad(dataNum);
@@ -619,10 +629,12 @@ s32 MBPlayerRandGet(s32 notCurrentF) {
     return i;
 }
 
+// Return the message number as given. The pause menu passes its message numbers through here.
 s32 MBPauseMesNumGet(s32 mesNo) {
     return mesNo;
 }
 
+// Draw a number of up to two digits into two sprites starting at memberNo. Used for the turn count.
 static void sMBPauseNumSprSet(MBSprSet* sprite, s16 memberNo, s16 num, s16 x, u16 y) {
     u8 digit;
     void* data;
@@ -650,6 +662,8 @@ static void sMBPauseNumSprSet(MBSprSet* sprite, s16 memberNo, s16 num, s16 x, u1
     DataClose(data);
 }
 
+// Create the sprites at the top of the pause menu: the game length picture, the current and total
+// turns and the board picture.
 static MBSprSet* MBPauseTurnNumCreate(void) {
     MBSprSet* sprite;
     void* data2;
@@ -691,6 +705,7 @@ static MBSprSet* MBPauseTurnNumCreate(void) {
     return sprite;
 }
 
+// Remove the sprites made by MBPauseTurnNumCreate when the first pause page is left.
 static void sMBPauseTurnNumKill(MBSprSet* sprite) {
     MBSprSetKill(sprite);
 }
@@ -724,6 +739,7 @@ static s16 MBPauseMainScrExec(s32 padNo) {
     return ret;
 }
 
+// Hop the guide sideways to x over 14 frames. The options page uses it to bring it in and out.
 static void sMBPauseGuideMove(MBGuide* guide, s16 x) {
     s32 i;
     Object* object;
@@ -743,16 +759,19 @@ static void sMBPauseGuideMove(MBGuide* guide, s16 x) {
     MBGuidePosSet(guide, x, 8);
 }
 
+// Show another message in the guide's window.
 static void MBPauseDlgMesSet(s16 winId, s32 mesNo) {
     HuWinMesClear(winId);
     HuWinMesSet(winId, MBPauseMesNumGet(mesNo), -1, -1);
 }
 
+// Show one of the pause menu's help messages in a small window.
 static void MBPauseHelpMesSet(s32 winId, s16 helpNo) {
     HuWinMesClear(winId);
     HuWinMesSet(winId, mbPauseHelpMesTbl[helpNo], -2, -2);
 }
 
+// Create a help window, sized to fit the longer of the first two help messages, and show one.
 static s32 MBPauseHelpMesCreate(s16 helpNo, s16 x, s16 y) {
     s16 size0[2];
     s16 size1[2];
@@ -778,6 +797,8 @@ static s32 MBPauseHelpMesCreate(s16 helpNo, s16 x, s16 y) {
     return winId;
 }
 
+// Process: whenever the cursor moves, update the guide's message (and current setting) and the help
+// window. MBPauseMesCreate starts it.
 static void MBPauseMesMain(void) {
     MBPauseMesWork *work;
     s32 *mes;
@@ -922,6 +943,7 @@ static Process* MBPauseMesCreate(s32* mesList, s32 helpF, s16 winId) {
     return proc;
 }
 
+// Close the help windows, if any, and end the message process when the options page is left.
 static void sMBPauseMesKill(Process* proc) {
     if (mbPauseMesHelpF != 0) {
         HuWinKill(D_8010555A_shared_board);
@@ -930,6 +952,7 @@ static void sMBPauseMesKill(Process* proc) {
     omDelPrcObj(proc);
 }
 
+// Create a window sized to a message, centered at height y, and show the message in it.
 static s16 MBPauseQuitMesCreate(s32 mesNo, s16 y) {
     s16 size[2];
     s16 winId;
@@ -940,6 +963,8 @@ static s16 MBPauseQuitMesCreate(s32 mesNo, s16 y) {
     return winId;
 }
 
+// Combine the stat of all windows with attribute 0x40; 1 if playMode has bit 2 set. While it is not
+// 0 the options page does not open the controller page.
 static s16 sMBPauseWinStatGet(void) {
     s16 flags;
     s16 idx;
@@ -1006,6 +1031,8 @@ static void sMBPauseOptionSprSet(MBSprSet *icons, s32 optionNo) {
 }
 
 
+// Run the options page of the pause menu: eight icons for the controllers, game settings and quit.
+// Returns the next page.
 static s32 MBPauseOptionExec(s32 padNo) {
     void *data;
     Process *mesProc;
@@ -1248,6 +1275,7 @@ static s32 MBPauseOptionExec(s32 padNo) {
     return ret;
 }
 
+// Ask whether to quit the game and remember a yes. Returns to the options page.
 static s32 MBPauseQuitWinExec(s32 padNo) {
     Process* mesProc;
     s16 winId;
@@ -1290,6 +1318,7 @@ static s32 sMBPausePadHumanCheck(s16 padNo) {
     return 0;
 }
 
+// Give a player another controller, swapping with whoever had it; 4 or more makes it a computer.
 static void sMBPausePadSwap(GW_PLAYER* target, s16 padNo) {
     GW_PLAYER* player;
     s32 i;
@@ -1312,6 +1341,7 @@ static void sMBPausePadSwap(GW_PLAYER* target, s16 padNo) {
     }
 }
 
+// Return the next connected controller in direction dir that no human player uses, or 4 (computer).
 static s32 sMBPausePadNextGet(GW_PLAYER *target, s16 dir) {
     s32 count;
     s32 padNo;
@@ -1353,16 +1383,19 @@ static s32 sMBPausePadNextGet(GW_PLAYER *target, s16 dir) {
     return 4;
 }
 
+// Turn the flashing of the controller page's cursor arrows on or off.
 static void sMBPausePadFlashSet(s16 onF) {
     mbPausePadFlashF = onF;
 }
 
+// Move the cursor and its two arrows next to a player's panel on the controller page.
 static void sMBPausePadCursorPosSet(MBSprSet* cursor, s16 playerNo) {
     HuSprPosSet(cursor->spriteGroup, 0, (mbPausePadCursorX[playerNo] - 55), (mbPausePadCursorY[playerNo] - 8));
     HuSprPosSet(cursor->spriteGroup, 1, (mbPausePadCursorX[playerNo] + 50), mbPausePadCursorY[playerNo]);
     HuSprPosSet(cursor->spriteGroup, 2, (mbPausePadCursorX[playerNo] - 50), mbPausePadCursorY[playerNo]);
 }
 
+// Process: pulse the color of the two cursor arrows while flashing is on, else hide them.
 static void sMBPausePadFlashMain(void) {
     f32 angle;
     s32 green;
@@ -1628,6 +1661,7 @@ static s32 MBPausePadCfgExec(s32 padNo) {
     return 4;
 }
 
+// Run one pause menu page (1 first page, 2 controllers, 4 options, 9 quit) and return the next one.
 static s16 MBPauseModeExec(s16 pageNo, s32 padNo) {
     switch (pageNo) {
     case 1:
@@ -1643,6 +1677,7 @@ static s16 MBPauseModeExec(s16 pageNo, s32 padNo) {
     }
 }
 
+// Process: dim the screen and run pause menu pages until one returns 0.
 static void MBPauseMain(void) {
     MBSprSet* back;
     s16 pageNo;
@@ -1689,6 +1724,8 @@ static void MBPauseMain(void) {
     omDelPrcObj(NULL);
 }
 
+// Pause the board: run the pause menu for the controller that asked, wait for it to close and, if
+// the player chose to quit, leave the game.
 void MBPauseCreate(s32 padNo) {
     Process* parent;
     Process* proc;

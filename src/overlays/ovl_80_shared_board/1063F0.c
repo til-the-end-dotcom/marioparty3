@@ -39,6 +39,7 @@ static void sMBScissorWipeOutProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start the process that does the scissor wipe out.
 void MBScissorWipeOut(void) {
     omAddPrcObj(sMBScissorWipeOutProc, 0x1002, 0, 0);
 }
@@ -59,6 +60,7 @@ static void sMBScissorWipeInProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start the process that does the scissor wipe in.
 void MBScissorWipeIn(void) {
     omAddPrcObj(sMBScissorWipeInProc, 0x1002, 0, 0);
 }

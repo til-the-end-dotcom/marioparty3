@@ -128,6 +128,7 @@ GW_PLAYER *MBPlayerGet(s32 playerNo) {
     return &GwPlayer[playerNo];
 }
 
+// Return TRUE if it is this player's turn. Not called by any C code.
 s32 MBPlayerCurrentCheck(s16 playerNo) {
     if (playerNo == GwSystem.current_player_index) {
         return TRUE;
@@ -213,6 +214,7 @@ void MBPlayerMotionShiftSet(s32 playerNo, s16 motionNo, s16 start, s16 blendTime
     }
 }
 
+// Set a computer player's difficulty. The pause menu's controller page calls it.
 void MBPlayerComLevelSet(s32 playerNo, u8 level) {
     MBPlayerGet(playerNo)->cpu_difficulty = D_80101630_shared_board[level];
 }
@@ -259,6 +261,7 @@ void MBPlayerModelCreate(s16 playerNo, u32 *motionList, s32 tableNo) {
     proc->user_data = player;
 }
 
+// Create a player's model with a list of motions. Not called by any C code.
 void MBPlayerModelMotCreate(s16 playerNo, u32 *motionList) {
     MBPlayerModelCreate(playerNo, motionList, 0);
 }
@@ -270,6 +273,7 @@ void MBPlayerModelDefaultCreate(s16 playerNo) {
     MBPlayerModelCreate(playerNo, mbCharMotTbl[player->chr], 0);
 }
 
+// Create a player's model with no motion list. Not called by any C code.
 void MBPlayerModelNoMotCreate(s16 playerNo) {
     // remnants of a debug build or the below function was changed to take a playerNo
     GW_PLAYER *player = MBPlayerGet(playerNo);
@@ -277,6 +281,7 @@ void MBPlayerModelNoMotCreate(s16 playerNo) {
     MBPlayerModelCreate(playerNo, 0, 0);
 }
 
+// Return the table entry (14 to 21) for a player's character. Not called by any C code.
 u8 MBPlayerModelIdGet(s16 playerNo) {
     return mbPlayerModelTbl[MBPlayerGet(playerNo)->chr];
 }

@@ -17,6 +17,8 @@ typedef struct UnkProcess {
 
 extern s32 mbWinComWaitTbl[];
 
+// Copy a space's position to out; playerNo is not used. The player placing and moving functions
+// call it.
 void MBMasuPosGet(s16 playerNo, s16 spaceIdx, Vec* out) {
     SpaceData* space = MBMasuGet(spaceIdx);
 
@@ -25,6 +27,7 @@ void MBMasuPosGet(s16 playerNo, s16 spaceIdx, Vec* out) {
     out->z = space->coords.z;
 }
 
+// Put a player's model on a space. Used when a board starts and when players swap places.
 void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx) {
     MBMasuPosGet(playerNo, spaceIdx, &GwPlayer[playerNo].player_obj->coords);
 }
@@ -48,12 +51,14 @@ void MBModelDirMasuSet(Object* model, s16 masuNo) {
     MBVecDirGet(&model->coords, &MBMasuGet(masuNo)->coords, &model->rot);
 }
 
+// Set a vector to (0, 0, 1), the forward direction. Callers turn models toward it.
 void MBVecForwardSet(Vec* out) {
     out->x = 0.0f;
     out->y = 0.0f;
     out->z = 1.0f;
 }
 
+// Turn a player's model to face forward. Called by the main turn loop and the tutorial board.
 void MBPlayerForwardSet(s16 playerNo) {
     MBVecForwardSet(&MBPlayerGet(playerNo)->player_obj->rot);
 }
@@ -136,6 +141,7 @@ void MBPlayerMasuColorSet(s16 playerNo, s16 spaceType) {
     player->color = newColor;
 }
 
+// Return the stars of all players added together. Not called by any C code.
 s16 MBTotalStarGet(void) {
     s32 starTotal = 0;
     s32 i;
@@ -153,6 +159,7 @@ s16 MBRandCheck100(s8 percent) {
     return (randByte * 99 >> 8) < chance;
 }
 
+// Return the turns left, counting the current one. The computer player's decision trees use it.
 s16 MBTurnRemain(void) {
     GW_SYSTEM *system = &GwSystem;
 
@@ -342,6 +349,8 @@ Process* MBPosStepCreate(Vec* from, Vec* to, Vec* out, f32 speed) {
 }
 
 
+// Process: move a point toward a target by a fixed step each frame and end after the step taken
+// from within one step of it. MBPosStepEndCreate starts it.
 static void sMBPosStepEndProc(void) {
     UnkVecStruct2* work = HuPrcCurrentGet()->user_data;
     f32 speed = work->speed;
@@ -414,6 +423,7 @@ void MBMoveMasuSet(s16 playerNo, s16 link, s16 idx) {
 }
 
 
+// Set the link and space a player moves to next; -1 keeps the old value. Board events use it.
 void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
 
@@ -425,6 +435,7 @@ void MBMoveNextMasuSet(s16 playerNo, s16 link, s16 idx) {
     }
 }
 
+// Set the link and space behind a player; -1 keeps the old value. Board events use it.
 void MBMoveBackMasuSet(s16 playerNo, s16 link, s16 idx) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
 

@@ -309,6 +309,7 @@ static void MBStatusNumUpdate(s32 playerIndex) {
     }
 }
 
+// Hide every sprite of all four status boxes. Not called by any C code.
 void MBStatusAllSprHide(void) {
     s32 i, j;
 
@@ -448,6 +449,7 @@ static void MBStatusMain(omObjData *obj) {
     }
 }
 
+// Add the character picture to a player's status box when the box is created.
 static void MBStatusCharSprCreate(s32 playerIndex) {
     s16 sprGrp;
 
@@ -459,6 +461,7 @@ static void MBStatusCharSprCreate(s32 playerIndex) {
     HuSprPosSet(sprGrp, 1, mbStatusSprPosTbl[1][0], mbStatusSprPosTbl[1][1]);
 }
 
+// Add the two icons to a player's status box; also used when the box leaves the item list.
 static void MBStatusIconSprCreate(s32 playerNo) {
     s32 i;
     s16 sprGrp = mbStatusData[playerNo].sprGrp;
@@ -475,6 +478,7 @@ static void MBStatusIconSprCreate(s32 playerNo) {
     }
 }
 
+// Add the five digit sprites to a player's status box and mark both counts to be redrawn.
 static void MBStatusNumSprCreate(s32 playerNo) {
     BoardStatus *status = &mbStatusData[playerNo];
     s16 sprGrp;
@@ -501,6 +505,7 @@ static void MBStatusNumSprCreate(s32 playerNo) {
     DataClose(data);
 }
 
+// Create a status box's sprite group and add its background.
 static void MBStatusBackSprCreate(s32 playerNo) {
     BoardStatus *status = &mbStatusData[playerNo];
     s16 sprGrp = HuSprGrpCreate(0xE, 2);
@@ -512,6 +517,7 @@ static void MBStatusBackSprCreate(s32 playerNo) {
     HuSprPosSet(sprGrp, 0, 0, 0);
 }
 
+// Add the rank sprite to a status box and mark it to be redrawn.
 static void MBStatusRankSprCreate(s32 playerNo) {
     BoardStatus *status = &mbStatusData[playerNo];
     s16 sprGrp;
@@ -526,6 +532,7 @@ static void MBStatusRankSprCreate(s32 playerNo) {
     HuSprPosSet(sprGrp, 0xA, mbStatusSprPosTbl[10][0], mbStatusSprPosTbl[10][1]);
 }
 
+// Add the computer player mark to a status box; hidden for a human.
 static void MBStatusComSprCreate(s32 playerNo) {
     s16 sprGrp;
 
@@ -540,6 +547,7 @@ static void MBStatusComSprCreate(s32 playerNo) {
     }
 }
 
+// Add the small item icons to a status box from the player's items; empty slots are hidden.
 static void MBStatusItemIconSprCreate(s32 playerNo) {
     s32 sprGrp = mbStatusData[playerNo].sprGrp;
     s16 posNo;
@@ -609,6 +617,7 @@ static void MBStatusAnimCreate(void) {
     }
 }
 
+// Free the pictures shared by the status boxes when the boxes are removed.
 static void MBStatusAnimKill(void) {
     s32 i;
     s16 *anims = mbStatusSprResNo;
@@ -630,6 +639,7 @@ static void MBStatusAnimKill(void) {
     }
 }
 
+// Create one player's status box with all its sprites.
 static void sMBStatusCreate(s32 playerNo) {
     BoardStatus *status = &mbStatusData[playerNo];
     s32 i;
@@ -686,6 +696,7 @@ void MBStatusInit(void) {
     }
 }
 
+// Remove one player's status box, its pictures and any running effect objects.
 static void sMBStatusKill(s32 playerNo) {
     BoardStatus *status = &mbStatusData[playerNo];
     s32 i;
@@ -716,6 +727,7 @@ static void sMBStatusKill(s32 playerNo) {
     }
 }
 
+// Remove all status boxes and the VS picture. Called by MBExit and before some scenes.
 void MBStatusClose(void) {
     s32 i;
 
@@ -738,14 +750,17 @@ void MBStatusColorSet(u32 playerNo, s32 color) {
     }
 }
 
+// Return the color last set on a player's status box.
 s32 MBStatusColorGet(s32 playerNo) {
     return mbStatusData[playerNo].spaceType;
 }
 
+// Store a rank to override the one a status box shows. Not called by any C code.
 void MBStatusRankSet(s32 playerNo, s32 rank) {
     mbStatusData[playerNo].rankOverride = rank;
 }
 
+// Put a player's status box at a screen position and stop any move.
 void MBStatusPosSet(s32 playerIndex, s16 x, s16 y) {
     BoardStatus *status;
 
@@ -759,11 +774,13 @@ void MBStatusPosSet(s32 playerIndex, s16 x, s16 y) {
     HuSprPosSet(status->sprGrp, 0, x + ITEMS_POS_OFFSET_X, y + ITEMS_POS_OFFSET_Y);
 }
 
+// Put a player's status box in its place in the given layout. Used to show the turn order.
 void MBStatusDispSideSet(s32 playerNo, s32 layout) {
     s32 index = (layout * 4) + playerNo;
     MBStatusPosSet(playerNo, PlayerBoardStatusRootPosition[index][0], PlayerBoardStatusRootPosition[index][1]);
 }
 
+// Put a player's status box at one of the eight standard positions. Not called by any C code.
 void MBStatusSideSet(s32 playerNo, s32 posNo) {
     MBStatusPosSet(playerNo, PlayerBoardStatusRootPosition[posNo][0], PlayerBoardStatusRootPosition[posNo][1]);
 }
@@ -1032,6 +1049,7 @@ s32 MBStatusMgTypeGet(void) {
     return 2;
 }
 
+// Create the VS picture, at size 0, unless it already exists. Used before minigames.
 void MBVsSprCreate(void) {
     void *data;
 
@@ -1054,6 +1072,7 @@ void MBVsSprCreate(void) {
     }
 }
 
+// Like MBVsSprCreate with a given position. Not called by any C code.
 void MBVsSprCreateY(f32 x, f32 y) {
     void *data;
 
@@ -1075,6 +1094,7 @@ void MBVsSprCreateY(f32 x, f32 y) {
     }
 }
 
+// Remove the VS picture if it exists.
 void MBVsSprKill(void) {
     if (mbVsSprGrp != -1) {
         HuSprGrpKill(mbVsSprGrp);
@@ -1188,6 +1208,8 @@ static void sMBCoinTakeMain(omObjData *obj) {
     obj->scale.z += 2.0f;
 }
 
+// Count a player's coins up or down on the status box; soundF picks whether it makes sound. If a
+// count is already running, the coins are added at once.
 void MBCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 soundF) {
     if (coinAmount != 0) {
         if (mbCoinTakeObj[playerIndex] != NULL) {
@@ -1211,10 +1233,12 @@ void MBCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 soundF) {
     }
 }
 
+// Give or take coins with the counting effect and sound.
 void MBCoinTakeCreate(s32 playerNo, s32 coinAmount) {
     MBCoinTakeCreateSound(playerNo, coinAmount, 1);
 }
 
+// Return TRUE while a player's coin count effect is running. Not called by any C code.
 s32 MBCoinTakeCheck(s32 playerNo) {
     if (mbCoinTakeObj[playerNo]) {
         return TRUE;
@@ -1223,6 +1247,7 @@ s32 MBCoinTakeCheck(s32 playerNo) {
     }
 }
 
+// Return TRUE unless the status boxes are hidden. The pause menu uses it to restore them.
 s32 MBStatusHideCheck(void) {
     if (mbStatusData->uiVisible & 1) {
         return FALSE;
@@ -1249,6 +1274,7 @@ void MBStatusShowAll(void) {
     }
 }
 
+// Set the player that status box moves 23 and 24 act on (-1 for none). The Koopa scene uses it.
 void MBStatusDuelRivalSet(s32 playerNo) {
     mbStatusPairNo2 = playerNo;
 }
@@ -1281,19 +1307,24 @@ void MBStatusDuelClose(void) {
     mbStatusPairNo2 = -1;
 }
 
+// Set the two players of the Chance Time trade, used by moves 22 and 23.
 void MBStatusDuelPlayerSet(s32 playerNo1, s32 playerNo2) {
     mbStatusPairNo1 = playerNo1;
     mbStatusPairNo2 = playerNo2;
 }
 
+// Start status box move 22, which moves the first player of the Chance Time trade.
 void func_800F5F60_shared_board(void) {
     MBStatusDispMoveSet(0x16);
 }
 
+// Start status box move 23, which moves the second player of the Chance Time trade.
 void func_800F5F7C_shared_board(void) {
     MBStatusDispMoveSet(0x17);
 }
 
+// Load a player's item pictures and place them, on screen if screenPosF is set, else inside the
+// box. With no items a placeholder picture is used.
 static void MBStatusItemSprCreate(s32 playerNo, s32 screenPosF) {
     BoardStatus *status = &mbStatusData[playerNo];
     s16 sprGrp = status->sprGrp;
@@ -1368,6 +1399,7 @@ static void MBStatusItemSprCreate(s32 playerNo, s32 screenPosF) {
     }
 }
 
+// Redraw a player's small item icons after the items change (CUR_PLAYER for the current one).
 void MBStatusItemIconSprReinit(s32 playerNo) {
     if (playerNo == CUR_PLAYER) {
         playerNo = GwSystem.current_player_index;
@@ -1375,6 +1407,8 @@ void MBStatusItemIconSprReinit(s32 playerNo) {
     MBStatusItemIconSprCreate(playerNo);
 }
 
+// Rebuild a player's item pictures: free them and create them again from the current items.
+// Despite the name it does not just delete them.
 void MBStatusItemSprKill(s32 playerIndex) {
     BoardStatus *status;
     s32 i;
@@ -1447,6 +1481,7 @@ void MBStatusItemDispSet(s32 playerNo, s32 dispF) {
     }
 }
 
+// Switch all four status boxes between the normal face and the item list.
 void MBStatusItemDispSetAll(s32 dispF) {
     s32 i;
 
@@ -1455,10 +1490,12 @@ void MBStatusItemDispSetAll(s32 dispF) {
     }
 }
 
+// Return whether a player's status box shows the item list.
 s32 MBStatusItemDispGet(s32 playerNo) {
     return mbStatusData[playerNo].uiUpdatePaused;
 }
 
+// Get the position of one sprite in a sprite group.
 void MBStatusSprPosGet(s16 sprGrp, s16 memberNo, f32 *x, f32 *y) {
     HuSprite *sprite = HuSprGrpData[sprGrp]->members[memberNo];
 
@@ -1466,6 +1503,7 @@ void MBStatusSprPosGet(s16 sprGrp, s16 memberNo, f32 *x, f32 *y) {
     *y = sprite->posY;
 }
 
+// Move a player's item picture by an offset.
 void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY) {
     f32 x;
     f32 y;
@@ -1478,46 +1516,57 @@ void MBStatusItemOfsApply(s32 playerNo, s32 itemNo, f32 ofsX, f32 ofsY) {
     HuSprPosSet(sprGrp, itemNo + 2, x, y);
 }
 
+// Get the position of a player's item picture.
 void MBStatusItemSprPosGet(s32 playerNo, s32 itemNo, f32 *x, f32 *y) {
     MBStatusSprPosGet(mbStatusData[playerNo].sprGrp, (itemNo + 2), x, y);
 }
 
+// Set the position of a player's item picture.
 void MBStatusItemPosSet(s32 playerNo, s32 itemNo, s16 x, s16 y) {
     HuSprPosSet(mbStatusData[playerNo].sprGrp, (itemNo + 2), x, y);
 }
 
+// Set the transparency level of a player's item picture.
 void MBStatusItemTPLvlSet(s32 playerNo, s32 itemNo, s16 tpLvl) {
     HuSprAlphaSet(mbStatusData[playerNo].sprGrp, (itemNo + 2), tpLvl);
 }
 
+// Set the rotation of a player's item picture.
 void MBStatusItemRotSet(s32 playerNo, s32 itemNo, f32 angle) {
     HuSprZRotSet(mbStatusData[playerNo].sprGrp, (itemNo + 2), angle);
 }
 
+// Set the scale of a player's item picture.
 void MBStatusItemScaleSet(s32 playerNo, s32 itemNo, f32 xScale, f32 yScale) {
     HuSprScaleSet(mbStatusData[playerNo].sprGrp, itemNo + 2, xScale, yScale);
 }
 
+// Set the draw priority of a player's item picture.
 void MBStatusItemPriSet(s32 playerNo, s32 itemNo, u16 priority) {
     HuSprPriSet(mbStatusData[playerNo].sprGrp, itemNo + 2, priority);
 }
 
+// Set attribute bits on a player's item picture.
 void MBStatusItemAttrSet(s32 playerNo, s32 itemNo, u16 attr) {
     HuSprAttrSet(mbStatusData[playerNo].sprGrp, itemNo + 2, attr);
 }
 
+// Clear attribute bits on a player's item picture. Not called by any C code.
 void MBStatusItemAttrReset(s32 playerNo, s32 itemNo, u16 attr) {
     HuSprAttrReset(mbStatusData[playerNo].sprGrp, itemNo + 2, attr);
 }
 
+// Set the type field of a sprite group. Used by the status box squash and grow effects.
 void func_800F6A88_shared_board(s16 sprGrp, u16 value) {
     HuSprGrpData[sprGrp]->type = value;
 }
 
+// Clear a sprite's picture pointer before the picture is freed.
 void MBStatusSprBmpClear(s16 sprGrp, s16 memberNo) {
     HuSprGrpData[sprGrp]->members[memberNo]->res = NULL;
 }
 
+// Scale the sprites of a player's status box, for the squash and grow effects.
 void MBStatusScaleSet(s32 playerNo, f32 xScale, f32 yScale) {
     BoardStatus *status = &mbStatusData[playerNo];
     s32 i;
@@ -1659,6 +1708,7 @@ void MBStatusItemIconHide(void) {
     mbStatusItemIconDispF = 0;
 }
 
+// Set the two players of a duel, read by status box move 27.
 void MBStatusVsPlayerSet(s32 playerNo1, s32 playerNo2) {
     mbStatusVsPlayerNo1 = playerNo1;
     mbStatusVsPlayerNo2 = playerNo2;

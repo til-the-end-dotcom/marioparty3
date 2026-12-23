@@ -109,12 +109,14 @@ s32 mbItemMasuKoopaMesTbl[] = {
     0x00003C18, 0x00003C19, 0x00003C1A
 };
 
+// Object: bob the two models of the item space's host up and down during the visit.
 static void sMBItemMasuFloatMain(omObjData *obj) {
     mbItemMasuModel->coords.y = -sindf(obj->rot.x) * 3.0f;
     mbItemMasuObj->coords.y = -sindf(obj->rot.x) * 3.0f;
     obj->rot.x += 3.0f;
 }
 
+// Object: spin the model of the item being handed over.
 static void sMBItemMasuSpinMain(omObjData *obj) {
     mbItemMasuSpinAngle += 20.0f;
     if (mbItemMasuSpinAngle >= 360.0f) {
@@ -381,6 +383,7 @@ static void sMBItemMasuToadNone(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C08);
 }
 
+// Toad's result: give three random items.
 static void sMBItemMasuToadThree(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C09);
     sMBItemMasuItemPick();
@@ -398,6 +401,7 @@ static void sMBItemMasuToadKeys(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C0A);
 }
 
+// Toad's result: give one rare item.
 static void sMBItemMasuToadRare(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C0C);
     sMBItemMasuRarePick();
@@ -405,6 +409,7 @@ static void sMBItemMasuToadRare(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C0A);
 }
 
+// Toad's result: give two random items.
 static void sMBItemMasuToadTwo(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C12);
     sMBItemMasuItemPick();
@@ -413,6 +418,7 @@ static void sMBItemMasuToadTwo(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C0A);
 }
 
+// Toad's result: give three mushrooms.
 static void sMBItemMasuToadMushrooms(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C13);
     mbItemMasuGiveTbl[0] =
@@ -422,6 +428,7 @@ static void sMBItemMasuToadMushrooms(void) {
     MBDlgWinExec(CHAR_TOAD, 0x3C0A);
 }
 
+// Baby Bowser's result: give one item.
 static void sMBItemMasuKoopaOne(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1C);
     sMBItemMasuKoopaPick();
@@ -430,6 +437,7 @@ static void sMBItemMasuKoopaOne(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1D);
 }
 
+// Baby Bowser's result: give two items.
 static void sMBItemMasuKoopaTwo(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1E);
     sMBItemMasuKoopaPick();
@@ -438,6 +446,7 @@ static void sMBItemMasuKoopaTwo(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1D);
 }
 
+// Baby Bowser's result: give three items.
 static void sMBItemMasuKoopaThree(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1F);
     sMBItemMasuKoopaPick();
@@ -465,6 +474,7 @@ static void sMBItemMasuKoopaWarp(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1D);
 }
 
+// Baby Bowser's result: only a message, no item.
 static void sMBItemMasuKoopaNone(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1B);
 }
@@ -628,11 +638,13 @@ static void sMBItemMasuProc(void) {
     MBModelKill(mbItemMasuObj);
 }
 
+// Run Toad's item space visit. Called by the main turn loop.
 void MBItemMasuToadExec(void) {
     mbItemMasuToadF = 1;
     sMBItemMasuProc();
 }
 
+// Run Baby Bowser's item space visit. Called by the main turn loop.
 void MBItemMasuKoopaExec(void) {
     mbItemMasuToadF = 0;
     sMBItemMasuProc();

@@ -66,6 +66,7 @@ MBVibrateWork* MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 s
     return work;
 }
 
+// Stop a controller vibration process and free its work memory. NULL is ignored.
 void MBPlayerVibrateObjKill(MBVibrateWork* work) {
     if (work != NULL) {
         omDelPrcObj(work->proc);

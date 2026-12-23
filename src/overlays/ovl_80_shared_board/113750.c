@@ -104,6 +104,7 @@ static void sMBMapScrollArrowMain(omObjData* obj) {
     }
 }
 
+// Create the four direction arrows of the map view, hidden, and the object that animates them.
 static MBSprSet* sMBMapScrollArrowCreate(void) {
     MBSprSet* arrows;
     s32 i;
@@ -130,6 +131,7 @@ static MBSprSet* sMBMapScrollArrowCreate(void) {
     return arrows;
 }
 
+// Remove the map view's arrows and their object.
 static void sMBMapScrollArrowKill(MBSprSet* arrows) {
     omDelObj(mbMapArrowObj);
     MBSprSetKill(arrows);
@@ -215,10 +217,12 @@ void MBPlayerMapModelReset(void) {
     }
 }
 
+// Swap in the player models used for viewing the map.
 static void sMBMapScrollStart(void) {
     MBPlayerMapModelSet();
 }
 
+// Swap the normal player models back and show the status boxes again.
 static void sMBMapScrollEnd(void) {
     MBPlayerMapModelReset();
     MBStatusShowAll();

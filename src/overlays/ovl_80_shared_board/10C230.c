@@ -400,6 +400,8 @@ void MBOvlCall(s32 id, s16 event, u16 stat) {
     }
 }
 
+// Set up the board when a game starts: unless board flag 1 is set, list the overlays around the
+// opening; then reset the saved state.
 void MBOvlCallInit(void) {
     D_800CD2A0_main.unk_02 = 1;
     mbovlhisidx = 0;
@@ -420,6 +422,8 @@ void MBOvlCallInit(void) {
     mbOvlExitF = 0;
 }
 
+// Go to the next overlay on the list. With the list empty, go back to the current board, or leave
+// the game if MBOvlBoardEnd was called.
 void MBOvlCallExec(void) {
     omOvlHisData *entry;
 
@@ -443,10 +447,12 @@ void MBOvlCallExec(void) {
     omOvlReturnEx(1);
 }
 
+// Make MBOvlCallExec leave the game, not return to the board, once its list is empty.
 void MBOvlBoardEnd(void) {
     D_800CD2A0_main.unk_02 = 0;
 }
 
+// Return 1 if MBOvlCallExec came here from its overlay list, 0 if it reloaded the board.
 s16 MBOvlReturnCheck(void) {
     return D_800D4190_main.stat;
 }
@@ -472,6 +478,7 @@ void MBDiceLowFlagApply(void) {
     }
 }
 
+// Return the main turn loop's current mode. Not called by any C code.
 s32 MBGameModeGet(void) {
     return mbGameMode;
 }
@@ -492,6 +499,8 @@ void sMBPlayerVoiceProc(void) {
     }
 }
 
+// Set up everything a board needs: background, spaces, map, player models, status boxes and more.
+// Each board's object setup calls it.
 void MBObjectSetup(s32 backNo, s16 masuFileNo, s32 mapArg, s32 unused) {
     Process *proc;
     UnkOvl81_1 *data;
@@ -593,14 +602,17 @@ void MBExit(void) {
     MBHelpBoardKill();
 }
 
+// Set the board's event for happening spaces. Each board calls it at setup.
 void MBHatenaFuncSet(void (*func)(void)) {
     mbHatenaFunc = func;
 }
 
+// Set a board's cleanup function that MBExit calls first. Boards use it for their status marks.
 void MBExitHookSet(void (*func)(void)) {
     D_80101B64_shared_board = func;
 }
 
+// Set a board's second cleanup function for MBExit. Boards use it for the Millennium Star.
 void MBKinokoEffKillHookSet(void (*func)()) {
     mbKinokoEffKillHook = func;
 }
@@ -765,18 +777,23 @@ void MBCameraFocusModeSet(s16 modeNo) {
     mbCameraFocusMode = modeNo;
 }
 
+// Return what the camera is following (see sMBCameraFocusProc).
 s16 MBCameraFocusModeGet(void) {
     return mbCameraFocusMode;
 }
 
+// Copy the fixed point the camera looks at in focus mode 2.
 void MBCameraFocusStaticPosSet(Vec *pos) {
     mbCameraFocusStaticPos = *pos;
 }
 
+// Set the point the camera follows in focus mode 4.
 void MBCameraFocusVecSet(Vec *pos) {
     mbCameraFocusVec = pos;
 }
 
+// Process: each frame aim the camera by the focus mode: 1 current player, 2 fixed point, 4 followed
+// point, 3 stay. Started by MBStart.
 static void sMBCameraFocusProc(void) {
     Vec2f pos;
 
@@ -800,6 +817,8 @@ static void sMBCameraFocusProc(void) {
     }
 }
 
+// Pass the turn to the next player. After the fourth, count up the turn (at most 99); a used Wacky
+// Watch sets it to five turns from the end instead.
 static void MBNextPlayerTurn(void) {
     GW_SYSTEM *system = &GwSystem;
 
@@ -914,6 +933,7 @@ static void sMBExitProc(void) {
     }
 }
 
+// Play the sound for a player passing over a space of the given kind.
 static void sMBMasuPassSoundPlay(s16 spaceType) {
     switch (--spaceType) {
         case 13:
@@ -935,6 +955,7 @@ static void sMBMasuPassSoundPlay(s16 spaceType) {
     }
 }
 
+// Play the sound for a player stopping on a space of the given kind.
 static void sMBMasuStopSoundPlay(s16 spaceType) {
     switch (--spaceType) {
         case 3:
@@ -1089,6 +1110,7 @@ static void MBSubSeqStopProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Object: bob the battle minigame's Goomba up and down.
 static void MBBattleKuriboObjMain(omObjData *obj) {
     mbBattleKuriboMdl->coords.y = sindf(obj->rot.x) * 3.0f;
     mbBattleKuriboUpperMdl->coords.y = sindf(obj->rot.x) * 3.0f;
@@ -1244,6 +1266,7 @@ static s32 sMBKettouChoiceExec(u8 *enabledF) {
     return i;
 }
 
+// Raise the battle minigame's Goomba out of view and delete it.
 static void MBBattleKuriboEnd(void) {
     omDelObj(mbBattleKuriboObj);
 
@@ -2157,6 +2180,8 @@ static void MBBlockMasuUpdate(void) {
     }
 }
 
+// Show the button help windows at the bottom of the board screen; one is left out after an item was
+// used.
 void MBHelpBoardCreate(void) {
     s32 posY = 0xA0;
 
@@ -2177,6 +2202,7 @@ void MBHelpBoardCreate(void) {
     }
 }
 
+// Close the button help windows made by MBHelpBoardCreate.
 void MBHelpBoardKill(void) {
     if (D_80101E60_shared_board != NULL) {
         MBHelpWinKill(D_80101E60_shared_board);
@@ -2196,18 +2222,22 @@ void MBHelpBoardKill(void) {
     }
 }
 
+// Set game mode 10 and close the help windows. Used by the Warp Block.
 void MBGameModeWarpSet(void) {
     mbGameMode = 0xA;
     D_800D1380_main = 8;
     MBHelpBoardKill();
 }
 
+// Set game mode 12, whose turn loop step shows the duel result. Used by the Dueling Glove.
 void MBGameModeKettouSet(void) {
     mbGameMode = 0xC;
     D_800D1380_main = 8;
     MBHelpBoardKill();
 }
 
+// Set game mode 13 (coin prize) and ask to leave the board with exit flag 2. Used by the Lucky
+// Charm.
 void MBGameModeLuckyCharmSet(void) {
     mbGameMode = 0xD;
     mbExitReq = 2;
@@ -2216,12 +2246,14 @@ void MBGameModeLuckyCharmSet(void) {
     MBHelpBoardKill();
 }
 
+// Set game mode 11 and ask to leave the board for overlay 0x52. Used by the Magic Lamp.
 void MBGameModeMajinLampSet(void) {
     mbGameMode = 0xB;
     MBHelpBoardKill();
     MBExitOvlSet(0x52, 0, 0xB);
 }
 
+// Set game mode 15 and close the help windows. Used by the boards' Lucky Lamp events.
 void MBGameModeStarYokeSet(void) {
     mbGameMode = 0xF;
     D_800D1380_main = 0xB;
@@ -2229,6 +2261,7 @@ void MBGameModeStarYokeSet(void) {
     MBHelpBoardKill();
 }
 
+// Set game mode 14 and close the help windows. Used by the boards' Bowser Phone events.
 void MBGameModeKoopaPhoneSet(void) {
     mbGameMode = 0xE;
     D_800D1380_main = 3;
@@ -3578,6 +3611,8 @@ void MBStart(u32 startNo) {
     }
 }
 
+// Ask to leave the board with exit flag 0x40 and have the board loaded again. Not called by any C
+// code.
 void func_800FF75C_shared_board(s16 wipeType) {
     D_800CD2A0_main.unk_02 = 1;
     mbExitReq = 0x40;
@@ -3585,6 +3620,7 @@ void func_800FF75C_shared_board(s16 wipeType) {
     mbExitMusFadeF = 0;
 }
 
+// Set the kind of fade used when the board next fades in. Not called by any C code.
 void MBExitWipeSet(s32 wipeType) {
     mbReturnWipeType = wipeType;
 }
@@ -3598,14 +3634,17 @@ void MBExitOvlDataSet(s32 ovlId, s32 event, s32 wipeType, s32 fadeF) {
     mbExitMusFadeF = fadeF;
 }
 
+// Ask to leave the board and call another overlay, with a wipe of the given kind.
 void MBExitOvlSet(s32 ovlId, s16 event, s16 wipeType) {
     MBExitOvlDataSet(ovlId, event, wipeType, 0);
 }
 
+// Let the board's exit process leave even with no exit flag set. The argument is not used.
 void MBExitReqSet(s32 unused) {
     omSysExitReq = 1;
 }
 
+// Ask to leave the board for good, with the given wipe and music fade. Not called by any C code.
 void func_800FF800_shared_board(s16 wipeType, s16 fadeF) {
     mbExitReq = 0x10;
     D_800D1380_main = wipeType;
@@ -3613,6 +3652,7 @@ void func_800FF800_shared_board(s16 wipeType, s16 fadeF) {
     MBOvlBoardEnd();
 }
 
+// Return the exit flags, -1 while no exit has been asked for.
 s16 MBExitTypeGet(void) {
     return mbExitReq;
 }

@@ -5142,7 +5142,7 @@ void MBDPartnerFrontReturnExec(s32);
 void MBDPlayerMotionSet(s32, s32, s32);
 void MBDMoveNextMasuSet(s32, s32, s32);
 
-// Choose the way on from a junction, depending on which space the player came from.
+// At a junction, ask the player which way to go, unless they came from space 0x12.
 void duel05_JunctionEventExec0(void) {
     GW_PLAYER *player;
     s32 win;
@@ -5189,7 +5189,7 @@ void MBDPartnerFrontReturnExec(s32);
 void MBDPlayerMotionSet(s32, s32, s32);
 void MBDMoveNextMasuSet(s32, s32, s32);
 
-// Choose the way on from a junction, depending on which space the player came from.
+// At a junction, ask the player which way to go, unless they came from space 0x1C.
 void duel05_JunctionEventExec1(void) {
     GW_PLAYER *player;
     s32 win;
@@ -5324,7 +5324,7 @@ void duel05_LinkRule5(void) {
     }
 }
 
-// Path rule: set the space after next when walking forward.
+// Path rule: set the space after next when walking forward, or with no steps left.
 void duel05_LinkRule6(void) {
     GW_PLAYER *player;
 

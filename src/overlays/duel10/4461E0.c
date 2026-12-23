@@ -426,7 +426,8 @@ void duel10_GameStart(void) {
     omOvlGotoEx(0x5A, 0, 0x4190U);
 }
 
-// Set up the board and place both players for a new game.
+// Set up the board and place both players for a new game. This map also presets the players'
+// characters, controllers and coins.
 void duel10_GameInit(void) {
     s8 link;
     s8 idx;

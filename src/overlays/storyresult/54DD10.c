@@ -1,116 +1,66 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "storyResult.h"
 
-typedef struct StoryResultPos {
-    s16 x;
-    s16 y;
-} StoryResultPos;
-
-typedef struct StoryResultEnt {
-    /* 0x00 */ StoryResultPos pos;
-    /* 0x04 */ s16 spr;
-    /* 0x06 */ s16 maxAlpha;
-    /* 0x08 */ s16 state;
-    /* 0x0A */ s16 unkA;
-} StoryResultEnt; /* size = 0xC */
-
-typedef struct StoryResultArg {
-    /* 0x00 */ s16 mode;
-    /* 0x02 */ s16 player;
-    /* 0x04 */ s16 state;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 x;
-    /* 0x0A */ s16 y;
-} StoryResultArg;
-
-typedef struct StoryResultWork {
-    /* 0x000 */ StoryResultArg *arg;
-    /* 0x004 */ StoryResultEnt ent[0x18];
-    /* 0x124 */ s16 player;
-    /* 0x126 */ s16 win[6];
-    /* 0x132 */ s16 winFlag[6];
-    /* 0x13E */ s16 grp;
-    /* 0x140 */ s16 spr[4];
-    /* 0x148 */ s16 grp2;
-    /* 0x14A */ s16 spr2;
-    /* 0x14C */ s16 fade2;
-} StoryResultWork;
-
-typedef struct StoryResultSprDef {
-    s32 id;
-    StoryResultPos pos;
-} StoryResultSprDef;
-
-typedef struct StoryResultWinDef {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} StoryResultWinDef;
-
-extern u8 D_8010A924_storyresult[];
-extern StoryResultSprDef D_8010A9E4_storyresult[15];
-extern s32 D_8010AA5C_storyresult[];
-extern s32 D_8010AA78_storyresult[];
-extern s32 D_8010AA90_storyresult[];
-extern s32 D_8010AAA8_storyresult[];
-extern s32 D_8010AAB8_storyresult[];
-extern u8 D_8010AAD4_storyresult[];
-extern u8 D_8010AAE0_storyresult[];
-extern u8 D_8010AAEC_storyresult[][3];
-extern StoryResultWinDef D_8010AB04_storyresult[];
+extern u8 storyResult_StageKindList[];
+extern StoryResultSprDef storyResult_SprDefList[15];
+extern s32 storyResult_MarkSprList[];
+extern s32 storyResult_CharSprList[];
+extern s32 storyResult_CharNameMesList[];
+extern s32 storyResult_DifficultyMesList[];
+extern s32 storyResult_OverallGradeMesList[];
+extern u8 storyResult_ColorCycleList[];
+extern u8 storyResult_ColorCycleList2[];
+extern u8 storyResult_GradeColorList[][3];
+extern StoryResultWinDef storyResult_WinDefList[];
 extern s16 D_800D6B62_main;
 
-void func_801085E8_storyresult(s16, s16, s16, s16, s16, s16);
-void func_80108D34_storyresult(s16, StoryResultWork *);
-s16 func_8010A370_storyresult(s16);
+void storyResult_SprMemberSet(s16, s16, s16, s16, s16, s16);
+void storyResult_ChartPageShow(s16, StoryResultWork *);
+s16 storyResult_OverallGradeGet(s16);
 void HuWinMesTPLvlSet(s16, s16);
 
-void func_801060D0_storyresult(Vec *);
-Process *func_8010818C_storyresult(s16 *, s16);
-extern u16 D_8010A910_storyresult;
-extern s16 D_8010A912_storyresult;
-extern s16 D_8010A914_storyresult;
-extern Vec D_8010AB9C_storyresult[];
-extern s16 D_8010AC28_storyresult;
-extern s16 D_8010AC2A_storyresult;
-extern s32 D_8010A920_storyresult;
+void storyResult_CameraSet(Vec *);
+Process *storyResult_RecordProcCreate(s16 *, s16);
+extern u16 storyResult_ExitTimer;
+extern s16 storyResult_BackBoardF;
+extern s16 storyResult_ExitSoundType;
+extern Vec storyResult_CameraDefList[];
+extern s16 storyResult_ExitWipeTime;
+extern s16 storyResult_ExitWipeType;
+extern s32 storyResult_RandSeed;
 
-static void func_80106190_storyresult(void);
+static void storyResult_CameraApply(void);
 
-extern u8 D_8010AB90_storyresult[];
+extern u8 storyResult_BonusGradeList[];
 
-s16 func_80108AC0_storyresult(s32, s32, u8 *);
-
-typedef struct StoryResultPrcData {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 state;
-} StoryResultPrcData;
+s16 storyResult_GradeTallyShowFor(s32, s32, u8 *);
 
 s16 MgStoryRankTotalGet(s16);
 void MgStoryNextAskProc(void);
 extern s16 D_800EBAF0_minigame;
 
-void func_80106754_storyresult(void);
-void func_8010822C_storyresult(void);
-extern Vec D_8010AC0C_storyresult;
-extern f32 D_8010A918_storyresult;
-extern s16 D_8010ABE2_storyresult;
-extern f32 D_8010AC24_storyresult;
-extern f32 D_8010AC2C_storyresult;
+void storyResult_CameraProc(void);
+void storyResult_RecordScreenProc(void);
+extern Vec storyResult_CameraRot;
+extern f32 storyResult_CameraFov;
+extern s16 storyResult_ExitType;
+extern f32 storyResult_CameraNear;
+extern f32 storyResult_CameraFar;
 extern u16 omovlstat;
 void MgStoryNextGoto(void);
-void func_80105C30_storyresult(omObjData *);
-void func_80106C84_storyresult(void);
-s16 func_80106E48_storyresult(void);
-void func_80107204_storyresult(void);
-void func_801083A4_storyresult(void);
+void storyResult_ExitWatch(omObjData *);
+void storyResult_MgSetupInit(void);
+s16 storyResult_StageWonCheck(void);
+void storyResult_StageResultProc(void);
+void storyResult_DebugScreenProc(void);
 
-void func_801059A0_storyresult(void) {
+// Set up the camera and lights, then start the screen that was asked for.
+void storyResult_OvlEntry(void) {
     omInitObjMan(51, 25);
     switch (omovlevtno) {
         case 0:
-            if (func_80106E48_storyresult() == 0) {
+            if (storyResult_StageWonCheck() == 0) {
                 return;
             }
             break;
@@ -123,18 +73,18 @@ void func_801059A0_storyresult(void) {
     HmfSprInit(25);
     HuWinInit();
     D_800CD280_main = 0;
-    D_8010AC24_storyresult = 80.0f;
-    D_8010AC2C_storyresult = 6000.0f;
-    D_8010A918_storyresult = 58.0f;
+    storyResult_CameraNear = 80.0f;
+    storyResult_CameraFar = 6000.0f;
+    storyResult_CameraFov = 58.0f;
     Hu3DCamSetPerspective(0, 58.0f, 80.0f, 6000.0f);
-    D_8010AC0C_storyresult.x = 0.0f;
-    D_8010AC0C_storyresult.y = 0.0f;
-    D_8010AC0C_storyresult.z = 0.0f;
+    storyResult_CameraRot.x = 0.0f;
+    storyResult_CameraRot.y = 0.0f;
+    storyResult_CameraRot.z = 0.0f;
     CRot.x = 0.0f;
     CRot.y = 0.0f;
     CRot.z = 0.0f;
-    func_80106190_storyresult();
-    omAddObj(10000, 0, 0, -1, func_80105C30_storyresult);
+    storyResult_CameraApply();
+    omAddObj(10000, 0, 0, -1, storyResult_ExitWatch);
     HmfLightMaxSet(3);
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightDirSet(2, 0.0f, 0.0f, 100.0f);
@@ -142,44 +92,45 @@ void func_801059A0_storyresult(void) {
     HmfLightDirSet(3, 0.0f, 100.0f, 0.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     Hu3DBGColorSet(0x10, 0x10, 0xF0);
-    omPrcSetStatBit(omAddPrcObj(func_80106754_storyresult, 0x1100, 0x400, 0), 0xA0);
-    D_8010ABE2_storyresult = 0;
-    func_80106C84_storyresult();
+    omPrcSetStatBit(omAddPrcObj(storyResult_CameraProc, 0x1100, 0x400, 0), 0xA0);
+    storyResult_ExitType = 0;
+    storyResult_MgSetupInit();
     switch (omovlevtno) {
         case 0:
             if (omovlstat & 0x4000) {
-                omAddPrcObj(func_80107204_storyresult, 0x3F00, 0x1000, 0);
+                omAddPrcObj(storyResult_StageResultProc, 0x3F00, 0x1000, 0);
             }
             break;
         case 1:
-            omAddPrcObj(func_8010822C_storyresult, 0x3F00, 0x1000, 0);
+            omAddPrcObj(storyResult_RecordScreenProc, 0x3F00, 0x1000, 0);
             break;
         case 2:
             break;
         case 3:
-            omAddPrcObj(func_801083A4_storyresult, 0x3F00, 0x1000, 0);
+            omAddPrcObj(storyResult_DebugScreenProc, 0x3F00, 0x1000, 0);
             break;
     }
     WipeColorSet(0, 0, 0);
-    D_8010AC2A_storyresult = 2;
-    D_8010AC28_storyresult = 20;
+    storyResult_ExitWipeType = 2;
+    storyResult_ExitWipeTime = 20;
 }
 
-void func_80105CF8_storyresult(omObjData *);
+void storyResult_ExitUpdate(omObjData *);
 
-void func_80105C30_storyresult(omObjData *obj) {
-    if (D_8010A910_storyresult == 0) {
+// Wait for an exit request, then fade the screen and music out.
+void storyResult_ExitWatch(omObjData *obj) {
+    if (storyResult_ExitTimer == 0) {
         if (D_800D530C_main != 0) {
             goto wipe;
         }
-    } else if (D_8010A910_storyresult != 1) {
-        D_8010A910_storyresult--;
+    } else if (storyResult_ExitTimer != 1) {
+        storyResult_ExitTimer--;
     } else {
     wipe:
-        if (D_8010AC2A_storyresult >= 0) {
-            WipeCreateOut(D_8010AC2A_storyresult, D_8010AC28_storyresult);
+        if (storyResult_ExitWipeType >= 0) {
+            WipeCreateOut(storyResult_ExitWipeType, storyResult_ExitWipeTime);
         }
-        switch (D_8010A914_storyresult) {
+        switch (storyResult_ExitSoundType) {
             case 1:
                 HuAudSeqFadeOut(30);
                 break;
@@ -187,61 +138,50 @@ void func_80105C30_storyresult(omObjData *obj) {
                 HuAudSeqFadeOut(81);
                 break;
         }
-        obj->func = func_80105CF8_storyresult;
+        obj->func = storyResult_ExitUpdate;
     }
 }
 
-extern s16 D_8010AC30_storyresult;
-extern s16 D_8010AC32_storyresult;
+extern s16 storyResult_NextEvent;
+extern s16 storyResult_NextOvl;
 
-void func_80105CF8_storyresult(omObjData *obj) {
+// When the fade is over, clean up and go to the next overlay.
+void storyResult_ExitUpdate(omObjData *obj) {
     s32 stat;
 
     if (WipeStatGet() != 0) {
         return;
     }
-    if (D_8010A912_storyresult != 0) {
+    if (storyResult_BackBoardF != 0) {
         MBDBackKill();
         MBDBackClose();
     }
     HuWinAllKill();
     stat = 20;
-    switch (D_8010ABE2_storyresult) {
+    switch (storyResult_ExitType) {
         case 0:
         default:
             omOvlReturnEx(1);
             break;
         case 2:
-            omOvlCallEx(D_8010AC32_storyresult, D_8010AC30_storyresult, stat);
+            omOvlCallEx(storyResult_NextOvl, storyResult_NextEvent, stat);
             break;
         case 1:
-            omOvlGotoEx(D_8010AC32_storyresult, D_8010AC30_storyresult, stat);
+            omOvlGotoEx(storyResult_NextOvl, storyResult_NextEvent, stat);
             break;
         case 3:
-            omOvlGotoEx(D_8010AC32_storyresult, D_8010AC30_storyresult, 0x4090);
+            omOvlGotoEx(storyResult_NextOvl, storyResult_NextEvent, 0x4090);
             break;
         case 4:
-            omOvlGotoEx(D_8010AC32_storyresult, D_8010AC30_storyresult, 0x92);
+            omOvlGotoEx(storyResult_NextOvl, storyResult_NextEvent, 0x92);
             break;
     }
 }
 
-typedef struct StoryMdlDef {
-    /* 0x00 */ s32 file;
-    /* 0x04 */ s32 attr;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 motAttr;
-    /* 0x0C */ u32 mode;
-    /* 0x10 */ Vec pos;
-    /* 0x1C */ Vec rot;
-} StoryMdlDef; /* size = 0x28 */
 
-typedef struct StoryMdl {
-    /* 0x00 */ s16 mdl;
-    /* 0x02 */ s16 mot;
-} StoryMdl;
 
-void func_80105DEC_storyresult(StoryMdlDef *def, s16 mdl) {
+// Set a model's position and angles from its table entry.
+void storyResult_ModelPlace(StoryMdlDef *def, s16 mdl) {
     switch (def->mode) {
         case 0:
             break;
@@ -256,7 +196,8 @@ void func_80105DEC_storyresult(StoryMdlDef *def, s16 mdl) {
     }
 }
 
-void func_80105EA0_storyresult(StoryMdlDef *def, StoryMdl *out, s32 n) {
+// Create the models listed in a table.
+void storyResult_ModelListCreate(StoryMdlDef *def, StoryMdl *out, s32 n) {
     s16 i;
     s16 mdl;
     s32 mot;
@@ -267,7 +208,7 @@ void func_80105EA0_storyresult(StoryMdlDef *def, StoryMdl *out, s32 n) {
     for (i = 0; i < n; i++) {
         out->mdl = ModelRead3(def->file, def->attr);
         mdl = out->mdl;
-        func_80105DEC_storyresult(def, mdl);
+        storyResult_ModelPlace(def, mdl);
         mot = HmfModelData[mdl].unk02;
         out->mot = mot;
         if (mot >= 0) {
@@ -278,7 +219,8 @@ void func_80105EA0_storyresult(StoryMdlDef *def, StoryMdl *out, s32 n) {
     }
 }
 
-s32 func_80105F7C_storyresult(u32 seed) {
+// Step the overlay's own random number generator. A seed of 0 is replaced with a new one.
+s32 storyResult_RandStep(u32 seed) {
     u32 hi;
     u32 lo;
 
@@ -293,43 +235,40 @@ s32 func_80105F7C_storyresult(u32 seed) {
     return seed - lo * 16807;
 }
 
-void func_80106050_storyresult(void) {
-    D_8010A920_storyresult = func_80105F7C_storyresult(D_8010A920_storyresult);
+// Step the random number generator once.
+void storyResult_RandUpdate(void) {
+    storyResult_RandSeed = storyResult_RandStep(storyResult_RandSeed);
 }
 
-u32 func_80106078_storyresult(u32 arg0) {
-    s32 temp_v0;
+// Random number from 0 to max - 1.
+u32 storyResult_RandMod(u32 arg0) {
+    s32 next;
 
-    temp_v0 = func_80105F7C_storyresult(D_8010A920_storyresult);
-    D_8010A920_storyresult = temp_v0;
-    return (u32)(temp_v0 & 0x7FFFFFFF) % arg0;
+    next = storyResult_RandStep(storyResult_RandSeed);
+    storyResult_RandSeed = next;
+    return (u32)(next & 0x7FFFFFFF) % arg0;
 }
 
-typedef struct StoryCamDef {
-    /* 0x00 */ Vec rot;
-    /* 0x0C */ Vec center;
-    /* 0x18 */ f32 zoom;
-    /* 0x1C */ f32 fov;
-} StoryCamDef;
 
-void func_801060D0_storyresult(Vec *arg) {
+// Set the camera from a table entry.
+void storyResult_CameraSet(Vec *arg) {
     StoryCamDef *c = (StoryCamDef *)arg;
     f32 fov;
 
     CRot = c->rot;
-    D_8010AC0C_storyresult = CRot;
+    storyResult_CameraRot = CRot;
     Center = c->center;
     CZoom = c->zoom;
     fov = c->fov;
-    if (fov != D_8010A918_storyresult) {
-        D_8010A918_storyresult = fov;
-        Hu3DCamSetPerspective(0, fov, D_8010AC24_storyresult, D_8010AC2C_storyresult);
+    if (fov != storyResult_CameraFov) {
+        storyResult_CameraFov = fov;
+        Hu3DCamSetPerspective(0, fov, storyResult_CameraNear, storyResult_CameraFar);
     }
 }
 
-extern s8 D_8010A91C_storyresult;
-extern Vec D_8010AC00_storyresult;
-extern Vec D_8010AC18_storyresult;
+extern s8 storyResult_CameraFixedF;
+extern Vec storyResult_CameraFixedTarget;
+extern Vec storyResult_CameraFixedEye;
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
@@ -340,7 +279,8 @@ extern f32 D_800CB890_main;
 #define SR_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-void func_80106190_storyresult(void) {
+// Point the game camera using the current angles, center and zoom.
+void storyResult_CameraApply(void) {
     Vec pos;
     Vec at;
     Vec up;
@@ -355,7 +295,7 @@ void func_80106190_storyresult(void) {
     f32 dz;
     f32 len;
 
-    if (D_8010A91C_storyresult == 0) {
+    if (storyResult_CameraFixedF == 0) {
         rx = CRot.x;
         ry = CRot.y;
         rz = CRot.z;
@@ -380,8 +320,8 @@ void func_80106190_storyresult(void) {
         up.y = SR_ROT_Y(dx, dy, dz, rz, ux, uy, uz);
         up.z = SR_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
     } else {
-        pos = D_8010AC18_storyresult;
-        at = D_8010AC00_storyresult;
+        pos = storyResult_CameraFixedEye;
+        at = storyResult_CameraFixedTarget;
         up.x = 0.0f;
         up.y = 1.0f;
         up.z = 0.0f;
@@ -396,23 +336,18 @@ void func_80106190_storyresult(void) {
     Hu3DCamUpdateMtx(0);
 }
 
-void func_80106754_storyresult(void) {
+// Process: apply the camera every frame.
+void storyResult_CameraProc(void) {
     while (1) {
-        func_80106190_storyresult();
+        storyResult_CameraApply();
         HuPrcVSleep();
     }
 }
 
-typedef struct StoryResultCamKey {
-    /* 0x00 */ Vec rot;
-    /* 0x0C */ Vec center;
-    /* 0x18 */ f32 zoom;
-    /* 0x1C */ f32 fov;
-    /* 0x20 */ f32 t;
-} StoryResultCamKey; // sizeof 0x24
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
-void func_80106780_storyresult(StoryResultCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
+// Move the camera smoothly through a list of camera positions.
+void storyResult_CameraPathRun(StoryResultCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
     f32 out[10];
     f32 p[4];
     f32 k[4];
@@ -488,68 +423,56 @@ void func_80106780_storyresult(StoryResultCamKey *keys, f32 speed, void (*cb)(s1
         Center.x = out[3];
         Center.y = out[4];
         Center.z = out[5];
-        D_8010AC0C_storyresult.x = CRot.x = out[0];
-        D_8010AC0C_storyresult.y = CRot.y = out[1];
-        D_8010AC0C_storyresult.z = CRot.z = out[2];
+        storyResult_CameraRot.x = CRot.x = out[0];
+        storyResult_CameraRot.y = CRot.y = out[1];
+        storyResult_CameraRot.z = CRot.z = out[2];
         CZoom = out[6];
-        gCameraList->fov[0] = D_8010A918_storyresult = out[7];
+        gCameraList->fov[0] = storyResult_CameraFov = out[7];
         if (cb != NULL) {
             f((s32)total, seg, i);
         }
         HuPrcVSleep();
     }
     seg++;
-    D_8010AC0C_storyresult.x = CRot.x = keys[seg].rot.x;
-    D_8010AC0C_storyresult.y = CRot.y = keys[seg].rot.y;
-    D_8010AC0C_storyresult.z = CRot.z = keys[seg].rot.z;
+    storyResult_CameraRot.x = CRot.x = keys[seg].rot.x;
+    storyResult_CameraRot.y = CRot.y = keys[seg].rot.y;
+    storyResult_CameraRot.z = CRot.z = keys[seg].rot.z;
     CZoom = keys[seg].zoom;
     Center.x = keys[seg].center.x;
     Center.y = keys[seg].center.y;
     Center.z = keys[seg].center.z;
-    gCameraList->fov[0] = D_8010A918_storyresult = keys[seg].fov;
+    gCameraList->fov[0] = storyResult_CameraFov = keys[seg].fov;
     D_800CB99C_main = 0;
 }
 
-typedef struct StoryMgSetup {
-    /* 0x00 */ u8 order[4];
-    /* 0x04 */ s8 slot[4];
-    /* 0x08 */ u8 team[4];
-    /* 0x0C */ u8 flag[4];
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-    /* 0x14 */ u8 humans;
-    /* 0x15 */ u8 unk15;
-    /* 0x16 */ u8 unk16;
-} StoryMgSetup;
 
-extern StoryMgSetup D_8010ABE8_storyresult;
-extern u16 D_8010ABE0_storyresult;
+extern StoryMgSetup storyResult_MgSetup;
+extern u16 storyResult_PadNo;
 
-void func_80106C84_storyresult(void) {
+// Put the players in controller order for the next mini-game.
+void storyResult_MgSetupInit(void) {
     s16 i;
     s16 n;
     s16 c;
     s16 j;
 
     for (i = 0; i < 4; i++) {
-        D_8010ABE8_storyresult.order[i] = 0xFF;
-        D_8010ABE8_storyresult.slot[i] = i;
-        D_8010ABE8_storyresult.team[i] = 0xFF;
-        D_8010ABE8_storyresult.flag[i] = 0;
+        storyResult_MgSetup.order[i] = 0xFF;
+        storyResult_MgSetup.slot[i] = i;
+        storyResult_MgSetup.team[i] = 0xFF;
+        storyResult_MgSetup.flag[i] = 0;
     }
     for (i = 0, n = 0; i < 4; i++) {
         if (CheckControllerRead(i) != 0) {
-            D_8010ABE8_storyresult.order[n] = i;
+            storyResult_MgSetup.order[n] = i;
             n++;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (D_8010ABE8_storyresult.order[i] == 0xFF) {
+        if (storyResult_MgSetup.order[i] == 0xFF) {
             for (c = 0; c < 4; c++) {
                 for (j = 0; j < 4; j++) {
-                    if (D_8010ABE8_storyresult.order[j] == c) {
+                    if (storyResult_MgSetup.order[j] == c) {
                         break;
                     }
                 }
@@ -557,29 +480,30 @@ void func_80106C84_storyresult(void) {
                     break;
                 }
             }
-            D_8010ABE8_storyresult.order[i] = c;
+            storyResult_MgSetup.order[i] = c;
         }
     }
-    D_8010ABE8_storyresult.unk12 = 0;
-    D_8010ABE8_storyresult.unk16 = 0;
-    D_8010ABE8_storyresult.unk13 = 0;
-    D_8010ABE8_storyresult.humans = n;
-    D_8010ABE8_storyresult.unk10 = 0;
-    D_8010ABE8_storyresult.unk11 = 4;
-    D_8010ABE8_storyresult.unk15 = 0;
-    D_8010ABE0_storyresult = D_8010ABE8_storyresult.order[0];
+    storyResult_MgSetup.unk12 = 0;
+    storyResult_MgSetup.unk16 = 0;
+    storyResult_MgSetup.unk13 = 0;
+    storyResult_MgSetup.humans = n;
+    storyResult_MgSetup.unk10 = 0;
+    storyResult_MgSetup.unk11 = 4;
+    storyResult_MgSetup.unk15 = 0;
+    storyResult_PadNo = storyResult_MgSetup.order[0];
 }
 
 extern u16 kakusiMasuItemHis[];
 extern s8 D_800CE20A_main;
 
-s16 func_80106E48_storyresult(void) {
+// Check that the player's character won the stage. If not, leave for the losing screen.
+s16 storyResult_StageWonCheck(void) {
     s16 r;
     s16 i;
     u16 p;
 
     r = 0;
-    switch (D_8010A924_storyresult[GwStory.unk0]) {
+    switch (storyResult_StageKindList[GwStory.unk0]) {
         case 0:
             if ((p = kakusiMasuItemHis[0]) < 6 && GwStory.unk1 == GwPlayer[(s16)p].chr) {
                 r++;
@@ -607,9 +531,9 @@ s16 func_80106E48_storyresult(void) {
             break;
     }
     if (r == 0) {
-        D_8010ABE2_storyresult = 1;
-        D_8010AC32_storyresult = 0x75;
-        D_8010AC30_storyresult = 0;
+        storyResult_ExitType = 1;
+        storyResult_NextOvl = 0x75;
+        storyResult_NextEvent = 0;
         D_800CE20A_main = 15;
         omOvlGotoEx(0x75, 0, 0x14);
     }

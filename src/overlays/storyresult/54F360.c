@@ -1,141 +1,68 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "storyResult.h"
 
-typedef struct StoryResultPos {
-    s16 x;
-    s16 y;
-} StoryResultPos;
-
-typedef struct StoryResultEnt {
-    /* 0x00 */ StoryResultPos pos;
-    /* 0x04 */ s16 spr;
-    /* 0x06 */ s16 maxAlpha;
-    /* 0x08 */ s16 state;
-    /* 0x0A */ s16 unkA;
-} StoryResultEnt; /* size = 0xC */
-
-typedef struct StoryResultArg {
-    /* 0x00 */ s16 mode;
-    /* 0x02 */ s16 player;
-    /* 0x04 */ s16 state;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 x;
-    /* 0x0A */ s16 y;
-} StoryResultArg;
-
-typedef struct StoryResultWork {
-    /* 0x000 */ StoryResultArg *arg;
-    /* 0x004 */ StoryResultEnt ent[0x18];
-    /* 0x124 */ s16 player;
-    /* 0x126 */ s16 win[6];
-    /* 0x132 */ s16 winFlag[6];
-    /* 0x13E */ s16 grp;
-    /* 0x140 */ s16 spr[4];
-    /* 0x148 */ s16 grp2;
-    /* 0x14A */ s16 spr2;
-    /* 0x14C */ s16 fade2;
-} StoryResultWork;
-
-typedef struct StoryResultSprDef {
-    s32 id;
-    StoryResultPos pos;
-} StoryResultSprDef;
-
-typedef struct StoryResultWinDef {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} StoryResultWinDef;
-
-extern u8 D_8010A924_storyresult[];
-extern StoryResultSprDef D_8010A9E4_storyresult[15];
-extern s32 D_8010AA5C_storyresult[];
-extern s32 D_8010AA78_storyresult[];
-extern s32 D_8010AA90_storyresult[];
-extern s32 D_8010AAA8_storyresult[];
-extern s32 D_8010AAB8_storyresult[];
-extern u8 D_8010AAD4_storyresult[];
-extern u8 D_8010AAE0_storyresult[];
-extern u8 D_8010AAEC_storyresult[][3];
-extern StoryResultWinDef D_8010AB04_storyresult[];
+extern u8 storyResult_StageKindList[];
+extern StoryResultSprDef storyResult_SprDefList[15];
+extern s32 storyResult_MarkSprList[];
+extern s32 storyResult_CharSprList[];
+extern s32 storyResult_CharNameMesList[];
+extern s32 storyResult_DifficultyMesList[];
+extern s32 storyResult_OverallGradeMesList[];
+extern u8 storyResult_ColorCycleList[];
+extern u8 storyResult_ColorCycleList2[];
+extern u8 storyResult_GradeColorList[][3];
+extern StoryResultWinDef storyResult_WinDefList[];
 extern s16 D_800D6B62_main;
 
-void func_801085E8_storyresult(s16, s16, s16, s16, s16, s16);
-s16 func_80108D34_storyresult(s16, StoryResultWork *);
-s16 func_8010A370_storyresult(s16);
+void storyResult_SprMemberSet(s16, s16, s16, s16, s16, s16);
+s16 storyResult_ChartPageShow(s16, StoryResultWork *);
+s16 storyResult_OverallGradeGet(s16);
 void HuWinMesTPLvlSet(s16, s16);
 
-void func_801060D0_storyresult(Vec *);
-Process *func_8010818C_storyresult(s16 *, s16);
-extern u16 D_8010A910_storyresult;
-extern s16 D_8010A912_storyresult;
-extern s16 D_8010A914_storyresult;
-extern Vec D_8010AB9C_storyresult[];
-extern s16 D_8010AC28_storyresult;
-extern s16 D_8010AC2A_storyresult;
-extern s32 D_8010A920_storyresult;
+void storyResult_CameraSet(Vec *);
+Process *storyResult_RecordProcCreate(s16 *, s16);
+extern u16 storyResult_ExitTimer;
+extern s16 storyResult_BackBoardF;
+extern s16 storyResult_ExitSoundType;
+extern Vec storyResult_CameraDefList[];
+extern s16 storyResult_ExitWipeTime;
+extern s16 storyResult_ExitWipeType;
+extern s32 storyResult_RandSeed;
 
-static void func_80106190_storyresult(void);
+static void storyResult_CameraApply(void);
 
-extern u8 D_8010AB90_storyresult[];
+extern u8 storyResult_BonusGradeList[];
 
-s16 func_80108AC0_storyresult(s32, u8, u8 *);
-
-typedef struct StoryResultPrcData {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 state;
-} StoryResultPrcData;
+s16 storyResult_GradeTallyShowFor(s32, u8, u8 *);
 
 s16 MgStoryRankTotalGet(s16);
 void MgStoryNextAskProc(void);
 extern s16 D_800EBAF0_minigame;
 
-void func_80106754_storyresult(void);
-void func_8010822C_storyresult(void);
-extern Vec D_8010AC0C_storyresult;
-extern f32 D_8010A918_storyresult;
-extern s16 D_8010ABE2_storyresult;
-extern f32 D_8010AC24_storyresult;
-extern f32 D_8010AC2C_storyresult;
+void storyResult_CameraProc(void);
+void storyResult_RecordScreenProc(void);
+extern Vec storyResult_CameraRot;
+extern f32 storyResult_CameraFov;
+extern s16 storyResult_ExitType;
+extern f32 storyResult_CameraNear;
+extern f32 storyResult_CameraFar;
 extern u16 omovlstat;
 void MgStoryNextGoto(void);
-void func_80105C30_storyresult(omObjData *);
-void func_80106C84_storyresult(void);
-s16 func_80106E48_storyresult(void);
-void func_80107204_storyresult(void);
-void func_801083A4_storyresult(void);
+void storyResult_ExitWatch(omObjData *);
+void storyResult_MgSetupInit(void);
+s16 storyResult_StageWonCheck(void);
+void storyResult_StageResultProc(void);
+void storyResult_DebugScreenProc(void);
 
-void func_80105CF8_storyresult(omObjData *);
+void storyResult_ExitUpdate(omObjData *);
 
-extern s16 D_8010AC30_storyresult;
-extern s16 D_8010AC32_storyresult;
+extern s16 storyResult_NextEvent;
+extern s16 storyResult_NextOvl;
 
-typedef struct StoryMdlDef {
-    /* 0x00 */ s32 file;
-    /* 0x04 */ s32 attr;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 motAttr;
-    /* 0x0C */ u32 mode;
-    /* 0x10 */ Vec pos;
-    /* 0x1C */ Vec rot;
-} StoryMdlDef; /* size = 0x28 */
-
-typedef struct StoryMdl {
-    /* 0x00 */ s16 mdl;
-    /* 0x02 */ s16 mot;
-} StoryMdl;
-
-typedef struct StoryCamDef {
-    /* 0x00 */ Vec rot;
-    /* 0x0C */ Vec center;
-    /* 0x18 */ f32 zoom;
-    /* 0x1C */ f32 fov;
-} StoryCamDef;
-
-extern s8 D_8010A91C_storyresult;
-extern Vec D_8010AC00_storyresult;
-extern Vec D_8010AC18_storyresult;
+extern s8 storyResult_CameraFixedF;
+extern Vec storyResult_CameraFixedTarget;
+extern Vec storyResult_CameraFixedEye;
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
@@ -146,35 +73,15 @@ extern f32 D_800CB890_main;
 #define SR_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-typedef struct StoryResultCamKey {
-    /* 0x00 */ Vec rot;
-    /* 0x0C */ Vec center;
-    /* 0x18 */ f32 zoom;
-    /* 0x1C */ f32 fov;
-    /* 0x20 */ f32 t;
-} StoryResultCamKey; // sizeof 0x24
 f32 HuCurveInterp(f32 *, f32 *, f32);
-extern Vec D_8010AC0C_storyresult;
-extern f32 D_8010A918_storyresult;
+extern Vec storyResult_CameraRot;
+extern f32 storyResult_CameraFov;
 
-typedef struct StoryMgSetup {
-    /* 0x00 */ u8 order[4];
-    /* 0x04 */ s8 slot[4];
-    /* 0x08 */ u8 team[4];
-    /* 0x0C */ u8 flag[4];
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-    /* 0x14 */ u8 humans;
-    /* 0x15 */ u8 unk15;
-    /* 0x16 */ u8 unk16;
-} StoryMgSetup;
+extern StoryMgSetup storyResult_MgSetup;
+extern u16 storyResult_PadNo;
 
-extern StoryMgSetup D_8010ABE8_storyresult;
-extern u16 D_8010ABE0_storyresult;
-
-s16 func_80106FF0_storyresult(void) {
+// Count the grades in the saved copy of the chart.
+s16 storyResult_SavedGradeCount(void) {
     s16 count = (u8)GwStory.unk_64[0xF] != 0;
     s32 i;
 
@@ -188,7 +95,8 @@ s16 func_80106FF0_storyresult(void) {
 
 void SLSaveStoryNoCopy(s32);
 
-void func_80107030_storyresult(void) {
+// Copy the current grades aside and mark the game as cleared.
+void storyResult_StorySaveCopy(void) {
     s32 i;
 
     GwStory.unk_64[0] = GwStory.unk0;
@@ -208,7 +116,8 @@ void func_80107030_storyresult(void) {
     SLSaveStoryNoCopy(1);
 }
 
-s16 func_801070D8_storyresult(void) {
+// Count the grades in the character's record.
+s16 storyResult_RecordGradeCount(void) {
     s16 c;
     s16 n;
     s32 i;
@@ -223,7 +132,8 @@ s16 func_801070D8_storyresult(void) {
     return n;
 }
 
-void func_80107140_storyresult(void) {
+// Save the current grades as the character's record.
+void storyResult_RecordSave(void) {
     s16 c;
     s32 i;
 
@@ -244,12 +154,12 @@ void func_80107140_storyresult(void) {
 
 extern u8 D_128CC60[];
 extern s8 D_800CE20A_main;
-extern s32 D_8010A940_storyresult[];
-extern s32 D_8010A974_storyresult[];
-extern s32 D_8010A9A8_storyresult[];
-extern u8 D_8010A9C8_storyresult[];
-s16 func_8010A7EC_storyresult(void);
-Process *func_8010A4A4_storyresult(s16, s16);
+extern s32 storyResult_StageBackList[];
+extern s32 storyResult_StageNameMesList[];
+extern s32 storyResult_GradeMesList[];
+extern u8 storyResult_NextSceneList[];
+s16 storyResult_StageGradeGet(void);
+Process *storyResult_ChartCreate(s16, s16);
 void espAttrSet(u16, s32);
 void espPriSet(u16, s32);
 void espPosSet(u16, s16, s16);
@@ -257,7 +167,8 @@ void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
 void espTPLvlSet(u16, s32);
 
-void func_80107204_storyresult(void) {
+// Process: grade the stage just played, show the chart and choose what comes next.
+void storyResult_StageResultProc(void) {
     StoryResultArg *arg;
     s16 grade;
     u16 bg;
@@ -269,7 +180,7 @@ void func_80107204_storyresult(void) {
     s16 a;
     s32 ok;
 
-    grade = func_8010A7EC_storyresult();
+    grade = storyResult_StageGradeGet();
     if (GwStory.unk0 < 12) {
         GwStory.unk3[GwStory.unk0] = grade;
     } else {
@@ -277,11 +188,11 @@ void func_80107204_storyresult(void) {
     }
     x = 0xA0;
     y = 0x78;
-    arg = func_8010A4A4_storyresult(2, GwStory.unk1)->user_data;
+    arg = storyResult_ChartCreate(2, GwStory.unk1)->user_data;
     HuPrcVSleep();
-    D_8010A912_storyresult = 1;
+    storyResult_BackBoardF = 1;
     MBDBackArchiveInit(D_128CC60);
-    MBDBackLoad(D_8010A940_storyresult[GwStory.unk0]);
+    MBDBackLoad(storyResult_StageBackList[GwStory.unk0]);
     MBDCameraRangeSet(1000.0f, 10000.0f);
     if (GwStory.unk0 == 12) {
         bg = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
@@ -316,9 +227,9 @@ void func_80107204_storyresult(void) {
     HuWinMesTPLvlSet(win, 0xFF);
     if (GwStory.unk0 >= 12) {
         HuAudSeqPlay(0x26);
-        D_8010A914_storyresult = 0;
+        storyResult_ExitSoundType = 0;
     }
-    WipeCreateIn(D_8010AC2A_storyresult, 0x10);
+    WipeCreateIn(storyResult_ExitWipeType, 0x10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
@@ -331,8 +242,8 @@ void func_80107204_storyresult(void) {
     while (arg->state != 0) {
         HuPrcVSleep();
     }
-    HuWinInsertMesSet(win, D_8010A974_storyresult[GwStory.unk0], 0);
-    HuWinInsertMesSet(win, D_8010A9A8_storyresult[grade], 1);
+    HuWinInsertMesSet(win, storyResult_StageNameMesList[GwStory.unk0], 0);
+    HuWinInsertMesSet(win, storyResult_GradeMesList[grade], 1);
     HuWinMesSet(win, 0x6126, -1, -1);
     while (HuWinStatGet(win) != 0) {
         HuPrcVSleep();
@@ -340,9 +251,9 @@ void func_80107204_storyresult(void) {
     if (GwStory.unk0 >= 12) {
         omOvlHisChg(0, 0x7D, 1, 0x4090);
         omovlhisidx++;
-        D_8010ABE2_storyresult = 1;
-        D_8010AC32_storyresult = 0x75;
-        D_8010AC30_storyresult = 0;
+        storyResult_ExitType = 1;
+        storyResult_NextOvl = 0x75;
+        storyResult_NextEvent = 0;
         D_800CE20A_main = 0xE;
     } else {
         if (GwStory.unk0 == 11) {
@@ -356,15 +267,15 @@ void func_80107204_storyresult(void) {
         if (GwStory.unk0 >= 13) {
             GwStory.unk0 = 12;
         }
-        if (D_8010A924_storyresult[GwStory.unk0] == 1) {
+        if (storyResult_StageKindList[GwStory.unk0] == 1) {
             GwSystem.playMode = 6;
         } else {
             GwSystem.playMode = 5;
         }
-        D_8010ABE2_storyresult = 1;
-        D_8010AC32_storyresult = 0x75;
-        D_8010AC30_storyresult = 0;
-        D_800CE20A_main = D_8010A9C8_storyresult[GwStory.unk0];
+        storyResult_ExitType = 1;
+        storyResult_NextOvl = 0x75;
+        storyResult_NextEvent = 0;
+        D_800CE20A_main = storyResult_NextSceneList[GwStory.unk0];
         while (TRUE) {
             arg->state = 10;
             do {
@@ -376,7 +287,7 @@ void func_80107204_storyresult(void) {
             }
             if (HuWinChoiceWait(win, 0, 0) == 0) {
                 ok = 1;
-                if (func_80106FF0_storyresult() != 0) {
+                if (storyResult_SavedGradeCount() != 0) {
                     arg->state = 11;
                     do {
                         HuPrcVSleep();
@@ -393,7 +304,7 @@ void func_80107204_storyresult(void) {
                 if (ok) {
                     HuWinMesSet(win, 0x612C, -1, -1);
                     HuPrcVSleep();
-                    func_80107030_storyresult();
+                    storyResult_StorySaveCopy();
                     arg->state = 10;
                     HuWinMesSet(win, 0x612A, -1, -1);
                     while (HuWinStatGet(win) != 0) {
@@ -407,21 +318,22 @@ void func_80107204_storyresult(void) {
             break;
         }
     }
-    D_8010A910_storyresult = 1;
+    storyResult_ExitTimer = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-extern u16 D_8010A9D8_storyresult[];
+extern u16 storyResult_CharRecordFlagList[];
 void espAttrSet(u16, s32);
 void espPriSet(u16, s32);
 void espPosSet(u16, s16, s16);
 void espTPLvlSet(u16, s32);
-Process *func_8010A4A4_storyresult(s16, s16);
-s32 func_8010A558_storyresult(Process *);
+Process *storyResult_ChartCreate(s16, s16);
+s32 storyResult_ChartKill(Process *);
 
-void func_80107920_storyresult(void) {
+// Process: show the finished chart and ask about saving it as the record.
+void storyResult_RecordProc(void) {
     s16 arrows[2];
     StoryResultPos pos[2];
     s16 *out;
@@ -471,7 +383,7 @@ void func_80107920_storyresult(void) {
         espDispOff(arrows[i]);
     }
     espAttrSet(arrows[1], 1);
-    prc = func_8010A4A4_storyresult(1, -1);
+    prc = storyResult_ChartCreate(1, -1);
     if (prc == NULL) {
         *out = -3;
         while (TRUE) {
@@ -496,18 +408,18 @@ void func_80107920_storyresult(void) {
     t = 0;
     dt = 0;
     while (TRUE) {
-        if (D_800D5558_main[*(s16 *)&D_8010ABE0_storyresult] & 0x8000) {
+        if (D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x8000) {
             HuAudFXPlay(2);
             break;
         }
         if (arg->state == 0) {
-            if ((D_800D5558_main[*(s16 *)&D_8010ABE0_storyresult] & 0x100) || D_800CBB6E_main[*(s16 *)&D_8010ABE0_storyresult] >= 31) {
+            if ((D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x100) || D_800CBB6E_main[*(s16 *)&storyResult_PadNo] >= 31) {
                 HuAudFXPlay(1);
                 arg->state = 3;
                 t = 180;
                 dt = -22;
                 side = 1;
-            } else if ((D_800D5558_main[*(s16 *)&D_8010ABE0_storyresult] & 0x200) || D_800CBB6E_main[*(s16 *)&D_8010ABE0_storyresult] < -30) {
+            } else if ((D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x200) || D_800CBB6E_main[*(s16 *)&storyResult_PadNo] < -30) {
                 HuAudFXPlay(1);
                 arg->state = 4;
                 t = 180;
@@ -552,7 +464,7 @@ void func_80107920_storyresult(void) {
         }
         if (HuWinChoiceWait(win, 0, 0) == 0) {
             ok = 1;
-            n = func_801070D8_storyresult();
+            n = storyResult_RecordGradeCount();
             if (n != 0) {
                 if (n >= 13) {
                     HuWinMesSet(win, 0x612D, -1, -1);
@@ -583,9 +495,9 @@ void func_80107920_storyresult(void) {
                 HuWinMesSet(win, 0x612C, -1, -1);
                 HuPrcVSleep();
                 if (GwStory.unk1 < 6) {
-                    _SetFlag(D_8010A9D8_storyresult[GwStory.unk1]);
+                    _SetFlag(storyResult_CharRecordFlagList[GwStory.unk1]);
                 }
-                func_80107140_storyresult();
+                storyResult_RecordSave();
                 arg->state = 10;
                 HuWinMesSet(win, 0x612A, -1, -1);
                 while (HuWinStatGet(win) != 0) {
@@ -599,9 +511,9 @@ void func_80107920_storyresult(void) {
         HuWinMesClear(win);
         break;
     }
-    D_8010ABE2_storyresult = 3;
-    D_8010AC32_storyresult = 0x7C;
-    D_8010AC30_storyresult = 6;
+    storyResult_ExitType = 3;
+    storyResult_NextOvl = 0x7C;
+    storyResult_NextEvent = 6;
     *out = -1;
     arg->state = 2;
     for (i = 0x100; i >= 0; i -= 0x24) {
@@ -612,7 +524,7 @@ void func_80107920_storyresult(void) {
     while (arg->state != 0) {
         HuPrcVSleep();
     }
-    func_8010A558_storyresult(prc);
+    storyResult_ChartKill(prc);
     espKill(fade);
     espKill(arrows[0]);
     espKill(arrows[1]);
@@ -625,14 +537,15 @@ void func_80107920_storyresult(void) {
     }
 }
 
-extern u16 D_8010ABE0_storyresult;
-void func_80107920_storyresult(void);
+extern u16 storyResult_PadNo;
+void storyResult_RecordProc(void);
 
-Process *func_8010818C_storyresult(s16 *out, s16 player) {
+// Start the record process.
+Process *storyResult_RecordProcCreate(s16 *out, s16 player) {
     s32 c;
     Process *prc;
 
-    c = func_8010A370_storyresult(player);
+    c = storyResult_OverallGradeGet(player);
     if (c < 0) {
         *out = -1;
         return NULL;
@@ -642,41 +555,43 @@ Process *func_8010818C_storyresult(s16 *out, s16 player) {
     }
     _SetFlag(0x1E);
     *out = player;
-    D_800EBAF0_minigame = D_8010ABE0_storyresult;
-    prc = omAddPrcObj(func_80107920_storyresult, 0x4000, 0x800, 0);
+    D_800EBAF0_minigame = storyResult_PadNo;
+    prc = omAddPrcObj(storyResult_RecordProc, 0x4000, 0x800, 0);
     prc->user_data = out;
     return prc;
 }
 
-void func_8010822C_storyresult(void) {
+// Process: the record screen over its background.
+void storyResult_RecordScreenProc(void) {
     s16 sp10;
 
     D_800CD280_main = 0;
-    func_801060D0_storyresult(&D_8010AB9C_storyresult[0]);
-    D_8010A912_storyresult = 1;
+    storyResult_CameraSet(&storyResult_CameraDefList[0]);
+    storyResult_BackBoardF = 1;
     MBDBackArchiveInit(hvq_data_ROM_START);
     MBDBackLoad(0x20);
     MBDCameraRangeSet(1000.0f, 10000.0f);
-    D_8010AC2A_storyresult = 0xB;
+    storyResult_ExitWipeType = 0xB;
     WipeCreateIn(0xB, 0x10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
-    func_8010818C_storyresult(&sp10, -1);
+    storyResult_RecordProcCreate(&sp10, -1);
     while (sp10 >= -1) {
         HuPrcVSleep();
     }
-    D_8010AC2A_storyresult = 0xB;
-    D_8010AC28_storyresult = 0x36;
-    D_8010A914_storyresult = 2;
-    D_8010A910_storyresult = 1;
+    storyResult_ExitWipeType = 0xB;
+    storyResult_ExitWipeTime = 0x36;
+    storyResult_ExitSoundType = 2;
+    storyResult_ExitTimer = 1;
 
     while (1) {
         HuPrcVSleep();
     }
 }
 
-Process *func_8010832C_storyresult(s16 *handle, s16 id) {
+// Start the process that asks what to do next.
+Process *storyResult_NextAskCreate(s16 *handle, s16 id) {
     Process *process;
 
     if (MgStoryRankTotalGet(id) < 0) {
@@ -690,18 +605,19 @@ Process *func_8010832C_storyresult(s16 *handle, s16 id) {
     return process;
 }
 
-void func_801083A4_storyresult(void) {
+// Developer screen: fill the chart with test grades.
+void storyResult_DebugScreenProc(void) {
     s16 status;
     u16 spr;
     s32 i;
     s32 j;
     s16 v;
     D_800CD280_main = 0;
-    func_801060D0_storyresult(D_8010AB9C_storyresult);
+    storyResult_CameraSet(storyResult_CameraDefList);
     spr = InitEspriteSlot(espFileLoad(0x140067), 0, 0);
     espAttrSet(spr, 0x4000);
     espPosSet(spr, 160, 120);
-    WipeCreateIn(D_8010AC2A_storyresult, 16);
+    WipeCreateIn(storyResult_ExitWipeType, 16);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
@@ -745,17 +661,18 @@ void func_801083A4_storyresult(void) {
     if (D_800CDA7C_main[0] & 8) {
         i |= 4;
     }
-    func_8010832C_storyresult(&status, i);
+    storyResult_NextAskCreate(&status, i);
     while (status >= 0) {
         HuPrcVSleep();
     }
-    D_8010A910_storyresult = 1;
+    storyResult_ExitTimer = 1;
     while (1) {
         HuPrcVSleep();
     }
 }
 
-void func_801085E8_storyresult(s16 group, s16 index, s16 spr, s16 prio, s16 x, s16 y) {
+// Set up one sprite of a sprite group.
+void storyResult_SprMemberSet(s16 group, s16 index, s16 spr, s16 prio, s16 x, s16 y) {
     HuSprAlphaSet(group, index, 0x100);
     HuSprAttrReset(group, index, 0xFFFF);
     HuSprAttrSet(group, index, 0x9000);
@@ -766,11 +683,12 @@ void func_801085E8_storyresult(s16 group, s16 index, s16 spr, s16 prio, s16 x, s
     HuSprPosSet(group, index, x, y);
 }
 
-extern StoryResultPos D_8010AB34_storyresult[];
-extern u8 D_8010AB6C_storyresult[];
-extern u8 D_8010AB74_storyresult[];
+extern StoryResultPos storyResult_MarkPosList[];
+extern u8 storyResult_MarkOrderList[];
+extern u8 storyResult_MarkOrderSecondList[];
 
-s16 func_801086E4_storyresult(u8 *marks, s16 second, s16 start, s16 end, StoryResultEnt *a, StoryResultEnt *b, StoryResultWork *w) {
+// Show the grade marks for a range of stages.
+s16 storyResult_GradeMarksShow(u8 *marks, s16 second, s16 start, s16 end, StoryResultEnt *a, StoryResultEnt *b, StoryResultWork *w) {
     u8 *order;
     u16 grp;
     u16 *spr;
@@ -783,7 +701,7 @@ s16 func_801086E4_storyresult(u8 *marks, s16 second, s16 start, s16 end, StoryRe
     s16 ret;
     s16 m;
 
-    order = (second) ? D_8010AB74_storyresult : D_8010AB6C_storyresult;
+    order = (second) ? storyResult_MarkOrderSecondList : storyResult_MarkOrderList;
     grp = w->grp;
     spr = (u16 *)w->spr;
     x0 = w->arg->x;
@@ -798,17 +716,18 @@ s16 func_801086E4_storyresult(u8 *marks, s16 second, s16 start, s16 end, StoryRe
         a->state = 1;
         a->unkA = 1;
         s = spr[(s16)m];
-        b->pos = D_8010AB34_storyresult[i];
+        b->pos = storyResult_MarkPosList[i];
         x = x0 + b->pos.x;
         y = y0 + b->pos.y;
-        func_801085E8_storyresult(grp, i + 0x10, s, 0x4B0, x, y);
+        storyResult_SprMemberSet(grp, i + 0x10, s, 0x4B0, x, y);
         b->state = 1;
         b->unkA = 1;
     }
     return ret;
 }
 
-s16 func_80108884_storyresult(StoryResultWork *w) {
+// Show how many of each grade the chart has.
+s16 storyResult_GradeTallyShow(StoryResultWork *w) {
     u8 cnt[4];
     u8 *marks;
     u8 rank;
@@ -861,7 +780,8 @@ s16 func_80108884_storyresult(StoryResultWork *w) {
     return 0;
 }
 
-s16 func_80108AC0_storyresult(s32 arg0, u8 rank, u8 *marks) {
+// Show how many of each grade a given set of grades has.
+s16 storyResult_GradeTallyShowFor(s32 arg0, u8 rank, u8 *marks) {
     StoryResultWork *w;
     u8 cnt[4];
     s32 i;
@@ -907,17 +827,20 @@ s16 func_80108AC0_storyresult(s32 arg0, u8 rank, u8 *marks) {
     return 0;
 }
 
-s16 func_80108CB8_storyresult(s32 arg0) {
-    return func_80108AC0_storyresult(arg0, GwStory.unk58[GwStory.unk1], GwStory.unk10[GwStory.unk1]);
+// Show the grade counts of the character's record.
+s16 storyResult_GradeTallyShowRecord(s32 arg0) {
+    return storyResult_GradeTallyShowFor(arg0, GwStory.unk58[GwStory.unk1], GwStory.unk10[GwStory.unk1]);
 }
 
-s16 func_80108D04_storyresult(s32 arg0) {
-    return func_80108AC0_storyresult(arg0, (u8)GwStory.unk_64[0xF], (u8 *)&GwStory.unk_64[3]);
+// Show the grade counts of the saved copy.
+s16 storyResult_GradeTallyShowSaved(s32 arg0) {
+    return storyResult_GradeTallyShowFor(arg0, (u8)GwStory.unk_64[0xF], (u8 *)&GwStory.unk_64[3]);
 }
 
-extern s32 D_8010AB50_storyresult[];
+extern s32 storyResult_PageMesList[];
 
-s16 func_80108D34_storyresult(s16 page, StoryResultWork *w) {
+// Fill in one page of the chart.
+s16 storyResult_ChartPageShow(s16 page, StoryResultWork *w) {
     StoryResultEnt *next;
     s16 ret = -1;
     s16 second;
@@ -925,7 +848,7 @@ s16 func_80108D34_storyresult(s16 page, StoryResultWork *w) {
     u8 *marks;
 
     HuWinMesClear(w->win[4]);
-    HuWinMesSet(w->win[4], D_8010AB50_storyresult[page], -2, -1);
+    HuWinMesSet(w->win[4], storyResult_PageMesList[page], -2, -1);
     w->winFlag[4] = 1;
     second = 0;
     if (page < 2) {
@@ -940,7 +863,7 @@ s16 func_80108D34_storyresult(s16 page, StoryResultWork *w) {
             marks = GwStory.unk10[w->player];
         }
         next = &w->ent[0x10];
-        ret = func_801086E4_storyresult(marks, second, 0, 6, ent, next, w);
+        ret = storyResult_GradeMarksShow(marks, second, 0, 6, ent, next, w);
     } else if (page == 2) {
         if (w->player < 0) {
             marks = &GwStory.unkF;
@@ -949,20 +872,21 @@ s16 func_80108D34_storyresult(s16 page, StoryResultWork *w) {
         }
         ent = &w->ent[0xE];
         next = &w->ent[0x16];
-        ret = func_801086E4_storyresult(marks, 0, 6, 7, ent, next, w);
+        ret = storyResult_GradeMarksShow(marks, 0, 6, 7, ent, next, w);
     } else if (page == 3) {
-        ret = func_80108884_storyresult(w);
+        ret = storyResult_GradeTallyShow(w);
     } else if (page == 4) {
-        ret = func_80108CB8_storyresult((s32)w);
+        ret = storyResult_GradeTallyShowRecord((s32)w);
     } else if (page == 5) {
-        ret = func_80108884_storyresult(w);
+        ret = storyResult_GradeTallyShow(w);
     } else if (page == 6) {
-        ret = func_80108D04_storyresult((s32)w);
+        ret = storyResult_GradeTallyShowSaved((s32)w);
     }
     return ret;
 }
 
-void func_80108F0C_storyresult(void) {
+// Process: create the grade chart and animate it until told to close.
+void storyResult_ChartProc(void) {
     s16 cur[3];
     s16 delta[3];
     s32 ids[4];
@@ -1025,44 +949,44 @@ void func_80108F0C_storyresult(void) {
         case 0:
         default:
             showColor = 1;
-            colorIdx = func_8010A370_storyresult(arg->player);
+            colorIdx = storyResult_OverallGradeGet(arg->player);
             ids[0] = 0x6101;
-            ids[2] = D_8010AAA8_storyresult[GwStory.unk5E[arg->player]];
-            ids[3] = D_8010AAB8_storyresult[colorIdx];
+            ids[2] = storyResult_DifficultyMesList[GwStory.unk5E[arg->player]];
+            ids[3] = storyResult_OverallGradeMesList[colorIdx];
             work->player = arg->player;
             break;
         case 1:
             arg->player = GwStory.unk1;
             showColor = 1;
-            colorIdx = func_8010A370_storyresult(-1);
+            colorIdx = storyResult_OverallGradeGet(-1);
             ids[0] = 0x6101;
-            ids[2] = D_8010AAA8_storyresult[GwStory.unk2];
-            ids[3] = D_8010AAB8_storyresult[colorIdx];
+            ids[2] = storyResult_DifficultyMesList[GwStory.unk2];
+            ids[3] = storyResult_OverallGradeMesList[colorIdx];
             work->player = -1;
             break;
         case 2:
-            if (func_80106FF0_storyresult() != 0) {
+            if (storyResult_SavedGradeCount() != 0) {
                 hasPartner = 1;
             }
             arg->player = GwStory.unk1;
             ids[0] = 0x6100;
-            ids[2] = D_8010AAA8_storyresult[GwStory.unk2];
+            ids[2] = storyResult_DifficultyMesList[GwStory.unk2];
             work->player = -1;
             showColor = 1;
             if (GwStory.unk0 == 0xC) {
-                colorIdx = func_8010A370_storyresult(-1);
+                colorIdx = storyResult_OverallGradeGet(-1);
                 page = 2;
                 prevPage = 2;
             } else {
-                page = D_8010A924_storyresult[GwStory.unk0];
+                page = storyResult_StageKindList[GwStory.unk0];
                 prevPage = page;
             }
             break;
     }
-    ids[1] = D_8010AA90_storyresult[arg->player];
+    ids[1] = storyResult_CharNameMesList[arg->player];
     grp = HuSprGrpCreate(0x18, 0);
     j = 0;
-    def = D_8010A9E4_storyresult;
+    def = storyResult_SprDefList;
     e = work->ent;
     for (i = 0; i < 15U; i++, j++, def++, e++) {
         val = 0x4B0;
@@ -1073,7 +997,7 @@ void func_80108F0C_storyresult(void) {
         if (i >= 2) {
             val = 0x4AF;
         }
-        func_801085E8_storyresult(grp, j, spr, val, x, y);
+        storyResult_SprMemberSet(grp, j, spr, val, x, y);
     }
     HuSprScaleSet(grp, 1, 1.0f, 1.02f);
     if (arg->mode == 2) {
@@ -1085,32 +1009,32 @@ void func_80108F0C_storyresult(void) {
     }
     work->ent[1].maxAlpha = 0xFF;
     work->grp = grp;
-    spr = espFileLoad(D_8010AA78_storyresult[arg->player]);
+    spr = espFileLoad(storyResult_CharSprList[arg->player]);
     work->ent[15].spr = spr;
     work->ent[15].pos.x = -0x60;
     work->ent[15].pos.y = -0x4A;
     px = work->ent[15].pos.x + arg->x;
     py = arg->y - 0x4A;
-    func_801085E8_storyresult(grp, 15, spr, 0x4B0, px, py);
+    storyResult_SprMemberSet(grp, 15, spr, 0x4B0, px, py);
     if (hasPartner != 0) {
-        spr = espFileLoad(D_8010AA78_storyresult[((u8 *)GwStory.unk_64)[1]]);
+        spr = espFileLoad(storyResult_CharSprList[((u8 *)GwStory.unk_64)[1]]);
         work->ent[23].spr = spr;
         work->ent[23].pos.x = -0x60;
         work->ent[23].pos.y = -0x4A;
         px = work->ent[23].pos.x + arg->x;
         py = arg->y - 0x4A;
-        func_801085E8_storyresult(grp, 23, spr, 0x4B0, px, py);
+        storyResult_SprMemberSet(grp, 23, spr, 0x4B0, px, py);
     }
     p = work->spr;
     for (i = 0; i < 4; i++, p++) {
-        *p = espFileLoad(D_8010AA5C_storyresult[i]);
+        *p = espFileLoad(storyResult_MarkSprList[i]);
     }
     work->grp2 = HuSprGrpCreate(0xD, 0);
     work->spr2 = espFileLoad(0x15001D);
     y = arg->y - 0x1C;
     for (i = 0; i < 0xD; i++) {
         px = arg->x + (s16)(i * 12 - 24);
-        func_801085E8_storyresult(work->grp2, i, work->spr2, 0x4B0, px, y);
+        storyResult_SprMemberSet(work->grp2, i, work->spr2, 0x4B0, px, y);
     }
     D_800D6B62_main = 0x190;
     p = work->win;
@@ -1118,8 +1042,8 @@ void func_80108F0C_storyresult(void) {
     x = arg->x;
     y = arg->y;
     for (i = 0; i < 6U; i++, p++, q++) {
-        *p = HuWinCreate(x + D_8010AB04_storyresult[i].x, y + D_8010AB04_storyresult[i].y,
-                                D_8010AB04_storyresult[i].w, D_8010AB04_storyresult[i].h, 0, 0xC);
+        *p = HuWinCreate(x + storyResult_WinDefList[i].x, y + storyResult_WinDefList[i].y,
+                                storyResult_WinDefList[i].w, storyResult_WinDefList[i].h, 0, 0xC);
         HuWinMesSpeedSet(*p, 0);
         HuWinBGTPLvlSet(*p, 0);
         HuWinMesPalSet(*p, 2, 0xFF, 0x40, 0x40);
@@ -1143,11 +1067,11 @@ void func_80108F0C_storyresult(void) {
             HuWinMesSet(work->win[3], ids[3], -1, -1);
         }
         q[3] = 1;
-        HuWinMesPalSet(p[3], 7, D_8010AAEC_storyresult[colorIdx][0], D_8010AAEC_storyresult[colorIdx][1],
-                           D_8010AAEC_storyresult[colorIdx][2]);
+        HuWinMesPalSet(p[3], 7, storyResult_GradeColorList[colorIdx][0], storyResult_GradeColorList[colorIdx][1],
+                           storyResult_GradeColorList[colorIdx][2]);
     }
     HuWinMesSet(p[5], 0x6111, -1, -1);
-    func_80108D34_storyresult(page, work);
+    storyResult_ChartPageShow(page, work);
     state = 0;
     work->fade2 = 0;
     toggle = 0;
@@ -1173,7 +1097,7 @@ void func_80108F0C_storyresult(void) {
         if (changing != 0) {
             if (alphaStep == 0 && alphaStep2 == 0) {
                 changing = 0;
-                func_80108D34_storyresult(page, work);
+                storyResult_ChartPageShow(page, work);
                 alpha = 0;
                 alphaStep = 0x33;
                 alpha2 = 0;
@@ -1197,38 +1121,38 @@ void func_80108F0C_storyresult(void) {
                         id = ids[3];
                         c = colorIdx;
                     } else if (page == 4) {
-                        c = func_8010A370_storyresult(GwStory.unk1);
-                        HuWinMesSet(work->win[2], D_8010AAA8_storyresult[GwStory.unk5E[GwStory.unk1]], -1, -1);
+                        c = storyResult_OverallGradeGet(GwStory.unk1);
+                        HuWinMesSet(work->win[2], storyResult_DifficultyMesList[GwStory.unk5E[GwStory.unk1]], -1, -1);
                         id = 0;
                         if (c < 0) {
                             HuWinMesSet(work->win[0], 0x6100, -1, -1);
                         } else {
                             HuWinMesSet(work->win[0], 0x6101, -1, -1);
-                            id = D_8010AAB8_storyresult[c];
+                            id = storyResult_OverallGradeMesList[c];
                         }
                     } else if (page == 6) {
-                        c = func_8010A370_storyresult(-2);
-                        HuWinMesSet(work->win[1], D_8010AA90_storyresult[((u8 *)GwStory.unk_64)[1]], -1, -1);
-                        HuWinMesSet(work->win[2], D_8010AAA8_storyresult[((u8 *)GwStory.unk_64)[2]], -1, -1);
+                        c = storyResult_OverallGradeGet(-2);
+                        HuWinMesSet(work->win[1], storyResult_CharNameMesList[((u8 *)GwStory.unk_64)[1]], -1, -1);
+                        HuWinMesSet(work->win[2], storyResult_DifficultyMesList[((u8 *)GwStory.unk_64)[2]], -1, -1);
                         id = 0;
                         if (c < 0) {
                             HuWinMesSet(work->win[0], 0x6100, -1, -1);
                         } else {
                             HuWinMesSet(work->win[0], 0x6101, -1, -1);
-                            id = D_8010AAB8_storyresult[c];
+                            id = storyResult_OverallGradeMesList[c];
                         }
                     }
                     if (id != 0) {
                         HuWinMesSet(work->win[3], id, -1, -1);
-                        HuWinMesPalSet(work->win[3], 7, D_8010AAEC_storyresult[c][0], D_8010AAEC_storyresult[c][1],
-                                           D_8010AAEC_storyresult[c][2]);
+                        HuWinMesPalSet(work->win[3], 7, storyResult_GradeColorList[c][0], storyResult_GradeColorList[c][1],
+                                           storyResult_GradeColorList[c][2]);
                         if (c == 4) {
                             cycling = 1;
-                            cyc = cycBase = D_8010AAD4_storyresult;
+                            cyc = cycBase = storyResult_ColorCycleList;
                             period = 6;
                         } else if (c == 3) {
                             cycling = 1;
-                            cyc = cycBase = D_8010AAE0_storyresult;
+                            cyc = cycBase = storyResult_ColorCycleList2;
                             period = 8;
                         }
                     } else {
@@ -1292,11 +1216,11 @@ void func_80108F0C_storyresult(void) {
                         alpha = 0;
                         if (colorIdx == 4) {
                             cycling = 1;
-                            cyc = cycBase = D_8010AAD4_storyresult;
+                            cyc = cycBase = storyResult_ColorCycleList;
                             period = 6;
                         } else if (colorIdx == 3) {
                             cycling = 1;
-                            cyc = cycBase = D_8010AAE0_storyresult;
+                            cyc = cycBase = storyResult_ColorCycleList2;
                             period = 8;
                         }
                     }
@@ -1485,11 +1409,12 @@ void func_80108F0C_storyresult(void) {
     }
 }
 
-extern u8 D_8010AB7C_storyresult[];
-extern u8 D_8010AB84_storyresult[];
-extern u8 D_8010AB8C_storyresult[];
+extern u8 storyResult_GradeScoreList[];
+extern u8 storyResult_OverallScoreList[];
+extern u8 storyResult_OverallLimitList[];
 
-s16 func_8010A370_storyresult(s16 player) {
+// Work out the overall grade from the twelve stage grades, or -1 if not finished.
+s16 storyResult_OverallGradeGet(s16 player) {
     u8 *rank;
     u8 *marks;
     s16 sum;
@@ -1517,7 +1442,7 @@ s16 func_8010A370_storyresult(s16 player) {
     if (*rank > 4) {
         *rank = 4;
     }
-    sum = D_8010AB84_storyresult[*rank];
+    sum = storyResult_OverallScoreList[*rank];
     for (i = 0; i < 12; i++, marks++) {
         if (*marks == 0) {
             return -1;
@@ -1525,21 +1450,22 @@ s16 func_8010A370_storyresult(s16 player) {
         if (*marks > 4) {
             *marks = 4;
         }
-        sum += D_8010AB7C_storyresult[*marks];
+        sum += storyResult_GradeScoreList[*marks];
     }
     for (j = 0; j < 4; j++) {
-        if (sum < D_8010AB8C_storyresult[j]) {
+        if (sum < storyResult_OverallLimitList[j]) {
             break;
         }
     }
     return j;
 }
 
-Process *func_8010A4A4_storyresult(s16 mode, s16 player) {
+// Start a grade chart process.
+Process *storyResult_ChartCreate(s16 mode, s16 player) {
     StoryResultArg *arg;
     Process *prc;
 
-    if ((mode == 0 || mode == 1) && func_8010A370_storyresult(player) < 0) {
+    if ((mode == 0 || mode == 1) && storyResult_OverallGradeGet(player) < 0) {
         return NULL;
     }
     arg = HuMemAllocTag(0xC, 0x7918);
@@ -1548,12 +1474,13 @@ Process *func_8010A4A4_storyresult(s16 mode, s16 player) {
     arg->y = 0x78;
     arg->mode = mode;
     arg->player = player;
-    prc = omAddPrcObj(func_80108F0C_storyresult, 0x4000, 0x1000, 0);
+    prc = omAddPrcObj(storyResult_ChartProc, 0x4000, 0x1000, 0);
     prc->user_data = arg;
     return prc;
 }
 
-s32 func_8010A558_storyresult(Process *process) {
+// Ask a grade chart to close and free it.
+s32 storyResult_ChartKill(Process *process) {
     StoryResultPrcData *data;
     s32 result;
 
@@ -1570,7 +1497,8 @@ s32 func_8010A558_storyresult(Process *process) {
     return result;
 }
 
-s32 func_8010A5C4_storyresult(s16 p) {
+// Grade a four-player stage from the lead in stars and coins.
+s32 storyResult_BoardGradeGet(s16 p) {
     s16 my;
     s16 max;
     s32 i;
@@ -1608,7 +1536,8 @@ s32 func_8010A5C4_storyresult(s16 p) {
     return ret;
 }
 
-s16 func_8010A738_storyresult(s16 p) {
+// Grade a duel stage from the lead in stars.
+s16 storyResult_DuelGradeGet(s16 p) {
     s32 d;
     s16 r;
     s8 mine;
@@ -1631,26 +1560,28 @@ s16 func_8010A738_storyresult(s16 p) {
     return r;
 }
 
-s32 func_8010A7B0_storyresult(s16 player) {
+// Grade the last kind of stage from the player's bonus coin value.
+s32 storyResult_BonusGradeGet(s16 player) {
     s16 index = GwPlayer[player].bonusCoin;
     s32 ret = 0;
 
     if (index >= 0) {
-        ret = D_8010AB90_storyresult[index];
+        ret = storyResult_BonusGradeList[index];
     }
     return ret;
 }
 
-s32 func_8010A5C4_storyresult(s16 p);
+s32 storyResult_BoardGradeGet(s16 p);
 
-s16 func_8010A7EC_storyresult(void) {
+// Grade the stage just played according to its kind.
+s16 storyResult_StageGradeGet(void) {
     s16 mode;
     s16 n;
     s16 chr;
     s16 i;
     s16 ret;
 
-    mode = D_8010A924_storyresult[GwStory.unk0];
+    mode = storyResult_StageKindList[GwStory.unk0];
     n = 4;
     if (mode != 0) {
         n = 2;
@@ -1667,13 +1598,13 @@ s16 func_8010A7EC_storyresult(void) {
     ret = 0;
     switch (mode) {
         case 0:
-            ret = func_8010A5C4_storyresult(i);
+            ret = storyResult_BoardGradeGet(i);
             break;
         case 1:
-            ret = func_8010A738_storyresult(i);
+            ret = storyResult_DuelGradeGet(i);
             break;
         case 2:
-            ret = func_8010A7B0_storyresult(i);
+            ret = storyResult_BonusGradeGet(i);
             break;
     }
     return ret;

@@ -1,4 +1,5 @@
-// The temporary heap, which is reset from time to time during play.
+// The temporary heap, which is reset from time to time during play: the functions of malloc.c applied
+// to one heap.
 
 #include "common.h"
 #include "malloc.h"
@@ -16,28 +17,28 @@ HeapNode *HuMemHeapInitTemp(void *ptr, u32 size) {
 }
 
 /*
- * Allocates memory in the Tempanent heap.
+ * Allocates memory in the temporary heap.
  */
 void *HuMemMemoryAllocTemp(u32 size) {
     HuMemMemoryAlloc(temp_heap_addr, size);
 }
 
 /*
- * Frees a memory pointer in the Tempanent heap.
+ * Frees a memory pointer in the temporary heap.
  */
 void HuMemMemoryFreeTemp(void *ptr) {
     HuMemMemoryFree(ptr);
 }
 
 /*
- * Resizes a previously allocated Tempanent heap buffer.
+ * Resizes a previously allocated temporary heap buffer.
  */
 void *HuMemMemoryReallocTemp(void *mem, u32 new_size) {
     return HuMemMemoryRealloc(temp_heap_addr, mem, new_size);
 }
 
 /*
- * Returns the total size of allocated buffers in the Tempanent heap.
+ * Returns the total size of allocated buffers in the temporary heap.
  */
 u32 HuMemHeapAllocTempSizeGet(void) {
     return HuMemUsedMemorySizeGet(temp_heap_addr);

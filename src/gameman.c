@@ -1,5 +1,5 @@
 // Game start-up: starts the engine systems and main processes, then the first overlay.
-// Start with the boot process function.
+// Start with GameBootProc.
 
 #include "common.h"
 #include "common_structs.h"

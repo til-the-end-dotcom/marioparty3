@@ -1,4 +1,4 @@
-// The permanent heap: allocate, free and size queries over the block allocator.
+// The permanent heap, which is never reset: the functions of malloc.c applied to one heap.
 
 #include "common.h"
 #include "malloc.h"

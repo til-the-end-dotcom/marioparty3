@@ -1,4 +1,6 @@
-// The permanent heap: wrappers over the block allocator in mallocblock.c.
+// The heap itself: a circular list of blocks, searched for the first free one that is large enough.
+// Neighboring free blocks are joined again. The permanent heap (mallocperm.c), the temporary heap
+// (malloctemp.c) and the heap of each process (process.c) are all made with HuMemHeapInit.
 
 #include "common.h"
 #include "malloc.h"

@@ -43,11 +43,12 @@ void MgGaugeDraw(s32);
 extern u16 D_800EB926_minigame;
 
 
-// Sets up the minigame flow, timer sprites and record.
-void MgFlowInit(MgFlowData *arg0) {
-    arg0->state = 0;
-    D_800EBDE0_minigame = arg0;
-    if ((u8)arg0->timeDisplay == 1) {
+// Sets up the minigame flow, the timer and record sprites, and the gauges. The byte at flow offset
+// 5 chooses the gauges: high bits 0x80 four, 0x40 or 0x20 two; low bits their length.
+void MgFlowInit(MgFlowData *flow) {
+    flow->state = 0;
+    D_800EBDE0_minigame = flow;
+    if ((u8)flow->timeDisplay == 1) {
         MgRecordAnimLoad();
         MgTimerAnimLoad();
         MgRecordSprCreate(D_800EB91C_minigame, D_800EB920_minigame);
@@ -114,23 +115,23 @@ void MgFlowInit(MgFlowData *arg0) {
 }
 
 // Sets where the timer is drawn.
-void MgTimerPosSet(s32 arg0, s32 arg1) {
-    D_800EB91C_minigame = arg0;
-    D_800EB920_minigame = arg1;
+void MgTimerPosSet(s32 x, s32 y) {
+    D_800EB91C_minigame = x;
+    D_800EB920_minigame = y;
 }
 
 // Setter for a flow value (best guess).
-void func_800E625C_minigame(s32 arg0) {
-    D_800EB924_minigame = arg0;
+void func_800E625C_minigame(s32 value) {
+    D_800EB924_minigame = value;
 }
 
 // Loads the first timer digit graphics.
 void MgTimerAnimLoad(void) {
-    void *temp_v0;
+    void *data;
 
-    temp_v0 = DataRead(0x31);
-    D_800EBDE4_minigame = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
+    data = DataRead(0x31);
+    D_800EBDE4_minigame = HuSprResRead(data);
+    DataClose(data);
 }
 
 extern s16 D_800EBDE6_minigame;
@@ -246,12 +247,12 @@ void MgTimerDigitsSet(s16 index, s16 time) {
 
 extern f32 D_800EB938_minigame;
 
-// Same with a growing pulse, for a new record.
+// Same with a growing pulse, for a new record. digit, rem and sub are reused for the hundredths.
 void MgTimerDigitsPulse(s16 index, s16 time) {
     s16 grp = D_800EBDE8_minigame[index];
     s16 digit;
     s16 rem;
-    s16 sec;
+    s16 sub;
 
     D_800EB938_minigame += 10.0f;
     if (D_800EB938_minigame > 180.0f) {
@@ -277,18 +278,18 @@ void MgTimerDigitsPulse(s16 index, s16 time) {
     HuSprAnmSet(grp, 2, digit, 0);
     HuSprAnmModeSet(grp, 2, 1);
     rem -= digit * 600;
-    sec = rem / 60;
-    digit = sec;
+    sub = rem / 60;
+    digit = sub;
     HuSprAttrReset(grp, 3, 0x8000);
     HuSprAnmSet(grp, 3, digit, 0);
     HuSprAnmModeSet(grp, 3, 1);
-    digit = rem * 100 / 60 - sec * 100;
+    digit = rem * 100 / 60 - sub * 100;
     HuSprAttrReset(grp, 4, 0x8000);
     HuSprAnmSet(grp, 4, 11, 0);
     HuSprAnmModeSet(grp, 4, 1);
     HuSprAttrReset(grp, 5, 0x8000);
-    sec = digit / 10;
-    HuSprAnmSet(grp, 5, sec, 0);
+    sub = digit / 10;
+    HuSprAnmSet(grp, 5, sub, 0);
     HuSprAnmModeSet(grp, 5, 1);
     rem = digit % 10;
     HuSprAttrReset(grp, 6, 0x8000);
@@ -297,23 +298,23 @@ void MgTimerDigitsPulse(s16 index, s16 time) {
 }
 
 // Frames to wait before the start.
-void MgFlowOpenDelaySet(s16 arg0) {
-    D_800EBDE0_minigame->openDelay = arg0;
+void MgFlowOpenDelaySet(s16 frames) {
+    D_800EBDE0_minigame->openDelay = frames;
 }
 
 // Sets the time left, in frames.
-void MgFlowTimerSet(s16 arg0) {
-    D_800EBDE0_minigame->timer = arg0;
+void MgFlowTimerSet(s16 frames) {
+    D_800EBDE0_minigame->timer = frames;
 }
 
 // Sets the frames to wait before the minigame closes.
-void MgFlowCloseDelaySet(s16 arg0) {
-    D_800EBDE0_minigame->closeDelay = arg0;
+void MgFlowCloseDelaySet(s16 frames) {
+    D_800EBDE0_minigame->closeDelay = frames;
 }
 
 // Sets the type that chooses the start and finish messages.
-void MgFlowTypeSet(s8 arg0) {
-    D_800EBDE0_minigame->type = arg0;
+void MgFlowTypeSet(s8 type) {
+    D_800EBDE0_minigame->type = type;
 }
 
 // Current flow state.
@@ -347,8 +348,8 @@ u16 MgFlowTimeGet(void) {
 }
 
 // Sets the flow state.
-void MgFlowStateSet(s8 arg0) {
-    D_800EBDE0_minigame->state = arg0;
+void MgFlowStateSet(s8 state) {
+    D_800EBDE0_minigame->state = state;
 }
 
 // Advances to the next state.
@@ -357,8 +358,8 @@ void MgFlowStateNext(void) {
 }
 
 // Sets the frames between the finish and the result message.
-void MgFlowResultDelaySet(s32 arg0) {
-    D_800EB91A_minigame = arg0;
+void MgFlowResultDelaySet(s32 frames) {
+    D_800EB91A_minigame = frames;
 }
 
 // Per-frame flow: start message, playing, finish and exit.

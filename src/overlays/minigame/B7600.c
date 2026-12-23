@@ -6,47 +6,47 @@
 
 // Shared minigame code: player motion table, motion playback and squash/stretch.
 
-typedef struct MinigameTimerC {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ u16 unk02;
+typedef struct MinigameMotionChange {
+    /* 0x00 */ s16 attr;
+    /* 0x02 */ u16 motionNo;
     /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
+    /* 0x06 */ s16 voiceNo;
     /* 0x08 */ s32 unk08;
     /* 0x0C */ f32 unk0C;
-} MinigameTimerC;
+} MinigameMotionChange;
 
-typedef struct MinigameE5848Work {
+typedef struct MinigameMotionWork {
     /* 0x00 */ char unk00[0x38];
-    /* 0x38 */ f32 unk38;
+    /* 0x38 */ f32 velY;
     /* 0x3C */ char unk3C[0x14];
     /* 0x50 */ u16 flags;
-    /* 0x52 */ u8 unk52;
+    /* 0x52 */ u8 motionLockF;
     /* 0x53 */ char unk53[6];
     /* 0x59 */ s8 player;
-    /* 0x5A */ u8 unk5A;
-    /* 0x5B */ u8 unk5B;
-    /* 0x5C */ s32 unk5C;
+    /* 0x5A */ u8 voiceModelNo;
+    /* 0x5B */ u8 voiceMotionNo;
+    /* 0x5C */ s32 stateBits;
     /* 0x60 */ char unk60[0x2C];
-    /* 0x8C */ f32 floorY;
+    /* 0x8C */ f32 ceilingY;
     /* 0x90 */ char unk90[0x18];
     /* 0xA8 */ u16 squashTime;
     /* 0xAA */ char unkAA[2];
     /* 0xAC */ f32 squashScale;
-    /* 0xB0 */ f32 height;
+    /* 0xB0 */ f32 squeezeScale;
     /* 0xB4 */ char unkB4[4];
-    /* 0xB8 */ f32 frameMax;
+    /* 0xB8 */ f32 motionLength;
     /* 0xBC */ char unkBC[2];
     /* 0xBE */ u16 blinkTime;
     /* 0xC0 */ char unkC0[2];
     /* 0xC2 */ u8 blinkFrame;
     /* 0xC3 */ char unkC3[0xD];
-    /* 0xD0 */ u16 unkD0;
-    /* 0xD2 */ u16 unkD2;
+    /* 0xD0 */ u16 loopCount;
+    /* 0xD2 */ u16 loopNum;
     /* 0xD4 */ char unkD4[2];
-    /* 0xD6 */ u16 unkD6;
-    /* 0xD8 */ MinigameTimerC timer;
+    /* 0xD6 */ u16 changeF;
+    /* 0xD8 */ MinigameMotionChange change;
     /* 0xE8 */ func_800E1BA8_minigame_UnkE8_ObjData *unkE8;
-} MinigameE5848Work;
+} MinigameMotionWork;
 void MgPlayerMotionTexSet(omObjData *);
 f32 Hu3DMotionMaxTimeGet(s16);
 void HuCharTexAnimStart(s16, s16, s16, s16);
@@ -59,19 +59,19 @@ s16 HuSprAnimDataLoad(s32);
 extern D_800CCF58_main_Struct *D_800CCF58_main;
 
 // Current motion number.
-s32 MgPlayerMotionGet(omObjData *arg0) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
+s32 MgPlayerMotionGet(omObjData *obj) {
+    func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    return temp_data->unkDA & 0x3FFF;
+    return work->unkDA & 0x3FFF;
 }
 
 // Groups the current motion into a state bit.
 s32 MgPlayerStateGet(omObjData *obj) {
-    MinigameE5848Work *work = obj->data;
+    MinigameMotionWork *work = obj->data;
     s32 ret;
     u16 id;
 
-    if (work->unkD0 == 0xFFFF) {
+    if (work->loopCount == 0xFFFF) {
         return 1;
     }
     id = MgPlayerMotionGet(obj);
@@ -157,7 +157,7 @@ s32 MgPlayerStateGet(omObjData *obj) {
             ret = id >= 38 ? 0x200000 : 0;
             break;
     }
-    work->unk5C = ret;
+    work->stateBits = ret;
     return ret;
 }
 
@@ -226,45 +226,45 @@ void MgPlayerMotionTexSet(omObjData *obj) {
     }
 }
 
-// Applies the motion timers to the model.
+// Starts a requested motion on the model, or else counts the finished loops of the current one.
 void MgPlayerMotionUpdate(omObjData *obj) {
     u16 model = obj->model[0];
-    MinigameE5848Work *work = obj->data;
-    MinigameTimerC *timer;
+    MinigameMotionWork *work = obj->data;
+    MinigameMotionChange *change;
     f32 frame;
     s16 motion;
     s32 attr;
-    u16 interp;
+    u16 blend;
     s16 chr;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
 
-    if (work->unkD6 != 0) {
+    if (work->changeF != 0) {
         chr = GwPlayer[work->player].chr;
         attr = 0;
-        if (work->unkD2 != 0) {
-            timer = &work->timer;
-            if (timer->unk00 & 4) {
-                motion = obj->motion[timer->unk02] & 0x3FFF;
-                work->frameMax = Hu3DMotionMaxTimeGet(motion);
-                interp = work->frameMax / 5.0f;
+        if (work->loopNum != 0) {
+            change = &work->change;
+            if (change->attr & 4) {
+                motion = obj->motion[change->motionNo] & 0x3FFF;
+                work->motionLength = Hu3DMotionMaxTimeGet(motion);
+                blend = work->motionLength / 5.0f;
             } else {
-                motion = HmfModelData[obj->motion[timer->unk02] & 0x3FFF].unk02;
-                work->frameMax = D_800CCF58_main[HmfModelData[obj->motion[timer->unk02] & 0x3FFF].unk02].unk02;
-                interp = work->frameMax / 5.0f;
+                motion = HmfModelData[obj->motion[change->motionNo] & 0x3FFF].unk02;
+                work->motionLength = D_800CCF58_main[HmfModelData[obj->motion[change->motionNo] & 0x3FFF].unk02].unk02;
+                blend = work->motionLength / 5.0f;
             }
-            if (timer->unk00 & 1) {
+            if (change->attr & 1) {
                 attr = 2;
             }
-            if (timer->unk06 >= 0) {
-                HuCharTexAnimStart(work->unk5A, work->unk5B, chr, timer->unk06);
+            if (change->voiceNo >= 0) {
+                HuCharTexAnimStart(work->voiceModelNo, work->voiceMotionNo, chr, change->voiceNo);
             }
-            Hu3DMotionShiftSet(model, motion, 0, interp, attr);
-            HmfModelData[model].unk54 = timer->unk0C;
+            Hu3DMotionShiftSet(model, motion, 0, blend, attr);
+            HmfModelData[model].unk54 = change->unk0C;
             if (work->flags & 0x100) {
                 MgPlayerMotionTexSet(obj);
             }
         }
-        work->unkD6 = 0;
+        work->changeF = 0;
     } else {
         entry = &work->unkE8[(u16)MgPlayerMotionGet(obj)];
         if (entry->unk00 & 1) {
@@ -274,11 +274,11 @@ void MgPlayerMotionUpdate(omObjData *obj) {
         if (frame == -1.0f) {
             frame = HmfModelData[model].unk40;
         }
-        if (frame >= work->frameMax) {
-            work->unkD0++;
-            if (work->unkD2 <= work->unkD0) {
-                work->unkD2 = 0;
-                work->unkD0 = 0xFFFF;
+        if (frame >= work->motionLength) {
+            work->loopCount++;
+            if (work->loopNum <= work->loopCount) {
+                work->loopNum = 0;
+                work->loopCount = 0xFFFF;
             }
         }
     }
@@ -288,9 +288,10 @@ extern u16 D_800EC288_minigame;
 void Hu3DMotionNext(HmfModel *, u16);
 void MgPlayerSquashStart(omObjData *, u8);
 
-// Squash and stretch after being flattened or shrunk.
+// Squash and stretch after being flattened, squeezing under something overhead, and the blinking
+// after a hit.
 void MgPlayerSquashUpdate(omObjData *obj) {
-    MinigameE5848Work *work = obj->data;
+    MinigameMotionWork *work = obj->data;
     u16 start;
     u16 end;
     u16 time;
@@ -345,17 +346,17 @@ void MgPlayerSquashUpdate(omObjData *obj) {
             work->flags &= ~7;
             work->squashTime = 0;
         }
-    } else if (work->floorY != 65536.0f) {
-        if (work->unk38 == 1000.0f) {
+    } else if (work->ceilingY != 65536.0f) {
+        if (work->velY == 1000.0f) {
             if (obj->scale.y <= 0.5f) {
                 MgPlayerSquashStart(obj, 1);
             } else {
-                obj->scale.y = work->height;
-                obj->scale.x = obj->scale.z = (1.0f - work->height) * 2.0f + 1.0f;
+                obj->scale.y = work->squeezeScale;
+                obj->scale.x = obj->scale.z = (1.0f - work->squeezeScale) * 2.0f + 1.0f;
             }
         }
     } else {
-        work->height = obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
+        work->squeezeScale = obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     }
     if (work->blinkTime != 0) {
         time = work->blinkTime;
@@ -378,47 +379,47 @@ void MgPlayerSquashUpdate(omObjData *obj) {
 }
 
 // Starts a squash effect.
-void MgPlayerSquashStart(omObjData *arg0, u8 arg1) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
+void MgPlayerSquashStart(omObjData *obj, u8 bits) {
+    func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    temp_data->unk50 |= arg1;
-    temp_data->unkA8 = 0;
+    work->unk50 |= bits;
+    work->unkA8 = 0;
 }
 
-// Fills in a motion timer.
-void MgMotionTimerSet(MinigameTimerC *arg0, u16 arg1, u16 arg2, u16 arg3, s16 arg4) {
-    arg0->unk00 = arg1;
-    arg0->unk02 = arg2;
-    arg0->unk08 = 0;
-    arg0->unk0C = arg3;
-    arg0->unk06 = arg4;
+// Fills in the request for the next motion.
+void MgMotionTimerSet(MinigameMotionChange *change, u16 attr, u16 motionNo, u16 param, s16 voiceNo) {
+    change->attr = attr;
+    change->motionNo = motionNo;
+    change->unk08 = 0;
+    change->unk0C = param;
+    change->voiceNo = voiceNo;
 }
 
 // True if the player is in this motion.
-s32 MgPlayerMotionCheck(omObjData *arg0, u16 arg1) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
+s32 MgPlayerMotionCheck(omObjData *obj, u16 motion) {
+    func_800E1BA8_minigame_ObjData *work = obj->data;
 
-    return temp_data->unkDA == arg1;
+    return work->unkDA == motion;
 }
 
 // Same, taking the work.
-s32 MgWorkMotionCheck(func_800E1BA8_minigame_ObjData *arg0, u16 arg1) {
-    return arg0->unkDA == arg1;
+s32 MgWorkMotionCheck(func_800E1BA8_minigame_ObjData *work, u16 motion) {
+    return work->unkDA == motion;
 }
 
 // Changes motion if the current one can be interrupted.
 s32 MgPlayerMotionSet(omObjData *obj, u16 motion) {
-    MinigameE5848Work *work = obj->data;
+    MinigameMotionWork *work = obj->data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
     u16 unk00;
     u16 unk02;
     s16 unk04;
 
-    if (work->unk52 != 0) {
+    if (work->motionLockF != 0) {
         return 0;
     }
     entry = &work->unkE8[(u16)MgPlayerMotionGet(obj)];
-    if (work->unkD0 != 0xFFFF) {
+    if (work->loopCount != 0xFFFF) {
         if (entry->unk00 & 2) {
             return 0;
         }
@@ -433,37 +434,37 @@ s32 MgPlayerMotionSet(omObjData *obj, u16 motion) {
     unk00 = entry->unk00;
     unk02 = entry->unk02;
     unk04 = entry->unk04;
-    work->unkD0 = 0;
-    work->unkD2 = 1;
-    MgMotionTimerSet(&work->timer, unk00, motion, unk02, unk04);
-    work->unkD6 = 1;
+    work->loopCount = 0;
+    work->loopNum = 1;
+    MgMotionTimerSet(&work->change, unk00, motion, unk02, unk04);
+    work->changeF = 1;
     return 1;
 }
 
 // Changes motion without that check.
 s32 MgPlayerMotionForce(omObjData *obj, u16 motion) {
-    MinigameE5848Work *work = obj->data;
+    MinigameMotionWork *work = obj->data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
     u16 unk00;
     u16 unk02;
     s16 unk04;
 
-    if (work->unk52 != 0 || (entry = &work->unkE8[motion], (u16)obj->motion[motion] == 0xFFFF)) {
+    if (work->motionLockF != 0 || (entry = &work->unkE8[motion], (u16)obj->motion[motion] == 0xFFFF)) {
         return 0;
     }
     unk00 = entry->unk00;
     unk02 = entry->unk02;
     unk04 = entry->unk04;
-    work->unkD0 = 0;
-    work->unkD2 = 1;
-    MgMotionTimerSet(&work->timer, unk00, motion, unk02, unk04);
-    work->unkD6 = 1;
+    work->loopCount = 0;
+    work->loopNum = 1;
+    MgMotionTimerSet(&work->change, unk00, motion, unk02, unk04);
+    work->changeF = 1;
     return 1;
 }
 
 // Plays a motion after swapping in another one (best guess).
 s32 MgPlayerMotionSwapPlay(omObjData *obj, u16 motion, u16 attr) {
-    MinigameE5848Work *work = obj->data;
+    MinigameMotionWork *work = obj->data;
 
     if (MgPlayerMotionForce(obj, motion) == 1) {
         MgPlayerMotionSwap(obj, 0x16, attr);
@@ -474,17 +475,17 @@ s32 MgPlayerMotionSwapPlay(omObjData *obj, u16 motion, u16 attr) {
 }
 
 // Copies one motion slot to another.
-void MgPlayerMotionCopy(omObjData *arg0, s32 arg1, s32 arg2) {
-    arg0->motion[arg2] = arg0->motion[arg1];
+void MgPlayerMotionCopy(omObjData *obj, s32 src, s32 dst) {
+    obj->motion[dst] = obj->motion[src];
 }
 
-// Sets a motion slot's flags and blend time.
-void MgPlayerMotionAttrSet(omObjData *arg0, s32 arg1, s16 arg2, s16 arg3) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
-    func_800E1BA8_minigame_UnkE8_ObjData *temp = &temp_data->unkE8[arg1];
+// Sets a motion slot's flags and second value (its use is unknown).
+void MgPlayerMotionAttrSet(omObjData *obj, s32 slot, s16 attr, s16 param) {
+    func_800E1BA8_minigame_ObjData *work = obj->data;
+    func_800E1BA8_minigame_UnkE8_ObjData *entry = &work->unkE8[slot];
 
-    temp->unk00 = arg2;
-    temp->unk02 = arg3;
+    entry->unk00 = attr;
+    entry->unk02 = param;
 }
 
 // Swaps two motion slots.
@@ -514,7 +515,7 @@ void MgPlayerMotionSwap(omObjData *obj, s32 a, s32 b) {
 }
 
 // Puts a motion file in a slot.
-void MgPlayerMotionRegister(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 arg4) {
+void MgPlayerMotionRegister(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 param) {
     s16 motion = MotionModelRead(dataNum);
     func_800E1BA8_minigame_ObjData *data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
@@ -524,25 +525,25 @@ void MgPlayerMotionRegister(omObjData *obj, u16 index, s32 dataNum, s16 attr, u1
         obj->motion[index] = motion;
         entry = &data->unkE8[index];
         entry->unk00 = attr;
-        entry->unk02 = arg4;
+        entry->unk02 = param;
     }
 }
 
 // Same, reading the motion from a data file.
-void MgPlayerMotionRegisterData(omObjData *arg0, u16 arg1, s32 arg2, s32 arg3, u16 arg4) {
-    func_800E1BA8_minigame_ObjData *temp_a1;
-    func_800E1BA8_minigame_UnkE8_ObjData *temp_v0_2;
-    s16 temp_v0;
+void MgPlayerMotionRegisterData(omObjData *obj, u16 index, s32 dataNum, s32 attr, u16 param) {
+    func_800E1BA8_minigame_ObjData *data;
+    func_800E1BA8_minigame_UnkE8_ObjData *entry;
+    s16 motion;
 
-    temp_v0 = Hu3DMotionCreate(DataRead(arg2), 0x18);
-    if (temp_v0 < 0) {
+    motion = Hu3DMotionCreate(DataRead(dataNum), 0x18);
+    if (motion < 0) {
         return;
     }
-    temp_a1 = (func_800E1BA8_minigame_ObjData *)arg0->data;
-    arg0->motion[arg1] = temp_v0;
-    temp_v0_2 = &temp_a1->unkE8[arg1];
-    temp_v0_2->unk00 = arg3 | 4;
-    temp_v0_2->unk02 = arg4;
+    data = (func_800E1BA8_minigame_ObjData *)obj->data;
+    obj->motion[index] = motion;
+    entry = &data->unkE8[index];
+    entry->unk00 = attr | 4;
+    entry->unk02 = param;
 }
 
 // Finds the resource already loaded for a data number (best guess).
@@ -562,7 +563,7 @@ extern s32 D_800EB820_minigame[][7];
 extern s32 D_800A178C_main[][6];
 
 // Registers a motion with a per-character resource (best guess).
-void MgPlayerMotionRegisterChr(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 arg4, s32 slot) {
+void MgPlayerMotionRegisterChr(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 param, s32 resNo) {
     s16 motion = MotionModelRead(dataNum);
     func_800E1BA8_minigame_ObjData *data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
@@ -574,16 +575,16 @@ void MgPlayerMotionRegisterChr(omObjData *obj, u16 index, s32 dataNum, s16 attr,
         obj->motion[index] = motion;
         entry = &data->unkE8[index];
         entry->unk00 = attr;
-        entry->unk02 = arg4;
+        entry->unk02 = param;
         chr = GwPlayer[data->unk59].chr;
-        file = D_800EB820_minigame[chr][(s16)slot] | D_800A178C_main[chr][0];
+        file = D_800EB820_minigame[chr][(s16)resNo] | D_800A178C_main[chr][0];
         entry->unk04 = MgPlayerMotionSeFind(obj, file);
         entry->unk08 = file;
     }
 }
 
 // Same, reading the motion from a data file (best guess).
-void MgPlayerMotionRegisterChrData(omObjData *obj, u16 index, s32 dataNum, s32 attr, u16 arg4, s32 slot) {
+void MgPlayerMotionRegisterChrData(omObjData *obj, u16 index, s32 dataNum, s32 attr, u16 param, s32 resNo) {
     s16 motion = Hu3DMotionCreate(DataRead(dataNum), 0x18);
     func_800E1BA8_minigame_ObjData *data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
@@ -595,9 +596,9 @@ void MgPlayerMotionRegisterChrData(omObjData *obj, u16 index, s32 dataNum, s32 a
         obj->motion[index] = motion;
         entry = &data->unkE8[index];
         entry->unk00 = attr | 4;
-        entry->unk02 = arg4;
+        entry->unk02 = param;
         chr = GwPlayer[data->unk59].chr;
-        file = D_800EB820_minigame[chr][(s16)slot] | D_800A178C_main[chr][0];
+        file = D_800EB820_minigame[chr][(s16)resNo] | D_800A178C_main[chr][0];
         entry->unk04 = MgPlayerMotionSeFind(obj, file);
         entry->unk08 = file;
     }

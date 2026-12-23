@@ -2,54 +2,54 @@
 
 // Shared minigame code: story mode mini-game result window and the return to the board or next stage.
 
-typedef struct MgBoardPos {
+typedef struct MgStoryWinPos {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
-} MgBoardPos;
+} MgStoryWinPos;
 
-typedef struct MgBoardSprDef {
+typedef struct MgStoryWinSprDef {
     /* 0x00 */ s32 file;
-    /* 0x04 */ MgBoardPos pos;
-} MgBoardSprDef;
+    /* 0x04 */ MgStoryWinPos pos;
+} MgStoryWinSprDef;
 
-typedef struct MgBoardSpr {
-    /* 0x00 */ MgBoardPos pos;
+typedef struct MgStoryWinSpr {
+    /* 0x00 */ MgStoryWinPos pos;
     /* 0x04 */ s16 spr;
     /* 0x06 */ s16 maxAlpha;
     /* 0x08 */ s16 fade;
-    /* 0x0A */ s16 unk0A;
-} MgBoardSpr; // sizeof 0xC
+    /* 0x0A */ s16 shownF;
+} MgStoryWinSpr; // sizeof 0xC
 
-typedef struct MgBoardWinDef {
+typedef struct MgStoryWinRect {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
     /* 0x04 */ s16 w;
     /* 0x06 */ s16 h;
-} MgBoardWinDef;
+} MgStoryWinRect;
 
-typedef struct MgBoardParam {
+typedef struct MgStoryWinParam {
     /* 0x00 */ s16 mode;
     /* 0x02 */ s16 index;
     /* 0x04 */ s16 state;
     /* 0x06 */ s16 unk06;
     /* 0x08 */ s16 x;
     /* 0x0A */ s16 y;
-} MgBoardParam;
+} MgStoryWinParam;
 
-typedef struct MgBoardWork {
-    /* 0x000 */ MgBoardParam *param;
-    /* 0x004 */ MgBoardSpr spr[23];
-    /* 0x118 */ s16 unk118;
+typedef struct MgStoryWinWork {
+    /* 0x000 */ MgStoryWinParam *param;
+    /* 0x004 */ MgStoryWinSpr spr[23];
+    /* 0x118 */ s16 playerNo;
     /* 0x11A */ s16 win[6];
     /* 0x126 */ s16 winFade[6];
     /* 0x132 */ s16 grp;
-    /* 0x134 */ s16 spr2[4];
-    /* 0x13C */ s16 grp2;
-    /* 0x13E */ s16 spr3;
-    /* 0x140 */ s16 grp2Fade;
-} MgBoardWork; // sizeof 0x144
+    /* 0x134 */ s16 markSprs[4];
+    /* 0x13C */ s16 countGrp;
+    /* 0x13E */ s16 countSpr;
+    /* 0x140 */ s16 countFade;
+} MgStoryWinWork; // sizeof 0x144
 
-extern MgBoardSprDef D_800EB950_minigame[15];
+extern MgStoryWinSprDef D_800EB950_minigame[15];
 extern s32 D_800EB9C8_minigame[];
 extern s32 D_800EB9E4_minigame[];
 extern s32 D_800EB9FC_minigame[];
@@ -58,20 +58,20 @@ extern s32 D_800EBA24_minigame[];
 extern u8 D_800EBA40_minigame[];
 extern u8 D_800EBA4C_minigame[];
 extern u8 D_800EBA58_minigame[][3];
-extern MgBoardWinDef D_800EBA70_minigame[];
+extern MgStoryWinRect D_800EBA70_minigame[];
 extern u8 D_800EBAF4_minigame[];
 extern s16 D_800D6B62_main;
 
 void MgStorySprInit(s16, s16, s16, s16, s16, s16);
-s16 MgStoryPageShow(s16, MgBoardWork *);
+s16 MgStoryPageShow(s16, MgStoryWinWork *);
 extern s32 D_800EBABC_minigame[];
 s16 MgStoryRankTotalGet(s16 player);
 void HuWinMesTPLvlSet(s16, s16);
 
 typedef struct {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 unk04;
-} func_800E8FE4_minigame_Work;
+    /* 0x04 */ s16 state;
+} MgStoryWinState;
 
 typedef struct MinigamePrcWork {
     /* 0x00 */ s32 unk_00;
@@ -97,10 +97,10 @@ void MgStorySprInit(s16 group, s16 index, s16 spr, s16 prio, s16 x, s16 y) {
 
 extern u8 D_800EBAD4_minigame[];
 extern u8 D_800EBACC_minigame[];
-extern MgBoardPos D_800EBAA0_minigame[];
+extern MgStoryWinPos D_800EBAA0_minigame[];
 
 // Places the rank marks for stages 'start' to 'end'.
-s16 MgStoryMarksSet(u8 *marks, s16 second, s16 start, s16 end, MgBoardSpr *a, MgBoardSpr *b, MgBoardWork *w) {
+s16 MgStoryMarksSet(u8 *marks, s16 secondPage, s16 start, s16 end, MgStoryWinSpr *stageSpr, MgStoryWinSpr *rankSpr, MgStoryWinWork *w) {
     u8 *order;
     u16 grp;
     u16 *spr;
@@ -113,33 +113,33 @@ s16 MgStoryMarksSet(u8 *marks, s16 second, s16 start, s16 end, MgBoardSpr *a, Mg
     s16 ret;
     s16 m;
 
-    order = (second) ? D_800EBAD4_minigame : D_800EBACC_minigame;
+    order = (secondPage) ? D_800EBAD4_minigame : D_800EBACC_minigame;
     grp = w->grp;
-    spr = (u16 *)w->spr2;
+    spr = (u16 *)w->markSprs;
     x0 = w->param->x;
     y0 = w->param->y;
     ret = -1;
-    for (i = start; i < end; i++, order++, b++, a++) {
+    for (i = start; i < end; i++, order++, rankSpr++, stageSpr++) {
         m = marks[*order] - 1;
         if (m < 0) {
             ret = i;
             break;
         }
-        a->fade = 1;
-        a->unk0A = 1;
+        stageSpr->fade = 1;
+        stageSpr->shownF = 1;
         s = spr[(s16)m];
-        b->pos = D_800EBAA0_minigame[i];
-        x = x0 + b->pos.x;
-        y = y0 + b->pos.y;
+        rankSpr->pos = D_800EBAA0_minigame[i];
+        x = x0 + rankSpr->pos.x;
+        y = y0 + rankSpr->pos.y;
         MgStorySprInit(grp, i + 0x10, s, 0x4B0, x, y);
-        b->fade = 1;
-        b->unk0A = 1;
+        rankSpr->fade = 1;
+        rankSpr->shownF = 1;
     }
     return ret;
 }
 
 // Counts each rank and shows the totals.
-s16 MgStoryMarkCountSet(MgBoardWork *w) {
+s16 MgStoryMarkCountSet(MgStoryWinWork *w) {
     u8 cnt[4];
     u8 *marks;
     u8 rank;
@@ -155,12 +155,12 @@ s16 MgStoryMarkCountSet(MgBoardWork *w) {
     for (i = 0; i < 4; i++) {
         cnt[i] = 0;
     }
-    if (w->unk118 < 0) {
+    if (w->playerNo < 0) {
         rank = GwStory.unkF;
         marks = GwStory.unk3;
     } else {
-        rank = GwStory.unk58[w->unk118];
-        marks = GwStory.unk10[w->unk118];
+        rank = GwStory.unk58[w->playerNo];
+        marks = GwStory.unk10[w->playerNo];
     }
     if (rank != 0) {
         cnt[rank - 1]++;
@@ -173,7 +173,7 @@ s16 MgStoryMarkCountSet(MgBoardWork *w) {
     y = w->param->y - 8;
     x0 = w->param->x - 54;
     n = 0;
-    grp = w->grp2;
+    grp = w->countGrp;
     for (k = 3; k >= 0; k--, y += 14) {
         x = x0;
         c = cnt[k];
@@ -188,15 +188,15 @@ s16 MgStoryMarkCountSet(MgBoardWork *w) {
         HuSprAttrSet(grp, k, 0x8000);
     }
     w->winFade[5] = 1;
-    w->grp2Fade = 1;
+    w->countFade = 1;
     return 0;
 }
 
 // Draws one page of the window.
-s16 MgStoryPageShow(s16 page, MgBoardWork *w) {
+s16 MgStoryPageShow(s16 page, MgStoryWinWork *w) {
     s16 second;
-    MgBoardSpr *spr;
-    MgBoardSpr *rankSpr;
+    MgStoryWinSpr *spr;
+    MgStoryWinSpr *rankSpr;
     u8 *marks;
 
     HuWinMesClear(w->win[4]);
@@ -209,19 +209,19 @@ s16 MgStoryPageShow(s16 page, MgBoardWork *w) {
             second = 1;
             spr = &w->spr[8];
         }
-        if (w->unk118 < 0) {
+        if (w->playerNo < 0) {
             marks = GwStory.unk3;
         } else {
-            marks = GwStory.unk10[w->unk118];
+            marks = GwStory.unk10[w->playerNo];
         }
         rankSpr = &w->spr[16];
         return MgStoryMarksSet(marks, second, 0, 6, spr, rankSpr, w);
     }
     if (page == 2) {
-        if (w->unk118 < 0) {
+        if (w->playerNo < 0) {
             marks = &GwStory.unkF;
         } else {
-            marks = &GwStory.unk58[w->unk118];
+            marks = &GwStory.unk58[w->playerNo];
         }
         spr = &w->spr[14];
         rankSpr = &w->spr[22];
@@ -230,12 +230,13 @@ s16 MgStoryPageShow(s16 page, MgBoardWork *w) {
     return MgStoryMarkCountSet(w);
 }
 
-// Process that runs the story result window.
+// Process that runs the story result window. param->state tells it what to do: 1 open, 2 close,
+// 3 next page, 4 previous page, 0xFF end. It sets the state back to 0 when done.
 void MgStoryResultProc(void) {
     s16 col[3];
     s16 step[3];
     s32 mess[4];
-    MgBoardParam *param;
+    MgStoryWinParam *param;
     s16 *colWin;
     u8 *tblStart;
     u8 *tbl;
@@ -253,9 +254,9 @@ void MgStoryResultProc(void) {
     s16 shownPage;
     s16 pageChange;
     s16 kind;
-    MgBoardWork *work;
-    MgBoardSprDef *def;
-    MgBoardSpr *e;
+    MgStoryWinWork *work;
+    MgStoryWinSprDef *def;
+    MgStoryWinSpr *e;
     s16 *p;
     s16 *win;
     s32 i;
@@ -271,8 +272,8 @@ void MgStoryResultProc(void) {
     s16 tp;
 
     param = HuPrcCurrentGet()->user_data;
-    work = HuMemAllocTag(sizeof(MgBoardWork), 0x7918);
-    memset(work, 0, sizeof(MgBoardWork));
+    work = HuMemAllocTag(sizeof(MgStoryWinWork), 0x7918);
+    memset(work, 0, sizeof(MgStoryWinWork));
     work->param = param;
     page = 0;
     shownPage = 0;
@@ -280,9 +281,9 @@ void MgStoryResultProc(void) {
         e->spr = -1;
         e->maxAlpha = 0x100;
         e->fade = 0;
-        e->unk0A = 0;
+        e->shownF = 0;
     }
-    work->grp2 = work->spr3 = -1;
+    work->countGrp = work->countSpr = -1;
     hasKind = 0;
     kind = -1;
     switch (param->mode) {
@@ -293,7 +294,7 @@ void MgStoryResultProc(void) {
             mess[0] = 0x6101;
             mess[2] = D_800EBA14_minigame[GwStory.unk5E[param->index]];
             mess[3] = D_800EBA24_minigame[kind];
-            work->unk118 = param->index;
+            work->playerNo = param->index;
             break;
         case 1:
             param->index = GwStory.unk1;
@@ -302,13 +303,13 @@ void MgStoryResultProc(void) {
             mess[0] = 0x6101;
             mess[2] = D_800EBA14_minigame[GwStory.unk2];
             mess[3] = D_800EBA24_minigame[kind];
-            work->unk118 = -1;
+            work->playerNo = -1;
             break;
         case 2:
             param->index = GwStory.unk1;
             mess[0] = 0x6100;
             mess[2] = D_800EBA14_minigame[GwStory.unk2];
-            work->unk118 = -1;
+            work->playerNo = -1;
             if (GwStory.unk0 == 12) {
                 hasKind = 1;
                 kind = MgStoryRankTotalGet(-1);
@@ -347,15 +348,15 @@ void MgStoryResultProc(void) {
     x = work->spr[15].pos.x + param->x;
     y = param->y - 74;
     MgStorySprInit(grp, 15, spr, 0x4B0, x, y);
-    for (p = work->spr2, i = 0; i < 4; i++, p++) {
+    for (p = work->markSprs, i = 0; i < 4; i++, p++) {
         *p = espFileLoad(D_800EB9C8_minigame[i]);
     }
-    work->grp2 = HuSprGrpCreate(13, 0);
-    work->spr3 = espFileLoad(0x15001D);
+    work->countGrp = HuSprGrpCreate(13, 0);
+    work->countSpr = espFileLoad(0x15001D);
     y = param->y - 28;
     for (i = 0; i < 13; i++) {
         tx = param->x + (s16)(i * 12 - 24);
-        MgStorySprInit(work->grp2, i, work->spr3, 0x4B0, tx, y);
+        MgStorySprInit(work->countGrp, i, work->countSpr, 0x4B0, tx, y);
     }
     D_800D6B62_main = 400;
     win = work->win;
@@ -390,7 +391,7 @@ void MgStoryResultProc(void) {
     HuWinMesSet(win[5], 0x6111, -1, -1);
     MgStoryPageShow(page, work);
     prevState = 0;
-    work->grp2Fade = 0;
+    work->countFade = 0;
     shown = 0;
     waitFade = 0;
     pageChange = 0;
@@ -430,11 +431,11 @@ void MgStoryResultProc(void) {
             work->winFade[4] = 1;
             if (shownPage == 3) {
                 work->winFade[5] = 1;
-                work->grp2Fade = 1;
+                work->countFade = 1;
             }
             for (e = work->spr, i = 0; i < 23; i++, e++) {
-                if (e->unk0A > 0) {
-                    e->unk0A = 0;
+                if (e->shownF > 0) {
+                    e->shownF = 0;
                     e->fade = 1;
                 }
             }
@@ -484,11 +485,11 @@ void MgStoryResultProc(void) {
                         }
                         if (shownPage == 3) {
                             work->winFade[5] = 1;
-                            work->grp2Fade = 1;
+                            work->countFade = 1;
                         }
                         for (e = work->spr, i = 0; i < 23; i++, e++) {
-                            if (e->unk0A > 0) {
-                                e->unk0A = 0;
+                            if (e->shownF > 0) {
+                                e->shownF = 0;
                                 e->fade = 1;
                             }
                         }
@@ -565,11 +566,11 @@ void MgStoryResultProc(void) {
                     }
                 }
             }
-            if (work->grp2Fade != 0) {
+            if (work->countFade != 0) {
                 if (done) {
-                    work->grp2Fade = 0;
+                    work->countFade = 0;
                 }
-                x = work->grp2;
+                x = work->countGrp;
                 for (i = 0; i < 13; i++) {
                     if (alpha1 == 0) {
                         HuSprAttrSet(x, i, 0x8000);
@@ -607,9 +608,9 @@ void MgStoryResultProc(void) {
             HuSprKill(e->spr);
         }
     }
-    HuSprGrpKill(work->grp2);
-    HuSprKill(work->spr3);
-    for (p = work->spr2, i = 0; i < 4; i++, p++) {
+    HuSprGrpKill(work->countGrp);
+    HuSprKill(work->countSpr);
+    for (p = work->markSprs, i = 0; i < 4; i++, p++) {
         if (*p >= 0) {
             HuSprKill(*p);
         }
@@ -626,7 +627,7 @@ void MgStoryResultProc(void) {
 
 // Starts that process.
 Process *MgStoryResultCreate(s16 mode, s16 index) {
-    MgBoardParam *param;
+    MgStoryWinParam *param;
     Process *process;
 
     if (mode == 0 || mode == 1) {
@@ -634,8 +635,8 @@ Process *MgStoryResultCreate(s16 mode, s16 index) {
             return NULL;
         }
     }
-    param = HuMemAllocTag(sizeof(MgBoardParam), 0x7918);
-    memset(param, 0, sizeof(MgBoardParam));
+    param = HuMemAllocTag(sizeof(MgStoryWinParam), 0x7918);
+    memset(param, 0, sizeof(MgStoryWinParam));
     param->x = 160;
     param->y = 120;
     param->mode = mode;
@@ -663,19 +664,19 @@ s32 MgStoryResultKill(Process *process) {
     return result;
 }
 
-// Setter for the process work (best guess).
-s16 MgStoryResultParamSet(Process *arg0, s16 arg1) {
-    func_800E8FE4_minigame_Work *work = arg0->user_data;
+// Sends the window process a new state.
+s16 MgStoryResultParamSet(Process *process, s16 state) {
+    MgStoryWinState *work = process->user_data;
 
-    work->unk04 = arg1;
-    return arg1;
+    work->state = state;
+    return state;
 }
 
-// Getter for the process work (best guess).
-s16 MgStoryResultParamGet(Process *arg0) {
-    func_800E8FE4_minigame_Work *work = arg0->user_data;
+// Reads the window process's state.
+s16 MgStoryResultParamGet(Process *process) {
+    MgStoryWinState *work = process->user_data;
 
-    return work->unk04;
+    return work->state;
 }
 
 // Sleeps until the process reaches a state.
@@ -691,7 +692,7 @@ extern u8 D_800EBAE4_minigame[];
 extern u8 D_800EBADC_minigame[];
 extern u8 D_800EBAEC_minigame[];
 
-// Total score from the ranks, or -1 if not all stages are done.
+// Overall rank (0 to 4) from the points of all stage ranks, or -1 if not all stages are done.
 s16 MgStoryRankTotalGet(s16 player) {
     u8 *rank;
     u8 *marks;
@@ -739,10 +740,11 @@ void espAttrSet(u16, s32);
 void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
 
-// Window with an arrow that asks which way to go on.
+// Shows the story result window with page arrows until B (result -2) or Start (result -1) is
+// pressed, then closes it.
 void MgStoryNextAskProc(void) {
     s16 arrow[2];
-    MgBoardPos pos[2];
+    MgStoryWinPos pos[2];
     s16 barAnim;
     s16 arrowAnim;
     s16 win;
@@ -901,10 +903,10 @@ void MgStoryNextGoto(void) {
     s32 stat;
     s16 count;
     s32 group;
-    s16 first;
+    s16 swapF;
     s32 i;
-    GW_PLAYER *a;
-    GW_PLAYER *b;
+    GW_PLAYER *player0;
+    GW_PLAYER *player;
     GW_PLAYER *tmp;
 
     switch (D_800EBAF4_minigame[GwStory.unk0]) {
@@ -947,21 +949,21 @@ void MgStoryNextGoto(void) {
             group = 0;
             break;
     }
-    first = 1;
+    swapF = 1;
     for (i = 0; i < count; i++) {
         GwPlayer[i].star = group;
         GwPlayer[i].coin = 0;
         if (GwPlayer[i].chr == GwStory.unk1) {
             GwPlayer[i].stat = 0;
-            if (first) {
-                first = 0;
+            if (swapF) {
+                swapF = 0;
                 if (i != 0) {
-                    b = &GwPlayer[i];
-                    a = &GwPlayer[0];
+                    player = &GwPlayer[i];
+                    player0 = &GwPlayer[0];
                     tmp = HuMemAllocTag(sizeof(GW_PLAYER), 0x7918);
-                    *tmp = *a;
-                    *a = *b;
-                    *b = *tmp;
+                    *tmp = *player0;
+                    *player0 = *player;
+                    *player = *tmp;
                     HuMemFree(tmp);
                 }
             }

@@ -2,18 +2,18 @@
 
 // Shared minigame code: on-screen gauges made of a row of sprites.
 
-typedef struct MinigameEntry18 {
-    /* 0x00 */ u16 *sprA;
-    /* 0x04 */ u16 *sprB;
+typedef struct MgGauge {
+    /* 0x00 */ u16 *emptySprs;
+    /* 0x04 */ u16 *fillSprs;
     /* 0x08 */ f32 min;
     /* 0x0C */ f32 max;
-    /* 0x10 */ f32 value;
-    /* 0x14 */ u16 unk14;
-    /* 0x16 */ u16 unk16;
-} MinigameEntry18;
+    /* 0x10 */ f32 rate;
+    /* 0x14 */ u16 flags;
+    /* 0x16 */ u16 flashTimer;
+} MgGauge;
 void MgGaugeDraw(s16 index);
 void espTPLvlSet(u16, s16);
-extern MinigameEntry18 *D_800EBDF4_minigame;
+extern MgGauge *D_800EBDF4_minigame;
 extern u16 D_800EBDFC_minigame;
 
 extern s16 D_800EBDF0_minigame;
@@ -22,26 +22,26 @@ extern s16 D_800EBDFA_minigame;
 void MgGaugePosSet(s16, s16, s16, s16);
 void MgGaugeRangeSet(s16 index, f32 min, f32 max);
 void MgGaugeValueSet(s16 index, f32 value);
-void MgGaugePrioSet(s16 index, s32 attr);
+void MgGaugePrioSet(s16 index, s32 prio);
 void MgGaugeHide(s16 index);
 
 // Creates 'count' gauges of 'size' cells.
-void MgGaugeInit(s16 count, u16 size) {
+void MgGaugeInit(s16 count, u16 cellNum) {
     s32 i;
     s32 j;
 
     D_800EBDF0_minigame = count;
-    D_800EBDFC_minigame = size;
-    D_800EBDF4_minigame = HuMemAllocTag(count * sizeof(MinigameEntry18), 0x7918);
+    D_800EBDFC_minigame = cellNum;
+    D_800EBDF4_minigame = HuMemAllocTag(count * sizeof(MgGauge), 0x7918);
     D_800EBDF8_minigame = espFileLoad(0x210018);
     D_800EBDFA_minigame = espFileLoad(0x210019);
     for (i = 0; i < count; i++) {
-        D_800EBDF4_minigame[i].sprA = HuMemAllocTag(size * sizeof(u16), 0x7918);
-        D_800EBDF4_minigame[i].sprB = HuMemAllocTag(size * sizeof(u16), 0x7918);
-        D_800EBDF4_minigame[i].unk14 = D_800EBDF4_minigame[i].unk16 = 0;
-        for (j = 0; j < size; j++) {
-            D_800EBDF4_minigame[i].sprA[j] = InitEspriteSlot(D_800EBDF8_minigame, 0, 0);
-            D_800EBDF4_minigame[i].sprB[j] = InitEspriteSlot(D_800EBDFA_minigame, 0, 0);
+        D_800EBDF4_minigame[i].emptySprs = HuMemAllocTag(cellNum * sizeof(u16), 0x7918);
+        D_800EBDF4_minigame[i].fillSprs = HuMemAllocTag(cellNum * sizeof(u16), 0x7918);
+        D_800EBDF4_minigame[i].flags = D_800EBDF4_minigame[i].flashTimer = 0;
+        for (j = 0; j < cellNum; j++) {
+            D_800EBDF4_minigame[i].emptySprs[j] = InitEspriteSlot(D_800EBDF8_minigame, 0, 0);
+            D_800EBDF4_minigame[i].fillSprs[j] = InitEspriteSlot(D_800EBDFA_minigame, 0, 0);
         }
         MgGaugePosSet(i, 0x18, 0x10, 0);
         MgGaugeRangeSet(i, 0.0f, 100.0f);
@@ -62,11 +62,11 @@ void MgGaugeKill(void) {
 
     for (i = 0; i < D_800EBDF0_minigame; i++) {
         for (j = 0; j < D_800EBDFC_minigame; j++) {
-            espKill(D_800EBDF4_minigame[i].sprA[j]);
-            espKill(D_800EBDF4_minigame[i].sprB[j]);
+            espKill(D_800EBDF4_minigame[i].emptySprs[j]);
+            espKill(D_800EBDF4_minigame[i].fillSprs[j]);
         }
-        HuMemFree(D_800EBDF4_minigame[i].sprA);
-        HuMemFree(D_800EBDF4_minigame[i].sprB);
+        HuMemFree(D_800EBDF4_minigame[i].emptySprs);
+        HuMemFree(D_800EBDF4_minigame[i].fillSprs);
     }
     HuSprKill(D_800EBDF8_minigame);
     HuSprKill(D_800EBDFA_minigame);
@@ -74,21 +74,21 @@ void MgGaugeKill(void) {
 
 // Places a gauge, optionally filling the other way.
 void MgGaugePosSet(s16 index, s16 x, s16 y, s16 reverse) {
-    MinigameEntry18 *entry = &D_800EBDF4_minigame[index];
+    MgGauge *entry = &D_800EBDF4_minigame[index];
     s32 i;
     s32 next;
 
     switch (reverse) {
         case 0:
             for (i = 0; i < D_800EBDFC_minigame; i++) {
-                espPosSet(entry->sprA[i], x + (i * 10 + 5U), y + 5);
-                espPosSet(entry->sprB[i], x + (i * 10 + 5U), y + 5);
+                espPosSet(entry->emptySprs[i], x + (i * 10 + 5U), y + 5);
+                espPosSet(entry->fillSprs[i], x + (i * 10 + 5U), y + 5);
             }
             break;
         case 1:
             for (i = D_800EBDFC_minigame - 1; i >= 0; i--) {
-                espPosSet(entry->sprA[i], x + ((D_800EBDFC_minigame - (next = i + 1)) * 10 + 5U), y + 5);
-                espPosSet(entry->sprB[i], x + ((D_800EBDFC_minigame - next) * 10 + 5U), y + 5);
+                espPosSet(entry->emptySprs[i], x + ((D_800EBDFC_minigame - (next = i + 1)) * 10 + 5U), y + 5);
+                espPosSet(entry->fillSprs[i], x + ((D_800EBDFC_minigame - next) * 10 + 5U), y + 5);
             }
             break;
     }
@@ -100,10 +100,10 @@ void MgGaugeRangeSet(s16 index, f32 min, f32 max) {
     D_800EBDF4_minigame[index].max = max;
 }
 
-// Sets the fill rate directly.
-void MgGaugeRateSet(s16 index, f32 value) {
-    D_800EBDF4_minigame[index].value = value;
-    if (!(D_800EBDF4_minigame[index].unk14 & 1)) {
+// Sets the fill rate directly, 0 to 1.
+void MgGaugeRateSet(s16 index, f32 rate) {
+    D_800EBDF4_minigame[index].rate = rate;
+    if (!(D_800EBDF4_minigame[index].flags & 1)) {
         MgGaugeDraw(index);
     }
 }
@@ -112,45 +112,45 @@ void MgGaugeRateSet(s16 index, f32 value) {
 void MgGaugeValueSet(s16 index, f32 value) {
     f32 range = D_800EBDF4_minigame[index].max - D_800EBDF4_minigame[index].min;
 
-    D_800EBDF4_minigame[index].value = (value - D_800EBDF4_minigame[index].min) / range;
-    if (!(D_800EBDF4_minigame[index].unk14 & 1)) {
+    D_800EBDF4_minigame[index].rate = (value - D_800EBDF4_minigame[index].min) / range;
+    if (!(D_800EBDF4_minigame[index].flags & 1)) {
         MgGaugeDraw(index);
     }
 }
 
-// Sets the sprite priority of both layers (best guess).
-void MgGaugePrioSet(s16 index, s32 attr) {
+// Sets the sprite priority of both layers.
+void MgGaugePrioSet(s16 index, s32 prio) {
     s32 i;
 
     for (i = 0; i < D_800EBDFC_minigame; i++) {
-        espPriSet(D_800EBDF4_minigame[index].sprA[i], (u16)(attr + 1));
-        espPriSet(D_800EBDF4_minigame[index].sprB[i], (u16)attr);
+        espPriSet(D_800EBDF4_minigame[index].emptySprs[i], (u16)(prio + 1));
+        espPriSet(D_800EBDF4_minigame[index].fillSprs[i], (u16)prio);
     }
 }
 
 // Shows the cells for the current rate.
 void MgGaugeDraw(s16 index) {
-    MinigameEntry18 *entry = &D_800EBDF4_minigame[index];
+    MgGauge *entry = &D_800EBDF4_minigame[index];
     s32 full;
     f32 step;
     f32 frac;
     s32 i;
 
-    entry->unk14 &= ~1;
-    if (!(entry->unk14 & 2)) {
-        full = D_800EBDFC_minigame * entry->value;
+    entry->flags &= ~1;
+    if (!(entry->flags & 2)) {
+        full = D_800EBDFC_minigame * entry->rate;
         step = 1.0f / D_800EBDFC_minigame;
-        frac = (entry->value - step * full) / step;
+        frac = (entry->rate - step * full) / step;
         for (i = 0; i < D_800EBDFC_minigame; i++) {
-            espDispOn(entry->sprA[i]);
+            espDispOn(entry->emptySprs[i]);
             if (i < full) {
-                espDispOn(entry->sprB[i]);
-                espTPLvlSet(entry->sprB[i], 0x100);
+                espDispOn(entry->fillSprs[i]);
+                espTPLvlSet(entry->fillSprs[i], 0x100);
             } else if (i == full) {
-                espDispOn(entry->sprB[i]);
-                espTPLvlSet(entry->sprB[i], frac * 256.0f);
+                espDispOn(entry->fillSprs[i]);
+                espTPLvlSet(entry->fillSprs[i], frac * 256.0f);
             } else {
-                espDispOff(entry->sprB[i]);
+                espDispOff(entry->fillSprs[i]);
             }
         }
     }
@@ -160,39 +160,39 @@ void MgGaugeDraw(s16 index) {
 void MgGaugeHide(s16 index) {
     s32 i;
 
-    D_800EBDF4_minigame[index].unk14 |= 1;
+    D_800EBDF4_minigame[index].flags |= 1;
     for (i = 0; i < D_800EBDFC_minigame; i++) {
-        espDispOff(D_800EBDF4_minigame[index].sprA[i]);
-        espDispOff(D_800EBDF4_minigame[index].sprB[i]);
+        espDispOff(D_800EBDF4_minigame[index].emptySprs[i]);
+        espDispOff(D_800EBDF4_minigame[index].fillSprs[i]);
     }
 }
 
-// Per-frame update, flashing a full gauge.
+// Per-frame update, flashing a full gauge. Gauge flags: 1 hidden, 2 full.
 void MgGaugeUpdate(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < D_800EBDF0_minigame; i++) {
-        MinigameEntry18 *entry = &D_800EBDF4_minigame[i];
+        MgGauge *entry = &D_800EBDF4_minigame[i];
 
-        if (!(entry->unk14 & 1)) {
-            if (entry->value >= 1.0f) {
-                if (!(entry->unk14 & 2)) {
-                    entry->unk14 |= 2;
-                    entry->unk16 = 0;
+        if (!(entry->flags & 1)) {
+            if (entry->rate >= 1.0f) {
+                if (!(entry->flags & 2)) {
+                    entry->flags |= 2;
+                    entry->flashTimer = 0;
                 }
-                if (entry->unk16 < 2) {
+                if (entry->flashTimer < 2) {
                     for (j = 0; j < D_800EBDFC_minigame; j++) {
-                        espDispOff(entry->sprB[j]);
+                        espDispOff(entry->fillSprs[j]);
                     }
                 } else {
                     for (j = 0; j < D_800EBDFC_minigame; j++) {
-                        espDispOn(entry->sprB[j]);
+                        espDispOn(entry->fillSprs[j]);
                     }
                 }
-                entry->unk16 = (entry->unk16 + 1) & 3;
-            } else if (entry->unk14 & 2) {
-                entry->unk14 &= ~2;
+                entry->flashTimer = (entry->flashTimer + 1) & 3;
+            } else if (entry->flags & 2) {
+                entry->flags &= ~2;
                 MgGaugeDraw(i);
             }
         }

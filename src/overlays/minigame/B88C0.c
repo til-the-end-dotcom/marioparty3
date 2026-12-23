@@ -26,10 +26,10 @@ void MgRandInit(void) {
 }
 
 // Random number from 0 to n - 1.
-u32 MgRandMod(u32 arg0) {
-    s32 temp_v0;
+u32 MgRandMod(u32 n) {
+    s32 seed;
 
-    temp_v0 = MgRandStep(D_800EB900_minigame);
-    D_800EB900_minigame = temp_v0;
-    return (u32)(temp_v0 & 0x7FFFFFFF) % arg0;
+    seed = MgRandStep(D_800EB900_minigame);
+    D_800EB900_minigame = seed;
+    return (u32)(seed & 0x7FFFFFFF) % n;
 }

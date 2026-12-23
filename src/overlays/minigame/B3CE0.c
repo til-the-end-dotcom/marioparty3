@@ -466,27 +466,27 @@ void MgObjScaleSet(omObjData *obj, f32 x, f32 y, f32 z) {
     obj->scale.z = z;
 }
 
-// Sets a mode word to 0. What the mode is for is unknown.
+// Sets a mode word to 0. It is copied to D_800EBE24, never tested here.
 void func_800E1804_minigame(void) {
     D_800EB730_minigame = 0;
 }
 
-// Sets a mode word to 2. What the mode is for is unknown.
+// Sets a mode word to 2. It is copied to D_800EBE24, never tested here.
 void func_800E1810_minigame(void) {
     D_800EB730_minigame = 2;
 }
 
-// Sets a mode word to 3. What the mode is for is unknown.
+// Sets a mode word to 3. It is copied to D_800EBE24, never tested here.
 void func_800E1820_minigame(void) {
     D_800EB730_minigame = 3;
 }
 
-// Sets a mode word to 1. What the mode is for is unknown.
+// Sets a mode word to 1. It is copied to D_800EBE24, never tested here.
 void func_800E1830_minigame(void) {
     D_800EB730_minigame = 1;
 }
 
-// Keeps a copy of the mode word.
+// Copies the mode word to D_800EBE24.
 void func_800E1840_minigame(void) {
     D_800EBE24_minigame = D_800EB730_minigame;
 }

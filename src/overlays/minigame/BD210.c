@@ -1,13 +1,14 @@
 #include "common.h"
 
-// Shared minigame code: a jumping "model object" (model, shadow and particles) used by minigames.
+// Shared minigame code: a "model object" that plays its motion and then lets out 20 pieces, which
+// fly to a target point. No C code calls MgModelObjCreate.
 
 typedef struct {
     /* 0x00 */ char unk00[0x10];
-    /* 0x10 */ Vec unk10;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-} func_800EA8F0_minigame_ObjData;
+    /* 0x10 */ Vec target;
+    /* 0x1C */ s32 floorY;
+    /* 0x20 */ s32 state;
+} MgModelObjData;
 
 extern s16 D_800EBE00_minigame[4];
 
@@ -22,9 +23,9 @@ typedef struct MgModelObjPart {
     /* 0x00 */ Vec pos;
     /* 0x0C */ f32 ofsY;
     /* 0x10 */ f32 angle;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s16 unk1A;
+    /* 0x14 */ f32 scale;
+    /* 0x18 */ s16 state;
+    /* 0x1A */ s16 timer;
 } MgModelObjPart; /* size 0x1C */
 
 typedef struct MgModelObjWork {
@@ -32,19 +33,19 @@ typedef struct MgModelObjWork {
     /* 0x004 */ void (*init)(omObjData *);
     /* 0x008 */ void (*update)(omObjData *);
     /* 0x00C */ void (*draw)(omObjData *);
-    /* 0x010 */ Vec unk10;
-    /* 0x01C */ f32 unk1C;
-    /* 0x020 */ s32 unk20;
-    /* 0x024 */ MgModelObjPart partsA[10];
-    /* 0x13C */ MgModelObjPart partsB[10];
-    /* 0x254 */ s16 unk254[23];
-    /* 0x282 */ u16 unk282;
-    /* 0x284 */ u16 unk284;
-    /* 0x286 */ u16 unk286;
-    /* 0x288 */ u16 unk288;
-    /* 0x28A */ u16 unk28A;
-    /* 0x28C */ u16 unk28C;
-    /* 0x28E */ u16 unk28E;
+    /* 0x010 */ Vec target;
+    /* 0x01C */ f32 floorY;
+    /* 0x020 */ s32 state;
+    /* 0x024 */ MgModelObjPart parts[10];
+    /* 0x13C */ MgModelObjPart trailParts[10];
+    /* 0x254 */ s16 sprNos[23];
+    /* 0x282 */ u16 modelAttr;
+    /* 0x284 */ u16 shadowAttr;
+    /* 0x286 */ u16 sprAttr;
+    /* 0x288 */ u16 shadowType;
+    /* 0x28A */ u16 flyTime;
+    /* 0x28C */ u16 startHeight;
+    /* 0x28E */ u16 startScale;
 } MgModelObjWork; /* size 0x290 */
 
 void MgModelObjInit(omObjData *);
@@ -64,7 +65,7 @@ void MgModelObjDataInit(void) {
 }
 
 // Creates one model object.
-omObjData *MgModelObjCreate(s16 prio, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
+omObjData *MgModelObjCreate(s16 prio, s16 modelAttr, s16 shadowAttr, s16 sprAttr, u16 shadowType) {
     omObjData *obj;
     MgModelObjWork *work;
     s32 i;
@@ -78,14 +79,14 @@ omObjData *MgModelObjCreate(s16 prio, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
     work = HuMemAllocTag(sizeof(MgModelObjWork), 0x7918);
     obj->data = work;
     memset(work, 0, sizeof(MgModelObjWork));
-    work->unk282 = arg1;
-    work->unk284 = arg2;
-    work->unk286 = arg3;
-    work->unk288 = arg4;
-    work->unk28A = 24;
-    work->unk28C = 120;
-    work->unk28E = 1;
-    work->unk20 = 0;
+    work->modelAttr = modelAttr;
+    work->shadowAttr = shadowAttr;
+    work->sprAttr = sprAttr;
+    work->shadowType = shadowType;
+    work->flyTime = 24;
+    work->startHeight = 120;
+    work->startScale = 1;
+    work->state = 0;
     work->init = NULL;
     work->update = MgModelObjUpdate;
     work->draw = MgModelObjShadowUpdate;
@@ -93,17 +94,17 @@ omObjData *MgModelObjCreate(s16 prio, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
 }
 
 // Sets position.
-void MgModelObjPosSet(omObjData *arg0, f32 x, f32 y, f32 z) {
-    arg0->trans.x = x;
-    arg0->trans.y = y;
-    arg0->trans.z = z;
+void MgModelObjPosSet(omObjData *obj, f32 x, f32 y, f32 z) {
+    obj->trans.x = x;
+    obj->trans.y = y;
+    obj->trans.z = z;
 }
 
 // Sets rotation.
-void MgModelObjRotSet(omObjData *arg0, f32 x, f32 y, f32 z) {
-    arg0->rot.x = x;
-    arg0->rot.y = y;
-    arg0->rot.z = z;
+void MgModelObjRotSet(omObjData *obj, f32 x, f32 y, f32 z) {
+    obj->rot.x = x;
+    obj->rot.y = y;
+    obj->rot.z = z;
 }
 
 // Sets scale and the values that depend on it.
@@ -114,45 +115,45 @@ void MgModelObjScaleSet(omObjData *obj, f32 x, f32 y, f32 z) {
     obj->scale.x = x;
     obj->scale.y = y;
     obj->scale.z = z;
-    work->unk28C = y * 120.0f;
-    work->unk28E = y;
+    work->startHeight = y * 120.0f;
+    work->startScale = y;
     model = obj->model[2];
     if (model >= 0) {
         Hu3DModelPosSet(model, y * 3.0f, y * 3.0f, y * 3.0f);
     }
 }
 
-// Sets the floor height (work offset 0x1C).
-void MgModelObjFloorSet(omObjData *arg0, s32 arg1) {
-    func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
+// Sets the floor height, where the shadow goes.
+void MgModelObjFloorSet(omObjData *obj, s32 floorY) {
+    MgModelObjData *work = obj->data;
 
-    temp_data->unk1C = arg1;
+    work->floorY = floorY;
 }
 
-// Sets the vector at work offset 0x10 (best guess).
-void MgModelObjVelSet(omObjData *arg0, f32 x, f32 y, f32 z) {
-    func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
+// Sets the point the pieces fly to.
+void MgModelObjVelSet(omObjData *obj, f32 x, f32 y, f32 z) {
+    MgModelObjData *work = obj->data;
 
-    temp_data->unk10.x = x;
-    temp_data->unk10.y = y;
-    temp_data->unk10.z = z;
+    work->target.x = x;
+    work->target.y = y;
+    work->target.z = z;
 }
 
 // Sets the state.
-void MgModelObjStateSet(omObjData *arg0, s32 arg1) {
-    func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
+void MgModelObjStateSet(omObjData *obj, s32 state) {
+    MgModelObjData *work = obj->data;
 
-    temp_data->unk20 = arg1;
+    work->state = state;
 }
 
 // Reads the state.
-s32 MgModelObjStateGet(omObjData *arg0) {
-    func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
+s32 MgModelObjStateGet(omObjData *obj) {
+    MgModelObjData *work = obj->data;
 
-    return temp_data->unk20;
+    return work->state;
 }
 
-// Restarts the models and particles for a mode (best guess).
+// Sets the model attributes and hides the pieces (mode 4) or restarts the motion (mode 0).
 void MgModelObjModeSet(omObjData *obj, u16 mode) {
     MgModelObjWork *work;
     s16 model;
@@ -166,14 +167,14 @@ void MgModelObjModeSet(omObjData *obj, u16 mode) {
                 Hu3DMotionTimeSet(model, 0.0f);
                 break;
             case 4:
-                part = ((MgModelObjWork *)obj->data)->partsA;
+                part = ((MgModelObjWork *)obj->data)->parts;
                 for (i = 10; i != 0; i--) {
-                    part->unk18 = 0;
+                    part->state = 0;
                     part++;
                 }
-                part = ((MgModelObjWork *)obj->data)->partsB;
+                part = ((MgModelObjWork *)obj->data)->trailParts;
                 for (i = 10; i != 0; i--) {
-                    part->unk18 = 0;
+                    part->state = 0;
                     part++;
                 }
                 break;
@@ -210,24 +211,24 @@ void MgModelObjInit(omObjData *obj) {
     s32 i;
 
     if (D_800EBE00_minigame[0] < 0) {
-        D_800EBE00_minigame[0] = model = ModelRead3(0x1C, work->unk282);
+        D_800EBE00_minigame[0] = model = ModelRead3(0x1C, work->modelAttr);
     } else {
         model = Hu3DModelLink(D_800EBE00_minigame[0]);
     }
     obj->model[0] = model;
     Hu3DMotionAttrChange(model, 1, 1);
     if (D_800EBE00_minigame[1] < 0) {
-        D_800EBE00_minigame[1] = model = ModelRead2((work->unk288 != 0 ? 9 : 0) | 1, work->unk284);
+        D_800EBE00_minigame[1] = model = ModelRead2((work->shadowType != 0 ? 9 : 0) | 1, work->shadowAttr);
     } else {
         model = Hu3DModelLink(D_800EBE00_minigame[1]);
     }
     obj->model[1] = model;
     if (D_800EBE00_minigame[2] < 0) {
-        D_800EBE00_minigame[2] = spr = SprModelRead(0xC, work->unk286 | 4, 8);
+        D_800EBE00_minigame[2] = spr = SprModelRead(0xC, work->sprAttr | 4, 8);
     } else {
         spr = HmfSprModelLink(D_800EBE00_minigame[2], 8);
     }
-    work->unk254[2] = spr;
+    work->sprNos[2] = spr;
     model = D_800CBB60_main[spr].model;
     obj->model[2] = model;
     Hu3DModelAttrChange(model, 4, 4);
@@ -235,23 +236,23 @@ void MgModelObjInit(omObjData *obj) {
     HmfSprColorSet(spr, 0xFF, 0xFF, 0xBE);
     Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
     HmfSprAttrChange(spr, 4, 0);
-    Hu3DModelScaleSet(model, work->unk28E * 3.0f, work->unk28E * 3.0f, work->unk28E * 3.0f);
+    Hu3DModelScaleSet(model, work->startScale * 3.0f, work->startScale * 3.0f, work->startScale * 3.0f);
     front = 3;
     back = 13;
     for (i = 0; i < 10; i++, front++, back++) {
         if (D_800EBE00_minigame[3] < 0) {
-            D_800EBE00_minigame[3] = spr = SprModelRead(0xA, work->unk286, 8);
+            D_800EBE00_minigame[3] = spr = SprModelRead(0xA, work->sprAttr, 8);
         } else {
             spr = HmfSprModelLink(D_800EBE00_minigame[3], 8);
         }
-        work->unk254[front] = spr;
+        work->sprNos[front] = spr;
         model = D_800CBB60_main[spr].model;
         obj->model[front] = model;
         Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
         Hu3DModelAttrChange(model, 4, 4);
         spr = HmfSprModelLink(D_800EBE00_minigame[3], 8);
-        work->unk254[back] = spr;
+        work->sprNos[back] = spr;
         model = D_800CBB60_main[spr].model;
         obj->model[back] = model;
         Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
@@ -279,13 +280,14 @@ void MgModelObjMain(omObjData *obj) {
 
 void HmfSprFrameSet(s16, u16);
 
-// Moves the particle pieces and returns how many remain.
+// Moves the pieces (state 1 waiting, 2 growing, 3 flying to the target) and returns how many are
+// left.
 s32 MgModelObjPartUpdate(omObjData *obj) {
     MgModelObjWork *work = obj->data;
     s32 count = 0;
-    f32 grow = 4.0f / work->unk28A;
-    f32 shrink = -1.6f / work->unk28A;
-    f32 max = work->unk28E * 2.0f;
+    f32 grow = 4.0f / work->flyTime;
+    f32 shrink = -1.6f / work->flyTime;
+    f32 max = work->startScale * 2.0f;
     MgModelObjPart *part;
     f32 angle;
     f32 sn;
@@ -302,7 +304,7 @@ s32 MgModelObjPartUpdate(omObjData *obj) {
     s32 i;
 
     angle = CRot.y + 90.0f;
-    part = work->partsA;
+    part = work->parts;
     if (angle > 360.0f) {
         angle -= 360.0f;
     }
@@ -310,22 +312,22 @@ s32 MgModelObjPartUpdate(omObjData *obj) {
     cs = cosdf(angle);
     for (i = 3; i < 23; part++, i++) {
         if (i == 13) {
-            part = work->partsB;
+            part = work->trailParts;
         }
-        if (part->unk18 == 0) {
+        if (part->state == 0) {
             continue;
         }
         model = obj->model[i];
         count++;
-        switch (part->unk18) {
+        switch (part->state) {
             case 1:
-                if (part->unk1A != 0) {
-                    part->unk1A = part->unk1A - 1;
+                if (part->timer != 0) {
+                    part->timer = part->timer - 1;
                     continue;
                 }
-                part->unk18 = 2;
-                part->unk1A = work->unk28A;
-                Hu3DModelScaleSet(model, part->unk14, part->unk14, part->unk14);
+                part->state = 2;
+                part->timer = work->flyTime;
+                Hu3DModelScaleSet(model, part->scale, part->scale, part->scale);
                 y = sindf(part->angle) * part->ofsY;
                 x = y * sn;
                 z = y * cs;
@@ -340,27 +342,27 @@ s32 MgModelObjPartUpdate(omObjData *obj) {
                     dx = sn * 10.0f;
                     dz = cs * 10.0f;
                     Hu3DModelPosSet(obj->model[2], x + dx, y - 10.0f, z + dz);
-                    HmfSprAttrChange(work->unk254[2], 4, 4);
+                    HmfSprAttrChange(work->sprNos[2], 4, 4);
                 }
                 continue;
             case 2:
-                if (part->unk1A != 0 && part->unk14 < max) {
+                if (part->timer != 0 && part->scale < max) {
                     rate = grow;
                     goto update;
                 }
-                part->unk18 = 3;
+                part->state = 3;
                 break;
             case 3:
-                if (part->unk1A != 0) {
+                if (part->timer != 0) {
                     rate = shrink;
                 update:
-                    scale = rate + part->unk14;
-                    part->unk14 = scale;
+                    scale = rate + part->scale;
+                    part->scale = scale;
                     Hu3DModelScaleSet(model, scale, scale, scale);
-                    x = work->unk10.x - part->pos.x;
-                    y = work->unk10.y - part->pos.y;
-                    z = work->unk10.z - part->pos.z;
-                    t = part->unk1A;
+                    x = work->target.x - part->pos.x;
+                    y = work->target.y - part->pos.y;
+                    z = work->target.z - part->pos.z;
+                    t = part->timer;
                     x /= t;
                     y /= t;
                     z /= t;
@@ -379,18 +381,18 @@ s32 MgModelObjPartUpdate(omObjData *obj) {
                         dx = sn * 10.0f;
                         dz = cs * 10.0f;
                         Hu3DModelPosSet(obj->model[2], x + dx, y - 10.0f, z + dz);
-                        HmfSprFrameSet(work->unk254[2], part->unk1A % 8);
+                        HmfSprFrameSet(work->sprNos[2], part->timer % 8);
                     }
-                    part->ofsY -= part->ofsY / part->unk1A;
-                    part->angle = 450.0f / work->unk28A + part->angle;
+                    part->ofsY -= part->ofsY / part->timer;
+                    part->angle = 450.0f / work->flyTime + part->angle;
                     if (part->angle > 360.0f) {
                         part->angle -= 360.0f;
                     } else if (part->angle < 0.0f) {
                         part->angle += 360.0f;
                     }
-                    part->unk1A--;
+                    part->timer--;
                 } else {
-                    part->unk18 = 0;
+                    part->state = 0;
                     Hu3DModelAttrChange(model, 4, 4);
                     if (i < 13) {
                         HuAudFXPlay(0);
@@ -402,7 +404,7 @@ s32 MgModelObjPartUpdate(omObjData *obj) {
     return count;
 }
 
-// Per-frame state handling.
+// Per-frame state handling: 1 start the motion, 2 wait for its end, 3 move the pieces.
 void MgModelObjUpdate(omObjData *obj) {
     MgModelObjWork *work = obj->data;
     MgModelObjPart *part;
@@ -413,7 +415,7 @@ void MgModelObjUpdate(omObjData *obj) {
     s32 delay;
     s32 i;
 
-    state = work->unk20;
+    state = work->state;
     if (state > 0) {
         s32 mode;
 
@@ -422,36 +424,36 @@ void MgModelObjUpdate(omObjData *obj) {
         switch (mode) {
             case 1:
                 Hu3DMotionAttrChange(model, 1, 0);
-                work->unk20 = 2;
+                work->state = 2;
                 HuAudFXPlay(0);
                 break;
             case 2:
                 time = HmfModelData[model].unk40;
                 motion = HmfModelData[model].unk02;
                 if (D_800CCF58_main[motion].unk02 <= time) {
-                    work->unk20 = 3;
-                    part = work->partsA;
+                    work->state = 3;
+                    part = work->parts;
                     delay = 0;
                     for (i = 0; i < 10; i++, part++) {
-                        part->unk1A = delay;
+                        part->timer = delay;
                         delay += 2;
-                        part->ofsY = work->unk28C;
+                        part->ofsY = work->startHeight;
                         part->angle = 180.0f;
-                        part->unk14 = work->unk28E;
-                        part->unk18 = 1;
+                        part->scale = work->startScale;
+                        part->state = 1;
                         part->pos.x = obj->trans.x;
                         part->pos.y = obj->trans.y + part->ofsY;
                         part->pos.z = obj->trans.z;
                     }
-                    part = work->partsB;
+                    part = work->trailParts;
                     delay--;
                     for (i = 0; i < 10; i++, part++) {
-                        part->unk1A = delay;
+                        part->timer = delay;
                         delay++;
-                        part->ofsY = work->unk28C;
+                        part->ofsY = work->startHeight;
                         part->angle = 180.0f;
-                        part->unk14 = work->unk28E;
-                        part->unk18 = 1;
+                        part->scale = work->startScale;
+                        part->state = 1;
                         part->pos.x = obj->trans.x;
                         part->pos.y = obj->trans.y + part->ofsY;
                         part->pos.z = obj->trans.z;
@@ -460,7 +462,7 @@ void MgModelObjUpdate(omObjData *obj) {
                 break;
             case 3:
                 if (MgModelObjPartUpdate(obj) == 0) {
-                    work->unk20 = 0;
+                    work->state = 0;
                 }
                 break;
         }
@@ -474,9 +476,9 @@ void MgModelObjShadowUpdate(omObjData *obj) {
     f32 base;
     f32 scale;
 
-    Hu3DModelPosSet(model, obj->trans.x, work->unk1C, obj->trans.z);
-    scale = obj->trans.y - work->unk1C - obj->scale.y * 50.0f;
-    if (work->unk288 == 0) {
+    Hu3DModelPosSet(model, obj->trans.x, work->floorY, obj->trans.z);
+    scale = obj->trans.y - work->floorY - obj->scale.y * 50.0f;
+    if (work->shadowType == 0) {
         base = obj->scale.y * 0.58f;
     } else {
         base = obj->scale.y * 1.2f;

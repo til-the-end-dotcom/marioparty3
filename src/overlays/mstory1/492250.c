@@ -34,7 +34,7 @@ extern const Vec mstory1_TumbleGoal3Yoshi;
 extern void (*mstory1_TumbleStepFuncYoshi)(void);
 
 extern s16 mstory1_TumbleFaceLinkYoshi;
-extern s16 D_80115B66_mstory1;
+extern s16 mstory1_TumbleFaceAnim4Yoshi;
 
 extern s32 mstory1_StarFloatAngleYoshi;
 extern struct {
@@ -325,7 +325,7 @@ extern const s32 mstory1_PlayerMotion5FilesYoshi[];
 extern const s32 mstory1_PlayerMotion6FilesYoshi[];
 extern const s32 mstory1_PlayerMotion7FilesYoshi[];
 extern const s32 mstory1_PlayerMotion9FilesYoshi[];
-extern s16 D_80115B54_mstory1[4];
+extern s16 mstory1_PlayerFaceYoshi[4];
 extern Vec mstory1_PlayerPosYoshi;
 extern const Vec mstory1_PlayerStartPosYoshi;
 void mstory1_PlayerIdleYoshi(void);
@@ -359,12 +359,12 @@ void mstory1_PlayerProcYoshi(void) {
     MotionRead(obj, 8, HuCharDataIdGet(chr, 0x33));
     MotionRead(obj, 9, mstory1_PlayerMotion9FilesYoshi[chr]);
     MotionRead(obj, 10, HuCharDataIdGet(chr, 0x9B));
-    D_80115B54_mstory1[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
-    D_80115B54_mstory1[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
-    D_80115B54_mstory1[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
-    D_80115B54_mstory1[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
+    mstory1_PlayerFaceYoshi[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    mstory1_PlayerFaceYoshi[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
+    mstory1_PlayerFaceYoshi[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
+    mstory1_PlayerFaceYoshi[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA9));
     Hu3DModelDynamicFree(obj->model[1]);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80115B54_mstory1[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceYoshi[0]);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
@@ -440,17 +440,18 @@ void mstory1_BowserStep1Yoshi(omObjData *obj);
 void mstory1_VoiceStartYoshi(s32, s32);
 void mstory1_VoiceStopYoshi(s32);
 extern s16 mstory1_CameraModelYoshi;
-extern s16 D_80115B58_mstory1[];
+// mstory1_PlayerFaceYoshi from its third entry on.
+extern s16 mstory1_PlayerFaceFrom2Yoshi[];
 
 // A step of the player's character: its part of the conversation.
 void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     static const Vec mstory1_PlayerTurn1Yoshi = { 0.0f, 0.0f, 0.0f };
     static const Vec mstory1_PlayerTurn5Yoshi = { 0.0f, 180.0f, 0.0f };
     static const Vec mstory1_PlayerTurn6Yoshi = { 0.0f, 90.0f, 0.0f };
-    static const Vec D_801151C4_mstory1 = { 0.0f, -90.0f, 0.0f };
-    static const Vec D_801151D0_mstory1 = { 146.66666f, 0.0f, 480.0f };
+    static const Vec mstory1_UnusedVec1Yoshi = { 0.0f, -90.0f, 0.0f };
+    static const Vec mstory1_UnusedVec2Yoshi = { 146.66666f, 0.0f, 480.0f };
     static const Vec mstory1_PlayerGoal3Yoshi = { 730.0f, 0.0f, 480.0f };
-    static const Vec D_801151E8_mstory1 = { 196.66666f, 0.0f, 480.0f };
+    static const Vec mstory1_UnusedVec3Yoshi = { 196.66666f, 0.0f, 480.0f };
     static const Vec mstory1_PlayerGoal1Yoshi = { -100.0f, 0.0f, 350.0f };
     static const Vec mstory1_PlayerGoal2Yoshi = { -100.0f, 0.0f, 150.0f };
     static const Vec mstory1_PlayerTurn3Yoshi = { 0.0f, 20.0f, 0.0f };
@@ -530,7 +531,7 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn1Yoshi, 10);
     HuAudSeqPlay(0x72);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80115B58_mstory1[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Yoshi[0]);
     mstory1_MotionEndWait(model);
     se = CharFXPlay(0x262, GwStory.unk1);
     HuPrcSleep(30);
@@ -543,14 +544,14 @@ void mstory1_PlayerStep1Yoshi(omObjData *obj) {
     HuAudFXStop(se);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80115B58_mstory1[1]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Yoshi[1]);
     mstory1_ObjRotTo(obj1, (Vec *)&mstory1_PlayerTurn4Yoshi, 3);
     mstory1_ObjMoveToEx(obj1, (Vec *)&mstory1_PlayerGoal2Yoshi, 10, 0);
     mstory1_MotionEndWait(model);
     HuAudSeqPlay(0x26);
     mstory1_ObjRotTo(obj, (Vec *)&mstory1_PlayerTurn5Yoshi, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, D_80115B58_mstory1[-2]);
+    HuCharTexAnimStart(obj->model[1], 2, GwStory.unk1, mstory1_PlayerFaceFrom2Yoshi[-2]);
     HuAudFXPlay(0x159);
     Hu3DMotionShiftSet(mstory1_CastYoshi[6].obj->model[1], HmfModelData[mstory1_CastYoshi[6].obj->motion[1]].unk02, 0, 10, 2);
     mstory1_MesWinShow();
@@ -678,7 +679,7 @@ extern const Vec mstory1_TumbleGoal2Yoshi;
 extern const Vec mstory1_TumbleGoal1Yoshi;
 extern const Vec mstory1_TumbleTurn4Yoshi;
 extern const Vec mstory1_TumbleTurn6Yoshi;
-extern s16 D_80115B62_mstory1;
+extern s16 mstory1_TumbleFaceAnim2Yoshi;
 void mstory1_StarStep2Yoshi();
 void mstory1_StampStep1Yoshi();
 const Vec mstory1_TumbleTurn1Yoshi = { 10.0f, 378.9f, 0.0f };
@@ -696,7 +697,7 @@ void mstory1_TumbleStep1Yoshi(omObjData *obj) {
     mstory1_ObjMoveTo(obj, &mstory1_TumbleGoal2Yoshi, 15);
     mstory1_CastYoshi[0].func = (void (*)(void))mstory1_PlayerStep3Yoshi;
     mstory1_ObjRotTo(obj, &mstory1_TumbleTurn3Yoshi, 10);
-    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkYoshi, D_80115B62_mstory1);
+    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkYoshi, mstory1_TumbleFaceAnim2Yoshi);
     mstory1_MesWinShow();
     mstory1_MesSay(mstory1_IsPlayerChr(3) == 0 ? 0x5A23 : 0x5B14);
     mstory1_MesWinHide();
@@ -752,7 +753,7 @@ void mstory1_TumbleStep3Yoshi(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelPosSet(model, base.x, y + base.y, base.z);
-    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkYoshi, D_80115B66_mstory1);
+    mstory1_ModelFaceSet(obj->model[1], mstory1_TumbleFaceLinkYoshi, mstory1_TumbleFaceAnim4Yoshi);
     mstory1_TumbleStepFuncYoshi = mstory1_IdleStepYoshi;
 }
 
@@ -811,7 +812,7 @@ void mstory1_RivalIdleYoshi(void) {
 }
 
 const Vec mstory1_TumbleTurn3Yoshi = { 20.0f, 320.0f, 0.0f };
-const Vec D_80115298_mstory1 = { 0.0f, 450.0f, 0.0f };
+const Vec mstory1_UnusedVec4Yoshi = { 0.0f, 450.0f, 0.0f };
 
 const Vec mstory1_TumbleTurn5Yoshi = { 0.0f, 225.0f, 0.0f };
 
@@ -828,12 +829,12 @@ const Vec mstory1_TumbleGoal1Yoshi = { 88.0f, 100.0f, 360.0f };
 const Vec mstory1_TumbleTurn4Yoshi = { 30.0f, -20.0f, 0.0f };
 
 const Vec mstory1_TumbleTurn6Yoshi = { 0.0f, 0.0f, 0.0f };
-const Vec D_80115304_mstory1 = { 384.66666f, 100.0f, 214.0f };
+const Vec mstory1_UnusedVec5Yoshi = { 384.66666f, 100.0f, 214.0f };
 
 const Vec mstory1_TumbleGoal3Yoshi = { 918.0f, 100.0f, 214.0f };
 
 const Vec mstory1_TumbleTurn10Yoshi = { 0.0f, 90.0f, 0.0f };
-const Vec D_80115328_mstory1 = { 0.0f, 270.0f, 0.0f };
+const Vec mstory1_UnusedVec6Yoshi = { 0.0f, 270.0f, 0.0f };
 
 const Vec mstory1_RivalGoal1Yoshi = { 200.0f, 0.0f, 1200.0f };
 extern void (*mstory1_RivalStepFuncYoshi)(void);
@@ -1224,18 +1225,18 @@ void mstory1_StarIdleYoshi(void) {
 }
 
 const Vec mstory1_BowserGoal1Yoshi = { 0.0f, 0.0f, 480.0f };
-const Vec D_8011534C_mstory1 = { 800.0f, 0.0f, 480.0f };
+const Vec mstory1_UnusedVec7Yoshi = { 800.0f, 0.0f, 480.0f };
 
 const Vec mstory1_BowserTurn1Yoshi = { 0.0f, 0.0f, 0.0f };
-const Vec D_80115364_mstory1 = { 0.0f, 90.0f, 0.0f };
-const Vec D_80115370_mstory1 = { 0.0f, -90.0f, 0.0f };
+const Vec mstory1_UnusedVec8Yoshi = { 0.0f, 90.0f, 0.0f };
+const Vec mstory1_UnusedVec9Yoshi = { 0.0f, -90.0f, 0.0f };
 
 const Vec mstory1_BowserTurn2Yoshi = { 0.0f, -40.0f, 0.0f };
 
 const Vec mstory1_BowserTurn3Yoshi = { 0.0f, 40.0f, 0.0f };
 
 const Vec mstory1_BabyBowserGoal1Yoshi = { -300.0f, 0.0f, 350.0f };
-const Vec D_801153A0_mstory1 = { 500.0f, 0.0f, 350.0f };
+const Vec mstory1_UnusedVec10Yoshi = { 500.0f, 0.0f, 350.0f };
 
 const Vec mstory1_BabyBowserTurn1Yoshi = { 0.0f, 0.0f, 0.0f };
 
@@ -1246,7 +1247,7 @@ const Vec mstory1_BabyBowserTurn2Yoshi = { 0.0f, -90.0f, 0.0f };
 const Vec mstory1_BabyBowserTurn4Yoshi = { 0.0f, 30.0f, 0.0f };
 
 const Vec mstory1_BabyBowserCopyGoal1Yoshi = { 300.0f, 0.0f, 350.0f };
-const Vec D_801153E8_mstory1 = { 1100.0f, 0.0f, 350.0f };
+const Vec mstory1_UnusedVec11Yoshi = { 1100.0f, 0.0f, 350.0f };
 
 const Vec mstory1_BabyBowserCopyTurn1Yoshi = { 0.0f, 0.0f, 0.0f };
 
@@ -1255,11 +1256,11 @@ const Vec mstory1_BabyBowserCopyTurn2Yoshi = { 0.0f, 90.0f, 0.0f };
 const Vec mstory1_BabyBowserCopyTurn3Yoshi = { 0.0f, -90.0f, 0.0f };
 
 const Vec mstory1_BabyBowserCopyTurn4Yoshi = { 0.0f, -30.0f, 0.0f };
-const Vec D_80115424_mstory1 = { 166.66666f, 0.0f, 150.0f };
+const Vec mstory1_UnusedVec12Yoshi = { 166.66666f, 0.0f, 150.0f };
 
 extern const Vec mstory1_StarTurn1Yoshi;
 const Vec mstory1_StarGoal1Yoshi = { 700.0f, 0.0f, 150.0f };
-const Vec D_8011543C_mstory1 = { 216.66665649414062f, 0.0f, 150.0f };
+const Vec mstory1_UnusedVec13Yoshi = { 216.66665649414062f, 0.0f, 150.0f };
 
 // A step of the Millennium Star: its part of the conversation.
 void mstory1_StarStep1Yoshi(omObjData *obj) {
@@ -1306,7 +1307,7 @@ extern struct {
 } mstory1_StampScriptYoshi;
 extern Vec mstory1_StampPosYoshi;
 extern const Vec mstory1_StampStartPosYoshi;
-extern const s32 D_80115470_mstory1[];
+extern const s32 mstory1_StampFilesYoshi[];
 void mstory1_StampIdleYoshi();
 
 // Process: create the Star Stamp and run its steps.
@@ -1318,7 +1319,7 @@ void mstory1_StampProcYoshi(void) {
     mstory1_StampScriptYoshi.obj = obj;
     mstory1_StampScriptYoshi.unk8 = 0;
     mstory1_StampScriptYoshi.unkC = 0;
-    obj->model[1] = ModelRead3(D_80115470_mstory1[0], 0x20299);
+    obj->model[1] = ModelRead3(mstory1_StampFilesYoshi[0], 0x20299);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     obj->trans.x = 0.0f;
@@ -1430,12 +1431,12 @@ void mstory1_ObjFaceYoshi(omObjData *arg0, omObjData *arg1) {
 }
 
 const Vec mstory1_StarTurn1Yoshi = { 0.0f, 90.0f, 0.0f };
-const Vec D_80115454_mstory1 = { 0.0f, -90.0f, 0.0f };
+const Vec mstory1_UnusedVec14Yoshi = { 0.0f, -90.0f, 0.0f };
 
 const Vec mstory1_StarTurn2Yoshi = { 0.0f, 10.0f, 0.0f };
-const u32 D_8011546C_mstory1[] = { 0x1d0003 };
+const u32 mstory1_EarlierStampFilesYoshi[] = { 0x1d0003 };
 
-const s32 D_80115470_mstory1[] = { 0x1D0004, 0x1D0005, 0x1D0006, 0x1D0007, 0x1D0008, 0x1D0009 };
+const s32 mstory1_StampFilesYoshi[] = { 0x1D0004, 0x1D0005, 0x1D0006, 0x1D0007, 0x1D0008, 0x1D0009 };
 
 // Start a character voice.
 void mstory1_VoiceStartYoshi(s32 idx, s32 se) {

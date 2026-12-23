@@ -86,7 +86,7 @@ void mstory1_VoiceProcWario(void);
 void mstory1_MesWinCreate(void);
 
 extern s16 mstory1_TumbleFaceAnimWario;
-extern s16 D_80115A22_mstory1;
+extern s16 mstory1_TumbleFaceAnim2Wario;
 void mstory1_TumbleStep1Wario();
 
 f32 HuCurveInterp(f32 *, f32 *, f32);
@@ -108,18 +108,18 @@ void mstory1_MapShowProc(void);
 
 
 extern Vec mstory1_PlayerTurn7Wario;
-extern void (*D_801158F4_mstory1)(void);
+extern void (*mstory1_PlayerStepFuncWario)(void);
 void mstory1_IdleStepWario(void);
 
 extern Vec mstory1_PlayerTurn8Wario;
-extern void (*D_801158F4_mstory1)(void);
+extern void (*mstory1_PlayerStepFuncWario)(void);
 
 extern Vec mstory1_StarTurn2Wario;
-extern void (*D_80115984_mstory1)(void);
+extern void (*mstory1_StarStepFuncWario)(void);
 
 extern Vec mstory1_TumbleGoal3Wario;
 extern Vec mstory1_TumbleTurn10Wario;
-extern void (*D_8011590C_mstory1)(void);
+extern void (*mstory1_TumbleStepFuncWario)(void);
 
 extern MotionLinkWork *HmfAnimTbl;
 void HmfAnimHide(HmfData *);
@@ -128,7 +128,7 @@ void HmfAnimShow(HmfData *);
 s32 mstory1_MotionEndCheck(s16 model);
 
 extern s16 mstory1_TumbleFaceLinkWario;
-extern s16 D_80115A26_mstory1;
+extern s16 mstory1_TumbleFaceAnim4Wario;
 
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 

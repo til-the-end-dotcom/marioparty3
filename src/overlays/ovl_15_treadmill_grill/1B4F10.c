@@ -374,7 +374,7 @@ void treadmillGrill_CheckPlayerOut(omObjData *obj) {
                 break;
             }
         }
-        lost = work->unk53 == 0;
+        lost = work->floorBox == 0;
         lost |= hit;
         if (lost) {
             treadmillGrill_OutF[player] = 1;
@@ -1186,7 +1186,7 @@ void treadmillGrill_UpdateStage(omObjData *obj) {
         for (i = 0; i < D_800EC280_minigame; i++) {
             player = D_800EC598_minigame[i];
             work = player->data;
-            if (treadmillGrill_OutF[i] == 0 && work->unk53 == 1) {
+            if (treadmillGrill_OutF[i] == 0 && work->floorBox == 1) {
                 lane = treadmillGrill_GetLaneAt(player->trans.x, player->trans.z);
                 switch (lane) {
                     case -1:

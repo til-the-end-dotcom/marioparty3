@@ -78,7 +78,7 @@ extern f32 iceRinkRisk_HazardRoll[];
 // Set up the screen, lights, objects and the minigame intro.
 void iceRinkRisk_Init(void) {
     u8 cam;
-    s16 slot;
+    s16 sprite;
 
     Hu3DAnimInit(50);
     Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
@@ -113,11 +113,11 @@ void iceRinkRisk_Init(void) {
     iceRinkRisk_CameraCenter.x = 0.0f;
     iceRinkRisk_CameraCenter.y = 1100.0f;
     iceRinkRisk_CameraCenter.z = 710.785f;
-    slot = InitEspriteSlot(espFileLoad(0x3A0003), 0, 1);
-    espDispOn(slot);
-    espPosSet(slot, 160, 120);
-    espAttrSet(slot, 0x4000);
-    HuScrollBgCreate(100, slot, NULL, 41.539f, &iceRinkRisk_CameraCenter, &iceRinkRisk_CameraRot);
+    sprite = InitEspriteSlot(espFileLoad(0x3A0003), 0, 1);
+    espDispOn(sprite);
+    espPosSet(sprite, 160, 120);
+    espAttrSet(sprite, 0x4000);
+    HuScrollBgCreate(100, sprite, NULL, 41.539f, &iceRinkRisk_CameraCenter, &iceRinkRisk_CameraRot);
     CZoom *= 1.25f;
     WipeCreateIn(0xFF, 16);
     MgFlowInit(iceRinkRisk_FlowData);
@@ -146,6 +146,7 @@ void iceRinkRisk_HazardStopAll(void) {
 
     for (i = 0; i < iceRinkRisk_HazardCount; i++) {
         obj = D_800EBE70_minigame[i];
+        // swap the shell and its shadow for a white puff
         Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DMotionTimeSet(obj->model[2], 0.0f);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -212,14 +213,14 @@ extern s32 iceRinkRisk_HazardTime;
 
 typedef struct IceRinkPlayerWork {
     /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ f32 speed;
+    /* 0x3C */ f32 angle;
     /* 0x40 */ char unk40[0x19];
     /* 0x59 */ s8 player;
     /* 0x5A */ char unk5A[6];
     /* 0x60 */ f32 rotY;
 } IceRinkPlayerWork;
 
-// Start a new hazard every 300 frames until at most one player is left.
+// Start a shell at frames 0, 300 and 600, and end the game when at most one player is left.
 void iceRinkRisk_Main(omObjData *obj) {
     IceRinkPlayerWork *work;
     omObjData *player;
@@ -275,7 +276,8 @@ void iceRinkRisk_Main(omObjData *obj) {
             for (i = 0; i < 4; i++) {
                 if (iceRinkRisk_PlayerAlive[i] == 1) {
                     player = D_800EC598_minigame[i];
-                    ((IceRinkPlayerWork *)player->data)->speed *= 0.8f;
+                    // probably turns the survivors to face the front
+                    ((IceRinkPlayerWork *)player->data)->angle *= 0.8f;
                 }
             }
             break;
@@ -369,15 +371,15 @@ void MgPlayerMotionRegister(omObjData *obj, u16 index, s32 dataNum, s16 attr, u1
 void MgPlayerMotionParamSet(void *, s32, void *);
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other);
-s32 iceRinkRisk_PlayerMotionUpdate(omObjData *obj);
-s32 iceRinkRisk_PlayerMove(omObjData *obj);
+s32 iceRinkRisk_PlayerAfterMove(omObjData *obj);
+s32 iceRinkRisk_ComControl(omObjData *obj);
 
 // Set up one player.
-void iceRinkRisk_PlayerCreate(omObjData *obj, s32 arg1, s32 arg2, s32 arg3) {
+void iceRinkRisk_PlayerCreate(omObjData *obj, s32 modelDir, s32 modelFile, s32 playerNo) {
     IceRinkSkaterSetup *work;
     s32 chr;
 
-    MgPlayerCreate(obj, arg1, arg2, arg3, 0xA99, 0xA99);
+    MgPlayerCreate(obj, modelDir, modelFile, playerNo, 0xA99, 0xA99);
     work = obj->data;
     chr = GwPlayer[work->player].chr;
     obj->model[3] = ModelRead3(3, 0x88D);
@@ -402,15 +404,15 @@ void iceRinkRisk_PlayerCreate(omObjData *obj, s32 arg1, s32 arg2, s32 arg3) {
     MgPlayerMotionRegister(obj, 14, HuCharDataIdGet(chr, 54), 1, 120);
     work->hitFunc = iceRinkRisk_PlayerHitCheck;
     MgPlayerHitFlagSet(obj, 0, 2);
-    MgPlayerMotionParamSet(work, 0, iceRinkRisk_PlayerMove);
-    MgPlayerMotionParamSet(work, 1, iceRinkRisk_PlayerMotionUpdate);
+    MgPlayerMotionParamSet(work, 0, iceRinkRisk_ComControl);
+    MgPlayerMotionParamSet(work, 1, iceRinkRisk_PlayerAfterMove);
 }
 
 typedef struct IceRinkSkaterWork {
     /* 0x00 */ char unk00[0x38];
-    /* 0x38 */ f32 speed;
+    /* 0x38 */ f32 velY;
     /* 0x3C */ f32 angle;
-    /* 0x40 */ f32 unk40;
+    /* 0x40 */ f32 speed;
     /* 0x44 */ char unk44[0xC];
     /* 0x50 */ u16 flags;
     /* 0x52 */ char unk52[5];
@@ -453,9 +455,9 @@ s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other) {
         HuAudFXPlayPlayerChecked(0x3D4, work->player);
         CharFXPlayPlayer(0x286, work->player);
         MgPlayerMotionForce(obj, 0x26);
-        work->speed = -D_800EB744_minigame;
+        work->velY = -D_800EB744_minigame;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
-        work->unk40 = D_800EB760_minigame * 0.8f;
+        work->speed = D_800EB760_minigame * 0.8f;
         Hu3DModelAttrChange(obj->model[1], 4, 4);
         MgPlayerEffectPlay(obj, 7, x, y, z, 0, 0);
         iceRinkRisk_PlayerAlive[work->player] = 0;
@@ -478,21 +480,21 @@ void iceRinkRisk_PlayerKnockOutMain(omObjData *obj) {
     f32 x = obj->trans.x;
     f32 y = obj->trans.y;
     f32 z = obj->trans.z;
-    f32 speed;
+    f32 fall;
 
     if (iceRinkRisk_KnockedOutF[work->player] == 0) {
-        if (work->speed != -D_800EB744_minigame) {
-            work->speed = -D_800EB744_minigame;
+        if (work->velY != -D_800EB744_minigame) {
+            work->velY = -D_800EB744_minigame;
         }
     }
-    speed = work->speed;
-    if (speed > D_800EB774_minigame) {
-        speed = D_800EB774_minigame;
+    fall = work->velY;
+    if (fall > D_800EB774_minigame) {
+        fall = D_800EB774_minigame;
     }
-    y += speed * speed * (work->speed >= 0.0f ? -35.0f : 35.0f);
-    work->speed += D_800EB748_minigame * 0.5f;
-    x += sindf(work->angle) * work->unk40;
-    z += cosdf(work->angle) * work->unk40;
+    y += fall * fall * (work->velY >= 0.0f ? -35.0f : 35.0f);
+    work->velY += D_800EB748_minigame * 0.5f;
+    x += sindf(work->angle) * work->speed;
+    z += cosdf(work->angle) * work->speed;
     if (HuSqrtf(x * x + y * y + z * z) > 2000.0f) {
         obj->func = NULL;
         Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -515,8 +517,8 @@ extern f32 D_800EB760_minigame;
 s32 MgPlayerMotionForce(omObjData *, u16);
 void iceRinkRisk_PlayerKnockOutMain(omObjData *);
 
-// Choose the player's motion from the stick.
-s32 iceRinkRisk_PlayerMotionUpdate(omObjData *obj) {
+// Give a computer player its real pad back, and knock out a player marked as hit.
+s32 iceRinkRisk_PlayerAfterMove(omObjData *obj) {
     IceRinkSkaterWork *work = obj->data;
 
     if (GwPlayer[work->player].stat & 1) {
@@ -531,9 +533,9 @@ s32 iceRinkRisk_PlayerMotionUpdate(omObjData *obj) {
     }
     if (iceRinkRisk_HitF[work->player] == 1) {
         MgPlayerMotionForce(obj, 0x26);
-        work->speed = -D_800EB744_minigame;
+        work->velY = -D_800EB744_minigame;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
-        work->unk40 = D_800EB760_minigame * 0.8f;
+        work->speed = D_800EB760_minigame * 0.8f;
         Hu3DModelAttrChange(obj->model[1], 4, 4);
         iceRinkRisk_PlayerAlive[work->player] = 0;
         obj->func = iceRinkRisk_PlayerKnockOutMain;
@@ -544,7 +546,7 @@ s32 iceRinkRisk_PlayerMotionUpdate(omObjData *obj) {
 
 typedef struct IceCpuWork {
     /* 0x00 */ char unk00[0x38];
-    /* 0x38 */ f32 unk38;
+    /* 0x38 */ f32 velY;
     /* 0x3C */ char unk3C[0x1B];
     /* 0x57 */ s8 pad;
     /* 0x58 */ char unk58[1];
@@ -558,8 +560,9 @@ extern s32 iceRinkRisk_ButtonDown;
 extern s32 iceRinkRisk_StickX;
 extern s32 iceRinkRisk_StickY;
 
-// Skate with momentum on the ice.
-s32 iceRinkRisk_PlayerMove(omObjData *obj) {
+// Computer control. Saves the pad, then writes the computer stick and jump into it. Also
+// runs for every player outside the play phase.
+s32 iceRinkRisk_ComControl(omObjData *obj) {
     Vec dir;
     IceCpuWork *work;
     omObjData *other;
@@ -567,14 +570,14 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
     s32 pad;
     u8 level;
     s32 i;
-    s32 near;
-    f32 best;
+    s32 nearest;
+    f32 bestDist;
     f32 dist;
     f32 dx;
     f32 dy;
     f32 dz;
     f32 angle;
-    f32 d1;
+    f32 leftDist;
 
     work = obj->data;
     player = work->player;
@@ -589,26 +592,26 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
         D_800D5558_main[pad] = 0;
         D_800CDA7C_main[pad] = 0;
         level = GwPlayer[work->player].cpu_difficulty;
-        if (work->unk38 != 1000.0f) {
+        if (work->velY != 1000.0f) {
             D_800CBB6E_main[pad] = iceRinkRisk_ComStick[player][0];
             D_800D20A1_main[pad] = iceRinkRisk_ComStick[player][1];
             D_800CDA7C_main[pad] |= 0x8000;
         } else {
-            best = 20000.0f;
-            near = -1;
+            bestDist = 20000.0f;
+            nearest = -1;
             for (i = 0; i < iceRinkRisk_HazardCount; i++) {
                 other = D_800EBE70_minigame[i];
                 dx = obj->trans.x - other->trans.x;
                 dy = obj->trans.y - other->trans.y;
                 dz = obj->trans.z - other->trans.z;
                 dist = HuSqrtf(dx * dx + dy * dy + dz * dz);
-                if (dist < best) {
-                    best = dist;
-                    near = i;
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    nearest = i;
                 }
             }
-            if (best < iceRinkRisk_ComDodgeDist[level] + 150.0f) {
-                other = D_800EBE70_minigame[near];
+            if (bestDist < iceRinkRisk_ComDodgeDist[level] + 150.0f) {
+                other = D_800EBE70_minigame[nearest];
                 dir.x = obj->trans.x - other->trans.x;
                 dir.y = 0.0f;
                 dir.z = obj->trans.z - other->trans.z;
@@ -616,18 +619,18 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
                 D_800CBB6E_main[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
                 D_800D20A1_main[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
                 D_800D5558_main[pad] |= 0x8000;
-            } else if (best < 400.0f) {
-                other = D_800EBE70_minigame[near];
+            } else if (bestDist < 400.0f) {
+                other = D_800EBE70_minigame[nearest];
                 dx = obj->trans.x;
                 dz = obj->trans.z;
                 dist = HuSqrtf(dx * dx + dz * dz);
                 angle = atan2df(dx, dz);
                 dx = sindf(angle + 10.0f) * dist - other->trans.x;
                 dz = cosdf(angle + 10.0f) * dist - other->trans.z;
-                d1 = HuSqrtf(dx * dx + dz * dz);
+                leftDist = HuSqrtf(dx * dx + dz * dz);
                 dx = sindf(angle - 10.0f) * dist - other->trans.x;
                 dz = cosdf(angle - 10.0f) * dist - other->trans.z;
-                if (HuSqrtf(dx * dx + dz * dz) < d1) {
+                if (HuSqrtf(dx * dx + dz * dz) < leftDist) {
                     dx = sindf(angle + 10.0f) * dist;
                     dz = cosdf(angle + 10.0f) * dist;
                 } else {
@@ -691,14 +694,14 @@ void iceRinkRisk_Player3Init(omObjData *obj) {
     obj->trans.z = iceRinkRisk_Player3Pos.z;
 }
 
-typedef struct IceRinkCoinWork {
+typedef struct IceRinkShellWork {
     /* 0x00 */ char unk00[0x34];
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
+    /* 0x34 */ f32 height;
+    /* 0x38 */ f32 velY; // 1000 while on the ice
     /* 0x3C */ f32 angle;
-    /* 0x40 */ f32 unk40;
+    /* 0x40 */ f32 speed;
     /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
+    /* 0x48 */ f32 radius;
     /* 0x4C */ char unk4C[4];
     /* 0x50 */ u16 flags;
     /* 0x52 */ u8 unk52;
@@ -712,7 +715,7 @@ typedef struct IceRinkCoinWork {
     /* 0x7C */ s32 unk7C;
     /* 0x80 */ char unk80[4];
     /* 0x84 */ s32 unk84[9];
-} IceRinkCoinWork;
+} IceRinkShellWork;
 extern Vec iceRinkRisk_HazardStartPos[];
 extern s32 iceRinkRisk_HazardCreateNum;
 s16 ModelRead2(s32, s32);
@@ -722,7 +725,7 @@ void iceRinkRisk_HazardMain(omObjData *);
 
 // Create one hazard at its starting position.
 void iceRinkRisk_HazardCreate(omObjData *obj) {
-    IceRinkCoinWork *work;
+    IceRinkShellWork *work;
     s32 i;
 
     obj->data = HuMemAllocTag(0xAC, 0x7918);
@@ -734,14 +737,14 @@ void iceRinkRisk_HazardCreate(omObjData *obj) {
     MgModelVtxBufCopy(obj->model[1]);
     obj->func = iceRinkRisk_HazardMain;
     work->unk44 = 0.3f;
-    work->unk48 = 60.0f;
-    work->unk34 = 50.0f;
+    work->radius = 60.0f;
+    work->height = 50.0f;
     work->angle = (rand8() & 0xFF) * (360.0f / 255.0f);
     work->unk78 = 0;
     work->unk52 = 7;
     work->unk7C = 0;
     work->flags = 0;
-    work->unk40 = 11.0f;
+    work->speed = 11.0f;
     work->unk74 = 0.5f;
     work->slot = iceRinkRisk_HazardCreateNum;
     work->unk54 = 1;
@@ -758,7 +761,7 @@ void iceRinkRisk_HazardCreate(omObjData *obj) {
 
 // Per-frame update of one hazard.
 void iceRinkRisk_HazardMain(omObjData *obj) {
-    IceRinkCoinWork *work = obj->data;
+    IceRinkShellWork *work = obj->data;
     f32 x;
     f32 y;
     f32 z;
@@ -775,16 +778,16 @@ void iceRinkRisk_HazardMain(omObjData *obj) {
     y = obj->trans.y;
     z = obj->trans.z;
     angle = work->angle;
-    if (work->unk40 > 25.0f) {
-        work->unk40 = 25.0f;
+    if (work->speed > 25.0f) {
+        work->speed = 25.0f;
     }
-    x += sindf(angle) * work->unk40;
-    z += cosdf(angle) * work->unk40;
-    if (work->unk38 != 1000.0f) {
-        y += work->unk38 * work->unk38 * (work->unk38 >= 0.0f ? -35.0f : 35.0f);
-        work->unk38 += D_800EB72C_minigame;
-        if (work->unk38 > D_800EB720_minigame) {
-            work->unk38 = D_800EB720_minigame;
+    x += sindf(angle) * work->speed;
+    z += cosdf(angle) * work->speed;
+    if (work->velY != 1000.0f) {
+        y += work->velY * work->velY * (work->velY >= 0.0f ? -35.0f : 35.0f);
+        work->velY += D_800EB72C_minigame;
+        if (work->velY > D_800EB720_minigame) {
+            work->velY = D_800EB720_minigame;
         }
         ground = iceRinkRisk_HazardMove(obj, x, y, z);
         if (y < ground) {
@@ -794,9 +797,9 @@ void iceRinkRisk_HazardMain(omObjData *obj) {
             } while (0);
             // always true here, but the original has this test too
             if (hit) {
-                work->unk38 = -work->unk38 * 0.7f;
-                if (work->unk38 >= -0.4f) {
-                    work->unk38 = 1000.0f;
+                work->velY = -work->velY * 0.7f;
+                if (work->velY >= -0.4f) {
+                    work->velY = 1000.0f;
                 }
                 for (i = 0; i < 4; i++) {
                     if (iceRinkRisk_PlayerAlive[((IceRinkPlayerWork *)D_800EC598_minigame[i])->player] == 1) {
@@ -809,44 +812,44 @@ void iceRinkRisk_HazardMain(omObjData *obj) {
         y = iceRinkRisk_HazardMove(obj, x, y, z);
     }
     MgObjTransSet(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
-    iceRinkRisk_HazardRoll[work->slot] += work->unk40 / 5.0f;
+    iceRinkRisk_HazardRoll[work->slot] += work->speed / 5.0f;
     iceRinkRisk_HazardRoll[work->slot] = HuAngleWrap(iceRinkRisk_HazardRoll[work->slot]);
     HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, iceRinkRisk_HazardRoll[work->slot], 0.0f);
 }
 
-typedef struct IceRinkPuckWork {
+typedef struct IceRinkShellMoveWork {
     /* 0x00 */ char unk00[0x48];
-    /* 0x48 */ f32 unk48;
-} IceRinkPuckWork;
-void iceRinkRisk_HazardEdgeCheck(omObjData *, f32, f32, f32);
+    /* 0x48 */ f32 radius;
+} IceRinkShellMoveWork;
+void iceRinkRisk_HazardCollide(omObjData *, f32, f32, f32);
 void iceRinkRisk_HazardWallCheck(omObjData *, f32 *);
-f32 iceRinkRisk_HazardMoveApply(omObjData *, Vec *);
+f32 iceRinkRisk_HazardFloorCheck(omObjData *, Vec *);
 
-// Move one hazard: clamp to the floor, bounce it off the walls and draw it.
+// Move one shell: bounce it off shells and walls, then keep it on the floor.
 f32 iceRinkRisk_HazardMove(omObjData *obj, f32 x, f32 y, f32 z) {
-    IceRinkPuckWork *work = obj->data;
+    IceRinkShellMoveWork *work = obj->data;
     f32 v[4];
 
     v[0] = x;
     v[1] = y;
     v[2] = z;
-    v[3] = work->unk48;
-    iceRinkRisk_HazardEdgeCheck(obj, x, y, z);
+    v[3] = work->radius;
+    iceRinkRisk_HazardCollide(obj, x, y, z);
     iceRinkRisk_HazardWallCheck(obj, v);
-    return iceRinkRisk_HazardMoveApply(obj, (Vec *)v);
+    return iceRinkRisk_HazardFloorCheck(obj, (Vec *)v);
 }
 
-typedef struct IceRinkD14Work {
+typedef struct IceRinkShellBodyWork {
     /* 0x00 */ char unk00[0x34];
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
-} IceRinkD14Work;
+    /* 0x34 */ f32 height;
+    /* 0x38 */ f32 velY;
+} IceRinkShellBodyWork;
 void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5);
 f32 iceRinkRisk_FloorHeightGet(omObjData *obj, s32 unused, Vec *dir);
 
-// Apply wall collision to a hazard.
-f32 iceRinkRisk_HazardMoveApply(omObjData *obj, Vec *pos) {
-    IceRinkD14Work *work = obj->data;
+// Stop the shell at the floor height and place its shadow.
+f32 iceRinkRisk_HazardFloorCheck(omObjData *obj, Vec *pos) {
+    IceRinkShellBodyWork *work = obj->data;
     f32 y = pos->y;
     Vec dir;
     f32 ground;
@@ -854,9 +857,9 @@ f32 iceRinkRisk_HazardMoveApply(omObjData *obj, Vec *pos) {
 
     height = iceRinkRisk_FloorHeightGet(obj, (s32)pos, &dir);
     ground = height;
-    if (height < y - work->unk34 || y + work->unk34 <= height) {
-        if (work->unk38 == 1000.0f) {
-            work->unk38 = 0.0f;
+    if (height < y - work->height || y + work->height <= height) {
+        if (work->velY == 1000.0f) {
+            work->velY = 0.0f;
         }
         height = y;
     }
@@ -864,9 +867,9 @@ f32 iceRinkRisk_HazardMoveApply(omObjData *obj, Vec *pos) {
     return height;
 }
 
-// Place the hazard's model and shadow.
-void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5) {
-    IceRinkF24Work *work = obj->data;
+// Place and scale the shell's shadow.
+void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 normal) {
+    IceRinkShellFloorWork *work = obj->data;
     f32 scale = 1.0f;
     f32 dy;
 
@@ -878,34 +881,34 @@ void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 grou
             } else {
                 scale = 1.0f - fabsf(dy) / 1000.0f;
             }
-            *(s8 *)&work->unk53 = -1;
+            *(s8 *)&work->floorBox = -1;
         }
         Hu3DModelPosSet(obj->model[1], x, ground + 5.0f, z);
         Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
-        MgShadowConform(obj->model[1], arg5);
+        MgShadowConform(obj->model[1], normal);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
 }
 
 // Height and normal of the rink floor.
 f32 iceRinkRisk_FloorHeightGet(omObjData *obj, s32 unused, Vec *dir) {
-    IceRinkF24Work *work = obj->data;
-    IceRinkF24Player *player;
+    IceRinkShellFloorWork *work = obj->data;
+    IceRinkStageWork *stage;
     f32 value;
 
-    work->unk53 = 0;
-    player = D_800EC1C0_minigame[0]->data;
-    value = player->unk14;
+    work->floorBox = 0;
+    stage = D_800EC1C0_minigame[0]->data;
+    value = stage->floorY;
     dir->x = 0.0f;
     dir->y = 1.0f;
     dir->z = 0.0f;
     return value;
 }
 
-// Handle a hazard reaching the edge.
-void iceRinkRisk_HazardEdgeCheck(omObjData *obj, f32 x, f32 y, f32 z) {
-    IceRinkBounceWork *work = obj->data;
-    IceRinkBounceWork *other;
+// Bounce this shell off any other shell it touches.
+void iceRinkRisk_HazardCollide(omObjData *obj, f32 x, f32 y, f32 z) {
+    IceRinkShellBounceWork *work = obj->data;
+    IceRinkShellBounceWork *other;
     omObjData *target;
     f32 dx;
     f32 dy;
@@ -921,10 +924,10 @@ void iceRinkRisk_HazardEdgeCheck(omObjData *obj, f32 x, f32 y, f32 z) {
             dx = target->trans.x - (x + D_800EBE2C_minigame);
             dy = target->trans.y - y;
             dz = target->trans.z - (z + D_800EC5D8_minigame);
-            dist = HuSqrtf(dx * dx + dy * dy + dz * dz) - 2.0f * work->size;
+            dist = HuSqrtf(dx * dx + dy * dy + dz * dz) - 2.0f * work->radius;
             if (dist < 0.0f) {
-                still = work->speed == 0.0f; // unused, but gcc only hoists the 0.0f above out of the loop with it
-                if (work->speed == 1000.0f) {
+                still = work->velY == 0.0f; // unused, but gcc only hoists the 0.0f above out of the loop with it
+                if (work->velY == 1000.0f) {
                     MgPlayerPushAdd(dx, dz, dist);
                 }
                 iceRinkRisk_HazardBounce(obj, dx, dz);
@@ -951,17 +954,17 @@ void iceRinkRisk_HazardWallCheck(omObjData *obj, f32 *pos) {
     f32 center[4];
     f32 local[4];
     f32 world[3];
-    IceRinkD14Work *work = obj->data;
+    IceRinkShellBodyWork *work = obj->data;
     omObjData *target;
 
     center[0] = pos[0];
-    center[1] = work->unk34 / 2.0f + pos[1];
+    center[1] = work->height / 2.0f + pos[1];
     center[2] = pos[2];
     center[3] = pos[3];
     D_800EB736_minigame = 0;
     target = D_800EC1C0_minigame[0];
     local[0] = world[0] = pos[0];
-    local[1] = world[1] = work->unk34 / 2.0f + pos[1];
+    local[1] = world[1] = work->height / 2.0f + pos[1];
     local[2] = world[2] = pos[2];
     local[3] = center[3] = pos[3];
     MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, local, target);
@@ -976,7 +979,7 @@ void iceRinkRisk_HazardWallCheck(omObjData *obj, f32 *pos) {
 
 // Reflect a hazard off a wall.
 void iceRinkRisk_WallBounce(omObjData *obj) {
-    IceRinkBounceWork *work;
+    IceRinkShellBounceWork *work;
     Vec normal;
     Vec dir;
     Vec out;
@@ -996,20 +999,20 @@ void iceRinkRisk_WallBounce(omObjData *obj) {
         HuVecSubtract(&out, &normal, &dir);
         HuVecAdd(&out, &normal, &out);
         work->angle = atan2df(out.x, out.z);
-        work->bounces += 1.0f;
+        work->speed += 1.0f;
     }
 }
 
 void HuVecNormalizeCheck(Vec *);
 
-// Bounce a hazard and play its sound.
+// Reflect a shell off another one, play the sound and record the hit effect.
 void iceRinkRisk_HazardBounce(omObjData *obj, f32 x, f32 z) {
     Vec normal;
     Vec dir;
     Vec out;
     f32 angle;
     f32 dot;
-    IceRinkBounceWork *work = obj->data;
+    IceRinkShellBounceWork *work = obj->data;
 
     HuAudFXPlay(0x3D2);
     normal.x = x;
@@ -1025,7 +1028,7 @@ void iceRinkRisk_HazardBounce(omObjData *obj, f32 x, f32 z) {
     HuVecAdd(&out, &normal, &out);
     angle = atan2df(out.x, out.z);
     work->angle = angle + ((rand8() & 0xFF) - 128.0f) / 64.0f;
-    work->bounces += 1.0f;
+    work->speed += 1.0f;
     iceRinkRisk_HitPos[work->slot].pos.x = x + obj->trans.x;
     iceRinkRisk_HitPos[work->slot].pos.y = obj->trans.y;
     iceRinkRisk_HitPos[work->slot].pos.z = z + obj->trans.z;

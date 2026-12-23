@@ -7,7 +7,7 @@ void bounceNTrounce_OverlayMain(void) {
     omObjData *obj;
     s32 i;
     s32 n;
-    s16 idx;
+    s16 corner;
     s16 *slot;
 
     omInitObjMan(40, 0);
@@ -44,8 +44,8 @@ void bounceNTrounce_OverlayMain(void) {
         bounceNTrounce_StartOrder[i] = -1;
     }
     for (n = 0; n < 4;) {
-        idx = rand8() & 3;
-        slot = &bounceNTrounce_StartOrder[idx];
+        corner = rand8() & 3;
+        slot = &bounceNTrounce_StartOrder[corner];
         if (*slot == -1) {
             *slot = n;
             n++;
@@ -113,11 +113,11 @@ void bounceNTrounce_UpdateJudge(omObjData *obj) {
 void bounceNTrounce_InitStage(omObjData *obj) {
     Vec pos;
     Vec rot;
-    omObjData *child;
-    omObjData *star;
-    BounceBlockWork *hop;
+    omObjData *block;
+    omObjData *scenery;
+    BounceBlockWork *work;
     s32 i;
-    s16 spr;
+    s16 sprite;
     f32 dist;
 
     omMakeGroup(2, 9);
@@ -125,44 +125,44 @@ void bounceNTrounce_InitStage(omObjData *obj) {
     omMakeGroup(3, 7);
     bounceNTrounce_Scenery = omGetGroupMemberList(3);
     for (i = 0; i < 9; i++) {
-        child = omAddObj(20, 1, 0, 2, (void *)bounceNTrounce_BlockIdle);
-        hop = child->data = HuMemAllocTag(sizeof(BounceBlockWork), 0x7918);
-        hop->index = i;
+        block = omAddObj(20, 1, 0, 2, (void *)bounceNTrounce_BlockIdle);
+        work = block->data = HuMemAllocTag(sizeof(BounceBlockWork), 0x7918);
+        work->index = i;
         if (i & 1) {
             if (i == 1) {
-                child->model[0] = ModelRead3(0x390001, 0x6B9);
+                block->model[0] = ModelRead3(0x390001, 0x6B9);
             } else {
-                child->model[0] = Hu3DModelLink(bounceNTrounce_Blocks[1]->model[0]);
+                block->model[0] = Hu3DModelLink(bounceNTrounce_Blocks[1]->model[0]);
             }
         } else {
             if (i == 0) {
-                child->model[0] = ModelRead3(0x390000, 0x6B9);
+                block->model[0] = ModelRead3(0x390000, 0x6B9);
             } else {
-                child->model[0] = Hu3DModelLink(bounceNTrounce_Blocks[0]->model[0]);
+                block->model[0] = Hu3DModelLink(bounceNTrounce_Blocks[0]->model[0]);
             }
         }
-        omSetTra(child, bounceNTrounce_BlockPos[i].x, bounceNTrounce_BlockPosY[i].x, bounceNTrounce_BlockPosZ[i].x);
-        hop->state = 0;
+        omSetTra(block, bounceNTrounce_BlockPos[i].x, bounceNTrounce_BlockPosY[i].x, bounceNTrounce_BlockPosZ[i].x);
+        work->state = 0;
     }
     for (i = 0; i < 7; i++) {
-        star = omAddObj(20, 1, 0, 3, bounceNTrounce_PulseScenery);
-        star->model[0] = ModelRead3(bounceNTrounce_SceneryFiles[i], 0x6B9);
+        scenery = omAddObj(20, 1, 0, 3, bounceNTrounce_PulseScenery);
+        scenery->model[0] = ModelRead3(bounceNTrounce_SceneryFiles[i], 0x6B9);
         dist = HuSqrtf(bounceNTrounce_SceneryPos[i].x * bounceNTrounce_SceneryPos[i].x + bounceNTrounce_SceneryPos[i].z * bounceNTrounce_SceneryPos[i].z);
-        omSetTra(star, cosdf(-45.0f) * bounceNTrounce_SceneryPos[i].x - sindf(-45.0f) * bounceNTrounce_SceneryPos[i].z, bounceNTrounce_SceneryPos[i].y, sindf(-45.0f) * bounceNTrounce_SceneryPos[i].x + cosdf(-45.0f) * bounceNTrounce_SceneryPos[i].z);
-        omSetRot(star, 0.0f, 45.0f, 0.0f);
-        omSetSca(star, 1.5f, 1.5f, 1.5f);
-        star->work[0] = 0;
-        star->work[1] = bounceNTrounce_ScenerySpeeds[i];
+        omSetTra(scenery, cosdf(-45.0f) * bounceNTrounce_SceneryPos[i].x - sindf(-45.0f) * bounceNTrounce_SceneryPos[i].z, bounceNTrounce_SceneryPos[i].y, sindf(-45.0f) * bounceNTrounce_SceneryPos[i].x + cosdf(-45.0f) * bounceNTrounce_SceneryPos[i].z);
+        omSetRot(scenery, 0.0f, 45.0f, 0.0f);
+        omSetSca(scenery, 1.5f, 1.5f, 1.5f);
+        scenery->work[0] = 0;
+        scenery->work[1] = bounceNTrounce_ScenerySpeeds[i];
     }
-    spr = InitEspriteSlot(espFileLoad(0x390002), 0, 1);
-    espDispOff(spr);
+    sprite = InitEspriteSlot(espFileLoad(0x390002), 0, 1);
+    espDispOff(sprite);
     rot.x = 0.0f;
     rot.y = 120.0f;
     rot.z = 0.0f;
     pos.x = sindf(45.0f) * 2800.0f;
     pos.y = 1400.0f;
     pos.z = cosdf(45.0f) * 2800.0f;
-    HuScrollBgCreate(0x7FDA, D_800CD1DC_main[spr].group, HuScrollBgDraw, 45.0f, &pos, &rot);
+    HuScrollBgCreate(0x7FDA, D_800CD1DC_main[sprite].group, HuScrollBgDraw, 45.0f, &pos, &rot);
     Hu3DCamSetPerspective(0, 45.0f, 500.0f, 4500.0f);
     CZoom = 2100.0f;
     obj->work[0] = 1;
@@ -172,11 +172,11 @@ void bounceNTrounce_InitStage(omObjData *obj) {
 
 // Picks a solid block every 60 frames and starts it shaking.
 void bounceNTrounce_UpdateStage(omObjData *obj) {
-    s16 free[9];
+    s16 solid[9];
     s16 count;
     s32 i;
     s16 cell;
-    BounceBlockWork *hop;
+    BounceBlockWork *work;
 
     if (MgFlowStateGet() != 2 || obj->work[0] == 0) {
         return;
@@ -193,22 +193,22 @@ void bounceNTrounce_UpdateStage(omObjData *obj) {
     count = 0;
     for (i = 0; i < 9; i++) {
         if (bounceNTrounce_BlockUsedF[i] == 0) {
-            free[count++] = i;
+            solid[count++] = i;
         }
     }
     if (count == 0) {
         return;
     }
     if (count == 1) {
-        cell = free[0];
+        cell = solid[0];
     } else {
-        cell = free[(rand8() & 0xFF) % count];
+        cell = solid[(rand8() & 0xFF) % count];
     }
     bounceNTrounce_BlockUsedF[cell] = 1;
-    hop = bounceNTrounce_Blocks[cell]->data;
-    hop->state = 1;
-    hop->offsetY = -15.0f;
-    hop->timer = 40;
+    work = bounceNTrounce_Blocks[cell]->data;
+    work->state = 1;
+    work->offsetY = -15.0f;
+    work->timer = 40;
     HuAudFXPlay(0x3D1);
     bounceNTrounce_Blocks[cell]->func = bounceNTrounce_ShakeBlock;
 }
@@ -334,59 +334,59 @@ void bounceNTrounce_PulseScenery(omObjData *obj) {
 
 // Creates one player's models, motions, effects and trail.
 void bounceNTrounce_InitPlayer(omObjData *obj) {
-    BouncePlayerWork *w;
-    BounceParticleSysView *bc;
-    BounceParticleView *pt;
+    BouncePlayerWork *work;
+    BounceParticleSysView *sys;
+    BounceParticleView *particle;
     HmfData *hmf;
-    omObjData *sub;
-    s32 mdl0;
-    s32 mdl1;
+    omObjData *emitter;
+    s32 fileDir;
+    s32 fileNo;
     f32 angle;
     u16 player;
     s8 chr;
     s32 i;
 
-    w = obj->data = HuMemAllocTag(0xAC, 0x7918);
-    w->playerNo = obj->work[0];
-    player = w->playerNo;
-    w->state = 0;
-    w->anim = 2;
-    w->animStep = 4.0f;
-    w->animSpeed = 1.0f;
-    w->shadowScale = 1.5f;
-    w->unused30 = w->velX = w->velZ = 0.0f;
-    w->airF = 0;
-    w->jumpChain = 0;
-    w->jumpPressedF = 0;
-    w->fellSoundF = 0;
-    w->spin = 0.0f;
-    w->unused48 = 0.0f;
-    w->spinEffectF = 0;
-    w->knockedF = 0;
-    w->footRadius = 40.0f;
-    w->bodyRadius = 55.0f;
-    w->groundBlock = NULL;
-    w->comUnused7C = 0;
-    w->comAvoidF = 0;
-    w->comAction = 0;
-    w->comTarget = 0;
-    w->comAttackedF = 0;
-    w->knockX = w->knockZ = w->knockDamp = 0.0f;
+    work = obj->data = HuMemAllocTag(0xAC, 0x7918);
+    work->playerNo = obj->work[0];
+    player = work->playerNo;
+    work->state = 0;
+    work->anim = 2;
+    work->animStep = 4.0f;
+    work->animSpeed = 1.0f;
+    work->shadowScale = 1.5f;
+    work->unused30 = work->velX = work->velZ = 0.0f;
+    work->airF = 0;
+    work->jumpChain = 0;
+    work->jumpPressedF = 0;
+    work->fellSoundF = 0;
+    work->spin = 0.0f;
+    work->unused48 = 0.0f;
+    work->spinEffectF = 0;
+    work->knockedF = 0;
+    work->footRadius = 40.0f;
+    work->bodyRadius = 55.0f;
+    work->groundBlock = NULL;
+    work->comUnused7C = 0;
+    work->comAvoidF = 0;
+    work->comAction = 0;
+    work->comTarget = 0;
+    work->comAttackedF = 0;
+    work->knockX = work->knockZ = work->knockDamp = 0.0f;
     for (i = 0; i < 4; i++) {
-        w->hits[i] = 0;
+        work->hits[i] = 0;
     }
     chr = GwPlayer[player].chr;
-    mdl0 = D_800A178C_main[chr][0];
-    mdl1 = D_800A178C_main[chr][1];
+    fileDir = D_800A178C_main[chr][0];
+    fileNo = D_800A178C_main[chr][1];
     obj->model[0] = ModelRead3(bounceNTrounce_PlayerFiles[chr], 0x6D9);
     omSetTra(obj, bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].x,
              bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].y,
              bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].z);
-    obj->model[1] = ModelRead3(mdl0 | mdl1, 0x206B9);
+    obj->model[1] = ModelRead3(fileDir | fileNo, 0x206B9);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     obj->model[2] = ModelRead2(0, 0xA89);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y + 1.0f, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[2], w->shadowScale, 1.0f, w->shadowScale);
+    Hu3DModelScaleSet(obj->model[2], work->shadowScale, 1.0f, work->shadowScale);
     obj->model[3] = ModelRead3(0x39000B, 0x68D);
     obj->model[4] = ModelRead3(0x39000C, 0x68D);
     obj->model[6] = ModelRead3(0x82, 0xA8D);
@@ -411,31 +411,32 @@ void bounceNTrounce_InitPlayer(omObjData *obj) {
     Hu3DModelDynamicFree(obj->model[5]);
     HuParticleSetup(obj->model[5], -1, 0, bounceNTrounce_UpdateTrail);
     hmf = HmfModelData[obj->model[5]].hmf;
-    bc = (BounceParticleSysView *)HmfModelData[obj->model[5]].unkBC;
-    pt = bc->particles;
-    bc->unused1C = 0;
-    bc->unused20 = 0;
-    bc->unused24 = 0;
+    sys = (BounceParticleSysView *)HmfModelData[obj->model[5]].unkBC;
+    particle = sys->particles;
+    sys->unused1C = 0;
+    sys->unused20 = 0;
+    sys->unused24 = 0;
     HuParticleFlagSet(obj->model[5], 1, 1);
-    for (i = 0; i < hmf->unk1A; i++, pt++) {
-        pt->posX = pt->posY = pt->posZ = 0.0f;
-        pt->velX = pt->velY = pt->velZ = 0.0f;
-        pt->fade = pt->alpha = 0.0f;
+    for (i = 0; i < hmf->unk1A; i++, particle++) {
+        particle->posX = particle->posY = particle->posZ = 0.0f;
+        particle->velX = particle->velY = particle->velZ = 0.0f;
+        particle->fade = particle->alpha = 0.0f;
     }
-    sub = omAddObj(0x3C, 0, 0, -1, bounceNTrounce_EmitTrail);
-    w->emitterObj = sub;
-    sub->data = HuMemAllocTag(0xC, 0x7918);
-    sub->work[0] = 0;
-    sub->work[1] = (u32)obj;
-    w->rumbleTimer = 0;
-    w->prevPos.x = obj->trans.x;
-    w->prevPos.y = obj->trans.y;
-    w->prevPos.z = obj->trans.z;
+    emitter = omAddObj(0x3C, 0, 0, -1, bounceNTrounce_EmitTrail);
+    work->emitterObj = emitter;
+    emitter->data = HuMemAllocTag(0xC, 0x7918);
+    emitter->work[0] = 0;
+    emitter->work[1] = (u32)obj;
+    work->rumbleTimer = 0;
+    work->prevPos.x = obj->trans.x;
+    work->prevPos.y = obj->trans.y;
+    work->prevPos.z = obj->trans.z;
     obj->func = bounceNTrounce_UpdateOpeningPlayer;
 }
 
 // Reads a player's input and runs them.
 void bounceNTrounce_UpdatePlayer(omObjData *obj) {
+    // work[0] is the player number, work[1] the player state.
     u16 *work = obj->data;
     s8 stickX;
     s8 stickY;
@@ -477,241 +478,241 @@ void bounceNTrounce_UpdateOpeningPlayer(omObjData *obj) {
 }
 
 // Jumping, spinning, contacts and falling out.
-void bounceNTrounce_MovePlayer(omObjData *obj, s8 stickX, s8 stickY, u16 btn) {
-    BouncePlayerWork *w;
-    BouncePlayerWork *ow;
-    BounceEmitterWork *arrow;
+void bounceNTrounce_MovePlayer(omObjData *obj, s8 stickX, s8 stickY, u16 buttons) {
+    BouncePlayerWork *work;
+    BouncePlayerWork *otherWork;
+    BounceEmitterWork *emitter;
     omObjData *other;
     f32 angle;
     f32 speed;
     f32 rotY;
     f32 ground;
-    f32 power;
-    f32 myPow;
-    f32 otherPow;
-    s16 snd;
+    f32 jumpSpeed;
+    f32 mySpin;
+    f32 otherSpin;
+    s16 sound;
     s32 i;
 
-    w = obj->data;
+    work = obj->data;
     angle = atan2df(stickX, -stickY) + CRot.y;
     speed = HuSqrtf(stickX * stickX + stickY * stickY) * 0.1f;
     rotY = obj->rot.y;
     ground = bounceNTrounce_GetGroundHeight(obj);
-    if (w->groundBlock != NULL) {
-        if (((BounceBlockStateView *)w->groundBlock->data)->state == 1) {
-            if (w->rumbleTimer == 0) {
-                omVibrate(w->playerNo, 2, 3, 10);
-                w->rumbleTimer = 10;
+    if (work->groundBlock != NULL) {
+        if (((BounceBlockStateView *)work->groundBlock->data)->state == 1) {
+            if (work->rumbleTimer == 0) {
+                omVibrate(work->playerNo, 2, 3, 10);
+                work->rumbleTimer = 10;
             } else {
-                w->rumbleTimer--;
+                work->rumbleTimer--;
             }
-        } else if (w->rumbleTimer >= 6) {
-            w->rumbleTimer--;
+        } else if (work->rumbleTimer >= 6) {
+            work->rumbleTimer--;
         } else {
-            w->rumbleTimer = 0;
+            work->rumbleTimer = 0;
         }
-    } else if (w->rumbleTimer >= 6) {
-        w->rumbleTimer--;
+    } else if (work->rumbleTimer >= 6) {
+        work->rumbleTimer--;
     } else {
-        w->rumbleTimer = 0;
+        work->rumbleTimer = 0;
     }
-    switch (w->anim) {
+    switch (work->anim) {
         case 4:
-            if (w->jumpPressedF == 1) {
-                snd = CharFXPlayPlayer(0x3BE, w->playerNo);
+            if (work->jumpPressedF == 1) {
+                sound = CharFXPlayPlayer(0x3BE, work->playerNo);
                 if (MgFlowStateGet() != 2) {
-                    HuAudFXVolSet(snd, 0x75);
+                    HuAudFXVolSet(sound, 0x75);
                 }
-                w->jumpChain++;
-                if (w->jumpChain >= 4) {
-                    w->jumpChain = 1;
+                work->jumpChain++;
+                if (work->jumpChain >= 4) {
+                    work->jumpChain = 1;
                 }
-                power = (w->jumpChain - 1) * 50.0f * 0.24f + 70.0f;
-                w->jumpPressedF = 0;
+                jumpSpeed = (work->jumpChain - 1) * 50.0f * 0.24f + 70.0f;
+                work->jumpPressedF = 0;
             } else {
-                w->jumpChain = 0;
-                power = 37.5f;
-                snd = CharFXPlayPlayer(0x3B5, w->playerNo);
+                work->jumpChain = 0;
+                jumpSpeed = 37.5f;
+                sound = CharFXPlayPlayer(0x3B5, work->playerNo);
                 if (MgFlowStateGet() != 2) {
-                    HuAudFXVolSet(snd, 0x75);
+                    HuAudFXVolSet(sound, 0x75);
                 }
             }
-            bounceNTrounce_StartJump(obj, power);
-            w->airF = 1;
-            w->anim = 3;
+            bounceNTrounce_StartJump(obj, jumpSpeed);
+            work->airF = 1;
+            work->anim = 3;
         case 2:
-            w->velX = sindf(angle) * speed;
-            w->velZ = cosdf(angle) * speed;
+            work->velX = sindf(angle) * speed;
+            work->velZ = cosdf(angle) * speed;
             if (stickX != 0 || stickY != 0) {
                 rotY = angle;
             }
-            if (btn & 0x8000) {
-                w->jumpPressedF = 1;
+            if (buttons & 0x8000) {
+                work->jumpPressedF = 1;
             }
             break;
     }
-    if (w->airF == 1) {
-        if (w->spin == 0.0f && (btn & 0x2000) && w->jumpChain != 0 && w->state == 0) {
-            snd = CharFXPlayPlayer(0x3C7, w->playerNo);
+    if (work->airF == 1) {
+        if (work->spin == 0.0f && (buttons & 0x2000) && work->jumpChain != 0 && work->state == 0) {
+            sound = CharFXPlayPlayer(0x3C7, work->playerNo);
             if (MgFlowStateGet() != 2) {
-                HuAudFXVolSet(snd, 0x75);
+                HuAudFXVolSet(sound, 0x75);
             }
-            w->state = 1;
-            w->spin = obj->trans.y / 1500.0f * 140.0f + 20.0f;
-            if (w->spin > 160.0f) {
-                w->spin = 160.0f;
+            work->state = 1;
+            work->spin = obj->trans.y / 1500.0f * 140.0f + 20.0f;
+            if (work->spin > 160.0f) {
+                work->spin = 160.0f;
             }
-            w->jumpSpeed = 0.0f;
-            w->jumpTime = 0.0f;
-            w->jumpY = obj->trans.y;
-            w->bodyRadius = 85.0f;
+            work->jumpSpeed = 0.0f;
+            work->jumpTime = 0.0f;
+            work->jumpY = obj->trans.y;
+            work->bodyRadius = 85.0f;
             Hu3DModelAttrChange(obj->model[3], 4, 0);
             Hu3DMotionAttrChange(obj->model[3], 3, 2);
             Hu3DMotionTimeSet(obj->model[3], 0.0f);
-            w->spinEffectF = 1;
-            arrow = w->emitterObj->data;
-            arrow->interval = 3;
-            arrow->angle = obj->rot.y + 180.0f;
-            if (arrow->angle >= 360.0f) {
-                arrow->angle -= 360.0f;
+            work->spinEffectF = 1;
+            emitter = work->emitterObj->data;
+            emitter->interval = 3;
+            emitter->angle = obj->rot.y + 180.0f;
+            if (emitter->angle >= 360.0f) {
+                emitter->angle -= 360.0f;
             }
-            arrow->angleStep = w->spin / 0.6666667f;
-            if (arrow->angleStep < 15.0f) {
-                arrow->angleStep = 15.0f;
+            emitter->angleStep = work->spin / 0.6666667f;
+            if (emitter->angleStep < 15.0f) {
+                emitter->angleStep = 15.0f;
             }
-            if (arrow->angleStep > 100.0f) {
-                arrow->angleStep = 100.0f;
+            if (emitter->angleStep > 100.0f) {
+                emitter->angleStep = 100.0f;
             }
-            w->emitterObj->work[2] = 0;
-            w->emitterObj->work[0] = 1;
+            work->emitterObj->work[2] = 0;
+            work->emitterObj->work[0] = 1;
         }
-        if (w->spin != 0.0f) {
-            rotY += w->spin;
+        if (work->spin != 0.0f) {
+            rotY += work->spin;
         }
-        w->jumpTime += 1.0f;
-        obj->trans.y = w->jumpSpeed * w->jumpTime + w->jumpY - w->jumpTime * 2.4f * w->jumpTime;
-        if (w->knockedF == 0) {
-            w->velX = sindf(angle) * speed;
-            w->velZ = cosdf(angle) * speed;
-            if ((stickX != 0 || stickY != 0) && w->spin == 0.0f) {
+        work->jumpTime += 1.0f;
+        obj->trans.y = work->jumpSpeed * work->jumpTime + work->jumpY - work->jumpTime * 2.4f * work->jumpTime;
+        if (work->knockedF == 0) {
+            work->velX = sindf(angle) * speed;
+            work->velZ = cosdf(angle) * speed;
+            if ((stickX != 0 || stickY != 0) && work->spin == 0.0f) {
                 rotY = angle;
             }
         } else {
-            obj->trans.x += w->knockX;
-            obj->trans.z += w->knockZ;
+            obj->trans.x += work->knockX;
+            obj->trans.z += work->knockZ;
         }
-        obj->trans.x += w->velX;
-        obj->trans.z += w->velZ;
+        obj->trans.x += work->velX;
+        obj->trans.z += work->velZ;
         bounceNTrounce_PushPlayers(obj);
         for (i = 0; i < 4; i++) {
-            if (i == w->playerNo) {
+            if (i == work->playerNo) {
                 continue;
             }
             other = bounceNTrounce_Players[i];
-            ow = other->data;
-            if (w->state != 1) {
-                if (w->hits[i] & 1) {
-                    if (ow->state == 1) {
-                        w->knockedF = 1;
+            otherWork = other->data;
+            if (work->state != 1) {
+                if (work->hits[i] & 1) {
+                    if (otherWork->state == 1) {
+                        work->knockedF = 1;
                         atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
                         bounceNTrounce_KnockBack(other, obj);
                         bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 120.0f, obj->trans.z);
                     } else {
-                        w->jumpSpeed = 0.0f;
-                        w->jumpTime = 0.0f;
-                        w->jumpY = obj->trans.y;
+                        work->jumpSpeed = 0.0f;
+                        work->jumpTime = 0.0f;
+                        work->jumpY = obj->trans.y;
                     }
-                } else if (w->hits[i] & 2) {
-                    if (ow->state == 1) {
-                        w->knockedF = 1;
+                } else if (work->hits[i] & 2) {
+                    if (otherWork->state == 1) {
+                        work->knockedF = 1;
                         atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
                         bounceNTrounce_KnockBack(other, obj);
                         bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 70.0f, obj->trans.z);
                     } else {
-                        w->velZ = -w->velZ;
-                        w->velX = -w->velX;
-                        w->knockedF = 1;
+                        work->velZ = -work->velZ;
+                        work->velX = -work->velX;
+                        work->knockedF = 1;
                     }
-                } else if (w->hits[i] & 4) {
-                    if (ow->state == 1) {
-                        w->knockedF = 1;
+                } else if (work->hits[i] & 4) {
+                    if (otherWork->state == 1) {
+                        work->knockedF = 1;
                         atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
                         bounceNTrounce_KnockBack(other, obj);
                         bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y, obj->trans.z);
                     } else {
-                        w->jumpSpeed = 50.0f;
-                        w->jumpTime = 0.0f;
-                        w->jumpY = obj->trans.y;
+                        work->jumpSpeed = 50.0f;
+                        work->jumpTime = 0.0f;
+                        work->jumpY = obj->trans.y;
                     }
                 }
             } else {
-                w->comAttackedF = 1;
-                if (w->hits[i] & 1) {
+                work->comAttackedF = 1;
+                if (work->hits[i] & 1) {
                     bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 120.0f, obj->trans.z);
-                    omVibrate(w->playerNo, 2, 2, 20);
-                    if (ow->state == 1) {
-                        if ((otherPow = ow->spin) == (myPow = w->spin)) {
+                    omVibrate(work->playerNo, 2, 2, 20);
+                    if (otherWork->state == 1) {
+                        if ((otherSpin = otherWork->spin) == (mySpin = work->spin)) {
                             bounceNTrounce_EndSpin(obj);
                             bounceNTrounce_EndSpin(other);
-                        } else if (myPow < otherPow) {
-                            w->knockedF = 1;
+                        } else if (mySpin < otherSpin) {
+                            work->knockedF = 1;
                             atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
                             bounceNTrounce_KnockBack(other, obj);
                             bounceNTrounce_EndSpin(obj);
                         } else {
-                            ow->knockedF = 1;
+                            otherWork->knockedF = 1;
                             atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
                             bounceNTrounce_KnockBack(obj, other);
                             bounceNTrounce_EndSpin(other);
                         }
                     } else {
-                        ow->knockedF = 1;
+                        otherWork->knockedF = 1;
                         atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
                         bounceNTrounce_KnockBack(obj, other);
                     }
-                } else if (w->hits[i] & 2) {
+                } else if (work->hits[i] & 2) {
                     bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 70.0f, obj->trans.z);
-                    omVibrate(w->playerNo, 2, 2, 20);
-                    if (ow->state == 1) {
-                        if ((otherPow = ow->spin) == (myPow = w->spin)) {
+                    omVibrate(work->playerNo, 2, 2, 20);
+                    if (otherWork->state == 1) {
+                        if ((otherSpin = otherWork->spin) == (mySpin = work->spin)) {
                             bounceNTrounce_EndSpin(obj);
                             bounceNTrounce_EndSpin(other);
-                        } else if (myPow < otherPow) {
-                            w->knockedF = 1;
+                        } else if (mySpin < otherSpin) {
+                            work->knockedF = 1;
                             atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
                             bounceNTrounce_KnockBack(other, obj);
                             bounceNTrounce_EndSpin(obj);
                         } else {
-                            ow->knockedF = 1;
+                            otherWork->knockedF = 1;
                             atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
                             bounceNTrounce_KnockBack(obj, other);
                             bounceNTrounce_EndSpin(other);
                         }
                     } else {
-                        ow->knockedF = 1;
+                        otherWork->knockedF = 1;
                         atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
                         bounceNTrounce_KnockBack(obj, other);
                     }
-                } else if (w->hits[i] & 4) {
+                } else if (work->hits[i] & 4) {
                     bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y, obj->trans.z);
-                    omVibrate(w->playerNo, 2, 2, 20);
-                    if (ow->state == 1) {
-                        if ((otherPow = ow->spin) == (myPow = w->spin)) {
+                    omVibrate(work->playerNo, 2, 2, 20);
+                    if (otherWork->state == 1) {
+                        if ((otherSpin = otherWork->spin) == (mySpin = work->spin)) {
                             bounceNTrounce_EndSpin(obj);
                             bounceNTrounce_EndSpin(other);
-                        } else if (myPow < otherPow) {
-                            w->knockedF = 1;
+                        } else if (mySpin < otherSpin) {
+                            work->knockedF = 1;
                             atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
                             bounceNTrounce_KnockBack(other, obj);
                             bounceNTrounce_EndSpin(obj);
                         } else {
-                            ow->knockedF = 1;
+                            otherWork->knockedF = 1;
                             atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
                             bounceNTrounce_KnockBack(obj, other);
                             bounceNTrounce_EndSpin(other);
                         }
                     } else {
-                        ow->knockedF = 1;
+                        otherWork->knockedF = 1;
                         atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
                         bounceNTrounce_KnockBack(obj, other);
                     }
@@ -720,33 +721,33 @@ void bounceNTrounce_MovePlayer(omObjData *obj, s8 stickX, s8 stickY, u16 btn) {
         }
         if (obj->trans.y < ground) {
             obj->trans.y = ground;
-            w->animStep = 4.0f;
-            w->animSpeed = 1.0f;
-            w->anim = 2;
-            w->velX = w->velZ = 0.0f;
-            w->jumpPressedF = 0;
+            work->animStep = 4.0f;
+            work->animSpeed = 1.0f;
+            work->anim = 2;
+            work->velX = work->velZ = 0.0f;
+            work->jumpPressedF = 0;
             bounceNTrounce_EndSpin(obj);
-            w->emitterObj->work[0] = 0;
-            w->spinEffectF = 0;
-            w->airF = 0;
-            w->knockX = w->knockZ = 0.0f;
-            w->bodyRadius = 55.0f;
+            work->emitterObj->work[0] = 0;
+            work->spinEffectF = 0;
+            work->airF = 0;
+            work->knockX = work->knockZ = 0.0f;
+            work->bodyRadius = 55.0f;
             bounceNTrounce_ShowLandEffect(obj);
         }
     }
-    w->knockX *= w->knockDamp;
-    w->knockZ *= w->knockDamp;
-    if (fabs(w->knockX) < 0.01f) {
-        w->knockX = 0.0f;
+    work->knockX *= work->knockDamp;
+    work->knockZ *= work->knockDamp;
+    if (fabs(work->knockX) < 0.01f) {
+        work->knockX = 0.0f;
     }
-    if (fabs(w->knockZ) < 0.01f) {
-        w->knockZ = 0.0f;
+    if (fabs(work->knockZ) < 0.01f) {
+        work->knockZ = 0.0f;
     }
-    if (w->knockX == 0.0f && w->knockZ == 0.0f) {
-        w->knockedF = 0;
+    if (work->knockX == 0.0f && work->knockZ == 0.0f) {
+        work->knockedF = 0;
     } else {
-        obj->trans.x += w->knockX;
-        obj->trans.z += w->knockZ;
+        obj->trans.x += work->knockX;
+        obj->trans.z += work->knockZ;
     }
     omSetRot(obj, obj->rot.x, rotY, obj->rot.z);
     if (obj->rot.y >= 360.0f) {
@@ -757,27 +758,27 @@ void bounceNTrounce_MovePlayer(omObjData *obj, s8 stickX, s8 stickY, u16 btn) {
     if (ground == -100000.0f) {
         Hu3DModelAttrChange(obj->model[2], 4, 4);
     } else {
-        w->shadowScale = 1.5 - fabs(obj->trans.y - ground) / 900.0 * 1.2f;
-        if (w->shadowScale < 0.3f) {
-            w->shadowScale = 0.3f;
+        work->shadowScale = 1.5 - fabs(obj->trans.y - ground) / 900.0 * 1.2f;
+        if (work->shadowScale < 0.3f) {
+            work->shadowScale = 0.3f;
         }
         Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, ground + 1.0f, obj->trans.z);
-        Hu3DModelScaleSet(obj->model[2], w->shadowScale, 1.0f, w->shadowScale);
+        Hu3DModelScaleSet(obj->model[2], work->shadowScale, 1.0f, work->shadowScale);
     }
-    if (w->spinEffectF == 1) {
+    if (work->spinEffectF == 1) {
         Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y + 60.0f, obj->trans.z);
     }
     bounceNTrounce_UpdateSquash(obj);
-    if (obj->trans.y < -45.0f && w->airF == 1 && w->state != 2) {
-        HuAudFXPlayPlayerChecked(0x3D0, w->playerNo);
-        w->state = 2;
-        w->velX = w->velZ = w->knockX = w->knockZ = 0.0f;
+    if (obj->trans.y < -45.0f && work->airF == 1 && work->state != 2) {
+        HuAudFXPlayPlayerChecked(0x3D0, work->playerNo);
+        work->state = 2;
+        work->velX = work->velZ = work->knockX = work->knockZ = 0.0f;
         bounceNTrounce_PlayersLeft--;
     }
-    w->prevPos.x = obj->trans.x;
-    w->prevPos.y = obj->trans.y;
-    w->prevPos.z = obj->trans.z;
+    work->prevPos.x = obj->trans.x;
+    work->prevPos.y = obj->trans.y;
+    work->prevPos.z = obj->trans.z;
 }
 
 // Carries a player who is falling out, then removes them.
@@ -1648,8 +1649,8 @@ void bounceNTrounce_EmitTrail(omObjData *obj) {
     BouncePlayerWork *playerWork = player->data;
     BounceEmitterWork *work;
     HmfData *hmf;
-    BounceParticleSysView *bc;
-    BounceParticleView *pt;
+    BounceParticleSysView *sys;
+    BounceParticleView *particle;
     f32 angle;
     f32 speed;
     s32 i;
@@ -1662,11 +1663,11 @@ void bounceNTrounce_EmitTrail(omObjData *obj) {
         return;
     }
     work = obj->data;
-    bc = (BounceParticleSysView *)HmfModelData[player->model[5]].unkBC;
+    sys = (BounceParticleSysView *)HmfModelData[player->model[5]].unkBC;
     hmf = HmfModelData[player->model[5]].hmf;
-    pt = bc->particles;
-    for (i = 0; i < hmf->unk1A; i++, pt++) {
-        if (pt->alpha <= 0.0f) {
+    particle = sys->particles;
+    for (i = 0; i < hmf->unk1A; i++, particle++) {
+        if (particle->alpha <= 0.0f) {
             break;
         }
     }
@@ -1677,21 +1678,21 @@ void bounceNTrounce_EmitTrail(omObjData *obj) {
         if (work->angle >= 360.0f) {
             work->angle -= 360.0f;
         }
-        pt->posX = player->trans.x;
-        pt->posY = player->trans.y + 120.0f;
-        pt->posZ = player->trans.z;
+        particle->posX = player->trans.x;
+        particle->posY = player->trans.y + 120.0f;
+        particle->posZ = player->trans.z;
         speed = playerWork->spin / 7.0f;
         if (speed < 10.0f) {
             speed = 10.0f;
         }
-        pt->velX = sindf(angle) * speed;
-        pt->velZ = cosdf(angle) * speed;
-        pt->velY = -10.0f;
-        pt->decelX = 0.95f;
-        pt->decelZ = 0.95f;
-        pt->decelY = 1.05f;
-        pt->fade = -0.22f;
-        pt->alpha = 10.0f;
+        particle->velX = sindf(angle) * speed;
+        particle->velZ = cosdf(angle) * speed;
+        particle->velY = -10.0f;
+        particle->decelX = 0.95f;
+        particle->decelZ = 0.95f;
+        particle->decelY = 1.05f;
+        particle->fade = -0.22f;
+        particle->alpha = 10.0f;
     }
 }
 

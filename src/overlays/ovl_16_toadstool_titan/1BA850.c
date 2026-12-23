@@ -1625,7 +1625,7 @@ typedef struct TitanCtlWork {
     /* 0x44 */ char unk44[0xC];
     /* 0x50 */ u16 unk50;
     /* 0x52 */ char unk52;
-    /* 0x53 */ s8 unk53;
+    /* 0x53 */ s8 floorBox; // stage box stood on, -1 none (in the air)
     /* 0x54 */ s8 unk54;
     /* 0x55 */ char unk55[4];
     /* 0x59 */ s8 unk59;
@@ -2147,13 +2147,13 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
         ow->unkBE = 1;
         ow->unk50 |= 0x200;
     }
-    if (toadstoolTitan_State >= 3 && work->unk53 == -1) {
+    if (toadstoolTitan_State >= 3 && work->floorBox == -1) {
         D_800CBB6E_main[pl->pad] = (u8)rand8() % 40;
         D_800D20A1_main[pl->pad] = (u8)rand8() % 40;
         D_800D056A_main[pl->pad] = D_800CBB6E_main[pl->pad] * 2;
         D_800D1382_main[pl->pad] = D_800D20A1_main[pl->pad] * 2;
     }
-    if (work->unk53 >= 5 && work->unk53 <= 6 && obj->trans.z > 330.0f) {
+    if (work->floorBox >= 5 && work->floorBox <= 6 && obj->trans.z > 330.0f) {
         obj->trans.z = 330.0f;
     }
     if (obj->trans.y >= 425.0f && obj->trans.z > 345.0f) {

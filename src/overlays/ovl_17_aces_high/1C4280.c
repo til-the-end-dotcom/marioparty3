@@ -1239,7 +1239,7 @@ void acesHigh_PlaneBump(omObjData *obj) {
 }
 
 // Make the CPU's stick and buttons for its current plan.
-void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *arg4) {
+void acesHigh_CpuControl(omObjData *obj, s8 *stickX, s8 *stickY, u16 *press, u16 *hold) {
     AcesHighPlane *work;
     omObjData *target;
     u16 state;
@@ -1263,11 +1263,11 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
     omObjData *found;
     f32 foundDist;
 
-    *arg2 = 0;
-    *arg1 = 0;
-    *arg4 = 0;
-    *arg3 = 0;
-    work = arg0->data;
+    *stickY = 0;
+    *stickX = 0;
+    *hold = 0;
+    *press = 0;
+    work = obj->data;
     switch (GwPlayer[work->player].cpu_difficulty) {
         case 0:
             farDist = 1000.0f;
@@ -1299,12 +1299,12 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
             break;
     }
     state = work->cpuState;
-    if ((HuSqrtf(arg0->trans.x * arg0->trans.x + arg0->trans.z * arg0->trans.z) > 3150.0f) & (state != PILOT_TURN_BACK) && state != PILOT_TO_CENTER && state != PILOT_VICTORY) {
-        angle = atan2df(arg0->trans.x, arg0->trans.z);
+    if ((HuSqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z) > 3150.0f) & (state != PILOT_TURN_BACK) && state != PILOT_TO_CENTER && state != PILOT_VICTORY) {
+        angle = atan2df(obj->trans.x, obj->trans.z);
         if (angle < 0.0f) {
             angle += 360.0f;
         }
-        rot = arg0->rot.y;
+        rot = obj->rot.y;
         if (rot < 0.0f) {
             rot += 360.0f;
         }
@@ -1319,13 +1319,13 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
         }
     }
     if (state == PILOT_PLAN) {
-        acesHigh_CpuPlan(arg0);
+        acesHigh_CpuPlan(obj);
     }
     switch (state) {
         case PILOT_CHASE:
             target = work->target;
             if (*(u16 *)target->data != PLANE_SHOT_DOWN && *(u16 *)target->data != PLANE_FALLING && *(u16 *)target->data != PLANE_GONE) {
-                dist = HuSqrtf((target->trans.x - arg0->trans.x) * (target->trans.x - arg0->trans.x) + (target->trans.z - arg0->trans.z) * (target->trans.z - arg0->trans.z)) * 0.8f;
+                dist = HuSqrtf((target->trans.x - obj->trans.x) * (target->trans.x - obj->trans.x) + (target->trans.z - obj->trans.z) * (target->trans.z - obj->trans.z)) * 0.8f;
                 if (dist > 1500.0f) {
                     dist = 1500.0f;
                 }
@@ -1335,16 +1335,16 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
                 pos.x = sindf(target->rot.y - 180.0f) * dist + target->trans.x;
                 pos.z = cosdf(target->rot.y - 180.0f) * dist + target->trans.z;
                 pos.y = target->trans.y;
-                dist = HuSqrtf((arg0->trans.x - target->trans.x) * (arg0->trans.x - target->trans.x) + (arg0->trans.y - target->trans.y) * (arg0->trans.y - target->trans.y) + (arg0->trans.z - target->trans.z) * (arg0->trans.z - target->trans.z));
-                flags = acesHigh_CpuSteer(arg0, &pos, turnRate, 60.0f, arg1, arg2);
+                dist = HuSqrtf((obj->trans.x - target->trans.x) * (obj->trans.x - target->trans.x) + (obj->trans.y - target->trans.y) * (obj->trans.y - target->trans.y) + (obj->trans.z - target->trans.z) * (obj->trans.z - target->trans.z));
+                flags = acesHigh_CpuSteer(obj, &pos, turnRate, 60.0f, stickX, stickY);
                 if (dist < 2400.0f) {
-                    *arg3 |= 0x2000;
+                    *press |= 0x2000;
                 }
                 if ((farDist < dist && !(flags & 0x4000)) || (flags & 0x8000)) {
-                    *arg4 |= 0x8000;
+                    *hold |= 0x8000;
                 }
                 if ((dist < nearDist && !(flags & 0x8000)) || (flags & 0x4000)) {
-                    *arg4 |= 0x4000;
+                    *hold |= 0x4000;
                 }
                 if (--work->planTimer == 0) {
                     work->cpuState = PILOT_PLAN;
@@ -1362,7 +1362,7 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
                 work->steerFlipF = 0;
                 break;
             }
-            dist = HuSqrtf((target->trans.x - arg0->trans.x) * (target->trans.x - arg0->trans.x) + (target->trans.z - arg0->trans.z) * (target->trans.z - arg0->trans.z)) * 0.8f;
+            dist = HuSqrtf((target->trans.x - obj->trans.x) * (target->trans.x - obj->trans.x) + (target->trans.z - obj->trans.z) * (target->trans.z - obj->trans.z)) * 0.8f;
             if (dist > 1500.0f) {
                 dist = 1500.0f;
             }
@@ -1372,24 +1372,24 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
             pos.x = sindf(target->rot.y - 180.0f) * dist + target->trans.x;
             pos.z = cosdf(target->rot.y - 180.0f) * dist + target->trans.z;
             pos.y = target->trans.y;
-            dist = HuSqrtf((arg0->trans.x - target->trans.x) * (arg0->trans.x - target->trans.x) + (arg0->trans.y - target->trans.y) * (arg0->trans.y - target->trans.y) + (arg0->trans.z - target->trans.z) * (arg0->trans.z - target->trans.z));
-            flags = acesHigh_CpuSteer(arg0, &pos, turnRate, 60.0f, arg1, arg2);
+            dist = HuSqrtf((obj->trans.x - target->trans.x) * (obj->trans.x - target->trans.x) + (obj->trans.y - target->trans.y) * (obj->trans.y - target->trans.y) + (obj->trans.z - target->trans.z) * (obj->trans.z - target->trans.z));
+            flags = acesHigh_CpuSteer(obj, &pos, turnRate, 60.0f, stickX, stickY);
             if ((farDist < dist && !(flags & 0x4000)) || (flags & 0x8000)) {
-                *arg4 |= 0x8000;
+                *hold |= 0x8000;
             }
             if ((dist < nearDist && !(flags & 0x8000)) || (flags & 0x4000)) {
-                *arg4 |= 0x4000;
+                *hold |= 0x4000;
             }
             break;
         case PILOT_WANDER:
             pos = work->goal;
-            dist = HuSqrtf((arg0->trans.x - work->goal.x) * (arg0->trans.x - work->goal.x) + (arg0->trans.y - work->goal.y) * (arg0->trans.y - work->goal.y) + (arg0->trans.z - work->goal.z) * (arg0->trans.z - work->goal.z));
-            flags = acesHigh_CpuSteer(arg0, &pos, turnRate, 20.0f, arg1, arg2);
+            dist = HuSqrtf((obj->trans.x - work->goal.x) * (obj->trans.x - work->goal.x) + (obj->trans.y - work->goal.y) * (obj->trans.y - work->goal.y) + (obj->trans.z - work->goal.z) * (obj->trans.z - work->goal.z));
+            flags = acesHigh_CpuSteer(obj, &pos, turnRate, 20.0f, stickX, stickY);
             if ((farDist < dist && !(flags & 0x4000)) || (flags & 0x8000)) {
-                *arg4 |= 0x8000;
+                *hold |= 0x8000;
             }
             if ((dist < nearDist && !(flags & 0x8000)) || (flags & 0x4000)) {
-                *arg4 |= 0x4000;
+                *hold |= 0x4000;
             }
             if (dist < 100.0f) {
                 work->cpuState = PILOT_PLAN;
@@ -1400,7 +1400,7 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
             break;
         case PILOT_TURN_BACK:
             angle = work->turnBackAngle;
-            rot = arg0->rot.y;
+            rot = obj->rot.y;
             if (rot < 0.0f) {
                 rot += 360.0f;
             }
@@ -1420,49 +1420,49 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
                     diff += 360.0f;
                 }
                 if (diff < 180.0f) {
-                    *arg1 = turn;
+                    *stickX = turn;
                 } else {
-                    *arg1 = -turn;
+                    *stickX = -turn;
                 }
-                if (HuSqrtf(arg0->trans.x * arg0->trans.x + arg0->trans.z * arg0->trans.z) > 3600.0f) {
-                    *arg4 |= 0x4000;
+                if (HuSqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z) > 3600.0f) {
+                    *hold |= 0x4000;
                 }
             }
             break;
         case PILOT_TO_CENTER:
             pos = work->goal;
-            dist = HuSqrtf((arg0->trans.x - work->goal.x) * (arg0->trans.x - work->goal.x) + (arg0->trans.y - work->goal.y) * (arg0->trans.y - work->goal.y) + (arg0->trans.z - work->goal.z) * (arg0->trans.z - work->goal.z));
-            flags = acesHigh_CpuSteer(arg0, &pos, 3.0f, 20.0f, arg1, arg2);
+            dist = HuSqrtf((obj->trans.x - work->goal.x) * (obj->trans.x - work->goal.x) + (obj->trans.y - work->goal.y) * (obj->trans.y - work->goal.y) + (obj->trans.z - work->goal.z) * (obj->trans.z - work->goal.z));
+            flags = acesHigh_CpuSteer(obj, &pos, 3.0f, 20.0f, stickX, stickY);
             if ((farDist < dist && !(flags & 0x4000)) || (flags & 0x8000)) {
-                *arg4 |= 0x8000;
+                *hold |= 0x8000;
             }
             if ((dist < nearDist && !(flags & 0x8000)) || (flags & 0x4000)) {
-                *arg4 |= 0x4000;
+                *hold |= 0x4000;
             }
             if ((MgFlowStateGet() & 0xFF) == 4) {
                 work->cpuState = PILOT_VICTORY;
-                acesHigh_CameraFixedCreate(arg0);
+                acesHigh_CameraFixedCreate(obj);
                 work->cameraObj->func = acesHigh_CameraFixedLook;
-                arg0->func = acesHigh_PlaneVictoryFly;
+                obj->func = acesHigh_PlaneVictoryFly;
                 work->timer = 25;
             }
             break;
         case PILOT_VICTORY:
             if (work->timer != 0) {
-                *arg2 = -45;
-                *arg1 = -65;
+                *stickY = -45;
+                *stickX = -65;
                 work->timer--;
             } else {
-                *arg2 = -70;
+                *stickY = -70;
                 work->victoryBoostF = 1;
             }
-            *arg4 |= 0x8000;
+            *hold |= 0x8000;
             break;
     }
     if (state != PILOT_TO_CENTER && state != PILOT_VICTORY) {
-        if (acesHigh_TargetsFind(arg0, lookDist, targets, &found, &foundDist) != 0) {
+        if (acesHigh_TargetsFind(obj, lookDist, targets, &found, &foundDist) != 0) {
             if (foundDist <= 2750.0f) {
-                *arg3 |= 0x2000;
+                *press |= 0x2000;
             }
             if (work->cpuState == PILOT_CHASE && foundDist < 1000.0f) {
                 work->planTimer = (u8)(rand8() % 181) + 60;
@@ -1470,21 +1470,21 @@ void acesHigh_CpuControl(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16 *ar
                 work->target = found;
             }
         }
-        if (work->incoming != 0 && acesHigh_MissileDistGet(arg0) < brakeDist) {
-            *arg4 = (*arg4 & ~0x4000) | 0x8000;
+        if (work->incoming != 0 && acesHigh_MissileDistGet(obj) < brakeDist) {
+            *hold = (*hold & ~0x4000) | 0x8000;
         }
         if (work->aimingF != 0) {
             if (work->holdTime < work->aimTime) {
-                *arg4 |= 0x2000;
+                *hold |= 0x2000;
             } else {
                 work->aimingF = 0;
             }
         }
-        acesHigh_CpuEvade(arg0);
+        acesHigh_CpuEvade(obj);
     }
 }
 
-// Stick toward a point; returns B or A to brake or speed up.
+// Stick toward a point. Returns B (brake) when the turn needs the full stick, else 0.
 s32 acesHigh_CpuSteer(omObjData *obj, Vec *target, f32 yawLimit, f32 pitchLimit, s8 *stickX, s8 *stickY) {
     AcesHighPlane *work = obj->data;
     AcesHighPlane *other;
@@ -1765,13 +1765,13 @@ void acesHigh_CameraFollow(omObjData *obj) {
     f32 x;
     f32 y;
     f32 z;
-    f32 zoom;
+    f32 value;
 
     if (work->status != PLANE_SHOT_DOWN && work->status != PLANE_FALLING) {
-        zoom = plane->rot.y - 180.0f;
-        CRotM[work->player].y = zoom;
-        zoom = plane->trans.y * 0.06f;
-        CRotM[work->player].x = zoom;
+        value = plane->rot.y - 180.0f;
+        CRotM[work->player].y = value;
+        value = plane->trans.y * 0.06f;
+        CRotM[work->player].x = value;
         x = plane->trans.x + sindf(plane->rot.y) * 300.0f;
         z = plane->trans.z + cosdf(plane->rot.y) * 300.0f;
         y = plane->trans.y + 100.0f;
@@ -1779,19 +1779,19 @@ void acesHigh_CameraFollow(omObjData *obj) {
         CenterM[work->player].y = y;
         CenterM[work->player].z = z;
         if (work->speed > 27.777777f) {
-            zoom = (work->speed - 27.777777f) / 13.888887f * 150.0f + 1000.0f;
+            value = (work->speed - 27.777777f) / 13.888887f * 150.0f + 1000.0f;
         } else if (work->speed < 27.777777f) {
-            zoom = 1000.0f - (27.777777f - work->speed) / 11.111111f * 150.0f;
+            value = 1000.0f - (27.777777f - work->speed) / 11.111111f * 150.0f;
         } else {
-            zoom = 1000.0f;
+            value = 1000.0f;
         }
-        CZoomM[work->player] = zoom;
+        CZoomM[work->player] = value;
     } else {
-        zoom = plane->trans.y * 0.06f;
-        if (zoom < -90.0f) {
-            zoom = -90.0f;
+        value = plane->trans.y * 0.06f;
+        if (value < -90.0f) {
+            value = -90.0f;
         }
-        CRotM[work->player].x = zoom;
+        CRotM[work->player].x = value;
         x = plane->trans.x + sindf(plane->rot.y) * 300.0f;
         z = plane->trans.z + cosdf(plane->rot.y) * 300.0f;
         y = plane->trans.y + 100.0f;
@@ -2317,8 +2317,8 @@ void acesHigh_MissileUpdate(omObjData *obj) {
     AcesHighLauncher *other;
     s32 flags = obj->unk10;
     f32 angle;
-    f32 turnX;
-    f32 turnY;
+    f32 pitchStep;
+    f32 yawStep;
     f32 stepX;
     f32 stepY;
     f32 len;
@@ -2358,38 +2358,38 @@ void acesHigh_MissileUpdate(omObjData *obj) {
                         angle += 360.0f;
                     }
                     if (work->target->trans.y == obj->trans.y) {
-                        turnX = 0.0f;
+                        pitchStep = 0.0f;
                     } else {
-                        turnX = atan2df(work->target->trans.y - obj->trans.y, work->target->trans.z - obj->trans.z);
+                        pitchStep = atan2df(work->target->trans.y - obj->trans.y, work->target->trans.z - obj->trans.z);
                     }
-                    if (turnX > 90.0f) {
-                        turnX = 180.0f - turnX;
+                    if (pitchStep > 90.0f) {
+                        pitchStep = 180.0f - pitchStep;
                     }
-                    if (turnX < -90.0f) {
-                        turnX = -180.0f - turnX;
+                    if (pitchStep < -90.0f) {
+                        pitchStep = -180.0f - pitchStep;
                     }
-                    turnY = angle - work->yaw;
-                    len = HuSqrtf(turnX * turnX + turnY * turnY);
+                    yawStep = angle - work->yaw;
+                    len = HuSqrtf(pitchStep * pitchStep + yawStep * yawStep);
                     if (len != 0.0f) {
                         len = 1.0f / len;
-                        turnX = (f32)fabs(turnX * len * 3.5f);
-                        turnY = (f32)fabs(turnY * len * 3.5f);
+                        pitchStep = (f32)fabs(pitchStep * len * 3.5f);
+                        yawStep = (f32)fabs(yawStep * len * 3.5f);
                     } else {
-                        turnY = turnX = 3.5f;
+                        yawStep = pitchStep = 3.5f;
                     }
                     diff = angle - work->yaw;
                     if (diff < 0.0f) {
                         diff += 360.0f;
                     }
                     if (diff < 180.0f) {
-                        if (turnY < diff) {
-                            work->yaw += turnY;
+                        if (yawStep < diff) {
+                            work->yaw += yawStep;
                         } else {
                             work->yaw = angle;
                         }
                     } else {
-                        if (turnY < 360.0f - diff) {
-                            work->yaw -= turnY;
+                        if (yawStep < 360.0f - diff) {
+                            work->yaw -= yawStep;
                         } else {
                             work->yaw = angle;
                         }
@@ -2422,14 +2422,14 @@ void acesHigh_MissileUpdate(omObjData *obj) {
                         diff += 360.0f;
                     }
                     if (diff < 180.0f) {
-                        if (turnX < diff) {
-                            work->pitch += turnX;
+                        if (pitchStep < diff) {
+                            work->pitch += pitchStep;
                         } else {
                             work->pitch = angle;
                         }
                     } else {
-                        if (turnX < 360.0f - diff) {
-                            work->pitch -= turnX;
+                        if (pitchStep < 360.0f - diff) {
+                            work->pitch -= pitchStep;
                         } else {
                             work->pitch = angle;
                         }
@@ -2498,7 +2498,7 @@ void acesHigh_MapUpdate(omObjData *obj) {
     s32 j;
     s32 x;
     s32 y;
-    u16 temp;
+    u16 swap;
 
     if (obj->work[0] == 0) {
         for (i = 0; i < 4; i++) {
@@ -2513,9 +2513,9 @@ void acesHigh_MapUpdate(omObjData *obj) {
     for (i = 0; i < 3; i++) {
         for (j = i + 1; j < 4; j++) {
             if (acesHigh_PlaneObjs[order[i]]->trans.y < acesHigh_PlaneObjs[order[j]]->trans.y) {
-                temp = order[i];
+                swap = order[i];
                 order[i] = order[j];
-                order[j] = temp;
+                order[j] = swap;
             }
         }
     }
@@ -2546,7 +2546,7 @@ void acesHigh_MapUpdate(omObjData *obj) {
 }
 
 // Fade in and start the engine sound.
-void acesHigh_StartUpdate(omObjData *arg0) {
+void acesHigh_StartUpdate(omObjData *obj) {
     switch (acesHigh_StartStep) { /* irregular */
         case 0:
             WipeCreateIn(0xFF, 0x10);
@@ -2562,7 +2562,7 @@ void acesHigh_StartUpdate(omObjData *arg0) {
             return;
         case 2:
             if ((MgFlowStateGet() & 0xFF) == 1) {
-                omDelObj(arg0);
+                omDelObj(obj);
                 acesHigh_StartObj = 0;
             }
             break;

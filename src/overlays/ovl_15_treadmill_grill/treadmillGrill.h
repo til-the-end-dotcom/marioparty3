@@ -8,8 +8,8 @@
 // touching one puts a player out. The last player left wins 10 coins. If none or more than
 // one is left at the end, nobody wins.
 //
-// CheckPlayerOut also puts a player out when the shared player work byte at 0x53 is 0.
-// What that byte means is not confirmed here.
+// CheckPlayerOut also puts a player out when they land on the ground below the belts
+// (floorBox 0, the flat floor set up with the camera object; the belts are floorBox 1).
 //
 // Twice during the game the belts stop and the whole stage gets narrower.
 //
@@ -66,7 +66,7 @@ typedef struct TGPlayerWork {
     /* 0x4C */ char pad4C[4];
     /* 0x50 */ u16 flags;
     /* 0x52 */ char pad52[1];
-    /* 0x53 */ s8 unk53;
+    /* 0x53 */ s8 floorBox; // stage box stood on, -1 none
     /* 0x54 */ char pad54[3];
     /* 0x57 */ s8 pad;
     /* 0x58 */ char pad58[1];

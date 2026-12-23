@@ -5,8 +5,8 @@
 //
 // The players bounce on a 3 by 3 floor of blocks, each 300 across. Every 60 frames one
 // block shakes and then drops away. A jumps, and pressing it again on landing builds up
-// higher jumps (up to three). After a high jump, B in the air starts a spin that knocks
-// other players away.
+// higher jumps (three steps, then it starts over). After a high jump, Z in the air starts
+// a spin that knocks other players away.
 //
 // A player who falls below the floor is out. The last one left wins 10 coins. If nobody is
 // left, or more than one, there is no winner.

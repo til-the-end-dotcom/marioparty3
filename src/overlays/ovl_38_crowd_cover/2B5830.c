@@ -2093,7 +2093,7 @@ void crowdCover_BillboardWrapSet(s16 id, u8 a, u8 b, s32 flags) {
     }
 }
 
-// Switch a yellow tint.
+// Switch every vertex to dark blue with no alpha, or back to white.
 void crowdCover_BillboardShadeSet(s16 id, s32 shade) {
     CrowdCoverBillboard *entity;
     s32 i;

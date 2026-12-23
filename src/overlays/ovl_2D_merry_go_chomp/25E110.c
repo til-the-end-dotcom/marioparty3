@@ -371,25 +371,25 @@ void merryGoChomp_CreateRide(void) {
 
 // Plays a footstep every 11 frames.
 void merryGoChomp_PlayStepSound(omObjData *obj) {
-    MerryGoChompPlayer *entry = &merryGoChomp_Players[obj->work[0]];
+    MerryGoChompPlayer *player = &merryGoChomp_Players[obj->work[0]];
 
     if (obj->work[2] == 0) {
-        if (entry->se != 0) {
-            HuAudFXStop(entry->se);
+        if (player->se != 0) {
+            HuAudFXStop(player->se);
         }
-        entry->se = CharFXPlayPlayer(0x28, obj->work[0]);
+        player->se = CharFXPlayPlayer(0x28, obj->work[0]);
     }
     obj->work[2] = (obj->work[2] + 1) % 11;
 }
 
 // Changes a player's motion if it differs.
 void merryGoChomp_SetPlayerMotion(omObjData *obj, s8 motion) {
-    u32 index = obj->work[0];
-    s8 chr = GwPlayer[index].chr;
-    MerryGoChompMotionView *ctl = (MerryGoChompMotionView *)&merryGoChomp_Players[index];
+    u32 playerNo = obj->work[0];
+    s8 chr = GwPlayer[playerNo].chr;
+    MerryGoChompMotionView *player = (MerryGoChompMotionView *)&merryGoChomp_Players[playerNo];
     s16 attr;
 
-    if (ctl->motion != motion) {
+    if (player->motion != motion) {
         switch (motion) {
             case 6:
             case 7:
@@ -422,7 +422,7 @@ void merryGoChomp_SetPlayerMotion(omObjData *obj, s8 motion) {
         }
         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
         merryGoChomp_BlendMotion(obj, motion, 0, 5, attr);
-        ctl->motion = motion;
+        player->motion = motion;
         if (motion == 9) {
             CharVoicePlay((merryGoChomp_CharSoundBanks[chr] << 16) | 0x30);
         }
@@ -431,57 +431,57 @@ void merryGoChomp_SetPlayerMotion(omObjData *obj, s8 motion) {
 
 // Takes the seat now in position if it is free. Returns 1 on success.
 s32 merryGoChomp_TryTakeSeat(omObjData *obj) {
-    MerryGoChompSlot *w;
-    MerryGoChompSlot *p;
-    s8 sel;
+    MerryGoChompSlot *player;
+    MerryGoChompSlot *ride;
+    s8 seat;
     f32 rot;
 
-    w = &merryGoChomp_Slots[obj->work[0] + 5];
-    sel = 99;
-    p = &merryGoChomp_Slots[25];
-    rot = merryGoChomp_AddAngle(p->obj->rot.y, -120.0f);
+    player = &merryGoChomp_Slots[obj->work[0] + 5];
+    seat = 99;
+    ride = &merryGoChomp_Slots[25];
+    rot = merryGoChomp_AddAngle(ride->obj->rot.y, -120.0f);
     if (!(GwPlayer[obj->work[0]].stat & 1)) {
         switch (merryGoChomp_Round) {
             case 0:
                 if ((rot >= 324.0f) | (rot < 36.0f)) {
-                    sel = 0;
+                    seat = 0;
                 }
                 if ((rot >= 36.0f) & (rot < 108.0f)) {
-                    sel = 1;
+                    seat = 1;
                 }
                 if ((rot >= 108.0f) & (rot < 180.0f)) {
-                    sel = 2;
+                    seat = 2;
                 }
                 if ((rot >= 180.0f) & (rot < 252.0f)) {
-                    sel = 3;
+                    seat = 3;
                 }
                 if ((rot >= 252.0f) & (rot < 324.0f)) {
-                    sel = 4;
+                    seat = 4;
                 }
                 break;
             case 1:
                 if ((rot >= 315.0f) | (rot < 45.0f)) {
-                    sel = 0;
+                    seat = 0;
                 }
                 if ((rot >= 45.0f) & (rot < 135.0f)) {
-                    sel = 1;
+                    seat = 1;
                 }
                 if ((rot >= 135.0f) & (rot < 225.0f)) {
-                    sel = 2;
+                    seat = 2;
                 }
                 if ((rot >= 225.0f) & (rot < 315.0f)) {
-                    sel = 3;
+                    seat = 3;
                 }
                 break;
             case 2:
                 if ((rot >= 300.0f) | (rot < 60.0f)) {
-                    sel = 0;
+                    seat = 0;
                 }
                 if ((rot >= 60.0f) & (rot < 180.0f)) {
-                    sel = 1;
+                    seat = 1;
                 }
                 if ((rot >= 180.0f) & (rot < 300.0f)) {
-                    sel = 2;
+                    seat = 2;
                 }
                 break;
         }
@@ -489,62 +489,62 @@ s32 merryGoChomp_TryTakeSeat(omObjData *obj) {
         switch (merryGoChomp_Round) {
             case 0:
                 if ((rot >= 324.0f) | (rot < 36.0f)) {
-                    sel = 0;
+                    seat = 0;
                 }
                 if ((rot >= 36.0f) & (rot < 108.0f)) {
-                    sel = 1;
+                    seat = 1;
                 }
                 if ((rot >= 108.0f) & (rot < 180.0f)) {
-                    sel = 2;
+                    seat = 2;
                 }
                 if ((rot >= 180.0f) & (rot < 252.0f)) {
-                    sel = 3;
+                    seat = 3;
                 }
                 if ((rot >= 252.0f) & (rot < 324.0f)) {
-                    sel = 4;
+                    seat = 4;
                 }
                 break;
             case 1:
                 if (rot >= 315.0f) {
-                    sel = 0;
+                    seat = 0;
                 }
                 if ((rot >= 45.0f) & (rot < 90.0f)) {
-                    sel = 1;
+                    seat = 1;
                 }
                 if ((rot >= 135.0f) & (rot < 180.0f)) {
-                    sel = 2;
+                    seat = 2;
                 }
                 if ((rot >= 225.0f) & (rot < 270.0f)) {
-                    sel = 3;
+                    seat = 3;
                 }
                 break;
             case 2:
                 if (rot >= 300.0f) {
-                    sel = 0;
+                    seat = 0;
                 }
                 if ((rot >= 60.0f) & (rot < 120.0f)) {
-                    sel = 1;
+                    seat = 1;
                 }
                 if ((rot >= 180.0f) & (rot < 240.0f)) {
-                    sel = 2;
+                    seat = 2;
                 }
                 break;
         }
-        if (sel == 99) {
+        if (seat == 99) {
             return 0;
         }
     }
     if (!(GwPlayer[obj->work[0]].stat & 1) || merryGoChomp_Timer <= 0) {
-        if (merryGoChomp_SeatFreeF[sel] != 0) {
-            w->seat = sel;
-            merryGoChomp_SeatOwners[w->seat] = obj->work[0];
-            merryGoChomp_SeatFreeF[sel] = 0;
+        if (merryGoChomp_SeatFreeF[seat] != 0) {
+            player->seat = seat;
+            merryGoChomp_SeatOwners[player->seat] = obj->work[0];
+            merryGoChomp_SeatFreeF[seat] = 0;
             return 1;
         }
-    } else if (w->comSeat == sel) {
-        w->seat = sel;
-        merryGoChomp_SeatOwners[w->seat] = obj->work[0];
-        merryGoChomp_SeatFreeF[sel] = 0;
+    } else if (player->comSeat == seat) {
+        player->seat = seat;
+        merryGoChomp_SeatOwners[player->seat] = obj->work[0];
+        merryGoChomp_SeatFreeF[seat] = 0;
         return 1;
     }
     return 0;
@@ -552,30 +552,30 @@ s32 merryGoChomp_TryTakeSeat(omObjData *obj) {
 
 // Aims a jump at where the chosen seat will be.
 void merryGoChomp_StartJump(omObjData *obj) {
-    MerryGoChompPlayer *entry = &merryGoChomp_Players[obj->work[0]];
-    omObjData *center = merryGoChomp_Players[20].obj;
-    MerryGoChompWalk *point = &merryGoChomp_Walks[obj->work[0]];
+    MerryGoChompPlayer *player = &merryGoChomp_Players[obj->work[0]];
+    omObjData *ride = merryGoChomp_Players[20].obj;
+    MerryGoChompWalk *walk = &merryGoChomp_Walks[obj->work[0]];
     f32 angle;
 
-    angle = merryGoChomp_AddAngle(center->rot.y, -merryGoChomp_SeatAngles[merryGoChomp_Round][entry->seat]);
+    angle = merryGoChomp_AddAngle(ride->rot.y, -merryGoChomp_SeatAngles[merryGoChomp_Round][player->seat]);
     angle = merryGoChomp_AddAngle(angle, -(merryGoChomp_SpinSpeed * 15.0f));
-    point->stepX = sindf(angle) * 180.0f;
-    point->stepZ = cosdf(angle) * 180.0f;
-    point->stepX = (point->stepX - obj->trans.x) / 15.0f;
-    point->stepZ = (point->stepZ - obj->trans.z) / 15.0f;
-    point->rotY = atan2df(point->stepX, point->stepZ);
+    walk->stepX = sindf(angle) * 180.0f;
+    walk->stepZ = cosdf(angle) * 180.0f;
+    walk->stepX = (walk->stepX - obj->trans.x) / 15.0f;
+    walk->stepZ = (walk->stepZ - obj->trans.z) / 15.0f;
+    walk->rotY = atan2df(walk->stepX, walk->stepZ);
     merryGoChomp_SetMotion(obj, 6, 0);
     Hu3DMotionSpeedSet(obj->model[0], 1.5f);
-    entry->motion = 6;
+    player->motion = 6;
 }
 
 // Moves a player by their current step.
 void merryGoChomp_StepPlayer(omObjData *obj) {
-    MerryGoChompWalk *point = &merryGoChomp_Walks[obj->work[0]];
+    MerryGoChompWalk *walk = &merryGoChomp_Walks[obj->work[0]];
 
-    obj->trans.x += point->stepX;
-    obj->trans.z += point->stepZ;
-    obj->rot.y = point->rotY;
+    obj->trans.x += walk->stepX;
+    obj->trans.z += walk->stepZ;
+    obj->rot.y = walk->rotY;
 }
 
 // Splits a heading into x and z steps.
@@ -619,142 +619,142 @@ void merryGoChomp_GetWalkStep(omObjData *obj, f32 *x, f32 *z, f32 s) {
 
 // Records each player's side. Returns the one facing the Chomp, or -1.
 s8 merryGoChomp_FindCaughtPlayer(void) {
-    MerryGoChompWalk *point;
-    MerryGoChompPlayer *entry;
+    MerryGoChompWalk *walk;
+    MerryGoChompPlayer *player;
     omObjData *obj;
     f32 angle;
     s8 i;
-    s8 zone;
-    s8 result = -1;
+    s8 side;
+    s8 caught = -1;
 
     for (i = 0; i < 4; i++) {
-        entry = &merryGoChomp_Players[i];
-        obj = entry->obj;
-        if (entry->outState != 0) {
+        player = &merryGoChomp_Players[i];
+        obj = player->obj;
+        if (player->outState != 0) {
             continue;
         }
-        point = &merryGoChomp_Walks[i];
-        zone = -1;
+        walk = &merryGoChomp_Walks[i];
+        side = -1;
         angle = merryGoChomp_AddAngle(atan2df(obj->trans.x, obj->trans.z), 0.0f);
         switch (merryGoChomp_Round) {
             case 0:
                 if ((angle >= 306.0f) | (angle < 18.0f)) {
-                    zone = 0;
+                    side = 0;
                 }
                 if ((angle >= 18.0f) & (angle < 90.0f)) {
-                    zone = 1;
+                    side = 1;
                 }
                 if ((angle >= 90.0f) & (angle < 162.0f)) {
-                    zone = 2;
+                    side = 2;
                 }
                 if ((angle >= 162.0f) & (angle < 234.0f)) {
-                    zone = 3;
+                    side = 3;
                 }
                 if ((angle >= 234.0f) & (angle < 306.0f)) {
-                    result = i;
+                    caught = i;
                 }
                 break;
             case 1:
                 if ((angle >= 315.0f) | (angle < 45.0f)) {
-                    zone = 0;
+                    side = 0;
                 }
                 if ((angle >= 45.0f) & (angle < 135.0f)) {
-                    zone = 1;
+                    side = 1;
                 }
                 if ((angle >= 135.0f) & (angle < 225.0f)) {
-                    zone = 2;
+                    side = 2;
                 }
                 if ((angle >= 225.0f) & (angle < 315.0f)) {
-                    result = i;
+                    caught = i;
                 }
                 break;
             case 2:
                 if ((angle >= 330.0f) | (angle < 90.0f)) {
-                    zone = 0;
+                    side = 0;
                 }
                 if ((angle >= 90.0f) & (angle < 210.0f)) {
-                    zone = 1;
+                    side = 1;
                 }
                 if ((angle >= 210.0f) & (angle < 330.0f)) {
-                    result = i;
+                    caught = i;
                 }
                 break;
         }
-        point->side = zone;
+        walk->side = side;
     }
-    return result;
+    return caught;
 }
 
 // Walks a player off the ride and back to a start spot.
 void merryGoChomp_UpdateClimbBack(omObjData *obj) {
-    s8 index = obj->work[0];
-    MerryGoChompPlayer *entry = &merryGoChomp_Players[index];
-    MerryGoChompWalk *point = &merryGoChomp_Walks[index];
+    s8 playerNo = obj->work[0];
+    MerryGoChompPlayer *player = &merryGoChomp_Players[playerNo];
+    MerryGoChompWalk *walk = &merryGoChomp_Walks[playerNo];
 
-    if (entry->outState != 0) {
+    if (player->outState != 0) {
         return;
     }
-    switch (point->state) {
+    switch (walk->state) {
         case 0:
-            point->jumpFrame = 0;
-            point->pushedTimer = 0;
-            point->posX = obj->trans.x;
-            point->posZ = obj->trans.z;
-            point->speed = 18.0f;
-            point->angle = merryGoChomp_AddAngle(atan2df(obj->trans.x, obj->trans.z), 0.0f);
+            walk->jumpFrame = 0;
+            walk->pushedTimer = 0;
+            walk->posX = obj->trans.x;
+            walk->posZ = obj->trans.z;
+            walk->speed = 18.0f;
+            walk->angle = merryGoChomp_AddAngle(atan2df(obj->trans.x, obj->trans.z), 0.0f);
             merryGoChomp_SetPlayerMotion(obj, 1);
-            point->state++;
+            walk->state++;
             merryGoChomp_ClimbedCount = 0;
             break;
         case 1:
-            point->posX += sindf(point->angle) * point->speed;
-            point->posZ += cosdf(point->angle) * point->speed;
-            if (sqrtf(point->posX * point->posX + point->posZ * point->posZ) > 350.0f) {
-                point->state++;
+            walk->posX += sindf(walk->angle) * walk->speed;
+            walk->posZ += cosdf(walk->angle) * walk->speed;
+            if (sqrtf(walk->posX * walk->posX + walk->posZ * walk->posZ) > 350.0f) {
+                walk->state++;
             }
             break;
         case 2:
-            if (point->pushedTimer != 0) {
+            if (walk->pushedTimer != 0) {
                 merryGoChomp_SetPlayerMotion(obj, 0);
-                point->pushedTimer++;
-                if (point->pushedTimer < 16) {
+                walk->pushedTimer++;
+                if (walk->pushedTimer < 16) {
                     break;
                 }
                 merryGoChomp_SetPlayerMotion(obj, 1);
-                point->pushedTimer = 0;
+                walk->pushedTimer = 0;
             }
-            point->angle = merryGoChomp_AddAngle(atan2df(410.0f - point->posX, 100.0f - point->posZ), 0.0f);
-            point->posX += sindf(point->angle) * point->speed;
-            point->posZ += cosdf(point->angle) * point->speed;
-            if (point->speed == 0.0f) {
+            walk->angle = merryGoChomp_AddAngle(atan2df(410.0f - walk->posX, 100.0f - walk->posZ), 0.0f);
+            walk->posX += sindf(walk->angle) * walk->speed;
+            walk->posZ += cosdf(walk->angle) * walk->speed;
+            if (walk->speed == 0.0f) {
                 merryGoChomp_SetPlayerMotion(obj, 0);
             } else {
                 merryGoChomp_SetPlayerMotion(obj, 1);
             }
-            if (point->posX > 390.0f && point->posX < 430.0f && point->posZ > 80.0f && point->posZ < 120.0f) {
-                point->state++;
+            if (walk->posX > 390.0f && walk->posX < 430.0f && walk->posZ > 80.0f && walk->posZ < 120.0f) {
+                walk->state++;
             }
             break;
         case 3:
-            if (point->pushedTimer != 0) {
+            if (walk->pushedTimer != 0) {
                 merryGoChomp_SetPlayerMotion(obj, 0);
-                point->pushedTimer++;
-                if (point->pushedTimer < 16) {
+                walk->pushedTimer++;
+                if (walk->pushedTimer < 16) {
                     break;
                 }
                 merryGoChomp_SetPlayerMotion(obj, 1);
-                point->pushedTimer = 0;
+                walk->pushedTimer = 0;
             }
-            point->angle = merryGoChomp_AddAngle(atan2df(490.0f - point->posX, -20.0f - point->posZ), 0.0f);
-            point->posX += sindf(point->angle) * point->speed;
-            point->posZ += cosdf(point->angle) * point->speed;
-            if (point->speed == 0.0f) {
+            walk->angle = merryGoChomp_AddAngle(atan2df(490.0f - walk->posX, -20.0f - walk->posZ), 0.0f);
+            walk->posX += sindf(walk->angle) * walk->speed;
+            walk->posZ += cosdf(walk->angle) * walk->speed;
+            if (walk->speed == 0.0f) {
                 merryGoChomp_SetPlayerMotion(obj, 0);
             } else {
                 merryGoChomp_SetPlayerMotion(obj, 1);
             }
-            if (point->posX > 470.0f && point->posX < 510.0f && point->posZ > -40.0f && point->posZ < 0.0f) {
-                point->state++;
+            if (walk->posX > 470.0f && walk->posX < 510.0f && walk->posZ > -40.0f && walk->posZ < 0.0f) {
+                walk->state++;
                 obj->work[1] = merryGoChomp_ClimbedCount;
                 merryGoChomp_ClimbedCount++;
             }
@@ -768,27 +768,27 @@ void merryGoChomp_UpdateClimbBack(omObjData *obj) {
             } else {
                 obj->trans.y = 630.0f;
                 merryGoChomp_SetPlayerMotion(obj, 6);
-                point->stepX = (merryGoChomp_StartSpotX[obj->work[1]] - point->posX) / 17.0f;
-                point->stepZ = (merryGoChomp_StartSpotZ[obj->work[1]] - point->posZ) / 17.0f;
-                point->rotY = atan2df(point->stepX, point->stepZ);
-                point->jumpFrame = 0;
-                point->state++;
+                walk->stepX = (merryGoChomp_StartSpotX[obj->work[1]] - walk->posX) / 17.0f;
+                walk->stepZ = (merryGoChomp_StartSpotZ[obj->work[1]] - walk->posZ) / 17.0f;
+                walk->rotY = atan2df(walk->stepX, walk->stepZ);
+                walk->jumpFrame = 0;
+                walk->state++;
             }
             break;
         case 5:
-            if (point->jumpFrame == 0) {
+            if (walk->jumpFrame == 0) {
                 CharFXPlayPlayer(0x3A, obj->work[0]);
             }
             Hu3DModelAttrChange(obj->model[1], 4, 0);
             merryGoChomp_StepPlayer(obj);
-            point->jumpingF = 1;
-            obj->trans.y += merryGoChomp_JumpHeights[point->jumpFrame];
-            entry->scale = merryGoChomp_JumpShadowScales[point->jumpFrame];
-            point->jumpFrame++;
-            if (point->jumpFrame > 16) {
-                point->jumpingF = 0;
+            walk->jumpingF = 1;
+            obj->trans.y += merryGoChomp_JumpHeights[walk->jumpFrame];
+            player->scale = merryGoChomp_JumpShadowScales[walk->jumpFrame];
+            walk->jumpFrame++;
+            if (walk->jumpFrame > 16) {
+                walk->jumpingF = 0;
                 merryGoChomp_SetPlayerMotion(obj, 0);
-                point->state++;
+                walk->state++;
                 CharFXPlayPlayer(0x31, obj->work[0]);
             }
             break;
@@ -798,23 +798,23 @@ void merryGoChomp_UpdateClimbBack(omObjData *obj) {
             } else {
                 merryGoChomp_SetPlayerMotion(obj, 0);
                 merryGoChomp_DoneFlags |= 1 << obj->work[1];
-                point->state++;
+                walk->state++;
             }
             break;
         case 7:
             break;
     }
-    if (entry->motion == 1) {
+    if (player->motion == 1) {
         merryGoChomp_PlayStepSound(obj);
     }
 }
 
 // Keeps climbing players apart and off the ride.
 void merryGoChomp_SeparatePlayers(void) {
-    MerryGoChompWalk *point;
-    MerryGoChompWalk *other;
-    MerryGoChompPlayer *entry;
-    MerryGoChompPlayer *otherEntry;
+    MerryGoChompWalk *walk;
+    MerryGoChompWalk *otherWalk;
+    MerryGoChompPlayer *player;
+    MerryGoChompPlayer *otherPlayer;
     omObjData *obj;
     omObjData *otherObj;
     f32 angle;
@@ -828,45 +828,45 @@ void merryGoChomp_SeparatePlayers(void) {
 
     push = 0;
     for (i = 0; i < 4; i++) {
-        point = &merryGoChomp_Walks[i];
-        entry = &merryGoChomp_Players[i];
-        obj = entry->obj;
-        if (point->state >= 2 && entry->outState == 0) {
-            dist = sqrtf(point->posX * point->posX + point->posZ * point->posZ);
+        walk = &merryGoChomp_Walks[i];
+        player = &merryGoChomp_Players[i];
+        obj = player->obj;
+        if (walk->state >= 2 && player->outState == 0) {
+            dist = sqrtf(walk->posX * walk->posX + walk->posZ * walk->posZ);
             if (dist < 350.0f) {
-                angle = merryGoChomp_AddAngle(atan2df(point->posX, point->posZ), 0.0f);
-                point->posX = sindf(angle) * 350.0f;
-                point->posZ = cosdf(angle) * 350.0f;
+                angle = merryGoChomp_AddAngle(atan2df(walk->posX, walk->posZ), 0.0f);
+                walk->posX = sindf(angle) * 350.0f;
+                walk->posZ = cosdf(angle) * 350.0f;
             }
         }
     }
     do {
         again = 0;
         for (i = 0; i < 4; i++) {
-            point = &merryGoChomp_Walks[i];
-            entry = &merryGoChomp_Players[i];
-            obj = entry->obj;
-            if (entry->outState != 0 || obj->trans.y > 5.0f) {
+            walk = &merryGoChomp_Walks[i];
+            player = &merryGoChomp_Players[i];
+            obj = player->obj;
+            if (player->outState != 0 || obj->trans.y > 5.0f) {
                 continue;
             }
             for (j = 0; j < 4; j++) {
                 if (i == j) {
                     continue;
                 }
-                other = &merryGoChomp_Walks[j];
-                otherEntry = &merryGoChomp_Players[j];
-                otherObj = otherEntry->obj;
-                if (otherEntry->outState != 0) {
+                otherWalk = &merryGoChomp_Walks[j];
+                otherPlayer = &merryGoChomp_Players[j];
+                otherObj = otherPlayer->obj;
+                if (otherPlayer->outState != 0) {
                     continue;
                 }
-                dx = point->posX - other->posX;
-                dz = point->posZ - other->posZ;
+                dx = walk->posX - otherWalk->posX;
+                dz = walk->posZ - otherWalk->posZ;
                 if (sqrtf(dx * dx + dz * dz) < 120.0f) {
-                    dx = point->posX - 490.0f;
-                    dz = point->posZ + 20.0f;
+                    dx = walk->posX - 490.0f;
+                    dz = walk->posZ + 20.0f;
                     dist = sqrtf(dx * dx + dz * dz);
-                    dx = other->posX - 490.0f;
-                    dz = other->posZ + 20.0f;
+                    dx = otherWalk->posX - 490.0f;
+                    dz = otherWalk->posZ + 20.0f;
                     if (dist < sqrtf(dx * dx + dz * dz)) {
                         push = 2;
                     }
@@ -886,16 +886,16 @@ void merryGoChomp_SeparatePlayers(void) {
                         case 0:
                             break;
                         case 1:
-                            angle = merryGoChomp_AddAngle(atan2df(point->posX - other->posX, point->posZ - other->posZ), 0.0f);
-                            point->posX = sindf(angle) * 121.0f + other->posX;
-                            point->posZ = cosdf(angle) * 121.0f + other->posZ;
+                            angle = merryGoChomp_AddAngle(atan2df(walk->posX - otherWalk->posX, walk->posZ - otherWalk->posZ), 0.0f);
+                            walk->posX = sindf(angle) * 121.0f + otherWalk->posX;
+                            walk->posZ = cosdf(angle) * 121.0f + otherWalk->posZ;
                             again = 1;
-                            point->pushedTimer = 1;
+                            walk->pushedTimer = 1;
                             break;
                         case 2:
-                            angle = merryGoChomp_AddAngle(atan2df(other->posX - point->posX, other->posZ - point->posZ), 0.0f);
-                            other->posX = sindf(angle) * 121.0f + point->posX;
-                            other->posZ = cosdf(angle) * 121.0f + point->posZ;
+                            angle = merryGoChomp_AddAngle(atan2df(otherWalk->posX - walk->posX, otherWalk->posZ - walk->posZ), 0.0f);
+                            otherWalk->posX = sindf(angle) * 121.0f + walk->posX;
+                            otherWalk->posZ = cosdf(angle) * 121.0f + walk->posZ;
                             again = 1;
                             break;
                     }
@@ -904,52 +904,52 @@ void merryGoChomp_SeparatePlayers(void) {
         }
     } while (again != 0);
     for (i = 0; i < 4; i++) {
-        point = &merryGoChomp_Walks[i];
-        entry = &merryGoChomp_Players[i];
-        obj = entry->obj;
-        if (entry->outState == 0 && point->state < 5) {
-            obj->trans.x = point->posX;
-            obj->trans.z = point->posZ;
-            obj->rot.y = point->angle;
+        walk = &merryGoChomp_Walks[i];
+        player = &merryGoChomp_Players[i];
+        obj = player->obj;
+        if (player->outState == 0 && walk->state < 5) {
+            obj->trans.x = walk->posX;
+            obj->trans.z = walk->posZ;
+            obj->rot.y = walk->angle;
         }
     }
 }
 
 // Runs one player for the current phase.
 void merryGoChomp_UpdatePlayer(omObjData *obj) {
-    s8 index = obj->work[0];
-    MerryGoChompPlayer *entry = &merryGoChomp_Players[index];
-    MerryGoChompWalk *point = &merryGoChomp_Walks[index];
-    s8 pool[5];
+    s8 playerNo = obj->work[0];
+    MerryGoChompPlayer *player = &merryGoChomp_Players[playerNo];
+    MerryGoChompWalk *walk = &merryGoChomp_Walks[playerNo];
+    s8 freeSeats[5];
     s8 count;
     s8 i;
 
-    if (entry->outState != 0) {
-        if (entry->outState == 2) {
+    if (player->outState != 0) {
+        if (player->outState == 2) {
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-            entry->outState = 3;
+            player->outState = 3;
         }
         return;
     }
     switch (merryGoChomp_Phase) {
         case 0:
-            point->state = 0;
-            point->jumpFrame = 0;
-            entry->comSeat = -1;
+            walk->state = 0;
+            walk->jumpFrame = 0;
+            player->comSeat = -1;
             merryGoChomp_SetPlayerMotion(obj, 0);
             break;
         case 1:
             if (merryGoChomp_Timer < 144 && obj->work[1] == merryGoChomp_Turn) {
                 if (merryGoChomp_Timer > 0) {
-                    if (GwPlayer[index].stat & 1) {
-                        if (entry->comSeat < 0) {
+                    if (GwPlayer[playerNo].stat & 1) {
+                        if (player->comSeat < 0) {
                             for (i = 0, count = 0; i < 5 - merryGoChomp_Round; i++) {
                                 if (merryGoChomp_SeatFreeF[i] != 0) {
-                                    pool[count] = i;
+                                    freeSeats[count] = i;
                                     count++;
                                 }
                             }
-                            entry->comSeat = pool[merryGoChomp_RandomInt(count)];
+                            player->comSeat = freeSeats[merryGoChomp_RandomInt(count)];
                         }
                     } else if (!(D_800D5558_main[obj->work[3]] & 0x8000)) {
                         break;
@@ -967,24 +967,24 @@ void merryGoChomp_UpdatePlayer(omObjData *obj) {
                     CharFXPlayPlayer(0x3A, obj->work[0]);
                 }
                 if (merryGoChomp_Timer < 15) {
-                    point->jumpingF = 1;
-                    obj->trans.x += point->stepX;
-                    obj->trans.z += point->stepZ;
+                    walk->jumpingF = 1;
+                    obj->trans.x += walk->stepX;
+                    obj->trans.z += walk->stepZ;
                     obj->trans.y += merryGoChomp_JumpHeights[merryGoChomp_Timer];
-                    obj->rot.y = point->rotY;
-                    entry->scale = merryGoChomp_JumpShadowScales[merryGoChomp_Timer];
+                    obj->rot.y = walk->rotY;
+                    player->scale = merryGoChomp_JumpShadowScales[merryGoChomp_Timer];
                 }
                 if (merryGoChomp_Timer == 10) {
                     merryGoChomp_SetPlayerMotion(obj, 0);
                 }
                 if (merryGoChomp_Timer == 15) {
                     CharFXPlayPlayer(0x31, obj->work[0]);
-                    point->jumpingF = 0;
-                    entry->angle = merryGoChomp_AddAngle(atan2df(obj->trans.x, obj->trans.z), 0.0f);
-                    entry->radius = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
-                    entry->ridingF++;
+                    walk->jumpingF = 0;
+                    player->angle = merryGoChomp_AddAngle(atan2df(obj->trans.x, obj->trans.z), 0.0f);
+                    player->radius = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
+                    player->ridingF++;
                 }
-            } else if (entry->ridingF == 0) {
+            } else if (player->ridingF == 0) {
                 merryGoChomp_SetPlayerMotion(obj, 1);
                 merryGoChomp_PlayStepSound(obj);
                 obj->trans.x -= 7.0f;
@@ -1006,15 +1006,15 @@ void merryGoChomp_UpdatePlayer(omObjData *obj) {
             break;
         case 5:
             if (merryGoChomp_Timer < 30) {
-                entry->ridingF = 0;
-                if (point->side == -1) {
-                    entry->bonusCoin = 3 - merryGoChomp_Round;
+                player->ridingF = 0;
+                if (walk->side == -1) {
+                    player->bonusCoin = 3 - merryGoChomp_Round;
                 }
-            } else if (point->side == -1) {
+            } else if (walk->side == -1) {
                 if (merryGoChomp_TurnToward(obj, 270.0f) == 0) {
                     merryGoChomp_SetPlayerMotion(obj, 7);
                     CharFXPlayPlayer(0x286, obj->work[0]);
-                    entry->outState = 1;
+                    player->outState = 1;
                 }
             } else if (merryGoChomp_TurnToward(obj, 0.0f) == 0) {
                 if (merryGoChomp_Round == 2) {
@@ -1039,23 +1039,23 @@ void merryGoChomp_UpdatePlayer(omObjData *obj) {
         case 8:
             break;
     }
-    if (entry->ridingF != 0) {
-        entry->angle = merryGoChomp_AddAngle(entry->angle, -merryGoChomp_SpinSpeed);
-        obj->trans.x = sindf(entry->angle) * entry->radius;
-        obj->trans.z = cosdf(entry->angle) * entry->radius;
+    if (player->ridingF != 0) {
+        player->angle = merryGoChomp_AddAngle(player->angle, -merryGoChomp_SpinSpeed);
+        obj->trans.x = sindf(player->angle) * player->radius;
+        obj->trans.z = cosdf(player->angle) * player->radius;
         obj->rot.y = merryGoChomp_AddAngle(obj->rot.y, -merryGoChomp_SpinSpeed);
     }
-    if (point->jumpingF == 0) {
-        entry->shadowY = obj->trans.y;
+    if (walk->jumpingF == 0) {
+        player->shadowY = obj->trans.y;
     }
     if (obj->trans.y > 505.0f) {
-        entry->shadowY = 505.0f;
+        player->shadowY = 505.0f;
     }
     if (obj->trans.y <= 5.0f) {
-        entry->shadowY = 5.0f;
+        player->shadowY = 5.0f;
     }
-    Hu3DModelPosSet(obj->model[1], obj->trans.x, entry->shadowY, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[1], entry->scale, 1.0f, entry->scale);
+    Hu3DModelPosSet(obj->model[1], obj->trans.x, player->shadowY, obj->trans.z);
+    Hu3DModelScaleSet(obj->model[1], player->scale, 1.0f, player->scale);
 }
 
 // Loads a player's model and motions and puts them on a start spot.
@@ -1102,43 +1102,43 @@ void merryGoChomp_InitPlayer(omObjData *obj) {
 
 // Creates the four players in a random turn order.
 void merryGoChomp_CreatePlayers(void) {
-    s8 pool[4];
-    MerryGoChompPlayer *entry;
+    s8 order[4];
+    MerryGoChompPlayer *slot;
     omObjData *obj;
-    u16 player = 0;
+    u16 playerNo = 0;
     s8 i;
     s8 j;
     s8 k;
 
     for (i = 0; i < 4; i++) {
-        pool[i] = i;
+        order[i] = i;
     }
     for (i = 0; i < 4; i++) {
         switch (i) {
             case 0:
-                player = 0;
+                playerNo = 0;
                 break;
             case 1:
-                player = 1;
+                playerNo = 1;
                 break;
             case 2:
-                player = 2;
+                playerNo = 2;
                 break;
             case 3:
-                player = 3;
+                playerNo = 3;
                 break;
         }
-        entry = &merryGoChomp_Players[i];
+        slot = &merryGoChomp_Players[i];
         obj = omAddObj(800, 3, 12, -1, merryGoChomp_InitPlayer);
-        obj->work[0] = player;
-        entry->obj = obj;
+        obj->work[0] = playerNo;
+        slot->obj = obj;
         k = merryGoChomp_RandomInt(4 - i);
-        obj->work[1] = pool[k];
-        pool[k] = -1;
+        obj->work[1] = order[k];
+        order[k] = -1;
         for (j = 1; j < 4 - i; j++) {
-            if (pool[j - 1] == -1) {
-                pool[j - 1] = pool[j];
-                pool[j] = -1;
+            if (order[j - 1] == -1) {
+                order[j - 1] = order[j];
+                order[j] = -1;
             }
         }
     }
@@ -1157,7 +1157,7 @@ void merryGoChomp_SetBonusCoins(void) {
 // Drags the chain links between the Chomp and its post.
 void merryGoChomp_UpdateChain(omObjData *obj) {
     MerryGoChompChompWork *work = (MerryGoChompChompWork *)&merryGoChomp_Slots[10];
-    MerryGoChompLink *pos;
+    MerryGoChompLink *link;
     f32 angle;
     f32 speed;
     f32 dx;
@@ -1173,32 +1173,32 @@ void merryGoChomp_UpdateChain(omObjData *obj) {
         merryGoChomp_ChainLinks->z = cosdf(angle) * 70.0f + obj->trans.z;
         speed = work->moveSpeed > 15.0f ? 2.0f : 5.0f;
         for (i = 1; i < 6; i++) {
-            pos = &merryGoChomp_ChainLinks[i];
-            dx = merryGoChomp_ChainLinks[i - 1].x - pos->x;
-            dz = merryGoChomp_ChainLinks[i - 1].z - pos->z;
+            link = &merryGoChomp_ChainLinks[i];
+            dx = merryGoChomp_ChainLinks[i - 1].x - link->x;
+            dz = merryGoChomp_ChainLinks[i - 1].z - link->z;
             dist = dx * dx + dz * dz;
             if (dist > 5625.0f) {
-                pos->x = dx / speed + pos->x;
-                pos->z = dz / speed + pos->z;
+                link->x = dx / speed + link->x;
+                link->z = dz / speed + link->z;
             }
-            Hu3DModelPosSet(obj->model[i], pos->x, 30.0f, pos->z);
-            Hu3DModelPosSet(obj->model[i + 6], pos->x, 5.0f, pos->z);
+            Hu3DModelPosSet(obj->model[i], link->x, 30.0f, link->z);
+            Hu3DModelPosSet(obj->model[i + 6], link->x, 5.0f, link->z);
         }
-        pos = &merryGoChomp_ChainLinks[5];
-        if (pos->x != merryGoChomp_ChainPostPos.x || pos->z != merryGoChomp_ChainPostPos.z) {
-            pos->x = merryGoChomp_ChainPostPos.x;
-            pos->z = merryGoChomp_ChainPostPos.z;
+        link = &merryGoChomp_ChainLinks[5];
+        if (link->x != merryGoChomp_ChainPostPos.x || link->z != merryGoChomp_ChainPostPos.z) {
+            link->x = merryGoChomp_ChainPostPos.x;
+            link->z = merryGoChomp_ChainPostPos.z;
             for (i = 4; i >= 0; i--) {
-                pos = &merryGoChomp_ChainLinks[i];
-                dx = merryGoChomp_ChainLinks[i + 1].x - pos->x;
-                dz = merryGoChomp_ChainLinks[i + 1].z - pos->z;
+                link = &merryGoChomp_ChainLinks[i];
+                dx = merryGoChomp_ChainLinks[i + 1].x - link->x;
+                dz = merryGoChomp_ChainLinks[i + 1].z - link->z;
                 dist = dx * dx + dz * dz;
                 if (dist > 5625.0f) {
-                    pos->x = dx / speed + pos->x;
-                    pos->z = dz / speed + pos->z;
+                    link->x = dx / speed + link->x;
+                    link->z = dz / speed + link->z;
                 }
-                Hu3DModelPosSet(obj->model[i], pos->x, 30.0f, pos->z);
-                Hu3DModelPosSet(obj->model[i + 6], pos->x, 5.0f, pos->z);
+                Hu3DModelPosSet(obj->model[i], link->x, 30.0f, link->z);
+                Hu3DModelPosSet(obj->model[i + 6], link->x, 5.0f, link->z);
             }
         }
     }
@@ -1211,7 +1211,7 @@ void merryGoChomp_UpdateChomp(omObjData *obj) {
     MerryGoChompChompWork *chomp = (MerryGoChompChompWork *)&merryGoChomp_Slots[10];
     MerryGoChompSlot *playerSlot = &merryGoChomp_Slots[merryGoChomp_CaughtPlayerNo + 5];
     omObjData *player = playerSlot->obj;
-    MerryGoChompWalk *point = &merryGoChomp_Walks[player->work[0]];
+    MerryGoChompWalk *walk = &merryGoChomp_Walks[player->work[0]];
     omObjData *cage = merryGoChomp_Slots[15].obj;
     omObjData *eff = merryGoChomp_Slots[30].obj;
     MerryGoChompSlot *cageSlot = &merryGoChomp_Slots[15];
@@ -1427,7 +1427,7 @@ void merryGoChomp_UpdateChomp(omObjData *obj) {
         case 1:
             if (++chomp->catchTimer == 2) {
                 player->rot.y = 0.0f;
-                point->rotY = 0.0f;
+                walk->rotY = 0.0f;
                 player->trans.y = 110.0f;
                 player->trans.z += 50.0f;
                 merryGoChomp_SetPlayerMotion(player, 3);
@@ -1460,7 +1460,7 @@ void merryGoChomp_UpdateChomp(omObjData *obj) {
             }
             merryGoChomp_GetStepToward(-500.0f, 0.0f, obj->trans.x, obj->trans.z, &chomp->moveX, &chomp->moveZ, &ignoredRot,
                                          chomp->moveSpeed);
-            merryGoChomp_GetStepToward(-420.0f, 0.0f, player->trans.x, player->trans.z, &point->stepX, &point->stepZ,
+            merryGoChomp_GetStepToward(-420.0f, 0.0f, player->trans.x, player->trans.z, &walk->stepX, &walk->stepZ,
                                          &ignoredRot, chomp->moveSpeed);
             merryGoChomp_StepPlayer(player);
             Hu3DModelPosSet(player->model[1], player->trans.x, 5.0f, player->trans.z);
@@ -1477,7 +1477,7 @@ void merryGoChomp_UpdateChomp(omObjData *obj) {
                 cageSlot->doorPos.y += 40.0f;
             }
             player->rot.z = 270.0f;
-            merryGoChomp_GetStepToward(-400.0f, -280.0f, player->trans.x, player->trans.z, &point->stepX, &point->stepZ,
+            merryGoChomp_GetStepToward(-400.0f, -280.0f, player->trans.x, player->trans.z, &walk->stepX, &walk->stepZ,
                                          &ignoredRot, chomp->moveSpeed);
             merryGoChomp_StepPlayer(player);
             Hu3DModelPosSet(player->model[1], player->trans.x, 5.0f, player->trans.z);
@@ -1488,9 +1488,9 @@ void merryGoChomp_UpdateChomp(omObjData *obj) {
                 player->rot.z = 0.0f;
                 player->trans.y = 65.0f;
                 player->trans.x = obj->trans.x;
-                point->stepX = (merryGoChomp_CageSpotX[merryGoChomp_Round] - player->trans.x) / 16.0f;
-                point->stepZ = (merryGoChomp_CageSpotZ[merryGoChomp_Round] - player->trans.z) / 16.0f;
-                point->rotY = atan2df(point->stepX, point->stepZ);
+                walk->stepX = (merryGoChomp_CageSpotX[merryGoChomp_Round] - player->trans.x) / 16.0f;
+                walk->stepZ = (merryGoChomp_CageSpotZ[merryGoChomp_Round] - player->trans.z) / 16.0f;
+                walk->rotY = atan2df(walk->stepX, walk->stepZ);
             }
             Hu3DModelPosSet(cage->model[1], cage->trans.x, cageSlot->doorPos.y, cageSlot->doorPos.z);
             break;

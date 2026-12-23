@@ -355,29 +355,29 @@ void popgunPickoff_StageInit(omObjData *obj) {
     PopgunPickoffFileTable faceFiles = { { 8, 9, 10, 11, 12, 13, 14, 15 } };
     Vec in;
     Vec out;
-    HuSprite_Unk84_Unk00_Struct *spr;
+    HuSprite_Unk84_Unk00_Struct *backImage;
     PopgunPickoffTarget *tgt;
     PopgunPickoffShot *shot;
     s32 i;
-    s32 mdl;
+    s32 modelAttr;
 
     popgunPickoff_SpriteIds[0] = popgunPickoff_SpriteDataLoad(0x530000);
     popgunPickoff_BackGroups[0] = popgunPickoff_SpriteGroupMake(popgunPickoff_SpriteIds[0], 1);
     HuSprPosSet(popgunPickoff_BackGroups[0], 0, 160, 120);
     HuSprAttrSet(popgunPickoff_BackGroups[0], 0, 0x4000);
     popgunPickoff_SpriteIds[1] = popgunPickoff_SpriteDataLoad(0x530001);
-    spr = popgunPickoff_SpriteImageGet(popgunPickoff_SpriteIds[1], 0);
+    backImage = popgunPickoff_SpriteImageGet(popgunPickoff_SpriteIds[1], 0);
     popgunPickoff_BackGroups[1] = popgunPickoff_BillboardCreate(popgunPickoff_SpriteIds[1], 0x1808);
     popgunPickoff_BillboardPosSet(popgunPickoff_BackGroups[1], 0.0f, -70.0f, -400.0f);
     popgunPickoff_BillboardScaleSet(popgunPickoff_BackGroups[1], 3.0f, 3.0f, 1.0f);
-    popgunPickoff_BillboardCenterSet(popgunPickoff_BackGroups[1], spr->unk04 * 0.5, spr->unk06, 0.0f);
+    popgunPickoff_BillboardCenterSet(popgunPickoff_BackGroups[1], backImage->unk04 * 0.5, backImage->unk06, 0.0f);
     popgunPickoff_BillboardModeSet(popgunPickoff_BackGroups[1], 0);
     popgunPickoff_SpriteIds[4] = popgunPickoff_SpriteDataLoad(0x530004);
     popgunPickoff_SpriteIds[5] = popgunPickoff_SpriteDataLoad(0x530005);
     for (i = 0; i < 9; i++) {
         tgt = &popgunPickoff_Targets[i];
-        in.x = tgt->pos.x = (windowPos.v[i][0] - spr->unk04 * 0.5) * 3.0;
-        in.y = tgt->pos.y = (spr->unk06 - windowPos.v[i][1]) * 3.0 + -70.0;
+        in.x = tgt->pos.x = (windowPos.v[i][0] - backImage->unk04 * 0.5) * 3.0;
+        in.y = tgt->pos.y = (backImage->unk06 - windowPos.v[i][1]) * 3.0 + -70.0;
         in.z = tgt->pos.z = -400.0f;
         popgunPickoff_ScreenPosGet(&in, &out);
         tgt->screenX = out.x;
@@ -398,10 +398,10 @@ void popgunPickoff_StageInit(omObjData *obj) {
         shot = &popgunPickoff_Shots[i];
         shot->state = POPGUN_SHOT_FREE;
     }
-    mdl = 0x2D9;
+    modelAttr = 0x2D9;
     for (i = 0; i < 9; i++) {
         if (i == 0) {
-            obj->model[0] = ModelRead3(0x530009, mdl);
+            obj->model[0] = ModelRead3(0x530009, modelAttr);
             obj->trans.x = popgunPickoff_Targets[0].pos.x;
             obj->trans.y = popgunPickoff_FirstTargetY;
             obj->trans.z = popgunPickoff_FirstTargetZ + 10.0;
@@ -720,7 +720,8 @@ void popgunPickoff_PlayUpdate(omObjData *obj) {
         }
         popgunPickoff_BillboardRotSet(tgt->billboard, tgt->angle, 0.0f, 0.0f);
     }
-    // every 4 seconds, bring out targets in free windows; the first is always the scoring kind
+    // every 4 seconds, bring out targets in free windows; the first is always the scoring kind.
+    // Only windows 0 to 7 are ever picked, so no new target comes out of the ninth.
     if (popgunPickoff_Step == POPGUN_STEP_PLAY) {
         if (--popgunPickoff_SpawnTimer == 0) {
             popgunPickoff_SpawnTimer = 120;
@@ -1152,13 +1153,13 @@ u16 popgunPickoff_ComInput(omObjData *obj) {
 }
 
 // Shoot a pellet at a window; returns 0 if none is free.
-s32 popgunPickoff_ShotFire(omObjData *obj, s32 index) {
+s32 popgunPickoff_ShotFire(omObjData *obj, s32 window) {
     Vec pos;
     f32 unused[4][4];
     f64 delta[3];
     f64 fall = 0.0;
     PopgunPickoffPlayer *player = ((PopgunPickoffPlayerObj *)obj->data)->player;
-    PopgunPickoffTarget *target = &popgunPickoff_Targets[index];
+    PopgunPickoffTarget *target = &popgunPickoff_Targets[window];
     PopgunPickoffShot *shot;
     s32 time;
     s32 i;
@@ -1186,7 +1187,7 @@ s32 popgunPickoff_ShotFire(omObjData *obj, s32 index) {
     shot->vx = delta[0] / time;
     shot->vy = (delta[1] - fall) / time;
     shot->vz = delta[2] / time;
-    shot->target = index;
+    shot->target = window;
     shot->player = player->side;
     shot->state = POPGUN_SHOT_FLY;
     shot->billboard = popgunPickoff_BillboardCreate(popgunPickoff_ItemSprites[1], 0x10001808);
@@ -1284,11 +1285,11 @@ void popgunPickoff_HookPosGet(s16 model, char *name, s32 arg2, Vec *out) {
 }
 
 // Load a sprite from a file.
-s16 popgunPickoff_SpriteDataLoad(s32 arg0) {
+s16 popgunPickoff_SpriteDataLoad(s32 fileNum) {
     s16 sprite;
     void *data;
 
-    data = DataRead(arg0);
+    data = DataRead(fileNum);
     sprite = HuSprResRead(data);
     DataClose(data);
     return sprite;
@@ -1368,7 +1369,7 @@ void popgunPickoff_BillboardTileLoad(Gfx **gdl, PopgunPickoffImage *img, u8 fmt,
 }
 
 // Build a billboard's display list.
-s32 popgunPickoff_BillboardDLBuild(PopgunPickoffBillboard *arg0) {
+s32 popgunPickoff_BillboardDLBuild(PopgunPickoffBillboard *work) {
     PopgunPickoffImage info;
     Gfx *gfx;
     Gfx *buf;
@@ -1387,40 +1388,40 @@ s32 popgunPickoff_BillboardDLBuild(PopgunPickoffBillboard *arg0) {
     s32 shiftt;
     s32 maskt;
 
-    img = ((PopgunPickoffSprite *)arg0->sprite)->image;
+    img = ((PopgunPickoffSprite *)work->sprite)->image;
     gfx = buf = HuMemAlloc(0x1000);
     gSPSegment(gfx++, 0x0C, img->data);
-    gSPSegment(gfx++, 0x0E, arg0->vtx);
+    gSPSegment(gfx++, 0x0E, work->vtx);
     start = gfx;
     gDPPipeSync(gfx++);
-    switch (((PopgunPickoffSprite *)arg0->sprite)->bits) {
+    switch (((PopgunPickoffSprite *)work->sprite)->bits) {
         case 4:
             siz = 0;
-            if (((PopgunPickoffSprite *)arg0->sprite)->type == 1) {
+            if (((PopgunPickoffSprite *)work->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal16(gfx++, 0, ((PopgunPickoffSprite *)arg0->sprite)->palette);
+                gDPLoadTLUT_pal16(gfx++, 0, ((PopgunPickoffSprite *)work->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 0;
             break;
         case 8:
             siz = 1;
-            if (((PopgunPickoffSprite *)arg0->sprite)->type == 1) {
+            if (((PopgunPickoffSprite *)work->sprite)->type == 1) {
                 fmt = 3;
                 gDPSetTextureLUT(gfx++, G_TT_NONE);
             } else {
                 fmt = 2;
-                gDPLoadTLUT_pal256(gfx++, ((PopgunPickoffSprite *)arg0->sprite)->palette);
+                gDPLoadTLUT_pal256(gfx++, ((PopgunPickoffSprite *)work->sprite)->palette);
                 gDPSetTextureLUT(gfx++, G_TT_RGBA16);
             }
             mode = 2;
             break;
         case 0x10:
             siz = 2;
-            fmt = (((PopgunPickoffSprite *)arg0->sprite)->type == 1) ? 3 : 0;
+            fmt = (((PopgunPickoffSprite *)work->sprite)->type == 1) ? 3 : 0;
             gDPSetTextureLUT(gfx++, G_TT_NONE);
             mode = 2;
             break;
@@ -1475,16 +1476,16 @@ s32 popgunPickoff_BillboardDLBuild(PopgunPickoffBillboard *arg0) {
     if (img->width % (16 >> siz) == 0 && (u32)((lines * img->width) << siz) <= 0x1000 && (popgunPickoff_TexLineMax[img->width >> popgunPickoff_TexelShift[siz]] >= lines || lines == popgunPickoff_TexLineExact[img->width >> popgunPickoff_TexelShift[siz]])) {
         mode++;
     }
-    if (arg0->attr & 0xC0000) {
-        masks = arg0->maskS;
-        shifts = (arg0->attr >> 18) - 1;
+    if (work->attr & 0xC0000) {
+        masks = work->maskS;
+        shifts = (work->attr >> 18) - 1;
     } else {
         masks = 0;
         shifts = 0;
     }
-    if (arg0->attr & 0x300000) {
-        maskt = arg0->maskT;
-        shiftt = (arg0->attr >> 20) - 1;
+    if (work->attr & 0x300000) {
+        maskt = work->maskT;
+        shiftt = (work->attr >> 20) - 1;
     } else {
         maskt = 0;
         shiftt = 0;
@@ -1492,7 +1493,7 @@ s32 popgunPickoff_BillboardDLBuild(PopgunPickoffBillboard *arg0) {
     gDPPipeSync(gfx++);
     info = *img;
     info.data = (void *)0x0C000000;
-    if ((((arg0->attr >> 31) == -1) & (n == 1)) && rem == 0) {
+    if ((((work->attr >> 31) == -1) & (n == 1)) && rem == 0) {
         popgunPickoff_BillboardTileLoad(&gfx, &info, fmt, siz, lines, 0, 0, img->width - 1, img->height - 1, shifts, shiftt, masks, maskt, mode);
         gSPVertex(gfx++, 0x0E000000, 5, 0);
         gSP2Triangles(gfx++, 0, 2, 4, 0, 2, 3, 4, 0);
@@ -1510,9 +1511,9 @@ s32 popgunPickoff_BillboardDLBuild(PopgunPickoffBillboard *arg0) {
         }
     }
     gSPEndDisplayList(gfx++);
-    arg0->gfxCount = (gfx - start);
-    arg0->dl = HuMemAlloc(arg0->gfxCount * 8);
-    memcpy(arg0->dl, start, arg0->gfxCount * 8);
+    work->gfxCount = (gfx - start);
+    work->dl = HuMemAlloc(work->gfxCount * 8);
+    memcpy(work->dl, start, work->gfxCount * 8);
     HuMemFree(buf);
     return 1;
 }
@@ -2076,20 +2077,20 @@ void popgunPickoff_BillboardFuncSet(s16 id, s32 value) {
 }
 
 // Set texture wrapping and rebuild.
-void popgunPickoff_BillboardWrapSet(s16 id, u8 a, u8 b, s32 flags) {
+void popgunPickoff_BillboardWrapSet(s16 id, u8 maskS, u8 maskT, s32 flags) {
     PopgunPickoffBillboard *work;
 
     if (id != -1) {
         work = &popgunPickoff_Billboard[id];
-        work->maskS = a;
-        work->maskT = b;
+        work->maskS = maskS;
+        work->maskT = maskT;
         work->attr |= flags;
         HuMemFree(work->dl);
         popgunPickoff_BillboardDLBuild(work);
     }
 }
 
-// Switch a yellow tint.
+// Switch every vertex to dark blue with no alpha, or back to white.
 void popgunPickoff_BillboardShadeSet(s16 id, s32 shade) {
     PopgunPickoffBillboard *entity;
     s32 i;
@@ -2296,7 +2297,7 @@ extern s8 HmfPauseF;
 void popgunPickoff_BillboardDraw(Gfx **gfxp, s32 arg1, PopgunPickoffDrawCam *cam) {
     u8 pad0[0x80];
     u8 mtx[0x140];
-    f32 dirn[4];
+    f32 dirAngles[4];
     Vec dir;
     u8 pad[0x800];
     Gfx *gfx;
@@ -2307,7 +2308,7 @@ void popgunPickoff_BillboardDraw(Gfx **gfxp, s32 arg1, PopgunPickoffDrawCam *cam
     dir.x = cam->pos.x - cam->at.x;
     dir.y = cam->pos.y - cam->at.y;
     dir.z = cam->pos.z - cam->at.z;
-    popgunPickoff_DirToAngles(&dir, dirn);
+    popgunPickoff_DirToAngles(&dir, dirAngles);
     popgunPickoff_BillboardBufferSwap();
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_2CYCLE);
@@ -2318,10 +2319,10 @@ void popgunPickoff_BillboardDraw(Gfx **gfxp, s32 arg1, PopgunPickoffDrawCam *cam
     gDPSetAlphaDither(gfx++, G_AD_PATTERN);
     popgunPickoff_BillboardSort(cam, mtx);
     for (node = popgunPickoff_SortListNext; node != NULL; node = node->next) {
-        gfx = popgunPickoff_BillboardDLAdd(gfx, node, mtx, dirn);
+        gfx = popgunPickoff_BillboardDLAdd(gfx, node, mtx, dirAngles);
     }
     for (node = popgunPickoff_XluSortListNext; node != NULL; node = node->next) {
-        gfx = popgunPickoff_BillboardDLAdd(gfx, node, mtx, dirn);
+        gfx = popgunPickoff_BillboardDLAdd(gfx, node, mtx, dirAngles);
     }
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
     *gfxp = gfx;
@@ -2347,8 +2348,8 @@ void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
     }
 
 // Add one billboard to the display list.
-Gfx *popgunPickoff_BillboardDLAdd(Gfx *gfx, PopgunPickoffDrawNode *node, void *view, f32 *dirn) {
-    f32 s[4][4];
+Gfx *popgunPickoff_BillboardDLAdd(Gfx *gfx, PopgunPickoffDrawNode *node, void *view, f32 *dirAngles) {
+    f32 scaleMtx[4][4];
     f32 m[4][4];
     f32 mf[4][4];
     f32 tmp[4][4];
@@ -2451,19 +2452,19 @@ Gfx *popgunPickoff_BillboardDLAdd(Gfx *gfx, PopgunPickoffDrawNode *node, void *v
     Hu3DMtxScaleApply(m, node->scale.x, node->scale.y, node->scale.z);
     switch (node->mode) {
         case 1:
-            HuMtxRotXF(m, dirn[0]);
+            HuMtxRotXF(m, dirAngles[0]);
             break;
         case 2:
-            HuMtxRotYF((f32 *)m, dirn[1]);
+            HuMtxRotYF((f32 *)m, dirAngles[1]);
             break;
         case 7:
-            s[0][0] = node->scale.x;
-            s[1][1] = node->scale.y;
-            s[2][2] = node->scale.z;
-            s[3][3] = 1.0f;
-            s[0][1] = s[0][2] = s[0][3] = s[1][0] = s[1][2] = s[1][3] = s[2][0] = s[2][1] = s[2][3] = s[3][0] = s[3][1] = s[3][2] = 0.0f;
+            scaleMtx[0][0] = node->scale.x;
+            scaleMtx[1][1] = node->scale.y;
+            scaleMtx[2][2] = node->scale.z;
+            scaleMtx[3][3] = 1.0f;
+            scaleMtx[0][1] = scaleMtx[0][2] = scaleMtx[0][3] = scaleMtx[1][0] = scaleMtx[1][2] = scaleMtx[1][3] = scaleMtx[2][0] = scaleMtx[2][1] = scaleMtx[2][3] = scaleMtx[3][0] = scaleMtx[3][1] = scaleMtx[3][2] = 0.0f;
             Hu3DMtxRotCancel(m, tmp);
-            Hu3DMtxCat(s, tmp, m);
+            Hu3DMtxCat(scaleMtx, tmp, m);
             break;
         case 4:
             break;

@@ -92,7 +92,7 @@ extern StormChasersPlayer stormChasers_Players[4];
 
 typedef struct StormChasersPlant {
     /* 0x00 */ s32 state;
-    /* 0x04 */ s32 wait;
+    /* 0x04 */ s32 wait; // also 1 while the player holds the plant
     /* 0x08 */ s32 done;
     /* 0x0C */ f32 velY;
     /* 0x10 */ f32 gravity;
@@ -504,12 +504,12 @@ void stormChasers_BackdropAdd(void) {
 
 // Start a puff in front of a player.
 void stormChasers_PuffStart(omObjData *obj) {
-    StormChasersPuff *slot = &stormChasers_Puffs[obj->work[0]];
+    StormChasersPuff *puff = &stormChasers_Puffs[obj->work[0]];
 
-    slot->state = 1;
-    slot->obj->trans.x = obj->trans.x;
-    slot->obj->trans.y = 100.0f;
-    slot->obj->trans.z = obj->trans.z + 80.0f;
+    puff->state = 1;
+    puff->obj->trans.x = obj->trans.x;
+    puff->obj->trans.y = 100.0f;
+    puff->obj->trans.z = obj->trans.z + 80.0f;
     if (stormChasers_PuffSfxNo == -1) {
         stormChasers_PuffSfxNo = HuAudFXPlay(0x487);
     }
@@ -517,29 +517,29 @@ void stormChasers_PuffStart(omObjData *obj) {
 
 // Grow and fade a puff.
 void stormChasers_PuffUpdate(omObjData *obj) {
-    StormChasersPuff *slot = &stormChasers_Puffs[obj->work[0]];
+    StormChasersPuff *puff = &stormChasers_Puffs[obj->work[0]];
 
-    if (slot->state == -1) {
+    if (puff->state == -1) {
         return;
     }
-    switch (slot->state) {
+    switch (puff->state) {
         case 0:
             break;
         case 1:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            slot->state = 2;
+            puff->state = 2;
             break;
         case 2:
-            slot->alpha -= 25;
-            if (slot->alpha > 0) {
-                Hu3DModelTPLvlSet(obj->model[0], slot->alpha);
+            puff->alpha -= 25;
+            if (puff->alpha > 0) {
+                Hu3DModelTPLvlSet(obj->model[0], puff->alpha);
                 obj->scale.x += 0.1;
                 obj->scale.y += 0.1;
                 obj->scale.z += 0.1;
             } else {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                slot->alpha = 0xFF;
-                slot->state = 0;
+                puff->alpha = 0xFF;
+                puff->state = 0;
                 obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
             }
             break;
@@ -548,24 +548,24 @@ void stormChasers_PuffUpdate(omObjData *obj) {
 
 // Create one player's puff, hidden.
 void stormChasers_PuffCreate(omObjData *obj) {
-    StormChasersPlayer *src;
-    StormChasersPuff *slot;
+    StormChasersPlayer *player;
+    StormChasersPuff *puff;
 
     obj->model[0] = ModelRead3(0x50000D, 0x289);
     Hu3DModelColorChangeInit(obj->model[0]);
     Hu3DModelTPLvlSet(obj->model[0], 0xFF);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
-    src = &stormChasers_Players[obj->work[0]];
-    obj->trans.x = src->obj->trans.x;
+    player = &stormChasers_Players[obj->work[0]];
+    obj->trans.x = player->obj->trans.x;
     obj->trans.y = 100.0f;
-    obj->trans.z = src->obj->trans.z + 80.0f;
+    obj->trans.z = player->obj->trans.z + 80.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     Hu3DModelCameraSet(obj->model[0], 1);
     obj->func = stormChasers_PuffUpdate;
-    slot = &stormChasers_Puffs[obj->work[0]];
-    slot->state = 0;
-    slot->alpha = 0xFF;
-    slot->obj = obj;
+    puff = &stormChasers_Puffs[obj->work[0]];
+    puff->state = 0;
+    puff->alpha = 0xFF;
+    puff->obj = obj;
 }
 
 // Add the four puff objects.
@@ -581,35 +581,35 @@ void stormChasers_PuffsAdd(void) {
 
 // Drift the storm cloud, curving at random and turning back at the edge.
 void stormChasers_CloudWander(omObjData *obj) {
-    StormChasersCloud *storm = &stormChasers_Cloud;
+    StormChasersCloud *cloud = &stormChasers_Cloud;
     f32 angle;
 
-    if (storm->turnTimer > 0) {
-        storm->turnTimer--;
+    if (cloud->turnTimer > 0) {
+        cloud->turnTimer--;
     } else {
-        storm->heading = ((rand8() << 8) | rand8()) % 360;
-        storm->speed = (u8)(rand8() % 7) + 6;
-        storm->turnTimer = (u8)(rand8() % 30) + 45;
-        storm->turnMode = (u8)(rand8() % 3);
-        if (storm->turnMode == 0) {
-            storm->turnRate = (u8)(rand8() % 9) + 1;
+        cloud->heading = ((rand8() << 8) | rand8()) % 360;
+        cloud->speed = (u8)(rand8() % 7) + 6;
+        cloud->turnTimer = (u8)(rand8() % 30) + 45;
+        cloud->turnMode = (u8)(rand8() % 3);
+        if (cloud->turnMode == 0) {
+            cloud->turnRate = (u8)(rand8() % 9) + 1;
             if (rand8() & 1) {
-                storm->turnRate = -storm->turnRate;
+                cloud->turnRate = -cloud->turnRate;
             }
         } else {
-            storm->turnRate = 0.0f;
+            cloud->turnRate = 0.0f;
         }
     }
     if (obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z > 160000.0f) {
         angle = stormChasers_AngleGet(obj->trans.x, obj->trans.z);
-        storm->heading = STORM_WRAP360(angle + 135.0f + (u8)(rand8() % 90));
-        storm->speed = (u8)(rand8() % 7) + 6;
-        storm->turnTimer = (u8)(rand8() % 30) + 20;
-        storm->turnRate = 0.0f;
+        cloud->heading = STORM_WRAP360(angle + 135.0f + (u8)(rand8() % 90));
+        cloud->speed = (u8)(rand8() % 7) + 6;
+        cloud->turnTimer = (u8)(rand8() % 30) + 20;
+        cloud->turnRate = 0.0f;
     }
-    storm->heading = STORM_WRAP360(storm->heading + storm->turnRate);
-    obj->trans.x += sindf(storm->heading) * storm->speed;
-    obj->trans.z += cosdf(storm->heading) * storm->speed;
+    cloud->heading = STORM_WRAP360(cloud->heading + cloud->turnRate);
+    obj->trans.x += sindf(cloud->heading) * cloud->speed;
+    obj->trans.z += cosdf(cloud->heading) * cloud->speed;
 }
 
 // Lift the cloud away once the rain has faded.
@@ -638,47 +638,47 @@ void HuAudFXPanSet(s16, s16);
 
 // Move the storm cloud and pan its sounds to where it is.
 void stormChasers_CloudUpdate(omObjData *obj) {
-    StormChasersCloud *ctrl = &stormChasers_Cloud;
+    StormChasersCloud *cloud = &stormChasers_Cloud;
     f32 pan;
     s8 vol;
 
-    if (ctrl->state == -1) {
+    if (cloud->state == -1) {
         return;
     }
-    if (stormChasers_State == 1 && (ctrl->sfxNoA == -1 || ctrl->sfxNoB == -1)) {
-        ctrl->sfxNoA = HuAudFXPlay(0x481);
-        ctrl->sfxNoB = HuAudFXPlay(0x482);
-        HuAudFXVolSet(ctrl->sfxNoA, 64);
-        HuAudFXVolSet(ctrl->sfxNoB, 64);
-        HuAudFXPanSet(ctrl->sfxNoA, 64);
-        HuAudFXPanSet(ctrl->sfxNoB, 64);
+    if (stormChasers_State == 1 && (cloud->sfxNoA == -1 || cloud->sfxNoB == -1)) {
+        cloud->sfxNoA = HuAudFXPlay(0x481);
+        cloud->sfxNoB = HuAudFXPlay(0x482);
+        HuAudFXVolSet(cloud->sfxNoA, 64);
+        HuAudFXVolSet(cloud->sfxNoB, 64);
+        HuAudFXPanSet(cloud->sfxNoA, 64);
+        HuAudFXPanSet(cloud->sfxNoB, 64);
     }
     switch (stormChasers_State) {
         case 0:
         case 1:
-            ctrl->heading = ((rand8() << 8) | rand8()) % 360;
-            ctrl->speed = (u8)(rand8() % 7) + 6;
-            ctrl->turnTimer = (u8)(rand8() % 30) + 45;
-            ctrl->turnRate = 0;
-            if (ctrl->sfxNoA != -1 && ctrl->sfxNoB != -1) {
+            cloud->heading = ((rand8() << 8) | rand8()) % 360;
+            cloud->speed = (u8)(rand8() % 7) + 6;
+            cloud->turnTimer = (u8)(rand8() % 30) + 45;
+            cloud->turnRate = 0;
+            if (cloud->sfxNoA != -1 && cloud->sfxNoB != -1) {
                 pan = (obj->trans.z + 400.0f) / 800.0f;
-                HuAudFXVolSet(ctrl->sfxNoA, (s32)((1.0f - pan) * 64.0f) + 32);
-                HuAudFXVolSet(ctrl->sfxNoB, (s32)(pan * 64.0f) + 32);
+                HuAudFXVolSet(cloud->sfxNoA, (s32)((1.0f - pan) * 64.0f) + 32);
+                HuAudFXVolSet(cloud->sfxNoB, (s32)(pan * 64.0f) + 32);
                 pan = (obj->trans.x + 400.0f) / 800.0f;
                 vol = (1.0f - pan) * 64.0f;
-                HuAudFXPanSet(ctrl->sfxNoA, vol + 32);
-                HuAudFXPanSet(ctrl->sfxNoB, vol + 32);
+                HuAudFXPanSet(cloud->sfxNoA, vol + 32);
+                HuAudFXPanSet(cloud->sfxNoB, vol + 32);
             }
             break;
         case 2:
             stormChasers_CloudWander(obj);
             pan = (obj->trans.z + 400.0f) / 800.0f;
-            HuAudFXVolSet(ctrl->sfxNoA, (s32)((1.0f - pan) * 64.0f) + 32);
-            HuAudFXVolSet(ctrl->sfxNoB, (s32)(pan * 64.0f) + 32);
+            HuAudFXVolSet(cloud->sfxNoA, (s32)((1.0f - pan) * 64.0f) + 32);
+            HuAudFXVolSet(cloud->sfxNoB, (s32)(pan * 64.0f) + 32);
             pan = (obj->trans.x + 400.0f) / 800.0f;
             vol = (1.0f - pan) * 64.0f;
-            HuAudFXPanSet(ctrl->sfxNoA, vol + 32);
-            HuAudFXPanSet(ctrl->sfxNoB, vol + 32);
+            HuAudFXPanSet(cloud->sfxNoA, vol + 32);
+            HuAudFXPanSet(cloud->sfxNoB, vol + 32);
             break;
         case 3:
         case 4:
@@ -687,13 +687,13 @@ void stormChasers_CloudUpdate(omObjData *obj) {
         case 7:
         case 8:
             stormChasers_CloudLeave(obj);
-            if (ctrl->sfxNoA != -1) {
-                HuAudFXFadeOut(ctrl->sfxNoA, 30);
-                ctrl->sfxNoA = -1;
+            if (cloud->sfxNoA != -1) {
+                HuAudFXFadeOut(cloud->sfxNoA, 30);
+                cloud->sfxNoA = -1;
             }
-            if (ctrl->sfxNoB != -1) {
-                HuAudFXFadeOut(ctrl->sfxNoB, 30);
-                ctrl->sfxNoB = -1;
+            if (cloud->sfxNoB != -1) {
+                HuAudFXFadeOut(cloud->sfxNoB, 30);
+                cloud->sfxNoB = -1;
             }
             break;
     }
@@ -730,24 +730,24 @@ void stormChasers_CloudAdd(void) {
 
 // Scroll the rain under the cloud and fade it out after play.
 void stormChasers_RainUpdate(omObjData *obj) {
-    StormChasersRain *ghost = (StormChasersRain *)&stormChasers_Rain;
-    StormChasersCloud *storm;
+    StormChasersRain *rain = (StormChasersRain *)&stormChasers_Rain;
+    StormChasersCloud *cloud;
 
-    if (ghost->state != -1 && (storm = &stormChasers_Cloud)->state != -1) {
+    if (rain->state != -1 && (cloud = &stormChasers_Cloud)->state != -1) {
         if (omPauseChk() + D_800D6A90_main == 0) {
             stormChasers_RainScroll -= 4.0f;
         }
-        Hu3DModelObjTexScrollSet(obj->model[0], 0.0f, ghost->scroll, stormChasers_RainTexSize[0], stormChasers_RainTexSize[1], "247_1-ame", 0);
-        obj->trans.x = storm->obj->trans.x;
+        Hu3DModelObjTexScrollSet(obj->model[0], 0.0f, rain->scroll, stormChasers_RainTexSize[0], stormChasers_RainTexSize[1], "247_1-ame", 0);
+        obj->trans.x = cloud->obj->trans.x;
         obj->trans.y = 0.0f;
-        obj->trans.z = storm->obj->trans.z;
+        obj->trans.z = cloud->obj->trans.z;
         if (stormChasers_State >= 3) {
-            ghost->alpha -= 20.0f;
-            if (ghost->alpha < 0.0f) {
-                ghost->alpha = 0.0f;
+            rain->alpha -= 20.0f;
+            if (rain->alpha < 0.0f) {
+                rain->alpha = 0.0f;
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
             } else {
-                Hu3DModelTPLvlSet(obj->model[0], ghost->alpha);
+                Hu3DModelTPLvlSet(obj->model[0], rain->alpha);
             }
         }
     }
@@ -785,21 +785,21 @@ void stormChasers_RainAdd(void) {
 
 // A Monty Mole digs to a new spot, comes out, and goes back down.
 void stormChasers_MoleAct(omObjData *obj) {
-    StormChasersMole *slot = &stormChasers_Moles[obj->work[0]];
+    StormChasersMole *mole = &stormChasers_Moles[obj->work[0]];
     f32 angle;
     f32 dist;
 
-    if (slot->timer > 0) {
-        slot->timer--;
+    if (mole->timer > 0) {
+        mole->timer--;
         return;
     }
-    switch (slot->state) {
+    switch (mole->state) {
         case 0:
             if (stormChasers_WaitTime <= 90) {
                 break;
             }
             Hu3DModelAttrChange(obj->model[1], 4, 0);
-            if (slot->state == 0) {
+            if (mole->state == 0) {
                 angle = ((u8)(rand8() % 5) + 1) * 30;
                 dist = ((rand8() & 3) + 1) * 80;
                 if (obj->work[0] != 0) {
@@ -808,57 +808,57 @@ void stormChasers_MoleAct(omObjData *obj) {
                 obj->trans.x = sindf(angle) * dist;
                 obj->trans.y = 0.0f;
                 obj->trans.z = cosdf(angle) * dist;
-                slot->state = 1;
+                mole->state = 1;
             }
             if (obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z > 122500.0f) {
                 dist = stormChasers_AngleGet(obj->trans.x, obj->trans.z);
                 obj->trans.x = sindf(dist) * (350 - (u8)(rand8() % 50));
                 obj->trans.z = cosdf(dist) * (350 - (u8)(rand8() % 50));
             }
-            HmfAnimTimeSet(obj->work[2], stormChasers_DirtDigFrameTbl[slot->frame]);
-            slot->frame++;
+            HmfAnimTimeSet(obj->work[2], stormChasers_DirtDigFrameTbl[mole->frame]);
+            mole->frame++;
             break;
         case 1:
-            if (stormChasers_DirtDigFrameTbl[slot->frame] == -1) {
+            if (stormChasers_DirtDigFrameTbl[mole->frame] == -1) {
                 HuAudFXPlay(0x483);
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
                 Hu3DModelAttrChange(obj->model[1], 4, 0);
                 Hu3DModelAttrChange(obj->model[2], 4, 0);
-                slot->frame = 0;
-                slot->state = 2;
+                mole->frame = 0;
+                mole->state = 2;
                 Hu3DMotionAttrChange(obj->model[2], 1, 0);
-                HmfAnimTimeSet(obj->work[1], stormChasers_MoleFrameTbl[slot->frame]);
-                HmfAnimTimeSet(obj->work[2], stormChasers_DirtOutFrameTbl[slot->frame]);
-                slot->frame++;
-                Hu3DModelTPLvlSet(obj->model[2], slot->alpha);
+                HmfAnimTimeSet(obj->work[1], stormChasers_MoleFrameTbl[mole->frame]);
+                HmfAnimTimeSet(obj->work[2], stormChasers_DirtOutFrameTbl[mole->frame]);
+                mole->frame++;
+                Hu3DModelTPLvlSet(obj->model[2], mole->alpha);
             } else {
-                HmfAnimTimeSet(obj->work[2], stormChasers_DirtDigFrameTbl[slot->frame]);
-                slot->frame++;
+                HmfAnimTimeSet(obj->work[2], stormChasers_DirtDigFrameTbl[mole->frame]);
+                mole->frame++;
             }
             break;
         case 2:
-            if (stormChasers_MoleFrameTbl[slot->frame] == -1) {
+            if (stormChasers_MoleFrameTbl[mole->frame] == -1) {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DModelAttrChange(obj->model[1], 4, 4);
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
                 Hu3DMotionTimeSet(obj->model[2], 0.0f);
                 Hu3DMotionAttrChange(obj->model[2], 1, 1);
-                slot->alpha = 255;
-                slot->frame = 0;
-                slot->timer = (u8)(rand8() % 75) + 75;
-                slot->state = 0;
+                mole->alpha = 255;
+                mole->frame = 0;
+                mole->timer = (u8)(rand8() % 75) + 75;
+                mole->state = 0;
             } else {
                 if (HmfModelData[obj->model[2]].unk40 > 30.0f) {
-                    slot->alpha -= 52;
-                    if (slot->alpha < 0) {
-                        slot->alpha = 255;
+                    mole->alpha -= 52;
+                    if (mole->alpha < 0) {
+                        mole->alpha = 255;
                         Hu3DModelAttrChange(obj->model[2], 4, 4);
                     }
                 }
-                Hu3DModelTPLvlSet(obj->model[2], slot->alpha);
-                HmfAnimTimeSet(obj->work[1], stormChasers_MoleFrameTbl[slot->frame]);
-                HmfAnimTimeSet(obj->work[2], stormChasers_DirtOutFrameTbl[slot->frame]);
-                slot->frame++;
+                Hu3DModelTPLvlSet(obj->model[2], mole->alpha);
+                HmfAnimTimeSet(obj->work[1], stormChasers_MoleFrameTbl[mole->frame]);
+                HmfAnimTimeSet(obj->work[2], stormChasers_DirtOutFrameTbl[mole->frame]);
+                mole->frame++;
             }
             break;
     }
@@ -868,9 +868,9 @@ void stormChasers_MoleAct(omObjData *obj) {
 
 // Run a Monty Mole while the game is on and hide it afterwards.
 void stormChasers_MoleUpdate(omObjData *obj) {
-    StormChasersMole *slot = &stormChasers_Moles[obj->work[0]];
+    StormChasersMole *mole = &stormChasers_Moles[obj->work[0]];
 
-    if (slot->state != -1) {
+    if (mole->state != -1) {
         switch (stormChasers_State) {
             case 0:
                 break;
@@ -883,7 +883,7 @@ void stormChasers_MoleUpdate(omObjData *obj) {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DModelAttrChange(obj->model[1], 4, 4);
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
-                slot->state = 0;
+                mole->state = 0;
                 break;
             case 4:
                 break;
@@ -908,7 +908,7 @@ void HmfAnimTimeSet(s16, s16);
 void stormChasers_MoleCreate(omObjData *obj) {
     void *data;
     s32 i;
-    StormChasersMole *slot;
+    StormChasersMole *mole;
 
     obj->model[0] = ModelRead3(0x500008, 0x2A9);
     obj->model[1] = ModelRead3(0x50000A, 0x2A9);
@@ -947,12 +947,12 @@ void stormChasers_MoleCreate(omObjData *obj) {
         Hu3DModelCameraSet(obj->model[i], 1);
     }
     obj->func = stormChasers_MoleUpdate;
-    slot = &stormChasers_Moles[obj->work[0]];
-    slot->state = 0;
-    slot->frame = 0;
-    slot->timer = (u8)(rand8() % 75) + 75;
-    slot->alpha = 0xFF;
-    slot->obj = obj;
+    mole = &stormChasers_Moles[obj->work[0]];
+    mole->state = 0;
+    mole->frame = 0;
+    mole->timer = (u8)(rand8() % 75) + 75;
+    mole->alpha = 0xFF;
+    mole->obj = obj;
 }
 
 // Add the two Monty Moles.
@@ -983,56 +983,56 @@ void stormChasers_PlantThrowStart(omObjData *obj) {
 
 // Fly a Piranha Plant along its arc until it lands.
 void stormChasers_PlantFly(omObjData *obj) {
-    StormChasersPlant *link = &stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *plant = &stormChasers_Plants[obj->work[0]];
     StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
 
     if (obj->trans.y > 0.0f) {
-        obj->trans.y += link->velY;
-        link->velY -= link->gravity;
-        link->airTime++;
-        obj->trans.x = link->startX - (link->startX - stormChasers_PlantXTbl[player->startNo][0]) * 0.05 * link->airTime;
-        obj->trans.z = link->startZ - (link->startZ - stormChasers_PlantZTbl[player->startNo][0]) * 0.05 * link->airTime;
+        obj->trans.y += plant->velY;
+        plant->velY -= plant->gravity;
+        plant->airTime++;
+        obj->trans.x = plant->startX - (plant->startX - stormChasers_PlantXTbl[player->startNo][0]) * 0.05 * plant->airTime;
+        obj->trans.z = plant->startZ - (plant->startZ - stormChasers_PlantZTbl[player->startNo][0]) * 0.05 * plant->airTime;
     } else {
         obj->trans.y = 0.0f;
         obj->trans.x = stormChasers_PlantXTbl[player->startNo][0];
         obj->trans.z = stormChasers_PlantZTbl[player->startNo][0];
-        link->done = 1;
+        plant->done = 1;
     }
     if (stormChasers_State == 5) {
-        link->state = 10;
+        plant->state = 10;
     }
 }
 
 // Start a landed plant growing.
 void stormChasers_PlantGrowStart(omObjData *obj) {
     s32 index = obj->work[0];
-    StormChasersPlant *slot = &stormChasers_Plants[index];
+    StormChasersPlant *plant = &stormChasers_Plants[index];
     StormChasersPlayer *player = &stormChasers_Players[index];
 
-    if (stormChasers_HasWinner == 1 && player->place == 0 && slot->sfxNo == -1) {
-        slot->sfxNo = HuAudFXPlay(0x484);
+    if (stormChasers_HasWinner == 1 && player->place == 0 && plant->sfxNo == -1) {
+        plant->sfxNo = HuAudFXPlay(0x484);
     }
     if (player->place != 3) {
         Hu3DMotionAttrChange(obj->model[0], 1, 0);
-        slot->state = 11;
+        plant->state = 11;
     } else {
-        slot->state = 12;
-        slot->done = 2;
+        plant->state = 12;
+        plant->done = 2;
     }
 }
 
 // Loop the winning plant's second motion.
 void stormChasers_PlantDance(omObjData *obj) {
-    StormChasersPlant *slot = &stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *plant = &stormChasers_Plants[obj->work[0]];
 
     Hu3DMotionCopy(obj->model[0], obj->motion[1]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    slot->state = 12;
+    plant->state = 12;
 }
 
 // Play the growth up to the height for the player's place.
 void stormChasers_PlantGrow(omObjData *obj) {
-    StormChasersPlant *link = &stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *plant = &stormChasers_Plants[obj->work[0]];
     StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
     f32 frame;
 
@@ -1042,18 +1042,18 @@ void stormChasers_PlantGrow(omObjData *obj) {
         frame = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 180;
     }
     if (HmfModelData[obj->model[0]].unk40 >= frame - 2.0f) {
-        if (player->place == 0 && link->sfxNo != -1) {
-            HuAudFXStop(link->sfxNo);
-            link->sfxNo = -1;
+        if (player->place == 0 && plant->sfxNo != -1) {
+            HuAudFXStop(plant->sfxNo);
+            plant->sfxNo = -1;
         }
         Hu3DMotionTimeSet(obj->model[0], frame);
         Hu3DMotionAttrChange(obj->model[0], 1, 1);
         if (player->place == 0) {
-            link->state = 13;
+            plant->state = 13;
         } else {
-            link->state = 12;
+            plant->state = 12;
         }
-        link->done = 2;
+        plant->done = 2;
     }
 }
 
@@ -1063,19 +1063,19 @@ void stormChasers_PlantGrow(omObjData *);
 
 // Carry, throw and grow a plant, and take in rain during play.
 void stormChasers_PlantUpdate(omObjData *obj) {
-    StormChasersPlant *slot = &stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *plant = &stormChasers_Plants[obj->work[0]];
     StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
     Vec dist;
     f32 x;
     f32 z;
 
-    if (slot->state == -1) {
+    if (plant->state == -1) {
         return;
     }
-    switch (slot->state) {
+    switch (plant->state) {
         case 0:
-            if (slot->wait == 0) {
-                slot->state = 1;
+            if (plant->wait == 0) {
+                plant->state = 1;
                 Hu3DModelAttrChange(obj->model[1], 4, 0);
             }
             obj->trans.x = player->obj->trans.x;
@@ -1130,16 +1130,16 @@ void stormChasers_PlantUpdate(omObjData *obj) {
     } else {
         HmfAnimTimeSet(obj->work[1], 0);
     }
-    if (stormChasers_State == 8 && slot->sfxNo != -1) {
-        HuAudFXFadeOut(slot->sfxNo, 30);
-        slot->sfxNo = -1;
+    if (stormChasers_State == 8 && plant->sfxNo != -1) {
+        HuAudFXFadeOut(plant->sfxNo, 30);
+        plant->sfxNo = -1;
     }
 }
 
 // Create a player's Piranha Plant and put it in their hands.
 void stormChasers_PlantCreate(omObjData *obj) {
     StormChasersPlayer *player;
-    StormChasersPlant *link;
+    StormChasersPlant *plant;
     void *data;
 
     obj->model[0] = ModelRead3(0x500002, 0x289);
@@ -1174,15 +1174,15 @@ void stormChasers_PlantCreate(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
     obj->func = stormChasers_PlantUpdate;
-    link = &stormChasers_Plants[obj->work[0]];
-    link->state = 0;
-    link->wait = 0;
-    link->done = 0;
-    link->airTime = 0;
-    link->startX = 0.0f;
-    link->startZ = 0.0f;
-    link->sfxNo = -1;
-    link->obj = obj;
+    plant = &stormChasers_Plants[obj->work[0]];
+    plant->state = 0;
+    plant->wait = 0;
+    plant->done = 0;
+    plant->airTime = 0;
+    plant->startX = 0.0f;
+    plant->startZ = 0.0f;
+    plant->sfxNo = -1;
+    plant->obj = obj;
     stormChasers_PlantAttach(obj);
 }
 
@@ -1197,27 +1197,27 @@ void stormChasers_PlantsAdd(void) {
 
 // Put a plant back in the player's hands.
 void stormChasers_PlantHold(omObjData *obj) {
-    StormChasersPlant *link = &stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *plant = &stormChasers_Plants[obj->work[0]];
 
-    if (link->state != -1) {
-        Hu3DModelAttrChange(link->obj->model[0], 0x4000, 0x4000);
-        Hu3DModelHookSet(link->obj->model[0], obj->model[0], stormChasers_ItemHookName);
+    if (plant->state != -1) {
+        Hu3DModelAttrChange(plant->obj->model[0], 0x4000, 0x4000);
+        Hu3DModelHookSet(plant->obj->model[0], obj->model[0], stormChasers_ItemHookName);
         Hu3DMotionOverlaySet(obj->model[0], obj->motion[22], 1);
         obj->work[1] = 1;
-        link->wait = 1;
+        plant->wait = 1;
     }
 }
 
 // Attach a new plant to the player's hands.
 void stormChasers_PlantAttach(omObjData *obj) {
     StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
-    StormChasersPlant *link = &stormChasers_Plants[obj->work[0]];
+    StormChasersPlant *plant = &stormChasers_Plants[obj->work[0]];
 
     Hu3DModelAttrChange(obj->model[0], 0x4000, 0x4000);
     Hu3DModelHookSet(obj->model[0], player->obj->model[0], stormChasers_ItemHookName);
     Hu3DMotionOverlaySet(player->obj->model[0], player->obj->motion[22], 1);
     player->obj->work[1] = 1;
-    link->wait = 1;
+    plant->wait = 1;
 }
 
 #define SC_RAND3() ((u8)(rand8() % 3))
@@ -1225,40 +1225,40 @@ void stormChasers_PlantAttach(omObjData *obj) {
 
 // Computer player: chase the cloud and stay inside the area.
 void stormChasers_PlayerCpuStick(omObjData *obj) {
-    Vec v;
-    StormChasersPlayer *slot;
-    StormChasersCloud *ctrl;
-    f32 ang;
+    Vec toCloud;
+    StormChasersPlayer *player;
+    StormChasersCloud *cloud;
+    f32 angle;
 
-    slot = &stormChasers_Players[obj->work[0]];
-    ctrl = &stormChasers_Cloud;
+    player = &stormChasers_Players[obj->work[0]];
+    cloud = &stormChasers_Cloud;
     if (obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z > 202500.0f) {
-        ang = stormChasers_AngleGet(obj->trans.x, obj->trans.z);
-        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(ang + 180.0f + SC_RAND3())) * 70.0f;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(ang + 180.0f + SC_RAND3())) * 70.0f);
-        slot->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
-        slot->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
-        slot->cpuTimer = (u8)(rand8() % 30) + slot->cpuDelay * 6;
+        angle = stormChasers_AngleGet(obj->trans.x, obj->trans.z);
+        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(angle + 180.0f + SC_RAND3())) * 70.0f;
+        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(angle + 180.0f + SC_RAND3())) * 70.0f);
+        player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
+        player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
+        player->cpuTimer = (u8)(rand8() % 30) + player->cpuDelay * 6;
     }
-    if (slot->cpuTimer > 0) {
-        slot->cpuTimer--;
-        stormChasers_FlatVecToPolar(ctrl->obj->trans.x, ctrl->obj->trans.z, obj->trans.x, obj->trans.z, &v);
-        if (slot->cpuRange < ((v.x < 0.0f) ? -v.x : v.x)) {
-            D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(v.z + SC_RAND3())) * 70.0f;
-            D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(v.z + SC_RAND3())) * 70.0f);
-            slot->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
-            slot->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
-            slot->cpuTimer = (u8)(rand8() % 30) + slot->cpuDelay * 6;
+    if (player->cpuTimer > 0) {
+        player->cpuTimer--;
+        stormChasers_FlatVecToPolar(cloud->obj->trans.x, cloud->obj->trans.z, obj->trans.x, obj->trans.z, &toCloud);
+        if (player->cpuRange < ((toCloud.x < 0.0f) ? -toCloud.x : toCloud.x)) {
+            D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f;
+            D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f);
+            player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
+            player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
+            player->cpuTimer = (u8)(rand8() % 30) + player->cpuDelay * 6;
         }
-        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = slot->cpuStickX;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = slot->cpuStickY;
+        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = player->cpuStickX;
+        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = player->cpuStickY;
     } else {
-        stormChasers_FlatVecToPolar(ctrl->obj->trans.x, ctrl->obj->trans.z, obj->trans.x, obj->trans.z, &v);
-        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(v.z + SC_RAND3())) * 70.0f;
-        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(v.z + SC_RAND3())) * 70.0f);
-        slot->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
-        slot->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
-        slot->cpuTimer = (u8)(rand8() % 30) + slot->cpuDelay * 6;
+        stormChasers_FlatVecToPolar(cloud->obj->trans.x, cloud->obj->trans.z, obj->trans.x, obj->trans.z, &toCloud);
+        D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f;
+        D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toCloud.z + SC_RAND3())) * 70.0f);
+        player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad];
+        player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad];
+        player->cpuTimer = (u8)(rand8() % 30) + player->cpuDelay * 6;
     }
 }
 
@@ -1276,9 +1276,9 @@ s32 MgPlayerMotionSet(omObjData *, u16);
 
 // Knock a player into the air when they run into a Monty Mole.
 void stormChasers_PlayerMoleCheck(omObjData *obj) {
-    StormChasersPlayer *slot = &stormChasers_Players[obj->work[0]];
-    StormChasersMotion *mot = obj->data;
-    Vec dist;
+    StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
+    StormChasersMotion *body = obj->data;
+    Vec toMole;
     s32 i;
     StormChasersMole *mole;
 
@@ -1286,31 +1286,31 @@ void stormChasers_PlayerMoleCheck(omObjData *obj) {
         mole = &stormChasers_Moles[i];
         if (mole->state >= 2) {
 
-            stormChasers_FlatVecToPolar(obj->trans.x, obj->trans.z, mole->obj->trans.x, mole->obj->trans.z, &dist);
-            if ((dist.x < 0.0f ? -dist.x : dist.x) < 80.0f) {
-                if (slot->knockMotion == 0) {
+            stormChasers_FlatVecToPolar(obj->trans.x, obj->trans.z, mole->obj->trans.x, mole->obj->trans.z, &toMole);
+            if ((toMole.x < 0.0f ? -toMole.x : toMole.x) < 80.0f) {
+                if (player->knockMotion == 0) {
                     MgPlayerMotionSet(obj, 33);
-                    slot->knockMotion = 1;
-                    if (slot->isCpu == 0) {
+                    player->knockMotion = 1;
+                    if (player->isCpu == 0) {
                         omVibrate(obj->work[0], 2, 2, 20);
                     }
                 }
-                slot->savedYaw = mot->yaw;
-                slot->knockYaw = mot->yaw = dist.z;
-                slot->knockSpeed = mot->speed = 15.0f;
-                slot->knockState = 2;
-                slot->knockVelY = 12.0f;
-                slot->knockGravity = 4.0f;
-                slot->knockY = obj->trans.y;
+                player->savedYaw = body->yaw;
+                player->knockYaw = body->yaw = toMole.z;
+                player->knockSpeed = body->speed = 15.0f;
+                player->knockState = 2;
+                player->knockVelY = 12.0f;
+                player->knockGravity = 4.0f;
+                player->knockY = obj->trans.y;
             }
         }
     }
-    if (slot->knockState > 0) {
+    if (player->knockState > 0) {
         stormChasers_ComPadClear(obj->work[0]);
-        if (slot->knockY > 0.0f) {
-            mot->speed = slot->knockSpeed;
+        if (player->knockY > 0.0f) {
+            body->speed = player->knockSpeed;
         }
-        mot->yaw = slot->knockYaw;
+        body->yaw = player->knockYaw;
     }
 }
 
@@ -1322,31 +1322,31 @@ extern f32 stormChasers_SpotZTbl[];
 
 // Walk a player back to their spot after time runs out.
 void stormChasers_PlayerWalkToSpot(omObjData *obj) {
-    Vec v;
-    StormChasersPlayer *slot;
+    Vec toTarget;
+    StormChasersPlayer *player;
     StormChasersPlayer *other;
-    StormChasersMotion *mot;
+    StormChasersMotion *body;
     s32 i;
-    s32 hit;
+    s32 blocked;
 
-    slot = &stormChasers_Players[obj->work[0]];
-    mot = obj->data;
-    if (slot->state < 20) {
-        slot->state = 20;
+    player = &stormChasers_Players[obj->work[0]];
+    body = obj->data;
+    if (player->state < 20) {
+        player->state = 20;
     }
     if (stormChasers_WalkTime == 0) {
-        mot->flags |= 0x400;
+        body->flags |= 0x400;
     }
-    switch (slot->state) {
+    switch (player->state) {
         case 20:
-            if (slot->cpuWait > 0) {
-                slot->cpuWait--;
-                D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = slot->cpuStickX;
-                D_800D20A1_main[GwPlayer[obj->work[0]].pad] = slot->cpuStickY;
+            if (player->cpuWait > 0) {
+                player->cpuWait--;
+                D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = player->cpuStickX;
+                D_800D20A1_main[GwPlayer[obj->work[0]].pad] = player->cpuStickY;
                 return;
             }
             i = 0;
-            hit = 0;
+            blocked = 0;
             for (; i < 4; i++) {
                 if (i == obj->work[0]) {
                     continue;
@@ -1355,38 +1355,38 @@ void stormChasers_PlayerWalkToSpot(omObjData *obj) {
                 if (other->state == -1) {
                     continue;
                 }
-                stormChasers_FlatVecToPolar(other->obj->trans.x, other->obj->trans.z, obj->trans.x, obj->trans.z, &v);
-                if (((v.x < 0.0f) ? -v.x : v.x) < 150.0f) {
-                    hit = 1;
+                stormChasers_FlatVecToPolar(other->obj->trans.x, other->obj->trans.z, obj->trans.x, obj->trans.z, &toTarget);
+                if (((toTarget.x < 0.0f) ? -toTarget.x : toTarget.x) < 150.0f) {
+                    blocked = 1;
                     break;
                 }
             }
-            if (hit) {
+            if (blocked) {
                 if ((u8)(rand8() % 10)) {
-                    slot->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(v.z + 60.0f)) * 35.0f;
-                    slot->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(v.z + 60.0f)) * 35.0f);
+                    player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + 60.0f)) * 35.0f;
+                    player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + 60.0f)) * 35.0f);
                 } else {
-                    slot->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(v.z + 180.0f)) * 35.0f;
-                    slot->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(v.z + 180.0f)) * 35.0f);
+                    player->cpuStickX = D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + 180.0f)) * 35.0f;
+                    player->cpuStickY = D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + 180.0f)) * 35.0f);
                 }
-                slot->cpuWait = 20;
+                player->cpuWait = 20;
                 return;
             }
-            stormChasers_FlatVecToPolar(stormChasers_SpotXTbl[slot->startNo * 3], stormChasers_SpotZTbl[slot->startNo * 3], obj->trans.x, obj->trans.z, &v);
-            if (((v.x < 0.0f) ? -v.x : v.x) < 30.0f) {
-                slot->state = 21;
-                obj->trans.x = stormChasers_SpotXTbl[slot->startNo * 3];
-                obj->trans.z = stormChasers_SpotZTbl[slot->startNo * 3];
+            stormChasers_FlatVecToPolar(stormChasers_SpotXTbl[player->startNo * 3], stormChasers_SpotZTbl[player->startNo * 3], obj->trans.x, obj->trans.z, &toTarget);
+            if (((toTarget.x < 0.0f) ? -toTarget.x : toTarget.x) < 30.0f) {
+                player->state = 21;
+                obj->trans.x = stormChasers_SpotXTbl[player->startNo * 3];
+                obj->trans.z = stormChasers_SpotZTbl[player->startNo * 3];
                 return;
             }
-            D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(v.z + SC_RAND6())) * 35.0f;
-            D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(v.z + SC_RAND6())) * 35.0f);
+            D_800CBB6E_main[GwPlayer[obj->work[0]].pad] = sindf(SC_WRAP(toTarget.z + SC_RAND6())) * 35.0f;
+            D_800D20A1_main[GwPlayer[obj->work[0]].pad] = -(s32)(cosdf(SC_WRAP(toTarget.z + SC_RAND6())) * 35.0f);
             break;
         case 21:
-            if (mot->speed <= 0.0f) {
-                slot->arrived = 1;
-                mot->yaw = stormChasers_StartRotTbl[slot->startNo][0];
-                slot->state = 22;
+            if (body->speed <= 0.0f) {
+                player->arrived = 1;
+                body->yaw = stormChasers_StartRotTbl[player->startNo][0];
+                player->state = 22;
             }
             break;
     }
@@ -1394,68 +1394,68 @@ void stormChasers_PlayerWalkToSpot(omObjData *obj) {
 
 // Let go of the plant and turn.
 void stormChasers_PlayerThrowPlant(omObjData *obj) {
-    s32 idx = obj->work[0];
-    StormChasersPlayer *player = &stormChasers_Players[idx];
-    StormChasersTurnView *data = obj->data;
-    StormChasersPlant *link = &stormChasers_Plants[idx];
+    s32 index = obj->work[0];
+    StormChasersPlayer *player = &stormChasers_Players[index];
+    StormChasersTurnView *body = obj->data;
+    StormChasersPlant *plant = &stormChasers_Plants[index];
 
-    if (link->wait != 0) {
+    if (plant->wait != 0) {
         HmfModelData[obj->model[0]].unk06 = 0xFF;
-        Hu3DModelAttrChange(link->obj->model[0], 0x4000, 0);
-        link->wait = 0;
+        Hu3DModelAttrChange(plant->obj->model[0], 0x4000, 0);
+        plant->wait = 0;
         stormChasers_PuffStart(obj);
     }
-    data->yaw = stormChasers_StartRotTbl[player->startNo][0];
+    body->yaw = stormChasers_StartRotTbl[player->startNo][0];
 }
 
 // Turn a player step by step until facing the front.
 void stormChasers_PlayerTurn(omObjData *obj) {
     StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
-    StormChasersTurnView *data = obj->data;
+    StormChasersTurnView *body = obj->data;
     f32 yaw;
 
-    if (data->yaw != 0.0f) {
-        if (data->yaw + stormChasers_PlantRotTbl[player->startNo][1] >= 360.0f) {
-            yaw = data->yaw + stormChasers_PlantRotTbl[player->startNo][1] - 360.0f;
+    if (body->yaw != 0.0f) {
+        if (body->yaw + stormChasers_PlantRotTbl[player->startNo][1] >= 360.0f) {
+            yaw = body->yaw + stormChasers_PlantRotTbl[player->startNo][1] - 360.0f;
         } else {
-            yaw = data->yaw + stormChasers_PlantRotTbl[player->startNo][1];
+            yaw = body->yaw + stormChasers_PlantRotTbl[player->startNo][1];
             if (yaw < 0.0f) {
                 yaw += 360.0f;
             }
         }
-        data->yaw = yaw;
+        body->yaw = yaw;
     }
 }
 
 // Play the winning or losing pose.
 void stormChasers_PlayerResultPose(omObjData *obj) {
     s32 index = obj->work[0];
-    StormChasersPlayer *slot = &stormChasers_Players[index];
-    StormChasersYawView *data = obj->data;
+    StormChasersPlayer *player = &stormChasers_Players[index];
+    StormChasersYawView *body = obj->data;
     s32 voice = D_800A178C_main[GwPlayer[index].chr][0];
 
-    if (slot->pose == 1) {
+    if (player->pose == 1) {
         MgPlayerMotionSet(obj, 13);
         CharVoicePlay(voice | 0x2F);
-        slot->pose = 2;
-    } else if (slot->pose == 0) {
+        player->pose = 2;
+    } else if (player->pose == 0) {
         MgPlayerMotionSet(obj, 14);
-        slot->pose = 2;
+        player->pose = 2;
     }
-    data->yaw = 0;
+    body->yaw = 0;
 }
 
 const char stormChasers_ItemHookName[] = "item_hook";
 
 // Run a player according to the game's state.
 void stormChasers_PlayerUpdate(omObjData *obj) {
-    StormChasersPlayer *slot = &stormChasers_Players[obj->work[0]];
-    StormChasersMotion *mot;
+    StormChasersPlayer *player = &stormChasers_Players[obj->work[0]];
+    StormChasersMotion *body;
 
-    if (slot->state == -1) {
+    if (player->state == -1) {
         return;
     }
-    mot = obj->data;
+    body = obj->data;
     switch (stormChasers_State) {
         case 0:
         case 1:
@@ -1464,10 +1464,10 @@ void stormChasers_PlayerUpdate(omObjData *obj) {
                 stormChasers_PlantHold(obj);
             }
             obj->rot.y = 0.0f;
-            mot->yaw = stormChasers_StartRotTbl[slot->startNo][0];
+            body->yaw = stormChasers_StartRotTbl[player->startNo][0];
             break;
         case 2:
-            if (slot->isCpu != 0) {
+            if (player->isCpu != 0) {
                 stormChasers_ComPadClear(obj->work[0]);
                 stormChasers_PlayerCpuStick(obj);
             }
@@ -1494,24 +1494,24 @@ void stormChasers_PlayerUpdate(omObjData *obj) {
             stormChasers_ComPadClear(obj->work[0]);
             break;
     }
-    if (slot->knockMotion == 1 && HmfModelData[obj->model[0]].unk40 >= 10.0f) {
+    if (player->knockMotion == 1 && HmfModelData[obj->model[0]].unk40 >= 10.0f) {
         Hu3DMotionAttrChange(obj->model[0], 1, 1);
-        slot->knockMotion = 2;
+        player->knockMotion = 2;
     }
-    if (slot->knockState > 0) {
-        if (slot->knockY <= 0.0f && slot->knockState == 1) {
-            mot->speed = slot->knockSpeed = obj->trans.y = 0.0f;
+    if (player->knockState > 0) {
+        if (player->knockY <= 0.0f && player->knockState == 1) {
+            body->speed = player->knockSpeed = obj->trans.y = 0.0f;
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
-            if (mot->ground & 2) {
-                slot->knockState = 0;
-                slot->knockMotion = 0;
+            if (body->ground & 2) {
+                player->knockState = 0;
+                player->knockMotion = 0;
             }
         } else {
-            mot->speed = slot->knockSpeed;
-            slot->knockY += slot->knockVelY;
-            slot->knockVelY -= slot->knockGravity;
-            obj->trans.y = slot->knockY;
-            slot->knockState = 1;
+            body->speed = player->knockSpeed;
+            player->knockY += player->knockVelY;
+            player->knockVelY -= player->knockGravity;
+            obj->trans.y = player->knockY;
+            player->knockState = 1;
         }
     }
     MgPlayerMain(obj);
@@ -1538,22 +1538,22 @@ void MgPlayerHitFlagSet(omObjData *, s32, s32);
 // Create a player in a corner and set up their computer skill.
 void stormChasers_PlayerCreate(omObjData *obj) {
     u16 chr;
-    s32 m0;
-    s32 m2;
-    s32 k1;
-    s32 k2;
-    StormChasersSetupData *data;
-    StormChasersPlayer *s;
+    s32 modelFile;
+    s32 modelFile2;
+    s32 modelAttr;
+    s32 shadowAttr;
+    StormChasersSetupData *body;
+    StormChasersPlayer *player;
 
-    k1 = 0x2B9;
-    k2 = 0xC9;
+    modelAttr = 0x2B9;
+    shadowAttr = 0xC9;
     chr = GwPlayer[obj->work[0]].chr;
-    m0 = D_800A178C_main[chr][0];
-    m2 = D_800A178C_main[chr][2];
+    modelFile = D_800A178C_main[chr][0];
+    modelFile2 = D_800A178C_main[chr][2];
     MgPhysicsInit();
-    MgPlayerCreate(obj, m0, m2, (u16)obj->work[0], k1, k2);
-    data = obj->data;
-    data->unkEC = 0;
+    MgPlayerCreate(obj, modelFile, modelFile2, (u16)obj->work[0], modelAttr, shadowAttr);
+    body = obj->data;
+    body->unkEC = 0;
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
     Hu3DModelAttrChange(obj->model[1], 0x60, 0x20);
     Hu3DModelAttrChange(obj->model[1], 0x180, 0x80);
@@ -1596,52 +1596,52 @@ void stormChasers_PlayerCreate(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[8], 1);
     MgPlayerHitFlagSet(obj, 0, 2);
     stormChasers_ComPadClear(obj->work[0]);
-    data->unk40 = 0;
+    body->unk40 = 0;
     obj->func = stormChasers_PlayerUpdate;
-    s = &stormChasers_Players[obj->work[0]];
-    s->state = 0;
-    s->isCpu = GwPlayer[obj->work[0]].stat & 1;
-    s->rain = 0;
-    s->arrived = 0;
-    s->startNo = -1;
-    s->unk10 = 0;
-    s->pose = 0;
-    s->startNo = stormChasers_StartNo;
-    s->place = 0;
-    s->knockState = 0;
-    s->knockMotion = 0;
-    s->obj = obj;
-    s->cpuWait = 0;
+    player = &stormChasers_Players[obj->work[0]];
+    player->state = 0;
+    player->isCpu = GwPlayer[obj->work[0]].stat & 1;
+    player->rain = 0;
+    player->arrived = 0;
+    player->startNo = -1;
+    player->unk10 = 0;
+    player->pose = 0;
+    player->startNo = stormChasers_StartNo;
+    player->place = 0;
+    player->knockState = 0;
+    player->knockMotion = 0;
+    player->obj = obj;
+    player->cpuWait = 0;
     switch (GwPlayer[obj->work[0]].cpu_difficulty) {
         case 0:
-            s->cpuRange = 300.0f;
-            s->cpuDelay = 5;
-            s->cpuTimer = 0;
-            s->cpuStickY = 0;
+            player->cpuRange = 300.0f;
+            player->cpuDelay = 5;
+            player->cpuTimer = 0;
+            player->cpuStickY = 0;
             break;
         case 1:
-            s->cpuRange = 200.0f;
-            s->cpuDelay = 4;
-            s->cpuTimer = 0;
-            s->cpuStickY = 0;
+            player->cpuRange = 200.0f;
+            player->cpuDelay = 4;
+            player->cpuTimer = 0;
+            player->cpuStickY = 0;
             break;
         case 2:
-            s->cpuRange = 100.0f;
-            s->cpuDelay = 3;
-            s->cpuTimer = 0;
-            s->cpuStickY = 0;
+            player->cpuRange = 100.0f;
+            player->cpuDelay = 3;
+            player->cpuTimer = 0;
+            player->cpuStickY = 0;
             break;
         case 3:
-            s->cpuRange = 70.0f;
-            s->cpuDelay = 2;
-            s->cpuTimer = 0;
-            s->cpuStickY = 0;
+            player->cpuRange = 70.0f;
+            player->cpuDelay = 2;
+            player->cpuTimer = 0;
+            player->cpuStickY = 0;
             break;
         default:
-            s->cpuStickY = 0;
+            player->cpuStickY = 0;
             break;
     }
-    s->cpuStickX = 0;
+    player->cpuStickX = 0;
 }
 
 // Add the four players.
@@ -1690,16 +1690,16 @@ void stormChasers_MainLeaveWait(omObjData *obj) {
 // After a short wait, play the winner or draw music.
 void stormChasers_MainResult(omObjData *obj) {
     s32 i;
-    StormChasersPlayer *slots;
+    StormChasersPlayer *players;
 
     if (stormChasers_WaitTime > 0) {
         stormChasers_WaitTime--;
         return;
     }
     i = 0;
-    slots = stormChasers_Players;
+    players = stormChasers_Players;
     for (; i < 4; i++) {
-        if (slots[i].state != -1 && slots[i].place == 0) {
+        if (players[i].state != -1 && players[i].place == 0) {
             break;
         }
     }
@@ -1726,10 +1726,10 @@ void stormChasers_MainResultDelay(omObjData *obj) {
 // Wait for every plant to finish growing.
 void stormChasers_MainGrowWait(omObjData *obj) {
     s32 i = 0;
-    StormChasersPlant *slots = stormChasers_Plants;
+    StormChasersPlant *plants = stormChasers_Plants;
 
     for (; i < 4; i++) {
-        if (slots[i].state != -1 && slots[i].done != 2) {
+        if (plants[i].state != -1 && plants[i].done != 2) {
             break;
         }
     }
@@ -1743,7 +1743,7 @@ void stormChasers_MainGrowWait(omObjData *obj) {
 // Rank the players by rain caught and store each place in bonusCoin.
 void stormChasers_PlacesSet(void) {
     s32 rank[4][3];
-    StormChasersPlayer *slot;
+    StormChasersPlayer *player;
     s32 i;
     s32 j;
 
@@ -1753,30 +1753,30 @@ void stormChasers_PlacesSet(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        slot = &stormChasers_Players[i];
-        if (slot->state == -1) {
+        player = &stormChasers_Players[i];
+        if (player->state == -1) {
             continue;
         }
         if (i == 0) {
             rank[0][0] = 0;
-            rank[0][1] = slot->rain;
+            rank[0][1] = player->rain;
             rank[0][2] = 0;
         } else {
             for (j = i - 1; j >= 0; j--) {
-                if (slot->rain > rank[j][1]) {
+                if (player->rain > rank[j][1]) {
                     rank[j + 1][0] = rank[j][0];
                     rank[j + 1][1] = rank[j][1];
                     rank[j + 1][2] = rank[j][2] + 1;
                     rank[j][0] = i;
-                    rank[j][1] = slot->rain;
-                } else if (slot->rain < rank[j][1]) {
+                    rank[j][1] = player->rain;
+                } else if (player->rain < rank[j][1]) {
                     rank[j + 1][0] = i;
-                    rank[j + 1][1] = slot->rain;
+                    rank[j + 1][1] = player->rain;
                     rank[j + 1][2] = rank[j][2] + 1;
                     break;
                 } else if (rank[j][1] == 0) {
                     rank[j + 1][0] = i;
-                    rank[j + 1][1] = slot->rain;
+                    rank[j + 1][1] = player->rain;
                     rank[j + 1][2] = rank[j][2];
                     break;
                 } else if (rand8() & 1) {
@@ -1784,10 +1784,10 @@ void stormChasers_PlacesSet(void) {
                     rank[j + 1][1] = rank[j][1];
                     rank[j + 1][2] = rank[j][2] + 1;
                     rank[j][0] = i;
-                    rank[j][1] = slot->rain;
+                    rank[j][1] = player->rain;
                 } else {
                     rank[j + 1][0] = i;
-                    rank[j + 1][1] = slot->rain;
+                    rank[j + 1][1] = player->rain;
                     rank[j + 1][2] = rank[j][2] + 1;
                     break;
                 }
@@ -1796,10 +1796,10 @@ void stormChasers_PlacesSet(void) {
     }
     for (i = 0; i < 4; i++) {
         GwPlayer[rank[i][0]].bonusCoin = rank[i][2];
-        slot = &stormChasers_Players[rank[i][0]];
-        slot->place = rank[i][2];
+        player = &stormChasers_Players[rank[i][0]];
+        player->place = rank[i][2];
         if (rank[i][2] == 0) {
-            slot->pose = 1;
+            player->pose = 1;
         }
     }
 }
@@ -1808,22 +1808,22 @@ void stormChasers_PlacesSet(void);
 
 // Set the places, or last place for all if nobody caught any rain.
 void stormChasers_ResultSet(void) {
-    StormChasersPlayer *slot;
+    StormChasersPlayer *player;
     s32 i;
-    s32 done;
+    s32 dryCount;
 
-    for (i = 0, done = 0; i < 4; i++) {
-        slot = &stormChasers_Players[i];
-        if (slot->state != -1) {
-            done += (slot->rain == 0);
+    for (i = 0, dryCount = 0; i < 4; i++) {
+        player = &stormChasers_Players[i];
+        if (player->state != -1) {
+            dryCount += (player->rain == 0);
         }
     }
-    if (done >= 4) {
+    if (dryCount >= 4) {
         for (i = 0; i < 4; i++) {
-            slot = &stormChasers_Players[i];
-            if (slot->state != -1) {
+            player = &stormChasers_Players[i];
+            if (player->state != -1) {
                 GwPlayer[i].bonusCoin = 3;
-                slot->place = 3;
+                player->place = 3;
                 stormChasers_HasWinner = 0;
             }
         }
@@ -1836,10 +1836,10 @@ void stormChasers_ResultSet(void) {
 // Wait for every plant to land, then set the result.
 void stormChasers_MainThrowWait(omObjData *obj) {
     s32 i = 0;
-    StormChasersPlant *slots = stormChasers_Plants;
+    StormChasersPlant *plants = stormChasers_Plants;
 
     for (; i < 4; i++) {
-        if (slots[i].state != -1 && slots[i].done != 1) {
+        if (plants[i].state != -1 && plants[i].done != 1) {
             break;
         }
     }

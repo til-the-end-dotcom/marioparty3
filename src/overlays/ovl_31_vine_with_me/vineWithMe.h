@@ -48,7 +48,7 @@ typedef struct {
 
 // Required to align BSS.
 typedef struct {
-    s16 unk00[17];
+    s16 sprites[17];
     u8 plantSide[8];
 } VineWithMeSprites;
 

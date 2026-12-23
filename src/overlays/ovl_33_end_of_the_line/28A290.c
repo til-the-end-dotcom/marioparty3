@@ -47,17 +47,17 @@ void endOfTheLine_OverlayMain(void) {
         obj->work[0] = i;
     }
     endOfTheLine_SpriteFileBack = espFileLoad(0x54001A);
-    endOfTheLine_SpriteFileClockA = espFileLoad(0x540018);
-    endOfTheLine_SpriteFileClockB = espFileLoad(0x540019);
-    endOfTheLine_SpriteFileForkFade = espFileLoad(0x540013);
-    endOfTheLine_SpriteFileWrongWay = espFileLoad(0x54001B);
-    endOfTheLine_ArrowOffFiles.left = espFileLoad(0x540015);
-    endOfTheLine_ArrowOffFiles.right = espFileLoad(0x540014);
-    endOfTheLine_ArrowOnFiles.left = espFileLoad(0x540017);
-    endOfTheLine_ArrowOnFiles.right = espFileLoad(0x540016);
+    endOfTheLine_SpriteFileWhite = espFileLoad(0x540018);
+    endOfTheLine_SpriteFileBlack = espFileLoad(0x540019);
+    endOfTheLine_SpriteFileGoal = espFileLoad(0x540013);
+    endOfTheLine_SpriteFileDraw = espFileLoad(0x54001B);
+    endOfTheLine_ArrowPickedFiles.right = espFileLoad(0x540015);
+    endOfTheLine_ArrowPickedFiles.left = espFileLoad(0x540014);
+    endOfTheLine_ArrowOtherFiles.right = espFileLoad(0x540017);
+    endOfTheLine_ArrowOtherFiles.left = espFileLoad(0x540016);
     endOfTheLine_SpriteFileDivider = espFileLoad(0x38001F);
     endOfTheLine_CreateSmoke();
-    endOfTheLine_CreateStopEffects();
+    endOfTheLine_CreateStopPuffs();
     MgFlowInit(endOfTheLine_FlowData);
 }
 
@@ -169,10 +169,10 @@ void endOfTheLine_UpdateJudge(omObjData *obj) {
             if ((next & 0xF) == 4) {
                 if (endOfTheLine_DrawF == 0) {
                     if (next & 0x10) {
-                        endOfTheLine_EndForkFade((EotlFadeOwner *)work);
+                        endOfTheLine_EndBlackFade((EotlFadeOwner *)work);
                     }
                     if (endOfTheLine_SceneRequest[i] & 0x20) {
-                        endOfTheLine_EndResultFade(endOfTheLine_Carts[i]->data);
+                        endOfTheLine_EndWhiteFade(endOfTheLine_Carts[i]->data);
                     }
                     endOfTheLine_SetScene(endOfTheLine_StageObj, endOfTheLine_Carts[i], endOfTheLine_SceneRequest[i] & 0xF);
                     work->step = 7;
@@ -182,10 +182,10 @@ void endOfTheLine_UpdateJudge(omObjData *obj) {
                     work->cameraObj->func = endOfTheLine_UpdateCameraWinner;
                 } else {
                     if (endOfTheLine_SceneRequest[i] & 0x10) {
-                        endOfTheLine_EndForkFade(endOfTheLine_Carts[i]->data);
+                        endOfTheLine_EndBlackFade(endOfTheLine_Carts[i]->data);
                     }
                     if (endOfTheLine_SceneRequest[i] & 0x20) {
-                        endOfTheLine_EndResultFade(endOfTheLine_Carts[i]->data);
+                        endOfTheLine_EndWhiteFade(endOfTheLine_Carts[i]->data);
                     }
                     endOfTheLine_SetScene(endOfTheLine_StageObj, endOfTheLine_Carts[i], 6);
                     work->step = 7;
@@ -204,10 +204,10 @@ void endOfTheLine_UpdateJudge(omObjData *obj) {
                 }
             } else {
                 if (endOfTheLine_SceneRequest[i] & 0x10) {
-                    endOfTheLine_EndForkFade(endOfTheLine_Carts[i]->data);
+                    endOfTheLine_EndBlackFade(endOfTheLine_Carts[i]->data);
                 }
                 if (endOfTheLine_SceneRequest[i] & 0x20) {
-                    endOfTheLine_EndResultFade(endOfTheLine_Carts[i]->data);
+                    endOfTheLine_EndWhiteFade(endOfTheLine_Carts[i]->data);
                 }
                 endOfTheLine_SetScene(endOfTheLine_StageObj, endOfTheLine_Carts[i], endOfTheLine_SceneRequest[i] & 0xF);
                 if (endOfTheLine_SceneRequest[i] & 0x40) {
@@ -277,28 +277,28 @@ void endOfTheLine_InitStage(omObjData *obj) {
             Hu3DModelCameraSet(obj->model[i * 3 + 6 + j], endOfTheLine_ViewMasks[i]);
         }
         work->backSpr[i] = InitEspriteSlot(endOfTheLine_SpriteFileBack, 0, 0);
-        work->backSpr[i + 2] = InitEspriteSlot(endOfTheLine_SpriteFileClockB, 0, 0);
-        work->backSpr[i + 4] = InitEspriteSlot(endOfTheLine_SpriteFileClockA, 0, 0);
-        work->wipeSpr[i] = InitEspriteSlot(endOfTheLine_SpriteFileForkFade, 0, 0);
-        work->resultSpr[i] = InitEspriteSlot(endOfTheLine_SpriteFileWrongWay, 0, 0);
+        work->backSpr[i + 2] = InitEspriteSlot(endOfTheLine_SpriteFileBlack, 0, 0);
+        work->backSpr[i + 4] = InitEspriteSlot(endOfTheLine_SpriteFileWhite, 0, 0);
+        work->goalSpr[i] = InitEspriteSlot(endOfTheLine_SpriteFileGoal, 0, 0);
+        work->drawSpr[i] = InitEspriteSlot(endOfTheLine_SpriteFileDraw, 0, 0);
         espPosSet(work->backSpr[i], i * 160 + 80, 120);
         espPosSet(work->backSpr[i + 2], i * 160 + 80, 120);
         espPosSet(work->backSpr[i + 4], i * 160 + 80, 120);
-        espPosSet(work->resultSpr[i], i * 160 + 80, 120);
+        espPosSet(work->drawSpr[i], i * 160 + 80, 120);
         espDispOff(work->backSpr[i]);
         espDispOff(work->backSpr[i + 2]);
         espDispOff(work->backSpr[i + 4]);
-        espDispOff(work->wipeSpr[i]);
-        espDispOff(work->resultSpr[i]);
+        espDispOff(work->goalSpr[i]);
+        espDispOff(work->drawSpr[i]);
         espAttrSet(work->backSpr[i], 0x4000);
-        espAttrSet(work->wipeSpr[i], 0x4008);
-        espAttrSet(work->resultSpr[i], 0x4008);
+        espAttrSet(work->goalSpr[i], 0x4008);
+        espAttrSet(work->drawSpr[i], 0x4008);
         espPriSet(work->backSpr[i + 2], 0x80C8);
         espPriSet(work->backSpr[i + 4], 0x8190);
     }
-    work->resultSpr[2] = InitEspriteSlot(endOfTheLine_SpriteFileDivider, 0, 0);
-    espPosSet(work->resultSpr[2], 160, 120);
-    espPriSet(work->resultSpr[2], 0x8064);
+    work->drawSpr[2] = InitEspriteSlot(endOfTheLine_SpriteFileDivider, 0, 0);
+    espPosSet(work->drawSpr[2], 160, 120);
+    espPriSet(work->drawSpr[2], 0x8064);
     for (i = 0; i < 3; i++) {
         endOfTheLine_CorrectChoices[i] = rand8() < 128;
     }
@@ -527,11 +527,11 @@ void endOfTheLine_SetScene(omObjData *stage, omObjData *cart, s16 scene) {
             Hu3DModelPosSet(cart->model[4], work->cartPos.x - sindf(work->cartRot.y) * 20.0f, work->cartPos.y + 100.0f,
                             work->cartPos.z - cosdf(work->cartRot.y) * 20.0f);
             Hu3DModelAttrChange(cart->model[4], 4, 0);
-            espDispOn(main->wipeSpr[idx]);
+            espDispOn(main->goalSpr[idx]);
             if (idx == 0) {
-                espPosSet(main->wipeSpr[0], 0, 120);
+                espPosSet(main->goalSpr[0], 0, 120);
             } else {
-                espPosSet(main->wipeSpr[idx], 320, 120);
+                espPosSet(main->goalSpr[idx], 320, 120);
             }
             work->rideSeVol = 0x48;
             if (work->rideSe != -1) {
@@ -592,11 +592,11 @@ void endOfTheLine_SetScene(omObjData *stage, omObjData *cart, s16 scene) {
             Hu3DModelPosSet(cart->model[4], work->cartPos.x - sindf(work->cartRot.y) * 20.0f, work->cartPos.y + 100.0f,
                             work->cartPos.z - cosdf(work->cartRot.y) * 20.0f);
             Hu3DModelAttrChange(cart->model[4], 4, 0);
-            espDispOn(main->resultSpr[idx]);
+            espDispOn(main->drawSpr[idx]);
             if (idx == 0) {
-                espPosSet(main->wipeSpr[0], 0, 120);
+                espPosSet(main->goalSpr[0], 0, 120);
             } else {
-                espPosSet(main->wipeSpr[idx], 320, 120);
+                espPosSet(main->goalSpr[idx], 320, 120);
             }
             break;
     }
@@ -739,18 +739,18 @@ void endOfTheLine_InitCart(omObjData *obj) {
     work->creakTimer = 20;
     work->seFadeDelay = 0;
     work->rideSe = -1;
-    work->arrowOffSpr[0] = InitEspriteSlot(endOfTheLine_ArrowOffFiles.left, 0, 0);
-    work->arrowOffSpr[1] = InitEspriteSlot(endOfTheLine_ArrowOffFiles.right, 0, 0);
-    work->arrowOnSpr[0] = InitEspriteSlot(endOfTheLine_ArrowOnFiles.left, 0, 0);
-    work->arrowOnSpr[1] = InitEspriteSlot(endOfTheLine_ArrowOnFiles.right, 0, 0);
-    espTPLvlSet(work->arrowOffSpr[0], 220);
-    espTPLvlSet(work->arrowOffSpr[1], 220);
-    espTPLvlSet(work->arrowOnSpr[0], 220);
-    espTPLvlSet(work->arrowOnSpr[1], 220);
-    espDispOff(work->arrowOffSpr[0]);
-    espDispOff(work->arrowOffSpr[1]);
-    espDispOff(work->arrowOnSpr[0]);
-    espDispOff(work->arrowOnSpr[1]);
+    work->pickedArrowSpr[0] = InitEspriteSlot(endOfTheLine_ArrowPickedFiles.right, 0, 0);
+    work->pickedArrowSpr[1] = InitEspriteSlot(endOfTheLine_ArrowPickedFiles.left, 0, 0);
+    work->otherArrowSpr[0] = InitEspriteSlot(endOfTheLine_ArrowOtherFiles.right, 0, 0);
+    work->otherArrowSpr[1] = InitEspriteSlot(endOfTheLine_ArrowOtherFiles.left, 0, 0);
+    espTPLvlSet(work->pickedArrowSpr[0], 220);
+    espTPLvlSet(work->pickedArrowSpr[1], 220);
+    espTPLvlSet(work->otherArrowSpr[0], 220);
+    espTPLvlSet(work->otherArrowSpr[1], 220);
+    espDispOff(work->pickedArrowSpr[0]);
+    espDispOff(work->pickedArrowSpr[1]);
+    espDispOff(work->otherArrowSpr[0]);
+    espDispOff(work->otherArrowSpr[1]);
     for (i = 0; i < 3; i++) {
         work->choiceMemory[i] = -1;
     }
@@ -1016,10 +1016,10 @@ void endOfTheLine_UpdateCart(omObjData *obj) {
             }
         }
         work->forkChoice = work->choice;
-        espDispOff(work->arrowOffSpr[0]);
-        espDispOff(work->arrowOffSpr[1]);
-        espDispOff(work->arrowOnSpr[0]);
-        espDispOff(work->arrowOnSpr[1]);
+        espDispOff(work->pickedArrowSpr[0]);
+        espDispOff(work->pickedArrowSpr[1]);
+        espDispOff(work->otherArrowSpr[0]);
+        espDispOff(work->otherArrowSpr[1]);
         if (work->anim == 0) {
             Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[10]].unk02, 0, 6, 0);
             work->anim = 1;
@@ -1035,24 +1035,24 @@ void endOfTheLine_UpdateCart(omObjData *obj) {
             if (work->prevChoice != work->choice) {
                 HuAudFXPlay(endOfTheLine_ForkSounds[work->playerNo][0]);
             }
-            espDispOn(work->arrowOffSpr[work->choice]);
+            espDispOn(work->pickedArrowSpr[work->choice]);
             sx = sindf(work->arrowAngle) * 0.15f + 0.85f;
-            espScaleSet(work->arrowOffSpr[work->choice], sx, sindf(work->arrowAngle) * 0.15f + 0.85f);
-            espPosSet(work->arrowOffSpr[work->choice], endOfTheLine_ArrowX[work->choice] + work->playerNo * 160, 80);
-            espDispOff(work->arrowOnSpr[work->choice]);
-            espDispOff(work->arrowOffSpr[work->choice ^ 1]);
-            espDispOn(work->arrowOnSpr[work->choice ^ 1]);
-            espPosSet(work->arrowOnSpr[work->choice ^ 1], endOfTheLine_ArrowX[work->choice ^ 1] + work->playerNo * 160, 80);
-            espScaleSet(work->arrowOnSpr[work->choice ^ 1], 0.7f, 0.7f);
+            espScaleSet(work->pickedArrowSpr[work->choice], sx, sindf(work->arrowAngle) * 0.15f + 0.85f);
+            espPosSet(work->pickedArrowSpr[work->choice], endOfTheLine_ArrowX[work->choice] + work->playerNo * 160, 80);
+            espDispOff(work->otherArrowSpr[work->choice]);
+            espDispOff(work->pickedArrowSpr[work->choice ^ 1]);
+            espDispOn(work->otherArrowSpr[work->choice ^ 1]);
+            espPosSet(work->otherArrowSpr[work->choice ^ 1], endOfTheLine_ArrowX[work->choice ^ 1] + work->playerNo * 160, 80);
+            espScaleSet(work->otherArrowSpr[work->choice ^ 1], 0.7f, 0.7f);
             work->arrowAngle += 30.0f;
             if (work->arrowAngle >= 360.0f) {
                 work->arrowAngle -= 360.0f;
             }
         } else {
-            espDispOff(work->arrowOffSpr[work->choice]);
-            espDispOff(work->arrowOffSpr[work->choice ^ 1]);
-            espDispOff(work->arrowOnSpr[work->choice]);
-            espDispOff(work->arrowOnSpr[work->choice ^ 1]);
+            espDispOff(work->pickedArrowSpr[work->choice]);
+            espDispOff(work->pickedArrowSpr[work->choice ^ 1]);
+            espDispOff(work->otherArrowSpr[work->choice]);
+            espDispOff(work->otherArrowSpr[work->choice ^ 1]);
         }
     }
     work->prevChoice = work->choice;
@@ -1063,7 +1063,7 @@ void endOfTheLine_UpdateCart(omObjData *obj) {
         work->cameraObj->work[1] = 0;
     }
     if (obj->trans.z < -4600.0f) {
-        endOfTheLine_StartForkFade(obj, 10);
+        endOfTheLine_StartBlackFade(obj, 10);
         if (work->rideSe != -1) {
             HuSndSeFxMixSet(work->rideSe, 60);
         }
@@ -1145,13 +1145,13 @@ void endOfTheLine_UpdateFork(omObjData *obj) {
     obj->trans.x += dx;
     obj->trans.z = dz + obj->trans.z;
     if (obj->trans.z < -650.0f) {
-        endOfTheLine_StartResultFade(obj, 6);
-        if (endOfTheLine_WinnerViewF == 0 && work->missSePlayedF == 0) {
-            if (work->missSeTimer == 0) {
+        endOfTheLine_StartWhiteFade(obj, 6);
+        if (endOfTheLine_WinnerViewF == 0 && work->fadeSePlayedF == 0) {
+            if (work->fadeSeTimer == 0) {
                 HuAudFXPlay(endOfTheLine_CartSounds[work->playerNo][8]);
-                work->missSePlayedF = 1;
+                work->fadeSePlayedF = 1;
             } else {
-                work->missSeTimer--;
+                work->fadeSeTimer--;
             }
         }
     }
@@ -1226,7 +1226,7 @@ void endOfTheLine_UpdateWrongWay(omObjData *obj) {
     Hu3DModelRotSet(obj->model[2], work->slope, work->cartRot.y, 0.0f);
     work->speed *= 0.99f;
     if (obj->trans.z > 200.0f) {
-        endOfTheLine_StartResultFade(obj, 8);
+        endOfTheLine_StartWhiteFade(obj, 8);
     }
     if (work->fadeObj != NULL && work->fadeObj->work[1] == 0) {
         work->lap = 0;
@@ -1275,7 +1275,7 @@ void endOfTheLine_UpdateStopping(omObjData *obj) {
                 HuAudFXStop(work->rideSe);
                 work->rideSe = -1;
             }
-            endOfTheLine_ShowStopEffect(obj);
+            endOfTheLine_ShowStopPuff(obj);
             if (endOfTheLine_DrawF == 0) {
                 Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
                 work->step = 8;
@@ -1319,26 +1319,26 @@ void endOfTheLine_SetDrawPose(omObjData *obj) {
     MgFlowStateSet(4);
 }
 
-// Starts fading a view out at the fork.
-void endOfTheLine_StartForkFade(omObjData *obj, s32 speed) {
+// Starts fading a view to black, at the end of the ride up to a fork.
+void endOfTheLine_StartBlackFade(omObjData *obj, s32 speed) {
     EotlFadeView *fade = obj->data;
     EotlFadeSprites *data;
 
     if (fade->fadeObj == NULL) {
-        fade->fadeObj = omAddObj(0x28, 0, 0, -1, endOfTheLine_UpdateForkFade);
+        fade->fadeObj = omAddObj(0x28, 0, 0, -1, endOfTheLine_UpdateBlackFade);
         fade->fadeObj->work[0] = fade->playerNo;
         fade->fadeObj->work[1] = 1;
         fade->fadeObj->work[2] = 0;
         fade->fadeObj->work[3] = speed;
         data = endOfTheLine_StageObj->data;
-        espDispOn(data->wipeSpr[fade->playerNo]);
-        espTPLvlSet(data->wipeSpr[fade->playerNo], (s16)fade->fadeObj->work[2]);
-        espPosSet(data->wipeSpr[fade->playerNo], endOfTheLine_ViewSpriteX[fade->playerNo] + endOfTheLine_SplitX, 120);
+        espDispOn(data->blackSpr[fade->playerNo]);
+        espTPLvlSet(data->blackSpr[fade->playerNo], (s16)fade->fadeObj->work[2]);
+        espPosSet(data->blackSpr[fade->playerNo], endOfTheLine_ViewSpriteX[fade->playerNo] + endOfTheLine_SplitX, 120);
     }
 }
 
-// Raises the opacity of the fork fade sprite.
-void endOfTheLine_UpdateForkFade(omObjData *obj) {
+// Raises the opacity of the black fade.
+void endOfTheLine_UpdateBlackFade(omObjData *obj) {
     EotlFadeSprites *data = endOfTheLine_StageObj->data;
 
     obj->work[2] += obj->work[3];
@@ -1346,40 +1346,41 @@ void endOfTheLine_UpdateForkFade(omObjData *obj) {
         obj->work[2] = 255;
         obj->work[1] = 0;
     }
-    espTPLvlSet(data->wipeSpr[obj->work[0]], (s16)obj->work[2]);
+    espTPLvlSet(data->blackSpr[obj->work[0]], (s16)obj->work[2]);
 }
 
-// Hides the fork fade sprite and deletes its object.
-void endOfTheLine_EndForkFade(EotlFadeOwner *args) {
+// Hides the black fade and deletes its object.
+void endOfTheLine_EndBlackFade(EotlFadeOwner *args) {
     EotlSpriteView *work = endOfTheLine_StageObj->data;
 
-    espDispOff(work->clockSpr[args->playerNo]);
+    espDispOff(work->blackSpr[args->playerNo]);
     omDelObj(args->fadeObj);
     args->fadeObj = NULL;
 }
 
-// Starts fading in the wrong way picture and times its sound.
-void endOfTheLine_StartResultFade(omObjData *obj, s32 speed) {
+// Starts fading a view to white (past the fork and at the end of the wrong way slope) and sets the
+// timer of the sound that UpdateFork plays.
+void endOfTheLine_StartWhiteFade(omObjData *obj, s32 speed) {
     EotlFadeView *fade = obj->data;
     EotlFadeSprites *data;
 
     if (fade->fadeObj == NULL) {
-        fade->fadeObj = omAddObj(0x28, 0, 0, -1, endOfTheLine_UpdateResultFade);
+        fade->fadeObj = omAddObj(0x28, 0, 0, -1, endOfTheLine_UpdateWhiteFade);
         fade->fadeObj->work[0] = fade->playerNo;
         fade->fadeObj->work[1] = 1;
         fade->fadeObj->work[2] = 0;
         fade->fadeObj->work[3] = speed;
-        fade->missSeTimer = 15;
-        fade->missSePlayedF = 0;
+        fade->fadeSeTimer = 15;
+        fade->fadeSePlayedF = 0;
         data = endOfTheLine_StageObj->data;
-        espDispOn(data->resultSpr[fade->playerNo]);
-        espTPLvlSet(data->resultSpr[fade->playerNo], (s16)fade->fadeObj->work[2]);
-        espPosSet(data->resultSpr[fade->playerNo], endOfTheLine_ViewSpriteX[fade->playerNo] + endOfTheLine_SplitX, 120);
+        espDispOn(data->whiteSpr[fade->playerNo]);
+        espTPLvlSet(data->whiteSpr[fade->playerNo], (s16)fade->fadeObj->work[2]);
+        espPosSet(data->whiteSpr[fade->playerNo], endOfTheLine_ViewSpriteX[fade->playerNo] + endOfTheLine_SplitX, 120);
     }
 }
 
-// Raises the opacity of the wrong way picture.
-void endOfTheLine_UpdateResultFade(omObjData *obj) {
+// Raises the opacity of the white fade.
+void endOfTheLine_UpdateWhiteFade(omObjData *obj) {
     EotlFadeSprites *data = endOfTheLine_StageObj->data;
 
     obj->work[2] += obj->work[3];
@@ -1387,14 +1388,14 @@ void endOfTheLine_UpdateResultFade(omObjData *obj) {
         obj->work[2] = 255;
         obj->work[1] = 0;
     }
-    espTPLvlSet(data->resultSpr[obj->work[0]], (s16)obj->work[2]);
+    espTPLvlSet(data->whiteSpr[obj->work[0]], (s16)obj->work[2]);
 }
 
-// Hides the wrong way picture and deletes its object.
-void endOfTheLine_EndResultFade(EotlFadeOwner *args) {
+// Hides the white fade and deletes its object.
+void endOfTheLine_EndWhiteFade(EotlFadeOwner *args) {
     EotlSpriteView *work = endOfTheLine_StageObj->data;
 
-    espDispOff(work->resultSpr[args->playerNo]);
+    espDispOff(work->whiteSpr[args->playerNo]);
     omDelObj(args->fadeObj);
     args->fadeObj = NULL;
 }
@@ -1561,7 +1562,7 @@ void endOfTheLine_UpdateCameraOpening(omObjData *obj) {
     endOfTheLine_CameraEyes[index].z = endOfTheLine_CameraTargets[index].z - 1000.0f;
 }
 
-// Camera above the flung rider.
+// Camera above the cart while its rider comes down.
 void endOfTheLine_UpdateCameraFlung(omObjData *obj) {
     omObjData *parent = (omObjData *)obj->work[0];
     EotlCameraView *work = parent->data;
@@ -1672,9 +1673,9 @@ void endOfTheLine_UpdateCameraWinner(omObjData *obj) {
                 endOfTheLine_SplitX = 320.0f;
                 obj->work[2] = 1;
             }
-            espPosSet(main->wipeSpr[idx], endOfTheLine_SplitX - 160.0f, 120);
-            espPosSet(main->wipeSpr[1], endOfTheLine_SplitX + 160.0f, 120);
-            espPosSet(main->resultSpr[2], endOfTheLine_SplitX, 120);
+            espPosSet(main->goalSpr[idx], endOfTheLine_SplitX - 160.0f, 120);
+            espPosSet(main->goalSpr[1], endOfTheLine_SplitX + 160.0f, 120);
+            espPosSet(main->drawSpr[2], endOfTheLine_SplitX, 120);
             espPosSet(main->backSpr[other->playerNo + 4], endOfTheLine_ViewSpriteX[other->playerNo] + endOfTheLine_SplitX, 120);
             espPosSet(main->backSpr[other->playerNo + 2], endOfTheLine_ViewSpriteX[other->playerNo] + endOfTheLine_SplitX, 120);
             espPosSet(main->backSpr[other->playerNo], endOfTheLine_ViewSpriteX[other->playerNo] + endOfTheLine_SplitX, 120);
@@ -1689,9 +1690,9 @@ void endOfTheLine_UpdateCameraWinner(omObjData *obj) {
                 endOfTheLine_SplitX = 0.0f;
                 obj->work[2] = 1;
             }
-            espPosSet(main->wipeSpr[idx], endOfTheLine_SplitX + 160.0f, 120);
-            espPosSet(main->wipeSpr[0], endOfTheLine_SplitX - 160.0f, 120);
-            espPosSet(main->resultSpr[2], endOfTheLine_SplitX, 120);
+            espPosSet(main->goalSpr[idx], endOfTheLine_SplitX + 160.0f, 120);
+            espPosSet(main->goalSpr[0], endOfTheLine_SplitX - 160.0f, 120);
+            espPosSet(main->drawSpr[2], endOfTheLine_SplitX, 120);
             espPosSet(main->backSpr[other->playerNo + 4], endOfTheLine_ViewSpriteX[other->playerNo] + endOfTheLine_SplitX, 120);
             espPosSet(main->backSpr[other->playerNo + 2], endOfTheLine_ViewSpriteX[other->playerNo] + endOfTheLine_SplitX, 120);
             espPosSet(main->backSpr[other->playerNo], endOfTheLine_ViewSpriteX[other->playerNo] + endOfTheLine_SplitX, 120);
@@ -1709,7 +1710,7 @@ void endOfTheLine_UpdateCameraWinner(omObjData *obj) {
     endOfTheLine_CameraEyes[idx].x = 1660.0f;
     endOfTheLine_CameraEyes[idx].y = 1030.0f;
     endOfTheLine_CameraEyes[idx].z = 810.0f;
-    espScaleSet(main->wipeSpr[idx], 1.0f, 1.0f);
+    espScaleSet(main->goalSpr[idx], 1.0f, 1.0f);
     Hu3DCamSetPerspective(idx, 33.0f, 80.0f, 20000.0f);
 }
 
@@ -1729,7 +1730,7 @@ void endOfTheLine_UpdateCameraZoomIn(omObjData *obj) {
     endOfTheLine_CameraEyes[idx].x = endOfTheLine_WinnerZoom * 1660.0f;
     endOfTheLine_CameraEyes[idx].y = endOfTheLine_WinnerZoom * 1030.0f;
     endOfTheLine_CameraEyes[idx].z = endOfTheLine_WinnerZoom * 810.0f;
-    espScaleSet(main->wipeSpr[idx], 1.0f - endOfTheLine_WinnerZoom + 1.0f, 1.0f - endOfTheLine_WinnerZoom + 1.0f);
+    espScaleSet(main->goalSpr[idx], 1.0f - endOfTheLine_WinnerZoom + 1.0f, 1.0f - endOfTheLine_WinnerZoom + 1.0f);
 }
 
 // Sets the finish camera.
@@ -1745,7 +1746,7 @@ void endOfTheLine_SetCameraFinish(omObjData *obj) {
     endOfTheLine_CameraEyes[idx].x = 1660.0f;
     endOfTheLine_CameraEyes[idx].y = 1030.0f;
     endOfTheLine_CameraEyes[idx].z = 810.0f;
-    espScaleSet(main->wipeSpr[idx], 1.0f, 1.0f);
+    espScaleSet(main->goalSpr[idx], 1.0f, 1.0f);
     Hu3DCamSetPerspective(idx, 33.0f, 80.0f, 20000.0f);
     obj->work[2] = 1;
 }
@@ -1795,30 +1796,30 @@ void endOfTheLine_UpdateStreaks(u16 type, omObjData *obj, f32 x, f32 y, f32 z) {
     }
 }
 
-// Creates the two crash effects.
-void endOfTheLine_CreateStopEffects(void) {
+// Creates the two steam puffs shown as the carts stop.
+void endOfTheLine_CreateStopPuffs(void) {
     omObjData *obj;
     s32 i;
 
     for (i = 0; i < 2; i++) {
         obj = omAddObj(0x28, 1, 0, -1, NULL);
-        endOfTheLine_StopEffects[i] = obj;
+        endOfTheLine_StopPuffs[i] = obj;
         obj->model[0] = ModelRead3(0x540012, 0xA8D);
     }
 }
 
-// Shows the crash effect beside a stopping cart.
-void endOfTheLine_ShowStopEffect(omObjData *obj) {
+// Shows the steam puff beside a cart that has stopped.
+void endOfTheLine_ShowStopPuff(omObjData *obj) {
     u16 idx = *(u16 *)obj->data;
 
-    omSetTra(endOfTheLine_StopEffects[idx], obj->trans.x + 150.0f, obj->trans.y + 50.0f, obj->trans.z + 100.0f);
-    omSetSca(endOfTheLine_StopEffects[idx], 3.0f, 3.0f, 3.0f);
-    Hu3DModelAttrChange(endOfTheLine_StopEffects[idx]->model[0], 4, 0);
-    Hu3DModelCameraSet(endOfTheLine_StopEffects[idx]->model[0], endOfTheLine_ViewMasks[idx]);
-    Hu3DMotionAttrChange(endOfTheLine_StopEffects[idx]->model[0], 2, 2);
-    endOfTheLine_StopEffects[idx]->func = (void (*)(omObjData *))endOfTheLine_StopEffectIdle;
+    omSetTra(endOfTheLine_StopPuffs[idx], obj->trans.x + 150.0f, obj->trans.y + 50.0f, obj->trans.z + 100.0f);
+    omSetSca(endOfTheLine_StopPuffs[idx], 3.0f, 3.0f, 3.0f);
+    Hu3DModelAttrChange(endOfTheLine_StopPuffs[idx]->model[0], 4, 0);
+    Hu3DModelCameraSet(endOfTheLine_StopPuffs[idx]->model[0], endOfTheLine_ViewMasks[idx]);
+    Hu3DMotionAttrChange(endOfTheLine_StopPuffs[idx]->model[0], 2, 2);
+    endOfTheLine_StopPuffs[idx]->func = (void (*)(omObjData *))endOfTheLine_StopPuffIdle;
 }
 
 // Does nothing.
-void endOfTheLine_StopEffectIdle(void) {
+void endOfTheLine_StopPuffIdle(void) {
 }

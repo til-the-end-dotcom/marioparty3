@@ -7,7 +7,7 @@
 // The team picks left or right with the control stick before the fork, and the choice is
 // checked against the correct one, which is random at each of the three forks. A wrong
 // choice sends the cart over a slope and back to the start of the same stretch. The first
-// cart through all three forks reaches the end.
+// cart through all three forks reaches the end and wins 10 coins for its rider.
 //
 // In the opening each cart throws its rider into the air, and the rider comes back down
 // before the ride starts.
@@ -18,7 +18,7 @@
 // Scene numbers (endOfTheLine_SetScene): 0 opening, 1 ride up to the fork, 2 fork close-up,
 // 3 wrong way slope, 4 finish, 5 rider flying over the track, 6 draw.
 // Scene requests are sent through endOfTheLine_SceneRequest[team]: bits 0-3 the scene,
-// 0x10 free the fork fade, 0x20 free the result fade, 0x40 start the rider 200 up,
+// 0x10 free the black fade, 0x20 free the white fade, 0x40 start the rider 200 up,
 // 0x80 give the camera its previous function back.
 //
 // The first opening camera and the riders of both teams are driven by separate objects.
@@ -34,8 +34,8 @@
 
 typedef struct EotlSpriteView {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ u16 clockSpr[2];
-    /* 0x08 */ u16 resultSpr[1];
+    /* 0x04 */ u16 blackSpr[2];
+    /* 0x08 */ u16 whiteSpr[1];
 } EotlSpriteView;
 
 typedef struct EotlFadeOwner {
@@ -46,8 +46,8 @@ typedef struct EotlFadeOwner {
 
 typedef struct EotlFadeSprites {
     /* 0x00 */ char unk00[4];
-    /* 0x04 */ u16 wipeSpr[2];
-    /* 0x08 */ u16 resultSpr[2];
+    /* 0x04 */ u16 blackSpr[2];
+    /* 0x08 */ u16 whiteSpr[2];
 } EotlFadeSprites;
 
 typedef struct EotlCameraView {
@@ -61,9 +61,9 @@ typedef struct EotlTurnView {
 } EotlTurnView;
 
 typedef struct EotlMainWork {
-    /* 0x00 */ u16 backSpr[6];
-    /* 0x0C */ u16 wipeSpr[2];
-    /* 0x10 */ u16 resultSpr[4];
+    /* 0x00 */ u16 backSpr[6];  // [0-1] sky, [2-3] black fade, [4-5] white fade
+    /* 0x0C */ u16 goalSpr[2];  // station picture of the finish
+    /* 0x10 */ u16 drawSpr[4];  // [0-1] station picture of a draw, [2] divider
     /* 0x18 */ f32 trackZ[2][2];
 } EotlMainWork;
 
@@ -114,8 +114,8 @@ typedef struct EotlFadeView {
     /* 0x02 */ char unk02[0x1E];
     /* 0x20 */ omObjData *fadeObj;
     /* 0x24 */ char unk24[0x6C];
-    /* 0x90 */ s16 missSeTimer;
-    /* 0x92 */ s16 missSePlayedF;
+    /* 0x90 */ s16 fadeSeTimer;
+    /* 0x92 */ s16 fadeSePlayedF;
 } EotlFadeView;
 
 typedef struct EotlSettleData {
@@ -139,8 +139,8 @@ typedef struct EotlRect {
 } EotlRect;
 
 typedef struct EotlSprPair {
-    s16 left;
     s16 right;
+    s16 left;
 } EotlSprPair;
 
 typedef struct EotlCartWork {
@@ -149,7 +149,7 @@ typedef struct EotlCartWork {
     /* 0x04 */ omObjData *cameraObj;
     /* 0x08 */ void (*cameraFunc)(omObjData *);
     /* 0x0C */ f32 speed;
-    /* 0x10 */ u16 choice;
+    /* 0x10 */ u16 choice; // 0 right, 1 left
     /* 0x12 */ u16 forkChoice;
     /* 0x14 */ u16 prevChoice;
     /* 0x16 */ u16 lap;
@@ -167,8 +167,8 @@ typedef struct EotlCartWork {
     /* 0x54 */ f32 slope;
     /* 0x58 */ f32 faceAngle;
     /* 0x5C */ u16 step;
-    /* 0x5E */ u16 arrowOffSpr[2];
-    /* 0x62 */ u16 arrowOnSpr[2];
+    /* 0x5E */ u16 pickedArrowSpr[2];
+    /* 0x62 */ u16 otherArrowSpr[2];
     /* 0x66 */ char unk66[2];
     /* 0x68 */ f32 arrowAngle;
     /* 0x6C */ f32 shadowScale;
@@ -185,8 +185,8 @@ typedef struct EotlCartWork {
     /* 0x8A */ u16 creakTimer;
     /* 0x8C */ s16 seFadeDelay;
     /* 0x8E */ s16 screamSe;
-    /* 0x90 */ s16 missSeTimer;
-    /* 0x92 */ s16 missSePlayedF;
+    /* 0x90 */ s16 fadeSeTimer;
+    /* 0x92 */ s16 fadeSePlayedF;
 } EotlCartWork;
 
 typedef struct EotlEndingView {
@@ -197,7 +197,7 @@ typedef struct EotlEndingView {
 } EotlEndingView;
 
 extern omObjData *endOfTheLine_StageObj;
-extern omObjData *endOfTheLine_StopEffects[];
+extern omObjData *endOfTheLine_StopPuffs[];
 extern Vec endOfTheLine_CameraTargets[];
 extern Vec endOfTheLine_CameraEyes[];
 extern Vec endOfTheLine_CameraUps[];
@@ -228,12 +228,12 @@ extern EotlRect endOfTheLine_Scissors[];
 extern EotlRect endOfTheLine_Viewports[];
 extern u8 endOfTheLine_FlowData[];
 extern s16 endOfTheLine_SpriteFileBack;
-extern s16 endOfTheLine_SpriteFileClockA;
-extern s16 endOfTheLine_SpriteFileClockB;
-extern s16 endOfTheLine_SpriteFileForkFade;
-extern s16 endOfTheLine_SpriteFileWrongWay;
-extern EotlSprPair endOfTheLine_ArrowOffFiles;
-extern EotlSprPair endOfTheLine_ArrowOnFiles;
+extern s16 endOfTheLine_SpriteFileWhite;
+extern s16 endOfTheLine_SpriteFileBlack;
+extern s16 endOfTheLine_SpriteFileGoal;
+extern s16 endOfTheLine_SpriteFileDraw;
+extern EotlSprPair endOfTheLine_ArrowPickedFiles;
+extern EotlSprPair endOfTheLine_ArrowOtherFiles;
 extern s16 endOfTheLine_SpriteFileDivider;
 extern f32 endOfTheLine_StreakDistances[][5];
 extern f32 endOfTheLine_StreakScales[][5];
@@ -250,12 +250,12 @@ extern f32 endOfTheLine_UnusedC668;
 void espDispOff(u16);
 void espTPLvlSet(u16, s16);
 void endOfTheLine_UpdateJudge(omObjData *obj);
-void endOfTheLine_StopEffectIdle(void);
+void endOfTheLine_StopPuffIdle(void);
 void endOfTheLine_UpdateCameraZoomIn(omObjData *obj);
 void HuSndSeFxMixSet(s16, s32);
 void MgFlowStateSet(s32);
-void endOfTheLine_UpdateForkFade(omObjData *obj);
-void endOfTheLine_UpdateResultFade(omObjData *obj);
+void endOfTheLine_UpdateBlackFade(omObjData *obj);
+void endOfTheLine_UpdateWhiteFade(omObjData *obj);
 void endOfTheLine_UpdateCart(omObjData *obj);
 void endOfTheLine_UpdateCameraChase(omObjData *obj);
 void HmfLightStatSet(s32, s32, s32);
@@ -267,21 +267,21 @@ void endOfTheLine_InitStage(omObjData *obj);
 void endOfTheLine_CreateSmoke(void);
 void endOfTheLine_InitCart(omObjData *obj);
 void endOfTheLine_UpdateCameras(omObjData *obj);
-void endOfTheLine_CreateStopEffects(void);
+void endOfTheLine_CreateStopPuffs(void);
 void endOfTheLine_SetScene(omObjData *stage, omObjData *cart, s16 scene);
 void endOfTheLine_UpdateStreaks(u16 type, omObjData *obj, f32 x, f32 y, f32 z);
 void endOfTheLine_UpdateCameraWrongWay(omObjData *obj);
-void endOfTheLine_StartResultFade(omObjData *obj, s32 speed);
+void endOfTheLine_StartWhiteFade(omObjData *obj, s32 speed);
 void endOfTheLine_UpdateRiderTurn(omObjData *obj);
-void endOfTheLine_ShowStopEffect(omObjData *obj);
+void endOfTheLine_ShowStopPuff(omObjData *obj);
 void endOfTheLine_UpdateWrongWay(omObjData *obj);
 void HuAudFXPanSet(s16, s8);
 u16 MgFlowTimeGet(void);
 void endOfTheLine_Exit(void);
 void endOfTheLine_UpdateOpening(omObjData *obj);
 void endOfTheLine_UpdateEnding(void);
-void endOfTheLine_EndForkFade(EotlFadeOwner *args);
-void endOfTheLine_EndResultFade(EotlFadeOwner *args);
+void endOfTheLine_EndBlackFade(EotlFadeOwner *args);
+void endOfTheLine_EndWhiteFade(EotlFadeOwner *args);
 void endOfTheLine_StartSmoke(u16 idx);
 void endOfTheLine_UpdateStopping(omObjData *obj);
 void endOfTheLine_UpdateCameraWinner(omObjData *obj);
@@ -299,7 +299,7 @@ void endOfTheLine_UpdateRiderLanding(omObjData *obj);
 void endOfTheLine_UpdateCameraFlung(omObjData *obj);
 void endOfTheLine_UpdateCameraSettle(omObjData *obj);
 s16 endOfTheLine_ComChooseStick(omObjData *obj);
-void endOfTheLine_StartForkFade(omObjData *obj, s32 speed);
+void endOfTheLine_StartBlackFade(omObjData *obj, s32 speed);
 void endOfTheLine_UpdateFork(omObjData *obj);
 void endOfTheLine_UpdateCameraFork(omObjData *obj);
 void espScaleSet(u16, f32, f32);

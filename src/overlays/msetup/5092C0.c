@@ -721,20 +721,20 @@ void HuParticleEmit(s16, f32, f32, f32);
 
 // While work[0] is 1, emit a particle at each emitter.
 void msetup_SparkleUpdate(omObjData *obj) {
-    s16 new_var;
+    s16 spreadIn;
     s32 mdl;
     MsetupPosWork *w;
     s32 i;
-    s32 v;
-    s16 new_var2;
+    s32 spread;
+    s16 emitter;
     Vec *p;
     f32 dx;
     f32 dz;
     s32 pad[2];
     mdl = obj->model[0];
-    new_var2 = mdl;
+    emitter = mdl;
     if (obj->work[1] != obj->work[2]) {
-        HuParticleEmitterParamSet(new_var2, msetup_SparkleParamA, msetup_SparkleParamB, msetup_SparkleParamC);
+        HuParticleEmitterParamSet(emitter, msetup_SparkleParamA, msetup_SparkleParamB, msetup_SparkleParamC);
         obj->work[2] = obj->work[1];
     }
     w = obj->data;
@@ -744,12 +744,12 @@ void msetup_SparkleUpdate(omObjData *obj) {
 
         case 1:
             for (i = 0; i < w->count; i++) {
-                new_var = w->value[i];
-                v = new_var;
+                spreadIn = w->value[i];
+                spread = spreadIn;
                 p = &w->pos[i];
-                dx = ((rand8() * v) / 256) - (v / 2);
-                dz = ((rand8() * v) / 256) - (v / 2);
-                HuParticleEmit(new_var2, dx + p->x, p->y, dz + p->z);
+                dx = ((rand8() * spread) / 256) - (spread / 2);
+                dz = ((rand8() * spread) / 256) - (spread / 2);
+                HuParticleEmit(emitter, dx + p->x, p->y, dz + p->z);
             }
 
             break;

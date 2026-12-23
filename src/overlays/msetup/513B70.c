@@ -74,7 +74,7 @@ void Hu3DModelScaleSet(s16, f32, f32, f32);
 void Hu3DModelAttrChange(s16, s32, s32);
 void RepeatVibrator(s16, s16, s16, s16);
 
-// One sign of the story mode setup, hung from a cloud: characters, level or Mini-Games.
+// One sign of the story mode setup, carried by Lakitu (model 0xA0089): characters, level or Mini-Games.
 void msetup_StorySignProc(void) {
     MsetupSlideWork slide;
     Vec ofs[16];

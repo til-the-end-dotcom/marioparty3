@@ -33,7 +33,7 @@ typedef struct SelmenuSe {
 } SelmenuSe;
 
 typedef struct SelmenuGame {
-    /* 0x00 */ u8 unk00;
+    /* 0x00 */ u8 state;
     /* 0x01 */ u8 mgNo;
     /* 0x02 */ char unk02[2];
     /* 0x04 */ s32 ovl;
@@ -95,7 +95,7 @@ extern s32 selMenu_SparkleWait;
 extern char *selMenu_CharNames[];
 extern s16 D_800D1F28_main;
 extern s16 gNumOfControllers;
-extern u8 selMenu_GameTblMgNo[][16];
+extern u8 selMenu_GameTblGroupNo[][16];
 extern u8 selMenu_GroupPatterns[][16];
 
 void selMenu_UpdateGameList(omObjData *obj);

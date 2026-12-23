@@ -74,8 +74,8 @@ void mgResultBattle_OverlayMain(void) {
 void mgResultBattle_UpdateSystem(omObjData *obj) {
     s32 step;
     s32 i;
-    s32 coin;
-    s16 v;
+    s32 total;
+    s16 capped;
 
     step = mgResultBattle_State;
     switch (step) {
@@ -96,12 +96,12 @@ void mgResultBattle_UpdateSystem(omObjData *obj) {
             break;
         case 4:
             for (i = 0; i < 4; i++) {
-                coin = GwPlayer[i].coin + GwPlayer[i].gameCoin;
-                v = 999;
-                if (coin < 1000) {
-                    v = coin;
+                total = GwPlayer[i].coin + GwPlayer[i].gameCoin;
+                capped = 999;
+                if (total < 1000) {
+                    capped = total;
                 }
-                GwPlayer[i].coin = v;
+                GwPlayer[i].coin = capped;
                 MBPlayerCoinAdd(i, 0);
             }
             WipeCreateOut(0, 20);
@@ -190,16 +190,16 @@ void mgResultBattle_DrawBackShade(Gfx **dl, s32 arg1, s32 arg2) {
 
 // Works out each share of the pot and the leftover, and sorts the players by rank.
 void mgResultBattle_CalcPayout(void) {
-    s32 sorted[4];
-    s32 order[4];
-    s8 rankNum[4];
+    s32 byPlace[4];
+    s32 placeOf[4];
+    s8 placeCount[4];
     s32 i;
     s32 r;
-    s32 n;
+    s32 num;
     s32 sum;
-    s32 kind;
+    s32 tieKind;
     s32 total;
-    s32 p;
+    s32 player;
     s8 divF;
 
     for (i = 0, r = 0; i < 4; i++) {
@@ -214,58 +214,58 @@ void mgResultBattle_CalcPayout(void) {
         return;
     }
     sum = 0;
-    n = 0;
+    num = 0;
     for (r = 0; r < 4; r++) {
         for (i = 0; i < 4; i++) {
             if (r == GwPlayer[i].bonusCoin) {
-                n++;
-                order[i] = sum;
+                num++;
+                placeOf[i] = sum;
             }
         }
-        sum += n;
-        n = 0;
+        sum += num;
+        num = 0;
     }
     for (i = 0; i < 4; i++) {
-        GwPlayer[i].bonusCoin = order[i];
+        GwPlayer[i].bonusCoin = placeOf[i];
     }
     for (i = 0; i < 4; i++) {
-        rankNum[i] = 0;
+        placeCount[i] = 0;
     }
     for (i = 0; i < 4; i++) {
-        rankNum[GwPlayer[i].bonusCoin]++;
+        placeCount[GwPlayer[i].bonusCoin]++;
     }
-    kind = 0;
-    if (rankNum[0] == 1 && rankNum[1] == 1 && rankNum[2] == 1 && rankNum[3] == 1) {
-        kind = 0;
-    } else if (rankNum[0] == 2 && rankNum[2] == 2) {
-        kind = 2;
-    } else if (rankNum[0] == 2) {
-        kind = 1;
-    } else if (rankNum[0] == 3) {
-        kind = 3;
-    } else if (rankNum[1] == 2) {
-        kind = 4;
-    } else if (rankNum[1] == 3) {
-        kind = 5;
-    } else if (rankNum[2] == 2) {
-        kind = 6;
-    } else if (rankNum[0] == 4) {
-        kind = 7;
+    tieKind = 0;
+    if (placeCount[0] == 1 && placeCount[1] == 1 && placeCount[2] == 1 && placeCount[3] == 1) {
+        tieKind = 0;
+    } else if (placeCount[0] == 2 && placeCount[2] == 2) {
+        tieKind = 2;
+    } else if (placeCount[0] == 2) {
+        tieKind = 1;
+    } else if (placeCount[0] == 3) {
+        tieKind = 3;
+    } else if (placeCount[1] == 2) {
+        tieKind = 4;
+    } else if (placeCount[1] == 3) {
+        tieKind = 5;
+    } else if (placeCount[2] == 2) {
+        tieKind = 6;
+    } else if (placeCount[0] == 4) {
+        tieKind = 7;
     }
     total = 0;
-    divF = mgResultBattle_ShareDivF[kind];
+    divF = mgResultBattle_ShareDivF[tieKind];
     for (i = 0; i < 4; i++) {
         if (divF == 0) {
-            GwPlayer[i].gameCoin = D_800CC698_main * mgResultBattle_ShareTbl[kind][GwPlayer[i].bonusCoin];
-        } else if (mgResultBattle_ShareTbl[kind][GwPlayer[i].bonusCoin] != 0.0f) {
-            GwPlayer[i].gameCoin = D_800CC698_main / mgResultBattle_ShareTbl[kind][GwPlayer[i].bonusCoin];
+            GwPlayer[i].gameCoin = D_800CC698_main * mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin];
+        } else if (mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin] != 0.0f) {
+            GwPlayer[i].gameCoin = D_800CC698_main / mgResultBattle_ShareTbl[tieKind][GwPlayer[i].bonusCoin];
         } else {
             GwPlayer[i].gameCoin = 0;
         }
         total += GwPlayer[i].gameCoin;
     }
     mgResultBattle_Leftover = D_800CC698_main - total;
-    switch (kind) {
+    switch (tieKind) {
         case 4:
             if (mgResultBattle_Leftover == 2) {
                 for (i = 0; i < 4; i++) {
@@ -298,17 +298,17 @@ void mgResultBattle_CalcPayout(void) {
             }
             break;
     }
-    n = 0;
+    num = 0;
     for (i = 0; i < 4; i++) {
         for (r = 0; r < 4; r++) {
-            p = (s8)mgResultBattle_PlaceOrder[r];
-            if (i == GwPlayer[p].bonusCoin) {
-                sorted[n++] = p;
+            player = (s8)mgResultBattle_PlaceOrder[r];
+            if (i == GwPlayer[player].bonusCoin) {
+                byPlace[num++] = player;
             }
         }
     }
     for (i = 0; i < 4; i++) {
-        mgResultBattle_PlaceOrder[i] = sorted[i];
+        mgResultBattle_PlaceOrder[i] = byPlace[i];
     }
 }
 
@@ -361,23 +361,23 @@ void mgResultBattle_PlayerIdle(void) {
 
 // Plays the happy or sad motion for each player.
 void mgResultBattle_StartPlayerReactions(void) {
-    s16 coin;
+    s16 coins;
     omObjData *obj;
     s32 i;
-    s32 m;
-    s32 p;
+    s32 motion;
+    s32 player;
 
     for (i = 0; i < 4; i++) {
         obj = mgResultBattle_PlayerObj[i].obj;
-        p = (s8)mgResultBattle_PlaceOrder[i];
-        coin = GwPlayer[p].gameCoin;
-        m = 1;
-        if (coin > 0) {
-            CharFXPlayPlayer(0x274, p);
+        player = (s8)mgResultBattle_PlaceOrder[i];
+        coins = GwPlayer[player].gameCoin;
+        motion = 1;
+        if (coins > 0) {
+            CharFXPlayPlayer(0x274, player);
         } else {
-            m = 2;
+            motion = 2;
         }
-        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[m]].unk02, 0, 20, 0);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[motion]].unk02, 0, 20, 0);
     }
     mgResultBattle_PlayerState = mgResultBattle_UpdatePlayerWaitEnd;
 }

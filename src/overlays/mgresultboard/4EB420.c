@@ -102,8 +102,8 @@ void mgResultBoard_PlaceProc(void) {
 }
 
 // Run the place turns.
-void mgResultBoard_PlaceUpdate(omObjData *arg0) {
-    mgResultBoard_PlaceAnimate(arg0);
+void mgResultBoard_PlaceUpdate(omObjData *obj) {
+    mgResultBoard_PlaceAnimate(obj);
 }
 
 // Nothing to free.
@@ -125,19 +125,19 @@ void mgResultBoard_PlaceInit(void) {
 }
 
 // Put each row's place in place.
-void mgResultBoard_PlaceStart(s32 arg0) {
+void mgResultBoard_PlaceStart(s32 obj) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        mgResultBoard_PlaceSet(arg0, i, mgResultBoard_Ranking[i].place);
+        mgResultBoard_PlaceSet(obj, i, mgResultBoard_Ranking[i].place);
     }
 }
 
 // Set a row's place without turning.
-s32 mgResultBoard_PlaceSet(s32 unused, s8 index, s8 value) {
-    mgResultBoard_PlaceCell[index].value = value;
-    mgResultBoard_PlaceCell[index].nextValue = -1;
-    mgResultBoard_PlaceCell[index].state = 0;
+s32 mgResultBoard_PlaceSet(s32 unused, s8 row, s8 place) {
+    mgResultBoard_PlaceCell[row].value = place;
+    mgResultBoard_PlaceCell[row].nextValue = -1;
+    mgResultBoard_PlaceCell[row].state = 0;
     return 1;
 }
 
@@ -146,41 +146,41 @@ extern f32 mgResultBoard_Speed;
 // Advance the place pairs.
 void mgResultBoard_PlaceAnimate(omObjData *obj) {
     s16 model;
-    s16 a;
-    s16 b;
+    s16 front;
+    s16 back;
     s16 tmp;
-    f32 cur;
-    f32 len;
+    f32 time;
+    f32 end;
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        b = mgResultBoard_PlaceCell[i].back;
-        a = mgResultBoard_PlaceCell[i].front;
-        model = obj->model[a + 1];
-        cur = HmfModelData[model].unk40;
-        len = D_800CCF58_main[HmfModelData[model].unk02].unk02;
+        back = mgResultBoard_PlaceCell[i].back;
+        front = mgResultBoard_PlaceCell[i].front;
+        model = obj->model[front + 1];
+        time = HmfModelData[model].unk40;
+        end = D_800CCF58_main[HmfModelData[model].unk02].unk02;
         switch ((s8)mgResultBoard_PlaceCell[i].state) {
             case 1:
-                if (a >= 0) {
+                if (front >= 0) {
                     Hu3DMotionAttrChange(model, 1, 0);
-                    Hu3DModelAttrChange(obj->model[a + 1], 4, 0);
-                    Hu3DMotionSpeedSet(obj->model[a + 1], mgResultBoard_Speed);
+                    Hu3DModelAttrChange(obj->model[front + 1], 4, 0);
+                    Hu3DMotionSpeedSet(obj->model[front + 1], mgResultBoard_Speed);
                 }
-                if (b >= 0) {
-                    Hu3DMotionAttrChange(obj->model[b + 1], 1, 0);
-                    Hu3DModelAttrChange(obj->model[b + 1], 4, 0);
-                    Hu3DMotionSpeedSet(obj->model[b + 1], mgResultBoard_Speed);
+                if (back >= 0) {
+                    Hu3DMotionAttrChange(obj->model[back + 1], 1, 0);
+                    Hu3DModelAttrChange(obj->model[back + 1], 4, 0);
+                    Hu3DMotionSpeedSet(obj->model[back + 1], mgResultBoard_Speed);
                 }
                 if (mgResultBoard_PlaceCell[i].nextValue >= 0) {
-                    if (cur >= len) {
-                        HmfAnimBankSet((s16)mgResultBoard_PlaceMotion[b], mgResultBoard_PlaceCell[i].nextValue);
+                    if (time >= end) {
+                        HmfAnimBankSet((s16)mgResultBoard_PlaceMotion[back], mgResultBoard_PlaceCell[i].nextValue);
                         mgResultBoard_PlaceCell[i].value = mgResultBoard_PlaceCell[i].nextValue;
                         mgResultBoard_PlaceCell[i].nextValue = -1;
-                        if (a >= 0) {
-                            Hu3DMotionTimeSet(obj->model[a + 1], 0.0f);
+                        if (front >= 0) {
+                            Hu3DMotionTimeSet(obj->model[front + 1], 0.0f);
                         }
-                        if (b >= 0) {
-                            Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
+                        if (back >= 0) {
+                            Hu3DMotionTimeSet(obj->model[back + 1], 20.0f);
                         }
                         tmp = mgResultBoard_PlaceCell[i].front;
                         mgResultBoard_PlaceCell[i].front = mgResultBoard_PlaceCell[i].back;
@@ -190,16 +190,16 @@ void mgResultBoard_PlaceAnimate(omObjData *obj) {
                 }
                 mgResultBoard_PlaceCell[i].state = 0;
             case 0:
-                if (cur >= len) {
-                    if (b >= 0) {
-                        Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
-                        Hu3DMotionAttrChange(obj->model[b + 1], 1, 1);
-                        Hu3DModelAttrChange(obj->model[b + 1], 4, 4);
+                if (time >= end) {
+                    if (back >= 0) {
+                        Hu3DMotionTimeSet(obj->model[back + 1], 20.0f);
+                        Hu3DMotionAttrChange(obj->model[back + 1], 1, 1);
+                        Hu3DModelAttrChange(obj->model[back + 1], 4, 4);
                     }
-                    if (a >= 0) {
-                        HmfAnimBankSet((s16)mgResultBoard_PlaceMotion[a], mgResultBoard_PlaceCell[i].value);
-                        Hu3DMotionTimeSet(obj->model[a + 1], len);
-                        Hu3DMotionAttrChange(obj->model[a + 1], 1, 1);
+                    if (front >= 0) {
+                        HmfAnimBankSet((s16)mgResultBoard_PlaceMotion[front], mgResultBoard_PlaceCell[i].value);
+                        Hu3DMotionTimeSet(obj->model[front + 1], end);
+                        Hu3DMotionAttrChange(obj->model[front + 1], 1, 1);
                     }
                 }
                 break;
@@ -208,17 +208,17 @@ void mgResultBoard_PlaceAnimate(omObjData *obj) {
 }
 
 // Turn a row's place to a new one. Returns 0 while still turning.
-s32 mgResultBoard_PlaceTurn(omObjData *arg0, s8 arg1, s8 arg2) {
-    if (mgResultBoard_PlaceCell[arg1].nextValue >= 0) {
+s32 mgResultBoard_PlaceTurn(omObjData *obj, s8 row, s8 place) {
+    if (mgResultBoard_PlaceCell[row].nextValue >= 0) {
         return 0;
     }
 
-    mgResultBoard_PlaceCell[arg1].nextValue = arg2;
+    mgResultBoard_PlaceCell[row].nextValue = place;
 
-    if (mgResultBoard_PlaceCell[arg1].back >= 0) {
-        Hu3DModelAttrChange(arg0->model[mgResultBoard_PlaceCell[arg1].back + 1], 4, 0);
+    if (mgResultBoard_PlaceCell[row].back >= 0) {
+        Hu3DModelAttrChange(obj->model[mgResultBoard_PlaceCell[row].back + 1], 4, 0);
     }
 
-    mgResultBoard_PlaceCell[arg1].state = 1;
+    mgResultBoard_PlaceCell[row].state = 1;
     return 1;
 }

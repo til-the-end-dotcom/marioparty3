@@ -7,9 +7,9 @@
 // Mini-game entry screen (overlay mgenter).
 //
 // Shown before a mini-game starts: its picture and description, with A to play and B to go
-// back. Some mini-games have more than one picture, chosen with left and right. Two have their
-// own screen: Dizzy Dinghies (index 70) has a choice of three, shown as three models going round,
-// and Mario's Puzzle Party (index 30) asks for the target score, from 100 to 1000.
+// back. Two mini-games have their own screen: Dizzy Dinghies (index 70) asks for one of three
+// courses, chosen with left and right, then one of three boats, shown as models going round.
+// Mario's Puzzle Party (index 30) asks for the target score, from 100 to 1000.
 //
 // The second controller can move the camera (a developer aid).
 

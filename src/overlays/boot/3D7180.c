@@ -37,22 +37,22 @@ void Boot_Entry1(void) {
 }
 
 // Starts fading out once the logos are done or were skipped.
-void Boot_ExitCheck(omObjData *arg0) {
+void Boot_ExitCheck(omObjData *obj) {
     if (((D_800D530C_main != 0) || (boot_SkipF != 0)) && (WipeStatGet() == 0)) {
         WipeColorSet(0, 0, 0U);
         WipeCreateOut(0xB, 9);
-        arg0->func = &Boot_ExitWait;
+        obj->func = &Boot_ExitWait;
 
         if ((D_800D530C_main != 0) && (WipeStatGet() == 0)) {
             WipeColorSet(0, 0, 0U);
             WipeCreateOut(0xB, 9);
-            arg0->func = &Boot_ExitWait;
+            obj->func = &Boot_ExitWait;
         }
     }
 }
 
 // Goes to the opening when the fade has finished.
-void Boot_ExitWait(omObjData *arg0) {
+void Boot_ExitWait(omObjData *obj) {
     if (WipeStatGet() == 0) {
         HuWinAllKill();
         if (boot_SkippableF != 0) {
@@ -65,30 +65,30 @@ void Boot_ExitWait(omObjData *arg0) {
 }
 
 // Records a Start press on the first controller.
-void Boot_SkipCheck(omObjData *arg0) {
-    s32 temp_v0;
+void Boot_SkipCheck(omObjData *obj) {
+    s32 contOk;
 
     if (WipeStatGet() == 0) {
-        temp_v0 = GWContErrorGet();
-        if ((temp_v0 == 1) && (CheckControllerRead(0) != 0) && (D_800D5558_main[0] & 0x1000)) {
-            boot_SkipF = temp_v0;
+        contOk = GWContErrorGet();
+        if ((contOk == 1) && (CheckControllerRead(0) != 0) && (D_800D5558_main[0] & 0x1000)) {
+            boot_SkipF = contOk;
         }
     }
 }
 
 // Process: shows the three logo pictures one after another.
 void Boot_LogoProc(void) {
-    u16 temp_v0;
-    u16 temp_v0_3;
-    u16 temp_s0_3;
-    u16 temp_v0_2;
-    u16 temp_v0_4;
+    u16 sprId;
+    u16 sprId2;
+    u16 spr3;
+    u16 spr;
+    u16 spr2;
 
-    temp_v0 = espFileLoad(0x00110000);
-    temp_v0_2 = InitEspriteSlot(temp_v0, 0, 1);
-    espPosSet(temp_v0_2, 0xA0, 0x78);
-    espDispOn(temp_v0_2);
-    espPriSet(temp_v0_2, 0xFFFF);
+    sprId = espFileLoad(0x00110000);
+    spr = InitEspriteSlot(sprId, 0, 1);
+    espPosSet(spr, 0xA0, 0x78);
+    espDispOn(spr);
+    espPriSet(spr, 0xFFFF);
     WipeCreateIn(0xB, 30);
 
     while (WipeStatGet() != 0) {
@@ -102,14 +102,14 @@ void Boot_LogoProc(void) {
         HuPrcVSleep();
     }
 
-    espKill(temp_v0_2);
-    HuSprKill(temp_v0);
+    espKill(spr);
+    HuSprKill(sprId);
     HuPrcSleep(9);
-    temp_v0_3 = espFileLoad(0x00110001);
-    temp_v0_4 = InitEspriteSlot(temp_v0_3, 0, 1);
-    espPosSet(temp_v0_4, 0xA0, 0x78);
-    espDispOn(temp_v0_4);
-    espPriSet(temp_v0_4, 0xFFFF);
+    sprId2 = espFileLoad(0x00110001);
+    spr2 = InitEspriteSlot(sprId2, 0, 1);
+    espPosSet(spr2, 0xA0, 0x78);
+    espDispOn(spr2);
+    espPriSet(spr2, 0xFFFF);
     WipeCreateIn(0xB, 9);
 
     while (WipeStatGet() != 0) {
@@ -123,13 +123,13 @@ void Boot_LogoProc(void) {
         HuPrcVSleep();
     }
 
-    espKill(temp_v0_4);
-    HuSprKill(temp_v0_3);
+    espKill(spr2);
+    HuSprKill(sprId2);
     HuPrcSleep(9);
-    temp_s0_3 = InitEspriteSlot(espFileLoad(0x110002), 0, 1);
-    espPosSet(temp_s0_3, 0xA0, 0x78);
-    espDispOn(temp_s0_3);
-    espPriSet(temp_s0_3, 0xFFFF);
+    spr3 = InitEspriteSlot(espFileLoad(0x110002), 0, 1);
+    espPosSet(spr3, 0xA0, 0x78);
+    espDispOn(spr3);
+    espPriSet(spr3, 0xFFFF);
     WipeCreateIn(0xB, 9);
 
     while (WipeStatGet() != 0) {

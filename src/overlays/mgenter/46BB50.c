@@ -159,29 +159,29 @@ void mgEnter_CameraUpdate(void) {
 
 // Create the sprite that shows a mini-game picture.
 s16 mgEnter_PictureCreate(void) {
-    s16 sprGrp;
+    s16 slot;
     s16 i;
 
     mgEnter_PictureSprite = espFileLoad(0x12000E);
-    sprGrp = InitEspriteSlot(mgEnter_PictureSprite, 0, 1);
-    mgEnter_PictureSlot = sprGrp;
+    slot = InitEspriteSlot(mgEnter_PictureSprite, 0, 1);
+    mgEnter_PictureSlot = slot;
     for (i = 0; i < ARRAY_COUNT(mgEnter_PictureBuffer); i++) {
         mgEnter_PictureBuffer[i] = HuMemAllocTag(0x6000, 0x7918);
     }
-    mgEnter_PictureDataOrig = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
+    mgEnter_PictureDataOrig = HuSprGet(D_800CD1DC_main[slot].unk04, 0)->unk_84->unk00->unk00;
     mgEnter_PictureBufferNo = 0;
-    espDispOff(sprGrp);
-    return sprGrp;
+    espDispOff(slot);
+    return slot;
 }
 
 // Load and decode a mini-game picture.
-void mgEnter_PictureLoad(s16 arg0) {
+void mgEnter_PictureLoad(s16 fileNo) {
     HvqImageHeader *imageData;
     HvqFileHeader *decodeData;
     u8 *workBuffer;
 
-    imageData = DataRead(arg0 | 0x170000);
-    decodeData = DataRead((arg0 + 1) | 0x170000);
+    imageData = DataRead(fileNo | 0x170000);
+    decodeData = DataRead((fileNo + 1) | 0x170000);
     hvqMpsInit1(0xFF);
     hvqMpsDecodeStart1(decodeData);
     workBuffer = HuMemMemoryAllocPerm(0xC00);

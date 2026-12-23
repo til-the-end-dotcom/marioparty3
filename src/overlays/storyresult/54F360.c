@@ -82,15 +82,15 @@ extern u16 storyResult_PadNo;
 
 // Count the grades in the saved copy of the chart.
 s16 storyResult_SavedGradeCount(void) {
-    s16 count = (u8)GwStory.unk_64[0xF] != 0;
+    s16 num = (u8)GwStory.unk_64[0xF] != 0;
     s32 i;
 
     for (i = 0; i < 12; i++) {
         if ((u8)GwStory.unk_64[i + 3] != 0) {
-            count++;
+            num++;
         }
     }
-    return count;
+    return num;
 }
 
 void SLSaveStoryNoCopy(s32);
@@ -118,31 +118,31 @@ void storyResult_StorySaveCopy(void) {
 
 // Count the grades in the character's record.
 s16 storyResult_RecordGradeCount(void) {
-    s16 c;
-    s16 n;
+    s16 chr;
+    s16 num;
     s32 i;
 
-    c = GwStory.unk1;
-    n = GwStory.unk58[c] != 0;
+    chr = GwStory.unk1;
+    num = GwStory.unk58[chr] != 0;
     for (i = 0; i < 12; i++) {
-        if (GwStory.unk10[c][i] != 0) {
-            n++;
+        if (GwStory.unk10[chr][i] != 0) {
+            num++;
         }
     }
-    return n;
+    return num;
 }
 
 // Save the current grades as the character's record.
 void storyResult_RecordSave(void) {
-    s16 c;
+    s16 chr;
     s32 i;
 
-    c = GwStory.unk1;
-    GwStory.unk58[c] = GwStory.unkF;
+    chr = GwStory.unk1;
+    GwStory.unk58[chr] = GwStory.unkF;
     for (i = 0; i < 12; i++) {
-        GwStory.unk10[c][i] = GwStory.unk3[i];
+        GwStory.unk10[chr][i] = GwStory.unk3[i];
     }
-    GwStory.unk5E[c] = GwStory.unk2;
+    GwStory.unk5E[chr] = GwStory.unk2;
     _ClearFlag(0x28);
     if (_CheckFlag(0x20) != 0) {
         _SetFlag(0x29);
@@ -345,11 +345,11 @@ void storyResult_RecordProc(void) {
     s16 win;
     s16 i;
     s16 side;
-    s16 t;
-    s16 dt;
-    s16 n;
+    s16 wave;
+    s16 waveStep;
+    s16 savedNum;
     s32 ok;
-    f32 f;
+    f32 offset;
 
     out = HuPrcCurrentGet()->user_data;
     fadeSpr = espFileLoad(0x150001);
@@ -405,8 +405,8 @@ void storyResult_RecordProc(void) {
     HuWinMesSet(win, 0x6128, -1, -1);
     side = 0;
     HuPrcVSleep();
-    t = 0;
-    dt = 0;
+    wave = 0;
+    waveStep = 0;
     while (TRUE) {
         if (D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x8000) {
             HuAudFXPlay(2);
@@ -416,26 +416,26 @@ void storyResult_RecordProc(void) {
             if ((D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x100) || D_800CBB6E_main[*(s16 *)&storyResult_PadNo] >= 31) {
                 HuAudFXPlay(1);
                 arg->state = 3;
-                t = 180;
-                dt = -22;
+                wave = 180;
+                waveStep = -22;
                 side = 1;
             } else if ((D_800D5558_main[*(s16 *)&storyResult_PadNo] & 0x200) || D_800CBB6E_main[*(s16 *)&storyResult_PadNo] < -30) {
                 HuAudFXPlay(1);
                 arg->state = 4;
-                t = 180;
-                dt = 22;
+                wave = 180;
+                waveStep = 22;
                 side = 0;
             }
         }
-        if (dt != 0) {
-            t += dt;
-            if (t < 0 || t > 360) {
-                dt = 0;
+        if (waveStep != 0) {
+            wave += waveStep;
+            if (wave < 0 || wave > 360) {
+                waveStep = 0;
                 espPosSet(arrows[0], pos[0].x, pos[0].y);
                 espPosSet(arrows[1], pos[1].x, pos[1].y);
             } else {
-                f = sindf(t) * 8.0f;
-                espPosSet(arrows[side], pos[side].x + f, pos[side].y);
+                offset = sindf(wave) * 8.0f;
+                espPosSet(arrows[side], pos[side].x + offset, pos[side].y);
             }
         }
         HuPrcVSleep();
@@ -464,9 +464,9 @@ void storyResult_RecordProc(void) {
         }
         if (HuWinChoiceWait(win, 0, 0) == 0) {
             ok = 1;
-            n = storyResult_RecordGradeCount();
-            if (n != 0) {
-                if (n >= 13) {
+            savedNum = storyResult_RecordGradeCount();
+            if (savedNum != 0) {
+                if (savedNum >= 13) {
                     HuWinMesSet(win, 0x612D, -1, -1);
                     while (HuWinStatGet(win) != 0) {
                         HuPrcVSleep();
@@ -542,15 +542,15 @@ void storyResult_RecordProc(void);
 
 // Start the record process.
 Process *storyResult_RecordProcCreate(s16 *out, s16 player) {
-    s32 c;
+    s32 grade;
     Process *prc;
 
-    c = storyResult_OverallGradeGet(player);
-    if (c < 0) {
+    grade = storyResult_OverallGradeGet(player);
+    if (grade < 0) {
         *out = -1;
         return NULL;
     }
-    if (c >= 4) {
+    if (grade >= 4) {
         _SetFlag(0x1D);
     }
     _SetFlag(0x1E);
@@ -684,11 +684,12 @@ void storyResult_SprMemberSet(s16 group, s16 index, s16 spr, s16 prio, s16 x, s1
 }
 
 extern StoryResultPos storyResult_MarkPosList[];
-extern u8 storyResult_MarkOrderList[];
-extern u8 storyResult_MarkOrderSecondList[];
+extern u8 storyResult_BoardStageList[];
+extern u8 storyResult_DuelStageList[];
 
-// Show the grade marks for a range of stages.
-s16 storyResult_GradeMarksShow(u8 *marks, s16 second, s16 start, s16 end, StoryResultEnt *a, StoryResultEnt *b, StoryResultWork *w) {
+// Show the grade marks for a range of places on a page: the six board stages, the six duel stages
+// (duelPage) or the last battle.
+s16 storyResult_GradeMarksShow(u8 *marks, s16 duelPage, s16 start, s16 end, StoryResultEnt *dstEnt, StoryResultEnt *dstMark, StoryResultWork *w) {
     u8 *order;
     u16 grp;
     u16 *spr;
@@ -699,38 +700,38 @@ s16 storyResult_GradeMarksShow(u8 *marks, s16 second, s16 start, s16 end, StoryR
     u16 y0;
     s32 i;
     s16 ret;
-    s16 m;
+    s16 grade;
 
-    order = (second) ? storyResult_MarkOrderSecondList : storyResult_MarkOrderList;
+    order = (duelPage) ? storyResult_DuelStageList : storyResult_BoardStageList;
     grp = w->grp;
     spr = (u16 *)w->spr;
     x0 = w->arg->x;
     y0 = w->arg->y;
     ret = -1;
-    for (i = start; i < end; i++, order++, b++, a++) {
-        m = marks[*order] - 1;
-        if (m < 0) {
+    for (i = start; i < end; i++, order++, dstMark++, dstEnt++) {
+        grade = marks[*order] - 1;
+        if (grade < 0) {
             ret = i;
             break;
         }
-        a->state = 1;
-        a->unkA = 1;
-        s = spr[(s16)m];
-        b->pos = storyResult_MarkPosList[i];
-        x = x0 + b->pos.x;
-        y = y0 + b->pos.y;
+        dstEnt->state = 1;
+        dstEnt->unkA = 1;
+        s = spr[(s16)grade];
+        dstMark->pos = storyResult_MarkPosList[i];
+        x = x0 + dstMark->pos.x;
+        y = y0 + dstMark->pos.y;
         storyResult_SprMemberSet(grp, i + 0x10, s, 0x4B0, x, y);
-        b->state = 1;
-        b->unkA = 1;
+        dstMark->state = 1;
+        dstMark->unkA = 1;
     }
     return ret;
 }
 
 // Show how many of each grade the chart has.
 s16 storyResult_GradeTallyShow(StoryResultWork *w) {
-    u8 cnt[4];
+    u8 counts[4];
     u8 *marks;
-    u8 rank;
+    u8 lastGrade;
     s32 i;
     s16 k;
     s16 n;
@@ -741,21 +742,21 @@ s16 storyResult_GradeTallyShow(StoryResultWork *w) {
     s16 c;
 
     for (i = 0; i < 4; i++) {
-        cnt[i] = 0;
+        counts[i] = 0;
     }
     if (w->player < 0) {
-        rank = GwStory.unkF;
+        lastGrade = GwStory.unkF;
         marks = GwStory.unk3;
     } else {
-        rank = GwStory.unk58[w->player];
+        lastGrade = GwStory.unk58[w->player];
         marks = GwStory.unk10[w->player];
     }
-    if (rank != 0) {
-        cnt[rank - 1]++;
+    if (lastGrade != 0) {
+        counts[lastGrade - 1]++;
     }
     for (i = 0; i < 12; i++, marks++) {
         if (*marks != 0) {
-            cnt[*marks - 1]++;
+            counts[*marks - 1]++;
         }
     }
     y = w->arg->y - 8;
@@ -764,7 +765,7 @@ s16 storyResult_GradeTallyShow(StoryResultWork *w) {
     grp = w->grp2;
     for (k = 3; k >= 0; k--, y += 14) {
         x = x0;
-        c = cnt[k];
+        c = counts[k];
         for (i = 0; i < c; i++, x += 12) {
             HuSprPosSet(grp, n, x, y);
             HuSprAlphaSet(grp, n, 0);
@@ -781,9 +782,9 @@ s16 storyResult_GradeTallyShow(StoryResultWork *w) {
 }
 
 // Show how many of each grade a given set of grades has.
-s16 storyResult_GradeTallyShowFor(s32 arg0, u8 rank, u8 *marks) {
+s16 storyResult_GradeTallyShowFor(s32 work, u8 lastGrade, u8 *marks) {
     StoryResultWork *w;
-    u8 cnt[4];
+    u8 counts[4];
     s32 i;
     s16 k;
     s16 n;
@@ -793,16 +794,16 @@ s16 storyResult_GradeTallyShowFor(s32 arg0, u8 rank, u8 *marks) {
     u16 x0;
     s16 c;
 
-    w = (StoryResultWork *)arg0;
+    w = (StoryResultWork *)work;
     for (i = 0; i < 4; i++) {
-        cnt[i] = 0;
+        counts[i] = 0;
     }
-    if (rank != 0) {
-        cnt[rank - 1]++;
+    if (lastGrade != 0) {
+        counts[lastGrade - 1]++;
     }
     for (i = 0; i < 12; i++, marks++) {
         if (*marks != 0) {
-            cnt[*marks - 1]++;
+            counts[*marks - 1]++;
         }
     }
     y = w->arg->y - 8;
@@ -811,7 +812,7 @@ s16 storyResult_GradeTallyShowFor(s32 arg0, u8 rank, u8 *marks) {
     grp = w->grp2;
     for (k = 3; k >= 0; k--, y += 14) {
         x = x0;
-        c = cnt[k];
+        c = counts[k];
         for (i = 0; i < c; i++, x += 12) {
             HuSprPosSet(grp, n, x, y);
             HuSprAlphaSet(grp, n, 0);
@@ -828,33 +829,34 @@ s16 storyResult_GradeTallyShowFor(s32 arg0, u8 rank, u8 *marks) {
 }
 
 // Show the grade counts of the character's record.
-s16 storyResult_GradeTallyShowRecord(s32 arg0) {
-    return storyResult_GradeTallyShowFor(arg0, GwStory.unk58[GwStory.unk1], GwStory.unk10[GwStory.unk1]);
+s16 storyResult_GradeTallyShowRecord(s32 work) {
+    return storyResult_GradeTallyShowFor(work, GwStory.unk58[GwStory.unk1], GwStory.unk10[GwStory.unk1]);
 }
 
 // Show the grade counts of the saved copy.
-s16 storyResult_GradeTallyShowSaved(s32 arg0) {
-    return storyResult_GradeTallyShowFor(arg0, (u8)GwStory.unk_64[0xF], (u8 *)&GwStory.unk_64[3]);
+s16 storyResult_GradeTallyShowSaved(s32 work) {
+    return storyResult_GradeTallyShowFor(work, (u8)GwStory.unk_64[0xF], (u8 *)&GwStory.unk_64[3]);
 }
 
 extern s32 storyResult_PageMesList[];
 
-// Fill in one page of the chart.
+// Fill in one page of the chart. Pages: 0 board stages, 1 duel stages, 2 last battle, 3 and 5 grade
+// counts of the current chart, 4 of the character's record, 6 of the saved copy.
 s16 storyResult_ChartPageShow(s16 page, StoryResultWork *w) {
     StoryResultEnt *next;
     s16 ret = -1;
-    s16 second;
+    s16 duelPage;
     StoryResultEnt *ent;
     u8 *marks;
 
     HuWinMesClear(w->win[4]);
     HuWinMesSet(w->win[4], storyResult_PageMesList[page], -2, -1);
     w->winFlag[4] = 1;
-    second = 0;
+    duelPage = 0;
     if (page < 2) {
         ent = &w->ent[2];
         if (page == 1) {
-            second = 1;
+            duelPage = 1;
             ent = &w->ent[8];
         }
         if (w->player < 0) {
@@ -863,7 +865,7 @@ s16 storyResult_ChartPageShow(s16 page, StoryResultWork *w) {
             marks = GwStory.unk10[w->player];
         }
         next = &w->ent[0x10];
-        ret = storyResult_GradeMarksShow(marks, second, 0, 6, ent, next, w);
+        ret = storyResult_GradeMarksShow(marks, duelPage, 0, 6, ent, next, w);
     } else if (page == 2) {
         if (w->player < 0) {
             marks = &GwStory.unkF;
@@ -1415,7 +1417,7 @@ extern u8 storyResult_OverallLimitList[];
 
 // Work out the overall grade from the twelve stage grades and the last battle's, or -1 if not finished.
 s16 storyResult_OverallGradeGet(s16 player) {
-    u8 *rank;
+    u8 *last;
     u8 *marks;
     s16 sum;
     s32 i;
@@ -1426,23 +1428,23 @@ s16 storyResult_OverallGradeGet(s16 player) {
     }
     if (player < 0) {
         if (player == -2) {
-            rank = (u8 *)&GwStory.unk_64[15];
+            last = (u8 *)&GwStory.unk_64[15];
             marks = (u8 *)&GwStory.unk_64[3];
         } else {
-            rank = &GwStory.unkF;
+            last = &GwStory.unkF;
             marks = GwStory.unk3;
         }
     } else {
-        rank = &GwStory.unk58[player];
+        last = &GwStory.unk58[player];
         marks = GwStory.unk10[player];
     }
-    if (*rank == 0) {
+    if (*last == 0) {
         return -1;
     }
-    if (*rank > 4) {
-        *rank = 4;
+    if (*last > 4) {
+        *last = 4;
     }
-    sum = storyResult_OverallScoreList[*rank];
+    sum = storyResult_OverallScoreList[*last];
     for (i = 0; i < 12; i++, marks++) {
         if (*marks == 0) {
             return -1;
@@ -1460,7 +1462,8 @@ s16 storyResult_OverallGradeGet(s16 player) {
     return j;
 }
 
-// Start a grade chart process.
+// Start a grade chart process. Mode 0 shows a character's record, 1 the current grades as a finished
+// chart and 2 the chart after a stage.
 Process *storyResult_ChartCreate(s16 mode, s16 player) {
     StoryResultArg *arg;
     Process *prc;
@@ -1498,36 +1501,36 @@ s32 storyResult_ChartKill(Process *process) {
 }
 
 // Grade a four-player stage from the lead in stars and coins.
-s32 storyResult_BoardGradeGet(s16 p) {
-    s16 my;
-    s16 max;
+s32 storyResult_BoardGradeGet(s16 player) {
+    s16 stars;
+    s16 best;
     s32 i;
 
     s32 ret;
-    s16 myCoin;
+    s16 coins;
     u32 better;
 
-    my = GwPlayer[p].star;
-    max = 0;
+    stars = GwPlayer[player].star;
+    best = 0;
     for (i = 0; i < 4; i++) {
-        if (i != p && max < GwPlayer[i].star) {
-            max = GwPlayer[i].star;
+        if (i != player && best < GwPlayer[i].star) {
+            best = GwPlayer[i].star;
         }
     }
-    i = my - max;
+    i = stars - best;
     if (i >= 2) {
         ret = 4;
     } else if (i == 1) {
         ret = 3;
     } else {
-        myCoin = GwPlayer[p].coin;
-        max = 0;
+        coins = GwPlayer[player].coin;
+        best = 0;
         for (i = 0; i < 4; i++) {
-            if (i != p && GwPlayer[i].star >= my && max < GwPlayer[i].coin) {
-                max = GwPlayer[i].coin;
+            if (i != player && GwPlayer[i].star >= stars && best < GwPlayer[i].coin) {
+                best = GwPlayer[i].coin;
             }
         }
-        better = myCoin > max;
+        better = coins > best;
         ret = 1;
         if (better) {
             ret = 2;
@@ -1537,27 +1540,27 @@ s32 storyResult_BoardGradeGet(s16 p) {
 }
 
 // Grade a duel stage from the lead in stars.
-s16 storyResult_DuelGradeGet(s16 p) {
-    s32 d;
-    s16 r;
-    s8 mine;
-    s8 other;
-    s32 o;
+s16 storyResult_DuelGradeGet(s16 player) {
+    s32 lead;
+    s16 grade;
+    s8 stars;
+    s8 oppStars;
+    s32 opp;
 
-    mine = GwPlayer[p].star;
-    o = p == 0;
-    other = GwPlayer[o].star;
-    d = mine - other;
-    if (d >= 3) {
-        r = 4;
-    } else if (d == 2) {
-        r = 3;
-    } else if (d == 1) {
-        r = 2;
+    stars = GwPlayer[player].star;
+    opp = player == 0;
+    oppStars = GwPlayer[opp].star;
+    lead = stars - oppStars;
+    if (lead >= 3) {
+        grade = 4;
+    } else if (lead == 2) {
+        grade = 3;
+    } else if (lead == 1) {
+        grade = 2;
     } else {
-        r = 1;
+        grade = 1;
     }
-    return r;
+    return grade;
 }
 
 // Grade the last kind of stage from the player's bonus coin value.

@@ -254,10 +254,10 @@ void mgResultDuel_StartCoins(s32, s8);
 // The bank squashes and throws out the coins.
 void mgResultDuel_UpdateBankBurst(omObjData *obj) {
     s8 i;
-    f32 sc;
+    f32 scale;
 
-    sc = 0.9f;
-    Hu3DModelScaleSet(obj->model[1], sc, sc, sc);
+    scale = 0.9f;
+    Hu3DModelScaleSet(obj->model[1], scale, scale, scale);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
     mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[1]].unk02);
     HuAudFXPlay(0x20F);
@@ -317,13 +317,13 @@ void mgResultDuel_StartBankCounter(void) {
 // Rolls an empty counter to 5, then ends the scene.
 void mgResultDuel_UpdateBankCounter(omObjData *obj) {
     MgResultDuelMotion *counter;
-    f32 t;
+    f32 roll;
 
     counter = Hu3DModelObjGroupGet(obj->model[1], mgResultDuel_BellName);
     counter->unk_14 = (GwSystem.bank_coins - 5) * 60;
     if (GwSystem.bank_coins == 0) {
-        for (t = 0.0f; t >= -60.0f; t -= 2.0f) {
-            counter->unk_14 = (GwSystem.bank_coins - 5) * 60 + t;
+        for (roll = 0.0f; roll >= -60.0f; roll -= 2.0f) {
+            counter->unk_14 = (GwSystem.bank_coins - 5) * 60 + roll;
             HuPrcVSleep();
         }
         GwSystem.bank_coins = 5;

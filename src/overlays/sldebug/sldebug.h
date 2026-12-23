@@ -14,12 +14,12 @@ extern f32 sldebug_StartZoom;
 extern s16 sldebug_DispToggle;
 extern s32 sldebug_CursorNo;
 extern s32 sldebug_DiffNo;
-extern s32 sldebug_ExitMode;
+extern s32 sldebug_ExitStat;
 extern s32 sldebug_ExitReq;
 extern s32 sldebug_HeroNo;
 extern s32 sldebug_StoryNo;
 extern u16 sldebug_ExitF;
-extern u8 sldebug_ItemLockTbl[];
+extern u8 sldebug_StageKindList[];
 
 // Functions
 void sldebug_ExitWait(void);

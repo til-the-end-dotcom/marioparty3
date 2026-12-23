@@ -101,20 +101,20 @@ void mgresultdealer_CoinsUpdate(omObjData *obj) {
     f32 x;
     f32 y;
     f32 z;
-    s32 max;
+    s32 dropMax;
     s32 t;
-    s16 cnt;
-    u8 more;
-    s8 n;
+    s16 airNum;
+    u8 dropF;
+    s8 dropNum;
     s8 i;
 
     if (mgresultdealer_CoinsOnF == 0) {
         return;
     }
     t = mgresultdealer_CoinCount < mgresultdealer_CoinShownMax;
-    more = t;
+    dropF = t;
     if (t == 1) {
-        n = 0;
+        dropNum = 0;
         for (i = 0; i < 40; i++) {
             if (mgresultdealer_Coins[i].active != 0) {
                 continue;
@@ -127,36 +127,36 @@ void mgresultdealer_CoinsUpdate(omObjData *obj) {
             anim = &sd->anims[spr->anim];
             Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
             if (mgresultdealer_CoinTotal >= 20) {
-                max = (rand8() & 1) + 1;
+                dropMax = (rand8() & 1) + 1;
             } else {
-                max = 1;
+                dropMax = 1;
             }
             Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
             mgresultdealer_Coins[i].pos.x = (u8)(rand8() % 60) - 30;
             mgresultdealer_Coins[i].pos.y = 400.0f;
             mgresultdealer_Coins[i].pos.z = (u8)(rand8() % 60) - 30;
             mgresultdealer_Coins[i].active = 1;
-            mgresultdealer_Coins[i].bounce = 0.98f;
+            mgresultdealer_Coins[i].speed = 0.98f;
             spr->frame = (u8)rand8() % anim->frames;
             spr->unk8 = 0;
             mgresultdealer_CoinCount++;
             if (mgresultdealer_CoinCount >= mgresultdealer_CoinShownMax) {
                 break;
             }
-            if (++n >= max) {
+            if (++dropNum >= dropMax) {
                 break;
             }
         }
     }
-    cnt = 0;
+    airNum = 0;
     for (i = 0; i < 40; i++) {
         if (mgresultdealer_Coins[i].active == 1) {
             x = mgresultdealer_Coins[i].pos.x;
             y = mgresultdealer_Coins[i].pos.y;
             z = mgresultdealer_Coins[i].pos.z;
             Hu3DModelPosSet(obj->model[i + 1], x, y, z);
-            mgresultdealer_Coins[i].pos.y -= mgresultdealer_Coins[i].bounce;
-            mgresultdealer_Coins[i].bounce += 0.98f;
+            mgresultdealer_Coins[i].pos.y -= mgresultdealer_Coins[i].speed;
+            mgresultdealer_Coins[i].speed += 0.98f;
             mgresultdealer_Coins[i].timer++;
             if (y <= 152.5f) {
                 mgresultdealer_Coins[i].active = 0;
@@ -166,20 +166,20 @@ void mgresultdealer_CoinsUpdate(omObjData *obj) {
                 Hu3DMotionTimeSet(obj->model[i + 41], 0.0f);
                 HmfSprFrameSet(mgresultdealer_Coins2[i].spr, 0);
                 HuAudFXPlay(9);
-                if (mgresultdealer_CoinSeF2 == 0) {
+                if (mgresultdealer_CoinVibrateF == 0) {
                     if (!(GwPlayer[mgresultdealer_PlayerNo].stat & 1)) {
                         omVibrate(mgresultdealer_PlayerNo, 5, 0, 5);
                     }
-                    mgresultdealer_CoinSeF2 = 1;
+                    mgresultdealer_CoinVibrateF = 1;
                 }
             }
-            cnt++;
+            airNum++;
         }
     }
-    if (cnt == 0 && more != 1) {
-        if (mgresultdealer_CoinSeF == 0) {
+    if (airNum == 0 && dropF != 1) {
+        if (mgresultdealer_CoinEndSeF == 0) {
             HuAudFXPlay(0x517);
-            mgresultdealer_CoinSeF = 1;
+            mgresultdealer_CoinEndSeF = 1;
         }
         mgresultdealer_CoinsDoneF = 1;
     }
@@ -193,21 +193,21 @@ void mgresultdealer_CoinsStub(void) {
 // Start a shower of the given number of coins (at most 50 are shown)
 void mgresultdealer_CoinsStart(s32 coins) {
     omObjData *obj;
-    s32 n;
+    s32 capped;
     s8 i;
 
     obj = mgresultdealer_CoinObj;
     if (coins > 0) {
-        n = 999;
+        capped = 999;
         if (coins < 1000) {
-            n = coins;
+            capped = coins;
         }
-        coins = n;
+        coins = capped;
         mgresultdealer_CoinTotal = coins;
         mgresultdealer_CoinCount = 0;
         mgresultdealer_CoinTimer = 0;
         if (coins <= 50) {
-            mgresultdealer_CoinShownMax = n;
+            mgresultdealer_CoinShownMax = capped;
         } else {
             mgresultdealer_CoinShownMax = 50;
         }
@@ -222,7 +222,7 @@ void mgresultdealer_CoinsStart(s32 coins) {
             mgresultdealer_Coins[i].active = 0;
             mgresultdealer_Coins[i].timer = 0;
             mgresultdealer_Coins[i].pos.x = mgresultdealer_Coins[i].pos.y = mgresultdealer_Coins[i].pos.z = 0.0f;
-            mgresultdealer_Coins[i].bounce = 0.98f;
+            mgresultdealer_Coins[i].speed = 0.98f;
             Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
         }
@@ -343,8 +343,8 @@ void mgresultdealer_FadeDispOff(void) {
 }
 
 // Set how dark the rectangle is
-void mgresultdealer_FadeAlphaSet(u8 arg0) {
-    mgresultdealer_FadeAlpha = arg0;
+void mgresultdealer_FadeAlphaSet(u8 alpha) {
+    mgresultdealer_FadeAlpha = alpha;
 }
 
 void espAnimFrameSet(u16, s32, s32);
@@ -422,24 +422,24 @@ void mgresultdealer_ScoreCreate(void) {
         x += 16;
     }
     omPrcSetDestructor(0, mgresultdealer_ScoreStub);
-    mgresultdealer_ScoreFunc = mgresultdealer_ScoreBlink;
+    mgresultdealer_ScoreFunc = mgresultdealer_ScoreCountWait;
     while (TRUE) {
         ((void (*)(omObjData *))mgresultdealer_ScoreFunc)(obj);
         HuPrcVSleep();
     }
 }
 
-// Wait, then start counting the total (or finish if it is zero)
-void mgresultdealer_ScoreBlink(void) {
+// Wait 15 frames, then start counting the total (or finish if it is zero)
+void mgresultdealer_ScoreCountWait(void) {
     if (mgresultdealer_ScoreOnF != 0) {
-        if (++mgresultdealer_ScoreBlinkTimer >= 15) {
-            mgresultdealer_ScoreBlinkTimer = 0;
+        if (++mgresultdealer_ScoreWaitTimer >= 15) {
+            mgresultdealer_ScoreWaitTimer = 0;
             if (mgresultdealer_GameCoins * mgresultdealer_Multiplier == 0) {
                 mgresultdealer_ScoreOnF = 0;
                 mgresultdealer_ScoreDoneF = 1;
-                mgresultdealer_ScoreBlinkTimer = 0;
+                mgresultdealer_ScoreWaitTimer = 0;
                 mgresultdealer_ScoreCountedF = 0;
-                mgresultdealer_ScoreFunc = mgresultdealer_ScorePulse;
+                mgresultdealer_ScoreFunc = mgresultdealer_ScorePopOut;
             } else {
                 espAnimFrameSet(mgresultdealer_ScoreSprs[0], 0, 0);
                 espAnimTypeSet(mgresultdealer_ScoreSprs[0], 1);
@@ -453,30 +453,30 @@ void mgresultdealer_ScoreBlink(void) {
 // Count the total up to coins times multiplier
 void mgresultdealer_ScoreCountUp(void) {
     s32 total;
-    s32 t;
-    s16 n;
+    s32 capped;
+    s16 shown;
     s8 i;
 
     if (mgresultdealer_ScoreOnF != 0) {
         total = mgresultdealer_GameCoins * mgresultdealer_Multiplier;
         if (total < 1000) {
-            t = total;
+            capped = total;
         } else {
-            t = 999;
+            capped = 999;
         }
-        total = t;
-        n = total / 28.0f * mgresultdealer_ScoreCountStep;
-        mgresultdealer_ScoreSprs[15] = n / 100 % 10;
-        mgresultdealer_ScoreSprs[16] = n / 10 % 10;
-        mgresultdealer_ScoreSprs[17] = n % 10;
+        total = capped;
+        shown = total / 28.0f * mgresultdealer_ScoreCountStep;
+        mgresultdealer_ScoreSprs[15] = shown / 100 % 10;
+        mgresultdealer_ScoreSprs[16] = shown / 10 % 10;
+        mgresultdealer_ScoreSprs[17] = shown % 10;
         for (i = 0; i < 3; i++) {
             espAnimTypeSet(mgresultdealer_ScoreSprs[i + 18], 1);
             espAnimFrameSet(mgresultdealer_ScoreSprs[i + 18], mgresultdealer_ScoreSprs[i + 15], 0);
         }
-        if (n < 10) {
+        if (shown < 10) {
             espDispOff(mgresultdealer_ScoreSprs[18]);
             espDispOff(mgresultdealer_ScoreSprs[19]);
-        } else if (n < 100) {
+        } else if (shown < 100) {
             espDispOff(mgresultdealer_ScoreSprs[18]);
             espDispOn(mgresultdealer_ScoreSprs[19]);
         } else {
@@ -484,24 +484,24 @@ void mgresultdealer_ScoreCountUp(void) {
             espDispOn(mgresultdealer_ScoreSprs[19]);
         }
         espDispOn(mgresultdealer_ScoreSprs[20]);
-        if (mgresultdealer_ScoreShown < n) {
+        if (mgresultdealer_ScoreShown < shown) {
             HuAudFXPlay(9);
-            mgresultdealer_ScoreShown = n;
+            mgresultdealer_ScoreShown = shown;
         }
         if (++mgresultdealer_ScoreCountStep >= 28) {
             HuAudFXPlay(9);
-            n = total;
-            mgresultdealer_ScoreSprs[15] = n / 100 % 10;
-            mgresultdealer_ScoreSprs[16] = n / 10 % 10;
-            mgresultdealer_ScoreSprs[17] = n % 10;
+            shown = total;
+            mgresultdealer_ScoreSprs[15] = shown / 100 % 10;
+            mgresultdealer_ScoreSprs[16] = shown / 10 % 10;
+            mgresultdealer_ScoreSprs[17] = shown % 10;
             for (i = 0; i < 3; i++) {
                 espAnimTypeSet(mgresultdealer_ScoreSprs[i + 18], 1);
                 espAnimFrameSet(mgresultdealer_ScoreSprs[i + 18], mgresultdealer_ScoreSprs[i + 15], 0);
             }
-            if (n < 10) {
+            if (shown < 10) {
                 espDispOff(mgresultdealer_ScoreSprs[18]);
                 espDispOff(mgresultdealer_ScoreSprs[19]);
-            } else if (n < 100) {
+            } else if (shown < 100) {
                 espDispOff(mgresultdealer_ScoreSprs[18]);
                 espDispOn(mgresultdealer_ScoreSprs[19]);
             } else {
@@ -524,7 +524,7 @@ void mgresultdealer_ScoreEndWait(void) {
             mgresultdealer_ScoreDoneF = 1;
             mgresultdealer_ScoreEndTimer = 0;
             mgresultdealer_ScoreCountedF = 0;
-            mgresultdealer_ScoreFunc = mgresultdealer_ScorePulse;
+            mgresultdealer_ScoreFunc = mgresultdealer_ScorePopOut;
         }
     }
 }
@@ -665,11 +665,11 @@ void mgresultdealer_ScorePopIn(void) {
         espScaleSet(mgresultdealer_ScoreSprs[i + 18], 1.0f, 1.0f);
     }
     mgresultdealer_ScoreShownF = 1;
-    mgresultdealer_ScoreFunc = mgresultdealer_ScoreBlink;
+    mgresultdealer_ScoreFunc = mgresultdealer_ScoreCountWait;
 }
 
-// Shrink the score digits back after a bounce
-void mgresultdealer_ScorePulse(void) {
+// Shrink the score digits away and hide them
+void mgresultdealer_ScorePopOut(void) {
     f32 s;
     s32 t;
     s32 i;
@@ -691,5 +691,5 @@ void mgresultdealer_ScorePulse(void) {
     }
     mgresultdealer_ScoreDispOff();
     mgresultdealer_ScoreCountedF = 1;
-    mgresultdealer_ScoreFunc = mgresultdealer_ScoreBlink;
+    mgresultdealer_ScoreFunc = mgresultdealer_ScoreCountWait;
 }

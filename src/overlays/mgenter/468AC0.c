@@ -23,7 +23,7 @@ extern s16 mgEnter_MgNo;
 extern u16 D_800A6D46_main[][10];
 extern s16 mgEnter_PictureCount;
 s16 MgOverlayNumGet(s32);
-void mgEnter_ChoiceSequence(void);
+void mgEnter_DinghySequence(void);
 void mgEnter_Sequence(void);
 void mgEnter_TargetSequence(void);
 void mgEnter_ExitCheck(omObjData *obj);
@@ -35,7 +35,7 @@ extern f32 mgEnter_Far;
 
 // Set up the screen and start the sequence for the chosen mini-game.
 void mgEnter_ScreenInit(void) {
-    u32 n;
+    u32 pictures;
 
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
@@ -65,13 +65,13 @@ void mgEnter_ScreenInit(void) {
     mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
     mgEnter_MgEvent = 0;
     mgEnter_MgNo = GwSystem.minigame_index - 1;
-    n = (D_800A6D46_main[mgEnter_MgNo][0] & 0x3800) >> 11;
-    mgEnter_PictureCount = n + 1;
+    pictures = (D_800A6D46_main[mgEnter_MgNo][0] & 0x3800) >> 11;
+    mgEnter_PictureCount = pictures + 1;
     if (mgEnter_PictureCount >= 2) {
-        mgEnter_PictureCount = n;
+        mgEnter_PictureCount = pictures;
     }
     if (mgEnter_MgNo == 70) {
-        omAddPrcObj(mgEnter_ChoiceSequence, 0x3F00, 0x2000, 0);
+        omAddPrcObj(mgEnter_DinghySequence, 0x3F00, 0x2000, 0);
     } else if (mgEnter_MgNo == 30) {
         omAddPrcObj(mgEnter_TargetSequence, 0x3F00, 0x2000, 0);
     } else {
@@ -102,22 +102,22 @@ extern s16 mgEnter_MessageState;
 extern s16 D_800A11E6_main;
 extern s16 mgEnter_PictureNo;
 extern s16 mgEnter_PictureDir;
-extern s16 mgEnter_ChoiceState;
+extern s16 mgEnter_BoatState;
 extern s16 mgEnter_PictureState;
 extern s16 mgEnter_ArrowsShow;
-extern u16 mgEnter_ChoiceNo;
+extern u16 mgEnter_BoatNo;
 extern s16 D_800CB890_main[];
 extern u8 D_800CE20A_main;
 void mgEnter_ArrowsUpdate(void);
 void mgEnter_MessageShow(void);
-void mgEnter_ChoiceNamesShow(void);
+void mgEnter_CourseNamesShow(void);
 void mgEnter_PictureShow(void);
-void mgEnter_ChoiceModelsShow(void);
+void mgEnter_BoatModelsShow(void);
 void mgEnter_ArrowsPosSet(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 void mgEnter_DpadToStick(void);
 
-// Process: the screen with three choices.
-void mgEnter_ChoiceSequence(void) {
+// Process: the Dizzy Dinghies screen, which picks a course and then a boat.
+void mgEnter_DinghySequence(void) {
     s16 size[2];
     s16 win;
     s32 ok;
@@ -127,12 +127,12 @@ void mgEnter_ChoiceSequence(void) {
         mgEnter_PictureNo = 0;
     }
     mgEnter_PictureDir = 0;
-    mgEnter_ChoiceState = -1;
+    mgEnter_BoatState = -1;
     omAddPrcObj(mgEnter_ArrowsUpdate, 0x3F00, 0x800, 0);
     omAddPrcObj(mgEnter_MessageShow, 0x3F00, 0x800, 0);
-    omAddPrcObj(mgEnter_ChoiceNamesShow, 0x3F00, 0x800, 0);
+    omAddPrcObj(mgEnter_CourseNamesShow, 0x3F00, 0x800, 0);
     omAddPrcObj(mgEnter_PictureShow, 0x3F00, 0x800, 0);
-    omAddPrcObj(mgEnter_ChoiceModelsShow, 0x3F00, 0x800, 0);
+    omAddPrcObj(mgEnter_BoatModelsShow, 0x3F00, 0x800, 0);
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
@@ -143,7 +143,7 @@ void mgEnter_ChoiceSequence(void) {
     win = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 180, size[0], size[1], 0);
     HuWinMesSpeedSet(win, 0);
     HuWinPortraitOpen(win);
-    mgEnter_ChoiceNo = 0;
+    mgEnter_BoatNo = 0;
     while (1) {
         HuWinMesSet(win, 0x4600, -1, -1);
         while (HuWinStatGet(win) != 0) {
@@ -186,7 +186,7 @@ void mgEnter_ChoiceSequence(void) {
         }
         mgEnter_ArrowsShow = 0;
         mgEnter_PictureState = 1;
-        mgEnter_ChoiceState = 0;
+        mgEnter_BoatState = 0;
         HuPrcSleep(10);
         mgEnter_ArrowsPosSet(0x50, 0x9B, 0xF0, 0x9B);
         mgEnter_ArrowsShow = 1;
@@ -198,16 +198,16 @@ void mgEnter_ChoiceSequence(void) {
             mgEnter_DpadToStick();
             if (D_800CBB6E_main[mgEnter_PadNo] >= 31 || (D_800D5558_main[mgEnter_PadNo] & 1)) {
                 HuAudFXPlay(1);
-                if ((s16)++mgEnter_ChoiceNo >= 3) {
-                    mgEnter_ChoiceNo = 0;
+                if ((s16)++mgEnter_BoatNo >= 3) {
+                    mgEnter_BoatNo = 0;
                 }
                 mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
                 mgEnter_ArrowsShow = 1;
             } else if (D_800CBB6E_main[mgEnter_PadNo] < -30 || (D_800D5558_main[mgEnter_PadNo] & 2)) {
                 HuAudFXPlay(1);
-                if ((s16)--mgEnter_ChoiceNo < 0) {
-                    mgEnter_ChoiceNo = 2;
+                if ((s16)--mgEnter_BoatNo < 0) {
+                    mgEnter_BoatNo = 2;
                 }
                 mgEnter_ArrowsShow = 0;
                 HuPrcSleep(10);
@@ -230,11 +230,11 @@ void mgEnter_ChoiceSequence(void) {
         }
         mgEnter_ArrowsShow = 0;
         mgEnter_PictureState = 2;
-        mgEnter_ChoiceState = 1;
+        mgEnter_BoatState = 1;
         HuPrcSleep(10);
     }
     GwPlayer[0].group = 0;
-    D_800CB890_main[2] = mgEnter_ChoiceNo;
+    D_800CB890_main[2] = mgEnter_BoatNo;
     HuWinKill(win);
     mgEnter_ExitKind = 2;
     mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
@@ -318,16 +318,16 @@ void mgEnter_ControlCodesStrip(u8 *str);
 // Process: show the mini-game's text and slide it in.
 void mgEnter_MessageShow(void) {
     MgEnterMes mes;
-    u8 *str;
+    u8 *text;
     s16 sel;
     s16 i;
     f32 y;
 
-    str = HuStrRead(mgEnter_MgNo + 0x4700);
-    mgEnter_ControlCodesStrip(str);
-    sel = GMesStrCreateFirst((char *)&mes, (char *)str, 0, -1, -1);
+    text = HuStrRead(mgEnter_MgNo + 0x4700);
+    mgEnter_ControlCodesStrip(text);
+    sel = GMesStrCreateFirst((char *)&mes, (char *)text, 0, -1, -1);
     HuSprPosSet(mes.group[sel], 0, 0, -100);
-    HuStrFree(str);
+    HuStrFree(text);
     mgEnter_MessageState = -1;
     y = (mgEnter_PictureCount != 1) ? 28.0f : 44.0f;
     while (TRUE) {
@@ -358,8 +358,8 @@ void mgEnter_ControlCodesStrip(u8 *str) {
 
 s32 strlen(char *);
 
-// Process: show and scroll the names of the three choices.
-void mgEnter_ChoiceNamesShow(void) {
+// Process: show and scroll the names of the three courses.
+void mgEnter_CourseNamesShow(void) {
     MgEnterMes mes[3];
     u8 buf[32];
     u8 *str;
@@ -429,13 +429,13 @@ typedef struct MgEnterHmfPart {
 typedef struct MgEnterIds {
     u8 v[3];
 } MgEnterIds;
-const MgEnterIds mgEnter_ChoiceNameOrder = { { 1, 0, 2 } };
-const MgEnterIds mgEnter_ChoiceModelOrder = { { 0, 2, 1 } };
+const MgEnterIds mgEnter_BoatNameOrder = { { 1, 0, 2 } };
+const MgEnterIds mgEnter_BoatModelOrder = { { 0, 2, 1 } };
 s16 Hu3DObjIndexGet(HmfData *, char *);
 s32 HuSign(f32);
 
-// Process: turn the ring of three models.
-void mgEnter_ChoiceModelsShow(void) {
+// Process: turn the ring of three boats and show the chosen boat's name.
+void mgEnter_BoatModelsShow(void) {
     s16 models[3];
     MgEnterMes mes[3];
     char buf[0x20];
@@ -457,8 +457,8 @@ void mgEnter_ChoiceModelsShow(void) {
     f32 alpha;
     f32 x;
 
-    mesIds = mgEnter_ChoiceNameOrder;
-    modelIds = mgEnter_ChoiceModelOrder;
+    mesIds = mgEnter_BoatNameOrder;
+    modelIds = mgEnter_BoatModelOrder;
     Hu3DFogSet(0x1F4, 0x226, 0xFF, 0xFF, 0xFF);
     for (i = 0; i < 3; i++) {
         model = models[i] = ModelRead3(modelIds.v[i] | 0x670000, 0x2BD);
@@ -491,13 +491,13 @@ void mgEnter_ChoiceModelsShow(void) {
         HuStrFree(str);
     }
     base = 0.0f;
-    prev = mgEnter_ChoiceNo;
+    prev = mgEnter_BoatNo;
     rot = 0.0f;
     while (TRUE) {
-        switch (mgEnter_ChoiceState) {
+        switch (mgEnter_BoatState) {
             case 0:
-                base = (s16)mgEnter_ChoiceNo * 120;
-                prev = (s16)mgEnter_ChoiceNo;
+                base = (s16)mgEnter_BoatNo * 120;
+                prev = (s16)mgEnter_BoatNo;
                 for (j = 0; j < 3; j++) {
                     angle = j * 120;
                     angle += base;
@@ -513,8 +513,8 @@ void mgEnter_ChoiceModelsShow(void) {
                 }
                 for (i = 0; i < 6; i++) {
                     alpha = i * 51.0f;
-                    for (j = 0; j < mes[(s16)mgEnter_ChoiceNo].len; j++) {
-                        HuSprAlphaSet(mes[(s16)mgEnter_ChoiceNo].group[0], j + 1, alpha);
+                    for (j = 0; j < mes[(s16)mgEnter_BoatNo].len; j++) {
+                        HuSprAlphaSet(mes[(s16)mgEnter_BoatNo].group[0], j + 1, alpha);
                     }
                     HuPrcVSleep();
                 }
@@ -523,11 +523,11 @@ void mgEnter_ChoiceModelsShow(void) {
                 for (i = 0; i < 3; i++) {
                     Hu3DModelAttrChange(models[i], 4, 4);
                 }
-                Hu3DModelAttrChange(models[(s16)mgEnter_ChoiceNo], 4, 0);
+                Hu3DModelAttrChange(models[(s16)mgEnter_BoatNo], 4, 0);
                 for (i = 0; i < 6; i++) {
                     alpha = i * 51.0f;
-                    for (j = 0; j < mes[(s16)mgEnter_ChoiceNo].len; j++) {
-                        HuSprAlphaSet(mes[(s16)mgEnter_ChoiceNo].group[0], j + 1, 255.0f - alpha);
+                    for (j = 0; j < mes[(s16)mgEnter_BoatNo].len; j++) {
+                        HuSprAlphaSet(mes[(s16)mgEnter_BoatNo].group[0], j + 1, 255.0f - alpha);
                     }
                     HuPrcVSleep();
                 }
@@ -537,10 +537,10 @@ void mgEnter_ChoiceModelsShow(void) {
                 }
                 break;
         }
-        mgEnter_ChoiceState = -1;
-        if ((s16)prev != (s16)mgEnter_ChoiceNo) {
-            dir = -HuSign((s16)prev - (s16)mgEnter_ChoiceNo);
-            if (((s16)mgEnter_ChoiceNo == 2 && (s16)prev == 0) || ((s16)mgEnter_ChoiceNo == 0 && (s16)prev == 2)) {
+        mgEnter_BoatState = -1;
+        if ((s16)prev != (s16)mgEnter_BoatNo) {
+            dir = -HuSign((s16)prev - (s16)mgEnter_BoatNo);
+            if (((s16)mgEnter_BoatNo == 2 && (s16)prev == 0) || ((s16)mgEnter_BoatNo == 0 && (s16)prev == 2)) {
                 dir = -dir;
             }
             for (i = 0; i < 3; i++) {
@@ -559,13 +559,13 @@ void mgEnter_ChoiceModelsShow(void) {
                 for (j = 0; j < mes[(s16)prev].len; j++) {
                     HuSprAlphaSet(mes[(s16)prev].group[0], j + 1, 255.0f - alpha);
                 }
-                for (j = 0; j < mes[(s16)mgEnter_ChoiceNo].len; j++) {
-                    HuSprAlphaSet(mes[(s16)mgEnter_ChoiceNo].group[0], j + 1, alpha);
+                for (j = 0; j < mes[(s16)mgEnter_BoatNo].len; j++) {
+                    HuSprAlphaSet(mes[(s16)mgEnter_BoatNo].group[0], j + 1, alpha);
                 }
                 rot += 3.0f;
                 HuPrcVSleep();
             }
-            prev = mgEnter_ChoiceNo;
+            prev = mgEnter_BoatNo;
             for (i = 0; i < 3; i++) {
                 if (HmfModelData[models[i]].pos.z > 0.0f) {
                     Hu3DModelAttrChange(models[i], 4, 0);
@@ -573,7 +573,7 @@ void mgEnter_ChoiceModelsShow(void) {
                     Hu3DModelAttrChange(models[i], 4, 4);
                 }
             }
-            base = (s16)mgEnter_ChoiceNo * 120;
+            base = (s16)mgEnter_BoatNo * 120;
         }
         for (j = 0; j < 3; j++) {
             HuMtxRotYF(HmfModelData[models[j]].mtx, rot);
@@ -588,10 +588,10 @@ void mgEnter_TargetSequence(void) {
     s16 size[2];
     u8 buf[16];
     u16 spr;
-    s16 win1;
-    s16 win2;
-    s16 num;
-    s16 d;
+    s16 promptWin;
+    s16 numberWin;
+    s16 target;
+    s16 step;
     s16 i;
     u16 btn;
     s32 wrap;
@@ -610,49 +610,49 @@ void mgEnter_TargetSequence(void) {
         HuPrcVSleep();
     }
     HuWinMesMaxSizeGet(1, size, 0x4601);
-    win1 = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 180, size[0], size[1], 0);
+    promptWin = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 180, size[0], size[1], 0);
     for (i = 0; i < 4; i++) {
         buf[i] = 0xA0;
     }
     buf[i] = 0;
     HuWinInsertMesSizeSet((u32)buf, 0);
     HuWinMesMaxSizeGet(1, size, 0x4602);
-    win2 = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 155, size[0], size[1], 0);
-    HuWinMesSpeedSet(win1, 0);
-    HuWinPortraitOpen(win1);
-    HuWinMesSet(win1, 0x4601, -1, -1);
-    num = 100;
-    mgEnter_TargetNumberShow(win2, 100, buf);
-    HuWinMesSet(win2, 0x4602, -1, -1);
-    while (HuWinStatGet(win2)) {
+    numberWin = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 155, size[0], size[1], 0);
+    HuWinMesSpeedSet(promptWin, 0);
+    HuWinPortraitOpen(promptWin);
+    HuWinMesSet(promptWin, 0x4601, -1, -1);
+    target = 100;
+    mgEnter_TargetNumberShow(numberWin, 100, buf);
+    HuWinMesSet(numberWin, 0x4602, -1, -1);
+    while (HuWinStatGet(numberWin)) {
         HuPrcVSleep();
     }
-    HuWinPortraitOpen(win2);
+    HuWinPortraitOpen(numberWin);
     while (TRUE) {
         btn = D_800D0590_main[mgEnter_PadNo];
         if (btn & 0x800) {
-            d = 100;
+            step = 100;
         } else {
-            d = (btn & 0x400) ? -100 : 0;
+            step = (btn & 0x400) ? -100 : 0;
         }
-        wrap = num == 1000;
-        if (wrap && d > 0) {
-            num = 100;
-        } else if (num + d >= 1000) {
-            num = 1000;
-        } else if (num + d < 100) {
-            num = 1000;
+        wrap = target == 1000;
+        if (wrap && step > 0) {
+            target = 100;
+        } else if (target + step >= 1000) {
+            target = 1000;
+        } else if (target + step < 100) {
+            target = 1000;
         } else {
-            num += d;
+            target += step;
         }
-        if (d != 0) {
-            mgEnter_TargetNumberShow(win2, num, buf);
-            HuWinMesSet(win2, 0x4602, -1, -1);
+        if (step != 0) {
+            mgEnter_TargetNumberShow(numberWin, target, buf);
+            HuWinMesSet(numberWin, 0x4602, -1, -1);
         }
         btn = D_800D5558_main[mgEnter_PadNo];
         if ((s16)D_800D5558_main[mgEnter_PadNo] & 0x8000) {
             HuAudFXPlay(2);
-            D_800CB890_main[2] = num;
+            D_800CB890_main[2] = target;
             break;
         }
         if (btn & 0x4000) {
@@ -667,8 +667,8 @@ void mgEnter_TargetSequence(void) {
         HuPrcVSleep();
     }
     mgEnter_GroupsNumber();
-    HuWinKill(win1);
-    HuWinKill(win2);
+    HuWinKill(promptWin);
+    HuWinKill(numberWin);
     mgEnter_ExitKind = 2;
     mgEnter_MgOverlay = MgOverlayNumGet(GwSystem.minigame_index);
     mgEnter_MgEvent = 0;
@@ -771,11 +771,11 @@ void mgEnter_PictureShow(void) {
 }
 
 // Ask for the arrows to move.
-void mgEnter_ArrowsPosSet(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    mgEnter_ArrowLeftX = arg0;
-    mgEnter_ArrowRightX = arg2;
-    mgEnter_ArrowLeftY = arg1;
-    mgEnter_ArrowRightY = arg3;
+void mgEnter_ArrowsPosSet(s16 leftX, s16 leftY, s16 rightX, s16 rightY) {
+    mgEnter_ArrowLeftX = leftX;
+    mgEnter_ArrowRightX = rightX;
+    mgEnter_ArrowLeftY = leftY;
+    mgEnter_ArrowRightY = rightY;
     mgEnter_ArrowsMoveF = 1;
 }
 

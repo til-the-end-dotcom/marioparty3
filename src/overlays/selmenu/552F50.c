@@ -284,7 +284,7 @@ void selMenu_Init(omObjData *obj) {
     selMenu_Category = -1;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 10; j++) {
-            if (selMenu_GameTbl[i * 10 + j].unk00 != 1) {
+            if (selMenu_GameTbl[i * 10 + j].state != 1) {
                 break;
             }
         }
@@ -324,7 +324,7 @@ void selMenu_UpdateGameList(omObjData *obj) {
         sprintf(D_800D5218_main, game->name);
         x = strlen(D_800D5218_main); // never used, but needed to match
         x = 0x40;
-        colors = (selMenu_GameTbl[selMenu_Category * 10 + i].unk00 == 0) ? selMenu_TextColors[0] : selMenu_TextColors[1];
+        colors = (selMenu_GameTbl[selMenu_Category * 10 + i].state == 0) ? selMenu_TextColors[0] : selMenu_TextColors[1];
         if (selMenu_Game == i) {
             selMenu_DrawShadowText(x, (i + 10) * 9, D_800D5218_main, colors[1], colors[0]);
         } else {
@@ -340,7 +340,7 @@ void selMenu_UpdateGameList(omObjData *obj) {
         if (CheckControllerRead(i) == 0) {
             continue;
         }
-        if ((selMenu_Input[i] & 0x90) && selMenu_GameTbl[selMenu_Category * 10 + selMenu_Game].unk00 == 0) {
+        if ((selMenu_Input[i] & 0x90) && selMenu_GameTbl[selMenu_Category * 10 + selMenu_Game].state == 0) {
             if (selMenu_CharSelectF == 0) {
                 omAddObj(2, 0, 0, -1, selMenu_StartCharSelect);
                 selMenu_CharSelectF = 1;
@@ -680,7 +680,7 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
     u8 freeNum;
     s32 chr;
     s32 color;
-    u8 pick;
+    u8 randNo;
     s32 shadow;
 
     readyNum = 0;
@@ -731,10 +731,10 @@ void selMenu_UpdateCharSelect(omObjData *obj) {
                     GwPlayer[comPlayers[k]].chr = freeChars[0];
                     selMenu_CharUsedF[freeChars[0]] = 1;
                 } else {
-                    pick = rand8();
-                    pick %= freeNum;
-                    GwPlayer[comPlayers[k]].chr = freeChars[pick];
-                    selMenu_CharUsedF[freeChars[pick]] = 1;
+                    randNo = rand8();
+                    randNo %= freeNum;
+                    GwPlayer[comPlayers[k]].chr = freeChars[randNo];
+                    selMenu_CharUsedF[freeChars[randNo]] = 1;
                 }
             }
         }
@@ -850,7 +850,7 @@ void selMenu_MoveGameCursor(s32 dir) {
         } else if (game < 0) {
             game = 9;
         }
-    } while (selMenu_GameTbl[selMenu_Category * 10 + game].unk00 == 1);
+    } while (selMenu_GameTbl[selMenu_Category * 10 + game].state == 1);
     selMenu_Game = game;
 }
 
@@ -871,7 +871,7 @@ void selMenu_MoveCategory(s32 dir) {
             category = 9;
         }
         for (i = 0; i < 10; i++) {
-            if (selMenu_GameTbl[category * 10 + i].unk00 == 0) {
+            if (selMenu_GameTbl[category * 10 + i].state == 0) {
                 found = 1;
                 break;
             }
@@ -898,7 +898,7 @@ void selMenu_DrawShadowText(u16 x, u16 y, char *str, u16 color, u16 shadow) {
 
 // Gives the players the team layout of the highlighted game.
 void selMenu_SetDefaultGroups(void) {
-    u8 *groups = selMenu_GroupPatterns[selMenu_GameTblMgNo[selMenu_Category * 10 + selMenu_Game][0]];
+    u8 *groups = selMenu_GroupPatterns[selMenu_GameTblGroupNo[selMenu_Category * 10 + selMenu_Game][0]];
     GW_PLAYER *player = selMenu_PlayerSetup;
 
     (player++)->group = groups[0];

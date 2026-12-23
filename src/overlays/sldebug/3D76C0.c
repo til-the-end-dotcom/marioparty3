@@ -160,14 +160,14 @@ void sldebug_MenuDraw(omObjData *obj) {
             _ClearFlag(0x28);
             _SetFlag(0x18);
             GwSystem.playMode = 4;
-            if (sldebug_ItemLockTbl[sldebug_StoryNo] == 0) {
-                sldebug_ExitMode = 2;
+            if (sldebug_StageKindList[sldebug_StoryNo] == 0) {
+                sldebug_ExitStat = 2;
                 GwSystem.playMode = 5;
-            } else if (sldebug_ItemLockTbl[sldebug_StoryNo] == 1) {
-                sldebug_ExitMode = 0x4000;
+            } else if (sldebug_StageKindList[sldebug_StoryNo] == 1) {
+                sldebug_ExitStat = 0x4000;
                 GwSystem.playMode |= 2;
             } else {
-                sldebug_ExitMode = 4;
+                sldebug_ExitStat = 4;
             }
             SLSaveStory(1);
         } else {
@@ -184,7 +184,8 @@ void sldebug_MenuDraw(omObjData *obj) {
 void sldebug_Stub(void) {
 }
 
-// Run the chosen menu item; returns 1 for the exit item
+// Run the chosen menu item; returns 1 for the exit item. The first item unlocks every third
+// minigame, or all of them while A is held.
 s32 sldebug_ItemExec(void) {
     s16 i;
 
@@ -226,13 +227,13 @@ s32 sldebug_ItemExec(void) {
 // Read the pad: menu keys and camera controls
 void sldebug_PadUpdate(omObjData *obj) {
     char buf[0x100];
-    f32 spd;
+    f32 speed;
     f32 rx;
     f32 ry;
     f32 dx;
     f32 dz;
-    f32 len;
-    f32 s;
+    f32 invLen;
+    f32 sideZ;
 
     if (D_800D5558_main[0] & 0x10) {
         sldebug_DispToggle ^= 1;
@@ -248,15 +249,15 @@ void sldebug_PadUpdate(omObjData *obj) {
     }
     rx = sldebug_CameraRot.x;
     ry = sldebug_CameraRot.y;
-    spd = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
-    ry += (-D_800CBB6E_main[0] / 30) * spd;
+    speed = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
+    ry += (-D_800CBB6E_main[0] / 30) * speed;
     if (ry >= 360.0f) {
         ry -= 360.0f;
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
     sldebug_CameraRot.y = ry;
-    rx += (s8)(D_800D20A1_main[0] / 30) * spd;
+    rx += (s8)(D_800D20A1_main[0] / 30) * speed;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
@@ -265,29 +266,29 @@ void sldebug_PadUpdate(omObjData *obj) {
     sldebug_CameraRot.x = rx;
     CRot.x = (s16)sldebug_CameraRot.x;
     CRot.y = (s16)sldebug_CameraRot.y;
-    spd = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
+    speed = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
     if (D_800CDA7C_main[0] & 0x800) {
-        Center.x += sindf(ry) * sindf(rx) * -spd;
-        Center.y += cosdf(rx) * -spd;
-        Center.z += cosdf(ry) * sindf(rx) * -spd;
+        Center.x += sindf(ry) * sindf(rx) * -speed;
+        Center.y += cosdf(rx) * -speed;
+        Center.z += cosdf(ry) * sindf(rx) * -speed;
     } else if (D_800CDA7C_main[0] & 0x400) {
-        Center.x += sindf(ry) * sindf(rx) * spd;
-        Center.y += cosdf(rx) * spd;
-        Center.z += cosdf(ry) * sindf(rx) * spd;
+        Center.x += sindf(ry) * sindf(rx) * speed;
+        Center.y += cosdf(rx) * speed;
+        Center.z += cosdf(ry) * sindf(rx) * speed;
     } else if (D_800CDA7C_main[0] & 0x200) {
         rx = gCameraList->pos.z - Center.z;
-        s = -(gCameraList->pos.x - Center.x);
-        len = 1.0f / HuSqrtf(rx * rx + s * s);
-        Center.x += rx * len * spd;
+        sideZ = -(gCameraList->pos.x - Center.x);
+        invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
+        Center.x += rx * invLen * speed;
         Center.y += 0.0f;
-        Center.z += s * len * spd;
+        Center.z += sideZ * invLen * speed;
     } else if (D_800CDA7C_main[0] & 0x100) {
         rx = -(gCameraList->pos.z - Center.z);
-        s = gCameraList->pos.x - Center.x;
-        len = 1.0f / HuSqrtf(rx * rx + s * s);
-        Center.x += rx * len * spd;
+        sideZ = gCameraList->pos.x - Center.x;
+        invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
+        Center.x += rx * invLen * speed;
         Center.y += 0.0f;
-        Center.z += s * len * spd;
+        Center.z += sideZ * invLen * speed;
     }
     if (sldebug_DispToggle != 0) {
         sprintf(buf, "CROT %4.1f,%4.1f,%4.1f", CRot.x, CRot.y, CRot.z);

@@ -6,10 +6,10 @@ extern u8 D_800CE20A_main;
 // Goes to the story mode overlay chosen by D_800CE20A_main, passing a variant number in player 0's
 // coin count.
 void StoryCall_Main(void) {
-    s32 n = D_800CE20A_main;
+    s32 scene = D_800CE20A_main;
 
     omInitObjMan(10, 10);
-    switch (n) {
+    switch (scene) {
         case 1:
             omOvlGotoEx(0x7A, 1, 0x192);
             break;

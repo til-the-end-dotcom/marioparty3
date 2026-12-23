@@ -8,7 +8,8 @@
 //
 // A text list of mini-games in eight categories, with a setup screen for the four players
 // (controller, team, CPU level, coins) and a character selection with rotating models. The
-// helpers have the same names as in selmenu.
+// helpers have the same names as in selmenu. Opening it gives every player 5 stars and empties the
+// bank.
 //
 // selMenu2_Input bits: 1 up, 2 down, 4 left, 8 right, 0x10 A, 0x20 B, 0x40 Z, 0x80 Start.
 
@@ -19,7 +20,7 @@ typedef struct Selmenu2Se {
 } Selmenu2Se;
 
 typedef struct Selmenu2Game {
-    /* 0x00 */ u8 unk00;
+    /* 0x00 */ u8 state;
     /* 0x01 */ char unk01;
     /* 0x02 */ u8 mgNo;
     /* 0x03 */ char unk03[3];

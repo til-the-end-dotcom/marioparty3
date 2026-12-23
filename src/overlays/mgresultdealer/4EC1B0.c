@@ -68,10 +68,10 @@ void mgresultdealer_MainUpdate(omObjData *object) {
     omObjData *obj;
 
     s32 step;
-    f32 cur;
+    f32 time;
 
     obj = mgresultdealer_ActorProc;
-    step = mgresultdealer_StartStep;
+    step = mgresultdealer_MainStep;
     switch (step) {
         case 0:
             if ((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier > 0) {
@@ -136,8 +136,8 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             mgresultdealer_SparkStart();
             break;
         case 10:
-            cur = HmfModelData[obj->model[0]].unk40;
-            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= cur) {
+            time = HmfModelData[obj->model[0]].unk40;
+            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
                 mgresultdealer_StepTimer = 0;
                 step = 15;
             }
@@ -164,8 +164,8 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             }
             break;
         case 14:
-            cur = HmfModelData[obj->model[0]].unk40;
-            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= cur) {
+            time = HmfModelData[obj->model[0]].unk40;
+            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= time) {
                 mgresultdealer_StepTimer = 0;
                 step++;
             }
@@ -188,7 +188,7 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             }
             break;
     }
-    mgresultdealer_StartStep = step;
+    mgresultdealer_MainStep = step;
 }
 
 // Create the background model and take the camera from it

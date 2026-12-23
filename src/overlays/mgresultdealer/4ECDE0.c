@@ -67,15 +67,15 @@ void mgresultdealer_ActorsCreate(void) {
     obj->trans.z = -35.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     omPrcSetDestructor(0, mgresultdealer_DropStub);
-    mgresultdealer_ActorProc.func = mgresultdealer_DropWait;
+    mgresultdealer_ActorProc.func = mgresultdealer_DropFall;
     while (TRUE) {
         mgresultdealer_ActorProc.func(obj);
         HuPrcVSleep();
     }
 }
 
-// Start the drop if it has been asked for
-void mgresultdealer_DropWait(omObjData *obj) {
+// Drop the hammer onto the player, if asked to
+void mgresultdealer_DropFall(omObjData *obj) {
     if (mgresultdealer_DropReq == 0) {
         return;
     }
@@ -95,7 +95,7 @@ void mgresultdealer_DropWait(omObjData *obj) {
     Hu3DModelRotSet(obj->model[2], mgresultdealer_DropRot.x, mgresultdealer_DropRot.y, mgresultdealer_DropRot.z);
 }
 
-// Move the dropped model after its first bounce
+// The hammer bounces off to one side
 void mgresultdealer_DropBounce(omObjData *obj) {
     mgresultdealer_DropPos.y -= mgresultdealer_DropSpeed;
     mgresultdealer_DropSpeed += 0.98f;
@@ -113,14 +113,14 @@ void mgresultdealer_DropBounce(omObjData *obj) {
     Hu3DModelRotSet(obj->model[2], mgresultdealer_DropRot.x, mgresultdealer_DropRot.y, mgresultdealer_DropRot.z);
 }
 
-// Let the dropped model come to rest
+// Let the hammer come to rest
 void mgresultdealer_DropSettle(omObjData *obj) {
     mgresultdealer_DropPos.y -= mgresultdealer_DropSpeed;
     mgresultdealer_DropSpeed += 0.98f;
     if (mgresultdealer_DropPos.y <= 0.0f) {
         mgresultdealer_DropPos.y = 0.0f;
         mgresultdealer_DropReq = 0;
-        mgresultdealer_ActorProc.func = mgresultdealer_DropWait;
+        mgresultdealer_ActorProc.func = mgresultdealer_DropFall;
     }
     Hu3DModelPosSet(obj->model[2], mgresultdealer_DropPos.x, mgresultdealer_DropPos.y, mgresultdealer_DropPos.z);
     Hu3DModelRotSet(obj->model[2], mgresultdealer_DropRot.x, mgresultdealer_DropRot.y, mgresultdealer_DropRot.z);
@@ -130,7 +130,7 @@ void mgresultdealer_DropSettle(omObjData *obj) {
 void mgresultdealer_DropStub(void) {
 }
 
-// Put the model above the scene and start it falling
+// Put the hammer above the scene and start it falling
 void mgresultdealer_DropStart(void) {
     omObjData *obj;
 
@@ -151,7 +151,7 @@ void mgresultdealer_DropStart(void) {
     Hu3DModelAttrChange(obj->model[2], 4, 0);
 }
 
-// Return whether the model has landed
+// Return whether the hammer has hit
 s8 mgresultdealer_DropLandedCheck(void) {
     return mgresultdealer_DropLandedF;
 }
@@ -164,7 +164,7 @@ void mgresultdealer_SparkStart(void) {
 // Create the sparkles, then go back to waiting
 void mgresultdealer_SparkStartExec(void) {
     mgresultdealer_SparkCreate();
-    mgresultdealer_ActorProc.func = mgresultdealer_DropWait;
+    mgresultdealer_ActorProc.func = mgresultdealer_DropFall;
 }
 
 s16 HmfAnimRead(HmfData *, s32, char *);
@@ -221,23 +221,23 @@ typedef struct MgResultDealerSparkState {
 
 // Start the finished sparkles again from the top
 void mgresultdealer_SparkEmit(s16 model) {
-    MgResultDealerSpark *p;
+    MgResultDealerSpark *spark;
     HmfData *hmf;
-    s16 n;
+    s16 num;
     s16 i;
 
     hmf = HmfModelData[model].hmf;
-    p = ((MgResultDealerSparkState *)HmfModelData[model].unkBC)->sparks;
-    n = hmf->unk1A;
-    for (i = 0; i < n; i++, p++) {
-        if (p->pos.y <= 0.0f) {
-            p->pos.x = (100.0f - (u8)(rand8() % 200)) * 2.0f;
-            p->pos.y = 500.0f;
-            p->pos.z = (rand8() * 125 >> 5) - 500;
-            p->vel.x = ((s32)((u32)(rand8() * 5) >> 7) - 5) / 2.0f;
-            p->vel.y = 0.0f;
-            p->vel.z = ((s32)((u32)(rand8() * 5) >> 7) - 5) / 2.0f;
-            p->alpha = 3.0f;
+    spark = ((MgResultDealerSparkState *)HmfModelData[model].unkBC)->sparks;
+    num = hmf->unk1A;
+    for (i = 0; i < num; i++, spark++) {
+        if (spark->pos.y <= 0.0f) {
+            spark->pos.x = (100.0f - (u8)(rand8() % 200)) * 2.0f;
+            spark->pos.y = 500.0f;
+            spark->pos.z = (rand8() * 125 >> 5) - 500;
+            spark->vel.x = ((s32)((u32)(rand8() * 5) >> 7) - 5) / 2.0f;
+            spark->vel.y = 0.0f;
+            spark->vel.z = ((s32)((u32)(rand8() * 5) >> 7) - 5) / 2.0f;
+            spark->alpha = 3.0f;
             return;
         }
     }
@@ -245,32 +245,32 @@ void mgresultdealer_SparkEmit(s16 model) {
 
 // Particle hook: move the falling sparkles
 void mgresultdealer_SparkHook(s16 modelId) {
-    MgResultDealerSparkState *st;
-    u16 n;
+    MgResultDealerSparkState *state;
+    u16 num;
     HmfData *hmf;
-    MgResultDealerSpark *p;
+    MgResultDealerSpark *spark;
     s16 i;
 
     hmf = HmfModelData[modelId].hmf;
-    st = (MgResultDealerSparkState *)HmfModelData[modelId].unkBC;
-    n = hmf->unk1A;
-    if (st->time == 0) {
-        st->flags &= ~4;
-        p = st->sparks;
-        for (i = 0; i < (s16)n; i++, p++) {
-            p->alpha = p->rot.x = p->rot.y = p->rot.z = p->pos.x = p->pos.y = p->pos.z = 0.0f;
-            p->scale = 1.0f;
+    state = (MgResultDealerSparkState *)HmfModelData[modelId].unkBC;
+    num = hmf->unk1A;
+    if (state->time == 0) {
+        state->flags &= ~4;
+        spark = state->sparks;
+        for (i = 0; i < (s16)num; i++, spark++) {
+            spark->alpha = spark->rot.x = spark->rot.y = spark->rot.z = spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
+            spark->scale = 1.0f;
         }
-        st->time++;
+        state->time++;
     }
-    p = st->sparks;
-    for (i = 0; i < (s16)n; i++, p++) {
-        if (p->pos.y > 0.0f) {
-            p->pos.x += p->vel.x;
-            p->pos.y += p->vel.y - 8.0f;
-            p->pos.z += p->vel.z;
+    spark = state->sparks;
+    for (i = 0; i < (s16)num; i++, spark++) {
+        if (spark->pos.y > 0.0f) {
+            spark->pos.x += spark->vel.x;
+            spark->pos.y += spark->vel.y - 8.0f;
+            spark->pos.z += spark->vel.z;
         } else {
-            p->alpha = 0.0f;
+            spark->alpha = 0.0f;
         }
     }
 }

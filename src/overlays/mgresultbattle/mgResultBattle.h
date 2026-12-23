@@ -3,10 +3,11 @@
 
 // Battle minigame results (overlay mgresultbattle).
 //
-// The players stand in finishing order. A carrier flies over and drops each one's share of
-// the pot (D_800CC698_main) as coins. Any coins left over by rounding then go to one player
-// picked at random, weighted toward the lower places. The coins are added and the overlay
-// returns.
+// The players stand in finishing order. A Goomba with a sack flies over and drops each one's share
+// of the pot (D_800CC698_main) as coins. Alone in each place, first gets 70% and second 30%; tied
+// players change the shares (see mgResultBattle_ShareTbl). Any coins left over by rounding then go
+// to one player picked at random, weighted 10, 20, 30, 40 from first to last place. The coins are
+// added (at most 999) and the overlay returns.
 //
 // GwPlayer[].bonusCoin holds the finishing rank on entry. mgResultBattle_CalcPayout turns
 // equal ranks into shared places.

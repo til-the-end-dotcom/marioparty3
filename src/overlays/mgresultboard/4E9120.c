@@ -130,8 +130,8 @@ void mgResultBoard_FaceStart(omObjData *obj) {
 }
 
 // Run the face turns.
-void mgResultBoard_FaceUpdate(omObjData *arg0) {
-    mgResultBoard_FaceAnimate(arg0);
+void mgResultBoard_FaceUpdate(omObjData *obj) {
+    mgResultBoard_FaceAnimate(obj);
 }
 
 // Nothing to free.
@@ -139,26 +139,26 @@ void mgResultBoard_FaceKill(void) {
 }
 
 // Set a row's face without turning.
-s32 mgResultBoard_FaceSet(omObjData *obj, s8 index, s8 row, s8 col) {
-    mgResultBoard_FaceCell[index].value = row * 3 + col;
-    mgResultBoard_FaceCell[index].nextValue = -1;
-    mgResultBoard_FaceCell[index].state = 0;
+s32 mgResultBoard_FaceSet(omObjData *obj, s8 row, s8 character, s8 expression) {
+    mgResultBoard_FaceCell[row].value = character * 3 + expression;
+    mgResultBoard_FaceCell[row].nextValue = -1;
+    mgResultBoard_FaceCell[row].state = 0;
     return 1;
 }
 
 // Turn a row's face to a new one. Returns 0 while still turning.
-s32 mgResultBoard_FaceTurn(omObjData *obj, s8 index, s8 row, s8 col) {
-    if (mgResultBoard_FaceCell[index].nextValue >= 0) {
+s32 mgResultBoard_FaceTurn(omObjData *obj, s8 row, s8 character, s8 expression) {
+    if (mgResultBoard_FaceCell[row].nextValue >= 0) {
         return 0;
     }
 
-    mgResultBoard_FaceCell[index].nextValue = row * 3 + col;
+    mgResultBoard_FaceCell[row].nextValue = character * 3 + expression;
 
-    if (mgResultBoard_FaceCell[index].back >= 0) {
-        Hu3DModelAttrChange(obj->model[mgResultBoard_FaceCell[index].back + 1], 4, 0);
+    if (mgResultBoard_FaceCell[row].back >= 0) {
+        Hu3DModelAttrChange(obj->model[mgResultBoard_FaceCell[row].back + 1], 4, 0);
     }
 
-    mgResultBoard_FaceCell[index].state = 1;
+    mgResultBoard_FaceCell[row].state = 1;
     return 1;
 }
 
@@ -167,41 +167,41 @@ extern f32 mgResultBoard_Speed;
 // Advance the face pairs.
 void mgResultBoard_FaceAnimate(omObjData *obj) {
     s16 model;
-    s16 a;
-    s16 b;
+    s16 front;
+    s16 back;
     s16 tmp;
-    f32 cur;
-    f32 len;
+    f32 time;
+    f32 end;
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        b = mgResultBoard_FaceCell[i].back;
-        a = mgResultBoard_FaceCell[i].front;
-        model = obj->model[a + 1];
-        cur = HmfModelData[model].unk40;
-        len = D_800CCF58_main[HmfModelData[model].unk02].unk02;
+        back = mgResultBoard_FaceCell[i].back;
+        front = mgResultBoard_FaceCell[i].front;
+        model = obj->model[front + 1];
+        time = HmfModelData[model].unk40;
+        end = D_800CCF58_main[HmfModelData[model].unk02].unk02;
         switch ((s8)mgResultBoard_FaceCell[i].state) {
             case 1:
-                if (a >= 0) {
+                if (front >= 0) {
                     Hu3DMotionAttrChange(model, 1, 0);
-                    Hu3DModelAttrChange(obj->model[a + 1], 4, 0);
-                    Hu3DMotionSpeedSet(obj->model[a + 1], mgResultBoard_Speed);
+                    Hu3DModelAttrChange(obj->model[front + 1], 4, 0);
+                    Hu3DMotionSpeedSet(obj->model[front + 1], mgResultBoard_Speed);
                 }
-                if (b >= 0) {
-                    Hu3DMotionAttrChange(obj->model[b + 1], 1, 0);
-                    Hu3DModelAttrChange(obj->model[b + 1], 4, 0);
-                    Hu3DMotionSpeedSet(obj->model[b + 1], mgResultBoard_Speed);
+                if (back >= 0) {
+                    Hu3DMotionAttrChange(obj->model[back + 1], 1, 0);
+                    Hu3DModelAttrChange(obj->model[back + 1], 4, 0);
+                    Hu3DMotionSpeedSet(obj->model[back + 1], mgResultBoard_Speed);
                 }
                 if (mgResultBoard_FaceCell[i].nextValue >= 0) {
-                    if (cur >= len) {
-                        HmfAnimBankSet((s16)mgResultBoard_FaceMotion[b], mgResultBoard_FaceCell[i].nextValue);
+                    if (time >= end) {
+                        HmfAnimBankSet((s16)mgResultBoard_FaceMotion[back], mgResultBoard_FaceCell[i].nextValue);
                         mgResultBoard_FaceCell[i].value = mgResultBoard_FaceCell[i].nextValue;
                         mgResultBoard_FaceCell[i].nextValue = -1;
-                        if (a >= 0) {
-                            Hu3DMotionTimeSet(obj->model[a + 1], 0.0f);
+                        if (front >= 0) {
+                            Hu3DMotionTimeSet(obj->model[front + 1], 0.0f);
                         }
-                        if (b >= 0) {
-                            Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
+                        if (back >= 0) {
+                            Hu3DMotionTimeSet(obj->model[back + 1], 20.0f);
                         }
                         tmp = mgResultBoard_FaceCell[i].front;
                         mgResultBoard_FaceCell[i].front = mgResultBoard_FaceCell[i].back;
@@ -211,16 +211,16 @@ void mgResultBoard_FaceAnimate(omObjData *obj) {
                 }
                 mgResultBoard_FaceCell[i].state = 0;
             case 0:
-                if (cur >= len) {
-                    if (a >= 0) {
-                        Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
-                        Hu3DMotionAttrChange(obj->model[b + 1], 1, 1);
-                        Hu3DModelAttrChange(obj->model[b + 1], 4, 4);
-                        HmfAnimBankSet((s16)mgResultBoard_FaceMotion[b], mgResultBoard_FaceCell[i].value);
+                if (time >= end) {
+                    if (front >= 0) {
+                        Hu3DMotionTimeSet(obj->model[back + 1], 20.0f);
+                        Hu3DMotionAttrChange(obj->model[back + 1], 1, 1);
+                        Hu3DModelAttrChange(obj->model[back + 1], 4, 4);
+                        HmfAnimBankSet((s16)mgResultBoard_FaceMotion[back], mgResultBoard_FaceCell[i].value);
                     }
-                    if (b >= 0) {
-                        Hu3DMotionTimeSet(obj->model[a + 1], len);
-                        Hu3DMotionAttrChange(obj->model[a + 1], 1, 1);
+                    if (back >= 0) {
+                        Hu3DMotionTimeSet(obj->model[front + 1], end);
+                        Hu3DMotionAttrChange(obj->model[front + 1], 1, 1);
                     }
                 }
                 break;
@@ -330,67 +330,67 @@ void mgResultBoard_DigitMotionSet(s16 model, s16 index, s16 motion);
 // Advance the digit pairs.
 void mgResultBoard_DigitAnimate(omObjData *obj) {
     s16 model;
-    s16 a;
-    s16 b;
+    s16 front;
+    s16 back;
     s16 tmp;
-    f32 cur;
-    f32 len;
+    f32 time;
+    f32 end;
     s8 i;
     s8 j;
 
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 5; i++) {
-            b = mgResultBoard_DigitCell[j][i].back;
-            a = mgResultBoard_DigitCell[j][i].front;
-            model = obj->model[a + 1];
-            cur = HmfModelData[model].unk40;
-            len = D_800CCF58_main[HmfModelData[model].unk02].unk02;
+            back = mgResultBoard_DigitCell[j][i].back;
+            front = mgResultBoard_DigitCell[j][i].front;
+            model = obj->model[front + 1];
+            time = HmfModelData[model].unk40;
+            end = D_800CCF58_main[HmfModelData[model].unk02].unk02;
             switch ((s8)mgResultBoard_DigitCell[j][i].state) {
                 case 1:
-                    if (a >= 0) {
+                    if (front >= 0) {
                         Hu3DMotionAttrChange(model, 1, 0);
-                        Hu3DModelAttrChange(obj->model[a + 1], 4, 0);
-                        Hu3DMotionSpeedSet(obj->model[a + 1], mgResultBoard_Speed);
+                        Hu3DModelAttrChange(obj->model[front + 1], 4, 0);
+                        Hu3DMotionSpeedSet(obj->model[front + 1], mgResultBoard_Speed);
                     }
-                    if (b >= 0) {
-                        Hu3DMotionAttrChange(obj->model[b + 1], 1, 0);
-                        Hu3DModelAttrChange(obj->model[b + 1], 4, 0);
-                        Hu3DMotionSpeedSet(obj->model[b + 1], mgResultBoard_Speed);
+                    if (back >= 0) {
+                        Hu3DMotionAttrChange(obj->model[back + 1], 1, 0);
+                        Hu3DModelAttrChange(obj->model[back + 1], 4, 0);
+                        Hu3DMotionSpeedSet(obj->model[back + 1], mgResultBoard_Speed);
                     }
                     if (mgResultBoard_DigitCell[j][i].nextValue >= 0) {
-                        if (cur >= len) {
-                            HmfAnimBankSet((s16)mgResultBoard_DigitMotion[b], mgResultBoard_DigitCell[j][i].nextValue);
+                        if (time >= end) {
+                            HmfAnimBankSet((s16)mgResultBoard_DigitMotion[back], mgResultBoard_DigitCell[j][i].nextValue);
                             mgResultBoard_DigitCell[j][i].value = mgResultBoard_DigitCell[j][i].nextValue;
                             mgResultBoard_DigitCell[j][i].nextValue = -1;
-                            if (a >= 0) {
-                                Hu3DMotionTimeSet(obj->model[a + 1], 0.0f);
+                            if (front >= 0) {
+                                Hu3DMotionTimeSet(obj->model[front + 1], 0.0f);
                             }
-                            if (b >= 0) {
-                                Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
+                            if (back >= 0) {
+                                Hu3DMotionTimeSet(obj->model[back + 1], 20.0f);
                             }
                             tmp = mgResultBoard_DigitCell[j][i].front;
                             mgResultBoard_DigitCell[j][i].front = mgResultBoard_DigitCell[j][i].back;
                             mgResultBoard_DigitCell[j][i].back = tmp;
                             if (mgResultBoard_DigitCell[j][i].gainF == 0) {
-                                mgResultBoard_DigitMotionSet(obj->model[b + 1], mgResultBoard_DigitMotion[b], mgResultBoard_DigitColorMotion1);
+                                mgResultBoard_DigitMotionSet(obj->model[back + 1], mgResultBoard_DigitMotion[back], mgResultBoard_DigitColorMotion1);
                             } else {
-                                mgResultBoard_DigitMotionSet(obj->model[b + 1], mgResultBoard_DigitMotion[b], mgResultBoard_DigitColorMotion3);
+                                mgResultBoard_DigitMotionSet(obj->model[back + 1], mgResultBoard_DigitMotion[back], mgResultBoard_DigitColorMotion3);
                             }
                         }
                         break;
                     }
                     mgResultBoard_DigitCell[j][i].state = 0;
                 case 0:
-                    if (cur >= len) {
-                        if (b >= 0) {
-                            Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
-                            Hu3DMotionAttrChange(obj->model[b + 1], 1, 1);
-                            Hu3DModelAttrChange(obj->model[b + 1], 4, 4);
+                    if (time >= end) {
+                        if (back >= 0) {
+                            Hu3DMotionTimeSet(obj->model[back + 1], 20.0f);
+                            Hu3DMotionAttrChange(obj->model[back + 1], 1, 1);
+                            Hu3DModelAttrChange(obj->model[back + 1], 4, 4);
                         }
-                        if (a >= 0) {
-                            HmfAnimBankSet((s16)mgResultBoard_DigitMotion[a], mgResultBoard_DigitCell[j][i].value);
-                            Hu3DMotionTimeSet(obj->model[a + 1], len);
-                            Hu3DMotionAttrChange(obj->model[a + 1], 1, 1);
+                        if (front >= 0) {
+                            HmfAnimBankSet((s16)mgResultBoard_DigitMotion[front], mgResultBoard_DigitCell[j][i].value);
+                            Hu3DMotionTimeSet(obj->model[front + 1], end);
+                            Hu3DMotionAttrChange(obj->model[front + 1], 1, 1);
                         }
                     }
                     break;
@@ -434,26 +434,26 @@ void mgResultBoard_DigitInit(void) {
 }
 
 // Turn a row's two star digits (leading zero blank).
-s32 mgResultBoard_StarTurn(omObjData *obj, s8 row, s16 n) {
-    s16 d[2];
+s32 mgResultBoard_StarTurn(omObjData *obj, s8 row, s16 num) {
+    s16 digits[2];
     s8 i;
 
     if (mgResultBoard_DigitCell[row][0].nextValue >= 0) {
         return 0;
     }
-    if (n >= 100) {
-        n = 99;
+    if (num >= 100) {
+        num = 99;
     }
-    if (n < 0) {
-        n = 0;
+    if (num < 0) {
+        num = 0;
     }
-    d[0] = (n / 10) % 10;
-    d[1] = n % 10;
-    if (d[0] == 0) {
-        d[0] = 11;
+    digits[0] = (num / 10) % 10;
+    digits[1] = num % 10;
+    if (digits[0] == 0) {
+        digits[0] = 11;
     }
     for (i = 0; i < 2; i++) {
-        mgResultBoard_DigitCell[row][i].nextValue = d[i];
+        mgResultBoard_DigitCell[row][i].nextValue = digits[i];
         if (mgResultBoard_DigitCell[row][i].back >= 0) {
             Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i].back + 1], 4, 0);
         }
@@ -463,26 +463,26 @@ s32 mgResultBoard_StarTurn(omObjData *obj, s8 row, s16 n) {
 }
 
 // As above with the other blank motion. Unused.
-s32 mgResultBoard_StarGainTurn(omObjData *obj, s8 row, s16 n) {
-    s16 d[2];
+s32 mgResultBoard_StarGainTurn(omObjData *obj, s8 row, s16 num) {
+    s16 digits[2];
     s8 i;
 
     if (mgResultBoard_DigitCell[row][0].nextValue >= 0) {
         return 0;
     }
-    if (n >= 100) {
-        n = 99;
+    if (num >= 100) {
+        num = 99;
     }
-    if (n < 0) {
-        n = 0;
+    if (num < 0) {
+        num = 0;
     }
-    d[0] = (n / 10) % 10;
-    d[1] = n % 10;
-    if (d[0] == 0) {
-        d[0] = 10;
+    digits[0] = (num / 10) % 10;
+    digits[1] = num % 10;
+    if (digits[0] == 0) {
+        digits[0] = 10;
     }
     for (i = 0; i < 2; i++) {
-        mgResultBoard_DigitCell[row][i].nextValue = d[i];
+        mgResultBoard_DigitCell[row][i].nextValue = digits[i];
         if (mgResultBoard_DigitCell[row][i].back >= 0) {
             Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i].back + 1], 4, 0);
         }
@@ -515,23 +515,23 @@ s32 mgResultBoard_StarStart(omObjData *obj, s8 row) {
 }
 
 // Set a row's star digits without turning.
-s32 mgResultBoard_StarSet(omObjData *obj, s8 row, s16 n) {
-    s16 d[2];
+s32 mgResultBoard_StarSet(omObjData *obj, s8 row, s16 num) {
+    s16 digits[2];
     s8 i;
 
-    if (n >= 100) {
-        n = 99;
+    if (num >= 100) {
+        num = 99;
     }
-    if (n < 0) {
-        n = 0;
+    if (num < 0) {
+        num = 0;
     }
-    d[0] = (n / 10) % 10;
-    d[1] = n % 10;
-    if (d[0] == 0) {
-        d[0] = 11;
+    digits[0] = (num / 10) % 10;
+    digits[1] = num % 10;
+    if (digits[0] == 0) {
+        digits[0] = 11;
     }
     for (i = 0; i < 2; i++) {
-        mgResultBoard_DigitCell[row][i].value = d[i];
+        mgResultBoard_DigitCell[row][i].value = digits[i];
         mgResultBoard_DigitCell[row][i].nextValue = -1;
         mgResultBoard_DigitCell[row][i].state = 0;
     }
@@ -539,27 +539,27 @@ s32 mgResultBoard_StarSet(omObjData *obj, s8 row, s16 n) {
 }
 
 // Turn a row's three coin digits.
-s32 mgResultBoard_CoinTurn(omObjData *obj, s8 row, s16 n) {
-    s16 d[3];
+s32 mgResultBoard_CoinTurn(omObjData *obj, s8 row, s16 num) {
+    s16 digits[3];
     s8 i;
 
     if (mgResultBoard_DigitCell[row][2].nextValue >= 0) {
         return 0;
     }
-    if (n >= 1000) {
-        n = 999;
+    if (num >= 1000) {
+        num = 999;
     }
-    if (n < 0) {
-        n = 0;
+    if (num < 0) {
+        num = 0;
     }
-    d[0] = (n / 100) % 10;
-    d[1] = (n / 10) % 10;
-    d[2] = n % 10;
-    if (d[0] == 0) {
-        d[0] = 11;
+    digits[0] = (num / 100) % 10;
+    digits[1] = (num / 10) % 10;
+    digits[2] = num % 10;
+    if (digits[0] == 0) {
+        digits[0] = 11;
     }
     for (i = 0; i < 3; i++) {
-        mgResultBoard_DigitCell[row][i + 2].nextValue = d[i];
+        mgResultBoard_DigitCell[row][i + 2].nextValue = digits[i];
         mgResultBoard_DigitCell[row][i + 2].state = 1;
         if (mgResultBoard_DigitCell[row][i + 2].back >= 0) {
             Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i + 2].back + 1], 4, 0);
@@ -570,27 +570,27 @@ s32 mgResultBoard_CoinTurn(omObjData *obj, s8 row, s16 n) {
 }
 
 // Turn a row's three coin digits in the gain colour.
-s32 mgResultBoard_CoinGainTurn(omObjData *obj, s8 row, s16 n) {
-    s16 d[3];
+s32 mgResultBoard_CoinGainTurn(omObjData *obj, s8 row, s16 num) {
+    s16 digits[3];
     s8 i;
 
     if (mgResultBoard_DigitCell[row][2].nextValue >= 0) {
         return 0;
     }
-    if (n >= 1000) {
-        n = 999;
+    if (num >= 1000) {
+        num = 999;
     }
-    if (n < 0) {
-        n = 0;
+    if (num < 0) {
+        num = 0;
     }
-    d[0] = (n / 100) % 10;
-    d[1] = (n / 10) % 10;
-    d[2] = n % 10;
-    if (d[0] == 0) {
-        d[0] = 10;
+    digits[0] = (num / 100) % 10;
+    digits[1] = (num / 10) % 10;
+    digits[2] = num % 10;
+    if (digits[0] == 0) {
+        digits[0] = 10;
     }
     for (i = 0; i < 3; i++) {
-        mgResultBoard_DigitCell[row][i + 2].nextValue = d[i];
+        mgResultBoard_DigitCell[row][i + 2].nextValue = digits[i];
         mgResultBoard_DigitCell[row][i + 2].state = 1;
         if (mgResultBoard_DigitCell[row][i + 2].back >= 0) {
             Hu3DModelAttrChange(obj->model[mgResultBoard_DigitCell[row][i + 2].back + 1], 4, 0);
@@ -600,7 +600,7 @@ s32 mgResultBoard_CoinGainTurn(omObjData *obj, s8 row, s16 n) {
     return 1;
 }
 
-// Stop animating a row's coin digits. Unused.
+// Stop animating a row's coin digits. Unused. It loops over one cell too many.
 s32 mgResultBoard_CoinStop(omObjData *obj, s8 row) {
     s8 i;
 
@@ -613,7 +613,7 @@ s32 mgResultBoard_CoinStop(omObjData *obj, s8 row) {
     return 1;
 }
 
-// Animate a row's coin digits again. Unused.
+// Animate a row's coin digits again. Unused. It loops over one cell too many.
 s32 mgResultBoard_CoinStart(omObjData *obj, s8 row) {
     s8 i;
 
@@ -624,24 +624,24 @@ s32 mgResultBoard_CoinStart(omObjData *obj, s8 row) {
 }
 
 // Set a row's coin digits without turning.
-s32 mgResultBoard_CoinSet(omObjData *obj, s8 row, s16 n) {
-    s16 d[3];
+s32 mgResultBoard_CoinSet(omObjData *obj, s8 row, s16 num) {
+    s16 digits[3];
     s8 i;
 
-    if (n >= 1000) {
-        n = 999;
+    if (num >= 1000) {
+        num = 999;
     }
-    if (n < 0) {
-        n = 0;
+    if (num < 0) {
+        num = 0;
     }
-    d[0] = (n / 100) % 10;
-    d[1] = (n / 10) % 10;
-    d[2] = n % 10;
-    if (d[0] == 0) {
-        d[0] = 11;
+    digits[0] = (num / 100) % 10;
+    digits[1] = (num / 10) % 10;
+    digits[2] = num % 10;
+    if (digits[0] == 0) {
+        digits[0] = 11;
     }
     for (i = 0; i < 3; i++) {
-        mgResultBoard_DigitCell[row][i + 2].value = d[i];
+        mgResultBoard_DigitCell[row][i + 2].value = digits[i];
         mgResultBoard_DigitCell[row][i + 2].nextValue = -1;
         mgResultBoard_DigitCell[row][i + 2].state = 0;
     }
@@ -649,15 +649,15 @@ s32 mgResultBoard_CoinSet(omObjData *obj, s8 row, s16 n) {
 }
 
 // Change a digit model's face motion, or stop it with -1.
-void mgResultBoard_DigitMotionSet(s16 model, s16 index, s16 motion) {
+void mgResultBoard_DigitMotionSet(s16 model, s16 link, s16 motion) {
     MotionLinkWork *work;
 
-    if (index >= 0) {
+    if (link >= 0) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[index];
+            work = &HmfAnimTbl[link];
             work->unk_00 = motion;
         }
     }

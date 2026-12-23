@@ -113,22 +113,22 @@ void mgResultBattle_UpdateCoins(omObjData *obj) {
 }
 
 // Queues up to n coins near a point, one frame apart.
-void mgResultBattle_DropCoins(f32 x, f32 y, f32 z, s32 n, f32 floorY) {
-    s32 cnt;
+void mgResultBattle_DropCoins(f32 x, f32 y, f32 z, s32 count, f32 floorY) {
+    s32 queued;
     s32 i;
 
-    cnt = 0;
+    queued = 0;
     for (i = 0; i < 40; i++) {
         if (mgResultBattle_Coins[i].state == 1) {
             mgResultBattle_Coins[i].state = 4;
-            mgResultBattle_Coins[i].delay = cnt++;
+            mgResultBattle_Coins[i].delay = queued++;
             mgResultBattle_Coins[i].pos.x = x + (u8)(rand8() % 50);
             mgResultBattle_Coins[i].pos.y = y;
             mgResultBattle_Coins[i].pos.z = z + (u8)(rand8() % 50);
             mgResultBattle_Coins[i].velY = 0.0f;
             mgResultBattle_Coins[i].floorY = floorY;
         }
-        if (cnt >= n) {
+        if (queued >= count) {
             break;
         }
     }
@@ -183,17 +183,17 @@ void mgResultBattle_StartCarrier(void) {
 
 extern s32 mgResultBattle_LeftoverWeight[];
 
-// Flies across dropping each share, then flies back with the leftover.
+// Flies across dropping each share (at most 10 coin models each), then flies back with the leftover.
 void mgResultBattle_UpdateCarrierDrop(void) {
     s32 weight[4];
     Vec2f pos;
-    f32 ang;
+    f32 angle;
     f32 step;
     f32 sway;
     s32 place;
     s32 i;
     s32 sum;
-    s32 r;
+    s32 pick;
     s32 coins;
 
     place = 3;
@@ -203,10 +203,10 @@ void mgResultBattle_UpdateCarrierDrop(void) {
     step = 0.0f;
     mgResultBattle_ClearVibrateF();
     for (i = 0; i < 60; i++) {
-        ang = step * 2.6666667f + 10.0f;
+        angle = step * 2.6666667f + 10.0f;
         step += 1.0f;
-        pos.x = cosdf(ang) * 750.0f;
-        pos.y = -sindf(ang) * 400.0f;
+        pos.x = cosdf(angle) * 750.0f;
+        pos.y = -sindf(angle) * 400.0f;
         mgResultBattle_SetCarrierPos(pos.x + 0.0f, pos.y + 950.0f, 0.0f);
         mgResultBattle_SetCarrierRotZ(sindf(sway) * 25.0f);
         sway += 1.5f;
@@ -232,12 +232,12 @@ void mgResultBattle_UpdateCarrierDrop(void) {
             weight[i] = mgResultBattle_LeftoverWeight[GwPlayer[i].bonusCoin];
             sum += weight[i];
         }
-        r = ((rand8() << 8) | rand8()) % sum + 1;
+        pick = ((rand8() << 8) | rand8()) % sum + 1;
         sum = 0;
         place = 4;
         for (i = 0; i < 4; i++) {
             sum += weight[i];
-            if (sum >= r) {
+            if (sum >= pick) {
                 place = i;
                 break;
             }
@@ -245,10 +245,10 @@ void mgResultBattle_UpdateCarrierDrop(void) {
         GwPlayer[(s8)mgResultBattle_PlaceOrder[place]].gameCoin += mgResultBattle_Leftover;
         step = 0.0f;
         for (i = 0; i < 40; i++) {
-            ang = step * 4.0f + 10.0f;
+            angle = step * 4.0f + 10.0f;
             step += 1.0f;
-            pos.x = -cosdf(ang) * 750.0f;
-            pos.y = -sindf(ang) * 400.0f;
+            pos.x = -cosdf(angle) * 750.0f;
+            pos.y = -sindf(angle) * 400.0f;
             mgResultBattle_SetCarrierPos(pos.x + 0.0f, pos.y + 950.0f, 0.0f);
             mgResultBattle_SetCarrierRotZ(-sindf(sway) * 25.0f);
             sway += 1.5f;

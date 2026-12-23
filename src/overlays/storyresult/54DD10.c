@@ -349,8 +349,8 @@ f32 HuCurveInterp(f32 *, f32 *, f32);
 // Move the camera smoothly through a list of camera positions.
 void storyResult_CameraPathRun(StoryResultCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
     f32 out[10];
-    f32 p[4];
-    f32 k[4];
+    f32 points[4];
+    f32 times[4];
     f32 *a;
     f32 *b;
     f32 *c;
@@ -371,9 +371,9 @@ void storyResult_CameraPathRun(StoryResultCamKey *keys, f32 speed, void (*cb)(s1
     s16 i;
     s16 seg;
     s16 j;
-    void (*f)(s16, s16, s16);
+    void (*func)(s16, s16, s16);
 
-    f = cb;
+    func = cb;
     total = px = py = pz = 0.0f;
     for (i = 0, key = keys; key->zoom != 0.0f; i++, key = &keys[i]) {
         if (speed != 0.0f) {
@@ -404,21 +404,21 @@ void storyResult_CameraPathRun(StoryResultCamKey *keys, f32 speed, void (*cb)(s1
         if (i > keys[seg + 1].t) {
             seg++;
         }
-        k[0] = keys[seg - 1].t;
-        k[1] = keys[seg].t;
-        k[2] = keys[seg + 1].t;
-        k[3] = keys[seg + 2].t;
+        times[0] = keys[seg - 1].t;
+        times[1] = keys[seg].t;
+        times[2] = keys[seg + 1].t;
+        times[3] = keys[seg + 2].t;
         a = (f32 *)&keys[seg - 1];
         b = (f32 *)&keys[seg];
         c = (f32 *)&keys[seg + 1];
         d = (f32 *)&keys[seg + 2];
         o = out;
         for (j = 0; j < 8; j++) {
-            p[0] = *a++;
-            p[1] = *b++;
-            p[2] = *c++;
-            p[3] = *d++;
-            *o++ = HuCurveInterp(p, k, i);
+            points[0] = *a++;
+            points[1] = *b++;
+            points[2] = *c++;
+            points[3] = *d++;
+            *o++ = HuCurveInterp(points, times, i);
         }
         Center.x = out[3];
         Center.y = out[4];
@@ -429,7 +429,7 @@ void storyResult_CameraPathRun(StoryResultCamKey *keys, f32 speed, void (*cb)(s1
         CZoom = out[6];
         gCameraList->fov[0] = storyResult_CameraFov = out[7];
         if (cb != NULL) {
-            f((s32)total, seg, i);
+            func((s32)total, seg, i);
         }
         HuPrcVSleep();
     }
@@ -498,21 +498,21 @@ extern s8 D_800CE20A_main;
 
 // Check that the player's character won the stage. If not, leave for the losing screen.
 s16 storyResult_StageWonCheck(void) {
-    s16 r;
+    s16 won;
     s16 i;
-    u16 p;
+    u16 winner;
 
-    r = 0;
+    won = 0;
     switch (storyResult_StageKindList[GwStory.unk0]) {
         case 0:
-            if ((p = kakusiMasuItemHis[0]) < 6 && GwStory.unk1 == GwPlayer[(s16)p].chr) {
-                r++;
+            if ((winner = kakusiMasuItemHis[0]) < 6 && GwStory.unk1 == GwPlayer[(s16)winner].chr) {
+                won++;
             }
             break;
         case 1:
             if (((s16 *)kakusiMasuItemHis)[2] == 0) {
-                if ((p = kakusiMasuItemHis[0]) < 6 && GwStory.unk1 == GwPlayer[(s16)p].chr) {
-                    r++;
+                if ((winner = kakusiMasuItemHis[0]) < 6 && GwStory.unk1 == GwPlayer[(s16)winner].chr) {
+                    won++;
                 }
             }
             break;
@@ -523,19 +523,19 @@ s16 storyResult_StageWonCheck(void) {
                 }
             }
             if (i < 2 && GwPlayer[i].bonusCoin >= 0) {
-                r++;
+                won++;
             }
             break;
         default:
-            r++;
+            won++;
             break;
     }
-    if (r == 0) {
+    if (won == 0) {
         storyResult_ExitType = 1;
         storyResult_NextOvl = 0x75;
         storyResult_NextEvent = 0;
         D_800CE20A_main = 15;
         omOvlGotoEx(0x75, 0, 0x14);
     }
-    return r;
+    return won;
 }

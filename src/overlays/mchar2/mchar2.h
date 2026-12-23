@@ -1,7 +1,8 @@
 #ifndef MCHAR2_H
 #define MCHAR2_H
 
-// mchar2: a developer tool that shows character models and steps through their motions.
+// mchar2: a developer tool that shows Waluigi's and Daisy's models and steps through six motions.
+// The controls are those of the mchar overlay.
 
 #include "common.h"
 

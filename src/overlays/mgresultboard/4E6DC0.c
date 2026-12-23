@@ -113,7 +113,7 @@ void mgResultBoard_SceneStart(void) {
 
 // main state machine behind scoreboard and how it animates
 // Count the coins, add them to the totals and reorder the rows.
-void mgResultBoard_ResultsUpdate(omObjData *arg0) {
+void mgResultBoard_ResultsUpdate(omObjData *obj) {
     s32 coinTotal;
     s32 currentCoin;
     s16 changed;
@@ -484,8 +484,8 @@ s32 mgResultBoard_RowShow(s8 row) {
 }
 
 // Turn a row's place to a value.
-s32 mgResultBoard_PlaceShow(s32 arg0, s32 arg1) {
-    if (mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, arg0, arg1) ^ 1) {
+s32 mgResultBoard_PlaceShow(s32 row, s32 place) {
+    if (mgResultBoard_PlaceTurn(mgResultBoard_PlaceObj, row, place) ^ 1) {
         return 0;
     } else {
         return 1;
@@ -493,13 +493,13 @@ s32 mgResultBoard_PlaceShow(s32 arg0, s32 arg1) {
 }
 
 // Turn a row's coin number to an amount won (other digit colour).
-s32 mgResultBoard_CoinGainShow(s32 arg0, s16 arg1) {
-    return mgResultBoard_CoinGainTurn(mgResultBoard_DigitObj.unk_00, arg0, arg1);
+s32 mgResultBoard_CoinGainShow(s32 row, s16 coins) {
+    return mgResultBoard_CoinGainTurn(mgResultBoard_DigitObj.unk_00, row, coins);
 }
 
 // Turn a row's coin number to a total.
-s32 mgResultBoard_CoinTotalShow(s8 arg0, s16 arg1) {
-    return mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, arg0, arg1);
+s32 mgResultBoard_CoinTotalShow(s8 row, s16 coins) {
+    return mgResultBoard_CoinTurn(mgResultBoard_DigitObj.unk_00, row, coins);
 }
 
 // Set the four cameras.
@@ -524,7 +524,7 @@ void mgResultBoard_CameraInit(void) {
 }
 
 // Leave early if asked to quit.
-void mgResultBoard_ExitCheck(omObjData *arg0) {
+void mgResultBoard_ExitCheck(omObjData *obj) {
     if (D_800D530C_main == 1) {
         if (mgResultBoard_ExitF == 0) {
             WipeCreateOut(0, 0x14);
@@ -594,12 +594,12 @@ extern const u8 mgResultBoard_PlaceExpression[];
 
 // Sort the players by stars and coins and work out places.
 void mgResultBoard_RankingMake(void) {
-    s32 rank[4];
+    s32 placeOf[4];
     s32 score[2];
     MgResultRank swap;
     s32 i;
     s32 j;
-    s32 n;
+    s32 placeNo;
     s32 place;
     s32 count;
 
@@ -629,14 +629,14 @@ void mgResultBoard_RankingMake(void) {
             }
         }
     }
-    n = 0;
+    placeNo = 0;
     mgResultBoard_Ranking[0].place = 0;
     mgResultBoard_Ranking[0].expression = mgResultBoard_PlaceExpression[0];
     for (i = 1; i < 4; i++) {
         score[0] = mgResultBoard_Ranking[i - 1].star * 1000 + mgResultBoard_Ranking[i - 1].coin;
         score[1] = mgResultBoard_Ranking[i].star * 1000 + mgResultBoard_Ranking[i].coin;
-        n += score[0] != score[1];
-        mgResultBoard_Ranking[i].place = n;
+        placeNo += score[0] != score[1];
+        mgResultBoard_Ranking[i].place = placeNo;
     }
     place = 0;
     count = 0;
@@ -644,15 +644,15 @@ void mgResultBoard_RankingMake(void) {
         for (i = 0; i < 4; i++) {
             if (j == mgResultBoard_Ranking[i].place) {
                 count++;
-                rank[i] = place;
+                placeOf[i] = place;
             }
         }
         place += count;
         count = 0;
     }
     for (i = 0; i < 4; i++) {
-        mgResultBoard_Ranking[i].place = rank[i];
-        mgResultBoard_Ranking[i].expression = mgResultBoard_PlaceExpression[rank[i]];
+        mgResultBoard_Ranking[i].place = placeOf[i];
+        mgResultBoard_Ranking[i].expression = mgResultBoard_PlaceExpression[placeOf[i]];
     }
 }
 
@@ -714,16 +714,16 @@ void mgResultBoard_RowLight(s32 i) {
 }
 
 extern s32 mgResultBoard_CountSoundOn;
-extern s32 mgResultBoard_FastSoundOn;
+extern s32 mgResultBoard_NormalSoundOn;
 extern s32 mgResultBoard_CountSoundTimer;
 extern s16 mgResultBoard_CountSound;
-extern s16 mgResultBoard_FastSound;
+extern s16 mgResultBoard_NormalSound;
 
-// Start the counting sound (a faster one when sped up).
-void mgResultBoard_CountSoundStart(s32 arg0) {
+// Start the counting sound; sped up and normal speed each have their own.
+void mgResultBoard_CountSoundStart(s32 num) {
     s32 *flag;
 
-    if (arg0 > 0) {
+    if (num > 0) {
         if (mgResultBoard_Speed == 4.0f) {
             flag = &mgResultBoard_CountSoundOn;
             if (*flag == 0) {
@@ -731,9 +731,9 @@ void mgResultBoard_CountSoundStart(s32 arg0) {
                 *flag = 1;
             }
         } else {
-            flag = &mgResultBoard_FastSoundOn;
+            flag = &mgResultBoard_NormalSoundOn;
             if (*flag == 0) {
-                mgResultBoard_FastSound = HuAudFXPlay(0x11F);
+                mgResultBoard_NormalSound = HuAudFXPlay(0x11F);
                 *flag = 1;
             }
         }

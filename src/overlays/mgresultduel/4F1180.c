@@ -103,7 +103,7 @@ void mgResultDuel_StartDraw(void);
 // Walks in from the left, then sends for the host, or goes on if it is a draw.
 void mgResultDuel_LeftWalkIn(omObjData *obj) {
     f32 x;
-    f32 r;
+    f32 rot;
 
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
     Hu3DMotionCopy(obj->model[1], obj->motion[1]);
@@ -113,10 +113,10 @@ void mgResultDuel_LeftWalkIn(omObjData *obj) {
         Hu3DModelPosSet(obj->model[2], x + -460.0f, -5.0f, 2300.0f);
         HuPrcVSleep();
     }
-    Hu3DModelPosSet(obj->model[1], r = -220.0f, 0.0f, 2300.0f);
-    Hu3DModelPosSet(obj->model[2], r, -5.0f, 2300.0f);
-    for (r = 90.0f; r >= 0.0f; r -= 8.0f) {
-        Hu3DModelRotSet(obj->model[1], 0.0f, r, 0.0f);
+    Hu3DModelPosSet(obj->model[1], rot = -220.0f, 0.0f, 2300.0f);
+    Hu3DModelPosSet(obj->model[2], rot, -5.0f, 2300.0f);
+    for (rot = 90.0f; rot >= 0.0f; rot -= 8.0f) {
+        Hu3DModelRotSet(obj->model[1], 0.0f, rot, 0.0f);
         HuPrcVSleep();
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
@@ -190,7 +190,7 @@ void mgResultDuel_RightLose(omObjData *obj) {
 // Walks in from the right.
 void mgResultDuel_RightWalkIn(omObjData *obj) {
     f32 x;
-    f32 r;
+    f32 rot;
 
     Hu3DModelRotSet(obj->model[1], 0.0f, -90.0f, 0.0f);
     Hu3DMotionCopy(obj->model[1], obj->motion[1]);
@@ -200,10 +200,10 @@ void mgResultDuel_RightWalkIn(omObjData *obj) {
         Hu3DModelPosSet(obj->model[2], 460.0f - x, -5.0f, 2300.0f);
         HuPrcVSleep();
     }
-    Hu3DModelPosSet(obj->model[1], r = 220.0f, 0.0f, 2300.0f);
-    Hu3DModelPosSet(obj->model[2], r, -5.0f, 2300.0f);
-    for (r = 90.0f; r >= 0.0f; r -= 8.0f) {
-        Hu3DModelRotSet(obj->model[1], 0.0f, -r, 0.0f);
+    Hu3DModelPosSet(obj->model[1], rot = 220.0f, 0.0f, 2300.0f);
+    Hu3DModelPosSet(obj->model[2], rot, -5.0f, 2300.0f);
+    for (rot = 90.0f; rot >= 0.0f; rot -= 8.0f) {
+        Hu3DModelRotSet(obj->model[1], 0.0f, -rot, 0.0f);
         HuPrcVSleep();
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
@@ -259,13 +259,13 @@ void mgResultDuel_StartDraw(void) {
 // Waits, then starts the payout. The motion time is read only once.
 void mgResultDuel_WaitMotionThenPay(omObjData *obj) {
     s16 model;
-    f32 cur;
+    f32 time;
     f32 end;
 
     model = obj->model[1];
-    cur = HmfModelData[model].unk40;
+    time = HmfModelData[model].unk40;
     end = D_800CCF58_main[HmfModelData[model].unk02].unk02;
-    while (end <= cur) {
+    while (end <= time) {
         HuPrcVSleep();
     }
     HuPrcSleep(10);
@@ -338,21 +338,21 @@ void mgResultDuel_CoinDestroy(void) {
 }
 
 // Resets the coins for a payout of n, at most 50.
-void mgResultDuel_InitCoins(s32 n) {
+void mgResultDuel_InitCoins(s32 num) {
     omObjData *obj;
     s8 i;
 
     obj = mgResultDuel_CoinObj;
-    if (n <= 0) {
+    if (num <= 0) {
         return;
     }
-    n = (n > 50) ? 50 : n;
-    mgResultDuel_CoinTotal = n;
+    num = (num > 50) ? 50 : num;
+    mgResultDuel_CoinTotal = num;
     mgResultDuel_CoinsLaunched = 0;
     mgResultDuel_CoinFrame = 0;
     mgResultDuel_CoinsLanded = 0;
-    if (n <= 100) {
-        mgResultDuel_CoinLaunchNum = n;
+    if (num <= 100) {
+        mgResultDuel_CoinLaunchNum = num;
     } else {
         mgResultDuel_CoinLaunchNum = 100;
     }
@@ -382,14 +382,14 @@ void mgResultDuel_UpdateCoins(omObjData *obj) {
     f32 x;
     f32 y;
     f32 z;
-    s32 max;
-    s32 mdl;
-    s8 made;
-    s32 who;
+    s32 launchMax;
+    s32 model;
+    s8 madeNum;
+    s32 player;
     s8 i;
 
     if (mgResultDuel_CoinsLaunched < mgResultDuel_CoinLaunchNum) {
-        made = 0;
+        madeNum = 0;
         for (i = 0; i < 20; i++) {
             if (mgResultDuel_Coins[i].active != 1 && mgResultDuel_CoinFrame % mgResultDuel_CoinInterval == 0) {
                 spr = &D_800CBB60_main[mgResultDuel_Coins[i].spr];
@@ -397,9 +397,9 @@ void mgResultDuel_UpdateCoins(omObjData *obj) {
                 anim = &bank->anims[spr->unk6];
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 if (mgResultDuel_CoinTotal >= 20) {
-                    max = (rand8() & 1) + 1;
+                    launchMax = (rand8() & 1) + 1;
                 } else {
-                    max = 1;
+                    launchMax = 1;
                 }
                 Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
                 mgResultDuel_Coins[i].offsetX = rand8() % 40 - 20;
@@ -409,7 +409,7 @@ void mgResultDuel_UpdateCoins(omObjData *obj) {
                 mgResultDuel_Coins[i].timer = 0;
                 spr->unk4 = rand8() % anim->count;
                 spr->unk8 = 0;
-                if (++mgResultDuel_CoinsLaunched >= mgResultDuel_CoinLaunchNum || ++made >= max) {
+                if (++mgResultDuel_CoinsLaunched >= mgResultDuel_CoinLaunchNum || ++madeNum >= launchMax) {
                     break;
                 }
             }
@@ -423,30 +423,30 @@ void mgResultDuel_UpdateCoins(omObjData *obj) {
             x = mgResultDuel_Coins[i].timer * 8.8f + mgResultDuel_Coins[i].offsetX;
             y = sindf(mgResultDuel_Coins[i].timer * 7.2f) * 170.0f + mgResultDuel_Coins[i].offsetY;
             z = mgResultDuel_Coins[i].offsetZ;
-            mdl = obj->model[i + 1];
-            Hu3DModelPosSet(mdl, x * (s8)mgResultDuel_CoinSide, y + 170.0f, z + 2300.0f);
+            model = obj->model[i + 1];
+            Hu3DModelPosSet(model, x * (s8)mgResultDuel_CoinSide, y + 170.0f, z + 2300.0f);
             mgResultDuel_Coins[i].timer++;
             if (mgResultDuel_Coins[i].timer >= 25) {
                 mgResultDuel_CoinsLanded++;
                 mgResultDuel_Coins[i].active = 0;
-                mdl = obj->model[i + 1];
-                Hu3DModelAttrChange(mdl, 4, 4);
-                mdl = obj->model[i + 21];
-                Hu3DModelAttrChange(mdl, 4, 0);
-                mdl = obj->model[i + 21];
-                Hu3DModelPosSet(mdl, x * (s8)mgResultDuel_CoinSide, y + 170.0f, z + 2300.0f);
-                mdl = obj->model[i + 21];
-                Hu3DMotionTimeSet(mdl, 0.0f);
+                model = obj->model[i + 1];
+                Hu3DModelAttrChange(model, 4, 4);
+                model = obj->model[i + 21];
+                Hu3DModelAttrChange(model, 4, 0);
+                model = obj->model[i + 21];
+                Hu3DModelPosSet(model, x * (s8)mgResultDuel_CoinSide, y + 170.0f, z + 2300.0f);
+                model = obj->model[i + 21];
+                Hu3DMotionTimeSet(model, 0.0f);
                 HmfSprFrameSet(mgResultDuel_Sparks[i].spr, 0);
                 HuAudFXPlay(9);
                 if (mgResultDuel_VibratedF == 0) {
                     if (mgResultDuel_WinSide == -1) {
-                        who = mgResultDuel_PlayerNo[0];
+                        player = mgResultDuel_PlayerNo[0];
                     } else {
-                        who = mgResultDuel_RightPlayerNo;
+                        player = mgResultDuel_RightPlayerNo;
                     }
-                    if (!(GwPlayer[who].stat & 1)) {
-                        omVibrate(who, 5, 0, 5);
+                    if (!(GwPlayer[player].stat & 1)) {
+                        omVibrate(player, 5, 0, 5);
                     }
                     mgResultDuel_VibratedF = 1;
                 }
@@ -472,9 +472,9 @@ void MBDPlayerCoinAdd(s32 playerNo, s32 amount);
 // Adds the prize to the winner's status display.
 void mgResultDuel_UpdatePayout(void) {
     Vec pos;
-    Vec2f scr;
+    Vec2f screenPos;
     omObjData *obj;
-    s16 p;
+    s16 player;
 
     MBDStatusBounceIn(-1);
     if (mgResultDuel_WinSide != 2) {
@@ -486,17 +486,17 @@ void mgResultDuel_UpdatePayout(void) {
         pos.x = HmfModelData[obj->model[1]].pos.x;
         pos.y = HmfModelData[obj->model[1]].pos.y + 120.0f;
         pos.z = HmfModelData[obj->model[1]].pos.z;
-        Hu3DCam3DToScreen(0, &pos, &scr);
+        Hu3DCam3DToScreen(0, &pos, &screenPos);
         MBDCoinChangeInit();
         if (mgResultDuel_WinSide == -1) {
-            p = mgResultDuel_PlayerNo[0];
-            MBDCoinChangePosCreate(mgResultDuel_PlayerNo[0], mgResultDuel_PrizeCoins, scr.x, scr.y);
+            player = mgResultDuel_PlayerNo[0];
+            MBDCoinChangePosCreate(mgResultDuel_PlayerNo[0], mgResultDuel_PrizeCoins, screenPos.x, screenPos.y);
         } else {
-            p = mgResultDuel_RightPlayerNo;
-            MBDCoinChangePosCreate(mgResultDuel_RightPlayerNo, mgResultDuel_PrizeCoins, scr.x, scr.y);
+            player = mgResultDuel_RightPlayerNo;
+            MBDCoinChangePosCreate(mgResultDuel_RightPlayerNo, mgResultDuel_PrizeCoins, screenPos.x, screenPos.y);
         }
         HuPrcSleep(20);
-        MBDPlayerCoinAdd(p, mgResultDuel_PrizeCoins);
+        MBDPlayerCoinAdd(player, mgResultDuel_PrizeCoins);
         HuPrcSleep(20);
         MBDCoinChangeKillAll();
     } else {
@@ -572,20 +572,20 @@ void mgResultDuel_StartBankBurst(void);
 
 // Flies the host to the bank along a spline, hits it, and moves beside it.
 void mgResultDuel_UpdateHostFlight(omObjData *obj) {
-    f32 pts[4];
+    f32 points[4];
     f32 pos[3];
-    omObjData *other;
+    omObjData *bank;
     s32 seg;
-    u8 flag;
+    u8 burstF;
     f32 t;
     f32 x;
     f32 z;
-    f32 d;
+    f32 offsetY;
     s8 i;
     s8 j;
 
-    other = mgResultDuel_Bank.unk_00;
-    flag = 0;
+    bank = mgResultDuel_Bank.unk_00;
+    burstF = 0;
     x = 700.0f;
     z = 1600.0f;
     Hu3DModelPosSet(obj->model[1], x, 300.0f, z);
@@ -596,9 +596,9 @@ void mgResultDuel_UpdateHostFlight(omObjData *obj) {
     while (TRUE) {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 4; j++) {
-                pts[j] = mgResultDuel_HostPath[j + seg][i];
+                points[j] = mgResultDuel_HostPath[j + seg][i];
             }
-            pos[i] = HuCurveInterp(pts, &mgResultDuel_HostPathKeys[seg], t);
+            pos[i] = HuCurveInterp(points, &mgResultDuel_HostPathKeys[seg], t);
         }
         t += 1.0f;
         if (mgResultDuel_HostPathEnds[seg] <= t) {
@@ -619,10 +619,10 @@ void mgResultDuel_UpdateHostFlight(omObjData *obj) {
     HuPrcSleep(12);
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
     for (i = 0; i < 6; i++) {
-        d = sindf(i * 15.0f) * 120.0f;
-        Hu3DModelPosSet(obj->model[1], x, pos[1] - d, z);
-        if (i >= 2 && !flag) {
-            flag = 1;
+        offsetY = sindf(i * 15.0f) * 120.0f;
+        Hu3DModelPosSet(obj->model[1], x, pos[1] - offsetY, z);
+        if (i >= 2 && !burstF) {
+            burstF = 1;
             mgResultDuel_StartBankBurst();
         }
         HuPrcVSleep();
@@ -630,18 +630,18 @@ void mgResultDuel_UpdateHostFlight(omObjData *obj) {
     HuPrcSleep(2);
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
     for (i = 0; i < 12; i++) {
-        d = cosdf(i * 7.5f) * 120.0f;
-        Hu3DModelPosSet(obj->model[1], x, pos[1] - d, z);
+        offsetY = cosdf(i * 7.5f) * 120.0f;
+        Hu3DModelPosSet(obj->model[1], x, pos[1] - offsetY, z);
         HuPrcVSleep();
     }
-    x = HmfModelData[other->model[1]].pos.x;
-    z = HmfModelData[other->model[1]].pos.z;
+    x = HmfModelData[bank->model[1]].pos.x;
+    z = HmfModelData[bank->model[1]].pos.z;
     Hu3DModelPosSet(obj->model[1], x, pos[1], z);
     Hu3DModelPosSet(obj->model[2], x, -0.5f, z);
     HuPrcVSleep();
     for (i = 0; i < 10; i++) {
-        d = sindf(i * 9.0f) * 50.0f;
-        Hu3DModelPosSet(obj->model[1], x, d + pos[1], z);
+        offsetY = sindf(i * 9.0f) * 50.0f;
+        Hu3DModelPosSet(obj->model[1], x, offsetY + pos[1], z);
         HuPrcVSleep();
     }
     mgResultDuel_HostState = mgResultDuel_HostIdle;
@@ -652,15 +652,15 @@ void mgResultDuel_HostDestroy(void) {
 }
 
 // Switches an animated model to another motion. -1 turns the animation off.
-void mgResultDuel_SetModelMotion(s16 model, s16 index, s16 motion) {
+void mgResultDuel_SetModelMotion(s16 model, s16 link, s16 motion) {
     MotionLinkWork *work;
 
-    if (index >= 0) {
+    if (link >= 0) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[index];
+            work = &HmfAnimTbl[link];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;

@@ -401,8 +401,8 @@ void CharVoicePlay(s32);
 
 // Every frame: pick characters and motions and print the debug readout.
 void mChar_Control(void) {
-    HmfModel *m;
-    HmfModel *dst;
+    HmfModel *model;
+    HmfModel *other;
 
     if (mChar_ReloadTimer != 0) {
         mChar_ReloadTimer--;
@@ -433,19 +433,19 @@ void mChar_Control(void) {
     }
     if (D_800D5558_main[0] & 4) {
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
-        m = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
+        model = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         mChar_ModelPart++;
         if (mChar_ModelPart >= 2) {
             mChar_ModelPart = 0;
         }
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 0);
-        dst = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
-        dst->unk02 = m->unk02;
-        dst->unk40 = m->unk40;
-        dst->unk03 = m->unk03;
-        dst->unk4C = m->unk4C;
-        dst->unk05 = m->unk05;
-        dst->unk04 = m->unk04;
+        other = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
+        other->unk02 = model->unk02;
+        other->unk40 = model->unk40;
+        other->unk03 = model->unk03;
+        other->unk4C = model->unk4C;
+        other->unk05 = model->unk05;
+        other->unk04 = model->unk04;
     }
     if (D_800D5558_main[0] & 2) {
         Hu3DModelAttrChange(mChar_ModelId[mChar_ModelIndex][mChar_ModelPart], 4, 4);
@@ -470,14 +470,14 @@ void mChar_Control(void) {
         CharVoicePlay((mChar_CharIdTbl[mChar_ModelIndex] << 16) | mChar_MotionIndex);
     }
     if ((u16)D_800D0590_main[1] & 0xC000) {
-        m = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
+        model = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         if ((u16)D_800D0590_main[1] & 0x4000) {
-            m->unk03 |= 4;
+            model->unk03 |= 4;
         }
-        m->unk03 &= ~1;
-        m->unk40 = Hu3DMotionTimeNext(&D_800CCF58_main[m->unk02], m->unk03, m->unk40, m->unk48, 2.0f * m->unk44);
-        m->unk4C = Hu3DMotionTimeNext(&D_800CCF58_main[m->unk04], m->unk05, m->unk4C, m->unk54, 2.0f * m->unk50);
-        m->unk03 = (m->unk03 & ~4) | 1;
+        model->unk03 &= ~1;
+        model->unk40 = Hu3DMotionTimeNext(&D_800CCF58_main[model->unk02], model->unk03, model->unk40, model->unk48, 2.0f * model->unk44);
+        model->unk4C = Hu3DMotionTimeNext(&D_800CCF58_main[model->unk04], model->unk05, model->unk4C, model->unk54, 2.0f * model->unk50);
+        model->unk03 = (model->unk03 & ~4) | 1;
     }
     if (((u16)D_800CDA7C_main[0] & 0x30) == 0x30) {
         mChar_ExitF = 1;
@@ -486,7 +486,7 @@ void mChar_Control(void) {
         mChar_DebugPrintF = !mChar_DebugPrintF;
     }
     if (mChar_DebugPrintF != 0) {
-        m = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
+        model = &HmfModelData[mChar_ModelId[mChar_ModelIndex][mChar_ModelPart]];
         fontcolor = 9;
         sprintf(mChar_PrintBuf, "MOTIONNO.%3d <%s>", mChar_MotionIndex, mChar_MotionNameTbl[mChar_MotionIndex]);
         print8(24, 182, mChar_PrintBuf);
@@ -496,7 +496,7 @@ void mChar_Control(void) {
         print8(24, 198, mChar_PrintBuf);
         sprintf(mChar_PrintBuf, "ZOOM:  %3.3f", CZoom);
         print8(24, 206, mChar_PrintBuf);
-        sprintf(mChar_PrintBuf, "M_TIME:%d", (u16)(u32)m->unk40);
+        sprintf(mChar_PrintBuf, "M_TIME:%d", (u16)(u32)model->unk40);
         print8(24, 214, mChar_PrintBuf);
     }
 }
@@ -504,16 +504,16 @@ void mChar_Control(void) {
 extern s32 mChar_ModelFileTbl[];
 // DECLS_END
 // Load both models of every character.
-void mChar_ModelLoad(s16 page) {
+void mChar_ModelLoad(s16 loadSet) {
     s16 i;
     void *data;
     s16 tag = 0x2AC;
 
     for (i = 0; i < 8; i++) {
-        mChar_ModelId[i][0] = ModelRead3(mChar_ModelFileTbl[(i + page) * 2], tag);
+        mChar_ModelId[i][0] = ModelRead3(mChar_ModelFileTbl[(i + loadSet) * 2], tag);
         HuCharTexAnimLoad(mChar_ModelId[i][0], 0, i, HuCharDataIdGet(i, 0xA3));
         Hu3DModelDynamicFree(mChar_ModelId[i][0]);
-        mChar_ModelId[i][1] = ModelRead3(mChar_ModelFileTbl[(i + page) * 2 + 1], tag);
+        mChar_ModelId[i][1] = ModelRead3(mChar_ModelFileTbl[(i + loadSet) * 2 + 1], tag);
         HuCharTexAnimLoad(mChar_ModelId[i][1], 1, i, HuCharDataIdGet(i, 0xA4));
         Hu3DModelDynamicFree(mChar_ModelId[i][1]);
         if (mChar_MotionId[i][0] != -1) {
@@ -536,7 +536,7 @@ extern s16 mChar_ModelIndex;
 extern s16 mChar_ModelPart;
 
 // Load another motion and blend the shown model into it.
-void mChar_MotionChange(s16 arg0) {
+void mChar_MotionChange(s16 motionNo) {
     void *data;
     s16 i;
 
@@ -545,7 +545,7 @@ void mChar_MotionChange(s16 arg0) {
             Hu3DMotionKill(mChar_MotionId[i][1]);
         }
         mChar_MotionId[i][1] = mChar_MotionId[i][0];
-        data = DataReadTemp(HuCharDataIdGet(i, arg0));
+        data = DataReadTemp(HuCharDataIdGet(i, motionNo));
         mChar_MotionId[i][0] = Hu3DMotionCreate(data, 0);
         DataCloseTemp(data);
     }
@@ -556,9 +556,9 @@ void mChar_MotionChange(s16 arg0) {
 void mChar_CameraControl(omObjData *obj) {
     f32 rx;
     f32 ry;
-    f32 spd;
-    f32 len;
-    f32 s;
+    f32 speed;
+    f32 invLen;
+    f32 sideZ;
 
     if (D_800CDA7C_main[0] & 0x1000) {
         mChar_CameraReset();
@@ -571,15 +571,15 @@ void mChar_CameraControl(omObjData *obj) {
     }
     rx = mChar_CameraRot.x;
     ry = mChar_CameraRot.y;
-    spd = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
-    ry += (-D_800CBB6E_main[0] / 30) * spd;
+    speed = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
+    ry += (-D_800CBB6E_main[0] / 30) * speed;
     if (ry >= 360.0f) {
         ry -= 360.0f;
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
     mChar_CameraRot.y = ry;
-    rx += (s8)(D_800D20A1_main[0] / 30) * spd;
+    rx += (s8)(D_800D20A1_main[0] / 30) * speed;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
@@ -588,29 +588,29 @@ void mChar_CameraControl(omObjData *obj) {
     mChar_CameraRot.x = rx;
     CRot.x = (s16)mChar_CameraRot.x;
     CRot.y = (s16)mChar_CameraRot.y;
-    spd = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
+    speed = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
     if (D_800CDA7C_main[0] & 0x800) {
-        Center.x += sindf(ry) * sindf(rx) * -spd;
-        Center.y += cosdf(rx) * -spd;
-        Center.z += cosdf(ry) * sindf(rx) * -spd;
+        Center.x += sindf(ry) * sindf(rx) * -speed;
+        Center.y += cosdf(rx) * -speed;
+        Center.z += cosdf(ry) * sindf(rx) * -speed;
     } else if (D_800CDA7C_main[0] & 0x400) {
-        Center.x += sindf(ry) * sindf(rx) * spd;
-        Center.y += cosdf(rx) * spd;
-        Center.z += cosdf(ry) * sindf(rx) * spd;
+        Center.x += sindf(ry) * sindf(rx) * speed;
+        Center.y += cosdf(rx) * speed;
+        Center.z += cosdf(ry) * sindf(rx) * speed;
     } else if (D_800CDA7C_main[0] & 0x200) {
         rx = gCameraList->pos.z - Center.z;
-        s = -(gCameraList->pos.x - Center.x);
-        len = 1.0f / HuSqrtf(rx * rx + s * s);
-        Center.x += rx * len * spd;
+        sideZ = -(gCameraList->pos.x - Center.x);
+        invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
+        Center.x += rx * invLen * speed;
         Center.y += 0.0f;
-        Center.z += s * len * spd;
+        Center.z += sideZ * invLen * speed;
     } else if (D_800CDA7C_main[0] & 0x100) {
         rx = -(gCameraList->pos.z - Center.z);
-        s = gCameraList->pos.x - Center.x;
-        len = 1.0f / HuSqrtf(rx * rx + s * s);
-        Center.x += rx * len * spd;
+        sideZ = gCameraList->pos.x - Center.x;
+        invLen = 1.0f / HuSqrtf(rx * rx + sideZ * sideZ);
+        Center.x += rx * invLen * speed;
         Center.y += 0.0f;
-        Center.z += s * len * spd;
+        Center.z += sideZ * invLen * speed;
     }
 }
 

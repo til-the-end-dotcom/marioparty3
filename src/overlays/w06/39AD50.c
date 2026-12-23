@@ -4016,7 +4016,7 @@ void MB6Ev_Pitfall(void) {
     }
 }
 
-// Path event for arrival from space 0x6B.
+// Coming from space 0x6B: set the space behind to chain 1, index 9.
 void MB6Ev_BranchMerge20(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);

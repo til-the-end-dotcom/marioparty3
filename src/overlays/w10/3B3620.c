@@ -814,9 +814,10 @@ void w10_KuriboBobMain(omObjData *obj) {
 void MBModelKill(Object* object);
 Object *MBModelFileCreate(s32, s32, f32, f32, u32 *);
 
-// Lower a character model onto the player, wait for the script, then lift it away.
+// Lower Toad (board object 9) on his platform above the player, wait for the script, then lift
+// him away.
 // The user_data flag steps 0 -> 1 (arrived) -> 2 (leave) -> 3 (gone).
-void w10_Model09DescendProc(void) {
+void w10_ToadDescendProc(void) {
     s32 *state;
     GW_PLAYER *player;
     s32 eff;
@@ -872,8 +873,8 @@ void w10_Model09DescendProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Lower model 0x39 to the current player.
-void w10_Model39DescendProc(void) {
+// Lower Baby Bowser (board object 0x39) on his platform in the same way.
+void w10_BabyBowserDescendProc(void) {
     s32 *state;
     GW_PLAYER *player;
     s32 eff;
@@ -1015,8 +1016,8 @@ void w10_GameGuyDescendProc(void) {
 extern s32 w10_PopupType;
 void MBModelDispFlagOn(Object* object);
 u16 MBMotionStartCheck(Object* object);
-extern u32 w10_Model1BMotionFiles;
-extern u32 w10_Model39MotionFiles;
+extern u32 w10_ToadMotionFiles;
+extern u32 w10_BabyBowserMotionFiles;
 
 // Pop a model up at a space, show a character in it, then shrink it away.
 void w10_PopupProc(void) {
@@ -1040,9 +1041,9 @@ void w10_PopupProc(void) {
     MBModelDispFlagOn(m1);
     HuVecCopy3F(&m1->coords, &MBMasuGet(0x2B)->coords);
     if (w10_PopupType) {
-        m2 = MBModelCreate(0x39, &w10_Model39MotionFiles);
+        m2 = MBModelCreate(0x39, &w10_BabyBowserMotionFiles);
     } else {
-        m2 = MBModelCreate(0x1B, &w10_Model1BMotionFiles);
+        m2 = MBModelCreate(0x1B, &w10_ToadMotionFiles);
     }
     MBModelTempAllocFree(m2);
     HuVecCopy3F(&m2->rot, &m1->rot);
@@ -1461,7 +1462,7 @@ void w10_DemoRunProc(void) {
 
 extern s32 w10_GuideFaceStartId;
 extern s32 w10_GuideFaceId;
-extern u32 w10_Model35MotionFiles;
+extern u32 w10_KoopaMotionFiles;
 extern s32 w10_PopupType;
 extern s32 w10_PauseOffF;
 extern UnkMBGuideData *w10_Guide;
@@ -1592,7 +1593,7 @@ void w10_TutorialProc(void) {
     spr = w10_PictureCreate(5, 0x64, 0x5A);
     W10_MES(0x1612);
     flag = 0;
-    omAddPrcObj(w10_Model09DescendProc, 0x4800, 0, 0)->user_data = &flag;
+    omAddPrcObj(w10_ToadDescendProc, 0x4800, 0, 0)->user_data = &flag;
     do {
         HuPrcVSleep();
     } while (flag == 0);
@@ -1603,7 +1604,7 @@ void w10_TutorialProc(void) {
     } while (flag == 2);
     HuPrcSleep(4);
     flag = 0;
-    omAddPrcObj(w10_Model39DescendProc, 0x4800, 0, 0)->user_data = &flag;
+    omAddPrcObj(w10_BabyBowserDescendProc, 0x4800, 0, 0)->user_data = &flag;
     do {
         HuPrcVSleep();
     } while (flag == 0);
@@ -1736,7 +1737,7 @@ void w10_TutorialProc(void) {
         HuVecCopy3F(&m1->coords, &from->coords);
         MBMotionSet(m1, -1, 1);
         MBModelDispFlagOn(m1);
-        m2 = MBModelCreate(0x35, &w10_Model35MotionFiles);
+        m2 = MBModelCreate(0x35, &w10_KoopaMotionFiles);
         MBModelTempAllocFree(m2);
         HuVecCopy3F(&m2->rot, dp);
         HuVecCopy3F(&m2->coords, &from->coords);

@@ -8,10 +8,10 @@
 //
 // Four players, each for themselves. The runners are Toad, a Koopa and a Boo that can turn
 // see-through. They shuffle and end up behind three doors, then a picture shows which one to
-// find. Each player picks a door (A, B or Z) within about five
-// seconds. Choosing no door or the wrong door puts a player out. If two or more players chose
-// correctly, only the fastest stays in, or all who tie for fastest (times are compared to the nearest 10 ms). bonusCoin
-// holds the final place, 0 for first.
+// find. Each player picks a door (A, B or Z) within about five seconds. Choosing no door or the
+// wrong door puts a player out. If two or more players chose correctly, only the fastest stays in,
+// or all who tie for fastest (times are compared to the nearest 10 ms). bonusCoin holds the final
+// place, 0 for first.
 //
 // threeDoorMonty_Step: 1 runners walk in, 2 start message, 3 shuffle, 4 show the picture,
 // 5 picture opens, 6 players choose, 7 judge, 10 or 11 finish message, 12 wait, 13 leave.

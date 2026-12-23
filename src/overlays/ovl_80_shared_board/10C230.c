@@ -451,8 +451,8 @@ s16 MBOvlReturnCheck(void) {
     return D_800D4190_main.stat;
 }
 
-// Put the overlay just launched back on the stack with a new event, push the board on
-// top of it and leave, probably.
+// Unused. Put the last overlay taken off the stack back with a new event, push the board
+// on top of it and return to the previous overlay.
 static void sMBOvlEventCall(s16 event) {
     s16 idx = mbovlhisidx;
 
@@ -1078,8 +1078,7 @@ s32 MBPlayerJumpCheck(s32 playerNo) {
     }
 }
 
-// Half a second later, call HuSndMusStop on D_800D037E (probably to bring the
-// board music back).
+// Stop the second song (duel or battle music) half a second later, once it has faded out.
 static void func_800F9C68_shared_board(void) {
     HuPrcSleep(30);
     HuSndMusStop(D_800D037E_main);
@@ -2066,8 +2065,8 @@ static s32 sMBBattleExec(GW_PLAYER* player) {
     }
 }
 
-// Give each player their checkCoin: what the battle game awarded them, probably.
-static void sMBBattlePrizeExec(void) {
+// Nobody won the battle game: give each player back the fee they paid (checkCoin).
+static void sMBBattleRefundExec(void) {
     s32 mostCoins;
     s32 topNo;
     s32 i, j;
@@ -3164,8 +3163,8 @@ static void MBMain(void) {
                         }
 
                         if (i >= 4) {
-                            // All players done with battle
-                            sMBBattlePrizeExec();
+                            // Everyone is in last place, so nobody won
+                            sMBBattleRefundExec();
                         }
 
                         goto spaceDone;

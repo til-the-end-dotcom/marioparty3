@@ -12,9 +12,9 @@
 // carries the swinger to the next vine. A swinger who misses falls and starts again from the vine
 // they let go of. The first to land on the goal gets 10 coins; after 3 minutes it is a draw.
 //
-// vineWithMe_Winner: 0 while nobody has landed, then 1 or 2 for the winner's side (4 for a moment, to
-// see if the other lands on the same frame; then it is picked at random). Once play has ended it is
-// the winner's side, 0 or 1, or 2 for a draw.
+// vineWithMe_Winner: 0 while nobody has landed, then 1 or 2 for the winner's side (4 for a moment,
+// to see if the other lands on the same frame; then it is picked at random). Once play has ended
+// it is the winner's side, 0 or 1, or 2 for a draw.
 //
 // vineWithMe_State:
 //   0 VW_STATE_INTRO   opening scene

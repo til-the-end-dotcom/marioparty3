@@ -15,13 +15,10 @@
 #include "include_asm.h"
 #include "vineWithMe.h"
 
-// EXTERN
 
-// C1F0
 void omCameraInit(u8 arg0);
 void omCameraViewAddMulti(s32);
 
-// 14EA0
 void HmfSprInit(s32);
 s32 Hu3DMotionBake(s32, s32);
 void Hu3DMotionBakeSet(s32, s32, s16);
@@ -31,13 +28,10 @@ void HuCharTexAnimStart(s16, s16, s16, s16);
 s16 HuSprAnimDataLoad(s32);
 s32 HuCharDataIdGet(s16, s16);
 
-// 8EA10
 f32 atan2df(f32, f32);
 
-// 8EFF0
 f32 cosdf(f32);
 
-// 8FB20
 f32 sindf(f32);
 
 // esprite
@@ -55,21 +49,20 @@ extern u16 D_800D530C_main;
 
 extern Gfx *gMainGfxPos;
 
-// LOCAL
 
-void vineWithMe_Setup(omObjData *arg0);
+void vineWithMe_Setup(omObjData *obj);
 
-void vineWithMe_Main(omObjData *arg0);
-void vineWithMe_ModelCreate(omObjData *arg0);
-void vineWithMe_DrawMain(omObjData *arg0);
+void vineWithMe_Main(omObjData *obj);
+void vineWithMe_ModelCreate(omObjData *obj);
+void vineWithMe_DrawMain(omObjData *obj);
 void vineWithMe_BackDraw(void);
-void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2);
-void vineWithMe_Player0Init(omObjData *arg0);
-void vineWithMe_Player1Init(omObjData *arg0);
-void vineWithMe_PlayerCreate(omObjData *arg0, s8 arg1, s32 arg2);
-void vineWithMe_Player0Main(omObjData *arg0);
-void vineWithMe_Player1Main(omObjData *arg0);
-void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2);
+void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2);
+void vineWithMe_Player0Init(omObjData *obj);
+void vineWithMe_Player1Init(omObjData *obj);
+void vineWithMe_PlayerCreate(omObjData *obj, s8 playerNo, s32 unused);
+void vineWithMe_Player0Main(omObjData *obj);
+void vineWithMe_Player1Main(omObjData *obj);
+void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo);
 
 static f32 vineWithMe_GrabAngle[2];
 static f32 vineWithMe_FlySpeedX[2];
@@ -561,9 +554,9 @@ void vineWithMe_ModelCreate(omObjData *obj) {
 }
 
 // Stage object update: after a win, zoom the two half views toward the winner; draw the background;
-// play the drop of the platform the swingers land on in the
-// intro (models 8 to 11); and animate the Piranha Plants that come up where a swinger fell. (TODO from the
-// matching work: it does not match with -Wa,--vr4300mul-off.)
+// play the drop of the platform the swingers land on in the intro (models 8 to 11); and animate the
+// Piranha Plants that come up where a swinger fell. (TODO from the matching work: it does not match
+// with -Wa,--vr4300mul-off.)
 void vineWithMe_DrawMain(omObjData *obj) {
     f32 bottom;
     f32 viewportX;
@@ -980,7 +973,7 @@ void vineWithMe_BackDraw(void) {
 
 // Draw the scrolling jungle background, each player's face on the progress line and the picture at
 // the goal. (TODO from the matching work: it only matches with -Wa,--vr4300mul-off.)
-void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
+void vineWithMe_BackGfxDraw(Gfx **gfxP, s32 unused1, s32 unused2) {
     f32 backX[2];
     s16 side;
     s16 col;
@@ -1135,15 +1128,15 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
 }
 
 // Create the first swinger.
-void vineWithMe_Player0Init(omObjData *arg0) {
-    vineWithMe_PlayerCreate(arg0, 0, 0);
-    arg0->func = vineWithMe_Player0Main;
+void vineWithMe_Player0Init(omObjData *obj) {
+    vineWithMe_PlayerCreate(obj, 0, 0);
+    obj->func = vineWithMe_Player0Main;
 }
 
 // Create the second swinger.
-void vineWithMe_Player1Init(omObjData *arg0) {
-    vineWithMe_PlayerCreate(arg0, 1, 1);
-    arg0->func = vineWithMe_Player1Main;
+void vineWithMe_Player1Init(omObjData *obj) {
+    vineWithMe_PlayerCreate(obj, 1, 1);
+    obj->func = vineWithMe_Player1Main;
 }
 
 // Load a swinger's character model and motions.
@@ -1195,18 +1188,18 @@ void vineWithMe_PlayerCreate(omObjData *obj, s8 playerNo, s32 unused) {
 }
 
 // Per-frame update of the first swinger.
-void vineWithMe_Player0Main(omObjData *arg0) {
-    vineWithMe_PlayerMain(arg0, 0, 0);
+void vineWithMe_Player0Main(omObjData *obj) {
+    vineWithMe_PlayerMain(obj, 0, 0);
 }
 
 // Per-frame update of the second swinger.
-void vineWithMe_Player1Main(omObjData *arg0) {
-    vineWithMe_PlayerMain(arg0, 1, 1);
+void vineWithMe_Player1Main(omObjData *obj) {
+    vineWithMe_PlayerMain(obj, 1, 1);
 }
 
 // One swinger: swing, let go and catch the next vine. A swinger who misses every vine falls among
-// Piranha Plants and is brought back to the vine they let go of, with a short wait before the button
-// works again. The first to land on the goal wins.
+// Piranha Plants and is brought back to the vine they let go of, with a short wait before the
+// button works again. The first to land on the goal wins.
 void vineWithMe_PlayerMain(omObjData *obj, s8 side, s8 playerNo) {
     f32 tipX[6];
     f32 tipY[6];
